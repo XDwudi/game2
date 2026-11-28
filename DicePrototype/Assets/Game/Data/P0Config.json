@@ -1,6 +1,6 @@
 {
-  "configVersion": "p1.1.1",
-  "saveSchemaVersion": 8,
+  "configVersion": "p1.1.2",
+  "saveSchemaVersion": 9,
   "unityMajorMinor": "6000.6",
   "blenderMajorMinor": "5.2",
   "removedControllerIds": [
@@ -10,6 +10,17 @@
     "C90",
     "C128",
     "C145"
+  ],
+  "removedBossModifierIds": [
+    "B01",
+    "B03",
+    "B04",
+    "B07",
+    "B08",
+    "B14",
+    "B15",
+    "B18",
+    "B23"
   ],
   "activeContentCount": 185,
   "initialDiceCount": 5,
@@ -4015,7 +4026,7 @@
       "chapter": 8,
       "indexInChapter": 3,
       "stageKind": "boss",
-      "normalTarget": "7000000",
+      "normalTarget": "11500000",
       "normalReward": 5,
       "riskEnabled": false,
       "riskTarget": null,
@@ -4025,24 +4036,11 @@
   ],
   "bossModifiers": [
     {
-      "id": "B01",
-      "displayName": "满员",
-      "tier": 1,
-      "minCycle": 1,
-      "effects": [
-        "MustFill"
-      ],
-      "amount": 0,
-      "filter": "",
-      "description": "必须占满提交栏才能提交（骰子不够时提交全部骰子）。",
-      "shortText": "必须占满提交栏才能提交（骰子不够时提交全部骰子）。",
-      "details": ""
-    },
-    {
       "id": "B02",
       "displayName": "徒手",
       "tier": 1,
       "minCycle": 1,
+      "maxCycle": 2,
       "effects": [
         "NoItems"
       ],
@@ -4050,55 +4048,31 @@
       "filter": "",
       "description": "本关不能使用道具。",
       "shortText": "本关不能使用道具。",
-      "details": "破咒符仍可使用。"
-    },
-    {
-      "id": "B03",
-      "displayName": "苛税",
-      "tier": 1,
-      "minCycle": 1,
-      "effects": [
-        "TaxPerDie"
-      ],
-      "amount": 1,
-      "filter": "",
-      "description": "每次提交后，每提交1颗骰子失去1金币。",
-      "shortText": "每次提交后，每提交1颗骰子失去1金币。",
-      "details": "扣到0为止；在本次计分和金币收入之后扣。"
-    },
-    {
-      "id": "B04",
-      "displayName": "白干",
-      "tier": 1,
-      "minCycle": 1,
-      "effects": [
-        "NoReward"
-      ],
-      "amount": 0,
-      "filter": "",
-      "description": "本关没有过关金币和剩余提交奖励。",
-      "shortText": "本关没有过关金币和剩余提交奖励。",
-      "details": "利息和卡牌收益照常。"
+      "details": "破咒符仍可使用。",
+      "hint": "把要用的道具在前两关用掉；破咒符仍可用。"
     },
     {
       "id": "B05",
       "displayName": "出头鸟",
       "tier": 1,
       "minCycle": 1,
+      "maxCycle": 2,
       "effects": [
-        "SealFirst"
+        "SealHighest"
       ],
       "amount": 0,
       "filter": "",
-      "description": "第一颗提交骰被封印（点数贡献为0）。",
-      "shortText": "第一颗提交的骰子被封印（不计分，仍算牌型）。",
-      "details": ""
+      "description": "有效点数最大的一颗提交骰被封印（点数贡献为0）。",
+      "shortText": "点数最大的一颗提交骰子被封印（不计分，仍算牌型）。",
+      "details": "点数相同时封最左边那颗；只封一颗。",
+      "hint": "多交几颗同样大的骰子，只会封一颗。"
     },
     {
       "id": "B06",
       "displayName": "沉默",
       "tier": 2,
-      "minCycle": 2,
+      "minCycle": 3,
+      "maxCycle": 7,
       "effects": [
         "EnchantSilence"
       ],
@@ -4106,41 +4080,15 @@
       "filter": "",
       "description": "控制器的附魔本关失效（不占栏位除外）。",
       "shortText": "卡牌的附魔本关失效（不占栏位除外）。",
-      "details": "基础分、加成增加附魔不触发；提交、投掷附魔不加次数。"
-    },
-    {
-      "id": "B07",
-      "displayName": "停滞",
-      "tier": 1,
-      "minCycle": 1,
-      "effects": [
-        "GrowthFreeze"
-      ],
-      "amount": 0,
-      "filter": "",
-      "description": "本关内控制器的成长值不变。",
-      "shortText": "本关内卡牌的成长值不变。",
-      "details": "含本关结算；昙花一现本关也不倒数。"
-    },
-    {
-      "id": "B08",
-      "displayName": "禁顺",
-      "tier": 1,
-      "minCycle": 1,
-      "effects": [
-        "NoStraight"
-      ],
-      "amount": 0,
-      "filter": "",
-      "description": "顺子不成立。",
-      "shortText": "顺子不成立。",
-      "details": "简单顺子、顺水推舟、一条龙也不生效。"
+      "details": "基础分、加成增加附魔不触发；提交、投掷附魔不加次数。",
+      "hint": "附魔多的构筑留一个破咒符。"
     },
     {
       "id": "B09",
       "displayName": "急行军",
       "tier": 2,
       "minCycle": 2,
+      "maxCycle": 4,
       "effects": [
         "RollsDelta"
       ],
@@ -4148,13 +4096,15 @@
       "filter": "",
       "description": "每手投掷次数−1。",
       "shortText": "每手投掷次数−1。",
-      "details": "最少1次。"
+      "details": "最少1次。",
+      "hint": "增加投掷、再给一次和投掷附魔都能补回来。"
     },
     {
       "id": "B10",
       "displayName": "窄门",
-      "tier": 2,
-      "minCycle": 2,
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 2,
       "effects": [
         "CapacityDelta"
       ],
@@ -4162,41 +4112,47 @@
       "filter": "",
       "description": "提交栏容量−1。",
       "shortText": "提交栏−1格。",
-      "details": "最少1格。"
+      "details": "最少1格。",
+      "hint": "扩容符能补回一格；这一关打小牌型。"
     },
     {
       "id": "B11",
       "displayName": "厚墙",
       "tier": 2,
       "minCycle": 2,
+      "maxCycle": 7,
       "effects": [
         "TargetPercent"
       ],
-      "amount": 150,
+      "amount": 160,
       "filter": "",
-      "description": "本关目标×1.5。",
-      "shortText": "本关目标×1.5。",
-      "details": ""
+      "description": "本关目标×1.6。",
+      "shortText": "本关目标×1.6。",
+      "details": "",
+      "hint": "这一关多留一手的余量。"
     },
     {
       "id": "B12",
       "displayName": "过路费",
       "tier": 2,
       "minCycle": 2,
+      "maxCycle": 4,
       "effects": [
-        "LoseHalfGold"
+        "TollPerRoll"
       ],
-      "amount": 0,
+      "amount": 2,
       "filter": "",
-      "description": "入关时失去一半金币。",
-      "shortText": "入关时失去一半金币。",
-      "details": "单数时少扣（7金币扣3）。"
+      "description": "每手第2次起，每次投掷前先付2金币；金币不足2时不能再投。",
+      "shortText": "每手第2次起，每次投掷付2金币。",
+      "details": "每手第1次投掷免费；再来三次、再给一次、增加投掷、投掷附魔和遥控骰子带来的投掷都要付费。",
+      "hint": "首领前留够金币，或者这一关少重掷。"
     },
     {
       "id": "B13",
       "displayName": "封奇",
-      "tier": 2,
-      "minCycle": 2,
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 2,
       "effects": [
         "SealOdd"
       ],
@@ -4204,41 +4160,15 @@
       "filter": "",
       "description": "有效奇数点的提交骰被封印（点数贡献为0）。",
       "shortText": "奇数点的提交骰子被封印（不计分，仍算牌型）。",
-      "details": ""
-    },
-    {
-      "id": "B14",
-      "displayName": "封偶",
-      "tier": 2,
-      "minCycle": 2,
-      "effects": [
-        "SealEven"
-      ],
-      "amount": 0,
-      "filter": "",
-      "description": "有效偶数点的提交骰被封印（点数贡献为0）。",
-      "shortText": "偶数点的提交骰子被封印（不计分，仍算牌型）。",
-      "details": ""
-    },
-    {
-      "id": "B15",
-      "displayName": "封小",
-      "tier": 2,
-      "minCycle": 2,
-      "effects": [
-        "SealLow"
-      ],
-      "amount": 0,
-      "filter": "",
-      "description": "有效1至3点的提交骰被封印（点数贡献为0）。",
-      "shortText": "1~3点的提交骰子被封印（不计分，仍算牌型）。",
-      "details": ""
+      "details": "",
+      "hint": "多交偶数点；被封的骰子仍算牌型。"
     },
     {
       "id": "B16",
       "displayName": "封大",
       "tier": 2,
       "minCycle": 2,
+      "maxCycle": 3,
       "effects": [
         "SealHigh"
       ],
@@ -4246,13 +4176,15 @@
       "filter": "",
       "description": "有效4至6点的提交骰被封印（点数贡献为0）。",
       "shortText": "4~6点的提交骰子被封印（不计分，仍算牌型）。",
-      "details": ""
+      "details": "",
+      "hint": "小点构筑几乎不受影响。"
     },
     {
       "id": "B17",
       "displayName": "封红",
-      "tier": 2,
-      "minCycle": 2,
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 3,
       "effects": [
         "SealRed"
       ],
@@ -4260,27 +4192,15 @@
       "filter": "",
       "description": "有效红色的提交骰被封印（点数贡献为0）。",
       "shortText": "红色的提交骰子被封印（不计分，仍算牌型）。",
-      "details": ""
-    },
-    {
-      "id": "B18",
-      "displayName": "封蓝",
-      "tier": 2,
-      "minCycle": 2,
-      "effects": [
-        "SealBlue"
-      ],
-      "amount": 0,
-      "filter": "",
-      "description": "有效蓝色的提交骰被封印（点数贡献为0）。",
-      "shortText": "蓝色的提交骰子被封印（不计分，仍算牌型）。",
-      "details": ""
+      "details": "",
+      "hint": "红骰被封后仍算红组和牌型，只是不计点数。"
     },
     {
       "id": "B19",
       "displayName": "半吊子",
-      "tier": 2,
-      "minCycle": 2,
+      "tier": 3,
+      "minCycle": 5,
+      "maxCycle": 7,
       "effects": [
         "HandHalf"
       ],
@@ -4288,13 +4208,15 @@
       "filter": "",
       "description": "牌型倍率减半，最低×1。",
       "shortText": "牌型倍率减半，最低×1。",
-      "details": ""
+      "details": "",
+      "hint": "加成卡和乘法卡不受影响。"
     },
     {
       "id": "B20",
       "displayName": "小打小闹",
-      "tier": 2,
-      "minCycle": 2,
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 2,
       "effects": [
         "SmallHandsOnly"
       ],
@@ -4302,13 +4224,15 @@
       "filter": "",
       "description": "同点牌型只认一对、两对、三条。",
       "shortText": "同点牌型只认一对、两对、三条。",
-      "details": "三条带一对及更大的同点牌型都不成立；看同点数量的卡（如三条开泰）不受影响。"
+      "details": "三条带一对及更大的同点牌型都不成立；看同点数量的卡（如三条开泰）不受影响。",
+      "hint": "用两对、三条得分；顺子不受影响。"
     },
     {
       "id": "B21",
       "displayName": "不重样",
-      "tier": 2,
-      "minCycle": 2,
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 3,
       "effects": [
         "NoRepeatHand"
       ],
@@ -4316,13 +4240,15 @@
       "filter": "",
       "description": "本关已经打过的主牌型，再打时牌型倍率为×1。",
       "shortText": "本关已经打过的主牌型，再打时牌型倍率为×1。",
-      "details": "散点不受影响。"
+      "details": "散点不受影响。",
+      "hint": "准备第二、三种牌型；散点不受影响。"
     },
     {
       "id": "B22",
       "displayName": "褪红",
       "tier": 2,
       "minCycle": 2,
+      "maxCycle": 4,
       "effects": [
         "NoRed"
       ],
@@ -4330,55 +4256,47 @@
       "filter": "",
       "description": "红组倍率固定×1，全红加成清零。",
       "shortText": "红组倍率固定×1，全红加成清零。",
-      "details": ""
-    },
-    {
-      "id": "B23",
-      "displayName": "褪蓝",
-      "tier": 2,
-      "minCycle": 2,
-      "effects": [
-        "NoBlue"
-      ],
-      "amount": 0,
-      "filter": "",
-      "description": "全蓝加成清零。",
-      "shortText": "全蓝加成清零。",
-      "details": ""
+      "details": "",
+      "hint": "这一关靠牌型与蓝骰得分。"
     },
     {
       "id": "B24",
       "displayName": "削级",
       "tier": 2,
-      "minCycle": 2,
+      "minCycle": 3,
+      "maxCycle": 5,
       "effects": [
-        "HandDowngrade"
+        "LevelsDown"
       ],
-      "amount": 1,
+      "amount": 3,
       "filter": "",
-      "description": "每次提交后，本次主牌型永久降1级。",
-      "shortText": "每次提交后，本次主牌型永久降1级。",
-      "details": "散点除外；最低0级。"
+      "description": "本关牌型与颜色都按低3级计算（最低0级）。",
+      "shortText": "牌型、颜色本关按低3级计算。",
+      "details": "只影响本关计分，不会真的降级。",
+      "hint": "等级低的牌型几乎不受影响。"
     },
     {
       "id": "B25",
       "displayName": "缴械",
       "tier": 2,
       "minCycle": 2,
+      "maxCycle": 5,
       "effects": [
-        "DisableLeftmost"
+        "DisableRandomPerHand"
       ],
-      "amount": 2,
+      "amount": 1,
       "filter": "",
-      "description": "最左侧的2件控制器本关失效。",
-      "shortText": "最左侧的2件卡牌本关失效。",
-      "details": "失效：没有技能、附魔，也不成长，但仍占栏位；不占栏位的卡也按位置算。进关前可以拖动卡牌换位置。"
+      "description": "每一手开始时，随机1件卡牌本手失效。",
+      "shortText": "每手随机1件卡牌本手失效。",
+      "details": "失效：没有技能和附魔，也不成长，但仍占栏位；下一手重新抽。提交次数和提交栏不受影响。",
+      "hint": "每手先看哪张卡失效，再决定打什么。"
     },
     {
       "id": "B26",
       "displayName": "慢热",
-      "tier": 2,
-      "minCycle": 2,
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 3,
       "effects": [
         "FirstHalf"
       ],
@@ -4386,13 +4304,15 @@
       "filter": "",
       "description": "本关第一次提交的得分减半。",
       "shortText": "本关第一次提交的得分减半。",
-      "details": ""
+      "details": "",
+      "hint": "第一手不必拼最大，后两手补。"
     },
     {
       "id": "B27",
       "displayName": "惜字如金",
-      "tier": 3,
-      "minCycle": 4,
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 4,
       "effects": [
         "SubmissionsDelta"
       ],
@@ -4400,13 +4320,15 @@
       "filter": "",
       "description": "本关提交次数−1。",
       "shortText": "本关提交次数−1。",
-      "details": "最少1次。"
+      "details": "最少1次。",
+      "hint": "增加提交能补回来。"
     },
     {
       "id": "B28",
       "displayName": "打回原形",
-      "tier": 3,
-      "minCycle": 4,
+      "tier": 2,
+      "minCycle": 3,
+      "maxCycle": 6,
       "effects": [
         "ZeroLevels"
       ],
@@ -4414,27 +4336,31 @@
       "filter": "",
       "description": "牌型与颜色都按0级计算。",
       "shortText": "牌型与颜色都按0级计算。",
-      "details": ""
+      "details": "",
+      "hint": "卡牌的加成与乘法不受影响。"
     },
     {
       "id": "B29",
       "displayName": "凡人",
       "tier": 3,
       "minCycle": 4,
+      "maxCycle": 7,
       "effects": [
-        "DisableRarity"
+        "MultiplierHalf"
       ],
-      "amount": 1,
-      "filter": "rare",
-      "description": "最左侧的1件稀有卡牌本关失效。",
-      "shortText": "最左侧的1件稀有卡牌本关失效。",
-      "details": "失效规则同“缴械”；进关前可以拖动卡牌换位置。"
+      "amount": 0,
+      "filter": "",
+      "description": "卡牌的整手倍率按一半计算：×n变为×(1+(n−1)÷2)。",
+      "shortText": "卡牌的整手倍率按一半计算（×3变×2）。",
+      "details": "只影响大于×1的卡牌倍率；加成、基础分和灵光一闪不受影响。",
+      "hint": "加成卡和基础分卡不受影响。"
     },
     {
       "id": "B30",
       "displayName": "强弩之末",
-      "tier": 3,
-      "minCycle": 4,
+      "tier": 2,
+      "minCycle": 3,
+      "maxCycle": 7,
       "effects": [
         "LaterHalf"
       ],
@@ -4442,41 +4368,47 @@
       "filter": "",
       "description": "本关第二次提交起得分减半。",
       "shortText": "本关第二次提交起得分减半。",
-      "details": ""
+      "details": "",
+      "hint": "第一手打出最高分；灵光一闪留给第一手。"
     },
     {
       "id": "B31",
       "displayName": "天堑",
       "tier": 4,
       "minCycle": 8,
+      "maxCycle": 8,
       "effects": [
         "TargetPercent"
       ],
-      "amount": 200,
+      "amount": 250,
       "filter": "",
-      "description": "本关目标×2。",
-      "shortText": "本关目标×2。",
-      "details": ""
+      "description": "本关目标×2.5。",
+      "shortText": "本关目标×2.5。",
+      "details": "",
+      "hint": "终局前尽量把分数做高。"
     },
     {
       "id": "B32",
       "displayName": "孤掷",
       "tier": 4,
       "minCycle": 8,
+      "maxCycle": 8,
       "effects": [
         "RollsFixed"
       ],
-      "amount": 1,
+      "amount": 2,
       "filter": "",
-      "description": "每手只有1次投掷（道具和再来三次仍可增加）。",
-      "shortText": "每手只有1次投掷（道具和再来三次仍可增加）。",
-      "details": "投掷附魔、再给一次不再增加；能增加的道具是“增加投掷”。"
+      "description": "每手只有2次投掷（道具和再来三次仍可增加）。",
+      "shortText": "每手只有2次投掷（道具和再来三次仍可增加）。",
+      "details": "投掷附魔、再给一次不再增加；能增加的道具是“增加投掷”。",
+      "hint": "增加投掷；锁骰要果断。"
     },
     {
       "id": "B33",
       "displayName": "破釜沉舟",
       "tier": 4,
       "minCycle": 8,
+      "maxCycle": 8,
       "effects": [
         "SubmissionsDelta"
       ],
@@ -4484,42 +4416,48 @@
       "filter": "",
       "description": "本关提交次数−2，最少1次。",
       "shortText": "本关提交次数−2，最少1次。",
-      "details": ""
+      "details": "",
+      "hint": "增加提交能补回来。"
     },
     {
       "id": "B34",
       "displayName": "独木桥",
       "tier": 4,
       "minCycle": 8,
+      "maxCycle": 8,
       "effects": [
-        "CapacityDelta"
+        "ShrinkingSubmissions"
       ],
-      "amount": -2,
+      "amount": 0,
       "filter": "",
-      "description": "提交栏容量−2。",
-      "shortText": "提交栏−2格。",
-      "details": "最少1格。"
+      "description": "每次提交的骰子数必须少于上一次（第一次不限，最少可以交1颗）。",
+      "shortText": "每次提交的骰子必须比上一次少。",
+      "details": "上一次只交了1颗时，这一次仍可交1颗；增加提交带来的次数同样遵守。",
+      "hint": "第一手交最大的牌型，后面逐手减少。"
     },
     {
       "id": "B35",
       "displayName": "返璞归真",
       "tier": 4,
       "minCycle": 8,
+      "maxCycle": 8,
       "effects": [
-        "ZeroLevels",
-        "GrowthHalf"
+        "GrowthHalf",
+        "LevelsDown"
       ],
-      "amount": 0,
+      "amount": 3,
       "filter": "",
-      "description": "牌型、颜色按0级计算，成长卡长出的部分按一半计算。",
-      "shortText": "牌型、颜色按0级计算，成长值减半。",
-      "details": "成长卡的起步值不受影响；成长本身照常累积。"
+      "description": "成长卡长出的部分按一半计算；牌型与颜色按低3级计算。",
+      "shortText": "成长值减半，牌型、颜色按低3级计算。",
+      "details": "成长卡的起步值不受影响，成长本身照常累积；不会真的降级。",
+      "hint": "起步值高的成长卡、等级低的牌型受影响小。"
     },
     {
       "id": "B36",
       "displayName": "色盲",
       "tier": 4,
       "minCycle": 8,
+      "maxCycle": 8,
       "effects": [
         "NoRed",
         "NoBlue"
@@ -4528,28 +4466,32 @@
       "filter": "",
       "description": "红组倍率固定×1，颜色加成清零。",
       "shortText": "红组倍率固定×1，颜色加成清零。",
-      "details": ""
+      "details": "",
+      "hint": "这一关靠牌型与卡牌得分。"
     },
     {
       "id": "B37",
       "displayName": "万籁俱寂",
       "tier": 4,
       "minCycle": 8,
+      "maxCycle": 8,
       "effects": [
-        "DisableLeftmost",
-        "EnchantSilence"
+        "EnchantSilence",
+        "DisableRandomPerHand"
       ],
-      "amount": 2,
+      "amount": 1,
       "filter": "",
-      "description": "最左侧2件卡牌失效，附魔全部失效。",
-      "shortText": "最左侧2件卡牌失效，附魔全部失效。",
-      "details": "失效规则同“缴械”；“不占栏位”附魔不受影响。"
+      "description": "卡牌附魔全部失效；每一手开始时，随机1件卡牌本手失效。",
+      "shortText": "附魔全部失效，每手随机1件卡牌失效。",
+      "details": "“不占栏位”附魔不受影响；失效规则同“缴械”。",
+      "hint": "附魔多的构筑留破咒符。"
     },
     {
       "id": "B38",
       "displayName": "隔行封印",
       "tier": 4,
       "minCycle": 8,
+      "maxCycle": 8,
       "effects": [
         "SealAlternate",
         "HandHalf"
@@ -4558,21 +4500,40 @@
       "filter": "",
       "description": "提交栏第1、3、5、7位的骰子被封印（点数贡献为0）；牌型倍率减半，最低×1。",
       "shortText": "提交栏第1、3、5、7格的骰子被封印；牌型倍率减半。",
-      "details": "被封印：不计分，仍算牌型；牌型倍率最低×1。"
+      "details": "被封印：不计分，仍算牌型；牌型倍率最低×1。",
+      "hint": "把小点骰放在奇数格。"
     },
     {
       "id": "B39",
       "displayName": "釜底抽薪",
       "tier": 4,
       "minCycle": 8,
+      "maxCycle": 8,
       "effects": [
-        "PipsOnly"
+        "BaseAddHalf"
       ],
       "amount": 0,
       "filter": "",
-      "description": "基础分只计骰子点数与未用投掷奖励，其余加值与逐骰倍率全部不计。",
-      "shortText": "基础分只算骰子点数和剩余投掷奖励，其他加分不算。",
-      "details": "不算的有：每颗骰子的加分和倍数（玻璃、黄金、飘忽不定、始终如一）、卡牌给基础分的加成、基础分附魔；“再计”仍然有效。"
+      "description": "卡牌与附魔给的基础分加值减半。",
+      "shortText": "卡牌与附魔给的基础分减半。",
+      "details": "包括每颗骰子的加分、整手基础分卡和基础分附魔，各自向下取整；骰子点数、剩余投掷奖励和逐骰倍数不受影响。",
+      "hint": "点数大、骰子多的构筑受影响小。"
+    },
+    {
+      "id": "B40",
+      "displayName": "乾坤颠倒",
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 4,
+      "effects": [
+        "PipFlip"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "本关骰子的有效点数按7减朝上点数计算（1↔6、2↔5、3↔4）。",
+      "shortText": "有效点数颠倒：1↔6、2↔5、3↔4。",
+      "details": "骰面本身不变；牌型和各种点数条件都按换算后的点数判断；读骰面印刷点数的效果（表里如一、始终如一、大数致胜、小数出奇）不受影响。",
+      "hint": "偶数为王与只要奇数互换角色；小点卡和大点卡互换。"
     }
   ],
   "lootKinds": [
