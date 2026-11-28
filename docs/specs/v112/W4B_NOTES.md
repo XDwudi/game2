@@ -123,7 +123,8 @@ other differences: none
 | --- | --- |
 | `tools/v111_golden.py:29–30`（`CONFIG`、`GOLDEN`）与 `tests/test_v111_golden.py` | 本包之前就跑不起来：生成器读现行配置（p1.1.2），`setUpClass` 在旧输入里遇到已删除的 B04 报错（0 条测试运行、1 个错误），`check` 在配置版本处停下。移走旧文件后失败方式不变（先在配置处失败）。若要恢复，照 V1.1.1 对更早生成器的做法把 `CONFIG` 指到 `tools/balance_sim/baseline/P0Config.p1.1.1.json`、`GOLDEN` 指到新位置；`evidence/v111/rules/golden-provenance.json` 里的路径随之过期 |
 | `tools/v111_delivery.py:18` | p1.1.1 的打包工具，按当时的目录写成 |
-| `Editor/PrototypeBuild.cs:105–107` | 发布门禁钉着 p1.1.1（规则 p1.1.1、存档结构 8）并对 `Assets/Game/Data/GoldenScoresV111.json` 取哈希。p1.1.2 的构建本来就在第 105 行的版本检查处被拒；W9 换版本时要一起改成 `GoldenScoresV112.json` |
+
+`Editor/PrototypeBuild.cs:107` 的发布门禁原来对 `Assets/Game/Data/GoldenScoresV111.json` 取哈希；协调者在本包进行中的 `659d8e21`（W9 准备）已改为 `GoldenScoresV112.json`，`tools/v112_delivery.py` 同样指向新文件。本包重生成样例（`99c93cf6`）在那之前，之后没有再改样例文件。
 
 ## 6. 反向检查
 
