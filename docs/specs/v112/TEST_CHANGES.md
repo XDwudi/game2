@@ -62,6 +62,69 @@
 
 规则宿主里 106 条黄金样例对拍仍按 p1.1.1 的样例文件运行，涉及已删除或换机制的减益，等 W4 用独立参考实现重新生成样例后再改指新文件。宿主结果（2026-11-28）：规则 4002 条通过 3896、失败 106（全部是 `V09/V10/V11/V111GoldenTests` 与 `ScoreExplanationTests.Trace_EveryOtherP111GoldenInputAlsoRebuildsStepByStep`）；会话 618/618。
 
+（已由下面的 W4b 改指 `GoldenScoresV112.json`。）
+
+## W4b（2026-11-28，C# 与独立样例对拍）
+
+交接包：[W4b](briefs/W4B_GOLDEN_GLUE.md)；备注：[W4B_NOTES](W4B_NOTES.md)。样例文件 `GoldenScoresV112.json`（2,215 条计分 = 新增 90 + p1.1.1 输入原样带入 2,125；纯函数 53 条；钥匙串 13 条）。p1.1.1 样例移到 `tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json`，C# 不再读它。没有改任何期望值，没有放宽比较；计分比较的字段与归一化与 p1.1.1 相同。
+
+带入的旧输入在新文件里的编号是 `V111-` 加 p1.1.1 的编号（如 `V111-L08-G001`）。按旧文件分组的测试用例名保留最初的编号（`GOLD-G001`、`GOLD09-N001`、`GOLD10-P001`、`GOLD11-C01-two_hit`、`TRACE-G001`、`ART07_RECEIPT_G001` 不变）；逐条对拍整份文件的用例名随新编号变化。
+
+### 退役（输入的减益已删除，RULES_DELTA §3.5）
+
+| 测试 | 条数 | 理由 |
+| --- | --- | --- |
+| `V10GoldenTests.GoldenV10_EveryExpectedFieldMatchesTheIndependentReference` 的 `GOLD10-P096`、`P246`–`P251`、`P262`–`P265`、`P350`–`P358`、`P367`–`P371`、`P386`、`P388`–`P390` | 29 | 输入用 B01/B03/B04/B07/B08/B14/B15/B18/B23，生成器剔除（W4-01） |
+| `V111GoldenTests` 的 `GOLD111-` 用例里上面 29 条与 `GOLD111-Q039`、`Q231`、`Q263` | 32 | 同上；其余 2,125 条改名见下 |
+| `V111DisplayTests.DisplayV111_ShownFactorsMultiplyToTheScoreBeforeTheFloor` 的同样 32 条（`DISPLAY111-<p1.1.1 编号>`） | 32 | 同上 |
+
+### 改名并改写
+
+| 原名 → 新名 | 改动 |
+| --- | --- |
+| `V111GoldenTests.cs` → `V112GoldenTests.cs`（`.meta` 随之移动；`V111Json`/`V111GoldenCase`/`V111Golden`/`V111GoldenTests` → `V112Json`/`V112GoldenCase`/`V112Golden`/`V112GoldenTests`） | 读 `GoldenScoresV112.json`；三部分（`cases`、`functions`、`unlock`）都读入；带入输入的 `derivedFrom`（文件、p1.1.1 编号与来源、更早的来源）读成字段 |
+| `GoldenV111_EveryExpectedFieldMatchesTheIndependentReference`（`GOLD111-<id>`，2,157 条）→ `GoldenV112_EveryExpectedFieldMatchesTheIndependentReference`（`GOLD112-<id>`，2,215 条） | 逐字段比较不变（33 个字段、计划的 19 个字段、手算 `handChecks`）。2,125 条为带入的旧输入（`GOLD112-V111-…`），90 条新增（`GOLD112-Y001`…`Y090`） |
+| `GoldenV111_FileIsTheP111SetWithAtLeast2157UniqueCases` → `GoldenV112_FileIsTheP112SetWith2215UniqueCases` | 下限改为新文件的实际数：新增 ≥ 90；带入恰为 2,125 = 2,157 − 32；按 p1.1.1 来源：p0.8.0 160、p0.9.0 257、p1.0.0 416、p1.1.0 455、矩阵 573、p1.1.1 新增 264（来源 `evidence/v112/rules/golden-provenance.json`）；带入文件是基线目录里的那一份、游戏数据里已没有旧文件；没有用退役减益的输入；`functionCounts`、`unlockCount` 与实际一致 |
+| `GoldenV111_EveryCaseCarriesTheFullExpectedFieldSet` → `GoldenV112_…` | 不变 |
+| `GoldenV111_EveryChangedCardHasTriggeredAndUntriggeredCases` → `GoldenV112_EveryP111ChangedCardKeepsTriggeredAndUntriggeredCases` | 改读带入的 p1.1.1 矩阵（`v111Source = matrix`）；卡单、122 张卡与判定不变（p1.1.2 不改卡牌） |
+| `GoldenV111_HandCheckedCasesAndEveryBossModifierArePresent` → `GoldenV112_…` | 手算样例 ≥ 263 → ≥ 90，且只在新增样例上（带入的输入不带 `handChecks`）；31 个减益都出现 |
+| `GoldenV111_ReaderKeepsNullEmptyAndNestedValuesApart`、`GoldenV111_ComparisonNoticesAWrongAMissingAndAnUnknownField`、`GoldenV111_ChangingAnySingleExpectedFieldIsNoticed` → `GoldenV112_…` | 不变（样本取新增样例的第一条等） |
+| `ScoreExplanationTests.Trace_EveryOtherP111GoldenInputAlsoRebuildsStepByStep` → `Trace_EveryOtherP112GoldenInputAlsoRebuildsStepByStep` | 在新文件除 160 条 p0.8.0 输入以外的全部 2,055 条上运行（原 ≥ 1,992） |
+
+### 改指新文件（名字不变）
+
+| 测试 | 改动 |
+| --- | --- |
+| `RulesTests.Golden_All21Fields_Plan14_AndNoMutation`（`GOLD-`，160） | 读带入的 L08 输入 |
+| `RulesTests.GoldenFile_HasExactly160UniqueCases` | 同上；另断言编号 `V111-L08-Gnnn`、来源 `GoldenScores.p0.8.0.json` |
+| `RulesTests.GoldenJson_PreservesNullEmptyAndNonemptyGroupIdsExactly` | 只换读入器类名 |
+| `RulesTests.GoldenJson_AllOriginalNullTokensAreAccountedFor` | 允许 null 的地方按新文件的字段说明扩充：`derivedFrom.origin`（p1.1.1 新增与矩阵样例没有更早来源）；`functions` 里 `relaxDistance`（只在 `allRemaining` 时）、不抽票的 `ticket`、不带颗数的 `requestedDice`/`accepted`；`unlock` 里没有回心转意、拒绝或换手时的 `source`、免费撤回的 `usesBefore`/`usesAfter`。每一处都逐条核对条件，总数仍须等于原文里的 null 个数（4,097） |
+| `RulesTests.Score_RejectsEmptyDuplicateOverCapacityAndInvalidLevels` | 模板改为 `V111-L08-G001` |
+| `ScoreExplanationTests.Trace_All160GoldenOutputsAndEveryArithmeticLinkRemainExact`（`TRACE-`，160） | 读带入的 L08 输入 |
+| `V09GoldenTests` 的 `GOLD09-`（257）与 `GoldenV09_FileCoversEveryScoringNewControllerBothTriggeredAndPresent` | 读带入的 L09 输入；下限 257 不变 |
+| `V10GoldenTests` 的 `GOLD10-`（416）、`V10_DisabledControllersPlanNoGrowthNoColourRotationAndNoRandomRedraw`、`GoldenV10_FileCoversEveryNewScoringControllerAndEveryScoringModifierEffect` | 读带入的 L10 输入；下限 445 → 416；“每个减益都出现”对 B40（p1.1.2 新增，p1.0.0 输入不可能有）改为在整份文件里找，并断言它确实不在 L10 输入里（出现时要求删掉这条例外） |
+| `V11GoldenTests` 的 `GOLD11-`（455）与 4 条覆盖测试 | 读带入的 L11 输入与矩阵；配置版本断言 p1.1.1 → p1.1.2；下限 455 不变 |
+| `PresentationTests.AllFrozenGoldenReceiptsAdaptWithoutMutationOrBudgetOverflow`（`ART07_RECEIPT_`，160） | 读带入的 L08 输入 |
+| `V111DisplayTests.DisplayV111_ShownFactorsMultiplyToTheScoreBeforeTheFloor`（`DISPLAY111-<id>`） | 读新文件全部 2,215 条（用例名随新编号：`DISPLAY111-Y001`、`DISPLAY111-V111-L08-G001`…） |
+| `PresentationValidation.csproj` | 编译项 `V111GoldenTests.cs` → `V112GoldenTests.cs` |
+| `tests/test_v112_golden.py::test_case_count_floor_and_sources` | 带入样例的来源标签从写死的 `"GoldenScoresV111.json"` 改读 `golden.SOURCE_VECTORS.name`（文件移走后标签随文件名变为 `GoldenScoresV111.p1.1.1.json`）；断言的数不变 |
+
+### 新增
+
+- `V112GoldenTests.GoldenV112_RuleFunctionMatchesTheIndependentReference`：53 条（`GOLD112-FN-WC-01`…`RT-12`），把 `functions` 每条喂给 `ControllerRules.WindowCandidates`、`HandDisableCandidates`、`SubmissionDiceLimit`、`RollToll` 逐字段比较（字段对应见备注第 3 节）。
+- `V112GoldenTests.GoldenV112_RuleFunctionVectorsHaveUniqueIdsAndTheDocumentedFields`、`GoldenV112_RuleFunctionComparisonNoticesAChangedValueInEveryComparedField`：纯函数样例的形状与比较的自检（每个被比较字段改一个值恰好多报一条）。
+- `V112GoldenTests.GoldenV112_EveryNewScoringEffectHasEffectNoneStackAndMimicCasesAndTheGameAgrees`：5 个新计分效果各有 effect/none/stack/mimic 样例（样例自带的标签）；只有一个效果的减益，解除减益后 effect 样例的分数必须变、none 样例必须不变。
+- `Tests/EditMode/Session/V112GoldenUnlockTests.cs`（新文件，`.meta` 新 GUID）：`GoldenV112_UnlockVectorReplaysInTheSession` 13 条（`UK-01`…`UK-13`，共 27 条命令）在会话里重放并比较；`GoldenV112_UnlockVectorsAreTheThirteenOfTheFileWithTheDocumentedFields`、`GoldenV112_UnlockComparisonNoticesAChangedValueInEveryField` 两条自检。
+
+### 条数
+
+| 宿主 | W4b 之前 | W4b 之后 | 变化 |
+| --- | --- | --- | --- |
+| 规则 | 4,002（失败 106） | 4,087（失败 0） | +90 新增计分 +53 纯函数 +3 新测试 −32 退役（`GOLD111-`）−29 退役（`GOLD10-`） |
+| 会话 | 618（W3 记录） | 633（失败 0） | +15（钥匙串） |
+| 表现（`PresentationValidation`） | 2,419（失败 53，全是 `DISPLAY111-`） | 2,477（失败 0） | +90 −32 |
+| Python `tests.test_v112_golden` | 23（失败 1：`test_check_files_match_the_generator`，规格 §7.2 在 `7e9971f9` 改过） | 23（失败 0） | 0 |
+
 ## W7（2026-11-28，界面）
 
 规格：[W7 交接包](briefs/W7_UI.md) U1–U12、[RULES_DELTA](RULES_DELTA.md) §8。以下 EditMode / PlayMode 测试只在 Unity 里运行，W7 未启动 Unity（交接包要求），全部由协调者在 W9 串行运行；W7 只做了 .NET 编译检查。
