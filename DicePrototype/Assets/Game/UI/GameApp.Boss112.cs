@@ -67,13 +67,15 @@ namespace DiceCraft
             var label=root.Find("Label").GetComponent<TextMeshProUGUI>();
             label.enableAutoSizing=false;
             if(toll<=0)return;
-            float w=root.sizeDelta.x,faceH=face.sizeDelta.y,size=Body11(16),line=Line11(size);
-            float mainH=Mathf.Max(24,faceH-line+6);
+            // The mark keeps the 19.5-unit body size; its line ends 2 units above the face's foot, the label is centred in
+            // the band above it (3 units below the face's top).
+            float w=root.sizeDelta.x,faceH=face.sizeDelta.y,size=Body11(13),line=Line11(size);
+            float markY=faceH-line-2,mainH=Mathf.Max(24,markY+1-3);
             label.textWrappingMode=TextWrappingModes.NoWrap;label.overflowMode=TextOverflowModes.Overflow;
             float max=label.fontSize;label.enableAutoSizing=true;label.fontSizeMax=max;label.fontSizeMin=Mathf.Min(max,19.5f);
             label.alignment=TextAlignmentOptions.Center;
-            label.rectTransform.anchoredPosition=new Vector2(8,0);label.rectTransform.sizeDelta=new Vector2(w-16,mainH);
-            var mark=NoWrap11(UiKit.Text(root,"RollToll112",TollMark112(toll),8,faceH-line,w-16,line,size,label.color,TextAlignmentOptions.Center));
+            label.rectTransform.anchoredPosition=new Vector2(8,-3);label.rectTransform.sizeDelta=new Vector2(w-16,mainH);
+            var mark=NoWrap11(UiKit.Text(root,"RollToll112",TollMark112(toll),8,markY,w-16,line,size,label.color,TextAlignmentOptions.Center));
             mark.fontStyle=FontStyles.Bold;
             bool shortOfGold=TollShort112(toll);
             Art07AttachTooltip(button,"roll-toll",NameOf(ViewState.stage.modifierId),shortOfGold?TollRefusedText112(toll):"这一次投掷先付 "+toll+" 金币。",TollMark112(toll),null,"");
