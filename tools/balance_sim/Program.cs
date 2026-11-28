@@ -55,10 +55,11 @@ public static class Program
             {
                 case "verify": return Verify(int.Parse(Arg(args, "--n", "200000")), Arg(args, "--out", null));
                 case "cards": return Cards(int.Parse(Arg(args, "--hands", "1500")), Arg(args, "--out", null));
+                case "stack": return Stack(int.Parse(Arg(args, "--hands", "1500")), Arg(args, "--out", null));
                 case "scen": return Scenarios(int.Parse(Arg(args, "--hands", "3000")), Arg(args, "--out", null));
                 case "probe": return Probe();
                 case "trace": return Trace(uint.Parse(Arg(args, "--seed", "5000")), int.Parse(Arg(args, "--steps", "80")), Arg(args, "--out", "trace.json"), args.Contains("--full"));
-                case "run": Runner.Prepared = args.Contains("--prepared"); Runner.Lab = args.Contains("--lab"); Runner.Grant = (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries); return Runs(uint.Parse(Arg(args, "--first", "1000")), int.Parse(Arg(args, "--seeds", "200")), Arg(args, "--out", null), args.Contains("--weak"), path);
+                case "run": Runner.Prepared = args.Contains("--prepared"); Runner.Lab = args.Contains("--lab"); Runner.PersonaScript = Arg(args, "--persona", null) is string pid ? Persona.Of(pid) : null; Runner.Grant = (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries); return Runs(uint.Parse(Arg(args, "--first", "1000")), int.Parse(Arg(args, "--seeds", "200")), Arg(args, "--out", null), args.Contains("--weak"), path);
                 default: Console.WriteLine("unknown mode"); return 2;
             }
         }
@@ -649,6 +650,62 @@ public static class Program
         return 0;
     }
 
+    // ------------------------------------------------------------------ stacking (p1.1.2 L5, BX-11)
+    /// <summary>
+    /// p1.1.2 L5 (v1.1.1 BX-11: "no same-name stack may exceed three different cards of the same price"). Context B
+    /// (the mid-game build of `cards`). For every card that can be held more than once (not unique): the stage ratio
+    /// with one, two and three copies, against the best pair and the best trio of different cards of the same price
+    /// (best by their single-copy ratio, then measured together). Growth cards hold the stated mid-run growth (the
+    /// stronger case); C45 is averaged over both colours. A stack above the trio (or two copies above the pair) is listed.
+    /// </summary>
+    static int Stack(int hands, string outPath)
+    {
+        var unique = new HashSet<string>(cfg.shop.uniqueControllerIds, StringComparer.Ordinal);
+        var cards = cfg.controllers.Where(c => !unique.Contains(c.id)).ToArray();
+        var baseStat = Measure(Mid(), hands, 4242);
+        Func<string[], double> ratio = ids =>
+        {
+            string[] colors = ids.Contains("C45") ? new[] { "red", "blue" } : new[] { (string)null }; double total = 0;
+            foreach (string col in colors)
+            {
+                var st = Mid(); int serial = 9;
+                foreach (string id in ids) st.controllers.Add(Ctl(id, serial++, "none", id == "C45" ? col : null, MidGrowth.TryGetValue(id, out var g) ? g.growth : 0));
+                if (st.controllers.Count(c => c.enchantmentId != "slotless") > st.controllerSlots) st.controllerSlots = st.controllers.Count;
+                total += Measure(st, hands, 4242).stage / colors.Length;
+            }
+            return total / baseStat.stage;
+        };
+        var single = new ConcurrentDictionary<string, double>(); var two = new ConcurrentDictionary<string, double>(); var three = new ConcurrentDictionary<string, double>();
+        Parallel.ForEach(cards, Par, c => { single[c.id] = ratio(new[] { c.id }); two[c.id] = ratio(new[] { c.id, c.id }); three[c.id] = ratio(new[] { c.id, c.id, c.id }); });
+        // The best different cards of each price, by single-copy ratio (unique cards count too: they are on the shelf).
+        var byPrice = cfg.controllers.GroupBy(c => c.buyPrice).ToDictionary(g => g.Key, g => g.Select(c => c.id).ToArray());
+        var allSingle = new ConcurrentDictionary<string, double>(single);
+        Parallel.ForEach(cfg.controllers.Where(c => unique.Contains(c.id)), Par, c => allSingle[c.id] = ratio(new[] { c.id }));
+        var pairOf = new ConcurrentDictionary<int, (string[] ids, double r)>(); var trioOf = new ConcurrentDictionary<int, (string[] ids, double r)>();
+        Parallel.ForEach(byPrice, Par, kv =>
+        {
+            var best = kv.Value.OrderByDescending(id => allSingle[id]).ThenBy(id => id, StringComparer.Ordinal).ToArray();
+            if (best.Length >= 2) pairOf[kv.Key] = (best.Take(2).ToArray(), ratio(best.Take(2).ToArray()));
+            if (best.Length >= 3) trioOf[kv.Key] = (best.Take(3).ToArray(), ratio(best.Take(3).ToArray()));
+        });
+        var rows = new List<object>(); var over = new List<string>();
+        Console.WriteLine($"stacking (context B, {hands} hands): x1 / x2 / x3 copies against the best pair / trio of different cards of the same price");
+        foreach (var c in cards.OrderBy(c => c.buyPrice).ThenBy(c => c.id, StringComparer.Ordinal))
+        {
+            bool hasPair = pairOf.TryGetValue(c.buyPrice, out var pair), hasTrio = trioOf.TryGetValue(c.buyPrice, out var trio);
+            bool overTrio = hasTrio && three[c.id] > trio.r * 1.02, overPair = hasPair && two[c.id] > pair.r * 1.02;
+            if (overTrio || overPair) over.Add($"{c.id} {c.displayName} ${c.buyPrice}: x2 {two[c.id]:F2} vs pair {(hasPair ? pair.r : 0):F2}, x3 {three[c.id]:F2} vs trio {(hasTrio ? trio.r : 0):F2}");
+            Console.WriteLine($"{c.id,-5} {c.displayName,-6} ${c.buyPrice}\tx1 {single[c.id]:F2}\tx2 {two[c.id]:F2}\tx3 {three[c.id]:F2}\tpair {(hasPair ? pair.r : 0):F2}\ttrio {(hasTrio ? trio.r : 0):F2}{(overTrio || overPair ? "\tOVER" : "")}");
+            rows.Add(new { id = c.id, name = c.displayName, price = c.buyPrice, growth = MidGrowth.TryGetValue(c.id, out var g) ? g.growth : 0, one = single[c.id], two = two[c.id], three = three[c.id],
+                pair = hasPair ? pair.ids : null, pairRatio = hasPair ? pair.r : (double?)null, trio = hasTrio ? trio.ids : null, trioRatio = hasTrio ? trio.r : (double?)null, overPair, overTrio });
+        }
+        Console.WriteLine($"\ncards checked: {cards.Length}; above the same-price pair or trio (margin 2%): {over.Count}");
+        foreach (string line in over) Console.WriteLine("  " + line);
+        if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, hands, context = "B", checkedCards = cards.Length,
+            pairs = pairOf.ToDictionary(k => k.Key.ToString(), k => new { k.Value.ids, ratio = k.Value.r }), trios = trioOf.ToDictionary(k => k.Key.ToString(), k => new { k.Value.ids, ratio = k.Value.r }), over, rows }, Pretty));
+        return 0;
+    }
+
     // ------------------------------------------------------------------ scenarios
     static void AllFaces(RunState st, Action<FaceState> edit) { foreach (var d in st.dice) foreach (var f in d.faces) edit(f); }
     static void AddDice(RunState st, int upTo) { while (st.dice.Count < upTo) st.dice.Add(DiceFactory.CreateStandard(cfg, st.nextDieSerial++)); }
@@ -874,6 +931,15 @@ public static class Program
         var ok = logs.Where(l => l.fail == null || !l.fail.StartsWith("ERROR")).ToArray();
         double winRate = 100.0 * ok.Count(l => l.won) / Math.Max(1, ok.Length);
         Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length} wins={ok.Count(l => l.won)} ({winRate:F1}%) bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
+        if (Runner.PersonaScript != null)
+        {
+            // p1.1.2 W5b: formed = two core cards by stage 10; the clear rate of formed and not formed runs.
+            var formed = ok.Where(l => l.formed).ToArray(); var lost = ok.Where(l => !l.formed).ToArray();
+            var stagesFormed = formed.Select(l => l.formedStage).OrderBy(x => x).ToArray();
+            Console.WriteLine($"persona {Runner.PersonaScript.id} ({Runner.PersonaScript.name}): formed {formed.Length}/{ok.Length} ({100.0 * formed.Length / Math.Max(1, ok.Length):F1}%), " +
+                $"clear formed {100.0 * formed.Count(l => l.won) / Math.Max(1, formed.Length):F1}%, not formed {100.0 * lost.Count(l => l.won) / Math.Max(1, lost.Length):F1}%, " +
+                $"formed by stage (median) {(stagesFormed.Length == 0 ? 0 : stagesFormed[stagesFormed.Length / 2])}, core cards at the end (mean) {ok.Average(l => (double)l.coreAtEnd):F2}");
+        }
         int predicted = logs.Sum(l => l.predicted), mispredicted = logs.Sum(l => l.mispredicted), rejected = logs.Sum(l => l.rejected), quoteMismatch = logs.Sum(l => l.quoteMismatch);
         int shopRejected = logs.Sum(l => l.shopRejected);
         Console.WriteLine($"planner self-check: {predicted} real submissions predicted (builds without C53), {mispredicted} scored differently by the session" + (mispredicted > 0 ? "; first: " + logs.First(l => l.mispredicted > 0).firstMisprediction : ""));
@@ -1095,7 +1161,7 @@ public static class Program
             var summary = new { winRatePct = winRate, deathsByStage = deathList.ToDictionary(g => g.Key.ToString(), g => g.Value), deathShareByBlockPct = blockShare, deathsByStageKind = deathsByKind,
                 lastStagePowerOverTargetMedian = lastRaw, lastStagePowerOverTargetWithModifierMedian = lastMod, clearPctByStage = clearByStage.Skip(1).ToArray(),
                 targets = cfg.stages.Select(s => s.normalTarget).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5 };
-            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, bot = weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner", firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
+            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
                 plannerSelfCheck = new { predicted, mispredicted }, rejectedOptionalCommands = rejected, rejectedShopCommands = shopRejected,
                 shopRejections = logs.SelectMany(l => l.shopRejections.Select(reason => new { l.seed, reason })).ToArray(), quoteMismatches = quoteMismatch, summary, stages = stageRows, stageKinds = kindRows, pressure, bossModifiers = bossRows, bossLab = labRows, loot = lootRows, duplicates,
                 gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, logs }, Pretty));

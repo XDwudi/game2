@@ -103,6 +103,48 @@ public sealed class RunLog
     public int failStage; public string failKind;
     public List<CardSnap> finalBuild = new List<CardSnap>();
     public int unlocksFree, unlocksKey; public double highestHand;
+    // ---- p1.1.2 W5b ----
+    /// <summary>--persona: the archetype played (null = the general bot), whether it formed (two core cards held by
+    /// stage 10), the stage it formed in (0 = never) and the core cards held at the end.</summary>
+    public string persona; public bool formed; public int formedStage, coreAtEnd;
+}
+
+/// <summary>p1.1.2 W5b (UPDATE_PROPOSAL D6, v1.1.1 BALANCE_PLAN 8.2 method two): a strategy script for the bot. Core
+/// cards are valued up, support cards a little, conflicting cards down; hand and colour levels of the line and the
+/// matching die upgrades get a small bonus; a shelf without a core card is refreshed (at most twice a shop). Without two
+/// core cards by stage 10 the bot falls back to the general play and the run counts as not formed.</summary>
+public sealed class Persona
+{
+    public string id, name; public HashSet<string> core, aux, conflict, hands, upgrades;
+    static HashSet<string> S(string ids) => new HashSet<string>(ids.Split(' ', StringSplitOptions.RemoveEmptyEntries), StringComparer.Ordinal);
+    public static readonly Persona[] All =
+    {
+        new Persona { id = "same", name = "同点", core = S("C31 C87 C85 C84 C30"), aux = S("C27 C28 C82 C86 C143 C43 C54"), conflict = S("C83 C142 C88 C81 C29"),
+            hands = S("pair two_pair trips full_house three_pair quads two_trips five_kind four_pair six_kind seven_kind eight_kind"), upgrades = S("U08") },
+        new Persona { id = "red", name = "红组", core = S("C25 C69 C73 C146 C57"), aux = S("C24 C26 C15"), conflict = S("C02 C56 C39 C18 C104"),
+            hands = S("all_red"), upgrades = S("U03") },
+        new Persona { id = "gold", name = "镀金", core = S("C89 C117"), aux = S("C115 C60"), conflict = S(""), hands = S(""), upgrades = S("U06") },
+        new Persona { id = "fives", name = "全5/全6", core = S("C122 C49 C67 C71"), aux = S("C126 C34"), conflict = S("C66 C10 C17 C123 C35"),
+            hands = S("five_kind six_kind quads"), upgrades = S("U08") },
+        new Persona { id = "growth", name = "成长", core = S("C55 C62 C56 C57 C54 C58 C125 C129"), aux = S("C59 C60 C61 C132 C134 C51"), conflict = S(""), hands = S(""), upgrades = S("") },
+        new Persona { id = "economy", name = "经济", core = S("C01 C44 C139 C138 C95 C96"), aux = S("C97 C133 C99 C140 C52"), conflict = S(""), hands = S(""), upgrades = S("") },
+    };
+    public static Persona Of(string id) => All.FirstOrDefault(p => p.id == id) ?? throw new ArgumentException("Unknown persona " + id + "; known: " + string.Join(", ", All.Select(p => p.id)));
+    /// <summary>The bonus added to a candidate's gain (a log power ratio), by what it is.</summary>
+    public double Adjust(string label, double gain)
+    {
+        string id = label.Split('(')[0].Split(':')[0];
+        if (label.StartsWith("C", StringComparison.Ordinal))
+        {
+            if (core.Contains(id)) return gain + 0.08 + Math.Max(0, gain) * 0.5;
+            if (aux.Contains(id)) return gain + 0.04 + Math.Max(0, gain) * 0.25;
+            if (conflict.Contains(id)) return gain - 0.05;
+            return gain;
+        }
+        if (label.StartsWith("up:", StringComparison.Ordinal) || label.StartsWith("study:", StringComparison.Ordinal))
+            return hands.Contains(label.Substring(label.IndexOf(':') + 1)) ? gain + 0.03 : gain;
+        return upgrades.Contains(id.Split('@')[0]) ? gain + 0.03 : gain;
+    }
 }
 
 public sealed class BotOptions
@@ -146,6 +188,11 @@ public sealed class Runner
     /// <summary>--prepared: before a boss whose modifier disables the leftmost controllers, move the controllers the build
     /// misses least to the left (a player who reads the stage intel). --lab: record the controlled modifier comparison.</summary>
     public static bool Prepared, Lab;
+    /// <summary>p1.1.2 W5b --persona: the archetype script; null = the general bot. `persona` is the one in force for the
+    /// current run (it falls back to null when the line has not formed by stage 10).</summary>
+    public static Persona PersonaScript; Persona persona;
+    int CoreHeld(RunState s) => persona == null ? 0 : s.controllers.Count(c => c.alive && persona.core.Contains(c.definitionId));
+    static int PersonaCore(RunState s) => PersonaScript == null ? 0 : s.controllers.Count(c => c.alive && PersonaScript.core.Contains(c.definitionId));
     /// <summary>--grant I13,C154: content every run starts with (a test switch for mechanisms the bot rarely reaches).</summary>
     public static string[] Grant = Array.Empty<string>();
     public Runner(GameConfig cfg, Params P, BotOptions opt) { this.cfg = cfg; this.P = P; this.opt = opt; if (opt.weak) { strong.depthMax = 1; strong.s0 = 8; } }
@@ -231,7 +278,7 @@ public sealed class Runner
     }
     RunLog PlayRun(uint seed)
     {
-        session = new GameSession(cfg, new MemorySaveStore()); seq = 0; log = new RunLog { seed = seed };
+        session = new GameSession(cfg, new MemorySaveStore()); seq = 0; log = new RunLog { seed = seed, persona = PersonaScript?.id }; persona = PersonaScript;
         strong.rng = new Rng(seed * 31UL + 7); cheap.rng = new Rng(seed * 17UL + 3); powerSeed = seed * 1000003UL;
         Act(CommandKind.NewRun, c => c.seed = seed);
         if (Grant.Length > 0)
@@ -260,8 +307,9 @@ public sealed class Runner
                 case "Selecting": { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Select(s); log.secHands += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; break; }
                 case "StageSettlement": Settle(s); Act(CommandKind.Continue); break;
                 case "Shop": { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Shop(); log.secShop += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; Act(CommandKind.LeaveShop); break; }
-                case "RunWon": log.won = true; log.reached = cfg.stages.Length; return log;
+                case "RunWon": log.won = true; log.reached = cfg.stages.Length; log.coreAtEnd = PersonaCore(s); return log;
                 case "RunFailed":
+                    log.coreAtEnd = PersonaCore(s);
                     cur.cleared = false; cur.score = D(s.stage.score); cur.subsUsed = s.stage.submissionOrdinal;
                     log.reached = s.stage.stageIndex + 1; log.fail = s.failureReason; log.failStage = log.reached; log.failKind = cfg.stages[s.stage.stageIndex].stageKind; return log;
                 default: throw new Exception("Unexpected phase " + s.phase);
@@ -436,6 +484,12 @@ public sealed class Runner
         KeepAltarRight(); if (Prepared) PrepareForBoss();
         s = session.State;
         int index = s.stage.stageIndex; var def = cfg.stages[index]; bool boss = def.stageKind == "boss";
+        // p1.1.2 W5b: a line is formed with two core cards; without them by stage 10 the bot plays the general way.
+        if (persona != null)
+        {
+            if (!log.formed && CoreHeld(s) >= 2) { log.formed = true; log.formedStage = index + 1; }
+            if (!log.formed && index + 1 >= 10) persona = null;
+        }
         cur = new StageLog { stage = index + 1, kind = def.stageKind, goldStart = s.gold, dice = s.dice.Count, ctrl = s.controllers.Count, slots = s.controllerSlots, targetBase = D(def.normalTarget),
             controllers = s.controllers.Select(c => c.definitionId + (c.enchantmentId == "none" ? "" : ":" + c.enchantmentId)).ToArray() };
         enteringControllerIds = s.controllers.Select(c => c.instanceId).ToHashSet();
@@ -1199,7 +1253,10 @@ public sealed class Runner
             {
                 // Refresh when desperate, or when sitting on gold that no longer earns interest.
                 bool rich = !opt.weak && s.gold - session.GetRefreshPrice() >= cap + 5;
-                if (refreshes < 2 && ((danger && s.gold >= session.GetRefreshPrice() + 4) || rich))
+                // p1.1.2 W5b: an archetype still short of core cards looks for one when the shelf has none.
+                bool hunting = persona != null && CoreHeld(s) < 4 && s.gold >= session.GetRefreshPrice() + 3
+                    && !s.shop.offers.Any(o => o.category == "controller" && !o.sold && string.IsNullOrEmpty(o.groupId) && persona.core.Contains(o.contentId));
+                if (refreshes < 2 && ((danger && s.gold >= session.GetRefreshPrice() + 4) || rich || hunting))
                 {
                     Act(CommandKind.RefreshControllers); refreshes++; cur.bought.Add("refresh"); evaluated = false; continue;
                 }
@@ -1574,6 +1631,8 @@ public sealed class Runner
                 list.Add(new Cand { key = key, label = key, gain = gain(st), price = session.GetStudyPrice(id), buy = () => Act(CommandKind.Study, c => c.handId = id) });
             }
         }
+        // p1.1.2 W5b: the archetype script reweights what the build is steering towards.
+        if (persona != null) foreach (var c in list) c.gain = persona.Adjust(c.label, c.gain);
         return list;
     }
 }
