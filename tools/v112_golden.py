@@ -118,7 +118,9 @@ OPEN_READINGS = {
              "撤回的判定顺序为：未掷 → 目标不是已锁骰 → 选择来源。windowCandidates 放宽到“用所有还没有的常规减益”时 relaxDistance 写 null。",
     "W4-11": "配置的 hint 文字与 §3 表“应对”列的措辞有差异（多处为同义改写），§7.2 只要求非空，本文件只检查非空。",
     "W4-12": "p1.1.1 的读法（docs/specs/v111/W4_OPEN_READINGS.md W4-01–W4-16）对未改动的计分部分继续适用；W4-17（凡人按稀有度失效）不再相关。",
-    "W4-13": "§7.2“文字字段非空”只对 displayName、description、shortText、hint 检查；配置里 12 个减益的 details 为空串（与 p1.1.1 相同），不当作配置错误。",
+    "W4-13": "已由规格采纳（§7.2）：displayName、description、shortText、hint 非空，details 可以为空串。",
+    "W4-14": "W6 改窗口后（窄门 1–1、打回原形 3–5、乾坤颠倒 2–2），除窗口含 7 的 5 个外没有常规减益的窗口到达第 6 周期，"
+             "所以第 7 周期放宽到 d = 1 永远不增加候选；交接包要的“第 7 周期放宽到 d = 1”无法构造，以 §2 新例（d = 1 不够、d = 2 补到 5 个）代替。第 6 周期的 d = 1 仍有两条样例。",
 }
 
 FIELD_NOTES = {
@@ -1471,7 +1473,8 @@ def build_new_cases(cfg):
     add("§3.2 厚墙 ×1.6：第 6 关 4000 的有效目标 6400，累计 3199 触发绝地反击：34×6", PAIR, "C156", before="3199", target="6400", mod="B11", s="204")
     add("§3.2 厚墙 有效目标 6400、累计 3200 不触发（严格小于）", PAIR, "C156", before="3200", target="6400", mod="B11", s="34",
         chk={"triggeredSourceIds": []})
-    add("§3.2 天堑 ×2.5：有效目标 28,750,000，累计 14,374,999 触发绝地反击", PAIR, "C156", before="14374999", target="28750000", mod="B31", s="204")
+    add("§3.2 天堑 ×2.5：有效目标 43,000,000（17,200,000×2.5），累计 21,499,999 触发绝地反击", PAIR, "C156", before="21499999", target="43000000",
+        mod="B31", s="204")
     add("过路费 只在投掷时收费，冻结的提交照常计分：17×2", PAIR, mod="B12", s="34")
     add("独木桥 只限制提交颗数，冻结的提交照常计分：17×2", PAIR, mod="B34", s="34")
 
@@ -1483,7 +1486,7 @@ def build_new_cases(cfg):
 # ---- function vectors and the keychain model -----------------------------------------------------------------------
 
 REQUIRED_FUNCTION_TAGS = {
-    "windowCandidates": [f"空列表c{c}" for c in range(1, 9)] + ["放宽d1-c6", "放宽d1-c7", "放宽d≥2", "全部剩余", "第8周期", "O09重抽", "§2例"],
+    "windowCandidates": [f"空列表c{c}" for c in range(1, 9)] + ["放宽d1-c6", "第7周期d1不足", "放宽d≥2", "全部剩余", "第8周期", "O09重抽", "§2例"],
     "handDisableCandidates": ["§4.4例", "存活筛选", "本关名单排除", "候选为空", "破咒符不抽"],
     "submissionDiceLimit": ["首手不限", "递减", "k=1", "锁定拒绝", "提交拒绝", "增加提交", "破咒符", "§4.6例"],
     "rollToll": ["首投免费", "第2投收费", "第3投收费", "钱不够拒绝", "额外投掷收费", "遥控骰子收费", "破咒符不收费", "§4.2例"],
@@ -1511,23 +1514,28 @@ def build_functions(cfg):
 
     # windowCandidates (§2). Window lists are copied from the §3 tables.
     wc = lambda cycle, used: {"cycle": cycle, "usedModifierIds": list(used)}  # noqa: E731
-    basic = {1: "B02 B05 B10 B13 B17 B20 B21 B26", 2: "B02 B05 B09 B10 B11 B12 B13 B16 B17 B20 B21 B22 B25 B26 B27 B40",
-             3: "B06 B09 B11 B12 B16 B17 B21 B22 B24 B25 B26 B27 B28 B30 B40", 4: "B06 B09 B11 B12 B22 B24 B25 B27 B28 B29 B30 B40",
-             5: "B06 B11 B19 B24 B25 B28 B29 B30", 6: "B06 B11 B19 B28 B29 B30", 7: "B06 B11 B19 B29 B30",
+    # Windows after the W6 ruling: B10 1-1, B28 3-5, B40 2-2. No regular window other than the five that hold 7 reaches
+    # cycle 6, so at cycle 7 a relaxation to d = 1 never adds a candidate (W4-14); at cycle 6 it adds B24, B25, B28.
+    basic = {1: "B02 B05 B10 B13 B17 B20 B21 B26", 2: "B02 B05 B09 B11 B12 B13 B16 B17 B20 B21 B22 B25 B26 B27 B40",
+             3: "B06 B09 B11 B12 B16 B17 B21 B22 B24 B25 B26 B27 B28 B30", 4: "B06 B09 B11 B12 B22 B24 B25 B27 B28 B29 B30",
+             5: "B06 B11 B19 B24 B25 B28 B29 B30", 6: "B06 B11 B19 B29 B30", 7: "B06 B11 B19 B29 B30",
              8: "B31 B32 B33 B34 B35 B36 B37 B38 B39"}
     for cycle, text in basic.items():
         put("windowCandidates", f"第 {cycle} 周期、本局还没有抽过减益：窗口包含 {cycle} 的{'终局' if cycle == 8 else '常规'}减益", wc(cycle, []),
             {"candidates": text.split(), "ticketCount": len(text.split()), "relaxDistance": 0, "allRemaining": False},
             (f"空列表c{cycle}",) + (("第8周期",) if cycle == 8 else ()))
-    put("windowCandidates", "§2 例 第 7 周期：前面抽走了窗口含 7 的沉默、强弩之末、半吊子，只剩厚墙、凡人，放宽 d = 1 加入打回原形，各 1/3",
-        wc(7, "B02 B09 B06 B24 B30 B19".split()), {"candidates": ["B11", "B28", "B29"], "ticketCount": 3, "relaxDistance": 1, "allRemaining": False},
-        ("§2例", "放宽d1-c7"))
+    put("windowCandidates", "§2 例 第 7 周期：前面抽走了窗口含 7 的沉默、强弩之末、半吊子，只剩厚墙、凡人；d = 1 仍只有这 2 个，"
+        "d = 2 加入打回原形、削级、缴械，候选 5 个，各 1/5",
+        wc(7, "B02 B09 B06 B12 B30 B19".split()), {"candidates": ["B11", "B24", "B25", "B28", "B29"], "ticketCount": 5, "relaxDistance": 2, "allRemaining": False},
+        ("§2例", "第7周期d1不足", "放宽d≥2"))
     put("windowCandidates", "第 6 周期：计划已有 B02、B11、B06、B28、B19，基本候选只剩凡人、强弩之末，放宽 d = 1 加入削级、缴械",
         wc(6, "B02 B11 B06 B28 B19".split()), {"candidates": ["B24", "B25", "B29", "B30"], "ticketCount": 4, "relaxDistance": 1}, "放宽d1-c6")
-    put("windowCandidates", "第 7 周期：窗口含 7 的 5 个都已抽走，d = 1 只有打回原形，放宽到 d = 2",
-        wc(7, "B05 B11 B06 B29 B30 B19".split()), {"candidates": ["B24", "B25", "B28"], "ticketCount": 3, "relaxDistance": 2}, "放宽d≥2")
+    put("windowCandidates", "第 6 周期：计划已有 B02、B11、B06、B29、B19，基本候选只剩强弩之末，放宽 d = 1 加入打回原形、削级、缴械",
+        wc(6, "B02 B11 B06 B29 B19".split()), {"candidates": ["B24", "B25", "B28", "B30"], "ticketCount": 4, "relaxDistance": 1}, "放宽d1-c6")
+    put("windowCandidates", "第 7 周期：窗口含 7 的 5 个都已抽走，d = 1 没有增加，放宽到 d = 2",
+        wc(7, "B05 B11 B06 B29 B30 B19".split()), {"candidates": ["B24", "B25", "B28"], "ticketCount": 3, "relaxDistance": 2}, ("放宽d≥2", "第7周期d1不足"))
     put("windowCandidates", "第 7 周期（构造）：已用 B06、B11、B19、B28、B29、B30，d = 2 只有 2 个，放宽到 d = 3",
-        wc(7, "B06 B11 B19 B28 B29 B30".split()), {"candidates": "B09 B12 B22 B24 B25 B27 B40".split(), "relaxDistance": 3}, "放宽d≥2")
+        wc(7, "B06 B11 B19 B28 B29 B30".split()), {"candidates": "B09 B12 B22 B24 B25 B27".split(), "relaxDistance": 3}, "放宽d≥2")
     put("windowCandidates", "第 1 周期（构造）：已用 6 个一档减益，放宽 d = 1 后窗口与 [0, 2] 相交",
         wc(1, "B02 B05 B10 B13 B17 B20".split()), {"candidates": "B09 B11 B12 B16 B21 B22 B25 B26 B27 B40".split(), "relaxDistance": 1})
     every_regular = [i for i in ACTIVE_MODIFIERS if int(i[1:]) < 31 or i == "B40"]
@@ -1536,16 +1544,16 @@ def build_functions(cfg):
         "全部剩余")
     put("windowCandidates", "第 3 周期（构造）：22 个常规减益都已用过，候选为空", wc(3, every_regular),
         {"candidates": [], "ticketCount": 0, "relaxDistance": None, "allRemaining": True}, "全部剩余")
-    put("windowCandidates", "第 8 周期：前 7 个常规减益不影响终局候选", wc(8, "B02 B09 B06 B24 B30 B19 B11".split()),
+    put("windowCandidates", "第 8 周期：前 7 个常规减益不影响终局候选", wc(8, "B02 B09 B06 B12 B30 B19 B11".split()),
         {"candidates": basic[8].split(), "ticketCount": 9}, "第8周期")
-    plan = "B02 B09 B06 B24 B19 B28 B11 B35".split()
+    plan = "B02 B09 B06 B24 B19 B29 B11 B35".split()
     put("windowCandidates", "O09 贿赂第 8 周期首领：排除整局计划的 8 个（含被替换的返璞归真）", wc(8, plan),
         {"candidates": "B31 B32 B33 B34 B36 B37 B38 B39".split(), "ticketCount": 8}, ("O09重抽", "第8周期"))
-    put("windowCandidates", "O09 贿赂第 4 周期首领（削级）：排除整局计划的 8 个，窗口含 4 的还有 7 个", wc(4, plan),
-        {"candidates": "B12 B22 B25 B27 B29 B30 B40".split(), "ticketCount": 7, "relaxDistance": 0}, "O09重抽")
+    put("windowCandidates", "O09 贿赂第 4 周期首领（削级）：排除整局计划的 8 个，窗口含 4 的还有 6 个", wc(4, plan),
+        {"candidates": "B12 B22 B25 B27 B28 B30".split(), "ticketCount": 6, "relaxDistance": 0}, "O09重抽")
     plan7 = "B05 B11 B06 B28 B30 B19 B29 B36".split()
     put("windowCandidates", "O09 贿赂第 7 周期首领（凡人）：排除整局计划后基本候选为空，放宽到 d = 3", wc(7, plan7),
-        {"candidates": "B09 B12 B22 B24 B25 B27 B40".split(), "relaxDistance": 3}, ("O09重抽", "放宽d≥2"))
+        {"candidates": "B09 B12 B22 B24 B25 B27".split(), "relaxDistance": 3}, ("O09重抽", "放宽d≥2"))
     put("windowCandidates", "O09（构造）：9 个终局减益都在已用列表里，候选为空，O09 不可用", wc(8, basic[8].split()),
         {"candidates": [], "ticketCount": 0}, "O09重抽")
 
@@ -1812,16 +1820,16 @@ SPEC_TOP = {"configVersion": CONFIG_VERSION, "saveSchemaVersion": 9, "maxHandLev
 # id -> (minCycle, maxCycle, tier, effects, amount or None when §3 does not state one). From the §3 tables and the §2 tier mapping.
 SPEC_MODIFIERS = {
     "B02": (1, 2, 1, ["NoItems"], None), "B13": (1, 2, 1, ["SealOdd"], None), "B17": (1, 3, 1, ["SealRed"], None),
-    "B26": (1, 3, 1, ["FirstHalf"], None), "B10": (1, 2, 1, ["CapacityDelta"], -1), "B20": (1, 2, 1, ["SmallHandsOnly"], None),
+    "B26": (1, 3, 1, ["FirstHalf"], None), "B10": (1, 1, 1, ["CapacityDelta"], -1), "B20": (1, 2, 1, ["SmallHandsOnly"], None),
     "B21": (1, 3, 1, ["NoRepeatHand"], None), "B16": (2, 3, 2, ["SealHigh"], None), "B09": (2, 4, 2, ["RollsDelta"], -1),
-    "B27": (2, 4, 2, ["SubmissionsDelta"], -1), "B22": (2, 4, 2, ["NoRed"], None), "B28": (3, 6, 2, ["ZeroLevels"], None),
+    "B27": (2, 4, 2, ["SubmissionsDelta"], -1), "B22": (2, 4, 2, ["NoRed"], None), "B28": (3, 5, 2, ["ZeroLevels"], None),
     "B06": (3, 7, 2, ["EnchantSilence"], None), "B30": (3, 7, 2, ["LaterHalf"], None), "B19": (5, 7, 3, ["HandHalf"], None),
     "B33": (8, 8, 4, ["SubmissionsDelta"], -2), "B36": (8, 8, 4, ["NoRed", "NoBlue"], None), "B38": (8, 8, 4, ["SealAlternate", "HandHalf"], None),
     "B11": (2, 7, 2, ["TargetPercent"], 160), "B31": (8, 8, 4, ["TargetPercent"], 250), "B32": (8, 8, 4, ["RollsFixed"], 2),
     "B05": (1, 2, 1, ["SealHighest"], None), "B12": (2, 4, 2, ["TollPerRoll"], 2), "B24": (3, 5, 2, ["LevelsDown"], 3),
     "B25": (2, 5, 2, ["DisableRandomPerHand"], 1), "B29": (4, 7, 3, ["MultiplierHalf"], None), "B34": (8, 8, 4, ["ShrinkingSubmissions"], None),
     "B35": (8, 8, 4, ["GrowthHalf", "LevelsDown"], 3), "B37": (8, 8, 4, ["EnchantSilence", "DisableRandomPerHand"], 1),
-    "B39": (8, 8, 4, ["BaseAddHalf"], None), "B40": (2, 4, 2, ["PipFlip"], None),
+    "B39": (8, 8, 4, ["BaseAddHalf"], None), "B40": (2, 2, 2, ["PipFlip"], None),
 }
 SPEC_PARAMS = {
     "C02": {"scoreMultiplier100": 300}, "C09": {"scoreMultiplier100": 250, "capacityDelta": -1}, "C31": {"scoreMultiplier100": 300, "minSamePip": 4},
@@ -1923,7 +1931,7 @@ def check_config(cfg):
             if code in m["effects"] and not (isinstance(m["amount"], int) and m["amount"] > 0): problems.append(f"{m['id']} {code} amount must be a positive integer")
         if "TargetPercent" in m["effects"] and not m["amount"] > 100: problems.append(f"{m['id']} TargetPercent must be above 100")
         if {"ZeroLevels", "LevelsDown"} <= set(m["effects"]): problems.append(f"{m['id']} has both ZeroLevels and LevelsDown")
-        # "文字字段非空" read as the fields every modifier has filled since V1.0; `details` is optional (W4-13).
+        # §7.2: these four are non-empty; `details` may be an empty string (W4-13, adopted by the rules text).
         for field in ("displayName", "description", "shortText", "hint"):
             if not (isinstance(m.get(field), str) and m[field].strip()): problems.append(f"{m['id']} {field} is empty")
         if not isinstance(m.get("details"), str): problems.append(f"{m['id']} details is not a string")
@@ -1961,7 +1969,8 @@ def check_spec_examples(cfg):
         ("§4.8 1、1、6、2", [flip_pip(x) for x in (1, 1, 6, 2)], [6, 6, 1, 5]),
         ("§6 厚墙要求 5 的倍数", [t for t in range(1, 41) if (t * 160) % 100 == 0 and (t * 160 // 100) % 2 == 0], list(range(5, 41, 5))),
         ("§6 天堑要求 4 的倍数", [t for t in range(1, 41) if (t * 250) % 100 == 0 and (t * 250 // 100) % 2 == 0], list(range(4, 41, 4))),
-        ("§2 例 第 7 周期放宽", window_candidates(cfg, 7, "B02 B09 B06 B24 B30 B19".split())["candidates"], ["B11", "B28", "B29"]),
+        ("§2 例 第 7 周期 d = 1 不增加", window_candidates(cfg, 7, "B02 B09 B06 B12 B30 B19".split())["relaxDistance"], 2),
+        ("§2 例 第 7 周期放宽到 d = 2", window_candidates(cfg, 7, "B02 B09 B06 B12 B30 B19".split())["candidates"], ["B11", "B24", "B25", "B28", "B29"]),
     ]
     bad = [f"{name}: {actual!r} != {wanted!r}" for name, actual, wanted in examples if actual != wanted]
     require(not bad, "rules text examples do not follow from the rules:\n  " + "\n  ".join(bad))

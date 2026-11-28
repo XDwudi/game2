@@ -5,11 +5,11 @@
   "derived_from_production_code": false,
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests，tools/balance_sim/*.cs，也没有读取 docs/specs/v112/TEST_CHANGES.md。GoldenScoresV111.json 只取输入。",
   "input_sha256": {
-    "tools/v112_golden.py": "5233986dacdfde798695fac8f68cbd415d0955017a2505013eeb0bce7d5d52a8",
-    "DicePrototype/Assets/Game/Data/P0Config.json": "2d32c1ac4d38a4ac6b763ced9046f27008d9a0db823c326fbb4ddccda908084b",
-    "tools/v112_config.py": "7ceb6ac5c240ef2d5ffb8379b675759c1d435464cf6fa4189bec498ea3b0951a",
+    "tools/v112_golden.py": "828fbe064076bc670957f7383320265fb46c862a5c87ebcc17e2ac4c7c6f0574",
+    "DicePrototype/Assets/Game/Data/P0Config.json": "c8f358295d6f88dd4a392aafc24430339ad9f37e42aed39328fba824effb6860",
+    "tools/v112_config.py": "7dcc87a43b13695c3e55bbb9b377d7d22e9288f996651b27b5fdc324ec35a78e",
     "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json": "128277d076d5ec9e4121ad028f8330a871a92238562a0cec0ed961d25954db8c",
-    "docs/specs/v112/RULES_DELTA.md": "f73499aa21d67cbbba3de0991a5dc9c6dfb2261b814a66afc97a4d13db33a18f",
+    "docs/specs/v112/RULES_DELTA.md": "3fa46483314ca9e23440a4e7e2ae3e5daec0029d0bdf4ecff767b5a4a6e2f5c1",
     "docs/specs/v112/UPDATE_PROPOSAL.md": "ab95ab9c7313664abdb66d607fee3553fa7642ae043a0250a7fc2e2d39fb4f80",
     "docs/specs/v111/RULES_DELTA.md": "d58947df08b645fd032d1a25c86fa6bac042a302e534e80d4e19acd6d716dac3",
     "docs/specs/v11/RULES_DELTA.md": "55b79ae1dd37e8181ec7167e744f6a575d08c514f952bd82db46f72ba9baf4f6",
@@ -19,7 +19,7 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV112.json",
-  "golden_sha256": "7e0291e9cd62d0ee060f499f55c8cef239d813f41ad58d24485c5d4fd2d31e2d",
+  "golden_sha256": "d742db1796e706cf6c81724c25dd06da8427dcf165fb7871a3757dd07cc37a77",
   "cases": 2215,
   "cases_by_source": {
     "new": 90,
@@ -59,7 +59,7 @@
   "new_cases": 90,
   "hand_checked_cases": 90,
   "functions": {
-    "windowCandidates": 20,
+    "windowCandidates": 21,
     "handDisableCandidates": 9,
     "submissionDiceLimit": 12,
     "rollToll": 12
@@ -748,30 +748,33 @@
         "WC-08"
       ],
       "放宽d1-c6": [
-        "WC-10"
+        "WC-10",
+        "WC-11"
       ],
-      "放宽d1-c7": [
-        "WC-09"
+      "第7周期d1不足": [
+        "WC-09",
+        "WC-12"
       ],
       "放宽d≥2": [
-        "WC-11",
+        "WC-09",
         "WC-12",
-        "WC-19"
+        "WC-13",
+        "WC-20"
       ],
       "全部剩余": [
-        "WC-14",
-        "WC-15"
+        "WC-15",
+        "WC-16"
       ],
       "第8周期": [
         "WC-08",
-        "WC-16",
-        "WC-17"
+        "WC-17",
+        "WC-18"
       ],
       "O09重抽": [
-        "WC-17",
         "WC-18",
         "WC-19",
-        "WC-20"
+        "WC-20",
+        "WC-21"
       ],
       "§2例": [
         "WC-09"
@@ -2022,7 +2025,8 @@
     "W4-10": "纯函数与钥匙串模型的字段名、拒绝原因类别（not_rolled、not_locked、no_items、no_source）、命令 newHand / newStage 都是本文件自定的；撤回的判定顺序为：未掷 → 目标不是已锁骰 → 选择来源。windowCandidates 放宽到“用所有还没有的常规减益”时 relaxDistance 写 null。",
     "W4-11": "配置的 hint 文字与 §3 表“应对”列的措辞有差异（多处为同义改写），§7.2 只要求非空，本文件只检查非空。",
     "W4-12": "p1.1.1 的读法（docs/specs/v111/W4_OPEN_READINGS.md W4-01–W4-16）对未改动的计分部分继续适用；W4-17（凡人按稀有度失效）不再相关。",
-    "W4-13": "§7.2“文字字段非空”只对 displayName、description、shortText、hint 检查；配置里 12 个减益的 details 为空串（与 p1.1.1 相同），不当作配置错误。"
+    "W4-13": "已由规格采纳（§7.2）：displayName、description、shortText、hint 非空，details 可以为空串。",
+    "W4-14": "W6 改窗口后（窄门 1–1、打回原形 3–5、乾坤颠倒 2–2），除窗口含 7 的 5 个外没有常规减益的窗口到达第 6 周期，所以第 7 周期放宽到 d = 1 永远不增加候选；交接包要的“第 7 周期放宽到 d = 1”无法构造，以 §2 新例（d = 1 不够、d = 2 补到 5 个）代替。第 6 周期的 d = 1 仍有两条样例。"
   },
   "open_readings_doc": "docs/specs/v112/W4_OPEN_READINGS.md",
   "production_comparison": "Not part of this script. The C# side compares its own results with GoldenScoresV112.json."

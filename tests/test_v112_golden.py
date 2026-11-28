@@ -196,7 +196,8 @@ class V112GoldenTests(unittest.TestCase):
         mod = lambda cfg, i: next(m for m in cfg["bossModifiers"] if m["id"] == i)  # noqa: E731
         broken(lambda c: c.update(configVersion="p1.1.1"), "stop and report")
         broken(lambda c: mod(c, "B25").update(effects=["DisableLeftmost"]), "retired effect codes")
-        broken(lambda c: mod(c, "B28").update(maxCycle=5), "B28 window")
+        broken(lambda c: mod(c, "B28").update(maxCycle=6), "B28 window")
+        broken(lambda c: mod(c, "B40").update(maxCycle=4), "B40 window")
         broken(lambda c: mod(c, "B29").update(tier=2), "B29 tier")
         broken(lambda c: mod(c, "B11").update(amount=150), "B11 amount")
         broken(lambda c: mod(c, "B40").update(hint=""), "B40 hint is empty")
@@ -254,15 +255,21 @@ class V112GoldenTests(unittest.TestCase):
     # ---- RULES_DELTA v112 §2: the window draw ----
 
     def test_section_2_window_example(self):
-        got = golden.window_candidates(self.cfg, 7, ["B02", "B09", "B06", "B24", "B30", "B19"])
-        self.assertEqual({"candidates": ["B11", "B28", "B29"], "ticketCount": 3, "relaxDistance": 1, "allRemaining": False}, got)
+        # Three of the five window-7 modifiers drawn (沉默、强弩之末、半吊子): d = 1 still gives only 厚墙、凡人,
+        # d = 2 adds 打回原形、削级、缴械 (all 3-5 / 2-5): five candidates, 1/5 each.
+        used = ["B02", "B09", "B06", "B12", "B30", "B19"]
+        got = golden.window_candidates(self.cfg, 7, used)
+        self.assertEqual({"candidates": ["B11", "B24", "B25", "B28", "B29"], "ticketCount": 5, "relaxDistance": 2, "allRemaining": False}, got)
         e = self.vector("windowCandidates", "§2 例 第 7 周期")["expected"]
-        self.assertEqual(["B11", "B28", "B29"], e["candidates"])
-        # The five modifiers whose window holds cycle 7 are the ones the example names.
+        self.assertEqual(got, e)
+        # The five modifiers whose window holds cycle 7 are the ones the example names, and nothing else reaches cycle 6.
         self.assertEqual(["B06", "B11", "B19", "B29", "B30"], golden.window_candidates(self.cfg, 7, [])["candidates"])
+        self.assertEqual(golden.window_candidates(self.cfg, 7, [])["candidates"], golden.window_candidates(self.cfg, 6, [])["candidates"])
+        windows = {m["id"]: (m["minCycle"], m["maxCycle"]) for m in self.cfg["bossModifiers"]}
+        self.assertEqual(((1, 1), (3, 5), (2, 2)), (windows["B10"], windows["B28"], windows["B40"]))
 
     def test_window_candidate_vectors(self):
-        sizes = {1: 8, 2: 16, 3: 15, 4: 12, 5: 8, 6: 6, 7: 5, 8: 9}
+        sizes = {1: 8, 2: 15, 3: 14, 4: 11, 5: 8, 6: 5, 7: 5, 8: 9}
         for e in self.functions["windowCandidates"]:
             self.assertEqual(sorted(e["expected"]["candidates"]), e["expected"]["candidates"], e["id"])
             self.assertEqual(len(e["expected"]["candidates"]), e["expected"]["ticketCount"], e["id"])
