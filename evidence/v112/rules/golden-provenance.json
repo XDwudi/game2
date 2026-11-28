@@ -1,0 +1,2029 @@
+{
+  "generator": "tools/v112_golden.py",
+  "schema": "v112-golden-1",
+  "configVersion": "p1.1.2",
+  "derived_from_production_code": false,
+  "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests，tools/balance_sim/*.cs，也没有读取 docs/specs/v112/TEST_CHANGES.md。GoldenScoresV111.json 只取输入。",
+  "input_sha256": {
+    "tools/v112_golden.py": "94b6265721ffa4c26d1cab08c354d7ae83900e596075b9b196fc2ea49adbd25c",
+    "DicePrototype/Assets/Game/Data/P0Config.json": "2d32c1ac4d38a4ac6b763ced9046f27008d9a0db823c326fbb4ddccda908084b",
+    "tools/v112_config.py": "7ceb6ac5c240ef2d5ffb8379b675759c1d435464cf6fa4189bec498ea3b0951a",
+    "DicePrototype/Assets/Game/Data/GoldenScoresV111.json": "128277d076d5ec9e4121ad028f8330a871a92238562a0cec0ed961d25954db8c",
+    "docs/specs/v112/RULES_DELTA.md": "2be6d022da80b06df03236e7bf3eacb5862234efafd57ec8468ea3c1c58aac68",
+    "docs/specs/v112/UPDATE_PROPOSAL.md": "ab95ab9c7313664abdb66d607fee3553fa7642ae043a0250a7fc2e2d39fb4f80",
+    "docs/specs/v111/RULES_DELTA.md": "d58947df08b645fd032d1a25c86fa6bac042a302e534e80d4e19acd6d716dac3",
+    "docs/specs/v11/RULES_DELTA.md": "55b79ae1dd37e8181ec7167e744f6a575d08c514f952bd82db46f72ba9baf4f6",
+    "docs/specs/v10/RULES_SPEC.md": "4c0e386432b120fafda7c1fd3742cf2bd411facd0a2256697d6eda164d76bd07",
+    "docs/specs/v09/RULES_SPEC.md": "a3d6b6219956efc9f4eac3fe2b40af759dad774296bcb90d8b609b928704f217",
+    "docs/specs/v08/RULES_DELTA.md": "e2628fb3b944cb830c590957b4feda62a314e1452aafdef5b7bfd6ffc5cc281e",
+    "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
+  },
+  "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV112.json",
+  "golden_sha256": "70d11e201455d71eaf94e93216e0a530cecdeffdba77378dd7f35153e712f8f0",
+  "cases": 2215,
+  "cases_by_source": {
+    "new": 90,
+    "GoldenScoresV111.json": 2125
+  },
+  "carried_inputs": {
+    "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+    "inputs": 2157,
+    "kept": 2125,
+    "excluded": 32,
+    "kept_by_v111_source": {
+      "GoldenScores.p0.8.0.json": 160,
+      "GoldenScoresV09.p0.9.0.json": 257,
+      "GoldenScoresV10.p1.0.0.json": 416,
+      "GoldenScoresV11.p1.1.0.json": 455,
+      "matrix": 573,
+      "new": 264
+    },
+    "excluded_by_v111_source": {
+      "GoldenScoresV10.p1.0.0.json": 29,
+      "new": 3
+    },
+    "kept_with_formal_notes": 206,
+    "formal_note_kinds": {
+      "合成快照（p0.8.0 格式，没有六面数据）": 160,
+      "B25 每手开始时只抽 1 件": 21,
+      "普通栏位数超出正式范围": 8,
+      "B37 每手开始时只抽 1 件": 6,
+      "B29": 4,
+      "提交栏容量 1 小于 p1.1.2 入关时的容量 5（关内只有扩容符能改容量）": 3,
+      "提交栏容量 5 与 p1.1.2 入关时的容量 4 不一致": 2,
+      "提交次数与 p1.1.2 入关时的本关提交次数 2 不一致": 1,
+      "本手投掷预算 1 少于 p1.1.2 的每手投掷次数 2": 1,
+      "提交栏容量 3 小于 p1.1.2 入关时的容量 5（关内只有扩容符能改容量）": 1
+    }
+  },
+  "new_cases": 90,
+  "hand_checked_cases": 90,
+  "functions": {
+    "windowCandidates": 20,
+    "handDisableCandidates": 9,
+    "submissionDiceLimit": 12,
+    "rollToll": 12
+  },
+  "unlock_vectors": 13,
+  "excluded_inputs": [
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "Q039",
+      "v111Source": "new",
+      "modifierId": "B23",
+      "reason": "减益 B23 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "褪蓝：全蓝加成清零，黄金面仍 +0.5：12×2×1.5"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "Q231",
+      "v111Source": "new",
+      "modifierId": "B07",
+      "reason": "减益 B07 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "§5.1 停滞 计分照常，成长计划照产生（由会话决定不执行）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "Q263",
+      "v111Source": "new",
+      "modifierId": "B15",
+      "reason": "减益 B15 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "§7.3 封小封印了 2 点玻璃骰：贡献 0，仍按提交顺序列入风险名单：(0+15+5)×2×1.25"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P096",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B04",
+      "reason": "减益 B04 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P096 的输入按 p1.1.1 重算（原说明按旧规则写成：C130 首领关且减益生效中（白干））"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P246",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B14",
+      "reason": "减益 B14 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P246 的输入按 p1.1.1 重算（原说明按旧规则写成：封偶：有效偶数点被封印）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P247",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B14",
+      "reason": "减益 B14 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P247 的输入按 p1.1.1 重算（原说明按旧规则写成：封偶加不要奇数：全部变偶数，全部被封印）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P248",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B14",
+      "reason": "减益 B14 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P248 的输入按 p1.1.1 重算（原说明按旧规则写成：封偶 全是奇数：不封印）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P249",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B15",
+      "reason": "减益 B15 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P249 的输入按 p1.1.1 重算（原说明按旧规则写成：封小：有效1–3点被封印）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P250",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B15",
+      "reason": "减益 B15 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P250 的输入按 p1.1.1 重算（原说明按旧规则写成：封小 全是4–6点：不封印）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P251",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B15",
+      "reason": "减益 B15 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P251 的输入按 p1.1.1 重算（原说明按旧规则写成：封小加不要奇数：3变4、5变6后都不在1–3）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P262",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B18",
+      "reason": "减益 B18 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P262 的输入按 p1.1.1 重算（原说明按旧规则写成：封蓝：有效蓝骰被封印）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P263",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B18",
+      "reason": "减益 B18 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P263 的输入按 p1.1.1 重算（原说明按旧规则写成：封蓝 全红：不封印）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P264",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B18",
+      "reason": "减益 B18 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P264 的输入按 p1.1.1 重算（原说明按旧规则写成：封蓝加蓝色浪潮：全部被封印）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P265",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B18",
+      "reason": "减益 B18 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P265 的输入按 p1.1.1 重算（原说明按旧规则写成：封蓝加首当其冲：首骰视红，逃过封印）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P350",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B08",
+      "reason": "减益 B08 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P350 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺 顺子不成立：变成散点）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P351",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B08",
+      "reason": "减益 B08 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P351 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加顺水推舟：不触发）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P352",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B08",
+      "reason": "减益 B08 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P352 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加一条龙：不触发，没有加值）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P353",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B08",
+      "reason": "减益 B08 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P353 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加带基础分附魔的简单顺子：顺子不成立，简单顺子不触发，附魔+10也不加）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P354",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B08",
+      "reason": "减益 B08 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P354 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加简单顺子、顺水推舟、一条龙：三张都不触发）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P355",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B08",
+      "reason": "减益 B08 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P355 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺 一对加顺子：只剩一对）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P356",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B08",
+      "reason": "减益 B08 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P356 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺 没有顺子：结果不变）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P357",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B08",
+      "reason": "减益 B08 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P357 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加散兵游勇：主牌型成了散点，触发）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P358",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B08",
+      "reason": "减益 B08 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P358 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加杂牌军与顺藤摸瓜：只读点数，不受影响）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P367",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B23",
+      "reason": "减益 B23 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P367 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝：全蓝倍率×1，颜色牌型照记）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P368",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B23",
+      "reason": "减益 B23 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P368 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝 不是全蓝：结果不变）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P369",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B23",
+      "reason": "减益 B23 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P369 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝 全红不受影响）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P370",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B23",
+      "reason": "减益 B23 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P370 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝加蓝色浪潮）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P371",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B23",
+      "reason": "减益 B23 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P371 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝加蓝色疯狂：照常触发）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P386",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B01",
+      "reason": "减益 B01 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P386 的输入按 p1.1.1 重算（原说明按旧规则写成：满员（会话类）：计分不变）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P388",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B03",
+      "reason": "减益 B03 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P388 的输入按 p1.1.1 重算（原说明按旧规则写成：苛税（会话类）：不计入goldSpent，有钱真好读冻结钱包）"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P389",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B04",
+      "reason": "减益 B04 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P389 的输入按 p1.1.1 重算（原说明按旧规则写成：白干（会话类））"
+    },
+    {
+      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "id": "L10-P390",
+      "v111Source": "GoldenScoresV10.p1.0.0.json",
+      "modifierId": "B07",
+      "reason": "减益 B07 已在 p1.1.2 删除（RULES_DELTA v112 §3.5），输入里出现即为非法",
+      "description": "旧样例 P390 的输入按 p1.1.1 重算（原说明按旧规则写成：停滞（会话类）：成长计划照常给出，由会话决定不执行）"
+    }
+  ],
+  "cases_by_modifier": {
+    "(none)": 1804,
+    "B02": 1,
+    "B05": 20,
+    "B06": 8,
+    "B09": 1,
+    "B10": 1,
+    "B11": 5,
+    "B12": 2,
+    "B13": 4,
+    "B16": 4,
+    "B17": 6,
+    "B19": 10,
+    "B20": 15,
+    "B21": 10,
+    "B22": 9,
+    "B24": 15,
+    "B25": 158,
+    "B26": 11,
+    "B27": 1,
+    "B28": 9,
+    "B29": 20,
+    "B30": 5,
+    "B31": 2,
+    "B32": 2,
+    "B33": 2,
+    "B34": 2,
+    "B35": 21,
+    "B36": 4,
+    "B37": 7,
+    "B38": 8,
+    "B39": 31,
+    "B40": 17
+  },
+  "modifier_effect_coverage": {
+    "SealOdd": {
+      "cases": 4,
+      "changesResult": 2,
+      "changesScore": 2
+    },
+    "SealHigh": {
+      "cases": 4,
+      "changesResult": 3,
+      "changesScore": 3
+    },
+    "SealRed": {
+      "cases": 6,
+      "changesResult": 4,
+      "changesScore": 4
+    },
+    "SealAlternate": {
+      "cases": 8,
+      "changesResult": 8,
+      "changesScore": 8
+    },
+    "SealHighest": {
+      "cases": 20,
+      "changesResult": 20,
+      "changesScore": 20
+    },
+    "SmallHandsOnly": {
+      "cases": 15,
+      "changesResult": 13,
+      "changesScore": 12
+    },
+    "NoRepeatHand": {
+      "cases": 10,
+      "changesResult": 6,
+      "changesScore": 6
+    },
+    "HandHalf": {
+      "cases": 18,
+      "changesResult": 16,
+      "changesScore": 16
+    },
+    "ZeroLevels": {
+      "cases": 9,
+      "changesResult": 7,
+      "changesScore": 7
+    },
+    "LevelsDown": {
+      "cases": 36,
+      "changesResult": 19,
+      "changesScore": 19
+    },
+    "NoRed": {
+      "cases": 13,
+      "changesResult": 6,
+      "changesScore": 6
+    },
+    "NoBlue": {
+      "cases": 4,
+      "changesResult": 1,
+      "changesScore": 1
+    },
+    "FirstHalf": {
+      "cases": 11,
+      "changesResult": 10,
+      "changesScore": 10
+    },
+    "LaterHalf": {
+      "cases": 5,
+      "changesResult": 4,
+      "changesScore": 4
+    },
+    "GrowthHalf": {
+      "cases": 21,
+      "changesResult": 14,
+      "changesScore": 14
+    },
+    "EnchantSilence": {
+      "cases": 15,
+      "changesResult": 9,
+      "changesScore": 9
+    },
+    "MultiplierHalf": {
+      "cases": 20,
+      "changesResult": 13,
+      "changesScore": 13
+    },
+    "BaseAddHalf": {
+      "cases": 31,
+      "changesResult": 23,
+      "changesScore": 23
+    },
+    "PipFlip": {
+      "cases": 17,
+      "changesResult": 17,
+      "changesScore": 16
+    }
+  },
+  "new_effect_interactions": {
+    "SealHighest": {
+      "effect": [
+        "Y001",
+        "Y002"
+      ],
+      "none": [
+        "Y009"
+      ],
+      "stack": [
+        "Y007"
+      ],
+      "mimic": [
+        "Y008"
+      ]
+    },
+    "LevelsDown": {
+      "effect": [
+        "Y010",
+        "Y011",
+        "Y024"
+      ],
+      "none": [
+        "Y014"
+      ],
+      "stack": [
+        "Y022"
+      ],
+      "mimic": [
+        "Y023"
+      ]
+    },
+    "MultiplierHalf": {
+      "effect": [
+        "Y026"
+      ],
+      "none": [
+        "Y029",
+        "Y030",
+        "Y040"
+      ],
+      "stack": [
+        "Y036"
+      ],
+      "mimic": [
+        "Y037"
+      ]
+    },
+    "BaseAddHalf": {
+      "effect": [
+        "Y041"
+      ],
+      "none": [
+        "Y050"
+      ],
+      "stack": [
+        "Y051",
+        "Y052"
+      ],
+      "mimic": [
+        "Y053"
+      ]
+    },
+    "PipFlip": {
+      "effect": [
+        "Y054"
+      ],
+      "none": [
+        "Y068"
+      ],
+      "stack": [
+        "Y069"
+      ],
+      "mimic": [
+        "Y070"
+      ]
+    }
+  },
+  "spec9_scoring_tags": {
+    "出头鸟:唯一最大": [
+      "Y002"
+    ],
+    "出头鸟:并列取最左": [
+      "Y001",
+      "Y003"
+    ],
+    "出头鸟:单颗": [
+      "Y004"
+    ],
+    "出头鸟:不要奇数": [
+      "Y005"
+    ],
+    "出头鸟:黄金与再计": [
+      "Y006"
+    ],
+    "削级:等级0-3": [
+      "Y011",
+      "Y012",
+      "Y013",
+      "Y014"
+    ],
+    "削级:等级>3": [
+      "Y010",
+      "Y015",
+      "Y016",
+      "Y017"
+    ],
+    "削级:颜色": [
+      "Y018",
+      "Y019",
+      "Y025"
+    ],
+    "削级:同点组改选": [
+      "Y020"
+    ],
+    "削级:C43实际等级上限": [
+      "Y021",
+      "Y022"
+    ],
+    "返璞归真:成长与降级": [
+      "Y024"
+    ],
+    "缴械:每手重抽": [
+      "Y071",
+      "Y072",
+      "Y073"
+    ],
+    "缴械:候选为空": [
+      "Y082"
+    ],
+    "缴械:模仿者失效": [
+      "Y075"
+    ],
+    "缴械:被模仿者失效": [
+      "Y074"
+    ],
+    "缴械:C53不抽票": [
+      "Y076",
+      "Y077"
+    ],
+    "缴械:投掷附魔少算": [
+      "Y079"
+    ],
+    "缴械:C78少算": [
+      "Y078"
+    ],
+    "缴械:提交次数不变": [
+      "Y081"
+    ],
+    "缴械:容量不变": [
+      "Y080"
+    ],
+    "缴械:破咒符清空": [
+      "Y083"
+    ],
+    "万籁俱寂:静默与本手失效": [
+      "Y084"
+    ],
+    "凡人:固定倍率": [
+      "Y026",
+      "Y027",
+      "Y031"
+    ],
+    "凡人:成长倍率": [
+      "Y032",
+      "Y033"
+    ],
+    "凡人:次方因子": [
+      "Y028",
+      "Y034",
+      "Y035"
+    ],
+    "凡人:×0.5不变": [
+      "Y029",
+      "Y030"
+    ],
+    "凡人:模仿": [
+      "Y037",
+      "Y038"
+    ],
+    "凡人:灵光一闪": [
+      "Y039"
+    ],
+    "釜底抽薪:逐骰多条取整": [
+      "Y041",
+      "Y042"
+    ],
+    "釜底抽薪:玻璃照乘": [
+      "Y041"
+    ],
+    "釜底抽薪:始终如一照乘": [
+      "Y043"
+    ],
+    "釜底抽薪:整手四类": [
+      "Y044"
+    ],
+    "釜底抽薪:成长基础分": [
+      "Y045"
+    ],
+    "釜底抽薪:附魔15→7": [
+      "Y041",
+      "Y046"
+    ],
+    "釜底抽薪:再计": [
+      "Y047"
+    ],
+    "乾坤颠倒:提交骰": [
+      "Y054",
+      "Y064",
+      "Y065",
+      "Y066"
+    ],
+    "乾坤颠倒:留池骰": [
+      "Y055",
+      "Y056"
+    ],
+    "乾坤颠倒:牌型": [
+      "Y054",
+      "Y057",
+      "Y058"
+    ],
+    "乾坤颠倒:红组": [
+      "Y058",
+      "Y059"
+    ],
+    "乾坤颠倒:明星点数": [
+      "Y060"
+    ],
+    "乾坤颠倒:表里如一不变": [
+      "Y061"
+    ],
+    "乾坤颠倒:始终如一不变": [
+      "Y062"
+    ],
+    "乾坤颠倒:遥控骰子": [
+      "Y063"
+    ],
+    "§4.1例": [
+      "Y001"
+    ],
+    "§4.3例": [
+      "Y010",
+      "Y011"
+    ],
+    "§4.4例": [
+      "Y071",
+      "Y072"
+    ],
+    "§4.5例×3": [
+      "Y026"
+    ],
+    "§4.5例×2.5": [
+      "Y027"
+    ],
+    "§4.5例次方": [
+      "Y028"
+    ],
+    "§4.5例×0.5": [
+      "Y029"
+    ],
+    "§4.7例": [
+      "Y041"
+    ],
+    "§4.8例": [
+      "Y054"
+    ]
+  },
+  "function_tags": {
+    "windowCandidates": {
+      "空列表c1": [
+        "WC-01"
+      ],
+      "空列表c2": [
+        "WC-02"
+      ],
+      "空列表c3": [
+        "WC-03"
+      ],
+      "空列表c4": [
+        "WC-04"
+      ],
+      "空列表c5": [
+        "WC-05"
+      ],
+      "空列表c6": [
+        "WC-06"
+      ],
+      "空列表c7": [
+        "WC-07"
+      ],
+      "空列表c8": [
+        "WC-08"
+      ],
+      "放宽d1-c6": [
+        "WC-10"
+      ],
+      "放宽d1-c7": [
+        "WC-09"
+      ],
+      "放宽d≥2": [
+        "WC-11",
+        "WC-12",
+        "WC-19"
+      ],
+      "全部剩余": [
+        "WC-14",
+        "WC-15"
+      ],
+      "第8周期": [
+        "WC-08",
+        "WC-16",
+        "WC-17"
+      ],
+      "O09重抽": [
+        "WC-17",
+        "WC-18",
+        "WC-19",
+        "WC-20"
+      ],
+      "§2例": [
+        "WC-09"
+      ]
+    },
+    "handDisableCandidates": {
+      "§4.4例": [
+        "HD-01",
+        "HD-02"
+      ],
+      "存活筛选": [
+        "HD-04"
+      ],
+      "本关名单排除": [
+        "HD-05"
+      ],
+      "候选为空": [
+        "HD-06",
+        "HD-07"
+      ],
+      "破咒符不抽": [
+        "HD-08"
+      ]
+    },
+    "submissionDiceLimit": {
+      "首手不限": [
+        "SL-01",
+        "SL-11"
+      ],
+      "递减": [
+        "SL-02",
+        "SL-03",
+        "SL-05"
+      ],
+      "k=1": [
+        "SL-04"
+      ],
+      "锁定拒绝": [
+        "SL-06"
+      ],
+      "提交拒绝": [
+        "SL-07"
+      ],
+      "增加提交": [
+        "SL-09"
+      ],
+      "破咒符": [
+        "SL-10"
+      ],
+      "§4.6例": [
+        "SL-01",
+        "SL-02",
+        "SL-03"
+      ]
+    },
+    "rollToll": {
+      "首投免费": [
+        "RT-01",
+        "RT-04",
+        "RT-12"
+      ],
+      "第2投收费": [
+        "RT-02",
+        "RT-06"
+      ],
+      "第3投收费": [
+        "RT-03"
+      ],
+      "钱不够拒绝": [
+        "RT-05",
+        "RT-07"
+      ],
+      "额外投掷收费": [
+        "RT-08",
+        "RT-09"
+      ],
+      "遥控骰子收费": [
+        "RT-10"
+      ],
+      "破咒符不收费": [
+        "RT-11"
+      ],
+      "§4.2例": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04",
+        "RT-05"
+      ]
+    }
+  },
+  "unlock_tags": {
+    "3→2→1→0离开库存": [
+      "UK-01"
+    ],
+    "跨关保留": [
+      "UK-02"
+    ],
+    "徒手禁用钥匙串": [
+      "UK-03",
+      "UK-13"
+    ],
+    "徒手不禁免费": [
+      "UK-03"
+    ],
+    "免费先于钥匙串": [
+      "UK-04",
+      "UK-07"
+    ],
+    "多把先用最早": [
+      "UK-05",
+      "UK-06"
+    ],
+    "撤回后顺序": [
+      "UK-07",
+      "UK-08"
+    ],
+    "撤回最后一颗": [
+      "UK-09"
+    ],
+    "没掷过拒绝": [
+      "UK-10"
+    ],
+    "§8例": [
+      "UK-07",
+      "UK-13"
+    ]
+  },
+  "coverage_by_card": {
+    "C01": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C02": {
+      "cases": 25,
+      "new_cases": 2,
+      "hit": 19,
+      "miss": 3,
+      "disabled": 3,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C03": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 17,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C06": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C07": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 8,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C08": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 9,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C09": {
+      "cases": 18,
+      "new_cases": 2,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 3,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C10": {
+      "cases": 25,
+      "new_cases": 5,
+      "hit": 22,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 8,
+      "mimic": 2
+    },
+    "C11": {
+      "cases": 14,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C12": {
+      "cases": 37,
+      "new_cases": 2,
+      "hit": 33,
+      "miss": 2,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C13": {
+      "cases": 17,
+      "new_cases": 1,
+      "hit": 13,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C14": {
+      "cases": 13,
+      "new_cases": 1,
+      "hit": 10,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C15": {
+      "cases": 12,
+      "new_cases": 0,
+      "hit": 8,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C17": {
+      "cases": 15,
+      "new_cases": 1,
+      "hit": 12,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C18": {
+      "cases": 12,
+      "new_cases": 0,
+      "hit": 8,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C19": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 2
+    },
+    "C20": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C24": {
+      "cases": 22,
+      "new_cases": 2,
+      "hit": 17,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C25": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 17,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C26": {
+      "cases": 11,
+      "new_cases": 0,
+      "hit": 8,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C27": {
+      "cases": 22,
+      "new_cases": 2,
+      "hit": 18,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C28": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C29": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 3,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C30": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C31": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C32": {
+      "cases": 15,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C33": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C36": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C37": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C38": {
+      "cases": 11,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C39": {
+      "cases": 19,
+      "new_cases": 2,
+      "hit": 16,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C40": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 9,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C41": {
+      "cases": 393,
+      "new_cases": 8,
+      "hit": 369,
+      "miss": 24,
+      "disabled": 5,
+      "duplicate": 3,
+      "mimic": 0
+    },
+    "C42": {
+      "cases": 14,
+      "new_cases": 1,
+      "hit": 13,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 6
+    },
+    "C43": {
+      "cases": 24,
+      "new_cases": 3,
+      "hit": 18,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 6
+    },
+    "C44": {
+      "cases": 26,
+      "new_cases": 1,
+      "hit": 21,
+      "miss": 3,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C45": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 6,
+      "mimic": 4
+    },
+    "C46": {
+      "cases": 69,
+      "new_cases": 13,
+      "hit": 48,
+      "miss": 0,
+      "disabled": 21,
+      "duplicate": 7,
+      "mimic": 7
+    },
+    "C47": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C48": {
+      "cases": 14,
+      "new_cases": 2,
+      "hit": 11,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C49": {
+      "cases": 18,
+      "new_cases": 1,
+      "hit": 17,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 7,
+      "mimic": 2
+    },
+    "C50": {
+      "cases": 63,
+      "new_cases": 9,
+      "hit": 48,
+      "miss": 0,
+      "disabled": 15,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C51": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 5
+    },
+    "C53": {
+      "cases": 50,
+      "new_cases": 5,
+      "hit": 47,
+      "miss": 0,
+      "disabled": 4,
+      "duplicate": 7,
+      "mimic": 16
+    },
+    "C54": {
+      "cases": 33,
+      "new_cases": 1,
+      "hit": 31,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 7,
+      "mimic": 5
+    },
+    "C55": {
+      "cases": 25,
+      "new_cases": 2,
+      "hit": 23,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C56": {
+      "cases": 22,
+      "new_cases": 0,
+      "hit": 20,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 6,
+      "mimic": 4
+    },
+    "C57": {
+      "cases": 26,
+      "new_cases": 0,
+      "hit": 25,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 6,
+      "mimic": 4
+    },
+    "C58": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 17,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C59": {
+      "cases": 12,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C60": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C61": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C62": {
+      "cases": 12,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C63": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C64": {
+      "cases": 56,
+      "new_cases": 9,
+      "hit": 50,
+      "miss": 0,
+      "disabled": 6,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C65": {
+      "cases": 33,
+      "new_cases": 1,
+      "hit": 22,
+      "miss": 6,
+      "disabled": 5,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C66": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C67": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C68": {
+      "cases": 25,
+      "new_cases": 0,
+      "hit": 19,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C69": {
+      "cases": 32,
+      "new_cases": 0,
+      "hit": 27,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C70": {
+      "cases": 21,
+      "new_cases": 1,
+      "hit": 16,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 4
+    },
+    "C71": {
+      "cases": 20,
+      "new_cases": 2,
+      "hit": 15,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C72": {
+      "cases": 16,
+      "new_cases": 1,
+      "hit": 12,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C73": {
+      "cases": 37,
+      "new_cases": 0,
+      "hit": 27,
+      "miss": 8,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C74": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C75": {
+      "cases": 25,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 10,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C76": {
+      "cases": 22,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C77": {
+      "cases": 24,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 9,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C80": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C81": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C82": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C83": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C84": {
+      "cases": 29,
+      "new_cases": 0,
+      "hit": 24,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C85": {
+      "cases": 22,
+      "new_cases": 0,
+      "hit": 18,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C86": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C87": {
+      "cases": 22,
+      "new_cases": 1,
+      "hit": 18,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C88": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 7,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C89": {
+      "cases": 16,
+      "new_cases": 1,
+      "hit": 11,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C91": {
+      "cases": 22,
+      "new_cases": 0,
+      "hit": 6,
+      "miss": 15,
+      "disabled": 1,
+      "duplicate": 2,
+      "mimic": 1
+    },
+    "C92": {
+      "cases": 18,
+      "new_cases": 1,
+      "hit": 13,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C93": {
+      "cases": 21,
+      "new_cases": 2,
+      "hit": 17,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C94": {
+      "cases": 20,
+      "new_cases": 3,
+      "hit": 19,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C100": {
+      "cases": 14,
+      "new_cases": 1,
+      "hit": 13,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C101": {
+      "cases": 15,
+      "new_cases": 2,
+      "hit": 13,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C102": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C103": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C104": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 7,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C105": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 7,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C106": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C107": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C108": {
+      "cases": 19,
+      "new_cases": 2,
+      "hit": 18,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C109": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C117": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C118": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C119": {
+      "cases": 15,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C122": {
+      "cases": 14,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C123": {
+      "cases": 13,
+      "new_cases": 1,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C124": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 5
+    },
+    "C125": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C126": {
+      "cases": 15,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C127": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C129": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C130": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 5,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C132": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C134": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C135": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C137": {
+      "cases": 26,
+      "new_cases": 1,
+      "hit": 20,
+      "miss": 5,
+      "disabled": 2,
+      "duplicate": 6,
+      "mimic": 4
+    },
+    "C138": {
+      "cases": 38,
+      "new_cases": 0,
+      "hit": 32,
+      "miss": 11,
+      "disabled": 2,
+      "duplicate": 8,
+      "mimic": 13
+    },
+    "C139": {
+      "cases": 24,
+      "new_cases": 0,
+      "hit": 19,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C141": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 20,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 5
+    },
+    "C142": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C143": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C144": {
+      "cases": 18,
+      "new_cases": 2,
+      "hit": 13,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C146": {
+      "cases": 33,
+      "new_cases": 0,
+      "hit": 24,
+      "miss": 7,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C147": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C148": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C149": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C150": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C151": {
+      "cases": 23,
+      "new_cases": 0,
+      "hit": 19,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C152": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C153": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C155": {
+      "cases": 10,
+      "new_cases": 0,
+      "hit": 7,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 1,
+      "mimic": 1
+    },
+    "C156": {
+      "cases": 13,
+      "new_cases": 3,
+      "hit": 7,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 1,
+      "mimic": 1
+    }
+  },
+  "open_readings": {
+    "W4-01": "旧输入（GoldenScoresV111.json）凡减益已退役的一律剔除；其余输入原样保留，不改写。disabledControllerIds 按冻结的“本关 ∪ 本手”名单原样计分；其中缴械 / 万籁俱寂的两张名单、凡人的一张名单在 p1.1.2 正式局里不会出现（只能来自调试入口的本关名单），孤掷、独木桥等预算也按旧数值冻结。这些“正式局不会产生”的地方逐条写在 derivedFrom.notes，计分照常。",
+    "W4-02": "釜底抽薪的逐骰加值“每一条”按“每个来源在这颗骰上的一次加值”算：同一颗骰上两张少就是多各 +15，分别减半为 +7、+7（合计 14，不是 15）。表里如一的对面点数加值同样减半。",
+    "W4-03": "釜底抽薪的四类整手加值“各为一条”按“每一类一条”算：对穿肠、有钱真好、有也不交、稳稳分数各自先把所有来源相加，再减半取整（两张有也不交、空 1 格：30 → 15，不是 7 + 7）。controllerBaseAdds 每一项、每个触发的基础分附魔各自一条。",
+    "W4-04": "釜底抽薪“封印骰仍为 0”在单减益的快照里无法构造（一关只有一个减益，B39 不带封印效果），没有出样例。",
+    "W4-05": "方案与规格不一致处按 RULES_DELTA：釜底抽薪“合计减半、精确分数”→ 逐条向下取整（§4.7、A04）；过路费方案表“第 2、3 次投掷”→ 第 2 次起每次（§4.2）；乾坤颠倒方案表“牌型不变”理解为换算是一一对应、牌型结构不变，牌型照 §4.8 读换算后的点数。",
+    "W4-06": "样例的 expected 沿用 v111-golden-1 的字段，没有 effectivePips、pairBaseAdd 等 ScoreBreakdown 字段；乾坤颠倒的换算由 pipContributions、redGroupKey、primaryHandId、触发名单等字段间接核对，四类整手加值由 baseTotal 核对。",
+    "W4-07": "削级 / 返璞归真的降级量取减益的 amount（B24、B35 都是 3）；B35 的 amount 只作用于 LevelsDown（成长减半没有数量）。B37 的 amount 只作用于 DisableRandomPerHand。每手失效只按 amount = 1 建模（规格没有定义多于 1 件时怎样不放回抽取）。",
+    "W4-08": "缴械 / 万籁俱寂的新样例：冻结名单恰有 min(1, 卡数) 张；校验时本手投掷次数按冻结名单计算，提交栏容量与本关提交次数按入关时（本关失效名单为空）计算（§4.4、A03）。",
+    "W4-09": "首领关目标的整除约束对所有 stageKind=boss 的关（含第 3 关 500）与配置里出现的每个 TargetPercent（160、250）检查，不按减益窗口筛选。",
+    "W4-10": "纯函数与钥匙串模型的字段名、拒绝原因类别（not_rolled、not_locked、no_items、no_source）、命令 newHand / newStage 都是本文件自定的；撤回的判定顺序为：未掷 → 目标不是已锁骰 → 选择来源。windowCandidates 放宽到“用所有还没有的常规减益”时 relaxDistance 写 null。",
+    "W4-11": "配置的 hint 文字与 §3 表“应对”列的措辞有差异（多处为同义改写），§7.2 只要求非空，本文件只检查非空。",
+    "W4-12": "p1.1.1 的读法（docs/specs/v111/W4_OPEN_READINGS.md W4-01–W4-16）对未改动的计分部分继续适用；W4-17（凡人按稀有度失效）不再相关。",
+    "W4-13": "§7.2“文字字段非空”只对 displayName、description、shortText、hint 检查；配置里 12 个减益的 details 为空串（与 p1.1.1 相同），不当作配置错误。"
+  },
+  "open_readings_doc": "docs/specs/v112/W4_OPEN_READINGS.md",
+  "production_comparison": "Not part of this script. The C# side compares its own results with GoldenScoresV112.json."
+}
