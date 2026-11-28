@@ -61,3 +61,51 @@
 ### 待 W4
 
 规则宿主里 106 条黄金样例对拍仍按 p1.1.1 的样例文件运行，涉及已删除或换机制的减益，等 W4 用独立参考实现重新生成样例后再改指新文件。宿主结果（2026-11-28）：规则 4002 条通过 3896、失败 106（全部是 `V09/V10/V11/V111GoldenTests` 与 `ScoreExplanationTests.Trace_EveryOtherP111GoldenInputAlsoRebuildsStepByStep`）；会话 618/618。
+
+## W7（2026-11-28，界面）
+
+规格：[W7 交接包](briefs/W7_UI.md) U1–U12、[RULES_DELTA](RULES_DELTA.md) §8。以下 EditMode / PlayMode 测试只在 Unity 里运行，W7 未启动 Unity（交接包要求），全部由协调者在 W9 串行运行；W7 只做了 .NET 编译检查。
+
+### 退役（规则已删除）
+
+| 测试 | 理由 | 替代 |
+| --- | --- | --- |
+| `V10PlayModeTests.PLAY_V11_RewardHintsMatchTheActiveStageAndItsCardIncome` 的用例 `CheckRewardHint11(5007, 2, "B03", …)` | B03 苛税删除（§3.5），没有按骰扣钱的减益了 | 经济类首领由同一测试的 B12 用例与 `V112BossPlayModeTests.PLAY_V112_U5_…` 覆盖 |
+| 同一测试里 B04 白干的“本关不发过关奖励和剩余提交奖励。”断言（`voided`、`suppressed` 两支） | B04 删除，界面已没有这句提示（`DrawSettle11` 的 `NoReward` 分支删除） | 其余用例照常断言正常奖励文字与 `rewardVoided` 为假 |
+
+### 改写期望（名字不变）
+
+| 测试 | 改动 |
+| --- | --- |
+| `V10PlayModeTests.PLAY_V10_BossStageDisablesCardsShowsItsModifierAndPaysLootInTheShop` | B25 改为每手随机失效 1 件：入关前不再提示失效、没有卡读“首领关将失效”；入关后本关名单为空、本手名单 1 件，只有那张卡读“本手失效”；提交快照冻结这一张、它不在触发名单里；得分按失效的是哪张卡手算三种情况（C13 → 10584、C50 → 4914、C46 → 4536，原 2106 是 C50 与 C46 同时失效）。战利品部分不变 |
+| `V10PlayModeTests.PLAY_V11_RewardHintsMatchTheActiveStageAndItsCardIncome` | 四个 B04 用例改用 B02 徒手（第 1 周期窗口内，破咒符仍可用，替罪羊照常）；B12 用例改为“入关不扣钱，钱包仍为 40”（原为入关减半到 20）；`rewardVoided` 恒为假 |
+| `V10PlayModeTests.PLAY_V10_HandbookListsTheCycleRulesAndTheBossOfThisChapter` | B07 停滞删除，本章首领改为 B25；新增断言：“失效的卡牌”一行为 U4 的新文字，本章首领一行以“\n应对：”+ hint 结尾（U1） |
+| `V10PlayModeTests.PLAY_V10_EveryBossModifierReadoutIsUncoveredAndFitsItsBoxDuringAStage` | 只改注释（39 → 31 个减益），断言不变 |
+| `W25BossEmblemPlayModeTests.PLAY_V25_InstalledBossEmblemsOnFourRealScreens` | B08 禁顺删除，乘法族改由 B24 削级代表；观察数仍为 120 |
+| `V13CardTemplatePlayModeTests.PLAY_V13_CT01_CT02_CardGalleryInBothThemesAtTwoTextSizes`（`W13GalleryChecks`） | 卡牌图鉴的失效卡读“本手失效”（原“本关失效”）；图鉴第 6 种徽标由“首领关将失效”换成“右邻失效” |
+| `V13CardTemplatePlayModeTests.PLAY_V13_ValueAndWarningBadgesAreDistinctInEveryTheme`（`W13Warnings`） | 警示徽标集合加入“本手失效”、去掉“首领关将失效”（U2、U3） |
+| `V11PlayScreenW11bPlayModeTests.PLAY_V11_W11b_HintsBreakAtBalancedPunctuationWithoutOrphans`（`W11bHints`） | 去掉 B01 满员的提示；加入过路费拒绝（单独、接“按“提交”计分。”、接“点选要留下的骰子…”）、“过路费：−2 金币”、独木桥拒绝（单独、接“先取消多选的骰子。”）与“首领减益：稳稳分数 本手失效”，同样要求两行以内、平衡、无孤字 |
+| `V24ScreenWalkPlayModeTests.PLAY_V24_SC16_SE04_*`（`ShopAndStages24`） | B25 首领关前的入关提示只断言“祭坛”，有替罪羊时另断言“替罪羊”，否则断言不含“失效”（原断言含“失效”）；截图名不变 |
+| `V24AppendixPlayModeTests.PLAY_V24_TX06_MatrixChapterAndLoot` | 扩充：31 个减益在关卡情报卡上逐条读出“应对：”+ hint（按画出的字形，滚动、遮罩与截断照原规则判） |
+| `V21WrapTests.FW11_AllShortTextsFitAcrossThemesAndReportEveryBreak` | 减益数 39 → 31；首领卡标题的档位词改为“开胃/考验/难关/终局”；新增 31 条 hint 的“stage-select-hint”排版（424 宽、19.5 × 字号，`V21WrapMatrix.HintPrefix`），并要求每个主题 100/150% 都有 |
+| `W17SettlementMaskImportTests.EveryConfiguredBossUsesAnInstalledFamilyIncludingFinalBosses` | 减益数 39 → 31；新增：已删除的 9 个编号不再映射徽记族，B40 属 seal |
+| `V10PersistenceTests.SAVE_V10_CyclePlanBossStageFaceChangesAndGiftGroupsSurviveARealJsonRoundTrip` | B25 不再有本关失效名单：调试场景用 `handDisabledControllerIds` 给出本手的 C50、C46（调试局不受 `amount` 限制），断言本关名单为空、本手名单经真实 JSON 往返不变（读档不重抽）；快照仍冻结 2 件、触发 2 件，其余不变 |
+| `V111DisplayTests.DisplayV111_SpecExampleOpensTheBonusLineIntoItsEntries` | 合成的首领整手因子把已删除的 B01 换成仍会减半的 B26（只是来源编号，数值不变） |
+
+### 新增
+
+`Tests/PlayMode/V112BossPlayModeTests.cs`：9 条 PlayMode 测试。每条都按画出来的字形判“看得见”：文字没被截断、每个字都有可见字形、字形在所在表面的画框里（在滚动视口里时也在视口里），并且没有被之后画的不透明图、环的描边或其他文字压住（同一屏或同一对话框里先画的文字也算）。截图与报告写到 `artifacts/cache/v112/w7/<宽>x<高>/`，需在 1920×1080 与 1280×720 各跑一次。
+
+| 测试 | 覆盖 |
+| --- | --- |
+| `PLAY_V112_U1_BossCardsPrintTheirHintWhole` | U1：最长的常规与终局首领卡和 B40，关卡情报与选关页各 6 主题 × 100/150%，“应对：…”整段可见且不小于 19.5；首领图鉴（本章首领一行）以 hint 结尾且可见；四个档位各一个减益在关卡卡标题上读“首领减益 · 开胃/考验/难关/终局”，悬停给出 hint |
+| `PLAY_V112_U2_ACardOffForTheHandSaysSo` | U2：缴械 6 主题 × 100/150%、万籁俱寂默认主题，本手失效的卡读“本手失效”、警示色、变暗、可见，其余卡不读；悬停说明整句可见 |
+| `PLAY_V112_U4_EffectRecordsOfTheNewModifiersReadInWords` | U4：`ControllerDisabledForHand` 与 `RollTolled` 的效果文字 |
+| `PLAY_V112_U5_TheTollIsOnTheRollButtonAndAShortWalletStopsIt` | U5：主按钮与次按钮两种投掷按钮上“−2 金”在按钮面内、与按钮文字不相压，6 主题 × 100/150%；1 金币时投掷不可用、提示与悬停给出 `TollRefused`、点击被会话拒绝且钱包与次数不变；付费后提示“过路费：−2 金币”、钱包少 2 |
+| `PLAY_V112_U6_TheSubmissionLimitStandsBesideTheTray` | U6：独木桥上一手 4 颗时“本次最多 3 颗”在提交栏上沿、可见、不压格子，6 主题 × 100/150%；选 4 颗时锁定按钮不可用读“最多锁 3 颗”、提示以 `ShrinkingRefused` 开头；会话拒绝锁定的通知文字即 `ShrinkingRefused`；第一手不显示 |
+| `PLAY_V112_U7_LevelsReadLowerAreNamed` | U7：削级 6 主题 × 100/150%、打回原形默认主题：牌型表 5 级一对读“本关按 2 级计算”、2 级三条读“本关按 0 级计算”、0 级不读，颜色页同理，与行内其他文字不相压；得分明细的牌型步骤注明一次 |
+| `PLAY_V112_U8_HalvedStepsAreMarked` | U8：釜底抽薪下三颗奇数骰的就要奇数加值与稳稳分数各标“（减半）”（共 4 条），凡人下蓝色疯狂的倍率标一次；得分抽屉与逐步明细都数一遍；减半步骤不再被当作卡牌注记 |
+| `PLAY_V112_U9_FlippedPipsAreTaggedOnEveryThrownDie` | U9：乾坤颠倒 6 主题 × 100/150%（10 颗骰两主题），骰池与提交栏每颗已掷骰都有“按 x 计”、可见、不压骰身与“已选”标签；预计牌型按换算后的点数（1、1 → 一对 6）。U10：出头鸟预览只封印最左的 6，封印标记只在那一格 |
+| `PLAY_V112_U11_ColourRowsOfTheShopAreWhole` | U11：商店全蓝（0 级）与全红（3 级）两行 6 主题 × 100/150% 读“1 级 · 加成 +0.75”“4 级 · 加成 +2.5”，两行以内、在价格按钮左侧的行框内可见、“加成”不拆行；悬停保留“Lv.0 → Lv.1 · 加成 +0.25 → +0.75” |
+
+U3（失效预告与调序提示删除）由上表 `V10PlayModeTests` 与 `V24ScreenWalkPlayModeTests` 的改写覆盖；U12 的筹码名字让位顺序由现有 `V11PlayScreenW11bPlayModeTests` 的筹码行检查（W11bAssertChipRow）与 `W9bLayoutPlayModeTests.PLAY_W9B_BrokenGlassLeadsTheSummaryAndIsNeverCut` 覆盖，未新增专门断言。
