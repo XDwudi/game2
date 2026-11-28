@@ -228,10 +228,10 @@ namespace DiceCraft.Core.Tests
             Assert.That(cfg.bossModifiers.Length, Is.EqualTo(31)); Assert.That(cfg.bossModifiers.Count(m => m.IsFinal), Is.EqualTo(9));
             Assert.That(cfg.bossModifiers.All(m => !string.IsNullOrWhiteSpace(m.hint)), Is.True);
             Assert.That(GameConfig.ModifierEffects, Does.Not.Contain("DisableLeftmost")); Assert.That(GameConfig.ModifierEffects, Does.Not.Contain("DisableRarity"));
-            // Section 3: windows of a few of them, and the counts per cycle in section 3.3 of the proposal (plus B28 to 6).
+            // Section 3: windows of a few of them, and the counts per cycle after the W6 window fixes (B10 1-1, B40 2-2, B28 3-5).
             Func<string, string> window = id => cfg.Modifier(id).minCycle + "-" + cfg.Modifier(id).maxCycle;
-            Assert.That(new[] { "B20", "B21", "B28", "B19", "B11", "B40", "B25", "B34" }.Select(window), Is.EqualTo(new[] { "1-2", "1-3", "3-6", "5-7", "2-7", "2-4", "2-5", "8-8" }));
-            Assert.That(Enumerable.Range(1, 7).Select(c => cfg.bossModifiers.Count(m => !m.IsFinal && m.minCycle <= c && c <= m.maxCycle)), Is.EqualTo(new[] { 8, 16, 15, 12, 8, 6, 5 }));
+            Assert.That(new[] { "B20", "B21", "B28", "B19", "B11", "B40", "B25", "B34" }.Select(window), Is.EqualTo(new[] { "1-2", "1-3", "3-5", "5-7", "2-7", "2-2", "2-5", "8-8" }));
+            Assert.That(Enumerable.Range(1, 7).Select(c => cfg.bossModifiers.Count(m => !m.IsFinal && m.minCycle <= c && c <= m.maxCycle)), Is.EqualTo(new[] { 8, 15, 14, 11, 8, 5, 5 }));
             Assert.That(cfg.Modifier("B11").amount, Is.EqualTo(160)); Assert.That(cfg.Modifier("B31").amount, Is.EqualTo(250)); Assert.That(cfg.Modifier("B32").amount, Is.EqualTo(2));
             Assert.That(cfg.Modifier("B35").effects, Is.EqualTo(new[] { "GrowthHalf", "LevelsDown" })); Assert.That(cfg.Modifier("B37").effects, Is.EqualTo(new[] { "EnchantSilence", "DisableRandomPerHand" }));
             Assert.That(cfg.bossModifiers.Where(m => !m.IsFinal).Select(m => m.tier), Is.EqualTo(cfg.bossModifiers.Where(m => !m.IsFinal).Select(m => m.minCycle == 1 ? 1 : m.minCycle <= 3 ? 2 : 3)));

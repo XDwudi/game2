@@ -172,3 +172,10 @@
 | `PLAY_V112_U11_ColourRowsOfTheShopAreWhole` | U11：商店全蓝（0 级）与全红（3 级）两行 6 主题 × 100/150% 读“1 级 · 加成 +0.75”“4 级 · 加成 +2.5”，两行以内、在价格按钮左侧的行框内可见、“加成”不拆行；悬停保留“Lv.0 → Lv.1 · 加成 +0.25 → +0.75” |
 
 U3（失效预告与调序提示删除）由上表 `V10PlayModeTests` 与 `V24ScreenWalkPlayModeTests` 的改写覆盖；U12 的筹码名字让位顺序由现有 `V11PlayScreenW11bPlayModeTests` 的筹码行检查（W11bAssertChipRow）与 `W9bLayoutPlayModeTests.PLAY_W9B_BrokenGlassLeadsTheSummaryAndIsNeverCut` 覆盖，未新增专门断言。
+
+## W6（2026-11-28，校准）
+
+| 测试 | 改动 |
+| --- | --- |
+| `V112BossModifierTests.V112_Config_HasThe31ModifiersWithWindowsAndHints` | 窗口按 W6 实测改：打回原形 3–6 → 3–5、乾坤颠倒 2–4 → 2–2；每周期基本候选 8/16/15/12/8/6/5 → 8/15/14/11/8/5/5（窄门 1–2 → 1–1 也在其中）。理由见 RULES_DELTA §3.1 表下的说明 |
+| `V08BalanceTests.V08_StageCurveStartsAt160EndsAt7MillionAndEveryStageIsHigherThanTheLast` | 第 15 关（首领关）26 万 → 32 万，第 24 关目标 1,150 万（暂定）→ 1,720 万（W6 第 t2 轮）。名字里的“7Million”是历史名，按 W3 一节的约定定稿后再改名 |

@@ -19,9 +19,9 @@ SOURCE = ROOT / "tools" / "balance_sim" / "baseline" / "P0Config.p1.1.1.json"
 TARGET = ROOT / "DicePrototype" / "Assets" / "Game" / "Data" / "P0Config.json"
 
 # RULES_DELTA section 6: stages 1-3 stay; normal and pressure stages keep p1.1.1; the boss stages 6-21 and stage 24
-# are calibrated in W6. Until W6 is done the boss values are the p1.1.1 ones and stage 24 starts at 11.5 million.
+# are calibrated in W6 (round t2 of evidence/v112/balance; the W6 notes in docs/specs/v112/W6_CALIBRATION.md).
 TARGETS_PROVISIONAL = True
-BOSS_TARGETS = {6: 4000, 9: 20000, 12: 78000, 15: 260000, 18: 760000, 21: 3000000, 24: 11500000}
+BOSS_TARGETS = {6: 4000, 9: 24000, 12: 92000, 15: 320000, 18: 960000, 21: 4000000, 24: 17200000}
 
 REMOVED = ["B01", "B03", "B04", "B07", "B08", "B14", "B15", "B18", "B23"]
 
@@ -37,7 +37,7 @@ MODIFIERS = {
             "多交几颗同样大的骰子，只会封一颗。"),
     "B06": (3, 7, K, K, K, K, K, "附魔多的构筑留一个破咒符。"),
     "B09": (2, 4, K, K, K, K, K, "增加投掷、再给一次和投掷附魔都能补回来。"),
-    "B10": (1, 2, K, K, K, K, K, "扩容符能补回一格；这一关打小牌型。"),
+    "B10": (1, 1, K, K, K, K, K, "扩容符能补回一格；这一关打小牌型。"),
     "B11": (2, 7, K, 160, "本关目标×1.6。", "本关目标×1.6。", K, "这一关多留一手的余量。"),
     "B12": (2, 4, ["TollPerRoll"], 2,
             "每手第2次起，每次投掷前先付2金币；金币不足2时不能再投。",
@@ -63,7 +63,7 @@ MODIFIERS = {
             "每手先看哪张卡失效，再决定打什么。"),
     "B26": (1, 3, K, K, K, K, K, "第一手不必拼最大，后两手补。"),
     "B27": (2, 4, K, K, K, K, K, "增加提交能补回来。"),
-    "B28": (3, 6, K, K, K, K, K, "卡牌的加成与乘法不受影响。"),
+    "B28": (3, 5, K, K, K, K, K, "卡牌的加成与乘法不受影响。"),
     "B29": (4, 7, ["MultiplierHalf"], 0,
             "卡牌的整手倍率按一半计算：×n变为×(1+(n−1)÷2)。",
             "卡牌的整手倍率按一半计算（×3变×2）。",
@@ -106,7 +106,7 @@ NEW = {
     "details": "骰面本身不变；牌型和各种点数条件都按换算后的点数判断；读骰面印刷点数的效果（表里如一、始终如一、大数致胜、小数出奇）不受影响。",
     "hint": "偶数为王与只要奇数互换角色；小点卡和大点卡互换。",
 }
-NEW_WINDOW = (2, 4)
+NEW_WINDOW = (2, 2)
 
 
 def tier_of(lo, hi):
