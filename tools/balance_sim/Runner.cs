@@ -291,6 +291,9 @@ public sealed class Runner
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
         cheap.Set(b); cheap.needed = double.PositiveInfinity; cheap.rollRng = new Rng(seed); cheap.rng = new Rng(seed ^ 0xABCDEFUL);
         double sum = 0; var starRng = new Rng(seed ^ 0x51A7UL); int allDice = (1 << b.dice.Length) - 1;
+        // p1.1.2: under TollPerRoll every roll after the first of a hand is paid from the wallet the stage starts with;
+        // under ShrinkingSubmissions each hand holds fewer dice than the one before.
+        int toll = b.fx.toll; long walletLeft = b.wallet; int lastN = 0, keepCap = b.rollCap, keepMax = b.maxDice;
         for (int h = 0; h < hands; h++)
         {
             int position = h % b.submissions;
@@ -299,10 +302,14 @@ public sealed class Runner
             {
                 // A new simulated stage: no hand used yet, nothing scored (C156), every die back (glass), and a fresh
                 // star pip for every C137 whose pip is not known yet (a card valued outside its stage).
-                b.usedHands = 0; b.stageScore = 0; cheap.startAlive = allDice;
+                b.usedHands = 0; b.stageScore = 0; cheap.startAlive = allDice; walletLeft = b.wallet; lastN = 0;
                 for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = (byte)(1 + starRng.NextInt(6));
             }
+            if (toll > 0) b.rollCap = 1 + (int)Math.Min(64, walletLeft / toll);
+            if (b.fx.shrinking) b.maxDice = ControllerRules.SubmissionDiceLimit(b.capacity, lastN, true);
             double v = handBuf[h] = cheap.PlayHand(out int prim, out int nSub); sum += v;
+            if (toll > 0) walletLeft = Math.Max(0, walletLeft - (long)toll * Math.Max(0, cheap.lastRollsUsed - 1));
+            lastN = nSub;
             b.stageScore += Math.Floor(v + 1e-6);
             // p1.1.1: a submitted glass die that breaks is gone for the rest of the stage (and, in a real run, for good).
             // With no die left the remaining hands of this simulated stage score nothing.
@@ -314,6 +321,7 @@ public sealed class Runner
                 if (cheap.lastRedN == 0) stats.noRed++; if (cheap.lastRedCount >= 3) stats.red3++; if (halfScore > 0 && v >= halfScore) stats.half++;
             }
         }
+        b.rollCap = keepCap; b.maxDice = keepMax;
         Array.Sort(handBuf, 0, hands);
         double took = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds;
         log.powerCalls++; log.secPower += took; log.powerSecondsBy[powerTag] = log.powerSecondsBy.GetValueOrDefault(powerTag) + took; log.powerCallsBy[powerTag] = log.powerCallsBy.GetValueOrDefault(powerTag) + 1;
@@ -384,6 +392,30 @@ public sealed class Runner
     Pw PowerOfStateUncached(RunState st, StageCtx ctx, HandStats stats, double halfScore)
     {
         ctx = Effective(st, ctx); st = AtStageStart(st, ctx);
+        // p1.1.2 DisableRandomPerHand (RULES_DELTA 4.4): every hand loses one live card at random. The estimate is the
+        // average over the cards, each valued as if disabled in every hand; the capacity and the submissions are the
+        // stage's (fixed on entry, ruling A03), the rolls are the hand's (a disabled roll card gives none).
+        var fxm = ctx == null ? ModFx.None : P.Fx(ctx.modifierId);
+        if (fxm.randomDisable > 0)
+        {
+            var off = ctx.disabled ?? Array.Empty<string>();
+            var live = st.controllers.Where(c => c.alive && !off.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
+            if (live.Length > 0)
+            {
+                var b0 = Build.From(st, P, false, ctx: ctx); var avg = new Pw();
+                foreach (string id in live)
+                {
+                    var one = new StageCtx { modifierId = ctx.modifierId, boss = ctx.boss, disabled = off.Concat(new[] { id }).ToArray(), capacity = b0.capacity, rolls = -1, submissions = b0.submissions, target = ctx.target };
+                    var p = PowerOfColours(st, one, stats, halfScore);
+                    avg.mean += p.mean / live.Length; avg.safe += p.safe / live.Length; avg.hand += p.hand / live.Length; avg.handSafe += p.handSafe / live.Length; avg.subs = p.subs;
+                }
+                return avg;
+            }
+        }
+        return PowerOfColours(st, ctx, stats, halfScore);
+    }
+    Pw PowerOfColours(RunState st, StageCtx ctx, HandStats stats, double halfScore)
+    {
         // A C45 that is not owned yet has no colour; value it as the average of both.
         var open = st.controllers.Where(c => c.definitionId == "C45" && string.IsNullOrEmpty(c.state.activeColor)).ToArray();
         if (open.Length == 0) return Power(Build.From(st, P, false, ctx: ctx), opt.powerHands, powerSeed, stats, halfScore);
@@ -506,8 +538,7 @@ public sealed class Runner
             double with = Math.Sqrt(Math.Max(1e-9, cur.powerMod) * Math.Max(cur.safeMod, cur.powerMod * 0.02)) / Math.Max(1, cur.targetMod);
             double without = Math.Sqrt(Math.Max(1e-9, cur.powerRaw) * Math.Max(cur.safeRaw, cur.powerRaw * 0.02)) / cur.targetBase;
             bool hurts = 1 - with / Math.Max(1e-9, without) >= 0.25 && cur.safe < 2.0 * cur.target;
-            bool downgrade = fx.handDowngrade && s.handLevels.Any(h => h.level > 0);
-            if ((hurts || downgrade) && TryUse(charm))
+            if (hurts && TryUse(charm))
             {
                 cur.nullifiedBy = "I08"; s = session.State; cur.target = D(s.stage.target); cur.power = cur.powerRaw; cur.safe = cur.safeRaw; fx = ModFx.None;
             }
@@ -551,7 +582,9 @@ public sealed class Runner
         }
         int rolled = alive & ~locked;
         var rngBefore = strong.rng;
-        int add = strong.Decide(locked, alive, rolled, s.hand.rollsRemaining, s.hand.rollsUsed, face, s.hand.c05Used, out bool submit);
+        // p1.1.2 TollPerRoll: the planner only counts the rolls the wallet can pay for (the session refuses the rest).
+        int toll = session.NextRollToll, affordable = toll > 0 ? (int)Math.Min(s.hand.rollsRemaining, s.gold / toll) : s.hand.rollsRemaining;
+        int add = strong.Decide(locked, alive, rolled, affordable, s.hand.rollsUsed, face, s.hand.c05Used, out bool submit);
         if (locked != 0 && TryUnlock(s, all, locked, alive, face, strong.lastDecideValue, rngBefore)) return;   // the state changed: decide again
         if (add != 0) Act(CommandKind.ConfirmLocks, c => c.dieIds = Enumerable.Range(0, all.Length).Where(i => (add >> i & 1) != 0).Select(i => all[i].dieId).ToArray());
         if (!submit) { Act(CommandKind.Roll); return; }
@@ -1070,15 +1103,12 @@ public sealed class Runner
     /// <summary>--lab: the same build under every modifier this cycle could have drawn.</summary>
     void RecordLab(RunState s, int stageIndex)
     {
+        // p1.1.2 (RULES_DELTA 2): every modifier whose window contains this cycle (the final pool in the last cycle).
+        // No modifier disables by position any more, so there is no reordered variant (labOrdered stays empty).
         int cycle = stageIndex / 3 + 1; bool final = cycle == cfg.stages.Length / 3; string tag = powerTag; powerTag = "lab";
         cur.lab = new Dictionary<string, double>(); cur.labOrdered = new Dictionary<string, double>();
-        foreach (var m in cfg.bossModifiers.Where(m => final ? m.tier == 4 : m.tier < 4 && m.minCycle <= cycle))
-        {
+        foreach (var m in cfg.bossModifiers.Where(m => final ? m.IsFinal : !m.IsFinal && m.minCycle <= cycle && cycle <= m.maxCycle))
             cur.lab[m.id] = BossLoss(s, m.id, true);
-            var order = BestOrderAgainst(s, m.id);
-            if (order != null) { var copy = s.Clone(); copy.controllers = order.Select(id => copy.controllers.First(c => c.instanceId == id)).ToList(); cur.labOrdered[m.id] = BossLoss(copy, m.id, true); }
-            else if (m.effects.Contains("DisableLeftmost")) cur.labOrdered[m.id] = cur.lab[m.id];
-        }
         powerTag = tag;
     }
 
@@ -1140,6 +1170,9 @@ public sealed class Runner
             // C96 and O10 raise the interest principal cap, so gold is worth keeping up to the higher cap.
             long cap = InterestCap(s);
             reserve = opt.weak || danger ? 0 : comfy ? cap : (long)(cap * (ratio - 1.1) / 1.4);
+            // p1.1.2 B12 (its counter hint: keep gold for the boss): before a toll boss keep enough for every extra roll
+            // of the stage at the base budgets.
+            if (nextBoss && !opt.weak && P.Fx(bossMod).toll > 0) reserve = Math.Max(reserve, (long)P.Fx(bossMod).toll * (cfg.totalRollsPerHand - 1) * cfg.submissionsPerStage);
             Observe(s, stats, danger, comfy);
             // Gains compare builds at their projected growth; the danger test above uses the build as it is today.
             basePow = bp.V;

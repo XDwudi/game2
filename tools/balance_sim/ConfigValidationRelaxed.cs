@@ -21,7 +21,8 @@ namespace DiceCraft.Core
         // p1.0.0
         public BossModifierDefinition Modifier(string id) => Required(bossModifiers, d => d.id, id);
         public LootKindDefinition Loot(string id) => Required(lootKinds, d => d.id, id);
-        public static readonly string[] ModifierEffects = { "SealOdd", "SealEven", "SealLow", "SealHigh", "SealRed", "SealBlue", "SealFirst", "SealAlternate", "NoStraight", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "PipsOnly", "GrowthHalf", "EnchantSilence", "RollsDelta", "RollsFixed", "SubmissionsDelta", "CapacityDelta", "TargetPercent", "MustFill", "NoItems", "LoseHalfGold", "TaxPerDie", "NoReward", "GrowthFreeze", "HandDowngrade", "DisableLeftmost", "DisableRarity" };
+        // p1.1.2: the same list as Core/Rules/ConfigValidation.cs (14 codes retired, 8 added).
+        public static readonly string[] ModifierEffects = { "SealOdd", "SealHigh", "SealRed", "SealHighest", "SealAlternate", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "LevelsDown", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "GrowthHalf", "EnchantSilence", "RollsDelta", "RollsFixed", "SubmissionsDelta", "CapacityDelta", "TargetPercent", "NoItems", "TollPerRoll", "DisableRandomPerHand", "MultiplierHalf", "ShrinkingSubmissions", "BaseAddHalf", "PipFlip" };
         private static T Required<T>(T[] entries, Func<T, string> key, string id)
         {
             if (entries == null) throw new InvalidOperationException("Configuration is not loaded.");
@@ -43,10 +44,14 @@ namespace DiceCraft.Core
             // targets that keep the pressure target and every TargetPercent modifier an integer.
             Check(stages.Length % 3 == 0 && stages.All(s => s.stageKind == "normal" || s.stageKind == "pressure" || s.stageKind == "boss"), "Stage cycles.");
             Check(bossModifiers != null && bossModifiers.Length > 0 && bossModifiers.All(m => m != null && m.effects != null && m.effects.Length > 0 && m.effects.All(e => ModifierEffects.Contains(e))), "Boss modifiers.");
-            Check(bossModifiers.Count(m => m.tier == 4) >= 1 && bossModifiers.Count(m => m.tier < 4 && m.minCycle <= 1) >= 1 && bossModifiers.Count(m => m.tier < 4) >= stages.Length / 3 - 1, "Boss pools.");
+            // p1.1.2 (RULES_DELTA 2): windows inside the cycles, a final pool, and at least one modifier for every
+            // regular cycle (the widened draw always finds one); a TargetPercent keeps every boss target an even integer.
+            int cycles = stages.Length / 3;
+            Check(bossModifiers.All(m => m.minCycle == cycles ? m.maxCycle == cycles : m.minCycle >= 1 && m.minCycle <= m.maxCycle && m.maxCycle < cycles), "Boss windows.");
+            Check(bossModifiers.Count(m => m.minCycle == cycles) >= 1 && bossModifiers.Count(m => m.minCycle < cycles) >= cycles - 1, "Boss pools.");
             Check(lootKinds != null && lootKinds.Length >= 2 && lootKinds.All(k => k != null && k.weight > 0 && k.picks >= 1), "Loot kinds.");
             foreach (var m in bossModifiers.Where(m => m.effects.Contains("TargetPercent")))
-                Check(m.amount > 100 && stages.All(s => (ExactScoreMath.Parse(s.normalTarget) * m.amount) % 100 == 0), "TargetPercent must keep targets whole: " + m.id);
+                Check(m.amount > 100 && stages.Where(s => s.stageKind == "boss").All(s => (ExactScoreMath.Parse(s.normalTarget) * m.amount) % 200 == 0), "TargetPercent must keep boss targets even integers: " + m.id);
             // p1.1.1 section 11: normal targets are even and a pressure target is exactly 3/2 of the normal one.
             foreach (var s in stages) Check(ExactScoreMath.Parse(s.normalTarget) > 0 && ExactScoreMath.Parse(s.normalTarget) % 2 == 0 && (!s.riskEnabled || ExactScoreMath.Parse(s.riskTarget) * 2 == ExactScoreMath.Parse(s.normalTarget) * 3), "Stage target: " + s.stageId);
             // p1.1.1 structure the simulator relies on: the unique multiplier list and the growth catch-up steps.

@@ -71,37 +71,47 @@ public sealed class Sub
 }
 
 /// <summary>p1.0.0: the effects of one boss modifier as flags. Scoring effects are applied by Build.Score; the
-/// session effects are only read by the bot (MustFill, NoItems, ...). None = no modifier in force.</summary>
+/// session effects are only read by the bot (NoItems, the toll, ...). None = no modifier in force.
+/// p1.1.2 (docs/specs/v112/RULES_DELTA.md 3-4): SealHighest, LevelsDown, MultiplierHalf, BaseAddHalf and PipFlip score;
+/// TollPerRoll, DisableRandomPerHand and ShrinkingSubmissions are session effects. The 14 retired codes are gone.</summary>
 public sealed class ModFx
 {
     public static readonly ModFx None = new ModFx();
     public string id;
-    public bool sealOdd, sealEven, sealLow, sealHigh, sealRed, sealBlue, sealFirst, sealAlt, noStraight, smallHands, noRepeat, handHalf, zeroLevels, noRed, noBlue, firstHalf, laterHalf, pipsOnly, growthHalf, silence;
+    public bool sealOdd, sealHigh, sealRed, sealHighest, sealAlt, smallHands, noRepeat, handHalf, zeroLevels, noRed, noBlue, firstHalf, laterHalf, growthHalf, silence;
+    /// <summary>p1.1.2 scoring effects: levels read this many lower; card factors above 1 halved; base adds halved; pips flipped.</summary>
+    public int levelsDown; public bool multHalf, baseHalf, pipFlip;
     /// <summary>valueSeal: a seal that depends on the die (pip or colour); posSeal: a seal that depends on the slot.</summary>
     public bool valueSeal, posSeal;
-    public bool mustFill, noItems, loseHalfGold, taxPerDie, noReward, growthFreeze, handDowngrade, disables;
+    public bool noItems, shrinking;
+    /// <summary>p1.1.2 session effects: gold per roll after the first of a hand; cards disabled at random per hand.</summary>
+    public int toll, randomDisable;
     public int targetPercent = 100;
-    public static readonly string[] ScoringEffects = { "SealOdd", "SealEven", "SealLow", "SealHigh", "SealRed", "SealBlue", "SealFirst", "SealAlternate", "NoStraight", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "PipsOnly", "GrowthHalf", "EnchantSilence" };
+    public static readonly string[] ScoringEffects = { "SealOdd", "SealHigh", "SealRed", "SealHighest", "SealAlternate", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "LevelsDown", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "GrowthHalf", "EnchantSilence", "MultiplierHalf", "BaseAddHalf", "PipFlip" };
     public static ModFx Of(BossModifierDefinition m)
     {
         var f = new ModFx { id = m.id };
         foreach (string e in m.effects)
             switch (e)
             {
-                case "SealOdd": f.sealOdd = true; break; case "SealEven": f.sealEven = true; break; case "SealLow": f.sealLow = true; break; case "SealHigh": f.sealHigh = true; break;
-                case "SealRed": f.sealRed = true; break; case "SealBlue": f.sealBlue = true; break; case "SealFirst": f.sealFirst = true; break; case "SealAlternate": f.sealAlt = true; break;
-                case "NoStraight": f.noStraight = true; break; case "SmallHandsOnly": f.smallHands = true; break; case "NoRepeatHand": f.noRepeat = true; break; case "HandHalf": f.handHalf = true; break;
-                case "ZeroLevels": f.zeroLevels = true; break; case "NoRed": f.noRed = true; break; case "NoBlue": f.noBlue = true; break; case "FirstHalf": f.firstHalf = true; break; case "LaterHalf": f.laterHalf = true; break;
-                case "PipsOnly": f.pipsOnly = true; break; case "GrowthHalf": f.growthHalf = true; break; case "EnchantSilence": f.silence = true; break;
-                case "MustFill": f.mustFill = true; break; case "NoItems": f.noItems = true; break; case "LoseHalfGold": f.loseHalfGold = true; break; case "TaxPerDie": f.taxPerDie = true; break;
-                case "NoReward": f.noReward = true; break; case "GrowthFreeze": f.growthFreeze = true; break; case "HandDowngrade": f.handDowngrade = true; break;
-                case "TargetPercent": f.targetPercent = m.amount; break; case "DisableLeftmost": case "DisableRarity": f.disables = true; break;
+                case "SealOdd": f.sealOdd = true; break; case "SealHigh": f.sealHigh = true; break; case "SealRed": f.sealRed = true; break;
+                case "SealHighest": f.sealHighest = true; break; case "SealAlternate": f.sealAlt = true; break;
+                case "SmallHandsOnly": f.smallHands = true; break; case "NoRepeatHand": f.noRepeat = true; break; case "HandHalf": f.handHalf = true; break;
+                case "ZeroLevels": f.zeroLevels = true; break; case "LevelsDown": f.levelsDown = m.amount; break; case "NoRed": f.noRed = true; break; case "NoBlue": f.noBlue = true; break;
+                case "FirstHalf": f.firstHalf = true; break; case "LaterHalf": f.laterHalf = true; break;
+                case "GrowthHalf": f.growthHalf = true; break; case "EnchantSilence": f.silence = true; break;
+                case "MultiplierHalf": f.multHalf = true; break; case "BaseAddHalf": f.baseHalf = true; break; case "PipFlip": f.pipFlip = true; break;
+                case "NoItems": f.noItems = true; break; case "TollPerRoll": f.toll = m.amount; break; case "DisableRandomPerHand": f.randomDisable = m.amount; break;
+                case "ShrinkingSubmissions": f.shrinking = true; break;
+                case "TargetPercent": f.targetPercent = m.amount; break;
                 case "RollsDelta": case "RollsFixed": case "SubmissionsDelta": case "CapacityDelta": break;   // budgets: read through StageRules
                 default: throw new NotSupportedException("Unknown boss modifier effect: " + e);
             }
-        f.valueSeal = f.sealOdd || f.sealEven || f.sealLow || f.sealHigh || f.sealRed || f.sealBlue; f.posSeal = f.sealFirst || f.sealAlt;
+        f.valueSeal = f.sealOdd || f.sealHigh || f.sealRed; f.posSeal = f.sealAlt;
         return f;
     }
+    /// <summary>MultiplierHalf (RULES_DELTA 4.5): a factor above 1 is read as 1 + (f - 1) / 2.</summary>
+    public static double Half(double f) => f > 1 ? (f + 1) / 2 : f;
 }
 
 /// <summary>A stage the build is valued for without being inside it (stage select, shop): the boss modifier, the
@@ -231,6 +241,13 @@ public sealed class Build
     public bool[] starOpen = Array.Empty<bool>();
     public int[] present = Array.Empty<int>();
     public int alive, capacity, ordinal, rollsPerHand, submissions, prev = -1;
+    /// <summary>p1.1.2: the most dice this submission may hold (ShrinkingSubmissions; otherwise the capacity) and the
+    /// most rolls this hand can afford under TollPerRoll (int.MaxValue = no limit). The scorer reads neither.</summary>
+    public int maxDice = int.MaxValue, rollCap = int.MaxValue;
+    /// <summary>p1.1.2 BaseAddHalf: per growth base card, the sum over its sources of floor(value / 2) (full / grown half).</summary>
+    public double[] gBaseHalfFull = new double[Params.N], gBaseHalfHalf = new double[Params.N];
+    /// <summary>p1.1.2 MultiplierHalf: per growth multiplier card, the product over its sources of the halved factor.</summary>
+    public double[] gMulHalfFull = new double[Params.N], gMulHalfHalf = new double[Params.N];
     /// <summary>Owned permanent dice, and submissions left in the stage before the one being scored (1 = last chance).</summary>
     public int permDice, subsLeft = 99;
     public long wallet; public bool redWave, pos;
@@ -276,8 +293,12 @@ public sealed class Build
         var all = s.controllers.ToArray();
         // The modifier and the controllers it disables: the running stage, or the stage described by ctx.
         string modifierId = ctx != null ? ctx.modifierId : started && !s.stage.modifierNullified ? s.stage.modifierId : null;
-        string[] disabled = ctx != null ? ctx.disabled ?? Array.Empty<string>() : started ? s.stage.disabledControllerIds : Array.Empty<string>();
-        var rules = StageRules.For(cfg, modifierId, disabled);
+        // p1.1.2 (RULES_DELTA 4.4): inside a stage the cards of the stage list and of the current hand are disabled. The
+        // stage budgets (capacity, submissions) were fixed on entry and only see the stage list; the hand's rolls see both.
+        string[] stageDisabled = ctx != null ? ctx.disabled ?? Array.Empty<string>() : started ? s.stage.disabledControllerIds : Array.Empty<string>();
+        string[] disabled = ctx == null && started && s.hand != null && s.hand.disabledControllerIds != null && s.hand.disabledControllerIds.Length > 0
+            ? stageDisabled.Concat(s.hand.disabledControllerIds.Where(id => !stageDisabled.Contains(id))).ToArray() : stageDisabled;
+        var rules = StageRules.For(cfg, modifierId, disabled); var budgetRules = StageRules.For(cfg, modifierId, stageDisabled);
         b.fx = P.Fx(modifierId);
         var sources = ControllerRules.ResolveSources(all, bindings, disabled);
         var activeSources = sources.Where(s => s.abilityId != null).ToArray();
@@ -286,9 +307,10 @@ public sealed class Build
         b.sourceAbilities = activeSources.Select(s => int.Parse(s.abilityId.Substring(1))).ToArray();
         var randomOwners = activeSources.Where(s => s.abilityId == "C53").GroupBy(s => s.stateOwnerId, StringComparer.Ordinal).ToArray();
         b.c53Owners = randomOwners.Select(g => g.Key).ToArray(); b.c53OwnerCopies = randomOwners.Select(g => g.Count()).ToArray();
-        // E[X^k] for one owner copied k times; multiply across independent owners.
-        foreach (int copies in b.c53OwnerCopies) b.c53Factor *= P.c53units.Average(u => PowI(u / 2.0, copies));
-        foreach (int a in Params.GrowthMul) { b.gFull[a] = 1; b.gHalf[a] = 1; }
+        // E[X^k] for one owner copied k times; multiply across independent owners. Under MultiplierHalf every source's
+        // factor is halved on its own (RULES_DELTA 4.5).
+        foreach (int copies in b.c53OwnerCopies) b.c53Factor *= P.c53units.Average(u => PowI(b.fx.multHalf ? ModFx.Half(u / 2.0) : u / 2.0, copies));
+        foreach (int a in Params.GrowthMul) { b.gFull[a] = 1; b.gHalf[a] = 1; b.gMulHalfFull[a] = 1; b.gMulHalfHalf[a] = 1; }
         var gold138 = new List<byte>(); var star = new List<byte>(); var ench137 = new List<byte>();
         foreach (var src in sources)
         {
@@ -303,7 +325,8 @@ public sealed class Build
             if (P.gKind[a] != 0)
             {
                 long full = P.gStart[a] + src.state.growthCatchup + src.state.growth, half = P.gStart[a] + src.state.growthCatchup + src.state.growth / 2;
-                if (P.gKind[a] == 3) { b.gFull[a] *= full / 100.0; b.gHalf[a] *= half / 100.0; } else { b.gFull[a] += full; b.gHalf[a] += half; }
+                if (P.gKind[a] == 3) { b.gFull[a] *= full / 100.0; b.gHalf[a] *= half / 100.0; b.gMulHalfFull[a] *= ModFx.Half(full / 100.0); b.gMulHalfHalf[a] *= ModFx.Half(half / 100.0); }
+                else { b.gFull[a] += full; b.gHalf[a] += half; if (P.gKind[a] == 2) { b.gBaseHalfFull[a] += full / 2; b.gBaseHalfHalf[a] += half / 2; } }
             }
         }
         b.e138 = gold138.ToArray(); b.star137 = star.ToArray(); b.e137 = ench137.ToArray(); b.glassBreak = P.glassBreak;
@@ -314,9 +337,11 @@ public sealed class Build
         b.emptySlots = Math.Max(0, s.controllerSlots - ControllerRules.OrdinaryUsed(all, cfg));
         if (started) { b.stageScore = double.Parse(s.stage.score); b.stageTarget = double.Parse(s.stage.target); }
         b.inventory = s.inventory.Count;
-        b.capacity = ctx != null && ctx.capacity > 0 ? ctx.capacity : started ? s.stage.capacity : ControllerRules.Capacity(all, cfg, false, bindings, rules);
+        b.capacity = ctx != null && ctx.capacity > 0 ? ctx.capacity : started ? s.stage.capacity : ControllerRules.Capacity(all, cfg, false, bindings, budgetRules);
         b.rollsPerHand = ctx != null && ctx.rolls > 0 ? ctx.rolls : ControllerRules.RollBudget(all, cfg, started ? s.stage.stageRollBonus : 0, bindings, rules);
-        b.submissions = ctx != null && ctx.submissions > 0 ? ctx.submissions : ControllerRules.SubmissionBudget(all, cfg, bindings, rules);
+        b.submissions = ctx != null && ctx.submissions > 0 ? ctx.submissions : ControllerRules.SubmissionBudget(all, cfg, bindings, budgetRules);
+        // p1.1.2: inside a stage under ShrinkingSubmissions the next submission holds fewer dice than the last one.
+        if (started) b.maxDice = ControllerRules.SubmissionDiceLimit(b.capacity, s.stage.lastSubmittedDiceCount, b.fx.shrinking);
         b.wallet = s.gold; b.ordinal = started ? s.stage.submissionOrdinal : 0;
         // Stage kind: the running stage, the stage being previewed, or (after settlement) the next one.
         int stageIndex = s.stage == null ? 0 : Math.Min(cfg.stages.Length - 1, s.stage.stageIndex + (s.stage.settled ? 1 : 0));
@@ -333,6 +358,9 @@ public sealed class Build
         b.SetOrderFlags();
         b.permDice = s.dice.Count(d => d.lifetime == "permanent");
         b.dice = s.dice.OrderBy(d => d.createdSerial).Select(d => MakeDie(d, cfg, large, small, b.cnt[34], b.cnt[35])).ToArray();
+        // p1.1.2 PipFlip (RULES_DELTA 4.8): every face reads 7 - its pip, for the submission and the pool alike. The
+        // printed facts (opposite pip, six-face sum, mono-pip, the probability units) stay as printed.
+        if (b.fx.pipFlip) foreach (var d in b.dice) for (int k = 0; k < 6; k++) d.pip[k] = cfg.minPipValue + cfg.maxPipValue - d.pip[k];
         return b;
     }
 
@@ -374,7 +402,7 @@ public sealed class Build
         for (int i = 0; i < c53Owners.Length; i++)
         {
             if (!byOwner.TryGetValue(c53Owners[i], out int units)) throw new ArgumentException("Missing C53 outcome for " + c53Owners[i]);
-            product *= PowI(units / 2.0, c53OwnerCopies[i]);
+            product *= PowI(fx.multHalf ? ModFx.Half(units / 2.0) : units / 2.0, c53OwnerCopies[i]);
         }
         c53Factor = product;
     }
@@ -421,16 +449,17 @@ public sealed class Build
             if (pairKinds >= 3) mh[nm++] = P.THREE_PAIR; if (maxSame >= 4) mh[nm++] = P.QUADS; if (trips >= 2) mh[nm++] = P.TWO_TRIPS; if (maxSame >= 5) mh[nm++] = P.FIVE; if (pairKinds >= 4) mh[nm++] = P.FOUR_PAIR;
             if (maxSame >= 6) mh[nm++] = P.SIX; if (maxSame >= 7) mh[nm++] = P.SEVEN; if (maxSame >= 8) mh[nm++] = P.EIGHT;
         }
-        bool zero = fx.zeroLevels;
+        // ZeroLevels reads every level as 0; p1.1.2 LevelsDown reads it `levelsDown` lower, never below 0.
+        bool zero = fx.zeroLevels; int down = fx.levelsDown;
         int group = 0, bestPri = 0, matched = 0; primary = -1;
-        for (int k = 0; k < nm; k++) { int hd = mh[k]; matched |= 1 << hd; int m = P.hBase[hd] + (zero ? 0 : P.hInc[hd] * handLv[hd]); if (m > group) group = m; if (P.hPri[hd] > bestPri) { bestPri = P.hPri[hd]; primary = hd; } }
+        for (int k = 0; k < nm; k++) { int hd = mh[k]; matched |= 1 << hd; int m = P.hBase[hd] + (zero ? 0 : P.hInc[hd] * Math.Max(0, handLv[hd] - down)); if (m > group) group = m; if (P.hPri[hd] > bestPri) { bestPri = P.hPri[hd]; primary = hd; } }
         int reqLen = cnt[29] > 0 ? P.p29len : P.minStraight;
-        bool hasStraight = !fx.noStraight && maxRun >= reqLen; int straight = 0;
-        if (hasStraight) { int S = P.STRAIGHT; straight = P.hBase[S] + (zero ? 0 : P.hInc[S] * handLv[S]); if (P.hPri[S] > bestPri) primary = S; }
+        bool hasStraight = maxRun >= reqLen; int straight = 0;
+        if (hasStraight) { int S = P.STRAIGHT; straight = P.hBase[S] + (zero ? 0 : P.hInc[S] * Math.Max(0, handLv[S] - down)); if (P.hPri[S] > bestPri) primary = S; }
         // Colour is an additive bonus (hundredths); NoRed / NoBlue clear only the matching bonus.
         int color = 0;
-        if (redN == n) { if (!fx.noRed) color = P.redBase + (zero ? 0 : P.redInc * redLv); }
-        else if (redN == 0) { if (!fx.noBlue) color = P.blueBase + (zero ? 0 : P.blueInc * blueLv); }
+        if (redN == n) { if (!fx.noRed) color = P.redBase + (zero ? 0 : P.redInc * Math.Max(0, redLv - down)); }
+        else if (redN == 0) { if (!fx.noBlue) color = P.blueBase + (zero ? 0 : P.blueInc * Math.Max(0, blueLv - down)); }
 
         // Pairs of dice whose pips add up to pairSum (each die used once).
         int sumPairs = 0;
@@ -564,25 +593,27 @@ public sealed class Build
         if (fx.noRepeat && primary >= 0 && (usedHands >> primary & 1) != 0) hand = 100;
         if (fx.handHalf) hand = Math.Max(100, hand / 2);
 
-        // 5-6. Per-die contributions and retriggers. A sealed die contributes nothing; PipsOnly keeps the bare pip.
-        int a10 = cnt[10] * P.p10add, a13 = cnt[13] * P.p13add, a17 = cnt[17] * P.p17add, a20 = cnt[20] * P.p20add, a39 = cnt[39] * P.p39add;
-        int a92 = cnt[92] * P.p92add, k93 = cnt[93], k94 = cnt[94], a107 = cnt[107] * P.p107add;
+        // 5-6. Per-die contributions and retriggers. A sealed die contributes nothing. p1.1.2 BaseAddHalf halves each
+        // per-die add of each source on its own, rounded down (RULES_DELTA 4.7); SealHighest seals the leftmost highest pip.
+        int hd2 = fx.baseHalf ? 2 : 1;
+        int a10 = cnt[10] * (P.p10add / hd2), a13 = cnt[13] * (P.p13add / hd2), a17 = cnt[17] * (P.p17add / hd2), a20 = cnt[20] * (P.p20add / hd2), a39 = cnt[39] * (P.p39add / hd2);
+        int a92 = cnt[92] * (P.p92add / hd2), k93 = cnt[93], k94 = cnt[94], a107 = cnt[107] * (P.p107add / hd2);
         int r64 = cnt[64] * P.p64r, r65 = on[65] ? cnt[65] * P.p65r : 0, r66 = cnt[66] * P.p66r, r67 = cnt[67] * P.p67r, r68 = on[68] ? cnt[68] * P.p68r : 0, r69 = cnt[69] * P.p69r;
         int r109 = on[109] ? cnt[109] * P.p109r : 0, r143 = cnt[143] * P.p143r, mid = (n - 1) / 2;
-        bool valueSeal = fx.valueSeal, pipsOnly = fx.pipsOnly;
+        bool valueSeal = fx.valueSeal; int highest = -1;
+        if (fx.sealHighest) { highest = 0; for (int i = 1; i < n; i++) if (pip[i] > pip[highest]) highest = i; }
         double sum = 0;
         for (int i = 0; i < n; i++)
         {
             int v = pip[i]; double x;
-            if (valueSeal && ((fx.sealOdd && (v & 1) == 1) || (fx.sealEven && (v & 1) == 0) || (fx.sealLow && v <= 3) || (fx.sealHigh && v >= 4) || (fx.sealRed && red[i]) || (fx.sealBlue && !red[i]))) x = 0;
-            else if (pipsOnly) x = v;
+            if ((valueSeal && ((fx.sealOdd && (v & 1) == 1) || (fx.sealHigh && v >= 4) || (fx.sealRed && red[i]))) || i == highest) x = 0;
             else
             {
                 x = v;
                 if (v == P.p10pip) x += a10; if ((v & 1) == 1) x += a13; if (P.p17[v]) x += a17;
                 if (a20 != 0 && n == capacity && i == capacity - 1 && v == P.p20pip) x += a20;
                 if (!red[i]) x += a39;
-                if (h.monoC[i]) x += a92; x += k94 * h.opp[i];
+                if (h.monoC[i]) x += a92; x += k94 * (h.opp[i] / hd2);
                 if (a107 != 0 && i > 0 && v == pip[i - 1] + 1) x += a107;
                 int k45 = red[i] ? c45Red : c45Blue; for (int k = 0; k < k45; k++) x *= P.p45mult;
                 if (h.monoP[i]) for (int k = 0; k < k93; k++) x *= P.p93mult;
@@ -593,7 +624,7 @@ public sealed class Build
             if (r69 != 0 && red[i] && (merge || (map && v == P.p24from ? P.p24to : v) == redKey)) rt += r69;
             if (r143 != 0 && c[v] == P.p143req) rt += r143;
             contrib[i] = x; full[i] = x * (1 + rt);
-            if (fx.posSeal && ((fx.sealFirst && i == 0) || (fx.sealAlt && (i & 1) == 0))) continue;
+            if (fx.posSeal && fx.sealAlt && (i & 1) == 0) continue;
             if (i == P.p64idx) rt += r64; if (i == n - 1) rt += r65; if (i == mid) rt += r109;
             sum += x * (1 + rt);
         }
@@ -607,7 +638,7 @@ public sealed class Build
         }
         var growth = fx.growthHalf ? gHalf : gFull;
         double baseTotal = sum + P.unusedRoll * h.rolls;
-        if (!pipsOnly)
+        if (!fx.baseHalf)
         {
             baseTotal += bc * P.enchBase;
             if (on[27]) baseTotal += cnt[27] * pairKinds * P.p27add;
@@ -621,6 +652,24 @@ public sealed class Build
             if (on[80]) baseTotal += cnt[80] * sumPairs * P.p80add;
             if (on[108]) baseTotal += cnt[108] * pip[P.p108idx] * P.p108add;
             if (on[135]) baseTotal += cnt[135] * inventory * P.p135add;
+        }
+        else
+        {
+            // p1.1.2 BaseAddHalf (RULES_DELTA 4.7): the four counted adds are one line each, halved once; a whole-hand
+            // base add is halved per source; every base enchantment gives floor(15 / 2). All rounded down.
+            baseTotal += bc * (P.enchBase / 2);
+            if (on[27]) baseTotal += cnt[27] * pairKinds * P.p27add / 2;
+            if (on[44]) baseTotal += Math.Floor((double)wallet * cnt[44] * P.p44add / 2);
+            if (on[48]) baseTotal += cnt[48] * (capacity - n) * P.p48add / 2;
+            if (on[50]) baseTotal += cnt[50] * P.p50add / 2;
+            var halfBase = fx.growthHalf ? gBaseHalfHalf : gBaseHalfFull;
+            foreach (int a in Params.GrowthBase) if (cnt[a] > 0) baseTotal += halfBase[a];
+            if (on[70]) baseTotal += cnt[70] * (h.poolN * P.p70add / 2);
+            if (on[72]) baseTotal += cnt[72] * (h.poolSum * P.p72mul / 2);
+            if (on[76]) baseTotal += cnt[76] * ((h.rollsUsed - 1) * P.p76add / 2);
+            if (on[80]) baseTotal += cnt[80] * (sumPairs * P.p80add / 2);
+            if (on[108]) baseTotal += cnt[108] * (pip[P.p108idx] * P.p108add / 2);
+            if (on[135]) baseTotal += cnt[135] * (inventory * P.p135add / 2);
         }
         int redMult = fx.noRed ? 100 : P.redTable[Math.Min(redCount, P.redCap)];
         // 9a. Additive zone A in hundredths: colour, every submitted gold face (also sealed or under PipsOnly), the
@@ -642,16 +691,20 @@ public sealed class Build
         if (on[152]) A += (double)cnt[152] * commons * P.p152add;
         lastAdditive = A;
         // 9b. Controller-side product M, then the item multiplier and the boss half-score (G).
-        double X = 1;
-        foreach (int a in P.FixedMul) if (on[a]) { int times = a == 138 ? hits138 : cnt[a]; for (int k = 0; k < times; k++) X *= P.mult[a]; }
+        // p1.1.2 MultiplierHalf (RULES_DELTA 4.5): every source's factor above 1 is read as 1 + (f - 1) / 2; a factor
+        // that is a power (C71, C87, C89) is halved as a whole. Factors of 1 or less and the item factor stay.
+        double X = 1; bool mh2 = fx.multHalf;
+        Func<double, double> hf = f => mh2 ? ModFx.Half(f) : f;
+        foreach (int a in P.FixedMul) if (on[a]) { int times = a == 138 ? hits138 : cnt[a]; double f = hf(P.mult[a]); for (int k = 0; k < times; k++) X *= f; }
         if (on[49] && c[5] == 0) X *= PowI(P.p49half, cnt[49]);
         if (on[53]) X *= c53Factor;
-        foreach (int a in Params.GrowthMul) if (cnt[a] > 0) X *= growth[a];
-        if (on[71]) X *= PowI(P.p71step, h.poolHot * cnt[71]);
-        if (on[87]) X *= PowI(P.p87step, (maxSame - P.p87min + 1) * cnt[87]);
-        if (on[89]) X *= PowI(P.p89step, goldN * cnt[89]);
-        if (on[103]) X *= PowI(permDice <= P.p103strictMax ? P.p103strict : P.p103loose, cnt[103]);
-        if (on[155]) X *= PowI(c[1] >= P.p155ones ? P.p155strong : P.p155mult, cnt[155]);
+        var growthMul = mh2 ? (fx.growthHalf ? gMulHalfHalf : gMulHalfFull) : growth;
+        foreach (int a in Params.GrowthMul) if (cnt[a] > 0) X *= growthMul[a];
+        if (on[71]) X *= PowI(hf(PowI(P.p71step, h.poolHot)), cnt[71]);
+        if (on[87]) X *= PowI(hf(PowI(P.p87step, maxSame - P.p87min + 1)), cnt[87]);
+        if (on[89]) X *= PowI(hf(PowI(P.p89step, goldN)), cnt[89]);
+        if (on[103]) X *= PowI(hf(permDice <= P.p103strictMax ? P.p103strict : P.p103loose), cnt[103]);
+        if (on[155]) X *= PowI(hf(c[1] >= P.p155ones ? P.p155strong : P.p155mult), cnt[155]);
         X *= itemMult;
         if ((fx.firstHalf && ordinal == 0) || (fx.laterHalf && ordinal >= 1)) X *= 0.5;
         return baseTotal * hand * redMult * (100 + A) * X / 1e6;
@@ -707,7 +760,8 @@ public sealed class Planner
 
     public void Set(Build build)
     {
-        b = build; P = build.P; dice = build.dice; m = dice.Length; K = build.capacity; startAlive = (1 << m) - 1;
+        // p1.1.2: K is the most dice this submission may hold (ShrinkingSubmissions limits it below the capacity).
+        b = build; P = build.P; dice = build.dice; m = dice.Length; K = Math.Min(build.capacity, build.maxDice); startAlive = (1 << m) - 1;
         // C76 pays per extra roll and C77 only with no rolls left, so leftover rolls are worth burning on the pool dice.
         burn = b.cnt[76] + b.cnt[77] > 0;
     }
@@ -750,7 +804,7 @@ public sealed class Planner
         if (SlotOrder(n)) Try(n, face, ref best);
         if (b.posSimple) return best;
         var cnt = b.cnt;
-        if (cnt[3] + cnt[20] + cnt[33] + cnt[40] + cnt[64] + cnt[108] > 0 || b.fx.sealFirst)
+        if (cnt[3] + cnt[20] + cnt[33] + cnt[40] + cnt[64] + cnt[108] > 0)
         {
             // The first die matters for C03 (colour), C64 (retrigger), C108 (its pip), C33 (it wants the lowest remaining die second).
             if (!light)
@@ -818,7 +872,7 @@ public sealed class Planner
         bool seals = fx.posSeal;
         for (int i = 0; i < n; i++)
         {
-            bool closed = (fx.sealFirst && i == 0) || (fx.sealAlt && (i & 1) == 0);
+            bool closed = fx.sealAlt && (i & 1) == 0;
             slotW[i] = closed ? -1 : (i == P.p64idx ? r64 : 0) + (i == n - 1 ? r65 : 0) + (i == (n - 1) / 2 ? r109 : 0);
             slotOf[i] = i; dieOf[i] = i;
         }
@@ -982,8 +1036,9 @@ public sealed class Planner
     readonly int[] hcBuf = new int[64];
     public int exactLimit = 6;
 
-    /// <summary>MustFill (B01): a submission must hold exactly min(capacity, alive dice) dice. -1 = no such rule.</summary>
-    int Need(int locked, int rolled) => b.fx.mustFill ? Math.Min(K, Pop(locked) + Pop(rolled)) : -1;
+    /// <summary>A submission that must hold an exact number of dice; -1 = no such rule. p1.1.2 retired MustFill (B01),
+    /// so no modifier asks for one any more; the hook stays for the search code below.</summary>
+    int Need(int locked, int rolled) => -1;
     /// <summary>Grows or trims `add` to exactly `count` of the rolled dice (highest pips are added, lowest index removed).</summary>
     int Fit(int add, int rolled, int count, int[] face)
     {
@@ -1194,7 +1249,10 @@ public sealed class Planner
     /// in a fixed layout so that two builds compared with the same seed see the same dice.</summary>
     public double PlayHand(out int primary, out int nSub)
     {
-        int[] face = faceBuf[0]; int locked = 0, alive = startAlive, r = b.rollsPerHand, used = 0; bool c05 = false;
+        // p1.1.2: K follows the build's dice limit for this hand (Runner.Power moves it under ShrinkingSubmissions), and
+        // the rolls never exceed what the hand can pay under TollPerRoll (rollCap).
+        K = Math.Min(b.capacity, b.maxDice);
+        int[] face = faceBuf[0]; int locked = 0, alive = startAlive, r = Math.Min(b.rollsPerHand, b.rollCap), used = 0; bool c05 = false;
         ulong rollSeed = rollRng.Next(); int rollNo = 0; lastBroken = 0;
         while (true)
         {
@@ -1209,6 +1267,7 @@ public sealed class Planner
             }
             r--; rollNo++; used++; lastRollsUsed = used;
             if (r == 0 && !c05 && b.cnt[5] > 0) { int un = Pop(alive) - Pop(locked); if (un >= 1 && un <= 2) { r += 3 * b.cnt[5]; c05 = true; } }
+            if (b.rollCap != int.MaxValue && r > b.rollCap - used) r = Math.Max(0, b.rollCap - used);
             if ((locked | rolled) == 0) { primary = -1; nSub = 0; lastHits = default; lastRedN = 0; lastRedCount = 0; lastPoolN = 0; bestN = 0; return 0; }
             int add = Decide(locked, alive, rolled, r, used, face, c05, out bool submit);
             locked |= add;

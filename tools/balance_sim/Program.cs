@@ -21,7 +21,7 @@ using DiceCraft.Core;
 
 public static class Program
 {
-    static GameConfig cfg; static Params P; static ParallelOptions Par;
+    static GameConfig cfg; static Params P; static ParallelOptions Par; static string ConfigSha = "";
     static string Arg(string[] a, string name, string def) { int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : def; }
 
     sealed class Tee : TextWriter
@@ -46,9 +46,11 @@ public static class Program
             string path = Arg(args, "--config", "DicePrototype/Assets/Game/Data/P0Config.json");
             cfg = JsonSerializer.Deserialize<GameConfig>(GameConfig.PrepareJsonForUnity(File.ReadAllText(path)), new JsonSerializerOptions { IncludeFields = true });
             cfg.Validate(); P = new Params(cfg);
+            // p1.1.2 (L9): every output names the exact configuration bytes it was produced from.
+            ConfigSha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
             int threads = int.Parse(Arg(args, "--threads", "0"));
             Par = new ParallelOptions { MaxDegreeOfParallelism = threads > 0 ? threads : Math.Min(8, Math.Max(1, Environment.ProcessorCount - 2)) };
-            Console.WriteLine("config=" + path + " version=" + cfg.configVersion + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
+            Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
             switch (mode)
             {
                 case "verify": return Verify(int.Parse(Arg(args, "--n", "200000")), Arg(args, "--out", null));
@@ -327,7 +329,13 @@ public static class Program
             var live = sources.Where(s => s.abilityId != null).ToArray(); bool half = ControllerRules.ModifierHas(cfg, modifierId, "GrowthHalf");
             mark("v111 additive: colour entry", real.additiveEntries.Any(e => e.kind == "color")); mark("v111 additive: gold face entry", real.additiveEntries.Any(e => e.kind == "gold"));
             mark("v111 additive: card entry", real.additiveEntries.Any(e => e.kind == "controller")); mark("v111 additive: score enchantment entry", real.additiveEntries.Any(e => e.kind == "enchantment"));
-            mark("v111 additive: gold face on a sealed die or under PipsOnly", sub.Where((d, i) => d.isGold && (real.sealedDice[i] || ControllerRules.ModifierHas(cfg, modifierId, "PipsOnly"))).Any());
+            mark("v111 additive: gold face on a sealed die or under BaseAddHalf", sub.Where((d, i) => d.isGold && (real.sealedDice[i] || ControllerRules.ModifierHas(cfg, modifierId, "BaseAddHalf"))).Any());
+            // p1.1.2 boss effects
+            mark("v112 LevelsDown read a level above 3", ControllerRules.ModifierHas(cfg, modifierId, "LevelsDown") && st.handLevels.Concat(st.colorLevels).Any(x => x.level > 3));
+            mark("v112 MultiplierHalf halved a card factor", ControllerRules.ModifierHas(cfg, modifierId, "MultiplierHalf") && real.multiplierFactors.Any(f => BigInteger.Parse(f.numerator) > BigInteger.Parse(f.denominator)));
+            mark("v112 BaseAddHalf with an odd per-die add or base add", ControllerRules.ModifierHas(cfg, modifierId, "BaseAddHalf") && (real.controllerBaseAdds.Length > 0 || real.pairBaseAdd > 0 || real.steadyBaseAdd > 0));
+            mark("v112 PipFlip with pool dice", ControllerRules.ModifierHas(cfg, modifierId, "PipFlip") && poolN > 0);
+            mark("v112 SealHighest with a tie for the highest pip", ControllerRules.ModifierHas(cfg, modifierId, "SealHighest") && real.effectivePips.Count(v => v == real.effectivePips.Max()) >= 2);
             mark("v111 additive total = 0", real.additiveTotal100 == 0); mark("v111 additive total >= 1000 (x11 or more)", real.additiveTotal100 >= 1000);
             mark("v111 colour level 12 scored", real.colorAdd100 >= cfg.Color("all_blue").baseAdd100 + 12 * cfg.Color("all_blue").addPerLevel100);
             mark("v111 hand level 12 held", st.handLevels.Any(x => x.level == 12));
@@ -373,14 +381,15 @@ public static class Program
                     fxSeen[e]++; bool active;
                     switch (e)
                     {
-                        case "NoStraight": active = off.straightMult100 > 0; break;
                         case "SmallHandsOnly": active = off.matchedGroupIds.Any(g => g != "pair" && g != "two_pair" && g != "trips"); break;
                         case "NoRepeatHand": case "HandHalf": active = real.handMultBeforeModifier100 != real.totalHandMult100; break;
-                        case "ZeroLevels": active = off.groupMult100 != real.groupMult100 || off.straightMult100 != real.straightMult100 || off.colorAdd100 != real.colorAdd100; break;
+                        case "ZeroLevels": case "LevelsDown": active = off.groupMult100 != real.groupMult100 || off.straightMult100 != real.straightMult100 || off.colorAdd100 != real.colorAdd100; break;
+                        case "MultiplierHalf": active = off.controllerMultiplierNumerator != real.controllerMultiplierNumerator || off.controllerMultiplierDenominator != real.controllerMultiplierDenominator; break;
+                        case "BaseAddHalf": active = off.baseTotal != real.baseTotal; break;
+                        case "PipFlip": active = !off.effectivePips.SequenceEqual(real.effectivePips); break;
                         case "NoRed": active = off.redMult100 != real.redMult100 || (off.colorId == "all_red" && off.colorAdd100 != real.colorAdd100); break;
                         case "NoBlue": active = off.colorId == "all_blue" && off.colorAdd100 != real.colorAdd100; break;
                         case "FirstHalf": case "LaterHalf": active = real.globalFactors.Any(g => g.emitterId == "BOSS"); break;
-                        case "PipsOnly": active = off.baseTotal != real.baseTotal; break;
                         // GrowthHalf took effect when a live growth source really reads a smaller value (grown part >= 1).
                         case "GrowthHalf": active = sources.Any(s => s.abilityId != null && ControllerRules.HasGrowth(s.abilityId) && s.state.growth > 0 && ControllerRules.GrowthValue(cfg, s.abilityId, s.state, true) != ControllerRules.GrowthValue(cfg, s.abilityId, s.state)); break;
                         case "EnchantSilence": active = off.enchantBaseCount + off.enchantAdditiveCount > 0; break;
@@ -443,7 +452,7 @@ public static class Program
         foreach (var kv in feature) if (kv.Key.StartsWith("v111 ", StringComparison.Ordinal) && kv.Value == 0) gaps.Add(kv.Key);
         for (int g141 = 0; g141 < cfg.Controller("C141").parameters.expireGrowth; g141++) if (feature.GetValueOrDefault("v111 C141 with " + g141 + " stages survived") == 0) gaps.Add("C141 countdown " + g141);
         Console.WriteLine(gaps.Count == 0 ? "\ncoverage: OK, every scoring controller, scoring boss modifier and scoring effect was present and took effect at least once" : "\ncoverage: GAPS " + string.Join(",", gaps));
-        if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, cases = n, mismatches = bad, maxRelativeError = maxRel,
+        if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, cases = n, mismatches = bad, maxRelativeError = maxRel,
             duplicateBuilds, twoCopyBuilds, threeCopyBuilds, duplicateMimicBuilds, duplicateCopiedByMimicBuilds,
             c53ExpectationBuilds = c53Expectation.builds, c53ExpectationOutcomes = c53Expectation.outcomes, c53ExpectationMismatches = c53Expectation.mismatches,
             features = feature, controllers = rows, modifiers = modRows, effects = fxRows, coverageGaps = gaps }, Pretty));
@@ -635,7 +644,7 @@ public static class Program
                 rows.Add(new { context = name, id = r.c.id, name = r.c.displayName, rarity = r.c.rarity, price = r.c.buyPrice, generation = Generation(Num(r.c.id)), growth = r.growth, stagesPlayed = r.evolve, situation = r.note, ratio = r.ratio, medianRatio = r.med, hit = r.hit, lnPerGold = Math.Log(Math.Max(r.ratio, 1e-9)) / r.c.buyPrice });
             }
         }
-        if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, hands, midGrowth = MidGrowth.ToDictionary(k => k.Key, k => new { growth = k.Value.growth, assumption = k.Value.why }),
+        if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, hands, midGrowth = MidGrowth.ToDictionary(k => k.Key, k => new { growth = k.Value.growth, assumption = k.Value.why }),
             situations = CardSetup.ToDictionary(k => k.Key, k => k.Value.note), effects = CardEffect.ToDictionary(k => k.Key, k => k.Value.note), diceGrowers = DiceGrowers, evolveStages = EvolveStages, rows }, Pretty));
         return 0;
     }
@@ -1086,7 +1095,7 @@ public static class Program
             var summary = new { winRatePct = winRate, deathsByStage = deathList.ToDictionary(g => g.Key.ToString(), g => g.Value), deathShareByBlockPct = blockShare, deathsByStageKind = deathsByKind,
                 lastStagePowerOverTargetMedian = lastRaw, lastStagePowerOverTargetWithModifierMedian = lastMod, clearPctByStage = clearByStage.Skip(1).ToArray(),
                 targets = cfg.stages.Select(s => s.normalTarget).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5 };
-            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configPath, bot = weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner", firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
+            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, bot = weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner", firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
                 plannerSelfCheck = new { predicted, mispredicted }, rejectedOptionalCommands = rejected, rejectedShopCommands = shopRejected,
                 shopRejections = logs.SelectMany(l => l.shopRejections.Select(reason => new { l.seed, reason })).ToArray(), quoteMismatches = quoteMismatch, summary, stages = stageRows, stageKinds = kindRows, pressure, bossModifiers = bossRows, bossLab = labRows, loot = lootRows, duplicates,
                 gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, logs }, Pretty));
