@@ -268,18 +268,7 @@ namespace DiceCraft.Core
         /// cycle takes the unused regular modifiers whose window contains it; with fewer than 3 the window test widens to
         /// [c - d, c + d] for the smallest d that gives 3, and to every unused regular modifier if none does. Ordinal order.
         /// </summary>
-        private BossModifierDefinition[] ModifierPool(int cycle, IEnumerable<string> excluded)
-        {
-            int cycles = cfg.stages.Length / 3; var omit = new HashSet<string>(excluded ?? Array.Empty<string>(), StringComparer.Ordinal);
-            var unused = cfg.bossModifiers.Where(m => !omit.Contains(m.id) && (cycle == cycles ? m.minCycle == cycles : m.minCycle < cycles)).OrderBy(m => m.id, StringComparer.Ordinal).ToArray();
-            if (cycle == cycles) return unused;
-            for (int d = 0; d < cycles - 1; d++)
-            {
-                var pool = unused.Where(m => m.minCycle <= cycle + d && m.maxCycle >= cycle - d).ToArray();
-                if (pool.Length >= 3) return pool;
-            }
-            return unused;
-        }
+        private BossModifierDefinition[] ModifierPool(int cycle, IEnumerable<string> excluded) => ControllerRules.WindowCandidates(cfg, cycle, excluded);
         private string DrawModifier(RunState s, GameRng rng, int cycle, IEnumerable<string> excluded)
         {
             // v1.1.2: every candidate has the same weight; one ticket picks its index.
@@ -492,14 +481,9 @@ namespace DiceCraft.Core
         // ---- v1.1.2 quotes (RULES_DELTA 4.2, 4.6, 7.3) ----
         /// <summary>The most dice the current submission may hold: the capacity, or one less than the last valid
         /// submission of the stage under ShrinkingSubmissions (never below 1).</summary>
-        private int SubmissionDiceLimit(RunState s)
-        {
-            int capacity = s.stage.capacity; int last = s.stage.lastSubmittedDiceCount;
-            if (!Fx(s, "ShrinkingSubmissions") || last == 0) return capacity;
-            return Math.Min(capacity, Math.Max(1, last - 1));
-        }
+        private int SubmissionDiceLimit(RunState s) => ControllerRules.SubmissionDiceLimit(s.stage.capacity, s.stage.lastSubmittedDiceCount, Fx(s, "ShrinkingSubmissions"));
         /// <summary>The gold the next roll of this hand costs under TollPerRoll: 0 for the first roll of a hand.</summary>
-        private int RollToll(RunState s) => Fx(s, "TollPerRoll") && s.hand != null && s.hand.rollsUsed >= 1 ? cfg.Modifier(s.stage.modifierId).amount : 0;
+        private int RollToll(RunState s) => s.hand == null || !Fx(s, "TollPerRoll") ? 0 : ControllerRules.RollToll(s.hand.rollsUsed, true, cfg.Modifier(s.stage.modifierId).amount);
         public int MaxDiceThisSubmission { get { lock (gate) return state == null || state.stage == null ? cfg.initialSubmitCapacity : InStage(state) ? SubmissionDiceLimit(state) : EffectiveCapacity; } }
         public int NextRollToll { get { lock (gate) return state == null || !InStage(state) ? 0 : RollToll(state); } }
         public int SubmissionDiceLimitIn(RunState view) { lock (gate) return view == null || view.stage == null || !InStage(view) ? cfg.initialSubmitCapacity : SubmissionDiceLimit(view); }

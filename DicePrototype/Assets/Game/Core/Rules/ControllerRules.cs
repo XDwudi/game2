@@ -138,6 +138,39 @@ namespace DiceCraft.Core
             var stage = new HashSet<string>(stageDisabledIds ?? Array.Empty<string>(), StringComparer.Ordinal);
             return instances.Where(c => c != null && c.alive && !stage.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
         }
+        /// <summary>
+        /// v1.1.2 (RULES_DELTA 2): the boss modifier candidates of a cycle (1-based), in Ordinal order, every one with the
+        /// same weight. The final cycle takes the unused final modifiers. A regular cycle takes the unused regular
+        /// modifiers whose window contains it; with fewer than 3 the test widens to [c - d, c + d] for the smallest d
+        /// (1..cycles-2) that gives 3, and to every unused regular modifier if none does.
+        /// </summary>
+        public static BossModifierDefinition[] WindowCandidates(GameConfig cfg, int cycle, IEnumerable<string> excluded)
+        {
+            int cycles = cfg.stages.Length / 3; var omit = new HashSet<string>(excluded ?? Array.Empty<string>(), StringComparer.Ordinal);
+            if (cycle < 1 || cycle > cycles) throw new ArgumentOutOfRangeException(nameof(cycle));
+            var unused = cfg.bossModifiers.Where(m => !omit.Contains(m.id) && (cycle == cycles ? m.minCycle == cycles : m.minCycle < cycles)).OrderBy(m => m.id, StringComparer.Ordinal).ToArray();
+            if (cycle == cycles) return unused;
+            for (int d = 0; d < cycles - 1; d++)
+            {
+                var pool = unused.Where(m => m.minCycle <= cycle + d && m.maxCycle >= cycle - d).ToArray();
+                if (pool.Length >= 3) return pool;
+            }
+            return unused;
+        }
+        /// <summary>v1.1.2 (RULES_DELTA 4.6): the most dice a submission may hold. Without ShrinkingSubmissions, or before
+        /// the first valid submission of the stage (last = 0), the capacity; after one die, 1; otherwise last - 1.</summary>
+        public static int SubmissionDiceLimit(int capacity, int lastSubmittedDiceCount, bool shrinking)
+        {
+            if (capacity < 1 || lastSubmittedDiceCount < 0) throw new ArgumentOutOfRangeException();
+            return !shrinking || lastSubmittedDiceCount == 0 ? capacity : Math.Min(capacity, Math.Max(1, lastSubmittedDiceCount - 1));
+        }
+        /// <summary>v1.1.2 (RULES_DELTA 4.2): the gold the next roll of a hand costs: 0 for its first roll or without
+        /// TollPerRoll, otherwise the modifier's amount. A wallet below it refuses the roll.</summary>
+        public static int RollToll(int rollsUsedThisHand, bool tollActive, int amount)
+        {
+            if (rollsUsedThisHand < 0 || amount < 0) throw new ArgumentOutOfRangeException();
+            return tollActive && rollsUsedThisHand >= 1 ? amount : 0;
+        }
         public static int RollsPerHand(IEnumerable<ControllerInstance> instances, GameConfig cfg) => RollBudget(instances, cfg);
         public static int SubmissionsPerStage(IEnumerable<ControllerInstance> instances, GameConfig cfg) => SubmissionBudget(instances, cfg);
         /// <summary>v1.1.1 section 6: the leftmost live cultivation card without a slotless enchantment takes no ordinary
