@@ -6,11 +6,12 @@ using NUnit.Framework;
 
 namespace DiceCraft.Core.Tests
 {
-    // p1.1.1 (W4b): the inputs of GoldenScoresV11.json live on as the L11- slice of GoldenScoresV111.json, recomputed
-    // under p1.1.1 by tools/v111_golden.py (an independent reference scorer; evidence/v111/rules/golden-provenance.json).
-    // The p1.1.0 file itself is frozen at tools/balance_sim/baseline/GoldenScoresV11.p1.1.0.json and is no longer read here.
-    // The old file declared its own card lists; the new one classifies cases by family instead: an L11- id is
-    // "L11-<card>-<family>" (two_hit, two_miss, three_hit, mimic_hit, ...) and a matrix case carries cardId and family.
+    // p1.1.2 (W4b): the inputs of GoldenScoresV11.json live on as the carried L11- inputs of GoldenScoresV112.json (ids
+    // V111-L11-<card>-<family>), rescored under p1.1.2 by tools/v112_golden.py (an independent reference; evidence/v112/
+    // rules/golden-provenance.json). p1.1.1 carried them as the L11- slice of GoldenScoresV111.json. The p1.1.0 file itself
+    // is frozen at tools/balance_sim/baseline/GoldenScoresV11.p1.1.0.json and is no longer read here.
+    // The old file declared its own card lists; the cases are classified by family instead: the original id is
+    // "<card>-<family>" (two_hit, two_miss, three_hit, mimic_hit, ...) and a carried p1.1.1 matrix case has cardId and family.
     public class V11GoldenTests
     {
         private const string Prefix = "L11-";
@@ -33,32 +34,32 @@ namespace DiceCraft.Core.Tests
         private const string Replaced = "C91";
         private GameConfig config;
         private readonly Dictionary<string, ScoreBreakdown> scored = new Dictionary<string, ScoreBreakdown>(StringComparer.Ordinal);
-        [SetUp] public void Setup() { config = V111Golden.ReadConfig(); scored.Clear(); }
+        [SetUp] public void Setup() { config = V112Golden.ReadConfig(); scored.Clear(); }
         public static IEnumerable Cases()
         {
-            foreach (var item in V111Golden.Slice(Prefix)) yield return new TestCaseData(item.id).SetName("GOLD11-" + item.derivedId);
+            foreach (var item in V112Golden.Carried(Prefix)) yield return new TestCaseData(item.id).SetName("GOLD11-" + item.originId);
         }
 
         [TestCaseSource(nameof(Cases))]
         public void GoldenV11_EveryExpectedFieldMatchesTheIndependentReference(string id)
         {
-            var actual = V111Golden.AssertCase(V111Golden.Case(id), config, out SubmissionSnapshot snapshot);
+            var actual = V112Golden.AssertCase(V112Golden.Case(id), config, out SubmissionSnapshot snapshot);
             // The step-by-step explanation must rebuild the same numbers (it throws on any mismatch).
             var trace = ScoreExplanation.Build(snapshot, actual, config);
             Assert.That(trace.dice.Select(d => d.retriggers), Is.EqualTo(actual.pipRetriggers), id + " trace retriggers");
         }
 
-        private static string Card(V111GoldenCase example) => example.source == "matrix" ? example.cardId : example.derivedId.Substring(0, example.derivedId.IndexOf('-'));
-        private static string Family(V111GoldenCase example) => example.source == "matrix" ? example.family : example.derivedId.Substring(example.derivedId.IndexOf('-') + 1);
-        private static V111GoldenCase[] Slice() => V111Golden.Slice(Prefix);
-        private static V111GoldenCase[] Matrix() => V111Golden.Cases.Where(c => c.source == "matrix").ToArray();
-        private ScoreBreakdown Score(V111GoldenCase example)
+        private static string Card(V112GoldenCase example) => example.v111Source == "matrix" ? example.cardId : example.originId.Substring(0, example.originId.IndexOf('-'));
+        private static string Family(V112GoldenCase example) => example.v111Source == "matrix" ? example.family : example.originId.Substring(example.originId.IndexOf('-') + 1);
+        private static V112GoldenCase[] Slice() => V112Golden.Carried(Prefix);
+        private static V112GoldenCase[] Matrix() => V112Golden.CarriedFrom("matrix");
+        private ScoreBreakdown Score(V112GoldenCase example)
         {
-            if (!scored.TryGetValue(example.id, out var result)) scored[example.id] = result = ScoreCalculator.Evaluate(V111Golden.Snapshot(example, config), config);
+            if (!scored.TryGetValue(example.id, out var result)) scored[example.id] = result = ScoreCalculator.Evaluate(V112Golden.Snapshot(example, config), config);
             return result;
         }
-        private bool HasCopiesCase(V111GoldenCase example, string card, int copies, bool triggered, string family)
-            => Card(example) == card && Family(example) == family && V111Golden.AllInstances(example, card, copies, triggered, false, Score(example));
+        private bool HasCopiesCase(V112GoldenCase example, string card, int copies, bool triggered, string family)
+            => Card(example) == card && Family(example) == family && V112Golden.AllInstances(example, card, copies, triggered, false, Score(example));
 
         // The inputs of the three older files, rather than the L11- slice's own names, anchor the required inventory:
         // every card that is a triggered source (as emitter or as the copied ability) in the L08-, L09- or L10- slice.
@@ -66,10 +67,10 @@ namespace DiceCraft.Core.Tests
         private HashSet<string> HistoricalScoringCards()
         {
             var cards = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var example in V111Golden.Cases.Where(c => c.id.StartsWith("L08-", StringComparison.Ordinal) || c.id.StartsWith("L09-", StringComparison.Ordinal) || c.id.StartsWith("L10-", StringComparison.Ordinal)))
+            foreach (var example in V112Golden.Carried("L08-").Concat(V112Golden.Carried("L09-")).Concat(V112Golden.Carried("L10-")))
             {
-                var snapshot = V111Golden.Snapshot(example, config);
-                var triggered = new HashSet<string>(V111Golden.Strings(example.expected["triggeredSourceIds"]), StringComparer.Ordinal);
+                var snapshot = V112Golden.Snapshot(example, config);
+                var triggered = new HashSet<string>(V112Golden.Strings(example.expected["triggeredSourceIds"]), StringComparer.Ordinal);
                 foreach (var source in ControllerRules.ResolveSources(snapshot.equippedControllers, snapshot.mimicBindings, snapshot.disabledControllerIds))
                 {
                     if (!triggered.Contains(source.emitterId)) continue;
@@ -84,11 +85,13 @@ namespace DiceCraft.Core.Tests
         public void GoldenV11_CoversEveryHistoricalScoringCardWithTwoTriggeringCopies()
         {
             var slice = Slice(); var historical = HistoricalScoringCards();
-            Assert.That(V111Golden.Str(V111Golden.Header, "schema"), Is.EqualTo(V111Golden.Schema));
-            Assert.That(V111Golden.Str(V111Golden.Header, "configVersion"), Is.EqualTo("p1.1.1"));
-            Assert.That(config.configVersion, Is.EqualTo("p1.1.1"));
+            Assert.That(V112Golden.Str(V112Golden.Header, "schema"), Is.EqualTo(V112Golden.Schema));
+            Assert.That(V112Golden.Str(V112Golden.Header, "configVersion"), Is.EqualTo(V112Golden.ConfigVersion));
+            Assert.That(config.configVersion, Is.EqualTo(V112Golden.ConfigVersion));
+            // All 455 p1.1.0 inputs of the p1.1.1 file are carried: none of them uses a modifier retired by p1.1.2.
             Assert.That(slice.Length, Is.GreaterThanOrEqualTo(455));
-            Assert.That(slice.Select(c => c.derivedId).Distinct().Count(), Is.EqualTo(slice.Length), "Golden case IDs must be unique.");
+            Assert.That(slice.Select(c => c.originId).Distinct().Count(), Is.EqualTo(slice.Length), "Golden case IDs must be unique.");
+            Assert.That(slice.All(c => c.v111Id == Prefix + c.originId && c.originFile.Contains("GoldenScoresV11.")), Is.True);
             Assert.That(historical.Count, Is.GreaterThanOrEqualTo(120), "The historical scoring inventory must not shrink.");
             var declared = slice.Where(c => Family(c) == "two_hit").Select(Card).ToArray();
             Assert.That(declared.Distinct().Count(), Is.EqualTo(declared.Length));
@@ -101,7 +104,7 @@ namespace DiceCraft.Core.Tests
             Assert.That(Matrix().Any(c => HasCopiesCase(c, Replaced, 2, true, "two_hit")), Is.True, Replaced + " needs two real copies that both trigger under its new condition.");
             foreach (var example in slice)
             {
-                var ids = V111Golden.List(example.input["controllers"]).Select(V111Golden.Obj).Select(c => V111Golden.Str(c, "instanceId")).ToArray();
+                var ids = V112Golden.List(example.input["controllers"]).Select(V112Golden.Obj).Select(c => V112Golden.Str(c, "instanceId")).ToArray();
                 Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Length), example.id + " contains reused instance IDs");
             }
         }
@@ -156,16 +159,16 @@ namespace DiceCraft.Core.Tests
             foreach (var example in mixed)
             {
                 // The p1.1.0 input for C91 no longer satisfies its condition; the matrix case of C91 is checked below.
-                if (example.id == "L11-" + Replaced + "-mimic_hit") continue;
+                if (example.v111Id == "L11-" + Replaced + "-mimic_hit") continue;
                 checkedCases++;
                 string cardId = Card(example);
-                var equipped = V111Golden.List(example.input["controllers"]).Select(V111Golden.Obj).ToArray();
-                Func<int, string> definition = i => V111Golden.Str(equipped[i], "definitionId"); Func<int, string> instance = i => V111Golden.Str(equipped[i], "instanceId");
+                var equipped = V112Golden.List(example.input["controllers"]).Select(V112Golden.Obj).ToArray();
+                Func<int, string> definition = i => V112Golden.Str(equipped[i], "definitionId"); Func<int, string> instance = i => V112Golden.Str(equipped[i], "instanceId");
                 Assert.That(example.input["bindings"], Is.Null, example.id + " must use adjacency");
-                var real = equipped.Where(c => V111Golden.Str(c, "definitionId") == cardId).ToArray();
+                var real = equipped.Where(c => V112Golden.Str(c, "definitionId") == cardId).ToArray();
                 Assert.That(real, Is.Not.Empty, example.id + " needs a real copy");
                 var actual = Score(example);
-                var expectedTriggers = new HashSet<string>(V111Golden.Strings(example.expected["triggeredSourceIds"]));
+                var expectedTriggers = new HashSet<string>(V112Golden.Strings(example.expected["triggeredSourceIds"]));
                 var actualTriggers = new HashSet<string>(actual.triggeredSourceIds);
                 if (cardId == "C41")
                 {

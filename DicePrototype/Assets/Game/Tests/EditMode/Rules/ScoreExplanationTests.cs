@@ -19,26 +19,28 @@ namespace DiceCraft.Core.Tests
         }
         public static IEnumerable GoldenTraces()
         {
-            // p1.1.1 (W4b): the same 160 inputs, recomputed under p1.1.1 by the independent reference (ids L08-G001...).
-            foreach (var golden in V111Golden.Slice("L08-"))
-                yield return new TestCaseData(golden.id).SetName("TRACE-" + golden.derivedId);
+            // p1.1.2 (W4b): the same 160 inputs, rescored under p1.1.2 by the independent reference (ids V111-L08-G001...);
+            // the test names keep the ids of the first file (TRACE-G001...).
+            foreach (var golden in V112Golden.Carried("L08-"))
+                yield return new TestCaseData(golden.id).SetName("TRACE-" + golden.originId);
         }
 
         [TestCaseSource(nameof(GoldenTraces))]
         public void Trace_All160GoldenOutputsAndEveryArithmeticLinkRemainExact(string id)
         {
             string originalConfig = JsonUtility.ToJson(config);
-            AssertTrace(V111Golden.Case(id));
+            AssertTrace(V112Golden.Case(id));
             Assert.That(JsonUtility.ToJson(config), Is.EqualTo(originalConfig));
         }
 
-        // p1.1.1 (W4b): the same chain of checks on every other input of the p1.1.1 file (the reworked L09-L11 inputs,
-        // the new cases and the per-card matrix), so that the additive zone and the new cards are explained too.
+        // p1.1.2 (W4b): the same chain of checks on every other input of the p1.1.2 file (the 90 new p1.1.2 cases and
+        // the carried L09-L11 inputs, p1.1.1 new cases and per-card matrix), so that the new boss effects are explained too.
+        // 2215 - 160 = 2055 cases (docs/specs/v112/TEST_CHANGES.md, W4b).
         [Test]
-        public void Trace_EveryOtherP111GoldenInputAlsoRebuildsStepByStep()
+        public void Trace_EveryOtherP112GoldenInputAlsoRebuildsStepByStep()
         {
-            var others = V111Golden.Cases.Where(c => !c.id.StartsWith("L08-", StringComparison.Ordinal)).ToArray();
-            Assert.That(others.Length, Is.GreaterThanOrEqualTo(1992));
+            var others = V112Golden.Cases.Where(c => !(c.IsCarried && c.v111Id.StartsWith("L08-", StringComparison.Ordinal))).ToArray();
+            Assert.That(others.Length, Is.GreaterThanOrEqualTo(2055));
             var failures = new System.Collections.Generic.List<string>();
             foreach (var golden in others)
             {
@@ -48,15 +50,15 @@ namespace DiceCraft.Core.Tests
             Assert.That(failures, Is.Empty, failures.Count + " inputs, first: " + string.Join(" | ", failures.Take(10)));
         }
 
-        private void AssertTrace(V111GoldenCase golden)
+        private void AssertTrace(V112GoldenCase golden)
         {
-            var snapshot = V111Golden.Snapshot(golden, config);
+            var snapshot = V112Golden.Snapshot(golden, config);
             string original = JsonUtility.ToJson(snapshot);
             var breakdown = ScoreCalculator.Evaluate(snapshot, config);
             string frozen = JsonUtility.ToJson(breakdown);
             var trace = ScoreExplanation.Build(snapshot, breakdown, config);
-            Assert.That(V111Golden.Differences(golden, breakdown, config), Is.Empty, golden.id + " differs from the independent reference");
-            var contributions = V111Golden.List(golden.expected["pipContributions"]);
+            Assert.That(V112Golden.Differences(golden, breakdown, config), Is.Empty, golden.id + " differs from the independent reference");
+            var contributions = V112Golden.List(golden.expected["pipContributions"]);
             Assert.That(trace.dice.Length, Is.EqualTo(snapshot.dice.Length));
             for (int i = 0; i < trace.dice.Length; i++)
             {
@@ -72,7 +74,7 @@ namespace DiceCraft.Core.Tests
             }
             string running = breakdown.pipSum;
             foreach (var step in trace.global) running = AssertStep(step, running);
-            Assert.That(running, Is.EqualTo(V111Golden.Str(golden.expected, "score")));
+            Assert.That(running, Is.EqualTo(V112Golden.Str(golden.expected, "score")));
             CollectionAssert.AreEqual(breakdown.triggeredMultiplierIds, trace.global.Where(s => s.kind == "controller").Select(s => s.sourceId));
             Assert.That(trace.global.Count(s => s.operation == "floor"), Is.EqualTo(1));
             Assert.That(trace.global.Last().kind, Is.EqualTo("floor"));

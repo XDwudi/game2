@@ -34,16 +34,16 @@ namespace DiceCraft.Presentation.Tests
         { Assert.That(ScorePresentationTier.Resolve("0", "99999999999999999999", "1"), Is.Zero); Assert.That(ScorePresentationTier.Resolve("1", "0", "1"), Is.Zero); Assert.Throws<ArgumentOutOfRangeException>(() => ScorePresentationTier.Resolve("1", "1", "0")); }
         public static IEnumerable GoldenReceipts()
         {
-            // p1.1.1 (W4b): the same 160 inputs, now the L08- slice of GoldenScoresV111.json (scores recomputed for p1.1.1).
-            foreach (var item in V111Golden.Slice("L08-"))
-                yield return new TestCaseData(item.id).SetName("ART07_RECEIPT_" + item.derivedId);
+            // p1.1.2 (W4b): the same 160 inputs, now the carried L08- inputs of GoldenScoresV112.json (scores rescored for p1.1.2).
+            foreach (var item in V112Golden.Carried("L08-"))
+                yield return new TestCaseData(item.id).SetName("ART07_RECEIPT_" + item.originId);
         }
         [TestCaseSource(nameof(GoldenReceipts))]
         public void AllFrozenGoldenReceiptsAdaptWithoutMutationOrBudgetOverflow(string id)
         {
-            var example = V111Golden.Case(id);
-            var snap = V111Golden.Snapshot(example, cfg); string original = JsonUtility.ToJson(snap); var receipt = Build(snap);
-            Assert.That(receipt.ScoreDecimal, Is.EqualTo(V111Golden.Str(example.expected, "score"))); Assert.That(JsonUtility.ToJson(snap), Is.EqualTo(original));
+            var example = V112Golden.Case(id);
+            var snap = V112Golden.Snapshot(example, cfg); string original = JsonUtility.ToJson(snap); var receipt = Build(snap);
+            Assert.That(receipt.ScoreDecimal, Is.EqualTo(V112Golden.Str(example.expected, "score"))); Assert.That(JsonUtility.ToJson(snap), Is.EqualTo(original));
             Assert.That(receipt.Events.Select(e => e.EventId).Distinct().Count(), Is.EqualTo(receipt.Events.Count));
             Assert.That(PresentationSequence.Create(receipt).TotalDurationMs, Is.LessThanOrEqualTo(3200));
             Assert.That(PresentationSequence.Create(receipt, new PresentationOptions(PresentationSpeed.Fast)).TotalDurationMs, Is.LessThanOrEqualTo(800));

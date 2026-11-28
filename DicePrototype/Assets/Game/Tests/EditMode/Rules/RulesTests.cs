@@ -8,8 +8,9 @@ using UnityEngine;
 
 namespace DiceCraft.Core.Tests
 {
-    // p1.1.1 (W4b): the 160 vectors of the first golden file are now the L08- slice of GoldenScoresV111.json, read and
-    // compared by V111Golden (V111GoldenTests.cs). The old file and its JsonUtility DTOs are gone from the game data.
+    // p1.1.2 (W4b): the 160 vectors of the first golden file are the carried L08- inputs of GoldenScoresV112.json
+    // (ids V111-L08-G001...), rescored under p1.1.2 and compared by V112Golden (V112GoldenTests.cs). p1.1.1 had them as
+    // the L08- slice of GoldenScoresV111.json, which is frozen at tools/balance_sim/baseline/ and no longer read here.
 
     public class RulesTests
     {
@@ -26,65 +27,100 @@ namespace DiceCraft.Core.Tests
         [SetUp] public void Setup() { config = ReadConfig(); }
         public static IEnumerable Goldens()
         {
-            // p1.1.1 (W4b): the same 160 inputs, recomputed under p1.1.1 by the independent reference (ids L08-G001...).
-            foreach (var item in V111Golden.Slice("L08-")) yield return new TestCaseData(item.id).SetName("GOLD-" + item.derivedId);
+            // p1.1.2 (W4b): the same 160 inputs, rescored under p1.1.2 by the independent reference (ids V111-L08-G001...);
+            // the test names keep the ids of the first file (GOLD-G001...).
+            foreach (var item in V112Golden.Carried("L08-")) yield return new TestCaseData(item.id).SetName("GOLD-" + item.originId);
         }
 
-        // The name is historical: the comparison now covers every expected field of the p1.1.1 file (33 fields and
-        // the 19 fields of the post-score plan), see V111Golden.ExpectedFieldNames.
+        // The name is historical: the comparison now covers every expected field of the p1.1.2 file (33 fields and
+        // the 19 fields of the post-score plan), see V112Golden.ExpectedFieldNames.
         [TestCaseSource(nameof(Goldens))]
         public void Golden_All21Fields_Plan14_AndNoMutation(string id)
         {
-            V111Golden.AssertCase(V111Golden.Case(id), config, out _); // also asserts that scoring did not mutate the snapshot
+            V112Golden.AssertCase(V112Golden.Case(id), config, out _); // also asserts that scoring did not mutate the snapshot
         }
 
         [Test]
         public void GoldenFile_HasExactly160UniqueCases()
         {
-            var cases = V111Golden.Slice("L08-");
-            CollectionAssert.AreEquivalent(Enumerable.Range(1, 160).Select(i => "G" + i.ToString("D3")), cases.Select(c => c.derivedId));
-            Assert.That(cases.All(c => c.id == "L08-" + c.derivedId && c.derivedFile.Contains("GoldenScores")), Is.True);
+            var cases = V112Golden.Carried("L08-");
+            CollectionAssert.AreEquivalent(Enumerable.Range(1, 160).Select(i => "G" + i.ToString("D3")), cases.Select(c => c.originId));
+            Assert.That(cases.All(c => c.v111Id == "L08-" + c.originId && c.id == "V111-" + c.v111Id && c.v111Source == "GoldenScores.p0.8.0.json" && c.originFile.EndsWith("/GoldenScores.p0.8.0.json", StringComparison.Ordinal)), Is.True);
         }
         [Test]
         public void GoldenJson_PreservesNullEmptyAndNonemptyGroupIdsExactly()
         {
-            var cases = V111Golden.List(V111Golden.Obj(V111Json.Parse("{\"cases\":[{\"expected\":{\"chosenGroupId\":null}},{\"expected\":{\"chosenGroupId\":\"\"}},{\"expected\":{\"chosenGroupId\":\"pair\"}}]}"))["cases"])
-                .Select(c => V111Golden.Obj(V111Golden.Obj(c)["expected"])).ToArray();
+            var cases = V112Golden.List(V112Golden.Obj(V112Json.Parse("{\"cases\":[{\"expected\":{\"chosenGroupId\":null}},{\"expected\":{\"chosenGroupId\":\"\"}},{\"expected\":{\"chosenGroupId\":\"pair\"}}]}"))["cases"])
+                .Select(c => V112Golden.Obj(V112Golden.Obj(c)["expected"])).ToArray();
             Assert.That(cases[0]["chosenGroupId"], Is.Null);
             Assert.That(cases[1]["chosenGroupId"], Is.EqualTo(""));
             Assert.That(cases[2]["chosenGroupId"], Is.EqualTo("pair"));
         }
-        // p1.1.1 file: a missing optional id is an empty string; null is written only for "bindings" (a mimic copies
-        // its right neighbour), for a binding without a target, and for the card ids of an additive entry that has no
-        // card behind it (colour, gold face). Every null token of the raw text must be one of those.
+        private static int CountNulls(object value)
+            => value == null ? 1 : value is System.Collections.Generic.Dictionary<string, object> map ? map.Values.Sum(v => CountNulls(v)) : value is System.Collections.Generic.List<object> list ? list.Sum(v => CountNulls(v)) : 0;
+        // p1.1.2 file: a missing optional id is an empty string; null is written only where the field notes give it a
+        // meaning. In `cases`: "bindings" (a mimic copies its right neighbour), a binding without a target, the card ids
+        // of an additive entry that has no card behind it (colour, gold face), and derivedFrom.origin of a carried
+        // p1.1.1 input that had no older source (the p1.1.1 new and matrix cases). In `functions`: relaxDistance when the
+        // window test falls back to every unused regular modifier, the ticket of a hand that draws none, requestedDice and
+        // accepted of a limit asked without a count. In `unlock`: no free-unlock card, the source of a refused command or
+        // of a new hand, and the use counts of the free unlock. Every null token of the raw text must be one of those.
         [Test]
         public void GoldenJson_AllOriginalNullTokensAreAccountedFor()
         {
-            string json = File.ReadAllText(DataPath(V111Golden.FileName));
+            string json = File.ReadAllText(DataPath(V112Golden.FileName));
             int allNulls = Regex.Matches(json, ":\\s*null(?=\\s*[,}])").Count;
-            int adjacency = 0, unbound = 0, cardless = 0;
+            int adjacency = 0, unbound = 0, cardless = 0, origins = 0, functionNulls = 0, unlockNulls = 0;
             Action<object> entries = block =>
             {
-                if (block == null || !V111Golden.Obj(block).ContainsKey("additiveEntries")) return;
-                foreach (var entry in V111Golden.List(V111Golden.Obj(block)["additiveEntries"]).Select(V111Golden.Obj))
+                if (block == null || !V112Golden.Obj(block).ContainsKey("additiveEntries")) return;
+                foreach (var entry in V112Golden.List(V112Golden.Obj(block)["additiveEntries"]).Select(V112Golden.Obj))
                 {
-                    string kind = V111Golden.Str(entry, "kind"); bool noCard = kind == "color" || kind == "gold";
+                    string kind = V112Golden.Str(entry, "kind"); bool noCard = kind == "color" || kind == "gold";
                     Assert.That(entry["emitterId"] == null, Is.EqualTo(noCard), kind + " emitterId"); Assert.That(entry["stateOwnerId"] == null, Is.EqualTo(noCard), kind + " stateOwnerId");
                     if (noCard) cardless += 2;
                 }
             };
-            foreach (var example in V111Golden.Cases)
+            foreach (var example in V112Golden.Cases)
             {
-                if (example.input["bindings"] == null) adjacency++; else unbound += V111Golden.Obj(example.input["bindings"]).Values.Count(v => v == null);
+                if (example.input["bindings"] == null) adjacency++; else unbound += V112Golden.Obj(example.input["bindings"]).Values.Count(v => v == null);
                 entries(example.expected);
                 if (example.handChecks != null && example.handChecks.ContainsKey("expected")) entries(example.handChecks["expected"]);
+                if (example.IsCarried && example.originId == null)
+                {
+                    origins++; Assert.That(example.v111Source == "new" || example.v111Source == "matrix", Is.True, example.id + " has an older source but no origin");
+                }
                 Assert.That(example.expected["chosenGroupId"], Is.Not.Null, example.id); Assert.That(example.expected["colorId"], Is.Not.Null, example.id);
-                Assert.That(V111Golden.Obj(example.expected["afterScorePlan"])["upgradeHandId"], Is.Not.Null, example.id);
+                Assert.That(V112Golden.Obj(example.expected["afterScorePlan"])["upgradeHandId"], Is.Not.Null, example.id);
                 Assert.That(example.input["previousPrimary"], Is.Not.Null, example.id);
                 Assert.That(example.expected["primaryHandId"], Is.Not.Null.And.Not.Empty, example.id); Assert.That(example.expected["score"], Is.Not.Null.And.Not.Empty, example.id);
             }
-            Assert.That(adjacency, Is.GreaterThan(0)); Assert.That(unbound, Is.GreaterThan(0)); Assert.That(cardless, Is.GreaterThan(0));
-            Assert.That(adjacency + unbound + cardless, Is.EqualTo(allNulls), "A null token outside the three documented places.");
+            foreach (var vector in V112Golden.Functions.Values.SelectMany(v => v))
+            {
+                int allowed = 0; var i = vector.input; var e = vector.expected;
+                if (vector.kind == "windowCandidates" && e["relaxDistance"] == null) { allowed++; Assert.That(V112Golden.Flag(e, "allRemaining"), Is.True, vector.id); }
+                if (vector.kind == "handDisableCandidates" && i["ticket"] == null) { allowed++; Assert.That(V112Golden.Num(e, "ticketCount"), Is.Zero, vector.id); }
+                if (vector.kind == "submissionDiceLimit" && i["requestedDice"] == null) { allowed += 2; Assert.That(e["accepted"], Is.Null, vector.id); }
+                Assert.That(CountNulls(i) + CountNulls(e), Is.EqualTo(allowed), vector.id + " has a null outside the documented places");
+                functionNulls += allowed;
+            }
+            foreach (var raw in V112Golden.UnlockVectors)
+            {
+                var vector = V112Golden.Obj(raw); var input = V112Golden.Obj(vector["input"]); int allowed = 0;
+                if (V112Golden.Obj(input["state"])["unlockCardSourceId"] == null) allowed++;
+                allowed += V112Golden.List(input["commands"]).Select(V112Golden.Obj).Count(c => c.ContainsKey("unlockCardSourceId") && c["unlockCardSourceId"] == null);
+                foreach (var result in V112Golden.List(V112Golden.Obj(vector["expected"])["results"]).Select(V112Golden.Obj))
+                {
+                    if (result["source"] == null) { allowed++; Assert.That(!V112Golden.Flag(result, "accepted") || V112Golden.Str(result, "op") != "unlock", Is.True, V112Golden.Str(vector, "id") + " an accepted unlock without a source"); continue; }
+                    var source = V112Golden.Obj(result["source"]);
+                    if (V112Golden.Str(source, "sourceId") == "C154") { allowed += 2; Assert.That(source["usesBefore"] == null && source["usesAfter"] == null, Is.True, V112Golden.Str(vector, "id")); }
+                }
+                Assert.That(CountNulls(vector), Is.EqualTo(allowed), V112Golden.Str(vector, "id") + " has a null outside the documented places");
+                unlockNulls += allowed;
+            }
+            Assert.That(adjacency, Is.GreaterThan(0)); Assert.That(unbound, Is.GreaterThan(0)); Assert.That(cardless, Is.GreaterThan(0)); Assert.That(origins, Is.GreaterThan(0));
+            Assert.That(functionNulls, Is.GreaterThan(0)); Assert.That(unlockNulls, Is.GreaterThan(0));
+            Assert.That(adjacency + unbound + cardless + origins + functionNulls + unlockNulls, Is.EqualTo(allNulls), "A null token outside the documented places.");
         }
         [Test]
         public void Configuration_ContainsExactly71SupportedItemsAnd13Hands2Colors()
@@ -233,16 +269,16 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void Score_RejectsEmptyDuplicateOverCapacityAndInvalidLevels()
         {
-            var example = V111Golden.Case("L08-G001"); // p1.1.1 (W4b): the same first vector, read from the new file
-            var snapshot = V111Golden.Snapshot(example, config);
+            var example = V112Golden.Case("V111-L08-G001"); // p1.1.2 (W4b): the same first vector, read from the p1.1.2 file
+            var snapshot = V112Golden.Snapshot(example, config);
             Assert.DoesNotThrow(() => ScoreCalculator.Evaluate(snapshot, config), "The template itself must be legal.");
             snapshot.dice = Array.Empty<SubmissionDie>();
             Assert.Throws<ArgumentException>(() => ScoreCalculator.Evaluate(snapshot, config));
-            snapshot = V111Golden.Snapshot(example, config); snapshot.dice = new[] { snapshot.dice[0], snapshot.dice[0] };
+            snapshot = V112Golden.Snapshot(example, config); snapshot.dice = new[] { snapshot.dice[0], snapshot.dice[0] };
             Assert.Throws<ArgumentException>(() => ScoreCalculator.Evaluate(snapshot, config));
-            snapshot = V111Golden.Snapshot(example, config); snapshot.capacity = 0;
+            snapshot = V112Golden.Snapshot(example, config); snapshot.capacity = 0;
             Assert.Throws<ArgumentException>(() => ScoreCalculator.Evaluate(snapshot, config));
-            snapshot = V111Golden.Snapshot(example, config); snapshot.handLevels = new[] { new HandLevel { handId = "pair", level = 13 } }; // p1.1.1: the normal cap is 12
+            snapshot = V112Golden.Snapshot(example, config); snapshot.handLevels = new[] { new HandLevel { handId = "pair", level = 13 } }; // p1.1.1: the normal cap is 12
             Assert.Throws<ArgumentException>(() => ScoreCalculator.Evaluate(snapshot, config));
         }
         [Test]

@@ -14,15 +14,16 @@ namespace DiceCraft.Presentation.Tests
     // The data models under test are the ones the interface draws from - ScoreFactors111 (formula chips, the formula
     // lines of the breakdown, the high-score celebration, the run statistics), ScoreExplanation's global steps (the
     // rows of the breakdown, with the bonus line and its entries) and the presentation receipt (the total multiplier
-    // and the bonus events). No pixels: every case of GoldenScoresV111.json is recomputed and compared exactly.
+    // and the bonus events). No pixels: every case of the golden file is recomputed and compared exactly.
+    // p1.1.2 (W4b): the golden file is GoldenScoresV112.json (the p1.1.1 file is frozen at tools/balance_sim/baseline/).
     public sealed class V111DisplayTests
     {
         private GameConfig cfg;
-        [SetUp] public void Setup() { cfg = V111Golden.ReadConfig(); }
+        [SetUp] public void Setup() { cfg = V112Golden.ReadConfig(); }
 
         public static IEnumerable Cases()
         {
-            foreach (var item in V111Golden.Cases) yield return new TestCaseData(item.id).SetName("DISPLAY111-" + item.id);
+            foreach (var item in V112Golden.Cases) yield return new TestCaseData(item.id).SetName("DISPLAY111-" + item.id);
         }
         private static ExactFraction Score(ScoreBreakdown b) => new ExactFraction(ExactScoreMath.Parse(b.scoreNumerator), ExactScoreMath.Parse(b.scoreDenominator));
         private static void AssertSame(ExactFraction actual, ExactFraction expected, string what)
@@ -31,8 +32,8 @@ namespace DiceCraft.Presentation.Tests
         [TestCaseSource(nameof(Cases))]
         public void DisplayV111_ShownFactorsMultiplyToTheScoreBeforeTheFloor(string id)
         {
-            var example = V111Golden.Case(id); var snap = V111Golden.Snapshot(example, cfg); var b = ScoreCalculator.Evaluate(snap, cfg);
-            Assert.That(b.score, Is.EqualTo(V111Golden.Str(example.expected, "score")), "The case itself must still be the golden one.");
+            var example = V112Golden.Case(id); var snap = V112Golden.Snapshot(example, cfg); var b = ScoreCalculator.Evaluate(snap, cfg);
+            Assert.That(b.score, Is.EqualTo(V112Golden.Str(example.expected, "score")), "The case itself must still be the golden one.");
             var expected = Score(b);
             Assert.That(ExactScoreMath.SaveDecimal(expected.Numerator / expected.Denominator), Is.EqualTo(b.score), "floor(numerator / denominator) is the score");
 

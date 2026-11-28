@@ -1,0 +1,815 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace DiceCraft.Core.Tests
+{
+    // GoldenScoresV112.json is produced by tools/v112_golden.py, an independent reference scorer and rule-function
+    // model written from docs/specs/v112/RULES_DELTA.md without reading this C# code (evidence/v112/rules/golden-provenance.json).
+    // `cases`: 90 new p1.1.2 cases and the inputs of the p1.1.1 golden file (frozen at tools/balance_sim/baseline/), carried
+    // unchanged and rescored under p1.1.2 unless their boss modifier was retired. `functions`: vectors of the four pure rule
+    // functions of ControllerRules, compared below. `unlock`: the key-ring model, replayed in a session by
+    // DiceCraft.Tests.V112GoldenUnlockTests. Field mapping, normalisations and findings: docs/specs/v112/W4B_NOTES.md; the
+    // scoring field mapping itself is unchanged from docs/specs/v111/W4B_NOTES.md section 2.
+
+    /// <summary>Strict reader for the golden file. The file has open-ended maps (input.bindings) and meaningful
+    /// nulls, which JsonUtility cannot represent, so the cases are read into a plain tree instead: objects are
+    /// Dictionary&lt;string, object&gt;, arrays List&lt;object&gt;, and scalars string, long, bool or null. Only
+    /// integers are accepted as numbers; every amount in the file is an integer or a decimal string.</summary>
+    public static class V112Json
+    {
+        public static object Parse(string text)
+        {
+            int at = 0; object value = Value(text, ref at); Skip(text, ref at);
+            if (at != text.Length) throw new FormatException("Trailing characters after the JSON value at " + at);
+            return value;
+        }
+        private static void Skip(string t, ref int at) { while (at < t.Length && (t[at] == ' ' || t[at] == '\n' || t[at] == '\r' || t[at] == '\t')) at++; }
+        private static char Next(string t, ref int at) { if (at >= t.Length) throw new FormatException("Unexpected end of JSON."); return t[at++]; }
+        private static bool Word(string t, ref int at, string word)
+        {
+            if (string.CompareOrdinal(t, at, word, 0, word.Length) != 0) return false;
+            at += word.Length; return true;
+        }
+        private static object Value(string t, ref int at)
+        {
+            Skip(t, ref at); if (at >= t.Length) throw new FormatException("Unexpected end of JSON.");
+            char c = t[at];
+            if (c == '{')
+            {
+                at++; var map = new Dictionary<string, object>(StringComparer.Ordinal); Skip(t, ref at);
+                if (at < t.Length && t[at] == '}') { at++; return map; }
+                while (true)
+                {
+                    Skip(t, ref at); string key = Text(t, ref at); Skip(t, ref at);
+                    if (Next(t, ref at) != ':') throw new FormatException("Expected ':' at " + at);
+                    if (map.ContainsKey(key)) throw new FormatException("Duplicate key " + key);
+                    map.Add(key, Value(t, ref at)); Skip(t, ref at);
+                    char d = Next(t, ref at); if (d == '}') return map;
+                    if (d != ',') throw new FormatException("Expected ',' or '}' at " + at);
+                }
+            }
+            if (c == '[')
+            {
+                at++; var list = new List<object>(); Skip(t, ref at);
+                if (at < t.Length && t[at] == ']') { at++; return list; }
+                while (true)
+                {
+                    list.Add(Value(t, ref at)); Skip(t, ref at);
+                    char d = Next(t, ref at); if (d == ']') return list;
+                    if (d != ',') throw new FormatException("Expected ',' or ']' at " + at);
+                }
+            }
+            if (c == '"') return Text(t, ref at);
+            if (Word(t, ref at, "true")) return true;
+            if (Word(t, ref at, "false")) return false;
+            if (Word(t, ref at, "null")) return null;
+            int start = at; if (t[at] == '-') at++;
+            while (at < t.Length && t[at] >= '0' && t[at] <= '9') at++;
+            if (at == start || (at < t.Length && (t[at] == '.' || t[at] == 'e' || t[at] == 'E'))) throw new FormatException("Only integers are allowed at " + start);
+            return long.Parse(t.Substring(start, at - start), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+        }
+        private static string Text(string t, ref int at)
+        {
+            if (Next(t, ref at) != '"') throw new FormatException("Expected a string at " + at);
+            var sb = new StringBuilder();
+            while (true)
+            {
+                char c = Next(t, ref at);
+                if (c == '"') return sb.ToString();
+                if (c != '\\') { sb.Append(c); continue; }
+                char e = Next(t, ref at);
+                switch (e)
+                {
+                    case '"': sb.Append('"'); break;
+                    case '\\': sb.Append('\\'); break;
+                    case '/': sb.Append('/'); break;
+                    case 'b': sb.Append('\b'); break;
+                    case 'f': sb.Append('\f'); break;
+                    case 'n': sb.Append('\n'); break;
+                    case 'r': sb.Append('\r'); break;
+                    case 't': sb.Append('\t'); break;
+                    case 'u':
+                        if (at + 4 > t.Length) throw new FormatException("Short \\u escape.");
+                        sb.Append((char)int.Parse(t.Substring(at, 4), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture)); at += 4; break;
+                    default: throw new FormatException("Unknown escape \\" + e);
+                }
+            }
+        }
+    }
+
+    public sealed class V112GoldenCase
+    {
+        public string id, description, source, cardId, family;
+        // derivedFrom of a carried input: the p1.1.1 file and the id there, the p1.1.1 source label ("new", "matrix" or
+        // the older file it was recomputed from) and that older origin (null for the p1.1.1 new and matrix cases).
+        public string carriedFile, v111Id, v111Source, originFile, originId;
+        public string[] tags = Array.Empty<string>(), notes = Array.Empty<string>();
+        public bool handChecked;
+        public Dictionary<string, object> input, expected, handChecks;
+        public bool IsCarried => v111Id != null;
+        public override string ToString() => id;
+    }
+
+    /// <summary>One vector of the `functions` part: a pure rule function, its input and the reference's output.</summary>
+    public sealed class V112GoldenVector
+    {
+        public string kind, id, description; public string[] tags; public bool handChecked;
+        public Dictionary<string, object> input, expected;
+        public override string ToString() => kind + " " + id;
+    }
+
+    /// <summary>The p1.1.2 golden file, the snapshot it describes and the field-by-field comparison. Shared by the
+    /// comparison tests here and by the older golden test classes, which run on their own carried slice of this file.</summary>
+    public static class V112Golden
+    {
+        public const string FileName = "GoldenScoresV112.json", Schema = "v112-golden-1", ConfigVersion = "p1.1.2";
+        public static readonly string[] FunctionKinds = { "windowCandidates", "handDisableCandidates", "submissionDiceLimit", "rollToll" };
+        private static V112GoldenCase[] cached; private static Dictionary<string, object> header; private static Dictionary<string, V112GoldenCase> byId;
+        private static Dictionary<string, V112GoldenVector[]> functions; private static List<object> unlock;
+
+        public static string DataPath(string name) => Path.Combine(Application.dataPath, "Game", "Data", name);
+        public static GameConfig ReadConfig()
+        {
+            string json = File.ReadAllText(DataPath("P0Config.json")); GameConfig.ValidateJson(json);
+            var cfg = JsonUtility.FromJson<GameConfig>(GameConfig.PrepareJsonForUnity(json)); cfg.Validate(); return cfg;
+        }
+        private static string[] OptionalStrings(Dictionary<string, object> map, string key) => map.ContainsKey(key) ? Strings(map[key]) : Array.Empty<string>();
+        private static void Load()
+        {
+            if (cached != null) return;
+            var root = Obj(V112Json.Parse(File.ReadAllText(DataPath(FileName))));
+            var list = new List<V112GoldenCase>();
+            foreach (var raw in List(root["cases"]))
+            {
+                var c = Obj(raw);
+                var item = new V112GoldenCase
+                {
+                    id = Str(c, "id"), description = Str(c, "description"), source = Str(c, "source"), handChecked = (bool)c["handChecked"],
+                    cardId = c.ContainsKey("cardId") ? Str(c, "cardId") : null, family = c.ContainsKey("family") ? Str(c, "family") : null,
+                    tags = OptionalStrings(c, "tags"),
+                    input = Obj(c["input"]), expected = Obj(c["expected"]), handChecks = c.ContainsKey("handChecks") ? Obj(c["handChecks"]) : null
+                };
+                if (c.ContainsKey("derivedFrom"))
+                {
+                    var from = Obj(c["derivedFrom"]); item.carriedFile = Str(from, "file"); item.v111Id = Str(from, "id"); item.v111Source = Str(from, "v111Source");
+                    item.notes = Strings(from["notes"]);
+                    if (from["origin"] != null) { var origin = Obj(from["origin"]); item.originFile = Str(origin, "file"); item.originId = Str(origin, "id"); }
+                }
+                list.Add(item);
+            }
+            byId = list.ToDictionary(c => c.id, StringComparer.Ordinal); // throws on a duplicate id
+            var vectors = new Dictionary<string, V112GoldenVector[]>(StringComparer.Ordinal);
+            foreach (var pair in Obj(root["functions"]))
+                vectors.Add(pair.Key, List(pair.Value).Select(Obj).Select(v => new V112GoldenVector
+                {
+                    kind = pair.Key, id = Str(v, "id"), description = Str(v, "description"), tags = Strings(v["tags"]), handChecked = Flag(v, "handChecked"),
+                    input = Obj(v["input"]), expected = Obj(v["expected"])
+                }).ToArray());
+            functions = vectors; unlock = List(root["unlock"]);
+            root.Remove("cases"); root.Remove("functions"); root.Remove("unlock"); header = root; cached = list.ToArray();
+        }
+        public static V112GoldenCase[] Cases { get { Load(); return cached; } }
+        public static Dictionary<string, object> Header { get { Load(); return header; } }
+        public static V112GoldenCase Case(string id) { Load(); return byId[id]; }
+        public static Dictionary<string, V112GoldenVector[]> Functions { get { Load(); return functions; } }
+        public static V112GoldenVector Vector(string kind, string id) => Functions[kind].Single(v => v.id == id);
+        public static List<object> UnlockVectors { get { Load(); return unlock; } }
+        /// <summary>The carried p1.1.1 inputs whose p1.1.1 id starts with `prefix`: L08-, L09-, L10- and L11- are the
+        /// inputs of the four older files (p0.8.0, p0.9.0, p1.0.0, p1.1.0), M- the p1.1.1 per-card matrix.</summary>
+        public static V112GoldenCase[] Carried(string prefix) => Cases.Where(c => c.IsCarried && c.v111Id.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
+        /// <summary>The carried inputs by their p1.1.1 source label ("new", "matrix" or an older file name).</summary>
+        public static V112GoldenCase[] CarriedFrom(string v111Source) => Cases.Where(c => c.IsCarried && c.v111Source == v111Source).ToArray();
+
+        // ---- tree access -------------------------------------------------------------------------------------
+        public static Dictionary<string, object> Obj(object value) => (Dictionary<string, object>)value;
+        public static List<object> List(object value) => (List<object>)value;
+        public static string Str(Dictionary<string, object> map, string key) => (string)map[key];
+        public static long Num(Dictionary<string, object> map, string key) => (long)map[key];
+        public static int Int(Dictionary<string, object> map, string key) => checked((int)(long)map[key]);
+        public static bool Flag(Dictionary<string, object> map, string key) => (bool)map[key];
+        public static string[] Strings(object value) => List(value).Select(v => (string)v).ToArray();
+
+        // ---- input -> SubmissionSnapshot ---------------------------------------------------------------------
+        // Normalisations (docs/specs/v111/W4B_NOTES.md section 2, unchanged for p1.1.2): previousPrimary "" -> null;
+        // controllers[].activeColor "" -> null; bindings null -> mimicBindings null (a mimic copies its right neighbour),
+        // an object -> explicit bindings with a null value kept as "no target"; a synthetic die without six-face data
+        // (faces [], faceId "") gets face id F01, no face copy and a six-face sum of 21, and reads colour and gold from
+        // dice[].color / .gold. randomChoices[].ticket (the reference's own ticket number) is not passed on.
+        public static SubmissionSnapshot Snapshot(V112GoldenCase example, GameConfig cfg)
+        {
+            var input = example.input;
+            MimicBinding[] bindings = null;
+            if (input["bindings"] != null)
+                bindings = Obj(input["bindings"]).Select(b => new MimicBinding { sourceInstanceId = b.Key, targetInstanceId = (string)b.Value }).ToArray();
+            string previous = Str(input, "previousPrimary");
+            return new SubmissionSnapshot
+            {
+                configVersion = cfg.configVersion, capacity = Int(input, "capacity"), rollsRemaining = Int(input, "rollsRemaining"), rollsUsed = Int(input, "rollsUsed"),
+                submissionsRemainingBefore = Int(input, "submissionsRemainingBefore"), permanentDiceCount = Int(input, "permanentDiceCount"),
+                submissionOrdinalBefore = Int(input, "submissionOrdinal"), wallet = Num(input, "wallet"), redWave = Flag(input, "redWave"), blueWave = Flag(input, "blueWave"),
+                debug = Flag(input, "debug"), previousPrimaryHandId = string.IsNullOrEmpty(previous) ? null : previous,
+                stageKind = Str(input, "stageKind"), modifierId = Str(input, "modifierId"), inventoryCount = Int(input, "inventoryCount"),
+                ordinaryControllerSlots = Int(input, "ordinaryControllerSlots"), scoreItemMultiplier = Int(input, "scoreItemMultiplier"),
+                disabledControllerIds = Strings(input["disabledControllerIds"]), stageHandsUsed = Strings(input["stageHandsUsed"]),
+                stageScoreBefore = Str(input, "stageScoreBefore"), stageTarget = Str(input, "stageTarget"),
+                mimicBindings = bindings,
+                handLevels = List(input["handLevels"]).Select(Obj).Select(h => new HandLevel { handId = Str(h, "handId"), level = Int(h, "level") }).ToArray(),
+                colorLevels = List(input["colorLevels"]).Select(Obj).Select(h => new HandLevel { handId = Str(h, "handId"), level = Int(h, "level") }).ToArray(),
+                resolvedRandomChoices = List(input["randomChoices"]).Select(Obj).Select(c => new RandomMultiplierChoice { ownerInstanceId = Str(c, "ownerInstanceId"), units2 = Int(c, "units2") }).ToArray(),
+                equippedControllers = List(input["controllers"]).Select(Obj).Select((c, i) => new ControllerInstance
+                {
+                    instanceId = Str(c, "instanceId"), definitionId = Str(c, "definitionId"), enchantmentId = Str(c, "enchantmentId"), acquiredSerial = i + 1,
+                    state = new ControllerDynamicState
+                    {
+                        growth = Num(c, "growth"), growthCatchup = Num(c, "growthCatchup"), turnoverUnits2 = Int(c, "turnoverUnits2"), starPip = Int(c, "starPip"),
+                        activeColor = string.IsNullOrEmpty(Str(c, "activeColor")) ? null : Str(c, "activeColor")
+                    }
+                }).ToArray(),
+                dice = List(input["dice"]).Select(Obj).Select(d =>
+                {
+                    var faces = List(d["faces"]).Select(Obj).Select(f => new FaceState { faceId = Str(f, "faceId"), permanentPip = Int(f, "pip"), baseColor = Str(f, "color"), texture = Str(f, "texture"), isGold = Flag(f, "gold"), baseWeight = 1 }).ToArray();
+                    if (faces.Length == 0)
+                        return new SubmissionDie { dieId = Str(d, "dieId"), faceId = "F01", currentPip = Int(d, "pip"), currentColor = Str(d, "color"), isGold = Flag(d, "gold"), isGlass = Flag(d, "glass"), permanentSixFaceSum = 21, lifetime = Str(d, "lifetime") };
+                    var up = faces.Single(f => f.faceId == Str(d, "faceId"));
+                    return new SubmissionDie { dieId = Str(d, "dieId"), faceId = Str(d, "faceId"), currentPip = Int(d, "pip"), currentColor = up.baseColor, isGold = up.isGold, isGlass = Flag(d, "glass"),
+                        permanentSixFaceSum = faces.Sum(f => f.permanentPip), permanentFacesCopy = faces, lifetime = Str(d, "lifetime") };
+                }).ToArray(),
+                poolDice = List(input["pool"]).Select(Obj).Select(p => new PoolDie { dieId = Str(p, "dieId"), faceId = Str(p, "faceId"), currentPip = Int(p, "pip"), currentColor = Str(p, "color") }).ToArray()
+            };
+        }
+
+        // ---- expected -> canonical text ----------------------------------------------------------------------
+        // Every field is compared as canonical text. E(...) is the only place where a null and an empty string are
+        // treated as the same value; it is used for the optional ids listed in docs/specs/v111/W4B_NOTES.md section 2.3.
+        private static string E(object value) => value == null ? "" : (string)value;
+        public static string S(object value) => value == null ? "<null>" : value is bool b ? (b ? "true" : "false") : Convert.ToString(value, CultureInfo.InvariantCulture);
+        public static string Seq(IEnumerable values) => "[" + string.Join(",", values.Cast<object>().Select(S)) + "]";
+        private static string Rows(object expected, params string[] keys) => Rows(expected, keys, Array.Empty<string>());
+        private static string Rows(object expected, string[] keys, string[] optional)
+            => "[" + string.Join(" ", List(expected).Select(Obj).Select(row =>
+            {
+                var unknown = row.Keys.Where(k => !keys.Contains(k)).ToArray();
+                if (unknown.Length > 0 || row.Count != keys.Length) throw new FormatException("Unexpected row shape: " + string.Join(",", row.Keys));
+                return string.Join("/", keys.Select(k => optional.Contains(k) ? E(row[k]) : S(row[k])));
+            })) + "]";
+        private static string Rows<T>(IEnumerable<T> actual, params Func<T, object>[] columns) => "[" + string.Join(" ", actual.Select(row => string.Join("/", columns.Select(c => S(c(row)))))) + "]";
+
+        private sealed class Field
+        {
+            public Func<object, string> expected; public Func<ScoreBreakdown, string> actual;
+            public Field(Func<object, string> e, Func<ScoreBreakdown, string> a) { expected = e; actual = a; }
+        }
+        private static readonly string[] FactorKeys = { "emitterId", "abilityId", "numerator", "denominator" };
+        private static string Factors(IEnumerable<MultiplierFactor> factors) => Rows(factors, f => f.emitterId, f => f.abilityId, f => f.numerator, f => f.denominator);
+        /// <summary>The submitted members of the chosen red group, rebuilt from fields of the breakdown: the game
+        /// reports the key and the grouping mode but no member list (docs/specs/v111/W4B_NOTES.md section 3.2).</summary>
+        public static int[] RedMembers(ScoreBreakdown a, GameConfig cfg)
+        {
+            int submitted = a.redCount - a.redPoolCount - a.redBonusCount; if (submitted <= 0) return Array.Empty<int>();
+            var map = cfg.Controller("C24").parameters;
+            Func<int, int> key = i => a.redGroupingMode == "all_red" ? 0 : a.redGroupingMode == "one_as_four" && a.effectivePips[i] == map.redGroupKeyFrom ? map.redGroupKeyTo : a.effectivePips[i];
+            return Enumerable.Range(0, a.effectivePips.Length).Where(i => a.effectiveColors[i] == "red" && key(i) == a.redValue).ToArray();
+        }
+        private static Dictionary<string, Field> BreakdownFields(GameConfig cfg) => new Dictionary<string, Field>(StringComparer.Ordinal)
+        {
+            ["score"] = new Field(S, a => S(a.score)),
+            ["scoreNumerator"] = new Field(S, a => S(a.scoreNumerator)),
+            ["scoreDenominator"] = new Field(S, a => S(a.scoreDenominator)),
+            ["baseTotal"] = new Field(S, a => S(a.baseTotal)),
+            ["pipSum"] = new Field(S, a => S(a.pipSum)),
+            ["pipContributions"] = new Field(e => Seq(List(e)), a => Seq(a.pipContributions)),
+            ["pipRetriggers"] = new Field(e => Seq(List(e)), a => Seq(a.pipRetriggers)),
+            ["sealedDice"] = new Field(e => Seq(List(e)), a => Seq(a.sealedDice)),
+            ["controllerBaseAdds"] = new Field(e => Rows(e, "emitterId", "abilityId", "amount"), a => Rows(a.controllerBaseAdds, x => x.emitterId, x => x.abilityId, x => x.amount)),
+            ["enchantBaseAdd"] = new Field(S, a => S(a.enchantBaseAdd)),
+            ["primaryHandId"] = new Field(S, a => S(a.primaryHandId)),
+            ["chosenGroupId"] = new Field(E, a => E(a.chosenGroupId)),
+            ["handMultAdd100"] = new Field(S, a => S(a.handMultAdd100)),
+            ["handMultBeforeModifier100"] = new Field(S, a => S(a.handMultBeforeModifier100)),
+            ["totalHandMult100"] = new Field(S, a => S(a.totalHandMult100)),
+            ["colorId"] = new Field(E, a => E(a.colorId)),
+            ["colorAdd100"] = new Field(S, a => S(a.colorAdd100)),
+            ["redGroupKey"] = new Field(S, a => S(a.redValue)),
+            ["redMemberIndices"] = new Field(e => Seq(List(e)), a => Seq(RedMembers(a, cfg))),
+            ["redCount"] = new Field(S, a => S(a.redCount)),
+            ["redPoolCount"] = new Field(S, a => S(a.redPoolCount)),
+            ["redBonusCount"] = new Field(S, a => S(a.redBonusCount)),
+            ["redMult100"] = new Field(S, a => S(a.redMult100)),
+            ["additiveEntries"] = new Field(e => Rows(e, new[] { "kind", "abilityId", "emitterId", "stateOwnerId", "dieIndex", "amount100" }, new[] { "emitterId", "stateOwnerId" }),
+                a => Rows(a.additiveEntries, x => x.kind, x => x.abilityId, x => E(x.emitterId), x => E(x.stateOwnerId), x => x.dieIndex, x => x.amount100)),
+            ["additiveTotal100"] = new Field(S, a => S(a.additiveTotal100)),
+            ["enchantAdditiveCount"] = new Field(S, a => S(a.enchantAdditiveCount)),
+            ["multiplierFactors"] = new Field(e => Rows(e, FactorKeys), a => Factors(a.multiplierFactors)),
+            // RULES_DELTA v111 12.2 (ruling after the p1.1.1 comparison): the ability id of each multiplier factor, in
+            // factor order. The emitter instances are compared through multiplierFactors.
+            ["triggeredMultiplierIds"] = new Field(e => Seq(List(e)), a => Seq(a.triggeredMultiplierIds)),
+            ["controllerMultiplierNumerator"] = new Field(S, a => S(a.controllerMultiplierNumerator)),
+            ["controllerMultiplierDenominator"] = new Field(S, a => S(a.controllerMultiplierDenominator)),
+            ["globalFactors"] = new Field(e => Rows(e, FactorKeys), a => Factors(a.globalFactors)),
+            ["triggeredSourceIds"] = new Field(e => Seq(List(e)), a => Seq(a.triggeredSourceIds)),
+            ["triggeredControllerIds"] = new Field(e => Seq(List(e)), a => Seq(a.triggeredControllerIds)),
+        };
+        private static readonly Dictionary<string, Field> PlanFields = new Dictionary<string, Field>(StringComparer.Ordinal)
+        {
+            ["earnedGold"] = new Field(S, a => S(a.afterScorePlan.earnedGold)),
+            ["goldSpent"] = new Field(S, a => S(a.afterScorePlan.goldSpent)),
+            ["copyFirstToSecond"] = new Field(S, a => S(a.afterScorePlan.copyFirstToSecond)),
+            ["dyeAllFacesRed"] = new Field(S, a => S(a.afterScorePlan.dyeAllFacesRed)),
+            ["growthNetDelta"] = new Field(S, a => S(a.afterScorePlan.growthNetDelta)),
+            ["growthIndices"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.growthIndices)),
+            ["redSpreadIndices"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.redSpreadIndices)),
+            ["blueSpreadIndices"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.blueSpreadIndices)),
+            ["cultivationSourceBindings"] = new Field(e => Rows(e, "abilityId", "emitterId", "stateOwnerId"), a => Rows(a.afterScorePlan.cultivationSourceBindings, x => x.abilityId, x => x.emitterId, x => x.stateOwnerId)),
+            ["faceChanges"] = new Field(e => Rows(e, new[] { "sourceId", "emitterId", "stateOwnerId", "dieId", "faceId", "kind", "amount", "text" }, new[] { "text" }),
+                a => Rows(a.afterScorePlan.faceChanges, x => x.sourceId, x => x.emitterId, x => x.stateOwnerId, x => x.dieId, x => x.faceId, x => x.kind, x => x.amount, x => E(x.text))),
+            ["growthChanges"] = new Field(e => Rows(e, "ownerInstanceId", "abilityId", "delta", "reset", "halve"), a => Rows(a.afterScorePlan.growthChanges, x => x.ownerInstanceId, x => x.abilityId, x => x.delta, x => x.reset, x => x.halve)),
+            ["upgradeHandId"] = new Field(E, a => E(a.afterScorePlan.upgradeHandId)),
+            ["upgradeRequested"] = new Field(S, a => S(a.afterScorePlan.upgradeRequested)),
+            ["upgradeApplied"] = new Field(S, a => S(a.afterScorePlan.upgradeApplied)),
+            ["nextPreviousPrimary"] = new Field(S, a => S(a.afterScorePlan.nextPreviousPrimary)),
+            ["nextColorOwnerIds"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.nextColorOwnerIds)),
+            ["randomFactorOwnerIds"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.randomFactorOwnerIds)),
+            ["cannonRiskEmitterIds"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.cannonRiskEmitterIds)),
+            ["glassRiskDieIds"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.glassRiskDieIds)),
+        };
+        public static readonly string[] ExpectedFieldNames =
+        {
+            "score", "scoreNumerator", "scoreDenominator", "baseTotal", "pipSum", "pipContributions", "pipRetriggers", "sealedDice", "controllerBaseAdds", "enchantBaseAdd",
+            "primaryHandId", "chosenGroupId", "handMultAdd100", "handMultBeforeModifier100", "totalHandMult100", "colorId", "colorAdd100", "redGroupKey", "redMemberIndices",
+            "redCount", "redPoolCount", "redBonusCount", "redMult100", "additiveEntries", "additiveTotal100", "enchantAdditiveCount", "multiplierFactors", "triggeredMultiplierIds",
+            "controllerMultiplierNumerator", "controllerMultiplierDenominator", "globalFactors", "triggeredSourceIds", "triggeredControllerIds", "afterScorePlan"
+        };
+        public static readonly string[] ExpectedPlanFieldNames =
+        {
+            "earnedGold", "goldSpent", "copyFirstToSecond", "dyeAllFacesRed", "growthNetDelta", "growthIndices", "redSpreadIndices", "blueSpreadIndices", "cultivationSourceBindings",
+            "faceChanges", "growthChanges", "upgradeHandId", "upgradeRequested", "upgradeApplied", "nextPreviousPrimary", "nextColorOwnerIds", "randomFactorOwnerIds",
+            "cannonRiskEmitterIds", "glassRiskDieIds"
+        };
+        private static string Short(string text) => text.Length <= 400 ? text : text.Substring(0, 400) + "...(" + text.Length + " chars)";
+        private static void Diff(Dictionary<string, Field> fields, string prefix, Dictionary<string, object> expected, ScoreBreakdown actual, bool complete, List<string> differences)
+        {
+            foreach (var pair in expected)
+            {
+                if (prefix == "" && pair.Key == "afterScorePlan") continue;
+                if (!fields.TryGetValue(pair.Key, out Field field)) { differences.Add(prefix + pair.Key + ": the file has a field this test does not compare"); continue; }
+                string want, got;
+                try { want = field.expected(pair.Value); } catch (Exception ex) { differences.Add(prefix + pair.Key + ": unreadable expected value (" + ex.Message + ")"); continue; }
+                got = field.actual(actual);
+                if (!string.Equals(want, got, StringComparison.Ordinal)) differences.Add(prefix + pair.Key + ": expected " + Short(want) + " actual " + Short(got));
+            }
+            if (complete) foreach (string name in fields.Keys) if (!expected.ContainsKey(name)) differences.Add(prefix + name + ": missing from the file");
+        }
+        /// <summary>Every difference between one expectation block and the game's breakdown, as "field: expected X
+        /// actual Y". `complete` requires the full field set (case.expected); hand checks are a subset.</summary>
+        public static List<string> Differences(Dictionary<string, object> expected, Dictionary<string, object> plan, ScoreBreakdown actual, GameConfig cfg, bool complete)
+        {
+            var differences = new List<string>();
+            if (expected != null) Diff(BreakdownFields(cfg), "", expected, actual, complete, differences);
+            if (plan != null) Diff(PlanFields, "afterScorePlan.", plan, actual, complete, differences);
+            else if (complete) differences.Add("afterScorePlan: missing from the file");
+            return differences;
+        }
+        /// <summary>All differences for one case: the full expected block plus, where present, the hand-written checks.</summary>
+        public static List<string> Differences(V112GoldenCase example, ScoreBreakdown actual, GameConfig cfg)
+        {
+            var differences = Differences(example.expected, example.expected.ContainsKey("afterScorePlan") ? Obj(example.expected["afterScorePlan"]) : null, actual, cfg, true);
+            if (example.handChecks != null)
+            {
+                var unknown = example.handChecks.Keys.Where(k => k != "expected" && k != "afterScorePlan").ToArray();
+                if (unknown.Length > 0) differences.Add("handChecks: unknown block " + string.Join(",", unknown));
+                var hand = Differences(example.handChecks.ContainsKey("expected") ? Obj(example.handChecks["expected"]) : null,
+                    example.handChecks.ContainsKey("afterScorePlan") ? Obj(example.handChecks["afterScorePlan"]) : null, actual, cfg, false);
+                differences.AddRange(hand.Select(d => "handChecks." + d));
+            }
+            return differences;
+        }
+        /// <summary>Scores one case and fails with every differing field. Returns the snapshot and the breakdown so
+        /// that a caller can go on to check the explanation.</summary>
+        public static ScoreBreakdown AssertCase(V112GoldenCase example, GameConfig cfg, out SubmissionSnapshot snapshot)
+        {
+            snapshot = Snapshot(example, cfg); string before = JsonUtility.ToJson(snapshot);
+            var actual = ScoreCalculator.Evaluate(snapshot, cfg);
+            var differences = Differences(example, actual, cfg);
+            Assert.That(differences, Is.Empty, example.id + " " + example.description + "\n  " + string.Join("\n  ", differences));
+            Assert.That(JsonUtility.ToJson(snapshot), Is.EqualTo(before), example.id + ": scoring mutated its input.");
+            return actual;
+        }
+        /// <summary>Instance ids of `card` in the case, and whether each of them is a triggered source.</summary>
+        public static bool AllInstances(V112GoldenCase example, string card, int copies, bool triggered, bool allowDisabled, ScoreBreakdown actual)
+        {
+            var instances = List(example.input["controllers"]).Select(Obj).Where(c => Str(c, "definitionId") == card).Select(c => Str(c, "instanceId")).ToArray();
+            if (instances.Length != copies) return false;
+            if (!allowDisabled && Strings(example.input["disabledControllerIds"]).Any(id => instances.Contains(id))) return false;
+            var expected = new HashSet<string>(Strings(example.expected["triggeredSourceIds"]), StringComparer.Ordinal);
+            var got = new HashSet<string>(actual.triggeredSourceIds, StringComparer.Ordinal);
+            return instances.All(id => expected.Contains(id) == triggered && got.Contains(id) == triggered);
+        }
+
+        // ---- functions: input -> ControllerRules -> canonical text --------------------------------------------
+        /// <summary>The fields of each kind's `expected` block that are compared with the game.</summary>
+        public static readonly Dictionary<string, string[]> FunctionCompared = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["windowCandidates"] = new[] { "candidates", "ticketCount" },
+            ["handDisableCandidates"] = new[] { "candidates", "ticketCount", "handDisabledIds" },
+            ["submissionDiceLimit"] = new[] { "limit", "accepted" },
+            ["rollToll"] = new[] { "toll", "rejected", "walletAfter" },
+        };
+        /// <summary>Fields the reference adds for explanation and the game has no counterpart for: how far the window
+        /// test was widened (relaxDistance) and whether it fell back to every unused regular modifier (allRemaining).
+        /// The candidate list they lead to is compared in full. docs/specs/v112/W4B_NOTES.md section 3.</summary>
+        public static readonly Dictionary<string, string[]> FunctionNotCompared = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["windowCandidates"] = new[] { "relaxDistance", "allRemaining" },
+            ["handDisableCandidates"] = Array.Empty<string>(),
+            ["submissionDiceLimit"] = Array.Empty<string>(),
+            ["rollToll"] = Array.Empty<string>(),
+        };
+        public static readonly Dictionary<string, string[]> FunctionInputs = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["windowCandidates"] = new[] { "cycle", "usedModifierIds" },
+            ["handDisableCandidates"] = new[] { "controllers", "stageDisabledIds", "active", "ticket" },
+            ["submissionDiceLimit"] = new[] { "capacity", "lastSubmittedDiceCount", "active", "requestedDice" },
+            ["rollToll"] = new[] { "rollsUsed", "active", "amount", "wallet" },
+        };
+        /// <summary>What the game gives for one function vector, as canonical text per expected field. The pure
+        /// functions return the candidates, the limit and the toll; the derived fields follow the session's use of them,
+        /// quoted next to each.</summary>
+        public static Dictionary<string, string> FunctionActual(V112GoldenVector vector, GameConfig cfg)
+        {
+            var i = vector.input; var got = new Dictionary<string, string>(StringComparer.Ordinal);
+            switch (vector.kind)
+            {
+                case "windowCandidates":
+                {
+                    var pool = ControllerRules.WindowCandidates(cfg, Int(i, "cycle"), Strings(i["usedModifierIds"])).Select(m => m.id).ToArray();
+                    got["candidates"] = Seq(pool);
+                    // GameSession.DrawModifier: one stage-stream ticket NextIndex(pool length) picks the index; an empty pool draws none.
+                    got["ticketCount"] = S((long)pool.Length);
+                    break;
+                }
+                case "handDisableCandidates":
+                {
+                    var controllers = List(i["controllers"]).Select(Obj).Select(c => new ControllerInstance { instanceId = Str(c, "instanceId"), definitionId = "C01", alive = Flag(c, "alive") }).ToArray();
+                    var candidates = ControllerRules.HandDisableCandidates(controllers, Strings(i["stageDisabledIds"]));
+                    // GameSession.StartHand: while DisableRandomPerHand is effective and a candidate exists, one effect-stream
+                    // ticket NextIndex(candidates) names the card (amount 1); otherwise no ticket and an empty hand list.
+                    bool draws = Flag(i, "active") && candidates.Length > 0;
+                    got["candidates"] = Seq(candidates);
+                    got["ticketCount"] = S((long)(draws ? candidates.Length : 0));
+                    got["handDisabledIds"] = Seq(draws ? new[] { candidates[Int(i, "ticket")] } : Array.Empty<string>());
+                    break;
+                }
+                case "submissionDiceLimit":
+                {
+                    int limit = ControllerRules.SubmissionDiceLimit(Int(i, "capacity"), Int(i, "lastSubmittedDiceCount"), Flag(i, "active"));
+                    got["limit"] = S((long)limit);
+                    // GameSession.ConfirmLocks and Submit refuse when the locked + pending (or submitted) dice exceed the limit.
+                    got["accepted"] = i["requestedDice"] == null ? S(null) : S(Num(i, "requestedDice") <= limit);
+                    break;
+                }
+                case "rollToll":
+                {
+                    int toll = ControllerRules.RollToll(Int(i, "rollsUsed"), Flag(i, "active"), Int(i, "amount"));
+                    long wallet = Num(i, "wallet");
+                    // GameSession.Roll: Check(gold >= toll) before anything else, so a wallet below the toll refuses the roll
+                    // and keeps the gold; otherwise the toll is paid.
+                    bool rejected = wallet < toll;
+                    got["toll"] = S((long)toll); got["rejected"] = S(rejected); got["walletAfter"] = S(rejected ? wallet : wallet - toll);
+                    break;
+                }
+                default: throw new ArgumentException("Unknown function kind " + vector.kind);
+            }
+            return got;
+        }
+        /// <summary>Every difference between one function vector and the game, as "field: expected X actual Y".</summary>
+        public static List<string> FunctionDifferences(V112GoldenVector vector, GameConfig cfg, Dictionary<string, object> expected = null)
+        {
+            expected = expected ?? vector.expected;
+            var differences = new List<string>();
+            if (!FunctionCompared.ContainsKey(vector.kind)) { differences.Add("unknown function kind " + vector.kind); return differences; }
+            var inputs = vector.input.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
+            if (!inputs.SequenceEqual(FunctionInputs[vector.kind].OrderBy(k => k, StringComparer.Ordinal))) differences.Add("input fields " + string.Join(",", inputs));
+            Dictionary<string, string> got;
+            try { got = FunctionActual(vector, cfg); }
+            catch (Exception ex) { differences.Add("the game threw " + ex.GetType().Name + ": " + ex.Message); return differences; }
+            foreach (var pair in expected)
+            {
+                if (FunctionNotCompared[vector.kind].Contains(pair.Key)) continue;
+                if (!got.TryGetValue(pair.Key, out string actual)) { differences.Add(pair.Key + ": the file has a field this test does not compare"); continue; }
+                string want = pair.Value is List<object> list ? Seq(list) : S(pair.Value);
+                if (!string.Equals(want, actual, StringComparison.Ordinal)) differences.Add(pair.Key + ": expected " + want + " actual " + actual);
+            }
+            foreach (string name in FunctionCompared[vector.kind].Concat(FunctionNotCompared[vector.kind])) if (!expected.ContainsKey(name)) differences.Add(name + ": missing from the file");
+            return differences;
+        }
+    }
+
+    public class V112GoldenTests
+    {
+        // Cards whose numbers or mechanism changed in p1.1.1 (RULES_DELTA v111 4.1-4.5, 5 and 6.1), scoring side only.
+        // p1.1.2 changes no card (RULES_DELTA v112 1), so the p1.1.1 per-card matrix, carried unchanged into this file,
+        // still has to cover them. C41 (the mimic) is covered by every mimic_hit case.
+        private static readonly string[] ChangedCards =
+            ("C02,C06,C08,C09,C10,C11,C13,C14,C17,C18,C19,C20,C27,C28,C29,C30,C31,C32,C33,C36,C37,C39,C40,C42,C43,C44,C46,C47,C48,C49,C50,C51,C53,C54,C55,C56,C57,C58,C59,"
+            + "C60,C61,C62,C63,C70,C71,C72,C74,C75,C76,C77,C80,C81,C82,C83,C84,C85,C86,C87,C88,C89,C91,C92,C93,C100,C101,C102,C103,C104,C105,C106,C107,C108,C117,C119,C122,"
+            + "C123,C124,C125,C126,C127,C129,C130,C132,C134,C135,C137,C138,C139,C141,C143,C144,C147,C148,C149,C150,C151,C152,C153,C155,C156").Split(',');
+        // Scoring cards that trigger on every valid submission: no natural miss exists, only the disabled case.
+        private static readonly HashSet<string> AlwaysTriggered = new HashSet<string>(
+            "C01,C03,C09,C38,C42,C45,C46,C47,C49,C50,C53,C63,C64,C94,C101,C108,C117,C118,C119,C122,C123,C124,C141,C51,C54,C55,C56,C57,C58,C59,C60,C61,C62,C100,C125,C129,C132,C134".Split(','));
+        private const int MatrixCards = 122;
+        // The scoring effects new in p1.1.2 (RULES_DELTA v112 5); TollPerRoll, DisableRandomPerHand and
+        // ShrinkingSubmissions are session rules and are covered by the function vectors.
+        private static readonly string[] NewScoringEffects = { "SealHighest", "LevelsDown", "MultiplierHalf", "BaseAddHalf", "PipFlip" };
+        // Floors per kind of case, at the counts of the file as delivered (2215 = 90 new + 2125 carried). The carried
+        // inputs are the 2157 inputs of the p1.1.1 file less the 32 whose modifier was retired (RULES_DELTA v112 3.5):
+        // 29 of the p1.0.0 inputs and 3 of the p1.1.1 new cases (evidence/v112/rules/golden-provenance.json).
+        private const int NewFloor = 90, CarriedTotal = 2125, P111Inputs = 2157;
+        private static readonly Dictionary<string, (string prefix, int count)> CarriedSources = new Dictionary<string, (string, int)>(StringComparer.Ordinal)
+        {
+            ["GoldenScores.p0.8.0.json"] = ("L08-", 160), ["GoldenScoresV09.p0.9.0.json"] = ("L09-", 257), ["GoldenScoresV10.p1.0.0.json"] = ("L10-", 416),
+            ["GoldenScoresV11.p1.1.0.json"] = ("L11-", 455), ["matrix"] = ("M-", 573), ["new"] = ("", 264),
+        };
+        private GameConfig config;
+        [SetUp] public void Setup() { config = V112Golden.ReadConfig(); }
+
+        public static IEnumerable Cases()
+        {
+            foreach (var item in V112Golden.Cases) yield return new TestCaseData(item.id).SetName("GOLD112-" + item.id);
+        }
+
+        [TestCaseSource(nameof(Cases))]
+        public void GoldenV112_EveryExpectedFieldMatchesTheIndependentReference(string id)
+        {
+            V112Golden.AssertCase(V112Golden.Case(id), config, out _);
+        }
+
+        [Test]
+        public void GoldenV112_FileIsTheP112SetWith2215UniqueCases()
+        {
+            var header = V112Golden.Header; var cases = V112Golden.Cases;
+            Assert.That(V112Golden.Str(header, "schema"), Is.EqualTo(V112Golden.Schema));
+            Assert.That(V112Golden.Str(header, "configVersion"), Is.EqualTo(V112Golden.ConfigVersion));
+            Assert.That(config.configVersion, Is.EqualTo(V112Golden.ConfigVersion));
+            Assert.That(cases.Length, Is.GreaterThanOrEqualTo(NewFloor + CarriedTotal));
+            Assert.That(V112Golden.Int(header, "caseCount"), Is.EqualTo(cases.Length));
+            Assert.That(cases.Select(c => c.id).Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(cases.Length), "Golden case ids must be unique.");
+            var fresh = cases.Where(c => !c.IsCarried).ToArray(); var carried = cases.Where(c => c.IsCarried).ToArray();
+            Assert.That(fresh.Length, Is.GreaterThanOrEqualTo(NewFloor), "new p1.1.2 cases");
+            Assert.That(fresh.All(c => c.source == "new" && c.v111Source == null && c.originId == null), Is.True, "a new case has no derivedFrom");
+            // Every carried input comes from the one p1.1.1 file, keeps its p1.1.1 id behind "V111-" and is labelled with that file's name.
+            Assert.That(carried.Length, Is.EqualTo(CarriedTotal), "the p1.1.1 inputs whose modifier still exists");
+            Assert.That(carried.Select(c => c.carriedFile).Distinct().Count(), Is.EqualTo(1), "carried inputs come from one file");
+            string carriedFile = carried[0].carriedFile;
+            Assert.That(carriedFile, Does.Contain("GoldenScoresV111"), "the carried file is the p1.1.1 golden file");
+            Assert.That(carried.All(c => c.source == Path.GetFileName(carriedFile) && c.id == "V111-" + c.v111Id), Is.True, "carried label and id");
+            foreach (var group in CarriedSources)
+            {
+                var slice = V112Golden.CarriedFrom(group.Key);
+                Assert.That(slice.Length, Is.GreaterThanOrEqualTo(group.Value.count), group.Key + " inputs");
+                if (group.Key == "new")
+                    Assert.That(slice.All(c => c.originId == null && (c.v111Id.StartsWith("Q", StringComparison.Ordinal) || c.v111Id.StartsWith("CHAIN-", StringComparison.Ordinal))), Is.True, "the p1.1.1 new cases");
+                else if (group.Key == "matrix")
+                    Assert.That(slice.All(c => c.originId == null && c.v111Id.StartsWith(group.Value.prefix, StringComparison.Ordinal) && c.cardId != null && c.family != null), Is.True, "the p1.1.1 matrix");
+                else
+                    Assert.That(slice.All(c => c.v111Id == group.Value.prefix + c.originId && c.originFile.EndsWith("/" + group.Key, StringComparison.Ordinal)), Is.True, group.Key + " inputs name the older input they recompute");
+            }
+            Assert.That(CarriedSources.Keys.Sum(k => V112Golden.CarriedFrom(k).Length), Is.EqualTo(carried.Length), "A carried input with an unknown p1.1.1 source.");
+            var evidence = V112Golden.Obj(header["casesBySource"]);
+            foreach (var group in cases.GroupBy(c => c.source)) Assert.That(V112Golden.Int(evidence, group.Key), Is.EqualTo(group.Count()), group.Key + " declared count");
+            Assert.That(evidence.Count, Is.EqualTo(cases.Select(c => c.source).Distinct().Count()), "casesBySource names a source without cases.");
+            Assert.That(carried.Length + 32, Is.EqualTo(P111Inputs), "32 inputs with a retired modifier are left out");
+            foreach (var example in cases)
+            {
+                var ids = V112Golden.List(example.input["controllers"]).Select(V112Golden.Obj).Select(c => V112Golden.Str(c, "instanceId")).ToArray();
+                Assert.That(ids.Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(ids.Length), example.id + " reuses an instance id");
+                Assert.That(config.removedBossModifierIds.Contains(V112Golden.Str(example.input, "modifierId")), Is.False, example.id + " uses a retired modifier");
+            }
+            // The two other parts of the file and their declared counts (53 function vectors, 13 unlock vectors).
+            var functionCounts = V112Golden.Obj(header["functionCounts"]);
+            CollectionAssert.AreEquivalent(V112Golden.FunctionKinds, functionCounts.Keys);
+            CollectionAssert.AreEquivalent(V112Golden.FunctionKinds, V112Golden.Functions.Keys);
+            foreach (string kind in V112Golden.FunctionKinds) Assert.That(V112Golden.Functions[kind].Length, Is.EqualTo(V112Golden.Int(functionCounts, kind)), kind);
+            Assert.That(V112Golden.Functions.Values.Sum(v => v.Length), Is.GreaterThanOrEqualTo(53));
+            Assert.That(V112Golden.UnlockVectors.Count, Is.EqualTo(V112Golden.Int(header, "unlockCount")));
+            Assert.That(V112Golden.UnlockVectors.Count, Is.GreaterThanOrEqualTo(13));
+        }
+
+        [Test]
+        public void GoldenV112_EveryCaseCarriesTheFullExpectedFieldSet()
+        {
+            foreach (var example in V112Golden.Cases)
+            {
+                CollectionAssert.AreEquivalent(V112Golden.ExpectedFieldNames, example.expected.Keys, example.id + " expected fields");
+                CollectionAssert.AreEquivalent(V112Golden.ExpectedPlanFieldNames, V112Golden.Obj(example.expected["afterScorePlan"]).Keys, example.id + " afterScorePlan fields");
+            }
+        }
+
+        // The carried p1.1.1 matrix classifies its own cases by cardId and family: hit, miss (a natural miss with
+        // nothing disabled), disabled, two_hit and mimic_hit.
+        [Test]
+        public void GoldenV112_EveryP111ChangedCardKeepsTriggeredAndUntriggeredCases()
+        {
+            var matrix = V112Golden.CarriedFrom("matrix");
+            var cards = matrix.Select(c => c.cardId).Distinct(StringComparer.Ordinal).ToArray();
+            Assert.That(cards.Length, Is.GreaterThanOrEqualTo(MatrixCards));
+            CollectionAssert.IsSubsetOf(ChangedCards, cards, "Every card changed by p1.1.1 needs matrix cases.");
+            var results = matrix.ToDictionary(c => c.id, c => ScoreCalculator.Evaluate(V112Golden.Snapshot(c, config), config), StringComparer.Ordinal);
+            Func<string, string, V112GoldenCase[]> family = (card, name) => matrix.Where(c => c.cardId == card && c.family == name).ToArray();
+            foreach (string card in cards)
+            {
+                Assert.That(family(card, "hit").Any(c => V112Golden.AllInstances(c, card, 1, true, false, results[c.id])), Is.True, card + " needs a case where one real copy triggers in the reference and in the game.");
+                Assert.That(family(card, "disabled").Any(c => V112Golden.AllInstances(c, card, 1, false, true, results[c.id])
+                    && V112Golden.Strings(c.input["disabledControllerIds"]).Length > 0), Is.True, card + " needs a case where the disabled copy does not trigger.");
+                Assert.That(family(card, "two_hit").Any(c => V112Golden.AllInstances(c, card, 2, true, false, results[c.id])), Is.True, card + " needs two real copies that both trigger.");
+                var mixed = family(card, "mimic_hit");
+                Assert.That(mixed.Any(c =>
+                {
+                    var equipped = V112Golden.List(c.input["controllers"]).Select(V112Golden.Obj).ToArray();
+                    var expected = V112Golden.Strings(c.expected["triggeredSourceIds"]); var got = results[c.id].triggeredSourceIds;
+                    return equipped.Any(x => V112Golden.Str(x, "definitionId") == "C41" && expected.Contains(V112Golden.Str(x, "instanceId")) && got.Contains(V112Golden.Str(x, "instanceId")))
+                        && equipped.Any(x => V112Golden.Str(x, "definitionId") == card && expected.Contains(V112Golden.Str(x, "instanceId")) && got.Contains(V112Golden.Str(x, "instanceId")));
+                }), Is.True, card + " needs a case where a mimic and the real card both trigger.");
+                if (AlwaysTriggered.Contains(card))
+                    Assert.That(family(card, "miss"), Is.Empty, card + " triggers on every submission; a miss case would contradict the rules.");
+                else
+                    Assert.That(family(card, "miss").Any(c => V112Golden.AllInstances(c, card, 1, false, false, results[c.id])), Is.True, card + " needs a natural miss with nothing disabled.");
+            }
+        }
+
+        // The new cases tag themselves "<effect>:effect|none|stack|mimic" (the modifier changes the result, is in force
+        // without changing it, two sources of the same kind, a mimic involved). For a modifier with that one effect the
+        // game must agree: lifting the modifier (modifierId "", as the talisman does) changes an "effect" score and
+        // leaves a "none" score alone.
+        [Test]
+        public void GoldenV112_EveryNewScoringEffectHasEffectNoneStackAndMimicCasesAndTheGameAgrees()
+        {
+            var fresh = V112Golden.Cases.Where(c => !c.IsCarried).ToArray(); int lifted = 0;
+            foreach (string effect in NewScoringEffects)
+                foreach (string kind in new[] { "effect", "none", "stack", "mimic" })
+                {
+                    var tagged = fresh.Where(c => c.tags.Contains(effect + ":" + kind)).ToArray();
+                    Assert.That(tagged, Is.Not.Empty, effect + ":" + kind);
+                    if (kind != "effect" && kind != "none") continue;
+                    foreach (var example in tagged)
+                    {
+                        string modifier = V112Golden.Str(example.input, "modifierId"); if (modifier.Length == 0) continue;
+                        var definition = config.bossModifiers.Single(m => m.id == modifier);
+                        if (definition.effects.Length != 1) continue; // lifting the modifier would lift another effect as well
+                        Assert.That(definition.effects[0], Is.EqualTo(effect), example.id);
+                        var snapshot = V112Golden.Snapshot(example, config); snapshot.modifierId = "";
+                        string without = ScoreCalculator.Evaluate(snapshot, config).score, with = V112Golden.Str(example.expected, "score");
+                        if (kind == "effect") Assert.That(without, Is.Not.EqualTo(with), example.id + " " + effect + " should change the score");
+                        else Assert.That(without, Is.EqualTo(with), example.id + " " + effect + " should leave the score");
+                        lifted++;
+                    }
+                }
+            Assert.That(lifted, Is.GreaterThanOrEqualTo(NewScoringEffects.Length), "every new effect is checked by lifting its modifier at least once");
+        }
+
+        [Test]
+        public void GoldenV112_HandCheckedCasesAndEveryBossModifierArePresent()
+        {
+            var cases = V112Golden.Cases;
+            Assert.That(cases.Count(c => c.handChecked && c.handChecks != null), Is.GreaterThanOrEqualTo(NewFloor), "Hand-checked cases.");
+            Assert.That(cases.Where(c => c.handChecked).All(c => c.handChecks != null && !c.IsCarried), Is.True, "only the new cases carry hand checks");
+            var modifiers = new HashSet<string>(cases.Select(c => V112Golden.Str(c.input, "modifierId")), StringComparer.Ordinal);
+            foreach (var modifier in config.bossModifiers) Assert.That(modifiers.Contains(modifier.id), Is.True, modifier.id + " never appears in a golden case");
+        }
+
+        [Test]
+        public void GoldenV112_ReaderKeepsNullEmptyAndNestedValuesApart()
+        {
+            var root = V112Golden.Obj(V112Json.Parse("{\"a\":null,\"b\":\"\",\"c\":{\"k\":null},\"d\":[1,-2,true,false,\"x\\u0041\\n\"],\"e\":{}}"));
+            Assert.That(root["a"], Is.Null); Assert.That(root["b"], Is.EqualTo(""));
+            Assert.That(V112Golden.Obj(root["c"]).ContainsKey("k"), Is.True); Assert.That(V112Golden.Obj(root["c"])["k"], Is.Null);
+            CollectionAssert.AreEqual(new object[] { 1L, -2L, true, false, "xA\n" }, V112Golden.List(root["d"]));
+            Assert.That(V112Golden.Obj(root["e"]), Is.Empty);
+            Assert.Throws<FormatException>(() => V112Json.Parse("{\"a\":1.5}"));
+            Assert.Throws<FormatException>(() => V112Json.Parse("{\"a\":1,\"a\":2}"));
+            Assert.Throws<FormatException>(() => V112Json.Parse("[1,]"));
+            Assert.Throws<FormatException>(() => V112Json.Parse("{} x"));
+        }
+
+        // The comparison itself must notice a wrong value, a missing field and a field it does not know.
+        [Test]
+        public void GoldenV112_ComparisonNoticesAWrongAMissingAndAnUnknownField()
+        {
+            var example = V112Golden.Cases.First(c => !c.IsCarried);
+            var actual = ScoreCalculator.Evaluate(V112Golden.Snapshot(example, config), config);
+            var plan = V112Golden.Obj(example.expected["afterScorePlan"]);
+            int baseline = V112Golden.Differences(example.expected, plan, actual, config, true).Count;
+            var wrong = new Dictionary<string, object>(example.expected, StringComparer.Ordinal); wrong["score"] = V112Golden.Str(example.expected, "score") + "0";
+            Assert.That(V112Golden.Differences(wrong, plan, actual, config, true).Count, Is.EqualTo(baseline + 1));
+            var missing = new Dictionary<string, object>(example.expected, StringComparer.Ordinal); missing.Remove("redMult100");
+            Assert.That(V112Golden.Differences(missing, plan, actual, config, true).Any(d => d.StartsWith("redMult100: missing", StringComparison.Ordinal)), Is.True);
+            var unknown = new Dictionary<string, object>(example.expected, StringComparer.Ordinal); unknown["newField"] = 1L;
+            Assert.That(V112Golden.Differences(unknown, plan, actual, config, true).Any(d => d.StartsWith("newField:", StringComparison.Ordinal)), Is.True);
+            var wrongPlan = new Dictionary<string, object>(plan, StringComparer.Ordinal); wrongPlan["goldSpent"] = V112Golden.Num(plan, "goldSpent") + 1;
+            Assert.That(V112Golden.Differences(example.expected, wrongPlan, actual, config, true).Count, Is.EqualTo(baseline + 1));
+        }
+
+        // No field may be compared vacuously: changing any single expected value must produce exactly one more
+        // difference. Checked on a few cases of different shapes (plain, with face changes, with a red group).
+        [Test]
+        public void GoldenV112_ChangingAnySingleExpectedFieldIsNoticed()
+        {
+            var samples = new[]
+            {
+                V112Golden.Cases.First(c => !c.IsCarried),
+                V112Golden.Cases.First(c => V112Golden.List(V112Golden.Obj(c.expected["afterScorePlan"])["faceChanges"]).Count > 0),
+                V112Golden.Cases.First(c => V112Golden.List(c.expected["redMemberIndices"]).Count > 1 && V112Golden.List(c.expected["additiveEntries"]).Count > 1),
+                V112Golden.Cases.First(c => V112Golden.List(c.expected["multiplierFactors"]).Count > 0 && V112Golden.List(c.expected["controllerBaseAdds"]).Count > 0)
+            };
+            foreach (var example in samples)
+            {
+                var actual = ScoreCalculator.Evaluate(V112Golden.Snapshot(example, config), config);
+                var plan = V112Golden.Obj(example.expected["afterScorePlan"]);
+                Assert.That(V112Golden.Differences(example.expected, plan, actual, config, true), Is.Empty, example.id);
+                int checkedFields = 0;
+                foreach (string name in example.expected.Keys.Where(k => k != "afterScorePlan").ToArray())
+                {
+                    var changed = new Dictionary<string, object>(example.expected, StringComparer.Ordinal); changed[name] = Perturb(example.expected[name]);
+                    Assert.That(V112Golden.Differences(changed, plan, actual, config, true).Count, Is.EqualTo(1), example.id + " " + name); checkedFields++;
+                }
+                foreach (string name in plan.Keys.ToArray())
+                {
+                    var changed = new Dictionary<string, object>(plan, StringComparer.Ordinal); changed[name] = Perturb(plan[name]);
+                    Assert.That(V112Golden.Differences(example.expected, changed, actual, config, true).Count, Is.EqualTo(1), example.id + " afterScorePlan." + name); checkedFields++;
+                }
+                Assert.That(checkedFields, Is.EqualTo(V112Golden.ExpectedFieldNames.Length - 1 + V112Golden.ExpectedPlanFieldNames.Length));
+            }
+        }
+        private static object Perturb(object value)
+        {
+            if (value == null) return "#";
+            if (value is string text) return text + "#";
+            if (value is long number) return number + 1;
+            if (value is bool flag) return !flag;
+            // A list gains one element: a copy of its first one, or a stray marker when it is empty.
+            var list = new List<object>((List<object>)value); list.Add(list.Count > 0 ? list[0] : "#"); return list;
+        }
+
+        // ---- the pure rule functions (RULES_DELTA v112 2, 4.2, 4.4, 4.6) ---------------------------------------
+
+        public static IEnumerable FunctionVectors()
+        {
+            foreach (string kind in V112Golden.FunctionKinds)
+                foreach (var vector in V112Golden.Functions[kind]) yield return new TestCaseData(kind, vector.id).SetName("GOLD112-FN-" + vector.id);
+        }
+
+        [TestCaseSource(nameof(FunctionVectors))]
+        public void GoldenV112_RuleFunctionMatchesTheIndependentReference(string kind, string id)
+        {
+            var vector = V112Golden.Vector(kind, id);
+            var differences = V112Golden.FunctionDifferences(vector, config);
+            Assert.That(differences, Is.Empty, kind + " " + id + " " + vector.description + "\n  " + string.Join("\n  ", differences));
+        }
+
+        [Test]
+        public void GoldenV112_RuleFunctionVectorsHaveUniqueIdsAndTheDocumentedFields()
+        {
+            var prefixes = new Dictionary<string, string> { ["windowCandidates"] = "WC-", ["handDisableCandidates"] = "HD-", ["submissionDiceLimit"] = "SL-", ["rollToll"] = "RT-" };
+            var floors = new Dictionary<string, int> { ["windowCandidates"] = 20, ["handDisableCandidates"] = 9, ["submissionDiceLimit"] = 12, ["rollToll"] = 12 };
+            foreach (string kind in V112Golden.FunctionKinds)
+            {
+                var vectors = V112Golden.Functions[kind];
+                Assert.That(vectors.Length, Is.GreaterThanOrEqualTo(floors[kind]), kind);
+                Assert.That(vectors.Select(v => v.id).Distinct().Count(), Is.EqualTo(vectors.Length), kind + " ids");
+                Assert.That(vectors.All(v => v.id.StartsWith(prefixes[kind], StringComparison.Ordinal)), Is.True, kind + " id prefix");
+                foreach (var vector in vectors)
+                {
+                    CollectionAssert.AreEquivalent(V112Golden.FunctionCompared[kind].Concat(V112Golden.FunctionNotCompared[kind]), vector.expected.Keys, vector.id + " expected fields");
+                    CollectionAssert.AreEquivalent(V112Golden.FunctionInputs[kind], vector.input.Keys, vector.id + " input fields");
+                }
+            }
+        }
+
+        // The function comparison must notice a changed value in every compared field.
+        [Test]
+        public void GoldenV112_RuleFunctionComparisonNoticesAChangedValueInEveryComparedField()
+        {
+            int checkedFields = 0;
+            foreach (string kind in V112Golden.FunctionKinds)
+            {
+                // A vector where every compared field has a value (the limit vectors with a requested count, a drawing hand).
+                var vector = V112Golden.Functions[kind].First(v => V112Golden.FunctionCompared[kind].All(k => v.expected[k] != null) && !(kind == "handDisableCandidates" && V112Golden.List(v.expected["handDisabledIds"]).Count == 0));
+                Assert.That(V112Golden.FunctionDifferences(vector, config), Is.Empty, vector.id);
+                foreach (string name in V112Golden.FunctionCompared[kind])
+                {
+                    var changed = new Dictionary<string, object>(vector.expected, StringComparer.Ordinal); changed[name] = Perturb(vector.expected[name]);
+                    Assert.That(V112Golden.FunctionDifferences(vector, config, changed).Count, Is.EqualTo(1), vector.id + " " + name); checkedFields++;
+                }
+                var unknown = new Dictionary<string, object>(vector.expected, StringComparer.Ordinal); unknown["newField"] = 1L;
+                Assert.That(V112Golden.FunctionDifferences(vector, config, unknown).Any(d => d.StartsWith("newField:", StringComparison.Ordinal)), Is.True, vector.id);
+            }
+            Assert.That(checkedFields, Is.EqualTo(V112Golden.FunctionCompared.Values.Sum(v => v.Length)));
+        }
+    }
+}
