@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DiceCraft.Core;
@@ -26,11 +27,16 @@ namespace DiceCraft.Tests
             string[] plan = session.State.cycles.Select(c => c.modifierId + "/" + c.lootKind).ToArray();
             var scene = session.ExportDebugScene(); scene.gold = 12; scene.target = "1"; scene.capacityOverride = 5; scene.stageIndex = 2; scene.modifierId = "B25";
             scene.controllers = new[] { "C50", "C46", "C117", "C124", "C111", "C133" }.Select((id, i) => Card(id, i + 1)).ToList(); scene.controllerSlotPurchases = 1;
+            // p1.1.2 (RULES_DELTA 4.4, 7.1): B25 disables cards per hand; the debug scene gives this hand's list itself (a
+            // debug run may name more than `amount` cards), and the stage list stays empty.
+            scene.handDisabledControllerIds = new List<string> { "ITEM_00001", "ITEM_00002" };
             Do(session, CommandKind.ApplyDebugScene, c => c.debugScene = scene);
-            Assert.That(session.State.stage.modifierId, Is.EqualTo("B25")); Assert.That(session.State.stage.disabledControllerIds.Length, Is.EqualTo(2));
+            Assert.That(session.State.stage.modifierId, Is.EqualTo("B25")); Assert.That(session.State.stage.disabledControllerIds, Is.Empty);
+            Assert.That(session.State.hand.disabledControllerIds, Is.EqualTo(new[] { "ITEM_00001", "ITEM_00002" }));
             session = Reopen(session, path);
             Assert.That(session.State.cycles.Select(c => c.modifierId + "/" + c.lootKind), Is.EqualTo(plan), "The cycle plan is part of the save.");
             Assert.That(session.CurrentModifierId, Is.EqualTo("B25"));
+            Assert.That(session.State.hand.disabledControllerIds, Is.EqualTo(new[] { "ITEM_00001", "ITEM_00002" }), "The hand's disabled cards are part of the save; loading draws nothing.");
             Do(session, CommandKind.Roll); Lock(session, "D001", "D002");
             session = Reopen(session, path);
             Do(session, CommandKind.Submit);

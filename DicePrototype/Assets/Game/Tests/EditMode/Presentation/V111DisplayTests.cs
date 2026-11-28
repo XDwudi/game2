@@ -104,11 +104,12 @@ namespace DiceCraft.Presentation.Tests
             // RULES_DELTA 13: "+2, +1.5, +0.5 expanded, total line x5"; section 2: A = 7 gives x8, 0 still shows x1.
             var b = new ScoreBreakdown { baseTotal = "20", totalHandMult100 = 300, redMult100 = 200, controllerMultiplierNumerator = "5", controllerMultiplierDenominator = "2", additiveTotal100 = 400,
                 additiveEntries = new[] { new AdditiveEntry { kind = "controller", abilityId = "C06", emitterId = "c1", stateOwnerId = "c1", amount100 = 200 }, new AdditiveEntry { kind = "enchantment", abilityId = "mult2", emitterId = "c1", stateOwnerId = "c1", amount100 = 150 }, new AdditiveEntry { kind = "gold", abilityId = "U06", dieIndex = 0, amount100 = 50 } },
-                globalFactors = new[] { new MultiplierFactor { emitterId = "BOSS", abilityId = "B01", numerator = "1", denominator = "2" } } };
+                // p1.1.2: the boss factor names a modifier that still halves a score (B26 慢热; B01 was retired).
+                globalFactors = new[] { new MultiplierFactor { emitterId = "BOSS", abilityId = "B26", numerator = "1", denominator = "2" } } };
             var all = ScoreFactors111.List(b); var line = all.Single(f => f.Key == "additive");
             Assert.That(line.Numerator, Is.EqualTo((BigInteger)5)); Assert.That(line.Denominator, Is.EqualTo(BigInteger.One)); Assert.That(line.Entries.Select(e => e.amount100), Is.EqualTo(new long[] { 200, 150, 50 }));
             Assert.That(ScoreFactors111.Product(all).ToString(), Is.EqualTo("750"), "20 x 3 x 2 x 5 x 2.5 x 0.5");
-            Assert.That(all.Last().Key, Is.EqualTo("boss")); Assert.That(all.Last().SourceId, Is.EqualTo("B01"));
+            Assert.That(all.Last().Key, Is.EqualTo("boss")); Assert.That(all.Last().SourceId, Is.EqualTo("B26"));
             Assert.That(ScoreFactors111.Multiplier(b, false).ToString(), Is.EqualTo("75")); Assert.That(ScoreFactors111.Multiplier(b, true).ToString(), Is.EqualTo("75/2"));
             b.additiveTotal100 = 0; b.additiveEntries = Array.Empty<AdditiveEntry>();
             Assert.That(ScoreFactors111.List(b).Single(f => f.Key == "additive").IsIdentity, Is.True, "A = 0 is still a line of x1");

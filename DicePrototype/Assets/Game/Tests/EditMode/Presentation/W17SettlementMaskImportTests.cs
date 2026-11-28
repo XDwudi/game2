@@ -19,7 +19,10 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(app.defaultBossEmblems15.Select(sprite=>sprite.name),Is.EquivalentTo(names.Select(name=>"emblem_"+name)));
                 var config=JsonUtility.FromJson<DiceCraft.Core.GameConfig>(DiceCraft.Core.GameConfig.PrepareJsonForUnity(
                     System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,"Game/Data/P0Config.json"))));
-                Assert.That(config.bossModifiers.Length,Is.EqualTo(39));
+                // p1.1.2 (RULES_DELTA 3): 31 modifiers; B40 uses the seal family, the nine retired ids left the map.
+                Assert.That(config.bossModifiers.Length,Is.EqualTo(31));
+                foreach(string removed in config.removedBossModifierIds)Assert.That(GameApp.BossEmblemFamily15(removed,1),Is.Null,removed);
+                Assert.That(GameApp.BossEmblemFamily15("B40",config.Modifier("B40").tier),Is.EqualTo("seal"));
                 foreach(var modifier in config.bossModifiers)
                 {
                     string family=GameApp.BossEmblemFamily15(modifier.id,modifier.tier);

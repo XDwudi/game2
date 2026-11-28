@@ -215,6 +215,8 @@ namespace DiceCraft.Tests
                     yield return W11Settle();
                     var card = FindActive<RectTransform>("Dialog").Find("CycleCard2");
                     ReadAppendix(run, def.id, "short", card, "ModifierText", def.shortText);
+                    // p1.1.2 (RULES_DELTA 8, W7 U1): every boss card of the chapter intel prints its hint whole.
+                    ReadAppendix(run, def.id, "hint", card, "ModifierHint", "应对：" + def.hint);
                     if (!string.IsNullOrEmpty(def.details))
                     {
                         var hit = NodeAppendix(card, "ModifierDetails16");

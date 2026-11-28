@@ -121,7 +121,8 @@ namespace DiceCraft.Tests
                         Func<Image,Vector4> band=i=>ringPixels/(i.pixelsPerUnit*i.pixelsPerUnitMultiplier);
                         var inside=(Rect)Call("StageCardInside11",card,!lifted,area.width,area.height,edge,band);
                         var group=new HashSet<float>();
-                        foreach(string tier in new[]{"一档","二档","三档","终局"})
+                        // p1.1.2 (RULES_DELTA 2, W7 U1): the tier words of the stage card's heading.
+                        foreach(string tier in new[]{"开胃","考验","难关","终局"})
                         {
                             var section=(TextMeshProUGUI)Call("StageCardHeading11",header,(lifted?"减益已解除 · ":"首领减益 · ")+tier,inner,h,large,Color.black);
                             var row=(Vector2)Call("BossRewardRow11",section,inside,inner);
@@ -177,12 +178,14 @@ namespace DiceCraft.Tests
             foreach (var c in config.consumables) entries.Add(c.id, c.shortText);
             foreach (var c in config.services) entries.Add(c.id, c.shortText);
             foreach (var c in config.diceUpgrades) entries.Add(c.id, c.shortText);
-            Assert.That(config.bossModifiers.Length,Is.EqualTo(39));
+            // p1.1.2 (RULES_DELTA 3): 31 boss modifiers (was 39), each with a hint ("应对：…") on the stage-select card.
+            Assert.That(config.bossModifiers.Length,Is.EqualTo(31));
             Assert.That(config.lootKinds.Length,Is.EqualTo(6));
             foreach (var c in config.bossModifiers) entries.Add(c.id, c.shortText);
             foreach (var c in config.lootKinds) entries.Add(c.id, c.shortText);
             // p1.1.1 (W7a; RULES_DELTA 1): 185 content items (150 cards, 13 items, 11 services, 11 face upgrades), was 184.
-            Assert.That(entries.Count, Is.EqualTo(config.activeContentCount + 39 + 6)); Assert.That(config.activeContentCount, Is.EqualTo(185));
+            Assert.That(entries.Count, Is.EqualTo(config.activeContentCount + 31 + 6)); Assert.That(config.activeContentCount, Is.EqualTo(185));
+            foreach (var c in config.bossModifiers) entries.Add(V21WrapMatrix.HintPrefix + c.id, "应对：" + c.hint);
             for (int i = 0; i < V21WrapMatrix.FaceLines.Length; i++) entries.Add("F" + i, V21WrapMatrix.FaceLines[i]);
 
             var atlas = AssetDatabase.LoadMainAssetAtPath("Assets/Game/Fonts/DiceChinese.asset");
@@ -267,7 +270,7 @@ namespace DiceCraft.Tests
                     string key=frame.theme+"/"+variant+percent+"/"+id;
                     if(!measured.Contains(key))problems.Add("Missing measured layout "+key);
                 }
-                foreach(var boss in config.bossModifiers){Require("stage",boss.id);Require("stage-select",boss.id);}
+                foreach(var boss in config.bossModifiers){Require("stage",boss.id);Require("stage-select",boss.id);Require("stage-select-hint",V21WrapMatrix.HintPrefix+boss.id);}
                 foreach(var loot in config.lootKinds)
                 {
                     foreach(string variant in new[]{"stage","stage-select","claim","settlement"})Require(variant,loot.id);

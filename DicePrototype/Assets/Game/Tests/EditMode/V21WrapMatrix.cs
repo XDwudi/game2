@@ -53,8 +53,24 @@ namespace DiceCraft.Tests
             public float width, font, art;
             public int cap;
         }
+        /// <summary>p1.1.2 (W7 U1): the key prefix of a boss modifier's hint line ("应对：…"), measured on the stage cards only.</summary>
+        public const string HintPrefix = "H:";
+
         public static IEnumerable<Row> Cases(LineBreak21 breaker, Func<char, float> advanceEm, Frame frame, string id, string text, Func<float,bool,float[]> rewardWidths, string lootName = null)
         {
+            if (id.StartsWith(HintPrefix, StringComparison.Ordinal))
+            {
+                // The hint is a paragraph of the stage-select and chapter-intel boss card (GameApp.BossStage16), 424 units wide,
+                // at the 19.5-unit body size times the text scale.
+                foreach (float scale in new[] { 1f, 1.5f })
+                {
+                    var row = new Row { theme = frame.theme, scenario = "stage-select-hint" + Percent(scale), id = id, text = text, width = 424, font = 19.5f * scale, cap = 2,
+                        lines = breaker.Wrap(text, 424 / (19.5f * scale), 2, advanceEm, true) };
+                    if (row.lines == null) { row.cap = int.MaxValue; row.lines = breaker.Wrap(text, 424 / (19.5f * scale), int.MaxValue, advanceEm); }
+                    yield return row;
+                }
+                yield break;
+            }
             bool controller = id.StartsWith("C", StringComparison.Ordinal);
             bool info = id.StartsWith("B", StringComparison.Ordinal) || id.StartsWith("L", StringComparison.Ordinal);
             Row Result(string name, float width, float font, int cap, string value = null, bool balanced = false) => new Row {

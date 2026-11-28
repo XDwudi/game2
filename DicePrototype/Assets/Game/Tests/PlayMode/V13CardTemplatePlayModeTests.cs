@@ -83,7 +83,7 @@ namespace DiceCraft.Tests
         /// texts complete in the Shop and Table sizes; body text and value badges at least 19.5 units (AX-03); no text over
         /// another, over the enchantment badge or (the value badge aside) over the picture; the value chip clear of the
         /// enchantment badge; rarity as frame colour and gem shape, goods with a Ghost frame, no gem and their category; a
-        /// disabled card dimmed with 本关失效; price buttons in the second-level style, usable only when nothing stops a buy.</summary>
+        /// disabled card dimmed with 本手失效 (p1.1.2); price buttons in the second-level style, usable only when nothing stops a buy.</summary>
         private void W13GalleryChecks(RectTransform root,int page,string scope,List<string> report,List<string> failures)
         {
             Canvas.ForceUpdateCanvases();
@@ -150,7 +150,8 @@ namespace DiceCraft.Tests
                         if(gem==null||!gem.gameObject.activeSelf||gem.sprite==null||gem.sprite.name!="ui_gem_"+W13RarityKeys[rarity])failures.Add(at+": gem "+(gem!=null&&gem.sprite!=null?gem.sprite.name:"missing")+" for "+W13RarityKeys[rarity]);
                         if(ring!=null&&!W13SameColour(ring.color,expected))failures.Add(at+": frame #"+ColorUtility.ToHtmlStringRGB(ring.color)+" for "+W13RarityKeys[rarity]+(disabled?" (dimmed)":""));
                         var face=(Image)card.GetComponent<Button>().targetGraphic;
-                        if(disabled&&(face.color.r>.63f||card.Find("State")?.GetComponent<TextMeshProUGUI>().text!="本关失效"))failures.Add(at+": a disabled card is not dimmed with 本关失效");
+                        // p1.1.2 (W7 U2): the gallery's disabled cards read 本手失效 (DisableRandomPerHand), in the same warning style.
+                        if(disabled&&(face.color.r>.63f||card.Find("State")?.GetComponent<TextMeshProUGUI>().text!="本手失效"))failures.Add(at+": a disabled card is not dimmed with 本手失效");
                         if(!disabled&&face.color!=Color.white)failures.Add(at+": an enabled card is dimmed");
                     }
                     else if(!card.name.StartsWith("GalleryIcon13_",StringComparison.Ordinal))failures.Add(at+": unexpected gallery card name");
@@ -258,11 +259,12 @@ namespace DiceCraft.Tests
             return Math.Sqrt(Math.Pow(dl/sl,2)+Math.Pow(dc/sc,2)+Math.Pow(dH/sh,2)+rt*(dc/sc)*(dH/sh));
         }
         private static double W13DeltaE00(Color x,Color y){W13Lab(x,out var l1,out var a1,out var b1);W13Lab(y,out var l2,out var a2,out var b2);return W13DeltaE00(l1,a1,b1,l2,a2,b2);}
-        private static readonly string[] W13Warnings={"本关失效","首领关将失效","将被祭坛摧毁","右邻失效"};
+        // p1.1.2 (W7 U2, U3): 本手失效 joins the warnings; 首领关将失效 is no longer shown anywhere.
+        private static readonly string[] W13Warnings={"本手失效","本关失效","将被祭坛摧毁","右邻失效"};
 
         /// <summary>
         /// THEME_SPEC §2 valueBadge (W13 review): in every style a value badge (×1.5, +12, 本手可用) and a warning badge
-        /// (本关失效, 首领关将失效) are told apart at a glance. Measured as drawn on the gallery's Table page: the chip fill under
+        /// (本手失效, 右邻失效) are told apart at a glance. Measured as drawn on the gallery's Table page: the chip fill under
         /// each badge label on a capture with the labels hidden (so after any LabelOn11 deepening). Between the value fill
         /// and the warning fill: CIEDE2000 at least 20 and luminance contrast at least 1.5:1; each label on its own chip at
         /// least 4.5:1.
@@ -390,7 +392,7 @@ namespace DiceCraft.Tests
                         W11Apply(W11Scene(W11Cards7,new[]{6,6,5,3,1,4,2,6,5,1},"bbrbrbbrbb",3,true,items:3,capacity:8));
                         yield return W11Settle();yield return W13Capture(tag+"-f-ten-dice-seven-cards");
                         if(percent!=100)continue;
-                        // (c) boss stage at the start of a hand (stage 9, 徒手): the disabled cards read 本关失效.
+                        // (c) boss stage at the start of a hand (stage 9, 徒手); p1.1.2: a card off for the hand would read 本手失效.
                         W11Apply(W11Scene(new[]{"C39","C139","C34","C56","C08"},new[]{1,2,3,4,5},"bbrbb",0,false,stageIndex:8,modifier:"B02",target:"13500",score:"0",items:2));
                         yield return W11Settle();yield return W13Capture(tag+"-c-boss-hand-start");
                         // (b3) mid-scoring, held on the total: the trigger badges over the cards.

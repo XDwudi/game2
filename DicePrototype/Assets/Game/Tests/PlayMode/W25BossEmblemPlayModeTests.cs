@@ -16,7 +16,8 @@ namespace DiceCraft.Tests
         public IEnumerator PLAY_V25_InstalledBossEmblemsOnFourRealScreens()
         {
             string[] themes = { "default", "swiss", "sancai", "comic", "deco", "glass" };
-            var cases = new[] { ("B05", "seal"), ("B27", "constraint"), ("B08", "multiplier"),
+            // p1.1.2 (RULES_DELTA 3.5): B08 禁顺 was retired; B24 削级 speaks for the multiplier family.
+            var cases = new[] { ("B05", "seal"), ("B27", "constraint"), ("B24", "multiplier"),
                 ("B25", "cards"), ("B12", "economy"), ("B11", "target"), ("B38", "final") };
             var logs = new List<string>();
             void OnLog(string message, string trace, LogType type)

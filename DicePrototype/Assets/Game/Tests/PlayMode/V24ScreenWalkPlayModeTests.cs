@@ -398,7 +398,10 @@ namespace DiceCraft.Tests
                 Equip09(shop,goat?new[]{"C100","C13","C131","C50","C46"}:new[]{"C100","C13","C50","C46"});
                 yield return W14Load(shop);Click("LeaveShop");yield return WaitForIdle();
                 string warnings=InformationText07("ControllerOrderWarning");
-                Assert.That(warnings,Does.Contain("祭坛").And.Contain(goat?"替罪羊":"失效"));
+                // p1.1.2 (RULES_DELTA 3.5, W7 U3): B25 disables one card per hand at random, so the entry notes announce no
+                // disable and give no reorder hint; the altar's warning stays.
+                Assert.That(warnings,Does.Contain("祭坛"));
+                if(goat)Assert.That(warnings,Does.Contain("替罪羊"));else Assert.That(warnings,Does.Not.Contain("失效"));
                 yield return visit(goat?"select-boss-goat":"select-boss-disabled",W14Main);
             }
             yield return W14Load(W14ShopFixture(false));yield return visit("shop-common",W14Main);

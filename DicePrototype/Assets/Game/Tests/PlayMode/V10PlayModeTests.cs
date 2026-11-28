@@ -112,7 +112,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V10_EveryBossModifierReadoutIsUncoveredAndFitsItsBoxDuringAStage()
         {
-            // Explicit debug scenes: the same hand screen under each of the 39 modifiers. This only checks the readout
+            // Explicit debug scenes: the same hand screen under each of the 31 modifiers (p1.1.2). This only checks the readout
             // (position, not covered by the left-column buttons, description not cut); the rules are tested elsewhere.
             Art07Fixtures.Apply(app, Art07FixtureKind.G147); yield return WaitForIdle();
             foreach (var modifier in app.Config.bossModifiers)
@@ -138,13 +138,18 @@ namespace DiceCraft.Tests
             yield return LoadBoundaryFixture(session.State); ResumeBoundaryFixture(); yield return WaitForIdle();
             Assert.That(app.Session.State.phase, Is.EqualTo("StagePreview")); Assert.That(app.Session.State.stage.modifierId, Is.EqualTo("B25"));
             Assert.That(FindActive<Transform>("CycleCard2").Find("CurrentCycleCard"), Is.Not.Null);
-            Assert.That(Text10("ControllerOrderWarning"), Does.Contain("失效").And.Contain(app.Config.Controller("C50").displayName).And.Contain(app.Config.Controller("C46").displayName));
-            Assert.That(CardState09("C50"), Is.EqualTo("首领关将失效")); Assert.That(CardState09("C13"), Is.Not.EqualTo("首领关将失效"));
+            // p1.1.2 (RULES_DELTA 3.5, 4.4): no modifier disables cards by their place, so nothing is announced before the
+            // boss stage and no card reads 首领关将失效 (W7 U3).
+            Assert.That(Text10("ControllerOrderWarning"), Does.Not.Contain("失效"));
+            foreach (string id in new[] { "C50", "C46", "C13" }) Assert.That(CardState09(id), Is.Not.EqualTo("首领关将失效").And.Not.EqualTo("本手失效"), id);
             Click("StartStage"); yield return WaitForIdle();
             var state = app.Session.State;
-            Assert.That(state.stage.disabledControllerIds.Length, Is.EqualTo(2));
+            // B25 缴械 draws one card of the row for the first hand from the effect stream (W7 U2: 本手失效 on that card only).
+            Assert.That(state.stage.disabledControllerIds, Is.Empty);
+            Assert.That(state.hand.disabledControllerIds.Length, Is.EqualTo(1));
+            string off = state.hand.disabledControllerIds[0], offCard = state.controllers.Single(c => c.instanceId == off).definitionId;
             Assert.That(Text10("BossModifierName"), Does.Contain(app.Config.Modifier("B25").displayName)); Assert.That(Text10("BossModifierText"), Is.EqualTo(app.Config.Modifier("B25").shortText));
-            Assert.That(CardState09("C50"), Is.EqualTo("本关失效")); Assert.That(CardState09("C46"), Is.EqualTo("本关失效"));
+            foreach (string id in new[] { "C50", "C46", "C13" }) Assert.That(CardState09(id), id == offCard ? Is.EqualTo("本手失效") : Is.Not.EqualTo("本手失效"), id + " (off: " + offCard + ")");
             Assert.That(Text10("Chapter"), Does.Contain("首领关"));
             double entryDeadline = Time.realtimeSinceStartupAsDouble + 3;
             while (app.BossEntryPlaying15 && Time.realtimeSinceStartupAsDouble < entryDeadline) yield return null;
@@ -153,9 +158,14 @@ namespace DiceCraft.Tests
             yield return PlayFiveRedFours10();
             // After the first hand the previous-hand button exists and the qualified header is drawn: the readout must still be there, uncovered.
             Assert.That(HasActive("PreviousSubmission"), Is.True); AssertBossReadoutVisible10("B25");
-            // C50 (+20) and C46 (x2) are disabled; two rolls are left unused (+3 each): (20 + 6) x 12 x 2 x 5.
-            // p1.1.1 (RULES_DELTA 2, 3): (20 + 6) x five of a kind 12 x red group (5) 4.5 x (1 + all red 0.5) = 2106 (was 3120).
-            Assert.That(app.Session.State.lastSubmission.breakdown.score, Is.EqualTo("2106")); Assert.That(app.Session.State.stage.qualified, Is.True);
+            var scored = app.Session.State.lastSubmission;
+            Assert.That(scored.snapshot.disabledControllerIds, Is.EqualTo(new[] { off }), "The submission froze the card that was off for its hand.");
+            Assert.That(scored.breakdown.triggeredSourceIds, Does.Not.Contain(off));
+            // Two rolls are left unused (+3 each); five red fours: base 20 + 6, five of a kind x12, red group (5) x4.5, all red
+            // +0.5. C50 adds 30 to the base, C46 +2 to the bonus, C13 nothing (no odd pip); the one card off adds nothing:
+            // C13 off (20 + 6 + 30) x 12 x 4.5 x 3.5 = 10584, C50 off 26 x 12 x 4.5 x 3.5 = 4914, C46 off 56 x 12 x 4.5 x 1.5 = 4536.
+            string expected = offCard == "C13" ? "10584" : offCard == "C50" ? "4914" : "4536";
+            Assert.That(scored.breakdown.score, Is.EqualTo(expected), offCard + " is off"); Assert.That(app.Session.State.stage.qualified, Is.True);
             var end = app.Send(new SessionCommand { kind = CommandKind.EndStage }); Assert.That(end.accepted, Is.True, end.error); yield return WaitForIdle();
             if (app.SettlementRevealPlaying07) Click("SkipSettlementReveal07");
             Assert.That(Text10("LootName15"), Is.EqualTo(app.Config.Loot("L1").displayName));
@@ -188,14 +198,16 @@ namespace DiceCraft.Tests
         {
             // Normal-slot checkpoints. The modifier is drawn by the real seed. Start, roll, lock, submit,
             // hover and settlement all run through the player's regular Bootstrap controls.
-            yield return CheckRewardHint11(5000, 2, "B04", false, new[] { "C133" }, false, 100);
-            yield return CheckRewardHint11(5000, 2, "B04", false, new[] { "C95", "C133", "C01" }, false, 150);
+            // p1.1.2 (RULES_DELTA 3.5): B04 白干 (no stage reward) and B03 苛税 (a tax per die) were retired, so no modifier
+            // changes the reward hint any more; the boss cases use B02 徒手 (破咒符 stays usable under it) and B12 过路费,
+            // which no longer takes gold on entry.
+            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C133" }, false, 100);
+            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C95", "C133", "C01" }, false, 150);
             yield return CheckRewardHint11(5000, 0, "", false, new[] { "C95", "C133" }, false, 150);
             yield return CheckRewardHint11(5000, 1, "", true, new[] { "C133" }, false, 150);
-            yield return CheckRewardHint11(5007, 2, "B03", false, new[] { "C133" }, false, 100);
             yield return CheckRewardHint11(5006, 5, "B12", false, new[] { "C133" }, false, 100);
-            yield return CheckRewardHint11(5000, 2, "B04", false, new[] { "C95" }, true, 150);
-            yield return CheckRewardHint11(5000, 2, "B04", false, new[] { "C131" }, false, 150);
+            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C95" }, true, 150);
+            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C131" }, false, 150);
         }
 
         private IEnumerator CheckRewardHint11(uint seed, int index, string modifier, bool risk, string[] cards, bool dispel, int font)
@@ -227,41 +239,35 @@ namespace DiceCraft.Tests
             if(risk)Click("Risk");
             Click("StartStage");yield return WaitForIdle();
             string normal="达标后结束：过关奖励 +"+(risk?def.riskReward:def.normalReward)+" 金币，剩下的每次提交 +"+app.Config.goldPerUnusedSubmission;
-            const string voided="本关不发过关奖励和剩余提交奖励。";
-            bool suppressed=modifier=="B04"&&!cards.Contains("C131");
-            Assert.That(Text10("GoalReward11"),Is.EqualTo(suppressed?voided:normal),context);
+            Assert.That(Text10("GoalReward11"),Is.EqualTo(normal),context);
             W11GlyphCheck(FindActive<TextMeshProUGUI>("GoalReward11"),context);
-            if(suppressed)
-                Assert.That(Text10("BossModifierText").Replace("\n",""),Is.EqualTo(app.Config.Modifier("B04").shortText),context);
             if(modifier=="B12")
             {
-                Assert.That(app.Session.State.gold,Is.EqualTo(20),context);
-                yield break; // The entry tax changes the wallet; the unqualified forecast still quotes normal rewards.
+                // p1.1.2 (RULES_DELTA 4.2): the toll is paid per roll from the second one on; entering takes no gold.
+                Assert.That(app.Session.State.gold,Is.EqualTo(40),context);
+                yield break; // Stage 6's target is out of reach for one hand of five fours; the entry is what this case checks.
             }
             if(dispel)
             {
                 Click("Item_"+item);Click("Use");yield return WaitForIdle();
                 Assert.That(app.Session.State.stage.modifierNullified,Is.True,context);
                 Assert.That(Text10("GoalReward11"),Is.EqualTo(normal),context);
-                suppressed=false;
             }
             if(cards.Contains("C131"))Assert.That(app.Session.State.stage.modifierNullified,Is.True,context);
 
             Click("Roll");app.SkipVisual();yield return WaitForIdle();
             foreach(var die in app.Session.State.dice)ClickDie(die.dieId);
             Click("Confirm");app.SkipVisual();yield return WaitForIdle();
-            Assert.That(Text10("GoalReward11"),Is.EqualTo(suppressed?voided:normal),context+" selecting");
-            if(suppressed&&font==150)yield return W11Capture("reward-copy-B04-selecting-150");
+            Assert.That(Text10("GoalReward11"),Is.EqualTo(normal),context+" selecting");
             Click("Submit");app.SkipVisual();yield return WaitForIdle();
             Assert.That(app.Session.State.stage.qualified,Is.True,context);
-            if(modifier=="B03")Assert.That(app.Session.State.gold,Is.EqualTo(40-s.dice.Count),context);
             var receipt=app.Session.PreviewStageSettlement();
             long salary=cards.Contains("C95")?app.Config.Controller("C95").parameters.goldPerStage:0;
             var hunter=app.Config.Controller("C133").parameters;
             long bounty=cards.Contains("C133")?(def.stageKind=="boss"?hunter.goldPerBoss:risk?hunter.goldPerPressure:0):0;
-            Assert.That(receipt.rewardVoided,Is.EqualTo(suppressed),context);
-            Assert.That(receipt.baseReward,Is.EqualTo(suppressed?0:risk?def.riskReward:def.normalReward),context);
-            Assert.That(receipt.unusedSubmissionReward,Is.EqualTo(suppressed?0:receipt.remainingSubmissions*app.Config.goldPerUnusedSubmission),context);
+            Assert.That(receipt.rewardVoided,Is.False,context);
+            Assert.That(receipt.baseReward,Is.EqualTo(risk?def.riskReward:def.normalReward),context);
+            Assert.That(receipt.unusedSubmissionReward,Is.EqualTo(receipt.remainingSubmissions*app.Config.goldPerUnusedSubmission),context);
             Assert.That(receipt.interest,Is.Positive,context);
             Assert.That(receipt.controllerIncome,Is.EqualTo(salary+bounty),context);
             Assert.That(receipt.bountyIncome,Is.EqualTo(bounty),context);
@@ -292,7 +298,6 @@ namespace DiceCraft.Tests
             W11GlyphCheck(body,context);
             Assert.That(V06ScreenRect(title.rectTransform).yMin,Is.GreaterThan(V06ScreenRect(body.rectTransform).yMax),context+" title clears body");
             Assert.That(V06ScreenRect(body.rectTransform).yMin,Is.GreaterThan(bounds.yMin),context+" body stays inside paper");
-            if(suppressed&&font==150)yield return W11Capture("reward-copy-B04-qualified-hover-150");
             hover.OnPointerExit(pointer);Click("EndStage");yield return WaitForIdle();
             if(app.SettlementRevealPlaying07)Click("SkipSettlementReveal07");
             Assert.That(app.Session.State.phase,Is.EqualTo("StageSettlement"),context);
@@ -327,15 +332,18 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V10_HandbookListsTheCycleRulesAndTheBossOfThisChapter()
         {
-            var fixture = NewBoundaryFixture("v10-handbook-fixture"); fixture.cycles[0].modifierId = "B07";
+            // p1.1.2 (RULES_DELTA 3.5): B07 停滞 was retired; the chapter boss is B25 缴械, whose row carries its hint (W7 U1).
+            var fixture = NewBoundaryFixture("v10-handbook-fixture"); fixture.cycles[0].modifierId = "B25";
             var session = new GameSession(app.Config, new MemorySaveStore(), fixture); CoreShopStep(session, CommandKind.StartStage);
             yield return LoadBoundaryFixture(session.State); ResumeBoundaryFixture(); yield return WaitForIdle();
             Click("Handbook"); Click("HandbookRules09");
             Assert.That(Text10("Rule09Title1"), Is.EqualTo("成长值"), "The v0.9 rows stay first.");
             Assert.That(Text10("Rule09Title8"), Is.EqualTo("每章三关")); Assert.That(Text10("Rule09Body8"), Does.Contain("高压").And.Contain("首领"));
             Assert.That(Text10("Rule09Title10"), Is.EqualTo("封印"));
-            Assert.That(Text10("Rule09Title15"), Is.EqualTo("本章首领 · " + app.Config.Modifier("B07").displayName));
-            Assert.That(Text10("Rule09Body15"), Does.Contain(app.Config.Modifier("B07").shortText));
+            Assert.That(Text10("Rule09Title11"), Is.EqualTo("失效的卡牌"));
+            Assert.That(Text10("Rule09Body11"), Is.EqualTo("首领减益可以让一张卡牌本手失效：没有技能、附魔不触发，也不能被百变模仿复制；仍然占栏位，仍然计入控制欲和草根逆袭的张数。下一手重新抽。"));
+            Assert.That(Text10("Rule09Title15"), Is.EqualTo("本章首领 · " + app.Config.Modifier("B25").displayName));
+            Assert.That(Text10("Rule09Body15"), Does.Contain(app.Config.Modifier("B25").shortText).And.EndWith("\n应对：" + app.Config.Modifier("B25").hint));
             Click("CloseDialog");
         }
     }
