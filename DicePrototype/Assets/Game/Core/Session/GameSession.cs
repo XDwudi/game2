@@ -194,7 +194,13 @@ namespace DiceCraft.Core
         /// <summary>The boss modifier in force right now: only between StartStage and the end of settlement.</summary>
         private static string ActiveModifierId(RunState s) => InStage(s) && ModifierPending(s) ? s.stage.modifierId : null;
         private bool Fx(RunState s, string effect) => ControllerRules.ModifierHas(cfg, ActiveModifierId(s), effect);
-        private static string[] ActiveDisabled(RunState s) => InStage(s) ? s.stage.disabledControllerIds : Array.Empty<string>();
+        /// <summary>v1.1.2 (RULES_DELTA 4.4): the stage list, then the cards disabled for the current hand only.</summary>
+        private static string[] ActiveDisabled(RunState s)
+        {
+            if (!InStage(s)) return Array.Empty<string>();
+            var hand = s.hand?.disabledControllerIds ?? Array.Empty<string>();
+            return hand.Length == 0 ? s.stage.disabledControllerIds : s.stage.disabledControllerIds.Concat(hand.Where(id => !s.stage.disabledControllerIds.Contains(id))).ToArray();
+        }
         private StageRules ActiveRules(RunState s) => StageRules.For(cfg, ActiveModifierId(s), ActiveDisabled(s));
         /// <summary>
         /// The controllers that will enter the stage being previewed and the rules it will run under: after the altars
@@ -257,17 +263,28 @@ namespace DiceCraft.Core
             }
             s.stageRngState = rng.State;
         }
+        /// <summary>
+        /// v1.1.2 (RULES_DELTA 2): the candidates of a cycle. The final cycle takes the unused final modifiers. A regular
+        /// cycle takes the unused regular modifiers whose window contains it; with fewer than 3 the window test widens to
+        /// [c - d, c + d] for the smallest d that gives 3, and to every unused regular modifier if none does. Ordinal order.
+        /// </summary>
         private BossModifierDefinition[] ModifierPool(int cycle, IEnumerable<string> excluded)
         {
-            bool final = cycle == cfg.stages.Length / 3; var omit = new HashSet<string>(excluded ?? Array.Empty<string>(), StringComparer.Ordinal);
-            return cfg.bossModifiers.Where(m => (final ? m.tier == 4 : m.tier < 4 && m.minCycle <= cycle) && !omit.Contains(m.id)).OrderBy(m => m.id, StringComparer.Ordinal).ToArray();
+            int cycles = cfg.stages.Length / 3; var omit = new HashSet<string>(excluded ?? Array.Empty<string>(), StringComparer.Ordinal);
+            var unused = cfg.bossModifiers.Where(m => !omit.Contains(m.id) && (cycle == cycles ? m.minCycle == cycles : m.minCycle < cycles)).OrderBy(m => m.id, StringComparer.Ordinal).ToArray();
+            if (cycle == cycles) return unused;
+            for (int d = 0; d < cycles - 1; d++)
+            {
+                var pool = unused.Where(m => m.minCycle <= cycle + d && m.maxCycle >= cycle - d).ToArray();
+                if (pool.Length >= 3) return pool;
+            }
+            return unused;
         }
         private string DrawModifier(RunState s, GameRng rng, int cycle, IEnumerable<string> excluded)
         {
+            // v1.1.2: every candidate has the same weight; one ticket picks its index.
             var pool = ModifierPool(cycle, excluded); Check(pool.Length > 0, "没有可用的首领减益。");
-            Func<BossModifierDefinition, int> weight = m => m.tier == 4 ? 1 : m.tier;
-            var trace = DrawRaw(s, rng, "stage", "BossModifier", "CYCLE_" + cycle, pool.Sum(weight)); int draw = trace.rawTicket; string picked = pool[0].id;
-            foreach (var m in pool) { draw -= weight(m); if (draw < 0) { picked = m.id; break; } }
+            var trace = DrawRaw(s, rng, "stage", "BossModifier", "CYCLE_" + cycle, pool.Length); string picked = pool[trace.rawTicket].id;
             trace.rawValue = trace.appliedValue = picked; return picked;
         }
         /// <summary>v1.0 read-only view of the three stages of the cycle that contains the next stage to play.</summary>
@@ -385,15 +402,12 @@ namespace DiceCraft.Core
             s.stage.controllerOrderSnapshot = s.controllers.Select(c => c.instanceId).ToArray();
             s.stage.mimicBindings = ControllerRules.FreezeBindings(s.controllers.ToArray());
             s.stage.started = true;
-            // v1.1.1 section 10: the disabled list (B25, B29, B37) is frozen here from the actual card row, after the
-            // altars and the scapegoat and before any other stage-start ability. The rules layer is its only author.
+            // v1.1.1 section 10: the stage disabled list is frozen here from the actual card row, after the altars and
+            // the scapegoat and before any other stage-start ability. The rules layer is its only author. v1.1.2: no
+            // modifier fills it any more (RULES_DELTA 3.5); DisableRandomPerHand draws per hand in StartHand.
             s.stage.disabledControllerIds = ControllerRules.DisabledBy(s.controllers, cfg, ActiveModifierId(s));
             foreach (string id in s.stage.disabledControllerIds) s.lastEffects.Add(new EffectRecord { kind = "ControllerDisabled", sourceId = s.stage.modifierId, detail = id });
-            if (Fx(s, "LoseHalfGold"))
-            {
-                long before = s.gold; s.gold = checked(before - before / 2);
-                s.lastEffects.Add(new EffectRecord { kind = "GoldLost", sourceId = s.stage.modifierId, oldValue = before, newValue = s.gold });
-            }
+            s.stage.lastSubmittedDiceCount = 0;
             ApplyStageStartControllers(s);
             var rules = ActiveRules(s);
             s.stage.submissionBonusSourceIds = rules.silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "submit1" && !rules.disabledIds.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
@@ -450,18 +464,56 @@ namespace DiceCraft.Core
             return ControllerRules.RollBudget(s.controllers, cfg, s.stage == null ? 0 : s.stage.stageRollBonus, ActiveBindings(s), ActiveRules(s));
         }
 
-        private void StartHand(RunState s)
+        /// <param name="presetHandDisabled">A debug scene gives the per-hand list itself; applying a scene never draws.</param>
+        private void StartHand(RunState s, string[] presetHandDisabled = null)
         {
-            s.hand = new HandState { handId = "H" + (s.nextHandSerial++).ToString("D4"), rollsRemaining = InitialRollBudget(s), rollBonusSourceIds = ActiveRules(s).silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "roll1" && !ActiveDisabled(s).Contains(c.instanceId)).Select(c => c.instanceId).ToArray() };
+            s.hand = new HandState { handId = "H" + (s.nextHandSerial++).ToString("D4") };
+            // v1.1.2 (RULES_DELTA 4.4): DisableRandomPerHand draws before the roll budget of the hand is computed. One
+            // effect-stream ticket per card drawn; no candidate, no ticket.
+            if (presetHandDisabled != null) s.hand.disabledControllerIds = (string[])presetHandDisabled.Clone();
+            else if (Fx(s, "DisableRandomPerHand"))
+            {
+                var candidates = ControllerRules.HandDisableCandidates(s.controllers, s.stage.disabledControllerIds).ToList(); var drawn = new List<string>();
+                var rng = new GameRng(s.effectRngState);
+                for (int i = 0; i < cfg.Modifier(s.stage.modifierId).amount && candidates.Count > 0; i++)
+                {
+                    var trace = DrawRaw(s, rng, "effect", "DisableRandom", s.hand.handId, candidates.Count); string id = candidates[trace.rawTicket];
+                    trace.rawValue = trace.appliedValue = id; candidates.RemoveAt(trace.rawTicket); drawn.Add(id);
+                    s.lastEffects.Add(new EffectRecord { kind = "ControllerDisabledForHand", sourceId = s.stage.modifierId, detail = id });
+                }
+                s.effectRngState = rng.State; s.hand.disabledControllerIds = drawn.ToArray();
+            }
+            s.hand.rollsRemaining = InitialRollBudget(s);
+            s.hand.rollBonusSourceIds = ActiveRules(s).silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "roll1" && !ActiveDisabled(s).Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
             foreach (var die in s.dice.OrderBy(x => x.createdSerial)) s.hand.currentResults.Add(new DieHandState { dieId = die.dieId });
             s.phase = "HandReady";
         }
+
+        // ---- v1.1.2 quotes (RULES_DELTA 4.2, 4.6, 7.3) ----
+        /// <summary>The most dice the current submission may hold: the capacity, or one less than the last valid
+        /// submission of the stage under ShrinkingSubmissions (never below 1).</summary>
+        private int SubmissionDiceLimit(RunState s)
+        {
+            int capacity = s.stage.capacity; int last = s.stage.lastSubmittedDiceCount;
+            if (!Fx(s, "ShrinkingSubmissions") || last == 0) return capacity;
+            return Math.Min(capacity, Math.Max(1, last - 1));
+        }
+        /// <summary>The gold the next roll of this hand costs under TollPerRoll: 0 for the first roll of a hand.</summary>
+        private int RollToll(RunState s) => Fx(s, "TollPerRoll") && s.hand != null && s.hand.rollsUsed >= 1 ? cfg.Modifier(s.stage.modifierId).amount : 0;
+        public int MaxDiceThisSubmission { get { lock (gate) return state == null || state.stage == null ? cfg.initialSubmitCapacity : InStage(state) ? SubmissionDiceLimit(state) : EffectiveCapacity; } }
+        public int NextRollToll { get { lock (gate) return state == null || !InStage(state) ? 0 : RollToll(state); } }
+        public int SubmissionDiceLimitIn(RunState view) { lock (gate) return view == null || view.stage == null || !InStage(view) ? cfg.initialSubmitCapacity : SubmissionDiceLimit(view); }
+        public int RollTollIn(RunState view) { lock (gate) return view == null || !InStage(view) ? 0 : RollToll(view); }
+        public const string ShrinkingRefused = "首领减益“独木桥”：这一次最多交 {0} 颗。";
+        public const string TollRefused = "首领减益“过路费”：金币不足 {0}，不能再投。";
 
         private void ConfirmLocks(RunState s)
         {
             RequirePhase(s, "Selecting");
             Check(pending.Count > 0, "先点选要锁定的骰子。");
             Check(s.hand.orderedLockedIds.Count + pending.Count <= s.stage.capacity, "提交栏放不下这么多，请少选几颗。");
+            int limit = SubmissionDiceLimit(s);
+            Check(s.hand.orderedLockedIds.Count + pending.Count <= limit, string.Format(ShrinkingRefused, limit));
             foreach (string id in pending)
             {
                 var r = s.hand.currentResults.FirstOrDefault(x => x.dieId == id);
@@ -562,6 +614,14 @@ namespace DiceCraft.Core
             Check(s.hand.rollsRemaining > 0, "本手不能再掷了。");
             var unlocked = s.dice.Where(x => !s.hand.orderedLockedIds.Contains(x.dieId)).OrderBy(x => x.createdSerial).ToArray();
             Check(unlocked.Length > 0, "骰子都锁定了，没有可掷的骰子。");
+            // v1.1.2 (RULES_DELTA 4.2): every roll after the first of a hand costs the toll first; without it, nothing happens.
+            int toll = RollToll(s);
+            Check(s.gold >= toll, string.Format(TollRefused, toll));
+            if (toll > 0)
+            {
+                long before = s.gold; s.gold = checked(before - toll);
+                s.lastEffects.Add(new EffectRecord { kind = "RollTolled", sourceId = s.stage.modifierId, oldValue = before, newValue = s.gold });
+            }
             var diceRng = new GameRng(s.diceRngState);
             s.hand.rollsRemaining--; s.hand.rollsUsed++; s.hand.hasRolled = true;
             // v1.1.1 section 5: C62 grows right after every successful roll (remote and extra rolls included), so the
@@ -603,7 +663,7 @@ namespace DiceCraft.Core
         /// </summary>
         private void Grow(RunState s, string definitionId, long delta)
         {
-            if (delta == 0 || Fx(s, "GrowthFreeze")) return;
+            if (delta == 0) return;
             var disabled = ActiveDisabled(s);
             foreach (var c in s.controllers.Where(x => x.definitionId == definitionId && !disabled.Contains(x.instanceId)))
             {

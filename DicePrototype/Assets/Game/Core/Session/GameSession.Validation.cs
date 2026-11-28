@@ -118,8 +118,9 @@ namespace DiceCraft.Core
             for (int i = 0; i < cycles; i++)
             {
                 var plan = s.cycles[i]; var modifier = cfg.bossModifiers.FirstOrDefault(m => m.id == plan.modifierId); bool final = i == cycles - 1;
-                // A debug workspace may plan any modifier for any cycle; a normal run must follow the tier rules.
-                Check(modifier != null && (s.isDebug || (final ? modifier.tier == 4 : modifier.tier < 4 && modifier.minCycle <= i + 1)), "周期计划里的首领减益无效。");
+                // A debug workspace may plan any modifier for any cycle. v1.1.2 (RULES_DELTA 2): a normal run has a final
+                // modifier in the last cycle and regular ones before it; the widened draw may go outside a window.
+                Check(modifier != null && (s.isDebug || modifier.IsFinal == final), "周期计划里的首领减益无效。");
                 Check(final ? string.IsNullOrEmpty(plan.lootKind) : cfg.lootKinds.Any(k => k.id == plan.lootKind), "周期计划里的战利品无效。");
             }
             Check(s.isDebug || s.cycles.Select(c => c.modifierId).Distinct(StringComparer.Ordinal).Count() == cycles, "周期计划里的首领减益重复。");
@@ -239,6 +240,15 @@ namespace DiceCraft.Core
             Check(s.phase != "Selecting" || (s.hand.hasRolled && s.hand.currentResults.All(r => r.hasRolled)), "选择阶段缺少投掷结果。");
             var c05 = Sources(s).Where(x => x.abilityId == "C05").Select(x => x.emitterId).ToArray();
             Check(s.hand.c05UsedEmitterIds.Distinct().Count() == s.hand.c05UsedEmitterIds.Count && s.hand.c05UsedEmitterIds.All(c05.Contains), "C05来源触发记录无效。");
+            // v1.1.2 (RULES_DELTA 7.1): the per-hand list only exists under an active DisableRandomPerHand, holds at most
+            // `amount` distinct cards of the current row, and none of them is on the stage list.
+            var handOff = s.hand.disabledControllerIds;
+            Check(handOff != null && handOff.Distinct(StringComparer.Ordinal).Count() == handOff.Length
+                && handOff.All(id => s.controllers.Any(c => c.instanceId == id) || s.stage.destroyedControllerIds.Contains(id))
+                && handOff.All(id => !s.stage.disabledControllerIds.Contains(id))
+                && (handOff.Length == 0 || (s.isDebug || (Fx(s, "DisableRandomPerHand") && handOff.Length <= cfg.Modifier(s.stage.modifierId).amount))), "本手失效卡牌名单无效。");
+            int last = s.stage.lastSubmittedDiceCount;
+            Check(last >= 0 && last <= (s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity) && (s.isDebug || (last == 0) == (s.stage.submissionOrdinal == 0)), "上一次提交颗数无效。");
         }
 
         private void ValidateShop(RunState s, string[] instances)

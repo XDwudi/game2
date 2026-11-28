@@ -123,15 +123,20 @@ namespace DiceCraft.Core
             int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.enchantmentId == "submit1" && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.submissionBonus;
             return Math.Max(1, checked(cfg.submissionsPerStage + enchants + delta + rules.submissionsDelta));
         }
-        /// <summary>v1.0: which controllers a boss modifier disables for the stage, for the order that enters the stage.</summary>
+        /// <summary>v1.0: which controllers a boss modifier disables for the whole stage, for the order that enters the
+        /// stage. v1.1.2 (RULES_DELTA 3.5, 4.4): no modifier disables by position any more, so the stage list is always
+        /// empty; per-hand disabling is <see cref="HandDisableCandidates"/>. The list itself stays for debug scenes.</summary>
         public static string[] DisabledBy(IEnumerable<ControllerInstance> instances, GameConfig cfg, string modifierId)
         {
             if (string.IsNullOrEmpty(modifierId)) return Array.Empty<string>();
-            var m = cfg.Modifier(modifierId); var alive = instances.Where(c => c != null && c.alive).ToArray(); var ids = new List<string>();
-            if (m.effects.Contains("DisableLeftmost")) ids.AddRange(alive.Take(m.amount).Select(c => c.instanceId));
-            // v1.1.1: only the leftmost `amount` cards of that rarity, by the card's own rarity (a mimic counts as itself).
-            if (m.effects.Contains("DisableRarity")) ids.AddRange(alive.Where(c => cfg.Controller(c.definitionId).rarity == m.filter).Take(m.amount).Select(c => c.instanceId));
-            return ids.Distinct(StringComparer.Ordinal).ToArray();
+            cfg.Modifier(modifierId); return Array.Empty<string>();
+        }
+        /// <summary>v1.1.2 (RULES_DELTA 4.4): the cards DisableRandomPerHand may draw at the start of a hand: live cards of
+        /// the current row, in row order, that the stage list has not disabled already.</summary>
+        public static string[] HandDisableCandidates(IEnumerable<ControllerInstance> instances, IEnumerable<string> stageDisabledIds)
+        {
+            var stage = new HashSet<string>(stageDisabledIds ?? Array.Empty<string>(), StringComparer.Ordinal);
+            return instances.Where(c => c != null && c.alive && !stage.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
         }
         public static int RollsPerHand(IEnumerable<ControllerInstance> instances, GameConfig cfg) => RollBudget(instances, cfg);
         public static int SubmissionsPerStage(IEnumerable<ControllerInstance> instances, GameConfig cfg) => SubmissionBudget(instances, cfg);

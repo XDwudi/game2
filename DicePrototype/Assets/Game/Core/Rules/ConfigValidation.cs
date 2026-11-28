@@ -16,7 +16,10 @@ namespace DiceCraft.Core
         public DieUpgradeDefinition Upgrade(string id) => Required(diceUpgrades, d => d.id, id);
         public BossModifierDefinition Modifier(string id) => Required(bossModifiers, d => d.id, id);
         public LootKindDefinition Loot(string id) => Required(lootKinds, d => d.id, id);
-        public static readonly string[] ModifierEffects = { "SealOdd", "SealEven", "SealLow", "SealHigh", "SealRed", "SealBlue", "SealFirst", "SealAlternate", "NoStraight", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "PipsOnly", "GrowthHalf", "EnchantSilence", "RollsDelta", "RollsFixed", "SubmissionsDelta", "CapacityDelta", "TargetPercent", "MustFill", "NoItems", "LoseHalfGold", "TaxPerDie", "NoReward", "GrowthFreeze", "HandDowngrade", "DisableLeftmost", "DisableRarity" };
+        // v1.1.2 (RULES_DELTA 3.5): MustFill, TaxPerDie, NoReward, GrowthFreeze, NoStraight, SealEven, SealLow, SealBlue,
+        // SealFirst, LoseHalfGold, HandDowngrade, DisableLeftmost, DisableRarity and PipsOnly are no longer rules.
+        public static readonly string[] ModifierEffects = { "SealOdd", "SealHigh", "SealRed", "SealHighest", "SealAlternate", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "LevelsDown", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "GrowthHalf", "EnchantSilence", "RollsDelta", "RollsFixed", "SubmissionsDelta", "CapacityDelta", "TargetPercent", "NoItems", "TollPerRoll", "DisableRandomPerHand", "MultiplierHalf", "ShrinkingSubmissions", "BaseAddHalf", "PipFlip" };
+        private static readonly string[] RemovedModifierIds = { "B01", "B03", "B04", "B07", "B08", "B14", "B15", "B18", "B23" };
         private static T Required<T>(T[] entries, Func<T, string> key, string id)
         {
             if (entries == null) throw new InvalidOperationException("Configuration is not loaded.");
@@ -41,7 +44,7 @@ namespace DiceCraft.Core
         private static readonly string[] ScoreMultiplierIds = { "C02", "C09", "C31", "C33", "C42", "C101", "C103", "C130", "C138", "C155" };
         public void Validate()
         {
-            Check(configVersion == "p1.1.1" && saveSchemaVersion == 8, "Unsupported config/save version.");
+            Check(configVersion == "p1.1.2" && saveSchemaVersion == 9, "Unsupported config/save version.");
             Check(unityMajorMinor == "6000.6" && blenderMajorMinor == "5.2", "Toolchain.");
             Check(initialDiceCount == 5 && initialGold == 0 && maxPermanentDice == 8 && maxTemporaryDice == 3 && maxActiveDice == 10, "Initial/dice limits.");
             Check(initialSubmitCapacity == 5 && maxSubmitCapacity == 8 && !purchasedDiceChangeCapacity, "Independent submit capacity.");
@@ -177,28 +180,32 @@ namespace DiceCraft.Core
         }
         private void ValidateBosses()
         {
-            ValidateIds(bossModifiers, m => m.id, Ids("B", 39));
+            // v1.1.2 (RULES_DELTA 3.5, 7.2): B01-B40 minus the retired ids, each with a window and a counter hint.
+            Check(removedBossModifierIds != null && removedBossModifierIds.SequenceEqual(RemovedModifierIds), "Retired boss modifier IDs.");
+            ValidateIds(bossModifiers, m => m.id, Ids("B", 40).Except(removedBossModifierIds).ToArray());
+            int cycles = stages.Length / 3;
             foreach (var m in bossModifiers)
             {
                 ValidatePlayerText(m.id, m.shortText, m.details);
-                Check(!string.IsNullOrWhiteSpace(m.displayName) && !string.IsNullOrWhiteSpace(m.description) && m.tier >= 1 && m.tier <= 4 && m.filter != null, "Boss modifier: " + m.id);
-                Check(m.minCycle == (m.tier == 1 ? 1 : m.tier == 2 ? 2 : m.tier == 3 ? 4 : 8), "Boss modifier cycle: " + m.id);
+                Check(!string.IsNullOrWhiteSpace(m.displayName) && !string.IsNullOrWhiteSpace(m.description) && !string.IsNullOrWhiteSpace(m.hint) && m.filter == "", "Boss modifier: " + m.id);
+                // RULES_DELTA 2: a regular window lies in cycles 1..7 and its tier follows the window start; a final one is 8-8.
+                bool final = m.minCycle == cycles;
+                Check(final ? m.maxCycle == cycles && m.tier == 4 : m.minCycle >= 1 && m.minCycle <= m.maxCycle && m.maxCycle < cycles && m.tier == (m.minCycle == 1 ? 1 : m.minCycle <= 3 ? 2 : 3), "Boss modifier window: " + m.id);
                 Check(m.effects != null && m.effects.Length > 0 && m.effects.Distinct(StringComparer.Ordinal).Count() == m.effects.Length && m.effects.All(e => ModifierEffects.Contains(e)), "Boss modifier effects: " + m.id);
+                Check(!(m.effects.Contains("ZeroLevels") && m.effects.Contains("LevelsDown")), "ZeroLevels with LevelsDown: " + m.id);
                 foreach (string e in m.effects)
                 {
                     if (e == "RollsDelta" || e == "SubmissionsDelta" || e == "CapacityDelta") Check(m.amount < 0, e + " amount: " + m.id);
-                    if (e == "RollsFixed" || e == "TaxPerDie" || e == "HandDowngrade" || e == "DisableLeftmost" || e == "DisableRarity") Check(m.amount > 0, e + " amount: " + m.id);
-                    if (e == "TargetPercent") Check(m.amount > 100 && stages.All(s => (ExactScoreMath.Parse(s.normalTarget) * m.amount) % 100 == 0), "TargetPercent: " + m.id);
-                    if (e == "DisableRarity") Check(m.filter == "common" || m.filter == "uncommon" || m.filter == "rare", "DisableRarity filter: " + m.id);
+                    if (e == "RollsFixed" || e == "TollPerRoll" || e == "LevelsDown" || e == "DisableRandomPerHand") Check(m.amount > 0, e + " amount: " + m.id);
+                    // Every boss stage multiplied by every TargetPercent stays an even integer (section 6).
+                    if (e == "TargetPercent") Check(m.amount > 100 && stages.Where(s => s.stageKind == "boss").All(s => (ExactScoreMath.Parse(s.normalTarget) * m.amount) % 200 == 0), "TargetPercent: " + m.id);
                 }
             }
-            // v1.1.1 (section 10): the five modifiers whose target fields or effect codes changed.
-            Check(Modifier("B06").tier == 2 && Modifier("B06").effects.SequenceEqual(new[] { "EnchantSilence" }), "B06.");
-            Check(Modifier("B25").effects.SequenceEqual(new[] { "DisableLeftmost" }) && Modifier("B25").amount == 2, "B25.");
-            Check(Modifier("B29").effects.SequenceEqual(new[] { "DisableRarity" }) && Modifier("B29").filter == "rare" && Modifier("B29").amount == 1, "B29.");
-            Check(Modifier("B35").effects.SequenceEqual(new[] { "ZeroLevels", "GrowthHalf" }), "B35.");
-            Check(Modifier("B37").effects.SequenceEqual(new[] { "DisableLeftmost", "EnchantSilence" }) && Modifier("B37").amount == 2, "B37.");
-            Check(bossModifiers.Count(m => m.tier < 4) >= 8 && bossModifiers.Count(m => m.tier == 1) >= 2 && bossModifiers.Count(m => m.tier == 4) >= 2, "Boss pools.");
+            var regular = bossModifiers.Where(m => m.minCycle < cycles).ToArray();
+            Check(regular.Length >= 8 && bossModifiers.Count(m => m.minCycle == cycles) >= 2, "Boss pools.");
+            for (int cycle = 1; cycle < cycles; cycle++) Check(regular.Count(m => m.minCycle <= cycle && cycle <= m.maxCycle) >= 3, "Boss window pool for cycle " + cycle + ".");
+            // Retired effect codes are gone from the whitelist; positional disabling is never configured again (BY-06).
+            Check(!ModifierEffects.Contains("DisableLeftmost") && !ModifierEffects.Contains("DisableRarity"), "Positional disabling.");
             ValidateIds(lootKinds, k => k.id, Enumerable.Range(1, 6).Select(i => "L" + i).ToArray());
             foreach (var k in lootKinds)
             {

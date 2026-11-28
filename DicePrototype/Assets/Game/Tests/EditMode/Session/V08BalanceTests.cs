@@ -169,7 +169,8 @@ namespace DiceCraft.Tests
             Assert.That(cfg.stages.Length, Is.EqualTo(24));
             // p1.1.1 section 11 (calibrated in W6): 160, 320, 500 are anchored; inside a cycle the normal stage takes the big step and the boss stage a small one.
             Assert.That(cfg.stages[0].normalTarget, Is.EqualTo("160")); Assert.That(cfg.stages[1].normalTarget, Is.EqualTo("320")); Assert.That(cfg.stages[2].normalTarget, Is.EqualTo("500"));
-            Assert.That(cfg.stages[5].normalTarget, Is.EqualTo("4000")); Assert.That(cfg.stages[10].normalTarget, Is.EqualTo("58000")); Assert.That(cfg.stages[14].normalTarget, Is.EqualTo("260000")); Assert.That(cfg.stages[23].normalTarget, Is.EqualTo("7000000"), "p1.1.1 ends at 7 million");
+            // p1.1.2 RULES_DELTA 6: the boss stages and stage 24 are recalibrated in W6; until then stage 24 starts at 11.5 million.
+            Assert.That(cfg.stages[5].normalTarget, Is.EqualTo("4000")); Assert.That(cfg.stages[10].normalTarget, Is.EqualTo("58000")); Assert.That(cfg.stages[14].normalTarget, Is.EqualTo("260000")); Assert.That(cfg.stages[23].normalTarget, Is.EqualTo("11500000"), "p1.1.2 (provisional) ends at 11.5 million");
             BigInteger previous = 0; int risky = 0;
             foreach (var stage in cfg.stages)
             {

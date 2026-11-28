@@ -30,12 +30,17 @@ namespace DiceCraft.Core
             // v1.0 boss modifier: scoring effects read from the frozen modifier id (empty when none or nullified).
             var modifier = string.IsNullOrEmpty(s.modifierId) ? null : cfg.Modifier(s.modifierId);
             Func<string, bool> fx = e => modifier != null && modifier.effects.Contains(e);
-            bool zeroLevels = fx("ZeroLevels"), silence = fx("EnchantSilence"), pipsOnly = fx("PipsOnly"), growthHalf = fx("GrowthHalf");
+            bool zeroLevels = fx("ZeroLevels"), silence = fx("EnchantSilence"), baseHalf = fx("BaseAddHalf"), growthHalf = fx("GrowthHalf"), multiplierHalf = fx("MultiplierHalf");
+            // v1.1.2 (RULES_DELTA 4.3): LevelsDown reads every hand and colour `amount` levels lower, never below 0.
+            int levelsDown = fx("LevelsDown") ? modifier.amount : 0;
             Func<string, int> count = id => ControllerRules.SourceCount(sources, id);
             Func<string, bool> has = id => count(id) > 0;
-            var levels = (zeroLevels ? Array.Empty<HandLevel>() : s.handLevels ?? Array.Empty<HandLevel>()).ToDictionary(h => h.handId, h => h.level, StringComparer.Ordinal);
-            var colorLevels = (zeroLevels ? Array.Empty<HandLevel>() : s.colorLevels ?? Array.Empty<HandLevel>()).ToDictionary(h => h.handId, h => h.level, StringComparer.Ordinal);
-            var pips = s.dice.Select(d => d.currentPip).ToArray(); var colors = s.dice.Select(d => d.currentColor).ToArray();
+            var levels = (zeroLevels ? Array.Empty<HandLevel>() : s.handLevels ?? Array.Empty<HandLevel>()).ToDictionary(h => h.handId, h => Math.Max(0, h.level - levelsDown), StringComparer.Ordinal);
+            var colorLevels = (zeroLevels ? Array.Empty<HandLevel>() : s.colorLevels ?? Array.Empty<HandLevel>()).ToDictionary(h => h.handId, h => Math.Max(0, h.level - levelsDown), StringComparer.Ordinal);
+            // v1.1.2 (RULES_DELTA 4.8): PipFlip turns every face-up pip x of the submitted and the pool dice into 7 - x
+            // before any other effective-pip change; the faces themselves and printed-pip readers are untouched.
+            bool flip = fx("PipFlip"); int flipSum = cfg.minPipValue + cfg.maxPipValue;
+            var pips = s.dice.Select(d => flip ? flipSum - d.currentPip : d.currentPip).ToArray(); var colors = s.dice.Select(d => d.currentColor).ToArray();
             bool changedOdd = has("C12") && pips.Any(p => p % 2 == 1);
             if (has("C12")) for (int i = 0; i < pips.Length; i++) if (pips[i] % 2 == 1) pips[i] += cfg.Controller("C12").parameters.oddToEvenAdd;
             if (has("C03")) colors[cfg.Controller("C03").parameters.index] = "red";
@@ -49,7 +54,7 @@ namespace DiceCraft.Core
             var chosen = matched.Select(cfg.Hand).OrderByDescending(h => Multiplier(h, levels, s.debug ? cfg.debug.maxHandLevel : h.maxLevel)).ThenByDescending(h => h.structuralPriority).FirstOrDefault();
             int group = chosen == null ? 0 : Multiplier(chosen, levels, s.debug ? cfg.debug.maxHandLevel : chosen.maxLevel);
             int requiredLength = has("C29") ? cfg.Controller("C29").parameters.minimumStraightLength : cfg.minStraightLength;
-            bool hasStraight = !fx("NoStraight") && HandEvaluator.HasStraight(counts.Keys, requiredLength);
+            bool hasStraight = HandEvaluator.HasStraight(counts.Keys, requiredLength);
             int straight = hasStraight ? Multiplier(cfg.Hand("straight"), levels, s.debug ? cfg.debug.maxHandLevel : cfg.maxHandLevel) : 0;
             string primary = matched.Concat(hasStraight ? new[] { "straight" } : Array.Empty<string>()).Select(cfg.Hand).OrderByDescending(h => h.structuralPriority).FirstOrDefault()?.id ?? "scatter";
             string colorId = redN == n ? "all_red" : redN == 0 ? "all_blue" : null;
@@ -59,7 +64,7 @@ namespace DiceCraft.Core
             int hand = Math.Max(100, checked(group + straight)); // re-evaluated below once the v0.9 hand multiplier adds are known
             int[] spread = Enumerable.Range(1, Math.Max(0, n - 2)).Where(i => colors[i] == "blue" && colors[i - 1] == "red" && colors[i + 1] == "red").ToArray();
             // v0.9 frozen context: pool dice, pairs summing to pairSum, and the red group (needed by trigger predicates).
-            var pool = s.poolDice ?? Array.Empty<PoolDie>();
+            var pool = (s.poolDice ?? Array.Empty<PoolDie>()).Select(d => flip ? new PoolDie { dieId = d.dieId, faceId = d.faceId, currentPip = flipSum - d.currentPip, currentColor = d.currentColor } : d).ToArray();
             int pairSum = cfg.Controller("C80").parameters.pairSum, sumPairs = 0;
             for (int a = 1; a * 2 <= pairSum; a++) sumPairs += a * 2 == pairSum ? Count(counts, a) / 2 : Math.Min(Count(counts, a), Count(counts, pairSum - a));
             bool merge = has("C25"), map = has("C24");
@@ -70,10 +75,11 @@ namespace DiceCraft.Core
             int redBonus = has("C146") && submittedRed > 0 ? 1 : 0;
             int redCount = checked(submittedRed + redPool + redBonus);
             // v1.0 context: dice sealed by the boss modifier, empty ordinary slots, common controllers, the C138 gold budget.
-            var sealedDice = new bool[n];
+            // v1.1.2 (RULES_DELTA 4.1): SealHighest seals the one die with the highest effective pip, the leftmost on a tie.
+            var sealedDice = new bool[n]; int highest = Array.IndexOf(pips, pips.Max());
             for (int i = 0; i < n; i++)
-                sealedDice[i] = (fx("SealOdd") && pips[i] % 2 == 1) || (fx("SealEven") && pips[i] % 2 == 0) || (fx("SealLow") && pips[i] <= 3) || (fx("SealHigh") && pips[i] >= 4)
-                    || (fx("SealRed") && colors[i] == "red") || (fx("SealBlue") && colors[i] == "blue") || (fx("SealFirst") && i == 0) || (fx("SealAlternate") && i % 2 == 0);
+                sealedDice[i] = (fx("SealOdd") && pips[i] % 2 == 1) || (fx("SealHigh") && pips[i] >= 4) || (fx("SealRed") && colors[i] == "red")
+                    || (fx("SealHighest") && i == highest) || (fx("SealAlternate") && i % 2 == 0);
             int emptySlots = Math.Max(0, s.ordinaryControllerSlots - ControllerRules.OrdinaryUsed(instances, cfg));
             int commons = instances.Count(c => c.alive && cfg.Controller(c.definitionId).rarity == cfg.Controller("C152").parameters.rarity);
             long goldBudget = s.wallet; int goldSpent = 0;
@@ -177,7 +183,7 @@ namespace DiceCraft.Core
                 if (hit) triggered.Add(source);
             }
             Func<string, int> hits = id => triggered.Count(t => t.abilityId == id);
-            var contributions = Enumerable.Range(0, n).Select(i => ScoreExplanation.DescribeDie(s, i, pips, colors[i], cfg, sources, pipsOnly, sealedDice[i]).contribution).ToArray();
+            var contributions = Enumerable.Range(0, n).Select(i => ScoreExplanation.DescribeDie(s, i, pips, colors[i], cfg, sources, baseHalf, sealedDice[i]).contribution).ToArray();
             // v0.9 retriggers: each entry adds `count` extra copies of one die's contribution.
             var retriggerEntries = new List<RetriggerEntry>(); var retriggers = new int[n];
             foreach (var t in triggered)
@@ -213,7 +219,9 @@ namespace DiceCraft.Core
                     case "C135": amount = (BigInteger)s.inventoryCount * p.baseAddPerItem; break;
                     default: continue;
                 }
-                if (amount == 0 || pipsOnly) continue;
+                // v1.1.2 (RULES_DELTA 4.7): BaseAddHalf halves each whole-hand base add, rounded down.
+                if (baseHalf) amount /= 2;
+                if (amount == 0) continue;
                 controllerAdds.Add(new ControllerBaseAdd { emitterId = t.emitterId, abilityId = t.abilityId, stateOwnerId = t.stateOwnerId, amount = ExactScoreMath.SaveDecimal(amount) }); controllerAddTotal += amount;
             }
             int handAdd = checked(triggered.Where(t => t.abilityId == "C84" || t.abilityId == "C85" || t.abilityId == "C142").Sum(t => cfg.Controller(t.abilityId).parameters.handMultAdd100));
@@ -222,12 +230,13 @@ namespace DiceCraft.Core
             if (fx("NoRepeatHand") && primary != "scatter" && (s.stageHandsUsed ?? Array.Empty<string>()).Contains(primary)) hand = 100;
             if (fx("HandHalf")) hand = Math.Max(100, hand / 2);
             int bonus = checked(cfg.bonusPerUnusedRoll * s.rollsRemaining);
-            int pairAdd = pipsOnly ? 0 : checked(hits("C27") * pairKinds * cfg.Controller("C27").parameters.baseAddPerDistinctPairedPip);
-            BigInteger walletAdd = pipsOnly ? 0 : (BigInteger)s.wallet * hits("C44") * cfg.Controller("C44").parameters.baseAddPerFrozenGold;
-            int emptyAdd = pipsOnly ? 0 : checked(hits("C48") * (s.capacity - n) * cfg.Controller("C48").parameters.baseAddPerEmptySubmitSlot);
-            int steadyAdd = pipsOnly ? 0 : checked(hits("C50") * cfg.Controller("C50").parameters.baseAdd);
+            int halve = baseHalf ? 2 : 1;
+            int pairAdd = checked(hits("C27") * pairKinds * cfg.Controller("C27").parameters.baseAddPerDistinctPairedPip) / halve;
+            BigInteger walletAdd = (BigInteger)s.wallet * hits("C44") * cfg.Controller("C44").parameters.baseAddPerFrozenGold / halve;
+            int emptyAdd = checked(hits("C48") * (s.capacity - n) * cfg.Controller("C48").parameters.baseAddPerEmptySubmitSlot) / halve;
+            int steadyAdd = checked(hits("C50") * cfg.Controller("C50").parameters.baseAdd) / halve;
             int baseCount = silence ? 0 : triggered.Count(t => t.enchantmentId == ControllerRules.BaseEnchantmentId);
-            int enchantAdd = pipsOnly ? 0 : checked(baseCount * cfg.enchantRules.baseAdd);
+            int enchantAdd = checked(baseCount * (cfg.enchantRules.baseAdd / halve));
             BigInteger baseTotal = pipSum + bonus + pairAdd + walletAdd + emptyAdd + steadyAdd + controllerAddTotal + enchantAdd;
             int redMult = fx("NoRed") ? 100 : cfg.redRewards.Single(r => r.count == Math.Min(redCount, cfg.debug.redGroupCapForExperiments)).factor100;
             var factors = new List<MultiplierFactor>(); BigInteger xnum = 1, xden = 1;
@@ -241,7 +250,7 @@ namespace DiceCraft.Core
                 additive.Add(new AdditiveEntry { kind = kind, abilityId = abilityId, emitterId = from?.emitterId, stateOwnerId = from?.stateOwnerId, dieIndex = dieIndex, amount100 = checked((long)amount) }); additiveTotal += amount;
             };
             addBonus("color", colorId, null, -1, colorAdd);
-            // A gold face counts when it is submitted face up, also on a sealed die or under PipsOnly.
+            // A gold face counts when it is submitted face up, also on a sealed die or under BaseAddHalf.
             for (int i = 0; i < n; i++) if (s.dice[i].isGold) addBonus("gold", "U06", null, i, cfg.goldAdd100);
             foreach (var t in triggered)
             {
@@ -288,6 +297,8 @@ namespace DiceCraft.Core
                         break;
                 }
                 if (!multiply) continue;
+                // v1.1.2 (RULES_DELTA 4.5): MultiplierHalf reads a card factor f > 1 as 1 + (f - 1) / 2 = (p + q) / 2q.
+                if (multiplierHalf && num > den) { num += den; den *= 2; }
                 var gcd = BigInteger.GreatestCommonDivisor(num, den); num /= gcd; den /= gcd;
                 factors.Add(new MultiplierFactor { emitterId = t.emitterId, abilityId = t.abilityId, stateOwnerId = t.stateOwnerId, numerator = ExactScoreMath.SaveDecimal(num), denominator = ExactScoreMath.SaveDecimal(den) });
                 xnum *= num; xden *= den; gcd = BigInteger.GreatestCommonDivisor(xnum, xden); xnum /= gcd; xden /= gcd;

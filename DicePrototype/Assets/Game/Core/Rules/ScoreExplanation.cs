@@ -21,13 +21,13 @@ namespace DiceCraft.Core
     [Serializable] public sealed class ScoreTrace { public DieScoreTrace[] dice; public ScoreStep[] global; }
     public static class ScoreExplanation
     {
-        internal static DieScoreTrace DescribeDie(SubmissionSnapshot snapshot, int index, int[] pips, string color, GameConfig cfg, AbilitySource[] sources, bool pipsOnly = false, bool sealedDie = false)
+        internal static DieScoreTrace DescribeDie(SubmissionSnapshot snapshot, int index, int[] pips, string color, GameConfig cfg, AbilitySource[] sources, bool baseHalf = false, bool sealedDie = false)
         {
             int pip = pips[index]; var die = snapshot.dice[index]; var steps = new List<ScoreStep>(); var value = new ExactFraction(pip, 1);
-            // v1.0 boss modifiers: PipsOnly keeps the bare effective pip; a sealed die contributes nothing.
-            if (pipsOnly || sealedDie)
+            // v1.0 boss modifiers: a sealed die contributes nothing.
+            if (sealedDie)
             {
-                if (sealedDie) Step(steps, "sealed", new AbilitySource { abilityId = snapshot.modifierId }, "×", ref value, new ExactFraction(0, 1));
+                Step(steps, "sealed", new AbilitySource { abilityId = snapshot.modifierId }, "×", ref value, new ExactFraction(0, 1));
                 return new DieScoreTrace { dieId = die.dieId, contribution = checked((long)value.Numerator), steps = steps.ToArray() };
             }
             foreach (var source in sources)
@@ -44,7 +44,9 @@ namespace DiceCraft.Core
                     case "C94": add = DieFacts.OppositePip(die, cfg); break;
                     case "C107": if (index > 0 && pip == pips[index - 1] + 1) add = p.perDieAdd; break;
                 }
-                if (add != 0) Step(steps, "contribution", source, "+", ref value, new ExactFraction(add, 1));
+                // v1.1.2 (RULES_DELTA 4.7): BaseAddHalf halves each per-die add on its own, rounded down; a zero add is not listed.
+                if (baseHalf) add /= 2;
+                if (add != 0) { Step(steps, "contribution", source, "+", ref value, new ExactFraction(add, 1)); if (baseHalf) steps[steps.Count - 1].note = snapshot.modifierId; }
             }
             foreach (var source in sources.Where(s => s.abilityId == "C45" && s.state.activeColor == color)) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(cfg.Controller("C45").parameters.matchingDieContributionMultiplier, 1));
             if (DieFacts.MonoPip(die)) foreach (var source in sources.Where(s => s.abilityId == "C93")) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(cfg.Controller("C93").parameters.dieContributionMultiplier, 1));
@@ -56,9 +58,10 @@ namespace DiceCraft.Core
         {
             if (snapshot == null || breakdown == null || cfg == null) throw new ArgumentNullException();
             var sources = ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot), snapshot.mimicBindings, snapshot.disabledControllerIds);
-            bool pipsOnly = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "PipsOnly"); var sealedDice = breakdown.sealedDice ?? Array.Empty<bool>();
+            bool baseHalf = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "BaseAddHalf"); var sealedDice = breakdown.sealedDice ?? Array.Empty<bool>();
+            bool multiplierHalf = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "MultiplierHalf");
             if (sealedDice.Length != 0 && sealedDice.Length != snapshot.dice.Length) throw new ArgumentException("Frozen seal mismatch.");
-            var dice = snapshot.dice.Select((d, i) => DescribeDie(snapshot, i, breakdown.effectivePips, breakdown.effectiveColors[i], cfg, sources, pipsOnly, sealedDice.Length != 0 && sealedDice[i])).ToArray();
+            var dice = snapshot.dice.Select((d, i) => DescribeDie(snapshot, i, breakdown.effectivePips, breakdown.effectiveColors[i], cfg, sources, baseHalf, sealedDice.Length != 0 && sealedDice[i])).ToArray();
             if (dice.Where((d, i) => d.contribution != breakdown.pipContributions[i]).Any()) throw new ArgumentException("Frozen contribution mismatch.");
             // v0.9: each retrigger source appends one "+ contribution x count" step to the die it repeats.
             var retriggers = breakdown.pipRetriggers ?? Array.Empty<int>(); var entries = breakdown.retriggerEntries ?? Array.Empty<RetriggerEntry>();
@@ -78,10 +81,15 @@ namespace DiceCraft.Core
             if (sum != ExactScoreMath.Parse(breakdown.pipSum)) throw new ArgumentException("Frozen sum mismatch.");
             var steps = new List<ScoreStep>(); var value = new ExactFraction(sum, 1);
             Step(steps, "unused_rolls", null, "+", ref value, new ExactFraction(breakdown.unusedRollBonus, 1));
+            // v1.1.2 (RULES_DELTA 4.7, 7.3): under BaseAddHalf every whole-hand add below is already halved in the
+            // breakdown; each of its steps carries the modifier id as its note.
+            int firstBase = steps.Count;
             Add(steps, "C27", breakdown.pairBaseAdd, ref value); Add(steps, "C44", ExactScoreMath.Parse(breakdown.walletBaseAdd), ref value); Add(steps, "C48", breakdown.emptySlotBaseAdd, ref value); Add(steps, "C50", breakdown.steadyBaseAdd, ref value);
             foreach (var add in breakdown.controllerBaseAdds ?? Array.Empty<ControllerBaseAdd>()) Step(steps, "controller_base", sources.Single(s => s.emitterId == add.emitterId), "+", ref value, new ExactFraction(ExactScoreMath.Parse(add.amount), 1));
             bool silence = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "EnchantSilence");
-            if (!silence && !pipsOnly) foreach (var source in sources.Where(s => s.enchantmentId == "base10" && breakdown.triggeredSourceIds.Contains(s.emitterId))) Step(steps, "enchantment_base", source, "+", ref value, new ExactFraction(cfg.enchantRules.baseAdd, 1));
+            int enchantBase = baseHalf ? cfg.enchantRules.baseAdd / 2 : cfg.enchantRules.baseAdd;
+            if (!silence && enchantBase > 0) foreach (var source in sources.Where(s => s.enchantmentId == "base10" && breakdown.triggeredSourceIds.Contains(s.emitterId))) Step(steps, "enchantment_base", source, "+", ref value, new ExactFraction(enchantBase, 1));
+            if (baseHalf) for (int i = firstBase; i < steps.Count; i++) steps[i].note = snapshot.modifierId;
             if (value.Numerator != ExactScoreMath.Parse(breakdown.baseTotal)) throw new ArgumentException("Frozen base mismatch.");
             // v1.0: the hand step shows the multiplier before NoRepeatHand / HandHalf; the boss step carries the rest.
             int handBefore = breakdown.handMultBeforeModifier100 > 0 ? breakdown.handMultBeforeModifier100 : breakdown.totalHandMult100;
@@ -95,7 +103,13 @@ namespace DiceCraft.Core
             var additiveEntries = CheckedAdditiveEntries(snapshot, breakdown, cfg, sources, silence);
             Step(steps, "additive", null, "×", ref value, new ExactFraction(100 + (BigInteger)breakdown.additiveTotal100, 100));
             steps[steps.Count - 1].entries = additiveEntries;
-            foreach (var factor in breakdown.multiplierFactors) Step(steps, "controller", sources.Single(s => s.emitterId == factor.emitterId), "×", ref value, new ExactFraction(ExactScoreMath.Parse(factor.numerator), ExactScoreMath.Parse(factor.denominator)));
+            foreach (var factor in breakdown.multiplierFactors)
+            {
+                var operand = new ExactFraction(ExactScoreMath.Parse(factor.numerator), ExactScoreMath.Parse(factor.denominator));
+                Step(steps, "controller", sources.Single(s => s.emitterId == factor.emitterId), "×", ref value, operand);
+                // v1.1.2 (RULES_DELTA 4.5): a card factor above 1 under MultiplierHalf is the halved one; mark it.
+                if (multiplierHalf && operand.Numerator > operand.Denominator) steps[steps.Count - 1].note = snapshot.modifierId;
+            }
             foreach (var factor in breakdown.globalFactors ?? Array.Empty<MultiplierFactor>()) Step(steps, factor.emitterId == "ITEM" ? "item" : "boss", new AbilitySource { abilityId = factor.abilityId }, "×", ref value, new ExactFraction(ExactScoreMath.Parse(factor.numerator), ExactScoreMath.Parse(factor.denominator)));
             string floor = ExactScoreMath.SaveDecimal(value.Numerator / value.Denominator);
             steps.Add(new ScoreStep { kind = "floor", operation = "floor", before = value.ToString(), operand = "1", after = floor });

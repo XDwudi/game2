@@ -56,6 +56,10 @@ namespace DiceCraft.Core
         // stage in progress, so it carries no shop: the self-selected allowance and the catch-up on offers come from
         // the shop that the scene's stage leads to (its cycle follows stageIndex).
         public bool unlockCardUsed;
+        // v1.1.2 (RULES_DELTA 4.4, 4.6): the cards disabled for the scene's hand (DisableRandomPerHand), applied as given
+        // without a draw, and the dice of the stage's last valid submission (ShrinkingSubmissions, 0 = none).
+        public List<string> handDisabledControllerIds = new List<string>();
+        public int lastSubmittedDiceCount;
         public List<DieInstance> dice = new List<DieInstance>();
         public List<ControllerInstance> controllers = new List<ControllerInstance>();
         public List<OwnedItem> inventory = new List<OwnedItem>();
@@ -88,6 +92,8 @@ namespace DiceCraft.Core
                 highestHandScore = s.highestHandScore, highestClearRatioNumerator = s.highestClearRatioNumerator, highestClearRatioDenominator = s.highestClearRatioDenominator,
                 handRecordBroken = s.stage.started && !s.stage.settled && s.stage.handRecordBroken,
                 unlockCardUsed = s.hand != null && s.hand.unlockCardUsed,
+                handDisabledControllerIds = s.hand == null || !s.stage.started || s.stage.settled ? new List<string>() : new List<string>(s.hand.disabledControllerIds ?? Array.Empty<string>()),
+                lastSubmittedDiceCount = s.stage.started && !s.stage.settled ? s.stage.lastSubmittedDiceCount : 0,
                 redWave = s.hand != null && s.hand.redWave, largeBuff = s.hand != null && s.hand.largeBuff, smallBuff = s.hand != null && s.hand.smallBuff,
                 currentResults = s.hand == null ? null : s.hand.currentResults.Select(x => x.Clone()).ToList(),
                 orderedLockedIds = s.hand == null ? new List<string>() : new List<string>(s.hand.orderedLockedIds),
@@ -104,6 +110,7 @@ namespace DiceCraft.Core
             c.inventory = inventory?.Select(x => x?.Clone()).ToList(); c.handLevels = handLevels?.Select(x => x?.Clone()).ToList(); c.colorLevels = colorLevels?.Select(x => x?.Clone()).ToList();
             c.currentResults = currentResults?.Select(x => x?.Clone()).ToList();
             c.orderedLockedIds = orderedLockedIds == null ? null : new List<string>(orderedLockedIds);
+            c.handDisabledControllerIds = handDisabledControllerIds == null ? new List<string>() : new List<string>(handDisabledControllerIds);
             c.primaryHandsUsed = primaryHandsUsed == null ? new List<string>() : new List<string>(primaryHandsUsed);
             c.c05UsedEmitterIds = c05UsedEmitterIds == null ? null : new List<string>(c05UsedEmitterIds);
             c.mimicBindings = mimicBindings?.Select(CloneBinding).ToArray(); c.randomOverrides = randomOverrides?.Select(x => x?.Clone()).ToList();

@@ -62,6 +62,8 @@ namespace DiceCraft.Core
         public bool c05Used { get { return c05UsedEmitterIds.Count > 0; } }
         public List<string> c05UsedEmitterIds = new List<string>();
         public string[] rollBonusSourceIds = Array.Empty<string>();
+        // v1.1.2 (RULES_DELTA 4.4, 7.1): the cards DisableRandomPerHand drew for this hand only.
+        public string[] disabledControllerIds = Array.Empty<string>();
         public List<string> orderedLockedIds = new List<string>();
         public List<DieHandState> currentResults = new List<DieHandState>();
         public HandState Clone()
@@ -71,6 +73,7 @@ namespace DiceCraft.Core
             c.currentResults = currentResults.Select(x => x.Clone()).ToList();
             c.c05UsedEmitterIds = new List<string>(c05UsedEmitterIds);
             c.rollBonusSourceIds = (string[])rollBonusSourceIds.Clone();
+            c.disabledControllerIds = (string[])(disabledControllerIds ?? Array.Empty<string>()).Clone();
             return c;
         }
     }
@@ -97,6 +100,8 @@ namespace DiceCraft.Core
         // v1.1.1 section 5.2: a submission of this stage beat the run's highest single hand. Cleared when a stage is
         // prepared, kept until the next one; a real C125 grows once at a successful settlement while it is set.
         public bool handRecordBroken;
+        // v1.1.2 (RULES_DELTA 4.6, 7.1): dice in the last valid submission of this stage; 0 before the first one.
+        public int lastSubmittedDiceCount;
         public StageState Clone() { var c = (StageState)MemberwiseClone(); c.controllerOrderSnapshot = (string[])controllerOrderSnapshot.Clone(); c.disabledControllerIds = (string[])disabledControllerIds.Clone(); c.primaryHandsUsed = new List<string>(primaryHandsUsed); c.submissionBonusSourceIds = (string[])submissionBonusSourceIds.Clone(); c.mimicBindings = mimicBindings.Select(x => new MimicBinding { sourceInstanceId = x.sourceInstanceId, targetInstanceId = x.targetInstanceId }).ToArray(); c.destroyedControllerIds = new List<string>(destroyedControllerIds); return c; }
     }
 

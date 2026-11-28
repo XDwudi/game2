@@ -43,7 +43,8 @@ namespace DiceCraft.Core
             Check(s.hand.hasRolled && s.hand.orderedLockedIds.Count > 0 && s.hand.orderedLockedIds.Count <= s.stage.capacity,
                 "先掷骰并锁定至少 1 颗骰子，再提交。");
             Check(s.stage.remainingSubmissions > 0 && !s.stage.settled, "本关的提交次数用完了。");
-            Check(!Fx(s, "MustFill") || s.hand.orderedLockedIds.Count == Math.Min(s.stage.capacity, s.dice.Count), "首领减益“满员”：必须占满提交栏才能提交。");
+            int limit = SubmissionDiceLimit(s);
+            Check(s.hand.orderedLockedIds.Count <= limit, string.Format(ShrinkingRefused, limit));
             var snapshot = FreezeSubmission(s);
             var effectRng = new GameRng(s.effectRngState);
             // v1.1.1 section 4.1 and A06: every real, effective C53 draws once in card order; a C53 disabled for the
@@ -57,7 +58,7 @@ namespace DiceCraft.Core
             s.effectRngState = effectRng.State;
             var score = ScoreCalculator.Evaluate(snapshot, cfg);
             s.lastSubmission = new SubmissionRecord { snapshot = snapshot, breakdown = score };
-            s.stage.remainingSubmissions--; s.stage.submissionOrdinal++;
+            s.stage.remainingSubmissions--; s.stage.submissionOrdinal++; s.stage.lastSubmittedDiceCount = snapshot.dice.Length;
             s.submissionOrdinalGlobal = checked(s.submissionOrdinalGlobal + 1);
             s.stage.score = ExactScoreMath.Add(s.stage.score, score.score);
             // v1.1.1 section 5.2: the final integer score of this hand against the run's highest single hand. Only a
@@ -77,12 +78,6 @@ namespace DiceCraft.Core
                 long income = checked((long)warSources * war.goldPerTrigger);
                 s.stage.warIncomeCount++; s.gold = checked(s.gold + income);
                 s.lastEffects.Add(new EffectRecord { kind = "WarIncome", sourceId = "C97", oldValue = s.stage.warIncomeCount, newValue = income });
-            }
-            // v1.0 boss tax: after scoring, submission income and C138, each submitted die costs gold down to zero.
-            if (Fx(s, "TaxPerDie"))
-            {
-                long tax = Math.Min(s.gold, checked((long)snapshot.dice.Length * cfg.Modifier(s.stage.modifierId).amount));
-                if (tax > 0) { s.gold -= tax; s.lastEffects.Add(new EffectRecord { kind = "GoldTaxed", sourceId = s.stage.modifierId, oldValue = s.gold + tax, newValue = s.gold }); }
             }
             // v1.1.1 section 7.3: the glass dice of this submission are judged last, after every other after-score effect.
             BreakSubmittedGlass(s, score.afterScorePlan);
@@ -120,10 +115,10 @@ namespace DiceCraft.Core
         {
             var plan = score.afterScorePlan;
             ApplyPermanentEffects(s, snapshot, plan);
-            // v1.1.1 sections 5 and 5.1: the plan lists real, effective instances only; under GrowthFreeze nothing moves,
-            // the halving of C54 included. `halve` keeps half of what the card has grown, rounded down to its unit; the
-            // start value and the catch-up are never touched. GrowthHalf only changes what the scorer reads.
-            if (!Fx(s, "GrowthFreeze")) foreach (var change in plan.growthChanges)
+            // v1.1.1 sections 5 and 5.1: the plan lists real, effective instances only. `halve` keeps half of what the
+            // card has grown, rounded down to its unit; the start value and the catch-up are never touched. GrowthHalf
+            // only changes what the scorer reads. (GrowthFreeze was retired in p1.1.2.)
+            foreach (var change in plan.growthChanges)
             {
                 var owner = s.controllers.First(c => c.instanceId == change.ownerInstanceId); long before = owner.state.growth;
                 owner.state.growth = change.halve ? before / 2 : change.reset ? 0 : checked(before + change.delta);
@@ -146,13 +141,6 @@ namespace DiceCraft.Core
                 int old = level.level; level.level = checked(level.level + plan.upgradeApplied);
                 s.lastEffects.Add(new EffectRecord { kind = "HandGrown", sourceId = "C43", detail = plan.upgradeHandId, oldValue = old, newValue = level.level });
                 Grow(s, "C61", checked((long)cfg.Controller("C61").parameters.growthEvent * plan.upgradeApplied));
-            }
-            if (Fx(s, "HandDowngrade") && score.primaryHandId != "scatter")
-            {
-                // v1.0 boss modifier: the primary hand of this submission loses levels after any C43 upgrade.
-                var level = s.handLevels.First(h => h.handId == score.primaryHandId); int old = level.level;
-                level.level = Math.Max(0, old - cfg.Modifier(s.stage.modifierId).amount);
-                if (level.level != old) s.lastEffects.Add(new EffectRecord { kind = "HandDowngraded", sourceId = s.stage.modifierId, detail = score.primaryHandId, oldValue = old, newValue = level.level });
             }
             s.previousPrimaryHandId = plan.nextPreviousPrimary;
             var rng = new GameRng(s.effectRngState);
@@ -367,6 +355,8 @@ namespace DiceCraft.Core
         {
             if (s.stage.settled) return;
             Check(s.stage.qualified, "达到目标后才能结束本关。");
+            // v1.1.2 (RULES_DELTA 4.4): the settlement belongs to no hand, so the cards disabled for the last hand act in it.
+            if (s.hand != null) s.hand.disabledControllerIds = Array.Empty<string>();
             var fundSources = Sources(s).Where(x => x.abilityId == "C52").Select(x => x.emitterId).Distinct(StringComparer.Ordinal).ToArray();
             s.lastStageSettlement = CalculateStageSettlement(s);
             // v1.1.1 section 13: the clear ratio of this stage = final stage score / the target the settlement used, as a
@@ -528,7 +518,8 @@ namespace DiceCraft.Core
             var sources = Sources(s);
             // v1.0: O10 raises the cap; C133 pays a bounty on boss and pressure stages; NoReward voids the stage reward.
             long principalCap = InterestPrincipalCap(s);
-            var hunter = cfg.Controller("C133").parameters; bool boss = StageKind(s) == "boss", voided = Fx(s, "NoReward");
+            // v1.1.2: NoReward (B04) was retired, so no reward is voided any more; the receipt field stays false.
+            var hunter = cfg.Controller("C133").parameters; bool boss = StageKind(s) == "boss", voided = false;
             long bounty = checked((long)sources.Count(x => x.abilityId == "C133") * ((boss ? hunter.goldPerBoss : 0) + (s.stage.risk ? hunter.goldPerPressure : 0)));
             long controllerIncome = checked((long)sources.Count(x => x.abilityId == "C95") * cfg.Controller("C95").parameters.goldPerStage + bounty);
             long principal = Math.Min(s.gold, principalCap);
@@ -571,7 +562,7 @@ namespace DiceCraft.Core
         {
             var with = ActiveRules(s); var bindings = s.stage.mimicBindings; string modifier = s.stage.modifierId;
             int capacity = ControllerRules.Capacity(s.controllers, cfg, false, bindings, with), submissions = ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, with), rolls = ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, with);
-            s.stage.modifierNullified = true; s.stage.disabledControllerIds = Array.Empty<string>();
+            s.stage.modifierNullified = true; s.stage.disabledControllerIds = Array.Empty<string>(); s.hand.disabledControllerIds = Array.Empty<string>();
             var without = ActiveRules(s);
             if (!(s.isDebug && s.debugCapacityOverride > 0))
                 s.stage.capacity = Math.Max(1, Math.Min(s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, s.stage.capacity + ControllerRules.Capacity(s.controllers, cfg, false, bindings, without) - capacity));

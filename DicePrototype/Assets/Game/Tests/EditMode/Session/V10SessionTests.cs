@@ -48,6 +48,16 @@ namespace DiceCraft.Tests
             Do(s, CommandKind.LeaveShop); return s;
         }
         private GameSession Boss(string modifierId, params string[] controllers) { var s = BossPreview(modifierId, null, controllers); Do(s, CommandKind.StartStage); return s; }
+        /// <summary>p1.1.2: a boss stage whose first hand disables the card at row index `disabled` (B25 or B37): the effect
+        /// stream is set so that the first DisableRandom ticket over the live row picks it. The row has no C137 or C110,
+        /// so that ticket is the first effect draw of the stage.</summary>
+        private GameSession BossDisabling(string modifierId, int disabled, Action<RunState> edit, params string[] controllers)
+        {
+            var s = BossPreview(modifierId, x => { edit?.Invoke(x); x.effectRngState = SeedWithFirstTicket(x.controllers.Count, disabled); }, controllers);
+            Do(s, CommandKind.StartStage);
+            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { s.State.controllers[disabled].instanceId }), "the fixture disables the requested card");
+            return s;
+        }
         private string Submit(GameSession s) => Do(s, CommandKind.Submit).receipt.score;
 
         // ---- cycle plan ----
@@ -99,14 +109,14 @@ namespace DiceCraft.Tests
             var afterBoss = ShopAfterStage(2); view = afterBoss.CycleView();
             Assert.That(view[0].stageIndex, Is.EqualTo(3), "after a boss the panel shows the next cycle"); Assert.That(view[2].modifierId, Is.EqualTo(afterBoss.State.cycles[1].modifierId));
             var wall = ShopAfterStage(1, x => x.cycles[0].modifierId = "B11");
-            Assert.That(wall.CycleView()[2].bossTarget, Is.EqualTo("750"), "500 x 1.5");
+            Assert.That(wall.CycleView()[2].bossTarget, Is.EqualTo("800"), "p1.1.2: 500 x 1.6");
         }
 
         // ---- budget modifiers ----
 
         [TestCase("B09", "", 2)]
         [TestCase("B09", "C78", 3)]
-        [TestCase("B32", "C78", 1)]
+        [TestCase("B32", "C78", 2)]
         [TestCase("B05", "C78", 4)]
         public void V10_RollModifiersChangeTheBaseBudget(string modifier, string controllers, int rolls)
         {
@@ -118,7 +128,8 @@ namespace DiceCraft.Tests
         {
             string item = null; var s = Edit(Boss("B32"), x => item = AddItem(x, "I07"));
             Do(s, CommandKind.UseItem, c => c.itemInstanceId = item);
-            Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(2)); Assert.That(s.InitialRolls, Is.EqualTo(2));
+            // p1.1.2: B32 fixes the budget at 2 (was 1); the item adds 1.
+            Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(3)); Assert.That(s.InitialRolls, Is.EqualTo(3));
         }
 
         [TestCase("B27", "", 2)]
@@ -131,9 +142,9 @@ namespace DiceCraft.Tests
             Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(submissions));
         }
 
+        // p1.1.2: B34 no longer shrinks the row (it limits each submission to fewer dice than the last, V112SessionTests).
         [TestCase("B10", "", 4)]
-        [TestCase("B34", "", 3)]
-        [TestCase("B34", "C22", 5)]
+        [TestCase("B10", "C22", 6)]
         public void V10_CapacityModifiersShrinkTheSubmitRow(string modifier, string controllers, int capacity)
         {
             var s = Boss(modifier, controllers.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
@@ -145,21 +156,18 @@ namespace DiceCraft.Tests
             var s = BossPreview("B09", null, "C78");
             Assert.That(s.InitialRolls, Is.EqualTo(3), "3 + C78 - 1"); Assert.That(s.EntryView().modifierId, Is.EqualTo("B09"));
             s = BossPreview("B11", null);
-            Assert.That(s.State.stage.target, Is.EqualTo("750")); Assert.That(s.EntryView().target, Is.EqualTo("750"));
+            Assert.That(s.State.stage.target, Is.EqualTo("800")); Assert.That(s.EntryView().target, Is.EqualTo("800"), "p1.1.2: 500 x 1.6");
             s = BossPreview("B25", null, "C50", "C46", "C13");
-            Assert.That(s.EntryView().disabledControllerIds, Is.EqualTo(s.State.controllers.Take(2).Select(c => c.instanceId).ToArray()));
+            Assert.That(s.EntryView().disabledControllerIds, Is.Empty, "p1.1.2: B25 disables one card per hand, never for the whole stage");
             s = BossPreview("B27", null, "C79");
             Assert.That(s.InitialSubmissions, Is.EqualTo(3)); Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(3));
         }
 
         // ---- session modifiers ----
 
-        [Test] public void V10_MustFillRejectsAShortSubmissionAndAcceptsAFullRow()
-        {
-            var s = Force(Boss("B01"), new[] { 4, 4, 4 }, "red"); var before = s.State;
-            Assert.That(s.Execute(Command(s, CommandKind.Submit)).accepted, Is.False); AssertUnchanged(before, s.State);
-            s = Force(s, Fours, "red"); Assert.That(Submit(s), Is.EqualTo("1620"));
-        }
+        // p1.1.2 retired B01 MustFill, B03 TaxPerDie, B04 NoReward, the entry half-gold toll of B12, B07 GrowthFreeze and
+        // the permanent downgrade of B24 (docs/specs/v112/RULES_DELTA.md 3.5); their tests were retired with them and are
+        // listed in docs/specs/v112/TEST_CHANGES.md. The new B12 and B24 are covered by V112SessionTests.
 
         [Test] public void V10_NoItemsBlocksEveryItemExceptTheTalisman()
         {
@@ -172,63 +180,27 @@ namespace DiceCraft.Tests
             Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(4));
         }
 
-        [TestCase(10, 5)]
-        [TestCase(3, 0)]
-        public void V10_TheTaxTakesOneGoldPerSubmittedDieDownToZero(int gold, int left)
-        {
-            var s = Force(Edit(Boss("B03"), x => x.gold = gold), Fours, "red"); Submit(s);
-            Assert.That(s.State.gold, Is.EqualTo(left));
-        }
-
-        [Test] public void V10_NoRewardVoidsTheStageRewardButKeepsInterest()
-        {
-            var s = Force(Edit(Boss("B04"), x => x.gold = 12), Fours, "red"); Submit(s); var end = Do(s, CommandKind.EndStage).receipt.settlement;
-            Assert.That(end.rewardVoided, Is.True); Assert.That(end.baseReward, Is.Zero); Assert.That(end.unusedSubmissionReward, Is.Zero);
-            Assert.That(end.interest, Is.EqualTo(2), "12 gold: one per five"); Assert.That(end.goldAfter, Is.EqualTo(14));
-        }
-
-        [Test] public void V10_TheTollTakesHalfTheGoldRoundedDownOnEntry()
-        {
-            var s = BossPreview("B12", x => x.gold = 11); var start = Do(s, CommandKind.StartStage);
-            Assert.That(s.State.gold, Is.EqualTo(6)); Assert.That(start.receipt.effects.Any(e => e.kind == "GoldLost" && e.oldValue == 11 && e.newValue == 6), Is.True);
-        }
-
-        [Test] public void V10_GrowthFreezeStopsEveryGrowthValueForTheStageIncludingItsSettlement()
-        {
-            var s = Boss("B07", "C62", "C55", "C58");
-            Do(s, CommandKind.Roll); Assert.That(Growth(s, "C62"), Is.Zero, "rolling does not grow C62");
-            s = Force(s, Fours, "red"); Submit(s); Assert.That(Growth(s, "C55"), Is.Zero, "submitting does not grow C55");
-            Do(s, CommandKind.EndStage); Assert.That(Growth(s, "C58"), Is.Zero, "clearing the stage does not grow C58");
-            var free = Force(Boss("B05", "C55", "C58"), Fours, "red"); Submit(free); Do(free, CommandKind.EndStage);
-            Assert.That(Growth(free, "C55"), Is.EqualTo(3), "p1.1.1: +3 per submission"); Assert.That(Growth(free, "C58"), Is.EqualTo(15), "p1.1.1: +0.15 per cleared stage");
-        }
-
-        [Test] public void V10_HandDowngradeLowersThePrimaryHandAfterAnyUpgrade()
-        {
-            var s = Force(Edit(Boss("B24"), x => x.handLevels.Single(h => h.handId == "five_kind").level = 3), Fours, "red"); Submit(s);
-            Assert.That(s.State.handLevels.Single(h => h.handId == "five_kind").level, Is.EqualTo(2));
-            s = Force(Edit(Boss("B24", "C43"), x => { x.handLevels.Single(h => h.handId == "five_kind").level = 3; x.previousPrimaryHandId = "five_kind"; }), Fours, "red"); Submit(s);
-            Assert.That(s.State.handLevels.Single(h => h.handId == "five_kind").level, Is.EqualTo(3), "+1 from C43, then -1");
-            s = Force(Boss("B24"), Fours, "red"); Submit(s);
-            Assert.That(s.State.handLevels.Single(h => h.handId == "five_kind").level, Is.Zero, "never below level 0");
-        }
-
         [Test] public void V10_DisabledControllersHaveNoAbilityBudgetOrEnchantButStayInPlace()
         {
-            var s = Boss("B25", "C50", "C46", "C13");
-            Assert.That(s.State.stage.disabledControllerIds, Is.EqualTo(s.State.controllers.Take(2).Select(c => c.instanceId).ToArray()));
+            // p1.1.2 (RULES_DELTA 4.4): B25 disables one random card per hand; the fixture picks which one. The stage list stays empty.
+            var s = BossDisabling("B25", 0, null, "C50", "C46", "C13");
+            Assert.That(s.State.stage.disabledControllerIds, Is.Empty);
             s = Force(s, Fours, "red"); var receipt = Do(s, CommandKind.Submit).receipt;
-            Assert.That(receipt.score, Is.EqualTo("1620"), "C50 (+30 base) and C46 (+2 bonus) are disabled");
-            Assert.That(receipt.submission.snapshot.disabledControllerIds.Length, Is.EqualTo(2)); Assert.That(receipt.submission.breakdown.triggeredSourceIds, Is.Empty);
+            Assert.That(receipt.score, Is.EqualTo("3780"), "C50 (+30 base) is disabled, C46 adds +2: 20 x 12 x 4.5 x (1 + 0.5 + 2)");
+            Assert.That(receipt.submission.snapshot.disabledControllerIds, Is.EqualTo(new[] { s.State.controllers[0].instanceId }));
+            Assert.That(receipt.submission.breakdown.triggeredSourceIds, Is.EqualTo(new[] { s.State.controllers[1].instanceId }));
             Assert.That(s.State.controllers.Count, Is.EqualTo(3), "a disabled card is not removed");
-            Assert.That(Boss("B25", "C79", "C13", "C78").State.stage.remainingSubmissions, Is.EqualTo(3), "a disabled C79 adds no submission");
-            Assert.That(Boss("B25", "C13", "C50", "C79").State.stage.remainingSubmissions, Is.EqualTo(4), "the third card is not disabled");
-            var rare = Boss("B29", "C09", "C13");
-            Assert.That(rare.State.stage.capacity, Is.EqualTo(5), "a disabled C09 does not shrink the row"); Assert.That(rare.State.stage.disabledControllerIds.Length, Is.EqualTo(1));
-            var mimic = Force(Boss("B25", "C13", "C50", "C41", "C46"), Fours, "red");
-            Assert.That(Submit(mimic), Is.EqualTo("5940"), "C13 and C50 disabled; the mimic copies the live C46, +2 each: 20 x 12 x 4.5 x (1 + 0.5 + 2 + 2)");
-            mimic = Force(Boss("B25", "C41", "C46", "C13"), Fours, "red");
-            Assert.That(Submit(mimic), Is.EqualTo("1620"), "a disabled mimic and a disabled target give nothing");
+            // The submissions of the stage were fixed on entry; a card disabled for a hand changes nothing there (ruling A03).
+            Assert.That(BossDisabling("B25", 0, null, "C79", "C13", "C78").State.stage.remainingSubmissions, Is.EqualTo(4), "C79 counts although the first hand disables it");
+            // The roll budget of the hand is computed after the draw: a disabled C78 gives no roll in that hand.
+            Assert.That(BossDisabling("B25", 0, null, "C78", "C13").State.hand.rollsRemaining, Is.EqualTo(3));
+            Assert.That(BossDisabling("B25", 1, null, "C78", "C13").State.hand.rollsRemaining, Is.EqualTo(4));
+            // A mimic copying the disabled card gives nothing; the live C13 (+8 per odd die) and C50 still act on fours: (20 + 30) x 12 x 4.5 x 1.5.
+            var mimic = Force(BossDisabling("B25", 3, null, "C13", "C50", "C41", "C46"), Fours, "red");
+            Assert.That(Submit(mimic), Is.EqualTo("4050"), "C46 disabled, so the mimic of C46 adds nothing either");
+            // A disabled mimic copies nothing; its live target still adds +2: (20 + 30) x 12 x 4.5 x (1 + 0.5 + 2).
+            mimic = Force(BossDisabling("B25", 2, null, "C13", "C50", "C41", "C46"), Fours, "red");
+            Assert.That(Submit(mimic), Is.EqualTo("9450"));
         }
 
         [Test] public void V10_EnchantSilenceStopsBudgetEnchantsAndScoreEnchants()
@@ -239,10 +211,11 @@ namespace DiceCraft.Tests
             s = Force(s, Fours, "red"); Assert.That(Submit(s), Is.EqualTo("4050"), "(20 + 30) x 12 x 4.5 x 1.5; the +1.5 enchant of C50 is silent");
             var loud = BossPreview("B05", enchant, "C13", "C10", "C50"); Do(loud, CommandKind.StartStage);
             Assert.That(loud.State.hand.rollsRemaining, Is.EqualTo(4)); Assert.That(loud.State.stage.remainingSubmissions, Is.EqualTo(4));
-            var final = BossPreview("B37", enchant, "C13", "C10", "C50", "C46"); Do(final, CommandKind.StartStage);
-            // p1.1.1 section 10: B37 disables the two leftmost cards and silences every enchantment. The third card (C50)
-            // still acts, its +1.5 enchantment does not: (20 + 30) x 12 x 4.5 x (1 + 0.5 + 2 from C46) = 9450.
-            Assert.That(final.State.stage.disabledControllerIds.Length, Is.EqualTo(2)); Assert.That(final.State.hand.rollsRemaining, Is.EqualTo(3));
+            // p1.1.2 (RULES_DELTA 3.3): B37 silences every enchantment and disables one random card per hand; the fixture
+            // disables C13. C50 still acts, its +1.5 enchantment does not: (20 + 30) x 12 x 4.5 x (1 + 0.5 + 2 from C46) = 9450.
+            var final = BossDisabling("B37", 0, enchant, "C13", "C10", "C50", "C46");
+            Assert.That(final.State.stage.disabledControllerIds, Is.Empty); Assert.That(final.State.hand.rollsRemaining, Is.EqualTo(3));
+            Assert.That(final.State.stage.remainingSubmissions, Is.EqualTo(3), "the submit enchantment of C10 is silent");
             final = Force(final, Fours, "red"); Assert.That(Submit(final), Is.EqualTo("9450"));
         }
 
@@ -286,10 +259,11 @@ namespace DiceCraft.Tests
             Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(4), "3 base + 1 from the item");
             s = Edit(Boss("B09"), x => talisman = AddItem(x, "I08")); Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(3));
-            s = Edit(Boss("B11"), x => talisman = AddItem(x, "I08")); Assert.That(s.State.stage.target, Is.EqualTo("750"));
+            s = Edit(Boss("B11"), x => talisman = AddItem(x, "I08")); Assert.That(s.State.stage.target, Is.EqualTo("800"), "p1.1.2: 500 x 1.6");
             Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.target, Is.EqualTo("500"));
-            s = Edit(Boss("B25", "C50", "C46"), x => talisman = AddItem(x, "I08")); Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
-            Assert.That(s.State.stage.disabledControllerIds, Is.Empty);
+            // p1.1.2: the talisman clears the card B25 disabled for this hand.
+            s = Edit(BossDisabling("B25", 0, null, "C50", "C46"), x => talisman = AddItem(x, "I08")); Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
+            Assert.That(s.State.stage.disabledControllerIds, Is.Empty); Assert.That(s.State.hand.disabledControllerIds, Is.Empty);
             Assert.That(Submit(Force(s, Fours, "red")), Is.EqualTo("9450"), "(20 + 30) x 12 x 4.5 x (1 + 0.5 + 2)");
             s = Edit(Boss("B10"), x => talisman = AddItem(x, "I08")); Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(s.State.stage.capacity, Is.EqualTo(5));
@@ -309,7 +283,7 @@ namespace DiceCraft.Tests
 
         // ---- stage-start and stage-end controllers ----
 
-        [Test] public void V10_StageStartControllersActLeftToRightAndDisabledOnesDoNot()
+        [Test] public void V10_StageStartControllersActLeftToRightBeforeAnyPerHandDisable()
         {
             // p1.1.1: C128 was removed; the stage-start abilities are now C137 (star pip), C136 and C110, left to right.
             var s = Ready("C137", "C136", "C110"); var state = s.State;
@@ -321,8 +295,10 @@ namespace DiceCraft.Tests
             Assert.That(state.inventory.Count, Is.EqualTo(1)); Assert.That(cfg.consumables.Any(c => c.id == state.inventory[0].contentId), Is.True);
             var full = Edit(New(), x => { Equip(x, "C110"); AddItem(x, "I06"); AddItem(x, "I06"); x.consumableSlots = 2; }); Do(full, CommandKind.StartStage);
             Assert.That(full.State.inventory.Count, Is.EqualTo(2), "no room, no item");
-            var disabled = Boss("B25", "C136", "C110", "C13");
-            Assert.That(disabled.State.dice.Count, Is.EqualTo(5)); Assert.That(disabled.State.inventory, Is.Empty);
+            // p1.1.2 (ruling A10): stage-start abilities act before the first hand draws its disabled card, so a C136 that
+            // the first hand then disables has still added its die. (No C137 or C110 draws first: C110 is left out here.)
+            var disabled = BossDisabling("B25", 0, null, "C136", "C13");
+            Assert.That(disabled.State.dice.Count, Is.EqualTo(6)); Assert.That(disabled.State.hand.currentResults.Count, Is.EqualTo(6));
             var two = Ready("C41", "C136");
             Assert.That(two.State.dice.Count(d => d.lifetime == "stage_temporary"), Is.EqualTo(2), "the mimic is a second source");
             var star = Ready("C41", "C137");
@@ -727,41 +703,39 @@ namespace DiceCraft.Tests
             for (int stage = 0; stage < 5; stage++) { s = ClearStage(s); Do(s, CommandKind.Continue); if (s.IsLootPending) CashLoot(s); if (stage < 4) Do(s, CommandKind.LeaveShop); }
             s = Reload(s, x => { var clash = x.cycles.FirstOrDefault(c => c.modifierId == "B11"); if (clash != null) clash.modifierId = x.cycles[1].modifierId; x.cycles[1].modifierId = "B11"; });
             Do(s, CommandKind.LeaveShop); Do(s, CommandKind.StartStage);
-            Assert.That(s.State.stage.target, Is.EqualTo((System.Numerics.BigInteger.Parse(cfg.stages[5].normalTarget) * 3 / 2).ToString()));
+            Assert.That(s.State.stage.target, Is.EqualTo((System.Numerics.BigInteger.Parse(cfg.stages[5].normalTarget) * 8 / 5).ToString()), "p1.1.2: the wall is x1.6");
             string talisman = null; s = Reload(s, x => talisman = AddItem(x, "I08"));
             Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(s.State.stage.target, Is.EqualTo(cfg.stages[5].normalTarget)); Assert.That(s.State.stage.qualified, Is.False); Assert.That(s.CurrentModifierId ?? "", Is.Empty);
             // A debug scene can hold a score between the two targets: lifting the wall must mark the stage as qualified at once.
-            var scene = Boss("B11"); string second = null; scene = Edit(scene, x => { second = AddItem(x, "I08"); x.stage.score = "600"; }); // p1.1.1: between 500 and the 750 of the wall
+            var scene = Boss("B11"); string second = null; scene = Edit(scene, x => { second = AddItem(x, "I08"); x.stage.score = "600"; }); // p1.1.2: between 500 and the 800 of the wall
             Assert.That(scene.State.stage.qualified, Is.False);
             Do(scene, CommandKind.UseItem, c => c.itemInstanceId = second);
             Assert.That(scene.State.stage.target, Is.EqualTo(cfg.stages[2].normalTarget)); Assert.That(scene.State.stage.qualified, Is.True);
         }
 
-        [Test] public void V10R_ADisabledControllerKeepsItsGrowthValueThroughRollsItemsClearsAndSettlement()
+        [Test] public void V10R_ADisabledControllerDoesNotGrowInItsHandButActsAtTheSettlement()
         {
-            // B25 disables the two leftmost cards. C62 grows per roll, C58 per stage cleared; the live C55 grows per submission.
-            var s = Boss("B25", "C62", "C58", "C55"); Do(s, CommandKind.Roll);
+            // p1.1.2 (RULES_DELTA 4.4, ruling A10): B25 disables one card for a hand. C62 grows per roll: disabled, it does not.
+            var s = BossDisabling("B25", 0, null, "C62", "C58", "C55"); Do(s, CommandKind.Roll);
             Assert.That(Growth(s, "C62"), Is.Zero, "a disabled C62 does not grow on a roll");
             s = Force(s, Fours, "red"); Submit(s); Assert.That(Growth(s, "C55"), Is.EqualTo(cfg.Controller("C55").parameters.growthEvent), "the live card still grows");
-            Do(s, CommandKind.EndStage); Assert.That(Growth(s, "C58"), Is.Zero, "a disabled C58 does not grow at settlement"); Assert.That(Growth(s, "C62"), Is.Zero);
-            // Item use (C134) and the boss clear (C129).
-            var t = Boss("B25", "C134", "C129", "C13"); string item = null; t = Edit(t, x => item = AddItem(x, "I07"));
+            // The settlement belongs to no hand: C58 grows on the clear whatever the last hand disabled.
+            Do(s, CommandKind.EndStage); Assert.That(Growth(s, "C58"), Is.EqualTo(cfg.Controller("C58").parameters.growthEvent), "C58 grows at the settlement"); Assert.That(Growth(s, "C62"), Is.Zero);
+            // Item use (C134) inside the hand that disables it: no growth.
+            var t = BossDisabling("B25", 0, null, "C134", "C129", "C13"); string item = null; t = Edit(t, x => item = AddItem(x, "I07"));
             Do(t, CommandKind.UseItem, c => c.itemInstanceId = item); Assert.That(Growth(t, "C134"), Is.Zero, "a disabled C134 does not grow on an item");
-            t = Force(t, Fours, "red"); Submit(t); Do(t, CommandKind.EndStage); Assert.That(Growth(t, "C129"), Is.Zero, "a disabled C129 does not grow on the boss clear");
-            // Unused submissions (C59) and the countdown of the fading card (C141).
-            var u = Force(Boss("B25", "C141", "C59", "C13"), Fours, "red"); Submit(u); Do(u, CommandKind.EndStage);
-            Assert.That(Growth(u, "C141"), Is.Zero, "the fading card does not count a stage it was disabled in"); Assert.That(Growth(u, "C59"), Is.Zero);
-            Assert.That(u.State.controllers.Any(c => c.definitionId == "C141"), Is.True);
-            // The same boss card grows when it stands third and stays live.
-            var live = Force(Boss("B25", "C13", "C12", "C129"), Fours, "red"); Submit(live); Do(live, CommandKind.EndStage);
-            Assert.That(Growth(live, "C129"), Is.EqualTo(cfg.Controller("C129").parameters.growthEvent));
+            // The boss clear (C129) and the countdown of the fading card (C141) happen at the settlement: they act.
+            t = Force(t, Fours, "red"); Submit(t); Do(t, CommandKind.EndStage); Assert.That(Growth(t, "C129"), Is.EqualTo(cfg.Controller("C129").parameters.growthEvent));
+            var u = Force(BossDisabling("B25", 0, null, "C141", "C13"), Fours, "red"); Submit(u); Do(u, CommandKind.EndStage);
+            Assert.That(Growth(u, "C141"), Is.EqualTo(1), "the fading card counts the stage");
         }
 
-        [Test] public void V10R_DisabledEconomyCardsPayNothingAndTheGlassRiskDoesNotDependOnTheCards()
+        [Test] public void V10R_EconomyCardsPayAtTheSettlementAndTheGlassRiskDoesNotDependOnTheCards()
         {
-            var s = Force(Boss("B25", "C95", "C133", "C13"), Fours, "red"); Submit(s); var end = Do(s, CommandKind.EndStage).receipt.settlement;
-            Assert.That(end.controllerIncome, Is.Zero, "disabled C95 and C133 pay nothing at settlement"); Assert.That(end.bountyIncome, Is.Zero);
+            // p1.1.2 (ruling A10): C95 and C133 pay at the settlement even when the last hand disabled one of them.
+            var s = Force(BossDisabling("B25", 0, null, "C95", "C133", "C13"), Fours, "red"); Submit(s); var end = Do(s, CommandKind.EndStage).receipt.settlement;
+            Assert.That(end.bountyIncome, Is.EqualTo(4)); Assert.That(end.controllerIncome, Is.EqualTo(4 + 3), "C133 pays 4 on a boss stage, C95 pays 3");
             // p1.1.1: C145 was removed, so no card, disabled or not, changes the glass risk.
             var off = Boss("B25", "C10", "C13", "C12"); Assert.That(off.GlassBreakPercentIn(off.State), Is.EqualTo(15));
             var none = Boss("B25"); Assert.That(none.GlassBreakPercentIn(none.State), Is.EqualTo(15));

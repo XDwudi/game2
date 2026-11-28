@@ -860,9 +860,10 @@ namespace DiceCraft.Tests
             string key = null; var mimic = Hand(Start(A("C41", "C154"), x => key = AddItem(x, "I13")), A("D001", "D002"));
             var copied = Unlock(mimic, "D001"); Assert.That(copied.receipt.effects.Single().sourceId, Is.EqualTo("C154")); Assert.That(copied.receipt.effects.Single().detail, Is.EqualTo(Card(mimic.State, "C41").instanceId));
             Unlock(mimic, "D002"); Assert.That(Key(mimic.State).usesRemaining, Is.EqualTo(2), "the second unlock of the hand pays with the ring");
-            // B25 disables the two leftmost cards: the C154 there is no source, so the ring pays at once.
-            var disabled = Hand(Boss("B25", A("C154", "C13", "C01"), x => AddItem(x, "I13")), A("D001"));
-            Assert.That(disabled.State.stage.disabledControllerIds, Does.Contain(Card(disabled.State, "C154").instanceId));
+            // p1.1.2: B25 disables one card per hand; the first ticket over the three cards picks C154. It is no source in
+            // that hand, so the ring pays at once.
+            var disabled = Hand(Boss("B25", A("C154", "C13", "C01"), x => { AddItem(x, "I13"); x.effectRngState = SeedFor(3, 0); }), A("D001"));
+            Assert.That(disabled.State.hand.disabledControllerIds, Is.EqualTo(A(Card(disabled.State, "C154").instanceId)));
             Assert.That(disabled.UnlockQuote("D001").sourceId, Is.EqualTo("I13")); Unlock(disabled, "D001"); Assert.That(Key(disabled.State).usesRemaining, Is.EqualTo(2)); Assert.That(disabled.State.hand.unlockCardUsed, Is.False);
             // Two key rings: the earliest one in the inventory is used up first.
             string a = null, b = null; var rings = Hand(Start(A(), x => { a = AddItem(x, "I13"); b = AddItem(x, "I13"); x.inventory[0].usesRemaining = 1; }), A("D001", "D002"));
@@ -954,13 +955,13 @@ namespace DiceCraft.Tests
             Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(1));
         }
 
-        // ---- 8. save schema 8, validation and debug scenes (section 12.1) ----
+        // ---- 8. save schema, validation and debug scenes (section 12.1; p1.1.2 RULES_DELTA 7.1: schema 9) ----
 
-        [Test] public void V111_ANewRunIsSchemaEightAndOlderSavesAreRefused()
+        [Test] public void V111_ANewRunIsTheCurrentSchemaAndOlderSavesAreRefused()
         {
-            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(8)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.1")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(8));
-            AssertRejected(s, x => x.saveSchemaVersion = 7, "the p1.1.0 structure"); AssertRejected(s, x => x.saveSchemaVersion = 9, "a newer structure");
-            AssertRejected(s, x => x.configVersion = "p1.1.0", "the p1.1.0 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 7; x.configVersion = "p1.1.0"; }, "a p1.1.0 save");
+            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(9)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.2")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(9));
+            AssertRejected(s, x => x.saveSchemaVersion = 8, "the p1.1.1 structure"); AssertRejected(s, x => x.saveSchemaVersion = 10, "a newer structure");
+            AssertRejected(s, x => x.configVersion = "p1.1.1", "the p1.1.1 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 8; x.configVersion = "p1.1.1"; }, "a p1.1.1 save");
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
         }
 

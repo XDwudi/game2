@@ -1,0 +1,280 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using DiceCraft.Core;
+
+namespace DiceCraft.Tests
+{
+    /// <summary>
+    /// p1.1.2 session behaviour of the reworked boss modifiers (docs/specs/v112/RULES_DELTA.md sections 2, 4 and 7): the
+    /// window draw, the card disabled per hand (B25, B37), the toll per roll (B12), the shrinking submissions (B34), what
+    /// the talisman lifts, debug scenes and save validation. Expected numbers are worked out from the rule text.
+    /// The reference hand is five red 4s with no roll left: 20 base x 12 (five of a kind) x 4.5 (red group of 5) x
+    /// (1 + 0.5 all red) = 1620.
+    /// </summary>
+    public sealed class V112SessionTests : SessionTestSupport
+    {
+        /// <summary>An effect-stream state whose next draws are the given tickets; arguments are range, ticket pairs.</summary>
+        private static uint SeedFor(params int[] rangeTicketPairs)
+        {
+            for (uint seed = 1; seed < 20000000; seed++)
+            {
+                var rng = new GameRng(seed); bool match = true;
+                for (int i = 0; match && i < rangeTicketPairs.Length; i += 2) match = rng.NextIndex(rangeTicketPairs[i]) == rangeTicketPairs[i + 1];
+                if (match) return seed;
+            }
+            throw new InvalidOperationException("No seed found for the requested tickets.");
+        }
+        private GameSession ShopAfterStage(int index, Action<RunState> edit = null) => Edit(Shop(), x =>
+        {
+            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = def.normalTarget; x.stage.score = def.normalTarget;
+            x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
+            x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
+            edit?.Invoke(x);
+        });
+        /// <summary>The first boss stage (stage 3, a debug workspace) entered with the given modifier and cards.</summary>
+        private GameSession Boss(string modifierId, Action<RunState> edit, params string[] controllers)
+        {
+            var s = ShopAfterStage(1, x => { x.cycles[0].modifierId = modifierId; Equip(x, controllers); edit?.Invoke(x); });
+            Do(s, CommandKind.LeaveShop); Do(s, CommandKind.StartStage); return s;
+        }
+        private GameSession Force(GameSession s, int[] pips, string color) => Edit(s, x =>
+        {
+            x.phase = "Selecting"; x.hand.hasRolled = true; x.hand.rollsUsed = 1; x.hand.rollsRemaining = 0; x.hand.orderedLockedIds.Clear();
+            for (int i = 0; i < x.hand.currentResults.Count; i++)
+            {
+                var r = x.hand.currentResults[i]; bool locked = i < pips.Length;
+                x.dice.First(d => d.dieId == r.dieId).faces[0].baseColor = color;
+                r.currentFaceId = "F01"; r.currentPip = locked ? pips[i] : 1; r.currentColor = color; r.hasRolled = true; r.remoteOverride = true; r.isLocked = locked;
+                if (locked) x.hand.orderedLockedIds.Add(r.dieId);
+            }
+        });
+        private static readonly int[] Fours = { 4, 4, 4, 4, 4 };
+        private CommandResult Refused(GameSession s, CommandKind kind, Action<SessionCommand> configure = null)
+        {
+            var c = Command(s, kind); configure?.Invoke(c); var before = s.State; var result = s.Execute(c);
+            Assert.That(result.accepted, Is.False, kind + " should be refused"); AssertUnchanged(before, s.State); return result;
+        }
+
+        // ---- Section 2: the window draw ----
+
+        /// <summary>The candidates of RULES_DELTA section 2, computed here from the rule text (not from the session).</summary>
+        private string[] Candidates(int cycle, ICollection<string> used, out int widened)
+        {
+            widened = 0; int cycles = cfg.stages.Length / 3;
+            var unused = cfg.bossModifiers.Where(m => !used.Contains(m.id) && (cycle == cycles ? m.minCycle == cycles : m.minCycle < cycles)).Select(m => m).OrderBy(m => m.id, StringComparer.Ordinal).ToArray();
+            if (cycle == cycles) return unused.Select(m => m.id).ToArray();
+            for (int d = 0; d <= 6; d++)
+            {
+                var pool = unused.Where(m => m.minCycle <= cycle + d && m.maxCycle >= cycle - d).Select(m => m.id).ToArray();
+                if (pool.Length >= 3) { widened = d; return pool; }
+            }
+            widened = 7; return unused.Select(m => m.id).ToArray();
+        }
+
+        [Test] public void V112_ThePlanDrawsEachCycleUniformlyFromItsWindowAndWidensBelowThreeCandidates()
+        {
+            // The plan is replayed here on the stage stream: per cycle one ticket over the candidates (equal weights), then
+            // the loot draw of the cycle (never the kind of the previous cycle), as V1.0 section 2 orders them.
+            int widenedCycles = 0; var seen = new HashSet<string>();
+            for (uint seed = 1; seed <= 300; seed++)
+            {
+                var plan = New(seed).State.cycles; var used = new List<string>(); string previousLoot = null;
+                var rng = new GameRng(new GameRng(seed ^ cfg.rng.stageSeedXor).State);
+                for (int cycle = 1; cycle <= 8; cycle++)
+                {
+                    var pool = Candidates(cycle, used, out int widened); string expected = pool[rng.NextIndex(pool.Length)];
+                    Assert.That(plan[cycle - 1].modifierId, Is.EqualTo(expected), "seed " + seed + " cycle " + cycle);
+                    if (cycle < 8)
+                    {
+                        var kinds = cfg.lootKinds.Where(k => k.id != previousLoot).OrderBy(k => k.id, StringComparer.Ordinal).ToArray();
+                        int draw = rng.NextIndex(kinds.Sum(k => k.weight)); foreach (var kind in kinds) { draw -= kind.weight; if (draw < 0) { previousLoot = kind.id; break; } }
+                        Assert.That(plan[cycle - 1].lootKind, Is.EqualTo(previousLoot));
+                    }
+                    if (widened > 0) widenedCycles++;
+                    used.Add(expected); seen.Add(expected);
+                }
+                Assert.That(cfg.Modifier(plan[7].modifierId).IsFinal, Is.True); Assert.That(plan.Take(7).All(c => !cfg.Modifier(c.modifierId).IsFinal), Is.True);
+            }
+            Assert.That(seen.Count, Is.EqualTo(31), "300 runs meet every modifier");
+            Assert.That(widenedCycles, Is.GreaterThan(0), "the late cycles sometimes need the widened window");
+        }
+
+        [Test] public void V112_TheBriberyRerollDrawsFromTheWindowOfTheNextBossWithoutAnyPlannedModifier()
+        {
+            // The shop after stage 1: O09 rerolls the boss of cycle 1 from its window, all eight planned modifiers excluded.
+            var s = ShopAfterStage(0, x => x.gold = 50); var before = s.State.cycles.Select(c => c.modifierId).ToArray();
+            string offer = null; s = Edit(s, x => offer = PutOffer(x, "service", "O09"));
+            var receipt = Do(s, CommandKind.Buy, c => c.offerId = offer).receipt;
+            var draw = receipt.randomResults.Single(r => r.kind == "BossModifier");
+            var pool = Candidates(1, before, out int _);
+            Assert.That(draw.range, Is.EqualTo(pool.Length)); Assert.That(s.State.cycles[0].modifierId, Is.EqualTo(pool[draw.rawTicket]));
+            Assert.That(before, Does.Not.Contain(s.State.cycles[0].modifierId));
+        }
+
+        // ---- Section 4.4: one card disabled per hand (B25, B37) ----
+
+        [Test] public void V112_EveryHandDrawsItsOwnDisabledCardOnTheEffectStream()
+        {
+            // Tickets 1 then 2 over three cards: the first hand disables C13, the second C50.
+            var s = Boss("B25", x => x.effectRngState = SeedFor(3, 1, 3, 2), "C46", "C13", "C50");
+            var ids = s.State.controllers.Select(c => c.instanceId).ToArray();
+            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { ids[1] })); Assert.That(s.State.stage.disabledControllerIds, Is.Empty);
+            var start = s.State.processedReceipts.Last();
+            Assert.That(start.randomResults.Where(r => r.kind == "DisableRandom").Select(r => r.stream + ":" + r.range + ":" + r.rawTicket + ":" + r.rawValue), Is.EqualTo(new[] { "effect:3:1:" + ids[1] }));
+            Assert.That(start.effects.Count(e => e.kind == "ControllerDisabledForHand" && e.sourceId == "B25" && e.detail == ids[1]), Is.EqualTo(1));
+            // Hand 1: C46 +2 and C50 +30 act: (20 + 30) x 12 x 4.5 x (1 + 0.5 + 2) = 9450.
+            s = Force(s, Fours, "red"); var first = Do(s, CommandKind.Submit).receipt;
+            Assert.That(first.score, Is.EqualTo("9450")); Assert.That(first.submission.snapshot.disabledControllerIds, Is.EqualTo(new[] { ids[1] }));
+            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { ids[2] }), "the next hand draws again");
+            Assert.That(first.effects.Count(e => e.kind == "ControllerDisabledForHand" && e.detail == ids[2]), Is.EqualTo(1));
+            // Hand 2 without C50: 20 x 12 x 4.5 x 3.5 = 3780.
+            s = Force(s, Fours, "red"); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("3780"));
+        }
+
+        [Test] public void V112_WithoutCardsNothingIsDrawnAndAReloadNeverDrawsAgain()
+        {
+            var none = ShopAfterStage(1, x => { x.cycles[0].modifierId = "B25"; Equip(x); }); Do(none, CommandKind.LeaveShop);
+            uint before = none.State.effectRngState; var start = Do(none, CommandKind.StartStage).receipt;
+            Assert.That(start.randomResults.Any(r => r.kind == "DisableRandom"), Is.False); Assert.That(none.State.effectRngState, Is.EqualTo(before));
+            Assert.That(none.State.hand.disabledControllerIds, Is.Empty);
+            // A saved hand keeps its card: loading it changes nothing and draws nothing.
+            var s = Boss("B37", x => x.effectRngState = SeedFor(2, 1), "C46", "C50"); var saved = s.State;
+            var reloaded = new GameSession(cfg, new MemorySaveStore(), saved);
+            Assert.That(reloaded.State.hand.disabledControllerIds, Is.EqualTo(saved.hand.disabledControllerIds)); Assert.That(reloaded.State.effectRngState, Is.EqualTo(saved.effectRngState));
+            Assert.That(GameSession.StateHash(reloaded.State), Is.EqualTo(GameSession.StateHash(saved)));
+        }
+
+        [Test] public void V112_TheTalismanClearsTheHandListAndGivesBackTheRollOfADisabledRollCard()
+        {
+            // C78 (+1 roll per hand) disabled in the first hand: 3 rolls. The talisman lifts B25: the list empties and the
+            // roll comes back (3 + 1), later hands draw nothing.
+            string talisman = null;
+            var s = Boss("B25", x => { talisman = AddItem(x, "I08"); x.effectRngState = SeedFor(2, 0); }, "C78", "C13");
+            Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(3));
+            Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
+            Assert.That(s.State.hand.disabledControllerIds, Is.Empty); Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(4)); Assert.That(s.CurrentModifierId, Is.Null);
+            s = Force(s, Fours, "red"); var next = Do(s, CommandKind.Submit).receipt;
+            Assert.That(next.randomResults.Any(r => r.kind == "DisableRandom"), Is.False); Assert.That(s.State.hand.disabledControllerIds, Is.Empty);
+        }
+
+        // ---- Section 4.2: the toll per roll (B12) ----
+
+        [Test] public void V112_TheFirstRollOfAHandIsFreeAndEveryLaterRollCostsTwoGold()
+        {
+            var s = Boss("B12", x => x.gold = 5);
+            Assert.That(s.NextRollToll, Is.Zero, "the first roll of a hand is free");
+            var first = Do(s, CommandKind.Roll).receipt; Assert.That(s.State.gold, Is.EqualTo(5)); Assert.That(first.effects.Any(e => e.kind == "RollTolled"), Is.False);
+            Assert.That(s.NextRollToll, Is.EqualTo(2));
+            var second = Do(s, CommandKind.Roll).receipt; Assert.That(s.State.gold, Is.EqualTo(3));
+            Assert.That(second.effects.Single(e => e.kind == "RollTolled").oldValue + ":" + second.effects.Single(e => e.kind == "RollTolled").newValue, Is.EqualTo("5:3"));
+            Do(s, CommandKind.Roll); Assert.That(s.State.gold, Is.EqualTo(1)); Assert.That(s.State.hand.rollsRemaining, Is.Zero);
+            // The next hand: the first roll is free again, the second is refused with 1 gold and changes nothing.
+            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit); Do(s, CommandKind.Roll); Assert.That(s.State.gold, Is.EqualTo(1));
+            var refused = Refused(s, CommandKind.Roll); Assert.That(refused.error, Is.EqualTo(string.Format(GameSession.TollRefused, 2)));
+        }
+
+        [Test] public void V112_TheTollAlsoPaysForTheRemoteRollAndExtraRollsAndTheTalismanLiftsIt()
+        {
+            // The remote dice item rolls too: after the free first roll it costs 2.
+            string remote = null; var s = Boss("B12", x => { x.gold = 6; remote = AddItem(x, "I03"); });
+            Do(s, CommandKind.Roll); var pool = s.State.hand.currentResults.Select(r => r.dieId).Take(2).ToArray();
+            Do(s, CommandKind.UseItem, c => { c.itemInstanceId = remote; c.dieIds = pool; c.targetPips = new[] { 6, 6 }; });
+            Assert.That(s.State.gold, Is.EqualTo(4)); Assert.That(s.State.hand.rollsUsed, Is.EqualTo(2));
+            // The talisman before the first roll: no toll at all.
+            string talisman = null; var lifted = Boss("B12", x => { x.gold = 1; talisman = AddItem(x, "I08"); });
+            Do(lifted, CommandKind.UseItem, c => c.itemInstanceId = talisman);
+            Do(lifted, CommandKind.Roll); Do(lifted, CommandKind.Roll); Do(lifted, CommandKind.Roll);
+            Assert.That(lifted.State.gold, Is.EqualTo(1)); Assert.That(lifted.NextRollToll, Is.Zero);
+        }
+
+        // ---- Section 4.6: shrinking submissions (B34) ----
+
+        [Test] public void V112_EachSubmissionMustHoldFewerDiceThanTheLastUntilOneIsLeft()
+        {
+            var s = Edit(Boss("B34", null), x => x.stage.remainingSubmissions = 5);
+            Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(5), "the first submission is not limited");
+            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
+            Assert.That(s.State.stage.lastSubmittedDiceCount, Is.EqualTo(5)); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(4));
+            // Five dice again are refused at submit and at lock time; four are fine.
+            var five = Force(s, Fours, "red"); var refused = Refused(five, CommandKind.Submit);
+            Assert.That(refused.error, Is.EqualTo(string.Format(GameSession.ShrinkingRefused, 4)));
+            Do(s, CommandKind.Roll); var ids = s.State.hand.currentResults.Select(r => r.dieId).ToArray();
+            foreach (string id in ids) Assert.That(s.TogglePending(id), Is.True);
+            var confirm = Command(s, CommandKind.ConfirmLocks); var result = s.Execute(confirm);
+            Assert.That(result.accepted, Is.False); Assert.That(result.error, Is.EqualTo(string.Format(GameSession.ShrinkingRefused, 4)));
+            foreach (string id in ids) s.TogglePending(id);
+            Lock(s, ids.Take(2).ToArray()); Do(s, CommandKind.Submit);
+            Assert.That(s.State.stage.lastSubmittedDiceCount, Is.EqualTo(2)); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(1));
+            // After a single die, a single die is still allowed.
+            s = Force(s, new[] { 4 }, "red"); Do(s, CommandKind.Submit); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(1));
+            s = Force(s, new[] { 4 }, "red"); Do(s, CommandKind.Submit);
+        }
+
+        [Test] public void V112_TheTalismanLiftsTheShrinkingLimitAndAPlainStageNeverHasOne()
+        {
+            string talisman = null; var s = Boss("B34", x => talisman = AddItem(x, "I08"));
+            Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
+            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(5));
+            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
+            var plain = Force(Ready(), Fours, "red"); Do(plain, CommandKind.Submit);
+            Assert.That(plain.State.stage.lastSubmittedDiceCount, Is.EqualTo(5), "the count is kept on every stage"); Assert.That(plain.MaxDiceThisSubmission, Is.EqualTo(5));
+        }
+
+        // ---- Sections 4.3, 4.5, 4.8 through the session ----
+
+        [Test] public void V112_ScoringModifiersReachTheScoreAndNeverChangeTheStoredLevels()
+        {
+            // B24: five of a kind at level 3 is read at 0: 1620, and the stored level stays 3.
+            var down = Force(Edit(Boss("B24", null), x => x.handLevels.Single(h => h.handId == "five_kind").level = 3), Fours, "red");
+            Assert.That(Do(down, CommandKind.Submit).receipt.score, Is.EqualTo("1620")); Assert.That(down.State.handLevels.Single(h => h.handId == "five_kind").level, Is.EqualTo(3));
+            // B29: five blue 4s with C02 (x3 without red, read as x2): 20 x 12 x 1 x 1.25 x 2 = 600.
+            Assert.That(Do(Force(Boss("B29", null, "C02"), Fours, "blue"), CommandKind.Submit).receipt.score, Is.EqualTo("600"));
+            // B40: five red 3s read as five 4s: the reference hand again, 1620.
+            Assert.That(Do(Force(Boss("B40", null), new[] { 3, 3, 3, 3, 3 }, "red"), CommandKind.Submit).receipt.score, Is.EqualTo("1620"));
+            // B05: the leftmost of the five equal 4s is sealed: 16 x 12 x 4.5 x 1.5 = 1296.
+            Assert.That(Do(Force(Boss("B05", null), Fours, "red"), CommandKind.Submit).receipt.score, Is.EqualTo("1296"));
+        }
+
+        // ---- Section 7.1: debug scenes and save validation ----
+
+        [Test] public void V112_ADebugSceneCarriesTheHandListAndTheLastSubmissionWithoutDrawing()
+        {
+            var s = Boss("B25", x => x.effectRngState = SeedFor(2, 1), "C46", "C50");
+            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
+            var scene = s.ExportDebugScene();
+            Assert.That(scene.handDisabledControllerIds, Is.EqualTo(s.State.hand.disabledControllerIds)); Assert.That(scene.lastSubmittedDiceCount, Is.EqualTo(5));
+            scene.modifierId = "B34"; scene.handDisabledControllerIds = new List<string>(); scene.lastSubmittedDiceCount = 3;
+            var applied = Do(s, CommandKind.ApplyDebugScene, c => c.debugScene = scene);
+            Assert.That(applied.receipt.randomResults, Is.Empty); Assert.That(s.State.stage.lastSubmittedDiceCount, Is.EqualTo(3)); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(2));
+        }
+
+        private GameSession Ordinary(params string[] controllers)
+        {
+            var x = New().State; Equip(x, controllers); var s = new GameSession(cfg, new MemorySaveStore(), x); Do(s, CommandKind.StartStage);
+            Assert.That(s.State.isDebug, Is.False); return s;
+        }
+        private void AssertRejected(GameSession s, Action<RunState> corrupt, string reason)
+        {
+            var x = s.State; corrupt(x);
+            Assert.That(() => new GameSession(cfg, new MemorySaveStore(), x), Throws.Exception, reason);
+        }
+
+        [Test] public void V112_ValidationRejectsAHandListOrALastCountThatCannotHappen()
+        {
+            var s = Ordinary("C46", "C50");
+            AssertRejected(s, x => x.hand.disabledControllerIds = new[] { x.controllers[0].instanceId }, "no modifier disables a card on stage 1");
+            AssertRejected(s, x => x.hand.disabledControllerIds = new[] { "ITEM_09999" }, "not a card of the row");
+            AssertRejected(s, x => x.stage.lastSubmittedDiceCount = 3, "nothing was submitted yet");
+            AssertRejected(s, x => x.stage.lastSubmittedDiceCount = -1, "never negative");
+            Do(s, CommandKind.Roll); Lock(s, s.State.hand.currentResults.Select(r => r.dieId).Take(2).ToArray()); Do(s, CommandKind.Submit);
+            if (s.State.phase == "HandReady")
+            {
+                Assert.That(s.State.stage.lastSubmittedDiceCount, Is.EqualTo(2));
+                AssertRejected(s, x => x.stage.lastSubmittedDiceCount = 0, "a submission was made");
+                Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
+            }
+        }
+    }
+}

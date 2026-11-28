@@ -17,6 +17,8 @@ namespace DiceCraft.Core
         public string unityMajorMinor;
         public string blenderMajorMinor;
         public string[] removedControllerIds;
+        /// <summary>v1.1.2 (RULES_DELTA 3.5): boss modifier ids retired for good.</summary>
+        public string[] removedBossModifierIds;
         public int activeContentCount;
         public int initialDiceCount;
         public int maxPermanentDice;
@@ -460,7 +462,8 @@ namespace DiceCraft.Core
         public bool shopAfterClear;
     }
 
-    /// <summary>v1.0: a boss-stage debuff. tier 1-3 are the regular pool, tier 4 the final-boss pool.</summary>
+    /// <summary>v1.0: a boss-stage debuff. v1.1.2 (RULES_DELTA 2): drawn by its window [minCycle, maxCycle]; a window of
+    /// 8-8 is the final-boss pool. tier is a display label only (1-3 regular, 4 final).</summary>
     [Serializable]
     public sealed class BossModifierDefinition
     {
@@ -468,12 +471,16 @@ namespace DiceCraft.Core
         public string displayName;
         public int tier;
         public int minCycle;
+        public int maxCycle;
         public string[] effects;
         public int amount;
         public string filter;
         public string description;
         public string shortText;
         public string details;
+        /// <summary>v1.1.2: how to prepare for it, shown in the stage intel and the boss handbook.</summary>
+        public string hint;
+        public bool IsFinal => minCycle == 8;
     }
 
     /// <summary>v1.0: a kind of boss loot offered as a free group in the shop after a boss stage.</summary>

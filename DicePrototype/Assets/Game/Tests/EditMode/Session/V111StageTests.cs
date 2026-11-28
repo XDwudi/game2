@@ -110,21 +110,21 @@ namespace DiceCraft.Tests
 
         [Test] public void V111_C156ReadsTheTargetActuallyInForce_BossPercentThenThePlainTargetOnceLifted()
         {
-            // Spec section 11 (calibrated targets): stage 6 has base 4000; under the 150% wall (B11) the target is 6000,
-            // so 2999 triggers (5998 < 6000) and 3000 does not (6000). Once the talisman lifts the modifier the target is
-            // 4000 again: 1999 triggers (3998 < 4000), 2000 does not.
+            // Stage 6 has base 4000; under the wall (B11, p1.1.2: 160%) the target is 6400, so 3199 triggers
+            // (6398 < 6400) and 3200 does not (6400). Once the talisman lifts the modifier the target is 4000 again:
+            // 1999 triggers (3998 < 4000), 2000 does not.
             Func<string, bool, string> score = (before, lift) =>
             {
                 string talisman = null;
                 var s = BossPreview("B11", 5, x => talisman = AddItem(x, "I08"), "C156"); Do(s, CommandKind.StartStage);
-                Assert.That(s.State.stage.target, Is.EqualTo("6000"));
+                Assert.That(s.State.stage.target, Is.EqualTo("6400"));
                 if (lift) { Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.target, Is.EqualTo("4000")); }
                 s = Deal(s, new[] { 3, 4 }, R("red", "blue"), edit: x => x.stage.score = before);
                 var result = Submit(s);
-                Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo(lift ? "4000" : "6000"));
+                Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo(lift ? "4000" : "6400"));
                 return result.receipt.score;
             };
-            Assert.That(score("2999", false), Is.EqualTo("42")); Assert.That(score("3000", false), Is.EqualTo("7"));
+            Assert.That(score("3199", false), Is.EqualTo("42")); Assert.That(score("3200", false), Is.EqualTo("7"));
             Assert.That(score("1999", true), Is.EqualTo("42")); Assert.That(score("2000", true), Is.EqualTo("7"));
         }
 
@@ -181,17 +181,7 @@ namespace DiceCraft.Tests
             Assert.That(s.State.previousPrimaryHandId, Is.EqualTo("scatter"), "scatter is remembered as the previous hand");
         }
 
-        [Test] public void V111_GrowthFreezeSkipsTheHalvingTheGrowthAndTheC141Countdown()
-        {
-            // B07 freezes growth: C54 keeps 30 on another hand, C55 does not gain 3, C141 does not count the clear.
-            var s = Boss("B07", "C54", "C55", "C141");
-            s = Edit(s, x => { Card(x, "C54").state.growth = 30; x.previousPrimaryHandId = "pair"; });
-            s = Deal(s, new[] { 4 }, R("blue")); Submit(s);
-            Assert.That(Card(s.State, "C54").state.growth, Is.EqualTo(30));
-            Assert.That(Card(s.State, "C55").state.growth, Is.EqualTo(0));
-            s = Clear(s);
-            Assert.That(Card(s.State, "C141").state.growth, Is.EqualTo(0));
-        }
+        // p1.1.2 retired B07 GrowthFreeze (RULES_DELTA 3.5) and with it V111_GrowthFreezeSkipsTheHalvingTheGrowthAndTheC141Countdown.
 
         [Test] public void V111_GrowthHalfOnlyChangesWhatIsReadTheStoredValueKeepsGrowing()
         {
@@ -277,13 +267,14 @@ namespace DiceCraft.Tests
         [Test] public void V111_TheAltarGrowsByTheConfiguredBasePriceOfItsVictimEvenWhenTheBossThenDisablesIt()
         {
             // Section 5: an altar eats a card of base price 6 with a +5 enchantment and grows 6 x 0.15 = 0.9 only:
-            // x1.25 becomes x2.15. The altars act before the disabled list is frozen, so B25 does not stop it.
-            var s = BossPreview("B25", 2, x => Card(x, "C54").enchantmentId = "mult2", "C100", "C54", "C13");
+            // x1.25 becomes x2.15. The altars act before any card is disabled: p1.1.2's B25 draws over the row left after
+            // the altar (two cards, ticket 0 = the altar itself), so it does not stop the growth.
+            var s = BossPreview("B25", 2, x => { Card(x, "C54").enchantmentId = "mult2"; x.effectRngState = SeedFor(2, 0); }, "C100", "C54", "C13");
             Do(s, CommandKind.StartStage);
             Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C100", "C13" }));
             Assert.That(Card(s.State, "C100").state.growth, Is.EqualTo(90));
             Assert.That(ControllerRules.GrowthValue(cfg, "C100", Card(s.State, "C100").state), Is.EqualTo(215));
-            Assert.That(s.State.stage.disabledControllerIds, Is.EqualTo(s.State.controllers.Select(c => c.instanceId)), "the list is frozen from the row left after the altar");
+            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { Card(s.State, "C100").instanceId }), "drawn from the row left after the altar");
         }
 
         [Test] public void V111_C141CountsDecaysInGrowthAndIsRemovedAtTheFourth()
@@ -356,15 +347,17 @@ namespace DiceCraft.Tests
             Assert.That(s.State.stage.handRecordBroken, Is.False); Assert.That(s.State.highestHandScore, Is.EqualTo("7"));
         }
 
-        [Test] public void V111_C125NeedsARealEffectiveUnfrozenInstanceAtTheSettlement()
+        [Test] public void V111_C125GrowsAtTheSettlementWhateverTheLastHandDisabledAndAMimicHasNoState()
         {
-            // Disabled by B25 (leftmost two): no growth although the record was beaten. Frozen by B07: none either.
+            // p1.1.2 (RULES_DELTA 4.4, ruling A10): the settlement belongs to no hand. B25 disables C13 in the first hand
+            // and C125 in the second (tickets 1 and 0 over three cards); the stage is ended in the second hand and C125
+            // still grows once (+0.2) for the record beaten in the first. (The boss fixtures come from a shop after a
+            // 1620-point hand, so the record is put back to 0 first.)
+            var disabled = BossPreview("B25", 2, x => x.effectRngState = SeedFor(3, 1, 3, 0), "C125", "C13", "C12");
+            Do(disabled, CommandKind.StartStage); disabled = Edit(disabled, x => x.highestHandScore = "0");
+            disabled = Clear(disabled, beforeEnd: x => Assert.That(x.hand.disabledControllerIds, Is.EqualTo(new[] { Card(x, "C125").instanceId }), "C125 is off for the hand the stage ends in"));
+            Assert.That(disabled.State.stage.handRecordBroken, Is.True); Assert.That(Card(disabled.State, "C125").state.growth, Is.EqualTo(20));
             // A mimic of C125 has no state of its own: only the real card grows, once.
-            // (The boss fixtures come from a shop after a 1620-point hand, so the record is put back to 0 first.)
-            var disabled = Clear(Edit(Boss("B25", "C125", "C13", "C12"), x => x.highestHandScore = "0"));
-            Assert.That(disabled.State.stage.handRecordBroken, Is.True); Assert.That(Card(disabled.State, "C125").state.growth, Is.EqualTo(0));
-            var frozen = Clear(Edit(Boss("B07", "C125"), x => x.highestHandScore = "0"));
-            Assert.That(frozen.State.stage.handRecordBroken, Is.True); Assert.That(Card(frozen.State, "C125").state.growth, Is.EqualTo(0));
             var copied = Clear(Start(new[] { "C41", "C125" }));
             Assert.That(Card(copied.State, "C125").state.growth, Is.EqualTo(20)); Assert.That(Card(copied.State, "C41").state.growth, Is.EqualTo(0));
         }
@@ -427,10 +420,11 @@ namespace DiceCraft.Tests
 
         [Test] public void V111_ADisabledC137StoresItsStarPipAndTheTalismanNeedsNoDraw()
         {
-            // B25 disables the two leftmost cards. All three C137 draw (tickets 0, 5, 2 -> stars 1, 6, 3). Submitting
-            // 1, 1, 3 (pair, base 5, x2): only the third card is effective: one 3 -> +1: 5 x 2 x 2 = 20.
+            // p1.1.2: all three C137 draw at stage start (tickets 0, 5, 2 -> stars 1, 6, 3); then B25 disables one card for
+            // the first hand (ticket 0 over three: the first C137). Submitting 1, 1, 3 (pair, base 5, x2): the second card
+            // (star 6) adds nothing, the third one +1: 5 x 2 x 2 = 20.
             // With the modifier lifted the stored values are used: +2 (two 1s) + 0 (no 6) + 1 = +3: 5 x 2 x 4 = 40.
-            uint seed = SeedFor(6, 0, 6, 5, 6, 2);
+            uint seed = SeedFor(6, 0, 6, 5, 6, 2, 3, 0);
             Func<bool, GameSession> enter = lift =>
             {
                 string talisman = null;
@@ -438,7 +432,7 @@ namespace DiceCraft.Tests
                 var start = Do(s, CommandKind.StartStage);
                 Assert.That(start.receipt.randomResults.Count(r => r.kind == "C137Star"), Is.EqualTo(3));
                 Assert.That(s.State.controllers.Select(c => c.state.starPip), Is.EqualTo(new[] { 1, 6, 3 }));
-                Assert.That(s.State.stage.disabledControllerIds.Length, Is.EqualTo(2));
+                Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { s.State.controllers[0].instanceId }));
                 if (lift)
                 {
                     var used = Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
@@ -457,7 +451,8 @@ namespace DiceCraft.Tests
             // The scene binds the mimic (fourth card) to the first C137 and gives the stars 1 and 6 itself.
             var s = Start(new[] { "C137", "C13", "C137", "C41" });
             var scene = s.ExportDebugScene(); var ids = scene.controllers.Select(c => c.instanceId).ToArray();
-            scene.modifierId = "B25"; scene.controllers[0].state.starPip = 1; scene.controllers[2].state.starPip = 6;
+            // p1.1.2: a scene names the cards disabled for its hand itself (the first C137 and C13); applying it draws nothing.
+            scene.modifierId = "B25"; scene.handDisabledControllerIds = ids.Take(2).ToList(); scene.controllers[0].state.starPip = 1; scene.controllers[2].state.starPip = 6;
             scene.mimicBindings = new[] { new MimicBinding { sourceInstanceId = ids[3], targetInstanceId = ids[0] } };
             var applied = Do(s, CommandKind.ApplyDebugScene, c => c.debugScene = scene);
             Assert.That(applied.receipt.randomResults, Is.Empty, "applying a scene never draws a star pip");
@@ -838,34 +833,30 @@ namespace DiceCraft.Tests
 
         // ---- 7. boss modifiers inside the stage (section 10) ----
 
-        [Test] public void V111_TheDisabledListIsFrozenAfterAltarAndScapegoatAndBeforeTheOtherStageStartAbilities()
+        [Test] public void V111_ThePerHandDrawComesAfterTheAltarAndTheStageStartAbilities()
         {
-            // Row: altar, victim, C137, C136. The altar eats its neighbour first; B25 then disables the two leftmost
-            // cards of what is left (the altar and C137). The disabled C137 still stores a star pip; C136, third, is
-            // effective and adds its temporary die.
-            var s = BossPreview("B25", 2, null, "C100", "C13", "C137", "C136");
+            // p1.1.2 (RULES_DELTA 4.4, ruling A10). Row: altar, victim, C137, C136. The altar eats its neighbour first; C137
+            // draws its star (ticket 4 -> 5) and C136 adds its die; only then the first hand of B25 draws over the three
+            // cards left (ticket 2: C136). C136 already acted, the stage list is empty.
+            var s = BossPreview("B25", 2, x => x.effectRngState = SeedFor(6, 4, 3, 2), "C100", "C13", "C137", "C136");
             var start = Do(s, CommandKind.StartStage); var row = s.State.controllers;
             Assert.That(row.Select(c => c.definitionId), Is.EqualTo(new[] { "C100", "C137", "C136" }));
-            Assert.That(s.State.stage.disabledControllerIds, Is.EqualTo(new[] { row[0].instanceId, row[1].instanceId }));
-            Assert.That(row[1].state.starPip, Is.InRange(1, 6));
+            Assert.That(s.State.stage.disabledControllerIds, Is.Empty);
+            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { row[2].instanceId }));
+            Assert.That(row[1].state.starPip, Is.EqualTo(5));
+            Assert.That(start.receipt.randomResults.Select(r => r.kind), Is.EqualTo(new[] { "C137Star", "DisableRandom" }));
             Assert.That(start.receipt.effects.Count(e => e.kind == "DieAdded" && e.sourceId == "C136"), Is.EqualTo(1));
             Assert.That(row[0].state.growth, Is.EqualTo(30), "C13 costs 2: 2 x 0.15");
         }
 
-        [Test] public void V111_B29DisablesOnlyTheFirstRareCardOfTheRowAndTheTalismanClearsTheList()
-        {
-            // Section 10 example: uncommon A, rare B, rare C: only B is disabled. (C46 is uncommon, C54 and C58 rare.)
-            string talisman = null;
-            var s = BossPreview("B29", 2, x => talisman = AddItem(x, "I08"), "C46", "C54", "C58"); Do(s, CommandKind.StartStage);
-            Assert.That(s.State.stage.disabledControllerIds, Is.EqualTo(new[] { Card(s.State, "C54").instanceId }));
-            Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
-            Assert.That(s.State.stage.disabledControllerIds, Is.Empty); Assert.That(s.CurrentModifierId, Is.Null);
-        }
+        // p1.1.2 changed B29 to MultiplierHalf (RULES_DELTA 4.5); V111_B29DisablesOnlyTheFirstRareCardOfTheRowAndTheTalismanClearsTheList
+        // was retired. The talisman clearing the per-hand list is in V10SessionTests and V112SessionTests.
 
         [Test] public void V111_ADisabledC53DrawsNoTicket()
         {
-            // B25 disables the first two cards; only the third, a real effective C53, draws (ruling A06).
-            var s = Boss("B25", "C53", "C13", "C53");
+            // p1.1.2: B25 disables the first C53 for the hand (ticket 0 over three cards); only the third card, a real
+            // effective C53, draws (ruling A06).
+            var s = BossPreview("B25", 2, x => x.effectRngState = SeedFor(3, 0), "C53", "C13", "C53"); Do(s, CommandKind.StartStage);
             s = Deal(s, new[] { 4 }, R("blue")); var result = Submit(s);
             Assert.That(result.receipt.randomResults.Where(r => r.kind == "C53").Select(r => r.sourceId), Is.EqualTo(new[] { Card(s.State, "C53", 1).instanceId }));
             Assert.That(result.receipt.submission.snapshot.resolvedRandomChoices.Select(c => c.ownerInstanceId), Is.EqualTo(new[] { Card(s.State, "C53", 1).instanceId }));

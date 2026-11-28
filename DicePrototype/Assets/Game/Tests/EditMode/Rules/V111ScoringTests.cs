@@ -702,23 +702,8 @@ namespace DiceCraft.Core.Tests
         }
 
         // ---- Section 10: boss modifiers that disable cards ----
-
-        [Test]
-        public void V111_Modifiers_B29DisablesOnlyTheLeftmostRareCardAndB25TheLeftmostTwo()
-        {
-            // Uncommon A, rare B, rare C: only B.
-            Assert.That(ControllerRules.DisabledBy(Cards("C06", "C02", "C09"), cfg, "B29"), Is.EqualTo(new[] { "c2" }));
-            // A mimic counts by its own rarity (C41 is rare), whatever it copies.
-            Assert.That(ControllerRules.DisabledBy(Cards("C06", "C41", "C46", "C02"), cfg, "B29"), Is.EqualTo(new[] { "c2" }));
-            Assert.That(ControllerRules.DisabledBy(Cards("C06", "C46"), cfg, "B29"), Is.Empty);
-            // A destroyed rare card is skipped.
-            var cards = Cards("C02", "C09"); cards[0].alive = false; Assert.That(ControllerRules.DisabledBy(cards, cfg, "B29"), Is.EqualTo(new[] { "c2" }));
-            // B25 and B37 count positions, slotless and cultivation cards included.
-            var row = new[] { Card("C38", 1), Card("C46", 2, "slotless"), Card("C02", 3) };
-            Assert.That(ControllerRules.DisabledBy(row, cfg, "B25"), Is.EqualTo(new[] { "c1", "c2" })); Assert.That(ControllerRules.DisabledBy(row, cfg, "B37"), Is.EqualTo(new[] { "c1", "c2" }));
-            // A disabled cultivation card still rides for free.
-            Assert.That(ControllerRules.OrdinaryUsed(row, cfg), Is.EqualTo(1));
-        }
+        // p1.1.2 retired the positional disabling of B25, B29 and B37 (docs/specs/v112/RULES_DELTA.md 3.3, 3.5); the
+        // candidates of the per-hand draw are covered by V112BossModifierTests (registered in docs/specs/v112/TEST_CHANGES.md).
 
         // ---- Section 13: the explanation ----
 
@@ -778,7 +763,8 @@ namespace DiceCraft.Core.Tests
             c = read(); c.Controller("C125").isCultivation = true; Assert.Throws<InvalidOperationException>(() => c.Validate());
             c = read(); var table = c.Controller("C53").parameters.factorUnits2; int swap = table[0]; table[0] = table[1]; table[1] = swap; Assert.Throws<InvalidOperationException>(() => c.Validate());
             c = read(); c.redRewards.Single(r => r.count == 2).factor100 = 175; Assert.Throws<InvalidOperationException>(() => c.Validate());
-            c = read(); c.Modifier("B29").amount = 2; Assert.Throws<InvalidOperationException>(() => c.Validate());
+            // p1.1.2: B29 no longer reads an amount; a per-hand disable needs a positive one.
+            c = read(); c.Modifier("B25").amount = 0; Assert.Throws<InvalidOperationException>(() => c.Validate());
             c = read(); c.stages[1].riskTarget = "481"; Assert.Throws<InvalidOperationException>(() => c.Validate());
             c = read(); c.stages[0].normalTarget = "161"; Assert.Throws<InvalidOperationException>(() => c.Validate());
             c = read(); c.shop.uniqueControllerIds = c.shop.uniqueControllerIds.Take(18).ToArray(); Assert.Throws<InvalidOperationException>(() => c.Validate());
@@ -789,7 +775,8 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V111_Config_VersionContentAndCardIdentity()
         {
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.1")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(8));
+            // p1.1.2 changed only the boss modifiers, so the card identity below still holds (version: V112BossModifierTests).
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.2")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(9));
             Assert.That(cfg.controllers.Length, Is.EqualTo(150)); Assert.That(cfg.consumables.Length, Is.EqualTo(13)); Assert.That(cfg.activeContentCount, Is.EqualTo(185));
             Assert.That(cfg.maxHandLevel, Is.EqualTo(12)); Assert.That(cfg.maxColorLevel, Is.EqualTo(12)); Assert.That(cfg.goldAdd100, Is.EqualTo(50));
             // The three removed cards are not valid instances; the three new ones are.
