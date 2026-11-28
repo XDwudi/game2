@@ -133,8 +133,10 @@ namespace DiceCraft
         {
             var source=ViewSources.FirstOrDefault(s=>s.emitterId==item.instanceId);
             if(AltarVictims09().Contains(item.instanceId))return "将被祭坛摧毁";
+            // v1.1.2 (RULES_DELTA 4.4, W7 U2): DisableRandomPerHand disables for this hand only; the stage list (debug only)
+            // keeps its own word. Nothing announces a disable before the boss stage any more (U3).
+            if(DisabledThisHand112(item.instanceId))return HandDisabledState112;
             if(DisabledNow10(item.instanceId))return "本关失效";
-            if(DisabledNext10(item.instanceId))return "首领关将失效";
             if(item.definitionId=="C41")return source?.abilityId==null?"右邻失效":"→ "+NameOf(source.abilityId);
             if(source?.abilityId=="C45")return source.state.activeColor=="red"?"当前红":"当前蓝";
             if(source?.abilityId=="C53")return "随机倍率";

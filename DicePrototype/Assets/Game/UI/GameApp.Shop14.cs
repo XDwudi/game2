@@ -388,8 +388,11 @@ namespace DiceCraft
                 int basis=color?0:Config.Hand(offer.contentId).baseMult100,step=color?0:Config.Hand(offer.contentId).incrementPerLevel100;
                 // UI_REWRITES Art073Shop.cs:277: "Lv.0 → Lv.1" and the multiplier change on one line (the short text).
                 // v1.1.1 (W7a): a colour changes its bonus instead ("加成 +0.75 → +1.25").
-                face.text="Lv."+level+" → Lv."+(level+1)+" · "+(color?ColorUpgrade111(offer.contentId,level):"×"+Factor(basis+step*level)+" → ×"+Factor(basis+step*(level+1)));
-                face.picture=(t,r)=>HandPattern14(t,offer.contentId,color,r);tip=face.text+"\n"+tip;
+                string change="Lv."+level+" → Lv."+(level+1)+" · "+(color?ColorUpgrade111(offer.contentId,level):"×"+Factor(basis+step*level)+" → ×"+Factor(basis+step*(level+1)));
+                // v1.1.2 (W7 U11, review L1): the colour's change did not fit the row's two lines (全蓝 vanished in two styles at
+                // 100 %, 全红 at 150 %), so its row says what it buys, "1 级 · 加成 +1.25"; the hover keeps the full change.
+                face.text=color?ColorUpgradeRow112(offer.contentId,level):change;
+                face.picture=(t,r)=>HandPattern14(t,offer.contentId,color,r);tip=change+"\n"+tip;
             }
             if(offer.category=="die_upgrade"||offer.contentId=="O04")face.buy=()=>BeginFacePick14(offer);
             var row=DrawCard13(parent,"Product_"+offer.offerId,x,y,w,h,face,CardSize13.Compact,()=>{if(!IsBusy)InspectOffer(offer);},!IsBusy);

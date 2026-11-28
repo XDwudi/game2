@@ -61,13 +61,13 @@ namespace DiceCraft
                     ScoreContribution16(b,i),25,UiKit.Paper);
                 for(int j=0;j<trace.dice[i].steps.Length;j++)
                 {
-                    var step=trace.dice[i].steps[j];Row("Die"+i+"Step"+j,ScoreStepSource07(step,snapshot),ScoreStepCalculation07(step),ScoreValue07(step.after),23,UiKit.Paper);
+                    var step=trace.dice[i].steps[j];Row("Die"+i+"Step"+j,ScoreStepSource07(step,snapshot,b),ScoreStepCalculation07(step,snapshot),ScoreValue07(step.after),23,UiKit.Paper);
                 }
             }
             var title=UiKit.Text(list,"DrawerGlobalTitle","整手计算",8,cursor,contentWidth,48,28,UiKit.Gold);cursor+=FitHeight(title,48)+10;
             for(int i=0;i<trace.global.Length;i++)
             {
-                var step=trace.global[i];Row("Global"+i,ScoreStepSource07(step,snapshot),ScoreStepCalculation07(step),ScoreValue07(step.after),25,UiKit.Paper);
+                var step=trace.global[i];Row("Global"+i,ScoreStepSource07(step,snapshot,b),ScoreStepCalculation07(step,snapshot),ScoreValue07(step.after),25,UiKit.Paper);
                 // v1.1.1 (RULES_DELTA 13): the bonus line is opened into its entries - every source and its amount, with
                 // the running total A on the right; the line itself stays "×1" when there is no bonus.
                 if(step.kind!="additive"||step.entries==null)continue;
@@ -153,6 +153,7 @@ namespace DiceCraft
                 ?"被封印：计 0":"这颗骰子计 "+score.pipContributions[index]+" 分";
         /// <summary>An exact step value as a decimal with every digit kept (no abbreviation and no markup in the breakdown).</summary>
         private static string ScoreValue07(string exact)=>PlayerNumberFormat.Exact(exact,PlayerNumberFormat.Unlimited);
-        private static string ScoreStepCalculation07(ScoreStep step)=>step.operation=="floor"?ScoreValue07(step.before)+" → 去掉小数":ScoreValue07(step.before)+" "+step.operation+" "+ScoreValue07(step.operand);
+        /// <summary>The calculation column of a step; v1.1.2 (W7 U8): "（减半）" after an operand BaseAddHalf or MultiplierHalf halved.</summary>
+        private static string ScoreStepCalculation07(ScoreStep step,SubmissionSnapshot snapshot=null)=>step.operation=="floor"?ScoreValue07(step.before)+" → 去掉小数":ScoreValue07(step.before)+" "+step.operation+" "+ScoreValue07(step.operand)+(HalvedStep112(step,snapshot)?HalvedMark112:"");
     }
 }

@@ -96,15 +96,15 @@ namespace DiceCraft
 
         /// <summary>
         /// The value badge of a table card (CARD_TEMPLATE §4) from its state line (CardState07): the number itself
-        /// ("当前 ×1.5" → "×1.5", "当前 +12" → "+12", "当前红" → "当前 红") or a state that changes play (本关失效, 首领关将失效,
+        /// ("当前 ×1.5" → "×1.5", "当前 +12" → "+12", "当前红" → "当前 红") or a state that changes play (本手失效, 本关失效,
         /// 将被祭坛摧毁, 右邻失效 as warnings; the copied card of 模仿者, 本手可用/已用, 售价); no badge for "点击查看条件" or a fixed
-        /// trait ("随机倍率").
+        /// trait ("随机倍率"). v1.1.2 (W7 U2, U3): 本手失效 takes the warning style of 本关失效; 首领关将失效 is gone.
         /// </summary>
         private static void CardValue13(string state,out string value,out bool warning)
         {
             value=null;warning=false;
             if(string.IsNullOrEmpty(state)||state=="点击查看条件"||state=="技能详情"||state=="随机倍率")return;
-            warning=state=="本关失效"||state=="首领关将失效"||state=="将被祭坛摧毁"||state=="右邻失效";
+            warning=state==HandDisabledState112||state=="本关失效"||state=="将被祭坛摧毁"||state=="右邻失效";
             // v1.1.1 (W7a): the three kinds of value keep their word on the badge ("加成 +1.5", "得分 ×1.25", "基础分 +15").
             if(state.StartsWith("当前 ×",StringComparison.Ordinal)||state.StartsWith("当前 +",StringComparison.Ordinal)
                 ||state.StartsWith("当前 加成 ",StringComparison.Ordinal)||state.StartsWith("当前 得分 ",StringComparison.Ordinal)||state.StartsWith("当前 基础分 ",StringComparison.Ordinal))value=state.Substring(3);

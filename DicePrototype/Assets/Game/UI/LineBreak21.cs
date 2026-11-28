@@ -20,6 +20,9 @@ namespace DiceCraft
             + @")*(?:\s*(?:金币|[点颗张件次格关级层个面手种倍家项%]))?", RegexOptions.CultureInvariant);
         private static readonly Regex ChineseMeasures = new Regex(@"第?[一二三四五六七八九十两几]+(?:金币|选[一二三四五六七八九十两]+|[点个颗张件次格关级层面手种倍家项对条])", RegexOptions.CultureInvariant);
         private static readonly Regex Parentheses = new Regex(@"（[^（），；\n]{1,8}）", RegexOptions.CultureInvariant);
+        // V1.1.2 W7 (U11, review L1): words that never split, not even when a height cap would allow a word break; the
+        // shop's colour rows broke "加成" into "加 / 成" in four styles. Other lexicon words may still split under a cap.
+        private static readonly string[] Unsplittable = { "加成" };
         private readonly Dictionary<char, List<string>> wordsByFirst = new Dictionary<char, List<string>>();
         private readonly Dictionary<string, Boundary[]> boundaries = new Dictionary<string, Boundary[]>(StringComparer.Ordinal);
 
@@ -60,6 +63,9 @@ namespace DiceCraft
             }
             foreach (Match match in Parentheses.Matches(text))
                 Protect(cuts, match.Index, match.Index + match.Length, Boundary.Style);
+            foreach (string word in Unsplittable)
+                for (int at = text.IndexOf(word, StringComparison.Ordinal); at >= 0; at = text.IndexOf(word, at + 1, StringComparison.Ordinal))
+                    Protect(cuts, at, at + word.Length, Boundary.Forbidden);
 
             for (int i = 0; i < text.Length; i++)
             {

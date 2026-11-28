@@ -34,7 +34,9 @@ namespace DiceCraft
         private string ControllerStateLabel(ControllerInstance c,bool detail=false)
         {
             var source=ViewSources.FirstOrDefault(s=>s.emitterId==c.instanceId);
-            string text=AltarVictims09().Contains(c.instanceId)?"下一关开始时被左侧的祭坛摧毁（可拖动调序避开）":DisabledNow10(c.instanceId)?"本关被首领减益封住，没有任何效果":DisabledNext10(c.instanceId)?"首领关开始后将失效（可拖动调序）":"";
+            // v1.1.2 (W7 U2, U3): a card drawn by DisableRandomPerHand is off for this hand only; no disable is announced
+            // ahead of a boss stage, so no reorder hint goes with it (the altar's stays).
+            string text=AltarVictims09().Contains(c.instanceId)?"下一关开始时被左侧的祭坛摧毁（可拖动调序避开）":DisabledThisHand112(c.instanceId)?HandDisabledHover112:DisabledNow10(c.instanceId)?"本关被首领减益封住，没有任何效果":"";
             if(c.definitionId=="C41")
             {
                 var target=(ViewBindings??ControllerRules.FreezeBindings(ViewState.controllers)).FirstOrDefault(b=>b.sourceInstanceId==c.instanceId)?.targetInstanceId;

@@ -368,7 +368,8 @@ namespace DiceCraft
             if(after.phase=="StageSettlement"&&after.lastStageSettlement?.settlementId!=before.lastStageSettlement?.settlementId)return;
             LastTransactionSummary07="";
             string grant=BudgetGrantSummary07(before,after);
-            if(cmd.kind==CommandKind.StartStage)LastTransactionSummary07=grant;
+            // v1.1.2 (W7 U4): the first hand of a boss stage names the card DisableRandomPerHand drew for it.
+            if(cmd.kind==CommandKind.StartStage)LastTransactionSummary07=string.Join(" · ",new[]{BossEffectSummary112(result),grant}.Where(t=>!string.IsNullOrEmpty(t)));
             if(cmd.kind==CommandKind.Buy)LastTransactionSummary07=PurchasedDieSummary07(cmd,before,after);
             if(cmd.kind==CommandKind.CustomDieUpgrade)LastTransactionSummary07=CustomUpgradeSummary111(cmd,before,after);
             // v1.1.1 (W7b, RULES_DELTA 8): one line for the die that came back and one for the key ring's use.

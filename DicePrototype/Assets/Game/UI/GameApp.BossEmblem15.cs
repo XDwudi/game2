@@ -11,13 +11,14 @@ namespace DiceCraft
         public static string BossEmblemFamily15(string modifierId, int tier)
         {
             if (tier == 4) return "final";
+            // v1.1.2 (RULES_DELTA 3): B40 乾坤颠倒 joins the seal family (no new art); the nine retired ids are gone.
             switch (modifierId)
             {
-                case "B05": case "B13": case "B14": case "B15": case "B16": case "B17": case "B18": return "seal";
-                case "B01": case "B02": case "B09": case "B10": case "B27": return "constraint";
-                case "B08": case "B19": case "B20": case "B21": case "B22": case "B23": case "B24": case "B28": return "multiplier";
-                case "B06": case "B07": case "B25": case "B29": return "cards";
-                case "B03": case "B04": case "B12": return "economy";
+                case "B05": case "B13": case "B16": case "B17": case "B40": return "seal";
+                case "B02": case "B09": case "B10": case "B27": return "constraint";
+                case "B19": case "B20": case "B21": case "B22": case "B24": case "B28": return "multiplier";
+                case "B06": case "B25": case "B29": return "cards";
+                case "B12": return "economy";
                 case "B11": case "B26": case "B30": return "target";
                 default: return null;
             }

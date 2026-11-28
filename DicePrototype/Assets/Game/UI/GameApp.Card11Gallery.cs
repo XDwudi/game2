@@ -71,7 +71,8 @@ namespace DiceCraft
         private static readonly string[] GalleryEnchants13={"mult2","roll1","base10","slotless","submit1"};
         private static readonly string[] GalleryValues13={"得分 ×1.5","当前 红","本手可用"},GalleryValuesWithEnchant13={"基础分 +12","加成 +2.5","基础分 +120"}; // v1.1.1 (W7a): the value badges as the table writes them now - the three kinds of value keep their word
         /// <summary>The eight badge combinations: none, enchantment, value, both, disabled, disabled with an enchantment,
-        /// warning (首领关将失效), warning with an enchantment (将被祭坛摧毁). A disabled card's badge reads 本关失效.</summary>
+        /// warning (右邻失效), warning with an enchantment (将被祭坛摧毁). A disabled card's badge reads 本手失效 (v1.1.2:
+        /// DisableRandomPerHand; the announced 首领关将失效 is gone).</summary>
         private CardFace13 GalleryVariant13(string id,int rarity,int variant,int ordinal)
         {
             var card=new CardFace13{contentId=id,ordinal=ordinal};
@@ -81,9 +82,9 @@ namespace DiceCraft
                 case 1:card.enchantment=enchant;break;
                 case 2:card.value=GalleryValues13[rarity];break;
                 case 3:card.enchantment=enchant;card.value=GalleryValuesWithEnchant13[rarity];break;
-                case 4:card.disabled=true;card.value="本关失效";card.valueWarning=true;break;
-                case 5:card.enchantment=enchant;card.disabled=true;card.value="本关失效";card.valueWarning=true;break;
-                case 6:card.value="首领关将失效";card.valueWarning=true;break;
+                case 4:card.disabled=true;card.value=HandDisabledState112;card.valueWarning=true;break;
+                case 5:card.enchantment=enchant;card.disabled=true;card.value=HandDisabledState112;card.valueWarning=true;break;
+                case 6:card.value="右邻失效";card.valueWarning=true;break;
                 case 7:card.enchantment=enchant;card.value="将被祭坛摧毁";card.valueWarning=true;break;
             }
             return card;

@@ -87,6 +87,8 @@ namespace DiceCraft
                 bool roll=cmd.kind==CommandKind.Roll||cmd.kind==CommandKind.UseItem&&cmd.targetPips.Length==2;
                 if(roll)
                 {
+                    // v1.1.2 (W7 U4): a roll that paid the boss toll says so in the action row ("过路费：−2 金币").
+                    LastTransactionSummary07=BossEffectSummary112(result);
                     var brokenPoses=CaptureBrokenPoses07(result.receipt);
                     BeginRollButtonFeedback07(presentationBefore07?.hand?.hasRolled==false);
                     Session.Busy=true;Refresh();float duration=instant07||reduced?0:fast?.15f:.9f;
@@ -213,8 +215,7 @@ namespace DiceCraft
                 case "boss_hand":name="首领减益 · 牌型";break;case "boss":name="首领减益";break;case "item":name="灵光一闪";break;
                 case "FaceChanged":return "骰面已改写";
                 case "GoldSpent":return "一掷千金 −"+(ParseLong09(e.BeforeValue)-ParseLong09(e.AfterValue))+" 金币";
-                case "GoldTaxed":return "首领减益 −"+(ParseLong09(e.BeforeValue)-ParseLong09(e.AfterValue))+" 金币";
-                case "HandDowngraded":return "首领减益：牌型等级 "+e.BeforeValue+" → "+e.AfterValue;
+                // v1.1.2 (RULES_DELTA 7.3): GoldTaxed (B03) and HandDowngraded (the old B24) are no longer recorded.
                 // v0.9 growth and economy events
                 // v1.1.1 (W7a): growth in the card's own unit (start + catch-up + grown part); 连庄 halves on a new hand.
                 case "ControllerGrown":return e.AbilityId=="C141"?"昙花一现 "+EphemeralLeft111(ParseLong09(e.AfterValue)):e.AbilityId==null?"成长":NameOf(e.AbilityId)+" "+GrowthValue09(e.AbilityId,ParseLong09(e.BeforeValue),e.StateOwnerId??e.EmitterId)+" → "+GrowthValue09(e.AbilityId,ParseLong09(e.AfterValue),e.StateOwnerId??e.EmitterId);

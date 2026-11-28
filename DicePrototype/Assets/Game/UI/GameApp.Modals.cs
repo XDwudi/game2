@@ -235,7 +235,10 @@ namespace DiceCraft
                 if(rolled&&current.remoteOverride)valueSources.Add("遥控骰子指定了点数（骰面本身不变）");
                 if(scoring)
                 {
-                    if(score.effectivePips[at]!=current.currentPip&&ViewSources.Any(source=>source.abilityId=="C12"))valueSources.Add(NameOf("C12")+"："+ShortText11("C12"));
+                    // v1.1.2 (RULES_DELTA 4.8, W7 U9): PipFlip turns the face-up pip over before any card changes it.
+                    bool flip=ControllerRules.ModifierHas(Config,snapshot.modifierId,"PipFlip");int read=flip?FlippedPip112(current.currentPip):current.currentPip;
+                    if(flip)valueSources.Add(NameOf(snapshot.modifierId)+"：按 "+read+" 计（骰面不变）");
+                    if(score.effectivePips[at]!=read&&ViewSources.Any(source=>source.abilityId=="C12"))valueSources.Add(NameOf("C12")+"："+ShortText11("C12"));
                     string intermediate=current.currentColor;
                     if(at==Config.Controller("C03").parameters.index && intermediate!="red" && ViewSources.Any(source=>source.abilityId=="C03"))
                     {
@@ -339,14 +342,14 @@ namespace DiceCraft
                 cursor+=FitHeight(dieLine,70)+2;
                 for(int j=0;j<trace.dice[i].steps.Length;j++)
                 {
-                    var line=UiKit.Text(list,"DieStep"+i+"_"+j,ScoreStepText(trace.dice[i].steps[j],snapshot),40,cursor,1410,33,23,UiKit.Muted);cursor+=FitHeight(line,33)+4;
+                    var line=UiKit.Text(list,"DieStep"+i+"_"+j,ScoreStepText(trace.dice[i].steps[j],snapshot,b),40,cursor,1410,33,23,UiKit.Muted);cursor+=FitHeight(line,33)+4;
                 }
                 cursor+=14;
             }
             var globalTitle=UiKit.Text(list,"GlobalTitle","整手计算",12,cursor,1440,48,28,UiKit.Gold);cursor+=FitHeight(globalTitle,48)+10;
             for(int i=0;i<trace.global.Length;i++)
             {
-                var line=UiKit.Text(list,"GlobalStep"+i,ScoreStepText(trace.global[i],snapshot),12,cursor,1440,43,25);cursor+=FitHeight(line,43)+5;
+                var line=UiKit.Text(list,"GlobalStep"+i,ScoreStepText(trace.global[i],snapshot,b),12,cursor,1440,43,25);cursor+=FitHeight(line,43)+5;
                 // v1.1.1 (RULES_DELTA 13): the bonus line opened into its sources.
                 if(trace.global[i].kind!="additive"||trace.global[i].entries==null)continue;
                 for(int j=0;j<trace.global[i].entries.Length;j++)
@@ -371,7 +374,7 @@ namespace DiceCraft
             float height=Math.Max(minimum,label.GetPreferredValues(label.text,label.rectTransform.rect.width,float.PositiveInfinity).y+4);
             label.rectTransform.sizeDelta=new Vector2(label.rectTransform.sizeDelta.x,height);return height;
         }
-        private string ScoreStepSource07(ScoreStep step,SubmissionSnapshot snapshot=null)
+        private string ScoreStepSource07(ScoreStep step,SubmissionSnapshot snapshot=null,ScoreBreakdown breakdown=null)
         {
             // v1.1.1: "additive" is the one bonus line x(1 + A); the colour and the gold faces are entries of it.
             string label=step.sourceId!=null?NameOf(step.sourceId):step.kind=="glass"?"玻璃":step.kind=="unused_rolls"?"剩余掷骰奖励":step.kind=="hand"?"牌型倍率":step.kind=="additive"?(step.entries==null||step.entries.Length==0?"加成（没有加成）":"加成（共 "+step.entries.Length+" 项）"):step.kind=="red_group"?"红组倍率":step.kind=="floor"?"去掉小数":"加分";
@@ -382,8 +385,11 @@ namespace DiceCraft
             if(step.kind=="boss_hand")label+=" · 牌型倍率";
             if(step.kind=="boss")label+=" · 得分减半";
             // p0.9.0: name the cards that changed a shared step ("C84:150" = +1.5 on the hand multiplier, "C73:2" = two pool dice).
-            if(!string.IsNullOrEmpty(step.note))
+            // v1.1.2 (RULES_DELTA 7.3): a note that is the frozen modifier id marks a halved step instead (U8, ScoreStepText).
+            if(!string.IsNullOrEmpty(step.note)&&!HalvedStep112(step,snapshot))
                 label+="（含 "+string.Join("、",step.note.Split(',').Select(part=>{var kv=part.Split(':');return NameOf(kv[0])+(step.kind=="hand"?" +"+Factor(int.Parse(kv[1])):" +"+kv[1]+" 颗");}))+"）";
+            // v1.1.2 (RULES_DELTA 4.3, W7 U7): the hand step says once that this stage reads the levels lower.
+            if(step.kind=="hand"){string levels=HandStepLevelsNote112(snapshot,breakdown);if(levels!=null)label+="（"+levels+"）";}
             // v1.1 (W09): the card is located by the position printed on it, never by its instance id;
             // a copied state names the card it comes from ("第 3 张，复制第 4 张").
             if(!string.IsNullOrEmpty(step.emitterId))
@@ -395,10 +401,12 @@ namespace DiceCraft
             }
             return label;
         }
-        private string ScoreStepText(ScoreStep step,SubmissionSnapshot snapshot=null)
+        private string ScoreStepText(ScoreStep step,SubmissionSnapshot snapshot=null,ScoreBreakdown breakdown=null)
         {
-            string label=ScoreStepSource07(step,snapshot),before=ScoreValue07(step.before),after=ScoreValue07(step.after);
-            return step.operation=="floor"?$"{label}：{before} → {after}":$"{label}：{before} {step.operation} {ScoreValue07(step.operand)} → {after}";
+            string label=ScoreStepSource07(step,snapshot,breakdown),before=ScoreValue07(step.before),after=ScoreValue07(step.after);
+            // v1.1.2 (W7 U8): the halved operand of BaseAddHalf / MultiplierHalf is marked right after the value.
+            string operand=ScoreValue07(step.operand)+(HalvedStep112(step,snapshot)?HalvedMark112:"");
+            return step.operation=="floor"?$"{label}：{before} → {after}":$"{label}：{before} {step.operation} {operand} → {after}";
         }
         /// <summary>v0.9: a recorded growth counter shown the way the card uses it. v1.1.1 (W7a): the record holds the
         /// grown part only, so the value is start + the card's catch-up + that part: "加成 +1.4", "得分 ×1.35", "基础分 +15".</summary>

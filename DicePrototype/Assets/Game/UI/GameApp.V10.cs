@@ -14,21 +14,21 @@ namespace DiceCraft
     {
         // ---------------------------------------------------------------- shared state helpers
         private bool InStageView10 => ViewState?.stage!=null&&ViewState.stage.started&&!ViewState.stage.settled&&(ViewState.phase=="HandReady"||ViewState.phase=="Selecting");
-        /// <summary>Controllers the boss modifier has disabled for the stage being played.</summary>
-        private string[] ViewDisabled10 => InStageView10?ViewState.stage.disabledControllerIds:Array.Empty<string>();
-        private bool DisabledNow10(string instanceId)=>ViewDisabled10.Contains(instanceId);
-        /// <summary>Before a boss stage: the controllers its modifier will disable when the stage starts.</summary>
-        private string[] DisabledNextIds10()
+        /// <summary>Controllers that have no effect in the hand being played. v1.1.2 (RULES_DELTA 4.4, 7.3): the stage list
+        /// (always empty in a formal run) and then the cards DisableRandomPerHand drew for this hand, as the session reads them.</summary>
+        private string[] ViewDisabled10
         {
-            if(ViewState==null)return Array.Empty<string>();
-            if(ViewState.phase=="StagePreview")return Session.EntryView()?.disabledControllerIds??Array.Empty<string>();
-            if(ViewState.phase!="Shop")return Array.Empty<string>();
-            int next=ViewState.stage.stageIndex+1;
-            if(next>=Config.stages.Length||Config.stages[next].stageKind!="boss"||next/3>=ViewState.cycles.Count)return Array.Empty<string>();
-            var after=ControllerRules.AfterAltars(ViewState.controllers);
-            return after.Any(c=>c.definitionId=="C131")?Array.Empty<string>():ControllerRules.DisabledBy(after,Config,ViewState.cycles[next/3].modifierId);
+            get
+            {
+                if(!InStageView10)return Array.Empty<string>();
+                var stage=ViewState.stage.disabledControllerIds??Array.Empty<string>();var hand=ViewState.hand?.disabledControllerIds??Array.Empty<string>();
+                return hand.Length==0?stage:stage.Concat(hand.Where(id=>!stage.Contains(id))).ToArray();
+            }
         }
-        private bool DisabledNext10(string instanceId)=>DisabledNextIds10().Contains(instanceId);
+        private bool DisabledNow10(string instanceId)=>ViewDisabled10.Contains(instanceId);
+        /// <summary>v1.1.2 (RULES_DELTA 3.5): no modifier disables cards by their place any more, so nothing is announced for
+        /// the boss stage ahead and the order of the cards cannot avoid a disable.</summary>
+        private bool DisabledNext10(string instanceId)=>false;
         /// <summary>What an owned controller sells for, including the recycler (C140).</summary>
         private long OwnedSalePrice10(ControllerInstance c)=>Session.ControllerSalePriceIn(ViewState,c);
         private string StageKindLabel10(int stageIndex,bool risk)
@@ -50,8 +50,9 @@ namespace DiceCraft
             UiKit.Outline(main,"SealedSlot10_"+index,x+3,y+3,w-6,h-6,UiKit.Danger,2);
             var tag=UiKit.Text(main,"SealedTag10_"+index,"封印",x+6,y+h-30,64,26,15,UiKit.Danger);tag.fontStyle=FontStyles.Bold;tag.textWrappingMode=TextWrappingModes.NoWrap;
         }
-        private bool MustFillBlocked10 => InStageView10&&ControllerRules.ModifierHas(Config,Session.CurrentModifierId,"MustFill")
-            &&ViewState.hand.orderedLockedIds.Count!=Math.Min(ViewState.stage.capacity,ViewState.dice.Count);
+        /// <summary>v1.1.2 (RULES_DELTA 4.6): more dice are locked than this submission may hold (the session refuses the
+        /// submission with ShrinkingRefused). B01 MustFill, which this used to answer, was retired (RULES_DELTA 3.5).</summary>
+        private bool MustFillBlocked10 => InStageView10&&ViewState.hand.orderedLockedIds.Count>ViewSubmissionLimit112;
         // ---------------------------------------------------------------- in-stage boss readout
         private void DrawModifierChip10(Transform panel,float width)
         {
@@ -67,7 +68,7 @@ namespace DiceCraft
             var body=UiKit.Text(box,"BossModifierText",Description(id),10,27,width-44,38,14,lifted?UiKit.Muted:UiKit.TextColor);
             body.enableAutoSizing=true;body.fontSizeMin=11;body.fontSizeMax=14;body.overflowMode=TextOverflowModes.Ellipsis;body.lineSpacing=-8;
             var open=HitArea073(box,"BossModifierOpen",0,0,width-24,67,()=>{if(!IsBusy)ShowCycle10();});
-            Art07AttachTooltip(open,"boss-modifier",NameOf(id),Description(id),lifted?"已解除":"本关生效",()=>{if(!IsBusy)ShowCycle10();});
+            Art07AttachTooltip(open,"boss-modifier",NameOf(id),WithBossHint112(Description(id),lifted?null:id),lifted?"已解除":"本关生效",()=>{if(!IsBusy)ShowCycle10();});
         }
 
         // The stage selector and the chapter intelligence dialog share the same three cards.
@@ -123,8 +124,8 @@ namespace DiceCraft
             var entry = Session.EntryView();
             string doomed = Victims(ControllerRules.AltarPlan(ViewState.controllers).Select(p => p.Value));
             if (doomed.Length > 0) Add("开始本关时祭坛会摧毁：" + doomed + "。把祭坛放到最右边可以避免。", UiKit.Danger);
-            string disabled = Victims(entry?.disabledControllerIds ?? Array.Empty<string>());
-            if (disabled.Length > 0) Add("首领减益会让这些卡牌本关失效：" + disabled + "。调整顺序也许能避开。", UiKit.Danger);
+            // v1.1.2 (RULES_DELTA 3.5, 8): no boss modifier disables cards by their place, so the order cannot avoid one and
+            // the old "调整顺序也许能避开" line is gone.
             if (entry != null && entry.scapegoat) Add("替罪羊会在本关开始时自毁，解除首领减益。", UiKit.Teal);
             var label = UiKit.Text(paper, "ControllerOrderWarning", string.Join("\n", lines), 20, 12, width, maxHeight, 19.5f, LabelOn11(paper, UiKit.Ink));
             float textH = Mathf.Ceil(label.GetPreferredValues(label.text, width, 0).y) + 2;
@@ -308,15 +309,27 @@ namespace DiceCraft
             name.rectTransform.anchoredPosition = new Vector2(24 + prefixW, -y);
             name.rectTransform.sizeDelta = new Vector2(StageContent16 - prefixW, lineH);
             y += lineH;
-            float top = y;
-            y = StageParagraph16(p, "ModifierText", ShortText11(v.modifierId), y, 19.5f, ink);
-            StageTooltip16(p, "Modifier", v.modifierId, top, y - top, inDialog);
-            if (goat) y = StageParagraph16(p, "ModifierLift", "替罪羊会在本关开始时解除这个减益", y + 2, 19.5f, CueOn11(p, UiKit.Teal));
-            UiKit.Box(p, "LootRule", 24, y + 4, StageContent16, 1, Color.Lerp(UiKit.Ink, UiKit.Paper, .65f));
-            top = y + 10;
+            // v1.1.2 (RULES_DELTA 8, W7 U1): a line "应对：…" (the modifier's hint) follows its effect while the modifier will
+            // apply. The paragraphs keep the 19.5-unit body size; only when they would run past the card's foot (the
+            // "✓ 已通过" line when cleared) do they step down together, never below 19.5 units as drawn (AX-03).
+            string hint = lifted ? "" : BossHint112(v.modifierId);
             string loot = string.IsNullOrEmpty(v.lootKind) ? "终局首领 · 通关即胜利" : "战利品 · " + NameOf(v.lootKind) + "：" + ShortText11(v.lootKind);
-            y = StageParagraph16(p, "Loot", loot, top, 19.5f, ink);
-            if (!string.IsNullOrEmpty(v.lootKind)) StageTooltip16(p, "Loot", v.lootKind, top, y - top, inDialog);
+            float start = y, foot = StageHeight16 - (v.cleared ? 62 : 24), floor = Body11(13), size = 19.5f;
+            for (int step = 0; ; step++)
+            {
+                y = start;
+                float top = y;
+                y = StageParagraph16(p, "ModifierText", ShortText11(v.modifierId), y, size, ink);
+                StageTooltip16(p, "Modifier", v.modifierId, top, y - top, inDialog);
+                if (hint.Length > 0) y = StageParagraph16(p, "ModifierHint", hint, y + 2, size, muted);
+                if (goat) y = StageParagraph16(p, "ModifierLift", "替罪羊会在本关开始时解除这个减益", y + 2, size, CueOn11(p, UiKit.Teal));
+                UiKit.Box(p, "LootRule", 24, y + 4, StageContent16, 1, Color.Lerp(UiKit.Ink, UiKit.Paper, .65f));
+                top = y + 10;
+                y = StageParagraph16(p, "Loot", loot, top, size, ink);
+                if (!string.IsNullOrEmpty(v.lootKind)) StageTooltip16(p, "Loot", v.lootKind, top, y - top, inDialog);
+                if (y <= foot || size <= floor || step > 12) break;
+                size = Mathf.Max(floor, size - 1);
+            }
         }
 
         private void StageTooltip16(RectTransform p, string role, string id, float y, float h, bool inDialog)
@@ -335,10 +348,10 @@ namespace DiceCraft
             if (view.Length == 0) return;
             var p = Art07Modal("关卡情报 · 第 " + (view[0].stageIndex / 3 + 1) + " 章", 150, Large11 ? 58 : 170, 1620, Large11 ? 964 : 740);
             DrawCycleCards10(p, 86, 96, false);
-            var names = DisabledNextIds10().Select(id => CardLabel11(id)).ToArray();
-            string hint = names.Length == 0 ? "每章的首领减益在本章开始时就定好了。现在可以调整构筑和卡牌顺序，或准备“破咒符”“替罪羊”来解除它。"
-                : "按现在的顺序，下一关首领会让这些卡牌失效：" + string.Join("、", names) + "。关掉这个窗口后，在“我的构筑”里拖动调整顺序。";
-            UiKit.Text(p, "CycleHint", hint, 86, Large11 ? 700 : 560, 1448, Large11 ? 96 : 64, 20, names.Length > 0 ? CueOn11(p, UiKit.Danger) : LabelOn11(p, UiKit.Muted));
+            // v1.1.2 (RULES_DELTA 3.5, 8): no modifier disables cards by their place, so the dialog no longer asks for a new
+            // card order; the boss card above says how to prepare ("应对：…").
+            string hint = "每章的首领减益在本章开始时就定好了。现在可以调整构筑，或准备“破咒符”“替罪羊”来解除它。";
+            UiKit.Text(p, "CycleHint", hint, 86, Large11 ? 700 : 560, 1448, Large11 ? 96 : 64, 20, LabelOn11(p, UiKit.Muted));
             var close = UiKit.ActionButton(p, "CloseCycle", "知道了", 660, Large11 ? 812 : 644, 300, 64, CloseModal, UiKit.Paper);
             close.transform.Find("Label").GetComponent<TextMeshProUGUI>().color = LabelOn11((Image)close.targetGraphic);
         }
@@ -383,11 +396,12 @@ namespace DiceCraft
             switch(e.kind)
             {
                 case "ModifierNullified":return NameOf(e.sourceId)+"：首领减益已解除";
+                // v1.1.2 (RULES_DELTA 7.3): the stage-wide record is kept for the debug entry only; a formal run disables
+                // cards per hand and pays the toll per roll. GoldLost, GoldTaxed and HandDowngraded are no longer made.
                 case "ControllerDisabled":return "首领减益："+NameOfInstance10(e.detail)+" 本关失效";
-                case "GoldLost":return NameOf(e.sourceId)+"：金币 "+e.oldValue+" → "+e.newValue;
-                case "GoldTaxed":return NameOf(e.sourceId)+"：金币 "+e.oldValue+" → "+e.newValue;
+                case "ControllerDisabledForHand":return "首领减益："+NameOfInstance10(e.detail)+" 本手失效";
+                case "RollTolled":return (string.IsNullOrEmpty(e.sourceId)?"过路费":NameOf(e.sourceId))+"：−"+(e.oldValue-e.newValue)+" 金币";
                 case "GoldSpent":return "一掷千金：花费 "+(e.oldValue-e.newValue)+" 金币";
-                case "HandDowngraded":return NameOf(e.sourceId)+"："+NameOf(e.detail)+" "+e.oldValue+" → "+e.newValue+"级";
                 // v1.1 (W09): dice and faces by name ("骰子 1 的第 2 面"), never by D001 / F02.
                 case "FaceChanged":
                     {
@@ -423,7 +437,7 @@ namespace DiceCraft
                 new[]{"每章三关",$"普通关、高压关、首领关各一。高压关开始前可以选高压挑战：目标 ×1.5，过关奖励 {Config.stages.First(stage=>stage.riskEnabled).riskReward} 金币（普通 {Config.stages.First(stage=>stage.riskEnabled).normalReward}）。首领关带一个减益，通关后先选战利品，再进商店。"},
                 new[]{"首领减益","减益在每章开始时就定好，选关页和商店的“查看本章”都能看到。从本关开始到结算为止生效。替罪羊、破咒符可以解除它，贿赂首领可以重抽。"},
                 new[]{"封印","被封印的骰子计 0 分，但仍算牌型、颜色、红组和位置。"},
-                new[]{"失效的卡牌","首领减益可以让一些卡牌本关失效：没有技能、附魔不触发，也不能被百变模仿复制；仍然占栏位，仍然计入控制欲和草根逆袭的张数。"},
+                new[]{"失效的卡牌","首领减益可以让一张卡牌本手失效：没有技能、附魔不触发，也不能被百变模仿复制；仍然占栏位，仍然计入控制欲和草根逆袭的张数。下一手重新抽。"},
                 new[]{"战利品与赠礼",$"首领关通关后先选战利品：按种类可以拿 1 到 3 件，也可以整组折现 {Config.lootGoldValue} 金币。杂货郎、铁匠铺每家商店各送一次三选一。"},
                 new[]{"骰面权重","每个骰面有权重，权重越高越容易掷出，上限 "+Config.maxFaceWeight+"。灌铅、配重和镀金可以提高权重。"},
                 // p1.1.1: 抛光匠 left this group (it grows with the run's best hand now); 无心插柳 rewrites at settlement.
@@ -432,7 +446,8 @@ namespace DiceCraft
             if(ViewState?.cycles!=null&&ViewState.stage!=null)
             {
                 int cycle=Math.Min(ViewState.cycles.Count-1,(ViewState.stage.stageIndex+(ViewState.stage.settled?1:0))/3);
-                if(cycle>=0){var plan=ViewState.cycles[cycle];rows.Add(new[]{"本章首领 · "+NameOf(plan.modifierId),ShortText11(plan.modifierId)+"　"+(string.IsNullOrEmpty(plan.lootKind)?"终局首领 · 通关即胜利":"战利品："+NameOf(plan.lootKind)+"："+ShortText11(plan.lootKind))});}
+                // v1.1.2 (W7 U1): the boss of this chapter with its hint on a line of its own.
+                if(cycle>=0){var plan=ViewState.cycles[cycle];rows.Add(new[]{"本章首领 · "+NameOf(plan.modifierId),WithBossHint112(ShortText11(plan.modifierId)+"　"+(string.IsNullOrEmpty(plan.lootKind)?"终局首领 · 通关即胜利":"战利品："+NameOf(plan.lootKind)+"："+ShortText11(plan.lootKind)),plan.modifierId)});}
             }
             return rows.ToArray();
         }

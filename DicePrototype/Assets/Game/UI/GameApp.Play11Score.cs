@@ -132,7 +132,11 @@ namespace DiceCraft
                 float squeeze=Mathf.Max(.75f,Available()/need);font*=squeeze;sep*=Mathf.Max(.7f,squeeze);pad=24;
                 widths=Widths();need=widths.Sum()+sep*factors.Count;
                 if(need>Available()&&postW>postMin)postW=Mathf.Max(postMin,postW-(need-Available()));
-                for(int i=factors.Count-1;i>=1&&need>Available();i--){named[i]=false;widths=Widths();need=widths.Sum()+sep*factors.Count;}
+                // v1.1.2 (W7 U12, review L11): the hand chip gives up its name first - the hand is named on the submission
+                // tray beside it - so at 150 % after a broken glass the bonus line keeps "加成"; then from the right.
+                int hand=factors.FindIndex(f=>f.role==1);
+                if(hand>=1&&need>Available()){named[hand]=false;widths=Widths();need=widths.Sum()+sep*factors.Count;}
+                for(int i=factors.Count-1;i>=1&&need>Available();i--){if(!named[i])continue;named[i]=false;widths=Widths();need=widths.Sum()+sep*factors.Count;}
             }
             // After the hand (also when its presentation was skipped) the changes made after scoring stay readable beside
             // the record button: "后置：提交收入 +1 · 永久改点 2 面" (v0.73 kept them in its result rail).

@@ -79,7 +79,8 @@ namespace DiceCraft
                     bool chosen=preview!=null&&(preview.chosenGroupId==r.handId||(r.handId=="straight"&&preview.straightMult100>0));
                     if(primary)UiKit.Box(row.transform,"Structure",3,8,3,rowHeight-20,UiKit.Gold);
                     UiKit.Text(row.transform,"Name",r.displayName,12,8,350,Large11?52:42,24,UiKit.Ink);
-                    UiKit.Text(row.transform,"Level",r.maxLevel==0?"不能升级":"Lv."+r.level+" / "+r.maxLevel,390,8,306,42,20,PaperMuted071,TextAlignmentOptions.TopRight);
+                    string levelText=r.maxLevel==0?"不能升级":"Lv."+r.level+" / "+r.maxLevel;
+                    UiKit.Text(row.transform,"Level",levelText,390,8,306,42,20,PaperMuted071,TextAlignmentOptions.TopRight);
                     var numbers=r.example.Where(char.IsDigit).Select(c=>c-'0').Where(n=>n>=1&&n<=6).ToArray();
                     if (chosen)
                     {
@@ -88,8 +89,12 @@ namespace DiceCraft
                     }
                     float bottom=large?76:46;
                     for(int n=0;n<numbers.Length;n++)Art07PipTile(row.transform,"Example"+n,numbers[n],UiKit.Ink,12+n*34,bottom,30);
-                    UiKit.Text(row.transform,"Multiplier","×"+Factor(r.currentMult100),316,bottom-2,208,40,22,UiKit.Ink);
-                    UiKit.Text(row.transform,"Reachable",r.canForm?"凑得出":"凑不出",534,bottom,162,38,19.5f,PaperMuted071,TextAlignmentOptions.TopRight);
+                    string multiplierText="×"+Factor(r.currentMult100),reachableText=r.canForm?"凑得出":"凑不出";
+                    UiKit.Text(row.transform,"Multiplier",multiplierText,316,bottom-2,208,40,22,UiKit.Ink);
+                    UiKit.Text(row.transform,"Reachable",reachableText,534,bottom,162,38,19.5f,PaperMuted071,TextAlignmentOptions.TopRight);
+                    // v1.1.2 (RULES_DELTA 4.3, W7 U7): under LevelsDown / ZeroLevels a hand scores below its real level.
+                    string levels=r.maxLevel==0?null:LevelsNote112(ViewModifier112,r.level);
+                    if(levels!=null)HandbookLevelsNote112(row.transform,paper,levels,r.displayName,levelText,multiplierText,reachableText,chosen,bottom);
                 }
                 var selected=rows.FirstOrDefault(r=>r.handId==art07HandSelection)??rows[0];
                 art07HandSelection=selected.handId;
@@ -125,7 +130,15 @@ namespace DiceCraft
                     var r=rows[i];bool red=r.handId=="all_red";var card=UiKit.Box(list,"HandbookRow_"+r.handId,0,i*sectionHeight,1432,sectionHeight-12,Color.clear);
                     UiKit.Box(card,"ColorMark",4,16,4,sectionHeight-44,red?UiKit.Red:UiKit.Blue);
                     UiKit.Box(card,"Divider",16,sectionHeight-14,1400,1,PaperMuted071); // v1.1.1 (W7a): a colour is a bonus of the additive zone (the row's baseAdd100 / addPerLevel100 / currentAdd100; its multiplier fields are 0)
-                    UiKit.Text(card,"Name",(red?"● ":"◆ ")+r.displayName+"   Lv."+r.level,20,16,640,54,28,UiKit.Ink);
+                    string colorName=(red?"● ":"◆ ")+r.displayName+"   Lv."+r.level;
+                    UiKit.Text(card,"Name",colorName,20,16,640,54,28,UiKit.Ink);
+                    // v1.1.2 (W7 U7): the level the colour scores at in this stage, beside its real one.
+                    string levels=LevelsNote112(ViewModifier112,r.level);
+                    if(levels!=null)
+                    {
+                        float noteX=20+PreferredWidth11(colorName,28)+16,size=Body11(13);
+                        NoWrap11(UiKit.Text(card,"LevelsNote112",levels,noteX,16+Mathf.Max(0,(Line11(28)-Line11(size))*.5f),PreferredWidth11(levels,size)+2,Line11(size),size,CueOn11(paper,UiKit.Boss)));
+                    }
                     UiKit.Text(card,"Value","加成 "+Bonus111(r.currentAdd100)+(r.level<r.maxLevel?"（下一级 "+Bonus111(r.currentAdd100+r.addPerLevel100)+"）":"（已满级）"),724,16,680,54,28,UiKit.Ink,TextAlignmentOptions.TopRight);
                     UiKit.Text(card,"Rule","提交的骰子全是"+(red?"红色":"蓝色")+"即可（1 颗也算）。0 级加成 "+Bonus111(r.baseAdd100)+"，每级再 "+Bonus111(r.addPerLevel100)+"，最高 "+r.maxLevel+" 级；它和卡牌、黄金面、附魔的加成加在一起。\n"+(r.canForm?"":r.formReason+" · ")+r.upgradeReason,20,80,1380,sectionHeight-88,23,PaperMuted071);
                 }

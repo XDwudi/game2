@@ -286,6 +286,8 @@ namespace DiceCraft
             var b=DrawCard13(main,"Controller_"+item.instanceId,x,y,w,h,face,mode==CardMode11.Full?CardSize13.Table:CardSize13.Compact,()=>ShowController(item,false),!IsBusy);
             AttachControllerDrag(b,item);
             string info=Art07Rarity(item.definitionId)+(string.IsNullOrEmpty(item.enchantmentId)||item.enchantmentId=="none"?"":" · "+EnchantShort(item.enchantmentId))+(string.IsNullOrEmpty(face.value)?"":" · "+state.Replace("→ ","→"));
+            // v1.1.2 (W7 U2): the hover says what a card disabled for this hand means.
+            if(DisabledThisHand112(item.instanceId))info+="\n"+HandDisabledHover112;
             Art07AttachTooltip(b,item.instanceId,NameOf(item.definitionId),PlayerRules11(item.definitionId),info,()=>ShowController(item,false));
         }
         /// <summary>Height of one line of TMP text at this size and the current text scale (Noto Sans SC line height ~1.45 em).</summary>
@@ -312,9 +314,8 @@ namespace DiceCraft
             string title;
             if(boss)
             {
-                var def=Config.Modifier(s.stage.modifierId);
-                string tier=def.tier>=4?"终局":def.tier==3?"三档":def.tier==2?"二档":"一档";
-                title=(lifted?"减益已解除 · ":"首领减益 · ")+tier;
+                // v1.1.2 (RULES_DELTA 2): the tier is a display mark named 开胃 / 考验 / 难关 / 终局 (was 一档 / 二档 / 三档).
+                title=(lifted?"减益已解除 · ":"首领减益 · ")+BossTierWord112(Config.Modifier(s.stage.modifierId).tier);
             }
             else title=StageKindLabel10(s.stage.stageIndex,StageRisk11);
             var section=StageCardHeading11(header,title,inner,headerH,c,LabelOn11(header));
@@ -375,7 +376,8 @@ namespace DiceCraft
                     lootText.rectTransform.anchoredPosition=new Vector2(lootX,lootInk.yMin-lootInkTop);
                 }
                 var open=HitArea073(card,"BossModifierOpen",0,0,w-8,h-10,()=>{if(!IsBusy)ShowCycle10();});
-                Art07AttachTooltip(open,"boss-modifier",NameOf(s.stage.modifierId),Details11(s.stage.modifierId),lifted?"已解除":"本关生效",()=>{if(!IsBusy)ShowCycle10();});
+                // v1.1.2 (W7 U1): the card has no room for a fourth paragraph, so its hover carries the hint ("应对：…").
+                Art07AttachTooltip(open,"boss-modifier",NameOf(s.stage.modifierId),WithBossHint112(Details11(s.stage.modifierId),lifted?null:s.stage.modifierId),lifted?"已解除":"本关生效",()=>{if(!IsBusy)ShowCycle10();});
                 return;
             }
             // Four lines, each as tall as its line at the current text size, so 150 % still fits the card (AX-03).
@@ -456,7 +458,9 @@ namespace DiceCraft
             if(h.hasRolled&&ViewSources.Any(x=>x.abilityId=="C70"||x.abilityId=="C71"||x.abilityId=="C72"||x.abilityId=="C73"||x.abilityId=="C74"))
             {
                 var rest=h.currentResults.Where(r=>r.hasRolled&&!r.isLocked).ToArray();
-                string summaryText="留在骰池："+rest.Length+" 颗 · 点数和 "+rest.Sum(r=>r.currentPip)+" · 红 "+rest.Count(r=>r.currentColor=="red")+" 颗 · 6 点 "+rest.Count(r=>r.currentPip==6)+" 颗";
+                // v1.1.2 (RULES_DELTA 4.8): under PipFlip the pool cards read the flipped pips, so the summary does too.
+                bool flip=PipFlip112;int Pip(DieHandState r)=>flip?FlippedPip112(r.currentPip):r.currentPip;
+                string summaryText="留在骰池："+rest.Length+" 颗 · 点数和 "+rest.Sum(Pip)+" · 红 "+rest.Count(r=>r.currentColor=="red")+" 颗 · 6 点 "+rest.Count(r=>Pip(r)==6)+" 颗";
                 // The pool summary is a tab on the rim like the title tab (W20Xb: caption, Panel when the theme sets none).
                 float sw=c?620:500;var chip=Surface11(main,"PoolSummaryTab11",l.tray.xMax-24-sw,l.tray.y-14,sw,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
                 var label=TabLabel11(chip,"PoolSummary09",summaryText,Body11(c?16:19),LabelOn11(chip,UiKit.Teal),6);
@@ -490,7 +494,7 @@ namespace DiceCraft
         }
         private void DrawPoolDie11(DieInstance die,DieHandState result,Vector2 center,int index,float scale,float cellW)
         {
-            bool selected=Session.PendingIds.Contains(die.dieId),c=Large11;
+            bool selected=Session.PendingIds.Contains(die.dieId);
             // Orthographic camera 60 degrees down: the body projects about 101 x 127 design units per unit of scale at the
             // 18-degree turn, up to 139 x 136 for a resting die turned by up to 32 degrees (B4), plus the 6-unit pending lift.
             float w=Mathf.Min(cellW-6,scale*139+8),height=scale*136+14;
@@ -507,17 +511,18 @@ namespace DiceCraft
                 var ring=UiKit.Ring(main,"PendingRing"+id,center.x-halfW-10,center.y-halfH-14,halfW*2+20,halfH*2+22,UiKit.Gold);
                 UiKit.Component<Art072Pulse>(ring.gameObject).Configure(UiKit.Gold);
                 int order=Array.IndexOf(Session.PendingIds,id);
-                if(order>=Math.Max(0,ViewState.stage.capacity-ViewState.hand.orderedLockedIds.Count))
+                // v1.1.2 (RULES_DELTA 4.6): the room left is the session's limit of this submission (ShrinkingSubmissions)
+                // when it is below the capacity.
+                if(order>=Math.Max(0,Math.Min(ViewState.stage.capacity,ViewSubmissionLimit112)-ViewState.hand.orderedLockedIds.Count))
                 {
                     var corner=UiKit.Rect(main,"ExcessPending"+id,center.x-halfW-16,center.y-halfH-14,26,26);
                     for(int i=0;i<4;i++){var stripe=UiKit.Box(corner,"Stripe"+i,2+i*6,6,2,18,UiKit.Gold);stripe.localRotation=Quaternion.Euler(0,0,-40);}
                 }
-                // W11b: 32 units (was 30) so the label fits inside the tag's drawn frame, centred on it.
-                float tagW=Mathf.Min(cellW-8,c?120:96),tagH=c?36:32;
-                Vector2 at=new Vector2(center.x-tagW*.5f,center.y+halfH+10);
-                var tag=Surface11(main,"PendingTag11_"+id,at.x,at.y,tagW,tagH,"ui_chip_formula",UiKit.Gold);var box=ChipText11(tag);
-                NoWrap11(UiKit.Text(main,"Pending"+id,"已选 "+(order+1),at.x+box.x,at.y+box.y,box.width,box.height,Body11(c?14:17),LabelOn11(tag),TextAlignmentOptions.Center));
             }
+            // W11b: the selection tag is 32 units (was 30) so the label fits inside its drawn frame, centred on it.
+            // v1.1.2 (W7 U9): under PipFlip a thrown die also carries "按 x 计" beside or under it (PoolDieTags112).
+            string flip=LockVisualPlaying07?null:FlipTag112(result);
+            if(selected||flip!=null)PoolDieTags112(id,center,halfH,cellW,selected,Array.IndexOf(Session.PendingIds,id),flip);
             // While locked dice fly to the tray the pool re-flows under the badges' final places: they return when it settles.
             if(!LockVisualPlaying07)DieBadges11(die,result,center,halfW,halfH,true,false);
         }
@@ -638,6 +643,7 @@ namespace DiceCraft
             if(s.lastSubmission!=null)SolidButton11(main,"PreviousSubmission","上一手明细",ix,l.info.yMax-70,iw,60,()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy,c?17:21);
             // The rail: an open tray frame; the dice show through its centre.
             var rail=Surface11(main,"LockedTray071",l.rail.x,l.rail.y,l.rail.width,l.rail.height,"ui_dice_tray",Color.Lerp(UiKit.Panel,UiKit.PanelLight,.55f));
+            DrawSubmissionLimit112(l); // v1.1.2 (W7 U6): "本次最多 n 颗" on the tray's rim while ShrinkingSubmissions limits it
             slotPage=Math.Min(slotPage,Math.Max(0,(s.stage.capacity-1)/8));int slots=Math.Min(8,s.stage.capacity-slotPage*8);
             // More than eight slots page; the page button then owns the rail's left end and the slots start after it.
             float pagerRoom=s.stage.capacity>8?72:0;
@@ -725,6 +731,7 @@ namespace DiceCraft
             DrawLockedGrip07(hit,id,false);
             DrawLockMark07(column.x+3,slot.y+36,index,id);
             DrawUnlockMark111(id,slot);
+            SlotFlipTag112(id,result,slot); // v1.1.2 (W7 U9): "按 x 计" in the slot's top band under PipFlip
             DieBadges11(die,result,center,0,0,false,true,new Rect(column.x,slot.y+66,column.width,slot.height-100));
             // The permanent-change label (PostScore beat) writes into this label, beside the die stepped back to 0.82; it is
             // empty otherwise.
@@ -790,9 +797,8 @@ namespace DiceCraft
             var value=NoWrap11(UiKit.Text(main,"GoalGap11",CompactScore(gap.ToString()),x,y+labelH,w,gapH,gapSize,PressureActive11?CueOn11(panel,UiKit.Pressure):LabelOn11(panel,UiKit.TextColor)));
             value.fontStyle=FontStyles.Bold;
             int reward=s.stage.reward>0?s.stage.reward:s.stage.risk?Config.stages[s.stage.stageIndex].riskReward:Config.stages[s.stage.stageIndex].normalReward;
-            // During scoring this panel can still show the pre-submit stage after the session has settled it.
-            bool noReward=!s.stage.modifierNullified&&ControllerRules.ModifierHas(Config,s.stage.modifierId,"NoReward");
-            string terms=noReward?"本关不发过关奖励和剩余提交奖励。":"达标后结束：过关奖励 +"+reward+" 金币，剩下的每次提交 +"+Config.goldPerUnusedSubmission;
+            // v1.1.2 (RULES_DELTA 3.5): B04 NoReward was retired, so every stage quotes its rewards.
+            string terms="达标后结束：过关奖励 +"+reward+" 金币，剩下的每次提交 +"+Config.goldPerUnusedSubmission;
             float noteY=y+labelH+gapH+2;
             var note=UiKit.Text(main,"GoalReward11",terms,x,noteY,w,l.settle.yMax-8-noteY,Body11(c?15:18),LabelOn11(panel,UiKit.Muted));
             note.lineSpacing=-10;
@@ -803,8 +809,14 @@ namespace DiceCraft
         {
             var s=ViewState;var h=s.hand;var l=L11;bool c=Large11,busy=IsBusy,pending=Session.PendingIds.Length>0;
             var unlocked=s.dice.Count(d=>!h.orderedLockedIds.Contains(d.dieId));
-            int lockRoom=Math.Max(0,s.stage.capacity-h.orderedLockedIds.Count);bool excess=Session.PendingIds.Length>lockRoom;
+            // v1.1.2 (RULES_DELTA 4.6, W7 U6): ShrinkingSubmissions can hold this submission below the capacity; the room is
+            // the session's quote, and going past it is answered with the session's refusal.
+            int limit=Math.Min(s.stage.capacity,ViewSubmissionLimit112);bool limited=limit<s.stage.capacity;
+            int lockRoom=Math.Max(0,limit-h.orderedLockedIds.Count);bool excess=Session.PendingIds.Length>lockRoom;
             bool canRoll=h.rollsRemaining>0&&unlocked>0;
+            // v1.1.2 (RULES_DELTA 4.2, W7 U5): the toll of the next roll ("−2 金" on the button); short of it the roll is off.
+            int toll=ViewRollToll112;bool tollShort=TollShort112(toll);
+            UnityEngine.UI.Button Toll(UnityEngine.UI.Button button){RollToll112(button,toll);return button;}
             bool canSubmit=h.hasRolled&&h.orderedLockedIds.Count>0&&s.stage.remainingSubmissions>0&&!MustFillBlocked10;
             string key=Art07BindingLabel("Roll");
             string reason;
@@ -815,16 +827,16 @@ namespace DiceCraft
                 // While the dice are in the air the pressed button stays where it was, disabled, with its short progress dots
                 // (v0.72 feedback); the row changes to the next step when they land.
                 if(!IsPresenting07&&!LockVisualPlaying07&&!TransactionVisualPlaying07&&h.rollsRemaining>=0)
-                    BindRollButtonFeedback07(PrimaryButton11("Roll",h.hasRolled?"重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]":"掷骰 ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),false,l));
+                    BindRollButtonFeedback07(Toll(PrimaryButton11("Roll",h.hasRolled?"重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]":"掷骰 ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),false,l)));
             }
             else if(!h.hasRolled)
             {
                 reason=canRoll?"按“掷骰”开始这一手。":"没有可掷的骰子：提交已锁定的骰子。";
-                if(canRoll)BindRollButtonFeedback07(PrimaryButton11("Roll","掷骰 ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),true,l));
+                if(canRoll)BindRollButtonFeedback07(Toll(PrimaryButton11("Roll","掷骰 ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),true,l)));
             }
             else if(pending)
             {
-                reason=excess?"提交栏只剩 "+lockRoom+" 格：先取消多选的骰子。":"按“锁定”留下选中的骰子；再点一次骰子可以取消。";
+                reason=!excess?"按“锁定”留下选中的骰子；再点一次骰子可以取消。":limited?ShrinkingRefusedText112(limit)+"先取消多选的骰子。":"提交栏只剩 "+lockRoom+" 格：先取消多选的骰子。";
                 PrimaryButton11("Confirm",excess?"最多锁 "+lockRoom+" 颗":"锁定 "+Session.PendingIds.Length+" 颗",()=>Send(new SessionCommand{kind=CommandKind.ConfirmLocks}),!excess,l);
                 SecondaryButton11("Clear","取消选择",()=>{Session.ClearPending();Refresh();},l);
             }
@@ -832,15 +844,16 @@ namespace DiceCraft
             else if(UnlockActions111(l,out reason)){}
             else if(canSubmit)
             {
-                reason=h.orderedLockedIds.Count==s.stage.capacity||!canRoll?"按“提交”计分。":"按“提交”计分，或者重掷其余的骰子。";
+                reason=h.orderedLockedIds.Count>=limit||!canRoll?"按“提交”计分。":tollShort?TollRefusedText112(toll)+"按“提交”计分。":"按“提交”计分，或者重掷其余的骰子。";
                 PrimaryButton11("Submit","提交 "+h.orderedLockedIds.Count+" 颗",()=>Send(new SessionCommand{kind=CommandKind.Submit}),true,l);
-                if(canRoll)BindRollButtonFeedback07(SecondaryButton11("Roll","重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),l));
+                if(canRoll)BindRollButtonFeedback07(Toll(SecondaryButton11("Roll","重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),l,!tollShort)));
             }
             else
             {
-                reason=h.orderedLockedIds.Count>0&&MustFillBlocked10?"首领减益“满员”：要放满提交栏（"+Math.Min(s.stage.capacity,s.dice.Count)+" 颗）才能提交。":
-                    canRoll?"点选要留下的骰子，再按“锁定”；也可以重掷。":"投掷已用完：点选要留下的骰子，再按“锁定”。";
-                if(canRoll)BindRollButtonFeedback07(PrimaryButton11("Roll","重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),true,l));
+                // v1.1.2: more dice locked than the limit (a debug scene) is refused by the session in these words.
+                reason=h.orderedLockedIds.Count>0&&MustFillBlocked10?ShrinkingRefusedText112(limit):
+                    !canRoll?"投掷已用完：点选要留下的骰子，再按“锁定”。":tollShort?TollRefusedText112(toll)+"点选要留下的骰子，再按“锁定”。":"点选要留下的骰子，再按“锁定”；也可以重掷。";
+                if(canRoll)BindRollButtonFeedback07(Toll(PrimaryButton11("Roll","重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),!tollShort,l)));
             }
             // Once the target is reached the next step is a choice: keep playing or end the stage.
             if(!busy&&!pending&&unlockPick111==null&&s.stage.qualified&&s.stage.remainingSubmissions>0&&string.IsNullOrEmpty(LastTransactionSummary07))
@@ -878,10 +891,10 @@ namespace DiceCraft
             text.color=LabelOn11(b.targetGraphic as Image,enabled?(Color?)null:text.color);
             return b;
         }
-        private UnityEngine.UI.Button SecondaryButton11(string name,string label,Action click,Layout11 l)
+        private UnityEngine.UI.Button SecondaryButton11(string name,string label,Action click,Layout11 l,bool enabled=true)
         {
             if(name==null)return null;
-            var b=SolidButton11(main,name,label,l.secondary.x,l.secondary.y,l.secondary.width,l.secondary.height,click,true,Large11?17:21);
+            var b=SolidButton11(main,name,label,l.secondary.x,l.secondary.y,l.secondary.width,l.secondary.height,click,enabled,Large11?17:21);
             var text=b.GetComponentInChildren<TextMeshProUGUI>();text.textWrappingMode=TextWrappingModes.Normal;text.lineSpacing=-10;
             return b;
         }
