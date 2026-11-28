@@ -643,7 +643,6 @@ namespace DiceCraft
             if(s.lastSubmission!=null)SolidButton11(main,"PreviousSubmission","上一手明细",ix,l.info.yMax-70,iw,60,()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy,c?17:21);
             // The rail: an open tray frame; the dice show through its centre.
             var rail=Surface11(main,"LockedTray071",l.rail.x,l.rail.y,l.rail.width,l.rail.height,"ui_dice_tray",Color.Lerp(UiKit.Panel,UiKit.PanelLight,.55f));
-            DrawSubmissionLimit112(l); // v1.1.2 (W7 U6): "本次最多 n 颗" on the tray's rim while ShrinkingSubmissions limits it
             slotPage=Math.Min(slotPage,Math.Max(0,(s.stage.capacity-1)/8));int slots=Math.Min(8,s.stage.capacity-slotPage*8);
             // More than eight slots page; the page button then owns the rail's left end and the slots start after it.
             float pagerRoom=s.stage.capacity>8?72:0;
@@ -685,6 +684,7 @@ namespace DiceCraft
                 var tag=Surface11(main,"SlotPageTab11",l.rail.x+8,l.rail.y+16+pageSize,pageSize,34,"ui_chip_formula",UiKit.Panel);
                 TabLabel11(tag,"SlotPageIndex",(slotPage+1)+" / "+((s.stage.capacity+7)/8),15,LabelOn11(tag,UiKit.Muted));
             }
+            DrawSubmissionLimit112(l); // v1.1.2 (W7 U6): "本次最多 n 颗" on the tray's rim while ShrinkingSubmissions limits it
         }
         private float submitHandTop11=788;
         /// <summary>Where a locked die stands while its post-score permanent change is written beside it: scale 0.82 at the

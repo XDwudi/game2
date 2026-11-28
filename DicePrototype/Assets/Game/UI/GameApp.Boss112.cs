@@ -86,16 +86,20 @@ namespace DiceCraft
         private bool SubmissionLimited112=>InStageView10&&ViewSubmissionLimit112<ViewState.stage.capacity;
         private static string ShrinkingRefusedText112(int limit)=>string.Format(GameSession.ShrinkingRefused,limit);
         public static string SubmissionLimitText112(int limit)=>"本次最多 "+limit+" 颗";
-        /// <summary>"本次最多 n 颗" as a tab on the submission tray's top rim, at its right end, like the dice tray's tabs.</summary>
+        /// <summary>"本次最多 n 颗" as a tab on the submission tray's top rim, at its right end, like the dice tray's tabs. It is
+        /// drawn after the slots and ends where their rings begin (16 units into the tray), so it covers no slot.</summary>
         private void DrawSubmissionLimit112(Layout11 l)
         {
             if(!SubmissionLimited112)return;
             bool c=Large11;float size=Body11(c?16:19);string text=SubmissionLimitText112(ViewSubmissionLimit112);
             float w=PreferredWidth11(text,size)+36;
-            var tab=Surface11(main,"SubmissionLimitTab112",l.rail.xMax-24-w,l.rail.y-12,w,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
+            var tab=Surface11(main,"SubmissionLimitTab112",l.rail.xMax-24-w,l.rail.y-18,w,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
             var label=TabLabel11(tab,"SubmissionLimit112",text,size,LabelOn11(tab,UiKit.TextColor),6);
             float extra=Mathf.Max(0,Mathf.Ceil(label.GetPreferredValues(text).x)+2-label.rectTransform.rect.width);
             if(extra>0){tab.anchoredPosition+=Vector2.left*extra;tab.sizeDelta+=Vector2.right*extra;label.rectTransform.sizeDelta+=Vector2.right*extra;}
+            // A tab grown for enlarged text rises instead of reaching down onto the slots' rings.
+            float below=-tab.anchoredPosition.y+tab.sizeDelta.y-(l.rail.y+16);
+            if(below>0)tab.anchoredPosition+=Vector2.up*below;
             var hover=UiKit.Box(main,"SubmissionLimitHover112",tab.anchoredPosition.x,-tab.anchoredPosition.y,tab.sizeDelta.x,tab.sizeDelta.y,Color.clear,true);
             Art07AttachTooltip(hover,"submission-limit",NameOf(ViewState.stage.modifierId),ShortText11(ViewState.stage.modifierId),text,null,"");
         }
