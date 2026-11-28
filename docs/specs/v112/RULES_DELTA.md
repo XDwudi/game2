@@ -230,7 +230,7 @@ B01 满员、B03 苛税、B04 白干、B07 停滞、B08 禁顺、B14 封偶、B1
 - 减益编号恰好是 B02、B05、B06、B09–B13、B16、B17、B19–B22、B24–B40（31 个），与 `removedBossModifierIds` 不相交，二者合起来恰好是 B01–B40。
 - 窗口：常规 `1 ≤ minCycle ≤ maxCycle ≤ 7`、`tier` 为 1–3 且与 §2 的映射一致；终局 `minCycle = maxCycle = 8`、`tier = 4`。常规至少 8 个，终局至少 2 个；第 1–7 周期每个周期的基本候选至少 3 个。
 - `amount`：`TollPerRoll`、`LevelsDown`、`DisableRandomPerHand` 为正整数；`TargetPercent` 大于 100；同一减益不能同时有 `ZeroLevels` 与 `LevelsDown`。
-- 文字字段非空，`hint` 非空。§6 的整除约束。
+- `displayName`、`description`、`shortText`、`hint` 非空；`details` 可以为空串（与 p1.1.1 相同，§9 W4-13 的读法）。§6 的整除约束。
 
 ### 7.3 快照与回执
 
