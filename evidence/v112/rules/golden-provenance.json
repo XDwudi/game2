@@ -5,11 +5,11 @@
   "derived_from_production_code": false,
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests，tools/balance_sim/*.cs，也没有读取 docs/specs/v112/TEST_CHANGES.md。GoldenScoresV111.json 只取输入。",
   "input_sha256": {
-    "tools/v112_golden.py": "94b6265721ffa4c26d1cab08c354d7ae83900e596075b9b196fc2ea49adbd25c",
+    "tools/v112_golden.py": "5233986dacdfde798695fac8f68cbd415d0955017a2505013eeb0bce7d5d52a8",
     "DicePrototype/Assets/Game/Data/P0Config.json": "2d32c1ac4d38a4ac6b763ced9046f27008d9a0db823c326fbb4ddccda908084b",
     "tools/v112_config.py": "7ceb6ac5c240ef2d5ffb8379b675759c1d435464cf6fa4189bec498ea3b0951a",
-    "DicePrototype/Assets/Game/Data/GoldenScoresV111.json": "128277d076d5ec9e4121ad028f8330a871a92238562a0cec0ed961d25954db8c",
-    "docs/specs/v112/RULES_DELTA.md": "2be6d022da80b06df03236e7bf3eacb5862234efafd57ec8468ea3c1c58aac68",
+    "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json": "128277d076d5ec9e4121ad028f8330a871a92238562a0cec0ed961d25954db8c",
+    "docs/specs/v112/RULES_DELTA.md": "f73499aa21d67cbbba3de0991a5dc9c6dfb2261b814a66afc97a4d13db33a18f",
     "docs/specs/v112/UPDATE_PROPOSAL.md": "ab95ab9c7313664abdb66d607fee3553fa7642ae043a0250a7fc2e2d39fb4f80",
     "docs/specs/v111/RULES_DELTA.md": "d58947df08b645fd032d1a25c86fa6bac042a302e534e80d4e19acd6d716dac3",
     "docs/specs/v11/RULES_DELTA.md": "55b79ae1dd37e8181ec7167e744f6a575d08c514f952bd82db46f72ba9baf4f6",
@@ -19,14 +19,14 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV112.json",
-  "golden_sha256": "70d11e201455d71eaf94e93216e0a530cecdeffdba77378dd7f35153e712f8f0",
+  "golden_sha256": "7e0291e9cd62d0ee060f499f55c8cef239d813f41ad58d24485c5d4fd2d31e2d",
   "cases": 2215,
   "cases_by_source": {
     "new": 90,
-    "GoldenScoresV111.json": 2125
+    "GoldenScoresV111.p1.1.1.json": 2125
   },
   "carried_inputs": {
-    "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+    "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
     "inputs": 2157,
     "kept": 2125,
     "excluded": 32,
@@ -67,7 +67,7 @@
   "unlock_vectors": 13,
   "excluded_inputs": [
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "Q039",
       "v111Source": "new",
       "modifierId": "B23",
@@ -75,7 +75,7 @@
       "description": "褪蓝：全蓝加成清零，黄金面仍 +0.5：12×2×1.5"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "Q231",
       "v111Source": "new",
       "modifierId": "B07",
@@ -83,7 +83,7 @@
       "description": "§5.1 停滞 计分照常，成长计划照产生（由会话决定不执行）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "Q263",
       "v111Source": "new",
       "modifierId": "B15",
@@ -91,7 +91,7 @@
       "description": "§7.3 封小封印了 2 点玻璃骰：贡献 0，仍按提交顺序列入风险名单：(0+15+5)×2×1.25"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P096",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B04",
@@ -99,7 +99,7 @@
       "description": "旧样例 P096 的输入按 p1.1.1 重算（原说明按旧规则写成：C130 首领关且减益生效中（白干））"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P246",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B14",
@@ -107,7 +107,7 @@
       "description": "旧样例 P246 的输入按 p1.1.1 重算（原说明按旧规则写成：封偶：有效偶数点被封印）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P247",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B14",
@@ -115,7 +115,7 @@
       "description": "旧样例 P247 的输入按 p1.1.1 重算（原说明按旧规则写成：封偶加不要奇数：全部变偶数，全部被封印）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P248",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B14",
@@ -123,7 +123,7 @@
       "description": "旧样例 P248 的输入按 p1.1.1 重算（原说明按旧规则写成：封偶 全是奇数：不封印）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P249",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B15",
@@ -131,7 +131,7 @@
       "description": "旧样例 P249 的输入按 p1.1.1 重算（原说明按旧规则写成：封小：有效1–3点被封印）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P250",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B15",
@@ -139,7 +139,7 @@
       "description": "旧样例 P250 的输入按 p1.1.1 重算（原说明按旧规则写成：封小 全是4–6点：不封印）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P251",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B15",
@@ -147,7 +147,7 @@
       "description": "旧样例 P251 的输入按 p1.1.1 重算（原说明按旧规则写成：封小加不要奇数：3变4、5变6后都不在1–3）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P262",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B18",
@@ -155,7 +155,7 @@
       "description": "旧样例 P262 的输入按 p1.1.1 重算（原说明按旧规则写成：封蓝：有效蓝骰被封印）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P263",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B18",
@@ -163,7 +163,7 @@
       "description": "旧样例 P263 的输入按 p1.1.1 重算（原说明按旧规则写成：封蓝 全红：不封印）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P264",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B18",
@@ -171,7 +171,7 @@
       "description": "旧样例 P264 的输入按 p1.1.1 重算（原说明按旧规则写成：封蓝加蓝色浪潮：全部被封印）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P265",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B18",
@@ -179,7 +179,7 @@
       "description": "旧样例 P265 的输入按 p1.1.1 重算（原说明按旧规则写成：封蓝加首当其冲：首骰视红，逃过封印）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P350",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B08",
@@ -187,7 +187,7 @@
       "description": "旧样例 P350 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺 顺子不成立：变成散点）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P351",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B08",
@@ -195,7 +195,7 @@
       "description": "旧样例 P351 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加顺水推舟：不触发）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P352",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B08",
@@ -203,7 +203,7 @@
       "description": "旧样例 P352 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加一条龙：不触发，没有加值）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P353",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B08",
@@ -211,7 +211,7 @@
       "description": "旧样例 P353 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加带基础分附魔的简单顺子：顺子不成立，简单顺子不触发，附魔+10也不加）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P354",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B08",
@@ -219,7 +219,7 @@
       "description": "旧样例 P354 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加简单顺子、顺水推舟、一条龙：三张都不触发）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P355",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B08",
@@ -227,7 +227,7 @@
       "description": "旧样例 P355 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺 一对加顺子：只剩一对）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P356",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B08",
@@ -235,7 +235,7 @@
       "description": "旧样例 P356 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺 没有顺子：结果不变）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P357",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B08",
@@ -243,7 +243,7 @@
       "description": "旧样例 P357 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加散兵游勇：主牌型成了散点，触发）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P358",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B08",
@@ -251,7 +251,7 @@
       "description": "旧样例 P358 的输入按 p1.1.1 重算（原说明按旧规则写成：禁顺加杂牌军与顺藤摸瓜：只读点数，不受影响）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P367",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B23",
@@ -259,7 +259,7 @@
       "description": "旧样例 P367 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝：全蓝倍率×1，颜色牌型照记）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P368",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B23",
@@ -267,7 +267,7 @@
       "description": "旧样例 P368 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝 不是全蓝：结果不变）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P369",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B23",
@@ -275,7 +275,7 @@
       "description": "旧样例 P369 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝 全红不受影响）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P370",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B23",
@@ -283,7 +283,7 @@
       "description": "旧样例 P370 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝加蓝色浪潮）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P371",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B23",
@@ -291,7 +291,7 @@
       "description": "旧样例 P371 的输入按 p1.1.1 重算（原说明按旧规则写成：褪蓝加蓝色疯狂：照常触发）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P386",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B01",
@@ -299,7 +299,7 @@
       "description": "旧样例 P386 的输入按 p1.1.1 重算（原说明按旧规则写成：满员（会话类）：计分不变）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P388",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B03",
@@ -307,7 +307,7 @@
       "description": "旧样例 P388 的输入按 p1.1.1 重算（原说明按旧规则写成：苛税（会话类）：不计入goldSpent，有钱真好读冻结钱包）"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P389",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B04",
@@ -315,7 +315,7 @@
       "description": "旧样例 P389 的输入按 p1.1.1 重算（原说明按旧规则写成：白干（会话类））"
     },
     {
-      "file": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+      "file": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
       "id": "L10-P390",
       "v111Source": "GoldenScoresV10.p1.0.0.json",
       "modifierId": "B07",

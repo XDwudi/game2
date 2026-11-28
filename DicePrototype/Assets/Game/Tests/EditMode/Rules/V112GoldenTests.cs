@@ -130,6 +130,8 @@ namespace DiceCraft.Core.Tests
     public static class V112Golden
     {
         public const string FileName = "GoldenScoresV112.json", Schema = "v112-golden-1", ConfigVersion = "p1.1.2";
+        /// <summary>The p1.1.1 golden file whose inputs are carried, at its frozen place outside the game data (W4b).</summary>
+        public const string CarriedFile = "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json";
         public static readonly string[] FunctionKinds = { "windowCandidates", "handDisableCandidates", "submissionDiceLimit", "rollToll" };
         private static V112GoldenCase[] cached; private static Dictionary<string, object> header; private static Dictionary<string, V112GoldenCase> byId;
         private static Dictionary<string, V112GoldenVector[]> functions; private static List<object> unlock;
@@ -538,6 +540,8 @@ namespace DiceCraft.Core.Tests
         };
         private GameConfig config;
         [SetUp] public void Setup() { config = V112Golden.ReadConfig(); }
+        /// <summary>A repository path (relative to the folder that holds DicePrototype/) as a full path.</summary>
+        private static string RepositoryPath(string repositoryPath) => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", repositoryPath));
 
         public static IEnumerable Cases()
         {
@@ -566,9 +570,10 @@ namespace DiceCraft.Core.Tests
             // Every carried input comes from the one p1.1.1 file, keeps its p1.1.1 id behind "V111-" and is labelled with that file's name.
             Assert.That(carried.Length, Is.EqualTo(CarriedTotal), "the p1.1.1 inputs whose modifier still exists");
             Assert.That(carried.Select(c => c.carriedFile).Distinct().Count(), Is.EqualTo(1), "carried inputs come from one file");
-            string carriedFile = carried[0].carriedFile;
-            Assert.That(carriedFile, Does.Contain("GoldenScoresV111"), "the carried file is the p1.1.1 golden file");
-            Assert.That(carried.All(c => c.source == Path.GetFileName(carriedFile) && c.id == "V111-" + c.v111Id), Is.True, "carried label and id");
+            Assert.That(carried[0].carriedFile, Is.EqualTo(V112Golden.CarriedFile), "the carried file is the frozen p1.1.1 golden file");
+            Assert.That(File.Exists(RepositoryPath(V112Golden.CarriedFile)), Is.True, V112Golden.CarriedFile + " is missing");
+            Assert.That(File.Exists(V112Golden.DataPath("GoldenScoresV111.json")), Is.False, "the p1.1.1 golden file has left the game data");
+            Assert.That(carried.All(c => c.source == Path.GetFileName(V112Golden.CarriedFile) && c.id == "V111-" + c.v111Id), Is.True, "carried label and id");
             foreach (var group in CarriedSources)
             {
                 var slice = V112Golden.CarriedFrom(group.Key);

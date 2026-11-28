@@ -78,14 +78,16 @@ class V112GoldenTests(unittest.TestCase):
         self.assertGreaterEqual(by_source["new"], 85)
         self.assertEqual(len(self.cases), len(self.by_id))
         # Every input of GoldenScoresV111.json is either carried unchanged or excluded because its modifier was retired.
+        # The carried cases are labelled with the name of the file they were read from (golden.SOURCE_VECTORS; W4b moved
+        # it to tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json).
         old = self.v111["cases"]
         retired = set(golden.RETIRED_MODIFIERS)
         self.assertEqual(len(old), self.built["seen"])
-        self.assertEqual(len(old), by_source["GoldenScoresV111.json"] + len(self.built["excluded"]))
+        self.assertEqual(len(old), by_source[golden.SOURCE_VECTORS.name] + len(self.built["excluded"]))
         self.assertEqual(sorted(c["id"] for c in old if c["input"]["modifierId"] in retired), sorted(e["id"] for e in self.built["excluded"]))
         self.assertEqual(32, len(self.built["excluded"]))
         self.assertTrue(all(e["modifierId"] in retired and "§3.5" in e["reason"] for e in self.built["excluded"]))
-        carried = {c["derivedFrom"]["id"]: c for c in self.cases if c["source"] == "GoldenScoresV111.json"}
+        carried = {c["derivedFrom"]["id"]: c for c in self.cases if c["source"] == golden.SOURCE_VECTORS.name}
         for o in old:
             if o["input"]["modifierId"] in retired:
                 continue
