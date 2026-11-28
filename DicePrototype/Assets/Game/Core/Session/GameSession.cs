@@ -182,7 +182,7 @@ namespace DiceCraft.Core
         private static bool BeforeStage(RunState s) => s.phase == "StagePreview";
         public int EffectiveCapacity { get { lock (gate) return state == null ? cfg.initialSubmitCapacity : BeforeStage(state) ? PreviewCapacity(state) : InStage(state) ? state.stage.capacity : ShopCapacity(state); } }
         public int InitialRolls { get { lock (gate) { if (state == null) return cfg.totalRollsPerHand; if (!BeforeStage(state)) return InitialRollBudget(state); var entering = Entering(state, out var rules); return ControllerRules.RollBudget(entering, cfg, 0, null, rules); } } }
-        public int InitialSubmissions { get { lock (gate) { if (state == null) return cfg.submissionsPerStage; if (!BeforeStage(state)) return ControllerRules.SubmissionBudget(state.controllers.ToArray(), cfg, ActiveBindings(state), ActiveRules(state)); var entering = Entering(state, out var rules); return ControllerRules.SubmissionBudget(entering, cfg, null, rules); } } }
+        public int InitialSubmissions { get { lock (gate) { if (state == null) return cfg.submissionsPerStage; if (!BeforeStage(state)) return ControllerRules.SubmissionBudget(state.controllers.ToArray(), cfg, ActiveBindings(state), StageBudgetRules(state)); var entering = Entering(state, out var rules); return ControllerRules.SubmissionBudget(entering, cfg, null, rules); } } }
         private int PreviewCapacity(RunState s) { if (s.isDebug && s.debugCapacityOverride > 0) return s.debugCapacityOverride; var entering = Entering(s, out var rules); return ControllerRules.Capacity(entering, cfg, false, null, rules); }
 
         // ---- v1.0 stage context ----
@@ -202,6 +202,9 @@ namespace DiceCraft.Core
             return hand.Length == 0 ? s.stage.disabledControllerIds : s.stage.disabledControllerIds.Concat(hand.Where(id => !s.stage.disabledControllerIds.Contains(id))).ToArray();
         }
         private StageRules ActiveRules(RunState s) => StageRules.For(cfg, ActiveModifierId(s), ActiveDisabled(s));
+        /// <summary>v1.1.2 (RULES_DELTA 4.4, ruling A03): the stage budgets (capacity, submissions) were fixed on entry and
+        /// see only the stage list; a card disabled for the current hand never changes them. Rolls use ActiveRules.</summary>
+        private StageRules StageBudgetRules(RunState s) => StageRules.For(cfg, ActiveModifierId(s), InStage(s) ? s.stage.disabledControllerIds : Array.Empty<string>());
         /// <summary>
         /// The controllers that will enter the stage being previewed and the rules it will run under: after the altars
         /// (C100) and after a scapegoat (C131) has removed itself and the modifier.
@@ -459,7 +462,9 @@ namespace DiceCraft.Core
             s.hand = new HandState { handId = "H" + (s.nextHandSerial++).ToString("D4") };
             // v1.1.2 (RULES_DELTA 4.4): DisableRandomPerHand draws before the roll budget of the hand is computed. One
             // effect-stream ticket per card drawn; no candidate, no ticket.
-            if (presetHandDisabled != null) s.hand.disabledControllerIds = (string[])presetHandDisabled.Clone();
+            // RULES_DELTA 7.3: the hand list is kept in row order (review W3 L1), whatever the draw or the scene gave.
+            Func<IEnumerable<string>, string[]> rowOrder = ids => { var set = new HashSet<string>(ids, StringComparer.Ordinal); return s.controllers.Where(c => set.Contains(c.instanceId)).Select(c => c.instanceId).ToArray(); };
+            if (presetHandDisabled != null) s.hand.disabledControllerIds = rowOrder(presetHandDisabled);
             else if (Fx(s, "DisableRandomPerHand"))
             {
                 var candidates = ControllerRules.HandDisableCandidates(s.controllers, s.stage.disabledControllerIds).ToList(); var drawn = new List<string>();
@@ -470,7 +475,7 @@ namespace DiceCraft.Core
                     trace.rawValue = trace.appliedValue = id; candidates.RemoveAt(trace.rawTicket); drawn.Add(id);
                     s.lastEffects.Add(new EffectRecord { kind = "ControllerDisabledForHand", sourceId = s.stage.modifierId, detail = id });
                 }
-                s.effectRngState = rng.State; s.hand.disabledControllerIds = drawn.ToArray();
+                s.effectRngState = rng.State; s.hand.disabledControllerIds = rowOrder(drawn);
             }
             s.hand.rollsRemaining = InitialRollBudget(s);
             s.hand.rollBonusSourceIds = ActiveRules(s).silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "roll1" && !ActiveDisabled(s).Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
@@ -643,7 +648,7 @@ namespace DiceCraft.Core
         /// <summary>
         /// v0.9: adds growth to every real instance of one controller. Mimics share the owner's value and never grow.
         /// v1.0: a controller disabled for the stage has no ability, so its growth value does not move either — this
-        /// includes the countdown of C141 (spec 2.3 step 3); a boss modifier can also freeze every growth value.
+        /// includes the countdown of C141 (spec 2.3 step 3). (GrowthFreeze, which froze every growth value, was retired in p1.1.2.)
         /// </summary>
         private void Grow(RunState s, string definitionId, long delta)
         {

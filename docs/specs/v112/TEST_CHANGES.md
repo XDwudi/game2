@@ -179,3 +179,10 @@ U3（失效预告与调序提示删除）由上表 `V10PlayModeTests` 与 `V24Sc
 | --- | --- |
 | `V112BossModifierTests.V112_Config_HasThe31ModifiersWithWindowsAndHints` | 窗口按 W6 实测改：打回原形 3–6 → 3–5、乾坤颠倒 2–4 → 2–2；每周期基本候选 8/16/15/12/8/6/5 → 8/15/14/11/8/5/5（窄门 1–2 → 1–1 也在其中）。理由见 RULES_DELTA §3.1 表下的说明 |
 | `V08BalanceTests.V08_StageCurveStartsAt160EndsAt7MillionAndEveryStageIsHigherThanTheLast` | 第 15 关（首领关）26 万 → 32 万，第 24 关目标 1,150 万（暂定）→ 1,720 万（W6 第 t2 轮）。名字里的“7Million”是历史名，按 W3 一节的约定定稿后再改名 |
+
+## W3 复核（2026-11-28，只读复核后的修正）
+
+| 测试 | 改动 |
+| --- | --- |
+| `V112SessionTests.V112_TheTalismanKeepsTheStageBudgetsOfACardDisabledForTheHand` | 新增：复核 D1。缴械第一手抽中增加提交（+1 格）或多交一手（+1 次）后用破咒符，提交栏仍为 6、提交次数仍为 4（旧代码给 7 和 5）。把修正改回旧代码时本条失败 |
+| `V112SessionTests.V112_TheSettlementQuoteCountsTheCardDisabledForTheHandLikeTheSettlement` | 新增：复核 D2。达标后下一手抽中赏金猎人，“现在结束”的报价与实际结算都给首领赏金 4。把修正改回旧代码时本条失败 |

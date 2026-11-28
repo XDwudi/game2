@@ -509,14 +509,18 @@ namespace DiceCraft.Core
             lock (gate)
             {
                 if (state == null || state.stage == null || !state.stage.qualified) return null;
-                return state.stage.settled ? state.lastStageSettlement.Clone() : CalculateStageSettlement(state);
+                if (state.stage.settled) return state.lastStageSettlement.Clone();
+                // v1.1.2 (ruling A10, review W3 D2): the settlement belongs to no hand; quote it the way FinalizeStage
+                // computes it, with the card disabled for the current hand acting again.
+                var view = state; if (view.hand != null && view.hand.disabledControllerIds.Length > 0) { view = state.Clone(); view.hand.disabledControllerIds = Array.Empty<string>(); }
+                return CalculateStageSettlement(view);
             }
         }
 
         private StageSettlement CalculateStageSettlement(RunState s)
         {
             var sources = Sources(s);
-            // v1.0: O10 raises the cap; C133 pays a bounty on boss and pressure stages; NoReward voids the stage reward.
+            // v1.0: O10 raises the cap; C133 pays a bounty on boss and pressure stages.
             long principalCap = InterestPrincipalCap(s);
             // v1.1.2: NoReward (B04) was retired, so no reward is voided any more; the receipt field stays false.
             var hunter = cfg.Controller("C133").parameters; bool boss = StageKind(s) == "boss", voided = false;
@@ -560,8 +564,10 @@ namespace DiceCraft.Core
         /// </summary>
         private void NullifyModifier(RunState s, string sourceId)
         {
-            var with = ActiveRules(s); var bindings = s.stage.mimicBindings; string modifier = s.stage.modifierId;
-            int capacity = ControllerRules.Capacity(s.controllers, cfg, false, bindings, with), submissions = ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, with), rolls = ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, with);
+            // v1.1.2 (ruling A03, review W3 D1): capacity and submissions were fixed on entry without the hand's card, so
+            // their "with" side uses the stage list only; the rolls of this hand already left the hand's card out.
+            var with = ActiveRules(s); var withStage = StageBudgetRules(s); var bindings = s.stage.mimicBindings; string modifier = s.stage.modifierId;
+            int capacity = ControllerRules.Capacity(s.controllers, cfg, false, bindings, withStage), submissions = ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, withStage), rolls = ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, with);
             s.stage.modifierNullified = true; s.stage.disabledControllerIds = Array.Empty<string>(); s.hand.disabledControllerIds = Array.Empty<string>();
             var without = ActiveRules(s);
             if (!(s.isDebug && s.debugCapacityOverride > 0))

@@ -159,6 +159,33 @@ namespace DiceCraft.Tests
             Assert.That(next.randomResults.Any(r => r.kind == "DisableRandom"), Is.False); Assert.That(s.State.hand.disabledControllerIds, Is.Empty);
         }
 
+        [Test] public void V112_TheTalismanKeepsTheStageBudgetsOfACardDisabledForTheHand()
+        {
+            // Review W3 D1, ruling A03: C21 (+1 slot) and C79 (+1 submission) counted on entry although the first hand then
+            // disabled them; lifting the modifier must not count them a second time. 5 + 1 = 6 slots, 3 + 1 = 4 submissions.
+            string talisman = null;
+            var cap = Boss("B25", x => { talisman = AddItem(x, "I08"); x.effectRngState = SeedFor(2, 0); }, "C21", "C13");
+            Assert.That(cap.State.hand.disabledControllerIds, Is.EqualTo(new[] { cap.State.controllers[0].instanceId })); Assert.That(cap.State.stage.capacity, Is.EqualTo(6));
+            Do(cap, CommandKind.UseItem, c => c.itemInstanceId = talisman);
+            Assert.That(cap.State.stage.capacity, Is.EqualTo(6));
+            var subs = Boss("B25", x => { talisman = AddItem(x, "I08"); x.effectRngState = SeedFor(2, 0); }, "C79", "C13");
+            Assert.That(subs.State.stage.remainingSubmissions, Is.EqualTo(4));
+            Do(subs, CommandKind.UseItem, c => c.itemInstanceId = talisman);
+            Assert.That(subs.State.stage.remainingSubmissions, Is.EqualTo(4)); Assert.That(subs.InitialSubmissions, Is.EqualTo(4));
+        }
+
+        [Test] public void V112_TheSettlementQuoteCountsTheCardDisabledForTheHandLikeTheSettlement()
+        {
+            // Review W3 D2, ruling A10: the first hand disables C13, the stage is reached, the second hand disables C133.
+            // The quote of ending now pays the boss bounty (4) exactly as the settlement does.
+            var s = Boss("B25", x => x.effectRngState = SeedFor(2, 1, 2, 0), "C133", "C13");
+            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
+            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { s.State.controllers[0].instanceId }), "C133 is off for the hand the stage ends in");
+            var quote = s.PreviewStageSettlement(); Assert.That(quote.bountyIncome, Is.EqualTo(4));
+            var end = Do(s, CommandKind.EndStage).receipt.settlement;
+            Assert.That(end.bountyIncome, Is.EqualTo(quote.bountyIncome)); Assert.That(end.goldAfter, Is.EqualTo(quote.goldAfter));
+        }
+
         // ---- Section 4.2: the toll per roll (B12) ----
 
         [Test] public void V112_TheFirstRollOfAHandIsFreeAndEveryLaterRollCostsTwoGold()

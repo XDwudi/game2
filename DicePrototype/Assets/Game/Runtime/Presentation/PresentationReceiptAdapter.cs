@@ -70,7 +70,7 @@ namespace DiceCraft.Presentation
                         audio: ScorePresentationTier.Resolve(score.score, ExactScoreMath.SaveDecimal(multiplier.Numerator), ExactScoreMath.SaveDecimal(multiplier.Denominator)) >= 3 ? "SFX_SCORE_BURST" : "SFX_SCORE_STEP");
                 }
                 else if (before != null)
-                    sources = ControllerRules.ResolveSources(before.controllers, before.stage?.mimicBindings, before.stage != null && before.stage.started && !before.stage.settled ? before.stage.disabledControllerIds : null);
+                    sources = ControllerRules.ResolveSources(before.controllers, before.stage?.mimicBindings, before.stage != null && before.stage.started && !before.stage.settled ? before.stage.disabledControllerIds.Concat(before.hand?.disabledControllerIds ?? Array.Empty<string>()).Distinct(StringComparer.Ordinal).ToArray() : null);   // p1.1.2: stage list and the hand list
                 BuildPostEffects();
                 // This is a committed hand-boundary grant, not a scoring contribution.
                 // A normal non-qualifying Submit also creates a new hand; retaining an
