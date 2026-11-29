@@ -5,8 +5,8 @@
   "derived_from_production_code": false,
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 Core/、UI/、Runtime/、Tests/、tools/balance_sim/*.cs，也没有读取 W3A_NOTES、W3B1_NOTES、TEST_CHANGES。旧样例文件只取输入。",
   "input_sha256": {
-    "tools/v111_golden.py": "957271dcb0fe9a6de188b48ff9e2a565b18ace2a1536f488e30258da6f30ea5b",
-    "DicePrototype/Assets/Game/Data/P0Config.json": "fa4ee872d04c71643fad0e13bab38047afdac987e60c02838afb8944b2bc58fa",
+    "tools/v111_golden.py": "cc1c2fc037f0ee17bf39a2b70ac7c8450b80a7dc191e26f4b195ede4e2efcc03",
+    "tools/balance_sim/baseline/P0Config.p1.1.1.json": "fa4ee872d04c71643fad0e13bab38047afdac987e60c02838afb8944b2bc58fa",
     "tools/v111_config.py": "cbeca7bacfd2ae34cf2e7e1fd9c8964d33403619efc57bb737839ca43dee8d2d",
     "docs/specs/v111/RULES_DELTA.md": "d58947df08b645fd032d1a25c86fa6bac042a302e534e80d4e19acd6d716dac3",
     "docs/specs/v11/RULES_DELTA.md": "55b79ae1dd37e8181ec7167e744f6a575d08c514f952bd82db46f72ba9baf4f6",
@@ -19,7 +19,7 @@
     "tools/balance_sim/baseline/GoldenScoresV10.p1.0.0.json": "e9b6d1f41dbf83c34b51767c48b6d84943f2cb049d8adf2dc5bff3936b7f1ef1",
     "tools/balance_sim/baseline/GoldenScoresV11.p1.1.0.json": "13262d1bdfe548849f6040ecb6d0a8b265e4abe20ebcd2f22bf50261c5f85396"
   },
-  "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV111.json",
+  "golden": "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json",
   "golden_sha256": "128277d076d5ec9e4121ad028f8330a871a92238562a0cec0ed961d25954db8c",
   "cases": 2157,
   "cases_by_source": {

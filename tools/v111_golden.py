@@ -26,8 +26,11 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "DicePrototype" / "Assets" / "Game" / "Data"
-CONFIG = DATA / "P0Config.json"
-GOLDEN = DATA / "GoldenScoresV111.json"
+# p1.1.2 (L10): the game's config moved on to p1.1.2, so the p1.1.1 vectors are rebuilt from the frozen copy of the
+# shipped p1.1.1 config (byte-identical to the file they were first built from).
+CONFIG = ROOT / "tools" / "balance_sim" / "baseline" / "P0Config.p1.1.1.json"
+# W4b (commit 99c93cf6) moved the p1.1.1 vectors out of the game data, unchanged.
+GOLDEN = ROOT / "tools" / "balance_sim" / "baseline" / "GoldenScoresV111.p1.1.1.json"
 EVIDENCE = ROOT / "evidence" / "v111" / "rules" / "golden-provenance.json"
 SCHEMA = "v111-golden-1"
 CONFIG_VERSION = "p1.1.1"
