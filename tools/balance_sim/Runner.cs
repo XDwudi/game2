@@ -454,9 +454,11 @@ public sealed class Runner
     Pw PowerOfStateUncached(RunState st, StageCtx ctx, HandStats stats, double halfScore)
     {
         ctx = Effective(st, ctx); st = AtStageStart(st, ctx);
-        // p1.1.2 DisableRandomPerHand (RULES_DELTA 4.4): every hand loses one live card at random. The estimate is the
-        // average over the cards, each valued as if disabled in every hand; the capacity and the submissions are the
-        // stage's (fixed on entry, ruling A03), the rolls are the hand's (a disabled roll card gives none).
+        // p1.1.2 DisableRandomPerHand (RULES_DELTA 4.4): every hand loses `amount` live cards at random. The estimate is
+        // the average over the sets of that many cards (every set while there are at most 60, otherwise 60 spread evenly
+        // over the ordered list of sets), each valued as if disabled in every hand; the capacity and the submissions are
+        // the stage's (fixed on entry, ruling A03), the rolls are the hand's (a disabled roll card gives none). With
+        // amount 1 the sets are the single cards in row order, as before.
         var fxm = ctx == null ? ModFx.None : P.Fx(ctx.modifierId);
         if (fxm.randomDisable > 0)
         {
@@ -465,16 +467,33 @@ public sealed class Runner
             if (live.Length > 0)
             {
                 var b0 = Build.From(st, P, false, ctx: ctx); var avg = new Pw();
-                foreach (string id in live)
+                var sets = CardSets(live, Math.Min(fxm.randomDisable, live.Length), 60);
+                foreach (var set in sets)
                 {
-                    var one = new StageCtx { modifierId = ctx.modifierId, boss = ctx.boss, disabled = off.Concat(new[] { id }).ToArray(), capacity = b0.capacity, rolls = -1, submissions = b0.submissions, target = ctx.target };
+                    var one = new StageCtx { modifierId = ctx.modifierId, boss = ctx.boss, disabled = off.Concat(set).ToArray(), capacity = b0.capacity, rolls = -1, submissions = b0.submissions, target = ctx.target };
                     var p = PowerOfColours(st, one, stats, halfScore);
-                    avg.mean += p.mean / live.Length; avg.safe += p.safe / live.Length; avg.hand += p.hand / live.Length; avg.handSafe += p.handSafe / live.Length; avg.subs = p.subs;
+                    avg.mean += p.mean / sets.Count; avg.safe += p.safe / sets.Count; avg.hand += p.hand / sets.Count; avg.handSafe += p.handSafe / sets.Count; avg.subs = p.subs;
                 }
                 return avg;
             }
         }
         return PowerOfColours(st, ctx, stats, halfScore);
+    }
+    /// <summary>The k-card sets of `ids` in lexicographic order; more than `cap` of them are thinned to `cap` sets taken
+    /// at an even stride (deterministic).</summary>
+    static List<string[]> CardSets(string[] ids, int k, int cap)
+    {
+        var all = new List<string[]>(); var pick = new int[k];
+        void Walk(int start, int depth)
+        {
+            if (depth == k) { all.Add(pick.Select(i => ids[i]).ToArray()); return; }
+            for (int i = start; i <= ids.Length - (k - depth); i++) { pick[depth] = i; Walk(i + 1, depth + 1); }
+        }
+        Walk(0, 0);
+        if (all.Count <= cap) return all;
+        var thin = new List<string[]>(cap);
+        for (int j = 0; j < cap; j++) thin.Add(all[(int)((long)j * all.Count / cap)]);
+        return thin;
     }
     Pw PowerOfColours(RunState st, StageCtx ctx, HandStats stats, double halfScore)
     {
