@@ -169,8 +169,8 @@ namespace DiceCraft.Tests
             Assert.That(cfg.stages.Length, Is.EqualTo(24));
             // p1.1.1 section 11 (calibrated in W6): 160, 320, 500 are anchored; inside a cycle the normal stage takes the big step and the boss stage a small one.
             Assert.That(cfg.stages[0].normalTarget, Is.EqualTo("160")); Assert.That(cfg.stages[1].normalTarget, Is.EqualTo("320")); Assert.That(cfg.stages[2].normalTarget, Is.EqualTo("500"));
-            // p1.1.2 RULES_DELTA 6: the boss stages and stage 24 are recalibrated in W6.
-            Assert.That(cfg.stages[5].normalTarget, Is.EqualTo("4000")); Assert.That(cfg.stages[10].normalTarget, Is.EqualTo("58000")); Assert.That(cfg.stages[14].normalTarget, Is.EqualTo("320000"), "p1.1.2 W6: boss stage 15"); Assert.That(cfg.stages[23].normalTarget, Is.EqualTo("17200000"), "p1.1.2 (W6) ends at 17.2 million");
+            // p1.1.2 RULES_DELTA 6: the boss stages, stage 24 and the normal and pressure stages 10-23 are recalibrated in W6 (round t4).
+            Assert.That(cfg.stages[5].normalTarget, Is.EqualTo("4000")); Assert.That(cfg.stages[10].normalTarget, Is.EqualTo("64000"), "p1.1.2 W6 t4: pressure stage 11"); Assert.That(cfg.stages[14].normalTarget, Is.EqualTo("300000"), "p1.1.2 W6 t4: boss stage 15"); Assert.That(cfg.stages[23].normalTarget, Is.EqualTo("17200000"), "p1.1.2 (W6) ends at 17.2 million");
             BigInteger previous = 0; int risky = 0;
             foreach (var stage in cfg.stages)
             {

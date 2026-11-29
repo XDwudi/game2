@@ -6,10 +6,10 @@
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests，tools/balance_sim/*.cs，也没有读取 docs/specs/v112/TEST_CHANGES.md。GoldenScoresV111.json 只取输入。",
   "input_sha256": {
     "tools/v112_golden.py": "b6adbfba2dff1ed104819b888a72a30336fbd189a552635512bb4153b8c334bb",
-    "DicePrototype/Assets/Game/Data/P0Config.json": "bd9f17a66c86ba8fb8b9391b51bff7300fcbdf8e6c0fb3ae80d3293e95ad6bcb",
-    "tools/v112_config.py": "d65113b29177b7d517a58788af79275a92fa6e1d449353516350c67cbd398152",
+    "DicePrototype/Assets/Game/Data/P0Config.json": "d3ba783df6461d7fd03ed68f9f4b2bb3a3198fca4688ee917c399f0718f2bf18",
+    "tools/v112_config.py": "9bd82cb1e65abec52c5c847a00006aa212abd4a28e4b1a16e1b9efb38b64e031",
     "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json": "128277d076d5ec9e4121ad028f8330a871a92238562a0cec0ed961d25954db8c",
-    "docs/specs/v112/RULES_DELTA.md": "0ba989eaaef23a041386bda753bbee08f561432e0d870c9eab28ffa56c1d667d",
+    "docs/specs/v112/RULES_DELTA.md": "3d648271e0dd4611a9deaea856736894fe8a714a66be3740499c4c94760e95c7",
     "docs/specs/v112/UPDATE_PROPOSAL.md": "ab95ab9c7313664abdb66d607fee3553fa7642ae043a0250a7fc2e2d39fb4f80",
     "docs/specs/v111/RULES_DELTA.md": "d58947df08b645fd032d1a25c86fa6bac042a302e534e80d4e19acd6d716dac3",
     "docs/specs/v11/RULES_DELTA.md": "55b79ae1dd37e8181ec7167e744f6a575d08c514f952bd82db46f72ba9baf4f6",
@@ -19,7 +19,7 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV112.json",
-  "golden_sha256": "616aa0a914039f3211429d4d6adfe645ecbbc8150cf26d27f0a2a2cf60dfed41",
+  "golden_sha256": "6631e218092632b23d19b862ce88ccf39ccb2843a232cb2b5f0bbb371e355d41",
   "cases": 2215,
   "cases_by_source": {
     "new": 90,

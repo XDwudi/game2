@@ -178,7 +178,7 @@ U3（失效预告与调序提示删除）由上表 `V10PlayModeTests` 与 `V24Sc
 | 测试 | 改动 |
 | --- | --- |
 | `V112BossModifierTests.V112_Config_HasThe31ModifiersWithWindowsAndHints` | 窗口按 W6 实测改：打回原形 3–6 → 3–5、乾坤颠倒 2–4 → 2–2；每周期基本候选 8/16/15/12/8/6/5 → 8/15/14/11/8/5/5（窄门 1–2 → 1–1 也在其中）。理由见 RULES_DELTA §3.1 表下的说明 |
-| `V08BalanceTests.V08_StageCurveStartsAt160EndsAt7MillionAndEveryStageIsHigherThanTheLast` | 第 15 关（首领关）26 万 → 32 万，第 24 关目标 1,150 万（暂定）→ 1,720 万（W6 第 t2 轮）。名字里的“7Million”是历史名，按 W3 一节的约定定稿后再改名 |
+| `V08BalanceTests.V08_StageCurveStartsAt160EndsAt7MillionAndEveryStageIsHigherThanTheLast` | 第 15 关（首领关）26 万 → 32 万，第 24 关目标 1,150 万（暂定）→ 1,720 万（W6 第 t2 轮）。2026-11-29 第 t4 轮：第 11 关（高压关）5.8 万 → 6.4 万、第 15 关 32 万 → 30 万（普通、高压关目标改动的理由见 W6_CALIBRATION 的“首领关占失败”一节）。名字里的“7Million”是历史名，按 W3 一节的约定定稿后再改名 |
 
 ## W3 复核（2026-11-28，只读复核后的修正）
 

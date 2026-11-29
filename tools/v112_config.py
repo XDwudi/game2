@@ -18,10 +18,14 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "tools" / "balance_sim" / "baseline" / "P0Config.p1.1.1.json"
 TARGET = ROOT / "DicePrototype" / "Assets" / "Game" / "Data" / "P0Config.json"
 
-# RULES_DELTA section 6: stages 1-3 stay; normal and pressure stages keep p1.1.1; the boss stages 6-21 and stage 24
-# are calibrated in W6 (round t2 of evidence/v112/balance; the W6 notes in docs/specs/v112/W6_CALIBRATION.md).
+# RULES_DELTA section 6: stages 1-3 stay; the boss stages 6-21 and stage 24 are calibrated in W6, and so are the normal
+# and pressure stages 10-23 that STAGE_TARGETS lists (round t4 of evidence/v112/balance; reasons in
+# docs/specs/v112/W6_CALIBRATION.md: easier bosses alone only moved deaths to later bosses while stages 16-23 were
+# cleared 97-98% of the time). A pressure stage keeps its challenge at 1.5x the normal target.
 TARGETS_PROVISIONAL = True
-BOSS_TARGETS = {6: 4000, 9: 24000, 12: 92000, 15: 320000, 18: 960000, 21: 4000000, 24: 17200000}
+BOSS_TARGETS = {6: 4000, 9: 21000, 12: 80000, 15: 300000, 18: 960000, 21: 3800000, 24: 17200000}
+STAGE_TARGETS = {10: 44000, 11: 64000, 13: 160000, 14: 220000, 16: 520000, 17: 700000, 19: 1700000, 20: 2400000,
+                 22: 5600000, 23: 7600000}
 
 REMOVED = ["B01", "B03", "B04", "B07", "B08", "B14", "B15", "B18", "B23"]
 
@@ -156,6 +160,13 @@ def build():
     for stage in cfg["stages"]:
         index = int(stage["stageId"].split("_")[1])
         if stage["stageKind"] != "boss":
+            if index in STAGE_TARGETS:
+                value = STAGE_TARGETS[index]
+                if stage["stageKind"] == "pressure":
+                    if int(stage["riskTarget"]) * 2 != int(stage["normalTarget"]) * 3 or value % 2:
+                        raise ValueError(f"stage {index}: the challenge is not 1.5x an even target")
+                    stage["riskTarget"] = str(value * 3 // 2)
+                stage["normalTarget"] = str(value)
             continue
         if index in BOSS_TARGETS:
             stage["normalTarget"] = str(BOSS_TARGETS[index])
