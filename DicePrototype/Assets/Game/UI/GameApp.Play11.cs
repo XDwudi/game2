@@ -789,11 +789,12 @@ namespace DiceCraft
                 if(income>0)NoWrap11(UiKit.Text(main,"QualifiedContinueIncome","续交 "+NameOf("C01")+"  +"+income+" / 次",x,y,w,Line11(line),line,LabelOn11(panel,UiKit.Gold)));
                 return;
             }
-            var gap=ExactScoreMath.Parse(s.stage.target)-ExactScoreMath.Parse(ReferenceEquals(s,ViewState)?DisplayedStageScore11():s.stage.score);if(gap.Sign<0)gap=0;
+            // v1.1.2 (RULES_DELTA 4.6, 8): under 独木桥 one hand must reach the target alone, so the panel asks for the target
+            // itself; decided from the state being drawn (the shown one or the one after the hand being scored).
+            bool bestHand=BestHandOnlyIn112(s);
+            var gap=ExactScoreMath.Parse(s.stage.target)-(bestHand?System.Numerics.BigInteger.Zero:ExactScoreMath.Parse(ReferenceEquals(s,ViewState)?DisplayedStageScore11():s.stage.score));if(gap.Sign<0)gap=0;
             float labelSize=Body11(c?18:22),gapSize=c?30:44,labelH=Line11(labelSize),gapH=Line11(gapSize);
-                        // v1.1.2 (RULES_DELTA 4.6, 8): under 独木桥 one hand must reach the target alone, so the panel shows the target.
-            if(BestHandOnly112&&ReferenceEquals(s,ViewState))gap=ExactScoreMath.Parse(s.stage.target);
-            NoWrap11(UiKit.Text(main,"GoalGapLabel11",ReferenceEquals(s,ViewState)?GoalGapLabel112:"离目标还差",x,y,w,labelH,labelSize,LabelOn11(panel,UiKit.Muted)));
+            NoWrap11(UiKit.Text(main,"GoalGapLabel11",GoalGapLabel112(bestHand),x,y,w,labelH,labelSize,LabelOn11(panel,UiKit.Muted)));
             var value=NoWrap11(UiKit.Text(main,"GoalGap11",CompactScore(gap.ToString()),x,y+labelH,w,gapH,gapSize,PressureActive11?CueOn11(panel,UiKit.Pressure):LabelOn11(panel,UiKit.TextColor)));
             value.fontStyle=FontStyles.Bold;
             int reward=s.stage.reward>0?s.stage.reward:s.stage.risk?Config.stages[s.stage.stageIndex].riskReward:Config.stages[s.stage.stageIndex].normalReward;

@@ -9,8 +9,8 @@
 - 会话层已经提供（只读，**不要改** `Core/`）：
   - ~~`GameSession.MaxDiceThisSubmission`、`SubmissionDiceLimitIn(RunState)`~~：独木桥第一版的报价，2026-11-29 随第一版删除（见 U6）。
   - `GameSession.NextRollToll`、`RollTollIn(RunState)`：下一次投掷的过路费（0 或 2）。
-  - `GameSession.TollRefused`、`GameSession.ShrinkingRefused`：两条拒绝文字（`string.Format(…, n)`）。
-  - `RunState.hand.disabledControllerIds`：本手失效的卡（缴械、万籁俱寂）。本关失效名单 `stage.disabledControllerIds` 在正式局里恒为空。
+  - `GameSession.TollRefused`：过路费的拒绝文字（`string.Format(…, n)`）。（`ShrinkingRefused` 随独木桥第一版于 2026-11-29 删除。）
+  - `RunState.hand.disabledControllerIds`：本手失效的卡（缴械；万籁俱寂第二版起不再每手失效，2026-11-29）。本关失效名单 `stage.disabledControllerIds` 在正式局里恒为空。
   - 新效果记录：`RollTolled`（`oldValue`/`newValue` 为扣款前后金币）、`ControllerDisabledForHand`（`detail` 为卡牌实例）。`GoldTaxed`、`GoldLost`、`HandDowngraded`、本关级 `ControllerDisabled` 正式局不再产生。
   - `ScoreBreakdown.effectivePips` 是乾坤颠倒换算后的点数；`sealedDice` 含出头鸟；`ScoreExplanation` 里被凡人或釜底抽薪减半的步骤 `note` 等于当前减益编号（如 `B29`、`B39`）。
 - 已删除的减益：B01、B03、B04、B07、B08、B14、B15、B18、B23（配置里没有了，`Config.Modifier("B01")` 会抛异常）。

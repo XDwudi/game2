@@ -387,6 +387,17 @@ namespace DiceCraft.Tests
                 W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
                 var best=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);best.score="1200";W11Apply(best);yield return W11Settle();
                 yield return V112Hover(FindActive<RectTransform>("BestHandHover112"),"不累加","note hover",failures);
+                // While a hand that does not clear scores, the panel keeps asking for the whole target (review 2026-11-29).
+                var scoring=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",5,true);scoring.score="1200";W11Apply(scoring);yield return W11Settle();
+                string whole=V112Child(FindActive<RectTransform>("StageScoreFrame"),"Target").text.Substring(2);
+                var sent=app.Send(new SessionCommand{kind=CommandKind.Submit});Assert.That(sent.accepted,Is.True,sent.error);
+                foreach(var phase in new[]{DiceCraft.Presentation.PresentationPhase.FinalScore,DiceCraft.Presentation.PresentationPhase.PostScore})
+                {
+                    yield return WaitFxPhase07(phase);
+                    string label=FindActive<TextMeshProUGUI>("GoalGapLabel11")?.text,gapNow=FindActive<TextMeshProUGUI>("GoalGap11")?.text;
+                    if(label!="一手要打到"||gapNow!=whole)failures.Add("scoring under 独木桥 at "+phase+": the panel reads '"+label+"' '"+gapNow+"', expected 一手要打到 '"+whole+"'");
+                }
+                yield return WaitForIdle();
                 var plain=V112Scene("B12",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);plain.score="1200";W11Apply(plain);yield return W11Settle();
                 if(HasActive("BestHandNote112"))failures.Add("a plain boss stage shows the best-hand note");
                 if(FindActive<TextMeshProUGUI>("GoalGapLabel11")?.text!="离目标还差")failures.Add("a plain boss stage's panel says '"+FindActive<TextMeshProUGUI>("GoalGapLabel11")?.text+"'");

@@ -121,7 +121,9 @@ public static class NormalRunSearch
         var s = session.State;
         var current = s.hand.currentResults.ToDictionary(x => x.dieId, x => x.Clone());
         var best = BestImmediate(s, current, s.hand.orderedLockedIds.ToArray(), s.hand.rollsRemaining);
-        BigInteger needed = ExactScoreMath.Parse(s.stage.target) - ExactScoreMath.Parse(s.stage.score);
+        // p1.1.2 B34 (RULES_DELTA 4.6): under BestHandOnly a hand only counts alone, so it must reach the whole target.
+        bool bestHand = !s.stage.modifierNullified && ControllerRules.ModifierHas(cfg, s.stage.modifierId, "BestHandOnly");
+        BigInteger needed = ExactScoreMath.Parse(s.stage.target) - (bestHand ? BigInteger.Zero : ExactScoreMath.Parse(s.stage.score));
         bool mustStop = s.hand.rollsRemaining == 0 || s.hand.orderedLockedIds.Count == s.dice.Count;
         if (best.score >= needed || mustStop) { SubmitChoice(s, best); return; }
 

@@ -322,3 +322,16 @@ U3（失效预告与调序提示删除）由上表 `V10PlayModeTests` 与 `V24Sc
 | 会话 `SessionValidation` | 636 | 636，失败 0（实测；改写不增减条数） |
 | 表现 `PresentationValidation` | 2,477 | 2,481，失败 0（实测：−1 + 5） |
 | Python `tests.test_v112_golden` | 24 | 25，失败 0（子代理实测） |
+
+## 2026-11-29 只读复核后的修正
+
+独立只读复核（今天的改动，`815dd61f^..fa250b16`）：规格符合性与制作质量都是“有缺陷”，没有阻塞项。按复核意见改：
+
+| 测试 | 改动 |
+| --- | --- |
+| `V112SessionTests.V112_OnlyOneHandAtTheTargetClearsAndTheTalismanBringsBackTheSum` | 补上名字承诺的情形：目标 1,620 时一手参考牌（1,620）单独达标 |
+| `V112SessionTests.V112_ValidationRejectsABestHandStageScoreAboveTheRunRecord` | 加两个对照：终局换成天堑（B31）、独木桥被破咒符解除，本关得分高于本局最高单手都照常读档 |
+| `PLAY_V112_U6_TheBestHandRuleIsNamedWhereTheStageScoreShows` | 加：独木桥下交一手没达标的牌，计分动画的 `FinalScore` 与 `PostScore` 两拍里关卡面板都读“一手要打到”加整个目标（复核发现 1：动画中曾显示“离目标还差 目标 − 这一手”）。**还没有在 Unity 里跑** |
+| `V11PlayScreenW11bPlayModeTests` 的提示文字表 `W11bHints` | 删去独木桥第一版的两条拒绝文字（游戏不再显示） |
+
+代码修正（不是测试）：关卡面板改为按正在画的那个状态判断独木桥（`GameApp.BestHandOnlyIn112`），计分动画里“还差”不再随滚动的本关得分倒数；顶栏的“本关只算最高一手”在连“最高一手”都放不下时不画（不再压到达标标记或框外）；`NormalRunSearch` 在独木桥下按整个目标决定是否提交。会话宿主 636 条全部通过（新断言在原有测试里）。

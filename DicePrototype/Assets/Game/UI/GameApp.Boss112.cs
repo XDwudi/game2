@@ -89,6 +89,10 @@ namespace DiceCraft
         private static readonly string[] BestHandNotes112={BestHandNote112,"只算最高一手","最高一手"};
         /// <summary>True while BestHandOnly is in force on the shown stage.</summary>
         private bool BestHandOnly112=>ViewFx112("BestHandOnly");
+        /// <summary>True when BestHandOnly governs the stage of <paramref name="s"/>: started and not lifted. Read from the
+        /// state being drawn, so the settle panel drawn from the state after a hand (review 2026-11-29, finding 1) says the
+        /// same as the shown one.</summary>
+        private bool BestHandOnlyIn112(RunState s)=>s?.stage!=null&&s.stage.started&&!s.stage.modifierNullified&&ControllerRules.ModifierHas(Config,s.stage.modifierId,"BestHandOnly");
         /// <summary>
         /// "本关只算最高一手" in the top bar's score frame, in the band of the score and the target: right-aligned before the
         /// qualified badge's place and after the target's text. Where the full note does not fit it shortens (只算最高一手,
@@ -99,15 +103,18 @@ namespace DiceCraft
             if(!BestHandOnly112||frame==null||target==null)return;
             float size=Body11(c?14:17),h=Line11(size);
             float left=target.rectTransform.anchoredPosition.x+Mathf.Ceil(target.GetPreferredValues(target.text).x)+12,right=w-44;
-            string text=BestHandNotes112.FirstOrDefault(n=>PreferredWidth11(n,size)+2<=right-left)??BestHandNotes112[BestHandNotes112.Length-1];
-            float tw=PreferredWidth11(text,size)+2,x=Mathf.Max(left,right-tw),y=Mathf.Max(0,(48-h)*.5f);
+            // Without room for even the shortest note it is left out (the stage panel still asks for the whole target);
+            // it never runs into the target, the qualified badge or the frame's edge.
+            string text=BestHandNotes112.FirstOrDefault(n=>PreferredWidth11(n,size)+2<=right-left);
+            if(text==null)return;
+            float tw=PreferredWidth11(text,size)+2,x=right-tw,y=Mathf.Max(0,(48-h)*.5f);
             var note=NoWrap11(UiKit.Text(frame,"BestHandNote112",text,x,y,tw,h,size,CueOn11(frame,UiKit.Boss),TextAlignmentOptions.MidlineRight));
             var hover=UiKit.Box(frame,"BestHandHover112",x,y,tw,h,Color.clear,true);
             Art07AttachTooltip(hover,"best-hand-only",NameOf(ViewState.stage.modifierId),ShortText11(ViewState.stage.modifierId),BestHandNote112,null,"");
         }
         /// <summary>The words the stage panel uses for what is still missing: under BestHandOnly one hand must reach the
         /// target on its own, so the panel names the target itself instead of the difference.</summary>
-        private string GoalGapLabel112=>BestHandOnly112?"一手要打到":"离目标还差";
+        public static string GoalGapLabel112(bool bestHandOnly)=>bestHandOnly?"一手要打到":"离目标还差";
         // ---------------------------------------------------------------- U7: levels read lower in this stage
         /// <summary>The level a hand or colour of real level <paramref name="level"/> scores at under the modifier.</summary>
         private int ScoringLevel112(string modifierId,int level)

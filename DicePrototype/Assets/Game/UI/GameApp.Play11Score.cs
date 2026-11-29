@@ -455,7 +455,8 @@ namespace DiceCraft
                         if(gapText!=null&&gapText.gameObject.activeSelf)
                         {
                             var g=ExactScoreMath.Parse(ViewState.stage.target)-ExactScoreMath.Parse(rolled);
-                            if(g.Sign<=0)DrawSettle11();else gapText.GetComponent<TextMeshProUGUI>().text=CompactScore(g.ToString());
+                            // v1.1.2 (独木桥): the panel keeps asking for the whole target while the total rolls in.
+                            if(g.Sign<=0)DrawSettle11();else if(!BestHandOnlyIn112(ViewState))gapText.GetComponent<TextMeshProUGUI>().text=CompactScore(g.ToString());
                         }
                         var fill=topScoreFrame11?.Find("StageProgress072/Fill");var ease=fill!=null?fill.GetComponent<Art072ProgressEase>():null;
                         if(ease!=null){BigIntegerRatio11(rolled,ViewState.stage.target,out float ratio);var track=(RectTransform)fill.parent;float width=ratio<=0?0:Mathf.Max(7,track.rect.width*Mathf.Clamp01(ratio));ease.Configure(ViewState.runId+"|"+ViewState.stage.stageId,width,7);}

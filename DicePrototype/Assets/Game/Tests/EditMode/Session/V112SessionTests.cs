@@ -237,6 +237,10 @@ namespace DiceCraft.Tests
             var s = Edit(Boss("B34", null), x => { x.stage.remainingSubmissions = 4; x.stage.target = "2000"; });
             s = Force(s, Fours, "red"); Do(s, CommandKind.Submit); s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
             Assert.That(s.State.stage.score, Is.EqualTo("1620")); Assert.That(s.State.stage.qualified, Is.False);
+            // One hand at the target clears on its own (target 1620, the reference hand).
+            var one = Edit(Boss("B34", null), x => { x.stage.remainingSubmissions = 4; x.stage.target = "1620"; });
+            one = Force(one, Fours, "red"); Do(one, CommandKind.Submit);
+            Assert.That(one.State.stage.score, Is.EqualTo("1620")); Assert.That(one.State.stage.qualified, Is.True);
             // The talisman (only before the stage's first roll) lifts it: the same two hands sum and clear.
             string talisman = null; var lifted = Edit(Boss("B34", x => talisman = AddItem(x, "I08")), x => { x.stage.remainingSubmissions = 4; x.stage.target = "2000"; });
             Do(lifted, CommandKind.UseItem, c => c.itemInstanceId = talisman);
@@ -309,5 +313,16 @@ namespace DiceCraft.Tests
             string record = s.State.highestHandScore;
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
             AssertRejected(s, x => x.stage.score = ExactScoreMath.Add(record, "1"), "above the run's highest hand");
+            // Controls: another final modifier, and 独木桥 lifted by the talisman, keep the sum, so the same score loads.
+            var other = ShopAfterStage(cfg.stages.Length - 2, x => { x.cycles[x.cycles.Count - 1].modifierId = "B31"; x.isDebug = false; });
+            Do(other, CommandKind.LeaveShop); Do(other, CommandKind.StartStage);
+            var summed = other.State; summed.stage.score = ExactScoreMath.Add(summed.highestHandScore, "1");
+            Assert.That(() => new GameSession(cfg, new MemorySaveStore(), summed), Throws.Nothing, "B31 sums");
+            string talisman = null;
+            var lifted = ShopAfterStage(cfg.stages.Length - 2, x => { x.cycles[x.cycles.Count - 1].modifierId = "B34"; talisman = AddItem(x, "I08"); x.isDebug = false; });
+            Do(lifted, CommandKind.LeaveShop); Do(lifted, CommandKind.StartStage); Do(lifted, CommandKind.UseItem, c => c.itemInstanceId = talisman);
+            Assert.That(lifted.State.stage.modifierNullified, Is.True);
+            var liftedState = lifted.State; liftedState.stage.score = ExactScoreMath.Add(liftedState.highestHandScore, "1");
+            Assert.That(() => new GameSession(cfg, new MemorySaveStore(), liftedState), Throws.Nothing, "a lifted 独木桥 sums");
         }    }
 }
