@@ -400,10 +400,14 @@ namespace DiceCraft
             // category above it. A goods row caps the lines at 19.5 (category) and 22 units (name) so a short text can still
             // follow them at 150 % text.
             if(value.width>0&&value.xMax>tx-4)ty=Mathf.Max(ty,value.yMax+2);
-            // v1.1.2 (W7 U11, review L1): an upgrade row whose change does not fit under its category and name (every such
-            // row at 150 % text) is drawn a second time without the category line - its picture and its change say what it
-            // is - and the change steps toward the 19.5-unit body floor; only a change that still does not fit is hidden.
-            bool upgradeRow=priced&&!tall&&(card.category=="hand_upgrade"||card.category=="color_upgrade");
+            // v1.1.2 (W7 U11, review L1): a colour upgrade row (全蓝, 全红) whose change does not fit under its category and
+            // name (every such row at 150 % text) is drawn a second time without the category line - its picture and its
+            // change say what it is - and the change steps toward the 19.5-unit body floor; only a change that still does not
+            // fit is hidden. L1 asks this of the colour rows only: every other good keeps its category line (CARD_TEMPLATE
+            // E2, CT-01), a hand upgrade's change shown when it fits and always in its hover. The shop offers a colour under
+            // either upgrade category, so the colour is told by its id.
+            bool upgradeRow=priced&&!tall&&(card.category=="hand_upgrade"||card.category=="color_upgrade")&&
+                Config.colorDefinitions.Any(d=>d.id==card.contentId);
             float rowTop=ty;
             for(int pass=0;pass<(upgradeRow?2:1);pass++)
             {
