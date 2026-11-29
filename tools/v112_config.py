@@ -22,7 +22,7 @@ TARGET = ROOT / "DicePrototype" / "Assets" / "Game" / "Data" / "P0Config.json"
 # and pressure stages 10-23 that STAGE_TARGETS lists (round t4 of evidence/v112/balance; reasons in
 # docs/specs/v112/W6_CALIBRATION.md: easier bosses alone only moved deaths to later bosses while stages 16-23 were
 # cleared 97-98% of the time). A pressure stage keeps its challenge at 1.5x the normal target.
-TARGETS_PROVISIONAL = True
+TARGETS_PROVISIONAL = False  # final after the 1,500-run confirmation (W6_CALIBRATION, 2026-11-29)
 BOSS_TARGETS = {6: 4000, 9: 21000, 12: 80000, 15: 300000, 18: 960000, 21: 3800000, 24: 17200000}
 STAGE_TARGETS = {10: 44000, 11: 64000, 13: 160000, 14: 220000, 16: 520000, 17: 700000, 19: 1700000, 20: 2400000,
                  22: 5600000, 23: 7600000}
