@@ -10,7 +10,7 @@
 
 | 部分 | 条数 | 一致 | 不一致 |
 | --- | --- | --- | --- |
-| 计分 `cases` | 2,215（新增 90 + 带入的 p1.1.1 输入 2,125） | 2,215 | 0 |
+| 计分 `cases` | 2,215（新增 90 + 带入的 p1.1.1 输入 2,125）。现行：2,219（新增 94 + 带入 2,125），见第 10 节 | 2,215（现行 2,219） | 0 |
 | 纯函数 `functions` | 53（`windowCandidates` 20、`handDisableCandidates` 9、`submissionDiceLimit` 12、`rollToll` 12）。现行：62（`windowCandidates` 21、`handDisableCandidates` 9、`stageScoreAfter` 20、`rollToll` 12），见第 9 节 | 53（现行 62） | 0 |
 | 钥匙串 `unlock`（L6） | 13 条、27 条命令 | 13（27 条命令逐条一致） | 0 |
 
@@ -190,3 +190,41 @@ B34 独木桥由 `ShrinkingSubmissions`（每次提交颗数少于上一次）�
 | 不看标志、总是取较大者 | 4：`SS-04`、`SS-13`、`SS-19`、`SS-20` |
 
 没有验证：Unity EditMode；会话里“提交后本关得分按 `StageScoreAfter` 更新”、绝地反击冻结的提交前本关得分、结算回执与最高过关倍数读的值（属于会话，不在纯函数样例里，见 `W4_OPEN_READINGS.md` 末表）。
+
+## 10. 万籁俱寂第二版（2026-11-29）
+
+B37 万籁俱寂由 `EnchantSilence` + `DisableRandomPerHand`（`amount` 1）改为 `EnchantSilence` + `SealHighest`（`amount` 0），依据 RULES_DELTA §3.3 B37 行、§3.5 末段“万籁俱寂第二版”、§4.1（标题加 B37）、§4.4（只剩 B25）、§8、§9 新的“万籁俱寂”一行；用户 2026-11-29 选“附魔失效 + 出头鸟”。配置 `P0Config.json` 已由协调者重生成。规则按 §4.1 与 B06 沉默（v10 RULES_SPEC 的 `EnchantSilence`：基础分、加成附魔不触发，提交、投掷附魔不给次数，不占栏位不受影响；v111 A21），生成器的计分器本来就支持这两个效果，没有改计分代码。本次没有读或运行 `Core/`、`UI/`、`Runtime/`、`Tests/` 的代码来定期望值；反向检查（下文）在期望值写定之后才读 `ScoreCalculator.cs` 找改错的位置。
+
+| 项 | 改动 |
+| --- | --- |
+| 生成器规格表 | `SPEC_MODIFIERS["B37"]` = 第 8 周期、档 4、`["EnchantSilence", "SealHighest"]`、不核对 `amount`（§3.3 没写数量，与 B05、B39 相同）。旧配置（`DisableRandomPerHand`、`amount` 1）现在在配置检查处报错 |
+| 读法 | W4-01（万籁俱寂的旧名单正式局不会出现，第二版不再失效卡牌）、W4-07（`amount` 的读法去掉 B37）、W4-08（只剩缴械；万籁俱寂新样例名单为空）。`W4_OPEN_READINGS.md` 同步，另把末表“缴械 / 万籁俱寂：读档不重抽”改为只写缴械 |
+| 退役 | `Y084`“万籁俱寂 附魔静默且本手抽中第 3 张”（B37 带每手名单，108）与标签“万籁俱寂:静默与本手失效”。编号不复用：生成器在原位置跳过 84，`Y085`–`Y090` 的编号与内容不变 |
+| 新增 | `Y091`–`Y095`，见下表。§9 标签改为“万籁俱寂:静默与封印同时 / 并列取最左 / 黄金面 / 再计 / 不占栏位照常”，覆盖检查逐条要求 |
+| 缴械 | `Y071`–`Y083` 与 `HD-01`–`HD-09` 不变，§9 缴械一行的 11 个标签都仍由 B25 样例覆盖 |
+| 带入的旧输入 | 6 份 B37 输入（`V111-Q258`、`V111-L10-P295`、`P296`、`P297`、`P422`、`P445`）的输入不变，期望按第二版重算（多了封印；分数依次 282 → 252、517 → 462、34 → 24、282 → 252、183 → 129、188 → 0），说明由“只抽 1 件”改为“p1.1.2 正式局没有失效名单”。与 HEAD 的样例文件逐字段比较：共有的 2,214 条里其余 2,208 条完全相同，`functions`、`unlock` 完全相同；文件头只变了条数、三条读法与 `RULES_DELTA.md`、`P0Config.json` 的哈希 |
+
+新增样例（全部手算，`handChecks` 与参考实现一致；去掉任一效果，五条的分数都变）：
+
+| 编号 | 输入 | 期望 | 去掉封印 / 去掉静默 |
+| --- | --- | --- | --- |
+| `Y091` | 3 蓝、3 蓝、5 蓝、4 红、2 蓝；稳稳乘数（加成附魔）、稳稳分数（基础分附魔） | 封第 3 颗的 5；(12 + 30) × 2 × 3 = 252；`enchantBaseAdd` 0、`enchantAdditiveCount` 0 | 282 / 513 |
+| `Y092` | 2 蓝、6 红、3 蓝、6 蓝；蓝色价值、稳稳乘数（加成附魔） | 两颗 6 封左边的红 6；贡献 11、0、12、15；38 × 2 × 3 = 228（封右边的会是 174） | 264 / 342 |
+| `Y093` | 6 蓝（黄金面）、4 蓝、4 蓝；稳稳乘数（加成附魔） | 封 6、贡献 0，黄金 +0.5 照给（`dieIndex` 0）；8 × 2 × 3.75 = 60 | 105 / 84 |
+| `Y094` | 6 蓝、6 蓝、1 蓝、3 蓝；一马当先（基础分附魔）、小小回声 | 封左边的 6，再计次数 [1, 0, 1, 0] 照记；(0 + 6 + 1 × 2 + 3) × 2 × 1.25 = 27.5 → 27 | 57 / 65 |
+| `Y095` | 同 `Y091` 的骰；留白、稳稳乘数（不占栏位）、稳稳分数（基础分附魔），普通栏位 5 | 不占栏位照常：占 2 格、空 3 格，留白 +3.75；(12 + 30) × 2 × 6.75 = 567（不占栏位也被静默会是 462） | 634 / 769 |
+
+运行结果（2026-11-29，Windows，.NET 10）：`python tools/v112_golden.py write` 与 `check` 通过（2,219 条 = 新增 94 + 带入 2,125，剔除 32/2,157；函数 21 / 9 / 20 / 12；钥匙串 13；手算 94；§9 / §4 条目 56）；`python -m unittest tests.test_v112_golden -v` 25/25（新增 `test_b37_second_version_silences_enchantments_and_seals_the_highest_die`）；规则宿主 `RulesNUnitValidation` 4,100/4,100（4,096 − 1 + 5）。会话宿主与表现宿主这次没有运行（协调者同时在改会话测试与 `UI/`；表现宿主的 `DISPLAY111-<id>` 读全部计分样例，会随之少 `Y084`、多 `Y091`–`Y095`）。结果绑定：`GoldenScoresV112.json` SHA-256 `93b76398…`，记录的 `RULES_DELTA.md` `09231f06…`、`P0Config.json` `879f1cac…`、生成器 `64876325…`。规格或配置再改时要重跑 `write`。
+
+C# 对拍的改动：`V112GoldenTests` 的新增样例下限 90 → 94（手算样例下限随之）、`GoldenV112_FileIsTheP112SetWith2215UniqueCases` 改名为 `…With2219UniqueCases`；`ScoreExplanationTests.Trace_EveryOtherP112GoldenInputAlsoRebuildsStepByStep` 下限 2,055 → 2,059。`RulesTests` 不用改（null 计数按文件现算，`Y093` 的手算 `additiveEntries` 里颜色与黄金两条的 null 已在许可之内，宿主通过）。
+
+反向检查（临时目录里 `Core/Rules` 与规则测试的副本；副本不改错时 4,100/4,100；工作检出的 `Core/` 没有动，`git diff -- DicePrototype/Assets/Game/Core` 为空）：
+
+| 改错（`ScoreCalculator.cs` 副本） | 规则宿主 4,100 里失败 |
+| --- | --- |
+| B37 下不看 `SealHighest`（`fx("SealHighest") && s.modifierId != "B37"`） | 17：`GOLD112-Y091`–`Y095`；带入的 `GOLD112-V111-Q258`、`L10-P295`、`P296`、`P297`、`P422`、`P445`；`GOLD10-P295`、`P296`、`P297`、`P422`、`P445`；`Trace_EveryOtherP112…` |
+| B37 下不看 `EnchantSilence`（`silence = fx("EnchantSilence") && s.modifierId != "B37"`） | 11：`GOLD112-Y091`–`Y095`；`GOLD112-V111-Q258`、`L10-P295`、`P445`；`GOLD10-P295`、`P445`；`Trace_EveryOtherP112…`（解释的冻结基础分 / 加成与计分器不一致） |
+
+Python 一侧同样有手算核对：`test_hand_checks_fail_when_the_rules_are_wrong` 把配置里 B37 改成只有 `EnchantSilence` 或只有 `SealHighest` 时，`build_new_cases` 在 `Y091` 报“hand-computed score='252'”。
+
+没有验证：Unity EditMode；会话宿主与表现宿主；会话里万籁俱寂的提交预览封印标记（§8）。

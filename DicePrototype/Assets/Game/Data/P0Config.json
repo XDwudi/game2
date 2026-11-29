@@ -4477,14 +4477,14 @@
       "maxCycle": 8,
       "effects": [
         "EnchantSilence",
-        "DisableRandomPerHand"
+        "SealHighest"
       ],
-      "amount": 1,
+      "amount": 0,
       "filter": "",
-      "description": "卡牌附魔全部失效；每一手开始时，随机1件卡牌本手失效。",
-      "shortText": "附魔全部失效，每手随机1件卡牌失效。",
-      "details": "“不占栏位”附魔不受影响；失效规则同“缴械”。",
-      "hint": "附魔多的构筑留破咒符。"
+      "description": "卡牌附魔全部失效；有效点数最大的一颗提交骰被封印（点数贡献为0）。",
+      "shortText": "附魔全部失效，点数最大的一颗提交骰子被封印。",
+      "details": "“不占栏位”附魔不受影响；封印同“出头鸟”：点数相同时封最左边那颗，只封一颗，仍算牌型。",
+      "hint": "附魔多的构筑留破咒符；多交几颗同样大的骰子，只会封一颗。"
     },
     {
       "id": "B38",

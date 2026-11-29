@@ -5,11 +5,11 @@
   "derived_from_production_code": false,
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests，tools/balance_sim/*.cs，也没有读取 docs/specs/v112/TEST_CHANGES.md。GoldenScoresV111.json 只取输入。",
   "input_sha256": {
-    "tools/v112_golden.py": "b6adbfba2dff1ed104819b888a72a30336fbd189a552635512bb4153b8c334bb",
-    "DicePrototype/Assets/Game/Data/P0Config.json": "d3ba783df6461d7fd03ed68f9f4b2bb3a3198fca4688ee917c399f0718f2bf18",
-    "tools/v112_config.py": "9bd82cb1e65abec52c5c847a00006aa212abd4a28e4b1a16e1b9efb38b64e031",
+    "tools/v112_golden.py": "648763255cb12b84cb8a9de5c0cc4ecc06e2c0976bb8832fcd40d6a2b0a1cfda",
+    "DicePrototype/Assets/Game/Data/P0Config.json": "879f1cac496eeb598e3c5114d060a0adde6099526a07b9748ebdb94203a20829",
+    "tools/v112_config.py": "e7ca6bffa22d5ceb68dcb4b594cf3bcded0a246acd995fe6f85ee6df3b6095bc",
     "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json": "128277d076d5ec9e4121ad028f8330a871a92238562a0cec0ed961d25954db8c",
-    "docs/specs/v112/RULES_DELTA.md": "3d648271e0dd4611a9deaea856736894fe8a714a66be3740499c4c94760e95c7",
+    "docs/specs/v112/RULES_DELTA.md": "09231f0601c86f6870a2001f954789a26815d6778334b8bd700dde7f327c6000",
     "docs/specs/v112/UPDATE_PROPOSAL.md": "ab95ab9c7313664abdb66d607fee3553fa7642ae043a0250a7fc2e2d39fb4f80",
     "docs/specs/v111/RULES_DELTA.md": "d58947df08b645fd032d1a25c86fa6bac042a302e534e80d4e19acd6d716dac3",
     "docs/specs/v11/RULES_DELTA.md": "55b79ae1dd37e8181ec7167e744f6a575d08c514f952bd82db46f72ba9baf4f6",
@@ -19,10 +19,10 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV112.json",
-  "golden_sha256": "6631e218092632b23d19b862ce88ccf39ccb2843a232cb2b5f0bbb371e355d41",
-  "cases": 2215,
+  "golden_sha256": "93b76398345bc2642003b381bfb21d042e179b9176bf6bab56183e85382cb8a0",
+  "cases": 2219,
   "cases_by_source": {
-    "new": 90,
+    "new": 94,
     "GoldenScoresV111.p1.1.1.json": 2125
   },
   "carried_inputs": {
@@ -47,7 +47,7 @@
       "合成快照（p0.8.0 格式，没有六面数据）": 160,
       "B25 每手开始时只抽 1 件": 21,
       "普通栏位数超出正式范围": 8,
-      "B37 每手开始时只抽 1 件": 6,
+      "B37": 6,
       "B29": 4,
       "提交栏容量 1 小于 p1.1.2 入关时的容量 5（关内只有扩容符能改容量）": 3,
       "提交栏容量 5 与 p1.1.2 入关时的容量 4 不一致": 2,
@@ -56,8 +56,8 @@
       "提交栏容量 3 小于 p1.1.2 入关时的容量 5（关内只有扩容符能改容量）": 1
     }
   },
-  "new_cases": 90,
-  "hand_checked_cases": 90,
+  "new_cases": 94,
+  "hand_checked_cases": 94,
   "functions": {
     "windowCandidates": 21,
     "handDisableCandidates": 9,
@@ -352,7 +352,7 @@
     "B34": 2,
     "B35": 21,
     "B36": 4,
-    "B37": 7,
+    "B37": 11,
     "B38": 8,
     "B39": 31,
     "B40": 17
@@ -379,9 +379,9 @@
       "changesScore": 8
     },
     "SealHighest": {
-      "cases": 20,
-      "changesResult": 20,
-      "changesScore": 20
+      "cases": 31,
+      "changesResult": 31,
+      "changesScore": 31
     },
     "SmallHandsOnly": {
       "cases": 15,
@@ -434,9 +434,9 @@
       "changesScore": 14
     },
     "EnchantSilence": {
-      "cases": 15,
-      "changesResult": 9,
-      "changesScore": 9
+      "cases": 19,
+      "changesResult": 13,
+      "changesScore": 13
     },
     "MultiplierHalf": {
       "cases": 20,
@@ -458,7 +458,8 @@
     "SealHighest": {
       "effect": [
         "Y001",
-        "Y002"
+        "Y002",
+        "Y091"
       ],
       "none": [
         "Y009"
@@ -609,8 +610,21 @@
     "缴械:破咒符清空": [
       "Y083"
     ],
-    "万籁俱寂:静默与本手失效": [
-      "Y084"
+    "万籁俱寂:静默与封印同时": [
+      "Y091"
+    ],
+    "万籁俱寂:并列取最左": [
+      "Y092",
+      "Y094"
+    ],
+    "万籁俱寂:黄金面": [
+      "Y093"
+    ],
+    "万籁俱寂:再计": [
+      "Y094"
+    ],
+    "万籁俱寂:不占栏位照常": [
+      "Y095"
     ],
     "凡人:固定倍率": [
       "Y026",
@@ -1203,9 +1217,9 @@
       "mimic": 2
     },
     "C39": {
-      "cases": 19,
-      "new_cases": 2,
-      "hit": 16,
+      "cases": 20,
+      "new_cases": 3,
+      "hit": 17,
       "miss": 2,
       "disabled": 1,
       "duplicate": 4,
@@ -1266,11 +1280,11 @@
       "mimic": 4
     },
     "C46": {
-      "cases": 69,
-      "new_cases": 13,
-      "hit": 48,
+      "cases": 72,
+      "new_cases": 16,
+      "hit": 52,
       "miss": 0,
-      "disabled": 21,
+      "disabled": 20,
       "duplicate": 7,
       "mimic": 7
     },
@@ -1302,9 +1316,9 @@
       "mimic": 2
     },
     "C50": {
-      "cases": 63,
-      "new_cases": 9,
-      "hit": 48,
+      "cases": 64,
+      "new_cases": 10,
+      "hit": 49,
       "miss": 0,
       "disabled": 15,
       "duplicate": 4,
@@ -1428,18 +1442,18 @@
       "mimic": 4
     },
     "C65": {
-      "cases": 33,
-      "new_cases": 1,
-      "hit": 22,
+      "cases": 32,
+      "new_cases": 0,
+      "hit": 21,
       "miss": 6,
       "disabled": 5,
       "duplicate": 4,
       "mimic": 3
     },
     "C66": {
-      "cases": 18,
-      "new_cases": 0,
-      "hit": 14,
+      "cases": 19,
+      "new_cases": 1,
+      "hit": 15,
       "miss": 3,
       "disabled": 1,
       "duplicate": 4,
@@ -1995,9 +2009,9 @@
       "mimic": 3
     },
     "C151": {
-      "cases": 23,
-      "new_cases": 0,
-      "hit": 19,
+      "cases": 24,
+      "new_cases": 1,
+      "hit": 20,
       "miss": 3,
       "disabled": 1,
       "duplicate": 4,
@@ -2041,14 +2055,14 @@
     }
   },
   "open_readings": {
-    "W4-01": "旧输入（GoldenScoresV111.json）凡减益已退役的一律剔除；其余输入原样保留，不改写。disabledControllerIds 按冻结的“本关 ∪ 本手”名单原样计分；其中缴械 / 万籁俱寂的两张名单、凡人的一张名单在 p1.1.2 正式局里不会出现（只能来自调试入口的本关名单），孤掷、独木桥等预算也按旧数值冻结。这些“正式局不会产生”的地方逐条写在 derivedFrom.notes，计分照常。",
+    "W4-01": "旧输入（GoldenScoresV111.json）凡减益已退役的一律剔除；其余输入原样保留，不改写。disabledControllerIds 按冻结的“本关 ∪ 本手”名单原样计分；其中缴械的两张名单、万籁俱寂的两张名单与凡人的一张名单在 p1.1.2 正式局里不会出现（万籁俱寂第二版与凡人都不再失效卡牌；只能来自调试入口的本关名单），孤掷、独木桥等预算也按旧数值冻结。这些“正式局不会产生”的地方逐条写在 derivedFrom.notes，计分照常。",
     "W4-02": "釜底抽薪的逐骰加值“每一条”按“每个来源在这颗骰上的一次加值”算：同一颗骰上两张少就是多各 +15，分别减半为 +7、+7（合计 14，不是 15）。表里如一的对面点数加值同样减半。",
     "W4-03": "釜底抽薪的四类整手加值“各为一条”按“每一类一条”算：对穿肠、有钱真好、有也不交、稳稳分数各自先把所有来源相加，再减半取整（两张有也不交、空 1 格：30 → 15，不是 7 + 7）。controllerBaseAdds 每一项、每个触发的基础分附魔各自一条。",
     "W4-04": "釜底抽薪“封印骰仍为 0”在单减益的快照里无法构造（一关只有一个减益，B39 不带封印效果），没有出样例。",
     "W4-05": "方案与规格不一致处按 RULES_DELTA：釜底抽薪“合计减半、精确分数”→ 逐条向下取整（§4.7、A04）；过路费方案表“第 2、3 次投掷”→ 第 2 次起每次（§4.2）；乾坤颠倒方案表“牌型不变”理解为换算是一一对应、牌型结构不变，牌型照 §4.8 读换算后的点数。",
     "W4-06": "样例的 expected 沿用 v111-golden-1 的字段，没有 effectivePips、pairBaseAdd 等 ScoreBreakdown 字段；乾坤颠倒的换算由 pipContributions、redGroupKey、primaryHandId、触发名单等字段间接核对，四类整手加值由 baseTotal 核对。",
-    "W4-07": "削级 / 返璞归真的降级量取减益的 amount（B24、B35 都是 3）；B35 的 amount 只作用于 LevelsDown（成长减半没有数量）。B37 的 amount 只作用于 DisableRandomPerHand。每手失效只按 amount = 1 建模（规格没有定义多于 1 件时怎样不放回抽取）。",
-    "W4-08": "缴械 / 万籁俱寂的新样例：冻结名单恰有 min(1, 卡数) 张；校验时本手投掷次数按冻结名单计算，提交栏容量与本关提交次数按入关时（本关失效名单为空）计算（§4.4、A03）。",
+    "W4-07": "削级 / 返璞归真的降级量取减益的 amount（B24、B35 都是 3）；B35 的 amount 只作用于 LevelsDown（成长减半没有数量）。每手失效（只有 B25 缴械）只按 amount = 1 建模（规格没有定义多于 1 件时怎样不放回抽取）。万籁俱寂第二版（EnchantSilence + SealHighest，2026-11-29）的两个效果都没有数量，§3.3 不写 amount，不核对配置里的值。",
+    "W4-08": "缴械的新样例：冻结名单恰有 min(1, 卡数) 张；校验时本手投掷次数按冻结名单计算，提交栏容量与本关提交次数按入关时（本关失效名单为空）计算（§4.4、A03）。万籁俱寂第二版不再每手失效，它的新样例名单为空。",
     "W4-09": "首领关目标的整除约束对所有 stageKind=boss 的关（含第 3 关 500）与配置里出现的每个 TargetPercent（160、250）检查，不按减益窗口筛选。",
     "W4-10": "纯函数与钥匙串模型的字段名、拒绝原因类别（not_rolled、not_locked、no_items、no_source）、命令 newHand / newStage 都是本文件自定的；撤回的判定顺序为：未掷 → 目标不是已锁骰 → 选择来源。windowCandidates 放宽到“用所有还没有的常规减益”时 relaxDistance 写 null。",
     "W4-11": "配置的 hint 文字与 §3 表“应对”列的措辞有差异（多处为同义改写），§7.2 只要求非空，本文件只检查非空。",

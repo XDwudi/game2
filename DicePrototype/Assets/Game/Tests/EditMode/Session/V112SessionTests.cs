@@ -8,7 +8,7 @@ namespace DiceCraft.Tests
 {
     /// <summary>
     /// p1.1.2 session behaviour of the reworked boss modifiers (docs/specs/v112/RULES_DELTA.md sections 2, 4 and 7): the
-    /// window draw, the card disabled per hand (B25, B37), the toll per roll (B12), the shrinking submissions (B34), what
+    /// window draw, the card disabled per hand (B25), the toll per roll (B12), only the best hand (B34), what
     /// the talisman lifts, debug scenes and save validation. Expected numbers are worked out from the rule text.
     /// The reference hand is five red 4s with no roll left: 20 base x 12 (five of a kind) x 4.5 (red group of 5) x
     /// (1 + 0.5 all red) = 1620.
@@ -113,7 +113,7 @@ namespace DiceCraft.Tests
             Assert.That(before, Does.Not.Contain(s.State.cycles[0].modifierId));
         }
 
-        // ---- Section 4.4: one card disabled per hand (B25, B37) ----
+        // ---- Section 4.4: one card disabled per hand (B25) ----
 
         [Test] public void V112_EveryHandDrawsItsOwnDisabledCardOnTheEffectStream()
         {
@@ -140,7 +140,7 @@ namespace DiceCraft.Tests
             Assert.That(start.randomResults.Any(r => r.kind == "DisableRandom"), Is.False); Assert.That(none.State.effectRngState, Is.EqualTo(before));
             Assert.That(none.State.hand.disabledControllerIds, Is.Empty);
             // A saved hand keeps its card: loading it changes nothing and draws nothing.
-            var s = Boss("B37", x => x.effectRngState = SeedFor(2, 1), "C46", "C50"); var saved = s.State;
+            var s = Boss("B25", x => x.effectRngState = SeedFor(2, 1), "C46", "C50"); var saved = s.State;
             var reloaded = new GameSession(cfg, new MemorySaveStore(), saved);
             Assert.That(reloaded.State.hand.disabledControllerIds, Is.EqualTo(saved.hand.disabledControllerIds)); Assert.That(reloaded.State.effectRngState, Is.EqualTo(saved.effectRngState));
             Assert.That(GameSession.StateHash(reloaded.State), Is.EqualTo(GameSession.StateHash(saved)));

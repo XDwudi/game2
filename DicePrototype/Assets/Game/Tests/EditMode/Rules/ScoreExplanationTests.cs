@@ -33,14 +33,14 @@ namespace DiceCraft.Core.Tests
             Assert.That(JsonUtility.ToJson(config), Is.EqualTo(originalConfig));
         }
 
-        // p1.1.2 (W4b): the same chain of checks on every other input of the p1.1.2 file (the 90 new p1.1.2 cases and
+        // p1.1.2 (W4b): the same chain of checks on every other input of the p1.1.2 file (the 94 new p1.1.2 cases and
         // the carried L09-L11 inputs, p1.1.1 new cases and per-card matrix), so that the new boss effects are explained too.
-        // 2215 - 160 = 2055 cases (docs/specs/v112/TEST_CHANGES.md, W4b).
+        // 2219 - 160 = 2059 cases (docs/specs/v112/TEST_CHANGES.md; 2215 - 160 = 2055 at W4b, +4 with the B37 second version).
         [Test]
         public void Trace_EveryOtherP112GoldenInputAlsoRebuildsStepByStep()
         {
             var others = V112Golden.Cases.Where(c => !(c.IsCarried && c.v111Id.StartsWith("L08-", StringComparison.Ordinal))).ToArray();
-            Assert.That(others.Length, Is.GreaterThanOrEqualTo(2055));
+            Assert.That(others.Length, Is.GreaterThanOrEqualTo(2059));
             var failures = new System.Collections.Generic.List<string>();
             foreach (var golden in others)
             {

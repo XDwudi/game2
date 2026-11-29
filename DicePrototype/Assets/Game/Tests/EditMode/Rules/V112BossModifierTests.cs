@@ -233,7 +233,7 @@ namespace DiceCraft.Core.Tests
             Assert.That(new[] { "B20", "B21", "B28", "B19", "B11", "B40", "B25", "B34" }.Select(window), Is.EqualTo(new[] { "1-2", "1-3", "3-5", "5-7", "2-7", "2-2", "2-5", "8-8" }));
             Assert.That(Enumerable.Range(1, 7).Select(c => cfg.bossModifiers.Count(m => !m.IsFinal && m.minCycle <= c && c <= m.maxCycle)), Is.EqualTo(new[] { 8, 15, 14, 11, 8, 5, 5 }));
             Assert.That(cfg.Modifier("B11").amount, Is.EqualTo(160)); Assert.That(cfg.Modifier("B31").amount, Is.EqualTo(250)); Assert.That(cfg.Modifier("B32").amount, Is.EqualTo(2));
-            Assert.That(cfg.Modifier("B35").effects, Is.EqualTo(new[] { "GrowthHalf", "LevelsDown" })); Assert.That(cfg.Modifier("B37").effects, Is.EqualTo(new[] { "EnchantSilence", "DisableRandomPerHand" }));
+            Assert.That(cfg.Modifier("B35").effects, Is.EqualTo(new[] { "GrowthHalf", "LevelsDown" })); Assert.That(cfg.Modifier("B37").effects, Is.EqualTo(new[] { "EnchantSilence", "SealHighest" }), "W6, user 2026-11-29: 万籁俱寂 second version");
             Assert.That(cfg.bossModifiers.Where(m => !m.IsFinal).Select(m => m.tier), Is.EqualTo(cfg.bossModifiers.Where(m => !m.IsFinal).Select(m => m.minCycle == 1 ? 1 : m.minCycle <= 3 ? 2 : 3)));
             Assert.That(() => cfg.Modifier("B01"), Throws.ArgumentException);
         }

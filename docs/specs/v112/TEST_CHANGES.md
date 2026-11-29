@@ -261,3 +261,64 @@ U3（失效预告与调序提示删除）由上表 `V10PlayModeTests` 与 `V24Sc
 | 删去独木桥得分上限校验 | `V112_ValidationRejectsABestHandStageScoreAboveTheRunRecord` |
 
 条数：退役 2、新增 3、改名改写 2，净增 1 条。改动后会话宿主 636 条全部通过、表现宿主 2,477 条全部通过（2026-11-29 实测；改动前没有单独跑条数基线）。
+
+## 万籁俱寂第二版：黄金样例（2026-11-29）
+
+理由：B37 万籁俱寂由 `EnchantSilence` + `DisableRandomPerHand`（amount 1）改为 `EnchantSilence` + `SealHighest`（amount 0）。依据 RULES_DELTA §3.3 B37 行、§3.5 末段“万籁俱寂第二版”、§4.1、§4.4（只剩 B25）、§9 新的“万籁俱寂”一行；用户 2026-11-29 选“附魔失效 + 出头鸟”。样例由独立生成器 `tools/v112_golden.py` 重生成（子代理按规格写期望，写完后才读 C#）；备注见 [W4B_NOTES](W4B_NOTES.md) 第 10 节。
+
+### 退役（规则已删除）
+
+| 测试 / 样例 | 条数 | 理由 |
+| --- | --- | --- |
+| `V112GoldenTests.GoldenV112_EveryExpectedFieldMatchesTheIndependentReference` 的 `GOLD112-Y084`（“万籁俱寂 附魔静默且本手抽中第 3 张”，标签“万籁俱寂:静默与本手失效”） | 1 | B37 不再每手失效；编号不复用，`Y085`–`Y090` 不变 |
+| `V111DisplayTests.DisplayV111_ShownFactorsMultiplyToTheScoreBeforeTheFloor` 的 `DISPLAY111-Y084`（表现宿主，读全部计分样例） | 1 | 同上 |
+
+### 新增
+
+| 测试 / 样例 | 条数 | 内容 |
+| --- | --- | --- |
+| `GOLD112-Y091`…`Y095` | 5 | B37 第二版，全部手算：静默与封印同时（252）、并列取最左（228）、封印黄金面骰（60）、再计（27）、不占栏位照常（567）；去掉任一效果分数都变 |
+| `DISPLAY111-Y091`…`Y095`（表现宿主） | 5 | 随样例文件自动增加 |
+| `tests/test_v112_golden.py::test_b37_second_version_silences_enchantments_and_seals_the_highest_die` | 1 | B37 配置与规格表项、Y084 不复用、Y091–Y095 名单为空且两个效果都改变分数、五条的手算算术与关键字段 |
+
+### 改写期望（名字不变）
+
+| 测试 / 样例 | 改动 |
+| --- | --- |
+| `GOLD112-V111-Q258`、`GOLD112-V111-L10-P295`、`P296`、`P297`、`P422`、`P445`；`GOLD10-P295`、`P296`、`P297`、`P422`、`P445`；表现宿主 `DISPLAY111-` 的同名 6 条 | 输入不变；期望按第二版重算（多了封印）：282 → 252、517 → 462、34 → 24、282 → 252、183 → 129、188 → 0；`derivedFrom.notes` 由“只抽 1 件”改为“p1.1.2 正式局没有失效名单” |
+
+### 改名并改写 / 改写
+
+| 测试 | 改动 |
+| --- | --- |
+| `V112GoldenTests.GoldenV112_FileIsTheP112SetWith2215UniqueCases` → `GoldenV112_FileIsTheP112SetWith2219UniqueCases` | 新增样例下限 90 → 94（`NewFloor`）；带入 2,125 不变 |
+| `V112GoldenTests.GoldenV112_HandCheckedCasesAndEveryBossModifierArePresent` | 手算样例下限 90 → 94（随 `NewFloor`） |
+| `ScoreExplanationTests.Trace_EveryOtherP112GoldenInputAlsoRebuildsStepByStep` | 下限 2,055 → 2,059（2,219 − 160） |
+| `tests/test_v112_golden.py::test_carried_inputs_that_a_formal_game_cannot_produce_carry_notes` | Q258 的说明改为“p1.1.2 正式局没有失效名单”且不再是“只抽 1 件”；加 Q109（缴械）仍为“只抽 1 件” |
+| `tests/test_v112_golden.py` 的 `test_hand_checks_fail_when_the_rules_are_wrong`、`test_coverage_check_notices_a_missing_case`、`test_config_contract_is_enforced` | 加：B37 只剩静默或只剩封印时 Y091 手算报错；去掉“万籁俱寂:不占栏位照常”标签时覆盖检查报缺；B37 配回旧效果时配置检查报“B37 effects” |
+
+### 变异检查（规则宿主，子代理在工作区副本上实测）
+
+| 变异 | 失败 |
+| --- | --- |
+| B37 下忽略封印 | 17 条：`GOLD112-Y091`–`Y095`、6 条带入 B37 样例、5 条 `GOLD10-` 同名样例、`Trace_EveryOtherP112…` |
+| B37 下忽略附魔失效 | 11 条：`GOLD112-Y091`–`Y095`、`Q258`、`P295`、`P445`、`GOLD10-P295`、`P445`、`Trace_EveryOtherP112…` |
+
+## 万籁俱寂第二版：配置、会话与界面测试（2026-11-29，主实施者）
+
+| 测试 | 改动 |
+| --- | --- |
+| `V112BossModifierTests.V112_Config_HasThe31ModifiersWithWindowsAndHints` | B37 的效果改为 `EnchantSilence`、`SealHighest` |
+| `V10SessionTests.V10_EnchantSilenceStopsBudgetEnchantsAndScoreEnchants` | B37 部分改写：不再用“首手失效第 0 张”的夹具；入关后本关与本手失效名单都为空，投掷与提交附魔静默（3 次、3 次），五颗红 4 最左一颗被封：(16 + 30) × 12 × 4.5 × (1 + 0.5 + 2) = 8,694，`sealedDice` 为 [true, false, false, false, false]（原 9,450） |
+| `V112SessionTests.V112_WithoutCardsNothingIsDrawnAndAReloadNeverDrawsAgain` | “读档不重抽”一段改用 B25（B37 不再抽） |
+| `PLAY_V112_U2_ACardOffForTheHandSaysSo` | 只测缴械（原来也测万籁俱寂） |
+| `PLAY_V112_U9_FlippedPipsAreTaggedOnEveryThrownDie` 的 U10 段 | 出头鸟的封印标记检查对万籁俱寂再做一次（同一场景，最左的 6 被封）。**还没有在 Unity 里跑** |
+
+### 条数
+
+| 宿主 | 之前 | 之后 |
+| --- | --- | --- |
+| 规则 `RulesNUnitValidation` | 4,096 | 4,100，失败 0（子代理实测：−1 + 5） |
+| 会话 `SessionValidation` | 636 | 636，失败 0（实测；改写不增减条数） |
+| 表现 `PresentationValidation` | 2,477 | 2,481，失败 0（实测：−1 + 5） |
+| Python `tests.test_v112_golden` | 24 | 25，失败 0（子代理实测） |

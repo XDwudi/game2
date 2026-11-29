@@ -103,7 +103,7 @@ ACTIVE_MODIFIERS = ("B02 B05 B06 B09 B10 B11 B12 B13 B16 B17 B19 B20 B21 B22 B24
 # Readings chosen where the rules text is silent; the full text is in docs/specs/v112/W4_OPEN_READINGS.md.
 OPEN_READINGS = {
     "W4-01": "旧输入（GoldenScoresV111.json）凡减益已退役的一律剔除；其余输入原样保留，不改写。disabledControllerIds 按冻结的“本关 ∪ 本手”名单原样计分；"
-             "其中缴械 / 万籁俱寂的两张名单、凡人的一张名单在 p1.1.2 正式局里不会出现（只能来自调试入口的本关名单），孤掷、独木桥等预算也按旧数值冻结。"
+             "其中缴械的两张名单、万籁俱寂的两张名单与凡人的一张名单在 p1.1.2 正式局里不会出现（万籁俱寂第二版与凡人都不再失效卡牌；只能来自调试入口的本关名单），孤掷、独木桥等预算也按旧数值冻结。"
              "这些“正式局不会产生”的地方逐条写在 derivedFrom.notes，计分照常。",
     "W4-02": "釜底抽薪的逐骰加值“每一条”按“每个来源在这颗骰上的一次加值”算：同一颗骰上两张少就是多各 +15，分别减半为 +7、+7（合计 14，不是 15）。表里如一的对面点数加值同样减半。",
     "W4-03": "釜底抽薪的四类整手加值“各为一条”按“每一类一条”算：对穿肠、有钱真好、有也不交、稳稳分数各自先把所有来源相加，再减半取整（两张有也不交、空 1 格：30 → 15，不是 7 + 7）。"
@@ -113,9 +113,11 @@ OPEN_READINGS = {
              "乾坤颠倒方案表“牌型不变”理解为换算是一一对应、牌型结构不变，牌型照 §4.8 读换算后的点数。",
     "W4-06": "样例的 expected 沿用 v111-golden-1 的字段，没有 effectivePips、pairBaseAdd 等 ScoreBreakdown 字段；乾坤颠倒的换算由 pipContributions、redGroupKey、"
              "primaryHandId、触发名单等字段间接核对，四类整手加值由 baseTotal 核对。",
-    "W4-07": "削级 / 返璞归真的降级量取减益的 amount（B24、B35 都是 3）；B35 的 amount 只作用于 LevelsDown（成长减半没有数量）。B37 的 amount 只作用于 DisableRandomPerHand。"
-             "每手失效只按 amount = 1 建模（规格没有定义多于 1 件时怎样不放回抽取）。",
-    "W4-08": "缴械 / 万籁俱寂的新样例：冻结名单恰有 min(1, 卡数) 张；校验时本手投掷次数按冻结名单计算，提交栏容量与本关提交次数按入关时（本关失效名单为空）计算（§4.4、A03）。",
+    "W4-07": "削级 / 返璞归真的降级量取减益的 amount（B24、B35 都是 3）；B35 的 amount 只作用于 LevelsDown（成长减半没有数量）。"
+             "每手失效（只有 B25 缴械）只按 amount = 1 建模（规格没有定义多于 1 件时怎样不放回抽取）。"
+             "万籁俱寂第二版（EnchantSilence + SealHighest，2026-11-29）的两个效果都没有数量，§3.3 不写 amount，不核对配置里的值。",
+    "W4-08": "缴械的新样例：冻结名单恰有 min(1, 卡数) 张；校验时本手投掷次数按冻结名单计算，提交栏容量与本关提交次数按入关时（本关失效名单为空）计算（§4.4、A03）。"
+             "万籁俱寂第二版不再每手失效，它的新样例名单为空。",
     "W4-09": "首领关目标的整除约束对所有 stageKind=boss 的关（含第 3 关 500）与配置里出现的每个 TargetPercent（160、250）检查，不按减益窗口筛选。",
     "W4-10": "纯函数与钥匙串模型的字段名、拒绝原因类别（not_rolled、not_locked、no_items、no_source）、命令 newHand / newStage 都是本文件自定的；"
              "撤回的判定顺序为：未掷 → 目标不是已锁骰 → 选择来源。windowCandidates 放宽到“用所有还没有的常规减益”时 relaxDistance 写 null。",
@@ -1170,7 +1172,10 @@ SPEC9_SCORING_TAGS = (
     ["出头鸟:唯一最大", "出头鸟:并列取最左", "出头鸟:单颗", "出头鸟:不要奇数", "出头鸟:黄金与再计",
      "削级:等级0-3", "削级:等级>3", "削级:颜色", "削级:同点组改选", "削级:C43实际等级上限", "返璞归真:成长与降级",
      "缴械:每手重抽", "缴械:候选为空", "缴械:模仿者失效", "缴械:被模仿者失效", "缴械:C53不抽票", "缴械:投掷附魔少算", "缴械:C78少算",
-     "缴械:提交次数不变", "缴械:容量不变", "缴械:破咒符清空", "万籁俱寂:静默与本手失效",
+     "缴械:提交次数不变", "缴械:容量不变", "缴械:破咒符清空",
+     # §9 万籁俱寂 row (second version, 2026-11-29): silence and SealHighest together, the leftmost of a tie, a gold face
+     # and retriggers on the sealed die, a slotless enchantment that keeps working.
+     "万籁俱寂:静默与封印同时", "万籁俱寂:并列取最左", "万籁俱寂:黄金面", "万籁俱寂:再计", "万籁俱寂:不占栏位照常",
      "凡人:固定倍率", "凡人:成长倍率", "凡人:次方因子", "凡人:×0.5不变", "凡人:模仿", "凡人:灵光一闪",
      "釜底抽薪:逐骰多条取整", "釜底抽薪:玻璃照乘", "釜底抽薪:始终如一照乘", "釜底抽薪:整手四类", "釜底抽薪:成长基础分",
      "釜底抽薪:附魔15→7", "釜底抽薪:再计",
@@ -1453,7 +1458,7 @@ def build_new_cases(cfg):
     add("乾坤颠倒 百变模仿复制表里如一：两份对面印刷点数 5：5+5+5=15，15×1.25", "2b", "C41 C94", mod="B40", s="18",
         chk={"pipContributions": [15], "triggeredSourceIds": ["ctl_01", "ctl_02"]}, tag="PipFlip:mimic")
 
-    # ---- §4.4 DisableRandomPerHand (B25 缴械, B37 万籁俱寂): the frozen per-hand list ----
+    # ---- §4.4 DisableRandomPerHand (B25 缴械): the frozen per-hand list ----
     add("§4.4 例 缴械：卡列 A、B、C，第一手抽到 B，本手 B 没有技能：20×2×3", PAIR, "C46 C50 C64", mod="B25", pick=1, s="120",
         chk={"triggeredSourceIds": ["ctl_01", "ctl_03"]}, tag=("§4.4例", "缴械:每手重抽"))
     add("§4.4 例 续：第二手重抽又抽到 B：20×2×3", PAIR, "C46 C50 C64", mod="B25", pick=1, ordinal=1, prev="pair", s="120",
@@ -1479,9 +1484,10 @@ def build_new_cases(cfg):
     add("缴械 没有卡牌：候选为空，不抽票，名单为空：17×2", PAIR, mod="B25", s="34", tag="缴械:候选为空")
     add("缴械 已被破咒符解除：本手名单清空，A、B、C 都有技能：(20+30)×2×3", PAIR, "C46 C50 C64", kind="boss", s="300",
         chk={"triggeredSourceIds": ["ctl_01", "ctl_02", "ctl_03"]}, tag="缴械:破咒符清空")
-    add("万籁俱寂 附魔静默且本手抽中第 3 张：(24+30)×2", PAIR, "C64 C65 C46:mult2 C50:base10", mod="B37", pick=2, s="108",
-        chk={"triggeredSourceIds": ["ctl_01", "ctl_02", "ctl_04"], "enchantBaseAdd": 0, "enchantAdditiveCount": 0, "pipSum": "24"},
-        tag="万籁俱寂:静默与本手失效")
+    # Y084 ("万籁俱寂 附魔静默且本手抽中第 3 张", B37 with a per-hand list) is retired: the B37 second version (§3.3, §3.5
+    # "万籁俱寂第二版", user 2026-11-29) no longer disables a card per hand. Its number is not reused, so the ids of the cases
+    # after it stay as they were; the B37 cases of the second version are Y091 onwards (end of this function).
+    counter[0] += 1
 
     # ---- session-only modifiers with changed numbers: the frozen snapshot still scores normally ----
     add("孤掷 每手只有 2 次投掷：快照里已投 2、剩 0：17×2", PAIR, mod="B32", s="34")
@@ -1492,6 +1498,35 @@ def build_new_cases(cfg):
         mod="B31", s="204")
     add("过路费 只在投掷时收费，冻结的提交照常计分：17×2", PAIR, mod="B12", s="34")
     add("独木桥 只在提交后改本关得分的更新方式（取最高一手，§4.6），冻结的提交照常计分：17×2", PAIR, mod="B34", s="34")
+
+    # ---- B37 万籁俱寂, second version (§3.3, §3.5 "万籁俱寂第二版", user 2026-11-29): EnchantSilence + SealHighest ----
+    # The rules are §4.1 and the silence of B06 (v10 RULES_SPEC EnchantSilence: base and score enchantments do not fire,
+    # submit / roll enchantments give nothing, slotless is not affected; v111 A21). No per-hand list. Y091 onwards.
+    add("万籁俱寂 附魔静默与出头鸟同时生效：基础分附魔、加成附魔都不计，最大的 5 被封：(12+30)×2×3=252", PAIR, "C46:mult2 C50:base10", mod="B37", s="252",
+        chk={"sealedDice": [False, False, True, False, False], "pipContributions": [3, 3, 0, 4, 2], "pipSum": "12", "baseTotal": "42",
+             "enchantBaseAdd": 0, "enchantAdditiveCount": 0, "additiveTotal100": 200, "triggeredSourceIds": ["ctl_01", "ctl_02"]},
+        tag=("万籁俱寂:静默与封印同时", "SealHighest:effect"))
+    add("万籁俱寂 并列取最左：2、红 6、3、蓝 6，封左边的红 6；蓝色价值给蓝骰各 +9，右边的蓝 6 照算 15；加成附魔不计：(11+0+12+15)×2×3=228",
+        "2b 6r 3b 6b", "C39 C46:mult2", mod="B37", s="228",
+        chk={"sealedDice": [False, True, False, False], "pipContributions": [11, 0, 12, 15], "pipSum": "38", "redGroupKey": 6, "redCount": 1,
+             "enchantAdditiveCount": 0, "additiveTotal100": 200},
+        tag="万籁俱寂:并列取最左")
+    add("万籁俱寂 封印黄金面骰：6 被封、贡献 0，黄金 +0.5 照给；加成附魔不计：8×2×(1+0.25+0.5+2)=60", "6b:gold 4b 4b", "C46:mult2", mod="B37", s="60",
+        chk={"sealedDice": [True, False, False], "pipContributions": [0, 4, 4], "colorAdd100": 25, "additiveTotal100": 275, "enchantAdditiveCount": 0,
+             "additiveEntries": [{"kind": "color", "abilityId": "all_blue", "emitterId": None, "stateOwnerId": None, "dieIndex": -1, "amount100": 25},
+                                 {"kind": "gold", "abilityId": GOLD_ABILITY_ID, "emitterId": None, "stateOwnerId": None, "dieIndex": 0, "amount100": 50},
+                                 {"kind": "controller", "abilityId": "C46", "emitterId": "ctl_01", "stateOwnerId": "ctl_01", "dieIndex": -1, "amount100": 200}]},
+        tag="万籁俱寂:黄金面")
+    add("万籁俱寂 再计：两颗 6 封左边那颗，一马当先的再计照记、贡献 0；小小回声让 1 点骰再计一次照算；基础分附魔不计：(0+6+1×2+3)×2×1.25=27.5",
+        "6b 6b 1b 3b", "C64:base10 C66", mod="B37", s="27",
+        chk={"sealedDice": [True, False, False, False], "pipRetriggers": [1, 0, 1, 0], "pipContributions": [0, 6, 1, 3], "pipSum": "11",
+             "baseTotal": "11", "enchantBaseAdd": 0, "triggeredSourceIds": ["ctl_01", "ctl_02"]},
+        tag=("万籁俱寂:再计", "万籁俱寂:并列取最左"))
+    add("万籁俱寂 不占栏位附魔照常：带不占栏位的稳稳乘数仍不占普通栏位，5 格占 2、空 3，留白 +3.75；基础分附魔不计：(12+30)×2×(1+3.75+2)=567",
+        PAIR, "C151 C46:slotless C50:base10", slots=5, mod="B37", s="567",
+        chk={"sealedDice": [False, False, True, False, False], "baseTotal": "42", "enchantBaseAdd": 0, "additiveTotal100": 575,
+             "triggeredSourceIds": ["ctl_01", "ctl_02", "ctl_03"]},
+        tag="万籁俱寂:不占栏位照常")
 
     if mismatches:
         raise ValueError("hand-computed expectations disagree with the reference scorer:\n  " + "\n  ".join(mismatches))
@@ -1860,7 +1895,8 @@ SPEC_MODIFIERS = {
     "B11": (2, 7, 2, ["TargetPercent"], 160), "B31": (8, 8, 4, ["TargetPercent"], 250), "B32": (8, 8, 4, ["RollsFixed"], 2),
     "B05": (1, 2, 1, ["SealHighest"], None), "B12": (2, 4, 2, ["TollPerRoll"], 2), "B24": (3, 5, 2, ["LevelsDown"], 3),
     "B25": (2, 5, 2, ["DisableRandomPerHand"], 1), "B29": (4, 7, 3, ["MultiplierHalf"], None), "B34": (8, 8, 4, ["BestHandOnly"], None),
-    "B35": (8, 8, 4, ["GrowthHalf", "LevelsDown"], 3), "B37": (8, 8, 4, ["EnchantSilence", "DisableRandomPerHand"], 1),
+    # B37 second version (§3.3, §3.5 "万籁俱寂第二版", user 2026-11-29): §3.3 states no amount for it, so none is checked.
+    "B35": (8, 8, 4, ["GrowthHalf", "LevelsDown"], 3), "B37": (8, 8, 4, ["EnchantSilence", "SealHighest"], None),
     "B39": (8, 8, 4, ["BaseAddHalf"], None), "B40": (2, 2, 2, ["PipFlip"], None),
 }
 SPEC_PARAMS = {

@@ -12,7 +12,7 @@ namespace DiceCraft.Core.Tests
 {
     // GoldenScoresV112.json is produced by tools/v112_golden.py, an independent reference scorer and rule-function
     // model written from docs/specs/v112/RULES_DELTA.md without reading this C# code (evidence/v112/rules/golden-provenance.json).
-    // `cases`: 90 new p1.1.2 cases and the inputs of the p1.1.1 golden file (frozen at tools/balance_sim/baseline/), carried
+    // `cases`: 94 new p1.1.2 cases and the inputs of the p1.1.1 golden file (frozen at tools/balance_sim/baseline/), carried
     // unchanged and rescored under p1.1.2 unless their boss modifier was retired. `functions`: vectors of the four pure rule
     // functions of ControllerRules, compared below. `unlock`: the key-ring model, replayed in a session by
     // DiceCraft.Tests.V112GoldenUnlockTests. Field mapping, normalisations and findings: docs/specs/v112/W4B_NOTES.md; the
@@ -528,10 +528,11 @@ namespace DiceCraft.Core.Tests
         // The scoring effects new in p1.1.2 (RULES_DELTA v112 5); TollPerRoll, DisableRandomPerHand and
         // BestHandOnly are session rules and are covered by the function vectors.
         private static readonly string[] NewScoringEffects = { "SealHighest", "LevelsDown", "MultiplierHalf", "BaseAddHalf", "PipFlip" };
-        // Floors per kind of case, at the counts of the file as delivered (2215 = 90 new + 2125 carried). The carried
+        // Floors per kind of case, at the counts of the file as delivered (2219 = 94 new + 2125 carried). The carried
         // inputs are the 2157 inputs of the p1.1.1 file less the 32 whose modifier was retired (RULES_DELTA v112 3.5):
-        // 29 of the p1.0.0 inputs and 3 of the p1.1.1 new cases (evidence/v112/rules/golden-provenance.json).
-        private const int NewFloor = 90, CarriedTotal = 2125, P111Inputs = 2157;
+        // 29 of the p1.0.0 inputs and 3 of the p1.1.1 new cases (evidence/v112/rules/golden-provenance.json). New cases:
+        // 90 at W4b; the B37 second version (2026-11-29) retired Y084 (its per-hand list) and added Y091-Y095.
+        private const int NewFloor = 94, CarriedTotal = 2125, P111Inputs = 2157;
         private static readonly Dictionary<string, (string prefix, int count)> CarriedSources = new Dictionary<string, (string, int)>(StringComparer.Ordinal)
         {
             ["GoldenScores.p0.8.0.json"] = ("L08-", 160), ["GoldenScoresV09.p0.9.0.json"] = ("L09-", 257), ["GoldenScoresV10.p1.0.0.json"] = ("L10-", 416),
@@ -554,7 +555,7 @@ namespace DiceCraft.Core.Tests
         }
 
         [Test]
-        public void GoldenV112_FileIsTheP112SetWith2215UniqueCases()
+        public void GoldenV112_FileIsTheP112SetWith2219UniqueCases()
         {
             var header = V112Golden.Header; var cases = V112Golden.Cases;
             Assert.That(V112Golden.Str(header, "schema"), Is.EqualTo(V112Golden.Schema));

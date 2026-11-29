@@ -235,7 +235,7 @@ namespace DiceCraft.Tests
 
         // ================================================================== U2: a card off for the hand
         /// <summary>U2: under 缴械 the card drawn for the hand reads 本手失效 in the warning style, dimmed, in every style at
-        /// both text sizes, the others not; its hover says it is off for this hand only. 万籁俱寂 draws the same way.</summary>
+        /// both text sizes, the others not; its hover says it is off for this hand only. (万籁俱寂 no longer disables a card since its second version.)</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_V112_U2_ACardOffForTheHandSaysSo()
         {
             var failures=new List<string>();var report=new List<string>();
@@ -245,7 +245,7 @@ namespace DiceCraft.Tests
             IEnumerator Run()
             {
                 StartRun("112002");
-                foreach(string modifier in new[]{"B25","B37"})
+                foreach(string modifier in new[]{"B25"})
                 {
                     var scene=V112Scene(modifier,new[]{"C50","C46","C13"},new[]{4,4,6,2,4},"rrrbr",2,true);
                     string off=scene.controllers[1].instanceId;scene.handDisabledControllerIds=new List<string>{off};
@@ -253,7 +253,6 @@ namespace DiceCraft.Tests
                     Assert.That(app.Session.State.hand.disabledControllerIds,Is.EqualTo(new[]{off}));
                     foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
                     {
-                        if(modifier=="B37"&&(theme!="default"||font!=100))continue;
                         app.ApplyTheme11(theme);W11TextScale(font);yield return W11Settle();
                         string scope=modifier+" "+theme+"-"+font;
                         foreach(var c in app.Session.State.controllers)
@@ -552,17 +551,21 @@ namespace DiceCraft.Tests
                     app.Session.ClearPending();
                 }
                 W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
-                // U10: 出头鸟 seals the highest submitted die, the leftmost of the two sixes.
-                W11Apply(V112Scene("B05",new[]{"C39"},new[]{6,3,6,2,4},"bbrbb",4,true));yield return W11Settle();
-                var sealedDice=app.Session.PreviewScoreRange().minimum.sealedDice;
-                Assert.That(sealedDice,Is.EqualTo(new[]{true,false,false,false}));
-                for(int i=0;i<4;i++)
+                // U10: 出头鸟 seals the highest submitted die, the leftmost of the two sixes; 万籁俱寂's second version seals the
+                // same way (RULES_DELTA 3.5, 4.1, 8).
+                foreach(var (modifier,name) in new[]{("B05","出头鸟"),("B37","万籁俱寂")})
                 {
-                    bool shown=HasActive("SealedTag10_"+i);
-                    if(shown!=sealedDice[i])failures.Add("出头鸟 slot "+i+": sealed mark "+(shown?"shown":"missing"));
-                    if(shown)V112Visible(FindActive<TextMeshProUGUI>("SealedTag10_"+i),V06ScreenRect(FindActive<RectTransform>("Slot"+i)),"出头鸟 slot "+i,failures);
+                    W11Apply(V112Scene(modifier,new[]{"C39"},new[]{6,3,6,2,4},"bbrbb",4,true));yield return W11Settle();
+                    var sealedDice=app.Session.PreviewScoreRange().minimum.sealedDice;
+                    Assert.That(sealedDice,Is.EqualTo(new[]{true,false,false,false}),name);
+                    for(int i=0;i<4;i++)
+                    {
+                        bool shown=HasActive("SealedTag10_"+i);
+                        if(shown!=sealedDice[i])failures.Add(name+" slot "+i+": sealed mark "+(shown?"shown":"missing"));
+                        if(shown)V112Visible(FindActive<TextMeshProUGUI>("SealedTag10_"+i),V06ScreenRect(FindActive<RectTransform>("Slot"+i)),name+" slot "+i,failures);
+                    }
+                    if(HasActive("PipFlipTag112_"+app.Session.State.dice[0].dieId))failures.Add(name+" shows a 按 x 计 tag");
                 }
-                if(HasActive("PipFlipTag112_"+app.Session.State.dice[0].dieId))failures.Add("出头鸟 shows a 按 x 计 tag");
             }
         }
 

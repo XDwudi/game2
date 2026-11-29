@@ -165,6 +165,9 @@ class V112GoldenTests(unittest.TestCase):
         built = dict(self.built, functions=dict(self.functions, stageScoreAfter=[e for e in self.functions["stageScoreAfter"] if "大数" not in e["tags"]]))
         _, problems = golden.coverage(self.cfg, built)
         self.assertIn("stageScoreAfter: no vector for 大数", problems)
+        built = dict(self.built, cases=[dict(c, tags=[t for t in c.get("tags", []) if t != "万籁俱寂:不占栏位照常"]) for c in self.cases])
+        _, problems = golden.coverage(self.cfg, built)
+        self.assertIn("RULES_DELTA v112 §9 / §4 item without a scoring case: 万籁俱寂:不占栏位照常", problems)
         built = dict(self.built, unlock=[e for e in self.unlock if "跨关保留" not in e["tags"]])
         _, problems = golden.coverage(self.cfg, built)
         self.assertIn("unlock: no vector for 跨关保留", problems)
@@ -180,6 +183,12 @@ class V112GoldenTests(unittest.TestCase):
         with patch.object(golden, "halve_add", lambda a: (a + 1) // 2):
             with self.assertRaisesRegex(ValueError, "hand-computed"):
                 golden.build_new_cases(self.cfg)
+        # B37 (second version) scored with only one of its two effects: the seal ignored, or the silence ignored.
+        for kept in (["EnchantSilence"], ["SealHighest"]):
+            cfg = copy.deepcopy(self.cfg)
+            next(m for m in cfg["bossModifiers"] if m["id"] == "B37")["effects"] = kept
+            with self.assertRaisesRegex(ValueError, "Y091 万籁俱寂.*hand-computed score='252'"):
+                golden.build_new_cases(cfg)
         with patch.object(golden, "roll_toll", lambda used, active, amount, wallet: {"toll": amount if active else 0, "rejected": False, "walletAfter": wallet}):
             with patch.dict(golden.FUNCTIONS, rollToll=lambda cfg, i: golden.roll_toll(i["rollsUsed"], i["active"], i["amount"], i["wallet"])):
                 with self.assertRaisesRegex(ValueError, "hand-computed"):
@@ -215,6 +224,7 @@ class V112GoldenTests(unittest.TestCase):
         broken(lambda c: next(s for s in c["stages"] if s["stageId"] == "STAGE_06").update(normalTarget="4002"), "STAGE_06 target 4002")
         broken(lambda c: mod(c, "B24").update(effects=["LevelsDown", "ZeroLevels"]), "both ZeroLevels and LevelsDown")
         broken(lambda c: mod(c, "B34").update(effects=["ShrinkingSubmissions"]), "effect codes outside the whitelist: \\['ShrinkingSubmissions'\\]")
+        broken(lambda c: mod(c, "B37").update(effects=["EnchantSilence", "DisableRandomPerHand"], amount=1), "B37 effects")
         broken(lambda c: [m.update(minCycle=3, maxCycle=3, tier=2) for m in c["bossModifiers"] if m["id"] in ("B02", "B05", "B10", "B13", "B20", "B17")],
                "cycle 1 has fewer than 3 basic candidates")
         broken(lambda c: next(x for x in c["controllers"] if x["id"] == "C46")["parameters"].update(additiveBonus100=300), "C46.additiveBonus100")
@@ -255,7 +265,10 @@ class V112GoldenTests(unittest.TestCase):
     def test_carried_inputs_that_a_formal_game_cannot_produce_carry_notes(self):
         notes = {c["id"]: c["derivedFrom"]["notes"] for c in self.cases if c["source"] != "new"}
         self.assertTrue(any("p1.1.2 正式局没有失效名单" in n for n in notes["V111-Q257"]))  # 凡人 with the old rare-card list
-        self.assertTrue(any("只抽 1 件" in n for n in notes["V111-Q258"]))  # 万籁俱寂 with the old two-card list
+        # 万籁俱寂 with the old two-card list: the second version (2026-11-29) has no per-hand list at all.
+        self.assertTrue(any("p1.1.2 正式局没有失效名单" in n for n in notes["V111-Q258"]))
+        self.assertFalse(any("只抽 1 件" in n for n in notes["V111-Q258"]))
+        self.assertTrue(any("只抽 1 件" in n for n in notes["V111-Q109"]))  # 缴械 with the old two-card list
         b32 = [c for c in self.cases if c["source"] != "new" and c["input"]["modifierId"] == "B32"]
         self.assertTrue(b32 and all(any("每手投掷次数 2" in n for n in c["derivedFrom"]["notes"]) for c in b32))
         synthetic = [c for c in self.cases if c["source"] != "new" and c["derivedFrom"]["v111Source"] == "GoldenScores.p0.8.0.json"]
@@ -310,6 +323,43 @@ class V112GoldenTests(unittest.TestCase):
         self.expect("出头鸟 与不要奇数", sealedDice=[True, False, False], pipContributions=[0, 6, 2])
         self.expect("出头鸟 封印黄金骰并再计", pipRetriggers=[1, 0, 0], additiveTotal100=75, score="21")
         self.expect("出头鸟 已被破咒符解除", sealedDice=[False, False, False, False], score="42")
+
+    def test_b37_second_version_silences_enchantments_and_seals_the_highest_die(self):
+        # RULES_DELTA v112 §3.3, §3.5 "万籁俱寂第二版" (user 2026-11-29): EnchantSilence + SealHighest, the rules of §4.1
+        # and of B06 沉默. No per-hand list any more (§4.4 is B25 only).
+        b37 = next(m for m in self.cfg["bossModifiers"] if m["id"] == "B37")
+        self.assertEqual(["EnchantSilence", "SealHighest"], sorted(b37["effects"]))
+        self.assertEqual((8, 8, 4), (b37["minCycle"], b37["maxCycle"], b37["tier"]))
+        self.assertEqual((8, 8, 4, ["EnchantSilence", "SealHighest"], None), golden.SPEC_MODIFIERS["B37"])
+        self.assertNotIn("Y084", self.by_id)  # the per-hand B37 case is retired and its number is not reused
+        fresh = [c for c in self.cases if c["source"] == "new" and c["input"]["modifierId"] == "B37"]
+        self.assertEqual(["Y091", "Y092", "Y093", "Y094", "Y095"], [c["id"] for c in fresh])
+        for c in fresh:
+            self.assertEqual([], c["input"]["disabledControllerIds"], c["id"])
+            for effect in ("EnchantSilence", "SealHighest"):  # each of the two effects changes every one of these scores
+                without, _ = golden.score(c["input"], self.cfg, drop_effect=effect)
+                self.assertNotEqual(c["expected"]["score"], without["score"], f"{c['id']} {effect}")
+        # 3, 3, 5, 4, 2: the 5 is sealed (12); 稳稳分数 +30 counts, its base enchantment (+15) and the score enchantment of
+        # 稳稳乘数 (+1.5) do not: 42 x 2 x (1 + 2) = 252. Without the silence 57 x 2 x 4.5 = 513, without the seal 47 x 2 x 3 = 282.
+        self.assertEqual((252, 513, 282), tuple(golden.final_score(b, 200, 100, a)[0] for b, a in ((42, 200), (57, 350), (47, 200))))
+        self.expect("万籁俱寂 附魔静默与出头鸟同时生效", sealedDice=[False, False, True, False, False], pipSum="12", baseTotal="42",
+                    enchantBaseAdd=0, enchantAdditiveCount=0, score="252")
+        # 2, red 6, 3, blue 6: the left 6 (red) is sealed; 蓝色价值 gives +9 to each blue die: 11 + 0 + 12 + 15 = 38, x 2 x 3.
+        # Sealing the right 6 instead would give 11 + 6 + 12 + 0 = 29 -> 174.
+        self.assertEqual((228, 174), (golden.final_score(38, 200, 100, 200)[0], golden.final_score(29, 200, 100, 200)[0]))
+        self.expect("万籁俱寂 并列取最左", sealedDice=[False, True, False, False], pipContributions=[11, 0, 12, 15], score="228")
+        # A gold face on the sealed 6: contribution 0, the +0.5 still counts: 8 x 2 x (1 + 0.25 + 0.5 + 2) = 60.
+        e = self.expect("万籁俱寂 封印黄金面骰", sealedDice=[True, False, False], pipContributions=[0, 4, 4], additiveTotal100=275, score="60")
+        self.assertEqual([("gold", 0, 50)], [(x["kind"], x["dieIndex"], x["amount100"]) for x in e["additiveEntries"] if x["kind"] == "gold"])
+        # Retriggers: the sealed left 6 keeps its count from 一马当先 and adds 0; the 1 is counted twice (小小回声): 11 x 2 x 1.25 = 27.5.
+        self.assertEqual(27, golden.final_score(0 * 2 + 6 + 1 * 2 + 3, 200, 100, 25)[0])
+        self.expect("万籁俱寂 再计", pipRetriggers=[1, 0, 1, 0], pipContributions=[0, 6, 1, 3], pipSum="11", score="27")
+        # Slotless keeps working: 3 cards, one slotless -> 2 of 5 ordinary slots used, 留白 +1.25 x 3: 42 x 2 x (1 + 3.75 + 2) = 567
+        # (with the slotless card counted as occupying a slot it would be 42 x 2 x 5.5 = 462).
+        self.assertEqual((567, 462), (golden.final_score(42, 200, 100, 575)[0], golden.final_score(42, 200, 100, 450)[0]))
+        e = self.expect("万籁俱寂 不占栏位附魔照常", additiveTotal100=575, enchantBaseAdd=0, score="567")
+        self.assertEqual(5, self.case("万籁俱寂 不占栏位附魔照常")["input"]["ordinaryControllerSlots"])
+        self.assertEqual([("C151", 375)], [(x["abilityId"], x["amount100"]) for x in e["additiveEntries"] if x["abilityId"] == "C151"])
 
     def test_section_4_2_toll_example(self):
         wallet, seen = 5, []

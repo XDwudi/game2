@@ -48,7 +48,7 @@ namespace DiceCraft.Tests
             Do(s, CommandKind.LeaveShop); return s;
         }
         private GameSession Boss(string modifierId, params string[] controllers) { var s = BossPreview(modifierId, null, controllers); Do(s, CommandKind.StartStage); return s; }
-        /// <summary>p1.1.2: a boss stage whose first hand disables the card at row index `disabled` (B25 or B37): the effect
+        /// <summary>p1.1.2: a boss stage whose first hand disables the card at row index `disabled` (B25): the effect
         /// stream is set so that the first DisableRandom ticket over the live row picks it. The row has no C137 or C110,
         /// so that ticket is the first effect draw of the stage.</summary>
         private GameSession BossDisabling(string modifierId, int disabled, Action<RunState> edit, params string[] controllers)
@@ -211,12 +211,15 @@ namespace DiceCraft.Tests
             s = Force(s, Fours, "red"); Assert.That(Submit(s), Is.EqualTo("4050"), "(20 + 30) x 12 x 4.5 x 1.5; the +1.5 enchant of C50 is silent");
             var loud = BossPreview("B05", enchant, "C13", "C10", "C50"); Do(loud, CommandKind.StartStage);
             Assert.That(loud.State.hand.rollsRemaining, Is.EqualTo(4)); Assert.That(loud.State.stage.remainingSubmissions, Is.EqualTo(4));
-            // p1.1.2 (RULES_DELTA 3.3): B37 silences every enchantment and disables one random card per hand; the fixture
-            // disables C13. C50 still acts, its +1.5 enchantment does not: (20 + 30) x 12 x 4.5 x (1 + 0.5 + 2 from C46) = 9450.
-            var final = BossDisabling("B37", 0, enchant, "C13", "C10", "C50", "C46");
-            Assert.That(final.State.stage.disabledControllerIds, Is.Empty); Assert.That(final.State.hand.rollsRemaining, Is.EqualTo(3));
+            // p1.1.2 (RULES_DELTA 3.3, 4.1; 万籁俱寂 second version, user 2026-11-29): B37 silences every enchantment and seals
+            // the highest effective pip, the leftmost of the five 4s. No card is disabled. C50 +30 and C46 +2 act, the +1.5
+            // enchantment of C50 does not: (16 + 30) x 12 x 4.5 x (1 + 0.5 + 2) = 8694.
+            var final = BossPreview("B37", enchant, "C13", "C10", "C50", "C46"); Do(final, CommandKind.StartStage);
+            Assert.That(final.State.stage.disabledControllerIds, Is.Empty); Assert.That(final.State.hand.disabledControllerIds, Is.Empty);
+            Assert.That(final.State.hand.rollsRemaining, Is.EqualTo(3), "the roll enchantment of C13 is silent");
             Assert.That(final.State.stage.remainingSubmissions, Is.EqualTo(3), "the submit enchantment of C10 is silent");
-            final = Force(final, Fours, "red"); Assert.That(Submit(final), Is.EqualTo("9450"));
+            final = Force(final, Fours, "red"); var sealedHand = Do(final, CommandKind.Submit).receipt;
+            Assert.That(sealedHand.score, Is.EqualTo("8694")); Assert.That(sealedHand.submission.breakdown.sealedDice, Is.EqualTo(new[] { true, false, false, false, false }));
         }
 
         [Test] public void V10_ScoringModifiersReachTheScoreThroughTheSession()
