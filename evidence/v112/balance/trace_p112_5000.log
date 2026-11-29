@@ -1,0 +1,3 @@
+config=DicePrototype/Assets/Game/Data/P0Config.json sha256=879f1cac496eeb598e3c5114d060a0adde6099526a07b9748ebdb94203a20829 version=p1.1.2 threads=8 args=trace --seed 5000 --steps 80 --out evidence/v112/balance/trace_p112_5000.json --log evidence/v112/balance/trace_p112_5000.log
+trace replay: accepted=81, rejected=0, initialLootDecisions=2, extraLootPicks=0; full-run shopRejected=0, scoreMismatches=0
+seed 5000: wrote 81 steps (NewRun=1,StartStage=6,Roll=18,ConfirmLocks=14,Reorder=5,Submit=8,EndStage=6,Continue=6,Buy=9,LeaveShop=6,ChooseChallenge=1,Sell=1); run reached stage 12, won=False

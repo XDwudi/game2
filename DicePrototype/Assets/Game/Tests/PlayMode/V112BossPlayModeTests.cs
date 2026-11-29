@@ -128,6 +128,12 @@ namespace DiceCraft.Tests
             var pointer=new PointerEventData(EventSystem.current);tip.OnPointerEnter(pointer);
             double deadline=Time.realtimeSinceStartupAsDouble+3;
             while(!HasActive("ContentTooltip")&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            // The tooltip fades in (Art07PanelMotion, 0.08 s): read it once the fade has ended (first run 2026-11-29 read it
+            // on its first frame and saw it faded).
+            var motion=HasActive("ContentTooltip")?FindActive<Art07PanelMotion>("ContentTooltip"):null;
+            deadline=Time.realtimeSinceStartupAsDouble+1;
+            while(motion!=null&&motion.IsPlaying&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            yield return null;
             Canvas.ForceUpdateCanvases();
             if(!HasActive("ContentTooltip"))failures.Add(at+": the hover shows no tooltip");
             else
@@ -147,6 +153,40 @@ namespace DiceCraft.Tests
             var scene=W11Scene(cards,pips,colors,locked,rolled,stageIndex:app.Config.Modifier(modifier).IsFinal?app.Config.stages.Length-1:5,
                 modifier:modifier,target:"99999999",items:0,capacity:capacity);
             return scene;
+        }
+        /// <summary>
+        /// <paramref name="frame"/> widened above and below by the SDF padding of <paramref name="label"/>'s glyph quads (the
+        /// quad's top or bottom beyond the glyph's own metrics, in screen units), so a check of the quads against it is a
+        /// check of the glyphs' ink box against <paramref name="frame"/>.
+        /// </summary>
+        private static Rect V112InkFrame(Rect frame,TextMeshProUGUI label)
+        {
+            if(label==null)return frame;
+            label.ForceMeshUpdate();float top=0,bottom=0;var info=label.textInfo;
+            for(int i=0;i<info.characterCount;i++)
+            {
+                var c=info.characterInfo[i];if(!c.isVisible||char.IsWhiteSpace(c.character)||c.textElement?.glyph==null)continue;
+                var m=c.textElement.glyph.metrics;
+                float inkTop=c.baseLine+m.horizontalBearingY*c.scale,inkBottom=inkTop-m.height*c.scale;
+                top=Mathf.Max(top,c.topLeft.y-inkTop);bottom=Mathf.Max(bottom,inkBottom-c.bottomLeft.y);
+            }
+            float unit=label.transform.lossyScale.y;
+            return Rect.MinMaxRect(frame.xMin,frame.yMin-bottom*unit,frame.xMax,frame.yMax+top*unit);
+        }
+        /// <summary>True when <paramref name="drawn"/> is <paramref name="basis"/> or basis stepped 5 % at a time toward black or
+        /// white (LabelOn11's contrast steps, at most 20).</summary>
+        private static bool V112Stepped(Color drawn,Color basis)
+        {
+            foreach(var toward in new[]{Color.black,Color.white})
+            {
+                var c=basis;
+                for(int n=0;n<=20;n++)
+                {
+                    if(Mathf.Abs(c.r-drawn.r)<.004f&&Mathf.Abs(c.g-drawn.g)<.004f&&Mathf.Abs(c.b-drawn.b)<.004f)return true;
+                    c=Color.Lerp(c,toward,.05f);
+                }
+            }
+            return false;
         }
         private static void V112Fail(List<string> failures,List<string> report,string name)
         {
@@ -261,13 +301,17 @@ namespace DiceCraft.Tests
                             var state=V112Child(card,"State");
                             if(c.instanceId!=off){if(state!=null&&state.text=="本手失效")failures.Add(scope+" "+c.definitionId+": reads 本手失效 but is not off");continue;}
                             if(state==null||state.text!="本手失效"){failures.Add(scope+": the card off reads '"+state?.text+"'");continue;}
-                            var chip=card.Find("ValueBadge13") as RectTransform;
-                            if(chip==null||chip.GetComponent<Image>().color!=UiKit.Danger)failures.Add(scope+": 本手失效 is not in the warning style");
-                            if(((Image)card.GetComponent<UnityEngine.UI.Button>().targetGraphic).color.r>.63f)failures.Add(scope+": the card off is not dimmed");
+                            // LabelOn11 may step a surface 5 % at a time toward black or white until its label reads (W11): the chip is
+                            // the warning colour so stepped, and a dimmed face (62 %) may be lightened up to the V13 bound of 0.75.
+                            var chip=card.Find("ValueBadge13") as RectTransform;var chipColor=chip!=null?chip.GetComponent<Image>().color:Color.clear;
+                            if(chip==null||!V112Stepped(chipColor,UiKit.Danger))failures.Add(scope+": 本手失效 is not in the warning style ("+(chip==null?"no chip":"chip #"+ColorUtility.ToHtmlStringRGB(chipColor))+", warning #"+ColorUtility.ToHtmlStringRGB(UiKit.Danger)+")");
+                            var faceColor=((Image)card.GetComponent<UnityEngine.UI.Button>().targetGraphic).color;
+                            if(faceColor.r>=.75f)failures.Add(scope+": the card off is not dimmed (face #"+ColorUtility.ToHtmlStringRGB(faceColor)+")");
+                            report.Add(scope+": chip #"+ColorUtility.ToHtmlStringRGB(chipColor)+", face #"+ColorUtility.ToHtmlStringRGB(faceColor));
                             V112Visible(state,chip!=null?V112Inside(chip):V06ScreenRect(card),scope+" badge",failures);
                             report.Add(scope+": "+c.definitionId+" '"+state.text+"'");
                         }
-                        if(theme=="default"||theme=="glass")yield return V112Shot("u2-"+modifier+"-"+theme+"-"+font);
+                        yield return V112Shot("u2-"+modifier+"-"+theme+"-"+font);
                     }
                     W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);yield return W11Settle();
                     yield return V112Hover(FindActive<RectTransform>("Controller_"+off),"本手被首领减益封住，没有任何效果；下一手重新抽。",modifier+" hover",failures);
@@ -364,28 +408,48 @@ namespace DiceCraft.Tests
             {
                 StartRun("112006");
                 var notes=new[]{GameApp.BestHandNote112,"只算最高一手","最高一手"};
+                // The top bar as a player's run draws it (GameApp.CleanCapture11): the debug workspace's 调试对局 label and 组合试验
+                // button take about 260 units of the bar, and at 150 % the frame then has no room for even 最高一手 beside an
+                // eight-digit target (first run 2026-11-29; a known limit of the debug workspace, W9 notes). The debug chrome is
+                // checked at 100 % below.
+                bool clean=GameApp.CleanCapture11;
                 foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
                 {
                     app.ApplyTheme11(theme);W11TextScale(font);string scope=theme+"-"+font;
                     var scene=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);scene.score="1200";
+                    GameApp.CleanCapture11=true;
                     W11Apply(scene);yield return W11Settle();
                     var frame=FindActive<RectTransform>("StageScoreFrame");var note=V112Child(frame,"BestHandNote112");
                     if(note==null||!notes.Contains(note.text)){failures.Add(scope+": the score frame's note reads '"+note?.text+"'");continue;}
                     if(font==100&&note.text!=GameApp.BestHandNote112)failures.Add(scope+": the note is shortened to '"+note.text+"' at 100 %");
                     V112Visible(note,V112Inside(frame),scope+" note",failures);
-                    V112Visible(V112Child(frame,"StageScore"),V112Inside(frame),scope+" score",failures);
-                    V112Visible(V112Child(frame,"Target"),V112Inside(frame),scope+" target",failures);
+                    // The score and the target are read by their ink: W11bGlyphRects takes TMP's glyph quads, which carry the SDF
+                    // padding beyond the ink. At 150 % the bold score's ink itself rose about 3 px into the comic frame's top
+                    // band and 1 px into the Swiss one (screenshot rows, W9 runs 2026-11-29): GameApp.ScoreInkDrop112 now moves it
+                    // down as far as its ink needs.
+                    var stageScore=V112Child(frame,"StageScore");var targetLabel=V112Child(frame,"Target");
+                    V112Visible(stageScore,V112InkFrame(V112Inside(frame),stageScore),scope+" score",failures);
+                    V112Visible(targetLabel,V112InkFrame(V112Inside(frame),targetLabel),scope+" target",failures);
                     report.Add(scope+": '"+note.text+"' "+V06ScreenRect(note.rectTransform));
+                    var scoreQuads=W11bGlyphRects(stageScore);
+                    if(scoreQuads.Count>0)report.Add(scope+": score quads "+string.Join(" ",scoreQuads.Select(q=>q.yMin.ToString("0.0",CultureInfo.InvariantCulture)+".."+q.yMax.ToString("0.0",CultureInfo.InvariantCulture)))
+                        +", ink frame "+V112InkFrame(V112Inside(frame),stageScore)+", inside "+V112Inside(frame)+", scale "+stageScore.transform.localScale.y.ToString("0.000",CultureInfo.InvariantCulture));
                     var label=FindActive<TextMeshProUGUI>("GoalGapLabel11");var gap=FindActive<TextMeshProUGUI>("GoalGap11");
                     string target=V112Child(frame,"Target").text.Substring(2);
                     if(label==null||label.text!="一手要打到")failures.Add(scope+": the stage panel says '"+label?.text+"'");
                     if(gap==null||gap.text!=target)failures.Add(scope+": the stage panel asks for '"+gap?.text+"', expected the target '"+target+"'");
                     var caption=FindActive<TextMeshProUGUI>("FormulaCaptionText11");
                     if(caption==null||!caption.text.StartsWith("本关最高一手 ",StringComparison.Ordinal))failures.Add(scope+": the formula row reads '"+caption?.text+"'");
-                    if(theme=="default"||theme=="deco")yield return V112Shot("u6-best-hand-"+theme+"-"+font);
+                    yield return V112Shot("u6-best-hand-"+theme+"-"+font);
+                    GameApp.CleanCapture11=clean;
                 }
+                GameApp.CleanCapture11=clean;
                 W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
                 var best=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);best.score="1200";W11Apply(best);yield return W11Settle();
+                // The debug workspace's own chrome at 100 %: the full note, whole and on screen.
+                var debugNote=V112Child(FindActive<RectTransform>("StageScoreFrame"),"BestHandNote112");
+                if(debugNote==null||debugNote.text!=GameApp.BestHandNote112)failures.Add("debug chrome 100: the note reads '"+debugNote?.text+"'");
+                else V112Visible(debugNote,V112Inside(FindActive<RectTransform>("StageScoreFrame")),"debug chrome 100 note",failures);
                 yield return V112Hover(FindActive<RectTransform>("BestHandHover112"),"不累加","note hover",failures);
                 // While a hand that does not clear scores, the panel keeps asking for the whole target (review 2026-11-29).
                 var scoring=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",5,true);scoring.score="1200";W11Apply(scoring);yield return W11Settle();
@@ -594,9 +658,14 @@ namespace DiceCraft.Tests
                 StartRun("112011");
                 var fixture=ShopBoundaryFixture();
                 fixture.shop.offers.RemoveAll(o=>o.category=="hand_upgrade"&&string.IsNullOrEmpty(o.groupId));
-                foreach(var (offerId,id) in new[]{("w7-blue","all_blue"),("w7-red","all_red"),("w7-pair","pair")})
+                // A shop's own size (config shop.upgradeOffers 2 beside two consumables and two services): six goods, two rows at
+                // 100 %, as in the review's 19-Shop-pressure. With seven or more goods (bought offer slots) the 100 % grid has three
+                // rows of about 90 units, where no goods row has room for a short text under its name (by design since W14; the
+                // hover keeps the change) - the first run's fixture had seven (2026-11-29).
+                foreach(var (offerId,id) in new[]{("w7-blue","all_blue"),("w7-red","all_red")})
                     fixture.shop.offers.Add(new ShopOffer{offerId=offerId,batchId=fixture.shop.generationId+"/hand_upgrade",category="hand_upgrade",contentId=id,
-                        basePrice=id.StartsWith("all_",StringComparison.Ordinal)?app.Config.Color(id).baseUpgradePrice:app.Config.Hand(id).baseUpgradePrice});
+                        basePrice=app.Config.Color(id).baseUpgradePrice});
+                Assert.That(fixture.shop.offers.Count(o=>string.IsNullOrEmpty(o.groupId)&&(o.category=="hand_upgrade"||o.category=="color_upgrade"||o.category=="consumable"||o.category=="service")),Is.EqualTo(6),"a shop's six goods");
                 fixture.colorLevels.Single(l=>l.handId=="all_red").level=3;
                 yield return W14Load(fixture);
                 string Row(string id)
@@ -615,7 +684,9 @@ namespace DiceCraft.Tests
                         if(row==null){failures.Add(at+": the row is not on the first page");continue;}
                         var text=V112Child(row,"ShortText11");
                         if(text==null){failures.Add(at+": the row's text is hidden");continue;}
-                        if(text.text.Replace("\n","")!=Row(id))failures.Add(at+": the row reads '"+text.text+"', expected '"+Row(id)+"'");
+                        // On one line, or in two at its " · " (W14 E2: a goods row's text breaks there, the separator giving way to
+                        // the line break).
+                        if(text.text!=Row(id)&&text.text!=Row(id).Replace(" · ","\n"))failures.Add(at+": the row reads '"+text.text.Replace("\n"," / ")+"', expected '"+Row(id)+"'");
                         var inside=V112Inside(((UnityEngine.UI.Button)row.GetComponent<UnityEngine.UI.Button>()).targetGraphic.rectTransform);
                         var price=row.Find("Buy_"+offerId) as RectTransform;
                         if(price!=null)inside=Rect.MinMaxRect(inside.xMin,inside.yMin,Mathf.Min(inside.xMax,V06ScreenRect(price).xMin),inside.yMax);

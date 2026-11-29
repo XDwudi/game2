@@ -192,6 +192,7 @@ namespace DiceCraft
             // While a total rolls in, reserve the width of the final stage score so the target never moves under it.
             string widest=IsPresenting07&&receipt07!=null&&lastPresentationAfter07?.stage?.stageId==s.stage.stageId?CompactScore(receipt07.StageScoreAfter):topScore11.text;
             float scoreW=Mathf.Min(w*.55f,Mathf.Max(topScore11.GetPreferredValues(topScore11.text).x,topScore11.GetPreferredValues(widest).x)+4);topScore11.rectTransform.sizeDelta=new Vector2(scoreW,48);
+            ScoreInkDrop112(frame,topScore11);
             UiKit.Component<Art072ValuePop>(topScore11.gameObject).Configure(s.runId+"|"+s.stage.stageId+"|StageScore",shown);
             // The score pops (scale up to Art072ValuePop.Peak from its left edge) when it changes: the target starts after the
             // popped width, so the two numbers never touch.

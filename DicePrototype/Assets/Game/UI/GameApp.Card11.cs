@@ -400,13 +400,22 @@ namespace DiceCraft
             // category above it. A goods row caps the lines at 19.5 (category) and 22 units (name) so a short text can still
             // follow them at 150 % text.
             if(value.width>0&&value.xMax>tx-4)ty=Mathf.Max(ty,value.yMax+2);
+            // v1.1.2 (W7 U11, review L1): an upgrade row whose change does not fit under its category and name (every such
+            // row at 150 % text) is drawn a second time without the category line - its picture and its change say what it
+            // is - and the change steps toward the 19.5-unit body floor; only a change that still does not fit is hidden.
+            bool upgradeRow=priced&&!tall&&(card.category=="hand_upgrade"||card.category=="color_upgrade");
+            float rowTop=ty;
+            for(int pass=0;pass<(upgradeRow?2:1);pass++)
+            {
+            ty=rowTop;
             float right=limit-(enchanted&&ty<content.y+badge+2?badge+4:0),tw=Mathf.Max(20,right-tx);
-            if(goods)
+            if(goods&&pass==0)
             {
                 string category=GoodsCategory13(card.category)+(string.IsNullOrEmpty(card.categoryText)?"":" · "+card.categoryText);
                 var label=FitLine13(t,"Category13",category,tx,ty,tw,15,LabelOn11(face,PaperMuted071),TextAlignmentOptions.MidlineLeft,false,priced?19.5f:0);
                 ty+=label.rectTransform.rect.height;
             }
+            else if(goods){var drawn=t.Find("Category13");if(drawn!=null)drawn.gameObject.SetActive(false);}
             float disc=card.ordinal>0?Mathf.Ceil(Mathf.Max(20,14*UiKit.FontScale*1.4f)):0,nameX=tx+(disc>0?disc+6:0);
             var nameLabel=FitLine13(t,"Name",title,nameX,ty,Mathf.Max(20,right-nameX),20,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.MidlineLeft,true,priced?22:0);
             if(!FitsLine13(nameLabel)&&right<limit)
@@ -473,7 +482,18 @@ namespace DiceCraft
                 {
                     body.text=WrapLines21(body,text,textW,2)??text;
                 }
-                if(body.GetPreferredValues(body.text,textW,0).y>room+.5f)body.gameObject.SetActive(false);
+                bool fits=body.GetPreferredValues(body.text,textW,0).y<=room+.5f;
+                // The second pass of an upgrade row (no category line) steps the change down to the body floor.
+                while(!fits&&pass==1&&body.fontSize>19.5f)
+                {
+                    body.fontSize=Mathf.Max(19.5f,body.fontSize-1);
+                    body.text=WrapLines21(body,text,textW,2)??text;
+                    fits=body.GetPreferredValues(body.text,textW,0).y<=room+.5f;
+                }
+                if(!fits&&upgradeRow&&pass==0)continue;
+                if(!fits)body.gameObject.SetActive(false);
+            }
+            break;
             }
             // W14 E2: the price button, centred on the content's height (CARD_TEMPLATE §5: the price is the button).
             if(priced)PriceButton13(t,card,content.xMax-priceW,content.y+Mathf.Max(0,(content.height-priceH)*.5f),priceW,priceH);

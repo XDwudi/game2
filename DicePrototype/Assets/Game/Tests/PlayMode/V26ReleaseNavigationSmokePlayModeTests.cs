@@ -40,7 +40,7 @@ namespace DiceCraft.Tests
         // returns H0001, multiplier 3 and score 198 at sequence nine. No cached trace is required.
         // p1.1.1 (W9a): the same nine commands open evidence/v111/balance/trace_p111_5000.json; the expected hand and score
         // now come from replaying them on a fresh Core session (CoreReplay26) instead of p1.1.0's H0001, x3, 198.
-        private const string ReleasePrefix26 = @"{""configVersion"":""p1.1.1"",""seed"":5000,""steps"":[
+        private const string ReleasePrefix26 = @"{""configVersion"":""p1.1.2"",""seed"":5000,""steps"":[
             {""kind"":""NewRun"",""seed"":5000},{""kind"":""StartStage""},{""kind"":""Roll""},{""kind"":""Roll""},
             {""kind"":""ConfirmLocks"",""dieIds"":[""D002"",""D003"",""D005""]},{""kind"":""Roll""},
             {""kind"":""ConfirmLocks"",""dieIds"":[""D001"",""D004""]},
@@ -68,7 +68,7 @@ namespace DiceCraft.Tests
                 Assert.That(evidence.schema,Is.EqualTo("v11-editor-navigation-smoke-1"));
                 Assert.That(evidence.status,Is.EqualTo("editor-smoke-completed"));
                 Assert.That(evidence.isEditor,Is.True);
-                Assert.That((evidence.theme,evidence.rulesVersion),Is.EqualTo(("default","p1.1.1")));
+                Assert.That((evidence.theme,evidence.rulesVersion),Is.EqualTo(("default","p1.1.2")));
                 Assert.That((evidence.stepsSent,evidence.traceSteps),Is.EqualTo((8,8)));
                 Assert.That((evidence.screenWidth,evidence.screenHeight),Is.EqualTo((Screen.width,Screen.height)));
                 Assert.That(firstSkin,Is.Not.SameAs(UiKit.Template("ui_card_controller")));

@@ -67,10 +67,12 @@ namespace DiceCraft
             var label=root.Find("Label").GetComponent<TextMeshProUGUI>();
             label.enableAutoSizing=false;
             if(toll<=0)return;
-            // The mark keeps the 19.5-unit body size; its line ends 2 units above the face's foot, the label is centred in
-            // the band above it (3 units below the face's top).
+            // The mark keeps the 19.5-unit body size; its line ends on the inside of the face's drawn bottom frame (at least 2
+            // units above the foot: comic's ink base is thicker, first PlayMode run 2026-11-29), the label is centred in the band
+            // above it (3 units below the face's top).
             float w=root.sizeDelta.x,faceH=face.sizeDelta.y,size=Body11(13),line=Line11(size);
-            float markY=faceH-line-2,mainH=Mathf.Max(24,markY+1-3);
+            float foot=Mathf.Max(2,FrameInsets11(button.targetGraphic as Image).y);
+            float markY=faceH-line-foot,mainH=Mathf.Max(24,markY+1-3);
             label.textWrappingMode=TextWrappingModes.NoWrap;label.overflowMode=TextOverflowModes.Overflow;
             float max=label.fontSize;label.enableAutoSizing=true;label.fontSizeMax=max;label.fontSizeMin=Mathf.Min(max,19.5f);
             label.alignment=TextAlignmentOptions.Center;
@@ -111,6 +113,28 @@ namespace DiceCraft
             var note=NoWrap11(UiKit.Text(frame,"BestHandNote112",text,x,y,tw,h,size,CueOn11(frame,UiKit.Boss),TextAlignmentOptions.MidlineRight));
             var hover=UiKit.Box(frame,"BestHandHover112",x,y,tw,h,Color.clear,true);
             Art07AttachTooltip(hover,"best-hand-only",NameOf(ViewState.stage.modifierId),ShortText11(ViewState.stage.modifierId),BestHandNote112,null,"");
+        }
+        /// <summary>
+        /// v1.1.2 (W9, first PlayMode run 2026-11-29): at 150 % text the bold stage score's digits rose about 3 units into the
+        /// drawn top band of the comic score frame (1 in the Swiss one), their baseline above the target's. The score moves
+        /// down as far as its ink needs to clear that band by 1 unit, never closer than 1 unit to the progress bar at 48;
+        /// where its ink already clears the band nothing moves. Measured by the glyphs' own metrics (their ink), not TMP's
+        /// quads, which carry the SDF padding.
+        /// </summary>
+        private static void ScoreInkDrop112(RectTransform frame,TextMeshProUGUI score)
+        {
+            if(frame==null||score==null)return;
+            score.ForceMeshUpdate();var info=score.textInfo;
+            float y=-score.rectTransform.anchoredPosition.y,top=float.MaxValue,bottom=float.MinValue;
+            for(int i=0;i<info.characterCount;i++)
+            {
+                var ch=info.characterInfo[i];if(!ch.isVisible||ch.textElement?.glyph==null)continue;
+                var m=ch.textElement.glyph.metrics;float inkTop=ch.baseLine+m.horizontalBearingY*ch.scale;
+                top=Mathf.Min(top,y-inkTop);bottom=Mathf.Max(bottom,y-(inkTop-m.height*ch.scale));
+            }
+            if(top==float.MaxValue)return;
+            float drop=Mathf.Min(FrameInsets11(frame.GetComponent<Image>()).w+1-top,47-bottom);
+            if(drop>0)score.rectTransform.anchoredPosition+=new Vector2(0,-drop);
         }
         /// <summary>The words the stage panel uses for what is still missing: under BestHandOnly one hand must reach the
         /// target on its own, so the panel names the target itself instead of the difference.</summary>

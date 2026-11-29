@@ -7,7 +7,7 @@
   "input_sha256": {
     "tools/v112_golden.py": "648763255cb12b84cb8a9de5c0cc4ecc06e2c0976bb8832fcd40d6a2b0a1cfda",
     "DicePrototype/Assets/Game/Data/P0Config.json": "879f1cac496eeb598e3c5114d060a0adde6099526a07b9748ebdb94203a20829",
-    "tools/v112_config.py": "e7ca6bffa22d5ceb68dcb4b594cf3bcded0a246acd995fe6f85ee6df3b6095bc",
+    "tools/v112_config.py": "a2e2e28db380aa603e9b7d4173c82d7aa67e511122b3520dcff925e415e26ca2",
     "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json": "128277d076d5ec9e4121ad028f8330a871a92238562a0cec0ed961d25954db8c",
     "docs/specs/v112/RULES_DELTA.md": "09231f0601c86f6870a2001f954789a26815d6778334b8bd700dde7f327c6000",
     "docs/specs/v112/UPDATE_PROPOSAL.md": "ab95ab9c7313664abdb66d607fee3553fa7642ae043a0250a7fc2e2d39fb4f80",
