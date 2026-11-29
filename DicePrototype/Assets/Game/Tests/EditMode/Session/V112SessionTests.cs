@@ -216,39 +216,37 @@ namespace DiceCraft.Tests
             Assert.That(lifted.State.gold, Is.EqualTo(1)); Assert.That(lifted.NextRollToll, Is.Zero);
         }
 
-        // ---- Section 4.6: shrinking submissions (B34) ----
+        // ---- Section 4.6: only the best hand counts (B34, second version) ----
 
-        [Test] public void V112_EachSubmissionMustHoldFewerDiceThanTheLastUntilOneIsLeft()
+        [Test] public void V112_TheStageKeepsOnlyItsBestSingleHand()
         {
-            var s = Edit(Boss("B34", null), x => x.stage.remainingSubmissions = 5);
-            Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(5), "the first submission is not limited");
-            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
-            Assert.That(s.State.stage.lastSubmittedDiceCount, Is.EqualTo(5)); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(4));
-            // Five dice again are refused at submit and at lock time; four are fine.
-            var five = Force(s, Fours, "red"); var refused = Refused(five, CommandKind.Submit);
-            Assert.That(refused.error, Is.EqualTo(string.Format(GameSession.ShrinkingRefused, 4)));
-            Do(s, CommandKind.Roll); var ids = s.State.hand.currentResults.Select(r => r.dieId).ToArray();
-            foreach (string id in ids) Assert.That(s.TogglePending(id), Is.True);
-            var confirm = Command(s, CommandKind.ConfirmLocks); var result = s.Execute(confirm);
-            Assert.That(result.accepted, Is.False); Assert.That(result.error, Is.EqualTo(string.Format(GameSession.ShrinkingRefused, 4)));
-            foreach (string id in ids) s.TogglePending(id);
-            Lock(s, ids.Take(2).ToArray()); Do(s, CommandKind.Submit);
-            Assert.That(s.State.stage.lastSubmittedDiceCount, Is.EqualTo(2)); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(1));
-            // After a single die, a single die is still allowed.
-            s = Force(s, new[] { 4 }, "red"); Do(s, CommandKind.Submit); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(1));
+            // The stage score becomes max(stage score, this hand) after every valid submission, never the sum.
+            var s = Edit(Boss("B34", null), x => { x.stage.remainingSubmissions = 4; x.stage.target = "100000"; });
+            s = Force(s, new[] { 4 }, "red"); string small = Do(s, CommandKind.Submit).receipt.score;
+            Assert.That(ExactScoreMath.Compare(small, "0") > 0 && ExactScoreMath.Compare(small, "1620") < 0, Is.True, small);
+            Assert.That(s.State.stage.score, Is.EqualTo(small), "the first hand is the stage score");
+            s = Force(s, Fours, "red"); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("1620"));
+            Assert.That(s.State.stage.score, Is.EqualTo("1620"), "a better hand replaces it and is not added");
             s = Force(s, new[] { 4 }, "red"); Do(s, CommandKind.Submit);
+            Assert.That(s.State.stage.score, Is.EqualTo("1620"), "a weaker hand leaves it");
         }
 
-        [Test] public void V112_TheTalismanLiftsTheShrinkingLimitAndAPlainStageNeverHasOne()
+        [Test] public void V112_OnlyOneHandAtTheTargetClearsAndTheTalismanBringsBackTheSum()
         {
-            string talisman = null; var s = Boss("B34", x => talisman = AddItem(x, "I08"));
-            Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
-            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(5));
-            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
-            var plain = Force(Ready(), Fours, "red"); Do(plain, CommandKind.Submit);
-            Assert.That(plain.State.stage.lastSubmittedDiceCount, Is.EqualTo(5), "the count is kept on every stage"); Assert.That(plain.MaxDiceThisSubmission, Is.EqualTo(5));
+            // Target 2000: two reference hands (1620 each) would sum to 3240, but the best one is 1620.
+            var s = Edit(Boss("B34", null), x => { x.stage.remainingSubmissions = 4; x.stage.target = "2000"; });
+            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit); s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
+            Assert.That(s.State.stage.score, Is.EqualTo("1620")); Assert.That(s.State.stage.qualified, Is.False);
+            // The talisman (only before the stage's first roll) lifts it: the same two hands sum and clear.
+            string talisman = null; var lifted = Edit(Boss("B34", x => talisman = AddItem(x, "I08")), x => { x.stage.remainingSubmissions = 4; x.stage.target = "2000"; });
+            Do(lifted, CommandKind.UseItem, c => c.itemInstanceId = talisman);
+            lifted = Force(lifted, Fours, "red"); Do(lifted, CommandKind.Submit); lifted = Force(lifted, Fours, "red"); Do(lifted, CommandKind.Submit);
+            Assert.That(lifted.State.stage.score, Is.EqualTo("3240")); Assert.That(lifted.State.stage.qualified, Is.True);
+            // A plain stage sums as always.
+            var plain = Edit(Ready(), x => x.stage.target = "100000");
+            plain = Force(plain, Fours, "red"); Do(plain, CommandKind.Submit); plain = Force(plain, Fours, "red"); Do(plain, CommandKind.Submit);
+            Assert.That(plain.State.stage.score, Is.EqualTo("3240"));
         }
-
         // ---- Sections 4.3, 4.5, 4.8 through the session ----
 
         [Test] public void V112_ScoringModifiersReachTheScoreAndNeverChangeTheStoredLevels()
@@ -266,15 +264,19 @@ namespace DiceCraft.Tests
 
         // ---- Section 7.1: debug scenes and save validation ----
 
-        [Test] public void V112_ADebugSceneCarriesTheHandListAndTheLastSubmissionWithoutDrawing()
+        [Test] public void V112_ADebugSceneCarriesTheHandListWithoutDrawing()
         {
             var s = Boss("B25", x => x.effectRngState = SeedFor(2, 1), "C46", "C50");
             s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
             var scene = s.ExportDebugScene();
-            Assert.That(scene.handDisabledControllerIds, Is.EqualTo(s.State.hand.disabledControllerIds)); Assert.That(scene.lastSubmittedDiceCount, Is.EqualTo(5));
-            scene.modifierId = "B34"; scene.handDisabledControllerIds = new List<string>(); scene.lastSubmittedDiceCount = 3;
+            Assert.That(scene.handDisabledControllerIds, Is.EqualTo(s.State.hand.disabledControllerIds));
+            // A B34 scene starts from the scene's stage score: a weaker hand leaves it.
+            scene.modifierId = "B34"; scene.handDisabledControllerIds = new List<string>(); scene.score = "50000"; scene.target = "1000000";
             var applied = Do(s, CommandKind.ApplyDebugScene, c => c.debugScene = scene);
-            Assert.That(applied.receipt.randomResults, Is.Empty); Assert.That(s.State.stage.lastSubmittedDiceCount, Is.EqualTo(3)); Assert.That(s.MaxDiceThisSubmission, Is.EqualTo(2));
+            Assert.That(applied.receipt.randomResults, Is.Empty); Assert.That(s.State.hand.disabledControllerIds, Is.Empty);
+            s = Force(s, Fours, "red"); string hand = Do(s, CommandKind.Submit).receipt.score;
+            Assert.That(ExactScoreMath.Compare(hand, "0") > 0 && ExactScoreMath.Compare(hand, "50000") < 0, Is.True, hand);
+            Assert.That(s.State.stage.score, Is.EqualTo("50000"));
         }
 
         private GameSession Ordinary(params string[] controllers)
@@ -288,20 +290,24 @@ namespace DiceCraft.Tests
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), x), Throws.Exception, reason);
         }
 
-        [Test] public void V112_ValidationRejectsAHandListOrALastCountThatCannotHappen()
+        [Test] public void V112_ValidationRejectsAHandListThatCannotHappen()
         {
             var s = Ordinary("C46", "C50");
             AssertRejected(s, x => x.hand.disabledControllerIds = new[] { x.controllers[0].instanceId }, "no modifier disables a card on stage 1");
             AssertRejected(s, x => x.hand.disabledControllerIds = new[] { "ITEM_09999" }, "not a card of the row");
-            AssertRejected(s, x => x.stage.lastSubmittedDiceCount = 3, "nothing was submitted yet");
-            AssertRejected(s, x => x.stage.lastSubmittedDiceCount = -1, "never negative");
+            AssertRejected(s, x => x.stage.disabledControllerIds = new[] { x.controllers[0].instanceId }, "no modifier fills the stage list");
             Do(s, CommandKind.Roll); Lock(s, s.State.hand.currentResults.Select(r => r.dieId).Take(2).ToArray()); Do(s, CommandKind.Submit);
-            if (s.State.phase == "HandReady")
-            {
-                Assert.That(s.State.stage.lastSubmittedDiceCount, Is.EqualTo(2));
-                AssertRejected(s, x => x.stage.lastSubmittedDiceCount = 0, "a submission was made");
-                Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
-            }
+            if (s.State.phase == "HandReady") Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
         }
-    }
+
+        [Test] public void V112_ValidationRejectsABestHandStageScoreAboveTheRunRecord()
+        {
+            // The final boss of a normal run under B34: the stage score is one hand, so it never exceeds the record.
+            var s = ShopAfterStage(cfg.stages.Length - 2, x => { x.cycles[x.cycles.Count - 1].modifierId = "B34"; x.isDebug = false; });
+            Do(s, CommandKind.LeaveShop); Do(s, CommandKind.StartStage);
+            Assert.That(s.State.isDebug, Is.False); Assert.That(s.State.stage.modifierId, Is.EqualTo("B34"));
+            string record = s.State.highestHandScore;
+            Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
+            AssertRejected(s, x => x.stage.score = ExactScoreMath.Add(record, "1"), "above the run's highest hand");
+        }    }
 }

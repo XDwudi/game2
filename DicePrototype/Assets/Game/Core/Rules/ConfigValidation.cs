@@ -18,7 +18,7 @@ namespace DiceCraft.Core
         public LootKindDefinition Loot(string id) => Required(lootKinds, d => d.id, id);
         // v1.1.2 (RULES_DELTA 3.5): MustFill, TaxPerDie, NoReward, GrowthFreeze, NoStraight, SealEven, SealLow, SealBlue,
         // SealFirst, LoseHalfGold, HandDowngrade, DisableLeftmost, DisableRarity and PipsOnly are no longer rules.
-        public static readonly string[] ModifierEffects = { "SealOdd", "SealHigh", "SealRed", "SealHighest", "SealAlternate", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "LevelsDown", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "GrowthHalf", "EnchantSilence", "RollsDelta", "RollsFixed", "SubmissionsDelta", "CapacityDelta", "TargetPercent", "NoItems", "TollPerRoll", "DisableRandomPerHand", "MultiplierHalf", "ShrinkingSubmissions", "BaseAddHalf", "PipFlip" };
+        public static readonly string[] ModifierEffects = { "SealOdd", "SealHigh", "SealRed", "SealHighest", "SealAlternate", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "LevelsDown", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "GrowthHalf", "EnchantSilence", "RollsDelta", "RollsFixed", "SubmissionsDelta", "CapacityDelta", "TargetPercent", "NoItems", "TollPerRoll", "DisableRandomPerHand", "MultiplierHalf", "BestHandOnly", "BaseAddHalf", "PipFlip" };
         private static readonly string[] RemovedModifierIds = { "B01", "B03", "B04", "B07", "B08", "B14", "B15", "B18", "B23" };
         private static T Required<T>(T[] entries, Func<T, string> key, string id)
         {

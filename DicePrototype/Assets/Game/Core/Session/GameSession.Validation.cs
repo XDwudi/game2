@@ -72,9 +72,11 @@ namespace DiceCraft.Core
             Check(string.IsNullOrEmpty(s.stage.modifierId) ? !s.stage.modifierNullified : cfg.bossModifiers.Any(m => m.id == s.stage.modifierId), "首领减益无效。");
             Check(s.isDebug || (s.stage.modifierId ?? "") == (stageDef.stageKind == "boss" ? s.cycles[s.stage.stageIndex / 3].modifierId : ""), "首领减益与周期计划不符。");
             Check(s.stage.disabledControllerIds.Distinct(StringComparer.Ordinal).Count() == s.stage.disabledControllerIds.Length && (s.stage.disabledControllerIds.Length == 0 || (s.stage.started && !s.stage.modifierNullified && !string.IsNullOrEmpty(s.stage.modifierId))), "失效卡牌名单无效。");
-            // v1.1.2 (RULES_DELTA 7.1, ruling A09; review W3 L2): no modifier fills the stage list in a normal run, and the
-            // count of the last submission is 0 until the stage has started.
-            Check((s.isDebug || s.stage.disabledControllerIds.Length == 0) && s.stage.lastSubmittedDiceCount >= 0 && (s.stage.started || s.stage.lastSubmittedDiceCount == 0), "关卡失效名单或上一次提交颗数无效。");
+            // v1.1.2 (RULES_DELTA 7.1, ruling A09; review W3 L2): no modifier fills the stage list in a normal run.
+            Check(s.isDebug || s.stage.disabledControllerIds.Length == 0, "关卡失效名单无效。");
+            // v1.1.2 (RULES_DELTA 4.6): under BestHandOnly the stage score is one hand's score, so it never exceeds the
+            // run's highest single hand.
+            Check(s.isDebug || !Fx(s, "BestHandOnly") || ExactScoreMath.Compare(s.stage.score, s.highestHandScore) <= 0, "首领减益“独木桥”下的本关得分无效。");
             Check(s.stage.settled || s.stage.disabledControllerIds.All(id => s.controllers.Any(c => c.instanceId == id) || s.stage.destroyedControllerIds.Contains(id)), "失效卡牌不在装备中。");
             Check(s.stage.primaryHandsUsed.Distinct(StringComparer.Ordinal).Count() == s.stage.primaryHandsUsed.Count && s.stage.primaryHandsUsed.All(h => cfg.handDefinitions.Any(d => d.id == h)), "本关主牌型记录无效。");
             Check(s.dice.Where(x => x.lifetime == "stage_temporary").All(x => x.createdStageId == s.stage.stageId), "临时骰来自其他关卡。");
@@ -250,8 +252,6 @@ namespace DiceCraft.Core
                 && handOff.All(id => s.controllers.Any(c => c.instanceId == id) || s.stage.destroyedControllerIds.Contains(id))
                 && handOff.All(id => !s.stage.disabledControllerIds.Contains(id))
                 && (handOff.Length == 0 || (s.isDebug || (Fx(s, "DisableRandomPerHand") && handOff.Length <= cfg.Modifier(s.stage.modifierId).amount))), "本手失效卡牌名单无效。");
-            int last = s.stage.lastSubmittedDiceCount;
-            Check(last >= 0 && last <= (s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity) && (s.isDebug || (last == 0) == (s.stage.submissionOrdinal == 0)), "上一次提交颗数无效。");
         }
 
         private void ValidateShop(RunState s, string[] instances)

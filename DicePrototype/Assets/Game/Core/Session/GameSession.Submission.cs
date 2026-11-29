@@ -43,8 +43,6 @@ namespace DiceCraft.Core
             Check(s.hand.hasRolled && s.hand.orderedLockedIds.Count > 0 && s.hand.orderedLockedIds.Count <= s.stage.capacity,
                 "先掷骰并锁定至少 1 颗骰子，再提交。");
             Check(s.stage.remainingSubmissions > 0 && !s.stage.settled, "本关的提交次数用完了。");
-            int limit = SubmissionDiceLimit(s);
-            Check(s.hand.orderedLockedIds.Count <= limit, string.Format(ShrinkingRefused, limit));
             var snapshot = FreezeSubmission(s);
             var effectRng = new GameRng(s.effectRngState);
             // v1.1.1 section 4.1 and A06: every real, effective C53 draws once in card order; a C53 disabled for the
@@ -58,9 +56,10 @@ namespace DiceCraft.Core
             s.effectRngState = effectRng.State;
             var score = ScoreCalculator.Evaluate(snapshot, cfg);
             s.lastSubmission = new SubmissionRecord { snapshot = snapshot, breakdown = score };
-            s.stage.remainingSubmissions--; s.stage.submissionOrdinal++; s.stage.lastSubmittedDiceCount = snapshot.dice.Length;
+            s.stage.remainingSubmissions--; s.stage.submissionOrdinal++;
             s.submissionOrdinalGlobal = checked(s.submissionOrdinalGlobal + 1);
-            s.stage.score = ExactScoreMath.Add(s.stage.score, score.score);
+            // v1.1.2 (RULES_DELTA 4.6): BestHandOnly keeps the best single hand of the stage instead of the sum.
+            s.stage.score = ControllerRules.StageScoreAfter(s.stage.score, score.score, Fx(s, "BestHandOnly"));
             // v1.1.1 section 5.2: the final integer score of this hand against the run's highest single hand. Only a
             // strictly higher score is a record; the flag stays for the rest of the stage and feeds C125 at settlement.
             if (ExactScoreMath.Compare(score.score, s.highestHandScore) > 0)

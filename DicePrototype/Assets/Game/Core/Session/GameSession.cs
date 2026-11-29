@@ -399,7 +399,6 @@ namespace DiceCraft.Core
             // modifier fills it any more (RULES_DELTA 3.5); DisableRandomPerHand draws per hand in StartHand.
             s.stage.disabledControllerIds = ControllerRules.DisabledBy(s.controllers, cfg, ActiveModifierId(s));
             foreach (string id in s.stage.disabledControllerIds) s.lastEffects.Add(new EffectRecord { kind = "ControllerDisabled", sourceId = s.stage.modifierId, detail = id });
-            s.stage.lastSubmittedDiceCount = 0;
             ApplyStageStartControllers(s);
             var rules = ActiveRules(s);
             s.stage.submissionBonusSourceIds = rules.silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "submit1" && !rules.disabledIds.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
@@ -483,17 +482,11 @@ namespace DiceCraft.Core
             s.phase = "HandReady";
         }
 
-        // ---- v1.1.2 quotes (RULES_DELTA 4.2, 4.6, 7.3) ----
-        /// <summary>The most dice the current submission may hold: the capacity, or one less than the last valid
-        /// submission of the stage under ShrinkingSubmissions (never below 1).</summary>
-        private int SubmissionDiceLimit(RunState s) => ControllerRules.SubmissionDiceLimit(s.stage.capacity, s.stage.lastSubmittedDiceCount, Fx(s, "ShrinkingSubmissions"));
+        // ---- v1.1.2 quotes (RULES_DELTA 4.2, 7.3) ----
         /// <summary>The gold the next roll of this hand costs under TollPerRoll: 0 for the first roll of a hand.</summary>
         private int RollToll(RunState s) => s.hand == null || !Fx(s, "TollPerRoll") ? 0 : ControllerRules.RollToll(s.hand.rollsUsed, true, cfg.Modifier(s.stage.modifierId).amount);
-        public int MaxDiceThisSubmission { get { lock (gate) return state == null || state.stage == null ? cfg.initialSubmitCapacity : InStage(state) ? SubmissionDiceLimit(state) : EffectiveCapacity; } }
         public int NextRollToll { get { lock (gate) return state == null || !InStage(state) ? 0 : RollToll(state); } }
-        public int SubmissionDiceLimitIn(RunState view) { lock (gate) return view == null || view.stage == null || !InStage(view) ? cfg.initialSubmitCapacity : SubmissionDiceLimit(view); }
         public int RollTollIn(RunState view) { lock (gate) return view == null || !InStage(view) ? 0 : RollToll(view); }
-        public const string ShrinkingRefused = "首领减益“独木桥”：这一次最多交 {0} 颗。";
         public const string TollRefused = "首领减益“过路费”：金币不足 {0}，不能再投。";
 
         private void ConfirmLocks(RunState s)
@@ -501,8 +494,6 @@ namespace DiceCraft.Core
             RequirePhase(s, "Selecting");
             Check(pending.Count > 0, "先点选要锁定的骰子。");
             Check(s.hand.orderedLockedIds.Count + pending.Count <= s.stage.capacity, "提交栏放不下这么多，请少选几颗。");
-            int limit = SubmissionDiceLimit(s);
-            Check(s.hand.orderedLockedIds.Count + pending.Count <= limit, string.Format(ShrinkingRefused, limit));
             foreach (string id in pending)
             {
                 var r = s.hand.currentResults.FirstOrDefault(x => x.dieId == id);

@@ -9,8 +9,8 @@ using UnityEngine.UI;
 namespace DiceCraft
 {
     // p1.1.2 task W7 (docs/specs/v112/RULES_DELTA.md section 8; docs/specs/v112/briefs/W7_UI.md U1-U12): the interface of
-    // the reworked boss modifiers. Presentation only: the toll and the submission limit are the session's quotes
-    // (RollTollIn, SubmissionDiceLimitIn and their refusal texts), halved steps and effective pips come from the frozen
+    // the reworked boss modifiers. Presentation only: the toll is the session's quote (RollTollIn and its refusal text),
+    // the best-hand note reads the modifier in force, halved steps and effective pips come from the frozen
     // breakdown, and the scoring level and the flipped pip follow the formulas the brief gives (max(0, level - amount),
     // 7 - the face-up pip). Nothing here changes a rule, a save or a random stream.
     public sealed partial class GameApp
@@ -82,30 +82,32 @@ namespace DiceCraft
             if(shortOfGold)UiKit.Component<DiePointer>(button.gameObject).clicked=e=>{if(!modal&&!IsBusy)Send(new SessionCommand{kind=CommandKind.Roll});};
         }
 
-        // ---------------------------------------------------------------- U6: the submission limit
-        /// <summary>The most dice the shown submission may hold (the session's quote; the capacity without a limit).</summary>
-        private int ViewSubmissionLimit112=>ViewState==null||Session==null?0:Session.SubmissionDiceLimitIn(ViewState);
-        private bool SubmissionLimited112=>InStageView10&&ViewSubmissionLimit112<ViewState.stage.capacity;
-        private static string ShrinkingRefusedText112(int limit)=>string.Format(GameSession.ShrinkingRefused,limit);
-        public static string SubmissionLimitText112(int limit)=>"本次最多 "+limit+" 颗";
-        /// <summary>"本次最多 n 颗" as a tab on the submission tray's top rim, at its right end, like the dice tray's tabs. It is
-        /// drawn after the slots and ends where their rings begin (16 units into the tray), so it covers no slot.</summary>
-        private void DrawSubmissionLimit112(Layout11 l)
+        // ---------------------------------------------------------------- U6: only the best hand counts (B34, second version)
+        // RULES_DELTA 4.6 and 8: under BestHandOnly the stage score is the best single hand of the stage. Where the stage
+        // score is shown in the stage it says so; a hand's own score is shown as always.
+        public const string BestHandNote112="本关只算最高一手";
+        private static readonly string[] BestHandNotes112={BestHandNote112,"只算最高一手","最高一手"};
+        /// <summary>True while BestHandOnly is in force on the shown stage.</summary>
+        private bool BestHandOnly112=>ViewFx112("BestHandOnly");
+        /// <summary>
+        /// "本关只算最高一手" in the top bar's score frame, in the band of the score and the target: right-aligned before the
+        /// qualified badge's place and after the target's text. Where the full note does not fit it shortens (只算最高一手,
+        /// 最高一手). Its hover gives the modifier's short text.
+        /// </summary>
+        private void DrawBestHandNote112(RectTransform frame,TextMeshProUGUI target,float w,bool c)
         {
-            if(!SubmissionLimited112)return;
-            bool c=Large11;float size=Body11(c?16:19);string text=SubmissionLimitText112(ViewSubmissionLimit112);
-            float w=PreferredWidth11(text,size)+36;
-            var tab=Surface11(main,"SubmissionLimitTab112",l.rail.xMax-24-w,l.rail.y-18,w,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
-            var label=TabLabel11(tab,"SubmissionLimit112",text,size,LabelOn11(tab,UiKit.TextColor),6);
-            float extra=Mathf.Max(0,Mathf.Ceil(label.GetPreferredValues(text).x)+2-label.rectTransform.rect.width);
-            if(extra>0){tab.anchoredPosition+=Vector2.left*extra;tab.sizeDelta+=Vector2.right*extra;label.rectTransform.sizeDelta+=Vector2.right*extra;}
-            // A tab grown for enlarged text rises instead of reaching down onto the slots' rings.
-            float below=-tab.anchoredPosition.y+tab.sizeDelta.y-(l.rail.y+16);
-            if(below>0)tab.anchoredPosition+=Vector2.up*below;
-            var hover=UiKit.Box(main,"SubmissionLimitHover112",tab.anchoredPosition.x,-tab.anchoredPosition.y,tab.sizeDelta.x,tab.sizeDelta.y,Color.clear,true);
-            Art07AttachTooltip(hover,"submission-limit",NameOf(ViewState.stage.modifierId),ShortText11(ViewState.stage.modifierId),text,null,"");
+            if(!BestHandOnly112||frame==null||target==null)return;
+            float size=Body11(c?14:17),h=Line11(size);
+            float left=target.rectTransform.anchoredPosition.x+Mathf.Ceil(target.GetPreferredValues(target.text).x)+12,right=w-44;
+            string text=BestHandNotes112.FirstOrDefault(n=>PreferredWidth11(n,size)+2<=right-left)??BestHandNotes112[BestHandNotes112.Length-1];
+            float tw=PreferredWidth11(text,size)+2,x=Mathf.Max(left,right-tw),y=Mathf.Max(0,(48-h)*.5f);
+            var note=NoWrap11(UiKit.Text(frame,"BestHandNote112",text,x,y,tw,h,size,CueOn11(frame,UiKit.Boss),TextAlignmentOptions.MidlineRight));
+            var hover=UiKit.Box(frame,"BestHandHover112",x,y,tw,h,Color.clear,true);
+            Art07AttachTooltip(hover,"best-hand-only",NameOf(ViewState.stage.modifierId),ShortText11(ViewState.stage.modifierId),BestHandNote112,null,"");
         }
-
+        /// <summary>The words the stage panel uses for what is still missing: under BestHandOnly one hand must reach the
+        /// target on its own, so the panel names the target itself instead of the difference.</summary>
+        private string GoalGapLabel112=>BestHandOnly112?"一手要打到":"离目标还差";
         // ---------------------------------------------------------------- U7: levels read lower in this stage
         /// <summary>The level a hand or colour of real level <paramref name="level"/> scores at under the modifier.</summary>
         private int ScoringLevel112(string modifierId,int level)

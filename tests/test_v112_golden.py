@@ -162,6 +162,9 @@ class V112GoldenTests(unittest.TestCase):
         built = dict(self.built, functions=dict(self.functions, rollToll=[e for e in self.functions["rollToll"] if "钱不够拒绝" not in e["tags"]]))
         _, problems = golden.coverage(self.cfg, built)
         self.assertIn("rollToll: no vector for 钱不够拒绝", problems)
+        built = dict(self.built, functions=dict(self.functions, stageScoreAfter=[e for e in self.functions["stageScoreAfter"] if "大数" not in e["tags"]]))
+        _, problems = golden.coverage(self.cfg, built)
+        self.assertIn("stageScoreAfter: no vector for 大数", problems)
         built = dict(self.built, unlock=[e for e in self.unlock if "跨关保留" not in e["tags"]])
         _, problems = golden.coverage(self.cfg, built)
         self.assertIn("unlock: no vector for 跨关保留", problems)
@@ -179,6 +182,12 @@ class V112GoldenTests(unittest.TestCase):
                 golden.build_new_cases(self.cfg)
         with patch.object(golden, "roll_toll", lambda used, active, amount, wallet: {"toll": amount if active else 0, "rejected": False, "walletAfter": wallet}):
             with patch.dict(golden.FUNCTIONS, rollToll=lambda cfg, i: golden.roll_toll(i["rollsUsed"], i["active"], i["amount"], i["wallet"])):
+                with self.assertRaisesRegex(ValueError, "hand-computed"):
+                    golden.build_functions(self.cfg)
+        # Comparing the decimal strings character by character, or taking the larger hand also when B34 is not effective.
+        for wrong in (lambda before, hand, active: {"score": max(before, hand) if active else str(int(before) + int(hand))},
+                      lambda before, hand, active: {"score": str(max(int(before), int(hand)))}):
+            with patch.object(golden, "stage_score_after", wrong):
                 with self.assertRaisesRegex(ValueError, "hand-computed"):
                     golden.build_functions(self.cfg)
 
@@ -205,6 +214,7 @@ class V112GoldenTests(unittest.TestCase):
         broken(lambda c: c["bossModifiers"].append(dict(mod(c, "B02"), id="B01")), "boss modifier ids")
         broken(lambda c: next(s for s in c["stages"] if s["stageId"] == "STAGE_06").update(normalTarget="4002"), "STAGE_06 target 4002")
         broken(lambda c: mod(c, "B24").update(effects=["LevelsDown", "ZeroLevels"]), "both ZeroLevels and LevelsDown")
+        broken(lambda c: mod(c, "B34").update(effects=["ShrinkingSubmissions"]), "effect codes outside the whitelist: \\['ShrinkingSubmissions'\\]")
         broken(lambda c: [m.update(minCycle=3, maxCycle=3, tier=2) for m in c["bossModifiers"] if m["id"] in ("B02", "B05", "B10", "B13", "B20", "B17")],
                "cycle 1 has fewer than 3 basic candidates")
         broken(lambda c: next(x for x in c["controllers"] if x["id"] == "C46")["parameters"].update(additiveBonus100=300), "C46.additiveBonus100")
@@ -347,12 +357,48 @@ class V112GoldenTests(unittest.TestCase):
         self.assertEqual([("1", "2")], f(self.expect("§4.5 例 凡人 ×0.5", score="10")))
         self.expect("凡人 与灵光一闪", score="136")
 
-    def test_section_4_6_shrinking_submissions_example(self):
-        self.assertEqual([5, 4, 1], [golden.submission_dice_limit(5, k, True)["limit"] for k in (0, 5, 2)])
-        self.assertEqual(1, golden.submission_dice_limit(5, 1, True)["limit"])
-        self.assertEqual(5, golden.submission_dice_limit(5, 2, False)["limit"])
-        self.assertEqual(False, golden.submission_dice_limit(5, 3, True, 3)["accepted"])
-        self.assertEqual([5, 4, 1], [e["expected"]["limit"] for e in self.functions["submissionDiceLimit"] if "§4.6例" in e["tags"]])
+    def test_section_4_6_best_hand_only_example(self):
+        # Target 1,000, three hands 400, 900, 600: the stage score reads 400, 900, 900 and never reaches the target; summed
+        # as usual it would be 1,900. With 1,000 as the second hand the stage score is 1,000 and the stage is cleared.
+        after = lambda before, hand, active=True: golden.stage_score_after(before, hand, active)["score"]  # noqa: E731
+        self.assertEqual("400", after("0", "400"))
+        self.assertEqual("900", after("400", "900"))
+        self.assertEqual("900", after("900", "600"))
+        self.assertEqual(["400", "900", "900"], golden.stage_chain(["400", "900", "600"], True))
+        self.assertEqual(["400", "1300", "1900"], golden.stage_chain(["400", "900", "600"], False))
+        self.assertEqual(["400", "1000"], golden.stage_chain(["400", "1000"], True))
+        # Equal, zero, a numeric (not character) comparison, and exact values beyond 64 bits.
+        self.assertEqual(("900", "400", "0", "10"), (after("900", "900"), after("400", "0"), after("0", "0"), after("9", "10")))
+        self.assertEqual(str(2 ** 63), after(str(2 ** 63 - 1), str(2 ** 63)))
+        self.assertEqual(str(10 ** 20), after(str(10 ** 20 - 1), str(10 ** 20)))
+        self.assertEqual(str(2 ** 64), after(str(2 ** 64 - 1), "1", False))
+        # Lifted by the talisman or the scapegoat (before the first roll of the first hand): every hand is added.
+        self.assertEqual("1300", after("400", "900", False))
+        for bad in ("", "-1", "01", "1.0", " 1", "１", None, 1):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                golden.stage_score_after(bad, "1", True)
+        chain = [e for e in self.functions["stageScoreAfter"] if "§4.6例" in e["tags"] and e["input"]["active"]]
+        self.assertEqual(["400", "900", "900", "1000"], [e["expected"]["score"] for e in chain])
+        self.assertEqual([("0", "400"), ("400", "900"), ("900", "600"), ("400", "1000")], [(e["input"]["before"], e["input"]["hand"]) for e in chain])
+        for e in self.functions["stageScoreAfter"]:
+            b, h, s = int(e["input"]["before"]), int(e["input"]["hand"]), int(e["expected"]["score"])
+            self.assertEqual(max(b, h) if e["input"]["active"] else b + h, s, e["id"])
+            self.assertEqual({"before", "hand", "active"}, set(e["input"]), e["id"])
+            self.assertEqual({"score"}, set(e["expected"]), e["id"])
+        self.assertTrue(any(int(e["input"]["before"]) >= 2 ** 63 or int(e["input"]["hand"]) >= 2 ** 63 for e in self.functions["stageScoreAfter"]))
+
+    def test_b34_is_a_session_effect_and_scores_like_a_plain_stage(self):
+        b34 = next(m for m in self.cfg["bossModifiers"] if m["id"] == "B34")
+        self.assertEqual(["BestHandOnly"], b34["effects"])
+        self.assertIn("BestHandOnly", golden.SESSION_EFFECTS)
+        self.assertNotIn("BestHandOnly", golden.SCORING_EFFECTS)
+        self.assertNotIn("ShrinkingSubmissions", golden.SESSION_EFFECTS + golden.SCORING_EFFECTS + golden.NEW_EFFECTS)
+        self.assertNotIn("submissionDiceLimit", golden.FUNCTIONS)
+        b34_cases = [c for c in self.cases if c["input"]["modifierId"] == "B34"]
+        self.assertTrue(b34_cases)
+        for c in b34_cases:
+            plain = dict(copy.deepcopy(c["input"]), modifierId="")
+            self.assertEqual(c["expected"], golden.score(plain, self.cfg)[0], c["id"])
 
     def test_section_4_7_base_add_half_example(self):
         self.assertEqual(45, (4 + golden.halve_add(15) + golden.halve_add(9)) * 3)

@@ -73,7 +73,7 @@ public sealed class Sub
 /// <summary>p1.0.0: the effects of one boss modifier as flags. Scoring effects are applied by Build.Score; the
 /// session effects are only read by the bot (NoItems, the toll, ...). None = no modifier in force.
 /// p1.1.2 (docs/specs/v112/RULES_DELTA.md 3-4): SealHighest, LevelsDown, MultiplierHalf, BaseAddHalf and PipFlip score;
-/// TollPerRoll, DisableRandomPerHand and ShrinkingSubmissions are session effects. The 14 retired codes are gone.</summary>
+/// TollPerRoll, DisableRandomPerHand and BestHandOnly are session effects. The 14 retired codes are gone.</summary>
 public sealed class ModFx
 {
     public static readonly ModFx None = new ModFx();
@@ -83,7 +83,8 @@ public sealed class ModFx
     public int levelsDown; public bool multHalf, baseHalf, pipFlip;
     /// <summary>valueSeal: a seal that depends on the die (pip or colour); posSeal: a seal that depends on the slot.</summary>
     public bool valueSeal, posSeal;
-    public bool noItems, shrinking;
+    /// <summary>p1.1.2 BestHandOnly (RULES_DELTA 4.6): the stage score is the best single hand of the stage, not the sum.</summary>
+    public bool noItems, bestHandOnly;
     /// <summary>p1.1.2 session effects: gold per roll after the first of a hand; cards disabled at random per hand.</summary>
     public int toll, randomDisable;
     public int targetPercent = 100;
@@ -102,7 +103,7 @@ public sealed class ModFx
                 case "GrowthHalf": f.growthHalf = true; break; case "EnchantSilence": f.silence = true; break;
                 case "MultiplierHalf": f.multHalf = true; break; case "BaseAddHalf": f.baseHalf = true; break; case "PipFlip": f.pipFlip = true; break;
                 case "NoItems": f.noItems = true; break; case "TollPerRoll": f.toll = m.amount; break; case "DisableRandomPerHand": f.randomDisable = m.amount; break;
-                case "ShrinkingSubmissions": f.shrinking = true; break;
+                case "BestHandOnly": f.bestHandOnly = true; break;
                 case "TargetPercent": f.targetPercent = m.amount; break;
                 case "RollsDelta": case "RollsFixed": case "SubmissionsDelta": case "CapacityDelta": break;   // budgets: read through StageRules
                 default: throw new NotSupportedException("Unknown boss modifier effect: " + e);
@@ -241,9 +242,9 @@ public sealed class Build
     public bool[] starOpen = Array.Empty<bool>();
     public int[] present = Array.Empty<int>();
     public int alive, capacity, ordinal, rollsPerHand, submissions, prev = -1;
-    /// <summary>p1.1.2: the most dice this submission may hold (ShrinkingSubmissions; otherwise the capacity) and the
-    /// most rolls this hand can afford under TollPerRoll (int.MaxValue = no limit). The scorer reads neither.</summary>
-    public int maxDice = int.MaxValue, rollCap = int.MaxValue;
+    /// <summary>p1.1.2: the most rolls this hand can afford under TollPerRoll (int.MaxValue = no limit). The scorer does
+    /// not read it.</summary>
+    public int rollCap = int.MaxValue;
     /// <summary>p1.1.2 BaseAddHalf: per growth base card, the sum over its sources of floor(value / 2) (full / grown half).</summary>
     public double[] gBaseHalfFull = new double[Params.N], gBaseHalfHalf = new double[Params.N];
     /// <summary>p1.1.2 MultiplierHalf: per growth multiplier card, the product over its sources of the halved factor.</summary>
@@ -340,8 +341,6 @@ public sealed class Build
         b.capacity = ctx != null && ctx.capacity > 0 ? ctx.capacity : started ? s.stage.capacity : ControllerRules.Capacity(all, cfg, false, bindings, budgetRules);
         b.rollsPerHand = ctx != null && ctx.rolls > 0 ? ctx.rolls : ControllerRules.RollBudget(all, cfg, started ? s.stage.stageRollBonus : 0, bindings, rules);
         b.submissions = ctx != null && ctx.submissions > 0 ? ctx.submissions : ControllerRules.SubmissionBudget(all, cfg, bindings, budgetRules);
-        // p1.1.2: inside a stage under ShrinkingSubmissions the next submission holds fewer dice than the last one.
-        if (started) b.maxDice = ControllerRules.SubmissionDiceLimit(b.capacity, s.stage.lastSubmittedDiceCount, b.fx.shrinking);
         b.wallet = s.gold; b.ordinal = started ? s.stage.submissionOrdinal : 0;
         // Stage kind: the running stage, the stage being previewed, or (after settlement) the next one.
         int stageIndex = s.stage == null ? 0 : Math.Min(cfg.stages.Length - 1, s.stage.stageIndex + (s.stage.settled ? 1 : 0));
@@ -760,8 +759,7 @@ public sealed class Planner
 
     public void Set(Build build)
     {
-        // p1.1.2: K is the most dice this submission may hold (ShrinkingSubmissions limits it below the capacity).
-        b = build; P = build.P; dice = build.dice; m = dice.Length; K = Math.Min(build.capacity, build.maxDice); startAlive = (1 << m) - 1;
+        b = build; P = build.P; dice = build.dice; m = dice.Length; K = build.capacity; startAlive = (1 << m) - 1;
         // C76 pays per extra roll and C77 only with no rolls left, so leftover rolls are worth burning on the pool dice.
         burn = b.cnt[76] + b.cnt[77] > 0;
     }
@@ -1249,9 +1247,8 @@ public sealed class Planner
     /// in a fixed layout so that two builds compared with the same seed see the same dice.</summary>
     public double PlayHand(out int primary, out int nSub)
     {
-        // p1.1.2: K follows the build's dice limit for this hand (Runner.Power moves it under ShrinkingSubmissions), and
-        // the rolls never exceed what the hand can pay under TollPerRoll (rollCap).
-        K = Math.Min(b.capacity, b.maxDice);
+        // p1.1.2: K follows the build's capacity, and the rolls never exceed what the hand can pay under TollPerRoll (rollCap).
+        K = b.capacity;
         int[] face = faceBuf[0]; int locked = 0, alive = startAlive, r = Math.Min(b.rollsPerHand, b.rollCap), used = 0; bool c05 = false;
         ulong rollSeed = rollRng.Next(); int rollNo = 0; lastBroken = 0;
         while (true)

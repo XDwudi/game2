@@ -132,7 +132,7 @@ namespace DiceCraft.Core.Tests
         public const string FileName = "GoldenScoresV112.json", Schema = "v112-golden-1", ConfigVersion = "p1.1.2";
         /// <summary>The p1.1.1 golden file whose inputs are carried, at its frozen place outside the game data (W4b).</summary>
         public const string CarriedFile = "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json";
-        public static readonly string[] FunctionKinds = { "windowCandidates", "handDisableCandidates", "submissionDiceLimit", "rollToll" };
+        public static readonly string[] FunctionKinds = { "windowCandidates", "handDisableCandidates", "stageScoreAfter", "rollToll" };
         private static V112GoldenCase[] cached; private static Dictionary<string, object> header; private static Dictionary<string, V112GoldenCase> byId;
         private static Dictionary<string, V112GoldenVector[]> functions; private static List<object> unlock;
 
@@ -420,7 +420,7 @@ namespace DiceCraft.Core.Tests
         {
             ["windowCandidates"] = new[] { "candidates", "ticketCount" },
             ["handDisableCandidates"] = new[] { "candidates", "ticketCount", "handDisabledIds" },
-            ["submissionDiceLimit"] = new[] { "limit", "accepted" },
+            ["stageScoreAfter"] = new[] { "score" },
             ["rollToll"] = new[] { "toll", "rejected", "walletAfter" },
         };
         /// <summary>Fields the reference adds for explanation and the game has no counterpart for: how far the window
@@ -430,19 +430,19 @@ namespace DiceCraft.Core.Tests
         {
             ["windowCandidates"] = new[] { "relaxDistance", "allRemaining" },
             ["handDisableCandidates"] = Array.Empty<string>(),
-            ["submissionDiceLimit"] = Array.Empty<string>(),
+            ["stageScoreAfter"] = Array.Empty<string>(),
             ["rollToll"] = Array.Empty<string>(),
         };
         public static readonly Dictionary<string, string[]> FunctionInputs = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             ["windowCandidates"] = new[] { "cycle", "usedModifierIds" },
             ["handDisableCandidates"] = new[] { "controllers", "stageDisabledIds", "active", "ticket" },
-            ["submissionDiceLimit"] = new[] { "capacity", "lastSubmittedDiceCount", "active", "requestedDice" },
+            ["stageScoreAfter"] = new[] { "before", "hand", "active" },
             ["rollToll"] = new[] { "rollsUsed", "active", "amount", "wallet" },
         };
         /// <summary>What the game gives for one function vector, as canonical text per expected field. The pure
-        /// functions return the candidates, the limit and the toll; the derived fields follow the session's use of them,
-        /// quoted next to each.</summary>
+        /// functions return the candidates, the stage score and the toll; the derived fields follow the session's use of
+        /// them, quoted next to each.</summary>
         public static Dictionary<string, string> FunctionActual(V112GoldenVector vector, GameConfig cfg)
         {
             var i = vector.input; var got = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -468,12 +468,11 @@ namespace DiceCraft.Core.Tests
                     got["handDisabledIds"] = Seq(draws ? new[] { candidates[Int(i, "ticket")] } : Array.Empty<string>());
                     break;
                 }
-                case "submissionDiceLimit":
+                case "stageScoreAfter":
                 {
-                    int limit = ControllerRules.SubmissionDiceLimit(Int(i, "capacity"), Int(i, "lastSubmittedDiceCount"), Flag(i, "active"));
-                    got["limit"] = S((long)limit);
-                    // GameSession.ConfirmLocks and Submit refuse when the locked + pending (or submitted) dice exceed the limit.
-                    got["accepted"] = i["requestedDice"] == null ? S(null) : S(Num(i, "requestedDice") <= limit);
+                    // RULES_DELTA v112 4.6: the stage score after a valid submission, max(before, hand) while BestHandOnly is
+                    // effective and before + hand otherwise. Exact decimal strings in and out, compared directly.
+                    got["score"] = S(ControllerRules.StageScoreAfter(Str(i, "before"), Str(i, "hand"), Flag(i, "active")));
                     break;
                 }
                 case "rollToll":
@@ -527,7 +526,7 @@ namespace DiceCraft.Core.Tests
             "C01,C03,C09,C38,C42,C45,C46,C47,C49,C50,C53,C63,C64,C94,C101,C108,C117,C118,C119,C122,C123,C124,C141,C51,C54,C55,C56,C57,C58,C59,C60,C61,C62,C100,C125,C129,C132,C134".Split(','));
         private const int MatrixCards = 122;
         // The scoring effects new in p1.1.2 (RULES_DELTA v112 5); TollPerRoll, DisableRandomPerHand and
-        // ShrinkingSubmissions are session rules and are covered by the function vectors.
+        // BestHandOnly are session rules and are covered by the function vectors.
         private static readonly string[] NewScoringEffects = { "SealHighest", "LevelsDown", "MultiplierHalf", "BaseAddHalf", "PipFlip" };
         // Floors per kind of case, at the counts of the file as delivered (2215 = 90 new + 2125 carried). The carried
         // inputs are the 2157 inputs of the p1.1.1 file less the 32 whose modifier was retired (RULES_DELTA v112 3.5):
@@ -596,12 +595,13 @@ namespace DiceCraft.Core.Tests
                 Assert.That(ids.Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(ids.Length), example.id + " reuses an instance id");
                 Assert.That(config.removedBossModifierIds.Contains(V112Golden.Str(example.input, "modifierId")), Is.False, example.id + " uses a retired modifier");
             }
-            // The two other parts of the file and their declared counts (53 function vectors, 13 unlock vectors).
+            // The two other parts of the file and their declared counts (62 function vectors since the B34 redesign of
+            // 2026-11-29 replaced the 12 submissionDiceLimit vectors with 20 stageScoreAfter vectors; 13 unlock vectors).
             var functionCounts = V112Golden.Obj(header["functionCounts"]);
             CollectionAssert.AreEquivalent(V112Golden.FunctionKinds, functionCounts.Keys);
             CollectionAssert.AreEquivalent(V112Golden.FunctionKinds, V112Golden.Functions.Keys);
             foreach (string kind in V112Golden.FunctionKinds) Assert.That(V112Golden.Functions[kind].Length, Is.EqualTo(V112Golden.Int(functionCounts, kind)), kind);
-            Assert.That(V112Golden.Functions.Values.Sum(v => v.Length), Is.GreaterThanOrEqualTo(53));
+            Assert.That(V112Golden.Functions.Values.Sum(v => v.Length), Is.GreaterThanOrEqualTo(62));
             Assert.That(V112Golden.UnlockVectors.Count, Is.EqualTo(V112Golden.Int(header, "unlockCount")));
             Assert.That(V112Golden.UnlockVectors.Count, Is.GreaterThanOrEqualTo(13));
         }
@@ -780,8 +780,8 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void GoldenV112_RuleFunctionVectorsHaveUniqueIdsAndTheDocumentedFields()
         {
-            var prefixes = new Dictionary<string, string> { ["windowCandidates"] = "WC-", ["handDisableCandidates"] = "HD-", ["submissionDiceLimit"] = "SL-", ["rollToll"] = "RT-" };
-            var floors = new Dictionary<string, int> { ["windowCandidates"] = 20, ["handDisableCandidates"] = 9, ["submissionDiceLimit"] = 12, ["rollToll"] = 12 };
+            var prefixes = new Dictionary<string, string> { ["windowCandidates"] = "WC-", ["handDisableCandidates"] = "HD-", ["stageScoreAfter"] = "SS-", ["rollToll"] = "RT-" };
+            var floors = new Dictionary<string, int> { ["windowCandidates"] = 20, ["handDisableCandidates"] = 9, ["stageScoreAfter"] = 20, ["rollToll"] = 12 };
             foreach (string kind in V112Golden.FunctionKinds)
             {
                 var vectors = V112Golden.Functions[kind];
@@ -792,8 +792,16 @@ namespace DiceCraft.Core.Tests
                 {
                     CollectionAssert.AreEquivalent(V112Golden.FunctionCompared[kind].Concat(V112Golden.FunctionNotCompared[kind]), vector.expected.Keys, vector.id + " expected fields");
                     CollectionAssert.AreEquivalent(V112Golden.FunctionInputs[kind], vector.input.Keys, vector.id + " input fields");
+                    // The stage scores are exact decimal strings (canonical: ASCII digits, no sign, no leading zero), never
+                    // JSON numbers, so the canonical-text comparison cannot hide a number read in their place.
+                    if (kind == "stageScoreAfter")
+                        foreach (var value in new[] { vector.input["before"], vector.input["hand"], vector.expected["score"] })
+                            Assert.That(value is string text && text.Length > 0 && text.All(ch => ch >= '0' && ch <= '9') && (text == "0" || text[0] != '0'), Is.True,
+                                vector.id + " score " + V112Golden.S(value) + " is not a canonical decimal string");
                 }
             }
+            // At least one stage-score vector goes beyond 64 bits (RULES_DELTA v112 9: 大数).
+            Assert.That(V112Golden.Functions["stageScoreAfter"].Any(v => V112Golden.Str(v.expected, "score").Length > 19), Is.True, "a stage score beyond 64 bits");
         }
 
         // The function comparison must notice a changed value in every compared field.
@@ -803,7 +811,7 @@ namespace DiceCraft.Core.Tests
             int checkedFields = 0;
             foreach (string kind in V112Golden.FunctionKinds)
             {
-                // A vector where every compared field has a value (the limit vectors with a requested count, a drawing hand).
+                // A vector where every compared field has a value (for handDisableCandidates, a hand that draws a card).
                 var vector = V112Golden.Functions[kind].First(v => V112Golden.FunctionCompared[kind].All(k => v.expected[k] != null) && !(kind == "handDisableCandidates" && V112Golden.List(v.expected["handDisabledIds"]).Count == 0));
                 Assert.That(V112Golden.FunctionDifferences(vector, config), Is.Empty, vector.id);
                 foreach (string name in V112Golden.FunctionCompared[kind])

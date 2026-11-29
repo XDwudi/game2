@@ -197,7 +197,8 @@ namespace DiceCraft
             // popped width, so the two numbers never touch.
             float targetX=14+scoreW*Art072ValuePop.Peak+8;
             // W11c: under pressure the target keeps the pressure hue (CueOn11), lightened or darkened only as far as AA needs.
-            NoWrap11(UiKit.Text(frame,"Target","/ "+CompactScore(s.stage.target),targetX,4,Mathf.Max(40,w-targetX-26),44,c?26:32,PressureActive11?CueOn11(frame,UiKit.Pressure):LabelOn11(frame,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
+            var target=NoWrap11(UiKit.Text(frame,"Target","/ "+CompactScore(s.stage.target),targetX,4,Mathf.Max(40,w-targetX-26),44,c?26:32,PressureActive11?CueOn11(frame,UiKit.Pressure):LabelOn11(frame,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
+            DrawBestHandNote112(frame,target,w,c); // v1.1.2 (RULES_DELTA 8, W7 U6): "本关只算最高一手" under 独木桥
             BigIntegerRatio11(shown,s.stage.target,out float ratio);
             UiKit.Progress(frame,"StageProgress072",14,48,w-28,7,ratio,s.stage.qualified?UiKit.Gold:PressureActive11?UiKit.Pressure:UiKit.Blue,s.runId+"|"+s.stage.stageId);
             UiKit.Rect(bar,"QualifiedStampSlot07",x+w+12,10,272,52);
@@ -511,9 +512,7 @@ namespace DiceCraft
                 var ring=UiKit.Ring(main,"PendingRing"+id,center.x-halfW-10,center.y-halfH-14,halfW*2+20,halfH*2+22,UiKit.Gold);
                 UiKit.Component<Art072Pulse>(ring.gameObject).Configure(UiKit.Gold);
                 int order=Array.IndexOf(Session.PendingIds,id);
-                // v1.1.2 (RULES_DELTA 4.6): the room left is the session's limit of this submission (ShrinkingSubmissions)
-                // when it is below the capacity.
-                if(order>=Math.Max(0,Math.Min(ViewState.stage.capacity,ViewSubmissionLimit112)-ViewState.hand.orderedLockedIds.Count))
+                if(order>=Math.Max(0,ViewState.stage.capacity-ViewState.hand.orderedLockedIds.Count))
                 {
                     var corner=UiKit.Rect(main,"ExcessPending"+id,center.x-halfW-16,center.y-halfH-14,26,26);
                     for(int i=0;i<4;i++){var stripe=UiKit.Box(corner,"Stripe"+i,2+i*6,6,2,18,UiKit.Gold);stripe.localRotation=Quaternion.Euler(0,0,-40);}
@@ -684,7 +683,6 @@ namespace DiceCraft
                 var tag=Surface11(main,"SlotPageTab11",l.rail.x+8,l.rail.y+16+pageSize,pageSize,34,"ui_chip_formula",UiKit.Panel);
                 TabLabel11(tag,"SlotPageIndex",(slotPage+1)+" / "+((s.stage.capacity+7)/8),15,LabelOn11(tag,UiKit.Muted));
             }
-            DrawSubmissionLimit112(l); // v1.1.2 (W7 U6): "本次最多 n 颗" on the tray's rim while ShrinkingSubmissions limits it
         }
         private float submitHandTop11=788;
         /// <summary>Where a locked die stands while its post-score permanent change is written beside it: scale 0.82 at the
@@ -793,7 +791,9 @@ namespace DiceCraft
             }
             var gap=ExactScoreMath.Parse(s.stage.target)-ExactScoreMath.Parse(ReferenceEquals(s,ViewState)?DisplayedStageScore11():s.stage.score);if(gap.Sign<0)gap=0;
             float labelSize=Body11(c?18:22),gapSize=c?30:44,labelH=Line11(labelSize),gapH=Line11(gapSize);
-            NoWrap11(UiKit.Text(main,"GoalGapLabel11","离目标还差",x,y,w,labelH,labelSize,LabelOn11(panel,UiKit.Muted)));
+                        // v1.1.2 (RULES_DELTA 4.6, 8): under 独木桥 one hand must reach the target alone, so the panel shows the target.
+            if(BestHandOnly112&&ReferenceEquals(s,ViewState))gap=ExactScoreMath.Parse(s.stage.target);
+            NoWrap11(UiKit.Text(main,"GoalGapLabel11",ReferenceEquals(s,ViewState)?GoalGapLabel112:"离目标还差",x,y,w,labelH,labelSize,LabelOn11(panel,UiKit.Muted)));
             var value=NoWrap11(UiKit.Text(main,"GoalGap11",CompactScore(gap.ToString()),x,y+labelH,w,gapH,gapSize,PressureActive11?CueOn11(panel,UiKit.Pressure):LabelOn11(panel,UiKit.TextColor)));
             value.fontStyle=FontStyles.Bold;
             int reward=s.stage.reward>0?s.stage.reward:s.stage.risk?Config.stages[s.stage.stageIndex].riskReward:Config.stages[s.stage.stageIndex].normalReward;
@@ -809,15 +809,12 @@ namespace DiceCraft
         {
             var s=ViewState;var h=s.hand;var l=L11;bool c=Large11,busy=IsBusy,pending=Session.PendingIds.Length>0;
             var unlocked=s.dice.Count(d=>!h.orderedLockedIds.Contains(d.dieId));
-            // v1.1.2 (RULES_DELTA 4.6, W7 U6): ShrinkingSubmissions can hold this submission below the capacity; the room is
-            // the session's quote, and going past it is answered with the session's refusal.
-            int limit=Math.Min(s.stage.capacity,ViewSubmissionLimit112);bool limited=limit<s.stage.capacity;
-            int lockRoom=Math.Max(0,limit-h.orderedLockedIds.Count);bool excess=Session.PendingIds.Length>lockRoom;
+            int lockRoom=Math.Max(0,s.stage.capacity-h.orderedLockedIds.Count);bool excess=Session.PendingIds.Length>lockRoom;
             bool canRoll=h.rollsRemaining>0&&unlocked>0;
             // v1.1.2 (RULES_DELTA 4.2, W7 U5): the toll of the next roll ("−2 金" on the button); short of it the roll is off.
             int toll=ViewRollToll112;bool tollShort=TollShort112(toll);
             UnityEngine.UI.Button Toll(UnityEngine.UI.Button button){RollToll112(button,toll);return button;}
-            bool canSubmit=h.hasRolled&&h.orderedLockedIds.Count>0&&s.stage.remainingSubmissions>0&&!MustFillBlocked10;
+            bool canSubmit=h.hasRolled&&h.orderedLockedIds.Count>0&&s.stage.remainingSubmissions>0;
             string key=Art07BindingLabel("Roll");
             string reason;
             if(busy)
@@ -836,7 +833,7 @@ namespace DiceCraft
             }
             else if(pending)
             {
-                reason=!excess?"按“锁定”留下选中的骰子；再点一次骰子可以取消。":limited?ShrinkingRefusedText112(limit)+"先取消多选的骰子。":"提交栏只剩 "+lockRoom+" 格：先取消多选的骰子。";
+                reason=excess?"提交栏只剩 "+lockRoom+" 格：先取消多选的骰子。":"按“锁定”留下选中的骰子；再点一次骰子可以取消。";
                 PrimaryButton11("Confirm",excess?"最多锁 "+lockRoom+" 颗":"锁定 "+Session.PendingIds.Length+" 颗",()=>Send(new SessionCommand{kind=CommandKind.ConfirmLocks}),!excess,l);
                 SecondaryButton11("Clear","取消选择",()=>{Session.ClearPending();Refresh();},l);
             }
@@ -844,15 +841,13 @@ namespace DiceCraft
             else if(UnlockActions111(l,out reason)){}
             else if(canSubmit)
             {
-                reason=h.orderedLockedIds.Count>=limit||!canRoll?"按“提交”计分。":tollShort?TollRefusedText112(toll)+"按“提交”计分。":"按“提交”计分，或者重掷其余的骰子。";
+                reason=h.orderedLockedIds.Count>=s.stage.capacity||!canRoll?"按“提交”计分。":tollShort?TollRefusedText112(toll)+"按“提交”计分。":"按“提交”计分，或者重掷其余的骰子。";
                 PrimaryButton11("Submit","提交 "+h.orderedLockedIds.Count+" 颗",()=>Send(new SessionCommand{kind=CommandKind.Submit}),true,l);
                 if(canRoll)BindRollButtonFeedback07(Toll(SecondaryButton11("Roll","重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),l,!tollShort)));
             }
             else
             {
-                // v1.1.2: more dice locked than the limit (a debug scene) is refused by the session in these words.
-                reason=h.orderedLockedIds.Count>0&&MustFillBlocked10?ShrinkingRefusedText112(limit):
-                    !canRoll?"投掷已用完：点选要留下的骰子，再按“锁定”。":tollShort?TollRefusedText112(toll)+"点选要留下的骰子，再按“锁定”。":"点选要留下的骰子，再按“锁定”；也可以重掷。";
+                reason=!canRoll?"投掷已用完：点选要留下的骰子，再按“锁定”。":tollShort?TollRefusedText112(toll)+"点选要留下的骰子，再按“锁定”。":"点选要留下的骰子，再按“锁定”；也可以重掷。";
                 if(canRoll)BindRollButtonFeedback07(Toll(PrimaryButton11("Roll","重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),!tollShort,l)));
             }
             // Once the target is reached the next step is a choice: keep playing or end the stage.

@@ -11,7 +11,7 @@
 | 部分 | 条数 | 一致 | 不一致 |
 | --- | --- | --- | --- |
 | 计分 `cases` | 2,215（新增 90 + 带入的 p1.1.1 输入 2,125） | 2,215 | 0 |
-| 纯函数 `functions` | 53（`windowCandidates` 20、`handDisableCandidates` 9、`submissionDiceLimit` 12、`rollToll` 12） | 53 | 0 |
+| 纯函数 `functions` | 53（`windowCandidates` 20、`handDisableCandidates` 9、`submissionDiceLimit` 12、`rollToll` 12）。现行：62（`windowCandidates` 21、`handDisableCandidates` 9、`stageScoreAfter` 20、`rollToll` 12），见第 9 节 | 53（现行 62） | 0 |
 | 钥匙串 `unlock`（L6） | 13 条、27 条命令 | 13（27 条命令逐条一致） | 0 |
 
 三部分都是测试写完后第一次在宿主上运行就全部一致（规则宿主 4,087/4,087、会话宿主 633/633），之前没有试跑、没有按结果调整比较代码。因此没有要归因的条目：C# 违反规格 0 条、两种读法 0 条、样例违反规格 0 条；没有改 `Core/`。
@@ -48,7 +48,8 @@
 | --- | --- | --- | --- | --- |
 | `windowCandidates` | `ControllerRules.WindowCandidates(cfg, cycle, usedModifierIds)` | `candidates`（编号与顺序） | `ticketCount` = 候选数（`GameSession.DrawModifier` 抽一张 `NextIndex(候选数)` 的票；空候选不抽） | `relaxDistance`、`allRemaining` |
 | `handDisableCandidates` | `ControllerRules.HandDisableCandidates(实例, stageDisabledIds)`；实例只给 `instanceId` 与 `alive` | `candidates` | `ticketCount`、`handDisabledIds`：减益生效（`active`）且有候选时抽一张 `NextIndex(候选数)` 的票、取 `candidates[ticket]`，否则不抽、名单为空（`GameSession.StartHand`，`amount` = 1） | — |
-| `submissionDiceLimit` | `ControllerRules.SubmissionDiceLimit(capacity, lastSubmittedDiceCount, active)` | `limit` | `accepted` = `requestedDice ≤ limit`（`ConfirmLocks` 与 `Submit` 的检查）；`requestedDice` 为 null 时为 null | — |
+| ~~`submissionDiceLimit`~~（2026-11-29 删除，第 9 节） | ~~`ControllerRules.SubmissionDiceLimit(capacity, lastSubmittedDiceCount, active)`~~ | ~~`limit`~~ | ~~`accepted` = `requestedDice ≤ limit`~~ | — |
+| `stageScoreAfter`（2026-11-29 起） | `ControllerRules.StageScoreAfter(before, hand, active)` | `score`（十进制整数串，按原文比较） | — | — |
 | `rollToll` | `ControllerRules.RollToll(rollsUsed, active, amount)` | `toll` | `rejected` = `wallet < toll`（交接包第 3 条；即 `GameSession.Roll` 的 `Check(gold >= toll)`）；`walletAfter` = 拒绝时不变，否则扣去 `toll` | — |
 
 ### 3.1 形状不同但不算对不上
@@ -133,7 +134,7 @@ other differences: none
 | 改错的地方（副本） | 宿主结果 | 失败的对拍 |
 | --- | --- | --- |
 | M1 `RollToll` 第 1 次投掷也收费 | 规则 4,087 里 4 条失败 | `GOLD112-FN-RT-01`、`RT-04`、`RT-12` 与纯函数比较自检 |
-| M2 `SubmissionDiceLimit` 上一次 1 颗时给 0 | 2 条 | `GOLD112-FN-SL-04`、`SL-09` |
+| M2 `SubmissionDiceLimit` 上一次 1 颗时给 0（函数与样例已于 2026-11-29 删除；替代的反向检查见第 9 节） | 2 条 | `GOLD112-FN-SL-04`、`SL-09` |
 | M3 `WindowCandidates` 窗口判定 `≥` 写成 `>` | 6 条 | `GOLD112-FN-WC-02`、`WC-03`、`WC-04`、`WC-05`、`WC-06`、`WC-18` |
 | M4 `HandDisableCandidates` 不看是否存活 | 2 条 | `GOLD112-FN-HD-04`（另有 W3 的 `V112BossModifierTests` 一条） |
 | M5 釜底抽薪的整手加值向上取整 | 5 条 | `GOLD112-Y045`、`Y053`、`GOLD112-V111-L10-P279`、`GOLD10-P279`、`Trace_EveryOtherP112…` |
@@ -164,3 +165,28 @@ other differences: none
 - 没有运行平衡模拟器。
 
 推断（没有另行验证）：钥匙串搭法里“交一颗骰进入下一手不会过关”依赖第 1、2 关目标（160、320）远高于一颗 1 点骰的得分；当前 13 条都满足（真的过关会让夹具报错，而不是悄悄通过）。
+
+## 9. 独木桥第二版（2026-11-29）
+
+B34 独木桥由 `ShrinkingSubmissions`（每次提交颗数少于上一次）改为 `BestHandOnly`（每次有效提交后本关得分取 `max(本关得分, 这一手的得分)`），依据 RULES_DELTA §3.3、§3.5 末段、§4.6（第二版）、§5、§7.2、§9；用户决定“Redesign it again”。配置 `P0Config.json` 已由协调者重生成（B34 `effects = ["BestHandOnly"]`）。`Core/` 由协调者改（`ControllerRules.StageScoreAfter` 新增、`SubmissionDiceLimit` 删除），本次没有改 `Core/`。
+
+| 项 | 改动 |
+| --- | --- |
+| 生成器 `tools/v112_golden.py` | 删 `submissionDiceLimit`（函数、`SL-` 样例、字段说明、覆盖标签、§4.6 旧例的算术核对）；加 `stageScoreAfter`（`stage_score_after`、`stage_chain`，只按 §4.6 写），前缀 `SS-`，input `{before, hand, active}`，expected `{score}`，三个分数都是规范的十进制整数串；效果白名单 `SESSION_EFFECTS` / `NEW_EFFECTS` 与 B34 的规格表项改为 `BestHandOnly`；§4.6 例改为 400、900、600 → 400、900、900（照常累加 1,900；第二手 1,000 → 达标）；Y090 的说明改写（输入与期望不变） |
+| `stageScoreAfter` 样例 | 20 条 `SS-01`–`SS-20`，标签覆盖 §9 独木桥一行（第一手、更高、相等、更低、不生效时累加、超过 64 位）与 §4.6 例、零分、破咒符解除；全部手写期望 |
+| 计分样例 | 2,215 条的输入与期望逐条不变（比较脚本：只有 Y090 的 `description` 变了）；B34 的 2 条（Y090、V111-L10-P400）照常计分，`BestHandOnly` 不进计分器 |
+| C# 对拍 `V112GoldenTests.cs` | `FunctionKinds`、比较 / 不比 / 输入字段表、`stageScoreAfter` 调 `ControllerRules.StageScoreAfter`、前缀 `SS-`、下限 20、函数样例总数下限 53 → 62；字段形状测试另要求三个分数是规范十进制串、至少一条超过 64 位 |
+| `RulesTests.GoldenJson_AllOriginalNullTokensAreAccountedFor` | 删 `submissionDiceLimit` 的 null 许可（`requestedDice`/`accepted`）；`stageScoreAfter` 没有 null |
+
+运行结果（2026-11-29，Windows，.NET 10）：`python tools/v112_golden.py write` 与 `check` 通过（2,215 条；函数 21 / 9 / 20 / 12）；`python -m unittest tests.test_v112_golden -v` 24/24；规则宿主 `RulesNUnitValidation` 4,096/4,096（含 `GOLD112-FN-SS-01`…`SS-20`，没有 `SL-`）。会话宿主与表现宿主这次没有运行（协调者同时在改 `Core/Session`、会话测试与 `UI/`）。结果绑定的文件：`GoldenScoresV112.json` SHA-256 `616aa0a9…`，记录的 `RULES_DELTA.md` `0ba989ea…`、`P0Config.json` `bd9f17a6…`（第一次 `write` 之后协调者又改了 RULES_DELTA §7.1、§8 的措辞，§4.6 没变；重跑 `write` 只换了这一个哈希，期望值不变）。规格或配置再改时要重跑 `write`，否则 `check` 与 `test_check_files_match_the_generator` 会因哈希失败。
+
+反向检查（临时目录里的副本，一次改错一处 `StageScoreAfter`，工作检出里的 `Core/` 没有动）：
+
+| 改错 | 规则宿主 4,096 里失败 |
+| --- | --- |
+| 按字符比较（`string.CompareOrdinal`） | 3：`SS-05`（400 与 1000）、`SS-09`（9 与 10）、`SS-16`（10^20 − 1 与 10^20） |
+| 用 `long` 取较大者 | 5：`SS-14`–`SS-18`（2^63 起的大数） |
+| 不看标志、总是相加 | 9：`SS-02`、`03`、`05`、`06`、`09`、`14`–`17` |
+| 不看标志、总是取较大者 | 4：`SS-04`、`SS-13`、`SS-19`、`SS-20` |
+
+没有验证：Unity EditMode；会话里“提交后本关得分按 `StageScoreAfter` 更新”、绝地反击冻结的提交前本关得分、结算回执与最高过关倍数读的值（属于会话，不在纯函数样例里，见 `W4_OPEN_READINGS.md` 末表）。

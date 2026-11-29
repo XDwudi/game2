@@ -83,7 +83,7 @@ namespace DiceCraft
                 preview=DisplayScorePreview07();b=preview?.minimum;
                 if(b!=null){mode=Formula11Mode.Preview;caption=preview.isRandom?"随机结果范围":b.multiplierFactors.Any(f=>f.abilityId=="C53")?"预计 · 调试覆盖":"预计";total=preview.isRandom?CompactScore(b.score)+" — "+CompactScore(preview.maximum.score):CompactScore(b.score);}
                 else if(s.lastSubmission?.snapshot?.stageId==s.stage.stageId&&s.lastSubmission.breakdown!=null){mode=Formula11Mode.LastHand;b=s.lastSubmission.breakdown;caption="上一手";total=CompactScore(b.score);}
-                else{mode=Formula11Mode.Empty;caption=s.stage.score=="0"?"本关还没有得分":"本关累计 "+CompactScore(s.stage.score);}
+                else{mode=Formula11Mode.Empty;caption=s.stage.score=="0"?"本关还没有得分":(BestHandOnly112?"本关最高一手 ":"本关累计 ")+CompactScore(s.stage.score);}
             }
             // Caption chip.
             float capW=mode==Formula11Mode.Empty?l.chips.width:Mathf.Clamp(PreferredWidth11(caption,Body11(c?17:20))+32,c?120:96,c?420:330);

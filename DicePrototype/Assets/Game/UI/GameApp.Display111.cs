@@ -57,7 +57,7 @@ namespace DiceCraft
                     return Session.UnlockQuoteIn(ViewState).freeAvailable?"本手免费撤回可用":ViewState.hand.unlockCardUsed?"本手免费撤回已用":null;
                 case "C156":
                     if(!held||ViewState?.stage==null||!ViewState.stage.started||ViewState.phase=="Shop"||ViewState.phase=="StagePreview")return null;
-                    return ExactScoreMath.Parse(ViewState.stage.score)*p.targetDivisor<ExactScoreMath.Parse(ViewState.stage.target)?"加成 "+Bonus111(p.additiveBonus100)+" 生效中":"累计已过半，不生效";
+                    return ExactScoreMath.Parse(ViewState.stage.score)*p.targetDivisor<ExactScoreMath.Parse(ViewState.stage.target)?"加成 "+Bonus111(p.additiveBonus100)+" 生效中":BestHandOnly112?"最高一手已过半，不生效":"累计已过半，不生效";
                 default:return null;
             }
         }

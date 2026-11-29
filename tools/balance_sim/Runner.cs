@@ -339,9 +339,8 @@ public sealed class Runner
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
         cheap.Set(b); cheap.needed = double.PositiveInfinity; cheap.rollRng = new Rng(seed); cheap.rng = new Rng(seed ^ 0xABCDEFUL);
         double sum = 0; var starRng = new Rng(seed ^ 0x51A7UL); int allDice = (1 << b.dice.Length) - 1;
-        // p1.1.2: under TollPerRoll every roll after the first of a hand is paid from the wallet the stage starts with;
-        // under ShrinkingSubmissions each hand holds fewer dice than the one before.
-        int toll = b.fx.toll; long walletLeft = b.wallet; int lastN = 0, keepCap = b.rollCap, keepMax = b.maxDice;
+        // p1.1.2: under TollPerRoll every roll after the first of a hand is paid from the wallet the stage starts with.
+        int toll = b.fx.toll; long walletLeft = b.wallet; int keepCap = b.rollCap; bool best = b.fx.bestHandOnly;
         for (int h = 0; h < hands; h++)
         {
             int position = h % b.submissions;
@@ -350,15 +349,14 @@ public sealed class Runner
             {
                 // A new simulated stage: no hand used yet, nothing scored (C156), every die back (glass), and a fresh
                 // star pip for every C137 whose pip is not known yet (a card valued outside its stage).
-                b.usedHands = 0; b.stageScore = 0; cheap.startAlive = allDice; walletLeft = b.wallet; lastN = 0;
+                b.usedHands = 0; b.stageScore = 0; cheap.startAlive = allDice; walletLeft = b.wallet;
                 for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = (byte)(1 + starRng.NextInt(6));
             }
             if (toll > 0) b.rollCap = 1 + (int)Math.Min(64, walletLeft / toll);
-            if (b.fx.shrinking) b.maxDice = ControllerRules.SubmissionDiceLimit(b.capacity, lastN, true);
             double v = handBuf[h] = cheap.PlayHand(out int prim, out int nSub); sum += v;
             if (toll > 0) walletLeft = Math.Max(0, walletLeft - (long)toll * Math.Max(0, cheap.lastRollsUsed - 1));
-            lastN = nSub;
-            b.stageScore += Math.Floor(v + 1e-6);
+            // p1.1.2 BestHandOnly: the stage score (read by C156) is the best hand so far.
+            b.stageScore = best ? Math.Max(b.stageScore, Math.Floor(v + 1e-6)) : b.stageScore + Math.Floor(v + 1e-6);
             // p1.1.1: a submitted glass die that breaks is gone for the rest of the stage (and, in a real run, for good).
             // With no die left the remaining hands of this simulated stage score nothing.
             cheap.startAlive &= ~cheap.lastBroken;
@@ -369,11 +367,27 @@ public sealed class Runner
                 if (cheap.lastRedN == 0) stats.noRed++; if (cheap.lastRedCount >= 3) stats.red3++; if (halfScore > 0 && v >= halfScore) stats.half++;
             }
         }
-        b.rollCap = keepCap; b.maxDice = keepMax;
+        b.rollCap = keepCap;
         Array.Sort(handBuf, 0, hands);
         double took = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalSeconds;
         log.powerCalls++; log.secPower += took; log.powerSecondsBy[powerTag] = log.powerSecondsBy.GetValueOrDefault(powerTag) + took; log.powerCallsBy[powerTag] = log.powerCallsBy.GetValueOrDefault(powerTag) + 1;
+        if (best) return BestHandPower(hands, b.submissions);
         return new Pw { mean = sum / hands * b.submissions, safe = handBuf[hands / 4] * b.submissions, hand = sum / hands, handSafe = handBuf[hands / 4], subs = b.submissions };
+    }
+    /// <summary>p1.1.2 BestHandOnly (RULES_DELTA 4.6): the stage total is the best of the stage's n hands. With the
+    /// sorted sample of hands as the hand distribution, mean = E[max of n hands] (order statistics of the empirical
+    /// distribution) and safe = the hand at quantile 0.25^(1/n), the 25th percentile of the best of n hands - the
+    /// counterparts of mean hand x n and 25th-percentile hand x n of the sum rule.</summary>
+    Pw BestHandPower(int hands, int n)
+    {
+        double sum = 0, mean = 0, previous = 0;
+        for (int i = 0; i < hands; i++)
+        {
+            double cdf = Math.Pow((i + 1) / (double)hands, n);
+            mean += handBuf[i] * (cdf - previous); previous = cdf; sum += handBuf[i];
+        }
+        int q = Math.Min(hands - 1, (int)Math.Floor(hands * Math.Pow(0.25, 1.0 / n)));
+        return new Pw { mean = mean, safe = handBuf[q], hand = sum / hands, handSafe = handBuf[hands / 4], subs = n };
     }
     /// <summary>Power() is deterministic for a given build (the hand seed is fixed per run), so results are reused
     /// within one shop visit and the following stage preview.</summary>
@@ -625,7 +639,8 @@ public sealed class Runner
     {
         var b = Build.From(s, P, true, s.hand.largeBuff, s.hand.smallBuff);
         b.subsLeft = s.stage.remainingSubmissions;   // C68 / C102 pay only on the stage's last submission
-        strong.Set(b); strong.needed = Math.Max(1, D(s.stage.target) - D(s.stage.score));
+        // p1.1.2 BestHandOnly: a hand only counts on its own, so it must reach the whole target.
+        strong.Set(b); strong.needed = Math.Max(1, D(s.stage.target) - (b.fx.bestHandOnly ? 0 : D(s.stage.score)));
         var all = s.dice.OrderBy(d => d.createdSerial).ToArray();
         int[] face = new int[12]; int locked = 0, alive = (1 << all.Length) - 1;
         for (int i = 0; i < all.Length; i++)

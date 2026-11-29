@@ -86,11 +86,14 @@ SMALL_HANDS = ("pair", "two_pair", "trips")
 SCORING_EFFECTS = ("SealOdd", "SealHigh", "SealRed", "SealAlternate", "SealHighest", "SmallHandsOnly", "NoRepeatHand", "HandHalf",
                    "ZeroLevels", "LevelsDown", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "GrowthHalf", "EnchantSilence",
                    "MultiplierHalf", "BaseAddHalf", "PipFlip")
+# BestHandOnly (B34 独木桥, second version, §4.6) acts after scoring, when the stage score is updated (§5 "计分外"): it never
+# changes the score of one hand, so it is a session rule here and frozen B34 submissions score like a plain stage.
 SESSION_EFFECTS = ("RollsDelta", "RollsFixed", "SubmissionsDelta", "CapacityDelta", "TargetPercent", "NoItems",
-                   "TollPerRoll", "DisableRandomPerHand", "ShrinkingSubmissions")
+                   "TollPerRoll", "DisableRandomPerHand", "BestHandOnly")
 RETIRED_EFFECTS = ("MustFill", "TaxPerDie", "NoReward", "GrowthFreeze", "NoStraight", "SealEven", "SealLow", "SealBlue", "SealFirst",
                    "LoseHalfGold", "HandDowngrade", "DisableLeftmost", "DisableRarity", "PipsOnly")
-NEW_EFFECTS = ("SealHighest", "TollPerRoll", "LevelsDown", "DisableRandomPerHand", "MultiplierHalf", "ShrinkingSubmissions", "BaseAddHalf", "PipFlip")
+# §7.2. ShrinkingSubmissions (the first B34 design) was deleted with the W6 redesign (§3.5 "独木桥第二版") and is not a code any more.
+NEW_EFFECTS = ("SealHighest", "TollPerRoll", "LevelsDown", "DisableRandomPerHand", "MultiplierHalf", "BestHandOnly", "BaseAddHalf", "PipFlip")
 # The new effects that live inside the pure scorer (RULES_DELTA v112 §5); the other three are session rules (functions below).
 NEW_SCORING_EFFECTS = ("SealHighest", "LevelsDown", "MultiplierHalf", "BaseAddHalf", "PipFlip")
 RETIRED_MODIFIERS = ("B01", "B03", "B04", "B07", "B08", "B14", "B15", "B18", "B23")
@@ -135,7 +138,8 @@ FIELD_NOTES = {
                                   "null 为用所有还没有的常规减益）, allRemaining}。O09 重抽即 usedModifierIds 为整局计划的 8 个。",
     "functions.handDisableCandidates": "input {controllers [{instanceId, alive}]（卡列顺序）, stageDisabledIds, active（减益生效且未解除）, ticket（NextIndex 结果，不抽时为 null）}；"
                                        "expected {candidates, ticketCount（0 表示不抽票）, handDisabledIds}。",
-    "functions.submissionDiceLimit": "input {capacity, lastSubmittedDiceCount（k）, active, requestedDice（已锁 + 待锁或提交颗数，可为 null）}；expected {limit, accepted（requestedDice 为 null 时为 null）}。",
+    "functions.stageScoreAfter": "input {before（提交前的本关得分）, hand（这一手的得分）, active（独木桥生效且未解除）}；expected {score（这次有效提交后的本关得分）}。"
+                                 "三个分数都是十进制整数串（不限位数，精确比较与相加）。",
     "functions.rollToll": "input {rollsUsed（本手已投次数）, active, amount, wallet}；expected {toll（下一次投掷的费用）, rejected, walletAfter（拒绝时不变）}。",
     "unlock": "input {state {lockedDieIds（锁定顺序）, rolled, freeUnlockUsed, unlockCardSourceId（最左的有效回心转意来源，无则 null）, keychains [{instanceId, usesRemaining}]（库存顺序）, noItems}, "
               "commands [{op:'unlock', dieId} | {op:'newHand'|'newStage', lockedDieIds, rolled, unlockCardSourceId, noItems}]}；expected {results [每条命令一项："
@@ -860,18 +864,29 @@ def hand_disable_candidates(controllers, stage_disabled, active, ticket):
             "handDisabledIds": [candidates[ticket]] if draws else []}
 
 
-def submission_dice_limit(capacity, last_count, active, requested=None):
-    """§4.6: k = 0 -> capacity; k = 1 -> 1; otherwise k - 1; never above the capacity. Not active -> capacity."""
-    require(capacity >= 1 and last_count >= 0, "capacity / last submitted count")
-    if not active or last_count == 0:
-        limit = capacity
-    elif last_count == 1:
-        limit = 1
-    else:
-        limit = min(last_count - 1, capacity)
-    if requested is not None:
-        require(1 <= requested <= capacity, "requested dice must fit the capacity (the capacity rule is not this function)")
-    return {"limit": limit, "accepted": None if requested is None else requested <= limit}
+def canonical_score(value, name):
+    """A stage or hand score: a non-negative integer written as a canonical decimal string (ASCII digits, no sign, no
+    leading zero). Python integers are unbounded, so comparison and addition are exact at any size (§4.6 "整数比较")."""
+    require(isinstance(value, str) and value != "" and all(ch in "0123456789" for ch in value) and (value == "0" or value[0] != "0"),
+            f"{name} must be a canonical non-negative decimal integer string, got {value!r}")
+    return int(value)
+
+
+def stage_score_after(before, hand, active):
+    """§4.6: after a valid submission the stage score becomes max(stage score, this hand's score) while BestHandOnly is
+    effective; otherwise (no B34, or lifted by the talisman or the scapegoat) the hand is added as usual."""
+    b, h = canonical_score(before, "before"), canonical_score(hand, "hand")
+    require(isinstance(active, bool), "active must be a boolean")
+    return {"score": str(max(b, h) if active else b + h)}
+
+
+def stage_chain(hands, active):
+    """The stage score after each of `hands` in turn, starting from 0 when the stage starts (§4.6)."""
+    score, seen = "0", []
+    for hand in hands:
+        score = stage_score_after(score, hand, active)["score"]
+        seen.append(score)
+    return seen
 
 
 def roll_toll(rolls_used, active, toll_amount, wallet):
@@ -934,7 +949,7 @@ def run_unlock(state, commands):
 FUNCTIONS = {
     "windowCandidates": lambda cfg, i: window_candidates(cfg, i["cycle"], i["usedModifierIds"]),
     "handDisableCandidates": lambda cfg, i: hand_disable_candidates(i["controllers"], i["stageDisabledIds"], i["active"], i["ticket"]),
-    "submissionDiceLimit": lambda cfg, i: submission_dice_limit(i["capacity"], i["lastSubmittedDiceCount"], i["active"], i["requestedDice"]),
+    "stageScoreAfter": lambda cfg, i: stage_score_after(i["before"], i["hand"], i["active"]),
     "rollToll": lambda cfg, i: roll_toll(i["rollsUsed"], i["active"], i["amount"], i["wallet"]),
 }
 
@@ -1476,7 +1491,7 @@ def build_new_cases(cfg):
     add("§3.2 天堑 ×2.5：有效目标 43,000,000（17,200,000×2.5），累计 21,499,999 触发绝地反击", PAIR, "C156", before="21499999", target="43000000",
         mod="B31", s="204")
     add("过路费 只在投掷时收费，冻结的提交照常计分：17×2", PAIR, mod="B12", s="34")
-    add("独木桥 只限制提交颗数，冻结的提交照常计分：17×2", PAIR, mod="B34", s="34")
+    add("独木桥 只在提交后改本关得分的更新方式（取最高一手，§4.6），冻结的提交照常计分：17×2", PAIR, mod="B34", s="34")
 
     if mismatches:
         raise ValueError("hand-computed expectations disagree with the reference scorer:\n  " + "\n  ".join(mismatches))
@@ -1488,7 +1503,9 @@ def build_new_cases(cfg):
 REQUIRED_FUNCTION_TAGS = {
     "windowCandidates": [f"空列表c{c}" for c in range(1, 9)] + ["放宽d1-c6", "第7周期d1不足", "放宽d≥2", "全部剩余", "第8周期", "O09重抽", "§2例"],
     "handDisableCandidates": ["§4.4例", "存活筛选", "本关名单排除", "候选为空", "破咒符不抽"],
-    "submissionDiceLimit": ["首手不限", "递减", "k=1", "锁定拒绝", "提交拒绝", "增加提交", "破咒符", "§4.6例"],
+    # §9 独木桥 row: first hand, higher, equal, lower, accumulate when not effective, big numbers (beyond 64 bits); plus the
+    # §4.6 example, a zero hand and the talisman / scapegoat lifting it.
+    "stageScoreAfter": ["第一手", "更高", "相等", "更低", "零分", "不生效累加", "大数", "破咒符", "§4.6例"],
     "rollToll": ["首投免费", "第2投收费", "第3投收费", "钱不够拒绝", "额外投掷收费", "遥控骰子收费", "破咒符不收费", "§4.2例"],
 }
 REQUIRED_UNLOCK_TAGS = ["3→2→1→0离开库存", "跨关保留", "徒手禁用钥匙串", "徒手不禁免费", "免费先于钥匙串", "多把先用最早", "撤回后顺序",
@@ -1500,7 +1517,7 @@ def build_functions(cfg):
     out = {name: [] for name in FUNCTIONS}
     mismatches = []
     counters = Counter()
-    prefix = {"windowCandidates": "WC", "handDisableCandidates": "HD", "submissionDiceLimit": "SL", "rollToll": "RT"}
+    prefix = {"windowCandidates": "WC", "handDisableCandidates": "HD", "stageScoreAfter": "SS", "rollToll": "RT"}
 
     def put(kind, desc, inp, want, tag=()):
         counters[kind] += 1
@@ -1575,20 +1592,35 @@ def build_functions(cfg):
         {"candidates": ["ctl_01", "ctl_02", "ctl_03"], "ticketCount": 0, "handDisabledIds": []}, "破咒符不抽")
     put("handDisableCandidates", "只有一张卡：票 0 抽到它", hd(abc(True), ticket=0), {"candidates": ["ctl_01"], "ticketCount": 1, "handDisabledIds": ["ctl_01"]})
 
-    # submissionDiceLimit (§4.6).
-    sl = lambda capacity, k, active=True, requested=None: {"capacity": capacity, "lastSubmittedDiceCount": k, "active": active, "requestedDice": requested}  # noqa: E731
-    put("submissionDiceLimit", "§4.6 例 容量 5：第一手不限，最多 5 颗", sl(5, 0), {"limit": 5, "accepted": None}, ("§4.6例", "首手不限"))
-    put("submissionDiceLimit", "§4.6 例 续：第一手交 5 颗，第二手最多 4 颗", sl(5, 5), {"limit": 4}, ("§4.6例", "递减"))
-    put("submissionDiceLimit", "§4.6 例 续：第二手交 2 颗，第三手最多 1 颗", sl(5, 2), {"limit": 1}, ("§4.6例", "递减"))
-    put("submissionDiceLimit", "上一次只交 1 颗：这一次仍可交 1 颗", sl(5, 1), {"limit": 1}, "k=1")
-    put("submissionDiceLimit", "上一次交 3 颗：最多 2 颗", sl(5, 3), {"limit": 2}, "递减")
-    put("submissionDiceLimit", "锁定时已锁 + 待锁 3 颗超过上限 2：拒绝", sl(5, 3, requested=3), {"limit": 2, "accepted": False}, "锁定拒绝")
-    put("submissionDiceLimit", "提交时 4 颗超过上限 3：拒绝", sl(5, 4, requested=4), {"limit": 3, "accepted": False}, "提交拒绝")
-    put("submissionDiceLimit", "恰为上限 3 颗：允许", sl(5, 4, requested=3), {"limit": 3, "accepted": True})
-    put("submissionDiceLimit", "增加提交带来的第 4 次提交同样遵守：上一次 1 颗，这一次 1 颗", sl(5, 1, requested=1), {"limit": 1, "accepted": True}, "增加提交")
-    put("submissionDiceLimit", "已被破咒符解除：不再限制，上限回到容量", sl(5, 2, active=False, requested=5), {"limit": 5, "accepted": True}, "破咒符")
-    put("submissionDiceLimit", "容量 3 的第一手：最多 3 颗", sl(3, 0), {"limit": 3}, "首手不限")
-    put("submissionDiceLimit", "上限不超过提交栏容量（构造：容量 4、上一次 6 颗）", sl(4, 6), {"limit": 4})
+    # stageScoreAfter (§4.6, B34 独木桥 second version). `before` is the stage score before this valid submission (0 when the
+    # stage starts), `hand` this hand's score. Big values: 2^63 = 9223372036854775808, 2^64 = 18446744073709551616.
+    ss = lambda before, hand, active=True: {"before": before, "hand": hand, "active": active}  # noqa: E731
+    put("stageScoreAfter", "§4.6 例 目标 1,000：入关时本关得分 0，第一手 400，本关得分 400", ss("0", "400"), {"score": "400"}, ("§4.6例", "第一手"))
+    put("stageScoreAfter", "§4.6 例 续：第二手 900 高于 400，本关得分 900", ss("400", "900"), {"score": "900"}, ("§4.6例", "更高"))
+    put("stageScoreAfter", "§4.6 例 续：第三手 600 低于 900，本关得分仍为 900（没有达标，提交用完后失败）", ss("900", "600"), {"score": "900"}, ("§4.6例", "更低"))
+    put("stageScoreAfter", "§4.6 例 对照：照常累加时 400 + 900 = 1,300，第三手 600 后为 1,900（会过关）", ss("1300", "600", active=False),
+        {"score": "1900"}, ("§4.6例", "不生效累加"))
+    put("stageScoreAfter", "§4.6 例 另一种：第二手 1,000，本关得分 1,000，达标，可以结束本关", ss("400", "1000"), {"score": "1000"}, ("§4.6例", "更高"))
+    put("stageScoreAfter", "相等的一手：900 与 900，本关得分仍为 900", ss("900", "900"), {"score": "900"}, "相等")
+    put("stageScoreAfter", "零分的一手不降低本关得分：400 与 0 取 400", ss("400", "0"), {"score": "400"}, ("零分", "更低"))
+    put("stageScoreAfter", "第一手 0 分：0 与 0 取 0", ss("0", "0"), {"score": "0"}, ("第一手", "零分", "相等"))
+    put("stageScoreAfter", "按数值比较、不按字符：9 与 10 取 10（逐字比较会得 9）", ss("9", "10"), {"score": "10"}, "更高")
+    put("stageScoreAfter", "不生效（不是独木桥）的第一手：0 + 34 = 34", ss("0", "34", active=False), {"score": "34"}, ("不生效累加", "第一手"))
+    put("stageScoreAfter", "不生效时零分的一手：400 + 0 = 400", ss("400", "0", active=False), {"score": "400"}, ("不生效累加", "零分"))
+    put("stageScoreAfter", "已被破咒符或替罪羊解除（解除在第一手首掷前，此时还没有提交）：第一手 0 + 400 = 400", ss("0", "400", active=False),
+        {"score": "400"}, ("破咒符", "第一手"))
+    put("stageScoreAfter", "已被破咒符解除后的第二手照常累加：400 + 900 = 1,300（不是取较大的 900）", ss("400", "900", active=False),
+        {"score": "1300"}, ("破咒符", "不生效累加"))
+    put("stageScoreAfter", "大数：2^63 − 1 与 2^63 取 2^63", ss("9223372036854775807", "9223372036854775808"), {"score": "9223372036854775808"}, ("大数", "更高"))
+    put("stageScoreAfter", "大数：2^64 与 2^64 − 1 取 2^64", ss("18446744073709551616", "18446744073709551615"), {"score": "18446744073709551616"}, ("大数", "更低"))
+    put("stageScoreAfter", "大数、位数不同：20 位的 10^20 − 1 与 21 位的 10^20 取 10^20（逐字比较会得前者）",
+        ss("99999999999999999999", "100000000000000000000"), {"score": "100000000000000000000"}, ("大数", "更高"))
+    put("stageScoreAfter", "大数相等：2^64 与 2^64 取 2^64", ss("18446744073709551616", "18446744073709551616"), {"score": "18446744073709551616"}, ("大数", "相等"))
+    put("stageScoreAfter", "大数的第一手：0 与 2^63 取 2^63", ss("0", "9223372036854775808"), {"score": "9223372036854775808"}, ("大数", "第一手"))
+    put("stageScoreAfter", "大数不生效累加：(2^63 − 1) + (2^63 − 1) = 2^64 − 2", ss("9223372036854775807", "9223372036854775807", active=False),
+        {"score": "18446744073709551614"}, ("大数", "不生效累加"))
+    put("stageScoreAfter", "大数不生效累加越过 2^64：(2^64 − 1) + 1 = 2^64", ss("18446744073709551615", "1", active=False),
+        {"score": "18446744073709551616"}, ("大数", "不生效累加"))
 
     # rollToll (§4.2).
     rt = lambda used, wallet, active=True: {"rollsUsed": used, "active": active, "amount": 2, "wallet": wallet}  # noqa: E731
@@ -1827,7 +1859,7 @@ SPEC_MODIFIERS = {
     "B33": (8, 8, 4, ["SubmissionsDelta"], -2), "B36": (8, 8, 4, ["NoRed", "NoBlue"], None), "B38": (8, 8, 4, ["SealAlternate", "HandHalf"], None),
     "B11": (2, 7, 2, ["TargetPercent"], 160), "B31": (8, 8, 4, ["TargetPercent"], 250), "B32": (8, 8, 4, ["RollsFixed"], 2),
     "B05": (1, 2, 1, ["SealHighest"], None), "B12": (2, 4, 2, ["TollPerRoll"], 2), "B24": (3, 5, 2, ["LevelsDown"], 3),
-    "B25": (2, 5, 2, ["DisableRandomPerHand"], 1), "B29": (4, 7, 3, ["MultiplierHalf"], None), "B34": (8, 8, 4, ["ShrinkingSubmissions"], None),
+    "B25": (2, 5, 2, ["DisableRandomPerHand"], 1), "B29": (4, 7, 3, ["MultiplierHalf"], None), "B34": (8, 8, 4, ["BestHandOnly"], None),
     "B35": (8, 8, 4, ["GrowthHalf", "LevelsDown"], 3), "B37": (8, 8, 4, ["EnchantSilence", "DisableRandomPerHand"], 1),
     "B39": (8, 8, 4, ["BaseAddHalf"], None), "B40": (2, 2, 2, ["PipFlip"], None),
 }
@@ -1964,7 +1996,10 @@ def check_spec_examples(cfg):
         ("§4.3 5 级 → 2，2 级 → 0", [level_after(5, 3), level_after(2, 3)], [2, 0]),
         ("§4.5 ×3、×2.5、×2.25、×0.5", [halve_factor(Fraction(3)), halve_factor(Fraction(5, 2)), halve_factor(Fraction(3, 2) ** 2), halve_factor(Fraction(1, 2))],
          [Fraction(2), Fraction(7, 4), Fraction(13, 8), Fraction(1, 2)]),
-        ("§4.6 容量 5：5、4、1", [submission_dice_limit(5, k, True)["limit"] for k in (0, 5, 2)], [5, 4, 1]),
+        ("§4.6 目标 1,000，三手 400、900、600：400、900、900，没有达标", stage_chain(["400", "900", "600"], True), ["400", "900", "900"]),
+        ("§4.6 照常累加是 1,900，会过关", (stage_chain(["400", "900", "600"], False)[-1], int(stage_chain(["400", "900", "600"], False)[-1]) >= 1000), ("1900", True)),
+        ("§4.6 若第二手 1,000：本关得分 1,000，达标", (stage_chain(["400", "1000"], True), int(stage_chain(["400", "1000"], True)[-1]) >= 1000), (["400", "1000"], True)),
+        ("§4.6 三手 400、900、600 没有达标", any(int(s) >= 1000 for s in stage_chain(["400", "900", "600"], True)), False),
         ("§4.7 (4+7+4)×3、20→10、15→7", [(4 + halve_add(15) + halve_add(9)) * 3, halve_add(20), halve_add(15)], [45, 10, 7]),
         ("§4.8 1、1、6、2", [flip_pip(x) for x in (1, 1, 6, 2)], [6, 6, 1, 5]),
         ("§6 厚墙要求 5 的倍数", [t for t in range(1, 41) if (t * 160) % 100 == 0 and (t * 160 // 100) % 2 == 0], list(range(5, 41, 5))),

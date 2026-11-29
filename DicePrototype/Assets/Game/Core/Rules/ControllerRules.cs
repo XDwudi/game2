@@ -157,12 +157,12 @@ namespace DiceCraft.Core
             }
             return unused;
         }
-        /// <summary>v1.1.2 (RULES_DELTA 4.6): the most dice a submission may hold. Without ShrinkingSubmissions, or before
-        /// the first valid submission of the stage (last = 0), the capacity; after one die, 1; otherwise last - 1.</summary>
-        public static int SubmissionDiceLimit(int capacity, int lastSubmittedDiceCount, bool shrinking)
+        /// <summary>v1.1.2 (RULES_DELTA 4.6, B34 second version): the stage score after a valid submission. Normally the
+        /// sum; under BestHandOnly the larger of the stage score so far and this hand's score (exact integer comparison).</summary>
+        public static string StageScoreAfter(string stageScoreBefore, string handScore, bool bestHandOnly)
         {
-            if (capacity < 1 || lastSubmittedDiceCount < 0) throw new ArgumentOutOfRangeException();
-            return !shrinking || lastSubmittedDiceCount == 0 ? capacity : Math.Min(capacity, Math.Max(1, lastSubmittedDiceCount - 1));
+            if (!bestHandOnly) return ExactScoreMath.Add(stageScoreBefore, handScore);
+            return ExactScoreMath.Compare(handScore, stageScoreBefore) > 0 ? ExactScoreMath.Add("0", handScore) : ExactScoreMath.Add("0", stageScoreBefore);
         }
         /// <summary>v1.1.2 (RULES_DELTA 4.2): the gold the next roll of a hand costs: 0 for its first roll or without
         /// TollPerRoll, otherwise the modifier's amount. A wallet below it refuses the roll.</summary>

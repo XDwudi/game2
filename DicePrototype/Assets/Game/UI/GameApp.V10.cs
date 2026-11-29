@@ -50,9 +50,6 @@ namespace DiceCraft
             UiKit.Outline(main,"SealedSlot10_"+index,x+3,y+3,w-6,h-6,UiKit.Danger,2);
             var tag=UiKit.Text(main,"SealedTag10_"+index,"封印",x+6,y+h-30,64,26,15,UiKit.Danger);tag.fontStyle=FontStyles.Bold;tag.textWrappingMode=TextWrappingModes.NoWrap;
         }
-        /// <summary>v1.1.2 (RULES_DELTA 4.6): more dice are locked than this submission may hold (the session refuses the
-        /// submission with ShrinkingRefused). B01 MustFill, which this used to answer, was retired (RULES_DELTA 3.5).</summary>
-        private bool MustFillBlocked10 => InStageView10&&ViewState.hand.orderedLockedIds.Count>ViewSubmissionLimit112;
         // ---------------------------------------------------------------- in-stage boss readout
         private void DrawModifierChip10(Transform panel,float width)
         {

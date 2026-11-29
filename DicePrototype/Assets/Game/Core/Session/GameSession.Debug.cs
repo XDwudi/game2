@@ -104,13 +104,10 @@ namespace DiceCraft.Core
                 qualified = ExactScoreMath.Compare(draft.score, draft.target) >= 0,
                 // v1.1.1: a scene builds a stage in progress, so it may say that the record was already beaten in it.
                 // Star pips come with the scene's controllers as given (1-6, or 0 = no value); applying a scene never draws.
-                handRecordBroken = draft.handRecordBroken,
-                // v1.1.2: the dice of the scene's last valid submission (ShrinkingSubmissions); 0 = none yet.
-                lastSubmittedDiceCount = draft.lastSubmittedDiceCount
+                handRecordBroken = draft.handRecordBroken
             };
             ValidateBindings(s);
             foreach (var die in s.dice.Where(d => d.lifetime == "stage_temporary")) die.createdStageId = stage.stageId;
-            Check(draft.lastSubmittedDiceCount >= 0 && draft.lastSubmittedDiceCount <= cfg.debug.maxSubmitCapacity, "调试场景的上一次提交颗数无效。");
             Check((draft.handDisabledControllerIds ?? new List<string>()).All(id => s.controllers.Any(c => c.instanceId == id)), "调试场景的本手失效卡牌不在装备中。");
             StartHand(s, (draft.handDisabledControllerIds ?? new List<string>()).Distinct(StringComparer.Ordinal).ToArray());
             if (draft.rollsRemaining >= 0) s.hand.rollsRemaining = draft.rollsRemaining;

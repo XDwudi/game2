@@ -349,57 +349,51 @@ namespace DiceCraft.Tests
             }
         }
 
-        // ================================================================== U6: the submission limit
-        /// <summary>U6: under 独木桥 after a submission of four dice, "本次最多 3 颗" stands on the submission tray's rim, whole
-        /// and over no slot, in every style at both text sizes; four selected dice cannot be locked (the hint and the button say
-        /// so) and the session refuses the lock in its own words; without a limit there is no tab.</summary>
-        [UnityTest,Timeout(900000)] public IEnumerator PLAY_V112_U6_TheSubmissionLimitStandsBesideTheTray()
+        // ================================================================== U6: only the best hand counts (B34, second version)
+        /// <summary>U6 (RULES_DELTA 4.6 and 8, 独木桥 second version): under 独木桥 the top bar's score frame says
+        /// "本关只算最高一手" after the target, whole and clear of the score and the target, in every style at both text sizes
+        /// (shortened to 只算最高一手 / 最高一手 only where the full note does not fit); its hover gives the modifier's short text;
+        /// the stage panel asks for the target from one hand ("一手要打到" and the target) and the empty formula row reads
+        /// "本关最高一手". A plain boss stage shows none of it.</summary>
+        [UnityTest,Timeout(900000)] public IEnumerator PLAY_V112_U6_TheBestHandRuleIsNamedWhereTheStageScoreShows()
         {
             var failures=new List<string>();var report=new List<string>();
             yield return WithStyles22(()=>Run());
-            V112Fail(failures,report,"u6-limit");
+            V112Fail(failures,report,"u6-best-hand");
 
             IEnumerator Run()
             {
                 StartRun("112006");
-                string refused=string.Format(GameSession.ShrinkingRefused,3);
+                var notes=new[]{GameApp.BestHandNote112,"只算最高一手","最高一手"};
                 foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
                 {
                     app.ApplyTheme11(theme);W11TextScale(font);string scope=theme+"-"+font;
-                    var scene=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,true);scene.lastSubmittedDiceCount=4;scene.submissionOrdinal=1;
+                    var scene=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);scene.score="1200";
                     W11Apply(scene);yield return W11Settle();
-                    Assert.That(app.Session.MaxDiceThisSubmission,Is.EqualTo(3));
-                    var tab=FindActive<RectTransform>("SubmissionLimitTab112");var label=V112Child(tab,"SubmissionLimit112");
-                    if(label==null||label.text!="本次最多 3 颗"){failures.Add(scope+": the tab reads '"+label?.text+"'");continue;}
-                    V112Visible(label,V112Inside(tab),scope+" tab",failures);
-                    var tabRect=V06ScreenRect(tab);
-                    foreach(var slot in Enumerable.Range(0,5).Select(i=>"Slot"+i).Where(HasActive))
-                        if(W13Overlap(tabRect,V06ScreenRect(FindActive<RectTransform>(slot))))failures.Add(scope+": the tab "+tabRect+" lies over "+slot);
-                    if(tabRect.xMin<0||tabRect.xMax>Screen.width||tabRect.yMin<0||tabRect.yMax>Screen.height)failures.Add(scope+": the tab leaves the screen");
-                    report.Add(scope+": tab "+tabRect);
-                    foreach(var die in app.Session.State.dice.Take(4))app.Session.TogglePending(die.dieId);
-                    app.Refresh();yield return W11Settle();
-                    var confirm=Button("Confirm");
-                    if(confirm.interactable)failures.Add(scope+": four dice can be locked");
-                    string confirmText=V112Child(confirm.transform,"Label")?.text;
-                    if(confirmText!="最多锁 3 颗")failures.Add(scope+": the lock button reads '"+confirmText+"'");
-                    var hint=FindActive<TextMeshProUGUI>("ActionReason");
-                    if(!hint.text.Replace("\n","").StartsWith(refused,StringComparison.Ordinal))failures.Add(scope+": the hint reads '"+hint.text+"'");
-                    V112Visible(hint,V112Inside(FindActive<RectTransform>("ActionReasonUnderlay")),scope+" hint",failures);
-                    if(theme=="default"||theme=="deco")yield return V112Shot("u6-limit-"+theme+"-"+font);
-                    if(theme=="default"&&font==100)
-                    {
-                        var result=app.Send(new SessionCommand{kind=CommandKind.ConfirmLocks});
-                        if(result.accepted||V112Notice!=refused)failures.Add("the session's refusal reads '"+V112Notice+"' (accepted "+result.accepted+")");
-                    }
-                    app.Session.ClearPending();
+                    var frame=FindActive<RectTransform>("StageScoreFrame");var note=V112Child(frame,"BestHandNote112");
+                    if(note==null||!notes.Contains(note.text)){failures.Add(scope+": the score frame's note reads '"+note?.text+"'");continue;}
+                    if(font==100&&note.text!=GameApp.BestHandNote112)failures.Add(scope+": the note is shortened to '"+note.text+"' at 100 %");
+                    V112Visible(note,V112Inside(frame),scope+" note",failures);
+                    V112Visible(V112Child(frame,"StageScore"),V112Inside(frame),scope+" score",failures);
+                    V112Visible(V112Child(frame,"Target"),V112Inside(frame),scope+" target",failures);
+                    report.Add(scope+": '"+note.text+"' "+V06ScreenRect(note.rectTransform));
+                    var label=FindActive<TextMeshProUGUI>("GoalGapLabel11");var gap=FindActive<TextMeshProUGUI>("GoalGap11");
+                    string target=V112Child(frame,"Target").text.Substring(2);
+                    if(label==null||label.text!="一手要打到")failures.Add(scope+": the stage panel says '"+label?.text+"'");
+                    if(gap==null||gap.text!=target)failures.Add(scope+": the stage panel asks for '"+gap?.text+"', expected the target '"+target+"'");
+                    var caption=FindActive<TextMeshProUGUI>("FormulaCaptionText11");
+                    if(caption==null||!caption.text.StartsWith("本关最高一手 ",StringComparison.Ordinal))failures.Add(scope+": the formula row reads '"+caption?.text+"'");
+                    if(theme=="default"||theme=="deco")yield return V112Shot("u6-best-hand-"+theme+"-"+font);
                 }
                 W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
-                var free=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,true);W11Apply(free);yield return W11Settle();
-                if(HasActive("SubmissionLimitTab112"))failures.Add("the first submission under 独木桥 shows a limit");
+                var best=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);best.score="1200";W11Apply(best);yield return W11Settle();
+                yield return V112Hover(FindActive<RectTransform>("BestHandHover112"),"不累加","note hover",failures);
+                var plain=V112Scene("B12",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);plain.score="1200";W11Apply(plain);yield return W11Settle();
+                if(HasActive("BestHandNote112"))failures.Add("a plain boss stage shows the best-hand note");
+                if(FindActive<TextMeshProUGUI>("GoalGapLabel11")?.text!="离目标还差")failures.Add("a plain boss stage's panel says '"+FindActive<TextMeshProUGUI>("GoalGapLabel11")?.text+"'");
+                if(FindActive<TextMeshProUGUI>("FormulaCaptionText11")?.text.StartsWith("本关累计 ",StringComparison.Ordinal)!=true)failures.Add("a plain boss stage's formula row reads '"+FindActive<TextMeshProUGUI>("FormulaCaptionText11")?.text+"'");
             }
         }
-
         // ================================================================== U7: levels read lower
         /// <summary>U7: under 削级 the handbook writes "本关按 x 级计算" beside the hand and colour rows that score lower, clear of
         /// the row's other texts, and not beside a row at level 0; the score breakdown's hand step says it once; 打回原形 writes

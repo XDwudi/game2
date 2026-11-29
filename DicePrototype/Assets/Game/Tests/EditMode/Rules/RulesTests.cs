@@ -62,9 +62,9 @@ namespace DiceCraft.Core.Tests
         // meaning. In `cases`: "bindings" (a mimic copies its right neighbour), a binding without a target, the card ids
         // of an additive entry that has no card behind it (colour, gold face), and derivedFrom.origin of a carried
         // p1.1.1 input that had no older source (the p1.1.1 new and matrix cases). In `functions`: relaxDistance when the
-        // window test falls back to every unused regular modifier, the ticket of a hand that draws none, requestedDice and
-        // accepted of a limit asked without a count. In `unlock`: no free-unlock card, the source of a refused command or
-        // of a new hand, and the use counts of the free unlock. Every null token of the raw text must be one of those.
+        // window test falls back to every unused regular modifier and the ticket of a hand that draws none (the
+        // stageScoreAfter vectors have no null). In `unlock`: no free-unlock card, the source of a refused command or of a
+        // new hand, and the use counts of the free unlock. Every null token of the raw text must be one of those.
         [Test]
         public void GoldenJson_AllOriginalNullTokensAreAccountedFor()
         {
@@ -100,7 +100,6 @@ namespace DiceCraft.Core.Tests
                 int allowed = 0; var i = vector.input; var e = vector.expected;
                 if (vector.kind == "windowCandidates" && e["relaxDistance"] == null) { allowed++; Assert.That(V112Golden.Flag(e, "allRemaining"), Is.True, vector.id); }
                 if (vector.kind == "handDisableCandidates" && i["ticket"] == null) { allowed++; Assert.That(V112Golden.Num(e, "ticketCount"), Is.Zero, vector.id); }
-                if (vector.kind == "submissionDiceLimit" && i["requestedDice"] == null) { allowed += 2; Assert.That(e["accepted"], Is.Null, vector.id); }
                 Assert.That(CountNulls(i) + CountNulls(e), Is.EqualTo(allowed), vector.id + " has a null outside the documented places");
                 functionNulls += allowed;
             }

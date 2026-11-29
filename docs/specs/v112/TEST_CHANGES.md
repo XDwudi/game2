@@ -186,3 +186,78 @@ U3（失效预告与调序提示删除）由上表 `V10PlayModeTests` 与 `V24Sc
 | --- | --- |
 | `V112SessionTests.V112_TheTalismanKeepsTheStageBudgetsOfACardDisabledForTheHand` | 新增：复核 D1。缴械第一手抽中增加提交（+1 格）或多交一手（+1 次）后用破咒符，提交栏仍为 6、提交次数仍为 4（旧代码给 7 和 5）。把修正改回旧代码时本条失败 |
 | `V112SessionTests.V112_TheSettlementQuoteCountsTheCardDisabledForTheHandLikeTheSettlement` | 新增：复核 D2。达标后下一手抽中赏金猎人，“现在结束”的报价与实际结算都给首领赏金 4。把修正改回旧代码时本条失败 |
+
+## 独木桥第二版：黄金样例（2026-11-29）
+
+理由：B34 独木桥重新设计，`ShrinkingSubmissions`（每次提交颗数少于上一次）删除，改为 `BestHandOnly`（每次有效提交后本关得分取 `max(本关得分, 这一手的得分)`）。依据 RULES_DELTA §3.3、§3.5 末段、§4.6（第二版）、§9；用户 2026-11-29 决定“Redesign it again”（重新设计）。样例由独立生成器 `tools/v112_golden.py` 按 §4.6 重写后重生成；备注见 [W4B_NOTES](W4B_NOTES.md) 第 9 节。会话测试的改动不在本节（另由协调者登记）。
+
+### 退役（规则已删除）
+
+| 测试 / 样例 | 条数 | 理由 |
+| --- | --- | --- |
+| `V112GoldenTests.GoldenV112_RuleFunctionMatchesTheIndependentReference` 的 `GOLD112-FN-SL-01`…`SL-12`（`functions.submissionDiceLimit`） | 12 | `ShrinkingSubmissions` 与 `ControllerRules.SubmissionDiceLimit` 删除 |
+| `tests/test_v112_golden.py::test_section_4_6_shrinking_submissions_example` | 1 | 同上；由下面的 `test_section_4_6_best_hand_only_example` 取代 |
+
+### 新增
+
+| 测试 / 样例 | 条数 | 内容 |
+| --- | --- | --- |
+| `V112GoldenTests.GoldenV112_RuleFunctionMatchesTheIndependentReference` 的 `GOLD112-FN-SS-01`…`SS-20`（`functions.stageScoreAfter`） | 20 | 喂给 `ControllerRules.StageScoreAfter(before, hand, active)`，比较 `score`。§4.6 例（400、900、600 → 400、900、900；对照的累加 1,900；第二手 1,000 达标）、第一手、更高、相等、更低、零分、按数值不按字符（9 与 10）、不生效时累加、破咒符解除后累加、超过 64 位的比较与相加（2^63、2^64、10^20） |
+| `tests/test_v112_golden.py::test_section_4_6_best_hand_only_example` | 1 | §4.6 例逐手断言、相等 / 零分 / 大数 / 解除后累加、非规范输入被拒绝、每条 `SS-` 样例的期望等于 `max` 或和 |
+| `tests/test_v112_golden.py::test_b34_is_a_session_effect_and_scores_like_a_plain_stage` | 1 | B34 的效果是 `BestHandOnly`、属于会话效果、白名单里没有 `ShrinkingSubmissions`；B34 的计分样例去掉减益后期望不变 |
+
+### 改写（名字不变）
+
+| 测试 | 改动 |
+| --- | --- |
+| `V112GoldenTests.GoldenV112_FileIsTheP112SetWith2215UniqueCases` | 函数样例种类 `submissionDiceLimit` → `stageScoreAfter`；函数样例总数下限 53 → 62（21 + 9 + 20 + 12）。计分样例数不变 |
+| `V112GoldenTests.GoldenV112_RuleFunctionVectorsHaveUniqueIdsAndTheDocumentedFields` | 前缀 `SL-` → `SS-`，下限 12 → 20；新增：三个分数是规范十进制串（不是 JSON 数字）、至少一条超过 64 位 |
+| `V112GoldenTests.GoldenV112_RuleFunctionComparisonNoticesAChangedValueInEveryComparedField` | 只随种类表变化（`stageScoreAfter` 比较 1 个字段 `score`） |
+| `RulesTests.GoldenJson_AllOriginalNullTokensAreAccountedFor` | 删 `submissionDiceLimit` 的 null 许可（`requestedDice`、`accepted`）；`stageScoreAfter` 不含 null |
+| `tests/test_v112_golden.py` 的 `test_hand_checks_fail_when_the_rules_are_wrong`、`test_coverage_check_notices_a_missing_case`、`test_config_contract_is_enforced` | 加：按字符比较或不生效也取较大者时手算核对报错；去掉“大数”样例时覆盖检查报缺；B34 配回 `ShrinkingSubmissions` 时配置检查报错 |
+| 计分样例 `Y090`（`GOLD112-Y090`） | 只改说明（“只限制提交颗数” → “只在提交后改本关得分的更新方式”），输入与期望不变 |
+
+### 条数
+
+| 宿主 | 之前 | 之后 |
+| --- | --- | --- |
+| 规则 `RulesNUnitValidation` | 没有基线实测：改动前的工作树里 `Core` 已删除 `SubmissionDiceLimit`，旧对拍编译不过；4,096 − 20 + 12 = 4,088 只是推算 | 4,096，失败 0（2026-11-29 实测） |
+| Python `tests.test_v112_golden` | 23 条（改动前没有运行；同一时刻生成器 `verify` 实测在配置检查处停下：“effect codes outside the whitelist: ['BestHandOnly']”“B34 effects ['BestHandOnly'], rules text ['ShrinkingSubmissions']”） | 24，失败 0（实测） |
+
+## 独木桥第二版：会话层与界面（2026-11-29，主实施者）
+
+用户 2026-11-29 对独木桥选择“Redesign it again”。第一版（`ShrinkingSubmissions`：每次提交比上一次少一颗）实测终局损失 94%，删除；第二版 `BestHandOnly`：本关得分取单手最高分（RULES_DELTA §4.6）。
+
+### 退役（规则已删除）
+
+| 测试 | 理由 |
+| --- | --- |
+| `V112SessionTests.V112_EachSubmissionMustHoldFewerDiceThanTheLastUntilOneIsLeft` | 提交颗数上限、`ShrinkingRefused`、`MaxDiceThisSubmission` 删除；由下面两条取代 |
+| `V112SessionTests.V112_TheTalismanLiftsTheShrinkingLimitAndAPlainStageNeverHasOne` | 同上 |
+| `PLAY_V112_U6_TheSubmissionLimitStandsBesideTheTray` | “本次最多 n 颗”标签删除；由 `PLAY_V112_U6_TheBestHandRuleIsNamedWhereTheStageScoreShows` 取代 |
+
+### 改名并改写
+
+| 旧名 | 新名 | 改动 |
+| --- | --- | --- |
+| `V112_ADebugSceneCarriesTheHandListAndTheLastSubmissionWithoutDrawing` | `V112_ADebugSceneCarriesTheHandListWithoutDrawing` | 去掉 `lastSubmittedDiceCount`；改为：独木桥场景从场景的本关得分 50,000 开始，交一手较低的分（断言 0 < 这一手 < 50,000），本关得分仍是 50,000 |
+| `V112_ValidationRejectsAHandListOrALastCountThatCannotHappen` | `V112_ValidationRejectsAHandListThatCannotHappen` | 去掉上一次提交颗数的三条拒绝；加“正式局本关失效名单非空”的拒绝 |
+
+### 新增
+
+| 测试 | 内容 |
+| --- | --- |
+| `V112_TheStageKeepsOnlyItsBestSingleHand` | 一颗红 4（0 < x < 1,620）→ 本关 x；五颗红 4 → 1,620（不是 x + 1,620）；再一颗红 4 → 仍是 1,620 |
+| `V112_OnlyOneHandAtTheTargetClearsAndTheTalismanBringsBackTheSum` | 目标 2,000：两手 1,620 本关仍是 1,620、未达标；首掷前用破咒符时同样两手累加到 3,240、达标；普通关两手 3,240 |
+| `V112_ValidationRejectsABestHandStageScoreAboveTheRunRecord` | 正式局终局首领独木桥：本关得分 = 本局最高单手 + 1 时读档被拒，原状态可读 |
+| `PLAY_V112_U6_TheBestHandRuleIsNamedWhereTheStageScoreShows` | 六套主题 × 100%/150%：得分框里“本关只算最高一手”（100% 不缩写）完整可见、不压得分与目标；关卡面板“一手要打到”加目标；公式行“本关最高一手”；悬停给短句；普通首领关三处都是原文字。**还没有在 Unity 里跑** |
+
+### 变异检查（会话宿主，2026-11-29 实测）
+
+| 变异 | 失败 |
+| --- | --- |
+| `Submit` 总是累加 | 上面 3 条会话测试（场景、最高一手、只有一手达标） |
+| `StageScoreAfter` 总是取较大者 | 22 条（其中 `V112_OnlyOneHandAtTheTargetClearsAndTheTalismanBringsBackTheSum` 与 21 条旧版测试） |
+| 删去独木桥得分上限校验 | `V112_ValidationRejectsABestHandStageScoreAboveTheRunRecord` |
+
+条数：退役 2、新增 3、改名改写 2，净增 1 条。改动后会话宿主 636 条全部通过、表现宿主 2,477 条全部通过（2026-11-29 实测；改动前没有单独跑条数基线）。

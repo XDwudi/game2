@@ -82,7 +82,9 @@ namespace DiceCraft
                 UiKit.Outline(reasonTag, "PrintedTag", 0, 0, 220, tagH, UiKit.Danger, 2);
                 UiKit.Text(reasonTag, "Label", tag, 4, 0, 212, tagH, 21, CueOn11(paper, UiKit.Danger), TextAlignmentOptions.Center);
                 var delta = BigInteger.Max(0, ExactScoreMath.Parse(ViewState.stage.target) - ExactScoreMath.Parse(ViewState.stage.score));
-                message = UiKit.Text(paper, "EndMessage", reason + "\n距离本关目标还差 " + CompactScore(delta.ToString()) + " 分。",
+                // v1.1.2 (RULES_DELTA 4.6): under 独木桥 the stage score was the best single hand.
+                bool bestHand = !ViewState.stage.modifierNullified && ControllerRules.ModifierHas(Config, ViewState.stage.modifierId, "BestHandOnly");
+                message = UiKit.Text(paper, "EndMessage", reason + (bestHand ? "\n最高的一手离本关目标还差 " : "\n距离本关目标还差 ") + CompactScore(delta.ToString()) + " 分。",
                     276, 136, 1052, large ? 118 : 96, 26, ink);
                 int index = ViewState.stage.stageIndex;
                 UiKit.Text(paper, "EndWhere15", $"第 {index + 1} 关 · 第 {Config.stages[index].chapter} 章 · {StageKindLabel10(index, ViewState.stage.risk)}",

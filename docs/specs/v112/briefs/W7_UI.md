@@ -7,7 +7,7 @@
 - 规则规格：`docs/specs/v112/RULES_DELTA.md`（重点 §3 减益清单、§4 新效果、§7.3 快照与回执、§8 玩家界面）。
 - 配置：`DicePrototype/Assets/Game/Data/P0Config.json`（p1.1.2）。每个减益新增 `hint`（应对文字）、`maxCycle`；`tier` 只是显示档位。
 - 会话层已经提供（只读，**不要改** `Core/`）：
-  - `GameSession.MaxDiceThisSubmission`、`SubmissionDiceLimitIn(RunState)`：本次最多可提交几颗（独木桥）。
+  - ~~`GameSession.MaxDiceThisSubmission`、`SubmissionDiceLimitIn(RunState)`~~：独木桥第一版的报价，2026-11-29 随第一版删除（见 U6）。
   - `GameSession.NextRollToll`、`RollTollIn(RunState)`：下一次投掷的过路费（0 或 2）。
   - `GameSession.TollRefused`、`GameSession.ShrinkingRefused`：两条拒绝文字（`string.Format(…, n)`）。
   - `RunState.hand.disabledControllerIds`：本手失效的卡（缴械、万籁俱寂）。本关失效名单 `stage.disabledControllerIds` 在正式局里恒为空。
@@ -24,7 +24,7 @@
 | U3 | 按位置失效的预告与调序提示 | 不再有按位置失效的减益：`DisabledNext10`（“首领关将失效”）恒为假并删去相关文字；删去 `GameApp.V10.cs` 约 127 行与 340 行“调整顺序也许能避开”“拖动调整顺序”一类的失效提示，以及 `GameApp.Controllers.cs` 里“首领关开始后将失效（可拖动调序……）”。祭坛的提示不动 |
 | U4 | 效果提示（`GameApp.V10.cs` 约 386 行的效果文字） | `ControllerDisabledForHand` →“首领减益：”+卡名+“ 本手失效”；`RollTolled` →“过路费：−2 金币”（金额用 `oldValue − newValue`）。帮助条目“失效的卡牌”（约 426 行）改成“首领减益可以让一张卡牌本手失效：没有技能、附魔不触发，也不能被百变模仿复制；仍然占栏位，仍然计入控制欲和草根逆袭的张数。下一手重新抽。” |
 | U5 | 投掷按钮 | `NextRollToll > 0` 时按钮上加副标“−2 金”（金额读报价）；钱包少于报价时按钮不可用，悬停或点击给出 `GameSession.TollRefused` 的文字 |
-| U6 | 提交栏 | `MaxDiceThisSubmission < 提交栏容量` 时，在提交栏旁显示“本次最多 n 颗”（n 读报价）；超出时锁定或提交被拒，显示会话的拒绝文字（沿用现有的错误提示） |
+| U6 | 顶栏得分框、关卡面板、公式行 | **2026-11-29 改（独木桥第二版 `BestHandOnly`，用户决定“重新设计”）**：原“本次最多 n 颗”提交栏标签删除。现按 RULES_DELTA §8：得分框在目标后写“本关只算最高一手”（放不下依次缩短，悬停给短句）；关卡面板“一手要打到”加目标；公式行空着时“本关最高一手 x”；失败页与绝地反击状态行同步改字。主实现者直接改（不是 W7 代理），测试 `PLAY_V112_U6_TheBestHandRuleIsNamedWhereTheStageScoreShows` |
 | U7 | 牌型表与得分明细 | 削级（`LevelsDown`）、返璞归真生效时，牌型表里实际等级与计分等级不同的行旁边注明“本关按 x 级计算”（x = max(0, 等级 − amount)）；打回原形（`ZeroLevels`）同理写“本关按 0 级计算”。得分明细的牌型步骤也注明一次 |
 | U8 | 得分明细 | `note` 等于当前减益编号的步骤，在数值后加“（减半）” |
 | U9 | 骰子 | 乾坤颠倒生效时，骰盘、提交栏里的每颗已掷骰子显示一个小角标“按 x 计”（x = 7 − 朝上点数）；提交预览的点数用 `effectivePips` |

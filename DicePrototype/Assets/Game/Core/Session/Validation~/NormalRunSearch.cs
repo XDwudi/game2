@@ -173,11 +173,10 @@ public static class NormalRunSearch
     {
         var free=s.dice.Where(d=>!locked.Contains(d.dieId)).Select(d=>d.dieId).ToArray();
         var best=new Choice{order=locked,score=-1};
-        int limit=session.MaxDiceThisSubmission; // p1.1.2 B34: fewer dice than the last submission (B01 MustFill was retired)
         for(int mask=0;mask<(1<<free.Length);mask++)
         {
             var ids=locked.Concat(free.Where((id,i)=>(mask&(1<<i))!=0)).ToArray();
-            if(ids.Length==0||ids.Length>s.stage.capacity||ids.Length>limit)continue;
+            if(ids.Length==0||ids.Length>s.stage.capacity)continue;
             // Only positional score modifiers require extra ordering candidates.
             var orders=new List<string[]>{ids};
             if(Has(s,"C03"))for(int i=1;i<ids.Length;i++){var ordered=(string[])ids.Clone();var a=ordered[0];ordered[0]=ordered[i];ordered[i]=a;orders.Add(ordered);}
