@@ -292,10 +292,11 @@ namespace DiceCraft.Tests
         // re-implements section 9.1 from the rule text (listed in docs/specs/v111/W3B2_NOTES.md). The cycle-1 vectors are
         // in V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors; these are the same four seeds in cycle 3,
         // where the guarantee card draws a ticket too.
-        [TestCase(1u, "C84:slotless,C28:none,C70:base10,C133:none")]
-        [TestCase(0u, "C123:none,C127:none,C89:mult2,C49:none")]
-        [TestCase(20261030u, "C141:mult2,C71:mult2,C35:none,C114:roll1")]
-        [TestCase(4294967295u, "C49:none,C26:none,C104:base10,C156:base10")]
+        // p1.1.3: GoldenScoresV113.json SH-05 to SH-08 (tools/v113_golden.py, the p1.1.3 pool).
+        [TestCase(1u, "C39:slotless,C111:slotless,C135:base10,C83:submit1")]
+        [TestCase(0u, "C135:none,C137:none,C01:mult2,C114:slotless")]
+        [TestCase(20261030u, "C137:mult2,C135:mult2,C129:none,C54:mult2")]
+        [TestCase(4294967295u, "C126:none,C57:none,C156:base10,C35:none")]
         public void V111_CycleThreeShelfMatchesTheIndependentReferenceVectors(uint seed, string expected)
         {
             var s = SettledAt(6, x => x.shopRngState = new GameRng(seed ^ 0xC8013EA4u).State); Do(s, CommandKind.Continue);

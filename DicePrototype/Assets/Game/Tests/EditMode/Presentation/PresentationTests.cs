@@ -35,15 +35,15 @@ namespace DiceCraft.Presentation.Tests
         public static IEnumerable GoldenReceipts()
         {
             // p1.1.2 (W4b): the same 160 inputs, now the carried L08- inputs of GoldenScoresV112.json (scores rescored for p1.1.2).
-            foreach (var item in V112Golden.Carried("L08-"))
+            foreach (var item in V113Golden.Carried("L08-"))
                 yield return new TestCaseData(item.id).SetName("ART07_RECEIPT_" + item.originId);
         }
         [TestCaseSource(nameof(GoldenReceipts))]
         public void AllFrozenGoldenReceiptsAdaptWithoutMutationOrBudgetOverflow(string id)
         {
-            var example = V112Golden.Case(id);
-            var snap = V112Golden.Snapshot(example, cfg); string original = JsonUtility.ToJson(snap); var receipt = Build(snap);
-            Assert.That(receipt.ScoreDecimal, Is.EqualTo(V112Golden.Str(example.expected, "score"))); Assert.That(JsonUtility.ToJson(snap), Is.EqualTo(original));
+            var example = V113Golden.Case(id);
+            var snap = V113Golden.Snapshot(example, cfg); string original = JsonUtility.ToJson(snap); var receipt = Build(snap);
+            Assert.That(receipt.ScoreDecimal, Is.EqualTo(V113Golden.Str(example.expected, "score"))); Assert.That(JsonUtility.ToJson(snap), Is.EqualTo(original));
             Assert.That(receipt.Events.Select(e => e.EventId).Distinct().Count(), Is.EqualTo(receipt.Events.Count));
             Assert.That(PresentationSequence.Create(receipt).TotalDurationMs, Is.LessThanOrEqualTo(3200));
             Assert.That(PresentationSequence.Create(receipt, new PresentationOptions(PresentationSpeed.Fast)).TotalDurationMs, Is.LessThanOrEqualTo(800));

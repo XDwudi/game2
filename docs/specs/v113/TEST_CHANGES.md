@@ -59,3 +59,55 @@
 | `V111ScoringTests.V111_Config_VersionContentAndCardIdentity` | 版本、184、退役卡加 C78 / C79、新卡加 C157 / C158、唯一卡 24 张 | §6、§9 |
 | `V112BossModifierTests.V112_Config_HasThe31ModifiersWithWindowsAndHints` | 版本号 p1.1.3 / 10（31 个减益不变） | §9 |
 | `ScoreExplanationTests` 的 `TRACE-G068`、`TRACE-G086` 与各版本黄金样例测试 | 等 W4 的 `GoldenScoresV113.json`，C# 测试改读新文件 | §11 |
+
+### 运行时界面（`Tests/PlayMode`，W7）
+
+| 编号 | 测试 | 处理 | 理由 |
+| --- | --- | --- | --- |
+| T-UI-01 | `V112BossPlayModeTests` U2 的失效卡悬停 | 文字改为“本手失效：技能不发动（加格数的卡本手不加格）；提交次数入关时已定，不受影响；下一手重新抽。” | §2、§10 |
+| T-UI-02 | `Art07UpgradeVisualPlayModeTests` 两条、`Art07TransactionPlayModeTests.PLAY_ART07_TX_PhysicalUpgradeUsesActualFaceAndOverlapping360Or420Timeline` | 去掉 U07 一轮，保留 U05。实体问号翻面只属于 U07，U07 退役后没有对应改造 | §5 |
+| T-UI-03 | `Art07ExtraCapturePlayModeTests.PLAY_ART07_ExtraCapture_S13UpgradeTargetsCancelAndRandomRange` | U07 换成 U08：预览断言改为“面 → 点数 +1”，截图名 random-upgrade-range → plus-one-upgrade | §5 |
+| T-UI-04 | `ShopBoundaryPlayModeTests.PLAY_ShopTargetCancellationAndPermanentDiceBoundariesPreserveOffers` | 改造循环 U01–U07 → U01–U06，删去两段 U07 专属断言；满骰段改为：价格按钮写“替换”，详情页写“骰子已满 8 颗”且按钮可用，价格按钮进入整颗选择，选中后取消不改状态 | §4、§5、§10 |
+| T-UI-05 | 同上 | `PurchaseError` 期望值“永久骰数量已满或候选无效。” → `GameSession.NewDieNeedsReplacement` | §4 |
+| T-UI-06 | `ShopBoundaryPlayModeTests.PLAY_TX07_TotalDiceLimitUsesTheActiveCapOnTheShelfAndInTheOffer` | 总数上限时也可替换：按钮“替换”、详情页写“骰子已满 10 颗”、确认可用 | §4 |
+| T-UI-07 | `V24ScreenWalkPlayModeTests` 的满骰战利品页 | 特制骰子满骰时照常出，断言领取按钮都写“替换”；页面名 loot-only-cash → loot-full-dice-replace | §7 |
+| T-UI-08 | `V15LootPlayModeTests.PLAY_V15_SE08_SixLootKindsUseTheirRealOffersAndClaimExactlyOnce` | 特制骰子可领 2 件：领 1 件后“还可以领 1 件”、其余候选仍可领 | §7 |
+| T-UI-09 | `V15LootCoveragePlayModeTests` 的只能折现页 | 满骰不再只剩折现：改查满骰时 3 个候选都在、折现照常 | §7 |
+| T-UI-10 | `V111InteractionsPlayModeTests` 第二件改造的候选表 | 去掉 U07 | §5 |
+| T-UI-11 | `V24ContentTextPlayModeTests` 的买骰子规则文字 | O03 的短文与详情改为满 8 颗时替换的说法（配置 `SERVICE_TEXT`） | §4 |
+
+### 黄金样例接入（W4，`Tests/EditMode/Rules` 等）
+
+W4 交付 `GoldenScoresV113.json`（2,311 份计分样例 = 新写 102 份 + V112 文件的 2,209 份输入；8 类纯函数 171 条；货架 8 组；钥匙串 13 组）。C# 侧逐字段对拍全部通过（规则宿主 4,294/4,294）。
+
+| 测试 | 处理 | 理由 |
+| --- | --- | --- |
+| `V112GoldenTests.cs` | 改名 `V113GoldenTests.cs`（`.meta` 随文件，GUID 不变）；`V112Golden*` 类改名 `V113Golden*`，读 `GoldenScoresV113.json`。旧输入编号为 `V112-<p1.1.2 编号>`；p1.1.1 一脉的来源标签和更早的出处从 V112 文件自己的 `derivedFrom` 读，链条不断 | §11 |
+| `GoldenV112_FileIsTheP112SetWith2219UniqueCases` | 改为 `GoldenV113_FileIsTheP113SetWith2311UniqueCases`：新写 ≥ 102、旧输入 2,209（2,219 剔除含 C78/C79 的 10 份）、其中 p1.1.1 一脉 2,116、V112 新样例 93；各旧来源下限 L09 257 → 252、L10 416 → 413、p1.1.1 新样例 264 → 263；样例不得持有已退役的卡；货架 8 组 | §6.1、§11 |
+| `GoldenV112_EveryNewScoringEffect…` | 改为 `GoldenV113_EveryP112ScoringEffect…`：p1.1.2 五种首领效果的覆盖标签改读旧输入的 `derivedFrom.v112Tags` | W4-01 |
+| 新增 `GoldenV113_EveryChangedCardHasEffectNoneMimicAndMortalCasesAndTheGameAgrees` | 九张新卡/改动卡各有 effect、none、mimic、mortal（唯一卡另有 stack，且只在调试局）；把该卡移出卡列后，effect 样例分数要变、none 样例不变 | §6 |
+| 纯函数对拍 | 新增 handCapacity、handUpgradeLegal、altarGrowth、specialDiePipRanks 四类，调用游戏新提取的纯函数 `ControllerRules.HandCapacity / HandUpgradeLegal / AltarGrowthStep / SpecialDiePipRanks`（会话层改为调用它们，行为不变，祭坛见 A10）。`counts` 是参考实现的解释字段，不比对 | §2、§3、§6.2、§7 |
+| 手算核对 | `handChecks.capacityBeforeItems`（本手扩容符之前的格数）与游戏的按手格数比对 | §2、A07 |
+| `GoldenV112_EveryP111ChangedCardKeeps…` | 压轴好戏（C65）不再要求占满，矩阵里原来的“自然不触发”现在触发，改为断言它触发；红色共鸣（C69）要红组 ≥ 3，矩阵输入的红组只有 2 颗，它的各族样例改取新样例 Z096–Z102（标签 `C69:hit` 等），并断言旧矩阵命中样例确实不再触发 | §6.3 |
+| `RulesTests.GoldenFile_HasExactly160UniqueCases`、`GoldenJson_AllOriginalNullTokensAreAccountedFor` 等 | 编号前缀 `V111-` → `V112-V111-`；null 统计改为：V112 新样例的 `derivedFrom.origin` 与 `capacityBeforeItems` 的 null | §11 |
+| `V09GoldenTests` | 下限 257 → 252（N124、N231、N232、N234、N236 持有 C78/C79 被剔除）；C65 列入“每次都触发” | §6.1、§6.3 |
+| `V10GoldenTests` | 下限 416 → 413（P180、P190、P203 剔除）；C157、C158 从新样例统计、列入“每次都触发”，核对卡数 37 → 39；`V111-L10-P001` → `V112-V111-L10-P001` | §6.1 |
+| `V11GoldenTests` 三项 | C65 同上；C69 的两张、三张、模仿混合样例改取新样例；模仿混合计数下限 242 → 242 − 2（C69 的两份旧输入）+ C69 新模仿样例数 | §6.3 |
+| `V112GoldenUnlockTests` | 改读 `GoldenScoresV113.json`（钥匙串规则没变，样例原样保留，W4-16） | §11 |
+| `V05SessionTests` / `V111ShopTests` 货架向量 | 换成样例文件的 SH-01–SH-08（W4 独立脚本按 p1.1.3 卡池重算；C# 输出与之逐字相同） | §6 |
+
+### 美术与文字输入（W8，`tests/`）
+
+| 测试 | 处理 | 理由 |
+| --- | --- | --- |
+| `test_art_v11_install`（4 项）、`test_art_v11_crops`（2 项） | 内容编号 185 → 184（C78、C79、U07 退役，C157、C158 新增）；安装清单允许最后一个字段 `reusedFrom`，沿用插画按被沿用卡的生成记录核对，只允许 C157←C79、C158←C78 | §5、§6.1（插画沿用经方案 D5 采纳） |
+
+### Unity EditMode 首轮（2026-11-30，7,629 过 / 11 不过）
+
+| 测试 | 处理 | 理由 |
+| --- | --- | --- |
+| `V09PersistenceTests.SAVE_V09_GrowthPoolRetriggerSlotsAndStageIncomeSurviveARealJsonRoundTrip` | 一马当先再计 `{1,0}` → `{2,0}` | §6.3 |
+| `W22iArtImportTests` 两项、`V21WrapTests.FW11_AllShortTextsFitAcrossThemesAndReportEveryBreak` | 内容数 185 → 184 | §5、§6.1 |
+| `V21TitleFontAssetTests` 五项（新字“宁”等落到后备字体） | 不改测试：W8/W9 在 Unity 里重烘标题字体与粗体图集 | 新卡名带来新字 |
+| `PlayerVerificationBindingTests.VERIFY_RecoveryRoleReport…` 两项（配置哈希与构建身份不符） | 不改测试：W9 冻结时 `v113_delivery.py identity` 重写构建身份 | 配置已是 p1.1.3 |
+

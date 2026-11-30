@@ -96,6 +96,13 @@ MODIFIER_TEXT = {
     "B32": dict(details="投掷附魔不再增加；能增加的道具是“增加投掷”。"),
 }
 
+# Section 4: buying a die no longer stops at eight permanent dice; a full set replaces one.
+SERVICE_TEXT = {
+    "O03": dict(description="每店预生成2颗候选；永久骰未满时加入，满8颗时选一颗永久骰替换（不退钱）；不增加K。",
+                shortText="买下一颗新骰子；永久骰满8颗时换掉一颗。",
+                details="每家商店提供2颗候选；不增加提交栏格数。满了也能买：先选一颗要换掉的骰子，它不退金币。"),
+}
+
 FORBIDDEN_WORDS = ["多交一手", "再给一次", "随机变形"]
 
 
@@ -157,6 +164,10 @@ def build():
     if cfg["presentation"]["contentIconCount"] != cfg["activeContentCount"]:
         raise ValueError("contentIconCount of the baseline differs from activeContentCount")
     cfg["activeContentCount"] = cfg["presentation"]["contentIconCount"] = recount(cfg)
+
+    # services
+    for service in cfg["services"]:
+        service.update(SERVICE_TEXT.get(service["id"], {}))
 
     # loot
     for loot in cfg["lootKinds"]:

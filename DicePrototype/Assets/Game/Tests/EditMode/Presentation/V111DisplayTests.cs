@@ -19,11 +19,11 @@ namespace DiceCraft.Presentation.Tests
     public sealed class V111DisplayTests
     {
         private GameConfig cfg;
-        [SetUp] public void Setup() { cfg = V112Golden.ReadConfig(); }
+        [SetUp] public void Setup() { cfg = V113Golden.ReadConfig(); }
 
         public static IEnumerable Cases()
         {
-            foreach (var item in V112Golden.Cases) yield return new TestCaseData(item.id).SetName("DISPLAY111-" + item.id);
+            foreach (var item in V113Golden.Cases) yield return new TestCaseData(item.id).SetName("DISPLAY111-" + item.id);
         }
         private static ExactFraction Score(ScoreBreakdown b) => new ExactFraction(ExactScoreMath.Parse(b.scoreNumerator), ExactScoreMath.Parse(b.scoreDenominator));
         private static void AssertSame(ExactFraction actual, ExactFraction expected, string what)
@@ -32,8 +32,8 @@ namespace DiceCraft.Presentation.Tests
         [TestCaseSource(nameof(Cases))]
         public void DisplayV111_ShownFactorsMultiplyToTheScoreBeforeTheFloor(string id)
         {
-            var example = V112Golden.Case(id); var snap = V112Golden.Snapshot(example, cfg); var b = ScoreCalculator.Evaluate(snap, cfg);
-            Assert.That(b.score, Is.EqualTo(V112Golden.Str(example.expected, "score")), "The case itself must still be the golden one.");
+            var example = V113Golden.Case(id); var snap = V113Golden.Snapshot(example, cfg); var b = ScoreCalculator.Evaluate(snap, cfg);
+            Assert.That(b.score, Is.EqualTo(V113Golden.Str(example.expected, "score")), "The case itself must still be the golden one.");
             var expected = Score(b);
             Assert.That(ExactScoreMath.SaveDecimal(expected.Numerator / expected.Denominator), Is.EqualTo(b.score), "floor(numerator / denominator) is the score");
 

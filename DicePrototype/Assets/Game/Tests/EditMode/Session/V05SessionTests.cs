@@ -304,12 +304,14 @@ namespace DiceCraft.Tests
             state = s.State; state.baseSubmitCapacity = 6; Assert.That(() => new GameSession(cfg, new MemorySaveStore(), state), Throws.Exception);
         }
 
-        [TestCase(1u, "C84:none,C140:none,C108:none,C36:none")]
-        [TestCase(0u, "C123:none,C65:none,C32:none,C12:slotless")]
-        [TestCase(20261030u, "C141:none,C59:submit1,C139:roll1,C94:none")]
-        [TestCase(4294967295u, "C49:none,C143:none,C19:none,C108:none")]
+        [TestCase(1u, "C39:none,C139:none,C81:none,C108:none")]
+        [TestCase(0u, "C135:none,C52:none,C124:none,C151:slotless")]
+        [TestCase(20261030u, "C137:none,C142:submit1,C127:roll1,C76:none")]
+        [TestCase(4294967295u, "C126:none,C15:none,C13:none,C129:none")]
         public void V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors(uint seed, string expected)
         {
+            // p1.1.3: the vectors are the shelf part of GoldenScoresV113.json (SH-01 to SH-04), recomputed by the independent
+            // W4 script tools/v113_golden.py for the p1.1.3 pool (150 controllers, new rarities and weights).
             // p1.1.1 vectors (four offers, 150 controllers, shop cycle 1): the low-price guarantee card has no enchantment
             // and draws no ticket, every other card draws one ticket of NextIndex(100 x W) at 10% (RULES_DELTA 9.1).
             // Computed by an independent script that re-implements that procedure from the rule text, in the manner of

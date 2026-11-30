@@ -31,35 +31,42 @@ namespace DiceCraft.Core.Tests
         //   C19, C127, C138: the old two-copy miss now triggers (C19 reads the smallest pip, C127 is no longer limited
         //   to the first hand, C138 costs 2). C91: its condition was replaced, the old inputs never satisfy it.
         private static readonly HashSet<string> MissFromMatrix = new HashSet<string> { "C19", "C127", "C138" };
+        // p1.1.3 (RULES_DELTA v113 6.3): C65 no longer needs a full bar and triggers on every valid submission, so its
+        // p1.1.0 two-copy miss now triggers both copies (checked as such; TEST_CHANGES).
+        private static readonly HashSet<string> NowAlwaysP113 = new HashSet<string> { "C65" };
+        // p1.1.3 (RULES_DELTA v113 6.3): C69 needs a red group of three; its p1.1.0 inputs (groups of two) no longer
+        // trigger, so its triggering families come from the new p1.1.3 cases tagged "C69:<family>" (TEST_CHANGES).
+        private static readonly HashSet<string> RedrawnP113 = new HashSet<string> { "C69" };
+        private static V113GoldenCase[] Tagged(string card, string family) => V113Golden.Cases.Where(c => !c.IsFromV112 && c.tags.Contains(card + ":" + family)).ToArray();
         private const string Replaced = "C91";
         private GameConfig config;
         private readonly Dictionary<string, ScoreBreakdown> scored = new Dictionary<string, ScoreBreakdown>(StringComparer.Ordinal);
-        [SetUp] public void Setup() { config = V112Golden.ReadConfig(); scored.Clear(); }
+        [SetUp] public void Setup() { config = V113Golden.ReadConfig(); scored.Clear(); }
         public static IEnumerable Cases()
         {
-            foreach (var item in V112Golden.Carried(Prefix)) yield return new TestCaseData(item.id).SetName("GOLD11-" + item.originId);
+            foreach (var item in V113Golden.Carried(Prefix)) yield return new TestCaseData(item.id).SetName("GOLD11-" + item.originId);
         }
 
         [TestCaseSource(nameof(Cases))]
         public void GoldenV11_EveryExpectedFieldMatchesTheIndependentReference(string id)
         {
-            var actual = V112Golden.AssertCase(V112Golden.Case(id), config, out SubmissionSnapshot snapshot);
+            var actual = V113Golden.AssertCase(V113Golden.Case(id), config, out SubmissionSnapshot snapshot);
             // The step-by-step explanation must rebuild the same numbers (it throws on any mismatch).
             var trace = ScoreExplanation.Build(snapshot, actual, config);
             Assert.That(trace.dice.Select(d => d.retriggers), Is.EqualTo(actual.pipRetriggers), id + " trace retriggers");
         }
 
-        private static string Card(V112GoldenCase example) => example.v111Source == "matrix" ? example.cardId : example.originId.Substring(0, example.originId.IndexOf('-'));
-        private static string Family(V112GoldenCase example) => example.v111Source == "matrix" ? example.family : example.originId.Substring(example.originId.IndexOf('-') + 1);
-        private static V112GoldenCase[] Slice() => V112Golden.Carried(Prefix);
-        private static V112GoldenCase[] Matrix() => V112Golden.CarriedFrom("matrix");
-        private ScoreBreakdown Score(V112GoldenCase example)
+        private static string Card(V113GoldenCase example) => example.v111Source == "matrix" ? example.cardId : example.originId.Substring(0, example.originId.IndexOf('-'));
+        private static string Family(V113GoldenCase example) => example.v111Source == "matrix" ? example.family : example.originId.Substring(example.originId.IndexOf('-') + 1);
+        private static V113GoldenCase[] Slice() => V113Golden.Carried(Prefix);
+        private static V113GoldenCase[] Matrix() => V113Golden.CarriedFrom("matrix");
+        private ScoreBreakdown Score(V113GoldenCase example)
         {
-            if (!scored.TryGetValue(example.id, out var result)) scored[example.id] = result = ScoreCalculator.Evaluate(V112Golden.Snapshot(example, config), config);
+            if (!scored.TryGetValue(example.id, out var result)) scored[example.id] = result = ScoreCalculator.Evaluate(V113Golden.Snapshot(example, config), config);
             return result;
         }
-        private bool HasCopiesCase(V112GoldenCase example, string card, int copies, bool triggered, string family)
-            => Card(example) == card && Family(example) == family && V112Golden.AllInstances(example, card, copies, triggered, false, Score(example));
+        private bool HasCopiesCase(V113GoldenCase example, string card, int copies, bool triggered, string family)
+            => Card(example) == card && Family(example) == family && V113Golden.AllInstances(example, card, copies, triggered, false, Score(example));
 
         // The inputs of the three older files, rather than the L11- slice's own names, anchor the required inventory:
         // every card that is a triggered source (as emitter or as the copied ability) in the L08-, L09- or L10- slice.
@@ -67,10 +74,10 @@ namespace DiceCraft.Core.Tests
         private HashSet<string> HistoricalScoringCards()
         {
             var cards = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var example in V112Golden.Carried("L08-").Concat(V112Golden.Carried("L09-")).Concat(V112Golden.Carried("L10-")))
+            foreach (var example in V113Golden.Carried("L08-").Concat(V113Golden.Carried("L09-")).Concat(V113Golden.Carried("L10-")))
             {
-                var snapshot = V112Golden.Snapshot(example, config);
-                var triggered = new HashSet<string>(V112Golden.Strings(example.expected["triggeredSourceIds"]), StringComparer.Ordinal);
+                var snapshot = V113Golden.Snapshot(example, config);
+                var triggered = new HashSet<string>(V113Golden.Strings(example.expected["triggeredSourceIds"]), StringComparer.Ordinal);
                 foreach (var source in ControllerRules.ResolveSources(snapshot.equippedControllers, snapshot.mimicBindings, snapshot.disabledControllerIds))
                 {
                     if (!triggered.Contains(source.emitterId)) continue;
@@ -85,9 +92,9 @@ namespace DiceCraft.Core.Tests
         public void GoldenV11_CoversEveryHistoricalScoringCardWithTwoTriggeringCopies()
         {
             var slice = Slice(); var historical = HistoricalScoringCards();
-            Assert.That(V112Golden.Str(V112Golden.Header, "schema"), Is.EqualTo(V112Golden.Schema));
-            Assert.That(V112Golden.Str(V112Golden.Header, "configVersion"), Is.EqualTo(V112Golden.ConfigVersion));
-            Assert.That(config.configVersion, Is.EqualTo(V112Golden.ConfigVersion));
+            Assert.That(V113Golden.Str(V113Golden.Header, "schema"), Is.EqualTo(V113Golden.Schema));
+            Assert.That(V113Golden.Str(V113Golden.Header, "configVersion"), Is.EqualTo(V113Golden.ConfigVersion));
+            Assert.That(config.configVersion, Is.EqualTo(V113Golden.ConfigVersion));
             // All 455 p1.1.0 inputs of the p1.1.1 file are carried: none of them uses a modifier retired by p1.1.2.
             Assert.That(slice.Length, Is.GreaterThanOrEqualTo(455));
             Assert.That(slice.Select(c => c.originId).Distinct().Count(), Is.EqualTo(slice.Length), "Golden case IDs must be unique.");
@@ -99,12 +106,20 @@ namespace DiceCraft.Core.Tests
             CollectionAssert.AreEquivalent(historical.Concat(new[] { Replaced }), declared, "The historical scoring inventory must not shrink.");
             CollectionAssert.IsSubsetOf(historical.Where(c => c != "C41"), Matrix().Select(c => c.cardId).Distinct().ToArray(), "Every historical scoring card needs its matrix cases.");
             foreach (string card in historical)
+            {
+                if (RedrawnP113.Contains(card))
+                {
+                    Assert.That(slice.Any(c => HasCopiesCase(c, card, 2, true, "two_hit")), Is.False, card + " triggers again with its p1.1.0 input; drop the exception.");
+                    Assert.That(Tagged(card, "two_hit").Any(c => V113Golden.AllInstances(c, card, 2, true, false, Score(c))), Is.True, card + " needs two real copies that both trigger (a p1.1.3 case).");
+                    continue;
+                }
                 Assert.That(slice.Any(c => HasCopiesCase(c, card, 2, true, "two_hit")), Is.True,
                     card + " needs two distinct real instances that both trigger in the reference and the game.");
+            }
             Assert.That(Matrix().Any(c => HasCopiesCase(c, Replaced, 2, true, "two_hit")), Is.True, Replaced + " needs two real copies that both trigger under its new condition.");
             foreach (var example in slice)
             {
-                var ids = V112Golden.List(example.input["controllers"]).Select(V112Golden.Obj).Select(c => V112Golden.Str(c, "instanceId")).ToArray();
+                var ids = V113Golden.List(example.input["controllers"]).Select(V113Golden.Obj).Select(c => V113Golden.Str(c, "instanceId")).ToArray();
                 Assert.That(ids.Distinct().Count(), Is.EqualTo(ids.Length), example.id + " contains reused instance IDs");
             }
         }
@@ -112,10 +127,12 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void GoldenV11_ConditionalCardsAlsoHaveTwoUntriggeredCopies()
         {
-            var slice = Slice(); var conditional = HistoricalScoringCards().Except(AlwaysTriggered).Concat(new[] { Replaced }).ToArray();
+            var slice = Slice(); var conditional = HistoricalScoringCards().Except(AlwaysTriggered).Except(NowAlwaysP113).Concat(new[] { Replaced }).ToArray();
             Assert.That(conditional, Is.Not.Empty);
-            CollectionAssert.AreEquivalent(conditional, slice.Where(c => Family(c) == "two_miss").Select(Card).ToArray(),
+            CollectionAssert.AreEquivalent(conditional, slice.Where(c => Family(c) == "two_miss").Select(Card).Where(c => !NowAlwaysP113.Contains(c)).ToArray(),
                 "Every conditionally triggered scoring card requires a natural miss.");
+            foreach (string card in NowAlwaysP113)
+                Assert.That(slice.Any(c => HasCopiesCase(c, card, 2, true, "two_miss")), Is.True, card + ": p1.1.3 removed its condition, so the old two-copy miss now triggers both copies.");
             foreach (string card in conditional)
             {
                 if (MissFromMatrix.Contains(card))
@@ -144,6 +161,12 @@ namespace DiceCraft.Core.Tests
                     Assert.That(Matrix().Any(c => HasCopiesCase(c, card, 3, true, "three_hit")), Is.True, card + " needs three real copies that all trigger.");
                     continue;
                 }
+                if (RedrawnP113.Contains(card))
+                {
+                    Assert.That(slice.Any(c => HasCopiesCase(c, card, 3, true, "three_hit")), Is.False, card + " triggers again with its p1.1.0 input; drop the exception.");
+                    Assert.That(Tagged(card, "three_hit").Any(c => V113Golden.AllInstances(c, card, 3, true, false, Score(c))), Is.True, card + " needs three real copies that all trigger (a p1.1.3 case).");
+                    continue;
+                }
                 Assert.That(slice.Any(c => HasCopiesCase(c, card, 3, true, "three_hit")), Is.True, card + " needs three real copies that all trigger.");
             }
         }
@@ -160,15 +183,17 @@ namespace DiceCraft.Core.Tests
             {
                 // The p1.1.0 input for C91 no longer satisfies its condition; the matrix case of C91 is checked below.
                 if (example.v111Id == "L11-" + Replaced + "-mimic_hit") continue;
+                // C69's old inputs have red groups of two; its p1.1.3 mimic cases are checked after this loop.
+                if (RedrawnP113.Contains(Card(example))) continue;
                 checkedCases++;
                 string cardId = Card(example);
-                var equipped = V112Golden.List(example.input["controllers"]).Select(V112Golden.Obj).ToArray();
-                Func<int, string> definition = i => V112Golden.Str(equipped[i], "definitionId"); Func<int, string> instance = i => V112Golden.Str(equipped[i], "instanceId");
+                var equipped = V113Golden.List(example.input["controllers"]).Select(V113Golden.Obj).ToArray();
+                Func<int, string> definition = i => V113Golden.Str(equipped[i], "definitionId"); Func<int, string> instance = i => V113Golden.Str(equipped[i], "instanceId");
                 Assert.That(example.input["bindings"], Is.Null, example.id + " must use adjacency");
-                var real = equipped.Where(c => V112Golden.Str(c, "definitionId") == cardId).ToArray();
+                var real = equipped.Where(c => V113Golden.Str(c, "definitionId") == cardId).ToArray();
                 Assert.That(real, Is.Not.Empty, example.id + " needs a real copy");
                 var actual = Score(example);
-                var expectedTriggers = new HashSet<string>(V112Golden.Strings(example.expected["triggeredSourceIds"]));
+                var expectedTriggers = new HashSet<string>(V113Golden.Strings(example.expected["triggeredSourceIds"]));
                 var actualTriggers = new HashSet<string>(actual.triggeredSourceIds);
                 if (cardId == "C41")
                 {
@@ -208,7 +233,32 @@ namespace DiceCraft.Core.Tests
                 }
                 Assert.That(hasMatchingMimic, Is.True, example.id + " needs a triggered mimic of its named card");
             }
-            Assert.That(checkedCases, Is.GreaterThanOrEqualTo(242));
+            foreach (string card in RedrawnP113)
+            {
+                // The p1.1.3 cases: a mimic directly left of a real copy (adjacency), both triggering in the reference and the game.
+                var cases = Tagged(card, "mimic_hit"); Assert.That(cases, Is.Not.Empty, card + " needs a p1.1.3 mixed mimic case");
+                foreach (var example in cases)
+                {
+                    Assert.That(example.input["bindings"], Is.Null, example.id + " must use adjacency");
+                    var equipped = V113Golden.List(example.input["controllers"]).Select(V113Golden.Obj).ToArray();
+                    var expectedTriggers = new HashSet<string>(V113Golden.Strings(example.expected["triggeredSourceIds"])); var actualTriggers = new HashSet<string>(Score(example).triggeredSourceIds);
+                    bool pair = false;
+                    for (int i = 0; i + 1 < equipped.Length; ++i)
+                    {
+                        if (V113Golden.Str(equipped[i], "definitionId") != "C41" || V113Golden.Str(equipped[i + 1], "definitionId") != card) continue;
+                        foreach (string source in new[] { V113Golden.Str(equipped[i], "instanceId"), V113Golden.Str(equipped[i + 1], "instanceId") })
+                        {
+                            Assert.That(expectedTriggers.Contains(source), Is.True, example.id + " reference must trigger " + source);
+                            Assert.That(actualTriggers.Contains(source), Is.True, example.id + " game must trigger " + source);
+                        }
+                        pair = true;
+                    }
+                    Assert.That(pair, Is.True, example.id + " needs a triggered mimic of " + card); checkedCases++;
+                }
+            }
+            // p1.1.3: 242 of p1.1.2, less the two C69 mixed inputs (L11 and matrix) whose red groups of two no longer
+            // trigger, plus the p1.1.3 C69 mimic case(s) checked above (TEST_CHANGES).
+            Assert.That(checkedCases, Is.GreaterThanOrEqualTo(242 - 2 + RedrawnP113.Sum(card => Tagged(card, "mimic_hit").Length)));
         }
     }
 }

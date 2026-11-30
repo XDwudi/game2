@@ -6,12 +6,12 @@
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests，tools/balance_sim/*.cs，也没有读取 docs/specs/v113/TEST_CHANGES.md 或这些路径的 git 历史。GoldenScoresV112.json 只取输入，期望值没有读。货架抽法按 RULES_DELTA v111 §9.1、tools/v08_session_vectors.py 与 W3B2_NOTES §5，先用 p1.1.1 配置复现 W3B2 的 8 组输出。",
   "input_sha256": {
     "tools/v113_golden.py": "4fe78979aa9c7ba04bff4ae42783b4efc7ed2c35cb377d24485efb91bdf4bcff",
-    "DicePrototype/Assets/Game/Data/P0Config.json": "6c4141b9fb35483d4c7f75e96ac847cda55d91b7f273186ecea67bf66517f795",
-    "tools/v113_config.py": "dbbd6cb0cc07e10a26414a6be721ad830ddfbec0318281a4932f825e6d39351c",
+    "DicePrototype/Assets/Game/Data/P0Config.json": "af858f76adb0627ba9c2ed6673319b75ef7fcd570a722c9f05aec98ac9fbeaa1",
+    "tools/v113_config.py": "0e803961b56930c412d2e99c0c15279c0ce5fe86f640d2f03ae4769eb6a94bce",
     "DicePrototype/Assets/Game/Data/GoldenScoresV112.json": "93b76398345bc2642003b381bfb21d042e179b9176bf6bab56183e85382cb8a0",
     "tools/balance_sim/baseline/P0Config.p1.1.1.json": "fa4ee872d04c71643fad0e13bab38047afdac987e60c02838afb8944b2bc58fa",
     "tools/v08_session_vectors.py": "94d67716d356520f12e366999cba0019d827920c664a55fa41a9127b410efd26",
-    "docs/specs/v113/RULES_DELTA.md": "432bc32d047d9564e8c161ea644beed5231d272c37c2b3f3090fae85edc5af59",
+    "docs/specs/v113/RULES_DELTA.md": "29e993b48cd40593a227cfbb8206ebe66cb2b6ab7549330ed92c2975a2cd6290",
     "docs/specs/v113/UPDATE_PROPOSAL.md": "c259ca734844a3fba18e48eca59b30828b4bf91c053ae7694b7d11d07e50ba7e",
     "docs/specs/v112/RULES_DELTA.md": "09231f0601c86f6870a2001f954789a26815d6778334b8bd700dde7f327c6000",
     "docs/specs/v112/UPDATE_PROPOSAL.md": "ab95ab9c7313664abdb66d607fee3553fa7642ae043a0250a7fc2e2d39fb4f80",
@@ -24,7 +24,7 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV113.json",
-  "golden_sha256": "4146242f6d34c392b5ddfabc9e3bfe863276fe8125ecfcf00b2bc3dcb6abd765",
+  "golden_sha256": "5e8a1ef13f825a941631d66ce804cae42a5863fdafe9cf047f5177f09502ce71",
   "cases": 2311,
   "cases_by_source": {
     "new": 102,

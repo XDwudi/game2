@@ -95,6 +95,34 @@ namespace DiceCraft.Core
             return all.Where(c => !victims.Contains(c.instanceId)).ToArray();
         }
         public static bool Has(IEnumerable<ControllerInstance> instances, string id) => instances.Any(c => c.alive && c.definitionId == id);
+        /// <summary>v1.1.3 (RULES_DELTA 2): the submission bar of one hand. <paramref name="beforeItems"/> is
+        /// <see cref="Capacity"/> under the modifier in force and every card disabled for the stage or the hand; the stage's
+        /// capacity items (扩容符) are added on top and the sum is clamped to the cap of the run (the debug cap in a debug run).</summary>
+        public static int HandCapacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings, string modifierId, IEnumerable<string> disabledIds, int itemCapacityBonus, bool debug, out int beforeItems)
+        {
+            beforeItems = Capacity(instances, cfg, false, bindings, StageRules.For(cfg, modifierId, disabledIds));
+            return Math.Max(1, Math.Min(debug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, checked(beforeItems + itemCapacityBonus)));
+        }
+        /// <summary>v1.1.3 (RULES_DELTA 3): whether a hand or colour can be upgraded (shelf, study, loot). The submission bar
+        /// no longer counts; a hand needs its permanent dice and room below its cap, a colour only room below its cap.</summary>
+        public static bool HandUpgradeLegal(GameConfig cfg, string id, int level, int permanentDice)
+        {
+            var color = cfg.colorDefinitions.FirstOrDefault(x => x.id == id);
+            if (color != null) return level < cfg.maxColorLevel;
+            var h = cfg.handDefinitions.FirstOrDefault(x => x.id == id);
+            return h != null && h.requirePermanentDice <= permanentDice && level < h.maxLevel;
+        }
+        /// <summary>v1.1.3 (RULES_DELTA 6.2, W4-10): what one receiving card sale adds to an altar, in hundredths: the sold
+        /// card's base buy price x growthEvent (its enchantment premium not counted). Selling an altar adds nothing.</summary>
+        public static long AltarGrowthStep(GameConfig cfg, string soldDefinitionId)
+            => soldDefinitionId == "C100" ? 0 : checked((long)cfg.Controller(soldDefinitionId).buyPrice * cfg.Controller("C100").parameters.growthEvent);
+        /// <summary>v1.1.3 (RULES_DELTA 7): the pips of the permanent dice's printed faces, most frequent first and the higher
+        /// pip on a tie; pips that do not occur are not listed; without permanent dice the ranking is the highest pip alone.</summary>
+        public static int[] SpecialDiePipRanks(GameConfig cfg, IEnumerable<IEnumerable<int>> permanentDiceFaces)
+        {
+            var ranks = permanentDiceFaces.SelectMany(d => d).GroupBy(p => p).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key).Select(g => g.Key).ToArray();
+            return ranks.Length > 0 ? ranks : new[] { cfg.maxPipValue };
+        }
         public static int Capacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, bool debug = false, MimicBinding[] bindings = null, StageRules rules = null)
         {
             rules = rules ?? StageRules.None; int n = cfg.initialSubmitCapacity;

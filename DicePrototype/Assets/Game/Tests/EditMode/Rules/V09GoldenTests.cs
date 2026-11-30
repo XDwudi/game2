@@ -14,16 +14,16 @@ namespace DiceCraft.Core.Tests
     {
         private const string Prefix = "L09-";
         private GameConfig config;
-        [SetUp] public void Setup() { config = V112Golden.ReadConfig(); }
+        [SetUp] public void Setup() { config = V113Golden.ReadConfig(); }
         public static IEnumerable Cases()
         {
-            foreach (var item in V112Golden.Carried(Prefix)) yield return new TestCaseData(item.id).SetName("GOLD09-" + item.originId);
+            foreach (var item in V113Golden.Carried(Prefix)) yield return new TestCaseData(item.id).SetName("GOLD09-" + item.originId);
         }
 
         [TestCaseSource(nameof(Cases))]
         public void GoldenV09_EveryExpectedFieldMatchesTheIndependentReference(string id)
         {
-            var actual = V112Golden.AssertCase(V112Golden.Case(id), config, out SubmissionSnapshot snapshot);
+            var actual = V113Golden.AssertCase(V113Golden.Case(id), config, out SubmissionSnapshot snapshot);
             // The step-by-step explanation must rebuild the same numbers (it throws on any mismatch).
             var trace = ScoreExplanation.Build(snapshot, actual, config);
             Assert.That(trace.dice.Select(d => d.retriggers), Is.EqualTo(actual.pipRetriggers), id + " trace retriggers");
@@ -31,12 +31,12 @@ namespace DiceCraft.Core.Tests
 
         /// <summary>How often each ability is present, triggered and not triggered over a set of cases. The reference
         /// and the game must agree on every trigger, otherwise the case does not count.</summary>
-        internal static void Tally(IEnumerable<V112GoldenCase> cases, GameConfig cfg, Dictionary<string, int> present, Dictionary<string, int> triggered, Dictionary<string, int> missed, HashSet<string> modifiers = null)
+        internal static void Tally(IEnumerable<V113GoldenCase> cases, GameConfig cfg, Dictionary<string, int> present, Dictionary<string, int> triggered, Dictionary<string, int> missed, HashSet<string> modifiers = null)
         {
             foreach (var example in cases)
             {
-                var snapshot = V112Golden.Snapshot(example, cfg); var actual = ScoreCalculator.Evaluate(snapshot, cfg);
-                CollectionAssert.AreEqual(V112Golden.Strings(example.expected["triggeredSourceIds"]), actual.triggeredSourceIds, example.id + " triggeredSourceIds");
+                var snapshot = V113Golden.Snapshot(example, cfg); var actual = ScoreCalculator.Evaluate(snapshot, cfg);
+                CollectionAssert.AreEqual(V113Golden.Strings(example.expected["triggeredSourceIds"]), actual.triggeredSourceIds, example.id + " triggeredSourceIds");
                 if (modifiers != null && !string.IsNullOrEmpty(snapshot.modifierId)) modifiers.Add(snapshot.modifierId);
                 var sources = ControllerRules.ResolveSources(snapshot.equippedControllers, snapshot.mimicBindings, snapshot.disabledControllerIds);
                 foreach (var source in sources.Where(s => s.abilityId != null))
@@ -51,20 +51,22 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void GoldenV09_FileCoversEveryScoringNewControllerBothTriggeredAndPresent()
         {
-            var slice = V112Golden.Carried(Prefix);
-            Assert.That(V112Golden.Str(V112Golden.Header, "schema"), Is.EqualTo(V112Golden.Schema)); Assert.That(V112Golden.Str(V112Golden.Header, "configVersion"), Is.EqualTo(config.configVersion));
-            // All 257 p0.9.0 inputs of the p1.1.1 file are carried: none of them uses a modifier retired by p1.1.2.
-            Assert.That(slice.Length, Is.GreaterThanOrEqualTo(257), "the p0.9.0 inputs carried into p1.1.2"); Assert.That(slice.Select(c => c.originId).Distinct().Count(), Is.EqualTo(slice.Length));
+            var slice = V113Golden.Carried(Prefix);
+            Assert.That(V113Golden.Str(V113Golden.Header, "schema"), Is.EqualTo(V113Golden.Schema)); Assert.That(V113Golden.Str(V113Golden.Header, "configVersion"), Is.EqualTo(config.configVersion));
+            // The 257 p0.9.0 inputs of the p1.1.1 file less the five that hold C78 or C79 (retired in p1.1.3: N124, N231, N232,
+            // N234, N236; evidence/v113/rules/golden-provenance.json).
+            Assert.That(slice.Length, Is.GreaterThanOrEqualTo(252), "the p0.9.0 inputs carried into p1.1.3"); Assert.That(slice.Select(c => c.originId).Distinct().Count(), Is.EqualTo(slice.Length));
             Assert.That(slice.All(c => c.v111Id == Prefix + c.originId && c.originFile.Contains("GoldenScoresV09")), Is.True);
             var present = new Dictionary<string, int>(); var triggered = new Dictionary<string, int>(); var missed = new Dictionary<string, int>();
             Tally(slice, config, present, triggered, missed);
             // p1.1.1 replaced the condition of C91 (RULES_DELTA v111 4.4): none of the p0.9.0 inputs satisfies the new one,
             // so its triggered case is looked up in the whole file (the carried per-card matrix has it).
             var wholePresent = new Dictionary<string, int>(); var wholeTriggered = new Dictionary<string, int>(); var wholeMissed = new Dictionary<string, int>();
-            Tally(V112Golden.Cases.Where(c => c.cardId == "C91"), config, wholePresent, wholeTriggered, wholeMissed);
+            Tally(V113Golden.Cases.Where(c => c.cardId == "C91"), config, wholePresent, wholeTriggered, wholeMissed);
             Assert.That(triggered.ContainsKey("C91"), Is.False, "C91 now triggers in the p0.9.0 inputs; drop the whole-file exception.");
             // These always count as triggered by rule, so a "miss" case cannot exist for them (C90 left the game in p1.1.1).
-            var always = new HashSet<string> { "C54", "C55", "C56", "C57", "C58", "C59", "C60", "C61", "C62", "C63", "C64", "C94", "C100", "C101" };
+            // p1.1.3: C65 no longer needs a full bar (RULES_DELTA v113 6.3) and triggers on every valid submission.
+            var always = new HashSet<string> { "C54", "C55", "C56", "C57", "C58", "C59", "C60", "C61", "C62", "C63", "C64", "C65", "C94", "C100", "C101" };
             int checkedCards = 0;
             foreach (var definition in config.controllers.Where(c => int.Parse(c.id.Substring(1)) >= 54 && int.Parse(c.id.Substring(1)) <= 103)) // C104+ are covered by the L10- slice
             {
@@ -78,7 +80,7 @@ namespace DiceCraft.Core.Tests
                 Assert.That((definition.id == "C91" ? wholeTriggered : triggered).ContainsKey(definition.id), Is.True, definition.id + " has no triggered case");
                 if (!always.Contains(definition.id)) Assert.That(missed.ContainsKey(definition.id), Is.True, definition.id + " has no untriggered case");
             }
-            Assert.That(checkedCards, Is.EqualTo(42), "scoring controllers C54-C103 (p1.1.2 changes no card)");
+            Assert.That(checkedCards, Is.EqualTo(42), "scoring controllers C54-C103 (C78 and C79, retired in p1.1.3, did not score)");
         }
     }
 }

@@ -29,12 +29,9 @@ namespace DiceCraft.Core
         private IEnumerable<string> StudyIds(RunState s) { return cfg.handDefinitions.Select(h => h.id).Concat(cfg.colorDefinitions.Select(h => h.id)).Where(id => IsHandLegal(s, id)); }
         private bool IsHandLegal(RunState s, string id)
         {
-            var color = cfg.colorDefinitions.FirstOrDefault(x => x.id == id);
-            if (color != null) return Level(s, id) < cfg.maxColorLevel;
             // v1.1.3 (RULES_DELTA 3): the submission bar no longer decides whether a hand can be upgraded, so an offer does
             // not come and go while capacity cards are bought, sold or reordered; only the permanent dice and the cap do.
-            var h = cfg.handDefinitions.FirstOrDefault(x => x.id == id);
-            return h != null && h.requirePermanentDice <= PermanentCount(s) && Level(s, id) < h.maxLevel;
+            return ControllerRules.HandUpgradeLegal(cfg, id, Level(s, id), PermanentCount(s));
         }
         /// <summary>v1.1.3 (RULES_DELTA 10): true when the current submission bar or the permanent dice cannot play this
         /// hand yet (the upgrade row says so; buying stays allowed). Straight needs C29's shorter run when C29 acts.</summary>
@@ -329,9 +326,7 @@ namespace DiceCraft.Core
         /// first; a pip that appears on no face never ranks. The k-th one-pip die of a loot group takes rank k.</summary>
         private int[] PipRanks(RunState s)
         {
-            var ranks = s.dice.Where(d => d.lifetime == "permanent").SelectMany(d => d.faces).GroupBy(f => f.permanentPip)
-                .OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key).Select(g => g.Key).ToArray();
-            return ranks.Length > 0 ? ranks : new[] { cfg.maxPipValue };
+            return ControllerRules.SpecialDiePipRanks(cfg, s.dice.Where(d => d.lifetime == "permanent").Select(d => d.faces.Select(f => f.permanentPip)));
         }
         private DieInstance GenerateSpecialDie(RunState s, GameRng rng, int template, int pip)
         {
@@ -851,7 +846,8 @@ namespace DiceCraft.Core
         private void GrowAltars(RunState s, string[] beforeIds, string soldDefinitionId)
         {
             if (s.shop == null || s.shop.altarGrowthCount >= 1) return;
-            long step = checked((long)cfg.Controller(soldDefinitionId).buyPrice * cfg.Controller("C100").parameters.growthEvent); bool grown = false;
+            long step = ControllerRules.AltarGrowthStep(cfg, soldDefinitionId); bool grown = false;
+            if (step == 0) return; // selling an altar (W4-10) is not a receiving sale and keeps the shop's growth
             foreach (var c in s.controllers.Where(c => c.definitionId == "C100" && beforeIds.Contains(c.instanceId)))
             {
                 long before = c.state.growth; c.state.growth = checked(before + step);

@@ -459,8 +459,7 @@ namespace DiceCraft.Core
         private int HandCapacity(RunState s)
         {
             if (s.isDebug && s.debugCapacityOverride > 0) return s.stage.capacity;
-            int max = s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity;
-            return Math.Max(1, Math.Min(max, checked(ControllerRules.Capacity(s.controllers, cfg, false, s.stage.mimicBindings, ActiveRules(s)) + s.stage.itemCapacityBonus)));
+            return ControllerRules.HandCapacity(s.controllers, cfg, s.stage.mimicBindings, ActiveModifierId(s), ActiveDisabled(s), s.stage.itemCapacityBonus, s.isDebug, out _);
         }
 
         private int InitialRollBudget(RunState s)
