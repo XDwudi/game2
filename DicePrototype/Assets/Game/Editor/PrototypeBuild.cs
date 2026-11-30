@@ -25,14 +25,14 @@ namespace DiceCraft.Editor
             var target=mac?BuildTarget.StandaloneOSX:BuildTarget.StandaloneWindows64;
             if(EditorUserBuildSettings.activeBuildTarget!=target)throw new InvalidOperationException("Launch a separate Editor with the correct active profile/platform.");
             var cfg=JsonUtility.FromJson<GameConfig>(GameConfig.PrepareJsonForUnity(File.ReadAllText("Assets/Game/Data/P0Config.json")));cfg.Validate();
-            if(cfg.controllers.Length!=150||cfg.stages.Length!=24||cfg.handDefinitions.Length!=13||cfg.bossModifiers.Length!=31)throw new InvalidOperationException("Incomplete p1.1.2 content.");
+            if(cfg.controllers.Length!=150||cfg.stages.Length!=24||cfg.handDefinitions.Length!=13||cfg.bossModifiers.Length!=31)throw new InvalidOperationException("Incomplete p1.1.3 content.");
             string verifiedGateSha256=ValidateGate();
             var identity=AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/BuildIdentity.json");
             if(identity==null)throw new InvalidOperationException("Freeze sourceCommit and write BuildIdentity before building.");
-            string output=mac?"../Builds/v112/macOS/DicePrototype.app":"../Builds/v112/Windows/DicePrototype.exe";
+            string output=mac?"../Builds/v113/macOS/DicePrototype.app":"../Builds/v113/Windows/DicePrototype.exe";
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             var report=BuildPipeline.BuildPlayer(new BuildPlayerWithProfileOptions{buildProfile=profile,locationPathName=output,options=BuildOptions.StrictMode | BuildOptions.DetailedBuildReport});
-            string evidence="../evidence/v112/unity/build-"+(mac?"macos":"windows")+"-"+report.summary.guid+".json";
+            string evidence="../evidence/v113/unity/build-"+(mac?"macos":"windows")+"-"+report.summary.guid+".json";
             Directory.CreateDirectory(Path.GetDirectoryName(evidence));
             var proof=new Proof{profile=profilePath,platform=target.ToString(),unity=Application.unityVersion,
                 result=report.summary.result.ToString(),errors=report.summary.totalErrors,warnings=report.summary.totalWarnings,
@@ -57,24 +57,24 @@ namespace DiceCraft.Editor
             using(var writer=new StreamWriter(stream,new System.Text.UTF8Encoding(false)))
                 writer.Write(JsonUtility.ToJson(proof,true));
             if(report.summary.result!=BuildResult.Succeeded)throw new InvalidOperationException("Player build failed: "+report.summary.result);
-            Debug.Log("V112_BUILD_SUCCEEDED "+Path.GetFullPath(output));
+            Debug.Log("V113_BUILD_SUCCEEDED "+Path.GetFullPath(output));
         }
         private static string ValidateGate()
         {
-            const string path="../evidence/v112/unity/build-gate.json";
+            const string path="../evidence/v113/unity/build-gate.json";
             if(!File.Exists(path))throw new InvalidOperationException("Run tests and bind their successful evidence before building.");
             byte[] rawGate=File.ReadAllBytes(path);
             string gateText;
             using(var stream=new MemoryStream(rawGate))
             using(var reader=new StreamReader(stream))gateText=reader.ReadToEnd();
             var gate=JsonUtility.FromJson<Gate>(gateText);
-            if(gate==null||gate.schema!="v112-build-gate-1"||gate.editModePassed<797||gate.playModePassed<30||gate.files==null||gate.files.Length==0)throw new InvalidOperationException("Incomplete p1.1.2 test gate.");
+            if(gate==null||gate.schema!="v113-build-gate-1"||gate.editModePassed<797||gate.playModePassed<30||gate.files==null||gate.files.Length==0)throw new InvalidOperationException("Incomplete p1.1.3 test gate.");
             Action<Entry> requireEvidence=e=>{if(e==null||string.IsNullOrEmpty(e.path)||string.IsNullOrEmpty(e.sha256)||!gate.files.Any(f=>f.path==e.path&&f.sha256==e.sha256))throw new InvalidOperationException("Required verification evidence is absent from the bound files.");};
             requireEvidence(gate.pdbAudit);
             if(gate.tests==null||gate.tests.Length!=3)throw new InvalidOperationException("One complete EditMode and two complete PlayMode reports are required.");
             foreach(var mode in new[]{"EditMode","PlayMode"})
             {
-                string discoveryPath="evidence/v112/unity/discovery-"+mode+".json";
+                string discoveryPath="evidence/v113/unity/discovery-"+mode+".json";
                 requireEvidence(gate.files.SingleOrDefault(f=>f.path==discoveryPath));
                 var discovery=JsonUtility.FromJson<Discovery>(File.ReadAllText("../"+discoveryPath));
                 int count=mode=="EditMode"?gate.editModePassed:gate.playModePassed;
@@ -100,11 +100,11 @@ namespace DiceCraft.Editor
                     throw new InvalidOperationException("Verification source/evidence changed: "+file.path);
             }
             var identity=JsonUtility.FromJson<Identity>(File.ReadAllText("Assets/Resources/BuildIdentity.json"));
-            // v1.1.2: rules p1.1.2 on save schema 9; the art version follows GameApp.ArtVersion (tools/v112_delivery.py ART_VERSION).
-            // The case set is the independent p1.1.2 golden file (docs/specs/v112/RULES_DELTA.md section 9).
-            if(identity.releaseVersion!="p1.1.2"||identity.artVersion!=GameApp.ArtVersion||identity.contentConfigVersion!="p1.1.2"||identity.saveSchemaVersion!=9)
-                throw new InvalidOperationException("Release identity must be p1.1.2 rules on save schema 9 with the "+GameApp.ArtVersion+" presentation.");
-            if(identity.sourceCommit!=gate.sourceCommit||identity.contentConfigSha256!=Hash("Assets/Game/Data/P0Config.json")||identity.goldenCaseSetSha256!=Hash("Assets/Game/Data/GoldenScoresV112.json"))
+            // v1.1.3: rules p1.1.3 on save schema 10; the art version follows GameApp.ArtVersion (tools/v113_delivery.py ART_VERSION).
+            // The case set is the independent p1.1.3 golden file (docs/specs/v113/RULES_DELTA.md section 11).
+            if(identity.releaseVersion!="p1.1.3"||identity.artVersion!=GameApp.ArtVersion||identity.contentConfigVersion!="p1.1.3"||identity.saveSchemaVersion!=10)
+                throw new InvalidOperationException("Release identity must be p1.1.3 rules on save schema 10 with the "+GameApp.ArtVersion+" presentation.");
+            if(identity.sourceCommit!=gate.sourceCommit||identity.contentConfigSha256!=Hash("Assets/Game/Data/P0Config.json")||identity.goldenCaseSetSha256!=Hash("Assets/Game/Data/GoldenScoresV113.json"))
                 throw new InvalidOperationException("Build identity does not match frozen source/config/cases.");
             using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(rawGate)).Replace("-","").ToLowerInvariant();
         }
@@ -114,6 +114,6 @@ namespace DiceCraft.Editor
         [Serializable]private sealed class TestProof{public string mode=null,resolution=null;public int passed;public string[] names=null;public Entry report=null,binding=null;}
         [Serializable]private sealed class Identity{public string sourceCommit=null,contentConfigSha256=null,goldenCaseSetSha256=null,releaseVersion=null,artVersion=null,contentConfigVersion=null;public int saveSchemaVersion;}
         [Serializable]private sealed class Entry{public string path=null,sha256=null;}
-        [Serializable]private sealed class Proof{public string schema="v112-player-build-1",gateSha256;public Entry nativeBuildReport;public Entry[] playerFiles;public string profile,platform,unity,result,buildGuid,buildUtc,output,identity;public int errors,warnings;public ulong bytes;public double seconds;}
+        [Serializable]private sealed class Proof{public string schema="v113-player-build-1",gateSha256;public Entry nativeBuildReport;public Entry[] playerFiles;public string profile,platform,unity,result,buildGuid,buildUtc,output,identity;public int errors,warnings;public ulong bytes;public double seconds;}
     }
 }
