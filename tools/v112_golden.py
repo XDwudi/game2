@@ -27,7 +27,9 @@ sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "DicePrototype" / "Assets" / "Game" / "Data"
-CONFIG = DATA / "P0Config.json"
+# p1.1.3 (W8): the game's config moved on to p1.1.3, so the p1.1.2 vectors are rebuilt from the frozen copy of the
+# shipped p1.1.2 config (byte-identical to the file they were built from, SHA-256 879f1cac...).
+CONFIG = ROOT / "tools" / "balance_sim" / "baseline" / "P0Config.p1.1.2.json"
 GOLDEN = DATA / "GoldenScoresV112.json"
 SOURCE_VECTORS = ROOT / "tools" / "balance_sim" / "baseline" / "GoldenScoresV111.p1.1.1.json"
 EVIDENCE = ROOT / "evidence" / "v112" / "rules" / "golden-provenance.json"
@@ -162,7 +164,14 @@ def load(path):
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
+# p1.1.3 (W8): the frozen copy stands for the config the vectors were built from; headers keep that file's place, so
+# GoldenScoresV112.json stays byte-identical (the p1.1.3 reference cites it).
+CONFIG_RECORDED = "DicePrototype/Assets/Game/Data/P0Config.json"
+
+
 def rel(path):
+    if Path(path).resolve() == CONFIG.resolve():
+        return CONFIG_RECORDED
     return Path(path).resolve().relative_to(ROOT).as_posix()
 
 
