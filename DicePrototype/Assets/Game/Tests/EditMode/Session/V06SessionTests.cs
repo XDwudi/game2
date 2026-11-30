@@ -29,8 +29,8 @@ namespace DiceCraft.Tests
 
         [Test] public void V06_InitialZeroWalletAndSchema4SeparateColorLevels()
         {
-            // p1.1.2 RULES_DELTA 7.1: save structure 9 (8 in p1.1.1); the first stage target is still 160.
-            var s = New().State; Assert.That(s.gold, Is.Zero); Assert.That(s.saveSchemaVersion, Is.EqualTo(9));
+            // p1.1.3 RULES_DELTA 9: save structure 10 (9 in p1.1.2); the first stage target is still 160.
+            var s = New().State; Assert.That(s.gold, Is.Zero); Assert.That(s.saveSchemaVersion, Is.EqualTo(10));
             Assert.That(s.handLevels.Count, Is.EqualTo(13)); Assert.That(s.colorLevels.Select(x => x.handId), Is.EquivalentTo(new[]{"all_red","all_blue"}));
             Assert.That(s.stage.target, Is.EqualTo("160")); Assert.That(s.stage.score, Is.EqualTo("0"));
         }

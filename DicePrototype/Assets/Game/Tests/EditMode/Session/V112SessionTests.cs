@@ -148,10 +148,11 @@ namespace DiceCraft.Tests
 
         [Test] public void V112_TheTalismanClearsTheHandListAndGivesBackTheRollOfADisabledRollCard()
         {
-            // C78 (+1 roll per hand) disabled in the first hand: 3 rolls. The talisman lifts B25: the list empties and the
-            // roll comes back (3 + 1), later hands draw nothing.
+            // A roll-enchanted card (+1 roll per hand) disabled in the first hand: 3 rolls. The talisman lifts B25: the list
+            // empties and the roll comes back (3 + 1), later hands draw nothing. v1.1.3: C78 is retired, so the roll comes
+            // from the enchantment of C50 (TEST_CHANGES W3).
             string talisman = null;
-            var s = Boss("B25", x => { talisman = AddItem(x, "I08"); x.effectRngState = SeedFor(2, 0); }, "C78", "C13");
+            var s = Boss("B25", x => { talisman = AddItem(x, "I08"); x.effectRngState = SeedFor(2, 0); x.controllers[0].enchantmentId = "roll1"; }, "C50", "C13");
             Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(3));
             Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(s.State.hand.disabledControllerIds, Is.Empty); Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(4)); Assert.That(s.CurrentModifierId, Is.Null);
@@ -159,19 +160,21 @@ namespace DiceCraft.Tests
             Assert.That(next.randomResults.Any(r => r.kind == "DisableRandom"), Is.False); Assert.That(s.State.hand.disabledControllerIds, Is.Empty);
         }
 
-        [Test] public void V112_TheTalismanKeepsTheStageBudgetsOfACardDisabledForTheHand()
+        // v1.1.3 (RULES_DELTA 2): renamed from V112_TheTalismanKeepsTheStageBudgetsOfACardDisabledForTheHand. The submission bar
+        // now follows the hand: C21 (+1 slot) disabled in the first hand gives 5 slots, and lifting the modifier gives the slot
+        // back (6). The stage submissions still counted C101 (-1) on entry although the first hand disabled it; lifting the
+        // modifier must not count it a second time: 3 - 1 = 2 throughout (ruling A03 for submissions).
+        [Test] public void V112_TheTalismanGivesBackTheSlotOfTheHandAndKeepsTheStageSubmissions()
         {
-            // Review W3 D1, ruling A03: C21 (+1 slot) and C79 (+1 submission) counted on entry although the first hand then
-            // disabled them; lifting the modifier must not count them a second time. 5 + 1 = 6 slots, 3 + 1 = 4 submissions.
             string talisman = null;
             var cap = Boss("B25", x => { talisman = AddItem(x, "I08"); x.effectRngState = SeedFor(2, 0); }, "C21", "C13");
-            Assert.That(cap.State.hand.disabledControllerIds, Is.EqualTo(new[] { cap.State.controllers[0].instanceId })); Assert.That(cap.State.stage.capacity, Is.EqualTo(6));
+            Assert.That(cap.State.hand.disabledControllerIds, Is.EqualTo(new[] { cap.State.controllers[0].instanceId })); Assert.That(cap.State.stage.capacity, Is.EqualTo(5));
             Do(cap, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(cap.State.stage.capacity, Is.EqualTo(6));
-            var subs = Boss("B25", x => { talisman = AddItem(x, "I08"); x.effectRngState = SeedFor(2, 0); }, "C79", "C13");
-            Assert.That(subs.State.stage.remainingSubmissions, Is.EqualTo(4));
+            var subs = Boss("B25", x => { talisman = AddItem(x, "I08"); x.effectRngState = SeedFor(2, 0); }, "C101", "C13");
+            Assert.That(subs.State.stage.remainingSubmissions, Is.EqualTo(2));
             Do(subs, CommandKind.UseItem, c => c.itemInstanceId = talisman);
-            Assert.That(subs.State.stage.remainingSubmissions, Is.EqualTo(4)); Assert.That(subs.InitialSubmissions, Is.EqualTo(4));
+            Assert.That(subs.State.stage.remainingSubmissions, Is.EqualTo(2)); Assert.That(subs.InitialSubmissions, Is.EqualTo(2));
         }
 
         [Test] public void V112_TheSettlementQuoteCountsTheCardDisabledForTheHandLikeTheSettlement()

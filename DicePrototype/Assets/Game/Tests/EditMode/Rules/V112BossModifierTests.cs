@@ -223,7 +223,7 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_Config_HasThe31ModifiersWithWindowsAndHints()
         {
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.2")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(9));
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.3")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(10)); // p1.1.3 kept the 31 modifiers
             Assert.That(cfg.removedBossModifierIds, Is.EqualTo(new[] { "B01", "B03", "B04", "B07", "B08", "B14", "B15", "B18", "B23" }));
             Assert.That(cfg.bossModifiers.Length, Is.EqualTo(31)); Assert.That(cfg.bossModifiers.Count(m => m.IsFinal), Is.EqualTo(9));
             Assert.That(cfg.bossModifiers.All(m => !string.IsNullOrWhiteSpace(m.hint)), Is.True);

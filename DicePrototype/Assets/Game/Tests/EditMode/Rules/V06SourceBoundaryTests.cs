@@ -112,7 +112,7 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void AllNewAndReplacementEnchantTicketsMatchIndependentPoolTables()
         {
-            string[] order = { "none", "slotless", "base10", "mult2", "submit1", "roll1" }; int[] ordinary = { 50, 18, 10, 4, 9, 9 }, special = { 100, 50, 0, 0, 25, 25 }; string[] passive = { "C05", "C21", "C22", "C34", "C35", "C52", "C78", "C79", "C95", "C96", "C97", "C98", "C99", "C110", "C111", "C112", "C113", "C114", "C115", "C116", "C120", "C121", "C131", "C133", "C136", "C140", "C154" }; int fresh = 0, replacements = 0, pools = 0;
+            string[] order = { "none", "slotless", "base10", "mult2", "submit1", "roll1" }; int[] ordinary = { 50, 18, 10, 4, 9, 9 }, special = { 100, 50, 0, 0, 25, 25 }; string[] passive = { "C05", "C21", "C22", "C34", "C35", "C52", "C95", "C96", "C97", "C98", "C99", "C110", "C111", "C112", "C113", "C114", "C115", "C116", "C120", "C121", "C131", "C133", "C136", "C140", "C154" }; int fresh = 0, replacements = 0, pools = 0;
             foreach (var def in cfg.controllers)
             {
                 var weights = passive.Contains(def.id) ? special : ordinary;
@@ -129,7 +129,8 @@ namespace DiceCraft.Core.Tests
                     }
                 }
             }
-            /* p1.1.1: 123 scoring x 100 + 27 non-scoring x 200; 123 x 6 + 27 x 4 pools; 123 x 250 + 27 x 300 replacement tickets */ Assert.That(fresh, Is.EqualTo(17700)); Assert.That(pools, Is.EqualTo(846)); Assert.That(replacements, Is.EqualTo(38850));
+            /* p1.1.3: 125 scoring x 100 + 25 non-scoring x 200; 125 x 6 + 25 x 4 pools; 125 x 250 + 25 x 300 replacement tickets
+               (C78 and C79, both non-scoring, retired; C157 and C158 score) */ Assert.That(fresh, Is.EqualTo(17500)); Assert.That(pools, Is.EqualTo(850)); Assert.That(replacements, Is.EqualTo(38750));
         }
         [Test]
         public void NumericConfigKeysPreserveValuesAndRejectMissingUnknownOrWrongTypes()

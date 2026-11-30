@@ -78,7 +78,8 @@ namespace DiceCraft.Tests
             string offer=null; var s=Edit(Shop(),x=>{x.gold=100;x.consumableSlots=5;x.itemDiscount=3;offer=PutOffer(x,"service",id);});
             var c=Command(s,CommandKind.Buy);c.offerId=offer;var before=s.State;Assert.That(s.Execute(c).accepted,Is.False);AssertUnchanged(before,s.State);
         }
-        [TestCase("U01")] [TestCase("U02")] [TestCase("U03")] [TestCase("U04")] [TestCase("U05")] [TestCase("U06")] [TestCase("U07")]
+        // v1.1.3 (RULES_DELTA 5): U07 is retired; its case left this list (TEST_CHANGES W3).
+        [TestCase("U01")] [TestCase("U02")] [TestCase("U03")] [TestCase("U04")] [TestCase("U05")] [TestCase("U06")]
         public void CONTENT_UpgradeAppliesOnlyToTargetAndIsIdempotent(string id)
         {
             string offer=null;var s=Edit(Shop(),x=>{x.gold=100; x.dice[0].faces[0].baseColor=id=="U03"?"blue":"red"; offer=PutOffer(x,"die_upgrade",id);});
@@ -94,7 +95,6 @@ namespace DiceCraft.Tests
                 case "U04":Assert.That(after.dice[0].faces[0].baseColor,Is.EqualTo("blue"));break;
                 case "U05":Assert.That(after.dice[0].isGlass,Is.True);break;
                 case "U06":Assert.That(after.dice[0].faces[0].isGold,Is.True);Assert.That(after.dice[0].faces[0].baseWeight,Is.EqualTo(before.dice[0].faces[0].baseWeight+1),"p1.1.1 section 7.2: a newly gilded face gains 1 weight");break;
-                case "U07":Assert.That(after.dice[0].faces[0].permanentPip,Is.Not.EqualTo(before.dice[0].faces[0].permanentPip));break;
             }
         }
         [TestCase("U01")] [TestCase("U02")] [TestCase("U03")] [TestCase("U04")] [TestCase("U05")] [TestCase("U06")]
@@ -104,13 +104,18 @@ namespace DiceCraft.Tests
             var c=Command(s,CommandKind.Buy);c.offerId=offer;c.targetDieId="D001";c.targetFaceId="F01";var before=s.State;
             Assert.That(s.Execute(c).accepted,Is.False);AssertUnchanged(before,s.State);Assert.That(s.State.shop.offers.Last().sold,Is.False);
         }
-        [Test] public void FLOW_E10_TransformExcludesOldPipAndPreservesAttributes()
+        // v1.1.3 (RULES_DELTA 5): replaces FLOW_E10_TransformExcludesOldPipAndPreservesAttributes (U07 is retired). The
+        // random transform is gone from the configuration, and no shelf, gift or self-selected list offers it.
+        [Test] public void FLOW_E10_RetiredTransformIsNeverOffered()
         {
+            Assert.That(cfg.removedUpgradeIds,Is.EqualTo(new[]{"U07"}));Assert.That(cfg.diceUpgrades.Select(u=>u.id),Has.No.Member("U07"));
             foreach(uint seed in Enumerable.Range(1,80).Select(x=>(uint)x)){
-                string offer=null;var s=Edit(Shop(),x=>{x.gold=100;var f=x.dice[0].faces[0];f.permanentPip=3;f.baseColor="blue";f.isGold=true;f.texture="rough";x.effectRngState=seed;offer=PutOffer(x,"die_upgrade","U07");});
-                Do(s,CommandKind.Buy,c=>{c.offerId=offer;c.targetDieId="D001";c.targetFaceId="F01";});var face=s.State.dice[0].faces[0];
-                Assert.That(face.permanentPip,Is.InRange(1,6));Assert.That(face.permanentPip,Is.Not.EqualTo(3));Assert.That(face.baseColor,Is.EqualTo("blue"));Assert.That(face.isGold,Is.True);Assert.That(face.texture,Is.EqualTo("rough"));
+                var s=Selecting(new[]{4,4,4,4,4},new[]{"red","red","red","red","red"});Do(s,CommandKind.Submit);Do(s,CommandKind.EndStage);
+                s=Edit(s,x=>x.shopRngState=new GameRng(seed).State);Do(s,CommandKind.Continue);
+                Assert.That(s.State.shop.offers.Where(o=>o.category=="die_upgrade").Select(o=>o.contentId),Has.No.Member("U07"));
             }
+            var shop=Shop();Assert.That(shop.CustomDieUpgradeOptions().Select(o=>o.upgradeId),Has.No.Member("U07"));
+            Assert.That(shop.CustomDieUpgradeError("U07","D001",new[]{"F01"}),Is.Not.Null);
         }
         [Test] public void FLOW_E11_NewDiePreviewFixedAndPurchaseClones()
         {
@@ -126,12 +131,16 @@ namespace DiceCraft.Tests
             string offer=null;var s=Edit(Shop(),x=>{x.gold=100;x.dice.RemoveRange(2,3);x.dice[1].lifetime="stage_temporary";x.dice[1].createdStageId=x.stage.stageId;offer=PutOffer(x,"service","O04");});
             var c=Command(s,CommandKind.Buy);c.offerId=offer;c.targetDieId="D001";var before=s.State;Assert.That(s.Execute(c).accepted,Is.False);AssertUnchanged(before,s.State);
         }
-        [Test] public void FLOW_E15_C09RechecksDisplayedHandQualification()
+        // v1.1.3 (RULES_DELTA 3, 10): replaces FLOW_E15_C09RechecksDisplayedHandQualification. A smaller submission bar no
+        // longer makes an upgrade illegal; the session reports the hand as not playable now and the purchase goes through.
+        [Test] public void FLOW_E15_C09KeepsTheUpgradeAndReportsTheHandAsNotPlayableNow()
         {
             string cOffer=null,hOffer=null;var s=Edit(Shop(),x=>{x.gold=100;cOffer=PutOffer(x,"controller","C09");hOffer=PutOffer(x,"hand_upgrade","straight");x.handLevels.First(h=>h.handId=="straight").level=1;});
-            Do(s,CommandKind.Buy,c=>c.offerId=cOffer);var c2=Command(s,CommandKind.Buy);c2.offerId=hOffer;var before=s.State;
-            Assert.That(s.Execute(c2).accepted,Is.False);AssertUnchanged(before,s.State);Assert.That(s.State.handLevels.First(h=>h.handId=="straight").level,Is.EqualTo(1));
-            Do(s,CommandKind.Sell,c=>c.itemInstanceId=s.State.controllers.Single().instanceId);Do(s,CommandKind.Buy,c=>c.offerId=hOffer);
+            Assert.That(s.HandNotPlayableNow("straight",out int need,out int bar,out int dice),Is.False);Assert.That((need,bar,dice),Is.EqualTo((5,5,5)));
+            Do(s,CommandKind.Buy,c=>c.offerId=cOffer);
+            Assert.That(s.HandNotPlayableNow("straight",out need,out bar,out dice),Is.True);Assert.That((need,bar,dice),Is.EqualTo((5,4,5)));
+            Do(s,CommandKind.Buy,c=>c.offerId=hOffer);Assert.That(s.State.handLevels.First(h=>h.handId=="straight").level,Is.EqualTo(2));
+            Assert.That(s.LegalStudyHands(),Has.Member("straight"));
         }
         [Test] public void ServicesO01O02O04AndNewDieCapacityRespectLimits()
         {
@@ -171,7 +180,8 @@ namespace DiceCraft.Tests
             foreach(var offer in s.State.shop.offers.Where(x=>x.category=="controller").ToArray()) Do(s,CommandKind.Buy,c2=>c2.offerId=offer.offerId);
             Assert.That(s.State.shop.offers.Count,Is.EqualTo(before));Assert.That(s.State.controllers.Count,Is.EqualTo(4));
         }
-        [TestCase("U01")] [TestCase("U02")] [TestCase("U03")] [TestCase("U04")] [TestCase("U05")] [TestCase("U06")] [TestCase("U07")]
+        // v1.1.3 (RULES_DELTA 5): U07 is retired; its case left this list (TEST_CHANGES W3).
+        [TestCase("U01")] [TestCase("U02")] [TestCase("U03")] [TestCase("U04")] [TestCase("U05")] [TestCase("U06")]
         public void CONTENT_UpgradeRejectsMissingTargetWithoutConsumingOffer(string id)
         {
             string offer=null;var s=Edit(Shop(),x=>{x.gold=100;offer=PutOffer(x,"die_upgrade",id);});

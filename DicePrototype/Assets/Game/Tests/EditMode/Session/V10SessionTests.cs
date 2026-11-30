@@ -114,13 +114,23 @@ namespace DiceCraft.Tests
 
         // ---- budget modifiers ----
 
+        // v1.1.3: the C78 cases left with the card (RULES_DELTA 6.1); the roll enchantment keeps them company in
+        // V10_RollModifiersKeepTheRollEnchantment.
         [TestCase("B09", "", 2)]
-        [TestCase("B09", "C78", 3)]
-        [TestCase("B32", "C78", 2)]
-        [TestCase("B05", "C78", 4)]
+        [TestCase("B32", "", 2)]
+        [TestCase("B05", "", 3)]
         public void V10_RollModifiersChangeTheBaseBudget(string modifier, string controllers, int rolls)
         {
             var s = Boss(modifier, controllers.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+            Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(rolls)); Assert.That(s.InitialRolls, Is.EqualTo(rolls));
+        }
+
+        // v1.1.3: replaces the C78 cases of V10_RollModifiersChangeTheBaseBudget with the roll enchantment, the one
+        // card-borne roll source left: B09 3 - 1 + 1 = 3, B32 fixed at 2, B05 3 + 1 = 4.
+        [TestCase("B09", 3)] [TestCase("B32", 2)] [TestCase("B05", 4)]
+        public void V10_RollModifiersKeepTheRollEnchantment(string modifier, int rolls)
+        {
+            var s = BossPreview(modifier, x => x.controllers[0].enchantmentId = "roll1", "C13"); Do(s, CommandKind.StartStage);
             Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(rolls)); Assert.That(s.InitialRolls, Is.EqualTo(rolls));
         }
 
@@ -135,7 +145,7 @@ namespace DiceCraft.Tests
         [TestCase("B27", "", 2)]
         [TestCase("B33", "", 1)]
         [TestCase("B33", "C101", 1)]
-        [TestCase("B27", "C79", 3)]
+        [TestCase("B27", "C13", 2)] // v1.1.3: was ("B27", "C79", 3); C79 is retired
         public void V10_SubmissionModifiersNeverGoBelowOne(string modifier, string controllers, int submissions)
         {
             var s = Boss(modifier, controllers.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
@@ -153,14 +163,15 @@ namespace DiceCraft.Tests
 
         [Test] public void V10_ThePreviewQuotesBudgetsTargetAndDisabledCardsForTheBossThatIsComing()
         {
-            var s = BossPreview("B09", null, "C78");
-            Assert.That(s.InitialRolls, Is.EqualTo(3), "3 + C78 - 1"); Assert.That(s.EntryView().modifierId, Is.EqualTo("B09"));
+            // v1.1.3: C78 and C79 are retired; the roll enchantment and C101 carry the budget quotes.
+            var s = BossPreview("B09", x => x.controllers[0].enchantmentId = "roll1", "C13");
+            Assert.That(s.InitialRolls, Is.EqualTo(3), "3 + roll enchantment - 1"); Assert.That(s.EntryView().modifierId, Is.EqualTo("B09"));
             s = BossPreview("B11", null);
             Assert.That(s.State.stage.target, Is.EqualTo("800")); Assert.That(s.EntryView().target, Is.EqualTo("800"), "p1.1.2: 500 x 1.6");
             s = BossPreview("B25", null, "C50", "C46", "C13");
             Assert.That(s.EntryView().disabledControllerIds, Is.Empty, "p1.1.2: B25 disables one card per hand, never for the whole stage");
-            s = BossPreview("B27", null, "C79");
-            Assert.That(s.InitialSubmissions, Is.EqualTo(3)); Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(3));
+            s = BossPreview("B27", null, "C101");
+            Assert.That(s.InitialSubmissions, Is.EqualTo(1)); Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(1));
         }
 
         // ---- session modifiers ----
@@ -191,10 +202,14 @@ namespace DiceCraft.Tests
             Assert.That(receipt.submission.breakdown.triggeredSourceIds, Is.EqualTo(new[] { s.State.controllers[1].instanceId }));
             Assert.That(s.State.controllers.Count, Is.EqualTo(3), "a disabled card is not removed");
             // The submissions of the stage were fixed on entry; a card disabled for a hand changes nothing there (ruling A03).
-            Assert.That(BossDisabling("B25", 0, null, "C79", "C13", "C78").State.stage.remainingSubmissions, Is.EqualTo(4), "C79 counts although the first hand disables it");
-            // The roll budget of the hand is computed after the draw: a disabled C78 gives no roll in that hand.
-            Assert.That(BossDisabling("B25", 0, null, "C78", "C13").State.hand.rollsRemaining, Is.EqualTo(3));
-            Assert.That(BossDisabling("B25", 1, null, "C78", "C13").State.hand.rollsRemaining, Is.EqualTo(4));
+            // v1.1.3: C79 is retired, so C101 (-1) shows it.
+            Assert.That(BossDisabling("B25", 0, null, "C101", "C13").State.stage.remainingSubmissions, Is.EqualTo(2), "C101 counts although the first hand disables it");
+            // The roll budget of the hand is computed after the draw: a disabled card gives no roll enchantment in that hand.
+            Assert.That(BossDisabling("B25", 0, x => x.controllers[0].enchantmentId = "roll1", "C13", "C50").State.hand.rollsRemaining, Is.EqualTo(3));
+            Assert.That(BossDisabling("B25", 1, x => x.controllers[0].enchantmentId = "roll1", "C13", "C50").State.hand.rollsRemaining, Is.EqualTo(4));
+            // v1.1.3 (RULES_DELTA 2): the submission bar follows the hand too: a disabled C22 gives no extra slots in that hand.
+            Assert.That(BossDisabling("B25", 0, null, "C22", "C13").State.stage.capacity, Is.EqualTo(5));
+            Assert.That(BossDisabling("B25", 1, null, "C22", "C13").State.stage.capacity, Is.EqualTo(7));
             // A mimic copying the disabled card gives nothing; the live C13 (+8 per odd die) and C50 still act on fours: (20 + 30) x 12 x 4.5 x 1.5.
             var mimic = Force(BossDisabling("B25", 3, null, "C13", "C50", "C41", "C46"), Fours, "red");
             Assert.That(Submit(mimic), Is.EqualTo("4050"), "C46 disabled, so the mimic of C46 adds nothing either");
@@ -496,13 +511,22 @@ namespace DiceCraft.Tests
             var hands = LootShop("L3", null, "C61"); var hand = Loot(hands).First(o => o.category == "hand_upgrade");
             Assert.That(hand.levels, Is.EqualTo(2)); Do(hands, CommandKind.Buy, c => c.offerId = hand.offerId);
             Assert.That(hands.State.handLevels.Concat(hands.State.colorLevels).Single(h => h.handId == hand.contentId).level, Is.EqualTo(2)); Assert.That(Growth(hands, "C61"), Is.EqualTo(100), "two levels, +0.5 each");
+            // v1.1.3 (RULES_DELTA 7): three of the four templates, two picks; one-pip dice take the ranked pips (five standard
+            // dice show every pip five times, so the ranking is 6, 5, 4 ...). Gilding adds 1 weight, as U06 does.
             var dice = LootShop("L5"); var offers = Loot(dice).Where(o => o.category == "new_die").ToArray(); Assert.That(offers.Length, Is.EqualTo(3));
-            Assert.That(offers[0].die.faces.Select(f => f.permanentPip).Distinct().Count(), Is.EqualTo(1), "mono-pip die");
-            Assert.That(offers[1].die.faces.Select(f => f.baseColor).Distinct().Count(), Is.EqualTo(1), "mono-colour die");
-            Assert.That(offers[2].die.faces.Count(f => f.isGold), Is.EqualTo(2), "two gold faces");
-            Assert.That(offers[2].die.faces.Select(f => f.baseWeight).OrderBy(w => w), Is.EqualTo(new[] { 1, 1, 1, 1, 2, 2 }), "p1.1.1 section 7.2: each gold face of the loot die weighs template 1 + 1");
-            Assert.That(offers[2].die.faces.Where(f => f.isGold).All(f => f.baseWeight == 2), Is.True);
+            Assert.That(dice.ShopGroups().Single().picks, Is.EqualTo(2));
+            string Template(DieInstance d) =>
+                d.faces.All(f => f.isGold && f.baseWeight == 2) && d.faces.Select(f => f.permanentPip).Distinct().Count() == 6 && !d.isGlass ? "gilded"
+                : d.faces.Select(f => f.permanentPip).Distinct().Count() != 1 ? "?"
+                : d.isGlass && d.faces.All(f => !f.isGold) ? "glass"
+                : d.faces.All(f => f.baseColor == "red" && !f.isGold) ? "red"
+                : d.faces.Count(f => f.isGold) == 2 && d.faces.Where(f => f.isGold).All(f => f.baseWeight == 2) && d.faces.Where(f => !f.isGold).All(f => f.baseWeight == 1) ? "cast" : "?";
+            var kinds = offers.Select(o => Template(o.die)).ToArray(); Assert.That(kinds, Has.No.Member("?")); Assert.That(kinds.Distinct().Count(), Is.EqualTo(3));
+            Assert.That(offers.Where(o => Template(o.die) != "gilded").Select(o => o.die.faces[0].permanentPip), Is.EqualTo(new[] { 6, 5, 4 }.Take(offers.Count(o => Template(o.die) != "gilded"))));
             Do(dice, CommandKind.Buy, c => c.offerId = offers[2].offerId); Assert.That(dice.State.dice.Count, Is.EqualTo(6));
+            string replaced = dice.State.dice[0].dieId; var claim = Do(dice, CommandKind.Buy, c => { c.offerId = offers[0].offerId; c.targetDieId = replaced; });
+            Assert.That(dice.State.dice.Count, Is.EqualTo(6)); Assert.That(dice.State.dice.Select(d => d.dieId), Has.No.Member(replaced));
+            Assert.That(claim.receipt.effects.Count(e => e.kind == "DieReplaced"), Is.EqualTo(1)); Assert.That(dice.ShopGroups().Single().closed, Is.True);
             var workshop = LootShop("L4"); Assert.That(workshop.ShopGroups().Single().picks, Is.EqualTo(3));
             foreach (var upgrade in Loot(workshop).Where(o => o.category == "die_upgrade").ToArray())
             {
@@ -744,10 +768,12 @@ namespace DiceCraft.Tests
             var none = Boss("B25"); Assert.That(none.GlassBreakPercentIn(none.State), Is.EqualTo(15));
         }
 
-        [Test] public void V10R_TheAltarActsBeforeTheScapegoatAndAMimicOfTheScapegoatDoesNothing()
+        // v1.1.3 (RULES_DELTA 6.2): renamed from V10R_TheAltarActsBeforeTheScapegoatAndAMimicOfTheScapegoatDoesNothing. The
+        // altar no longer destroys, so the scapegoat next to it acts.
+        [Test] public void V10R_TheScapegoatNextToTheAltarActsAndAMimicOfTheScapegoatDoesNothing()
         {
-            var eaten = Boss("B05", "C100", "C131"); // the altar destroys its right neighbour first, so no scapegoat is left to act
-            Assert.That(eaten.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C100" })); Assert.That(eaten.CurrentModifierId, Is.EqualTo("B05"));
+            var eaten = Boss("B05", "C100", "C131");
+            Assert.That(eaten.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C100" })); Assert.That(eaten.State.stage.modifierNullified, Is.True);
             var copied = Boss("B05", "C41", "C131"); // only the real scapegoat removes itself; the mimic stays
             Assert.That(copied.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C41" }));
             Assert.That(copied.State.stage.modifierNullified, Is.True); Assert.That(copied.CurrentModifierId ?? "", Is.Empty);
@@ -935,9 +961,10 @@ namespace DiceCraft.Tests
 
         [Test] public void V11_SessionEffectsStackPerCopyOrApplyOnceAsTheDeltaTableSays()
         {
-            // Budgets and capacity: one step per copy, exactly like a mimicked source.
-            Assert.That(Ready("C78", "C78").State.hand.rollsRemaining, Is.EqualTo(cfg.totalRollsPerHand + 2));
-            Assert.That(Ready("C79", "C79").State.stage.remainingSubmissions, Is.EqualTo(cfg.submissionsPerStage + 2));
+            // Budgets and capacity: one step per copy, exactly like a mimicked source. v1.1.3: C78 and C79 are retired, so
+            // the per-copy budget step is shown with C101 (-1 each, at least one submission) and the enchantments.
+            Assert.That(Edit(New(), x => { Equip(x, "C13", "C50"); x.controllers.ForEach(c => c.enchantmentId = "roll1"); }).InitialRolls, Is.EqualTo(cfg.totalRollsPerHand + 2));
+            Assert.That(Ready("C101", "C101").State.stage.remainingSubmissions, Is.EqualTo(cfg.submissionsPerStage - 2));
             Assert.That(Ready("C21", "C21").State.stage.capacity, Is.EqualTo(cfg.initialSubmitCapacity + 2));
             // Settlement income per copy: two iron rice bowls pay 3 + 3.
             var pay = Force(Ready("C95", "C95"), Fours, "red"); Submit(pay); Assert.That(Do(pay, CommandKind.EndStage).receipt.settlement.controllerIncome, Is.EqualTo(6));

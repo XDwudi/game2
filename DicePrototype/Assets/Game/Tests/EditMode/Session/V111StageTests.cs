@@ -264,17 +264,16 @@ namespace DiceCraft.Tests
             Assert.That(Card(s.State, "C129").state.growth, Is.EqualTo(250), "+2.5 per cleared boss stage: +3.5 after one");
         }
 
-        [Test] public void V111_TheAltarGrowsByTheConfiguredBasePriceOfItsVictimEvenWhenTheBossThenDisablesIt()
+        // v1.1.3 (RULES_DELTA 6.2): replaces V111_TheAltarGrowsByTheConfiguredBasePriceOfItsVictimEvenWhenTheBossThenDisablesIt.
+        // The altar eats nothing when the stage starts; B25 draws over the whole row (three cards, ticket 0 = the altar).
+        [Test] public void V111_TheAltarKeepsItsNeighboursAndB25DrawsOverTheWholeRow()
         {
-            // Section 5: an altar eats a card of base price 6 with a +5 enchantment and grows 6 x 0.15 = 0.9 only:
-            // x1.25 becomes x2.15. The altars act before any card is disabled: p1.1.2's B25 draws over the row left after
-            // the altar (two cards, ticket 0 = the altar itself), so it does not stop the growth.
-            var s = BossPreview("B25", 2, x => { Card(x, "C54").enchantmentId = "mult2"; x.effectRngState = SeedFor(2, 0); }, "C100", "C54", "C13");
+            var s = BossPreview("B25", 2, x => { Card(x, "C54").enchantmentId = "mult2"; x.effectRngState = SeedFor(3, 0); }, "C100", "C54", "C13");
             Do(s, CommandKind.StartStage);
-            Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C100", "C13" }));
-            Assert.That(Card(s.State, "C100").state.growth, Is.EqualTo(90));
-            Assert.That(ControllerRules.GrowthValue(cfg, "C100", Card(s.State, "C100").state), Is.EqualTo(215));
-            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { Card(s.State, "C100").instanceId }), "drawn from the row left after the altar");
+            Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C100", "C54", "C13" }));
+            Assert.That(Card(s.State, "C100").state.growth, Is.Zero);
+            Assert.That(ControllerRules.GrowthValue(cfg, "C100", Card(s.State, "C100").state), Is.EqualTo(125));
+            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { Card(s.State, "C100").instanceId }));
         }
 
         [Test] public void V111_C141CountsDecaysInGrowthAndIsRemovedAtTheFourth()
@@ -833,20 +832,20 @@ namespace DiceCraft.Tests
 
         // ---- 7. boss modifiers inside the stage (section 10) ----
 
-        [Test] public void V111_ThePerHandDrawComesAfterTheAltarAndTheStageStartAbilities()
+        // v1.1.3 (RULES_DELTA 6.2): renamed from V111_ThePerHandDrawComesAfterTheAltarAndTheStageStartAbilities; the altar no
+        // longer eats its neighbour. Row: altar, C13, C137, C136. C137 draws its star (ticket 4 -> 5) and C136 adds its die;
+        // only then the first hand of B25 draws over the four cards (ticket 3: C136). C136 already acted.
+        [Test] public void V111_ThePerHandDrawComesAfterTheStageStartAbilities()
         {
-            // p1.1.2 (RULES_DELTA 4.4, ruling A10). Row: altar, victim, C137, C136. The altar eats its neighbour first; C137
-            // draws its star (ticket 4 -> 5) and C136 adds its die; only then the first hand of B25 draws over the three
-            // cards left (ticket 2: C136). C136 already acted, the stage list is empty.
-            var s = BossPreview("B25", 2, x => x.effectRngState = SeedFor(6, 4, 3, 2), "C100", "C13", "C137", "C136");
+            var s = BossPreview("B25", 2, x => x.effectRngState = SeedFor(6, 4, 4, 3), "C100", "C13", "C137", "C136");
             var start = Do(s, CommandKind.StartStage); var row = s.State.controllers;
-            Assert.That(row.Select(c => c.definitionId), Is.EqualTo(new[] { "C100", "C137", "C136" }));
+            Assert.That(row.Select(c => c.definitionId), Is.EqualTo(new[] { "C100", "C13", "C137", "C136" }));
             Assert.That(s.State.stage.disabledControllerIds, Is.Empty);
-            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { row[2].instanceId }));
-            Assert.That(row[1].state.starPip, Is.EqualTo(5));
+            Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { row[3].instanceId }));
+            Assert.That(row[2].state.starPip, Is.EqualTo(5));
             Assert.That(start.receipt.randomResults.Select(r => r.kind), Is.EqualTo(new[] { "C137Star", "DisableRandom" }));
             Assert.That(start.receipt.effects.Count(e => e.kind == "DieAdded" && e.sourceId == "C136"), Is.EqualTo(1));
-            Assert.That(row[0].state.growth, Is.EqualTo(30), "C13 costs 2: 2 x 0.15");
+            Assert.That(row[0].state.growth, Is.Zero);
         }
 
         // p1.1.2 changed B29 to MultiplierHalf (RULES_DELTA 4.5); V111_B29DisablesOnlyTheFirstRareCardOfTheRowAndTheTalismanClearsTheList

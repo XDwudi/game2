@@ -77,17 +77,24 @@ namespace DiceCraft.Tests
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), state), Throws.Exception, "Eight ordinary slots exceed the limit.");
         }
 
-        // Controllers are written as one comma-separated string so every case has its own name in the report.
-        [TestCase("C78", 4)] [TestCase("C41,C78", 5)] [TestCase("C78,C13", 4)] [TestCase("C13", 3)]
-        public void V09_C78AddsARollPerSource(string controllers, int rolls)
+        // v1.1.3 (RULES_DELTA 6.1): replaces V09_C78AddsARollPerSource. C78 and C79 are retired: the configuration has no
+        // such cards and a state that holds one is refused; without them a hand has the base three rolls.
+        [Test] public void V09_RetiredBudgetCardsAreRefused()
         {
-            var s = Ready(controllers.Split(','));
-            Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(rolls));
+            Assert.That(cfg.removedControllerIds, Does.Contain("C78").And.Contain("C79"));
+            Assert.That(cfg.controllers.Select(c => c.id), Has.No.Member("C78").And.No.Member("C79"));
+            foreach (string id in new[] { "C78", "C79" })
+            {
+                var state = New().State; state.controllers.Add(new ControllerInstance { instanceId = "ITEM_09001", acquiredSerial = 9001, definitionId = id, enchantmentId = "none", alive = true });
+                Assert.That(() => new GameSession(cfg, new MemorySaveStore(), state), Throws.Exception, id);
+            }
+            Assert.That(Ready("C13").State.hand.rollsRemaining, Is.EqualTo(3));
         }
 
-        [TestCase("C79", 4)] [TestCase("C101", 2)] [TestCase("C41,C101", 1)] [TestCase("C41,C101,C79", 2)]
-        [TestCase("C101,C41,C79", 4)] [TestCase("C13", 3)]
-        public void V09_C79AndC101ChangeSubmissionsPerSourceWithAFloorOfOne(string controllers, int submissions)
+        // Controllers are written as one comma-separated string so every case has its own name in the report.
+        // v1.1.3: the C79 cases left with the card (was V09_C79AndC101ChangeSubmissionsPerSourceWithAFloorOfOne).
+        [TestCase("C101", 2)] [TestCase("C41,C101", 1)] [TestCase("C13", 3)]
+        public void V09_C101RemovesSubmissionsPerSourceWithAFloorOfOne(string controllers, int submissions)
         {
             var s = Ready(controllers.Split(','));
             Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(submissions));
@@ -258,37 +265,50 @@ namespace DiceCraft.Tests
             long before = twice.State.gold; Do(twice, CommandKind.Buy, c => c.offerId = dear); Assert.That(twice.State.gold, Is.EqualTo(before - 4));
         }
 
-        [Test] public void V09_AltarDestroysItsRightNeighbourAtStageStartAndGainsFifteenHundredthsPerGoldOfItsPrice()
+        // v1.1.3 (RULES_DELTA 6.2): replaces V09_AltarDestroysItsRightNeighbourAtStageStartAndGainsFifteenHundredthsPerGoldOfItsPrice.
+        // The altar destroys nothing when a stage starts; the first card sale of a shop that it receives grows it by the
+        // sold card's base price x 0.04 (enchantment premium not counted), once per shop.
+        [Test] public void V09_AltarNoLongerDestroysAndGrowsOnTheFirstReceivingSaleOfAShop()
         {
             var s = Edit(New(), x => Equip(x, "C13", "C100", "C50", "C46"));
             var start = Do(s, CommandKind.StartStage);
-            Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C13", "C100", "C46" }));
-            Assert.That(Growth(s, "C100"), Is.EqualTo(60), "p1.1.1: C50 costs 4: 4 x 0.15 = +0.6, in hundredths.");
-            Assert.That(start.receipt.effects.Count(e => e.kind == "ControllerSacrificed"), Is.EqualTo(1));
-            Assert.That(s.State.stage.controllerOrderSnapshot.Length, Is.EqualTo(3), "Order is frozen after the sacrifice.");
+            Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C13", "C100", "C50", "C46" }));
+            Assert.That(Growth(s, "C100"), Is.Zero); Assert.That(start.receipt.effects.Count(e => e.kind == "ControllerSacrificed"), Is.Zero);
+            Assert.That(ControllerRules.AltarPlan(s.State.controllers), Is.Empty);
 
-            var last = Edit(New(), x => Equip(x, "C13", "C100")); Do(last, CommandKind.StartStage);
-            Assert.That(last.State.controllers.Count, Is.EqualTo(2)); Assert.That(Growth(last, "C100"), Is.Zero, "The rightmost altar has nothing to destroy.");
+            var shop = Edit(Shop(), x => { Equip(x, "C13", "C100", "C50", "C46"); x.controllers.Single(c => c.definitionId == "C50").enchantmentId = "slotless"; });
+            var sale = Do(shop, CommandKind.Sell, c => c.itemInstanceId = shop.State.controllers.Single(v => v.definitionId == "C50").instanceId);
+            Assert.That(Growth(shop, "C100"), Is.EqualTo(16), "C50 costs 4: 4 x 0.04 = +0.16, in hundredths; the slotless premium does not count.");
+            Assert.That(sale.receipt.effects.Count(e => e.kind == "AltarGrown"), Is.EqualTo(1)); Assert.That(shop.State.shop.altarGrowthCount, Is.EqualTo(1));
+            Do(shop, CommandKind.Sell, c => c.itemInstanceId = shop.State.controllers.Single(v => v.definitionId == "C46").instanceId);
+            Assert.That(Growth(shop, "C100"), Is.EqualTo(16), "only the first receiving sale of a shop grows it");
         }
 
-        [Test] public void V09_AnAltarDestroyedByAnotherAltarDoesNotAct()
+        // v1.1.3 (RULES_DELTA 6.2): replaces V09_AnAltarDestroyedByAnotherAltarDoesNotAct. A sale without an altar to receive
+        // it does not use up the shop's growth, and selling the altar itself grows nothing.
+        [Test] public void V09_ASaleWithoutAnAltarKeepsTheShopsGrowthAndSellingTheAltarGrowsNothing()
         {
-            var s = Edit(New(), x => Equip(x, "C100", "C100", "C13"));
-            Do(s, CommandKind.StartStage);
-            // The left altar destroys the second altar (price 6: 6 x 0.15 = +0.9). The survivor's new right neighbour is C13, but each altar acts once.
-            Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C100", "C13" }));
-            Assert.That(s.State.controllers[0].state.growth, Is.EqualTo(90));
+            var shop = Edit(Shop(), x => { x.gold = 100; Equip(x, "C13", "C50"); });
+            Do(shop, CommandKind.Sell, c => c.itemInstanceId = shop.State.controllers.Single(v => v.definitionId == "C13").instanceId);
+            Assert.That(shop.State.shop.altarGrowthCount, Is.Zero);
+            string altar = null; shop = Edit(shop, x => altar = PutOffer(x, "controller", "C100")); Do(shop, CommandKind.Buy, c => c.offerId = altar);
+            Do(shop, CommandKind.Sell, c => c.itemInstanceId = shop.State.controllers.Single(v => v.definitionId == "C50").instanceId);
+            Assert.That(Growth(shop, "C100"), Is.EqualTo(16));
+
+            var alone = Edit(Shop(), x => Equip(x, "C100"));
+            var sale = Do(alone, CommandKind.Sell, c => c.itemInstanceId = alone.State.controllers.Single().instanceId);
+            Assert.That(sale.receipt.effects.Count(e => e.kind == "AltarGrown"), Is.Zero); Assert.That(alone.State.shop.altarGrowthCount, Is.Zero);
         }
 
-        [Test] public void V09_MimicOfTheAltarSharesItsMultiplierButNeverSacrifices()
+        // v1.1.3: replaces V09_MimicOfTheAltarSharesItsMultiplierButNeverSacrifices. The mimic shares the altar's value and
+        // nothing is destroyed: 20 x 12 x 4.5 x 1.5 = 1620; the altar and its mimic each multiply by 1.25: 1620 x 1.5625 = 2531.25.
+        [Test] public void V09_MimicOfTheAltarSharesItsMultiplier()
         {
             var s = Edit(New(), x => Equip(x, "C41", "C100", "C13"));
             Do(s, CommandKind.StartStage);
-            Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C41", "C100" }), "Only the real altar destroyed its neighbour.");
-            Assert.That(Growth(s, "C100"), Is.EqualTo(30), "C13 costs 2: 2 x 0.15.");
+            Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C41", "C100", "C13" }));
             s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
-            // p1.1.1: 20 x 12 x 4.5 x 1.5 = 1620; the altar and its mimic each multiply by 1.25 + 0.30: 1620 x 1.55 x 1.55 = 3892.05
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("3892"));
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("2531"));
         }
 
         // ---- added after the independent review (docs/tasks/P0-V09.md): real rolls, altar previews, mimic stacking,
@@ -315,21 +335,15 @@ namespace DiceCraft.Tests
             Assert.That(Triggered(once, "C75"), Is.True); Assert.That(Triggered(once, "C76"), Is.False); Assert.That(Triggered(once, "C77"), Is.False);
         }
 
-        [Test] public void V09_StagePreviewQuotesBudgetsForTheControllersThatSurviveTheAltar()
+        // v1.1.3 (RULES_DELTA 6.2): replaces V09_StagePreviewQuotesBudgetsForTheControllersThatSurviveTheAltar. Nothing is
+        // destroyed any more, so the preview quotes every card next to the altar.
+        [Test] public void V09_StagePreviewQuotesEveryCardNextToTheAltar()
         {
-            // The altar will destroy C79 (+1 submission). C78 (+1 roll) and C21 (+1 capacity) are further right and survive.
-            var s = Edit(New(), x => Equip(x, "C100", "C79", "C78", "C21"));
-            Assert.That(ControllerRules.AltarPlan(s.State.controllers).Select(p => s.State.controllers.First(c => c.instanceId == p.Value).definitionId), Is.EqualTo(new[] { "C79" }));
-            Assert.That(s.InitialSubmissions, Is.EqualTo(3)); Assert.That(s.InitialRolls, Is.EqualTo(4)); Assert.That(s.EffectiveCapacity, Is.EqualTo(6));
+            var s = Edit(New(), x => Equip(x, "C100", "C101", "C21"));
+            Assert.That(ControllerRules.AltarPlan(s.State.controllers), Is.Empty);
+            Assert.That(s.InitialSubmissions, Is.EqualTo(2)); Assert.That(s.InitialRolls, Is.EqualTo(3)); Assert.That(s.EffectiveCapacity, Is.EqualTo(6));
             Do(s, CommandKind.StartStage);
-            Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(3)); Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(4)); Assert.That(s.State.stage.capacity, Is.EqualTo(6));
-
-            // Dragging the budget card out of the altar's reach changes the quote before the stage starts.
-            var moved = Edit(New(), x => Equip(x, "C100", "C79", "C78"));
-            var order = moved.State.controllers.Select(c => c.instanceId).ToArray();
-            Do(moved, CommandKind.ReorderControllers, c => c.controllerIds = new[] { order[1], order[2], order[0] });
-            Assert.That(ControllerRules.AltarPlan(moved.State.controllers), Is.Empty); Assert.That(moved.InitialSubmissions, Is.EqualTo(4));
-            Assert.That(moved.State.stage.remainingSubmissions, Is.EqualTo(4));
+            Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(2)); Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(3)); Assert.That(s.State.stage.capacity, Is.EqualTo(6));
         }
 
         [Test] public void V09_MimicIsASecondSourceOfStageIncomeAndOfTheInterestCap()

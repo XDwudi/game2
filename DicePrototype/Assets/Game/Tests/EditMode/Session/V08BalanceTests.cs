@@ -43,7 +43,7 @@ namespace DiceCraft.Tests
                     Assert.That(expected, Is.LessThan(list), "Buying and reselling must always lose gold: " + def.id + ":" + enchant.id);
                     checkedPairs++;
                 }
-            Assert.That(checkedPairs, Is.EqualTo(123 * 6 + 27 * 4)); // p1.1.1: 123 controllers that take a score enchantment, 27 that do not
+            Assert.That(checkedPairs, Is.EqualTo(125 * 6 + 25 * 4)); // p1.1.3: 125 controllers that take a score enchantment, 25 that do not (C78, C79 retired; C157, C158 score)
             Assert.That(ControllerRules.SalePrice(Card("C13", 1), cfg), Is.EqualTo(1));
             Assert.That(ControllerRules.SalePrice(Card("C42", 1), cfg), Is.EqualTo(3));
             Assert.That(ControllerRules.SalePrice(Card("C47", 1, "slotless"), cfg), Is.EqualTo(6));
@@ -51,30 +51,30 @@ namespace DiceCraft.Tests
             var other = Card("C50", 1); other.state.fundAccrual = 6; Assert.That(ControllerRules.SalePrice(other, cfg), Is.EqualTo(2), "Only C41 and C52 sell their fund.");
         }
 
-        // p1.1.1 section 4.2: C47 is a bonus of +0.6 per live held card, itself included; it no longer multiplies.
-        // One blue 6 at level 0: 6 x (1 + 0.25 + 0.6 n), floored once: n = 1 -> 11.1, 2 -> 14.7, 3 -> 18.3, 4 -> 21.9,
-        // 5 -> 25.5, 8 -> 36.3, 10 -> 43.5.
-        [TestCase(1, "11")] [TestCase(2, "14")] [TestCase(3, "18")] [TestCase(4, "21")]
-        [TestCase(5, "25")] [TestCase(8, "36")] [TestCase(10, "43")]
-        public void V08_C47AddsSixTenthsPerHeldController(int instances, string score)
+        // p1.1.1 section 4.2: C47 is a bonus of +0.6 per live held card, itself included. p1.1.3 (RULES_DELTA 6.2) adds a
+        // factor 1.05 per card (21/20 per card, one factor). One blue 6 at level 0: 6 x (1 + 0.25 + 0.6 n) x 1.05^n,
+        // floored once: n = 1 -> 11.655, 2 -> 16.21, 3 -> 21.18, 4 -> 26.62, 5 -> 32.55, 8 -> 53.63, 10 -> 70.86.
+        [TestCase(1, "11", "21", "20")] [TestCase(2, "16", "441", "400")] [TestCase(3, "21", "9261", "8000")] [TestCase(4, "26", "194481", "160000")]
+        [TestCase(5, "32", "4084101", "3200000")] [TestCase(8, "53", "37822859361", "25600000000")] [TestCase(10, "70", "16679880978201", "10240000000000")]
+        public void V08_C47AddsSixTenthsPerHeldController(int instances, string score, string numerator, string denominator)
         {
             string[] passive = { "C21", "C22", "C34", "C35", "C52", "C05", "C07", "C36", "C37" };
             var cards = new[] { Card("C47", 1) }.Concat(passive.Take(instances - 1).Select((id, i) => Card(id, i + 2))).ToArray();
             var result = ScoreCalculator.Evaluate(Snap(new[] { 6 }, cards), cfg);
-            Assert.That(result.controllerMultiplierNumerator, Is.EqualTo("1")); Assert.That(result.controllerMultiplierDenominator, Is.EqualTo("1"));
+            Assert.That(result.controllerMultiplierNumerator, Is.EqualTo(numerator)); Assert.That(result.controllerMultiplierDenominator, Is.EqualTo(denominator));
             Assert.That(result.additiveEntries.Single(e => e.abilityId == "C47").amount100, Is.EqualTo(60 * instances));
-            Assert.That(result.score, Is.EqualTo(score), "6 pips x (1 + 0.25 all-blue + 0.6 per controller)");
+            Assert.That(result.score, Is.EqualTo(score), "6 pips x (1 + 0.25 all-blue + 0.6 per controller) x 1.05 per controller");
         }
 
         [Test] public void V08_C47CopiedByMimicAppliesTwiceButCountsEachInstanceOnce()
         {
-            // Four cards: the real C47 and its mimic each add 4 x 0.6 = 2.4 (the mimic is one card, its copied ability is
-            // not a fifth). 6 x (1 + 0.25 + 4.8) = 36.3 -> 36.
+            // Four cards: the real C47 and its mimic each add 4 x 0.6 = 2.4 and each multiply by 1.05^4 (the mimic is one
+            // card, its copied ability is not a fifth). 6 x (1 + 0.25 + 4.8) x 1.05^8 = 53.63 -> 53.
             var cards = new[] { Card("C41", 1), Card("C47", 2), Card("C21", 3), Card("C22", 4) };
             var result = ScoreCalculator.Evaluate(Snap(new[] { 6 }, cards), cfg);
             Assert.That(result.additiveEntries.Where(e => e.abilityId == "C47").Select(e => e.amount100), Is.EqualTo(new long[] { 240, 240 }));
-            Assert.That(result.controllerMultiplierNumerator, Is.EqualTo("1")); Assert.That(result.controllerMultiplierDenominator, Is.EqualTo("1"));
-            Assert.That(result.score, Is.EqualTo("36"));
+            Assert.That(result.multiplierFactors.Where(f => f.abilityId == "C47").Select(f => f.numerator + "/" + f.denominator), Is.EqualTo(new[] { "194481/160000", "194481/160000" }));
+            Assert.That(result.score, Is.EqualTo("53"));
         }
 
         [Test] public void V08_C51GrowsOncePerShopHoweverManyControllersAreSoldAndAgainInTheNextShop()

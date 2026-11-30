@@ -104,10 +104,10 @@ namespace DiceCraft.Core.Tests
             Assert.That(Factors(b), Is.EqualTo(new[] { "C09=5/2" }));
             Assert.That(b.globalFactors.Select(f => f.numerator + "/" + f.denominator), Is.EqualTo(new[] { "1/2" }));
             Assert.That(b.score, Is.EqualTo("1200"));
-            // C64 counts the first die (the gold one, contribution 4) once more: base 24, A still 7:
-            // 24 x 3 x 2 x 8 x 2.5 x 0.5 = 1440.
+            // C64 counts the first die (the gold one, contribution 4) twice more (p1.1.3 RULES_DELTA 6.3): base 28, A still 7:
+            // 28 x 3 x 2 x 8 x 2.5 x 0.5 = 1680.
             var again = Score(Snap("4Rg,4R,6R,6B", "boss=B26", cards.Concat(new[] { Card("C64", 5) }).ToArray()));
-            Assert.That(again.baseTotal, Is.EqualTo("24")); Assert.That(again.additiveTotal100, Is.EqualTo(700)); Assert.That(again.score, Is.EqualTo("1440"));
+            Assert.That(again.baseTotal, Is.EqualTo("28")); Assert.That(again.additiveTotal100, Is.EqualTo(700)); Assert.That(again.score, Is.EqualTo("1680"));
         }
 
         [Test]
@@ -245,9 +245,12 @@ namespace DiceCraft.Core.Tests
             // With C25 every red die has key 0; the count is still 4.
             var merged = Score(Snap("1R,4R,6B", "pool=2R", Cards("C24", "C73", "C146", "C25")));
             Assert.That(merged.redValue, Is.Zero); Assert.That(merged.redCount, Is.EqualTo(4)); Assert.That(merged.score, Is.EqualTo("33"));
-            // C69 counts only the submitted members once more: 1 x 2 + 4 x 2 + 6 = 16: 16 x 3 = 48.
+            // C69 counts only the submitted members, p1.1.3 (RULES_DELTA 6.3) twice more because the red group (4, counted
+            // like C57) reaches 3: 1 x 3 + 4 x 3 + 6 = 21: 21 x 3 = 63. Without C73 and C146 the group is 2 and C69 is idle.
             var again = Score(Snap("1R,4R,6B", "pool=2R", Cards("C24", "C73", "C146", "C69")));
-            Assert.That(again.pipRetriggers, Is.EqualTo(new[] { 1, 1, 0 })); Assert.That(again.pipSum, Is.EqualTo("16")); Assert.That(again.score, Is.EqualTo("48"));
+            Assert.That(again.pipRetriggers, Is.EqualTo(new[] { 2, 2, 0 })); Assert.That(again.pipSum, Is.EqualTo("21")); Assert.That(again.score, Is.EqualTo("63"));
+            var idle = Score(Snap("1R,4R,6B", "pool=2R", Cards("C24", "C69")));
+            Assert.That(idle.redCount, Is.EqualTo(2)); Assert.That(idle.pipRetriggers, Is.EqualTo(new[] { 0, 0, 0 })); Assert.That(idle.pipSum, Is.EqualTo("11"));
             // Two red 4s and nothing else: count 2 keeps x1. Pair x2, base 8, all red +0.5: 8 x 2 x 1.5 = 24.
             var two = Score(Snap("4R,4R", "")); Assert.That(two.redCount, Is.EqualTo(2)); Assert.That(two.redMult100, Is.EqualTo(100)); Assert.That(two.score, Is.EqualTo("24"));
         }
@@ -341,8 +344,8 @@ namespace DiceCraft.Core.Tests
         [TestCase("C33", "2B,5R", "", "")]
         [TestCase("C42", "2B", "", "4/1")]
         [TestCase("C101", "2B", "", "3/1")]
-        [TestCase("C103", "2B", "perm=3", "3/1")]
-        [TestCase("C103", "2B", "perm=4", "2/1")]
+        [TestCase("C103", "2B", "perm=3", "5/1")] // p1.1.3 (RULES_DELTA 6.3): x5 at three permanent dice or fewer
+        [TestCase("C103", "2B", "perm=4", "3/1")] // and x3 at four
         [TestCase("C103", "2B", "perm=5", "")]
         [TestCase("C130", "2B", "stage=boss", "3/1")]
         [TestCase("C130", "2B", "stage=pressure", "")]
@@ -581,7 +584,7 @@ namespace DiceCraft.Core.Tests
             foreach (string id in new[] { "C54", "C58", "C100", "C125" }) Assert.That(ControllerRules.GrowthValue(cfg, id, new ControllerDynamicState()), Is.EqualTo(125), id);
             Assert.Throws<ArgumentException>(() => ControllerRules.GrowthValue(cfg, "C46", new ControllerDynamicState()));
             // Event sizes of section 5 in the unit of each card.
-            var events = new Dictionary<string, int> { { "C51", 80 }, { "C54", 10 }, { "C55", 3 }, { "C56", 40 }, { "C57", 80 }, { "C58", 15 }, { "C59", 3 }, { "C60", 50 }, { "C61", 50 }, { "C62", 1 }, { "C100", 15 }, { "C125", 20 }, { "C129", 250 }, { "C132", 250 }, { "C134", 40 } };
+            var events = new Dictionary<string, int> { { "C51", 80 }, { "C54", 10 }, { "C55", 3 }, { "C56", 40 }, { "C57", 80 }, { "C58", 15 }, { "C59", 3 }, { "C60", 50 }, { "C61", 50 }, { "C62", 1 }, { "C100", 4 } /* p1.1.3: per gold of the sold card */, { "C125", 20 }, { "C129", 250 }, { "C132", 250 }, { "C134", 40 } };
             foreach (var pair in events) Assert.That(cfg.Controller(pair.Key).parameters.growthEvent, Is.EqualTo(pair.Value), pair.Key);
             // Catch-up per later cycle: additive 0.5, base 6 points, multiplier 0.1.
             Assert.That(cfg.growthCatchupPerCycle.additive, Is.EqualTo(50)); Assert.That(cfg.growthCatchupPerCycle.@base, Is.EqualTo(6)); Assert.That(cfg.growthCatchupPerCycle.multiplier, Is.EqualTo(10));
@@ -775,19 +778,19 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V111_Config_VersionContentAndCardIdentity()
         {
-            // p1.1.2 changed only the boss modifiers, so the card identity below still holds (version: V112BossModifierTests).
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.2")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(9));
-            Assert.That(cfg.controllers.Length, Is.EqualTo(150)); Assert.That(cfg.consumables.Length, Is.EqualTo(13)); Assert.That(cfg.activeContentCount, Is.EqualTo(185));
+            // p1.1.3 (RULES_DELTA 6, 9): C78 and C79 retired, C157 and C158 added, U07 retired.
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.3")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(10));
+            Assert.That(cfg.controllers.Length, Is.EqualTo(150)); Assert.That(cfg.consumables.Length, Is.EqualTo(13)); Assert.That(cfg.activeContentCount, Is.EqualTo(184));
             Assert.That(cfg.maxHandLevel, Is.EqualTo(12)); Assert.That(cfg.maxColorLevel, Is.EqualTo(12)); Assert.That(cfg.goldAdd100, Is.EqualTo(50));
-            // The three removed cards are not valid instances; the three new ones are.
-            foreach (string id in new[] { "C90", "C128", "C145" }) Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Card(id, 1) }, cfg, true), id);
-            foreach (string id in new[] { "C154", "C155", "C156" }) Assert.DoesNotThrow(() => ControllerRules.ValidateEquipment(new[] { Card(id, 1) }, cfg), id);
-            Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Card("C157", 1) }, cfg, true));
+            // The removed cards are not valid instances; the new ones are.
+            foreach (string id in new[] { "C78", "C79", "C90", "C128", "C145" }) Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Card(id, 1) }, cfg, true), id);
+            foreach (string id in new[] { "C154", "C155", "C156", "C157", "C158" }) Assert.DoesNotThrow(() => ControllerRules.ValidateEquipment(new[] { Card(id, 1) }, cfg), id);
+            Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Card("C159", 1) }, cfg, true));
             // C154 is not a scoring card: it never triggers and cannot carry a scoring enchantment.
             Assert.That(Score(Snap("2B,3R", "", Card("C154", 1))).triggeredSourceIds, Is.Empty);
             Assert.That(ControllerRules.IsEnchantmentLegal("C154", "mult2", cfg), Is.False); Assert.That(ControllerRules.IsEnchantmentLegal("C155", "mult2", cfg), Is.True); Assert.That(ControllerRules.IsEnchantmentLegal("C156", "base10", cfg), Is.True);
-            // Section 9.3: the 19 multiplier cards that are not offered again while owned.
-            Assert.That(cfg.controllers.Where(c => ControllerRules.IsUniqueController(c.id, cfg)).Select(c => c.id), Is.EqualTo(new[] { "C02", "C09", "C31", "C33", "C41", "C42", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C155" }));
+            // Section 9.3, p1.1.3 RULES_DELTA 6.5: the 24 multiplier cards that are not offered again while owned.
+            Assert.That(cfg.controllers.Where(c => ControllerRules.IsUniqueController(c.id, cfg)).Select(c => c.id), Is.EqualTo(new[] { "C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158" }));
             var owned = Cards("C53", "C49");
             Assert.That(ControllerRules.OwnsUniqueController(owned, "C53", cfg), Is.True); Assert.That(ControllerRules.OwnsUniqueController(owned, "C49", cfg), Is.False); Assert.That(ControllerRules.OwnsUniqueController(owned, "C02", cfg), Is.False);
             owned[0].alive = false; Assert.That(ControllerRules.OwnsUniqueController(owned, "C53", cfg), Is.False);

@@ -84,15 +84,18 @@ namespace DiceCraft.Tests
             var expected=s.ProbabilityUnits("D001");
             for(int i=0;i<10;i++){s=new GameSession(cfg,new MemorySaveStore(),s.State);Assert.That(s.ProbabilityUnits("D001"),Is.EqualTo(expected));}
         }
+        // v1.1.3 (RULES_DELTA 5): the random transform U07 is retired, so the random purchase of this test is now C45, whose
+        // first colour is drawn from the effect stream when it is bought (TEST_CHANGES W3). The assertions are unchanged.
         [Test] public void FLOW_E13_TransformSaveFailureRetainsExactCandidateAndBlocksNewActions()
         {
             string offer=null;var store=new FailingStore{fail=true};
-            var s=Edit(Shop(),x=>{x.gold=100;offer=PutOffer(x,"die_upgrade","U07");},store);
-            var c=Command(s,CommandKind.Buy);c.offerId=offer;c.targetDieId="D001";c.targetFaceId="F01";var before=s.State;
+            var s=Edit(Shop(),x=>{x.gold=100;offer=PutOffer(x,"controller","C45");},store);
+            var c=Command(s,CommandKind.Buy);c.offerId=offer;var before=s.State;
             var result=s.Execute(c);Assert.That(result.pendingSave,Is.True);Assert.That(result.accepted,Is.False);AssertUnchanged(before,s.State);
             Assert.That(s.Execute(Command(s,CommandKind.LeaveShop)).pendingSave,Is.True);Assert.That(store.attempts,Is.EqualTo(1));
             var expected=store.firstAttempt;store.fail=false;Assert.That(s.RetrySave().accepted,Is.True);
-            Assert.That(s.State.gold,Is.EqualTo(expected.gold));Assert.That(s.State.effectRngState,Is.EqualTo(expected.effectRngState));Assert.That(s.State.dice[0].faces[0].permanentPip,Is.EqualTo(expected.dice[0].faces[0].permanentPip));
+            Assert.That(s.State.gold,Is.EqualTo(expected.gold));Assert.That(s.State.effectRngState,Is.EqualTo(expected.effectRngState));Assert.That(expected.effectRngState,Is.Not.EqualTo(before.effectRngState));
+            Assert.That(s.State.controllers.Last().state.activeColor,Is.EqualTo(expected.controllers.Last().state.activeColor));
             Assert.That(s.Execute(c).duplicate,Is.True);Assert.That(store.attempts,Is.EqualTo(2));
         }
         [Test] public void FLOW_E13_CopySaveFailureDoesNotApplyUntilCommitOrRepeatOnRetry()

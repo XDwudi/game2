@@ -112,16 +112,18 @@ namespace DiceCraft.Core.Tests
             yield return Copies("C10", 2, "die-add-per-copy", "1", "R", 46);
             // Whole-hand base adds add per copy: (2 + 2 + 20 + 20) x 2 (pair) x 1.25 (all blue).
             yield return Copies("C27", 2, "base-add-per-copy", "2,2", "BB", 110);
-            // Retriggers add per copy: the first die counts 1 + 1 + 1 times: 6 x 3 x 1.25 (all blue) = 22.5.
-            yield return Copies("C64", 2, "retrigger-per-copy", "6", "B", 22);
+            // Retriggers add per copy: p1.1.3 (RULES_DELTA 6.3) C64 retriggers twice, so the first die counts 1 + 2 + 2
+            // times: 6 x 5 x 1.25 (all blue) = 37.5.
+            yield return Copies("C64", 2, "retrigger-per-copy", "6", "B", 37);
             // The middle die is counted 1 + 2 + 2 times: (1 + 2 x 5 + 3) x 1.25 (all blue) = 17.5.
             yield return Copies("C109", 2, "middle-retrigger-per-copy", "1,2,3", "BBB", 17);
             // Hand multiplier adds add per copy: 6 x (2 + 2 + 2) x 1.25 (all blue).
             yield return Copies("C84", 2, "hand-add-per-copy", "3,3", "BB", 45);
             // The last-slot add applies per copy: 1 + 2 + 3 + 4 + (6 + 24 + 24), scatter, mixed colours, no red group.
             yield return Copies("C20", 2, "slot-add-per-copy", "1,2,3,4,6", "RBBRB", 64);
-            // Four copies of C47, each adding 4 cards x 0.6 = 2.4: 2 x (1 + 0.25 + 9.6) = 21.7.
-            yield return Copies("C47", 4, "count-multiplier-per-copy", "2", "B", 21);
+            // Four copies of C47 (a unique card since p1.1.3, so only possible in a debug row), each adding 4 cards x 0.6 = 2.4
+            // and multiplying by 1.05^4 (RULES_DELTA 6.2): 2 x (1 + 0.25 + 9.6) x 1.05^16 = 47.37.
+            yield return Copies("C47", 4, "count-multiplier-per-copy", "2", "B", 47);
             // Switches apply once: odd -> even (+1 only once): pair of 2s, 4 x 2 (pair), mixed colours, red group of 1.
             yield return Copies("C12", 2, "switch-applies-once", "1,2", "RB", 8, expectedPips: "2,2");
             // The first die turns red once: pair of 4s, 8 x 2 (pair), mixed colours, red group of 1.

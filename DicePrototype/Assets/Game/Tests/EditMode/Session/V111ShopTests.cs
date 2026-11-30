@@ -323,9 +323,11 @@ namespace DiceCraft.Tests
 
         // ---- 2. unique multiplier cards (section 9.3) ----
 
-        [Test] public void V111_TheUniqueListIsTheNineteenMultiplierCards()
+        // v1.1.3 (RULES_DELTA 6.5): renamed from V111_TheUniqueListIsTheNineteenMultiplierCards; C47, C142, C151, C157 and C158
+        // carry whole-hand factors and joined the list.
+        [Test] public void V111_TheUniqueListIsTheTwentyFourMultiplierCards()
         {
-            Assert.That(cfg.shop.uniqueControllerIds.OrderBy(x => x, StringComparer.Ordinal), Is.EqualTo(A("C02", "C09", "C31", "C33", "C41", "C42", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C155").OrderBy(x => x, StringComparer.Ordinal)));
+            Assert.That(cfg.shop.uniqueControllerIds.OrderBy(x => x, StringComparer.Ordinal), Is.EqualTo(A("C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158").OrderBy(x => x, StringComparer.Ordinal)));
             Assert.That(cfg.shop.uniqueControllerIds, Does.Not.Contain("C49"), "the half-score penalty does not make C49 a multiplier card");
         }
 
@@ -561,7 +563,7 @@ namespace DiceCraft.Tests
         [Test] public void V111_TheFaceCountOfAnUpgradeFollowsItsDefinition()
         {
             var s = UpgradeShop();
-            Assert.That(A("U01", "U02", "U03", "U04", "U06", "U07", "U08", "U09", "U10").Select(s.MaxSelectableFaces), Is.All.EqualTo(2)); Assert.That(s.MaxSelectableFaces("U05"), Is.Zero); Assert.That(s.MaxSelectableFaces("U11"), Is.EqualTo(1));
+            Assert.That(A("U01", "U02", "U03", "U04", "U06", "U08", "U09", "U10").Select(s.MaxSelectableFaces), Is.All.EqualTo(2)); // v1.1.3: U07 retired Assert.That(s.MaxSelectableFaces("U05"), Is.Zero); Assert.That(s.MaxSelectableFaces("U11"), Is.EqualTo(1));
             Assert.That(CustomRefused(s, "U06", "D001"), Is.EqualTo(GameSession.UpgradeFaceCountRejected), "no face");
             Assert.That(CustomRefused(s, "U06", "D001", "F02", "F03", "F04"), Is.EqualTo(GameSession.UpgradeFaceCountRejected), "three faces");
             Assert.That(CustomRefused(s, "U06", "D001", "F02", "F02"), Is.EqualTo(GameSession.UpgradeFaceCountRejected), "the two faces must differ");
@@ -591,15 +593,13 @@ namespace DiceCraft.Tests
             string item = null; s = Edit(s, x => item = PutOffer(x, "consumable", "I06")); Do(s, CommandKind.Buy, c => { c.offerId = item; c.targetFaceIds = A("F01", "F01", "F01"); });
         }
 
-        [Test] public void V111_ARandomTransformOfTwoFacesDrawsInFaceIdOrderFromTheFiveOtherPips()
+        // v1.1.3 (RULES_DELTA 5): replaces V111_ARandomTransformOfTwoFacesDrawsInFaceIdOrderFromTheFiveOtherPips. U07 is retired:
+        // a self-selected U07 is an unknown upgrade and draws nothing.
+        [Test] public void V111_TheRetiredRandomTransformIsAnUnknownUpgrade()
         {
-            // F02 shows 2: the other pips ascending are 1,3,4,5,6, ticket 4 -> 6. F05 shows 5: 1,2,3,4,6, ticket 0 -> 1.
-            var s = UpgradeShop(x => x.effectRngState = SeedFor(5, 4, 5, 0));
-            Assert.That(Face(s.State, "D001", "F02").permanentPip, Is.EqualTo(2)); Assert.That(Face(s.State, "D001", "F05").permanentPip, Is.EqualTo(5));
-            var result = Custom(s, "U07", "D001", "F05", "F02");
-            Assert.That(result.receipt.randomResults.Select(t => t.stream + ":" + t.kind + ":" + t.sourceId + ":" + t.range + ":" + t.rawTicket), Is.EqualTo(A("effect:FaceTransform:D001/F02:5:4", "effect:FaceTransform:D001/F05:5:0")));
-            Assert.That(Face(s.State, "D001", "F02").permanentPip, Is.EqualTo(6)); Assert.That(Face(s.State, "D001", "F05").permanentPip, Is.EqualTo(1));
-            Assert.That(s.State.shopRngState, Is.EqualTo(UpgradeShop(x => x.effectRngState = SeedFor(5, 4, 5, 0)).State.shopRngState), "the shop stream is not used");
+            var s = UpgradeShop(); var before = s.State;
+            Assert.That(CustomRefused(s, "U07", "D001", "F05", "F02"), Is.EqualTo(GameSession.UnknownDieUpgrade));
+            Assert.That(s.State.effectRngState, Is.EqualTo(before.effectRngState)); Assert.That(Face(s.State, "D001", "F02").permanentPip, Is.EqualTo(Face(before, "D001", "F02").permanentPip));
         }
 
         [Test] public void V111_GildingAddsOneWeightUpToFiveAndRefusesAGoldFace()
@@ -674,7 +674,7 @@ namespace DiceCraft.Tests
             var discount = UpgradeShop(x => x.itemDiscount = 3); Assert.That(discount.GetCustomDieUpgradePrice("U06"), Is.EqualTo(4));
             // Every upgrade is listed in id order with its live price.
             var options = s.CustomDieUpgradeOptions(); Assert.That(options.Select(o => o.upgradeId), Is.EqualTo(cfg.diceUpgrades.Select(u => u.id).OrderBy(x => x, StringComparer.Ordinal)));
-            Assert.That(options.All(o => o.price == Math.Max(1, cfg.Upgrade(o.upgradeId).buyPrice + 1 - 1)), Is.True); Assert.That(options.Length, Is.EqualTo(11));
+            Assert.That(options.All(o => o.price == Math.Max(1, cfg.Upgrade(o.upgradeId).buyPrice + 1 - 1)), Is.True); Assert.That(options.Length, Is.EqualTo(10), "v1.1.3: U07 retired");
             Assert.That(options.Single(o => o.upgradeId == "U06").error, Is.Null); Assert.That(options.Single(o => o.upgradeId == "U05").maxSelectableFaces, Is.Zero);
         }
 
@@ -959,9 +959,10 @@ namespace DiceCraft.Tests
 
         [Test] public void V111_ANewRunIsTheCurrentSchemaAndOlderSavesAreRefused()
         {
-            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(9)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.2")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(9));
-            AssertRejected(s, x => x.saveSchemaVersion = 8, "the p1.1.1 structure"); AssertRejected(s, x => x.saveSchemaVersion = 10, "a newer structure");
-            AssertRejected(s, x => x.configVersion = "p1.1.1", "the p1.1.1 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 8; x.configVersion = "p1.1.1"; }, "a p1.1.1 save");
+            // p1.1.3 RULES_DELTA 9: schema 10.
+            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(10)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.3")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(10));
+            AssertRejected(s, x => x.saveSchemaVersion = 9, "the p1.1.2 structure"); AssertRejected(s, x => x.saveSchemaVersion = 11, "a newer structure");
+            AssertRejected(s, x => x.configVersion = "p1.1.2", "the p1.1.2 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 9; x.configVersion = "p1.1.2"; }, "a p1.1.2 save");
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
         }
 

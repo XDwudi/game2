@@ -260,14 +260,19 @@ namespace DiceCraft.Tests
             owned.enchantmentId = "broken"; Assert.That(s.State.controllers.Single().enchantmentId, Is.EqualTo(offer.controller.enchantmentId));
         }
 
-        [Test] public void V05_C29ReenablesFourSlotStraightStudyWithoutColorHands()
+        // v1.1.3 (RULES_DELTA 3, 10): replaces V05_C29ReenablesFourSlotStraightStudyWithoutColorHands. The bar no longer gates
+        // the study list; C29 still shortens the straight, which the "not playable now" quote follows.
+        [Test] public void V05_C29ShortensTheStraightThatTheNotPlayableQuoteReads()
         {
-            var s = Edit(Shop(), x => { x.gold = 100; Equip(x, "C09"); }); Assert.That(s.LegalStudyHands(), Does.Not.Contain("straight"));
+            var s = Edit(Shop(), x => { x.gold = 100; Equip(x, "C09"); }); Assert.That(s.LegalStudyHands(), Does.Contain("straight"));
+            Assert.That(s.HandNotPlayableNow("straight", out int need, out int bar, out _), Is.True); Assert.That((need, bar), Is.EqualTo((5, 4)));
             string offer = null; s = Edit(s, x => offer = PutOffer(x, "controller", "C29")); Do(s, CommandKind.Buy, c => c.offerId = offer);
+            Assert.That(s.HandNotPlayableNow("straight", out need, out bar, out _), Is.False); Assert.That((need, bar), Is.EqualTo((4, 4)));
             Assert.That(s.LegalStudyHands(), Does.Contain("straight")); Assert.That(s.LegalStudyHands(), Does.Contain("all_red")); Assert.That(s.LegalStudyHands(), Does.Contain("all_blue"));
             Do(s, CommandKind.Study, c => c.handId = "straight");
             Do(s, CommandKind.Sell, c => c.itemInstanceId = s.State.controllers.Single(v => v.definitionId == "C29").instanceId);
-            Assert.That(s.LegalStudyHands(), Does.Not.Contain("straight")); Assert.That(s.State.handLevels.Single(h => h.handId == "straight").level, Is.EqualTo(1));
+            Assert.That(s.LegalStudyHands(), Does.Contain("straight")); Assert.That(s.HandNotPlayableNow("straight", out _, out _, out _), Is.True);
+            Assert.That(s.State.handLevels.Single(h => h.handId == "straight").level, Is.EqualTo(1));
         }
 
         // p1.1.1 section 3.1: the level cap is 12 and a level costs base + current level (+1 for a self study):

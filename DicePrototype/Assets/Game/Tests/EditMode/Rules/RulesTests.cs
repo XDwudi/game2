@@ -124,7 +124,7 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void Configuration_ContainsExactly71SupportedItemsAnd13Hands2Colors()
         {
-            Assert.That(config.controllers.Length + config.consumables.Length + config.services.Length + config.diceUpgrades.Length, Is.EqualTo(185)); // p1.1.1: 150 controllers, 13 consumables, 11 services, 11 die upgrades
+            Assert.That(config.controllers.Length + config.consumables.Length + config.services.Length + config.diceUpgrades.Length, Is.EqualTo(184)); // p1.1.3: 150 controllers, 13 consumables, 11 services, 10 die upgrades (U07 retired)
             Assert.That(config.handDefinitions.Length, Is.EqualTo(13));
         }
         [Test]
