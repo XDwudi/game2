@@ -35,6 +35,8 @@ FAMILIES = ("seal", "constraint", "multiplier", "cards", "economy", "target", "f
 TARGETS = {style: f"DicePrototype/Assets/Resources/Themes/{style}/Art" for style in STYLES}
 TARGETS["default"] = "DicePrototype/Assets/Art/Art11/Emblems"
 ENTRY_KEYS = ["file", "revision", "sha256", "bytes", "size", "record"]
+# p1.1.3 (docs/specs/v113/RULES_DELTA.md 6.1, proposal D5): the new cards that reuse a retired card's art.
+REUSED_ART = {"C157": "C79", "C158": "C78"}
 
 
 def load_tool(name="install_art_under_test"):
@@ -92,7 +94,9 @@ class InstalledArtTests(unittest.TestCase):
                 self.assertEqual(data["target"], TARGETS[style])
                 self.assertTrue(text.endswith("}\n") and "\r" not in text)
                 for kind, key, entry in self.entries(style):
-                    self.assertEqual(list(entry), [kind == "illustrations" and "id" or "family"] + ENTRY_KEYS, key)
+                    # p1.1.3: an illustration that reuses another card's art names it last ("reusedFrom").
+                    reused = ["reusedFrom"] if kind == "illustrations" and "reusedFrom" in entry else []
+                    self.assertEqual(list(entry), [kind == "illustrations" and "id" or "family"] + ENTRY_KEYS + reused, key)
 
     def test_every_content_id_and_family_once(self):
         for style in STYLES:
@@ -100,7 +104,8 @@ class InstalledArtTests(unittest.TestCase):
                 data = self.manifests[style][1]
                 ids = [e["id"] for e in data["illustrations"]]
                 # p1.1.1 (V1.1.1 W9a): 185 ids; C90, C128, C145 retired, C154, C155, C156, I13 added (was 184).
-                self.assertEqual(len(ids), 185, "Review W22i scope if the content set changes.")
+                # p1.1.3 (V1.1.3 W8): 184 ids; C78, C79, U07 retired, C157, C158 added (reusing the art of C79, C78).
+                self.assertEqual(len(ids), 184, "Review W22i scope if the content set changes.")
                 self.assertEqual(set(ids), self.ids)
                 self.assertEqual(len(set(ids)), len(ids))
                 self.assertEqual([e["file"] for e in data["illustrations"]], [f"illustration_{i}.png" for i in ids])
@@ -116,7 +121,11 @@ class InstalledArtTests(unittest.TestCase):
         for style in STYLES + ("default",):
             for kind, key, entry in self.entries(style):
                 with self.subTest(style=style, item=key):
-                    folder = ART / style / kind / key
+                    # p1.1.3: reused art is checked against the record of the card it was made for.
+                    source = entry.get("reusedFrom", key) if kind == "illustrations" else key
+                    if source != key:
+                        self.assertEqual(REUSED_ART.get(key), source, "only the approved reuses")
+                    folder = ART / style / kind / source
                     self.assertEqual(entry["revision"], latest_valid(folder), "the latest revision with a valid record")
                     record_path = folder / entry["revision"] / "record.json"
                     self.assertEqual(entry["record"], record_path.relative_to(ROOT).as_posix())
@@ -127,7 +136,7 @@ class InstalledArtTests(unittest.TestCase):
                     self.assertEqual(record["output"]["archivedPath"],
                                      (folder / entry["revision"] / "original.png").relative_to(ROOT).as_posix())
                     if kind == "illustrations":
-                        self.assertEqual(record["content"]["contentId"], key)
+                        self.assertEqual(record["content"]["contentId"], source)
                     original = folder / entry["revision"] / "original.png"
                     self.assertEqual(sha256(original), entry["sha256"], "ArtSource original matches its record")
                     self.assertEqual(original.stat().st_size, entry["bytes"])
@@ -144,7 +153,7 @@ class InstalledArtTests(unittest.TestCase):
                 installed = {p.name for p in target.glob("*.png")}
                 if style != "default":
                     cards = {f"illustration_{key}.png" for key in self.ids}
-                    self.assertEqual(len(cards), 185)
+                    self.assertEqual(len(cards), 184)
                     self.assertEqual(installed, listed | {f"illustration_L{i}.png" for i in range(1, 7)})
                     self.assertEqual(cards, {e["file"] for e in data["illustrations"]})
                 else:

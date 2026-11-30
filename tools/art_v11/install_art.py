@@ -55,7 +55,10 @@ FAMILIES = ("seal", "constraint", "multiplier", "cards", "economy", "target", "f
 CONTENT_LISTS = ("controllers", "consumables", "services", "diceUpgrades")
 LOOT_IDS = tuple("L" + str(index) for index in range(1, 7))
 # Content ids removed from P0Config whose ArtSource folders stay as history (subjects.json notes say why).
-RETIRED_IDS = {"C90": "p1.1.1", "C128": "p1.1.1", "C145": "p1.1.1"}
+RETIRED_IDS = {"C90": "p1.1.1", "C128": "p1.1.1", "C145": "p1.1.1", "C78": "p1.1.3", "C79": "p1.1.3", "U07": "p1.1.3"}
+# p1.1.3 (docs/specs/v113/RULES_DELTA.md 6.1; proposal D5, accepted 2026-11-30): the two new cards reuse the art of the
+# cards they replace. Their manifest entries name the reused record ("reusedFrom"); no new art run exists for them.
+REUSED_ART = {"C157": "C79", "C158": "C78"}
 REVISION = re.compile(r"^r(\d{2,})$")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -176,14 +179,18 @@ def plan(paths, style):
         if not folder.is_dir():
             raise InstallError(f"{paths.rel(folder)}: no such folder")
         ids = config_ids(paths)
+        sources = {content_id: REUSED_ART.get(content_id, content_id) for content_id in ids}
         present = sorted((p.name for p in folder.iterdir() if p.is_dir()), key=id_key)
-        missing = sorted(set(ids) - set(present), key=id_key)
-        extra = sorted(set(present) - set(ids) - set(RETIRED_IDS), key=id_key)
+        missing = sorted(set(sources.values()) - set(present), key=id_key)
+        extra = sorted(set(present) - set(sources.values()) - set(RETIRED_IDS), key=id_key)
         if missing or extra:
             raise InstallError(f"{paths.rel(folder)}: ids missing {missing}, not in P0Config {extra}")
         for content_id in ids:
-            entry = choose(paths, folder / content_id, {
-                "jobPath": f"ArtSource/Art11/{style}/illustrations/{content_id}/job.json", "contentId": content_id})
+            source_id = sources[content_id]
+            entry = choose(paths, folder / source_id, {
+                "jobPath": f"ArtSource/Art11/{style}/illustrations/{source_id}/job.json", "contentId": source_id})
+            if source_id != content_id:
+                entry["reusedFrom"] = source_id
             illustrations.append({"id": content_id, "file": f"illustration_{content_id}.png", **entry})
     folder = art / "emblems"
     for family in FAMILIES:
@@ -196,6 +203,8 @@ def manifest_text(paths, style, illustrations, emblems):
     def row(entry, key):
         fields = {key: entry[key], "file": entry["file"], "revision": entry["revision"], "sha256": entry["sha256"],
                   "bytes": entry["bytes"], "size": entry["size"], "record": entry["record"]}
+        if "reusedFrom" in entry:
+            fields["reusedFrom"] = entry["reusedFrom"]
         return "    " + json.dumps(fields, ensure_ascii=False)
 
     lines = ["{",
