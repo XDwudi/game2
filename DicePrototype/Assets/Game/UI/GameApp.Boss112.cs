@@ -40,7 +40,9 @@ namespace DiceCraft
 
         // ---------------------------------------------------------------- U2: cards disabled for this hand
         public const string HandDisabledState112="本手失效";
-        public const string HandDisabledHover112="本手被首领减益封住，没有任何效果；下一手重新抽。";
+        // v1.1.3 (RULES_DELTA 2, 10): the bar follows the hand (a disabled card that widens it does not), the submissions
+        // were fixed when the stage began.
+        public const string HandDisabledHover112="本手失效：技能不发动（加格数的卡本手不加格）；提交次数入关时已定，不受影响；下一手重新抽。";
         /// <summary>The cards DisableRandomPerHand drew for the hand being shown (empty outside a stage).</summary>
         private string[] HandDisabled112=>InStageView10&&ViewState.hand?.disabledControllerIds!=null?ViewState.hand.disabledControllerIds:Array.Empty<string>();
         private bool DisabledThisHand112(string instanceId)=>HandDisabled112.Contains(instanceId)&&!ViewState.stage.disabledControllerIds.Contains(instanceId);

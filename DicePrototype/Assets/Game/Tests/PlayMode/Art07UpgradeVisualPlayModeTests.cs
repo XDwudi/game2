@@ -23,7 +23,8 @@ namespace DiceCraft.Tests
                 {
                     PlayerPrefs.SetInt("art07.textScale",fontScale);yield return LoadBootstrap();
                     Assert.That(UiKit.FontScale,Is.EqualTo(fontScale/100f));
-                    foreach(string upgrade in new[]{"U05","U07"})
+                    // v1.1.3 (RULES_DELTA 5): U07 and its question-mark flip are retired; U05 is left (TEST_CHANGES T-UI-02).
+                    foreach(string upgrade in new[]{"U05"})
                     {
                         yield return TransactionShop07(s=>s.shop.offers.Any(o=>o.contentId==upgrade));yield return null;
                         var before=app.Session.State;var offer=before.shop.offers.First(o=>o.contentId==upgrade);
@@ -112,7 +113,8 @@ namespace DiceCraft.Tests
             int oldFast=PlayerPrefs.GetInt("fast",0),oldReduced=PlayerPrefs.GetInt("reduced",0),oldScale=PlayerPrefs.GetInt("art07.textScale",100);bool hadFast=PlayerPrefs.HasKey("fast"),hadReduced=PlayerPrefs.HasKey("reduced"),hadScale=PlayerPrefs.HasKey("art07.textScale");
             try
             {
-                foreach(int fontScale in new[]{100,150})foreach(bool reduce in new[]{false,true})foreach(string upgrade in new[]{"U05","U07"})
+                // v1.1.3: U07 retired (TEST_CHANGES T-UI-02).
+                foreach(int fontScale in new[]{100,150})foreach(bool reduce in new[]{false,true})foreach(string upgrade in new[]{"U05"})
                 {
                     PlayerPrefs.SetInt("art07.textScale",fontScale);PlayerPrefs.SetInt("fast",reduce?0:1);PlayerPrefs.SetInt("reduced",reduce?1:0);yield return LoadBootstrap();
                     Assert.That(UiKit.FontScale,Is.EqualTo(fontScale/100f));

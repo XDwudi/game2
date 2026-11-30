@@ -228,6 +228,8 @@ namespace DiceCraft
             if(o.category=="new_die")
             {
                 card.rewardDie=o.die;card.label=dieName.title;card.text=dieName.subtitle;
+                // v1.1.3 (RULES_DELTA 4, 10): with the dice full the claim replaces a die chosen on the table.
+                if(NewDieReplaces113(o))card.buyWord="替换";
                 card.picture=(t,r)=>OfferDiePreview14(t,r,o);
             }
             if(o.category=="hand_upgrade")

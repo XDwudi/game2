@@ -18,7 +18,7 @@ namespace DiceCraft.Presentation.Tests
     {
         private static readonly string[] Styles={"swiss","sancai","comic","deco","glass"};
         /// <summary>p1.1.1 content ids (150 cards, 13 items, 11 services, 11 face upgrades); 184 until V1.1.1 W9a installed W8.</summary>
-        private const int Content=185;
+        private const int Content=184; // p1.1.3: C78, C79, U07 out, C157, C158 in (was 185; TEST_CHANGES)
         private static readonly string[] Families={"seal","constraint","multiplier","cards","economy","target","final"};
         /// <summary>A Swiss trial illustration (W12) whose .meta the trial committed: the reference for every other picture.</summary>
         private const string Reference="Assets/Resources/Themes/swiss/Art/illustration_C08.png";

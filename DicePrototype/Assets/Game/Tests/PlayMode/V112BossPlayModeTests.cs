@@ -314,7 +314,8 @@ namespace DiceCraft.Tests
                         yield return V112Shot("u2-"+modifier+"-"+theme+"-"+font);
                     }
                     W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);yield return W11Settle();
-                    yield return V112Hover(FindActive<RectTransform>("Controller_"+off),"本手被首领减益封住，没有任何效果；下一手重新抽。",modifier+" hover",failures);
+                    // v1.1.3 (RULES_DELTA 10): the hover names the bar and the submissions (TEST_CHANGES T-UI-01).
+                    yield return V112Hover(FindActive<RectTransform>("Controller_"+off),"本手失效：技能不发动（加格数的卡本手不加格）；提交次数入关时已定，不受影响；下一手重新抽。",modifier+" hover",failures);
                 }
             }
         }

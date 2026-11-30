@@ -49,6 +49,9 @@ namespace DiceCraft
             public Action buy;
             public Sprite art;
             public string buttonName,categoryText;
+            /// <summary>v1.1.3 (RULES_DELTA 10): the price button's word when the good can be taken (null: 购买 / 领取);
+            /// a new die with the dice full says 替换.</summary>
+            public string buyWord;
             public float priceWidth;
             public Action<Transform,Rect> picture;
             // W14 E3: the drawn size of a tile's name when a row of tiles shares one (0: the tile's own fit).
@@ -547,7 +550,7 @@ namespace DiceCraft
         // Price row metrics: coin, gap, price (bold, 22), gap, word. The row uses the button's width less 16 units (its frame
         // and a margin); the button's height allows 16 units for its drawn frame (top line, foot lip).
         private const float Coin13=26,CoinGap13=4,WordGap13=8,PriceFrame13=16;
-        private string PriceWord13(CardFace13 card)=>card.sold?"已购买":string.IsNullOrEmpty(card.availability)?"购买":card.availability;
+        private string PriceWord13(CardFace13 card)=>card.sold?"已购买":string.IsNullOrEmpty(card.availability)?card.buyWord??"购买":card.availability;
         private float PriceRowWidth13(CardFace13 card,float font)=>Coin13+CoinGap13+PreferredWidth11(PriceText073(card.price),22)+4+WordGap13+PreferredWidth11(PriceWord13(card),font);
         /// <summary>One row when coin, price and word fit (the word stepping down to the 19.5-unit floor); otherwise two rows:
         /// coin and price, then the word.</summary>
@@ -578,7 +581,7 @@ namespace DiceCraft
             bool can=!card.sold&&string.IsNullOrEmpty(card.availability);
             if(card.claim)
             {
-                string claimWord=card.sold?"已领取":can?"领取":card.availability;
+                string claimWord=card.sold?"已领取":can?card.buyWord??"领取":card.availability;
                 var claim=ShopButton14(parent,card.buttonName,claimWord,x,y,w,h,card.buy,can);
                 var label=claim.transform.Find("Label").GetComponent<TextMeshProUGUI>();
                 while(label.fontSize>19.5f&&label.GetPreferredValues(claimWord).x>w-16)label.fontSize=Mathf.Max(19.5f,label.fontSize-1);

@@ -135,7 +135,8 @@ namespace DiceCraft.Tests
             CheckContent24(detail, "DialogTitle", "购买骰子");
             CheckContent24(detail, "CandidateNotice", "拖动旋转查看六个面");
             var rules = detail.GetComponentsInChildren<TextMeshProUGUI>().Single(t => t.name == "CandidateRules");
-            CheckContent24(rules.transform.parent, rules.name, "买下一颗新骰子（永久骰最多8颗）。每家商店提供2颗候选；不增加提交栏格数。");
+            // p1.1.3 (RULES_DELTA 4): a full set of dice replaces one (TEST_CHANGES T-UI-11).
+            CheckContent24(rules.transform.parent, rules.name, "买下一颗新骰子；永久骰满8颗时换掉一颗。每家商店提供2颗候选；不增加提交栏格数。满了也能买：先选一颗要换掉的骰子，它不退金币。");
             CheckContent24(detail, "ConfirmPurchase/Label", "花 " + candidate.basePrice + " 金币购买");
             Click("CloseDialog");
 

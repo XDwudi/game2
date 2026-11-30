@@ -122,6 +122,9 @@ namespace DiceCraft
         /// <summary>The live price of the picked good: the offer's net price, or the self-selected price.</summary>
         private long FacePickPrice14(ShopOffer offer)=>facePick14?.custom==true?Session.GetCustomDieUpgradePrice(offer.contentId):Session.GetOfferNetPrice(offer);
         private int MaxFaces14(string contentId)=>contentId!=null&&contentId.StartsWith("U",StringComparison.Ordinal)?Session.MaxSelectableFaces(contentId):0;
+        /// <summary>v1.1.3 (RULES_DELTA 4): a new die that can only be taken by replacing a permanent die (they are full);
+        /// its purchase goes through the whole-die pick.</summary>
+        private bool NewDieReplaces113(ShopOffer offer)=>offer!=null&&offer.category=="new_die"&&!offer.sold&&Session.PurchaseError(offer.offerId)==GameSession.NewDieNeedsReplacement;
         /// <summary>S1: a face upgrade or 删除骰子 of the shelf starts the flow from its price button or its card.</summary>
         private void BeginFacePick14(ShopOffer offer)
         {
@@ -280,6 +283,12 @@ namespace DiceCraft
                 change="删除 "+OwnedDieLabel14(die.dieId);
                 note="连同它的改造一起删除；提交栏仍是 "+Session.EffectiveCapacity+" 格";return;
             }
+            if(offer.category=="new_die")
+            {
+                // v1.1.3 (RULES_DELTA 4): the chosen die leaves (no refund, not a sale) and the new one joins.
+                change=OwnedDieLabel14(die.dieId)+" → "+DieTitle14(offer.die,Config.generation).title;
+                note="换下的骰子连同它的改造一起移除，不退金币；骰子仍是 "+ViewState.dice.Count(d=>d.lifetime=="permanent")+" 颗";return;
+            }
             // v1.1.1 (W7b, RULES_DELTA 7.1): two faces show both changes, one line each in face order; the notes that
             // name one face's opposite or weight become one shared sentence (the price line below is the same price).
             string[] chosen=FaceArray14(pick);
@@ -338,9 +347,10 @@ namespace DiceCraft
         private void FacePickPanel14(ShopLayout14 l)
         {
             var offer=FacePickOffer14;var pick=facePick14;if(offer==null)return;bool c=Large11;
-            var panel=Section14(main,"FacePick14","FacePickTitle14",NameOf(offer.contentId),l.dice,out float titleRight);
+            bool newDie=offer.category=="new_die";
+            var panel=Section14(main,"FacePick14","FacePickTitle14",newDie?"替换骰子":NameOf(offer.contentId),l.dice,out float titleRight);
             var strip=panel.Find("HeaderStrip") as RectTransform;
-            string category=pick.custom?"自选改造":offer.category=="service"?"服务":"骰面改造";float categorySize=Body11(18),catW=ShopLabelWidth14(category,categorySize);
+            string category=pick.custom?"自选改造":newDie?"新骰子":offer.category=="service"?"服务":"骰面改造";float categorySize=Body11(18),catW=ShopLabelWidth14(category,categorySize);
             // Inside the header strip's drawn frame (its right end carries the strip's decoration).
             var stripFrame=FrameInsets11(strip.GetComponent<Image>());float stripRight=strip.anchoredPosition.x+strip.sizeDelta.x-stripFrame.z-12;
             FitLine13(panel,"FacePickCategory14",category,stripRight-catW-4,(ShopHead14-Line11(categorySize))*.5f,catW+4,categorySize,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineRight,false);
@@ -362,8 +372,9 @@ namespace DiceCraft
             string addFace=null;float addX=x,addY=0,addSlotW=0;
             if(step=="S1")
             {
-                Line("FacePickShort14",ShortText11(offer.contentId),20,ink,false);
-                string prompt=offer.contentId=="U05"?"选一颗骰子，整颗变成玻璃骰":offer.contentId=="O04"?"选一颗要删除的骰子":"选一颗骰子，再选要改的面";
+                // v1.1.3 (RULES_DELTA 4): a new die names itself; the die chosen below leaves for it.
+                Line("FacePickShort14",newDie?"新骰子："+DieTitle14(offer.die,Config.generation).title:ShortText11(offer.contentId),20,ink,false);
+                string prompt=offer.contentId=="U05"?"选一颗骰子，整颗变成玻璃骰":offer.contentId=="O04"?"选一颗要删除的骰子":newDie?"选一颗要被替换的骰子":"选一颗骰子，再选要改的面";
                 Line("FacePickPrompt14",prompt+"（在下面的“我的骰子”里）",20,ink,true);
             }
             else
@@ -427,7 +438,7 @@ namespace DiceCraft
             float by=l.dice.height-ShopFoot14-4-60,bx=l.dice.width-ShopPad14;
             bool confirmShown=step=="S3";
             string swap=step=="S3"&&!pick.whole?"换一面":step=="S2"&&pick.adding?"只改一面":step=="S2"||step=="S3"&&pick.whole?"换一颗":null;
-            long confirmCost=FacePickPrice14(offer);bool gift=!string.IsNullOrEmpty(offer.groupId);string confirmWord=gift?"确认领取":offer.contentId=="O04"?"确认删除":"确认购买";
+            long confirmCost=FacePickPrice14(offer);bool gift=!string.IsNullOrEmpty(offer.groupId);string confirmWord=gift?"确认领取":offer.contentId=="O04"?"确认删除":newDie?"确认替换":"确认购买";
             float wordW=ShopLabelWidth14(confirmWord,20),priceW=26+4+ShopLabelWidth14(confirmCost.ToString(CultureInfo.InvariantCulture),22);
             float swapW=swap==null?0:ShopLabelWidth14(swap,20),cancelLabelW=ShopLabelWidth14("取消",20);
             float RowWidth(float p,float g)=>(confirmShown?p+wordW+(gift?0:10+priceW)+p+g:0)+(swap!=null?swapW+2*p+g:0)+cancelLabelW+2*p+8;

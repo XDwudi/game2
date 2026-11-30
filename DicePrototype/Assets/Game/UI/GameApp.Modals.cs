@@ -271,7 +271,11 @@ namespace DiceCraft
         private void ShowNewDieOffer07(ShopOffer offer)
         {
             var die=offer.die;bool gift=!string.IsNullOrEmpty(offer.groupId);var p=OpenDiceSheet07(gift?"领取骰子":"购买骰子");
-            UiKit.Text(p,"Source",(gift?"领取后：":"买下后：")+"骰子 "+ViewState.dice.Count(d=>d.lifetime=="permanent")+" → "+(ViewState.dice.Count(d=>d.lifetime=="permanent")+1)+" 颗（提交栏仍是 "+Session.EffectiveCapacity+" 格）",24,Large11?67:76,1424,Large11?46:34,19.5f,UiKit.Muted);
+            // v1.1.3 (RULES_DELTA 4): with the permanent dice full the die replaces one of yours (chosen on the table).
+            bool replaces=NewDieReplaces113(offer);int owned=ViewState.dice.Count(d=>d.lifetime=="permanent");
+            // The limit reached: the permanent dice, or (a restored state with temporary dice) all dice.
+            int limit=owned>=Config.maxPermanentDice?Config.maxPermanentDice:Config.maxActiveDice;
+            UiKit.Text(p,"Source",replaces?"骰子已满 "+limit+" 颗："+(gift?"领取":"买下")+"时选一颗替换，换下的骰子不退金币":(gift?"领取后：":"买下后：")+"骰子 "+owned+" → "+(owned+1)+" 颗（提交栏仍是 "+Session.EffectiveCapacity+" 格）",24,Large11?67:76,1424,Large11?46:34,19.5f,UiKit.Muted);
             var attributes=UiKit.Scroll(p,"CandidateFaces",24,120,320,640,640);float y=0;
             foreach(var face in die.faces)Art07DetailSection(attributes,face.faceId,FaceName11(face.faceId),FaceSummary07(face),ref y,288);
             if(offer.priceReasons!=null&&offer.priceReasons.Length>0)Art07DetailSection(attributes,"PriceReasons","价格构成",string.Join(" · ",offer.priceReasons),ref y,288);
@@ -294,10 +298,19 @@ namespace DiceCraft
                 float rulesHeight=FitHeight(rules,0);
                 content.sizeDelta=new Vector2(content.sizeDelta.x,Mathf.Max(viewHeight,rulesHeight));
             }
-            string error=PlayerShopReason16(Session.PurchaseError(offer.offerId),offer);int price=Session.GetOfferPrice(offer);
+            string error=replaces?null:PlayerShopReason16(Session.PurchaseError(offer.offerId),offer);int price=Session.GetOfferPrice(offer);
             var reason=UiKit.Scroll(p,"CandidatePurchaseReason",368,760,456,104,104);
             var reasonText=UiKit.Text(reason,"PurchaseUnavailable",error??(gift?"免费领取":"金币 "+PlayerNumberFormat.Gold(ViewState.gold)+" → "+PlayerNumberFormat.Integer((System.Numerics.BigInteger)ViewState.gold-price)),0,0,424,100,21,error==null?UiKit.Gold:UiKit.Muted);reason.sizeDelta=new Vector2(reason.sizeDelta.x,FitHeight(reasonText,100));
-            UiKit.ActionButton(p,"ConfirmPurchase",gift?"免费领取":"花 "+price+" 金币购买",848,800,600,64,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Buy,offerId=offer.offerId});},UiKit.Gold,error==null&&!IsBusy);
+            bool afford=gift||price<=ViewState.gold;
+            if(replaces)
+            {
+                // Full: the one way is to choose the die it replaces (the face-pick flow's whole-die step).
+                UiKit.ActionButton(p,"ConfirmPurchase","选一颗骰子替换",848,800,600,64,()=>BeginFacePick14(offer),UiKit.Gold,afford&&!IsBusy&&!Session.HasPendingSave);
+                return;
+            }
+            // Room left: 加入 is the main button; 换掉一颗 (for a smaller build) opens the same whole-die pick.
+            UiKit.Button(p,"ReplaceInstead113","换掉一颗",848,800,220,64,()=>BeginFacePick14(offer),error==null&&!IsBusy&&!Session.HasPendingSave);
+            UiKit.ActionButton(p,"ConfirmPurchase",gift?"免费领取":"花 "+price+" 金币购买",1080,800,368,64,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Buy,offerId=offer.offerId});},UiKit.Gold,error==null&&!IsBusy);
         }
         // v1.1 (W09): the colour name only; the English initials R/B are gone (colour-assist symbols stay on the dice).
         private static string ColorName07(string color)=>color=="red"?"红":"蓝";
@@ -449,6 +462,9 @@ namespace DiceCraft
                 case "ControllerGrowthHalved":return NameOf(e.sourceId)+"：牌型换了，长出的部分减半，"+GrowthValue09(e.sourceId,e.oldValue,e.detail,snapshot)+" → "+GrowthValue09(e.sourceId,e.newValue,e.detail,snapshot);
                 case "TurnoverGrown":return NameOf("C51")+"：卖出卡牌，"+GrowthValue09("C51",e.oldValue,e.detail,snapshot)+" → "+GrowthValue09("C51",e.newValue,e.detail,snapshot);
                 case "ControllerSacrificed":return "祭坛：摧毁右侧的"+NameOf((e.detail??"").Split(':').LastOrDefault())+"，成长到 "+GrowthValue09("C100",e.newValue,(e.detail??"").Split(':')[0],snapshot);
+                // v1.1.3 (RULES_DELTA 6.2): the altar grows from the shop's first card sale instead of destroying a card.
+                case "AltarGrown":return "祭坛：卖出"+NameOf((e.detail??"").Split(':').LastOrDefault())+"，成长 "+GrowthValue09("C100",e.oldValue,(e.detail??"").Split(':')[0],snapshot)+" → "+GrowthValue09("C100",e.newValue,(e.detail??"").Split(':')[0],snapshot);
+                case "DieReplaced":return "换下了一颗骰子";
                 // v1.1.1 receipts without a presentation of their own: a line in the record (W7A_NOTES).
                 case "StarPipDrawn":return NameOf("C137")+"（"+(CardPosition11(snapshot?.equippedControllers??(IList<ControllerInstance>)ViewState?.controllers,e.detail)??"已不在场")+"）：本关明星点数 "+e.newValue;
                 case "FaceCultivated":

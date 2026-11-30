@@ -20,11 +20,11 @@ namespace DiceCraft.Tests
         private string LootFolder24 => Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","artifacts","cache","v11","w15",
             "loot-coverage",Screen.width+"x"+Screen.height));
 
-        private RunState LootShop24(string kind,bool gifts=false,bool cashOnly=false)
+        private RunState LootShop24(string kind,bool gifts=false,bool fullDice=false)
         {
             var receipt=BeforeBossLoot15(kind,gifts);
             receipt.consumableSlots=app.Config.maxConsumableSlots;
-            if(cashOnly)
+            if(fullDice)
                 while(receipt.dice.Count<app.Config.maxPermanentDice)receipt.dice.Add(DiceFactory.CreateStandard(app.Config,receipt.nextDieSerial++));
             var session=new GameSession(app.Config,new MemorySaveStore(),receipt);
             CoreShopStep(session,CommandKind.Continue);
@@ -579,9 +579,11 @@ namespace DiceCraft.Tests
                         Assert.That(app.Session.State.shop.groups.Single(g=>g.groupId=="LOOT").closed,Is.True,kind);
                         yield return Check(kind+"-P2");
                     }
-                    var cash=LootShop24("L5",cashOnly:true);
-                    yield return Load(cash);Assert.That(GroupOffers24(cash),Is.Empty);Assert.That(HasActive("LootOnlyCash15"),Is.True);
-                    yield return Check("cash-only");long initial=app.Session.State.gold;
+                    // v1.1.3 (RULES_DELTA 7): full dice no longer leave the special dice empty (the old cash-only page); each
+                    // claim replaces a die. The page is checked with the dice full and then cashed out (TEST_CHANGES T-UI-09).
+                    var cash=LootShop24("L5",fullDice:true);
+                    yield return Load(cash);Assert.That(GroupOffers24(cash),Has.Length.EqualTo(3));Assert.That(HasActive("LootOnlyCash15"),Is.False);
+                    yield return Check("full-dice");long initial=app.Session.State.gold;
                     Click("LootCashOut15");yield return WaitForIdle();Assert.That(app.Session.State.gold,Is.EqualTo(initial+app.Config.lootGoldValue));
                     Assert.That(HasActive("LootCashOut15"),Is.False);
                     foreach(bool gifts in new[]{false,true})

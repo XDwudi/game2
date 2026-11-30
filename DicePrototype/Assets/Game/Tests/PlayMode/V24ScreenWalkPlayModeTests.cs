@@ -25,7 +25,7 @@ namespace DiceCraft.Tests
             "guide-1","guide-2","guide-3","guide-4","guide-5","hint-0","hint-1","hint-2",
             "shop-common","shop-full","shop-offer-details","shop-handbook","facepick-s1","facepick-s2","facepick-s3",
             "receipt","receipt-details","loot-L1","loot-L2","loot-L3","loot-L4","loot-L5","loot-L6",
-            "loot-L4-s2","loot-only-cash","loot-full-slots","shop-claim","result-win","result-win-page2","result-submissions","result-temporary","result-no-dice"
+            "loot-L4-s2","loot-full-dice-replace","loot-full-slots","shop-claim","result-win","result-win-page2","result-submissions","result-temporary","result-no-dice"
         };
 
         [UnityTest] public IEnumerator PLAY_V24_SC16_SE04_Default() => Matrix24("default");
@@ -494,8 +494,11 @@ namespace DiceCraft.Tests
                 else while(fixture.inventory.Count<fixture.consumableSlots)BoundaryItem(fixture,"I01");
                 yield return LoadBoundaryFixture(fixture);ResumeBoundaryFixture();FinalOptions07("Instant",false);
                 Click("SettlementContinue");yield return WaitForIdle();Assert.That(app.LootPage15);
-                Assert.That(HasActive(fullDice?"LootOnlyCash15":"LootRoomHint15"));
-                yield return visit(fullDice?"loot-only-cash":"loot-full-slots",W14Main);
+                // v1.1.3 (RULES_DELTA 7): with the dice full the special dice are still offered and each claim replaces a die
+                // (was the cash-only page; TEST_CHANGES T-UI-07).
+                if(fullDice)Assert.That(app.Session.State.shop.offers.Where(o=>o.groupId=="LOOT"&&o.category=="new_die").All(o=>Button("Buy_"+o.offerId).transform.Find("Label").GetComponent<TMPro.TextMeshProUGUI>().text=="替换"),Is.True);
+                else Assert.That(HasActive("LootRoomHint15"));
+                yield return visit(fullDice?"loot-full-dice-replace":"loot-full-slots",W14Main);
             }
             foreach(string kind in new[]{"win","submissions","temporary","no-dice"})
             {

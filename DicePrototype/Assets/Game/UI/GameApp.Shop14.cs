@@ -319,6 +319,8 @@ namespace DiceCraft
                 if(removalError==null)return "";
                 return LastDieRemovalBlocked16(offer,removalError)?"至少留 1 颗骰子":"暂不能买";
             }
+            // v1.1.3 (RULES_DELTA 4): a new die with the permanent dice full is bought by replacing one (chosen on the table).
+            if(NewDieReplaces113(offer))return "";
             string error=Session.PurchaseError(offer.offerId);
             if(error==null)return "";
             return NewDieLimit16(offer,error)??(gift?"暂不能领":"暂不能买");
@@ -393,6 +395,10 @@ namespace DiceCraft
                 // 100 %, 全红 at 150 %), so its row says what it buys, "1 级 · 加成 +1.25"; the hover keeps the full change.
                 face.text=color?ColorUpgradeRow112(offer.contentId,level):change;
                 face.picture=(t,r)=>HandPattern14(t,offer.contentId,color,r);tip=change+"\n"+tip;
+                // v1.1.3 (RULES_DELTA 3, 10): the offer stays while the bar changes; a hand that cannot be played now says
+                // so on its row and why in its hover, and can still be bought.
+                string notNow=HandNotPlayableText113(offer.contentId);
+                if(notNow!=null){face.categoryText="现在打不出";tip=notNow+"\n"+tip;}
             }
             if(offer.category=="die_upgrade"||offer.contentId=="O04")face.buy=()=>BeginFacePick14(offer);
             var row=DrawCard13(parent,"Product_"+offer.offerId,x,y,w,h,face,CardSize13.Compact,()=>{if(!IsBusy)InspectOffer(offer);},!IsBusy);
@@ -401,6 +407,16 @@ namespace DiceCraft
             var inspect=HitArea073(row.transform,"Inspect",left,0,Mathf.Max(1,inspectW),h,()=>{if(!IsBusy)InspectOffer(offer);});
             Art07AttachTooltip(inspect,offer.offerId,NameOf(offer.contentId),tip,face.availability??"",()=>InspectOffer(offer));
             return row;
+        }
+        /// <summary>v1.1.3 (RULES_DELTA 10): why a hand cannot be played with the current bar or dice ("现在打不出：…"), or
+        /// null when it can (colours always can).</summary>
+        private string HandNotPlayableText113(string handId)
+        {
+            if(!Session.HandNotPlayableNow(handId,out int need,out int bar,out int dice))return null;
+            var parts=new List<string>();
+            if(need>bar)parts.Add("提交栏现在 "+bar+" 格");
+            if(need>dice)parts.Add("永久骰现在 "+dice+" 颗");
+            return "现在打不出：要提交 "+need+" 颗骰子，"+string.Join("、",parts)+"。升级照样保留";
         }
         /// <summary>A hand upgrade's picture: its handbook example as pip tiles (one row, or two for long patterns).</summary>
         private void HandPattern14(Transform card,string id,bool color,Rect r)
@@ -466,7 +482,8 @@ namespace DiceCraft
         private void NewDieRow14(Transform parent,ShopOffer offer,DieName14 title,float x,float y,float w,float h)
         {
             var face=new CardFace13{contentId="new_die",category="new_die",label=title.title,categoryText=title.subtitle,price=Session.GetOfferNetPrice(offer),sold=offer.sold,disabled=offer.sold,
-                availability=offer.sold?null:ShopAvailability14(offer),buy=()=>Art07BuyOffer(offer),buttonName="Buy_"+offer.offerId,priceWidth=DicePriceWidth14,text=""};
+                availability=offer.sold?null:ShopAvailability14(offer),buy=()=>Art07BuyOffer(offer),buttonName="Buy_"+offer.offerId,priceWidth=DicePriceWidth14,text="",
+                buyWord=NewDieReplaces113(offer)?"替换":null};
             Art073DieView view=null;
             // The block holds the real die (drag turns it, a click opens the candidate's details); its hit area is the whole
             // block over the frame band, at least 60 units (SH-06).
@@ -500,7 +517,9 @@ namespace DiceCraft
             if(sum>offer.basePrice)line+="（上限 "+offer.basePrice+"）";
             if(net<offer.basePrice)line+=" − 打折 "+(offer.basePrice-net);
             int owned=ViewState.dice.Count(d=>d.lifetime=="permanent");
-            return new[]{"点数和 "+offer.die.faces.Sum(f=>f.permanentPip),line,"买下后：骰子 "+(owned+1)+"/"+Config.maxPermanentDice+" 颗"};
+            // v1.1.3 (RULES_DELTA 4): full, the purchase replaces a die of your choice and the count stays.
+            string after=NewDieReplaces113(offer)?"买下时选一颗替换：骰子仍是 "+owned+"/"+Config.maxPermanentDice+" 颗":"买下后：骰子 "+(owned+1)+"/"+Config.maxPermanentDice+" 颗";
+            return new[]{"点数和 "+offer.die.faces.Sum(f=>f.permanentPip),line,after};
         }
 
         // ---------------------------------------------------------------- 我的骰子 (SHOP_LAYOUT 2, 7)

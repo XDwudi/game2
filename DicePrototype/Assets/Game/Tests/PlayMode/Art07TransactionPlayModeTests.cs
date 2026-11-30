@@ -170,7 +170,9 @@ namespace DiceCraft.Tests
         }
         [UnityTest] public IEnumerator PLAY_ART07_TX_PhysicalUpgradeUsesActualFaceAndOverlapping360Or420Timeline()
         {
-            foreach(string upgrade in new[]{"U07","U05"})
+            // v1.1.3 (RULES_DELTA 5): U07 is retired and only it and U05 play the physical preview, so U05 is left
+            // (TEST_CHANGES T-UI-02).
+            foreach(string upgrade in new[]{"U05"})
             {
                 yield return TransactionShop07(s=>s.shop.offers.Any(o=>o.contentId==upgrade));yield return null;
                 var before=app.Session.State;var offer=before.shop.offers.Single(o=>o.contentId==upgrade);var die=before.dice.First(d=>d.lifetime=="permanent");string face=upgrade=="U05"?null:die.faces.First(f=>app.Session.IsUpgradeTargetLegal(upgrade,die.dieId,f.faceId)).faceId;

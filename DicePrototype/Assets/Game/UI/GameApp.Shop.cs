@@ -207,10 +207,12 @@ namespace DiceCraft
             {
                 string id=legal[i];bool color=id=="all_blue"||id=="all_red";int level=(color?ViewState.colorLevels:ViewState.handLevels).First(x=>x.handId==id).level,price=Session.GetStudyPrice(id);int baseMult=color?0:Config.Hand(id).baseMult100,increment=color?0:Config.Hand(id).incrementPerLevel100;
                 // v1.1.1 (W7a): a colour changes its bonus of the additive zone, a hand its multiplier.
-                UiKit.Text(list,"StudyName"+id,$"{NameOf(id)}   Lv.{level} → {level+1}    "+(color?ColorUpgrade111(id,level):$"倍率 {Factor(baseMult+increment*level)} → {Factor(baseMult+increment*(level+1))}"),12,i*85+15,1040,50,27);
+                // v1.1.3 (RULES_DELTA 10): a hand the bar or the dice cannot play now is marked; it can still be studied.
+                string notNow=HandNotPlayableText113(id)!=null?"    （现在打不出）":"";
+                UiKit.Text(list,"StudyName"+id,$"{NameOf(id)}   Lv.{level} → {level+1}    "+(color?ColorUpgrade111(id,level):$"倍率 {Factor(baseMult+increment*level)} → {Factor(baseMult+increment*(level+1))}")+notNow,12,i*85+15,1040,50,27);
                 UiKit.Button(list,"StudyBuy"+id,price+" 金币",1110,i*85,340,65,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Study,handId=id});},ViewState.gold>=price,true);
             }
-            if(legal.Length==0)UiKit.Text(list,"NoLegal","现在没有能升级的牌型（都满级了，或骰子/提交栏不够）。",15,30,1400,90,28,UiKit.Muted);
+            if(legal.Length==0)UiKit.Text(list,"NoLegal","现在没有能升级的牌型（都满级了，或永久骰不够）。",15,30,1400,90,28,UiKit.Muted);
         }
         private void TargetDie(ShopOffer offer,string selectedDie,float scrollPosition=1)
         {

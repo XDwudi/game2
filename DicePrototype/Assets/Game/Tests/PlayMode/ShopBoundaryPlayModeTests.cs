@@ -98,9 +98,11 @@ namespace DiceCraft.Tests
         public IEnumerator PLAY_ShopTargetCancellationAndPermanentDiceBoundariesPreserveOffers()
         {
             var fixture = ShopBoundaryFixture(); fixture.shop.offers.Clear();
-            foreach (string id in Enumerable.Range(1, 7).Select(i => "U" + i.ToString("D2"))) AddBoundaryOffer(fixture, id, "die_upgrade", id);
+            // v1.1.3 (RULES_DELTA 5): U07 is retired; U01-U06 remain (TEST_CHANGES T-UI-04).
+            var upgrades = Enumerable.Range(1, 6).Select(i => "U" + i.ToString("D2")).ToArray();
+            foreach (string id in upgrades) AddBoundaryOffer(fixture, id, "die_upgrade", id);
             yield return LoadBoundaryFixture(fixture); ResumeBoundaryFixture();
-            foreach (string id in Enumerable.Range(1, 7).Select(i => "U" + i.ToString("D2")))
+            foreach (string id in upgrades)
             {
                 string before = StateJson(); var priorDie = app.Session.State.dice.Single(d => d.dieId == "D001");
                 yield return OpenBoundaryOffer(id);
@@ -112,17 +114,6 @@ namespace DiceCraft.Tests
                 // v1.1 (W09, TX-02): colours without the English initials R/B.
                 // V1.1 (W14, SHOP_LAYOUT 7.2): the change before and after, in the face-pick panel; cancelling is its 取消.
                 if (id == "U01") Assert.That(FindActive<TextMeshProUGUI>("PurchasePreviewBody").text, Is.EqualTo("2 点蓝面 → 2 点蓝面（光滑）"));
-                if (id == "U07")
-                {
-                    // The face as it is now (the earlier upgrades of this loop gave it a texture and gold): 2 点蓝面（粗糙、黄金）.
-                    var f2 = priorDie.faces.Single(f => f.faceId == "F02"); var traits = new System.Collections.Generic.List<string>();
-                    if (f2.texture == "smooth") traits.Add("光滑"); else if (f2.texture == "rough") traits.Add("粗糙");
-                    if (f2.isGold) traits.Add("黄金"); if (f2.baseWeight > 1) traits.Add("权重 " + f2.baseWeight);
-                    string faceText = f2.permanentPip + " 点" + (f2.baseColor == "red" ? "红" : "蓝") + "面" + (traits.Count > 0 ? "（" + string.Join("、", traits) + "）" : "");
-                    string others = string.Join("、", Enumerable.Range(app.Config.minPipValue, app.Config.maxPipValue - app.Config.minPipValue + 1).Where(n => n != f2.permanentPip));
-                    Assert.That(FindActive<TextMeshProUGUI>("PurchasePreviewBody").text.Replace("\n", ""), Is.EqualTo(faceText + " → 随机变成 " + others + " 之一"));
-                    Assert.That(FindActive<TextMeshProUGUI>("FacePickNote14").text, Is.EqualTo("颜色、纹理、黄金不变；买下时才抽"));
-                }
                 Click("CancelFacePick14");
                 Assert.That(StateJson(), Is.EqualTo(before), "Selecting and cancelling " + id + " must not charge, modify or draw RNG.");
                 yield return OpenBoundaryOffer(id); SelectUpgradeTarget(id);
@@ -149,17 +140,6 @@ namespace DiceCraft.Tests
                     Assert.That(FindActive<TextMeshProUGUI>("PurchaseUnavailable").text, Is.EqualTo("这一面已经是光滑的，换一个面"));
                     Click("CancelFacePick14"); Assert.That(StateJson(), Is.EqualTo(accepted));
                 }
-                if (id == "U07")
-                {
-                    var oldFace = priorDie.faces.Single(f => f.faceId == "F02");
-                    var newFace = changed.faces.Single(f => f.faceId == "F02");
-                    Assert.That(newFace.permanentPip, Is.Not.EqualTo(oldFace.permanentPip));
-                    Assert.That(newFace.baseColor, Is.EqualTo(oldFace.baseColor));
-                    Assert.That(newFace.texture, Is.EqualTo(oldFace.texture));
-                    Assert.That(newFace.isGold, Is.EqualTo(oldFace.isGold));
-                    foreach (var face in changed.faces.Where(f => f.faceId != "F02"))
-                        Assert.That(JsonUtility.ToJson(face), Is.EqualTo(JsonUtility.ToJson(priorDie.faces.Single(f => f.faceId == face.faceId))));
-                }
             }
 
             fixture = ShopBoundaryFixture();
@@ -172,7 +152,8 @@ namespace DiceCraft.Tests
             yield return BuyBoundaryOffer(candidates[0].offerId);
             Assert.That(app.Session.State.dice.Count, Is.EqualTo(8));
             string full = StateJson();
-            Assert.That(PriceWord14(candidates[1].offerId),Is.EqualTo("骰子已满 "+app.Config.maxPermanentDice+" 颗"));
+            // v1.1.3 (RULES_DELTA 4, 10): with the dice full the candidate is bought by replacing a die (TEST_CHANGES T-UI-05).
+            Assert.That(PriceWord14(candidates[1].offerId),Is.EqualTo("替换"));
             var missing=app.Send(new SessionCommand{kind=CommandKind.Buy,offerId="remove"});
             Assert.That(missing.accepted,Is.False);
             Assert.That(missing.error,Is.EqualTo("请选择永久骰子。"));
@@ -180,10 +161,16 @@ namespace DiceCraft.Tests
             Assert.That(ToastLabels07().Any(label=>label.text=="请选择骰子。"),Is.True);
             Assert.That(StateJson(),Is.EqualTo(full));
             yield return OpenBoundaryOffer(candidates[1].offerId);
-            Assert.That(Button("ConfirmPurchase").interactable, Is.False);
-            Assert.That(FindActive<TextMeshProUGUI>("PurchaseUnavailable").text, Is.EqualTo("骰子已满 "+app.Config.maxPermanentDice+" 颗。"));
-            Assert.That(app.Session.PurchaseError(candidates[1].offerId),Is.EqualTo("永久骰数量已满或候选无效。"));
+            Assert.That(app.Session.PurchaseError(candidates[1].offerId),Is.EqualTo(GameSession.NewDieNeedsReplacement));
+            Assert.That(FindActive<TextMeshProUGUI>("Source").text, Does.StartWith("骰子已满 "+app.Config.maxPermanentDice+" 颗"));
+            Assert.That(Button("ConfirmPurchase").interactable, Is.True, "Full dice: the dialog leads to the replacement pick.");
             Click("CloseDialog"); Assert.That(StateJson(), Is.EqualTo(full));
+            // The price button starts the whole-die pick; choosing and cancelling change nothing.
+            Click("Buy_"+candidates[1].offerId); Assert.That(app.FacePickStep14, Is.EqualTo("S1"));
+            Click("Target_D002"); Assert.That(app.FacePickStep14, Is.EqualTo("S3"));
+            Assert.That(FindActive<TextMeshProUGUI>("PurchasePreviewBody").text, Does.StartWith("第 2 颗"));
+            Assert.That(Button("ConfirmPurchase").interactable, Is.True);
+            Click("CancelFacePick14"); Assert.That(StateJson(), Is.EqualTo(full), "Choosing and cancelling a replacement must not charge, remove or draw.");
             yield return OpenBoundaryOffer("remove"); Click("Target_D001"); Click("CancelFacePick14");
             Assert.That(StateJson(), Is.EqualTo(full), "Cancelling deletion must retain the entire die and its upgrades.");
             yield return OpenBoundaryOffer("remove"); Click("Target_D001"); Click("ConfirmPurchase");
@@ -259,11 +246,13 @@ namespace DiceCraft.Tests
             // A valid restored state can carry these dice; ordinary settlement expires the temporary ones.
             yield return LoadBoundaryFixture(fixture);ResumeBoundaryFixture();
             string before=StateJson();
+            // v1.1.3 (RULES_DELTA 4): at the total cap the candidate is taken by replacing a permanent die, so the button
+            // says 替换 and the dialog names the cap reached (TEST_CHANGES T-UI-06).
             string activeLimit="骰子已满 "+app.Config.maxActiveDice+" 颗";
-            Assert.That(PriceWord14(candidate.offerId),Is.EqualTo(activeLimit));
+            Assert.That(PriceWord14(candidate.offerId),Is.EqualTo("替换"));
             yield return OpenBoundaryOffer(candidate.offerId);
-            Assert.That(FindActive<TextMeshProUGUI>("PurchaseUnavailable").text,Is.EqualTo(activeLimit+"。"));
-            Assert.That(Button("ConfirmPurchase").interactable,Is.False);
+            Assert.That(FindActive<TextMeshProUGUI>("Source").text,Does.StartWith(activeLimit));
+            Assert.That(Button("ConfirmPurchase").interactable,Is.True);
             Assert.That(StateJson(),Is.EqualTo(before));
         }
 

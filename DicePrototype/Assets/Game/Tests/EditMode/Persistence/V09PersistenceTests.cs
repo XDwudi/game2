@@ -35,7 +35,8 @@ namespace DiceCraft.Tests
             Do(session, CommandKind.Submit);
             var live = session.State.lastSubmission;
             Assert.That(live.snapshot.poolDice.Length, Is.EqualTo(5)); Assert.That(live.snapshot.rollsUsed, Is.EqualTo(2)); Assert.That(live.snapshot.permanentDiceCount, Is.EqualTo(7));
-            Assert.That(live.breakdown.retriggerEntries.Length, Is.EqualTo(1)); Assert.That(live.breakdown.pipRetriggers, Is.EqualTo(new[] { 1, 0 }));
+            // p1.1.3 (RULES_DELTA 6.3): C64 retriggers the first die twice (was once; TEST_CHANGES).
+            Assert.That(live.breakdown.retriggerEntries.Length, Is.EqualTo(1)); Assert.That(live.breakdown.pipRetriggers, Is.EqualTo(new[] { 2, 0 }));
             // p1.1.1 (RULES_DELTA 3, 5): C55 adds 12 plus its growth (6) and grows 3 a submission; C70 adds 9 a pool die (5).
             Assert.That(live.breakdown.controllerBaseAdds.Select(a => a.abilityId + ":" + a.amount), Is.EqualTo(new[] { "C55:18", "C70:45" }));
             Assert.That(live.breakdown.afterScorePlan.growthChanges.Single().delta, Is.EqualTo(3));

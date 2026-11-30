@@ -29,7 +29,7 @@ namespace DiceCraft
         /// <summary>The W13a review rows (coordinator, 2026-11-17): ids still flagged for an edited icon, then the borderline ones.</summary>
         public static readonly string[] IconReviewFlagged13={"C33","C34","C107","C110","C111","C88","C103","C113","C126","C127","C130","C131"};
         /// <summary>The closest look-alike pairs, drawn side by side.</summary>
-        public static readonly string[][] IconReviewPairs13={new[]{"C40","C87"},new[]{"I11","U08"},new[]{"U08","U10"},new[]{"C08","C22"},new[]{"C08","C79"}};
+        public static readonly string[][] IconReviewPairs13={new[]{"C40","C87"},new[]{"I11","U08"},new[]{"U08","U10"},new[]{"C08","C22"},new[]{"C08","C157"}}; // v1.1.3: C157 carries the retired C79's art
         private RectTransform cardGallery13;
 
         /// <summary>Draws gallery page <paramref name="page"/> (see <see cref="CardGalleryTitles13"/>) above the whole screen
@@ -246,7 +246,7 @@ namespace DiceCraft
                 Card(IconReviewFlagged13[i],x0+(i%6)*(w+gapX),y,n);
             }
             y+=captionH+h+24;
-            var b=FitLine13(root,"IconSectionB13","(b) 最相近的图标对：C40/C87 · I11/U08 · U08/U10 · C08/C22 · C08/C79",40,y,1840,20,heading,TextAlignmentOptions.MidlineLeft,true);
+            var b=FitLine13(root,"IconSectionB13","(b) 最相近的图标对：C40/C87 · I11/U08 · U08/U10 · C08/C22 · C08/C157",40,y,1840,20,heading,TextAlignmentOptions.MidlineLeft,true);
             y+=b.rectTransform.rect.height+4;
             float pairW=2*w+8;float px0=(1920-(3*pairW+2*pairGap))*.5f;
             for(int p=0;p<IconReviewPairs13.Length;p++)

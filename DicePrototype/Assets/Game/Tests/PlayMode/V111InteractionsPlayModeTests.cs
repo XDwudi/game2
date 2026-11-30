@@ -72,7 +72,7 @@ namespace DiceCraft.Tests
             // W9a: one batch may not offer the same upgrade twice ("同批商品定义重复"), so the second offer (used only to show that
             // another die starts its faces afresh) is a different face upgrade the generated shelf does not already hold.
             fixture.shop.offers.RemoveAll(o=>o.category=="die_upgrade"&&o.contentId=="U06");
-            string secondUpgrade=new[]{"U01","U02","U03","U04","U07","U08","U09","U10"}.First(u=>!fixture.shop.offers.Any(o=>o.category=="die_upgrade"&&o.contentId==u));
+            string secondUpgrade=new[]{"U01","U02","U03","U04","U08","U09","U10"}.First(u=>!fixture.shop.offers.Any(o=>o.category=="die_upgrade"&&o.contentId==u));
             AddBoundaryOffer(fixture,"w7b-gold-a","die_upgrade","U06");AddBoundaryOffer(fixture,"w7b-gold-b","die_upgrade",secondUpgrade);
             var first=fixture.dice.OrderBy(d=>d.createdSerial).First();var second=fixture.dice.OrderBy(d=>d.createdSerial).Skip(1).First();
             // One face of the first die is gold already: gilding cannot take it.

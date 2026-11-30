@@ -165,15 +165,16 @@ namespace DiceCraft.Tests
                 Assert.That(app.Session.State.gold,Is.EqualTo(before.gold),kind);
                 Assert.That(app.LootPage15,Is.True);
                 Assert.That(HasActive("LootCashOut15"),Is.False);
-                bool multiple=kind=="L4"||kind=="L6";
-                Assert.That(Text10("LootStatus15"),Is.EqualTo(multiple?"还可以领 2 件":"已领完"));
+                // v1.1.3 (RULES_DELTA 7): the special dice (L5) give two picks (TEST_CHANGES T-UI-08).
+                int left=kind=="L4"||kind=="L6"?2:kind=="L5"?1:0;bool multiple=left>0;
+                Assert.That(Text10("LootStatus15"),Is.EqualTo(multiple?"还可以领 "+left+" 件":"已领完"));
                 Assert.That(HasActive("Buy_"+offers.First(o=>o.offerId!=first.offerId).offerId),Is.EqualTo(multiple));
                 Click("LootEnterShop15");
                 Assert.That(app.Session.ActionSequence,Is.EqualTo(sequence+1));
                 Assert.That(HasActive("ControllerShelf"),Is.True);
                 if(multiple)
                 {
-                    Assert.That(Button("ViewGifts").GetComponentInChildren<TextMeshProUGUI>().text,Does.Contain("还可领 2 件"));
+                    Assert.That(Button("ViewGifts").GetComponentInChildren<TextMeshProUGUI>().text,Does.Contain("还可领 "+left+" 件"));
                     Click("ViewGifts");Assert.That(app.LootFromShop15,Is.True);
                     Assert.That(Button("LootEnterShop15").GetComponentInChildren<TextMeshProUGUI>().text,Is.EqualTo("返回商店"));
                     Click("LootEnterShop15");

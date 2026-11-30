@@ -184,7 +184,8 @@ namespace DiceCraft.Tests
             foreach (var c in config.bossModifiers) entries.Add(c.id, c.shortText);
             foreach (var c in config.lootKinds) entries.Add(c.id, c.shortText);
             // p1.1.1 (W7a; RULES_DELTA 1): 185 content items (150 cards, 13 items, 11 services, 11 face upgrades), was 184.
-            Assert.That(entries.Count, Is.EqualTo(config.activeContentCount + 31 + 6)); Assert.That(config.activeContentCount, Is.EqualTo(185));
+            // p1.1.3: 184 (U07 retired; C78, C79 replaced by C157, C158).
+            Assert.That(entries.Count, Is.EqualTo(config.activeContentCount + 31 + 6)); Assert.That(config.activeContentCount, Is.EqualTo(184));
             foreach (var c in config.bossModifiers) entries.Add(V21WrapMatrix.HintPrefix + c.id, "应对：" + c.hint);
             for (int i = 0; i < V21WrapMatrix.FaceLines.Length; i++) entries.Add("F" + i, V21WrapMatrix.FaceLines[i]);
 

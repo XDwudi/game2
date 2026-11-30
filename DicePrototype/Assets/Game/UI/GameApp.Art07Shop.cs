@@ -125,6 +125,8 @@ namespace DiceCraft
             // V1.1 W14 (SHOP_LAYOUT 7): a face upgrade or 删除骰子 of the shelf is chosen on the table; a gift group's face
             // upgrade keeps the dice sheet until W15.
             if(offer.category=="die_upgrade"||offer.contentId=="O04"){BeginFacePick14(offer);return;}
+            // v1.1.3 (RULES_DELTA 4): with the permanent dice full a new die replaces one, chosen on the table like 删除骰子.
+            if(NewDieReplaces113(offer)){BeginFacePick14(offer);return;}
             if(offer.category=="die_upgrade"||offer.contentId=="O04"||Session.PurchaseError(offer.offerId)!=null)
             {InspectOffer(offer);return;}
             Send(new SessionCommand{kind=CommandKind.Buy,offerId=offer.offerId});
