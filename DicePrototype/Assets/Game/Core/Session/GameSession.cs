@@ -202,8 +202,9 @@ namespace DiceCraft.Core
             return hand.Length == 0 ? s.stage.disabledControllerIds : s.stage.disabledControllerIds.Concat(hand.Where(id => !s.stage.disabledControllerIds.Contains(id))).ToArray();
         }
         private StageRules ActiveRules(RunState s) => StageRules.For(cfg, ActiveModifierId(s), ActiveDisabled(s));
-        /// <summary>v1.1.2 (RULES_DELTA 4.4, ruling A03): the stage budgets (capacity, submissions) were fixed on entry and
-        /// see only the stage list; a card disabled for the current hand never changes them. Rolls use ActiveRules.</summary>
+        /// <summary>v1.1.2 (RULES_DELTA 4.4, ruling A03): the stage submissions were fixed on entry and see only the stage
+        /// list; a card disabled for the current hand never changes them. Rolls use ActiveRules. v1.1.3 (RULES_DELTA 2):
+        /// the submission bar is recomputed per hand with ActiveRules (<see cref="HandCapacity"/>).</summary>
         private StageRules StageBudgetRules(RunState s) => StageRules.For(cfg, ActiveModifierId(s), InStage(s) ? s.stage.disabledControllerIds : Array.Empty<string>());
         /// <summary>
         /// The controllers that will enter the stage being previewed and the rules it will run under: after the altars
@@ -450,6 +451,18 @@ namespace DiceCraft.Core
             s.effectRngState = rng.State;
         }
 
+        /// <summary>
+        /// v1.1.3 (RULES_DELTA 2): the submission bar of the hand that starts now: the cards that act in it (the stage
+        /// list and the hand's DisableRandomPerHand draw left out), the modifier, plus the I12 uses of this stage, at
+        /// most the maximum. A debug scene with a fixed capacity keeps it.
+        /// </summary>
+        private int HandCapacity(RunState s)
+        {
+            if (s.isDebug && s.debugCapacityOverride > 0) return s.stage.capacity;
+            int max = s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity;
+            return Math.Max(1, Math.Min(max, checked(ControllerRules.Capacity(s.controllers, cfg, false, s.stage.mimicBindings, ActiveRules(s)) + s.stage.itemCapacityBonus)));
+        }
+
         private int InitialRollBudget(RunState s)
         {
             return ControllerRules.RollBudget(s.controllers, cfg, s.stage == null ? 0 : s.stage.stageRollBonus, ActiveBindings(s), ActiveRules(s));
@@ -476,6 +489,8 @@ namespace DiceCraft.Core
                 }
                 s.effectRngState = rng.State; s.hand.disabledControllerIds = rowOrder(drawn);
             }
+            // v1.1.3 (RULES_DELTA 2): the submission bar follows the cards that act this hand.
+            s.stage.capacity = HandCapacity(s);
             s.hand.rollsRemaining = InitialRollBudget(s);
             s.hand.rollBonusSourceIds = ActiveRules(s).silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "roll1" && !ActiveDisabled(s).Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
             foreach (var die in s.dice.OrderBy(x => x.createdSerial)) s.hand.currentResults.Add(new DieHandState { dieId = die.dieId });

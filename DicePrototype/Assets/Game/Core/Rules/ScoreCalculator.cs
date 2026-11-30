@@ -127,10 +127,12 @@ namespace DiceCraft.Core
                     case "C44": hit = s.wallet > 0; break;
                     // v0.9
                     case "C54": case "C55": case "C56": case "C57": case "C58": case "C59": case "C60": case "C61": case "C62": case "C63": case "C64": case "C94": case "C100": case "C101": hit = true; break;
-                    case "C65": hit = n == s.capacity; break;
+                    // v1.1.3 (RULES_DELTA 6.3): C65 no longer needs a full bar.
+                    case "C65": hit = !p.requireFullCapacity || n == s.capacity; break;
                     case "C66": case "C67": hit = pips.Any(v => p.pips.Contains(v)); break;
                     case "C68": case "C102": hit = s.submissionsRemainingBefore == 1; break;
-                    case "C69": hit = submittedRed > 0; break;
+                    // v1.1.3 (RULES_DELTA 6.3): C69 needs a red group of minRedGroup or more, counted like C57.
+                    case "C69": hit = submittedRed > 0 && redCount >= p.minRedGroup; break;
                     case "C70": case "C72": hit = pool.Length > 0; break;
                     case "C71": hit = pool.Any(d => d.currentPip == p.pip); break;
                     case "C73": hit = submittedRed > 0 && pool.Any(d => d.currentColor == "red"); break;
@@ -178,6 +180,9 @@ namespace DiceCraft.Core
                     // v1.1.1
                     case "C155": hit = Count(counts, 4) >= p.minFours; break;
                     case "C156": hit = stageScoreBefore * p.targetDivisor < stageTarget; break;
+                    // v1.1.3 (RULES_DELTA 6.1): C157 always multiplies; C158 always triggers and multiplies only when
+                    // some score was counted again (step 9).
+                    case "C157": case "C158": hit = true; break;
                     default: hit = false; break;
                 }
                 if (hit) triggered.Add(source);
@@ -198,11 +203,16 @@ namespace DiceCraft.Core
                     case "C69": targets = redMembers; break;
                     case "C109": targets = new[] { (n - 1) / 2 }; break;
                     case "C143": targets = Enumerable.Range(0, n).Where(i => counts[pips[i]] == p.requiredDice).ToArray(); break;
+                    // v1.1.3 (RULES_DELTA 6.2): C142 retriggers the dice that form the straight.
+                    case "C142": targets = StraightMembers(pips, requiredLength); break;
                     default: continue;
                 }
                 foreach (int i in targets) { retriggers[i] = checked(retriggers[i] + p.retriggers); retriggerEntries.Add(new RetriggerEntry { emitterId = t.emitterId, abilityId = t.abilityId, stateOwnerId = t.stateOwnerId, dieIndex = i, count = p.retriggers }); }
             }
             BigInteger pipSum = Enumerable.Range(0, n).Aggregate(BigInteger.Zero, (a, i) => a + (BigInteger)contributions[i] * (1 + retriggers[i]));
+            // v1.1.3 (RULES_DELTA 6.1): C158 counts every repeated scoring of an unsealed submitted die: each retrigger,
+            // and each effective C94 source (the opposite pip added to the die).
+            int repeatedScores = checked(Enumerable.Range(0, n).Where(i => !sealedDice[i]).Sum(i => retriggers[i] + hits("C94")));
             // v0.9 whole-hand base adds, in controller order.
             var controllerAdds = new List<ControllerBaseAdd>(); BigInteger controllerAddTotal = 0;
             foreach (var t in triggered)
@@ -224,7 +234,7 @@ namespace DiceCraft.Core
                 if (amount == 0) continue;
                 controllerAdds.Add(new ControllerBaseAdd { emitterId = t.emitterId, abilityId = t.abilityId, stateOwnerId = t.stateOwnerId, amount = ExactScoreMath.SaveDecimal(amount) }); controllerAddTotal += amount;
             }
-            int handAdd = checked(triggered.Where(t => t.abilityId == "C84" || t.abilityId == "C85" || t.abilityId == "C142").Sum(t => cfg.Controller(t.abilityId).parameters.handMultAdd100));
+            int handAdd = checked(triggered.Where(t => t.abilityId == "C84" || t.abilityId == "C85").Sum(t => cfg.Controller(t.abilityId).parameters.handMultAdd100));
             hand = Math.Max(100, checked(group + straight + handAdd));
             int handBeforeModifier = hand;
             if (fx("NoRepeatHand") && primary != "scatter" && (s.stageHandsUsed ?? Array.Empty<string>()).Contains(primary)) hand = 100;
@@ -290,6 +300,12 @@ namespace DiceCraft.Core
                     case "C89": { int k = s.dice.Count(d => d.isGold); num = BigInteger.Pow(q.stepNumerator, k); den = BigInteger.Pow(q.stepDenominator, k); break; }
                     case "C103": num = s.permanentDiceCount <= q.strictMaxOwnedPermanentDice ? q.strictScoreMultiplier100 : q.scoreMultiplier100; den = 100; break;
                     case "C155": num = Count(counts, 1) >= q.minOnes ? q.enhancedScoreMultiplier100 : q.scoreMultiplier100; den = 100; break;
+                    // v1.1.3 (RULES_DELTA 6.1, 6.2): the multiplying halves of C47 and C151, C157 and C158. A power is one
+                    // factor (MultiplierHalf halves it once, like C71, C87 and C89).
+                    case "C47": { int k = instances.Count(c => c.alive); num = BigInteger.Pow(q.multiplierPerController100, k); den = BigInteger.Pow(100, k); break; }
+                    case "C151": num = BigInteger.Pow(q.multiplierPerEmptyOrdinarySlot100, emptySlots); den = BigInteger.Pow(100, emptySlots); break;
+                    case "C157": num = Math.Min(q.maxScoreMultiplier100, checked(q.scoreMultiplier100 + q.perMissingDie100 * Math.Max(0, cfg.initialDiceCount - s.permanentDiceCount))); den = 100; break;
+                    case "C158": if (repeatedScores == 0) multiply = false; else { num = BigInteger.Pow(q.echoMultiplier100, repeatedScores); den = BigInteger.Pow(100, repeatedScores); } break;
                     default:
                         if (ControllerRules.IsGrowthMultiplier(t.abilityId)) { num = growthOf(t); den = 100; }
                         else if (q.scoreMultiplier100 > 0) { num = q.scoreMultiplier100; den = 100; }
@@ -451,6 +467,23 @@ namespace DiceCraft.Core
             };
         }
         private static int Count(IReadOnlyDictionary<int, int> counts, int pip) => counts.TryGetValue(pip, out int n) ? n : 0;
+        /// <summary>v1.1.3 (RULES_DELTA 6.2): the dice that form the straight, ascending by submission index. The run is the
+        /// longest stretch of consecutive distinct effective pips of at least `requiredLength` (on a tie the one with the
+        /// higher pips); for each pip of it the leftmost submitted die showing that pip. Empty without a straight.</summary>
+        public static int[] StraightMembers(int[] pips, int requiredLength)
+        {
+            if (pips == null) throw new ArgumentNullException(nameof(pips));
+            var distinct = pips.Distinct().OrderBy(v => v).ToArray(); int bestStart = -1, bestLength = 0;
+            for (int i = 0; i < distinct.Length;)
+            {
+                int j = i; while (j + 1 < distinct.Length && distinct[j + 1] == distinct[j] + 1) j++;
+                int length = j - i + 1;
+                if (length >= requiredLength && length >= bestLength) { bestLength = length; bestStart = i; }
+                i = j + 1;
+            }
+            if (bestStart < 0) return Array.Empty<int>();
+            return distinct.Skip(bestStart).Take(bestLength).Select(v => Array.IndexOf(pips, v)).OrderBy(i => i).ToArray();
+        }
         private static int Level(Dictionary<string, int> levels, string id) => levels.TryGetValue(id, out int n) ? n : 0;
         private static int Multiplier(HandDefinition h, Dictionary<string, int> levels, int max) => HandEvaluator.Multiplier100(h, Level(levels, h.id), max);
         private static void Validate(SubmissionSnapshot s, GameConfig cfg)

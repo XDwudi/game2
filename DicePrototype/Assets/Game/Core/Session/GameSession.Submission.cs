@@ -563,10 +563,11 @@ namespace DiceCraft.Core
         /// </summary>
         private void NullifyModifier(RunState s, string sourceId)
         {
-            // v1.1.2 (ruling A03, review W3 D1): capacity and submissions were fixed on entry without the hand's card, so
-            // their "with" side uses the stage list only; the rolls of this hand already left the hand's card out.
+            // v1.1.2 (ruling A03, review W3 D1): submissions were fixed on entry without the hand's card, so their "with"
+            // side uses the stage list only; the rolls of this hand already left the hand's card out. v1.1.3 (RULES_DELTA
+            // 2): the submission bar of this hand left the hand's card out too.
             var with = ActiveRules(s); var withStage = StageBudgetRules(s); var bindings = s.stage.mimicBindings; string modifier = s.stage.modifierId;
-            int capacity = ControllerRules.Capacity(s.controllers, cfg, false, bindings, withStage), submissions = ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, withStage), rolls = ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, with);
+            int capacity = ControllerRules.Capacity(s.controllers, cfg, false, bindings, with), submissions = ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, withStage), rolls = ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, with);
             s.stage.modifierNullified = true; s.stage.disabledControllerIds = Array.Empty<string>(); s.hand.disabledControllerIds = Array.Empty<string>();
             var without = ActiveRules(s);
             if (!(s.isDebug && s.debugCapacityOverride > 0))

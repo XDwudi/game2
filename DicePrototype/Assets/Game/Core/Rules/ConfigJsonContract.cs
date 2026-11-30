@@ -60,7 +60,7 @@ namespace DiceCraft.Core
             {"C44", new[]{"baseAddPerFrozenGold"}},
             {"C45", new[]{"matchingDieContributionMultiplier","colors","initialDrawOnAcquisition","nextDrawEveryValidSubmit","sharedStateAdvancesOnce"}},
             {"C46", new[]{"additiveBonus100"}},
-            {"C47", new[]{"additivePerController100"}},
+            {"C47", new[]{"additivePerController100","multiplierPerController100"}},
             {"C48", new[]{"baseAddPerEmptySubmitSlot"}},
             {"C49", new[]{"additivePerFive100","noFiveMultiplier100"}},
             {"C50", new[]{"baseAdd"}},
@@ -82,7 +82,7 @@ namespace DiceCraft.Core
             {"C66", new[]{"retriggers","pips"}},
             {"C67", new[]{"retriggers","pips"}},
             {"C68", new[]{"retriggers"}},
-            {"C69", new[]{"retriggers"}},
+            {"C69", new[]{"retriggers","minRedGroup"}},
             {"C70", new[]{"baseAddPerPoolDie"}},
             {"C71", new[]{"pip","stepNumerator","stepDenominator"}},
             {"C72", new[]{"poolPipSumMultiplier"}},
@@ -91,8 +91,6 @@ namespace DiceCraft.Core
             {"C75", new[]{"maxRollsUsed","additiveBonus100"}},
             {"C76", new[]{"baseAddPerExtraRoll"}},
             {"C77", new[]{"additiveBonus100"}},
-            {"C78", new[]{"rollsPerHandDelta"}},
-            {"C79", new[]{"submissionsDelta"}},
             {"C80", new[]{"pairSum","baseAddPerPair"}},
             {"C81", new[]{"additiveBonus100"}},
             {"C82", new[]{"handIds","additiveBonus100"}},
@@ -153,7 +151,7 @@ namespace DiceCraft.Core
             {"C139", new[]{"goldPerStep","additivePerGoldStep100"}},
             {"C140", new string[0]},
             {"C141", new[]{"expireGrowth","initialAdditive100","decayPerClear100"}},
-            {"C142", new[]{"handMultAdd100"}},
+            {"C142", new[]{"scoreMultiplier100","retriggers"}},
             {"C143", new[]{"retriggers","requiredDice"}},
             {"C144", new[]{"additiveBonus100"}},
             {"C146", new[]{"idempotent"}},
@@ -161,12 +159,15 @@ namespace DiceCraft.Core
             {"C148", new[]{"additivePerUnusedRoll100"}},
             {"C149", new[]{"requiredDice","additiveBonus100"}},
             {"C150", new[]{"additivePerPreviousSubmit100"}},
-            {"C151", new[]{"additivePerEmptyOrdinarySlot100"}},
+            {"C151", new[]{"additivePerEmptyOrdinarySlot100","multiplierPerEmptyOrdinarySlot100"}},
             {"C152", new[]{"rarity","additivePerCommon100"}},
             {"C153", new[]{"submissionOrdinal","additiveBonus100"}},
             {"C154", new[]{"freeUnlocksPerHand"}},
             {"C155", new[]{"minFours","minOnes","scoreMultiplier100","enhancedScoreMultiplier100"}},
-            {"C156", new[]{"targetDivisor","additiveBonus100"}}
+            {"C156", new[]{"targetDivisor","additiveBonus100"}},
+            // v1.1.3 (docs/specs/v113/RULES_DELTA.md 6.1)
+            {"C157", new[]{"scoreMultiplier100","perMissingDie100","maxScoreMultiplier100"}},
+            {"C158", new[]{"echoMultiplier100"}}
         };
 
         public static void Validate(string json)

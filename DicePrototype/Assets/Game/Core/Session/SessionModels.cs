@@ -135,6 +135,8 @@ namespace DiceCraft.Core
         // v1.1.1 section 9.2: successful self-selected die upgrades in this shop (0..selfDieUpgradeLimit). A refresh,
         // a reload and shelf upgrades neither use nor reset it.
         public int selfDieUpgradeUsed;
+        // v1.1.3 (RULES_DELTA 6.2): 1 once a card sale of this shop has grown the altars (C100); at most one per shop.
+        public int altarGrowthCount;
         public List<ShopOffer> offers = new List<ShopOffer>();
         public List<ShopGroup> groups = new List<ShopGroup>();
         // v1.0: controllers acquired in this shop (bought, or claimed as loot or a gift). C140 pays the full list price

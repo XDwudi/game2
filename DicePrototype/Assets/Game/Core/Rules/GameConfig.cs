@@ -19,6 +19,8 @@ namespace DiceCraft.Core
         public string[] removedControllerIds;
         /// <summary>v1.1.2 (RULES_DELTA 3.5): boss modifier ids retired for good.</summary>
         public string[] removedBossModifierIds;
+        /// <summary>v1.1.3 (RULES_DELTA 5): die upgrade ids retired for good.</summary>
+        public string[] removedUpgradeIds;
         public int activeContentCount;
         public int initialDiceCount;
         public int maxPermanentDice;
@@ -396,6 +398,12 @@ namespace DiceCraft.Core
         public int freeUnlocksPerHand;
         public int minFours;
         public int minOnes;
+        // v1.1.3 (docs/specs/v113/RULES_DELTA.md 6): the multiplying half of C151 / C47, C157 and C158.
+        public int multiplierPerEmptyOrdinarySlot100;
+        public int multiplierPerController100;
+        public int perMissingDie100;
+        public int maxScoreMultiplier100;
+        public int echoMultiplier100;
     }
 
     [Serializable]

@@ -10,6 +10,8 @@ namespace DiceCraft.Core
         public const string UnknownDieUpgrade = "未知骰子强化。";
         public const string SelfStudyLimitReached = "本店自选研习机会已使用。";
         public const string NewDieUnavailable = "永久骰数量已满或候选无效。";
+        // v1.1.3 (RULES_DELTA 4)
+        public const string NewDieNeedsReplacement = "永久骰已满 8 颗，请选一颗要替换的骰子。";
         public const string ServiceUnavailable = "此服务已达上限或没有合法目标。";
         // v1.1.1
         public const string SelfDieUpgradeLimitReached = "本店自选改造机会已用完。";
@@ -29,10 +31,24 @@ namespace DiceCraft.Core
         {
             var color = cfg.colorDefinitions.FirstOrDefault(x => x.id == id);
             if (color != null) return Level(s, id) < cfg.maxColorLevel;
+            // v1.1.3 (RULES_DELTA 3): the submission bar no longer decides whether a hand can be upgraded, so an offer does
+            // not come and go while capacity cards are bought, sold or reordered; only the permanent dice and the cap do.
             var h = cfg.handDefinitions.FirstOrDefault(x => x.id == id);
-            int minimum = h != null && h.id == "straight" && Sources(s).Any(x => x.abilityId == "C29") ? cfg.Controller("C29").parameters.minimumStraightLength : h == null ? int.MaxValue : h.minSubmittedDice;
-            return h != null && minimum <= ShopCapacity(s)
-                && h.requirePermanentDice <= PermanentCount(s) && Level(s, id) < h.maxLevel;
+            return h != null && h.requirePermanentDice <= PermanentCount(s) && Level(s, id) < h.maxLevel;
+        }
+        /// <summary>v1.1.3 (RULES_DELTA 10): true when the current submission bar or the permanent dice cannot play this
+        /// hand yet (the upgrade row says so; buying stays allowed). Straight needs C29's shorter run when C29 acts.</summary>
+        public bool HandNotPlayableNow(string id, out int diceNeeded, out int barNow, out int diceNow)
+        {
+            lock (gate)
+            {
+                diceNeeded = 0; barNow = 0; diceNow = 0;
+                var h = state == null ? null : cfg.handDefinitions.FirstOrDefault(x => x.id == id);
+                if (h == null) return false;
+                diceNeeded = h.id == "straight" && Sources(state).Any(x => x.abilityId == "C29") ? cfg.Controller("C29").parameters.minimumStraightLength : h.minSubmittedDice;
+                barNow = InStage(state) ? state.stage.capacity : ShopCapacity(state); diceNow = PermanentCount(state);
+                return diceNeeded > barNow || diceNeeded > diceNow;
+            }
         }
 
         private int HandPrice(RunState s, string id, bool selfStudy)
@@ -202,13 +218,14 @@ namespace DiceCraft.Core
             AddUniformOffers(s, shop, rng, StudyIds(s), cfg.shop.upgradeOffers, "hand_upgrade", id => HandPrice(s, id, false));
             AddUniformOffers(s, shop, rng, cfg.diceUpgrades.Where(x => HasUpgradeTarget(s, x.id)).Select(x => x.id), cfg.shop.diceUpgradeOffers, "die_upgrade", id => cfg.Upgrade(id).buyPrice);
             AddUniformOffers(s, shop, rng, cfg.services.Where(x => x.id != "O03" && ServiceLegal(s, x.id)).Select(x => x.id), cfg.shop.serviceOffers, "service", id => cfg.Service(id).baseBuyPrice);
-            if (PermanentCount(s) < cfg.maxPermanentDice)
-                for (int i = 0; i < cfg.shop.newDiceOffers; i++)
-                {
-                    var die = GenerateDie(s, rng); var reasons = new List<string>();
-                    var offer = MakeOffer(s, "new_die", "O03", QuoteNewDie(die, reasons));
-                    offer.die = die; offer.priceReasons = reasons.ToArray(); shop.offers.Add(offer);
-                }
+            // v1.1.3 (RULES_DELTA 4): new dice are offered whether or not the permanent dice are full; a full player
+            // buys one by replacing a die.
+            for (int i = 0; i < cfg.shop.newDiceOffers; i++)
+            {
+                var die = GenerateDie(s, rng); var reasons = new List<string>();
+                var offer = MakeOffer(s, "new_die", "O03", QuoteNewDie(die, reasons));
+                offer.die = die; offer.priceReasons = reasons.ToArray(); shop.offers.Add(offer);
+            }
             // v1.0 gift groups, generated after everything else: boss loot first, then controller gifts left to right.
             var stageDef = cfg.stages[s.stage.stageIndex];
             if (stageDef.stageKind == "boss" && s.stage.stageIndex / 3 < s.cycles.Count && !string.IsNullOrEmpty(s.cycles[s.stage.stageIndex / 3].lootKind)) AddLoot(s, rng, s.cycles[s.stage.stageIndex / 3].lootKind);
@@ -275,13 +292,20 @@ namespace DiceCraft.Core
                     foreach (string id in PickUniform(s, rng, cfg.diceUpgrades.Where(x => HasUpgradeTarget(s, x.id)).Select(x => x.id), choices, "LootUpgrade")) AddGroupOffer(s, group, "die_upgrade", id, cfg.Upgrade(id).buyPrice);
                     break;
                 case "L5":
-                    if (PermanentCount(s) < cfg.maxPermanentDice && s.dice.Count < cfg.maxActiveDice)
-                        for (int template = 0; template < choices; template++)
+                    {
+                        // v1.1.3 (RULES_DELTA 7): offered even when the permanent dice are full (a claim then replaces a
+                        // die); three of the four templates, drawn without replacement, each made once in draw order.
+                        var templates = Enumerable.Range(0, SpecialDieTemplates).ToList(); var ranks = PipRanks(s); int sameSeen = 0;
+                        for (int k = 0; k < choices && templates.Count > 0; k++)
                         {
-                            var die = GenerateSpecialDie(s, rng, template); var reasons = new List<string>();
+                            var trace = DrawRaw(s, rng, "shop", "SpecialTemplate", s.shop.generationId, templates.Count); int template = templates[trace.rawTicket];
+                            trace.rawValue = trace.appliedValue = template.ToString(System.Globalization.CultureInfo.InvariantCulture); templates.RemoveAt(trace.rawTicket);
+                            int pip = template == SpecialGilded ? 0 : ranks[Math.Min(sameSeen++, ranks.Length - 1)];
+                            var die = GenerateSpecialDie(s, rng, template, pip); var reasons = new List<string>();
                             var offer = AddGroupOffer(s, group, "new_die", "O03", QuoteNewDie(die, reasons)); offer.die = die; offer.priceReasons = reasons.ToArray();
                         }
-                    break;
+                        break;
+                    }
                 case "L6":
                     foreach (string id in PickUniform(s, rng, cfg.consumables.Select(x => x.id), choices, "LootItem")) AddGroupOffer(s, group, "consumable", id, cfg.Consumable(id).baseBuyPrice);
                     break;
@@ -297,26 +321,36 @@ namespace DiceCraft.Core
             // v1.1.1 section 5 and A19: loot of a growth card carries the catch-up of the shop it lies in.
             offer.controller.state.growthCatchup = CatchupFor(id, ShopCycle(s));
         }
-        /// <summary>v1.0 loot dice: 0 = one pip on all six faces, 1 = one colour on all six faces, 2 = two gold faces.
-        /// v1.1.1 section 7.2: each of the two gold faces also gains the gilding weight on top of the template weight.</summary>
-        private DieInstance GenerateSpecialDie(RunState s, GameRng rng, int template)
+        /// <summary>v1.1.3 (RULES_DELTA 7) special dice templates: 0 精铸骰 (one pip, faces coloured at random, two random
+        /// gilded faces), 1 朱红骰 (one pip, all red), 2 鎏金骰 (the standard die, all six faces gilded), 3 琉璃骰 (one pip,
+        /// faces coloured at random, glass). Gilding adds the gilding weight, as U06 does.</summary>
+        private const int SpecialDieTemplates = 4, SpecialCast = 0, SpecialRed = 1, SpecialGilded = 2, SpecialGlass = 3;
+        /// <summary>v1.1.3 (RULES_DELTA 7): the printed pips of all permanent faces ranked by count, then by pip, highest
+        /// first; a pip that appears on no face never ranks. The k-th one-pip die of a loot group takes rank k.</summary>
+        private int[] PipRanks(RunState s)
         {
-            int[] range = cfg.generation.pipRange; var d = DiceFactory.CreateStandard(cfg, 1); d.dieId = ""; d.createdSerial = 0; d.isGlass = false;
+            var ranks = s.dice.Where(d => d.lifetime == "permanent").SelectMany(d => d.faces).GroupBy(f => f.permanentPip)
+                .OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key).Select(g => g.Key).ToArray();
+            return ranks.Length > 0 ? ranks : new[] { cfg.maxPipValue };
+        }
+        private DieInstance GenerateSpecialDie(RunState s, GameRng rng, int template, int pip)
+        {
+            var d = DiceFactory.CreateStandard(cfg, 1); d.dieId = ""; d.createdSerial = 0; d.isGlass = false;
             var faces = d.faces.OrderBy(x => x.faceId, StringComparer.Ordinal).ToArray();
+            foreach (var f in faces) { f.texture = "none"; f.isGold = false; f.baseWeight = 1; }
+            if (template == SpecialGilded) { foreach (var f in faces) Gild(f); return d; }
             foreach (var f in faces)
             {
-                f.permanentPip = range[0] + DrawRaw(s, rng, "shop", "DiePip", f.faceId, range[1] - range[0] + 1).rawTicket;
-                f.baseColor = DrawRaw(s, rng, "shop", "DieColor", f.faceId, 100).rawTicket < cfg.generation.redFaceChancePercent ? "red" : "blue";
-                f.texture = "none"; f.isGold = false; f.baseWeight = 1;
+                f.permanentPip = pip;
+                f.baseColor = template == SpecialRed ? "red" : DrawRaw(s, rng, "shop", "DieColor", f.faceId, 100).rawTicket < cfg.generation.redFaceChancePercent ? "red" : "blue";
             }
-            if (template == 0) { int pip = range[0] + DrawRaw(s, rng, "shop", "SpecialPip", "L5", range[1] - range[0] + 1).rawTicket; foreach (var f in faces) f.permanentPip = pip; }
-            else if (template == 1) { string color = DrawRaw(s, rng, "shop", "SpecialColor", "L5", 2).rawTicket == 0 ? "red" : "blue"; foreach (var f in faces) f.baseColor = color; }
-            else
+            if (template == SpecialCast)
             {
                 int first = DrawRaw(s, rng, "shop", "SpecialGold", "L5", 6).rawTicket, second = DrawRaw(s, rng, "shop", "SpecialGold", "L5", 5).rawTicket;
                 if (second >= first) second++;
                 Gild(faces[first]); Gild(faces[second]);
             }
+            if (template == SpecialGlass) d.isGlass = true;
             return d;
         }
         private ShopGroup GroupOf(RunState s, ShopOffer offer) => string.IsNullOrEmpty(offer.groupId) ? null : s.shop.groups.FirstOrDefault(g => g.groupId == offer.groupId);
@@ -437,7 +471,7 @@ namespace DiceCraft.Core
                 case "U03": return face.baseColor != "red";
                 case "U04": return face.baseColor != "blue";
                 case "U06": return !face.isGold;
-                case "U07": return true;
+                // v1.1.3 (RULES_DELTA 5): U07 is retired and never a legal upgrade.
                 // v1.0
                 case "U08": return face.permanentPip < cfg.maxPipValue;
                 case "U09": return face.permanentPip > cfg.minPipValue;
@@ -538,7 +572,12 @@ namespace DiceCraft.Core
                 case "consumable": Check(s.inventory.Count < s.consumableSlots, "道具栏位已满，可先出售道具。"); break;
                 case "hand_upgrade": Check(IsHandLegal(s, offer.contentId), "牌型已满级，或当前容量/永久骰数量不足。"); break;
                 case "die_upgrade": CheckUpgradeTargets(s, offer.contentId, dieId, faceIds); break;
-                case "new_die": Check(ServiceLegal(s, "O03") && offer.die != null, NewDieUnavailable); break;
+                // v1.1.3 (RULES_DELTA 4): with a target the new die replaces that permanent die; without one there must be room.
+                case "new_die":
+                    Check(offer.die != null, NewDieUnavailable);
+                    if (string.IsNullOrEmpty(dieId)) Check(ServiceLegal(s, "O03"), NewDieNeedsReplacement);
+                    else Check(s.dice.Any(x => x.dieId == dieId && x.lifetime == "permanent"), "请选择要替换的永久骰子。");
+                    break;
                 case "service":
                     Check(ServiceLegal(s, offer.contentId), ServiceUnavailable);
                     if (offer.contentId == "O04") Check(s.dice.Any(x => x.dieId == dieId && x.lifetime == "permanent"), "请选择永久骰子。");
@@ -585,6 +624,12 @@ namespace DiceCraft.Core
                     s.gold = checked(s.gold + offer.basePrice);
                     s.lastEffects.Add(new EffectRecord { kind = "LootGold", sourceId = GroupOf(s, offer)?.kind, newValue = offer.basePrice }); break;
                 case "new_die":
+                    // v1.1.3 (RULES_DELTA 4): a replaced die leaves first (no refund, not a sale); the new die takes a new serial.
+                    if (!string.IsNullOrEmpty(command.targetDieId))
+                    {
+                        s.dice.RemoveAll(x => x.dieId == command.targetDieId);
+                        s.lastEffects.Add(new EffectRecord { kind = "DieReplaced", sourceId = offer.contentId, dieId = command.targetDieId, detail = offer.offerId });
+                    }
                     var d = offer.die.Clone(); d.createdSerial = s.nextDieSerial++; d.dieId = "D" + d.createdSerial.ToString("D3");
                     d.lifetime = "permanent"; d.createdStageId = ""; s.dice.Add(d);
                     s.lastEffects.Add(new EffectRecord { kind = "DieAdded", sourceId = "O03", dieId = d.dieId }); break;
@@ -745,11 +790,6 @@ namespace DiceCraft.Core
                 // v1.1.1 section 7.2: gilding goes through the one shared entry (weight +1 up to the cap).
                 // It counts the die revision itself, so the common increment below is undone for it.
                 case "U06": if (GildFace(s, d, f, "U06")) d.dataRevision--; break;
-                case "U07":
-                    int old = f.permanentPip; var candidates = Enumerable.Range(cfg.minPipValue, cfg.maxPipValue - cfg.minPipValue + 1).Where(x => x != old).ToArray();
-                    var rng = new GameRng(s.effectRngState); f.permanentPip = candidates[DrawRaw(s, rng, "effect", "FaceTransform", dieId + "/" + faceId, candidates.Length).rawTicket]; s.effectRngState = rng.State;
-                    s.lastEffects.Add(new EffectRecord { kind = "FaceTransformed", sourceId = id, dieId = dieId, faceId = faceId, oldValue = old, newValue = f.permanentPip });
-                    break;
                 // v1.0
                 case "U08": case "U09":
                     {
@@ -802,6 +842,25 @@ namespace DiceCraft.Core
             if (grown && s.shop != null) s.shop.turnoverGrowthCount = checked(s.shop.turnoverGrowthCount + 1);
         }
 
+        /// <summary>
+        /// v1.1.3 (RULES_DELTA 6.2): the first card sale of a shop that has a real altar (C100) to receive it grows every
+        /// real altar held both before and after the sale by the sold card's base buy price x growthEvent hundredths
+        /// (enchantment premium not counted). Like C51, a sale without a receiver does not use up the shop's growth;
+        /// selling the altar itself, a self-destruction or a replaced die is not a receiving sale.
+        /// </summary>
+        private void GrowAltars(RunState s, string[] beforeIds, string soldDefinitionId)
+        {
+            if (s.shop == null || s.shop.altarGrowthCount >= 1) return;
+            long step = checked((long)cfg.Controller(soldDefinitionId).buyPrice * cfg.Controller("C100").parameters.growthEvent); bool grown = false;
+            foreach (var c in s.controllers.Where(c => c.definitionId == "C100" && beforeIds.Contains(c.instanceId)))
+            {
+                long before = c.state.growth; c.state.growth = checked(before + step);
+                s.lastEffects.Add(new EffectRecord { kind = "AltarGrown", sourceId = "C100", detail = c.instanceId + ":" + soldDefinitionId, oldValue = before, newValue = c.state.growth });
+                grown = true;
+            }
+            if (grown) s.shop.altarGrowthCount = 1;
+        }
+
         private void Sell(RunState s, string instanceId)
         {
             RequirePhase(s, "Shop");
@@ -812,8 +871,9 @@ namespace DiceCraft.Core
             string contentId;
             if (c != null) {
                 var oldTurnover = s.controllers.Where(x => x.definitionId == "C51").Select(x => x.instanceId).ToArray();
+                var oldAltars = s.controllers.Where(x => x.definitionId == "C100").Select(x => x.instanceId).ToArray();
                 sellPrice = SalePrice(s, c); contentId = c.contentId; s.controllers.Remove(c); s.shop.acquiredControllerIds.Remove(c.instanceId);
-                s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == c.instanceId); GrowTurnover(s, oldTurnover);
+                s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == c.instanceId); GrowTurnover(s, oldTurnover); GrowAltars(s, oldAltars, c.definitionId);
             }
             else { s.inventory.Remove(item); sellPrice = cfg.consumableSellPrice; contentId = item.contentId; }
             s.gold = checked(s.gold + sellPrice);

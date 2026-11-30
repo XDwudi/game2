@@ -1,6 +1,6 @@
 {
-  "configVersion": "p1.1.2",
-  "saveSchemaVersion": 9,
+  "configVersion": "p1.1.3",
+  "saveSchemaVersion": 10,
   "unityMajorMinor": "6000.6",
   "blenderMajorMinor": "5.2",
   "removedControllerIds": [
@@ -9,7 +9,9 @@
     "C23",
     "C90",
     "C128",
-    "C145"
+    "C145",
+    "C78",
+    "C79"
   ],
   "removedBossModifierIds": [
     "B01",
@@ -22,7 +24,10 @@
     "B18",
     "B23"
   ],
-  "activeContentCount": 185,
+  "removedUpgradeIds": [
+    "U07"
+  ],
+  "activeContentCount": 184,
   "initialDiceCount": 5,
   "maxPermanentDice": 8,
   "maxTemporaryDice": 3,
@@ -263,8 +268,6 @@
       "C34",
       "C35",
       "C52",
-      "C78",
-      "C79",
       "C95",
       "C96",
       "C97",
@@ -526,11 +529,11 @@
     {
       "id": "C05",
       "displayName": "再来三次",
-      "buyPrice": 6,
+      "buyPrice": 4,
       "baseSellPrice": 1,
       "salePriceMode": "fixed",
-      "rarity": "rare",
-      "offerWeight": 2,
+      "rarity": "uncommon",
+      "offerWeight": 4,
       "trigger": "AfterRoll",
       "scoreEnchantEligible": false,
       "isCultivation": false,
@@ -666,11 +669,11 @@
     {
       "id": "C12",
       "displayName": "不要奇数",
-      "buyPrice": 5,
+      "buyPrice": 4,
       "baseSellPrice": 1,
       "salePriceMode": "fixed",
-      "rarity": "rare",
-      "offerWeight": 2,
+      "rarity": "uncommon",
+      "offerWeight": 4,
       "trigger": "EffectivePip",
       "scoreEnchantEligible": true,
       "isCultivation": false,
@@ -1345,11 +1348,12 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "additivePerController100": 60
+        "additivePerController100": 60,
+        "multiplierPerController100": 105
       },
-      "description": "每持有1件卡牌，加成+0.6；包括自身、不占栏位的卡和本关失效的卡，百变模仿只算1件。",
-      "shortText": "每持有1件卡牌，加成+0.6。",
-      "details": "包括这张卡自己和不占栏位的卡；百变模仿只算1件；本关失效的卡也计入。"
+      "description": "每持有1件卡牌，加成+0.6，并且整手得分×1.05；包括自身、不占栏位的卡和本手失效的卡，百变模仿只算1件。",
+      "shortText": "每持有1件卡牌：加成+0.6，得分×1.05。",
+      "details": "包括这张卡自己和不占栏位的卡；百变模仿只算1件；本手失效的卡也计入。7件时得分×1.41，10件时×1.63。"
     },
     {
       "id": "C48",
@@ -1691,11 +1695,11 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "retriggers": 1,
+        "retriggers": 2,
         "index": 0
       },
-      "description": "第一颗提交骰的点数贡献再计1次。",
-      "shortText": "第一颗提交的骰子再计1次。",
+      "description": "第一颗提交骰的点数贡献再计2次。",
+      "shortText": "第一颗提交的骰子再计2次。",
       "details": ""
     },
     {
@@ -1711,10 +1715,10 @@
       "isCultivation": false,
       "parameters": {
         "retriggers": 2,
-        "requireFullCapacity": true
+        "requireFullCapacity": false
       },
-      "description": "占满提交栏时，最后一颗提交骰的点数贡献再计2次。",
-      "shortText": "放满提交栏时，最后一颗再计2次。",
+      "description": "最后一颗提交骰的点数贡献再计2次。",
+      "shortText": "最后一颗提交的骰子再计2次。",
       "details": ""
     },
     {
@@ -1790,11 +1794,12 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "retriggers": 1
+        "retriggers": 2,
+        "minRedGroup": 3
       },
-      "description": "最大红组里的每颗提交骰，点数贡献再计1次。",
-      "shortText": "最大红组里的骰子，每颗再计1次。",
-      "details": ""
+      "description": "红组达到3颗及以上时，最大红组里的每颗提交骰，点数贡献再计2次。",
+      "shortText": "红组3颗及以上时，最大红组的骰子各再计2次。",
+      "details": "红组颗数包括场外红人、锦上添红加上的。"
     },
     {
       "id": "C70",
@@ -1855,11 +1860,11 @@
     {
       "id": "C73",
       "displayName": "场外红人",
-      "buyPrice": 7,
+      "buyPrice": 5,
       "baseSellPrice": 1,
       "salePriceMode": "fixed",
-      "rarity": "rare",
-      "offerWeight": 2,
+      "rarity": "uncommon",
+      "offerWeight": 4,
       "trigger": "RedGrouping",
       "scoreEnchantEligible": true,
       "isCultivation": false,
@@ -1941,42 +1946,6 @@
       },
       "description": "提交时剩余投掷次数为0，加成+2.5。",
       "shortText": "投掷次数用完后提交时，加成+2.5。",
-      "details": ""
-    },
-    {
-      "id": "C78",
-      "displayName": "再给一次",
-      "buyPrice": 5,
-      "baseSellPrice": 1,
-      "salePriceMode": "fixed",
-      "rarity": "uncommon",
-      "offerWeight": 4,
-      "trigger": "RollBudget",
-      "scoreEnchantEligible": false,
-      "isCultivation": false,
-      "parameters": {
-        "rollsPerHandDelta": 1
-      },
-      "description": "每手投掷次数+1。",
-      "shortText": "每手投掷次数+1。",
-      "details": ""
-    },
-    {
-      "id": "C79",
-      "displayName": "多交一手",
-      "buyPrice": 7,
-      "baseSellPrice": 1,
-      "salePriceMode": "fixed",
-      "rarity": "rare",
-      "offerWeight": 2,
-      "trigger": "SubmissionBudget",
-      "scoreEnchantEligible": false,
-      "isCultivation": false,
-      "parameters": {
-        "submissionsDelta": 1
-      },
-      "description": "每关提交次数+1。",
-      "shortText": "每关提交次数+1。",
       "details": ""
     },
     {
@@ -2351,11 +2320,11 @@
       "parameters": {
         "growthKind": "multiplier",
         "growthStart": 125,
-        "growthEvent": 15
+        "growthEvent": 4
       },
-      "description": "整手得分×n，n从1.25起。每关开始时摧毁右侧相邻的卡牌，n增加该卡基础买入价（不含附魔加价）×0.15。放在最右侧则不摧毁。",
-      "shortText": "每关开始时摧毁右邻卡牌，倍率+其基础价×0.15。",
-      "details": "得分倍率从×1.25起；按被摧毁卡的基础价，不含附魔加价；放在最右边时不摧毁、不成长；摧毁不算卖出；新买的卡排在最右，可在商店或关卡预览里拖动调序。"
+      "description": "整手得分×n，n从1.25起。每家商店第一次卖出卡牌时，n增加被卖卡的基础买入价×0.04。",
+      "shortText": "每家店第一次卖出卡牌，倍率+被卖卡基础价×0.04。",
+      "details": "得分倍率从×1.25起；按被卖卡的基础价，不含附魔加价；同一家店之后再卖不再增加；卡牌自毁、被摧毁或卖掉祭坛本身都不算。"
     },
     {
       "id": "C101",
@@ -2408,11 +2377,11 @@
       "parameters": {
         "maxOwnedPermanentDice": 4,
         "strictMaxOwnedPermanentDice": 3,
-        "scoreMultiplier100": 200,
-        "strictScoreMultiplier100": 300
+        "scoreMultiplier100": 300,
+        "strictScoreMultiplier100": 500
       },
-      "description": "永久骰不超过4颗时整手得分×2，不超过3颗时×3。",
-      "shortText": "永久骰≤4颗时得分×2，≤3颗时×3。",
+      "description": "永久骰不超过4颗时整手得分×3，不超过3颗时×5。",
+      "shortText": "永久骰≤4颗时得分×3，≤3颗时×5。",
       "details": "两档不叠加；临时骰不算。"
     },
     {
@@ -2604,11 +2573,11 @@
     {
       "id": "C114",
       "displayName": "点化",
-      "buyPrice": 6,
+      "buyPrice": 4,
       "baseSellPrice": 1,
       "salePriceMode": "fixed",
-      "rarity": "rare",
-      "offerWeight": 2,
+      "rarity": "uncommon",
+      "offerWeight": 4,
       "trigger": "BossClear",
       "scoreEnchantEligible": false,
       "isCultivation": false,
@@ -2799,7 +2768,7 @@
     {
       "id": "C124",
       "displayName": "灌铅",
-      "buyPrice": 5,
+      "buyPrice": 6,
       "baseSellPrice": 1,
       "salePriceMode": "fixed",
       "rarity": "rare",
@@ -3115,20 +3084,21 @@
     {
       "id": "C142",
       "displayName": "一条龙",
-      "buyPrice": 4,
+      "buyPrice": 6,
       "baseSellPrice": 1,
       "salePriceMode": "fixed",
-      "rarity": "uncommon",
-      "offerWeight": 4,
-      "trigger": "HandMultiplierAdd",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "handMultAdd100": 1000
+        "scoreMultiplier100": 300,
+        "retriggers": 1
       },
-      "description": "顺子成立时，牌型倍率+10。",
-      "shortText": "顺子成立时，牌型倍率+10。",
-      "details": ""
+      "description": "顺子成立时，整手得分×3，组成顺子的每颗提交骰点数贡献再计1次。",
+      "shortText": "顺子成立时得分×3，顺子里的骰子各再计1次。",
+      "details": "每个点数只算最左边一颗；简单顺子放宽后的顺子也算。"
     },
     {
       "id": "C143",
@@ -3270,11 +3240,12 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "additivePerEmptyOrdinarySlot100": 125
+        "additivePerEmptyOrdinarySlot100": 125,
+        "multiplierPerEmptyOrdinarySlot100": 125
       },
-      "description": "每个空着的普通卡牌栏位，加成+1.25。",
-      "shortText": "每个空着的卡牌栏位，加成+1.25。",
-      "details": "不占栏位的卡不影响空位数。"
+      "description": "每个空着的普通卡牌栏位，加成+1.25，并且整手得分×1.25。",
+      "shortText": "每个空的卡牌栏位：加成+1.25，得分×1.25。",
+      "details": "不占栏位的卡不影响空位数；空2格时得分×1.56，空4格时×2.44。"
     },
     {
       "id": "C152",
@@ -3335,11 +3306,11 @@
     {
       "id": "C155",
       "displayName": "状元插金花",
-      "buyPrice": 7,
+      "buyPrice": 5,
       "baseSellPrice": 1,
       "salePriceMode": "fixed",
-      "rarity": "rare",
-      "offerWeight": 2,
+      "rarity": "uncommon",
+      "offerWeight": 4,
       "trigger": "ScoreMultiply",
       "scoreEnchantEligible": true,
       "isCultivation": false,
@@ -3371,6 +3342,44 @@
       "description": "提交时本关累计得分不到目标的一半时，加成+5。",
       "shortText": "本关累计得分不到目标一半时，加成+5。",
       "details": "按提交前的累计得分算，这一手的得分不计入；目标包括高压挑战和首领减益的调整。"
+    },
+    {
+      "id": "C157",
+      "displayName": "宁缺毋滥",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "scoreMultiplier100": 200,
+        "perMissingDie100": 100,
+        "maxScoreMultiplier100": 500
+      },
+      "description": "整手得分×2；永久骰比初始的5颗每少1颗，倍数+1，最多×5。",
+      "shortText": "得分×2；永久骰每比5颗少1颗，再+1倍（最多×5）。",
+      "details": "只算永久骰，临时骰不算：5颗及以上×2，4颗×3，3颗×4，2颗及以下×5。"
+    },
+    {
+      "id": "C158",
+      "displayName": "回旋镖",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "echoMultiplier100": 110
+      },
+      "description": "每有一颗骰子的分数被重复计算1次（再计、表里如一），整手得分×1.1。",
+      "shortText": "每重复计分1次，得分×1.1。",
+      "details": "一颗骰子再计2次算2次；表里如一每张对每颗提交骰算1次；被封印的骰子不算。多次相乘，例如8次约×2.14。"
     }
   ],
   "consumables": [
@@ -3692,16 +3701,6 @@
       "description": "目标面增加金层并且权重+1；该面朝上且提交时，加成+0.5，红蓝底色不变。",
       "shortText": "这一面镀金：朝上提交时加成+0.5，更容易掷出。",
       "details": "颜色不变；新镀金的面权重+1（上限5）。一次可以改同一颗骰子的两个面，价格不变。"
-    },
-    {
-      "id": "U07",
-      "displayName": "随机变形",
-      "buyPrice": 1,
-      "target": "Face",
-      "maxSelectableFaces": 2,
-      "description": "物理面原值等概率随机变为1至6中另外5种之一，颜色及其他属性不变。",
-      "shortText": "这一面的点数随机变成另外5个数之一。",
-      "details": "等概率；颜色等其他属性不变。一次可以改同一颗骰子的两个面，价格不变；两个面各抽一次。"
     },
     {
       "id": "U08",
@@ -4097,7 +4096,7 @@
       "description": "每手投掷次数−1。",
       "shortText": "每手投掷次数−1。",
       "details": "最少1次。",
-      "hint": "增加投掷、再给一次和投掷附魔都能补回来。"
+      "hint": "增加投掷道具和投掷附魔都能补回来。"
     },
     {
       "id": "B10",
@@ -4144,7 +4143,7 @@
       "filter": "",
       "description": "每手第2次起，每次投掷前先付2金币；金币不足2时不能再投。",
       "shortText": "每手第2次起，每次投掷付2金币。",
-      "details": "每手第1次投掷免费；再来三次、再给一次、增加投掷、投掷附魔和遥控骰子带来的投掷都要付费。",
+      "details": "每手第1次投掷免费；再来三次、增加投掷、投掷附魔和遥控骰子带来的投掷都要付费。",
       "hint": "首领前留够金币，或者这一关少重掷。"
     },
     {
@@ -4288,7 +4287,7 @@
       "filter": "",
       "description": "每一手开始时，随机1件卡牌本手失效。",
       "shortText": "每手随机1件卡牌本手失效。",
-      "details": "失效：没有技能和附魔，也不成长，但仍占栏位；下一手重新抽。提交次数和提交栏不受影响。",
+      "details": "失效：没有技能和附魔，也不成长，但仍占栏位；下一手重新抽。抽到加减提交栏的卡时，本手提交栏跟着变；提交次数不受影响。",
       "hint": "每手先看哪张卡失效，再决定打什么。"
     },
     {
@@ -4400,7 +4399,7 @@
       "filter": "",
       "description": "每手只有2次投掷（道具和再来三次仍可增加）。",
       "shortText": "每手只有2次投掷（道具和再来三次仍可增加）。",
-      "details": "投掷附魔、再给一次不再增加；能增加的道具是“增加投掷”。",
+      "details": "投掷附魔不再增加；能增加的道具是“增加投掷”。",
       "hint": "增加投掷；锁骰要果断。"
     },
     {
@@ -4577,10 +4576,10 @@
       "id": "L5",
       "displayName": "特制骰子",
       "weight": 10,
-      "picks": 1,
-      "description": "同点骰、纯色骰、镀金骰，免费选1颗。",
-      "shortText": "同点骰、纯色骰、镀金骰，免费选1颗。",
-      "details": "同点骰：六面同一点数；纯色骰：六面同色；镀金骰：随机2个面是黄金面。永久骰已满8颗时没有。"
+      "picks": 2,
+      "description": "3颗强力骰子，免费选至多2颗；永久骰满了可以替换。",
+      "shortText": "3颗强力骰子，免费选至多2颗。",
+      "details": "精铸骰：六面同点、2面黄金；朱红骰：六面同点、全红；鎏金骰：六面全是黄金；琉璃骰：六面同点的玻璃骰。同点骰的点数取你骰面上最多的点数。永久骰满8颗时，选一颗旧骰替换。"
     },
     {
       "id": "L6",
@@ -4661,6 +4660,7 @@
       "C33",
       "C41",
       "C42",
+      "C47",
       "C53",
       "C54",
       "C58",
@@ -4673,7 +4673,11 @@
       "C125",
       "C130",
       "C138",
-      "C155"
+      "C142",
+      "C151",
+      "C155",
+      "C157",
+      "C158"
     ]
   },
   "generation": {
@@ -4726,7 +4730,7 @@
     "referenceHeight": 1080,
     "handbookHandRows": 14,
     "handbookColorRows": 2,
-    "contentIconCount": 185,
+    "contentIconCount": 184,
     "enchantmentBadgeCount": 5
   },
   "display": {

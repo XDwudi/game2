@@ -47,9 +47,10 @@ namespace DiceCraft.Core
         public static int SourceCount(IEnumerable<AbilitySource> sources, string abilityId) => sources.Count(s => s.abilityId == abilityId);
         private static bool IsActiveDefinition(string id)
             => id != null && id.Length >= 3 && id.Length <= 4 && id[0] == 'C' && int.TryParse(id.Substring(1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number) && number >= 1 && number <= LastControllerNumber && id == "C" + number.ToString("D2") && Array.IndexOf(RetiredControllerNumbers, number) < 0;
-        /// <summary>v1.1.1: controller ids run C01-C156; these numbers are retired for good and never accepted.</summary>
-        public const int LastControllerNumber = 156;
-        private static readonly int[] RetiredControllerNumbers = { 4, 16, 23, 90, 128, 145 };
+        /// <summary>v1.1.3: controller ids run C01-C158; these numbers are retired for good and never accepted
+        /// (C78 and C79 since p1.1.3, RULES_DELTA 6.1).</summary>
+        public const int LastControllerNumber = 158;
+        private static readonly int[] RetiredControllerNumbers = { 4, 16, 23, 78, 79, 90, 128, 145 };
         /// <summary>v1.1.1: stable enchantment ids. base10 adds enchantRules.baseAdd to the base score, mult2 adds
         /// enchantRules.scoreAdd100 to the additive zone, slotless frees the ordinary slot.</summary>
         public const string BaseEnchantmentId = "base10", ScoreEnchantmentId = "mult2", SlotlessEnchantmentId = "slotless";
@@ -78,19 +79,14 @@ namespace DiceCraft.Core
         public static bool HasGrowthCounter(string id) => HasGrowth(id) || id == "C141";
         public static bool ModifierHas(GameConfig cfg, string modifierId, string effect) => !string.IsNullOrEmpty(modifierId) && cfg.Modifier(modifierId).effects.Contains(effect);
         /// <summary>
-        /// v0.9 C100: which controllers the altars destroy when the next stage starts, as (altar, victim) pairs in the
-        /// order they happen. Each real altar, left to right, destroys its immediate right neighbour; a destroyed altar
-        /// does not act. Pure: StartStage applies exactly this plan and the interface shows it beforehand.
+        /// v0.9 C100: which controllers the altars destroy when the next stage starts, as (altar, victim) pairs.
+        /// v1.1.3 (RULES_DELTA 6.2): the altar no longer destroys anything (it grows on the first card sale of a shop),
+        /// so the plan is always empty; StartStage and the previews keep calling it.
         /// </summary>
         public static KeyValuePair<string, string>[] AltarPlan(IEnumerable<ControllerInstance> instances)
         {
-            var order = instances.Where(c => c != null && c.alive).ToList(); var plan = new List<KeyValuePair<string, string>>();
-            for (int i = 0; i + 1 < order.Count; i++)
-            {
-                if (order[i].definitionId != "C100") continue;
-                plan.Add(new KeyValuePair<string, string>(order[i].instanceId, order[i + 1].instanceId)); order.RemoveAt(i + 1);
-            }
-            return plan.ToArray();
+            if (instances == null) throw new ArgumentNullException(nameof(instances));
+            return Array.Empty<KeyValuePair<string, string>>();
         }
         /// <summary>The controllers that will still exist once the next stage has started.</summary>
         public static ControllerInstance[] AfterAltars(IEnumerable<ControllerInstance> instances)
@@ -107,19 +103,19 @@ namespace DiceCraft.Core
         }
         public static int RollBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, int stageBonus = 0, MimicBinding[] bindings = null, StageRules rules = null)
         {
-            // v0.9: C78 adds rolls per source (a mimic of C78 counts as another source).
             // v1.0: boss modifiers change the base budget; item bonuses of the stage are added on top.
+            // v1.1.3: C78 (再给一次, +1 roll per source) is retired; only the roll enchantment adds rolls.
             rules = rules ?? StageRules.None; var all = instances.ToArray();
             if (rules.rollsFixed > 0) return checked(rules.rollsFixed + stageBonus);
-            int extra = checked(SourceCount(ResolveSources(all, bindings, rules.disabledIds), "C78") * cfg.Controller("C78").parameters.rollsPerHandDelta);
+            ResolveSources(all, bindings, rules.disabledIds); // validates the row as before
             int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.enchantmentId == "roll1" && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.rollBonus;
-            return checked(Math.Max(1, checked(cfg.totalRollsPerHand + enchants + extra + rules.rollsDelta)) + stageBonus);
+            return checked(Math.Max(1, checked(cfg.totalRollsPerHand + enchants + rules.rollsDelta)) + stageBonus);
         }
         public static int SubmissionBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings = null, StageRules rules = null)
         {
-            // v0.9: C79 adds and C101 removes submissions per source; a stage always keeps at least one.
+            // v0.9: C101 removes submissions per source; a stage always keeps at least one. v1.1.3: C79 is retired.
             rules = rules ?? StageRules.None; var all = instances.ToArray(); var sources = ResolveSources(all, bindings, rules.disabledIds);
-            int delta = checked(SourceCount(sources, "C79") * cfg.Controller("C79").parameters.submissionsDelta + SourceCount(sources, "C101") * cfg.Controller("C101").parameters.submissionsDelta);
+            int delta = checked(SourceCount(sources, "C101") * cfg.Controller("C101").parameters.submissionsDelta);
             int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.enchantmentId == "submit1" && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.submissionBonus;
             return Math.Max(1, checked(cfg.submissionsPerStage + enchants + delta + rules.submissionsDelta));
         }

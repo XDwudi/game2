@@ -259,7 +259,7 @@ namespace DiceCraft.Core
             var shop = s.shop;
             Check(shop != null && shop.generated && shop.offers != null && !string.IsNullOrEmpty(shop.generationId) && shop.controllerRefreshCount >= 0
                 && shop.controllerGeneration == shop.controllerRefreshCount && shop.selfStudyUsed >= 0 && shop.selfStudyUsed <= cfg.shop.selfStudyLimit
-                && shop.selfDieUpgradeUsed >= 0 && shop.selfDieUpgradeUsed <= cfg.shop.selfDieUpgradeLimit, "商店状态无效。");
+                && shop.selfDieUpgradeUsed >= 0 && shop.selfDieUpgradeUsed <= cfg.shop.selfDieUpgradeLimit && (shop.altarGrowthCount == 0 || shop.altarGrowthCount == 1), "商店状态无效。");
             Check(shop.offers.All(x => x != null && !string.IsNullOrEmpty(x.offerId)) && shop.offers.Select(x => x.offerId).Distinct().Count() == shop.offers.Count, "商品身份重复。");
             Check(shop.offers.Count(o => o.category == "controller" && Shelf(o)) <= ControllerOfferCount(s) && shop.offers.Count(o => o.category == "consumable" && Shelf(o)) <= ConsumableOfferCount(s), "商品格数量超限。");
             // v1.0 gift groups
