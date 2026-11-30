@@ -128,7 +128,8 @@ OPEN_READINGS = {
              "p1.1.3 正式局不会产生的快照（例如缴械抽中加减格卡时冻结的仍是入关容量、同时持有两张同名唯一卡）照常计分，原因写在 derivedFrom.notes。"
              "旧样例的覆盖标签放在 derivedFrom.v112Tags，覆盖检查继续要求 p1.1.2 的全部标签。",
     "W4-02": "§2 “读格数的地方（锁定上限、计分快照、有也不交、少数派、66大顺、压轴好戏、宁缺毋滥之外的一切）一律读这个按手的值”读作“这些地方以及其余一切都读按手的值”。"
-             "按字面“……之外的一切”会把锁定上限和计分快照排除在外，与 §2 的目的相反。p1.1.3 的压轴好戏（§6.3 去掉占满条件）与宁缺毋滥（§6.1 读永久骰数）已不读格数。",
+             "按字面“……之外的一切”会把锁定上限和计分快照排除在外，与 §2 的目的相反。p1.1.3 的压轴好戏（§6.3 去掉占满条件）与宁缺毋滥（§6.1 读永久骰数）已不读格数。"
+             "已由 RULES_DELTA §12 A08 采纳（§2 正文已改）。",
     "W4-03": "正式局的容量检查：冻结的 capacity ≥ min(上限, Capacity(本手))，多出的只能来自扩容符（快照里没有 itemCapacityBonus）。"
              "p1.1.2 生成器在有加减格卡时要求“恰好相等”，忽略了扩容符，本版改为不等式。",
     "W4-04": "回旋镖的 n 里，表里如一按“有效来源数 × 未封印的提交骰数”计，不看这颗骰实际加了多少：没有六面数据的合成骰（加 0）、釜底抽薪把对面点数 1 减半为 0 时都照算 1 次（A04 原文）。",
@@ -139,17 +140,21 @@ OPEN_READINGS = {
     "W4-08": "留白、控制欲的乘法部分每个触发来源各记一条因子 (5/4)^e、(21/20)^k，e、k 与加成部分相同。留白只在 e > 0 时触发（v111 W4-04 的口径），e = 0 时加成与因子都没有；控制欲 k ≥ 1，总是触发。",
     "W4-09": "宁缺毋滥的 P 是冻结的 permanentDiceCount（临时骰不算）。P = 0（没有永久骰）在正式局里不会提交，样例只用 1–8 颗。",
     "W4-10": "altarGrowth 输入被卖卡编号与附魔，附魔不影响结果（不含附魔加价）。卖祭坛本身记 0（“卖掉祭坛本身不增加”；祭坛是唯一卡，正式局里卖掉后没有别的祭坛承接）。"
-             "“每家店第一次”“卖出前后都持有”“不含自毁、被摧毁、替换骰子”属于会话，不在纯函数里。",
-    "W4-11": "specialDiePipRanks 只输出排名（次数降序、点数降序，没出现的点数不排名）。“没有永久骰时排名只有 6”来自 W4 交接包，RULES_DELTA §7 正文没有写；"
-             "同点类骰子多于排名个数（例如全部骰面同一点数时的第 2 颗）怎么取点数，§7 没有规定，函数不处理。",
+             "“每家店第一次”“卖出前后都持有”“不含自毁、被摧毁、替换骰子”属于会话，不在纯函数里。已由 RULES_DELTA §12 A10 采纳（卖祭坛本身成长 0，也不用掉本店那一次）。",
+    "W4-11": "specialDiePipRanks 只输出排名（次数降序、点数降序，没出现的点数不排名；没有永久骰时排名只有 6）。已由 RULES_DELTA §12 A09 采纳并写进 §7；"
+             "A09 另定“排名不足时取最后一名”，那是生成特制骰子（会话层）时的取法，函数只输出排名，不受影响。",
     "W4-12": "handUpgradeLegal 按 §3：颜色等级 < 12；牌型等级 < 该牌型 maxLevel 且永久骰数 ≥ requirePermanentDice。散点不可升级（v111 §3.1），作为非法输入；调试上限不建模。"
-             "§10 升级行的“永久骰数不够……仍可购买”读作 requirePermanentDice 已满足、但永久骰少于 minSubmittedDice 的牌型（例如 4 颗永久骰时的顺子），只是显示提示，不改变 §3 的合法性。",
+             "§10 升级行的“永久骰数不够……仍可购买”读作 requirePermanentDice 已满足、但永久骰少于 minSubmittedDice 的牌型（例如 4 颗永久骰时的顺子），只是显示提示，不改变 §3 的合法性。"
+             "已由 RULES_DELTA §12 A11 采纳。",
     "W4-13": "唯一卡（shop.uniqueControllerIds）同名两张在正式局里不会同时持有（v111 §9.3）：旧输入照常计分并写 notes；新样例里为覆盖“同名两个来源”而持有两张的，一律标 debug = true（v111 §9.3“调试样例可保有重复以测来源”）。",
     "W4-14": "货架：卡牌按编号字符串 Ordinal 排序（与 tools/v08_session_vectors.py、W3B2 §5 相同，不是配置里的数字顺序）；第一家商店的货架卡是商店流的头几票；"
              "开局不持有卡牌，唯一卡过滤为空；第 3 周期的向量与 W3B2 一样从同一种子的新流开始。抽法先复现 W3B2 §5 的 8 组输出再用于 p1.1.3："
              "W3B2 是在 p1.1.1 校准把 C53 从罕见 4 上调为稀有 7 之前跑的，所以自检用冻结的 p1.1.1 配置并把 C53 还原为罕见 4 金、权重 4，8 组逐字相同。",
     "W4-15": "纯函数、货架与钥匙串模型的字段名、拒绝条件都是本文件自定的（见 fieldNotes）。handCapacity 的本手失效名单只在减益带 DisableRandomPerHand 时可以非空，元素数 ≤ amount；"
-             "绑定显式给出（每个存活的百变模仿一个目标或 null），目标已不存活或失效时模仿没有技能。",
+             "绑定显式给出（每个存活的百变模仿一个目标或 null），目标已不存活或失效时模仿没有技能。"
+             "beforeItems 是 Capacity(…)：最少 1 格、最多常规 8 格，调试局也截在 8 格；capacity = min(本局上限, beforeItems + 扩容符次数)（RULES_DELTA §12 A07 裁定，原先读作 Capacity 不截上限）。",
+    "W4-19": "Capacity 截在 8 格时，窄门的 −1 与卡牌加减格一起先求和再截（min(8, max(1, 5 + 卡牌 + 窄门))，与 p1.1.2 参考实现相同），不是先把卡牌之和截到 8 再减 1。"
+             "两种读法只在卡牌之和超过 8 格且有窄门时不同（HC-30：百变模仿复制大量提交 + 窄门，本读法 8 格，另一读法 7 格）。A07 的“卡牌加减格之和”没说窄门在截断之前还是之后。",
     "W4-16": "交接包列出的纯函数是窗口候选、手失效候选、stageScoreAfter、rollToll；钥匙串（unlock）规则在 p1.1.3 没有变化，样例照旧保留在 unlock 段，没有用到时可以忽略。",
     "W4-17": "p1.1.2 的读法（docs/specs/v112/W4_OPEN_READINGS.md W4-01–W4-14）与 p1.1.1 的读法对未改动的部分继续适用；v112 W4-08“缴械时提交栏容量按入关时”被 v113 §2 取代。",
     "W4-18": "方案与规格不一致处按 RULES_DELTA 与“用户决定”：全局回响（方案 §3.2）不做（U3）；宁缺毋滥按 U2（×2 起、每少 1 颗永久骰 +1、最多 ×5），不是方案的“每空 1 格 ×1.5”；"
@@ -161,7 +166,9 @@ FIELD_NOTES = {
              "disabledControllerIds 是冻结的“本关 ∪ 本手”失效名单（本关在前，按卡列）。其余字段说明见 v112-golden-1 / v111-golden-1。",
     "expected": "沿用 v112-golden-1 的计分明细字段，不增减。multiplierFactors 新增的来源：C142 ×3、C157 f/1、C158 (11/10)^n（n = 0 时不列）、C151 (5/4)^e、C47 (21/20)^k，"
                 "凡人下为减半后的值；pipRetriggers 含一条龙的顺子再计与新的一马当先、压轴好戏、红色共鸣次数。",
-    "cases[].tags": "覆盖标签（自定）：§11 条目、§2 / §6.1 的“例”、以及“卡号:effect / none / mimic / mortal / stack”（有效果、在场但不加分、百变模仿、凡人、同名两张）。",
+    "cases[].tags": "覆盖标签（自定）：§11 条目、§2 / §6.1 的“例”、以及“卡号:effect / none / mimic / mortal / stack”（有效果、在场但不加分、百变模仿、凡人、同名两张）。"
+                    "红色共鸣另有供对拍方按标签取用的 C69:hit / two_hit / three_hit / mimic_hit / disabled / miss / two_miss（1 / 2 / 3 张真实卡触发、"
+                    "紧挨在它左边且 bindings 为 null 的百变模仿与真实卡都触发、被缴械抽中、红组恰好 2 颗时 1 / 2 张都不触发；都是正式局可以产生的快照）。",
     "cases[].derivedFrom": "旧输入的来源：file、id（在 GoldenScoresV112.json 里的编号）、v112Source（该输入在 V112 里的 source）、origin（V112 记录的更早来源，可空）、"
                            "v112Tags（V112 新样例的覆盖标签）、rewrites（恒为空：输入没有改写）、notes（p1.1.3 正式局不会产生这份快照的原因；空数组表示可以产生）。",
     "functions.windowCandidates": "同 v112-golden-1：input {cycle 1–8, usedModifierIds}；expected {candidates（Ordinal 升序）, ticketCount, relaxDistance（0 / 1–6 / null）, allRemaining}。",
@@ -169,7 +176,9 @@ FIELD_NOTES = {
     "functions.stageScoreAfter": "同 v112-golden-1：input {before, hand, active}；expected {score}。三个分数是十进制整数串。",
     "functions.rollToll": "同 v112-golden-1：input {rollsUsed, active, amount, wallet}；expected {toll, rejected, walletAfter}。",
     "functions.handCapacity": "§2。input {controllers [{instanceId, definitionId, alive}]（卡列顺序）, bindings（每个存活的百变模仿 → 目标实例或 null）, stageDisabledIds, handDisabledIds, "
-                              "modifierId（生效且未解除的减益，无则空串）, itemCapacityBonus（本关扩容符次数）, debug}；expected {beforeItems（Capacity(…)，已含最少 1 格）, capacity（加扩容符后按上限截断）}。",
+                              "modifierId（生效且未解除的减益，无则空串）, itemCapacityBonus（本关扩容符次数）, debug}；expected {beforeItems（Capacity(…)：基础 5 格加减卡牌与窄门，"
+                              "最少 1 格、最多常规上限 8 格，调试局也截在 8 格，A07）, capacity（min(本局上限, beforeItems + itemCapacityBonus)，本局上限常规 8 格、调试局 debug.maxSubmitCapacity；"
+                              "所以调试局只有扩容符能超过 8 格）}。",
     "functions.handUpgradeLegal": "§3。input {id（牌型或颜色编号）, level（当前实际等级）, permanentDice（当前永久骰数）}；expected {legal}。",
     "functions.altarGrowth": "§6.2。input {soldDefinitionId, enchantmentId}；expected {growthDelta}（百分单位：基础买入价 × growthEvent，附魔不计；卖祭坛本身为 0）。",
     "functions.specialDiePipRanks": "§7。input {permanentDice [[6 个印刷点数], …]}；expected {ranks（点数，按次数降序、点数降序；没出现的不列；没有永久骰时为 [6]）, counts [{pip, count}]（与 ranks 同序）}。",
@@ -1018,16 +1027,19 @@ def retired_controller_ids(cfg):
 
 
 def capacity_core(cfg, sources, fx, amount):
-    """v113 §2 `Capacity`: base 5, 增加提交 +1, 大量提交 +2, 简化提交 -1 per source (a mimic counts as the card it copies, a
-    disabled card or a mimic of one gives nothing), 窄门 CapacityDelta, at least 1. No upper bound here."""
+    """v113 §2 `Capacity` (ruling A07): base 5, 增加提交 +1, 大量提交 +2, 简化提交 -1 per source (a mimic counts as the card it
+    copies, a disabled card or a mimic of one gives nothing), 窄门 CapacityDelta; at least 1 and at most the ordinary cap
+    maxSubmitCapacity (8) in EVERY run, debug runs included (as in p1.1.2). Only expansion items can go past 8, and only
+    under a debug run's outer cap (hand_capacity). 窄门 is summed with the cards before the one clamp (W4-19)."""
     par = {c["id"]: c["parameters"] for c in cfg["controllers"]}
     delta = sum(par[s["ability"]]["capacityDelta"] for s in sources if s["ability"] in CAPACITY_CARDS)
-    return max(1, cfg["initialSubmitCapacity"] + delta + (amount if "CapacityDelta" in fx else 0))
+    return min(cfg["maxSubmitCapacity"], max(1, cfg["initialSubmitCapacity"] + delta + (amount if "CapacityDelta" in fx else 0)))
 
 
 def hand_capacity(cfg, controllers, bindings, stage_disabled, hand_disabled, modifier_id, item_bonus, debug):
     """v113 §2: capacity = min(上限, Capacity(card list, stage bindings, stage list ∪ hand list, boss rule) + itemCapacityBonus).
-    Recomputed at every StartHand after 缴械 has drawn the hand list; the upper bound is 8 (the debug bound in a debug run)."""
+    Recomputed at every StartHand after 缴械 has drawn the hand list. Capacity itself stops at the ordinary 8 in every run
+    (A07); the outer bound is the run's cap: 8, or debug.maxSubmitCapacity in a debug run, so only expansion items go past 8."""
     order = [c["instanceId"] for c in controllers]
     require(len(set(order)) == len(order), "duplicate instance ids")
     definitions = {c["id"] for c in cfg["controllers"]}
@@ -1245,7 +1257,8 @@ def check_shelf_procedure():
 def stage_budgets(cfg, controllers, bindings, modifier_id, hand_disabled, stage_disabled, debug=False):
     """Rolls per hand and the submit capacity use the cards enabled for this hand (stage list ∪ hand list: v112 §4.4
     "预算", v113 §2); the stage's submissions are fixed when the stage starts and only see the stage list (v113 §2
-    "提交次数不变"). 再给一次 C78 and 多交一手 C79 are retired (v113 §6.1). The capacity has no expansion item."""
+    "提交次数不变"). 再给一次 C78 and 多交一手 C79 are retired (v113 §6.1). The capacity is Capacity(this hand) before
+    expansion items, which stops at the ordinary 8 in debug runs too (A07); `debug` no longer changes it."""
     modifier = modifier_of(cfg, modifier_id)
     fx = set(modifier["effects"]) if modifier else set()
     amount = modifier["amount"] if modifier else 0
@@ -1261,8 +1274,7 @@ def stage_budgets(cfg, controllers, bindings, modifier_id, hand_disabled, stage_
         rolls = max(1, cfg["totalRollsPerHand"] + enchants("roll1", every) + (amount if "RollsDelta" in fx else 0))
     chances = max(1, cfg["submissionsPerStage"] + enchants("submit1", set(stage_disabled)) - stage_abilities["C101"]
                   + (amount if "SubmissionsDelta" in fx else 0))
-    top = cfg["debug"]["maxSubmitCapacity"] if debug else cfg["maxSubmitCapacity"]
-    capacity = min(top, capacity_core(cfg, resolve_sources(controllers, bindings, every), fx, amount))
+    capacity = capacity_core(cfg, resolve_sources(controllers, bindings, every), fx, amount)
     return rolls, chances, capacity
 
 
@@ -1468,6 +1480,11 @@ SPEC11_SCORING_TAGS = (
      "一马当先", "压轴好戏:没占满", "红色共鸣:红组2", "红色共鸣:红组3", "红色共鸣:红组4", "红色共鸣:场外红人", "红色共鸣:锦上添红", "精兵简政",
      "按手容量:缴械抽中增加提交", "按手容量:缴械抽中大量提交", "按手容量:缴械抽中简化提交", "按手容量:缴械抽中模仿", "按手容量:扩容符", "按手容量:窄门"]
     + ["§2例", "§6.1宁缺毋滥表", "§6.1例n=8", "§6.1例封印n=5"])
+# Tags by which a consumer (the C# comparison) picks C69 红色共鸣 cases under the p1.1.3 threshold minRedGroup 3 (v113 §6.3):
+# tag -> (real C69 instances, how many of them trigger, red group reaches minRedGroup). mimic_hit also has a C41 directly
+# left of the real card with bindings null whose copy triggers; disabled has the real card on the disabled list.
+C69_CONSUMER_TAGS = {"C69:hit": (1, 1, True), "C69:two_hit": (2, 2, True), "C69:three_hit": (3, 3, True), "C69:mimic_hit": (1, 1, True),
+                     "C69:disabled": (1, 0, True), "C69:miss": (1, 0, False), "C69:two_miss": (2, 0, False)}
 
 
 def build_new_cases(cfg):
@@ -1807,6 +1824,26 @@ def build_new_cases(cfg):
     add("凡人 祭坛 ×1.49 → ×1.245：34×1.245=42.3", PAIR, "C100:g=24", mod="B29", s="42", chk={"multiplierFactors": [fac("ctl_01", "C100", 249, 200)]},
         tag="祭坛:成长读值")
 
+    # ---- §6.3 C69 红色共鸣 for consumers that pick cases by tag (C69_CONSUMER_TAGS). Every carried input with several C69 has
+    # a red group of 2, which no longer reaches minRedGroup 3. Formal snapshots; C69 is not a unique card, so copies are legal.
+    add("红色共鸣 一张、红组 3 颗（5、5、5）：三颗各再计 2 次，三条 ×4、红组 ×2：(5×3×3+2)×4×2=47×8=376", "5r 5r 5r 2b", "C69", s="376",
+        chk={"redCount": 3, "redMult100": 200, "pipRetriggers": [2, 2, 2, 0], "pipSum": "47", "triggeredSourceIds": ["ctl_01"]}, tag="C69:hit")
+    add("红色共鸣 两张、红组 3 颗（6、6、6）：两张都触发，三颗各再计 4 次：(6×5×3+1+2)×4×2=93×8=744", "6r 6r 6r 1b 2b", "C69 C69", s="744",
+        chk={"redCount": 3, "pipRetriggers": [4, 4, 4, 0, 0], "pipSum": "93", "triggeredSourceIds": ["ctl_01", "ctl_02"]}, tag="C69:two_hit")
+    add("红色共鸣 三张、红组 4 颗（2、2、2、2）：三张都触发，四颗各再计 6 次，四条 ×8、红组 ×3：(2×7×4+5)×8×3=61×24=1464", "2r 2r 2r 2r 5b",
+        "C69 C69 C69", s="1464",
+        chk={"redCount": 4, "redMult100": 300, "pipRetriggers": [6, 6, 6, 6, 0], "pipSum": "61", "triggeredSourceIds": ["ctl_01", "ctl_02", "ctl_03"]},
+        tag="C69:three_hit")
+    add("红色共鸣 百变模仿紧挨在真实卡左边（bindings 为 null，复制右邻）、红组 3 颗（3、3、3）：两个来源都触发，三颗各再计 4 次：(3×5×3+5+6)×4×2=56×8=448",
+        "3r 3r 3r 5b 6b", "C41 C69", s="448",
+        chk={"redCount": 3, "pipRetriggers": [4, 4, 4, 0, 0], "pipSum": "56", "triggeredSourceIds": ["ctl_01", "ctl_02"]}, tag="C69:mimic_hit")
+    add("红色共鸣 被缴械抽中：红组 3 颗（4、4、4）也不触发，红组 ×2 照常：20×4×2=160", RED3, "C69", mod="B25", pick=0, s="160",
+        chk={"redCount": 3, "redMult100": 200, "pipRetriggers": [0, 0, 0, 0, 0], "triggeredSourceIds": []}, tag="C69:disabled")
+    add("红色共鸣 一张、红组恰好 2 颗（6、6）：不到 3 颗，不触发，两对 ×3：23×3=69", "6r 6r 3b 3b 5b", "C69", s="69",
+        chk={"redCount": 2, "redMult100": 100, "pipRetriggers": [0, 0, 0, 0, 0], "triggeredSourceIds": []}, tag="C69:miss")
+    add("红色共鸣 两张、红组恰好 2 颗（3、3）：两张都不触发，一对 ×2：19×2=38", "3r 3r 6b 2b 5b", "C69 C69", s="38",
+        chk={"redCount": 2, "redMult100": 100, "pipRetriggers": [0, 0, 0, 0, 0], "triggeredSourceIds": []}, tag="C69:two_miss")
+
     if mismatches:
         raise ValueError("hand-computed expectations disagree with the reference scorer:\n  " + "\n  ".join(mismatches))
     return cases, infos
@@ -1967,8 +2004,8 @@ def build_functions(cfg):
     put("rollToll", "已被破咒符解除：不收费、不拒绝", rt(2, 0, active=False), {"toll": 0, "rejected": False, "walletAfter": 0}, "破咒符不收费")
     put("rollToll", "钱包 0 的第 1 次投掷：免费，不拒绝", rt(0, 0), {"toll": 0, "rejected": False, "walletAfter": 0}, "首投免费")
 
-    # handCapacity (v113 §2). Base 5; 增加提交 +1, 大量提交 +2, 简化提交 -1; a mimic counts as the card it copies; 窄门 -1;
-    # at least 1; then the expansion items; then min(8) (32 in a debug run).
+    # handCapacity (v113 §2, A07). Base 5; 增加提交 +1, 大量提交 +2, 简化提交 -1; a mimic counts as the card it copies; 窄门 -1;
+    # at least 1 and at most 8 (debug runs included) = beforeItems; then the expansion items; then min(8) (32 in a debug run).
     def hcap(cards, bind=None, stage=(), hand=(), mod="", items=0, debug=False, dead=()):
         controllers = [{"instanceId": f"ctl_{i + 1:02d}", "definitionId": d, "alive": f"ctl_{i + 1:02d}" not in dead}
                        for i, d in enumerate(cards.split())]
@@ -1997,7 +2034,7 @@ def build_functions(cfg):
     put("handCapacity", "缴械抽中复制增加提交的百变模仿：6 格", hcap("C41 C21", mod="B25", hand=["ctl_01"]), cap(6), "缴械抽中模仿")
     put("handCapacity", "缴械抽中被复制的增加提交：模仿也没有它，5 格", hcap("C41 C21", mod="B25", hand=["ctl_02"]), cap(5),
         ("缴械抽中增加提交", "缴械抽中模仿"))
-    put("handCapacity", "百变模仿复制大量提交：5+2+2=9，按上限 8 格", hcap("C41 C22"), cap(9, 8), "上限8")
+    put("handCapacity", "百变模仿复制大量提交：5+2+2=9，Capacity 截在上限 8 格", hcap("C41 C22"), cap(8), "上限8")
     put("handCapacity", "缴械抽中复制大量提交的百变模仿：7 格", hcap("C41 C22", mod="B25", hand=["ctl_01"]), cap(7), "缴械抽中模仿")
     put("handCapacity", "缴械抽中被复制的大量提交：模仿也没有它，5 格", hcap("C41 C22", mod="B25", hand=["ctl_02"]), cap(5),
         ("缴械抽中大量提交", "缴械抽中模仿"))
@@ -2019,7 +2056,8 @@ def build_functions(cfg):
     put("handCapacity", "窄门、大量提交与复制它的百变模仿：5−1+2+2=8 格", hcap("C41 C22", mod="B10"), cap(8), ("窄门叠加", "上限8"))
     put("handCapacity", "增加提交与大量提交：恰好 8 格", hcap("C21 C22"), cap(8), "上限8")
     put("handCapacity", "增加提交、大量提交与扩容符 2 次：8+2=10，按上限 8 格", hcap("C21 C22", items=2), cap(8, 8), "上限8")
-    put("handCapacity", "调试局上限 32：四张大量提交与扩容符 3 次：5+8+3=16 格", hcap("C22 C22 C22 C22", items=3, debug=True), cap(13, 16), "调试上限")
+    put("handCapacity", "调试局上限 32：四张大量提交 5+8=13，Capacity 照样截在常规 8 格（A07），扩容符 3 次再加到 11 格（调试局只有扩容符能超过 8 格）",
+        hcap("C22 C22 C22 C22", items=3, debug=True), cap(8, 11), ("调试上限", "上限8"))
     put("handCapacity", "调试局：五张简化提交与窄门，5−5−1 取最少 1 格，再加扩容符 2 次：3 格", hcap("C09 C09 C09 C09 C09", mod="B10", items=2, debug=True),
         cap(1, 3), "最少1格")
     put("handCapacity", "已销毁的大量提交不算：5 格", hcap("C22", dead=["ctl_01"]), cap(5), "存活筛选")
@@ -2322,6 +2360,41 @@ def v113_effect_counts(cfg, cases, infos):
     return out
 
 
+def c69_tag_problems(cfg, cases, infos):
+    """Every C69 consumer tag has a case, and every tagged case is a new formal (non-debug) case that shows what the tag
+    says: the number of real C69 and how many trigger, a red group of at least minRedGroup (hit / disabled) or of exactly
+    minRedGroup - 1 (miss), the disabled list (only the C69 of a disabled case, empty otherwise), each red member retriggered
+    `retriggers` times per triggering source, and for mimic_hit a C41 directly left of a real C69 (bindings null) whose
+    copy triggers."""
+    p = next(c for c in cfg["controllers"] if c["id"] == "C69")["parameters"]
+    problems = []
+    for tag, (reals, fire, reaches) in C69_CONSUMER_TAGS.items():
+        tagged = [(c, info) for c, info in zip(cases, infos) if tag in c.get("tags", [])]
+        if not tagged:
+            problems.append(f"{tag}: no case")
+        for c, info in tagged:
+            inp, exp = c["input"], c["expected"]
+            order = [x["instanceId"] for x in inp["controllers"]]
+            kind = {x["instanceId"]: x["definitionId"] for x in inp["controllers"]}
+            fired = set(info["triggered"])
+            real = [i for i in order if kind[i] == "C69"]
+            mimics = [i for i in order if kind[i] == "C41"]
+            sources = [e for e in info["triggered"] if info["kinds"][e] == "C69"]
+            red = exp["redCount"]
+            ok = (c["source"] == "new" and not inp["debug"] and len(real) == reals and sum(1 for i in real if i in fired) == fire
+                  and (red >= p["minRedGroup"] if reaches else red == p["minRedGroup"] - 1)
+                  and all(exp["pipRetriggers"][i] == p["retriggers"] * len(sources) for i in exp["redMemberIndices"]))
+            ok = ok and (set(inp["disabledControllerIds"]) == set(real) if tag == "C69:disabled" else not inp["disabledControllerIds"])
+            if tag == "C69:mimic_hit":
+                ok = ok and inp["bindings"] is None and any(
+                    order.index(m) + 1 < len(order) and kind[order[order.index(m) + 1]] == "C69" and m in sources for m in mimics)
+            else:
+                ok = ok and not mimics
+            if not ok:
+                problems.append(f"{tag}: {c['id']} does not show what the tag says")
+    return problems
+
+
 def v112_interaction_problems(cfg, cases, infos):
     """The p1.1.2 scoring effects keep an effective case, a zero / not-triggered case, a same-name stacking and a mimic
     case among the carried p1.1.2 cases (their p1.1.2 tags), re-checked under p1.1.3."""
@@ -2372,6 +2445,7 @@ def coverage(cfg, built):
     problems += [f"modifier effect {code}: no case where it changes the result" for code, row in effects.items() if not row["changesResult"]]
     problems += v112_interaction_problems(cfg, cases, infos)
     problems += v113_interaction_problems(cfg, cases, infos)
+    problems += c69_tag_problems(cfg, cases, infos)
     tags = Counter(t for c in cases for t in c.get("tags", []))
     problems += [f"RULES_DELTA v113 §11 / §2 / §6 item without a scoring case: {t}" for t in SPEC11_SCORING_TAGS if not tags[t]]
     old_tags = Counter(t for c in cases for t in v112_tags_of(c))
@@ -2729,6 +2803,7 @@ def artifacts(cfg, built):
         "v113_effect_coverage": v113_effect_counts(cfg, cases, infos),
         "v113_interactions": {e: {k: [c["id"] for c in cases if f"{e}:{k}" in c.get("tags", [])] for k in V113_INTERACTIONS + ("stack",)} for e in V113_EFFECTS},
         "spec11_scoring_tags": {t: [c["id"] for c in cases if t in c.get("tags", [])] for t in SPEC11_SCORING_TAGS},
+        "c69_consumer_tags": {t: [c["id"] for c in cases if t in c.get("tags", [])] for t in C69_CONSUMER_TAGS},
         "modifier_effect_coverage": table["effects"],
         "v112_coverage_tags_carried": {t: [c["id"] for c in cases if t in v112_tags_of(c)] for t in V112_SPEC9_TAGS},
         "v112_coverage_tags_lost": {t: [e["id"] for e in excluded if t in e["v112Tags"]] for t in V112_LOST_TAGS},
@@ -2755,7 +2830,8 @@ def verify():
     print(f"cases {len(cases)}: " + ", ".join(f"{k} {v}" for k, v in by_source.items()) + f"; excluded inputs {len(built['excluded'])} of {built['seen']}")
     print("functions " + ", ".join(f"{k} {len(v)}" for k, v in built["functions"].items()) + f"; shelf {len(built['shelf'])}; unlock {len(built['unlock'])}")
     print(f"hand-checked cases {sum(1 for c in cases if c['handChecked'])}; coverage ok for {len(SCORING)} scoring cards, "
-          f"{len(V113_EFFECTS)} p1.1.3 card changes, {len(SPEC11_SCORING_TAGS)} section 11 / 2 / 6 items and {len(V112_SPEC9_TAGS)} carried p1.1.2 items")
+          f"{len(V113_EFFECTS)} p1.1.3 card changes, {len(SPEC11_SCORING_TAGS)} section 11 / 2 / 6 items, {len(C69_CONSUMER_TAGS)} C69 consumer tags "
+          f"and {len(V112_SPEC9_TAGS)} carried p1.1.2 items")
     for e in built["shelf"]:
         print(f"shelf cycle {e['input']['cycle']} seed {e['input']['seed']}: {e['expected']['offers']}")
     return cfg, built

@@ -5,13 +5,13 @@
   "derived_from_production_code": false,
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests，tools/balance_sim/*.cs，也没有读取 docs/specs/v113/TEST_CHANGES.md 或这些路径的 git 历史。GoldenScoresV112.json 只取输入，期望值没有读。货架抽法按 RULES_DELTA v111 §9.1、tools/v08_session_vectors.py 与 W3B2_NOTES §5，先用 p1.1.1 配置复现 W3B2 的 8 组输出。",
   "input_sha256": {
-    "tools/v113_golden.py": "b3c0f723a2a6e1aa817964778b8f69952e43e7f715477d1c7ac3d7a90a5be353",
+    "tools/v113_golden.py": "4fe78979aa9c7ba04bff4ae42783b4efc7ed2c35cb377d24485efb91bdf4bcff",
     "DicePrototype/Assets/Game/Data/P0Config.json": "6c4141b9fb35483d4c7f75e96ac847cda55d91b7f273186ecea67bf66517f795",
     "tools/v113_config.py": "dbbd6cb0cc07e10a26414a6be721ad830ddfbec0318281a4932f825e6d39351c",
     "DicePrototype/Assets/Game/Data/GoldenScoresV112.json": "93b76398345bc2642003b381bfb21d042e179b9176bf6bab56183e85382cb8a0",
     "tools/balance_sim/baseline/P0Config.p1.1.1.json": "fa4ee872d04c71643fad0e13bab38047afdac987e60c02838afb8944b2bc58fa",
     "tools/v08_session_vectors.py": "94d67716d356520f12e366999cba0019d827920c664a55fa41a9127b410efd26",
-    "docs/specs/v113/RULES_DELTA.md": "1ee4777b4d419b1e8bb31471024cf22bfc741c7ee8c4dda6504de1e3a7202bd6",
+    "docs/specs/v113/RULES_DELTA.md": "432bc32d047d9564e8c161ea644beed5231d272c37c2b3f3090fae85edc5af59",
     "docs/specs/v113/UPDATE_PROPOSAL.md": "c259ca734844a3fba18e48eca59b30828b4bf91c053ae7694b7d11d07e50ba7e",
     "docs/specs/v112/RULES_DELTA.md": "09231f0601c86f6870a2001f954789a26815d6778334b8bd700dde7f327c6000",
     "docs/specs/v112/UPDATE_PROPOSAL.md": "ab95ab9c7313664abdb66d607fee3553fa7642ae043a0250a7fc2e2d39fb4f80",
@@ -24,10 +24,10 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV113.json",
-  "golden_sha256": "ff46dd9eecde54c7bcd0209ffdc0b33fdc9f1a9082c25f18334b57bb61504ba4",
-  "cases": 2304,
+  "golden_sha256": "4146242f6d34c392b5ddfabc9e3bfe863276fe8125ecfcf00b2bc3dcb6abd765",
+  "cases": 2311,
   "cases_by_source": {
-    "new": 95,
+    "new": 102,
     "GoldenScoresV112.json": 2209
   },
   "carried_inputs": {
@@ -184,8 +184,8 @@
       "description": "V111 样例 L10-P203 的输入按 p1.1.2 重算（原说明按 p1.1.1 写成：旧样例 P203 的输入按 p1.1.1 重算（原说明按旧规则写成：C152 罕见与稀有的控制器不算：不触发））"
     }
   ],
-  "new_cases": 95,
-  "hand_checked_cases": 95,
+  "new_cases": 102,
+  "hand_checked_cases": 102,
   "functions": {
     "windowCandidates": 21,
     "handDisableCandidates": 9,
@@ -243,7 +243,7 @@
   },
   "unlock_vectors": 13,
   "cases_by_modifier": {
-    "(none)": 1851,
+    "(none)": 1857,
     "B02": 1,
     "B05": 25,
     "B06": 8,
@@ -259,7 +259,7 @@
     "B21": 10,
     "B22": 10,
     "B24": 15,
-    "B25": 176,
+    "B25": 177,
     "B26": 11,
     "B27": 1,
     "B28": 9,
@@ -341,13 +341,13 @@
       "changesScore": 32
     },
     "C69": {
-      "cases": 40,
-      "newCases": 8,
+      "cases": 47,
+      "newCases": 15,
       "carriedCases": 32,
-      "triggered": 16,
-      "mimicTriggered": 1,
+      "triggered": 20,
+      "mimicTriggered": 2,
       "triggeredUnderB29": 1,
-      "changesScore": 16
+      "changesScore": 20
     },
     "C103": {
       "cases": 27,
@@ -635,6 +635,29 @@
     ],
     "§6.1例封印n=5": [
       "Z014"
+    ]
+  },
+  "c69_consumer_tags": {
+    "C69:hit": [
+      "Z096"
+    ],
+    "C69:two_hit": [
+      "Z097"
+    ],
+    "C69:three_hit": [
+      "Z098"
+    ],
+    "C69:mimic_hit": [
+      "Z099"
+    ],
+    "C69:disabled": [
+      "Z100"
+    ],
+    "C69:miss": [
+      "Z101"
+    ],
+    "C69:two_miss": [
+      "Z102"
     ]
   },
   "modifier_effect_coverage": {
@@ -1165,7 +1188,8 @@
         "HC-16",
         "HC-30",
         "HC-31",
-        "HC-32"
+        "HC-32",
+        "HC-33"
       ],
       "调试上限": [
         "HC-33"
@@ -1696,9 +1720,9 @@
       "mimic": 2
     },
     "C41": {
-      "cases": 406,
-      "new_cases": 14,
-      "hit": 375,
+      "cases": 407,
+      "new_cases": 15,
+      "hit": 376,
       "miss": 31,
       "disabled": 7,
       "duplicate": 3,
@@ -1939,13 +1963,13 @@
       "mimic": 4
     },
     "C69": {
-      "cases": 40,
-      "new_cases": 8,
-      "hit": 16,
-      "miss": 23,
-      "disabled": 1,
-      "duplicate": 0,
-      "mimic": 1
+      "cases": 47,
+      "new_cases": 15,
+      "hit": 20,
+      "miss": 25,
+      "disabled": 2,
+      "duplicate": 2,
+      "mimic": 2
     },
     "C70": {
       "cases": 20,
@@ -2535,7 +2559,7 @@
   },
   "open_readings": {
     "W4-01": "旧输入（GoldenScoresV112.json 的全部 2,219 份）凡含已退役卡 C78、C79 的一律剔除并逐条列出；其余原样保留、按 p1.1.3 重算，不改写。p1.1.3 正式局不会产生的快照（例如缴械抽中加减格卡时冻结的仍是入关容量、同时持有两张同名唯一卡）照常计分，原因写在 derivedFrom.notes。旧样例的覆盖标签放在 derivedFrom.v112Tags，覆盖检查继续要求 p1.1.2 的全部标签。",
-    "W4-02": "§2 “读格数的地方（锁定上限、计分快照、有也不交、少数派、66大顺、压轴好戏、宁缺毋滥之外的一切）一律读这个按手的值”读作“这些地方以及其余一切都读按手的值”。按字面“……之外的一切”会把锁定上限和计分快照排除在外，与 §2 的目的相反。p1.1.3 的压轴好戏（§6.3 去掉占满条件）与宁缺毋滥（§6.1 读永久骰数）已不读格数。",
+    "W4-02": "§2 “读格数的地方（锁定上限、计分快照、有也不交、少数派、66大顺、压轴好戏、宁缺毋滥之外的一切）一律读这个按手的值”读作“这些地方以及其余一切都读按手的值”。按字面“……之外的一切”会把锁定上限和计分快照排除在外，与 §2 的目的相反。p1.1.3 的压轴好戏（§6.3 去掉占满条件）与宁缺毋滥（§6.1 读永久骰数）已不读格数。已由 RULES_DELTA §12 A08 采纳（§2 正文已改）。",
     "W4-03": "正式局的容量检查：冻结的 capacity ≥ min(上限, Capacity(本手))，多出的只能来自扩容符（快照里没有 itemCapacityBonus）。p1.1.2 生成器在有加减格卡时要求“恰好相等”，忽略了扩容符，本版改为不等式。",
     "W4-04": "回旋镖的 n 里，表里如一按“有效来源数 × 未封印的提交骰数”计，不看这颗骰实际加了多少：没有六面数据的合成骰（加 0）、釜底抽薪把对面点数 1 减半为 0 时都照算 1 次（A04 原文）。",
     "W4-05": "一条龙“组成顺子的骰子”取有效点数的最长连续段（长度 ≥ 顺子要求，含简单顺子放宽）。点数只有 1–6，长度 ≥ 4 的连续段最多一段，“多段时取最长、再取点数最大”在现行规则下不会发生。段内每个点数取提交顺序最左的一颗；被封印的顺子骰照记再计次数（步骤 6），但不进回旋镖的 n。",
@@ -2543,12 +2567,13 @@
     "W4-07": "压轴好戏去掉占满条件后总是触发（ALWAYS），只交一颗时最后一颗也是第一颗。配置的 requireFullCapacity=false 由配置检查钉住；计分器按规格不读格数。",
     "W4-08": "留白、控制欲的乘法部分每个触发来源各记一条因子 (5/4)^e、(21/20)^k，e、k 与加成部分相同。留白只在 e > 0 时触发（v111 W4-04 的口径），e = 0 时加成与因子都没有；控制欲 k ≥ 1，总是触发。",
     "W4-09": "宁缺毋滥的 P 是冻结的 permanentDiceCount（临时骰不算）。P = 0（没有永久骰）在正式局里不会提交，样例只用 1–8 颗。",
-    "W4-10": "altarGrowth 输入被卖卡编号与附魔，附魔不影响结果（不含附魔加价）。卖祭坛本身记 0（“卖掉祭坛本身不增加”；祭坛是唯一卡，正式局里卖掉后没有别的祭坛承接）。“每家店第一次”“卖出前后都持有”“不含自毁、被摧毁、替换骰子”属于会话，不在纯函数里。",
-    "W4-11": "specialDiePipRanks 只输出排名（次数降序、点数降序，没出现的点数不排名）。“没有永久骰时排名只有 6”来自 W4 交接包，RULES_DELTA §7 正文没有写；同点类骰子多于排名个数（例如全部骰面同一点数时的第 2 颗）怎么取点数，§7 没有规定，函数不处理。",
-    "W4-12": "handUpgradeLegal 按 §3：颜色等级 < 12；牌型等级 < 该牌型 maxLevel 且永久骰数 ≥ requirePermanentDice。散点不可升级（v111 §3.1），作为非法输入；调试上限不建模。§10 升级行的“永久骰数不够……仍可购买”读作 requirePermanentDice 已满足、但永久骰少于 minSubmittedDice 的牌型（例如 4 颗永久骰时的顺子），只是显示提示，不改变 §3 的合法性。",
+    "W4-10": "altarGrowth 输入被卖卡编号与附魔，附魔不影响结果（不含附魔加价）。卖祭坛本身记 0（“卖掉祭坛本身不增加”；祭坛是唯一卡，正式局里卖掉后没有别的祭坛承接）。“每家店第一次”“卖出前后都持有”“不含自毁、被摧毁、替换骰子”属于会话，不在纯函数里。已由 RULES_DELTA §12 A10 采纳（卖祭坛本身成长 0，也不用掉本店那一次）。",
+    "W4-11": "specialDiePipRanks 只输出排名（次数降序、点数降序，没出现的点数不排名；没有永久骰时排名只有 6）。已由 RULES_DELTA §12 A09 采纳并写进 §7；A09 另定“排名不足时取最后一名”，那是生成特制骰子（会话层）时的取法，函数只输出排名，不受影响。",
+    "W4-12": "handUpgradeLegal 按 §3：颜色等级 < 12；牌型等级 < 该牌型 maxLevel 且永久骰数 ≥ requirePermanentDice。散点不可升级（v111 §3.1），作为非法输入；调试上限不建模。§10 升级行的“永久骰数不够……仍可购买”读作 requirePermanentDice 已满足、但永久骰少于 minSubmittedDice 的牌型（例如 4 颗永久骰时的顺子），只是显示提示，不改变 §3 的合法性。已由 RULES_DELTA §12 A11 采纳。",
     "W4-13": "唯一卡（shop.uniqueControllerIds）同名两张在正式局里不会同时持有（v111 §9.3）：旧输入照常计分并写 notes；新样例里为覆盖“同名两个来源”而持有两张的，一律标 debug = true（v111 §9.3“调试样例可保有重复以测来源”）。",
     "W4-14": "货架：卡牌按编号字符串 Ordinal 排序（与 tools/v08_session_vectors.py、W3B2 §5 相同，不是配置里的数字顺序）；第一家商店的货架卡是商店流的头几票；开局不持有卡牌，唯一卡过滤为空；第 3 周期的向量与 W3B2 一样从同一种子的新流开始。抽法先复现 W3B2 §5 的 8 组输出再用于 p1.1.3：W3B2 是在 p1.1.1 校准把 C53 从罕见 4 上调为稀有 7 之前跑的，所以自检用冻结的 p1.1.1 配置并把 C53 还原为罕见 4 金、权重 4，8 组逐字相同。",
-    "W4-15": "纯函数、货架与钥匙串模型的字段名、拒绝条件都是本文件自定的（见 fieldNotes）。handCapacity 的本手失效名单只在减益带 DisableRandomPerHand 时可以非空，元素数 ≤ amount；绑定显式给出（每个存活的百变模仿一个目标或 null），目标已不存活或失效时模仿没有技能。",
+    "W4-15": "纯函数、货架与钥匙串模型的字段名、拒绝条件都是本文件自定的（见 fieldNotes）。handCapacity 的本手失效名单只在减益带 DisableRandomPerHand 时可以非空，元素数 ≤ amount；绑定显式给出（每个存活的百变模仿一个目标或 null），目标已不存活或失效时模仿没有技能。beforeItems 是 Capacity(…)：最少 1 格、最多常规 8 格，调试局也截在 8 格；capacity = min(本局上限, beforeItems + 扩容符次数)（RULES_DELTA §12 A07 裁定，原先读作 Capacity 不截上限）。",
+    "W4-19": "Capacity 截在 8 格时，窄门的 −1 与卡牌加减格一起先求和再截（min(8, max(1, 5 + 卡牌 + 窄门))，与 p1.1.2 参考实现相同），不是先把卡牌之和截到 8 再减 1。两种读法只在卡牌之和超过 8 格且有窄门时不同（HC-30：百变模仿复制大量提交 + 窄门，本读法 8 格，另一读法 7 格）。A07 的“卡牌加减格之和”没说窄门在截断之前还是之后。",
     "W4-16": "交接包列出的纯函数是窗口候选、手失效候选、stageScoreAfter、rollToll；钥匙串（unlock）规则在 p1.1.3 没有变化，样例照旧保留在 unlock 段，没有用到时可以忽略。",
     "W4-17": "p1.1.2 的读法（docs/specs/v112/W4_OPEN_READINGS.md W4-01–W4-14）与 p1.1.1 的读法对未改动的部分继续适用；v112 W4-08“缴械时提交栏容量按入关时”被 v113 §2 取代。",
     "W4-18": "方案与规格不一致处按 RULES_DELTA 与“用户决定”：全局回响（方案 §3.2）不做（U3）；宁缺毋滥按 U2（×2 起、每少 1 颗永久骰 +1、最多 ×5），不是方案的“每空 1 格 ×1.5”；回旋镖按 U3 只有“每次重复计分 ×1.1”，没有首末再计；灌铅按 U4 保持稀有、价格 6；稀有卡 31 张（方案写 30 张时灌铅还在降级名单里）。"

@@ -176,6 +176,18 @@ class V113GoldenTests(unittest.TestCase):
         built = dict(self.built, functions=dict(self.functions, handCapacity=[e for e in self.functions["handCapacity"] if "上限8" not in e["tags"]]))
         _, problems = golden.coverage(self.cfg, built)
         self.assertIn("handCapacity: no vector for 上限8", problems)
+        built = dict(self.built, cases=[dict(c, tags=[t for t in c.get("tags", []) if t != "C69:two_hit"]) for c in self.cases])
+        _, problems = golden.coverage(self.cfg, built)
+        self.assertIn("C69:two_hit: no case", problems)
+        # A tag on a case that does not show it: the disabled case (red group 3) is not a miss, the miss case is not a hit.
+        retag = {"C69:disabled": "C69:miss", "C69:miss": "C69:hit"}
+        built = dict(self.built, cases=[dict(c, tags=[retag.get(t, t) for t in c.get("tags", [])]) for c in self.cases])
+        _, problems = golden.coverage(self.cfg, built)
+        disabled_id = next(c["id"] for c in self.cases if "C69:disabled" in c.get("tags", []))
+        miss_id = next(c["id"] for c in self.cases if "C69:miss" in c.get("tags", []))
+        self.assertIn(f"C69:miss: {disabled_id} does not show what the tag says", problems)
+        self.assertIn(f"C69:hit: {miss_id} does not show what the tag says", problems)
+        self.assertIn("C69:disabled: no case", problems)
         built = dict(self.built, shelf=self.shelf[:7])
         _, problems = golden.coverage(self.cfg, built)
         self.assertTrue(any(p.startswith("shelf vectors") for p in problems))
@@ -300,7 +312,7 @@ class V113GoldenTests(unittest.TestCase):
         self.assertEqual(4, cap("缴械抽中复制简化提交的百变模仿"))
         self.assertEqual(6, cap("扩容符 1 次后缴械抽中大量提交"))
         self.assertEqual(5, cap("窄门与增加提交"))
-        self.assertEqual({"beforeItems": 9, "capacity": 8}, self.vector("handCapacity", "百变模仿复制大量提交")["expected"])
+        self.assertEqual({"beforeItems": 8, "capacity": 8}, self.vector("handCapacity", "百变模仿复制大量提交")["expected"])
         self.assertEqual({"beforeItems": 1, "capacity": 3}, self.vector("handCapacity", "调试局：五张简化提交与窄门")["expected"])
         # The frozen capacity is the one 有也不交 and 66大顺 read: 4 dice in 5 slots -> +15; 5 dice filling 5 slots with a 6 -> +24.
         self.expect("缴械抽中大量提交：本手 5 格", score="60", baseTotal="30")
@@ -308,6 +320,45 @@ class V113GoldenTests(unittest.TestCase):
         self.expect("缴械抽中大量提交时交满 5 格", pipContributions=[3, 3, 5, 4, 30], score="90")
         self.expect("缴械抽中简化提交：本手 5 格", multiplierFactors=[], score="102")
         self.assertEqual(5, self.case("缴械抽中简化提交：本手 5 格")["input"]["capacity"])
+
+    def test_a07_capacity_stops_at_8_in_every_run(self):
+        # A07: Capacity (base 5 +/- capacity cards, mimics, 窄门, at least 1) stops at the ordinary 8 in debug runs too; the outer
+        # min(run cap, Capacity + itemCapacityBonus) uses the run's cap, so in a debug run only 扩容符 goes past 8.
+        by_id = {e["id"]: e for e in self.functions["handCapacity"]}
+        self.assertEqual({"beforeItems": 8, "capacity": 8}, by_id["HC-16"]["expected"])     # 百变模仿复制大量提交 5+2+2=9
+        self.assertEqual({"beforeItems": 8, "capacity": 11}, by_id["HC-33"]["expected"])    # debug: 4 x 大量提交 13 -> 8, + 3 items
+        self.assertFalse(by_id["HC-16"]["input"]["debug"])
+        self.assertTrue(by_id["HC-33"]["input"]["debug"])
+        self.assertEqual(3, by_id["HC-33"]["input"]["itemCapacityBonus"])
+
+        def hc(cards, items=0, debug=False, mod=""):
+            controllers = [{"instanceId": f"c{k}", "definitionId": d, "alive": True} for k, d in enumerate(cards.split())]
+            bindings = {c["instanceId"]: (controllers[k + 1]["instanceId"] if k + 1 < len(controllers) else None)
+                        for k, c in enumerate(controllers) if c["definitionId"] == "C41"}
+            got = golden.hand_capacity(self.cfg, controllers, bindings, [], [], mod, items, debug)
+            return got["beforeItems"], got["capacity"]
+
+        self.assertEqual((8, 8), hc("C22 C22 C22 C22", debug=True))           # 13 -> 8, no item: a debug run stays at 8
+        self.assertEqual((8, 11), hc("C22 C22 C22 C22", items=3, debug=True))
+        self.assertEqual((7, 10), hc("C22", items=3, debug=True))             # the debug outer cap lets items pass 8
+        self.assertEqual((7, 8), hc("C22", items=3))                          # the ordinary outer cap does not
+        self.assertEqual((8, 8), hc("C41 C22", items=2))
+        self.assertEqual((8, 8), hc("C41 C22", mod="B10"))                    # W4-19: 5 - 1 + 2 + 2 = 8, 窄门 summed before the clamp
+        self.assertTrue(all(1 <= e["expected"]["beforeItems"] <= 8 for e in self.functions["handCapacity"]))
+        # The hand-checked capacityBeforeItems of the scoring cases follow the same definition (at most 8).
+        checked = [c for c in self.cases if c.get("handChecks", {}).get("capacityBeforeItems") is not None]
+        self.assertTrue(checked)
+        self.assertTrue(all(1 <= c["handChecks"]["capacityBeforeItems"] <= 8 for c in checked))
+        self.assertEqual([8, 8], [c["handChecks"]["capacityBeforeItems"] for c in checked if "按手容量:上限8" in c["tags"]])
+        # The reading A07 replaced (Capacity not clamped) is caught by the hand-written vectors.
+        def unclamped(cfg, sources, fx, amount):
+            par = {c["id"]: c["parameters"] for c in cfg["controllers"]}
+            delta = sum(par[s["ability"]]["capacityDelta"] for s in sources if s["ability"] in golden.CAPACITY_CARDS)
+            return max(1, cfg["initialSubmitCapacity"] + delta + (amount if "CapacityDelta" in fx else 0))
+
+        with patch.object(golden, "capacity_core", unclamped):
+            with self.assertRaisesRegex(ValueError, "HC-16 .*hand-computed beforeItems=8"):
+                golden.build_functions(self.cfg)
 
     # ---- RULES_DELTA v113 §3: upgrade legality ----
 
@@ -396,6 +447,45 @@ class V113GoldenTests(unittest.TestCase):
         self.assertEqual([("C103", Fraction(3))], self.factors(self.expect("精兵简政 4 颗永久骰", score="90")))
         self.assertEqual([("C103", Fraction(5))], self.factors(self.expect("精兵简政 3 颗永久骰", score="137")))
         self.expect("精兵简政 5 颗永久骰不触发", triggeredSourceIds=[], score="34")
+
+    def test_c69_consumer_tags(self):
+        # §6.3: from a red group of 3, each member retriggers 2 times per triggering source. One case per consumer tag,
+        # hand-computed as B x H x R (no colour add, no factor): (tag, score, B, hand x100, red x100, triggered, disabled).
+        want = {
+            "C69:hit": ("376", 5 * 3 * 3 + 2, 400, 200, ["ctl_01"], []),                               # 5r 5r 5r 2b, trips
+            "C69:two_hit": ("744", 6 * 5 * 3 + 1 + 2, 400, 200, ["ctl_01", "ctl_02"], []),              # 6r 6r 6r 1b 2b
+            "C69:three_hit": ("1464", 2 * 7 * 4 + 5, 800, 300, ["ctl_01", "ctl_02", "ctl_03"], []),     # 2r x4 5b, quads
+            "C69:mimic_hit": ("448", 3 * 5 * 3 + 5 + 6, 400, 200, ["ctl_01", "ctl_02"], []),            # C41 left of C69
+            "C69:disabled": ("160", 4 * 3 + 2 + 6, 400, 200, [], ["ctl_01"]),                          # 缴械 drew the C69
+            "C69:miss": ("69", 6 + 6 + 3 + 3 + 5, 300, 100, [], []),                                   # red group 2, two pair
+            "C69:two_miss": ("38", 3 + 3 + 6 + 2 + 5, 200, 100, [], []),                               # red group 2, pair
+        }
+        self.assertEqual(set(golden.C69_CONSUMER_TAGS), set(want))
+        for tag, (score, base, hand, red, fired, disabled) in want.items():
+            found = [c for c in self.cases if tag in c.get("tags", [])]
+            self.assertEqual(1, len(found), tag)
+            c = found[0]
+            self.assertEqual("new", c["source"], tag)
+            self.assertTrue(c["id"] >= "Z096" and c["handChecked"], tag)
+            self.assertFalse(c["input"]["debug"], tag)
+            self.assertEqual(score, str(golden.final_score(base, hand, red, 0)[0]), tag)
+            self.assertEqual((score, str(base), hand, red, fired), (c["expected"]["score"], c["expected"]["baseTotal"], c["expected"]["totalHandMult100"],
+                                                                     c["expected"]["redMult100"], c["expected"]["triggeredSourceIds"]), tag)
+            self.assertEqual(disabled, c["input"]["disabledControllerIds"], tag)
+            reals = [x for x in c["input"]["controllers"] if x["definitionId"] == "C69"]
+            self.assertEqual(golden.C69_CONSUMER_TAGS[tag][0], len(reals), tag)
+            per_member = 2 * len(fired)
+            self.assertEqual([per_member] * len(c["expected"]["redMemberIndices"]),
+                             [c["expected"]["pipRetriggers"][i] for i in c["expected"]["redMemberIndices"]], tag)
+        mimic = next(c for c in self.cases if "C69:mimic_hit" in c.get("tags", []))
+        self.assertIsNone(mimic["input"]["bindings"])
+        self.assertEqual(["C41", "C69"], [x["definitionId"] for x in mimic["input"]["controllers"]])
+        self.assertEqual([], golden.c69_tag_problems(self.cfg, self.cases, self.built["infos"]))
+        # The carried p1.1.2 inputs with two or more C69 sources all have a red group below 3: none of them triggers C69.
+        for c, info in zip(self.cases, self.built["infos"]):
+            if c["source"] != "new" and sum(1 for _, a in info["sources"] if a == "C69") >= 2:
+                self.assertLess(c["expected"]["redCount"], 3, c["id"])
+                self.assertFalse([e for e in info["triggered"] if info["kinds"][e] == "C69"], c["id"])
 
     # ---- RULES_DELTA v113 §7: the pip ranking of the special dice ----
 
