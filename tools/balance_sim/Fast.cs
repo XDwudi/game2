@@ -128,7 +128,7 @@ public sealed class StageCtx
 
 public sealed class Params
 {
-    public const int N = 157;
+    public const int N = 159; // p1.1.3: C157 and C158
     public readonly GameConfig cfg;
     public readonly int[] hBase = new int[13], hInc = new int[13], hPri = new int[13];
     public readonly string[] hId = new string[13];
@@ -156,10 +156,15 @@ public sealed class Params
     public readonly int p63add, p64idx, p64r, p65r, p66r, p67r, p68r, p69r, p70add, p71pip, p72mul, p75max, p76add, p80sum, p80add, p82mask, p86mask, p84add, p84min, p85add, p85min, p87min, p88min, p91min, p92add, p93mult, p103max, p103strictMax;
     public readonly double p71step, p87step, p89step, p103strict, p103loose;
     // p1.0.0
-    public readonly int p104min, p106min, p107add, p108idx, p108add, p109r, p109min, p127min, p135add, p137add, p138cost, p139gold, p139add, p141init, p141decay, p142add, p143r, p143req, p147add, p148add, p149req, p150add, p151add, p152add, p153ord, redCap;
+    public readonly int p104min, p106min, p107add, p108idx, p108add, p109r, p109min, p127min, p135add, p137add, p138cost, p139gold, p139add, p141init, p141decay, p143r, p143req, p147add, p148add, p149req, p150add, p151add, p152add, p153ord, redCap;
     // p1.1.1
     public readonly int p155fours, p155ones, p156div;
     public readonly double p155mult, p155strong;
+    // p1.1.3 (docs/specs/v113/RULES_DELTA.md 6): C142's straight retriggers, C69's red-group gate, C65 without a full bar,
+    // the multiplying halves of C47 and C151, C157 and C158.
+    public readonly int p142r, p69min, p157base, p157per, p157max, initialDice;
+    public readonly bool p65full;
+    public readonly double p47mult, p151mult, p158echo;
     /// <summary>isCommon[a]: controller Ca has the rarity that C152 counts.</summary>
     public readonly bool[] isCommon = new bool[N];
     readonly Dictionary<string, ModFx> fx = new Dictionary<string, ModFx>(StringComparer.Ordinal);
@@ -177,7 +182,7 @@ public sealed class Params
         Func<int, ControllerParameters> p = id => c.Controller(Cid(id)).parameters;
         // Fixed factors and fixed bonuses straight from the configuration, exactly as ScoreCalculator's default
         // branches read them. The cards with their own formula are listed here and handled one by one in Score.
-        var ownFactor = new HashSet<int> { 49, 53, 71, 87, 89, 103, 155 }; var ownBonus = new HashSet<int> { 19, 47, 49, 63, 137, 139, 141, 147, 148, 150, 151, 152 };
+        var ownFactor = new HashSet<int> { 47, 49, 53, 71, 87, 89, 103, 151, 155, 157, 158 }; var ownBonus = new HashSet<int> { 19, 47, 49, 63, 137, 139, 141, 147, 148, 150, 151, 152 };
         var fm = new List<int>(); var fa = new List<int>();
         foreach (var d in c.controllers)
         {
@@ -214,11 +219,16 @@ public sealed class Params
         // p1.0.0
         p104min = p(104).minDice; p106min = p(106).minDice; p107add = p(107).perDieAdd; p108idx = p(108).index; p108add = p(108).baseAddPerPip; p109r = p(109).retriggers; p109min = p(109).minDice;
         p127min = p(127).minDice; p135add = p(135).baseAddPerItem; p137add = p(137).additivePerMatch100; p138cost = p(138).goldCost;
-        p139gold = p(139).goldPerStep; p139add = p(139).additivePerGoldStep100; p141init = p(141).initialAdditive100; p141decay = p(141).decayPerClear100; p142add = p(142).handMultAdd100;
+        p139gold = p(139).goldPerStep; p139add = p(139).additivePerGoldStep100; p141init = p(141).initialAdditive100; p141decay = p(141).decayPerClear100;
         p143r = p(143).retriggers; p143req = p(143).requiredDice; p147add = p(147).additivePerPoolDie100; p148add = p(148).additivePerUnusedRoll100; p149req = p(149).requiredDice;
         p150add = p(150).additivePerPreviousSubmit100; p151add = p(151).additivePerEmptyOrdinarySlot100; p152add = p(152).additivePerCommon100; p153ord = p(153).submissionOrdinal;
         // p1.1.1
         p155fours = p(155).minFours; p155ones = p(155).minOnes; p155mult = p(155).scoreMultiplier100 / 100.0; p155strong = p(155).enhancedScoreMultiplier100 / 100.0; p156div = p(156).targetDivisor;
+        // p1.1.3
+        p142r = p(142).retriggers; p69min = p(69).minRedGroup; p65full = p(65).requireFullCapacity;
+        p47mult = p(47).multiplierPerController100 / 100.0; p151mult = p(151).multiplierPerEmptyOrdinarySlot100 / 100.0;
+        p157base = p(157).scoreMultiplier100; p157per = p(157).perMissingDie100; p157max = p(157).maxScoreMultiplier100; initialDice = c.initialDiceCount;
+        p158echo = p(158).echoMultiplier100 / 100.0;
         foreach (var d in c.controllers) isCommon[int.Parse(d.id.Substring(1))] = d.rarity == p(152).rarity;
         foreach (var m in c.bossModifiers) fx[m.id] = ModFx.Of(m);
     }
@@ -518,11 +528,11 @@ public sealed class Build
                 case 44: hit = wallet > 0; break;
                 // p0.9.0
                 case 54: case 55: case 56: case 57: case 58: case 59: case 60: case 61: case 62: case 63: case 64: case 94: case 100: case 101: hit = true; break;
-                case 65: hit = n == capacity; break;
+                case 65: hit = !P.p65full || n == capacity; break; // p1.1.3: no full bar needed
                 case 66: hit = any66; break;
                 case 67: hit = any67; break;
                 case 68: case 102: hit = subsLeft == 1; break;
-                case 69: hit = subRed > 0; break;
+                case 69: hit = subRed > 0 && redCount >= P.p69min; break; // p1.1.3: red group of minRedGroup or more
                 case 70: case 72: hit = h.poolN > 0; break;
                 case 71: hit = h.poolHot > 0; break;
                 case 73: hit = subRed > 0 && h.poolRed > 0; break;
@@ -574,6 +584,8 @@ public sealed class Build
                 // p1.1.1
                 case 155: hit = c[4] >= P.p155fours; break;
                 case 156: hit = stageScore * P.p156div < stageTarget; break;
+                // p1.1.3
+                case 157: case 158: hit = true; break;
                 default: hit = false; break;
             }
             if (hit) { hits.Set(a); on[a] = true; }
@@ -587,7 +599,7 @@ public sealed class Build
             if (hit) lastSourceHits |= 1UL << i;
         }
         // 8. Hand multiplier: adds, floor of x1, then NoRepeatHand and HandHalf.
-        int handAdd = (on[84] ? cnt[84] * P.p84add : 0) + (on[85] ? cnt[85] * P.p85add : 0) + (on[142] ? cnt[142] * P.p142add : 0);
+        int handAdd = (on[84] ? cnt[84] * P.p84add : 0) + (on[85] ? cnt[85] * P.p85add : 0); // p1.1.3: C142 multiplies instead
         int hand = Math.Max(100, group + straight + handAdd);
         if (fx.noRepeat && primary >= 0 && (usedHands >> primary & 1) != 0) hand = 100;
         if (fx.handHalf) hand = Math.Max(100, hand / 2);
@@ -597,14 +609,26 @@ public sealed class Build
         int hd2 = fx.baseHalf ? 2 : 1;
         int a10 = cnt[10] * (P.p10add / hd2), a13 = cnt[13] * (P.p13add / hd2), a17 = cnt[17] * (P.p17add / hd2), a20 = cnt[20] * (P.p20add / hd2), a39 = cnt[39] * (P.p39add / hd2);
         int a92 = cnt[92] * (P.p92add / hd2), k93 = cnt[93], k94 = cnt[94], a107 = cnt[107] * (P.p107add / hd2);
-        int r64 = cnt[64] * P.p64r, r65 = on[65] ? cnt[65] * P.p65r : 0, r66 = cnt[66] * P.p66r, r67 = cnt[67] * P.p67r, r68 = on[68] ? cnt[68] * P.p68r : 0, r69 = cnt[69] * P.p69r;
+        int r64 = cnt[64] * P.p64r, r65 = on[65] ? cnt[65] * P.p65r : 0, r66 = cnt[66] * P.p66r, r67 = cnt[67] * P.p67r, r68 = on[68] ? cnt[68] * P.p68r : 0, r69 = on[69] ? cnt[69] * P.p69r : 0;
         int r109 = on[109] ? cnt[109] * P.p109r : 0, r143 = cnt[143] * P.p143r, mid = (n - 1) / 2;
+        // p1.1.3 (RULES_DELTA 6.2): C142 retriggers the leftmost die of each pip of the straight's run (the longest run of
+        // at least reqLen distinct pips, the higher one on a tie).
+        int r142 = on[142] ? cnt[142] * P.p142r : 0, runLo = 0, runHi = -1;
+        if (r142 != 0)
+        {
+            int bestLen = 0, len = 0;
+            for (int v = 1; v <= 8; v++) { len = c[v] > 0 ? len + 1 : 0; if (len >= reqLen && len >= bestLen) { bestLen = len; runHi = v; runLo = v - len + 1; } }
+        }
+        int seen142 = 0;
+        // p1.1.3 (RULES_DELTA 6.1): C158 counts every retrigger of an unsealed die and each C94 source per unsealed die.
+        int repeated = 0, per94 = on[94] ? cnt[94] : 0;
         bool valueSeal = fx.valueSeal; int highest = -1;
         if (fx.sealHighest) { highest = 0; for (int i = 1; i < n; i++) if (pip[i] > pip[highest]) highest = i; }
         double sum = 0;
         for (int i = 0; i < n; i++)
         {
             int v = pip[i]; double x;
+            bool sealedDie = (valueSeal && ((fx.sealOdd && (v & 1) == 1) || (fx.sealHigh && v >= 4) || (fx.sealRed && red[i]))) || i == highest || (fx.posSeal && fx.sealAlt && (i & 1) == 0);
             if ((valueSeal && ((fx.sealOdd && (v & 1) == 1) || (fx.sealHigh && v >= 4) || (fx.sealRed && red[i]))) || i == highest) x = 0;
             else
             {
@@ -622,9 +646,11 @@ public sealed class Build
             if (P.p66[v]) rt += r66; if (P.p67[v]) rt += r67;
             if (r69 != 0 && red[i] && (merge || (map && v == P.p24from ? P.p24to : v) == redKey)) rt += r69;
             if (r143 != 0 && c[v] == P.p143req) rt += r143;
+            if (r142 != 0 && v >= runLo && v <= runHi && (seen142 >> v & 1) == 0) { seen142 |= 1 << v; rt += r142; }
             contrib[i] = x; full[i] = x * (1 + rt);
             if (fx.posSeal && fx.sealAlt && (i & 1) == 0) continue;
             if (i == P.p64idx) rt += r64; if (i == n - 1) rt += r65; if (i == mid) rt += r109;
+            if (!sealedDie) repeated += rt + per94;
             sum += x * (1 + rt);
         }
         // 7. Base: pips, unused rolls, whole-hand adds and base enchants (none of the adds under PipsOnly).
@@ -704,6 +730,11 @@ public sealed class Build
         if (on[89]) X *= PowI(hf(PowI(P.p89step, goldN)), cnt[89]);
         if (on[103]) X *= PowI(hf(permDice <= P.p103strictMax ? P.p103strict : P.p103loose), cnt[103]);
         if (on[155]) X *= PowI(hf(c[1] >= P.p155ones ? P.p155strong : P.p155mult), cnt[155]);
+        // p1.1.3 (RULES_DELTA 6.1, 6.2): each power is one factor, halved once under MultiplierHalf.
+        if (on[47]) X *= PowI(hf(PowI(P.p47mult, alive)), cnt[47]);
+        if (on[151]) X *= PowI(hf(PowI(P.p151mult, emptySlots)), cnt[151]);
+        if (on[157]) X *= PowI(hf(Math.Min(P.p157max, P.p157base + P.p157per * Math.Max(0, P.initialDice - permDice)) / 100.0), cnt[157]);
+        if (on[158] && repeated > 0) X *= PowI(hf(PowI(P.p158echo, repeated)), cnt[158]);
         X *= itemMult;
         if ((fx.firstHalf && ordinal == 0) || (fx.laterHalf && ordinal >= 1)) X *= 0.5;
         return baseTotal * hand * redMult * (100 + A) * X / 1e6;
@@ -865,7 +896,7 @@ public sealed class Planner
     /// least valuable ones on the sealed slots (B05 first slot, B38 slots 1/3/5/7). False when no slot differs.</summary>
     bool SlotOrder(int n)
     {
-        var fx = b.fx; int r64 = b.cnt[64] * P.p64r, r65 = n == K ? b.cnt[65] * P.p65r : 0, r109 = b.cnt[109] > 0 && (n & 1) == 1 && n >= P.p109min ? b.cnt[109] * P.p109r : 0;
+        var fx = b.fx; int r64 = b.cnt[64] * P.p64r, r65 = !P.p65full || n == K ? b.cnt[65] * P.p65r : 0, r109 = b.cnt[109] > 0 && (n & 1) == 1 && n >= P.p109min ? b.cnt[109] * P.p109r : 0;
         if (r64 == 0 && r65 == 0 && r109 == 0 && !fx.posSeal) return false;
         bool seals = fx.posSeal;
         for (int i = 0; i < n; i++)

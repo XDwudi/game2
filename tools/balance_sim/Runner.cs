@@ -602,7 +602,7 @@ public sealed class Runner
         var rules = StageRules.For(cfg, mod, ControllerRules.DisabledBy(entering, cfg, mod));
         int cap = ControllerRules.Capacity(entering, cfg, false, null, rules), rolls = ControllerRules.RollBudget(entering, cfg, 0, null, rules), subs = ControllerRules.SubmissionBudget(entering, cfg, null, rules);
         bool sameDisabled = new HashSet<string>(rules.disabledIds).SetEquals(quoted.disabled);
-        if (s.controllers.Any(c => c.definitionId == "C100")) return;   // altars change the entering set; not modelled here
+        // p1.1.3: altars no longer change the entering set, so every row is checked.
         if ((cap != quoted.capacity || rolls != quoted.rolls || subs != quoted.submissions || !sameDisabled) && log.quoteMismatch++ == 0)
             log.firstQuoteMismatch = $"stage {s.stage.stageIndex + 1} modifier {s.stage.modifierId}: session quotes capacity/rolls/submissions {quoted.capacity}/{quoted.rolls}/{quoted.submissions} disabled [{string.Join(",", quoted.disabled)}], rules give {cap}/{rolls}/{subs} [{string.Join(",", rules.disabledIds)}]";
     }
@@ -887,7 +887,7 @@ public sealed class Runner
     ///   C61 levels gained per shop C62 rolls per hand x S           C51 share of shops with a sale (at most 1)
     ///   C125 share of cleared stages that beat the run's highest hand
     ///   C129 boss stages in the horizon / horizon                   C132 pressure stages x acceptance / horizon
-    ///   C134 item uses per stage (a key ring use counts)            C100 0 (the bot never feeds it)
+    ///   C134 item uses per stage (a key ring use counts)            C100 4.5 gold x share of shops with a sale (p1.1.3)
     ///   C54: N = horizon x S submissions of g := p (g + event) + (1 - p) g / 2, p = share of hands repeating the
     ///        previous primary hand (a different hand halves the grown part instead of clearing it).</summary>
     double ProjectedGrowth(string id, double g, int nextIndex, double horizon)
@@ -902,6 +902,9 @@ public sealed class Runner
                     return g;
                 }
             case "C51": rate = step * Math.Min(1, hab.sells); break;
+            // p1.1.3 (RULES_DELTA 6.2): the altar grows by the sold card's base price x step on the first sale of a shop;
+            // a shop follows roughly every stage, and the bot's sales are mostly 4-5 gold cards.
+            case "C100": rate = step * 4.5 * Math.Min(1, hab.sells); break;
             case "C55": rate = step * hab.subs; break;
             case "C56": rate = step * hab.subs * hab.noRed; break;
             case "C57": rate = step * hab.subs * hab.red3; break;
@@ -1154,10 +1157,11 @@ public sealed class Runner
         var best = BestMimicBuild(s, 0, out _); var order = best.controllers.Select(c => c.instanceId).ToArray();
         if (!order.SequenceEqual(s.controllers.Select(c => c.instanceId))) Act(CommandKind.ReorderControllers, c => c.controllerIds = order);
     }
-    /// <summary>C100 destroys its right neighbour at stage start. The bot never buys it; if it ever holds one it keeps
-    /// it rightmost so that nothing is destroyed.</summary>
+    /// <summary>p1.0-p1.1.2: C100 destroyed its right neighbour at stage start, so the bot kept it rightmost. p1.1.3
+    /// (RULES_DELTA 6.2): the altar destroys nothing; the order no longer matters and this does nothing.</summary>
     void KeepAltarRight()
     {
+        if (ControllerRules.AltarPlan(session.State.controllers).Length == 0) return;
         var s = session.State; if (s.phase != "Shop" && s.phase != "StagePreview") return;
         if (!s.controllers.Any(c => c.definitionId == "C100")) return;
         var order = s.controllers.Where(c => c.definitionId != "C100").Concat(s.controllers.Where(c => c.definitionId == "C100")).Select(c => c.instanceId).ToArray();
@@ -1509,6 +1513,22 @@ public sealed class Runner
 
     /// <summary>Values the offers of the shelf (group == null) or of one gift group. Gift offers cost nothing; a
     /// controller gift that needs a slot is valued with the same sell-then-buy logic as a purchase.</summary>
+    /// <summary>p1.1.3 (RULES_DELTA 4): the permanent die whose removal costs the build least, for buying a new die by
+    /// replacement when the permanent dice are full. Cached per state of the dice (one evaluation per die).</summary>
+    string WeakestDie(RunState s, Func<RunState, double> gain)
+    {
+        string key = s.actionSequence + "/" + string.Join(",", s.dice.Select(d => d.dieId + ":" + d.dataRevision));
+        if (weakestDieKey == key) return weakestDie;
+        string best = null; double bestGain = double.NegativeInfinity;
+        foreach (var die in s.dice.Where(d => d.lifetime == "permanent"))
+        {
+            var st = s.Clone(); st.dice.RemoveAll(x => x.dieId == die.dieId); double g = gain(st);
+            if (g > bestGain) { bestGain = g; best = die.dieId; }
+        }
+        weakestDieKey = key; weakestDie = best; return best;
+    }
+    string weakestDieKey, weakestDie;
+
     List<Cand> Evaluate(RunState s, double basePow, HandStats stats, int nextIndex, string onlyKey = null, string group = null, long spendable = long.MaxValue)
     {
         var list = new List<Cand>();
@@ -1552,7 +1572,7 @@ public sealed class Runner
                 case "controller":
                     {
                         string id = offer.contentId;
-                        if (id == "C100") break;   // limitation: the bot never plays the sacrifice card
+                        // p1.1.3: the altar no longer destroys a card, so the bot may buy it like any growth card.
                         // p1.1.1 section 9.3: a unique multiplier card that is already held cannot be bought or claimed again.
                         if (ControllerRules.OwnsUniqueController(s.controllers, id, cfg)) break;
                         string label = OfferLabel(offer);
@@ -1596,9 +1616,18 @@ public sealed class Runner
                     }
                 case "new_die":
                     {
-                        if (s.dice.Count(d => d.lifetime == "permanent") >= cfg.maxPermanentDice || s.dice.Count >= cfg.maxActiveDice) break;
-                        var st = s.Clone(); var d = offer.die.Clone(); d.createdSerial = st.nextDieSerial; d.dieId = "DNEW"; d.lifetime = "permanent"; st.dice.Add(d);
-                        list.Add(new Cand { key = key, label = "die", gain = gain(st), price = price, buy = plainBuy });
+                        var st = s.Clone(); var d = offer.die.Clone(); d.createdSerial = st.nextDieSerial; d.dieId = "DNEW"; d.lifetime = "permanent";
+                        if (s.dice.Count(x => x.lifetime == "permanent") < cfg.maxPermanentDice && s.dice.Count < cfg.maxActiveDice)
+                        {
+                            st.dice.Add(d);
+                            list.Add(new Cand { key = key, label = "die", gain = gain(st), price = price, buy = plainBuy });
+                            break;
+                        }
+                        // p1.1.3 (RULES_DELTA 4): full, so the new die replaces the permanent die the build misses least.
+                        string old = WeakestDie(s, gain); if (old == null) break;
+                        st.dice.RemoveAll(x => x.dieId == old); st.dice.Add(d);
+                        list.Add(new Cand { key = key, label = "die(replaces)", gain = gain(st), price = price,
+                            buy = () => Act(CommandKind.Buy, c => { c.offerId = offer.offerId; c.targetDieId = old; }) });
                         break;
                     }
                 case "die_upgrade":

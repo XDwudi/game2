@@ -1,0 +1,2047 @@
+{
+  "config": "p1.1.3",
+  "configSha256": "6c4141b9fb35483d4c7f75e96ac847cda55d91b7f273186ecea67bf66517f795",
+  "cases": 30000,
+  "mismatches": 0,
+  "maxRelativeError": 2.273751492934251E-15,
+  "duplicateBuilds": 21220,
+  "twoCopyBuilds": 16002,
+  "threeCopyBuilds": 10244,
+  "duplicateMimicBuilds": 11023,
+  "duplicateCopiedByMimicBuilds": 9375,
+  "c53ExpectationBuilds": 3,
+  "c53ExpectationOutcomes": 891,
+  "c53ExpectationMismatches": 0,
+  "features": {
+    "C138: fewer sources triggered than held": 127,
+    "C53 owner copied by a mimic": 99,
+    "blue wave": 2275,
+    "controller base add > 0": 5479,
+    "disabled controller changed the result": 2607,
+    "disabled controllers > 0": 4834,
+    "empty ordinary slots > 0": 15361,
+    "enchant base10 or mult2 counted": 16309,
+    "exactly one roll used": 4990,
+    "face changes planned": 5555,
+    "gold spent (C138)": 785,
+    "growth > 0 on a growth card": 9476,
+    "hand multiplier add > 0": 433,
+    "inventory > 0": 15076,
+    "item multiplier x2 (I09)": 3063,
+    "last submission of the stage": 7519,
+    "mimic (C41) copying a growth card": 1314,
+    "mimic (C41) copying an ability": 12187,
+    "no rolls left": 7578,
+    "pool dice > 0": 17297,
+    "pool red merged into red group (C73)": 287,
+    "red group bonus (C146)": 664,
+    "red wave": 2387,
+    "retriggers > 0": 3166,
+    "sealed die": 2915,
+    "stage hands used: primary repeated": 894,
+    "stage kind boss": 12027,
+    "submitted die: glass": 12383,
+    "submitted die: gold face up": 12291,
+    "submitted die: mono-colour": 13389,
+    "submitted die: mono-pip": 9225,
+    "submitted die: temporary": 10715,
+    "submitted die: textured face up": 19884,
+    "two C53 owners with different frozen draws": 128,
+    "v111 C103 loose (4 permanent dice)": 1,
+    "v111 C103 strict (<= 3 permanent dice)": 95,
+    "v111 C137 matched two or more dice": 70,
+    "v111 C137 only some of its sources triggered": 58,
+    "v111 C137 sources with different star pips": 118,
+    "v111 C137 star pip 0 (not drawn)": 154,
+    "v111 C141 with 0 stages survived": 323,
+    "v111 C141 with 1 stages survived": 289,
+    "v111 C141 with 2 stages survived": 314,
+    "v111 C141 with 3 stages survived": 318,
+    "v111 C155 x2 (four 4s)": 29,
+    "v111 C155 x4 (four 4s and two 1s)": 6,
+    "v111 C156 on the line: 2 x score = target (no)": 84,
+    "v111 C156 one above the line: 2 x score = target + 1 (no)": 22,
+    "v111 C156 one below the line: 2 x score = target - 1 (yes)": 16,
+    "v111 C156 present, not triggered": 332,
+    "v111 C156 triggered": 563,
+    "v111 C19 minimum pip 1": 379,
+    "v111 C19 minimum pip 2": 224,
+    "v111 C49 two or more halving sources": 110,
+    "v111 C49 with a 5 (adds only)": 235,
+    "v111 C49 without a 5 (x1/2 per source)": 633,
+    "v111 C91 zigzag of five or more dice": 13,
+    "v111 additive total = 0": 2198,
+    "v111 additive total >= 1000 (x11 or more)": 5410,
+    "v111 additive: card entry": 14323,
+    "v111 additive: colour entry": 17388,
+    "v111 additive: gold face entry": 12291,
+    "v111 additive: gold face on a sealed die or under BaseAddHalf": 1032,
+    "v111 additive: score enchantment entry": 10278,
+    "v111 colour level 12 scored": 1245,
+    "v111 cultivation card rides free (slot count)": 10519,
+    "v111 glass risk listed": 12383,
+    "v111 growth plan: C54 halve": 788,
+    "v111 growth: additive card as an entry": 6416,
+    "v111 growth: base card as a base add": 2517,
+    "v111 growth: catch-up > 0 on a live source": 7541,
+    "v111 growth: multiplier card as a factor": 3363,
+    "v111 growth: odd grown part read at half (floor)": 109,
+    "v111 hand level 12 held": 19289,
+    "v111 key ring in the inventory": 7917,
+    "v112 BaseAddHalf with an odd per-die add or base add": 122,
+    "v112 LevelsDown read a level above 3": 1205,
+    "v112 MultiplierHalf halved a card factor": 183,
+    "v112 PipFlip with pool dice": 327,
+    "v112 SealHighest with a tie for the highest pip": 243
+  },
+  "controllers": [
+    {
+      "id": "C01",
+      "name": "存钱罐",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 900,
+      "triggered": 900,
+      "duplicatePresent": 132,
+      "duplicateTriggered": 132
+    },
+    {
+      "id": "C02",
+      "name": "蓝色疯狂",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 923,
+      "triggered": 278,
+      "duplicatePresent": 128,
+      "duplicateTriggered": 41
+    },
+    {
+      "id": "C03",
+      "name": "首当其冲",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 873,
+      "triggered": 873,
+      "duplicatePresent": 131,
+      "duplicateTriggered": 131
+    },
+    {
+      "id": "C05",
+      "name": "再来三次",
+      "scoring": false,
+      "generation": "p0.6",
+      "present": 850,
+      "triggered": 0,
+      "duplicatePresent": 117,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C06",
+      "name": "数字多多",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 871,
+      "triggered": 263,
+      "duplicatePresent": 136,
+      "duplicateTriggered": 37
+    },
+    {
+      "id": "C07",
+      "name": "骰子复制",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 874,
+      "triggered": 39,
+      "duplicatePresent": 139,
+      "duplicateTriggered": 4
+    },
+    {
+      "id": "C08",
+      "name": "少数派",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 879,
+      "triggered": 663,
+      "duplicatePresent": 115,
+      "duplicateTriggered": 94
+    },
+    {
+      "id": "C09",
+      "name": "简化提交",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 872,
+      "triggered": 872,
+      "duplicatePresent": 146,
+      "duplicateTriggered": 146
+    },
+    {
+      "id": "C10",
+      "name": "少就是多",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 898,
+      "triggered": 351,
+      "duplicatePresent": 129,
+      "duplicateTriggered": 61
+    },
+    {
+      "id": "C11",
+      "name": "2233",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 885,
+      "triggered": 2,
+      "duplicatePresent": 124,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C12",
+      "name": "不要奇数",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 839,
+      "triggered": 574,
+      "duplicatePresent": 120,
+      "duplicateTriggered": 85
+    },
+    {
+      "id": "C13",
+      "name": "就要奇数",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 877,
+      "triggered": 603,
+      "duplicatePresent": 124,
+      "duplicateTriggered": 91
+    },
+    {
+      "id": "C14",
+      "name": "只要奇数",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 902,
+      "triggered": 223,
+      "duplicatePresent": 138,
+      "duplicateTriggered": 46
+    },
+    {
+      "id": "C15",
+      "name": "红色扩散",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 885,
+      "triggered": 81,
+      "duplicatePresent": 111,
+      "duplicateTriggered": 13
+    },
+    {
+      "id": "C17",
+      "name": "小鬼当家",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 883,
+      "triggered": 681,
+      "duplicatePresent": 145,
+      "duplicateTriggered": 108
+    },
+    {
+      "id": "C18",
+      "name": "红蓝相当",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 856,
+      "triggered": 102,
+      "duplicatePresent": 119,
+      "duplicateTriggered": 19
+    },
+    {
+      "id": "C19",
+      "name": "小头大用",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 850,
+      "triggered": 603,
+      "duplicatePresent": 118,
+      "duplicateTriggered": 85
+    },
+    {
+      "id": "C20",
+      "name": "66大顺",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 897,
+      "triggered": 46,
+      "duplicatePresent": 131,
+      "duplicateTriggered": 8
+    },
+    {
+      "id": "C21",
+      "name": "增加提交",
+      "scoring": false,
+      "generation": "p0.6",
+      "present": 889,
+      "triggered": 0,
+      "duplicatePresent": 127,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C22",
+      "name": "大量提交",
+      "scoring": false,
+      "generation": "p0.6",
+      "present": 875,
+      "triggered": 0,
+      "duplicatePresent": 129,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C24",
+      "name": "我是状元",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 858,
+      "triggered": 211,
+      "duplicatePresent": 117,
+      "duplicateTriggered": 32
+    },
+    {
+      "id": "C25",
+      "name": "红运当头",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 872,
+      "triggered": 635,
+      "duplicatePresent": 134,
+      "duplicateTriggered": 97
+    },
+    {
+      "id": "C26",
+      "name": "红色主义",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 886,
+      "triggered": 304,
+      "duplicatePresent": 125,
+      "duplicateTriggered": 39
+    },
+    {
+      "id": "C27",
+      "name": "对穿肠",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 916,
+      "triggered": 335,
+      "duplicatePresent": 136,
+      "duplicateTriggered": 60
+    },
+    {
+      "id": "C28",
+      "name": "对对穿肠",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 858,
+      "triggered": 50,
+      "duplicatePresent": 125,
+      "duplicateTriggered": 6
+    },
+    {
+      "id": "C29",
+      "name": "简单顺子",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 933,
+      "triggered": 63,
+      "duplicatePresent": 147,
+      "duplicateTriggered": 11
+    },
+    {
+      "id": "C30",
+      "name": "三条开泰",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 875,
+      "triggered": 103,
+      "duplicatePresent": 140,
+      "duplicateTriggered": 11
+    },
+    {
+      "id": "C31",
+      "name": "四平八稳",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 920,
+      "triggered": 46,
+      "duplicatePresent": 149,
+      "duplicateTriggered": 6
+    },
+    {
+      "id": "C32",
+      "name": "天地大同",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 890,
+      "triggered": 375,
+      "duplicatePresent": 129,
+      "duplicateTriggered": 52
+    },
+    {
+      "id": "C33",
+      "name": "大数开路",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 851,
+      "triggered": 69,
+      "duplicatePresent": 137,
+      "duplicateTriggered": 12
+    },
+    {
+      "id": "C34",
+      "name": "大数致胜",
+      "scoring": false,
+      "generation": "p0.6",
+      "present": 843,
+      "triggered": 0,
+      "duplicatePresent": 123,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C35",
+      "name": "小数出奇",
+      "scoring": false,
+      "generation": "p0.6",
+      "present": 908,
+      "triggered": 0,
+      "duplicatePresent": 127,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C36",
+      "name": "不断成长",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 885,
+      "triggered": 414,
+      "duplicatePresent": 137,
+      "duplicateTriggered": 65
+    },
+    {
+      "id": "C37",
+      "name": "缩小射线",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 822,
+      "triggered": 396,
+      "duplicatePresent": 119,
+      "duplicateTriggered": 65
+    },
+    {
+      "id": "C38",
+      "name": "蓝色扩散",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 842,
+      "triggered": 842,
+      "duplicatePresent": 130,
+      "duplicateTriggered": 130
+    },
+    {
+      "id": "C39",
+      "name": "蓝色价值",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 914,
+      "triggered": 610,
+      "duplicatePresent": 118,
+      "duplicateTriggered": 71
+    },
+    {
+      "id": "C40",
+      "name": "不断增加",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 931,
+      "triggered": 44,
+      "duplicatePresent": 133,
+      "duplicateTriggered": 8
+    },
+    {
+      "id": "C41",
+      "name": "百变模仿",
+      "scoring": false,
+      "generation": "p0.6",
+      "present": 0,
+      "triggered": 0,
+      "duplicatePresent": 0,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C42",
+      "name": "玻璃大炮",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 882,
+      "triggered": 882,
+      "duplicatePresent": 138,
+      "duplicateTriggered": 138
+    },
+    {
+      "id": "C43",
+      "name": "牌型提升",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 893,
+      "triggered": 19,
+      "duplicatePresent": 115,
+      "duplicateTriggered": 5
+    },
+    {
+      "id": "C44",
+      "name": "有钱真好",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 890,
+      "triggered": 860,
+      "duplicatePresent": 123,
+      "duplicateTriggered": 120
+    },
+    {
+      "id": "C45",
+      "name": "飘忽不定",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 875,
+      "triggered": 875,
+      "duplicatePresent": 132,
+      "duplicateTriggered": 132
+    },
+    {
+      "id": "C46",
+      "name": "稳稳乘数",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 858,
+      "triggered": 858,
+      "duplicatePresent": 138,
+      "duplicateTriggered": 138
+    },
+    {
+      "id": "C47",
+      "name": "控制欲",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 889,
+      "triggered": 889,
+      "duplicatePresent": 118,
+      "duplicateTriggered": 118
+    },
+    {
+      "id": "C48",
+      "name": "有也不交",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 883,
+      "triggered": 694,
+      "duplicatePresent": 138,
+      "duplicateTriggered": 103
+    },
+    {
+      "id": "C49",
+      "name": "千年老二",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 868,
+      "triggered": 868,
+      "duplicatePresent": 121,
+      "duplicateTriggered": 121
+    },
+    {
+      "id": "C50",
+      "name": "稳稳分数",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 891,
+      "triggered": 891,
+      "duplicatePresent": 131,
+      "duplicateTriggered": 131
+    },
+    {
+      "id": "C51",
+      "name": "人员流动",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 915,
+      "triggered": 915,
+      "duplicatePresent": 128,
+      "duplicateTriggered": 128
+    },
+    {
+      "id": "C52",
+      "name": "成长基金",
+      "scoring": false,
+      "generation": "p0.6",
+      "present": 906,
+      "triggered": 0,
+      "duplicatePresent": 125,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C53",
+      "name": "错乱乘积",
+      "scoring": true,
+      "generation": "p0.6",
+      "present": 883,
+      "triggered": 883,
+      "duplicatePresent": 143,
+      "duplicateTriggered": 143
+    },
+    {
+      "id": "C54",
+      "name": "连庄",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 901,
+      "triggered": 901,
+      "duplicatePresent": 154,
+      "duplicateTriggered": 154
+    },
+    {
+      "id": "C55",
+      "name": "积少成多",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 893,
+      "triggered": 893,
+      "duplicatePresent": 143,
+      "duplicateTriggered": 143
+    },
+    {
+      "id": "C56",
+      "name": "深蓝",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 871,
+      "triggered": 871,
+      "duplicatePresent": 125,
+      "duplicateTriggered": 125
+    },
+    {
+      "id": "C57",
+      "name": "红火",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 914,
+      "triggered": 914,
+      "duplicatePresent": 135,
+      "duplicateTriggered": 135
+    },
+    {
+      "id": "C58",
+      "name": "老当益壮",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 862,
+      "triggered": 862,
+      "duplicatePresent": 131,
+      "duplicateTriggered": 131
+    },
+    {
+      "id": "C59",
+      "name": "余勇可贾",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 823,
+      "triggered": 823,
+      "duplicatePresent": 136,
+      "duplicateTriggered": 136
+    },
+    {
+      "id": "C60",
+      "name": "千锤百炼",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 909,
+      "triggered": 909,
+      "duplicatePresent": 145,
+      "duplicateTriggered": 145
+    },
+    {
+      "id": "C61",
+      "name": "学无止境",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 923,
+      "triggered": 923,
+      "duplicatePresent": 141,
+      "duplicateTriggered": 141
+    },
+    {
+      "id": "C62",
+      "name": "熟能生巧",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 882,
+      "triggered": 882,
+      "duplicatePresent": 148,
+      "duplicateTriggered": 148
+    },
+    {
+      "id": "C63",
+      "name": "收藏家",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 905,
+      "triggered": 905,
+      "duplicatePresent": 116,
+      "duplicateTriggered": 116
+    },
+    {
+      "id": "C64",
+      "name": "一马当先",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 823,
+      "triggered": 823,
+      "duplicatePresent": 142,
+      "duplicateTriggered": 142
+    },
+    {
+      "id": "C65",
+      "name": "压轴好戏",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 869,
+      "triggered": 869,
+      "duplicatePresent": 122,
+      "duplicateTriggered": 122
+    },
+    {
+      "id": "C66",
+      "name": "小小回声",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 918,
+      "triggered": 636,
+      "duplicatePresent": 150,
+      "duplicateTriggered": 105
+    },
+    {
+      "id": "C67",
+      "name": "掷地有声",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 868,
+      "triggered": 236,
+      "duplicatePresent": 130,
+      "duplicateTriggered": 28
+    },
+    {
+      "id": "C68",
+      "name": "谢幕",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 841,
+      "triggered": 216,
+      "duplicatePresent": 119,
+      "duplicateTriggered": 21
+    },
+    {
+      "id": "C69",
+      "name": "红色共鸣",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 848,
+      "triggered": 37,
+      "duplicatePresent": 131,
+      "duplicateTriggered": 7
+    },
+    {
+      "id": "C70",
+      "name": "板凳深度",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 911,
+      "triggered": 550,
+      "duplicatePresent": 133,
+      "duplicateTriggered": 79
+    },
+    {
+      "id": "C71",
+      "name": "幕后推手",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 852,
+      "triggered": 114,
+      "duplicatePresent": 121,
+      "duplicateTriggered": 23
+    },
+    {
+      "id": "C72",
+      "name": "厚积薄发",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 912,
+      "triggered": 516,
+      "duplicatePresent": 124,
+      "duplicateTriggered": 61
+    },
+    {
+      "id": "C73",
+      "name": "场外红人",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 888,
+      "triggered": 287,
+      "duplicatePresent": 133,
+      "duplicateTriggered": 37
+    },
+    {
+      "id": "C74",
+      "name": "空城计",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 864,
+      "triggered": 287,
+      "duplicatePresent": 144,
+      "duplicateTriggered": 46
+    },
+    {
+      "id": "C75",
+      "name": "一锤定音",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 928,
+      "triggered": 142,
+      "duplicatePresent": 156,
+      "duplicateTriggered": 24
+    },
+    {
+      "id": "C76",
+      "name": "越挫越勇",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 895,
+      "triggered": 743,
+      "duplicatePresent": 115,
+      "duplicateTriggered": 94
+    },
+    {
+      "id": "C77",
+      "name": "孤注一掷",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 865,
+      "triggered": 218,
+      "duplicatePresent": 118,
+      "duplicateTriggered": 31
+    },
+    {
+      "id": "C80",
+      "name": "天生一对",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 895,
+      "triggered": 238,
+      "duplicatePresent": 139,
+      "duplicateTriggered": 29
+    },
+    {
+      "id": "C81",
+      "name": "散兵游勇",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 841,
+      "triggered": 482,
+      "duplicatePresent": 115,
+      "duplicateTriggered": 70
+    },
+    {
+      "id": "C82",
+      "name": "满堂彩",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 904,
+      "triggered": 30,
+      "duplicatePresent": 114,
+      "duplicateTriggered": 3
+    },
+    {
+      "id": "C83",
+      "name": "顺水推舟",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 880,
+      "triggered": 27,
+      "duplicatePresent": 141,
+      "duplicateTriggered": 2
+    },
+    {
+      "id": "C84",
+      "name": "成双成对",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 875,
+      "triggered": 325,
+      "duplicatePresent": 142,
+      "duplicateTriggered": 51
+    },
+    {
+      "id": "C85",
+      "name": "三足鼎立",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 855,
+      "triggered": 113,
+      "duplicatePresent": 134,
+      "duplicateTriggered": 19
+    },
+    {
+      "id": "C86",
+      "name": "三三得九",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 857,
+      "triggered": 4,
+      "duplicatePresent": 132,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C87",
+      "name": "得寸进尺",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 919,
+      "triggered": 49,
+      "duplicatePresent": 129,
+      "duplicateTriggered": 7
+    },
+    {
+      "id": "C88",
+      "name": "杂牌军",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 885,
+      "triggered": 65,
+      "duplicatePresent": 113,
+      "duplicateTriggered": 8
+    },
+    {
+      "id": "C89",
+      "name": "金玉满堂",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 840,
+      "triggered": 351,
+      "duplicatePresent": 117,
+      "duplicateTriggered": 53
+    },
+    {
+      "id": "C91",
+      "name": "纹理大师",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 926,
+      "triggered": 94,
+      "duplicatePresent": 127,
+      "duplicateTriggered": 18
+    },
+    {
+      "id": "C92",
+      "name": "纯色主义",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 858,
+      "triggered": 391,
+      "duplicatePresent": 124,
+      "duplicateTriggered": 61
+    },
+    {
+      "id": "C93",
+      "name": "始终如一",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 862,
+      "triggered": 260,
+      "duplicatePresent": 111,
+      "duplicateTriggered": 28
+    },
+    {
+      "id": "C94",
+      "name": "表里如一",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 873,
+      "triggered": 873,
+      "duplicatePresent": 103,
+      "duplicateTriggered": 103
+    },
+    {
+      "id": "C95",
+      "name": "铁饭碗",
+      "scoring": false,
+      "generation": "p0.9",
+      "present": 891,
+      "triggered": 0,
+      "duplicatePresent": 123,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C96",
+      "name": "利滚利",
+      "scoring": false,
+      "generation": "p0.9",
+      "present": 874,
+      "triggered": 0,
+      "duplicatePresent": 128,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C97",
+      "name": "以战养战",
+      "scoring": false,
+      "generation": "p0.9",
+      "present": 891,
+      "triggered": 0,
+      "duplicatePresent": 122,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C98",
+      "name": "砍价高手",
+      "scoring": false,
+      "generation": "p0.9",
+      "present": 940,
+      "triggered": 0,
+      "duplicatePresent": 130,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C99",
+      "name": "聚宝盆",
+      "scoring": false,
+      "generation": "p0.9",
+      "present": 893,
+      "triggered": 0,
+      "duplicatePresent": 123,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C100",
+      "name": "祭坛",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 865,
+      "triggered": 865,
+      "duplicatePresent": 134,
+      "duplicateTriggered": 134
+    },
+    {
+      "id": "C101",
+      "name": "双刃剑",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 885,
+      "triggered": 885,
+      "duplicatePresent": 127,
+      "duplicateTriggered": 127
+    },
+    {
+      "id": "C102",
+      "name": "背水一战",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 864,
+      "triggered": 210,
+      "duplicatePresent": 142,
+      "duplicateTriggered": 43
+    },
+    {
+      "id": "C103",
+      "name": "精兵简政",
+      "scoring": true,
+      "generation": "p0.9",
+      "present": 908,
+      "triggered": 485,
+      "duplicatePresent": 124,
+      "duplicateTriggered": 72
+    },
+    {
+      "id": "C104",
+      "name": "红蓝相间",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 897,
+      "triggered": 42,
+      "duplicatePresent": 107,
+      "duplicateTriggered": 5
+    },
+    {
+      "id": "C105",
+      "name": "泾渭分明",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 876,
+      "triggered": 87,
+      "duplicatePresent": 143,
+      "duplicateTriggered": 13
+    },
+    {
+      "id": "C106",
+      "name": "对称美学",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 935,
+      "triggered": 55,
+      "duplicatePresent": 129,
+      "duplicateTriggered": 7
+    },
+    {
+      "id": "C107",
+      "name": "顺藤摸瓜",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 863,
+      "triggered": 184,
+      "duplicatePresent": 124,
+      "duplicateTriggered": 27
+    },
+    {
+      "id": "C108",
+      "name": "排头兵",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 881,
+      "triggered": 881,
+      "duplicatePresent": 124,
+      "duplicateTriggered": 124
+    },
+    {
+      "id": "C109",
+      "name": "中流砥柱",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 874,
+      "triggered": 241,
+      "duplicatePresent": 141,
+      "duplicateTriggered": 38
+    },
+    {
+      "id": "C110",
+      "name": "百宝袋",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 961,
+      "triggered": 0,
+      "duplicatePresent": 142,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C111",
+      "name": "杂货郎",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 873,
+      "triggered": 0,
+      "duplicatePresent": 133,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C112",
+      "name": "滥竽充数",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 910,
+      "triggered": 0,
+      "duplicatePresent": 155,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C113",
+      "name": "铁匠铺",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 876,
+      "triggered": 0,
+      "duplicatePresent": 136,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C114",
+      "name": "点化",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 848,
+      "triggered": 0,
+      "duplicatePresent": 115,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C115",
+      "name": "无心插柳",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 933,
+      "triggered": 0,
+      "duplicatePresent": 141,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C116",
+      "name": "招兵买马",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 846,
+      "triggered": 0,
+      "duplicatePresent": 111,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C117",
+      "name": "点金手",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 899,
+      "triggered": 899,
+      "duplicatePresent": 116,
+      "duplicateTriggered": 116
+    },
+    {
+      "id": "C118",
+      "name": "表里同色",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 831,
+      "triggered": 831,
+      "duplicatePresent": 143,
+      "duplicateTriggered": 143
+    },
+    {
+      "id": "C119",
+      "name": "潜移默化",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 890,
+      "triggered": 890,
+      "duplicatePresent": 121,
+      "duplicateTriggered": 121
+    },
+    {
+      "id": "C120",
+      "name": "拔苗助长",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 870,
+      "triggered": 0,
+      "duplicatePresent": 149,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C121",
+      "name": "大事化小",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 905,
+      "triggered": 0,
+      "duplicatePresent": 113,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C122",
+      "name": "见五成群",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 840,
+      "triggered": 840,
+      "duplicatePresent": 112,
+      "duplicateTriggered": 112
+    },
+    {
+      "id": "C123",
+      "name": "二三其德",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 884,
+      "triggered": 884,
+      "duplicatePresent": 119,
+      "duplicateTriggered": 119
+    },
+    {
+      "id": "C124",
+      "name": "灌铅",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 884,
+      "triggered": 884,
+      "duplicatePresent": 122,
+      "duplicateTriggered": 122
+    },
+    {
+      "id": "C125",
+      "name": "抛光匠",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 875,
+      "triggered": 875,
+      "duplicatePresent": 135,
+      "duplicateTriggered": 135
+    },
+    {
+      "id": "C126",
+      "name": "养精蓄锐",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 888,
+      "triggered": 510,
+      "duplicatePresent": 122,
+      "duplicateTriggered": 72
+    },
+    {
+      "id": "C127",
+      "name": "移花接木",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 914,
+      "triggered": 582,
+      "duplicatePresent": 123,
+      "duplicateTriggered": 72
+    },
+    {
+      "id": "C129",
+      "name": "屠龙者",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 859,
+      "triggered": 859,
+      "duplicatePresent": 134,
+      "duplicateTriggered": 134
+    },
+    {
+      "id": "C130",
+      "name": "逆流而上",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 861,
+      "triggered": 391,
+      "duplicatePresent": 120,
+      "duplicateTriggered": 63
+    },
+    {
+      "id": "C131",
+      "name": "替罪羊",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 881,
+      "triggered": 0,
+      "duplicatePresent": 119,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C132",
+      "name": "高压锅",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 871,
+      "triggered": 871,
+      "duplicatePresent": 117,
+      "duplicateTriggered": 117
+    },
+    {
+      "id": "C133",
+      "name": "赏金猎人",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 845,
+      "triggered": 0,
+      "duplicatePresent": 125,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C134",
+      "name": "物尽其用",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 913,
+      "triggered": 913,
+      "duplicatePresent": 137,
+      "duplicateTriggered": 137
+    },
+    {
+      "id": "C135",
+      "name": "囤积居奇",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 896,
+      "triggered": 489,
+      "duplicatePresent": 147,
+      "duplicateTriggered": 88
+    },
+    {
+      "id": "C136",
+      "name": "雇佣兵",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 870,
+      "triggered": 0,
+      "duplicatePresent": 130,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C137",
+      "name": "客串明星",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 904,
+      "triggered": 291,
+      "duplicatePresent": 127,
+      "duplicateTriggered": 21
+    },
+    {
+      "id": "C138",
+      "name": "一掷千金",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 884,
+      "triggered": 785,
+      "duplicatePresent": 144,
+      "duplicateTriggered": 112
+    },
+    {
+      "id": "C139",
+      "name": "富甲一方",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 911,
+      "triggered": 616,
+      "duplicatePresent": 140,
+      "duplicateTriggered": 103
+    },
+    {
+      "id": "C140",
+      "name": "回收大王",
+      "scoring": false,
+      "generation": "p1.0",
+      "present": 884,
+      "triggered": 0,
+      "duplicatePresent": 136,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C141",
+      "name": "昙花一现",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 922,
+      "triggered": 922,
+      "duplicatePresent": 144,
+      "duplicateTriggered": 144
+    },
+    {
+      "id": "C142",
+      "name": "一条龙",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 857,
+      "triggered": 24,
+      "duplicatePresent": 139,
+      "duplicateTriggered": 8
+    },
+    {
+      "id": "C143",
+      "name": "好事成双",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 880,
+      "triggered": 229,
+      "duplicatePresent": 132,
+      "duplicateTriggered": 29
+    },
+    {
+      "id": "C144",
+      "name": "偶数为王",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 860,
+      "triggered": 273,
+      "duplicatePresent": 149,
+      "duplicateTriggered": 43
+    },
+    {
+      "id": "C146",
+      "name": "锦上添红",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 931,
+      "triggered": 664,
+      "duplicatePresent": 118,
+      "duplicateTriggered": 77
+    },
+    {
+      "id": "C147",
+      "name": "观众席",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 873,
+      "triggered": 494,
+      "duplicatePresent": 131,
+      "duplicateTriggered": 82
+    },
+    {
+      "id": "C148",
+      "name": "见好就收",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 882,
+      "triggered": 661,
+      "duplicatePresent": 145,
+      "duplicateTriggered": 110
+    },
+    {
+      "id": "C149",
+      "name": "单刀赴会",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 910,
+      "triggered": 311,
+      "duplicatePresent": 115,
+      "duplicateTriggered": 38
+    },
+    {
+      "id": "C150",
+      "name": "渐入佳境",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 862,
+      "triggered": 584,
+      "duplicatePresent": 127,
+      "duplicateTriggered": 77
+    },
+    {
+      "id": "C151",
+      "name": "留白",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 865,
+      "triggered": 313,
+      "duplicatePresent": 132,
+      "duplicateTriggered": 56
+    },
+    {
+      "id": "C152",
+      "name": "草根逆袭",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 891,
+      "triggered": 562,
+      "duplicatePresent": 147,
+      "duplicateTriggered": 71
+    },
+    {
+      "id": "C153",
+      "name": "开门红",
+      "scoring": true,
+      "generation": "p1.0",
+      "present": 908,
+      "triggered": 283,
+      "duplicatePresent": 129,
+      "duplicateTriggered": 43
+    },
+    {
+      "id": "C154",
+      "name": "回心转意",
+      "scoring": false,
+      "generation": "p1.1.1",
+      "present": 879,
+      "triggered": 0,
+      "duplicatePresent": 135,
+      "duplicateTriggered": 0
+    },
+    {
+      "id": "C155",
+      "name": "状元插金花",
+      "scoring": true,
+      "generation": "p1.1.1",
+      "present": 865,
+      "triggered": 35,
+      "duplicatePresent": 118,
+      "duplicateTriggered": 4
+    },
+    {
+      "id": "C156",
+      "name": "绝地反击",
+      "scoring": true,
+      "generation": "p1.1.1",
+      "present": 895,
+      "triggered": 563,
+      "duplicatePresent": 170,
+      "duplicateTriggered": 104
+    },
+    {
+      "id": "C157",
+      "name": "宁缺毋滥",
+      "scoring": true,
+      "generation": "p1.1.1",
+      "present": 865,
+      "triggered": 865,
+      "duplicatePresent": 154,
+      "duplicateTriggered": 154
+    },
+    {
+      "id": "C158",
+      "name": "回旋镖",
+      "scoring": true,
+      "generation": "p1.1.1",
+      "present": 931,
+      "triggered": 931,
+      "duplicatePresent": 138,
+      "duplicateTriggered": 138
+    }
+  ],
+  "modifiers": [
+    {
+      "id": "B02",
+      "name": "徒手",
+      "tier": 1,
+      "effects": [
+        "NoItems"
+      ],
+      "scoring": false,
+      "cases": 560,
+      "changedScore": 0
+    },
+    {
+      "id": "B05",
+      "name": "出头鸟",
+      "tier": 1,
+      "effects": [
+        "SealHighest"
+      ],
+      "scoring": true,
+      "cases": 576,
+      "changedScore": 576
+    },
+    {
+      "id": "B06",
+      "name": "沉默",
+      "tier": 2,
+      "effects": [
+        "EnchantSilence"
+      ],
+      "scoring": true,
+      "cases": 545,
+      "changedScore": 323
+    },
+    {
+      "id": "B09",
+      "name": "急行军",
+      "tier": 2,
+      "effects": [
+        "RollsDelta"
+      ],
+      "scoring": false,
+      "cases": 582,
+      "changedScore": 0
+    },
+    {
+      "id": "B10",
+      "name": "窄门",
+      "tier": 1,
+      "effects": [
+        "CapacityDelta"
+      ],
+      "scoring": false,
+      "cases": 570,
+      "changedScore": 0
+    },
+    {
+      "id": "B11",
+      "name": "厚墙",
+      "tier": 2,
+      "effects": [
+        "TargetPercent"
+      ],
+      "scoring": false,
+      "cases": 548,
+      "changedScore": 0
+    },
+    {
+      "id": "B12",
+      "name": "过路费",
+      "tier": 2,
+      "effects": [
+        "TollPerRoll"
+      ],
+      "scoring": false,
+      "cases": 607,
+      "changedScore": 0
+    },
+    {
+      "id": "B13",
+      "name": "封奇",
+      "tier": 1,
+      "effects": [
+        "SealOdd"
+      ],
+      "scoring": true,
+      "cases": 568,
+      "changedScore": 389
+    },
+    {
+      "id": "B16",
+      "name": "封大",
+      "tier": 2,
+      "effects": [
+        "SealHigh"
+      ],
+      "scoring": true,
+      "cases": 527,
+      "changedScore": 358
+    },
+    {
+      "id": "B17",
+      "name": "封红",
+      "tier": 1,
+      "effects": [
+        "SealRed"
+      ],
+      "scoring": true,
+      "cases": 581,
+      "changedScore": 412
+    },
+    {
+      "id": "B19",
+      "name": "半吊子",
+      "tier": 3,
+      "effects": [
+        "HandHalf"
+      ],
+      "scoring": true,
+      "cases": 550,
+      "changedScore": 232
+    },
+    {
+      "id": "B20",
+      "name": "小打小闹",
+      "tier": 1,
+      "effects": [
+        "SmallHandsOnly"
+      ],
+      "scoring": true,
+      "cases": 586,
+      "changedScore": 29
+    },
+    {
+      "id": "B21",
+      "name": "不重样",
+      "tier": 1,
+      "effects": [
+        "NoRepeatHand"
+      ],
+      "scoring": true,
+      "cases": 589,
+      "changedScore": 10
+    },
+    {
+      "id": "B22",
+      "name": "褪红",
+      "tier": 2,
+      "effects": [
+        "NoRed"
+      ],
+      "scoring": true,
+      "cases": 607,
+      "changedScore": 212
+    },
+    {
+      "id": "B24",
+      "name": "削级",
+      "tier": 2,
+      "effects": [
+        "LevelsDown"
+      ],
+      "scoring": true,
+      "cases": 609,
+      "changedScore": 498
+    },
+    {
+      "id": "B25",
+      "name": "缴械",
+      "tier": 2,
+      "effects": [
+        "DisableRandomPerHand"
+      ],
+      "scoring": false,
+      "cases": 535,
+      "changedScore": 0
+    },
+    {
+      "id": "B26",
+      "name": "慢热",
+      "tier": 1,
+      "effects": [
+        "FirstHalf"
+      ],
+      "scoring": true,
+      "cases": 528,
+      "changedScore": 184
+    },
+    {
+      "id": "B27",
+      "name": "惜字如金",
+      "tier": 2,
+      "effects": [
+        "SubmissionsDelta"
+      ],
+      "scoring": false,
+      "cases": 549,
+      "changedScore": 0
+    },
+    {
+      "id": "B28",
+      "name": "打回原形",
+      "tier": 2,
+      "effects": [
+        "ZeroLevels"
+      ],
+      "scoring": true,
+      "cases": 623,
+      "changedScore": 533
+    },
+    {
+      "id": "B29",
+      "name": "凡人",
+      "tier": 3,
+      "effects": [
+        "MultiplierHalf"
+      ],
+      "scoring": true,
+      "cases": 585,
+      "changedScore": 183
+    },
+    {
+      "id": "B30",
+      "name": "强弩之末",
+      "tier": 2,
+      "effects": [
+        "LaterHalf"
+      ],
+      "scoring": true,
+      "cases": 567,
+      "changedScore": 369
+    },
+    {
+      "id": "B31",
+      "name": "天堑",
+      "tier": 4,
+      "effects": [
+        "TargetPercent"
+      ],
+      "scoring": false,
+      "cases": 623,
+      "changedScore": 0
+    },
+    {
+      "id": "B32",
+      "name": "孤掷",
+      "tier": 4,
+      "effects": [
+        "RollsFixed"
+      ],
+      "scoring": false,
+      "cases": 585,
+      "changedScore": 0
+    },
+    {
+      "id": "B33",
+      "name": "破釜沉舟",
+      "tier": 4,
+      "effects": [
+        "SubmissionsDelta"
+      ],
+      "scoring": false,
+      "cases": 555,
+      "changedScore": 0
+    },
+    {
+      "id": "B34",
+      "name": "独木桥",
+      "tier": 4,
+      "effects": [
+        "BestHandOnly"
+      ],
+      "scoring": false,
+      "cases": 612,
+      "changedScore": 0
+    },
+    {
+      "id": "B35",
+      "name": "返璞归真",
+      "tier": 4,
+      "effects": [
+        "GrowthHalf",
+        "LevelsDown"
+      ],
+      "scoring": true,
+      "cases": 596,
+      "changedScore": 519
+    },
+    {
+      "id": "B36",
+      "name": "色盲",
+      "tier": 4,
+      "effects": [
+        "NoRed",
+        "NoBlue"
+      ],
+      "scoring": true,
+      "cases": 624,
+      "changedScore": 385
+    },
+    {
+      "id": "B37",
+      "name": "万籁俱寂",
+      "tier": 4,
+      "effects": [
+        "EnchantSilence",
+        "SealHighest"
+      ],
+      "scoring": true,
+      "cases": 586,
+      "changedScore": 586
+    },
+    {
+      "id": "B38",
+      "name": "隔行封印",
+      "tier": 4,
+      "effects": [
+        "SealAlternate",
+        "HandHalf"
+      ],
+      "scoring": true,
+      "cases": 594,
+      "changedScore": 594
+    },
+    {
+      "id": "B39",
+      "name": "釜底抽薪",
+      "tier": 4,
+      "effects": [
+        "BaseAddHalf"
+      ],
+      "scoring": true,
+      "cases": 624,
+      "changedScore": 337
+    },
+    {
+      "id": "B40",
+      "name": "乾坤颠倒",
+      "tier": 2,
+      "effects": [
+        "PipFlip"
+      ],
+      "scoring": true,
+      "cases": 577,
+      "changedScore": 563
+    }
+  ],
+  "effects": [
+    {
+      "effect": "SealOdd",
+      "cases": 568,
+      "active": 389
+    },
+    {
+      "effect": "SealHigh",
+      "cases": 527,
+      "active": 358
+    },
+    {
+      "effect": "SealRed",
+      "cases": 581,
+      "active": 412
+    },
+    {
+      "effect": "SealHighest",
+      "cases": 1162,
+      "active": 1162
+    },
+    {
+      "effect": "SealAlternate",
+      "cases": 594,
+      "active": 594
+    },
+    {
+      "effect": "SmallHandsOnly",
+      "cases": 586,
+      "active": 41
+    },
+    {
+      "effect": "NoRepeatHand",
+      "cases": 589,
+      "active": 10
+    },
+    {
+      "effect": "HandHalf",
+      "cases": 1144,
+      "active": 455
+    },
+    {
+      "effect": "ZeroLevels",
+      "cases": 623,
+      "active": 533
+    },
+    {
+      "effect": "LevelsDown",
+      "cases": 1205,
+      "active": 993
+    },
+    {
+      "effect": "NoRed",
+      "cases": 1231,
+      "active": 420
+    },
+    {
+      "effect": "NoBlue",
+      "cases": 624,
+      "active": 177
+    },
+    {
+      "effect": "FirstHalf",
+      "cases": 528,
+      "active": 184
+    },
+    {
+      "effect": "LaterHalf",
+      "cases": 567,
+      "active": 369
+    },
+    {
+      "effect": "GrowthHalf",
+      "cases": 596,
+      "active": 178
+    },
+    {
+      "effect": "EnchantSilence",
+      "cases": 1131,
+      "active": 650
+    },
+    {
+      "effect": "MultiplierHalf",
+      "cases": 585,
+      "active": 183
+    },
+    {
+      "effect": "BaseAddHalf",
+      "cases": 624,
+      "active": 337
+    },
+    {
+      "effect": "PipFlip",
+      "cases": 577,
+      "active": 576
+    }
+  ],
+  "coverageGaps": [
+    "C11 duplicate",
+    "C86 duplicate"
+  ]
+}

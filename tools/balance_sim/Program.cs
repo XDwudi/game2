@@ -575,7 +575,7 @@ public static class Program
         ["C51"] = (320, "sold a card in 4 shops (+1 -> +4.2)"), ["C54"] = (60, "6 same-primary submissions in a row (x1.25 -> x1.85)"), ["C55"] = (60, "20 submissions (+12 -> +72 base)"),
         ["C56"] = (400, "10 submissions without red (+1 -> +5)"), ["C57"] = (640, "8 submissions with a red group of 3+ (+1 -> +7.4)"), ["C58"] = (120, "8 stages cleared (x1.25 -> x2.45)"),
         ["C59"] = (48, "8 unused submissions (+12 -> +60 base)"), ["C60"] = (300, "6 die upgrade transactions (+1 -> +4)"), ["C61"] = (500, "10 hand/colour levels gained (+1 -> +6)"),
-        ["C62"] = (50, "50 rolls thrown (+12 -> +62 base)"), ["C100"] = (150, "10 gold of cards sacrificed (x1.25 -> x2.75)"), ["C125"] = (120, "6 stages that beat the run's best hand (x1.25 -> x2.45)"),
+        ["C62"] = (50, "50 rolls thrown (+12 -> +62 base)"), ["C100"] = (144, "8 shops with a first sale of a 4.5-gold card (p1.1.3: x1.25 -> x2.69)"), ["C125"] = (120, "6 stages that beat the run's best hand (x1.25 -> x2.45)"),
         ["C129"] = (750, "3 boss stages cleared (+1 -> +8.5)"), ["C132"] = (750, "3 pressure challenges completed (+1 -> +8.5)"), ["C134"] = (400, "10 items used (+1 -> +5)"),
         ["C141"] = (2, "2 stages after purchase (+2; +4 when bought, gone after 4 stages)")
     };

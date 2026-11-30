@@ -1,0 +1,150 @@
+config=DicePrototype/Assets/Game/Data/P0Config.json sha256=6c4141b9fb35483d4c7f75e96ac847cda55d91b7f273186ecea67bf66517f795 version=p1.1.3 threads=8 args=verify --n 30000 --out evidence/v113/balance/verify_w5_30k.json --log evidence/v113/balance/verify_w5_30k.log
+verify: 30000 random submissions, mismatches=0, max relative error vs exact rational=2.27E-015
+duplicate builds checked: 21220; with a two-copy definition=16002; with three-or-more=10244; mixed with C41=11023; active C41 copying a duplicated definition=9375
+C53 expectations: 3 builds, 891 frozen outcomes, mismatches=0
+
+coverage: cases where each input was exercised
+  C138: fewer sources triggered than held        127
+  C53 owner copied by a mimic                    99
+  blue wave                                      2275
+  controller base add > 0                        5479
+  disabled controller changed the result         2607
+  disabled controllers > 0                       4834
+  empty ordinary slots > 0                       15361
+  enchant base10 or mult2 counted                16309
+  exactly one roll used                          4990
+  face changes planned                           5555
+  gold spent (C138)                              785
+  growth > 0 on a growth card                    9476
+  hand multiplier add > 0                        433
+  inventory > 0                                  15076
+  item multiplier x2 (I09)                       3063
+  last submission of the stage                   7519
+  mimic (C41) copying a growth card              1314
+  mimic (C41) copying an ability                 12187
+  no rolls left                                  7578
+  pool dice > 0                                  17297
+  pool red merged into red group (C73)           287
+  red group bonus (C146)                         664
+  red wave                                       2387
+  retriggers > 0                                 3166
+  sealed die                                     2915
+  stage hands used: primary repeated             894
+  stage kind boss                                12027
+  submitted die: glass                           12383
+  submitted die: gold face up                    12291
+  submitted die: mono-colour                     13389
+  submitted die: mono-pip                        9225
+  submitted die: temporary                       10715
+  submitted die: textured face up                19884
+  two C53 owners with different frozen draws     128
+  v111 C103 loose (4 permanent dice)             1
+  v111 C103 strict (<= 3 permanent dice)         95
+  v111 C137 matched two or more dice             70
+  v111 C137 only some of its sources triggered   58
+  v111 C137 sources with different star pips     118
+  v111 C137 star pip 0 (not drawn)               154
+  v111 C141 with 0 stages survived               323
+  v111 C141 with 1 stages survived               289
+  v111 C141 with 2 stages survived               314
+  v111 C141 with 3 stages survived               318
+  v111 C155 x2 (four 4s)                         29
+  v111 C155 x4 (four 4s and two 1s)              6
+  v111 C156 on the line: 2 x score = target (no) 84
+  v111 C156 one above the line: 2 x score = target + 1 (no) 22
+  v111 C156 one below the line: 2 x score = target - 1 (yes) 16
+  v111 C156 present, not triggered               332
+  v111 C156 triggered                            563
+  v111 C19 minimum pip 1                         379
+  v111 C19 minimum pip 2                         224
+  v111 C49 two or more halving sources           110
+  v111 C49 with a 5 (adds only)                  235
+  v111 C49 without a 5 (x1/2 per source)         633
+  v111 C91 zigzag of five or more dice           13
+  v111 additive total = 0                        2198
+  v111 additive total >= 1000 (x11 or more)      5410
+  v111 additive: card entry                      14323
+  v111 additive: colour entry                    17388
+  v111 additive: gold face entry                 12291
+  v111 additive: gold face on a sealed die or under BaseAddHalf 1032
+  v111 additive: score enchantment entry         10278
+  v111 colour level 12 scored                    1245
+  v111 cultivation card rides free (slot count)  10519
+  v111 glass risk listed                         12383
+  v111 growth plan: C54 halve                    788
+  v111 growth: additive card as an entry         6416
+  v111 growth: base card as a base add           2517
+  v111 growth: catch-up > 0 on a live source     7541
+  v111 growth: multiplier card as a factor       3363
+  v111 growth: odd grown part read at half (floor) 109
+  v111 hand level 12 held                        19289
+  v111 key ring in the inventory                 7917
+  v112 BaseAddHalf with an odd per-die add or base add 122
+  v112 LevelsDown read a level above 3           1205
+  v112 MultiplierHalf halved a card factor       183
+  v112 PipFlip with pool dice                    327
+  v112 SealHighest with a tie for the highest pip 243
+
+coverage per controller: present = cases where the ability was a source (owned or mimicked, not disabled), triggered = cases where the real calculator listed it as triggered
+  C01      900/900      C02      923/278      C03      873/873      C05      850/0      * C06      871/263      C07      874/39       
+  C08      879/663      C09      872/872      C10      898/351      C11      885/2        C12      839/574      C13      877/603      
+  C14      902/223      C15      885/81       C17      883/681      C18      856/102      C19      850/603      C20      897/46       
+  C21      889/0      * C22      875/0      * C24      858/211      C25      872/635      C26      886/304      C27      916/335      
+  C28      858/50       C29      933/63       C30      875/103      C31      920/46       C32      890/375      C33      851/69       
+  C34      843/0      * C35      908/0      * C36      885/414      C37      822/396      C38      842/842      C39      914/610      
+  C40      931/44       C41        0/0      * C42      882/882      C43      893/19       C44      890/860      C45      875/875      
+  C46      858/858      C47      889/889      C48      883/694      C49      868/868      C50      891/891      C51      915/915      
+  C52      906/0      * C53      883/883      C54      901/901      C55      893/893      C56      871/871      C57      914/914      
+  C58      862/862      C59      823/823      C60      909/909      C61      923/923      C62      882/882      C63      905/905      
+  C64      823/823      C65      869/869      C66      918/636      C67      868/236      C68      841/216      C69      848/37       
+  C70      911/550      C71      852/114      C72      912/516      C73      888/287      C74      864/287      C75      928/142      
+  C76      895/743      C77      865/218      C80      895/238      C81      841/482      C82      904/30       C83      880/27       
+  C84      875/325      C85      855/113      C86      857/4        C87      919/49       C88      885/65       C89      840/351      
+  C91      926/94       C92      858/391      C93      862/260      C94      873/873      C95      891/0      * C96      874/0      * 
+  C97      891/0      * C98      940/0      * C99      893/0      * C100     865/865      C101     885/885      C102     864/210      
+  C103     908/485      C104     897/42       C105     876/87       C106     935/55       C107     863/184      C108     881/881      
+  C109     874/241      C110     961/0      * C111     873/0      * C112     910/0      * C113     876/0      * C114     848/0      * 
+  C115     933/0      * C116     846/0      * C117     899/899      C118     831/831      C119     890/890      C120     870/0      * 
+  C121     905/0      * C122     840/840      C123     884/884      C124     884/884      C125     875/875      C126     888/510      
+  C127     914/582      C129     859/859      C130     861/391      C131     881/0      * C132     871/871      C133     845/0      * 
+  C134     913/913      C135     896/489      C136     870/0      * C137     904/291      C138     884/785      C139     911/616      
+  C140     884/0      * C141     922/922      C142     857/24       C143     880/229      C144     860/273      C146     931/664      
+  C147     873/494      C148     882/661      C149     910/311      C150     862/584      C151     865/313      C152     891/562      
+  C153     908/283      C154     879/0      * C155     865/35       C156     895/563      C157     865/865      C158     931/931      
+  (* = non-scoring by rule: never a triggered source. C41 is counted under the ability it copies.)
+scoring controllers p0.6: 43; with present>0 and triggered>0: 43; min present=822, min triggered=2
+scoring controllers p0.9: 42; with present>0 and triggered>0: 42; min present=823, min triggered=4
+scoring controllers p1.0: 35; with present>0 and triggered>0: 35; min present=831, min triggered=24
+scoring controllers p1.1.1: 4; with present>0 and triggered>0: 4; min present=865, min triggered=35
+
+coverage per boss modifier: cases / cases where removing the modifier changes the exact score (session-only modifiers never do)
+  B02    560/0     * B05    576/576     B06    545/323     B09    582/0     * B10    570/0     * B11    548/0     * 
+  B12    607/0     * B13    568/389     B16    527/358     B17    581/412     B19    550/232     B20    586/29      
+  B21    589/10      B22    607/212     B24    609/498     B25    535/0     * B26    528/184     B27    549/0     * 
+  B28    623/533     B29    585/183     B30    567/369     B31    623/0     * B32    585/0     * B33    555/0     * 
+  B34    612/0     * B35    596/519     B36    624/385     B37    586/586     B38    594/594     B39    624/337     
+  B40    577/563     
+  (* = no scoring effect)
+
+coverage per scoring effect: cases with the effect / cases where it took effect
+  SealOdd              568 / 389
+  SealHigh             527 / 358
+  SealRed              581 / 412
+  SealHighest         1162 / 1162
+  SealAlternate        594 / 594
+  SmallHandsOnly       586 / 41
+  NoRepeatHand         589 / 10
+  HandHalf            1144 / 455
+  ZeroLevels           623 / 533
+  LevelsDown          1205 / 993
+  NoRed               1231 / 420
+  NoBlue               624 / 177
+  FirstHalf            528 / 184
+  LaterHalf            567 / 369
+  GrowthHalf           596 / 178
+  EnchantSilence      1131 / 650
+  MultiplierHalf       585 / 183
+  BaseAddHalf          624 / 337
+  PipFlip              577 / 576
+
+coverage: GAPS C11 duplicate,C86 duplicate
