@@ -38,6 +38,7 @@ namespace DiceCraft
         public void SetHoveredDie07(string id,bool hovered)
         {
             if(!visuals.TryGetValue(id,out var v)||v.outlineRenderer==null)return;
+            v.hovered114=hovered;
             if(contourProperties07==null)contourProperties07=new MaterialPropertyBlock();
             v.outlineRenderer.GetPropertyBlock(contourProperties07);
             contourProperties07.SetColor("_BaseColor",hovered?UiKit.Paper:UiKit.Ink);

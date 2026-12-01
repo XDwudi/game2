@@ -204,7 +204,8 @@ namespace DiceCraft.Tests
             Material shared = body.sharedMaterial; var originalCast = body.shadowCastingMode;
             var camera = app.table.viewCamera; var target = new RenderTexture(Screen.width, Screen.height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
             target.Create(); var texture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGBA32, false, true); var active = RenderTexture.active;
-            string shaderPath = Path.Combine(Application.dataPath, "Game/Runtime/Shaders/Art07Ceramic.shader"), shaderHash = ExtraFileHash07(shaderPath);
+            Assert.That(shared.shader.name, Is.EqualTo("DiceCraft/Art114/Body"));
+            string shaderPath = Path.Combine(Application.dataPath, "Game/Runtime/Shaders/Dice114Body.shader"), shaderHash = ExtraFileHash07(shaderPath);
             Color32[] Capture(string name)
             {
                 RenderPipeline.SubmitRenderRequest(camera, new RenderPipeline.StandardRequest { destination = target });

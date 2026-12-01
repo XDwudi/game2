@@ -469,6 +469,7 @@ namespace DiceCraft.Tests
             // components. Count actual connected fills, then require one center and
             // a complete circular fan per pip; do not infer count from mesh names.
             Assert.That(mesh,Is.Not.Null);
+            if(mesh.name.EndsWith("_114",StringComparison.Ordinal)) return EnamelCount114(mesh);
             int[] parent = Enumerable.Range(0, mesh.vertexCount).ToArray();
             var colors=mesh.colors32;Assert.That(colors.Length,Is.EqualTo(mesh.vertexCount));
             var vertices=mesh.vertices;

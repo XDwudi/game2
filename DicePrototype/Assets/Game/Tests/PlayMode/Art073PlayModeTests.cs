@@ -263,17 +263,21 @@ namespace DiceCraft.Tests
             CollectionAssert.AreEqual(new[]{"普通","光滑","粗糙","黄金","玻璃","多种叠加","临时","锁定"},names);
             var views=cells.Select(c=>c.GetComponentInChildren<Art073DieView>(false)).ToArray();
             Assert.That(views.All(v=>v!=null&&v.IsShown),Is.True);Assert.That(app.UiDice073.ActiveVisualCount,Is.EqualTo(8));
-            // Finishes are separate submeshes over an unchanged pip mesh: plain 1, smooth/rough/gold 2.
-            int[] expectedSubmeshes={1,2,2,2,1,2,1,1};
+            // The default sample shades the entire body face. All eight dice use one enamel submesh.
+            int[] expectedFinish={0,1,2,4,0,5,0,0};
+            var finishBlock=new MaterialPropertyBlock();
             for(int i=0;i<8;i++)
             {
                 var face=app.UiDice073.GetFaceOrientation("$static-preview:style-"+i).Find("Face_F01");
-                Assert.That(face.GetComponent<MeshFilter>().sharedMesh.subMeshCount,Is.EqualTo(expectedSubmeshes[i]),names[i]);
+                Assert.That(face.GetComponent<MeshFilter>().sharedMesh.subMeshCount,Is.EqualTo(1),names[i]);
                 Assert.That(face.GetComponent<MeshRenderer>().sharedMaterial,Is.SameAs(app.table.faceMaterial),names[i]);
                 var body=app.UiDice073.GetFaceOrientation("$static-preview:style-"+i).Find("Body").GetComponent<MeshRenderer>();
                 Assert.That(body.sharedMaterial,Is.SameAs(i==4||i==5?app.table.glassMaterial:app.table.bodyMaterial),names[i]);
+                body.GetPropertyBlock(finishBlock);
+                Assert.That(finishBlock.GetFloatArray("_FaceFlags114")[0],Is.EqualTo(expectedFinish[i]),names[i]);
                 Assert.That(body.gameObject.layer,Is.EqualTo(Art073DiceLayer.ModalLayer114));
             }
+            yield return DiceShot114("eight-finishes");
             Click("CloseDialog");yield return null;
             Assert.That(StateJson(),Is.EqualTo(state));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
         }
