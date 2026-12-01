@@ -110,22 +110,22 @@ namespace DiceCraft.Tests
 
         [Test] public void V111_C156ReadsTheTargetActuallyInForce_BossPercentThenThePlainTargetOnceLifted()
         {
-            // Stage 6 has base 4000; under the wall (B11, p1.1.2: 160%) the target is 6400, so 3199 triggers
-            // (6398 < 6400) and 3200 does not (6400). Once the talisman lifts the modifier the target is 4000 again:
-            // 1999 triggers (3998 < 4000), 2000 does not.
+            // Stage 6 has base 5500 (p1.1.3 W6; was 4000, TEST_CHANGES); under the wall (B11, p1.1.2: 160%) the target is
+            // 8800, so 4399 triggers (8798 < 8800) and 4400 does not (8800). Once the talisman lifts the modifier the target
+            // is 5500 again: 2749 triggers (5498 < 5500), 2750 does not.
             Func<string, bool, string> score = (before, lift) =>
             {
                 string talisman = null;
                 var s = BossPreview("B11", 5, x => talisman = AddItem(x, "I08"), "C156"); Do(s, CommandKind.StartStage);
-                Assert.That(s.State.stage.target, Is.EqualTo("6400"));
-                if (lift) { Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.target, Is.EqualTo("4000")); }
+                Assert.That(s.State.stage.target, Is.EqualTo("8800"));
+                if (lift) { Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.target, Is.EqualTo("5500")); }
                 s = Deal(s, new[] { 3, 4 }, R("red", "blue"), edit: x => x.stage.score = before);
                 var result = Submit(s);
-                Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo(lift ? "4000" : "6400"));
+                Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo(lift ? "5500" : "8800"));
                 return result.receipt.score;
             };
-            Assert.That(score("3199", false), Is.EqualTo("42")); Assert.That(score("3200", false), Is.EqualTo("7"));
-            Assert.That(score("1999", true), Is.EqualTo("42")); Assert.That(score("2000", true), Is.EqualTo("7"));
+            Assert.That(score("4399", false), Is.EqualTo("42")); Assert.That(score("4400", false), Is.EqualTo("7"));
+            Assert.That(score("2749", true), Is.EqualTo("42")); Assert.That(score("2750", true), Is.EqualTo("7"));
         }
 
         [Test] public void V111_C156ReadsThePressureTargetWhenThePressureChallengeWasChosen()

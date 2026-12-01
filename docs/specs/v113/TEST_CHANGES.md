@@ -111,3 +111,10 @@ W4 交付 `GoldenScoresV113.json`（2,311 份计分样例 = 新写 102 份 + V11
 | `V21TitleFontAssetTests` 五项（新字“宁”等落到后备字体） | 不改测试：W8/W9 在 Unity 里重烘标题字体与粗体图集 | 新卡名带来新字 |
 | `PlayerVerificationBindingTests.VERIFY_RecoveryRoleReport…` 两项（配置哈希与构建身份不符） | 不改测试：W9 冻结时 `v113_delivery.py identity` 重写构建身份 | 配置已是 p1.1.3 |
 
+### W6 关卡目标（会话层）
+
+| 测试 | 处理 | 理由 |
+| --- | --- | --- |
+| `V08BalanceTests.V08_StageCurveStartsAt160EndsAt7MillionAndEveryStageIsHigherThanTheLast` | 钉住的四个目标改为 p1.1.3：第 6 关 4,000 → 5,500，第 11 关 64,000 → 49,000，第 15 关 300,000 → 270,000，第 24 关 1,720 万 → 2,900 万；每关 1.1–2.8 倍的曲线断言不变 | §8（W6 t2） |
+| `V111StageTests.V111_C156ReadsTheTargetActuallyInForce_BossPercentThenThePlainTargetOnceLifted` | 第 6 关基础目标 5,500：B11 下 8,800（触发边界 4,399 / 4,400），解除后 5,500（2,749 / 2,750）；断言结构不变 | §8 |
+| `ItemAndSaveTests.TwentyFourStageFlowSupportsEightRiskBranchesAndNoFinalShop` | 固定构筑里双刃剑的附魔由“加成 +1.5”改为“基础分 +10”，一手约 2,340 万：第 23 关高压目标 3,750 万两手可过（原构筑差 1.5%），终局在 B39 下仍约为目标的 1.17 倍；构筑仍在正式局限制内，8 个高压分支与“没有终局商店”的断言不变 | §8 |

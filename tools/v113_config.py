@@ -25,9 +25,13 @@ REMOVED_CARDS = ["C78", "C79"]
 REMOVED_UPGRADES = ["U07"]
 NEW_UNIQUE = ["C47", "C142", "C151", "C157", "C158"]
 
-# RULES_DELTA section 8: W6 calibrates; until then the p1.1.2 targets stand (stage index -> normal target).
+# RULES_DELTA section 8: W6 calibration (docs/specs/v113/W6_CALIBRATION.md, round t2: 300 runs 31.0%, boss share of
+# deaths 44.9%); stage index -> normal target (a pressure stage's risk target is 1.5x). Stages 1-3 unchanged.
+# TARGETS_PROVISIONAL stays true until the 1,500-run confirmation.
 TARGETS_PROVISIONAL = True
-STAGE_TARGETS = {}
+STAGE_TARGETS = {i + 1: t for i, t in enumerate([
+    160, 320, 500, 1400, 3300, 5500, 11000, 13000, 20000, 38000, 49000, 69000,
+    150000, 200000, 270000, 600000, 980000, 1100000, 2900000, 4300000, 5400000, 14000000, 25000000, 29000000])}
 
 # id -> patch. price/rarity/trigger/set/drop/d (description)/s (shortText)/x (details).
 PATCH = {

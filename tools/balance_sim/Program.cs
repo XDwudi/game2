@@ -713,6 +713,105 @@ public static class Program
     {
         var list = new List<(string name, Func<RunState> make)>();
         Func<string[], Action<RunState>, Func<RunState>> mk = (ids, edit) => () => { var s = Fresh(); int n = 1; foreach (string id in ids) s.controllers.Add(Ctl(id, n++)); edit?.Invoke(s); return s; };
+        // v1.1.3 W6 (BZ-06, BZ-07): the scenario sets of the proposal's appendix A, ported from its scratch simulator with the
+        // real ids (C157 宁缺毋滥 and C158 回旋镖 stood in there as C79 and C78). SCEN_SET=v113 runs the V rows, v113b the W rows.
+        Action<RunState, int> keep = (s, n) => { while (s.dice.Count > n) s.dice.RemoveAt(s.dice.Count - 1); };
+        Action<RunState, int> lv = (s, L) => { foreach (var h in s.handLevels) h.level = Math.Min(L, cfg.Hand(h.handId).maxLevel); };
+        Action<RunState, int> six = (s, pip) => AllFaces(s, f => f.permanentPip = pip);
+        bool v113b = Environment.GetEnvironmentVariable("SCEN_SET") == "v113b";
+        bool v113c = Environment.GetEnvironmentVariable("SCEN_SET") == "v113c";
+        bool v113set = Environment.GetEnvironmentVariable("SCEN_SET") == "v113" || v113b || v113c;
+        Func<(string id, long g)[], Action<RunState>, Func<RunState>> mkg = (ids, edit) => () => { var s = Fresh(); int n = 1; foreach (var x in ids) s.controllers.Add(Ctl(x.id, n++, "none", null, x.g)); edit?.Invoke(s); return s; };
+        Func<string, (string, long)> c0 = id => (id, 0);
+        if (v113b)
+        {
+            Action<RunState> redF = s => AllFaces(s, f => f.baseColor = "red");
+            var gen = new[] { c0("C101"), c0("C53"), ("C58", 300L) };
+            Func<(string, long)[], (string, long)[]> plus = a => a.Concat(gen).ToArray();
+            list.Add(("W01 4骰+C103+C157", mkg(new[] { c0("C103"), c0("C157") }, s => keep(s, 4))));
+            list.Add(("W02 4骰+C103+C157+C22", mkg(new[] { c0("C103"), c0("C157"), c0("C22") }, s => keep(s, 4))));
+            list.Add(("W03 起手+宁缺毋滥C157", mkg(new[] { c0("C157") }, null)));
+            list.Add(("W04 Lv8 4骰全6+C103+C93+C32+C31+C87+C157+C22", mkg(new[] { c0("C103"), c0("C93"), c0("C32"), c0("C31"), c0("C87"), c0("C157"), c0("C22") }, s => { keep(s, 4); six(s, 6); lv(s, 8); })));
+            list.Add(("W05 Lv12 4骰全6+7件+双刃剑+错乱乘积+老当益壮300", mkg(plus(new[] { c0("C103"), c0("C93"), c0("C32"), c0("C31"), c0("C87"), c0("C157"), c0("C22") }), s => { keep(s, 4); six(s, 6); lv(s, 12); })));
+            list.Add(("W06 Lv12 3骰全6+C103+C93+C32+C30+C157+C22+C21+3通用", mkg(plus(new[] { c0("C103"), c0("C93"), c0("C32"), c0("C30"), c0("C157"), c0("C22"), c0("C21") }), s => { keep(s, 3); six(s, 6); lv(s, 12); })));
+            list.Add(("W07 Lv12 8骰全6K8+C21+C22+C93+C32+C31+C87+3通用", mkg(plus(new[] { c0("C21"), c0("C22"), c0("C93"), c0("C32"), c0("C31"), c0("C87") }), s => { AddDice(s, 8); six(s, 6); lv(s, 12); })));
+            list.Add(("W08 Lv12 5骰全6+C93+C32+C31+C87+3通用", mkg(plus(new[] { c0("C93"), c0("C32"), c0("C31"), c0("C87") }), s => { six(s, 6); lv(s, 12); })));
+            list.Add(("W09 Lv12 全红5骰+C25+C146+C69+红火1500+3通用", mkg(plus(new[] { c0("C25"), c0("C146"), c0("C69"), ("C57", 1500L) }), s => { redF(s); lv(s, 12); foreach (var c in s.colorLevels) c.level = 12; })));
+            list.Add(("W10 Lv12 顺子C142+C83+C107+C29+3通用", mkg(plus(new[] { c0("C142"), c0("C83"), c0("C107"), c0("C29") }), s => lv(s, 12))));
+            list.Add(("W11 Lv12 再计C143+C109+C68+C158+C65+C64+3通用", mkg(plus(new[] { c0("C143"), c0("C109"), c0("C68"), c0("C158"), c0("C65"), c0("C64") }), s => lv(s, 12))));
+            list.Add(("W12 Lv12 成长C55:180+C62:150+C59:120+C54:150+C125:200+C129:1500+双刃剑", mkg(new[] { ("C55", 180L), ("C62", 150L), ("C59", 120L), ("C54", 150L), ("C125", 200L), ("C129", 1500L), c0("C101") }, s => lv(s, 12))));
+            list.Add(("W13 Lv12 留白+3通用(空4栏,7栏位)", mkg(plus(new[] { c0("C151") }), s => { s.controllerSlots = 7; lv(s, 12); })));
+            list.Add(("W14 Lv12 控制欲+9件(含3通用)", mkg(plus(new[] { c0("C47"), c0("C01"), c0("C52"), c0("C95"), c0("C97"), c0("C96") }), s => { s.controllerSlots = 7; lv(s, 12); })));
+            list.Add(("W15 Lv12 起手+3通用(对照)", mkg(gen, s => lv(s, 12))));
+            var gen2 = new[] { ("C129", 1500L), c0("C101"), c0("C53") };
+            list.Add(("W16 Lv12 留白+屠龙者1500+双刃剑+错乱乘积(7栏空3)", mkg(new[] { c0("C151") }.Concat(gen2).ToArray(), s => { s.controllerSlots = 7; lv(s, 12); })));
+            list.Add(("W17 Lv12 控制欲+屠龙者1500+双刃剑+错乱乘积+6件非计分", mkg(new[] { c0("C47") }.Concat(gen2).Concat(new[] { c0("C01"), c0("C52"), c0("C95"), c0("C97"), c0("C96"), c0("C133") }).ToArray(), s => { s.controllerSlots = 7; lv(s, 12); })));
+            list.Add(("W18 Lv12 屠龙者1500+双刃剑+错乱乘积(对照)", mkg(gen2, s => lv(s, 12))));
+            list.Add(("W19 Lv12 5骰全6+C93+C32+掷地有声C67+谢幕C68+中流砥柱C109+回旋镖C158+3通用", mkg(plus(new[] { c0("C93"), c0("C32"), c0("C67"), c0("C68"), c0("C109"), c0("C158") }), s => { six(s, 6); lv(s, 12); })));
+            list.Add(("W20 Lv12 顺子C142+C83+C107+C29+回旋镖C158+3通用", mkg(plus(new[] { c0("C142"), c0("C83"), c0("C107"), c0("C29"), c0("C158") }), s => lv(s, 12))));
+        }
+        else if (v113c)
+        {
+            // v1.1.3 W6 (BZ-06): each rare card that is below x1.5 in the generic builds, with and without it in its archetype.
+            Action<RunState> redF = s => AllFaces(s, f => f.baseColor = "red");
+            var gen = new[] { c0("C101"), c0("C53"), ("C58", 300L) };
+            Func<(string, long)[], (string, long)[]> plus = a => a.Concat(gen).ToArray();
+            list.Add(("P01a C22 Lv12 8骰全6+C21+C22+C93+C32+C31+C87+3通用", mkg(plus(new[] { c0("C21"), c0("C22"), c0("C93"), c0("C32"), c0("C31"), c0("C87") }), s => { AddDice(s, 8); six(s, 6); lv(s, 12); })));
+            list.Add(("P01b 同上去掉C22", mkg(plus(new[] { c0("C21"), c0("C93"), c0("C32"), c0("C31"), c0("C87") }), s => { AddDice(s, 8); six(s, 6); lv(s, 12); })));
+            list.Add(("P02a C25 全红+C25+C146+C69", mk(new[] { "C25", "C146", "C69" }, redF)));
+            list.Add(("P02b 全红+C146+C69", mk(new[] { "C146", "C69" }, redF)));
+            list.Add(("P03a C41 4骰+C103+C41+C157(模仿宁缺毋滥)", mk(new[] { "C103", "C41", "C157" }, s => keep(s, 4))));
+            list.Add(("P03b 4骰+C103+C157", mk(new[] { "C103", "C157" }, s => keep(s, 4))));
+            list.Add(("P04a C71 Lv8 8骰全6+C93+C32+C31+C71(3颗留池6)", mk(new[] { "C93", "C32", "C31", "C71" }, s => { AddDice(s, 8); six(s, 6); lv(s, 8); })));
+            list.Add(("P04b Lv8 8骰全6+C93+C32+C31", mk(new[] { "C93", "C32", "C31" }, s => { AddDice(s, 8); six(s, 6); lv(s, 8); })));
+            list.Add(("P05a C87 Lv12 5骰全6+C93+C32+C31+C87+3通用", mkg(plus(new[] { c0("C93"), c0("C32"), c0("C31"), c0("C87") }), s => { six(s, 6); lv(s, 12); })));
+            list.Add(("P05b 同上去掉C87", mkg(plus(new[] { c0("C93"), c0("C32"), c0("C31") }), s => { six(s, 6); lv(s, 12); })));
+            list.Add(("P06a C89 5骰全黄金面+C89", mk(new[] { "C89" }, s => AllFaces(s, f => f.isGold = true))));
+            list.Add(("P06b 5骰全黄金面", mk(new string[0], s => AllFaces(s, f => f.isGold = true))));
+            list.Add(("P07a C158 再计三件C143+C109+C68+C158", mk(new[] { "C143", "C109", "C68", "C158" }, null)));
+            list.Add(("P07b 再计三件C143+C109+C68", mk(new[] { "C143", "C109", "C68" }, null)));
+            list.Add(("P08a C158 Lv12 5骰全6+C93+C32+C67+C68+C109+C158+3通用", mkg(plus(new[] { c0("C93"), c0("C32"), c0("C67"), c0("C68"), c0("C109"), c0("C158") }), s => { six(s, 6); lv(s, 12); })));
+            list.Add(("P08b 同上去掉C158", mkg(plus(new[] { c0("C93"), c0("C32"), c0("C67"), c0("C68"), c0("C109") }), s => { six(s, 6); lv(s, 12); })));
+            list.Add(("P09a C142 顺子C142+C83+C107+C29+Lv4", mk(new[] { "C142", "C83", "C107", "C29" }, s => s.handLevels.First(h => h.handId == "straight").level = 4)));
+            list.Add(("P09b 顺子C83+C107+C29+Lv4", mk(new[] { "C83", "C107", "C29" }, s => s.handLevels.First(h => h.handId == "straight").level = 4)));
+            list.Add(("P10a C69 全红+C25+C146+C69", mk(new[] { "C25", "C146", "C69" }, redF)));
+            list.Add(("P10b 全红+C25+C146", mk(new[] { "C25", "C146" }, redF)));
+        }
+        else if (v113set)
+        {
+            Action<RunState> red = s => AllFaces(s, f => f.baseColor = "red");
+            list.Add(("V01 起手裸装", mk(new string[0], null)));
+            list.Add(("V02 起手+一马当先C64", mk(new[] { "C64" }, null)));
+            list.Add(("V03 起手+好事成双C143", mk(new[] { "C143" }, null)));
+            list.Add(("V04 起手+中流砥柱C109", mk(new[] { "C109" }, null)));
+            list.Add(("V05 起手+压轴好戏C65", mk(new[] { "C65" }, null)));
+            list.Add(("V06 起手+谢幕C68", mk(new[] { "C68" }, null)));
+            list.Add(("V07 起手+回旋镖C158", mk(new[] { "C158" }, null)));
+            list.Add(("V08 再计三件C143+C109+C68", mk(new[] { "C143", "C109", "C68" }, null)));
+            list.Add(("V09 再计三件+回旋镖C158", mk(new[] { "C143", "C109", "C68", "C158" }, null)));
+            list.Add(("V10 提交顺序C108+C109+C64+C65", mk(new[] { "C108", "C109", "C64", "C65" }, null)));
+            list.Add(("V11 全1+C10+C93+C32+小小回声C66", mk(new[] { "C10", "C93", "C32", "C66" }, s => six(s, 1))));
+            list.Add(("V12 全6+C93+C32+掷地有声C67+C20", mk(new[] { "C93", "C32", "C67", "C20" }, s => six(s, 6))));
+            list.Add(("V13 全红+C25+C146+红色共鸣C69", mk(new[] { "C25", "C146", "C69" }, red)));
+            list.Add(("V14 起手+红色共鸣C69", mk(new[] { "C69" }, null)));
+            list.Add(("V15 全红+C69", mk(new[] { "C69" }, red)));
+            list.Add(("V16 起手+宁缺毋滥C157", mk(new[] { "C157" }, null)));
+            list.Add(("V17 4骰+C103", mk(new[] { "C103" }, s => keep(s, 4))));
+            list.Add(("V18 4骰+C103+C157", mk(new[] { "C103", "C157" }, s => keep(s, 4))));
+            list.Add(("V19 4骰+C103+C157+C22", mk(new[] { "C103", "C157", "C22" }, s => keep(s, 4))));
+            list.Add(("V20 Lv8 4骰全6+C103+C93+C32+C31+C157+C22", mk(new[] { "C103", "C93", "C32", "C31", "C157", "C22" }, s => { keep(s, 4); six(s, 6); lv(s, 8); })));
+            list.Add(("V21 Lv8 3骰全6+C103+C93+C32+C30+C157+C22+C21", mk(new[] { "C103", "C93", "C32", "C30", "C157", "C22", "C21" }, s => { keep(s, 3); six(s, 6); lv(s, 8); })));
+            list.Add(("V22 Lv8 4骰全6+C103+C93+C32+C31+C87+C157+C22", mk(new[] { "C103", "C93", "C32", "C31", "C87", "C157", "C22" }, s => { keep(s, 4); six(s, 6); lv(s, 8); })));
+            list.Add(("V23 留白C151(其余4栏空)", mk(new[] { "C151" }, null)));
+            list.Add(("V24 留白+C33+C42(空2栏)", mk(new[] { "C151", "C33", "C42" }, null)));
+            list.Add(("V25 控制欲C47+3件无关卡", mk(new[] { "C47", "C01", "C52", "C21" }, null)));
+            list.Add(("V26 控制欲C47+9件非计分卡", mk(new[] { "C47", "C01", "C52", "C95", "C97", "C96", "C133", "C21", "C111", "C113" }, s => s.controllerSlots = 7)));
+            list.Add(("V27 顺子C142+C83+C107", mk(new[] { "C142", "C83", "C107" }, null)));
+            list.Add(("V28 顺子C142+C83+C107+C29+Lv4", mk(new[] { "C142", "C83", "C107", "C29" }, s => s.handLevels.First(h => h.handId == "straight").level = 4)));
+            list.Add(("V29 Lv8 8骰全6K8+C21+C22+C93+C32+C31+C87", mk(new[] { "C21", "C22", "C93", "C32", "C31", "C87" }, s => { AddDice(s, 8); six(s, 6); lv(s, 8); })));
+            list.Add(("V30 Lv8 5骰全6+C93+C32+C31+C87", mk(new[] { "C93", "C32", "C31", "C87" }, s => { six(s, 6); lv(s, 8); })));
+        }
+        int NEW = list.Count;
         list.Add(("起手裸装", mk(new string[0], null)));
         list.Add(("全1骰面", mk(new string[0], s => AllFaces(s, f => f.permanentPip = 1))));
         list.Add(("全1骰面+少就是多C10", mk(new[] { "C10" }, s => AllFaces(s, f => f.permanentPip = 1))));
@@ -790,6 +889,7 @@ public static class Program
         list.Add(("[v1.0] 金币:富甲一方C139@80金+有钱真好C44", mk(new[] { "C139", "C44" }, s => s.gold = 80)));
         list.Add(("[v1.1.1] 雇佣兵C136(1颗临时骰)+客串明星C137(每关随机明星点数)", mk(new[] { "C136", "C137" }, s => s.dice.Add(DiceFactory.CreateStandard(cfg, s.nextDieSerial++, "stage_temporary", "")))));
         list.Add(("[v1.0] 首领关:逆流而上C130+屠龙者C129(成长750)", () => { var s = mk(new[] { "C130" }, null)(); s.controllers.Add(Ctl("C129", 7, "none", null, 750)); return s; }));
+        if (v113set) list.RemoveRange(NEW, list.Count - NEW);
         var rows = new ConcurrentDictionary<int, string>(); var data = new ConcurrentDictionary<int, object>();
         // Which stage's normal target the scenario's expected stage total reaches (0 = none).
         Func<double, int> stageReached = total => { int k = 0; for (int i = 0; i < cfg.stages.Length; i++) if (total >= double.Parse(cfg.stages[i].normalTarget)) k = i + 1; return k; };
