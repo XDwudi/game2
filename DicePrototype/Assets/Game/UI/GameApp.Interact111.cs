@@ -47,6 +47,7 @@ namespace DiceCraft
         public void ShowCustomUpgrades111()
         {
             if(ViewState?.phase!="Shop"||IsBusy)return;
+            if (ThemeId11 == GameTheme.DefaultId) { CustomPicker114(); return; }
             var options=Session.CustomDieUpgradeOptions();int left=Session.CustomDieUpgradesRemaining;
             var p=OpenModal("自选改造 · 本店还剩 "+left+" 次");
             const float row=96;

@@ -105,7 +105,7 @@ namespace DiceCraft.Tests
             Assert.That(Button("Study").GetComponentInChildren<TextMeshProUGUI>().text,Is.EqualTo("指定升级 · 加价 "+app.Config.shop.selfStudyPremium));
             Click("Study");
             Assert.That(FindActive<TextMeshProUGUI>("DialogTitle").text,Is.EqualTo("指定升级 · 本店还剩 "+limit+" 次"));
-            Click("StudyBuypair");yield return WaitForIdle();
+            Click("StudyBuypair");Click("StudyConfirm114");yield return WaitForIdle();
             Assert.That(app.Session.State.shop.selfStudyUsed,Is.EqualTo(1));
             Assert.That(Button("Study").GetComponentInChildren<TextMeshProUGUI>().text,Is.EqualTo("指定升级 · 还剩 "+(limit-1)+" 次"));
             Click("Study");

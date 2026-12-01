@@ -140,15 +140,16 @@ namespace DiceCraft.Tests
             foreach(var option in options)
             {
                 // Every row shows the session's live price; a row that can be bought has its price button on.
-                Assert.That(W7bButtonText("CustomBuy"+option.upgradeId),Is.EqualTo(option.price+" 金币"),option.upgradeId);
-                Assert.That(Button("CustomBuy"+option.upgradeId).interactable,Is.EqualTo(option.error==null),option.upgradeId);
+                Assert.That(W7bText("CustomPrice"+option.upgradeId),Is.EqualTo(option.price.ToString()),option.upgradeId);
+                Click("CustomBuy"+option.upgradeId);
+                Assert.That(Button("CustomConfirm114").interactable,Is.EqualTo(option.error==null),option.upgradeId);
                 Assert.That(option.price,Is.EqualTo(app.Session.GetCustomDieUpgradePrice(option.upgradeId)));
             }
             yield return W7bShot("custom-upgrade-list");
             // First purchase: 骰子染红 on two faces of one die.
             var faces=app.Session.LegalUpgradeFaces("U03",id).Take(2).ToArray();Assert.That(faces.Length,Is.EqualTo(2),"The standard die has two faces that are not red.");
             long price=app.Session.GetCustomDieUpgradePrice("U03"),gold=app.Session.State.gold;
-            Click("CustomBuyU03");
+            Click("CustomBuyU03");Click("CustomConfirm114");
             Assert.That(app.FacePickCustom14,Is.True);Assert.That(app.FacePickStep14,Is.EqualTo("S1"));Assert.That(W7bText("FacePickCategory14"),Is.EqualTo("自选改造"));
             Click("Target_"+id);Click("Face_"+faces[0]);Click("AddFace14");Click("Face_"+faces[1]);
             CollectionAssert.AreEqual(faces.OrderBy(f=>f,StringComparer.Ordinal),app.FacePickFaces14);
@@ -162,7 +163,7 @@ namespace DiceCraft.Tests
             Assert.That(after.gold,Is.EqualTo(gold-price));Assert.That(after.shop.selfDieUpgradeUsed,Is.EqualTo(1));
             Assert.That(W7bButtonText("CustomUpgrade111"),Is.EqualTo("自选改造 · 还剩 1 次"),"The entry shows what is left after a purchase.");
             // Second purchase: a whole-die upgrade takes no face.
-            Click("CustomUpgrade111");Click("CustomBuyU05");
+            Click("CustomUpgrade111");Click("CustomBuyU05");Click("CustomConfirm114");
             Click("Target_"+id);Assert.That(app.FacePickStep14,Is.EqualTo("S3"));Assert.That(HasActive("AddFace14"),Is.False);
             Click("ConfirmPurchase");yield return WaitForIdle();app.SkipVisual();yield return WaitForIdle();
             Assert.That(app.Session.State.dice.Single(d=>d.dieId==id).isGlass,Is.True);Assert.That(app.Session.State.shop.selfDieUpgradeUsed,Is.EqualTo(2));
@@ -186,8 +187,9 @@ namespace DiceCraft.Tests
             foreach(var option in app.Session.CustomDieUpgradeOptions())
             {
                 Assert.That(option.error,Is.Not.Null,option.upgradeId);
-                Assert.That(Button("CustomBuy"+option.upgradeId).interactable,Is.False,option.upgradeId);
-                Assert.That(W7bText("CustomNote"+option.upgradeId),Is.EqualTo("现在不能买：还差 "+option.price+" 金币"),option.upgradeId);
+                Click("CustomBuy"+option.upgradeId);
+                Assert.That(Button("CustomConfirm114").interactable,Is.False,option.upgradeId);
+                Assert.That(W7bText("CustomNote"+option.upgradeId),Is.EqualTo("还差 "+option.price+" 金币"),option.upgradeId);
             }
             yield return W7bShot("custom-upgrade-list-no-gold");
         }

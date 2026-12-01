@@ -86,7 +86,7 @@ namespace DiceCraft.Tests
                                 var label=panel.Find(name)?.GetComponent<TextMeshProUGUI>();
                                 Assert.That(label,Is.Not.Null,scope+" "+name);
                                 float width=label.rectTransform.rect.width;
-                                Assert.That(width,Is.EqualTo(balanced||name=="FacePickPrompt14"&&step=="S2"?308:440).Within(.01f),scope+" "+name);
+                                Assert.That(width,Is.EqualTo(440).Within(.01f),scope+" "+name);
                                 var wrap=typeof(GameApp).GetMethod("WrapMeasured21",BindingFlags.NonPublic|BindingFlags.Static);
                                 string expected=(string)wrap.Invoke(null,new object[]{label,source,width,balanced?2:int.MaxValue,label.fontSize,balanced});
                                 label.ForceMeshUpdate();
