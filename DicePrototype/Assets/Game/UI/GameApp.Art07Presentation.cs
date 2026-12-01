@@ -73,6 +73,7 @@ namespace DiceCraft
             if(TryPresentLockedDice07(cmd,result)){LogCommand(cmd,result);return;}
             if(cmd.kind==CommandKind.Submit)
             {
+                BeginActionFeedback114("Submit");
                 lastPresentationBefore07=presentationBefore07.Clone();lastPresentationAfter07=after.Clone();
                 CapturePermanentDisplay07(result.receipt,lastPresentationBefore07,lastPresentationAfter07);
                 try{receipt07=PresentationReceiptAdapter.BuildCommitted(result,presentationBefore07,after,Config);}
@@ -90,11 +91,12 @@ namespace DiceCraft
                     // v1.1.2 (W7 U4): a roll that paid the boss toll says so in the action row ("过路费：−2 金币").
                     LastTransactionSummary07=BossEffectSummary112(result);
                     var brokenPoses=CaptureBrokenPoses07(result.receipt);
-                    BeginRollButtonFeedback07(presentationBefore07?.hand?.hasRolled==false);
+                    rollingToSubmit114 = true;
+                    BeginActionFeedback114("Roll");
                     Session.Busy=true;Refresh();float duration=instant07||reduced?0:fast?.15f:.9f;
                     PresentRollEffects07(result.receipt,brokenPoses,duration);
                     table.BeginRoll(duration);presentationAudio07.PlayCue("SFX_DICE_ROLL",receiptId:result.receipt.commandId);
-                    if(duration<=0){table.FinishRoll();FinishTransactionEffects07();Session.Busy=false;Refresh();}
+                    if(duration<=0){FinishRollGuard114();table.FinishRoll();FinishTransactionEffects07();Session.Busy=false;Refresh();}
                     else visual=StartCoroutine(EndVisual(duration));
                 }
                 else

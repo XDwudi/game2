@@ -230,7 +230,7 @@ namespace DiceCraft.Tests
                     if(h.xMin>p.xMin-3||h.yMin>p.yMin-3||h.xMax<p.xMax+3||h.yMax<p.yMax+3)failures.Add(tag+": the halo "+h+" is not outside the ring "+p);
                     if(halo.GetComponent<Art072Pulse>()==null)failures.Add(tag+": the halo does not pulse like the pool's selection");
                     yield return W9bShot("unlock-pick"+tag);
-                    Click("UnlockCancel111");Canvas.ForceUpdateCanvases();
+                    Click("Clear");Canvas.ForceUpdateCanvases();
                 }
             }
             finally{RefreshLayout11();}

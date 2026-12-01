@@ -92,9 +92,9 @@ namespace DiceCraft.Tests
             var hover=button.GetComponent<Art07HoverTip>();Assert.That(hover,Is.Not.Null);
             if(beforeHover!=null)yield return beforeHover(button);
             string state=StateJson();var disk=File.ReadAllBytes(app.SaveLocation);
-            float shownAt=-1,delta=0;var original=hover.show;
-            hover.show=()=>{shownAt=Time.unscaledTime;delta=Time.unscaledDeltaTime;original();};
-            float began=Time.unscaledTime;hover.OnPointerEnter(new PointerEventData(EventSystem.current));
+            double shownAt=-1,delta=0;var original=hover.show;
+            hover.show=()=>{shownAt=Time.unscaledTimeAsDouble;delta=Time.unscaledDeltaTime;original();};
+            double began=Time.unscaledTimeAsDouble;hover.OnPointerEnter(new PointerEventData(EventSystem.current));
             Assert.That(HasActive("ContentTooltip"),Is.False);
             double limit=Time.realtimeSinceStartupAsDouble+3;
             while(shownAt<0&&Time.realtimeSinceStartupAsDouble<limit)yield return null;

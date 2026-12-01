@@ -77,7 +77,8 @@ namespace DiceCraft
             DrawCards11();
             var rules = Surface11(main, "PrepRules16", 1496, 96, 392, 244, "ui_stage_card", UiKit.Paper);
             string budgets = $"每手最多掷 {Session.InitialRolls} 次\n每关 {Session.InitialSubmissions} 次提交\n每次最多提交 {Session.EffectiveCapacity} 颗";
-            UiKit.Text(rules, "PreviewBudgets", budgets, 20, 12, 352, 220, 22, LabelOn11(rules, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
+            UiKit.Text(rules, "RulesHeading114", "本局规则", 20, 16, 352, 48, 28, LabelOn11(rules, UiKit.Ink)).fontStyle = FontStyles.Bold;
+            UiKit.Text(rules, "PreviewBudgets", budgets, 20, 74, 352, 146, 22, LabelOn11(rules, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
             ChapterStrip16();
             DrawCycleCards10(main, 32, 448, true);
             StageEntryNotes16();

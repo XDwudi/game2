@@ -215,11 +215,11 @@ namespace DiceCraft
     {
         public Action show,hide;
         private bool hovered,shown;
-        private float due;
-        public void OnPointerEnter(PointerEventData e){hovered=true;due=Time.unscaledTime+.3f;}
-        public void OnPointerExit(PointerEventData e){hovered=false;due=Time.unscaledTime+.06f;}
+        private double due;
+        public void OnPointerEnter(PointerEventData e){hovered=true;due=Time.unscaledTimeAsDouble+.3;}
+        public void OnPointerExit(PointerEventData e){hovered=false;due=Time.unscaledTimeAsDouble+.06;}
         public void OnPointerDown(PointerEventData e){hovered=false;shown=false;hide?.Invoke();}
-        private void Update(){if(Time.unscaledTime<due)return;if(hovered&&!shown){shown=true;show?.Invoke();}else if(!hovered&&shown){shown=false;hide?.Invoke();}}
+        private void Update(){if(Time.unscaledTimeAsDouble<due)return;if(hovered&&!shown){shown=true;show?.Invoke();}else if(!hovered&&shown){shown=false;hide?.Invoke();}}
         private void OnDisable(){hovered=shown=false;hide?.Invoke();}
     }
 }

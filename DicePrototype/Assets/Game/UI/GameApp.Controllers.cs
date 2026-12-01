@@ -13,7 +13,7 @@ namespace DiceCraft
         private readonly Dictionary<string,RectTransform> controllerRects=new Dictionary<string,RectTransform>();
         private string draggedController;
         private int controllerInsertion=-1;
-        private RectTransform dragGhost, insertionLine, dragBlocker;
+        private RectTransform dragGhost, dragBlocker;
         private bool controllerOrderPanel;
         public bool IsControllerDragging => draggedController!=null;
         private bool CanReorderControllers => ViewState!=null&&(ViewState.phase=="Shop"||ViewState.phase=="StagePreview")&&!IsBusy&&!Session.HasPendingSave;
@@ -79,66 +79,245 @@ namespace DiceCraft
         }
         private string CompactControllerState(ControllerInstance item)
         {string state=ControllerStateLabel(item);return state.Length==0?"":" · "+(state.Length>10?state.Substring(0,10)+"…":state);}
-        private void AttachControllerDrag(UnityEngine.UI.Button button,ControllerInstance item)
+        private sealed class DragSlot114
         {
-            controllerRects[item.instanceId]=(RectTransform)button.transform;
-            var pointer=UiKit.Component<DiePointer>(button.gameObject);pointer.clicked=null;pointer.dragStart=null;pointer.dragged=null;pointer.dragEnd=null;
-            if(!CanReorderControllers)return;
-            pointer.dragStart=e=>
+            public string id;
+            public RectTransform card;
+            public Transform parent;
+            public int sibling;
+            public Vector2 rest, start, target;
+            public Rect bounds;
+            public RectTransform viewport;
+            public TextMeshProUGUI ordinal;
+        }
+
+        private readonly List<DragSlot114> dragSlots114 = new List<DragSlot114>();
+        private Vector2 grabbed114, landingFrom114;
+        private RectTransform emptySlot114, consequence114;
+        private string[] dropOrder114;
+        private bool landing114;
+        private int sourceSlot114;
+        private double shuffleAt114, landingAt114;
+
+        private void AttachControllerDrag(UnityEngine.UI.Button button, ControllerInstance item)
+        {
+            var card = (RectTransform)button.transform;
+            controllerRects[item.instanceId] = card;
+            var pointer = UiKit.Component<DiePointer>(button.gameObject);
+            pointer.clicked = pointer.dragStart = pointer.dragged = pointer.dragEnd = null;
+            if (!CanReorderControllers) return;
+            void Drag(PointerEventData e)
             {
-                if(e.button!=PointerEventData.InputButton.Left||!CanReorderControllers)return;
-                draggedController=item.instanceId;controllerInsertion=-1;e.eligibleForClick=false;
-                dragBlocker=UiKit.Box(overlay,"DragBlocker",0,0,1920,1080,Color.clear,true);
-                dragGhost=UiKit.Box(overlay,"ControllerGhost",0,0,620,215,UiKit.PanelLight,false);
-                UiKit.Text(dragGhost,"Name",NameOf(item.definitionId),12,10,596,35,24,UiKit.Gold);
+                if (e.button != PointerEventData.InputButton.Left || landing114 || !CanReorderControllers) return;
+                if (draggedController == null)
+                {
+                    if ((ScreenToDesign(e.position) - ScreenToDesign(e.pressPosition)).sqrMagnitude <= 64) return;
+                    BeginControllerDrag114(item, card, e);
+                }
+                if (draggedController == item.instanceId) UpdateControllerDrag(e);
+            }
+            pointer.dragStart = Drag;
+            pointer.dragged = Drag;
+            pointer.dragEnd = e =>
+            {
+                if (draggedController != item.instanceId || landing114) return;
                 UpdateControllerDrag(e);
-            };
-            pointer.dragged=UpdateControllerDrag;
-            pointer.dragEnd=e=>
-            {
-                if(draggedController!=item.instanceId)return;
-                UpdateControllerDrag(e);var original=ViewState.controllers.Select(c=>c.instanceId).ToList();int insertion=controllerInsertion;string moved=draggedController;
-                CancelControllerDrag();e.eligibleForClick=false;
-                if(insertion<0)return;
-                int from=original.IndexOf(moved);original.RemoveAt(from);if(insertion>from)insertion--;original.Insert(Math.Max(0,Math.Min(original.Count,insertion)),moved);
-                CommitControllerOrder(original.ToArray());
+                e.eligibleForClick = false;
+                LandController114(controllerInsertion);
             };
         }
+
+        private Vector2 OverlayPosition114(Vector3 world)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, RectTransformUtility.WorldToScreenPoint(null, world), null, out var p);
+            return p;
+        }
+
+        private void BeginControllerDrag114(ControllerInstance item, RectTransform card, PointerEventData e)
+        {
+            draggedController = item.instanceId;
+            e.eligibleForClick = false;
+            dragSlots114.Clear();
+            foreach (var owned in ViewState.controllers)
+            {
+                if (!controllerRects.TryGetValue(owned.instanceId, out var r) || !r.gameObject.activeInHierarchy) continue;
+                var corners = new Vector3[4];
+                r.GetWorldCorners(corners);
+                var top = ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null, corners[1]));
+                var bottom = ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null, corners[3]));
+                var scroll = r.GetComponentInParent<UnityEngine.UI.ScrollRect>();
+                dragSlots114.Add(new DragSlot114 { id = owned.instanceId, card = r, parent = r.parent, sibling = r.GetSiblingIndex(),
+                    rest = r.anchoredPosition, start = r.anchoredPosition, target = r.anchoredPosition,
+                    bounds = Rect.MinMaxRect(top.x, top.y, bottom.x, bottom.y), viewport = scroll != null ? scroll.viewport : null,
+                    ordinal = r.Find("Ordinal")?.GetComponent<TextMeshProUGUI>() });
+            }
+            sourceSlot114 = dragSlots114.FindIndex(slot => slot.id == item.instanceId && slot.card == card);
+            if (sourceSlot114 < 0)
+            {
+                // A rebuilt or closed panel may still own a queued pointer event.
+                draggedController = null;
+                dragSlots114.Clear();
+                return;
+            }
+            controllerInsertion = sourceSlot114;
+            var source = dragSlots114[sourceSlot114];
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(card, e.pressPosition, null, out grabbed114);
+            if (art07Tooltip != null) art07Tooltip.gameObject.SetActive(false);
+            // The card itself moves, preserving its exact art, value, enchantment and text.
+            emptySlot114 = Surface11(source.parent, "DragVacancy114", source.rest.x, -source.rest.y, card.rect.width, card.rect.height, "ui_slot_inventory", UiKit.PanelLight);
+            dragBlocker = UiKit.Box(overlay, "DragBlocker", 0, 0, 1920, 1080, Color.clear, true);
+            dragGhost = card;
+            card.SetParent(overlay, false);
+            card.SetAsLastSibling();
+            card.localScale = Vector3.one * (reduced ? 1 : 1.08f);
+            card.localRotation = reduced ? Quaternion.identity : Quaternion.Euler(0, 0, 3);
+            var shade = UiKit.Box(card, "DragShadow114", 4, 6, card.rect.width, card.rect.height, UiKit.Shadow);
+            shade.SetAsFirstSibling();
+        }
+
         private void UpdateControllerDrag(PointerEventData e)
         {
-            if(!IsControllerDragging)return;
-            var p=ScreenToDesign(e.position);dragGhost.anchoredPosition=new Vector2(Mathf.Clamp(p.x+18,0,1300),-Mathf.Clamp(p.y+18,0,865));
-            controllerInsertion=-1;if(insertionLine!=null)insertionLine.gameObject.SetActive(false);
-            for(int i=0;i<ViewState.controllers.Count;i++)
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, e.position, null, out var mouse);
+            Vector3 offset = dragGhost.localRotation * Vector3.Scale(grabbed114, dragGhost.localScale);
+            dragGhost.anchoredPosition = mouse - (Vector2)offset;
+            var point = ScreenToDesign(e.position);
+            int target = -1;
+            for (int i = 0; i < dragSlots114.Count; i++)
             {
-                if(!controllerRects.TryGetValue(ViewState.controllers[i].instanceId,out var r)||r==null||!r.gameObject.activeInHierarchy)continue;
-                var mask=r.GetComponentInParent<UnityEngine.UI.Mask>();
-                if(mask!=null&&!RectTransformUtility.RectangleContainsScreenPoint((RectTransform)mask.transform,e.position,null))continue;
-                if(!RectTransformUtility.RectangleContainsScreenPoint(r,e.position,null))continue;
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(r,e.position,null,out var local);
-                bool after=local.x>r.rect.center.x;controllerInsertion=i+(after?1:0);
-                var corners=new Vector3[4];r.GetWorldCorners(corners);var screen=RectTransformUtility.WorldToScreenPoint(null,after?corners[2]:corners[1]);var pos=ScreenToDesign(screen);
-                insertionLine=UiKit.Box(overlay,"ControllerInsertion",pos.x-3,pos.y,6,r.rect.height*canvas.scaleFactor/canvas.scaleFactor,UiKit.Teal,false);break;
+                var slot = dragSlots114[i];
+                if (slot.viewport != null && !RectTransformUtility.RectangleContainsScreenPoint(slot.viewport, e.position)) continue;
+                var area = slot.bounds;
+                if (point.y < area.yMin || point.y > area.yMax || point.x < area.xMin || point.x > area.xMax)
+                {
+                    // The narrow gap between neighbours belongs to the same insertion boundary.
+                    if (i + 1 >= dragSlots114.Count || point.y < area.yMin || point.y > area.yMax ||
+                        point.x <= area.xMax || point.x >= dragSlots114[i + 1].bounds.xMin ||
+                        Mathf.Abs(area.yMin - dragSlots114[i + 1].bounds.yMin) > 2) continue;
+                }
+                int boundary = point.x > area.center.x ? i + 1 : i;
+                target = boundary > sourceSlot114 ? boundary - 1 : boundary;
+                break;
             }
-            string preview="松手取消";
-            if(controllerInsertion>=0)
-            {
-                var candidate=ViewState.controllers.Select(c=>c.Clone()).ToList();int from=candidate.FindIndex(c=>c.instanceId==draggedController);var moved=candidate[from];candidate.RemoveAt(from);
-                int to=controllerInsertion>from?controllerInsertion-1:controllerInsertion;candidate.Insert(Math.Max(0,Math.Min(candidate.Count,to)),moved);
-                var sources=ControllerRules.ResolveSources(candidate);
-                // v1.1 (W09): cards by their position in the new order, never by instance id; "提交栏 N 格" instead of "容量 K".
-                var mimics=sources.Where(s=>s.emitterDefinitionId=="C41").Take(4).Select(s=>CardPosition11(candidate,s.emitterId)+" "+NameOf("C41")+" → "+(s.abilityId==null?"无能力":NameOf(s.abilityId)+"（"+(CardPosition11(candidate,s.stateOwnerId)??"—")+"）"));
-                // p1.0.0: outside the debug workspace the core quotes the capacity for the new order (boss modifier, disabled cards and altars included).
-                int k=ViewState.debugCapacityOverride>0?ViewState.debugCapacityOverride:ViewState.debugWorkspace?ControllerRules.Capacity(candidate,Config,ViewState.isDebug):Session.CapacityForOrder(candidate.Select(c=>c.instanceId).ToList());
-                preview="放在这里 · 栏位 "+ControllerRules.OrdinaryUsed(candidate,Config)+(IsDebugWorkspace?"（调试）":IsPracticeRun11?"":" / "+ViewState.controllerSlots)+" · 提交栏 "+Session.EffectiveCapacity+" → "+k+" 格\n"+string.Join("\n",mimics);
-            }
-            UiKit.Text(dragGhost,"Candidate",preview,12,52,596,150,20,UiKit.Teal);
+            SetControllerVacancy114(target);
         }
+
+        private void SetControllerVacancy114(int target)
+        {
+            if (target == controllerInsertion) return;
+            controllerInsertion = target;
+            int vacancy = target < 0 ? sourceSlot114 : target;
+            var order = dragSlots114.ToList();
+            var moving = order[sourceSlot114];
+            order.RemoveAt(sourceSlot114);
+            order.Insert(vacancy, moving);
+            for (int i = 0; i < order.Count; i++)
+            {
+                var slot = order[i];
+                if (slot.ordinal != null) slot.ordinal.text = (i + 1).ToString();
+                slot.start = slot.card.anchoredPosition;
+                slot.target = dragSlots114[i].rest;
+            }
+            emptySlot114.anchoredPosition = dragSlots114[vacancy].rest;
+            shuffleAt114 = Time.unscaledTimeAsDouble;
+            TickControllerDrag114();
+            UpdateDragConsequence114(target);
+        }
+
+        private string[] CandidateOrder114(int index)
+        {
+            var ids = ViewState.controllers.Select(c => c.instanceId).ToList();
+            string neighbour = dragSlots114[index].id;
+            if (neighbour != draggedController)
+            {
+                ids.Remove(draggedController);
+                ids.Insert(ids.IndexOf(neighbour) + (index > sourceSlot114 ? 1 : 0), draggedController);
+            }
+            return ids.ToArray();
+        }
+
+        private void UpdateDragConsequence114(int target)
+        {
+            if (consequence114 != null) consequence114.gameObject.SetActive(false);
+            if (target < 0 || target == sourceSlot114) return;
+            string[] ids = CandidateOrder114(target);
+            var cards = ids.Select(id => ViewState.controllers.First(c => c.instanceId == id)).ToList();
+            var changes = new List<string>();
+            int capacity = Session.CapacityForOrder(ids);
+            if (capacity != Session.EffectiveCapacity) changes.Add("提交栏 " + Session.EffectiveCapacity + " → " + capacity + " 格");
+            var original = ControllerRules.ResolveSources(ViewState.controllers);
+            foreach (var mimic in ControllerRules.ResolveSources(cards).Where(s => s.emitterDefinitionId == "C41"))
+            {
+                var prior = original.FirstOrDefault(s => s.emitterId == mimic.emitterId);
+                if (prior?.stateOwnerId != mimic.stateOwnerId || prior?.abilityId != mimic.abilityId)
+                    changes.Add(NameOf("C41") + " → " + (mimic.abilityId == null ? "无" : NameOf(mimic.abilityId)));
+            }
+            if (changes.Count == 0) return;
+            consequence114 = UiKit.PaperFrame(dragGhost, "DragConsequence114", 0, dragGhost.rect.height + 5, 320, 34 * changes.Count + 12, UiKit.Paper);
+            UiKit.Text(consequence114, "Change", string.Join("\n", changes), 8, 4, 304, 34 * changes.Count, 20, LabelOn11(consequence114, UiKit.Ink));
+        }
+
+        private void LandController114(int target)
+        {
+            if (landing114) return;
+            if (target < 0) SetControllerVacancy114(-1);
+            landing114 = true;
+            dropOrder114 = target >= 0 ? CandidateOrder114(target) : null;
+            controllerInsertion = target >= 0 ? target : sourceSlot114;
+            landingAt114 = Time.unscaledTimeAsDouble;
+            landingFrom114 = dragGhost.anchoredPosition;
+            if (consequence114 != null) consequence114.gameObject.SetActive(false);
+            TickControllerDrag114();
+        }
+
+        private void TickControllerDrag114()
+        {
+            if (dragGhost == null || !IsControllerDragging) return;
+            float move = reduced ? 1 : Mathf.Clamp01((float)((Time.unscaledTimeAsDouble - shuffleAt114) / .12));
+            foreach (var slot in dragSlots114)
+                if (slot.card != dragGhost) slot.card.anchoredPosition = Vector2.Lerp(slot.start, slot.target, move);
+            if (!landing114) return;
+            var dest = dragSlots114[controllerInsertion];
+            float t = reduced ? 1 : Mathf.Clamp01((float)((Time.unscaledTimeAsDouble - landingAt114) / .10));
+            var stationary = (RectTransform)dest.parent;
+            Vector2 local = new Vector2(stationary.rect.xMin, stationary.rect.yMax) + dest.rest;
+            dragGhost.anchoredPosition = Vector2.Lerp(landingFrom114, OverlayPosition114(stationary.TransformPoint(local)), t);
+            dragGhost.localRotation = Quaternion.Euler(0, 0, reduced ? 0 : 3 * (1 - t));
+            dragGhost.localScale = Vector3.one * (reduced ? 1 : Mathf.Lerp(1.08f, 1, t));
+            if (t < 1) return;
+            var result = dropOrder114;
+            CancelControllerDrag();
+            if (result != null) CommitControllerOrder(result);
+        }
+
         public void CancelControllerDrag()
         {
-            draggedController=null;controllerInsertion=-1;
-            if(dragGhost!=null)dragGhost.gameObject.SetActive(false);if(insertionLine!=null)insertionLine.gameObject.SetActive(false);if(dragBlocker!=null)dragBlocker.gameObject.SetActive(false);
+            if (dragGhost != null && dragSlots114.Count > 0)
+            {
+                var origin = dragSlots114[sourceSlot114];
+                dragGhost.SetParent(origin.parent, false);
+                dragGhost.SetSiblingIndex(origin.sibling);
+                dragGhost.localScale = Vector3.one;
+                dragGhost.localRotation = Quaternion.identity;
+                dragGhost.Find("DragShadow114")?.gameObject.SetActive(false);
+                for (int i = 0; i < dragSlots114.Count; i++)
+                {
+                    var slot = dragSlots114[i];
+                    slot.card.anchoredPosition = slot.rest;
+                    if (slot.ordinal != null) slot.ordinal.text = (i + 1).ToString();
+                }
+            }
+            if (consequence114 != null) consequence114.gameObject.SetActive(false);
+            if (emptySlot114 != null) emptySlot114.gameObject.SetActive(false);
+            if (dragBlocker != null) dragBlocker.gameObject.SetActive(false);
+            dragSlots114.Clear();
+            dragGhost = null;
+            consequence114 = null;
+            draggedController = null;
+            controllerInsertion = -1;
+            dropOrder114 = null;
+            landing114 = false;
         }
+
         private void CommitControllerOrder(string[] ids)
         {
             bool reopen=controllerOrderPanel;
@@ -160,8 +339,13 @@ namespace DiceCraft
             for(int i=0;i<ViewState.controllers.Count;i++)
             {
                 var c=ViewState.controllers[i];float x=(i%3)*490,y=(i/3)*175;
-                var b=UiKit.Button(list,"OrderCard"+c.instanceId,(i+1)+". "+NameOf(c.definitionId)+" · "+EnchantShort(c.enchantmentId)+"\n"+ControllerStateLabel(c),x,y,470,105,()=>ShowController(c,ViewState.phase=="Shop"));
-                b.GetComponentInChildren<TextMeshProUGUI>().fontSize=21;AttachControllerDrag(b,c);
+                var b=UiKit.Button(list,"OrderCard"+c.instanceId,NameOf(c.definitionId)+" · "+EnchantShort(c.enchantmentId)+"\n"+ControllerStateLabel(c),x,y,470,105,()=>ShowController(c,ViewState.phase=="Shop"));
+                var label = b.GetComponentInChildren<TextMeshProUGUI>();
+                label.fontSize = 21;
+                label.rectTransform.offsetMin += new Vector2(54, 0);
+                var ordinal = UiKit.Text(b.transform, "Ordinal", (i + 1).ToString(), 8, 8, 42, 42, 21, LabelOn11(b.targetGraphic as UnityEngine.UI.Image), TextAlignmentOptions.Center);
+                ordinal.raycastTarget = false;
+                AttachControllerDrag(b,c);
                 UiKit.Button(list,"MoveLeft"+c.instanceId,"←",x,y+115,225,60,()=>MoveController(c.instanceId,-1),CanReorderControllers&&i>0);
                 UiKit.Button(list,"MoveRight"+c.instanceId,"→",x+245,y+115,225,60,()=>MoveController(c.instanceId,1),CanReorderControllers&&i<ViewState.controllers.Count-1);
             }

@@ -85,6 +85,7 @@ namespace DiceCraft
             { ViewState=Session?.State;displayedSession=Session;controllerSourceCache=null; }
             SyncLootPage15();
             SyncSettlementBackdropView07();
+            if (IsControllerDragging) CancelControllerDrag();
             UiKit.Clear(main); table.Hide(); visibleDice.Clear(); dieCenters.Clear(); controllerRects.Clear();lockedSlotRects07.Clear();
             if(inMenu || ViewState==null) { inMenu=true; HideHighScore073(); ApplyTableMood11(); ClearScore11(); Menu(); if(Session.HasPendingSave)SaveFailure(); return; }
             Header();
@@ -171,8 +172,8 @@ namespace DiceCraft
             else {PlaySound(cmd.kind==CommandKind.ConfirmLocks?"lock":cmd.kind==CommandKind.Buy||cmd.kind==CommandKind.Study?"purchase":"use");Refresh();}
             if(!result.duplicate)LogCommand(cmd,result);
         }
-        private IEnumerator EndVisual(float seconds){float elapsed=0;while(elapsed<seconds){if(!modal)elapsed+=Time.unscaledDeltaTime;yield return null;}FinishTransactionEffects07();table.FinishRoll();presentationAudio07?.PlayCue("SFX_DICE_LAND");Session.Busy=false;visual=null;Refresh();}
-        public void SkipVisual(){if(LootRevealPlaying15){FinishLootReveal15();return;}if(CompleteDiceInteraction07()){table.FinishLayoutTransitions();return;}if(SettlementRevealPlaying07){CompleteSettlementReveal07();return;}if(IsPresenting07){presentationPlayer07.Skip();table.FinishLayoutTransitions();return;}if(visual!=null){StopCoroutine(visual);visual=null;}FinishTransactionEffects07();table.FinishRoll();if(Session!=null)Session.Busy=false;Refresh();table.FinishLayoutTransitions();}
+        private IEnumerator EndVisual(float seconds){float elapsed=0;while(elapsed<seconds){if(!modal)elapsed+=Time.unscaledDeltaTime;yield return null;}FinishTransactionEffects07();if (rollingToSubmit114) FinishRollGuard114();table.FinishRoll();presentationAudio07?.PlayCue("SFX_DICE_LAND");Session.Busy=false;visual=null;Refresh();}
+        public void SkipVisual(){if(LootRevealPlaying15){FinishLootReveal15();return;}if(CompleteDiceInteraction07()){table.FinishLayoutTransitions();return;}if(SettlementRevealPlaying07){CompleteSettlementReveal07();return;}if(IsPresenting07){presentationPlayer07.Skip();table.FinishLayoutTransitions();return;}if(visual!=null){StopCoroutine(visual);visual=null;}if (rollingToSubmit114) FinishRollGuard114();FinishTransactionEffects07();table.FinishRoll();if(Session!=null)Session.Busy=false;Refresh();table.FinishLayoutTransitions();}
         private void Update()
         {
             if(!StartupReady07){TickStartupLoad07();TickDisplay();return;}
@@ -184,10 +185,16 @@ namespace DiceCraft
             TickTerminalCue07();
             TickPresentation07();
             table.Paused=modal;
+            if (IsControllerDragging)
+            {
+                bool cancel = Keyboard.current?.escapeKey.wasPressedThisFrame == true || Mouse.current?.rightButton.wasPressedThisFrame == true;
+                if (cancel && !landing114) LandController114(-1);
+                TickControllerDrag114();
+                return;
+            }
             if(Art07HandleRebinding())return;
             if(draggedDie07!=null){if(Keyboard.current?.escapeKey.wasPressedThisFrame==true)CancelDieDrag07();return;}
             var k=Keyboard.current;if(k==null)return;
-            if(IsControllerDragging){if(k.escapeKey.wasPressedThisFrame)CancelControllerDrag();return;}
             if(DisplayPreferences!=null&&DisplayPreferences.IsPending){if(k.escapeKey.wasPressedThisFrame)DisplayPreferences.Revert();return;}
             // V1.1 W14 (SHOP_LAYOUT 7): Esc leaves the shop's face pick before it opens the pause page.
             if(k.escapeKey.wasPressedThisFrame){if(modal)CloseModal();else if(FacePickActive14)CancelFacePick14();else if(lootFromShop15)EnterShop15();else if(!inMenu)Pause();return;}
@@ -214,7 +221,7 @@ namespace DiceCraft
             for(int i=0;i<DigitKeys.Length&&i<visibleDice.Count;i++)if(k[DigitKeys[i]].wasPressedThisFrame){Session.TogglePending(visibleDice[i]);Refresh();return;}
             if(Art07KeyPressed("Lock"))Send(new SessionCommand{kind=CommandKind.ConfirmLocks});
             else if(Art07KeyPressed("Roll"))Send(new SessionCommand{kind=CommandKind.Roll});
-            else if(Art07KeyPressed("Clear")){Session.ClearPending();Refresh();}
+            else if(Art07KeyPressed("Clear")){if(unlockPick111!=null)CancelUnlockPick111();else {Session.ClearPending();Refresh();}}
             else if(Art07KeyPressed("Submit"))Send(new SessionCommand{kind=CommandKind.Submit});
         }
         private void ReturnMenu(){if(!StartupReady07)return;CompleteSettlementReveal07();if(IsBusy)SkipVisual();if(Session.HasPendingSave){SaveFailure();return;}CloseModal();facePick14=null;inMenu=true; if(tutorial||IsDebugWorkspace){tutorial=false;Session=new GameSession(Config,saves,saves.Load());debugDraft=null;}Refresh();}

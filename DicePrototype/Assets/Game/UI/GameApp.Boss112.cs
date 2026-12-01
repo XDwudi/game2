@@ -67,7 +67,6 @@ namespace DiceCraft
             var tip=button.GetComponent<Art07HoverTip>();if(tip!=null)tip.show=null;
             var root=(RectTransform)button.transform;var face=(RectTransform)button.targetGraphic.transform;
             var label=root.Find("Label").GetComponent<TextMeshProUGUI>();
-            label.enableAutoSizing=false;
             if(toll<=0)return;
             // The mark keeps the 19.5-unit body size; its line ends on the inside of the face's drawn bottom frame (at least 2
             // units above the foot: comic's ink base is thicker, first PlayMode run 2026-11-29), the label is centred in the band

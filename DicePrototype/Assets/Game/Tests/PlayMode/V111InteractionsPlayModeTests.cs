@@ -228,18 +228,18 @@ namespace DiceCraft.Tests
             ClickDie(locked[1]);
             Assert.That(app.UnlockPick111,Is.EqualTo(locked[1]));Assert.That(StateJson(),Is.EqualTo(before),"Selecting a locked die sends nothing.");
             Assert.That(HasActive("UnlockPick111_"+locked[1]),Is.True);
-            Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回 · "+keyName+"（剩 3 次）"));
-            Assert.That(Button("UnlockDie111").interactable,Is.True);Assert.That(HasActive("UnlockCancel111"),Is.True);
+            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 3"));
+            Assert.That(Button("Confirm").interactable,Is.True);Assert.That(HasActive("Clear"),Is.True);
             yield return W7bShot("unlock-by-key-ring");
-            Click("UnlockCancel111");Assert.That(app.UnlockPick111,Is.Null);Assert.That(HasActive("UnlockDie111"),Is.False);Assert.That(StateJson(),Is.EqualTo(before));
+            Click("Clear");Assert.That(app.UnlockPick111,Is.Null);Assert.That(W7bButtonText("Confirm"),Does.Not.StartWith("撤回"));Assert.That(StateJson(),Is.EqualTo(before));
             int rolls=app.Session.State.hand.rollsRemaining;
             for(int step=0;step<3;step++)
             {
                 // Take back the middle die first, then the first, then the last one.
                 string id=step==0?locked[1]:step==1?locked[0]:locked[2];int usesBefore=3-step;
                 var remaining=app.Session.State.hand.orderedLockedIds.Where(x=>x!=id).ToArray();
-                ClickDie(id);Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回 · "+keyName+"（剩 "+usesBefore+" 次）"));
-                Click("UnlockDie111");yield return WaitForIdle();yield return W11Settle();
+                ClickDie(id);Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 "+usesBefore));
+                Click("Confirm");yield return WaitForIdle();yield return W11Settle();
                 var s=app.Session.State;var receipt=W7bLastReceipt;
                 Assert.That(receipt.command.kind,Is.EqualTo(CommandKind.UnlockDie));Assert.That(receipt.command.targetDieId,Is.EqualTo(id));
                 CollectionAssert.AreEqual(new[]{"DieUnlocked","ItemUsed"},receipt.effects.Where(e=>e.kind=="DieUnlocked"||e.kind=="ItemUsed").Select(e=>e.kind),"The unlock is recorded first, then the use of the key ring.");
@@ -284,9 +284,9 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.UnlockQuote(locked[0]).sourceId,Is.EqualTo("C154"));
             Assert.That(CardSays("本手免费撤回可用"),Is.True,"The card shows that this hand's free unlock is still there.");
             ClickDie(locked[0]);
-            Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回 · "+cardName+"（本手免费）"),"The rules pick the source; the free unlock comes first.");
+            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · 免费"),"The rules pick the source; the free unlock comes first.");
             yield return W7bShot("unlock-by-free-card");
-            Click("UnlockDie111");yield return WaitForIdle();yield return W11Settle();
+            Click("Confirm");yield return WaitForIdle();yield return W11Settle();
             var receipt=W7bLastReceipt;
             Assert.That(receipt.effects.Single(e=>e.kind=="DieUnlocked").sourceId,Is.EqualTo("C154"));
             Assert.That(receipt.effects.Any(e=>e.kind=="ItemUsed"),Is.False,"The free unlock uses no item.");
@@ -295,8 +295,8 @@ namespace DiceCraft.Tests
             Assert.That(app.LastTransactionSummary07,Does.Contain(cardName).And.Not.Contain("还剩"));
             // The next unlock of the same hand is the key ring's.
             ClickDie(locked[1]);
-            Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回 · "+keyName+"（剩 3 次）"));
-            Click("UnlockDie111");yield return WaitForIdle();
+            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 3"));
+            Click("Confirm");yield return WaitForIdle();
             Assert.That(W7bLastReceipt.effects.Single(e=>e.kind=="DieUnlocked").sourceId,Is.EqualTo("I13"));Assert.That(W7bKeyRing.usesRemaining,Is.EqualTo(2));
         }
 
@@ -313,7 +313,7 @@ namespace DiceCraft.Tests
             string before=StateJson();
             ClickDie(locked[0]);
             Assert.That(app.UnlockPick111,Is.EqualTo(locked[0]),"Holding a key ring, the locked die is selected and the reason is given.");
-            Assert.That(Button("UnlockDie111").interactable,Is.False);Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回"));
+            Assert.That(Button("Confirm").interactable,Is.False);Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回"));
             Assert.That(W7bText("ActionReason"),Does.StartWith("不能撤回"+GameApp.DieName11(locked[0])).And.Contain("徒手"));
             yield return W7bShot("unlock-blocked-bare-hands");
             var refused=app.Send(new SessionCommand{kind=CommandKind.UnlockDie,targetDieId=locked[0]});
@@ -323,18 +323,18 @@ namespace DiceCraft.Tests
             W11Apply(W7bUnlockScene(new[]{"C154"},2,true,noItems,8));yield return W11Settle();
             locked=app.Session.State.hand.orderedLockedIds.ToArray();
             ClickDie(locked[0]);
-            Assert.That(Button("UnlockDie111").interactable,Is.True);Assert.That(W7bButtonText("UnlockDie111"),Does.Contain("本手免费"));
-            Click("UnlockDie111");yield return WaitForIdle();
+            Assert.That(Button("Confirm").interactable,Is.True);Assert.That(W7bButtonText("Confirm"),Does.Contain("免费"));
+            Click("Confirm");yield return WaitForIdle();
             Assert.That(W7bLastReceipt.effects.Single(e=>e.kind=="DieUnlocked").sourceId,Is.EqualTo("C154"));
             // With the free unlock used and the key ring blocked, the reason says both.
             locked=app.Session.State.hand.orderedLockedIds.ToArray();ClickDie(locked[0]);
-            Assert.That(Button("UnlockDie111").interactable,Is.False);
+            Assert.That(Button("Confirm").interactable,Is.False);
             Assert.That(W7bText("ActionReason"),Does.Contain("徒手").And.Contain(app.Config.Controller("C154").displayName));
             // Without any source a click on a locked die opens its details, as before p1.1.1.
             W11Apply(W7bUnlockScene(new string[0],2,false));yield return W11Settle();
             locked=app.Session.State.hand.orderedLockedIds.ToArray();
             ClickDie(locked[0]);
-            Assert.That(app.UnlockPick111,Is.Null);Assert.That(HasActive("UnlockDie111"),Is.False);
+            Assert.That(app.UnlockPick111,Is.Null);Assert.That(W7bButtonText("Confirm"),Does.Not.StartWith("撤回"));
             Assert.That(HasActive("CloseDialog"),Is.True,"The die's details opened.");
             Click("CloseDialog");
         }

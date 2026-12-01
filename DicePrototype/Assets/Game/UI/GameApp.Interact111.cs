@@ -137,35 +137,6 @@ namespace DiceCraft
             if(view.error==GameSession.UnlockTargetInvalid)return "选一颗已锁定的骰子。";
             return view.error;
         }
-        /// <summary>
-        /// The action row while a locked die is selected: the primary button is 撤回 with the source the rules will use
-        /// written on it (an explicit button: the click on the die only selected it), the second one clears the
-        /// selection, and the hint says what will happen or why it cannot. Returns false when no die is selected.
-        /// </summary>
-        private bool UnlockActions111(Layout11 l,out string reason)
-        {
-            reason=null;SyncUnlock111();
-            if(unlockPick111==null)return false;
-            string id=unlockPick111;var view=UnlockQuote111(id);string die=DieName11(id);
-            if(view.available)
-            {
-                reason=view.sourceId=="C154"?"撤回"+die+"：用"+NameOf("C154")+"，本手免费 1 次。骰子回到骰池，可以重掷或再锁定。"
-                    :"撤回"+die+"：用掉"+NameOf("I13")+" 1 次（现在剩 "+view.keyRingUses+" 次），不能反悔。骰子回到骰池，可以重掷或再锁定。";
-                // W9a fix: at 150 % "撤回 · 钥匙串（剩 3 次）" is wider than the primary slot and ran over the button's edges; the
-                // button then grows to the right, into the free room before 结束本关, keeping its text size.
-                string unlockLabel="撤回 · "+UnlockSourceText111(view);
-                float unlockNeed=PreferredWidth11(unlockLabel,28)+48;
-                if(unlockNeed>l.primary.width)l.primary=new Rect(l.primary.x,l.primary.y,Mathf.Min(unlockNeed,l.end.x-16-l.primary.x),l.primary.height);
-                PrimaryButton11("UnlockDie111",unlockLabel,()=>SendUnlock111(id),true,l);
-            }
-            else
-            {
-                reason="不能撤回"+die+"："+(UnlockReason111(view)??"");
-                PrimaryButton11("UnlockDie111","撤回",()=>{},false,l);
-            }
-            SecondaryButton11("UnlockCancel111","取消选择",CancelUnlockPick111,l);
-            return true;
-        }
         private void SendUnlock111(string dieId)
         {
             if(IsBusy||Session.HasPendingSave)return;

@@ -255,7 +255,12 @@ namespace DiceCraft
             }
             // 在售 4/6 between the title and the refresh button.
             float capX=titleRight+16;
-            FitLine13(shelf,"ShelfCapacity071","在售 "+offers.Count(o=>!o.sold)+"/"+capacity,capX,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,rx-capX-12),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
+            var onSale = offers.Where(o => !o.sold).ToArray();
+            bool needsSale = onSale.Length > 0 && onSale.All(o =>
+                ViewState.controllers.Count >= Config.maxControllerInstances ||
+                ControllerRules.OrdinaryUsed(ViewState.controllers.Concat(new[] { o.controller }).ToArray(), Config) > ViewState.controllerSlots);
+            string capacityHint = "在售 " + onSale.Length + "/" + capacity + (needsSale ? " · 先卖出一张再买" : "");
+            FitLine13(shelf,"ShelfCapacity071",capacityHint,capX,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,rx-capX-12),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
             int slots=Math.Max(offers.Length,capacity);
             float w=ShopCardWidth14,gap=(l.cards.width-2*ShopPad14-6*w)/5f,y=l.cards.y+ShopHead14;
             for(int i=0;i<slots;i++)

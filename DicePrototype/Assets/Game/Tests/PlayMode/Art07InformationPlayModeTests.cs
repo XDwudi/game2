@@ -174,17 +174,17 @@ namespace DiceCraft.Tests
             string rarity=app.Config.Controller(app.Session.State.controllers.Single(c=>c.instanceId==instance).definitionId).rarity;
             Assert.That(card.transform.Find("RarityGem13").GetComponent<UnityEngine.UI.Image>().sprite.name,Is.EqualTo("ui_gem_"+(rarity=="rare"?"rare":rarity=="uncommon"?"advanced":"common")));
             var hover=card.GetComponent<Art07HoverTip>();var originalShow=hover.show;var originalHide=hover.hide;
-            float shownAt=-1,hiddenAt=-1,showFrame=0,hideFrame=0;
-            hover.show=()=>{shownAt=Time.unscaledTime;showFrame=Time.unscaledDeltaTime;originalShow();};
-            hover.hide=()=>{hiddenAt=Time.unscaledTime;hideFrame=Time.unscaledDeltaTime;originalHide();};
-            float enteredAt=Time.unscaledTime;hover.OnPointerEnter(new PointerEventData(EventSystem.current));
+            double shownAt=-1,hiddenAt=-1,showFrame=0,hideFrame=0;
+            hover.show=()=>{shownAt=Time.unscaledTimeAsDouble;showFrame=Time.unscaledDeltaTime;originalShow();};
+            hover.hide=()=>{hiddenAt=Time.unscaledTimeAsDouble;hideFrame=Time.unscaledDeltaTime;originalHide();};
+            double enteredAt=Time.unscaledTimeAsDouble;hover.OnPointerEnter(new PointerEventData(EventSystem.current));
             Assert.That(HasActive("ContentTooltip"),Is.False);
             double deadline=Time.realtimeSinceStartupAsDouble+3;
             while(shownAt<0&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
             Assert.That(shownAt-enteredAt,Is.GreaterThanOrEqualTo(.3f-.0001f));
             Assert.That(shownAt-enteredAt,Is.LessThanOrEqualTo(.3f+showFrame+.001f),"Show on the first rendered frame after the real 300ms deadline.");
             Assert.That(HasActive("ContentTooltip"),Is.True);
-            float exitedAt=Time.unscaledTime;hiddenAt=-1;hover.OnPointerExit(new PointerEventData(EventSystem.current));
+            double exitedAt=Time.unscaledTimeAsDouble;hiddenAt=-1;hover.OnPointerExit(new PointerEventData(EventSystem.current));
             deadline=Time.realtimeSinceStartupAsDouble+3;while(hiddenAt<0&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
             Assert.That(hiddenAt-exitedAt,Is.GreaterThanOrEqualTo(.06f-.0001f));
             Assert.That(hiddenAt-exitedAt,Is.LessThanOrEqualTo(.06f+hideFrame+.001f));Assert.That(HasActive("ContentTooltip"),Is.False);
@@ -193,6 +193,7 @@ namespace DiceCraft.Tests
             Assert.That(detail.Find("RarityTicks").childCount,Is.InRange(1,3));Assert.That(detail.GetComponentsInChildren<TextMeshProUGUI>().Any(t=>t.text.Contains("▰")),Is.False);
             var badge=detail.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Badge");Assert.That(badge.sizeDelta,Is.EqualTo(new Vector2(40,40)));
             Click("CloseDialog");Click("Submit");app.SkipVisual();Click("EndStage");app.SkipVisual();Click("SettlementContinue");
+            Assert.That(FindActive<TextMeshProUGUI>("ShelfCapacity071").text, Does.Contain("先卖出一张再买"));
             foreach(var offer in app.Session.State.shop.offers.Where(o=>o.category=="controller"))
             {
                 long cost=app.Session.GetOfferNetPrice(offer);
