@@ -87,7 +87,7 @@ def launch(args):
         existing = set(Path("evidence").glob("*/unity/nunit-*.xml"))
         env = dict(os.environ, V114_RES_DIR=str(folder.resolve()), V114_RES_PHASE=args.phase,
                    V114_RES_SIZE=size, V114_RES_THEME="default")
-        args_ps = ["powershell.exe", "-NoProfile", "-File", "tools/unity_windowed_tests.ps1",
+        args_ps = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/unity_windowed_tests.ps1",
                    "-GameView", size, "-Filter", TEST, "-Log", str(log)]
         if args.unity:
             args_ps.extend(["-Unity", str(args.unity.resolve())])

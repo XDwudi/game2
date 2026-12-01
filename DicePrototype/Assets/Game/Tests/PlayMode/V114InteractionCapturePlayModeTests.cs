@@ -28,6 +28,13 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V114_CAPTURE02_FixedCameraActionsAndCardGesture()
         {
+            bool clean=GameApp.CleanCapture11;GameApp.CleanCapture11=true;
+            try {yield return CaptureInteraction114();}
+            finally {GameApp.CleanCapture11=clean;}
+        }
+
+        private IEnumerator CaptureInteraction114()
+        {
             string phase = typeof(PageButton15).GetProperty("PointerReadyAt") == null ? "before" : "sample";
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", "artifacts/cache/v114/interaction", phase,
                 Screen.width + "x" + Screen.height, DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")));
@@ -38,6 +45,7 @@ namespace DiceCraft.Tests
             IEnumerator Frame(string group, string name)
             {
                 yield return new WaitForEndOfFrame();
+                AssertPlayerFrame114();
                 var image = ScreenCapture.CaptureScreenshotAsTexture();
                 try
                 {
@@ -67,11 +75,9 @@ namespace DiceCraft.Tests
             ClickDie(id);
             yield return Frame("actions", "06-unlock");
 
-            var state = ShopBoundaryFixture();
+            var state = OrdinaryShop114();
             Equip09(state, "C56", "C41", "C09", "C54");
-            yield return LoadBoundaryFixture(state);
-            ResumeBoundaryFixture();
-            yield return W11Settle();
+            yield return LoadOrdinaryShop114(state);
             string first = app.Session.State.controllers[0].instanceId;
             var source = FindActive<RectTransform>("Controller_" + first);
             var last = FindActive<RectTransform>("Controller_" + app.Session.State.controllers.Last().instanceId);

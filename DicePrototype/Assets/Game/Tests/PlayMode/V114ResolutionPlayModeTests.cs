@@ -252,7 +252,7 @@ namespace DiceCraft.Tests
             yield return W11Settle();
             yield return new WaitForEndOfFrame();
             var first=ScreenCapture.CaptureScreenshotAsTexture();
-            var visualRoot=page=="14-illustrations" ? W14Main.Find("ArtSample114") : app.canvas.transform;
+            var visualRoot=page=="14-illustrations" ? FindActive<RectTransform>("ArtSample114") : app.canvas.transform;
             var texts=visualRoot.GetComponentsInChildren<TextMeshProUGUI>(false).Where(Painted114).ToArray();
             var frame=new ResolutionFrame114{page=page,unity=Application.unityVersion,config=app.Config.configVersion,width=first.width,height=first.height,scale=app.canvas.scaleFactor,safe=Screen.safeArea,design=V06ScreenRect(W14Main)};
             string dir=ResolutionDir114;Directory.CreateDirectory(dir);
@@ -356,7 +356,9 @@ namespace DiceCraft.Tests
         private IEnumerator ResolutionArt114()
         {
             var ids="C02 C09 C29 C41 C45 C47 C54 C56 C64 C100 C115 C137".Split(' ');
-            var root=UiKit.Rect(W14Main,"ArtSample114",0,0,1920,1080);
+            var root=UiKit.Rect(app.canvas.transform,"ArtSample114",0,0,1920,1080);
+            root.anchoredPosition=W14Main.anchoredPosition;
+            root.SetAsLastSibling();
             try
             {
                 UiKit.Box(root,"Backdrop",0,0,1920,1080,UiKit.Background);
@@ -372,7 +374,7 @@ namespace DiceCraft.Tests
                 }
                 yield return ResolutionPage114("14-illustrations");
             }
-            finally {UnityEngine.Object.Destroy(root.gameObject);}
+            finally {if(root!=null)UnityEngine.Object.Destroy(root.gameObject);}
         }
         [UnityTest] public IEnumerator PLAY_V114_RES01_RES02_RES03_RES04_RES05_RES06_WindowInspection()
         {

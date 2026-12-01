@@ -15,6 +15,46 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         private static readonly string[] Cp1CardIds114 = "C02 C09 C29 C41 C45 C47 C54 C56 C64 C100 C115 C137".Split(' ');
+        // Replay the normal first shop. Only the cards under review are substituted by the callers.
+        private RunState OrdinaryShop114()
+        {
+            string path=Path.Combine(Application.dataPath,"../..","evidence/v113/balance/trace_p113_5000.json");
+            var trace=JsonUtility.FromJson<ReceiptTrace15>(File.ReadAllText(path));
+            var session=new GameSession(app.Config,new MemorySaveStore());
+            int serial=0;
+            foreach(var step in trace.steps)
+            {
+                var kind=(CommandKind)Enum.Parse(typeof(CommandKind),step.kind);
+                Assert.That(kind,Is.Not.EqualTo(CommandKind.ApplyDebugScene));
+                if(kind==CommandKind.ConfirmLocks)
+                    foreach(string dieId in step.dieIds)Assert.That(session.TogglePending(dieId),Is.True,dieId);
+                var result=session.Execute(new SessionCommand {kind=kind,seed=trace.seed,commandId="cp1-normal-"+(++serial),
+                    expectedActionSequence=session.State==null?0:session.State.actionSequence,
+                    risk=step.risk,offerId=step.offerId,dieIds=step.dieIds??Array.Empty<string>()});
+                Assert.That(result.accepted,Is.True,kind+" "+result.error);
+                if(session.State.phase=="Shop")return session.State;
+            }
+            throw new InvalidOperationException("Ordinary replay never entered the shop.");
+        }
+
+        private IEnumerator LoadOrdinaryShop114(RunState fixture)
+        {
+            Assert.That(fixture.isDebug||fixture.debugWorkspace,Is.False);
+            string path=Path.Combine(saveDirectory,"active-run.json");
+            new AtomicSaveStore(path,app.Config,SaveSlotPolicy.Normal).Save(fixture);
+            yield return LoadBootstrap();
+            Click("ContinueRun");
+            Assert.That(app.IsDebugWorkspace,Is.False);
+            Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));
+            yield return W11Settle();
+        }
+
+        private void AssertPlayerFrame114()
+        {
+            Assert.That(app.canvas.GetComponentsInChildren<TMPro.TMP_Text>(false)
+                .Where(t=>t.enabled && t.color.a>0 && t.canvasRenderer.GetAlpha()>0)
+                .Select(t=>t.text??"").Where(t=>t.Contains("调试配置")||t.Contains("（调试）")),Is.Empty);
+        }
         [Serializable] private sealed class Cp1Image114 { public string name, sha256; }
         [Serializable] private sealed class Cp1CardManifest114
         {
@@ -47,13 +87,16 @@ namespace DiceCraft.Tests
             return report;
         }
 
-        private IEnumerator CaptureCp1Evidence114(string group, string name, Cp1CardManifest114 manifest)
+        private IEnumerator CaptureCp1Evidence114(string group, string name, Cp1CardManifest114 manifest, RectTransform gallery=null)
         {
             Canvas.ForceUpdateCanvases();
             yield return new WaitForEndOfFrame();
             var shot=ScreenCapture.CaptureScreenshotAsTexture();
             try
             {
+                AssertPlayerFrame114();
+                if(group=="w4" && (name.EndsWith("-plain")||name.EndsWith("-enchanted")))
+                    CheckGalleryPixels114(gallery,shot);
                 string dir=Path.GetFullPath(Path.Combine(Application.dataPath,"../..","artifacts/cache/v114",group,
                     manifest.phase,Screen.width+"x"+Screen.height,manifest.utc));
                 Directory.CreateDirectory(dir);
@@ -67,10 +110,34 @@ namespace DiceCraft.Tests
             finally { UnityEngine.Object.Destroy(shot); }
         }
 
+        private static void CheckGalleryPixels114(RectTransform gallery, Texture2D shot)
+        {
+            Assert.That(gallery!=null && gallery.gameObject.activeInHierarchy,Is.True,"Gallery was cleared before the screenshot.");
+            var pixels=shot.GetPixels32();
+            foreach(string id in Cp1CardIds114)
+            {
+                var icon=gallery.Find("Sample_"+id+"/Icon_"+id) as RectTransform;
+                Assert.That(icon!=null && icon.gameObject.activeInHierarchy,Is.True,id+" must remain on the captured board");
+                Rect r=V06ScreenRect(icon);
+                Assert.That(r.width>8 && r.height>8 && r.xMin>=0 && r.xMax<=shot.width && r.yMin>=0 && r.yMax<=shot.height,Is.True,id+" icon fits the real frame");
+                byte low=255,high=0;
+                for(int iy=1;iy<=9;iy++)
+                for(int ix=1;ix<=9;ix++)
+                {
+                    int x=Mathf.FloorToInt(r.xMin+r.width*ix/10),y=Mathf.FloorToInt(r.yMin+r.height*iy/10);
+                    var pixel=pixels[y*shot.width+x];
+                    byte light=(byte)((54*pixel.r+183*pixel.g+19*pixel.b)>>8);
+                    if(light<low)low=light;if(light>high)high=light;
+                }
+                Assert.That(high-low,Is.GreaterThan(12),id+" rendered illustration differs from a flat background");
+            }
+        }
+
         [UnityTest]
         public IEnumerator PLAY_V114_CP1_Cards_AllSizesAndBothEnchantmentStates()
         {
             StartRun("114411"); app.ApplyTheme11(GameTheme.DefaultId,false);
+            yield return W11Settle();
             var manifest=BeginCp1Evidence114();
             var faceType=typeof(GameApp).GetNestedType("CardFace13",BindingFlags.NonPublic);
             var draw=typeof(GameApp).GetMethod("DrawCard13",BindingFlags.NonPublic|BindingFlags.Instance);
@@ -80,7 +147,10 @@ namespace DiceCraft.Tests
                 foreach(GameApp.CardSize13 size in Enum.GetValues(typeof(GameApp.CardSize13)))
                 foreach(bool enchanted in new[]{false,true})
                 {
-                    var root=UiKit.Rect(W14Main,"SamePositionGallery114",0,0,1920,1080);
+                    // A pooled name cannot be reused within the frame that destroys its previous board.
+                    var root=UiKit.Rect(app.canvas.transform,"SamePositionGallery114_"+size+"_"+enchanted,0,0,1920,1080);
+                    root.anchoredPosition=W14Main.anchoredPosition;
+                    root.SetAsLastSibling();
                     try
                     {
                         UiKit.Box(root,"Backdrop",0,0,1920,1080,UiKit.Background);
@@ -101,14 +171,14 @@ namespace DiceCraft.Tests
                             var card=(Button)draw.Invoke(app,new object[]{root,"Sample_"+id,x,y,w,h,face,size,null,true});
                             Assert.That(card.transform.Find("Icon_"+id),Is.Not.Null,id);
                         }
-                        yield return CaptureCp1Evidence114("w4", size+(enchanted?"-enchanted":"-plain"),manifest);
+                        yield return CaptureCp1Evidence114("w4", size+(enchanted?"-enchanted":"-plain"),manifest,root);
                     }
-                    finally { root.gameObject.SetActive(false); UnityEngine.Object.Destroy(root.gameObject); }
+                    finally { if(root!=null){root.gameObject.SetActive(false); UnityEngine.Object.Destroy(root.gameObject);} }
                 }
                 foreach(bool enchanted in new[]{false,true})
                 for(int group=0;group<Cp1CardIds114.Length;group+=3)
                 {
-                    var fixture=ShopBoundaryFixture();
+                    var fixture=OrdinaryShop114();
                     fixture.controllers.Clear();
                     foreach(string id in Cp1CardIds114.Skip(group).Take(3))
                     {
@@ -117,7 +187,7 @@ namespace DiceCraft.Tests
                         if(id=="C56")item.state.growth=40;
                         fixture.controllers.Add(item);
                     }
-                    yield return W14Load(fixture);
+                    yield return LoadOrdinaryShop114(fixture);
                     app.ApplyTheme11(GameTheme.DefaultId,false);yield return W11Settle();
                     foreach(var item in fixture.controllers)
                     {
@@ -143,7 +213,14 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V114_CP1_Picker_IdenticalNavigationAndThreeFaceSteps()
         {
-            var fixture=ShopBoundaryFixture();yield return W14Load(fixture);
+            bool clean=GameApp.CleanCapture11;GameApp.CleanCapture11=true;
+            try {yield return CapturePicker114();}
+            finally {GameApp.CleanCapture11=clean;}
+        }
+
+        private IEnumerator CapturePicker114()
+        {
+            var fixture=OrdinaryShop114();yield return LoadOrdinaryShop114(fixture);
             var manifest=BeginCp1Evidence114();
             app.ApplyTheme11(GameTheme.DefaultId,false);
             var die=app.Session.State.dice.OrderBy(d=>d.createdSerial).First(d=>app.Session.LegalUpgradeFaces("U03",d.dieId).Length>=2);
