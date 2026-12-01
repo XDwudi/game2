@@ -1,6 +1,13 @@
 # 当前项目状态
 
-## V1.1.3 卡牌、商店与流派强度（VERIFYING，冻结 `f361ba20`）
+## V1.1.3 卡牌、商店与流派强度（REVIEW，p1.1.3-rc.1 已发布）
+
+**2026-12-01 已发布试玩候选版**：[p1.1.3-rc.1](https://github.com/XDwudi/game2/releases/tag/p1.1.3-rc.1)（预发行）。
+- 标签指向 `a809097d`，构建源为冻结提交 `f361ba20`。
+- 两个包上传后由发布工具重新下载，SHA-256 与本地一致：Windows `8c720323…`（930,269,673 字节，313 个文件），macOS `aae654ed…`（970,661,509 字节，315 个文件）。
+- 发布收据在本机 `evidence/v113/delivery/github-release-p1.1.3-rc.1.json`（SHA-256 `a155adc4…`），照前例不提交；`evidence/v113/` 下的 NUnit 报告、包收据、回放与复核报告同样不提交。
+- 分支 `codex/v1.1.3` 已推送。Unity 工程写锁未占用，编辑器已退出，`DiceChineseFallback.asset` 每次运行后已还原。
+- **下一步**：用户试玩 p1.1.3-rc.1，并就下面“待用户决定”的几项定方向；下一版先修“下一版要修”所列各项。
 
 **2026-11-30 用户确认方案并开工**，修改 U1–U6 记在[方案](specs/v113/UPDATE_PROPOSAL.md)“用户决定”一节：首领宝物先不做；宁缺毋滥改为 ×2、永久骰比初始每少 1 颗 +1（最多 ×5）；不加全局回响，改为稀有卡回旋镖（每次重复计分 ×1.1，含表里如一）；灌铅不降级、价格 +1；其余按推荐。分工：重要任务 Claude 亲自做，简单任务和生图交给 Codex，Claude 验收。分支 `codex/v1.1.3`（自 `98e3644d`），任务契约 [P0-V113](tasks/P0-V113.md)，规则规格 [RULES_DELTA](specs/v113/RULES_DELTA.md)，测试改动逐条记在 [TEST_CHANGES](specs/v113/TEST_CHANGES.md)。
 
