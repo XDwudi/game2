@@ -837,7 +837,7 @@ namespace DiceCraft
             else if (unlock != null)
             {
                 lockLabel = !unlock.available ? "撤回" : unlock.sourceId == "C154" ? "撤回 · 免费" : "撤回 · 钥匙串剩 " + unlock.keyRingUses;
-                reason = unlock.available ? "撤回" + DieName11(unlockPick111) + "（" + UnlockSourceText111(unlock) + "）" : "不能撤回" + DieName11(unlockPick111) + "：" + UnlockReason111(unlock);
+                reason = unlock.available ? "撤回" + DieName11(unlockPick111) + "（" + UnlockCostText111(unlock) + "）" : "不能撤回" + DieName11(unlockPick111) + "：" + UnlockReason111(unlock);
             }
             else if (pending > 0)
                 reason = pending > room ? "提交栏只剩 " + room + " 格，少选几颗" : "锁定选中的骰子（再点一次取消）";

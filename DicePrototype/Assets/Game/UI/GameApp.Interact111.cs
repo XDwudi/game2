@@ -125,9 +125,11 @@ namespace DiceCraft
             Refresh();
         }
         public void CancelUnlockPick111(){if(unlockPick111==null&&!unlockArmed111)return;unlockPick111=null;unlockArmed111=false;Refresh();}
-        /// <summary>"回心转意（本手免费）" or "钥匙串（剩 N 次）": the source the rules will use, never a choice.</summary>
-        private string UnlockSourceText111(UnlockView view)
-            =>view.sourceId=="C154"?NameOf("C154")+"（本手免费）":view.sourceId=="I13"?NameOf("I13")+"（剩 "+view.keyRingUses+" 次）":"";
+        private string UnlockCostText111(UnlockView view)
+        {
+            if (view.sourceId == "C154") return "本手免费";
+            return NameOf(view.sourceId) + " " + view.keyRingUses + "→" + (view.keyRingUses - 1);
+        }
         /// <summary>Why the selected die cannot be taken back, in the player's words.</summary>
         private string UnlockReason111(UnlockView view)
         {

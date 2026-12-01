@@ -241,6 +241,9 @@ namespace DiceCraft.Tests
                 string id=step==0?locked[1]:step==1?locked[0]:locked[2];int usesBefore=3-step;
                 var remaining=app.Session.State.hand.orderedLockedIds.Where(x=>x!=id).ToArray();
                 ClickDie(id);Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 "+usesBefore));
+                var quote = app.Session.UnlockQuote(id);
+                Assert.That(quote.keyRingUses, Is.EqualTo(usesBefore));
+                Assert.That(W7bText("ActionReason"), Is.EqualTo("撤回" + GameApp.DieName11(id) + "（" + keyName + " " + usesBefore + "→" + (usesBefore - 1) + "）"));
                 Click("Confirm");yield return WaitForIdle();yield return W11Settle();
                 var s=app.Session.State;var receipt=W7bLastReceipt;
                 Assert.That(receipt.command.kind,Is.EqualTo(CommandKind.UnlockDie));Assert.That(receipt.command.targetDieId,Is.EqualTo(id));
@@ -287,6 +290,7 @@ namespace DiceCraft.Tests
             Assert.That(CardSays("本手免费撤回可用"),Is.True,"The card shows that this hand's free unlock is still there.");
             ClickDie(locked[0]);
             Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · 免费"),"The rules pick the source; the free unlock comes first.");
+            Assert.That(W7bText("ActionReason"), Is.EqualTo("撤回" + GameApp.DieName11(locked[0]) + "（本手免费）"));
             yield return W7bShot("unlock-by-free-card");
             Click("Confirm");yield return WaitForIdle();yield return W11Settle();
             var receipt=W7bLastReceipt;
