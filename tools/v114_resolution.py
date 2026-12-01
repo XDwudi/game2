@@ -13,6 +13,11 @@ import subprocess
 import sys
 from xml.etree import ElementTree as ET
 
+if __package__:
+    from .v114_window_font import FONT, preserve_window_font
+else:
+    from v114_window_font import FONT, preserve_window_font
+
 SIZES = ("1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160",
          "1280x800", "1920x1200", "2560x1600", "2560x1080", "3440x1440")
 EDGE_SIZES = {"1280x720", "1366x768", "1600x900", "2560x1440"}
@@ -99,12 +104,15 @@ def launch(args):
         launches[size] = launch
         save(report, launches)
         print(f"{args.phase} {size}: {folder}", flush=True)
+        initial_font = FONT.read_bytes()
         result = subprocess.run(args_ps, env=env, check=False)
         log_text = log.read_text("utf-8-sig", errors="replace") if log.exists() else ""
         end = re.findall(r"V072_TESTS_FINISHED passed=(\d+) failed=(\d+) skipped=(\d+) inconclusive=(\d+)", log_text)
         launch.update(end_utc=utc(), exit=result.returncode,
                       correct_view=f"V072_GAMEVIEW {size} " in log_text,
                       counts=list(map(int, end[-1])) if end else [], evidence=locate_evidence(existing))
+        save(report, launches)
+        launch["font"] = preserve_window_font(Path.cwd(), initial_font, launch["evidence"], folder)
         save(report, launches)
     return summarize(run_dir, args.decisions, args.size is None)
 

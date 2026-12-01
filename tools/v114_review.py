@@ -1,5 +1,6 @@
 """Build the local CP1 review page from real phase-paired Unity GameView captures."""
 import argparse
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 import hashlib
 from html import escape
@@ -9,6 +10,7 @@ from pathlib import Path
 import re
 import shutil
 from urllib.parse import quote
+from xml.etree import ElementTree
 
 from PIL import Image, ImageDraw
 
@@ -26,6 +28,8 @@ PICK = {"study": "指定升级", "custom-upgrades": "自选改造", "face-S1": "
 ACTIONS = dict(zip(("01-ready", "02-rolling", "03-rolled", "04-pending", "05-locked", "06-unlock"),
                    ("准备", "投掷中", "掷后", "选中", "锁定", "可撤回")))
 DRAG = {"01-picked": "拿起", "02-moving": "移动中让位", "03-landed": "放下"}
+ALBUM_CASES = {"cp1-dice": "PLAY_V114_CAPTURE01_", "interaction": "PLAY_V114_CAPTURE02_",
+               "w4": "PLAY_V114_CP1_Cards_", "w5": "PLAY_V114_CP1_Picker_"}
 SIGNATURES = {"D09": "骰子的画法与八种状态", "M03": "封面构图", "C06": "卡面、浮窗与详情",
               "C10": "拖动回馈", "P05": "指定升级与自选改造", "T03": "附录 A、细则与界面文字",
               "S08": "分辨率与小字清晰度", "IMPORT": "是否将 512 与多级渐远纹理推广到其余插画"}
@@ -81,10 +85,48 @@ def tables_from(markdown):
     return render_tables(markdown.rstrip() + "\n\n---")
 
 
+def bound_album(parent, group, xml):
+    """Find the album written by this actual test, even when later W1 runs used the old shader."""
+    binding_path = xml.with_suffix(".binding.json")
+    binding = read(binding_path)
+    if digest(xml) != binding["report"]["sha256"] or (ROOT / binding["report"]["path"]).resolve() != xml.resolve():
+        raise ValueError("NUnit 与源码绑定中的报告不符")
+    cases = [case for case in ElementTree.parse(xml).iter("test-case")
+             if case.get("name", "").startswith(ALBUM_CASES[group])]
+    if len(cases) != 1 or cases[0].get("result") != "Passed":
+        raise ValueError(f"{xml.name} 未包含该组唯一且通过的采集用例")
+    case = cases[0]
+    start, finish = [datetime.fromisoformat(case.attrib[field].replace("Z", "+00:00"))
+                     for field in ("start-time", "end-time")]
+    # NUnit timestamps have whole-second precision. The capture generators use UTC, down to milliseconds.
+    matches = []
+    formats = {"interaction": "%Y%m%d-%H%M%S", "cp1-dice": "%Y%m%d-%H%M%S-%f",
+               "w4": "%Y%m%dT%H%M%S%fZ", "w5": "%Y%m%dT%H%M%S%fZ"}
+    for manifest in parent.glob("*/manifest.json"):
+        try:
+            timestamp = datetime.strptime(manifest.parent.name, formats[group]).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        if start <= timestamp < finish + timedelta(seconds=1):
+            matches.append(manifest)
+    if len(matches) != 1:
+        raise ValueError(f"{xml.name} 对应该组 {len(matches)} 份画面清单，应为一份")
+    album = read(matches[0])
+    runtime = album.get("runtimeMvid", album.get("runtime"))
+    tests = album.get("testsMvid", album.get("tests"))
+    for phase in ("started", "finished"):
+        assemblies = {a["name"]: a["mvid"] for a in binding[phase]["assemblies"]}
+        if not runtime or not tests or (runtime, tests) != (assemblies["DiceCraft.Runtime"], assemblies["DiceCraft.PlayModeTests"]):
+            raise ValueError(f"{xml.name} 的程序集与画面清单不符")
+    return matches[0]
+
+
 class Review:
-    def __init__(self, cache, out, base_run, sample_run):
+    def __init__(self, cache, out, base_run, sample_run, capture_runs=None):
         self.cache, self.out = cache, out
         self.runs = {"before": base_run, "sample": sample_run}
+        self.capture_runs = capture_runs
+        self.album_bindings = {}
         self.files, self.errors, self.sources, self.pairs, self.snapshots = {}, [], {}, [], {}
         (out/"assets").mkdir(parents=True, exist_ok=True)
 
@@ -126,8 +168,19 @@ class Review:
         if key in self.sources:
             return self.sources[key]
         parent = self.cache/group/phase/size
-        matches = sorted(parent.glob("*/manifest.json"), reverse=True)
         result = (None, {})
+        if self.capture_runs is None:
+            matches = sorted(parent.glob("*/manifest.json"), reverse=True)
+        else:
+            try:
+                xml = ROOT / self.capture_runs[phase][size]
+                matches = [bound_album(parent, group, xml)]
+                binding = xml.with_suffix(".binding.json")
+                self.album_bindings[phase+"/"+size] = {"xml":plain(xml), "xml_sha256":digest(xml),
+                                                       "binding":plain(binding), "binding_sha256":digest(binding)}
+            except (OSError, KeyError, TypeError, ValueError, ElementTree.ParseError) as exc:
+                self.errors.append(f"{group}/{phase}/{size} 的采集轮次无法核对 — {exc}")
+                matches = []
         if matches:
             path = matches[0]  # Never fill an incomplete current session with older frames.
             try:
@@ -138,6 +191,10 @@ class Review:
                     raise ValueError("清单窗口与所选分辨率不符")
                 if not data.get("unity") or not any(data.get(k) for k in ("runtime","runtimeHash","runtimeMvid")):
                     raise ValueError("缺少 Unity 或运行程序集标识")
+                if group in ("w4", "w5"):
+                    hashes = (data.get(key) for key in ("runtimeHash", "testHash", "configHash"))
+                    if not all(isinstance(value, str) and re.fullmatch(r"[a-fA-F0-9]{64}", value) for value in hashes):
+                        raise ValueError("实例采集缺少实际程序集或配置哈希")
                 items = {}
                 for item in data.get("images", data.get("frames", [])):
                     name = item.get("file", item.get("name", ""))
@@ -363,7 +420,8 @@ class Review:
         html+="".join('<section id="s'+str(i)+'"><h2>'+name+'</h2>'+content+'</section>' for i,(name,content) in enumerate(sections.items()))+"</main></html>"
         (self.out/"index.html").write_text("<!doctype html>"+html,"utf-8")
         index={"schema":"v114-cp1-review-1","paired":paired,"expected":len(self.pairs),"pairs":self.pairs,"files":self.files,
-               "issues":sorted(set(self.errors)),"user_decision":"pending","resolution_runs":self.runs}
+               "issues":sorted(set(self.errors)),"user_decision":"pending","resolution_runs":self.runs,
+               "capture_runs":self.album_bindings}
         (self.out/"evidence-index.json").write_text(json.dumps(index,ensure_ascii=False,indent=2)+"\n","utf-8")
         return index
 
@@ -385,10 +443,15 @@ def main():
     parser.add_argument("--out",type=Path)
     parser.add_argument("--before-run",default="cp1",help="Folder ID under resolution/before")
     parser.add_argument("--sample-run",default="cp1",help="Folder ID under resolution/after")
+    parser.add_argument("--capture-runs",type=Path,help="JSON mapping before/sample and window size to their NUnit XML paths")
     parser.add_argument("--require-complete",action="store_true",help="Return nonzero on any missing pair or invalid evidence")
     args=parser.parse_args()
     out=args.out or args.cache/"review"
-    review=Review(args.cache.resolve(),out.resolve(),args.before_run,args.sample_run)
+    capture_path=args.capture_runs or args.cache/"review-inputs.json"
+    capture_runs=read(capture_path) if args.capture_runs or capture_path.exists() else None
+    review=Review(args.cache.resolve(),out.resolve(),args.before_run,args.sample_run,capture_runs)
+    if args.require_complete and capture_runs is None:
+        review.errors.append("完整审阅需要在 review-inputs.json 或 --capture-runs 中指明 W10 和默认样例的 NUnit 报告")
     result=review.build()
     print(f"{out/'index.html'}  |  {result['paired']}/{result['expected']} paired  |  {len(result['issues'])} source/measurement issues  |  user signature pending")
     return int(args.require_complete and (result["paired"]!=result["expected"] or bool(result["issues"])))

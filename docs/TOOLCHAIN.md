@@ -4,6 +4,12 @@
 
 P0以 `vSyncCount=0`、`targetFrameRate=60` 为原生回退；Windows Player成功安装通用60Hz `FramePacer` 后由它接管节拍，移除时恢复原设置。其他平台与Editor保持原生回退。本机原生软件限速的实测抖动、独占模式失败和通用调度试验见 [帧调度记录](decisions/P0-FRAME-PACING.md)。此选择保持1080p、180秒、16.7ms原探针门槛及采样覆盖要求；完整性能结论以最新实际构建和独立复核为准。
 
+## V1.1.4 桌面窗口
+
+界面的设计尺寸为 1920×1080。对局、商店和弹窗按安全区宽、高能同时容纳的最大比例等比缩放，并居中排布。最低支持窗口为 1280×720，玩家仍可把窗口调得更小。窗口化 PlayMode 全量回归分别在 1920×1080 和 1280×720 运行。
+
+清晰度与点击命中的目标巡检有 11 档。16:9 使用 1280×720、1366×768、1600×900、1920×1080、2560×1440、3840×2160。16:10 使用 1280×800、1920×1200、2560×1600。超宽使用 2560×1080、3440×1440。每档记录 14 个游戏画面和一页插画样板。开发机显示器原生 2560×1440，4K 及超宽安排在编辑器的 GameView 内取证，物理 4K 或超宽显示器尚未验证。每档的实际状态及发现见[分辨率开发记录](specs/v114/RESOLUTION_NOTES.md)。
+
 ## 工具职责与选择原则
 
 AI 美术的项目级入口见 [AI_ART_PIPELINE](art/AI_ART_PIPELINE.md) 和 [game-art-production](../.agents/skills/game-art-production/SKILL.md)。当前优先内置 imagegen、现有可编辑源/Blender脚本与Unity组件；本次图像生成接通证据独立归档。Krita AI Diffusion、ComfyUI/MCP、LoRA、图生3D是有条件的候选，实际接通与采纳边界见 [研究报告](research/AI_ART_TOOLS_RESEARCH.md)，不能据名称宣称安装成功。
