@@ -45,6 +45,10 @@ namespace DiceCraft.Tests
             public int checkedMargins;
             public List<string> issues=new List<string>(),hits=new List<string>();
             public List<GlyphMetric114> glyphs=new List<GlyphMetric114>();
+            public int textBatchCount;
+            public List<GlyphMetric114> legacyGlyphs=new List<GlyphMetric114>();
+            public List<string> legacyTextIssues=new List<string>();
+            public List<TextAttribution114> textAttribution=new List<TextAttribution114>();
             public List<ImageMetric114> images=new List<ImageMetric114>();
             public List<EdgeMetric114> edges=new List<EdgeMetric114>();
         }
@@ -344,7 +348,11 @@ namespace DiceCraft.Tests
             }
             finally{foreach(var t in texts)if(t!=null)t.enabled=true;}
             Canvas.ForceUpdateCanvases();
-            foreach(var t in texts)MeasureText114(t,original,bare,frame);
+            var legacy=new ResolutionFrame114{width=frame.width,height=frame.height};
+            foreach(var t in texts)MeasureText114(t,original,bare,legacy);
+            frame.legacyGlyphs=legacy.glyphs;
+            frame.legacyTextIssues=legacy.issues;
+            yield return IsolateText114(texts,visualRoot,frame);
             if(frame.glyphs.Count==0)frame.issues.Add("RES02 no visible text measured");
             if(pool)
             {
