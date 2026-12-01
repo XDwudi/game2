@@ -145,6 +145,21 @@ namespace DiceCraft.Tests
                     Assert.That(ink.Count(),Is.GreaterThan(0),entry+"/"+label.name);
                     Assert.That(ink.All(rect=>Art073Inside(rect,V06ScreenRect(panel))),Is.True,label.name);
                 }
+                if (entry == "CustomUpgrade111")
+                {
+                    foreach (var option in app.Session.CustomDieUpgradeOptions())
+                    {
+                        string id = option.upgradeId;
+                        var seen = new List<Rect>();
+                        foreach (string part in new[] { "CustomName", "CustomPrice", "CustomNote", "CustomShort" })
+                        {
+                            var glyphs = W11bGlyphRects(FindActive<TextMeshProUGUI>(part + id));
+                            if (glyphs.Any(glyph => seen.Any(prior => prior.Overlaps(glyph))))
+                                failures.Add($"{id}/{part} overlaps text in the same tile");
+                            seen.AddRange(glyphs);
+                        }
+                    }
+                }
                 Assert.That(failures,Is.Empty,string.Join("\n",failures));
                 Click("CloseDialog");yield return null;
             }

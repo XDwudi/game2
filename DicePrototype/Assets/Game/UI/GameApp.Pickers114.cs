@@ -141,11 +141,11 @@ namespace DiceCraft
                 art.sprite=CompactIcon13(id);art.preserveAspect=true;
                 var ink=LabelOn11(tile.Find("Face").GetComponent<Image>(),UiKit.Ink);
                 string reason=CustomUpgradeReason111(option);
-                PickerText114(tile,"CustomName"+id,NameOf(id),new Rect(112,6,204,34),24,ink,true);
-                PickerPrice114(tile,"CustomPrice"+id,option.price,382,6,ViewState.gold>=option.price,86);
-                PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,36,352,54),19.5f,ink);
+                PickerText114(tile,"CustomName"+id,NameOf(id),new Rect(112,7,105,38),24,ink,true);
+                PickerPrice114(tile,"CustomPrice"+id,option.price,407,9,ViewState.gold>=option.price,60);
                 string scope=option.maxSelectableFaces==0?"整颗骰子":option.maxSelectableFaces==1?"改 1 面":"改 1 面，可再加 1 面";
-                PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,76,352,36),19.5f,reason==null?ink:UiKit.Danger);
+                PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(221,8,183,36),19.5f,reason==null?ink:UiKit.Danger);
+                PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,43,352,62),19.5f,ink);
             }
             var pick=options.First(o=>o.upgradeId==selected);
             var info=UiKit.PaperFrame(paper,"CustomDetail114",1030,100,524,650,UiKit.Paper);
