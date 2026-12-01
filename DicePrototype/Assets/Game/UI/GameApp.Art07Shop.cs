@@ -147,6 +147,7 @@ namespace DiceCraft
             hover.show=()=>
             {
                 if((modal && (!inDialog || !anchor.transform.IsChildOf(overlay))) || IsControllerDragging || IsBusy)return;
+                if (ShowCardHover114(anchor, owner)) return;
                 var corners=new Vector3[4];((RectTransform)anchor.transform).GetWorldCorners(corners);
                 Vector2 right=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
                 Vector2 left=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[1]));
@@ -168,8 +169,10 @@ namespace DiceCraft
                         top+=FitHeight(label,minimum)+gap;
                     }
                     Row(name,52,besidePool?0:12);
-                    Row(body,besidePool?108:150,besidePool?6:8);
-                    Row(status,besidePool?54:88,besidePool?6:12);
+                    if (!string.IsNullOrWhiteSpace(body.text)) Row(body,1,besidePool?6:8);
+                    else body.gameObject.SetActive(false);
+                    if (!string.IsNullOrWhiteSpace(status.text)) Row(status,1,besidePool?6:12);
+                    else status.gameObject.SetActive(false);
                     if(hint!=null)Row(hint,44,0);
                     return Mathf.Ceil(top)+(besidePool?4:12);
                 }

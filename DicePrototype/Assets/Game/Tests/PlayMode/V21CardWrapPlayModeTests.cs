@@ -193,7 +193,7 @@ namespace DiceCraft.Tests
                                 var icon = parent.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith("Icon_C", StringComparison.Ordinal));
                                 if (icon == null) continue;
                                 var configured = app.Config.Controller(icon.name.Substring(5));
-                                CheckCardLines21(label, configured.shortText, where, failures);
+                                CheckCardLines21(label, Printed114(configured.id,configured.shortText), where, failures);
                                 controllerLabels++;
                             }
                         }

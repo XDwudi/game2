@@ -196,6 +196,7 @@ namespace DiceCraft
         private void ShowController(ControllerInstance item,bool selling)
         {
             if(IsBusy)return;controllerOrderPanel=false;
+            if (CardDetails114(item, null, selling)) return;
             var p=Art07Modal(NameOf(item.definitionId),480,180,960,720);
             var card=UiKit.Frame(p,"DetailCard",24,104,184,272,UiKit.Paper,UiKit.Ink);
             DrawControllerRarity07(card,item.definitionId,false,184,272);

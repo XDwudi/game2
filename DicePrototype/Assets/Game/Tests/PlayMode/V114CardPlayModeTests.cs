@@ -1,0 +1,219 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using DiceCraft.Core;
+using DiceCraft.Presentation;
+using NUnit.Framework;
+using TMPro;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace DiceCraft.Tests
+{
+    public sealed partial class GameplayPlayModeTests
+    {
+        [Serializable] private class SampleCopyProbe114 { public string id, faceValue, faceText; }
+        [Serializable] private class CopyCatalogProbe114 { public SampleCopyProbe114[] cards; }
+        private static SampleCopyProbe114[] Copies114() =>
+            JsonUtility.FromJson<CopyCatalogProbe114>(Resources.Load<TextAsset>("Data/CardText114").text).cards;
+        private string Printed114(string id,string fallback) =>
+            app.ThemeId11 == GameTheme.DefaultId ? Copies114().FirstOrDefault(c => c.id == id)?.faceText ?? fallback : fallback;
+
+        private static IEnumerator ShotCard114(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            var image = ScreenCapture.CaptureScreenshotAsTexture();
+            try
+            {
+                string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "artifacts", "cache", "v114", "w4", Screen.width+"x"+Screen.height));
+                Directory.CreateDirectory(dir);
+                File.WriteAllBytes(Path.Combine(dir, name+".png"), image.EncodeToPNG());
+            }
+            finally { UnityEngine.Object.Destroy(image); }
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_CARD01_FourSizesHaveDistinctContentRegions()
+        {
+            StartRun("11401");
+            app.ApplyTheme11(GameTheme.DefaultId);
+            var entries = Copies114();
+            Assert.That(entries.Select(c => c.id), Is.EquivalentTo("C02 C09 C29 C41 C45 C47 C54 C56 C64 C100 C115 C137".Split(' ')));
+            var faceType = typeof(GameApp).GetNestedType("CardFace13", BindingFlags.NonPublic);
+            var draw = typeof(GameApp).GetMethod("DrawCard13", BindingFlags.NonPublic | BindingFlags.Instance);
+            var gallery = UiKit.Rect(W14Main, "CardSamples114", 0, 0, 1920, 1080);
+            var errors = new System.Collections.Generic.List<string>();
+            try
+            {
+                foreach (GameApp.CardSize13 mode in Enum.GetValues(typeof(GameApp.CardSize13)))
+                foreach (bool enchanted in new[]{false,true})
+                {
+                    UiKit.Clear(gallery);
+                    UiKit.Box(gallery, "Backdrop", 0, 0, 1920, 1080, UiKit.Background);
+                    UiKit.Text(gallery, "Size", mode + (enchanted ? " · 附魔" : " · 无附魔"), 40, 24, 1000, 64, 28, UiKit.TextColor);
+                    float w=mode==GameApp.CardSize13.Tile?100:mode==GameApp.CardSize13.Compact?280:mode==GameApp.CardSize13.Shop?220:210;
+                    float h=mode==GameApp.CardSize13.Tile?104:mode==GameApp.CardSize13.Compact?117:mode==GameApp.CardSize13.Shop?348:244;
+                    for (int i = 0; i < entries.Length; i++)
+                    {
+                        var entry=entries[i];
+                        var data=Activator.CreateInstance(faceType,true);
+                        faceType.GetField("contentId").SetValue(data,entry.id);
+                        faceType.GetField("enchantment").SetValue(data,enchanted?"slotless":"none");
+                        if (mode==GameApp.CardSize13.Shop) faceType.GetField("price").SetValue(data,5L);
+                        if (mode!=GameApp.CardSize13.Shop) faceType.GetField("ordinal").SetValue(data,i+1);
+                        var card=(Button)draw.Invoke(app,new object[]{gallery,"Sample_"+entry.id,46+(i%6)*302f,118+(i/6)*430f,w,h,data,mode,null,true});
+                        Canvas.ForceUpdateCanvases();
+                        var image = card.transform.Find("Icon_"+entry.id) as RectTransform;
+                        Assert.That(image,Is.Not.Null,entry.id);
+                        var title=card.transform.Find("Name").GetComponent<TextMeshProUGUI>();
+                        Assert.That(title.text,Is.EqualTo(app.Config.Controller(entry.id).displayName));
+                        if (mode==GameApp.CardSize13.Tile)
+                        {
+                            Assert.That(card.transform.Find("TileValue114")?.gameObject.activeSelf??false,Is.False,"Static samples should have no strip");
+                            continue;
+                        }
+                        var chip=card.transform.Find("ValueBadge13") as RectTransform;
+                        var state=card.transform.Find("State").GetComponent<TextMeshProUGUI>();
+                        Assert.That(chip,Is.Not.Null);
+                        string expectedValue=entry.faceValue.Split(new[]{" 得分 "},StringSplitOptions.None)[0];
+                        Assert.That(state.text,Is.EqualTo(expectedValue));
+                        var second=card.transform.Find("State1")?.GetComponent<TextMeshProUGUI>();
+                        if(entry.id=="C47")Assert.That(second?.text,Is.EqualTo("得分 ×1.05"));
+                        if (W13Overlap(V06ScreenRect(image), V06ScreenRect(chip))) errors.Add(mode+"/"+entry.id+" badge over picture");
+                        var body=card.transform.Find("ShortText11")?.GetComponent<TextMeshProUGUI>();
+                        if (mode!=GameApp.CardSize13.Compact)
+                        {
+                            Assert.That(body,Is.Not.Null);
+                            Assert.That(body.text.Replace("\n",""),Is.EqualTo(entry.faceText));
+                            if (W13Overlap(V06ScreenRect(body.rectTransform),V06ScreenRect(chip))) errors.Add(mode+"/"+entry.id+" badge over text");
+                            float min=entry.id=="C47"?64:72;
+                            if (image.rect.width<min-.001f)errors.Add(mode+"/"+entry.id+" picture "+image.rect.width+" < "+min);
+                        }
+                        var order=app.canvas.GetComponentsInChildren<Graphic>(false);
+                        foreach(var label in card.GetComponentsInChildren<TextMeshProUGUI>(false))
+                            if(!string.IsNullOrWhiteSpace(label.text)) W13GlyphCheck(label,mode+"/"+entry.id,order,errors);
+                    }
+                    yield return ShotCard114(mode+(enchanted?"-enchanted":"-plain"));
+                }
+                Assert.That(errors,Is.Empty,string.Join("\n",errors));
+            }
+            finally { UnityEngine.Object.Destroy(gallery.gameObject); }
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_CARD_LongMimicNameFitsTheOwnedTileAtFullInkHeight()
+        {
+            var state = ShopBoundaryFixture();
+            Equip09(state, "C41", "C155");
+            yield return LoadBoundaryFixture(state); ResumeBoundaryFixture();
+            app.ApplyTheme11(GameTheme.DefaultId);
+            yield return W11Settle();
+            var tile = Button("Controller_" + state.controllers[0].instanceId).transform;
+            var strip = (RectTransform)tile.Find("TileValue114");
+            Assert.That(strip.rect.width, Is.EqualTo(((RectTransform)tile.Find("RarityFrame13")).rect.width).Within(.01f));
+            var value = tile.Find("State").GetComponent<TextMeshProUGUI>();
+            Assert.That(value.text, Is.EqualTo(app.Config.Controller("C155").displayName));
+            Assert.That(value.fontSize, Is.GreaterThanOrEqualTo(19.5f));
+            Assert.That(value.rectTransform.localScale.y, Is.EqualTo(1));
+            Assert.That(value.characterHorizontalScale, Is.InRange(.82f, 1f));
+            Assert.That(value.characterSpacing, Is.InRange(-6f, 0f));
+            value.ForceMeshUpdate();
+            Assert.That(value.textInfo.characterCount, Is.EqualTo(5));
+            var bounds = ExtraBounds07(strip);
+            foreach (var glyph in value.textInfo.characterInfo.Take(value.textInfo.characterCount))
+            {
+                Assert.That(glyph.isVisible, Is.True);
+                var left = RectTransformUtility.WorldToScreenPoint(null, value.rectTransform.TransformPoint(glyph.bottomLeft));
+                var right = RectTransformUtility.WorldToScreenPoint(null, value.rectTransform.TransformPoint(glyph.topRight));
+                Assert.That(left.x, Is.GreaterThanOrEqualTo(bounds.xMin-.1f));
+                Assert.That(right.x, Is.LessThanOrEqualTo(bounds.xMax+.1f));
+            }
+            yield return ShotCard114("shop-long-mimic");
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_CARD_HoverReasonRemainsSpecificNextToRandomCard()
+        {
+            app.ApplyTheme11(GameTheme.DefaultId);
+            var scene = FxScene07(s => FxControllers07(s, "C02", "C53", "C115"));
+            var red = app.Session.PreviewScoreRange();
+            Assert.That(red.isRandom, Is.True);
+            var first = scene.controllers[0];
+            bool hits = red.minimum.triggeredSourceIds.Contains(first.instanceId);
+            var cards = new[]{first, scene.controllers[2]};
+            foreach (var item in cards)
+            {
+                var hover = Button("Controller_" + item.instanceId).GetComponent<Art07HoverTip>();
+                hover.show();
+                string reason = InformationText07("ThisHand114");
+                if (item == first) Assert.That(reason, Is.EqualTo(hits ? "预计生效" : "不会生效，这次提交里有红骰"));
+                else Assert.That(reason, Does.Contain("关卡结算"));
+                hover.hide();
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_CARD_C45_PostScoreKeepsMimicTargetAndRepaintsOwnerColour()
+        {
+            app.ApplyTheme11(GameTheme.DefaultId);
+            var scene = FxScene07(s => { FxControllers07(s, "C41", "C45"); s.effectRngState = 1; });
+            var mimic = scene.controllers[0];
+            var owner = scene.controllers[1];
+            var source = FindActive<RectTransform>("Controller_" + mimic.instanceId);
+            string target = source.Find("State").GetComponent<TextMeshProUGUI>().text;
+            Assert.That(target, Is.EqualTo("→" + app.Config.Controller("C45").displayName));
+            var result = app.Send(new SessionCommand { kind = CommandKind.Submit });
+            Assert.That(result.accepted, Is.True, result.error);
+            Assert.That(app.Session.State.controllers.Single(c => c.instanceId == owner.instanceId).state.activeColor, Is.EqualTo("red"));
+            yield return WaitFxPhase07(PresentationPhase.PostScore);
+            source = FindActive<RectTransform>("Controller_" + mimic.instanceId);
+            var owned = FindActive<RectTransform>("Controller_" + owner.instanceId);
+            Assert.That(source.Find("State").GetComponent<TextMeshProUGUI>().text, Is.EqualTo(target));
+            Assert.That(owned.Find("State").GetComponent<TextMeshProUGUI>().text, Is.EqualTo("当前 红"));
+            Assert.That(owned.Find("ValueBadge13").GetComponent<Image>().color, Is.EqualTo(UiKit.Red));
+            app.SkipVisual();
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_CARD03_ShopAndHoverUseTheOwnedGrowthInstance()
+        {
+            var state=W14ShopFixture(false);
+            state.controllers.Clear();
+            var first=BoundaryController(state,"C56","slotless");
+            var second=BoundaryController(state,"C56");
+            first.state.growth=40;
+            second.state.growth=120;
+            state.controllers.Add(first);
+            state.controllers.Add(second);
+            yield return W14Load(state);
+            app.ApplyTheme11(GameTheme.DefaultId);
+            yield return W11Settle();
+            foreach(var c in new[]{first,second})
+            {
+                var card=Button("Controller_"+c.instanceId);
+                string amount=c==first?"+1.4":"+2.2";
+                var badge=card.transform.Find("State").GetComponent<TextMeshProUGUI>();
+                Assert.That(badge.text,Is.EqualTo(amount));
+                badge.ForceMeshUpdate();
+                Assert.That(badge.textInfo.characterCount,Is.GreaterThan(0));
+                var tip=card.GetComponent<Art07HoverTip>();
+                tip.show();
+                var panel=FindActive<RectTransform>("ContentTooltip");
+                Assert.That(panel.Find("State").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("加成 "+amount));
+                Assert.That(panel.Find("Growth114").GetComponent<TextMeshProUGUI>().text,Is.EqualTo(c==first?"已成长 +0.4":"已成长 +1.2"));
+                if(c==first) yield return ShotCard114("shop-growth-hover");
+                tip.hide();
+            }
+            Click("Controller_"+first.instanceId);
+            var detail=FindActive<RectTransform>("DetailCard");
+            Assert.That(detail.Find("State").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("加成 +1.4"));
+            Assert.That(detail.Find("EnchantFrame/Badge"),Is.Not.Null);
+            Assert.That(InformationText07("CurrentBody"),Does.Contain("已成长 +0.4"));
+            yield return ShotCard114("shop-growth-detail");
+        }
+    }
+}

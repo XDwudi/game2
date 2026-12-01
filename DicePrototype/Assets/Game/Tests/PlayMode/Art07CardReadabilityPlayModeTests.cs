@@ -107,7 +107,7 @@ namespace DiceCraft.Tests
                 // A full card always shows it; a two-row mini card shows it only when it fits whole at the body size
                 // (PLAY_LAYOUT 8 row 14), otherwise it is in the card's hover and details.
                 var shortText=card.Find("ShortText11");
-                if(shortText!=null&&shortText.gameObject.activeSelf)row.labels.Add(CardGlyphCheck07(card,shortText.GetComponent<TextMeshProUGUI>(),config.shortText,bottom));
+                if(shortText!=null&&shortText.gameObject.activeSelf)row.labels.Add(CardGlyphCheck07(card,shortText.GetComponent<TextMeshProUGUI>(),Printed114(item.definitionId,config.shortText),bottom));
                 else if(kind=="hud-full"||kind=="shop-full")row.errors.Add("Missing required ShortText11");
             }
             var ordinal=card.Find("Ordinal");if(ordinal!=null)

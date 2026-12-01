@@ -152,7 +152,7 @@ namespace DiceCraft
             else TileRow13(held.Count,(i,px) =>
             {
                 var c = held[i];
-                var face = new CardFace13{contentId=c.definitionId,enchantment=c.enchantmentId,ordinal=i+1,namePx=px};
+                var face = new CardFace13{contentId=c.definitionId,instance=c,enchantment=c.enchantmentId,ordinal=i+1,namePx=px};
                 return DrawCard13(build,"Controller_"+c.instanceId,104*i,titleH,100,tileH,face,CardSize13.Tile,()=>ShowController(c,false),true);
             });
             return build;

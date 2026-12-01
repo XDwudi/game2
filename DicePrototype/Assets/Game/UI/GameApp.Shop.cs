@@ -179,6 +179,7 @@ namespace DiceCraft
             {
                 ShowNewDieOffer07(offer);return;
             }
+            if (offer.category == "controller" && CardDetails114(offer.controller, offer, false)) return;
             var p=Art07Modal(NameOf(offer.contentId),480,180,960,720);
             Icon(p,offer.contentId,24,112,176);
             if(offer.category=="controller")EnchantBadge(p,offer.controller.enchantmentId,160,102,40);

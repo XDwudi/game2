@@ -284,7 +284,7 @@ namespace DiceCraft
         private void ShopCard14(ShopOffer offer,float x,float y,float w,float h)
         {
             var c=offer.controller;string value=ShopCardValue14(c,out bool warning);
-            var face=new CardFace13{contentId=offer.contentId,enchantment=c?.enchantmentId??"none",value=value,valueWarning=warning,disabled=offer.sold,sold=offer.sold,
+            var face=new CardFace13{contentId=offer.contentId,instance=c,enchantment=c?.enchantmentId??"none",value=value,valueWarning=warning,disabled=offer.sold,sold=offer.sold,
                 price=Session.GetOfferNetPrice(offer),availability=offer.sold?null:ShopAvailability14(offer),buy=()=>Art07BuyOffer(offer),buttonName="Buy_"+offer.offerId};
             var card=DrawCard13(main,"Offer_"+offer.offerId,x,y,w,h,face,CardSize13.Shop,()=>{if(!IsBusy)InspectOffer(offer);},!IsBusy);
             Art07AttachTooltip(card,offer.offerId,NameOf(offer.contentId),PlayerRules11(offer.contentId),(EnchantLabel(c?.enchantmentId??"none")+"\n"+Art07OfferState(c,forDetails:true)).TrimEnd(),()=>InspectOffer(offer));
@@ -587,7 +587,7 @@ namespace DiceCraft
             var tiles=TileRow13(shown,(i,px)=>
             {
                 var owned=cards[i];
-                var face=new CardFace13{contentId=owned.definitionId,enchantment=owned.enchantmentId,ordinal=i+1,namePx=px};
+                var face=new CardFace13{contentId=owned.definitionId,instance=owned,enchantment=owned.enchantmentId,ordinal=i+1,namePx=px};
                 return DrawCard13(panel,"Controller_"+owned.instanceId,tileX+i*(BuildTileWidth14+4),tileY,BuildTileWidth14,tileH,face,CardSize13.Tile,()=>ShowController(owned,true),!IsBusy);
             });
             for(int i=0;i<shown;i++)

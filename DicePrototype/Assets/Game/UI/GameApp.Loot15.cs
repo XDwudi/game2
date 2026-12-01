@@ -221,7 +221,7 @@ namespace DiceCraft
         private RectTransform DrawLootCard15(RectTransform panel,ShopOffer o,ShopGroup group,DieName14 dieName,float x,float y,float w,float h)
         {
             bool unselected=group.closed&&!o.sold;
-            var card=new CardFace13{contentId=o.contentId,category=o.category,enchantment=o.controller?.enchantmentId??"none",
+            var card=new CardFace13{contentId=o.contentId,category=o.category,instance=o.controller,enchantment=o.controller?.enchantmentId??"none",
                 disabled=o.sold,sold=o.sold,price=unselected?-1:0,claim=true,buttonName="Buy_"+o.offerId,
                 availability=ShopAvailability14(o),buy=()=>Art07BuyOffer(o)};
             if(o.category=="controller") card.value=ShopCardValue14(o.controller,out card.valueWarning);

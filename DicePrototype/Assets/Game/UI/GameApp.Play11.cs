@@ -277,7 +277,7 @@ namespace DiceCraft
         private void DrawTableCard11(ControllerInstance item,float x,float y,float w,float h,CardMode11 mode)
         {
             string state=CardState07(item);
-            var face=new CardFace13{contentId=item.definitionId,enchantment=item.enchantmentId,ordinal=ViewState.controllers.IndexOf(item)+1,disabled=DisabledNow10(item.instanceId)};
+            var face=new CardFace13{contentId=item.definitionId,instance=item,enchantment=item.enchantmentId,ordinal=ViewState.controllers.IndexOf(item)+1,disabled=DisabledNow10(item.instanceId)};
             CardValue13(state,out face.value,out face.valueWarning);
             var b=DrawCard13(main,"Controller_"+item.instanceId,x,y,w,h,face,mode==CardMode11.Full?CardSize13.Table:CardSize13.Compact,()=>ShowController(item,false),!IsBusy);
             AttachControllerDrag(b,item);
