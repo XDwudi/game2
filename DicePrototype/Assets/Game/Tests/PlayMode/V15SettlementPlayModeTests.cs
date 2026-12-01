@@ -45,8 +45,9 @@ namespace DiceCraft.Tests
         // subsequent menu ContinueRun clicks hit actual controls; neither a fixture save nor debug unlock is used.
         private IEnumerator NormalReceiptPath15(int lastStage,int scale,Func<int,Dictionary<string,Rect>,IEnumerator> visit)
         {
-            // p1.1.2 (W9): the same simulator command (balance_sim trace --seed 5000 --steps 80) on the p1.1.2 configuration.
-            var path=Path.Combine(Application.dataPath,"..","..","evidence","v112","balance","trace_p112_5000.json");
+            // p1.1.3 (W9): the same simulator command (balance_sim trace --seed 5000 --steps 80) on the p1.1.3 configuration
+            // (TEST_CHANGES T-UI-12; was evidence/v112/balance/trace_p112_5000.json).
+            var path=Path.Combine(Application.dataPath,"..","..","evidence","v113","balance","trace_p113_5000.json");
             var trace=JsonUtility.FromJson<ReceiptTrace15>(File.ReadAllText(path));
             Assert.That(trace.configVersion,Is.EqualTo(app.Config.configVersion));
             Assert.That(trace.steps[0].kind,Is.EqualTo("NewRun"));

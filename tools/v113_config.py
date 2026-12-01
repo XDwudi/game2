@@ -35,6 +35,8 @@ STAGE_TARGETS = {i + 1: t for i, t in enumerate([
 
 # id -> patch. price/rarity/trigger/set/drop/d (description)/s (shortText)/x (details).
 PATCH = {
+    # W9: the altar no longer destroys cards (6.2), so 人员流动's note stops naming it.
+    "C51": dict(x="同一家店再卖不再增加；卡牌自毁不算；被百变模仿复制时共用同一个数值。"),
     # 6.2 mechanics
     "C151": dict(set={"multiplierPerEmptyOrdinarySlot100": 125},
                  d="每个空着的普通卡牌栏位，加成+1.25，并且整手得分×1.25。",
@@ -89,8 +91,8 @@ NEW_CARDS = [
 LOOT_L5 = dict(picks=2,
                description="3颗强力骰子，免费选至多2颗；永久骰满了可以替换。",
                shortText="3颗强力骰子，免费选至多2颗。",
-               details="精铸骰：六面同点、2面黄金；朱红骰：六面同点、全红；鎏金骰：六面全是黄金；琉璃骰：六面同点的玻璃骰。"
-                       "同点骰的点数取你骰面上最多的点数。永久骰满8颗时，选一颗旧骰替换。")
+               # W9: shortened so it fits the loot page's info panel at 150% text (PlayMode V15 SE01-SE07).
+               details="精铸：同点、2面金；朱红：同点、全红；鎏金：全金面；琉璃：同点玻璃。点数取你骰面最多的点数；满8颗时换掉一颗。")
 
 # Section 9: texts that named removed content, and the per-hand submission bar of 缴械.
 MODIFIER_TEXT = {

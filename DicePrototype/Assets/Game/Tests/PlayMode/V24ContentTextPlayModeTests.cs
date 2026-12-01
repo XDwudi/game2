@@ -18,7 +18,8 @@ namespace DiceCraft.Tests
         // These tests deliberately do not use the formatter or runtime configuration as the text oracle.
         // p1.1.1 (W9a): C51 (a bonus card now) and U01 (two faces at one price) carry the p1.1.1 wording of tools/v111_config.py.
         private const string StaffShort24 = "加成从+1起，每家店首次卖出卡牌后+0.8。";
-        private const string StaffRules24 = "同一家店再卖不再增加；卡牌自毁、被祭坛摧毁不算；被百变模仿复制时共用同一个数值。";
+        // p1.1.3: the altar no longer destroys cards, so the note stops naming it (TEST_CHANGES T-UI-15).
+        private const string StaffRules24 = "同一家店再卖不再增加；卡牌自毁不算；被百变模仿复制时共用同一个数值。";
         private const string BlueShort24 = "提交的骰子里没有红骰时，得分×3。";
         private const string WaveShort24 = "本手提交时，提交的骰子全部按红色计算。";
         private const string WaveRules24 = "锁定骰子后才能使用；之后继续投掷也不失效；只影响本次计分，骰面不变；每手只能用1次，且不能再用蓝色浪潮。";

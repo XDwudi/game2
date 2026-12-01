@@ -399,8 +399,9 @@ namespace DiceCraft.Tests
                 yield return W14Load(shop);Click("LeaveShop");yield return WaitForIdle();
                 string warnings=InformationText07("ControllerOrderWarning");
                 // p1.1.2 (RULES_DELTA 3.5, W7 U3): B25 disables one card per hand at random, so the entry notes announce no
-                // disable and give no reorder hint; the altar's warning stays.
-                Assert.That(warnings,Does.Contain("祭坛"));
+                // disable and give no reorder hint. p1.1.3 (RULES_DELTA 6.2; TEST_CHANGES T-UI-16): the altar no longer
+                // destroys its neighbour, so no altar warning either.
+                Assert.That(warnings,Does.Not.Contain("祭坛"));
                 if(goat)Assert.That(warnings,Does.Contain("替罪羊"));else Assert.That(warnings,Does.Not.Contain("失效"));
                 yield return visit(goat?"select-boss-goat":"select-boss-disabled",W14Main);
             }

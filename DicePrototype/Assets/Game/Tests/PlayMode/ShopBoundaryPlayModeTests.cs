@@ -30,11 +30,16 @@ namespace DiceCraft.Tests
                 {
                     yield return BuyBoundaryOffer("C09");
                     Assert.That(app.Session.EffectiveCapacity, Is.EqualTo(4));
+                    // p1.1.3 (RULES_DELTA 3, 10; TEST_CHANGES T-UI-13): the bar no longer decides whether a hand can be
+                    // upgraded, so the straight stays on sale and in 指定升级 with the 4-slot bar; its row and its study line
+                    // say it cannot be played now (was: refused and hidden until the capacity card was sold).
                     yield return OpenBoundaryOffer("straight");
-                    Assert.That(Button("ConfirmPurchase").interactable, Is.False);
-                    Assert.That(FindActive<TextMeshProUGUI>("PriceBody").text, Does.Contain("这个牌型已满级，或骰子/提交栏不够。"));
-                    Click("CloseDialog"); Click("Study");
-                    Assert.That(HasActive("StudyBuystraight"), Is.False, "Self-study must apply the same reduced capacity immediately.");
+                    Assert.That(Button("ConfirmPurchase").interactable, Is.True);
+                    Click("CloseDialog");
+                    Assert.That(FindActive<RectTransform>("Product_straight").GetComponentsInChildren<TextMeshProUGUI>().Any(t => t.text.Contains("现在打不出")), Is.True, "The straight row says it cannot be played with a 4-slot bar.");
+                    Click("Study");
+                    Assert.That(HasActive("StudyBuystraight"), Is.True, "Self-study keeps the straight with the reduced bar.");
+                    Assert.That(FindActive<TextMeshProUGUI>("StudyNamestraight").text, Does.Contain("现在打不出"));
                     Click("CloseDialog");
                     string instance = app.Session.State.controllers.Single(c => c.contentId == "C09").instanceId;
                     long beforeSell = app.Session.State.gold;
@@ -42,7 +47,8 @@ namespace DiceCraft.Tests
                     Assert.That(app.Session.State.gold, Is.EqualTo(beforeSell + Math.Max(1, app.Config.Controller("C09").buyPrice / 2)));
                     Assert.That(app.Session.EffectiveCapacity, Is.EqualTo(5));
                     yield return OpenBoundaryOffer("straight"); Assert.That(Button("ConfirmPurchase").interactable, Is.True); Click("CloseDialog");
-                    Click("Study"); Assert.That(HasActive("StudyBuystraight"), Is.True); Click("CloseDialog");
+                    Assert.That(FindActive<RectTransform>("Product_straight").GetComponentsInChildren<TextMeshProUGUI>().Any(t => t.text.Contains("现在打不出")), Is.False, "With five slots again the hint leaves.");
+                    Click("Study"); Assert.That(HasActive("StudyBuystraight"), Is.True); Assert.That(FindActive<TextMeshProUGUI>("StudyNamestraight").text, Does.Not.Contain("现在打不出")); Click("CloseDialog");
                     Assert.That(app.Session.State.shop.offers.Single(o => o.offerId == "C09").sold, Is.True, "Selling must not replenish the original offer.");
                     var beforeDiscount = app.Session.State;
                     yield return BuyBoundaryOffer("O02");
@@ -167,9 +173,11 @@ namespace DiceCraft.Tests
             Click("CloseDialog"); Assert.That(StateJson(), Is.EqualTo(full));
             // The price button starts the whole-die pick; choosing and cancelling change nothing.
             Click("Buy_"+candidates[1].offerId); Assert.That(app.FacePickStep14, Is.EqualTo("S1"));
+            yield return ReplaceShot113("S1");
             Click("Target_D002"); Assert.That(app.FacePickStep14, Is.EqualTo("S3"));
             Assert.That(FindActive<TextMeshProUGUI>("PurchasePreviewBody").text, Does.StartWith("第 2 颗"));
             Assert.That(Button("ConfirmPurchase").interactable, Is.True);
+            yield return ReplaceShot113("S3");
             Click("CancelFacePick14"); Assert.That(StateJson(), Is.EqualTo(full), "Choosing and cancelling a replacement must not charge, remove or draw.");
             yield return OpenBoundaryOffer("remove"); Click("Target_D001"); Click("CancelFacePick14");
             Assert.That(StateJson(), Is.EqualTo(full), "Cancelling deletion must retain the entire die and its upgrades.");
@@ -320,6 +328,17 @@ namespace DiceCraft.Tests
         {
             // v0.73: the shop is one page; every section is always visible, so there is no tab to open.
             Assert.That(app.Session.State.shop.offers.Count(o => o.offerId == offerId), Is.EqualTo(1));
+        }
+        /// <summary>v1.1.3 (BZ-10): a review capture of the replacement pick, not an assertion
+        /// (artifacts/cache/v113/replace/&lt;size&gt;/&lt;step&gt;.png).</summary>
+        private IEnumerator ReplaceShot113(string step)
+        {
+            yield return new WaitForEndOfFrame();
+            string dir = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "..", "artifacts", "cache", "v113", "replace", Screen.width + "x" + Screen.height));
+            System.IO.Directory.CreateDirectory(dir);
+            var shot = ScreenCapture.CaptureScreenshotAsTexture();
+            try { System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, step + ".png"), shot.EncodeToPNG()); }
+            finally { UnityEngine.Object.Destroy(shot); }
         }
         private IEnumerator OpenBoundaryOffer(string id) { yield return WaitForIdle(); ShopTabFor(id); yield return InspectOfferCard(id); }
         private IEnumerator BuyBoundaryOffer(string id) { yield return OpenBoundaryOffer(id); yield return LegacyClick07("ConfirmPurchase"); yield return WaitForIdle(); }

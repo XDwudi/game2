@@ -24,7 +24,8 @@ namespace DiceCraft.Tests
             string priorTheme=app.ThemeId11;int priorScale=Mathf.RoundToInt(UiKit.FontScale*100);
             bool priorClean=GameApp.CleanCapture11;
             var ids=app.Config.diceUpgrades.Select(u=>u.id).OrderBy(id=>id).Concat(new[]{"O04"}).ToArray();
-            CollectionAssert.AreEqual(Enumerable.Range(1,11).Select(i=>"U"+i.ToString("D2")).Concat(new[]{"O04"}),ids);
+            // p1.1.3 (RULES_DELTA 5; TEST_CHANGES T-UI-18): U07 is retired, U01-U06 and U08-U11 remain.
+            CollectionAssert.AreEqual(Enumerable.Range(1,11).Where(i=>i!=7).Select(i=>"U"+i.ToString("D2")).Concat(new[]{"O04"}),ids);
             int captured=0;
             try
             {
@@ -129,7 +130,9 @@ namespace DiceCraft.Tests
                 W11TextScale(priorScale);app.ApplyTheme11(priorTheme);GameApp.CleanCapture11=priorClean;
                 File.WriteAllLines(Path.Combine(dir,"measurements.txt"),report.Concat(failures.Select(s=>"FAIL "+s)));
             }
-            Assert.That(captured,Is.EqualTo(70),"34 reachable states and one illegal target, at each text size");
+            // p1.1.3: nine per-face upgrades x S1-S3 + two whole-die goods x S1, S3 = 31 states and one illegal target, at each
+            // text size (was 70 with U07; TEST_CHANGES T-UI-18).
+            Assert.That(captured,Is.EqualTo(64),"31 reachable states and one illegal target, at each text size");
             Assert.That(failures,Is.Empty,string.Join("\n",failures.Take(30)));
         }
 

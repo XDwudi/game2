@@ -6,8 +6,8 @@
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests，tools/balance_sim/*.cs，也没有读取 docs/specs/v113/TEST_CHANGES.md 或这些路径的 git 历史。GoldenScoresV112.json 只取输入，期望值没有读。货架抽法按 RULES_DELTA v111 §9.1、tools/v08_session_vectors.py 与 W3B2_NOTES §5，先用 p1.1.1 配置复现 W3B2 的 8 组输出。",
   "input_sha256": {
     "tools/v113_golden.py": "4fe78979aa9c7ba04bff4ae42783b4efc7ed2c35cb377d24485efb91bdf4bcff",
-    "DicePrototype/Assets/Game/Data/P0Config.json": "6407055c4935fccc355f1bc08f0e57b717be71f80ee16332182ded75303904ab",
-    "tools/v113_config.py": "905ac9249997cdaf94f36054ef0059f9d6a64615a5935c68c95409d3028e0c13",
+    "DicePrototype/Assets/Game/Data/P0Config.json": "3f7b0721ada18dba6c63cb9293f090f27f5d94dba073cbfacfc37fe17bd70bf7",
+    "tools/v113_config.py": "65b9b6cbe5b067a7d97b1ee47d39c768dbac82a9e450dda7361335443959dc84",
     "DicePrototype/Assets/Game/Data/GoldenScoresV112.json": "93b76398345bc2642003b381bfb21d042e179b9176bf6bab56183e85382cb8a0",
     "tools/balance_sim/baseline/P0Config.p1.1.1.json": "fa4ee872d04c71643fad0e13bab38047afdac987e60c02838afb8944b2bc58fa",
     "tools/v08_session_vectors.py": "94d67716d356520f12e366999cba0019d827920c664a55fa41a9127b410efd26",
@@ -24,7 +24,7 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV113.json",
-  "golden_sha256": "5a6016327f8661889b52e3d5de9304fbc46b750cf975d3f375f547834908f5ff",
+  "golden_sha256": "a80a51bb2086cf6c2c41cb98187285d7e1a12be66eca597b785bc9b706bc2a7f",
   "cases": 2311,
   "cases_by_source": {
     "new": 102,

@@ -136,7 +136,7 @@ namespace DiceCraft.Tests
             Assert.That(Button("CustomUpgrade111").interactable,Is.True);Assert.That(W7bButtonText("CustomUpgrade111"),Is.EqualTo("自选改造 · 还剩 2 次"));
             Assert.That(HasActive("Study"),Is.True,"It stands beside the hand study entry.");
             Click("CustomUpgrade111");
-            var options=app.Session.CustomDieUpgradeOptions();Assert.That(options.Length,Is.EqualTo(11));
+            var options=app.Session.CustomDieUpgradeOptions();Assert.That(options.Length,Is.EqualTo(10)); // p1.1.3: U07 retired
             foreach(var option in options)
             {
                 // Every row shows the session's live price; a row that can be bought has its price button on.

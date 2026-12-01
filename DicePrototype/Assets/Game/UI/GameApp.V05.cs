@@ -21,7 +21,8 @@ namespace DiceCraft
             new[]{"牌型倍率加值","成双成对、三足鼎立把数值直接加在牌型倍率上，之后仍会被红组、加成和卡牌的得分倍率继续放大。"},
             new[]{"投掷次数","一锤定音要求只投 1 次就提交；越挫越勇从第 2 次投掷起每次加分；孤注一掷要求把投掷次数用完；熟能生巧每投 1 次成长一点。"},
             new[]{"栏位",$"卡牌栏位开局 {Config.initialControllerSlots} 个，商店服务“扩充栏位”最多加到 {Config.maxOrdinaryControllerSlots} 个。带“不占栏位”附魔的卡牌不占栏位，排在最左边的一张养成卡也不占；所有卡牌合计最多 {Config.maxControllerInstances} 张。"},
-            new[]{"祭坛","每关开始时摧毁它右侧相邻的卡牌并成长。把它放在最右边就不会摧毁任何东西；想喂它，就把便宜的卡排在它右边。"}
+            // v1.1.3 (RULES_DELTA 6.2): the altar no longer destroys a neighbour; it grows from the shop's first card sale.
+            new[]{"祭坛","每家店第一次卖出卡牌时成长，按被卖卡的基础价计算（不含附魔加价）；卖掉祭坛本身不算。祭坛不会摧毁任何卡牌。"}
         };
         private void DrawHandbookRules09(Transform p,RectTransform paper)
         {

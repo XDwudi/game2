@@ -95,7 +95,9 @@ namespace DiceCraft.Tests
             Assert.That(fixture.isDebug, Is.True);
             fixture.gold = 1000;
             fixture.controllers.Clear();
-            var controller = fixture.shop.offers.First(o => o.category == "controller" && string.IsNullOrEmpty(o.groupId));
+            // p1.1.3 (TEST_CHANGES T-UI-14): the p1.1.3 shelf can open with a cultivation card, and the leftmost cultivation
+            // card takes no slot, so a row of them is never full; the offer used here is the first ordinary card.
+            var controller = fixture.shop.offers.First(o => o.category == "controller" && string.IsNullOrEmpty(o.groupId) && !app.Config.Controller(o.contentId).isCultivation);
             for (int i = 0; i < fixture.controllerSlots; i++)
                 fixture.controllers.Add(BoundaryController(fixture, controller.contentId, "none"));
             if (controller.controller.enchantmentId == "slotless") controller.controller.enchantmentId = "none"; // a slotless copy would still fit

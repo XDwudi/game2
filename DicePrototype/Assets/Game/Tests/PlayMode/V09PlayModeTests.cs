@@ -58,27 +58,28 @@ namespace DiceCraft.Tests
             Assert.That(PriceWord14("C42"), Is.EqualTo("卡牌栏位已满"), "Six ordinary cards fill six slots.");
         }
 
+        // p1.1.3 (RULES_DELTA 6.2; TEST_CHANGES T-UI-17): replaces PLAY_V09_AltarVictimIsMarkedInTheShopAndNamedBeforeTheStageStarts.
+        // The altar no longer destroys its right neighbour: nothing is outlined in the shop, the stage preview warns of
+        // nothing, every card is still there once the stage starts, and the altar shows its start value (it grows only from a
+        // shop's first card sale, covered by the session tests).
         [UnityTest]
-        public IEnumerator PLAY_V09_AltarVictimIsMarkedInTheShopAndNamedBeforeTheStageStarts()
+        public IEnumerator PLAY_V113_TheAltarMarksNoVictimAndTheStageKeepsEveryCard()
         {
             var fixture = ShopBoundaryFixture(); fixture.shop.offers.Clear();
             Equip09(fixture, "C13", "C100", "C50");
             yield return LoadBoundaryFixture(fixture); ResumeBoundaryFixture(); yield return WaitForIdle();
-            string altar = app.Session.State.controllers.Single(c => c.definitionId == "C100").instanceId, victim = app.Session.State.controllers.Single(c => c.definitionId == "C50").instanceId;
-            Assert.That(FindActive<TextMeshProUGUI>("OwnedControllersTitle").text, Does.Contain("祭坛"));
-            Assert.That(FindActive<Transform>("Controller_" + victim).Find("AltarVictim09"), Is.Not.Null, "The card right of the altar is outlined.");
+            string altar = app.Session.State.controllers.Single(c => c.definitionId == "C100").instanceId, neighbour = app.Session.State.controllers.Single(c => c.definitionId == "C50").instanceId;
+            Assert.That(FindActive<TextMeshProUGUI>("OwnedControllersTitle").text, Does.Not.Contain("祭坛"));
+            Assert.That(FindActive<Transform>("Controller_" + neighbour).Find("AltarVictim09"), Is.Null, "No card is outlined as the altar's victim.");
             Assert.That(FindActive<Transform>("Controller_" + altar).Find("AltarVictim09"), Is.Null);
             Click("LeaveShop"); yield return WaitForIdle();
             Assert.That(app.Session.State.phase, Is.EqualTo("StagePreview"));
-            Assert.That(FindActive<TextMeshProUGUI>("ControllerOrderWarning").text, Does.Contain("开始本关时祭坛会摧毁："+app.Config.Controller("C50").displayName+"。把祭坛放到最右边可以避免。"));
-            Assert.That(app.Session.State.controllers.Count, Is.EqualTo(3), "Nothing is destroyed before the stage starts.");
+            Assert.That(InformationText07("ControllerOrderWarning"), Does.Not.Contain("祭坛"));
             Click("StartStage"); yield return WaitForIdle();
             Assert.That(app.Session.State.stage.started, Is.True);
-            Assert.That(app.Session.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C13", "C100" }));
-            // p1.1.1 (W7a; RULES_DELTA 5 C100): the altar starts at ×1.25 and grows by 0.15 per gold of the destroyed card's
-            // base price; the card shows start + growth in its own words. p1.1.0 showed "×1.4" (from ×1, +0.1 per gold).
+            Assert.That(app.Session.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C13", "C100", "C50" }), "The altar destroys nothing.");
             var altarRule = app.Config.Controller("C100").parameters;
-            Assert.That(CardState09("C100"), Is.EqualTo("得分 " + PlayerNumberFormat.Times(altarRule.growthStart + app.Config.Controller("C50").buyPrice * altarRule.growthEvent, 100)));
+            Assert.That(CardState09("C100"), Is.EqualTo("得分 " + PlayerNumberFormat.Times(altarRule.growthStart, 100)));
         }
 
         [UnityTest]

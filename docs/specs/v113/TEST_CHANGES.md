@@ -118,3 +118,22 @@ W4 交付 `GoldenScoresV113.json`（2,311 份计分样例 = 新写 102 份 + V11
 | `V08BalanceTests.V08_StageCurveStartsAt160EndsAt7MillionAndEveryStageIsHigherThanTheLast` | 钉住的四个目标改为 p1.1.3（W6 t3）：第 6 关 4,000 → 5,500，第 11 关 64,000 → 54,000，第 15 关 300,000（不变），第 24 关 1,720 万 → 3,200 万；每关 1.1–2.8 倍的曲线断言不变 | §8（W6 t3） |
 | `V111StageTests.V111_C156ReadsTheTargetActuallyInForce_BossPercentThenThePlainTargetOnceLifted` | 第 6 关基础目标 5,500：B11 下 8,800（触发边界 4,399 / 4,400），解除后 5,500（2,749 / 2,750）；断言结构不变 | §8 |
 | `ItemAndSaveTests.TwentyFourStageFlowSupportsEightRiskBranchesAndNoFinalShop` | 固定构筑里双刃剑的附魔由“加成 +1.5”改为“基础分 +10”，一手约 2,340 万：第 23 关高压目标（t3：4,200 万）两手可过（原构筑在 t2 的 3,750 万下已差 1.5%），终局在 B39 下约为 3,200 万目标的 1.06 倍；构筑仍在正式局限制内，8 个高压分支与“没有终局商店”的断言不变 | §8 |
+
+### 冻结前 PlayMode 1920×1080（2026-11-30，363 过 / 28 不过）
+
+全部原因已查明并处理；其中 4 项是代码或数据问题（场景绑定、特制骰子说明溢出、两条过时文字），其余是测试钉住了旧规则。
+
+| 编号 | 测试 | 处理 | 理由 |
+| --- | --- | --- | --- |
+| — | `PLAY_ART07_ResourceDiagnostic…`、`PLAY_ART071_FullArtEveryContentAndPrefabUsesPrintAssets`、`PLAY_W22I_02_CompactIconStaysInTheStyle`、`PLAY_V13_CompactIconsResolve…` | 不改测试：Bootstrap / ArtStyleLab 场景的 `contentIcons` 与 `compactIcons13` 仍引用已删除的 U07 图（W8 漏了场景重绑）。用 `V09Setup.Integrate`、`V13CardSetup.BindCompactIcons` 重绑（184 张插画、每套 184 个图标） | W8 |
+| — | `PLAY_V15_SE01_SE07_LootForegroundLayoutAndInk`（六套风格） | 不改测试：150% 字号下特制骰子的说明超出战利品信息栏。配置把说明缩短为 55 字（p1.1.2 是 45 字） | §7 文字 |
+| T-UI-12 | `PLAY_V15_SE14…`（100 / 150）、`PLAY_V15_SE15…`、`PLAY_V26_ReleaseNavigationSmokeToFirstCommittedMultiplier` | 录制轨迹换成同一条模拟器命令在 p1.1.3 上的输出 `evidence/v113/balance/trace_p113_5000.json`；前 9 条命令与 p1.1.2 逐字相同，版本字样改为 p1.1.3 | §9 |
+| T-UI-13 | `PLAY_ShopCapacityDiscountAndStudyUiRefreshAcrossTransactions` | 原测试断言“提交栏减到 4 格时顺子升级被拒、指定升级里消失”，正是用户要修的第 4 条 BUG。改为：仍可购买、仍在指定升级里，升级行和指定升级都写“现在打不出”；卖掉加格卡后提示消失 | §3、§10 |
+| T-UI-14 | `PLAY_ShopPurchaseFooterShowsFullSlotFailuresBeforeConfirm` | p1.1.3 的教学货架第一张是养成卡，最左一张养成卡不占栏位，一排同名养成卡永远放不满；改取第一张普通卡 | 货架内容随配置变化 |
+| T-UI-15 | `V24ContentTextPlayModeTests` 的人员流动说明 | 去掉“被祭坛摧毁不算”（配置同步改） | §6.2 |
+| T-UI-16 | `V24ScreenWalkPlayModeTests` 入关提示（`PLAY_V24_SC16_SE04_*` 六套、`PLAY_W20X_03_TableTextOnNonPlayScreens` 共用） | “提示里有祭坛”改为“没有祭坛” | §6.2 |
+| T-UI-17 | `PLAY_V09_AltarVictimIsMarkedInTheShopAndNamedBeforeTheStageStarts` | 退役，换成 `PLAY_V113_TheAltarMarksNoVictimAndTheStageKeepsEveryCard`：商店不标红框、入关不警告、开局后三张卡都在、祭坛显示起步值 | §6.2 |
+| T-UI-18 | `PLAY_V21_FW14_AllShopFacePickStepsKeepWholeLines` | 改造列表去掉 U07；截图状态数 70 → 64（每种字号 35 → 32） | §5 |
+| — | `PLAY_Bootstrap_RealReferences71IconsFontAndSingleInputSystem`、`PLAY_W22I_01_EveryStyleShowsItsOwnArtWherePicturesAppear`、`PLAY_V111_CustomUpgradeListBuysTwiceThenTheEntryIsGreyed` | 内容数 185 → 184、自选改造 11 → 10 | §5、§6.1 |
+
+同时修正玩家可见的过时文字：手册“祭坛”条目（`GameApp.V05.cs`，原文仍写“每关开始时摧毁右侧卡牌”）与人员流动的说明。
