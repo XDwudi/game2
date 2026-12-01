@@ -77,7 +77,16 @@ namespace DiceCraft.Tests
             }
             public Color Sample(Color32[] pixels,float x,float z)
             {
-                var point=camera.WorldToViewportPoint(pose.TransformPoint(new Vector3(x,.5f,z)));
+                return SampleLocal(pixels,new Vector3(x,.5f,z));
+            }
+            public void LookAtBevel()
+            {
+                var direction=pose.TransformDirection(new Vector3(1,1,0).normalized);
+                camera.transform.SetPositionAndRotation(pose.position+direction*3,Quaternion.LookRotation(-direction,pose.forward));
+            }
+            public Color SampleLocal(Color32[] pixels,Vector3 local)
+            {
+                var point=camera.WorldToViewportPoint(pose.TransformPoint(local));
                 int px=Mathf.Clamp(Mathf.FloorToInt(point.x*160),0,159),py=Mathf.Clamp(Mathf.FloorToInt(point.y*160),0,159);
                 return pixels[py*160+px];
             }
@@ -117,6 +126,48 @@ namespace DiceCraft.Tests
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator PLAY_V114_DICE04_CoatedGlassKeepsItsChosenFaceFinishAndGlassHalfBevel()
+        {
+            var die=DiceFactory.CreateStandard(app.Config,114094);
+            var face=die.faces[0];
+            die.isGlass=true;face.isGold=true;
+            var center=new Vector2(960,540);
+            app.table.ShowPreview(die,center,Quaternion.identity,1);
+            using(var gpu=new FaceProbe114(app.table.GetFaceOrientation("$die-preview")))
+            {
+                var plain=gpu.Capture(UiKit.Felt);
+                face.texture="smooth";app.table.ShowPreview(die,center,Quaternion.identity,1);
+                var smooth=gpu.Capture(UiKit.Felt);
+                face.texture="rough";app.table.ShowPreview(die,center,Quaternion.identity,1);
+                var rough=gpu.Capture(UiKit.Felt);
+                // Top face UV=(x,-z). The known window is clear of the pip and gold border.
+                float glossy=0,matt=0;int samples=0;
+                for(int i=-3;i<=3;i++)for(int j=-2;j<=2;j++)
+                {
+                    float x=-.19f+.013f*i,z=-.265f+.008f*j;
+                    glossy+=Light114(gpu.Sample(smooth,x,z))-Light114(gpu.Sample(plain,x,z));
+                    matt+=Light114(gpu.Sample(plain,x,z))-Light114(gpu.Sample(rough,x,z));
+                    samples++;
+                }
+                TestContext.WriteLine("gold glaze/window mean delta="+glossy/samples+" rough/window="+matt/samples);
+                Assert.That(glossy/samples,Is.GreaterThan(.035f),"Glaze must change the gold reflection");
+                Assert.That(matt/samples,Is.GreaterThan(.02f),"Rough gold must break the window reflection");
+                // The 0.14-radius bevel connects the plated +Y face and its unplated +X neighbour.
+                face.texture="smooth";app.table.ShowPreview(die,center,Quaternion.identity,1);
+                gpu.LookAtBevel();var black=gpu.Capture(Color.black);var white=gpu.Capture(Color.white);
+                float Transmission(float angle)
+                {
+                    float a=angle*Mathf.Deg2Rad;
+                    var local=new Vector3(.36f+.14f*Mathf.Sin(a),.36f+.14f*Mathf.Cos(a),0);
+                    return Light114(gpu.SampleLocal(white,local)-gpu.SampleLocal(black,local));
+                }
+                Assert.That(Transmission(20),Is.LessThan(.05f),"Opaque metal to its half of the bevel");
+                Assert.That(Transmission(70),Is.GreaterThan(.20f),"See the background through the glass half");
+            }
+            yield return null;
+        }
+
         private static float Light114(Color c)=>.2126f*c.r+.7152f*c.g+.0722f*c.b;
         private static float Contrast114(Color a,Color b)
         {
@@ -133,6 +184,7 @@ namespace DiceCraft.Tests
             var pose=app.table.GetFaceOrientation("$die-preview");
             using(var gpu=new FaceProbe114(pose))
             {
+                var failures=new System.Collections.Generic.List<string>();
                 foreach(string finish in new[]{"none","smooth","rough","gold","glass"})
                 {
                     var face=die.faces[0];face.isGold=finish=="gold";die.isGlass=finish=="glass";
@@ -144,11 +196,14 @@ namespace DiceCraft.Tests
                         Color pip=gpu.Sample(pixels,0,0);
                         // The pip silhouette includes its outer lip; sample the lip as well as the enamel.
                         Color lip=gpu.Sample(pixels,.079f,0), back=gpu.Sample(pixels,.12f,0);
-                        Assert.That(Mathf.Max(Contrast114(pip,back),Contrast114(lip,back)),Is.GreaterThanOrEqualTo(3),finish+"/"+color);
-                        if(color=="red") Assert.That(pip.r,Is.GreaterThan(pip.b));
-                        else Assert.That(pip.b,Is.GreaterThan(pip.r));
+                        float well=Contrast114(pip,back),rim=Contrast114(lip,back);
+                        bool hue=color=="red"?pip.r>pip.b:pip.b>pip.r;
+                        string row=finish+"/"+color+" well="+well.ToString("F4")+" rim="+rim.ToString("F4")+" hue="+hue;
+                        TestContext.WriteLine(row);
+                        if(Mathf.Max(well,rim)<3 || !hue)failures.Add(row);
                     }
                 }
+                Assert.That(failures,Is.Empty,string.Join("\n",failures));
             }
             yield return null;
         }

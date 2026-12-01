@@ -52,6 +52,11 @@ Shader "DiceCraft/Art114/Body"
             p+=dot(p,p.yzx+33.33);
             return frac((p.x+p.y)*p.z);
         }
+        half3 StoneFinish114(float3 local)
+        {
+            float grains=.62*Grain(floor(local*165))+.38*Grain(floor(local*53));
+            return half3(.965,.936,.906)*(.94+.12*grains);
+        }
         half Glint(float2 uv)
         {
             if(_Highlight114<.5) return 0;
@@ -79,7 +84,22 @@ Shader "DiceCraft/Art114/Body"
                 float borderDistance=abs(max(abs(uv.x),abs(uv.y))-.36);
                 metal=lerp(metal,_GoldShade114.rgb,.57*(1-smoothstep(.002,.006+fwidth(borderDistance),borderDistance)));
                 half sweep=_GoldPhase114>=0?1-smoothstep(.015,.09,abs(diagonal-lerp(-.1,1.1,_GoldPhase114))):0;
-                return half4(metal*(.88+.12*l)+(sweep*.22+window*.1)*_GoldLight114.rgb,1);
+                half3 coating=metal*(.88+.12*l);
+                half reflection=window*.10;
+                if(smoothFace)
+                {
+                    // Glaze sits on the gold leaf. Its crisp window remains visible even with the sweep stopped.
+                    coating*=1.04;
+                    reflection=window*.40+.15*pow(saturate(dot(n,normalize(key.direction+eye))),100);
+                }
+                else if(rough)
+                {
+                    coating*=StoneFinish114(v.local);
+                    reflection=0;
+                }
+                // Only this dominant face and its half of the bevel carry opaque metal.
+                // An unplated neighbour on the same glass die continues through the glass path.
+                return half4(coating+(sweep*.22+reflection)*_GoldLight114.rgb,1);
             }
             half tone=smoothstep(.2,.85,l);
             if(_ShadeMode114>.5) tone=_ShadeMode114>1.5 ? .5*(step(.27,l)+step(.70,l)) : step(.55,l);
@@ -93,8 +113,7 @@ Shader "DiceCraft/Art114/Body"
             }
             if(rough)
             {
-                float g=.62*Grain(floor(v.local*165))+.38*Grain(floor(v.local*53));
-                color*=half3(.965,.936,.906)*(.94+.12*g);
+                color*=StoneFinish114(v.local);
             }
             else
             {
@@ -104,8 +123,12 @@ Shader "DiceCraft/Art114/Body"
             }
             color=lerp(color,color*half3(.81,.95,1.09),_Temporary114*.36);
             if(_Glass<=0) return half4(color,1);
-            half3 glass=lerp(_BaseColor.rgb*(.68+.26*l),half3(.83,.96,1),min(.9,fresnel+.5*window));
-            return half4(lerp(color,glass,_Glass),lerp(1,saturate(_GlassOpacity+fresnel*.43+window*.25),_Glass));
+            half glassWindow=rough?0:window;
+            half3 glass=lerp(_BaseColor.rgb*(.68+.26*l),half3(.83,.96,1),min(.9,fresnel+.5*glassWindow));
+            if(rough) glass*=StoneFinish114(v.local);
+            if(smoothFace) glass=lerp(glass,half3(.90,.98,1),.42*glassWindow);
+            half opacity=saturate(_GlassOpacity+fresnel*.43+glassWindow*(smoothFace?.42:.25));
+            return half4(lerp(color,glass,_Glass),lerp(1,opacity,_Glass));
         }
         ENDHLSL
         Pass

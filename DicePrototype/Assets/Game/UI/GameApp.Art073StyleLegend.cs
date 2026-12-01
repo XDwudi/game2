@@ -23,9 +23,22 @@ namespace DiceCraft
             for(int i=0;i<8;i++)
             {
                 var die=DiceFactory.CreateStandard(Config,i+1);die.dieId="STYLE"+i;
-                if(i==1||i==5)foreach(var f in die.faces)f.texture="smooth";
+                if(i==5 && ThemeId11==GameTheme.DefaultId)
+                {
+                    // Front F01 shows gold and glaze together. At rest a neighbouring glazed glass face
+                    // and a plain glass face remain visible. Gold and texture are per-face, glass per die.
+                    foreach(var face in die.faces)
+                    {
+                        face.isGold=face.faceId=="F01";
+                        face.texture=face.isGold||face.faceId=="F02"||face.faceId=="F05"?"smooth":"none";
+                    }
+                }
+                else
+                {
+                    if(i==1||i==5)foreach(var f in die.faces)f.texture="smooth";
+                    if(i==3||i==5)foreach(var f in die.faces)f.isGold=true;
+                }
                 if(i==2)foreach(var f in die.faces)f.texture="rough";
-                if(i==3||i==5)foreach(var f in die.faces)f.isGold=true;
                 if(i==4||i==5)die.isGlass=true;
                 if(i==6)die.lifetime="stage_temporary";
                 float x=24+i%4*366,y=136+i/4*370;

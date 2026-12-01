@@ -277,6 +277,32 @@ namespace DiceCraft.Tests
                 Assert.That(finishBlock.GetFloatArray("_FaceFlags114")[0],Is.EqualTo(expectedFinish[i]),names[i]);
                 Assert.That(body.gameObject.layer,Is.EqualTo(Art073DiceLayer.ModalLayer114));
             }
+            // The combined sample has one plated face. Check real face flags and compare the two
+            // translated UI dice in the composed frame, inside the die controls above their labels.
+            var mixed=app.UiDice073.GetFaceOrientation("$static-preview:style-5").Find("Body").GetComponent<MeshRenderer>();
+            mixed.GetPropertyBlock(finishBlock);
+            CollectionAssert.AreEqual(new[]{5f,1f,0f,0f,1f,0f},finishBlock.GetFloatArray("_FaceFlags114"));
+            yield return new WaitForEndOfFrame();
+            var shot=ScreenCapture.CaptureScreenshotAsTexture();
+            try
+            {
+                var solid=V06ScreenRect((RectTransform)views[3].transform);
+                var stack=V06ScreenRect((RectTransform)views[5].transform);
+                var pixels=shot.GetPixels32();int different=0,seen=0;
+                Color32 At(Rect r,float u,float v)
+                {
+                    int x=Mathf.FloorToInt(r.xMin+r.width*u),y=Mathf.FloorToInt(r.yMin+r.height*v);
+                    return pixels[y*shot.width+x];
+                }
+                for(int x=0;x<32;x++)for(int y=0;y<32;y++)
+                {
+                    float u=.2f+.6f*(x+.5f)/32,v=.2f+.6f*(y+.5f)/32;
+                    if(Difference114(At(solid,u,v),At(stack,u,v))>=18)different++;
+                    seen++;
+                }
+                Assert.That((float)different/seen,Is.GreaterThan(.15f),"Glazed gold front and glass neighbours must read apart from all-gold");
+            }
+            finally { UnityEngine.Object.Destroy(shot); }
             yield return DiceShot114("eight-finishes");
             Click("CloseDialog");yield return null;
             Assert.That(StateJson(),Is.EqualTo(state));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));

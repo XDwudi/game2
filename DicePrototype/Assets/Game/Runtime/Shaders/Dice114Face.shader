@@ -21,8 +21,10 @@ Shader "DiceCraft/Art114/Enamel"
             {
                 V o;
                 o.pos=TransformObjectToHClip(i.pos.xyz); o.normal=TransformObjectToWorldNormal(i.normal);
+                // The coloured enamel well retains the face's red/blue hue at a deeper value.
+                // The paper/ink lip and the small reflected highlight keep their authored colours.
                 bool tinted=i.color.r==i.color.g && i.color.g==i.color.b;
-                o.color=half4(i.color.rgb*(tinted?_BaseColor.rgb:half3(1,1,1)),1);
+                o.color=half4(i.color.rgb*(tinted?_BaseColor.rgb*.72:half3(1,1,1)),1);
                 return o;
             }
             half4 Frag(V i):SV_Target
