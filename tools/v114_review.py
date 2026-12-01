@@ -29,7 +29,8 @@ ACTIONS = dict(zip(("01-ready", "02-rolling", "03-rolled", "04-pending", "05-loc
                    ("准备", "投掷中", "掷后", "选中", "锁定", "可撤回")))
 DRAG = {"01-picked": "拿起", "02-moving": "移动中让位", "03-landed": "放下"}
 ALBUM_CASES = {"cp1-dice": "PLAY_V114_CAPTURE01_", "interaction": "PLAY_V114_CAPTURE02_",
-               "w4": "PLAY_V114_CP1_Cards_", "w5": "PLAY_V114_CP1_Picker_"}
+               "w4": "PLAY_V114_CP1_Cards_", "w5": "PLAY_V114_CP1_Picker_",
+               "c56-tour": "PLAY_V114_CARD03_C56OneBlueSubmissionChangesAllFourOwnedViews"}
 SIGNATURES = {"D09": "骰子的画法与八种状态", "M03": "封面构图", "C06": "卡面、浮窗与详情",
               "C10": "拖动回馈", "P05": "指定升级与自选改造", "T03": "附录 A、细则与界面文字",
               "S08": "分辨率与小字清晰度", "IMPORT": "是否将 512 与多级渐远纹理推广到其余插画"}
@@ -103,7 +104,7 @@ def bound_album(parent, group, xml):
     # NUnit timestamps have whole-second precision. The capture generators use UTC, down to milliseconds.
     matches = []
     formats = {"interaction": "%Y%m%d-%H%M%S", "cp1-dice": "%Y%m%d-%H%M%S-%f",
-               "w4": "%Y%m%dT%H%M%S%fZ", "w5": "%Y%m%dT%H%M%S%fZ"}
+               "w4": "%Y%m%dT%H%M%S%fZ", "w5": "%Y%m%dT%H%M%S%fZ", "c56-tour": "%Y%m%dT%H%M%S%fZ"}
     for manifest in parent.glob("*/manifest.json"):
         try:
             timestamp = datetime.strptime(manifest.parent.name, formats[group]).replace(tzinfo=timezone.utc)
@@ -303,6 +304,10 @@ class Review:
         rows = {}
         for edge in read(page)["edges"]:
             control = edge.get("withoutSurface", [])
+            n = len(control)
+            if (edge.get("measurementVersion") != 2 or n < 4 or len(edge.get("withoutForeground", [])) != n
+                    or len(edge.get("foregroundDifference", [])) != n):
+                continue
             if edge["path"].split("/", 1)[0] != kind or edge.get("lane") not in (1, 2, 3):
                 continue
             if edge["transition"] < 0 or len(control) != len(edge["luminance"]):
@@ -383,8 +388,15 @@ class Review:
                     self.errors.append(f"{plain(report)} 的样例巡检仍有未处理项")
                 lines.append("<details><summary>"+("基线" if phase=="before" else "样例")+"巡检 · "+escape(obj.get("status","未知"))+"</summary>")
                 lines.append("<p>"+self.source_link(report,"完整报告")+"</p><ul>")
-                items=obj.get("integrity",[])+obj.get("findings",[])+[k+" → "+v for k,v in obj.get("resolved",{}).items()]
+                items=obj.get("integrity",[])+obj.get("findings",[])
                 lines.extend("<li>"+escape(s)+"</li>" for s in items)
+                for key,note in obj.get("resolved",{}).items():
+                    if isinstance(note,dict):
+                        summary = escape(key+" → "+note.get("reason",""))
+                        record = escape(json.dumps(note, ensure_ascii=False, sort_keys=True, indent=2))
+                        lines.append(f"<li><details><summary>{summary}</summary><pre>{record}</pre></details></li>")
+                    else:
+                        lines.append("<li>"+escape(f"{key} → {note}")+"</li>")
                 lines.append("</ul></details>")
             else:self.errors.append(plain(report)+" 缺失")
         return "".join(lines)
@@ -402,6 +414,54 @@ class Review:
             if not count or required and count!=required:self.errors.append(name+" 行数异常 "+str(count))
             parts.append("<details><summary>"+name+" · "+str(count)+" 行</summary><p>"+self.source_link(path,"原稿")+" · SHA-256 <code>"+digest(path)+"</code></p>"+rendered+"</details>")
         return "".join(parts)
+
+    def growth_supplement(self):
+        runs = self.capture_runs or {}
+        views = {"table":"对局卡", "shop":"商店图块", "hover":"图块浮窗", "result":"整局结果"}
+        sections = []
+        for size in PAIR_SIZES:
+            report = runs.get("growth", {}).get(size) or runs.get("sample", {}).get(size)
+            if not report:
+                continue
+            try:
+                xml = ROOT / report
+                manifest = bound_album(self.cache/"c56-tour"/size, "c56-tour", xml)
+                data = read(manifest)
+                binding = read(xml.with_suffix(".binding.json"))
+                if (data["completed"] is not True or data["test"] != ALBUM_CASES["c56-tour"]
+                    or f"{data['width']}x{data['height']}" != size or len(data["frames"]) != 8):
+                    continue
+                for end in ("started", "finished"):
+                    assemblies = {a["name"]: a["dllSha256"] for a in binding[end]["assemblies"]}
+                    files = {a["path"]: a["sha256"] for a in binding[end]["files"]}
+                    if (data["runtimeHash"] != assemblies["DiceCraft.Runtime"] or data["testHash"] != assemblies["DiceCraft.PlayModeTests"]
+                        or data["configHash"] != files["DicePrototype/Assets/Game/Data/P0Config.json"]
+                        or data["cardTextHash"] != files["DicePrototype/Assets/Resources/Data/CardText114.json"]):
+                        raise ValueError("成长取证的程序集或配置不匹配")
+                frames = {(f["branch"],f["view"]):f for f in data["frames"]}
+                owners = {(f["runId"],f["instanceId"],f["acquiredSerial"]) for f in frames.values()}
+                if len(owners) != 1:
+                    continue
+                links = []
+                for branch,amount in (("control","+1"),("grown","+1.4")):
+                    for view,title in views.items():
+                        f = frames[branch,view]
+                        file = manifest.parent / f"{branch}-{view}.png"
+                        expected = ("加成 " if view in ("table","hover") else "") + amount
+                        if (f["file"] != file.name or digest(file) != f["sha256"] or f["label"] != expected
+                            or (f["growth"],f["currentHundredths"]) != ((0,100) if branch == "control" else (40,140))
+                            or (view == "hover" and f["growthLabel"] != ("已成长 +0" if branch == "control" else "已成长 +0.4"))):
+                            raise ValueError("成长画面或读数不匹配")
+                        with Image.open(file) as shot:
+                            if shot.format != "PNG" or shot.size != (data["width"],data["height"]):
+                                raise ValueError("成长画面格式或窗口不匹配")
+                            shot.verify()
+                        links.append(self.source_link(file,title+" "+amount))
+                refs = self.source_link(xml,"专项 NUnit")+" · "+self.source_link(manifest,"原始清单")
+                sections.append("<details><summary>C56 同一实例成长 · "+size+" · 8 张实拍</summary><p>"+refs+"</p><p>"+" · ".join(links)+"</p></details>")
+            except (OSError,KeyError,TypeError,ValueError,ElementTree.ParseError):
+                continue
+        return "".join(sections)
 
     def build(self):
         sections={}
@@ -432,8 +492,10 @@ class Review:
                 for path in sorted((self.cache/group/size).glob("*.png")):
                     extras.append("<li>"+self.source_link(path,group+" / "+size+" / "+path.stem)+"</li>")
         refs="<p>"+self.source_link(self.out/"evidence-index.json","逐图记录、配对状态与来源")+" · "+self.source_link(DOCS/"RESOLUTION_NOTES.md","源素材核验、字体定义与估算")+"</p>"
+        if self.errors:
+            refs+="<p>下列来源或实测记录仍须补齐，完整审阅门禁尚未通过。</p>"
         extra="<details><summary>专项用例附图 · "+str(len(extras))+" 张</summary><p>可打开单独查看。前后配对采用上方带图像哈希的采集清单。</p><ul>"+"".join(extras)+"</ul></details>"
-        sections["来源与缺项"]="<ul>"+"".join(links)+"</ul>"+refs+extra+"<ul>"+"".join("<li>"+escape(msg)+"</li>" for msg in sorted(set(self.errors)))+"</ul>"
+        sections["来源与缺项"]="<ul>"+"".join(links)+"</ul>"+refs+extra+"<ul>"+"".join("<li>"+escape(msg)+"</li>" for msg in sorted(set(self.errors)))+"</ul>"+self.growth_supplement()
         paired=sum(x["before"] and x["sample"] for x in self.pairs)
         header="<h1>V1.1.4 · CP1 审阅</h1><p>默认风格在 Windows 窗口化 Unity GameView 中的基线与样例。"
         header+=f"同位前后对照 {paired} / {len(self.pairs)} 组。图缺一侧时会保留空位。4K 与超宽未在真机验证。</p>"
@@ -465,7 +527,7 @@ def main():
     parser.add_argument("--out",type=Path)
     parser.add_argument("--before-run",default="cp1",help="Folder ID under resolution/before")
     parser.add_argument("--sample-run",default="cp1",help="Folder ID under resolution/after")
-    parser.add_argument("--capture-runs",type=Path,help="JSON mapping before/sample and window size to their NUnit XML paths")
+    parser.add_argument("--capture-runs",type=Path,help="JSON mapping before/sample and window size to NUnit XML paths; optional growth mapping for separate C56 runs")
     parser.add_argument("--require-complete",action="store_true",help="Return nonzero on any missing pair or invalid evidence")
     args=parser.parse_args()
     out=args.out or args.cache/"review"

@@ -334,6 +334,30 @@ def sample_findings(frame, size, page, phase, policy, assets, notes, folder, sum
     return indexed
 
 
+def failed_visual_assertion(launch, frames, size):
+    """Recognize only the final RES assertion after every bound screenshot was written."""
+    if (launch.get("phase") != "after" or launch.get("counts") != [0, 1, 0, 0]
+            or launch.get("exit") != 2 or set(frames) != set(PAGES)):
+        return False
+    evidence = launch.get("evidence", {})
+    if evidence.get("result") != "Failed":
+        return False
+    cases = ET.parse(evidence["xml"]).findall(".//test-case")
+    if len(cases) != 1 or cases[0].get("name") != TEST or cases[0].get("result") != "Failed":
+        return False
+    message = cases[0].findtext("failure/message") or ""
+    reported, marker, _ = message.partition("Expected: <empty>")
+    if not marker:
+        return False
+    found = [line.strip() for line in reported.splitlines() if line.strip()]
+    expected = [f"{page}: {issue}" for page, frame in frames.items() for issue in frame["issues"]
+                if not issue.startswith(("RES05 downsample ", "RES05 upscale "))
+                and (size in EDGE_SIZES or not issue.startswith("RES06 "))]
+    # Directory.GetFiles can return a different page order. The assertion prints the first 100 rows.
+    return (bool(expected) and len(found) == min(len(expected), 100)
+            and not (Counter(found) - Counter(expected)))
+
+
 def summarize(folder, decisions=None, require_all=True, inspection_only=False, policy="freeze"):
     if policy not in ("freeze", "cp1"):
         raise ValueError("Sampling policy must be freeze or cp1.")
@@ -348,6 +372,10 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False, p
     sizes = list(SIZES) if require_all else [size for size in SIZES if size in launches]
     summary = {"sampling_policy": policy, "sampling": {}, "pending_content": [], "scope": sizes, "measurements": {}, "findings": [], "resolved": {}, "integrity": [], "relative": {}}
     problems = summary["integrity"]
+    probes = {launches[size].get("probe_sha256") for size in sizes if launches.get(size, {}).get("probe_sha256")}
+    if len(probes) > 1:
+        problems.append("Mixed resolution probe source hashes within one window matrix")
+    summary["probe_sha256"] = next(iter(probes)) if len(probes) == 1 else None
     measures = summary["measurements"]
     table = []
     for size in sizes:
@@ -360,13 +388,16 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False, p
             problems.append(f"{size} NUnit report/binding changed")
         else:
             bound = load(Path(e["binding"]))
-            if e["result"] != "Passed" or launch.get("exit") != 0:
-                problems.append(f"{size} Unity test result {e['result']} / exit {launch.get('exit')}")
         phase = launch.get("phase")
         if phase not in ("before", "after") or (folder.parent.name in ("before", "after") and folder.parent.name != phase):
             problems.append(f"{size} missing or contradictory capture phase")
         assets = SamplingAssets(source_root, bound, launch.get("git"))
         frames = read_frames(folder / size, size, problems)
+        if bound and (e["result"] != "Passed" or launch.get("exit") != 0):
+            if failed_visual_assertion(launch, frames, size):
+                summary.setdefault("failed_visual_tests", []).append({"size": size, "xml": e["xml"], "result": e["result"]})
+            else:
+                problems.append(f"{size} Unity test result {e['result']} / exit {launch.get('exit')}")
         if not frames:
             continue
         summary["sampling"][size] = {}
@@ -422,6 +453,8 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False, p
              "| --- | --- | --- | --- | --- | --- | --- |", *table, "",
              f"纹理处置范围 {policy}。待 CP1 签署的非样例内容插画采样 {len(summary['pending_content'])} 项。未结项 {len(summary['findings'])} 条。证据缺项 {len(problems)} 条。逐项结果见 [报告](report.json)。", "",
              "## 查看实图", ""]
+    if summary.get("failed_visual_tests"):
+        lines[2] += f" {len(summary['failed_visual_tests'])} 档的严格 Unity 外观断言失败，逐项实测结果已保留。"
     lines += [f"- {size} " + " · ".join(f"[{page}]({size}/{page}.png)" for page in PAGES) for size in measures]
     (folder / "REPORT.md").write_text("\n".join(lines) + "\n", "utf-8")
     print(f"{summary['status']}: {folder/'REPORT.md'}; {len(problems)} integrity issues; {len(summary['findings'])} findings")

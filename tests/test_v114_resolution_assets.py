@@ -112,3 +112,44 @@ class SamplingDispositionTests(unittest.TestCase):
             s,_=self.run_frame([i],notes={key:note})
             self.assertEqual(key in s["resolved"],passed)
             self.assertEqual(key in s["findings"],not passed)
+
+
+class VisualAssertionReportTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.file = Path(self.tmp.name) / "result.xml"
+        self.frames = {page: {"issues": []} for page in res.PAGES}
+        self.frames["00-menu"]["issues"] = ["RES02 header 9px", "RES05 upscale tray"]
+        self.frames["10-shop"]["issues"] = ["RES06 edge 3px"]
+        self.launch = {"phase": "after", "counts": [0, 1, 0, 0], "exit": 2,
+                       "evidence": {"xml": str(self.file), "result": "Failed"}}
+
+    def result(self, messages, size="1280x720", name=res.TEST):
+        from xml.etree import ElementTree as ET
+        xml = ET.Element("test-run")
+        test = ET.SubElement(xml, "test-case", name=name, result="Failed")
+        ET.SubElement(ET.SubElement(test, "failure"), "message").text = (
+            "\n".join(messages) + "\n  Expected: <empty>\n  But was: a collection")
+        ET.ElementTree(xml).write(self.file, encoding="utf-8")
+        return res.failed_visual_assertion(self.launch, self.frames, size)
+
+    def test_only_full_strict_measurement_is_a_quality_failure(self):
+        self.assertTrue(self.result(["10-shop: RES06 edge 3px", "00-menu: RES02 header 9px"]))
+        self.assertTrue(self.result(["00-menu: RES02 header 9px"], "1920x1080"))
+        self.assertFalse(self.result(["00-menu: RES02 header 9px"]))
+        self.assertFalse(self.result(["00-menu: RES05 upscale tray"], "1920x1080"))
+        self.assertFalse(self.result(["00-menu: RES02 header 9px"], "1920x1080", "UnrelatedTest"))
+        del self.frames["14-illustrations"]
+        self.assertFalse(self.result(["00-menu: RES02 header 9px"], "1920x1080"))
+
+    def test_unexpected_process_or_assertion_remains_an_integrity_error(self):
+        self.assertFalse(self.result(["Something else failed"], "1920x1080"))
+        self.launch["exit"] = 5
+        self.assertFalse(self.result(["00-menu: RES02 header 9px"], "1920x1080"))
+
+    def test_nunit_truncation_must_match_observations_with_multiplicity(self):
+        self.frames["00-menu"]["issues"] = ["RES02 text " + str(i) for i in range(110)]
+        rows = ["00-menu: " + row for row in self.frames["00-menu"]["issues"]]
+        self.assertTrue(self.result(rows[10:], "1920x1080"))
+        self.assertFalse(self.result([rows[0]] * 100, "1920x1080"))
