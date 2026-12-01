@@ -52,14 +52,14 @@ namespace DiceCraft.Tests
             var dialog=FindActive<RectTransform>("Dialog");
             Assert.That(dialog.anchoredPosition,Is.EqualTo(new Vector2(208,-96)));
             Assert.That(dialog.sizeDelta,Is.EqualTo(new Vector2(1504,888)));
-            // v0.73: no flat face net. Six face buttons in physical order turn the real die; each is 92 x 64.
+            // Six pip tiles in physical order turn the real die; this fixture gives every face one blue pip.
             string[] ids={"F01","F02","F03","F04","F05","F06"};
             for(int i=0;i<ids.Length;i++)
             {
                 var face=FindActive<RectTransform>("Face_"+ids[i]);
-                Assert.That(face.sizeDelta,Is.EqualTo(new Vector2(92,64)));
-                Assert.That(face.anchoredPosition,Is.EqualTo(new Vector2(848+i*101,-160)),"Face button order: "+ids[i]);
-                Assert.That(face.Find("Label").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("面 "+(i+1)));
+                Assert.That(face.sizeDelta,Is.EqualTo(new Vector2(64,64)));
+                Assert.That(face.anchoredPosition,Is.EqualTo(new Vector2(i*96,0)),"Face button order: "+ids[i]);
+                Assert.That(face.Cast<Transform>().Count(t=>t.name.StartsWith("Pip")&&t.gameObject.activeSelf),Is.EqualTo(1));
             }
             Assert.That(app.canvas.GetComponentsInChildren<RectTransform>(false).Any(r=>r.name=="ExampleFace"),Is.False,"The dice sheet must not draw flat face tiles.");
             string layers=FindActive<TextMeshProUGUI>("LayersBody").text;
@@ -71,7 +71,7 @@ namespace DiceCraft.Tests
             Assert.That(FindActive<RectTransform>("ProbabilityBar2").rect.width,Is.Zero,"A truly impossible permanent number has an empty bar.");
             Assert.That(FindActive<TextMeshProUGUI>("ProbabilityValue2").text,Is.EqualTo("0%"));
             Click("Face_F05");
-            Assert.That(FindActive<Transform>("Face_F05").Find("SelectedH0").gameObject.activeSelf,Is.True);
+            Assert.That(FindActive<Transform>("Face_F05").Find("Selected14").gameObject.activeSelf,Is.True);
             // The real die turns to the chosen face (instantly under reduced motion, otherwise within 0.18 s).
             double turnDeadline=Time.realtimeSinceStartupAsDouble+2;while(app.SheetTurning073&&Time.realtimeSinceStartupAsDouble<turnDeadline)yield return null;
             Assert.That(app.SheetFacingFace073,Is.EqualTo(4),"Face 5 must look at the player after its button is pressed.");

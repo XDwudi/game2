@@ -249,6 +249,23 @@ namespace DiceCraft
                         UiKit.Outline(effectLabels07,"State"+id,r.xMin-2,r.yMin-2,r.width+4,r.height+4,UiKit.Violet,2);
                         var label=controllerRects[id].Find("State")?.GetComponent<TextMeshProUGUI>();
                         if(label==null)continue;
+                        var item = lastPresentationAfter07?.controllers.FirstOrDefault(c => c.instanceId == id);
+                        if (item != null && SampleCard114(item.definitionId) != null)
+                        {
+                            // C41 shows which card it copies, even when a copied owner changes colour or price.
+                            if (item.definitionId == "C41") continue;
+                            if (item.definitionId == "C45" && e.EffectFamily == "ActiveColorChanged")
+                            {
+                                label.text = "当前 " + ColorText07(e.AfterValue);
+                                var chip = controllerRects[id].Find("ValueBadge13")?.GetComponent<UnityEngine.UI.Image>();
+                                if (chip != null)
+                                {
+                                    chip.color = BadgeTint114(label.text, false);
+                                    label.color = LabelOn11(chip);
+                                }
+                                continue;
+                            }
+                        }
                         if(e.EffectFamily=="ActiveColorChanged")label.text=(e.BeforeValue==e.AfterValue?"下一手仍是":"下一手：")+ColorText07(e.AfterValue);
                         else {var owner=lastPresentationAfter07?.controllers.FirstOrDefault(c=>c.instanceId==id);if(owner!=null)label.text="售价 "+OwnedSalePrice10(owner);}
                     }

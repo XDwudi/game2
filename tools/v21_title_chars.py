@@ -14,6 +14,7 @@ GAME = ROOT / "DicePrototype/Assets/Game"
 FONTS = GAME / "Fonts"
 sys.path.insert(0, str(ROOT / "tools"))
 from v11_glossary_check import CSharpStrings, config_texts, load_rules
+from v114_card_copy import CARD_CATALOG, sample_texts
 
 
 # Titles assembled from several helper calls, including the approved W15/W16 labels.
@@ -28,6 +29,7 @@ TITLE_FRAGMENTS = """
 三个 六个 同款 点数和 第张 重掷 还能掷 回车 小键盘 空格 菜单键 锁定颗 最多锁 提交 下一关
 开始挑战 开始第关 进入商店 查看整局结果 再开一局 继续对局 返回对局 重试保存 应用 保留
 放弃当前进度并开始 结束本关 结算 达标后可结束
+撤回 免费 钥匙串剩
 错乱乘积 可能的结果 得分明细 逐步明细 本手计分记录 你的骰子 卡牌顺序 卖出
 选择要改造的面 选择一颗骰子 领取骰子 购买骰子 选颗骰池里的骰子
 """
@@ -47,6 +49,11 @@ def character_sets(game=GAME):
         bold.update(item.text)
         if item.location.endswith((".displayName", ".title")):
             title.update(item.text)
+    # Card names use TextRole.CardName and already come from configuration. Values,
+    # descriptions, hover tips and detail-only lines use ordinary or bold text.
+    sample = json.loads((game.parent / CARD_CATALOG).read_text(encoding="utf-8"))
+    for text in sample_texts(sample):
+        bold.update(text)
     # The regular atlas includes glyphs used by earlier saves, key bindings and views.
     for code in re.findall(r"^\s*m_Unicode: (\d+)\s*$",
                            (game / "Fonts/DiceChinese.asset").read_text(encoding="utf-8"), re.M):

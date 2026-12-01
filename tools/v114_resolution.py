@@ -1,5 +1,6 @@
 """Windowed V1.1.4 resolution evidence. Run from the game2 repository root."""
 import argparse
+from collections import Counter
 from datetime import datetime, timezone
 import hashlib
 import html
@@ -114,7 +115,7 @@ def launch(args):
         save(report, launches)
         launch["font"] = preserve_window_font(Path.cwd(), initial_font, launch["evidence"], folder)
         save(report, launches)
-    return summarize(run_dir, args.decisions, args.size is None)
+    return summarize(run_dir, args.decisions, args.size is None, policy=args.policy)
 
 
 def sample_images(frame):
@@ -155,41 +156,232 @@ def read_frames(folder, size, issues):
     return frames
 
 
-def summarize(folder, decisions=None, require_all=True, inspection_only=False):
+class SamplingAssets:
+    """Read the same asset/metadata and scene bindings the windowed Unity run measured."""
+
+    def __init__(self, root, binding, commit):
+        self.root, self.commit = root, commit
+        self.bound = {}
+        self.metas = {}
+        self.identities = {}
+        self.slots, self.content_ids, self.compact = set(), set(), set()
+        if not binding:
+            return
+        captures = [{f["path"]: f["sha256"] for f in binding.get(t, {}).get("files", [])}
+                    for t in ("started", "finished")]
+        self.bound = {p: h for p, h in captures[0].items() if h == captures[1].get(p) and re.fullmatch(r"[0-9a-f]{64}", str(h))}
+        scene = self.bound_bytes("DicePrototype/Assets/Game/Scenes/Bootstrap.unity")
+        config = self.bound_bytes("DicePrototype/Assets/Game/Data/P0Config.json")
+        if not scene or not config:
+            return
+        cfg = json.loads(config)
+        content_ids = {item["id"] for group in ("controllers", "consumables", "services", "diceUpgrades", "lootKinds")
+                       for item in cfg.get(group, [])}
+        scene = scene.decode("utf-8-sig").replace("\r\n", "\n")
+        slots = set()
+        for name in ("contentIcons", "lootIllustrations15"):
+            group = re.search(r"^  " + name + r":\n(.*?)(?=^  [A-Za-z_]\w*:|^--- !u!|\Z)", scene, re.M | re.S)
+            if group:
+                slots.update(re.findall(r"guid: ([0-9a-f]{32})", group[1]))
+        compact = re.search(r"^  compactIcons13:\n(.*?)(?=^  [A-Za-z_]\w*:|^--- !u!|\Z)", scene, re.M | re.S)
+        if compact:
+            self.compact = set(re.findall(r"guid: ([0-9a-f]{32})", compact[1]))
+        self.slots, self.content_ids = slots, content_ids
+
+    def bound_bytes(self, path):
+        expected = self.bound.get(path)
+        if not expected:
+            return None
+        current = self.root / path
+        if current.is_file():
+            data = current.read_bytes()
+            if hashlib.sha256(data).hexdigest() == expected:
+                return data
+        if re.fullmatch(r"[0-9a-f]{40}", self.commit or ""):
+            old = subprocess.run(["git", "show", self.commit + ":" + path], cwd=self.root, capture_output=True)
+            if old.returncode == 0 and hashlib.sha256(old.stdout).hexdigest() == expected:
+                return old.stdout
+        return None
+
+    def identify(self, image):
+        key = (image.get("assetPath") or "", image.get("assetGuid") or "", image.get("spriteGuid") or "",
+               image.get("textureKind") or "", image.get("texture") or "", image.get("sprite") or "")
+        if key not in self.identities:
+            self.identities[key] = self._identify(*key)
+        return self.identities[key]
+
+    def _identify(self, asset, guid, sprite_guid, kind, texture, sprite):
+        identity = {"kind": "unverified", "assetPath": asset, "assetGuid": guid, "spriteGuid": sprite_guid}
+        if kind == "render-texture" and not asset and not guid and not sprite_guid and not sprite:
+            identity["kind"] = "render-texture"
+            return identity
+        if (kind != "texture" or not re.fullmatch(r"[0-9a-f]{32}", guid) or not asset.startswith("Assets/")
+                or not asset.endswith(".png") or "\\" in asset or any(part in (".", "..", "") for part in asset.split("/"))):
+            return identity
+        path = "DicePrototype/" + asset
+        if path not in self.bound:
+            return identity
+        if path not in self.metas:
+            meta = self.bound_bytes(path + ".meta")
+            found = re.search(rb"(?m)^guid: ([0-9a-f]{32})\r?$", meta) if meta else None
+            self.metas[path] = found[1].decode() if found else None
+        if self.metas[path] != guid:
+            return identity
+        identity.update(kind="asset", sourceSHA256=self.bound[path], metaSHA256=self.bound[path + ".meta"])
+        # The default gallery's source is the same standalone sprite and texture. A similar filename from
+        # another theme, an atlas or a custom UI node alone is never sufficient for a content exemption.
+        if guid in self.compact and sprite_guid == guid:
+            identity["kind"] = "compact-icon"
+        name = Path(asset).stem
+        match = re.fullmatch(r"illustration_([a-z]+[0-9]+)", name, re.I)
+        if match and sprite_guid == guid and sprite == texture == name:
+            content_id = match[1].upper()
+            if guid in self.slots and content_id in self.content_ids:
+                identity.update(kind="content", contentId=content_id)
+        return identity
+
+
+def upscale_note(note, row, folder):
+    """A resolution explains this exact measured asset and identifies the evidence file it used."""
+    if not isinstance(note, dict) or not isinstance(note.get("reason"), str) or not note["reason"].strip():
+        return False
+    if (not row["identity"].get("sourceSHA256") or note.get("asset_sha256") != row["identity"]["sourceSHA256"]
+            or note.get("frame_sha256") != row["frame_sha256"]):
+        return False
+    ref = note.get("evidence")
+    if not isinstance(ref, dict) or not isinstance(ref.get("file"), str) or not re.fullmatch(r"[0-9a-f]{64}", str(ref.get("sha256", ""))):
+        return False
+    file = (folder / ref["file"]).resolve()
+    if not file.is_relative_to(folder.resolve()) or not file.is_file() or file.suffix.lower() != ".png":
+        return False
+    try:
+        from PIL import Image
+        if hashfile(file) != ref["sha256"]:
+            return False
+        with Image.open(file) as proof:
+            if proof.format != "PNG" or min(proof.size) <= 0:
+                return False
+            proof.verify()
+        return True
+    except (OSError, ValueError, struct.error):
+        return False
+
+
+def sample_findings(frame, size, page, phase, policy, assets, notes, folder, summary):
+    indexed = []
+    warnings = Counter(i for i in frame["issues"] if i.startswith(("RES05 downsample ", "RES05 upscale ")))
+    actual = Counter()
+    sample_ids = set()
+    for index, image in enumerate(frame["images"]):
+        path = image["path"]
+        identity = assets.identify(image)
+        levels, down, up = image["mipCount"], image["downsample"], image["upsample"]
+        key_base = f"{size}/{page}/"
+        row = dict(path=path, index=index, identity=identity, texture=image["texture"], mipCount=levels,
+                   downsample=down, upsample=up, frame_sha256=frame["screenshotSha256"], dispositions=[])
+        if identity["kind"] in ("content", "compact-icon", "unverified"):
+            row["category"] = identity["kind"]
+        elif identity["kind"] == "render-texture" or (not image.get("sprite") and path in ("Art07Felt/_TableMap", "Art07Felt/_MenuTray17")):
+            row["category"] = "screen-texture"
+        else:
+            row["category"] = "sliced-ui" if image.get("sliced") else "ui"
+        indexed.append(row)
+        if (isinstance(levels, bool) or not isinstance(levels, int) or levels < 1
+                or any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v <= 0 for v in (down, up))):
+            summary["integrity"].append(key_base+"invalid texture metrics "+path)
+            continue
+        gallery = page == "14-illustrations" and "/ArtSample114/Sample_" in path
+        entry = identity.get("contentId")
+        if gallery:
+            slot = path.rsplit("/Sample_", 1)[-1]
+            if slot in IDS and entry == slot and slot not in sample_ids:
+                sample_ids.add(slot)
+            elif phase == "after":
+                summary["integrity"].append(key_base+"gallery content source mismatch "+path)
+        missing_sample_mips = phase == "after" and entry in IDS and levels <= 1
+        if missing_sample_mips:
+            key = key_base+"RES05 sample has no mip chain "+path
+            summary["findings"].append(key)
+            row["dispositions"].append("sample-mips-required")
+        if down > 2.001 and levels <= 1:
+            note_key = "RES05 downsample "+path
+            actual[note_key] += 1
+            key = key_base+note_key
+            if policy == "cp1" and phase == "after" and entry and entry not in IDS:
+                summary["pending_content"].append(key)
+                row["dispositions"].append("pending-content-signature")
+            else:
+                summary["findings"].append(key)
+                row["dispositions"].append("downsample-unresolved")
+        if up > 1.251:
+            note_key = "RES05 upscale "+path
+            actual[note_key] += 1
+            key = key_base+note_key
+            if upscale_note(notes.get(key), row, folder):
+                summary["resolved"][key] = notes[key]
+                row["dispositions"].append("upscale-evidence")
+            else:
+                summary["findings"].append(key)
+                row["dispositions"].append("upscale-unresolved")
+        if phase == "after" and identity["kind"] == "unverified":
+            summary["integrity"].append(key_base+"unverified texture source "+path)
+    if warnings != actual:
+        summary["integrity"].append(f"{size}/{page} RES05 raw warnings differ from per-instance measurements")
+        for issue in (warnings-actual).elements():
+            summary["findings"].append(f"{size}/{page}/{issue}")
+    if phase == "after" and page == "14-illustrations" and sample_ids != set(IDS):
+        summary["integrity"].append(f"{size}/{page} requires twelve distinct bound content IDs")
+    return indexed
+
+
+def summarize(folder, decisions=None, require_all=True, inspection_only=False, policy="freeze"):
+    if policy not in ("freeze", "cp1"):
+        raise ValueError("Sampling policy must be freeze or cp1.")
+    source_root = Path(__file__).resolve().parents[1]
     launches = load(folder / "launches.json") if (folder / "launches.json").is_file() else {}
     if decisions:
         notes = decisions if isinstance(decisions, dict) else load(decisions)
-        if not isinstance(notes, dict) or not all(isinstance(v, str) and v.strip() for v in notes.values()):
-            raise ValueError("Dispositions must map exact size/page/issue strings to a non-empty explanation.")
+        if not isinstance(notes, dict) or not all(isinstance(v, (dict, str)) for v in notes.values()):
+            raise ValueError("Dispositions must map exact size/page/issue strings to their evidence records.")
     else:
         notes = {}
     sizes = list(SIZES) if require_all else [size for size in SIZES if size in launches]
-    summary = {"scope": sizes, "measurements": {}, "findings": [], "resolved": {}, "integrity": [], "relative": {}}
+    summary = {"sampling_policy": policy, "sampling": {}, "pending_content": [], "scope": sizes, "measurements": {}, "findings": [], "resolved": {}, "integrity": [], "relative": {}}
     problems = summary["integrity"]
     measures = summary["measurements"]
     table = []
     for size in sizes:
         launch = launches.get(size, {})
         e = launch.get("evidence", {})
+        bound = None
         if not launch.get("correct_view") or not e or launch.get("counts") not in ([1, 0, 0, 0], [0, 1, 0, 0]):
             problems.append(f"{size} windowed test, GameView or NUnit binding missing")
         elif not Path(e["binding"]).is_file() or not Path(e["xml"]).is_file() or hashfile(Path(e["binding"])) != e["binding_sha256"] or hashfile(Path(e["xml"])) != e["xml_sha256"]:
             problems.append(f"{size} NUnit report/binding changed")
-        elif e["result"] != "Passed" or launch.get("exit") != 0:
-            problems.append(f"{size} Unity test result {e['result']} / exit {launch.get('exit')}")
+        else:
+            bound = load(Path(e["binding"]))
+            if e["result"] != "Passed" or launch.get("exit") != 0:
+                problems.append(f"{size} Unity test result {e['result']} / exit {launch.get('exit')}")
+        phase = launch.get("phase")
+        if phase not in ("before", "after") or (folder.parent.name in ("before", "after") and folder.parent.name != phase):
+            problems.append(f"{size} missing or contradictory capture phase")
+        assets = SamplingAssets(source_root, bound, launch.get("git"))
         frames = read_frames(folder / size, size, problems)
         if not frames:
             continue
+        summary["sampling"][size] = {}
         for page, frame in frames.items():
+            row = {"screenshot_sha256": frame["screenshotSha256"], "frame_sha256": hashfile(folder / size / (page+".json")),
+                   "issues": [i for i in frame["issues"] if i.startswith("RES05 ")]}
+            row["images"] = sample_findings(frame, size, page, phase, policy, assets, notes, folder, summary)
+            summary["sampling"][size][page] = row
             for issue in frame["issues"]:
+                if issue.startswith(("RES05 downsample ", "RES05 upscale ")):
+                    continue
                 if issue.startswith("RES06 ") and size not in EDGE_SIZES:
                     continue
                 key = f"{size}/{page}/{issue}"
-                # Reduction >2x w/o mips for a UI element is a hard failure. Only upscale allows a written disposition.
-                if issue.startswith("RES05 upscale ") and key in notes:
-                    summary["resolved"][key] = notes[key]
-                else:
-                    summary["findings"].append(key)
+                summary["findings"].append(key)
         glyphs = [g for f in frames.values() for g in f["glyphs"]]
         pool = frames.get("04-play-rolled", {})
         edges = [e for f in frames.values() for e in f["edges"]]
@@ -228,7 +420,7 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False):
     lines = ["# V1.1.4 分辨率巡检", "", f"结果为 {summary['status']}。固定 GameView 截图。4K 与超宽未在真机验证。", "",
              "| 窗口 | 画面 | 字串数 / 最小墨迹高 px | 可见图片数 | 骰宽 / 缩放 | 轮廓宽 / 缩放 | 墨线最大过渡 px |",
              "| --- | --- | --- | --- | --- | --- | --- |", *table, "",
-             f"未结项 {len(summary['findings'])} 条。证据缺项 {len(problems)} 条。逐项结果见 [报告](report.json)。", "",
+             f"纹理处置范围 {policy}。待 CP1 签署的非样例内容插画采样 {len(summary['pending_content'])} 项。未结项 {len(summary['findings'])} 条。证据缺项 {len(problems)} 条。逐项结果见 [报告](report.json)。", "",
              "## 查看实图", ""]
     lines += [f"- {size} " + " · ".join(f"[{page}]({size}/{page}.png)" for page in PAGES) for size in measures]
     (folder / "REPORT.md").write_text("\n".join(lines) + "\n", "utf-8")
@@ -309,11 +501,13 @@ def main():
     run.add_argument("--size", action="append", choices=SIZES, help="May be repeated. Omit for the entire matrix.")
     run.add_argument("--unity", type=Path)
     run.add_argument("--decisions", type=Path)
+    run.add_argument("--policy", choices=("cp1", "freeze"), default="freeze")
     run.set_defaults(func=launch)
     rep = sub.add_parser("summarize")
     rep.add_argument("folder", type=Path)
     rep.add_argument("--decisions", type=Path)
-    rep.set_defaults(func=lambda a: summarize(a.folder, a.decisions))
+    rep.add_argument("--policy", choices=("cp1", "freeze"), default="freeze")
+    rep.set_defaults(func=lambda a: summarize(a.folder, a.decisions, policy=a.policy))
     comp = sub.add_parser("compare")
     comp.add_argument("--before", type=Path, required=True)
     comp.add_argument("--after", type=Path, required=True)

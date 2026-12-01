@@ -86,7 +86,7 @@ namespace DiceCraft.Tests
                                 var label=panel.Find(name)?.GetComponent<TextMeshProUGUI>();
                                 Assert.That(label,Is.Not.Null,scope+" "+name);
                                 float width=label.rectTransform.rect.width;
-                                Assert.That(width,Is.EqualTo(balanced||name=="FacePickPrompt14"&&step=="S2"?308:440).Within(.01f),scope+" "+name);
+                                Assert.That(width,Is.EqualTo(440).Within(.01f),scope+" "+name);
                                 var wrap=typeof(GameApp).GetMethod("WrapMeasured21",BindingFlags.NonPublic|BindingFlags.Static);
                                 string expected=(string)wrap.Invoke(null,new object[]{label,source,width,balanced?2:int.MaxValue,label.fontSize,balanced});
                                 label.ForceMeshUpdate();
@@ -193,7 +193,7 @@ namespace DiceCraft.Tests
                                 var icon = parent.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith("Icon_C", StringComparison.Ordinal));
                                 if (icon == null) continue;
                                 var configured = app.Config.Controller(icon.name.Substring(5));
-                                CheckCardLines21(label, configured.shortText, where, failures);
+                                CheckCardLines21(label, Printed114(configured.id,configured.shortText), where, failures);
                                 controllerLabels++;
                             }
                         }

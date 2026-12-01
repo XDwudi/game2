@@ -20,7 +20,7 @@ namespace DiceCraft
         private readonly Dictionary<string, Visual> visuals = new Dictionary<string, Visual>();
         private readonly Stack<Visual> spareVisuals = new Stack<Visual>(33);
         private readonly List<string> unusedIds = new List<string>(10);
-        private readonly Mesh[] faceMeshes = new Mesh[6 * 2 * 3];
+        private readonly Mesh[] faceMeshes = new Mesh[6 * 2 * 3 * 5];
         // Native Unity objects/IDs must be created on the main thread, never while the
         // MonoBehaviour is being deserialized or its managed field initializers run.
         private MaterialPropertyBlock faceProperties;
@@ -42,6 +42,8 @@ namespace DiceCraft
             public MeshRenderer outlineRenderer;
             public readonly MeshFilter[] faces = new MeshFilter[6];
             public readonly MeshRenderer[] faceRenderers = new MeshRenderer[6];
+            public bool hovered114;
+            public readonly float[] finishFlags114 = new float[6];
             public readonly int[] faceKeys = { -1, -1, -1, -1, -1, -1 };
             public readonly int[] faceColors = { -1, -1, -1, -1, -1, -1 };
             public readonly bool[] faceStyled = new bool[6];
@@ -167,6 +169,7 @@ namespace DiceCraft
             if (d == null) throw new ArgumentNullException(nameof(d));
             if (viewCamera == null) throw new InvalidOperationException("DiceTable requires its table camera.");
             if (size <= 0) throw new ArgumentOutOfRangeException(nameof(size));
+            UpdateAppearance114();
             if (faceProperties == null)
             {
                 faceProperties = new MaterialPropertyBlock();
@@ -176,7 +179,7 @@ namespace DiceCraft
             {
                 v = spareVisuals.Count > 0 ? spareVisuals.Pop() : CreateVisual();
                 v.root.name = id;
-                v.hasDisplayed = false;
+                v.hasDisplayed = false; v.hovered114 = false;
                 v.layoutMoving = false; v.locked = v.pending07 = v.lockTrack07 = false;
                 v.rollPivot.localPosition = Vector3.zero;
                 v.rollPivot.localRotation = Quaternion.identity;
@@ -202,7 +205,7 @@ namespace DiceCraft
             // Intersect at the final centre height; raising the die afterwards would shift its screen hit.
             // A held preview rotates in place on its bounding sphere, while a resting die touches the felt.
             bool held = preview && (id == PreviewId || !castShadows);
-            float bevel = .10f;
+            float bevel = printed114 ? .14f : .10f;
             float support = held ? .87f * size + .02f : SupportHeight114(v.target, size, bevel) + .004f;
             var plane = new Plane(Vector3.up, Vector3.up * (FeltHeight114 + support));
             Vector2 screen=designRoot!=null?RectTransformUtility.WorldToScreenPoint(null,designRoot.TransformPoint(new Vector3(uiCenter.x,-uiCenter.y,0))):new Vector2(uiCenter.x/1920f*Screen.width,(1-uiCenter.y/1080f)*Screen.height);
@@ -249,14 +252,19 @@ namespace DiceCraft
                 var state=d.faces[f]; int pip=hand!=null && hand.hasRolled && f==current ? hand.currentPip : state.permanentPip;
                 if (pip < 1 || pip > 6) throw new ArgumentOutOfRangeException(nameof(pip));
                 int texture = state.texture == "smooth" ? 1 : state.texture == "rough" ? 2 : 0;
-                int key = (pip-1) * 6 + (state.isGold ? 3 : 0) + texture;
+                int marks = printed114 ? Mathf.Clamp(state.baseWeight-1, 0, 4) : 0;
+                int key = (pip-1) * 6 + (state.isGold ? 3 : 0) + texture + marks*36;
                 if (v.faceKeys[f] != key || v.faces[f].sharedMesh == null)
                 {
                     if (faceMeshes[key] == null)
                     {
-                        faceMeshes[key] = MakeFace(pip,state.isGold,state.texture);
-                        AddFinish073(faceMeshes[key],state.isGold,state.texture);
-                        faceMeshes[key].name = "Pips_" + pip + "_" + (state.isGold ? "Gold_" : "Plain_") + texture;
+                        if (printed114) faceMeshes[key] = MakeFace114(pip, state.isGold, marks);
+                        else
+                        {
+                            faceMeshes[key] = MakeFace(pip,state.isGold,state.texture);
+                            AddFinish073(faceMeshes[key],state.isGold,state.texture);
+                        }
+                        faceMeshes[key].name = "Pips_" + pip + "_" + (state.isGold ? "Gold_" : "Plain_") + texture + (printed114 ? "_114" : "");
                         cachedMeshCount++;
                     }
                     v.faces[f].sharedMesh=faceMeshes[key];
@@ -350,6 +358,7 @@ namespace DiceCraft
 
         void Update()
         {
+            UpdatePrintClock114();
             if(Paused)return;
             TickLayoutTransitions07(Time.unscaledDeltaTime);
             if(!animate)return;elapsed+=Time.unscaledDeltaTime;float t=Mathf.Clamp01(elapsed/duration);

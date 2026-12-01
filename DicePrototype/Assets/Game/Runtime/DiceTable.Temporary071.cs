@@ -16,6 +16,7 @@ namespace DiceCraft
             }
             visual.body.GetPropertyBlock(bodyShadowProperties071);
             bodyShadowProperties071.SetFloat(shadowCoverageId071, (held || die.lifetime == "stage_temporary" ? .5f : 1f) * (die.isGlass ? .6f : 1f));
+            BindPrintProperties114(visual, die, bodyShadowProperties071);
             visual.body.SetPropertyBlock(bodyShadowProperties071);
         }
     }

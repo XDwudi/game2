@@ -19,7 +19,7 @@ namespace DiceCraft
 
         private struct Layout11
         {
-            public Rect top,cards,stage,tray,dice,chips,resources,submit,info,rail,settle,hint,secondary,primary,end;
+            public Rect top,cards,stage,tray,dice,chips,resources,submit,info,rail,settle,hint,roll,confirm,submitAction,end;
         }
         private static readonly Rect StageCardArea11=new Rect(1496,96,392,244);
         private Layout11 L11
@@ -34,8 +34,8 @@ namespace DiceCraft
                     resources=new Rect(1496,352,392,376),submit=new Rect(32,740,1448,202),
                     info=new Rect(32,740,info,202),rail=new Rect(32+info+12,740,1448-info-12,202),settle=new Rect(1496,740,392,202),
                     hint=new Rect(32,958,512,88),
-                    secondary=new Rect(560,966,264,72),
-                    primary=new Rect(840,962,400,80),end=new Rect(1496,962,392,80)
+                    roll=new Rect(560,962,280,80), confirm=new Rect(856,962,280,80),
+                    submitAction=new Rect(1152,962,328,80), end=new Rect(1496,962,392,80)
                 };
             }
         }
@@ -277,7 +277,7 @@ namespace DiceCraft
         private void DrawTableCard11(ControllerInstance item,float x,float y,float w,float h,CardMode11 mode)
         {
             string state=CardState07(item);
-            var face=new CardFace13{contentId=item.definitionId,enchantment=item.enchantmentId,ordinal=ViewState.controllers.IndexOf(item)+1,disabled=DisabledNow10(item.instanceId)};
+            var face=new CardFace13{contentId=item.definitionId,instance=item,enchantment=item.enchantmentId,ordinal=ViewState.controllers.IndexOf(item)+1,disabled=DisabledNow10(item.instanceId)};
             CardValue13(state,out face.value,out face.valueWarning);
             var b=DrawCard13(main,"Controller_"+item.instanceId,x,y,w,h,face,mode==CardMode11.Full?CardSize13.Table:CardSize13.Compact,()=>ShowController(item,false),!IsBusy);
             AttachControllerDrag(b,item);
@@ -801,94 +801,124 @@ namespace DiceCraft
         }
 
         // ---------------------------------------------------------------- actions (Actions11, PLAY_LAYOUT 2)
+        private bool rollingToSubmit114;
+        private void FinishRollGuard114()
+        {
+            rollingToSubmit114 = false;
+            GuardNextSubmit114();
+        }
+        private double submitPointerReady114;
+        private void GuardNextSubmit114() => submitPointerReady114 = Time.realtimeSinceStartupAsDouble + .3;
+
         private void DrawActions11()
         {
-            var s=ViewState;var h=s.hand;var l=L11;bool busy=IsBusy,pending=Session.PendingIds.Length>0;
-            var unlocked=s.dice.Count(d=>!h.orderedLockedIds.Contains(d.dieId));
-            int lockRoom=Math.Max(0,s.stage.capacity-h.orderedLockedIds.Count);bool excess=Session.PendingIds.Length>lockRoom;
-            bool canRoll=h.rollsRemaining>0&&unlocked>0;
-            // v1.1.2 (RULES_DELTA 4.2, W7 U5): the toll of the next roll ("−2 金" on the button); short of it the roll is off.
-            int toll=ViewRollToll112;bool tollShort=TollShort112(toll);
-            UnityEngine.UI.Button Toll(UnityEngine.UI.Button button){RollToll112(button,toll);return button;}
-            bool canSubmit=h.hasRolled&&h.orderedLockedIds.Count>0&&s.stage.remainingSubmissions>0;
-            string key=Art07BindingLabel("Roll");
+            var s = ViewState;
+            var h = s.hand;
+            var l = L11;
+            SyncUnlock111();
+            int pending = Session.PendingIds.Length;
+            int locked = h.orderedLockedIds.Count;
+            int room = Math.Max(0, s.stage.capacity - locked);
+            int toll = ViewRollToll112;
+            bool busy = IsBusy || Session.HasPendingSave;
+            bool throwsLeft = h.rollsRemaining > 0 && locked < s.dice.Count;
+            bool canRoll = !busy && pending == 0 && throwsLeft && !TollShort112(toll);
+            var unlock = !busy && pending == 0 && unlockPick111 != null ? UnlockQuote111(unlockPick111) : null;
+            bool canLock = !busy && (unlock != null ? unlock.available : h.hasRolled && pending > 0 && pending <= room);
+            bool canSubmit = !busy && pending == 0 && h.hasRolled && locked > 0 && locked <= s.stage.capacity && s.stage.remainingSubmissions > 0;
+            bool choosing = unlock != null || pending > 0;
+
+            string rollLabel = (h.hasRolled ? "重掷 · 剩 " + h.rollsRemaining : "掷骰") + " [" + Art07BindingLabel("Roll") + "]";
+            string lockLabel = (pending > room ? "最多锁 " + room + " 颗" : pending > 0 ? "锁定 " + pending + " 颗" : "锁定") + " [" + Art07BindingLabel("Lock") + "]";
+            string submitLabel = (canSubmit ? "提交 " + locked + " 颗" : "提交") + " [" + Art07BindingLabel("Submit") + "]";
             string reason;
-            if(busy)
+            if (busy)
+                reason = IsPresenting07 ? "计分中…" : LockVisualPlaying07 ? "锁定中…" : TransactionVisualPlaying07 ? "" : "掷骰中…";
+            else if (unlock != null)
             {
-                reason=IsPresenting07?"计分中…":LockVisualPlaying07?"锁定中…":TransactionVisualPlaying07?"":"掷骰中…";
-                if(!string.IsNullOrEmpty(LastTransactionSummary07)&&!IsPresenting07)reason=LastTransactionSummary07;
-                // While the dice are in the air the pressed button stays where it was, disabled, with its short progress dots
-                // (v0.72 feedback); the row changes to the next step when they land.
-                if(!IsPresenting07&&!LockVisualPlaying07&&!TransactionVisualPlaying07&&h.rollsRemaining>=0)
-                    BindRollButtonFeedback07(Toll(PrimaryButton11("Roll",h.hasRolled?"重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]":"掷骰 ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),false,l)));
+                lockLabel = !unlock.available ? "撤回" : unlock.sourceId == "C154" ? "撤回 · 免费" : "撤回 · 钥匙串剩 " + unlock.keyRingUses;
+                reason = unlock.available ? "撤回" + DieName11(unlockPick111) + "（" + UnlockCostText111(unlock) + "）" : "不能撤回" + DieName11(unlockPick111) + "：" + UnlockReason111(unlock);
             }
-            else if(!h.hasRolled)
+            else if (pending > 0)
+                reason = pending > room ? "提交栏只剩 " + room + " 格，少选几颗" : "锁定选中的骰子（再点一次取消）";
+            else if (s.stage.qualified && s.stage.remainingSubmissions > 0)
+                reason = !h.hasRolled && canRoll ? "已达标：掷骰继续，或结束本关" : "已达标：继续提交，或结束本关";
+            else if (TollShort112(toll) && throwsLeft)
+                reason = canSubmit ? "重掷缺 " + PlayerNumberFormat.Gold(toll - s.gold) + " 金币，提交计分"
+                    : "重掷要 " + toll + " 金币，选骰子并锁定";
+            else if (canSubmit)
+                reason = locked >= s.stage.capacity || !canRoll ? "提交计分" : "提交计分，或重掷其余的骰子";
+            else if (!h.hasRolled)
+                reason = throwsLeft ? "掷骰开始这一手" : "没有可掷的骰子了，提交吧";
+            else
+                reason = throwsLeft ? "点骰子选中再锁定，或重掷" : "投掷用完：选骰子并锁定";
+            if (!choosing && !IsPresenting07 && !string.IsNullOrEmpty(LastTransactionSummary07))
+                reason = LastTransactionSummary07;
+            if (!busy && !choosing) reason = UnlockHint111(reason);
+
+            var roll = FixedAction114("Roll", rollLabel, l.roll, canRoll, !choosing && !canSubmit && canRoll,
+                () => Send(new SessionCommand { kind = CommandKind.Roll }));
+            RollToll112(roll, toll);
+            var confirm = FixedAction114("Confirm", lockLabel, l.confirm, canLock, choosing && canLock, () =>
             {
-                reason=canRoll?"按“掷骰”开始这一手。":"没有可掷的骰子：提交已锁定的骰子。";
-                if(canRoll)BindRollButtonFeedback07(Toll(PrimaryButton11("Roll","掷骰 ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),true,l)));
-            }
-            else if(pending)
-            {
-                reason=excess?"提交栏只剩 "+lockRoom+" 格：先取消多选的骰子。":"按“锁定”留下选中的骰子；再点一次骰子可以取消。";
-                PrimaryButton11("Confirm",excess?"最多锁 "+lockRoom+" 颗":"锁定 "+Session.PendingIds.Length+" 颗",()=>Send(new SessionCommand{kind=CommandKind.ConfirmLocks}),!excess,l);
-                SecondaryButton11("Clear","取消选择",()=>{Session.ClearPending();Refresh();},l);
-            }
-            // v1.1.1 (W7b, RULES_DELTA 8): a selected locked die turns the row into 撤回 (with its source) and 取消选择.
-            else if(UnlockActions111(l,out reason)){}
-            else if(canSubmit)
-            {
-                reason=h.orderedLockedIds.Count>=s.stage.capacity||!canRoll?"按“提交”计分。":tollShort?TollRefusedText112(toll)+"按“提交”计分。":"按“提交”计分，或者重掷其余的骰子。";
-                PrimaryButton11("Submit","提交 "+h.orderedLockedIds.Count+" 颗",()=>Send(new SessionCommand{kind=CommandKind.Submit}),true,l);
-                if(canRoll)BindRollButtonFeedback07(Toll(SecondaryButton11("Roll","重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),l,!tollShort)));
-            }
+                if (unlock != null) SendUnlock111(unlockPick111);
+                else Send(new SessionCommand { kind = CommandKind.ConfirmLocks });
+            });
+            var submit = FixedAction114("Submit", submitLabel, l.submitAction, canSubmit, !choosing && canSubmit,
+                () => Send(new SessionCommand { kind = CommandKind.Submit }));
+            ((PageButton15)submit).PointerReadyAt = submitPointerReady114;
+            BindRollButtonFeedback07(feedbackAction114 == "Confirm" ? confirm : feedbackAction114 == "Submit" ? submit : roll);
+
+            var tab = Surface11(main, "ActionReasonUnderlay", l.hint.x, l.hint.y, l.hint.width, l.hint.height, "ui_panel_hud", Color.white);
+            float hintWidth = l.hint.width - 32 - (choosing ? 156 : 0);
+            var hint = UiKit.Text(main, "ActionReason", reason, l.hint.x + 16, l.hint.y + 6, hintWidth, l.hint.height - 12, 21, LabelOn11(tab, UiKit.TextColor), TextAlignmentOptions.MidlineLeft);
+            hint.enableAutoSizing = true;
+            hint.fontSizeMin = 19.5f;
+            hint.fontSizeMax = 21;
+            if (choosing)
+                SolidButton11(main, "Clear", "取消选择", l.hint.xMax - 158, l.hint.y + 14, 150, 60, () =>
+                {
+                    if (unlock != null) CancelUnlockPick111();
+                    else { Session.ClearPending(); Refresh(); }
+                }, !busy, 21);
+            if (busy)
+                SolidButton11(main, "Skip", "跳过演出", l.end.x, l.end.y, l.end.width, l.end.height, SkipVisual, true, 24);
             else
             {
-                reason=!canRoll?"投掷已用完：点选要留下的骰子，再按“锁定”。":tollShort?TollRefusedText112(toll)+"点选要留下的骰子，再按“锁定”。":"点选要留下的骰子，再按“锁定”；也可以重掷。";
-                if(canRoll)BindRollButtonFeedback07(Toll(PrimaryButton11("Roll","重掷 · 还能掷 "+h.rollsRemaining+" ["+key+"]",()=>Send(new SessionCommand{kind=CommandKind.Roll}),!tollShort,l)));
-            }
-            // Once the target is reached the next step is a choice: keep playing or end the stage.
-            if(!busy&&!pending&&unlockPick111==null&&s.stage.qualified&&s.stage.remainingSubmissions>0&&string.IsNullOrEmpty(LastTransactionSummary07))
-                reason=!h.hasRolled&&canRoll?"已达标：按“掷骰”继续，或者按“结束本关”结算。":"已达标：可以继续提交，也可以结束本关。";
-            if(!busy&&!pending&&unlockPick111==null&&!string.IsNullOrEmpty(LastTransactionSummary07))reason=LastTransactionSummary07;
-            if(!busy&&!pending)reason=UnlockHint111(reason);
-            // Hint tab: a surface for the text (never written straight on the table).
-            var tab=Surface11(main,"ActionReasonUnderlay",l.hint.x,l.hint.y,l.hint.width,l.hint.height,"ui_panel_hud",Color.white);
-            var hint=UiKit.Text(main,"ActionReason",reason,l.hint.x+16,l.hint.y+6,l.hint.width-32,l.hint.height-12,Body11(21),LabelOn11(tab,UiKit.TextColor),TextAlignmentOptions.MidlineLeft);
-            hint.lineSpacing=-8;hint.enableAutoSizing=true;hint.fontSizeMax=Body11(21);hint.fontSizeMin=Body11(17);
-            hint.text=BalancedLines11(hint,reason,l.hint.width-32);
-            // End the stage: always bottom right; disabled with its reason until the target is reached.
-            if(busy)
-            {
-                SolidButton11(main,"Skip","跳过演出",l.end.x,l.end.y,l.end.width,l.end.height,SkipVisual,true,24);
-            }
-            else
-            {
-                bool can=Session.CanEndStage;
-                var end=UiKit.Button(main,"EndStage",can?"结束本关 · 结算":"结束本关 · 结算\n<size=72%>达标后可结束</size>",l.end.x,l.end.y,l.end.width,l.end.height,()=>Send(new SessionCommand{kind=CommandKind.EndStage}),can);
-                var label=end.GetComponentInChildren<TextMeshProUGUI>();label.richText=true;label.fontSize=24;label.lineSpacing=-12;
-                if(can)label.color=LabelOn11(end.targetGraphic as Image,label.color);
-                if(s.stage.qualified)UiKit.Ring(end.transform,"QualifiedGoldBorder",-4,-4,l.end.width+8,l.end.height+4,UiKit.Reward);
+                bool can = Session.CanEndStage;
+                var end = UiKit.Button(main, "EndStage", can ? "结束本关 · 结算" : "结束本关\n<size=82%>达标后可用</size>", l.end.x, l.end.y, l.end.width, l.end.height,
+                    () => Send(new SessionCommand { kind = CommandKind.EndStage }), can);
+                var label = end.GetComponentInChildren<TextMeshProUGUI>();
+                label.richText = true;
+                label.fontSize = 24;
+                label.lineSpacing = -12;
+                if (can) label.color = LabelOn11(end.targetGraphic as Image, label.color);
+                if (s.stage.qualified) UiKit.Ring(end.transform, "QualifiedGoldBorder", -4, -4, l.end.width + 8, l.end.height + 4, UiKit.Reward);
             }
         }
+
+        private Button FixedAction114(string name, string label, Rect slot, bool enabled, bool primary, Action click)
+        {
+            var b = primary
+                ? UiKit.ActionButton(main, name, label, slot.x, slot.y, slot.width, slot.height, click, UiKit.Primary, enabled, TextRole.PrimaryButton)
+                : SolidButton11(main, name, label, slot.x, slot.y, slot.width, slot.height, click, enabled, 24);
+            var text = b.GetComponentInChildren<TextMeshProUGUI>();
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.fontSize = primary ? 28 : 24;
+            if (label.Contains(" · ") && text.GetPreferredValues(label, Mathf.Infinity, Mathf.Infinity).x > text.rectTransform.rect.width)
+                text.text = label.Replace(" · ", "·");
+            text.enableAutoSizing = true;
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = 19.5f;
+            text.color = LabelOn11(b.targetGraphic as Image, enabled && primary ? (Color?)null : text.color);
+            return b;
+        }
+
+
         // Hints keep their two-line punctuation preference while sharing the card vocabulary.
         private static string BalancedLines11(TextMeshProUGUI label,string text,float width)
             =>WrapBalanced21(label,text,width)??text;
 
-        private UnityEngine.UI.Button PrimaryButton11(string name,string label,Action click,bool enabled,Layout11 l)
-        {
-            var b=UiKit.ActionButton(main,name,label,l.primary.x,l.primary.y,l.primary.width,l.primary.height,click,UiKit.Primary,enabled,TextRole.PrimaryButton);
-            var text=b.GetComponentInChildren<TextMeshProUGUI>();text.fontSize=28;text.textWrappingMode=TextWrappingModes.NoWrap;
-            // W11b: the label colour that reads on the primary face as drawn (Swiss draws its red face darker than the tint).
-            text.color=LabelOn11(b.targetGraphic as Image,enabled?(Color?)null:text.color);
-            return b;
-        }
-        private UnityEngine.UI.Button SecondaryButton11(string name,string label,Action click,Layout11 l,bool enabled=true)
-        {
-            if(name==null)return null;
-            var b=SolidButton11(main,name,label,l.secondary.x,l.secondary.y,l.secondary.width,l.secondary.height,click,enabled,21);
-            var text=b.GetComponentInChildren<TextMeshProUGUI>();text.textWrappingMode=TextWrappingModes.Normal;text.lineSpacing=-10;
-            return b;
-        }
         /// <summary>
         /// A second-level button with its own surface (dark unless the theme sets buttonSecondary). The v0.72 ghost button is
         /// an outline with light text: on a light table theme its text would stand on the table itself (THEME_SPEC 5), so

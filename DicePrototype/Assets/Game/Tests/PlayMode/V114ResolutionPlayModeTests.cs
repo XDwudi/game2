@@ -23,7 +23,7 @@ namespace DiceCraft.Tests
         }
         [Serializable] private class ImageMetric114
         {
-            public string path, texture, sprite, format;
+            public string path, texture, sprite, format, assetGuid, assetPath, spriteGuid, textureKind;
             public int textureWidth, textureHeight, mipCount;
             public bool sliced, preserveAspect;
             public long runtimeBytes;
@@ -33,7 +33,8 @@ namespace DiceCraft.Tests
         {
             public string path;
             public int x,y, transition;
-            public float[] luminance;
+            public int lane,bandStart,bandEnd;
+            public float[] luminance, withoutSurface;
         }
         [Serializable] private class ResolutionFrame114
         {
@@ -45,6 +46,10 @@ namespace DiceCraft.Tests
             public int checkedMargins;
             public List<string> issues=new List<string>(),hits=new List<string>();
             public List<GlyphMetric114> glyphs=new List<GlyphMetric114>();
+            public int textBatchCount;
+            public List<GlyphMetric114> legacyGlyphs=new List<GlyphMetric114>();
+            public List<string> legacyTextIssues=new List<string>();
+            public List<TextAttribution114> textAttribution=new List<TextAttribution114>();
             public List<ImageMetric114> images=new List<ImageMetric114>();
             public List<EdgeMetric114> edges=new List<EdgeMetric114>();
         }
@@ -144,6 +149,7 @@ namespace DiceCraft.Tests
                 else if(image.preserveAspect) sx=sy=Mathf.Max(sx,sy);
                 float down=Mathf.Max(sx,sy),up=1/Mathf.Min(sx,sy);
                 var m=new ImageMetric114{path=ScenePath114(image.transform),sprite=sprite.name,texture=tex.name,textureWidth=tex.width,textureHeight=tex.height,mipCount=tex.mipmapCount,format=tex.format.ToString(),runtimeBytes=UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(tex),sliced=sliced,preserveAspect=image.preserveAspect,downsample=down,upsample=up};
+                MeasureAsset114(m, tex, sprite);
                 frame.images.Add(m);
                 if(down>2.001f&&tex.mipmapCount<=1) frame.issues.Add("RES05 downsample "+m.path);
                 if(up>1.251f)frame.issues.Add("RES05 upscale "+m.path);
@@ -171,6 +177,20 @@ namespace DiceCraft.Tests
             }
         }
 
+        private static void MeasureAsset114(ImageMetric114 metric, Texture texture, Sprite sprite)
+        {
+            metric.textureKind = texture is RenderTexture ? "render-texture" : "texture";
+#if UNITY_EDITOR
+            if (UnityEditor.AssetDatabase.TryGetGUIDAndLocalFileIdentifier(texture, out string assetGuid, out long _))
+            {
+                metric.assetGuid = assetGuid;
+                metric.assetPath = UnityEditor.AssetDatabase.GetAssetPath(texture);
+            }
+            if (sprite != null && UnityEditor.AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sprite, out string spriteGuid, out long _))
+                metric.spriteGuid = spriteGuid;
+#endif
+        }
+
         private static void ExternalTexture114(ResolutionFrame114 frame,string path,Texture texture,float width,float height)
         {
             if(width<=0||height<=0)return;
@@ -178,34 +198,134 @@ namespace DiceCraft.Tests
             var m=new ImageMetric114{path=path,texture=texture.name,sprite="",format=texture.graphicsFormat.ToString(),
                 textureWidth=texture.width,textureHeight=texture.height,mipCount=texture.mipmapCount,
                 runtimeBytes=UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(texture),downsample=Mathf.Max(sx,sy),upsample=1/Mathf.Min(sx,sy)};
+            MeasureAsset114(m, texture, null);
             frame.images.Add(m);
             if(m.downsample>2.001f&&m.mipCount<=1)frame.issues.Add("RES05 downsample "+path);
             if(m.upsample>1.251f)frame.issues.Add("RES05 upscale "+path);
         }
 
-        // Measure the inside edge of the first ink band halfway down a panel/button/card. Preserve the physical
-        // luminance profile even when the sample has no qualifying light-dark-light band for a reviewer to inspect.
-        private static void Edge114(ResolutionFrame114 frame, string path,Rect r, Color32[] pixels)
+        // An ink edge is a single rise from dark to light. A second dark trough marks a
+        // different stroke. Looking ahead for the maximum over both counts double ink as blur.
+        private static int InkBand114(float[] profile, float[] without, out int bandStart, out int bandEnd)
         {
-            int x=Mathf.Clamp(Mathf.RoundToInt(r.xMin),0,frame.width-1),y=Mathf.Clamp(Mathf.RoundToInt(r.center.y),0,frame.height-1);
-            int count=Math.Min(Mathf.CeilToInt(Math.Min(r.width*.4f,36*frame.scale)),frame.width-x);
-            if(count<4)return;
-            var record=new EdgeMetric114{path=path,x=x,y=y,transition=-1,luminance=new float[count]};
-            for(int i=0;i<count;i++)record.luminance[i]=Luma114(pixels[y*frame.width+x+i]);
-            float[] v=record.luminance;
-            for(int i=1;i<v.Length-2&&record.transition<0;i++)
+            bandStart = bandEnd = -1;
+            int width = -1;
+            for (int i = 0; i < profile.Length - 1;)
             {
-                int end=Math.Min(v.Length-1,i+Mathf.CeilToInt(7*frame.scale)+2);
-                float low=v[i],high=v.Skip(i+1).Take(end-i).Max();
-                if(high-low<45||v[i]>v[i-1]+3)continue;
-                float start=low+(high-low)*.15f,finish=low+(high-low)*.85f;
-                int j=i+1;while(j<=end&&v[j]<=start)j++;
-                int begin=j;while(j<=end&&v[j]<finish)j++;
-                if(j<=end)record.transition=j-begin;
+                int low = i, peak = i;
+                int next = i + 1;
+                while (next < profile.Length && profile[next] >= profile[peak] - 3)
+                {
+                    if (profile[next] < profile[low] && peak == low) low = peak = next;
+                    else if (profile[next] > profile[peak]) peak = next;
+                    next++;
+                }
+                float contrast = profile[peak] - profile[low];
+                // Edges still present at the same contrast with this image hidden belong to a
+                // different graphic. Composited contrast and the raw control are both retained.
+                if (contrast >= 45 && contrast - (without[peak] - without[low]) >= 10)
+                {
+                    float start = profile[low] + .15f * contrast, end = profile[low] + .85f * contrast;
+                    int first = low + 1, last = peak;
+                    while (first < peak && profile[first] <= start) first++;
+                    while (last > first && profile[last - 1] >= end) last--;
+                    if (last - first > width)
+                    {
+                        width = last - first;
+                        bandStart = low; bandEnd = peak;
+                    }
+                }
+                i = next;
             }
-            frame.edges.Add(record);
-            if(record.transition<0)frame.issues.Add("RES06 no scorable edge at "+path);
-            else if(record.transition>2)frame.issues.Add("RES06 "+path+" transition "+record.transition+"px");
+            return width;
+        }
+
+        private static EdgeMetric114 Edge114(ResolutionFrame114 frame, Image surface, string path, int lane,
+            Color32[] pixels, Texture2D control)
+        {
+            Rect rect = V06ScreenRect(surface.rectTransform);
+            Rect visible = Visible114(surface);
+            int x = Mathf.RoundToInt(rect.xMin);
+            int y = Mathf.RoundToInt(Mathf.Lerp(rect.yMin, rect.yMax, lane / 4f));
+            // A cropped left edge cannot be attributed to this surface's left frame.
+            if (x < 0 || y < 0 || x >= frame.width || y >= frame.height ||
+                x < visible.xMin - 1 || y < visible.yMin || y >= visible.yMax) return null;
+            var sprite = surface.overrideSprite ?? surface.sprite;
+            float ratio = surface.pixelsPerUnit * surface.pixelsPerUnitMultiplier;
+            float borderPixels = sprite.border.x / ratio * Mathf.Abs(surface.transform.lossyScale.x);
+            int count = Mathf.Min(frame.width - x, Mathf.CeilToInt(visible.xMax) - x,
+                Mathf.CeilToInt(Mathf.Min(rect.width * .4f, borderPixels + 2)));
+            if (count < 4) return null;
+            var record = new EdgeMetric114 {path = path, x = x, y = y, lane = lane,
+                luminance = new float[count], withoutSurface = new float[count]};
+            var hidden = control.GetPixels(x, y, count, 1);
+            for (int i = 0; i < count; i++)
+            {
+                record.luminance[i] = Luma114(pixels[y * frame.width + x + i]);
+                record.withoutSurface[i] = Luma114((Color32)hidden[i]);
+            }
+            record.transition = InkBand114(record.luminance, record.withoutSurface, out record.bandStart, out record.bandEnd);
+            return record;
+        }
+
+        private IEnumerator MeasureEdges114(ResolutionFrame114 frame, Transform visualRoot, Color32[] original)
+        {
+            var targets = visualRoot.GetComponentsInChildren<Image>(false)
+                .Where(i => Painted114(i) && i.sprite != null && i.type == Image.Type.Sliced &&
+                    Visible114(i).width > 65 * frame.scale)
+                .Select(i => new {image = i, owner = i.GetComponentInParent<Button>()})
+                .Where(p => p.owner == null || p.owner.targetGraphic == p.image)
+                .GroupBy(p => p.owner == null ? "panel" : p.owner.name.StartsWith("Controller_") ||
+                    p.owner.name.StartsWith("Offer_") ? "card" : "button").ToArray();
+            foreach (var group in targets)
+            {
+                bool measured = false;
+                // Foreground dialog first, then stable hierarchy order. Never replace a measured,
+                // blurry edge with a sharper candidate. Keep all sampled lanes, including misses.
+                foreach (var target in group.OrderByDescending(p => ScenePath114(p.image.transform).Contains("/ModalLayer/")))
+                {
+                    var image = target.image;
+                    string path = group.Key + "/" + ScenePath114(image.transform);
+                    var renderer = image.canvasRenderer;
+                    float alpha = renderer.GetAlpha();
+                    Texture2D control = null;
+                    try
+                    {
+                        renderer.SetAlpha(0);
+                        yield return new WaitForEndOfFrame();
+                        control = ScreenCapture.CaptureScreenshotAsTexture();
+                        foreach (int lane in new[]{2, 1, 3})
+                        {
+                            var edge = Edge114(frame, image, path, lane, original, control);
+                            if (edge == null) continue;
+                            frame.edges.Add(edge);
+                            if (edge.transition < 0) continue;
+                            measured = true;
+                            if (edge.transition > 2) frame.issues.Add("RES06 " + path + " lane " + lane +
+                                " transition " + edge.transition + "px");
+                        }
+                    }
+                    finally
+                    {
+                        if (control != null) UnityEngine.Object.Destroy(control);
+                        if (renderer != null) renderer.SetAlpha(alpha);
+                    }
+                    if (measured) break;
+                }
+                if (!measured) frame.issues.Add("RES06 no attributable ink edge for " + group.Key);
+            }
+        }
+
+        [Test]
+        public void PLAY_V114_RES06_SeparateInkBandsAndRejectAnOccludingGraphic()
+        {
+            float[] trim = {39,2,53,58,58,56,2,76,76};
+            Assert.That(InkBand114(trim, new float[trim.Length], out _, out _), Is.Zero, "two sharp lines");
+            float[] blur = {0,0,20,40,60,80,100,100};
+            Assert.That(InkBand114(blur, new float[blur.Length], out _, out _), Is.EqualTo(4), "one blurred edge");
+            Assert.That(InkBand114(blur, blur, out _, out _), Is.EqualTo(-1), "ink belongs to another graphic");
+            float[] flat = {15,19,23,25,26,26,26};
+            Assert.That(InkBand114(flat, new float[flat.Length], out _, out _), Is.EqualTo(-1), "no qualifying ink");
         }
 
         private void Margin114(ResolutionFrame114 frame, Color32[] pixel)
@@ -261,16 +381,7 @@ namespace DiceCraft.Tests
             File.WriteAllBytes(Path.Combine(dir,page+".png"),png);
             var original=first.GetPixels32();UnityEngine.Object.Destroy(first);
             Margin114(frame,original);MeasureImages114(frame,visualRoot);
-            var edgeTargets=visualRoot.GetComponentsInChildren<Image>(false)
-                .Where(i=>Painted114(i)&&i.sprite!=null&&i.type==Image.Type.Sliced&&Visible114(i).width>65*frame.scale)
-                .Select(i=>new{image=i,owner=i.GetComponentInParent<Button>()})
-                .Where(p=>p.owner==null||p.owner.targetGraphic==p.image)
-                .GroupBy(p=>p.owner==null?"panel":p.owner.name.StartsWith("Controller_")||p.owner.name.StartsWith("Offer_")?"card":"button");
-            foreach(var group in edgeTargets)
-            {
-                var target=group.First().image;
-                Edge114(frame,group.Key+"/"+ScenePath114(target.transform),V06ScreenRect(target.rectTransform),original);
-            }
+            yield return MeasureEdges114(frame, visualRoot, original);
             if(frame.images.Count==0) frame.issues.Add("RES05 no visible sprite images");
             if(frame.edges.Count==0 && page!="14-illustrations")frame.issues.Add("RES06 no visible edge sample");
             if(pool)
@@ -328,7 +439,11 @@ namespace DiceCraft.Tests
             }
             finally{foreach(var t in texts)if(t!=null)t.enabled=true;}
             Canvas.ForceUpdateCanvases();
-            foreach(var t in texts)MeasureText114(t,original,bare,frame);
+            var legacy=new ResolutionFrame114{width=frame.width,height=frame.height};
+            foreach(var t in texts)MeasureText114(t,original,bare,legacy);
+            frame.legacyGlyphs=legacy.glyphs;
+            frame.legacyTextIssues=legacy.issues;
+            yield return IsolateText114(texts,visualRoot,frame);
             if(frame.glyphs.Count==0)frame.issues.Add("RES02 no visible text measured");
             if(pool)
             {

@@ -66,7 +66,7 @@ namespace DiceCraft
                 if(Screen.mainWindowDisplayInfo.name!=d.name)return new[]{new Vector2Int(d.width,d.height)};
                 return Screen.resolutions.Select(r=>new Vector2Int(r.width,r.height)).Distinct().OrderBy(r=>r.x).ThenBy(r=>r.y).ToArray();
             }
-            var values=new List<Vector2Int>{new Vector2Int(1280,720),new Vector2Int(1600,900),new Vector2Int(1920,1080),new Vector2Int(2560,1440),new Vector2Int(d.width,d.height)};
+            var values=new List<Vector2Int>{new Vector2Int(1280,720),new Vector2Int(1600,900),new Vector2Int(1920,1080),new Vector2Int(2560,1440),new Vector2Int(3840,2160),new Vector2Int(d.width,d.height)};
             if(mode==FullScreenMode.Windowed)values.Add(AutomaticWindow(d.workArea));
             return values.Where(r=>r.x>0&&r.y>0&&r.x<=(mode==FullScreenMode.Windowed?d.workArea.width:d.width)&&r.y<=(mode==FullScreenMode.Windowed?d.workArea.height:d.height))
                 .Distinct().OrderBy(r=>r.x).ThenBy(r=>r.y).ToArray();

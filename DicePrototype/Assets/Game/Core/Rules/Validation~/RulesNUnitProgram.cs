@@ -20,7 +20,7 @@ namespace UnityEngine
 }
 internal static class RulesNUnitProgram
 {
-    public static int Main()
+    public static int Main(string[] args)
     {
         var results=new List<object>();int passed=0,failed=0;
         foreach(var type in Assembly.GetExecutingAssembly().GetTypes().Where(t=>t.Namespace=="DiceCraft.Core.Tests" && t.GetMethods().Any(m=>m.GetCustomAttribute<SetUpAttribute>()!=null)).OrderBy(t=>t.Name))
@@ -53,7 +53,8 @@ internal static class RulesNUnitProgram
                 }
             }
         }
-        var output="evidence/v05/rules/nunit-managed-report.json";
+        var output=args.Length>0?args[0]:"evidence/v05/rules/nunit-managed-report.json";
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
         File.WriteAllText(output,JsonSerializer.Serialize(new{runner=".NET 10 reflection invoking NUnit assertions; System.Text.Json preflight adapter; not Unity EditMode",utc=DateTime.UtcNow,passed,failed,total=passed+failed,results},new JsonSerializerOptions{WriteIndented=true}));
         Console.WriteLine($"TOTAL {passed+failed} PASSED {passed} FAILED {failed}");return failed==0?0:1;
     }

@@ -221,7 +221,7 @@ namespace DiceCraft.Tests
             {
                 var body=FindActive<RectTransform>("Offer_"+o.offerId).Find("ShortText11")?.GetComponent<TextMeshProUGUI>();
                 if(body==null||!body.gameObject.activeInHierarchy){failures.Add(scope+": Offer_"+o.offerId+" shows no short text (TX-03)");continue;}
-                string configured=app.Config.Controller(o.contentId).shortText;
+                string configured=Printed114(o.contentId,app.Config.Controller(o.contentId).shortText);
                 if(body.text.Replace("\n","")!=configured)failures.Add(scope+": Offer_"+o.offerId+" short text differs from the configuration");
                 CheckCardLines21(body,configured,scope,failures);
             }

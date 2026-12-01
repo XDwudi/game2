@@ -40,7 +40,8 @@ namespace DiceCraft
         private sealed class CardFace13
         {
             public string contentId,category="controller",enchantment="none",value,label,text;
-            public bool valueWarning,disabled,sold;
+            public bool valueWarning,disabled,sold,menuCover;
+            public ControllerInstance instance;
             public int ordinal;
             public long price=-1;
             public string availability;
@@ -266,7 +267,23 @@ namespace DiceCraft
             var inner=new Rect(edge.x,edge.w,Mathf.Max(1,w-edge.x-edge.z),Mathf.Max(1,h-edge.w-edge.y));
             string title=goods&&!string.IsNullOrEmpty(card.label)?card.label:NameOf(card.contentId);
             string text=card.text??ShortText11(card.contentId);
-            if(tile)DrawTile13(t,card,inner,rarity,tint,title);
+            var sample = goods ? null : SampleCard114(card.contentId, card.menuCover);
+            if (sample != null)
+            {
+                if (card.instance != null)
+                {
+                    bool held = ViewState?.controllers.Any(c => c.instanceId == card.instance.instanceId) == true;
+                    var current = InstanceFace114(card.instance, held);
+                    card.value = current.value;
+                    card.valueWarning = current.valueWarning;
+                    card.disabled |= current.disabled;
+                    if (card.disabled) face.color = DimFace13;
+                }
+                if (tile) DrawTile114(t, card, inner, rarity, tint, title);
+                else if (compact) DrawCompact114(t, card, inner, rarity, tint, title, sample);
+                else DrawTall114(t, card, inner, size, rarity, tint, title, sample);
+            }
+            else if(tile)DrawTile13(t,card,inner,rarity,tint,title);
             else if(compact)DrawCompactCard13(t,card,inner,w,h,rarity,tint,title,text,goods);
             else DrawTallCard13(t,card,inner,w,h,size,rarity,tint,title,text,goods);
             return b;

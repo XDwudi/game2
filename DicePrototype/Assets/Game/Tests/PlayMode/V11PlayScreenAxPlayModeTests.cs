@@ -552,19 +552,30 @@ namespace DiceCraft.Tests
         /// cannot be taken yet ("最多锁 N 颗") keeps the place, disabled, and then no button is primary-coloured.</summary>
         private void W11AssertOnePrimary(string state,string expected,bool enabled=true)
         {
-            Canvas.ForceUpdateCanvases();var primary=W11PrimaryButtons();
+            Canvas.ForceUpdateCanvases();CheckActionSlots114();var primary=W11PrimaryButtons();
             state=app.ThemeId11+" "+100+"% "+state;
             if(expected==null){Assert.That(primary,Is.Empty,state+": no action is available, so no primary-coloured button.");return;}
             Assert.That(new[]{"Roll","Confirm","Submit"},Does.Contain(expected));
             if(enabled)Assert.That(primary.Select(b=>b.name).ToArray(),Is.EqualTo(new[]{expected}),state+": exactly one primary-coloured button.");
             else Assert.That(primary,Is.Empty,state+": a disabled primary action is not drawn in the primary colour.");
             var button=Button(expected);Assert.That(button.interactable,Is.EqualTo(enabled),state);
-            var rect=(RectTransform)button.transform;
-            // The primary action always sits in the same place.
-            Assert.That(rect.anchoredPosition,Is.EqualTo(W11PrimaryPosition??rect.anchoredPosition),state+": the primary button moved.");
-            W11PrimaryPosition=rect.anchoredPosition;
         }
-        private Vector2? W11PrimaryPosition;
+        private void CheckActionSlots114()
+        {
+            string[] ids = { "Roll", "Confirm", "Submit" };
+            float[] x = { 560, 856, 1152 };
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var rect = (RectTransform)Button(ids[i]).transform;
+                Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2(x[i], -962)), ids[i] + " stays in its own slot");
+                Assert.That(rect.rect.height * app.canvas.scaleFactor, Is.GreaterThanOrEqualTo(40), ids[i]);
+                var label = rect.Find("Label").GetComponent<TextMeshProUGUI>();
+                label.ForceMeshUpdate();
+                Assert.That(label.textInfo.lineCount, Is.EqualTo(1), label.text);
+                Assert.That(label.isTextTruncated, Is.False, label.text);
+                Assert.That(label.textBounds.size.x, Is.LessThanOrEqualTo(label.rectTransform.rect.width + 1), label.text);
+            }
+        }
         [UnityTest] public IEnumerator PLAY_V11_AX02_OnePrimaryActionButtonInEveryState()
         {
             // V1.1 (W11c): in the default and the Swiss theme (the Swiss primary face is drawn deeper for its label).
@@ -591,13 +602,13 @@ namespace DiceCraft.Tests
         {
             foreach(int font in new[]{100})
             {
-                RefreshLayout11();W11PrimaryPosition=null;
+                RefreshLayout11();
                 W11Apply(W11Scene(W11Cards3,new[]{1,2,3,4,5},"bbbbb",0,false));yield return W11Settle();
-                W11AssertOnePrimary("not thrown","Roll");Assert.That(HasActive("Confirm")||HasActive("Clear")||HasActive("Submit"),Is.False,"Unavailable actions are not shown.");
+                W11AssertOnePrimary("not thrown","Roll");Assert.That(Button("Confirm").interactable||HasActive("Clear")||Button("Submit").interactable,Is.False,"Unavailable actions remain disabled.");
                 Click("Roll");yield return WaitForIdle();yield return W11Settle();
                 W11AssertOnePrimary("thrown, nothing chosen","Roll");
                 ClickDie(app.Session.State.dice[0].dieId);yield return null;
-                W11AssertOnePrimary("dice chosen","Confirm");Assert.That(Button("Clear").interactable,Is.True);Assert.That(HasActive("Submit"),Is.False);
+                W11AssertOnePrimary("dice chosen","Confirm");Assert.That(Button("Clear").interactable,Is.True);Assert.That(Button("Submit").interactable,Is.False);
                 Click("Confirm");yield return WaitForIdle();yield return W11Settle();
                 W11AssertOnePrimary("locked, can submit","Submit");Assert.That(Button("Roll").interactable,Is.True,"Re-roll stays as the secondary action.");
                 // Too many chosen for the room left: the primary stays Confirm, disabled, and says how many fit.

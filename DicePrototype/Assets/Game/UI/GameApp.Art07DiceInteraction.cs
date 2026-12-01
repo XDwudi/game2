@@ -44,10 +44,12 @@ namespace DiceCraft
             if(ordered.Length==0||instant07||reduced)
             {
                 frozenLockPreview07=null;frozenLockSnapshot07=null;
+                GuardNextSubmit114();
                 bool previous=table.ReducedMotion;table.ReducedMotion=true;
                 try{Refresh();table.FinishLayoutTransitions();}finally{table.ReducedMotion=previous;}
                 return true;
             }
+            BeginActionFeedback114("Confirm");
             lockVisual07=true;lockElapsed07=0;lockSpeed07=fast?2:1;
             lockDuration07=(DiceTable.LockMoveSeconds07+(ordered.Length-1)*DiceTable.LockStaggerSeconds07)/lockSpeed07;
             lockMarks07.Clear();Session.Busy=true;table.BeginLockLayout07(ordered);
@@ -68,10 +70,11 @@ namespace DiceCraft
             float t=lockVisual07?Mathf.Clamp01((table.LockProgress07(id)-.75f)*4):1;
             mark.alpha.alpha=t;mark.rect.anchoredPosition=mark.rest+Vector2.up*(4*(1-t));
         }
-        private void BeginRollButtonFeedback07(bool firstRoll)
+        private string feedbackAction114 = "Roll";
+        private void BeginActionFeedback114(string action)
         {
             rollDotsElapsed07=0;rollDotsSpeed07=fast?2:1;
-            rollDotsActive07=firstRoll&&!instant07&&!reduced;
+            feedbackAction114=action;rollDotsActive07=!instant07&&!reduced;
         }
         private void BindRollButtonFeedback07(UnityEngine.UI.Button button)
         {
@@ -99,6 +102,7 @@ namespace DiceCraft
             if(!lockVisual07)return false;
             table.FinishLockLayout07();lockElapsed07=lockDuration07;lockVisual07=false;
             frozenLockPreview07=null;frozenLockSnapshot07=null;UpdateLockMarks07();lockMarks07.Clear();
+            GuardNextSubmit114();
             Session.Busy=false;Refresh();return true;
         }
     }

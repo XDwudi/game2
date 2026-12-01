@@ -179,6 +179,7 @@ namespace DiceCraft
             {
                 ShowNewDieOffer07(offer);return;
             }
+            if (offer.category == "controller" && CardDetails114(offer.controller, offer, false)) return;
             var p=Art07Modal(NameOf(offer.contentId),480,180,960,720);
             Icon(p,offer.contentId,24,112,176);
             if(offer.category=="controller")EnchantBadge(p,offer.controller.enchantmentId,160,102,40);
@@ -200,6 +201,7 @@ namespace DiceCraft
         }
         private void ShowStudy()
         {
+            if (ThemeId11 == GameTheme.DefaultId) { StudyPicker114(); return; }
             // v1.1 (text proposal 5 #3): the number of uses comes from the configuration (two per shop), not "一次".
             var p=OpenModal("指定升级 · 本店还剩 "+Math.Max(0,Config.shop.selfStudyLimit-ViewState.shop.selfStudyUsed)+" 次");var legal=Session.LegalStudyHands();
             var list=UiKit.Scroll(p,"StudyList",40,100,1500,620,Math.Max(600,legal.Length*85));

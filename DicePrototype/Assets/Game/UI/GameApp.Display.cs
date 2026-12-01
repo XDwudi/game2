@@ -70,7 +70,8 @@ namespace DiceCraft
             int index=displays.FindIndex(d=>d.name==displayDraft.displayName);
             if(index<0){displayDraft=DisplayPreferences.ReadActual();index=Math.Max(0,displays.FindIndex(d=>d.name==displayDraft.displayName));}
             var selected=displays[index];
-            UiKit.Text(p,"DisplayActual","当前 "+Screen.width+" × "+Screen.height+" · "+DisplaySettings.ModeName(Screen.fullScreenMode)+"\n"+DisplayPreferences.Notice,40,96,1500,85,25,UiKit.Muted);
+            string windowNote = Screen.width < 1280 || Screen.height < 720 ? "窗口小于 1280×720，文字可能看不清" : "";
+            UiKit.Text(p,"DisplayActual","当前 "+Screen.width+" × "+Screen.height+" · "+DisplaySettings.ModeName(Screen.fullScreenMode)+"\n"+string.Join(" · ", new[]{DisplayPreferences.Notice, windowNote}.Where(note => !string.IsNullOrEmpty(note))),40,96,1500,85,25,UiKit.Muted);
             // v1.1 (W09): the display by its number, not the system device name (e.g. \\.\DISPLAY1).
             UiKit.Button(p,"Monitor","显示器 "+(index+1)+" · "+selected.width+" × "+selected.height+"  >",40,196,1500,60,()=>{var d=displays[(index+1)%displays.Count];displayDraft=DisplayPreferences.Choice(d,displayDraft.mode,d.width,d.height);ShowDisplaySettings();},displays.Count>1);
             var modes=new[]{DisplaySettings.PlatformFullscreen,FullScreenMode.FullScreenWindow,FullScreenMode.Windowed};

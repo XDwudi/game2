@@ -1,0 +1,209 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using DiceCraft.Core;
+using NUnit.Framework;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace DiceCraft.Tests
+{
+    internal sealed class C56Journey114
+    {
+        public RunState table, shop, terminal;
+        public CommandReceipt submission;
+        public string instanceId;
+
+        private static CommandResult Act(GameSession session, CommandKind kind, DebugScene scene = null)
+        {
+            var command = new SessionCommand {
+                kind = kind, commandId = "growth-" + (session.ActionSequence + 1) + "-" + kind,
+                expectedActionSequence = session.ActionSequence, seed = 11456, debugScene = scene
+            };
+            var result = session.Execute(command);
+            if (!result.accepted) throw new InvalidOperationException(kind + " in " + session.State?.phase + ": " + result.error);
+            return result;
+        }
+
+        public static RunState CommonStart(GameConfig cfg)
+        {
+            var normal = new GameSession(cfg, new MemorySaveStore());
+            Act(normal, CommandKind.NewRun);
+            Act(normal, CommandKind.StartStage);
+            Act(normal, CommandKind.Roll);
+            var debug = GameSession.CreateDebugWorkspace(cfg, new MemorySaveStore(), normal.State);
+            var scene = debug.ExportDebugScene();
+            scene.target = "1";
+            scene.remainingSubmissions = 2;
+            string blue = scene.dice[0].dieId;
+            foreach (var die in scene.dice)
+            foreach (var face in die.faces)
+            {
+                face.baseColor = die.dieId == blue ? "blue" : "red";
+                face.permanentPip = 1;
+            }
+            scene.orderedLockedIds.Clear();
+            foreach (var rolled in scene.currentResults)
+            {
+                rolled.currentColor = rolled.dieId == blue ? "blue" : "red";
+                rolled.currentPip = 1;
+                rolled.isLocked = false;
+            }
+            int serial = debug.State.nextItemSerial;
+            scene.controllers.Clear();
+            scene.controllers.Add(new ControllerInstance {
+                instanceId = "ITEM_" + serial.ToString("D5"), acquiredSerial = serial, definitionId = "C56",
+                enchantmentId = "none", state = new ControllerDynamicState()
+            });
+            Act(debug, CommandKind.ApplyDebugScene, scene);
+            return debug.State;
+        }
+
+        private static void LockColor(GameSession session, string color)
+        {
+            var roll = session.State.hand.currentResults.First(d => !d.isLocked && d.currentColor == color);
+            if (!session.TogglePending(roll.dieId)) throw new InvalidOperationException("Cannot select " + roll.dieId);
+            Act(session, CommandKind.ConfirmLocks);
+        }
+
+        public static C56Journey114 Branch(GameConfig cfg, RunState start, bool grow)
+        {
+            var session = new GameSession(cfg, new MemorySaveStore(), start);
+            var path = new C56Journey114 { instanceId = start.controllers.Single().instanceId };
+            LockColor(session, grow ? "blue" : "red");
+            path.submission = Act(session, CommandKind.Submit).receipt;
+            path.table = session.State;
+            Act(session, CommandKind.EndStage);
+            Act(session, CommandKind.Continue);
+            path.shop = session.State;
+            Act(session, CommandKind.LeaveShop);
+            Act(session, CommandKind.StartStage);
+            // Red-only, single-pip submissions cannot grow C56 or qualify the next stage.
+            int limit = session.State.stage.remainingSubmissions;
+            for (int hand = 0; hand < limit && session.State.phase == "HandReady"; hand++)
+            {
+                Act(session, CommandKind.Roll);
+                LockColor(session, "red");
+                Act(session, CommandKind.Submit);
+            }
+            if (session.State.phase == "StageSettlement") Act(session, CommandKind.Continue);
+            path.terminal = session.State;
+            if (path.table.phase != "HandReady" || path.shop.phase != "Shop" || path.terminal.phase != "RunFailed")
+                throw new InvalidOperationException("Unexpected phases: " + path.table.phase + ", " + path.shop.phase + ", " + path.terminal.phase);
+            return path;
+        }
+    }
+
+    public sealed partial class GameplayPlayModeTests
+    {
+        private static void VisibleGrowthText114(Transform root, string child, string expected)
+        {
+            var label = root.Find(child)?.GetComponent<TextMeshProUGUI>();
+            Assert.That(label != null && label.isActiveAndEnabled, Is.True, root.name + "/" + child);
+            label.ForceMeshUpdate();
+            Assert.That(label.GetParsedText().Replace("\n", ""), Is.EqualTo(expected), child);
+            Assert.That(label.isTextTruncated, Is.False, child);
+            var ink = label.textInfo.characterInfo.Take(label.textInfo.characterCount).Where(c => !char.IsWhiteSpace(c.character)).ToArray();
+            Assert.That(ink.Length, Is.Positive);
+            Assert.That(ink.All(c => c.isVisible), Is.True, child);
+            Assert.That(label.canvasRenderer.cull, Is.False, child);
+            var center = RectTransformUtility.WorldToScreenPoint(null, label.rectTransform.TransformPoint(label.rectTransform.rect.center));
+            Assert.That(new Rect(0, 0, Screen.width, Screen.height).Contains(center), Is.True, child + " is outside the window");
+            foreach (var group in label.GetComponentsInParent<CanvasGroup>())
+                Assert.That(group.alpha, Is.GreaterThan(.01f), child + " is under a hidden group");
+        }
+
+        private static void VisibleGrowthBand114(Transform card, string name)
+        {
+            var band = card.Find(name)?.GetComponent<Image>();
+            Assert.That(band != null && band.isActiveAndEnabled && !band.canvasRenderer.cull, Is.True, name);
+            Assert.That(band.color.a * band.canvasRenderer.GetInheritedAlpha(), Is.GreaterThan(.1f), name);
+        }
+
+        private IEnumerator LoadGrowthView114(RunState checkpoint, string instance, long delta)
+        {
+            yield return LoadBoundaryFixture(checkpoint);
+            ResumeBoundaryFixture();
+            app.ApplyTheme11(GameTheme.DefaultId);
+            if (checkpoint.phase == "Selecting") FinalOptions07("Instant", true);
+            if (HasActive("SkipResultReveal")) Click("SkipResultReveal");
+            yield return W11Settle();
+            if (checkpoint.phase == "RunFailed")
+            {
+                var reveal = FindActive<RectTransform>("RunResult").GetComponentInParent<Art07ScreenReveal>();
+                double deadline = Time.unscaledTimeAsDouble + 6;
+                while (reveal != null && reveal.IsPlaying && Time.unscaledTimeAsDouble < deadline) yield return null;
+                Assert.That(reveal != null && reveal.IsPlaying, Is.False, "Final result tiles must finish their entrance");
+            }
+            var live = app.Session.State;
+            Assert.That(GameSession.StateHash(live), Is.EqualTo(GameSession.StateHash(checkpoint)));
+            Assert.That(live.runId, Is.EqualTo(checkpoint.runId));
+            Assert.That(live.actionSequence, Is.EqualTo(checkpoint.actionSequence));
+            Assert.That(live.phase, Is.EqualTo(checkpoint.phase));
+            var card = live.controllers.Single(c => c.instanceId == instance);
+            Assert.That(card.definitionId, Is.EqualTo("C56"));
+            Assert.That(card.state.growth, Is.EqualTo(delta));
+            Assert.That(ControllerRules.GrowthValue(app.Config, card.definitionId, card.state), Is.EqualTo(100 + delta));
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_CARD03_C56OneBlueSubmissionChangesAllFourOwnedViews()
+        {
+            var start = C56Journey114.CommonStart(app.Config);
+            string origin = GameSession.StateHash(start);
+            string instance = start.controllers.Single().instanceId;
+            yield return LoadGrowthView114(start, instance, 0);
+            VisibleGrowthText114(Button("Controller_" + instance).transform, "State", "加成 +1");
+            foreach (bool grow in new[] { false, true })
+            {
+                var branch = C56Journey114.Branch(app.Config, start, grow);
+                Assert.That(GameSession.StateHash(start), Is.EqualTo(origin), "Both paths start with the same unmodified instance.");
+                var growth = branch.submission.effects.Where(e => e.kind == "ControllerGrown" && e.sourceId == "C56" && e.detail == instance).ToArray();
+                Assert.That(growth.Length, Is.EqualTo(grow ? 1 : 0));
+                if (grow)
+                {
+                    Assert.That(growth[0].oldValue, Is.EqualTo(0));
+                    Assert.That(growth[0].newValue, Is.EqualTo(40));
+                }
+                long delta = grow ? 40 : 0;
+                string amount = grow ? "+1.4" : "+1";
+                yield return LoadGrowthView114(branch.table, instance, delta);
+                var tableCard = Button("Controller_" + instance).transform;
+                VisibleGrowthBand114(tableCard, "ValueBadge13");
+                VisibleGrowthText114(tableCard, "State", "加成 " + amount);
+
+                yield return LoadGrowthView114(branch.shop, instance, delta);
+                var shopCard = Button("Controller_" + instance);
+                Assert.That(shopCard.transform.IsChildOf(FindActive<RectTransform>("Build14")), Is.True, "Ordinary shop build");
+                VisibleGrowthBand114(shopCard.transform, "TileValue114");
+                VisibleGrowthText114(shopCard.transform, "State", amount);
+                var tile = (RectTransform)shopCard.transform;
+                var pointer = new PointerEventData(EventSystem.current) {
+                    position = RectTransformUtility.WorldToScreenPoint(null, tile.TransformPoint(tile.rect.center))
+                };
+                var hits = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(pointer, hits);
+                Assert.That(hits.Count, Is.Positive);
+                Assert.That(hits[0].gameObject.transform.IsChildOf(tile), Is.True, "Shop hover must reach the owned C56 tile");
+                ExecuteEvents.Execute(shopCard.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
+                double deadline = Time.unscaledTimeAsDouble + 2;
+                while (!HasActive("ContentTooltip") && Time.unscaledTimeAsDouble < deadline) yield return null;
+                Canvas.ForceUpdateCanvases();
+                var tooltip = FindActive<RectTransform>("ContentTooltip");
+                VisibleGrowthText114(tooltip, "State", "加成 " + amount);
+                VisibleGrowthText114(tooltip, "Growth114", grow ? "已成长 +0.4" : "已成长 +0");
+                ExecuteEvents.Execute(shopCard.gameObject, pointer, ExecuteEvents.pointerExitHandler);
+
+                yield return LoadGrowthView114(branch.terminal, instance, delta);
+                var terminalCard = Button("Controller_" + instance).transform;
+                Assert.That(terminalCard.IsChildOf(FindActive<RectTransform>("EndBuild")), Is.True, "Final result build");
+                VisibleGrowthBand114(terminalCard, "TileValue114");
+                VisibleGrowthText114(terminalCard, "State", amount);
+            }
+        }
+    }
+}

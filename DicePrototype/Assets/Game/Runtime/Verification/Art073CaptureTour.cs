@@ -136,6 +136,17 @@ namespace DiceCraft.Verification
                     if(!Press("LootEnterShop15")||app.LootPage15)throw new InvalidOperationException("The resolved loot page did not return to the shop.");
                     yield return new WaitForSecondsRealtime(.3f);
                 }
+                if(kind==CommandKind.LeaveShop && app.ThemeId11==GameTheme.DefaultId && seen.Add("pickers114"))
+                {
+                    foreach(var screen in new[]{("Study","study114"),("CustomUpgrade111","custom-upgrade114")})
+                    {
+                        if(!Press(screen.Item1)) throw new InvalidOperationException("Could not open "+screen.Item1);
+                        yield return new WaitForSecondsRealtime(.4f);
+                        yield return Capture(screen.Item2);
+                        if(!Press("CloseDialog")) throw new InvalidOperationException("Could not close "+screen.Item1);
+                        yield return new WaitForSecondsRealtime(.2f);
+                    }
+                }
                 if(kind==CommandKind.LeaveShop&&seen.Add("upgrade-target"))yield return UpgradeTarget(app);
                 // v1.0: the stage-intel panel of the shop, and the loot / gift dialog whenever a shop has one.
                 if(kind==CommandKind.LeaveShop&&seen.Add("cycle-panel")&&Press("ViewCycle"))
@@ -220,7 +231,7 @@ namespace DiceCraft.Verification
             yield return new WaitForSecondsRealtime(.5f);
             if(Press("Face_F02"))yield return new WaitForSecondsRealtime(.5f);
             yield return Capture("upgrade-target");
-            Press("CloseDialog");
+            if(!Press("CancelFacePick14")) throw new InvalidOperationException("Could not close the upgrade target picker.");
             yield return new WaitForSecondsRealtime(.4f);
         }
 

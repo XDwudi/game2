@@ -47,7 +47,7 @@ namespace DiceCraft.Core
         private static readonly string[] ScoreMultiplierIds = { "C02", "C09", "C31", "C33", "C42", "C101", "C103", "C130", "C138", "C142", "C155", "C157" };
         public void Validate()
         {
-            Check(configVersion == "p1.1.3" && saveSchemaVersion == 10, "Unsupported config/save version.");
+            Check(configVersion == "p1.1.4" && saveSchemaVersion == 10, "Unsupported config/save version.");
             Check(unityMajorMinor == "6000.6" && blenderMajorMinor == "5.2", "Toolchain.");
             Check(initialDiceCount == 5 && initialGold == 0 && maxPermanentDice == 8 && maxTemporaryDice == 3 && maxActiveDice == 10, "Initial/dice limits.");
             Check(initialSubmitCapacity == 5 && maxSubmitCapacity == 8 && !purchasedDiceChangeCapacity, "Independent submit capacity.");

@@ -136,7 +136,7 @@ namespace DiceCraft.Core.Tests
     /// carried slice of this file. (p1.1.2 had the same harness on GoldenScoresV112.json.)</summary>
     public static class V113Golden
     {
-        public const string FileName = "GoldenScoresV113.json", Schema = "v113-golden-1", ConfigVersion = "p1.1.3";
+        public const string FileName = "GoldenScoresV114.json", Schema = "v113-golden-1", ConfigVersion = "p1.1.4";
         /// <summary>The p1.1.2 golden file whose inputs are carried (it stays in the game data, where W4 read it).</summary>
         public const string CarriedFile = "DicePrototype/Assets/Game/Data/GoldenScoresV112.json", CarriedFileName = "GoldenScoresV112.json";
         /// <summary>The p1.1.1 golden file the p1.1.2 file carried, at its frozen place outside the game data (v1.1.2 W4b).</summary>

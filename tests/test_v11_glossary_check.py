@@ -76,12 +76,16 @@ class ConfigScanTests(unittest.TestCase):
         expected = {name: ["displayName", "shortText", "details"] for name in
                     ("controllers", "consumables", "services", "diceUpgrades", "bossModifiers", "lootKinds")}
         expected["services"].append("priceRule")
+        for fields in expected.values():
+            fields.append("description")
+        expected["controllers"].extend(["faceValue", "faceText"])
+        expected["bossModifiers"].append("hint")
         expected.update(redRewards=["title"], enchantments=["displayName"], handDefinitions=["displayName"],
                         colorDefinitions=["displayName"], stages=["normalTarget", "riskTarget"])
         self.assertEqual(DATA["configFields"], expected)
         fixture = {category: [{"id": "C01", "stageId": "STAGE_01", "count": 0, "description": "控制器",
                                "rarity": "普通", "trigger": "控制器", "title": "控制器", "priceRule": "控制器",
-                               "displayName": "控制器", "shortText": "控制器", "details": "控制器",
+                               "displayName": "控制器", "shortText": "控制器", "details": "控制器", "faceValue": "控制器", "faceText": "控制器", "hint": "控制器",
                                "normalTarget": "1000", "riskTarget": "1500", "unexpected": "控制器",
                                "parameters": {"displayName": "控制器", "shortText": "控制器"}}]
                    for category in expected}
@@ -91,7 +95,7 @@ class ConfigScanTests(unittest.TestCase):
         self.assertEqual({text.location for text in texts},
                          {f"{category}[C01].{field}" for category, fields in expected.items() for field in fields})
         self.assertEqual(len(texts), sum(map(len, expected.values())))
-        self.assertFalse(any("description" in item.location or "parameters" in item.location for item in texts))
+        self.assertFalse(any("parameters" in item.location for item in texts))
 
     def test_config_does_not_require_cjk(self):
         texts = list(checker.config_texts({"controllers": [{"id": "C01", "displayName": "ITEM_00012"}]}, DATA["configFields"]))

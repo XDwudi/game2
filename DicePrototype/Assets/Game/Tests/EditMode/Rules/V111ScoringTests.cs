@@ -779,7 +779,7 @@ namespace DiceCraft.Core.Tests
         public void V111_Config_VersionContentAndCardIdentity()
         {
             // p1.1.3 (RULES_DELTA 6, 9): C78 and C79 retired, C157 and C158 added, U07 retired.
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.3")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(10));
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.4")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(10));
             Assert.That(cfg.controllers.Length, Is.EqualTo(150)); Assert.That(cfg.consumables.Length, Is.EqualTo(13)); Assert.That(cfg.activeContentCount, Is.EqualTo(184));
             Assert.That(cfg.maxHandLevel, Is.EqualTo(12)); Assert.That(cfg.maxColorLevel, Is.EqualTo(12)); Assert.That(cfg.goldAdd100, Is.EqualTo(50));
             // The removed cards are not valid instances; the new ones are.

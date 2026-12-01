@@ -1,0 +1,374 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using DiceCraft.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DiceCraft
+{
+    public sealed partial class GameApp
+    {
+        [Serializable]
+        private sealed class CardCopy114
+        {
+            public string id, faceValue, faceText, effect;
+            public string[] tips, more;
+        }
+
+        [Serializable]
+        private sealed class CardCatalog114
+        {
+            public CardCopy114[] cards;
+            public CardCopy114 menuOnly;
+        }
+
+        private static Dictionary<string, CardCopy114> cardCopies114;
+
+        private static CardCopy114 coverCard114;
+
+        private CardCopy114 SampleCard114(string id, bool menuCover = false)
+        {
+            if (ThemeId11 != GameTheme.DefaultId || string.IsNullOrEmpty(id) || id[0] != 'C') return null;
+            if (cardCopies114 == null)
+            {
+                var asset = Resources.Load<TextAsset>("Data/CardText114");
+                if (asset == null) throw new InvalidOperationException("Missing Resources/Data/CardText114.json");
+                var catalog = JsonUtility.FromJson<CardCatalog114>(asset.text);
+                cardCopies114 = catalog.cards.ToDictionary(c => c.id);
+                coverCard114 = catalog.menuOnly;
+            }
+            if (menuCover && coverCard114?.id == id) return coverCard114;
+            cardCopies114.TryGetValue(id, out var result);
+            return result;
+        }
+
+        private CardFace13 InstanceFace114(ControllerInstance item, bool held)
+        {
+            var face = new CardFace13 { contentId = item.definitionId, instance = item, enchantment = item.enchantmentId };
+            if (held)
+            {
+                CardValue13(CardState07(item), out face.value, out face.valueWarning);
+                face.disabled = DisabledNow10(item.instanceId) || DisabledThisHand112(item.instanceId);
+            }
+            else face.value = ShopCardValue14(item, out face.valueWarning);
+            return face;
+        }
+
+        private string DynamicValue114(CardFace13 card)
+        {
+            if (card.valueWarning) return card.value;
+            // Cultivation's free slot is described in the hover/inspection. Its face prints the mechanic.
+            if (card.value == FreeSlotMark111) return null;
+            if (card.value == "明星点数待入关") return null;
+            return card.value;
+        }
+
+        private static string TileValue114(string value)
+        {
+            if (value == null) return null;
+            if (value.StartsWith("→", StringComparison.Ordinal)) return value.Substring(1);
+            if (value == "右邻失效") return "失效";
+            foreach (var prefix in new[] { "当前 ", "加成 ", "得分 ", "基础分 ", "售价 ", "本关明星点数 " })
+                if (value.StartsWith(prefix, StringComparison.Ordinal)) return value.Substring(prefix.Length);
+            return value;
+        }
+
+        private static string[] BadgeLines114(CardCopy114 copy, string current)
+        {
+            if (!string.IsNullOrEmpty(current)) return new[] { current };
+            string value = copy.faceValue;
+            int split = value.IndexOf(" 得分 ", StringComparison.Ordinal);
+            return split < 0 ? new[] { value } : new[] { value.Substring(0, split), value.Substring(split + 1) };
+        }
+
+        private static Color BadgeTint114(string text, bool warning)
+        {
+            if (warning) return UiKit.Danger;
+            if (text.StartsWith("每颗") || text.StartsWith("基础分") || text.StartsWith("末颗")) return UiKit.Blue;
+            if (text.StartsWith("加成")) return UiKit.Violet;
+            if (text.StartsWith("得分") || text.StartsWith("金币") || text.StartsWith("卖价") || text.StartsWith("售价")) return UiKit.Gold;
+            if (text.StartsWith("再计")) return UiKit.Teal;
+            if (text.StartsWith("牌型倍率") || text == "当前 红") return UiKit.Red;
+            if (text == "当前 蓝") return UiKit.Blue;
+            return UiKit.Muted;
+        }
+
+        private static void DrawBadge114(Transform parent, string text, Rect area, bool warning, int index)
+        {
+            string suffix = index == 0 ? "" : index.ToString();
+            var tint = BadgeTint114(text, warning);
+            float width = Mathf.Min(area.width, Mathf.Ceil(PreferredWidth11(text, 19.5f)) + 18);
+            float x = area.center.x - width * .5f;
+            var chip = Surface11(parent, "ValueBadge13" + suffix, x, area.y + 2, width, area.height - 4, "ui_chip_label", tint);
+            var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, 19.5f, LabelOn11(chip), TextAlignmentOptions.Center));
+            label.fontStyle = FontStyles.Bold;
+        }
+
+        private void DrawTall114(Transform t, CardFace13 card, Rect inner, CardSize13 size, string rarity, Color tint, string title, CardCopy114 copy)
+        {
+            var frame = (Image)t.GetComponent<Button>().targetGraphic;
+            var content = RarityRing13(t, "RarityFrame13", inner, tint);
+            float x = content.x + 3, w = content.width - 6, y = content.y + 3;
+            // Half the gem straddles the ring. It gets its own vertical band before the title.
+            RarityGem13(t, rarity, tint, content.center.x, inner.y + 2, 20);
+            y = Mathf.Max(y, inner.y + 13);
+            bool hasOrdinal = size == CardSize13.Table && card.ordinal > 0;
+            float left = hasOrdinal ? 24 : 0, right = Enchanted13(card) ? 32 : 0;
+            if (hasOrdinal) OrdinalDisc13(t, card.ordinal, x, y + 3, 21);
+            if (right > 0) CardEnchant13(t, card, x + w - 30, y + 1, 28);
+            var name = FitLine13(t, "Name", title, x + left, y, w - left - right, 22, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, role: TextRole.CardName);
+            name.rectTransform.sizeDelta = new Vector2(w - left - right, 30);
+            y += 32;
+
+            bool shop = size == CardSize13.Shop;
+            float priceH = shop && card.price >= 0 ? PriceButtonHeight13(card, w) : 0;
+            float bottom = content.yMax - 3 - (priceH > 0 ? priceH + 3 : 0);
+            var lines = BadgeLines114(copy, DynamicValue114(card));
+            var body = UiKit.Text(t, "ShortText11", copy.faceText, x, 0, w, 80, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center);
+            body.enableAutoSizing = false;
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.lineSpacing = -14;
+            body.text = WrapLines21(body, copy.faceText, w, 2) ?? copy.faceText;
+            float textH = Mathf.Ceil(body.GetPreferredValues(body.text, w, 0).y) + 2;
+            float minimum = lines.Length > 1 ? 64 : 72;
+            if (bottom - y - lines.Length * 34 - textH - 4 < minimum)
+            {
+                body.fontSize = 19.5f;
+                body.text = WrapLines21(body, copy.faceText, w, 2) ?? copy.faceText;
+                textH = Mathf.Ceil(body.GetPreferredValues(body.text, w, 0).y) + 2;
+            }
+            float art = Mathf.Min(w, shop ? 132 : 92, bottom - y - lines.Length * 34 - textH - 4);
+            // Caller sizes include debug and gallery repros. Separate the rows even when an atypical slot is short.
+            art = Mathf.Max(1, art);
+            float artY = y + Mathf.Max(0, (bottom - y - art - lines.Length * 34 - textH - 4) * .5f);
+            CardArt13(t, card, x + (w - art) * .5f, artY, art, false);
+            y = artY + art + 2;
+            for (int i = 0; i < lines.Length; ++i)
+            {
+                DrawBadge114(t, lines[i], new Rect(x, y, w, 34), card.valueWarning, i);
+                y += 34;
+            }
+            body.rectTransform.anchoredPosition = new Vector2(x, -(y + 2));
+            body.rectTransform.sizeDelta = new Vector2(w, textH);
+            if (priceH > 0) PriceButton13(t, card, x, content.yMax - 3 - priceH, w, priceH);
+        }
+
+        private void DrawCompact114(Transform t, CardFace13 card, Rect inner, string rarity, Color tint, string title, CardCopy114 copy)
+        {
+            var frame = (Image)t.GetComponent<Button>().targetGraphic;
+            float block = Mathf.Min(76, inner.height - 10);
+            var artBox = new Rect(inner.x + 3, inner.center.y - block * .5f, block, block);
+            var picture = RarityRing13(t, "RarityFrame13", artBox, tint);
+            CardArt13(t, card, picture.x + 1, picture.y + 1, Mathf.Min(picture.width, picture.height) - 2, true);
+            RarityGem13(t, rarity, tint, artBox.center.x, artBox.yMax, 16);
+            float x = artBox.xMax + 7, w = inner.xMax - x - 3, y = inner.y + 2;
+            float ordinal = card.ordinal > 0 ? 22 : 0, enchant = Enchanted13(card) ? 28 : 0;
+            if (ordinal > 0) OrdinalDisc13(t, card.ordinal, x, y + 3, 20);
+            if (enchant > 0) CardEnchant13(t, card, x + w - 24, y + 2, 22);
+            var name = FitLine13(t, "Name", title, x + ordinal, y, w - ordinal - enchant, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft, true, role: TextRole.CardName);
+            name.rectTransform.sizeDelta = new Vector2(w - ordinal - enchant, 30);
+            y += 31;
+            var lines = BadgeLines114(copy, DynamicValue114(card));
+            float row = Mathf.Min(34, (inner.yMax - y) / lines.Length);
+            for (int i = 0; i < lines.Length; ++i)
+            {
+                DrawBadge114(t, lines[i], new Rect(x, y, w, row), card.valueWarning, i);
+                y += row;
+            }
+            float h = inner.yMax - y;
+            if (h < 20) return;
+            var body = UiKit.Text(t, "ShortText11", copy.faceText, x, y, w, h, 19.5f, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
+            body.enableAutoSizing = false;
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.text = WrapLines21(body, copy.faceText, w, 2) ?? copy.faceText;
+            body.ForceMeshUpdate();
+            if (body.isTextOverflowing || body.isTextTruncated || body.GetPreferredValues(body.text, w, 0).y > h)
+                body.gameObject.SetActive(false);
+        }
+
+        private void DrawTile114(Transform t, CardFace13 card, Rect inner, string rarity, Color tint, string title)
+        {
+            var frame = (Image)t.GetComponent<Button>().targetGraphic;
+            float x = inner.x + 2, w = inner.width - 4;
+            var name = FitLine13(t, "Name", title, x, 0, w, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, card.namePx);
+            float textH = name.rectTransform.rect.height;
+            name.rectTransform.anchoredPosition = new Vector2(x, -(inner.yMax - textH - 1));
+            float top = inner.y + 2;
+            float block = Mathf.Min(w, inner.height - textH - 4);
+            string dynamicValue = DynamicValue114(card);
+            string shortValue = TileValue114(dynamicValue);
+            bool strip = !string.IsNullOrEmpty(shortValue);
+            float blockWidth = strip ? Mathf.Min(w, Mathf.Max(block, PreferredWidth11(shortValue, 19.5f) + 4)) : block;
+            var area = new Rect(x + (w - blockWidth) * .5f, top, blockWidth, block);
+            var picture = RarityRing13(t, "RarityFrame13", area, tint);
+            float art = Mathf.Min(picture.width - 2, picture.height - (strip ? 22 : 2));
+            CardArt13(t, card, picture.center.x - art * .5f, picture.y + 1, art, true);
+            RarityGem13(t, rarity, tint, area.center.x, area.y + 5, 14);
+            if (card.ordinal > 0) OrdinalDisc13(t, card.ordinal, x, top, 18);
+            if (Enchanted13(card)) CardEnchant13(t, card, x + w - 20, top, 20);
+            if (!strip) return;
+            float stripWidth = area.width;
+            float stripX = area.x, stripY = area.yMax - 22;
+            var ink = UiKit.Ink;
+            ink.a = .89f;
+            var band = UiKit.Box(t, "TileValue114", stripX, stripY, stripWidth, 22, ink);
+            var label = NoWrap11(UiKit.Text(t, "State", shortValue, stripX, stripY, stripWidth, 22, 19.5f, CueOn11(band, BadgeTint114(dynamicValue, card.valueWarning)), TextAlignmentOptions.Center));
+            label.fontStyle = FontStyles.Bold;
+            float available = stripWidth - 3;
+            if (GlyphBox11(label, out var bounds) && bounds.width > available && shortValue.Length > 1)
+            {
+                // TMP tracking uses hundredths of an em. Tighten by at most 6% per gap,
+                // then condense only the width of a long value. Keep the full text and ink height.
+                label.characterSpacing = -Mathf.Min(6, (bounds.width - available) * 100 / (label.fontSize * (shortValue.Length - 1)));
+                if (GlyphBox11(label, out bounds) && bounds.width > available)
+                    label.characterHorizontalScale = Mathf.Clamp(available / bounds.width, .82f, 1);
+            }
+        }
+
+        private string GrowthNote114(ControllerInstance item, bool held)
+        {
+            if (!ControllerRules.HasGrowth(item.definitionId) || item.state == null) return null;
+            long value = ControllerRules.GrowthValue(Config, item.definitionId, item.state, held && GrowthHalved111);
+            return "已成长 " + GrowthStep111(item.definitionId, value - Config.Controller(item.definitionId).parameters.growthStart);
+        }
+
+        private string HandNote114(ControllerInstance item)
+        {
+            if (!PlayPhase11) return null;
+            if (DisabledThisHand112(item.instanceId)) return HandDisabledHover112;
+            if (DisabledNow10(item.instanceId)) return "本关失效";
+            var preview = Session.PreviewScoreRange();
+            if (preview == null) return "锁定骰子后显示是否生效";
+            var source = ViewSources.FirstOrDefault(s => s.emitterId == item.instanceId);
+            if (source?.abilityId == null) return "不会生效，右边没有可复制的卡";
+            if (source.abilityId == "C115") return "本手不计分，关卡结算时改造骰面";
+            bool hits = preview.minimum.triggeredSourceIds.Contains(item.instanceId);
+            if (preview.isRandom && preview.randomOwnerIds.Contains(source.stateOwnerId)) return "本手会抽取倍率，提交时揭晓";
+            if (hits) return "预计生效";
+            switch (source.abilityId)
+            {
+                case "C02": return "不会生效，这次提交里有红骰";
+                case "C29": return "不会生效，选中的骰子没有组成顺子";
+                case "C137": return "不会生效，选中的骰子没有明星点数";
+                default: return "这手还没有满足触发条件";
+            }
+        }
+
+        private bool ShowCardHover114(Component anchor, string owner)
+        {
+            if (ViewState == null || ThemeId11 != GameTheme.DefaultId) return false;
+            var item = ViewState.controllers.FirstOrDefault(c => c.instanceId == owner);
+            bool held = item != null;
+            if (!held) item = ViewState.shop?.offers.FirstOrDefault(o => o.offerId == owner)?.controller;
+            if (item == null) return false;
+            var copy = SampleCard114(item.definitionId);
+            if (copy == null) return false;
+            var face = InstanceFace114(item, held);
+            const float width = 420, pad = 16;
+            art07TooltipOwner = owner;
+            var sheet = art07Tooltip = UiKit.Frame(overlay, "ContentTooltip", 0, 0, width, 1, UiKit.Paper, UiKit.Ink);
+            float y = 12;
+            void Row(string id, string text, float font = 19.5f, bool bold = false, float right = pad)
+            {
+                if (string.IsNullOrWhiteSpace(text)) return;
+                var label = UiKit.Text(sheet, id, text, pad, y, width - pad - right, 1, font, LabelOn11(sheet, UiKit.Ink));
+                label.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
+                y += FitHeight(label, 1) + 3;
+            }
+
+            if (Enchanted13(face)) CardEnchant13(sheet, face, width - 44, 13, 26);
+            Row("Name", NameOf(copy.id) + " · " + Art07Rarity(copy.id), 25, true, 50);
+            Row("State", string.Join("  ", BadgeLines114(copy, DynamicValue114(face))), 20, true);
+            Row("Growth114", GrowthNote114(item, held));
+            Row("Description", copy.effect, 20);
+            for (int i = 0; i < copy.tips.Length; ++i) Row("Tip114_" + i, copy.tips[i]);
+            if (held) Row("ThisHand114", HandNote114(item));
+            if (Enchanted13(face)) Row("Enchantment114", EnchantLabel(item.enchantmentId));
+            if (held && ViewState.phase == "Shop") Row("Sale114", "卖价 " + Session.GetControllerSalePrice(item.instanceId) + " 金币");
+            if (copy.more.Length > 0) Row("More", "点击看全部");
+            var corners = new Vector3[4];
+            ((RectTransform)anchor.transform).GetWorldCorners(corners);
+            var rightTop = ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null, corners[2]));
+            var leftTop = ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null, corners[1]));
+            float height = Mathf.Ceil(y + 9);
+            float x = rightTop.x + 12;
+            if (x + width > 1896) x = leftTop.x - width - 12;
+            sheet.anchoredPosition = new Vector2(Mathf.Clamp(x, 24, 1896 - width), -Mathf.Clamp(rightTop.y, 24, Mathf.Max(24, 1056 - height)));
+            sheet.sizeDelta = new Vector2(width, height);
+            UiKit.Component<Art07PanelMotion>(sheet.gameObject).Enter(.08f, .06f, true, reduced);
+            var group = sheet.GetComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            return true;
+        }
+
+        private bool CardDetails114(ControllerInstance item, ShopOffer offer, bool selling)
+        {
+            if (item == null) return false;
+            var copy = SampleCard114(item.definitionId);
+            if (copy == null) return false;
+            bool held = offer == null;
+            var face = InstanceFace114(item, held);
+            var panel = Art07Modal(NameOf(copy.id), 480, 180, 960, 720);
+            DrawCard13(panel, "DetailCard", 24, 108, 220, 348, face, CardSize13.Shop, null, false);
+            string scrollName = held ? "ControllerDetail" : "OfferDetail";
+            var list = PaperDetailScroll071(panel, scrollName, 276, 104, 654, 492);
+            float y = 0;
+            void Section(string id, string title, string text)
+            {
+                if (!string.IsNullOrWhiteSpace(text)) Art07DetailSection(list, id, title, text, ref y, 624, true);
+            }
+            Section("Skill", "效果", copy.effect);
+            Section("Rules114", "细则", string.Join("\n", copy.tips.Concat(copy.more)));
+            string current = held ? ControllerStateLabel(item, true) : Art07OfferState(item, forDetails: true);
+            if (held && item.definitionId == "C41")
+            {
+                var source = ViewSources.FirstOrDefault(s => s.emitterId == item.instanceId);
+                if (source?.abilityId == "C53")
+                {
+                    current += "\n" + Config.Controller("C53").details;
+                    var last = ViewState.lastSubmission?.snapshot?.resolvedRandomChoices?
+                        .FirstOrDefault(q => q.ownerInstanceId == source.stateOwnerId);
+                    if (last != null) current += "\n上一手抽到 " + PlayerNumberFormat.Times(last.units2, 2) + "（下一次重新抽）";
+                }
+            }
+            var growth = GrowthNote114(item, held);
+            if (growth != null) current = string.IsNullOrWhiteSpace(current) ? growth : current + "\n" + growth;
+            if (held && PlayPhase11) current = string.Join("\n", new[] { current, HandNote114(item) }.Where(v => !string.IsNullOrEmpty(v)));
+            Section("Current", "当前", current);
+            string enchant = EnchantLabel(item.enchantmentId);
+            if (held && (item.enchantmentId == "base10" || item.enchantmentId == "mult2"))
+            {
+                var source = ViewSources.FirstOrDefault(s => s.emitterId == item.instanceId);
+                if (source?.abilityId == null || !Config.Controller(source.abilityId).scoreEnchantEligible)
+                    enchant += "\n这张卡不参与计分，计分附魔不会触发。";
+            }
+            Section("Enchantment", "附魔", enchant);
+            if (held)
+            {
+                Section("Price", "交易", SaleText14(item) + "。卖掉后卡和附魔消失。改过的骰面保留。");
+                if (selling)
+                {
+                    UiKit.Button(panel, "SellController", "卖出", 24, 628, 912, 64, () => Art07ConfirmControllerSale(item));
+                    UiKit.Outline(panel, "SellOutline", 24, 628, 912, 64, UiKit.Red, 2);
+                }
+                else if (!CanReorderControllers)
+                    UiKit.Text(panel, "HeldRule", "卖卡请到商店，调序也可在选关页进行", 24, 628, 912, 64, 24, UiKit.Muted);
+            }
+            else
+            {
+                string error = PlayerShopReason16(Session.PurchaseError(offer.offerId), offer);
+                bool gift = !string.IsNullOrEmpty(offer.groupId);
+                string purchase = ControllerPurchaseText(offer);
+                if (gift) purchase = string.Join("\n", purchase.Split('\n').Where(line => !line.StartsWith("价格", StringComparison.Ordinal)));
+                Section("Price", "交易", purchase + (gift ? "\n免费领取" : "（你有 " + PlayerNumberFormat.Gold(ViewState.gold) + " 金币）") + (string.IsNullOrWhiteSpace(error) ? "" : "\n" + error));
+                string word = offer.sold ? gift ? "已领取" : "已购买" : gift ? "领取" : "确认购买";
+                UiKit.ActionButton(panel, "ConfirmPurchase", word, 24, 628, 912, 64, () => { CloseModal(); Send(new SessionCommand { kind = CommandKind.Buy, offerId = offer.offerId }); }, UiKit.Gold, error == null && !IsBusy);
+            }
+            list.sizeDelta = new Vector2(list.sizeDelta.x, y + 16);
+            return true;
+        }
+    }
+}

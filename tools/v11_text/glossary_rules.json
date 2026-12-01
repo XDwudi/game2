@@ -1,40 +1,50 @@
 {
-  "version": "0.2+D2+D4",
+  "version": "1.1.4",
   "sources": [
     "docs/proposals/2026-11-16-text-readability.md §2.1–§2.3",
-    "docs/specs/v11/DEV_PLAN.md §3 D2/D4、§4.1、§6 TX-02/TX-04"
+    "docs/specs/v11/DEV_PLAN.md §3 D2/D4、§4.1、§6 TX-02/TX-04",
+    "docs/specs/v114/UPDATE_PLAN.md §8.1、§8.5、§11.1"
   ],
   "configFields": {
     "controllers": [
       "displayName",
       "shortText",
-      "details"
+      "details",
+      "description",
+      "faceValue",
+      "faceText"
     ],
     "consumables": [
       "displayName",
       "shortText",
-      "details"
+      "details",
+      "description"
     ],
     "services": [
       "displayName",
       "shortText",
       "details",
-      "priceRule"
+      "priceRule",
+      "description"
     ],
     "diceUpgrades": [
       "displayName",
       "shortText",
-      "details"
+      "details",
+      "description"
     ],
     "bossModifiers": [
       "displayName",
       "shortText",
-      "details"
+      "details",
+      "description",
+      "hint"
     ],
     "lootKinds": [
       "displayName",
       "shortText",
-      "details"
+      "details",
+      "description"
     ],
     "redRewards": [
       "title"
@@ -53,7 +63,7 @@
       "riskTarget"
     ]
   },
-  "configFieldsRationale": "显式玩家展示字段；排除 description、ID、内部枚举和开发配置。服务 priceRule 与关卡目标分字符串也纳入。configVersion 仅允许在版本与构建页。",
+  "configFieldsRationale": "检查玩家界面字段、六类配置旧 description、卡面角标与短句、首领提示。搜索排除规则参数与内部 ID。服务 priceRule 与关卡目标分字符串也纳入。",
   "scopeNotes": [
     "只检查含 CJK 的 C# 字面量，跳过注释、字符、插值代码；不评估动态文本。",
     "规则只做词义上下文近似，TX-02 仍需实际界面复核。"
@@ -192,10 +202,10 @@
     {
       "id": "score-die",
       "category": "计分用语",
-      "regex": "点数贡献\\s*(?:[+＋]|为\\s*0)",
+      "regex": "点数贡献",
       "replacement": "每颗计分+N／不计分，仍算牌型",
-      "source": "docs/proposals/2026-11-16-text-readability.md §2.2",
-      "rationale": "检测禁用列的加分与封印措辞，不禁止贡献这个普通词。",
+      "source": "docs/proposals/2026-11-16-text-readability.md §2.2；docs/specs/v114/UPDATE_PLAN.md §11.1",
+      "rationale": "玩家面板统一写每颗计分，区分点数变化与加分。",
       "positive": "点数贡献 +10；点数贡献为 0。",
       "negative": "每颗计分+10；不计分，仍算牌型。"
     },
@@ -408,6 +418,36 @@
       "rationale": "检测异常类型与堆栈标签；动态 exception.Message 须实际界面验证。",
       "positive": "读取失败：IOException；StackTrace。",
       "negative": "读取失败，请重试。"
+    },
+    {
+      "id": "v114-internal",
+      "category": "开发信息",
+      "regex": "快照|来源实体",
+      "replacement": "按玩家操作说明确定时点或卡牌来源",
+      "source": "docs/specs/v114/UPDATE_PLAN.md §8.5、§11.1",
+      "rationale": "避免用实现层的状态与对象称呼讲解规则。",
+      "positive": "从同一快照检查来源实体。",
+      "negative": "一次选中全部目标。"
+    },
+    {
+      "id": "v114-score-factor",
+      "category": "计分用语",
+      "regex": "(?<!得分)(?<!牌型)(?<!红组)(?<!颜色)倍率\\s*[+＋]",
+      "replacement": "得分倍率+N／牌型倍率+N",
+      "source": "docs/specs/v114/UPDATE_PLAN.md §8.5、§11.1",
+      "rationale": "成长或加值须说明是哪一种倍率。",
+      "positive": "倍率 +0.1。",
+      "negative": "得分倍率+0.1，牌型倍率+2，红组倍率+1。"
+    },
+    {
+      "id": "v114-roll-action",
+      "category": "核心概念",
+      "regex": "掷骰\\s*[＋+]\\s*\\d|(?:每|再)投掷(?=\\s*[1-9一]次)|(?:点击|点|按)[“「]?投[”」](?!掷)",
+      "replacement": "掷骰／重掷／投掷次数+N",
+      "source": "docs/specs/v114/UPDATE_PLAN.md §8.5、§11.1",
+      "rationale": "把动作名称和可用的投掷次数分开。",
+      "positive": "每手掷骰 +1，每投掷1次。",
+      "negative": "掷骰开始这一手，投掷次数 +1。"
     }
   ]
 }

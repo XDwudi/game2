@@ -11,6 +11,7 @@ namespace DiceCraft
     // reports the face that looks at the player. Viewing never changes dice order, results or RNG.
     public sealed partial class GameApp
     {
+        private const string WeightMarkHint114="右下角的小三角：这一面更容易掷出";
         private static readonly Quaternion SheetRest073=Quaternion.Euler(20,25,15);
         private DieInstance sheetDie073;
         private string sheetKey073;
@@ -67,6 +68,7 @@ namespace DiceCraft
             // v1.1 (W09, text proposal 3): one decimal, the precision of the probability table.
             string chance=sheetUnits073!=null&&at>=0&&at<sheetUnits073.Length?"\n掷出概率 "+PlayerNumberFormat.Percent(sheetUnits073[at],10000):"";
             sheetFacing073.text="正对你的是第 "+(facing+1)+" 面\n"+FaceSummary07(face)+(sheetDie073.isGlass?" · 玻璃骰":"")+chance;
+            if(face.baseWeight>1 && ThemeId11==GameTheme.DefaultId) sheetFacing073.text+="\n"+WeightMarkHint114;
             var scroll=sheetFacing073.GetComponentInParent<UnityEngine.UI.ScrollRect>();
             float height=FitHeight(sheetFacing073,scroll.viewport.rect.height);
             scroll.content.sizeDelta=new Vector2(scroll.content.sizeDelta.x,height);
@@ -78,25 +80,33 @@ namespace DiceCraft
         /// </summary>
         private void DrawFaceChips073(Transform parent,DieInstance die,string currentFace,string selectedFace,Action<string> select,bool readOnly)
         {
-            UiKit.Text(parent,"FaceLegend",readOnly?"改造整颗骰子，不用选面":"点“面 N”把骰子转过来 · 白点＝本手朝上的面",848,112,600,40,18,UiKit.Muted);
-            for(int i=0;i<6;i++)
+            UiKit.Text(parent,"FaceLegend",readOnly?"改造整颗骰子，不用选面":"点骰面旋转查看 · 白点标出本手朝上的面",848,108,600,40,19.5f,UiKit.Muted);
+            void FaceClicked(string id)
             {
-                string id="F0"+(i+1);var face=die.faces.First(f=>f.faceId==id);bool chosen=id==selectedFace;
-                Action click=readOnly?(Action)null:select!=null?()=>select(id):()=>{TurnSheetToFace073(id);if(reduced||UiKit.ReducedMotion||instant07){table.ShowPreview(sheetDie073,sheetCenter073,sheetRotation073,2.15f);UpdateSheetFacing073();}};
-                var chip=UiKit.FlatButton(parent,"Face_"+id,"面 "+(i+1),848+i*101,160,92,64,click,!readOnly,chosen);
-                // Whole-die targeting keeps the same pooled button but leaves it inert.
-                chip.enabled=!readOnly;
-                if(face.isGold)UiKit.Box(chip.transform,"GoldRim",10,52,72,4,UiKit.Gold);
-                if(id==currentFace)
+                if(select!=null){select(id);return;}
+                TurnSheetToFace073(id);
+                if(reduced||UiKit.ReducedMotion||instant07)
                 {
-                    var dot=UiKit.Box(chip.transform,"CurrentFace",72,8,12,12,UiKit.Paper).GetComponent<UnityEngine.UI.Image>();
-                    dot.sprite=UiKit.Template("ui_pip_dot");dot.raycastTarget=false;
+                    table.ShowPreview(sheetDie073,sheetCenter073,sheetRotation073,2.15f);
+                    UpdateSheetFacing073();
                 }
-                if(chosen)UiKit.Ring(chip.transform,"SelectedH0",-5,-5,102,74,UiKit.Gold);
             }
-            float insetHeight=150;
-            UiKit.Inset(parent,"FacingInset073",848,230,600,insetHeight);
-            var content=UiKit.Scroll(parent,"FacingSummary073",864,234,576,insetHeight-8,insetHeight-8);
+            // Use the same actual face data, pip shapes, gold rims and texture captions as the shop.
+            var row=FaceStrip14(parent,die,876,154,64,UiKit.Muted,readOnly?null:(Action<string>)FaceClicked,selectedFace,"Face_",32);
+            if(!string.IsNullOrEmpty(currentFace))
+            {
+                var tile=row.Find("Face_"+currentFace);
+                if(tile!=null)
+                {
+                    var back=UiKit.Box(tile,"CurrentFaceBack",49,2,14,14,UiKit.Ink).GetComponent<UnityEngine.UI.Image>();
+                    back.sprite=UiKit.Template("ui_pip_dot");
+                    var dot=UiKit.Box(tile,"CurrentFace",52,5,8,8,UiKit.Paper).GetComponent<UnityEngine.UI.Image>();
+                    dot.sprite=back.sprite;
+                }
+            }
+            const float insetHeight=132;
+            UiKit.Inset(parent,"FacingInset073",848,248,600,insetHeight);
+            var content=UiKit.Scroll(parent,"FacingSummary073",864,252,576,insetHeight-8,insetHeight-8);
             sheetFacing073=UiKit.Text(content,"FacingFace073","",4,0,550,insetHeight-8,22,UiKit.TextColor);sheetFacing073.lineSpacing=6;
             sheetFacingShown073=-2;UpdateSheetFacing073();
             UiKit.Text(parent,"FacingHint073","相对的面：1 和 6、2 和 5、3 和 4",848,386,600,40,19.5f,UiKit.Muted);

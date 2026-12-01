@@ -333,8 +333,8 @@ namespace DiceCraft.Tests
 
         // ================================================================== U5: the roll toll
         /// <summary>U5: under 过路费, after the first roll, the roll button carries "−2 金" inside its face below its label (the
-        /// primary roll and the second-level one beside 提交), in every style at both text sizes; a paid roll says so; with less
-        /// gold than the toll the roll is off, the hint and the hover give the session's refusal and a click on it is refused
+        /// primary roll and the second-level one beside 提交), in every style at the supported text size; a paid roll says so; with less
+        /// gold than the toll the roll is off, the hint shows the quote or shortfall and the hover gives the session's refusal. A click is refused
         /// in the same words without changing the wallet.</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_V112_U5_TheTollIsOnTheRollButtonAndAShortWalletStopsIt()
         {
@@ -368,11 +368,18 @@ namespace DiceCraft.Tests
                     W11Apply(V112Scene("B12",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",2,true));yield return W11Settle();
                     Mark(scope+" secondary",true);
                     if(theme=="default"||theme=="swiss")yield return V112Shot("u5-toll-"+theme+"-"+font);
-                    // One gold: the roll is off and the hint says why.
+                    // With locked dice the hint shows the exact shortfall and names the available submit action.
+                    var shortLocked=V112Scene("B12",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",2,true);
+                    shortLocked.gold=1;W11Apply(shortLocked);yield return W11Settle();
+                    var submitHint=FindActive<TextMeshProUGUI>("ActionReason");
+                    string gap=PlayerNumberFormat.Gold(app.Session.NextRollToll-app.Session.State.gold);
+                    Assert.That(submitHint.text.Replace("\n",""),Is.EqualTo("重掷缺 "+gap+" 金币，提交计分"));
+                    V112Visible(submitHint,V112Inside(FindActive<RectTransform>("ActionReasonUnderlay")),scope+" short submit",failures);
+                    // One gold and no locked dice: the hint shows the quoted roll price and how to select dice.
                     var poor=V112Scene("B12",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,true);poor.gold=1;W11Apply(poor);yield return W11Settle();
                     Mark(scope+" short",false);
                     var hint=FindActive<TextMeshProUGUI>("ActionReason");
-                    if(!hint.text.Replace("\n","").StartsWith(refused,StringComparison.Ordinal))failures.Add(scope+": the hint reads '"+hint.text+"'");
+                    if(hint.text.Replace("\n","")!="重掷要 "+app.Session.NextRollToll+" 金币，选骰子并锁定")failures.Add(scope+": the hint reads '"+hint.text+"'");
                     V112Visible(hint,V112Inside(FindActive<RectTransform>("ActionReasonUnderlay")),scope+" hint",failures);
                 }
                 RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);

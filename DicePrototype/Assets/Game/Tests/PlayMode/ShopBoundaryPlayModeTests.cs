@@ -39,7 +39,7 @@ namespace DiceCraft.Tests
                     Assert.That(FindActive<RectTransform>("Product_straight").GetComponentsInChildren<TextMeshProUGUI>().Any(t => t.text.Contains("现在打不出")), Is.True, "The straight row says it cannot be played with a 4-slot bar.");
                     Click("Study");
                     Assert.That(HasActive("StudyBuystraight"), Is.True, "Self-study keeps the straight with the reduced bar.");
-                    Assert.That(FindActive<TextMeshProUGUI>("StudyNamestraight").text, Does.Contain("现在打不出"));
+                    Assert.That(FindActive<TextMeshProUGUI>("StudyBlockedstraight").text, Is.EqualTo("现在打不出"));
                     Click("CloseDialog");
                     string instance = app.Session.State.controllers.Single(c => c.contentId == "C09").instanceId;
                     long beforeSell = app.Session.State.gold;
@@ -48,7 +48,7 @@ namespace DiceCraft.Tests
                     Assert.That(app.Session.EffectiveCapacity, Is.EqualTo(5));
                     yield return OpenBoundaryOffer("straight"); Assert.That(Button("ConfirmPurchase").interactable, Is.True); Click("CloseDialog");
                     Assert.That(FindActive<RectTransform>("Product_straight").GetComponentsInChildren<TextMeshProUGUI>().Any(t => t.text.Contains("现在打不出")), Is.False, "With five slots again the hint leaves.");
-                    Click("Study"); Assert.That(HasActive("StudyBuystraight"), Is.True); Assert.That(FindActive<TextMeshProUGUI>("StudyNamestraight").text, Does.Not.Contain("现在打不出")); Click("CloseDialog");
+                    Click("Study"); Assert.That(HasActive("StudyBuystraight"), Is.True); Assert.That(HasActive("StudyBlockedstraight"), Is.False); Click("CloseDialog");
                     Assert.That(app.Session.State.shop.offers.Single(o => o.offerId == "C09").sold, Is.True, "Selling must not replenish the original offer.");
                     var beforeDiscount = app.Session.State;
                     yield return BuyBoundaryOffer("O02");
@@ -68,8 +68,8 @@ namespace DiceCraft.Tests
                 if (studyFirst)
                 {
                     Click("Study");
-                    Assert.That(Button("StudyBuypair").GetComponentInChildren<TextMeshProUGUI>().text, Is.EqualTo((basePrice + premium) + " 金币"));
-                    long gold = app.Session.State.gold; Click("StudyBuypair");
+                    Assert.That(FindActive<TextMeshProUGUI>("StudyPricepair").text, Is.EqualTo((basePrice + premium).ToString()));
+                    long gold = app.Session.State.gold; Click("StudyBuypair"); Click("StudyConfirm114");
                     Assert.That(app.Session.State.gold, Is.EqualTo(gold - basePrice - premium));
                     yield return OpenBoundaryOffer("pair");
                     // V1.1 (W14, UI_REWRITES Shop.cs:136): 价格：5 金币（你有 7）.
@@ -81,16 +81,16 @@ namespace DiceCraft.Tests
                 {
                     yield return BuyBoundaryOffer("pair");
                     Click("Study");
-                    Assert.That(FindActive<TextMeshProUGUI>("StudyNamepair").text, Does.Contain("Lv.1 → 2"));
-                    Assert.That(Button("StudyBuypair").GetComponentInChildren<TextMeshProUGUI>().text, Is.EqualTo((basePrice + increment + premium) + " 金币"));
-                    long gold = app.Session.State.gold; Click("StudyBuypair");
+                    Assert.That(FindActive<TextMeshProUGUI>("StudyLevelpair").text, Is.EqualTo("Lv.1 → Lv.2"));
+                    Assert.That(FindActive<TextMeshProUGUI>("StudyPricepair").text, Is.EqualTo((basePrice + increment + premium).ToString()));
+                    long gold = app.Session.State.gold; Click("StudyBuypair"); Click("StudyConfirm114");
                     Assert.That(app.Session.State.gold, Is.EqualTo(gold - basePrice - increment - premium));
                 }
                 Assert.That(app.Session.State.handLevels.Single(h => h.handId == "pair").level, Is.EqualTo(2));
                 Assert.That(app.Session.State.shop.selfStudyUsed, Is.EqualTo(1));
                 yield return WaitForIdle();
                 Assert.That(Button("Study").interactable, Is.True, "p0.8.0 allows two self-studies per shop.");
-                Click("Study"); long secondGold = app.Session.State.gold; Click("StudyBuypair");
+                Click("Study"); long secondGold = app.Session.State.gold; Click("StudyBuypair"); Click("StudyConfirm114");
                 Assert.That(app.Session.State.gold, Is.EqualTo(secondGold - basePrice - 2 * increment - premium));
                 Assert.That(app.Session.State.handLevels.Single(h => h.handId == "pair").level, Is.EqualTo(3));
                 Assert.That(app.Session.State.shop.selfStudyUsed, Is.EqualTo(2));

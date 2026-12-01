@@ -42,8 +42,8 @@ namespace DiceCraft
             tableObject.transform.SetParent(table.transform.parent, false);
             tableObject.transform.SetPositionAndRotation(table.transform.position, table.transform.rotation);
             dice = tableObject.AddComponent<DiceTable>();
-            dice.viewCamera = view; dice.bodyMesh = table.bodyMesh; dice.bodyMaterial = table.bodyMaterial; dice.faceMaterial = table.faceMaterial;
-            dice.glassMaterial = table.glassMaterial; dice.outlineMaterial = table.outlineMaterial; dice.styleMaterial = table.styleMaterial;
+            table.CopyDiceBindings114(dice);
+            dice.viewCamera = view;
             dice.designRoot = table.designRoot; dice.visualLayer = layer; dice.castShadows = false;
 
             var imageObject = new GameObject("UiDiceLayer" + suffix, typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));

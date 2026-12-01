@@ -14,31 +14,53 @@ namespace DiceCraft
             ShowMenuTray17(true);
             DrawMenuWordmark16(true);
             float[] cardX={164,374,602,824},cardY={484,450,460,490},angles={12,5,-5,-12};
+            var floor = MenuFloor114();
+            float cardW = 218, cardH = 280;
+            Vector2 rearCenter = Vector2.zero, front = Vector2.zero;
+            if (floor != null)
+            {
+                rearCenter = (floor.corners[0] + floor.corners[1]) * .5f;
+                front = (floor.corners[2] + floor.corners[3]) * .5f;
+                float mid = (rearCenter.x + front.x) * .5f + 22;
+                cardW = 200; cardH = 256;
+                cardX = new[] { mid - 238, mid - 111, mid + 111, mid + 238 };
+                cardY = new[] { rearCenter.y + 64, rearCenter.y + 58, rearCenter.y + 58, rearCenter.y + 64 };
+                angles = new[] { 9f, 3f, -3f, -9f };
+            }
             for(int i=0;i<4;i++)
             {
                 RectTransform card;
                 if(i==1||i==2)
                 {
-                    var face=new CardFace13{contentId=i==1?"C48":"C29"};
-                    var printed=DrawCard13(main,"MenuCardBack"+i,cardX[i],cardY[i],218,280,face,CardSize13.Table,null,false);
+                    var face=new CardFace13{contentId=i==1?"C48":"C29",menuCover=true};
+                    var printed=DrawCard13(main,"MenuCardBack"+i,cardX[i],cardY[i],cardW,cardH,face,CardSize13.Table,null,false);
                     card=(RectTransform)printed.transform;
                     foreach(var graphic in printed.GetComponentsInChildren<UnityEngine.UI.Graphic>())graphic.raycastTarget=false;
                 }
                 else
                 {
-                    card=UiKit.PaperFrame(main,"MenuCardBack"+i,cardX[i],cardY[i],218,280,UiKit.Paper);
+                    card=UiKit.PaperFrame(main,"MenuCardBack"+i,cardX[i],cardY[i],cardW,cardH,UiKit.Paper);
                     card.GetComponent<UnityEngine.UI.Image>().sprite=UiKit.Template("ui_card_controller");
-                    var back=UiKit.Box(card,"PrintedCardBack",4,4,210,272,Color.white).GetComponent<UnityEngine.UI.Image>();
+                    var back=UiKit.Box(card,"PrintedCardBack",4,4,cardW-8,cardH-8,Color.white).GetComponent<UnityEngine.UI.Image>();
                     back.sprite=UiKit.Template("ui_card_back");back.preserveAspect=true;
+                }
+                if (floor != null)
+                {
+                    card.pivot = new Vector2(.5f, .5f);
+                    card.anchoredPosition = new Vector2(cardX[i], -cardY[i]);
                 }
                 card.localRotation=Quaternion.Euler(0,0,angles[i]);
             }
             var centers=new[]{new Vector2(332,880),new Vector2(640,894),new Vector2(976,882)};
+            if (floor != null)
+                centers = new[] { front + new Vector2(-133,-88), front + new Vector2(21,-80), front + new Vector2(181,-92) };
             for(int i=0;i<3;i++)
             {
                 var die=DiceFactory.CreateStandard(Config,i+1);die.dieId="$menu"+i;
                 var face=die.faces.First(f=>f.permanentPip==i*2+1);
-                table.Display(die,new DieHandState{dieId=die.dieId,currentFaceId=face.faceId,currentPip=face.permanentPip,currentColor=face.baseColor,hasRolled=true,isLocked=true},centers[i],1.65f);
+                var shown = new DieHandState{dieId=die.dieId,currentFaceId=face.faceId,currentPip=face.permanentPip,currentColor=face.baseColor,hasRolled=true,isLocked=true};
+                if (floor != null) table.DisplayResting114(die, shown, centers[i], 1.05f, i == 0 ? 12 : i == 1 ? 38 : -20);
+                else table.Display(die, shown, centers[i], 1.65f);
             }
             var p=UiKit.PaperFrame(main,"MenuPanel",1216,76,616,928,UiKit.Paper);
             var heading=UiKit.Text(p,"MenuLabel","一桌新的可能",32,24,552,68,30,UiKit.Ink,TextAlignmentOptions.Center);

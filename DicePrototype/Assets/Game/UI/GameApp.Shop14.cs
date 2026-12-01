@@ -255,7 +255,12 @@ namespace DiceCraft
             }
             // 在售 4/6 between the title and the refresh button.
             float capX=titleRight+16;
-            FitLine13(shelf,"ShelfCapacity071","在售 "+offers.Count(o=>!o.sold)+"/"+capacity,capX,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,rx-capX-12),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
+            var onSale = offers.Where(o => !o.sold).ToArray();
+            bool needsSale = onSale.Length > 0 && onSale.All(o =>
+                ViewState.controllers.Count >= Config.maxControllerInstances ||
+                ControllerRules.OrdinaryUsed(ViewState.controllers.Concat(new[] { o.controller }).ToArray(), Config) > ViewState.controllerSlots);
+            string capacityHint = "在售 " + onSale.Length + "/" + capacity + (needsSale ? " · 先卖出一张再买" : "");
+            FitLine13(shelf,"ShelfCapacity071",capacityHint,capX,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,rx-capX-12),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
             int slots=Math.Max(offers.Length,capacity);
             float w=ShopCardWidth14,gap=(l.cards.width-2*ShopPad14-6*w)/5f,y=l.cards.y+ShopHead14;
             for(int i=0;i<slots;i++)
@@ -279,7 +284,7 @@ namespace DiceCraft
         private void ShopCard14(ShopOffer offer,float x,float y,float w,float h)
         {
             var c=offer.controller;string value=ShopCardValue14(c,out bool warning);
-            var face=new CardFace13{contentId=offer.contentId,enchantment=c?.enchantmentId??"none",value=value,valueWarning=warning,disabled=offer.sold,sold=offer.sold,
+            var face=new CardFace13{contentId=offer.contentId,instance=c,enchantment=c?.enchantmentId??"none",value=value,valueWarning=warning,disabled=offer.sold,sold=offer.sold,
                 price=Session.GetOfferNetPrice(offer),availability=offer.sold?null:ShopAvailability14(offer),buy=()=>Art07BuyOffer(offer),buttonName="Buy_"+offer.offerId};
             var card=DrawCard13(main,"Offer_"+offer.offerId,x,y,w,h,face,CardSize13.Shop,()=>{if(!IsBusy)InspectOffer(offer);},!IsBusy);
             Art07AttachTooltip(card,offer.offerId,NameOf(offer.contentId),PlayerRules11(offer.contentId),(EnchantLabel(c?.enchantmentId??"none")+"\n"+Art07OfferState(c,forDetails:true)).TrimEnd(),()=>InspectOffer(offer));
@@ -582,7 +587,7 @@ namespace DiceCraft
             var tiles=TileRow13(shown,(i,px)=>
             {
                 var owned=cards[i];
-                var face=new CardFace13{contentId=owned.definitionId,enchantment=owned.enchantmentId,ordinal=i+1,namePx=px};
+                var face=new CardFace13{contentId=owned.definitionId,instance=owned,enchantment=owned.enchantmentId,ordinal=i+1,namePx=px};
                 return DrawCard13(panel,"Controller_"+owned.instanceId,tileX+i*(BuildTileWidth14+4),tileY,BuildTileWidth14,tileH,face,CardSize13.Tile,()=>ShowController(owned,true),!IsBusy);
             });
             for(int i=0;i<shown;i++)

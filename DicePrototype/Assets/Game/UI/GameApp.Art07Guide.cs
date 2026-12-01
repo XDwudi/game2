@@ -230,7 +230,7 @@ namespace DiceCraft
                 else if(random&&PlayerPrefs.GetInt(RandomHintKey07,0)==0)boundaryTip07=RandomHintKey07;
                 else if(qualified&&PlayerPrefs.GetInt(QualifiedHintKey07,0)==0)boundaryTip07=QualifiedHintKey07;
             }
-            if(string.IsNullOrEmpty(boundaryTip07))return false;
+            if(string.IsNullOrEmpty(boundaryTip07) || main.Find("Clear")?.gameObject.activeSelf == true)return false;
             // v1.1 (W09): the card is named, not shown by its id C53.
             string body=boundaryTip07==ZeroRollHintKey07?"本手不能再掷了，但还能锁定、排序和提交。":boundaryTip07==RandomHintKey07?NameOf("C53")+"的倍率在提交时才抽取。":"已达标！可以继续提交，也可以按“结束本关”领奖励。";
             // Reuse the hint line. No paper card covers dice, score, or the action buttons.

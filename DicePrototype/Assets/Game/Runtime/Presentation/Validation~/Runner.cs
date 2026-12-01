@@ -18,7 +18,7 @@ namespace UnityEngine
 }
 internal static class Runner
 {
-    public static int Main()
+    public static int Main(string[] args)
     {
         var results = new List<object>(); int passed = 0, failed = 0;
         foreach (var type in Assembly.GetExecutingAssembly().GetTypes().Where(t => t.Namespace == "DiceCraft.Presentation.Tests" || t.FullName == "DiceCraft.Tests.HighScore073Tests"))
@@ -34,7 +34,8 @@ internal static class Runner
                 catch (Exception ex) { var e = ex is TargetInvocationException && ex.InnerException != null ? ex.InnerException : ex; failed++; results.Add(new { name = c.name, result = "Failed", error = e.ToString() }); Console.WriteLine("FAIL " + c.name + ": " + e.Message); }
             }
         }
-        string output = "DicePrototype/Assets/Game/Runtime/Presentation/Validation~/managed-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + ".json";
+        string output = args.Length > 0 ? args[0] : "DicePrototype/Assets/Game/Runtime/Presentation/Validation~/managed-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + ".json";
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
         File.WriteAllText(output, JsonSerializer.Serialize(new { runner = ".NET 10/NUnit reflection preflight, not Unity", utc = DateTime.UtcNow, passed, failed, results }, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine($"Total {passed + failed}, passed {passed}, failed {failed}; {output}"); return failed == 0 ? 0 : 1;
     }

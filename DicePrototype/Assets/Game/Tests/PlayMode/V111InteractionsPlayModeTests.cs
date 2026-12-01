@@ -140,15 +140,16 @@ namespace DiceCraft.Tests
             foreach(var option in options)
             {
                 // Every row shows the session's live price; a row that can be bought has its price button on.
-                Assert.That(W7bButtonText("CustomBuy"+option.upgradeId),Is.EqualTo(option.price+" 金币"),option.upgradeId);
-                Assert.That(Button("CustomBuy"+option.upgradeId).interactable,Is.EqualTo(option.error==null),option.upgradeId);
+                Assert.That(W7bText("CustomPrice"+option.upgradeId),Is.EqualTo(option.price.ToString()),option.upgradeId);
+                Click("CustomBuy"+option.upgradeId);
+                Assert.That(Button("CustomConfirm114").interactable,Is.EqualTo(option.error==null),option.upgradeId);
                 Assert.That(option.price,Is.EqualTo(app.Session.GetCustomDieUpgradePrice(option.upgradeId)));
             }
             yield return W7bShot("custom-upgrade-list");
             // First purchase: 骰子染红 on two faces of one die.
             var faces=app.Session.LegalUpgradeFaces("U03",id).Take(2).ToArray();Assert.That(faces.Length,Is.EqualTo(2),"The standard die has two faces that are not red.");
             long price=app.Session.GetCustomDieUpgradePrice("U03"),gold=app.Session.State.gold;
-            Click("CustomBuyU03");
+            Click("CustomBuyU03");Click("CustomConfirm114");
             Assert.That(app.FacePickCustom14,Is.True);Assert.That(app.FacePickStep14,Is.EqualTo("S1"));Assert.That(W7bText("FacePickCategory14"),Is.EqualTo("自选改造"));
             Click("Target_"+id);Click("Face_"+faces[0]);Click("AddFace14");Click("Face_"+faces[1]);
             CollectionAssert.AreEqual(faces.OrderBy(f=>f,StringComparer.Ordinal),app.FacePickFaces14);
@@ -162,7 +163,7 @@ namespace DiceCraft.Tests
             Assert.That(after.gold,Is.EqualTo(gold-price));Assert.That(after.shop.selfDieUpgradeUsed,Is.EqualTo(1));
             Assert.That(W7bButtonText("CustomUpgrade111"),Is.EqualTo("自选改造 · 还剩 1 次"),"The entry shows what is left after a purchase.");
             // Second purchase: a whole-die upgrade takes no face.
-            Click("CustomUpgrade111");Click("CustomBuyU05");
+            Click("CustomUpgrade111");Click("CustomBuyU05");Click("CustomConfirm114");
             Click("Target_"+id);Assert.That(app.FacePickStep14,Is.EqualTo("S3"));Assert.That(HasActive("AddFace14"),Is.False);
             Click("ConfirmPurchase");yield return WaitForIdle();app.SkipVisual();yield return WaitForIdle();
             Assert.That(app.Session.State.dice.Single(d=>d.dieId==id).isGlass,Is.True);Assert.That(app.Session.State.shop.selfDieUpgradeUsed,Is.EqualTo(2));
@@ -186,8 +187,9 @@ namespace DiceCraft.Tests
             foreach(var option in app.Session.CustomDieUpgradeOptions())
             {
                 Assert.That(option.error,Is.Not.Null,option.upgradeId);
-                Assert.That(Button("CustomBuy"+option.upgradeId).interactable,Is.False,option.upgradeId);
-                Assert.That(W7bText("CustomNote"+option.upgradeId),Is.EqualTo("现在不能买：还差 "+option.price+" 金币"),option.upgradeId);
+                Click("CustomBuy"+option.upgradeId);
+                Assert.That(Button("CustomConfirm114").interactable,Is.False,option.upgradeId);
+                Assert.That(W7bText("CustomNote"+option.upgradeId),Is.EqualTo("还差 "+option.price+" 金币"),option.upgradeId);
             }
             yield return W7bShot("custom-upgrade-list-no-gold");
         }
@@ -228,18 +230,21 @@ namespace DiceCraft.Tests
             ClickDie(locked[1]);
             Assert.That(app.UnlockPick111,Is.EqualTo(locked[1]));Assert.That(StateJson(),Is.EqualTo(before),"Selecting a locked die sends nothing.");
             Assert.That(HasActive("UnlockPick111_"+locked[1]),Is.True);
-            Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回 · "+keyName+"（剩 3 次）"));
-            Assert.That(Button("UnlockDie111").interactable,Is.True);Assert.That(HasActive("UnlockCancel111"),Is.True);
+            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 3"));
+            Assert.That(Button("Confirm").interactable,Is.True);Assert.That(HasActive("Clear"),Is.True);
             yield return W7bShot("unlock-by-key-ring");
-            Click("UnlockCancel111");Assert.That(app.UnlockPick111,Is.Null);Assert.That(HasActive("UnlockDie111"),Is.False);Assert.That(StateJson(),Is.EqualTo(before));
+            Click("Clear");Assert.That(app.UnlockPick111,Is.Null);Assert.That(W7bButtonText("Confirm"),Does.Not.StartWith("撤回"));Assert.That(StateJson(),Is.EqualTo(before));
             int rolls=app.Session.State.hand.rollsRemaining;
             for(int step=0;step<3;step++)
             {
                 // Take back the middle die first, then the first, then the last one.
                 string id=step==0?locked[1]:step==1?locked[0]:locked[2];int usesBefore=3-step;
                 var remaining=app.Session.State.hand.orderedLockedIds.Where(x=>x!=id).ToArray();
-                ClickDie(id);Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回 · "+keyName+"（剩 "+usesBefore+" 次）"));
-                Click("UnlockDie111");yield return WaitForIdle();yield return W11Settle();
+                ClickDie(id);Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 "+usesBefore));
+                var quote = app.Session.UnlockQuote(id);
+                Assert.That(quote.keyRingUses, Is.EqualTo(usesBefore));
+                Assert.That(W7bText("ActionReason"), Is.EqualTo("撤回" + GameApp.DieName11(id) + "（" + keyName + " " + usesBefore + "→" + (usesBefore - 1) + "）"));
+                Click("Confirm");yield return WaitForIdle();yield return W11Settle();
                 var s=app.Session.State;var receipt=W7bLastReceipt;
                 Assert.That(receipt.command.kind,Is.EqualTo(CommandKind.UnlockDie));Assert.That(receipt.command.targetDieId,Is.EqualTo(id));
                 CollectionAssert.AreEqual(new[]{"DieUnlocked","ItemUsed"},receipt.effects.Where(e=>e.kind=="DieUnlocked"||e.kind=="ItemUsed").Select(e=>e.kind),"The unlock is recorded first, then the use of the key ring.");
@@ -284,9 +289,10 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.UnlockQuote(locked[0]).sourceId,Is.EqualTo("C154"));
             Assert.That(CardSays("本手免费撤回可用"),Is.True,"The card shows that this hand's free unlock is still there.");
             ClickDie(locked[0]);
-            Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回 · "+cardName+"（本手免费）"),"The rules pick the source; the free unlock comes first.");
+            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · 免费"),"The rules pick the source; the free unlock comes first.");
+            Assert.That(W7bText("ActionReason"), Is.EqualTo("撤回" + GameApp.DieName11(locked[0]) + "（本手免费）"));
             yield return W7bShot("unlock-by-free-card");
-            Click("UnlockDie111");yield return WaitForIdle();yield return W11Settle();
+            Click("Confirm");yield return WaitForIdle();yield return W11Settle();
             var receipt=W7bLastReceipt;
             Assert.That(receipt.effects.Single(e=>e.kind=="DieUnlocked").sourceId,Is.EqualTo("C154"));
             Assert.That(receipt.effects.Any(e=>e.kind=="ItemUsed"),Is.False,"The free unlock uses no item.");
@@ -295,8 +301,8 @@ namespace DiceCraft.Tests
             Assert.That(app.LastTransactionSummary07,Does.Contain(cardName).And.Not.Contain("还剩"));
             // The next unlock of the same hand is the key ring's.
             ClickDie(locked[1]);
-            Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回 · "+keyName+"（剩 3 次）"));
-            Click("UnlockDie111");yield return WaitForIdle();
+            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 3"));
+            Click("Confirm");yield return WaitForIdle();
             Assert.That(W7bLastReceipt.effects.Single(e=>e.kind=="DieUnlocked").sourceId,Is.EqualTo("I13"));Assert.That(W7bKeyRing.usesRemaining,Is.EqualTo(2));
         }
 
@@ -313,7 +319,7 @@ namespace DiceCraft.Tests
             string before=StateJson();
             ClickDie(locked[0]);
             Assert.That(app.UnlockPick111,Is.EqualTo(locked[0]),"Holding a key ring, the locked die is selected and the reason is given.");
-            Assert.That(Button("UnlockDie111").interactable,Is.False);Assert.That(W7bButtonText("UnlockDie111"),Is.EqualTo("撤回"));
+            Assert.That(Button("Confirm").interactable,Is.False);Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回"));
             Assert.That(W7bText("ActionReason"),Does.StartWith("不能撤回"+GameApp.DieName11(locked[0])).And.Contain("徒手"));
             yield return W7bShot("unlock-blocked-bare-hands");
             var refused=app.Send(new SessionCommand{kind=CommandKind.UnlockDie,targetDieId=locked[0]});
@@ -323,18 +329,18 @@ namespace DiceCraft.Tests
             W11Apply(W7bUnlockScene(new[]{"C154"},2,true,noItems,8));yield return W11Settle();
             locked=app.Session.State.hand.orderedLockedIds.ToArray();
             ClickDie(locked[0]);
-            Assert.That(Button("UnlockDie111").interactable,Is.True);Assert.That(W7bButtonText("UnlockDie111"),Does.Contain("本手免费"));
-            Click("UnlockDie111");yield return WaitForIdle();
+            Assert.That(Button("Confirm").interactable,Is.True);Assert.That(W7bButtonText("Confirm"),Does.Contain("免费"));
+            Click("Confirm");yield return WaitForIdle();
             Assert.That(W7bLastReceipt.effects.Single(e=>e.kind=="DieUnlocked").sourceId,Is.EqualTo("C154"));
             // With the free unlock used and the key ring blocked, the reason says both.
             locked=app.Session.State.hand.orderedLockedIds.ToArray();ClickDie(locked[0]);
-            Assert.That(Button("UnlockDie111").interactable,Is.False);
+            Assert.That(Button("Confirm").interactable,Is.False);
             Assert.That(W7bText("ActionReason"),Does.Contain("徒手").And.Contain(app.Config.Controller("C154").displayName));
             // Without any source a click on a locked die opens its details, as before p1.1.1.
             W11Apply(W7bUnlockScene(new string[0],2,false));yield return W11Settle();
             locked=app.Session.State.hand.orderedLockedIds.ToArray();
             ClickDie(locked[0]);
-            Assert.That(app.UnlockPick111,Is.Null);Assert.That(HasActive("UnlockDie111"),Is.False);
+            Assert.That(app.UnlockPick111,Is.Null);Assert.That(W7bButtonText("Confirm"),Does.Not.StartWith("撤回"));
             Assert.That(HasActive("CloseDialog"),Is.True,"The die's details opened.");
             Click("CloseDialog");
         }
