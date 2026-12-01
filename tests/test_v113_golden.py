@@ -11,13 +11,28 @@ from fractions import Fraction
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from tools import v113_config
 from tools import v113_golden as golden
 
 
 class V113GoldenTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.cfg = golden.load(golden.CONFIG)
+        # Use the exact bytes the released scorer saw. Its recorded paths remain relative to the shipped project.
+        original_path = golden.rel(golden.CONFIG)
+        released = v113_config.render(v113_config.build()).encode("utf-8")
+        folder = Path(cls.enterClassContext(TemporaryDirectory()))
+        historical = folder / "P0Config.json"
+        historical.write_bytes(released)
+        expected = golden.load(golden.GOLDEN)["inputSha256"][original_path]
+        if golden.digest(historical) != expected:
+            raise ValueError("Reproduced V1.1.3 configuration differs from the released golden provenance")
+        rel = golden.rel
+        cls.enterClassContext(patch.object(golden, "CONFIG", historical))
+        cls.enterClassContext(patch.object(golden, "rel", lambda p: original_path if Path(p).resolve() == historical else rel(p)))
+        cls.cfg = golden.load(historical)
         cls.built = golden.build_all(cls.cfg)
         cls.cases = cls.built["cases"]
         cls.by_id = {c["id"]: c for c in cls.cases}

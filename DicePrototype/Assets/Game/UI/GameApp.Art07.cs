@@ -12,7 +12,7 @@ namespace DiceCraft
     // Presentation only. Coordinates refer to the design root shared by UI and DiceTable.
     public sealed partial class GameApp
     {
-        public const string ArtVersion="art1.1.3"; // v1.1.3: C157/C158 reuse C79/C78 art, U07 art removed
+        public const string ArtVersion="art1.1.4";
         private bool colorAssist07=true, instant07, shake07=true, grain07=true;
         private string draggedDie07;
         private RectTransform dieInsertion07;

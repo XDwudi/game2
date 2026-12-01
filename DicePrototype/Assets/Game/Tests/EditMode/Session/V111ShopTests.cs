@@ -961,7 +961,7 @@ namespace DiceCraft.Tests
         [Test] public void V111_ANewRunIsTheCurrentSchemaAndOlderSavesAreRefused()
         {
             // p1.1.3 RULES_DELTA 9: schema 10.
-            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(10)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.3")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(10));
+            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(10)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.4")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(10));
             AssertRejected(s, x => x.saveSchemaVersion = 9, "the p1.1.2 structure"); AssertRejected(s, x => x.saveSchemaVersion = 11, "a newer structure");
             AssertRejected(s, x => x.configVersion = "p1.1.2", "the p1.1.2 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 9; x.configVersion = "p1.1.2"; }, "a p1.1.2 save");
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);

@@ -1,5 +1,7 @@
 """Build the CP1 sample text or an offline p1.1.4 configuration from the reviewed tables.
 
+--cp1-config-out PATH writes the p1.1.4 CP1 configuration (N1 text only).
+--check-n1 PATH checks the candidate's version and its player-facing L5 details.
 --sample-out PATH writes the default-style sample catalog. --out PATH writes a full
 candidate for review. --diff-rules [PATH] prints each changed non-text path and
 returns failure if a gameplay field differs from the shipped p1.1.3 baseline.
@@ -33,6 +35,24 @@ def table_rows(text):
     for line in text.splitlines():
         if line.startswith("| ") and line.endswith(" |"):
             yield [field.strip() for field in line[1:-1].split("|")]
+
+
+def cp1_config(old):
+    # N1 is a confirmed factual correction. Keep the other p1.1.3 fields intact.
+    data = deepcopy(old)
+    data["configVersion"] = "p1.1.4"
+    loot = next(item for item in data["lootKinds"] if item["id"] == "L5")
+    entries = [row for row in table_rows((SPEC / "TEXT_CHANGES.md").read_text(encoding="utf-8"))
+               if row[0].partition(" ")[0] == "L5"]
+    if len(entries) != 1 or len(entries[0]) != 5 or entries[0][1] != loot["details"]:
+        raise ValueError("N1 must match the original L5 details and one reviewed editorial row")
+    visible = entries[0][2].split("<br>")
+    extra = entries[0][3].split("<br>")
+    if len(visible) != 3 or len(extra) != 2 or any(not paragraph for paragraph in visible + extra):
+        raise ValueError("N1 lacks a ranking, a tie rule, or the gilded-die exception")
+    # All three existing screens consume one paragraph. Keep each reviewed sentence intact.
+    loot["details"] = "。".join(visible + extra) + "。"
+    return data
 
 
 def card_texts(cfg):
@@ -108,17 +128,30 @@ def main():
     action.add_argument("--diff-rules", metavar="PATH", nargs="?", const=CONFIG, type=Path)
     action.add_argument("--sample-out", type=Path)
     action.add_argument("--out", type=Path)
+    action.add_argument("--cp1-config-out", type=Path)
+    action.add_argument("--check-n1", type=Path)
     args = parser.parse_args()
     old = baseline()
+    if args.check_n1:
+        actual = json.loads(args.check_n1.read_text(encoding="utf-8-sig"))
+        reviewed = cp1_config(old)
+        def l5_details(config):
+            return [loot.get("details") for loot in config.get("lootKinds", []) if loot.get("id") == "L5"]
+        if actual.get("configVersion") != reviewed["configVersion"] or l5_details(actual) != l5_details(reviewed):
+            print("Candidate version or L5 details differ from the reviewed p1.1.4 N1 wording")
+            return 1
+        return 0
     if args.diff_rules is not None:
         differences = list(rule_diff(old, json.loads(args.diff_rules.read_text(encoding="utf-8-sig"))))
         for path in differences:
             print(".".join(map(str, path)))
         return int(bool(differences))
+    if args.cp1_config_out:
+        args.cp1_config_out.write_bytes(v113_config.render(cp1_config(old)).encode("utf-8"))
+        return 0
     catalog = card_texts(old)
     if args.out:
-        data = deepcopy(old)
-        data["configVersion"] = "p1.1.4"
+        data = cp1_config(old)
         for card in data["controllers"]:
             face = catalog[card["id"]]
             card.update(faceValue=face["faceValue"], faceText=face["faceText"])

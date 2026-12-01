@@ -45,13 +45,13 @@ namespace DiceCraft.Tests
         {
             if (vectors != null) return vectors;
 #if UNITY_5_3_OR_NEWER
-            string path = Path.Combine(UnityEngine.Application.dataPath, "Game/Data/GoldenScoresV113.json");
+            string path = Path.Combine(UnityEngine.Application.dataPath, "Game/Data/GoldenScoresV114.json");
 #else
-            string path = Path.Combine(Directory.GetCurrentDirectory(), "DicePrototype/Assets/Game/Data/GoldenScoresV113.json");
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "DicePrototype/Assets/Game/Data/GoldenScoresV114.json");
 #endif
             var root = Obj(Json.Parse(File.ReadAllText(path)));
             // p1.1.3: the unlock vectors are carried unchanged into GoldenScoresV113.json (W4-16; the rule did not change).
-            if (Str(root, "schema") != "v113-golden-1") throw new InvalidOperationException("Not the p1.1.3 golden file: " + path);
+            if (Str(root, "schema") != "v113-golden-1") throw new InvalidOperationException("Unexpected golden schema: " + path);
             declared = (long)root["unlockCount"]; vectors = List(root["unlock"]); return vectors;
         }
         private static Dictionary<string, object> Vector(string id) => Vectors().Select(Obj).Single(v => Str(v, "id") == id);
