@@ -1,0 +1,110 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace DiceCraft.Tests
+{
+    public sealed partial class GameplayPlayModeTests
+    {
+        [Serializable] private sealed class FloorShape114 { public string theme; public Vector2[] corners; }
+        [Serializable] private sealed class FloorList114 { public FloorShape114[] trays; }
+
+        private static float Cross114(Vector2 a,Vector2 b,Vector2 p) =>
+            (b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
+
+        private static Vector2[] Hull114(IEnumerable<Vector2> vertices)
+        {
+            var ordered=vertices.Distinct().OrderBy(p=>p.x).ThenBy(p=>p.y).ToArray();
+            List<Vector2> Chain(IEnumerable<Vector2> input)
+            {
+                var chain=new List<Vector2>();
+                foreach(var point in input)
+                {
+                    while(chain.Count>=2 && Cross114(chain[chain.Count-2],chain[chain.Count-1],point)<=0)
+                        chain.RemoveAt(chain.Count-1);
+                    chain.Add(point);
+                }
+                chain.RemoveAt(chain.Count-1);return chain;
+            }
+            return Chain(ordered).Concat(Chain(ordered.Reverse())).ToArray();
+        }
+
+        private static float Gap114(Vector2[] a,Vector2[] b)
+        {
+            bool Separates(Vector2[] poly)
+            {
+                for(int i=0;i<poly.Length;i++)
+                {
+                    Vector2 edge=poly[(i+1)%poly.Length]-poly[i],axis=new Vector2(edge.y,-edge.x);
+                    float loA=a.Min(p=>Vector2.Dot(axis,p)),hiA=a.Max(p=>Vector2.Dot(axis,p));
+                    float loB=b.Min(p=>Vector2.Dot(axis,p)),hiB=b.Max(p=>Vector2.Dot(axis,p));
+                    if(loA>hiB || loB>hiA)return true;
+                }
+                return false;
+            }
+            if(!Separates(a)&&!Separates(b))return 0;
+            float FromTo(Vector2[] from,Vector2[] to)
+            {
+                float best=float.PositiveInfinity;
+                foreach(var p in from)for(int i=0;i<to.Length;i++)
+                {
+                    Vector2 start=to[i],edge=to[(i+1)%to.Length]-start;
+                    float t=Mathf.Clamp01(Vector2.Dot(p-start,edge)/edge.sqrMagnitude);
+                    best=Mathf.Min(best,Vector2.Distance(p,start+t*edge));
+                }
+                return best;
+            }
+            return Mathf.Min(FromTo(a,b),FromTo(b,a));
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_MENU01_DefaultRealDiceStayInsideTrayClearOfAllFourCards()
+        {
+            app.ApplyTheme11(GameTheme.DefaultId);
+            var floors=Resources.Load<TextAsset>("MenuArt17/floor");
+            Assert.That(floors,Is.Not.Null);
+            var floor=JsonUtility.FromJson<FloorList114>(floors.text).trays.Single(t=>t.theme==GameTheme.DefaultId).corners;
+            Assert.That(floor,Has.Length.EqualTo(4));
+            Vector2 Design(Vector2 screen)
+            {
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(app.table.designRoot,screen,null,out var local);
+                return new Vector2(local.x,-local.y);
+            }
+            foreach(bool saved in new[]{false,true})
+            {
+                if(saved)
+                {
+                    StartRun("114101");Click("Pause");Click("MainMenu");
+                }
+                yield return Art073Settle(.65f);
+                yield return DiceShot114(saved?"menu-saved":"menu-empty");
+                var cards=new Vector2[4][];
+                for(int i=0;i<4;i++)
+                {
+                    var c=FindActive<RectTransform>("MenuCardBack"+i);
+                    var corners=new Vector3[4];c.GetWorldCorners(corners);
+                    cards[i]=corners.Select(v=>Design(RectTransformUtility.WorldToScreenPoint(null,v))).ToArray();
+                }
+                Assert.That(Gap114(cards[1],cards[2]),Is.InRange(6f,10f),"Front card gap in design units.");
+                for(int i=0;i<3;i++)
+                {
+                    var pose=app.table.GetFaceOrientation("$menu"+i);
+                    var hull=Hull114(DieWorldVertices114(pose).Select(v=>Design(app.table.viewCamera.WorldToScreenPoint(v))));
+                    Assert.That(hull.Length,Is.GreaterThanOrEqualTo(3));
+                    float rim=float.PositiveInfinity;
+                    foreach(var p in hull)for(int j=0;j<4;j++)
+                    {
+                        Vector2 a=floor[j],b=floor[(j+1)%4];
+                        rim=Mathf.Min(rim,Cross114(a,b,p)/Vector2.Distance(a,b));
+                    }
+                    Assert.That(rim,Is.GreaterThanOrEqualTo(12f),"Actual mesh hull of menu die "+i+" inside annotated floor.");
+                    foreach(var card in cards)Assert.That(Gap114(hull,card),Is.GreaterThanOrEqualTo(12f),"Clear card-to-die gap, die "+i);
+                }
+            }
+        }
+    }
+}
