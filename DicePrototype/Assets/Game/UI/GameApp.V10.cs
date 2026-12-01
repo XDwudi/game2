@@ -437,7 +437,7 @@ namespace DiceCraft
                 new[]{"封印","被封印的骰子计 0 分，但仍算牌型、颜色、红组和位置。"},
                 new[]{"失效的卡牌","首领减益可以让一张卡牌本手失效：没有技能、附魔不触发，也不能被百变模仿复制；仍然占栏位，仍然计入控制欲和草根逆袭的张数。下一手重新抽。"},
                 new[]{"战利品与赠礼",$"首领关通关后先选战利品：按种类可以拿 1 到 3 件，也可以整组折现 {Config.lootGoldValue} 金币。杂货郎、铁匠铺每家商店各送一次三选一。"},
-                new[]{"骰面权重","每个骰面有权重，权重越高越容易掷出，上限 "+Config.maxFaceWeight+"。灌铅、配重和镀金可以提高权重。"},
+                new[]{"骰面权重","每个骰面有权重，权重越高越容易掷出，上限 "+Config.maxFaceWeight+"。灌铅、配重和镀金可以提高权重。"+(ThemeId11==GameTheme.DefaultId?"\n"+WeightMarkHint114:"")},
                 // p1.1.1: 抛光匠 left this group (it grows with the run's best hand now); 无心插柳 rewrites at settlement.
                 new[]{"骰面养成","点金手、表里同色、潜移默化、见五成群、二三其德、灌铅、养精蓄锐、移花接木在提交计分后永久改写骰面；拔苗助长、大事化小、无心插柳在每关结算时改写。"},
             };

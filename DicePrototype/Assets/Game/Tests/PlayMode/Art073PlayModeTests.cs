@@ -66,7 +66,7 @@ namespace DiceCraft.Tests
                 Assert.That(app.SheetFacingFace073,Is.EqualTo(face),"face button "+(face+1));
                 Assert.That(app.table.PreviewFacingFace073(),Is.EqualTo(face),"drawn pose "+(face+1));
                 Assert.That(FindActive<TextMeshProUGUI>("FacingFace073").text,Does.Contain("正对你的是第 "+(face+1)+" 面").And.Contain(dice[0].faces[face].permanentPip+" 点"));
-                Assert.That(FindActive<Transform>("Face_F0"+(face+1)).Find("SelectedH0").gameObject.activeSelf,Is.True);
+                Assert.That(FindActive<Transform>("Face_F0"+(face+1)).Find("Selected14").gameObject.activeSelf,Is.True);
             }
             // Dragging turns it and keeps the pose; a point on the facing face picks that face.
             Quaternion before=app.SheetRotation073;var rotate=FindActive<DiePointer>("RotatePreview");
