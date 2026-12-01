@@ -98,6 +98,7 @@ namespace DiceCraft
             var r=UiKit.Box(parent,name,x,y,w,h,tint,raycast);var image=r.GetComponent<Image>();
             image.sprite=UiKit.Template(template);image.type=image.sprite!=null?Image.Type.Sliced:Image.Type.Simple;image.fillCenter=true;
             image.pixelsPerUnitMultiplier=1;
+            PixelFrame114.Attach(image);
             return r;
         }
         /// <summary>A one-line label centred inside a tab's drawn frame; the tab grows downward as far as the text size needs

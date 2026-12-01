@@ -191,6 +191,8 @@ namespace DiceCraft
             var face=Box(r,"Face",0,0,w,h-7,enabled?(primary?Gold:Paper):PanelLight);
             var faceImage=face.GetComponent<UnityEngine.UI.Image>();faceImage.sprite=Template("ui_button_bevel");faceImage.type=UnityEngine.UI.Image.Type.Sliced;
             Box(r,"Lip",14,5,w-28,1,enabled?new Color(1,1,1,.35f):Color.clear);
+            PixelFrame114.Attach(step.GetComponent<Image>());
+            PixelFrame114.Attach(faceImage);
             var b = Component<PageButton15>(r.gameObject);b.onClick.RemoveAllListeners();b.targetGraphic=image;
             b.targetGraphic=face.GetComponent<UnityEngine.UI.Image>();
             var cs = b.colors; cs.normalColor = Color.white; cs.highlightedColor = new Color(1.08f,1.08f,1.08f); cs.pressedColor = new Color(.84f,.88f,.88f); cs.disabledColor = Color.white; b.colors = cs;
@@ -203,6 +205,7 @@ namespace DiceCraft
         public static void CardSurface(UnityEngine.UI.Button button,bool compact)
         {
             var image=button.targetGraphic as UnityEngine.UI.Image;if(image==null)return;
+            PixelFrame114.Attach(image);
             image.sprite=Template(compact?"ui_card_controller_compact":"ui_card_controller");image.type=UnityEngine.UI.Image.Type.Sliced;image.color=Color.white;
             var root=(RectTransform)button.transform;
             image.rectTransform.anchoredPosition=Vector2.zero;image.rectTransform.sizeDelta=root.sizeDelta;
@@ -230,6 +233,7 @@ namespace DiceCraft
         {
             var r=Box(p,name,x,y,w,h,Color.white,raycast);var image=r.GetComponent<UnityEngine.UI.Image>();
             image.sprite=Template("ui_paper_panel");image.type=UnityEngine.UI.Image.Type.Sliced;image.fillCenter=true;
+            PixelFrame114.Attach(image);
             if(edge.HasValue&&edge.Value!=Ink)Outline(r,"SemanticEdge",5,5,w-10,h-10,edge.Value,2);
             return r;
         }
