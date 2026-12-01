@@ -10,7 +10,16 @@ from PIL import Image, ImageDraw, ImageStat
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "DicePrototype/Assets/Resources/MenuArt17"
 ORIGIN = (90, 424)
+DESIGN_SIZE = (1060, 552)  # Art07Felt's menu-tray UV rectangle
 STYLES = {"default", "comic", "deco", "glass", "sancai", "swiss"}
+
+
+def physical_corners(image_size, corners):
+    width, height = image_size
+    if width * DESIGN_SIZE[1] != height * DESIGN_SIZE[0]:
+        raise ValueError("Installed artwork must match the design aspect ratio")
+    density = width / DESIGN_SIZE[0]
+    return [((p["x"] - ORIGIN[0]) * density, (p["y"] - ORIGIN[1]) * density) for p in corners]
 
 
 def check_floor(image, points):
@@ -48,12 +57,13 @@ def main():
         png = args.art / (theme + ".png")
         with Image.open(png) as source:
             image = source.convert("RGBA")
-        corners = [(p["x"] - ORIGIN[0], p["y"] - ORIGIN[1]) for p in row["corners"]]
         try:
+            corners = physical_corners(image.size, row["corners"])
             result = check_floor(image, corners)
         except ValueError as exc:
             raise ValueError(f"{theme}: {exc}") from exc
-        checks.append({"theme": theme, "pngSha256": hashlib.sha256(png.read_bytes()).hexdigest(), **result})
+        checks.append({"theme": theme, "pngSha256": hashlib.sha256(png.read_bytes()).hexdigest(),
+                       "imageSize": image.size, "physicalCorners": corners, **result})
         if args.overlay:
             args.overlay.mkdir(exist_ok=True, parents=True)
             ImageDraw.Draw(image).line(corners + corners[:1], fill="lime", width=2)

@@ -54,8 +54,10 @@ class MenuJobTests(unittest.TestCase):
                 self.assertEqual(installed["sourceSha256"], record["output"]["sha256"])
                 self.assertEqual(installed["asset"], target.relative_to(ROOT).as_posix())
                 self.assertEqual(artgen.sha256_file(target), installed["sha256"])
+                frame = (1325, 690) if theme == "default" else (1060, 552)
+                self.assertEqual(tuple(installed["frame"]), frame)
                 with Image.open(target) as picture:
-                    self.assertEqual((picture.size,picture.mode), ((1060,552),"RGBA"))
+                    self.assertEqual((picture.size,picture.mode), (frame,"RGBA"))
                 settings = target.with_suffix(".png.meta").read_text(encoding="utf8").splitlines()
                 self.assertEqual(settings[2:],reference[2:])
                 sources.add(installed["sourceSha256"])

@@ -2,13 +2,20 @@ import unittest
 
 from PIL import Image
 
-from tools.art_v114.menu_floor import check_floor
+from tools.art_v114.menu_floor import check_floor, physical_corners
 
 
 class MenuTrayFloorTests(unittest.TestCase):
     def setUp(self):
         self.art = Image.new("RGBA", (10, 10), (80, 50, 30, 255))
         self.corners = [(1, 1), (8, 1), (8, 8), (1, 8)]
+
+    def test_density_maps_the_same_design_floor_to_native_pixels(self):
+        corners = [{"x": 314, "y": 526}, {"x": 1030, "y": 892}]
+        self.assertEqual(physical_corners((1060, 552), corners), [(224, 102), (940, 468)])
+        self.assertEqual(physical_corners((1325, 690), corners), [(280, 127.5), (1175, 585)])
+        with self.assertRaisesRegex(ValueError, "aspect ratio"):
+            physical_corners((1325, 691), corners)
 
     def test_all_floor_pixels_are_checked(self):
         self.assertEqual(check_floor(self.art, self.corners)["coveredPixels"], 64)
