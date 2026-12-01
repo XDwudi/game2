@@ -85,7 +85,7 @@ namespace DiceCraft
         private void StagePreview()=>StagePreview10();
         private void DrawControllers07()
         {
-float x=368,y=24;
+            float x=368,y=24;
             int count=ViewState.controllers.Count;bool mini=count>5;int shown=count>10?9:count;
             float cw=mini?208:Spacious071&&count<=4?228:198,ch=mini?104:Spacious071&&count<=4?304:264,gap=24,rowGap=16;
             // p0.9.0: empty places follow the run's ordinary slots (5 to 7); the single large row holds at most five.
@@ -271,7 +271,7 @@ float x=368,y=24;
                 {
                     var branch=snapshot.Clone();branch.resolvedRandomChoices=new[]{new RandomMultiplierChoice{ownerInstanceId=owner,units2=q}};
                     var evaluated=ScoreCalculator.Preview(branch,Config);var exact=evaluated.minimum;
-                    float rowHeight=Math.Max(80,80);
+                    float rowHeight=80;
                     UiKit.Text(list,"RandomFactor"+index,PlayerNumberFormat.Times(q,2),0,y,240,rowHeight-8,26,UiKit.Paper);
                     var score=UiKit.Text(list,"RandomScore"+index,CompactScore(exact.score),256,y,656,rowHeight-8,26,UiKit.Gold);score.overflowMode=TextOverflowModes.Ellipsis;
                     UiKit.Button(list,"RandomBranch"+index,"查看明细",944,y,240,64,()=>ShowBreakdown(branch,exact));

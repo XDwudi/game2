@@ -192,7 +192,8 @@ namespace DiceCraft
         private void GalleryRowsAndTiles14(Transform root,RectTransform backdrop,float top)
         {
             var l=S14;var items=Config.consumables.Select(c=>c.id).ToArray();var services=Config.services.Select(s=>s.id).ToArray();
-            GoodsGrid14(l,9,out _,out _,out float rowH,out float colW);            float diceH=DiceRowHeight14(l),x0=(1920-(2*colW+448+2*24))*.5f;
+            GoodsGrid14(l,9,out _,out _,out float rowH,out float colW);
+            float diceH=DiceRowHeight14(l),x0=(1920-(2*colW+448+2*24))*.5f;
             var level=ViewState.handLevels.First(h=>h.handId=="pair").level;var pair=Config.Hand("pair");
             var rows=new List<CardFace13>
             {

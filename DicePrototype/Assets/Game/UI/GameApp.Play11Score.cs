@@ -59,7 +59,8 @@ namespace DiceCraft
         private void ScorePanel()
         {
             var s=ViewState;if(s?.hand==null||main==null)return;
-            var l=L11;            var row=UiKit.Rect(main,"ScorePanel",l.chips.x,l.chips.y,l.chips.width,l.chips.height);
+            var l=L11;
+            var row=UiKit.Rect(main,"ScorePanel",l.chips.x,l.chips.y,l.chips.width,l.chips.height);
             ScoreBreakdown b=null;ScorePreview preview=null;string caption;string total=null;Formula11Mode mode;
             bool recovered=RecoveredPresentationResultVisible07,stable=StablePresentationResultVisible07;
             stableSourceMarks07=0;
@@ -331,7 +332,8 @@ namespace DiceCraft
         private void PresentScoreBeat11(PresentationBeat beat)
         {
             if(receipt07==null||!receipt07.IsSubmission)return;
-            var layer=Score11Layer();            if(beat.Phase==PresentationPhase.DiceContributions||beat.Phase==PresentationPhase.FinalScore&&beat.IsAggregate&&presentationPlayer07.Sequence.Options.Speed==PresentationSpeed.Instant)
+            var layer=Score11Layer();
+            if(beat.Phase==PresentationPhase.DiceContributions||beat.Phase==PresentationPhase.FinalScore&&beat.IsAggregate&&presentationPlayer07.Sequence.Options.Speed==PresentationSpeed.Instant)
             {
                 var sealedDice=lastPresentationAfter07?.lastSubmission?.breakdown?.sealedDice;var order=lastPresentationBefore07?.hand?.orderedLockedIds;
                 int n=0;
@@ -362,7 +364,7 @@ namespace DiceCraft
             if(cardBadges11.ContainsKey(emitterId)||!controllerRects.TryGetValue(emitterId,out var card)||card==null||!card.gameObject.activeInHierarchy)return;
             if(!TryCardBounds07(emitterId,out var bounds))return;
             string text=CardContribution11(emitterId);if(string.IsNullOrEmpty(text))return;
-float w=Mathf.Clamp(PreferredWidth11(text,20)+22,58,Mathf.Max(58,bounds.width-8)),h=32;
+            float w=Mathf.Clamp(PreferredWidth11(text,20)+22,58,Mathf.Max(58,bounds.width-8)),h=32;
             var badge=Surface11(layer,"CardBadge11_"+emitterId,bounds.xMax-w-4,bounds.yMin+2,w,h,"ui_chip_formula",UiKit.Reward);
             // Pinned at its top-right corner: the pop grows it into the card, never past the card's edge.
             badge.pivot=new Vector2(1,1);badge.anchoredPosition=new Vector2(bounds.xMax-4,-(bounds.yMin+2));
@@ -417,7 +419,8 @@ float w=Mathf.Clamp(PreferredWidth11(text,20)+22,58,Mathf.Max(58,bounds.width-8)
         }
         private void TopGain11(Transform layer)
         {
-            if(topScoreFrame11==null||receipt07==null)return;            var corners=new Vector3[4];topScoreFrame11.GetWorldCorners(corners);var a=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[1]));var b=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
+            if(topScoreFrame11==null||receipt07==null)return;
+            var corners=new Vector3[4];topScoreFrame11.GetWorldCorners(corners);var a=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[1]));var b=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
             string text="+"+CompactScore(receipt07.ScoreDecimal);float w=Mathf.Clamp(PreferredWidth11(text,24)+28,90,260);
             var gain=Surface11(layer,"TopGain11",b.x+12,a.y+8,w,44,"ui_chip_formula",UiKit.Reward);
             var box=ChipText11(gain);

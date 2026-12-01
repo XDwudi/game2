@@ -269,7 +269,7 @@ namespace DiceCraft
             icon.sprite=UiKit.Template("ui_icon_arrow");icon.preserveAspect=true;
             if(note!=null)
             {
-                var caption=UiKit.Text(b.transform,"LootEnterNote15",note,8,top+mainH-0,r.width-16,r.height-mainH-10,
+                var caption=UiKit.Text(b.transform,"LootEnterNote15",note,8,top+mainH,r.width-16,r.height-mainH-10,
                     19.5f,LabelOn11(face),TextAlignmentOptions.Center);NoWrap11(caption);
                 if(GlyphBox11(caption,out var ink))
                 {

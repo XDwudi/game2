@@ -68,7 +68,6 @@ namespace DiceCraft
         public static Func<string,Sprite> ThemeTemplate;
         /// <summary>v0.72 frame edge weight in reference units (matches the 2x-density ink line of the HD surfaces).</summary>
         public const float EdgeUnit=2f;
-        public static float FontScale=1f;
         public static bool ReducedMotion;
         public static Action<string> Feedback;
         private static Sprite[] templates;
@@ -179,7 +178,7 @@ namespace DiceCraft
         {
             var r = Rent(p,name,"Text",x,y,w,h); var t = Component<TextMeshProUGUI>(r.gameObject);
             t.font = Font; t.fontStyle = FontStyles.Normal; t.fontWeight = FontWeight.Regular;
-            t.text = value; t.fontSize = size*FontScale; t.color = color ?? TextColor; t.alignment = align;
+            t.text = value; t.fontSize = size; t.color = color ?? TextColor; t.alignment = align;
             t.margin = Vector4.zero;
             t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.Normal; t.overflowMode = TextOverflowModes.Overflow; return t;
         }

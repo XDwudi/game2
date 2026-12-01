@@ -346,7 +346,8 @@ namespace DiceCraft
         /// the chosen face) with its six faces, the change and the price, and the buttons.</summary>
         private void FacePickPanel14(ShopLayout14 l)
         {
-            var offer=FacePickOffer14;var pick=facePick14;if(offer==null)return;            bool newDie=offer.category=="new_die";
+            var offer=FacePickOffer14;var pick=facePick14;if(offer==null)return;
+            bool newDie=offer.category=="new_die";
             var panel=Section14(main,"FacePick14","FacePickTitle14",newDie?"替换骰子":NameOf(offer.contentId),l.dice,out float titleRight);
             var strip=panel.Find("HeaderStrip") as RectTransform;
             string category=pick.custom?"自选改造":newDie?"新骰子":offer.category=="service"?"服务":"骰面改造";float categorySize=Body11(18),catW=ShopLabelWidth14(category,categorySize);
@@ -365,7 +366,7 @@ namespace DiceCraft
             }
             string step=FacePickStep14;
             bool wantAdd=step=="S3"&&!pick.whole&&pick.faces.Count<pick.maxFaces;
-            string addFace=null;float addX=x,addY=0;
+            string addFace=null;float addY=0;
             if(step=="S1")
             {
                 // v1.1.3 (RULES_DELTA 4): a new die names itself; the die chosen below leaves for it.
@@ -424,7 +425,7 @@ namespace DiceCraft
                     Line("FacePickPrice14",!string.IsNullOrEmpty(offer.groupId)?"免费":"价格 "+cost+"（你有 "+PlayerNumberFormat.Gold(ViewState.gold)+"）",20,muted,false);
                     // v1.1.1 (W7b, RULES_DELTA 7.1): an upgrade that takes two faces offers the second one here, for the
                     // same price. It is a second-level button of its own row, above the foot row.
-                    if(wantAdd){addFace=string.IsNullOrEmpty(offer.groupId)?"再选一个面（价格不变）":"再选一个面";{addX=x;addY=y;y+=60+6;}}
+                    if(wantAdd){addFace=string.IsNullOrEmpty(offer.groupId)?"再选一个面（价格不变）":"再选一个面";addY=y;y+=66;}
                 }
             }
             // Buttons along the foot of the panel, right to left: 确认购买 ⦿N, 换一面 / 换一颗, 取消 (second-level: the screen's one
@@ -459,7 +460,7 @@ namespace DiceCraft
             if(addFace!=null)
             {
                 float addW=Mathf.Min(w,ShopLabelWidth14(addFace,20)+32);
-                ShopButton14(panel,"AddFace14",addFace,addX,addY,addW,60,FacePickAddFace14,!IsBusy);
+                ShopButton14(panel,"AddFace14",addFace,x,addY,addW,60,FacePickAddFace14,!IsBusy);
             }
         }
         /// <summary>A die of 我的骰子 that can be chosen (S1–S3): a hit area named Target_&lt;die&gt; over its cell, ringed in

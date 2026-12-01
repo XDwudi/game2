@@ -41,14 +41,11 @@ namespace DiceCraft.Tests
                             stageIndex: family == "final" ? 23 : 2, modifier: modifier);
                         W11Apply(scene);
                         Assert.That(app.Session.State.stage.modifierId, Is.EqualTo(modifier));
-                        foreach (int percent in new[] {100})
-                        {
-                            RefreshLayout11();
-                            AssertEmblemDrawn25(theme, family, modifier, "BossEmblem11", percent == 100 ? 72 : 60);
-                            AssertBossReadoutVisible10(modifier);
-                            AssertEmblemLabels25("BossModifierName", "BossModifierText", "BossLoot11");
-                            observations++;
-                        }
+                        RefreshLayout11();
+                        AssertEmblemDrawn25(theme, family, modifier, "BossEmblem11", 72);
+                        AssertBossReadoutVisible10(modifier);
+                        AssertEmblemLabels25("BossModifierName", "BossModifierText", "BossLoot11");
+                        observations++;
                     }
                 }
                 // Submit a real final hand and continue its receipt before checking the winning screen.
@@ -57,13 +54,10 @@ namespace DiceCraft.Tests
                 foreach (string theme in themes)
                 {
                     app.ApplyTheme11(theme);
-                    foreach (int percent in new[] {100})
-                    {
-                        RefreshLayout11();
-                        AssertEmblemDrawn25(theme, "final", "B38", "BossEmblem15", 176);
-                        AssertEmblemLabels25("EndMessage");
-                        observations++;
-                    }
+                    RefreshLayout11();
+                    AssertEmblemDrawn25(theme, "final", "B38", "BossEmblem15", 176);
+                    AssertEmblemLabels25("EndMessage");
+                    observations++;
                 }
                 // The shop shows the *next* boss. The settlement uses the boss just defeated.
                 var shop = ShopAfterStage10(1);
@@ -72,14 +66,11 @@ namespace DiceCraft.Tests
                 foreach (string theme in themes)
                 {
                     app.ApplyTheme11(theme);
-                    foreach (int percent in new[] {100})
-                    {
-                        RefreshLayout11();
-                        AssertEmblemDrawn25(theme, "economy", "B12", "BossMark14", 22);
-                        Assert.That(Text10("NextStage14"), Does.Contain("首领"));
-                        AssertEmblemLabels25("NextStage14");
-                        observations++;
-                    }
+                    RefreshLayout11();
+                    AssertEmblemDrawn25(theme, "economy", "B12", "BossMark14", 22);
+                    Assert.That(Text10("NextStage14"), Does.Contain("首领"));
+                    AssertEmblemLabels25("NextStage14");
+                    observations++;
                 }
                 yield return LoadBoundaryFixture(BeforeBossLoot15("L1"));
                 ResumeBoundaryFixture();
@@ -88,16 +79,13 @@ namespace DiceCraft.Tests
                 foreach (string theme in themes)
                 {
                     app.ApplyTheme11(theme);
-                    foreach (int percent in new[] {100})
-                    {
-                        RefreshLayout11();
-                        AssertEmblemDrawn25(theme, "target", "B11", "BossEmblem15", 176);
-                        Assert.That(Text10("BossName15"), Is.EqualTo(app.Config.Modifier("B11").displayName));
-                        AssertEmblemLabels25("BossName15");
-                        observations++;
-                    }
+                    RefreshLayout11();
+                    AssertEmblemDrawn25(theme, "target", "B11", "BossEmblem15", 176);
+                    Assert.That(Text10("BossName15"), Is.EqualTo(app.Config.Modifier("B11").displayName));
+                    AssertEmblemLabels25("BossName15");
+                    observations++;
                 }
-                Assert.That(observations, Is.EqualTo(120));
+                Assert.That(observations, Is.EqualTo(60), "Six themes, seven play-screen families, win, shop and settlement.");
                 Assert.That(logs, Is.Empty, string.Join("\n", logs));
                 TestContext.WriteLine($"{IdentityHead20X()} Unity {Application.unityVersion} {Screen.width}x{Screen.height} "
                     + $"{observations} live emblems; no default substitution, procedural placeholder or missing frame");

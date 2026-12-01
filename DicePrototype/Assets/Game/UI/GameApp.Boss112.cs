@@ -220,7 +220,7 @@ namespace DiceCraft
         /// </summary>
         private void PoolDieTags112(string id,Vector2 center,float halfH,float cellW,bool selected,int order,string flip)
         {
-var l=L11;
+            var l=L11;
             float tagH=32,size=Body11(17),flipW=0;
             string pending="已选 "+(order+1);
             var flipChip=flip==null?null:TagChip112("PipFlipTag112_"+id,flip,tagH,size,UiKit.Boss,cellW-8,out flipW);

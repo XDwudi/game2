@@ -130,9 +130,8 @@ namespace DiceCraft.Tests
                 RefreshLayout11();app.ApplyTheme11(priorTheme);GameApp.CleanCapture11=priorClean;
                 File.WriteAllLines(Path.Combine(dir,"measurements.txt"),report.Concat(failures.Select(s=>"FAIL "+s)));
             }
-            // p1.1.3: nine per-face upgrades x S1-S3 + two whole-die goods x S1, S3 = 31 states and one illegal target, at each
-            // text size (was 70 with U07; TEST_CHANGES T-UI-18).
-            Assert.That(captured,Is.EqualTo(64),"31 reachable states and one illegal target, at each text size");
+            // Nine per-face upgrades x three steps, two whole-die goods x two steps, and one illegal target.
+            Assert.That(captured,Is.EqualTo(32),"31 reachable states and one illegal target at the supported size");
             Assert.That(failures,Is.Empty,string.Join("\n",failures.Take(30)));
         }
 

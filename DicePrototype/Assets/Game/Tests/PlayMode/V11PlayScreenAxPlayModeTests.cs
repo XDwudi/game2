@@ -751,7 +751,7 @@ namespace DiceCraft.Tests
                 var r=V06ScreenRect((RectTransform)die.transform);Assert.That(r.width>=39.99f&&r.height>=39.99f,Is.True,scope+": "+die.name);
             }
         }
-        [UnityTest] public IEnumerator PLAY_V11_W11_NewTextsAreDrawnCompleteAndReadableAtThreeTextSizes()
+        [UnityTest] public IEnumerator PLAY_V11_W11_NewTextsAreDrawnCompleteAndReadableAtStandardSize()
         {
             StartRun("71103");
             foreach(int font in new[]{100})

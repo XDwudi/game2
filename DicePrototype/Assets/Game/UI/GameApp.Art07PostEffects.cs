@@ -84,7 +84,7 @@ namespace DiceCraft
                 var a=before.faces[current];var b=after.faces[current];
                 string pip=a.permanentPip==b.permanentPip?b.permanentPip.ToString():a.permanentPip+"→"+b.permanentPip;
                 string color=a.baseColor==b.baseColor?ColorText07(b.baseColor):ColorText07(a.baseColor)+"→"+ColorText07(b.baseColor);
-label.text=changed?("永久\n"+pip+"\n"+color):("永久\n"+pip+"\n未变");
+                label.text=changed?"永久\n"+pip+"\n"+color:"永久\n"+pip+"\n未变";
                 label.color=b.baseColor=="red"?UiKit.Red:UiKit.Blue;
                 label.alignment=TextAlignmentOptions.TopLeft;label.lineSpacing=-20;
                 label.textWrappingMode=TextWrappingModes.NoWrap;label.overflowMode=TextOverflowModes.Ellipsis;

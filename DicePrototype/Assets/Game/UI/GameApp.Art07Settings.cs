@@ -147,7 +147,7 @@ namespace DiceCraft
                 {
                     string action=BindingActions07[i];int index=i;
                     UiKit.Text(list,"KeyLabel"+action,BindingNames07[index],12,y,420,64,24,panelMuted);
-                    UiKit.Button(list,"Bind"+action,rebindingAction07==action?"等待按键…":Art07BindingLabel(action),460,y+0,724,64,()=>{rebindingAction07=action;settingsNotice07="按 Esc 取消改键。";ShowSettings07();});y+=76;
+                    UiKit.Button(list,"Bind"+action,rebindingAction07==action?"等待按键…":Art07BindingLabel(action),460,y,724,64,()=>{rebindingAction07=action;settingsNotice07="按 Esc 取消改键。";ShowSettings07();});y+=76;
                 }
                 UiKit.Text(list,"ReservedKeys","Esc 关闭窗口；数字键 1–0 用来选骰子，不能改。",12,y,1172,84,22,panelMuted);y+=104;
                 UiKit.Button(list,"ResetKeys","恢复默认快捷键",460,y,724,64,()=>{for(int i=0;i<BindingActions07.Length;i++)PlayerPrefs.DeleteKey("art07.key."+BindingActions07[i]);bindings07.Clear();EnsureBindings07();settingsNotice07="已恢复默认快捷键。";ShowSettings07();});y+=96;
@@ -162,12 +162,12 @@ namespace DiceCraft
         private void SettingsChoice07(Transform parent,string id,string label,string current,float y,Action change)
         {
             UiKit.Text(parent,id+"Label",label,12,y,420,64,26,SettingsInk16(parent,UiKit.TextColor));
-            UiKit.Button(parent,id,current+"  >",460,y+0,724,68,change);
+            UiKit.Button(parent,id,current+"  >",460,y,724,68,change);
         }
         private void Volume07(Transform p,string id,string label,float value,float y,Action<float> changed)
         {
             UiKit.Text(p,id+"Label",label,12,y,420,64,28,SettingsInk16(p,UiKit.TextColor));
-            float x=460,sy=y+0,width=524;
+            float x=460,sy=y,width=524;
             var root=UiKit.Box(p,id+"Slider",x,sy,width,64,Color.clear,true);
             UiKit.Box(root,"Track",0,28,width,8,UiKit.PanelLight);
             var fillArea=UiKit.Rect(root,"FillArea",16,28,width-32,8);

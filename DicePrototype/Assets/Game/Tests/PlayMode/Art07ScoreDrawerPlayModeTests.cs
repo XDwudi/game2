@@ -90,7 +90,8 @@ namespace DiceCraft.Tests
                 ?"被封印：计 0":"这颗骰子计 "+score.pipContributions[i]+" 分";
         private IEnumerator DrawerWalk07(string id,SubmissionSnapshot snapshot,ScoreBreakdown score)
         {
-            var dialog=FindActive<RectTransform>("Dialog");            Assert.That(dialog.GetComponent<Art07ScoreDrawerMotion>().IsPlaying,Is.False);
+            var dialog=FindActive<RectTransform>("Dialog");
+            Assert.That(dialog.GetComponent<Art07ScoreDrawerMotion>().IsPlaying,Is.False);
             Vector2 expectedPosition=new Vector2(496,-400);
             TestContext.WriteLine("Settled drawer anchor: "+dialog.anchoredPosition.x.ToString("R")+", "+dialog.anchoredPosition.y.ToString("R"));
             Assert.That(Vector2.Distance(dialog.anchoredPosition,expectedPosition),Is.LessThanOrEqualTo(.001f),"RectTransform float placement precision; less than 0.001 design pixel.");

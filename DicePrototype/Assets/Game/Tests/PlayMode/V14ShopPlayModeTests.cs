@@ -158,7 +158,8 @@ namespace DiceCraft.Tests
         /// button (下一关) and no price button in that colour. SH-06: every button and die at least 40 px at 720p (60 units).</summary>
         private void W14CheckLayout(string scope,List<string> failures)
         {
-            Canvas.ForceUpdateCanvases();var main=W14Main;            Rect screen=new Rect(0,0,1920,1080);
+            Canvas.ForceUpdateCanvases();var main=W14Main;
+            Rect screen=new Rect(0,0,1920,1080);
             foreach(var pair in W14Expected(false))
             {
                 var r=main.Find(pair.Key) as RectTransform;

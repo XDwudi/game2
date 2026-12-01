@@ -26,7 +26,7 @@ namespace DiceCraft
         {
             get
             {
-float cardH=ShopCardHeight14,tileH=104,caption=28,ownedHead=ShopHead14,leave=96;
+                float cardH=ShopCardHeight14,tileH=104,caption=28,ownedHead=ShopHead14,leave=96;
                 float avail=ShopBottom14-ShopTop14-2*ShopGap14;
                 float cards=ShopHead14+cardH+ShopFoot14,build=4+caption+2+tileH+ShopFoot14,goods=avail-cards-build;
                 float owned=ownedHead+2*104+6+ShopFoot14,dice=avail-owned-leave,y=ShopTop14;
@@ -333,7 +333,7 @@ float cardH=ShopCardHeight14,tileH=104,caption=28,ownedHead=ShopHead14,leave=96;
         /// <summary>Three columns and up to three rows of goods per page.</summary>
         private void GoodsGrid14(ShopLayout14 l,int count,out int rows,out int perPage,out float rowH,out float colW)
         {
-perPage=9;
+            perPage=9;
             rows=Mathf.Clamp(Mathf.CeilToInt(count/3f),1,3);
             float area=l.goods.height-ShopHead14-ShopFoot14;
             rowH=Mathf.Floor(Mathf.Min(150,(area-(rows-1)*ShopRowGap14)/rows));
@@ -680,7 +680,8 @@ perPage=9;
         }
         private void ShopLeave14(ShopLayout14 l)
         {
-            bool pending=Session.IsLootPending,enabled=!IsBusy&&!Session.HasPendingSave&&!pending;            OpenPicks14(out int loot,out int gifts);
+            bool pending=Session.IsLootPending,enabled=!IsBusy&&!Session.HasPendingSave&&!pending;
+            OpenPicks14(out int loot,out int gifts);
             string note=pending?"先领取首领战利品":loot>0&&gifts>0?"还有 "+(loot+gifts)+" 件战利品和赠礼未领，离开后作废":loot>0?"还有 "+loot+" 件战利品未领，离开后作废":gifts>0?"还有 "+gifts+" 件赠礼未领，离开后作废":null;
             var leave=UiKit.ActionButton(main,"LeaveShop","下一关",l.leave.x,l.leave.y,l.leave.width,l.leave.height,()=>{CloseModal();CancelFacePick14();Send(new SessionCommand{kind=CommandKind.LeaveShop});},UiKit.Primary,enabled);
             var face=(Image)leave.targetGraphic;float faceH=l.leave.height-7;

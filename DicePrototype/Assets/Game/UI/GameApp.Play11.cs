@@ -26,7 +26,7 @@ namespace DiceCraft
         {
             get
             {
-float info=300;
+                float info=300;
                 return new Layout11
                 {
                     top=new Rect(16,12,1888,72),cards=new Rect(32,96,1448,244),stage=StageCardArea11,
@@ -435,7 +435,8 @@ float info=300;
         // ---------------------------------------------------------------- dice tray (Tray11)
         private void DrawTray11()
         {
-            var s=ViewState;var h=s.hand;var l=L11;            var tray=Surface11(main,"Tray11",l.tray.x,l.tray.y,l.tray.width,l.tray.height,"ui_dice_tray",Color.Lerp(UiKit.Panel,UiKit.PanelLight,.55f));
+            var s=ViewState;var h=s.hand;var l=L11;
+            var tray=Surface11(main,"Tray11",l.tray.x,l.tray.y,l.tray.width,l.tray.height,"ui_dice_tray",Color.Lerp(UiKit.Panel,UiKit.PanelLight,.55f));
             // Accent line just inside the rim: the stage kind speaks here (PLAY_LAYOUT 4).
             if(BossActive11)
             {
@@ -550,7 +551,8 @@ float info=300;
         // ---------------------------------------------------------------- hand resources (Resources11)
         private void DrawResources11()
         {
-            var s=ViewState;var l=L11;            var panel=Surface11(main,"Resources11",l.resources.x,l.resources.y,l.resources.width,l.resources.height,"ui_panel_hud",Color.white);
+            var s=ViewState;var l=L11;
+            var panel=Surface11(main,"Resources11",l.resources.x,l.resources.y,l.resources.width,l.resources.height,"ui_panel_hud",Color.white);
             var budget=IsPresenting07&&beat07?.Phase==DiceCraft.Presentation.PresentationPhase.TargetState&&lastPresentationAfter07?.hand!=null&&lastPresentationAfter07.hand.handId!=lastPresentationBefore07?.hand?.handId?lastPresentationAfter07:s;
             float x=l.resources.x+14,w=l.resources.width-28;
             for(int i=0;i<2;i++)
@@ -619,7 +621,8 @@ float info=300;
         // ---------------------------------------------------------------- submission tray (Submit11)
         private void DrawSubmit11()
         {
-            var s=ViewState;var h=s.hand;var l=L11;            var info=Surface11(main,"SubmitInfo11",l.info.x,l.info.y,l.info.width,l.info.height,"ui_panel_hud",Color.white);
+            var s=ViewState;var h=s.hand;var l=L11;
+            var info=Surface11(main,"SubmitInfo11",l.info.x,l.info.y,l.info.width,l.info.height,"ui_panel_hud",Color.white);
             float ix=l.info.x+16,iw=l.info.width-32,y=l.info.y+10;
             var title=NoWrap11(UiKit.Text(main,"SlotsTitle",$"提交栏 {h.orderedLockedIds.Count} / {s.stage.capacity}",ix,y,iw,36,24,LabelOn11(info,UiKit.TextColor),TextAlignmentOptions.MidlineLeft));
             y+=38;
@@ -754,7 +757,8 @@ float info=300;
             // While a hand scores the panel follows the receipt: the gap counts down as the total rolls in (TickScore11) and
             // it shows the committed stage as soon as the rolling total reaches the target (never "离目标还差 0").
             var s=SettleState11();
-            var l=L11;            var panel=Surface11(main,"Settle11",l.settle.x,l.settle.y,l.settle.width,l.settle.height,"ui_panel_hud",Color.white);
+            var l=L11;
+            var panel=Surface11(main,"Settle11",l.settle.x,l.settle.y,l.settle.width,l.settle.height,"ui_panel_hud",Color.white);
             float x=l.settle.x+16,w=l.settle.width-32,y=l.settle.y+12;
             // Redrawn between beats without a full rebuild: the other variant's labels must go.
             foreach(string other in s.stage.qualified?new[]{"GoalGapLabel11","GoalGap11","GoalReward11"}:new[]{"Qualified","QualifiedReward0","QualifiedReward1","QualifiedReward2","QualifiedContinueIncome"})

@@ -59,7 +59,7 @@ namespace DiceCraft
             float width=list.sizeDelta.x-24,y=6;
             void Line(string id,string body,string amount=null)
             {
-                float moneyW=amount==null?0:Mathf.Max(96,48);
+                float moneyW=amount==null?0:96;
                 var label=UiKit.Text(list,id,body,12,y,width-moneyW,44,21,ink,TextAlignmentOptions.MidlineLeft);
                 float height=FitHeight(label,44);
                 if(amount!=null)
