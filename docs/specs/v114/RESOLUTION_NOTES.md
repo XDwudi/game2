@@ -86,8 +86,8 @@ Unity 6000.6.7f1 的固定 GameView 为 1280 × 720。RES01–06 在 17.534 秒�
 
 源素材核验明细（含完整 SHA-256）可从[核验 JSON](../../../artifacts/cache/v114/res-work/asset-audit.json)查看。分辨率的运行状态与窗口化证据以 [CP1 审阅页](../../../artifacts/cache/v114/review/index.html)和对应 NUnit 记录为准。
 
-## W10 改前 720p 与测量修正
+## 同一对象的字形和边缘复测
 
-默认风格 p1.1.3 在 Unity 6000.6.7f1 的 1280 × 720 GameView 已取得 15 页改前画面。15 张原图及逐页记录位于 `artifacts/cache/v114/resolution/before/w10-smoke/1280x720/`，对应 NUnit 为 `evidence/v114/unity/nunit-20261201-193419.xml`。旧探针的 704 次 TMP 观测中有 244 次行墨迹低于 13 px；九个边线报告里六个为 5 px，三个为未找到可计分的边线。此前的采样不能区分前景文字、背景表面及相邻的另一条墨线，原始记录继续保留。
+原样本的 9 条边缘偏差中，6 条为 5 px，3 条未找到可计分的边线。逐页原件位于 `artifacts/cache/v114/resolution/before/w10-smoke/1280x720/`。旧探针无法分离前景文字、背景表面及相邻墨线。
 
 新文字探针按真实字形与遮挡关系留存控制图差异、字体和可见像素，边线探针保留每条扫描线的亮度、隐藏目标后的对照和有效区间。原 720p 归属复核、截图位置和 CSV 见 `artifacts/cache/v114/glyph-attribution/`；RES05 的 1,009 次图片观测（967 次缩小告警、0 次放大告警）及源资产映射见 `artifacts/cache/v114/res05-smoke/REPORT.md`。S04、S07 的运行判例与改后截图均待串行窗口复跑，当前离线编译证据见 `artifacts/cache/v114/integration-compile/attribution-99e7562d/checks.json`。

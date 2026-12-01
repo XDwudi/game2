@@ -2748,6 +2748,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03df3be5dd313b4438ec629b55f59ba8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DiceCraft.Runtime::DiceCraft.DiceTable
+  printedAppearance114:
+    mesh: {fileID: -5532764219946649504, guid: 55777b17f6a2f484d8612256663ca02a, type: 3}
+    ceramic: {fileID: 2100000, guid: 956e1ccf02347a644beb74ffddeb9fc6, type: 2}
+    glass: {fileID: 2100000, guid: 10f515d6e97548b419b0d380fa165a0e, type: 2}
+    enamel: {fileID: 2100000, guid: 69fc579a7d5558e43a2388838f81972d, type: 2}
+    contour: {fileID: 2100000, guid: 3a0b19bc7ad0cc24cbd0f7e13a997249, type: 2}
+    finish: {fileID: 0}
   viewCamera: {fileID: 73739859}
   bodyMesh: {fileID: -5532764219946649504, guid: db703d0544a55a34d80512b3ae8ad469, type: 3}
   bodyMaterial: {fileID: 2100000, guid: 1884789ec458eb84fbf2e39f19d9cdc9, type: 2}
