@@ -71,7 +71,9 @@ namespace DiceCraft
             if (pip == 6) { Pip(-.22f,0); Pip(.22f,0); }
             for (int i=0;i<weightMarks;i++)
             {
-                float x=.335f-i*.045f;
+                // FaceToCamera073 turns the outward +Z normal toward the viewer. In that pose
+                // face-local -X projects right; keep the strip below the lowest pip rim.
+                float x=-.335f+i*.045f;
                 int a=Vertex(x-.019f,-.346f,.002f,UiKit.Ink,Vector3.forward);
                 int b=Vertex(x+.019f,-.346f,.002f,UiKit.Ink,Vector3.forward);
                 int c=Vertex(x,-.311f,.002f,UiKit.Ink,Vector3.forward);

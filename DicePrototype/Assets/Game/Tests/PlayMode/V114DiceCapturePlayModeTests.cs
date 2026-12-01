@@ -19,6 +19,8 @@ namespace DiceCraft.Tests
             public string file, sha256, crop, phase;
             public int sequence,activeWorld,activeUi,weight,marks=-1;
             public float minBodyY, feltY;
+            public Vector2 weightFaceScreenCenter;
+            public Vector2[] weightMarkScreenCenters;
         }
         [Serializable] private sealed class DiceCaptureList114
         {
@@ -30,6 +32,83 @@ namespace DiceCraft.Tests
         private static string HashBytes114(byte[] bytes)
         {
             using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();
+        }
+
+        // An engraved mark is one isolated, all-ink triangle. Pip wells share vertices between
+        // triangles. Identify by topology before looking at coordinates so mirrored marks fail here.
+        private static Vector2[] ProjectWeightMarks114(Camera camera, Transform face, int weight, out Vector2 center)
+        {
+            Assert.That(face.GetComponent<MeshRenderer>().enabled, Is.True, face.name + " visible face");
+            var mesh = face.GetComponent<MeshFilter>().sharedMesh;
+            var vertices = mesh.vertices; var normals = mesh.normals; var colors = mesh.colors;
+            var indices = mesh.triangles;
+            var uses = new int[vertices.Length];
+            foreach (int index in indices) ++uses[index];
+            center = camera.WorldToScreenPoint(face.position);
+            var marks = new List<Vector2>();
+            for (int t = 0; t < indices.Length; t += 3)
+            {
+                int a = indices[t], b = indices[t+1], c = indices[t+2];
+                if (uses[a] != 1 || uses[b] != 1 || uses[c] != 1 ||
+                    Vector4.Distance(colors[a], UiKit.Ink) >= .002f ||
+                    Vector4.Distance(colors[b], UiKit.Ink) >= .002f ||
+                    Vector4.Distance(colors[c], UiKit.Ink) >= .002f) continue;
+                Assert.That(Vector3.Cross(vertices[b]-vertices[a], vertices[c]-vertices[a]).z,
+                    Is.GreaterThan(0f), face.name + " outward mark winding");
+                foreach (int index in new[]{a,b,c})
+                {
+                    Assert.That(Vector3.Dot(normals[index], Vector3.forward), Is.GreaterThan(.999f), face.name);
+                    // The lowest possible pip centre is -0.22, and its outer lip radius is 0.083.
+                    Assert.That(vertices[index].y, Is.LessThan(-.22f-.083f), face.name + " outside pip protection");
+                    Vector3 p = camera.WorldToScreenPoint(face.TransformPoint(vertices[index]));
+                    Assert.That(p.z, Is.GreaterThan(0f), face.name);
+                    Assert.That(p.x, Is.GreaterThan(center.x), face.name + " right of physical face centre");
+                    Assert.That(p.y, Is.LessThan(center.y), face.name + " below physical face centre");
+                }
+                Vector3 middle = (vertices[a]+vertices[b]+vertices[c])/3;
+                marks.Add(camera.WorldToScreenPoint(face.TransformPoint(middle)));
+            }
+            Assert.That(marks.Count, Is.EqualTo(Math.Min(4,weight-1)), face.name + " weight " + weight);
+            return marks.ToArray();
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_D05_WeightMarksProjectLowerRightOnEverySelectedFace()
+        {
+            var fixture = NewBoundaryFixture("v114-weight-mark-directions");
+            var dice = fixture.dice.OrderBy(d => d.createdSerial).Take(5).ToArray();
+            Assert.That(dice.Length, Is.EqualTo(5));
+            for (int n = 0; n < dice.Length; ++n)
+            for (int f = 0; f < 6; ++f)
+            {
+                var face = dice[n].faces[f];
+                face.permanentPip = f+1; face.baseWeight = n+1; face.isGold = (n+f)%2 == 0;
+            }
+            yield return LoadBoundaryFixture(fixture);
+            ResumeBoundaryFixture(); Click("StartStage"); Click("ViewDice");
+            bool motion = UiKit.ReducedMotion;
+            try
+            {
+                UiKit.ReducedMotion = true;
+                yield return Art073Settle();
+                for (int n = 0; n < dice.Length; ++n)
+                {
+                    Click("Target_" + dice[n].dieId);
+                    foreach (var physical in dice[n].faces)
+                    {
+                        Click("Face_" + physical.faceId);
+                        yield return null;
+                        int f = DiceTable.FaceIndex(physical.faceId);
+                        Assert.That(app.SheetFacingFace073, Is.EqualTo(f), physical.faceId);
+                        Assert.That(app.table.PreviewFacingFace073(), Is.EqualTo(f), physical.faceId);
+                        var face = app.table.GetFaceOrientation("$die-preview").Find("Face_" + physical.faceId);
+                        var marks = ProjectWeightMarks114(app.table.viewCamera, face, n+1, out Vector2 center);
+                        TestContext.WriteLine("V114_WEIGHT_PROJECTION " + physical.faceId + " weight=" + (n+1) +
+                            " face=" + center.ToString("F2") + " marks=" + string.Join(" ", marks.Select(p=>p.ToString("F2"))));
+                    }
+                }
+            }
+            finally { UiKit.ReducedMotion = motion; }
         }
 
         // Compatible with p1.1.3 and the W1-only floor fix. Capture both sides using the same fixture
@@ -78,10 +157,9 @@ namespace DiceCraft.Tests
                         area=Rect.MinMaxRect(screen.Min(v=>v.x)-5,screen.Min(v=>v.y)-5,screen.Max(v=>v.x)+5,screen.Max(v=>v.y)+5);
                         if(weight>0 && report.shader=="DiceCraft/Art114/Body")
                         {
-                            var face=inspect.Find("Face_F01").GetComponent<MeshFilter>().sharedMesh;
-                            var pos=face.vertices;var col=face.colors;
-                            row.marks=Enumerable.Range(0,pos.Length).Count(i=>pos[i].x>.14f && pos[i].y<-.31f && Vector4.Distance(col[i],UiKit.Ink)<.002f)/3;
-                            Assert.That(row.marks,Is.EqualTo(Math.Min(4,weight-1)));
+                            row.weightMarkScreenCenters=ProjectWeightMarks114(app.table.viewCamera, inspect.Find("Face_F01"),
+                                weight, out row.weightFaceScreenCenter);
+                            row.marks=row.weightMarkScreenCenters.Length;
                         }
                     }
                     Save(row,image);
@@ -95,7 +173,8 @@ namespace DiceCraft.Tests
                         {
                             crop.SetPixels(image.GetPixels(x,y,w,h));crop.Apply();
                             Save(new DiceCaptureImage114{file=name+"-native-crop.png",crop=x+","+y+","+w+","+h,phase=row.phase,
-                                weight=weight,marks=row.marks,minBodyY=row.minBodyY,feltY=row.feltY},crop);
+                                weight=weight,marks=row.marks,minBodyY=row.minBodyY,feltY=row.feltY,
+                                weightFaceScreenCenter=row.weightFaceScreenCenter,weightMarkScreenCenters=row.weightMarkScreenCenters},crop);
                         }
                         finally {UnityEngine.Object.Destroy(crop);}
                     }
