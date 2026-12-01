@@ -93,7 +93,8 @@ namespace DiceCraft
                 templateIndex=new Dictionary<string,Sprite>(templates.Length,StringComparer.Ordinal);
                 foreach(var sprite in templates)if(sprite!=null&&!templateIndex.ContainsKey(sprite.name))templateIndex.Add(sprite.name,sprite);
             }
-            return templateIndex.TryGetValue(name,out var hit)&&hit!=null?hit:null;
+            if (!templateIndex.TryGetValue(name,out var hit) || hit == null) return null;
+            return ThemeRegistry.Current?.IsDefault == false ? hit : DefaultSlices114.Resolve(name, hit);
         }
         public static TMP_FontAsset Font;
         public static TMP_FontAsset TitleFont { get; internal set; }

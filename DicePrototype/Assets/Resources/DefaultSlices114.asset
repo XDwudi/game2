@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4590b8fb14f4bc6ad54a00516967a34, type: 3}
+  m_Name: DefaultSlices114
+  m_EditorClassIdentifier: 
+  bevelSource: {fileID: 21300000, guid: 7c255efb6f2b0bf4ab751a8a2eb8d8cb, type: 3}
+  bevelCompact: {fileID: 21300000, guid: 126defeafded4a4990124324f891f873, type: 3}
+  chipSource: {fileID: 21300000, guid: 2b57149e976afac408a619304b3ef43c, type: 3}
+  chipCompact: {fileID: 21300000, guid: 2cae6fe2a9184a1ea45e8d3390342485, type: 3}

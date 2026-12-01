@@ -13,6 +13,48 @@ namespace DiceCraft.Tests
     {
         private static readonly string[] ReleasedThemes11 = { "swiss", "sancai", "comic", "deco", "glass", "default" };
 
+        [UnityTest]
+        public IEnumerator PLAY_V114_S07_DefaultUsesBoundCompactButtonsAndChips()
+        {
+            StartRun("11407");
+            Sprite[] originals = UiKit.Templates;
+            string[] names = { "ui_button_bevel", "ui_chip_formula" };
+            string[] derivedGuids = { "126defeafded4a4990124324f891f873", "2cae6fe2a9184a1ea45e8d3390342485" };
+            foreach (string theme in new[] { "default", "swiss", "sancai", "comic", "deco", "glass", "default" })
+            {
+                app.ApplyTheme11(theme);
+                yield return null;
+                var live = new[] { ((Image)Button("StartStage").targetGraphic).sprite, FindActive<Image>("StageTag11").sprite };
+                for (int i = 0; i < names.Length; i++)
+                {
+                    var source = originals.First(s => s != null && s.name == names[i]);
+                    var selected = UiKit.Template(names[i]);
+                    Assert.That(live[i], Is.SameAs(selected), theme+" "+names[i]);
+                    Assert.That(source.texture.width, Is.EqualTo(512));
+                    if (theme != "default")
+                    {
+                        Assert.That(selected, Is.SameAs(ThemeRegistry.Current.Template(names[i]) ?? source));
+                        continue;
+                    }
+                    Assert.That(selected, Is.Not.SameAs(source));
+                    Assert.That(selected.name, Is.EqualTo(source.name));
+                    Assert.That(selected.rect.size, Is.EqualTo(new Vector2(128,128)));
+                    Assert.That(selected.texture.width, Is.EqualTo(128));
+                    Assert.That(selected.texture.height, Is.EqualTo(128));
+                    Assert.That(selected.pixelsPerUnit, Is.EqualTo(200));
+                    Assert.That(selected.border, Is.EqualTo(new Vector4(40,40,40,40)));
+                    Assert.That(selected.texture.filterMode, Is.EqualTo(FilterMode.Trilinear));
+                    Assert.That(selected.texture.mipmapCount, Is.EqualTo(8));
+                    Assert.That(selected.texture.mipMapBias, Is.EqualTo(i == 0 ? -.5f : 0f).Within(.001f));
+#if UNITY_EDITOR
+                    string asset = UnityEditor.AssetDatabase.GetAssetPath(selected);
+                    Assert.That(UnityEditor.AssetDatabase.AssetPathToGUID(asset), Is.EqualTo(derivedGuids[i]));
+#endif
+                }
+            }
+        }
+
+
         private static IEnumerator CaptureReleasedTheme11(string name)
         {
             string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"../../artifacts/cache/v11/theme-opening",
