@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using DiceCraft.Core;
 using NUnit.Framework;
@@ -150,11 +151,101 @@ namespace DiceCraft.Tests
             Assert.That(ControllerRules.GrowthValue(app.Config, card.definitionId, card.state), Is.EqualTo(100 + delta));
         }
 
+        [Serializable] private sealed class GrowthFrame114
+        {
+            public string file, sha256, branch, view, phase, stateHash, runId, instanceId, label, growthLabel;
+            public int acquiredSerial;
+            public long sequence, growth, currentHundredths;
+            public RectInt labelPixels, growthLabelPixels, ownerPixels;
+        }
+
+        [Serializable] private sealed class GrowthTour114
+        {
+            public string test, source, utc, unity, config, configHash, cardTextHash, runtimeHash, testHash, runtimeMvid, testsMvid, origin;
+            public int width, height;
+            public bool completed;
+            public List<GrowthFrame114> frames = new List<GrowthFrame114>();
+        }
+
+        private static RectInt GrowthPixels114(RectTransform rect)
+        {
+            var box = V06ScreenRect(rect);
+            int left = Mathf.Clamp(Mathf.FloorToInt(box.xMin), 0, Screen.width);
+            int right = Mathf.Clamp(Mathf.CeilToInt(box.xMax), left, Screen.width);
+            int top = Mathf.Clamp(Screen.height - Mathf.CeilToInt(box.yMax), 0, Screen.height);
+            int bottom = Mathf.Clamp(Screen.height - Mathf.FloorToInt(box.yMin), top, Screen.height);
+            return new RectInt(left, top, right-left, bottom-top);
+        }
+
+        private IEnumerator CaptureGrowthView114(string folder, GrowthTour114 tour, bool grow, string view, Transform owner, string instance)
+        {
+            Canvas.ForceUpdateCanvases();
+            yield return new WaitForEndOfFrame();
+            var current = app.Session.State;
+            var card = current.controllers.Single(c => c.instanceId == instance);
+            string expected = grow ? "+1.4" : "+1";
+            string displayed = view == "table" || view == "hover" ? "加成 " + expected : expected;
+            VisibleGrowthText114(owner, "State", displayed);
+            var label = owner.Find("State").GetComponent<TextMeshProUGUI>();
+            var growthLabel = view == "hover" ? owner.Find("Growth114").GetComponent<TextMeshProUGUI>() : null;
+            if (growthLabel != null) VisibleGrowthText114(owner, "Growth114", grow ? "已成长 +0.4" : "已成长 +0");
+            var image = ScreenCapture.CaptureScreenshotAsTexture();
+            try
+            {
+                Assert.That(image.width, Is.EqualTo(tour.width));
+                Assert.That(image.height, Is.EqualTo(tour.height));
+                string branch = grow ? "grown" : "control";
+                string file = branch+"-"+view+".png";
+                byte[] png = image.EncodeToPNG();
+                File.WriteAllBytes(Path.Combine(folder, file), png);
+                tour.frames.Add(new GrowthFrame114 {
+                    file=file, sha256=ExtraHash07(png), branch=branch, view=view, phase=current.phase,
+                    stateHash=GameSession.StateHash(current), runId=current.runId, instanceId=card.instanceId,
+                    acquiredSerial=card.acquiredSerial, sequence=current.actionSequence, growth=card.state.growth,
+                    currentHundredths=ControllerRules.GrowthValue(app.Config, card.definitionId, card.state),
+                    label=label.GetParsedText().Replace("\n",""), growthLabel=growthLabel!=null?growthLabel.GetParsedText().Replace("\n",""):"",
+                    labelPixels=GrowthPixels114(label.rectTransform), ownerPixels=GrowthPixels114((RectTransform)owner),
+                    growthLabelPixels=growthLabel!=null?GrowthPixels114(growthLabel.rectTransform):new RectInt()
+                });
+                File.WriteAllText(Path.Combine(folder,"manifest.json"),JsonUtility.ToJson(tour,true));
+            }
+            finally { UnityEngine.Object.Destroy(image); }
+        }
+
         [UnityTest]
         public IEnumerator PLAY_V114_CARD03_C56OneBlueSubmissionChangesAllFourOwnedViews()
         {
+            var target = Environment.GetEnvironmentVariable("V114_C56_EVIDENCE");
+            if (string.IsNullOrWhiteSpace(target)) { yield return RunGrowthViews114(null, null); yield break; }
+            var meta = BeginCp1Evidence114();
+            var tour = new GrowthTour114 {
+                test=nameof(PLAY_V114_CARD03_C56OneBlueSubmissionChangesAllFourOwnedViews), source=meta.head, utc=meta.utc,
+                unity=meta.unity, config=meta.config, configHash=meta.configHash, runtimeHash=meta.runtimeHash,
+                testHash=meta.testHash, runtimeMvid=meta.runtimeMvid, testsMvid=meta.testsMvid, width=meta.width, height=meta.height,
+                cardTextHash=ExtraFileHash07(Path.Combine(Application.dataPath,"Resources/Data/CardText114.json"))
+            };
+            var folder = Path.Combine(Path.GetFullPath(target), tour.width+"x"+tour.height, tour.utc);
+            Directory.CreateDirectory(folder);
+            bool clean = GameApp.CleanCapture11;
+            GameApp.CleanCapture11 = true;
+            try
+            {
+                yield return RunGrowthViews114(folder, tour);
+                Assert.That(tour.frames.Count, Is.EqualTo(8));
+                tour.completed=true;
+            }
+            finally
+            {
+                GameApp.CleanCapture11=clean;
+                File.WriteAllText(Path.Combine(folder,"manifest.json"),JsonUtility.ToJson(tour,true));
+            }
+        }
+
+        private IEnumerator RunGrowthViews114(string folder, GrowthTour114 tour)
+        {
             var start = C56Journey114.CommonStart(app.Config);
             string origin = GameSession.StateHash(start);
+            if (tour!=null) tour.origin=origin;
             string instance = start.controllers.Single().instanceId;
             yield return LoadGrowthView114(start, instance, 0);
             VisibleGrowthText114(Button("Controller_" + instance).transform, "State", "加成 +1");
@@ -175,12 +266,14 @@ namespace DiceCraft.Tests
                 var tableCard = Button("Controller_" + instance).transform;
                 VisibleGrowthBand114(tableCard, "ValueBadge13");
                 VisibleGrowthText114(tableCard, "State", "加成 " + amount);
+                if(tour!=null) yield return CaptureGrowthView114(folder,tour,grow,"table",tableCard,instance);
 
                 yield return LoadGrowthView114(branch.shop, instance, delta);
                 var shopCard = Button("Controller_" + instance);
                 Assert.That(shopCard.transform.IsChildOf(FindActive<RectTransform>("Build14")), Is.True, "Ordinary shop build");
                 VisibleGrowthBand114(shopCard.transform, "TileValue114");
                 VisibleGrowthText114(shopCard.transform, "State", amount);
+                if(tour!=null) yield return CaptureGrowthView114(folder,tour,grow,"shop",shopCard.transform,instance);
                 var tile = (RectTransform)shopCard.transform;
                 var pointer = new PointerEventData(EventSystem.current) {
                     position = RectTransformUtility.WorldToScreenPoint(null, tile.TransformPoint(tile.rect.center))
@@ -196,6 +289,7 @@ namespace DiceCraft.Tests
                 var tooltip = FindActive<RectTransform>("ContentTooltip");
                 VisibleGrowthText114(tooltip, "State", "加成 " + amount);
                 VisibleGrowthText114(tooltip, "Growth114", grow ? "已成长 +0.4" : "已成长 +0");
+                if(tour!=null) yield return CaptureGrowthView114(folder,tour,grow,"hover",tooltip,instance);
                 ExecuteEvents.Execute(shopCard.gameObject, pointer, ExecuteEvents.pointerExitHandler);
 
                 yield return LoadGrowthView114(branch.terminal, instance, delta);
@@ -203,6 +297,7 @@ namespace DiceCraft.Tests
                 Assert.That(terminalCard.IsChildOf(FindActive<RectTransform>("EndBuild")), Is.True, "Final result build");
                 VisibleGrowthBand114(terminalCard, "TileValue114");
                 VisibleGrowthText114(terminalCard, "State", amount);
+                if(tour!=null) yield return CaptureGrowthView114(folder,tour,grow,"result",terminalCard,instance);
             }
         }
     }
