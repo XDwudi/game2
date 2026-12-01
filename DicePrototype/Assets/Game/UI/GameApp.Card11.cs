@@ -40,7 +40,7 @@ namespace DiceCraft
         private sealed class CardFace13
         {
             public string contentId,category="controller",enchantment="none",value,label,text;
-            public bool valueWarning,disabled,sold;
+            public bool valueWarning,disabled,sold,menuCover;
             public ControllerInstance instance;
             public int ordinal;
             public long price=-1;
@@ -267,7 +267,7 @@ namespace DiceCraft
             var inner=new Rect(edge.x,edge.w,Mathf.Max(1,w-edge.x-edge.z),Mathf.Max(1,h-edge.w-edge.y));
             string title=goods&&!string.IsNullOrEmpty(card.label)?card.label:NameOf(card.contentId);
             string text=card.text??ShortText11(card.contentId);
-            var sample = goods ? null : SampleCard114(card.contentId);
+            var sample = goods ? null : SampleCard114(card.contentId, card.menuCover);
             if (sample != null)
             {
                 if (card.instance != null)

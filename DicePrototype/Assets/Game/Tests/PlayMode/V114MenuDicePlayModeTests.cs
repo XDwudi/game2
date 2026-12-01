@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -86,6 +87,21 @@ namespace DiceCraft.Tests
                 for(int i=0;i<4;i++)
                 {
                     var c=FindActive<RectTransform>("MenuCardBack"+i);
+                    if (i == 1 || i == 2)
+                    {
+                        string id = i == 1 ? "C48" : "C29";
+                        Assert.That(c.Find("Icon_" + id), Is.Not.Null);
+                        Assert.That(c.Find("Name").GetComponent<TextMeshProUGUI>().text, Is.EqualTo(app.Config.Controller(id).displayName));
+                        var chip = c.Find("ValueBadge13") as RectTransform;
+                        Assert.That(chip, Is.Not.Null, id);
+                        var state = c.Find("State")?.GetComponent<TextMeshProUGUI>();
+                        Assert.That(state?.text, Is.EqualTo(i == 1 ? "基础分 +15" : "规则"));
+                        var body = c.Find("ShortText11")?.GetComponent<TextMeshProUGUI>();
+                        Assert.That(body?.text.Replace("\n", ""), Is.EqualTo(i == 1 ? "提交栏每空1格" : "顺子只要4连"));
+                        var chipBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(c, chip);
+                        var bodyBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(c, body.rectTransform);
+                        Assert.That(chipBounds.min.y, Is.GreaterThanOrEqualTo(bodyBounds.max.y - .01f), id + " badge above its short text");
+                    }
                     var corners=new Vector3[4];c.GetWorldCorners(corners);
                     cards[i]=corners.Select(v=>Design(RectTransformUtility.WorldToScreenPoint(null,v))).ToArray();
                 }

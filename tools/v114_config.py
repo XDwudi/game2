@@ -92,7 +92,7 @@ def sample(cfg, catalog):
         if bool(original["details"]) != bool(visible):
             raise ValueError(f"missing or unexpected details for {cid}")
         cards.append(dict(catalog[cid], effect=terms.get(cid, original["shortText"]), tips=visible, more=more))
-    return {"cards": cards}
+    return {"cards": cards, "menuOnly": catalog["C48"]}
 
 
 def rule_diff(old, new, path=()):

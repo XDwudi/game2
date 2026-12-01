@@ -48,6 +48,15 @@ namespace DiceCraft.Tests
             var errors = new System.Collections.Generic.List<string>();
             try
             {
+                foreach (var size in new[] { GameApp.CardSize13.Shop, GameApp.CardSize13.Table })
+                {
+                    var ordinary = Activator.CreateInstance(faceType, true);
+                    faceType.GetField("contentId").SetValue(ordinary, "C48");
+                    var card = (Button)draw.Invoke(app, new object[] { gallery, "OrdinaryC48", 0f, 0f, 220f, 310f, ordinary, size, null, true });
+                    var printed = card.transform.Find("ShortText11").GetComponent<TextMeshProUGUI>().text.Replace("\n", "");
+                    Assert.That(printed, Is.EqualTo(app.Config.Controller("C48").shortText), size + " keeps its original C48 face");
+                    UiKit.Clear(gallery);
+                }
                 foreach (GameApp.CardSize13 mode in Enum.GetValues(typeof(GameApp.CardSize13)))
                 foreach (bool enchanted in new[]{false,true})
                 {

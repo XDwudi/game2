@@ -32,7 +32,7 @@ namespace DiceCraft
                 RectTransform card;
                 if(i==1||i==2)
                 {
-                    var face=new CardFace13{contentId=i==1?"C48":"C29"};
+                    var face=new CardFace13{contentId=i==1?"C48":"C29",menuCover=true};
                     var printed=DrawCard13(main,"MenuCardBack"+i,cardX[i],cardY[i],cardW,cardH,face,CardSize13.Table,null,false);
                     card=(RectTransform)printed.transform;
                     foreach(var graphic in printed.GetComponentsInChildren<UnityEngine.UI.Graphic>())graphic.raycastTarget=false;

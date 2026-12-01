@@ -21,19 +21,25 @@ namespace DiceCraft
         private sealed class CardCatalog114
         {
             public CardCopy114[] cards;
+            public CardCopy114 menuOnly;
         }
 
         private static Dictionary<string, CardCopy114> cardCopies114;
 
-        private CardCopy114 SampleCard114(string id)
+        private static CardCopy114 coverCard114;
+
+        private CardCopy114 SampleCard114(string id, bool menuCover = false)
         {
             if (ThemeId11 != GameTheme.DefaultId || string.IsNullOrEmpty(id) || id[0] != 'C') return null;
             if (cardCopies114 == null)
             {
                 var asset = Resources.Load<TextAsset>("Data/CardText114");
                 if (asset == null) throw new InvalidOperationException("Missing Resources/Data/CardText114.json");
-                cardCopies114 = JsonUtility.FromJson<CardCatalog114>(asset.text).cards.ToDictionary(c => c.id);
+                var catalog = JsonUtility.FromJson<CardCatalog114>(asset.text);
+                cardCopies114 = catalog.cards.ToDictionary(c => c.id);
+                coverCard114 = catalog.menuOnly;
             }
+            if (menuCover && coverCard114?.id == id) return coverCard114;
             cardCopies114.TryGetValue(id, out var result);
             return result;
         }
