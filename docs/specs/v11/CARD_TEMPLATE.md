@@ -1,5 +1,10 @@
 # 卡面模板（W13，美术方案 A2）
 
+> 文字缩放自 V1.1.4 取消，下文 125%、150% 的条目作废。
+
+> V1.1.4 默认风格的十二张样例按[更新方案 §8](../v114/UPDATE_PLAN.md)绘制。各入口读取同一实例的数值；短句与插画分行；浮窗与详情按[文字表](../v114/TEXT_CHANGES.md)审阅。扩大到全量卡牌须经 CP1。
+
+
 状态：READY（主 agent，2026-11-17）。依据：美术方案 A2 与示意图 `docs/proposals/img/2026-11-16-art/W2-card-face.png`；检查点 ② 的 CP2-1（对局布局）与 CP2-3（默认稀有度三色）；卡面短文与细则（W10 已入配置）；[PLAY_LAYOUT](PLAY_LAYOUT.md) 的文字规则；[THEME_SPEC](THEME_SPEC.md)。
 
 ## 1 范围
