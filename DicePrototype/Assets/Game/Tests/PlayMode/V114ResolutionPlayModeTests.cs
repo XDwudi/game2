@@ -23,7 +23,7 @@ namespace DiceCraft.Tests
         }
         [Serializable] private class ImageMetric114
         {
-            public string path, texture, sprite, format;
+            public string path, texture, sprite, format, assetGuid, assetPath, spriteGuid, textureKind;
             public int textureWidth, textureHeight, mipCount;
             public bool sliced, preserveAspect;
             public long runtimeBytes;
@@ -144,6 +144,7 @@ namespace DiceCraft.Tests
                 else if(image.preserveAspect) sx=sy=Mathf.Max(sx,sy);
                 float down=Mathf.Max(sx,sy),up=1/Mathf.Min(sx,sy);
                 var m=new ImageMetric114{path=ScenePath114(image.transform),sprite=sprite.name,texture=tex.name,textureWidth=tex.width,textureHeight=tex.height,mipCount=tex.mipmapCount,format=tex.format.ToString(),runtimeBytes=UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(tex),sliced=sliced,preserveAspect=image.preserveAspect,downsample=down,upsample=up};
+                MeasureAsset114(m, tex, sprite);
                 frame.images.Add(m);
                 if(down>2.001f&&tex.mipmapCount<=1) frame.issues.Add("RES05 downsample "+m.path);
                 if(up>1.251f)frame.issues.Add("RES05 upscale "+m.path);
@@ -171,6 +172,20 @@ namespace DiceCraft.Tests
             }
         }
 
+        private static void MeasureAsset114(ImageMetric114 metric, Texture texture, Sprite sprite)
+        {
+            metric.textureKind = texture is RenderTexture ? "render-texture" : "texture";
+#if UNITY_EDITOR
+            if (UnityEditor.AssetDatabase.TryGetGUIDAndLocalFileIdentifier(texture, out string assetGuid, out long _))
+            {
+                metric.assetGuid = assetGuid;
+                metric.assetPath = UnityEditor.AssetDatabase.GetAssetPath(texture);
+            }
+            if (sprite != null && UnityEditor.AssetDatabase.TryGetGUIDAndLocalFileIdentifier(sprite, out string spriteGuid, out long _))
+                metric.spriteGuid = spriteGuid;
+#endif
+        }
+
         private static void ExternalTexture114(ResolutionFrame114 frame,string path,Texture texture,float width,float height)
         {
             if(width<=0||height<=0)return;
@@ -178,6 +193,7 @@ namespace DiceCraft.Tests
             var m=new ImageMetric114{path=path,texture=texture.name,sprite="",format=texture.graphicsFormat.ToString(),
                 textureWidth=texture.width,textureHeight=texture.height,mipCount=texture.mipmapCount,
                 runtimeBytes=UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(texture),downsample=Mathf.Max(sx,sy),upsample=1/Mathf.Min(sx,sy)};
+            MeasureAsset114(m, texture, null);
             frame.images.Add(m);
             if(m.downsample>2.001f&&m.mipCount<=1)frame.issues.Add("RES05 downsample "+path);
             if(m.upsample>1.251f)frame.issues.Add("RES05 upscale "+path);
