@@ -1,0 +1,81 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from tools import package_v114 as package
+from tools import publish_v114_release as publish
+from tools import replay_v114 as replay
+from tools import v114_release_evidence as evidence
+
+
+class Version114DeliveryTests(unittest.TestCase):
+    def test_tools_share_one_version_and_immutable_rc_target(self):
+        self.assertIs(replay.pack, package)
+        self.assertIs(publish.pack, package)
+        self.assertEqual(publish.TAG, "p1.1.4-rc.1")
+        self.assertEqual(package.VERSION, "p1.1.4")
+        self.assertEqual(package.delivery.ART_VERSION, "art1.1.4")
+        self.assertEqual(package.delivery.GOLDEN.rsplit("/", 1)[1], "GoldenScoresV114.json")
+        self.assertEqual(len(set(package.PLAYER_THEMES)), 6)
+
+    def test_four_host_logs_require_actual_tests_and_zero_failures_or_skips(self):
+        for kind in ("rules", "session"):
+            self.assertEqual(evidence.host_count(kind, "TOTAL 41 PASSED 41 FAILED 0\n"), 41)
+        self.assertEqual(evidence.host_count("presentation", "Total 17, passed 17, failed 0; report.json\n"), 17)
+        self.assertEqual(evidence.host_count("python", "Ran 39 tests in 1.23s\n\nOK\n"), 39)
+        for kind, text in [("python","Ran 0 tests in 0s\n\nOK"), ("python","Ran 6 tests in 1s\n\nOK (skipped=1)"),
+                           ("rules","TOTAL 2 PASSED 1 FAILED 1"), ("rules",""), ("session","TOTAL 0 PASSED 0 FAILED 0")]:
+            with self.subTest(kind=kind, log=text), self.assertRaises(ValueError):
+                evidence.host_count(kind, text)
+
+    def test_approvals_bind_authority_review_both_verdicts_and_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            review = root / "review.md"
+            decision = root / "decision.txt"
+            html = root / "index.html"
+            for path in [review, decision, html]:
+                path.write_text("fixture", encoding="utf-8")
+            gate = {"sourceCommit": "a" * 40}
+            index = root / "evidence-index.json"
+            picture = root / "fixture.png"
+            picture.write_bytes(b"fixture")
+            index.write_text(json.dumps(dict(schema="v114-cp1-review-1", issues=[], expected=1, paired=1,
+                pairs=[dict(before=True,sample=True)], files={evidence.digest(picture): {"asset": picture.name}})), "utf-8")
+            cp = dict(status="approved", authority="user", at="2026-12-01", decision=evidence.ref(root, decision),
+                      reviewPack=evidence.ref(root, html), evidenceIndex=evidence.ref(root, index))
+            final = dict(reviewer="Independent", implementers=["Author"], independent=True, readOnly=True,
+                         sourceCommit=gate["sourceCommit"], specification="passed", productionQuality="passed",
+                         report=evidence.ref(root, review))
+            data = dict(version="p1.1.4", cp1=cp, independentReview=final)
+            path = root / "approvals.json"
+            def verify():
+                path.write_text(json.dumps(data), encoding="utf-8")
+                return evidence.approvals(root, path, gate, review)
+            self.assertEqual(verify(), evidence.ref(root, path))
+            for section, key, bad in [(cp,"authority","implementer"), (cp,"status","pending"),
+                    (final,"reviewer","author"), (final,"readOnly",False), (final,"specification","failed"),
+                    (final,"productionQuality","pending"), (final,"sourceCommit","b"*40)]:
+                saved = section[key]
+                section[key] = bad
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    verify()
+                section[key] = saved
+            decision.write_text("different", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                verify()
+
+    def test_host_manifest_cannot_reuse_prior_commit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "hosts.json"
+            path.write_text('{"sourceCommit":"prior","runs":{}}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "host evidence"):
+                evidence.verify_hosts(root, path, "frozen")
+
+    def test_paths_cannot_escape_release_workspace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaises(ValueError):
+                evidence.inside(root, "../prior-version/report.xml")

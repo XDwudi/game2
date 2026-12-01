@@ -1,0 +1,38 @@
+# V1.1.4 冻结与交付
+
+本页对应 [更新方案 §13.4、§14](UPDATE_PLAN.md)。命令从仓库根目录运行。带尖括号的位置填写本次真实证据路径或完整发现数。冻结、测试、打包、回放与发布分别留存结果。
+
+## 身份与测试
+
+1. 用户签署 CP1、六套风格推广完毕后，在 `codex/v1.1.4` 提交最终配置与工程。配置版本为 `p1.1.4`，存档结构为 10，表现版本为 `art1.1.4`。执行 `python tools/v114_delivery.py identity`。工具比较 p1.1.3 的规则字段，核对 150 张卡的两个文字字段和黄金样例文件。V114 黄金文件沿用 V113 格式，只改配置版本。
+2. 用 `TestEvidence.DiscoverAll` 对应的工程测试发现入口生成 `evidence/v114/unity/discovery-EditMode.json` 与 `discovery-PlayMode.json`。保留每次 NUnit XML 和同名 `.binding.json`。先跑全量 EditMode，再分别跑 1920×1080、1280×720 全量 PlayMode。
+3. 使用 `tools/v114_resolution.py` 在冻结提交跑完整 `after` 巡检。保留包含 `report.json`、`launches.json` 和 11 个分辨率目录的原始目录。每档 15 个画面的原始 JSON、PNG、编辑器日志、筛选后的实际 NUnit 结果和程序集绑定都会进入门禁。超宽和 4K 的编辑器离屏截图不构成真机验证。
+4. 在同一提交上运行 `python tools/v114_delivery.py hosts --out evidence/v114/hosts/<本次目录>`。规则、会话、表现三个 .NET 宿主将逐例结果写入该目录，Python 全套保留原始输出。运行 PDB 审计并保留其 JSON。
+
+```text
+python tools/v114_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count <EditMode发现数> --expect-play-count <PlayMode发现数> --hosts <hosts.json> --matrix <report.json> --pdb <PDB审计.json>
+```
+
+## 构建、打包与回放
+
+分别使用工程 Windows x64 与 macOS Universal 的 Build Profile 调用 `DiceCraft.Editor.PrototypeBuild.BuildActiveProfile`。保存 Unity 的原生 BuildReport 和带平台、GUID 及文件散列的 JSON。
+
+```text
+python tools/package_v114.py --platform windows --build-report <Windows构建.json>
+python tools/package_v114.py --platform macos --build-report <macOS构建.json>
+python tools/replay_v114.py --trace <p1.1.4完整轨迹.json> --out evidence/v114/replays/<本次目录>
+```
+
+打包要求 `docs/PLAYER_README_V114.txt`、两平台许可证和冻结时的原生构建证据。Windows 回放从新目录解压并对六套正式风格逐一运行，核对终局、页面序列、构建身份及错误日志。macOS 真机启动另列为未验证。
+
+## 人工签署与预发行
+
+CP1 用户决定留存原文。交付协调者可根据真实决定整理 `evidence/v114/review/approvals.json`，其中每个文件引用是含 `path`、`sha256` 的对象，路径相对仓库根目录。CP1 的审阅包 HTML 与同目录 `evidence-index.json` 一起绑定，索引中每张截图按 SHA-256 复核。
+
+| 字段 | 记录内容 |
+| --- | --- |
+| `version` | `p1.1.4` |
+| `cp1` | 用户决定产生后记录 `status`（通过时为 `approved`）、`authority`（`user`）、ISO 日期 `at`，以及 `decision`、`reviewPack`、`evidenceIndex` 三个文件引用 |
+| `independentReview` | `reviewer`、`implementers`、布尔字段 `independent` 与 `readOnly`、冻结 `sourceCommit`、`report` 文件引用，以及 `specification`、`productionQuality` 两项结论。两项都为 `passed` 方可制作发布计划 |
+
+独立报告写入 `evidence/v114/review/final.md`。若报告与审批记录未由 Git 跟踪，在已提交的发布说明中分别加入 `<!-- V114 independent review SHA-256: <报告散列> -->` 和 `<!-- V114 approvals SHA-256: <审批记录散列> -->`。执行 `python tools/publish_v114_release.py --notes <发布说明.md> --replays <index.json>` 在本机核对发布计划。版本分支、远程指向、标签与已存在附件的检查沿用 V1.1.3 流程。实际上传使用 `--execute`，可加 `--expect-plan-sha256` 核对先前在本机生成的计划。CP2 用户试玩在预发行后进行。
