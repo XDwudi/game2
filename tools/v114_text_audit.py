@@ -25,6 +25,7 @@ CARDS = ASSETS + "/Resources/Data/CardText114.json"
 FLOOR = ASSETS + "/Resources/MenuArt17/floor.json"
 TEXT = "docs/specs/v114/TEXT_CHANGES.md"
 FACE = "docs/specs/v114/CARD_FACE_TEXT.md"
+BOLD_CHARS = ASSETS + "/Game/Fonts/Themes/bold_chars.txt"
 SCOPE = re.compile(r"^\s*(?:(?:public|private|protected|internal|static|override|virtual|sealed|unsafe|async|new|readonly|partial)\s+)+(?:[\w<>,?\[\].]+\s+)+(\w+)\s*(?:<[^>]+>)?\s*\(")
 SINK = re.compile(r"\b(?:UiKit\.(?:Text|Button|ActionButton|FlatButton)|PickerText114|Art07AttachTooltip|Section|Line|Row|Primary16|ShopButton14|FitLine13|Art07DetailSection)\s*\(|\.text\s*(?:\+=|=)")
 NON_PRODUCT = ("/Tests/", "/Editor/", "/Verification/", "/Validation~/", "/GoldenScores")
@@ -236,10 +237,27 @@ def verify_rows(labels, approved, candidate):
             candidate.get(label) != approved[label] or not all(approved[label][0][1:])]
 
 
+def serialized_issue(path, old, new, reviewed, font_input):
+    if path != BOLD_CHARS:
+        return "inspect serialized player-visible content" if old != new or new != reviewed else None
+    if font_input["path"] != path or old is None or new is None:
+        return "missing reviewed bold character input"
+    # Match both complete Git blobs, including order, encoding and line endings.
+    for blob, key in ((old, "baseBlob"), (new, "headBlob")):
+        if git("hash-object", "--stdin", data=blob).decode().strip() != font_input[key]:
+            return "bold character input differs from reviewed blob"
+    before = set(string(old).removesuffix("\n"))
+    after = set(string(new).removesuffix("\n"))
+    if (len(before), len(after), "".join(sorted(after - before)), "".join(sorted(before - after))) != (
+            font_input["baseCount"], font_input["headCount"], font_input["added"], font_input["removed"]):
+        return "bold character changes differ from reviewed counts or characters"
+    return None
+
+
 def run(base, head, review):
     rb, rh = commit(review["base"]), commit(review["head"])
     paths = changed(base, head) | changed(rb, base) | changed(rh, head) | changed(rb, rh)
-    paths = {p for p in paths if category(p)}
+    paths = {p for p in paths if category(p)} | {BOLD_CHARS}
     docs = {TEXT, FACE, CONFIG, CARDS}
     versions = {rev:contents(rev, paths | docs) for rev in {rb, rh, base, head}}
     before, after = versions[base], versions[head]
@@ -287,8 +305,11 @@ def run(base, head, review):
             title = group["reader"] if group else "未归类"
             summary[title].update(files=1, literalChanges=len(rows), cjkChanges=sum(bool(CJK.search(v)) for _,v,_,_ in rows), changedSinkLines=sinks[path])
         elif kind == "serialized":
-            if before[path] != after[path] or after[path] != approved[path]:
-                out["unresolved"].append({"file":path, "reason":"inspect serialized player-visible content"})
+            issue = serialized_issue(path, before[path], after[path], approved[path], review["boldCharacterInput"])
+            if issue:
+                out["unresolved"].append({"file":path, "reason":issue})
+            elif path == BOLD_CHARS:
+                out["boldCharacterInput"] = review["boldCharacterInput"]
         else:
             old_data = json.loads(before[path] or b"{}")
             new_data = json.loads(after[path] or b"{}")
@@ -348,6 +369,9 @@ def main():
               f"已核对 {out['editorialRows']['unique']} 种界面编辑表行。各卡的附录文字再按 ID、字段和原文比对。", ""]
     lines += [f"- {Path(path).name}  "+", ".join(f"{name} = {n}" for name,n in counts.items())
               for path, counts in out["configuration"].items()]
+    if "boldCharacterInput" in out:
+        font = out["boldCharacterInput"]
+        lines.append(f"- 粗体字表 {font['baseCount']} → {font['headCount']} 字。新增 {font['added']}，移除 {font['removed']}。")
     lines += ["", "## 数字、热键与格式片段", "", "| 所在界面 | 片段数 | 读法与取值 |", "|---|---:|---|"]
     lines += ["| "+" | ".join(row)+" |" for row in out["formatFragments"]]
     lines += ["", "## 未归类或有差异", ""]

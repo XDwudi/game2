@@ -31,6 +31,20 @@ class TextAuditTests(unittest.TestCase):
         for text in ["", row + "\n" + row, row.replace("原文","旧"), row.replace("实装","新"), row.replace("理由","另")]:
             self.assertEqual(audit.verify_rows(["范围"], approved, audit.tables(text)), ["范围"])
 
+    def test_only_reviewed_bold_font_bytes_and_glyph_changes_are_accepted(self):
+        path = audit.BOLD_CHARS
+        record = json.loads(Path(audit.__file__).with_name("v114_text_review.json").read_bytes())["boldCharacterInput"]
+        old = audit.contents("cd0dd745", [path])[path]
+        new = audit.contents("82e54581", [path])[path]
+        self.assertIsNone(audit.serialized_issue(path, old, new, old, record))
+        for name, left, right, index in (
+                (path, old, new + b" ", record), (path, old + b" ", new, record),
+                (path, old, old, record), (path, old, None, record),
+                (path.replace("bold_chars", "title_chars"), old, new, record),
+                (path, old, new, {**record, "added": record["added"][1:]})):
+            with self.subTest(name=name, index=index):
+                self.assertIsNotNone(audit.serialized_issue(name, left, right, old, index))
+
     def test_empty_arrays_and_duplicate_ids_are_distinct(self):
         self.assertEqual(list(audit.empty_containers({"cards": [{"id":"C02", "tips":[]}]})),
                          [("cards[C02].tips", "list")])
