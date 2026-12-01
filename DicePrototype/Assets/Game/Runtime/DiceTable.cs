@@ -61,6 +61,34 @@ namespace DiceCraft
         }
 
         public RectTransform designRoot;
+        private Transform feltSurface114;
+        private bool searchedFelt114;
+
+        public float FeltHeight114
+        {
+            get
+            {
+                if (!searchedFelt114)
+                {
+                    var felt = GameObject.Find("Art07Felt");
+                    feltSurface114 = felt != null ? felt.transform : null;
+                    searchedFelt114 = true;
+                }
+                return feltSurface114 != null ? feltSurface114.position.y : transform.position.y;
+            }
+        }
+
+        private static float SupportHeight114(Quaternion rotation, float size, float bevel)
+        {
+            Vector3 vertical = Quaternion.Inverse(rotation) * Vector3.up;
+            return size * ((.5f - bevel) * (Mathf.Abs(vertical.x) + Mathf.Abs(vertical.y) + Mathf.Abs(vertical.z)) + bevel);
+        }
+
+        public void DisplayResting114(DieInstance die, DieHandState hand, Vector2 center, float size, float yawDegrees)
+        {
+            DisplayInternal(die.dieId, die, hand, center, size, false, false, restingYaw: yawDegrees);
+        }
+
         /// <summary>V1.1 (W11): unthrown dice of a hand rest on varied faces (the play table only; interface dice never).</summary>
         public bool RestVariety11 { get; set; }
         /// <summary>FNV-1a of the die id: the same die always rests the same way, on every machine and refresh.</summary>
@@ -114,7 +142,7 @@ namespace DiceCraft
         /// </summary>
         public void ShowPreview(DieInstance d, Vector2 uiCenter, Quaternion rotation, float size = 1.6f)
         {
-            Visual v = DisplayInternal(PreviewId, d, null, uiCenter, size, true, false);
+            Visual v = DisplayInternal(PreviewId, d, null, uiCenter, size, true, false, previewRotation: rotation);
             v.pivot.localRotation = rotation;
             v.target = rotation;
             UpdateFaceVisibility(v);
@@ -125,7 +153,7 @@ namespace DiceCraft
         public void ShowStaticPreview07(string slot,DieInstance die,Vector2 uiCenter,Quaternion rotation,float size=1f)
         {
             if(string.IsNullOrEmpty(slot))throw new ArgumentException(nameof(slot));
-            Visual v=DisplayInternal(StaticPreviewPrefix07+slot,die,null,uiCenter,size,true,false);
+            Visual v=DisplayInternal(StaticPreviewPrefix07+slot,die,null,uiCenter,size,true,false,previewRotation: rotation);
             v.pivot.localRotation=rotation;v.target=rotation;UpdateFaceVisibility(v);
         }
         public void HidePreview()
@@ -134,7 +162,7 @@ namespace DiceCraft
                 if(pair.Key==PreviewId||pair.Key.StartsWith(StaticPreviewPrefix07,StringComparison.Ordinal))pair.Value.root.SetActive(false);
         }
 
-        private Visual DisplayInternal(string id, DieInstance d, DieHandState hand, Vector2 uiCenter, float size, bool preview, bool pending,bool dragged=false)
+        private Visual DisplayInternal(string id, DieInstance d, DieHandState hand, Vector2 uiCenter, float size, bool preview, bool pending,bool dragged=false, float restingYaw=18, Quaternion? previewRotation=null)
         {
             if (d == null) throw new ArgumentNullException(nameof(d));
             if (viewCamera == null) throw new InvalidOperationException("DiceTable requires its table camera.");
@@ -165,7 +193,18 @@ namespace DiceCraft
                 v.displayFrame = Time.frameCount;
             }
             v.root.SetActive(true);
-            var plane=new Plane(Vector3.up,Vector3.zero);
+            int current=FaceIndex(hand?.currentFaceId);
+            // V1.1 (W11, B4): before the first throw of a hand a die rests on a face and turn of its own (stable per die id)
+            // instead of every die showing face 1. Presentation only; the shown face is that face's permanent pip.
+            int rest=current;float yaw=restingYaw;
+            if(RestVariety11&&hand!=null&&!hand.hasRolled&&!hand.isLocked&&!preview&&!dragged){uint h=RestHash11(id);rest=(int)(h%6);yaw=6+(h/6%27);}
+            v.target=previewRotation ?? Quaternion.AngleAxis(yaw,Vector3.up)*Quaternion.FromToRotation(Normals[rest],Vector3.up);
+            // Intersect at the final centre height; raising the die afterwards would shift its screen hit.
+            // A held preview rotates in place on its bounding sphere, while a resting die touches the felt.
+            bool held = preview && (id == PreviewId || !castShadows);
+            float bevel = .10f;
+            float support = held ? .87f * size + .02f : SupportHeight114(v.target, size, bevel) + .004f;
+            var plane = new Plane(Vector3.up, Vector3.up * (FeltHeight114 + support));
             Vector2 screen=designRoot!=null?RectTransformUtility.WorldToScreenPoint(null,designRoot.TransformPoint(new Vector3(uiCenter.x,-uiCenter.y,0))):new Vector2(uiCenter.x/1920f*Screen.width,(1-uiCenter.y/1080f)*Screen.height);
             Ray ray=viewCamera.ScreenPointToRay(screen);
             if (!plane.Raycast(ray,out float dist)) throw new InvalidOperationException("Table camera ray must intersect the dice plane.");
@@ -180,12 +219,6 @@ namespace DiceCraft
             bool changed = (destination - v.resting).sqrMagnitude > .0000001f || (Vector3.one * size - v.layoutScaleTo).sqrMagnitude > .0000001f;
             bool newlyLocked = hand != null && hand.isLocked && !v.locked;
             v.resting = destination;
-            int current=FaceIndex(hand?.currentFaceId);
-            // V1.1 (W11, B4): before the first throw of a hand a die rests on a face and turn of its own (stable per die id)
-            // instead of every die showing face 1. Presentation only; the shown face is that face's permanent pip.
-            int rest=current;float yaw=18;
-            if(RestVariety11&&hand!=null&&!hand.hasRolled&&!hand.isLocked&&!preview&&!dragged){uint h=RestHash11(id);rest=(int)(h%6);yaw=6+(h/6%27);}
-            v.target=Quaternion.AngleAxis(yaw,Vector3.up)*Quaternion.FromToRotation(Normals[rest],Vector3.up);
             bool scheduledLock = newlyLocked && lockDelays07.ContainsKey(id);
             if (changed && v.hasDisplayed && !preview && !dragged && !preserveMotion && !v.lockTrack07 && !ReducedMotion && !UiKit.ReducedMotion)
             {
@@ -210,7 +243,7 @@ namespace DiceCraft
             v.outlineFilter.sharedMesh=bodyMesh;v.outlineRenderer.sharedMaterial=outlineMaterial;v.outlineRenderer.enabled=outlineMaterial!=null;
             Material material=d.isGlass ? glassMaterial : bodyMaterial;
             if (v.body.sharedMaterial != material) v.body.sharedMaterial=material;
-            ApplyTemporaryShadow071(v,d);
+            ApplyTemporaryShadow071(v,d,held);
             for(int f=0;f<6;f++)
             {
                 var state=d.faces[f]; int pip=hand!=null && hand.hasRolled && f==current ? hand.currentPip : state.permanentPip;

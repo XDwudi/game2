@@ -653,11 +653,11 @@ namespace DiceCraft
                 {
                     var id=h.orderedLockedIds[i];var die=s.dice.First(d=>d.dieId==id);var result=h.currentResults.First(r=>r.dieId==id);
                     // A locked die (18-degree turn) projects about 101 x 127 units per unit of scale. It stands at the slot's
-                    // left edge below the "+N" band (38 units) and reaches down to the slot's front lip, with a 4-unit gap to
+                    // left edge below the "+N" band (38 units) and stops at least six units above the slot's front lip, with a 4-unit gap to
                     // the right column (32: slot number, padlock, badges, grip): about 70 % of the slot's width with five
                     // slots and with eight (W11b). While a post-score change is shown the die steps back to 0.82
                     // (PostScoreCenter11) so the change text keeps its room.
-                    float scale=Mathf.Min(1.1f,Mathf.Min((slotW-38)/101f,(slotH-38)/127f)),half=50.5f*scale;
+                    float scale=Mathf.Min(1.1f,Mathf.Min((slotW-38)/101f,(slotH-6-6-38)/127f)),half=50.5f*scale;
                     Vector2 center=new Vector2(x+2+half,sy+38+63.5f*scale);
                     // A redraw during the post-score beats keeps a die that is showing its permanent change stepped back.
                     var post=PostScoreCenter11(new Rect(x,sy,slotW,slotH));

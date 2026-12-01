@@ -173,9 +173,21 @@ namespace DiceCraft.Tests
             ExecuteEvents.Execute(sale.gameObject,new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left},ExecuteEvents.pointerClickHandler);
             Assert.That(FindActive<TextMeshProUGUI>("DialogTitle").text,Is.EqualTo("购买骰子"));
             yield return null;yield return null;
-            Assert.That(app.UiDice073.ActiveVisualCount,Is.Zero,"Screen dice hide while a modal owns the screen.");
+            Assert.That(app.ScreenDiceLayer114.Dice.ActiveVisualCount, Is.Zero,
+                "The full dice sheet replaces the shop to open its world-camera aperture.");
             Click("CloseDialog");yield return Art073Settle(.3f);
             Assert.That(app.UiDice073.ActiveVisualCount,Is.EqualTo(forSale+owned));
+            var controller=app.Session.State.shop.offers.First(o=>o.category=="controller"&&!o.sold);
+            Click("Offer_"+controller.offerId);yield return Art073Settle(.3f);
+            Assert.That(app.ScreenDiceLayer114.Dice.ActiveVisualCount, Is.EqualTo(forSale+owned),
+                "Shop dice remain behind the modal dimmer under the card details dialog.");
+            Assert.That(app.ScreenDiceLayer114.Image.enabled, Is.True);
+            var modalRoot = FindActive<RectTransform>("DialogTitle").transform;
+            while (modalRoot.parent != app.canvas.transform) modalRoot = modalRoot.parent;
+            Assert.That(app.ScreenDiceLayer114.Image.transform.GetSiblingIndex(), Is.LessThan(modalRoot.GetSiblingIndex()));
+            yield return DiceShot114("shop-details");
+            Click("CloseDialog");yield return Art073Settle(.3f);
+            yield return DiceShot114("shop");
             // An owned die opens the dice library on itself.
             ExecuteEvents.Execute(strip[1].gameObject,new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left},ExecuteEvents.pointerClickHandler);
             Assert.That(FindActive<TextMeshProUGUI>("DialogTitle").text,Is.EqualTo("你的骰子"));
@@ -260,7 +272,7 @@ namespace DiceCraft.Tests
                 Assert.That(face.GetComponent<MeshRenderer>().sharedMaterial,Is.SameAs(app.table.faceMaterial),names[i]);
                 var body=app.UiDice073.GetFaceOrientation("$static-preview:style-"+i).Find("Body").GetComponent<MeshRenderer>();
                 Assert.That(body.sharedMaterial,Is.SameAs(i==4||i==5?app.table.glassMaterial:app.table.bodyMaterial),names[i]);
-                Assert.That(body.gameObject.layer,Is.EqualTo(Art073DiceLayer.Layer));
+                Assert.That(body.gameObject.layer,Is.EqualTo(Art073DiceLayer.ModalLayer114));
             }
             Click("CloseDialog");yield return null;
             Assert.That(StateJson(),Is.EqualTo(state));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));

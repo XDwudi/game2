@@ -92,9 +92,9 @@ namespace DiceCraft
         private bool Ready()
         {
             if (!rect.gameObject.activeInHierarchy || table.designRoot == null || table.viewCamera == null) return false;
-            // Wait for a fading panel: a die drawn at full strength over a half-faded card reads as a glitch.
+            // Keep the screen layer visible beneath the modal dimmer. A fully hidden ancestor still owns no visible dice.
             if (groups == null) groups = rect.GetComponentsInParent<CanvasGroup>();
-            foreach (var group in groups) if (group != null && group.alpha < .999f) return false;
+            foreach (var group in groups) if (group != null && group.alpha <= .001f) return false;
             if (viewport == null) return true;
             // A canvas mask cannot clip the dice texture: hide the die unless its whole cell is inside the viewport.
             rect.GetWorldCorners(corners); var area = viewport.rect;

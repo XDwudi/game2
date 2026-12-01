@@ -9,16 +9,29 @@ namespace DiceCraft
     {
         /// <summary>Premultiplied material of the interface dice image. Bound by V073Setup so the shader ships with the player.</summary>
         public Material uiDiceImageMaterial073;
-        private Art073DiceLayer uiDiceLayer073;
+        private Art073DiceLayer uiDiceLayer073, modalDiceLayer114;
         /// <summary>The table that draws interface dice. Never rolls; never holds a hand.</summary>
-        public DiceTable UiDice073 => uiDiceLayer073 != null ? uiDiceLayer073.Dice : null;
-        public Art073DiceLayer UiDiceLayer073 => uiDiceLayer073;
+        public DiceTable UiDice073 => UiDiceLayer073 != null ? UiDiceLayer073.Dice : null;
+        public Art073DiceLayer UiDiceLayer073 => modal && modalDiceLayer114 != null ? modalDiceLayer114 : uiDiceLayer073;
+        public Art073DiceLayer ScreenDiceLayer114 => uiDiceLayer073;
+
 
         private void InitializeUiDice073()
         {
             if (uiDiceLayer073 != null || table == null || table.viewCamera == null) return;
             uiDiceLayer073 = gameObject.AddComponent<Art073DiceLayer>();
-            uiDiceLayer073.Configure(table, canvas, main, overlay, uiDiceImageMaterial073, () => modal);
+            uiDiceLayer073.Configure(table, canvas, main, uiDiceImageMaterial073, false);
+        }
+
+        private DiceTable DiceOwner114(bool inModal)
+        {
+            if (!inModal) return uiDiceLayer073.Dice;
+            if (modalDiceLayer114 == null)
+            {
+                modalDiceLayer114 = gameObject.AddComponent<Art073DiceLayer>();
+                modalDiceLayer114.Configure(table, canvas, overlay, uiDiceImageMaterial073, true);
+            }
+            return modalDiceLayer114.Dice;
         }
 
         /// <summary>Three-quarter view with physical face 1 toward the viewer.</summary>
@@ -33,7 +46,9 @@ namespace DiceCraft
         {
             var rect = UiKit.Rect(parent, name, x, y, w, h);
             var view = UiKit.Component<Art073DieView>(rect.gameObject);
-            view.Bind(UiDice073, slot, die, size, DieRest073(restFace), () => inModal ? modal : !modal && !inMenu && !CoveredByGuide073(rect), clip, true, spin);
+            var owner = DiceOwner114(inModal);
+            view.Bind(owner, slot, die, size, owner.FaceToCamera073(restFace, -27f, 33f),
+                () => inModal ? modal : !inMenu && !CoveredByGuide073(rect), clip, true, spin);
             view.clicked = click; view.faceClicked = faceClick; view.turned = null;
             return view;
         }
