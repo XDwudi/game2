@@ -844,7 +844,8 @@ namespace DiceCraft
             else if (s.stage.qualified && s.stage.remainingSubmissions > 0)
                 reason = !h.hasRolled && canRoll ? "已达标：掷骰继续，或结束本关" : "已达标：继续提交，或结束本关";
             else if (TollShort112(toll) && throwsLeft)
-                reason = TollRefusedText112(toll) + (canSubmit ? "提交计分" : "选骰子并锁定");
+                reason = canSubmit ? "重掷缺 " + PlayerNumberFormat.Gold(toll - s.gold) + " 金币，提交计分"
+                    : "重掷要 " + toll + " 金币，选骰子并锁定";
             else if (canSubmit)
                 reason = locked >= s.stage.capacity || !canRoll ? "提交计分" : "提交计分，或重掷其余的骰子";
             else if (!h.hasRolled)
