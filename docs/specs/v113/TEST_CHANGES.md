@@ -137,3 +137,12 @@ W4 交付 `GoldenScoresV113.json`（2,311 份计分样例 = 新写 102 份 + V11
 | — | `PLAY_Bootstrap_RealReferences71IconsFontAndSingleInputSystem`、`PLAY_W22I_01_EveryStyleShowsItsOwnArtWherePicturesAppear`、`PLAY_V111_CustomUpgradeListBuysTwiceThenTheEntryIsGreyed` | 内容数 185 → 184、自选改造 11 → 10 | §5、§6.1 |
 
 同时修正玩家可见的过时文字：手册“祭坛”条目（`GameApp.V05.cs`，原文仍写“每关开始时摧毁右侧卡牌”）与人员流动的说明。
+
+修正后在 `72c6e360` 提交前的工作区里复查了三次（只跑相关用例，报告在 `evidence/v113/unity/`，不进门禁；W9 复核 N7 补记）：`nunit-20261201-043042.xml` 29 条里 28 过，`PLAY_V21_FW14…` 仍按旧数期望 70、实得 64，于是改为 T-UI-18；`nunit-20261201-043243.xml` 单跑 FW14 通过；`nunit-20261201-043456.xml` 单跑新加的满骰替换截图用例（S1、S3）通过。
+
+### 冻结运行记录（不改测试）
+
+- 冻结候选 `72c6e360`：EditMode 7,640 / 7,640；PlayMode 1080 与 720 各 391 / 391。门禁拒收两份 PlayMode 报告：运行开始时编辑器改写过的动态字体缓存 `DiceChineseFallback.asset` 没有还原，绑定快照与冻结源不一致（门禁按设计拒收）。两档在干净工作区重跑，各 391 / 391。
+- macOS 打包拒收：`bundleVersion` 仍是 1.1.2。改为 1.1.3 成为新的冻结提交 `f361ba20`，门禁链全部重跑。
+- `f361ba20` 的第一次 PlayMode 1080：390 / 391，`PLAY_W20X_00_StrayRealMouseLeavesTheGameplayItemHoverTestUnaffected` 量到悬停延迟 0.29980 秒，下限 0.2999。原因是 `Time.unscaledTime` 为 32 位浮点，长时间运行后（超过 2,048 秒）分辨率约 0.24 毫秒，大于测试的 0.1 毫秒容差；与本版改动无关，前三次全量都通过。为不再次重冻结，不改测试、原样重跑；容差按浮点分辨率放宽（或改用 `Time.realtimeSinceStartupAsDouble`）留作后续修正。
+- `f361ba20` 进门禁的三份报告：EditMode 7,640 / 7,640（`nunit-20261201-101610.xml`），PlayMode 1080 原样重跑 391 / 391（`nunit-20261201-130044.xml`），720 为 391 / 391（`nunit-20261201-141812.xml`）。
