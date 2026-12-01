@@ -60,7 +60,7 @@ namespace DiceCraft.Tests
         {
             public string id, enchantment, instance, offerId, offerInstance, heldValue, offeredValue, verb;
             public long quote;
-            [NonSerialized] public object heldFace, shelfFace;
+            [NonSerialized] public readonly Dictionary<GameApp.CardSize13,Button> rendered = new Dictionary<GameApp.CardSize13,Button>();
         }
         [Serializable] private sealed class Cp1CardManifest114
         {
@@ -143,7 +143,15 @@ namespace DiceCraft.Tests
         private static string GalleryLabel114(Transform root, string name)
             => root.GetComponentsInChildren<TMPro.TMP_Text>(false).Single(t=>t.name==name).text;
 
-        private IEnumerator CollectGalleryInstances114(Cp1CardManifest114 manifest, Type faceType)
+        private Button DrawGalleryCard114(Transform parent, MethodInfo draw, object face, int i, GameApp.CardSize13 size)
+        {
+            float w=size==GameApp.CardSize13.Tile?100:size==GameApp.CardSize13.Compact?280:size==GameApp.CardSize13.Shop?220:210;
+            float h=size==GameApp.CardSize13.Tile?104:size==GameApp.CardSize13.Compact?117:size==GameApp.CardSize13.Shop?348:244;
+            float x=46+(i%6)*302f,y=118+(i/6)*430f;
+            return (Button)draw.Invoke(app,new object[]{parent,"Sample_"+Cp1CardIds114[i],x,y,w,h,face,size,null,true});
+        }
+
+        private IEnumerator CollectGalleryInstances114(Cp1CardManifest114 manifest, Type faceType, MethodInfo draw, Transform retained)
         {
             const BindingFlags method = BindingFlags.Instance|BindingFlags.NonPublic;
             var make=typeof(GameApp).GetMethod("InstanceFace114",method);
@@ -167,27 +175,40 @@ namespace DiceCraft.Tests
                     shelf[i].controller=BoundaryController(fixture,id,enchantment);
                 }
                 yield return LoadOrdinaryShop114(fixture);
+                app.ApplyTheme11(GameTheme.DefaultId,false);
+                yield return W11Settle();
                 foreach(var held in app.Session.State.controllers)
                 {
                     string id=held.definitionId;
                     string offerId=shelf.Single(o=>o.contentId==id).offerId;
                     var offer=app.Session.State.shop.offers.Single(o=>o.offerId==offerId);
                     var liveShelf=Button("Offer_"+offerId).transform;
+                    object heldFace=make.Invoke(app,new object[]{held,true});
+                    object shelfFace=make.Invoke(app,new object[]{offer.controller,false});
                     var row=new GalleryInstance114 { id=id,enchantment=enchantment,instance=held.instanceId,
                         offerId=offerId,offerInstance=offer.controller.instanceId,
-                        heldFace=make.Invoke(app,new object[]{held,true}),shelfFace=make.Invoke(app,new object[]{offer.controller,false}),
                         quote=app.Session.GetOfferNetPrice(offer),verb=GalleryLabel114(liveShelf,"PriceWord13") };
-                    row.heldValue=(string)faceType.GetField("value").GetValue(row.heldFace);
-                    row.offeredValue=(string)faceType.GetField("value").GetValue(row.shelfFace);
+                    row.heldValue=(string)faceType.GetField("value").GetValue(heldFace);
+                    row.offeredValue=(string)faceType.GetField("value").GetValue(shelfFace);
                     Assert.That(GalleryLabel114(liveShelf,"Price"),Is.EqualTo(row.quote.ToString()),id+" live shelf quote");
                     Assert.That(row.verb,Is.Not.Empty,id+" live shelf verb");
-                    faceType.GetField("price").SetValue(row.shelfFace,row.quote);
-                    if(row.verb!="购买")faceType.GetField("availability").SetValue(row.shelfFace,row.verb);
+                    faceType.GetField("price").SetValue(shelfFace,row.quote);
+                    if(row.verb!="购买")faceType.GetField("availability").SetValue(shelfFace,row.verb);
                     if(id=="C56")
                     {
                         Assert.That(held.state.growth,Is.EqualTo(40));
                         Assert.That(row.heldValue,Is.EqualTo("加成 +1.4"));
                         Assert.That(GalleryLabel114(Button("Controller_"+held.instanceId).transform,"State"),Is.EqualTo("+1.4"));
+                    }
+                    int index=Array.IndexOf(Cp1CardIds114,id);
+                    faceType.GetField("ordinal").SetValue(heldFace,index+1);
+                    foreach(GameApp.CardSize13 size in Enum.GetValues(typeof(GameApp.CardSize13)))
+                    {
+                        // DrawCard13 re-reads the instance using this session's live roster and emitters.
+                        // Retain the produced controls, never the view models across a scene transition.
+                        var card=DrawGalleryCard114(app.canvas.transform,draw,size==GameApp.CardSize13.Shop?shelfFace:heldFace,index,size);
+                        card.transform.SetParent(retained,false);
+                        row.rendered.Add(size,card);
                     }
                     manifest.gallery.Add(row);
                 }
@@ -204,11 +225,18 @@ namespace DiceCraft.Tests
             var faceType=typeof(GameApp).GetNestedType("CardFace13",BindingFlags.NonPublic);
             var draw=typeof(GameApp).GetMethod("DrawCard13",BindingFlags.NonPublic|BindingFlags.Instance);
             bool wasClean=GameApp.CleanCapture11; GameApp.CleanCapture11=true;
+            GameObject retained=null;
             try
             {
                 // W10's archived originals used definition-only faces and a fixed price of five.
                 // Only the candidate adds the saved, live-instance coverage described in its manifest.
-                if(manifest.phase=="sample")yield return CollectGalleryInstances114(manifest,faceType);
+                if(manifest.phase=="sample")
+                {
+                    retained=new GameObject("CP1 saved-instance gallery",typeof(RectTransform));
+                    retained.SetActive(false);
+                    UnityEngine.Object.DontDestroyOnLoad(retained);
+                    yield return CollectGalleryInstances114(manifest,faceType,draw,retained.transform);
+                }
                 foreach(GameApp.CardSize13 size in Enum.GetValues(typeof(GameApp.CardSize13)))
                 foreach(bool enchanted in new[]{false,true})
                 {
@@ -221,31 +249,31 @@ namespace DiceCraft.Tests
                         UiKit.Box(root,"Backdrop",0,0,1920,1080,UiKit.Background);
                         string caption=size==GameApp.CardSize13.Table?"桌面":size==GameApp.CardSize13.Shop?"商店":size==GameApp.CardSize13.Compact?"紧凑":"图块";
                         UiKit.Text(root,"Title",caption+(enchanted?" · 带附魔":" · 无附魔"),46,24,1000,64,28,UiKit.TextColor);
-                        float w=size==GameApp.CardSize13.Tile?100:size==GameApp.CardSize13.Compact?280:size==GameApp.CardSize13.Shop?220:210;
-                        float h=size==GameApp.CardSize13.Tile?104:size==GameApp.CardSize13.Compact?117:size==GameApp.CardSize13.Shop?348:244;
                         for(int i=0;i<Cp1CardIds114.Length;i++)
                         {
                             string id=Cp1CardIds114[i];
                             string enchantment=enchanted?"slotless":"none";
                             var row=manifest.gallery.SingleOrDefault(r=>r.id==id && r.enchantment==enchantment);
                             bool shop=size==GameApp.CardSize13.Shop;
-                            object face;
+                            float x=46+(i%6)*302f,y=118+(i/6)*430f;
+                            UiKit.Text(root,"Label_"+id,id,x,y-43,136,38,22,UiKit.TextColor);
+                            Button card;
                             if(manifest.phase=="sample")
                             {
                                 Assert.That(row,Is.Not.Null,id);
-                                face=shop?row.shelfFace:row.heldFace;
+                                card=row.rendered[size];
+                                Assert.That(card!=null,Is.True,id+" "+size+" retained rendering");
+                                card.transform.SetParent(root,false);
                             }
                             else
                             {
-                                face=Activator.CreateInstance(faceType,true);
+                                object face=Activator.CreateInstance(faceType,true);
                                 faceType.GetField("contentId").SetValue(face,id);
                                 faceType.GetField("enchantment").SetValue(face,enchantment);
                                 if(shop)faceType.GetField("price").SetValue(face,5L);
+                                else faceType.GetField("ordinal").SetValue(face,i+1);
+                                card=DrawGalleryCard114(root,draw,face,i,size);
                             }
-                            if(!shop)faceType.GetField("ordinal").SetValue(face,i+1);
-                            float x=46+(i%6)*302f,y=118+(i/6)*430f;
-                            UiKit.Text(root,"Label_"+id,id,x,y-43,136,38,22,UiKit.TextColor);
-                            var card=(Button)draw.Invoke(app,new object[]{root,"Sample_"+id,x,y,w,h,face,size,null,true});
                             Assert.That(card.transform.Find("Icon_"+id),Is.Not.Null,id);
                             if(row!=null && shop)
                             {
@@ -256,7 +284,7 @@ namespace DiceCraft.Tests
                             {
                                 bool tile=size==GameApp.CardSize13.Tile;
                                 Assert.That(card.transform.Find(tile?"TileValue114":"ValueBadge13"),Is.Not.Null,id);
-                                Assert.That(GalleryLabel114(card.transform,"State"),Is.EqualTo(tile?"+1.4":"加成 +1.4"),id);
+                                Assert.That(GalleryLabel114(card.transform,"State"),Is.EqualTo(tile?"+1.4":"加成 +1.4"),id+" "+size+" "+enchantment);
                             }
                         }
                         yield return CaptureCp1Evidence114("w4", size+(enchanted?"-enchanted":"-plain"),manifest,root);
@@ -295,7 +323,7 @@ namespace DiceCraft.Tests
                 }
                 Assert.That(manifest.images.Count,Is.EqualTo(56));
             }
-            finally {GameApp.CleanCapture11=wasClean;}
+            finally { if(retained!=null)UnityEngine.Object.Destroy(retained); GameApp.CleanCapture11=wasClean; }
         }
 
         [UnityTest]
