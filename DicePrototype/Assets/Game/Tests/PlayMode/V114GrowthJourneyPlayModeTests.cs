@@ -341,6 +341,8 @@ namespace DiceCraft.Tests
                 VisibleGrowthText114(tooltip, "State", "加成 " + amount);
                 VisibleGrowthText114(tooltip, "Growth114", grow ? "已成长 +0.4" : "已成长 +0");
                 if(tour!=null) yield return CaptureGrowthView114(folder,tour,grow,"hover",tooltip,instance);
+                Assert.That(tooltip.Find("ValueBadge131"), Is.Null, "C56 has one current-value badge");
+                yield return HoverBadge114(tooltip,shopCard.transform,"",UiKit.Violet);
                 ExecuteEvents.Execute(shopCard.gameObject, pointer, ExecuteEvents.pointerExitHandler);
 
                 yield return LoadGrowthView114(branch.terminal, instance, delta);

@@ -105,15 +105,16 @@ namespace DiceCraft
             return Contrast11(Color.black, fill) >= Contrast11(Color.white, fill) ? Color.black : Color.white;
         }
 
-        private static void DrawBadge114(Transform parent, string text, Rect area, bool warning, int index)
+        private static float DrawBadge114(Transform parent, string text, Rect area, bool warning, int index, bool alignLeft = false)
         {
             string suffix = index == 0 ? "" : index.ToString();
             var tint = BadgeTint114(text, warning);
             float width = Mathf.Min(area.width, Mathf.Ceil(PreferredWidth11(text, 19.5f)) + 18);
-            float x = area.center.x - width * .5f;
+            float x = alignLeft ? area.x : area.center.x - width * .5f;
             var chip = Surface11(parent, "ValueBadge13" + suffix, x, area.y + 2, width, area.height - 4, "ui_chip_label", tint);
             var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, 19.5f, BadgeInk114(chip.GetComponent<Image>(), text), TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
+            return width;
         }
 
         private void DrawTall114(Transform t, CardFace13 card, Rect inner, CardSize13 size, string rarity, Color tint, string title, CardCopy114 copy)
@@ -314,7 +315,14 @@ namespace DiceCraft
 
             if (Enchanted13(face)) CardEnchant13(sheet, face, width - 44, 13, 26);
             Row("Name", NameOf(copy.id) + " · " + Art07Rarity(copy.id), 25, true, 50);
-            Row("State", string.Join("  ", BadgeLines114(copy, DynamicValue114(face))), 20, true);
+            var badges = BadgeLines114(copy, DynamicValue114(face));
+            float badgeX = pad;
+            for (int i = 0; i < badges.Length; i++)
+            {
+                var area = new Rect(badgeX, y, width - pad - badgeX, 34);
+                badgeX += DrawBadge114(sheet, badges[i], area, face.valueWarning, i, alignLeft: true) + 8;
+            }
+            y += 34 + 3;
             Row("Growth114", GrowthNote114(item, held));
             Row("Description", copy.effect, 20);
             for (int i = 0; i < copy.tips.Length; ++i) Row("Tip114_" + i, copy.tips[i]);

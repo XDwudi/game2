@@ -48,6 +48,48 @@ namespace DiceCraft.Tests
 
         private static string UnwrapContext114(string text) => text.Replace("\r","").Replace("\n","");
 
+        private static IEnumerator HoverBadge114(RectTransform sheet, Transform card, string suffix, Color category)
+        {
+            var chip = sheet.Find("ValueBadge13"+suffix)?.GetComponent<Image>();
+            Assert.That(chip != null && chip.isActiveAndEnabled && !chip.canvasRenderer.cull, Is.True, "Visible tooltip badge "+suffix);
+            Assert.That(chip.sprite, Is.SameAs(UiKit.Template("ui_chip_label")));
+            var label = sheet.Find("State"+suffix).GetComponent<TextMeshProUGUI>();
+            Color.RGBToHSV(category, out float hue, out _, out _);
+            Color.RGBToHSV(chip.color, out float actualHue, out float saturation, out _);
+            Assert.That(saturation, Is.Positive, label.text);
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(hue*360,actualHue*360)), Is.LessThan(.5f), label.text+" category hue");
+            var printed = card.Find("ValueBadge13"+suffix)?.GetComponent<Image>();
+            if (printed != null) Assert.That(chip.color, Is.EqualTo(printed.color), "Same paint as the printed badge");
+
+            yield return new WaitForEndOfFrame();
+            var box = GrowthPixels114(label.rectTransform);
+            var drawn = ReadGrowthStrip114(box);
+            Color[] under;
+            try
+            {
+                label.enabled = false;
+                Canvas.ForceUpdateCanvases();
+                yield return new WaitForEndOfFrame();
+                under = ReadGrowthStrip114(box);
+            }
+            finally { label.enabled = true; Canvas.ForceUpdateCanvases(); }
+            // Match fully inked stroke pixels; the no-text pass supplies their actual chip colour.
+            Color32 ink = label.color;
+            var ratios = new List<float>();
+            for (int i = 0; i < drawn.Length; i++)
+            {
+                Color32 p = drawn[i], back = under[i];
+                if (Math.Abs(p.r-ink.r)>6 || Math.Abs(p.g-ink.g)>6 || Math.Abs(p.b-ink.b)>6 || p.Equals(back)) continue;
+                ratios.Add(GameApp.Contrast11(p, back));
+            }
+            Assert.That(ratios.Count, Is.GreaterThanOrEqualTo(3), label.text+" actual stroke cores");
+            ratios.Sort();
+            // As in W11b, use the median drawn core on the texture; the separate glyph check covers the frame edges.
+            float ratio = ratios[ratios.Count/2];
+            TestContext.Out.WriteLine(label.text+" / "+ratios.Count+" stroke cores / median "+ratio.ToString("0.000",CultureInfo.InvariantCulture)+":1");
+            Assert.That(ratio, Is.GreaterThanOrEqualTo(GameApp.MinContrast11), label.text);
+        }
+
         private IEnumerator ReadCardTip114(Button anchor,ContextCopy114 copy,string scope,string hand,string sale,
             List<string[]> common)
         {
@@ -60,7 +102,10 @@ namespace DiceCraft.Tests
             var expected=new List<KeyValuePair<string,string>>();
             void Row(string id,string text) => expected.Add(new KeyValuePair<string,string>(id,text));
             Row("Name",app.Config.Controller(copy.id).displayName+" · 稀有");
-            Row("State",copy.faceValue.Replace(" 得分 ","  得分 "));
+            var values = copy.faceValue.Split(new[]{" 得分 "}, StringSplitOptions.None);
+            Assert.That(values, Has.Length.EqualTo(2));
+            Row("State",values[0]);
+            Row("State1","得分 "+values[1]);
             Row("Description",copy.effect);
             for(int i=0;i<copy.tips.Length;i++)Row("Tip114_"+i,copy.tips[i]);
             if(hand!=null)Row("ThisHand114",hand);
@@ -68,6 +113,12 @@ namespace DiceCraft.Tests
             Row("More","点击看全部");
             Assert.That(rows.Select(r=>r.name),Is.EqualTo(expected.Select(r=>r.Key)),scope);
             Assert.That(rows.Select(r=>r.text),Is.EqualTo(expected.Select(r=>r.Value)),scope);
+            Assert.That(sheet.rect.width, Is.EqualTo(420));
+            yield return HoverBadge114(sheet,anchor.transform,"",UiKit.Violet);
+            yield return HoverBadge114(sheet,anchor.transform,"1",UiKit.Gold);
+            var firstChip = sheet.Find("ValueBadge13") as RectTransform;
+            var nextChip = sheet.Find("ValueBadge131") as RectTransform;
+            Assert.That(nextChip.anchoredPosition.x - firstChip.anchoredPosition.x - firstChip.rect.width, Is.EqualTo(8).Within(.01f),scope);
             Assert.That(rows.Count(r=>r.name.StartsWith("Tip114_")),Is.LessThanOrEqualTo(3),scope);
             Assert.That(rows.Any(r=>copy.more.Contains(r.text)),Is.False,scope+" has no detail-only tip");
             common.Add(rows.Where(r=>r.name!="ThisHand114" && r.name!="Sale114")
@@ -87,7 +138,9 @@ namespace DiceCraft.Tests
                 Assert.That(row.textInfo.lineInfo.Take(row.textInfo.lineCount).All(line=>line.visibleCharacterCount>0),
                     Is.True,scope+" blank TMP line inside "+row.name);
                 float top=-row.rectTransform.anchoredPosition.y;
-                Assert.That(top-previousBottom,Is.InRange(-.5f,18f),scope+" gap preceding "+row.name);
+                if(row.name=="State1")
+                    Assert.That(top,Is.EqualTo(-sheet.Find("State").GetComponent<RectTransform>().anchoredPosition.y).Within(.01f),scope+" second badge on the value row");
+                else Assert.That(top-previousBottom,Is.InRange(-.5f,18f),scope+" gap preceding "+row.name);
                 previousBottom=top+row.rectTransform.rect.height;
                 Assert.That(glyphs.All(r=>r.xMin>=panel.xMin-1.5f && r.xMax<=panel.xMax+1.5f &&
                     r.yMin>=panel.yMin-1.5f && r.yMax<=panel.yMax+1.5f),Is.True,scope+" "+row.name+" outside paper");
