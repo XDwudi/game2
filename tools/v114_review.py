@@ -20,8 +20,8 @@ SIZES = ("1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x216
 PAIR_SIZES = ("1920x1080", "1280x720")
 ZOOM_SIZES = ("1280x720", "1920x1080", "2560x1440", "3840x2160")
 IDS = "C02 C09 C29 C41 C45 C47 C54 C56 C64 C100 C115 C137".split()
-DICE = {"04-pool": "骰池", "05-locked-row": "提交栏", "06-inspect": "查看骰子", "07-eight-finishes": "八种骰面", "08-shop": "商店右栏"}
-MENU = {"01-menu-empty": "无存档", "03-menu-saved": "有存档"}
+DICE = {"04-pool": "骰池", "05-locked-row": "提交栏", "06-inspect": "查看骰子", "07-eight-finishes": "八种骰面", "08-shop": "商店右栏", "09-shop-under-dialog": "弹窗下的商店骰子", "10-weight-five": "权重 5 的黄金面"}
+MENU = {"01-menu-empty": "无存档", "02-new-run": "新局弹窗的托盘", "03-menu-saved": "有存档"}
 PICK = {"study": "指定升级", "custom-upgrades": "自选改造", "face-S1": "选择骰子", "face-S2": "选择骰面", "face-S3": "确认改造"}
 ACTIONS = dict(zip(("01-ready", "02-rolling", "03-rolled", "04-pending", "05-locked", "06-unlock"),
                    ("准备", "投掷中", "掷后", "选中", "锁定", "可撤回")))
@@ -72,6 +72,8 @@ def render_tables(markdown):
             sections += flush()
             if line.startswith("### "):
                 result.append("<h4>"+escape(line[4:])+"</h4>")
+            elif line.strip() and line.strip() != "---":
+                result.append("<p>"+text_cell(line).replace("**","")+"</p>")
     sections += flush()
     return "".join(result), sections
 
@@ -112,7 +114,7 @@ class Review:
                     raise ValueError(f"截图尺寸或格式不符，实际 {shot.size} / {shot.format}")
                 shot.verify()
             asset = self.out/"assets"/(sha+".png")
-            if not asset.exists():
+            if not asset.exists() or digest(asset) != sha:
                 shutil.copyfile(path, asset)
             self.files[sha] = {"file": plain(path), "asset": asset.relative_to(self.out).as_posix(), "source": plain(provenance) if provenance else None}
             self.snapshots[cache_key] = asset
@@ -302,6 +304,13 @@ class Review:
             report=self.resolution(phase)/"report.json"
             if report.exists():
                 obj=read(report)
+                complete = (obj.get("complete_matrix") is True and set(obj.get("scope", [])) == set(SIZES)
+                            and all(obj.get("measurements", {}).get(size, {}).get("pages") == 15 for size in SIZES))
+                if not complete:
+                    self.errors.append(f"{plain(report)} 未完成 11 档各 15 页的窗口化巡检")
+                self.errors.extend(plain(report)+" — "+issue for issue in obj.get("integrity", []))
+                if phase == "sample" and (obj.get("status") != "PASS" or obj.get("findings")):
+                    self.errors.append(f"{plain(report)} 的样例巡检仍有未处理项")
                 lines.append("<details><summary>"+("基线" if phase=="before" else "样例")+"巡检 · "+escape(obj.get("status","未知"))+"</summary>")
                 lines.append("<p>"+self.source_link(report,"完整报告")+"</p><ul>")
                 items=obj.get("integrity",[])+obj.get("findings",[])+[k+" → "+v for k,v in obj.get("resolved",{}).items()]
