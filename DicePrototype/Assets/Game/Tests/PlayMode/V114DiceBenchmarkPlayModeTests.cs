@@ -25,6 +25,10 @@ namespace DiceCraft.Tests
             public int width,height,msaa,warmup,frames,focused,cpuSamples,gpuSamples,qualityLevel;
             public float canvasScale,cameraSize;
             public bool frameTimingEnabled;
+            public string aaMode="unverified",pipelineGuid,rendererGuid,cameraPath,cameraPose,cameraAA,cameraAAQuality,uiCameraPath,worldAttachment,uiAttachment,worldPngSha256,dieShaderSha256;
+            public string[] dieShaders;
+            public int worldSamples,uiSamples;
+            public bool cameraAllowMSAA,cameraPost,smaaOutput,toneNeutral;
             public double wallMedianMs,wallP95Ms,cpuMedianMs,gpuMedianMs;
         }
 
@@ -77,7 +81,7 @@ namespace DiceCraft.Tests
             finally {QualitySettings.vSyncCount=oldSync;Application.targetFrameRate=oldRate;}
             Assert.That(app.table.ActiveVisualCount,Is.EqualTo(10));
             string dir=Path.GetFullPath(Path.Combine(Application.dataPath,"../../artifacts/cache/v114/frames",
-                (app.table.bodyMaterial.shader.name=="DiceCraft/Art114/Body"?"sample":"before")+"-msaa"+msaa,
+                (app.table.bodyMaterial.shader.name=="DiceCraft/Art114/Body"?"sample":"before")+"-msaa"+msaa+"-"+app.table.viewCamera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().antialiasing,
                 Screen.width+"x"+Screen.height,DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
             Directory.CreateDirectory(dir);
             double Quantile(double[] sample,double q)
@@ -98,6 +102,11 @@ namespace DiceCraft.Tests
             File.WriteAllText(Path.Combine(dir,"frames.csv"),csv.ToString());
             File.WriteAllText(Path.Combine(dir,"sample.json"),JsonUtility.ToJson(report,true));
             TestContext.WriteLine("V114_PERF10 "+dir+"; median="+report.wallMedianMs);
+#if UNITY_EDITOR
+            try {yield return ReadDiceAa114(report,dir);}
+            finally {File.WriteAllText(Path.Combine(dir,"sample.json"),JsonUtility.ToJson(report,true));}
+            Assert.That(report.aaMode,Is.Not.EqualTo("unverified"),"AA render graph, neutral color or UI RT mismatch; raw timings retained.");
+#endif
             Assert.That(wall.All(x=>x>0),Is.True);
         }
     }

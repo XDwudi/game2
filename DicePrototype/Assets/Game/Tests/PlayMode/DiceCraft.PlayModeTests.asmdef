@@ -1,7 +1,7 @@
 {
   "name": "DiceCraft.PlayModeTests",
   "rootNamespace": "DiceCraft.Tests",
-  "references": ["DiceCraft.Core", "DiceCraft.Runtime", "Unity.TextMeshPro", "Unity.ugui", "Unity.InputSystem"],
+  "references": ["DiceCraft.Core", "DiceCraft.Runtime", "Unity.TextMeshPro", "Unity.ugui", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false
 }
