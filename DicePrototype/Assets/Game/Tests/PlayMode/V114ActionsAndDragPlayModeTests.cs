@@ -166,6 +166,8 @@ namespace DiceCraft.Tests
             {
                 var state = ShopBoundaryFixture();
                 Equip09(state, definitions.Take(count).ToArray());
+                var colourCard = state.controllers.SingleOrDefault(card => card.definitionId == "C45");
+                if (colourCard != null) colourCard.state.activeColor = "blue";
                 foreach (var extra in state.controllers.Skip(state.controllerSlots)) extra.enchantmentId = ControllerRules.SlotlessEnchantmentId;
                 yield return LoadBoundaryFixture(state);
                 ResumeBoundaryFixture();

@@ -79,12 +79,12 @@ namespace DiceCraft
                 var ink=LabelOn11(tile.Find("Face").GetComponent<Image>(),UiKit.Ink);
                 string notNow=HandNotPlayableText113(id);
                 if (notNow!=null) tile.Find("Face").GetComponent<Image>().color=Color.Lerp(Color.white,UiKit.Muted,.23f);
-                PickerText114(tile,"StudyName"+id,NameOf(id),new Rect(83,6,147,32),22,ink,true);
-                PickerText114(tile,"StudyLevel"+id,"Lv."+row.level+" → Lv."+(row.level+1),new Rect(83,39,145,28),19.5f,ink);
+                PickerText114(tile,"StudyName"+id,NameOf(id),new Rect(83,4,147,36),22,ink,true);
+                PickerText114(tile,"StudyLevel"+id,"Lv."+row.level+" → Lv."+(row.level+1),new Rect(83,35,145,36),19.5f,ink);
                 int price=Session.GetStudyPrice(id);
                 string delta=StudyChange114(row)+(selectable?"":" · 还差 "+(price-ViewState.gold));
-                PickerText114(tile,"StudyChange"+id,delta,new Rect(14,height-35,286,29),19.5f,ink);
-                if(notNow!=null) PickerText114(tile,"StudyBlocked"+id,"现在打不出",new Rect(195,39,116,28),19.5f,UiKit.Danger);
+                PickerText114(tile,"StudyChange"+id,delta,new Rect(14,height-38,286,35),19.5f,ink);
+                if(notNow!=null) PickerText114(tile,"StudyBlocked"+id,"现在打不出",new Rect(195,35,116,36),19.5f,UiKit.Danger);
                 PickerPrice114(tile,"StudyPrice"+id,price,234,6,selectable,70);
             }
             var info=UiKit.PaperFrame(paper,"StudyDetail114",1030,100,524,650,UiKit.Paper);
@@ -145,7 +145,7 @@ namespace DiceCraft
                 PickerPrice114(tile,"CustomPrice"+id,option.price,382,6,ViewState.gold>=option.price,86);
                 PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,36,352,54),19.5f,ink);
                 string scope=option.maxSelectableFaces==0?"整颗骰子":option.maxSelectableFaces==1?"改 1 面":"改 1 面，可再加 1 面";
-                PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,88,352,28),19.5f,reason==null?ink:UiKit.Danger);
+                PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,84,352,36),19.5f,reason==null?ink:UiKit.Danger);
             }
             var pick=options.First(o=>o.upgradeId==selected);
             var info=UiKit.PaperFrame(paper,"CustomDetail114",1030,100,524,650,UiKit.Paper);

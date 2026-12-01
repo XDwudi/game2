@@ -9,6 +9,8 @@ namespace DiceCraft
     // Page composition only. All actions keep the existing session and save paths.
     public sealed partial class GameApp
     {
+        private static readonly int[] DefaultCoverDrawOrder114 = { 0, 3, 1, 2 };
+
         private void Menu071()
         {
             ShowMenuTray17(true);
@@ -27,8 +29,9 @@ namespace DiceCraft
                 cardY = new[] { rearCenter.y + 64, rearCenter.y + 58, rearCenter.y + 58, rearCenter.y + 64 };
                 angles = new[] { 9f, 3f, -3f, -9f };
             }
-            for(int i=0;i<4;i++)
+            for (int order = 0; order < 4; order++)
             {
+                int i = floor != null ? DefaultCoverDrawOrder114[order] : order;
                 RectTransform card;
                 if(i==1||i==2)
                 {

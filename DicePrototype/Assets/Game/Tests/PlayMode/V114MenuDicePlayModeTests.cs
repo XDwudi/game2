@@ -83,6 +83,11 @@ namespace DiceCraft.Tests
                 }
                 yield return Art073Settle(.65f);
                 yield return DiceShot114(saved?"menu-saved":"menu-empty");
+                Canvas.ForceUpdateCanvases();
+                var backs = new[] { 0, 3 }.Select(i =>
+                    FindActive<RectTransform>("MenuCardBack"+i).Find("PrintedCardBack").GetComponent<UnityEngine.UI.Image>()).ToArray();
+                Assert.That(backs.All(b => b.depth >= 0 && !b.canvasRenderer.cull), Is.True, "Both printed card backs are drawn.");
+                int backDepth = backs.Max(b => b.depth);
                 var cards=new Vector2[4][];
                 for(int i=0;i<4;i++)
                 {
@@ -98,6 +103,11 @@ namespace DiceCraft.Tests
                         Assert.That(state?.text, Is.EqualTo(i == 1 ? "基础分 +15" : "规则"));
                         var body = c.Find("ShortText11")?.GetComponent<TextMeshProUGUI>();
                         Assert.That(body?.text.Replace("\n", ""), Is.EqualTo(i == 1 ? "提交栏每空1格" : "顺子只要4连"));
+                        foreach (string label in new[] { "Name", "Icon_" + id, "State", "ShortText11" })
+                        {
+                            var graphic = c.Find(label).GetComponent<UnityEngine.UI.Graphic>();
+                            Assert.That(graphic.depth, Is.GreaterThan(backDepth), id + "/" + label + " is in front of both printed backs.");
+                        }
                         var chipBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(c, chip);
                         var bodyBounds = RectTransformUtility.CalculateRelativeRectTransformBounds(c, body.rectTransform);
                         Assert.That(chipBounds.min.y, Is.GreaterThanOrEqualTo(bodyBounds.max.y - .01f), id + " badge above its short text");

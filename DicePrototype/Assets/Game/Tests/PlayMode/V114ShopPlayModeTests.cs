@@ -139,7 +139,8 @@ namespace DiceCraft.Tests
                 foreach(var label in panel.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t=>!string.IsNullOrWhiteSpace(t.text)))
                 {
                     label.ForceMeshUpdate();
-                    Assert.That(label.isTextTruncated || label.isTextOverflowing,Is.False,entry+"/"+label.name);
+                    if (label.isTextTruncated || label.isTextOverflowing)
+                        failures.Add($"{entry}/{label.name} '{label.text}' overflows {label.rectTransform.rect.size}, preferred {label.preferredWidth:F1} × {label.preferredHeight:F1}");
                     var ink=W13GlyphCheck(label,entry,drawOrder,failures);
                     Assert.That(ink.Count(),Is.GreaterThan(0),entry+"/"+label.name);
                     Assert.That(ink.All(rect=>Art073Inside(rect,V06ScreenRect(panel))),Is.True,label.name);

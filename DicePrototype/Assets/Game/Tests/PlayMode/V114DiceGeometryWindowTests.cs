@@ -69,6 +69,24 @@ namespace DiceCraft.Tests
 
         private static void ClearOutlineW1(Vector2[] hull, Transform frame, string die)
         {
+            var rim = frame.GetComponent<Image>();
+            if (rim != null && rim.type == Image.Type.Sliced)
+            {
+                Assert.That(Painted114(rim) && rim.sprite != null && !rim.fillCenter, Is.True, die + " needs a visible hollow tray");
+                var mesh = rim.canvasRenderer.GetMesh();
+                var vertices = mesh.vertices.Select(v => RectTransformUtility.WorldToScreenPoint(null, frame.TransformPoint(v))).ToArray();
+                var indices = mesh.triangles;
+                int checkedTriangles = 0;
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    var triangle = new[] { vertices[indices[i]], vertices[indices[i+1]], vertices[indices[i+2]] };
+                    if (Mathf.Abs(Cross114(triangle[0], triangle[1], triangle[2])) < .0001f) continue;
+                    checkedTriangles++;
+                    Assert.That(TouchesInkW1(hull, triangle), Is.False, die + " intersects the nine-slice rim");
+                }
+                Assert.That(checkedTriangles, Is.GreaterThanOrEqualTo(8), die + " has fewer than four rendered rim strips");
+                return;
+            }
             foreach (string side in new[]{"Top","Bottom","Left","Right"})
             {
                 var graphic=frame.Find(side)?.GetComponent<Image>();
