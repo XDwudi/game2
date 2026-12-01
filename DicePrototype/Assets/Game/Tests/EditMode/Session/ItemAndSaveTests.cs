@@ -170,9 +170,10 @@ namespace DiceCraft.Tests
             var build=New().State;
             foreach(var d in build.dice)foreach(var f in d.faces){f.permanentPip=4;f.baseColor="red";f.isGold=true;}
             // p1.1.3 (W6 targets; TEST_CHANGES): C101 carries the base-score enchantment (+10 base) instead of +1.5, so one
-            // hand is (26 + 10) x 60 x 4.5 x 16 x 150.37, about 23.4 million: stage 23 takes its pressure target of 37,500,000
-            // in two hands (the +1.5 build fell 1.5% short), and the final stage under B39 (base from pips only: 26 x ... x 16)
-            // still scores about 1.17 times its 29,000,000. The figures above are those of the p1.1.1 targets.
+            // hand is (26 + 10) x 60 x 4.5 x 16 x 150.37, about 23.4 million: stage 23 takes its pressure target of 42,000,000
+            // in two hands (the +1.5 build already fell short of the round-t2 37,500,000), and the final stage under B39 (base
+            // from pips only: 26 x ... x 16) still scores about 1.06 times its 32,000,000. The figures above are those of the
+            // p1.1.1 targets.
             Equip(build,"C31","C87","C89","C155","C101");foreach(var c in build.controllers)c.enchantmentId=c.definitionId=="C101"?"base10":"mult2";
             foreach(var h in build.handLevels)h.level=12;foreach(var h in build.colorLevels)h.level=12;
             Assert.That(build.isDebug,Is.False);var s=new GameSession(cfg,new MemorySaveStore(),build);
