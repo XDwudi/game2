@@ -140,6 +140,10 @@ class Review:
                     raise ValueError("清单窗口与所选分辨率不符")
                 if not data.get("unity") or not any(data.get(k) for k in ("runtime","runtimeHash","runtimeMvid")):
                     raise ValueError("缺少 Unity 或运行程序集标识")
+                if group in ("w4", "w5"):
+                    hashes = (data.get(key) for key in ("runtimeHash", "testHash", "configHash"))
+                    if not all(isinstance(value, str) and re.fullmatch(r"[a-fA-F0-9]{64}", value) for value in hashes):
+                        raise ValueError("实例采集缺少实际程序集或配置哈希")
                 items = {}
                 for item in data.get("images", data.get("frames", [])):
                     name = item.get("file", item.get("name", ""))
