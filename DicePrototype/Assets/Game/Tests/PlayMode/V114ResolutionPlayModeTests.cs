@@ -34,7 +34,12 @@ namespace DiceCraft.Tests
             public string path;
             public int x,y, transition;
             public int lane,bandStart,bandEnd;
-            public float[] luminance, withoutSurface;
+            public float[] luminance, withoutSurface, withoutForeground;
+            public int[] foregroundDifference;
+            public int measurementVersion = 2;
+            public int lighteningWidth = -1, lighteningStart = -1, lighteningEnd = -1;
+            public int darkeningWidth = -1, darkeningStart = -1, darkeningEnd = -1;
+            public List<int> excludedSteps = new List<int>();
         }
         [Serializable] private class ResolutionFrame114
         {
@@ -240,8 +245,61 @@ namespace DiceCraft.Tests
             return width;
         }
 
+        private static bool FlatInk114(float[] values, int first)
+        {
+            if (first < 0 || first+2 >= values.Length) return false;
+            float a=values[first], b=values[first+1], c=values[first+2];
+            return Mathf.Max(a,Mathf.Max(b,c))-Mathf.Min(a,Mathf.Min(b,c)) <= 3;
+        }
+
+        private static void MeasureInkSides114(EdgeMetric114 edge)
+        {
+            float[] on=edge.luminance, hidden=edge.withoutSurface, clear=edge.withoutForeground;
+            void Side(int first, int end, bool reverse, ref int best, ref int start, ref int finish)
+            {
+                int count=end-first;
+                if (count < 2) return;
+                var profile=new float[count]; var background=new float[count];
+                for (int n=0;n<count;n++)
+                {
+                    int x=reverse ? end-1-n : first+n;
+                    profile[n]=on[x]; background[n]=hidden[x];
+                }
+                int width=InkBand114(profile,background,out int low,out int peak);
+                if (width <= best) return;
+                best=width;
+                start=reverse ? end-1-peak : first+low;
+                finish=reverse ? end-1-low : first+peak;
+            }
+            // Separate the two flanks of a colour band. Do not join a long flat fill to an
+            // independent high-contrast step that still occurs with the measured surface hidden.
+            // A spatial step that disappears when later graphics are cleared belongs to them.
+            // A uniform dimming overlay can still preserve the actual surface's edge and gradient.
+            int begin=0;
+            for (int i=1;i<=on.Length;i++)
+            {
+                if (i<on.Length)
+                {
+                    float delta=on[i]-on[i-1];
+                    float direction=delta>=0 ? 1 : -1;
+                    bool shared=direction*(hidden[i]-hidden[i-1])>=45 && (FlatInk114(on,i-3)||FlatInk114(on,i));
+                    bool changed=edge.foregroundDifference[i]>3 || edge.foregroundDifference[i-1]>3;
+                    bool foreground=changed && direction*(clear[i]-clear[i-1])<=3;
+                    if (Mathf.Abs(delta)<=3 || (!shared && !foreground)) continue;
+                    edge.excludedSteps.Add(i);
+                }
+                Side(begin,i,false,ref edge.lighteningWidth,ref edge.lighteningStart,ref edge.lighteningEnd);
+                Side(begin,i,true,ref edge.darkeningWidth,ref edge.darkeningStart,ref edge.darkeningEnd);
+                begin=i;
+            }
+            bool lighter=edge.lighteningWidth>=edge.darkeningWidth;
+            edge.transition=lighter?edge.lighteningWidth:edge.darkeningWidth;
+            edge.bandStart=lighter?edge.lighteningStart:edge.darkeningStart;
+            edge.bandEnd=lighter?edge.lighteningEnd:edge.darkeningEnd;
+        }
+
         private static EdgeMetric114 Edge114(ResolutionFrame114 frame, Image surface, string path, int lane,
-            Color32[] pixels, Texture2D control)
+            Color32[] pixels, Texture2D control, Texture2D withoutForeground)
         {
             Rect rect = V06ScreenRect(surface.rectTransform);
             Rect visible = Visible114(surface);
@@ -257,19 +315,24 @@ namespace DiceCraft.Tests
                 Mathf.CeilToInt(Mathf.Min(rect.width * .4f, borderPixels + 2)));
             if (count < 4) return null;
             var record = new EdgeMetric114 {path = path, x = x, y = y, lane = lane,
-                luminance = new float[count], withoutSurface = new float[count]};
+                luminance = new float[count], withoutSurface = new float[count],
+                withoutForeground = new float[count], foregroundDifference = new int[count]};
             var hidden = control.GetPixels(x, y, count, 1);
+            var clear = withoutForeground.GetPixels(x, y, count, 1);
             for (int i = 0; i < count; i++)
             {
                 record.luminance[i] = Luma114(pixels[y * frame.width + x + i]);
                 record.withoutSurface[i] = Luma114((Color32)hidden[i]);
+                record.withoutForeground[i] = Luma114((Color32)clear[i]);
+                record.foregroundDifference[i] = Difference114(pixels[y*frame.width+x+i], (Color32)clear[i]);
             }
-            record.transition = InkBand114(record.luminance, record.withoutSurface, out record.bandStart, out record.bandEnd);
+            MeasureInkSides114(record);
             return record;
         }
 
         private IEnumerator MeasureEdges114(ResolutionFrame114 frame, Transform visualRoot, Color32[] original)
         {
+            var graphics=visualRoot.GetComponentsInChildren<Graphic>(false).Where(Painted114).ToArray();
             var targets = visualRoot.GetComponentsInChildren<Image>(false)
                 .Where(i => Painted114(i) && i.sprite != null && i.type == Image.Type.Sliced &&
                     Visible114(i).width > 65 * frame.scale)
@@ -288,15 +351,25 @@ namespace DiceCraft.Tests
                     string path = group.Key + "/" + ScenePath114(image.transform);
                     var renderer = image.canvasRenderer;
                     float alpha = renderer.GetAlpha();
-                    Texture2D control = null;
+                    Rect visible=Visible114(image);
+                    var foreground=graphics.Where(g=>g!=image && g.canvas!=null && g.canvas.rootCanvas==image.canvas.rootCanvas &&
+                            g.depth>image.depth && Visible114(g).Overlaps(visible))
+                        .Select(g=>g.canvasRenderer).Distinct().ToDictionary(r=>r,r=>r.GetColor());
+                    Texture2D control = null, withoutForeground = null;
                     try
                     {
                         renderer.SetAlpha(0);
                         yield return new WaitForEndOfFrame();
                         control = ScreenCapture.CaptureScreenshotAsTexture();
+                        renderer.SetAlpha(alpha);
+                        foreach (var layer in foreground.Keys) layer.SetAlpha(0);
+                        yield return new WaitForEndOfFrame();
+                        Assert.That(foreground.Keys.All(layer=>layer!=null && layer.GetAlpha()<=.001f),Is.True,
+                            path+" foreground changed during the isolated capture");
+                        withoutForeground = ScreenCapture.CaptureScreenshotAsTexture();
                         foreach (int lane in new[]{2, 1, 3})
                         {
-                            var edge = Edge114(frame, image, path, lane, original, control);
+                            var edge = Edge114(frame, image, path, lane, original, control, withoutForeground);
                             if (edge == null) continue;
                             frame.edges.Add(edge);
                             if (edge.transition < 0) continue;
@@ -307,6 +380,8 @@ namespace DiceCraft.Tests
                     }
                     finally
                     {
+                        foreach (var layer in foreground) if (layer.Key!=null) layer.Key.SetColor(layer.Value);
+                        if (withoutForeground != null) UnityEngine.Object.Destroy(withoutForeground);
                         if (control != null) UnityEngine.Object.Destroy(control);
                         if (renderer != null) renderer.SetAlpha(alpha);
                     }
@@ -326,6 +401,41 @@ namespace DiceCraft.Tests
             Assert.That(InkBand114(blur, blur, out _, out _), Is.EqualTo(-1), "ink belongs to another graphic");
             float[] flat = {15,19,23,25,26,26,26};
             Assert.That(InkBand114(flat, new float[flat.Length], out _, out _), Is.EqualTo(-1), "no qualifying ink");
+        }
+
+        [Test]
+        public void PLAY_V114_RES06_BothInkFlanksRequireTheSameVisibleSurface()
+        {
+            EdgeMetric114 Measure(float[] on, float[] hidden, float[] clear=null)
+            {
+                clear=clear??on;
+                var e=new EdgeMetric114 {luminance=on,withoutSurface=hidden,withoutForeground=clear,
+                    foregroundDifference=on.Zip(clear,(a,b)=>Mathf.RoundToInt(Mathf.Abs(a-b))).ToArray()};
+                MeasureInkSides114(e);return e;
+            }
+            float[] band={200,140,20,0,0,20,40,60,80,100,100};
+            var two=Measure(band,new float[band.Length]);
+            Assert.That(two.darkeningWidth,Is.EqualTo(1));
+            Assert.That(two.lighteningWidth,Is.EqualTo(4));
+            Assert.That(two.transition,Is.EqualTo(4),"retain the blurrier flank");
+            var reverse=Measure(band.Reverse().ToArray(),new float[band.Length]);
+            Assert.That(reverse.darkeningWidth,Is.EqualTo(4));
+            Assert.That(reverse.lighteningWidth,Is.EqualTo(1));
+            Assert.That(Measure(band,band).transition,Is.EqualTo(-1),"composited edge belongs to the background");
+            // Real 720p shop button, rounded from the saved pixel profiles. The later light
+            // jump occurs with the button hidden and must not lengthen its earlier one-pixel rim.
+            float[] shop={58,1,43,47,47,47,47,47,47,47,47,237,238,238,238,238};
+            float[] hidden={58,58,58,58,58,58,58,58,58,58,58,237,238,238,238,238};
+            Assert.That(Measure(shop,hidden).transition,Is.Zero);
+            float[] onlyOverlay={180,155,130,105,80,55};
+            float[] flat=Enumerable.Repeat(180f,onlyOverlay.Length).ToArray();
+            Assert.That(Measure(onlyOverlay,new float[onlyOverlay.Length],flat).transition,Is.EqualTo(-1));
+            float[] realBlur={0,20,40,55,55,55,65,80,100};
+            Assert.That(Measure(realBlur,new float[realBlur.Length]).transition,Is.GreaterThan(2),
+                "a real soft surface edge with a plateau remains a finding");
+            float[] dimmed=band.Select(v=>v*.75f).ToArray();
+            Assert.That(Measure(dimmed,new float[band.Length],band).transition,Is.GreaterThan(2),
+                "a uniform overlay still preserves the surface's soft flank");
         }
 
         private void Margin114(ResolutionFrame114 frame, Color32[] pixel)
