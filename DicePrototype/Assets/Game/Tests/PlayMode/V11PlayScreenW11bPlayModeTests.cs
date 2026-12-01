@@ -319,17 +319,17 @@ namespace DiceCraft.Tests
 
         // ================================================================== fault 4: balanced two-line hints
         /// <summary>Every hint the action row can show (the reasons of DrawActions11, the transaction summaries that stand in
-        /// for them on the play screen, the first-time tip prefix), at each text size, in the real ActionReason label.</summary>
+        /// for them on the play screen, the first-time tip prefix), at the supported text size, in the real ActionReason label.</summary>
         private static readonly string[] W11bHints=
         {
-            "计分中…","锁定中…","掷骰中…","按“掷骰”开始这一手。","没有可掷的骰子：提交已锁定的骰子。","提交栏只剩 1 格：先取消多选的骰子。",
-            "按“锁定”留下选中的骰子；再点一次骰子可以取消。","按“提交”计分。","按“提交”计分，或者重掷其余的骰子。",
+            "计分中…","锁定中…","掷骰中…","掷骰开始这一手","没有可掷的骰子了，提交吧","提交栏只剩 1 格，少选几颗",
+            "锁定选中的骰子（再点一次取消）","提交计分","提交计分，或重掷其余的骰子",
             // p1.1.2 (W7): B01 满员's hint left with it; the toll and a card off for the hand took its place (独木桥's first-version limit was retired on 2026-11-29).
-            "首领减益“过路费”：金币不足 2，不能再投。","首领减益“过路费”：金币不足 2，不能再投。按“提交”计分。",
-            "首领减益“过路费”：金币不足 2，不能再投。点选要留下的骰子，再按“锁定”。","过路费：−2 金币",
+            "首领减益“过路费”：金币不足 2，不能再投。","首领减益“过路费”：金币不足 2，不能再投。提交计分",
+            "首领减益“过路费”：金币不足 2，不能再投。选骰子并锁定","过路费：−2 金币",
             "首领减益：稳稳分数 本手失效",
-            "点选要留下的骰子，再按“锁定”；也可以重掷。","投掷已用完：点选要留下的骰子，再按“锁定”。",
-            "已达标：按“掷骰”继续，或者按“结束本关”结算。","已达标：可以继续提交，也可以结束本关。",
+            "点骰子选中再锁定，或重掷","投掷用完：选骰子并锁定",
+            "已达标：掷骰继续，或结束本关","已达标：继续提交，或结束本关",
             "2 颗玻璃骰碎了（提交栏格数不变）","下一次提交全部算红色（骰面不变）","本手更容易掷出 6 点","获得 2 颗临时骰（仅本关）","已按指定点数掷骰",
             "提示：本手不能再掷了，但还能锁定、排序和提交。","提示：错乱乘积的倍率在提交时才抽取。","提示：已达标！可以继续提交，也可以按“结束本关”领奖励。",
         };
