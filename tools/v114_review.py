@@ -245,17 +245,30 @@ class Review:
         clip.save(name)
         return name
 
+    @staticmethod
+    def attributed_edges(page, kind):
+        rows = {}
+        for edge in read(page)["edges"]:
+            control = edge.get("withoutSurface", [])
+            if edge["path"].split("/", 1)[0] != kind or edge.get("lane") not in (1, 2, 3):
+                continue
+            if edge["transition"] < 0 or len(control) != len(edge["luminance"]):
+                continue
+            if 0 <= edge.get("bandStart", -1) < edge.get("bandEnd", -1) < len(control):
+                rows[(edge["path"], edge["lane"])] = edge
+        return rows
+
     def edge_pairs(self,size,kind):
         for page in ("04-play-rolled","10-shop","00-menu"):
             aa=self.resolution("before")/size/(page+".json")
             bb=self.resolution("sample")/size/(page+".json")
             if not aa.exists() or not bb.exists():continue
             try:
-                rows=[{e["path"]:e for e in read(f)["edges"] if e["path"].startswith(kind+"/")} for f in (aa,bb)]
-                shared=sorted(set(rows[0])&set(rows[1]))
+                rows=[self.attributed_edges(f,kind) for f in (aa,bb)]
+                shared=sorted(set(rows[0])&set(rows[1]),key=lambda edge:(edge[0],abs(edge[1]-2),edge[1]))
                 if shared:
                     key=shared[0]
-                    return page,key,rows[0][key],rows[1][key]
+                    return page,key[0],rows[0][key],rows[1][key]
             except (OSError,KeyError,ValueError) as exc:self.errors.append(str(exc))
         return None
 
