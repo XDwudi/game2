@@ -125,6 +125,51 @@ namespace DiceCraft.Tests
             Assert.That(band.color.a * band.canvasRenderer.GetInheritedAlpha(), Is.GreaterThan(.1f), name);
         }
 
+        private static Color[] ReadGrowthStrip114(RectInt area)
+        {
+            var frame = ScreenCapture.CaptureScreenshotAsTexture();
+            try { return frame.GetPixels(area.x, Screen.height - area.yMax, area.width, area.height); }
+            finally { UnityEngine.Object.Destroy(frame); }
+        }
+
+        private static IEnumerator CheckGrowthTileInk114(Transform card, string view)
+        {
+            var label = card.Find("State").GetComponent<TextMeshProUGUI>();
+            var cue = (Color32)UiKit.Violet;
+            Assert.That((Color32)label.color, Is.EqualTo(cue), view + " C56 is additive");
+            var band = card.Find("TileValue114").GetComponent<Image>();
+            Assert.That(band.color.a, Is.InRange(.01f, .999f), view + " ink strip must remain translucent");
+            yield return new WaitForEndOfFrame();
+            var area = GrowthPixels114(label.rectTransform);
+            var drawn = ReadGrowthStrip114(area);
+            Color[] background;
+            try
+            {
+                label.enabled = false;
+                Canvas.ForceUpdateCanvases();
+                yield return new WaitForEndOfFrame();
+                background = ReadGrowthStrip114(area);
+            }
+            finally { label.enabled = true; Canvas.ForceUpdateCanvases(); }
+
+            int count = 0;
+            float weakest = float.MaxValue;
+            for (int i = 0; i < drawn.Length; i++)
+            {
+                Color32 p = drawn[i], under = background[i];
+                // Full-coverage stroke cores, within six sRGB codes of the category ink.
+                if (Math.Abs(p.r - cue.r) > 6 || Math.Abs(p.g - cue.g) > 6 || Math.Abs(p.b - cue.b) > 6) continue;
+                if (p.Equals(under)) continue;
+                count++;
+                weakest = Mathf.Min(weakest, GameApp.Contrast11(p, under));
+            }
+            string sample = view + " " + label.text + " #" + ColorUtility.ToHtmlStringRGB(cue)
+                + " alpha=" + ((Color32)band.color).a + "/255, stroke cores=" + count + ", minimum=" + weakest.ToString("0.000") + ":1";
+            TestContext.Out.WriteLine(sample);
+            Assert.That(count, Is.GreaterThanOrEqualTo(3), sample);
+            Assert.That(weakest, Is.GreaterThanOrEqualTo(GameApp.MinContrast11), sample);
+        }
+
         private IEnumerator LoadGrowthView114(RunState checkpoint, string instance, long delta)
         {
             yield return LoadBoundaryFixture(checkpoint);
@@ -274,6 +319,7 @@ namespace DiceCraft.Tests
                 VisibleGrowthBand114(shopCard.transform, "TileValue114");
                 VisibleGrowthText114(shopCard.transform, "State", amount);
                 if(tour!=null) yield return CaptureGrowthView114(folder,tour,grow,"shop",shopCard.transform,instance);
+                yield return CheckGrowthTileInk114(shopCard.transform, "Shop");
                 var tile = (RectTransform)shopCard.transform;
                 var pointer = new PointerEventData(EventSystem.current) {
                     position = RectTransformUtility.WorldToScreenPoint(null, tile.TransformPoint(tile.rect.center))
@@ -303,6 +349,7 @@ namespace DiceCraft.Tests
                 VisibleGrowthBand114(terminalCard, "TileValue114");
                 VisibleGrowthText114(terminalCard, "State", amount);
                 if(tour!=null) yield return CaptureGrowthView114(folder,tour,grow,"result",terminalCard,instance);
+                yield return CheckGrowthTileInk114(terminalCard, "RunFailed");
             }
         }
     }

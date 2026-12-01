@@ -198,6 +198,31 @@ namespace DiceCraft
                 body.gameObject.SetActive(false);
         }
 
+        private static Color TileInk114(Color category, out Color band)
+        {
+            // The face, illustration and rarity ring are siblings behind this strip. An ancestor's
+            // colour cannot describe them. White bounds the brightest possible pixel under the ink.
+            band = UiKit.Ink;
+            bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+            var ink = linear ? band.linear : band;
+            float categoryLight = Luminance11(category), needed = 0;
+            for (int alpha = 227; alpha <= 252; alpha += 5)
+            {
+                band.a = alpha / 255f;
+                var brightest = Color.Lerp(Color.white, ink, band.a);
+                float fillLight = Luminance11(linear ? brightest.gamma : brightest);
+                needed = PickContrast11 * (fillLight + .05f) - .05f;
+                if (categoryLight >= needed) return category;
+            }
+            // Dark semantic colours can need lighter ink even on the darkest allowed strip.
+            for (int step = 1; step < 20; step++)
+            {
+                var lighter = Color.Lerp(category, Color.white, step * .05f);
+                if (Luminance11(lighter) >= needed) return lighter;
+            }
+            return Color.white;
+        }
+
         private void DrawTile114(Transform t, CardFace13 card, Rect inner, string rarity, Color tint, string title)
         {
             var frame = (Image)t.GetComponent<Button>().targetGraphic;
@@ -221,10 +246,9 @@ namespace DiceCraft
             if (!strip) return;
             float stripWidth = area.width;
             float stripX = area.x, stripY = area.yMax - 22;
-            var ink = UiKit.Ink;
-            ink.a = .89f;
-            var band = UiKit.Box(t, "TileValue114", stripX, stripY, stripWidth, 22, ink);
-            var label = NoWrap11(UiKit.Text(t, "State", shortValue, stripX, stripY, stripWidth, 22, 19.5f, CueOn11(band, BadgeTint114(dynamicValue, card.valueWarning)), TextAlignmentOptions.Center));
+            var numberInk = TileInk114(BadgeTint114(dynamicValue, card.valueWarning), out var bandInk);
+            UiKit.Box(t, "TileValue114", stripX, stripY, stripWidth, 22, bandInk);
+            var label = NoWrap11(UiKit.Text(t, "State", shortValue, stripX, stripY, stripWidth, 22, 19.5f, numberInk, TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
             float available = stripWidth - 3;
             if (GlyphBox11(label, out var bounds) && bounds.width > available && shortValue.Length > 1)
