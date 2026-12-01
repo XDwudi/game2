@@ -141,7 +141,28 @@ namespace DiceCraft.Tests
         }
 
         private static string GalleryLabel114(Transform root, string name)
-            => root.GetComponentsInChildren<TMPro.TMP_Text>(false).Single(t=>t.name==name).text;
+        {
+            var labels=root.GetComponentsInChildren<TMPro.TMP_Text>(false);
+            var match=labels.Where(t=>t.name==name).ToArray();
+            Assert.That(match.Length,Is.EqualTo(1),root.name+" expects one active "+name+
+                "; visible TMP nodes: "+string.Join(", ",labels.Select(t=>t.name)));
+            return match[0].text;
+        }
+
+        private static void CheckGalleryLabels114(Button card, GalleryInstance114 row, GameApp.CardSize13 size)
+        {
+            string context=row.id+" "+size+" "+row.enchantment;
+            if(size==GameApp.CardSize13.Shop)
+            {
+                Assert.That(GalleryLabel114(card.transform,"Price"),Is.EqualTo(row.quote.ToString()),context);
+                Assert.That(GalleryLabel114(card.transform,"PriceWord13"),Is.EqualTo(row.verb),context);
+            }
+            if(row.id!="C56")return;
+            bool tile=size==GameApp.CardSize13.Tile;
+            Assert.That(card.transform.Find(tile?"TileValue114":"ValueBadge13"),Is.Not.Null,context);
+            string expected=size==GameApp.CardSize13.Shop?"加成 +1":tile?"+1.4":"加成 +1.4";
+            Assert.That(GalleryLabel114(card.transform,"State"),Is.EqualTo(expected),context);
+        }
 
         private Button DrawGalleryCard114(Transform parent, MethodInfo draw, object face, int i, GameApp.CardSize13 size)
         {
@@ -177,6 +198,9 @@ namespace DiceCraft.Tests
                 yield return LoadOrdinaryShop114(fixture);
                 app.ApplyTheme11(GameTheme.DefaultId,false);
                 yield return W11Settle();
+                var parents=new Dictionary<GameApp.CardSize13,RectTransform>();
+                foreach(GameApp.CardSize13 size in Enum.GetValues(typeof(GameApp.CardSize13)))
+                    parents.Add(size,UiKit.Rect(app.canvas.transform,"CP1Source114_"+size,0,0,1920,1080));
                 foreach(var held in app.Session.State.controllers)
                 {
                     string id=held.definitionId;
@@ -206,10 +230,14 @@ namespace DiceCraft.Tests
                     {
                         // DrawCard13 re-reads the instance using this session's live roster and emitters.
                         // Retain the produced controls, never the view models across a scene transition.
-                        var card=DrawGalleryCard114(app.canvas.transform,draw,size==GameApp.CardSize13.Shop?shelfFace:heldFace,index,size);
+                        // UiKit reuses role:name within one original parent even after a reparent.
+                        // Each size needs its own pool so a subsequent Tile cannot clear the Shop's Price.
+                        var card=DrawGalleryCard114(parents[size],draw,size==GameApp.CardSize13.Shop?shelfFace:heldFace,index,size);
+                        CheckGalleryLabels114(card,row,size);
                         card.transform.SetParent(retained,false);
                         row.rendered.Add(size,card);
                     }
+                    Assert.That(row.rendered.Values.Distinct().Count(),Is.EqualTo(4),id);
                     manifest.gallery.Add(row);
                 }
             }
@@ -275,17 +303,7 @@ namespace DiceCraft.Tests
                                 card=DrawGalleryCard114(root,draw,face,i,size);
                             }
                             Assert.That(card.transform.Find("Icon_"+id),Is.Not.Null,id);
-                            if(row!=null && shop)
-                            {
-                                Assert.That(GalleryLabel114(card.transform,"Price"),Is.EqualTo(row.quote.ToString()),id);
-                                Assert.That(GalleryLabel114(card.transform,"PriceWord13"),Is.EqualTo(row.verb),id);
-                            }
-                            if(row!=null && id=="C56" && !shop)
-                            {
-                                bool tile=size==GameApp.CardSize13.Tile;
-                                Assert.That(card.transform.Find(tile?"TileValue114":"ValueBadge13"),Is.Not.Null,id);
-                                Assert.That(GalleryLabel114(card.transform,"State"),Is.EqualTo(tile?"+1.4":"加成 +1.4"),id+" "+size+" "+enchantment);
-                            }
+                            if(row!=null)CheckGalleryLabels114(card,row,size);
                         }
                         yield return CaptureCp1Evidence114("w4", size+(enchanted?"-enchanted":"-plain"),manifest,root);
                     }
