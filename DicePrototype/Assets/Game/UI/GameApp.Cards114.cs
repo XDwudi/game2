@@ -95,6 +95,16 @@ namespace DiceCraft
             return UiKit.Muted;
         }
 
+        private static Color BadgeInk114(Image chip, string text)
+        {
+            if (text != "当前 红" && text != "当前 蓝") return LabelOn11(chip);
+            // The fill itself reports C45's current colour. Change the text if its contrast needs help.
+            var fill = RenderedFill11(chip);
+            var ink = BestLabel11(fill, out float contrast);
+            if (contrast >= MinContrast11) return ink;
+            return Contrast11(Color.black, fill) >= Contrast11(Color.white, fill) ? Color.black : Color.white;
+        }
+
         private static void DrawBadge114(Transform parent, string text, Rect area, bool warning, int index)
         {
             string suffix = index == 0 ? "" : index.ToString();
@@ -102,7 +112,7 @@ namespace DiceCraft
             float width = Mathf.Min(area.width, Mathf.Ceil(PreferredWidth11(text, 19.5f)) + 18);
             float x = area.center.x - width * .5f;
             var chip = Surface11(parent, "ValueBadge13" + suffix, x, area.y + 2, width, area.height - 4, "ui_chip_label", tint);
-            var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, 19.5f, LabelOn11(chip), TextAlignmentOptions.Center));
+            var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, 19.5f, BadgeInk114(chip.GetComponent<Image>(), text), TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
         }
 
@@ -120,11 +130,11 @@ namespace DiceCraft
             if (right > 0) CardEnchant13(t, card, x + w - 30, y + 1, 28);
             var name = FitLine13(t, "Name", title, x + left, y, w - left - right, 22, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, role: TextRole.CardName);
             name.rectTransform.sizeDelta = new Vector2(w - left - right, 30);
-            y += 32;
+            y += 30;
 
             bool shop = size == CardSize13.Shop;
             float priceH = shop && card.price >= 0 ? PriceButtonHeight13(card, w) : 0;
-            float bottom = content.yMax - 3 - (priceH > 0 ? priceH + 3 : 0);
+            float bottom = content.yMax - (priceH > 0 ? priceH + 6 : 2);
             var lines = BadgeLines114(copy, DynamicValue114(card));
             var body = UiKit.Text(t, "ShortText11", copy.faceText, x, 0, w, 80, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center);
             body.enableAutoSizing = false;

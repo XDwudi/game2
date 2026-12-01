@@ -285,8 +285,13 @@ namespace DiceCraft.Tests
                 ExecuteEvents.Execute(shopCard.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
                 double deadline = Time.unscaledTimeAsDouble + 2;
                 while (!HasActive("ContentTooltip") && Time.unscaledTimeAsDouble < deadline) yield return null;
-                Canvas.ForceUpdateCanvases();
                 var tooltip = FindActive<RectTransform>("ContentTooltip");
+                var fade = tooltip.GetComponent<Art07PanelMotion>();
+                Assert.That(fade, Is.Not.Null, "The tooltip must have its production entry motion");
+                while (fade.IsPlaying && Time.unscaledTimeAsDouble < deadline) yield return null;
+                Assert.That(fade.IsPlaying, Is.False, "The tooltip entrance did not finish before its visible readback");
+                Assert.That(fade.Alpha, Is.GreaterThanOrEqualTo(.99f), "The tooltip must be fully drawn");
+                Canvas.ForceUpdateCanvases();
                 VisibleGrowthText114(tooltip, "State", "加成 " + amount);
                 VisibleGrowthText114(tooltip, "Growth114", grow ? "已成长 +0.4" : "已成长 +0");
                 if(tour!=null) yield return CaptureGrowthView114(folder,tour,grow,"hover",tooltip,instance);

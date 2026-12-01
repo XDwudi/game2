@@ -261,7 +261,7 @@ namespace DiceCraft
                                 if (chip != null)
                                 {
                                     chip.color = BadgeTint114(label.text, false);
-                                    label.color = LabelOn11(chip);
+                                    label.color = BadgeInk114(chip, label.text);
                                 }
                                 continue;
                             }
