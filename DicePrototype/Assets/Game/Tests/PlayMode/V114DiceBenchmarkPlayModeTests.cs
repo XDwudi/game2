@@ -17,6 +17,13 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         [Serializable]
+        private sealed class DicePassAa114
+        {
+            public string pass, colorName, format;
+            public int resourceIndex, width, height, nativeSamples, colorSamples;
+        }
+
+        [Serializable]
         private sealed class DiceTiming114
         {
             public string unity, os, cpu, gpu, api, shader, runtimeMvid, config, source, quality;
@@ -28,6 +35,8 @@ namespace DiceCraft.Tests
             public string aaMode="unverified",pipelineGuid,rendererGuid,cameraPath,cameraPose,cameraAA,cameraAAQuality,uiCameraPath,worldAttachment,uiAttachment,worldPngSha256,dieShaderSha256;
             public string[] dieShaders;
             public int worldSamples,uiSamples;
+            public DicePassAa114 worldOpaque = new DicePassAa114(), worldTransparent = new DicePassAa114();
+            public DicePassAa114 uiOpaque = new DicePassAa114(), uiTransparent = new DicePassAa114();
             public bool cameraAllowMSAA,cameraPost,smaaOutput,toneNeutral;
             public double wallMedianMs,wallP95Ms,cpuMedianMs,gpuMedianMs;
         }

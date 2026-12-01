@@ -43,6 +43,12 @@ class DiceFrameComparisonTests(unittest.TestCase):
             "runtimeMvid": "fixture-runtime", "worldPngSha256": hashlib.sha256(image).hexdigest(),
             "wallMedianMs": float(lower), "wallP95Ms": float(upper),
         }
+        for camera, samples in (("world",world),("ui",4)):
+            info[camera + "Attachment"] = camera + " color"
+            for phase in ("Opaque", "Transparent"):
+                info[camera + phase] = dict(colorName=camera+" color", format="R8G8B8A8_UNorm",
+                                            resourceIndex=17, width=1920, height=1080, nativeSamples=samples, colorSamples=samples)
+                info[camera + phase]["pass"] = "Draw" + phase + "Objects"
         info.update(fields)
         path = folder / "sample.json"
         path.write_text(json.dumps(info), encoding="utf8")
@@ -93,6 +99,23 @@ class DiceFrameComparisonTests(unittest.TestCase):
         missing = self.sample("missing", "smaa")
         self.erase(missing, "pipelineGuid")
         with self.assertRaisesRegex(ValueError, "pipelineGuid"):
+            frames.compare(off, missing, "aa")
+
+    def test_each_transparent_pass_must_use_the_same_measured_color_resource(self):
+        off = self.sample("off")
+        for index, (camera, change) in enumerate((("world", {"resourceIndex": 7}), ("world", {"nativeSamples": 1}),
+                ("world", {"colorSamples": 1}), ("world", {"pass": "DrawOpaqueObjects"}),
+                ("ui", {"format": "None"}), ("ui", {"width": 17}), ("ui", {"colorName": "unused"}))):
+            with self.subTest(camera=camera, change=change):
+                sample = self.sample("trans"+str(index), "msaa4")
+                r = json.loads(sample.read_text("utf8"))
+                r[camera+"Transparent"].update(change)
+                sample.write_text(json.dumps(r), "utf8")
+                with self.assertRaises(ValueError):
+                    frames.compare(off, sample, "aa")
+        missing = self.sample("old-schema", "msaa4")
+        self.erase(missing,"worldTransparent")
+        with self.assertRaisesRegex(ValueError, "world Transparent"):
             frames.compare(off, missing, "aa")
 
     def test_camera_asset_runtime_and_shader_identity(self):

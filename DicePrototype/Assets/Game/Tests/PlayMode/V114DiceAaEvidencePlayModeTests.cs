@@ -37,22 +37,56 @@ namespace DiceCraft.Tests
             private static T Field<T>(object v,string key)=>(T)v.GetType().GetField(key).GetValue(v);
             private static IList Textures(object lists)=>(IList)lists.GetType().GetProperty("Item").GetValue(lists,new object[]{0});
             private static string Key(string s)=>new string(s.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
-            public int Read(Camera cam,out bool smaa,out string attachment)
+            private static void ReadColorPass(Camera cam, object[] live, IList textures, string passKey, DicePassAa114 output)
+            {
+                var pass = live.Single(p => Key(Field<string>(p, "name")) == passKey);
+                var nrp = Field<object>(pass, "nrpInfo");
+                output.pass = Field<string>(pass, "name");
+                output.nativeSamples = Field<int>(nrp, "samples");
+                string label = cam.name + " / " + output.pass;
+                Assert.That(Field<int>(nrp, "width"), Is.EqualTo(cam.pixelWidth), label);
+                Assert.That(Field<int>(nrp, "height"), Is.EqualTo(cam.pixelHeight), label);
+                var native = Field<object>(nrp, "nativePassInfo");
+                Assert.That(native, Is.Not.Null, label + " native raster pass");
+                var names = Field<IList>(native, "attachmentInfos").Cast<object>()
+                    .Select(a => Field<string>(a, "resourceName")).ToArray();
+                // resourceWriteLists contains unversioned ResourceHandle.index. Its index is local to this
+                // camera's single graph snapshot. Native attachment names further exclude non-attachment writes.
+                var written = Textures(Field<object>(pass, "resourceWriteLists")).Cast<int>().Distinct();
+                var colors = written.Where(i =>
+                {
+                    var resource = textures[i];
+                    var t = Field<object>(resource, "textureData");
+                    if (t == null || Field<int>(t, "width") != cam.pixelWidth || Field<int>(t, "height") != cam.pixelHeight ||
+                        !names.Contains(Field<string>(resource, "name"))) return false;
+                    var fmt = Field<GraphicsFormat>(t, "format");
+                    return fmt != GraphicsFormat.None && !GraphicsFormatUtility.IsDepthStencilFormat(fmt) &&
+                        !GraphicsFormatUtility.IsDepthFormat(fmt) && !GraphicsFormatUtility.IsStencilFormat(fmt);
+                }).ToArray();
+                Assert.That(colors.Length, Is.EqualTo(1), label + " unique full-size color attachment");
+                output.resourceIndex = colors[0];
+                var color = textures[output.resourceIndex];
+                var desc = Field<object>(color, "textureData");
+                output.colorName = Field<string>(color, "name");
+                output.format = Field<GraphicsFormat>(desc, "format").ToString();
+                output.width = Field<int>(desc, "width"); output.height = Field<int>(desc, "height");
+                output.colorSamples = Field<int>(desc, "samples");
+                Assert.That(output.colorSamples, Is.EqualTo(output.nativeSamples), label + " attachment/native samples");
+            }
+
+            public int Read(Camera cam, DicePassAa114 opaque, DicePassAa114 transparent, out bool smaa, out string attachment)
             {
                 var data=session.GetMethod("GetDebugData").Invoke(null,new object[]{"URPRenderGraph",cam.GetEntityId()});
                 Assert.That(Field<bool>(data,"valid"),Is.True,cam.name+" render graph");
                 var passes=Field<IList>(data,"passList").Cast<object>().ToArray();
                 var textures=Textures(Field<object>(data,"resourceLists"));
                 var live=passes.Where(p=>!Field<bool>(p,"culled")).ToArray();
-                var opaque=live.Single(p=>Key(Field<string>(p,"name"))=="drawopaqueobjects");
-                int samples=Field<int>(Field<object>(opaque,"nrpInfo"),"samples");
-                var color=Textures(Field<object>(opaque,"resourceWriteLists")).Cast<int>().Select(i=>textures[i])
-                    .Where(r=>{var t=Field<object>(r,"textureData");return t!=null && Field<int>(t,"width")==cam.pixelWidth
-                        && Field<int>(t,"height")==cam.pixelHeight && !GraphicsFormatUtility.IsDepthStencilFormat(Field<GraphicsFormat>(t,"format"))
-                        && !GraphicsFormatUtility.IsDepthFormat(Field<GraphicsFormat>(t,"format")) && !GraphicsFormatUtility.IsStencilFormat(Field<GraphicsFormat>(t,"format"))
-                        && Field<int>(t,"samples")==samples;}).ToArray();
-                Assert.That(color,Is.Not.Empty,cam.name+" actual opaque color attachment");
-                attachment=string.Join(",",color.Select(r=>Field<string>(r,"name")).OrderBy(n=>n,StringComparer.Ordinal));
+                ReadColorPass(cam, live, textures, "drawopaqueobjects", opaque);
+                ReadColorPass(cam, live, textures, "drawtransparentobjects", transparent);
+                Assert.That(transparent.resourceIndex, Is.EqualTo(opaque.resourceIndex), cam.name + " shared opaque/transparent color resource");
+                Assert.That(transparent.nativeSamples, Is.EqualTo(opaque.nativeSamples), cam.name + " transparent pass samples");
+                int samples = transparent.nativeSamples;
+                attachment = transparent.colorName;
                 bool Active(string name)=>live.Any(p=>Key(Field<string>(p,"name"))==Key(name));
                 var blend=live.Where(p=>Key(Field<string>(p,"name"))=="smaaneighborhoodblend").ToArray();
                 smaa=blend.Length==1 && Active("Blit SMAA Edge Detection") && Active("Blit SMAA Blend Weights") &&
@@ -123,7 +157,7 @@ namespace DiceCraft.Tests
                 try { yield return new WaitForEndOfFrame();yield return new WaitForEndOfFrame(); }
                 finally { RenderPipelineManager.endCameraRendering-=Inspect; }
                 Assert.That(visited,Is.True,"Main camera executed");
-                r.worldSamples=graph.Read(cam,out r.smaaOutput,out r.worldAttachment);
+                r.worldSamples=graph.Read(cam, r.worldOpaque, r.worldTransparent, out r.smaaOutput, out r.worldAttachment);
                 string image=Path.Combine(dir,"world.png");
                 GrabTextPixels114(image);
                 using(var file=File.OpenRead(image))using(var sha=System.Security.Cryptography.SHA256.Create())
@@ -133,7 +167,7 @@ namespace DiceCraft.Tests
                 Assert.That(layer.View.targetTexture,Is.SameAs(layer.Texture));Assert.That(layer.Texture.antiAliasing,Is.EqualTo(4));
                 Assert.That(layer.Texture.IsCreated() && layer.View.allowMSAA && layer.View.enabled,Is.True);
                 r.uiCameraPath=ScenePath114(layer.View.transform);
-                r.uiSamples=graph.Read(layer.View,out bool uiSmaa,out r.uiAttachment);
+                r.uiSamples=graph.Read(layer.View, r.uiOpaque, r.uiTransparent, out bool uiSmaa, out r.uiAttachment);
                 Assert.That(uiSmaa,Is.False,"Independent UI camera obtained world SMAA");
                 Click("CloseDialog");
             }

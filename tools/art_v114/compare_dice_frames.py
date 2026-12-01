@@ -51,6 +51,31 @@ def matching(before, after, fields):
         raise ValueError("Capture conditions differ: " + ", ".join(mismatch))
 
 
+def valid_color_pair(report, camera, path):
+    expected_samples = report[camera + "Samples"]
+    rows = []
+    for phase in ("Opaque", "Transparent"):
+        rec = report.get(camera + phase)
+        pass_name = "draw" + phase.lower() + "objects"
+        if not isinstance(rec, dict) or not isinstance(rec.get("pass"), str) or "".join(
+                char for char in rec["pass"].lower() if char.isalnum()) != pass_name:
+            raise ValueError(f"{path}: missing {camera} {phase} RenderGraph pass")
+        for key in ("resourceIndex", "width", "height", "nativeSamples", "colorSamples"):
+            if type(rec.get(key)) is not int or rec[key] < 1:
+                raise ValueError(f"{path}: invalid {camera} {phase} {key}")
+        if (not isinstance(rec.get("colorName"), str) or not rec["colorName"].strip()
+                or not isinstance(rec.get("format"), str) or not rec["format"].strip()
+                or rec["format"].lower() == "none" or rec["nativeSamples"] != expected_samples
+                or rec["colorSamples"] != expected_samples or report.get(camera + "Attachment") != rec["colorName"]):
+            raise ValueError(f"{path}: inconsistent {camera} {phase} color attachment or sample count")
+        if camera == "world" and (rec["width"],rec["height"]) != (report["width"],report["height"]):
+            raise ValueError(f"{path}: unexpected world color attachment dimensions")
+        rows.append(rec)
+    for key in ("resourceIndex", "colorName", "width", "height", "format"):
+        if rows[0][key] != rows[1][key]:
+            raise ValueError(f"{path}: opaque/transparent {camera} {key} differs")
+
+
 def valid_aa(report, path):
     for key in (*AA_IDENTITY, "shader", "source", "config", "runtimeMvid"):
         if not isinstance(report.get(key), str) or not report[key].strip():
@@ -68,6 +93,8 @@ def valid_aa(report, path):
     if (report["uiSamples"] != 4 or report["uiCameraPath"] == report["cameraPath"]
             or not report["cameraAllowMSAA"] or not report["toneNeutral"]):
         raise ValueError(f"{path}: independent 4x UI, MSAA-enabled main camera and neutral color are required")
+    for camera in ("world", "ui"):
+        valid_color_pair(report, camera, path)
     digest = report["dieShaderSha256"]
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError(f"{path}: invalid dieShaderSha256")
