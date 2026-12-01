@@ -15,6 +15,7 @@ namespace DiceCraft
         private bool displayPanel;
         private int observedWidth,observedHeight;
         private Rect observedSafeArea;
+        private float authoredCameraSize114;
 
         private void InitializeDisplay()
         {
@@ -24,6 +25,7 @@ namespace DiceCraft
             // Keep the full 1920x1080 design inside the actual safe rectangle. The dice camera
             // and pointer coordinates use this same transform, including ultrawide/Retina.
             canvas.GetComponent<UnityEngine.UI.CanvasScaler>().uiScaleMode=UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize;
+            authoredCameraSize114 = table.viewCamera.orthographicSize;
             UpdateViewport();
         }
         private void UpdateViewport()
@@ -31,14 +33,22 @@ namespace DiceCraft
             if(main==null)return;
             Rect safe=Screen.safeArea;
             if(safe.width<=0||safe.height<=0)safe=new Rect(0,0,Screen.width,Screen.height);
-            float scale=Math.Min(safe.width/1920f,safe.height/1080f);
-            canvas.GetComponent<UnityEngine.UI.CanvasScaler>().scaleFactor=Math.Max(.1f,scale);
+            float scale = Mathf.Max(.1f, Mathf.Min(safe.width / 1920f, safe.height / 1080f));
+            canvas.GetComponent<UnityEngine.UI.CanvasScaler>().scaleFactor = scale;
+            canvas.scaleFactor = scale;
             Canvas.ForceUpdateCanvases();
-            var root=(RectTransform)canvas.transform;
+            var camera = table.viewCamera;
+            if (camera.orthographic && camera.pixelHeight > 0)
+            {
+                camera.orthographicSize = authoredCameraSize114 * camera.pixelHeight / (1080f * canvas.scaleFactor);
+                uiDiceLayer073?.SyncViewport114();
+                modalDiceLayer114?.SyncViewport114();
+            }
             Vector2 offset=new Vector2((safe.x+(safe.width-1920*scale)/2)/scale,(Screen.height-safe.yMax+(safe.height-1080*scale)/2)/scale);
             main.anchoredPosition=overlay.anchoredPosition=new Vector2(offset.x,-offset.y);
             table.designRoot=main;if(UiDice073!=null)UiDice073.designRoot=main;
-            observedWidth=Screen.width;observedHeight=Screen.height;observedSafeArea=safe;
+            FitWindowScrim114();
+            observedWidth=Screen.width;observedHeight=Screen.height;observedSafeArea=Screen.safeArea;
         }
         private Vector2 ScreenToDesign(Vector2 position)
         {

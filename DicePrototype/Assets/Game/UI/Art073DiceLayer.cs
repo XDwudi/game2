@@ -58,18 +58,29 @@ namespace DiceCraft
             image.material = imageMaterial;
         }
 
+        private void SizeTexture114()
+        {
+            if (texture != null && texture.width == Screen.width && texture.height == Screen.height) return;
+            if (texture != null) { view.targetTexture = null; texture.Release(); Destroy(texture); }
+            texture = new RenderTexture(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height), 24, RenderTextureFormat.ARGB32) { name = "UiDice073", antiAliasing = 4, useMipMap = false };
+            view.targetTexture = texture;
+            image.texture = texture;
+        }
+
+        public void SyncViewport114(bool visible = false)
+        {
+            if (view == null) return;
+            if (visible || texture != null) SizeTexture114();
+            view.orthographic = source.orthographic;
+            view.orthographicSize = source.orthographicSize;
+            view.aspect = source.aspect;
+        }
+
         private void LateUpdate()
         {
             if (dice == null || view == null) return;
             bool any = dice.ActiveVisualCount > 0;
-            if (any && (texture == null || texture.width != Screen.width || texture.height != Screen.height))
-            {
-                if (texture != null) { view.targetTexture = null; texture.Release(); Destroy(texture); }
-                texture = new RenderTexture(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height), 24, RenderTextureFormat.ARGB32) { name = "UiDice073", antiAliasing = 4, useMipMap = false };
-                view.targetTexture = texture; image.texture = texture;
-            }
-            // Same pose and projection as the table camera every frame (resolution or safe-area changes).
-            if (any) { view.orthographic = source.orthographic; view.orthographicSize = source.orthographicSize; view.aspect = source.aspect; }
+            if (any) SyncViewport114(true);
             view.enabled = any; image.enabled = any && texture != null;
             var anchor = layerAnchor;
             if (anchor == null) return;

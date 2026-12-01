@@ -13,6 +13,50 @@ namespace DiceCraft
         private bool diceSheet07,faceProbabilityExpanded07,saveErrorExpanded07;
         private string modalIdentity07;
         private Art07PanelMotion modalTail07;
+        private readonly RectTransform[] windowScrimParts114 = new RectTransform[4];
+        private RectTransform windowScrimParent114;
+        private Rect? windowScrimOpening114;
+        private float windowScrimOverscan114;
+
+        private void WindowScrim114(RectTransform parent, Color tint, Rect? opening = null, float overscan = 0, string name = "Scrim")
+        {
+            windowScrimParent114 = parent;
+            windowScrimOpening114 = opening;
+            windowScrimOverscan114 = overscan;
+            if (opening.HasValue)
+            {
+                windowScrimParts114[0] = UiKit.Box(parent, "ScrimTop", 0, 0, 0, 0, tint, true);
+                windowScrimParts114[1] = UiKit.Box(parent, "ScrimBottom", 0, 0, 0, 0, tint, true);
+                windowScrimParts114[2] = UiKit.Box(parent, "ScrimLeft", 0, 0, 0, 0, tint, true);
+                windowScrimParts114[3] = UiKit.Box(parent, "ScrimRight", 0, 0, 0, 0, tint, true);
+            }
+            else windowScrimParts114[0] = UiKit.Box(parent, name, 0, 0, 0, 0, tint, true);
+            FitWindowScrim114();
+        }
+
+        private void FitWindowScrim114()
+        {
+            if (!modal || windowScrimParent114 == null || windowScrimParts114[0] == null || !windowScrimParts114[0].gameObject.activeInHierarchy) return;
+            // The interactive design stays inside the safe area. The dimmer extends to the physical window.
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(windowScrimParent114, Vector2.zero, null, out var lowerLeft);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(windowScrimParent114, new Vector2(Screen.width, Screen.height), null, out var upperRight);
+            float left = lowerLeft.x - windowScrimOverscan114, right = upperRight.x + windowScrimOverscan114;
+            float top = -upperRight.y - windowScrimOverscan114, bottom = -lowerLeft.y + windowScrimOverscan114;
+            void Fit(int index, float x0, float y0, float x1, float y1)
+            {
+                var part = windowScrimParts114[index];
+                part.anchoredPosition = new Vector2(x0, -y0);
+                part.sizeDelta = new Vector2(x1 - x0, y1 - y0);
+            }
+            if (!windowScrimOpening114.HasValue) { Fit(0, left, top, right, bottom); return; }
+            var hole = windowScrimOpening114.Value;
+            float xMin = Mathf.Clamp(hole.xMin, left, right), xMax = Mathf.Clamp(hole.xMax, left, right);
+            float yMin = Mathf.Clamp(hole.yMin, top, bottom), yMax = Mathf.Clamp(hole.yMax, top, bottom);
+            Fit(0, left, top, right, yMin);
+            Fit(1, left, yMax, right, bottom);
+            Fit(2, left, yMin, xMin, yMax);
+            Fit(3, xMax, yMin, right, yMax);
+        }
         private bool PrepareModalMotion07(string identity)
         {
             bool fresh=!modal||modalIdentity07!=identity;modalIdentity07=identity;
@@ -34,12 +78,11 @@ namespace DiceCraft
             main.gameObject.SetActive(!dicePreview);
             var scrim=new Color(.015f,.03f,.035f,.35f);
             RectTransform p;
-            if(!dicePreview){UiKit.Box(overlay,"Scrim",0,0,1920,1080,scrim,true);p=UiKit.Box(overlay,"Dialog",160,145,1600,790,UiKit.Panel,true);}
+            if(!dicePreview){WindowScrim114(overlay, scrim);p=UiKit.Box(overlay,"Dialog",160,145,1600,790,UiKit.Panel,true);}
             else
             {
                 // Leave one aperture for a permanent-data preview rendered by the main camera.
-                UiKit.Box(overlay,"ScrimTop",0,0,1920,660,scrim,true);UiKit.Box(overlay,"ScrimBottom",0,880,1920,200,scrim,true);
-                UiKit.Box(overlay,"ScrimLeft",0,660,1460,220,scrim,true);UiKit.Box(overlay,"ScrimRight",1740,660,180,220,scrim,true);
+                WindowScrim114(overlay, scrim, new Rect(1460, 660, 280, 220));
                 p=UiKit.Rect(overlay,"Dialog",160,145,1600,790);
                 UiKit.Box(p,"PanelTop",0,0,1600,515,UiKit.Panel,true);UiKit.Box(p,"PanelBottom",0,735,1600,55,UiKit.Panel,true);
                 UiKit.Box(p,"PanelLeft",0,515,1300,220,UiKit.Panel,true);UiKit.Box(p,"PanelRight",1580,515,20,220,UiKit.Panel,true);
@@ -129,8 +172,7 @@ namespace DiceCraft
             modal=true;diceSheet07=true;UiKit.Clear(overlay);table.HidePreview();table.Hide();main.gameObject.SetActive(false);
             // The real 3D preview uses an aperture; opaque screen-space panels cover all other areas.
             var scrim=new Color(.015f,.03f,.035f,.35f);
-            UiKit.Box(overlay,"ScrimTop",0,0,1920,208,scrim,true);UiKit.Box(overlay,"ScrimBottom",0,608,1920,472,scrim,true);
-            UiKit.Box(overlay,"ScrimLeft",0,208,576,400,scrim,true);UiKit.Box(overlay,"ScrimRight",1032,208,888,400,scrim,true);
+            WindowScrim114(overlay, scrim, new Rect(576, 208, 456, 400));
             var p=UiKit.Rect(overlay,"Dialog",208,96,1504,888);
             UiKit.Box(p,"PanelTop",0,0,1504,112,UiKit.Panel,true);UiKit.Box(p,"PanelBottom",0,512,1504,376,UiKit.Panel,true);
             UiKit.Box(p,"PanelLeft",0,112,368,400,UiKit.Panel,true);UiKit.Box(p,"PanelRight",824,112,680,400,UiKit.Panel,true);
@@ -317,20 +359,22 @@ namespace DiceCraft
         private static string FaceSummary07(FaceState f)=>f.permanentPip+" 点 · "+ColorName07(f.baseColor)+" · "+(f.texture=="smooth"?"光滑":f.texture=="rough"?"粗糙":"无纹理")+(f.isGold?" · 黄金面":"")+(f.baseWeight>1?" · 权重 "+f.baseWeight:"")+(f.cultivated?" · 被养成卡改写过":""); // p1.1.1 (RULES_DELTA 6): the faces a cultivation card really rewrote are marked
         private void DrawProbability07(Transform parent,DieInstance die,DieInstance afterDie,int[] before,int[] after,bool comparison)
         {
-            var list=UiKit.Scroll(parent,"FaceProbabilities",848,576,600,200,396);int row=0;
+            // Six single-line rows stay fully visible at either probability grouping.
+            const float rowHeight = 32;
+            var list=UiKit.Scroll(parent,"FaceProbabilities",848,576,600,200,6*rowHeight);int row=0;
             Action<string,int,int> entry=(label,oldUnits,newUnits)=>
             {
-                float y=row++*64;
-                UiKit.Text(list,"ProbabilityLabel"+row,label,0,y,120,36,19,UiKit.Paper);
+                float y=row++*rowHeight;
+                UiKit.Text(list,"ProbabilityLabel"+row,label,0,y,120,26,19,UiKit.Paper);
                 // v1.1 (W09, text proposal 3): probabilities with one decimal, the same precision everywhere.
                 string value=PlayerNumberFormat.Percent(oldUnits,10000)+(comparison?" → "+PlayerNumberFormat.Percent(newUnits,10000):"");
-                UiKit.Text(list,"ProbabilityValue"+row,value,124,y,444,36,19,UiKit.Paper,TextAlignmentOptions.TopRight);
-                UiKit.Box(list,"EmptyBar"+row,0,y+42,568,8,UiKit.Ink);
-                UiKit.Box(list,"ProbabilityBar"+row,0,y+42,568f*newUnits/Config.probabilityUnits,8,UiKit.Teal);
+                UiKit.Text(list,"ProbabilityValue"+row,value,124,y,444,26,19,UiKit.Paper,TextAlignmentOptions.TopRight);
+                UiKit.Box(list,"EmptyBar"+row,0,y+27,568,4,UiKit.Ink);
+                UiKit.Box(list,"ProbabilityBar"+row,0,y+27,568f*newUnits/Config.probabilityUnits,4,UiKit.Teal);
             };
             if(faceProbabilityExpanded07)for(int i=0;i<die.faces.Length;i++)entry(FaceName11(die.faces[i].faceId),before[i],after[i]);
             else for(int n=1;n<=6;n++)entry(n+" 点",die.faces.Select((f,i)=>f.permanentPip==n?before[i]:0).Sum(),afterDie.faces.Select((f,i)=>f.permanentPip==n?after[i]:0).Sum());
-            list.sizeDelta=new Vector2(list.sizeDelta.x,row*64);
+            list.sizeDelta=new Vector2(list.sizeDelta.x,row*rowHeight);
         }
         private void ShowBreakdownComplete07(SubmissionSnapshot snapshot,ScoreBreakdown b)
         {
@@ -490,7 +534,7 @@ namespace DiceCraft
             {
                 bool fresh=PrepareModalMotion07("remote-targets");
                 modal=true;UiKit.Clear(overlay);table.HidePreview();main.gameObject.SetActive(true);
-                UiKit.Box(overlay,"RemoteScrim",0,0,1920,1080,new Color(.015f,.03f,.035f,.3f),true);
+                WindowScrim114(overlay, new Color(.015f,.03f,.035f,.3f), name: "RemoteScrim");
                 var unlocked=ViewState.dice.Where(d=>ViewState.hand==null||!ViewState.hand.orderedLockedIds.Contains(d.dieId)).ToArray();
                 Action<string> choose=id=>
                 {

@@ -13,6 +13,102 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         [UnityTest]
+        public IEnumerator PLAY_V114_DiceProbabilityRows_ViewDiceShowsBothGroupings()
+        {
+            var fixture = NewBoundaryFixture("v114-probability-rows");
+            var die = fixture.dice.Single(d => d.dieId == "D001");
+            // A legal duplicated one, and no two. The grouped and physical lists must disagree.
+            for (int i = 0; i < 6; i++) die.faces[i].permanentPip = i == 1 ? 1 : i + 1;
+            yield return LoadBoundaryFixture(fixture);
+            ResumeBoundaryFixture(); Click("StartStage"); Click("ViewDice");
+            var physical = app.Session.ProbabilityUnits(die.dieId);
+            int[] grouped = { physical[0]+physical[1], 0, physical[2], physical[3], physical[4], physical[5] };
+            yield return W11Settle();
+            CheckProbabilityRows114(die, false, grouped);
+            Click("ProbabilityGroups"); yield return W11Settle();
+            CheckProbabilityRows114(die, true, physical);
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_DiceProbabilityRows_RetainedComparisonShowsBothGroupings()
+        {
+            var fixture = ShopBoundaryFixture();
+            fixture.shop.offers.Clear();
+            AddBoundaryOffer(fixture, "probability-plane", "die_upgrade", "U09");
+            var die = fixture.dice.Single(d => d.dieId == "D001");
+            for (int i = 0; i < 6; i++) die.faces[i].permanentPip = i + 1;
+            yield return LoadBoundaryFixture(fixture); ResumeBoundaryFixture();
+            var live = StateJson();
+            var units = app.Session.ProbabilityUnits(die.dieId);
+            var copy = new GameSession(app.Config, new MemorySaveStore(), app.Session.State);
+            var bought = copy.Execute(new SessionCommand { kind = CommandKind.Buy, commandId = "probability-plane",
+                expectedActionSequence = copy.ActionSequence, offerId = "probability-plane", targetDieId = die.dieId, targetFaceId = "F06" });
+            Assert.That(bought.accepted, Is.True, bought.error);
+            Assert.That(copy.State.dice.Single(d => d.dieId == die.dieId).faces[5].permanentPip, Is.EqualTo(5));
+            var after = copy.ProbabilityUnits(die.dieId);
+            int[] grouped = { after[0], after[1], after[2], after[3], after[4]+after[5], 0 };
+            // W14 owns today's shop picker. Exercise the retained sheet comparison separately.
+            var preview = typeof(GameApp).GetMethod("PreviewFacePurchase",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.That(preview, Is.Not.Null);
+            preview.Invoke(app, new object[] { fixture.shop.offers.Single(), die, "F06" });
+            yield return W11Settle();
+            CheckProbabilityRows114(die, false, grouped, units);
+            Click("ProbabilityGroups"); yield return W11Settle();
+            CheckProbabilityRows114(die, true, after, units);
+            Assert.That(StateJson(), Is.EqualTo(live));
+        }
+
+        private void CheckProbabilityRows114(DieInstance die, bool expanded, int[] shown, int[] prior = null)
+        {
+            var scroll = FindActive<UnityEngine.UI.ScrollRect>("FaceProbabilities");
+            Assert.That(scroll.viewport.GetComponent<UnityEngine.UI.Mask>().isActiveAndEnabled, Is.True);
+            var clip = V06ScreenRect(scroll.viewport);
+            var footer = FindActive<RectTransform>(prior == null ? "DoneDiceDetail" : "ConfirmPurchase");
+            Assert.That(clip.yMin, Is.GreaterThanOrEqualTo(V06ScreenRect(footer).yMax));
+            float previousBottom = clip.yMax;
+            for (int i = 0; i < 6; i++)
+            {
+                var row = i + 1;
+                var track = scroll.content.Find("EmptyBar"+row).GetComponent<UnityEngine.UI.Image>();
+                var bar = scroll.content.Find("ProbabilityBar"+row).GetComponent<UnityEngine.UI.Image>();
+                var trackRect = V06ScreenRect(track.rectTransform);
+                Assert.That(track.isActiveAndEnabled && bar.isActiveAndEnabled, Is.True);
+                Assert.That(trackRect.width, Is.Positive);
+                Assert.That(trackRect.height, Is.Positive);
+                Assert.That(trackRect.yMin, Is.GreaterThanOrEqualTo(clip.yMin-.01f), "track "+row+" below mask");
+                Assert.That(trackRect.xMin, Is.GreaterThanOrEqualTo(clip.xMin-.01f));
+                Assert.That(trackRect.xMax, Is.LessThanOrEqualTo(clip.xMax+.01f));
+                var barRect = V06ScreenRect(bar.rectTransform);
+                Assert.That(barRect.xMin, Is.EqualTo(trackRect.xMin).Within(.01f));
+                Assert.That(barRect.yMin, Is.EqualTo(trackRect.yMin).Within(.01f));
+                Assert.That(barRect.height, Is.EqualTo(trackRect.height).Within(.01f));
+                Assert.That(barRect.width, Is.EqualTo(trackRect.width*shown[i]/app.Config.probabilityUnits).Within(.01f));
+                if (shown[i] == 0) Assert.That(bar.rectTransform.rect.width, Is.Zero);
+                string percent = PlayerNumberFormat.Percent(shown[i], app.Config.probabilityUnits);
+                if (prior != null) percent = PlayerNumberFormat.Percent(prior[i], app.Config.probabilityUnits)+" → "+percent;
+                void CheckText(string name, string expected)
+                {
+                    var label = scroll.content.Find(name+row).GetComponent<TextMeshProUGUI>();
+                    Assert.That(label.text, Is.EqualTo(expected));
+                    Assert.That(label.isActiveAndEnabled && !label.canvasRenderer.cull, Is.True, name+row);
+                    label.ForceMeshUpdate();
+                    Assert.That(label.isTextTruncated, Is.False);
+                    var glyphs = W11bGlyphRects(label);
+                    Assert.That(glyphs.Count, Is.EqualTo(expected.Count(c => !char.IsWhiteSpace(c))));
+                    // Reuse the established 1.5-pixel margin for TMP's padded glyph quads.
+                    foreach (var glyph in glyphs)
+                        Assert.That(glyph.xMin >= clip.xMin-1.5f && glyph.xMax <= clip.xMax+1.5f &&
+                            glyph.yMin >= trackRect.yMax-1.5f && glyph.yMax <= previousBottom+1.5f,
+                            Is.True, name+row+" "+expected+" glyph "+glyph+" outside its visible row in "+clip);
+                }
+                CheckText("ProbabilityLabel", expanded ? GameApp.FaceName11(die.faces[i].faceId) : row+" 点");
+                CheckText("ProbabilityValue", percent);
+                previousBottom = trackRect.yMin;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PLAY_W16B_BlueWaveDieSheetNamesTheCommittedSourceOfColor()
         {
             var initial=NewBoundaryFixture("w16b-blue-wave");

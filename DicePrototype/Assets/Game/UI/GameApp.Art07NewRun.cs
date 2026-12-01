@@ -25,10 +25,7 @@ namespace DiceCraft
             // The paper, aperture and scrim travel together during the 16px entrance.
             // Extra outside extent prevents a moving edge exposing an undimmed screen strip.
             var tray=NewRunTray114;
-            UiKit.Box(p,"ScrimTop",-512,-284,2304,284+tray.y,scrim,true);
-            UiKit.Box(p,"ScrimBottom",-512,tray.yMax,2304,660,scrim,true);
-            UiKit.Box(p,"ScrimLeft",-512,tray.y,512+tray.x,tray.height,scrim,true);
-            UiKit.Box(p,"ScrimRight",tray.xMax,tray.y,1600,tray.height,scrim,true);
+            WindowScrim114(p, scrim, tray, overscan: 16);
             UiKit.Box(p,"PaperTop",0,0,1320,tray.y,UiKit.Paper,true);
             UiKit.Box(p,"PaperBottom",0,tray.yMax,1320,640-tray.yMax,UiKit.Paper,true);
             UiKit.Box(p,"PaperLeft",0,tray.y,tray.x,tray.height,UiKit.Paper,true);
