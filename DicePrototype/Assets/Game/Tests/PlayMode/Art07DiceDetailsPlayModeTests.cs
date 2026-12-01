@@ -85,8 +85,8 @@ namespace DiceCraft.Tests
                 Assert.That(barRect.height, Is.EqualTo(trackRect.height).Within(.01f));
                 Assert.That(barRect.width, Is.EqualTo(trackRect.width*shown[i]/app.Config.probabilityUnits).Within(.01f));
                 if (shown[i] == 0) Assert.That(bar.rectTransform.rect.width, Is.Zero);
-                string percent = PlayerNumberFormat.Percent(shown[i], app.Config.probabilityUnits);
-                if (prior != null) percent = PlayerNumberFormat.Percent(prior[i], app.Config.probabilityUnits)+" → "+percent;
+                string percent = PlayerNumberFormat.Percent(100L * shown[i], app.Config.probabilityUnits);
+                if (prior != null) percent = PlayerNumberFormat.Percent(100L * prior[i], app.Config.probabilityUnits)+" → "+percent;
                 void CheckText(string name, string expected)
                 {
                     var label = scroll.content.Find(name+row).GetComponent<TextMeshProUGUI>();

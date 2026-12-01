@@ -658,8 +658,9 @@ namespace DiceCraft
                     // the right column (32: slot number, padlock, badges, grip): about 70 % of the slot's width with five
                     // slots and with eight (W11b). While a post-score change is shown the die steps back to 0.82
                     // (PostScoreCenter11) so the change text keeps its room.
-                    float scale=Mathf.Min(1.1f,Mathf.Min((slotW-38)/101f,(slotH-6-6-38)/127f)),half=50.5f*scale;
-                    Vector2 center=new Vector2(x+2+half,sy+38+63.5f*scale);
+                    float leftInset = LockedDieLeftInset11;
+                    float scale=Mathf.Min(1.1f,Mathf.Min((slotW-36-leftInset)/101f,(slotH-6-6-38)/127f)),half=50.5f*scale;
+                    Vector2 center=new Vector2(x+leftInset+half,sy+38+63.5f*scale);
                     // A redraw during the post-score beats keeps a die that is showing its permanent change stepped back.
                     var post=PostScoreCenter11(new Rect(x,sy,slotW,slotH));
                     if(IsPresenting07&&beat07!=null&&beat07.Phase>=DiceCraft.Presentation.PresentationPhase.PostScore&&dieCenters.TryGetValue(id,out var shownAt)&&(shownAt-post).sqrMagnitude<.01f)
@@ -681,9 +682,11 @@ namespace DiceCraft
             }
         }
         private float submitHandTop11=788;
+        // Reserve the filtered left edge of the default slot ring, including its last covered pixel at 720p.
+        private float LockedDieLeftInset11 => ThemeId11 == GameTheme.DefaultId ? 6f : 2f;
         /// <summary>Where a locked die stands while its post-score permanent change is written beside it: scale 0.82 at the
         /// slot's left edge (the v0.7 size), leaving the change text the slot's right part.</summary>
-        private static Vector2 PostScoreCenter11(Rect slot)=>new Vector2(slot.x+2+50.5f*.82f,slot.y+102);
+        private Vector2 PostScoreCenter11(Rect slot)=>new Vector2(slot.x+LockedDieLeftInset11+50.5f*.82f,slot.y+102);
         /// <summary>Hit-local top-left of each locked die's grip (the foot of the slot's right column), set when the slot is drawn.</summary>
         private readonly Dictionary<string,Vector2> GripAt11=new Dictionary<string,Vector2>(StringComparer.Ordinal);
         private void DrawSlotDie11(DieInstance die,DieHandState result,Vector2 center,int index,float scale,Rect slot)
