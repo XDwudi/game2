@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from tools import package_v114 as package
 from tools import publish_v114_release as publish
@@ -65,6 +67,10 @@ class Version114DeliveryTests(unittest.TestCase):
             decision.write_text("different", encoding="utf-8")
             with self.assertRaises(ValueError):
                 verify()
+            decision.write_text("fixture", encoding="utf-8")
+            picture.write_bytes(b"missing original")
+            with self.assertRaisesRegex(ValueError, "CP1 image"):
+                verify()
 
     def test_host_manifest_cannot_reuse_prior_commit(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -79,3 +85,29 @@ class Version114DeliveryTests(unittest.TestCase):
             root = Path(directory)
             with self.assertRaises(ValueError):
                 evidence.inside(root, "../prior-version/report.xml")
+
+    def test_filtered_matrix_requires_all_sizes_and_recomputes_measured_limits(self):
+        sizes = ["1280x720", "1920x1080"]
+        probe = SimpleNamespace(SIZES=sizes, summarize=lambda *a, **k: {"status": "FINDINGS"})
+        with tempfile.TemporaryDirectory() as directory, patch("tools.v114_resolution", probe, create=True):
+            root = Path(directory)
+            path = root / "report.json"
+            report = dict(status="PASS", complete_matrix=True, integrity=[], findings=[], scope=sizes,
+                          measurements=dict.fromkeys(sizes, {}), resolved={})
+            path.write_text(json.dumps(report), "utf-8")
+            launches = root / "launches.json"
+            launches.write_text(json.dumps({sizes[0]: {}}), "utf-8")
+            with self.assertRaisesRegex(ValueError, "eleven-size"):
+                evidence.verify_matrix(root, path, "frozen", "config", [], [], None)
+            launches.write_text(json.dumps(dict.fromkeys(sizes, {})), "utf-8")
+            with self.assertRaisesRegex(ValueError, "raw measurements"):
+                evidence.verify_matrix(root, path, "frozen", "config", [], [], None)
+
+    def test_release_ends_if_unity_gate_is_absent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def git(_root, *args):
+                return {("remote","get-url","origin"): publish.previous.REMOTE,
+                        ("branch","--show-current"): "codex/v1.1.4", ("rev-parse","HEAD"): "a"*40}[args]
+            with patch.object(publish, "git", git), self.assertRaises(FileNotFoundError):
+                publish.plan_release(root, "notes.md")
