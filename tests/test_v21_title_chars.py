@@ -2,6 +2,8 @@
 
 import json
 import unittest
+import tempfile
+from pathlib import Path
 
 from fontTools.ttLib import TTFont
 from tools.v21_title_chars import FONTS, GAME, ROOT, character_sets, manifest, sha
@@ -28,6 +30,39 @@ class TitleFontInputsTests(unittest.TestCase):
                     for key in ("displayName", "title"):
                         with self.subTest(category=category, name=item.get(key)):
                             self.assertLessEqual(set(item.get(key, "")), set(self.title))
+
+    def test_actual_card_copy_roles_and_unlock_primary_button(self):
+        sample = json.loads((GAME.parent / "Resources/Data/CardText114.json").read_bytes())
+        self.assertEqual({c["id"] for c in sample["cards"]},
+                         set("C02 C09 C29 C41 C45 C47 C54 C56 C64 C100 C115 C137".split()))
+        self.assertEqual(sample["menuOnly"]["id"], "C48")
+        for card in [*sample["cards"], sample["menuOnly"]]:
+            texts = [card["faceValue"], card["faceText"], card.get("effect", ""),
+                     *card.get("tips", []), *card.get("more", [])]
+            self.assertLessEqual(set("".join(texts)), set(self.bold), card["id"])
+        self.assertLessEqual(set("撤回 · 免费钥匙串剩0123456789"), set(self.title))
+
+    def test_sample_only_glyphs_and_future_controller_fields_keep_their_roles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            assets = Path(directory)
+            game = assets / "Game"
+            (game / "Data").mkdir(parents=True)
+            (game / "Fonts").mkdir()
+            (assets / "Resources/Data").mkdir(parents=True)
+            (game / "Fonts/DiceChinese.asset").write_text("  m_Unicode: 20164\n")
+            config = {"controllers": [{"id": "C01", "displayName": "颀", "faceText": "麴", "faceValue": "⇋"}]}
+            (game / "Data/P0Config.json").write_text(json.dumps(config))
+            # Non-CJK values and symbols can reach a printed badge without any CJK literal.
+            sample = {"cards": [{"id": "氪", "faceText": "蕤", "faceValue": "⁂", "effect": "畲",
+                                 "tips": ["䴓"], "more": ["鄠"]}],
+                      "menuOnly": {"id": "C48", "faceText": "鸻", "faceValue": "㊀"}}
+            (assets / "Resources/Data/CardText114.json").write_text(json.dumps(sample))
+            title, bold = character_sets(game)
+            self.assertIn("颀", title)
+            self.assertIn(chr(20164), bold)
+            self.assertNotIn("氪", bold)
+            self.assertLessEqual(set("麴⇋蕤⁂畲䴓鄠鸻㊀"), set(bold))
+            self.assertTrue(set("麴⇋蕤⁂畲䴓鄠鸻㊀").isdisjoint(title))
 
     def test_manifest_contains_verified_licenses_and_sources(self):
         current = manifest()

@@ -3,22 +3,29 @@ import argparse
 import csv
 import json
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from v114_card_copy import CARD_CATALOG, configured_faces, sample_texts
 WORDS = ROOT / "DicePrototype/Assets/Resources/Data/LineBreakWords.json"
 CONFIG = ROOT / "DicePrototype/Assets/Game/Data/P0Config.json"
+SAMPLE = ROOT / "DicePrototype/Assets" / CARD_CATALOG
 MATRIX = ROOT / "DicePrototype/Assets/Game/Tests/EditMode/V21WrapMatrix.cs"
 CATEGORIES = ("controllers", "consumables", "services", "diceUpgrades", "bossModifiers", "lootKinds")
 
 
-def corpus():
-    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+def corpus(config_path=CONFIG, sample_path=SAMPLE, matrix_path=MATRIX):
+    config = json.loads(config_path.read_text(encoding="utf-8"))
     texts = [row["shortText"] for category in CATEGORIES for row in config[category]]
     # The EditMode matrix uses the same strings for the selected face, prompts, notes and prices.
-    matrix = MATRIX.read_text(encoding="utf-8")
+    matrix = matrix_path.read_text(encoding="utf-8")
     samples = matrix.split("string[] FaceLines = {", 1)[1].split("};", 1)[0]
+    texts.extend(configured_faces(config))
+    sample = json.loads(sample_path.read_text(encoding="utf-8"))
+    texts.extend(sample_texts(sample))
     return texts + re.findall(r'"([^"\n]+)"', samples)
 
 
@@ -63,7 +70,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=ROOT / "artifacts/cache/v11/w21/wrap/non-punctuation.tsv")
     args = parser.parse_args()
     count, texts = check()
-    print(f"Verified {count} words against {texts} short texts and face-panel samples")
+    print(f"Verified {count} words against {texts} card, tooltip, detail and face-panel entries")
     if args.layouts:
         layouts, pairs = report_candidates(args.layouts, args.out)
         print(f"{layouts} layouts, {pairs} distinct non-punctuation break pairs written to {args.out}")
