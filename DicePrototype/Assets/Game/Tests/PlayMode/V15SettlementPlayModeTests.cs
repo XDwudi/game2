@@ -39,7 +39,7 @@ namespace DiceCraft.Tests
             public bool risk=false;
         }
         private static readonly string[] ReceiptBoardRoots15={"StageCard11","Tray11","PoolTab11","SubmitInfo11","LockedTray071","RollBudgetValue","SubmitBudgetValue"};
-        private static readonly int[] ColdReceiptScales15={100,150};
+        private static readonly int[] ColdReceiptScales15={100};
 
         // Play the recorded first chapter using only a normal session. The two target EndStage clicks and
         // subsequent menu ContinueRun clicks hit actual controls; neither a fixture save nor debug unlock is used.
@@ -53,8 +53,7 @@ namespace DiceCraft.Tests
             Assert.That(trace.steps[0].kind,Is.EqualTo("NewRun"));
             StartRun(trace.seed.ToString());FinalOptions07("Instant",false);
             Click("Pause");Click("Settings");Click("SettingsTab2");
-            for(int n=0;n<3&&Mathf.Abs(UiKit.FontScale-scale/100f)>.001f;n++)Click("TextScale");
-            Assert.That(UiKit.FontScale,Is.EqualTo(scale/100f).Within(.001f));Click("SettingsDone");
+            Click("SettingsDone");
             Assert.That(app.Session.State.isDebug||app.Session.State.debugWorkspace,Is.False);
             for(int i=1;i<trace.steps.Length;i++)
             {
@@ -109,7 +108,7 @@ namespace DiceCraft.Tests
                 yield return LoadBootstrap();yield return ShopEntranceFrame07();
                 ShopEntrancePointer07("ContinueRun");yield return ShopEntranceFrame07();
                 Assert.That(app.SaveLocation,Is.EqualTo(path));Assert.That(app.Session.State.isDebug||app.Session.State.debugWorkspace,Is.False);
-                Assert.That(app.Session.State.phase,Is.EqualTo("StageSettlement"));Assert.That(UiKit.FontScale,Is.EqualTo(scale/100f).Within(.001f));
+                Assert.That(app.Session.State.phase,Is.EqualTo("StageSettlement"));
                 Assert.That(app.SettlementRevealPlaying07||app.PresentationPlaying07,Is.False);
                 Assert.That(app.SettlementBackdropFromHistory07&&app.SettlementBackdropVisible07,Is.True);
                 var backdrop=FindActive<Art07SettlementBackdrop>("SettlementBackdrop07");
@@ -223,7 +222,7 @@ namespace DiceCraft.Tests
             finally{UnityEngine.Object.Destroy(shot);}
         }
 
-        [UnityTest] public IEnumerator PLAY_V15_SE_OrdinaryReceiptSixStylesAtTwoTextScales()
+        [UnityTest] public IEnumerator PLAY_V15_SE_OrdinaryReceiptSixStylesAtStandardSize()
         {
             StartRun("11501");bool enabled=app.enabled,clean=GameApp.CleanCapture11;
             string original=app.ThemeId11;var report=new List<string>();var errors=new List<string>();
@@ -232,7 +231,7 @@ namespace DiceCraft.Tests
             {
                 app.enabled=false;GameApp.CleanCapture11=true;
                 Assert.That(ThemeRegistry.All.Count,Is.EqualTo(6),"All six palettes are included.");
-                foreach(var style in ThemeRegistry.All)foreach(int scale in new[]{100,150})
+                foreach(var style in ThemeRegistry.All)foreach(int scale in new[]{100})
                 {
                     app.ApplyTheme11(style.Id);PrepareRealSettlement07(scale);
                     string tag=style.Id+"-font"+scale;var cash=app.ViewState.lastStageSettlement;
@@ -315,7 +314,7 @@ namespace DiceCraft.Tests
             Assert.That(Screen.width==1920&&Screen.height==1080||Screen.width==1280&&Screen.height==720,Is.True);
             StartRun("11517");
             bool enabled=app.enabled,clean=GameApp.CleanCapture11;
-            string oldTheme=app.ThemeId11;int oldScale=Mathf.RoundToInt(UiKit.FontScale*100);
+            string oldTheme=app.ThemeId11;
             var report=new List<string>{IdentityHead20X()+" | Unity "+Application.unityVersion+" | "+Screen.width+"x"+Screen.height};
             try
             {
@@ -323,15 +322,15 @@ namespace DiceCraft.Tests
                 app.enabled=false;GameApp.CleanCapture11=true;
                 SettlementField07("fast",false);SettlementField07("reduced",false);SettlementField07("instant07",false);
                 app.ApplyTheme11(theme);
-                foreach(int scale in new[]{100,150})
+                foreach(int scale in new[]{100})
                 foreach(string kind in new[]{"boss-mid","final","exhausted"})
                 {
                     bool final=kind=="final",exhausted=kind=="exhausted";
-                    W11TextScale(scale);W11Apply(BossReceiptScene15(final,exhausted));
+                    RefreshLayout11();W11Apply(BossReceiptScene15(final,exhausted));
                     // The preceding receipt's real Continue still guards the next page against a double-click.
                     if(GameApp.PagePointerGuard15)yield return new WaitUntil(()=>!GameApp.PagePointerGuard15);
                     yield return ShopEntranceFrame07();
-                    Assert.That(app.ThemeId11,Is.EqualTo(theme));Assert.That(UiKit.FontScale,Is.EqualTo(scale/100f).Within(.001f));
+                    Assert.That(app.ThemeId11,Is.EqualTo(theme));
                     long sequence=app.Session.ActionSequence;
                     ShopEntrancePointer07("Submit");
                     var committed=app.Session.State;
@@ -391,7 +390,7 @@ namespace DiceCraft.Tests
             {
                 Directory.CreateDirectory(ReceiptOutput15);
                 File.WriteAllLines(Path.Combine(ReceiptOutput15,theme+"-se17-captures.txt"),report);
-                app.enabled=enabled;GameApp.CleanCapture11=clean;app.ApplyTheme11(oldTheme);W11TextScale(oldScale);
+                app.enabled=enabled;GameApp.CleanCapture11=clean;app.ApplyTheme11(oldTheme);RefreshLayout11();
             }
         }
 

@@ -49,8 +49,7 @@ namespace DiceCraft.Tests
         private IEnumerator MenuTableFont071(int font)
         {
             yield return MenuTablePress071("MenuSettings"); yield return MenuTablePress071("SettingsTab2");
-            for (int i = 0; i < 3 && Mathf.RoundToInt(UiKit.FontScale * 100) != font; i++) yield return MenuTablePress071("TextScale");
-            Assert.That(Mathf.RoundToInt(UiKit.FontScale * 100), Is.EqualTo(font));
+
             yield return MenuTablePress071("SettingsDone");
         }
 
@@ -124,7 +123,7 @@ namespace DiceCraft.Tests
             var root = FindActive<RectTransform>("Screen"); var panel = FindActive<RectTransform>("MenuPanel");
             var row = new MenuTableGlyphReport071 { scope = "Complete menu metadata and every visible action label; visible glyph meshes, own rectangles, safe area and mutual overlap.",
                 runtimeMvid = typeof(GameApp).Module.ModuleVersionId.ToString(), stateHash = ExtraStateHash07(), saveSha = ExtraFileHash07(app.SaveLocation),
-                width = Screen.width, height = Screen.height, fontPercent = Mathf.RoundToInt(UiKit.FontScale * 100) };
+                width = Screen.width, height = Screen.height, fontPercent = 100 };
             var labels = new List<TextMeshProUGUI>();
             // v1.1 (W09, text proposal 1 #14): the menu no longer prints the version and build; they stay on the
             // "版本与构建" page. The label must not come back; every remaining label keeps the original glyph checks.
@@ -166,7 +165,7 @@ namespace DiceCraft.Tests
         public IEnumerator PLAY_ART071_MenuTableRealFramesAnd150GlyphsPreserveWorldDiceAperture()
         {
             MenuTableActualViewport071(); int width = Screen.width, height = Screen.height; yield return ExtraBegin07();
-            foreach (int font in new[] { 100, 150 })
+            foreach (int font in new[] {100})
             {
                 yield return MenuTableFont071(font);
                 string label = "table-menu-font" + font;
@@ -182,22 +181,22 @@ namespace DiceCraft.Tests
                 for (int i = 0; i < 3; i++) Assert.That(app.table.GetFaceOrientation("$menu" + i).gameObject.activeInHierarchy, Is.True);
             }
             yield return MenuTablePress071("NewRun");
-            yield return ExtraCapture07("table-new-run-font150", "S02", "Actual paper aperture and live initial dice preview, not a baked background die.");
+            yield return ExtraCapture07("table-new-run-font100", "S02", "Actual paper aperture and live initial dice preview, not a baked background die.");
             yield return MenuTablePress071("CloseDialog");
             yield return MenuTableNewRun071(); yield return MenuTablePress071("StartStage", true); yield return MenuTablePress071("Roll", true);
-            yield return ExtraCapture07("table-selecting-font150", "S04", "Ordinary real roll at 150%; world table under real dice and live HUD.");
+            yield return ExtraCapture07("table-selecting-font100", "S04", "Ordinary real roll at 100%; world table under real dice and live HUD.");
             yield return ExtraIdle07(); Art071PointerClick("Die_D001"); yield return ExtraIdle07();
             yield return MenuTablePress071("Confirm", true);
             string before = ExtraStateHash07(), save = ExtraFileHash07(app.SaveLocation);
             Art071PointerClick("Die_D001"); yield return ExtraIdle07();
             var preview = app.table.GetFaceOrientation("$die-preview");
             Assert.That(preview, Is.Not.Null); Assert.That(preview.gameObject.activeInHierarchy, Is.True);
-            yield return ExtraCapture07("table-dice-detail-font150", "S14", "Actual world dice preview through the existing modal aperture; visual inspection remains required.");
+            yield return ExtraCapture07("table-dice-detail-font100", "S14", "Actual world dice preview through the existing modal aperture; visual inspection remains required.");
             yield return MenuTablePress071("CloseDialog");
             Assert.That(ExtraStateHash07(), Is.EqualTo(before)); Assert.That(ExtraFileHash07(app.SaveLocation), Is.EqualTo(save));
             yield return MenuTablePress071("Pause"); yield return MenuTablePress071("MainMenu");
-            yield return ExtraCapture07("table-saved-menu-font150", "S01", "Saved stage and gold and Continue at 150%.");
-            MenuTableGlyphs071("table-saved-menu-font150");
+            yield return ExtraCapture07("table-saved-menu-font100", "S01", "Saved stage and gold and Continue at 100%.");
+            MenuTableGlyphs071("table-saved-menu-font100");
             Assert.That(Screen.width, Is.EqualTo(width)); Assert.That(Screen.height, Is.EqualTo(height)); ExtraFinish07();
         }
 

@@ -43,11 +43,11 @@ namespace DiceCraft
             SetGalleryBackdrop11(true);// V1.1 (W20X): not the play layout
             var root=cardGallery13;
             var backdrop=UiKit.Box(root,"GalleryBackdrop13",0,0,1920,1080,UiKit.Background,true);
-            float barH=Mathf.Max(64,Mathf.Ceil(22*UiKit.FontScale*1.46f)+28);
+            float barH=Mathf.Max(64,Mathf.Ceil(22*1.46f)+28);
             var bar=Surface11(root,"GalleryTitleBar13",24,16,1872,barH,"ui_topbar",UiKit.Panel);
             var frame=FrameInsets11(bar.GetComponent<UnityEngine.UI.Image>());
-            string title="卡面模板 · "+CardGalleryTitles13[page]+" · "+(ThemeRegistry.Current?.DisplayName??"默认")+" · 文字 "+Mathf.RoundToInt(UiKit.FontScale*100)+"%";
-            float titleH=Mathf.Ceil(22*UiKit.FontScale*1.46f)+2;
+            string title="卡面模板 · "+CardGalleryTitles13[page]+" · "+(ThemeRegistry.Current?.DisplayName??"默认");
+            float titleH=Mathf.Ceil(22*1.46f)+2;
             FitLine13(bar,"GalleryTitle13",title,frame.x+16,(barH-titleH)*.5f,1872-frame.x-frame.z-32,22,LabelOn11(bar,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,true);
             var legend=FitLine13(root,"GalleryLegend13",CardGalleryLegends13[page],40,16+barH+8,1840,18,LabelOn11(backdrop,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
             float top=16+barH+8+legend.rectTransform.rect.height+8;
@@ -121,11 +121,8 @@ namespace DiceCraft
             return new List<CardFace13>{goods[0],goods[4],goods[1],goods[5],goods[2],goods[6],goods[3],goods[7]};
         }
 
-        /// <summary>V1.1 W14 (SHOP_LAYOUT 2, E1): the Shop-size card of the shop shelf and of this gallery, 220 wide. With the
-        /// 60-unit price button it is 18 units taller at 100 % (330 → 348) and 4 at 150 % (360 → 364), the price button's own
-        /// growth, so every card keeps the picture, name and complete short text it had in W13; measured by
-        /// <see cref="MeasureShopCard14"/> over every card (PLAY_V14_E1).</summary>
-        public float ShopCardHeight14=>Large11?364:348;
+        /// <summary>Shared shelf and gallery card height, including the price button.</summary>
+        public float ShopCardHeight14=>348;
         public const float ShopCardWidth14=220;
         /// <summary>What the template made of one Shop-size card: the picture's size, the name's size, and where the short
         /// text's last glyph ends against the top of the price button (card units, downward).</summary>
@@ -167,7 +164,7 @@ namespace DiceCraft
         /// enlarged text the play row draws compact cards instead, so the page then uses the full card's width (216).</summary>
         private void GalleryTable13(Transform root,float top)
         {
-            var ids=GalleryCards13();float w=Large11?216:(L11.cards.width-6*12)/7f,h=L11.cards.height,gap=12;float x0=(1920-(8*w+7*gap))*.5f;
+            var ids=GalleryCards13();float w=(L11.cards.width-6*12)/7f,h=L11.cards.height,gap=12;float x0=(1920-(8*w+7*gap))*.5f;
             for(int r=0;r<3;r++)for(int v=0;v<8;v++)
                 DrawCard13(root,"GalleryTable13_"+r+"_"+v,x0+v*(w+gap),top+r*(h+gap),w,h,GalleryVariant13(ids[r][v%ids[r].Length],r,v,v+1),CardSize13.Table,null,true);
         }
@@ -195,8 +192,7 @@ namespace DiceCraft
         private void GalleryRowsAndTiles14(Transform root,RectTransform backdrop,float top)
         {
             var l=S14;var items=Config.consumables.Select(c=>c.id).ToArray();var services=Config.services.Select(s=>s.id).ToArray();
-            GoodsGrid14(l,9,out _,out _,out float rowH,out float colW);if(Large11)GoodsGrid14(l,6,out _,out _,out rowH,out colW);
-            float diceH=DiceRowHeight14(l),x0=(1920-(2*colW+448+2*24))*.5f;
+            GoodsGrid14(l,9,out _,out _,out float rowH,out float colW);            float diceH=DiceRowHeight14(l),x0=(1920-(2*colW+448+2*24))*.5f;
             var level=ViewState.handLevels.First(h=>h.handId=="pair").level;var pair=Config.Hand("pair");
             var rows=new List<CardFace13>
             {
@@ -230,7 +226,7 @@ namespace DiceCraft
         {
             float w=(L11.cards.width-4*12)/5f,h=(L11.cards.height-10)/2f,gapX=24,pairGap=56;
             Color caption=LabelOn11(backdrop,UiKit.Muted),heading=LabelOn11(backdrop,UiKit.TextColor);
-            float captionH=Mathf.Ceil(18*UiKit.FontScale*1.46f)+2;
+            float captionH=Mathf.Ceil(18*1.46f)+2;
             float y=top;
             void Card(string id,float x,float at,int n)
             {

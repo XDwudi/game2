@@ -56,7 +56,7 @@ namespace DiceCraft.Tests
                 bindingPreferences[key]=PlayerPrefs.HasKey(key)?PlayerPrefs.GetString(key):null;
                 PlayerPrefs.DeleteKey(key);
             }
-            PlayerPrefs.SetInt("art07.textScale",100);
+
             PlayerPrefs.SetInt("art07.guideSeen",1);
             originalVolume = PlayerPrefs.HasKey("volume") ? (float?)PlayerPrefs.GetFloat("volume") : null;
             PlayerPrefs.SetFloat("volume", 0);

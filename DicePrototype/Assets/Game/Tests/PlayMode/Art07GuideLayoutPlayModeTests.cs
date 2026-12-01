@@ -20,8 +20,6 @@ namespace DiceCraft.Tests
             var measured = HintLines20Xb(label, frame);
             // SC-12 uses distances to the theme sprite's inner frame in design units.
             float minimum = 0;
-            if (scale == 150 && theme == "comic") minimum = 1.6f;
-            if (scale == 150 && theme == "sancai") minimum = 5.1f;
 
             string sample = System.FormattableString.Invariant(
                 $"SC-12 {theme} {scale}% {page} lines={measured.lines} left={measured.left:F3} right={measured.right:F3} top={measured.top:F3} bottom={measured.lastLineBottom:F3} minimum={minimum:F1}");
@@ -36,9 +34,9 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART07_GuideLayoutAllFourActionsAvoidActualDiceAndHudAndPointAtLiveTargets()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
-                PlayerPrefs.SetInt("art07.textScale",font);PlayerPrefs.SetInt("art07.guideSeen",0);
+                PlayerPrefs.SetInt("art07.guideSeen",0);
                 yield return LoadBootstrap();StartRun("70783");Click("StartStage");
                 for(int step=0;step<4;step++)
                 {
@@ -69,11 +67,11 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest]
-        public IEnumerator PLAY_ART07_GuideLayoutShopPaperLeavesPricesAndTabsVisibleAtBothFontScales()
+        public IEnumerator PLAY_ART07_GuideLayoutShopPaperLeavesPricesAndTabsVisibleAtStandardSize()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
-                PlayerPrefs.SetInt("art07.textScale",font);PlayerPrefs.SetInt("art07.guideSeen",0);
+                PlayerPrefs.SetInt("art07.guideSeen",0);
                 var fixture=NewBoundaryFixture("art07-guide-layout-shop-"+font);fixture.isDebug=false;fixture.debugWorkspace=false;
                 foreach(var die in fixture.dice)foreach(var face in die.faces){face.permanentPip=6;face.baseColor="blue";}
                 new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(fixture);
@@ -92,9 +90,9 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART07_GuideLayoutManualReopenAtMaximumCapacityKeepsCompleteInlineHelpAndClose()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
-                PlayerPrefs.SetInt("art07.textScale",font);PlayerPrefs.SetInt("art07.guideSeen",1);
+                PlayerPrefs.SetInt("art07.guideSeen",1);
                 var fixture=NewBoundaryFixture("art07-guide-max-"+font);fixture.isDebug=false;fixture.debugWorkspace=false;fixture.consumableSlots=5;
                 while(fixture.dice.Count<8)fixture.dice.Add(DiceFactory.CreateStandard(app.Config,fixture.dice.Count+1));
                 fixture.nextDieSerial=9;
@@ -144,7 +142,7 @@ namespace DiceCraft.Tests
         {
             Canvas.ForceUpdateCanvases();var paper=FindActive<RectTransform>("FirstRunGuide");Rect card=GuideCheckScreenRect07(paper);
             float scale=app.canvas.scaleFactor;
-            Assert.That(card.width,Is.EqualTo(400*scale).Within(1));Assert.That(card.height,Is.EqualTo((UiKit.FontScale>1.01f?188:144)*scale).Within(1));
+            Assert.That(card.width,Is.EqualTo(400*scale).Within(1));Assert.That(card.height,Is.EqualTo(144*scale).Within(1));
             Rect physicalPaper=GuidePhysicalPaperBounds071(paper);
             Assert.That(card.xMin,Is.GreaterThanOrEqualTo(Screen.safeArea.xMin));Assert.That(card.xMax,Is.LessThanOrEqualTo(Screen.safeArea.xMax));
             Assert.That(card.yMin,Is.GreaterThanOrEqualTo(Screen.safeArea.yMin));Assert.That(card.yMax,Is.LessThanOrEqualTo(Screen.safeArea.yMax));

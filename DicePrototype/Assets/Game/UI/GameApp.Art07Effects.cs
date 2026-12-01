@@ -144,7 +144,7 @@ namespace DiceCraft
             {
                 var e=reveals[0];
                 // V1.1 (W11, B1): the wheel turns on the card that owns the draw; the old fixed point is now inside the card row.
-                Vector2 wheel=PlayPhase11?(TryCardBounds07(e.StateOwnerId,out var owner)?new Vector2(owner.center.x-65,owner.center.y-55):new Vector2(L11.cards.xMax-140,L11.cards.yMax-120)):new Vector2(Compact07?680:700,Compact07?285:290);
+                Vector2 wheel=PlayPhase11?(TryCardBounds07(e.StateOwnerId,out var owner)?new Vector2(owner.center.x-65,owner.center.y-55):new Vector2(L11.cards.xMax-140,L11.cards.yMax-120)):new Vector2(700,290);
                 var v=Effect07("fx_random_reveal",e.StateOwnerId,wheel,new Vector2(130,110),PlayerNumberFormat.Times(e.AfterValue));
                 string[] values={"1/2","1","2","3","4","5","6","7","8"};int slice=Array.IndexOf(values,e.AfterValue);
                 if(v!=null){if(slice>=0)v.SetRevealSlice(slice);v.ConfigureCommittedReveal(effectOptions07.Speed==PresentationSpeed.Fast||effectOptions07.ReducedMotion,effectDuration07);}
@@ -166,7 +166,7 @@ namespace DiceCraft
             if(beat.Phase==PresentationPhase.PostScore)PresentPostEffects07(beat);
             if(beat.Phase==PresentationPhase.FinalScore)
             {
-                var burst=Effect07("fx_combo_burst",receipt07.GameReceiptId,Vector2.zero,new Vector2(600,Compact07?112:160),"");
+                var burst=Effect07("fx_combo_burst",receipt07.GameReceiptId,Vector2.zero,new Vector2(600,160),"");
                 if(burst!=null)
                 {
                     burst.SetBurstLevel(receipt07.ComboTier);burst.SetParticleBudget(ScorePresentationTier.ParticleCount(receipt07.ComboTier,effectOptions07));
@@ -201,7 +201,7 @@ namespace DiceCraft
                     // second caption below the die or mutate the pooled caption rect.
                     // Frame the physical die column; the right column owns the
                     // slot number and full permanent-state description.
-                    var faceSize=new Vector2(92,Compact07?102:128);
+                    var faceSize=new Vector2(92,128);
                     var faceFx=Effect07("fx_face_change",group.Key,center-faceSize*.5f,faceSize);
                     if(faceFx!=null)
                     {
@@ -255,7 +255,7 @@ namespace DiceCraft
                 }
                 var cash=beat.Events.FirstOrDefault(e=>e.EffectFamily=="SubmissionIncome"||e.EffectFamily=="stage_income");
                 if(cash!=null&&EffectReserve07("states",EffectPoolKind.NumberLabel,1)>0)
-                    Effect07("fx_cash_ticket",cash.EventId,PlayPhase11?TopCashPoint11():new Vector2(960,Compact07?284:320),new Vector2(220,58),"+"+DisplayFraction07(cash.Operand??cash.AfterValue));
+                    Effect07("fx_cash_ticket",cash.EventId,PlayPhase11?TopCashPoint11():new Vector2(960,320),new Vector2(220,58),"+"+DisplayFraction07(cash.Operand??cash.AfterValue));
             }
         }
         private string PostSummary07(PresentationBeat beat)=>string.Join(" · ",PostSummaryParts07(beat,out _));
@@ -299,7 +299,7 @@ namespace DiceCraft
             // Reserved score area: never cover the pool or the action buttons. V1.1 (W11): the formula row of the dice tray.
             var row=L11.chips;float x=row.x,y=row.y,w=row.width,h=row.height;
             var p=UiKit.Frame(effectLabels07,"Summary",x,y,w,h,UiKit.Background,UiKit.PanelLight);
-            var label=UiKit.Text(p,"Text",text,14,4,w-(multiline?280:28),h-8,Compact07?16:21,UiKit.Paper,TextAlignmentOptions.MidlineLeft);
+            var label=UiKit.Text(p,"Text",text,14,4,w-(multiline?280:28),h-8,21,UiKit.Paper,TextAlignmentOptions.MidlineLeft);
             label.textWrappingMode=TextWrappingModes.Normal;label.overflowMode=TextOverflowModes.Ellipsis;
             if(multiline)UiKit.Button(p,"AllResults07","完整记录",w-250,0,238,h,details??ShowCommittedPresentationDetails07);
         }

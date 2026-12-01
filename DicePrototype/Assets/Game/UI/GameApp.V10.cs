@@ -70,7 +70,7 @@ namespace DiceCraft
 
         // The stage selector and the chapter intelligence dialog share the same three cards.
         private const float StageWidth16 = 472, StageContent16 = StageWidth16 - 48;
-        private float StageHeight16 => Large11 ? 592 : 452;
+        private float StageHeight16 => 452;
 
         private void StagePreview10()
         {
@@ -79,7 +79,7 @@ namespace DiceCraft
             string budgets = $"每手最多掷 {Session.InitialRolls} 次\n每关 {Session.InitialSubmissions} 次提交\n每次最多提交 {Session.EffectiveCapacity} 颗";
             UiKit.Text(rules, "PreviewBudgets", budgets, 20, 12, 352, 220, 22, LabelOn11(rules, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
             ChapterStrip16();
-            DrawCycleCards10(main, 32, Large11 ? 468 : 448, true);
+            DrawCycleCards10(main, 32, 448, true);
             StageEntryNotes16();
             StartStageButton16();
             BindStageCardsEntrance07();
@@ -87,7 +87,7 @@ namespace DiceCraft
 
         private void ChapterStrip16()
         {
-            float height = Large11 ? 104 : 84, headerH = Large11 ? 42 : 30, tickH = Large11 ? 40 : 28;
+            float height = 84, headerH = 30, tickH = 28;
             var strip = Surface11(main, "ChapterStrip16", 32, 352, 1448, height, "ui_section_panel", UiKit.Section(UiKit.Panel));
             int stage = ViewState.stage.stageIndex;
             for (int chapter = 0; chapter < Config.stages.Length / 3; chapter++)
@@ -143,11 +143,11 @@ namespace DiceCraft
             bool enabled = !IsBusy && !Session.HasPendingSave;
             var button = UiKit.ActionButton(main, "StartStage", $"开始第 {ViewState.stage.stageIndex + 1} 关", 1496, 976, 392, 96, StartPreviewStage07, UiKit.Primary, enabled);
             var label = NoWrap11(button.transform.Find("Label").GetComponent<TextMeshProUGUI>());
-            label.fontSize = (Large11 ? 20 : 34) * UiKit.FontScale;
+            label.fontSize = 34;
             label.fontStyle = FontStyles.Bold;
             UiKit.Role(label, TextRole.PrimaryButton);
             label.color = LabelOn11((Image)button.targetGraphic, enabled ? (Color?)null : label.color, withIcon: enabled);
-            float w = Mathf.Ceil(label.GetPreferredValues(label.text).x), arrow = Large11 ? 30 : 42;
+            float w = Mathf.Ceil(label.GetPreferredValues(label.text).x), arrow = 42;
             float x = (392 - w - 10 - arrow) / 2;
             label.rectTransform.anchoredPosition = new Vector2(x, 0);
             label.rectTransform.sizeDelta = new Vector2(w + 2, 89);
@@ -169,10 +169,10 @@ namespace DiceCraft
                 if (v.current) UiKit.Ring(p, "CurrentCycleCard", -4, -4, StageWidth16 + 5, StageHeight16 + 4, UiKit.Gold);
                 var kind = v.stageKind == "boss" ? UiKit.Boss : v.stageKind == "pressure" ? UiKit.Pressure : UiKit.Teal;
                 UiKit.Box(p, "KindStrip", 24, 16, StageContent16, 4, kind);
-                var title = NoWrap11(UiKit.Text(p, "Title", $"第 {v.stageIndex + 1} 关", 24, 24, 280, Large11 ? 66 : 58, 30, LabelOn11(p, UiKit.Ink)));
+                var title = NoWrap11(UiKit.Text(p, "Title", $"第 {v.stageIndex + 1} 关", 24, 24, 280, 58, 30, LabelOn11(p, UiKit.Ink)));
                 title.fontStyle = FontStyles.Bold;
                 UiKit.Role(title, TextRole.StageNumber);
-                float sealH = Large11 ? 52 : 44;
+                float sealH = 44;
                 var stamp = UiKit.Rect(p, "KindSeal", 330, 32, 116, sealH);
                 if (v.stageKind != "normal") stamp.localRotation = Quaternion.Euler(0, 0, -6);
                 Color cue = CueOn11(p, kind);
@@ -207,10 +207,10 @@ namespace DiceCraft
         private void NormalStage16(RectTransform card, CycleStageView v, bool own)
         {
             Color ink = LabelOn11(card, UiKit.Ink);
-            UiKit.Text(card, "GoalLabel", "目标分数", 24, 100, StageContent16, Large11 ? 42 : 30, 19.5f, ink);
-            StageTarget16(card, CompactScore(tutorial && own ? "50" : v.normalTarget), Large11 ? 146 : 130, Large11 ? 98 : 82, 44);
-            UiKit.Text(card, "Reward", $"过关奖励 {v.normalReward} 金币", 24, Large11 ? 248 : 216, StageContent16, Large11 ? 54 : 40, 23, ink);
-            float y = Large11 ? 316 : 268;
+            UiKit.Text(card, "GoalLabel", "目标分数", 24, 100, StageContent16, 30, 19.5f, ink);
+            StageTarget16(card, CompactScore(tutorial && own ? "50" : v.normalTarget), 130, 82, 44);
+            UiKit.Text(card, "Reward", $"过关奖励 {v.normalReward} 金币", 24, 216, StageContent16, 40, 23, ink);
+            float y = 268;
             if (!own)
             {
                 UiKit.Text(card, "NormalHint", "没有额外条件。", 24, y, StageContent16, 60, 19.5f, LabelOn11(card, UiKit.Muted));
@@ -239,7 +239,7 @@ namespace DiceCraft
             const float inset = 14, w = StageContent16, body = 19.5f;
             string left = "目标 " + CompactScore(target), right = $"奖励 {reward} 金币", info = left + " · " + right;
             bool split = PreferredWidth11(info, body) > w - 2 * inset;
-            float h = split ? 142 : Large11 ? 99 : 86, titleH = Large11 ? 47 : 40;
+            float h = split ? 142 : 86, titleH = 40;
             Color fill = selected ? Color.Lerp(UiKit.Paper, UiKit.Gold, .45f) : Color.Lerp(UiKit.Paper, UiKit.Ink, .12f);
             RectTransform row;
             Image face;
@@ -251,7 +251,7 @@ namespace DiceCraft
                 face.sprite = UiKit.Template("ui_frame_block");
                 face.color = fill;
                 var state = NoWrap11(row.Find("Label").GetComponent<TextMeshProUGUI>());
-                state.fontSize = body * UiKit.FontScale;
+                state.fontSize = body;
                 state.color = LabelOn11(face);
                 state.alignment = TextAlignmentOptions.MidlineRight;
                 state.rectTransform.anchoredPosition = new Vector2(w - 190 - inset, -3);
@@ -343,13 +343,13 @@ namespace DiceCraft
             if (IsBusy) return;
             var view = Session.CycleView();
             if (view.Length == 0) return;
-            var p = Art07Modal("关卡情报 · 第 " + (view[0].stageIndex / 3 + 1) + " 章", 150, Large11 ? 58 : 170, 1620, Large11 ? 964 : 740);
+            var p = Art07Modal("关卡情报 · 第 " + (view[0].stageIndex / 3 + 1) + " 章", 150, 170, 1620, 740);
             DrawCycleCards10(p, 86, 96, false);
             // v1.1.2 (RULES_DELTA 3.5, 8): no modifier disables cards by their place, so the dialog no longer asks for a new
             // card order; the boss card above says how to prepare ("应对：…").
             string hint = "每章的首领减益在本章开始时就定好了。现在可以调整构筑，或准备“破咒符”“替罪羊”来解除它。";
-            UiKit.Text(p, "CycleHint", hint, 86, Large11 ? 700 : 560, 1448, Large11 ? 96 : 64, 20, LabelOn11(p, UiKit.Muted));
-            var close = UiKit.ActionButton(p, "CloseCycle", "知道了", 660, Large11 ? 812 : 644, 300, 64, CloseModal, UiKit.Paper);
+            UiKit.Text(p, "CycleHint", hint, 86, 560, 1448, 64, 20, LabelOn11(p, UiKit.Muted));
+            var close = UiKit.ActionButton(p, "CloseCycle", "知道了", 660, 644, 300, 64, CloseModal, UiKit.Paper);
             close.transform.Find("Label").GetComponent<TextMeshProUGUI>().color = LabelOn11((Image)close.targetGraphic);
         }
 

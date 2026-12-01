@@ -25,7 +25,7 @@ namespace DiceCraft.Tests
                     if(app.Session.State==null)yield return ExtraPress07("MenuSettings");else{yield return ExtraPress07("Pause");yield return ExtraPress07("Settings");}
                     yield return ExtraPress07("SettingsTab2");yield return ExtraPress07("Reduced");yield return ExtraPress07("SettingsDone");
                 }
-                foreach(int font in new[]{100,125,150})
+                foreach(int font in new[]{100})
                 {
                     yield return CardSetFont07(font);if(app.Session.State==null)StartRun("70829");
                     foreach(var kind in new[]{Art07FixtureKind.MaximumPool,Art07FixtureKind.MaximumTable,Art07FixtureKind.Debug32})
@@ -47,7 +47,7 @@ namespace DiceCraft.Tests
                     var buy=app.Send(new SessionCommand{kind=CommandKind.Buy,offerId="missing-toast-probe"});
                     var sell=app.Send(new SessionCommand{kind=CommandKind.Sell,itemInstanceId="missing-toast-probe"});
                     Assert.That(buy.accepted||sell.accepted,Is.False);yield return null;
-                    var shopLabels=ToastLabels07();Assert.That(shopLabels.Length,Is.EqualTo(2),"The shop must show both complete errors.\n"+string.Join("\n",app.NoticeBlockerReport073(49*UiKit.FontScale)));
+                    var shopLabels=ToastLabels07();Assert.That(shopLabels.Length,Is.EqualTo(2),"The shop must show both complete errors.\n"+string.Join("\n",app.NoticeBlockerReport073(49)));
                     CollectionAssert.AreEquivalent(new[]{buy.error,sell.error},shopLabels.Select(t=>t.text));
                     foreach(var label in shopLabels)ToastBounds07(label,false);
                     yield return ScoreLabelGpuCapture07(shopLabels);
@@ -59,7 +59,7 @@ namespace DiceCraft.Tests
         }
         [UnityTest] public IEnumerator PLAY_ART07_ToastPausePreservesVisibleTimeAndLongErrorsKeepCompleteDetails()
         {
-            yield return ExtraBegin07();yield return CardSetFont07(150);StartRun("70830");ApplyInformationScene07(InformationScene07(Art07FixtureKind.MaximumTable));yield return ExtraIdle07();
+            yield return ExtraBegin07();yield return CardSetFont07(100);StartRun("70830");ApplyInformationScene07(InformationScene07(Art07FixtureKind.MaximumTable));yield return ExtraIdle07();
             string state=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);long sequence=app.Session.ActionSequence;
             var rejected=app.Send(new SessionCommand{kind=CommandKind.ConfirmLocks});Assert.That(rejected.accepted,Is.False);yield return null;
             Assert.That(ToastLabels07().Single().text,Is.EqualTo(rejected.error));yield return new WaitForSecondsRealtime(.3f);
@@ -81,7 +81,7 @@ namespace DiceCraft.Tests
                 {
                     yield return ExtraPress07("Pause");yield return ExtraPress07("Settings");yield return ExtraPress07("SettingsTab2");yield return ExtraPress07("Reduced");yield return ExtraPress07("SettingsDone");
                 }
-                foreach(int font in new[]{100,125,150})
+                foreach(int font in new[]{100})
                 {
                     yield return CardSetFont07(font);
                     foreach(var kind in new[]{Art07FixtureKind.MaximumPool,Art07FixtureKind.MaximumTable,Art07FixtureKind.Debug32})
@@ -103,13 +103,13 @@ namespace DiceCraft.Tests
             Assert.That(HasActive("Dialog"),Is.False,"An ordinary long reason must never open a modal automatically.");
             Assert.That(HasActive("NoticeDetailBody"),Is.False);
             var summary=ToastLabels07().Single();Assert.That(summary.text,Does.StartWith("这个操作暂不可用："));Assert.That(summary.text,Does.EndWith("…"),"Shortening is explicit beside a full-text affordance.");
-            Assert.That(summary.fontSize,Is.EqualTo(20*UiKit.FontScale));ToastBounds07(summary,diagnostic);
+            Assert.That(summary.fontSize,Is.EqualTo(20));ToastBounds07(summary,diagnostic);
             var details=Button("ToastDetails07");Rect hit=V06ScreenRect((RectTransform)details.transform);
             Assert.That(hit.width,Is.GreaterThanOrEqualTo(39.99f));Assert.That(hit.height,Is.GreaterThanOrEqualTo(39.99f));
             Assert.That(ExtraHit07(details.gameObject,hit.center),Is.True,"The real GraphicRaycaster must reach the details button.");
             Assert.That(V06ScreenRect(summary.rectTransform).Overlaps(hit),Is.False,"The summary and details target occupy separate columns.");
             var detailLabel=details.GetComponentInChildren<TextMeshProUGUI>();detailLabel.ForceMeshUpdate();
-            Assert.That(detailLabel.fontSize,Is.EqualTo(20*UiKit.FontScale));Assert.That(detailLabel.isTextOverflowing||detailLabel.isTextTruncated,Is.False);
+            Assert.That(detailLabel.fontSize,Is.EqualTo(20));Assert.That(detailLabel.isTextOverflowing||detailLabel.isTextTruncated,Is.False);
             foreach(var glyph in ScoreGlyphRects07(detailLabel))Assert.That(ScoreContains07(hit,glyph),Is.True,"Details glyph remains inside its target.");
             details.Select();
             // Let Selectable's real highlight tint finish before comparing hidden

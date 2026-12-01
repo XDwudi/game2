@@ -23,7 +23,7 @@ namespace DiceCraft.Tests
             bool wasEnabled=app.enabled;
             try
             {
-                foreach(int font in new[]{100,150})foreach(bool ten in new[]{false,true})foreach(int tier in new[]{3,4,5})
+                foreach(int font in new[]{100})foreach(bool ten in new[]{false,true})foreach(int tier in new[]{3,4,5})
                 {
                     app.enabled=wasEnabled;
                     FxScene07(scene=>
@@ -39,7 +39,7 @@ namespace DiceCraft.Tests
                         FxControllers07(scene,defs);
                         if(ten)foreach(var c in scene.controllers.Skip(4))c.enchantmentId="slotless";
                     },tier==5?Art07FixtureKind.Burst08:Art07FixtureKind.G147);
-                    FinalOptions07("Normal",false);SettlementField07("textScale07",font);UiKit.FontScale=font/100f;app.Refresh();
+                    FinalOptions07("Normal",false);app.Refresh();
                     Canvas.ForceUpdateCanvases();app.enabled=false;
                     var before=app.Session.State;var result=app.Send(new SessionCommand{kind=CommandKind.Submit});Assert.That(result.accepted,Is.True,result.error);
                     var receipt=PresentationReceiptAdapter.BuildCommitted(result,before,app.Session.State,app.Config);Assert.That(receipt.ComboTier,Is.EqualTo(tier));
@@ -72,7 +72,7 @@ namespace DiceCraft.Tests
                         Assert.That(view.burstLayers[1].activeInHierarchy||view.burstLayers[3].activeInHierarchy||view.burstLayers[4].activeInHierarchy,Is.False,"The three legacy central ring/halo layers remain forbidden.");
                         Assert.That(view.particles.Count(p=>p.gameObject.activeInHierarchy),Is.EqualTo(ScorePresentationTier.ParticleCount(tier,new PresentationOptions())));
                     }
-                    if(font==150&&ten){view.Evaluate(.30f);yield return CaptureEdge07("v071-combo-edge-L"+tier+"-ten-font150-peak-score-pose");}
+                    if(ten){view.Evaluate(.30f);yield return CaptureEdge07("v071-combo-edge-L"+tier+"-ten-font100-peak-score-pose");}
                     final.rectTransform.localScale=oldScale;
                     view.Evaluate(.8f);Assert.That(ComboAccents071(view).Any(i=>i.gameObject.activeSelf),Is.False);Assert.That(view.burstStaticStars.Any(g=>g.activeSelf),Is.False,"Gold explosion must become quiet, not keep pulsing.");
                     CollectionAssert.AreEqual(nodes,view.GetComponentsInChildren<Transform>(true).Select(t=>t.GetEntityId()));

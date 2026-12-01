@@ -18,8 +18,7 @@ namespace DiceCraft
         private void ShowBreakdown(SubmissionSnapshot snapshot,ScoreBreakdown b)
         {
             if(snapshot==null||b==null)return;
-            bool responsive=Screen.safeArea.width<=1366&&UiKit.FontScale>=1.25f;
-            float x=responsive?352:496,y=responsive?304:400,w=responsive?1536:1280,h=responsive?632:520;
+            float x=496,y=400,w=1280,h=520;
             var p=Art07Modal("得分明细",x,y,w,h);
             // Art07Modal already starts the 160ms fade; set its original-spec
             // close time without restarting it, then unfold from the score edge.
@@ -35,7 +34,7 @@ namespace DiceCraft
             const float gap=16;float sourceWidth=(contentWidth-gap*2)*.28f,calculationWidth=(contentWidth-gap*2)*.43f;
             float resultWidth=contentWidth-gap*2-sourceWidth-calculationWidth;
             float calculationX=sourceWidth+gap,resultX=calculationX+calculationWidth+gap;
-            float headingHeight=48*UiKit.FontScale;
+            float headingHeight=48;
             UiKit.Text(list,"SourceColumnTitle","来源",8,cursor,sourceWidth,headingHeight,24,UiKit.Paper);
             UiKit.Text(list,"CalculationColumnTitle","计算式",8+calculationX,cursor,calculationWidth,headingHeight,24,UiKit.Paper);
             UiKit.Text(list,"ResultColumnTitle","结果",8+resultX,cursor,resultWidth,headingHeight,24,UiKit.Paper);
@@ -83,14 +82,14 @@ namespace DiceCraft
                     // Its line is about 1.5 times the font tall, so the button grows with enlarged text too (49 units of label
                     // height clipped a 150 % line).
                     float toggleW=Mathf.Min(contentWidth-24,Mathf.Max(420,Mathf.Ceil(PreferredWidth11(label,23))+16+32));
-                    float toggleH=Mathf.Max(56,Mathf.Ceil(23*UiKit.FontScale*1.5f)+11);
+                    float toggleH=Mathf.Max(56,Mathf.Ceil(23*1.5f)+11);
                     var toggle=UiKit.Button(list,"BonusToggle111",label,8+24,cursor,toggleW,toggleH,()=>
                     {
                         bonusExpandedHand111=open?null:snapshot.handId;
                         ShowBreakdown(snapshot,b);
                     });
                     var toggleLabel=toggle.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
-                    if(toggleLabel!=null){toggleLabel.enableAutoSizing=false;toggleLabel.fontSize=23*UiKit.FontScale;toggleLabel.textWrappingMode=TextWrappingModes.NoWrap;toggleLabel.overflowMode=TextOverflowModes.Overflow;}
+                    if(toggleLabel!=null){toggleLabel.enableAutoSizing=false;toggleLabel.fontSize=23;toggleLabel.textWrappingMode=TextWrappingModes.NoWrap;toggleLabel.overflowMode=TextOverflowModes.Overflow;}
                     cursor+=toggleH+8;
                 }
                 if(!open)continue;

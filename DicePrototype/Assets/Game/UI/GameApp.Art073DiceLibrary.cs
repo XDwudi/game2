@@ -94,13 +94,13 @@ namespace DiceCraft
                 }
                 if(chosen)UiKit.Ring(chip.transform,"SelectedH0",-5,-5,102,74,UiKit.Gold);
             }
-            float insetHeight=Large11?174:150;
+            float insetHeight=150;
             UiKit.Inset(parent,"FacingInset073",848,230,600,insetHeight);
             var content=UiKit.Scroll(parent,"FacingSummary073",864,234,576,insetHeight-8,insetHeight-8);
             sheetFacing073=UiKit.Text(content,"FacingFace073","",4,0,550,insetHeight-8,22,UiKit.TextColor);sheetFacing073.lineSpacing=6;
             sheetFacingShown073=-2;UpdateSheetFacing073();
-            UiKit.Text(parent,"FacingHint073","相对的面：1 和 6、2 和 5、3 和 4",848,Large11?399:386,600,Large11?45:40,19.5f,UiKit.Muted);
-            var legend=UiKit.FlatButton(parent,"StyleLegend073","骰子样式说明",Large11?1160:1248,Large11?442:432,Large11?288:200,60,ShowDiceStyleLegend073,!IsBusy);
+            UiKit.Text(parent,"FacingHint073","相对的面：1 和 6、2 和 5、3 和 4",848,386,600,40,19.5f,UiKit.Muted);
+            var legend=UiKit.FlatButton(parent,"StyleLegend073","骰子样式说明",1248,432,200,60,ShowDiceStyleLegend073,!IsBusy);
             NoWrap11(legend.transform.Find("Label").GetComponent<TextMeshProUGUI>());
         }
         /// <summary>Stage screen: opens the dice library on the first die. Sixth cell of the item grid.</summary>
@@ -115,7 +115,7 @@ namespace DiceCraft
             var icon=UiKit.Box(button.transform,"ViewDiceIcon",(size-46)*.5f,4,46,46,any&&!IsBusy?Color.white:new Color(1,1,1,.5f)).GetComponent<UnityEngine.UI.Image>();
             icon.sprite=UiKit.Template("ui_icon_dice_view");icon.raycastTarget=false;icon.gameObject.SetActive(icon.sprite!=null);
             var label=button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
-            label.text="查看骰子";label.fontSize=15*UiKit.FontScale;label.textWrappingMode=TextWrappingModes.NoWrap;
+            label.text="查看骰子";label.fontSize=15;label.textWrappingMode=TextWrappingModes.NoWrap;
             label.rectTransform.anchoredPosition=new Vector2(2,-(size-36));label.rectTransform.sizeDelta=new Vector2(size-4,26);
             Art07AttachTooltip(button,"view-dice","查看骰子","查看你每颗骰子的六个面。","",null);
         }

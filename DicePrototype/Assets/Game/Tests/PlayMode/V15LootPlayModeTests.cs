@@ -50,14 +50,14 @@ namespace DiceCraft.Tests
                 foreach(var kind in app.Config.lootKinds)
                 {
                     var fixture=BeforeBossLoot15(kind.id);
-                    foreach(int scale in new[]{100,150})
+                    foreach(int scale in new[]{100})
                     {
                         yield return LoadBoundaryFixture(fixture);
                         ResumeBoundaryFixture();
                         FinalOptions07("Instant",false);
                         app.ApplyTheme11(theme);
                         Assert.That(app.ThemeId11,Is.EqualTo(theme));
-                        W11TextScale(scale);
+                        RefreshLayout11();
                         long receiptSequence=app.Session.ActionSequence;
                         foreach(bool receipt in new[]{true,false})
                         {
@@ -111,7 +111,7 @@ namespace DiceCraft.Tests
                     }
                 }
             }
-            finally { W11TextScale(100);app.ApplyTheme11(previous,false); }
+            finally { RefreshLayout11();app.ApplyTheme11(previous,false); }
         }
 
         private static int StableRewardPixels23(Texture2D first,Texture2D hidden,Texture2D restored,Rect area)

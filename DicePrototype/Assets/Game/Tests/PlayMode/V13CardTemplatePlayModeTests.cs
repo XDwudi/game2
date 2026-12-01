@@ -171,7 +171,7 @@ namespace DiceCraft.Tests
             report.Add(scope+": "+cards.Length+" cards, "+texts+" texts, "+shortTexts+" short texts, "+badges+" value badges, "+(failures.Count-before)+" problems");
         }
 
-        [UnityTest] public IEnumerator PLAY_V13_CT01_CT02_CardGalleryInBothThemesAtTwoTextSizes()=>W13GalleryRun(null);
+        [UnityTest] public IEnumerator PLAY_V13_CT01_CT02_CardGalleryInBothThemesAtStandardSize()=>W13GalleryRun(null);
         /// <summary>The body of the CT-01/CT-02 gallery test. V1.1 (W20X item 0): shared with the stray-cursor regression test,
         /// whose <paramref name="afterStart"/> leaves a resting real cursor over a gallery card before the pages are walked.</summary>
         private IEnumerator W13GalleryRun(Func<IEnumerator> afterStart)
@@ -189,9 +189,9 @@ namespace DiceCraft.Tests
                 {
                     app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));
                     if(theme=="default")Assert.That(new[]{UiKit.RarityCommon,UiKit.RarityAdvanced,UiKit.RarityRare}.Select(ColorUtility.ToHtmlStringRGB),Is.EqualTo(new[]{"B8C9C5","55B6D9","AD92DB"}),"CP2-3 default rarity colours.");
-                    foreach(int percent in new[]{100,150})
+                    foreach(int percent in new[]{100})
                     {
-                        W11TextScale(percent);
+                        RefreshLayout11();
                         for(int page=0;page<GameApp.CardGalleryPages13;page++)
                         {
                             string scope=theme+"-text"+percent+"-p"+page;
@@ -202,18 +202,18 @@ namespace DiceCraft.Tests
                         }
                         app.HideCardGallery13();
                     }
-                    W11TextScale(100);
+                    RefreshLayout11();
                 }
             }
             finally
             {
-                app.HideCardGallery13();W11TextScale(100);GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
+                app.HideCardGallery13();RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
                 File.WriteAllLines(Path.Combine(W13Output,"ct01-gallery.txt"),report.Concat(new[]{"","PROBLEMS "+failures.Count}).Concat(failures));
                 File.WriteAllLines(Path.Combine(W13Output,"ct02-contrast.txt"),contrast);
             }
-            Assert.That(report.Count,Is.EqualTo(2*2*GameApp.CardGalleryPages13),"Every page in both themes at both text sizes.");
+            Assert.That(report.Count,Is.EqualTo(2*GameApp.CardGalleryPages13),"Every page in both themes at the standard size.");
             Assert.That(contrast.Count,Is.GreaterThan(400),"Too few labels measured.");
             Assert.That(failures,Is.Empty,"CT-01 and template rules ("+failures.Count+"):\n"+string.Join("\n",failures.Take(60)));
             Assert.That(contrastFailures,Is.Empty,"CT-02 labels below 4.5:1:\n"+string.Join("\n",contrastFailures.Take(60)));
@@ -279,7 +279,7 @@ namespace DiceCraft.Tests
             var report=new List<string>();var failures=new List<string>();
             try
             {
-                PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);StartRun("71304");W11TextScale(100);
+                PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);StartRun("71304");RefreshLayout11();
                 foreach(var theme in ThemeRegistry.All)
                 {
                     app.ApplyTheme11(theme.Id);Assert.That(app.ThemeId11,Is.EqualTo(theme.Id));
@@ -327,7 +327,7 @@ namespace DiceCraft.Tests
             }
             finally
             {
-                app.HideCardGallery13();W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
+                app.HideCardGallery13();RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
                 File.WriteAllLines(Path.Combine(W13Output,"value-warning-badges.txt"),report.Concat(failures.Select(f=>"FAIL "+f)));
@@ -351,9 +351,9 @@ namespace DiceCraft.Tests
                 foreach(string theme in new[]{"default","swiss"})
                 {
                     app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));
-                    foreach(int percent in Screen.width==1280?new[]{100,150}:new[]{100})
+                    foreach(int percent in new[]{100})
                     {
-                        W11TextScale(percent);string tag=theme+(percent==100?"":"-text"+percent);
+                        RefreshLayout11();string tag=theme+("");
                         // CT-04: ten cards, two rows of five.
                         W11Apply(W13TenCards());yield return W11Settle();
                         var state=app.Session.State;Assert.That(state.controllers.Count,Is.EqualTo(10));
@@ -409,12 +409,12 @@ namespace DiceCraft.Tests
                         finally{app.enabled=enabled;}
                         app.SkipVisual();yield return W11Settle();
                     }
-                    W11TextScale(100);
+                    RefreshLayout11();
                 }
             }
             finally
             {
-                W11TextScale(100);GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
                 File.WriteAllLines(Path.Combine(W13Output,"ct04-ten-card-row.txt"),report);

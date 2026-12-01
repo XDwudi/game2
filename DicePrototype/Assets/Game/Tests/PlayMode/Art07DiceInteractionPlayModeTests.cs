@@ -33,7 +33,7 @@ namespace DiceCraft.Tests
 
         [UnityTest] public IEnumerator PLAY_ART07_DICEINTERACT_HoverAnd120Up80DownUseActualContourAndSixPixelLift()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return DiceLabelBegin07(font);DiceLabelApply07(10,true);yield return new WaitForSecondsRealtime(.25f);
                 app.enabled=false;app.table.enabled=false;
@@ -72,7 +72,7 @@ namespace DiceCraft.Tests
         }
         [UnityTest] public IEnumerator PLAY_ART07_DICEINTERACT_LockCommitsOnceThen25msStagger180msAndOnlyThenRevealsFrozenPreview()
         {
-            yield return DiceLabelBegin07(150);DiceInteractionC53Scene07();yield return new WaitForSecondsRealtime(.25f);
+            yield return DiceLabelBegin07(100);DiceInteractionC53Scene07();yield return new WaitForSecondsRealtime(.25f);
             string[] ids=app.Session.State.dice.Select(d=>d.dieId).ToArray();ClickDie(ids[0]);Click("Confirm");app.SkipVisual();yield return null;
             app.enabled=false;app.table.enabled=false;
             try

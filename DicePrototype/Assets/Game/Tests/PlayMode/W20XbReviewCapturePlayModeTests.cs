@@ -31,7 +31,7 @@ namespace DiceCraft.Tests
     ///       (its fill, inside the ink outline, and its whole footprint with outline and shadow), from three frames: the
     ///       button, the button without its label, the button without its face.
     ///   (3) Every controller card drawn by the template as a compact card (the play row's two-row mini card at 100 % and
-    ///       150 %, the five-card text card at 150 %) in the gallery's eight badge combinations: whether its short text is
+    ///       150 %, the five-card text card at 100 %) in the gallery's eight badge combinations: whether its short text is
     ///       shown, in default and the four styles. W20Z: each pass on fresh card objects (W20Xb's single probe carried the
     ///       text card's auto-sizing into the later mini passes), and per style C21's mini card drawn fresh against one drawn
     ///       on a card object that was a text card before.
@@ -64,7 +64,7 @@ namespace DiceCraft.Tests
     {
         // W20Xb captured sancai and comic; W20Z added deco and glass (merged 2026-11-18).
         private static readonly string[] ReviewThemes20Xb={"sancai","comic","deco","glass"};
-        private static readonly int[] ReviewText20Xb={100,150};
+        private static readonly int[] ReviewText20Xb={100};
         private string reviewDir20Xb;
         private readonly List<string> reviewFiles20Xb=new List<string>();
         /// <summary>W20Z2: the styles of this run (DICECRAFT_W20XB_REVIEW_THEMES, else ReviewThemes20Xb).</summary>
@@ -103,7 +103,7 @@ namespace DiceCraft.Tests
         }
         private IEnumerator ReviewStyle20Xb(string theme,int text)
         {
-            app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));WatchTemplates20Z(theme);W11TextScale(text);
+            app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));WatchTemplates20Z(theme);RefreshLayout11();
             yield return Art073Settle(.35f);
         }
         private static Color32[] Screen20Xb()
@@ -576,7 +576,7 @@ namespace DiceCraft.Tests
                 // text card's largest size) and counted almost every short text as hidden: every style but default.
                 var compactSize=Enum.Parse(typeof(GameApp.CardSize13),"Compact");
                 var cards=app.Config.controllers.Select(c=>(id:c.id,rarity:c.rarity=="rare"?2:c.rarity=="uncommon"?1:0)).ToList();
-                var sizes=new[]{("mini 280x117",100,280f,117f),("mini 280x117",150,280f,117f),("text card 280x244",150,280f,244f)};
+                var sizes=new[]{("mini 280x117",100,280f,117f),("text card 280x244",100,280f,244f)};
                 int passes=0;
                 bool Shown20Z(UnityEngine.UI.Button drawnCard){var body=drawnCard.transform.Find("ShortText11");return body!=null&&body.gameObject.activeSelf;}
                 if(ReviewWants20Z2("compact"))foreach(string theme in withDefault)
@@ -584,7 +584,7 @@ namespace DiceCraft.Tests
                     app.ApplyTheme11(theme);WatchTemplates20Z(theme);
                     foreach(var (size,text,w,h) in sizes)
                     {
-                        W11TextScale(text);yield return null;
+                        RefreshLayout11();yield return null;
                         var record=new CompactCards20Xb{theme=theme,size=size,textPercent=text,cards=cards.Count};
                         var probe=UiKit.Rect(app.canvas.transform,"W20XbCompactProbe"+passes++,0,0,1920,1080);
                         try
@@ -601,18 +601,18 @@ namespace DiceCraft.Tests
                         compact.Add(record);
                     }
                     // The same carry-over in the template itself: C21 (no badge, the shortest short text) as a mini card at 100 %
-                    // drawn fresh, and drawn on the card object that showed the same card as a 280x244 text card at 150 % before
+                    // drawn fresh, and drawn on the card object that showed the same card as a 280x244 text card at 100 % before
                     // (the play row's cards are pooled by instance: 150 % with five cards or fewer, then eight cards at 100 %).
                     var carry=UiKit.Rect(app.canvas.transform,"W20XbCarryProbe"+passes++,0,0,1920,1080);
                     try
                     {
                         int rarity=cards.First(c=>c.id=="C21").rarity;object c21=GalleryVariant20Xb.Invoke(app,new object[]{"C21",rarity,0,1});
-                        W11TextScale(100);bool fresh=Shown20Z((UnityEngine.UI.Button)DrawCard20Xb.Invoke(app,new object[]{carry,"Fresh",40f,40f,280f,117f,c21,compactSize,null,true}));
-                        W11TextScale(150);DrawCard20Xb.Invoke(app,new object[]{carry,"Reused",40f,400f,280f,244f,c21,compactSize,null,true});
-                        W11TextScale(100);var reused=(UnityEngine.UI.Button)DrawCard20Xb.Invoke(app,new object[]{carry,"Reused",40f,400f,280f,117f,c21,compactSize,null,true});
+                        RefreshLayout11();bool fresh=Shown20Z((UnityEngine.UI.Button)DrawCard20Xb.Invoke(app,new object[]{carry,"Fresh",40f,40f,280f,117f,c21,compactSize,null,true}));
+                        RefreshLayout11();DrawCard20Xb.Invoke(app,new object[]{carry,"Reused",40f,400f,280f,244f,c21,compactSize,null,true});
+                        RefreshLayout11();var reused=(UnityEngine.UI.Button)DrawCard20Xb.Invoke(app,new object[]{carry,"Reused",40f,400f,280f,117f,c21,compactSize,null,true});
                         var shortLabel=reused.transform.Find("ShortText11")?.GetComponent<TextMeshProUGUI>();
                         compactCarry20Z.Add(theme+": C21 as a mini card at 100 %: "+(fresh?"shown":"hidden")+" when drawn fresh, "+(Shown20Z(reused)?"shown":"hidden")+
-                            " on the card object drawn as a 150 % text card before (its label's auto-sizing "+(shortLabel!=null&&shortLabel.enableAutoSizing?"still on, "+F20Xb(shortLabel.fontSizeMin)+" to "+F20Xb(shortLabel.fontSizeMax):"off")+")");
+                            " on the card object drawn as a tall text card before (its label's auto-sizing "+(shortLabel!=null&&shortLabel.enableAutoSizing?"still on, "+F20Xb(shortLabel.fontSizeMin)+" to "+F20Xb(shortLabel.fontSizeMax):"off")+")");
                     }
                     finally{UObj.Destroy(carry.gameObject);}
                 }
@@ -620,7 +620,7 @@ namespace DiceCraft.Tests
             finally
             {
                 if(heldBusy&&app!=null&&app.Session!=null)app.Session.Busy=false;
-                app.HideCardGallery13();W11TextScale(100);GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
+                app.HideCardGallery13();RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 // (6) With the default style active (no style lookup): does a default sprite stand in for each name?
                 foreach(string name in fallbacks20Z.Values.SelectMany(s=>s).Distinct())defaultSprite[name]=UiKit.Template(name)!=null;
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
@@ -693,7 +693,7 @@ namespace DiceCraft.Tests
             if(ReviewWants20Z2("hints"))Assert.That(hints.Count,Is.EqualTo(W11bHints.Length*reviewThemes20Xb.Length*ReviewText20Xb.Length),"Every hint was measured.");
             if(ReviewWants20Z2("compact"))
             {
-                Assert.That(compact.Count,Is.EqualTo(3*withDefault.Length),"Every compact size in default and the styles.");
+                Assert.That(compact.Count,Is.EqualTo(2*withDefault.Length),"Every compact size in default and the styles.");
                 Assert.That(compactCarry20Z.Count,Is.EqualTo(withDefault.Length),"The pooled-label check in default and the styles.");
             }
             if(new[]{"02","03","04","05","06","07"}.Any(ReviewWants20Z2))Assert.That(buttonCentres20Xb.Count,Is.GreaterThan(0));

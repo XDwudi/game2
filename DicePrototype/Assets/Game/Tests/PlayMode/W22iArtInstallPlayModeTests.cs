@@ -60,7 +60,7 @@ namespace DiceCraft.Tests
             try{PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);yield return body();}
             finally
             {
-                app.HideCardGallery13();W11TextScale(100);GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
+                app.HideCardGallery13();RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
             }
@@ -233,9 +233,9 @@ namespace DiceCraft.Tests
                     int cards=app.Session.State.controllers.Count;
                     if(full)Assert.That(cards,Is.EqualTo(10),"the full shop's ten cards");
                     if(cards==0){report.Add((full?"full":"common")+" shop: no card held, no tile");continue;}
-                    foreach(string theme in styles)foreach(int text in new[]{100,150})
+                    foreach(string theme in styles)foreach(int text in new[]{100})
                     {
-                        app.ApplyTheme11(theme);W11TextScale(text);yield return null;Canvas.ForceUpdateCanvases();
+                        app.ApplyTheme11(theme);RefreshLayout11();yield return null;Canvas.ForceUpdateCanvases();
                         string scope=theme+" "+text+"% "+(full?"full":"common")+" shop";
                         var panel=FindActive<Image>("Build14");var inner=W11bInnerRect(panel,false);
                         var tiles=panel.transform.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.name.StartsWith("Controller_",StringComparison.Ordinal)).Select(t=>(RectTransform)t).ToList();
@@ -254,11 +254,11 @@ namespace DiceCraft.Tests
                         // A style whose frame leaves the room keeps the W14 row: 12 units in, 104 (150 %: 116) units tall.
                         if(theme=="default"||theme=="swiss")
                         {
-                            float tall=UiKit.FontScale>1.01f?116:104;
+                            float tall=104;
                             if(Mathf.Abs(first.anchoredPosition.x-12)>.01f||tiles.Any(t=>Mathf.Abs(t.sizeDelta.y-tall)>.01f))failures.Add(scope+": the row moved (x "+F(first.anchoredPosition.x)+", height "+F(first.sizeDelta.y)+")");
                         }
                     }
-                    W11TextScale(100);
+                    RefreshLayout11();
                 }
             }
         }

@@ -210,7 +210,7 @@ namespace DiceCraft.Tests
         {
             yield return ExtraCapture07(id,detail?"S15":shop?"S10":"S05","Actual card glyph quads at current real viewport/font; valid isolated debug fixture.");
             var row=new CardScreen07{id=id,scope="Representative full HUD, compact HUD, shop full, detail, and owned mini cards; no claim of all catalog entries.",runtimeMvid=extra07.runtimeMvid,coreMvid=extra07.coreMvid,testMvid=extra07.testMvid,sourceSnapshotSha=extra07.sourceManifestSha256,
-                stateHash=ExtraStateHash07(),saveSha=ExtraFileHash07(app.SaveLocation),width=Screen.width,height=Screen.height,fontPercent=Mathf.RoundToInt(UiKit.FontScale*100),canvasScale=app.canvas.scaleFactor};
+                stateHash=ExtraStateHash07(),saveSha=ExtraFileHash07(app.SaveLocation),width=Screen.width,height=Screen.height,fontPercent=100,canvasScale=app.canvas.scaleFactor};
             var state=app.Session.State;
             if(detail)
             {
@@ -251,14 +251,14 @@ namespace DiceCraft.Tests
         private IEnumerator CardSetFont07(int font)
         {
             if(app.Session.State==null)yield return ExtraPress07("MenuSettings");else{yield return ExtraPress07("Pause");yield return ExtraPress07("Settings");}
-            yield return ExtraPress07("SettingsTab2");for(int i=0;i<3&&Mathf.RoundToInt(UiKit.FontScale*100)!=font;i++)yield return ExtraPress07("TextScale");
-            Assert.That(Mathf.RoundToInt(UiKit.FontScale*100),Is.EqualTo(font));yield return ExtraPress07("SettingsDone");
+            yield return ExtraPress07("SettingsTab2");
+            yield return ExtraPress07("SettingsDone");
         }
         [UnityTest] public IEnumerator PLAY_ART07_CardReadability_ThreeFontsAtActual720Or1080()
         {
             Assert.That(Screen.width==1920&&Screen.height==1080||Screen.width==1280&&Screen.height==720,Is.True,"Run this test once at actual 1920x1080 and again at actual 1280x720; no fake viewport or skipped configuration.");
             int width=Screen.width,height=Screen.height;yield return ExtraBegin07("hud-card-glyphs");
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return CardSetFont07(font);if(app.Session.State==null)StartRun("70820");
                 var scene=InformationScene07(Art07FixtureKind.GoldenSample);
@@ -275,7 +275,7 @@ namespace DiceCraft.Tests
                 foreach(string id in ids){var item=BoundaryController(shop,id,"slotless");if(id=="C45")item.state.activeColor="blue";if(id=="C52")item.state.fundAccrual=6;shop.controllers.Add(item);}
                 string[] quotes={"C01","C02","C45","C41","C51","C52"};
                 foreach(string id in quotes){AddBoundaryOffer(shop,"read-"+id,"controller",id);var offer=shop.shop.offers.Last();offer.controller.enchantmentId="slotless";}
-                yield return ExtraLoadFixture07(shop,"cards-font"+font);Assert.That(Mathf.RoundToInt(UiKit.FontScale*100),Is.EqualTo(font));yield return CardCapture07("font"+font+"-shop-six-plus-owned",shop:true);
+                yield return ExtraLoadFixture07(shop,"cards-font"+font);yield return CardCapture07("font"+font+"-shop-six-plus-owned",shop:true);
                 Assert.That(Screen.width,Is.EqualTo(width));Assert.That(Screen.height,Is.EqualTo(height));
             }
             ExtraFinish07();TestContext.WriteLine("Three fonts measured at "+width+"x"+height+" only. The other resolution remains a separate required run.");

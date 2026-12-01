@@ -59,8 +59,7 @@ namespace DiceCraft
         private void ScorePanel()
         {
             var s=ViewState;if(s?.hand==null||main==null)return;
-            var l=L11;bool c=Large11;
-            var row=UiKit.Rect(main,"ScorePanel",l.chips.x,l.chips.y,l.chips.width,l.chips.height);
+            var l=L11;            var row=UiKit.Rect(main,"ScorePanel",l.chips.x,l.chips.y,l.chips.width,l.chips.height);
             ScoreBreakdown b=null;ScorePreview preview=null;string caption;string total=null;Formula11Mode mode;
             bool recovered=RecoveredPresentationResultVisible07,stable=StablePresentationResultVisible07;
             stableSourceMarks07=0;
@@ -86,21 +85,21 @@ namespace DiceCraft
                 else{mode=Formula11Mode.Empty;caption=s.stage.score=="0"?"本关还没有得分":(BestHandOnly112?"本关最高一手 ":"本关累计 ")+CompactScore(s.stage.score);}
             }
             // Caption chip.
-            float capW=mode==Formula11Mode.Empty?l.chips.width:Mathf.Clamp(PreferredWidth11(caption,Body11(c?17:20))+32,c?120:96,c?420:330);
+            float capW=mode==Formula11Mode.Empty?l.chips.width:Mathf.Clamp(PreferredWidth11(caption,Body11(20))+32,96,330);
             var capChip=Surface11(row,"FormulaCaption11",0,0,capW,l.chips.height,"ui_chip_formula",Color.Lerp(UiKit.Background,UiKit.Panel,.5f));
-            NoWrap11(UiKit.Text(capChip,"FormulaCaptionText11",caption,10,0,capW-20,l.chips.height,Body11(c?17:20),LabelOn11(capChip,mode==Formula11Mode.Presenting?UiKit.Gold:UiKit.Muted),TextAlignmentOptions.Center));
+            NoWrap11(UiKit.Text(capChip,"FormulaCaptionText11",caption,10,0,capW-20,l.chips.height,Body11(20),LabelOn11(capChip,mode==Formula11Mode.Presenting?UiKit.Gold:UiKit.Muted),TextAlignmentOptions.Center));
             DrawHand11(mode,b,preview);
             if(mode==Formula11Mode.Empty){receiptNumber07=null;return;}
             // Right end: the record / random / receipt button; the total follows the last factor.
             string detailName=mode==Formula11Mode.Presenting?"PresentationDetails07":mode==Formula11Mode.Stable?"StablePresentationDetails07":mode==Formula11Mode.Recovered?"RecoveredDetails07":preview!=null&&b.multiplierFactors.Any(f=>f.abilityId=="C53")?"RandomPreview":null;
-            float detailW=detailName==null?0:c?150:132;
+            float detailW=detailName==null?0:132;
             string totalName=mode==Formula11Mode.Stable?"StableResultScore07":mode==Formula11Mode.Recovered?"RecoveredScore07":"FinalScore";
             bool final=mode!=Formula11Mode.Presenting||beat07!=null&&beat07.Phase>=PresentationPhase.FinalScore;
             string totalText=mode==Formula11Mode.Presenting?(final?CompactScore(beat07.Phase==PresentationPhase.FinalScore?CountedScore11():receipt07.ScoreDecimal):"?"):total;
             string tier=mode==Formula11Mode.Presenting&&final||mode==Formula11Mode.Stable?TierWord11():"";
-            float tierW=tier.Length>0?PreferredWidth11(tier,Body11(c?16:19))+12:0;
-            float totalTextW=PreferredWidth11(totalText,c?26:32)+tierW;
-            float totalW=Mathf.Clamp(totalTextW+36,c?140:130,c?520:460);
+            float tierW=tier.Length>0?PreferredWidth11(tier,Body11(19))+12:0;
+            float totalTextW=PreferredWidth11(totalText,32)+tierW;
+            float totalW=Mathf.Clamp(totalTextW+36,130,460);
             // A high combo (ComboTier 3..5) bursts on the total chip at FinalScore (fx_combo_burst with its ring, arcs and
             // stars, Art071ComboEdgeAccents). The chip then widens to the left of its number so those marks have room
             // beside the digits; the room is reserved for the whole presentation, so the factor chips never re-flow.
@@ -112,11 +111,11 @@ namespace DiceCraft
             // whole ("后置：1 颗玻璃骰碎了（提交栏格数不变）"), even past the usual cap; only the clauses after them may end in
             // the ellipsis.
             // The ellipsis TMP puts after the last whole character needs its own room after the losses.
-            float postFont=Body11(c?15:18),keep=lead.Length>0?PreferredWidth11(lead+" …",postFont)+12:0;
-            float postW=post.Length>0?Mathf.Min(Mathf.Max(c?420:360,keep),PreferredWidth11(post,postFont)+12):0,postMin=Mathf.Min(postW,Mathf.Max(c?200:160,keep));
+            float postFont=Body11(18),keep=lead.Length>0?PreferredWidth11(lead+" …",postFont)+12:0;
+            float postW=post.Length>0?Mathf.Min(Mathf.Max(360,keep),PreferredWidth11(post,postFont)+12):0,postMin=Mathf.Min(postW,Mathf.Max(160,keep));
             // Factor chips between the caption and the total, separated by "x" and closed by "=", then the total.
             float x0=capW+12;
-            float font=c?22:26,sep=c?26:30,pad=30;
+            float font=26,sep=30,pad=30;
             // Chip names are body text: the 19.5-unit minimum scaled by the text size, like the other text (W11b). They
             // never shrink. When the row is short of room the values and signs tighten first (values to 75 %), then the
             // post-score summary gives up width down to its minimum (it ends with an ellipsis; the record has it all), then
@@ -150,16 +149,16 @@ namespace DiceCraft
             float chipW=totalW+(final?comboRoom:0);
             var totalChip=Surface11(row,"FinalScoreChip11",totalX,0,chipW,l.chips.height,"ui_chip_formula",final?UiKit.Reward:Color.Lerp(UiKit.Background,UiKit.Panel,.5f));
             Color totalInk=LabelOn11(totalChip,final?(Color?)null:UiKit.Muted);
-            var number=NoWrap11(UiKit.Text(totalChip,totalName,totalText,chipW-totalW+14,0,totalW-28-tierW,l.chips.height,c?26:32,totalInk,TextAlignmentOptions.MidlineRight));
+            var number=NoWrap11(UiKit.Text(totalChip,totalName,totalText,chipW-totalW+14,0,totalW-28-tierW,l.chips.height,32,totalInk,TextAlignmentOptions.MidlineRight));
             if(final&&art07NumberFont!=null&&mode!=Formula11Mode.Preview&&totalText.IndexOf(',')<0)number.font=art07NumberFont;
-            if(tier.Length>0)NoWrap11(UiKit.Text(totalChip,"TierWord11",tier,chipW-14-PreferredWidth11(tier,Body11(c?16:19)),0,PreferredWidth11(tier,Body11(c?16:19))+2,l.chips.height,Body11(c?16:19),totalInk,TextAlignmentOptions.MidlineLeft));
+            if(tier.Length>0)NoWrap11(UiKit.Text(totalChip,"TierWord11",tier,chipW-14-PreferredWidth11(tier,Body11(19)),0,PreferredWidth11(tier,Body11(19))+2,l.chips.height,Body11(19),totalInk,TextAlignmentOptions.MidlineLeft));
             receiptNumber07=mode==Formula11Mode.Presenting?number:null;
             if(receiptNumber07!=null){number.rectTransform.pivot=new Vector2(1,.5f);number.rectTransform.anchoredPosition=new Vector2(chipW-14-tierW,-l.chips.height*.5f);receiptNumberOrigin07=number.rectTransform.anchoredPosition;}
             if(detailName!=null)
             {
                 string label=detailName=="RecoveredDetails07"?"得分明细":detailName=="RandomPreview"?(b.multiplierFactors.Where(f=>f.abilityId=="C53").Select(f=>f.stateOwnerId).Distinct().Count()>1?"随机来源":preview.isRandom?"9 种结果":"覆盖来源"):"完整记录";
                 Action click=detailName=="RecoveredDetails07"?(Action)(()=>ShowBreakdown(s.lastSubmission.snapshot,s.lastSubmission.breakdown)):detailName=="RandomPreview"?ShowRandomPreview07:ShowCommittedPresentationDetails07;
-                var detail=SolidButton11(row,detailName,label,l.chips.width-detailW,0,detailW,l.chips.height,click,detailName!="RandomPreview"||!LockVisualPlaying07,Body11(c?15:18));
+                var detail=SolidButton11(row,detailName,label,l.chips.width-detailW,0,detailW,l.chips.height,click,detailName!="RandomPreview"||!LockVisualPlaying07,Body11(18));
                 var t=detail.GetComponentInChildren<TextMeshProUGUI>();t.textWrappingMode=TextWrappingModes.Normal;t.lineSpacing=-12;
             }
             float x=x0;int litCount=0;
@@ -172,7 +171,7 @@ namespace DiceCraft
                 if(lit&&mode==Formula11Mode.Presenting&&litCount>litChips11&&litChips11>=0)UiKit.Component<Play11Pop>(chip.gameObject).Play((litCount-litChips11-1)*.06f);
                 x+=widths[i];
                 // The signs sit straight on the felt (the tray is an open frame): they take the felt's contrast colour.
-                NoWrap11(UiKit.Text(row,"FormulaSep11_"+i,i<factors.Count-1?"×":"=",x,0,sep,l.chips.height,c?20:24,lit?OnFelt11:Color.Lerp(OnFelt11,UiKit.Felt,.45f),TextAlignmentOptions.Center));
+                NoWrap11(UiKit.Text(row,"FormulaSep11_"+i,i<factors.Count-1?"×":"=",x,0,sep,l.chips.height,24,lit?OnFelt11:Color.Lerp(OnFelt11,UiKit.Felt,.45f),TextAlignmentOptions.Center));
                 x+=sep;
             }
             litChips11=mode==Formula11Mode.Presenting?litCount:-1;
@@ -210,10 +209,10 @@ namespace DiceCraft
             // W11b: name and value take the palette colour that reads on this chip as drawn (4.5:1).
             Color ink=lit?LabelOn11(face):LabelOn11(face,UiKit.Muted);
             float nameW=showName?PreferredWidth11(f.name,nameFont)+2:0;
-            var name=NoWrap11(UiKit.Text(root,"Name",f.name,10,0,Mathf.Max(1,nameW),h,nameFont/Mathf.Max(.01f,UiKit.FontScale),ink,TextAlignmentOptions.MidlineLeft));
-            name.fontSize=nameFont*UiKit.FontScale;name.gameObject.SetActive(showName);
+            var name=NoWrap11(UiKit.Text(root,"Name",f.name,10,0,Mathf.Max(1,nameW),h,nameFont,ink,TextAlignmentOptions.MidlineLeft));
+            name.fontSize=nameFont;name.gameObject.SetActive(showName);
             var label=root.Find("Label").GetComponent<TextMeshProUGUI>();
-            label.text=f.value;label.color=ink;label.fontSize=font*UiKit.FontScale;label.alignment=TextAlignmentOptions.MidlineRight;label.textWrappingMode=TextWrappingModes.NoWrap;
+            label.text=f.value;label.color=ink;label.fontSize=font;label.alignment=TextAlignmentOptions.MidlineRight;label.textWrappingMode=TextWrappingModes.NoWrap;
             // The value takes everything right of the name up to the chip's inner edge (8 units).
             label.rectTransform.anchoredPosition=new Vector2(10+nameW+(showName?2:0),0);label.rectTransform.sizeDelta=new Vector2(w-nameW-(showName?20:18),h);
             return root;
@@ -222,7 +221,7 @@ namespace DiceCraft
         /// an em-based estimate only for a glyph no font has loaded yet. Rich-text tags count as text (a safe overestimate).</summary>
         private static float PreferredWidth11(string text,float size,TMP_FontAsset font=null)
         {
-            if(string.IsNullOrEmpty(text))return 0;float w=0,px=size*UiKit.FontScale;
+            if(string.IsNullOrEmpty(text))return 0;float w=0,px=size;
             foreach(char ch in text)
             {
                 float advance=GlyphAdvance11(font??UiKit.Font,ch,px,0);
@@ -241,12 +240,12 @@ namespace DiceCraft
         /// <summary>The expected (or scored) hand on the submission tray: it "lands" when the hand beat starts.</summary>
         private void DrawHand11(Formula11Mode mode,ScoreBreakdown b,ScorePreview preview)
         {
-            var l=L11;bool c=Large11;float ix=l.info.x+16,iw=l.info.width-32,top=submitHandTop11;
+            var l=L11;float ix=l.info.x+16,iw=l.info.width-32,top=submitHandTop11;
             float bottom=ViewState.lastSubmission!=null?l.info.yMax-76:l.info.yMax-12;float h=Mathf.Max(30,bottom-top);
-            string text;Color color=UiKit.TextColor;float size=Body11(c?17:21);
+            string text;Color color=UiKit.TextColor;float size=Body11(21);
             if(b==null)
             {
-                text=ViewState.hand.hasRolled?"锁定骰子后显示预计牌型":"";color=UiKit.Muted;size=Body11(c?15:18);
+                text=ViewState.hand.hasRolled?"锁定骰子后显示预计牌型":"";color=UiKit.Muted;size=Body11(18);
             }
             else
             {
@@ -257,7 +256,7 @@ namespace DiceCraft
                 if(mode==Formula11Mode.Presenting)
                 {
                     bool landed=beat07!=null&&beat07.Phase>=PresentationPhase.BaseAndStructure;
-                    text=landed?structure+"\n"+colorName:"";color=UiKit.Gold;size=c?20:26;
+                    text=landed?structure+"\n"+colorName:"";color=UiKit.Gold;size=26;
                 }
                 else if(mode==Formula11Mode.Preview)
                 {
@@ -269,7 +268,7 @@ namespace DiceCraft
                 else text=structure+"\n"+colorName;
             }
             var hand=UiKit.Text(main,"Hand",text,ix,top,iw,h,size,LabelOn11(main.Find("SubmitInfo11") as RectTransform,color),TextAlignmentOptions.TopLeft);
-            hand.lineSpacing=-10;hand.enableAutoSizing=true;hand.fontSizeMax=size*UiKit.FontScale;hand.fontSizeMin=Body11(14)*UiKit.FontScale;
+            hand.lineSpacing=-10;hand.enableAutoSizing=true;hand.fontSizeMax=size;hand.fontSizeMin=Body11(14);
             if(mode==Formula11Mode.Presenting&&text.Length>0&&beat07?.Phase==PresentationPhase.BaseAndStructure)UiKit.Component<Play11Pop>(hand.gameObject).Play(0);
         }
         private string TierWord11()
@@ -332,8 +331,7 @@ namespace DiceCraft
         private void PresentScoreBeat11(PresentationBeat beat)
         {
             if(receipt07==null||!receipt07.IsSubmission)return;
-            var layer=Score11Layer();bool c=Large11;
-            if(beat.Phase==PresentationPhase.DiceContributions||beat.Phase==PresentationPhase.FinalScore&&beat.IsAggregate&&presentationPlayer07.Sequence.Options.Speed==PresentationSpeed.Instant)
+            var layer=Score11Layer();            if(beat.Phase==PresentationPhase.DiceContributions||beat.Phase==PresentationPhase.FinalScore&&beat.IsAggregate&&presentationPlayer07.Sequence.Options.Speed==PresentationSpeed.Instant)
             {
                 var sealedDice=lastPresentationAfter07?.lastSubmission?.breakdown?.sealedDice;var order=lastPresentationBefore07?.hand?.orderedLockedIds;
                 int n=0;
@@ -343,12 +341,12 @@ namespace DiceCraft
                     int index=order==null?-1:order.IndexOf(group.Key);bool isSealed=sealedDice!=null&&index>=0&&index<sealedDice.Length&&sealedDice[index];
                     var last=group.Last().Event;string value=isSealed?"封印":"+"+DisplayFraction07(last.AfterValue??last.Operand??"0");
                     // The ticket pops from its centre (up to Play11Pop's 1.12): it stays inside its slot at the peak too.
-                    float w=Mathf.Clamp(PreferredWidth11(value,c?18:22)+24,64,Mathf.Max(64,(slot.width-6)/1.12f));
+                    float w=Mathf.Clamp(PreferredWidth11(value,22)+24,64,Mathf.Max(64,(slot.width-6)/1.12f));
                     float tx=Mathf.Clamp(center.x-w*.5f,slot.x+2+w*.06f,slot.xMax-2-w*1.06f);
                     var ticket=Surface11(layer,"DieTicket11_"+group.Key,tx,slot.y+4,w,32,"ui_chip_formula",isSealed?UiKit.Danger:UiKit.Gold);
                     ticket.pivot=new Vector2(.5f,.5f);ticket.anchoredPosition=new Vector2(tx+w*.5f,-(slot.y+4+16));
                     var box=ChipText11(ticket);
-                    NoWrap11(UiKit.Text(ticket,"Value",value,box.x,box.y,box.width,box.height,c?18:22,LabelOn11(ticket),TextAlignmentOptions.Center));
+                    NoWrap11(UiKit.Text(ticket,"Value",value,box.x,box.y,box.width,box.height,22,LabelOn11(ticket),TextAlignmentOptions.Center));
                     UiKit.Component<Play11Pop>(ticket.gameObject).Play(n++*.04f);
                 }
             }
@@ -364,12 +362,12 @@ namespace DiceCraft
             if(cardBadges11.ContainsKey(emitterId)||!controllerRects.TryGetValue(emitterId,out var card)||card==null||!card.gameObject.activeInHierarchy)return;
             if(!TryCardBounds07(emitterId,out var bounds))return;
             string text=CardContribution11(emitterId);if(string.IsNullOrEmpty(text))return;
-            bool c=Large11;float w=Mathf.Clamp(PreferredWidth11(text,c?16:20)+22,58,Mathf.Max(58,bounds.width-8)),h=c?30:32;
+float w=Mathf.Clamp(PreferredWidth11(text,20)+22,58,Mathf.Max(58,bounds.width-8)),h=32;
             var badge=Surface11(layer,"CardBadge11_"+emitterId,bounds.xMax-w-4,bounds.yMin+2,w,h,"ui_chip_formula",UiKit.Reward);
             // Pinned at its top-right corner: the pop grows it into the card, never past the card's edge.
             badge.pivot=new Vector2(1,1);badge.anchoredPosition=new Vector2(bounds.xMax-4,-(bounds.yMin+2));
             var box=ChipText11(badge);
-            NoWrap11(UiKit.Text(badge,"Value",text,box.x,box.y,box.width,box.height,c?16:20,LabelOn11(badge),TextAlignmentOptions.Center));
+            NoWrap11(UiKit.Text(badge,"Value",text,box.x,box.y,box.width,box.height,20,LabelOn11(badge),TextAlignmentOptions.Center));
             cardBadges11[emitterId]=badge;
             if(animate)
             {
@@ -419,12 +417,11 @@ namespace DiceCraft
         }
         private void TopGain11(Transform layer)
         {
-            if(topScoreFrame11==null||receipt07==null)return;bool c=Large11;
-            var corners=new Vector3[4];topScoreFrame11.GetWorldCorners(corners);var a=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[1]));var b=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
-            string text="+"+CompactScore(receipt07.ScoreDecimal);float w=Mathf.Clamp(PreferredWidth11(text,c?20:24)+28,90,260);
+            if(topScoreFrame11==null||receipt07==null)return;            var corners=new Vector3[4];topScoreFrame11.GetWorldCorners(corners);var a=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[1]));var b=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
+            string text="+"+CompactScore(receipt07.ScoreDecimal);float w=Mathf.Clamp(PreferredWidth11(text,24)+28,90,260);
             var gain=Surface11(layer,"TopGain11",b.x+12,a.y+8,w,44,"ui_chip_formula",UiKit.Reward);
             var box=ChipText11(gain);
-            NoWrap11(UiKit.Text(gain,"Value",text,box.x,box.y,box.width,box.height,c?20:24,LabelOn11(gain),TextAlignmentOptions.Center));
+            NoWrap11(UiKit.Text(gain,"Value",text,box.x,box.y,box.width,box.height,24,LabelOn11(gain),TextAlignmentOptions.Center));
             UiKit.Component<Play11Pop>(gain.gameObject).Play(0);
         }
         /// <summary>Per frame while scoring: card lifts, the total counting up, the top-bar score rolling in.</summary>

@@ -68,9 +68,8 @@ namespace DiceCraft
             var preview=Session?.PreviewScoreRange()?.minimum;
             if(!handbookColors)
             {
-                bool large=UiKit.FontScale>=1.25f;
-                float rowHeight=large?132:88;
-                var list=UiKit.Scroll(p,"HandbookScroll",24,144,1456,large?556:616,7*rowHeight);
+                float rowHeight=88;
+                var list=UiKit.Scroll(p,"HandbookScroll",24,144,1456,616,7*rowHeight);
                 for(int i=0;i<rows.Length;i++)
                 {
                     var r=rows[i];float x=(i/7)*736,y=(i%7)*rowHeight;
@@ -79,7 +78,7 @@ namespace DiceCraft
                     bool primary=preview!=null&&(preview.primaryHandId==r.handId||(r.handId=="scatter"&&(preview.primaryHandId=="none"||preview.primaryHandId=="scatter")));
                     bool chosen=preview!=null&&(preview.chosenGroupId==r.handId||(r.handId=="straight"&&preview.straightMult100>0));
                     if(primary)UiKit.Box(row.transform,"Structure",3,8,3,rowHeight-20,UiKit.Gold);
-                    UiKit.Text(row.transform,"Name",r.displayName,12,8,350,Large11?52:42,24,UiKit.Ink);
+                    UiKit.Text(row.transform,"Name",r.displayName,12,8,350,42,24,UiKit.Ink);
                     string levelText=r.maxLevel==0?"不能升级":"Lv."+r.level+" / "+r.maxLevel;
                     UiKit.Text(row.transform,"Level",levelText,390,8,306,42,20,PaperMuted071,TextAlignmentOptions.TopRight);
                     var numbers=r.example.Where(char.IsDigit).Select(c=>c-'0').Where(n=>n>=1&&n<=6).ToArray();
@@ -88,7 +87,7 @@ namespace DiceCraft
                         var chip=Surface11(row.transform,"ScoringHand",214,8,168,42,"ui_chip_label",UiKit.Gold);
                         FitLine13(chip,"Label","本手计分",6,0,156,19.5f,LabelOn11(chip),TextAlignmentOptions.Center,false);
                     }
-                    float bottom=large?76:46;
+                    float bottom=46;
                     for(int n=0;n<numbers.Length;n++)Art07PipTile(row.transform,"Example"+n,numbers[n],UiKit.Ink,12+n*34,bottom,30);
                     string multiplierText="×"+Factor(r.currentMult100),reachableText=r.canForm?"凑得出":"凑不出";
                     UiKit.Text(row.transform,"Multiplier",multiplierText,316,bottom-2,208,40,22,UiKit.Ink);
@@ -111,8 +110,8 @@ namespace DiceCraft
                 if (!string.IsNullOrEmpty(selected.formReason)) explanation += "\n" + selected.formReason;
                 var frame = FrameInsets11(paper.GetComponent<UnityEngine.UI.Image>());
                 float left = Mathf.Max(40, 16 + frame.x + 2);
-                float top = large ? 708 : 768;
-                var selection = UiKit.Text(p,"HandbookSelection",explanation,left,top,1464-left,large?152:96,20,UiKit.Ink);
+                float top = 768;
+                var selection = UiKit.Text(p,"HandbookSelection",explanation,left,top,1464-left,96,20,UiKit.Ink);
                 selection.alignment = TextAlignmentOptions.TopLeft;
             }
             else
@@ -122,10 +121,10 @@ namespace DiceCraft
                 // sancai frame.
                 var frame=FrameInsets11(paper.GetComponent<UnityEngine.UI.Image>());
                 float listTop=Mathf.Max(144,-paper.anchoredPosition.y+frame.w+2),listBottom=Mathf.Min(864,-paper.anchoredPosition.y+paper.rect.height-frame.y-2);
-                var list=UiKit.Scroll(p,"HandbookScroll",24,listTop,1456,listBottom-listTop,Math.Max(listBottom-listTop,UiKit.FontScale>1?1100:720));
+                var list=UiKit.Scroll(p,"HandbookScroll",24,listTop,1456,listBottom-listTop,Math.Max(listBottom-listTop,720));
                 // v1.1.1 (W9a fix): the colour rule now reads "…0 级加成 +X，每级再 +Y，最高 12 级；它和卡牌、黄金面、附魔的加成加在
                 // 一起。" plus the reason line: at 150 % that is three lines, taller than the 220-unit row left it (it overflowed).
-                float sectionHeight=UiKit.FontScale>1.3f?264:UiKit.FontScale>1?220:164;
+                float sectionHeight=164;
                 for(int i=0;i<rows.Length;i++)
                 {
                     var r=rows[i];bool red=r.handId=="all_red";var card=UiKit.Box(list,"HandbookRow_"+r.handId,0,i*sectionHeight,1432,sectionHeight-12,Color.clear);
@@ -257,7 +256,7 @@ namespace DiceCraft
         {
             // Dark amber remains a section accent on warm paper; warning/action colors
             // outside this content panel keep their existing semantic treatment.
-            UiKit.Text(parent,id+"Title",heading,0,y,width,44,23,onPaper?new Color(.42f,.25f,.10f):UiKit.Gold);y+=48*UiKit.FontScale;
+            UiKit.Text(parent,id+"Title",heading,0,y,width,44,23,onPaper?new Color(.42f,.25f,.10f):UiKit.Gold);y+=48;
             var body=UiKit.Text(parent,id+"Body",text,0,y,width,40,24,onPaper?UiKit.Ink:UiKit.Paper);y+=FitHeight(body,40)+28;
         }
         private void Art07ConfirmControllerSale(ControllerInstance item)

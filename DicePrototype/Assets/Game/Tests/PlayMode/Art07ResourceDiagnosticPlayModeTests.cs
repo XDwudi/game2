@@ -217,7 +217,7 @@ namespace DiceCraft.Tests
         private static Preference[] CapturePreferences()
         {
             var values = new List<Preference>();
-            foreach (string key in new[] { "fast", "reduced", "shopTab", "art07.textScale", "art07.colorAssist", "art07.instant", "art07.shake", "art07.grain", "art07.quality", "art07.scanlines", "art07.guideSeen", GameApp.ZeroRollHintKey07, GameApp.RandomHintKey07, GameApp.QualifiedHintKey07 })
+            foreach (string key in new[] { "fast", "reduced", "shopTab",  "art07.colorAssist", "art07.instant", "art07.shake", "art07.grain", "art07.quality", "art07.scanlines", "art07.guideSeen", GameApp.ZeroRollHintKey07, GameApp.RandomHintKey07, GameApp.QualifiedHintKey07 })
                 values.Add(new Preference { key = key, kind = "int", existed = PlayerPrefs.HasKey(key), value = PlayerPrefs.GetInt(key, 0).ToString(CultureInfo.InvariantCulture) });
             foreach (string key in new[] { "volume", "art07.music", "art07.sfx", "art07.ui" })
                 values.Add(new Preference { key = key, kind = "float", existed = PlayerPrefs.HasKey(key), value = PlayerPrefs.GetFloat(key, 0).ToString("R", CultureInfo.InvariantCulture) });

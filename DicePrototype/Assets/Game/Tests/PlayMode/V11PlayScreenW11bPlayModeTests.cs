@@ -21,7 +21,7 @@ namespace DiceCraft.Tests
     /// V1.1 task W11b (review follow-up of the W11 play screen). Each check reads the rendered frame or the real layout:
     /// label contrast on filled surfaces in the default and Swiss themes, texts inside the visible frame of their surface
     /// (used by the AX text pass), the settle panel's reached state, balanced two-line hints, and the formula chip row
-    /// at 150 % with the longest names.
+    /// at 100 % with the longest names.
     /// </summary>
     public sealed partial class GameplayPlayModeTests
     {
@@ -337,9 +337,9 @@ namespace DiceCraft.Tests
         {
             StartRun("71111");var report=new List<string>();
             var balanced=typeof(GameApp).GetMethod("BalancedLines11",BindingFlags.NonPublic|BindingFlags.Static);
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
-                W11TextScale(font);W11Apply(W11Scene(W11Cards3,new[]{4,4,6,2,4},"bbbrb",2,true));yield return W11Settle();
+                RefreshLayout11();W11Apply(W11Scene(W11Cards3,new[]{4,4,6,2,4},"bbbrb",2,true));yield return W11Settle();
                 var label=FindActive<TextMeshProUGUI>("ActionReason");float width=label.rectTransform.rect.width;string original=label.text;
                 try
                 {
@@ -369,11 +369,11 @@ namespace DiceCraft.Tests
                 }
                 finally{label.text=original;}
             }
-            W11TextScale(100);
+            RefreshLayout11();
             File.WriteAllLines(Path.Combine(W11Output,"w11b-hints.txt"),report);
         }
 
-        // ================================================================== fault 5: the chip row at 150 % with the longest names
+        // ================================================================== fault 5: the chip row at 100 % with the longest names
         /// <summary>The formula row: every chip, sign and text inside the row, none over another; chip names at the body size
         /// times the text scale (the base always named); values and names inside their chip's visible frame.</summary>
         private void W11bAssertChipRow(string scope,List<string> report)
@@ -401,7 +401,7 @@ namespace DiceCraft.Tests
                 foreach(var t in shown?new[]{name.GetComponent<TextMeshProUGUI>(),value}:new[]{value})
                 {
                     if(t==null)continue;
-                    if(t.name=="Name")Assert.That(t.fontSize,Is.GreaterThanOrEqualTo(19.5f*UiKit.FontScale-.01f),scope+" "+child.name+" name "+t.fontSize+" units at text scale "+UiKit.FontScale);
+                    if(t.name=="Name")Assert.That(t.fontSize,Is.GreaterThanOrEqualTo(19.5f-.01f),scope+" "+child.name+" name "+t.fontSize+" units at text scale "+1f);
                     t.ForceMeshUpdate();var glyphs=W11bGlyphRects(t);var frame=W11bVisibleFrame(t,glyphs,order,out string surface);
                     Assert.That(frame.HasValue,Is.True,scope+" "+child.name+"/"+t.name+" has no chip under it");
                     foreach(var g in glyphs)Assert.That(g.xMin>=frame.Value.xMin-1.5f&&g.xMax<=frame.Value.xMax+1.5f&&g.yMin>=frame.Value.yMin-1.5f&&g.yMax<=frame.Value.yMax+1.5f,Is.True,
@@ -418,7 +418,7 @@ namespace DiceCraft.Tests
             }
             report.Add(scope+": "+string.Join(" | ",row.Cast<Transform>().Where(c=>c.gameObject.activeInHierarchy&&c.name.StartsWith("Factor",StringComparison.Ordinal))
                 .Select(c=>(c.Find("Name")!=null&&c.Find("Name").gameObject.activeInHierarchy?c.Find("Name").GetComponent<TextMeshProUGUI>().text+" ":"")+c.Find("Label").GetComponent<TextMeshProUGUI>().text))+
-                " ; named "+named+", value only "+unnamed+", text scale "+UiKit.FontScale.ToString("0.00",CultureInfo.InvariantCulture));
+                " ; named "+named+", value only "+unnamed+", text scale "+1f.ToString("0.00",CultureInfo.InvariantCulture));
         }
         private void W11bApplyFixture(Art07FixtureKind kind,Action<DebugScene> change=null)
         {
@@ -440,9 +440,9 @@ namespace DiceCraft.Tests
             StartRun("71112");var report=new List<string>();
             try
             {
-                foreach(int font in new[]{100,150})
+                foreach(int font in new[]{100})
                 {
-                    W11TextScale(font);string tag="font"+font;
+                    RefreshLayout11();string tag="font"+font;
                     // The longest row: ten cards (an enchanted ×2 among them), all-red dice on a straight with pairs, the 灵光一闪
                     // item and the 强弩之末 boss halving (two four-character names) on a boss stage's second hand.
                     W11bApplyFixture(Art07FixtureKind.MaximumTable,scene=>
@@ -479,7 +479,7 @@ namespace DiceCraft.Tests
                     app.SkipVisual();yield return W11Settle();
                 }
             }
-            finally{W11TextScale(100);File.WriteAllLines(Path.Combine(W11Output,"w11b-chip-row.txt"),report);}
+            finally{RefreshLayout11();File.WriteAllLines(Path.Combine(W11Output,"w11b-chip-row.txt"),report);}
         }
     }
 }

@@ -46,14 +46,14 @@ namespace DiceCraft.Editor
             if (plan?.sharedResources?.assets == null || plan.contentResources?.Length != 71) throw new InvalidDataException("Expected full art0.7.0 source plan.");
             written.Clear(); AssetDatabase.Refresh();
             ImportTextures(plan); BuildFonts(); BuildMaterials(); BuildClips(plan);
-            var oldFont = UiKit.Font; var oldTemplates = UiKit.Templates; float oldScale = UiKit.FontScale;
+            var oldFont = UiKit.Font; var oldTemplates = UiKit.Templates;
             try
             {
-                UiKit.Font = cjk; UiKit.FontScale = 1;
+                UiKit.Font = cjk;
                 UiKit.Templates = Directory.GetFiles(Art + "/UI/Templates", "*.png").Select(p => Load<Sprite>(p.Replace('\\', '/'))).ToArray();
                 foreach (var a in plan.sharedResources.assets.Where(a => a.assetType == "prefab")) BuildPrefab(a);
             }
-            finally { UiKit.Font = oldFont; UiKit.Templates = oldTemplates; UiKit.FontScale = oldScale; }
+            finally { UiKit.Font = oldFont; UiKit.Templates = oldTemplates;  }
             BuildAtlases(); BuildConfig(plan); AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
             var proof = new BuildProof { unityVersion = Application.unityVersion, spritePackerMode = EditorSettings.spritePackerMode.ToString(), generatedAssets = written.Distinct().OrderBy(p => p, StringComparer.Ordinal).ToArray(), prefabs = written.Count(p => p.EndsWith(".prefab")), materials = written.Count(p => p.EndsWith(".mat")), clips = written.Count(p => p.EndsWith(".anim")), atlases = written.Count(p => p.EndsWith(".spriteatlasv2")), runtimeVerified = false };
             proof.generatorSha256 = Hash("Assets/Game/Editor/Art07AssetLibrary.cs"); proof.viewSha256 = Hash("Assets/Game/Runtime/Presentation/Art07PrefabView.cs"); proof.shaderSha256 = Hash("Assets/Game/Runtime/Shaders/Art07LocalFx.shader"); proof.planSha256 = Hash(PlanPath);

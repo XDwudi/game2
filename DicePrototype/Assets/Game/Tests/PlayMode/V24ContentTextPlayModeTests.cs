@@ -177,9 +177,9 @@ namespace DiceCraft.Tests
             yield return W14Load(shop);
             var card = app.Config.Controller("C07");
             var service = app.Config.Service("O08");
-            foreach (int scale in new[]{100,150})
+            foreach (int scale in new[]{100})
             {
-                W11TextScale(scale);
+                RefreshLayout11();
                 yield return W11Settle();
                 foreach (var sample in new[]{
                     (row:"Offer_long-card", child:"", name:card.displayName, brief:card.shortText, rules:card.details, state:"无附魔"),

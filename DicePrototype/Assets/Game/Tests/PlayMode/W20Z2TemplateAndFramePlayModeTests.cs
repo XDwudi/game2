@@ -19,7 +19,7 @@ namespace DiceCraft.Tests
     ///
     /// 01 (item 2): the card template keeps a card's labels in a pool by name, and a compact card's mini path measured its
     ///    short text with the auto-sizing a 150 % text card had left on the same label: the play row's cards are pooled by
-    ///    instance (text cards at 150 % with five cards or fewer, mini cards at 100 % with eight or more). In every style C21
+    ///    instance (text cards at 100 % with five cards or fewer, mini cards at 100 % with eight or more). In every style C21
     ///    is drawn as a 100 % mini card on a fresh object, and on the object that was just drawn as a 150 % text card: both
     ///    show the short text, at the same size, without auto-sizing.
     /// 02 (items 3 and 4): three texts that sat on drawn frame lines keep inside the frame of the surface under them, as
@@ -27,7 +27,7 @@ namespace DiceCraft.Tests
     ///    design unit: the boss stage card's reward line (every loot kind and the final boss's line, a one-line and the
     ///    longest boss effect), the 我的构筑 caption row of the shop (common and full shop), and the handbook's explanation of
     ///    the selected hand (every hand; with enlarged text the part its scroll box shows). The reward line also starts no
-    ///    further left than the stage card's title text. In every style, at 100 % and 150 % text. Report:
+    ///    further left than the stage card's title text. In every style, at 100 % text. Report:
     ///    artifacts/cache/v11/w20z2/&lt;size&gt;/w20z2-02/w20z2-02.txt.
     /// </summary>
     public sealed partial class GameplayPlayModeTests
@@ -63,13 +63,13 @@ namespace DiceCraft.Tests
                     try
                     {
                         object face=GalleryVariant20Z2.Invoke(app,new object[]{"C21",rarity,0,1});
-                        W11TextScale(100);
+                        RefreshLayout11();
                         // A label's state as set by the template: shown or hidden, a fixed size or the auto-sizing range.
                         string line(TextMeshProUGUI t)=>t==null?"no label":(t.gameObject.activeSelf?"shown":"hidden")+", "+(t.enableAutoSizing?"auto-sized "+t.fontSizeMin.ToString("0.#",CultureInfo.InvariantCulture)+"-"+t.fontSizeMax.ToString("0.#",CultureInfo.InvariantCulture)+" px":"fixed "+t.fontSize.ToString("0.##",CultureInfo.InvariantCulture)+" px");
                         var fresh=(UnityEngine.UI.Button)DrawCard20Z2.Invoke(app,new object[]{probe,"Fresh",40f,40f,280f,117f,face,compact,null,true});
                         var freshText=ShortText20Z2(fresh);string freshLine=line(freshText);
                         // W21 chooses the largest complete legal wrap. Inspect it before reusing its pooled label.
-                        W11TextScale(150);
+                        RefreshLayout11();
                         var tall=(UnityEngine.UI.Button)DrawCard20Z2.Invoke(app,new object[]{probe,"Reused",40f,400f,280f,244f,face,compact,null,true});
                         var tallText=ShortText20Z2(tall);string tallLine=line(tallText);
                         Assert.That(tallText,Is.Not.Null,theme);
@@ -80,11 +80,11 @@ namespace DiceCraft.Tests
                         Assert.That(tallText.isTextOverflowing||tallText.isTextTruncated,Is.False,theme);
                         // Also reproduce a label pooled with legacy TMP auto-sizing enabled.
                         tallText.fontSizeMin=19.5f;tallText.fontSizeMax=30;tallText.enableAutoSizing=true;
-                        W11TextScale(100);
+                        RefreshLayout11();
                         var reused=(UnityEngine.UI.Button)DrawCard20Z2.Invoke(app,new object[]{probe,"Reused",40f,400f,280f,117f,face,compact,null,true});
                         Assert.That(reused,Is.SameAs(tall),theme+": the mini card is drawn on the pooled object of the text card.");
                         var reusedText=ShortText20Z2(reused);
-                        report.Add(theme+": C21 mini card 100 % fresh: "+freshLine+"; the 150 % text card on the pooled object: "+tallLine+"; then the mini card on that object: "+line(reusedText));
+                        report.Add(theme+": C21 mini card 100 % fresh: "+freshLine+"; the tall text card on the pooled object: "+tallLine+"; then the mini card on that object: "+line(reusedText));
                         if(freshText==null||!freshText.gameObject.activeSelf)failures.Add(theme+": a fresh 100 % mini card does not show C21's short text (the check needs it to)");
                         if(reusedText==null||!reusedText.gameObject.activeSelf){failures.Add(theme+": the mini card drawn where the text card was hides C21's short text");continue;}
                         if(reusedText.enableAutoSizing)failures.Add(theme+": the mini card's short text keeps the text card's auto-sizing ("+reusedText.fontSizeMin+" to "+reusedText.fontSizeMax+")");
@@ -100,7 +100,7 @@ namespace DiceCraft.Tests
             }
             finally
             {
-                W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
                 File.WriteAllLines(Path.Combine(W20Z2Output("w20z2-01"),"w20z2-01.txt"),report.Concat(new[]{"","PROBLEMS "+failures.Count}).Concat(failures));
@@ -140,7 +140,7 @@ namespace DiceCraft.Tests
             string savedTheme=PlayerPrefs.GetString(ThemeRegistry.PreferenceKey,GameTheme.DefaultId);
             var report=new List<string>();var failures=new List<string>();
             const float Clearance=1f;
-            int[] texts={100,150};
+            int[] texts={100};
             try
             {
                 PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);GameApp.CleanCapture11=true;
@@ -166,7 +166,7 @@ namespace DiceCraft.Tests
                             state.cycles[cycle].lootKind=loot;
                             foreach(string theme in styles)foreach(int text in texts)
                             {
-                                app.ApplyTheme11(theme);W11TextScale(text);yield return null;Canvas.ForceUpdateCanvases();
+                                app.ApplyTheme11(theme);RefreshLayout11();yield return null;Canvas.ForceUpdateCanvases();
                                 string scope=theme+" "+text+"% boss "+modifier+" loot "+(loot==""?"(final)":loot);
                                 var line=FindActive<TextMeshProUGUI>("BossLoot11");var title=FindActive<TextMeshProUGUI>("StageCardTitle11");
                                 string wanted=loot==""?"终局首领 · 通关即胜利":"通关奖励："+app.Config.lootKinds.First(k=>k.id==loot).shortText;
@@ -191,11 +191,11 @@ namespace DiceCraft.Tests
                     }
                     finally{state.cycles[cycle].lootKind=planned;}
                 }
-                W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);app.Refresh();yield return null;
+                RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);app.Refresh();yield return null;
                 // ---- B. The handbook's explanation of the selected hand (item 4), every hand, over the play screen.
                 foreach(string theme in styles)foreach(int text in texts)
                 {
-                    app.ApplyTheme11(theme);W11TextScale(text);yield return null;
+                    app.ApplyTheme11(theme);RefreshLayout11();yield return null;
                     app.ShowHandbook();yield return null;
                     var rows=app.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(false).Where(b=>b.name.StartsWith("HandbookRow_",StringComparison.Ordinal)).Select(b=>b.name).ToList();
                     Assert.That(rows.Count,Is.GreaterThan(5),"The handbook lists the hands.");
@@ -208,23 +208,23 @@ namespace DiceCraft.Tests
                     }
                     if(HasActive("CloseDialog"))Click("CloseDialog");yield return null;
                 }
-                W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);
                 // ---- C. The 我的构筑 caption row of the shop (item 4): title, capacity, order hint and the items' count.
                 foreach(bool full in new[]{false,true})
                 {
                     yield return W14Load(W14ShopFixture(full));
                     foreach(string theme in styles)foreach(int text in texts)
                     {
-                        app.ApplyTheme11(theme);W11TextScale(text);yield return null;Canvas.ForceUpdateCanvases();
+                        app.ApplyTheme11(theme);RefreshLayout11();yield return null;Canvas.ForceUpdateCanvases();
                         foreach(string label in new[]{"BuildTitle14","ControllerCapacity07","OwnedControllersTitle","OwnedItemsTitle"})
                             Inside20Z2(theme+" "+text+"% "+(full?"full":"common")+" shop",FindActive<TextMeshProUGUI>(label),null,Clearance,report,failures);
                     }
-                    W11TextScale(100);
+                    RefreshLayout11();
                 }
             }
             finally
             {
-                W11TextScale(100);GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
                 File.WriteAllLines(Path.Combine(W20Z2Output("w20z2-02"),"w20z2-02.txt"),report.Concat(new[]{"","PROBLEMS "+failures.Count}).Concat(failures));

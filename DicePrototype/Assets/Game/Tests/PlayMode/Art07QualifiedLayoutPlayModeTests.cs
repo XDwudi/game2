@@ -60,11 +60,11 @@ namespace DiceCraft.Tests
             bool enabled=app.enabled;
             try
             {
-                foreach(var scenario in new[]{new{font=100,last=false},new{font=125,last=false},new{font=150,last=false},new{font=150,last=true}})
+                foreach(var scenario in new[]{new{font=100,last=false},new{font=100,last=true}})
                 {
                     int font=scenario.font;string suffix=scenario.last?"-settlement":"";
                     app.enabled=enabled;FxScene07(s=>{s.target="1";if(scenario.last)s.remainingSubmissions=1;});FinalOptions07("Normal",false);
-                    SettlementField07("textScale07",font);UiKit.FontScale=font/100f;app.Refresh();
+                    app.Refresh();
                     yield return app.StartCoroutine(QualifiedRendered07());app.enabled=false;
                     Assert.That(app.Send(new SessionCommand{kind=CommandKind.Submit}).accepted,Is.True);
                     string state=StateJson();byte[] saved=File.ReadAllBytes(app.SaveLocation);long seq=app.Session.ActionSequence;
@@ -114,7 +114,7 @@ namespace DiceCraft.Tests
                 foreach(string mode in new[]{"Normal","Fast","Reduced","Instant"})
                 {
                     app.enabled=enabled;FxScene07(s=>s.target="1");FinalOptions07(mode=="Reduced"?"Normal":mode,mode=="Reduced");
-                    SettlementField07("textScale07",150);UiKit.FontScale=1.5f;app.Refresh();yield return app.StartCoroutine(QualifiedRendered07());
+                    app.Refresh();yield return app.StartCoroutine(QualifiedRendered07());
                     app.enabled=false;Assert.That(app.Send(new SessionCommand{kind=CommandKind.Submit}).accepted,Is.True);
                     string state=StateJson();byte[] save=File.ReadAllBytes(app.SaveLocation);long sequence=app.Session.ActionSequence;
                     if(mode=="Instant")

@@ -269,13 +269,13 @@ namespace DiceCraft.Tests
             {
                 case "Money":return 31.5f;
                 case "LootName15":return 32;
-                case "LootShort15":return 24*UiKit.FontScale;
-                case "LootDetails15":return 19.5f*UiKit.FontScale;
-                case "LootCashNote15":return 20*UiKit.FontScale;
-                case "Price" when text.transform.parent.name=="LootCashOut15":return 22*UiKit.FontScale;
-                case "Label" when text.transform.parent.name=="LootCashOut15":return 20*UiKit.FontScale;
+                case "LootShort15":return 24;
+                case "LootDetails15":return 19.5f;
+                case "LootCashNote15":return 20;
+                case "Price" when text.transform.parent.name=="LootCashOut15":return 22;
+                case "Label" when text.transform.parent.name=="LootCashOut15":return 20;
                 case "Label" when text.transform.parent.name=="LootEnterShop15":
-                    return (app.LootFromShop15||UiKit.FontScale>1.01f?20:34)*UiKit.FontScale;
+                    return (app.LootFromShop15?20:34);
                 default:return 19.5f;
             }
         }
@@ -285,10 +285,10 @@ namespace DiceCraft.Tests
             yield return W11Settle();
             string state=StateJson();
             var disk=File.ReadAllBytes(app.SaveLocation);
-            bool large=UiKit.FontScale>1.01f,picking=app.FacePickActive14;
-            var layout=W14Expected(large);
+            bool picking=app.FacePickActive14;
+            var layout=W14Expected(false);
             var expected=new Dictionary<string,Rect>{
-                {"Stats07",layout["Stats07"]},{"LootChoices15",new Rect(16,92,1404,large?803:827)},
+                {"Stats07",layout["Stats07"]},{"LootChoices15",new Rect(16,92,1404,827)},
                 {picking?"FacePick14":"LootInfo15",layout["DiceCounter"]},{"OwnedStrip",layout["OwnedStrip"]},
                 {"Build14",layout["Build14"]},{"LootEnterShop15",layout["LeaveShop"]}
             };
@@ -309,7 +309,7 @@ namespace DiceCraft.Tests
             foreach(var card in cards)
             {
                 var rect=(RectTransform)card;
-                if(rect.rect.size!=new Vector2(220,large?364:348)||cardRects.Any(b=>Art073Overlap(b,W14Design(rect),.5f))
+                if(rect.rect.size!=new Vector2(220,348)||cardRects.Any(b=>Art073Overlap(b,W14Design(rect),.5f))
                     ||!Art073Inside(V06ScreenRect(rect),V06ScreenRect(list)))failures.Add(name+" wrong shop-size card "+card.name);
                 cardRects.Add(W14Design(rect));
                 var id=card.name.Substring(card.name.IndexOf('_')+1);
@@ -531,12 +531,12 @@ namespace DiceCraft.Tests
             PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);GameApp.CleanCapture11=true;
             try
             {
-                foreach(int percent in new[]{100,150})
+                foreach(int percent in new[]{100})
                 {
                     IEnumerator Load(RunState fixture)
                     {
                         yield return W14Load(fixture);FinalOptions07("Instant",false);app.ApplyTheme11(theme,false);
-                        W11TextScale(percent);yield return W11Settle();Assert.That(app.ThemeId11,Is.EqualTo(theme));
+                        RefreshLayout11();yield return W11Settle();Assert.That(app.ThemeId11,Is.EqualTo(theme));
                     }
                     IEnumerator Check(string state)=>CheckLootView24(theme+"-"+percent+"-"+state,report,failures);
                     foreach(string kind in new[]{"L1","L2","L3","L4","L5","L6"})
@@ -605,7 +605,7 @@ namespace DiceCraft.Tests
             finally
             {
                 File.WriteAllLines(Path.Combine(LootFolder24,theme+"-layout-ink.txt"),report.Concat(failures.Select(f=>"FAIL "+f)));
-                W11TextScale(100);app.ApplyTheme11(previousTheme,false);GameApp.CleanCapture11=oldClean;
+                RefreshLayout11();app.ApplyTheme11(previousTheme,false);GameApp.CleanCapture11=oldClean;
                 if(had)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previous);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
             }
             Assert.That(failures,Is.Empty,string.Join("\n",failures.Take(50)));

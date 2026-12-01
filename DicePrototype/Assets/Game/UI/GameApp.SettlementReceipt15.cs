@@ -11,10 +11,10 @@ namespace DiceCraft
 {
     public sealed partial class GameApp
     {
-        private RectTransform[] DrawRewardChips15(RectTransform parent,List<RewardChip15> chips,float width,float y,bool large)
+        private RectTransform[] DrawRewardChips15(RectTransform parent,List<RewardChip15> chips,float width,float y)
         {
-            float height=large?68:52,iconSize=large?36:28;
-            var area=UiKit.Rect(parent,"SettlementChipArea15",0,y,width,large?148:116);
+            float height=52,iconSize=28;
+            var area=UiKit.Rect(parent,"SettlementChipArea15",0,y,width,116);
             var roots=new RectTransform[chips.Count];
             int first=0;float rowWidth=0,rowY=0;
             void CenterRow(int end)
@@ -59,7 +59,7 @@ namespace DiceCraft
             float width=list.sizeDelta.x-24,y=6;
             void Line(string id,string body,string amount=null)
             {
-                float moneyW=amount==null?0:Mathf.Max(96,48*UiKit.FontScale);
+                float moneyW=amount==null?0:Mathf.Max(96,48);
                 var label=UiKit.Text(list,id,body,12,y,width-moneyW,44,21,ink,TextAlignmentOptions.MidlineLeft);
                 float height=FitHeight(label,44);
                 if(amount!=null)
@@ -113,37 +113,37 @@ namespace DiceCraft
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+12);
         }
 
-        private void DrawBossReceipt15(RectTransform paper,StageSettlement r,bool large,bool finalBoss,bool exhausted,
+        private void DrawBossReceipt15(RectTransform paper,StageSettlement r,bool finalBoss,bool exhausted,
             out RectTransform stamp,out RectTransform front,out RectTransform back)
         {
-            float w=large?512:432,h=large?752:612;
-            UiKit.Box(paper,"BossColumnRule15",large?1104:864,24,2,h,Color.Lerp(UiKit.Paper,UiKit.Ink,.45f));
-            var col=UiKit.Rect(paper,"BossColumn15",large?1120:880,24,w,h);
+            float w=432,h=612;
+            UiKit.Box(paper,"BossColumnRule15",864,24,2,h,Color.Lerp(UiKit.Paper,UiKit.Ink,.45f));
+            var col=UiKit.Rect(paper,"BossColumn15",880,24,w,h);
             string modifier=ViewState.stage.modifierId;
             if(!string.IsNullOrEmpty(modifier))BossEmblem15(col,"BossEmblem15",modifier,(w-176)*.5f,0,176);
             stamp=Surface11(col,"BossDefeated15",(w-176)*.5f+108,116,108,60,"ui_frame_block",UiKit.Paper);
             UiKit.Ring(stamp,"Edge",1,1,106,58,UiKit.Boss);stamp.localRotation=Quaternion.Euler(0,0,-8);
-            var mark=UiKit.Text(stamp,"Text","击败",4,0,100,58,large?20:25,CueOn11(stamp,UiKit.Boss),TextAlignmentOptions.Center);mark.fontStyle=FontStyles.Bold;
-            var name=UiKit.Text(col,"BossName15",string.IsNullOrEmpty(modifier)?"首领":NameOf(modifier),0,large?188:184,w,large?64:44,28,LabelOn11(paper,UiKit.Ink),TextAlignmentOptions.Center);
+            var mark=UiKit.Text(stamp,"Text","击败",4,0,100,58,25,CueOn11(stamp,UiKit.Boss),TextAlignmentOptions.Center);mark.fontStyle=FontStyles.Bold;
+            var name=UiKit.Text(col,"BossName15",string.IsNullOrEmpty(modifier)?"首领":NameOf(modifier),0,184,w,44,28,LabelOn11(paper,UiKit.Ink),TextAlignmentOptions.Center);
             name.fontStyle=FontStyles.Bold;UiKit.Role(name,TextRole.BossName);
-            ReceiptRule071(col,"BossReceiptRule15",0,large?260:240,w);front=back=null;
+            ReceiptRule071(col,"BossReceiptRule15",0,240,w);front=back=null;
             if(exhausted)return;
             if(finalBoss)
             {
-                UiKit.Text(col,"FinalBossNote15","终局首领 · 通关即胜利",0,large?276:264,w,large?60:40,22,LabelOn11(paper,PaperMuted071),TextAlignmentOptions.Center);return;
+                UiKit.Text(col,"FinalBossNote15","终局首领 · 通关即胜利",0,264,w,40,22,LabelOn11(paper,PaperMuted071),TextAlignmentOptions.Center);return;
             }
             if(string.IsNullOrEmpty(r.lootKind))return;
-            float cardH=large?452:332;
-            var plaque=UiKit.Rect(col,"LootPlaque15",0,large?276:256,w,cardH);
+            float cardH=332;
+            var plaque=UiKit.Rect(col,"LootPlaque15",0,256,w,cardH);
             back=Surface11(plaque,"LootBack15",0,0,w,cardH,"ui_card_back",Color.white);
             front=Surface11(plaque,"LootFront15",0,0,w,cardH,"ui_stage_card",UiKit.Paper);
             foreach(var side in new[]{front,back}){side.pivot=new Vector2(.5f,.5f);side.anchoredPosition=new Vector2(w/2,-cardH/2);}
             var def=Config.Loot(r.lootKind);
-            UiKit.Text(front,"LootCaption15","首领战利品",16,12,w-32,large?48:36,20,LabelOn11(front,PaperMuted071),TextAlignmentOptions.Center);
-            DrawLootPicture15(front,r.lootKind,(w-160)*.5f,large?64:48,160);
-            var item=NoWrap11(UiKit.Text(front,"LootName15",def.displayName,16,large?236:220,w-32,large?60:42,26,LabelOn11(front,UiKit.Ink),TextAlignmentOptions.Center));
+            UiKit.Text(front,"LootCaption15","首领战利品",16,12,w-32,36,20,LabelOn11(front,PaperMuted071),TextAlignmentOptions.Center);
+            DrawLootPicture15(front,r.lootKind,(w-160)*.5f,48,160);
+            var item=NoWrap11(UiKit.Text(front,"LootName15",def.displayName,16,220,w-32,42,26,LabelOn11(front,UiKit.Ink),TextAlignmentOptions.Center));
             item.fontStyle=FontStyles.Bold;UiKit.Role(item,TextRole.BossName);
-            var shortText=UiKit.Text(front,"LootShort15",def.shortText,16,large?300:262,w-32,large?140:62,20,LabelOn11(front,UiKit.Ink),TextAlignmentOptions.Center);
+            var shortText=UiKit.Text(front,"LootShort15",def.shortText,16,262,w-32,62,20,LabelOn11(front,UiKit.Ink),TextAlignmentOptions.Center);
             shortText.text=BalancedLines11(shortText,def.shortText,w-32);
             var hit=HitArea073(plaque,"LootHover15",0,0,w,cardH,CompleteSettlementReveal07);
             Art07AttachTooltip(hit,"settlement-loot",def.displayName,def.shortText,def.details,null);

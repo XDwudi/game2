@@ -101,9 +101,9 @@ namespace DiceCraft.Tests
                     }
                     string state = ExtraStateHash07(), save = ExtraFileHash07(app.SaveLocation);
                     long seq = app.Session.ActionSequence;
-                    foreach (int scale in new[] { 100, 150 })
+                    foreach (int scale in new[] {100})
                     {
-                        W11TextScale(scale);
+                        RefreshLayout11();
                         UiKit.ReducedMotion = true; // Pin the wordmark's idle float for a paired pixel comparison.
                         yield return Art073Settle(.75f);
                         string id = (saved ? "saved-" : "empty-") + scale;
@@ -201,7 +201,7 @@ namespace DiceCraft.Tests
             finally
             {
                 UiKit.ReducedMotion = reduced; GameApp.CleanCapture11 = clean;
-                W11TextScale(100); app.ApplyTheme11(prior);
+                RefreshLayout11(); app.ApplyTheme11(prior);
                 File.WriteAllLines(Path.Combine(output, "menu-review.txt"), report.Concat(failures));
             }
             Assert.That(failures, Is.Empty, string.Join("\n", failures));

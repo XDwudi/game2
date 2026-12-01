@@ -26,7 +26,7 @@ namespace DiceCraft.Tests
             Assert.That(Screen.width==1280&&Screen.height==720||Screen.width==1920&&Screen.height==1080,Is.True,
                 "Run once in each actual 720p and 1080p GameView, never a simulated viewport.");
             int width=Screen.width,height=Screen.height;yield return ExtraBegin07();
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return CardSetFont07(font);
                 foreach(long gold in new long[]{0,1000010,1000000000})

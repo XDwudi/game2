@@ -62,7 +62,7 @@ namespace DiceCraft.Tests
             {
                 // The hint is a paragraph of the stage-select and chapter-intel boss card (GameApp.BossStage16), 424 units wide,
                 // at the 19.5-unit body size times the text scale.
-                foreach (float scale in new[] { 1f, 1.5f })
+                foreach (float scale in new[] {1f})
                 {
                     var row = new Row { theme = frame.theme, scenario = "stage-select-hint" + Percent(scale), id = id, text = text, width = 424, font = 19.5f * scale, cap = 2,
                         lines = breaker.Wrap(text, 424 / (19.5f * scale), 2, advanceEm, true) };
@@ -83,7 +83,7 @@ namespace DiceCraft.Tests
                 return row.lines != null ? row : Result(name,width,font,int.MaxValue,value);
             }
 
-            foreach (float scale in new[] { 1f, 1.5f })
+            foreach (float scale in new[] {1f})
             {
                 if (id.StartsWith("F", StringComparison.Ordinal) || id.StartsWith("U", StringComparison.Ordinal) || id == "O04")
                 {

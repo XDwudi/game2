@@ -18,9 +18,9 @@ namespace DiceCraft.Tests
             Assert.That(app.PresentationPlaying07,Is.True);
             Assert.That(app.Session.State.phase,Is.EqualTo("HandReady"));
             string before=StateJson(),score=app.Session.State.lastSubmission.breakdown.score;byte[] saved=File.ReadAllBytes(app.SaveLocation);
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
-                PlayerPrefs.SetInt("art07.textScale",font);yield return LoadBootstrap();Click("ContinueRun");
+                yield return LoadBootstrap();Click("ContinueRun");
                 Assert.That(app.RecoveredPresentationResultVisible07,Is.True);
                 Assert.That(app.PresentationPlaying07||app.IsBusy,Is.False,"Reload must show the saved result without replaying a receipt.");
                 Assert.That(InformationText07("RecoveredScore07").Replace(",",""),Is.EqualTo(score));
@@ -39,25 +39,25 @@ namespace DiceCraft.Tests
         {
             yield return ExtraBegin07();
             StartRun("70902");var scene=InformationScene07(Art07FixtureKind.MaximumPool);scene.capacityOverride=2;ApplyInformationScene07(scene);
-            yield return CardSetFont07(150);
+            yield return CardSetFont07(100);
             var ids=app.Session.State.dice.Take(3).Select(d=>d.dieId).ToArray();string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
             foreach(var id in ids)ClickDie(id);
             // V1.1 (W11, PLAY_LAYOUT 2): "最多锁 N 颗" on the disabled primary button.
             Assert.That(InformationButton07("Confirm"),Is.EqualTo("最多锁 2 颗"));Assert.That(Button("Confirm").interactable,Is.False);
             Assert.That(HasActive("ExcessPending"+ids[0])||HasActive("ExcessPending"+ids[1]),Is.False);Assert.That(HasActive("ExcessPending"+ids[2]),Is.True);
-            yield return CaptureEdge07("S05-excess-pending-150");
+            yield return CaptureEdge07("S05-excess-pending-100");
             var rejected=app.Send(new SessionCommand{kind=CommandKind.ConfirmLocks});Assert.That(rejected.accepted,Is.False);
             Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
             ClickDie(ids[2]);Assert.That(HasActive("ExcessPending"+ids[2]),Is.False);Assert.That(Button("Confirm").interactable,Is.True);
             Click("Confirm");yield return WaitForIdle();CollectionAssert.AreEqual(ids.Take(2),app.Session.State.hand.orderedLockedIds);
         }
-        [UnityTest] public IEnumerator PLAY_ART07_STATUS_QualifiedRewardsStayVisibleAboveNavigationAtAllTextScales()
+        [UnityTest] public IEnumerator PLAY_ART07_STATUS_QualifiedRewardsStayVisibleAboveNavigationAtStandardSize()
         {
             yield return ExtraBegin07();
             StartRun("70903");var scene=InformationScene07(Art07FixtureKind.PermanentPost);scene.target="1";ApplyInformationScene07(scene);
             Click("Submit");app.SkipVisual();Assert.That(app.Session.State.stage.qualified,Is.True);
             var reward=app.Session.PreviewStageSettlement();string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return CardSetFont07(font);
                 // V1.1 (W11): the settle panel above "结束本关" uses the glossary names (过关奖励, 剩余提交奖励; text proposal
@@ -100,9 +100,9 @@ namespace DiceCraft.Tests
             Click("Confirm");app.SkipVisual();Click("Submit");app.SkipVisual();
             Assert.That(app.Session.State.stage.qualified,Is.True);
             string state=StateJson();var disk=File.ReadAllBytes(app.SaveLocation);
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
-                PlayerPrefs.SetInt("art07.textScale",font);yield return LoadBootstrap();Click("ContinueRun");
+                yield return LoadBootstrap();Click("ContinueRun");
                 Assert.That(app.QualifiedStampBegins07,Is.Zero);Assert.That(app.QualifiedStampPlaying07,Is.False);
                 Assert.That(HasActive("QualifiedGoldBorder")&&HasActive("QualifiedSavedBadge07"),Is.True);
                 yield return app.StartCoroutine(CaptureEdge07("S08-qualified-cold-font"+font));

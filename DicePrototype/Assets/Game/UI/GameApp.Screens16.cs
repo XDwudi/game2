@@ -44,13 +44,13 @@ namespace DiceCraft
         private void ShowThemePicker16()
         {
             var p=Art07Modal("画面风格",320,96,1280,888,"theme-picker16");
-            pickerHelp16=UiKit.Text(p,"ThemeHelp16","只改变外观，不影响对局与存档。",24,84,1232,Large11?56:48,22,LabelOn11(p,UiKit.Muted));
+            pickerHelp16=UiKit.Text(p,"ThemeHelp16","只改变外观，不影响对局与存档。",24,84,1232,48,22,LabelOn11(p,UiKit.Muted));
             var options=ThemeRegistry.Selectable(ThemeRegistry.ShowPreviewThemes);
             for(int i=0;i<options.Count;i++)
             {
                 var theme=options[i];
                 bool selected=theme.Id==ThemeId11;
-                float height=Large11?285:277;
+                float height=277;
                 string id="ThemeTile16_"+theme.Id;
                 var tile=UiKit.Button(p,id,(selected?"✓ ":"")+theme.DisplayName,24+(i%3)*416,140+(i/3)*(height+16),400,height,()=>
                 {
@@ -69,7 +69,7 @@ namespace DiceCraft
                 preview.preserveAspect=true;
                 var name=tile.transform.Find("Label").GetComponent<TextMeshProUGUI>();
                 name.rectTransform.anchoredPosition=new Vector2(8,-228);
-                name.rectTransform.sizeDelta=new Vector2(384,Large11?52:44);
+                name.rectTransform.sizeDelta=new Vector2(384,44);
                 var face=(Image)tile.targetGraphic;
                 name.color=LabelOn11(face,UiKit.Ink);
                 var picture = preview.rectTransform;

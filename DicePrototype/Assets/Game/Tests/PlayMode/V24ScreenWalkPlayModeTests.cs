@@ -38,7 +38,7 @@ namespace DiceCraft.Tests
         private IEnumerator Matrix24(string theme)
         {
             var errors = new List<string>();
-            foreach (int scale in new[]{100,150})
+            foreach (int scale in new[]{100})
             {
                 string dir=Path.Combine(Application.dataPath,"..","..","artifacts","cache","v11","w24","screens",
                     Screen.width+"x"+Screen.height,theme,scale.ToString());
@@ -262,7 +262,7 @@ namespace DiceCraft.Tests
                 Assert.That(seen.Add(name),Is.True,"Duplicate scene "+name);
                 yield return new WaitForSecondsRealtime(.40f);
                 Assert.That(app.ThemeId11,Is.EqualTo(theme),name);
-                Assert.That(UiKit.FontScale,Is.EqualTo(scale/100f).Within(.001f),name);
+
                 Assert.That(roots,Is.Not.Empty,name);
                 Assert.That(roots.All(r=>r!=null&&r.gameObject.activeInHierarchy),Is.True,name+" inactive foreground");
                 yield return visit(name,roots);
@@ -274,7 +274,7 @@ namespace DiceCraft.Tests
                 Directory.CreateDirectory(saveDirectory);GameApp.SaveDirectoryOverride=saveDirectory;
                 GameApp.CleanCapture11=true;
                 PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,theme);
-                PlayerPrefs.SetInt("art07.textScale",scale);PlayerPrefs.SetInt("art07.guideSeen",1);
+                PlayerPrefs.SetInt("art07.guideSeen",1);
                 foreach(string key in BoundaryHintKeys07)PlayerPrefs.SetInt(key,1);
                 yield return Startup24(Page);
                 yield return Page("menu-empty",W14Main);Click("NewRun");yield return Page("new-empty",Overlay20X);Click("CloseDialog");

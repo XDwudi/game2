@@ -29,8 +29,6 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest] public IEnumerator PLAY_ART07_BreakdownEverySourceFitsAndWheelRevealsRealGlyphsFont100()=>BreakdownSourcesAtFont07(100);
-        [UnityTest] public IEnumerator PLAY_ART07_BreakdownEverySourceFitsAndWheelRevealsRealGlyphsFont125()=>BreakdownSourcesAtFont07(125);
-        [UnityTest] public IEnumerator PLAY_ART07_BreakdownEverySourceFitsAndWheelRevealsRealGlyphsFont150()=>BreakdownSourcesAtFont07(150);
         private IEnumerator BreakdownSourcesAtFont07(int requestedFont)
         {
             Assert.That(Screen.width==1280&&Screen.height==720||Screen.width==1920&&Screen.height==1080,Is.True,
@@ -58,10 +56,10 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest]
-        public IEnumerator PLAY_ART07_BreakdownHistoricalEffectsRemainCompleteAndReadonlyAtFont150()
+        public IEnumerator PLAY_ART07_BreakdownHistoricalEffectsRemainCompleteAndReadonlyAtStandardSize()
         {
             Assert.That(Screen.width==1280&&Screen.height==720||Screen.width==1920&&Screen.height==1080,Is.True);
-            yield return ExtraBegin07();yield return CardSetFont07(150);StartRun("70828");
+            yield return ExtraBegin07();yield return CardSetFont07(100);StartRun("70828");
             var scene=InformationScene07(Art07FixtureKind.PermanentPost);ApplyInformationScene07(scene);yield return ExtraIdle07();
             long before=app.Session.ActionSequence;yield return LegacyClick07("Submit");yield return ExtraIdle07();
             Assert.That(app.Session.ActionSequence,Is.EqualTo(before+1),"One actual pointer click submits exactly once.");
@@ -75,7 +73,7 @@ namespace DiceCraft.Tests
             Assert.That(FindActive<TextMeshProUGUI>("Triggered").text,Does.Contain("计分后发生了："));
             Assert.That(FindActive<TextMeshProUGUI>("Triggered").text,Does.Contain("骰面点数："));
             Assert.That(FindActive<TextMeshProUGUI>("Triggered").text,Does.Contain("玻璃大炮自毁"));
-            yield return BreakdownWalk07("historical-permanent-effects-font150",history.snapshot,history.breakdown);
+            yield return BreakdownWalk07("historical-permanent-effects-font100",history.snapshot,history.breakdown);
             yield return LegacyClick07("CloseDialog");yield return ExtraIdle07();
             Assert.That(StateJson(),Is.EqualTo(state));Assert.That(app.Session.ActionSequence,Is.EqualTo(sequence));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
             ExtraFinish07();
@@ -107,7 +105,7 @@ namespace DiceCraft.Tests
             var labels=scroll.content.GetComponentsInChildren<TextMeshProUGUI>(false).OrderBy(t=>-t.rectTransform.anchoredPosition.y).ToArray();
             CollectionAssert.AreEqual(expected,labels.Select(t=>t.name).ToArray(),"Every actual per-die/global source remains present in its original order.");
             var report=new BreakdownLayoutReport07{id=id,sourceManifestSha256=extra07.sourceManifestSha256,runtimeMvid=extra07.runtimeMvid,testMvid=extra07.testMvid,
-                stateHash=ExtraStateHash07(),saveSha=ExtraFileHash07(app.SaveLocation),sequence=app.Session.ActionSequence,width=Screen.width,height=Screen.height,fontPercent=Mathf.RoundToInt(UiKit.FontScale*100)};
+                stateHash=ExtraStateHash07(),saveSha=ExtraFileHash07(app.SaveLocation),sequence=app.Session.ActionSequence,width=Screen.width,height=Screen.height,fontPercent=100};
             string state=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
             string path=Path.Combine(extra07.output,id+"-rows.json");
             try
@@ -184,7 +182,7 @@ namespace DiceCraft.Tests
         {
             var labels=exposed.Keys.ToArray();var colors=labels.Select(t=>t.color).ToArray();
             string state=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);long sequence=app.Session.ActionSequence;
-            var report=new ScorePixelReport07{width=Screen.width,height=Screen.height,fontScale=UiKit.FontScale,runtimeMvid=extra07.runtimeMvid,testMvid=extra07.testMvid,stateBefore=state,saveExistedBefore=true};
+            var report=new ScorePixelReport07{width=Screen.width,height=Screen.height,fontScale=1f,runtimeMvid=extra07.runtimeMvid,testMvid=extra07.testMvid,stateBefore=state,saveExistedBefore=true};
             bool done=false;Exception error=null;Texture2D hiddenA=null,hiddenB=null,visible=null;
             void Run(Action action){try{action();}catch(Exception ex){if(error==null)error=ex;}}
             void Restore(){for(int i=0;i<labels.Length;i++)if(labels[i]!=null){labels[i].color=colors[i];labels[i].ForceMeshUpdate();}Canvas.ForceUpdateCanvases();}

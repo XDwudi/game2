@@ -32,25 +32,20 @@ namespace DiceCraft
                 var cell=UiKit.Box(p,"StyleCell"+i,x,y,354,358,Color.white);var back=cell.GetComponent<Image>();
                 // V1.1 (W20X): a theme's section tint, as on the shop's sections; untinted when it sets none.
                 back.sprite=UiKit.Template("ui_section_panel");back.type=back.sprite!=null?Image.Type.Sliced:Image.Type.Simple;back.color=back.sprite!=null?UiKit.Section(Color.white):UiKit.Background;
-                DieShadow073(cell,"Shadow",177,Large11?145:204,Large11?135:170);
+                DieShadow073(cell,"Shadow",177,204,170);
                 if(i==7)
                 {
-                    var tray=UiKit.Box(cell,"Tray",44,Large11?136:200,266,34,Color.white).GetComponent<Image>();tray.sprite=UiKit.Template("ui_tray_front");tray.type=tray.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
+                    var tray=UiKit.Box(cell,"Tray",44,200,266,34,Color.white).GetComponent<Image>();tray.sprite=UiKit.Template("ui_tray_front");tray.type=tray.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
                     UiKit.Text(tray.transform,"Number","1",6,0,36,34,17,LabelOn11(tray,UiKit.Muted),TextAlignmentOptions.Center);
                 }
-                DieView073(cell,"StyleDie","style-"+i,die,57,Large11?16:20,240,Large11?150:200,1.5f,true,false);
+                DieView073(cell,"StyleDie","style-"+i,die,57,20,240,200,1.5f,true,false);
                 if(i==6||i==7)
                 {
-                    var tag=UiKit.Box(cell,"Tag",250,Large11?96:138,Large11?48:64,Large11?48:64,Color.white).GetComponent<Image>();tag.sprite=UiKit.Template(i==6?"ui_tag_clock":"ui_tag_lock");tag.raycastTarget=false;
+                    var tag=UiKit.Box(cell,"Tag",250,138,64,64,Color.white).GetComponent<Image>();tag.sprite=UiKit.Template(i==6?"ui_tag_clock":"ui_tag_lock");tag.raycastTarget=false;
                 }
-                var label=UiKit.Box(cell,"NameChip",Large11?97:112,Large11?172:240,Large11?160:130,Large11?44:40,Color.white).GetComponent<Image>();label.sprite=UiKit.Template("ui_chip_label");label.type=label.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
-                var name=UiKit.Text(label.transform,"Name",StyleNames073[i],0,0,Large11?160:130,Large11?44:40,22,LabelOn11(label,UiKit.Ink),TextAlignmentOptions.Center);name.fontStyle=FontStyles.Bold;
-                if(Large11)
-                {
-                    var frame=FrameInsets11(label);
-                    CenterLabelInk24(name,frame.w,label.rectTransform.rect.height-frame.y);
-                }
-                var note=UiKit.Text(cell,"Note",notes[i],16,Large11?222:288,322,Large11?130:58,19.5f,LabelOn11(back,UiKit.Muted),TextAlignmentOptions.Top);
+                var label=UiKit.Box(cell,"NameChip",112,240,130,40,Color.white).GetComponent<Image>();label.sprite=UiKit.Template("ui_chip_label");label.type=label.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
+                var name=UiKit.Text(label.transform,"Name",StyleNames073[i],0,0,130,40,22,LabelOn11(label,UiKit.Ink),TextAlignmentOptions.Center);name.fontStyle=FontStyles.Bold;
+                var note=UiKit.Text(cell,"Note",notes[i],16,288,322,58,19.5f,LabelOn11(back,UiKit.Muted),TextAlignmentOptions.Top);
                 note.lineSpacing=-6;
             }
         }

@@ -19,7 +19,7 @@ namespace DiceCraft.Tests
         private void SettlementTick07(float delta)=>typeof(GameApp).GetMethod("TickSettlementReveal07",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(app,new object[]{delta});
         private void PrepareRealSettlement07(int font,bool fastMode=false,bool reduce=false,bool instantMode=false)
         {
-            SettlementField07("textScale07",font);SettlementField07("fast",fastMode);SettlementField07("reduced",reduce);SettlementField07("instant07",instantMode);UiKit.FontScale=font/100f;UiKit.ReducedMotion=reduce;
+            SettlementField07("fast",fastMode);SettlementField07("reduced",reduce);SettlementField07("instant07",instantMode);UiKit.ReducedMotion=reduce;
             var scene=InformationScene07(Art07FixtureKind.MaximumTable);scene.target="1";scene.remainingSubmissions=3;
             ApplyInformationScene07(scene);Click("Submit");app.SkipVisual();
             Assert.That(app.table.IsTransitioning,Is.False,"Skip must finish the post-submit return to the pool before EndStage is clickable.");
@@ -44,7 +44,7 @@ namespace DiceCraft.Tests
             StartRun("70905");bool enabled=app.enabled;app.enabled=false;
             try
             {
-                foreach(int font in new[]{100,125,150})
+                foreach(int font in new[]{100})
                 {
                     PrepareRealSettlement07(font);var motion=app.GetComponent<Art07SettlementReveal>();Assert.That(motion,Is.Not.Null);Assert.That(motion.IsPlaying,Is.True);
                     string state=StateJson();var disk=File.ReadAllBytes(app.SaveLocation);int begins=motion.Begins;
@@ -88,16 +88,16 @@ namespace DiceCraft.Tests
             {
                 foreach(string mode in new[]{"Fast","Reduced","Instant"})
                 {
-                    PrepareRealSettlement07(150,mode=="Fast",mode=="Reduced",mode=="Instant");var motion=app.GetComponent<Art07SettlementReveal>();
+                    PrepareRealSettlement07(100,mode=="Fast",mode=="Reduced",mode=="Instant");var motion=app.GetComponent<Art07SettlementReveal>();
                     string state=StateJson();var disk=File.ReadAllBytes(app.SaveLocation);
                     if(mode=="Fast"){Assert.That(motion.Duration,Is.LessThanOrEqualTo(.8f));SettlementTick07(.37f);}
                     else if(mode=="Reduced")
                     {
                         Assert.That(FindActive<RectTransform>("Rewards").localScale,Is.EqualTo(Vector3.one));SettlementTick07(.06f);Assert.That(motion.ActiveCoinCount,Is.Zero);
-                        yield return app.StartCoroutine(CaptureEdge07("settlement-reduced-font150-ms060"));SettlementTick07(.06f);
+                        yield return app.StartCoroutine(CaptureEdge07("settlement-reduced-font100-ms060"));SettlementTick07(.06f);
                     }
                     Assert.That(motion.IsPlaying,Is.False);Assert.That(motion.ActiveCoinCount,Is.Zero);
-                    yield return app.StartCoroutine(CaptureEdge07("settlement-"+mode.ToLowerInvariant()+"-font150-final"));
+                    yield return app.StartCoroutine(CaptureEdge07("settlement-"+mode.ToLowerInvariant()+"-font100-final"));
                     int begins=motion.Begins;Click("Pause");Click("MainMenu");
                     Assert.That(app.ResumeDebugWorkspace(),Is.True);if(HasActive("RunDebugScene"))Click("RunDebugScene");else Click("CloseDialog");
                     Assert.That(motion.IsPlaying,Is.False);Assert.That(motion.Begins,Is.EqualTo(begins));
@@ -126,9 +126,9 @@ namespace DiceCraft.Tests
             Assert.That(Directory.GetFiles(saveDirectory,"*.legacy-schema*"),Is.Empty);
             Assert.That(HasActive("ContinueRun"),Is.False);Assert.That(InformationButton07("NewRun"),Is.EqualTo("开始新的一局"));
             Assert.That(InformationText07("SavedSeed"),Is.EqualTo("暂无存档 · 开始你的第一局"));
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
-                SettlementField07("textScale07",font);UiKit.FontScale=font/100f;app.Refresh();Canvas.ForceUpdateCanvases();
+                app.Refresh();Canvas.ForceUpdateCanvases();
                 AssertSettlementInk07(FindActive<TextMeshProUGUI>("SavedSeed"),V06ScreenRect(FindActive<RectTransform>("MenuPanel")));
                 AssertSettlementInk07(Button("NewRun").GetComponentInChildren<TextMeshProUGUI>(),V06ScreenRect((RectTransform)Button("NewRun").transform));
                 yield return app.StartCoroutine(CaptureEdge07("old-save-removed-menu-font"+font));

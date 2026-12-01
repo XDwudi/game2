@@ -102,10 +102,10 @@ namespace DiceCraft
         /// qualified badge's place and after the target's text. Where the full note does not fit it shortens (只算最高一手,
         /// 最高一手). Its hover gives the modifier's short text.
         /// </summary>
-        private void DrawBestHandNote112(RectTransform frame,TextMeshProUGUI target,float w,bool c)
+        private void DrawBestHandNote112(RectTransform frame,TextMeshProUGUI target,float w)
         {
             if(!BestHandOnly112||frame==null||target==null)return;
-            float size=Body11(c?14:17),h=Line11(size);
+            float size=Body11(17),h=Line11(size);
             float left=target.rectTransform.anchoredPosition.x+Mathf.Ceil(target.GetPreferredValues(target.text).x)+12,right=w-44;
             // Without room for even the shortest note it is left out (the stage panel still asks for the whole target);
             // it never runs into the target, the qualified badge or the frame's edge.
@@ -220,11 +220,11 @@ namespace DiceCraft
         /// </summary>
         private void PoolDieTags112(string id,Vector2 center,float halfH,float cellW,bool selected,int order,string flip)
         {
-            bool c=Large11;var l=L11;
-            float tagH=c?36:32,size=Body11(c?14:17),flipW=0;
+var l=L11;
+            float tagH=32,size=Body11(17),flipW=0;
             string pending="已选 "+(order+1);
             var flipChip=flip==null?null:TagChip112("PipFlipTag112_"+id,flip,tagH,size,UiKit.Boss,cellW-8,out flipW);
-            float pendingW=Mathf.Min(cellW-8,c?120:96);
+            float pendingW=Mathf.Min(cellW-8,96);
             float y=center.y+halfH+10;
             Vector2 pendingAt=new Vector2(center.x-pendingW*.5f,y),flipAt=new Vector2(center.x-flipW*.5f,y);
             if(selected&&flip!=null)
@@ -255,7 +255,7 @@ namespace DiceCraft
         {
             string flip=FlipTag112(result);
             if(flip==null||IsPresenting07||UnlockTagShown112(id))return;
-            float size=Body11(13),h=Mathf.Ceil(size*UiKit.FontScale*1.25f)+6;
+            float size=Body11(13),h=Mathf.Ceil(size*1.25f)+6;
             Place112(TagChip112("PipFlipTag112_"+id,flip,h,size,UiKit.Boss,slot.width-38,out _),new Vector2(slot.x+4,slot.y+36-h));
         }
         /// <summary>True when DrawUnlockMark111 puts its 可撤回 tag in this die's slot band.</summary>

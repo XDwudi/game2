@@ -17,7 +17,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART07_DiceLabelsTenPoolUnrolledRolledPendingKeepEveryPhysicalFaceClear()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return DiceLabelBegin07(font);
                 foreach(bool rolled in new[]{false,true})
@@ -36,7 +36,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART07_DiceLabelsSingleRowAndEightLockedSlotsPreserveFullAttributesAndIdentity()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return DiceLabelBegin07(font);DiceLabelApply07(10,true);
                 foreach(var die in app.Session.State.dice.Take(5))ClickDie(die.dieId);Click("Confirm");yield return WaitForIdle();
@@ -54,7 +54,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART07_DiceLabelsDebugThirtyTwoPagesNeverCoverDiceSlotsOrSidebarControls()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return DiceLabelBegin07(font);DiceLabelApply07(32,true);
                 string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
@@ -75,7 +75,7 @@ namespace DiceCraft.Tests
         private IEnumerator DiceLabelBegin07(int font)
         {
             if(!intPreferences.ContainsKey("art07.colorAssist"))intPreferences["art07.colorAssist"]=PlayerPrefs.HasKey("art07.colorAssist")?(int?)PlayerPrefs.GetInt("art07.colorAssist"):null;
-            PlayerPrefs.SetInt("art07.colorAssist",1);PlayerPrefs.SetInt("art07.textScale",font);PlayerPrefs.SetInt("art07.guideSeen",1);
+            PlayerPrefs.SetInt("art07.colorAssist",1);PlayerPrefs.SetInt("art07.guideSeen",1);
             yield return LoadBootstrap();StartRun("70807");Assert.That(app.UnlockDebug("XD is god"),Is.True);Assert.That(app.EnterDebugWorkspace(),Is.True);Click("CloseDialog");
         }
         private void DiceLabelApply07(int count,bool rolled)

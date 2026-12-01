@@ -12,7 +12,7 @@ namespace DiceCraft.Tests
 {
     public sealed partial class GameplayPlayModeTests
     {
-        [UnityTest] public IEnumerator PLAY_V16_PauseAndStyleLegendRespectFontScaleAndSession()
+        [UnityTest] public IEnumerator PLAY_V16_PauseAndStyleLegendRespectTextBoundsAndSession()
         {
             StartRun("16080");Click("StartStage");
             string before=StateJson();byte[] checkpoint=File.ReadAllBytes(app.SaveLocation);
@@ -20,9 +20,9 @@ namespace DiceCraft.Tests
             try
             {
                 foreach(var theme in ThemeRegistry.All)
-                foreach(int scale in new[]{100,150})
+                foreach(int scale in new[]{100})
                 {
-                    SettlementField07("textScale07",scale);UiKit.FontScale=scale/100f;app.ApplyTheme11(theme.Id);
+                    app.ApplyTheme11(theme.Id);
                     Click("Pause");
                     Assert.That(InformationText07("Info"),Is.EqualTo("进度已自动保存。\n种子 16080"));
                     var pause=FindActive<RectTransform>("Dialog");
@@ -34,7 +34,7 @@ namespace DiceCraft.Tests
                     foreach(var tile in tiles)
                     {
                         var note=tile.Find("Note").GetComponent<TextMeshProUGUI>();note.ForceMeshUpdate();
-                        Assert.That(note.fontSize,Is.GreaterThanOrEqualTo(19.5f*UiKit.FontScale-.01f),theme.Id);
+                        Assert.That(note.fontSize,Is.GreaterThanOrEqualTo(19.5f-.01f),theme.Id);
                         Assert.That(note.textInfo.characterCount,Is.EqualTo(note.text.Length),tile.name);
                         Assert.That(note.isTextTruncated,Is.False,tile.name);
                         Assert.That(note.preferredHeight,Is.LessThanOrEqualTo(note.rectTransform.rect.height+1),theme.Id+" "+scale+" "+tile.name);
@@ -42,7 +42,7 @@ namespace DiceCraft.Tests
                     Click("CloseDialog");yield return null;
                 }
             }
-            finally { SettlementField07("textScale07",100);UiKit.FontScale=1;app.ApplyTheme11(oldTheme,false); }
+            finally { app.ApplyTheme11(oldTheme,false); }
             Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(checkpoint,File.ReadAllBytes(app.SaveLocation));
         }
 

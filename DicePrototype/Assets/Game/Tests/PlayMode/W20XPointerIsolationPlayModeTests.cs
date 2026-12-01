@@ -213,7 +213,7 @@ namespace DiceCraft.Tests
         }
         private IEnumerator StrayOverGalleryCard20X(Action<int> queuedFrom)
         {
-            app.ApplyTheme11(GameTheme.DefaultId);W11TextScale(100);
+            app.ApplyTheme11(GameTheme.DefaultId);RefreshLayout11();
             app.ShowCardGallery13(4);yield return null;Canvas.ForceUpdateCanvases();
             var card=FindActive<RectTransform>("GalleryCompactTall13_0_3");
             var painted=card.Cast<Transform>().OfType<RectTransform>().Where(t=>t.gameObject.activeSelf&&t.name!="Focus").ToArray();

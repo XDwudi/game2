@@ -15,7 +15,7 @@ namespace DiceCraft.Tests
 {
     /// <summary>
     /// V1.1.1 task W9b-ui (docs/tasks/P0-V111.md Q8; docs/specs/v111/W9A_NOTES.md §5.4): the six layout faults the W9a
-    /// review found, checked on the real screens at 100 % and 150 % text, and saved for review to
+    /// review found, checked on the real screens at 100 % text, and saved for review to
     /// artifacts/cache/v111/w9b/&lt;width&gt;x&lt;height&gt;/ (run at 1920x1080 and at 1280x720):
     /// C155's shelf text without a line of one character; the compact value badges and the key ring's count clear of their
     /// icons; the broken glass leading the post-score summary; the 可撤回 tag above the die and a selection that stands out.
@@ -132,9 +132,9 @@ namespace DiceCraft.Tests
                 try
                 {
                     StartRun("90911");
-                    foreach(int font in new[]{100,150})
+                    foreach(int font in new[]{100})
                     {
-                        W11TextScale(font);string tag=font==100?"":"-text150";
+                        RefreshLayout11();string tag="";
                         foreach(string theme in AllStyles9a)
                         {
                             app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));
@@ -143,7 +143,7 @@ namespace DiceCraft.Tests
                             W9bCheckIcons(theme+tag+" ten cards",new[]{"C154","C156"},failures,report);
                             yield return W9bShot("play-row-"+theme+tag);
                             if(font==100)continue;
-                            // Five cards at 150 %: the tall compact (text) cards.
+                            // Five cards at 100 %: the tall compact (text) cards.
                             var five=W11Scene(new[]{"C154","C156","C55","C45","C41"},new[]{4,4,6,2,4},"bbbrb",2,true,items:0);
                             five.controllers[3].state.activeColor="red";
                             W11Apply(five);yield return W11Settle();
@@ -152,21 +152,21 @@ namespace DiceCraft.Tests
                         }
                     }
                 }
-                finally{W11TextScale(100);}
+                finally{RefreshLayout11();}
             }
         }
 
         /// <summary>Q8 ③: after a submission in which a glass die broke, the post-score summary of the formula row starts
-        /// with the break, whole ("后置：1 颗玻璃骰碎了（提交栏格数不变）"), before the run record; at 100 % and 150 % text.</summary>
+        /// with the break, whole ("后置：1 颗玻璃骰碎了（提交栏格数不变）"), before the run record; at 100 % text.</summary>
         [UnityTest] public IEnumerator PLAY_W9B_BrokenGlassLeadsTheSummaryAndIsNeverCut()
         {
             StartRun("90912");var report=new List<string>();
             const string lead="后置：1 颗玻璃骰碎了（提交栏格数不变）";
             try
             {
-                foreach(int font in new[]{100,150})
+                foreach(int font in new[]{100})
                 {
-                    W11TextScale(font);string tag=font==100?"":"-text150";
+                    RefreshLayout11();string tag="";
                     var glass=W11Scene(new string[0],new[]{4,4,4,2,6},"bbbbr",3,true);
                     glass.dice[0].isGlass=true;glass.dice[1].isGlass=true;
                     glass.randomOverrides.Add(new DebugRandomOverride{kind="Glass",sourceId=glass.dice[0].dieId,value="break"});
@@ -190,20 +190,20 @@ namespace DiceCraft.Tests
                     yield return W9bShot("glass-after"+tag);
                 }
             }
-            finally{W11TextScale(100);File.WriteAllLines(Path.Combine(W9bOutput,"w9b-glass.txt"),report);}
+            finally{RefreshLayout11();File.WriteAllLines(Path.Combine(W9bOutput,"w9b-glass.txt"),report);}
         }
 
         /// <summary>Q8 ④ and ⑤: after the key ring's 使用 the 可撤回 tags sit above the dice (in the slot's top band, not on the
         /// die), whole; a selected locked die has a selection at least twice as thick as the slot's own ring, with a halo
-        /// outside it; at 100 % and 150 % text.</summary>
+        /// outside it; at 100 % text.</summary>
         [UnityTest] public IEnumerator PLAY_W9B_UnlockTagsAboveTheDiceAndTheSelectionStandsOut()
         {
             StartRun("90913");var failures=new List<string>();
             try
             {
-                foreach(int font in new[]{100,150})
+                foreach(int font in new[]{100})
                 {
-                    W11TextScale(font);string tag=font==100?"":"-text150";
+                    RefreshLayout11();string tag="";
                     W11Apply(W7bUnlockScene(new string[0],3,true));yield return W11Settle();
                     var locked=app.Session.State.hand.orderedLockedIds.ToArray();string ring=W7bKeyRing.instanceId;
                     Click("Item_"+ring);Click("Use");Assert.That(app.UnlockArmed111,Is.True);
@@ -233,12 +233,12 @@ namespace DiceCraft.Tests
                     Click("UnlockCancel111");Canvas.ForceUpdateCanvases();
                 }
             }
-            finally{W11TextScale(100);}
+            finally{RefreshLayout11();}
             Assert.That(failures,Is.Empty,string.Join("\n",failures));
         }
 
         /// <summary>Q8 (fault): C155's short text broke as "……×2； / 再 / 含两颗1点改为×4。" on four styles' shelves. Every shelf
-        /// card's short text in every style, at 100 % and 150 % text, has no line of a single character; the shelves and
+        /// card's short text in every style, at 100 % text, has no line of a single character; the shelves and
         /// C155's detail are saved for review.</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_W9B_ShelfTextsHaveNoLineOfOneCharacter()
         {
@@ -255,9 +255,9 @@ namespace DiceCraft.Tests
                     var fixture=W9aShop(new[]{"C155","C156"},new[]{"I13","I04"},new[]{"C154","C24","C155","C39","C156"});
                     string ring=BoundaryItem(fixture,"I13");fixture.inventory.Single(i=>i.instanceId==ring).usesRemaining=3;
                     yield return W14Load(fixture);
-                    foreach(int font in new[]{100,150})
+                    foreach(int font in new[]{100})
                     {
-                        W11TextScale(font);string tag=font==100?"":"-text150";
+                        RefreshLayout11();string tag="";
                         foreach(string theme in AllStyles9a)
                         {
                             app.ApplyTheme11(theme);yield return Art073Settle(.3f);Canvas.ForceUpdateCanvases();
@@ -293,7 +293,7 @@ namespace DiceCraft.Tests
                         }
                     }
                 }
-                finally{W11TextScale(100);}
+                finally{RefreshLayout11();}
             }
         }
     }

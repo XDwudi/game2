@@ -85,9 +85,9 @@ namespace DiceCraft.Tests
                     foreach(string theme in new[]{"default","swiss","sancai","comic","deco","glass"})
                     {
                         app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));
-                        foreach(int percent in new[]{100,150})
+                        foreach(int percent in new[]{100})
                         {
-                            W11TextScale(percent); yield return Art073Settle(.2f);
+                            RefreshLayout11(); yield return Art073Settle(.2f);
                             string id=theme+"-"+kind+"-"+percent; bool large=percent==150;
                             var paper=FindActive<RectTransform>("RunResult");var dice=FindActive<RectTransform>("ResultDice15");
                             Assert.That(paper.anchoredPosition,Is.EqualTo(new Vector2(64,large?-40:-160)));
@@ -133,7 +133,7 @@ namespace DiceCraft.Tests
             }
             finally
             {
-                GameApp.CleanCapture11=clean;W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId,false);
+                GameApp.CleanCapture11=clean;RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId,false);
                 File.WriteAllLines(Path.Combine(ResultOutput15,"result-measurements.txt"),report.Concat(issues));
             }
             Assert.That(issues,Is.Empty,string.Join("\n",issues));
@@ -207,10 +207,10 @@ namespace DiceCraft.Tests
             }
             foreach(string theme in new[]{"default","swiss","sancai","comic","deco","glass"})
             {
-                foreach(int percent in new[]{100,150})
+                foreach(int percent in new[]{100})
                 {
                     var shop=ShopAfterStage10(1);shop.cycles[0].modifierId="B25";shop.cycles[0].lootKind="L1";
-                    yield return W14Load(shop);app.ApplyTheme11(theme);W11TextScale(percent);
+                    yield return W14Load(shop);app.ApplyTheme11(theme);RefreshLayout11();
                     Click("LeaveShop");yield return WaitForIdle();Click("StartStage");
                     var motion=app.GetComponent<BossEntryMotion15>();motion.AutomaticTick=false;
                     motion.Tick(.25f);yield return ResultShot15(theme+"-boss-entry-"+percent);

@@ -23,7 +23,7 @@ namespace DiceCraft.Tests
 
         [UnityTest] public IEnumerator PLAY_ART07_DICEINTERACT_SaveFaultRetryPreservesOldC53PreviewAndAbandonReleasesIt()
         {
-            yield return DiceLabelBegin07(150);DiceInteractionC53Scene07();yield return new WaitForSecondsRealtime(.25f);
+            yield return DiceLabelBegin07(100);DiceInteractionC53Scene07();yield return new WaitForSecondsRealtime(.25f);
             string[] ids=app.Session.State.dice.Select(d=>d.dieId).ToArray();
             ClickDie(ids[0]);Click("Confirm");app.SkipVisual();yield return null;
             app.enabled=false;app.table.enabled=false;

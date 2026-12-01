@@ -63,10 +63,10 @@ namespace DiceCraft
         // ---------------------------------------------------------------- stage settlement
         /// <summary>Two lines beside 明细 on the settlement sheet: the run's highest hand and highest clear ratio, each
         /// marked when this stage raised it.</summary>
-        private void DrawSettlementRecords111(RectTransform sheet,bool large,float leftW,Color ink,Color muted)
+        private void DrawSettlementRecords111(RectTransform sheet,float leftW,Color ink,Color muted)
         {
-            float buttonW=large?260:220,x=32+buttonW+24,w=leftW-buttonW-24,size=20,line=Line11(Body11(size));
-            float y=(large?676:538)+((large?64:60)-2*line)*.5f;
+            float buttonW=220,x=32+buttonW+24,w=leftW-buttonW-24,size=20,line=Line11(Body11(size));
+            float y=538+(60-2*line)*.5f;
             bool hand=RunRecords111.HandRecordBroken(ViewState),ratio=RunRecords111.ClearRatioBroken(ViewState);
             var first=FitLine13(sheet,"SettleRecordHand111","本局最高单手 "+RunHighestHand111+(hand?" · "+RecordMark111:""),x,y,w,size,hand?ink:muted,TextAlignmentOptions.MidlineRight,hand);
             var second=FitLine13(sheet,"SettleRecordRatio111","最高过关倍数 "+RunClearRatio111+(ratio?" · "+RecordMark111:""),x,y+line,w,size,ratio?ink:muted,TextAlignmentOptions.MidlineRight,ratio);

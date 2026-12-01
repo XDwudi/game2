@@ -123,8 +123,8 @@ namespace DiceCraft.Editor
             var pointer=view.visualRoot.Find("OutcomePointer") as RectTransform;
             if(pointer!=null){pointer.pivot=Vector2.one*.5f;pointer.anchoredPosition=new Vector2(96,-12);pointer.localRotation=Quaternion.Euler(0,0,-90);}
             for(int i=root.childCount-1;i>=0;i--)if(root.GetChild(i).name.StartsWith("Outcome",StringComparison.Ordinal))Object.DestroyImmediate(root.GetChild(i).gameObject);
-            var previousFont=UiKit.Font;float previousScale=UiKit.FontScale;
-            UiKit.Font=app.uiFont;UiKit.FontScale=1;
+            var previousFont=UiKit.Font;
+            UiKit.Font=app.uiFont;
             try
             {
                 var labels=new List<RectTransform>();string[] values={"1/2","1","2","3","4","5","6","7","8"};
@@ -144,7 +144,7 @@ namespace DiceCraft.Editor
                 }
                 view.uprightWheelLabels=labels.ToArray();
             }
-            finally{UiKit.Font=previousFont;UiKit.FontScale=previousScale;}
+            finally{UiKit.Font=previousFont;}
         }
     }
 }

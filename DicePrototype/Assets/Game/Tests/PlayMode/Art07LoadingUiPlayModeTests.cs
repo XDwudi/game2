@@ -53,7 +53,7 @@ namespace DiceCraft.Tests
                 screen=id,unity=Application.unityVersion,runtimeMvid=typeof(GameApp).Module.ModuleVersionId.ToString(),testMvid=GetType().Module.ModuleVersionId.ToString(),
                 width=Screen.width,height=Screen.height,frame=Time.frameCount,phase=app.Session?.State?.phase,savePath=app.SaveLocation,
                 ready=app.StartupReady07,hintShown=app.StartupLoadingHintEverShown07,readMilliseconds=app.StartupLoadElapsedMilliseconds07,
-                firstHintMilliseconds=app.StartupHintFirstMilliseconds07,workerThreadId=app.StartupLoadWorkerThreadId07,fontScale=UiKit.FontScale},true));
+                firstHintMilliseconds=app.StartupHintFirstMilliseconds07,workerThreadId=app.StartupLoadWorkerThreadId07,fontScale=1f},true));
         }
         private bool LoadingEntrancePlaying07()
         {
@@ -72,7 +72,7 @@ namespace DiceCraft.Tests
             try
             {
                 yield return LoadingPendingScene07();int beganFrame=Time.frameCount;
-                Assert.That(UiKit.FontScale,Is.EqualTo(1.5f));
+                Assert.That(PlayerPrefs.HasKey("art07.textScale"), Is.False, "Startup clears the obsolete preference.");
                 double deadline=Time.realtimeSinceStartupAsDouble+5;
                 while(!entered.Task.IsCompleted&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
                 Assert.That(entered.Task.IsCompleted,Is.True);Assert.That(app.StartupReady07,Is.False);Assert.That(app.Session,Is.Null);

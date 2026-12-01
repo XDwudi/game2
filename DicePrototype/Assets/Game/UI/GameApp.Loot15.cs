@@ -123,7 +123,7 @@ namespace DiceCraft
                 290, 22, LabelOn11(panel.Find("HeaderStrip") as RectTransform), TextAlignmentOptions.MidlineRight, false);
             var cards = new List<RectTransform>();
             const float width = 220, gap = 48;
-            float height = Large11 ? 364 : 348, left = (area.width - choices.Length * width - (choices.Length-1)*gap)*.5f;
+            float height = 348, left = (area.width - choices.Length * width - (choices.Length-1)*gap)*.5f;
             var names = group.kind == "L5" ? DieTitles14(choices.Select(o=>o.die).ToArray()) : null;
             for(int i=0;i<choices.Length;i++)
                 cards.Add(DrawLootCard15(panel, choices[i], group, names == null ? default : names[i], left+i*(width+gap), 200-area.y, width, height));
@@ -132,8 +132,8 @@ namespace DiceCraft
             if(!lootFromShop15 && !group.closed && group.picked==0)
             {
                 var cash = ViewState.shop.offers.First(o=>o.groupId==group.groupId && o.category=="gold");
-                float y = (Large11?616:600)-area.y, w = Large11?280:240;
-                var button = ShopButton14(panel,"LootCashOut15","折现",340-area.x,y,w,Large11?64:60,()=>Art07BuyOffer(cash),!IsBusy&&!Session.HasPendingSave);
+                float y = 600-area.y, w = 240;
+                var button = ShopButton14(panel,"LootCashOut15","折现",340-area.x,y,w,60,()=>Art07BuyOffer(cash),!IsBusy&&!Session.HasPendingSave);
                 var label = button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
                 float labelW = label.GetPreferredValues("折现").x, priceW = ShopLabelWidth14(Config.lootGoldValue.ToString(),22);
                 float x = (w-labelW-8-26-4-priceW)*.5f;
@@ -144,12 +144,12 @@ namespace DiceCraft
                 coin.sprite=UiKit.Template("ui_icon_coin");coin.preserveAspect=true;
                 UiKit.Text(button.transform,"Price",Config.lootGoldValue.ToString(),x+labelW+38,0,priceW,60,22,LabelOn11((Image)button.targetGraphic,UiKit.Gold),TextAlignmentOptions.MidlineLeft);
                 var caption=UiKit.Text(panel,"LootCashNote15","放弃这一组，换成 "+Config.lootGoldValue+" 金币。只能在还没领取时选择。",
-                    340-area.x+w+24,y,Large11?760:800,Large11?92:60,20,LabelOn11(panel),TextAlignmentOptions.MidlineLeft);
+                    340-area.x+w+24,y,800,60,20,LabelOn11(panel),TextAlignmentOptions.MidlineLeft);
                 caption.text=BalancedLines11(caption,caption.text,caption.rectTransform.rect.width);
             }
             if(!group.closed && choices.Any(o=>!o.sold && ShopAvailability14(o).Contains("满") && o.category!="new_die"))
             {
-                float y=(Large11?724:688)-area.y,h=Large11?92:60;
+                float y=688-area.y,h=60;
                 UiKit.Outline(panel,"LootRoomFrame15",340-area.x,y,1064,h,UiKit.Muted,2);
                 UiKit.Text(panel,"LootRoomHint15","栏位满了：点下面“我的构筑”里的卡牌或道具可以卖掉，腾出位置。",
                     354-area.x,y,1036,h,20,LabelOn11(panel),TextAlignmentOptions.MidlineLeft);
@@ -177,7 +177,7 @@ namespace DiceCraft
                 var b=UiKit.FlatButton(strip,"GiftTab_"+g.groupId,GroupName15(g)+"（"+LootStatus15(g)+"）",x,y,w,60,()=>
                 {lootGroup15=g.groupId;facePick14=null;Refresh();},!IsBusy,g.groupId==lootGroup15);
                 var t=b.transform.Find("Label").GetComponent<TextMeshProUGUI>();
-                t.fontSize=22*UiKit.FontScale;t.color=LabelOn11((Image)b.targetGraphic);
+                t.fontSize=22;t.color=LabelOn11((Image)b.targetGraphic);
                 while(t.GetPreferredValues(t.text).x>w-20 && t.fontSize>19.5f)t.fontSize=Mathf.Max(19.5f,t.fontSize-1);
                 x+=w+8;
             }
@@ -187,7 +187,7 @@ namespace DiceCraft
         {
             var r=l.dice;
             var info=Surface11(main,"LootInfo15",r.x,r.y,r.width,r.height,"ui_section_panel",UiKit.Section(UiKit.Panel));
-            float size=Large11?144:200, y=24, left=24, available=r.width-2*left;
+            float size=200, y=24, left=24, available=r.width-2*left;
             bool boss=group.groupId=="LOOT";
             float x=(r.width-size)*.5f;
             if(boss)DrawLootPicture15(info,group.kind,x,y,size);
@@ -259,18 +259,18 @@ namespace DiceCraft
             var b=UiKit.ActionButton(main,"LootEnterShop15","进入商店",r.x,r.y,r.width,r.height,EnterShop15,UiKit.Primary,can);
             var face=(Image)b.targetGraphic;var label=b.transform.Find("Label").GetComponent<TextMeshProUGUI>();
             string note=Session.IsLootPending?"先领取或折现":group.closed?null:"剩下 "+LootRemaining15(group)+" 件在商店右上角也能领";
-            label.fontStyle=FontStyles.Bold;UiKit.Role(label,TextRole.PrimaryButton);label.fontSize=(Large11?20:34)*UiKit.FontScale;
+            label.fontStyle=FontStyles.Bold;UiKit.Role(label,TextRole.PrimaryButton);label.fontSize=34;
             label.color=LabelOn11(face,can?(Color?)null:UiKit.Muted);NoWrap11(label);
-            float top=4, mainH=note==null?r.height-10:Large11?34:49;
-            float labelW=Mathf.Ceil(label.GetPreferredValues(label.text).x)+4, arrow=Large11?26:36;
+            float top=4, mainH=note==null?r.height-10:49;
+            float labelW=Mathf.Ceil(label.GetPreferredValues(label.text).x)+4, arrow=36;
             float x=(r.width-labelW-arrow-10)*.5f;
             label.rectTransform.anchoredPosition=new Vector2(x,-top);label.rectTransform.sizeDelta=new Vector2(labelW,mainH);
             var icon=UiKit.Box(b.transform,"Arrow",x+labelW+10,top+(mainH-arrow)*.5f,arrow,arrow,label.color).GetComponent<Image>();
             icon.sprite=UiKit.Template("ui_icon_arrow");icon.preserveAspect=true;
             if(note!=null)
             {
-                var caption=UiKit.Text(b.transform,"LootEnterNote15",note,8,top+mainH-(Large11?6:0),r.width-16,r.height-mainH-10,
-                    Large11?19.5f/UiKit.FontScale:19.5f,LabelOn11(face),TextAlignmentOptions.Center);NoWrap11(caption);
+                var caption=UiKit.Text(b.transform,"LootEnterNote15",note,8,top+mainH-0,r.width-16,r.height-mainH-10,
+                    19.5f,LabelOn11(face),TextAlignmentOptions.Center);NoWrap11(caption);
                 if(GlyphBox11(caption,out var ink))
                 {
                     var frame=FrameInsets11(face);

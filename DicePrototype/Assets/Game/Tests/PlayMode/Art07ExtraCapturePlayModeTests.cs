@@ -73,11 +73,9 @@ namespace DiceCraft.Tests
                 gpu=SystemInfo.graphicsDeviceName,graphicsApi=SystemInfo.graphicsDeviceType.ToString(),artVersion=GameApp.ArtVersion,rulesVersion=app.Config.configVersion,
                 configSha256=ExtraHash07(Encoding.UTF8.GetBytes(app.configAsset.text)),runtimeMvid=typeof(GameApp).Module.ModuleVersionId.ToString(),coreMvid=typeof(GameSession).Module.ModuleVersionId.ToString(),testMvid=GetType().Module.ModuleVersionId.ToString(),
                 runtimeAssemblySha256=ExtraFileHash07(typeof(GameApp).Assembly.Location),sourceManifestSha256=ExtraHash07(Encoding.UTF8.GetBytes(manifest)),buildIdentity=Resources.Load<TextAsset>("BuildIdentity")?.text};
-            ExtraWrite07();int wanted=100;string configured=Environment.GetEnvironmentVariable("DICE_ART07_EXTRA_FONT_PERCENT");
-            if(!string.IsNullOrEmpty(configured))Assert.That(int.TryParse(configured,out wanted)&&new[]{100,125,150}.Contains(wanted),Is.True,"Explicit font request must be 100, 125 or 150.");
+            ExtraWrite07();
             yield return ExtraPress07("MenuSettings");yield return ExtraPress07("SettingsTab2");
-            for(int i=0;i<3&&Mathf.RoundToInt(UiKit.FontScale*100)!=wanted;i++)yield return ExtraPress07("TextScale");
-            Assert.That(Mathf.RoundToInt(UiKit.FontScale*100),Is.EqualTo(wanted));yield return ExtraPress07("SettingsDone");
+            yield return ExtraPress07("SettingsDone");
         }
         private IEnumerator ExtraIdle07(bool pendingAllowed=false)
         {
@@ -143,7 +141,7 @@ namespace DiceCraft.Tests
         {
             yield return ExtraIdle07(pendingAllowed);ExtraAssertSourceFreeze07();string state=ExtraStateHash07(),save=ExtraFileHash07(app.SaveLocation),pending=ExtraFileHash07(app.SaveLocation+".tmp");
             yield return new WaitForEndOfFrame();var row=new ExtraScreen07{id=id,screen=screen,scope=scope,png=extra07.screens.Count.ToString("D3")+"-"+id+".png",stateHashBefore=state,saveShaBefore=save,pendingShaBefore=pending,
-                phase=app.Session.State?.phase??"MainMenu",savePath=app.SaveLocation,mode=Screen.fullScreenMode.ToString(),width=Screen.width,height=Screen.height,frame=Time.frameCount,fontScale=UiKit.FontScale,canvasScale=app.canvas.scaleFactor,
+                phase=app.Session.State?.phase??"MainMenu",savePath=app.SaveLocation,mode=Screen.fullScreenMode.ToString(),width=Screen.width,height=Screen.height,frame=Time.frameCount,fontScale=1f,canvasScale=app.canvas.scaleFactor,
                 sequence=app.Session.ActionSequence,gold=app.Session.State?.gold??0,pendingSave=app.Session.HasPendingSave,controls=ExtraControls07()};
             Texture2D image=null;
             try

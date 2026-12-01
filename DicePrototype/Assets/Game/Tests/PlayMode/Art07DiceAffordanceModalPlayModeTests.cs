@@ -15,7 +15,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART07_DICE_SettingsRebuildAllCloseRoutesRestoreOnlyLegalGrips()
         {
-            foreach(int font in new[]{100,150})
+            foreach(int font in new[]{100})
             {
                 yield return DiceLabelBegin07(font);DiceLabelApply07(10,true);
                 var ids=app.Session.State.dice;
@@ -30,13 +30,13 @@ namespace DiceCraft.Tests
                     yield return LegacyVisibleClick07(Button("Settings"));
                     yield return LegacyVisibleClick07(Button("SettingsTab2"));
                     // Both real settings callbacks rebuild the background while the modal is active.
-                    Click("TextScale");Click("ColorAssist");
+                    Assert.That(HasActive("TextScale"), Is.False);Click("ColorAssist");
                     Assert.That(AffordanceGrips07(),Is.Empty,"The modal redraw must be the same entry path as the observed defect.");
                     if(close=="Escape")yield return GripDebugRealEscape07();
                     else yield return LegacyVisibleClick07(Button(close));
                     yield return new WaitForSecondsRealtime(.25f);Canvas.ForceUpdateCanvases();
                     Assert.That(HasActive("Dialog"),Is.False);
-                    string capture="settings-close-"+close+"-initial-font"+font+"-actual"+PlayerPrefs.GetInt("art07.textScale");
+                    string capture="settings-close-"+close+"-initial-font"+font;
                     yield return CaptureAffordance07(capture);
                     var grips=AffordanceGrips07();Assert.That(grips.Length,Is.EqualTo(8),close+" must restore handles after the modal-only redraw.");
                     Texture2D shot=new Texture2D(2,2,TextureFormat.RGBA32,false);

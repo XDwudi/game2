@@ -202,12 +202,12 @@ namespace DiceCraft.Tests
             // changes the reward hint any more; the boss cases use B02 徒手 (破咒符 stays usable under it) and B12 过路费,
             // which no longer takes gold on entry.
             yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C133" }, false, 100);
-            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C95", "C133", "C01" }, false, 150);
-            yield return CheckRewardHint11(5000, 0, "", false, new[] { "C95", "C133" }, false, 150);
-            yield return CheckRewardHint11(5000, 1, "", true, new[] { "C133" }, false, 150);
+            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C95", "C133", "C01" }, false, 100);
+            yield return CheckRewardHint11(5000, 0, "", false, new[] { "C95", "C133" }, false, 100);
+            yield return CheckRewardHint11(5000, 1, "", true, new[] { "C133" }, false, 100);
             yield return CheckRewardHint11(5006, 5, "B12", false, new[] { "C133" }, false, 100);
-            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C95" }, true, 150);
-            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C131" }, false, 150);
+            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C95" }, true, 100);
+            yield return CheckRewardHint11(5000, 2, "B02", false, new[] { "C131" }, false, 100);
         }
 
         private IEnumerator CheckRewardHint11(uint seed, int index, string modifier, bool risk, string[] cards, bool dispel, int font)
@@ -233,7 +233,7 @@ namespace DiceCraft.Tests
             AllRedFours10(s);Equip09(s,cards);s.gold=40;
             string item=dispel?BoundaryItem(s,"I08"):null;
             new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(s);
-            PlayerPrefs.SetInt("art07.textScale",font);PlayerPrefs.SetInt("art07.instant",1);
+            PlayerPrefs.SetInt("art07.instant",1);
             yield return LoadBootstrap();Click("ContinueRun");
             Assert.That(app.Session.State.isDebug,Is.False,context);
             if(risk)Click("Risk");

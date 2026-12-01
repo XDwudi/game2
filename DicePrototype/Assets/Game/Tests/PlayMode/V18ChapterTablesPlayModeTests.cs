@@ -57,9 +57,9 @@ namespace DiceCraft.Tests
                             if (representative)
                             {
                                 string state = StateJson();
-                                foreach (int size in new[]{100,150})
+                                foreach (int size in new[]{100})
                                 {
-                                    W11TextScale(size);
+                                    RefreshLayout11();
                                     yield return W11Settle();
                                     Assert.That(LabelByName18("Chapter").GetParsedText(), Does.Contain("第 " + chapter + " 章"));
                                     Assert.That(LabelByName18("StageLabel11").GetParsedText(), Is.EqualTo("第 " + (st.stageIndex+1) + " 关"));

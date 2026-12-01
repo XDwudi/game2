@@ -30,7 +30,7 @@ namespace DiceCraft.Tests
         /// <summary>
         /// E1 (SHOP_LAYOUT 12.4): with the 60-unit price button, every card of the configuration keeps its short text
         /// complete (TX-03) on a Shop-size card of <see cref="GameApp.ShopCardHeight14"/>, with the plain price button and
-        /// with the longest reason (卡牌已满 10 张), in both themes at 100 % and 150 %. The report gives, per theme and text
+        /// with the longest reason (卡牌已满 10 张), in both themes at 100 %. The report gives, per theme and text
         /// size, the shortest height that would still keep every short text complete, the smallest picture at the chosen
         /// height and, at 100 %, any card whose name had to shrink (it never may there, CARD_TEMPLATE 9 row 11).
         /// </summary>
@@ -50,16 +50,16 @@ namespace DiceCraft.Tests
                 foreach(string theme in new[]{"default","swiss","sancai","comic","deco","glass"})
                 {
                     app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));
-                    foreach(int percent in new[]{100,150})
+                    foreach(int percent in new[]{100})
                     {
-                        W11TextScale(percent);yield return null;
+                        RefreshLayout11();yield return null;
                         float height=app.ShopCardHeight14,needed=0,smallestArt=float.MaxValue;string neededBy="",smallestBy="";int below72=0,cards=0;
                         foreach(string id in ids)foreach(string reason in new[]{null,longest})
                         {
                             cards++;string at=theme+" "+percent+"% "+id+" "+(reason??"购买");
                             var fit=app.MeasureShopCard14(id,reason,height);
                             if(!fit.complete)failures.Add(at+": short text ends at "+fit.textBottom.ToString("0.#",CultureInfo.InvariantCulture)+", price button starts at "+fit.priceTop.ToString("0.#",CultureInfo.InvariantCulture)+" on a card "+height+" high");
-                            if(percent==100&&fit.namePx<22*UiKit.FontScale-.01f)failures.Add(at+": the name shrank to "+fit.namePx+" at 100 %");
+                            if(percent==100&&fit.namePx<22-.01f)failures.Add(at+": the name shrank to "+fit.namePx+" at 100 %");
                             if(fit.art<smallestArt){smallestArt=fit.art;smallestBy=id+" "+(reason??"购买");}
                             if(fit.art<72-.01f)below72++;
                             // The shortest height that still keeps this short text complete (2-unit resolution).
@@ -73,12 +73,12 @@ namespace DiceCraft.Tests
                         report.Add(theme+" text "+percent+"%: card 220x"+height+", "+cards+" cards; shortest height keeping every short text complete "+needed+" ("+neededBy+"); smallest picture "+smallestArt.ToString("0.#",CultureInfo.InvariantCulture)+" ("+smallestBy+"); pictures under 72: "+below72);
                         yield return null;
                     }
-                    W11TextScale(100);
+                    RefreshLayout11();
                 }
             }
             finally
             {
-                app.HideCardGallery13();W11TextScale(100);GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
+                app.HideCardGallery13();RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
                 File.WriteAllLines(Path.Combine(W14Output,"e1-shop-card-heights.txt"),report.Concat(new[]{"","PROBLEMS "+failures.Count}).Concat(failures));
@@ -158,9 +158,8 @@ namespace DiceCraft.Tests
         /// button (下一关) and no price button in that colour. SH-06: every button and die at least 40 px at 720p (60 units).</summary>
         private void W14CheckLayout(string scope,List<string> failures)
         {
-            Canvas.ForceUpdateCanvases();var main=W14Main;bool large=UiKit.FontScale>1.01f;
-            Rect screen=new Rect(0,0,1920,1080);
-            foreach(var pair in W14Expected(large))
+            Canvas.ForceUpdateCanvases();var main=W14Main;            Rect screen=new Rect(0,0,1920,1080);
+            foreach(var pair in W14Expected(false))
             {
                 var r=main.Find(pair.Key) as RectTransform;
                 if(r==null||!r.gameObject.activeInHierarchy){failures.Add(scope+": no "+pair.Key);continue;}
@@ -169,7 +168,7 @@ namespace DiceCraft.Tests
                     failures.Add(scope+": "+pair.Key+" at "+at+" instead of "+pair.Value+" (SHOP_LAYOUT 2)");
                 if(at.xMin<-.5f||at.yMin<-.5f||at.xMax>screen.xMax+.5f||at.yMax>screen.yMax+.5f)failures.Add(scope+": "+pair.Key+" leaves the screen");
             }
-            var names=W14Expected(large).Keys.ToArray();
+            var names=W14Expected(false).Keys.ToArray();
             for(int a=0;a<names.Length;a++)for(int b=a+1;b<names.Length;b++)
             {
                 var ra=main.Find(names[a]) as RectTransform;var rb=main.Find(names[b]) as RectTransform;if(ra==null||rb==null)continue;
@@ -188,10 +187,10 @@ namespace DiceCraft.Tests
             var goods=s.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&(o.category=="hand_upgrade"||o.category=="color_upgrade"||o.category=="consumable"||o.category=="service")).ToArray();
             var products=(RectTransform)main.Find("ShopProducts");
             int shown=products.Cast<Transform>().Count(t=>t.gameObject.activeSelf&&t.name.StartsWith("Product_",StringComparison.Ordinal));
-            int expected=large?Math.Min(6,goods.Length-app.GoodsPage14*6):goods.Length;
+            int expected=goods.Length;
             if(shown!=expected)failures.Add(scope+": 升级与服务 shows "+shown+" goods, expected "+expected);
             bool paging=main.GetComponentsInChildren<RectTransform>(false).Any(r=>r.name=="ProductsNext14");
-            if(paging!=(large&&goods.Length>6))failures.Add(scope+": paging "+(paging?"shown":"missing")+" for "+goods.Length+" goods at "+(large?"150":"100")+" %");
+            if(paging!=false)failures.Add(scope+": paging "+(paging?"shown":"missing")+" for "+goods.Length+" goods at "+"100"+" %");
             foreach(Transform row in products)if(row.gameObject.activeSelf&&row.name.StartsWith("Product_",StringComparison.Ordinal)&&!Art073Inside(V06ScreenRect((RectTransform)row),V06ScreenRect(products)))failures.Add(scope+": "+row.name+" leaves 升级与服务");
             var counter=(RectTransform)main.Find("DiceCounter");
             foreach(Transform row in counter)if(row.gameObject.activeSelf&&row.name.StartsWith("Product_",StringComparison.Ordinal)&&!Art073Inside(V06ScreenRect((RectTransform)row),V06ScreenRect(counter)))failures.Add(scope+": "+row.name+" leaves 骰子与骰面");
@@ -227,7 +226,7 @@ namespace DiceCraft.Tests
             }
         }
 
-        [UnityTest] public IEnumerator PLAY_V14_SH01_SH06_ShopPageInBothThemesAtTwoTextSizes()
+        [UnityTest] public IEnumerator PLAY_V14_SH01_SH06_ShopPageInBothThemesAtStandardSize()
         {
             Assert.That(Screen.width==1920&&Screen.height==1080||Screen.width==1280&&Screen.height==720,Is.True,"Run at actual 1920x1080 or 1280x720.");
             bool hadPreview=PlayerPrefs.HasKey(ThemeRegistry.PreviewKey);int previewValue=PlayerPrefs.GetInt(ThemeRegistry.PreviewKey,0);
@@ -243,14 +242,14 @@ namespace DiceCraft.Tests
                     foreach(string theme in new[]{"default","swiss"})
                     {
                         app.ApplyTheme11(theme);
-                        foreach(int percent in new[]{100,150})
+                        foreach(int percent in new[]{100})
                         {
-                            W11TextScale(percent);yield return null;yield return null;
+                            RefreshLayout11();yield return null;yield return null;
                             string scope=(full?"full":"common")+"-"+theme+"-text"+percent;int before=failures.Count;
                             W14CheckLayout(scope,failures);W14CheckTexts(scope,failures);
                             yield return W14Shot("shop-"+scope);
                             yield return W11bContrastPass(scope,contrast,contrastFailures,W14Main);
-                            if(full&&percent==150&&HasActive("ProductsNext14"))
+                            if(full&&HasActive("ProductsNext14"))
                             {
                                 // Q3 A: the second page of 升级与服务.
                                 Click("ProductsNext14");yield return null;Assert.That(app.GoodsPage14,Is.EqualTo(1));
@@ -260,7 +259,7 @@ namespace DiceCraft.Tests
                             }
                             report.Add(scope+": "+(failures.Count-before)+" problems");
                         }
-                        W11TextScale(100);
+                        RefreshLayout11();
                     }
                     app.ApplyTheme11(GameTheme.DefaultId);
                     if(full)
@@ -276,7 +275,7 @@ namespace DiceCraft.Tests
             }
             finally
             {
-                W11TextScale(100);GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
                 File.WriteAllLines(Path.Combine(W14Output,"sh01-sh06-layout.txt"),report.Concat(new[]{"","PROBLEMS "+failures.Count}).Concat(failures));
@@ -381,8 +380,8 @@ namespace DiceCraft.Tests
                     foreach(var d in dice)Assert.That(Button("Target_"+d.dieId).interactable,Is.True,d.dieId);
                     Assert.That(FindActive<TextMeshProUGUI>("FacePickPrompt14").text.Replace("\n",""),Does.StartWith("选一颗骰子，再选要改的面"));
                     W14AssertNoIds(theme+" S1");Unchanged("S1");
-                    foreach(int percent in new[]{100,150}){W11TextScale(percent);yield return null;yield return W14Shot("pick-S1-"+theme+"-text"+percent);W14CheckTexts(theme+"-S1-"+percent,failures,"FacePick14","OwnedStrip");W14ButtonsInside("FacePick14",theme+"-S1-"+percent,failures);}
-                    W11TextScale(100);
+                    foreach(int percent in new[]{100}){RefreshLayout11();yield return null;yield return W14Shot("pick-S1-"+theme+"-text"+percent);W14CheckTexts(theme+"-S1-"+percent,failures,"FacePick14","OwnedStrip");W14ButtonsInside("FacePick14",theme+"-S1-"+percent,failures);}
+                    RefreshLayout11();
                     Click("CancelFacePick14");yield return null;Assert.That(app.FacePickStep14,Is.EqualTo("S0"));Assert.That(HasActive("FacePickVeil14"),Is.False);Unchanged("cancel at S1");
                     // S1 from the card itself, then S2; change the die; cancel.
                     Click("Product_pick-gold");yield return null;Assert.That(app.FacePickStep14,Is.EqualTo("S1"));
@@ -392,8 +391,8 @@ namespace DiceCraft.Tests
                     for(int f=1;f<=6;f++)Assert.That(Button("Face_F0"+f).interactable,Is.True,"face "+f);
                     Assert.That(FindActive<TextMeshProUGUI>("FacePickDieLabel14").text,Does.StartWith("第 1 颗 · "));
                     W14AssertNoIds(theme+" S2");Unchanged("S2");
-                    foreach(int percent in new[]{100,150}){W11TextScale(percent);yield return null;yield return W14Shot("pick-S2-"+theme+"-text"+percent);W14CheckTexts(theme+"-S2-"+percent,failures,"FacePick14","OwnedStrip");W14ButtonsInside("FacePick14",theme+"-S2-"+percent,failures);}
-                    W11TextScale(100);
+                    foreach(int percent in new[]{100}){RefreshLayout11();yield return null;yield return W14Shot("pick-S2-"+theme+"-text"+percent);W14CheckTexts(theme+"-S2-"+percent,failures,"FacePick14","OwnedStrip");W14ButtonsInside("FacePick14",theme+"-S2-"+percent,failures);}
+                    RefreshLayout11();
                     Click("ChangeDie14");yield return null;Assert.That(app.FacePickStep14,Is.EqualTo("S1"));
                     Click("Target_"+dice[1].dieId);yield return null;Assert.That(app.FacePickDie14,Is.EqualTo(dice[1].dieId));
                     Click("CancelFacePick14");yield return null;Assert.That(app.FacePickStep14,Is.EqualTo("S0"));Unchanged("cancel at S2");
@@ -409,8 +408,8 @@ namespace DiceCraft.Tests
                     Assert.That(FindActive<TextMeshProUGUI>("FacePickPrice14").text.Replace("\n",""),Is.EqualTo("价格 "+app.Config.Upgrade("U06").buyPrice+"（你有 "+PlayerNumberFormat.Gold(gold)+"）"));
                     Assert.That(Button("ConfirmPurchase").interactable,Is.True);Assert.That(W11PrimaryColoured(Button("ConfirmPurchase").targetGraphic.color),Is.False,"Second-level style.");
                     W14AssertNoIds(theme+" S3");Unchanged("S3");
-                    foreach(int percent in new[]{100,150}){W11TextScale(percent);yield return null;yield return W14Shot("pick-S3-"+theme+"-text"+percent);W14CheckTexts(theme+"-S3-"+percent,failures,"FacePick14","OwnedStrip");W14ButtonsInside("FacePick14",theme+"-S3-"+percent,failures);}
-                    W11TextScale(100);
+                    foreach(int percent in new[]{100}){RefreshLayout11();yield return null;yield return W14Shot("pick-S3-"+theme+"-text"+percent);W14CheckTexts(theme+"-S3-"+percent,failures,"FacePick14","OwnedStrip");W14ButtonsInside("FacePick14",theme+"-S3-"+percent,failures);}
+                    RefreshLayout11();
                     Click("ChangeFace14");yield return null;Assert.That(app.FacePickStep14,Is.EqualTo("S2"));
                     Click("Face_F02");yield return null;Assert.That(app.FacePickStep14,Is.EqualTo("S3"));
                     Click("CancelFacePick14");yield return null;Assert.That(app.FacePickStep14,Is.EqualTo("S0"));Unchanged("cancel at S3");
@@ -447,7 +446,7 @@ namespace DiceCraft.Tests
             }
             finally
             {
-                W11TextScale(100);GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
             }
@@ -480,7 +479,7 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>SH-08 with the longest S3 texts: a face with a texture, gold and a weight, so that U01's change and its
-        /// note on the opposite face, and U11's reason, are written out in full; both styles at 100 % and 150 %. Every text is
+        /// note on the opposite face, and U11's reason, are written out in full; both styles at 100 %. Every text is
         /// whole and clear of what is drawn after it (the buttons), and every button stays inside the panel.</summary>
         [UnityTest] public IEnumerator PLAY_V14_SH08_LongestChangeTextsFitWithEnlargedText()
         {
@@ -499,9 +498,9 @@ namespace DiceCraft.Tests
                 {
                     app.ApplyTheme11(theme);
                     foreach(string offer in new[]{"long-smooth","long-mirror"})
-                        foreach(int percent in new[]{100,150})
+                        foreach(int percent in new[]{100})
                         {
-                            W11TextScale(percent);yield return null;
+                            RefreshLayout11();yield return null;
                             Click("Buy_"+offer);Click("Target_"+die.dieId);Click("Face_F02");yield return null;
                             Assert.That(app.FacePickStep14,Is.EqualTo("S3"),offer);
                             string scope=theme+"-"+offer+"-text"+percent;
@@ -509,12 +508,12 @@ namespace DiceCraft.Tests
                             yield return W14Shot("pick-S3-long-"+scope);
                             Click("CancelFacePick14");yield return null;Assert.That(StateJson(),Is.EqualTo(state));
                         }
-                    W11TextScale(100);
+                    RefreshLayout11();
                 }
             }
             finally
             {
-                W11TextScale(100);GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
             }

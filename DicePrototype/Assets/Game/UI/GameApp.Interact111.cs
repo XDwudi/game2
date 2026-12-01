@@ -154,7 +154,7 @@ namespace DiceCraft
                 // W9a fix: at 150 % "撤回 · 钥匙串（剩 3 次）" is wider than the primary slot and ran over the button's edges; the
                 // button then grows to the right, into the free room before 结束本关, keeping its text size.
                 string unlockLabel="撤回 · "+UnlockSourceText111(view);
-                float unlockNeed=PreferredWidth11(unlockLabel,Large11?22:28)+48;
+                float unlockNeed=PreferredWidth11(unlockLabel,28)+48;
                 if(unlockNeed>l.primary.width)l.primary=new Rect(l.primary.x,l.primary.y,Mathf.Min(unlockNeed,l.end.x-16-l.primary.x),l.primary.height);
                 PrimaryButton11("UnlockDie111",unlockLabel,()=>SendUnlock111(id),true,l);
             }
@@ -201,7 +201,7 @@ namespace DiceCraft
             // V1.1.1 W9b: the tag stood over the foot of the die picture; it now sits in the slot's top band, left of the slot
             // number (the band above the die, where the "+N" tickets go while a hand scores; no hand scores while a die can be
             // taken back). The chip is as tall as its text needs (31 units at 100 %, 36 at 150 %), so it ends where the die begins.
-            float size=Body11(16),line=Line11(size),h=Mathf.Ceil(size*UiKit.FontScale*1.25f)+6,w=slot.width-40;
+            float size=Body11(16),line=Line11(size),h=Mathf.Ceil(size*1.25f)+6,w=slot.width-40;
             var tag=Surface11(main,"UnlockTargetTag111_"+dieId,slot.x+4,slot.y+36-h,w,h,"ui_chip_label",UiKit.PanelLight);
             NoWrap11(UiKit.Text(tag,"Text","可撤回",0,(h-line)*.5f,w,line,size,LabelOn11(tag,UiKit.TextColor),TextAlignmentOptions.Center));
         }
@@ -214,7 +214,7 @@ namespace DiceCraft
         {
             if(item==null||Config.Consumable(item.contentId).initialUses<=1)return;
             string count=item.usesRemaining.ToString(CultureInfo.InvariantCulture);
-            float font=Body11(16),px=font*UiKit.FontScale,w=Mathf.Max(22,Mathf.Ceil(PreferredWidth11(count,font))+10),h=Mathf.Min(size,Mathf.Ceil(px*1.05f)+4),line=Line11(font);
+            float font=Body11(16),px=font,w=Mathf.Max(22,Mathf.Ceil(PreferredWidth11(count,font))+10),h=Mathf.Min(size,Mathf.Ceil(px*1.05f)+4),line=Line11(font);
             var mark=UiKit.Frame(icon,"Uses111",size-w+outX,size-h+outY,w,h,UiKit.Background,UiKit.PanelLight);
             // The label keeps a whole line's height, centred on the box: the digit's ink sits inside the box.
             NoWrap11(UiKit.Text(mark,"Count",count,0,(h-line)*.5f,w,line,font,LabelOn11(mark,UiKit.Paper),TextAlignmentOptions.Center)).raycastTarget=false;

@@ -56,12 +56,12 @@ namespace DiceCraft
         private void DrawRunResult07()
         {
             SyncRunClock07(); SaveRunClock07();
-            bool won = ViewState.phase == "RunWon", large = Large11;
-            float top = large ? 40 : 160, height = large ? 1000 : 760;
+            bool won = ViewState.phase == "RunWon";
+            float top = 160, height = 760;
             var paper = UiKit.PaperFrame(main, "RunResult", 64, top, 1368, height, UiKit.Paper);
             Color ink = LabelOn11(paper, UiKit.Ink), muted = LabelOn11(paper, PaperMuted071);
             var title = NoWrap11(UiKit.Text(paper, "EndTitle", won ? "24 关全部通过" : "这一局结束了",
-                40, 32, 860, large ? 96 : 90, large ? 40 : 58, ink));
+                40, 32, 860, 90, 58, ink));
             title.fontStyle = FontStyles.Bold; UiKit.Role(title, TextRole.ScreenTitle);
             TextMeshProUGUI message;
             if (won)
@@ -70,14 +70,14 @@ namespace DiceCraft
                 var modifier = Config.bossModifiers.FirstOrDefault(m => m.id == ViewState.stage.modifierId && m.tier == 4)?.id
                     ?? Config.bossModifiers.First(m => m.tier == 4).id;
                 BossEmblem15(paper, "BossEmblem15", modifier, 920, 24, 176);
-                message = UiKit.Text(paper, "EndMessage", "这一桌，属于你的构筑。", 40, 128, 860, large ? 66 : 44, 26, ink);
+                message = UiKit.Text(paper, "EndMessage", "这一桌，属于你的构筑。", 40, 128, 860, 44, 26, ink);
             }
             else
             {
                 bool noDice = ViewState.failureReason == "NoDice", noPermanent = ViewState.failureReason == "NoPermanentDice";
                 string reason = noDice ? "没有骰子可用了。" : noPermanent ? "本关通过了，但没有骰子可以继续。" : "提交次数用完，没有达到本关目标。";
                 string tag = noDice ? "骰子用完" : noPermanent ? "没有骰子" : "未达标";
-                float tagH = large ? 64 : 56;
+                float tagH = 56;
                 var reasonTag = UiKit.Rect(paper, "FailureReasonTag", 40, 136, 220, tagH);
                 UiKit.Outline(reasonTag, "PrintedTag", 0, 0, 220, tagH, UiKit.Danger, 2);
                 UiKit.Text(reasonTag, "Label", tag, 4, 0, 212, tagH, 21, CueOn11(paper, UiKit.Danger), TextAlignmentOptions.Center);
@@ -85,10 +85,10 @@ namespace DiceCraft
                 // v1.1.2 (RULES_DELTA 4.6): under 独木桥 the stage score was the best single hand.
                 bool bestHand = !ViewState.stage.modifierNullified && ControllerRules.ModifierHas(Config, ViewState.stage.modifierId, "BestHandOnly");
                 message = UiKit.Text(paper, "EndMessage", reason + (bestHand ? "\n最高的一手离本关目标还差 " : "\n距离本关目标还差 ") + CompactScore(delta.ToString()) + " 分。",
-                    276, 136, 1052, large ? 118 : 96, 26, ink);
+                    276, 136, 1052, 96, 26, ink);
                 int index = ViewState.stage.stageIndex;
                 UiKit.Text(paper, "EndWhere15", $"第 {index + 1} 关 · 第 {Config.stages[index].chapter} 章 · {StageKindLabel10(index, ViewState.stage.risk)}",
-                    40, large ? 262 : 236, 1288, large ? 50 : 36, 22, muted);
+                    40, 236, 1288, 36, 22, muted);
             }
             var values = ResultStatisticRows07();
             // v1.1.1 (W7b, RULES_DELTA 13 row 4): five cells. 本局最高单手 is the run's own record (RunState), and
@@ -97,15 +97,15 @@ namespace DiceCraft
             string[] labels = {"总得分","本局最高单手","最高过关倍数","最高倍率","用时"};
             string[] shown = {values[0],values[1],values[5],values[2],values[3]};
             var groups = new RectTransform[names.Length+2];
-            float statsY = won ? 236 : large ? 336 : 300;
-            int perRow = large ? 3 : names.Length; float cellGap = large ? 16 : 12;
+            float statsY = won ? 236 : 300;
+            int perRow = names.Length; float cellGap = 12;
             for (int i = 0; i < names.Length; i++)
             {
-                float w = Mathf.Floor((1288 - (perRow-1)*cellGap) / perRow), h = large ? 139 : 112;
-                float x = 40 + (i % perRow) * (w + cellGap), y = statsY + (large ? (i / perRow) * 151 : 0);
+                float w = Mathf.Floor((1288 - (perRow-1)*cellGap) / perRow), h = 112;
+                float x = 40 + (i % perRow) * (w + cellGap), y = statsY + 0;
                 var cell = Surface11(paper, names[i], x, y, w, h, "ui_chip_formula", Color.Lerp(UiKit.Paper,UiKit.Ink,.06f));
-                UiKit.Text(cell, "Caption", labels[i], 16, 8, w-32, large ? 45 : 34, 20, LabelOn11(cell, muted));
-                var number = NoWrap11(UiKit.Text(cell, "Value", shown[i], 16, large ? 51 : 42, w-32, large ? 75 : 61, 34, LabelOn11(cell, ink), TextAlignmentOptions.MidlineLeft));
+                UiKit.Text(cell, "Caption", labels[i], 16, 8, w-32, 34, 20, LabelOn11(cell, muted));
+                var number = NoWrap11(UiKit.Text(cell, "Value", shown[i], 16, 42, w-32, 61, 34, LabelOn11(cell, ink), TextAlignmentOptions.MidlineLeft));
                 number.fontStyle = FontStyles.Bold;
                 // The number face is for numbers: not for 未记录, nor for the dash of a run that cleared no stage.
                 if (names[i] == "EndDuration" ? runClockKnown07 : names[i] != "EndClearRatio111" || shown[i].Any(char.IsDigit)) UiKit.Role(number, TextRole.BigNumber);
@@ -114,12 +114,12 @@ namespace DiceCraft
                 UiKit.FitNumberInk21(number);
                 groups[i] = cell;
             }
-            float buildY = large ? (won ? 544 : 640) : won ? 372 : 432;
+            float buildY = won ? 372 : 432;
             groups[names.Length] = ResultBuild15(paper, buildY);
-            float seedY = large ? buildY + 180 : won ? 540 : 600;
-            var seed = UiKit.Text(paper, "EndStats", values[4], 40, seedY, 1288, large ? 46 : 40, large ? 20 : 22, muted);
+            float seedY = won ? 540 : 600;
+            var seed = UiKit.Text(paper, "EndStats", values[4], 40, seedY, 1288, 40, 22, muted);
             groups[names.Length+1] = seed.rectTransform;
-            float by = large ? 906 : 648, bh = large ? 72 : 80;
+            float by = 648, bh = 80;
             Primary16(paper, "Again", "再开一局", 40, by, 360, bh, ShowNewRun07);
             SolidButton11(paper, "EndBreakdown", "查看构筑", 424, by, 300, bh, ShowControllerOrder, true, 23);
             SolidButton11(paper, "ReturnMenu", "返回主菜单", 748, by, 300, bh, ReturnMenu, true, 23);
@@ -143,7 +143,7 @@ namespace DiceCraft
 
         private RectTransform ResultBuild15(RectTransform paper, float y)
         {
-            float titleH = Large11 ? 46 : 40, tileH = Large11 ? 116 : 104;
+            float titleH = 40, tileH = 104;
             var build = UiKit.Rect(paper, "EndBuild", 40, y, 1288, titleH + tileH);
             var title = UiKit.Text(build, "Heading", "构筑", 0, 0, 1288, titleH, 22, LabelOn11(paper,UiKit.Ink));
             title.fontStyle = FontStyles.Bold; UiKit.Role(title,TextRole.SectionTitle);
@@ -167,7 +167,7 @@ namespace DiceCraft
             const int perPage=10;
             int pages = Mathf.Max(1, (count + perPage - 1) / perPage);
             resultDicePage07 = Mathf.Clamp(resultDicePage07,0,pages-1);
-            float headerH = Large11 ? 80 : 68;
+            float headerH = 68;
             var panel = Surface11(main,"ResultDice15",1464,y,424,height,"ui_section_panel",UiKit.Section(UiKit.Panel));
             var cap = Surface11(panel,"HeaderStrip",8,8,408,headerH-8,"ui_section_header",UiKit.Caption(UiKit.PanelLight));
             float titleW = pages > 1 ? 222 : 378;
@@ -206,7 +206,7 @@ namespace DiceCraft
                     .9f,false,false,null,null,null,DiceTable.FaceIndex(faceId));
             }
             if(ViewState.lastSubmission!=null) SolidButton11(panel,"PreviousSubmission","上一手明细",24,height-72,376,56,
-                ()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy,Large11?19.5f:21);
+                ()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy,21);
         }
 
     }

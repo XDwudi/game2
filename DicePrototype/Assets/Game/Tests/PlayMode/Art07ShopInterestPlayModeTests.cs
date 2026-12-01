@@ -23,13 +23,13 @@ namespace DiceCraft.Tests
             yield return ExtraCapture07(id,"S10","Actual interest hover uses current resolved C01 sources, including C41, without mutating state or save.");
             var glyph=CardGlyphCheck07(panel,text,expected,panel.rect.height);
             File.WriteAllText(Path.Combine(extra07.output,id+"-interest-glyphs.json"),JsonUtility.ToJson(glyph,true));
-            Assert.That(glyph.errors,Is.Empty);Assert.That(text.textInfo.lineCount,Is.InRange(1,2),"The interest stays complete in one or two lines at 150%.");
+            Assert.That(glyph.errors,Is.Empty);Assert.That(text.textInfo.lineCount,Is.InRange(1,2),"The interest stays complete in one or two lines at 100%.");
             Rect tip=ExtraBounds07(panel);Assert.That(tip.xMin>=0&&tip.yMin>=0&&tip.xMax<=Screen.width&&tip.yMax<=Screen.height,Is.True,"The hover stays on the screen: "+tip);
             hover.hide();Assert.That(StateJson(),Is.EqualTo(state));
         }
         [UnityTest] public IEnumerator PLAY_ART07_ShopInterestUsesLiveC01CopiesAndMatchesRealSettlement()
         {
-            yield return ExtraBegin07();yield return CardSetFont07(150);
+            yield return ExtraBegin07();yield return CardSetFont07(100);
             var fixture=ShopBoundaryFixture();fixture.controllers.Clear();fixture.shop.offers.Clear();
             var mimic=BoundaryController(fixture,"C41");fixture.controllers.Add(mimic);AddBoundaryOffer(fixture,"interest-pig","controller","C01");
             yield return ExtraLoadFixture07(fixture,"interest-shop");yield return InterestCheck07(0,"interest-before-purchase");

@@ -21,7 +21,7 @@ namespace DiceCraft.Tests
             Directory.CreateDirectory(dir);
             var report=new List<string>{IdentityHead20X()+" | Unity "+Application.unityVersion+" | "+Screen.width+"x"+Screen.height};
             var failures=new List<string>();
-            string priorTheme=app.ThemeId11;int priorScale=Mathf.RoundToInt(UiKit.FontScale*100);
+            string priorTheme=app.ThemeId11;
             bool priorClean=GameApp.CleanCapture11;
             var ids=app.Config.diceUpgrades.Select(u=>u.id).OrderBy(id=>id).Concat(new[]{"O04"}).ToArray();
             // p1.1.3 (RULES_DELTA 5; TEST_CHANGES T-UI-18): U07 is retired, U01-U06 and U08-U11 remain.
@@ -41,9 +41,9 @@ namespace DiceCraft.Tests
                     if(id=="U06")die.faces.Single(f=>f.faceId=="F04").isGold=true;
                     yield return W14Load(fixture);app.ApplyTheme11(GameTheme.DefaultId);
                     string state=StateJson();var disk=File.ReadAllBytes(app.SaveLocation);
-                    foreach(int percent in new[]{100,150})
+                    foreach(int percent in new[]{100})
                     {
-                        W11TextScale(percent);
+                        RefreshLayout11();
                         Click("Buy_wrap-"+id);
                         yield return Page("S1");
                         Click("Target_"+die.dieId);
@@ -68,7 +68,7 @@ namespace DiceCraft.Tests
                             string scope=id+"-"+percent+"-"+step+variant;
                             Assert.That(app.FacePickStep14,Is.EqualTo(step),scope);
                             Assert.That(app.ThemeId11,Is.EqualTo(GameTheme.DefaultId));
-                            Assert.That(UiKit.FontScale,Is.EqualTo(percent/100f).Within(.001f));
+
                             var panel=FindActive<RectTransform>("FacePick14");
                             var order=app.canvas.GetComponentsInChildren<UnityEngine.UI.Graphic>(false);
                             var panelRect=V06ScreenRect(panel);
@@ -127,7 +127,7 @@ namespace DiceCraft.Tests
             }
             finally
             {
-                W11TextScale(priorScale);app.ApplyTheme11(priorTheme);GameApp.CleanCapture11=priorClean;
+                RefreshLayout11();app.ApplyTheme11(priorTheme);GameApp.CleanCapture11=priorClean;
                 File.WriteAllLines(Path.Combine(dir,"measurements.txt"),report.Concat(failures.Select(s=>"FAIL "+s)));
             }
             // p1.1.3: nine per-face upgrades x S1-S3 + two whole-die goods x S1, S3 = 31 states and one illegal target, at each
@@ -164,9 +164,9 @@ namespace DiceCraft.Tests
                 {
                     app.ApplyTheme11(theme.Id);
                     int controllerLabels = 0;
-                    foreach (int percent in new[] { 100, 150 })
+                    foreach (int percent in new[] {100})
                     {
-                        W11TextScale(percent);
+                        RefreshLayout11();
                         for (int page = 0; page < GameApp.CardGalleryPages13; page++)
                         {
                             var gallery = app.ShowCardGallery13(page);
@@ -207,7 +207,7 @@ namespace DiceCraft.Tests
             finally
             {
                 app.HideCardGallery13();
-                W11TextScale(100);
+                RefreshLayout11();
                 app.ApplyTheme11(previous);
             }
             Assert.That(checkedStyles.Count, Is.EqualTo(6));

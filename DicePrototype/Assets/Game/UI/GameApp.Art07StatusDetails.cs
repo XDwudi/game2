@@ -42,15 +42,15 @@ namespace DiceCraft
         private bool DrawRecoveredScore07(RectTransform panel,float width,float height)
         {
             if(!RecoveredPresentationResultVisible07)return false;
-            var record=ViewState.lastSubmission;bool compact=Compact07,thin=height<110;
-            UiKit.Text(panel,"RecoveredCaption07","已恢复上一手结果",20,12,width-680,42,compact?18:24,UiKit.Paper);
+            var record=ViewState.lastSubmission;bool thin=height<110;
+            UiKit.Text(panel,"RecoveredCaption07","已恢复上一手结果",20,12,width-680,42,24,UiKit.Paper);
             var well=ScoreWell072(panel);
-            var score=UiKit.Text(panel,"RecoveredScore07",CompactScore(record.breakdown.score),width-660,10,630,68,compact?28:48,UiKit.Gold,TextAlignmentOptions.MidlineRight);
+            var score=UiKit.Text(panel,"RecoveredScore07",CompactScore(record.breakdown.score),width-660,10,630,68,48,UiKit.Gold,TextAlignmentOptions.MidlineRight);
             if(art07NumberFont!=null)score.font=art07NumberFont;
-            FitScoreWell072(well,score,width,compact?34:44,compact?24:36);
-            score.rectTransform.pivot=new Vector2(1,.5f);score.rectTransform.anchoredPosition=new Vector2(width-30,compact?-34:-44);
-            UiKit.Text(panel,"RecoveredState07","结果已保存 · 本手尚未投掷",20,thin?58:compact?65:82,width-(thin?1180:290),thin?40:compact?48:64,thin?20:compact?17:21,UiKit.Muted);
-            TrimRailButton072(UiKit.FlatButton(panel,"RecoveredDetails07","只读收据",width-(thin?910:250),thin?44:compact?58:84,230,60,()=>ShowBreakdown(record.snapshot,record.breakdown)),thin);
+            FitScoreWell072(well,score,width,44,36);
+            score.rectTransform.pivot=new Vector2(1,.5f);score.rectTransform.anchoredPosition=new Vector2(width-30,-44);
+            UiKit.Text(panel,"RecoveredState07","结果已保存 · 本手尚未投掷",20,thin?58:82,width-(thin?1180:290),thin?40:64,thin?20:21,UiKit.Muted);
+            TrimRailButton072(UiKit.FlatButton(panel,"RecoveredDetails07","只读收据",width-(thin?910:250),thin?44:84,230,60,()=>ShowBreakdown(record.snapshot,record.breakdown)),thin);
             return true;
         }
     }

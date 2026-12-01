@@ -166,9 +166,9 @@ namespace DiceCraft
         /// caps the starting size when the caller needs the line smaller; the label is as tall as its line (Line11).</summary>
         private static TextMeshProUGUI FitLine13(Transform parent,string name,string text,float x,float y,float w,float size,Color color,TextAlignmentOptions align,bool bold,float maxPx=0,TextRole role=TextRole.None)
         {
-            float px=size*UiKit.FontScale;if(maxPx>0)px=Mathf.Min(px,Mathf.Max(19.5f,maxPx));
+            float px=size;if(maxPx>0)px=Mathf.Min(px,Mathf.Max(19.5f,maxPx));
             float min=Mathf.Min(px,19.5f);
-            var label=NoWrap11(UiKit.Text(parent,name,text,x,y,w,Mathf.Ceil(px*1.46f)+2,px/UiKit.FontScale,color,align));
+            var label=NoWrap11(UiKit.Text(parent,name,text,x,y,w,Mathf.Ceil(px*1.46f)+2,px,color,align));
             if(bold)label.fontStyle=FontStyles.Bold;
             UiKit.Role(label,role);
             for(;;)
@@ -215,10 +215,10 @@ namespace DiceCraft
             var image=chip.GetComponent<Image>();var frame=FrameInsets11(image);
             var text=NoWrap11(UiKit.Text(parent,"State",card.value,preferredX,y,40,30,size,Color.white,TextAlignmentOptions.Center));
             text.fontStyle=FontStyles.Bold;
-            float floor=19.5f/UiKit.FontScale,at=Mathf.Max(size,floor),pad=frame.x+frame.z+12;
-            float Width(float s){text.fontSize=s*UiKit.FontScale;return Mathf.Ceil(text.GetPreferredValues(card.value,0,0).x)+2;}
+            float floor=19.5f,at=Mathf.Max(size,floor),pad=frame.x+frame.z+12;
+            float Width(float s){text.fontSize=s;return Mathf.Ceil(text.GetPreferredValues(card.value,0,0).x)+2;}
             while(at>floor&&Width(at)+pad>maxX-fitMinX)at=Mathf.Max(floor,at-.5f);
-            float w=Width(at)+pad,h=Mathf.Ceil(at*UiKit.FontScale*1.25f)+10;
+            float w=Width(at)+pad,h=Mathf.Ceil(at*1.25f)+10;
             float x=Mathf.Max(minX,Mathf.Min(preferredX,maxX-w));
             chip.anchoredPosition=new Vector2(x,-y);chip.sizeDelta=new Vector2(w,h);
             var box=ChipText11(chip);
@@ -237,7 +237,7 @@ namespace DiceCraft
         {
             if(ordinal<=0)return;
             var disc=UiKit.Box(parent,"OrdinalDisc11",x,y,size,size,UiKit.Ink).GetComponent<Image>();disc.sprite=UiKit.Template("ui_pip_dot");disc.raycastTarget=false;
-            NoWrap11(UiKit.Text(parent,"Ordinal",ordinal.ToString(),x,y,size,size,Mathf.Min(14,size*.6f/Mathf.Max(1,UiKit.FontScale)),LabelOn11(disc),TextAlignmentOptions.Center));
+            NoWrap11(UiKit.Text(parent,"Ordinal",ordinal.ToString(),x,y,size,size,Mathf.Min(14,size*.6f),LabelOn11(disc),TextAlignmentOptions.Center));
         }
 
         /// <summary>
@@ -282,7 +282,7 @@ namespace DiceCraft
             if(!goods)RarityGem13(t,rarity,tint,w*.5f,gemY,gem);
             float top=goods?content.y:Mathf.Max(content.y,gemY+gem*.5f+2);
             // Table: the ordinal disc in the top-left corner (CARD_TEMPLATE §2).
-            float disc=size==CardSize13.Table&&card.ordinal>0?Mathf.Ceil(Mathf.Max(22,14*UiKit.FontScale*1.5f)):0;
+            float disc=size==CardSize13.Table&&card.ordinal>0?Mathf.Ceil(Mathf.Max(22,14*1.5f)):0;
             if(disc>0)OrdinalDisc13(t,card.ordinal,content.x,content.y,disc);
             float badge=h>200?32:28;bool enchanted=Enchanted13(card);
             // Price button (Shop) at the foot: reserved first.
@@ -313,7 +313,7 @@ namespace DiceCraft
                 {
                     var nameLabel=FitLine13(t,"Name",title,content.x+insetL,y,content.width-insetL-insetR,22,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.Center,true,namePx,TextRole.CardName);
                     artTop=y+nameLabel.rectTransform.rect.height+2;
-                    float font=20*UiKit.FontScale;
+                    float font=20;
                     for(int step=0;step<60;step++)
                     {
                         body.fontSize=font;
@@ -423,7 +423,7 @@ namespace DiceCraft
                 ty+=label.rectTransform.rect.height;
             }
             else if(goods){var drawn=t.Find("Category13");if(drawn!=null)drawn.gameObject.SetActive(false);}
-            float disc=card.ordinal>0?Mathf.Ceil(Mathf.Max(20,14*UiKit.FontScale*1.4f)):0,nameX=tx+(disc>0?disc+6:0);
+            float disc=card.ordinal>0?Mathf.Ceil(Mathf.Max(20,14*1.4f)):0,nameX=tx+(disc>0?disc+6:0);
             var nameLabel=FitLine13(t,"Name",title,nameX,ty,Mathf.Max(20,right-nameX),20,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.MidlineLeft,true,priced?22:0);
             if(!FitsLine13(nameLabel)&&right<limit)
             {
@@ -449,7 +449,7 @@ namespace DiceCraft
                 float below=Mathf.Max(textTop,blockArea.yMax+gem*.5f+4),room=Mathf.Max(1,content.yMax-below);
                 var body=UiKit.Text(t,"ShortText11",text,content.x,below,content.width,room,20,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.TopLeft);
                 body.lineSpacing=-14;body.enableAutoSizing=false;
-                int low=390,high=Mathf.Max(low,Mathf.RoundToInt(20*UiKit.FontScale*20));
+                int low=390,high=Mathf.Max(low,Mathf.RoundToInt(20*20));
                 int best=-1;string bestText=null;
                 while(low<=high)
                 {
@@ -554,23 +554,23 @@ namespace DiceCraft
         private float PriceRowWidth13(CardFace13 card,float font)=>Coin13+CoinGap13+PreferredWidth11(PriceText073(card.price),22)+4+WordGap13+PreferredWidth11(PriceWord13(card),font);
         /// <summary>One row when coin, price and word fit (the word stepping down to the 19.5-unit floor); otherwise two rows:
         /// coin and price, then the word.</summary>
-        private bool PriceTwoRows13(CardFace13 card,float width)=>PriceRowWidth13(card,19.5f/UiKit.FontScale)>width-16;
-        private float PriceRowHeight13=>Mathf.Max(Coin13,Mathf.Ceil(22*UiKit.FontScale*1.3f))+4;
+        private bool PriceTwoRows13(CardFace13 card,float width)=>PriceRowWidth13(card,19.5f)>width-16;
+        private float PriceRowHeight13=>Mathf.Max(Coin13,Mathf.Ceil(22*1.3f))+4;
         /// <summary>V1.1 W14 (SHOP_LAYOUT 12.4, E1): a price button is at least 60 units high, drawn and hit alike, the play
         /// screen's rule (40 px at 720p).</summary>
         public const float PriceButtonMin14=60;
         private float PriceButtonHeight13(CardFace13 card,float width)
         {
             if(card.claim)return PriceButtonMin14;
-            if(!PriceTwoRows13(card,width))return Mathf.Max(PriceButtonMin14,Mathf.Ceil(20*UiKit.FontScale*1.46f)+12);
-            return Mathf.Max(PriceButtonMin14,PriceRowHeight13+Mathf.Ceil(PriceReasonFont13(card,width)*UiKit.FontScale*1.4f)+2+PriceFrame13);
+            if(!PriceTwoRows13(card,width))return Mathf.Max(PriceButtonMin14,Mathf.Ceil(20*1.46f)+12);
+            return Mathf.Max(PriceButtonMin14,PriceRowHeight13+Mathf.Ceil(PriceReasonFont13(card,width)*1.4f)+2+PriceFrame13);
         }
         /// <summary>The reason row of a two-row price button; in a goods row (W14 E2, a set <c>priceWidth</c>) it is set at the
         /// 19.5-unit body size, so the button is never taller than its row allows (93 units at 150 % text).</summary>
         private float PriceReasonFont13(CardFace13 card,float width)
         {
             float font=FitWord13(PriceWord13(card),width-16);
-            return card.priceWidth>0?Mathf.Min(font,19.5f/UiKit.FontScale):font;
+            return card.priceWidth>0?Mathf.Min(font,19.5f):font;
         }
         /// <summary>
         /// The price is the button (CARD_TEMPLATE §5): coin and price in Gold, then "购买"; when the good cannot be bought
@@ -594,7 +594,7 @@ namespace DiceCraft
             bool twoRows=PriceTwoRows13(card,w);
             float wordFont=20;
             if(twoRows)wordFont=PriceReasonFont13(card,w);
-            else while(wordFont*UiKit.FontScale>19.5f&&PriceRowWidth13(card,wordFont)>w-16)wordFont=Mathf.Max(19.5f/UiKit.FontScale,wordFont-.5f);
+            else while(wordFont>19.5f&&PriceRowWidth13(card,wordFont)>w-16)wordFont=Mathf.Max(19.5f,wordFont-.5f);
             float priceW=PreferredWidth11(price,22)+4,wordW=PreferredWidth11(word,wordFont);
             // A button that cannot be used keeps its reason readable (Muted where it reaches 4.5:1 on the face, else the
             // readable pick) although WCAG exempts inactive controls: the reason is the information.
@@ -613,7 +613,7 @@ namespace DiceCraft
                 return;
             }
             // Two rows inside the face's drawn frame: coin and price, then the reason.
-            var frame=FrameInsets11(face);float priceRow=PriceRowHeight13,wordRow=Mathf.Ceil(wordFont*UiKit.FontScale*1.4f)+2;
+            var frame=FrameInsets11(face);float priceRow=PriceRowHeight13,wordRow=Mathf.Ceil(wordFont*1.4f)+2;
             float top=frame.w+Mathf.Max(0,(h-frame.w-frame.y)-(priceRow+wordRow))*.5f,left=(w-(Coin13+CoinGap13+priceW))*.5f;
             Coin(left,top+(priceRow-Coin13)*.5f);
             NoWrap11(UiKit.Text(root,"Price",price,left+Coin13+CoinGap13,top,priceW,priceRow,22,priceColor,TextAlignmentOptions.MidlineLeft)).fontStyle=FontStyles.Bold;
@@ -621,7 +621,7 @@ namespace DiceCraft
         }
         private static float FitWord13(string word,float width)
         {
-            float font=20;while(font*UiKit.FontScale>19.5f&&PreferredWidth11(word,font)>width)font=Mathf.Max(19.5f/UiKit.FontScale,font-.5f);
+            float font=20;while(font>19.5f&&PreferredWidth11(word,font)>width)font=Mathf.Max(19.5f,font-.5f);
             return font;
         }
     }

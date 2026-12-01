@@ -26,25 +26,19 @@ namespace DiceCraft
         {
             get
             {
-                bool c=Large11;float info=c?360:300;
+float info=300;
                 return new Layout11
                 {
                     top=new Rect(16,12,1888,72),cards=new Rect(32,96,1448,244),stage=StageCardArea11,
                     tray=new Rect(32,352,1448,376),dice=new Rect(52,374,1408,276),chips=new Rect(52,660,1408,60),
                     resources=new Rect(1496,352,392,376),submit=new Rect(32,740,1448,202),
                     info=new Rect(32,740,info,202),rail=new Rect(32+info+12,740,1448-info-12,202),settle=new Rect(1496,740,392,202),
-                    hint=c?new Rect(32,958,600,88):new Rect(32,958,512,88),
-                    secondary=c?new Rect(644,966,240,72):new Rect(560,966,264,72),
-                    primary=c?new Rect(896,962,380,80):new Rect(840,962,400,80),end=new Rect(1496,962,392,80)
+                    hint=new Rect(32,958,512,88),
+                    secondary=new Rect(560,966,264,72),
+                    primary=new Rect(840,962,400,80),end=new Rect(1496,962,392,80)
                 };
             }
         }
-        /// <summary>
-        /// Enlarged text (125% or 150%). The play screen is laid out in design units, so the 1280x720 compact mode and the
-        /// same text size at 1920x1080 need the same room: every text-driven choice here follows the text size, not the
-        /// screen (PLAY_LAYOUT preamble: the compact parameters at 125/150%).
-        /// </summary>
-        private bool Large11=>UiKit.FontScale>1.01f;
         private bool PlayPhase11=>ViewState!=null&&(ViewState.phase=="HandReady"||ViewState.phase=="Selecting");
         // The top bar frames the stage select, the play screen and the stage settlement: when the last hand of a stage hands
         // over to the settlement, the score frame stays where the player was reading it.
@@ -111,7 +105,7 @@ namespace DiceCraft
         private static TextMeshProUGUI TabLabel11(RectTransform tab,string name,string text,float font,Color color,float padX=0)
         {
             var frame=FrameInsets11(tab.GetComponent<Image>());var size=tab.sizeDelta;
-            tab.sizeDelta=new Vector2(size.x,Mathf.Max(size.y,Mathf.Ceil(font*UiKit.FontScale+frame.y+frame.w+4)));
+            tab.sizeDelta=new Vector2(size.x,Mathf.Max(size.y,Mathf.Ceil(font+frame.y+frame.w+4)));
             var box=ChipText11(tab);
             return NoWrap11(UiKit.Text(tab,name,text,box.x+padX,box.y,Mathf.Max(1,box.width-2*padX),box.height,font,color,TextAlignmentOptions.Center));
         }
@@ -123,18 +117,18 @@ namespace DiceCraft
         private RectTransform topScoreFrame11;
         private void TopBar11()
         {
-            var s=ViewState;var l=L11;bool c=Large11,play=PlayPhase11||s.phase=="StageSettlement";
+            var s=ViewState;var l=L11;bool play=PlayPhase11||s.phase=="StageSettlement";
             // "Stats07" keeps the name of the old status column it replaces: the qualified stamp, the cold-load badge and
             // the settlement backdrop already address the run status HUD by this name.
             var bar=Surface11(main,"Stats07",l.top.x,l.top.y,l.top.width,l.top.height,"ui_topbar",UiKit.Panel);
             float right=l.top.xMax-8,pauseX=right-108,handX=pauseX-12-108;bool debug=DebugUnlocked&&IsDebugWorkspace&&!CleanCapture11;
             float clusterLeft=debug?handX-12-148:handX;
-            float goldW=c?232:176,goldX=clusterLeft-16-goldW;
+            float goldW=176,goldX=clusterLeft-16-goldW;
             int n=s.stage.stageIndex+1;
             // Stage tag: number on a chip tinted by stage kind.
-            float tagW=c?176:160;
+            float tagW=160;
             var tag=Surface11(bar,"StageTag11",8,8,tagW,56,"ui_chip_formula",StageTint11);
-            var stage=NoWrap11(UiKit.Text(tag,"StageLabel11",$"第 {n} 关",0,2,tagW,48,c?24:28,UiKit.TextColor,TextAlignmentOptions.Center));
+            var stage=NoWrap11(UiKit.Text(tag,"StageLabel11",$"第 {n} 关",0,2,tagW,48,28,UiKit.TextColor,TextAlignmentOptions.Center));
             stage.fontStyle=FontStyles.Bold;UiKit.Role(stage,TextRole.StageNumber);stage.color=LabelOn11(tag);
             // Eight chapter points and, under them, the chapter caption with the stage kind. The caption's glyphs end above the
             // bar's drawn bottom frame (read from the bar's art: the default bar has an inner line 15 units up), and the points
@@ -142,7 +136,7 @@ namespace DiceCraft
             float dotsX=8+tagW+20;int chapters=Mathf.Max(1,Config.stages.Length/3),chapter=s.stage.stageIndex/3;
             string kindWord=StageKindLabel10(s.stage.stageIndex,StageRisk11);
             string kindColored=BossActive11||PressureActive11?"<color="+Hex11(CueOn11(bar,Color.Lerp(StageTint11,UiKit.TextColor,.25f)))+">"+kindWord+"</color>":kindWord;
-            var caption=NoWrap11(UiKit.Text(bar,"Chapter",$"第 {chapter+1} 章 · "+kindColored,dotsX,36,chapters*24+40,32,Body11(c?17:20),LabelOn11(bar,UiKit.Muted)));
+            var caption=NoWrap11(UiKit.Text(bar,"Chapter",$"第 {chapter+1} 章 · "+kindColored,dotsX,36,chapters*24+40,32,Body11(20),LabelOn11(bar,UiKit.Muted)));
             caption.richText=true;caption.ForceMeshUpdate();
             var frameInsets=FrameInsets11(bar.GetComponent<Image>());
             float glyphTop=-caption.textBounds.max.y,glyphBottom=-caption.textBounds.min.y;
@@ -163,11 +157,11 @@ namespace DiceCraft
             // Practice and the debug workspace keep their own label; an ordinary run leaves it empty.
             string edition=IsPracticeRun11?"练习模式":IsDebugWorkspace&&!CleanCapture11?"调试对局":"";
             float captionW=caption.GetPreferredValues(caption.text).x;
-            NoWrap11(UiKit.Text(bar,"Edition",edition,dotsX+captionW+12,captionTop,140,32,c?17:20,LabelOn11(bar,IsDebugWorkspace?UiKit.Violet:UiKit.Gold)));
+            NoWrap11(UiKit.Text(bar,"Edition",edition,dotsX+captionW+12,captionTop,140,32,20,LabelOn11(bar,IsDebugWorkspace?UiKit.Violet:UiKit.Gold)));
             // The score frame starts after the caption line (and its practice / debug label), so the two never touch.
-            float editionW=edition.Length>0?PreferredWidth11(edition,c?17:20)+12:0;
+            float editionW=edition.Length>0?PreferredWidth11(edition,20)+12:0;
             float frameX=Mathf.Max(dotsX+chapters*24+56,dotsX+captionW+editionW+20),frameRight=goldX-l.top.x-16-(play?284:0);
-            if(play)DrawTopScore11(bar,frameX,Mathf.Min(c?640:560,frameRight-frameX),c);
+            if(play)DrawTopScore11(bar,frameX,Mathf.Min(560,frameRight-frameX));
             else
             {
                 // Stage select: the stage has not started, its target is chosen on the cards below.
@@ -175,19 +169,19 @@ namespace DiceCraft
             }
             // Gold.
             var coin=UiKit.Box(bar,"MoneyIcon11",goldX-l.top.x+6,18,36,36,Color.white).GetComponent<Image>();coin.sprite=UiKit.Template("ui_icon_coin");coin.preserveAspect=true;coin.gameObject.SetActive(coin.sprite!=null);
-            var money=NoWrap11(UiKit.Text(bar,"Money",PlayerNumberFormat.Gold(s.gold),goldX-l.top.x+48,6,goldW-48-(c?52:44),60,c?30:34,LabelOn11(bar,UiKit.Gold),TextAlignmentOptions.MidlineRight));
+            var money=NoWrap11(UiKit.Text(bar,"Money",PlayerNumberFormat.Gold(s.gold),goldX-l.top.x+48,6,goldW-48-44,60,34,LabelOn11(bar,UiKit.Gold),TextAlignmentOptions.MidlineRight));
             money.fontStyle=FontStyles.Bold;
-            NoWrap11(UiKit.Text(bar,"MoneyLabel11","金币",goldX-l.top.x+goldW-(c?50:42),6,c?50:42,60,Body11(c?17:20),LabelOn11(bar,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
+            NoWrap11(UiKit.Text(bar,"MoneyLabel11","金币",goldX-l.top.x+goldW-42,6,42,60,Body11(20),LabelOn11(bar,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
             if(IsDebugWorkspace&&!CleanCapture11)UiKit.Box(main,"DebugMark",0,0,1920,6,UiKit.Violet);
         }
         /// <summary>Score frame of the top bar: stage score / target and the progress bar. The stamp slot sits to its right.</summary>
-        private void DrawTopScore11(RectTransform bar,float x,float w,bool c)
+        private void DrawTopScore11(RectTransform bar,float x,float w)
         {
             var s=ViewState;
             var frame=UiKit.Inset(bar,"StageScoreFrame",x,6,w,60);topScoreFrame11=frame;
             string shown=DisplayedStageScore11();
             // Right-aligned in its reserved width: while a total rolls in, the digits grow toward the left and stay next to "/".
-            topScore11=NoWrap11(UiKit.Text(frame,"StageScore",CompactScore(shown),14,0,w*.5f,48,c?28:34,LabelOn11(frame,s.stage.qualified?UiKit.Gold:UiKit.TextColor),TextAlignmentOptions.MidlineRight));
+            topScore11=NoWrap11(UiKit.Text(frame,"StageScore",CompactScore(shown),14,0,w*.5f,48,34,LabelOn11(frame,s.stage.qualified?UiKit.Gold:UiKit.TextColor),TextAlignmentOptions.MidlineRight));
             topScore11.fontStyle=FontStyles.Bold;
             // While a total rolls in, reserve the width of the final stage score so the target never moves under it.
             string widest=IsPresenting07&&receipt07!=null&&lastPresentationAfter07?.stage?.stageId==s.stage.stageId?CompactScore(receipt07.StageScoreAfter):topScore11.text;
@@ -198,8 +192,8 @@ namespace DiceCraft
             // popped width, so the two numbers never touch.
             float targetX=14+scoreW*Art072ValuePop.Peak+8;
             // W11c: under pressure the target keeps the pressure hue (CueOn11), lightened or darkened only as far as AA needs.
-            var target=NoWrap11(UiKit.Text(frame,"Target","/ "+CompactScore(s.stage.target),targetX,4,Mathf.Max(40,w-targetX-26),44,c?26:32,PressureActive11?CueOn11(frame,UiKit.Pressure):LabelOn11(frame,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
-            DrawBestHandNote112(frame,target,w,c); // v1.1.2 (RULES_DELTA 8, W7 U6): "本关只算最高一手" under 独木桥
+            var target=NoWrap11(UiKit.Text(frame,"Target","/ "+CompactScore(s.stage.target),targetX,4,Mathf.Max(40,w-targetX-26),44,32,PressureActive11?CueOn11(frame,UiKit.Pressure):LabelOn11(frame,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
+            DrawBestHandNote112(frame,target,w); // v1.1.2 (RULES_DELTA 8, W7 U6): "本关只算最高一手" under 独木桥
             BigIntegerRatio11(shown,s.stage.target,out float ratio);
             UiKit.Progress(frame,"StageProgress072",14,48,w-28,7,ratio,s.stage.qualified?UiKit.Gold:PressureActive11?UiKit.Pressure:UiKit.Blue,s.runId+"|"+s.stage.stageId);
             UiKit.Rect(bar,"QualifiedStampSlot07",x+w+12,10,272,52);
@@ -244,8 +238,8 @@ namespace DiceCraft
         private enum CardMode11{Full,Text,Mini}
         private void DrawCards11()
         {
-            var s=ViewState;var l=L11;bool c=Large11;int count=s.controllers.Count;
-            bool mini=count>7||c&&count>5;
+            var s=ViewState;var l=L11;int count=s.controllers.Count;
+            bool mini=count>7;
             if(mini)
             {
                 int shown=count>10?9:count;float cw=(l.cards.width-4*12)/5,ch=(l.cards.height-10)/2;
@@ -253,16 +247,16 @@ namespace DiceCraft
                 if(count>10)
                 {
                     var all=UiKit.Button(main,"AllControllerStates","全部 "+count+" 张卡牌 >",l.cards.x+4*(cw+12),l.cards.y+ch+10,cw,ch,ShowControllerOrder);
-                    var label=all.GetComponentInChildren<TextMeshProUGUI>();label.fontSize=22*UiKit.FontScale;label.textWrappingMode=TextWrappingModes.NoWrap;
+                    var label=all.GetComponentInChildren<TextMeshProUGUI>();label.fontSize=22;label.textWrappingMode=TextWrappingModes.NoWrap;
                 }
                 return;
             }
             int empty=Math.Max(0,s.controllerSlots-ControllerRules.OrdinaryUsed(s.controllers,Config));
             const float strip=56,gap=12;
-            float cap=c?280:216;
+            float cap=216;
             float cardW=count==0?0:Mathf.Min(cap,(l.cards.width-empty*(strip+gap)-gap*(count-1))/count);
             float x=l.cards.x;
-            for(int i=0;i<count;i++){DrawTableCard11(s.controllers[i],x,l.cards.y,cardW,l.cards.height,c?CardMode11.Text:CardMode11.Full);x+=cardW+gap;}
+            for(int i=0;i<count;i++){DrawTableCard11(s.controllers[i],x,l.cards.y,cardW,l.cards.height,CardMode11.Full);x+=cardW+gap;}
             for(int i=0;i<empty&&x+strip<=l.cards.xMax+.5f;i++)
             {
                 var slot=Surface11(main,"ControllerEmpty"+i,x,l.cards.y+8,strip,l.cards.height-16,"ui_slot_inventory",Color.white);
@@ -270,7 +264,7 @@ namespace DiceCraft
                 var dot = UiKit.Box(slot, "PlusDisc16", (strip - diameter) / 2, (l.cards.height - 16 - diameter) / 2, diameter, diameter, UiKit.Panel).GetComponent<Image>();
                 dot.sprite = UiKit.Template("ui_pip_dot");
                 dot.preserveAspect = true;
-                NoWrap11(UiKit.Text(dot.transform, "Plus", "+", 0, 0, diameter, diameter, 26 / UiKit.FontScale, LabelOn11(dot, UiKit.Muted), TextAlignmentOptions.Center));
+                NoWrap11(UiKit.Text(dot.transform, "Plus", "+", 0, 0, diameter, diameter, 26, LabelOn11(dot, UiKit.Muted), TextAlignmentOptions.Center));
                 x+=strip+gap;
             }
         }
@@ -293,14 +287,14 @@ namespace DiceCraft
             Art07AttachTooltip(b,item.instanceId,NameOf(item.definitionId),PlayerRules11(item.definitionId),info,()=>ShowController(item,false));
         }
         /// <summary>Height of one line of TMP text at this size and the current text scale (Noto Sans SC line height ~1.45 em).</summary>
-        private static float Line11(float size)=>Mathf.Ceil(size*UiKit.FontScale*1.46f)+2;
+        private static float Line11(float size)=>Mathf.Ceil(size*1.46f)+2;
         /// <summary>A body-text size that ends at no less than 19.5 design units after the text scale: 13 px at 1280x720 (AX-03).</summary>
-        private static float Body11(float size)=>Mathf.Max(size,19.5f/Mathf.Max(.01f,UiKit.FontScale));
+        private static float Body11(float size)=>Mathf.Max(size,19.5f);
 
         // ---------------------------------------------------------------- stage card (StageCard11)
         private void DrawStageCard11()
         {
-            var s=ViewState;var l=L11;bool c=Large11;string kind=StageKind11;
+            var s=ViewState;var l=L11;string kind=StageKind11;
             float x=l.stage.x,y=l.stage.y,w=l.stage.width,h=l.stage.height;
             var card=Surface11(main,"StageCard11",x,y,w,h,"ui_stage_card",UiKit.Paper);
             float inner=StageInnerWidth11(w);
@@ -308,7 +302,7 @@ namespace DiceCraft
             Color tint=boss&&!lifted?UiKit.Boss:PressureActive11?UiKit.Pressure:UiKit.PanelLight;
             if(boss&&!lifted)DrawBossRings11(card,w,h);
             else if(PressureActive11)UiKit.Ring(card,"StageCardEdge11",5,5,w-18,h-20,UiKit.Pressure);
-            float headerH=StageCardHeaderHeight11(c);
+            float headerH=StageCardHeaderHeight11();
             // Everything stays inside the innermost frame line: in the default style the boss rings' inner edge is about 13
             // units in from the top and left, 21 from the right and 23 from the bottom (W11b: the reward line used to sit on
             // the bottom frame). V1.1 (W20Z2): the reward line reads that line from the drawn frame and rings (StageCardInside11).
@@ -320,15 +314,15 @@ namespace DiceCraft
                 title=(lifted?"减益已解除 · ":"首领减益 · ")+BossTierWord112(Config.Modifier(s.stage.modifierId).tier);
             }
             else title=StageKindLabel10(s.stage.stageIndex,StageRisk11);
-            var section=StageCardHeading11(header,title,inner,headerH,c,LabelOn11(header));
+            var section=StageCardHeading11(header,title,inner,headerH,LabelOn11(header));
             if(boss)
             {
                 float top=14+headerH+6,boxH=h-26-top;
                 var box=UiKit.Rect(card,"BossModifier10",14,top,inner,boxH);
-                float emblemSize=c?60:72;
+                float emblemSize=72;
                 BossEmblem15(box,"BossEmblem11",s.stage.modifierId,0,4,emblemSize,true,lifted);
                 float colX=emblemSize+12,colW=inner-colX;
-                var name=NoWrap11(UiKit.Text(box,"BossModifierName",NameOf(s.stage.modifierId),colX,0,colW,40,c?20:28,LabelOn11(card,lifted?PaperMuted071:UiKit.Ink)));
+                var name=NoWrap11(UiKit.Text(box,"BossModifierName",NameOf(s.stage.modifierId),colX,0,colW,40,28,LabelOn11(card,lifted?PaperMuted071:UiKit.Ink)));
                 name.fontStyle=FontStyles.Bold;UiKit.Role(name,TextRole.BossName);
                 var body=UiKit.Text(box,"BossModifierText",ShortText11(s.stage.modifierId),colX,40,colW,40,20,LabelOn11(card,lifted?PaperMuted071:UiKit.Ink));
                 body.lineSpacing=-14;body.enableAutoSizing=false;
@@ -346,7 +340,7 @@ namespace DiceCraft
                 // Measured layout: the reward line starts right under the name, effect and emblem (no gap held at the
                 // bottom); when the three do not fit, the reward line, then the effect, then the name step down toward
                 // the 19.5-unit body size (13 px at 720p, AX-03).
-                float nameSize=(c?20:28)*UiKit.FontScale,bodySize=20*UiKit.FontScale,lootSize=Body11(18)*UiKit.FontScale;
+                float nameSize=28,bodySize=20,lootSize=Body11(18);
                 float nameH=0,bodyH=0,lootH=0,lootTop=0;string bodyText=body.text,lootLine=lootText.text;
                 for(int step=0;step<40;step++)
                 {
@@ -383,23 +377,23 @@ namespace DiceCraft
                 return;
             }
             // Four lines, each as tall as its line at the current text size, so 150 % still fits the card (AX-03).
-            float lineSize=Body11(c?14:20),goalSize=c?28:42,ty=14+headerH+1;
+            float lineSize=Body11(20),goalSize=42,ty=14+headerH+1;
             NoWrap11(UiKit.Text(card,"StageGoalLabel11","目标分数",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,PaperMuted071)));ty+=Line11(lineSize);
             var goal=NoWrap11(UiKit.Text(card,"StageGoal11",CompactScore(s.stage.target),14,ty,inner,Line11(goalSize),goalSize,LabelOn11(card,PressureActive11?UiKit.Pressure:UiKit.Ink)));
             goal.fontStyle=FontStyles.Bold;UiKit.Role(goal,TextRole.BigNumber);UiKit.FitNumberInk21(goal);ty+=Line11(goalSize);
             int reward=s.stage.reward>0?s.stage.reward:StageRisk11?Config.stages[s.stage.stageIndex].riskReward:Config.stages[s.stage.stageIndex].normalReward;
             NoWrap11(UiKit.Text(card,"StageReward11","过关奖励 +"+reward+" 金币",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,UiKit.Ink)));ty+=Line11(lineSize);
             string note=kind=="pressure"?(StageRisk11?"目标 ×1.5，过关金币 +5":"普通挑战，目标不变"):"提交栏 "+s.stage.capacity+" 格 · 每手掷 "+Session.InitialRolls+" 次";
-            NoWrap11(UiKit.Text(card,"StageNote11",note,14,ty,inner,Line11(Body11(c?14:17)),Body11(c?14:17),LabelOn11(card,PaperMuted071)));
+            NoWrap11(UiKit.Text(card,"StageNote11",note,14,ty,inner,Line11(Body11(17)),Body11(17),LabelOn11(card,PaperMuted071)));
             HitArea073(card,"StageCardOpen11",0,0,w-8,h-10,()=>{if(!IsBusy)ShowCycle10();});
         }
         private static float StageInnerWidth11(float width)=>width-36;
 
-        private static float StageCardHeaderHeight11(bool compact)=>Mathf.Max(40,Line11(Body11(compact?18:22)));
+        private static float StageCardHeaderHeight11()=>Mathf.Max(40,Line11(Body11(22)));
 
-        private static TextMeshProUGUI StageCardHeading11(RectTransform header,string title,float inner,float headerH,bool c,Color ink)
+        private static TextMeshProUGUI StageCardHeading11(RectTransform header,string title,float inner,float headerH,Color ink)
         {
-            var section=NoWrap11(UiKit.Text(header,"StageCardTitle11",title,12,0,inner-24,headerH,Body11(c?18:22),ink,TextAlignmentOptions.MidlineLeft));
+            var section=NoWrap11(UiKit.Text(header,"StageCardTitle11",title,12,0,inner-24,headerH,Body11(22),ink,TextAlignmentOptions.MidlineLeft));
             UiKit.Role(section,TextRole.SectionTitle);
             return section;
         }
@@ -441,8 +435,7 @@ namespace DiceCraft
         // ---------------------------------------------------------------- dice tray (Tray11)
         private void DrawTray11()
         {
-            var s=ViewState;var h=s.hand;var l=L11;bool c=Large11;
-            var tray=Surface11(main,"Tray11",l.tray.x,l.tray.y,l.tray.width,l.tray.height,"ui_dice_tray",Color.Lerp(UiKit.Panel,UiKit.PanelLight,.55f));
+            var s=ViewState;var h=s.hand;var l=L11;            var tray=Surface11(main,"Tray11",l.tray.x,l.tray.y,l.tray.width,l.tray.height,"ui_dice_tray",Color.Lerp(UiKit.Panel,UiKit.PanelLight,.55f));
             // Accent line just inside the rim: the stage kind speaks here (PLAY_LAYOUT 4).
             if(BossActive11)
             {
@@ -452,8 +445,8 @@ namespace DiceCraft
             else if(PressureActive11)UiKit.Ring(main,"TrayAccent11",l.tray.x+7,l.tray.y+7,l.tray.width-14,l.tray.height-14,UiKit.Pressure).GetComponent<Image>().pixelsPerUnitMultiplier=1.6f;
             else UiKit.Ring(main,"TrayAccent11",l.tray.x+7,l.tray.y+7,l.tray.width-14,l.tray.height-14,new Color(UiKit.Ghost.r,UiKit.Ghost.g,UiKit.Ghost.b,.75f)).GetComponent<Image>().pixelsPerUnitMultiplier=1.6f;
             // Title tab on the rim: a caption strip (W20X, THEME_SPEC §2 caption; Panel when the theme sets none).
-            var tab=Surface11(main,"PoolTab11",l.tray.x+24,l.tray.y-14,c?120:100,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
-            TabLabel11(tab,"PoolTitle","骰池",Body11(c?18:20),LabelOn11(tab,UiKit.Muted));
+            var tab=Surface11(main,"PoolTab11",l.tray.x+24,l.tray.y-14,100,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
+            TabLabel11(tab,"PoolTitle","骰池",Body11(20),LabelOn11(tab,UiKit.Muted));
             var dice=s.dice.Where(d=>!h.orderedLockedIds.Contains(d.dieId)).OrderBy(d=>d.createdSerial).ToList();poolPage=Math.Min(poolPage,Math.Max(0,(dice.Count-1)/10));
             // Before the first throw of a hand the dice rest unlit (B4): a shade over the tray floor, no words.
             if(!h.hasRolled&&dice.Count>0){var veil=UiKit.Box(main,"PreRollVeil11",l.dice.x-4,l.dice.y-6,l.dice.width+8,l.dice.height+8,new Color(UiKit.Shadow.r,UiKit.Shadow.g,UiKit.Shadow.b,.32f));veil.GetComponent<Image>().raycastTarget=false;}
@@ -464,8 +457,8 @@ namespace DiceCraft
                 bool flip=PipFlip112;int Pip(DieHandState r)=>flip?FlippedPip112(r.currentPip):r.currentPip;
                 string summaryText="留在骰池："+rest.Length+" 颗 · 点数和 "+rest.Sum(Pip)+" · 红 "+rest.Count(r=>r.currentColor=="red")+" 颗 · 6 点 "+rest.Count(r=>Pip(r)==6)+" 颗";
                 // The pool summary is a tab on the rim like the title tab (W20Xb: caption, Panel when the theme sets none).
-                float sw=c?620:500;var chip=Surface11(main,"PoolSummaryTab11",l.tray.xMax-24-sw,l.tray.y-14,sw,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
-                var label=TabLabel11(chip,"PoolSummary09",summaryText,Body11(c?16:19),LabelOn11(chip,UiKit.Teal),6);
+                float sw=500;var chip=Surface11(main,"PoolSummaryTab11",l.tray.xMax-24-sw,l.tray.y-14,sw,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
+                var label=TabLabel11(chip,"PoolSummary09",summaryText,Body11(19),LabelOn11(chip,UiKit.Teal),6);
                 float extra=Mathf.Max(0,Mathf.Ceil(label.GetPreferredValues(summaryText).x)+2-label.rectTransform.rect.width);
                 if(extra>0)
                 {
@@ -529,7 +522,7 @@ namespace DiceCraft
         /// <summary>Shape badges around a die: colour (when thrown and colour assist is on), glass, stage-temporary (PLAY_LAYOUT 4).</summary>
         private void DieBadges11(DieInstance die,DieHandState result,Vector2 center,float halfW,float halfH,bool corner,bool locked,Rect? column=null)
         {
-            string id=die.dieId;float size=locked?22:Large11?26:24;
+            string id=die.dieId;float size=locked?22:24;
             var shapes=new List<Play11Badge.Shape>();var fills=new List<Color>();
             if(result?.hasRolled==true&&colorAssist07){bool red=result.currentColor=="red";shapes.Add(red?Play11Badge.Shape.Circle:Play11Badge.Shape.Diamond);fills.Add(red?UiKit.Red:UiKit.Blue);}
             if(die.isGlass){shapes.Add(Play11Badge.Shape.Glass);fills.Add(Color.Lerp(UiKit.Blue,UiKit.Paper,.55f));}
@@ -557,8 +550,7 @@ namespace DiceCraft
         // ---------------------------------------------------------------- hand resources (Resources11)
         private void DrawResources11()
         {
-            var s=ViewState;var l=L11;bool c=Large11;
-            var panel=Surface11(main,"Resources11",l.resources.x,l.resources.y,l.resources.width,l.resources.height,"ui_panel_hud",Color.white);
+            var s=ViewState;var l=L11;            var panel=Surface11(main,"Resources11",l.resources.x,l.resources.y,l.resources.width,l.resources.height,"ui_panel_hud",Color.white);
             var budget=IsPresenting07&&beat07?.Phase==DiceCraft.Presentation.PresentationPhase.TargetState&&lastPresentationAfter07?.hand!=null&&lastPresentationAfter07.hand.handId!=lastPresentationBefore07?.hand?.handId?lastPresentationAfter07:s;
             float x=l.resources.x+14,w=l.resources.width-28;
             for(int i=0;i<2;i++)
@@ -578,8 +570,8 @@ namespace DiceCraft
                     UiKit.Box(icon,"Ticket",2,6,32,24,paper);UiKit.Box(icon,"TicketLine1",8,12,20,2,line);UiKit.Box(icon,"TicketLine2",8,19,14,2,line);
                     UiKit.Box(icon,"LeftNotch",0,15,4,6,cutout);UiKit.Box(icon,"RightNotch",32,15,4,6,cutout);
                 }
-                NoWrap11(UiKit.Text(main,roll?"RollBudgetLabel":"SubmitBudgetLabel",roll?"还能掷":"还能提交",x+60,y,c?180:170,86,c?20:24,LabelOn11(well,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
-                var value=NoWrap11(UiKit.Text(main,roll?"RollBudgetValue":"SubmitBudgetValue",amount.ToString(),x+w-130,y,116,86,c?44:52,LabelOn11(well,amount==0?UiKit.Muted:roll?UiKit.Teal:UiKit.Gold),TextAlignmentOptions.MidlineRight));
+                NoWrap11(UiKit.Text(main,roll?"RollBudgetLabel":"SubmitBudgetLabel",roll?"还能掷":"还能提交",x+60,y,170,86,24,LabelOn11(well,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
+                var value=NoWrap11(UiKit.Text(main,roll?"RollBudgetValue":"SubmitBudgetValue",amount.ToString(),x+w-130,y,116,86,52,LabelOn11(well,amount==0?UiKit.Muted:roll?UiKit.Teal:UiKit.Gold),TextAlignmentOptions.MidlineRight));
                 value.fontStyle=FontStyles.Bold;
                 UiKit.Component<Art072ValuePop>(value.gameObject).Configure(budget.runId+"|"+budget.stage.stageId+"|"+(roll?budget.hand.handId:"submit"),amount.ToString());
             }
@@ -587,11 +579,11 @@ namespace DiceCraft
         }
         private void DrawItems11(Layout11 l)
         {
-            var s=ViewState;bool c=Large11;float x=l.resources.x+14,w=l.resources.width-28,y=l.resources.y+210;
+            var s=ViewState;float x=l.resources.x+14,w=l.resources.width-28,y=l.resources.y+210;
             int slots=Math.Min(5,s.consumableSlots);
             bool noItems=ControllerRules.ModifierHas(Config,Session.CurrentModifierId,"NoItems")&&InStageView10;
             // One line tall at the current size (the body size at 125/150 %), above the item row at y + 34.
-            float titleSize=Body11(c?13:20);
+            float titleSize=Body11(20);
             NoWrap11(UiKit.Text(main,"ItemsTitle","道具 "+s.inventory.Count+" / "+s.consumableSlots+(noItems?" · 本关禁用":""),x,y,w,Line11(titleSize),titleSize,LabelOn11(main.Find("Resources11") as RectTransform,noItems?Color.Lerp(UiKit.Muted,UiKit.Boss,.6f):UiKit.Muted)));
             float size=64,gap=Mathf.Min(12,(w-5*size)/4);
             for(int i=0;i<slots;i++)
@@ -627,20 +619,19 @@ namespace DiceCraft
         // ---------------------------------------------------------------- submission tray (Submit11)
         private void DrawSubmit11()
         {
-            var s=ViewState;var h=s.hand;var l=L11;bool c=Large11;
-            var info=Surface11(main,"SubmitInfo11",l.info.x,l.info.y,l.info.width,l.info.height,"ui_panel_hud",Color.white);
+            var s=ViewState;var h=s.hand;var l=L11;            var info=Surface11(main,"SubmitInfo11",l.info.x,l.info.y,l.info.width,l.info.height,"ui_panel_hud",Color.white);
             float ix=l.info.x+16,iw=l.info.width-32,y=l.info.y+10;
-            var title=NoWrap11(UiKit.Text(main,"SlotsTitle",$"提交栏 {h.orderedLockedIds.Count} / {s.stage.capacity}",ix,y,iw,36,c?20:24,LabelOn11(info,UiKit.TextColor),TextAlignmentOptions.MidlineLeft));
+            var title=NoWrap11(UiKit.Text(main,"SlotsTitle",$"提交栏 {h.orderedLockedIds.Count} / {s.stage.capacity}",ix,y,iw,36,24,LabelOn11(info,UiKit.TextColor),TextAlignmentOptions.MidlineLeft));
             y+=38;
             if(h.orderedLockedIds.Count>0)
             {
                 // v1.1.1 (W7b, RULES_DELTA 8): with 回心转意 or a key ring a locked die can be taken back.
-                var rule=UiKit.Text(main,"LockRule",LockRuleText111(),ix,y,iw,30,Body11(c?15:18),LabelOn11(info,UiKit.Gold));
+                var rule=UiKit.Text(main,"LockRule",LockRuleText111(),ix,y,iw,30,Body11(18),LabelOn11(info,UiKit.Gold));
                 rule.ForceMeshUpdate();float rh=Mathf.Ceil(rule.GetPreferredValues(rule.text,iw,0).y)+2;rule.rectTransform.sizeDelta=new Vector2(iw,rh);y+=rh+4;
             }
             submitHandTop11=y;
             // Expected hand block ("Hand") is drawn with the score row (ScorePanel), it changes with every beat.
-            if(s.lastSubmission!=null)SolidButton11(main,"PreviousSubmission","上一手明细",ix,l.info.yMax-70,iw,60,()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy,c?17:21);
+            if(s.lastSubmission!=null)SolidButton11(main,"PreviousSubmission","上一手明细",ix,l.info.yMax-70,iw,60,()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy,21);
             // The rail: an open tray frame; the dice show through its centre.
             var rail=Surface11(main,"LockedTray071",l.rail.x,l.rail.y,l.rail.width,l.rail.height,"ui_dice_tray",Color.Lerp(UiKit.Panel,UiKit.PanelLight,.55f));
             slotPage=Math.Min(slotPage,Math.Max(0,(s.stage.capacity-1)/8));int slots=Math.Min(8,s.stage.capacity-slotPage*8);
@@ -654,7 +645,7 @@ namespace DiceCraft
             {
                 int i=j+slotPage*8;float x=sx+j*(slotW+gap);bool locked=i<h.orderedLockedIds.Count;
                 UiKit.Ring(main,"Slot"+i,x,sy,slotW,slotH,locked?Color.Lerp(UiKit.Gold,UiKit.Paper,.15f):new Color(UiKit.Ghost.r,UiKit.Ghost.g,UiKit.Ghost.b,.75f));
-                var index=NoWrap11(UiKit.Text(main,"SlotIndex"+i,(i+1).ToString(),x+slotW-30,sy+6,24,26,c?14:16,UiKit.OnFelt(UiKit.Muted),TextAlignmentOptions.Center));
+                var index=NoWrap11(UiKit.Text(main,"SlotIndex"+i,(i+1).ToString(),x+slotW-30,sy+6,24,26,16,UiKit.OnFelt(UiKit.Muted),TextAlignmentOptions.Center));
                 if(locked)
                 {
                     var id=h.orderedLockedIds[i];var die=s.dice.First(d=>d.dieId==id);var result=h.currentResults.First(r=>r.dieId==id);
@@ -668,7 +659,7 @@ namespace DiceCraft
                     // A redraw during the post-score beats keeps a die that is showing its permanent change stepped back.
                     var post=PostScoreCenter11(new Rect(x,sy,slotW,slotH));
                     if(IsPresenting07&&beat07!=null&&beat07.Phase>=DiceCraft.Presentation.PresentationPhase.PostScore&&dieCenters.TryGetValue(id,out var shownAt)&&(shownAt-post).sqrMagnitude<.01f)
-                    {scale=Compact07?.65f:.82f;center=post;}
+                    {scale=.82f;center=post;}
                     lockedSlotRects07[id]=new Rect(x,sy,slotW,slotH);
                     var lip=UiKit.Box(main,"SlotTray073_"+i,x+4,sy+slotH-6,slotW-8,20,Color.white).GetComponent<Image>();
                     lip.sprite=UiKit.Template("ui_tray_front");lip.type=lip.sprite!=null?Image.Type.Sliced:Image.Type.Simple;lip.raycastTarget=false;lip.gameObject.SetActive(lip.sprite!=null);
@@ -727,7 +718,7 @@ namespace DiceCraft
             // (10 x 24, just above the slot's front lip), inside the same hit. The permanent-change label uses the column.
             Rect column=new Rect(slot.x+slot.width-32,slot.y+40,28,slot.height-48);
             GripAt11[id]=new Vector2(column.x+9-hitX,slot.y+slot.height-30-hitY);
-            DrawLockedGrip07(hit,id,false);
+            DrawLockedGrip07(hit,id);
             DrawLockMark07(column.x+3,slot.y+36,index,id);
             DrawUnlockMark111(id,slot);
             SlotFlipTag112(id,result,slot); // v1.1.2 (W7 U9): "按 x 计" in the slot's top band under PipFlip
@@ -763,8 +754,7 @@ namespace DiceCraft
             // While a hand scores the panel follows the receipt: the gap counts down as the total rolls in (TickScore11) and
             // it shows the committed stage as soon as the rolling total reaches the target (never "离目标还差 0").
             var s=SettleState11();
-            var l=L11;bool c=Large11;
-            var panel=Surface11(main,"Settle11",l.settle.x,l.settle.y,l.settle.width,l.settle.height,"ui_panel_hud",Color.white);
+            var l=L11;            var panel=Surface11(main,"Settle11",l.settle.x,l.settle.y,l.settle.width,l.settle.height,"ui_panel_hud",Color.white);
             float x=l.settle.x+16,w=l.settle.width-32,y=l.settle.y+12;
             // Redrawn between beats without a full rebuild: the other variant's labels must go.
             foreach(string other in s.stage.qualified?new[]{"GoalGapLabel11","GoalGap11","GoalReward11"}:new[]{"Qualified","QualifiedReward0","QualifiedReward1","QualifiedReward2","QualifiedContinueIncome"})
@@ -773,7 +763,7 @@ namespace DiceCraft
             {
                 var r=Session.PreviewStageSettlement();
                 // Every line as tall as its line at the current text size: four or five lines fit 150 % (AX-03).
-                float head=c?18:24,line=Body11(c?13:19);
+                float head=24,line=Body11(19);
                 NoWrap11(UiKit.Text(main,"Qualified",r==null?"已达标":"现在结束 +"+PlayerNumberFormat.Gold(r.goldAfter-r.goldBefore)+" 金币",x,y,w,Line11(head),head,LabelOn11(panel,UiKit.Gold)));
                 y+=Line11(head)+2;
                 if(r!=null)
@@ -794,7 +784,7 @@ namespace DiceCraft
             // itself; decided from the state being drawn (the shown one or the one after the hand being scored).
             bool bestHand=BestHandOnlyIn112(s);
             var gap=ExactScoreMath.Parse(s.stage.target)-(bestHand?System.Numerics.BigInteger.Zero:ExactScoreMath.Parse(ReferenceEquals(s,ViewState)?DisplayedStageScore11():s.stage.score));if(gap.Sign<0)gap=0;
-            float labelSize=Body11(c?18:22),gapSize=c?30:44,labelH=Line11(labelSize),gapH=Line11(gapSize);
+            float labelSize=Body11(22),gapSize=44,labelH=Line11(labelSize),gapH=Line11(gapSize);
             NoWrap11(UiKit.Text(main,"GoalGapLabel11",GoalGapLabel112(bestHand),x,y,w,labelH,labelSize,LabelOn11(panel,UiKit.Muted)));
             var value=NoWrap11(UiKit.Text(main,"GoalGap11",CompactScore(gap.ToString()),x,y+labelH,w,gapH,gapSize,PressureActive11?CueOn11(panel,UiKit.Pressure):LabelOn11(panel,UiKit.TextColor)));
             value.fontStyle=FontStyles.Bold;
@@ -802,14 +792,14 @@ namespace DiceCraft
             // v1.1.2 (RULES_DELTA 3.5): B04 NoReward was retired, so every stage quotes its rewards.
             string terms="达标后结束：过关奖励 +"+reward+" 金币，剩下的每次提交 +"+Config.goldPerUnusedSubmission;
             float noteY=y+labelH+gapH+2;
-            var note=UiKit.Text(main,"GoalReward11",terms,x,noteY,w,l.settle.yMax-8-noteY,Body11(c?15:18),LabelOn11(panel,UiKit.Muted));
+            var note=UiKit.Text(main,"GoalReward11",terms,x,noteY,w,l.settle.yMax-8-noteY,Body11(18),LabelOn11(panel,UiKit.Muted));
             note.lineSpacing=-10;
         }
 
         // ---------------------------------------------------------------- actions (Actions11, PLAY_LAYOUT 2)
         private void DrawActions11()
         {
-            var s=ViewState;var h=s.hand;var l=L11;bool c=Large11,busy=IsBusy,pending=Session.PendingIds.Length>0;
+            var s=ViewState;var h=s.hand;var l=L11;bool busy=IsBusy,pending=Session.PendingIds.Length>0;
             var unlocked=s.dice.Count(d=>!h.orderedLockedIds.Contains(d.dieId));
             int lockRoom=Math.Max(0,s.stage.capacity-h.orderedLockedIds.Count);bool excess=Session.PendingIds.Length>lockRoom;
             bool canRoll=h.rollsRemaining>0&&unlocked>0;
@@ -859,8 +849,8 @@ namespace DiceCraft
             if(!busy&&!pending)reason=UnlockHint111(reason);
             // Hint tab: a surface for the text (never written straight on the table).
             var tab=Surface11(main,"ActionReasonUnderlay",l.hint.x,l.hint.y,l.hint.width,l.hint.height,"ui_panel_hud",Color.white);
-            var hint=UiKit.Text(main,"ActionReason",reason,l.hint.x+16,l.hint.y+6,l.hint.width-32,l.hint.height-12,Body11(c?16:21),LabelOn11(tab,UiKit.TextColor),TextAlignmentOptions.MidlineLeft);
-            hint.lineSpacing=-8;hint.enableAutoSizing=true;hint.fontSizeMax=Body11(c?16:21)*UiKit.FontScale;hint.fontSizeMin=Body11(c?13:17)*UiKit.FontScale;
+            var hint=UiKit.Text(main,"ActionReason",reason,l.hint.x+16,l.hint.y+6,l.hint.width-32,l.hint.height-12,Body11(21),LabelOn11(tab,UiKit.TextColor),TextAlignmentOptions.MidlineLeft);
+            hint.lineSpacing=-8;hint.enableAutoSizing=true;hint.fontSizeMax=Body11(21);hint.fontSizeMin=Body11(17);
             hint.text=BalancedLines11(hint,reason,l.hint.width-32);
             // End the stage: always bottom right; disabled with its reason until the target is reached.
             if(busy)
@@ -871,7 +861,7 @@ namespace DiceCraft
             {
                 bool can=Session.CanEndStage;
                 var end=UiKit.Button(main,"EndStage",can?"结束本关 · 结算":"结束本关 · 结算\n<size=72%>达标后可结束</size>",l.end.x,l.end.y,l.end.width,l.end.height,()=>Send(new SessionCommand{kind=CommandKind.EndStage}),can);
-                var label=end.GetComponentInChildren<TextMeshProUGUI>();label.richText=true;label.fontSize=(c?20:24)*UiKit.FontScale;label.lineSpacing=-12;
+                var label=end.GetComponentInChildren<TextMeshProUGUI>();label.richText=true;label.fontSize=24;label.lineSpacing=-12;
                 if(can)label.color=LabelOn11(end.targetGraphic as Image,label.color);
                 if(s.stage.qualified)UiKit.Ring(end.transform,"QualifiedGoldBorder",-4,-4,l.end.width+8,l.end.height+4,UiKit.Reward);
             }
@@ -883,7 +873,7 @@ namespace DiceCraft
         private UnityEngine.UI.Button PrimaryButton11(string name,string label,Action click,bool enabled,Layout11 l)
         {
             var b=UiKit.ActionButton(main,name,label,l.primary.x,l.primary.y,l.primary.width,l.primary.height,click,UiKit.Primary,enabled,TextRole.PrimaryButton);
-            var text=b.GetComponentInChildren<TextMeshProUGUI>();text.fontSize=(Large11?22:28)*UiKit.FontScale;text.textWrappingMode=TextWrappingModes.NoWrap;
+            var text=b.GetComponentInChildren<TextMeshProUGUI>();text.fontSize=28;text.textWrappingMode=TextWrappingModes.NoWrap;
             // W11b: the label colour that reads on the primary face as drawn (Swiss draws its red face darker than the tint).
             text.color=LabelOn11(b.targetGraphic as Image,enabled?(Color?)null:text.color);
             return b;
@@ -891,7 +881,7 @@ namespace DiceCraft
         private UnityEngine.UI.Button SecondaryButton11(string name,string label,Action click,Layout11 l,bool enabled=true)
         {
             if(name==null)return null;
-            var b=SolidButton11(main,name,label,l.secondary.x,l.secondary.y,l.secondary.width,l.secondary.height,click,enabled,Large11?17:21);
+            var b=SolidButton11(main,name,label,l.secondary.x,l.secondary.y,l.secondary.width,l.secondary.height,click,enabled,21);
             var text=b.GetComponentInChildren<TextMeshProUGUI>();text.textWrappingMode=TextWrappingModes.Normal;text.lineSpacing=-10;
             return b;
         }
@@ -908,7 +898,7 @@ namespace DiceCraft
             var b=UiKit.FlatButton(parent,name,label,x,y,w,h,click,enabled);
             var face=(Image)b.targetGraphic;face.sprite=UiKit.Template("ui_chip_formula");face.type=face.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
             var tint=UiKit.ButtonSecondary(Color.Lerp(UiKit.Background,UiKit.Panel,.55f));if(!enabled)tint=Color.Lerp(tint,UiKit.PanelLight,.25f);face.color=tint;
-            var text=b.GetComponentInChildren<TextMeshProUGUI>();text.fontSize=font*UiKit.FontScale;text.color=enabled?LabelOn11(face,UiKit.TextColor):LabelOn11(face,UiKit.Muted);
+            var text=b.GetComponentInChildren<TextMeshProUGUI>();text.fontSize=font;text.color=enabled?LabelOn11(face,UiKit.TextColor):LabelOn11(face,UiKit.Muted);
             return b;
         }
 

@@ -27,7 +27,7 @@ namespace DiceCraft.Tests
         {
             yield return ExtraCapture07(id,"S13","Real remote-target row after unit wheel events, with actual viewport and all32 target bounds.");
             var scroll=FindActive<ScrollRect>("RemoteTargetList");var row=new RemoteScrollGeometry07{id=id,sourceManifestSha=extra07.sourceManifestSha256,runtimeMvid=extra07.runtimeMvid,
-                stateHash=ExtraStateHash07(),saveSha=ExtraFileHash07(app.SaveLocation),width=Screen.width,height=Screen.height,fontPercent=Mathf.RoundToInt(UiKit.FontScale*100),wheelEvents=wheelEvents,
+                stateHash=ExtraStateHash07(),saveSha=ExtraFileHash07(app.SaveLocation),width=Screen.width,height=Screen.height,fontPercent=100,wheelEvents=wheelEvents,
                 sensitivity=scroll.scrollSensitivity,normalizedPosition=scroll.verticalNormalizedPosition,viewport=scroll.viewport.rect,content=scroll.content.rect,contentOffset=scroll.content.anchoredPosition};
             foreach(var button in scroll.content.GetComponentsInChildren<Button>(false))
             {
@@ -49,7 +49,7 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_ART07_RemoteThirtyTwoRowsEachWheelFullyVisibleAndScrollReadOnlyAtTwoFonts()
         {
             yield return ExtraBegin07();
-            foreach(int font in new[]{100,150})
+            foreach(int font in new[]{100})
             {
                 yield return CardSetFont07(font);
                 var fixture=NewBoundaryFixture("remote-row-geometry-"+font);

@@ -20,9 +20,9 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_ART07_RESULTROWS_RealVictoryShowsSevenOrderedRowsAfterSealWithoutChangingSave()
         {
             StartRun("70911");
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
-                SettlementField07("textScale07",font);UiKit.FontScale=font/100f;
+
                 var scene=InformationScene07(Art07FixtureKind.MaximumTable);scene.stageIndex=23;scene.target="1";scene.remainingSubmissions=1;
                 ApplyInformationScene07(scene);Click("Submit");app.SkipVisual();
                 if(app.Session.State.phase=="StageSettlement")Click("SettlementContinue");
@@ -72,7 +72,7 @@ namespace DiceCraft.Tests
             var reducedReveal=FindActive<Art07ScreenReveal>("Screen");reducedReveal.AutomaticTick=false;
             Assert.That(reducedReveal.Duration,Is.EqualTo(.12f));reducedReveal.Tick(.06f);
             Assert.That(FindActive<RectTransform>("RunVictorySeal07").localScale,Is.EqualTo(Vector3.one));
-            yield return app.StartCoroutine(CaptureEdge07("S18-reduced-mid-font150"));
+            yield return app.StartCoroutine(CaptureEdge07("S18-reduced-mid-font100"));
             string finalState=StateJson();var finalDisk=File.ReadAllBytes(app.SaveLocation);Click("SkipResultReveal");
             Assert.That(reducedReveal.IsPlaying,Is.False);Assert.That(StateJson(),Is.EqualTo(finalState));CollectionAssert.AreEqual(finalDisk,File.ReadAllBytes(app.SaveLocation));
             UiKit.ReducedMotion=false;reducedReveal.AutomaticTick=true;

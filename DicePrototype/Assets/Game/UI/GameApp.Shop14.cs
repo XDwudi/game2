@@ -21,12 +21,12 @@ namespace DiceCraft
         // ---------------------------------------------------------------- layout (SHOP_LAYOUT 2)
         private const float ShopTop14=92,ShopBottom14=1072,ShopGap14=8,ShopHead14=68,ShopFoot14=7,ShopPad14=12,ShopRowGap14=6;
         private struct ShopLayout14 { public Rect top,cards,goods,build,dice,owned,leave; public float cardH,tileH,captionH,ownedHead; }
-        /// <summary>The section rectangles of SHOP_LAYOUT 2 at the current text size (100 %, or 125/150 % as Large11).</summary>
+        /// <summary>The section rectangles of SHOP_LAYOUT 2.</summary>
         private ShopLayout14 S14
         {
             get
             {
-                bool c=Large11;float cardH=ShopCardHeight14,tileH=c?116:104,caption=c?40:28,ownedHead=ShopHead14,leave=c?72:96;
+float cardH=ShopCardHeight14,tileH=104,caption=28,ownedHead=ShopHead14,leave=96;
                 float avail=ShopBottom14-ShopTop14-2*ShopGap14;
                 float cards=ShopHead14+cardH+ShopFoot14,build=4+caption+2+tileH+ShopFoot14,goods=avail-cards-build;
                 float owned=ownedHead+2*104+6+ShopFoot14,dice=avail-owned-leave,y=ShopTop14;
@@ -47,7 +47,7 @@ namespace DiceCraft
         // The 472-wide right column leaves its rows' names and "新骰子 · 点数和 N" room only with a narrower price button
         // (a long reason takes two rows there; SHOP_LAYOUT 2).
         private const float GoodsPriceWidth14=180,DicePriceWidth14=150;
-        private float GoodsPriceW14=>Large11?184:GoodsPriceWidth14;
+        private float GoodsPriceW14=>GoodsPriceWidth14;
 
         private void Shop14()
         {
@@ -103,7 +103,7 @@ namespace DiceCraft
             var b=SolidButton11(parent,name,label,x,y,w,h,click,enabled,font);
             UiKit.Component<Art07ButtonMotion>(b.gameObject).SetSurface(0);
             var face=(Image)b.targetGraphic;var text=b.transform.Find("Label").GetComponent<TextMeshProUGUI>();
-            NoWrap11(text);text.fontSize=Mathf.Max(19.5f,font*UiKit.FontScale);
+            NoWrap11(text);text.fontSize=Mathf.Max(19.5f,font);
             text.color=enabled?LabelOn11(face,UiKit.TextColor):LabelOn11(face,UiKit.Muted);
             if(icon!=null&&UiKit.Template(icon)!=null)
             {
@@ -116,7 +116,7 @@ namespace DiceCraft
             else text.rectTransform.sizeDelta=new Vector2(w-16,h);
             return b;
         }
-        private static float ShopLabelWidth14(string text,float font,TMP_FontAsset face=null)=>Mathf.Ceil(PreferredWidth11(text,Mathf.Max(font,19.5f/Mathf.Max(.01f,UiKit.FontScale)),face))+4;
+        private static float ShopLabelWidth14(string text,float font,TMP_FontAsset face=null)=>Mathf.Ceil(PreferredWidth11(text,Mathf.Max(font,19.5f),face))+4;
 
         // ---------------------------------------------------------------- top bar (SHOP_LAYOUT 3)
         private struct ShopTopSlots14 { public Rect gold,cash,cycle,gifts,hand,pause; public bool showGifts; public string giftsLabel; }
@@ -124,7 +124,7 @@ namespace DiceCraft
         /// gold readout and the slot where a gold change pops; the next-stage line takes what is left.</summary>
         private ShopTopSlots14 ShopTopRight14(ShopLayout14 l)
         {
-            var slots=new ShopTopSlots14();bool c=Large11;float y=l.top.y+6,h=60,right=l.top.xMax-8;
+            var slots=new ShopTopSlots14();float y=l.top.y+6,h=60,right=l.top.xMax-8;
             float IconW(string label)=>34+8+ShopLabelWidth14(label,20)+28;
             slots.pause=new Rect(right-IconW("设置"),y,IconW("设置"),h);right=slots.pause.x-10;
             slots.hand=new Rect(right-IconW("手册"),y,IconW("手册"),h);right=slots.hand.x-10;
@@ -138,7 +138,7 @@ namespace DiceCraft
             float cycle=44+8+ShopLabelWidth14("查看本章",20)+28;slots.cycle=new Rect(right-cycle,y,cycle,h);right=slots.cycle.x-16;
             // The amount is bold at 34 units (31.5 with enlarged text), a key number of the screen (SHOP_LAYOUT 3).
             float money=ShopLabelWidth14(PlayerNumberFormat.Gold(ViewState.gold),ShopMoneySize14)*1.12f+6;
-            float gold=40+money+ShopLabelWidth14("金币",c?17:20)+6;slots.gold=new Rect(right-gold,l.top.y+6,gold,60);right=slots.gold.x-12;
+            float gold=40+money+ShopLabelWidth14("金币",20)+6;slots.gold=new Rect(right-gold,l.top.y+6,gold,60);right=slots.gold.x-12;
             slots.cash=new Rect(right-224,l.top.y+7,224,58);
             return slots;
         }
@@ -146,12 +146,12 @@ namespace DiceCraft
         /// before, the next stage with its kind and target (the boss modifier included, R5), and the gold.</summary>
         private void ShopTopBar14()
         {
-            var l=S14;bool c=Large11;var s=ViewState;
+            var l=S14;var s=ViewState;
             var bar=Surface11(main,"Stats07",l.top.x,l.top.y,l.top.width,l.top.height,"ui_topbar",UiKit.Panel);
             var frame=FrameInsets11(bar.GetComponent<Image>());var slots=ShopTopRight14(l);
             int next=s.stage.stageIndex+1;bool last=next>=Config.stages.Length;
-            float lineH=Line11(c?20:26),titleY=frame.w+Mathf.Max(0,(l.top.height-frame.w-frame.y-lineH)*.5f);
-            var title=FitLine13(bar,"ShopTitle",LootPage15&&!lootFromShop15?"首领战利品":last?"商店":"商店 · 第 "+(next+1)+" 关前",frame.x+16,titleY,360,c?20:26,LabelOn11(bar,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,true,role:TextRole.ScreenTitle);
+            float lineH=Line11(26),titleY=frame.w+Mathf.Max(0,(l.top.height-frame.w-frame.y-lineH)*.5f);
+            var title=FitLine13(bar,"ShopTitle",LootPage15&&!lootFromShop15?"首领战利品":last?"商店":"商店 · 第 "+(next+1)+" 关前",frame.x+16,titleY,360,26,LabelOn11(bar,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,true,role:TextRole.ScreenTitle);
             title.ForceMeshUpdate();float centreX=frame.x+16+title.textBounds.size.x+40,centreRight=slots.cash.x-l.top.x-8;
             // The next stage: kind and target; a boss stage leads its kind with the boss mark.
             string kind=last?"":Config.stages[next].stageKind;string text;
@@ -178,16 +178,16 @@ namespace DiceCraft
             // Gold: the coin, the amount and 金币, as on the play screen's top bar.
             var g=slots.gold;float gx=g.x-l.top.x;
             var coin=UiKit.Box(bar,"MoneyIcon11",gx,12,36,36,Color.white).GetComponent<Image>();coin.sprite=UiKit.Template("ui_icon_coin");coin.preserveAspect=true;coin.raycastTarget=false;coin.gameObject.SetActive(coin.sprite!=null);
-            float unitW=ShopLabelWidth14("金币",c?17:20);
+            float unitW=ShopLabelWidth14("金币",20);
             var money=NoWrap11(UiKit.Text(bar,"Money",PlayerNumberFormat.Gold(s.gold),gx+40,0,g.width-40-unitW-6,l.top.height,ShopMoneySize14,LabelOn11(bar,UiKit.Gold),TextAlignmentOptions.MidlineRight));
             money.fontStyle=FontStyles.Bold;
             UiKit.Component<Art072ValuePop>(money.gameObject).Configure(s.runId+"|wallet",money.text);
-            NoWrap11(UiKit.Text(bar,"MoneyLabel11","金币",gx+g.width-unitW,0,unitW,l.top.height,Body11(c?17:20),LabelOn11(bar,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
+            NoWrap11(UiKit.Text(bar,"MoneyLabel11","金币",gx+g.width-unitW,0,unitW,l.top.height,Body11(20),LabelOn11(bar,UiKit.Muted),TextAlignmentOptions.MidlineLeft));
             if(IsDebugWorkspace&&!CleanCapture11)UiKit.Box(main,"DebugMark",0,0,1920,6,UiKit.Violet);
         }
         /// <summary>The gold amount's size (before the text scale): 34 units at 100 %, 31.5 units of drawn type with enlarged
         /// text, never smaller (a key number, PLAY_LAYOUT's 31.5 floor).</summary>
-        public float ShopMoneySize14=>Large11?31.5f/UiKit.FontScale:34;
+        public float ShopMoneySize14=>34;
         /// <summary>Where a gold change pops in the shop: the free slot of the top bar left of the gold readout.</summary>
         private Vector2 ShopCashPoint14()=>ShopTopRight14(S14).cash.position;
         /// <summary>利息：每 5 金币 +1，每关最多 +5 (UI_REWRITES Art07Shop.cs:34): the rate with C01 copies, the cap from the
@@ -330,17 +330,16 @@ namespace DiceCraft
         private ShopOffer[] ShopGoodsOffers14()=>ViewState.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&(o.category=="hand_upgrade"||o.category=="color_upgrade")).
             Concat(ViewState.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&o.category=="consumable")).
             Concat(ViewState.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&o.category=="service")).ToArray();
-        /// <summary>Rows per page and row height of 升级与服务: three columns; at 100 % up to three rows (nine goods, no
-        /// paging), with enlarged text two rows and pages of six.</summary>
+        /// <summary>Three columns and up to three rows of goods per page.</summary>
         private void GoodsGrid14(ShopLayout14 l,int count,out int rows,out int perPage,out float rowH,out float colW)
         {
-            bool paged=Large11;perPage=paged?6:9;
-            rows=paged?2:Mathf.Clamp(Mathf.CeilToInt(count/3f),1,3);
+perPage=9;
+            rows=Mathf.Clamp(Mathf.CeilToInt(count/3f),1,3);
             float area=l.goods.height-ShopHead14-ShopFoot14;
             rowH=Mathf.Floor(Mathf.Min(150,(area-(rows-1)*ShopRowGap14)/rows));
             colW=(l.goods.width-2*ShopPad14-2*12)/3f;
         }
-        public int GoodsPageCount14=>Mathf.Max(1,Mathf.CeilToInt(ShopGoodsOffers14().Length/(Large11?6f:9f)));
+        public int GoodsPageCount14=>Mathf.Max(1,Mathf.CeilToInt(ShopGoodsOffers14().Length/9f));
         private void ShopGoods14(ShopLayout14 l)
         {
             var offers=ShopGoodsOffers14();
@@ -681,14 +680,13 @@ namespace DiceCraft
         }
         private void ShopLeave14(ShopLayout14 l)
         {
-            bool pending=Session.IsLootPending,enabled=!IsBusy&&!Session.HasPendingSave&&!pending;bool c=Large11;
-            OpenPicks14(out int loot,out int gifts);
+            bool pending=Session.IsLootPending,enabled=!IsBusy&&!Session.HasPendingSave&&!pending;            OpenPicks14(out int loot,out int gifts);
             string note=pending?"先领取首领战利品":loot>0&&gifts>0?"还有 "+(loot+gifts)+" 件战利品和赠礼未领，离开后作废":loot>0?"还有 "+loot+" 件战利品未领，离开后作废":gifts>0?"还有 "+gifts+" 件赠礼未领，离开后作废":null;
             var leave=UiKit.ActionButton(main,"LeaveShop","下一关",l.leave.x,l.leave.y,l.leave.width,l.leave.height,()=>{CloseModal();CancelFacePick14();Send(new SessionCommand{kind=CommandKind.LeaveShop});},UiKit.Primary,enabled);
             var face=(Image)leave.targetGraphic;float faceH=l.leave.height-7;
             var label=leave.transform.Find("Label").GetComponent<TextMeshProUGUI>();
-            label.fontSize=(c?20:34)*UiKit.FontScale;label.fontStyle=FontStyles.Bold;UiKit.Role(label,TextRole.PrimaryButton);NoWrap11(label);label.color=LabelOn11(face,enabled?(Color?)null:label.color);
-            float labelW=label.GetPreferredValues("下一关").x,arrow=c?30:42,labelH=Mathf.Ceil(label.fontSize*1.3f);
+            label.fontSize=34;label.fontStyle=FontStyles.Bold;UiKit.Role(label,TextRole.PrimaryButton);NoWrap11(label);label.color=LabelOn11(face,enabled?(Color?)null:label.color);
+            float labelW=label.GetPreferredValues("下一关").x,arrow=42,labelH=Mathf.Ceil(label.fontSize*1.3f);
             float noteH=note!=null?Line11(Body11(18)):0,blockH=labelH+noteH,top=Mathf.Max(0,(faceH-blockH)*.5f);
             float startX=(l.leave.width-(labelW+10+arrow))*.5f;
             label.alignment=TextAlignmentOptions.MidlineLeft;label.rectTransform.anchoredPosition=new Vector2(startX,-top);label.rectTransform.sizeDelta=new Vector2(labelW+4,labelH);

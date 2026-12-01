@@ -29,12 +29,12 @@ namespace DiceCraft.Tests
             int priorPreview=PlayerPrefs.GetInt(ThemeRegistry.PreviewKey);PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);
             try
             {
-                foreach(int percent in new[]{100,150})
+                foreach(int percent in new[]{100})
                 {
                     IEnumerator Style()
                     {
                         app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));
-                        W11TextScale(percent);yield return W11Settle();
+                        RefreshLayout11();yield return W11Settle();
                     }
                     IEnumerator Draw(string name)
                     {

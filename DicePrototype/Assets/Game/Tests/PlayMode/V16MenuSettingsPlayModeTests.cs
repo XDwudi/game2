@@ -11,42 +11,29 @@ namespace DiceCraft.Tests
 {
     public sealed partial class GameplayPlayModeTests
     {
-        [UnityTest] public IEnumerator PLAY_V16_MenuNewRunAndSettingsUseApprovedControlsAtEveryTextScale()
+        [UnityTest] public IEnumerator PLAY_V16_MenuNewRunAndSettingsUseApprovedControlsAtStandardSize()
         {
-            int previousScale=PlayerPrefs.GetInt("art07.textScale",100);
-            bool hadScale=PlayerPrefs.HasKey("art07.textScale");
-            try
-            {
-                for(int step=0;step<3;step++)
-                {
-                    var paper=FindActive<RectTransform>("MenuWordmark");
-                    Assert.That(paper.sizeDelta,Is.EqualTo(new Vector2(1000,334)));
-                    Assert.That(InformationText07("MenuRules"),Is.EqualTo("掷骰  →  选中  →  锁定  →  提交"));
-                    Assert.That(HasActive("ContinueRun")||HasActive("LockHint"),Is.False);
-                    var newRun=Button("NewRun");
-                    Assert.That(((RectTransform)newRun.transform).anchoredPosition,Is.EqualTo(new Vector2(36,-148)));
-                    Click("NewRun");
-                    Assert.That(InformationText07("DialogTitle"),Is.EqualTo("新的一局"));
-                    Assert.That(InformationText07("InitialDiceLabel"),Is.EqualTo("初始 "+app.Config.initialDiceCount+" 颗骰子"));
-                    Assert.That(InformationText07("SeedHelp16"),Is.EqualTo("同一个种子会掷出同样的骰子和商店"));
-                    Assert.That(InformationButton07("StartNew"),Is.EqualTo("开始"));
-                    Click("CloseDialog");Click("MenuSettings");Click("SettingsTab1");
-                    var choice=(RectTransform)Button("Theme").transform;
-                    Assert.That(choice.anchoredPosition.x,Is.EqualTo(UiKit.FontScale>=1.25f?12:460));
-                    var help=FindActive<TextMeshProUGUI>("QualityHint");
-                    Assert.That(help.rectTransform.rect.height,Is.GreaterThanOrEqualTo(help.preferredHeight-1));
-                    var content=help.GetComponentInParent<ScrollRect>().content;
-                    Assert.That(content.rect.height,Is.GreaterThanOrEqualTo(-help.rectTransform.anchoredPosition.y+help.rectTransform.rect.height));
-                    Click("SettingsTab2");Click("TextScale");Click("SettingsDone");
-                    yield return null;
-                }
-                Assert.That(app.Session.State,Is.Null);
-            }
-            finally
-            {
-                if(hadScale)PlayerPrefs.SetInt("art07.textScale",previousScale);else PlayerPrefs.DeleteKey("art07.textScale");
-                UiKit.FontScale=previousScale/100f;
-            }
+            var paper=FindActive<RectTransform>("MenuWordmark");
+            Assert.That(paper.sizeDelta,Is.EqualTo(new Vector2(1000,334)));
+            Assert.That(InformationText07("MenuRules"),Is.EqualTo("掷骰  →  选中  →  锁定  →  提交"));
+            Assert.That(HasActive("ContinueRun")||HasActive("LockHint"),Is.False);
+            var newRun=Button("NewRun");
+            Assert.That(((RectTransform)newRun.transform).anchoredPosition,Is.EqualTo(new Vector2(36,-148)));
+            Click("NewRun");
+            Assert.That(InformationText07("DialogTitle"),Is.EqualTo("新的一局"));
+            Assert.That(InformationText07("InitialDiceLabel"),Is.EqualTo("初始 "+app.Config.initialDiceCount+" 颗骰子"));
+            Assert.That(InformationText07("SeedHelp16"),Is.EqualTo("同一个种子会掷出同样的骰子和商店"));
+            Assert.That(InformationButton07("StartNew"),Is.EqualTo("开始"));
+            Click("CloseDialog");Click("MenuSettings");Click("SettingsTab1");
+            var choice=(RectTransform)Button("Theme").transform;
+            Assert.That(choice.anchoredPosition.x,Is.EqualTo(460));
+            var help=FindActive<TextMeshProUGUI>("QualityHint");
+            Assert.That(help.rectTransform.rect.height,Is.GreaterThanOrEqualTo(help.preferredHeight-1));
+            var content=help.GetComponentInParent<ScrollRect>().content;
+            Assert.That(content.rect.height,Is.GreaterThanOrEqualTo(-help.rectTransform.anchoredPosition.y+help.rectTransform.rect.height));
+            Click("SettingsTab2");Assert.That(HasActive("TextScale"), Is.False);Click("SettingsDone");
+            yield return null;
+            Assert.That(app.Session.State,Is.Null);
         }
 
         [UnityTest] public IEnumerator PLAY_V16_EachThemeKeepsOneMenuPrimaryWithAndWithoutACheckpoint()
@@ -58,9 +45,9 @@ namespace DiceCraft.Tests
                 {
                     if(saved){StartRun("16010");Click("Pause");Click("MainMenu");}
                     string file=saved?ExtraFileHash07(app.SaveLocation):null;
-                    foreach(int scale in new[]{100,150})
+                    foreach(int scale in new[]{100})
                     {
-                        SettlementField07("textScale07",scale);UiKit.FontScale=scale/100f;
+
                         foreach(var theme in ThemeRegistry.All)
                         {
                             app.ApplyTheme11(theme.Id);
@@ -82,7 +69,7 @@ namespace DiceCraft.Tests
                     else Assert.That(File.Exists(app.SaveLocation),Is.False);
                 }
             }
-            finally { SettlementField07("textScale07",100);UiKit.FontScale=1;app.ApplyTheme11(previousTheme,false); }
+            finally { app.ApplyTheme11(previousTheme,false); }
         }
 
         [UnityTest] public IEnumerator PLAY_V16_SixPreviewsUseNativeSpritesAndOneCurrentMarker()
@@ -99,7 +86,7 @@ namespace DiceCraft.Tests
                 {
                     var tile=Button("ThemeTile16_"+choices[i].Id);
                     var panel=(RectTransform)tile.transform;
-                    float height=UiKit.FontScale>=1.25f?285:277;
+                    float height=277;
                     Assert.That(panel.anchoredPosition,Is.EqualTo(new Vector2(24+(i%3)*416,-(140+(i/3)*(height+16)))));
                     var preview=tile.transform.Find("ThemePreview16").GetComponent<Image>();
                     var id=choices[i].Id;

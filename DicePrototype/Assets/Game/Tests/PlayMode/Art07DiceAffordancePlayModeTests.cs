@@ -17,7 +17,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART07_DICE_DebugAppliedTableAllCloseRoutesRestoreGripsWithoutApplyingDraft()
         {
-            foreach(int font in new[]{100,150})
+            foreach(int font in new[]{100})
             {
                 yield return DiceLabelBegin07(font);
                 string normalPath=Path.Combine(saveDirectory,"active-run.json");byte[] normal=File.ReadAllBytes(normalPath);
@@ -130,7 +130,7 @@ namespace DiceCraft.Tests
 
         [UnityTest] public IEnumerator PLAY_ART07_DICE_VisibleGripUsesExistingHitAndPendingHollowChecksKeepPipsClear()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return DiceLabelBegin07(font);DiceLabelApply07(10,true);yield return new WaitForSecondsRealtime(.25f);
                 string[] ids=app.Session.State.dice.Select(d=>d.dieId).ToArray();

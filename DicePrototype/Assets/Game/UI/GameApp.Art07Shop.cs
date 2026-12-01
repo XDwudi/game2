@@ -58,25 +58,24 @@ namespace DiceCraft
             if(bodyHeight>0)height=bodyHeight;
             bool full=width>=190&&height>=250;
             float padding=full?12:10,bottom=height-(full?14:20);
-            float fontScale=Mathf.Max(1,UiKit.FontScale);
-            float metadataHeight=Mathf.Max(30,14*fontScale*1.55f);
+            float metadataHeight=Mathf.Max(30,14*1.55f);
             DrawControllerRarity07(parent,definition,false,width,height);
             var rarity=(RectTransform)parent.Find("RarityLabel");
             rarity.anchoredPosition=new Vector2(48,-6);
             rarity.sizeDelta=new Vector2(width-48-padding-40,metadataHeight);
             var rarityText=rarity.GetComponent<TextMeshProUGUI>();
-            rarityText.fontSize=14*UiKit.FontScale;
+            rarityText.fontSize=14;
             var ticks=(RectTransform)parent.Find("RarityTicks");
             ticks.anchoredPosition=new Vector2(padding,-(6+metadataHeight*.5f-2));
             EnchantBadge(parent,enchantment,width-padding-32,6,32);
 
             // Reserve a complete CJK line at enlarged text sizes. Decoration yields to readable ink.
-            float titleSize=full?24:20,titleHeight=titleSize*fontScale*1.55f;
+            float titleSize=full?24:20,titleHeight=titleSize*1.55f;
             float titleY=full?32:30;
             var name=UiKit.Text(parent,"Name",NameOf(definition),padding,titleY,width-padding*2,titleHeight,titleSize,UiKit.Ink,TextAlignmentOptions.Center);
             name.fontStyle=FontStyles.Bold;
             name.textWrappingMode=TextWrappingModes.NoWrap;name.overflowMode=TextOverflowModes.Ellipsis;
-            float footerHeight=Mathf.Max(24,16*fontScale*1.55f);
+            float footerHeight=Mathf.Max(24,16*1.55f);
             float footerY=bottom-footerHeight;
             float imageTop=titleY+titleHeight+2;
             float imageSize=Mathf.Min(width-padding*2,footerY-imageTop-3);
@@ -151,7 +150,7 @@ namespace DiceCraft
                 var corners=new Vector3[4];((RectTransform)anchor.transform).GetWorldCorners(corners);
                 Vector2 right=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
                 Vector2 left=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[1]));
-                bool besidePool=!inDialog&&!Compact07&&UiKit.FontScale<=1&&ViewState.phase=="Selecting"&&ViewState.dice.Count<=5&&
+                bool besidePool=!inDialog&&ViewState.phase=="Selecting"&&ViewState.dice.Count<=5&&
                     ViewState.dice.Count-ViewState.hand.orderedLockedIds.Count<=3;
                 float width=420;
                 art07TooltipOwner=owner;art07Tooltip=UiKit.Frame(overlay,"ContentTooltip",0,0,width,1,UiKit.Paper,UiKit.Ink);

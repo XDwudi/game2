@@ -144,20 +144,20 @@ namespace DiceCraft.Tests
         }
         [UnityTest] public IEnumerator PLAY_ART07_POST_QualifiedHasNonblockingTailPauseSkipAndNoSecondRealStamp()
         {
-            SettlementField07("textScale07",150);UiKit.FontScale=1.5f;
+
             FxScene07(s=>s.target="1");Assert.That(app.Send(new SessionCommand{kind=CommandKind.Submit}).accepted,Is.True);yield return WaitFxPhase07(PresentationPhase.TargetState);
             Assert.That(app.QualifiedStampPlaying07,Is.True);Assert.That(app.IsBusy,Is.True);int begins=app.QualifiedStampBegins07;
             Click("Pause");float fullPause=app.QualifiedStampElapsed07;
-            yield return app.StartCoroutine(CaptureEdge07("S08-qualified-live-full-150"));
+            yield return app.StartCoroutine(CaptureEdge07("S08-qualified-live-full-100"));
             Assert.That(app.QualifiedStampElapsed07,Is.EqualTo(fullPause).Within(.001f));Click("Resume");
             double limit=Time.realtimeSinceStartupAsDouble+3;while(app.PresentationPlaying07&&Time.realtimeSinceStartupAsDouble<limit)yield return null;
             Assert.That(app.IsBusy,Is.False);Assert.That(app.QualifiedStampPlaying07,Is.True,"The remaining 200ms must not extend the scoring gate.");Assert.That(app.QualifiedStampElapsed07,Is.GreaterThan(.24f).And.LessThan(.48f));
             string state=GameSession.StateHash(app.Session.State);byte[] save=File.ReadAllBytes(app.SaveLocation);
             Click("Pause");float paused=app.QualifiedStampElapsed07;yield return new WaitForSecondsRealtime(.08f);Assert.That(app.QualifiedStampElapsed07,Is.EqualTo(paused).Within(.001f));
-            yield return app.StartCoroutine(CaptureEdge07("S08-qualified-live-tail-150"));
+            yield return app.StartCoroutine(CaptureEdge07("S08-qualified-live-tail-100"));
             Assert.That(app.QualifiedStampElapsed07,Is.EqualTo(paused).Within(.001f));Click("Resume");
             app.SkipVisual();Assert.That(app.QualifiedStampPlaying07,Is.False);Assert.That(GameSession.StateHash(app.Session.State),Is.EqualTo(state));CollectionAssert.AreEqual(save,File.ReadAllBytes(app.SaveLocation));
-            yield return app.StartCoroutine(CaptureEdge07("S08-qualified-live-badge-150"));
+            yield return app.StartCoroutine(CaptureEdge07("S08-qualified-live-badge-100"));
             Assert.That(app.Send(new SessionCommand{kind=CommandKind.Roll}).accepted,Is.True);app.SkipVisual();foreach(var die in app.Session.State.dice)app.Session.TogglePending(die.dieId);
             Assert.That(app.Send(new SessionCommand{kind=CommandKind.ConfirmLocks}).accepted,Is.True);yield return WaitForIdle();Assert.That(app.Send(new SessionCommand{kind=CommandKind.Submit}).accepted,Is.True);
             limit=Time.realtimeSinceStartupAsDouble+5;while(app.PresentationPlaying07&&Time.realtimeSinceStartupAsDouble<limit)yield return null;

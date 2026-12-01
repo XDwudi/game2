@@ -18,7 +18,7 @@ namespace DiceCraft.Tests
         {
             Assert.That(Screen.width == 1280 && Screen.height == 720 || Screen.width == 1920 && Screen.height == 1080);
             var originalTheme = app.ThemeId11;
-            int originalScale = Mathf.RoundToInt(UiKit.FontScale * 100);
+
             bool originalClean = GameApp.CleanCapture11;
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../../artifacts/cache/v11/w21/pressure-hint",
                 Screen.width + "x" + Screen.height));
@@ -31,9 +31,9 @@ namespace DiceCraft.Tests
                 {
                     app.ApplyTheme11(theme);
                     Assert.That(app.ThemeId11, Is.EqualTo(theme));
-                    foreach (int percent in new[] { 100, 150 })
+                    foreach (int percent in new[] {100})
                     {
-                        W11TextScale(percent);
+                        RefreshLayout11();
                         string scope = theme + "-" + percent;
                         yield return RolloutShot18(Path.Combine(folder, scope));
                         AssertPressureHintLines16("到这一关时再选择。高压挑战：目标 ×1.5，过关奖励 10 金币（普通 5）。", scope);
@@ -44,7 +44,7 @@ namespace DiceCraft.Tests
             {
                 GameApp.CleanCapture11 = originalClean;
                 app.ApplyTheme11(originalTheme);
-                W11TextScale(originalScale);
+                RefreshLayout11();
             }
         }
 
@@ -93,9 +93,9 @@ namespace DiceCraft.Tests
                     yield return W14Load(shop);
                     app.ApplyTheme11(theme);
                     Assert.That(app.ThemeId11, Is.EqualTo(theme));
-                    foreach (int percent in new[] { 100, 150 })
+                    foreach (int percent in new[] {100})
                     {
-                        W11TextScale(percent);
+                        RefreshLayout11();
                         Click("ViewCycle");
                         yield return W11Settle();
                         var dialog = FindActive<RectTransform>("Dialog");
@@ -109,9 +109,9 @@ namespace DiceCraft.Tests
                     }
                     Click("LeaveShop"); yield return WaitForIdle();
                     Assert.That(app.Session.State.phase, Is.EqualTo("StagePreview"));
-                    foreach (int percent in new[] { 100, 150 })
+                    foreach (int percent in new[] {100})
                     {
-                        W11TextScale(percent); yield return W11Settle();
+                        RefreshLayout11(); yield return W11Settle();
                         var main = W14Main;
                         var strip = (RectTransform)main.Find("ChapterStrip16");
                         var entry = (RectTransform)main.Find("EntryNotes16");
@@ -146,7 +146,7 @@ namespace DiceCraft.Tests
             }
             finally
             {
-                W11TextScale(100); app.ApplyTheme11(GameTheme.DefaultId); GameApp.CleanCapture11 = clean;
+                RefreshLayout11(); app.ApplyTheme11(GameTheme.DefaultId); GameApp.CleanCapture11 = clean;
                 File.WriteAllLines(Path.Combine(output, "stages-report.txt"), report.Concat(failures));
             }
             Assert.That(failures, Is.Empty, string.Join("\n", failures));

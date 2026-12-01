@@ -39,7 +39,7 @@ namespace DiceCraft
             =>InternalReasons16.Any(prefix=>message.StartsWith(prefix,StringComparison.Ordinal));
 
         private string NoticeContext07()=>string.Join("/",inMenu,modal,debugPanel,IsBusy,Session?.HasPendingSave??false,
-            guideInline07,main!=null&&main.Find("FirstRunGuide") is Transform guide&&guide.gameObject.activeSelf,!string.IsNullOrEmpty(boundaryTip07),draggedDie07!=null,IsControllerDragging,Screen.width,Screen.height,textScale07,
+            guideInline07,main!=null&&main.Find("FirstRunGuide") is Transform guide&&guide.gameObject.activeSelf,!string.IsNullOrEmpty(boundaryTip07),draggedDie07!=null,IsControllerDragging,Screen.width,Screen.height,
             ViewState?.phase??"menu",ViewState?.actionSequence??0,toastApplicationPaused07);
         private void PauseNotices07(bool paused){toastApplicationPaused07=paused;toastDirty07=true;}
         private void HideNotices07()
@@ -104,7 +104,7 @@ namespace DiceCraft
                         toasts07.Remove(selectedItem);toastDirty07=true;
                         ShowNoticeDetails07(selectedItem.detail??selectedItem.text,selectedItem.error,selectedItem.detail!=null);
                     },UiKit.Paper);
-                    var label=open.GetComponentInChildren<TextMeshProUGUI>();label.fontSize=20*UiKit.FontScale;label.textWrappingMode=TextWrappingModes.NoWrap;
+                    var label=open.GetComponentInChildren<TextMeshProUGUI>();label.fontSize=20;label.textWrappingMode=TextWrappingModes.NoWrap;
                     // Keep keyboard focus inside this compact target, including
                     // the 62px diagnostic score band above the factor buttons.
                     var focus=open.transform.Find("Focus") as RectTransform;
@@ -145,7 +145,7 @@ namespace DiceCraft
             {
                 // Existing explicit 32-instance diagnostic exception: only its
                 // read-only score preview can yield, never dice or main actions.
-                var preview=new Rect(1408,Compact07?282:288,480,height);
+                var preview=new Rect(1408,288,480,height);
                 // A details hit target must also leave the six multiplier buttons
                 // unobscured. Retry as a one-line summary when this band is too short.
                 if(!main.GetComponentsInChildren<Selectable>(false).Any(control=>ToastOverlap07(preview,ToastRect07((RectTransform)control.transform),0)))
@@ -204,14 +204,6 @@ namespace DiceCraft
                 if(ViewState?.hand==null)for(float y=936-height;y>=480;y-=80)for(float x=40;x<=1408;x+=496)yield return new Vector2(x,y);
                 yield break;
             }
-            if(Compact07)
-            {
-                bool lowerRowEmpty=(ViewState?.hand?.orderedLockedIds.Count??0)<=4;
-                if(lowerRowEmpty){yield return new Vector2(648,921-height);yield return new Vector2(1140,921-height);}
-                yield return new Vector2(384,653-height);yield return new Vector2(1408,653-height);
-                if(!lowerRowEmpty){yield return new Vector2(648,921-height);yield return new Vector2(1140,921-height);}
-            }
-            else
             {
                 yield return new Vector2(1408,928-height);yield return new Vector2(912,928-height);yield return new Vector2(416,928-height);
                 yield return new Vector2(384,620);yield return new Vector2(1408,620);

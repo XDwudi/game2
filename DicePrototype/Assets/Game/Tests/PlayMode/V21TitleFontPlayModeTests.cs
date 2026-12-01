@@ -57,7 +57,7 @@ namespace DiceCraft.Tests
             {
                 GameApp.CleanCapture11 = true;
                 PlayerPrefs.SetInt("reduced", 1);
-                foreach (int percent in new[] {100, 150})
+                foreach (int percent in new[] {100})
                 {
                     W11Apply(IdentityWinningHand20X(0));
                     yield return GoldenStyle21(theme, percent);
@@ -147,7 +147,7 @@ namespace DiceCraft.Tests
             Assert.That(UiKit.TitleFont != null, Is.EqualTo(ExpectedRoles21(theme) != TextRole.None),
                 theme + ": the player must resolve exactly the approved title configuration.");
             Assert.That(ThemeRegistry.Current.TitleRoles, Is.EqualTo(ExpectedRoles21(theme)));
-            W11TextScale(percent);
+            RefreshLayout11();
             yield return W11Settle();
         }
 

@@ -19,7 +19,7 @@ namespace DiceCraft
             // The rail number keeps its regular cut: a bold style here pulls in a second font atlas whose
             // fallback material is created and released on every replay (caught by the 200-replay test).
             float text=number.GetPreferredValues(number.text).x;
-            float width=Mathf.Clamp(text+44,Mathf.Min(maxWidth,Compact07?150:190),maxWidth);
+            float width=Mathf.Clamp(text+44,Mathf.Min(maxWidth,190),maxWidth);
             well.anchoredPosition=new Vector2(panelWidth-8-width,-(center-half));well.sizeDelta=new Vector2(width,half*2);
         }
 

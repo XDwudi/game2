@@ -95,10 +95,9 @@ namespace DiceCraft.Tests
             W11Invoke("TickScore11");W11Invoke("TickLibraryEffects07",0f);
             Canvas.ForceUpdateCanvases();
         }
-        private void W11TextScale(int percent)
+        private void RefreshLayout11()
         {
-            typeof(GameApp).GetField("textScale07",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(app,percent);
-            UiKit.FontScale=percent/100f;app.Refresh();Canvas.ForceUpdateCanvases();
+            app.Refresh();Canvas.ForceUpdateCanvases();
         }
 
         [UnityTest] public IEnumerator PLAY_V11_W11_CheckpointScreensDefaultAndSwiss()
@@ -113,9 +112,9 @@ namespace DiceCraft.Tests
                 foreach(string theme in new[]{"default","swiss"})
                 {
                     app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));
-                    foreach(int percent in Screen.width==1280?new[]{100,150}:new[]{100})
+                    foreach(int percent in new[]{100})
                     {
-                        W11TextScale(percent);string tag=theme+(percent==100?"":"-text"+percent);
+                        RefreshLayout11();string tag=theme+(percent==100?"":"-text"+percent);
                         // (a) selecting: five dice, three cards; two locked, one selected.
                         W11Apply(W11Scene(W11Cards3,new[]{4,4,6,2,4},"bbbrb",2,true));
                         app.Session.TogglePending(app.Session.State.dice[4].dieId);app.Refresh();
@@ -147,7 +146,7 @@ namespace DiceCraft.Tests
                         finally{app.enabled=enabled;}
                         app.SkipVisual();yield return W11Settle();yield return W11Capture(tag+"-b4-after-scoring");
                     }
-                    W11TextScale(100);
+                    RefreshLayout11();
                 }
             }
             finally

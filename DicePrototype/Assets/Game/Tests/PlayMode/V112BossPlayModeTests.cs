@@ -196,7 +196,7 @@ namespace DiceCraft.Tests
 
         // ================================================================== U1: the hint on every boss card, the tier words
         /// <summary>U1: the stage intel dialog and the stage select print "应对：" and the hint whole under the boss's effect,
-        /// inside the card, in every style at 100 % and 150 % (the tallest regular and final cards and 乾坤颠倒); the handbook's
+        /// inside the card, in every style at 100 % (the tallest regular and final cards and 乾坤颠倒); the handbook's
         /// chapter boss row carries it; the play card names the tier 开胃 / 考验 / 难关 / 终局 and its hover gives the hint.</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_V112_U1_BossCardsPrintTheirHintWhole()
         {
@@ -237,9 +237,9 @@ namespace DiceCraft.Tests
                         if(text.fontSize<19.49f)failures.Add(scope+": the hint is "+text.fontSize+" units, below the 19.5 floor");
                         foreach(string name in new[]{"ModifierName","ModifierText","ModifierHint","Loot"})V112Visible(V112Child(card,name),inside,scope+" "+name,failures);
                     }
-                    foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
+                    foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                     {
-                        app.ApplyTheme11(theme);W11TextScale(font);
+                        app.ApplyTheme11(theme);RefreshLayout11();
                         Click("ViewCycle");yield return W11Settle();
                         Card(theme+"-"+font+" "+id+" intel");
                         if(theme=="default"||theme=="sancai")yield return V112Shot("u1-intel-"+id+"-"+theme+"-"+font);
@@ -247,9 +247,9 @@ namespace DiceCraft.Tests
                     }
                     // 首领图鉴: the handbook's row of this chapter's boss (the shop reads the chapter of the next stage).
                     app.ApplyTheme11(GameTheme.DefaultId);
-                    foreach(int font in new[]{100,150})
+                    foreach(int font in new[]{100})
                     {
-                        W11TextScale(font);Click("Handbook");Click("HandbookRules09");yield return W11Settle();
+                        RefreshLayout11();Click("Handbook");Click("HandbookRules09");yield return W11Settle();
                         var title=V112Overlay.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t=>t.name.StartsWith("Rule09Title",StringComparison.Ordinal)&&t.text=="本章首领 · "+def.displayName);
                         if(title==null)failures.Add(font+" "+id+": the handbook has no row for the chapter's boss");
                         else
@@ -262,13 +262,13 @@ namespace DiceCraft.Tests
                     }
                     Click("LeaveShop");yield return WaitForIdle();
                     Assert.That(app.Session.State.phase,Is.EqualTo("StagePreview"));
-                    foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
+                    foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                     {
-                        app.ApplyTheme11(theme);W11TextScale(font);yield return W11Settle();
+                        app.ApplyTheme11(theme);RefreshLayout11();yield return W11Settle();
                         Card(theme+"-"+font+" "+id+" select");
                         if(theme=="default"||theme=="sancai")yield return V112Shot("u1-select-"+id+"-"+theme+"-"+font);
                     }
-                    W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
+                    RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);
                 }
             }
         }
@@ -291,9 +291,9 @@ namespace DiceCraft.Tests
                     string off=scene.controllers[1].instanceId;scene.handDisabledControllerIds=new List<string>{off};
                     W11Apply(scene);yield return W11Settle();
                     Assert.That(app.Session.State.hand.disabledControllerIds,Is.EqualTo(new[]{off}));
-                    foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
+                    foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                     {
-                        app.ApplyTheme11(theme);W11TextScale(font);yield return W11Settle();
+                        app.ApplyTheme11(theme);RefreshLayout11();yield return W11Settle();
                         string scope=modifier+" "+theme+"-"+font;
                         foreach(var c in app.Session.State.controllers)
                         {
@@ -313,7 +313,7 @@ namespace DiceCraft.Tests
                         }
                         yield return V112Shot("u2-"+modifier+"-"+theme+"-"+font);
                     }
-                    W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);yield return W11Settle();
+                    RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);yield return W11Settle();
                     // v1.1.3 (RULES_DELTA 10): the hover names the bar and the submissions (TEST_CHANGES T-UI-01).
                     yield return V112Hover(FindActive<RectTransform>("Controller_"+off),"本手失效：技能不发动（加格数的卡本手不加格）；提交次数入关时已定，不受影响；下一手重新抽。",modifier+" hover",failures);
                 }
@@ -357,9 +357,9 @@ namespace DiceCraft.Tests
                     V112Visible(V112Child(root,"Label"),face,scope+" label",failures);
                     report.Add(scope+": '"+V112Child(root,"Label").text+"' / '"+mark.text+"'");
                 }
-                foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
+                foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                 {
-                    app.ApplyTheme11(theme);W11TextScale(font);string scope=theme+"-"+font;
+                    app.ApplyTheme11(theme);RefreshLayout11();string scope=theme+"-"+font;
                     // Rolled once, nothing locked: the primary roll.
                     W11Apply(V112Scene("B12",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,true));yield return W11Settle();
                     Assert.That(app.Session.NextRollToll,Is.EqualTo(2));
@@ -375,7 +375,7 @@ namespace DiceCraft.Tests
                     if(!hint.text.Replace("\n","").StartsWith(refused,StringComparison.Ordinal))failures.Add(scope+": the hint reads '"+hint.text+"'");
                     V112Visible(hint,V112Inside(FindActive<RectTransform>("ActionReasonUnderlay")),scope+" hint",failures);
                 }
-                W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);
                 var shortScene=V112Scene("B12",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,true);shortScene.gold=1;W11Apply(shortScene);yield return W11Settle();
                 yield return V112Hover(Button("Roll"),refused,"short hover",failures);
                 int rolls=app.Session.State.hand.rollsRemaining;
@@ -410,13 +410,13 @@ namespace DiceCraft.Tests
                 StartRun("112006");
                 var notes=new[]{GameApp.BestHandNote112,"只算最高一手","最高一手"};
                 // The top bar as a player's run draws it (GameApp.CleanCapture11): the debug workspace's 调试对局 label and 组合试验
-                // button take about 260 units of the bar, and at 150 % the frame then has no room for even 最高一手 beside an
+                // button take about 260 units of the bar, and at 100 % the frame then has no room for even 最高一手 beside an
                 // eight-digit target (first run 2026-11-29; a known limit of the debug workspace, W9 notes). The debug chrome is
                 // checked at 100 % below.
                 bool clean=GameApp.CleanCapture11;
-                foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
+                foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                 {
-                    app.ApplyTheme11(theme);W11TextScale(font);string scope=theme+"-"+font;
+                    app.ApplyTheme11(theme);RefreshLayout11();string scope=theme+"-"+font;
                     var scene=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);scene.score="1200";
                     GameApp.CleanCapture11=true;
                     W11Apply(scene);yield return W11Settle();
@@ -445,7 +445,7 @@ namespace DiceCraft.Tests
                     GameApp.CleanCapture11=clean;
                 }
                 GameApp.CleanCapture11=clean;
-                W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);
                 var best=V112Scene("B34",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);best.score="1200";W11Apply(best);yield return W11Settle();
                 // The debug workspace's own chrome at 100 %: the full note, whole and on screen.
                 var debugNote=V112Child(FindActive<RectTransform>("StageScoreFrame"),"BestHandNote112");
@@ -489,10 +489,10 @@ namespace DiceCraft.Tests
                     scene.colorLevels.Single(h=>h.handId=="all_red").level=4;
                     W11Apply(scene);yield return W11Settle();
                     string Expected(int level)=>modifier=="B28"?(level>0?"本关按 0 级计算":null):level>3?"本关按 "+(level-3)+" 级计算":level>0?"本关按 0 级计算":null;
-                    foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
+                    foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                     {
                         if(modifier=="B28"&&(theme!="default"||font!=100))continue;
-                        app.ApplyTheme11(theme);W11TextScale(font);yield return W11Settle();string scope=modifier+" "+theme+"-"+font;
+                        app.ApplyTheme11(theme);RefreshLayout11();yield return W11Settle();string scope=modifier+" "+theme+"-"+font;
                         Click("Handbook");Click("HandbookHands");yield return W11Settle();
                         foreach(var level in app.Session.State.handLevels.Where(h=>h.handId!="scatter"))
                         {
@@ -517,7 +517,7 @@ namespace DiceCraft.Tests
                         }
                         Click("HandbookHands");W11Invoke("CloseModal");yield return null;
                     }
-                    W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);yield return W11Settle();
+                    RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);yield return W11Settle();
                     // The breakdown of the expected hand (a pair of threes): its hand step names the level it is read at.
                     Click("Factor0");yield return W11Settle();
                     var hand=V112Overlay.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t=>t.name=="Source"&&t.text.StartsWith("牌型倍率",StringComparison.Ordinal));
@@ -540,9 +540,9 @@ namespace DiceCraft.Tests
             try
             {
                 foreach(var (modifier,cards,pips,colors) in new[]{("B39",new[]{"C13","C50"},new[]{3,3,5,2,4},"rrrbb"),("B29",new[]{"C02"},new[]{3,3,5,2,4},"bbbbb")})
-                foreach(int font in new[]{100,150})
+                foreach(int font in new[]{100})
                 {
-                    W11TextScale(font);string scope=modifier+"-"+font;
+                    RefreshLayout11();string scope=modifier+"-"+font;
                     W11Apply(V112Scene(modifier,cards,pips,colors,3,true));yield return W11Settle();
                     Click("Factor0");yield return W11Settle();
                     var marked=V112Overlay.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t=>t.name=="Calculation"&&t.text.Contains("（减半）")).ToArray();
@@ -561,7 +561,7 @@ namespace DiceCraft.Tests
                     W11Invoke("CloseModal");yield return null;
                 }
             }
-            finally{W11TextScale(100);}
+            finally{RefreshLayout11();}
             V112Fail(failures,report,"u8-halved");
         }
 
@@ -604,9 +604,9 @@ namespace DiceCraft.Tests
                         report.Add(at+": '"+text.text+"' "+tag);
                     }
                 }
-                foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
+                foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                 {
-                    app.ApplyTheme11(theme);W11TextScale(font);string scope=theme+"-"+font;
+                    app.ApplyTheme11(theme);RefreshLayout11();string scope=theme+"-"+font;
                     W11Apply(V112Scene("B40",new[]{"C39"},new[]{1,1,6,4,3},"bbrbb",2,true));yield return W11Settle();
                     var preview=app.Session.PreviewScoreRange()?.minimum;
                     if(preview==null||!preview.effectivePips.SequenceEqual(new[]{6,6}))failures.Add(scope+": the preview reads pips "+string.Join(",",preview?.effectivePips??new int[0]));
@@ -626,7 +626,7 @@ namespace DiceCraft.Tests
                     yield return V112Shot("u9-flip-ten-"+theme+"-"+font);
                     app.Session.ClearPending();
                 }
-                W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);
+                RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);
                 // U10: 出头鸟 seals the highest submitted die, the leftmost of the two sixes; 万籁俱寂's second version seals the
                 // same way (RULES_DELTA 3.5, 4.1, 8).
                 foreach(var (modifier,name) in new[]{("B05","出头鸟"),("B37","万籁俱寂")})
@@ -647,7 +647,7 @@ namespace DiceCraft.Tests
 
         // ================================================================== U11: the colour rows of the shop
         /// <summary>U11 (review L1): the shop's 全蓝 and 全红 rows show "x 级 · 加成 +y" whole in their row, left of the price,
-        /// never splitting "加成", in every style at 100 % and 150 % (run at 1920x1080 and 1280x720); the hover keeps the change.</summary>
+        /// never splitting "加成", in every style at 100 % (run at 1920x1080 and 1280x720); the hover keeps the change.</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_V112_U11_ColourRowsOfTheShopAreWhole()
         {
             var failures=new List<string>();var report=new List<string>();
@@ -674,9 +674,9 @@ namespace DiceCraft.Tests
                     var c=app.Config.Color(id);int next=Math.Min(c.maxLevel,app.Session.State.colorLevels.Single(l=>l.handId==id).level+1);
                     return next+" 级 · 加成 +"+PlayerNumberFormat.Ratio(c.baseAdd100+(long)next*c.addPerLevel100,100);
                 }
-                foreach(string theme in AllStyles9a)foreach(int font in new[]{100,150})
+                foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                 {
-                    app.ApplyTheme11(theme);W11TextScale(font);yield return Art073Settle(.3f);Canvas.ForceUpdateCanvases();
+                    app.ApplyTheme11(theme);RefreshLayout11();yield return Art073Settle(.3f);Canvas.ForceUpdateCanvases();
                     string scope=theme+"-"+font;
                     foreach(var (offerId,id) in new[]{("w7-blue","all_blue"),("w7-red","all_red")})
                     {
@@ -702,9 +702,9 @@ namespace DiceCraft.Tests
                         if(lines.Count>2)failures.Add(at+": "+lines.Count+" lines: "+string.Join(" / ",lines));
                         report.Add(at+": "+string.Join(" / ",lines)+" at "+text.fontSize.ToString("0.0",CultureInfo.InvariantCulture));
                     }
-                    if(theme=="default"||theme=="sancai"||font==150)yield return V112Shot("u11-shop-"+theme+"-"+font);
+                    yield return V112Shot("u11-shop-"+theme+"-"+font);
                 }
-                W11TextScale(100);app.ApplyTheme11(GameTheme.DefaultId);yield return Art073Settle(.3f);
+                RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);yield return Art073Settle(.3f);
                 var blue=app.canvas.GetComponentsInChildren<RectTransform>(false).First(t=>t.name=="Product_w7-blue").Find("Inspect");
                 yield return V112Hover(blue,"Lv.0 → Lv.1 · 加成 +0.25 → +0.75","blue hover",failures);
             }

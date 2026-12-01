@@ -18,7 +18,7 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_ART07_ScoreDrawerThreeFontsMapEverySourceAndWheelReachEveryGlyph()
         {
             yield return ExtraBegin07();
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return CardSetFont07(font);if(app.Session.State==null)StartRun("70931");
                 foreach(var kind in new[]{Art07FixtureKind.MaximumTable,Art07FixtureKind.Debug32})
@@ -50,7 +50,7 @@ namespace DiceCraft.Tests
 
         [UnityTest] public IEnumerator PLAY_ART07_ScoreDrawerC53BranchAndHistoricalRowsKeepFrozenExactValuesAndCopy()
         {
-            yield return ExtraBegin07();yield return CardSetFont07(150);StartRun("70932");
+            yield return ExtraBegin07();yield return CardSetFont07(100);StartRun("70932");
             var scene=InformationScene07(Art07FixtureKind.SharedHalf);scene.randomOverrides.Clear();ApplyInformationScene07(scene);yield return ExtraIdle07();
             var frozen=app.Session.PreviewSnapshot();string owner=app.Session.PreviewScoreRange().randomOwnerIds.Single();
             int q=app.Config.Controller("C53").parameters.factorUnits2.Last();var branch=frozen.Clone();
@@ -90,12 +90,11 @@ namespace DiceCraft.Tests
                 ?"被封印：计 0":"这颗骰子计 "+score.pipContributions[i]+" 分";
         private IEnumerator DrawerWalk07(string id,SubmissionSnapshot snapshot,ScoreBreakdown score)
         {
-            var dialog=FindActive<RectTransform>("Dialog");bool responsive=Screen.safeArea.width<=1366&&UiKit.FontScale>=1.25f;
-            Assert.That(dialog.GetComponent<Art07ScoreDrawerMotion>().IsPlaying,Is.False);
-            Vector2 expectedPosition=responsive?new Vector2(352,-304):new Vector2(496,-400);
+            var dialog=FindActive<RectTransform>("Dialog");            Assert.That(dialog.GetComponent<Art07ScoreDrawerMotion>().IsPlaying,Is.False);
+            Vector2 expectedPosition=new Vector2(496,-400);
             TestContext.WriteLine("Settled drawer anchor: "+dialog.anchoredPosition.x.ToString("R")+", "+dialog.anchoredPosition.y.ToString("R"));
             Assert.That(Vector2.Distance(dialog.anchoredPosition,expectedPosition),Is.LessThanOrEqualTo(.001f),"RectTransform float placement precision; less than 0.001 design pixel.");
-            Assert.That(dialog.sizeDelta,Is.EqualTo(responsive?new Vector2(1536,632):new Vector2(1280,520)));
+            Assert.That(dialog.sizeDelta,Is.EqualTo(new Vector2(1280,520)));
             Assert.That(dialog.GetComponent<Art07PanelMotion>().ExitDuration,Is.EqualTo(.10f));
             Assert.That(dialog.GetComponent<Art07ScoreDrawerMotion>().IsPlaying,Is.False);
             var formula=FindActive<TextMeshProUGUI>("Formula");var scroll=formula.GetComponentInParent<UnityEngine.UI.ScrollRect>();Assert.That(scroll,Is.Not.Null);

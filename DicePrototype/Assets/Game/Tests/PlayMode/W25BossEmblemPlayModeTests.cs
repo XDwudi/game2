@@ -41,9 +41,9 @@ namespace DiceCraft.Tests
                             stageIndex: family == "final" ? 23 : 2, modifier: modifier);
                         W11Apply(scene);
                         Assert.That(app.Session.State.stage.modifierId, Is.EqualTo(modifier));
-                        foreach (int percent in new[] { 100, 150 })
+                        foreach (int percent in new[] {100})
                         {
-                            W11TextScale(percent);
+                            RefreshLayout11();
                             AssertEmblemDrawn25(theme, family, modifier, "BossEmblem11", percent == 100 ? 72 : 60);
                             AssertBossReadoutVisible10(modifier);
                             AssertEmblemLabels25("BossModifierName", "BossModifierText", "BossLoot11");
@@ -57,9 +57,9 @@ namespace DiceCraft.Tests
                 foreach (string theme in themes)
                 {
                     app.ApplyTheme11(theme);
-                    foreach (int percent in new[] { 100, 150 })
+                    foreach (int percent in new[] {100})
                     {
-                        W11TextScale(percent);
+                        RefreshLayout11();
                         AssertEmblemDrawn25(theme, "final", "B38", "BossEmblem15", 176);
                         AssertEmblemLabels25("EndMessage");
                         observations++;
@@ -72,9 +72,9 @@ namespace DiceCraft.Tests
                 foreach (string theme in themes)
                 {
                     app.ApplyTheme11(theme);
-                    foreach (int percent in new[] { 100, 150 })
+                    foreach (int percent in new[] {100})
                     {
-                        W11TextScale(percent);
+                        RefreshLayout11();
                         AssertEmblemDrawn25(theme, "economy", "B12", "BossMark14", 22);
                         Assert.That(Text10("NextStage14"), Does.Contain("首领"));
                         AssertEmblemLabels25("NextStage14");
@@ -88,9 +88,9 @@ namespace DiceCraft.Tests
                 foreach (string theme in themes)
                 {
                     app.ApplyTheme11(theme);
-                    foreach (int percent in new[] { 100, 150 })
+                    foreach (int percent in new[] {100})
                     {
-                        W11TextScale(percent);
+                        RefreshLayout11();
                         AssertEmblemDrawn25(theme, "target", "B11", "BossEmblem15", 176);
                         Assert.That(Text10("BossName15"), Is.EqualTo(app.Config.Modifier("B11").displayName));
                         AssertEmblemLabels25("BossName15");
@@ -106,7 +106,7 @@ namespace DiceCraft.Tests
             {
                 Application.logMessageReceived -= OnLog;
                 app.ApplyTheme11(initialTheme);
-                W11TextScale(100);
+                RefreshLayout11();
             }
         }
 

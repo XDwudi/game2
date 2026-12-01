@@ -18,7 +18,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART07_ScoreLabelsPreviewMixedZeroAndRandomKeepEveryGlyphAfterRedraw()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return ScoreLabelBegin07(font);
                 foreach(var kind in new[]{Art07FixtureKind.MaximumTable,Art07FixtureKind.ZeroMultiplier,Art07FixtureKind.SharedHalf,Art07FixtureKind.Debug32})
@@ -107,9 +107,9 @@ namespace DiceCraft.Tests
                 primary.fallbackFontAssetTable=new List<TMP_FontAsset>{fallback};UiKit.Font=primary;
                 Assert.That(primary.HasCharacter('混',false,false),Is.False,"This regression must exercise the fallback rather than warmed production glyphs.");
                 probe=UiKit.Box(app.canvas.transform,"ScoreFallbackProbe07",400,450,1120,180,UiKit.Ink);
-                foreach(int font in new[]{100,125,150})
+                foreach(int font in new[]{100})
                 {
-                    UiKit.FontScale=font/100f;
+
                     for(int redraw=0;redraw<3;redraw++)
                     {
                         UiKit.Clear(probe);
@@ -124,7 +124,7 @@ namespace DiceCraft.Tests
             }
             finally
             {
-                UiKit.Font=prior;UiKit.FontScale=PlayerPrefs.GetInt("art07.textScale",100)/100f;
+                UiKit.Font=prior;
                 if(probe!=null)UnityEngine.Object.Destroy(probe.gameObject);
                 ScoreDestroyTemporaryFont07(primary);ScoreDestroyTemporaryFont07(fallback);
             }
@@ -133,7 +133,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART07_ScoreLabelsControllerOverflowHasDedicatedTenthCellAndCompleteLabel()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return ScoreLabelBegin07(font);
                 foreach(var kind in new[]{Art07FixtureKind.MaximumTable,Art07FixtureKind.Debug32})
@@ -158,7 +158,7 @@ namespace DiceCraft.Tests
 
         private IEnumerator ScoreLabelBegin07(int font)
         {
-            PlayerPrefs.SetInt("art07.textScale",font);PlayerPrefs.SetInt("art07.guideSeen",1);
+            PlayerPrefs.SetInt("art07.guideSeen",1);
             yield return LoadBootstrap();StartRun("70817");
             Assert.That(app.UnlockDebug("XD is god"),Is.True);Assert.That(app.EnterDebugWorkspace(),Is.True);Click("CloseDialog");
         }
@@ -199,7 +199,7 @@ namespace DiceCraft.Tests
         {
             var values=labels.ToArray();var colors=values.Select(t=>t.color).ToArray();
             string state=StateJson();bool saveExisted=File.Exists(app.SaveLocation);byte[] saved=saveExisted?File.ReadAllBytes(app.SaveLocation):null;
-            var report=new ScorePixelReport07{width=Screen.width,height=Screen.height,fontScale=UiKit.FontScale,
+            var report=new ScorePixelReport07{width=Screen.width,height=Screen.height,fontScale=1f,
                 runtimeMvid=typeof(GameApp).Module.ModuleVersionId.ToString(),testMvid=GetType().Module.ModuleVersionId.ToString(),stateBefore=state,saveExistedBefore=saveExisted};
             // Runtime coroutine owns three real end-of-frame captures. The second
             // hidden frame bounds background noise independently from glyph ink.

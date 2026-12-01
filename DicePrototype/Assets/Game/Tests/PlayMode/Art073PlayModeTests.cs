@@ -186,9 +186,9 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART073_ShopAtMaximumShelfSizesStillFitsOnePage()
         {
-            foreach(int font in new[]{100,150})
+            foreach(int font in new[]{100})
             {
-                PlayerPrefs.SetInt("art07.textScale",font);
+
                 var fixture=ShopBoundaryFixture();
                 fixture.controllerOfferPurchases=app.Config.shop.maxControllerOffers-app.Config.shop.initialControllerOffers;
                 fixture.consumableOfferPurchases=app.Config.shop.maxConsumableOffers-app.Config.shop.initialConsumableOffers;
@@ -228,7 +228,7 @@ namespace DiceCraft.Tests
                 foreach(var text in FindActive<RectTransform>("Stats07").GetComponentsInChildren<TextMeshProUGUI>(false))
                     Assert.That(Art073Inside(V06ScreenRect(text.rectTransform),V06ScreenRect(FindActive<RectTransform>("Stats07")),3),Is.True,"font "+font+": "+text.name+" leaves the status panel");
             }
-            PlayerPrefs.SetInt("art07.textScale",100);
+
         }
 
         [UnityTest]

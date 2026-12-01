@@ -85,7 +85,7 @@ namespace DiceCraft.Tests
             var titleFont = typeof(UiKit).GetProperty("TitleFont");
             var titleRoles = typeof(UiKit).GetProperty("TitleRoles");
             var oldFont = UiKit.Font; var oldTitle = UiKit.TitleFont; var oldRoles = UiKit.TitleRoles;
-            var oldLookup = UiKit.ThemeTemplate; float oldScale = UiKit.FontScale;
+            var oldLookup = UiKit.ThemeTemplate;
             var host = new GameObject("FW11_LayoutCanvas",typeof(RectTransform),typeof(Canvas));
             try
             {
@@ -112,10 +112,10 @@ namespace DiceCraft.Tests
                     var surface=card.GetComponent<Image>();surface.sprite=paper;surface.type=Image.Type.Sliced;
                     Call("DrawBossRings11",card,area.width,area.height);
                     float inner=(float)Call("StageInnerWidth11",area.width);
-                    foreach(float scale in new[]{1f,1.5f})foreach(bool lifted in new[]{false,true})
+                    foreach(float scale in new[]{1f})foreach(bool lifted in new[]{false,true})
                     {
-                        UiKit.FontScale=scale;bool large=scale>1;
-                        float h=(float)Call("StageCardHeaderHeight11",large);
+
+                        float h=(float)Call("StageCardHeaderHeight11");
                         var header=UiKit.Rect(card,"StageCardHeader11",14,14,inner,h);
                         Func<Image,Vector4> edge=i=>paperPixels/(i.pixelsPerUnit*i.pixelsPerUnitMultiplier);
                         Func<Image,Vector4> band=i=>ringPixels/(i.pixelsPerUnit*i.pixelsPerUnitMultiplier);
@@ -124,7 +124,7 @@ namespace DiceCraft.Tests
                         // p1.1.2 (RULES_DELTA 2, W7 U1): the tier words of the stage card's heading.
                         foreach(string tier in new[]{"开胃","考验","难关","终局"})
                         {
-                            var section=(TextMeshProUGUI)Call("StageCardHeading11",header,(lifted?"减益已解除 · ":"首领减益 · ")+tier,inner,h,large,Color.black);
+                            var section=(TextMeshProUGUI)Call("StageCardHeading11",header,(lifted?"减益已解除 · ":"首领减益 · ")+tier,inner,h,Color.black);
                             var row=(Vector2)Call("BossRewardRow11",section,inside,inner);
                             Assert.That(row.y,Is.GreaterThan(0));group.Add(row.y);
                         }
@@ -136,7 +136,7 @@ namespace DiceCraft.Tests
             finally
             {
                 UnityEngine.Object.DestroyImmediate(host);
-                UiKit.Font=oldFont;UiKit.ThemeTemplate=oldLookup;UiKit.FontScale=oldScale;
+                UiKit.Font=oldFont;UiKit.ThemeTemplate=oldLookup;
                 titleFont.SetValue(null,oldTitle);titleRoles.SetValue(null,oldRoles);
             }
         }
@@ -264,7 +264,7 @@ namespace DiceCraft.Tests
                 theme+"/table7/C116 永久骰",theme+"/table7/C124 更容易"});
             problems.AddRange(exceptions.Except(allowed));
             foreach(var frame in V21WrapMatrix.Themes)
-            foreach(int percent in new[]{100,150})
+            foreach(int percent in new[]{100})
             {
                 void Require(string variant,string id)
                 {
@@ -288,7 +288,7 @@ namespace DiceCraft.Tests
             }
             TestContext.WriteLine("FW-11 layouts=" + layouts + ", optional goods texts too long for two lines=" + notShown +
                                   ", word breaks=" + string.Join(", ", exceptions) + ", output=" + output);
-            Assert.That(layouts, Is.GreaterThan(7000));
+            Assert.That(layouts, Is.GreaterThanOrEqualTo(5454), "All baseline standard-size layouts across six themes.");
             Assert.That(problems, Is.Empty, string.Join("\n", problems.Take(40)));
         }
 

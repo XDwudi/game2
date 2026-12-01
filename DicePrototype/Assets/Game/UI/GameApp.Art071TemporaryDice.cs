@@ -6,7 +6,7 @@ namespace DiceCraft
 {
     public sealed partial class GameApp
     {
-        private void DrawTemporaryClock071(TextMeshProUGUI label, DieInstance die, bool locked, bool compact)
+        private void DrawTemporaryClock071(TextMeshProUGUI label, DieInstance die, bool locked)
         {
             bool temporary = die.lifetime == "stage_temporary";
             var existing = label.transform.Find("TemporaryClock071");
@@ -28,14 +28,14 @@ namespace DiceCraft
                 float right = slot.xMax - 4 - p.x, bottom = slot.yMax - 4 + p.y;
                 allowed = new Rect(0, 0, Mathf.Max(0, right), Mathf.Max(0, bottom));
                 // The fixed slot gap already exists; it is neither a larger slot nor a larger click target.
-                float margin = compact ? 3 : 4;
-                float nextLeft = slot.xMax + (compact ? 18 : 24);
+                float margin = 4;
+                float nextLeft = slot.xMax + 24;
                 foreach (var next in lockedSlotRects07.Values)
                     if (Mathf.Abs(next.y - slot.y) < 1 && next.x > slot.x) nextLeft = Mathf.Min(nextLeft, next.x);
                 gutter = new Rect(slot.xMax + margin - p.x, slot.y + 4 + p.y,
                     nextLeft - slot.xMax - margin * 2, slot.height - 8);
             }
-            bool placed = clock.PlaceOn(label, true, allowed, compact ? 18 : 16, gutter);
+            bool placed = clock.PlaceOn(label, true, allowed, 16, gutter);
             if (!placed) Debug.LogError("TEMPORARY_CLOCK071_LAYOUT: no clear annotation space for " + die.dieId);
         }
     }

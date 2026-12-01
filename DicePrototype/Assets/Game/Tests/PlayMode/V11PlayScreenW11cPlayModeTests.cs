@@ -68,9 +68,9 @@ namespace DiceCraft.Tests
                     app.ApplyTheme11(theme,false);Assert.That(app.ThemeId11,Is.EqualTo(theme));
                     Assert.That(GameApp.SurfaceCacheCount11,Is.Zero,theme+": the surface caches must be empty right after the theme switch.");
                     var pressure=UiKit.Pressure;
-                    foreach(int percent in new[]{100,150})
+                    foreach(int percent in new[]{100})
                     {
-                        W11TextScale(percent);string scope=theme+" "+percent+"% "+Screen.width+"x"+Screen.height;
+                        RefreshLayout11();string scope=theme+" "+percent+"% "+Screen.width+"x"+Screen.height;
                         // Checkpoint scene (d): a pressure stage with the challenge accepted, two dice locked, 1,240 of 3,000.
                         W11Apply(W11Scene(new[]{"C39","C46","C50","C08"},new[]{5,5,3,5,1},"bbrbr",2,true,stageIndex:4,risk:true,target:"3000",score:"1240"));
                         yield return W11Settle();
@@ -109,7 +109,7 @@ namespace DiceCraft.Tests
                         Assert.That(titleRatio,Is.GreaterThanOrEqualTo(GameApp.MinContrast11),scope+": the stage card's title must stay readable on its header.");
                         if(theme=="swiss")Assert.That(W11cHueDistance(pressure,UiKit.Hex("E80E16")),Is.LessThan(.5f),"Swiss pressure is the accent red E80E16 (CP2-2).");
                     }
-                    W11TextScale(100);
+                    RefreshLayout11();
                 }
             }
             finally

@@ -32,12 +32,12 @@ namespace DiceCraft.Tests
         private AppendixRun StartAppendix(string caseName)
         {
             app.ApplyTheme11("default", false);
-            W11TextScale(100);
+            RefreshLayout11();
             return new AppendixRun
             {
                 caseName = caseName, head = IdentityHead20X(), started = DateTime.UtcNow.ToString("o"),
                 unity = Application.unityVersion, theme = app.ThemeId11,
-                width = Screen.width, height = Screen.height, percent = Mathf.RoundToInt(100 * UiKit.FontScale)
+                width = Screen.width, height = Screen.height, percent = 100
             };
         }
 
@@ -65,9 +65,9 @@ namespace DiceCraft.Tests
         {
             yield return W14Load(fixture);
             app.ApplyTheme11("default", false);
-            W11TextScale(100);
+            RefreshLayout11();
             yield return W11Settle();
-            Assert.That((app.ThemeId11, Mathf.RoundToInt(100 * UiKit.FontScale), Screen.width, Screen.height),
+            Assert.That((app.ThemeId11, 100, Screen.width, Screen.height),
                 Is.EqualTo((run.theme, run.percent, run.width, run.height)));
         }
         private static void FinishAppendix(AppendixRun run)

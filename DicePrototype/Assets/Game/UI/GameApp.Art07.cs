@@ -13,19 +13,18 @@ namespace DiceCraft
     public sealed partial class GameApp
     {
         public const string ArtVersion="art1.1.3"; // v1.1.3: C157/C158 reuse C79/C78 art, U07 art removed
-        private int textScale07=100;
         private bool colorAssist07=true, instant07, shake07=true, grain07=true;
         private string draggedDie07;
         private RectTransform dieInsertion07;
         private readonly System.Collections.Generic.Dictionary<string,Rect> lockedSlotRects07=new System.Collections.Generic.Dictionary<string,Rect>();
-        private bool Compact07 => Screen.safeArea.width<=1366 && textScale07>=125;
-        private bool Spacious071 => !Compact07&&UiKit.FontScale<=1&&ViewState!=null&&ViewState.controllers.Count<=5&&!ViewSources.Any(s=>s.abilityId=="C53"||s.abilityId=="C49");
-        private float C07(float physical)=>physical*1.5f;
+        private bool Spacious071 => (ViewState!=null)&&ViewState.controllers.Count<=5&&!ViewSources.Any(s=>s.abilityId=="C53"||s.abilityId=="C49");
         private void InitializeArtPreferences07()
         {
-            textScale07=PlayerPrefs.GetInt("art07.textScale",100);
-            if(textScale07!=100&&textScale07!=125&&textScale07!=150)textScale07=100;
-            UiKit.FontScale=textScale07/100f;
+            if (PlayerPrefs.HasKey("art07.textScale"))
+            {
+                PlayerPrefs.DeleteKey("art07.textScale");
+                PlayerPrefs.Save();
+            }
             colorAssist07=PlayerPrefs.GetInt("art07.colorAssist",1)==1;
             instant07=PlayerPrefs.GetInt("art07.instant",0)==1;
             shake07=PlayerPrefs.GetInt("art07.shake",1)==1;
@@ -35,7 +34,7 @@ namespace DiceCraft
         private void DrawNavigation07()
         {
             if(ViewState.phase=="RunWon"||ViewState.phase=="RunFailed")return;
-            float x=Compact07?C07(24):40,w=Compact07?C07(192):288;
+            float x=40,w=288;
             if(FramePhase11)
             {
                 // V1.1 (W11): handbook and pause sit at the right end of the top bar; the previous-hand button is on the
@@ -58,10 +57,10 @@ namespace DiceCraft
             // V1.1 W14 (SHOP_LAYOUT 3): the shop draws settings and handbook in its own top bar (Shop14), before the
             // face-pick veil.
             if(ViewState.phase=="Shop")return;
-            UiKit.Button(main,"Pause","设置 / 暂停",x,Compact07?C07(650):944,w,60,Pause);
-            UiKit.Button(main,"Handbook","牌型手册 [H]",x,Compact07?C07(600):870,w,60,ShowHandbook,!IsBusy&&!Session.HasPendingSave);
-            if(ViewState.lastSubmission!=null)UiKit.Button(main,"PreviousSubmission","上一手得分明细",x,Compact07?C07(550):802,w,60,()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy);
-            if(DebugUnlocked&&IsDebugWorkspace)UiKit.Button(main,"DebugWorkspace","组合试验",x,Compact07?C07(500):730,w,60,ShowDebugPanel,!IsBusy);
+            UiKit.Button(main,"Pause","设置 / 暂停",x,944,w,60,Pause);
+            UiKit.Button(main,"Handbook","牌型手册 [H]",x,870,w,60,ShowHandbook,!IsBusy&&!Session.HasPendingSave);
+            if(ViewState.lastSubmission!=null)UiKit.Button(main,"PreviousSubmission","上一手得分明细",x,802,w,60,()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy);
+            if(DebugUnlocked&&IsDebugWorkspace)UiKit.Button(main,"DebugWorkspace","组合试验",x,730,w,60,ShowDebugPanel,!IsBusy);
         }
         private void Header()
         {
@@ -86,9 +85,9 @@ namespace DiceCraft
         private void StagePreview()=>StagePreview10();
         private void DrawControllers07()
         {
-            bool c=Compact07;float x=c?360:368,y=c?18:24;
-            int count=ViewState.controllers.Count;bool mini=count>5||c;int shown=count>10?9:count;
-            float cw=c?234:mini?208:Spacious071&&count<=4?228:198,ch=c?117:mini?104:Spacious071&&count<=4?304:264,gap=c?12:24,rowGap=c?18:16;
+float x=368,y=24;
+            int count=ViewState.controllers.Count;bool mini=count>5;int shown=count>10?9:count;
+            float cw=mini?208:Spacious071&&count<=4?228:198,ch=mini?104:Spacious071&&count<=4?304:264,gap=24,rowGap=16;
             // p0.9.0: empty places follow the run's ordinary slots (5 to 7); the single large row holds at most five.
             int places=Math.Max(shown,Math.Min(mini?10:5,ViewState.controllerSlots));
             for(int i=0;i<places;i++)
@@ -100,7 +99,7 @@ namespace DiceCraft
             if(count>10)
             {
                 var all=UiKit.Button(main,"AllControllerStates","全部 "+count+" 件 >",x+4*(cw+gap),y+ch+rowGap,cw,ch,ShowControllerOrder);
-                var label=all.GetComponentInChildren<TextMeshProUGUI>();label.fontSize=22*UiKit.FontScale;label.textWrappingMode=TextWrappingModes.NoWrap;
+                var label=all.GetComponentInChildren<TextMeshProUGUI>();label.fontSize=22;label.textWrappingMode=TextWrappingModes.NoWrap;
             }
         }
         private void DrawController07(Transform parent,ControllerInstance item,float x,float y,float w,float h,bool compact,bool selling)
@@ -187,7 +186,7 @@ namespace DiceCraft
         private void ScorePanel07Legacy()
         {
             // Reserve the gap for 1.03x triggered cards as well as rotating Combo chips.
-            bool c=Compact07,thin=Spacious071;float x=c?360:368,y=c?282:thin?350:308,w=c?1542:1528,h=c?122:thin?104:156;
+            bool thin=Spacious071;float x=368,y=thin?350:308,w=1528,h=thin?104:156;
             var p=UiKit.Frame(main,"ScorePanel",x,y,w,h,UiKit.Background,UiKit.PanelLight);UiKit.Surface(p,"ui_panel_hud");
             if(IsPresenting07){DrawReceiptScore07(p,w,h);return;}
             if(DrawStablePresentationScore07(p,w,h))return;
@@ -200,11 +199,11 @@ namespace DiceCraft
             string color=string.IsNullOrEmpty(b.colorId)?"混色":NameOf(b.colorId);
             string caption=preview.isRandom?"随机结果范围":randomSource?"预计得分 · 调试覆盖":"预计得分";
             string structure=primary==chosen?chosen:"结构 "+primary+"／计分 "+chosen;
-            UiKit.Text(p,"Hand",thin?caption+" · "+structure+" · "+color:"结构 "+primary+"／计分 "+chosen+"\n"+caption+" · "+color,20,4,randomSource?530:w-650,c?56:thin?44:68,c?14:UiKit.FontScale>1?18:20,UiKit.Paper);
+            UiKit.Text(p,"Hand",thin?caption+" · "+structure+" · "+color:"结构 "+primary+"／计分 "+chosen+"\n"+caption+" · "+color,20,4,randomSource?530:w-650,thin?44:68,20,UiKit.Paper);
             var well=ScoreWell072(p);
-            var finalScore=UiKit.Text(p,"FinalScore",preview.isRandom?CompactScore(b.score)+" — "+CompactScore(preview.maximum.score):CompactScore(b.score),w-(thin?420:620),thin?-4:0,thin?390:580,c?58:thin?100:76,c?24:thin?64:40,UiKit.Paper,TextAlignmentOptions.MidlineRight);
+            var finalScore=UiKit.Text(p,"FinalScore",preview.isRandom?CompactScore(b.score)+" — "+CompactScore(preview.maximum.score):CompactScore(b.score),w-(thin?420:620),thin?-4:0,thin?390:580,thin?100:76,thin?64:40,UiKit.Paper,TextAlignmentOptions.MidlineRight);
             finalScore.textWrappingMode=TextWrappingModes.NoWrap;finalScore.lineSpacing=0;
-            FitScoreWell072(well,finalScore,w,c?29:thin?48:38,c?25:thin?40:36,thin?416:600);
+            FitScoreWell072(well,finalScore,w,thin?48:38,thin?40:36,thin?416:600);
             if(randomSource)
             {
                 int owners=b.multiplierFactors.Where(f=>f.abilityId=="C53").Select(f=>f.stateOwnerId).Distinct().Count();
@@ -222,9 +221,9 @@ namespace DiceCraft
             {
                 // rc.2: the shallow rail's factor hit area is 60 units (was 52) so it stays 40 physical
                 // pixels high at 1280x720; the painted chip below is trimmed to stay inside the slab.
-                float factorHeight=c?60:thin?60:64;
-                var button=UiKit.FlatButton(p,"Factor"+i,labels[i],16+i*bw,c?62:thin?44:80,bw-8,factorHeight,()=>ShowBreakdown(DisplayScoreSnapshot07(),b),!LockVisualPlaying07);
-                var text=button.GetComponentInChildren<TextMeshProUGUI>();text.fontSize=(c?15:UiKit.FontScale>1?16:20)*UiKit.FontScale;
+                float factorHeight=thin?60:64;
+                var button=UiKit.FlatButton(p,"Factor"+i,labels[i],16+i*bw,thin?44:80,bw-8,factorHeight,()=>ShowBreakdown(DisplayScoreSnapshot07(),b),!LockVisualPlaying07);
+                var text=button.GetComponentInChildren<TextMeshProUGUI>();text.fontSize=20;
                 text.rectTransform.anchoredPosition=new Vector2(8,-2);text.rectTransform.sizeDelta=new Vector2(bw-24,factorHeight-4);
                 text.textWrappingMode=TextWrappingModes.NoWrap;text.lineSpacing=0;
                 bool neutral=i==1?b.totalHandMult100==100:i==2?b.redMult100==100:i==3?b.additiveTotal100==0:i==4?b.controllerMultiplierNumerator==b.controllerMultiplierDenominator:i==5&&global.Numerator==global.Denominator;
@@ -272,7 +271,7 @@ namespace DiceCraft
                 {
                     var branch=snapshot.Clone();branch.resolvedRandomChoices=new[]{new RandomMultiplierChoice{ownerInstanceId=owner,units2=q}};
                     var evaluated=ScoreCalculator.Preview(branch,Config);var exact=evaluated.minimum;
-                    float rowHeight=Math.Max(80,80*UiKit.FontScale);
+                    float rowHeight=Math.Max(80,80);
                     UiKit.Text(list,"RandomFactor"+index,PlayerNumberFormat.Times(q,2),0,y,240,rowHeight-8,26,UiKit.Paper);
                     var score=UiKit.Text(list,"RandomScore"+index,CompactScore(exact.score),256,y,656,rowHeight-8,26,UiKit.Gold);score.overflowMode=TextOverflowModes.Ellipsis;
                     UiKit.Button(list,"RandomBranch"+index,"查看明细",944,y,240,64,()=>ShowBreakdown(branch,exact));

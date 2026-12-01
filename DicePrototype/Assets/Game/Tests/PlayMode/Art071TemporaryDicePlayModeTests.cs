@@ -62,7 +62,7 @@ namespace DiceCraft.Tests
             yield return ExtraBegin07();
             foreach (bool colorAssist in new[] { true, false })
             {
-                yield return DiceLabelBegin07(150); DiceLabelApply07(10, true);
+                yield return DiceLabelBegin07(100); DiceLabelApply07(10, true);
                 SettlementField07("colorAssist07", colorAssist); app.Refresh(); yield return WaitInteractionLayout07();
                 string suffix = Screen.width + "x" + Screen.height + (colorAssist ? "-color" : "-no-color");
                 if (colorAssist) DiceLabelCheck07();
@@ -82,7 +82,7 @@ namespace DiceCraft.Tests
 
         private IEnumerator Temp071ClockFrame(string scope)
         {
-            yield return ExtraCapture07(scope, "S05", "Actual temporary clocks, ten active dice/eight slots at 150%; both color-assist states. Pending independent visual review.");
+            yield return ExtraCapture07(scope, "S05", "Actual temporary clocks, ten active dice/eight slots at 100%; both color-assist states. Pending independent visual review.");
             var ids = app.canvas.GetComponentsInChildren<DiePointer>(false).Where(p => p.name.StartsWith("Die_")).Select(p => p.name.Substring(4)).ToArray();
             var temporary = ids.Where(id => app.Session.State.dice.Single(d => d.dieId == id).lifetime == "stage_temporary").ToArray();
             Assert.That(temporary, Is.Not.Empty, "A zero-temporary fixture cannot verify clock visibility.");
@@ -250,7 +250,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_ART071_TemporaryClockRepositionsAfterCommittedPermanentLabelRewrite()
         {
-            yield return ExtraBegin07(); SettlementField07("textScale07", 150); UiKit.FontScale = 1.5f;
+            yield return ExtraBegin07();
             var scene = FxScene07(s =>
             {
                 FxControllers07(s, "C07", "C36", "C38"); s.remainingSubmissions = 1; s.target = "1"; s.capacityOverride = 3; s.submissionOrdinal = 0;
@@ -270,7 +270,7 @@ namespace DiceCraft.Tests
                 var stamp = FindActive<TextMeshProUGUI>("PermanentStamp_" + id);
                 var prefix = FindActive<TextMeshProUGUI>("PermanentPrefix_" + id);
                 Assert.That(stamp.text, Is.EqualTo("永久")); Assert.That(prefix.text, Is.EqualTo(stamp.text));
-                Assert.That(stamp.fontSize, Is.EqualTo(14 * UiKit.FontScale).Within(.01f));
+                Assert.That(stamp.fontSize, Is.EqualTo(14).Within(.01f));
                 Assert.That(stamp.alpha + prefix.alpha, Is.EqualTo(1).Within(.001f));
                 var displayedPrefix = stamp.alpha >= prefix.alpha ? stamp : prefix;
                 AssertPostPrefixGeometry07(label, displayedPrefix);

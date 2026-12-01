@@ -99,7 +99,7 @@ namespace DiceCraft
             bool cash=bought.category=="gold"&&!reduced;
             var coins=new RectTransform[cash?Math.Min(5,Config.lootGoldValue):0];
             var target=ShopTopRight14(S14).gold.center;
-            var start=new Vector2(Large11?480:460,Large11?648:630);
+            var start=new Vector2(460,630);
             for(int i=0;i<coins.Length;i++)
             {
                 coins[i]=UiKit.Box(transactionReadout07,"LootCoin15_"+i,start.x,start.y,32,32,Color.white);

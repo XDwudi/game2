@@ -553,7 +553,7 @@ namespace DiceCraft.Tests
         private void W11AssertOnePrimary(string state,string expected,bool enabled=true)
         {
             Canvas.ForceUpdateCanvases();var primary=W11PrimaryButtons();
-            state=app.ThemeId11+" "+Mathf.RoundToInt(UiKit.FontScale*100)+"% "+state;
+            state=app.ThemeId11+" "+100+"% "+state;
             if(expected==null){Assert.That(primary,Is.Empty,state+": no action is available, so no primary-coloured button.");return;}
             Assert.That(new[]{"Roll","Confirm","Submit"},Does.Contain(expected));
             if(enabled)Assert.That(primary.Select(b=>b.name).ToArray(),Is.EqualTo(new[]{expected}),state+": exactly one primary-coloured button.");
@@ -589,9 +589,9 @@ namespace DiceCraft.Tests
         }
         private IEnumerator W11Ax02Pass(string theme)
         {
-            foreach(int font in new[]{100,150})
+            foreach(int font in new[]{100})
             {
-                W11TextScale(font);W11PrimaryPosition=null;
+                RefreshLayout11();W11PrimaryPosition=null;
                 W11Apply(W11Scene(W11Cards3,new[]{1,2,3,4,5},"bbbbb",0,false));yield return W11Settle();
                 W11AssertOnePrimary("not thrown","Roll");Assert.That(HasActive("Confirm")||HasActive("Clear")||HasActive("Submit"),Is.False,"Unavailable actions are not shown.");
                 Click("Roll");yield return WaitForIdle();yield return W11Settle();
@@ -615,7 +615,7 @@ namespace DiceCraft.Tests
                 Canvas.ForceUpdateCanvases();Assert.That(app.IsBusy,Is.True);W11AssertOnePrimary("scoring",null);Assert.That(Button("Skip").interactable,Is.True);
                 app.SkipVisual();yield return W11Settle();
             }
-            W11TextScale(100);
+            RefreshLayout11();
         }
 
         // ------------------------------------------------------------------ AX-05: every source pops where it is
@@ -708,7 +708,7 @@ namespace DiceCraft.Tests
                 if(Screen.height==720&&(W11BodyTexts.Contains(t.name)||t.name=="ShortText11"))Assert.That(px,Is.GreaterThanOrEqualTo(12.99f),scope+" "+t.name);
                 // W11b: a formula chip's name is body text scaled by the text size like the rest (19.5 units times the scale).
                 if(t.name=="Name"&&t.transform.parent.name.StartsWith("Factor",StringComparison.Ordinal))
-                    Assert.That(design,Is.GreaterThanOrEqualTo(19.5f*UiKit.FontScale-.01f),scope+" chip name "+t.transform.parent.name+" "+design+" units");
+                    Assert.That(design,Is.GreaterThanOrEqualTo(19.5f-.01f),scope+" chip name "+t.transform.parent.name+" "+design+" units");
                 // W11b: a hint on two lines has no one- or two-character line.
                 if(t.name=="ActionReason")W11bAssertNoOrphan(t,scope);
             }
@@ -754,9 +754,9 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_V11_W11_NewTextsAreDrawnCompleteAndReadableAtThreeTextSizes()
         {
             StartRun("71103");
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
-                W11TextScale(font);string tag="font"+font;
+                RefreshLayout11();string tag="font"+font;
                 W11Apply(W11Scene(W11Cards3,new[]{4,4,6,2,4},"bbbrb",2,true));app.Session.TogglePending(app.Session.State.dice[4].dieId);app.Refresh();yield return W11Settle();
                 yield return W11TextPass(tag+"-selecting");W11AssertHitTargets(tag+"-selecting");
                 W11Apply(W11Scene(new[]{"C39","C139","C34","C56","C08"},new[]{1,2,3,4,5},"bbrbb",0,false,stageIndex:8,modifier:"B02",target:"13500"));yield return W11Settle();
@@ -777,7 +777,7 @@ namespace DiceCraft.Tests
                 Assert.That(HasActive("LockRule"),Is.False,"The lock note appears only when something is locked.");
                 Assert.That(FindActive<TextMeshProUGUI>("ActionReason").text,Does.Contain("掷骰"));
             }
-            W11TextScale(100);
+            RefreshLayout11();
         }
 
         // ------------------------------------------------------------------ helpers for the rewritten v0.7 assertions (W11_TEST_CHANGES)

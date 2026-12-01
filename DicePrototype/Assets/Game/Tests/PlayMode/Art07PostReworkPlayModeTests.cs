@@ -86,7 +86,7 @@ namespace DiceCraft.Tests
 
         [UnityTest] public IEnumerator PLAY_ART07_POSTREWORK_ThreeFontsNormalAndReducedKeepCompleteTransitionsInsideOwnSlot()
         {
-            foreach(int font in new[]{100,125,150})foreach(bool reduced in new[]{false,true})
+            foreach(int font in new[]{100})foreach(bool reduced in new[]{false,true})
             {
                 yield return DiceLabelBegin07(font);FinalOptions07("Normal",reduced);Art07Fixtures.Apply(app,Art07FixtureKind.PermanentPost);
                 var before=app.Session.State;string[] ids=before.hand.orderedLockedIds.ToArray();
@@ -101,11 +101,11 @@ namespace DiceCraft.Tests
                     {
                         var label=FindActive<TextMeshProUGUI>("DieState"+ids[index]);string flat=label.text.Replace("\n"," ");
                         var stamp=FindActive<TextMeshProUGUI>("PermanentStamp_"+ids[index]);
-                        Assert.That(stamp.text,Is.EqualTo("永久"));Assert.That(stamp.fontSize,Is.EqualTo(14*UiKit.FontScale).Within(.01f));
+                        Assert.That(stamp.text,Is.EqualTo("永久"));Assert.That(stamp.fontSize,Is.EqualTo(14).Within(.01f));
                         Assert.That(stamp.text+" "+flat,Does.Contain("永久"));if(index<2)Assert.That(flat,Does.Contain("3→4"));
                         AssertPostPrefixGeometry07(label,stamp);
                         Assert.That(flat,Does.Contain(index==1?"蓝→红":"红→蓝"),"Changed colors must remain explicit without sound, including reduced motion.");
-                        Assert.That(label.fontSize,Is.EqualTo(14*UiKit.FontScale).Within(.01f));Assert.That(label.isTextTruncated,Is.False);
+                        Assert.That(label.fontSize,Is.EqualTo(14).Within(.01f));Assert.That(label.isTextTruncated,Is.False);
                         var slot=V06ScreenRect(FindActive<RectTransform>("Slot"+index));var glyphs=DiceLabelVisibleGlyphRects07(label);Assert.That(glyphs,Is.Not.Empty);
                         AssertPostCrossLineInk07(label);
                         foreach(var glyph in glyphs)

@@ -73,13 +73,13 @@ namespace DiceCraft
                 if(modal||IsBusy)return;
                 // Anchor the paper above its button; grow upward for the wrapped lines actually earned by this hand.
                 var end=L11.end;
-                float width=Large11?824:688,textWidth=width-40;
+                float width=688,textWidth=width-40;
                 var p=UiKit.Frame(overlay,"EndStagePreview07",end.xMax-width,0,width,376,UiKit.Paper,UiKit.Ink);
                 var title=UiKit.Text(p,"Title",QualifiedSummary07(),20,14,textWidth,52,27,UiKit.Ink);
                 float titleH=Mathf.Ceil(title.GetPreferredValues(title.text,textWidth,0).y)+8;
                 title.rectTransform.sizeDelta=new Vector2(textWidth,titleH);
                 float bodyTop=14+titleH+12;
-                var body=UiKit.Text(p,"Body",text,20,bodyTop,textWidth,280,Large11?18:23,UiKit.Ink);
+                var body=UiKit.Text(p,"Body",text,20,bodyTop,textWidth,280,23,UiKit.Ink);
                 float bodyH=Mathf.Ceil(body.GetPreferredValues(text,textWidth,0).y)+8;
                 body.rectTransform.sizeDelta=new Vector2(textWidth,bodyH);
                 float height=Mathf.Max(376,bodyTop+bodyH+18);

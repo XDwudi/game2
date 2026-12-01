@@ -29,13 +29,13 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V16_BossHoverUsesReadableShortTextOnItsRaycastSurface()
         {
-            int original=Mathf.RoundToInt(UiKit.FontScale*100);
+
             try
             {
                 StartRun("160506");
-                foreach(int scale in new[]{100,150})
+                foreach(int scale in new[]{100})
                 {
-                    W11TextScale(scale);
+                    RefreshLayout11();
                     yield return W11Settle();
                     var card=W14Main.Find("CycleCard2");
                     var boss=app.Session.CycleView().Single(v=>v.stageKind=="boss");
@@ -57,14 +57,14 @@ namespace DiceCraft.Tests
                         var printed=text.textInfo.characterInfo.Take(text.textInfo.characterCount).Where(c=>c.isVisible).ToArray();
                         Assert.That(printed,Is.Not.Empty);
                         Assert.That(printed.Min(c=>c.pointSize)*text.transform.TransformVector(Vector3.up).magnitude,
-                            Is.GreaterThanOrEqualTo(19.5f*UiKit.FontScale*app.canvas.scaleFactor-.01f),area.name);
+                            Is.GreaterThanOrEqualTo(19.5f*app.canvas.scaleFactor-.01f),area.name);
                         ExecuteEvents.Execute(area.gameObject,pointer,ExecuteEvents.pointerExitHandler);
                         yield return new WaitForSecondsRealtime(.09f);
                         Assert.That(HasActive("ContentTooltip"),Is.False);
                     }
                 }
             }
-            finally { W11TextScale(original); }
+            finally { RefreshLayout11(); }
         }
 
         private void MeasureScreenAccess16(string path,Transform[] roots,

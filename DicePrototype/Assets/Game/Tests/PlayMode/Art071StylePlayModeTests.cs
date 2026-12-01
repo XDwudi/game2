@@ -15,9 +15,9 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         [UnityTest]
-        public IEnumerator PLAY_ART071_MaximumLockedHeadersKeepActualGlyphClearanceAtEveryTextScale()
+        public IEnumerator PLAY_ART071_MaximumLockedHeadersKeepActualGlyphClearanceAtStandardSize()
         {
-            foreach(int font in new[]{100,125,150})
+            foreach(int font in new[]{100})
             {
                 yield return DiceLabelBegin07(font);
                 foreach(var kind in new[]{Art07FixtureKind.MaximumPool,Art07FixtureKind.MaximumTable})
@@ -29,7 +29,7 @@ namespace DiceCraft.Tests
                     Assert.That(state.controllers.Count,Is.EqualTo(10));
                     Assert.That(state.stage.capacity,Is.EqualTo(8));
                     Assert.That(state.hand.orderedLockedIds.Count,Is.EqualTo(kind==Art07FixtureKind.MaximumPool?0:8));
-                    Assert.That(UiKit.FontScale,Is.EqualTo(font/100f).Within(.001f));
+
                     string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);long sequence=app.Session.ActionSequence;
                     string scope="v071-locked-headers-"+kind+"-font"+font+"-"+Screen.width+"x"+Screen.height;
                     // Keep the real failing frame and its existing runtime/state binding
@@ -86,7 +86,7 @@ namespace DiceCraft.Tests
                     if(headers.Length>1)foreach(var left in glyphs[headers[0]])foreach(var right in glyphs[headers[1]])
                         Assert.That(left.Overlaps(right),Is.False,scope+" the two header captions overlap");
                     AssertInteractionCheckpoint07(before,disk,sequence);
-                    TestContext.WriteLine(scope+" minimum actual header-to-tray/slot clearance="+minimumClearance+" px; font="+UiKit.FontScale+"; runtime="+typeof(GameApp).Module.ModuleVersionId+"; tests="+typeof(GameplayPlayModeTests).Module.ModuleVersionId);
+                    TestContext.WriteLine(scope+" minimum actual header-to-tray/slot clearance="+minimumClearance+" px; font="+1f+"; runtime="+typeof(GameApp).Module.ModuleVersionId+"; tests="+typeof(GameplayPlayModeTests).Module.ModuleVersionId);
                 }
             }
         }
@@ -170,7 +170,7 @@ namespace DiceCraft.Tests
             if(HasActive("CloseDialog"))Click("CloseDialog");
             yield return WaitInteractionLayout07();
             Assert.That(app.Session.State.dice.Count,Is.EqualTo(5));
-            Assert.That(UiKit.FontScale,Is.EqualTo(1));
+
             string[] firstLocks=app.Session.State.dice.Take(2).Select(d=>d.dieId).ToArray();
             string propertyDie=app.Session.State.dice[2].dieId;
             DiceLabelCheck07();Art071AssertPoolFacesAreHittable();

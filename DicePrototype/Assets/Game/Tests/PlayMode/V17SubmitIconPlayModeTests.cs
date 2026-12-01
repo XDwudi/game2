@@ -66,7 +66,7 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest]
-        public IEnumerator PLAY_W17_SubmitIconOnHudAndReceiptAtBothTextScales([ValueSource(nameof(IconThemes17))] string theme)
+        public IEnumerator PLAY_W17_SubmitIconOnHudAndReceiptAtStandardSize([ValueSource(nameof(IconThemes17))] string theme)
         {
             StartRun("17073");FinalOptions07("Instant",false);
             bool hadPreview=PlayerPrefs.HasKey(ThemeRegistry.PreviewKey);int preview=PlayerPrefs.GetInt(ThemeRegistry.PreviewKey);
@@ -75,9 +75,9 @@ namespace DiceCraft.Tests
             try
             {
                 app.ApplyTheme11(theme);Assert.That(app.ThemeId11,Is.EqualTo(theme));
-                foreach(int scale in new[]{100,150})
+                foreach(int scale in new[]{100})
                 {
-                    W11TextScale(scale);OpenCounter17();yield return W11Settle();
+                    RefreshLayout11();OpenCounter17();yield return W11Settle();
                     var expected=ThemeRegistry.Current.Template(SubmitSymbol17)??UiKit.Templates.Single(s=>s!=null&&s.name==SubmitSymbol17);
                     var well=FindActive<RectTransform>("SubmitBudgetWell11");var mark=FindActive<Image>("SubmitMark");
                     Assert.That(mark.sprite,Is.SameAs(expected));
@@ -100,7 +100,7 @@ namespace DiceCraft.Tests
                 string dir=Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","artifacts","cache","v11","w17","submit",Screen.width+"x"+Screen.height));
                 Directory.CreateDirectory(dir);File.WriteAllLines(Path.Combine(dir,theme+".txt"),measurements);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,preview);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
-                app.ApplyTheme11(prior);W11TextScale(100);
+                app.ApplyTheme11(prior);RefreshLayout11();
             }
         }
 

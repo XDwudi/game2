@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace DiceCraft.Verification
 {
-    public enum Art07ScreenPreset { Normal1080, Small720Font150, Normal1440, Aspect16x10, Ultrawide, Laptop768 }
+    public enum Art07ScreenPreset { Normal1080, Small720, Normal1440, Aspect16x10, Ultrawide, Laptop768 }
     [Serializable] public sealed class Art07ScreenOptions
     {
         public string name = "Normal1080";
@@ -26,7 +26,7 @@ namespace DiceCraft.Verification
             switch(preset)
             {
                 case Art07ScreenPreset.Normal1080: break;
-                case Art07ScreenPreset.Small720Font150: o.width=1280;o.height=720;o.fontPercent=150;break;
+                case Art07ScreenPreset.Small720: o.width=1280;o.height=720;break;
                 case Art07ScreenPreset.Normal1440: o.width=2560;o.height=1440;break;
                 case Art07ScreenPreset.Aspect16x10: o.width=2560;o.height=1600;break;
                 case Art07ScreenPreset.Ultrawide: o.width=3440;o.height=1440;break;
@@ -91,12 +91,11 @@ namespace DiceCraft.Verification
             public List<Coverage> coverage=new List<Coverage>();
         }
         private static Art07ScreenRecorder active;
-        private static readonly string[] PreferenceKeys={"art07.textScale","shopTab","art07.guideSeen",GameApp.ZeroRollHintKey07,GameApp.RandomHintKey07,GameApp.QualifiedHintKey07};
+        private static readonly string[] PreferenceKeys={"shopTab","art07.guideSeen",GameApp.ZeroRollHintKey07,GameApp.RandomHintKey07,GameApp.QualifiedHintKey07};
         private GameApp app;
         private Report report;
         private Coroutine routine;
         private string normalSavePath;
-        private float originalFontScale;
         private double lastProgress;
         private readonly List<RaycastResult> raycasts=new List<RaycastResult>();
         public bool IsRecording=>report!=null&&report.status=="running";
@@ -111,7 +110,7 @@ namespace DiceCraft.Verification
             if(!Application.isPlaying||owner==null||!owner.StartupReady07||owner.Session==null||owner.canvas==null)throw new InvalidOperationException("Use a running GameApp.");
             if(active!=null&&active.IsRecording||FindObjectsByType<Art07VisualRecorder>().Any(x=>x.IsRecording))throw new InvalidOperationException("Serialize screenshot and video recorders.");
             if(owner.IsBusy||owner.Session.HasPendingSave||owner.Session.State!=null||owner.DebugUnlocked)throw new InvalidOperationException("Begin at a fresh main menu with an empty isolated Session and locked debug entry, before NewRun.");
-            if(options==null||options.width<640||options.height<480||!new[]{100,125,150}.Contains(options.fontPercent)||options.settleSeconds<.2f||options.settleSeconds>2f)throw new ArgumentException("Invalid dimensions/font/settling time.");
+            if(options==null||options.width<640||options.height<480||options.fontPercent!=100||options.settleSeconds<.2f||options.settleSeconds>2f)throw new ArgumentException("Invalid dimensions/font/settling time.");
             if(Screen.width!=options.width||Screen.height!=options.height)throw new InvalidOperationException("Set actual Game view/Player dimensions before Begin: "+options.width+"x"+options.height+"; observed "+Screen.width+"x"+Screen.height);
             if(string.IsNullOrWhiteSpace(GameApp.SaveDirectoryOverride)||!Path.IsPathRooted(GameApp.SaveDirectoryOverride))throw new InvalidOperationException("Set unique absolute SaveDirectoryOverride before GameApp.Awake.");
             string saveRoot=Path.GetFullPath(GameApp.SaveDirectoryOverride);
@@ -123,7 +122,7 @@ namespace DiceCraft.Verification
             if(Directory.Exists(output)&&Directory.EnumerateFileSystemEntries(output).Any())throw new IOException("Output must be new or empty.");
             Directory.CreateDirectory(output);Directory.CreateDirectory(Path.Combine(output,"screens"));
             var recorder=new GameObject("Art07ScreenRecorder_Explicit").AddComponent<Art07ScreenRecorder>();
-            recorder.app=owner;recorder.originalFontScale=UiKit.FontScale;recorder.normalSavePath=Path.Combine(saveRoot,"active-run.json");recorder.lastProgress=Time.realtimeSinceStartupAsDouble;
+            recorder.app=owner;recorder.normalSavePath=Path.Combine(saveRoot,"active-run.json");recorder.lastProgress=Time.realtimeSinceStartupAsDouble;
             recorder.report=new Report{outputDirectory=output,requested=JsonUtility.FromJson<Art07ScreenOptions>(JsonUtility.ToJson(options)),startedUtc=DateTime.UtcNow.ToString("O"),
                 artVersion=GameApp.ArtVersion,rulesVersion=owner.Config.configVersion,unityVersion=Application.unityVersion,buildGuid=Application.buildGUID,buildIdentity=Resources.Load<TextAsset>("BuildIdentity")?.text,
                 runtimeMvid=typeof(GameApp).Module.ModuleVersionId.ToString(),coreMvid=typeof(GameSession).Module.ModuleVersionId.ToString(),recorderSourceSha256=HashFile(Path.Combine(Application.dataPath,"Game/Runtime/Verification/Art07ScreenRecorder.cs")),configSha256=Hash(Encoding.UTF8.GetBytes(owner.configAsset.text)),
@@ -136,8 +135,6 @@ namespace DiceCraft.Verification
         private IEnumerator Record()
         {
             yield return Press("MenuSettings");yield return Press("SettingsTab2");
-            for(int i=0;Mathf.RoundToInt(UiKit.FontScale*100)!=report.requested.fontPercent&&i<3;i++)yield return Press("TextScale");
-            if(Mathf.RoundToInt(UiKit.FontScale*100)!=report.requested.fontPercent)throw new InvalidOperationException("Requested text scale not applied.");
             yield return Press("SettingsDone");yield return Capture("menu-empty","S01","Fresh ordinary menu; no previous run.");
             yield return Press("NewRun");yield return Capture("new-run-seed","S02","Actual seed dialog; no run created yet.");
             yield return Press("RandomSeed");
@@ -300,7 +297,7 @@ namespace DiceCraft.Verification
         {
             yield return Idle();string before=StateHash(),save=HashFile(app.SaveLocation);yield return new WaitForEndOfFrame();var state=app.Session.State;
             var row=new ScreenRow{id=id,specScreen=specScreen,scope=scope,file="screens/"+report.screens.Count.ToString("D3")+"-"+id+".png",
-                unityFrame=Time.frameCount,width=Screen.width,height=Screen.height,fontScale=UiKit.FontScale,canvasScale=app.canvas.scaleFactor,
+                unityFrame=Time.frameCount,width=Screen.width,height=Screen.height,fontScale=1f,canvasScale=app.canvas.scaleFactor,
                 unityVersion=Application.unityVersion,artVersion=GameApp.ArtVersion,rulesVersion=app.Config.configVersion,screenMode=Screen.fullScreenMode.ToString(),reducedMotion=UiKit.ReducedMotion,qualityLevel=QualitySettings.GetQualityLevel(),stateHashBefore=before,saveShaBefore=save,savePath=app.SaveLocation,normalSaveSha=HashFile(normalSavePath),phase=state?.phase??"MainMenu",runId=state?.runId,
                 dice=state?.dice.Count??0,controllers=state?.controllers.Count??0,inventory=state?.inventory.Count??0,capacity=state?.stage.capacity??0,pendingDice=app.Session.PendingIds.Length,
                 controllerQuotes=state?.shop?.offers.Count(o=>o.category=="controller")??0,consumableQuotes=state?.shop?.offers.Count(o=>o.category=="consumable")??0,debugWorkspace=state?.debugWorkspace==true,controls=Controls(),textRows=TextRows(),
@@ -395,7 +392,7 @@ namespace DiceCraft.Verification
         private void Finish(string status,string error)
         {
             if(!IsRecording)return;report.status=status;report.error=error;report.endedUtc=DateTime.UtcNow.ToString("O");
-            foreach(var pref in report.priorPreferences){if(pref.existed)PlayerPrefs.SetInt(pref.key,pref.value);else PlayerPrefs.DeleteKey(pref.key);}PlayerPrefs.Save();UiKit.FontScale=originalFontScale;report.preferencesRestored=true;
+            foreach(var pref in report.priorPreferences){if(pref.existed)PlayerPrefs.SetInt(pref.key,pref.value);else PlayerPrefs.DeleteKey(pref.key);}PlayerPrefs.Save();report.preferencesRestored=true;
             report.normalSaveAfterDebug=HashFile(normalSavePath);report.ordinaryCheckpointPreserved=report.normalSaveBeforeDebug!=null&&report.normalSaveBeforeDebug==report.normalSaveAfterDebug;
             WriteReport();if(active==this)active=null;Debug.Log("ART07_SCREEN_CAPTURE "+status+" "+report.outputDirectory+(error==null?"":" "+error));
         }

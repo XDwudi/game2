@@ -346,8 +346,7 @@ namespace DiceCraft
         /// the chosen face) with its six faces, the change and the price, and the buttons.</summary>
         private void FacePickPanel14(ShopLayout14 l)
         {
-            var offer=FacePickOffer14;var pick=facePick14;if(offer==null)return;bool c=Large11;
-            bool newDie=offer.category=="new_die";
+            var offer=FacePickOffer14;var pick=facePick14;if(offer==null)return;            bool newDie=offer.category=="new_die";
             var panel=Section14(main,"FacePick14","FacePickTitle14",newDie?"替换骰子":NameOf(offer.contentId),l.dice,out float titleRight);
             var strip=panel.Find("HeaderStrip") as RectTransform;
             string category=pick.custom?"自选改造":newDie?"新骰子":offer.category=="service"?"服务":"骰面改造";float categorySize=Body11(18),catW=ShopLabelWidth14(category,categorySize);
@@ -358,18 +357,15 @@ namespace DiceCraft
             float x=ShopPad14+4,w=l.dice.width-2*(ShopPad14+4),y=ShopHead14+10;
             TextMeshProUGUI Line(string name,string text,float size,Color color,bool bold)
             {
-                var label=UiKit.Text(panel,name,text,x,y,w,10,Mathf.Max(size,19.5f/Mathf.Max(.01f,UiKit.FontScale)),color,TextAlignmentOptions.TopLeft);
+                var label=UiKit.Text(panel,name,text,x,y,w,10,Mathf.Max(size,19.5f),color,TextAlignmentOptions.TopLeft);
                 if(bold)label.fontStyle=FontStyles.Bold;label.textWrappingMode=TextWrappingModes.Normal;label.enableAutoSizing=false;
                 // A prompt that wraps breaks at its punctuation (before the bracket, after a comma), not mid-phrase.
                 label.text=WrapLines21(label,text,w,int.MaxValue)??text;
                 float h=Mathf.Ceil(label.GetPreferredValues(label.text,w,0).y)+2;label.rectTransform.sizeDelta=new Vector2(w,h);y+=h+6;return label;
             }
             string step=FacePickStep14;
-            // v1.1.1 (W7b; W9a fix): the second-face button. It sits on its own row under the price; with 150 % text that row
-            // reached the foot row (V14 SH08: it covered 确认购买), so there it goes beside the die, under the die's name (where
-            // S2 puts its prompt), the die row growing to hold it, with the shorter word when the long one does not fit.
-            bool wantAdd=step=="S3"&&!pick.whole&&pick.faces.Count<pick.maxFaces,addBeside=wantAdd&&UiKit.FontScale>1.3f;
-            string addFace=null;float addX=x,addY=0,addSlotW=0;
+            bool wantAdd=step=="S3"&&!pick.whole&&pick.faces.Count<pick.maxFaces;
+            string addFace=null;float addX=x,addY=0;
             if(step=="S1")
             {
                 // v1.1.3 (RULES_DELTA 4): a new die names itself; the die chosen below leaves for it.
@@ -404,7 +400,6 @@ namespace DiceCraft
                     float promptH=Mathf.Ceil(prompt.GetPreferredValues(prompt.text,textW,0).y)+2;
                     prompt.rectTransform.sizeDelta=new Vector2(textW,promptH);rowH=Mathf.Max(rowH,labelH+6+promptH);
                 }
-                if(addBeside){addX=textX;addY=rowTop+labelH+6;addSlotW=textW;rowH=Mathf.Max(rowH,labelH+6+60);}
                 y+=rowH+10;
                 if(!pick.whole&&step=="S2")
                 {
@@ -429,7 +424,7 @@ namespace DiceCraft
                     Line("FacePickPrice14",!string.IsNullOrEmpty(offer.groupId)?"免费":"价格 "+cost+"（你有 "+PlayerNumberFormat.Gold(ViewState.gold)+"）",20,muted,false);
                     // v1.1.1 (W7b, RULES_DELTA 7.1): an upgrade that takes two faces offers the second one here, for the
                     // same price. It is a second-level button of its own row, above the foot row.
-                    if(wantAdd){addFace=string.IsNullOrEmpty(offer.groupId)?"再选一个面（价格不变）":"再选一个面";if(!addBeside){addX=x;addY=y;y+=60+6;}}
+                    if(wantAdd){addFace=string.IsNullOrEmpty(offer.groupId)?"再选一个面（价格不变）":"再选一个面";{addX=x;addY=y;y+=60+6;}}
                 }
             }
             // Buttons along the foot of the panel, right to left: 确认购买 ⦿N, 换一面 / 换一颗, 取消 (second-level: the screen's one
@@ -464,7 +459,6 @@ namespace DiceCraft
             if(addFace!=null)
             {
                 float addW=Mathf.Min(w,ShopLabelWidth14(addFace,20)+32);
-                if(addBeside&&addW>addSlotW){addFace="再选一个面";addW=Mathf.Min(addSlotW,ShopLabelWidth14(addFace,20)+32);}
                 ShopButton14(panel,"AddFace14",addFace,addX,addY,addW,60,FacePickAddFace14,!IsBusy);
             }
         }

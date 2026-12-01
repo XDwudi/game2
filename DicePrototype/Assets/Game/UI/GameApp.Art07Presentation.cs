@@ -47,7 +47,7 @@ namespace DiceCraft
         private PresentationOptions CreatePresentationOptions07(bool fallback=false)=>new PresentationOptions(instant07||fallback?PresentationSpeed.Instant:fast?PresentationSpeed.Fast:PresentationSpeed.Normal,reduced,(PresentationQuality)(quality07==0?2:quality07==2?0:1));
         private void ApplyArtPreferences07()
         {
-            UiKit.ReducedMotion=reduced;UiKit.FontScale=textScale07/100f;
+            UiKit.ReducedMotion=reduced;
             if(Session!=null&&Session.Busy)SkipVisual();
             else if(reduced)FinishTransactionEffects07();
             var light=table.viewCamera!=null?UnityEngine.Object.FindFirstObjectByType<Light>():null;
@@ -293,7 +293,7 @@ namespace DiceCraft
             foreach(var group in groups)
             {
                 if(!dieCenters.TryGetValue(group.Key,out var center))continue;
-                float width=Compact07?78:110;
+                float width=110;
                 // Fallback without the prefab library: an outline clear of the die body; its "+N" is DieTicket11.
                 UiKit.Outline(effects07,"Target"+n,center.x-width/2-4,center.y-width/2-4,width+8,width+8,UiKit.Gold,3);
                 n++;
@@ -304,14 +304,14 @@ namespace DiceCraft
             if(receipt07==null)return;
             bool thin=h<110;
             string[] phases={"提交中…","骰子点数","基础分与倍率","卡牌","本手得分","计分后效果","本关进度"};
-            UiKit.Text(p,"Phase",(presentationPlayer07.IsReplay?"重播 · ":"")+phases[(int)(beat07?.Phase??PresentationPhase.Receipt)],20,12,w-650,42,Compact07?18:24,UiKit.Paper);
+            UiKit.Text(p,"Phase",(presentationPlayer07.IsReplay?"重播 · ":"")+phases[(int)(beat07?.Phase??PresentationPhase.Receipt)],20,12,w-650,42,24,UiKit.Paper);
             bool final=beat07!=null&&beat07.Phase>=PresentationPhase.FinalScore;
             var well=ScoreWell072(p);
-            receiptNumber07=UiKit.Text(p,"FinalScore",final?CompactScore(receipt07.ScoreDecimal):"计算中",w-660,10,630,68,Compact07?28:48,UiKit.Gold,TextAlignmentOptions.MidlineRight);
+            receiptNumber07=UiKit.Text(p,"FinalScore",final?CompactScore(receipt07.ScoreDecimal):"计算中",w-660,10,630,68,48,UiKit.Gold,TextAlignmentOptions.MidlineRight);
             if(final&&art07NumberFont!=null)receiptNumber07.font=art07NumberFont;
-            FitScoreWell072(well,receiptNumber07,w,Compact07?34:44,Compact07?24:36);
+            FitScoreWell072(well,receiptNumber07,w,44,36);
             receiptNumber07.rectTransform.pivot=new Vector2(1,.5f);
-            receiptNumber07.rectTransform.anchoredPosition=new Vector2(w-30,Compact07?-34:-44);
+            receiptNumber07.rectTransform.anchoredPosition=new Vector2(w-30,-44);
             receiptNumberOrigin07=receiptNumber07.rectTransform.anchoredPosition;
             // v1.1 (W09): a decimal total multiplier; "连锁 N" is now "生效 N 张" (DEV_PLAN 4.1 item 4).
             string multiplier="总倍率 "+ReceiptMultiplier07();
@@ -321,8 +321,8 @@ namespace DiceCraft
             if(beat07?.Phase==PresentationPhase.TargetState)details=BudgetGrantSummary07(lastPresentationBefore07,lastPresentationAfter07);
             string text=final&&beat07?.Phase!=PresentationPhase.PostScore?multiplier+chain+(string.IsNullOrEmpty(details)?"":" · "+(beat07?.Phase==PresentationPhase.TargetState?details:"")):details;
             // The shallow panel reserves its whole right column for the animated number.
-            var line=UiKit.Text(p,"ReceiptFactors",text,20,thin?58:Compact07?65:88,w-(thin?1180:290),thin?40:Compact07?40:58,thin?20:Compact07?17:23,UiKit.Muted);line.overflowMode=TextOverflowModes.Ellipsis;
-            TrimRailButton072(UiKit.FlatButton(p,"PresentationDetails07","完整记录",w-(thin?910:250),thin?44:Compact07?60:88,230,60,ShowCommittedPresentationDetails07),thin);
+            var line=UiKit.Text(p,"ReceiptFactors",text,20,thin?58:88,w-(thin?1180:290),thin?40:58,thin?20:23,UiKit.Muted);line.overflowMode=TextOverflowModes.Ellipsis;
+            TrimRailButton072(UiKit.FlatButton(p,"PresentationDetails07","完整记录",w-(thin?910:250),thin?44:88,230,60,ShowCommittedPresentationDetails07),thin);
         }
         private void TickPresentation07()
         {

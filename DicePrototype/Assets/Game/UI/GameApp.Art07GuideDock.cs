@@ -6,7 +6,7 @@ namespace DiceCraft
     public sealed partial class GameApp
     {
         private bool guideDocked07,guideDockTailHold07;
-        private float GuideHeight16=>Large11?188:144;
+        private float GuideHeight16=>144;
         private Rect ApplyGuideDock07(bool shop)
         {
             if(shop)

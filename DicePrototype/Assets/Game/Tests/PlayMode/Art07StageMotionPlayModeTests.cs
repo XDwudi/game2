@@ -63,7 +63,7 @@ namespace DiceCraft.Tests
                 }
                 Assert.That(motion.IsPlaying,Is.False);Assert.That(motion.Elapsed,Is.EqualTo(motion.Duration).Within(.0001));Assert.That(motion.Offset,Is.Zero);
                 float settledY=card.anchoredPosition.y;
-                Assert.That(settledY,Is.EqualTo(UiKit.FontScale>=1.25f?-468f:-448f).Within(.01),"W16 stage row at rest.");
+                Assert.That(settledY,Is.EqualTo(-448f).Within(.01),"W16 stage row at rest.");
                 Assert.That(entranceSamples,Is.Not.Empty);
                 foreach(var sample in entranceSamples)
                     Assert.That(sample.position,Is.EqualTo(settledY-sample.offset).Within(.01),"Rendered position must follow the real entrance offset.");

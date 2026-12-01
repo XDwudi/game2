@@ -15,7 +15,7 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         [Serializable] private sealed class BackdropDiceGpu07 { public Rect rect;public int compared,visibleInk,mismatch;public float meanError; }
-        [UnityTest] public IEnumerator PLAY_ART07_SETTLE_BACKDROP_GpuThreeFontsAnd200RenderCyclesPreserveInkPoseAndOwnedMaterials()
+        [UnityTest] public IEnumerator PLAY_ART07_SETTLE_BACKDROP_GpuAnd200RenderCyclesPreserveInkPoseAndOwnedMaterials()
         {
             StartRun("70931");ApplyInformationScene07(InformationScene07(Art07FixtureKind.MaximumPool));
             bool enabled=app.enabled,paused=app.table.Paused;app.enabled=false;app.table.Paused=true;
@@ -28,9 +28,9 @@ namespace DiceCraft.Tests
             string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);long sequence=app.Session.ActionSequence;
             try
             {
-                foreach(int font in new[]{100,125,150})
+                foreach(int font in new[]{100})
                 {
-                    SettlementField07("textScale07",font);UiKit.FontScale=font/100f;app.Refresh();app.table.FinishLayoutTransitions();Canvas.ForceUpdateCanvases();yield return null;
+                    app.Refresh();app.table.FinishLayoutTransitions();Canvas.ForceUpdateCanvases();yield return null;
                     card=FindActive<RectTransform>("Controller_"+app.Session.State.controllers[0].instanceId);
                     var die=app.Session.State.dice.First(d=>d.isGlass);pose=app.table.GetFaceOrientation(die.dieId);Assert.That(pose.gameObject.activeInHierarchy,Is.True);
                     yield return SettlementBackdropGpu07(card,pose,"font"+font,backdrop);
@@ -66,7 +66,7 @@ namespace DiceCraft.Tests
             StartRun("70932");bool enabled=app.enabled;app.enabled=false;
             try
             {
-                foreach(int font in new[]{100,125,150})
+                foreach(int font in new[]{100})
                 {
                     PrepareRealSettlement07(font);SettlementTick07(.74f);
                     Assert.That(app.SettlementBackdropVisible07,Is.True);Assert.That(app.SettlementBackdropFromHistory07,Is.False);
@@ -83,11 +83,11 @@ namespace DiceCraft.Tests
                     Assert.That(app.SettlementBackdropVisible07,Is.True);
                     long gold=app.Session.State.gold;Click("SettlementContinue");Assert.That(app.Session.State.gold,Is.EqualTo(gold));Assert.That(app.SettlementBackdropVisible07,Is.False);
                 }
-                PrepareRealSettlement07(150);SettlementTick07(.74f);
+                PrepareRealSettlement07(100);SettlementTick07(.74f);
                 string savedState=StateJson();var saved=File.ReadAllBytes(app.SaveLocation);var savedSubmission=app.Session.State.lastSubmission.snapshot.Clone();
                 PlayerPrefs.SetInt("art07.textScale",150);
                 app.enabled=enabled;yield return LoadBootstrap();
-                Assert.That(UiKit.FontScale,Is.EqualTo(1.5f),"The cold restart must restore the actual 150% preference.");
+                Assert.That(PlayerPrefs.HasKey("art07.textScale"), Is.False, "Startup clears the obsolete preference.");
                 Assert.That(app.UnlockDebug("XD is god"),Is.True);
                 Assert.That(app.ResumeDebugWorkspace(),Is.True);if(HasActive("RunDebugScene"))Click("RunDebugScene");else Click("CloseDialog");
                 Assert.That(app.Session.State.phase,Is.EqualTo("StageSettlement"));Assert.That(app.SettlementRevealPlaying07||app.PresentationPlaying07,Is.False);
@@ -101,7 +101,7 @@ namespace DiceCraft.Tests
                     var top=frozen.GetComponentsInChildren<MeshFilter>(false).Single(f=>f.name==name);
                     Assert.That(top.sharedMesh.name,Does.StartWith("Pips_"+die.currentPip+"_"),"Restore uses recorded current face without drawing again.");
                 }
-                yield return app.StartCoroutine(CaptureEdge07("settlement-backdrop-cold-font150"));
+                yield return app.StartCoroutine(CaptureEdge07("settlement-backdrop-cold-font100"));
                 Click("Pause");Click("MainMenu");Assert.That(app.SettlementBackdropVisible07,Is.False);
             }
             finally{if(app!=null)app.enabled=enabled;}

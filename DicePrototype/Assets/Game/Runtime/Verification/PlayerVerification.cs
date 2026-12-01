@@ -377,7 +377,7 @@ namespace DiceCraft.Verification
             SetPrivate(app, "fast", false);
             SetPrivate(app, "reduced", false);
             SetPrivate(app, "instant07", false);
-            SetPrivate(app, "textScale07", 100);
+
             SetPrivate(app, "guide07", false); // The separate guide UI checks do not alter saved preferences.
             InvokePrivate("ApplyArtPreferences07");
             Require(app.table.ImportedRollClipCount == 2, "The built scene must contain both imported roll clips.");

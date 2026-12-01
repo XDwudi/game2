@@ -271,7 +271,7 @@ namespace DiceCraft.Verification
             yield return PressTargetReady("HandbookColors");
             Require(app.canvas.GetComponentsInChildren<Transform>(false).Count(t=>t.name.StartsWith("HandbookRow_",StringComparison.Ordinal))==2,"Color rules must be on their independent page.");
             yield return PressTargetReady("CloseDialog");
-            string[] preferenceKeys={"fast","art07.instant","art07.textScale"};
+            string[] preferenceKeys={"fast","art07.instant"};
             var preferences=preferenceKeys.ToDictionary(k=>k,k=>PlayerPrefs.HasKey(k)?(int?)PlayerPrefs.GetInt(k):null);
             try
             {
@@ -286,15 +286,12 @@ namespace DiceCraft.Verification
                     // v1.1 (W09): the option labels are Chinese (即时 / 快速 / 标准); the stored keys stay English.
                     Require(ActiveControl<Button>("Speed").GetComponentInChildren<TextMeshProUGUI>().text==GameApp.SpeedLabel11(speed)+"  >","The real speed control did not cycle to "+speed);
                 }
-                yield return PressTargetReady("TextScale");yield return PressTargetReady("TextScale");
-                Require((int)GetPrivate(app,"textScale07")==150&&Mathf.Abs(UiKit.FontScale-1.5f)<.001f,"150% text size was not applied through settings.");
                 yield return SetActualResolution(1280,720);app.Refresh();yield return PressTargetReady("SettingsTab2");
                 // v1.1 (W09): the debug row is hidden from players; the developer chord (Ctrl+Shift+D) reveals it.
                 app.RevealDebugAccess11();yield return null;
                 RequirePanelRect07(320,96,1280,888);RequireReadableButton07("SettingsDone");
-                foreach(string id in new[]{"SettingsTab0","SettingsTab1","SettingsTab2","Speed","Reduced","TextScale","BindRoll","ResetKeys","UnlockDebug"})RequireReadableButton07(id);
-                yield return Capture("v07-settings-720p-text150-bottom");
-                yield return PressTargetReady("TextScale");Require((int)GetPrivate(app,"textScale07")==100,"Text size did not restore to 100% through the control.");
+                foreach(string id in new[]{"SettingsTab0","SettingsTab1","SettingsTab2","Speed","Reduced","BindRoll","ResetKeys","UnlockDebug"})RequireReadableButton07(id);
+                yield return Capture("v07-settings-720p-text100-bottom");
                 yield return PressTargetReady("SettingsDone");
                 yield return SetActualResolution(1920,1080);app.Refresh();
             }
@@ -302,11 +299,11 @@ namespace DiceCraft.Verification
             {
                 // Real settings controls persist values. Restore the user's exact key existence/value even on a failed probe.
                 foreach(var pair in preferences)if(pair.Value.HasValue)PlayerPrefs.SetInt(pair.Key,pair.Value.Value);else PlayerPrefs.DeleteKey(pair.Key);
-                PlayerPrefs.Save();SetPrivate(app,"fast",false);SetPrivate(app,"instant07",false);SetPrivate(app,"textScale07",100);InvokePrivate("ApplyArtPreferences07");
+                PlayerPrefs.Save();SetPrivate(app,"fast",false);SetPrivate(app,"instant07",false);InvokePrivate("ApplyArtPreferences07");
                 if((bool)GetPrivate(app,"modal"))InvokePrivate("CloseModal");
             }
             Require(JsonUtility.ToJson(app.Session.State)==original&&app.Session.PendingIds.SequenceEqual(pending)&&!File.Exists(normalSave),"Menu/settings inspection changed the empty ordinary checkpoint.");
-            V06Check("v07-menu-settings-navigation","Actual seed cancel, handbook, three settings tabs, speed cycle and 720p/150% critical-control hit areas and label bounds; user preference keys restored",new Dictionary<string,object>{["textScale"]="150% at 1280x720",["iconCount"]=71,["enchantBadgeCount"]=5,["stateAndSaveUnchanged"]=true});
+            V06Check("v07-menu-settings-navigation","Actual seed cancel, handbook, three settings tabs, speed cycle and 720p/100% critical-control hit areas and label bounds; user preference keys restored",new Dictionary<string,object>{["textScale"]="100% at 1280x720",["iconCount"]=71,["enchantBadgeCount"]=5,["stateAndSaveUnchanged"]=true});
         }
         private IEnumerator VerifyShopShelves14()
         {

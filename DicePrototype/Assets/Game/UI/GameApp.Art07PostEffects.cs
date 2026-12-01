@@ -57,14 +57,14 @@ namespace DiceCraft
             var prior=lastPresentationBefore07.hand.currentResults.FirstOrDefault(d=>d.dieId==id);if(prior==null)return false;
             var display=prior.Clone();display.remoteOverride=false;int current=DiceTable.FaceIndex(display.currentFaceId);
             display.currentPip=before.faces[current].permanentPip;display.currentColor=before.faces[current].baseColor;
-            table.Display(before,display,center,Compact07?.65f:.82f);
+            table.Display(before,display,center,.82f);
             // V1.1 (W11b): on the play screen a locked die is larger than 0.82 and steps back here; the step is taken at
             // once, so the face transition starts on the die where it stands (a layout move ending during the transition
             // would show the physical face again under it).
             if(PlayPhase11)table.FinishLayoutTransitions();
             var oldImages=Art07FaceTransition.Capture(table.GetFaceOrientation(id),id,FaceColors07(before));
             display.currentPip=after.faces[current].permanentPip;display.currentColor=after.faces[current].baseColor;
-            table.Display(after,display,center,Compact07?.65f:.82f);
+            table.Display(after,display,center,.82f);
             var newImages=Art07FaceTransition.Capture(table.GetFaceOrientation(id),id,FaceColors07(after));
             bool changed=false,copy=events.Any(e=>e.EffectFamily=="DieCopied");
             for(int i=0;i<6;i++)if(FaceLooksDifferent07(before.faces[i],after.faces[i]))
@@ -84,15 +84,9 @@ namespace DiceCraft
                 var a=before.faces[current];var b=after.faces[current];
                 string pip=a.permanentPip==b.permanentPip?b.permanentPip.ToString():a.permanentPip+"→"+b.permanentPip;
                 string color=a.baseColor==b.baseColor?ColorText07(b.baseColor):ColorText07(a.baseColor)+"→"+ColorText07(b.baseColor);
-                // The ordinary side label is only 56 reference pixels wide.
-                // Keep the full point/color transition in the target's own slot,
-                // using deliberate lines and the unchanged accessible font size.
-                // Other permanent faces and source order remain in the receipt.
-                // V1.1 (W11): the play screen's slot is tall and narrow at every resolution, so the text always takes
-                // three short lines (the v0.7 compact two-line form needs the wider compact side label).
-                bool compact=Compact07&&!PlayPhase11;label.text=changed?(compact?"永久 "+pip+"\n"+color:"永久\n"+pip+"\n"+color):(compact?"永久 "+pip+"\n净变化0":"永久\n"+pip+"\n未变");
+label.text=changed?("永久\n"+pip+"\n"+color):("永久\n"+pip+"\n未变");
                 label.color=b.baseColor=="red"?UiKit.Red:UiKit.Blue;
-                label.alignment=TextAlignmentOptions.TopLeft;label.lineSpacing=compact?0:-20;
+                label.alignment=TextAlignmentOptions.TopLeft;label.lineSpacing=-20;
                 label.textWrappingMode=TextWrappingModes.NoWrap;label.overflowMode=TextOverflowModes.Ellipsis;
                 if(lockedSlotRects07.TryGetValue(id,out var slot))
                 {
@@ -114,11 +108,11 @@ namespace DiceCraft
                 label.ForceMeshUpdate();
                 // V1.1 (W11): the temporary mark is the clock badge; the v0.71 clock inside the text is not drawn.
                 if(PlayPhase11){var old=label.transform.Find("TemporaryClock071");if(old!=null)old.gameObject.SetActive(false);}
-                else DrawTemporaryClock071(label,after,true,Compact07);
+                else DrawTemporaryClock071(label,after,true);
             }
             if(!changed)
             {
-                unchangedPermanentTargets07.Add(id);float size=Compact07?78:110;
+                unchangedPermanentTargets07.Add(id);float size=110;
                 UiKit.Box(effectLabels07,"PermanentNoChange_"+id,center.x-size*.4f,center.y+size*.55f,size*.8f,2,UiKit.Gold);
             }
             if(copy&&changed&&EffectReserve07("permanent",EffectPoolKind.SourceLine,1)>0)
@@ -184,7 +178,7 @@ namespace DiceCraft
                 qualifiedStamp07=qualifiedLayer07.gameObject.AddComponent<Art07QualifiedStamp>();qualifiedStamp07.Initialize(full,fullAlpha,title,small,smallAlpha);
             }
             qualifiedLayer07.anchoredPosition=main.anchoredPosition;qualifiedLayer07.SetAsLastSibling();if(overlay!=null)overlay.SetAsLastSibling();
-            qualifiedLayer07.Find("FullStamp/Title").GetComponent<TMP_Text>().fontSize=24*UiKit.FontScale;
+            qualifiedLayer07.Find("FullStamp/Title").GetComponent<TMP_Text>().fontSize=24;
             qualifiedStage07=lastPresentationAfter07.stage.stageId;
             var options=presentationPlayer07.Sequence.Options;qualifiedStamp07.Begin(receipt07.GameReceiptId,options.ReducedMotion,options.Speed==PresentationSpeed.Fast,new Vector2(48,-428),new Vector2(300,-438));
             // The committed TargetState beat may still display the old hand snapshot.

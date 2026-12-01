@@ -76,14 +76,14 @@ namespace DiceCraft.Tests
         public IEnumerator PLAY_V16_DisplayChoicesRemainDistinctFromOnlyPrimaryApply()
         {
             var oldTheme = app.ThemeId11;
-            int oldScale = Mathf.RoundToInt(UiKit.FontScale * 100);
+
             try
             {
                 foreach (string theme in new[] { "default", "swiss", "sancai", "comic", "deco", "glass" })
-                foreach (int scale in new[] { 100, 150 })
+                foreach (int scale in new[] {100})
                 {
                     app.ApplyTheme11(theme);
-                    W11TextScale(scale);
+                    RefreshLayout11();
                     Click("MenuSettings"); Click("SettingsTab1"); Click("DisplaySettings");
                     Click("Mode1");
                     AssertDisplaySelected16("Mode1", null);
@@ -102,7 +102,7 @@ namespace DiceCraft.Tests
                     yield return null;
                 }
             }
-            finally { app.ApplyTheme11(oldTheme); W11TextScale(oldScale); }
+            finally { app.ApplyTheme11(oldTheme); RefreshLayout11(); }
         }
 
         private void AssertDisplaySelected16(string mode, string resolution)

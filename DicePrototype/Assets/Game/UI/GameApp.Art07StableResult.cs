@@ -41,13 +41,13 @@ namespace DiceCraft
         private bool DrawStablePresentationScore07(RectTransform panel,float width,float height)
         {
             stableSourceMarks07=0;if(!StablePresentationResultVisible07)return false;
-            bool compact=Compact07,thin=height<110;
-            UiKit.Text(panel,"StableResultCaption07","上一手得分 · 已保存",20,12,width-680,42,compact?18:24,UiKit.Paper);
+            bool thin=height<110;
+            UiKit.Text(panel,"StableResultCaption07","上一手得分 · 已保存",20,12,width-680,42,24,UiKit.Paper);
             var well=ScoreWell072(panel);
-            var score=UiKit.Text(panel,"StableResultScore07",CompactScore(receipt07.ScoreDecimal),width-660,10,630,68,compact?28:48,UiKit.Gold,TextAlignmentOptions.MidlineRight);
+            var score=UiKit.Text(panel,"StableResultScore07",CompactScore(receipt07.ScoreDecimal),width-660,10,630,68,48,UiKit.Gold,TextAlignmentOptions.MidlineRight);
             if(art07NumberFont!=null)score.font=art07NumberFont;
-            FitScoreWell072(well,score,width,compact?34:44,compact?24:36);
-            score.rectTransform.pivot=new Vector2(1,.5f);score.rectTransform.anchoredPosition=new Vector2(width-30,compact?-34:-44);
+            FitScoreWell072(well,score,width,44,36);
+            score.rectTransform.pivot=new Vector2(1,.5f);score.rectTransform.anchoredPosition=new Vector2(width-30,-44);
             // v1.1 (W09): decimal total multiplier; "连锁 N" is now "生效 N 张" (DEV_PLAN 4.1 item 4).
             string multiplier="总倍率 "+ReceiptMultiplier07();
             string chain=receipt07.ChainCount==0?"":" · 生效 "+receipt07.ChainCount+" 张";
@@ -55,9 +55,9 @@ namespace DiceCraft
             string zeroReason=receipt07.Events.Any(e=>e.AbilityId=="C49"&&e.IsScoring&&e.EffectFamily=="controller"&&e.Operand=="1/2")?" · 千年老二：没有 5 点，得分减半":"";
             var post=receipt07.Events.Where(e=>e.Phase==PresentationPhase.PostScore).ToArray();
             string changes=post.Length==0?"":"\n后置："+PostSummary07(new PresentationBeat(PresentationPhase.PostScore,0,0,null,true,post));
-            var detail=UiKit.Text(panel,"StableResultFactors07",multiplier+chain+zeroReason+changes,20,thin?58:compact?65:82,width-(thin?1180:290),thin?40:compact?48:64,thin?20:compact?17:21,UiKit.Muted);
+            var detail=UiKit.Text(panel,"StableResultFactors07",multiplier+chain+zeroReason+changes,20,thin?58:82,width-(thin?1180:290),thin?40:64,thin?20:21,UiKit.Muted);
             detail.textWrappingMode=TextWrappingModes.Normal;detail.overflowMode=TextOverflowModes.Ellipsis;
-            TrimRailButton072(UiKit.FlatButton(panel,"StablePresentationDetails07","完整记录",width-(thin?910:250),thin?44:compact?58:84,230,60,ShowCommittedPresentationDetails07),thin);
+            TrimRailButton072(UiKit.FlatButton(panel,"StablePresentationDetails07","完整记录",width-(thin?910:250),thin?44:84,230,60,ShowCommittedPresentationDetails07),thin);
             // These are persistent read-only markers, separate from the active FX pool.
             var marks=UiKit.Rect(main,"StableResultSourceMarks07",0,0,1920,1080);
             foreach(string id in receipt07.Events.Where(e=>e.IsScoring).SelectMany(e=>e.SourceEmitterIds).Distinct(StringComparer.Ordinal))

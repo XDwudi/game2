@@ -105,9 +105,9 @@ namespace DiceCraft.Tests
                             long sequence = app.Session.ActionSequence;
                             if (style >= 2 && representative)
                             {
-                                foreach (int percent in new[] {100,150})
+                                foreach (int percent in new[] {100})
                                 {
-                                    W11TextScale(percent); yield return W11Settle();
+                                    RefreshLayout11(); yield return W11Settle();
                                     Assert.That(LabelByName18("Chapter").GetParsedText(), Does.Contain("第 " + chapter + " 章"));
                                     Assert.That(LabelByName18("StageLabel11").GetParsedText(), Is.EqualTo("第 " + (index + 1) + " 关"));
                                     yield return RolloutShot18(Path.Combine(RolloutOutput18, id + "-" + percent));
@@ -144,7 +144,7 @@ namespace DiceCraft.Tests
             finally
             {
                 File.WriteAllLines(Path.Combine(RolloutOutput18, "24-stages.txt"), report.Concat(failures));
-                GameApp.CleanCapture11 = clean; W11TextScale(100); app.ApplyTheme11(GameTheme.DefaultId, false);
+                GameApp.CleanCapture11 = clean; RefreshLayout11(); app.ApplyTheme11(GameTheme.DefaultId, false);
             }
             Assert.That(failures, Is.Empty, string.Join("\n", failures));
         }
@@ -183,9 +183,9 @@ namespace DiceCraft.Tests
             foreach(string theme in RolloutStyles18)
             {
                 app.ApplyTheme11(theme);
-                foreach(int percent in new[]{100,150})
+                foreach(int percent in new[]{100})
                 {
-                    W11TextScale(percent);
+                    RefreshLayout11();
                     W11Apply(W11Scene(W11Cards7,new[]{1,2,3,4,5},"bbbbr",4,true,stageIndex:9,target:"3000",score:"0"));
                     yield return W11Settle();
                     var commit = app.Send(new SessionCommand{kind=CommandKind.Submit});
@@ -201,7 +201,7 @@ namespace DiceCraft.Tests
                     app.SkipVisual(); yield return W11Settle();
                 }
             }
-            W11TextScale(100); app.ApplyTheme11(GameTheme.DefaultId,false);
+            RefreshLayout11(); app.ApplyTheme11(GameTheme.DefaultId,false);
         }
 
         [UnityTest]

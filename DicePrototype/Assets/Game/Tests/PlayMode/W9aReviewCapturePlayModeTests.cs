@@ -135,16 +135,16 @@ namespace DiceCraft.Tests
         /// breakdown, growth and cultivation cards and their details, one blue die, the boss that halves growth, glass dice
         /// before and after a submission, the handbook pages, the card gallery, the debug panel, the shop with growth cards
         /// and face upgrades (one face, adding the second, two faces, the purchase), and the unlock button. At 1280x720 the
-        /// screens the notes name for large text are saved again at 150 %.</summary>
+        /// screens the notes name for large text are saved again at 100 %.</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_W9A_ScoreCardShopAndUnlockScreensOfP111()
         {
             steps9a.Clear();GameApp.CleanCapture11=true;
             try
             {
                 StartRun("90902");
-                foreach(int font in Screen.width==1280?new[]{100,150}:new[]{100})
+                foreach(int font in new[]{100})
                 {
-                    W11TextScale(font);string tag=font==100?"":"-text150";
+                    RefreshLayout11();string tag="";
                     // Bonus cards (growth, decay, star, comeback), a multiplying growth card and the cultivation card; five blue dice locked.
                     var scene=W11Scene(new[]{"C56","C141","C137","C156","C120","C54"},new[]{4,4,4,4,4},"bbbbb",5,true,target:"40000");
                     scene.controllers[0].state.growth=120;scene.controllers[5].state.growth=20;
@@ -169,7 +169,7 @@ namespace DiceCraft.Tests
                     var glass=W11Scene(new string[0],new[]{4,4,4,2,6},"bbbbr",3,true);foreach(var glassDie in glass.dice.Take(2))glassDie.isGlass=true;
                     W11Apply(glass);yield return W11Settle();yield return W9aShot("play-glass-preview"+tag);
                     if(TryClick9a("Submit")){yield return Wait9a(.2f);app.SkipVisual();yield return Wait9a(.4f);yield return W9aShot("play-glass-after"+tag);}
-                    // The unlock button with a key ring (W7b §2, longest at 150 %).
+                    // The unlock button with a key ring (W7b §2, longest at 100 %).
                     W11Apply(W7bUnlockScene(new string[0],3,true));yield return W11Settle();
                     ClickDie(app.Session.State.hand.orderedLockedIds.First());yield return Wait9a(.2f);
                     yield return W9aShot("unlock-by-key-ring"+tag);
@@ -199,9 +199,9 @@ namespace DiceCraft.Tests
                 AddBoundaryOffer(shop,"w9a-u06","die_upgrade","U06");AddBoundaryOffer(shop,"w9a-u05","die_upgrade","U05");
                 string die=shop.dice.OrderBy(d=>d.createdSerial).First().dieId;
                 yield return W14Load(shop);
-                foreach(int font in Screen.width==1280?new[]{100,150}:new[]{100})
+                foreach(int font in new[]{100})
                 {
-                    W11TextScale(font);yield return Art073Settle(.3f);string tag=font==100?"":"-text150";
+                    RefreshLayout11();yield return Art073Settle(.3f);string tag="";
                     yield return W9aShot("shop"+tag);
                     yield return OpenBoundaryOffer("w9a-u06");
                     if(TryClick9a("Target_"+die)&&TryClick9a("Face_F01"))
@@ -217,7 +217,7 @@ namespace DiceCraft.Tests
                     TryClick9a("CancelFacePick14");yield return Wait9a(.2f);
                 }
             }
-            finally{W11TextScale(100);GameApp.CleanCapture11=false;W9aSteps("w9a-screens-steps.txt");}
+            finally{RefreshLayout11();GameApp.CleanCapture11=false;W9aSteps("w9a-screens-steps.txt");}
         }
     }
 }
