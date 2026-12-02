@@ -73,7 +73,7 @@ namespace DiceCraft.Tests
             row.renderedCharacterCount=rendered.Count;row.renderedText=new string(rendered.ToArray());
             if(ink.Count>0)row.ink=Rect.MinMaxRect(ink.Min(p=>p.x),-ink.Max(p=>p.y),ink.Max(p=>p.x),-ink.Min(p=>p.y));
             if(text.name=="ShortText11"&&(card.rect.height>=200||card.Find("PriceButton13")!=null))CheckCardLines21(text,expected,card.name,row.errors);
-            if((text.name=="ShortText11"?row.text.Replace("\n",""):row.text)!=expected)row.errors.Add("Text differs from the current configured value: "+expected);
+            if((text.name=="ShortText11"||text.name=="Name"?row.text.Replace("\n",""):row.text)!=expected)row.errors.Add("Text differs from the current configured value: "+expected);
             if(row.renderedText!=CardWithoutSpace07(expected))row.errors.Add("Visible nonzero glyph quads differ from the complete current text.");
             if(row.renderedCharacterCount!=row.expectedVisibleCharacters||row.textInfoCharacterCount<row.expectedVisibleCharacters)row.errors.Add("Missing rendered characters (including blank Ellipsis lines).");
             if(row.overflow||row.truncated)row.errors.Add("TMP overflow/truncation.");
@@ -279,6 +279,7 @@ namespace DiceCraft.Tests
                 scene=InformationScene07(Art07FixtureKind.MaximumPool);ApplyInformationScene07(scene);yield return CardCapture07("font"+font+"-ten-compact-cards");
                 var shop=ShopBoundaryFixture();shop.controllers.Clear();shop.shop.offers.Clear();shop.controllerOfferPurchases=2; /* p0.9.0: the shelf starts at 4, so two expansions reach the maximum of 6 */
                 foreach(string id in ids){var item=BoundaryController(shop,id,"slotless");if(id=="C45")item.state.activeColor="blue";if(id=="C52")item.state.fundAccrual=6;shop.controllers.Add(item);}
+                shop.controllers.Add(BoundaryController(shop,"C155","slotless")); // Longest printed name in the catalog.
                 string[] quotes={"C01","C02","C45","C41","C51","C52"};
                 foreach(string id in quotes){AddBoundaryOffer(shop,"read-"+id,"controller",id);var offer=shop.shop.offers.Last();offer.controller.enchantmentId="slotless";}
                 yield return ExtraLoadFixture07(shop,"cards-font"+font);yield return CardCapture07("font"+font+"-shop-six-plus-owned",shop:true);

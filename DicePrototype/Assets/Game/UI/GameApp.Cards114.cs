@@ -242,11 +242,38 @@ namespace DiceCraft
         {
             var frame = (Image)t.GetComponent<Button>().targetGraphic;
             float x = inner.x + 2, w = inner.width - 4;
-            var name = FitLine13(t, "Name", title, x, 0, w, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, card.namePx);
-            float textH = name.rectTransform.rect.height;
-            name.rectTransform.anchoredPosition = new Vector2(x, -(inner.yMax - textH - 1));
+            // The frame's measured paper extends two units past the icon block on each side.
+            var name = FitLine13(t, "Name", title, inner.x, 0, inner.width, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, card.namePx);
+            float availableName = inner.width - 2;
+            float nameTop = inner.yMax - name.rectTransform.rect.height - 1;
+            float artBottom = nameTop;
+            if (title.Length > 1 && GlyphBox11(name, out var nameInk) && nameInk.width > availableName)
+            {
+                name.characterSpacing = -Mathf.Min(6, (nameInk.width - availableName) * 100 / (name.fontSize * (title.Length - 1)));
+                if (GlyphBox11(name, out nameInk) && nameInk.width > availableName)
+                {
+                    if (availableName / nameInk.width >= .82f)
+                        name.characterHorizontalScale = availableName / nameInk.width;
+                    else
+                    {
+                        // Use two balanced lines before a long Chinese name would become too narrow.
+                        int split = title.Length / 2;
+                        name.text = title.Insert(split, "\n");
+                        name.characterSpacing = 0;
+                        name.lineSpacing = -36;
+                        float lineBox = Mathf.Ceil(name.GetPreferredValues(name.text, 0, 0).y) + 2;
+                        name.rectTransform.sizeDelta = new Vector2(inner.width, lineBox);
+                        if (GlyphBox11(name, out nameInk))
+                        {
+                            nameTop = inner.yMax - 2 - nameInk.yMax;
+                            artBottom = nameTop + nameInk.yMin - 2;
+                        }
+                    }
+                }
+            }
+            name.rectTransform.anchoredPosition = new Vector2(inner.x, -nameTop);
             float top = inner.y + 2;
-            float block = Mathf.Min(w, inner.height - textH - 4);
+            float block = Mathf.Min(w, artBottom - top - 1);
             string dynamicValue = DynamicValue114(card);
             string shortValue = TileValue114(dynamicValue);
             bool strip = !string.IsNullOrEmpty(shortValue);
