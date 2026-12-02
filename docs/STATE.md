@@ -2,6 +2,8 @@
 
 ## V1.1.4 开发记录（2026-12-02）
 
+产品提交 `4a0af27a` 的卡面与历史回归专项在 720p 通过 12/12，在 1080p 通过 6/6，均零跳过。720p 的 C05 短句完整印出 11/11 个字符，TMP 溢出与截断标志均已清除。CT04 在两档各量完默认、瑞士两种风格合计 20 张卡。另有六主题的结算全屏巡检和真实鼠标干扰后的卡牌画廊检查在 720p 通过。正式冻结继续按完整发现清单执行。[720p 实机](../evidence/v114/unity/nunit-20261202-191144.xml) · [1080p 实机](../evidence/v114/unity/nunit-20261202-191325.xml) · [原图与纸面测量](../artifacts/cache/v114/production/rework-2fec168d-issues/card/after/4a0af27a/) · [最终文字核对](../artifacts/cache/v114/production/rework-2fec168d-issues/text-4a0af27a/README.md)
+
 `2fec168d` 在 1920×1080 和 1280×720 实跑同一组 18 项，每档通过 17 项，均零跳过。两档各测 35 个骰子投影，遮挡及还原变化均为零。六主题战利品通过，瑞士、玻璃的八枚实测序号字高为 14–16 px，八个卡牌实例解除姿态保持后都恢复轻摆。余下两项分别是瑞士 1080p 十张牌中 C45 的纸面边界、720p 四张牌中 C05 的短句行盒。原图、原始报告与返工分别保留。[1080p NUnit](../evidence/v114/unity/nunit-20261202-185543.xml) · [720p NUnit](../evidence/v114/unity/nunit-20261202-190031.xml) · [逐像素复算](../artifacts/cache/v114/production/rework-2fec168d-issues/paired/)
 
 冻结候选 `c17de601` 的原生发现为 EditMode 7,642、PlayMode 523，各自留存发现时的五份实际程序集身份。全量 EditMode 7,642/7,642，1080p 全量 PlayMode 517/523，均零跳过。六个失败分别出现在手牌、最大容量引导、十张牌的序号文字盒，漫画骰子边缘的扫光，以及瑞士、玻璃主题的构筑图块轻摆。此候选停在 REWORK。修复把序号 19 号字所需约 27.51 设计单位的行盒置于原圆心，并让像素对照拍到同一动画姿态。随后在两档真实窗口验证。[测试发现](../evidence/v114/unity/freeze-c17de601-discover/) · [EditMode 全量](../evidence/v114/unity/nunit-20261202-174526.xml) · [1080p 全量](../evidence/v114/unity/nunit-20261202-184726.xml) · [六个失败及原始消息](../artifacts/cache/v114/production/freeze-c17de601-issues/all-failures.json) · [序号原图](../artifacts/cache/v114/production/freeze-c17de601-issues/ordinal/four-real-ordinals-1to1.png)
