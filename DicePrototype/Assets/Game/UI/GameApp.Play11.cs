@@ -452,7 +452,8 @@ namespace DiceCraft
             else UiKit.Ring(main,"TrayAccent11",l.tray.x+7,l.tray.y+7,l.tray.width-14,l.tray.height-14,new Color(UiKit.Ghost.r,UiKit.Ghost.g,UiKit.Ghost.b,.75f)).GetComponent<Image>().pixelsPerUnitMultiplier=1.6f;
             // Title tab on the rim: a caption strip (W20X, THEME_SPEC §2 caption; Panel when the theme sets none).
             var tab=Surface11(main,"PoolTab11",l.tray.x+24,l.tray.y-14,100,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
-            TabLabel11(tab,"PoolTitle","骰池",Body11(20),LabelOn11(tab,UiKit.Muted));
+            float titleSize=ThemeId11=="glass"?UiKit.ReadableSize114(20):Body11(20);
+            TabLabel11(tab,"PoolTitle","骰池",titleSize,LabelOn11(tab,UiKit.Muted));
             var dice=s.dice.Where(d=>!h.orderedLockedIds.Contains(d.dieId)).OrderBy(d=>d.createdSerial).ToList();poolPage=Math.Min(poolPage,Math.Max(0,(dice.Count-1)/10));
             // Before the first throw of a hand the dice rest unlit (B4): a shade over the tray floor, no words.
             if(!h.hasRolled&&dice.Count>0){var veil=UiKit.Box(main,"PreRollVeil11",l.dice.x-4,l.dice.y-6,l.dice.width+8,l.dice.height+8,new Color(UiKit.Shadow.r,UiKit.Shadow.g,UiKit.Shadow.b,.32f));veil.GetComponent<Image>().raycastTarget=false;}

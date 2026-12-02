@@ -66,7 +66,7 @@ namespace DiceCraft
             UiKit.Text(p,"SeedHelp16","用同一种子并做相同选择，可重玩同一局",744,244,544,40,20,LabelOn11(p.Find("PaperRight") as RectTransform,PaperMuted071));
             var details=UiKit.Scroll(p,"NewRunDetails",744,292,544,244,244);
             FillNewRunDetails07(details,"");
-            Primary16(p,"StartNew",ViewState==null?"开始":"放弃当前进度并开始",744,552,544,64,()=>
+            var start=Primary16(p,"StartNew",ViewState==null?"开始":"放弃当前进度并开始",744,552,544,64,()=>
             {
                 string value=seedField.text;uint parsed;
                 if(!string.IsNullOrWhiteSpace(value)&&!GameRng.TryParseSeed(value,out parsed))
@@ -77,6 +77,11 @@ namespace DiceCraft
                 if(Session?.HasPendingSave==true){SaveFailure();return;}
                 CloseModal();StartNew(value);
             });
+            if(ThemeId11=="sancai")
+            {
+                var label=start.transform.Find("Label").GetComponent<TextMeshProUGUI>();
+                label.fontSize=UiKit.ReadableSize114(label.fontSize,18);
+            }
             FadeModal07(p,fresh,.18f,.10f);
             var reveal=UiKit.Box(p,"InitialDiceReveal",tray.x,tray.y,tray.width,tray.height,UiKit.Felt).GetComponent<UnityEngine.UI.Image>();
             var revealGroup=UiKit.Component<CanvasGroup>(reveal.gameObject);

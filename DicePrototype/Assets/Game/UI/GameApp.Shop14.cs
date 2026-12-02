@@ -106,7 +106,7 @@ namespace DiceCraft
             var b=SolidButton11(parent,name,label,x,y,w,h,click,enabled,font);
             UiKit.Component<Art07ButtonMotion>(b.gameObject).SetSurface(0);
             var face=(Image)b.targetGraphic;var text=b.transform.Find("Label").GetComponent<TextMeshProUGUI>();
-            NoWrap11(text);text.fontSize=name=="Pause"?UiKit.ReadableSize114(font):Mathf.Max(19.5f,font);
+            NoWrap11(text);text.fontSize=name=="Pause"?UiKit.ReadableSize114(font):ShopActionFont14(font);
             text.color=enabled?LabelOn11(face,UiKit.TextColor):LabelOn11(face,UiKit.Muted);
             if(icon!=null&&UiKit.Template(icon)!=null)
             {
@@ -119,6 +119,11 @@ namespace DiceCraft
             else text.rectTransform.sizeDelta=new Vector2(w-16,h);
             return b;
         }
+        private float ShopActionFont14(float font=20)
+        {
+            float size=Mathf.Max(19.5f,font);
+            return ThemeId11=="deco"||ThemeId11=="glass"?UiKit.ReadableSize114(size):size;
+        }
         private static float ShopLabelWidth14(string text,float font,TMP_FontAsset face=null)=>Mathf.Ceil(PreferredWidth11(text,Mathf.Max(font,19.5f),face))+4;
 
         // ---------------------------------------------------------------- top bar (SHOP_LAYOUT 3)
@@ -128,7 +133,7 @@ namespace DiceCraft
         private ShopTopSlots14 ShopTopRight14(ShopLayout14 l)
         {
             var slots=new ShopTopSlots14();float y=l.top.y+6,h=60,right=l.top.xMax-8;
-            float IconW(string label)=>34+8+ShopLabelWidth14(label,20)+28;
+            float IconW(string label)=>34+8+ShopLabelWidth14(label,ShopActionFont14())+28;
             float pauseW=34+8+ShopLabelWidth14("设置",UiKit.ReadableSize114(20))+28;
             slots.pause=new Rect(right-pauseW,y,pauseW,h);right=slots.pause.x-10;
             slots.hand=new Rect(right-IconW("手册"),y,IconW("手册"),h);right=slots.hand.x-10;
@@ -137,9 +142,9 @@ namespace DiceCraft
             if(slots.showGifts)
             {
                 slots.giftsLabel=loot!=null?"首领战利品（还可领 "+Math.Max(0,loot.picks-loot.picked)+" 件）":"商店赠礼";
-                float w=ShopLabelWidth14(slots.giftsLabel,20)+32;slots.gifts=new Rect(right-w,y,w,h);right=slots.gifts.x-10;
+                float w=ShopLabelWidth14(slots.giftsLabel,ShopActionFont14())+32;slots.gifts=new Rect(right-w,y,w,h);right=slots.gifts.x-10;
             }
-            float cycle=44+8+ShopLabelWidth14("查看本章",20)+28;slots.cycle=new Rect(right-cycle,y,cycle,h);right=slots.cycle.x-16;
+            float cycle=44+8+ShopLabelWidth14("查看本章",ShopActionFont14())+28;slots.cycle=new Rect(right-cycle,y,cycle,h);right=slots.cycle.x-16;
             // The amount is bold at 34 units (31.5 with enlarged text), a key number of the screen (SHOP_LAYOUT 3).
             float money=ShopLabelWidth14(PlayerNumberFormat.Gold(ViewState.gold),ShopMoneySize14)*1.12f+6;
             float gold=40+money+ShopLabelWidth14("金币",20)+6;slots.gold=new Rect(right-gold,l.top.y+6,gold,60);right=slots.gold.x-12;
@@ -243,7 +248,7 @@ namespace DiceCraft
             int price=Session.GetRefreshPrice();bool loot=Session.IsLootPending;
             string word=loot?"先领战利品":ViewState.gold<price?"还差 "+(price-ViewState.gold):price==0?"免费刷新":"刷新";
             bool can=!loot&&ViewState.gold>=price&&!IsBusy&&!Session.HasPendingSave;
-            float wordW=ShopLabelWidth14(word,20),priceW=price==0||loot?0:26+4+ShopLabelWidth14(price.ToString(CultureInfo.InvariantCulture),UiKit.ReadableSize114(22,19))+4;
+            float wordW=ShopLabelWidth14(word,ShopActionFont14()),priceW=price==0||loot?0:26+4+ShopLabelWidth14(price.ToString(CultureInfo.InvariantCulture),UiKit.ReadableSize114(22,19))+4;
             float refreshW=16+34+8+wordW+(priceW>0?10+priceW:0)+16,rx=l.cards.width-ShopPad14-refreshW;
             var refresh=ShopButton14(shelf,"RefreshControllers",word,rx,4,refreshW,60,()=>Send(new SessionCommand{kind=CommandKind.RefreshControllers}),can,"ui_icon_refresh");
             var label=refresh.transform.Find("Label").GetComponent<TextMeshProUGUI>();var icon=refresh.transform.Find("NavIcon") as RectTransform;
@@ -368,12 +373,12 @@ namespace DiceCraft
             int studyLeft=Config.shop.selfStudyLimit-ViewState.shop.selfStudyUsed;
             // v1.1 (W09): named like the dialog it opens ("指定升级"); the surcharge comes from the configuration.
             string study=studyLeft<=0?"本店指定升级已用完":ViewState.shop.selfStudyUsed==0?"指定升级 · 加价 "+Config.shop.selfStudyPremium:"指定升级 · 还剩 "+studyLeft+" 次";
-            float sw=ShopLabelWidth14(study,20)+32;
+            float sw=ShopLabelWidth14(study,ShopActionFont14())+32;
             ShopButton14(panel,"Study",study,right-sw,4,sw,60,ShowStudy,studyLeft>0&&!IsBusy&&!Session.IsLootPending);right-=sw+12;
             // v1.1.1 (W7b, RULES_DELTA 9.2): the self-selected die upgrade stands beside 指定升级 in the same style; what is
             // left of the shop's allowance is the session's answer.
             int customLeft=Session.CustomDieUpgradesRemainingIn(ViewState);
-            string custom=CustomUpgradeEntryText111(customLeft);float cw=ShopLabelWidth14(custom,20)+32;
+            string custom=CustomUpgradeEntryText111(customLeft);float cw=ShopLabelWidth14(custom,ShopActionFont14())+32;
             ShopButton14(panel,"CustomUpgrade111",custom,right-cw,4,cw,60,ShowCustomUpgrades111,customLeft>0&&!IsBusy&&!Session.IsLootPending);right-=cw+12;
             // The empty kinds are named in the header (SHOP_LAYOUT 9).
             var empties=new List<string>();
