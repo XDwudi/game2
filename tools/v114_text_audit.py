@@ -411,6 +411,73 @@ def run(base, head, review):
     return out
 
 
+def release_literal_rows(old, new):
+    """A readable, counted inventory per method, including literals removed by a new UI path."""
+    rows = defaultdict(lambda: [[], []])
+    for method, text, before, after in delta(string(old), string(new)):
+        if not CJK.search(text):
+            continue
+        value = text.replace("&", "&amp;").replace("|", "&#124;").replace(" ", "␠").replace("\r", "&#13;").replace("\n", "↵")
+        for entries, count in zip(rows[method], (before, after)):
+            if count:
+                entries.append(f"{value} ×{count}" if count > 1 else value)
+    return {key:["<br>".join(items) or "—" for items in row] for key,row in rows.items()}
+
+
+def run_release(base, head, review, release):
+    import v114_config
+    cp1 = commit(review["head"])
+    out = run(base, cp1, review)
+    out["head"], out["releaseReference"] = head, commit(release["source"])
+    files = {p for p in changed(cp1,head) | changed(cp1,out["releaseReference"]) if category(p)}
+    scope = files | {CONFIG,CARDS,TEXT,FACE}
+    before = contents(cp1, scope)
+    after = contents(head, scope)
+    approved = contents(out["releaseReference"], scope)
+    table = tables(string(after[TEXT]))
+    prod = contents(base,[CONFIG])
+    try:
+        cfg, catalog = v114_config.full_text(json.loads(prod[CONFIG]), string(after[TEXT]), string(after[FACE]))
+        for path, data in ((CONFIG,cfg),(CARDS,catalog)):
+            actual = json.loads(after[path])
+            if actual != data:
+                a, b = dict(leaves(actual)), dict(leaves(data))
+                fields = [k for k in sorted(a.keys()|b.keys()) if a.get(k)!=b.get(k)]
+                out["unresolved"].append({"file":path,"reason":"differs from signed fields, ordering or structure","fields":fields})
+            out["configuration"][path] = {"cards":len(catalog["cards"]),"verifiedFields":len(dict(leaves(data)))}
+    except (ValueError, KeyError, IndexError, TypeError, StopIteration) as exc:
+        out["unresolved"].append({"releaseConfiguration":str(exc)})
+    out["releaseSources"] = []
+    for path in sorted(files | release["files"].keys()):
+        if path in (CONFIG,CARDS):
+            continue
+        note = release["files"].get(path)
+        if path not in files or not note:
+            out["unresolved"].append({"file":path,"reason":"missing or obsolete production reader assessment"})
+            continue
+        if after[path] != approved[path]:
+            out["unresolved"].append({"file":path,"reason":"changed since production assessment"})
+            continue
+        if category(path) == ".cs":
+            rows = release_literal_rows(before[path],after[path])
+            for method, values in rows.items():
+                key = Path(path).name + " / " + method
+                if not any(len(row)==4 and row[1:3]==values and row[3] for row in table[key]):
+                    out["unresolved"].append({"file":path,"method":method,"reason":"different old/new literal counts, spelling, or missing reason"})
+        else:
+            rows = {}
+        out["releaseSources"].append({"file":path,"review":note,"literalMethods":len(rows)})
+    # Edits to either signed table also need an editorial assessment even if a particular
+    # changed row is not currently rendered. The literal inventory is checked separately above.
+    for path in (TEXT,FACE):
+        def signature(s):
+            return [line for line in string(s).partition("## 推广源码逐字对照")[0].splitlines() if line.startswith("| ")]
+        if signature(after[path]) != signature(approved[path]):
+            out["unresolved"].append({"file":path,"reason":"production text table has unreviewed edits"})
+    out["status"] = "REVIEW-REQUIRED" if out["unresolved"] else "SOURCE-RECONCILED"
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="cd0dd745")
@@ -419,7 +486,13 @@ def main():
     parser.add_argument("--strict", action="store_true", help="Return 2 for unresolved source findings")
     args = parser.parse_args()
     contract = json.loads(Path(__file__).with_name("v114_text_review.json").read_bytes())
-    out = run(commit(args.base), commit(args.head), contract)
+    base, head = commit(args.base), commit(args.head)
+    candidate = json.loads(contents(head,[CARDS])[CARDS] or b'{"cards":[]}')
+    if len(candidate["cards"]) > len(contract["sampleIds"]):
+        release = json.loads(Path(__file__).with_name("v114_text_release_review.json").read_bytes())
+        out = run_release(base,head,contract,release)
+    else:
+        out = run(base,head,contract)
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output/"assessment.json").write_text(json.dumps(out, ensure_ascii=False, indent=2)+"\n", encoding="utf8")
     lines = ["# V114-T02 玩家文字源码复核", "", f"{out['base']} → {out['head']}", "", out["status"], "",
@@ -436,6 +509,7 @@ def main():
     lines += ["", "## 后续源码和序列化字段复核", ""]
     lines += [f"- `{row['file']}`　{row['review']}" for row in out["sourceFollowup"]]
     lines += [f"- `{path}`　{reason}" for path,reason in out["serializedReviews"].items()]
+    lines += [f"- `{row['file']}`　{row['review']}" for row in out.get("releaseSources", [])]
     lines += ["", "## 数字、热键与格式片段", "", "| 所在界面 | 片段数 | 读法与取值 |", "|---|---:|---|"]
     lines += ["| "+" | ".join(row)+" |" for row in out["formatFragments"]]
     lines += ["", "## 未归类或有差异", ""]

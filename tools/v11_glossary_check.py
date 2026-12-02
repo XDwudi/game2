@@ -252,7 +252,7 @@ def scan(root: Path = ROOT, rules_path: Path = RULES, allowlist_path: Path = ALL
         else:
             texts.extend(csharp_texts(source, file))
     violations, allowed = find_violations(texts, data["rules"], allowlist)
-    if not any(item.file == CONFIG for item in texts) or not any(item.file != CONFIG for item in texts):
+    if not any(item.file == CONFIG for item in texts) or not any(item.file.endswith(".cs") for item in texts):
         raise ValueError("Empty config or CJK source scan; cannot report success")
     matched_exceptions = {(entry["rule"], entry["file"], entry["location"], entry["text"]) for entry in allowed}
     stale = [entry for entry in allowlist if (entry["rule"], entry["file"], entry["location"], entry["text"]) not in matched_exceptions]
@@ -273,7 +273,7 @@ def scan(root: Path = ROOT, rules_path: Path = RULES, allowlist_path: Path = ALL
 
 def readable_report(report: dict) -> str:
     lines = [f"术语检查：{report['scannedFiles']} 个文件，{report['scannedStrings']} 条字符串"
-             f"（配置 {report['configStrings']}，C# {report['csharpStrings']}）。",
+             f"（配置 {report['configStrings']}，卡牌浮窗 {report['catalogStrings']}，C# {report['csharpStrings']}）。",
              f"违规 {report['violationCount']} 处；允许项 {report['allowedCount']} 处；"
              f"失效允许项 {len(report['staleAllowlist'])} 条。", "按规则："]
     lines.extend(f"  {key}: {value}" for key, value in report["countsByRule"].items())

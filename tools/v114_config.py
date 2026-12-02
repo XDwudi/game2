@@ -38,12 +38,14 @@ def table_rows(text):
             yield [field.strip() for field in line[1:-1].split("|")]
 
 
-def cp1_config(old):
+def cp1_config(old, editorial=None):
     # N1 is a confirmed factual correction. Keep the other p1.1.3 fields intact.
     data = deepcopy(old)
     data["configVersion"] = "p1.1.4"
     loot = next(item for item in data["lootKinds"] if item["id"] == "L5")
-    entries = [row for row in table_rows((SPEC / "TEXT_CHANGES.md").read_text(encoding="utf-8"))
+    if editorial is None:
+        editorial = (SPEC / "TEXT_CHANGES.md").read_text(encoding="utf-8")
+    entries = [row for row in table_rows(editorial)
                if row[0].partition(" ")[0] == "L5"]
     if len(entries) != 1 or len(entries[0]) != 5 or entries[0][1] != loot["details"]:
         raise ValueError("N1 must match the original L5 details and one reviewed editorial row")
@@ -56,10 +58,12 @@ def cp1_config(old):
     return data
 
 
-def card_texts(cfg):
+def card_texts(cfg, annex=None):
     catalog = {}
     originals = {card["id"]: card for card in cfg["controllers"]}
-    for fields in table_rows((SPEC / "CARD_FACE_TEXT.md").read_text(encoding="utf-8")):
+    if annex is None:
+        annex = (SPEC / "CARD_FACE_TEXT.md").read_text(encoding="utf-8")
+    for fields in table_rows(annex):
         cid = fields[0]
         if cid not in originals:
             if cid.startswith("C") and cid[1:].isdigit():
@@ -96,16 +100,18 @@ def sample(cfg, catalog):
     return {"cards": cards, "menuOnly": catalog["C48"]}
 
 
-def full_text(cfg):
+def full_text(cfg, editorial=None, annex=None):
     """Each field update is anchored to its reviewed p1.1.3 value and unique ID."""
-    data = cp1_config(cfg)
-    faces = card_texts(cfg)
+    if editorial is None:
+        editorial = (SPEC / "TEXT_CHANGES.md").read_text(encoding="utf-8")
+    data = cp1_config(cfg, editorial)
+    faces = card_texts(cfg, annex)
     source = {entry["id"]: entry for group in CONTENT_GROUPS for entry in cfg[group]}
     entries = {entry["id"]: entry for group in CONTENT_GROUPS for entry in data[group]}
     notes, intros = {}, {}
     applied = set()
     table = None
-    for row in table_rows((SPEC / "TEXT_CHANGES.md").read_text(encoding="utf-8")):
+    for row in table_rows(editorial):
         cid = row[0].split()[0]
         if cid not in entries:
             if row[0] != "---":
