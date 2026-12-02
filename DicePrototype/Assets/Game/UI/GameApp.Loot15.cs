@@ -135,14 +135,14 @@ namespace DiceCraft
                 float y = 600-area.y, w = 240;
                 var button = ShopButton14(panel,"LootCashOut15","折现",340-area.x,y,w,60,()=>Art07BuyOffer(cash),!IsBusy&&!Session.HasPendingSave);
                 var label = button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
-                float labelW = label.GetPreferredValues("折现").x, priceW = ShopLabelWidth14(Config.lootGoldValue.ToString(),22);
+                float labelW = label.GetPreferredValues("折现").x, priceW = ShopLabelWidth14(Config.lootGoldValue.ToString(),UiKit.ReadableSize114(22,19));
                 float x = (w-labelW-8-26-4-priceW)*.5f;
                 label.alignment=TextAlignmentOptions.MidlineLeft;
                 label.rectTransform.anchoredPosition=new Vector2(x,0);
                 label.rectTransform.sizeDelta=new Vector2(labelW+4,60);
                 var coin=UiKit.Box(button.transform,"Coin",x+labelW+8,17,26,26,Color.white).GetComponent<Image>();
                 coin.sprite=UiKit.Template("ui_icon_coin");coin.preserveAspect=true;
-                UiKit.Text(button.transform,"Price",Config.lootGoldValue.ToString(),x+labelW+38,0,priceW,60,22,LabelOn11((Image)button.targetGraphic,UiKit.Gold),TextAlignmentOptions.MidlineLeft);
+                UiKit.Text(button.transform,"Price",Config.lootGoldValue.ToString(),x+labelW+38,0,priceW,60,UiKit.ReadableSize114(22,19),LabelOn11((Image)button.targetGraphic,UiKit.Gold),TextAlignmentOptions.MidlineLeft);
                 var caption=UiKit.Text(panel,"LootCashNote15","放弃这一组，换成 "+Config.lootGoldValue+" 金币。只能在还没领取时选择。",
                     340-area.x+w+24,y,800,60,20,LabelOn11(panel),TextAlignmentOptions.MidlineLeft);
                 caption.text=BalancedLines11(caption,caption.text,caption.rectTransform.rect.width);
@@ -270,7 +270,7 @@ namespace DiceCraft
             if(note!=null)
             {
                 var caption=UiKit.Text(b.transform,"LootEnterNote15",note,8,top+mainH,r.width-16,r.height-mainH-10,
-                    19.5f,LabelOn11(face),TextAlignmentOptions.Center);NoWrap11(caption);
+                    UiKit.ReadableSize114(19.5f),LabelOn11(face),TextAlignmentOptions.Center);NoWrap11(caption);
                 if(GlyphBox11(caption,out var ink))
                 {
                     var frame=FrameInsets11(face);

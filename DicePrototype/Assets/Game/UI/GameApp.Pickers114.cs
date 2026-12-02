@@ -30,17 +30,17 @@ namespace DiceCraft
 
         private void PickerText114(Transform parent, string id, string text, Rect r, float size, Color ink, bool bold = false)
         {
-            var label = UiKit.Text(parent, id, text, r.x, r.y, r.width, r.height, size, ink, TextAlignmentOptions.MidlineLeft);
+            var label = UiKit.Text(parent, id, text, r.x, r.y, r.width, r.height, UiKit.ReadableSize114(size, text.All(c => c < 128 || c == '→' || c == '×') ? 19 : 16), ink, TextAlignmentOptions.MidlineLeft);
             if (bold) label.fontStyle = FontStyles.Bold;
         }
 
-        private void PickerPrice114(Transform parent, string id, int price, float x, float y, bool affordable, float width)
+        private void PickerPrice114(Transform parent, string id, int price, float x, float y, Color priceInk, float width)
         {
             var coin = UiKit.Box(parent, "Coin114", x, y+5, 24, 24, Color.white).GetComponent<Image>();
             coin.sprite = UiKit.Template("ui_icon_coin");
             coin.preserveAspect = true;
             string text = price.ToString();
-            PickerText114(parent, id, text, new Rect(x+28,y,width-28,35), 19.5f, affordable ? UiKit.Ink : UiKit.Danger);
+            PickerText114(parent, id, text, new Rect(x+28,y,width-28,35), 19.5f, priceInk);
         }
 
         private int studyPickerRevision114;
@@ -76,16 +76,18 @@ namespace DiceCraft
                 float y=(index/3+(color?handRows:0))*(height+8)+(color?14:0);
                 var tile=PickerCell114(grid,"StudyBuy"+id,new Rect((index%3)*326,y,316,height),selected==id,()=>StudyPicker114(id));
                 HandPattern14(tile,id,color,new Rect(11,18,62,54));
-                var ink=LabelOn11(tile.Find("Face").GetComponent<Image>(),UiKit.Ink);
+                var face=tile.Find("Face").GetComponent<Image>();
                 string notNow=HandNotPlayableText113(id);
-                if (notNow!=null) tile.Find("Face").GetComponent<Image>().color=Color.Lerp(Color.white,UiKit.Muted,.23f);
+                if (notNow!=null) face.color=Color.Lerp(Color.white,UiKit.Muted,.23f);
+                var ink=LabelOn11(face,UiKit.Ink);
+                var warning=ThemeId11==GameTheme.DefaultId ? UiKit.Danger : LabelOn11(face,UiKit.Danger);
                 PickerText114(tile,"StudyName"+id,NameOf(id),new Rect(83,4,147,36),22,ink,true);
-                PickerText114(tile,"StudyLevel"+id,"Lv."+row.level+" → Lv."+(row.level+1),new Rect(83,35,145,36),19.5f,ink);
+                PickerText114(tile,"StudyLevel"+id,"Lv."+row.level+" → Lv."+(row.level+1),new Rect(82,35,184,36),19.5f,ink);
                 int price=Session.GetStudyPrice(id);
                 string delta=StudyChange114(row)+(selectable?"":" · 还差 "+(price-ViewState.gold));
                 PickerText114(tile,"StudyChange"+id,delta,new Rect(16,height-46,284,35),19.5f,ink);
-                if(notNow!=null) PickerText114(tile,"StudyBlocked"+id,"现在打不出",new Rect(195,35,116,36),19.5f,UiKit.Danger);
-                PickerPrice114(tile,"StudyPrice"+id,price,234,6,selectable,70);
+                if(notNow!=null) PickerText114(tile,"StudyBlocked"+id,"现在打不出",new Rect(203,36,109,36),19.5f,warning);
+                PickerPrice114(tile,"StudyPrice"+id,price,234,6,selectable ? ink : warning,70);
             }
             var info=UiKit.PaperFrame(paper,"StudyDetail114",1030,100,524,650,UiKit.Paper);
             var choice=rows[selected];
@@ -139,13 +141,15 @@ namespace DiceCraft
                 var tile=PickerCell114(grid,"CustomBuy"+id,new Rect(i%2*492,i/2*130,480,122),selected==id,()=>CustomPicker114(id));
                 var art=UiKit.Box(tile,"Icon_"+id,12,12,91,91,Color.white).GetComponent<Image>();
                 art.sprite=CompactIcon13(id);art.preserveAspect=true;
-                var ink=LabelOn11(tile.Find("Face").GetComponent<Image>(),UiKit.Ink);
+                var face=tile.Find("Face").GetComponent<Image>();
+                var ink=LabelOn11(face,UiKit.Ink);
+                var warning=ThemeId11==GameTheme.DefaultId ? UiKit.Danger : LabelOn11(face,UiKit.Danger);
                 string reason=CustomUpgradeReason111(option);
                 PickerText114(tile,"CustomName"+id,NameOf(id),new Rect(112,7,105,38),24,ink,true);
-                PickerPrice114(tile,"CustomPrice"+id,option.price,407,9,ViewState.gold>=option.price,60);
+                PickerPrice114(tile,"CustomPrice"+id,option.price,407,9,ViewState.gold>=option.price ? ink : warning,60);
                 string scope=option.maxSelectableFaces==0?"整颗骰子":option.maxSelectableFaces==1?"改 1 面":"改 1 面，可再加 1 面";
-                PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(221,8,183,36),19.5f,reason==null?ink:UiKit.Danger);
-                PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,43,352,62),19.5f,ink);
+                PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(212,8,195,36),19.5f,reason==null?ink:warning);
+                PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,45,355,68),19.5f,ink);
             }
             var pick=options.First(o=>o.upgradeId==selected);
             var info=UiKit.PaperFrame(paper,"CustomDetail114",1030,100,524,650,UiKit.Paper);
@@ -192,7 +196,7 @@ namespace DiceCraft
             var before=DieView073(panel,inModal?"Before114":"FacePickDie14",prefix+"-before",die,left,y,size,size,size/145,inModal,false,null,choose,null,facing);
             if(face!=null)before.TurnToFace(facing,true);
             Color ink=LabelOn11(panel.GetComponent<Image>(),UiKit.Ink);
-            UiKit.Text(panel,"ChangeArrow114","→",x+width*.5f-26,y+size*.5f-26,52,52,32,ink,TextAlignmentOptions.Center);
+            UiKit.Text(panel,"ChangeArrow114","→",x+width*.5f-26,y+size*.5f-26,52,52,UiKit.ReadableSize114(32, 32),ink,TextAlignmentOptions.Center);
             if(offer.contentId=="O04")
                 UiKit.Text(panel,"Removed114","移除",right,y+size*.35f,size,size*.3f,21,ink,TextAlignmentOptions.Center);
             else

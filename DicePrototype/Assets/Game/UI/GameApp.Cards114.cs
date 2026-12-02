@@ -109,10 +109,11 @@ namespace DiceCraft
         {
             string suffix = index == 0 ? "" : index.ToString();
             var tint = BadgeTint114(text, warning);
-            float width = Mathf.Min(area.width, Mathf.Ceil(PreferredWidth11(text, 19.5f)) + 18);
+            float badgeSize = UiKit.ReadableSize114(19.5f, 18);
+            float width = Mathf.Min(area.width, Mathf.Ceil(PreferredWidth11(text, badgeSize)) + 18);
             float x = alignLeft ? area.x : area.center.x - width * .5f;
             var chip = Surface11(parent, "ValueBadge13" + suffix, x, area.y + 2, width, area.height - 4, "ui_chip_label", tint);
-            var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, 19.5f, BadgeInk114(chip.GetComponent<Image>(), text), TextAlignmentOptions.Center));
+            var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, badgeSize, BadgeInk114(chip.GetComponent<Image>(), text), TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
             return width;
         }
@@ -126,8 +127,8 @@ namespace DiceCraft
             RarityGem13(t, rarity, tint, content.center.x, inner.y + 2, 20);
             y = Mathf.Max(y, inner.y + 13);
             bool hasOrdinal = size == CardSize13.Table && card.ordinal > 0;
-            float left = hasOrdinal ? 24 : 0, right = Enchanted13(card) ? 32 : 0;
-            if (hasOrdinal) OrdinalDisc13(t, card.ordinal, x, y + 3, 21);
+            float left = hasOrdinal ? UiKit.ReadableSize114(24, 24) + 2 : 0, right = Enchanted13(card) ? 32 : 0;
+            if (hasOrdinal) OrdinalDisc13(t, card.ordinal, x, y + 1, left - 2);
             if (right > 0) CardEnchant13(t, card, x + w - 30, y + 1, 28);
             var name = FitLine13(t, "Name", title, x + left, y, w - left - right, 22, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, role: TextRole.CardName);
             name.rectTransform.sizeDelta = new Vector2(w - left - right, 30);
@@ -137,7 +138,9 @@ namespace DiceCraft
             float priceH = shop && card.price >= 0 ? PriceButtonHeight13(card, w) : 0;
             float bottom = content.yMax - (priceH > 0 ? priceH + 6 : 2);
             var lines = BadgeLines114(copy, DynamicValue114(card));
-            var body = UiKit.Text(t, "ShortText11", copy.faceText, x, 0, w, 80, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center);
+            float bodySize = UiKit.ReadableSize114(20, card.menuCover ? 20 : 16);
+            var body = UiKit.Text(t, "ShortText11", copy.faceText, x, 0, w, 80, bodySize, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center);
+            if (card.menuCover) body.fontStyle = FontStyles.Bold;
             body.enableAutoSizing = false;
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = -14;
@@ -146,7 +149,7 @@ namespace DiceCraft
             float minimum = lines.Length > 1 ? 64 : 72;
             if (bottom - y - lines.Length * 34 - textH - 4 < minimum)
             {
-                body.fontSize = 19.5f;
+                body.fontSize = UiKit.ReadableSize114(19.5f, card.menuCover ? 20 : 16);
                 body.text = WrapLines21(body, copy.faceText, w, 2) ?? copy.faceText;
                 textH = Mathf.Ceil(body.GetPreferredValues(body.text, w, 0).y) + 2;
             }

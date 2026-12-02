@@ -116,12 +116,12 @@ namespace DiceCraft
             float postW=post.Length>0?Mathf.Min(Mathf.Max(360,keep),PreferredWidth11(post,postFont)+12):0,postMin=Mathf.Min(postW,Mathf.Max(160,keep));
             // Factor chips between the caption and the total, separated by "x" and closed by "=", then the total.
             float x0=capW+12;
-            float font=26,sep=30,pad=30;
+            float font=26,sep=UiKit.ReadableSize114(30, 27),pad=30;
             // Chip names are body text: the 19.5-unit minimum scaled by the text size, like the other text (W11b). They
             // never shrink. When the row is short of room the values and signs tighten first (values to 75 %), then the
             // post-score summary gives up width down to its minimum (it ends with an ellipsis; the record has it all), then
             // the rightmost factors show their value only. The base keeps its name; the breakdown (a click) names them all.
-            const float nameFont=19.5f;
+            float nameFont=UiKit.ReadableSize114(19.5f);
             var factors=Factors11(b);
             var named=Enumerable.Repeat(true,factors.Count).ToArray();
             float[] Widths()=>factors.Select((f,i)=>PreferredWidth11(f.value,font)+(named[i]?PreferredWidth11(f.name,nameFont)+pad:pad-6)).ToArray();
@@ -172,7 +172,10 @@ namespace DiceCraft
                 if(lit&&mode==Formula11Mode.Presenting&&litCount>litChips11&&litChips11>=0)UiKit.Component<Play11Pop>(chip.gameObject).Play((litCount-litChips11-1)*.06f);
                 x+=widths[i];
                 // The signs sit straight on the felt (the tray is an open frame): they take the felt's contrast colour.
-                NoWrap11(UiKit.Text(row,"FormulaSep11_"+i,i<factors.Count-1?"×":"=",x,0,sep,l.chips.height,24,lit?OnFelt11:Color.Lerp(OnFelt11,UiKit.Felt,.45f),TextAlignmentOptions.Center));
+                string sign=i<factors.Count-1?"×":"=";
+                float signSize=UiKit.ReadableSize114(24, sign=="×"?21:40);
+                var separator=NoWrap11(UiKit.Text(row,"FormulaSep11_"+i,sign,x,0,sep,l.chips.height,signSize,lit?OnFelt11:Color.Lerp(OnFelt11,UiKit.Felt,.45f),TextAlignmentOptions.Center));
+                separator.characterHorizontalScale=Mathf.Min(1,sep/Mathf.Max(1,PreferredWidth11(sign,signSize)));
                 x+=sep;
             }
             litChips11=mode==Formula11Mode.Presenting?litCount:-1;

@@ -201,7 +201,7 @@ namespace DiceCraft
             if(s.stage.qualified&&(qualifiedStamp07==null||qualifiedStage07!=s.stage.stageId))
             {
                 var badge=UiKit.Frame(frame,"QualifiedSavedBadge07",w-36,6,28,28,UiKit.Gold,UiKit.Ink);
-                UiKit.Text(badge,"Check","✓",0,0,28,28,16,LabelOn11(badge.Find("Fill") as RectTransform),TextAlignmentOptions.Center);
+                UiKit.Text(badge,"Check","✓",-3,-3,34,34,UiKit.ReadableSize114(16, 22),LabelOn11(badge.Find("Fill") as RectTransform),TextAlignmentOptions.Center);
             }
         }
         /// <summary>Where a gold change pops on the play screen: in the top bar, in the slot right of the score frame (the
@@ -265,7 +265,7 @@ namespace DiceCraft
                 var dot = UiKit.Box(slot, "PlusDisc16", (strip - diameter) / 2, (l.cards.height - 16 - diameter) / 2, diameter, diameter, UiKit.Panel).GetComponent<Image>();
                 dot.sprite = UiKit.Template("ui_pip_dot");
                 dot.preserveAspect = true;
-                NoWrap11(UiKit.Text(dot.transform, "Plus", "+", 0, 0, diameter, diameter, 26, LabelOn11(dot, UiKit.Muted), TextAlignmentOptions.Center));
+                NoWrap11(UiKit.Text(dot.transform, "Plus", "+", 0, 0, diameter, diameter, UiKit.ReadableSize114(26, 27), LabelOn11(dot, UiKit.Muted), TextAlignmentOptions.Center));
                 x+=strip+gap;
             }
         }
@@ -385,7 +385,7 @@ namespace DiceCraft
             int reward=s.stage.reward>0?s.stage.reward:StageRisk11?Config.stages[s.stage.stageIndex].riskReward:Config.stages[s.stage.stageIndex].normalReward;
             NoWrap11(UiKit.Text(card,"StageReward11","过关奖励 +"+reward+" 金币",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,UiKit.Ink)));ty+=Line11(lineSize);
             string note=kind=="pressure"?(StageRisk11?"目标 ×1.5，过关金币 +5":"普通挑战，目标不变"):"提交栏 "+s.stage.capacity+" 格 · 每手掷 "+Session.InitialRolls+" 次";
-            NoWrap11(UiKit.Text(card,"StageNote11",note,14,ty,inner,Line11(Body11(17)),Body11(17),LabelOn11(card,PaperMuted071)));
+            NoWrap11(UiKit.Text(card,"StageNote11",note,14,ty,inner,Line11(UiKit.ReadableSize114(19.5f)),UiKit.ReadableSize114(19.5f),LabelOn11(card,PaperMuted071)));
             HitArea073(card,"StageCardOpen11",0,0,w-8,h-10,()=>{if(!IsBusy)ShowCycle10();});
         }
         private static float StageInnerWidth11(float width)=>width-36;
@@ -649,7 +649,7 @@ namespace DiceCraft
             {
                 int i=j+slotPage*8;float x=sx+j*(slotW+gap);bool locked=i<h.orderedLockedIds.Count;
                 UiKit.Ring(main,"Slot"+i,x,sy,slotW,slotH,locked?Color.Lerp(UiKit.Gold,UiKit.Paper,.15f):new Color(UiKit.Ghost.r,UiKit.Ghost.g,UiKit.Ghost.b,.75f));
-                var index=NoWrap11(UiKit.Text(main,"SlotIndex"+i,(i+1).ToString(),x+slotW-30,sy+6,24,26,16,UiKit.OnFelt(UiKit.Muted),TextAlignmentOptions.Center));
+                var index=NoWrap11(UiKit.Text(main,"SlotIndex"+i,(i+1).ToString(),x+slotW-34,sy+3,30,34,UiKit.ReadableSize114(16, 19),UiKit.OnFelt(UiKit.Muted),TextAlignmentOptions.Center));
                 if(locked)
                 {
                     var id=h.orderedLockedIds[i];var die=s.dice.First(d=>d.dieId==id);var result=h.currentResults.First(r=>r.dieId==id);
@@ -671,7 +671,16 @@ namespace DiceCraft
                     DrawSlotDie11(die,result,center,i,scale,new Rect(x,sy,slotW,slotH));
                     if(i<sealed10.Length&&sealed10[i])SealedMark11(x,sy,slotW,slotH,i);
                 }
-                else UiKit.Text(main,"EmptySlot"+i,"·  ·  ·",x+8,sy+60,slotW-16,48,20,UiKit.OnFelt(UiKit.PanelLight),TextAlignmentOptions.Center);
+                else
+                {
+                    // Three inset pips are a free-slot motif. Give them their own artwork and leave the slot number legible.
+                    var empty = UiKit.Rect(main,"EmptySlot"+i,x+slotW*.5f-23,sy+82,46,10);
+                    for (int pip = 0; pip < 3; pip++)
+                    {
+                        var mark = UiKit.Box(empty,"Pip"+pip,pip*18,0,10,10,UiKit.OnFelt(UiKit.PanelLight)).GetComponent<Image>();
+                        mark.sprite = UiKit.Template("ui_pip_dot");
+                    }
+                }
             }
             if(s.stage.capacity>8)
             {
@@ -894,7 +903,7 @@ namespace DiceCraft
                     () => Send(new SessionCommand { kind = CommandKind.EndStage }), can);
                 var label = end.GetComponentInChildren<TextMeshProUGUI>();
                 label.richText = true;
-                label.fontSize = 24;
+                label.fontSize = UiKit.ReadableSize114(24, 19.5f);
                 label.lineSpacing = -12;
                 if (can) label.color = LabelOn11(end.targetGraphic as Image, label.color);
                 if (s.stage.qualified) UiKit.Ring(end.transform, "QualifiedGoldBorder", -4, -4, l.end.width + 8, l.end.height + 4, UiKit.Reward);

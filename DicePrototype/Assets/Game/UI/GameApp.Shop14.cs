@@ -86,6 +86,9 @@ namespace DiceCraft
         {
             var panel=Surface11(parent,name,r.x,r.y,r.width,r.height,"ui_section_panel",UiKit.Section(UiKit.Panel));
             var f=FrameInsets11(panel.GetComponent<Image>());
+            if (name=="ControllerShelf" || name=="LootChoices15")
+                UiKit.Outline(panel,"ShelfKeyline114",f.x, f.w, r.width-f.x-f.z, r.height-f.w-f.y,
+                    LabelOn11(panel,UiKit.Muted),2);
             var on=panel;
             if(strip)
             {
@@ -103,7 +106,7 @@ namespace DiceCraft
             var b=SolidButton11(parent,name,label,x,y,w,h,click,enabled,font);
             UiKit.Component<Art07ButtonMotion>(b.gameObject).SetSurface(0);
             var face=(Image)b.targetGraphic;var text=b.transform.Find("Label").GetComponent<TextMeshProUGUI>();
-            NoWrap11(text);text.fontSize=Mathf.Max(19.5f,font);
+            NoWrap11(text);text.fontSize=name=="Pause"?UiKit.ReadableSize114(font):Mathf.Max(19.5f,font);
             text.color=enabled?LabelOn11(face,UiKit.TextColor):LabelOn11(face,UiKit.Muted);
             if(icon!=null&&UiKit.Template(icon)!=null)
             {
@@ -126,7 +129,8 @@ namespace DiceCraft
         {
             var slots=new ShopTopSlots14();float y=l.top.y+6,h=60,right=l.top.xMax-8;
             float IconW(string label)=>34+8+ShopLabelWidth14(label,20)+28;
-            slots.pause=new Rect(right-IconW("设置"),y,IconW("设置"),h);right=slots.pause.x-10;
+            float pauseW=34+8+ShopLabelWidth14("设置",UiKit.ReadableSize114(20))+28;
+            slots.pause=new Rect(right-pauseW,y,pauseW,h);right=slots.pause.x-10;
             slots.hand=new Rect(right-IconW("手册"),y,IconW("手册"),h);right=slots.hand.x-10;
             var groups=ViewState.shop?.groups;var loot=groups?.FirstOrDefault(g=>g.groupId=="LOOT"&&!g.closed);
             slots.showGifts=!LootPage15&&(loot!=null||groups!=null&&groups.Any(g=>g.groupId!="LOOT"));
@@ -239,7 +243,7 @@ namespace DiceCraft
             int price=Session.GetRefreshPrice();bool loot=Session.IsLootPending;
             string word=loot?"先领战利品":ViewState.gold<price?"还差 "+(price-ViewState.gold):price==0?"免费刷新":"刷新";
             bool can=!loot&&ViewState.gold>=price&&!IsBusy&&!Session.HasPendingSave;
-            float wordW=ShopLabelWidth14(word,20),priceW=price==0||loot?0:26+4+ShopLabelWidth14(price.ToString(CultureInfo.InvariantCulture),22)+4;
+            float wordW=ShopLabelWidth14(word,20),priceW=price==0||loot?0:26+4+ShopLabelWidth14(price.ToString(CultureInfo.InvariantCulture),UiKit.ReadableSize114(22,19))+4;
             float refreshW=16+34+8+wordW+(priceW>0?10+priceW:0)+16,rx=l.cards.width-ShopPad14-refreshW;
             var refresh=ShopButton14(shelf,"RefreshControllers",word,rx,4,refreshW,60,()=>Send(new SessionCommand{kind=CommandKind.RefreshControllers}),can,"ui_icon_refresh");
             var label=refresh.transform.Find("Label").GetComponent<TextMeshProUGUI>();var icon=refresh.transform.Find("NavIcon") as RectTransform;
@@ -250,7 +254,7 @@ namespace DiceCraft
             {
                 var face=(Image)refresh.targetGraphic;float px=16+34+8+wordW+10;
                 var coin=UiKit.Box(refresh.transform,"Coin",px,17,26,26,can?Color.white:Alpha14(Color.white,.6f)).GetComponent<Image>();coin.sprite=UiKit.Template("ui_icon_coin");coin.preserveAspect=true;coin.raycastTarget=false;
-                var p=NoWrap11(UiKit.Text(refresh.transform,"RefreshPrice",price.ToString(CultureInfo.InvariantCulture),px+30,0,priceW-30,60,22,LabelOn11(face,can?UiKit.Gold:UiKit.Muted),TextAlignmentOptions.MidlineLeft));
+                var p=NoWrap11(UiKit.Text(refresh.transform,"RefreshPrice",price.ToString(CultureInfo.InvariantCulture),px+30,0,priceW-30,60,UiKit.ReadableSize114(22,19),LabelOn11(face,can?UiKit.Gold:UiKit.Muted),TextAlignmentOptions.MidlineLeft));
                 p.fontStyle=FontStyles.Bold;
             }
             // 在售 4/6 between the title and the refresh button.
@@ -573,7 +577,7 @@ namespace DiceCraft
                 "卡牌栏位 "+ControllerRules.OrdinaryUsed(cards,Config)+"/"+ViewState.controllerSlots+" · 共 "+cards.Count+"/"+Config.maxControllerInstances+" 张";
             // v1.1.1 (W7b, RULES_DELTA 6): the count line says when the leftmost cultivation card is the one not counted.
             capacity+=FreeCultivationNote111(cards);
-            float captionSize=Body11(18),captionY=4+(l.captionH-Line11(captionSize))*.5f,itemsX=l.build.width-ShopPad14-(5*BuildItemSize14+4*6);
+            float captionSize=UiKit.ReadableSize114(Body11(18)),captionY=4+(l.captionH-Line11(captionSize))*.5f,itemsX=l.build.width-ShopPad14-(5*BuildItemSize14+4*6);
             var head=FitLine13(panel,"BuildTitle14","我的构筑",ShopPad14,captionY,140,captionSize,LabelOn11(panel,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,true);
             head.ForceMeshUpdate();float x=ShopPad14+head.textBounds.size.x+16;
             var cap=FitLine13(panel,"ControllerCapacity07",capacity,x,captionY,Mathf.Max(40,itemsX-x-16),captionSize,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);

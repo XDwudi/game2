@@ -19,8 +19,8 @@ namespace DiceCraft
             var title=UiKit.Box(mark,"Title",38,34,924,174,Color.white).GetComponent<Image>();
             title.sprite=UiKit.Template("ui_wordmark_dicecraft");title.preserveAspect=true;
             UiKit.Component<Art072IdleFloat>(title.gameObject).Configure(4,3.2f,0);
-            UiKit.Text(mark,"Subtitle","把一次掷骰，变成你的构筑。",38,202,924,56,25,LabelOn11(mark,UiKit.Ink),TextAlignmentOptions.Center);
-            if(showRules)UiKit.Text(mark,"MenuRules","掷骰  →  选中  →  锁定  →  提交",38,260,924,52,21,LabelOn11(mark,PaperMuted071),TextAlignmentOptions.Center);
+            UiKit.Text(mark,"Subtitle","把一次掷骰，变成你的构筑。",38,202,924,56,UiKit.ReadableSize114(25, 21),LabelOn11(mark,UiKit.Ink),TextAlignmentOptions.Center).fontStyle=FontStyles.Bold;
+            if(showRules)UiKit.Text(mark,"MenuRules","掷骰  →  选中  →  锁定  →  提交",38,260,924,52,UiKit.ReadableSize114(21, 20),LabelOn11(mark,UiKit.Ink),TextAlignmentOptions.Center).fontStyle=FontStyles.Bold;
         }
 
         private static Button Primary16(Transform parent,string name,string label,float x,float y,float width,float height,Action click,bool enabled=true)

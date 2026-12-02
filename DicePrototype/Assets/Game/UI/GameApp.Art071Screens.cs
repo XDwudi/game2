@@ -76,6 +76,13 @@ namespace DiceCraft
                 UiKit.Button(p,"NewRun","开始新的一局",36,342,544,80,ShowNewRun07);
             }
             else Primary16(p,"NewRun","开始新的一局",36,148,544,88,ShowNewRun07);
+            foreach (string action in new[] { "NewRun", "ContinueRun" })
+            {
+                var text = p.Find(action + "/Label")?.GetComponent<TextMeshProUGUI>();
+                if (text == null) continue;
+                text.fontSize = UiKit.ReadableSize114(text.fontSize, 22);
+                text.fontStyle |= FontStyles.Bold;
+            }
             string saved=hasSave?$"第 {ViewState.stage.stageIndex+1} 关 · {PlayerNumberFormat.Gold(ViewState.gold)} 金币":"暂无存档 · 开始你的第一局";
             if(hasSave&&ViewState.debugWorkspace)saved+=(IsPracticeRun11?"\n练习模式 · 种子 ":"\n调试对局 · 种子 ")+ViewState.seed;
             UiKit.Text(p,"SavedSeed",saved,48,236,520,96,20,LabelOn11(p,PaperMuted071),TextAlignmentOptions.Center);

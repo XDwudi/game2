@@ -18,7 +18,8 @@ namespace DiceCraft
         private void ShowBreakdown(SubmissionSnapshot snapshot,ScoreBreakdown b)
         {
             if(snapshot==null||b==null)return;
-            float x=496,y=400,w=1280,h=520;
+            // Cover the complete roll-count caption when the drawer opens, including its top ink.
+            float x=496,y=384,w=1280,h=536;
             var p=Art07Modal("得分明细",x,y,w,h);
             // Art07Modal already starts the 160ms fade; set its original-spec
             // close time without restarting it, then unfold from the score edge.

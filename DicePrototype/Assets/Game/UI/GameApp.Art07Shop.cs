@@ -134,6 +134,8 @@ namespace DiceCraft
         {
             var p=OpenModal(title,false,id);UiKit.Clear(p);
             p.anchoredPosition=new Vector2(x,-y);p.sizeDelta=new Vector2(width,height);
+            if (id=="settings16")
+                UiKit.Outline(p,"FrameShadow114",-8,-8,width+16,height+16,UiKit.Ink,8);
             UiKit.Outline(p,"Frame",0,0,width,height,UiKit.Paper,3);
             UiKit.Role(UiKit.Text(p,"DialogTitle",title,24,8,width-128,80,32,UiKit.Paper),TextRole.ScreenTitle);
             UiKit.Button(p,"CloseDialog","×",width-88,12,64,64,CloseModal);

@@ -80,7 +80,7 @@ namespace DiceCraft
         /// </summary>
         private void DrawFaceChips073(Transform parent,DieInstance die,string currentFace,string selectedFace,Action<string> select,bool readOnly)
         {
-            UiKit.Text(parent,"FaceLegend",readOnly?"改造整颗骰子，不用选面":"点骰面旋转查看 · 白点标出本手朝上的面",848,108,600,40,19.5f,UiKit.Muted);
+            UiKit.Text(parent,"FaceLegend",readOnly?"改造整颗骰子，不用选面":"点骰面旋转查看 · 白点标出本手朝上的面",848,108,600,40,UiKit.ReadableSize114(19.5f),UiKit.Muted);
             void FaceClicked(string id)
             {
                 if(select!=null){select(id);return;}
@@ -109,7 +109,7 @@ namespace DiceCraft
             var content=UiKit.Scroll(parent,"FacingSummary073",864,252,576,insetHeight-8,insetHeight-8);
             sheetFacing073=UiKit.Text(content,"FacingFace073","",4,0,550,insetHeight-8,22,UiKit.TextColor);sheetFacing073.lineSpacing=6;
             sheetFacingShown073=-2;UpdateSheetFacing073();
-            UiKit.Text(parent,"FacingHint073","相对的面：1 和 6、2 和 5、3 和 4",848,386,600,40,19.5f,UiKit.Muted);
+            UiKit.Text(parent,"FacingHint073","相对的面：1 和 6、2 和 5、3 和 4",848,386,600,40,UiKit.ReadableSize114(19.5f),UiKit.Muted);
             var legend=UiKit.FlatButton(parent,"StyleLegend073","骰子样式说明",1248,432,200,60,ShowDiceStyleLegend073,!IsBusy);
             NoWrap11(legend.transform.Find("Label").GetComponent<TextMeshProUGUI>());
         }

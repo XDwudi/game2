@@ -88,7 +88,7 @@ namespace DiceCraft
 
         private void ChapterStrip16()
         {
-            float height = 84, headerH = 30, tickH = 28;
+            float height = 84, headerH = 30, tickH = 32;
             var strip = Surface11(main, "ChapterStrip16", 32, 352, 1448, height, "ui_section_panel", UiKit.Section(UiKit.Panel));
             int stage = ViewState.stage.stageIndex;
             for (int chapter = 0; chapter < Config.stages.Length / 3; chapter++)
@@ -106,7 +106,7 @@ namespace DiceCraft
                     var tick = Surface11(strip, "StageTick" + index, x + within * 56, tickY, 48, tickH, "ui_frame_block", fill);
                     tick.GetComponent<Image>().pixelsPerUnitMultiplier = 1.6f;
                     NoWrap11(UiKit.Text(tick, "StageTickLabel" + index, index < stage ? "✓" : (index + 1).ToString(),
-                        0, 0, 48, tickH, 19.5f, LabelOn11(tick), TextAlignmentOptions.Center));
+                        0, 0, 48, tickH, UiKit.ReadableSize114(19.5f, 19), LabelOn11(tick), TextAlignmentOptions.Center));
                 }
                 if (active) UiKit.Box(strip, "StageChapterRule" + chapter, x, tickY + tickH + 3, 165, 3, color);
             }
@@ -125,7 +125,7 @@ namespace DiceCraft
             // v1.1.2 (RULES_DELTA 3.5, 8): no boss modifier disables cards by their place, so the order cannot avoid one and
             // the old "调整顺序也许能避开" line is gone.
             if (entry != null && entry.scapegoat) Add("替罪羊会在本关开始时自毁，解除首领减益。", UiKit.Teal);
-            var label = UiKit.Text(paper, "ControllerOrderWarning", string.Join("\n", lines), 20, 12, width, maxHeight, 19.5f, LabelOn11(paper, UiKit.Ink));
+            var label = UiKit.Text(paper, "ControllerOrderWarning", string.Join("\n", lines), 20, 12, width, maxHeight, UiKit.ReadableSize114(19.5f), LabelOn11(paper, UiKit.Ink));
             float textH = Mathf.Ceil(label.GetPreferredValues(label.text, width, 0).y) + 2;
             float panelH = Mathf.Clamp(textH + 24, 58, maxHeight);
             paper.sizeDelta = new Vector2(392, panelH);
@@ -134,7 +134,7 @@ namespace DiceCraft
             {
                 var content = UiKit.Scroll(paper, "EntryNotesOverflow16", 20, 12, width, panelH - 24, textH);
                 label.gameObject.SetActive(false);
-                label = UiKit.Text(content, "ControllerOrderWarning", string.Join("\n", lines), 0, 0, width, textH, 19.5f, LabelOn11(paper, UiKit.Ink));
+                label = UiKit.Text(content, "ControllerOrderWarning", string.Join("\n", lines), 0, 0, width, textH, UiKit.ReadableSize114(19.5f), LabelOn11(paper, UiKit.Ink));
             }
             label.rectTransform.sizeDelta = new Vector2(width, textH);
         }
@@ -232,7 +232,7 @@ namespace DiceCraft
             string ratio = PlayerNumberFormat.Ratio(ExactScoreMath.Parse(v.riskTarget), ExactScoreMath.Parse(v.normalTarget));
             string hint = v.cleared ? v.risk ? "已完成高压挑战。" : "已按普通挑战通过。"
                 : (v.current ? "" : "到这一关时再选择。") + $"高压挑战：目标 ×{ratio}，过关奖励 {v.riskReward} 金币（普通 {v.normalReward}）。";
-            StageParagraph16(card, "PressureHint", hint, y, 19.5f, LabelOn11(card, UiKit.Muted));
+            StageParagraph16(card, "PressureHint", hint, y, UiKit.ReadableSize114(19.5f), LabelOn11(card, UiKit.Muted));
         }
 
         private float PressureOption16(RectTransform card, string id, string title, string target, int reward, float y, bool interactive, bool selected, bool risk)

@@ -203,11 +203,11 @@ namespace DiceCraft
                 // v0.73: the list shows the real die (drag turns it, a click picks it), not one flat face.
                 DieView073(button.transform,"DieThumbnail","sheet-"+id,d,6,4,84,82,.56f,true,false,()=>DrawDiceSheet07(id,offer,null,scroll.verticalNormalizedPosition),null,scroll.viewport);
                 UiKit.Text(button.transform,"Identity",DieName11(id),98,6,186,40,21,UiKit.Ink);
-                UiKit.Text(button.transform,"Lifetime",(d.lifetime=="permanent"?"永久":"临时（本关）")+(d.isGlass?" · 玻璃":""),98,48,186,40,18,id==selectedDie?UiKit.Ink:PaperMuted071);
+                UiKit.Text(button.transform,"Lifetime",(d.lifetime=="permanent"?"永久":"临时（本关）")+(d.isGlass?" · 玻璃":""),98,48,186,40,UiKit.ReadableSize114(18),id==selectedDie?UiKit.Ink:PaperMuted071);
             }
             scroll.verticalNormalizedPosition=scrollPosition;
             // v1.1 (W09): no face ids; the opposite faces are already listed under the face buttons.
-            UiKit.Text(p,"DieCount","共 "+ViewState.dice.Count+" 颗（永久 "+ViewState.dice.Count(d=>d.lifetime=="permanent")+" 颗）",24,772,320,96,18,UiKit.Muted);
+            UiKit.Text(p,"DieCount","共 "+ViewState.dice.Count+" 颗（永久 "+ViewState.dice.Count(d=>d.lifetime=="permanent")+" 颗）",24,772,336,96,UiKit.ReadableSize114(18),UiKit.Muted);
             if(die==null)
             {
                 UiKit.Text(p,"TargetHelp","先在左边选一颗骰子。\n选择和取消都不花钱。",400,192,400,160,27,UiKit.Paper);
@@ -365,10 +365,10 @@ namespace DiceCraft
             Action<string,int,int> entry=(label,oldUnits,newUnits)=>
             {
                 float y=row++*rowHeight;
-                UiKit.Text(list,"ProbabilityLabel"+row,label,0,y,120,26,19,UiKit.Paper);
+                UiKit.Text(list,"ProbabilityLabel"+row,label,0,y,120,32,UiKit.ReadableSize114(19),UiKit.Paper);
                 // v1.1 (W09, text proposal 3): probabilities with one decimal, the same precision everywhere.
                 string value=PlayerNumberFormat.Percent(oldUnits,10000)+(comparison?" → "+PlayerNumberFormat.Percent(newUnits,10000):"");
-                UiKit.Text(list,"ProbabilityValue"+row,value,124,y,444,26,19,UiKit.Paper,TextAlignmentOptions.TopRight);
+                UiKit.Text(list,"ProbabilityValue"+row,value,124,y,444,32,UiKit.ReadableSize114(19,19),UiKit.Paper,TextAlignmentOptions.TopRight);
                 UiKit.Box(list,"EmptyBar"+row,0,y+27,568,4,UiKit.Ink);
                 UiKit.Box(list,"ProbabilityBar"+row,0,y+27,568f*newUnits/Config.probabilityUnits,4,UiKit.Teal);
             };

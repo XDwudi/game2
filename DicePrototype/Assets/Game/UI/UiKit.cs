@@ -22,6 +22,15 @@ namespace DiceCraft
         // in static fields, or a theme switch will not reach that element.
         private static ThemePalette palette=new ThemePalette();
         public static ThemePalette Palette{get=>palette;set=>palette=value??new ThemePalette();}
+        // TMP's em includes space above and below the painted glyph. Small numerals and
+        // mathematical signs need a different physical em than Chinese body copy.
+        public static float ReadableSize114(float designSize, float minimumEmPixels = 16f)
+        {
+            Rect safe = Screen.safeArea;
+            if (safe.width <= 0 || safe.height <= 0) safe = new Rect(0, 0, Screen.width, Screen.height);
+            float scale = Mathf.Max(2f / 3f, Mathf.Min(safe.width / 1920f, safe.height / 1080f));
+            return Mathf.Max(designSize, minimumEmPixels / scale);
+        }
         public static Color Ink=>palette.ink;
         public static Color Panel=>palette.panel;
         public static Color PanelLight=>palette.panelLight;
@@ -198,7 +207,8 @@ namespace DiceCraft
             b.targetGraphic=face.GetComponent<UnityEngine.UI.Image>();
             var cs = b.colors; cs.normalColor = Color.white; cs.highlightedColor = new Color(1.08f,1.08f,1.08f); cs.pressedColor = new Color(.84f,.88f,.88f); cs.disabledColor = Color.white; b.colors = cs;
             b.interactable = enabled; b.onClick.AddListener(() => click?.Invoke());
-            Text(r, "Label", value, 8, 0, w-16, h-7, 23, enabled ? Ink : Muted, TextAlignmentOptions.Center);
+            float labelSize = value == "×" ? ReadableSize114(23, 21) : 23;
+            Text(r, "Label", value, 8, 0, w-16, h-7, labelSize, enabled ? Ink : Muted, TextAlignmentOptions.Center);
             Outline(r,"Focus",-3,-3,w+6,h+6,Paper,2);
             Component<Art07ButtonMotion>(r.gameObject).Configure(b,r.Find("Focus").gameObject);
             return b;
