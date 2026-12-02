@@ -21,6 +21,18 @@
 
 表值为每个主题全部字符中的最低对比度。最接近下限的是 720p 唐三彩的「版本与构建」，实际 4.5738∶1。720p 同批次 8 个专项中 7 个通过，失败项是独立的 PICK03 指定升级页文字排版。[逐字截图与测量文件](../../../artifacts/cache/v114/menu-ink/)
 
+### 六主题推广后的最低窗口
+
+各主题在 Windows 1280×720 运行 15 页。对三套曾报 RES02 的主题，用实机 `prod-min5` 和 `prod-min6` 两轮中同页、同对象、同文字的逐字墨迹矩形重新计算行高。32 处原来实绘 12 px 的文字均达到 14–16 px，打开、隐藏和恢复帧的字形均稳定完整。三套复测各 15 页，巡检报告均为 0 条 findings、0 条 integrity；漫画和瑞士在最小窗口也完成各自的 15 页。默认主题另见本轮两弹窗与同批窗口巡检。[默认](../../../evidence/v114/unity/nunit-20261202-124542.xml) · [瑞士](../../../evidence/v114/unity/nunit-20261202-123552.xml) · [漫画](../../../evidence/v114/unity/nunit-20261202-124721.xml)
+
+| 主题、复测源码 | 原 12 px 观测数 | 修复后同一行实测 | 两轮实机证据 |
+| --- | ---: | --- | --- |
+| 三彩，`9e6678d9` | 1 | 开始 14 px。保留主题标题字体 | [改前](../../../evidence/v114/unity/nunit-20261202-123709.xml) · [改后](../../../evidence/v114/unity/nunit-20261202-125029.xml) |
+| 黑金，`045c52c4` | 16 | 手册、折现 14 px；刷新、领取、自选改造 15 px；查看本章 16 px | [改前](../../../evidence/v114/unity/nunit-20261202-123953.xml) · [改后](../../../evidence/v114/unity/nunit-20261202-125153.xml) |
+| 彩绘玻璃，`8e602ab5` | 15 | 手册 14 px，领取 14–15 px，刷新、折现及四个对局状态的骰池标题 15 px | [改前](../../../evidence/v114/unity/nunit-20261202-124111.xml) · [改后](../../../evidence/v114/unity/nunit-20261202-125320.xml) |
+
+`3f9fc55b` 调整对应控件的实际字号和商店导航、报价的预留宽度。复核核对每页 JSON 中的原截图 SHA-256，并按每字实绘矩形的纵向并集重算每行。逐项复算文件保留两轮图片及原始测量的哈希。三彩、黑金、彩绘玻璃的复算文件 SHA-256 分别为 `b6bce46395f405c35596b04a9ea05e1bc72ba07d9900dbbca519e1bc0cbb7b6b`、`56a59ed694f247faf644ab05e91fc2fa4900eec37d1c669200afe3ac920373fb`、`2bde4811c6d7fd610775d64424b9cb90bf6cf758a8c29bf5ae26011f1a28df42`。[三彩复算](../../../cache/v114/res-work/post-sign/theme-minimum/sancai.json) · [黑金复算](../../../cache/v114/res-work/post-sign/theme-minimum/deco.json) · [彩绘玻璃复算](../../../cache/v114/res-work/post-sign/theme-minimum/glass.json)
+
 ## 十一档正式结果
 
 | 项目 | 实测和验收状态 |
