@@ -5,10 +5,30 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from PIL import Image
-from tools.v114_review import ALBUM_CASES, Review, bound_album
+from tools.v114_review import ALBUM_CASES, DOCS, Review, bound_album, editorial_focus
 
 
 class ReviewBindingTests(unittest.TestCase):
+    def test_wording_choices_are_visible_before_three_complete_tables(self):
+        with TemporaryDirectory() as tmp:
+            page=Review(Path(tmp),Path(tmp),None,None)
+            html=page.text_tables()
+            self.assertEqual(page.errors,[])
+            focus=html.split("<details>",1)[0]
+            self.assertIn("同一点数至少3颗，牌型倍率+4。四条、豹子也算",focus)
+            self.assertIn("两对本身不触发",focus)
+            self.assertIn("朝上面：1→2，4~6点 −2",focus)
+            self.assertIn("1→2，4、5→3，6→4",focus)
+            self.assertIn("投掷次数用完且只剩1～2颗没锁",focus)
+            self.assertIn("每颗永久骰分别选面",focus)
+            self.assertEqual(html.count("<details>"),3)
+            self.assertIn("卡面文字 · 150 行",html)
+            self.assertNotIn("已签署",html)
+            face=(DOCS/"CARD_FACE_TEXT.md").read_text("utf8").split("## 2 卡牌表",1)[1]
+            notes=(DOCS/"TEXT_CHANGES.md").read_text("utf8").split("## 细则表",1)[1]
+            with self.assertRaisesRegex(ValueError,"C123"):
+                editorial_focus(face,notes.replace("建议短句“1→2", "缺少原稿“1→2"))
+
     def test_uses_the_requested_run_even_if_a_later_album_exists(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

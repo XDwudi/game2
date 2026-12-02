@@ -88,6 +88,35 @@ def tables_from(markdown):
     return render_tables(markdown.rstrip() + "\n\n---")
 
 
+def editorial_focus(face_section, detail_section):
+    """Quote the current editorial source at the decision point. Missing or ambiguous text needs review."""
+    opening = detail_section.split("### 14 张容易误读的卡", 1)[1].split("### 术语与旧入口", 1)[0]
+    details = detail_section.split("### 道具、服务、骰面改造与战利品", 1)[0]
+    def row(section, code, width):
+        found = [line[1:-1].split("|") for line in section.splitlines()
+                 if line.startswith("| " + code + " ") and line.endswith("|")]
+        if len(found) != 1 or len(found[0]) != width:
+            raise ValueError(code + " 审阅行缺失或不唯一")
+        return [text_cell(value) for value in found[0]]
+    def focus(title, original, proposed, reason):
+        return f"<p><strong>{title}</strong><br>原稿　{original}<br>拟用　{proposed}<br>核对　{reason}</p>"
+    c05 = row(opening,"C05",4)
+    c85 = row(opening,"C85",4)
+    f85, f123 = (row(face_section,code,5) for code in ("C85","C123"))
+    c120, c121 = (row(details,code,5) for code in ("C120","C121"))
+    short = re.findall(r"C123 的角标短句写[^。]*?建议短句“([^”]+)”", opening)
+    if len(short) != 1:
+        raise ValueError("C123 待确认的卡面短句缺失或不唯一")
+    return ("<aside id=wording-focus><h3>文字签署重点</h3>"
+            "<p>这五张属于签署后推广的稿件。可以逐项注明采纳、改写的具体文字或保留待议。完整三表在下方。</p>"
+            + focus(c85[0]+" · 浮窗首句",f85[3]+"，附录备注“"+f85[4]+"”",c85[2],c85[3])
+            + focus(f123[0]+" "+f123[1]+" · 卡面短句",f123[3],text_cell(short[0]),row(details,"C123",5)[2])
+            + focus(c05[0]+" · 浮窗首句",c05[1],c05[2],c05[3])
+            + focus("C120 拔苗助长、C121 大事化小 · 选面范围",
+                    row(face_section,"C120",5)[3]+" / "+row(face_section,"C121",5)[3],
+                    c120[2]+" / "+c121[2],"两张卡都要逐颗永久骰选面，再分别处理上限或下限。") + "</aside>")
+
+
 def bound_album(parent, group, xml):
     """Find the album written by this actual test, even when later W1 runs used the old shader."""
     binding_path = xml.with_suffix(".binding.json")
@@ -408,7 +437,11 @@ class Review:
         selected=(("附录 A · 卡面文字",aa.split("## 2 卡牌表",1)[1].split("\n## ",1)[0],a,150),
                   ("细则改动",bb.split("## 细则表",1)[1].split("## 界面文字表",1)[0],b,None),
                   ("界面文字改动",bb.split("## 界面文字表",1)[1].split("## 签署",1)[0],b,None))
-        parts=[]
+        try:
+            parts=[editorial_focus(selected[0][1],selected[1][1])]
+        except (IndexError, ValueError) as exc:
+            self.errors.append("文字签署重点需复核 "+str(exc))
+            parts=["<p>文字签署重点缺少来源。请打开下方原稿复核。</p>"]
         for name,section,path,required in selected:
             rendered,count=tables_from(section)
             if not count or required and count!=required:self.errors.append(name+" 行数异常 "+str(count))
