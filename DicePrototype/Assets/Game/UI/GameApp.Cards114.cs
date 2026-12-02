@@ -394,7 +394,7 @@ namespace DiceCraft
             Section("Enchantment", "附魔", enchant);
             if (held)
             {
-                Section("Price", "交易", SaleText14(item) + "。卖掉后卡和附魔消失。改过的骰面保留。");
+                Section("Price", "交易", SaleText14(item, forDetails:true));
                 if (selling)
                 {
                     UiKit.Button(panel, "SellController", "卖出", 24, 628, 912, 64, () => Art07ConfirmControllerSale(item));

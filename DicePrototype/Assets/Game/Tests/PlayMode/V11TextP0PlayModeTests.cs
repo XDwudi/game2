@@ -204,7 +204,10 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_V11_TEXT_SameShopResaleCapIsShownForAJustBoughtFund()
         {
             var fixture=ShopBoundaryFixture();fixture.shop.offers.Clear();
-            Equip09(fixture,"C98","C98","C98");
+            Equip09(fixture,"C98","C98","C98","C41");
+            var mimic=fixture.controllers.Single(c=>c.definitionId=="C41");
+            mimic.state.fundAccrual=6;
+            mimic.state.saleBonus=4;
             AddBoundaryOffer(fixture,"C52","controller","C52");
             yield return LoadBoundaryFixture(fixture);ResumeBoundaryFixture();yield return WaitForIdle();
             yield return BuyBoundaryOffer("C52");
@@ -216,12 +219,19 @@ namespace DiceCraft.Tests
             Click("Controller_"+bought.instanceId);
             Assert.That(HasActive("FundBody"),Is.False,"The temporary cap must not appear as the permanent base price.");
             // V1.1 (W14, SHOP_LAYOUT 8, UI_REWRITES V05.cs:172): the cap is said where the price is (v1.1 W09: "当前卖价 1。").
-            Assert.That(InformationText07("PriceBody"),Does.StartWith("卖价 1（本店买入，不超过买价 1，离店后恢复）。"));
+            const string consequence="。卖掉后卡和附魔消失。改过的骰面保留。";
+            Assert.That(InformationText07("PriceBody"),Is.EqualTo("卖价 1（本店买入，不超过买价 1，离店后恢复）"+consequence));
             Click("CloseDialog");
             Click("LeaveShop");yield return WaitForIdle();
             Assert.That(app.Session.State.phase,Is.EqualTo("StagePreview"));
             Click("Controller_"+bought.instanceId);
-            Assert.That(InformationText07("FundBody"),Is.EqualTo("卖价 2 = 基础 2 + 成长 0 + 聚宝盆 0（卖出时才得到）"),"After the shop the ordinary price applies again.");
+            Assert.That(HasActive("FundBody"),Is.False,"The breakdown belongs to the trade section.");
+            Assert.That(app.Session.GetControllerSalePrice(bought.instanceId),Is.EqualTo(2));
+            Assert.That(InformationText07("PriceBody"),Is.EqualTo("卖价 2 = 基础 2 + 成长 0 + 聚宝盆 0（卖出时才得到）"+consequence));
+            Click("CloseDialog");
+            Click("Controller_"+mimic.instanceId);
+            Assert.That(app.Session.GetControllerSalePrice(mimic.instanceId),Is.EqualTo(14));
+            Assert.That(InformationText07("PriceBody"),Is.EqualTo("卖价 14 = 基础 4 + 成长 6 + 聚宝盆 4（卖出时才得到）"+consequence));
             Click("CloseDialog");
         }
     }

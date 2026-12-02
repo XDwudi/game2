@@ -673,12 +673,21 @@ namespace DiceCraft
         /// paid says so (C98, RULES_DELTA 1.1 item 9).</summary>
         private string BuildTileTip14(ControllerInstance item)=>EnchantLabel(item.enchantmentId)+"\n"+SaleText14(item);
         /// <summary>卖价 N 金币, or 卖价 1（本店买入，不超过买价 1，离店后恢复） while the same-shop cap holds.</summary>
-        private string SaleText14(ControllerInstance item)
+        private string SaleText14(ControllerInstance item, bool forDetails=false)
         {
             long sale=Session.GetControllerSalePrice(item.instanceId);
             var paid=ViewState.phase=="Shop"?ViewState.shop?.paidControllerPrices?.FirstOrDefault(p=>p!=null&&p.instanceId==item.instanceId):null;
             bool capped=paid!=null&&paid.paid<ControllerRules.SalePrice(item,Config,false)&&sale<=paid.paid;
-            return capped?"卖价 "+sale+"（本店买入，不超过买价 "+paid.paid+"，离店后恢复）":"卖价 "+sale+" 金币";
+            string price;
+            if(capped)
+                price="卖价 "+sale+"（本店买入，不超过买价 "+paid.paid+"，离店后恢复）";
+            else if(forDetails && (item.definitionId=="C41" || item.definitionId=="C52"))
+            {
+                long fund=item.state.fundAccrual, bonus=item.state.saleBonus;
+                price="卖价 "+sale+" = 基础 "+(sale-fund-bonus)+" + 成长 "+fund+" + 聚宝盆 "+bonus+"（卖出时才得到）";
+            }
+            else price="卖价 "+sale+" 金币";
+            return forDetails ? price+"。卖掉后卡和附魔消失。改过的骰面保留。" : price;
         }
 
         // ---------------------------------------------------------------- 下一关 (SHOP_LAYOUT 4)

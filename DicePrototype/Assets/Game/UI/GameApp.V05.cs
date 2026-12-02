@@ -222,22 +222,11 @@ namespace DiceCraft
                 if(draw!=null)current+="\n上一手抽到 "+PlayerNumberFormat.Times(draw.units2,2)+"（下一次重新抽）";
             }
             if(!string.IsNullOrWhiteSpace(current))Art07DetailSection(list,"Current","当前状态",current.Trim(),ref y,672,true);
-            if(item.definitionId=="C41"||item.definitionId=="C52")
-            {
-                // v1.1 (W09, user decision D5): a card bought from this shop's shelf resells for at most the price paid until
-                // the player leaves; when that cap is below the ordinary price, the basis names the cap instead of half the
-                // list price (RULES_DELTA 1.1 item 9 and 8.3). Such a card has no fund or bonus yet: both grow at stage end.
-                long sale=Session.GetControllerSalePrice(item.instanceId),ordinary=ControllerRules.SalePrice(item,Config);
-                var paid=ViewState.phase=="Shop"?ViewState.shop?.paidControllerPrices?.FirstOrDefault(p=>p!=null&&p.instanceId==item.instanceId):null;
-                if(paid==null || paid.paid>=ordinary)
-                    Art07DetailSection(list,"Fund","卖价","卖价 "+sale+" = 基础 "+(sale-item.state.fundAccrual-item.state.saleBonus)+
-                        " + 成长 "+item.state.fundAccrual+" + 聚宝盆 "+item.state.saleBonus+"（卖出时才得到）",ref y,672,true);
-            }
             var preview=Session.PreviewScoreRange();
             string trigger=preview==null?"锁定骰子后显示是否生效":preview.isRandom?"含随机结果，提交后才知道":preview.minimum.triggeredSourceIds.Contains(item.instanceId)?"会生效":"不会生效";
             Art07DetailSection(list,"Trigger","这一手",trigger,ref y,672,true);
             // V1.1 W14 (UI_REWRITES V05.cs:172, 176; D5): the sale price in words, with the same-shop cap shown when it applies.
-            Art07DetailSection(list,"Price","交易与规则",SaleText14(item)+"。卖掉后卡和附魔消失。改过的骰面保留",ref y,672,true);
+            Art07DetailSection(list,"Price","交易",SaleText14(item, forDetails:true),ref y,672,true);
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
             if(selling)
             {
