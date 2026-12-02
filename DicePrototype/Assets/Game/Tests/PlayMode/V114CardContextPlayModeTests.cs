@@ -235,6 +235,10 @@ namespace DiceCraft.Tests
             yield return ShotCard114("c05-shelf");
             Click(shelf.name);yield return W11Settle();
             var detail=FindActive<RectTransform>("DetailCard");
+            var category=app.Config.Controller(copy.id).rarity;
+            var caption=((RectTransform)detail.parent).Find("DetailIdentity114").GetComponent<TextMeshProUGUI>();
+            Assert.That(caption.text,Is.EqualTo(category=="rare"?"稀有":category=="uncommon"?"进阶":"常见"),
+                "An unowned shelf offer has a rarity and no held position.");
             var actual=PrintedCardContext114(detail,copy);
             CollectionAssert.AreEqual(drawing.sprites,actual.sprites,"the same actual sheet, ring, gem, illustration and chip sprites");
             CollectionAssert.AreEqual(drawing.types,actual.types);

@@ -70,7 +70,7 @@ def measured_resolution(path):
     cases = [case for case in ET.parse(path).iter("test-case") if case.get("fullname") == RESOLUTION_CASE]
     if len(cases) != 1 or cases[0].get("result") != "Passed":
         raise ValueError("Missing passing actual GameView measurement: " + str(path))
-    measurements = re.findall(r"^Three fonts measured at (\d+x\d+) only\. The other resolution remains a separate required run\.$",
+    measurements = re.findall(r"^Card text measured at (\d+x\d+) using the standard text scale\.$",
                               cases[0].findtext("output", ""), re.MULTILINE)
     if len(measurements) != 1 or measurements[0] not in RESOLUTIONS:
         raise ValueError("Missing or ambiguous actual GameView dimensions: " + str(path))

@@ -82,82 +82,85 @@ namespace DiceCraft.Tests
             if(ink.Count>0&&(row.ink.xMin<row.textRect.xMin-.25f||row.ink.xMax>row.textRect.xMax+.25f||row.ink.yMin<row.textRect.yMin-.25f||row.ink.yMax>row.textRect.yMax+.25f))row.errors.Add("Painted glyph exceeds its own text rectangle.");
             return row;
         }
+        private CardGlyph07 DetailIdentityGlyphs114(ControllerInstance item)
+        {
+            var card=FindActive<RectTransform>("DetailCard");
+            var panel=(RectTransform)card.parent;
+            var text=panel.Find("DetailIdentity114")?.GetComponent<TextMeshProUGUI>();
+            Assert.That(text,Is.Not.Null,"The detail sheet identifies this owned copy.");
+            int position=app.Session.State.controllers.FindIndex(c=>c.instanceId==item.instanceId)+1;
+            Assert.That(position,Is.Positive);
+            string rarity=app.Config.Controller(item.definitionId).rarity;
+            string category=rarity=="rare"?"稀有":rarity=="uncommon"?"进阶":"常见";
+            var row=CardGlyphCheck07(panel,text,"第 "+position+" 张 · "+category,panel.rect.height);
+            if(CardOverlap07(row.ink,CardLocalRect07(panel,card)))row.errors.Add("Identity ink covers the printed card.");
+            return row;
+        }
         private CardRead07 CardCheck07(RectTransform card,ControllerInstance item,string kind,string footer=null)
         {
             var config=app.Config.Controller(item.definitionId);float bottom=CardPaperBottom07(card);
             var row=new CardRead07{kind=kind,instance=item.instanceId,definition=item.definitionId,rarity=config.rarity,enchantment=item.enchantmentId,card=new Rect(0,0,card.rect.width,card.rect.height)};
-            string category=config.rarity=="rare"?"稀有":config.rarity=="uncommon"?"进阶":"常见";
-            // V1.1 (W13, CARD_TEMPLATE §3): a card on the play table shows its rarity by its frame colour and gem shape; the
-            // rarity word left its face (the hover and the details keep it). Its "State" is the value badge (§4).
-            // V1.1 (W14): the shop's cards (Shop size) and the tiles of 我的构筑 are drawn by the same template, so they follow
-            // the table cards' rules (no rarity word, gem and frame); only the detail card keeps the word and the ticks.
-            bool hud=kind.StartsWith("hud",StringComparison.Ordinal)||kind=="shop-full"||kind=="owned-mini";
-            // v1.1 (W09, TX-02): the detail card prints the card's position ("第 N 张"), never its instance id.
-            int position=app.Session.State.controllers.FindIndex(c=>c.instanceId==item.instanceId)+1;
-            foreach(var pair in new[]{new[]{"RarityLabel",category},new[]{"Name",config.displayName},new[]{"State",footer},new[]{"Identity","第 "+position+" 张"}})
+            // The printed card uses the standard rarity gem and frame. The dialog
+            // identifies an owned copy and prints its rarity beside that card.
+            var rarityWord=card.Find("RarityLabel");
+            if(rarityWord!=null&&rarityWord.gameObject.activeSelf)row.errors.Add("The rarity word belongs outside the card face.");
+            foreach(var pair in new[]{new[]{"Name",config.displayName},new[]{"State",footer}})
             {
                 var child=card.Find(pair[0]);
-                if(hud&&pair[0]=="RarityLabel"){if(child!=null&&child.gameObject.activeSelf)row.errors.Add("The rarity word is on a table card (W13: frame colour and gem only).");continue;}
-                if(child==null){if(pair[0]=="RarityLabel"||(pair[0]=="Name"&&kind!="detail")||(pair[0]=="State"&&footer!=null)||(pair[0]=="Identity"&&kind=="detail"))row.errors.Add("Missing required "+pair[0]);continue;}
+                if(child==null){if(pair[1]!=null)row.errors.Add("Missing required "+pair[0]);continue;}
                 if(pair[1]!=null)row.labels.Add(CardGlyphCheck07(card,child.GetComponent<TextMeshProUGUI>(),pair[1],bottom));
             }
-            if(kind.StartsWith("hud",StringComparison.Ordinal)||kind=="shop-full")
+            if(kind.StartsWith("hud",StringComparison.Ordinal)||kind=="shop-full"||kind=="detail")
             {
                 // V1.1 (W11, PLAY_LAYOUT 1): the table card prints its short effect in full instead of a "查看条件" footer.
                 // A full card always shows it; a two-row mini card shows it only when it fits whole at the body size
                 // (PLAY_LAYOUT 8 row 14), otherwise it is in the card's hover and details.
                 var shortText=card.Find("ShortText11");
                 if(shortText!=null&&shortText.gameObject.activeSelf)row.labels.Add(CardGlyphCheck07(card,shortText.GetComponent<TextMeshProUGUI>(),Printed114(item.definitionId,config.shortText),bottom));
-                else if(kind=="hud-full"||kind=="shop-full")row.errors.Add("Missing required ShortText11");
+                else if(kind=="hud-full"||kind=="shop-full"||kind=="detail")row.errors.Add("Missing required ShortText11");
             }
             var ordinal=card.Find("Ordinal");if(ordinal!=null)
             {
                 int index=app.Session.State.controllers.FindIndex(c=>c.instanceId==item.instanceId)+1;
                 row.labels.Add(CardGlyphCheck07(card,ordinal.GetComponent<TextMeshProUGUI>(),index.ToString(),bottom));
             }
-            if(hud)
-            {
-                // V1.1 (W13): the geometric rarity cue of a table card is its gem (round, diamond, six-point star) on a frame
-                // in the rarity colour; it takes the place of the ticks in the overlap checks below.
-                string key=config.rarity=="rare"?"rare":config.rarity=="uncommon"?"advanced":"common";
-                var gem=card.Find("RarityGem13")?.GetComponent<UnityEngine.UI.Image>();
-                if(gem==null||!gem.gameObject.activeSelf)row.errors.Add("Missing rarity gem.");
-                else
-                {
-                    row.ticks=CardLocalRect07(card,gem.rectTransform);
-                    if(gem.sprite==null||!string.Equals(gem.sprite.name,"ui_gem_"+key,StringComparison.OrdinalIgnoreCase))row.errors.Add("Wrong gem shape "+(gem.sprite!=null?gem.sprite.name:"none")+" for "+key+".");
-                    if(gem.rectTransform.rect.width<=0||gem.rectTransform.rect.height<=0)row.errors.Add("Invisible gem.");
-                }
-                var frame=card.Find("RarityFrame13")?.GetComponent<UnityEngine.UI.Image>();
-                if(frame==null||!frame.gameObject.activeSelf)row.errors.Add("Missing rarity frame.");
-                else if(gem!=null&&frame.color!=gem.color)row.errors.Add("The rarity frame and gem differ in colour.");
-            }
+            string key=config.rarity=="rare"?"rare":config.rarity=="uncommon"?"advanced":"common";
+            var gem=card.Find("RarityGem13")?.GetComponent<UnityEngine.UI.Image>();
+            if(gem==null||!gem.gameObject.activeSelf)row.errors.Add("Missing rarity gem.");
             else
             {
-                var ticks=(RectTransform)card.Find("RarityTicks");if(ticks==null)row.errors.Add("Missing geometric rarity ticks.");else
-                {
-                    row.ticks=CardLocalRect07(card,ticks);int expected=config.rarity=="rare"?3:config.rarity=="uncommon"?2:1;
-                    if(ticks.childCount!=expected)row.errors.Add("Wrong rarity tick count.");
-                    foreach(RectTransform tick in ticks)if(tick.rect.width<=0||tick.rect.height<=0)row.errors.Add("Invisible tick.");
-                }
+                row.ticks=CardLocalRect07(card,gem.rectTransform);
+                if(gem.sprite==null||!string.Equals(gem.sprite.name,"ui_gem_"+key,StringComparison.OrdinalIgnoreCase))row.errors.Add("Wrong gem shape "+(gem.sprite!=null?gem.sprite.name:"none")+" for "+key+".");
+                if(gem.rectTransform.rect.width<=0||gem.rectTransform.rect.height<=0)row.errors.Add("Invisible gem.");
             }
-            var icon=(RectTransform)card.Find("Icon_"+item.definitionId);if(icon==null)row.errors.Add("Missing illustration.");else row.icon=CardLocalRect07(card,icon);
+            var frame=card.Find("RarityFrame13")?.GetComponent<UnityEngine.UI.Image>();
+            if(frame==null||!frame.gameObject.activeSelf)row.errors.Add("Missing rarity frame.");
+            else if(gem!=null&&frame.color!=gem.color)row.errors.Add("The rarity frame and gem differ in colour.");
+            var icon=card.Find("Icon_"+item.definitionId)?.GetComponent<UnityEngine.UI.Image>();
+            bool compact=kind=="hud-compact"||kind=="owned-mini";
+            string sprite=(compact?"icon_":"illustration_")+item.definitionId;
+            if(icon==null||!icon.isActiveAndEnabled||icon.sprite==null||icon.sprite.name!=sprite)
+                row.errors.Add("Missing or wrong illustration: "+sprite);
+            else row.icon=CardLocalRect07(card,icon.rectTransform);
             var badge=(RectTransform)card.Find("EnchantFrame");if(item.enchantmentId!="none")
             {
                 if(badge==null)row.errors.Add("Missing enchantment badge.");else
                 {
-                    // V1.1 (W14, CARD_TEMPLATE E3): a tile's enchantment badge is 24 units.
-                    row.badge=CardLocalRect07(card,badge);var face=(RectTransform)badge.Find("Badge");float size=kind=="detail"?40:kind=="owned-mini"?24:card.rect.height>200?32:28;
-                    if(face==null||Math.Abs(face.rect.width-size)>.01f||Math.Abs(face.rect.height-size)>.01f)row.errors.Add("Wrong enchantment badge size/resource.");
+                    row.badge=CardLocalRect07(card,badge);
+                    var mark=badge.Find("Badge")?.GetComponent<UnityEngine.UI.Image>();
+                    float size=kind=="owned-mini"?20:kind=="hud-compact"?22:28;
+                    if(mark==null||!mark.isActiveAndEnabled||mark.sprite==null||mark.sprite.name!="badge_enchant_"+item.enchantmentId||
+                        Math.Abs(mark.rectTransform.rect.width-size)>.01f||Math.Abs(mark.rectTransform.rect.height-size)>.01f)
+                        row.errors.Add("Wrong enchantment badge size/resource.");
                 }
             }
             foreach(var label in row.labels)
             {
                 if(label.errors.Count>0)row.errors.AddRange(label.errors.Select(e=>label.name+": "+e));
                 if(badge!=null&&CardOverlap07(label.ink,row.badge))row.errors.Add(label.name+" painted ink overlaps enchantment.");
-                // V1.1 (W13, CARD_TEMPLATE §4): the value badge of a table card sits on its picture's top-left corner.
-                if(label.name!="Identity"&&!(hud&&label.name=="State")&&CardOverlap07(label.ink,row.icon))row.errors.Add(label.name+" painted ink overlaps illustration.");
-                if(label.name!="RarityLabel"&&label.name!="Ordinal"&&CardOverlap07(label.ink,row.ticks))row.errors.Add(label.name+" painted ink overlaps rarity ticks.");
+                // The current template gives the value a dedicated row clear of the picture.
+                if(CardOverlap07(label.ink,row.icon))row.errors.Add(label.name+" painted ink overlaps illustration.");
+                if(label.name!="Ordinal"&&CardOverlap07(label.ink,row.ticks))row.errors.Add(label.name+" painted ink overlaps rarity ticks.");
             }
             for(int a=0;a<row.labels.Count;a++)for(int b=a+1;b<row.labels.Count;b++)if(CardOverlap07(row.labels[a].ink,row.labels[b].ink))row.errors.Add(row.labels[a].name+" painted ink overlaps "+row.labels[b].name);
             return row;
@@ -215,9 +218,12 @@ namespace DiceCraft.Tests
             if(detail)
             {
                 // v1.1 (W09): the card no longer prints its instance id, so the caller names the opened instance; the
-                // "第 N 张" label is checked against that instance's position in CardCheck07.
+                // displayed position and rarity are read from the real modal caption.
                 var card=FindActive<RectTransform>("DetailCard");string instance=detailInstance;Assert.That(instance,Is.Not.Null);
-                row.cards.Add(CardCheck07(card,state.controllers.Single(c=>c.instanceId==instance),"detail"));
+                var item=state.controllers.Single(c=>c.instanceId==instance);
+                row.cards.Add(CardCheck07(card,item,"detail",TableCardFooter11(item)));
+                var identity=DetailIdentityGlyphs114(item);
+                row.cards[0].labels.Add(identity);row.cards[0].errors.AddRange(identity.errors.Select(e=>"DetailIdentity114: "+e));
                 var title=FindActive<TextMeshProUGUI>("DialogTitle");var titleRow=CardGlyphCheck07((RectTransform)title.transform.parent,title,app.Config.Controller(state.controllers.Single(c=>c.instanceId==instance).definitionId).displayName,720);
                 row.cards[0].labels.Add(titleRow);row.cards[0].errors.AddRange(titleRow.errors.Select(e=>"DialogTitle: "+e));
             }
@@ -278,7 +284,7 @@ namespace DiceCraft.Tests
                 yield return ExtraLoadFixture07(shop,"cards-font"+font);yield return CardCapture07("font"+font+"-shop-six-plus-owned",shop:true);
                 Assert.That(Screen.width,Is.EqualTo(width));Assert.That(Screen.height,Is.EqualTo(height));
             }
-            ExtraFinish07();TestContext.WriteLine("Three fonts measured at "+width+"x"+height+" only. The other resolution remains a separate required run.");
+            ExtraFinish07();TestContext.WriteLine("Card text measured at "+width+"x"+height+" using the standard text scale.");
         }
     }
 }

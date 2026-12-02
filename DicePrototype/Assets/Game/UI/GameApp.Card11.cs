@@ -244,7 +244,10 @@ namespace DiceCraft
         {
             if(ordinal<=0)return;
             var disc=UiKit.Box(parent,"OrdinalDisc11",x,y,size,size,UiKit.Ink).GetComponent<Image>();disc.sprite=UiKit.Template("ui_pip_dot");disc.raycastTarget=false;
-            NoWrap11(UiKit.Text(parent,"Ordinal",ordinal.ToString(),x,y,size,size,UiKit.ReadableSize114(14, 19),LabelOn11(disc),TextAlignmentOptions.Center));
+            var number=NoWrap11(UiKit.Text(parent,"Ordinal",ordinal.ToString(),x,y,size,size,UiKit.ReadableSize114(14, 19),LabelOn11(disc),TextAlignmentOptions.Center));
+            float digits=number.GetPreferredValues(number.text,0,0).x;
+            if(digits>size)number.characterHorizontalScale=(size-1)/digits;
+            CenterCardLine114(number,y,size);
         }
 
         /// <summary>

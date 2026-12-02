@@ -106,6 +106,15 @@ namespace DiceCraft
             return Contrast11(Color.black, fill) >= Contrast11(Color.white, fill) ? Color.black : Color.white;
         }
 
+        // Keep the painted row centred while reserving the active font's full line metrics.
+        private static void CenterCardLine114(TextMeshProUGUI label, float rowY, float rowHeight)
+        {
+            var r = label.rectTransform;
+            float height = Mathf.Max(rowHeight, Mathf.Ceil(label.GetPreferredValues(label.text, 0, 0).y) + 2);
+            r.sizeDelta = new Vector2(r.sizeDelta.x, height);
+            r.anchoredPosition = new Vector2(r.anchoredPosition.x, -rowY + (height - rowHeight) * .5f);
+        }
+
         private static float DrawBadge114(Transform parent, string text, Rect area, bool warning, int index, bool alignLeft = false)
         {
             string suffix = index == 0 ? "" : index.ToString();
@@ -116,6 +125,7 @@ namespace DiceCraft
             var chip = Surface11(parent, "ValueBadge13" + suffix, x, area.y + 2, width, area.height - 4, "ui_chip_label", tint);
             var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, badgeSize, BadgeInk114(chip.GetComponent<Image>(), text), TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
+            CenterCardLine114(label, area.y, area.height);
             return width;
         }
 
@@ -132,7 +142,7 @@ namespace DiceCraft
             if (hasOrdinal) OrdinalDisc13(t, card.ordinal, x, y + 1, left - 2);
             if (right > 0) CardEnchant13(t, card, x + w - 30, y + 1, 28);
             var name = FitLine13(t, "Name", title, x + left, y, w - left - right, 22, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, role: TextRole.CardName);
-            name.rectTransform.sizeDelta = new Vector2(w - left - right, 30);
+            CenterCardLine114(name, y, 30);
             y += 30;
 
             bool shop = size == CardSize13.Shop;
@@ -183,7 +193,7 @@ namespace DiceCraft
             if (ordinal > 0) OrdinalDisc13(t, card.ordinal, x, y + 3, 20);
             if (enchant > 0) CardEnchant13(t, card, x + w - 24, y + 2, 22);
             var name = FitLine13(t, "Name", title, x + ordinal, y, w - ordinal - enchant, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft, true, role: TextRole.CardName);
-            name.rectTransform.sizeDelta = new Vector2(w - ordinal - enchant, 30);
+            CenterCardLine114(name, y, 30);
             y += 31;
             var lines = BadgeLines114(copy, DynamicValue114(card));
             float row = Mathf.Min(34, (inner.yMax - y) / lines.Length);
@@ -255,6 +265,7 @@ namespace DiceCraft
             UiKit.Box(t, "TileValue114", stripX, stripY, stripWidth, 22, bandInk);
             var label = NoWrap11(UiKit.Text(t, "State", shortValue, stripX, stripY, stripWidth, 22, 19.5f, numberInk, TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
+            CenterCardLine114(label, stripY, 22);
             float available = stripWidth - 3;
             if (GlyphBox11(label, out var bounds) && bounds.width > available && shortValue.Length > 1)
             {
@@ -359,6 +370,11 @@ namespace DiceCraft
             var face = InstanceFace114(item, held);
             var panel = Art07Modal(NameOf(copy.id), 480, 180, 960, 720);
             DrawCard13(panel, "DetailCard", 24, 108, 220, 348, face, CardSize13.Shop, null, false);
+            string position = held ? CardPosition11(ViewState.controllers, item.instanceId) : null;
+            string rarity = Art07Rarity(item.definitionId);
+            var identity = UiKit.Text(panel, "DetailIdentity114", position == null ? rarity : position + " · " + rarity,
+                24, 468, 220, 56, UiKit.ReadableSize114(22, 18), LabelOn11(panel, UiKit.Ink), TextAlignmentOptions.Center);
+            NoWrap11(identity);
             string scrollName = held ? "ControllerDetail" : "OfferDetail";
             var list = PaperDetailScroll071(panel, scrollName, 276, 104, 654, 492);
             float y = 0;
