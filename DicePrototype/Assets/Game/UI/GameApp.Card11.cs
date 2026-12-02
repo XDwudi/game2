@@ -432,7 +432,7 @@ namespace DiceCraft
             // right edge, as little as it must.
             float badge=tall?32:28;bool enchanted=Enchanted13(card);
             if(enchanted)CardEnchant13(t,card,content.xMax-badge,content.y,badge);
-            float titleGap=card.category=="die_upgrade"||card.category=="new_die"?10:20;
+            float titleGap=card.category=="die_upgrade"||card.category=="new_die"?10:26;
             float tx=sideCategory?content.x+categoryW+titleGap:blockArea.xMax+10,ty=content.y+(tall?4:2);
             var value=ValueBadge13(t,card,tx,blockArea.y,content.x,limit-(enchanted&&!priced?badge+4:0),16,tx);
             // Name beside the block, below the value badge; the ordinal disc leads it, clear of the icon. Goods name their
