@@ -6,7 +6,9 @@
 
 - 十一档改前、改后各 165 页。44 次点击命中，300 个外侧遮罩点均按预期变色。骰宽相对差由 11.111% 降至 0.000037%，轮廓宽差为 0.5 设计像素，达到上限。十二张样例插画编辑器纹理对象占用从 144.0 降至 31.6 MiB。4K 默认托盘实测放大 1.600 倍，原件像素能力与处置已归档。4K 和超宽使用编辑器离屏画面。[正式巡检](../artifacts/cache/v114/resolution/after/cp1-v3/REPORT.md) · [分辨率独立复核](../cache/v114/res-work/upscale/after-cp1-v3/INDEPENDENT.md) · [插画原图对比](../artifacts/cache/v114/resolution/cp1-compare/index.html)
 - S04 留有 954 条逐对象观测，包含标点、裁切和完整小字。720p 商店类别约 10 px、槽号 9 px。提高图集采样或锐度后仍低于 13 px。S07 留有 30 条，含 18 条超宽测线和 12 条缺少可归属测线的页面分类。默认材质从 1× 到 4× 的十骰帧时间中位数增加 0.0059 ms，预算 0.5 ms。[小字实拍](../artifacts/cache/v114/font-sampling-trial/window-01-review/review.md) · [墨线原生像素](../artifacts/cache/v114/dice/edge-check/final-v3/REVIEW.md) · [十骰帧时间](../artifacts/cache/v114/dice/visual-review/d10-final-20261202-034520-301/REVIEW.md)
-- 五套风格推广、三份文字表与全量插画导入分别待用户决定。小字需要确认是否允许在受影响的控件局部改排和调整字号。Windows x64 与 macOS Universal 的冻结构建、解压回放、预发行和 CP2 试玩仍待后续阶段。
+- 隔离候选 `f40799d9` 的规则、会话、表现宿主分别通过 4,294、643、2,573 项。Python 全套 687/687。两组均保存完整运行日志，源版本与逐项结果已经核验。[宿主与 Python 结果](../evidence/v114/cp1-hosts/f40799d9/hosts.json)
+- M02 原有封面文字用例在 720p 和 1080p 各通过 1/1，设计字色对背景的最低比值为 5.45∶1。720p 原图有个别细字着墨不足，包含主按钮及两张正面卡的短句。具体字符和坐标已留存。[封面文字实测](../artifacts/cache/v114/dice/visual-review/m02/REVIEW.md)
+- 五套风格推广、三份文字表与全量插画导入分别待用户决定。小字需要确认是否允许在受影响的控件局部改排和调整字号。Windows x64 与 macOS Universal 的冻结构建、解压回放、预发行和 CP2 试玩仍待后续阶段。本轮编辑器已退出，场景、资源及测试工作树的写锁均已释放。
 
 ### 立项与早期验证
 
