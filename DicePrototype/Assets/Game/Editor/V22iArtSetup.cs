@@ -24,6 +24,9 @@ namespace DiceCraft.Editor
     {
         public const string DefaultEmblemsRoot="Assets/Art/Art11/Emblems";
         public static readonly string[] Styles={"swiss","sancai","comic","deco","glass"};
+        // The goal emblem is used at more than 2:1 reduction in the stage panel (RES05).
+        private static bool IsStageTarget(TextureImporter importer)
+            =>Path.GetFileNameWithoutExtension(importer.assetPath)=="emblem_target";
 
         /// <summary>The theme Art rule of V11ThemeImport (its "Art" branch), for a picture outside Resources/Themes.</summary>
         public static void ArtRule(TextureImporter importer)
@@ -34,15 +37,17 @@ namespace DiceCraft.Editor
             importer.spritePixelsPerUnit=100;importer.maxTextureSize=1024;
             importer.textureCompression=TextureImporterCompression.CompressedHQ;
             if(V11ThemeImport.IsContentIllustration(importer.assetPath))V11ThemeImport.SetIllustrationSampling(importer);
+            else if(IsStageTarget(importer)){importer.mipmapEnabled=true;importer.filterMode=FilterMode.Trilinear;}
         }
         /// <summary>True when an importer has the theme Art rule.</summary>
         public static bool HasArtRule(TextureImporter importer)
         {
             if(importer==null)return false;
             bool illustration=V11ThemeImport.IsContentIllustration(importer.assetPath);
+            bool filtered=illustration||IsStageTarget(importer);
             return importer.textureType==TextureImporterType.Sprite&&importer.spriteImportMode==SpriteImportMode.Single
-              &&importer.sRGBTexture&&importer.alphaIsTransparency&&importer.filterMode==(illustration?FilterMode.Trilinear:FilterMode.Bilinear)
-              &&importer.mipmapEnabled==illustration&&importer.wrapMode==TextureWrapMode.Clamp&&Mathf.Approximately(importer.spritePixelsPerUnit,100)
+              &&importer.sRGBTexture&&importer.alphaIsTransparency&&importer.filterMode==(filtered?FilterMode.Trilinear:FilterMode.Bilinear)
+              &&importer.mipmapEnabled==filtered&&importer.wrapMode==TextureWrapMode.Clamp&&Mathf.Approximately(importer.spritePixelsPerUnit,100)
               &&importer.maxTextureSize==(illustration?512:1024)&&importer.textureCompression==TextureImporterCompression.CompressedHQ;
         }
 

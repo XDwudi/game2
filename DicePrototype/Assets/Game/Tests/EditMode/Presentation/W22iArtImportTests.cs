@@ -32,10 +32,11 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(importer.spriteBorder,Is.EqualTo(reference.spriteBorder),asset);
             Assert.That(importer.maxTextureSize,Is.EqualTo(reference.maxTextureSize),asset);
             Assert.That(importer.textureCompression,Is.EqualTo(reference.textureCompression),asset);
-            Assert.That(importer.mipmapEnabled,Is.EqualTo(reference.mipmapEnabled),asset);
+            bool filtered=reference.mipmapEnabled||Path.GetFileName(asset)=="emblem_target.png";
+            Assert.That(importer.mipmapEnabled,Is.EqualTo(filtered),asset);
             Assert.That(importer.sRGBTexture,Is.EqualTo(reference.sRGBTexture),asset);
             Assert.That(importer.alphaIsTransparency,Is.EqualTo(reference.alphaIsTransparency),asset);
-            Assert.That(importer.filterMode,Is.EqualTo(reference.filterMode),asset);
+            Assert.That(importer.filterMode,Is.EqualTo(filtered?FilterMode.Trilinear:FilterMode.Bilinear),asset);
             Assert.That(importer.wrapMode,Is.EqualTo(reference.wrapMode),asset);
             Assert.That(importer.npotScale,Is.EqualTo(reference.npotScale),asset);
             Assert.That(importer.isReadable,Is.EqualTo(reference.isReadable),asset);
@@ -43,14 +44,19 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(standalone.overridden,Is.EqualTo(reference.GetPlatformTextureSettings("Standalone").overridden),asset+": the Standalone override as the reference");
             var texture=AssetDatabase.LoadAssetAtPath<Texture2D>(asset);Assert.That(texture,Is.Not.Null,asset);
             Assert.That(Mathf.Max(texture.width,texture.height),Is.LessThanOrEqualTo(reference.maxTextureSize),asset);
-            int mipCount=reference.mipmapEnabled?1+Mathf.FloorToInt(Mathf.Log(Mathf.Max(texture.width,texture.height),2)):1;
+            int mipCount=filtered?1+Mathf.FloorToInt(Mathf.Log(Mathf.Max(texture.width,texture.height),2)):1;
             Assert.That(texture.mipmapCount,Is.EqualTo(mipCount),asset);
-            // Unity falls back to RGBA32 when the scaled sides cannot both use four-pixel blocks.
-            bool blocks=texture.width%4==0&&texture.height%4==0;
+            // A compressed mip chain needs valid block dimensions at each level, including non-square artwork.
+            bool blocks=true;
+            for(int level=0;level<texture.mipmapCount;level++)
+            {
+                int width=Mathf.Max(1,texture.width>>level),height=Mathf.Max(1,texture.height>>level);
+                if((width>4&&width%4!=0)||(height>4&&height%4!=0))blocks=false;
+            }
             if(blocks)Assert.That(GraphicsFormatUtility.IsCompressedFormat(texture.graphicsFormat),Is.True,asset+": "+texture.graphicsFormat);
             else
             {
-                Assert.That(texture.graphicsFormat,Is.EqualTo(GraphicsFormat.R8G8B8A8_SRGB),asset+": "+texture.width+"x"+texture.height+" is not a multiple of 4");
+                Assert.That(texture.graphicsFormat,Is.EqualTo(GraphicsFormat.R8G8B8A8_SRGB),asset+": "+texture.width+"x"+texture.height+" mip chain");
                 uncompressed.Add(asset.Substring(asset.LastIndexOf('/')+1)+" "+texture.width+"x"+texture.height);
             }
             Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>(asset),Is.Not.Null,asset+": a sprite");
@@ -110,6 +116,28 @@ namespace DiceCraft.Presentation.Tests
                 var texture=sprite.texture;
                 Assert.That(Mathf.Max(texture.width,texture.height),Is.LessThanOrEqualTo(512),asset);
                 Assert.That(texture.mipmapCount,Is.GreaterThan(1),asset);
+            }
+        }
+
+        [Test] public void V114_MeasureAllSixIllustrationSets()
+        {
+            foreach(string style in new[]{"default"}.Concat(Styles))
+            {
+                var pictures=style=="default"
+                    ? Pngs("Assets/Art/Art071/Illustrations").Concat(Pngs("Assets/Art/Art11/Loot")).ToArray()
+                    : Pngs("Assets/Resources/Themes/"+style+"/Art").Where(p=>Path.GetFileName(p).StartsWith("illustration_")).ToArray();
+                Assert.That(pictures.Length,Is.EqualTo(Content+6),style);
+                long bytes=0,runtime=0;int compressed=0;
+                foreach(string asset in pictures)
+                {
+                    var texture=AssetDatabase.LoadAssetAtPath<Texture2D>(asset);
+                    Assert.That(texture,Is.Not.Null,asset);
+                    if(GraphicsFormatUtility.IsCompressedFormat(texture.graphicsFormat))compressed++;
+                    for(int level=0;level<texture.mipmapCount;level++)
+                        bytes+=GraphicsFormatUtility.ComputeMipmapSize(Mathf.Max(1,texture.width>>level),Mathf.Max(1,texture.height>>level),texture.graphicsFormat);
+                    runtime+=UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(texture);
+                }
+                TestContext.WriteLine($"CONTENT114 theme={style} textures={pictures.Length} blockCompressed={compressed} textureDataBytes={bytes} editorObjectBytes={runtime}");
             }
         }
 

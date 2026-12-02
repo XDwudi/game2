@@ -40,9 +40,10 @@ namespace DiceCraft.Editor
             {
                 // Surfaces stay uncompressed: thin ink lines and stepped corners band under block compression.
                 importer.textureCompression=TextureImporterCompression.Uncompressed;
-                bool found=DefaultSpriteSettings(name,out float ppu,out Vector4 border);
+                bool found=DefaultSpriteSettings(name,out float ppu,out Vector4 border,out bool filtered);
                 importer.spritePixelsPerUnit=found?ppu:200;
                 importer.spriteBorder=found?border:Vector4.zero;
+                if(filtered){importer.mipmapEnabled=true;importer.filterMode=FilterMode.Trilinear;}
             }
             else if(kind=="Art")
             {
@@ -107,11 +108,15 @@ namespace DiceCraft.Editor
         /// <summary>The pixels-per-unit and nine-slice border of the default sprite with this name, read from its .meta file
         /// (the importer settings as committed), so the answer does not depend on the state of the asset database.</summary>
         public static bool DefaultSpriteSettings(string name,out float pixelsPerUnit,out Vector4 border)
+            =>DefaultSpriteSettings(name,out pixelsPerUnit,out border,out _);
+
+        private static bool DefaultSpriteSettings(string name,out float pixelsPerUnit,out Vector4 border,out bool filtered)
         {
-            pixelsPerUnit=0;border=Vector4.zero;
+            pixelsPerUnit=0;border=Vector4.zero;filtered=false;
             string path=DefaultSpritePath(name);if(path==null||!File.Exists(path+".meta"))return false;
             string meta=File.ReadAllText(path+".meta");
             var ppu=PpuLine.Match(meta);var b=BorderLine.Match(meta);if(!ppu.Success||!b.Success)return false;
+            filtered=meta.Contains("enableMipMap: 1")&&meta.Contains("filterMode: 2");
             float F(Group g)=>float.Parse(g.Value,System.Globalization.CultureInfo.InvariantCulture);
             pixelsPerUnit=F(ppu.Groups[1]);border=new Vector4(F(b.Groups[1]),F(b.Groups[2]),F(b.Groups[3]),F(b.Groups[4]));
             return true;

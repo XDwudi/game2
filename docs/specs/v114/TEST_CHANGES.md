@@ -20,7 +20,7 @@
 
 ## RES05 取样归属与处置
 
-2026-12-02 CP1 签署后，`W22i_EveryInstalledPictureIsImportedLikeTheSwissTrialImages` 对五套主题的 950 张内容插画检查 512 上限、三线性过滤和逐级 mip 数。徽章继续以 1024、双线性、单层为对照；原压缩格式、平台覆盖、精灵与紧凑图检查保留。新增 `V114_DefaultContentUsesTheSameSamplingAtEveryResolution` 覆盖默认风格的 184 张卡牌、物品及服务图和 6 张战利品图。PlayMode 的 `PLAY_W22I_01` 在真实换风格、按 ID 取资源的路径检查相同导入约定，换回风格的测试复查 512 上限。
+2026-12-02 CP1 签署后，`W22i_EveryInstalledPictureIsImportedLikeTheSwissTrialImages` 对五套主题的 950 张内容插画检查 512 上限、三线性过滤和逐级 mip 数。徽章上限维持 1024。目标徽章在选关页缩小超过两倍，沿用默认样例的多级纹理及三线性过滤。其余六类徽章保留双线性、单层。原压缩格式、平台覆盖、精灵与紧凑图检查保留。新增 `V114_DefaultContentUsesTheSameSamplingAtEveryResolution` 覆盖默认风格的 184 张卡牌、物品及服务图和 6 张战利品图。PlayMode 的 `PLAY_W22I_01` 在真实换风格、按 ID 取资源的路径检查相同导入约定，换回风格的测试复查 512 上限。
 
 逐个可见实例登记纹理、Sprite、采样倍数、真实 mip 层数、场景路径与截图 SHA-256。采集器从 Unity 对象读取 GUID 和资产路径。报告核对同一轮 NUnit 起止的 PNG 与导入元数据绑定。默认内容插画另核对实际场景卡图或战利品数组及配置 ID；未带身份的旧帧保留原始记录与告警，可继续用作改前诊断。
 
