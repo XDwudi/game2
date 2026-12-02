@@ -243,14 +243,21 @@ namespace DiceCraft.Tests
                         ink.yMin<inner.yMin-.25f || ink.yMax>inner.yMax+.25f)
                         row.workspaceButton.errors.Add("Debug workspace label must fit on one line inside its painted face.");
                 }
-                foreach(var item in state.controllers.Take(shop?4:10))
+                foreach(var item in state.controllers)
                 {
                     var card=(RectTransform)Button("Controller_"+item.instanceId).transform;
                     row.cards.Add(CardCheck07(card,item,shop?"owned-mini":card.rect.height>200?"hud-full":"hud-compact",shop?null:TableCardFooter11(item)));
                 }
-                if(shop)foreach(var offer in state.shop.offers.Where(o=>o.category=="controller"))row.cards.Add(CardCheck07((RectTransform)Button("Offer_"+offer.offerId).transform,offer.controller,"shop-full",ShopCardFooter14(offer.controller)));
+                if(shop)
+                {
+                    foreach(var offer in state.shop.offers.Where(o=>o.category=="controller"))
+                        row.cards.Add(CardCheck07((RectTransform)Button("Offer_"+offer.offerId).transform,offer.controller,"shop-full",ShopCardFooter14(offer.controller)));
+                }
             }
             File.WriteAllText(Path.Combine(extra07.output,id+"-glyphs.json"),JsonUtility.ToJson(row,true));
+            if(shop)
+                Assert.That(row.cards.Single(c=>c.definition=="C155"&&c.kind=="owned-mini").labels.Single(l=>l.name=="Name").renderedText,
+                    Is.EqualTo("状元插金花"),"The longest owned-card name rendered all five visible glyphs.");
             if(row.workspaceButton!=null)Assert.That(row.workspaceButton.errors,Is.Empty,id+" DebugWorkspace: "+string.Join(", ",row.workspaceButton.errors));
             Assert.That(row.cards,Is.Not.Empty);Assert.That(row.cards.SelectMany(c=>c.errors.Select(e=>c.kind+"/"+c.definition+": "+e)).ToArray(),Is.Empty,"See screenshot and -glyphs.json for actual missing/overlapping ink.");
         }
