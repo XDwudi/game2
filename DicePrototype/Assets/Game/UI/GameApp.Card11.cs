@@ -432,7 +432,7 @@ namespace DiceCraft
             // right edge, as little as it must.
             float badge=tall?32:28;bool enchanted=Enchanted13(card);
             if(enchanted)CardEnchant13(t,card,content.xMax-badge,content.y,badge);
-            float tx=(sideCategory?content.x+categoryW:blockArea.xMax)+10,ty=content.y+(tall?4:2);
+            float tx=sideCategory?content.x+categoryW+20:blockArea.xMax+10,ty=content.y+(tall?4:2);
             var value=ValueBadge13(t,card,tx,blockArea.y,content.x,limit-(enchanted&&!priced?badge+4:0),16,tx);
             // Name beside the block, below the value badge; the ordinal disc leads it, clear of the icon. Goods name their
             // category above it. A goods row caps the lines at 19.5 (category) and 22 units (name) so a short text can still

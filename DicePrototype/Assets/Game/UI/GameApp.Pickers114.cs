@@ -12,8 +12,7 @@ namespace DiceCraft
         private RectTransform PickerPaper114(string title, string id)
         {
             var paper = OpenModal(title, id: id);
-            // Keep the existing grid anchors while giving the sheet a full margin over the shelf names.
-            var back = UiKit.PaperFrame(paper,"PickerPaper114",-16,0,1632,790,UiKit.Paper);
+            var back = UiKit.PaperFrame(paper,"PickerPaper114",0,0,1600,790,UiKit.Paper);
             back.SetAsFirstSibling();
             paper.Find("DialogTitle").GetComponent<TextMeshProUGUI>().color = LabelOn11(back, UiKit.Ink);
             return paper;
@@ -152,6 +151,7 @@ namespace DiceCraft
                 string scope=option.maxSelectableFaces==0?"整颗骰子":option.maxSelectableFaces==1?"改 1 面":"改 1 面，可再加 1 面";
                 var scopeLabel=PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,35,356,28),19.5f,reason==null?ink:warning);
                 NoWrap11(scopeLabel);
+                scopeLabel.characterHorizontalScale=1;
                 scopeLabel.characterHorizontalScale=Mathf.Min(1,354/Mathf.Max(1,scopeLabel.GetPreferredValues(scopeLabel.text).x));
                 var wording=PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,65,356,51),19.5f,ink);
                 wording.alignment=TextAlignmentOptions.TopLeft;
