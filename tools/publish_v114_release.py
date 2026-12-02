@@ -34,7 +34,8 @@ RELEASE_TOOLS = (
     "tools/publish_v114_release.py", "tools/publish_v10_release.py", "tools/package_v114.py", "tools/package_v10.py",
     "tools/v11_macos_seal.py",
     "tools/replay_v114.py", "tools/v11_build_report.py", "tools/v114_delivery.py", "tools/quality_check.py",
-    "tools/v114_release_evidence.py", "tools/v114_resolution.py", "tools/v114_config.py",
+    "tools/v114_release_evidence.py", "tools/v114_resolution.py", "tools/v114_outline.py",
+    "tools/v114_window_font.py", "tools/v114_config.py",
     "tools/macos/v071/package_checks.py", "tools/balance_sim/Program.cs", "tools/balance_sim/Runner.cs",
     "tools/v11_text/glossary_rules.json",
 )
