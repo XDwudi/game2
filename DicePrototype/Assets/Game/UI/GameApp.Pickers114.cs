@@ -12,7 +12,8 @@ namespace DiceCraft
         private RectTransform PickerPaper114(string title, string id)
         {
             var paper = OpenModal(title, id: id);
-            var back = UiKit.PaperFrame(paper,"PickerPaper114",0,0,1600,790,UiKit.Paper);
+            // Keep the existing grid anchors while giving the sheet a full margin over the shelf names.
+            var back = UiKit.PaperFrame(paper,"PickerPaper114",-16,0,1632,790,UiKit.Paper);
             back.SetAsFirstSibling();
             paper.Find("DialogTitle").GetComponent<TextMeshProUGUI>().color = LabelOn11(back, UiKit.Ink);
             return paper;

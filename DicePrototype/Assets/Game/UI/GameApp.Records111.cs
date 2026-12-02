@@ -56,7 +56,7 @@ namespace DiceCraft
         {
             var best=FormalRecords111.HistoricalHighestHandScore;
             string text="历史最高单手 "+(best.IsZero?"暂无记录":CompactScore(best.ToString()));
-            var label=FitLine13(panel,"MenuRecord111",text,48,y,520,22,LabelOn11(panel,PaperMuted071),TextAlignmentOptions.Center,false);
+            var label=FitLine13(panel,"MenuRecord111",text,48,y,520,UiKit.ReadableSize114(22,20),LabelOn11(panel,UiKit.Ink),TextAlignmentOptions.Center,true);
             label.raycastTarget=false;
         }
 

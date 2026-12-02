@@ -44,6 +44,7 @@ namespace DiceCraft.Tests
         [Serializable] private class ResolutionFrame114
         {
             public string page, unity, config, theme, screenshotSha256;
+            public bool reducedMotion;
             public int width,height;
             public Rect safe,design;
             public float scale;
@@ -356,7 +357,9 @@ namespace DiceCraft.Tests
                     i.sprite != null && i.type == Image.Type.Sliced && Visible114(i).width > 65 * frame.scale))
                 .Select(i => new {image = i, owner = i.GetComponentInParent<Button>()})
                 .Where(p => p.owner == null || p.owner.targetGraphic == p.image)
-                .GroupBy(p => p.owner == null ? "panel" : p.owner.name.StartsWith("Controller_") ||
+                // The receipt sheet consumes clicks to finish its reveal. Its painted border is
+                // the panel; the independent Details/Continue controls supply the button edges.
+                .GroupBy(p => p.owner == null || (p.owner.name=="Rewards" && p.owner.transform==p.image.transform) ? "panel" : p.owner.name.StartsWith("Controller_") ||
                     p.owner.name.StartsWith("Offer_") ? "card" : "button").ToArray();
             foreach (var group in targets)
             {
@@ -503,7 +506,7 @@ namespace DiceCraft.Tests
             var first=ScreenCapture.CaptureScreenshotAsTexture();
             var visualRoot=page=="14-illustrations" ? FindActive<RectTransform>("ArtSample114") : app.canvas.transform;
             var texts=visualRoot.GetComponentsInChildren<TextMeshProUGUI>(false).Where(Painted114).ToArray();
-            var frame=new ResolutionFrame114{page=page,unity=Application.unityVersion,config=app.Config.configVersion,theme=app.ThemeId11,width=first.width,height=first.height,scale=app.canvas.scaleFactor,safe=Screen.safeArea,design=V06ScreenRect(W14Main)};
+            var frame=new ResolutionFrame114{page=page,unity=Application.unityVersion,config=app.Config.configVersion,theme=app.ThemeId11,reducedMotion=UiKit.ReducedMotion,width=first.width,height=first.height,scale=app.canvas.scaleFactor,safe=Screen.safeArea,design=V06ScreenRect(W14Main)};
             string dir=ResolutionDir114;Directory.CreateDirectory(dir);
             var png=first.EncodeToPNG();
             frame.screenshotSha256=ExtraHash07(png);
@@ -635,7 +638,14 @@ namespace DiceCraft.Tests
             Assert.That(app.ThemeId11,Is.EqualTo(theme));
             string expected=Environment.GetEnvironmentVariable("V114_RES_SIZE");
             if(!string.IsNullOrEmpty(expected))Assert.That(Screen.width+"x"+Screen.height,Is.EqualTo(expected));
-            yield return ResolutionPage114("00-menu");
+            bool previousMotion=UiKit.ReducedMotion;
+            try
+            {
+                UiKit.ReducedMotion=true;
+                yield return Art073Settle(.55f);
+                yield return ResolutionPage114("00-menu");
+            }
+            finally { UiKit.ReducedMotion=previousMotion; }
             Click("NewRun");yield return ResolutionPage114("01-new-run");
             Click("CloseDialog");StartRun("11410");yield return ResolutionPage114("02-stage-select");
             FinalOptions07("Instant",true);

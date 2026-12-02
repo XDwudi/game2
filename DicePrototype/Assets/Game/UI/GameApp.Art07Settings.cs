@@ -94,7 +94,7 @@ namespace DiceCraft
         {
             EnsureBindings07();
             float scrollPosition=settingsScroll07!=null&&settingsRenderedTab07==settingsTab07?settingsScroll07.verticalNormalizedPosition:1;
-            var p=Art07Modal("设置",320,96,1280,888,"settings16");
+            var p=Art07Modal("设置",310,96,1308,888,"settings16");
             Color panelText=LabelOn11(p,UiKit.TextColor),panelMuted=LabelOn11(p,UiKit.Muted);
             string[] tabs={"声音","画面","操作与辅助"};
             for(int i=0;i<tabs.Length;i++)

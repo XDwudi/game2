@@ -19,7 +19,7 @@ namespace DiceCraft
         {
             if(snapshot==null||b==null)return;
             // Cover the complete roll-count caption when the drawer opens, including its top ink.
-            float x=496,y=384,w=1280,h=536;
+            float x=496,y=384,w=1320,h=536;
             var p=Art07Modal("得分明细",x,y,w,h);
             // Art07Modal already starts the 160ms fade; set its original-spec
             // close time without restarting it, then unfold from the score edge.
@@ -29,7 +29,7 @@ namespace DiceCraft
             bool historical=ViewState.lastSubmission!=null&&snapshot.handId==ViewState.lastSubmission.snapshot.handId;
             string effects=ScoreEffects16(snapshot,historical);
             var list=UiKit.Scroll(p,"ScoreDrawerTable",24,96,w-48,h-184,h-184);
-            float contentWidth=list.rect.width-16,cursor=6;
+            float contentWidth=list.rect.width-16,cursor=6,viewportHeight=h-184,lastCompleteRow=0;
             var formula=UiKit.Text(list,"Formula",ScoreFormula07(b),8,cursor,contentWidth,80,29,UiKit.Gold);
             formula.textWrappingMode=TextWrappingModes.Normal;cursor+=FitHeight(formula,80)+20;
             const float gap=16;float sourceWidth=(contentWidth-gap*2)*.28f,calculationWidth=(contentWidth-gap*2)*.43f;
@@ -42,6 +42,7 @@ namespace DiceCraft
             cursor+=headingHeight+8;
             void Row(string id,string source,string calculation,string result,float font,Color sourceColor)
             {
+                font=UiKit.ReadableSize114(font,19);
                 var row=UiKit.Rect(list,"ScoreRow_"+id,8,cursor,contentWidth,1);
                 var a=UiKit.Text(row,"Source",source,0,0,sourceWidth,48,font,sourceColor);
                 var c=UiKit.Text(row,"Calculation",calculation,calculationX,0,calculationWidth,48,font,UiKit.Muted);
@@ -51,6 +52,7 @@ namespace DiceCraft
                 row.sizeDelta=new Vector2(contentWidth,height);
                 UiKit.Box(row,"Rule",0,height-2,contentWidth,1,UiKit.PanelLight);
                 cursor+=height+8;
+                if(cursor<=viewportHeight)lastCompleteRow=cursor;
             }
             for(int i=0;i<snapshot.dice.Length;i++)
             {
@@ -104,6 +106,16 @@ namespace DiceCraft
             string triggered=b.triggeredControllerIds.Length==0?"没有卡牌生效":string.Join(" · ",b.triggeredControllerIds.Select(NameOf));
             var footer=UiKit.Text(list,"Triggered",triggered+"\n复制、染色等永久效果在计分后才发生，不影响这一手的分数。"+(effects.Length>0?(historical?"\n\n计分后发生了：\n":"\n\n提交后会发生：\n")+effects:""),8,cursor+12,contentWidth,260,25,UiKit.Teal);
             list.sizeDelta=new Vector2(list.sizeDelta.x,cursor+FitHeight(footer,260)+36);
+            if(lastCompleteRow>=viewportHeight*.6f && list.sizeDelta.y>viewportHeight)
+            {
+                // Open at a complete row boundary. The full table remains available via the scroll bar.
+                var viewport=(RectTransform)list.parent;
+                var scroll=(RectTransform)viewport.parent;
+                var track=(RectTransform)scroll.Find("ScrollTrack");
+                scroll.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,lastCompleteRow);
+                viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,lastCompleteRow);
+                track.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,lastCompleteRow-8);
+            }
             float bw=(w-48-36)/4,by=h-76;
             // v1.1 (W09): the copied formula is the decimal readout ("≈" where rounded), so the label no longer says "精确".
             UiKit.Button(p,"CopyExactScore","复制公式",24,by,bw,64,()=>

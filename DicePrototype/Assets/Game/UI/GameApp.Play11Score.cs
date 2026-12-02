@@ -173,7 +173,7 @@ namespace DiceCraft
                 x+=widths[i];
                 // The signs sit straight on the felt (the tray is an open frame): they take the felt's contrast colour.
                 string sign=i<factors.Count-1?"×":"=";
-                float signSize=UiKit.ReadableSize114(24, sign=="×"?21:40);
+                float signSize=UiKit.ReadableSize114(24, sign=="×"?21:46);
                 var separator=NoWrap11(UiKit.Text(row,"FormulaSep11_"+i,sign,x,0,sep,l.chips.height,signSize,lit?OnFelt11:Color.Lerp(OnFelt11,UiKit.Felt,.45f),TextAlignmentOptions.Center));
                 separator.characterHorizontalScale=Mathf.Min(1,sep/Mathf.Max(1,PreferredWidth11(sign,signSize)));
                 x+=sep;

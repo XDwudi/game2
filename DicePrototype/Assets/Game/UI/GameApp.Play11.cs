@@ -378,7 +378,7 @@ namespace DiceCraft
                 return;
             }
             // Four lines, each as tall as its line at the current text size, so 150 % still fits the card (AX-03).
-            float lineSize=Body11(20),goalSize=42,ty=14+headerH+1;
+            float lineSize=UiKit.ReadableSize114(Body11(20),17),goalSize=42,ty=14+headerH+1;
             NoWrap11(UiKit.Text(card,"StageGoalLabel11","目标分数",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,PaperMuted071)));ty+=Line11(lineSize);
             var goal=NoWrap11(UiKit.Text(card,"StageGoal11",CompactScore(s.stage.target),14,ty,inner,Line11(goalSize),goalSize,LabelOn11(card,PressureActive11?UiKit.Pressure:UiKit.Ink)));
             goal.fontStyle=FontStyles.Bold;UiKit.Role(goal,TextRole.BigNumber);UiKit.FitNumberInk21(goal);ty+=Line11(goalSize);
