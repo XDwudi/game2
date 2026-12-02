@@ -287,22 +287,51 @@ namespace DiceCraft.Tests
             var die=DiceFactory.CreateStandard(app.Config,114008);die.faces[0].isGold=true;
             app.table.ShowPreview(die,new Vector2(960,540),Quaternion.identity,1);
             var pose=app.table.GetFaceOrientation("$die-preview");
+            CheckDrawnBody114(pose, app.ThemeId11);
+            var flags = new MaterialPropertyBlock();
+            pose.Find("Body").GetComponent<MeshRenderer>().GetPropertyBlock(flags);
+            Assert.That(flags.GetFloatArray("_FaceFlags114")[0], Is.EqualTo(4), "A real gold face is visible to the probe");
             using(var gpu=new FaceProbe114(pose))
             {
-                bool prior=app.table.ReducedMotion;
+                bool priorReduced=app.table.ReducedMotion, priorUi=UiKit.ReducedMotion, priorPaused=app.table.Paused;
+                bool priorStartup=GameApp.SuppressStartupDisplay, priorCapture=GameApp.CleanCapture11;
                 try
                 {
+                    Assert.That(Time.captureFramerate, Is.Zero, "Recorded frames would independently suppress the live phase");
+                    GameApp.SuppressStartupDisplay=false;
+                    GameApp.CleanCapture11=false;
+                    UiKit.ReducedMotion=false;
+                    app.table.ReducedMotion=false;
+                    app.table.Paused=false;
+                    double deadline=Time.realtimeSinceStartupAsDouble+7;
+                    do { yield return null; }
+                    while (Shader.GetGlobalFloat("_GoldPhase114")<0 && Time.realtimeSinceStartupAsDouble<deadline);
+                    Assert.That(Shader.GetGlobalFloat("_GoldPhase114"), Is.InRange(0f,1f), "The unsuppressed gold clock must actually run");
+                    Color32[] still = null;
                     foreach(bool reduced in new[]{true,false})
                     {
                         app.table.ReducedMotion=reduced;
+                        UiKit.ReducedMotion=reduced;
+                        GameApp.CleanCapture11=!reduced;
                         yield return null;
                         Assert.That(Shader.GetGlobalFloat("_GoldPhase114"),Is.EqualTo(-1));
                         var first=gpu.Capture(UiKit.Felt);
+                        Assert.That(first.Any(pixel => ByteGap114(pixel, first[0]) > 8), Is.True, "The capture contains a rendered die");
                         yield return new WaitForSecondsRealtime(.12f);
                         CollectionAssert.AreEqual(first,gpu.Capture(UiKit.Felt));
+                        if (still != null) CollectionAssert.AreEqual(still, first, "Both freeze paths draw the same gold face");
+                        still=first;
+                        TestContext.WriteLine("theme=" + app.ThemeId11 + " reduced=" + reduced + " cleanCapture=" + GameApp.CleanCapture11 + " identical pixels=" + first.Length);
                     }
                 }
-                finally { app.table.ReducedMotion=prior; }
+                finally
+                {
+                    app.table.ReducedMotion=priorReduced;
+                    app.table.Paused=priorPaused;
+                    UiKit.ReducedMotion=priorUi;
+                    GameApp.CleanCapture11=priorCapture;
+                    GameApp.SuppressStartupDisplay=priorStartup;
+                }
             }
         }
     }

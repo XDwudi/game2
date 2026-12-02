@@ -65,10 +65,11 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V114_MENU01_DefaultRealDiceStayInsideTrayClearOfAllFourCards()
         {
-            app.ApplyTheme11(ReviewTheme114);
+            string theme = geometryTheme114 ?? ReviewTheme114;
+            app.ApplyTheme11(theme);
             var floors=Resources.Load<TextAsset>("MenuArt17/floor");
             Assert.That(floors,Is.Not.Null);
-            var floor=JsonUtility.FromJson<FloorList114>(floors.text).trays.Single(t=>t.theme==ReviewTheme114).corners;
+            var floor=JsonUtility.FromJson<FloorList114>(floors.text).trays.Single(t=>t.theme==theme).corners;
             Assert.That(floor,Has.Length.EqualTo(4));
             Vector2 Design(Vector2 screen)
             {
@@ -84,6 +85,15 @@ namespace DiceCraft.Tests
                 yield return Art073Settle(.65f);
                 yield return DiceShot114(saved?"menu-saved":"menu-empty");
                 Canvas.ForceUpdateCanvases();
+                var felt = GameObject.Find("Art07Felt").GetComponent<Renderer>();
+                var properties = new MaterialPropertyBlock();
+                felt.GetPropertyBlock(properties);
+                var tray = Resources.Load<Texture2D>("MenuArt17/" + theme);
+                Assert.That(tray, Is.Not.Null, theme);
+                Assert.That(felt.enabled && felt.gameObject.activeInHierarchy, Is.True);
+                Assert.That(properties.GetFloat("_ShowMenuTray17"), Is.EqualTo(1));
+                Assert.That(properties.GetTexture("_MenuTray17"), Is.SameAs(tray), "Displayed tray and floor must belong to the same theme");
+                TestContext.WriteLine("theme=" + theme + " saved=" + saved + " tray=" + tray.name + " " + tray.width + "x" + tray.height);
                 var backs = new[] { 0, 3 }.Select(i =>
                     FindActive<RectTransform>("MenuCardBack"+i).Find("PrintedCardBack").GetComponent<UnityEngine.UI.Image>()).ToArray();
                 Assert.That(backs.All(b => b.depth >= 0 && !b.canvasRenderer.cull), Is.True, "Both printed card backs are drawn.");
@@ -128,7 +138,9 @@ namespace DiceCraft.Tests
                         rim=Mathf.Min(rim,Cross114(a,b,p)/Vector2.Distance(a,b));
                     }
                     Assert.That(rim,Is.GreaterThanOrEqualTo(12f),"Actual mesh hull of menu die "+i+" inside annotated floor.");
-                    foreach(var card in cards)Assert.That(Gap114(hull,card),Is.GreaterThanOrEqualTo(12f),"Clear card-to-die gap, die "+i);
+                    var gaps = cards.Select(card => Gap114(hull,card)).ToArray();
+                    TestContext.WriteLine("Die " + i + " floor clearance " + rim + ", card clearances " + string.Join(", ", gaps));
+                    foreach(var gap in gaps)Assert.That(gap,Is.GreaterThanOrEqualTo(12f),"Clear card-to-die gap, die "+i);
                 }
             }
         }

@@ -29,6 +29,7 @@ namespace DiceCraft.Tests
         private Vector3[] DieWorldVertices114(Transform pose)
         {
             Assert.That(pose, Is.Not.Null);
+            if (geometryTheme114 != null) CheckDrawnBody114(pose, geometryTheme114);
             var vertices = pose.GetComponentsInChildren<MeshFilter>(false)
                 .Where(f => f.name != "InkContour" && f.sharedMesh != null && f.GetComponent<MeshRenderer>().enabled)
                 .SelectMany(f => Geometry114(f.sharedMesh).Select(v => f.transform.TransformPoint(v))).ToArray();
@@ -42,14 +43,13 @@ namespace DiceCraft.Tests
             Assert.That(low, Is.GreaterThanOrEqualTo(app.table.FeltHeight114 - .001f), pose.parent.parent.name);
         }
 
-        private static IEnumerator DiceShot114(string name)
+        private IEnumerator DiceShot114(string name)
         {
             yield return new WaitForEndOfFrame();
             var image=ScreenCapture.CaptureScreenshotAsTexture();
             try
             {
-                string dir=Path.GetFullPath(Path.Combine(Application.dataPath,ReviewFolder114("../../artifacts/cache/v114/dice"),
-                    Screen.width+"x"+Screen.height));
+                string dir=DiceWindowFolder114();
                 Directory.CreateDirectory(dir);
                 File.WriteAllBytes(Path.Combine(dir,name+".png"),image.EncodeToPNG());
             }
@@ -167,6 +167,7 @@ namespace DiceCraft.Tests
                         }
                     }
                 }
+                TestContext.WriteLine("Contact shadow: " + dark + "/" + near + " samples darkened by at least 8% within " + range + " screen pixels.");
                 Assert.That(near,Is.GreaterThan(0));
                 Assert.That(dark,Is.GreaterThan(0),"Measured at least 8% darkness within four design pixels of the die.");
             }

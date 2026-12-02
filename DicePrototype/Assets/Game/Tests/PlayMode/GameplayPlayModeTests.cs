@@ -35,6 +35,7 @@ namespace DiceCraft.Tests
         [UnitySetUp]
         public IEnumerator Setup()
         {
+            geometryTheme114 = null;
             saveDirectory = Path.Combine(Application.temporaryCachePath, "DiceCraftTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(saveDirectory);
             GameApp.SaveDirectoryOverride = saveDirectory; GameApp.SuppressStartupDisplay=true;
@@ -393,7 +394,8 @@ namespace DiceCraft.Tests
             double startupDeadline=Time.realtimeSinceStartupAsDouble+30;
             while(!app.StartupReady07&&Time.realtimeSinceStartupAsDouble<startupDeadline)yield return null;
             Assert.That(app.StartupReady07,Is.True,"Bootstrap storage initialization did not finish within30s.");
-            if (ReviewTheme114 != GameTheme.DefaultId) Assert.That(app.ThemeId11,Is.EqualTo(ReviewTheme114));
+            if (geometryTheme114 != null || ReviewTheme114 != GameTheme.DefaultId)
+                Assert.That(app.ThemeId11, Is.EqualTo(geometryTheme114 ?? ReviewTheme114), "Theme after Bootstrap reload");
             Canvas.ForceUpdateCanvases();
         }
         private void StartRun(string seed)

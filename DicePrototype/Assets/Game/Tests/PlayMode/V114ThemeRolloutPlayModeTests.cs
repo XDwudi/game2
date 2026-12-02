@@ -13,6 +13,67 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         private static readonly string[] MaterialThemes114 = { "default", "swiss", "sancai", "comic", "deco", "glass" };
+        private string geometryTheme114;
+
+        private IEnumerator InGeometryTheme114(string theme, IEnumerator measurement)
+        {
+            geometryTheme114 = theme;
+            PlayerPrefs.SetString(ThemeRegistry.PreferenceKey, theme);
+            SelectMaterialTheme114(theme);
+            yield return Art073Settle(.2f);
+            CheckDrawnBody114(app.table.GetFaceOrientation("$menu0"), theme);
+            yield return measurement;
+            Assert.That(app.ThemeId11, Is.EqualTo(theme), "Theme at the end of the measured player journey");
+        }
+
+        private void CheckDrawnBody114(Transform pose, string theme)
+        {
+            Assert.That(pose, Is.Not.Null);
+            var body = pose.Find("Body").GetComponent<MeshRenderer>();
+            Assert.That(body.enabled && body.gameObject.activeInHierarchy, Is.True, pose.name);
+            Assert.That(body.sharedMaterial.shader.name, Is.EqualTo("DiceCraft/Art114/Body"));
+            var properties = new MaterialPropertyBlock();
+            body.GetPropertyBlock(properties);
+            if (theme == GameTheme.DefaultId)
+                Assert.That(properties.HasColor("_BaseColor"), Is.False, "Bound default colour");
+            else
+            {
+                var profile = ThemeRegistry.Find(theme).Dice;
+                Assert.That(properties.GetFloat("_DotPitch114"), Is.EqualTo(profile.dotPitch), theme);
+                if (body.sharedMaterial == app.table.printedAppearance114.ceramic)
+                {
+                    Assert.That(ThemePalette.TryHex(profile.body, out var tint), Is.True);
+                    Assert.That(Vector4.Distance(properties.GetColor("_BaseColor"), tint), Is.LessThan(.003f), theme);
+                }
+            }
+        }
+
+        private string DiceWindowFolder114()
+        {
+            string window = Screen.width + "x" + Screen.height;
+            if (geometryTheme114 == null)
+                return Path.GetFullPath(Path.Combine(Application.dataPath, ReviewFolder114("../../artifacts/cache/v114/dice"), window));
+            string root = Environment.GetEnvironmentVariable("V114_GEOMETRY_EVIDENCE");
+            if (string.IsNullOrEmpty(root))
+                root = Path.Combine(Application.dataPath, "../../artifacts/cache/v114/theme-rollout/geometry");
+            string method = TestContext.CurrentContext.Test.MethodName.Replace("PLAY_V114_THEMEGEOM_", "");
+            return Path.Combine(Path.GetFullPath(root), ReviewHead114(), geometryTheme114, window, ThemeRun114, method);
+        }
+
+        [UnityTest] public IEnumerator PLAY_V114_THEMEGEOM_M01_TrayAndCards([ValueSource(nameof(MaterialThemes114))] string theme)
+            => InGeometryTheme114(theme, PLAY_V114_MENU01_DefaultRealDiceStayInsideTrayClearOfAllFourCards());
+        [UnityTest] public IEnumerator PLAY_V114_THEMEGEOM_D01_LandingAndRotation([ValueSource(nameof(MaterialThemes114))] string theme)
+            => InGeometryTheme114(theme, PLAY_V114_DICE01_VisibleMeshAboveFeltAndRotatingPreviewKeepsItsCentre());
+        [UnityTest] public IEnumerator PLAY_V114_THEMEGEOM_D01_NewRunAndUpgrade([ValueSource(nameof(MaterialThemes114))] string theme)
+            => InGeometryTheme114(theme, PLAY_V114_DICE01_RealNewRunAndCommittedUpgradeMeshStayInTheirFrames());
+        [UnityTest] public IEnumerator PLAY_V114_THEMEGEOM_D02_LockedDie([ValueSource(nameof(MaterialThemes114))] string theme)
+            => InGeometryTheme114(theme, PLAY_V114_DICE02_LockedProjectionClearsTrayAndBadgeColumn());
+        [UnityTest] public IEnumerator PLAY_V114_THEMEGEOM_D02_PaintedUi([ValueSource(nameof(MaterialThemes114))] string theme)
+            => InGeometryTheme114(theme, PLAY_V114_DICE02_MultipleLockedDiceClearPaintedRingsCardsBadgesAndLips());
+        [UnityTest] public IEnumerator PLAY_V114_THEMEGEOM_D03_ContactShadow([ValueSource(nameof(MaterialThemes114))] string theme)
+            => InGeometryTheme114(theme, PLAY_V114_DICE03_ShadowTouchesTheProjectedFootprint());
+        [UnityTest] public IEnumerator PLAY_V114_THEMEGEOM_D08_StaticGold([ValueSource(nameof(MaterialThemes114))] string theme)
+            => InGeometryTheme114(theme, PLAY_V114_DICE08_GoldHighlightStopsForReducedMotionAndCaptures());
 
         private void SelectMaterialTheme114(string theme)
         {

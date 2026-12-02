@@ -210,7 +210,7 @@ namespace DiceCraft.Tests
                 // Labels attached to a die and its selection ring remain drawn in both images (§5 D02).
                 var graphics=roots.SelectMany(r=>r.GetComponentsInChildren<Graphic>(false)).Distinct().Where(Painted114).ToArray();
                 Assert.That(roots.All(r=>r.GetComponentsInChildren<Graphic>(false).Any(Painted114)),Is.True,"Every named UI group must be drawn");
-                string dir=Path.GetFullPath(Path.Combine(Application.dataPath,"../../artifacts/cache/v114/dice",Screen.width+"x"+Screen.height,"w1-locked"));
+                string dir=Path.Combine(DiceWindowFolder114(),"w1-locked");
                 Directory.CreateDirectory(dir);
                 yield return new WaitForEndOfFrame(); var on=FrameW1(dir,"on");
                 foreach(var g in graphics) { var cr=g.canvasRenderer; savedAlpha[cr]=cr.GetAlpha(); cr.SetAlpha(0); }
