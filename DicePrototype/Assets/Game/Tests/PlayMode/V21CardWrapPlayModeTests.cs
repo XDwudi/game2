@@ -96,9 +96,9 @@ namespace DiceCraft.Tests
                             }
                             if(step=="S1")
                             {
-                                string prompt=id=="U05"?"选一颗骰子，整颗变成玻璃骰":id=="O04"?"选一颗要删除的骰子":"选一颗骰子，再选要改的面";
+                                string prompt=id=="U05"?"选一颗骰子，整颗变成玻璃骰":id=="O04"?"选一颗要删除的骰子":"在我的骰子里选一颗";
                                 Line("FacePickShort14",id=="O04"?app.Config.Service(id).shortText:app.Config.Upgrade(id).shortText);
-                                Line("FacePickPrompt14",prompt+"（在下面的“我的骰子”里）");
+                                Line("FacePickPrompt14",prompt);
                             }
                             else
                             {

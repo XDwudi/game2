@@ -379,7 +379,7 @@ namespace DiceCraft.Tests
                     Assert.That(app.FacePickStep14,Is.EqualTo("S1"));Assert.That(HasActive("FacePickVeil14"),Is.True);Assert.That(HasActive("ShopTargetList"),Is.False,"No dice sheet in the shop.");
                     Assert.That(HasActive("DialogTitle"),Is.False,"The face pick is not a modal.");
                     foreach(var d in dice)Assert.That(Button("Target_"+d.dieId).interactable,Is.True,d.dieId);
-                    Assert.That(FindActive<TextMeshProUGUI>("FacePickPrompt14").text.Replace("\n",""),Does.StartWith("选一颗骰子，再选要改的面"));
+                    Assert.That(FindActive<TextMeshProUGUI>("FacePickPrompt14").text.Replace("\n",""),Is.EqualTo("在我的骰子里选一颗"));
                     W14AssertNoIds(theme+" S1");Unchanged("S1");
                     foreach(int percent in new[]{100}){RefreshLayout11();yield return null;yield return W14Shot("pick-S1-"+theme+"-text"+percent);W14CheckTexts(theme+"-S1-"+percent,failures,"FacePick14","OwnedStrip");W14ButtonsInside("FacePick14",theme+"-S1-"+percent,failures);}
                     RefreshLayout11();

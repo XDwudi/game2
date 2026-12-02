@@ -107,7 +107,7 @@ namespace DiceCraft.Tests
             from=FindActive<DiePointer>("Controller_"+first);Assert.That(from.dragStart,Is.Null);Assert.That(from.dragged,Is.Null);Assert.That(from.dragEnd,Is.Null);
             ExecuteEvents.Execute(from.gameObject,data,ExecuteEvents.beginDragHandler);ExecuteEvents.Execute(from.gameObject,data,ExecuteEvents.dragHandler);ExecuteEvents.Execute(from.gameObject,data,ExecuteEvents.endDragHandler);yield return null;yield return new WaitForSecondsRealtime(.14f);
             Assert.That(app.IsControllerDragging,Is.False);Assert.That(StateJson(),Is.EqualTo(frozen));CollectionAssert.AreEqual(frozenDisk,File.ReadAllBytes(app.SaveLocation));
-            yield return LegacyClick07("Controller_"+first);Assert.That(FindActive<TextMeshProUGUI>("HeldRule").text,Does.Contain("关卡中不能卖出或调整顺序"));
+            yield return LegacyClick07("Controller_"+first);Assert.That(FindActive<TextMeshProUGUI>("HeldRule").text,Is.EqualTo("卖卡请到商店，调序也可在选关页进行"));
             yield return LegacyClick07("CloseDialog");Assert.That(StateJson(),Is.EqualTo(frozen));
         }
 

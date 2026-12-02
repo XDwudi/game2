@@ -151,7 +151,7 @@ namespace DiceCraft.Tests
             Assert.That(fundText,Does.Contain(app.Config.Controller("C41").displayName+"卖价 +3（现价 "+app.Session.ControllerSalePriceIn(s,s.controllers.Single(c=>c.instanceId==mimic.instanceId))+"，卖出时才得到）").And.Contain(app.Config.Controller("C52").displayName+"卖价 +3（现价 "+app.Session.ControllerSalePriceIn(s,s.controllers.Single(c=>c.instanceId==fund.instanceId))+"，卖出时才得到）"));
             Assert.That(fundText,Does.Not.Contain(mimic.instanceId).And.Not.Contain(fund.instanceId));
             var expired=receipt.effects.Where(e=>e.kind=="TemporaryDieExpired").ToArray();Assert.That(expired.Length,Is.EqualTo(1));
-            Assert.That(InformationText07("TemporaryCleanup"),Is.EqualTo("本关的 "+expired.Length+" 颗临时骰已移除"));
+            Assert.That(InformationText07("TemporaryCleanup"),Is.EqualTo(expired.Length+" 颗临时骰已离场"));
             Assert.That(HasActive("SettlementNetCash"),Is.False,"The details replace the summary.");
             string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);yield return null;
             Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));

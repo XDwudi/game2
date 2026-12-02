@@ -103,7 +103,7 @@ namespace DiceCraft.Tests
                         for (int i = 0; i < 3; i++) Rect16(dialog.Find("CycleCard" + i) as RectTransform,
                             86 + 488 * i, 96, 472, percent == 150 ? 592 : 452);
                         Assert.That(HasActive("Risk"), Is.False, "The intelligence dialog is read-only.");
-                        Assert.That(FindActive<TextMeshProUGUI>("CycleHint").text, Does.Contain("每章的首领减益"));
+                        Assert.That(FindActive<TextMeshProUGUI>("CycleHint").text, Is.EqualTo("章初确定首领减益。可提前调构筑，或用破咒符、替罪羊解除"));
                         yield return StageFrame16(theme + "-" + percent + "-intel", output, report, failures, dialog);
                         Click("CloseCycle");
                     }

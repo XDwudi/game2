@@ -188,7 +188,7 @@ namespace DiceCraft.Tests
                             Assert.That(app.ThemeId11,Is.EqualTo(missing));
                             Assert.That(Shown(),Is.LessThan(.01f),"A style without a tray shows the real table and live foreground.");
                             Assert.That(Tray(),Is.SameAs(Texture2D.blackTexture),"No previous theme's tray remains bound.");
-                            AssertMenuForeground17(true);
+                            AssertMenuForeground17(true, hasMeasuredFloor: false);
                         }
                         finally {app.ApplyTheme11(theme);ThemeRegistry.UnregisterForTests(missing);}
                         yield return Art073Settle(.25f);
@@ -241,7 +241,7 @@ namespace DiceCraft.Tests
             return digest;
         }
 
-        private void AssertMenuForeground17(bool saved)
+        private void AssertMenuForeground17(bool saved, bool hasMeasuredFloor = true)
         {
             Assert.That(HasActive("ContinueRun"), Is.EqualTo(saved));
             Assert.That(FindActive<TextMeshProUGUI>("SavedSeed").text, Is.EqualTo(saved ? "第 1 关 · 0 金币" : "暂无存档 · 开始你的第一局"));
@@ -251,7 +251,7 @@ namespace DiceCraft.Tests
             for (int i = 0; i < 4; i++)
             {
                 var card = FindActive<RectTransform>("MenuCardBack" + i);
-                Assert.That(card.sizeDelta, Is.EqualTo(new Vector2(200, 256)));
+                Assert.That(card.sizeDelta, Is.EqualTo(hasMeasuredFloor ? new Vector2(200, 256) : new Vector2(218, 280)));
                 if (i == 0 || i == 3)
                 {
                     Assert.That(card.Find("PrintedCardBack").GetComponent<Image>().sprite.name, Is.EqualTo("ui_card_back"));

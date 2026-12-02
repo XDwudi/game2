@@ -92,7 +92,7 @@ namespace DiceCraft.Tests
             Assert.That(Button("ConfirmPurchase").interactable,Is.True);Assert.That(HasActive("AddFace14"),Is.True,"An upgrade that takes two faces offers the second.");
             string onePrice=W7bText("FacePickPrice14");
             // One legal and one illegal face: the pair is refused, the reason names the face, nothing is sent.
-            Click("AddFace14");Assert.That(app.FacePickStep14,Is.EqualTo("S2"));Assert.That(W7bText("FacePickPrompt14"),Does.StartWith("再选一个面"));
+            Click("AddFace14");Assert.That(app.FacePickStep14,Is.EqualTo("S2"));Assert.That(W7bText("FacePickPrompt14"),Is.EqualTo("再选 1 面，同价"));
             Click("Face_F03");Assert.That(app.FacePickStep14,Is.EqualTo("S3"));CollectionAssert.AreEqual(new[]{"F01","F03"},app.FacePickFaces14);
             Assert.That(Button("ConfirmPurchase").interactable,Is.False);
             Assert.That(W7bText("PurchaseUnavailable"),Does.Contain("已经镀金"));
