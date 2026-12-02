@@ -69,14 +69,18 @@ namespace DiceCraft
         }
         // Shop and inventory rules use the authored short text once, followed by any extra rule.
         // Upgrade levels, gold offers and other synthetic descriptions keep their original live values.
-        private string PlayerRules11(string id)
+        private string PlayerRules11(string id, bool hover = false)
         {
             if(string.IsNullOrEmpty(id))return "";
             string details;
             switch(id[0])
             {
                 case 'C': details=Config.Controller(id).details;break;
-                case 'I': details=Config.Consumable(id).details;break;
+                case 'I':
+                    details=Config.Consumable(id).details;
+                    if (hover && !string.IsNullOrEmpty(details))
+                        details=string.Join("；",details.Split('；').Take(3));
+                    break;
                 case 'O': details=Config.Service(id).details;break;
                 case 'U': details=Config.Upgrade(id).details;break;
                 case 'L': details=Config.Loot(id).details;break;
@@ -597,7 +601,7 @@ namespace DiceCraft
                 UiKit.CardSurface(b,true);((Image)b.targetGraphic).sprite=UiKit.Template("ui_card_item");
                 Icon(b.transform,item.contentId,6,5,size-12);
                 ItemUses111(b.transform,item,size,Mathf.Min(10,gap-1),6); // v1.1.1 (W7b): the key ring shows its 1 to 3 uses; W9b: off the icon, over the slot's corner (12 units to 查看骰子)
-                Art07AttachTooltip(b,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId),Art07ItemUnavailable(item)??"可使用 · 点击查看完整说明",()=>ShowOwned(item,false));
+                Art07AttachTooltip(b,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),Art07ItemUnavailable(item)??"可使用 · 点击查看完整说明",()=>ShowOwned(item,false));
                 if(Art07ItemUnavailable(item)!=null)
                 {
                     var mark=UiKit.Frame(b.transform,"UnavailableLock",size-26,0,26,28,UiKit.Background,UiKit.PanelLight);

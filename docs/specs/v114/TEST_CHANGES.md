@@ -61,3 +61,4 @@
 
 - `PLAY_V114_CARD02_All150FacesUseConfiguredValuesAndText` 从正式配置逐张生成桌面、货架与紧凑卡，核对全部 150 张卡的固定数值行和短句。`PLAY_V114_CARD03_All16CountersAgreeOnTableShopHoverAndResult` 以合法持有实例在对局、商店图块、浮窗及整局结果逐项对照，含 C141 两档衰减。原 C56 实际提交红骰和蓝骰的成长旅程继续保留。2026-12-02 的 720p 窗口专项 9/9 通过，未跳过；C02 用时 8.835400 秒，C03 用时 29.215590 秒。[原始 NUnit](../../../evidence/v114/unity/nunit-20261202-111302.xml)
 - `test_v114_full_copy.py` 比较正式配置和 150 份浮窗条目，检查 C05、C85、C120、C121、C123 的适用条件，以及规则字段差异和文案所处的 C# 方法。`test_v21_title_chars.py` 增加改造自选标题入口的取字回归；四套标题字体纳入“自”后，六项字体字表检查通过。严格 T02 同时核对签署的 CP1 原表和推广后的逐字源文件清单。[改动表](TEXT_CHANGES.md)
+- `PLAY_V114_TEXT03_ConsumableHoverShowsThreeRulesAndClickShowsTheInteraction` 以 I10 与 I13 分别检查货架、持有道具的实际悬浮和点击详情。悬浮只显示表中三条，点击才出现覆盖首当其冲或优先使用免费撤回的例外。Python 定点回归逐个核对全部道具在同一表里划定的分界。

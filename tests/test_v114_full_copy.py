@@ -32,6 +32,17 @@ class FullCardCopyTests(unittest.TestCase):
             self.assertLessEqual(len(copy["tips"]),3)
             self.assertTrue(all(0 < len(s) <= 28 for s in copy["tips"]+copy["more"]))
 
+    def test_first_three_item_detail_entries_are_the_signed_hover_rows(self):
+        rows = {r[0].split()[0]:r for r in build.table_rows(self.editorial)
+                if len(r)==5 and r[0].startswith("I") and r[0].split()[0][1:].isdigit()}
+        for definition in self.cfg["consumables"]:
+            if not definition["details"]:
+                continue
+            row = rows[definition["id"]]
+            lines = definition["details"].split("；")
+            self.assertEqual(lines[:3],row[2].split("<br>"),definition["id"])
+            self.assertEqual(lines[3:],[] if row[3] == "—" else row[3].split("<br>"),definition["id"])
+
     def test_approved_conditions_keep_the_rule_qualifications(self):
         self.assertEqual(self.cards["C05"]["effect"],"每手1次：投掷次数用完且只剩1～2颗没锁，投掷次数+3")
         self.assertEqual(self.cards["C85"]["effect"],"同一点数至少3颗，牌型倍率+4。四条、豹子也算")

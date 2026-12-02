@@ -106,6 +106,43 @@ namespace DiceCraft.Tests
             Assert.That(app.LastTransactionSummary07, Is.EqualTo("已购买 道具增加（−2 金币）"));
         }
 
+        [UnityTest] public IEnumerator PLAY_V114_TEXT03_ConsumableHoverShowsThreeRulesAndClickShowsTheInteraction()
+        {
+            var fixture = ShopBoundaryFixture();
+            fixture.shop.offers.Clear();
+            fixture.inventory.Clear();
+            var cases = new[] {
+                (id:"I10", name:"蓝色浪潮", rules:WaveRules24, extra:"覆盖首当其冲的改色"),
+                (id:"I13", name:"钥匙串", rules:"撤回保留朝上的面，不消耗投掷次数；还有投掷次数就能重掷；剩余次数可跨手、跨关，用完才腾出道具栏", extra:"优先使用回心转意每手 1 次的免费撤回")
+            };
+            foreach (var item in cases)
+            {
+                AddBoundaryOffer(fixture,item.id,"consumable",item.id);
+                string instance = BoundaryItem(fixture,item.id);
+                if (item.id == "I13") fixture.inventory.Single(i => i.instanceId == instance).usesRemaining = 3;
+            }
+            yield return W14Load(fixture);
+            foreach (var item in cases)
+            {
+                var definition = app.Config.Consumable(item.id);
+                string complete = definition.shortText + item.rules + "；" + item.extra;
+                yield return PageToOffer14(item.id);
+                var row = FindActive<RectTransform>("Product_" + item.id);
+                yield return CheckOfferTip24(row.Find("Inspect"),item.name,definition.shortText,item.rules,retired:item.extra);
+                yield return OpenBoundaryOffer(item.id);
+                yield return Art073Settle(.2f);
+                CheckContent24(FindActive<RectTransform>("Dialog"),"OfferDetail/Viewport/Content/SkillBody",complete);
+                Click("CloseDialog");
+                string instance = fixture.inventory.Single(i => i.contentId == item.id).instanceId;
+                var held = Button("ShopItem_" + instance);
+                yield return CheckOfferTip24(held.transform,item.name,definition.shortText,item.rules,retired:item.extra);
+                yield return LegacyVisibleClick07(held);
+                yield return Art073Settle(.2f);
+                CheckContent24(FindActive<RectTransform>("Dialog"),"ItemDetail/Viewport/Content/SkillBody",complete);
+                Click("CloseDialog");
+            }
+        }
+
         [UnityTest] public IEnumerator PLAY_V24_TX06_HandUpgradePreservesPriceLevelsAndActualMultiplier()
         {
             var fixture = ShopBoundaryFixture();
@@ -260,7 +297,8 @@ namespace DiceCraft.Tests
             {
                 CheckContent24(tip, "Name", title);
                 // The two dedicated tip fields also carry enchantment, sale or availability state.
-                string state = RenderedContent24(tip, "State");
+                var stateText = tip.Find("State").GetComponent<TextMeshProUGUI>();
+                string state = string.IsNullOrWhiteSpace(stateText.text) ? "" : RenderedContent24(tip, "State");
                 string copy = RenderedContent24(tip, "Description") + state;
                 string required = PrintedContent24(brief + rules);
                 Assert.That(copy, Does.Contain(required), title);
