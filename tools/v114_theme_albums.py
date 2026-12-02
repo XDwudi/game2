@@ -1,9 +1,11 @@
 """Run the four production screenshot fixtures on two checkouts, five themes and two real GameViews."""
 import argparse
 from datetime import datetime, timezone
+from functools import lru_cache
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +13,14 @@ import sys
 import xml.etree.ElementTree as ET
 
 from PIL import Image
+
+try:
+    from .v114_window_font import FONT, preserve_window_font
+except ImportError:
+    try:
+        from v114_window_font import FONT, preserve_window_font
+    except ImportError:
+        from tools.v114_window_font import FONT, preserve_window_font
 
 ROOT = Path(__file__).resolve().parents[1]
 THEMES = ("swiss", "sancai", "comic", "deco", "glass")
@@ -82,6 +92,8 @@ def manifests(attempt, head, theme, size):
                     raise ValueError(f"GameView mismatch: {path} {image.size}")
         rows.append(dict(group=group, path=str(manifest.relative_to(attempt)), sha256=sha(manifest),
                          images=len(files), runtimeMvid=runtime, testsMvid=tests))
+        if info.get("runtimeHash") and info.get("testHash"):
+            rows[-1].update(runtimeMvidSha256=info["runtimeHash"], testsMvidSha256=info["testHash"])
     if sorted(r["group"] for r in rows) != ["cp1-dice", "interaction", "w4", "w5"]:
         raise ValueError(f"Expected four original manifests in {captures}; found {len(rows)}")
     if len({(r["runtimeMvid"], r["testsMvid"]) for r in rows}) != 1:
@@ -89,11 +101,75 @@ def manifests(attempt, head, theme, size):
     return rows
 
 
-def accepted(attempt, head, theme, size):
+@lru_cache(maxsize=256)
+def committed_bytes(checkout, head, path):
+    data = subprocess.check_output(["git", "-c", "safe.directory="+checkout.as_posix(), "-C", str(checkout),
+                                    "show", f"{head}:{path}"])
+    return hashlib.sha256(data).hexdigest()
+
+
+def validate_binding(attempt, receipt, rows, checkout=None):
+    xml = attempt / receipt["xml"]
+    binding = attempt / receipt["binding"]
+    if sha(binding) != receipt["bindingSha256"]:
+        raise ValueError("NUnit input binding changed")
+    data = json.loads(binding.read_text(encoding="utf-8-sig"))
+    if (Path(data["report"]["path"]).name != xml.name or data["report"]["sha256"] != sha(xml)
+        or data["report"]["sha256"] != receipt["xmlSha256"]):
+        raise ValueError("NUnit hash differs from its binding")
+    start, finish = data["started"], data["finished"]
+    files = {f["path"]: f["sha256"] for f in start["files"]}
+    assemblies = {a["name"]: (a["mvid"], a["dllSha256"]) for a in start["assemblies"]}
+    if (not files or len(files)!=len(start["files"]) or start["files"] != finish["files"]
+        or not assemblies or len(assemblies)!=len(start["assemblies"]) or start["assemblies"] != finish["assemblies"]):
+        raise ValueError("Source files or assemblies changed between window start and finish")
+    if any(not re.fullmatch("[0-9a-f]{64}", value) for value in files.values()):
+        raise ValueError("Invalid source hash")
+    for module, key in (("DiceCraft.Runtime","runtimeMvid"),("DiceCraft.PlayModeTests","testsMvid")):
+        mvid, digest = assemblies[module]
+        if any(r[key]!=mvid or r.get(key+"Sha256",digest)!=digest for r in rows):
+            raise ValueError("Album MVID or assembly bytes differ from the NUnit binding: "+module)
+    font_path = attempt / "font.json"
+    if sha(font_path) != receipt["fontSha256"]:
+        raise ValueError("Dynamic font receipt changed")
+    font = json.loads(font_path.read_text(encoding="utf-8"))
+    if font["before"]!=files[FONT.as_posix()]:
+        raise ValueError("Initial font differs from the bound font")
+    if font["restored"]:
+        backup=attempt/Path(font["backup"]).name
+        if font["editorExit"]==font["before"] or sha(backup)!=font["editorExit"]:
+            raise ValueError("Invalid preserved editor-exit atlas")
+    elif font["editorExit"]!=font["before"]:
+        raise ValueError("Font changed without restoration")
+    if checkout is not None:
+        paths = (FONT.as_posix(), "DicePrototype/Assets/Game/Data/P0Config.json",
+                 "DicePrototype/Assets/Game/Scenes/Bootstrap.unity",
+                 "DicePrototype/Assets/Game/Runtime/DiceTable.Appearance114.cs",
+                 "DicePrototype/Assets/Game/Runtime/Shaders/Dice114Body.shader",
+                 "DicePrototype/Assets/Game/Runtime/Shaders/Dice114Face.shader",
+                 "DicePrototype/Assets/Game/UI/Theme/GameTheme.cs",
+                 "DicePrototype/Assets/Game/UI/GameApp.Cards114.cs",
+                 "DicePrototype/Assets/Game/UI/GameApp.MenuTray17.cs",
+                 "DicePrototype/Assets/Game/Tests/PlayMode/V114ThemeRolloutPlayModeTests.cs",
+                 "DicePrototype/Assets/Game/Tests/PlayMode/V114Cp1PairPlayModeTests.cs",
+                 "DicePrototype/Assets/Game/Tests/PlayMode/V114DiceCapturePlayModeTests.cs",
+                 "DicePrototype/Assets/Game/Tests/PlayMode/V114InteractionCapturePlayModeTests.cs",
+                 "DicePrototype/Assets/Resources/Themes/"+receipt["theme"]+"/theme.json",
+                 "DicePrototype/Assets/Resources/MenuArt17/"+receipt["theme"]+".png")
+        for path in paths:
+            if committed_bytes(checkout,receipt["head"],path)!=files[path]:
+                raise ValueError("Bound source differs from the requested commit: "+path)
+
+
+def accepted(attempt, head, theme, size, checkout=None):
     try:
         result = json.loads((attempt / "receipt.json").read_text(encoding="utf-8"))
         xml = attempt / result["xml"]
-        return (result["head"],result["theme"],result["size"]) == (head,theme,size) and nunit(xml) and sha(xml) == result["xmlSha256"] and manifests(attempt, head, theme, size) == result["manifests"]
+        if (result["head"],result["theme"],result["size"]) != (head,theme,size) or not nunit(xml):
+            return False
+        rows = manifests(attempt, head, theme, size)
+        validate_binding(attempt, result, rows, checkout)
+        return rows == result["manifests"]
     except (OSError, KeyError, ValueError, ET.ParseError):
         return False
 
@@ -123,7 +199,7 @@ def main():
                 print(stage, head[:12], theme, size, runs, flush=True)
                 if args.dry_run:
                     continue
-                if any(accepted(p, head, theme, size) for p in runs.glob("*/") if p.is_dir()):
+                if any(accepted(p, head, theme, size, checkout) for p in runs.glob("*/") if p.is_dir()):
                     print("  verified existing receipt", flush=True)
                     continue
                 attempt = runs / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -132,6 +208,7 @@ def main():
                 previous = set(results.glob("nunit-*.xml"))
                 env = dict(os.environ, V114_REVIEW_THEME=theme, V114_REVIEW_SOURCE=head, V114_THEME_EVIDENCE=str(attempt/"images"))
                 env.pop("V114_CP1_PHASE", None)
+                initial_font = (checkout / FONT).read_bytes()
                 process = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                     str(ROOT / "tools/unity_windowed_tests.ps1"), "-Unity", args.unity, "-Project", str(checkout/"DicePrototype"),
                     "-GameView", size, "-Filter", ",".join(CASES), "-Log", str(attempt/"editor.log")], env=env)
@@ -139,14 +216,27 @@ def main():
                 for src in produced:
                     for receipt in src.parent.glob(src.stem + ".*"):
                         shutil.copy2(receipt, attempt/receipt.name)
-                if process.returncode or len(produced) != 1 or not nunit(produced[0]):
+                bound = None
+                if len(produced)==1 and produced[0].with_suffix(".binding.json").is_file():
+                    bound = dict(xml=produced[0].relative_to(checkout).as_posix(),
+                                 binding=produced[0].with_suffix(".binding.json").relative_to(checkout).as_posix())
+                font = preserve_window_font(checkout, initial_font, bound, attempt)
+                if "backup" in font:
+                    font["backup"] = Path(font["backup"]).name
+                font_path=attempt/"font.json"
+                font_path.write_text(json.dumps(font,indent=2)+"\n",encoding="utf-8")
+                if process.returncode or bound is None or not nunit(produced[0]):
                     raise ValueError(f"Capture failed; retained evidence in {attempt}")
                 xml = attempt / produced[0].name
                 evidence = manifests(attempt, head, theme, size)
                 if git(checkout, "rev-parse", "HEAD") != head:
                     raise ValueError("Checkout changed during capture")
-                receipt = dict(stage=stage, head=head, theme=theme, size=size, xml=xml.name, xmlSha256=sha(xml),
+                if git(checkout,"status","--porcelain","--untracked-files=no","--","DicePrototype"):
+                    raise ValueError("Tracked project input changed at editor exit")
+                receipt = dict(binding=xml.with_suffix(".binding.json").name,
+                               bindingSha256=sha(xml.with_suffix(".binding.json")),fontSha256=sha(font_path),stage=stage, head=head, theme=theme, size=size, xml=xml.name, xmlSha256=sha(xml),
                                checkout=str(checkout), manifests=evidence)
+                validate_binding(attempt, receipt, evidence, checkout)
                 (attempt / "receipt.json").write_text(json.dumps(receipt, indent=2)+"\n", encoding="utf-8")
     return 0
 
