@@ -23,10 +23,11 @@ Shader "DiceCraft/Art114/Contour"
                 float4 clip=TransformObjectToHClip(p.xyz);
                 float3 worldNormal=TransformObjectToWorldNormal(n);
                 float3 viewNormal=mul((float3x3)UNITY_MATRIX_V,worldNormal);
-                // Normalize in physical pixels so the viewport aspect does not rotate the extrusion.
-                float2 pixelNormal=mul((float2x2)UNITY_MATRIX_P,viewNormal.xy)*_ScreenParams.xy;
-                pixelNormal/=max(length(pixelNormal),.0001);
-                clip.xy+=pixelNormal*(_PixelWidth*max(.4,_DiceScale114)*2/_ScreenParams.xy)*clip.w;
+                // Express the normal in the reference canvas before drawing its stroke in physical pixels.
+                // This preserves the 1920x1080 ink shape when a taller or wider window reveals more table.
+                float2 designNormal=mul((float2x2)UNITY_MATRIX_P,viewNormal.xy)*(_ScreenParams.xy/float2(1920,1080));
+                designNormal/=max(length(designNormal),.0001);
+                clip.xy+=designNormal*(_PixelWidth*max(.4,_DiceScale114)*2/_ScreenParams.xy)*clip.w;
                 return clip;
             }
             half4 frag(float4 pos:SV_POSITION):SV_Target
