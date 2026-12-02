@@ -42,6 +42,7 @@ class TitleFontInputsTests(unittest.TestCase):
                      *card.get("tips", []), *card.get("more", [])]
             self.assertLessEqual(set("".join(texts)), set(self.bold), card["id"])
         self.assertLessEqual(set("撤回 · 免费钥匙串剩0123456789"), set(self.title))
+        self.assertLessEqual(set("自选改造 · 本店还剩次"), set(self.title))
 
     def test_sample_only_glyphs_and_future_controller_fields_keep_their_roles(self):
         with tempfile.TemporaryDirectory() as directory:

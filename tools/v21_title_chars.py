@@ -35,7 +35,7 @@ TITLE_FRAGMENTS = """
 """
 FALLBACK_SYMBOLS = "²·‹›←↑→↓≈≤≥◆◇●✓×−…"
 ROLE_CALL = re.compile(
-    r'(?:PrimaryButton11|Section14|Art07Modal\(|OpenModal\(|OpenDiceSheet07\(|TextRole\.|"DialogTitle"|"ShopTitle"|'
+    r'(?:PrimaryButton11|Section14|PickerPaper114\(|Art07Modal\(|OpenModal\(|OpenDiceSheet07\(|TextRole\.|"DialogTitle"|"ShopTitle"|'
     r'"StageLabel11"|"StageGoal11"|"StageCardTitle11"|"BossModifierName"|"EndTitle"|"Cleared")'
 )
 
