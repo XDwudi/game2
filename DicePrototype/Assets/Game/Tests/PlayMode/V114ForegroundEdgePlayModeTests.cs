@@ -19,6 +19,8 @@ namespace DiceCraft.Tests
             public int[] on, off, restored;
             public int lightening15To85 = -1, darkening15To85 = -1;
             public int outer10To90 = -1, inner10To90 = -1;
+            public int outerObserved10To90 = -1, innerObserved10To90 = -1;
+            public float outerContrast, innerContrast, outerOwnedContrast, innerOwnedContrast;
         }
 
         [Serializable] private sealed class ForegroundTarget114
@@ -90,16 +92,23 @@ namespace DiceCraft.Tests
                     float baseL = ForegroundLuma114(strip.on[start + a]);
                     float delta = ForegroundLuma114(strip.on[start + b]) - baseL;
                     float hiddenDelta = ForegroundLuma114(strip.off[start + b]) - ForegroundLuma114(strip.off[start + a]);
-                    if (Mathf.Abs(delta) < 45 || Mathf.Sign(delta) * (delta - hiddenDelta) < 10)
-                    {
-                        page.issues.Add(name + " insufficient visible or target-owned contrast at x=" + (strip.x + a));
-                        return -1;
-                    }
                     int n = 0;
-                    for (int i = a + step; i != b; i += step)
+                    for (int i = a + step; i != b && delta != 0f; i += step)
                     {
                         float t = (ForegroundLuma114(strip.on[start + i]) - baseL) / delta;
                         if (t > .1f && t < .9f) n++;
+                    }
+                    float owned = Mathf.Sign(delta) * (delta - hiddenDelta);
+                    if (row == 1)
+                    {
+                        int observed = Mathf.Abs(delta) > 0 ? n : -1;
+                        if (a < left) { strip.outerObserved10To90 = observed; strip.outerContrast = Mathf.Abs(delta); strip.outerOwnedContrast = owned; }
+                        else { strip.innerObserved10To90 = observed; strip.innerContrast = Mathf.Abs(delta); strip.innerOwnedContrast = owned; }
+                    }
+                    if (Mathf.Abs(delta) < 45 || owned < 10)
+                    {
+                        page.issues.Add(name + " insufficient visible or target-owned contrast at x=" + (strip.x + a));
+                        return -1;
                     }
                     if (n > 2) page.issues.Add(name + " physical transition " + n + " px at x=" + (strip.x + a));
                     return n;
@@ -131,10 +140,20 @@ namespace DiceCraft.Tests
                 File.WriteAllBytes(Path.Combine(dir, page + ".png"), bytes);
                 foreach (string path in paths)
                 {
-                    var node = app.canvas.transform.Find(path);
-                    var image = node == null ? null : node.GetComponent<Image>();
-                    if (image == null || !Painted114(image))
-                    { report.issues.Add(path + " actual foreground missing or not painted"); continue; }
+                    // Both Box:Dialog and Rect:Dialog can remain in this parent pool.
+                    // Match the complete scene path and the actual active, painted Image before hiding anything.
+                    string fullPath = ScenePath114(app.canvas.transform) + "/" + path;
+                    var matches = app.canvas.GetComponentsInChildren<Image>(true)
+                        .Where(candidate => ScenePath114(candidate.transform) == fullPath).ToArray();
+                    var active = matches.Where(Painted114).ToArray();
+                    if (active.Length != 1)
+                    {
+                        report.issues.Add(fullPath + " expected one active painted renderer; found " + active.Length +
+                            " among " + matches.Length + " matching pooled images");
+                        continue;
+                    }
+                    var image = active[0];
+                    var node = image.transform;
                     Rect r = V06ScreenRect(image.rectTransform);
                     var sprite = image.overrideSprite ?? image.sprite;
                     bool frame = path.EndsWith("/Frame/Left", StringComparison.Ordinal);
