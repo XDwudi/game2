@@ -10,7 +10,7 @@
     {
       "rule": "dev-engine-label",
       "file": "DicePrototype/Assets/Game/UI/GameApp.Art071Screens.cs",
-      "location": "87:89",
+      "location": "89:89",
       "text": "\n调试对局 · 种子 ",
       "reason": "UI_REWRITES §2.15。菜单仅在独立调试存档显示种子，练习由 IsPracticeRun11 分支显示“练习模式”。"
     },
@@ -24,7 +24,7 @@
     {
       "rule": "dev-engine-label",
       "file": "DicePrototype/Assets/Game/UI/GameApp.Art07Settings.cs",
-      "location": "189:45",
+      "location": "191:45",
       "text": "调试口令",
       "reason": "UI_REWRITES §2.13、§2.15。DrawDebugAccess07 仅在 DebugAccessVisible11 为真时绘制，默认设置不显示开发者入口。"
     },
