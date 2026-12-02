@@ -376,6 +376,12 @@ namespace DiceCraft.Tests
                 ExecuteEvents.Execute(targetAfter, pointer, ExecuteEvents.pointerClickHandler);
             Canvas.ForceUpdateCanvases();
             Assert.That(clicks, Is.EqualTo(1));
+            var entry = FindActive<RectTransform>("Dialog").GetComponent<Art07PanelMotion>();
+            Assert.That(entry, Is.Not.Null);
+            float deadline = Time.realtimeSinceStartup + 2f;
+            while (entry.IsPlaying && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(entry.IsPlaying, Is.False, "The opened card sheet must finish its entry animation.");
+            yield return new WaitForEndOfFrame();
             var identity=DetailIdentityGlyphs114(item);
             Assert.That(identity.errors,Is.Empty,string.Join("\n",identity.errors));
             AssertInteractionCheckpoint07(before, disk, sequence);

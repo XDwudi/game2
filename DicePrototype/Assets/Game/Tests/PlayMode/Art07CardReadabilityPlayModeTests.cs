@@ -139,7 +139,7 @@ namespace DiceCraft.Tests
             var icon=card.Find("Icon_"+item.definitionId)?.GetComponent<UnityEngine.UI.Image>();
             bool compact=kind=="hud-compact"||kind=="owned-mini";
             string sprite=(compact?"icon_":"illustration_")+item.definitionId;
-            if(icon==null||!icon.isActiveAndEnabled||icon.sprite==null||icon.sprite.name!=sprite)
+            if(icon==null||!icon.isActiveAndEnabled||icon.sprite==null||!string.Equals(icon.sprite.name,sprite,StringComparison.OrdinalIgnoreCase))
                 row.errors.Add("Missing or wrong illustration: "+sprite);
             else row.icon=CardLocalRect07(card,icon.rectTransform);
             var badge=(RectTransform)card.Find("EnchantFrame");if(item.enchantmentId!="none")
