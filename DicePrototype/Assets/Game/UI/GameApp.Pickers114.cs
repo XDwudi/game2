@@ -153,10 +153,13 @@ namespace DiceCraft
             }
             selected=selected??options.FirstOrDefault(o=>o.error==null)?.upgradeId??options[0].upgradeId;
             var grid=UiKit.Rect(paper,"CustomUpgradeList111",40,100,980,650);
+            // At the smallest GameViews the enlarged two-line body needs more paper below
+            // descenders. The fifth cell still ends at 646, inside the 650-unit grid.
+            float cellHeight=122+Mathf.Clamp(UiKit.ReadableSize114(19.5f)-19.5f,0,4);
             for(int i=0;i<options.Length;i++)
             {
                 var option=options[i];string id=option.upgradeId;
-                var tile=PickerCell114(grid,"CustomBuy"+id,new Rect(i%2*492,i/2*130,480,122),selected==id,()=>CustomPicker114(id));
+                var tile=PickerCell114(grid,"CustomBuy"+id,new Rect(i%2*492,i/2*130,480,cellHeight),selected==id,()=>CustomPicker114(id));
                 var art=UiKit.Box(tile,"Icon_"+id,12,12,91,91,Color.white).GetComponent<Image>();
                 art.sprite=CompactIcon13(id);art.preserveAspect=true;
                 var face=tile.Find("Face").GetComponent<Image>();
@@ -219,7 +222,9 @@ namespace DiceCraft
             var before=DieView073(panel,inModal?"Before114":"FacePickDie14",prefix+"-before",die,left,y,size,size,size/145,inModal,false,null,choose,null,facing);
             if(face!=null)before.TurnToFace(facing,true);
             Color ink=LabelOn11(panel.GetComponent<Image>(),UiKit.Ink);
-            UiKit.Text(panel,"ChangeArrow114","→",x+width*.5f-26,y+size*.5f-26,52,52,UiKit.ReadableSize114(32, 32),ink,TextAlignmentOptions.Center);
+            var arrow=PickerText114(panel,"ChangeArrow114","→",new Rect(x+width*.5f-26,y+size*.5f-26,52,52),
+                UiKit.ReadableSize114(32,32),ink);
+            arrow.alignment=TextAlignmentOptions.Center;
             if(offer.contentId=="O04")
                 UiKit.Text(panel,"Removed114","移除",right,y+size*.35f,size,size*.3f,21,ink,TextAlignmentOptions.Center);
             else
