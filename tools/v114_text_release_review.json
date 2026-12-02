@@ -1,5 +1,5 @@
 {
-  "source": "ea3817d9eb26f88b4fe2cb750c4de5fc3f9424f2",
+  "source": "fe042ee5c576dc7c1ef163fe9092452c26688a89",
   "files": {
     "DicePrototype/Assets/Game/Core/Rules/ConfigJsonContract.cs": "DTO 的公开字段组成严格 JSON 契约；此次仅更新注释说明 faceText、faceValue。",
     "DicePrototype/Assets/Game/Core/Rules/ConfigValidation.cs": "逐卡检查两字段非空、短句不超过 16 个 Unicode 码点。三个新增英文异常只用于配置验证。",
