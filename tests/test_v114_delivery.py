@@ -77,6 +77,40 @@ class Version114DeliveryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "CP1 image"):
                 verify()
 
+    def test_signed_resolution_findings_require_all_frozen_reports(self):
+        from tools.v114_resolution import THEMES
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def write(name, content):
+                file = root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(json.dumps(content), "utf-8")
+                return evidence.ref(root, file)
+            path = "artifacts/cache/v114/resolution/after/cp1-v3/report.json"
+            issue = path + " 的样例巡检仍有未处理项"
+            signed = dict(issues=[issue], resolution_runs={"sample": "cp1-v3"})
+            old = dict(status="FINDINGS", integrity=[], complete_matrix=True,
+                       findings=["1280x720/01-new-run/RES02 ink", "1600x900/02-stage-select/RES06 edge"])
+            follow = dict(sampleReport=write(path, old), sourceCommit="frozen")
+            reports = {t: write(t + ".json", dict(status="PASS", theme=t, complete_matrix=True,
+                       sampling_policy="freeze", integrity=[], findings=[], pending_content=[])) for t in THEMES}
+            matrix = write("matrices.json", dict(schema="v114-theme-matrices-1", reports=reports))
+            follow["matrix"] = matrix
+            gate = dict(sourceCommit="frozen", matrix=matrix, files=[matrix, *reports.values()])
+            evidence.verify_cp1_followup(root, signed, follow, gate)
+            for change in ({"issues": [issue, "missing screenshot"]}, {"issues": ["different"]}):
+                with self.assertRaises(ValueError):
+                    evidence.verify_cp1_followup(root, {**signed, **change}, follow, gate)
+            with self.assertRaises(ValueError):
+                evidence.verify_cp1_followup(root, signed, follow, {**gate, "files": [matrix]})
+            with self.assertRaises(ValueError):
+                evidence.verify_cp1_followup(root, signed, None, gate)
+            with self.assertRaises(ValueError):
+                evidence.verify_cp1_followup(root, signed, {**follow, "sourceCommit": "older"}, gate)
+            old["findings"].append("1280x720/03-play-ready/RES04 pointer missed")
+            with self.assertRaises(ValueError):
+                evidence.verify_cp1_followup(root, signed, {**follow, "sampleReport": write(path, old)}, gate)
+
     def test_host_manifest_cannot_reuse_prior_commit(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

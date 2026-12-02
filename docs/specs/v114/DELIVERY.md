@@ -41,6 +41,7 @@ CP1 用户决定留存原文。交付协调者可根据真实决定整理 `evide
 | --- | --- |
 | `version` | `p1.1.4` |
 | `cp1` | 用户决定产生后记录 `status`（通过时为 `approved`）、`authority`（`user`）、ISO 日期 `at`，以及 `decision`、`reviewPack`、`evidenceIndex` 三个文件引用 |
+| `cp1Followup` | 签署样例时保留了 954 条字高观测与 30 条墨线观测。冻结后保存原巡检的 `sampleReport` 引用、冻结 `sourceCommit` 与构建门禁中的六主题 `matrix` 引用。发布工具核对原问题类别及六份冻结报告逐项清零，签署页保留当时的测量结果。 |
 | `independentReview` | `reviewer`、`implementers`、布尔字段 `independent` 与 `readOnly`、冻结 `sourceCommit`、`report` 文件引用，以及 `specification`、`productionQuality` 两项结论。两项都为 `passed` 方可制作发布计划 |
 
 独立报告写入 `evidence/v114/review/final.md`。若报告与审批记录未由 Git 跟踪，在已提交的发布说明中分别加入 `<!-- V114 independent review SHA-256: <报告散列> -->` 和 `<!-- V114 approvals SHA-256: <审批记录散列> -->`。执行 `python tools/publish_v114_release.py --notes <发布说明.md> --replays <index.json>` 在本机核对发布计划。版本分支、远程指向、标签与已存在附件的检查沿用 V1.1.3 流程。实际上传使用 `--execute`，可加 `--expect-plan-sha256` 核对先前在本机生成的计划。CP2 用户试玩在预发行后进行。

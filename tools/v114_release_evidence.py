@@ -187,7 +187,7 @@ def verify_matrix(root, path, commit, config_sha, test_files, assemblies, verify
     return refs
 
 
-def verify_theme_matrices(root, index, commit, config_sha, test_files, assemblies, verify_nunit):
+def indexed_theme_reports(index):
     if __package__:
         from .v114_resolution import THEMES
     else:
@@ -196,13 +196,45 @@ def verify_theme_matrices(root, index, commit, config_sha, test_files, assemblie
     reports = data.get("reports", {})
     if data.get("schema") != "v114-theme-matrices-1" or set(reports) != set(THEMES):
         raise ValueError("The release requires the six named theme matrices")
+    return {theme: reports[theme] for theme in THEMES}
+
+
+def verify_theme_matrices(root, index, commit, config_sha, test_files, assemblies, verify_nunit):
     refs = [ref(root, index)]
-    for theme in THEMES:
-        report = check_ref(root, reports[theme])
+    for theme, record in indexed_theme_reports(index).items():
+        report = check_ref(root, record)
         if load(report).get("theme") != theme:
             raise ValueError("Matrix belongs to a different theme: " + theme)
         refs.extend(verify_matrix(root, report, commit, config_sha, test_files, assemblies, verify_nunit))
     return refs
+
+
+def verify_cp1_followup(root, inventory, followup, gate):
+    issues = inventory.get("issues")
+    if issues == []:
+        return
+    if not isinstance(followup, dict):
+        raise ValueError("The signed CP1 packet has unresolved findings without a frozen verification")
+    sample = inventory.get("resolution_runs", {}).get("sample")
+    if not isinstance(sample, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", sample):
+        raise ValueError("Missing signed CP1 sample run")
+    path = f"artifacts/cache/v114/resolution/after/{sample}/report.json"
+    if (issues != [path + " 的样例巡检仍有未处理项"] or followup.get("sampleReport", {}).get("path") != path
+            or followup.get("matrix") != gate.get("matrix") or not gate.get("matrix")
+            or followup.get("sourceCommit") != gate["sourceCommit"]):
+        raise ValueError("CP1 findings or their frozen verification differ")
+    old = load(check_ref(root, followup["sampleReport"]))
+    if (old.get("status") != "FINDINGS" or old.get("integrity") != [] or old.get("complete_matrix") is not True
+            or not old.get("findings") or not all(re.match(r"^[^/]+/[^/]+/RES(?:02|06)\s", f) for f in old["findings"])):
+        raise ValueError("CP1 followup must be confined to measured text and ink-edge findings")
+    if gate["matrix"] not in gate["files"]:
+        raise ValueError("Frozen matrix index has not been verified by the build gate")
+    for theme, record in indexed_theme_reports(check_ref(root, gate["matrix"])).items():
+        report = load(check_ref(root, record))
+        if (record not in gate["files"] or report.get("theme") != theme or report.get("status") != "PASS"
+                or report.get("complete_matrix") is not True or report.get("sampling_policy") != "freeze"
+                or any(report.get(key) != [] for key in ("integrity", "findings", "pending_content"))):
+            raise ValueError("CP1 followup needs a bound passing matrix for " + theme)
 
 
 def approvals(root, path, gate, review):
@@ -218,11 +250,12 @@ def approvals(root, path, gate, review):
     inventory = load(index)
     pairs = inventory["pairs"]
     if (not pack.stat().st_size or pack.parent != index.parent
-            or inventory.get("schema") != "v114-cp1-review-1" or inventory.get("issues") != []
+            or inventory.get("schema") != "v114-cp1-review-1"
             or not pairs or len(pairs) != inventory.get("expected") or len(pairs) != inventory.get("paired")
             or any(p.get("before") is not True or p.get("sample") is not True for p in pairs)
             or not inventory.get("files")):
         raise ValueError("The CP1 packet is incomplete")
+    verify_cp1_followup(root, inventory, data.get("cp1Followup"), gate)
     for sha, item in inventory["files"].items():
         asset = inside(index.parent, item["asset"])
         if not asset.is_file() or digest(asset) != sha:
