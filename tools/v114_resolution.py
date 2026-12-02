@@ -23,6 +23,7 @@ SIZES = ("1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x216
          "1280x800", "1920x1200", "2560x1600", "2560x1080", "3440x1440")
 EDGE_SIZES = {"1280x720", "1366x768", "1600x900", "2560x1440"}
 ART_SIZES = ("1280x720", "1920x1080", "2560x1440", "3840x2160")
+THEMES = ("default", "swiss", "sancai", "comic", "deco", "glass")
 PAGES = ("00-menu", "01-new-run", "02-stage-select", "03-play-ready", "04-play-rolled",
          "05-play-locked", "06-score", "07-dice", "08-settlement", "09-loot", "10-shop",
          "11-study", "12-custom", "13-settings", "14-illustrations")
@@ -84,6 +85,8 @@ def launch(args):
     report = run_dir / "launches.json"
     run_dir.mkdir(parents=True, exist_ok=True)
     launches = load(report) if report.exists() else {}
+    if any(run.get("theme", "default") != args.theme for run in launches.values()):
+        raise SystemExit("This evidence folder already belongs to a different theme.")
     for size in names:
         folder = run_dir / size
         if folder.exists() and any(folder.iterdir()):
@@ -92,7 +95,7 @@ def launch(args):
         log = (folder / "editor.log").resolve()
         existing = set(Path("evidence").glob("*/unity/nunit-*.xml"))
         env = dict(os.environ, V114_RES_DIR=str(folder.resolve()), V114_RES_PHASE=args.phase,
-                   V114_RES_SIZE=size, V114_RES_THEME="default")
+                   V114_RES_SIZE=size, V114_RES_THEME=args.theme)
         args_ps = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/unity_windowed_tests.ps1",
                    "-GameView", size, "-Filter", TEST, "-Log", str(log)]
         if args.unity:
@@ -101,7 +104,7 @@ def launch(args):
         git_head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
         launch = {"start_utc": utc(), "git": git_head, "probe_sha256": hashfile(probe),
                   "config_sha256": hashfile(Path("DicePrototype/Assets/Game/Data/P0Config.json")),
-                  "driver_sha256": hashfile(Path(__file__)), "phase": args.phase}
+                  "driver_sha256": hashfile(Path(__file__)), "phase": args.phase, "theme": args.theme}
         launches[size] = launch
         save(report, launches)
         print(f"{args.phase} {size}: {folder}", flush=True)
@@ -159,8 +162,8 @@ def read_frames(folder, size, issues):
 class SamplingAssets:
     """Read the same asset/metadata and scene bindings the windowed Unity run measured."""
 
-    def __init__(self, root, binding, commit):
-        self.root, self.commit = root, commit
+    def __init__(self, root, binding, commit, theme="default"):
+        self.root, self.commit, self.theme = root, commit, theme
         self.bound = {}
         self.metas = {}
         self.identities = {}
@@ -236,7 +239,10 @@ class SamplingAssets:
         match = re.fullmatch(r"illustration_([a-z]+[0-9]+)", name, re.I)
         if match and sprite_guid == guid and sprite == texture == name:
             content_id = match[1].upper()
-            if guid in self.slots and content_id in self.content_ids:
+            own_default = self.theme == "default" and guid in self.slots
+            own_override = (self.theme in THEMES[1:] and
+                            asset == f"Assets/Resources/Themes/{self.theme}/Art/illustration_{content_id}.png")
+            if (own_default or own_override) and content_id in self.content_ids:
                 identity.update(kind="content", contentId=content_id)
         return identity
 
@@ -372,6 +378,10 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False, p
     sizes = list(SIZES) if require_all else [size for size in SIZES if size in launches]
     summary = {"sampling_policy": policy, "sampling": {}, "pending_content": [], "scope": sizes, "measurements": {}, "findings": [], "resolved": {}, "integrity": [], "relative": {}}
     problems = summary["integrity"]
+    themes = {launches[s].get("theme", "default") for s in sizes if s in launches}
+    if len(themes) != 1 or not themes.issubset(THEMES):
+        problems.append("Missing, mixed or unknown themes in the resolution matrix")
+    summary["theme"] = next(iter(themes)) if len(themes) == 1 else None
     probes = {launches[size].get("probe_sha256") for size in sizes if launches.get(size, {}).get("probe_sha256")}
     if len(probes) > 1:
         problems.append("Mixed resolution probe source hashes within one window matrix")
@@ -391,7 +401,7 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False, p
         phase = launch.get("phase")
         if phase not in ("before", "after") or (folder.parent.name in ("before", "after") and folder.parent.name != phase):
             problems.append(f"{size} missing or contradictory capture phase")
-        assets = SamplingAssets(source_root, bound, launch.get("git"))
+        assets = SamplingAssets(source_root, bound, launch.get("git"), launch.get("theme", "default"))
         frames = read_frames(folder / size, size, problems)
         if bound and (e["result"] != "Passed" or launch.get("exit") != 0):
             if failed_visual_assertion(launch, frames, size):
@@ -402,6 +412,8 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False, p
             continue
         summary["sampling"][size] = {}
         for page, frame in frames.items():
+            if "theme" in launch and frame.get("theme") != launch["theme"]:
+                problems.append(f"{size}/{page} captured theme differs from the requested theme")
             row = {"screenshot_sha256": frame["screenshotSha256"], "frame_sha256": hashfile(folder / size / (page+".json")),
                    "issues": [i for i in frame["issues"] if i.startswith("RES05 ")]}
             row["images"] = sample_findings(frame, size, page, phase, policy, assets, notes, folder, summary)
@@ -532,6 +544,7 @@ def main():
     run.add_argument("--phase", choices=("before", "after"), required=True)
     run.add_argument("--run-id", required=True, type=lambda s: s if re.fullmatch("[a-zA-Z0-9_-]+", s) else parser.error("invalid --run-id"))
     run.add_argument("--size", action="append", choices=SIZES, help="May be repeated. Omit for the entire matrix.")
+    run.add_argument("--theme", choices=THEMES, default="default", help="Use a separate run ID for each theme.")
     run.add_argument("--unity", type=Path)
     run.add_argument("--decisions", type=Path)
     run.add_argument("--policy", choices=("cp1", "freeze"), default="freeze")

@@ -564,6 +564,12 @@ def main():
     parser.add_argument("--require-complete",action="store_true",help="Return nonzero on any missing pair or invalid evidence")
     args=parser.parse_args()
     out=args.out or args.cache/"review"
+    signed=ROOT/"evidence/v114/review/approvals.json"
+    if signed.is_file():
+        decision=read(signed).get("cp1",{})
+        pack=decision.get("reviewPack",{}).get("path")
+        if decision.get("status")=="approved" and pack and (out/"index.html").resolve()==(ROOT/pack).resolve():
+            parser.error("此目录的页面与截图索引已经签署。请用 --out 指定新审阅目录。")
     capture_path=args.capture_runs or args.cache/"review-inputs.json"
     capture_runs=read(capture_path) if args.capture_runs or capture_path.exists() else None
     review=Review(args.cache.resolve(),out.resolve(),args.before_run,args.sample_run,capture_runs)

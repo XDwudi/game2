@@ -43,7 +43,7 @@ namespace DiceCraft.Tests
         }
         [Serializable] private class ResolutionFrame114
         {
-            public string page, unity, config, screenshotSha256;
+            public string page, unity, config, theme, screenshotSha256;
             public int width,height;
             public Rect safe,design;
             public float scale;
@@ -309,10 +309,21 @@ namespace DiceCraft.Tests
             if (x < 0 || y < 0 || x >= frame.width || y >= frame.height ||
                 x < visible.xMin - 1 || y < visible.yMin || y >= visible.yMax) return null;
             var sprite = surface.overrideSprite ?? surface.sprite;
-            float ratio = surface.pixelsPerUnit * surface.pixelsPerUnitMultiplier;
-            float borderPixels = sprite.border.x / ratio * Mathf.Abs(surface.transform.lossyScale.x);
-            int count = Mathf.Min(frame.width - x, Mathf.CeilToInt(visible.xMax) - x,
-                Mathf.CeilToInt(Mathf.Min(rect.width * .4f, borderPixels + 2)));
+            int count;
+            if (SolidKeyline114(surface))
+            {
+                // The physical strip is itself the renderer. Sample both adjacent surfaces when
+                // it is switched off, including the pixels immediately outside its rectangle.
+                x = Mathf.Max(0,Mathf.FloorToInt(rect.xMin)-5);
+                count = Mathf.Min(frame.width-x,Mathf.CeilToInt(rect.xMax)+5-x);
+            }
+            else
+            {
+                float ratio = surface.pixelsPerUnit * surface.pixelsPerUnitMultiplier;
+                float borderPixels = sprite.border.x / ratio * Mathf.Abs(surface.transform.lossyScale.x);
+                count = Mathf.Min(frame.width-x,Mathf.CeilToInt(visible.xMax)-x,
+                    Mathf.CeilToInt(Mathf.Min(rect.width*.4f,borderPixels+2)));
+            }
             if (count < 4) return null;
             var record = new EdgeMetric114 {path = path, x = x, y = y, lane = lane,
                 luminance = new float[count], withoutSurface = new float[count],
@@ -330,12 +341,19 @@ namespace DiceCraft.Tests
             return record;
         }
 
+        private static bool SolidKeyline114(Image image)
+        {
+            if (image.sprite!=null || image.name!="Left") return false;
+            var edge=image.transform.parent;
+            return edge!=null && (edge.name=="ShelfKeyline114" || (edge.name=="Frame" && edge.parent?.name=="Dialog"));
+        }
+
         private IEnumerator MeasureEdges114(ResolutionFrame114 frame, Transform visualRoot, Color32[] original)
         {
             var graphics=visualRoot.GetComponentsInChildren<Graphic>(false).Where(Painted114).ToArray();
             var targets = visualRoot.GetComponentsInChildren<Image>(false)
-                .Where(i => Painted114(i) && i.sprite != null && i.type == Image.Type.Sliced &&
-                    Visible114(i).width > 65 * frame.scale)
+                .Where(i => Painted114(i) && (SolidKeyline114(i) ||
+                    i.sprite != null && i.type == Image.Type.Sliced && Visible114(i).width > 65 * frame.scale))
                 .Select(i => new {image = i, owner = i.GetComponentInParent<Button>()})
                 .Where(p => p.owner == null || p.owner.targetGraphic == p.image)
                 .GroupBy(p => p.owner == null ? "panel" : p.owner.name.StartsWith("Controller_") ||
@@ -345,7 +363,8 @@ namespace DiceCraft.Tests
                 bool measured = false;
                 // Foreground dialog first, then stable hierarchy order. Never replace a measured,
                 // blurry edge with a sharper candidate. Keep all sampled lanes, including misses.
-                foreach (var target in group.OrderByDescending(p => ScenePath114(p.image.transform).Contains("/ModalLayer/")))
+                foreach (var target in group.OrderByDescending(p => ScenePath114(p.image.transform).Contains("/ModalLayer/"))
+                    .ThenBy(p=>SolidKeyline114(p.image)))
                 {
                     var image = target.image;
                     string path = group.Key + "/" + ScenePath114(image.transform);
@@ -484,7 +503,7 @@ namespace DiceCraft.Tests
             var first=ScreenCapture.CaptureScreenshotAsTexture();
             var visualRoot=page=="14-illustrations" ? FindActive<RectTransform>("ArtSample114") : app.canvas.transform;
             var texts=visualRoot.GetComponentsInChildren<TextMeshProUGUI>(false).Where(Painted114).ToArray();
-            var frame=new ResolutionFrame114{page=page,unity=Application.unityVersion,config=app.Config.configVersion,width=first.width,height=first.height,scale=app.canvas.scaleFactor,safe=Screen.safeArea,design=V06ScreenRect(W14Main)};
+            var frame=new ResolutionFrame114{page=page,unity=Application.unityVersion,config=app.Config.configVersion,theme=app.ThemeId11,width=first.width,height=first.height,scale=app.canvas.scaleFactor,safe=Screen.safeArea,design=V06ScreenRect(W14Main)};
             string dir=ResolutionDir114;Directory.CreateDirectory(dir);
             var png=first.EncodeToPNG();
             frame.screenshotSha256=ExtraHash07(png);
@@ -611,7 +630,9 @@ namespace DiceCraft.Tests
         {
             string phase=Environment.GetEnvironmentVariable("V114_RES_PHASE");
             string theme=Environment.GetEnvironmentVariable("V114_RES_THEME");
-            app.ApplyTheme11(string.IsNullOrEmpty(theme)?GameTheme.DefaultId:theme);
+            if(string.IsNullOrEmpty(theme))theme=GameTheme.DefaultId;
+            app.ApplyTheme11(theme);
+            Assert.That(app.ThemeId11,Is.EqualTo(theme));
             string expected=Environment.GetEnvironmentVariable("V114_RES_SIZE");
             if(!string.IsNullOrEmpty(expected))Assert.That(Screen.width+"x"+Screen.height,Is.EqualTo(expected));
             yield return ResolutionPage114("00-menu");
@@ -625,11 +646,11 @@ namespace DiceCraft.Tests
             W11Invoke("ShowBreakdown",app.Session.PreviewSnapshot(),app.Session.PreviewScore());yield return ResolutionPage114("06-score");
             Click("CloseDialog");Click("ViewDice");yield return ResolutionPage114("07-dice");
             Click("CloseDialog");
-            yield return LoadBoundaryFixture(BeforeBossLoot15("L1"));ResumeBoundaryFixture();FinalOptions07("Instant",true);
+            yield return LoadBoundaryFixture(BeforeBossLoot15("L1"));app.ApplyTheme11(theme);ResumeBoundaryFixture();FinalOptions07("Instant",true);
             if(app.SettlementRevealPlaying07)Click("SkipSettlementReveal07");
             yield return ResolutionPage114("08-settlement");
             Click("SettlementContinue");yield return WaitForIdle();yield return ResolutionPage114("09-loot");
-            yield return W14Load(W14ShopFixture(false));yield return ResolutionPage114("10-shop");
+            yield return W14Load(W14ShopFixture(false));app.ApplyTheme11(theme);yield return ResolutionPage114("10-shop");
             Click("Study");yield return ResolutionPage114("11-study");Click("CloseDialog");
             Click("CustomUpgrade111");yield return ResolutionPage114("12-custom");Click("CloseDialog");
             Click("Pause");Click("Settings");yield return ResolutionPage114("13-settings");Click("SettingsDone");

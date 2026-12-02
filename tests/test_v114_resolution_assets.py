@@ -68,6 +68,20 @@ class SamplingDispositionTests(unittest.TestCase):
                 self.assertEqual(s["pending_content"],[])
                 self.assertTrue(s["findings"])
 
+    def test_gallery_must_bind_the_selected_themes_own_sprite(self):
+        image = self.entries["C02"]
+        asset = "Assets/Resources/Themes/swiss/Art/illustration_C02.png"
+        guid = "e" * 32
+        self.store("DicePrototype/" + asset, b"swiss picture")
+        self.store("DicePrototype/" + asset + ".meta", ("guid: " + guid + "\n").encode())
+        swiss = res.SamplingAssets(self.root, self.binding, None, "swiss")
+        themed = dict(image, assetPath=asset, spriteGuid=guid, assetGuid=guid,
+                      sprite="illustration_C02", texture="illustration_C02")
+        self.assertEqual(swiss.identify(themed)["contentId"], "C02")
+        self.assertNotIn("contentId", swiss.identify(image))
+        wrong_theme = res.SamplingAssets(self.root, self.binding, None, "glass")
+        self.assertNotIn("contentId", wrong_theme.identify(themed))
+
     def test_legacy_measurements_remain_listed_without_a_guessed_identity(self):
         i=self.entries["C48"]
         old={k:v for k,v in i.items() if k not in ("assetPath","assetGuid","textureKind","spriteGuid")}
