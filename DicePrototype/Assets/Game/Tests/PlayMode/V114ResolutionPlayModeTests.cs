@@ -576,6 +576,7 @@ namespace DiceCraft.Tests
             frame.legacyGlyphs=legacy.glyphs;
             frame.legacyTextIssues=legacy.issues;
             yield return IsolateText114(texts,visualRoot,frame);
+            CheckCommercialInk114(frame);
             if(frame.glyphs.Count==0)frame.issues.Add("RES02 no visible text measured");
             if(pool)
             {
@@ -675,7 +676,7 @@ namespace DiceCraft.Tests
             if(phase!="before")
             {
                 // RES05 inventories all scaling risks. The report checks their individual dispositions.
-                bool requiredEdgeSize=new[]{"1280x720","1366x768","1600x900","2560x1440"}.Contains(Screen.width+"x"+Screen.height);
+                bool requiredEdgeSize=theme==GameTheme.DefaultId&&new[]{"1280x720","1366x768","1600x900","2560x1440"}.Contains(Screen.width+"x"+Screen.height);
                 var failures=frames.SelectMany(f=>f.issues.Where(issue=>!issue.StartsWith("RES05 downsample ")&&!issue.StartsWith("RES05 upscale ")&&(requiredEdgeSize||!issue.StartsWith("RES06 "))).Select(issue=>f.page+": "+issue)).ToList();
                 Assert.That(failures,Is.Empty,string.Join("\n",failures.Take(100)));
             }

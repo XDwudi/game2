@@ -358,7 +358,7 @@ def failed_visual_assertion(launch, frames, size):
     found = [line.strip() for line in reported.splitlines() if line.strip()]
     expected = [f"{page}: {issue}" for page, frame in frames.items() for issue in frame["issues"]
                 if not issue.startswith(("RES05 downsample ", "RES05 upscale "))
-                and (size in EDGE_SIZES or not issue.startswith("RES06 "))]
+                and ((size in EDGE_SIZES and launch.get("theme", "default") == "default") or not issue.startswith("RES06 "))]
     # Directory.GetFiles can return a different page order. The assertion prints the first 100 rows.
     return (bool(expected) and len(found) == min(len(expected), 100)
             and not (Counter(found) - Counter(expected)))
@@ -421,7 +421,8 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False, p
             for issue in frame["issues"]:
                 if issue.startswith(("RES05 downsample ", "RES05 upscale ")):
                     continue
-                if issue.startswith("RES06 ") and size not in EDGE_SIZES:
+                if issue.startswith("RES06 ") and (size not in EDGE_SIZES or launch.get("theme", "default") != "default"):
+                    summary.setdefault("additional_edge_observations", []).append(f"{size}/{page}/{issue}")
                     continue
                 key = f"{size}/{page}/{issue}"
                 summary["findings"].append(key)

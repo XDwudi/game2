@@ -9,6 +9,8 @@
 3. 使用 `tools/v114_resolution.py run --phase after --theme <风格> --run-id <该风格的本次目录>` 在冻结提交依次采集六套风格。每套保留 11 个窗口各 15 页的原始 JSON、PNG、NUnit、编辑器日志和程序集绑定。使用 `python tools/v114_resolution.py index-themes <六个 report.json 的路径> --out evidence/v114/review/matrices.json` 归档六份报告。门禁和打包均按索引重新核对原始画面及实际主题。超宽和 4K 使用编辑器离屏截图。
 4. 在同一提交上运行 `python tools/v114_delivery.py hosts --out evidence/v114/hosts/<本次目录>`。规则、会话、表现三个 .NET 宿主将逐例结果写入该目录，Python 全套保留原始输出。运行 PDB 审计并保留其 JSON。
 
+§12A.3 规定按原件报告桌面放大和已达到原图密度上限的托盘。先用 `tools/art_v114/background_sampling.py <该轮目录> --out <该轮目录>/backgrounds.json` 核对这一帧实际使用的贴图、原图尺寸和截图散列，然后用 `tools/v114_resolution.py summarize <该轮目录> --decisions <该轮目录>/backgrounds.json` 更新该轮结果。其它图片的放大继续逐项处理。§14 S07 的 2 像素上限适用于默认风格的四档墨线；其它尺寸和风格的墨线观测保留在原始帧及 `additional_edge_observations` 中。
+
 ```text
 python tools/v114_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count <EditMode发现数> --expect-play-count <PlayMode发现数> --hosts <hosts.json> --matrix evidence/v114/review/matrices.json --pdb <PDB审计.json>
 ```
