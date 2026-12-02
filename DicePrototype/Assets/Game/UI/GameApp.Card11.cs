@@ -403,20 +403,23 @@ namespace DiceCraft
             bool tall=h>=200;var content=new Rect(inner.x+4,inner.y+4,inner.width-8,inner.height-8);
             // W14 E2: a priced compact card is a goods row; its price button takes the right end of the content, so the name
             // and the short text end 8 units before it.
-            bool priced=card.price>=0;float priceW=priced?Mathf.Max(card.priceWidth,100):0,priceH=priced?PriceButtonHeight13(card,priceW):0;
+            bool priced=card.price>=0;
+            bool sideCategory=goods&&priced&&!tall&&string.IsNullOrEmpty(card.categoryText)&&UiKit.ReadableSize114(15)>19.5f;
+            float priceW=priced?Mathf.Max(card.priceWidth,100):0;
+            if(sideCategory)priceW=Mathf.Min(priceW,Mathf.Max(100,Mathf.Ceil(PriceRowWidth13(card,UiKit.ReadableSize114(20)))+20));
+            float priceH=priced?PriceButtonHeight13(card,priceW):0;
             float limit=content.xMax-(priced?priceW+8:0);
             // The icon block: a framed square (CARD_TEMPLATE §2) with the rarity gem across its foot, so the shape cue of the
             // rarity stays on a compact card too.
             float block=tall?Mathf.Min(84,content.width*.34f):Mathf.Min(content.height-8,76),gem=tall?22:18;
             var blockArea=new Rect(content.x,content.y+(tall?6:Mathf.Max(0,(content.height-block-gem*.5f)*.5f)),block,block);
             string categoryText=goods?GoodsCategory13(card.category)+(string.IsNullOrEmpty(card.categoryText)?"":" · "+card.categoryText):"";
-            bool sideCategory=goods&&priced&&!tall&&string.IsNullOrEmpty(card.categoryText)&&UiKit.ReadableSize114(15)>19.5f;
             float categoryW=sideCategory?Mathf.Max(block,PreferredWidth11(categoryText,UiKit.ReadableSize114(15))+4):0;
             if(sideCategory)
             {
                 float categoryH=Line11(UiKit.ReadableSize114(15))+3;
-                float side=Mathf.Min(block,content.height-categoryH-4);
-                blockArea=new Rect(content.x+(categoryW-side)*.5f,content.y+categoryH,side,side);
+                float side=Mathf.Min(60,Mathf.Min(block,content.height-categoryH-4));
+                blockArea=new Rect(content.x,content.y+categoryH,side,side);
             }
             var picture=RarityRing13(t,"RarityFrame13",blockArea,tint);
             var pictureRect=new Rect(picture.x+1,picture.y+1,Mathf.Min(picture.width,picture.height)-2,Mathf.Min(picture.width,picture.height)-2);
@@ -508,8 +511,10 @@ namespace DiceCraft
                 // A mini card shows its short text only when it fits whole at the body size (PLAY_LAYOUT 8 row 14); below
                 // the name row it has the column's whole width (the enchantment badge is above it), up to a goods row's
                 // price button.
-                float room=content.yMax-textTop,textW=Mathf.Max(20,limit-tx);
-                var body=UiKit.Text(t,"ShortText11",text,tx,textTop,textW,Mathf.Max(1,room),UiKit.ReadableSize114(Body11(18), 19),LabelOn11(face,UiKit.Ink),TextAlignmentOptions.TopLeft);
+                float bodyX=sideCategory?blockArea.xMax+8:tx;
+                float room=content.yMax-textTop,textW=Mathf.Max(20,limit-bodyX);
+                float em=text.Any(ch=>ch>=0x3000)?16:19;
+                var body=UiKit.Text(t,"ShortText11",text,bodyX,textTop,textW,Mathf.Max(1,room),UiKit.ReadableSize114(Body11(18),em),LabelOn11(face,UiKit.Ink),TextAlignmentOptions.TopLeft);
                 // V1.1 (W20Z2): the label is pooled by name on the card object, and the play row pools its cards by instance: a
                 // 150 % text card drawn on this object before (the tall branch above) left its auto-sizing on, so the mini card
                 // measured its short text at the text card's largest size and hid a text that fits at its own fixed size.

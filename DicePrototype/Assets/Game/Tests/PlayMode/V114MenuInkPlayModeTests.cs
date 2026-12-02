@@ -48,18 +48,17 @@ namespace DiceCraft.Tests
         // for the horizontal stroke 一. Only disjoint quads may share a hidden frame.
         [UnityTest] public IEnumerator PLAY_V114_M02_NativeMenuInkAcrossSaveStates()
         {
-            string theme=Environment.GetEnvironmentVariable("V114_RES_THEME") ?? GameTheme.DefaultId;
+            string requested=Environment.GetEnvironmentVariable("V114_RES_THEME");
+            string[] themes=string.IsNullOrEmpty(requested)?new[]{GameTheme.DefaultId}.Concat(Styles22i).ToArray():new[]{requested};
             string prior=app.ThemeId11;
             bool reduced=UiKit.ReducedMotion,clean=GameApp.CleanCapture11;
-            string output=Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","artifacts","cache","v114","menu-ink",
-                theme,Screen.width+"x"+Screen.height,DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
-            Directory.CreateDirectory(output);
+            string stamp=DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff");
+            string Output(string theme)=>Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","artifacts","cache",
+                "v114","menu-ink",theme,Screen.width+"x"+Screen.height,stamp));
             var failures=new List<string>();
             try
             {
                 GameApp.CleanCapture11=true;
-                app.ApplyTheme11(theme);
-                Assert.That(app.ThemeId11,Is.EqualTo(theme));
                 Assert.That(app.Session.State,Is.Null);
                 foreach(bool saved in new[]{false,true})
                 {
@@ -71,83 +70,92 @@ namespace DiceCraft.Tests
                         yield return MenuPress17("Pause");
                         yield return MenuPress17("MainMenu");
                     }
-                    UiKit.ReducedMotion=true;
-                    yield return Art073Settle(.75f);
-                    var page=new MenuInkPage114{source=IdentityHead20X(),unity=Application.unityVersion,
-                        theme=theme,state=saved?"saved":"empty",width=Screen.width,height=Screen.height};
-                    string dir=Path.Combine(output,page.state);
-                    Directory.CreateDirectory(dir);
-                    var groups=new List<List<MenuInkGlyph114>>();
-                    foreach(string id in new[]{"MenuWordmark","MenuPanel","MenuCardBack1","MenuCardBack2","BuildVersion"})
-                    foreach(var label in FindActive<RectTransform>(id).GetComponentsInChildren<TextMeshProUGUI>(false)
-                        .Where(t=>t.enabled&&!string.IsNullOrWhiteSpace(t.text)))
-                    {
-                        label.ForceMeshUpdate();
-                        var target=InkTargetFor114(label);
-                        if(label.isTextTruncated||target.evidence.characters.Count==0)failures.Add(page.state+" empty/truncated "+target.evidence.path);
-                        foreach(var shape in target.evidence.characters)
-                        {
-                            var ch=label.textInfo.characterInfo.Take(label.textInfo.characterCount).Single(c=>c.index==shape.textIndex);
-                            var g=new MenuInkGlyph114 {path=target.evidence.path,text=label.text,character=char.ConvertFromUtf32(shape.unicode),
-                                index=shape.textIndex,bounds=shape.inspected,label=label,material=ch.materialReferenceIndex,vertex=ch.vertexIndex,
-                                original=label.textInfo.meshInfo[ch.materialReferenceIndex].colors32.Skip(ch.vertexIndex).Take(4).ToArray()};
-                            var halo=g.bounds;halo.xMin--;halo.yMin--;halo.xMax++;halo.yMax++;
-                            var group=groups.FirstOrDefault(existing=>existing.All(other=>!other.bounds.Overlaps(halo)));
-                            if(group==null){group=new List<MenuInkGlyph114>();groups.Add(group);}
-                            g.batch=groups.IndexOf(group);group.Add(g);page.glyphs.Add(g);
-                        }
-                    }
-                    Assert.That(page.glyphs.Count,Is.GreaterThan(80),"Both physical cards and the actual menu must render");
-                    Color32[] Capture(string name)
-                    {
-                        string file=Path.Combine(dir,name+".png");
-                        var pixels=GrabTextPixels114(file);
-                        page.images.Add(name+".png "+ExtraHash07(File.ReadAllBytes(file)));
-                        return pixels;
-                    }
-                    yield return new WaitForEndOfFrame();
-                    var on=Capture("on");
-                    foreach(var group in groups)
-                    {
-                        var labels=group.Select(g=>g.label).Distinct().ToArray();
-                        void Show(bool visible)
-                        {
-                            foreach(var g in group)g.Show(visible);
-                            foreach(var label in labels)label.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
-                        }
-                        Color32[] hidden;
-                        try
-                        {
-                            Show(false);yield return new WaitForEndOfFrame();
-                            hidden=Capture(group[0].batch+"-off");
-                        }
-                        finally{Show(true);}
-                        yield return new WaitForEndOfFrame();
-                        var restored=Capture(group[0].batch+"-restored");
-                        foreach(var g in group)
-                        {
-                            for(int y=g.bounds.yMin;y<g.bounds.yMax;y++)
-                            for(int x=g.bounds.xMin;x<g.bounds.xMax;x++)
-                            {
-                                int at=y*page.width+x;
-                                if(Difference114(on[at],restored[at])>=22)g.unstable++;
-                                if(Difference114(on[at],hidden[at])<22)continue;
-                                g.painted++;
-                                float contrast=GameApp.Contrast11(on[at],hidden[at]);
-                                if(contrast<=g.contrast)continue;
-                                g.contrast=contrast;g.strongestPixel=new Vector2Int(x,y);g.ink=on[at];g.paper=hidden[at];
-                            }
-                            if(g.unstable>0||g.contrast<GameApp.MinContrast11)
-                                failures.Add(page.state+" "+g.path+"["+g.index+"] "+g.character+" actual contrast "+g.contrast.ToString("F2")+" unstable="+g.unstable);
-                        }
-                        on=restored;
-                    }
-                    File.WriteAllText(Path.Combine(dir,"measurements.json"),JsonUtility.ToJson(page,true));
+                    foreach(string theme in themes)
+                        yield return MeasureMenuInkPage114(theme,saved,Output(theme),failures);
                 }
             }
             finally{UiKit.ReducedMotion=reduced;GameApp.CleanCapture11=clean;app.ApplyTheme11(prior);}
-            Debug.Log("V114_MENU_INK "+output);
+            foreach(string theme in themes)Debug.Log("V114_MENU_INK "+Output(theme));
             Assert.That(failures,Is.Empty,string.Join("\n",failures));
         }
+
+        private IEnumerator MeasureMenuInkPage114(string theme, bool saved, string output, List<string> failures)
+        {
+            app.ApplyTheme11(theme);
+            Assert.That(app.ThemeId11,Is.EqualTo(theme));
+            UiKit.ReducedMotion=true;
+            yield return Art073Settle(.75f);
+            var page=new MenuInkPage114{source=IdentityHead20X(),unity=Application.unityVersion,
+                theme=theme,state=saved?"saved":"empty",width=Screen.width,height=Screen.height};
+            string dir=Path.Combine(output,page.state);
+            Directory.CreateDirectory(dir);
+            var groups=new List<List<MenuInkGlyph114>>();
+            foreach(string id in new[]{"MenuWordmark","MenuPanel","MenuCardBack1","MenuCardBack2","BuildVersion"})
+            foreach(var label in FindActive<RectTransform>(id).GetComponentsInChildren<TextMeshProUGUI>(false)
+                .Where(t=>t.enabled&&!string.IsNullOrWhiteSpace(t.text)))
+            {
+                label.ForceMeshUpdate();
+                var target=InkTargetFor114(label);
+                if(label.isTextTruncated||target.evidence.characters.Count==0)failures.Add(page.state+" empty/truncated "+target.evidence.path);
+                foreach(var shape in target.evidence.characters)
+                {
+                    var ch=label.textInfo.characterInfo.Take(label.textInfo.characterCount).Single(c=>c.index==shape.textIndex);
+                    var g=new MenuInkGlyph114 {path=target.evidence.path,text=label.text,character=char.ConvertFromUtf32(shape.unicode),
+                        index=shape.textIndex,bounds=shape.inspected,label=label,material=ch.materialReferenceIndex,vertex=ch.vertexIndex,
+                        original=label.textInfo.meshInfo[ch.materialReferenceIndex].colors32.Skip(ch.vertexIndex).Take(4).ToArray()};
+                    var halo=g.bounds;halo.xMin--;halo.yMin--;halo.xMax++;halo.yMax++;
+                    var group=groups.FirstOrDefault(existing=>existing.All(other=>!other.bounds.Overlaps(halo)));
+                    if(group==null){group=new List<MenuInkGlyph114>();groups.Add(group);}
+                    g.batch=groups.IndexOf(group);group.Add(g);page.glyphs.Add(g);
+                }
+            }
+            Assert.That(page.glyphs.Count,Is.GreaterThan(80),"Both physical cards and the actual menu must render");
+            Color32[] Capture(string name)
+            {
+                string file=Path.Combine(dir,name+".png");
+                var pixels=GrabTextPixels114(file);
+                page.images.Add(name+".png "+ExtraHash07(File.ReadAllBytes(file)));
+                return pixels;
+            }
+            yield return new WaitForEndOfFrame();
+            var on=Capture("on");
+            foreach(var group in groups)
+            {
+                var labels=group.Select(g=>g.label).Distinct().ToArray();
+                void Show(bool visible)
+                {
+                    foreach(var g in group)g.Show(visible);
+                    foreach(var label in labels)label.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
+                }
+                Color32[] hidden;
+                try
+                {
+                    Show(false);yield return new WaitForEndOfFrame();
+                    hidden=Capture(group[0].batch+"-off");
+                }
+                finally{Show(true);}
+                yield return new WaitForEndOfFrame();
+                var restored=Capture(group[0].batch+"-restored");
+                foreach(var g in group)
+                {
+                    for(int y=g.bounds.yMin;y<g.bounds.yMax;y++)
+                    for(int x=g.bounds.xMin;x<g.bounds.xMax;x++)
+                    {
+                        int at=y*page.width+x;
+                        if(Difference114(on[at],restored[at])>=22)g.unstable++;
+                        if(Difference114(on[at],hidden[at])<22)continue;
+                        g.painted++;
+                        float contrast=GameApp.Contrast11(on[at],hidden[at]);
+                        if(contrast<=g.contrast)continue;
+                        g.contrast=contrast;g.strongestPixel=new Vector2Int(x,y);g.ink=on[at];g.paper=hidden[at];
+                    }
+                    if(g.unstable>0||g.contrast<GameApp.MinContrast11)
+                        failures.Add(theme+" "+page.state+" "+g.path+"["+g.index+"] "+g.character+" actual contrast "+g.contrast.ToString("F2")+" unstable="+g.unstable);
+                }
+                on=restored;
+            }
+            File.WriteAllText(Path.Combine(dir,"measurements.json"),JsonUtility.ToJson(page,true));
+        }
+
     }
 }

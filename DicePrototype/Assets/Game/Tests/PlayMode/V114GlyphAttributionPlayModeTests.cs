@@ -253,6 +253,47 @@ namespace DiceCraft.Tests
             }
         }
 
+        private void CheckCommercialInk114(ResolutionFrame114 frame)
+        {
+            if(frame.page=="10-shop")
+            {
+                // These descriptions were visible in the signed common shop at 720p before reflow.
+                foreach(string id in new[]{"full_house","all_red","I08","O04","O08"})
+                {
+                    var offer=app.Session.State.shop.offers.Single(o=>o.contentId==id);
+                    string path="HUD/Screen/ShopProducts/Product_"+offer.offerId+"/ShortText11";
+                    var label=frame.textAttribution.SingleOrDefault(t=>t.path==path);
+                    if(label==null||label.truncated||label.characters.Count==0||label.characters.Any(c=>c.inkPixels==0))
+                        frame.issues.Add("RES02 missing or incomplete shop description "+id+" "+path);
+                }
+            }
+            if(frame.page!="12-custom")return;
+            foreach(var choice in app.Session.CustomDieUpgradeOptions())
+            {
+                string id=choice.upgradeId;
+                var tile=FindActive<RectTransform>("CustomBuy"+id);
+                var face=V06ScreenRect((RectTransform)tile.Find("Face"));
+                float inset=4*frame.scale;
+                var inside=Pixels114(Rect.MinMaxRect(face.xMin+inset,face.yMin+inset,face.xMax-inset,face.yMax-inset));
+                var drawn=new List<RectInt>();
+                foreach(string role in new[]{"CustomName","CustomPrice","CustomNote","CustomShort"})
+                {
+                    string path=ScenePath114(tile)+"/"+role+id;
+                    var label=frame.textAttribution.SingleOrDefault(t=>t.path==path);
+                    if(label==null||label.truncated||label.characters.Count==0||label.characters.Any(c=>c.inkPixels==0))
+                    {frame.issues.Add("RES02 incomplete upgrade-grid label "+path);continue;}
+                    var ink=label.characters.Select(c=>c.ink).ToArray();
+                    if(ink.Any(b=>b.xMin<inside.xMin||b.yMin<inside.yMin||b.xMax>inside.xMax||b.yMax>inside.yMax))
+                        frame.issues.Add("RES02 upgrade text enters tile frame "+path);
+                    if(ink.Any(b=>drawn.Any(other=>b.Overlaps(other))))
+                        frame.issues.Add("RES02 upgrade labels overlap "+path);
+                    int count=label.characters.Select(c=>c.line).Distinct().Count();
+                    if(count>(role=="CustomShort"?2:1))frame.issues.Add("RES02 surplus upgrade label lines "+path+" "+count);
+                    drawn.AddRange(ink);
+                }
+            }
+        }
+
         [UnityTest] public IEnumerator PLAY_V114_RES02_AttributionPreservesOccludedAndClippedLabels()
         {
             var root=UiKit.Rect(app.canvas.transform,"AttributionFixture114",20,20,860,420);
