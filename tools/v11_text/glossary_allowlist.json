@@ -10,7 +10,7 @@
     {
       "rule": "dev-engine-label",
       "file": "DicePrototype/Assets/Game/UI/GameApp.Art071Screens.cs",
-      "location": "97:89",
+      "location": "103:89",
       "text": "\n调试对局 · 种子 ",
       "reason": "UI_REWRITES §2.15。菜单仅在独立调试存档显示种子，练习由 IsPracticeRun11 分支显示“练习模式”。"
     },
