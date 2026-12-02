@@ -29,6 +29,8 @@ python tools/replay_v114.py --trace <p1.1.4完整轨迹.json> --out evidence/v11
 
 ## 人工签署与预发行
 
+2026-12-02，用户指定“一个未参与开发的 Codex 会话，只读复核冻结版本”。协调者在冻结后分配独立会话，提供冻结提交、两平台构建证据、测试、六风格实图与回放。报告分别记录规格符合性和制作质量，并列明实际复核者及实施者。本次选择不改变 CP1 签署时的决定文件与截图索引。
+
 生成 CP1 页面时，将 W10 改版前两种窗口与默认样例的两次取证报告写入本机 `artifacts/cache/v114/review-inputs.json`。其 `before` 与 `sample` 对象各以 `1920x1080`、`1280x720` 为键，值为相应 NUnit XML 的项目相对路径。运行 `python tools/v114_review.py --require-complete`。每组截图按用例运行的 UTC 时间、通过结果及前后程序集 MVID 核对，目录里较新的 W1 中间轮次不会替换 W10 的改版前截图。分辨率巡检的两端另外按 `--before-run`、`--sample-run` 指定。
 
 CP1 用户决定留存原文。交付协调者可根据真实决定整理 `evidence/v114/review/approvals.json`，其中每个文件引用是含 `path`、`sha256` 的对象，路径相对仓库根目录。CP1 的审阅包 HTML 与同目录 `evidence-index.json` 一起绑定，索引中每张截图按 SHA-256 复核。
