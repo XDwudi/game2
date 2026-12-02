@@ -1,0 +1,20 @@
+{
+  "version": "p1.1.4",
+  "cp1": {
+    "status": "approved",
+    "authority": "user",
+    "at": "2026-12-02",
+    "decision": {
+      "path": "docs/specs/v114/CP1_DECISION.md",
+      "sha256": "d018966f82e8bb54f4857259487b71d0a1e01dccec9efa20d23861d6f2e9060c"
+    },
+    "reviewPack": {
+      "path": "artifacts/cache/v114/review/index.html",
+      "sha256": "48710f805e74bc6e435e7698a13982192b7251decbd085f2d2549a2bfaab22c8"
+    },
+    "evidenceIndex": {
+      "path": "artifacts/cache/v114/review/evidence-index.json",
+      "sha256": "19259316052be5eee2217d71db2e7b2b8b14ca88edd90a54190e481d095f3303"
+    }
+  }
+}

@@ -1,8 +1,8 @@
 # 当前项目状态
 
-## V1.1.4 开发记录（2026-12-01）
+## V1.1.4 开发记录（2026-12-02）
 
-本地版本分支 `codex/v1.1.4`，默认样例产品源 `e3f52921`，配置 p1.1.4、存档结构 10。**CP1 待人工审阅，严格分辨率巡检为 REWORK。** 审阅页的 243 组同位前后图均已配齐，另有 C56 在两档窗口的 16 幅成长过程图。W10 早期两档全量各 394/394、W1 单档全量 397/397。默认样例的 720p、1080p 指定用例各 48/49，唯一失败均为新增的前景边线补测。在相同产品内容上复测活动弹窗后，骰面页的 30 个边缘全部归属，设置页仍有五条低对比线。卡面、商店、骰子和封面均已独立看图。[弹窗前景补测](../artifacts/cache/v114/dice/edge-check/foreground/active-final/REVIEW.md) · [本地审阅页](../artifacts/cache/v114/review/index.html) · [开发记录](tasks/P0-V114.md) · [双档卡牌及商店实图](../artifacts/cache/v114/card-work/visual-review/REVIEW_E3F52921_WINDOWS.md)
+本地版本分支 `codex/v1.1.4`，默认样例产品源 `e3f52921`，配置 p1.1.4、存档结构 10。**CP1 已获用户批准，严格分辨率巡检为 REWORK。** [用户决定](specs/v114/CP1_DECISION.md)已放行五套风格、三份文字表、全量内容插画和局部字号重排。审阅页的 243 组同位前后图均已配齐，另有 C56 在两档窗口的 16 幅成长过程图。W10 早期两档全量各 394/394、W1 单档全量 397/397。默认样例的 720p、1080p 指定用例各 48/49，唯一失败均为新增的前景边线补测。在相同产品内容上复测活动弹窗后，骰面页的 30 个边缘全部归属，设置页仍有五条低对比线。卡面、商店、骰子和封面均已独立看图。[弹窗前景补测](../artifacts/cache/v114/dice/edge-check/foreground/active-final/REVIEW.md) · [本地审阅页](../artifacts/cache/v114/review/index.html) · [开发记录](tasks/P0-V114.md) · [双档卡牌及商店实图](../artifacts/cache/v114/card-work/visual-review/REVIEW_E3F52921_WINDOWS.md)
 
 - 十一档改前、改后各 165 页。44 次点击命中，300 个外侧遮罩点均按预期变色。骰宽相对差由 11.111% 降至 0.000037%，轮廓宽差为 0.5 设计像素，达到上限。十二张样例插画编辑器纹理对象占用从 144.0 降至 31.6 MiB。4K 默认托盘实测放大 1.600 倍，原件像素能力与处置已归档。4K 和超宽使用编辑器离屏画面。[正式巡检](../artifacts/cache/v114/resolution/after/cp1-v3/REPORT.md) · [分辨率独立复核](../cache/v114/res-work/upscale/after-cp1-v3/INDEPENDENT.md) · [插画原图对比](../artifacts/cache/v114/resolution/cp1-compare/index.html)
 - S04 留有 954 条逐对象观测，包含标点、裁切和完整小字。720p 商店类别约 10 px、槽号 9 px。提高图集采样或锐度后仍低于 13 px。S07 留有 30 条，含 18 条超宽测线和 12 条缺少可归属测线的页面分类。默认材质从 1× 到 4× 的十骰帧时间中位数增加 0.0059 ms，预算 0.5 ms。[小字实拍](../artifacts/cache/v114/font-sampling-trial/window-01-review/review.md) · [墨线原生像素](../artifacts/cache/v114/dice/edge-check/final-v3/REVIEW.md) · [十骰帧时间](../artifacts/cache/v114/dice/visual-review/d10-final-20261202-034520-301/REVIEW.md)
