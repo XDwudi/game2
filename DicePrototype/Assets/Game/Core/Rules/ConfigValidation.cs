@@ -85,6 +85,9 @@ namespace DiceCraft.Core
             foreach (var c in controllers)
             {
                 ValidatePlayerText(c.id, c.shortText, c.details);
+                Check(!string.IsNullOrWhiteSpace(c.faceValue), "Missing faceValue: " + c.id);
+                Check(!string.IsNullOrWhiteSpace(c.faceText), "Missing faceText: " + c.id);
+                Check(TextLength(c.faceText) <= 16, "faceText exceeds 16 characters: " + c.id);
                 Check(!string.IsNullOrWhiteSpace(c.displayName) && !string.IsNullOrWhiteSpace(c.description) && !string.IsNullOrWhiteSpace(c.trigger) && c.parameters != null && c.buyPrice >= 2 && c.baseSellPrice == 1, "Controller: " + c.id);
                 int w = c.rarity == "common" ? shop.controllerWeights.common : c.rarity == "uncommon" ? shop.controllerWeights.uncommon : c.rarity == "rare" ? shop.controllerWeights.rare : 0;
                 Check(w > 0 && c.offerWeight == w, "Controller rarity.");
@@ -229,14 +232,19 @@ namespace DiceCraft.Core
             // Details may be empty when the short text already states the whole rule; never null or blank-only.
             Check(details != null, "Missing details: " + id);
             Check(details.Length == 0 || !string.IsNullOrWhiteSpace(details), "Blank details: " + id);
-            // Count Unicode code points, matching Python len() in the content extractor.
+            Check(TextLength(shortText) <= 28, "shortText exceeds 28 characters: " + id);
+        }
+
+        // Count Unicode code points, matching Python len() in the content extractor.
+        private static int TextLength(string text)
+        {
             int characters = 0;
-            for (int i = 0; i < shortText.Length; i++)
+            for (int i = 0; i < text.Length; i++)
             {
                 characters++;
-                if (char.IsSurrogatePair(shortText, i)) i++;
+                if (char.IsSurrogatePair(text, i)) i++;
             }
-            Check(characters <= 28, "shortText exceeds 28 characters: " + id);
+            return characters;
         }
         private void ValidateRange(int[] r) => Check(r != null && r.Length == 2 && r[0] >= minPipValue && r[1] <= maxPipValue && r[0] <= r[1], "Pip range.");
         public string Opposite(string id)

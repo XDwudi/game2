@@ -1,11 +1,12 @@
-"""Build the CP1 sample text or an offline p1.1.4 configuration from the reviewed tables.
+"""Build the approved p1.1.4 configuration and tooltip catalog from the editorial tables.
 
 --cp1-config-out PATH writes the p1.1.4 CP1 configuration (N1 text only).
 --check-n1 PATH checks the candidate's version and its player-facing L5 details.
---sample-out PATH writes the default-style sample catalog. --out PATH writes a full
-candidate for review. --diff-rules [PATH] prints each changed non-text path and
+--sample-out PATH reproduces the twelve-card CP1 fixture. --catalog-out PATH
+writes all 150 card copy records. --out PATH writes the production configuration.
+--diff-rules [PATH] prints each changed non-text path and
 returns failure if a gameplay field differs from the shipped p1.1.3 baseline.
-Without arguments, check the repository's sample catalog for reproducibility.
+Without arguments, check both production files for byte-for-byte reproducibility.
 """
 import argparse
 import hashlib
@@ -95,6 +96,64 @@ def sample(cfg, catalog):
     return {"cards": cards, "menuOnly": catalog["C48"]}
 
 
+def full_text(cfg):
+    """Each field update is anchored to its reviewed p1.1.3 value and unique ID."""
+    data = cp1_config(cfg)
+    faces = card_texts(cfg)
+    source = {entry["id"]: entry for group in CONTENT_GROUPS for entry in cfg[group]}
+    entries = {entry["id"]: entry for group in CONTENT_GROUPS for entry in data[group]}
+    notes, intros = {}, {}
+    applied = set()
+    table = None
+    for row in table_rows((SPEC / "TEXT_CHANGES.md").read_text(encoding="utf-8")):
+        cid = row[0].split()[0]
+        if cid not in entries:
+            if row[0] != "---":
+                table = {"原文（details）": "details", "原应对提示（hint）": "hint",
+                         "原文（shortText）": "shortText", "原文（description）": "description",
+                         "基线首句（shortText）": "intro", "附录 A 原短句": "faceText",
+                         "旧入口现文（description）": "legacy"}.get(row[1])
+            continue
+        if table is None:
+            continue
+        old = (entries[cid]["description"] if table == "legacy" else faces[cid]["faceText"] if table == "faceText"
+               else source[cid]["shortText" if table == "intro" else table])
+        if row[1] != old or (cid, table) in applied or not row[-1]:
+            raise ValueError(f"{cid}.{table}: original text, uniqueness or reason differs from review")
+        applied.add((cid, table))
+        if table == "details":
+            visible = row[2].split("<br>")
+            more = [] if row[3] == "—" else row[3].split("<br>")
+            if not 1 <= len(visible) <= 3 or any(not 0 < len(t) <= 28 for t in visible + more):
+                raise ValueError(f"{cid}: invalid tooltip rules")
+            notes[cid] = (visible, more)
+            # L5 is a single paragraph shared by three screens since CP1.
+            if cid != "L5":
+                entries[cid][table] = "；".join(visible + more)
+        elif table == "intro":
+            intros[cid] = row[2]
+        elif table == "faceText":
+            faces[cid]["faceText"] = row[2]
+        elif table == "legacy":
+            entries[cid]["description"] = row[2]
+        else:
+            entries[cid][table] = row[2]
+    if set(notes) != {cid for cid, e in source.items() if e["details"]}:
+        raise ValueError("detail table does not cover exactly the nonempty source details")
+    if {cid for cid, field in applied if field == "hint"} != {e["id"] for e in cfg["bossModifiers"]}:
+        raise ValueError("incomplete boss hints")
+    records = []
+    for card in data["controllers"]:
+        cid = card["id"]
+        face = faces[cid]
+        if not 0 < len(face["faceText"]) <= 16:
+            raise ValueError(f"{cid}: invalid approved card face")
+        card.update(faceValue=face["faceValue"], faceText=face["faceText"])
+        tip, more = notes.get(cid, ([], []))
+        records.append(dict(face, effect=intros.get(cid, card["shortText"]), tips=tip, more=more))
+    return data, {"cards": records, "menuOnly": faces["C48"]}
+
+
 def rule_diff(old, new, path=()):
     # Limit exceptions by location as well as spelling. In particular a nested
     # 'description' inside a parameter object is not a content-text field.
@@ -127,6 +186,7 @@ def main():
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--diff-rules", metavar="PATH", nargs="?", const=CONFIG, type=Path)
     action.add_argument("--sample-out", type=Path)
+    action.add_argument("--catalog-out", type=Path)
     action.add_argument("--out", type=Path)
     action.add_argument("--cp1-config-out", type=Path)
     action.add_argument("--check-n1", type=Path)
@@ -150,21 +210,17 @@ def main():
         args.cp1_config_out.write_bytes(v113_config.render(cp1_config(old)).encode("utf-8"))
         return 0
     catalog = card_texts(old)
-    if args.out:
-        data = cp1_config(old)
-        for card in data["controllers"]:
-            face = catalog[card["id"]]
-            card.update(faceValue=face["faceValue"], faceText=face["faceText"])
-        output = args.out
-    else:
-        data, output = sample(old, catalog), args.sample_out
-    encoded = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    if output:
-        output.write_bytes(encoded)
+    if args.sample_out:
+        args.sample_out.write_bytes(v113_config.render(sample(old, catalog)).encode("utf-8"))
         return 0
-    if not SAMPLE.exists() or SAMPLE.read_bytes() != encoded:
-        print(f"sample catalog differs: {SAMPLE}")
-        return 1
+    config, catalog = full_text(old)
+    for output, data, target in [(args.out, config, CONFIG), (args.catalog_out, catalog, SAMPLE)]:
+        encoded = v113_config.render(data).encode("utf-8")
+        if output:
+            output.write_bytes(encoded)
+        elif not (args.out or args.catalog_out) and (not target.exists() or target.read_bytes() != encoded):
+            print(f"Generated file differs: {target}")
+            return 1
     return 0
 
 

@@ -199,7 +199,7 @@ namespace DiceCraft.Core
                 return;
             }
             Require(node.kind == 'o', path + " requires object.");
-            // DTO fields include the required v1.1 shortText/details keys on all six content categories.
+            // Public DTO fields form the exact JSON contract, including faceValue and faceText on controllers.
             FieldInfo[] fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public);
             if (type == typeof(ControllerParameters))
             {

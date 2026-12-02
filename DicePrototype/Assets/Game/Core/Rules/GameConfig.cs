@@ -239,6 +239,8 @@ namespace DiceCraft.Core
         // v1.1.1: cultivation cards rewrite permanent die faces; the leftmost one without a slotless enchantment takes no slot.
         public bool isCultivation;
         public ControllerParameters parameters;
+        public string faceValue;
+        public string faceText;
         public string description;
         public string shortText;
         public string details;

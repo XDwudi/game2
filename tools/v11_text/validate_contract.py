@@ -38,10 +38,10 @@ internal static class Program
     private static int Main(string[] args)
     {
         original = File.ReadAllText(args[0]);
-        Run("config.p1.1.0.accepted", () =>
+        Run("config.p1.1.4.accepted", () =>
         {
             GameConfig config = Load();
-            if (config.configVersion != "p1.1.0") throw new Exception("Live config is not p1.1.0.");
+            if (config.configVersion != "p1.1.4") throw new Exception("Live config is not p1.1.4.");
             config.Validate();
         });
         Run("config.p1.0.0.rejected", () =>
@@ -53,7 +53,10 @@ internal static class Program
 
         foreach (string category in new[] { "controllers", "consumables", "services", "diceUpgrades", "bossModifiers", "lootKinds" })
         {
-            foreach (string field in new[] { "shortText", "details" })
+            string[] fields = category == "controllers"
+                ? new[] { "shortText", "details", "faceValue", "faceText" }
+                : new[] { "shortText", "details" };
+            foreach (string field in fields)
             {
                 Run(category + "." + field + ".missing", () =>
                 {
@@ -101,6 +104,12 @@ internal static class Program
             Run(category + ".details.long-text", () => WithText(category, "details", new string('\u5219', 256)).Validate());
         }
 
+        foreach (string unit in new[] { "面", "\U0001F3B2" })
+        {
+            Run("controllers.faceText.16-" + unit, () => WithText("controllers", "faceText", Repeat(unit, 16)).Validate());
+            Run("controllers.faceText.17-" + unit, () => Reject<InvalidOperationException>(
+                () => WithText("controllers", "faceText", Repeat(unit, 17)).Validate(), "faceText exceeds 16 characters: "));
+        }
         string result = JsonSerializer.Serialize(new { runtime = Environment.Version.ToString(), passed = Passed.Count, failed = Failed.Count, checks = Passed, failures = Failed }, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(args[1], result + "\n");
         Console.WriteLine("Contract checks: " + Passed.Count + " passed, " + Failed.Count + " failed.");

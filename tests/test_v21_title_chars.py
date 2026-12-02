@@ -33,8 +33,9 @@ class TitleFontInputsTests(unittest.TestCase):
 
     def test_actual_card_copy_roles_and_unlock_primary_button(self):
         sample = json.loads((GAME.parent / "Resources/Data/CardText114.json").read_bytes())
-        self.assertEqual({c["id"] for c in sample["cards"]},
-                         set("C02 C09 C29 C41 C45 C47 C54 C56 C64 C100 C115 C137".split()))
+        config = json.loads((GAME / "Data/P0Config.json").read_bytes())
+        self.assertEqual(len(sample["cards"]), 150)
+        self.assertEqual({c["id"] for c in sample["cards"]}, {c["id"] for c in config["controllers"]})
         self.assertEqual(sample["menuOnly"]["id"], "C48")
         for card in [*sample["cards"], sample["menuOnly"]]:
             texts = [card["faceValue"], card["faceText"], card.get("effect", ""),

@@ -14,6 +14,7 @@ from typing import Iterator
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "DicePrototype/Assets/Game/Data/P0Config.json"
+CARDS = "DicePrototype/Assets/Resources/Data/CardText114.json"
 RULES = ROOT / "tools/v11_text/glossary_rules.json"
 ALLOWLIST = ROOT / "tools/v11_text/glossary_allowlist.json"
 CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0003134f]")
@@ -197,6 +198,8 @@ def csharp_texts(source: str, file: str) -> Iterator[PlayerText]:
 
 def source_files(root: Path) -> list[Path]:
     paths = [root / CONFIG]
+    if (root / CARDS).is_file():
+        paths.append(root / CARDS)
     for folder in ("UI", "Runtime"):
         directory = root / "DicePrototype/Assets/Game" / folder
         candidates = [path for path in directory.rglob("*.cs")
@@ -240,6 +243,12 @@ def scan(root: Path = ROOT, rules_path: Path = RULES, allowlist_path: Path = ALL
         if file == CONFIG:
             config = json.loads(source)
             texts.extend(config_texts(config, data["configFields"], file))
+        elif file == CARDS:
+            for card in json.loads(source)["cards"]:
+                for field in ("effect", "tips", "more"):
+                    values = [card[field]] if field == "effect" else card[field]
+                    for index, text in enumerate(values):
+                        texts.append(PlayerText(file, f"cards[{card['id']}].{field}[{index}]", text))
         else:
             texts.extend(csharp_texts(source, file))
     violations, allowed = find_violations(texts, data["rules"], allowlist)
@@ -250,7 +259,8 @@ def scan(root: Path = ROOT, rules_path: Path = RULES, allowlist_path: Path = ALL
     return {"configVersion": config.get("configVersion"), "ruleCount": len(data["rules"]),
             "scannedFiles": len(hashes), "scannedStrings": len(texts),
             "configStrings": sum(item.file == CONFIG for item in texts),
-            "csharpStrings": sum(item.file != CONFIG for item in texts),
+            "catalogStrings": sum(item.file == CARDS for item in texts),
+            "csharpStrings": sum(item.file.endswith(".cs") for item in texts),
             "violationCount": len(violations), "allowedCount": len(allowed),
             "countsByRule": {rule["id"]: sum(v["rule"] == rule["id"] for v in violations) for rule in data["rules"]},
             "countsByFile": {file: sum(v["file"] == file for v in violations) for file in hashes},
