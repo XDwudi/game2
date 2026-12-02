@@ -86,6 +86,12 @@ namespace DiceCraft
                 {
                     // Let the primary button retain its authored physical font and weight.
                     text.fontSize = UiKit.ReadableSize114(Mathf.Max(30, text.fontSize), 28);
+                    if (ThemeId11 == "deco")
+                    {
+                        // The Regular title's thin horizontal stroke needs the darker lacquer at menu size.
+                        var face = text.transform.parent.GetComponent<UnityEngine.UI.Button>().targetGraphic;
+                        for (int step = 0; step < 3; step++) face.color = Color.Lerp(face.color, Color.black, .05f);
+                    }
                 }
                 else
                 {

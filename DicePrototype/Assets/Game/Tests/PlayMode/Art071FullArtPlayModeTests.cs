@@ -21,7 +21,8 @@ namespace DiceCraft.Tests
             {
                 Assert.That(sprite.texture.filterMode,Is.EqualTo(FilterMode.Trilinear),sprite.name);
                 Assert.That(sprite.texture.mipmapCount,Is.GreaterThan(1),sprite.name);
-                Assert.That(Mathf.Max(sprite.rect.width,sprite.rect.height),Is.EqualTo(512),sprite.name);
+                Assert.That(Mathf.Max(sprite.texture.width,sprite.texture.height),Is.EqualTo(512),sprite.name);
+                Assert.That(Mathf.Max(sprite.rect.width,sprite.rect.height),Is.EqualTo(512).Within(.001f),sprite.name);
                 Assert.That(Mathf.Min(sprite.rect.width,sprite.rect.height),Is.GreaterThan(0),sprite.name);
                 Assert.That(sprite.border,Is.EqualTo(Vector4.zero),sprite.name+" illustration cannot be nine-sliced");
             }
