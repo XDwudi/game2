@@ -126,7 +126,7 @@ THEME_META = {
     "dice": {
         "body": "F4F3E9",
         "shadow": "C5C6BB",
-        "contour": "27242C",
+        "contour": "14121B",
         "shade": "soft",
         "highlight": "window",
         "dotPitch": 0,

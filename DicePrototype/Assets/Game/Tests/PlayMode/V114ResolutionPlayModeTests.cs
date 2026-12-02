@@ -41,6 +41,12 @@ namespace DiceCraft.Tests
             public int darkeningWidth = -1, darkeningStart = -1, darkeningEnd = -1;
             public List<int> excludedSteps = new List<int>();
         }
+        [Serializable] private class OutlineSample114
+        {
+            public string dieId, ink, onSha, offSha, restoredSha;
+            public int x, y, width, height, threshold=18, unstablePixels;
+            public int[] screenRows, lineWidths;
+        }
         [Serializable] private class ResolutionFrame114
         {
             public string page, unity, config, theme, screenshotSha256;
@@ -49,6 +55,7 @@ namespace DiceCraft.Tests
             public Rect safe,design;
             public float scale;
             public float diePixels, dieDesign, outlinePixels, outlineDesign;
+            public OutlineSample114 outlineSample;
             public int checkedMargins;
             public List<string> issues=new List<string>(),hits=new List<string>();
             public List<GlyphMetric114> glyphs=new List<GlyphMetric114>();
@@ -499,6 +506,21 @@ namespace DiceCraft.Tests
             return true;
         }
 
+        private static string SaveOutlineCrop114(string file,Color32[] screen,int screenWidth,OutlineSample114 sample)
+        {
+            var pixels=new Color32[sample.width*sample.height];
+            for(int row=0;row<sample.height;row++)
+                Array.Copy(screen,(sample.y+row)*screenWidth+sample.x,pixels,row*sample.width,sample.width);
+            var crop=new Texture2D(sample.width,sample.height,TextureFormat.RGBA32,false);
+            try
+            {
+                crop.SetPixels32(pixels);crop.Apply(false,false);
+                var png=crop.EncodeToPNG();File.WriteAllBytes(file,png);
+                return ExtraHash07(png);
+            }
+            finally { UnityEngine.Object.Destroy(crop); }
+        }
+
         private IEnumerator ResolutionPage114(string page,bool pool=false)
         {
             yield return W11Settle();
@@ -539,28 +561,51 @@ namespace DiceCraft.Tests
                 var outline=orientation.Find("InkContour").GetComponent<Renderer>();
                 bool enabled=outline.enabled;
                 outline.enabled=false;
+                Color32[] without;
+                Rect bounds;
+                Vector3 c;
                 try
                 {
                     yield return new WaitForEndOfFrame();
                     var noLine=ScreenCapture.CaptureScreenshotAsTexture();
-                    var without=noLine.GetPixels32();UnityEngine.Object.Destroy(noLine);
-                    var bounds=V06ScreenRect((RectTransform)FindActive<Transform>("Die_"+firstDie.dieId));
-                    var c=app.table.viewCamera.WorldToScreenPoint(orientation.position);
-                    var widths=new List<int>();
-                    for(int j=-2;j<=2;j++)
-                    {
-                        int y=Mathf.Clamp(Mathf.RoundToInt(c.y+j*frame.scale*3),0,frame.height-1);
-                        int line=0;
-                        for(int x=Mathf.Clamp((int)bounds.xMin,0,frame.width-1);x<Math.Min(frame.width,(int)c.x);x++)
-                        {
-                            int k=y*frame.width+x;if(Difference114(original[k],without[k])>=18)line++;
-                        }
-                        if(line>0)widths.Add(line);
-                    }
-                    if(widths.Count>0){widths.Sort();frame.outlinePixels=widths[widths.Count/2];frame.outlineDesign=frame.outlinePixels/frame.scale;}
-                    else frame.issues.Add("RES03 could not measure outline in capture");
+                    without=noLine.GetPixels32();UnityEngine.Object.Destroy(noLine);
+                    bounds=V06ScreenRect((RectTransform)FindActive<Transform>("Die_"+firstDie.dieId));
+                    c=app.table.viewCamera.WorldToScreenPoint(orientation.position);
                 }
                 finally{outline.enabled=enabled;}
+                yield return new WaitForEndOfFrame();
+                var restoredLine=ScreenCapture.CaptureScreenshotAsTexture();
+                var restored=restoredLine.GetPixels32();UnityEngine.Object.Destroy(restoredLine);
+                var properties=new MaterialPropertyBlock();
+                outline.GetPropertyBlock(properties);
+                var sample=new OutlineSample114 {dieId=firstDie.dieId, ink=ColorUtility.ToHtmlStringRGB(properties.GetColor("_BaseColor")),
+                    x=Mathf.Clamp((int)bounds.xMin,0,frame.width-1),screenRows=new int[5],lineWidths=new int[5]};
+                sample.width=Math.Min(frame.width,(int)c.x)-sample.x;
+                var widths=new List<int>();
+                for(int j=-2;j<=2;j++)
+                {
+                    int y=Mathf.Clamp(Mathf.RoundToInt(c.y+j*frame.scale*3),0,frame.height-1);
+                    sample.screenRows[j+2]=y;
+                    for(int x=sample.x;x<sample.x+sample.width;x++)
+                    {
+                        int k=y*frame.width+x;
+                        if(Difference114(original[k],without[k])>=sample.threshold)sample.lineWidths[j+2]++;
+                        if(Difference114(original[k],restored[k])>0)sample.unstablePixels++;
+                    }
+                    if(sample.lineWidths[j+2]>0)widths.Add(sample.lineWidths[j+2]);
+                }
+                if(widths.Count>0){widths.Sort();frame.outlinePixels=widths[widths.Count/2];frame.outlineDesign=frame.outlinePixels/frame.scale;}
+                else frame.issues.Add("RES03 could not measure outline in capture");
+                if(sample.unstablePixels>0)frame.issues.Add("RES03 outline restore differs on "+sample.unstablePixels+" sampled pixels");
+                sample.y=sample.screenRows.Min();sample.height=sample.screenRows.Max()-sample.y+1;
+                frame.outlineSample=sample;
+                if(sample.width>0)
+                {
+                    string folder=Path.Combine(dir,"outline",page);Directory.CreateDirectory(folder);
+                    sample.onSha=SaveOutlineCrop114(Path.Combine(folder,"on.png"),original,frame.width,sample);
+                    sample.offSha=SaveOutlineCrop114(Path.Combine(folder,"off.png"),without,frame.width,sample);
+                    sample.restoredSha=SaveOutlineCrop114(Path.Combine(folder,"restored.png"),restored,frame.width,sample);
+                }
             }
             foreach(var t in texts)t.enabled=false;
             Color32[] bare;
