@@ -31,7 +31,7 @@ Shader "DiceCraft/Art114/Enamel"
             {
                 half l=saturate(dot(normalize(i.normal),GetMainLight().direction));
                 half tone=smoothstep(.2,.85,l);
-                if(_ShadeMode114>.5) tone=_ShadeMode114>1.5 ? .5*(step(.27,l)+step(.70,l)) : step(.55,l);
+                if(_ShadeMode114>.5) tone=_ShadeMode114>1.5 ? .5*(smoothstep(.21,.33,l)+smoothstep(.64,.76,l)) : step(.55,l);
                 return half4(i.color.rgb*(.76+.24*tone),1);
             }
             ENDHLSL

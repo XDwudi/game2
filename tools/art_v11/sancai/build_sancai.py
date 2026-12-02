@@ -75,6 +75,19 @@ PALETTE = {
 }
 THEME_META = {
     "id": "sancai",
+    "dice": {
+        "body": "F6E8CD",
+        "shadow": "BC9168",
+        "contour": "432918",
+        "shade": "three",
+        "highlight": "stripe",
+        "dotPitch": 0,
+        "width": 1.5,
+        "reflection": 0.36,
+        "feather": 0.014,
+        "dotStrength": 0,
+        "centerLight": 0
+    },
     "displayName": "唐三彩陶坊",
     "description": ("琥珀、铜绿、乳白三色铅釉：圆润软棱的釉面陶板、海棠委角、祥云卷角、细密开片与流釉，深褐陶胎桌面；"
                     "主按钮用琥珀金釉，深钴蓝只留给稀有。"

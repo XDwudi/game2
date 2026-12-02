@@ -21,7 +21,7 @@ namespace DiceCraft.Tests
         }
         [Serializable] private sealed class ActionTour114
         {
-            public string phase, unity, runtime, tests, config;
+            public string phase, source, theme, unity, runtime, tests, config;
             public List<ActionFrame114> frames = new List<ActionFrame114>();
         }
 
@@ -36,10 +36,10 @@ namespace DiceCraft.Tests
         private IEnumerator CaptureInteraction114()
         {
             string phase = typeof(PageButton15).GetProperty("PointerReadyAt") == null ? "before" : "sample";
-            string root = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", "artifacts/cache/v114/interaction", phase,
+            string root = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", ReviewFolder114("artifacts/cache/v114/interaction"), phase,
                 Screen.width + "x" + Screen.height, DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")));
             Directory.CreateDirectory(root);
-            var manifest = new ActionTour114 { phase = phase, unity = Application.unityVersion,
+            var manifest = new ActionTour114 { phase = phase, source = ReviewHead114(), theme = app.ThemeId11, unity = Application.unityVersion,
                 runtime = typeof(GameApp).Module.ModuleVersionId.ToString(), tests = GetType().Module.ModuleVersionId.ToString(),
                 config = app.Config.configVersion };
             IEnumerator Frame(string group, string name)

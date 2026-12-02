@@ -20,7 +20,6 @@ namespace DiceCraft
 
         private TrayFloor114 MenuFloor114()
         {
-            if (ThemeId11 != GameTheme.DefaultId) return null;
             if (menuFloors114 == null)
                 menuFloors114 = JsonUtility.FromJson<TrayFloors114>(Resources.Load<TextAsset>("MenuArt17/floor").text);
             return System.Array.Find(menuFloors114.trays, tray => tray.theme == ThemeId11);

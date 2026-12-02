@@ -89,6 +89,32 @@ OPTIONAL_UI_OVERRIDES = {f"ui_emblem_tier{tier}" for tier in range(1, 5)} | {
 }
 
 
+DICE_CONTRACT = {
+    "colors": ["body", "shadow", "contour"],
+    "shade": ["soft", "two", "three"],
+    "highlight": ["none", "window", "stripe"],
+    "ranges": {"dotPitch": [0, 16], "width": [1, 4], "reflection": [0, 1], "feather": [0, .1],
+               "dotStrength": [0, 1], "centerLight": [0, 1]},
+}
+
+
+def dice_problems(dice: dict, contract: dict) -> list[str]:
+    if not isinstance(dice, dict):
+        return ["DICE: missing visual profile"]
+    problems = []
+    for field in contract["colors"]:
+        if not re.fullmatch(r"[0-9A-F]{6}", str(dice.get(field, ""))):
+            problems.append("DICE: invalid colour " + field)
+    for field in ("shade", "highlight"):
+        if dice.get(field) not in contract[field]:
+            problems.append("DICE: invalid " + field)
+    for field, (low, high) in contract["ranges"].items():
+        value = dice.get(field)
+        if type(value) not in (int, float) or not low <= value <= high:
+            problems.append("DICE: out of range " + field)
+    return problems
+
+
 def build_contract() -> dict:
     index = guid_index()
     code = code_text()
@@ -116,7 +142,7 @@ def build_contract() -> dict:
         }
         if name in OPTIONAL_UI_OVERRIDES:
             seen[name]["optionalOverride"] = True
-    return {"scene": SCENE.relative_to(ROOT).as_posix(), "count": len(seen),
+    return {"scene": SCENE.relative_to(ROOT).as_posix(), "count": len(seen), "dice": DICE_CONTRACT,
             "sprites": sorted(seen.values(), key=lambda s: s["name"])}
 
 
@@ -167,7 +193,9 @@ def cmd_audit(theme: str, strict: bool, themes_root: Path = THEMES) -> int:
     optional_fallback = [n for n, s in sprites.items() if s.get("optionalOverride") and n not in shipped]
     manifest = folder.parent / "theme.json"
     if manifest.exists():
-        fonts = json.loads(manifest.read_text(encoding="utf-8")).get("fonts")
+        theme_data = json.loads(manifest.read_text(encoding="utf-8"))
+        problems.extend(dice_problems(theme_data.get("dice"), data["dice"]))
+        fonts = theme_data.get("fonts")
         if fonts is not None:
             if not isinstance(fonts, dict) or fonts.get("title") != "Fonts/title":
                 problems.append("FONT: expected title resource Fonts/title")

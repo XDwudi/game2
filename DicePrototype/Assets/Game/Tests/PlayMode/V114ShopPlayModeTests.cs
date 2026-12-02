@@ -19,7 +19,7 @@ namespace DiceCraft.Tests
         {
             yield return new WaitForSecondsRealtime(.25f);
             yield return new WaitForEndOfFrame();
-            string dir=Path.Combine(Application.dataPath,"../../artifacts/cache/v114/w5",Screen.width+"x"+Screen.height);
+            string dir=Path.Combine(Application.dataPath,ReviewFolder114("../../artifacts/cache/v114/w5"),Screen.width+"x"+Screen.height);
             Directory.CreateDirectory(dir);
             var image=ScreenCapture.CaptureScreenshotAsTexture();
             try { File.WriteAllBytes(Path.Combine(dir,label+".png"),image.EncodeToPNG()); }
@@ -31,7 +31,7 @@ namespace DiceCraft.Tests
         {
             var fixture=ShopBoundaryFixture();
             yield return LoadBoundaryFixture(fixture);ResumeBoundaryFixture();
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             long gold=app.Session.State.gold, sequence=app.Session.ActionSequence;
             int used=app.Session.State.shop.selfStudyUsed, price=app.Session.GetStudyPrice("pair");
             Click("Study");Click("StudyBuypair");
@@ -54,7 +54,7 @@ namespace DiceCraft.Tests
         {
             var fixture=ShopBoundaryFixture();
             yield return LoadBoundaryFixture(fixture);ResumeBoundaryFixture();
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             string stable=StateJson();
             Click("CustomUpgrade111");
             var options=app.Session.CustomDieUpgradeOptions(); Assert.That(options.Length,Is.EqualTo(10));
@@ -101,7 +101,7 @@ namespace DiceCraft.Tests
             die.faces[0].isGold = true;
             die.faces[0].baseWeight = 2;
             yield return LoadBoundaryFixture(fixture); ResumeBoundaryFixture();
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             string original = StateJson();
             Assert.That(app.Session.IsUpgradeTargetLegal("U06", die.dieId, "F01"), Is.False);
             Assert.That(app.Session.IsUpgradeTargetLegal("U06", die.dieId, "F02"), Is.True);
@@ -128,7 +128,7 @@ namespace DiceCraft.Tests
         public IEnumerator PLAY_V114_PICK03_BothPickersHaveOnePrimaryAndVisibleText()
         {
             yield return LoadBoundaryFixture(ShopBoundaryFixture());ResumeBoundaryFixture();
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             foreach(var entry in new[]{"Study","CustomUpgrade111"})
             {
                 Click(entry);yield return new WaitForSecondsRealtime(.25f);
@@ -169,7 +169,7 @@ namespace DiceCraft.Tests
         public IEnumerator PLAY_V114_PICK04_CustomTwoFacePreviewAndCancel()
         {
             var fixture=ShopBoundaryFixture();yield return LoadBoundaryFixture(fixture);ResumeBoundaryFixture();
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             string stable=StateJson();
             var die=app.ViewState.dice.OrderBy(d=>d.createdSerial).First(d=>app.Session.LegalUpgradeFaces("U03",d.dieId).Length>=2);
             var faces=app.Session.LegalUpgradeFaces("U03",die.dieId).Take(2).ToArray();

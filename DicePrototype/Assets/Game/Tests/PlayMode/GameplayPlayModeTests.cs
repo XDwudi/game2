@@ -40,7 +40,8 @@ namespace DiceCraft.Tests
             GameApp.SaveDirectoryOverride = saveDirectory; GameApp.SuppressStartupDisplay=true;
             originalThemePreference=PlayerPrefs.HasKey(ThemeRegistry.PreferenceKey)?PlayerPrefs.GetString(ThemeRegistry.PreferenceKey):null;
             originalActiveTheme=ThemeRegistry.Current?.Id;
-            PlayerPrefs.DeleteKey(ThemeRegistry.PreferenceKey);
+            if (ReviewTheme114 == GameTheme.DefaultId) PlayerPrefs.DeleteKey(ThemeRegistry.PreferenceKey);
+            else PlayerPrefs.SetString(ThemeRegistry.PreferenceKey, ReviewTheme114);
             // v0.73: the quality preference is isolated like the others. A test that fails after switching to
             // low quality used to leave it behind (an iterator's finally does not run when a nested wait throws),
             // and every later test that assumes the standard default then failed with it.
@@ -392,6 +393,7 @@ namespace DiceCraft.Tests
             double startupDeadline=Time.realtimeSinceStartupAsDouble+30;
             while(!app.StartupReady07&&Time.realtimeSinceStartupAsDouble<startupDeadline)yield return null;
             Assert.That(app.StartupReady07,Is.True,"Bootstrap storage initialization did not finish within30s.");
+            if (ReviewTheme114 != GameTheme.DefaultId) Assert.That(app.ThemeId11,Is.EqualTo(ReviewTheme114));
             Canvas.ForceUpdateCanvases();
         }
         private void StartRun(string seed)

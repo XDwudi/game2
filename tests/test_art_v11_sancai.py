@@ -590,7 +590,7 @@ class SancaiArtTests(unittest.TestCase):
         self.assertGreaterEqual(float(contrast(value, warning)), 1.5)
 
     def test_theme_json_schema(self):
-        self.assertEqual(set(self.theme), {"id", "displayName", "description", "order", "preview", "fonts", "palette"})
+        self.assertEqual(set(self.theme), {"id", "displayName", "description", "order", "preview", "fonts", "palette", "dice"})
         self.assertEqual(self.theme["fonts"], {"title": "Fonts/title",
                           "roles": ["screenTitle", "stageNumber", "bigNumber", "bossName", "primaryButton"]})
         self.assertTrue((ROOT / THEME / "Fonts/title.asset").is_file())

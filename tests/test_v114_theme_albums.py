@@ -1,0 +1,67 @@
+"""Check album identity, PNG integrity, real frame dimensions and resume behavior on small synthetic inputs."""
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+from PIL import Image
+
+SPEC = importlib.util.spec_from_file_location("theme_albums", Path(__file__).resolve().parents[1]/"tools/v114_theme_albums.py")
+albums = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(albums)
+
+
+class ThemeAlbumChecks(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.attempt = Path(temp.name)
+        self.head = "a"*40
+        self.theme = "glass"
+        self.size = "16x9"
+        self.root = self.attempt/"images"/self.head/self.theme/"time"
+        scene_names = {
+            "cp1-dice": ["01-menu-empty", "03-menu-saved", "07-eight-finishes", "10-weight-five"],
+            "w4": [f"{s}-{v}" for s in ("Shop", "Table", "Compact", "Tile") for v in ("plain", "enchanted")] + ["C29-hover"],
+            "w5": ["study", "custom-upgrades", "face-S1", "face-S2", "face-S3"],
+            "interaction": [str(i) for i in range(9)],
+        }
+        for group, names in scene_names.items():
+            folder = self.root/group/"sample"/self.size
+            rows = []
+            for name in names:
+                path = folder/(("move/" if group=="interaction" else "")+name+".png")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                Image.new("RGB",(16,9),(20,30,40)).save(path)
+                row = dict(sha256=albums.sha(path))
+                if group=="interaction":
+                    row.update(group="move",name=name)
+                else:
+                    row["file" if group=="cp1-dice" else "name"]=name+".png"
+                rows.append(row)
+            info = dict(source=self.head, theme=self.theme, runtimeMvid="runtime", testsMvid="tests", completed=True)
+            info["frames" if group=="interaction" else "images"]=rows
+            (folder/"manifest.json").write_text(json.dumps(info),encoding="utf8")
+        xml = self.attempt/"result.xml"
+        root=ET.Element("test-run")
+        for name in albums.CASES:
+            ET.SubElement(root,"test-case",name=name,result="Passed")
+        xml.write_bytes(ET.tostring(root))
+        self.receipt=dict(head=self.head,theme=self.theme,size=self.size,xml=xml.name,xmlSha256=albums.sha(xml),
+                          manifests=albums.manifests(self.attempt,self.head,self.theme,self.size))
+        (self.attempt/"receipt.json").write_text(json.dumps(self.receipt),encoding="utf8")
+
+    def test_only_resumes_a_bound_complete_group(self):
+        self.assertTrue(albums.accepted(self.attempt,self.head,self.theme,self.size))
+        self.assertFalse(albums.accepted(self.attempt,self.head,"comic",self.size))
+        next(self.root.glob("**/C29-hover.png")).write_bytes(b"changed")
+        self.assertFalse(albums.accepted(self.attempt,self.head,self.theme,self.size))
+
+    def test_dimensions_and_nunit_failures_are_rejected(self):
+        with self.assertRaisesRegex(ValueError,"GameView mismatch"):
+            albums.manifests(self.attempt,self.head,self.theme,"32x18")
+        xml=self.attempt/self.receipt["xml"]
+        xml.write_bytes(xml.read_bytes().replace(b"Passed",b"Failed",1))
+        self.assertFalse(albums.accepted(self.attempt,self.head,self.theme,self.size))

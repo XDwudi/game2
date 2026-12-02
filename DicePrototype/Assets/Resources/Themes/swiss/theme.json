@@ -1,5 +1,18 @@
 {
   "id": "swiss",
+  "dice": {
+    "body": "FAF9F3",
+    "shadow": "D5D6D4",
+    "contour": "101010",
+    "shade": "two",
+    "highlight": "none",
+    "dotPitch": 0,
+    "width": 1.5,
+    "reflection": 0,
+    "feather": 0,
+    "dotStrength": 0,
+    "centerLight": 0
+  },
   "displayName": "瑞士现代主义",
   "description": "暖白纸面、黑色块与粗黑线、红色斜切，硬边平涂。依据：ArtSource/StyleKit/themes/swiss/concepts；色板来自界面件生成器的建议（tools/art_v11/swiss/README.md）",
   "order": 1,

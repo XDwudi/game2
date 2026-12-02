@@ -48,7 +48,7 @@ namespace DiceCraft.Tests
             var image=ScreenCapture.CaptureScreenshotAsTexture();
             try
             {
-                string dir=Path.GetFullPath(Path.Combine(Application.dataPath,"../../artifacts/cache/v114/dice",
+                string dir=Path.GetFullPath(Path.Combine(Application.dataPath,ReviewFolder114("../../artifacts/cache/v114/dice"),
                     Screen.width+"x"+Screen.height));
                 Directory.CreateDirectory(dir);
                 File.WriteAllBytes(Path.Combine(dir,name+".png"),image.EncodeToPNG());

@@ -14,7 +14,8 @@ namespace DiceCraft
                 bodyShadowProperties071 = new MaterialPropertyBlock();
                 shadowCoverageId071 = Shader.PropertyToID("_ShadowCoverage071");
             }
-            visual.body.GetPropertyBlock(bodyShadowProperties071);
+            // This block owns the complete per-die body state, including theme overrides.
+            bodyShadowProperties071.Clear();
             bodyShadowProperties071.SetFloat(shadowCoverageId071, (held || die.lifetime == "stage_temporary" ? .5f : 1f) * (die.isGlass ? .6f : 1f));
             BindPrintProperties114(visual, die, bodyShadowProperties071);
             visual.body.SetPropertyBlock(bodyShadowProperties071);

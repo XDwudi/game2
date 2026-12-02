@@ -33,6 +33,7 @@ namespace DiceCraft
             public bool preview;
             public ThemePalette.Hexes palette;
             public FontsFile fonts;
+            public DiceProfile dice;
         }
 
         [Serializable]
@@ -42,6 +43,33 @@ namespace DiceCraft
             public string[] roles;
         }
 
+        [Serializable]
+        public sealed class DiceProfile
+        {
+            public string body, shadow, contour, shade, highlight;
+            public float dotPitch, width, reflection, feather, dotStrength, centerLight;
+
+            internal Color BodyColor, ShadowColor, ContourColor;
+            internal int ShadeMode, HighlightMode;
+
+            internal DiceProfile Resolve()
+            {
+                if (!ThemePalette.TryHex(body, out BodyColor) || !ThemePalette.TryHex(shadow, out ShadowColor)
+                    || !ThemePalette.TryHex(contour, out ContourColor) || width <= 0)
+                    throw new FormatException("Invalid dice palette or contour width");
+                ShadeMode = shade == "soft" ? 0 : shade == "two" ? 1 : shade == "three" ? 2 : -1;
+                HighlightMode = highlight == "none" ? 0 : highlight == "window" ? 1 : highlight == "stripe" ? 2 : -1;
+                if (ShadeMode < 0 || HighlightMode < 0) throw new FormatException("Unknown dice shading mode");
+                return this;
+            }
+
+            internal static DiceProfile Default() => new DiceProfile {
+                body="F4E8CB", shadow="D9C9A3", contour="162629", shade="two", highlight="window",
+                width=2, dotPitch=3.4f, reflection=.045f, dotStrength=.11f
+            }.Resolve();
+        }
+
+        public DiceProfile Dice { get; private set; }
         private FontsFile fonts;
         public TMP_FontAsset TitleFont { get; private set; }
         public TextRole TitleRoles { get; private set; }
@@ -72,7 +100,7 @@ namespace DiceCraft
         private Texture2D feltTile,tableScene,pageScene;
         private Sprite previewImage;
 
-        public static GameTheme CreateDefault()=>new GameTheme{Id=DefaultId,DisplayName="默认",Description="",Order=0,Palette=new ThemePalette(),loaded=true};
+        public static GameTheme CreateDefault()=>new GameTheme{Id=DefaultId,DisplayName="默认",Description="",Order=0,Palette=new ThemePalette(),Dice=DiceProfile.Default(),loaded=true};
 
         /// <summary>Tests only (W20X-02): a theme built in memory, never from a file, so no test picture ships under
         /// Resources. It is a preview theme with the given palette and table pictures; <paramref name="spritesFrom"/> lends it
@@ -83,7 +111,7 @@ namespace DiceCraft
             if(string.IsNullOrEmpty(id)||id==DefaultId)throw new ArgumentException("A test theme needs its own id.",nameof(id));
             spritesFrom?.EnsureLoaded();
             return new GameTheme{Id=id,DisplayName=id,Description="",Order=1000,Preview=true,Palette=palette??new ThemePalette(),loaded=true,
-                templates=spritesFrom?.templates,artFrom=spritesFrom,feltTile=spritesFrom?.feltTile,tableScene=table,pageScene=page,
+                Dice=spritesFrom?.Dice??DiceProfile.Default(),templates=spritesFrom?.templates,artFrom=spritesFrom,feltTile=spritesFrom?.feltTile,tableScene=table,pageScene=page,
                 TitleFont=titleFont,TitleRoles=titleFont!=null?titleRoles:TextRole.None};
         }
 
@@ -94,7 +122,10 @@ namespace DiceCraft
             try{data=JsonUtility.FromJson<ThemeFile>(file.text);}
             catch(Exception e){Debug.LogWarning("V11 theme file ignored: "+e.Message);return null;}
             if(data==null||string.IsNullOrEmpty(data.id)||data.id==DefaultId)return null;
-            return new GameTheme{Id=data.id,DisplayName=string.IsNullOrEmpty(data.displayName)?data.id:data.displayName,
+            DiceProfile dice;
+            try { dice=data.dice?.Resolve()??DiceProfile.Default(); }
+            catch (FormatException e) { Debug.LogWarning("Invalid dice in theme "+data.id+": "+e.Message); dice=DiceProfile.Default(); }
+            return new GameTheme{Dice=dice,Id=data.id,DisplayName=string.IsNullOrEmpty(data.displayName)?data.id:data.displayName,
                 Description=data.description??"",Order=data.order,Preview=data.preview,Palette=ThemePalette.From(data.palette),fonts=data.fonts};
         }
 

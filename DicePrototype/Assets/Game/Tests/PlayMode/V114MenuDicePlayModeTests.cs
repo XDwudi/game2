@@ -65,10 +65,10 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V114_MENU01_DefaultRealDiceStayInsideTrayClearOfAllFourCards()
         {
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             var floors=Resources.Load<TextAsset>("MenuArt17/floor");
             Assert.That(floors,Is.Not.Null);
-            var floor=JsonUtility.FromJson<FloorList114>(floors.text).trays.Single(t=>t.theme==GameTheme.DefaultId).corners;
+            var floor=JsonUtility.FromJson<FloorList114>(floors.text).trays.Single(t=>t.theme==ReviewTheme114).corners;
             Assert.That(floor,Has.Length.EqualTo(4));
             Vector2 Design(Vector2 screen)
             {

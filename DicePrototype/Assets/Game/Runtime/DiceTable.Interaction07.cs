@@ -41,7 +41,7 @@ namespace DiceCraft
             v.hovered114=hovered;
             if(contourProperties07==null)contourProperties07=new MaterialPropertyBlock();
             v.outlineRenderer.GetPropertyBlock(contourProperties07);
-            contourProperties07.SetColor("_BaseColor",hovered?UiKit.Paper:UiKit.Ink);
+            contourProperties07.SetColor("_BaseColor",hovered?UiKit.Paper:ContourInk114);
             v.outlineRenderer.SetPropertyBlock(contourProperties07);
         }
         public void TickLayoutTransitions07(float seconds)

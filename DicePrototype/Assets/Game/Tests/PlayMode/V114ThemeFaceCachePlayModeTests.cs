@@ -29,7 +29,7 @@ namespace DiceCraft.Tests
             if (!string.IsNullOrEmpty(evidence)) Directory.CreateDirectory(evidence);
             var failures = new List<string>();
             var center = new Vector2(960, 540);
-            string[] themes = { GameTheme.DefaultId, "swiss", "deco" };
+            string[] themes = { GameTheme.DefaultId, "swiss", "sancai", "comic", "deco", "glass" };
             try
             {
                 for (int step = 0; step <= 10; step++)

@@ -18,7 +18,7 @@ namespace DiceCraft.Tests
             try
             {
                 string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", "artifacts/cache/v114",
-                    group, Screen.width + "x" + Screen.height));
+                    ReviewFolder114(group), Screen.width + "x" + Screen.height));
                 Directory.CreateDirectory(folder);
                 File.WriteAllBytes(Path.Combine(folder, label + ".png"), shot.EncodeToPNG());
             }

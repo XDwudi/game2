@@ -14,6 +14,10 @@ Shader "DiceCraft/Art114/Body"
         _ShadeMode114("0 smooth, 1 two tones, 2 three tones",Float)=1
         _Highlight114("0 none, 1 window, 2 stripe",Float)=1
         _DotPitch114("Shadow dot pitch (design px)",Float)=3.4
+        _DotStrength114("Ink dot strength",Float)=.11
+        _Reflection114("Ordinary face highlight",Float)=.045
+        _Feather114("Highlight edge softness",Float)=0
+        _CenterLight114("Milky face centre",Float)=0
     }
     SubShader
     {
@@ -24,7 +28,7 @@ Shader "DiceCraft/Art114/Body"
         CBUFFER_START(UnityPerMaterial)
         half4 _BaseColor, _Shade114, _Gold114, _GoldLight114, _GoldShade114;
         half _Glass, _GlassOpacity, _ShadowCoverage071, _Temporary114;
-        float _ShadeMode114, _Highlight114, _DotPitch114;
+        float _ShadeMode114, _Highlight114, _DotPitch114, _DotStrength114, _Reflection114, _Feather114, _CenterLight114;
         float _FaceFlags114[6];
         CBUFFER_END
         float _DiceScale114, _GoldPhase114;
@@ -57,12 +61,12 @@ Shader "DiceCraft/Art114/Body"
             float grains=.62*Grain(floor(local*165))+.38*Grain(floor(local*53));
             return half3(.965,.936,.906)*(.94+.12*grains);
         }
-        half Glint(float2 uv)
+        half Glint(float2 uv, float style, float feather)
         {
-            if(_Highlight114<.5) return 0;
-            float2 q=abs(uv-float2(-.19,.265))-(_Highlight114>1.5?float2(.19,.009):float2(.075,.027));
+            if(style<.5) return 0;
+            float2 q=abs(uv-float2(-.19,.265))-(style>1.5?float2(.19,.009):float2(.075,.027));
             float d=length(max(q,0)) + min(max(q.x,q.y),0)-.009;
-            return 1-smoothstep(-.001,max(fwidth(d),.002),d);
+            return 1-smoothstep(-.001-feather,max(fwidth(d),.002)+feather,d);
         }
         half4 Front(Varyings v):SV_Target
         {
@@ -73,11 +77,20 @@ Shader "DiceCraft/Art114/Body"
             float flags=_FaceFlags114[face]; bool gold=flags>=4;
             float finish=flags-(gold?4:0); bool smoothFace=finish==1, rough=finish==2;
             float diagonal=saturate(.5 + (uv.y-uv.x)*.63);
-            half window=Glint(uv);
+            half window=Glint(uv,_Highlight114,_Feather114);
+            // The rules always read as glaze or glass, also on matt/no-glint Swiss ceramic.
+            half finishWindow=(smoothFace || _Glass>0) ? Glint(uv,1,0) : window;
             if(gold)
             {
                 half3 metal=lerp(_GoldShade114.rgb,_Gold114.rgb,smoothstep(.06,.49,diagonal));
                 metal=lerp(metal,_GoldLight114.rgb,smoothstep(.52,.94,diagonal)*.78);
+                // Swiss uses signal red for its UI gold token. Keep that tint at the centre
+                // of the reflection, with bronze and pale gold carrying the rest of the metal.
+                if(_Gold114.g<=_Gold114.b)
+                {
+                    half3 warmMetal=lerp(_GoldShade114.rgb,_GoldLight114.rgb,smoothstep(.08,.94,diagonal)*.82);
+                    metal=lerp(warmMetal,_Gold114.rgb,1-smoothstep(0,.045,abs(diagonal-.5)));
+                }
                 float brush=sin(uv.y*1050+uv.x*24);
                 brush*=saturate(1-fwidth(uv.y)*190);
                 metal*=.985+.015*brush;
@@ -90,7 +103,7 @@ Shader "DiceCraft/Art114/Body"
                 {
                     // Glaze sits on the gold leaf. Its crisp window remains visible even with the sweep stopped.
                     coating*=1.04;
-                    reflection=window*.40+.15*pow(saturate(dot(n,normalize(key.direction+eye))),100);
+                    reflection=finishWindow*.40+.15*pow(saturate(dot(n,normalize(key.direction+eye))),100);
                 }
                 else if(rough)
                 {
@@ -102,14 +115,15 @@ Shader "DiceCraft/Art114/Body"
                 return half4(coating+(sweep*.22+reflection)*_GoldLight114.rgb,1);
             }
             half tone=smoothstep(.2,.85,l);
-            if(_ShadeMode114>.5) tone=_ShadeMode114>1.5 ? .5*(step(.27,l)+step(.70,l)) : step(.55,l);
+            if(_ShadeMode114>.5) tone=_ShadeMode114>1.5 ? .5*(smoothstep(.21,.33,l)+smoothstep(.64,.76,l)) : step(.55,l);
             half3 color=lerp(_Shade114.rgb,_BaseColor.rgb,tone);
+            color=lerp(color,half3(1,1,1),_CenterLight114*(1-smoothstep(.08,.48,length(uv))));
             if(_DotPitch114>0 && l<.56)
             {
                 float2 px=v.pos.xy/max(.4,_DiceScale114);
                 float2 dots=frac(float2(px.x+px.y,px.y-px.x)*.7071/_DotPitch114)-.5;
                 float d=length(dots);
-                color*=1-.11*(1-smoothstep(.09,.18+fwidth(d)*.5,d));
+                color*=1-_DotStrength114*(1-smoothstep(.09,.18+fwidth(d)*.5,d));
             }
             if(rough)
             {
@@ -119,11 +133,12 @@ Shader "DiceCraft/Art114/Body"
             {
                 half spec=pow(saturate(dot(n,normalize(key.direction+eye))),smoothFace?100:50);
                 color*=smoothFace?1.04:1;
-                color+=key.color*(spec*(smoothFace?.21:.065)+window*(smoothFace?.21:.045));
+                color+=key.color*(spec*(smoothFace?.21:.065)+finishWindow*(smoothFace?.21:_Reflection114));
+                if(!smoothFace && _Reflection114>=1) color=lerp(color,half3(1,1,1),window);
             }
             color=lerp(color,color*half3(.81,.95,1.09),_Temporary114*.36);
             if(_Glass<=0) return half4(color,1);
-            half glassWindow=rough?0:window;
+            half glassWindow=rough?0:finishWindow;
             half3 glass=lerp(_BaseColor.rgb*(.68+.26*l),half3(.83,.96,1),min(.9,fresnel+.5*glassWindow));
             if(rough) glass*=StoneFinish114(v.local);
             if(smoothFace) glass=lerp(glass,half3(.90,.98,1),.42*glassWindow);

@@ -250,22 +250,31 @@ namespace DiceCraft.Tests
         {
             var die=DiceFactory.CreateStandard(app.Config,114007);die.faces[0].isGold=true;
             Mesh previous=null;
-            for(int i=0;i<10;i++)
+            string[] sequence = { "default", "swiss", "sancai", "comic", "deco", "glass", "swiss", "glass", "sancai", "default" };
+            for(int i=0;i<sequence.Length;i++)
             {
-                bool printed=i%2==0;
-                app.ApplyTheme11(printed?GameTheme.DefaultId:"swiss",false);
+                app.ApplyTheme11(sequence[i], false);
                 app.table.ShowPreview(die,new Vector2(960,540),Quaternion.identity,1);
                 var pose=app.table.GetFaceOrientation("$die-preview");
                 var mesh=pose.Find("Face_F01").GetComponent<MeshFilter>().sharedMesh;
                 Assert.That(mesh,Is.Not.SameAs(previous));previous=mesh;
-                if(printed)
+                var body = pose.Find("Body").GetComponent<MeshRenderer>();
+                Assert.That(body.sharedMaterial.shader.name, Is.EqualTo("DiceCraft/Art114/Body"));
+                var block=new MaterialPropertyBlock();
+                body.GetPropertyBlock(block);
+                Assert.That(block.GetFloatArray("_FaceFlags114")[0],Is.EqualTo(4));
+                Assert.That(mesh.colors.Any(c=>Vector4.Distance(c,UiKit.Ink)<.002f),Is.True);
+                var profile=ThemeRegistry.Current.Dice;
+                Assert.That(profile,Is.Not.Null);
+                if (sequence[i] == GameTheme.DefaultId)
+                    Assert.That(block.HasColor("_BaseColor"), Is.False, "Return to the bound CP1 body colour.");
+                else
                 {
-                    var block=new MaterialPropertyBlock();
-                    pose.Find("Body").GetComponent<MeshRenderer>().GetPropertyBlock(block);
-                    Assert.That(block.GetFloatArray("_FaceFlags114")[0],Is.EqualTo(4));
-                    Assert.That(mesh.colors.Any(c=>Vector4.Distance(c,UiKit.Ink)<.002f),Is.True);
+                    Assert.That(ThemePalette.TryHex(profile.body, out var tint), Is.True);
+                    Assert.That(Vector4.Distance(block.GetColor("_BaseColor"),tint), Is.LessThan(.003f));
+                    Assert.That(block.GetFloat("_DotPitch114"),Is.EqualTo(profile.dotPitch));
                 }
-                else Assert.That(mesh.colors.Any(c=>Vector4.Distance(c,UiKit.Gold)<.002f),Is.True);
+                Assert.That(app.ThemeId11, Is.EqualTo(sequence[i]));
                 yield return null;
             }
         }

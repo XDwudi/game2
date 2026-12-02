@@ -64,7 +64,7 @@ namespace DiceCraft.Tests
         }
         [Serializable] private sealed class Cp1CardManifest114
         {
-            public string phase, utc, head, unity, config, configHash, runtimeHash, testHash, runtimeMvid, testsMvid;
+            public string phase, theme, utc, head, unity, config, configHash, runtimeHash, testHash, runtimeMvid, testsMvid;
             public int width, height;
             public List<Cp1Image114> images = new List<Cp1Image114>();
             public List<GalleryInstance114> gallery = new List<GalleryInstance114>();
@@ -72,7 +72,11 @@ namespace DiceCraft.Tests
 
         private Cp1CardManifest114 BeginCp1Evidence114()
         {
-            bool sample = typeof(GameApp).GetMethod("SampleCard114", BindingFlags.NonPublic | BindingFlags.Instance) != null;
+            var current = typeof(GameApp).GetMethod("CardText114", BindingFlags.NonPublic | BindingFlags.Instance);
+            var original = typeof(GameApp).GetMethod("SampleCard114", BindingFlags.NonPublic | BindingFlags.Instance);
+            // A CP1 binary contains the sample method but returns null for the five pre-rollout styles.
+            bool sample = current != null ? current.Invoke(app,new object[]{"C29"}) != null
+                : original != null && original.Invoke(app,new object[]{"C29",false}) != null;
             string phase = sample ? "sample" : "before";
             string requested = Environment.GetEnvironmentVariable("V114_CP1_PHASE");
             if (!string.IsNullOrEmpty(requested)) Assert.That(phase, Is.EqualTo(requested), "Runtime variant differs from the requested label.");
@@ -83,7 +87,7 @@ namespace DiceCraft.Tests
                 return ExtraFileHash07(path);
             }
             var report = new Cp1CardManifest114 {
-                phase=phase, utc=DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ"), head=IdentityHead20X(),
+                phase=phase, theme=app.ThemeId11, utc=DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ"), head=ReviewHead114(),
                 unity=Application.unityVersion, config=app.Config.configVersion, width=Screen.width, height=Screen.height,
                 configHash=ExtraFileHash07(Path.Combine(Application.dataPath,"Game/Data/P0Config.json")),
                 runtimeHash=AssemblyHash(typeof(GameApp).Assembly),testHash=AssemblyHash(GetType().Assembly),
@@ -104,7 +108,7 @@ namespace DiceCraft.Tests
                 AssertPlayerFrame114();
                 if(group=="w4" && (name.EndsWith("-plain")||name.EndsWith("-enchanted")))
                     CheckGalleryPixels114(gallery,shot);
-                string dir=Path.GetFullPath(Path.Combine(Application.dataPath,"../..","artifacts/cache/v114",group,
+                string dir=Path.GetFullPath(Path.Combine(Application.dataPath,"../..","artifacts/cache/v114",ReviewFolder114(group),
                     manifest.phase,Screen.width+"x"+Screen.height,manifest.utc));
                 Directory.CreateDirectory(dir);
                 Assert.That(shot.width, Is.EqualTo(manifest.width));
@@ -196,7 +200,7 @@ namespace DiceCraft.Tests
                     shelf[i].controller=BoundaryController(fixture,id,enchantment);
                 }
                 yield return LoadOrdinaryShop114(fixture);
-                app.ApplyTheme11(GameTheme.DefaultId,false);
+                app.ApplyTheme11(ReviewTheme114,false);
                 yield return W11Settle();
                 var parents=new Dictionary<GameApp.CardSize13,RectTransform>();
                 foreach(GameApp.CardSize13 size in Enum.GetValues(typeof(GameApp.CardSize13)))
@@ -247,7 +251,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V114_CP1_Cards_AllSizesAndBothEnchantmentStates()
         {
-            StartRun("114411"); app.ApplyTheme11(GameTheme.DefaultId,false);
+            StartRun("114411"); app.ApplyTheme11(ReviewTheme114,false);
             yield return W11Settle();
             var manifest=BeginCp1Evidence114();
             var faceType=typeof(GameApp).GetNestedType("CardFace13",BindingFlags.NonPublic);
@@ -322,7 +326,7 @@ namespace DiceCraft.Tests
                         fixture.controllers.Add(item);
                     }
                     yield return LoadOrdinaryShop114(fixture);
-                    app.ApplyTheme11(GameTheme.DefaultId,false);yield return W11Settle();
+                    app.ApplyTheme11(ReviewTheme114,false);yield return W11Settle();
                     foreach(var item in fixture.controllers)
                     {
                         string label=item.definitionId+(enchanted?"-enchanted":"-plain");
@@ -356,7 +360,7 @@ namespace DiceCraft.Tests
         {
             var fixture=OrdinaryShop114();yield return LoadOrdinaryShop114(fixture);
             var manifest=BeginCp1Evidence114();
-            app.ApplyTheme11(GameTheme.DefaultId,false);
+            app.ApplyTheme11(ReviewTheme114,false);
             var die=app.Session.State.dice.OrderBy(d=>d.createdSerial).First(d=>app.Session.LegalUpgradeFaces("U03",d.dieId).Length>=2);
             var faces=app.Session.LegalUpgradeFaces("U03",die.dieId).Take(2).ToArray();
             Click("Study");yield return W11Settle();

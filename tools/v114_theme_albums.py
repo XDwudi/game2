@@ -1,0 +1,155 @@
+"""Run the four production screenshot fixtures on two checkouts, five themes and two real GameViews."""
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+THEMES = ("swiss", "sancai", "comic", "deco", "glass")
+SIZES = ("1280x720", "1920x1080")
+CASES = (
+    "PLAY_V114_CAPTURE01_DefaultDiceCoverAndWeightReviewAlbum",
+    "PLAY_V114_CP1_Cards_AllSizesAndBothEnchantmentStates",
+    "PLAY_V114_CP1_Picker_IdenticalNavigationAndThreeFaceSteps",
+    "PLAY_V114_CAPTURE02_FixedCameraActionsAndCardGesture",
+)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", "-c", "gc.auto=0", "-c", "safe.directory="+root.as_posix(),
+                                    "-C", str(root), *args], text=True).strip()
+
+
+def nunit(path):
+    cases = ET.parse(path).findall(".//test-case")
+    return len(cases) == len(CASES) and all(
+        sum(c.get("name") == name and c.get("result") == "Passed" for c in cases) == 1 for name in CASES)
+
+
+def manifests(attempt, head, theme, size):
+    captures = attempt / "images" / head / theme
+    dimensions = tuple(map(int, size.split("x")))
+    rows = []
+    for manifest in sorted(captures.rglob("manifest.json")):
+        info = json.loads(manifest.read_text(encoding="utf-8-sig"))
+        group = manifest.relative_to(captures).parts[1]
+        if (info.get("source") or info.get("head")) != head or info.get("theme") != theme:
+            raise ValueError(f"Source/theme mismatch in {manifest}")
+        runtime = info.get("runtimeMvid") or info.get("runtime")
+        tests = info.get("testsMvid") or info.get("tests")
+        if not runtime or not tests:
+            raise ValueError(f"Missing assembly identity in {manifest}")
+        if group == "interaction":
+            files = [(r["group"] + "/" + r["name"] + ".png", r["sha256"]) for r in info["frames"]]
+            if len(files) != 9:
+                raise ValueError(f"Incomplete gesture album in {manifest}")
+        else:
+            files = [(r.get("file") or r["name"], r["sha256"]) for r in info["images"]]
+            names = {name for name, _ in files}
+            if group == "cp1-dice":
+                if not info.get("completed") or not {"01-menu-empty.png", "03-menu-saved.png", "07-eight-finishes.png", "10-weight-five.png"} <= names:
+                    raise ValueError(f"Incomplete dice album in {manifest}")
+            elif group == "w5":
+                required = {"study", "custom-upgrades", "face-S1", "face-S2", "face-S3"}
+                if names != {s+".png" for s in required}:
+                    raise ValueError(f"Incomplete picker album in {manifest}")
+            elif group == "w4":
+                if not all(f"{s}-{variant}.png" in names for s in ("Table", "Shop", "Compact", "Tile")
+                           for variant in ("plain", "enchanted")) or not any(n.endswith("-hover.png") for n in names):
+                    raise ValueError(f"Incomplete card album in {manifest}")
+            else:
+                raise ValueError(f"Unexpected album group {group}")
+        if len(files) != len({n for n, _ in files}):
+            raise ValueError(f"Duplicate image in {manifest}")
+        for name, digest in files:
+            path = manifest.parent / name
+            if sha(path) != digest:
+                raise ValueError(f"PNG hash mismatch: {path}")
+            with Image.open(path) as image:
+                if image.format != "PNG" or (not name.endswith("-native-crop.png") and image.size != dimensions):
+                    raise ValueError(f"GameView mismatch: {path} {image.size}")
+        rows.append(dict(group=group, path=str(manifest.relative_to(attempt)), sha256=sha(manifest),
+                         images=len(files), runtimeMvid=runtime, testsMvid=tests))
+    if sorted(r["group"] for r in rows) != ["cp1-dice", "interaction", "w4", "w5"]:
+        raise ValueError(f"Expected four original manifests in {captures}; found {len(rows)}")
+    if len({(r["runtimeMvid"], r["testsMvid"]) for r in rows}) != 1:
+        raise ValueError("The four albums do not use the same assemblies")
+    return rows
+
+
+def accepted(attempt, head, theme, size):
+    try:
+        result = json.loads((attempt / "receipt.json").read_text(encoding="utf-8"))
+        xml = attempt / result["xml"]
+        return (result["head"],result["theme"],result["size"]) == (head,theme,size) and nunit(xml) and sha(xml) == result["xmlSha256"] and manifests(attempt, head, theme, size) == result["manifests"]
+    except (OSError, KeyError, ValueError, ET.ParseError):
+        return False
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--before", type=Path, help="reference checkout with the test-only capture patch")
+    parser.add_argument("--after", type=Path, help="rollout checkout")
+    parser.add_argument("--output", type=Path, required=True, help="shared destination for both versions")
+    parser.add_argument("--themes", nargs="+", choices=THEMES, default=THEMES)
+    parser.add_argument("--sizes", nargs="+", choices=SIZES, default=SIZES)
+    parser.add_argument("--unity", default=r"E:\unity\6000.6.7f1\Editor\Unity.exe")
+    parser.add_argument("--dry-run", action="store_true", help="print the matrix without launching Unity or writing files")
+    args = parser.parse_args()
+    if not args.before and not args.after:
+        parser.error("Specify at least one of --before and --after")
+    for stage, checkout in (("before", args.before), ("after", args.after)):
+        if not checkout:
+            continue
+        checkout = checkout.resolve()
+        head = git(checkout, "rev-parse", "HEAD")
+        if not args.dry_run and git(checkout, "status", "--porcelain", "--untracked-files=no", "--", "DicePrototype"):
+            raise ValueError(f"Tracked product/test changes in {checkout}; commit the inputs first")
+        for size in args.sizes:
+            for theme in args.themes:
+                runs = args.output.resolve() / stage / head / theme / size
+                print(stage, head[:12], theme, size, runs, flush=True)
+                if args.dry_run:
+                    continue
+                if any(accepted(p, head, theme, size) for p in runs.glob("*/") if p.is_dir()):
+                    print("  verified existing receipt", flush=True)
+                    continue
+                attempt = runs / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+                attempt.mkdir(parents=True)
+                results = checkout / "evidence/v114/unity"
+                previous = set(results.glob("nunit-*.xml"))
+                env = dict(os.environ, V114_REVIEW_THEME=theme, V114_REVIEW_SOURCE=head, V114_THEME_EVIDENCE=str(attempt/"images"))
+                env.pop("V114_CP1_PHASE", None)
+                process = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                    str(ROOT / "tools/unity_windowed_tests.ps1"), "-Unity", args.unity, "-Project", str(checkout/"DicePrototype"),
+                    "-GameView", size, "-Filter", ",".join(CASES), "-Log", str(attempt/"editor.log")], env=env)
+                produced = sorted(set(results.glob("nunit-*.xml")) - previous)
+                for src in produced:
+                    for receipt in src.parent.glob(src.stem + ".*"):
+                        shutil.copy2(receipt, attempt/receipt.name)
+                if process.returncode or len(produced) != 1 or not nunit(produced[0]):
+                    raise ValueError(f"Capture failed; retained evidence in {attempt}")
+                xml = attempt / produced[0].name
+                evidence = manifests(attempt, head, theme, size)
+                if git(checkout, "rev-parse", "HEAD") != head:
+                    raise ValueError("Checkout changed during capture")
+                receipt = dict(stage=stage, head=head, theme=theme, size=size, xml=xml.name, xmlSha256=sha(xml),
+                               checkout=str(checkout), manifests=evidence)
+                (attempt / "receipt.json").write_text(json.dumps(receipt, indent=2)+"\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -251,7 +251,7 @@ namespace DiceCraft.Tests
             for (int i = 0; i < 4; i++)
             {
                 var card = FindActive<RectTransform>("MenuCardBack" + i);
-                Assert.That(card.sizeDelta, Is.EqualTo(app.ThemeId11 == GameTheme.DefaultId ? new Vector2(200, 256) : new Vector2(218, 280)));
+                Assert.That(card.sizeDelta, Is.EqualTo(new Vector2(200, 256)));
                 if (i == 0 || i == 3)
                 {
                     Assert.That(card.Find("PrintedCardBack").GetComponent<Image>().sprite.name, Is.EqualTo("ui_card_back"));
@@ -307,9 +307,13 @@ namespace DiceCraft.Tests
                 finally { UnityEngine.Object.Destroy(cut); }
             }
             Crop("wordmark", 128, 86, 1000, 334); Crop("C48", 346, 418, 300, 350); Crop("C29", 570, 425, 300, 370);
-            if (app.ThemeId11 == GameTheme.DefaultId)
-            { Crop("die1", 390, 715, 180, 180); Crop("die3", 546, 735, 180, 180); Crop("die5", 705, 710, 180, 180); }
-            else { Crop("die1", 218, 766, 228, 228); Crop("die3", 526, 780, 228, 228); Crop("die5", 862, 768, 228, 228); }
+            for (int i=0;i<3;i++)
+            {
+                var pose=app.table.GetFaceOrientation("$menu"+i);
+                var pixel=app.table.viewCamera.WorldToScreenPoint(pose.position);
+                Crop("die"+(2*i+1), Mathf.RoundToInt(pixel.x*1920/Screen.width)-90,
+                    Mathf.RoundToInt(1080-pixel.y*1080/Screen.height)-90, 180, 180);
+            }
             Crop("menu", 1216, 76, 616, 928);
         }
 

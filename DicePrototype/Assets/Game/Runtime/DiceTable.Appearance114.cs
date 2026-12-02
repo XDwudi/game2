@@ -23,8 +23,7 @@ namespace DiceCraft
 
     public sealed partial class DiceTable
     {
-        // Only the default style opts into the CP1 sample. The serialized originals remain available
-        // to the other themes and to the editor's rollback command.
+        // Keep the serialized originals for editor rollback and for copying pre-1.1.4 scene bindings.
         public DiceAppearance114 printedAppearance114;
         private DiceAppearance114 originalAppearance114;
         private GameTheme drawnTheme114;
@@ -70,7 +69,7 @@ namespace DiceCraft
                 if (originalAppearance114 == null)
                     originalAppearance114 = new DiceAppearance114 { mesh = bodyMesh, ceramic = bodyMaterial,
                         glass = glassMaterial, enamel = faceMaterial, contour = outlineMaterial, finish = styleMaterial };
-                (theme == null || theme.IsDefault ? printedAppearance114 : originalAppearance114).Apply(this);
+                printedAppearance114.Apply(this);
             }
             printed114 = bodyMaterial != null && bodyMaterial.HasProperty(Gold114);
         }
@@ -90,6 +89,20 @@ namespace DiceCraft
             Shader.SetGlobalFloat(Phase114, !still && goldClock114 < .6f ? goldClock114 / .6f : -1);
         }
 
+        private GameTheme.DiceProfile ThemeDice114 => drawnTheme114 != null && !drawnTheme114.IsDefault ? drawnTheme114.Dice : null;
+        private Color ContourInk114 => ThemeDice114?.ContourColor ?? UiKit.Ink;
+
+        private static readonly int BodyTint114 = Shader.PropertyToID("_BaseColor");
+        private static readonly int ShadowTint114 = Shader.PropertyToID("_Shade114");
+        private static readonly int ShadeMode114 = Shader.PropertyToID("_ShadeMode114");
+        private static readonly int HighlightMode114 = Shader.PropertyToID("_Highlight114");
+        private static readonly int DotPitch114 = Shader.PropertyToID("_DotPitch114");
+        private static readonly int DotStrength114 = Shader.PropertyToID("_DotStrength114");
+        private static readonly int Reflection114 = Shader.PropertyToID("_Reflection114");
+        private static readonly int Feather114 = Shader.PropertyToID("_Feather114");
+        private static readonly int CenterLight114 = Shader.PropertyToID("_CenterLight114");
+        private static readonly int ContourWidth114 = Shader.PropertyToID("_PixelWidth");
+
         private void BindPrintProperties114(Visual visual, DieInstance die, MaterialPropertyBlock block)
         {
             bool temporary = die.lifetime == "stage_temporary";
@@ -104,11 +117,25 @@ namespace DiceCraft
                 }
                 block.SetFloatArray(Finishes114, visual.finishFlags114);
                 block.SetColor(Gold114, UiKit.Gold);
+                var profile = ThemeDice114;
+                if (profile != null)
+                {
+                    if (!die.isGlass) block.SetColor(BodyTint114, profile.BodyColor);
+                    block.SetColor(ShadowTint114, profile.ShadowColor);
+                    block.SetFloat(ShadeMode114, profile.ShadeMode);
+                    block.SetFloat(HighlightMode114, profile.HighlightMode);
+                    block.SetFloat(DotPitch114, profile.dotPitch);
+                    block.SetFloat(DotStrength114, profile.dotStrength);
+                    block.SetFloat(Reflection114, profile.reflection);
+                    block.SetFloat(Feather114, profile.feather);
+                    block.SetFloat(CenterLight114, profile.centerLight);
+                }
             }
             if (contourProperties07 == null) contourProperties07 = new MaterialPropertyBlock();
             visual.outlineRenderer.GetPropertyBlock(contourProperties07);
             contourProperties07.SetFloat(Temporary114, temporary ? 1 : 0);
-            contourProperties07.SetColor("_BaseColor", visual.hovered114 ? UiKit.Paper : UiKit.Ink);
+            if (printed114) contourProperties07.SetFloat(ContourWidth114, ThemeDice114?.width ?? 2f);
+            contourProperties07.SetColor(BodyTint114, visual.hovered114 ? UiKit.Paper : ContourInk114);
             visual.outlineRenderer.SetPropertyBlock(contourProperties07);
         }
     }

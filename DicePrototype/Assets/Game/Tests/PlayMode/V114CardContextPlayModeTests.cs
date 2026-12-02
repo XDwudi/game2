@@ -156,7 +156,7 @@ namespace DiceCraft.Tests
         {
             var copy=ContextCopyFor114();
             var common=new List<string[]>();
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             var scene=FxScene07(s=>FxControllers07(s,"C47"));
             var played=scene.controllers.Single();
             yield return W11Settle();
@@ -165,7 +165,7 @@ namespace DiceCraft.Tests
             Assert.That(preview.minimum.triggeredSourceIds,Does.Contain(played.instanceId));
             yield return ReadCardTip114(Button("Controller_"+played.instanceId),copy,"play","预计生效",null,common);
 
-            yield return W14Load(GeneratedCardContext114(false));app.ApplyTheme11(GameTheme.DefaultId);
+            yield return W14Load(GeneratedCardContext114(false));app.ApplyTheme11(ReviewTheme114);
             FinalOptions07("Instant",true);yield return W11Settle();
             var paid=C47ContextOffer114(app.Session.State,false);
             yield return ReadCardTip114(Button("Offer_"+paid.offerId),copy,"shelf",null,null,common);
@@ -176,7 +176,7 @@ namespace DiceCraft.Tests
             Assert.That(tile.transform.IsChildOf(FindActive<Transform>("Build14")),Is.True);
             yield return ReadCardTip114(tile,copy,"owned",null,sale,common);
 
-            yield return W14Load(GeneratedCardContext114(true));app.ApplyTheme11(GameTheme.DefaultId);
+            yield return W14Load(GeneratedCardContext114(true));app.ApplyTheme11(ReviewTheme114);
             FinalOptions07("Instant",true);yield return W11Settle();
             Assert.That(app.Session.IsLootPending,Is.True);
             Assert.That(app.Session.State.shop.groups.Single(g=>g.groupId=="LOOT").kind,Is.EqualTo("L1"));
@@ -223,7 +223,7 @@ namespace DiceCraft.Tests
 
         [UnityTest] public IEnumerator PLAY_V114_CARD05_ActualShelfAndDetailUseOneDesignAndOneQuote()
         {
-            yield return W14Load(GeneratedCardContext114(false));app.ApplyTheme11(GameTheme.DefaultId);
+            yield return W14Load(GeneratedCardContext114(false));app.ApplyTheme11(ReviewTheme114);
             yield return W11Settle();
             var copy=ContextCopyFor114();
             var offer=C47ContextOffer114(app.Session.State,false);

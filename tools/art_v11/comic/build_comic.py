@@ -99,6 +99,19 @@ W20X_TOKENS = {
 PAGE_HEX, PAGE_DOT_HEX = "FC2830", "260306"
 THEME_META = {
     "id": "comic",
+    "dice": {
+        "body": "FBF0D9",
+        "shadow": "D9C9AF",
+        "contour": "0B090B",
+        "shade": "two",
+        "highlight": "window",
+        "dotPitch": 8,
+        "width": 3,
+        "reflection": 1,
+        "feather": 0,
+        "dotStrength": 0.33,
+        "centerLight": 0
+    },
     "displayName": "爆彩连环漫画",
     "description": ("红色网点漫画页上的蓝色骰池：粗黑墨线、大切角的面板与按钮带右下硬投影与墨色厚底，主按钮前倾，"
                     "黄色平行四边形标题条，主按钮旁一个爆炸星，字下面一律平涂。依据：ArtSource/StyleKit/themes/comic/concepts 与 "

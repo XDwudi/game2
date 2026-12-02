@@ -1,6 +1,49 @@
 {
   "scene": "DicePrototype/Assets/Game/Scenes/Bootstrap.unity",
   "count": 100,
+  "dice": {
+    "colors": [
+      "body",
+      "shadow",
+      "contour"
+    ],
+    "shade": [
+      "soft",
+      "two",
+      "three"
+    ],
+    "highlight": [
+      "none",
+      "window",
+      "stripe"
+    ],
+    "ranges": {
+      "dotPitch": [
+        0,
+        16
+      ],
+      "width": [
+        1,
+        4
+      ],
+      "reflection": [
+        0,
+        1
+      ],
+      "feather": [
+        0,
+        0.1
+      ],
+      "dotStrength": [
+        0,
+        1
+      ],
+      "centerLight": [
+        0,
+        1
+      ]
+    }
+  },
   "sprites": [
     {
       "name": "badge_enchant_base10",

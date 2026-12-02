@@ -27,6 +27,29 @@ def audit(theme, strict=False, root=None):
     return code, out.getvalue()
 
 
+class DiceProfileAuditTests(unittest.TestCase):
+    def test_released_styles_have_their_own_shading_and_design_width(self):
+        profiles = {
+            "swiss": ("two", "none", False, 1.5), "sancai": ("three", "stripe", False, 1.5),
+            "comic": ("two", "window", True, 3), "deco": ("soft", "stripe", False, 2),
+            "glass": ("soft", "window", False, 3),
+        }
+        for theme, expected in profiles.items():
+            with self.subTest(theme=theme):
+                data = json.loads((contract_tool.THEMES / theme / "theme.json").read_text(encoding="utf-8"))["dice"]
+                self.assertFalse(contract_tool.dice_problems(data, CONTRACT["dice"]))
+                self.assertEqual((data["shade"], data["highlight"], data["dotPitch"] > 0, data["width"]), expected)
+                self.assertNotEqual(data["body"], data["shadow"])
+                self.assertEqual(data["centerLight"] > 0, theme == "glass")
+
+    def test_missing_profile_and_bad_values_fail_the_audit(self):
+        data = json.loads((contract_tool.THEMES / "deco/theme.json").read_text(encoding="utf-8"))["dice"]
+        self.assertTrue(contract_tool.dice_problems(None, CONTRACT["dice"]))
+        for field, value in (("shade", "five"), ("body", "gold"), ("width", 0), ("dotStrength", 2)):
+            with self.subTest(field=field):
+                self.assertTrue(contract_tool.dice_problems(dict(data, **{field: value}), CONTRACT["dice"]))
+
+
 class PageSceneAuditTests(unittest.TestCase):
     def theme_with(self, root, page_size=None, mode="RGB"):
         """A one-sprite theme folder, with a Table/page_scene.png of the given size when one is given."""

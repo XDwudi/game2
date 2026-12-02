@@ -118,10 +118,10 @@ namespace DiceCraft.Tests
         {
             bool originalClean=GameApp.CleanCapture11;
             bool originalMotion=UiKit.ReducedMotion;
-            var report=new DiceCaptureList114 { unity=Application.unityVersion,source=IdentityHead20X(),
+            var report=new DiceCaptureList114 { unity=Application.unityVersion,source=ReviewHead114(),
                 runtimeMvid=typeof(GameApp).Module.ModuleVersionId.ToString(),testsMvid=GetType().Module.ModuleVersionId.ToString(),
                 configVersion=app.Config.configVersion,configSha256=HashBytes114(app.configAsset.bytes),gpu=SystemInfo.graphicsDeviceName,
-                api=SystemInfo.graphicsDeviceType.ToString(),width=Screen.width,height=Screen.height,theme=GameTheme.DefaultId };
+                api=SystemInfo.graphicsDeviceType.ToString(),width=Screen.width,height=Screen.height,theme=ReviewTheme114 };
             string dir=null;
             void Manifest(){File.WriteAllText(Path.Combine(dir,"manifest.json"),JsonUtility.ToJson(report,true));}
             void Save(DiceCaptureImage114 row,Texture2D image)
@@ -184,9 +184,9 @@ namespace DiceCraft.Tests
             try
             {
                 GameApp.CleanCapture11=true;UiKit.ReducedMotion=true;PlayerPrefs.SetInt("reduced",1);
-                app.ApplyTheme11(GameTheme.DefaultId);yield return Art073Settle();
+                app.ApplyTheme11(ReviewTheme114);yield return Art073Settle();
                 report.shader=app.table.bodyMaterial.shader.name;
-                dir=Path.GetFullPath(Path.Combine(Application.dataPath,"../../artifacts/cache/v114/cp1-dice",
+                dir=Path.GetFullPath(Path.Combine(Application.dataPath,ReviewFolder114("../../artifacts/cache/v114/cp1-dice"),
                     report.shader=="DiceCraft/Art114/Body"?"sample":"before",Screen.width+"x"+Screen.height,DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
                 Directory.CreateDirectory(dir);Manifest();
                 yield return Shot("01-menu-empty",app.table.GetFaceOrientation("$menu0"));

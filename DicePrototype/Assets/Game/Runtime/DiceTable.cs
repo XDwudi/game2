@@ -277,6 +277,7 @@ namespace DiceCraft
                 {
                     v.faceRenderers[f].sharedMaterials = styled ? StyledMaterials073() : PlainMaterials073();
                     v.faceStyled[f] = styled;
+                    if (printed114) faceProperties.SetFloat(ShadeMode114, ThemeDice114?.ShadeMode ?? 1);
                     faceProperties.SetColor(baseColorId,color == 0 ? UiKit.Red : UiKit.Blue);
                     v.faceRenderers[f].SetPropertyBlock(faceProperties);
                     v.faceColors[f]=color;

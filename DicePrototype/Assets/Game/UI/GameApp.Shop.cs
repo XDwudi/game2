@@ -199,23 +199,7 @@ namespace DiceCraft
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
             UiKit.ActionButton(p,"ConfirmPurchase",offer.sold?(string.IsNullOrEmpty(offer.groupId)?"已购买":"已领取"):!string.IsNullOrEmpty(offer.groupId)?"免费领取":"支付 "+Session.GetOfferPrice(offer)+" 并购买",24,628,912,64,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Buy,offerId=offer.offerId});},UiKit.Gold,error==null&&!IsBusy);
         }
-        private void ShowStudy()
-        {
-            if (ThemeId11 == GameTheme.DefaultId) { StudyPicker114(); return; }
-            // v1.1 (text proposal 5 #3): the number of uses comes from the configuration (two per shop), not "一次".
-            var p=OpenModal("指定升级 · 本店还剩 "+Math.Max(0,Config.shop.selfStudyLimit-ViewState.shop.selfStudyUsed)+" 次");var legal=Session.LegalStudyHands();
-            var list=UiKit.Scroll(p,"StudyList",40,100,1500,620,Math.Max(600,legal.Length*85));
-            for(int i=0;i<legal.Length;i++)
-            {
-                string id=legal[i];bool color=id=="all_blue"||id=="all_red";int level=(color?ViewState.colorLevels:ViewState.handLevels).First(x=>x.handId==id).level,price=Session.GetStudyPrice(id);int baseMult=color?0:Config.Hand(id).baseMult100,increment=color?0:Config.Hand(id).incrementPerLevel100;
-                // v1.1.1 (W7a): a colour changes its bonus of the additive zone, a hand its multiplier.
-                // v1.1.3 (RULES_DELTA 10): a hand the bar or the dice cannot play now is marked; it can still be studied.
-                string notNow=HandNotPlayableText113(id)!=null?"    （现在打不出）":"";
-                UiKit.Text(list,"StudyName"+id,$"{NameOf(id)}   Lv.{level} → {level+1}    "+(color?ColorUpgrade111(id,level):$"倍率 {Factor(baseMult+increment*level)} → {Factor(baseMult+increment*(level+1))}")+notNow,12,i*85+15,1040,50,27);
-                UiKit.Button(list,"StudyBuy"+id,price+" 金币",1110,i*85,340,65,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Study,handId=id});},ViewState.gold>=price,true);
-            }
-            if(legal.Length==0)UiKit.Text(list,"NoLegal","现在没有能升级的牌型（都满级了，或永久骰不够）。",15,30,1400,90,28,UiKit.Muted);
-        }
+        private void ShowStudy() => StudyPicker114();
         private void TargetDie(ShopOffer offer,string selectedDie,float scrollPosition=1)
         {
             DrawDiceSheet07(selectedDie,offer,null,scrollPosition);
