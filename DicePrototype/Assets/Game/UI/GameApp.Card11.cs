@@ -432,7 +432,8 @@ namespace DiceCraft
             // right edge, as little as it must.
             float badge=tall?32:28;bool enchanted=Enchanted13(card);
             if(enchanted)CardEnchant13(t,card,content.xMax-badge,content.y,badge);
-            float tx=sideCategory?content.x+categoryW+20:blockArea.xMax+10,ty=content.y+(tall?4:2);
+            float titleGap=card.category=="die_upgrade"||card.category=="new_die"?10:20;
+            float tx=sideCategory?content.x+categoryW+titleGap:blockArea.xMax+10,ty=content.y+(tall?4:2);
             var value=ValueBadge13(t,card,tx,blockArea.y,content.x,limit-(enchanted&&!priced?badge+4:0),16,tx);
             // Name beside the block, below the value badge; the ordinal disc leads it, clear of the icon. Goods name their
             // category above it. A goods row caps the lines at 19.5 (category) and 22 units (name) so a short text can still
@@ -523,9 +524,25 @@ namespace DiceCraft
                 // when that break still fits the row.
                 if(priced)
                 {
-                    body.text=WrapLines21(body,text,textW,2)??text;
+                    int change=text.StartsWith("Lv.",StringComparison.Ordinal)?text.IndexOf(" · ",StringComparison.Ordinal):-1;
+                    body.text=sideCategory&&change>0?text.Substring(0,change)+"\n"+text.Substring(change+3):WrapLines21(body,text,textW,2)??text;
                 }
                 bool fits=body.GetPreferredValues(body.text,textW,0).y<=room+.5f;
+                if(!fits&&sideCategory)
+                {
+                    // TMP's ascent and descent include space outside the painted digits. Measure the
+                    // full two lines at their final font size before deciding if they fit the card.
+                    body.lineSpacing=-28;
+                    float needed=Mathf.Ceil(body.GetPreferredValues(body.text,textW,0).y)+2;
+                    body.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,needed);
+                    if(GlyphBox11(body,out var painted)&&body.textInfo.lineCount<=2&&
+                        painted.width<=textW&&painted.height<=room-2)
+                    {
+                        float bodyTop=textTop+(room-painted.height)*.5f-painted.yMin;
+                        body.rectTransform.anchoredPosition=new Vector2(bodyX-painted.xMin,-bodyTop);
+                        fits=true;
+                    }
+                }
                 // The second pass of an upgrade row (no category line) steps the change down to the body floor.
                 while(!fits&&pass==1&&body.fontSize>UiKit.ReadableSize114(19.5f,19))
                 {
