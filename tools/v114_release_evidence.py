@@ -187,6 +187,24 @@ def verify_matrix(root, path, commit, config_sha, test_files, assemblies, verify
     return refs
 
 
+def verify_theme_matrices(root, index, commit, config_sha, test_files, assemblies, verify_nunit):
+    if __package__:
+        from .v114_resolution import THEMES
+    else:
+        from v114_resolution import THEMES
+    data = load(index)
+    reports = data.get("reports", {})
+    if data.get("schema") != "v114-theme-matrices-1" or set(reports) != set(THEMES):
+        raise ValueError("The release requires the six named theme matrices")
+    refs = [ref(root, index)]
+    for theme in THEMES:
+        report = check_ref(root, reports[theme])
+        if load(report).get("theme") != theme:
+            raise ValueError("Matrix belongs to a different theme: " + theme)
+        refs.extend(verify_matrix(root, report, commit, config_sha, test_files, assemblies, verify_nunit))
+    return refs
+
+
 def approvals(root, path, gate, review):
     data = load(path)
     cp, final = data["cp1"], data["independentReview"]

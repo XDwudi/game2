@@ -537,6 +537,24 @@ def compare(args):
     return int(bool(problems))
 
 
+def index_themes(args):
+    root = Path(__file__).resolve().parents[1]
+    reports = {}
+    for supplied in args.reports:
+        path = supplied.resolve()
+        report = load(path)
+        theme = report.get("theme")
+        if (theme not in THEMES or theme in reports or report.get("status") != "PASS"
+                or report.get("sampling_policy") != "freeze" or report.get("complete_matrix") is not True):
+            raise ValueError(f"{path}: expected a distinct, complete, passing theme")
+        reports[theme] = {"path": path.relative_to(root).as_posix(), "sha256": hashfile(path)}
+    if set(reports) != set(THEMES):
+        raise ValueError("Missing theme matrices: " + ", ".join(sorted(set(THEMES) - reports.keys())))
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    save(args.out, {"schema": "v114-theme-matrices-1", "reports": reports})
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(required=True)
@@ -559,6 +577,10 @@ def main():
     comp.add_argument("--after", type=Path, required=True)
     comp.add_argument("--out", type=Path, required=True)
     comp.set_defaults(func=compare)
+    index = sub.add_parser("index-themes", help="Bind the six complete after-run reports for the release gate.")
+    index.add_argument("reports", type=Path, nargs=6)
+    index.add_argument("--out", type=Path, required=True)
+    index.set_defaults(func=index_themes)
     args = parser.parse_args()
     return args.func(args)
 

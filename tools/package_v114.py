@@ -237,7 +237,7 @@ def verify_gate(root, gate, report):
     # The matrix must bind the same assemblies and sources as the complete EditMode run.
     edit = next(t for t in tests if t["mode"] == "EditMode")
     baseline = delivery.read_json(contained(root, edit["binding"]["path"]))["finished"]
-    matrix_refs = delivery.evidence.verify_matrix(root, contained(root, gate["matrix"]["path"]), gate["sourceCommit"],
+    matrix_refs = delivery.evidence.verify_theme_matrices(root, contained(root, gate["matrix"]["path"]), gate["sourceCommit"],
         identity["contentConfigSha256"], sorted(baseline["files"], key=lambda f: f["path"]),
         sorted(baseline["assemblies"], key=lambda a: a["name"]), delivery.verify_nunit)
     if any(files.get(r["path"]) != r["sha256"] for r in host_refs + matrix_refs):

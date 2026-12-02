@@ -86,6 +86,22 @@ class Version114DeliveryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evidence.inside(root, "../prior-version/report.xml")
 
+    def test_rollout_rejects_missing_themes_and_a_reused_default_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            report = root / "report.json"
+            report.write_text(json.dumps({"theme": "default"}), encoding="utf-8")
+            index = root / "themes.json"
+            refs = {"default": evidence.ref(root, report)}
+            index.write_text(json.dumps({"schema": "v114-theme-matrices-1", "reports": refs}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "six named"):
+                evidence.verify_theme_matrices(root, index, "commit", "config", [], [], None)
+            for theme in ("swiss", "sancai", "comic", "deco", "glass"):
+                refs[theme] = refs["default"]
+            index.write_text(json.dumps({"schema": "v114-theme-matrices-1", "reports": refs}), encoding="utf-8")
+            with patch.object(evidence, "verify_matrix", return_value=[]), self.assertRaisesRegex(ValueError, "different theme"):
+                evidence.verify_theme_matrices(root, index, "commit", "config", [], [], None)
+
     def test_filtered_matrix_requires_all_sizes_and_recomputes_measured_limits(self):
         sizes = ["1280x720", "1920x1080"]
         probe = SimpleNamespace(SIZES=sizes, summarize=lambda *a, **k: {"status": "FINDINGS"})

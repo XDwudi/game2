@@ -198,7 +198,7 @@ def gate(args):
     files.append(entry(ROOT / args.pdb))
     files.extend(inventories)
     host_refs = evidence.verify_hosts(ROOT, evidence.inside(ROOT, args.hosts), head)
-    matrix_refs = evidence.verify_matrix(ROOT, evidence.inside(ROOT, args.matrix), head, value["contentConfigSha256"],
+    matrix_refs = evidence.verify_theme_matrices(ROOT, evidence.inside(ROOT, args.matrix), head, value["contentConfigSha256"],
                                          sorted(test_files, key=lambda f: f["path"]), actual_assemblies, verify_nunit)
     known = {f["path"]: f["sha256"] for f in files}
     for record in host_refs + matrix_refs:
@@ -229,7 +229,7 @@ def main():
     p.add_argument("--play-720", required=True, help="Full PlayMode report, actual 1280x720 GameView")
     p.add_argument("--pdb", required=True)
     p.add_argument("--hosts", required=True, help="Frozen hosts.json from the hosts command")
-    p.add_argument("--matrix", required=True, help="The complete after-run resolution report.json")
+    p.add_argument("--matrix", required=True, help="Index of the six frozen after-run resolution matrices")
     p.add_argument("--expect-edit-count", required=True, type=int, help="Actual complete frozen Unity EditMode discovery count")
     p.add_argument("--expect-play-count", required=True, type=int, help="Actual complete frozen Unity PlayMode discovery count")
     args = parser.parse_args()
