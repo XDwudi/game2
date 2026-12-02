@@ -296,7 +296,16 @@ namespace DiceCraft
                     if (!GlyphBox11(body, out ink)) return height;
                 }
             }
-            return Mathf.Min(height, Mathf.Max(room, ink.height + padding));
+            float rowHeight = Mathf.Min(height, Mathf.Max(room, ink.height + padding));
+            // Keep the complete font line box for TMP. Only the measured, centred glyphs
+            // occupy this paper row; equal top and bottom margins leave their position intact.
+            float lineHeight = Mathf.Ceil(body.GetPreferredValues(body.text, width, 0).y) + padding;
+            if (lineHeight > rowHeight)
+            {
+                float margin = (rowHeight - lineHeight) * .5f;
+                body.margin = new Vector4(0, margin, 0, margin);
+            }
+            return rowHeight;
         }
 
         private static void FitEnchantedTableTitle114(Transform card, TextMeshProUGUI name, Rect paper, float x, float width)

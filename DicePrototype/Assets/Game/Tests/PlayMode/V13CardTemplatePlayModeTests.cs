@@ -34,11 +34,30 @@ namespace DiceCraft.Tests
             }
         }
         private string w13Output20X;
-        private IEnumerator W13Capture(string name)
+        private IEnumerator W13Capture(string name,string archive=null,Rect? crop=null)
         {
             yield return new WaitForEndOfFrame();
             var texture=ScreenCapture.CaptureScreenshotAsTexture();
-            try{Assert.That(texture.width,Is.EqualTo(Screen.width));File.WriteAllBytes(Path.Combine(W13Output,name+".png"),texture.EncodeToPNG());}
+            try
+            {
+                Assert.That(texture.width,Is.EqualTo(Screen.width));
+                var png=texture.EncodeToPNG();
+                File.WriteAllBytes(Path.Combine(W13Output,name+".png"),png);
+                if(archive!=null)
+                {
+                    File.WriteAllBytes(Path.Combine(archive,name+".png"),png);
+                    var box=crop.Value;
+                    int x=Mathf.FloorToInt(box.xMin),y=Mathf.FloorToInt(box.yMin);
+                    int w=Mathf.CeilToInt(box.xMax)-x,h=Mathf.CeilToInt(box.yMax)-y;
+                    var original=new Texture2D(w,h,TextureFormat.RGBA32,false);
+                    try
+                    {
+                        original.SetPixels(texture.GetPixels(x,y,w,h));original.Apply(false);
+                        File.WriteAllBytes(Path.Combine(archive,name+"-C45-native.png"),original.EncodeToPNG());
+                    }
+                    finally{UObj.Destroy(original);}
+                }
+            }
             finally{UObj.Destroy(texture);}
         }
         private static readonly string[] W13RarityKeys={"common","advanced","rare"};
@@ -383,6 +402,38 @@ namespace DiceCraft.Tests
             Assert.That(failures,Is.Empty,"Value and warning badges must be told apart, labels readable:\n"+string.Join("\n",failures));
         }
 
+        private void W13RecordHudCard(RectTransform card,CardRead07 read,Image face,Rect paper,string scene,List<string> report,List<string> failures)
+        {
+            const float tolerance=.25f;
+            float oldBottom=CardLocalRect07(card,face.rectTransform).yMax-17f/(face.pixelsPerUnit*face.pixelsPerUnitMultiplier);
+            report.Add(scene+" "+read.definition+" "+read.instance+" "+face.sprite.name+" "+face.sprite.rect+
+                " ppu="+face.pixelsPerUnit+" multiplier="+face.pixelsPerUnitMultiplier+" card="+read.card+
+                " paper="+paper+" historic17Bottom="+oldBottom+" screen="+V06ScreenRect(card));
+            foreach(var measured in read.labels)
+            {
+                var label=card.Find(measured.name).GetComponent<TextMeshProUGUI>();
+                label.ForceMeshUpdate();
+                var info=label.textInfo;
+                report.Add("  "+measured.name+" "+label.text.Replace("\n","/")+" font="+measured.font+" pt="+measured.fontSize+
+                    " drawn="+measured.renderedCharacterCount+"/"+measured.expectedVisibleCharacters+
+                    " label="+measured.textRect+" ink="+measured.ink+" overflow="+measured.overflow+" truncated="+measured.truncated);
+                for(int i=0;i<info.characterCount;i++)
+                {
+                    var c=info.characterInfo[i];
+                    if(!c.isVisible||char.IsWhiteSpace(c.character))continue;
+                    var mesh=info.meshInfo[c.materialReferenceIndex];
+                    var v=Enumerable.Range(c.vertexIndex,4)
+                        .Select(k=>card.InverseTransformPoint(label.transform.TransformPoint(mesh.vertices[k]))).ToArray();
+                    var box=Rect.MinMaxRect(v.Min(q=>q.x),-v.Max(q=>q.y),v.Max(q=>q.x),-v.Min(q=>q.y));
+                    report.Add("    ["+c.index+"] "+c.character+" "+box);
+                    if(box.xMin<paper.xMin-tolerance||box.yMin<paper.yMin-tolerance||
+                       box.xMax>paper.xMax+tolerance||box.yMax>paper.yMax+tolerance)
+                        failures.Add(scene+" "+read.definition+" "+measured.name+" ["+c.index+"] "+c.character+" "+box+" outside actual paper "+paper);
+                }
+            }
+            failures.AddRange(read.errors.Select(e=>scene+" "+read.definition+": "+e));
+        }
+
         /// <summary>CT-04 and the W13 play-screen record: the ten-card mini row and the states a, b3, c and f in both themes,
         /// each card of the row read by the card check (glyphs, badges and picture clear of each other).</summary>
         [UnityTest] public IEnumerator PLAY_V13_CT04_TenCardRowAndPlayScreenStatesInBothThemes()
@@ -390,7 +441,11 @@ namespace DiceCraft.Tests
             Assert.That(Screen.width==1920&&Screen.height==1080||Screen.width==1280&&Screen.height==720,Is.True,"Capture at actual 1920x1080 or 1280x720.");
             bool hadPreview=PlayerPrefs.HasKey(ThemeRegistry.PreviewKey);int previewValue=PlayerPrefs.GetInt(ThemeRegistry.PreviewKey,0);
             string savedTheme=PlayerPrefs.GetString(ThemeRegistry.PreferenceKey,GameTheme.DefaultId);
-            var report=new List<string>();
+            var report=new List<string>();var failures=new List<string>();
+            var dir=Path.Combine(W13Output,"ct04",DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ",CultureInfo.InvariantCulture));
+            Directory.CreateDirectory(dir);
+            report.Add("Source "+IdentityHead20X()+" Unity "+Application.unityVersion+" native "+Screen.width+"x"+Screen.height);
+            TestContext.Out.WriteLine("CT04 full HUD / compact paper and glyph records: "+dir);
             try
             {
                 PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);GameApp.CleanCapture11=true;
@@ -404,13 +459,17 @@ namespace DiceCraft.Tests
                         // CT-04: ten cards, two rows of five.
                         W11Apply(W13TenCards());yield return W11Settle();
                         var state=app.Session.State;Assert.That(state.controllers.Count,Is.EqualTo(10));
+                        string scene=tag+"/ten-card HUD "+percent+"% canvasScale="+app.canvas.scaleFactor;
+                        var measuredIds=new HashSet<string>();
                         foreach(var item in state.controllers)
                         {
                             var card=(RectTransform)Button("Controller_"+item.instanceId).transform;
-                            Assert.That(card.rect.height,Is.LessThan(140),"Ten cards draw the two-row mini cards.");
+                            if(card.rect.height>=140)failures.Add(scene+" "+item.definitionId+" did not draw a mini card");
+                            var actualFace=(Image)card.GetComponent<Button>().targetGraphic;
+                            var paper=CompactPaperRect07(card,actualFace);
                             var read=CardCheck07(card,item,"hud-compact",TableCardFooter11(item));
-                            report.Add(tag+" "+item.definitionId+" '"+string.Join(" | ",read.labels.Select(l=>l.name+"="+l.text))+"'"+(read.errors.Count>0?" ERRORS "+string.Join("; ",read.errors):""));
-                            Assert.That(read.errors,Is.Empty,tag+" "+item.definitionId+": "+string.Join("; ",read.errors));
+                            W13RecordHudCard(card,read,actualFace,paper,scene,report,failures);
+                            if(!measuredIds.Add(item.instanceId))failures.Add(scene+" repeated card instance "+item.instanceId);
                             // The enchantment badge follows the active style (the style's own badge_enchant_*, else the default).
                             if(item.enchantmentId!="none")
                             {
@@ -423,6 +482,8 @@ namespace DiceCraft.Tests
                                 report.Add(tag+" "+item.definitionId+" enchantment badge "+badge.sprite.name+(theme=="swiss"?" (Swiss)":" (default)"));
                             }
                         }
+                        foreach(var item in state.controllers.Where(item=>!measuredIds.Contains(item.instanceId)))
+                            failures.Add(scene+" unmeasured card "+item.instanceId);
                         Assert.That(Button("Controller_"+state.controllers[7].instanceId).transform.Find("State")?.GetComponent<TextMeshProUGUI>()?.text,Is.EqualTo("基础分 +36"),"The growth card's value badge (p1.1.1, W7a: 积少成多 starts at +12, grown 24).");
                         // For the record: what a redraw of the play screen with ten template cards costs on this machine (the
                         // first full run found a per-card GPU read-back here; the ring band is now measured once per sprite).
@@ -430,7 +491,9 @@ namespace DiceCraft.Tests
                         for(int i=0;i<6;i++){clock.Restart();app.Refresh();Canvas.ForceUpdateCanvases();times.Add(clock.Elapsed.TotalMilliseconds);}
                         report.Add(tag+" redraw with ten cards: "+string.Join(", ",times.Select(t=>t.ToString("0.0",CultureInfo.InvariantCulture)))+" ms");
                         yield return W11Settle();
-                        yield return W13Capture(tag+"-ct04-ten-card-row");
+                        var colourCard=state.controllers.Single(i=>i.definitionId=="C45");
+                        var crop=V06ScreenRect((RectTransform)Button("Controller_"+colourCard.instanceId).transform);
+                        yield return W13Capture(tag+"-ct04-ten-card-row",dir,crop);
                         // (a) selecting: five dice, three cards; two locked, one selected.
                         W11Apply(W11Scene(W11Cards3,new[]{4,4,6,2,4},"bbbrb",2,true));
                         app.Session.TogglePending(app.Session.State.dice[4].dieId);app.Refresh();
@@ -464,8 +527,11 @@ namespace DiceCraft.Tests
                 RefreshLayout11();GameApp.CleanCapture11=false;app.ApplyTheme11(GameTheme.DefaultId);
                 if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,previewValue);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
                 PlayerPrefs.SetString(ThemeRegistry.PreferenceKey,savedTheme);PlayerPrefs.Save();
+                report.AddRange(failures);
+                File.WriteAllLines(Path.Combine(dir,"geometry.txt"),report);
                 File.WriteAllLines(Path.Combine(W13Output,"ct04-ten-card-row.txt"),report);
             }
+            Assert.That(failures,Is.Empty,string.Join("\n",failures));
         }
 
         /// <summary>CARD_TEMPLATE §7: the compact icon is the current theme's baked icon, then the default theme's, then the

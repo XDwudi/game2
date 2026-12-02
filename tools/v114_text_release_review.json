@@ -1,5 +1,5 @@
 {
-  "source": "5d3350d9a5018c3c1a5b7658d12754c0e5f25275",
+  "source": "2fec168d9c38455327a026b8f912b6c52c0f3fee",
   "files": {
     "DicePrototype/Assets/Game/Core/Rules/ConfigJsonContract.cs": "DTO 的公开字段组成严格 JSON 契约；此次仅更新注释说明 faceText、faceValue。",
     "DicePrototype/Assets/Game/Core/Rules/ConfigValidation.cs": "逐卡检查两字段非空、短句不超过 16 个 Unicode 码点。三个新增英文异常只用于配置验证。",
@@ -12,6 +12,7 @@
     "DicePrototype/Assets/Game/Runtime/DiceTable.Temporary071.cs": "临时骰表现与主题模型同步，构件/材质标识不承担玩家文字。",
     "DicePrototype/Assets/Game/Runtime/DiceTable.cs": "主题模型、摆放与可见性按当前骰子更新，规则和计分文字保持。",
     "DicePrototype/Assets/Game/Runtime/GameApp.cs": "牌型升级的 Description 明确每级增加牌型倍率。增量与最高等级仍从该牌型配置取值，颜色牌型保持加成。",
+    "DicePrototype/Assets/Game/UI/Art07ButtonMotion.cs": "LateUpdate 在 Unity 编辑器的逐帧实墨取证期间保留卡片当时的实际姿态。取证结束恢复原状态。悬停、按下、减少动态及待机轻摆设置决定可用的运动见证。发布播放器沿用原按钮动画，文件没有玩家文案变更。",
     "DicePrototype/Assets/Game/UI/GameApp.Art071Screens.cs": "封面图形及标签位置按主题适配，种子、存档和开始操作仍使用原字段。浅托盘的封面卡排以托盘前缘和后沿中点重新计算纵坐标；菜单按钮、骰子与卡面显示文字的来源如前。 无存档时“开始新的一局”、有存档时“继续对局”的主按钮沿用主题指定字重及字号。代码里的 NewRun、ContinueRun 是选取按钮的对象名。 Menu071 按 deco 主题增描边样式；存档和练习/调试种子文本、分支与种子源不变。",
     "DicePrototype/Assets/Game/UI/GameApp.Art073DiceLibrary.cs": "真实当前骰面权重超过 1 时显示三角说明，六主题同条件。面图标继续取点数与面色。",
     "DicePrototype/Assets/Game/UI/GameApp.Art073StyleLegend.cs": "说明区分单面纹理和黄金、整颗玻璃和临时骰；同一叠加样本在六主题均保留三种相邻面。",
@@ -23,7 +24,7 @@
     "DicePrototype/Assets/Game/UI/GameApp.Art07Settings.cs": "按键冲突、恢复结果、音量方向键与减动态的扫描线关系保留，暂停种子取自当前存档。设置面板计入 8 单位边缘后调整左沿，标题和三个分页名沿用原文。",
     "DicePrototype/Assets/Game/UI/GameApp.Art07Shop.cs": "商品悬停按可用空间适配，商品名、说明、实际交易价格和状态沿用原来源。ClearLeadingGlyphs114 读取背景各行首个可见字形的实际范围，供弹窗避开切字。",
     "DicePrototype/Assets/Game/UI/GameApp.Art07Toasts.cs": "异常通知告诉玩家可从详情复制原始错误，保留错误详情入口。",
-    "DicePrototype/Assets/Game/UI/GameApp.Card11.cs": "四种卡尺寸按 ID 取正式卡面，实例取当前值及失效提示。小窗货架按币值和状态的实宽预留位置。升级商品保留等级与倍率两行数值，价格取会话报价。紧凑商品格按标题、类别与两行简介的实际高度分配空间。简介放不下时，可将类别移至图标旁再排一次，传入同一标题和简介。序号圆点按序号文字的实宽和当前字体行高排版，序号仍取同一实例在持有序列中的位置。 OrdinalSize114 和 OrdinalDisc13 依屏幕缩放安排圆片和数字。DrawTallCard13、DrawCompactCard13、DrawTile13 调整序号和骰商品标题、类别纸面，原名称、价格、附魔 ID 和按键行为保持。新增 new_die 与 Category13 是商品类型和 TMP 元素键。",
+    "DicePrototype/Assets/Game/UI/GameApp.Card11.cs": "四种卡尺寸按 ID 取正式卡面，实例取当前值及失效提示。小窗货架按币值和状态的实宽预留位置。升级商品保留等级与倍率两行数值，价格取会话报价。紧凑商品格按标题、类别与两行简介的实际高度分配空间。简介放不下时，可将类别移至图标旁再排一次，传入同一标题和简介。序号圆点按序号文字的实宽和当前字体行高排版，序号仍取同一实例在持有序列中的位置。 OrdinalSize114 和 OrdinalDisc13 依屏幕缩放安排圆片和数字。DrawTallCard13、DrawCompactCard13、DrawTile13 调整序号和骰商品标题、类别纸面，原名称、价格、附魔 ID 和按键行为保持。新增 new_die 与 Category13 是商品类型和 TMP 元素键。 OrdinalDisc13 取得同一持有序号后，按 TMP 首选单行高度把完整数字框居中在圆片上。序号字符串、横向适配、字号、圆片和图块的实印内容取原来源。",
     "DicePrototype/Assets/Game/UI/GameApp.Cards114.cs": "六主题以正式配置取 150 个卡面字段。悬停和详情同 ID 获取已签的完整效果、最多三条细则和详情补充。详情卡下方显示持有实例的序号和稀有度，货架只显示稀有度。名称、角标、数值行按字体实际行高排版。持有浮窗与交易页复用同一卖价来源，交易后果随详细报价显示。DrawTile114 实测窄图块标题宽度，收紧字距后仍需压至原宽 82% 以下时，在原卡名中点插入换行。两行合读为原卡名。 竖卡正文复用 faceText，空间不足时换行、扩大正文区并按实测宽度收窄。紧凑卡名、数值标记和稀有度的来源如前。警告标记沿用原文字，按主题调暗底色并避开边饰；持有图块序号的底圆直径为 20 设计单位。 DrawBadge114 按实字和内框调整徽章纸面；DrawCompact114 在 280×117 紧凑牌满足整句及安全空带时实印既有短句；DrawTile114 预留序号。DrawTall114 与 FitEnchantedTableTitle114 使七牌实宽下圆片、标题、附魔同排可读。内容仍由 CardText114、InstanceFace114、DynamicValue114 和 BadgeLines114 取得；未改加成、得分乘数、失效态、价格或附魔措辞。 桌面短句按实际墨迹定高以在已签阈值内留出插画。紧凑序号/附魔/卡名按纸面重排，长图块值在序号下方获得整行宽度，浮窗将同一数值标签完整纳入一行。文字、售价、叠乘及附魔来源不变。",
     "DicePrototype/Assets/Game/UI/GameApp.Controllers.cs": "排序说明给出拖放、Esc 或右键取消，另列调序可用的商店和选关页。",
     "DicePrototype/Assets/Game/UI/GameApp.Display.cs": "窗口应用后仍有 15 秒确认时间，提示保留超时恢复和拖动改变大小。",

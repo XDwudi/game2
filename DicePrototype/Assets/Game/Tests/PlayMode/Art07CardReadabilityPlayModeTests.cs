@@ -39,6 +39,20 @@ namespace DiceCraft.Tests
         }
         private static bool CardOverlap07(Rect a,Rect b)=>Math.Min(a.xMax,b.xMax)-Math.Max(a.xMin,b.xMin)>.25f&&Math.Min(a.yMax,b.yMax)-Math.Max(a.yMin,b.yMin)>.25f;
         private static string CardWithoutSpace07(string text)=>new string(text.Where(c=>!char.IsWhiteSpace(c)).ToArray());
+        // Local card coordinates are x right/y down. For the current compact paper,
+        // derive the visible inside from this actual sliced sprite, including scaled borders.
+        private static Rect CompactPaperRect07(RectTransform card,UnityEngine.UI.Image paper)
+        {
+            Assert.That(paper.sprite,Is.SameAs(UiKit.Template("ui_card_controller_compact")));
+            Assert.That(paper.type,Is.EqualTo(UnityEngine.UI.Image.Type.Sliced));
+            var pixels=W11bSpritePixels(paper.sprite,out int width,out int height);
+            Assert.That(pixels!=null&&width>=3&&height>=3,Is.True,"Read pixels from the actual compact face.");
+            var inside=W11bInnerRect(paper,false,true);
+            Vector3 Point(float x,float y)=>card.InverseTransformPoint(paper.rectTransform.TransformPoint(new Vector3(x,y)));
+            var corners=new[]{Point(inside.xMin,inside.yMin),Point(inside.xMin,inside.yMax),
+                Point(inside.xMax,inside.yMin),Point(inside.xMax,inside.yMax)};
+            return Rect.MinMaxRect(corners.Min(p=>p.x),-corners.Max(p=>p.y),corners.Max(p=>p.x),-corners.Min(p=>p.y));
+        }
         private static float CardPaperBottom07(RectTransform card)
         {
             var button=card.GetComponent<UnityEngine.UI.Button>();
@@ -46,6 +60,8 @@ namespace DiceCraft.Tests
             Assert.That(paper,Is.Not.Null,"Card must expose its actual paper Image.");
             Assert.That(paper.sprite,Is.Not.Null,"Card paper sprite is required for its physical inset.");
             Assert.That(paper.type,Is.EqualTo(UnityEngine.UI.Image.Type.Sliced),"Paper border measurement expects the authored sliced surface.");
+            if(paper.sprite==UiKit.Template("ui_card_controller_compact"))
+                return CompactPaperRect07(card,paper).yMax;
             // Art071 card/compact/panel masters: paper ends at source y=990/1024,
             // leaving 17 pixels below it in the 512px export. Nine-slicing preserves
             // this inset; use the rendered Image PPU, not the old 224px card height.

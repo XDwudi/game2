@@ -2,6 +2,8 @@
 
 ## V1.1.4 开发记录（2026-12-02）
 
+`2fec168d` 在 1920×1080 和 1280×720 实跑同一组 18 项，每档通过 17 项，均零跳过。两档各测 35 个骰子投影，遮挡及还原变化均为零。六主题战利品通过，瑞士、玻璃的八枚实测序号字高为 14–16 px，八个卡牌实例解除姿态保持后都恢复轻摆。余下两项分别是瑞士 1080p 十张牌中 C45 的纸面边界、720p 四张牌中 C05 的短句行盒。原图、原始报告与返工分别保留。[1080p NUnit](../evidence/v114/unity/nunit-20261202-185543.xml) · [720p NUnit](../evidence/v114/unity/nunit-20261202-190031.xml) · [逐像素复算](../artifacts/cache/v114/production/rework-2fec168d-issues/paired/)
+
 冻结候选 `c17de601` 的原生发现为 EditMode 7,642、PlayMode 523，各自留存发现时的五份实际程序集身份。全量 EditMode 7,642/7,642，1080p 全量 PlayMode 517/523，均零跳过。六个失败分别出现在手牌、最大容量引导、十张牌的序号文字盒，漫画骰子边缘的扫光，以及瑞士、玻璃主题的构筑图块轻摆。此候选停在 REWORK。修复把序号 19 号字所需约 27.51 设计单位的行盒置于原圆心，并让像素对照拍到同一动画姿态。随后在两档真实窗口验证。[测试发现](../evidence/v114/unity/freeze-c17de601-discover/) · [EditMode 全量](../evidence/v114/unity/nunit-20261202-174526.xml) · [1080p 全量](../evidence/v114/unity/nunit-20261202-184726.xml) · [六个失败及原始消息](../artifacts/cache/v114/production/freeze-c17de601-issues/all-failures.json) · [序号原图](../artifacts/cache/v114/production/freeze-c17de601-issues/ordinal/four-real-ordinals-1to1.png)
 
 产品提交 `5d3350d9` 的 720p 卡面回归通过 8/8，零跳过。标准、紧凑、图块卡及终局构筑通过，三彩 C21 新建和复用卡面都印出完整短句。六主题核对 90 枚数值徽章与 54 次真实指针点击。15 页窗口巡检通过。默认商店“点数和 26”的两个末位从只剩 3 px、2 px 的可见笔画恢复为各 13 px。最终发布另行绑定冻结测试、发行包和独立结论。[八项 NUnit](../evidence/v114/unity/nunit-20261202-173316.xml) · [六主题徽章原件](../artifacts/cache/v114/value-badge-ink/5d3350d9a5018c3c1a5b7658d12754c0e5f25275/) · [骰子商品逐字与原图](../artifacts/cache/v114/sh07/71b2ad28-20261202-171813984/)
