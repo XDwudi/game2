@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 from PIL import Image
@@ -33,6 +34,15 @@ CASES = (
 )
 
 
+def archive_path(path):
+    # Enable Win32 extended paths for Python archive reads. Unity Mono receives only short, normal paths.
+    absolute = str(path.resolve())
+    prefix = "\\\\?\\"
+    if os.name != "nt" or absolute.startswith(prefix):
+        return Path(absolute)
+    return Path(prefix + "UNC\\" + absolute[2:] if absolute.startswith("\\\\") else prefix + absolute)
+
+
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -48,8 +58,9 @@ def nunit(path):
         sum(c.get("name") == name and c.get("result") == "Passed" for c in cases) == 1 for name in CASES)
 
 
-def manifests(attempt, head, theme, size):
-    captures = attempt / "images" / head / theme
+def manifests(attempt, head, theme, size, image_root=None):
+    image_root = archive_path(image_root or attempt / "images")
+    captures = image_root / head / theme
     dimensions = tuple(map(int, size.split("x")))
     rows = []
     for manifest in sorted(captures.rglob("manifest.json")):
@@ -90,7 +101,7 @@ def manifests(attempt, head, theme, size):
             with Image.open(path) as image:
                 if image.format != "PNG" or (not name.endswith("-native-crop.png") and image.size != dimensions):
                     raise ValueError(f"GameView mismatch: {path} {image.size}")
-        rows.append(dict(group=group, path=str(manifest.relative_to(attempt)), sha256=sha(manifest),
+        rows.append(dict(group=group, path=str(Path("images") / manifest.relative_to(image_root)), sha256=sha(manifest),
                          images=len(files), runtimeMvid=runtime, testsMvid=tests))
         if info.get("runtimeHash") and info.get("testHash"):
             rows[-1].update(runtimeMvidSha256=info["runtimeHash"], testsMvidSha256=info["testHash"])
@@ -174,11 +185,25 @@ def accepted(attempt, head, theme, size, checkout=None):
         return False
 
 
+def archive_images(scratch, attempt, head, theme, size):
+    destination = attempt / "images"
+    if destination.exists():
+        raise ValueError(f"Already archived: {destination}")
+    before = manifests(attempt, head, theme, size, scratch)
+    scratch.rename(destination)
+    after = manifests(attempt, head, theme, size)
+    if before != after:
+        raise ValueError(f"Images or manifests changed during archive: {attempt}")
+    return after
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--before", type=Path, help="reference checkout with the test-only capture patch")
     parser.add_argument("--after", type=Path, help="rollout checkout")
     parser.add_argument("--output", type=Path, required=True, help="shared destination for both versions")
+    parser.add_argument("--scratch", type=Path, default=ROOT/"artifacts/cache/v114/tw",
+                        help="short Unity output root on the same volume as the receipts")
     parser.add_argument("--themes", nargs="+", choices=THEMES, default=THEMES)
     parser.add_argument("--sizes", nargs="+", choices=SIZES, default=SIZES)
     parser.add_argument("--unity", default=r"E:\unity\6000.6.7f1\Editor\Unity.exe")
@@ -186,6 +211,12 @@ def main():
     args = parser.parse_args()
     if not args.before and not args.after:
         parser.error("Specify at least one of --before and --after")
+    scratch_root = args.scratch.resolve()
+    if args.output.resolve().drive.lower() != scratch_root.drive.lower():
+        parser.error("--scratch and --output must be on the same volume for atomic archive")
+    # Includes the longest capture suffix, including the two UTC directories and native crop name.
+    if os.name=="nt" and len(str(scratch_root)) + 9 + 1 + 40 + 1 + 6 + 1 + 19 + 1 + 11 + 1 + 6 + 1 + 9 + 1 + 19 + 1 + 48 >= 260:
+        parser.error("Choose a shorter --scratch path for Unity's Windows file API")
     for stage, checkout in (("before", args.before), ("after", args.after)):
         if not checkout:
             continue
@@ -206,7 +237,10 @@ def main():
                 attempt.mkdir(parents=True)
                 results = checkout / "evidence/v114/unity"
                 previous = set(results.glob("nunit-*.xml"))
-                env = dict(os.environ, V114_REVIEW_THEME=theme, V114_REVIEW_SOURCE=head, V114_THEME_EVIDENCE=str(attempt/"images"))
+                scratch_root.mkdir(parents=True, exist_ok=True)
+                scratch = Path(tempfile.mkdtemp(prefix="",dir=scratch_root))
+                (attempt/"scratch.json").write_text(json.dumps({"path":str(scratch)},indent=2)+"\n",encoding="utf-8")
+                env = dict(os.environ, V114_REVIEW_THEME=theme, V114_REVIEW_SOURCE=head, V114_THEME_EVIDENCE=str(scratch))
                 env.pop("V114_CP1_PHASE", None)
                 initial_font = (checkout / FONT).read_bytes()
                 process = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
@@ -226,14 +260,16 @@ def main():
                 font_path=attempt/"font.json"
                 font_path.write_text(json.dumps(font,indent=2)+"\n",encoding="utf-8")
                 if process.returncode or bound is None or not nunit(produced[0]):
+                    if scratch.exists():
+                        scratch.rename(attempt/"partial-images")
                     raise ValueError(f"Capture failed; retained evidence in {attempt}")
                 xml = attempt / produced[0].name
-                evidence = manifests(attempt, head, theme, size)
+                evidence = archive_images(scratch, attempt, head, theme, size)
                 if git(checkout, "rev-parse", "HEAD") != head:
                     raise ValueError("Checkout changed during capture")
                 if git(checkout,"status","--porcelain","--untracked-files=no","--","DicePrototype"):
                     raise ValueError("Tracked project input changed at editor exit")
-                receipt = dict(binding=xml.with_suffix(".binding.json").name,
+                receipt = dict(verifiedBeforeAndAfterArchive=True,binding=xml.with_suffix(".binding.json").name,
                                bindingSha256=sha(xml.with_suffix(".binding.json")),fontSha256=sha(font_path),stage=stage, head=head, theme=theme, size=size, xml=xml.name, xmlSha256=sha(xml),
                                checkout=str(checkout), manifests=evidence)
                 validate_binding(attempt, receipt, evidence, checkout)

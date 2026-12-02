@@ -91,3 +91,20 @@ class ThemeAlbumChecks(unittest.TestCase):
         self.receipt["fontSha256"]=albums.sha(font)
         (self.attempt/"receipt.json").write_text(json.dumps(self.receipt))
         self.assertFalse(albums.accepted(self.attempt,self.head,self.theme,self.size))
+
+    def test_short_staging_is_verified_before_and_after_atomic_archive(self):
+        scratch=self.attempt/"short"
+        (self.attempt/"images").rename(scratch)
+        rows=albums.archive_images(scratch,self.attempt,self.head,self.theme,self.size)
+        self.assertFalse(scratch.exists())
+        self.assertEqual(self.receipt["manifests"],rows)
+        self.assertTrue(albums.accepted(self.attempt,self.head,self.theme,self.size))
+
+    def test_invalid_staged_images_survive_for_diagnosis(self):
+        scratch=self.attempt/"short"
+        (self.attempt/"images").rename(scratch)
+        next(scratch.glob("**/C29-hover.png")).write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError,"hash mismatch"):
+            albums.archive_images(scratch,self.attempt,self.head,self.theme,self.size)
+        self.assertTrue(scratch.is_dir())
+        self.assertFalse((self.attempt/"images").exists())
