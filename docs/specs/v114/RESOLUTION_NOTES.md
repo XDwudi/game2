@@ -33,6 +33,14 @@
 
 `3f9fc55b` 调整对应控件的实际字号和商店导航、报价的预留宽度。复核核对每页 JSON 中的原截图 SHA-256，并按每字实绘矩形的纵向并集重算每行。逐项复算文件保留两轮图片及原始测量的哈希。三彩、黑金、彩绘玻璃的复算文件 SHA-256 分别为 `b6bce46395f405c35596b04a9ea05e1bc72ba07d9900dbbca519e1bc0cbb7b6b`、`56a59ed694f247faf644ab05e91fc2fa4900eec37d1c669200afe3ac920373fb`、`2bde4811c6d7fd610775d64424b9cb90bf6cf758a8c29bf5ae26011f1a28df42`。[三彩复算](../../../cache/v114/res-work/post-sign/theme-minimum/sancai.json) · [黑金复算](../../../cache/v114/res-work/post-sign/theme-minimum/deco.json) · [彩绘玻璃复算](../../../cache/v114/res-work/post-sign/theme-minimum/glass.json)
 
+### 1366×768 与 1600×900 的文字复测
+
+默认 1366×768 的骰子页中，第二、六行的实绘数字只有 12 px，小数点被下方概率条完全盖住。计分抽屉的左边还露出「加成」第一个字的一列像素。`47dd9c88` 使百分比实际字形居中于每根概率条上方，逐行核对每个字符有墨迹。设置纸与计分抽屉的左边遇到被切开的一行首字时，沿该字实际网格向外移动，右边固定。默认 1366×768 复测六行概率达 15–16 px，每行小数点实绘 8–10 个像素；抽屉边的「加」和设置边的「红」均被纸面完整覆盖。[1366×768 改前](../../../artifacts/cache/v114/resolution/after/prod-scale900-default/1366x768/07-dice.png) · [同页改后](../../../artifacts/cache/v114/resolution/after/dev-optics2-default/1366x768/07-dice.png) · [该窗口 NUnit](../../../evidence/v114/unity/nunit-20261202-132046.xml)
+
+默认主题另在 1280×720、1600×900、2560×1440 复算五条普通商品简介与六行骰面概率。四档均完整可见，分数和设置边缘的修复沿用各档实际字形坐标。900p 修复前的四条缺失简介已逐条找回，[商店布局记录](../v11/SHOP_LAYOUT.md)列出完整商品名称、等级与倍率行高。[720p NUnit](../../../evidence/v114/unity/nunit-20261202-132320.xml) · [900p NUnit](../../../evidence/v114/unity/nunit-20261202-132203.xml) · [1440p NUnit](../../../evidence/v114/unity/nunit-20261202-132438.xml)
+
+六套主题的 1600×900 复测各 15 页，共 90 页，未再检出 RES02。五条商品简介按原对象逐字复算，共 30/30 段；六行概率共 36/36 行，每个百分比的小数点均有墨迹。这两组文字在每个主题测得的最低整行字高均为 15 px，设置面板左边原有的单字碎片在六套窗口均已遮住。[瑞士](../../../evidence/v114/unity/nunit-20261202-132955.xml) · [唐三彩](../../../evidence/v114/unity/nunit-20261202-133111.xml) · [漫画](../../../evidence/v114/unity/nunit-20261202-132715.xml) · [黑金](../../../evidence/v114/unity/nunit-20261202-133229.xml) · [彩绘玻璃](../../../evidence/v114/unity/nunit-20261202-133345.xml)
+
 ## 十一档正式结果
 
 | 项目 | 实测和验收状态 |
