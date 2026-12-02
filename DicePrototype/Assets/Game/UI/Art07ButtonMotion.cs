@@ -22,6 +22,11 @@ namespace DiceCraft
         public const float IdleSwayDegrees072=.6f,IdleSwayPeriod072=3.2f,IdleSettleSeconds072=.6f,HoverTiltDegrees072=3.5f;
         public static bool IdleSway072=true;
         public float CardTilt072=>tilt;
+#if UNITY_EDITOR
+        // Multi-frame pixel attribution must observe the same already-rendered transform.
+        public bool HoldRenderedPoseForInk { get; set; }
+        public bool CanWitnessIdleSwayForInk=>surface==1 && !hovered && !pressed && IdleSway072 && !UiKit.ReducedMotion;
+#endif
         public void SetSurface(int value){RestoreCard();if(surface==0)ShiftFace(-appliedLift);appliedLift=0;surface=value;Apply();}
         public void Configure(Button value,GameObject ring)
         {
@@ -55,6 +60,9 @@ namespace DiceCraft
         private void LateUpdate()
         {
             if(surface!=1)return;
+#if UNITY_EDITOR
+            if(HoldRenderedPoseForInk)return;
+#endif
             bool lifted=button!=null&&button.IsInteractable()&&hovered&&!pressed&&!UiKit.ReducedMotion;
             float target=lifted?8:0,targetScale=lifted?1.03f:1,targetTilt=0;
             if(cardVisuals.Count==0)

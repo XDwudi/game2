@@ -258,6 +258,8 @@ namespace DiceCraft
             var number=NoWrap11(UiKit.Text(parent,"Ordinal",ordinal.ToString(),x,y,size,size,UiKit.ReadableSize114(14, 19),LabelOn11(disc),TextAlignmentOptions.MidlineGeoAligned));
             float digits=number.GetPreferredValues(number.text,0,0).x;
             if(digits>size)number.characterHorizontalScale=(size-1)/digits;
+            // Keep the complete TMP line centred on the visible circular disc.
+            CenterCardLine114(number,y,size);
         }
 
         /// <summary>

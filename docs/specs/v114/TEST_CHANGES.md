@@ -2,6 +2,12 @@
 
 基线为 `cd0dd745`。验收条件见 [更新方案 §14](UPDATE_PLAN.md)。
 
+## 冻结候选的帧间差异
+
+在 `c17de601` 的 1080p 运行中，漫画主题 D001 投影内有 1 个像素在显示与还原帧间发生变化。三帧图中，650 个实心轮廓像素和内收 3 px 后的 7,143 个骰面像素逐点相同，边缘混合色随背景扫光移动。取证改为在同一实际扫光相位读取显示、隐藏、还原三帧，继续要求投影内遮挡和变化均为零。[三帧及分析](../../../artifacts/cache/v114/production/freeze-c17de601-issues/geometry/README.md)
+
+瑞士、彩绘玻璃的三组战利品页也在还原时记录到同一构筑图块的变化。两套主题中序号“2”实印均为 15 px，前景对比分别为 17.62∶1、14.52∶1。卡牌待机轻摆会在连续三帧间转动文字。改后的用例在原地保留实拍姿态、核对还原后的字形，再恢复待机动画。原轮次没有逐字还原差值明细，现有原图、日志及板面尺寸已单独保留。[两套原始记录](../../../artifacts/cache/v114/production/freeze-c17de601-issues/loot-ink/before-index.json)
+
 | 工作包 | 旧检查 | 新检查及理由 | 证据 |
 | --- | --- | --- | --- |
 | W8 N2 | 表现宿主编译引用已退役的 V112GoldenTests.cs，表现测试实际读取 V113Golden | 宿主项目改为引用与生产测试相同的 V113GoldenTests.cs。黄金输入与期望沿用原件 | Windows、.NET 10.0.403，`dotnet run --project DicePrototype/Assets/Game/Runtime/Presentation/Validation~/PresentationValidation.csproj -c Release`，2,573/2,573。运行记录 `managed-20261201-173249.json` 位于宿主目录 |

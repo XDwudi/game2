@@ -212,11 +212,26 @@ namespace DiceCraft.Tests
                 Assert.That(roots.All(r=>r.GetComponentsInChildren<Graphic>(false).Any(Painted114)),Is.True,"Every named UI group must be drawn");
                 string dir=Path.Combine(DiceWindowFolder114(),"w1-locked");
                 Directory.CreateDirectory(dir);
-                yield return new WaitForEndOfFrame(); var on=FrameW1(dir,"on");
-                foreach(var g in graphics) { var cr=g.canvasRenderer; savedAlpha[cr]=cr.GetAlpha(); cr.SetAlpha(0); }
-                yield return new WaitForEndOfFrame(); var off=FrameW1(dir,"off");
-                foreach(var pair in savedAlpha) pair.Key.SetAlpha(pair.Value);
-                yield return new WaitForEndOfFrame(); var restored=FrameW1(dir,"restored");
+                Color32[] on,off,restored;
+                float previousScale=Time.timeScale;
+                try
+                {
+                    // URP drives the felt's light sweep from Time.time. Hold its actual phase while
+                    // toggling the Canvas, including where MSAA resolves felt at the die silhouette.
+                    Time.timeScale=0;
+                    yield return new WaitForEndOfFrame();
+                    double phase=Time.timeAsDouble;
+                    on=FrameW1(dir,"on");
+                    foreach(var g in graphics) { var cr=g.canvasRenderer; savedAlpha[cr]=cr.GetAlpha(); cr.SetAlpha(0); }
+                    yield return new WaitForEndOfFrame();
+                    Assert.That(Time.timeAsDouble,Is.EqualTo(phase),"hidden control must share the rendered phase");
+                    off=FrameW1(dir,"off");
+                    foreach(var pair in savedAlpha) pair.Key.SetAlpha(pair.Value);
+                    yield return new WaitForEndOfFrame();
+                    Assert.That(Time.timeAsDouble,Is.EqualTo(phase),"restored control must share the rendered phase");
+                    restored=FrameW1(dir,"restored");
+                }
+                finally {Time.timeScale=previousScale;}
                 foreach(var lip in roots.Where(r=>r.name.StartsWith("SlotTray073_",StringComparison.Ordinal)))
                 {
                     var bounds=V06ScreenRect(lip); bool changed=false;

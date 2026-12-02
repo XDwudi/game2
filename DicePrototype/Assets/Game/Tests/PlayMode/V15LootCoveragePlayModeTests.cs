@@ -280,9 +280,51 @@ namespace DiceCraft.Tests
             }
         }
 
+        private static bool RecordLootOrdinalPair24(string name)=>
+            name=="swiss-100-three-groups-full" || name=="glass-100-three-groups-full";
+
         private IEnumerator CheckLootView24(string name,List<string> report,List<string> failures)
         {
             yield return W11Settle();
+#if UNITY_EDITOR
+            // Keep the real displayed pose, including any already visible tilt or hover. Disabling
+            // the component would call OnDisable and reset every child to its authored position.
+            yield return new WaitForEndOfFrame();
+            var tiles=W14Main.GetComponentsInChildren<Art07ButtonMotion>(false).Where(m=>
+                m.isActiveAndEnabled && m.transform.parent!=null && m.transform.parent.name=="Build14" &&
+                m.transform.Find("Ordinal")?.gameObject.activeInHierarchy==true).Select(m=>new {
+                    motion=m, held=m.HoldRenderedPoseForInk, tilt=m.CardTilt072,
+                    ordinal=m.transform.Find("Ordinal"), matrix=m.transform.Find("Ordinal").localToWorldMatrix
+                }).ToArray();
+            try
+            {
+                foreach(var t in tiles)t.motion.HoldRenderedPoseForInk=true;
+                yield return MeasureLootView24(name,report,failures);
+                foreach(var t in tiles)
+                    if(t.ordinal.localToWorldMatrix!=t.matrix)
+                        failures.Add(name+" measured ordinal changed pose during pixel isolation: "+t.motion.name);
+            }
+            finally
+            {
+                foreach(var t in tiles)if(t.motion!=null)t.motion.HoldRenderedPoseForInk=t.held;
+            }
+            if(RecordLootOrdinalPair24(name) && Art07ButtonMotion.IdleSway072 && !UiKit.ReducedMotion)
+            {
+                foreach(var t in tiles)
+                    if(t.motion.HoldRenderedPoseForInk!=t.held)failures.Add(name+" card animation hold was not restored: "+t.motion.name);
+                float until=Time.realtimeSinceStartup+Art07ButtonMotion.IdleSettleSeconds072+1;
+                bool IdleWitness()=>tiles.Any(t=>!t.held&&t.motion.CanWitnessIdleSwayForInk&&Mathf.Abs(t.motion.CardTilt072-t.tilt)>.0001f);
+                while(!IdleWitness()&&Time.realtimeSinceStartup<until)yield return null;
+                if(!IdleWitness())failures.Add(name+" no idle, non-hovered card resumed visible sway after measurement");
+                foreach(var t in tiles)report.Add(name+" "+t.motion.name+" idle "+t.motion.CanWitnessIdleSwayForInk+" tilt held "+t.tilt+" resumed "+t.motion.CardTilt072);
+            }
+#else
+            yield return MeasureLootView24(name,report,failures);
+#endif
+        }
+
+        private IEnumerator MeasureLootView24(string name,List<string> report,List<string> failures)
+        {
             string state=StateJson();
             var disk=File.ReadAllBytes(app.SaveLocation);
             bool picking=app.FacePickActive14;
@@ -353,7 +395,13 @@ namespace DiceCraft.Tests
             }
             var ordinals=visible.Where(t=>t.name=="Ordinal"&&t.transform.parent.parent?.name=="Build14").ToArray();
             var native=new ResolutionFrame114 {page="loot-ordinal",width=Screen.width,height=Screen.height};
-            if(ordinals.Length>0) yield return IsolateText114(ordinals,main,native);
+            string pairDir=RecordLootOrdinalPair24(name)?Path.Combine(ResolutionDir114,"loot-ink",name):null;
+            if(ordinals.Length>0) yield return IsolateText114(ordinals,main,native,pairDir);
+            if(pairDir!=null)
+            {
+                Directory.CreateDirectory(pairDir);
+                File.WriteAllText(Path.Combine(pairDir,"attribution.json"),JsonUtility.ToJson(native,true));
+            }
             failures.AddRange(native.issues.Select(s=>name+" "+s));
             foreach(var t in visible)
             {
@@ -385,7 +433,7 @@ namespace DiceCraft.Tests
                            title!=null&&W11bGlyphRects(title).Any(g=>Art073Overlap(box,g,.5f)))
                             failures.Add(name+" ordinal overlaps its rarity or title "+W11bPath(t.transform));
                         report.Add(name+" "+W11bPath(t.transform)+" physical diameter "+box.width+" digit ink heights "+
-                                   string.Join(",",sample.characters.Select(g=>g.inkHeight)));
+                                   string.Join(",",sample.characters.Select(g=>g.inkHeight))+" changed while restored "+sample.changedWhileRestored);
                     }
                     minimum=UiKit.ReadableSize114(14,19);
                 }

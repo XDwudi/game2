@@ -190,7 +190,7 @@ namespace DiceCraft.Tests
             finally { UnityEngine.Object.Destroy(texture); }
         }
 
-        private IEnumerator IsolateText114(TextMeshProUGUI[] texts, Transform visualRoot, ResolutionFrame114 frame)
+        private IEnumerator IsolateText114(TextMeshProUGUI[] texts, Transform visualRoot, ResolutionFrame114 frame, string pairedDirectory = null)
         {
             var batches = new List<List<InkTarget114>>();
             // Parent geometry and all child font atlases stay in place when the owning renderers are faded.
@@ -222,9 +222,9 @@ namespace DiceCraft.Tests
                 batch.Add(target);
             }
             frame.textBatchCount=batches.Count;
-            bool pairs=(Environment.GetEnvironmentVariable("V114_RES_GLYPH_PAIRS") ?? "")
+            bool pairs=pairedDirectory!=null || (Environment.GetEnvironmentVariable("V114_RES_GLYPH_PAIRS") ?? "")
                 .Split(',').Contains(frame.page);
-            string pairDir=System.IO.Path.Combine(ResolutionDir114,"glyph-pairs");
+            string pairDir=pairedDirectory ?? System.IO.Path.Combine(ResolutionDir114,"glyph-pairs");
             if (pairs) System.IO.Directory.CreateDirectory(pairDir);
             string Pair(string suffix) => !pairs ? null : System.IO.Path.Combine(pairDir,frame.page+"-"+suffix+".png");
             yield return new WaitForEndOfFrame();
