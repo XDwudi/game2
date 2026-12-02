@@ -247,6 +247,11 @@ namespace DiceCraft
                 textH = Mathf.Ceil(body.GetPreferredValues(wrapped ?? copy.faceText, textWidth, 0).y) + 2;
             }
             body.text = wrapped ?? copy.faceText;
+            if (!shop)
+            {
+                float captionRoom = bottom - y - lines.Length * 34 - minimum - 4;
+                textH = FitTableCaptionHeight114(body, textWidth, textH, captionRoom);
+            }
             float art = Mathf.Min(w, shop ? 132 : 92, bottom - y - lines.Length * 34 - textH - 4);
             // Caller sizes include debug and gallery repros. Separate the rows even when an atypical slot is short.
             art = Mathf.Max(1, art);
@@ -261,6 +266,37 @@ namespace DiceCraft
             body.rectTransform.anchoredPosition = new Vector2(textX, -(y + 2));
             body.rectTransform.sizeDelta = new Vector2(textWidth, textH);
             if (priceH > 0) PriceButton13(t, card, x, content.yMax - 3 - priceH, w, priceH);
+        }
+
+        private static float FitTableCaptionHeight114(TextMeshProUGUI body, float width, float height, float room)
+        {
+            if (height <= room) return height;
+            // The font's preferred height includes blank ascender and descender space on
+            // both sides. Centre the mesh on its own ink before budgeting the illustration.
+            body.rectTransform.sizeDelta = new Vector2(width, height);
+            body.alignment = TextAlignmentOptions.Midline;
+            if (!GlyphBox11(body, out var ink)) return height;
+            const float padding = 2;
+            float excess = ink.height + padding - room;
+            if (excess > 0 && body.textInfo.lineCount == 2)
+            {
+                float upperBottom = float.MaxValue, lowerTop = float.MinValue;
+                for (int i = 0; i < body.textInfo.characterCount; i++)
+                {
+                    var c = body.textInfo.characterInfo[i];
+                    if (!c.isVisible || char.IsWhiteSpace(c.character)) continue;
+                    if (c.lineNumber == 0) upperBottom = Mathf.Min(upperBottom, c.bottomLeft.y);
+                    else lowerTop = Mathf.Max(lowerTop, c.topRight.y);
+                }
+                // Retain two design units of clear leading between the two printed lines.
+                float removable = Mathf.Max(0, upperBottom - lowerTop - padding);
+                if (removable > 0)
+                {
+                    body.lineSpacing -= Mathf.Min(excess, removable) * 100 / body.fontSize;
+                    if (!GlyphBox11(body, out ink)) return height;
+                }
+            }
+            return Mathf.Min(height, Mathf.Max(room, ink.height + padding));
         }
 
         private static void FitEnchantedTableTitle114(Transform card, TextMeshProUGUI name, Rect paper, float x, float width)
@@ -298,16 +334,40 @@ namespace DiceCraft
             float x = artBox.xMax + 7, w = inner.xMax - x - 3, y = inner.y + 2;
             float disc = card.ordinal > 0 ? OrdinalSize114(card.ordinal, 20) : 0;
             float ordinal = disc > 0 ? disc + 2 : 0, enchant = Enchanted13(card) ? 28 : 0;
-            if (disc > 0) OrdinalDisc13(t, card.ordinal, x, y + 3, disc);
-            if (enchant > 0) CardEnchant13(t, card, x + w - 24, y + 2, 22);
-            var name = FitLine13(t, "Name", title, x + ordinal, y, w - ordinal - enchant, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft, true);
+            bool enlarged = disc > 20;
+            float discX = enlarged ? artBox.xMax + 1 : x;
+            float discY = enlarged ? inner.y : y + 3;
+            float enchantX = enlarged ? inner.xMax - 23 : x + w - 24;
+            if (disc > 0) OrdinalDisc13(t, card.ordinal, discX, discY, disc);
+            if (enchant > 0) CardEnchant13(t, card, enchantX, y + 2, 22);
+            float nameX = disc > 0 ? discX + ordinal : x;
+            float nameEnd = enlarged && enchant > 0 ? enchantX - 2 : x + w - enchant;
+            var name = FitLine13(t, "Name", title, nameX, y, nameEnd - nameX, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft, true);
             CenterCardLine114(name, y, 30);
+            if (GlyphBox11(name, out var lettering) && (lettering.xMin < 0 || lettering.xMax > nameEnd - nameX))
+            {
+                // Use all of the paper between the number and the enchantment. Keep
+                // complete names and their vertical strokes when a theme has a heavier frame.
+                name.alignment = TextAlignmentOptions.MidlineGeoAligned;
+                name.characterHorizontalScale = Mathf.Min(1, (nameEnd - nameX - 2) / lettering.width);
+            }
             y += 31;
             var lines = BadgeLines114(copy, DynamicValue114(card));
+            float firstX = x;
+            if (enlarged && y < discY + disc + 2)
+            {
+                // The larger number can protrude into the second row. First use the
+                // free paper beside it; only a value wider than that space needs a lower row.
+                float beside = discX + disc + 2;
+                float valueWidth = PreferredWidth11(lines[0], UiKit.ReadableSize114(19.5f, 18));
+                if (x + w - beside >= valueWidth + 4) firstX = beside;
+                else y = discY + disc + 2;
+            }
             float row = Mathf.Min(34, (inner.yMax - y) / lines.Length);
             for (int i = 0; i < lines.Length; ++i)
             {
-                DrawBadge114(t, lines[i], new Rect(x, y, w, row), card.valueWarning, i);
+                float left = i == 0 ? firstX : x;
+                DrawBadge114(t, lines[i], new Rect(left, y, x + w - left, row), card.valueWarning, i);
                 y += row;
             }
             var chip=(RectTransform)t.Find(lines.Length==1 ? "ValueBadge13" : "ValueBadge13"+(lines.Length-1));
@@ -330,13 +390,13 @@ namespace DiceCraft
                     body.textInfo.lineCount <= 2 && sentence.xMin >= -.01f && sentence.xMax <= w + .01f &&
                     GlyphBox11(name, out var titleInk))
                 {
-                    float above = -name.rectTransform.anchoredPosition.y + titleInk.yMax;
-                    if (ordinal > 0)
-                    {
-                        var ordinalGraphic = (RectTransform)t.Find("OrdinalDisc11");
-                        above = Mathf.Max(above, -ordinalGraphic.anchoredPosition.y + ordinalGraphic.rect.height);
-                    }
-                    if (enchant > 0)
+                    float chipLeft = chip.anchoredPosition.x, chipRight = chipLeft + chip.rect.width;
+                    bool OverChip(float left, float right) => left < chipRight + 1 && right > chipLeft - 1;
+                    float above = inner.y;
+                    if (OverChip(nameX + titleInk.xMin, nameX + titleInk.xMax))
+                        above = Mathf.Max(above, -name.rectTransform.anchoredPosition.y + titleInk.yMax);
+                    if (disc > 0 && OverChip(discX, discX + disc)) above = Mathf.Max(above, discY + disc);
+                    if (enchant > 0 && OverChip(enchantX, enchantX + 22))
                     {
                         var mark = (RectTransform)t.Find("EnchantFrame");
                         above = Mathf.Max(above, -mark.anchoredPosition.y + mark.rect.height);
@@ -443,8 +503,22 @@ namespace DiceCraft
             if (!strip) return;
             float stripWidth = area.width;
             float stripX = area.x, stripY = area.yMax - 22;
-            // Extend the value strip to its original width when it clears the marker below.
-            if (lead > 0 && stripY >= top + disc + 2)
+            // A long value can use the paper below the ordinal. The name's line box
+            // includes blank ascent and descent; only its printed glyphs need that space.
+            float clearMarker = top + disc + 2;
+            if (lead > 0 && stripY < clearMarker && PreferredWidth11(shortValue, 19.5f) + 3 > stripWidth &&
+                GlyphBox11(name, out var tileNameInk))
+            {
+                var position = name.rectTransform.anchoredPosition;
+                float extra = Mathf.Max(0, clearMarker + 23 - (-position.y + tileNameInk.yMin));
+                float belowName = inner.yMax - 1 - (-position.y + tileNameInk.yMax);
+                if (extra <= Mathf.Max(0, belowName))
+                {
+                    name.rectTransform.anchoredPosition = position + Vector2.down * extra;
+                    stripY = clearMarker;
+                }
+            }
+            if (lead > 0 && stripY >= clearMarker)
             {
                 stripWidth = oldWidth;
                 stripX = x + (w - stripWidth) * .5f;

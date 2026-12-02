@@ -147,13 +147,13 @@ namespace DiceCraft.Tests
                 head, Screen.width+"x"+Screen.height, DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
             Directory.CreateDirectory(dir);
             StartRun("11407");
+            var sheet = UiKit.Rect(app.canvas.transform, "BadgeReview114", 0, 0, 1920, 1080);
             try
             {
                 UiKit.ReducedMotion = true;
                 foreach (var theme in ThemeRegistry.All)
                 {
                     app.ApplyTheme11(theme.Id);
-                    var sheet = UiKit.Rect(app.canvas.transform, "BadgeReview114", 0, 0, 1920, 1080);
                     var labels = new System.Collections.Generic.List<Transform>();
                     var buttons = new System.Collections.Generic.List<Button>();
                     var clicks = new System.Collections.Generic.Dictionary<string,int>();
@@ -217,12 +217,18 @@ namespace DiceCraft.Tests
                     finally
                     {
                         File.WriteAllLines(Path.Combine(dir,theme.Id+".txt"),report.Concat(errors.Skip(start)));
-                        sheet.gameObject.SetActive(false);
-                        UnityEngine.Object.Destroy(sheet.gameObject);
+                        // Release the per-theme cards and their pool; keep the display root alive across frames.
+                        UiKit.Release(sheet);
                     }
                 }
             }
-            finally { UiKit.ReducedMotion=reduced; app.ApplyTheme11(prior); }
+            finally
+            {
+                sheet.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(sheet.gameObject);
+                UiKit.ReducedMotion=reduced;
+                app.ApplyTheme11(prior);
+            }
             Assert.That(errors,Is.Empty,string.Join("\n",errors));
         }
 
