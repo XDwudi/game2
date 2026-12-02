@@ -150,6 +150,7 @@ namespace DiceCraft.Tests
                 var shaded=Sample(UnityEngine.Rendering.ShadowCastingMode.On);
                 int near=0, dark=0;
                 int range=Mathf.CeilToInt(4*app.canvas.scaleFactor);
+                var samples = geometryTheme114 == null ? null : new System.Text.StringBuilder("screen_x,screen_y,off_r,off_g,off_b,on_r,on_g,on_b\n");
                 for(int j=1;j<edge.Count;j++)
                 {
                     var a=edge[j-1]; var b=edge[j];
@@ -164,8 +165,34 @@ namespace DiceCraft.Tests
                             float light=.2126f*before.r+.7152f*before.g+.0722f*before.b;
                             float shadow=.2126f*after.r+.7152f*after.g+.0722f*after.b;
                             near++; if(light>0 && shadow<=light*.92f)dark++;
+                            samples?.AppendLine($"{x},{y},{before.r},{before.g},{before.b},{after.r},{after.g},{after.b}");
                         }
                     }
+                }
+                if (samples != null)
+                {
+                    string dir = DiceWindowFolder114();
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllText(Path.Combine(dir,"contact-linear8.csv"),samples.ToString());
+                    int left=Mathf.Clamp(Mathf.FloorToInt(edge.Min(p=>p.x))-1,0,target.width-1);
+                    int bottom=Mathf.Clamp(Mathf.FloorToInt(edge.Min(p=>p.y))-range-1,0,target.height-1);
+                    int right=Mathf.Clamp(Mathf.CeilToInt(edge.Max(p=>p.x))+1,left+1,target.width);
+                    int top=Mathf.Clamp(Mathf.CeilToInt(edge.Max(p=>p.y))+1,bottom+1,target.height);
+                    var crop=new Texture2D(right-left,top-bottom,TextureFormat.RGBA32,false,true);
+                    try
+                    {
+                        void SaveCrop(string name,Color32[] pixels)
+                        {
+                            var area=new Color32[crop.width*crop.height];
+                            for(int row=0;row<crop.height;row++)
+                                Array.Copy(pixels,(bottom+row)*target.width+left,area,row*crop.width,crop.width);
+                            crop.SetPixels32(area);crop.Apply(false,false);
+                            File.WriteAllBytes(Path.Combine(dir,name+"-linear8.png"),crop.EncodeToPNG());
+                        }
+                        SaveCrop("caster-off",empty);SaveCrop("caster-on",shaded);
+                        TestContext.WriteLine($"Linear8 crop (lower-left coordinates) x={left} y={bottom} width={crop.width} height={crop.height}");
+                    }
+                    finally { UnityEngine.Object.Destroy(crop); }
                 }
                 TestContext.WriteLine("Contact shadow: " + dark + "/" + near + " samples darkened by at least 8% within " + range + " screen pixels.");
                 Assert.That(near,Is.GreaterThan(0));

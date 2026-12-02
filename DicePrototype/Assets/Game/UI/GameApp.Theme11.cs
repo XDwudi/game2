@@ -65,6 +65,8 @@ namespace DiceCraft
             props.SetVector(ChapterShiftId18,chapterShift);
             shownChapterShift18=chapterShift;
             props.SetColor("_BaseColor",theme.IsDefault?feltColor11.Value:theme.Palette.felt);
+            // The near-black Deco print needs a deeper cast shadow to keep the contact visible.
+            props.SetFloat("_ShadowFloor114", theme.Id == "deco" ? .25f : .7f);
             r.SetPropertyBlock(props);
         }
         /// <summary>V1.1 (W20X): runs with every redraw (ApplyTableMood11) and when the card gallery opens or closes. It swaps

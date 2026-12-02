@@ -696,7 +696,8 @@ namespace DiceCraft
         }
         private float submitHandTop11=788;
         // Reserve the filtered left edge of the default slot ring, including its last covered pixel at 720p.
-        private float LockedDieLeftInset11 => ThemeId11 == GameTheme.DefaultId ? 6f : 2f;
+        // The themed slot rings paint up to ten units inside their left edge after filtering.
+        private float LockedDieLeftInset11 => ThemeId11 == GameTheme.DefaultId ? 6f : 12f;
         /// <summary>Where a locked die stands while its post-score permanent change is written beside it: scale 0.82 at the
         /// slot's left edge (the v0.7 size), leaving the change text the slot's right part.</summary>
         private Vector2 PostScoreCenter11(Rect slot)=>new Vector2(slot.x+LockedDieLeftInset11+50.5f*.82f,slot.y+102);

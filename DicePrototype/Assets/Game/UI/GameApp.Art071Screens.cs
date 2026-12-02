@@ -24,9 +24,11 @@ namespace DiceCraft
                 rearCenter = (floor.corners[0] + floor.corners[1]) * .5f;
                 front = (floor.corners[2] + floor.corners[3]) * .5f;
                 float mid = (rearCenter.x + front.x) * .5f + 22;
+                // Shorter floors still need room for the front row of real dice.
+                float cardBaseline = Mathf.Min(rearCenter.y, front.y - 360);
                 cardW = 200; cardH = 256;
                 cardX = new[] { mid - 238, mid - 111, mid + 111, mid + 238 };
-                cardY = new[] { rearCenter.y + 64, rearCenter.y + 58, rearCenter.y + 58, rearCenter.y + 64 };
+                cardY = new[] { cardBaseline + 64, cardBaseline + 58, cardBaseline + 58, cardBaseline + 64 };
                 angles = new[] { 9f, 3f, -3f, -9f };
             }
             for (int order = 0; order < 4; order++)
