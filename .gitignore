@@ -25,6 +25,8 @@ tools/CoreHarness/obj/
 !tools/CoreHarness/*.csproj
 
 # Reproducible standalone validation hosts, without their compiled outputs.
+# Ad-hoc managed reports are also written beside the host; release receipts live under evidence/.
+DicePrototype/Assets/Game/Runtime/Presentation/Validation~/managed-????????-??????.json
 **/bin/
 **/.dotnet/
 **/.nuget/
