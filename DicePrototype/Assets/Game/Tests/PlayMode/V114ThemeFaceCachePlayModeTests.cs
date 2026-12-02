@@ -16,7 +16,10 @@ namespace DiceCraft.Tests
         // Same die, displayed in the scene's existing preview. The comparison table starts with
         // empty caches under the active palette and uses the identical material bindings and camera.
         [UnityTest]
-        public IEnumerator PLAY_V114_A7_SameFaceMatchesFreshThemePixelsAfterTenSwitches()
+        public IEnumerator PLAY_V114_A7_SameFaceMatchesFreshThemePixelsAfterTenSwitches() =>
+            FreshFacePixels114(MaterialThemes114);
+
+        private IEnumerator FreshFacePixels114(string[] themes, int transitions=10)
         {
             var die = DiceFactory.CreateStandard(app.Config, 114007);
             var face = die.faces[0];
@@ -29,10 +32,9 @@ namespace DiceCraft.Tests
             if (!string.IsNullOrEmpty(evidence)) Directory.CreateDirectory(evidence);
             var failures = new List<string>();
             var center = new Vector2(960, 540);
-            string[] themes = { GameTheme.DefaultId, "swiss", "sancai", "comic", "deco", "glass" };
             try
             {
-                for (int step = 0; step <= 10; step++)
+                for (int step = 0; step <= transitions; step++)
                 {
                     string theme = themes[step % themes.Length];
                     app.ApplyTheme11(theme, false);
