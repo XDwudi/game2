@@ -8,11 +8,7 @@ using UnityEngine.Experimental.Rendering;
 namespace DiceCraft.Presentation.Tests
 {
     /// <summary>
-    /// V1.1 task W22i items 2-4 (THEME_SPEC §3, SETTLEMENT_LAYOUT §8.6): every installed picture is imported like the Swiss
-    /// trial illustrations (the theme Art rule of Editor/V11ThemeImport.cs: sprite, 100 pixels per unit, at most 1024 on the
-    /// default platform, compressed, no mipmaps, clamped bilinear sRGB with transparency): the five styles' 185
-    /// illustrations and 7 emblems under Resources/Themes/&lt;style&gt;/Art, and the default style's 7 emblems under
-    /// Art/Art11/Emblems. Every style has a full set of baked compact icons (185) imported like the default style's (W13).
+    /// Import contracts for the six themes' content illustrations, emblems and compact icons.
     /// </summary>
     public sealed class W22iArtImportTests
     {
@@ -46,10 +42,10 @@ namespace DiceCraft.Presentation.Tests
             var standalone=importer.GetPlatformTextureSettings("Standalone");
             Assert.That(standalone.overridden,Is.EqualTo(reference.GetPlatformTextureSettings("Standalone").overridden),asset+": the Standalone override as the reference");
             var texture=AssetDatabase.LoadAssetAtPath<Texture2D>(asset);Assert.That(texture,Is.Not.Null,asset);
-            Assert.That(Mathf.Max(texture.width,texture.height),Is.LessThanOrEqualTo(1024),asset+": import cap 1024");
-            Assert.That(texture.mipmapCount,Is.EqualTo(1),asset);
-            // Block compression needs both sides a multiple of 4. A non-square picture scaled to the 1024 cap can miss that
-            // (1536 x 1024 becomes 1024 x 683, like the Swiss trial C08): Unity then keeps it uncompressed (RGBA32).
+            Assert.That(Mathf.Max(texture.width,texture.height),Is.LessThanOrEqualTo(reference.maxTextureSize),asset);
+            int mipCount=reference.mipmapEnabled?1+Mathf.FloorToInt(Mathf.Log(Mathf.Max(texture.width,texture.height),2)):1;
+            Assert.That(texture.mipmapCount,Is.EqualTo(mipCount),asset);
+            // Unity falls back to RGBA32 when the scaled sides cannot both use four-pixel blocks.
             bool blocks=texture.width%4==0&&texture.height%4==0;
             if(blocks)Assert.That(GraphicsFormatUtility.IsCompressedFormat(texture.graphicsFormat),Is.True,asset+": "+texture.graphicsFormat);
             else
@@ -66,9 +62,14 @@ namespace DiceCraft.Presentation.Tests
             var reference=(TextureImporter)AssetImporter.GetAtPath(Reference);Assert.That(reference,Is.Not.Null,Reference);
             // The reference is the theme Art rule's own result (the trial .meta was written by V11ThemeImport).
             Assert.That(reference.textureType,Is.EqualTo(TextureImporterType.Sprite));Assert.That(reference.spritePixelsPerUnit,Is.EqualTo(100));
-            Assert.That(reference.maxTextureSize,Is.EqualTo(1024));Assert.That(reference.textureCompression,Is.EqualTo(TextureImporterCompression.CompressedHQ));
-            Assert.That(reference.mipmapEnabled,Is.False);Assert.That(reference.wrapMode,Is.EqualTo(TextureWrapMode.Clamp));Assert.That(reference.filterMode,Is.EqualTo(FilterMode.Bilinear));
+            Assert.That(reference.maxTextureSize,Is.EqualTo(512));Assert.That(reference.textureCompression,Is.EqualTo(TextureImporterCompression.CompressedHQ));
+            Assert.That(reference.mipmapEnabled,Is.True);Assert.That(reference.wrapMode,Is.EqualTo(TextureWrapMode.Clamp));Assert.That(reference.filterMode,Is.EqualTo(FilterMode.Trilinear));
             Assert.That(reference.GetPlatformTextureSettings("Standalone").overridden,Is.False);
+            var emblem=(TextureImporter)AssetImporter.GetAtPath(DefaultEmblems+"/emblem_seal.png");
+            Assert.That(emblem,Is.Not.Null);
+            Assert.That(emblem.maxTextureSize,Is.EqualTo(1024));Assert.That(emblem.mipmapEnabled,Is.False);
+            Assert.That(emblem.filterMode,Is.EqualTo(FilterMode.Bilinear));
+            Assert.That(emblem.textureCompression,Is.EqualTo(TextureImporterCompression.CompressedHQ));
             int checkedFiles=0;uncompressed.Clear();
             foreach(string style in Styles)
             {
@@ -82,13 +83,34 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(pngs.Where(p=>Path.GetFileName(p).StartsWith("emblem_")).Select(Path.GetFileNameWithoutExtension),
                     Is.EquivalentTo(Families.Select(f=>"emblem_"+f)),style+": emblems");
                 Assert.That(pngs.Length,Is.EqualTo(Content+7+6),style+": nothing else");
-                foreach(string asset in pngs){AssertArtImport(asset,reference);checkedFiles++;}
+                foreach(string asset in pngs){AssertArtImport(asset,Path.GetFileName(asset).StartsWith("illustration_")?reference:emblem);checkedFiles++;}
             }
             var emblems=Pngs(DefaultEmblems);
             Assert.That(emblems.Select(Path.GetFileNameWithoutExtension),Is.EquivalentTo(Families.Select(f=>"emblem_"+f)),"the default style's emblems");
-            foreach(string asset in emblems){AssertArtImport(asset,reference);checkedFiles++;}
+            foreach(string asset in emblems){AssertArtImport(asset,emblem);checkedFiles++;}
             Assert.That(checkedFiles,Is.EqualTo(5*(Content+7+6)+7));
-            TestContext.WriteLine("W22i: kept uncompressed (a side not a multiple of 4 after the 1024 cap): "+uncompressed.Count+": "+string.Join(", ",uncompressed));
+            TestContext.WriteLine("W22i: RGBA32 fallback after scaling: "+uncompressed.Count+": "+string.Join(", ",uncompressed));
+        }
+
+        [Test] public void V114_DefaultContentUsesTheSameSamplingAtEveryResolution()
+        {
+            var cards=Pngs("Assets/Art/Art071/Illustrations");
+            var loot=Pngs("Assets/Art/Art11/Loot");
+            Assert.That(cards.Length,Is.EqualTo(Content));
+            Assert.That(loot.Length,Is.EqualTo(6));
+            foreach(string asset in cards.Concat(loot))
+            {
+                var importer=(TextureImporter)AssetImporter.GetAtPath(asset);
+                Assert.That(importer,Is.Not.Null,asset);
+                Assert.That(importer.maxTextureSize,Is.EqualTo(512),asset);
+                Assert.That(importer.mipmapEnabled,Is.True,asset);
+                Assert.That(importer.filterMode,Is.EqualTo(FilterMode.Trilinear),asset);
+                var sprite=AssetDatabase.LoadAssetAtPath<Sprite>(asset);
+                Assert.That(sprite,Is.Not.Null,asset);
+                var texture=sprite.texture;
+                Assert.That(Mathf.Max(texture.width,texture.height),Is.LessThanOrEqualTo(512),asset);
+                Assert.That(texture.mipmapCount,Is.GreaterThan(1),asset);
+            }
         }
 
         [Test] public void W22i_EveryStyleHasItsBakedCompactIcons()

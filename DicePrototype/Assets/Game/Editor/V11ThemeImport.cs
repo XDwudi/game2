@@ -11,7 +11,7 @@ namespace DiceCraft.Editor
     /// §4.6, THEME_SPEC). A UI sprite copies the pixels-per-unit and nine-slice border of the default sprite
     /// with the same name, so it drops into every UiKit surface without layout changes; the theme generator
     /// must therefore draw it at the default sprite's pixel size and border geometry. Illustrations match
-    /// the default illustration import except for a smaller maximum size (six themes share one build).
+    /// the default illustrations' sampling at every resolution.
     /// </summary>
     public sealed class V11ThemeImport:AssetPostprocessor
     {
@@ -22,8 +22,12 @@ namespace DiceCraft.Editor
 
         private void OnPreprocessTexture()
         {
-            if(!assetPath.StartsWith(Root))return;
             var importer=(TextureImporter)assetImporter;
+            if(!assetPath.StartsWith(Root))
+            {
+                if(IsContentIllustration(assetPath))SetIllustrationSampling(importer);
+                return;
+            }
             string[] parts=assetPath.Substring(Root.Length).Split('/');
             if(parts.Length<2)return;
             string kind=parts.Length>=3?parts[1]:"";
@@ -42,8 +46,7 @@ namespace DiceCraft.Editor
             }
             else if(kind=="Art")
             {
-                importer.spritePixelsPerUnit=100;importer.maxTextureSize=1024;
-                importer.textureCompression=TextureImporterCompression.CompressedHQ;
+                V22iArtSetup.ArtRule(importer);
             }
             else
             {
@@ -51,6 +54,19 @@ namespace DiceCraft.Editor
                 importer.spritePixelsPerUnit=100;importer.maxTextureSize=1024;
                 importer.textureCompression=TextureImporterCompression.CompressedHQ;
             }
+        }
+
+        private static readonly Regex IllustrationPath = new Regex(
+            @"^Assets/(?:Art/Art071/Illustrations/illustration_[ciou][0-9]+|Art/Art11/Loot/illustration_L[0-9]+|Resources/Themes/(?:swiss|sancai|comic|deco|glass)/Art/illustration_[CIOUL][0-9]+)\.png$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        internal static bool IsContentIllustration(string path) => IllustrationPath.IsMatch(path);
+
+        internal static void SetIllustrationSampling(TextureImporter importer)
+        {
+            importer.maxTextureSize=512;
+            importer.mipmapEnabled=true;
+            importer.filterMode=FilterMode.Trilinear;
         }
 
         /// <summary>

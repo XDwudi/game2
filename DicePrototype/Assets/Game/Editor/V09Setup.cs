@@ -51,14 +51,15 @@ namespace DiceCraft.Editor
         {
             var settings=new TextureImporterSettings();importer.ReadTextureSettings(settings);
             bool same=importer.textureType==TextureImporterType.Sprite&&importer.spriteImportMode==SpriteImportMode.Single&&Mathf.Approximately(importer.spritePixelsPerUnit,100)
-                &&importer.spriteBorder==Vector4.zero&&settings.spriteMeshType==SpriteMeshType.FullRect&&importer.filterMode==FilterMode.Bilinear&&importer.wrapMode==TextureWrapMode.Clamp
-                &&!importer.mipmapEnabled&&importer.alphaIsTransparency&&importer.sRGBTexture&&importer.textureCompression==TextureImporterCompression.Uncompressed
-                &&importer.maxTextureSize==2048&&importer.npotScale==TextureImporterNPOTScale.None;
+                &&importer.spriteBorder==Vector4.zero&&settings.spriteMeshType==SpriteMeshType.FullRect&&importer.filterMode==FilterMode.Trilinear&&importer.wrapMode==TextureWrapMode.Clamp
+                &&importer.mipmapEnabled&&importer.alphaIsTransparency&&importer.sRGBTexture&&importer.textureCompression==TextureImporterCompression.Uncompressed
+                &&importer.maxTextureSize==512&&importer.npotScale==TextureImporterNPOTScale.None;
             if(same)return false;
             importer.textureType=TextureImporterType.Sprite;importer.spriteImportMode=SpriteImportMode.Single;importer.spritePixelsPerUnit=100;importer.spriteBorder=Vector4.zero;
             importer.ReadTextureSettings(settings);settings.spriteMeshType=SpriteMeshType.FullRect;importer.SetTextureSettings(settings);
-            importer.filterMode=FilterMode.Bilinear;importer.wrapMode=TextureWrapMode.Clamp;importer.mipmapEnabled=false;importer.alphaIsTransparency=true;importer.sRGBTexture=true;
-            importer.textureCompression=TextureImporterCompression.Uncompressed;importer.maxTextureSize=2048;importer.npotScale=TextureImporterNPOTScale.None;
+            importer.wrapMode=TextureWrapMode.Clamp;importer.alphaIsTransparency=true;importer.sRGBTexture=true;
+            importer.textureCompression=TextureImporterCompression.Uncompressed;importer.npotScale=TextureImporterNPOTScale.None;
+            V11ThemeImport.SetIllustrationSampling(importer);
             return true;
         }
     }

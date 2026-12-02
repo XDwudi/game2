@@ -33,13 +33,18 @@ namespace DiceCraft.Editor
             importer.mipmapEnabled=false;importer.wrapMode=TextureWrapMode.Clamp;
             importer.spritePixelsPerUnit=100;importer.maxTextureSize=1024;
             importer.textureCompression=TextureImporterCompression.CompressedHQ;
+            if(V11ThemeImport.IsContentIllustration(importer.assetPath))V11ThemeImport.SetIllustrationSampling(importer);
         }
         /// <summary>True when an importer has the theme Art rule.</summary>
         public static bool HasArtRule(TextureImporter importer)
-            =>importer!=null&&importer.textureType==TextureImporterType.Sprite&&importer.spriteImportMode==SpriteImportMode.Single
-              &&importer.sRGBTexture&&importer.alphaIsTransparency&&importer.filterMode==FilterMode.Bilinear
-              &&!importer.mipmapEnabled&&importer.wrapMode==TextureWrapMode.Clamp&&Mathf.Approximately(importer.spritePixelsPerUnit,100)
-              &&importer.maxTextureSize==1024&&importer.textureCompression==TextureImporterCompression.CompressedHQ;
+        {
+            if(importer==null)return false;
+            bool illustration=V11ThemeImport.IsContentIllustration(importer.assetPath);
+            return importer.textureType==TextureImporterType.Sprite&&importer.spriteImportMode==SpriteImportMode.Single
+              &&importer.sRGBTexture&&importer.alphaIsTransparency&&importer.filterMode==(illustration?FilterMode.Trilinear:FilterMode.Bilinear)
+              &&importer.mipmapEnabled==illustration&&importer.wrapMode==TextureWrapMode.Clamp&&Mathf.Approximately(importer.spritePixelsPerUnit,100)
+              &&importer.maxTextureSize==(illustration?512:1024)&&importer.textureCompression==TextureImporterCompression.CompressedHQ;
+        }
 
         private static string[] Pngs(string folder)=>Directory.Exists(folder)?Directory.GetFiles(folder,"*.png").Select(p=>p.Replace('\\','/')).OrderBy(p=>p,StringComparer.Ordinal).ToArray():new string[0];
 

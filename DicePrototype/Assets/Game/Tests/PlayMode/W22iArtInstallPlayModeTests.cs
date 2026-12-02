@@ -113,7 +113,8 @@ namespace DiceCraft.Tests
                         if(art==null){missingArt++;failures.Add(theme+": no illustration_"+id);}
                         else
                         {
-                            if(art.texture.width>1024||art.texture.height>1024){oversize++;failures.Add(theme+": illustration_"+id+" is "+art.texture.width+"x"+art.texture.height+" (import cap 1024)");}
+                            if(art.texture.width>512||art.texture.height>512){oversize++;failures.Add(theme+": illustration_"+id+" is "+art.texture.width+"x"+art.texture.height+" (import cap 512)");}
+                            if(art.texture.mipmapCount<2||art.texture.filterMode!=FilterMode.Trilinear)failures.Add(theme+": illustration_"+id+" has incorrect sampling");
                             if(!ReferenceEquals(ContentSprite22(id),art)){notOwnLookup++;failures.Add(theme+": ContentSprite071("+id+") is not its own illustration");}
                         }
                         var icon=IconOf22(set,id);
@@ -128,7 +129,7 @@ namespace DiceCraft.Tests
                     }
                     if(set==null)failures.Add(theme+": no bound icon set");
                     else if(set.icons.Length!=ids.Length)failures.Add(theme+": "+set.icons.Length+" bound icons");
-                    report.Add(theme+": missing illustrations "+missingArt+", emblems "+missingEmblems+", compact icons "+missingIcons+"; over 1024 px "+oversize+"; lookups not the style's own "+notOwnLookup);
+                    report.Add(theme+": missing illustrations "+missingArt+", emblems "+missingEmblems+", compact icons "+missingIcons+"; over import cap "+oversize+"; lookups not the style's own "+notOwnLookup);
                     // Where pictures are drawn: every gallery page and the play row (three full cards; ten mini cards).
                     int gallery=0;
                     for(int page=0;page<GameApp.CardGalleryPages13;page++)
@@ -329,7 +330,7 @@ namespace DiceCraft.Tests
                 // Back on swiss: loaded again on use, drawn alike.
                 app.ApplyTheme11("swiss");
                 var again=swiss.ContentArt("illustration_C01");Assert.That(again,Is.Not.Null);
-                Assert.That(again.texture,Is.Not.Null);Assert.That(again.texture.width,Is.GreaterThan(0).And.LessThanOrEqualTo(1024));
+                Assert.That(again.texture,Is.Not.Null);Assert.That(again.texture.width,Is.GreaterThan(0).And.LessThanOrEqualTo(512));
                 root=app.ShowCardGallery13(0);yield return Art073Settle(.3f);
                 yield return new WaitForEndOfFrame();var second=ScreenCapture.CaptureScreenshotAsTexture();
                 int changed=0,worst=0;
