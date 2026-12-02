@@ -51,6 +51,29 @@ class TextAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate item"):
             dict(audit.leaves([{"id":"C02"}, {"id":"C02"}]))
 
+    def test_reviewed_serialized_changes_require_exact_fields_and_bytes(self):
+        review = json.loads(Path(audit.__file__).with_name("v114_text_review.json").read_bytes())
+        records = review["serializedReviews"]
+        old, new = (audit.contents(review[rev], records) for rev in ("base", "head"))
+        for path, entry in records.items():
+            with self.subTest(path=path):
+                a, b = old[path], new[path]
+                self.assertIsNone(audit.reviewed_asset_issue(a, b, entry))
+                self.assertIsNotNone(audit.reviewed_asset_issue(a, b + b"  m_Text: BAD\n", entry))
+                if entry["kind"] == "replacement":
+                    self.assertIsNotNone(audit.reviewed_asset_issue(a, b, {**entry, "occurrences":0}))
+                elif entry["kind"] == "bold-atlas":
+                    self.assertIsNotNone(audit.reviewed_asset_issue(a, b, {**entry, "added":"x"}))
+                    self.assertIsNotNone(audit.reviewed_asset_issue(a, b, {**entry, "atlasPixelSha256":["", ""]}))
+                else:
+                    self.assertIsNone(a)
+                    self.assertIsNotNone(audit.reviewed_asset_issue(b, b, entry))
+                    prop = b"  m_Shader:" if entry["kind"] == "new-material" else b"  chipCompact:"
+                    self.assertIsNotNone(audit.reviewed_asset_issue(a, b.replace(prop, b"  m_Text:"), entry))
+        path = next(iter(records))
+        self.assertIsNotNone(audit.serialized_issue("unknown.asset", old[path], new[path], new[path],
+                                                    review["boldCharacterInput"], records))
+
     def test_real_catalog_checks_rule_wording_and_tip_count(self):
         review = json.loads(Path(audit.__file__).with_name("v114_text_review.json").read_bytes())
         base = audit.contents(review["base"], [audit.CONFIG])[audit.CONFIG]

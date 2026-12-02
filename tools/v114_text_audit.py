@@ -8,6 +8,7 @@ import argparse
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -29,7 +30,7 @@ BOLD_CHARS = ASSETS + "/Game/Fonts/Themes/bold_chars.txt"
 SCOPE = re.compile(r"^\s*(?:(?:public|private|protected|internal|static|override|virtual|sealed|unsafe|async|new|readonly|partial)\s+)+(?:[\w<>,?\[\].]+\s+)+(\w+)\s*(?:<[^>]+>)?\s*\(")
 SINK = re.compile(r"\b(?:UiKit\.(?:Text|Button|ActionButton|FlatButton)|PickerText114|Art07AttachTooltip|Section|Line|Row|Primary16|ShopButton14|FitLine13|Art07DetailSection)\s*\(|\.text\s*(?:\+=|=)")
 NON_PRODUCT = ("/Tests/", "/Editor/", "/Verification/", "/Validation~/", "/GoldenScores")
-SERIALIZED = {".unity", ".prefab", ".asset", ".uxml", ".txt", ".csv", ".xml", ".bytes"}
+SERIALIZED = {".unity", ".prefab", ".asset", ".mat", ".uxml", ".txt", ".csv", ".xml", ".bytes"}
 
 
 def git(*arguments, data=None):
@@ -237,7 +238,47 @@ def verify_rows(labels, approved, candidate):
             candidate.get(label) != approved[label] or not all(approved[label][0][1:])]
 
 
-def serialized_issue(path, old, new, reviewed, font_input):
+def reviewed_asset_issue(old, new, record):
+    """Check the reviewed field changes as well as the actual base and candidate Git blobs."""
+    if record["kind"] in ("new-material", "new-sprite-mapping"):
+        if old is not None or new is None:
+            return "review only covers addition of the recorded asset"
+        for key, value in record["fields"].items():
+            if new.splitlines().count(f"  {key}: {value}".encode()) != 1:
+                return "asset name or serialized reference differs from review"
+    elif old is None or new is None:
+        return "missing serialized asset"
+    elif record["kind"] == "replacement":
+        left, right = (record[key].encode() for key in ("before", "after"))
+        if old.count(left) != record["occurrences"] or old.replace(left, right) != new:
+            return "serialized fields or their counts differ from review"
+    elif record["kind"] == "bold-atlas":
+        letters = rb"^    m_Unicode: (\d+)$"
+        glyphs = rb"^  - m_Index: (\d+)$"
+        old_chars, new_chars = (set(map(int, re.findall(letters, content, re.M))) for content in (old, new))
+        if ("".join(chr(i) for i in sorted(new_chars - old_chars)) != record["added"] or old_chars - new_chars):
+            return "bold atlas Unicode additions or removals differ from review"
+        for index, content in enumerate((old, new)):
+            atlas = re.search(rb"^  _typelessdata: ([\da-fA-F]+)$", content, re.M)
+            if atlas is None:
+                return "missing serialized atlas pixels"
+            pixels = bytes.fromhex(atlas[1].decode("ascii"))
+            if (len(re.findall(glyphs, content, re.M)) != record["glyphCounts"][index] or
+                    len(pixels) != record["atlasBytes"] or
+                    hashlib.sha256(pixels).hexdigest() != record["atlasPixelSha256"][index]):
+                return "bold atlas glyph count or pixel data differs from review"
+    else:
+        return "unclassified serialized review method"
+    for data, key in ((old, "baseBlob"), (new, "headBlob")):
+        digest = None if data is None else git("hash-object", "--stdin", data=data).decode().strip()
+        if digest != record[key]:
+            return "serialized object bytes differ from reviewed pair"
+    return None
+
+
+def serialized_issue(path, old, new, reviewed, font_input, reviewed_assets=None):
+    if path in (reviewed_assets or {}):
+        return reviewed_asset_issue(old, new, reviewed_assets[path])
     if path != BOLD_CHARS:
         return "inspect serialized player-visible content" if old != new or new != reviewed else None
     if font_input["path"] != path or old is None or new is None:
@@ -264,6 +305,21 @@ def run(base, head, review):
     approved_old, approved = versions[rb], versions[rh]
     out = {"base":base, "head":head, "reviewBase":rb, "reviewHead":rh, "sources":[], "configuration":{},
            "unresolved":[], "requiresRuntime":review["requiresRuntime"], "scope":review["scope"]}
+    previous = commit(review["followupBase"])
+    followup = review["sourceFollowup"]
+    source_diffs = {p for p in changed(previous, rh) if category(p) == ".cs"}
+    out["sourceFollowup"] = []
+    earlier = contents(previous, source_diffs)
+    for path in sorted(source_diffs | followup.keys()):
+        entry = followup.get(path)
+        if path not in source_diffs or entry is None:
+            out["unresolved"].append({"file":path, "reason":"missing or obsolete follow-up source review"})
+            continue
+        rows = delta(string(earlier[path]), string(approved[path]))
+        if [list(row) for row in rows] != entry["literals"]:
+            out["unresolved"].append({"file":path, "reason":"follow-up literal changes differ from review"})
+        out["sourceFollowup"].append({"file":path, **entry})
+    out["serializedReviews"] = {}
     labels = {label for group in review["readers"] for label in group["rows"]}
     reviewed_rows = tables(string(approved[TEXT]))
     for row in review["requiredRows"]:
@@ -305,11 +361,14 @@ def run(base, head, review):
             title = group["reader"] if group else "未归类"
             summary[title].update(files=1, literalChanges=len(rows), cjkChanges=sum(bool(CJK.search(v)) for _,v,_,_ in rows), changedSinkLines=sinks[path])
         elif kind == "serialized":
-            issue = serialized_issue(path, before[path], after[path], approved[path], review["boldCharacterInput"])
+            issue = serialized_issue(path, before[path], after[path], approved[path],
+                                     review["boldCharacterInput"], review["serializedReviews"])
             if issue:
                 out["unresolved"].append({"file":path, "reason":issue})
             elif path == BOLD_CHARS:
                 out["boldCharacterInput"] = review["boldCharacterInput"]
+            elif path in review["serializedReviews"]:
+                out["serializedReviews"][path] = review["serializedReviews"][path]["review"]
         else:
             old_data = json.loads(before[path] or b"{}")
             new_data = json.loads(after[path] or b"{}")
@@ -324,6 +383,8 @@ def run(base, head, review):
                         out["unresolved"].append({"file":path, "field":field, "containerChanged":kind_name})
             if path in baseline_inputs and before[path] != approved_old[path]:
                 out["unresolved"].append({"file":path, "reason":"different configuration baseline"})
+            if path == FLOOR and after[path] != approved[path]:
+                out["unresolved"].append({"file":path, "reason":"tray themes or corners differ from reviewed input"})
             counters = Counter()
             for field in sorted(old.keys() | new.keys()):
                 if field in old and field in new and old[field] == new[field]:
@@ -372,6 +433,9 @@ def main():
     if "boldCharacterInput" in out:
         font = out["boldCharacterInput"]
         lines.append(f"- 粗体字表 {font['baseCount']} → {font['headCount']} 字。新增 {font['added']}，移除 {font['removed']}。")
+    lines += ["", "## 后续源码和序列化字段复核", ""]
+    lines += [f"- `{row['file']}`　{row['review']}" for row in out["sourceFollowup"]]
+    lines += [f"- `{path}`　{reason}" for path,reason in out["serializedReviews"].items()]
     lines += ["", "## 数字、热键与格式片段", "", "| 所在界面 | 片段数 | 读法与取值 |", "|---|---:|---|"]
     lines += ["| "+" | ".join(row)+" |" for row in out["formatFragments"]]
     lines += ["", "## 未归类或有差异", ""]

@@ -1,7 +1,7 @@
 {
   "base": "cd0dd745bd130a9b5ca0911ec3a4550ea92cfa97",
-  "head": "6fce1c850516855ca90a330310eebb93d88a47ae",
-  "scope": "对比提交内变动的产品 C#、资源 JSON；记录场景/Prefab/序列化文本改动待查。按方法对真实 C# 字面量计数，并按行计若干常用显示接口。对已审阅的产品 C# 比整份 Git blob，覆盖分支、数据源和未改字面量。观察到的 330 行含多行调用的一部分和同值重排，不是控件数。Editor、测试、验证宿主、调试命令面板及黄金数据排除；图片内文字与实际屏幕另验。",
+  "head": "e3f52921d039123cf099844355388017151bb81d",
+  "scope": "对比提交内变动的产品 C#、资源 JSON；逐字段核对已登记的场景、材质、字体及其他序列化资产；未归类改动待查。按方法对真实 C# 字面量计数，并按行计若干常用显示接口。对已审阅的产品 C# 比整份 Git blob，覆盖分支、数据源和未改字面量。显示调用改行含多行调用的一部分和同值重排，不是控件数。Editor、测试、验证宿主、调试命令面板及黄金数据排除；图片内文字与实际屏幕另验。",
   "sampleIds": [
     "C02",
     "C09",
@@ -27,7 +27,7 @@
         "GameApp.Shop.cs",
         "GameApp.V05.cs"
       ],
-      "review": "十二张依附录 A 与同一实例取数。C02/C29/C137 读本手条件；C41 显示复制对象，C45 改色演出留给拥有者。C47 双角标分行，C54/C56/C100 用当前成长减起始值；C09 容量、C64 再计、C115 结算时点独立。普通价/附魔/折扣、同名卡张数、钱包、卖价、赠品与所有者分别取自真实商品或持有实例。钱包位于交易明细末尾，可能跟在同名卡说明后。",
+      "review": "十二张依附录 A 与同一实例取数。C02/C29/C137 读本手条件；C41 显示复制对象，C45 改色演出留给拥有者。C47 卡面双角标分行、浮窗双角标同排，C54/C56/C100 用当前成长减起始值；C09 容量、C64 再计、C115 结算时点独立。普通价/附魔/折扣、同名卡张数、钱包、卖价、赠品与所有者分别取自真实商品或持有实例。钱包位于交易明细末尾，可能跟在同名卡说明后。",
       "rows": [
         "C45 自发变色 · 提交后角标",
         "卡牌小图块 · 复制目标失效",
@@ -213,7 +213,9 @@
         "DiceTable.Temporary071.cs",
         "DiceTable.cs",
         "GameApp.Card11Gallery.cs",
-        "GameApp.cs"
+        "GameApp.cs",
+        "PixelFrame114.cs",
+        "DefaultSlices114.cs"
       ],
       "review": "几何、材质、布局与身份常量不生成这些界面的玩家句子。调试卡面样例独立记录；正式卡面的文字从样例卡来源核对。",
       "rows": []
@@ -301,5 +303,379 @@
     "headCount": 1090,
     "added": "▲乎些决吧哪拼晓沿",
     "removed": "悔"
+  },
+  "followupBase": "6fce1c850516855ca90a330310eebb93d88a47ae",
+  "sourceFollowup": {
+    "DicePrototype/Assets/Game/Runtime/DiceTable.Mesh114.cs": {
+      "literals": [],
+      "review": "权重三角从面局部 x=+.335、向负方向排列，改为 x=−.335、向正方向排列。面对相机时三角显示于点阵右下，数量仍由同一面权重生成。"
+    },
+    "DicePrototype/Assets/Game/UI/Art073DiceLayer.cs": {
+      "literals": [
+        [
+          "LateUpdate",
+          "UiDice073",
+          1,
+          0
+        ],
+        [
+          "SizeTexture114",
+          "UiDice073",
+          0,
+          1
+        ]
+      ],
+      "review": "渲染目标名称 UiDice073 从 LateUpdate 移至 SizeTexture114。视口尺寸及正交投影同步到世界相机，4× 采样照旧。这是 RenderTexture 身份。"
+    },
+    "DicePrototype/Assets/Game/UI/DefaultSlices114.cs": {
+      "literals": [
+        [
+          "Resolve",
+          "DefaultSlices114",
+          0,
+          1
+        ],
+        [
+          "Resolve",
+          "ui_button_bevel",
+          0,
+          1
+        ],
+        [
+          "Resolve",
+          "ui_chip_formula",
+          0,
+          1
+        ]
+      ],
+      "review": "Resolve 只比较 ui_button_bevel 与 ui_chip_formula 两个切片键，以 Resources.Load 的 DefaultSlices114 载入映射。来源 Sprite 引用与已登记原件相符才选紧凑图，缺图或其它纹理沿用来源。三个字符串均未写入玩家控件。"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Art071Screens.cs": {
+      "literals": [],
+      "review": "默认封面顺序从 0、1、2、3 改为 0、3、1、2，后排两张先画。牌面名称、插画配置和 C48/C29 取值相同。"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Art073StyleLegend.cs": {
+      "literals": [
+        [
+          "ShowDiceStyleLegend073",
+          "F01",
+          0,
+          1
+        ],
+        [
+          "ShowDiceStyleLegend073",
+          "F02",
+          0,
+          1
+        ],
+        [
+          "ShowDiceStyleLegend073",
+          "F05",
+          0,
+          1
+        ],
+        [
+          "ShowDiceStyleLegend073",
+          "none",
+          0,
+          1
+        ],
+        [
+          "ShowDiceStyleLegend073",
+          "smooth",
+          1,
+          2
+        ]
+      ],
+      "review": "默认图例第六骰以 F01 展示黄金加光滑，F02 与 F05 也为 smooth，其余为 none。五处字面差异是面 ID 和表面枚举，图例标题沿用。"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Art07Effects.cs": {
+      "literals": [],
+      "review": "C45 变色演出后通过 BadgeInk114(chip,label.text) 选择文字着色，原状态文本和实例来源沿用。"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Art07NewRun.cs": {
+      "literals": [
+        [
+          "OpenNewRunPanel07",
+          "ScrimBottom",
+          1,
+          0
+        ],
+        [
+          "OpenNewRunPanel07",
+          "ScrimLeft",
+          1,
+          0
+        ],
+        [
+          "OpenNewRunPanel07",
+          "ScrimRight",
+          1,
+          0
+        ],
+        [
+          "OpenNewRunPanel07",
+          "ScrimTop",
+          1,
+          0
+        ]
+      ],
+      "review": "四个 Scrim 方位节点改由共用窗口遮罩创建。新局所有说明和按钮标签沿用，只将遮罩延伸到实际窗口。"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Cards114.cs": {
+      "literals": [
+        [
+          "BadgeInk114",
+          "当前 红",
+          0,
+          1
+        ],
+        [
+          "BadgeInk114",
+          "当前 蓝",
+          0,
+          1
+        ],
+        [
+          "ShowCardHover114",
+          "  ",
+          1,
+          0
+        ],
+        [
+          "ShowCardHover114",
+          "State",
+          1,
+          0
+        ]
+      ],
+      "review": "“当前 红”“当前 蓝”参与 C45 文字对比度选色。浮窗原用两个空格连接的值拆成同排独立角标，单项 State、双项再加 State1。原 BadgeLines114 与实例 DynamicValue114 继续供数。C56 图块保留类别色，卡面插图底部和标题留白调整。"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Display.cs": {
+      "literals": [],
+      "review": "安全区、CanvasScaler 和正交相机按实际窗口同步，遮罩随窗口刷新。旧分辨率、模式名、确认倒计时和按钮文案仍从 Screen、DisplayPreferences 及原键绑定取值。"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Modals.cs": {
+      "literals": [
+        [
+          "OpenDiceSheet07",
+          "ScrimBottom",
+          1,
+          0
+        ],
+        [
+          "OpenDiceSheet07",
+          "ScrimLeft",
+          1,
+          0
+        ],
+        [
+          "OpenDiceSheet07",
+          "ScrimRight",
+          1,
+          0
+        ],
+        [
+          "OpenDiceSheet07",
+          "ScrimTop",
+          1,
+          0
+        ],
+        [
+          "OpenModal",
+          "Scrim",
+          1,
+          0
+        ],
+        [
+          "OpenModal",
+          "ScrimBottom",
+          1,
+          0
+        ],
+        [
+          "OpenModal",
+          "ScrimLeft",
+          1,
+          0
+        ],
+        [
+          "OpenModal",
+          "ScrimRight",
+          1,
+          0
+        ],
+        [
+          "OpenModal",
+          "ScrimTop",
+          1,
+          0
+        ],
+        [
+          "WindowScrim114",
+          "Scrim",
+          0,
+          1
+        ],
+        [
+          "WindowScrim114",
+          "ScrimBottom",
+          0,
+          1
+        ],
+        [
+          "WindowScrim114",
+          "ScrimLeft",
+          0,
+          1
+        ],
+        [
+          "WindowScrim114",
+          "ScrimRight",
+          0,
+          1
+        ],
+        [
+          "WindowScrim114",
+          "ScrimTop",
+          0,
+          1
+        ]
+      ],
+      "review": "五种 Scrim 节点名从各弹窗移至 WindowScrim114。概率列表行距从 64 变 32，200 高视口可容纳六行。展开时按真实面 ID，合并时按永久点数 1–6 汇总前后实际概率，分母和百分比格式沿用。"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": {
+      "literals": [],
+      "review": "升级格保留 NameOf、当前/下级倍率和不能打出的原因。自选格将 scope 或 reason 和名称同排，ShortText11 在 352×62 区域可分两行；价格仍取 option.price，钱包仍取 ViewState.gold。"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Play11.cs": {
+      "literals": [],
+      "review": "对局切片边框挂上 PixelFrame114；没有新增字符串或修改 HUD 取值。默认锁定位左侧留量从 2 调至 6，其他主题维持 2；正常绘制和计分后退让共用留量，避免遮到右侧永久改面提示。这个差分没有修改提示内容、永久改面数据或文本字号。"
+    },
+    "DicePrototype/Assets/Game/UI/PixelFrame114.cs": {
+      "literals": [],
+      "review": "新增默认主题的九宫格边框顶点取整，仅处理屏幕叠加画布中未旋转的切片 Image。没有 TMP、按钮文字或字符串。"
+    },
+    "DicePrototype/Assets/Game/UI/UiKit.cs": {
+      "literals": [],
+      "review": "四处挂接 PixelFrame114 到既有切片底板、按钮面或边框，只处理几何，按钮标签和点击回调沿用。模板查找为空时返回 null；默认风格走 DefaultSlices114.Resolve，其他主题继续使用自己的 Sprite。"
+    }
+  },
+  "serializedReviews": {
+    "DicePrototype/Assets/Game/Fonts/DiceChineseBold.asset": {
+      "kind": "bold-atlas",
+      "review": "1,095→1,103 个字形及字符映射，新增 ▲乎决吧哪拼晓沿，原有 1,095 项逐条相同。已用矩形 1,094→1,102，空闲矩形 805→808，4,194,304 字节 Alpha8 图集换像素。“些”“悔”已在旧烘焙字库，字表输入与实际图集分别审计。",
+      "baseBlob": "f6ed2b40451ef4dab2e5f569d6820ebb78e012db",
+      "headBlob": "616ba8ef8cca9dcb771f41de01445ed037321fd1",
+      "added": "▲乎决吧哪拼晓沿",
+      "glyphCounts": [
+        1095,
+        1103
+      ],
+      "atlasBytes": 4194304,
+      "atlasPixelSha256": [
+        "bf39a5d23acc05b744bdb1592214cf5d3dcf38bd3293d1f213f0002c0922c4a7",
+        "7d215d467101cf99cf30069957ced7caf436d8bc58c04c2e1f7765be09ec08e3"
+      ]
+    },
+    "DicePrototype/Assets/Resources/Themes/deco/Fonts/title.asset": {
+      "kind": "replacement",
+      "review": "1,784 条 m_FeatureLookupFlags 由 98012768 变为 -167014816。以此精确替换可重建全文件；字符映射、字形度量、图集像素及其他字段相同。",
+      "baseBlob": "ba50a3a2abbaa723a7674811aa17d84513c57439",
+      "headBlob": "b2e4e32b80e21941da1db94864c9f0f0ed306188",
+      "before": "      m_FeatureLookupFlags: 98012768\n",
+      "after": "      m_FeatureLookupFlags: -167014816\n",
+      "occurrences": 1784
+    },
+    "DicePrototype/Assets/Resources/Themes/glass/Fonts/title.asset": {
+      "kind": "replacement",
+      "review": "14,473 条 m_FeatureLookupFlags 由 97912117 变为 -167115467。以此精确替换可重建全文件；字符映射、字形度量、图集像素及其他字段相同。",
+      "baseBlob": "5f807d0f6bd37e5a336767e4b0367ef2e3ca7f12",
+      "headBlob": "e29a53c73775ae996cb28c689fec45b99dccc6cb",
+      "before": "      m_FeatureLookupFlags: 97912117\n",
+      "after": "      m_FeatureLookupFlags: -167115467\n",
+      "occurrences": 14473
+    },
+    "DicePrototype/Assets/Resources/Themes/sancai/Fonts/title.asset": {
+      "kind": "replacement",
+      "review": "345 条 m_FeatureLookupFlags 由 98012768 变为 -167014816。以此精确替换可重建全文件；字符映射、字形度量、图集像素及其他字段相同。",
+      "baseBlob": "7c26d8a022da2a4ad6fcaa26cb9601679a5e7a61",
+      "headBlob": "32d21bafce4aa285c3e0aa86088ffff8b407897a",
+      "before": "      m_FeatureLookupFlags: 98012768\n",
+      "after": "      m_FeatureLookupFlags: -167014816\n",
+      "occurrences": 345
+    },
+    "DicePrototype/Assets/Game/Scenes/Bootstrap.unity": {
+      "kind": "replacement",
+      "review": "DiceTable 新增 printedAppearance114，绑定一份骰体网格和陶瓷、玻璃、珐琅、轮廓四份材质，finish 留空。其余场景字节相同。",
+      "baseBlob": "cce56ac3b08c4b03d59508487e7b9ec20617b138",
+      "headBlob": "70af6f0d15b10890608a4e3a66ac9485ddf2a8dd",
+      "before": "  m_EditorClassIdentifier: DiceCraft.Runtime::DiceCraft.DiceTable\n",
+      "after": "  m_EditorClassIdentifier: DiceCraft.Runtime::DiceCraft.DiceTable\n  printedAppearance114:\n    mesh: {fileID: -5532764219946649504, guid: 55777b17f6a2f484d8612256663ca02a, type: 3}\n    ceramic: {fileID: 2100000, guid: 956e1ccf02347a644beb74ffddeb9fc6, type: 2}\n    glass: {fileID: 2100000, guid: 10f515d6e97548b419b0d380fa165a0e, type: 2}\n    enamel: {fileID: 2100000, guid: 69fc579a7d5558e43a2388838f81972d, type: 2}\n    contour: {fileID: 2100000, guid: 3a0b19bc7ad0cc24cbd0f7e13a997249, type: 2}\n    finish: {fileID: 0}\n",
+      "occurrences": 1
+    },
+    "DicePrototype/Assets/Settings/PC_RPAsset.asset": {
+      "kind": "replacement",
+      "review": "PC 渲染资产只将 m_MSAA 从 1 调为 4。",
+      "baseBlob": "c00222b7d470d71c5d22612cd7aeaa44064943df",
+      "headBlob": "d212e43fb4aecfc839fc95365a880e3e193fcfef",
+      "before": "  m_MSAA: 1\n",
+      "after": "  m_MSAA: 4\n",
+      "occurrences": 1
+    },
+    "DicePrototype/Assets/Art/Art114/Materials/ceramic.mat": {
+      "kind": "new-material",
+      "review": "新增 ceramic 材质，内部名称、Shader 引用和已保存属性用于陶瓷底色、网点和高光；_Glass=0。资源没有玩家文本控件。",
+      "baseBlob": null,
+      "headBlob": "d6bc328884f17da6f134a03906efab542d9417aa",
+      "fields": {
+        "m_Name": "ceramic",
+        "m_Shader": "{fileID: 4800000, guid: 0af2339c03105f5cb1456bd25c6e41e6, type: 3}"
+      }
+    },
+    "DicePrototype/Assets/Art/Art114/Materials/glass.mat": {
+      "kind": "new-material",
+      "review": "新增 glass 材质，内部名称、Shader 引用和已保存属性用于玻璃底色、网点与透射；_Glass=1，_GlassOpacity=0.3。资源没有玩家文本控件。",
+      "baseBlob": null,
+      "headBlob": "5492cebb4816c76ca0d4396a1ed6b76928d68d98",
+      "fields": {
+        "m_Name": "glass",
+        "m_Shader": "{fileID: 4800000, guid: 0af2339c03105f5cb1456bd25c6e41e6, type: 3}"
+      }
+    },
+    "DicePrototype/Assets/Art/Art114/Materials/enamel.mat": {
+      "kind": "new-material",
+      "review": "新增 enamel 材质，内部名称、Shader 引用和已保存属性用于珐琅面色和明暗；_ShadeMode114=1。资源没有玩家文本控件。",
+      "baseBlob": null,
+      "headBlob": "299b5eb8f30fb33e6b373dda954db69a3d0c75c9",
+      "fields": {
+        "m_Name": "enamel",
+        "m_Shader": "{fileID: 4800000, guid: e8151a13fc51519ea18d7bbe13daa4bc, type: 3}"
+      }
+    },
+    "DicePrototype/Assets/Art/Art114/Materials/ink_contour.mat": {
+      "kind": "new-material",
+      "review": "新增 ink_contour 材质，内部名称、Shader 引用和已保存属性用于轮廓描边颜色及宽度。资源没有玩家文本控件。",
+      "baseBlob": null,
+      "headBlob": "dffecbbe2377ef470c78dd0bb93377f6acc32410",
+      "fields": {
+        "m_Name": "ink_contour",
+        "m_Shader": "{fileID: 4800000, guid: 05bf48283e745bac8b533325da24d777, type: 3}"
+      }
+    },
+    "DicePrototype/Assets/Resources/DefaultSlices114.asset": {
+      "kind": "new-sprite-mapping",
+      "review": "新增 DefaultSlices114 的 ScriptableObject。m_Script 指向同名类，bevelSource/Compact 与 chipSource/Compact 分别引用原按钮、原公式片与两份 128×128 派生切片；四个 Sprite 的 fileID 和 GUID 均已核对到对应 PNG.meta。",
+      "baseBlob": null,
+      "headBlob": "92ac0a86d349bc049fde3d23ae94ca8f27ac9155",
+      "fields": {
+        "m_Name": "DefaultSlices114",
+        "m_Script": "{fileID: 11500000, guid: f4590b8fb14f4bc6ad54a00516967a34, type: 3}",
+        "bevelSource": "{fileID: 21300000, guid: 7c255efb6f2b0bf4ab751a8a2eb8d8cb, type: 3}",
+        "bevelCompact": "{fileID: 21300000, guid: 126defeafded4a4990124324f891f873, type: 3}",
+        "chipSource": "{fileID: 21300000, guid: 2b57149e976afac408a619304b3ef43c, type: 3}",
+        "chipCompact": "{fileID: 21300000, guid: 2cae6fe2a9184a1ea45e8d3390342485, type: 3}"
+      }
+    }
   }
 }
