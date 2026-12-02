@@ -251,6 +251,15 @@ namespace DiceCraft.Tests
                 foreach (var target in batch) AttributeText114(target,on,off,restored,frame);
                 on=restored;
             }
+            if(frame.page=="07-dice")
+            {
+                for(int row=1;row<=6;row++)
+                {
+                    var value=frame.textAttribution.SingleOrDefault(t=>t.path.EndsWith("/FaceProbabilities/Viewport/Content/ProbabilityValue"+row));
+                    if(value==null||value.truncated||value.characters.Count==0||value.characters.Any(c=>c.inkPixels==0))
+                        frame.issues.Add("RES02 incomplete printed probability, row "+row);
+                }
+            }
         }
 
         private void CheckCommercialInk114(ResolutionFrame114 frame)

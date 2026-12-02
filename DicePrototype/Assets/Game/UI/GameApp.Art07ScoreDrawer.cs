@@ -19,7 +19,7 @@ namespace DiceCraft
         {
             if(snapshot==null||b==null)return;
             // Cover the complete roll-count caption when the drawer opens, including its top ink.
-            float x=496,y=384,w=1320,h=536;
+            float y=384,h=536,x=ClearLeadingGlyphs114(496,y,y+h),w=1816-x;
             var p=Art07Modal("得分明细",x,y,w,h);
             // Art07Modal already starts the 160ms fade; set its original-spec
             // close time without restarting it, then unfold from the score edge.

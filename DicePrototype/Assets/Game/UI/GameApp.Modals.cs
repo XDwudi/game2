@@ -365,10 +365,14 @@ namespace DiceCraft
             Action<string,int,int> entry=(label,oldUnits,newUnits)=>
             {
                 float y=row++*rowHeight;
-                UiKit.Text(list,"ProbabilityLabel"+row,label,0,y,120,32,UiKit.ReadableSize114(19),UiKit.Paper);
+                var name=UiKit.Text(list,"ProbabilityLabel"+row,label,0,y,120,rowHeight,UiKit.ReadableSize114(19),UiKit.Paper);
                 // v1.1 (W09, text proposal 3): probabilities with one decimal, the same precision everywhere.
                 string value=PlayerNumberFormat.Percent(oldUnits,10000)+(comparison?" → "+PlayerNumberFormat.Percent(newUnits,10000):"");
-                UiKit.Text(list,"ProbabilityValue"+row,value,124,y,444,32,UiKit.ReadableSize114(19,19),UiKit.Paper,TextAlignmentOptions.TopRight);
+                var number=UiKit.Text(list,"ProbabilityValue"+row,value,124,y,444,rowHeight,UiKit.ReadableSize114(19,19),UiKit.Paper,TextAlignmentOptions.TopRight);
+                // Centre the actual ink above the track so a fractional pixel cannot
+                // put the bar through the decimal point or the bottom of a digit.
+                CenterLabelInk24(name,y+1,y+26);
+                CenterLabelInk24(number,y+1,y+26);
                 UiKit.Box(list,"EmptyBar"+row,0,y+27,568,4,UiKit.Ink);
                 UiKit.Box(list,"ProbabilityBar"+row,0,y+27,568f*newUnits/Config.probabilityUnits,4,UiKit.Teal);
             };

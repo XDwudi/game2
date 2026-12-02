@@ -397,14 +397,20 @@ namespace DiceCraft
 #endif
         }
 
-        private void DrawCompactCard13(Transform t,CardFace13 card,Rect inner,float w,float h,string rarity,Color tint,string title,string text,bool goods)
+        private void DrawCompactCard13(Transform t,CardFace13 card,Rect inner,float w,float h,string rarity,Color tint,string title,string text,bool goods,
+            bool retryBesideIcon=false)
         {
             var face=(Image)t.GetComponent<UnityEngine.UI.Button>().targetGraphic;
             bool tall=h>=200;var content=new Rect(inner.x+4,inner.y+4,inner.width-8,inner.height-8);
             // W14 E2: a priced compact card is a goods row; its price button takes the right end of the content, so the name
             // and the short text end 8 units before it.
             bool priced=card.price>=0;
-            bool sideCategory=goods&&priced&&!tall&&string.IsNullOrEmpty(card.categoryText)&&UiKit.ReadableSize114(15)>19.5f;
+            float bodySize=UiKit.ReadableSize114(Body11(18),text?.Any(ch=>ch>=0x3000)==true?16:19);
+            bool canMoveCategory=goods&&priced&&!tall&&string.IsNullOrEmpty(card.categoryText)&&!string.IsNullOrEmpty(text);
+            // The compact goods column reserves space for its title, category and two lines
+            // of copy. Measure them in this theme's actual inner rect, at the displayed sizes.
+            float stackedHeight=Line11(UiKit.ReadableSize114(15))+Line11(UiKit.ReadableSize114(20))+2*Line11(bodySize)+4;
+            bool sideCategory=canMoveCategory&&(retryBesideIcon||stackedHeight>content.height);
             float priceW=priced?Mathf.Max(card.priceWidth,100):0;
             if(sideCategory)priceW=Mathf.Min(priceW,Mathf.Max(100,Mathf.Ceil(PriceRowWidth13(card,UiKit.ReadableSize114(20)))+20));
             float priceH=priced?PriceButtonHeight13(card,priceW):0;
@@ -514,8 +520,7 @@ namespace DiceCraft
                 // price button.
                 float bodyX=sideCategory?blockArea.xMax+8:tx;
                 float room=content.yMax-textTop,textW=Mathf.Max(20,limit-bodyX);
-                float em=text.Any(ch=>ch>=0x3000)?16:19;
-                var body=UiKit.Text(t,"ShortText11",text,bodyX,textTop,textW,Mathf.Max(1,room),UiKit.ReadableSize114(Body11(18),em),LabelOn11(face,UiKit.Ink),TextAlignmentOptions.TopLeft);
+                var body=UiKit.Text(t,"ShortText11",text,bodyX,textTop,textW,Mathf.Max(1,room),bodySize,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.TopLeft);
                 // V1.1 (W20Z2): the label is pooled by name on the card object, and the play row pools its cards by instance: a
                 // 150 % text card drawn on this object before (the tall branch above) left its auto-sizing on, so the mini card
                 // measured its short text at the text card's largest size and hid a text that fits at its own fixed size.
@@ -549,6 +554,13 @@ namespace DiceCraft
                     body.fontSize=Mathf.Max(UiKit.ReadableSize114(19.5f,19),body.fontSize-1);
                     body.text=WrapLines21(body,text,textW,2)??text;
                     fits=body.GetPreferredValues(body.text,textW,0).y<=room+.5f;
+                }
+                if(!fits&&canMoveCategory&&!sideCategory)
+                {
+                    // A long body or a wrapped title can use more rows than the reservation.
+                    // Reuse the same pooled children and measure the second layout before omitting it.
+                    DrawCompactCard13(t,card,inner,w,h,rarity,tint,title,text,goods,true);
+                    return;
                 }
                 if(!fits&&upgradeRow&&!sideCategory&&pass==0)continue;
                 if(!fits)body.gameObject.SetActive(false);

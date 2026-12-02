@@ -130,6 +130,33 @@ namespace DiceCraft
             {InspectOffer(offer);return;}
             Send(new SessionCommand{kind=CommandKind.Buy,offerId=offer.offerId});
         }
+        // Keep the exposed background legible when a paper panel would cut through
+        // the first glyph of a line. The rest of that line lies under the paper.
+        private float ClearLeadingGlyphs114(float edge,float top,float bottom)
+        {
+            var firstGlyphs=new System.Collections.Generic.List<Vector2>();
+            foreach(var label in main.GetComponentsInChildren<TextMeshProUGUI>(false))
+            {
+                if(!label.isActiveAndEnabled||label.canvasRenderer.cull||string.IsNullOrWhiteSpace(label.text))continue;
+                if(label.havePropertiesChanged||label.textInfo.characterCount==0)label.ForceMeshUpdate();
+                var info=label.textInfo;
+                for(int line=0;line<info.lineCount;line++)
+                {
+                    int index=info.lineInfo[line].firstVisibleCharacterIndex;
+                    if(index<0||index>=info.characterCount)continue;
+                    var glyph=info.characterInfo[index];
+                    if(!glyph.isVisible||glyph.lineNumber!=line)continue;
+                    var lower=main.InverseTransformPoint(label.transform.TransformPoint(glyph.bottomLeft));
+                    var upper=main.InverseTransformPoint(label.transform.TransformPoint(glyph.topRight));
+                    if(main.rect.yMax-upper.y>=bottom||main.rect.yMax-lower.y<=top)continue;
+                    firstGlyphs.Add(new Vector2(lower.x-main.rect.xMin,upper.x-main.rect.xMin));
+                }
+            }
+            float clear=edge;
+            foreach(var glyph in firstGlyphs.OrderByDescending(span=>span.x))
+                if(clear>=glyph.x&&clear<=glyph.y)clear=Mathf.Floor(glyph.x-2);
+            return Mathf.Clamp(clear,16,edge);
+        }
         private RectTransform Art07Modal(string title,float x,float y,float width,float height,string id=null)
         {
             var p=OpenModal(title,false,id);UiKit.Clear(p);
