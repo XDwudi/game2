@@ -32,6 +32,11 @@ class MenuJobTests(unittest.TestCase):
                 guids.add(lines[1])
                 install_menu_tray.install_import_settings(target, theme)
                 self.assertEqual(contents, meta.read_text(encoding="utf-8"))
+                install_menu_tray.install_import_settings(target, theme, 1.5)
+                high = meta.read_text(encoding="utf-8")
+                self.assertEqual(high, contents.replace("enableMipMap: 0", "enableMipMap: 1").replace("filterMode: 1", "filterMode: 2"))
+                install_menu_tray.install_import_settings(target, theme, 1.25)
+                self.assertEqual(contents, meta.read_text(encoding="utf-8"))
 
     def test_all_six_installed_trays_match_their_native_sources_and_importers(self):
         from PIL import Image
@@ -65,7 +70,11 @@ class MenuJobTests(unittest.TestCase):
                 with Image.open(target) as picture:
                     self.assertEqual((picture.size,picture.mode), (frame,"RGBA"))
                 settings = target.with_suffix(".png.meta").read_text(encoding="utf8").splitlines()
-                self.assertEqual(settings[2:],reference[2:])
+                expected = reference[2:]
+                if theme == "comic":
+                    expected = [s.replace("enableMipMap: 0", "enableMipMap: 1").replace("filterMode: 1", "filterMode: 2")
+                                for s in expected]
+                self.assertEqual(settings[2:],expected)
                 sources.add(installed["sourceSha256"])
                 assets.add(installed["sha256"])
                 guids.add(settings[1])

@@ -15,10 +15,11 @@ FRAME = (1060, 552)
 DENSITIES = (1, 1.25, 1.5, 1.75, 2)
 
 
-def install_import_settings(target, theme):
-    if theme == "default":
+def install_import_settings(target, theme, density=1):
+    reference = target.with_name("default.png.meta")
+    if theme == "default" and density == 1 and not reference.exists():
         return
-    template = target.with_name("default.png.meta").read_text(encoding="utf-8")
+    template = reference.read_text(encoding="utf-8")
     pattern = r"(?m)^guid: ([0-9a-f]{32})$"
     source_guid = re.search(pattern, template)
     if source_guid is None:
@@ -32,7 +33,14 @@ def install_import_settings(target, theme):
     else:
         guid = uuid.uuid5(uuid.UUID(source_guid.group(1)), theme).hex
     settings = re.sub(pattern, "guid: " + guid, template, count=1)
-    meta.write_text(settings, encoding="utf-8", newline="\n")
+    # The smallest supported window uses 2/3 of a physical pixel per design unit.
+    use_mips = density / (720 / 1080) > 2
+    for key, value in (("enableMipMap", int(use_mips)), ("filterMode", 2 if use_mips else 1)):
+        settings, count = re.subn(rf"(?m)^(    {key}: )\d+$", rf"\g<1>{value}", settings)
+        if count != 1:
+            raise ValueError(f"Missing or ambiguous tray importer setting: {key}")
+    if not meta.exists() or meta.read_text(encoding="utf-8") != settings:
+        meta.write_text(settings, encoding="utf-8", newline="\n")
 
 
 def install(theme, revision, density=1):
@@ -65,7 +73,7 @@ def install(theme, revision, density=1):
     result.paste(tray,offset)
     target = ROOT / "DicePrototype/Assets/Resources/MenuArt17" / (theme+".png")
     target.parent.mkdir(parents=True,exist_ok=True)
-    install_import_settings(target, theme)
+    install_import_settings(target, theme, density)
     result.save(target)
     entry = {"revision":revision,"sourceSha256":digest,"alphaCrop":crop,"frame":frame,"size":size,
              "offset":offset,"asset":target.relative_to(ROOT).as_posix(),
