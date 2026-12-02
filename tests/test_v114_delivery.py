@@ -7,11 +7,55 @@ from unittest.mock import patch
 
 from tools import package_v114 as package
 from tools import publish_v114_release as publish
+from tools import replay_v113
 from tools import replay_v114 as replay
 from tools import v114_release_evidence as evidence
 
 
 class Version114DeliveryTests(unittest.TestCase):
+    def test_release_trace_requires_both_shop_visits_only_for_v114(self):
+        steps = [dict(kind="NewRun", seed=5000), dict(kind="StartStage"), dict(kind="Roll"),
+                 dict(kind="ConfirmLocks", dieIds=["D001"]), dict(kind="Submit"), dict(kind="Continue"), dict(kind="LeaveShop")]
+        old = [*replay.MENU_PAGES, "HandReady-normal", "pause", "Selecting-normal", "play-pending", "play-locked",
+               "play-scoring", "score-details", "score-steps", "StageSettlement-normal", "Shop-normal",
+               "StagePreview-pressure", "HandReady-boss", "StageSettlement-boss", "Shop-boss", "loot",
+               "RunFailed-boss", "final-RunFailed"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "trace.json"
+            def store(version, pages):
+                path.write_text(json.dumps(dict(configVersion=version, seed=5000, steps=steps,
+                    terminalPhase="RunFailed", finalStage=12, captureLabels=pages)), "utf-8")
+                return path
+            self.assertEqual(replay_v113.validated_trace(store("p1.1.3", old))["captureLabels"], old)
+            shop = old.index("Shop-normal") + 1
+            pickers = ["study114", "custom-upgrade114"]
+            current = old[:shop] + pickers + old[shop:]
+            self.assertEqual(replay.validated_trace(store("p1.1.4", current))["captureLabels"], current)
+            with self.assertRaises(ValueError):
+                replay_v113.validated_trace(store("p1.1.3", current))
+            for pages in [[], pickers[:1], pickers[1:], pickers[::-1], pickers * 2, ["StagePreview-normal", *pickers],
+                          [pickers[0], "StagePreview-normal", pickers[1]]]:
+                with self.subTest(pages=pages), self.assertRaises(ValueError):
+                    replay.validated_trace(store("p1.1.4", old[:shop] + pages + old[shop:]))
+
+    def test_shop_replay_images_require_their_own_rendered_title_and_selection(self):
+        def frame(name, title, detail):
+            return dict(image=name, fields=[dict(path="ModalLayer/Dialog/DialogTitle", text=title),
+                                            dict(path="ModalLayer/Dialog/" + detail, text="对子")])
+        study = frame("15-study114.png", "指定升级 · 本店还剩 2 次", "StudyDetail114/StudyTitle114")
+        custom = frame("16-custom-upgrade114.png", "自选改造 · 本店还剩 1 次", "CustomDetail114/CustomTitle114")
+        def check(frames):
+            return replay.check_frame_text(package.ROOT, {"textFrames": frames}, [f["image"] for f in frames], "default")
+        self.assertEqual(check([study, custom]), 4)
+        for wrong in [dict(image=study["image"], fields=custom["fields"]),
+                      dict(image=custom["image"], fields=study["fields"]),
+                      dict(image=study["image"], fields=study["fields"][:1]),
+                      dict(image=study["image"], fields=[study["fields"][0],
+                          dict(path="Screen/Shop/StudyDetail114/StudyTitle114", text="对子")]),
+                      frame(custom["image"], "自选改造", "CustomDetail114/CustomTitle114")]:
+            with self.subTest(frame=wrong), self.assertRaisesRegex(ValueError, "rendered shop picker"):
+                check([wrong])
+
     def test_tools_share_one_version_and_immutable_rc_target(self):
         self.assertIs(replay.pack, package)
         self.assertIs(publish.pack, package)

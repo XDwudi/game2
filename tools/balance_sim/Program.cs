@@ -982,6 +982,11 @@ public static class Program
                 if (command.kind == CommandKind.Submit && visited.Add("play-scoring")) captureLabels.Add("play-scoring");
                 string label = reached.phase + "-" + reached.stage.stageKind;
                 if (visited.Add(label)) captureLabels.Add(label);
+                if (cfg.configVersion == "p1.1.4" && label == "Shop-normal" && !replay.IsLootPending && visited.Add("study114"))
+                {
+                    captureLabels.Add("study114");
+                    captureLabels.Add("custom-upgrade114");
+                }
                 if (reached.phase == "HandReady" && reached.stage.stageKind == "normal" && visited.Add("pause"))
                     captureLabels.Add("pause");
                 if (command.kind == CommandKind.ConfirmLocks && reached.phase == "Selecting" &&

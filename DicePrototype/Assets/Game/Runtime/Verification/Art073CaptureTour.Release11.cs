@@ -255,6 +255,23 @@ namespace DiceCraft.Verification
                 string phase=app.ViewState.phase;
                 if(seen.Add(phase+"/"+app.ViewState.stage.stageKind))
                     yield return CaptureRelease(app,phase+"-"+app.ViewState.stage.stageKind);
+                if(trace.configVersion=="p1.1.4"&&phase=="Shop"&&app.ViewState.stage.stageKind=="normal"
+                    &&!app.Session.IsLootPending&&seen.Add("study114"))
+                {
+                    var beforeShop=ReleaseSnapshot(app);
+                    foreach(var (button,label,detail) in new[]{("Study","study114","StudyTitle114"),
+                                                               ("CustomUpgrade111","custom-upgrade114","CustomTitle114")})
+                    {
+                        ClickRelease(app,button);
+                        yield return Settle(app);
+                        ReleaseNode<TextMeshProUGUI>(app,detail);
+                        yield return CaptureReleaseControl(app,label,"CloseDialog");
+                        ClickRelease(app,"CloseDialog");
+                        yield return Settle(app);
+                        ReleasePointer(app,button,out _);
+                        RequireReleaseSnapshot(app,beforeShop,label);
+                    }
+                }
                 if(phase=="HandReady"&&app.ViewState.stage.stageKind=="normal"&&seen.Add("pause"))
                 {
                     var beforePause=ReleaseSnapshot(app);

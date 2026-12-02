@@ -22,8 +22,12 @@ THEMES = pack.PLAYER_THEMES
 WINDOWS = pack.TOP + "-win-x64.zip"
 WINDOW_SIZE = (1920, 1080)
 MENU_PAGES = ("menu", "handbook", "settings", "new-run", "stage-preview")
+SHOP_PICKERS = {
+    "study114": ("指定升级", "StudyDetail114/StudyTitle114"),
+    "custom-upgrade114": ("自选改造", "CustomDetail114/CustomTitle114"),
+}
 PLAY_PAGES = ("HandReady-normal", "pause", "Selecting-normal", "play-pending", "play-locked", "play-scoring",
-              "StageSettlement-normal", "Shop-normal", "HandReady-boss", "StageSettlement-boss", "Shop-boss", "loot")
+              "StageSettlement-normal", "Shop-normal", *SHOP_PICKERS, "HandReady-boss", "StageSettlement-boss", "Shop-boss", "loot")
 PHASE_LABEL = re.compile(r"(?:HandReady|Selecting|StagePreview|StageSettlement|Shop|RunWon|RunFailed)-(?:normal|pressure|boss)")
 ERROR_LINE = re.compile(r"^\s*(?:Unhandled (?:exception|Exception)|(?:[\w.]+\.)?\w*Exception\s*:|"
                         r"Assertion failed\b|Crash!!!)", re.MULTILINE)
@@ -127,6 +131,13 @@ def check_frame_text(root, tour, names, theme):
         page = re.fullmatch(r"[0-9]+-(score-details|score-steps)\.png", image)
         if page:
             score_hands[page[1]] = check_score_focus(frame, theme, image, page[1])
+        label = image.partition("-")[2].removesuffix(".png")
+        if label in SHOP_PICKERS:
+            title, detail = SHOP_PICKERS[label]
+            titles = [field["text"] for field in fields if field["path"] == "ModalLayer/Dialog/DialogTitle"]
+            if (len(titles) != 1 or not re.fullmatch(title + r" · 本店还剩 [0-9]+ 次", titles[0])
+                    or not any(field["path"] == "ModalLayer/Dialog/" + detail for field in fields)):
+                raise ValueError(f"Missing rendered shop picker title or selected option: {theme}/{image}")
     if score_hands and (set(score_hands) != {"score-details", "score-steps"} or len(set(score_hands.values())) != 1):
         raise ValueError("Score drawer and step reader do not share a captured hand: " + theme)
     return count
@@ -145,7 +156,7 @@ def validated_trace(path):
             or labels[-1] != "final-" + trace["terminalPhase"] or type(trace.get("finalStage")) is not int
             or trace["finalStage"] < 3):
         raise ValueError("Missing Core replay capture sequence or final stage; regenerate with --full")
-    supplemental = set(MENU_PAGES) | {"pause", "play-pending", "play-locked", "play-scoring", "score-details", "score-steps", "loot"}
+    supplemental = set(MENU_PAGES) | set(SHOP_PICKERS) | {"pause", "play-pending", "play-locked", "play-scoring", "score-details", "score-steps", "loot"}
     if (any(label not in supplemental and not PHASE_LABEL.fullmatch(label) for label in labels[:-1])
             or any(label.startswith(("RunWon-", "RunFailed-")) for label in labels[:-2])
             or any(label not in labels for label in PLAY_PAGES)
@@ -154,6 +165,7 @@ def validated_trace(path):
             or labels.index("score-steps") != labels.index("score-details") + 1
             or [labels.index(label) for label in PLAY_PAGES] != sorted(labels.index(label) for label in PLAY_PAGES)
             or labels.index("pause") != labels.index("HandReady-normal") + 1
+            or labels[labels.index("Shop-normal") + 1:labels.index("Shop-normal") + 3] != list(SHOP_PICKERS)
             or labels.index("loot") != labels.index("Shop-boss") + 1):
         raise ValueError("Missing or misordered F-THEME-02 page, play state, settlement or boss loot")
     kinds = [step.get("kind") for step in steps]
@@ -235,7 +247,7 @@ def check_run(root, theme, directory, proof, trace_path, trace, data_path):
     pictures = []
     # The terminal phase and final-* consciously show the same result; Shop-boss can be the loot picker.
     # Compare genuinely different page types, including the new modal and live interaction captures.
-    different = set(MENU_PAGES) | {"pause", "play-pending", "play-locked", "play-scoring", "score-details", "score-steps",
+    different = set(MENU_PAGES) | set(SHOP_PICKERS) | {"pause", "play-pending", "play-locked", "play-scoring", "score-details", "score-steps",
                                    "HandReady-normal", "Shop-normal", "StageSettlement-normal", "loot", trace["captureLabels"][-1]}
     key_pages = {name for name, label in zip(names, trace["captureLabels"]) if label in different}
     visible_pages = set()
