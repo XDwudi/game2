@@ -332,7 +332,7 @@ namespace DiceCraft
             for (int i = 0; i < copy.tips.Length; ++i) Row("Tip114_" + i, copy.tips[i]);
             if (held) Row("ThisHand114", HandNote114(item));
             if (Enchanted13(face)) Row("Enchantment114", EnchantLabel(item.enchantmentId));
-            if (held && ViewState.phase == "Shop") Row("Sale114", "卖价 " + Session.GetControllerSalePrice(item.instanceId) + " 金币");
+            if (held && ViewState.phase == "Shop") Row("Sale114", SaleText14(item));
             if (copy.more.Length > 0) Row("More", "点击看全部");
             var corners = new Vector3[4];
             ((RectTransform)anchor.transform).GetWorldCorners(corners);

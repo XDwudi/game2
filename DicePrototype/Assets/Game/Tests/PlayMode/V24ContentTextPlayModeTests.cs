@@ -288,10 +288,16 @@ namespace DiceCraft.Tests
                     .cards.Single(c => c.id == cardId);
                 Assert.That(RenderedContent24(tip,"Name"), Does.StartWith(PrintedContent24(title + " · ")));
                 CheckContent24(tip,"Description",copy.effect);
+                // UiKit pools the tooltip and retains inactive rows from the preceding card.
+                var activeLabels = tip.GetComponentsInChildren<TextMeshProUGUI>(false);
+                Assert.That(activeLabels.Count(label => label.transform.parent == tip &&
+                    label.name.StartsWith("Tip114_", StringComparison.Ordinal)), Is.EqualTo(copy.tips.Length), cardId);
                 for (int i=0;i<copy.tips.Length;i++) CheckContent24(tip,"Tip114_"+i,copy.tips[i]);
-                Assert.That(tip.Find("More") != null, Is.EqualTo(copy.more.Length > 0));
-                if (retired != null) Assert.That(string.Join("",tip.GetComponentsInChildren<TextMeshProUGUI>().Select(x => x.text)), Does.Not.Contain(retired));
-                Assert.That(tip.Find("Enchantment114"), Is.Null, "Unenchanted stock prints no enchantment badge");
+                if (copy.more.Length > 0) CheckContent24(tip,"More","点击看全部");
+                else Assert.That(activeLabels.Any(label => label.name == "More"), Is.False, cardId);
+                if (retired != null) Assert.That(string.Join("",activeLabels.Select(x => x.text)), Does.Not.Contain(retired));
+                Assert.That(activeLabels.Any(label => label.name == "Enchantment114"), Is.False,
+                    cardId + ": unenchanted stock prints no enchantment badge");
             }
             else
             {
