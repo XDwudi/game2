@@ -12,6 +12,11 @@ namespace DiceCraft
             var normals = new List<Vector3>();
             var indices = new List<int>();
             const int sides = 24;
+            // A vertex colour is a linear shader input. Decode the authored sRGB ink on plated
+            // theme faces; the default keeps the colour response signed at CP1.
+            Color lipInk = UiKit.Ink;
+            if (gold && ThemeRegistry.Current != null && !ThemeRegistry.Current.IsDefault
+                && QualitySettings.activeColorSpace == ColorSpace.Linear) lipInk = lipInk.linear;
             int Vertex(float x, float y, float z, Color color, Vector3 normal)
             {
                 int i = vertices.Count;
@@ -53,7 +58,7 @@ namespace DiceCraft
             void Pip(float x, float y)
             {
                 var pos = new Vector2(x, y);
-                var lip = gold ? UiKit.Ink : UiKit.Paper;
+                var lip = gold ? lipInk : UiKit.Paper;
                 int outer = Ring(pos, Vector2.one*.083f, .0028f, lip, false);
                 int inner = Ring(pos, Vector2.one*.075f, .0028f, lip, false);
                 Annulus(outer, inner);

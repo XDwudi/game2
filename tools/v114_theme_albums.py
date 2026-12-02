@@ -165,8 +165,9 @@ def validate_binding(attempt, receipt, rows, checkout=None):
                  "DicePrototype/Assets/Game/Tests/PlayMode/V114Cp1PairPlayModeTests.cs",
                  "DicePrototype/Assets/Game/Tests/PlayMode/V114DiceCapturePlayModeTests.cs",
                  "DicePrototype/Assets/Game/Tests/PlayMode/V114InteractionCapturePlayModeTests.cs",
-                 "DicePrototype/Assets/Resources/Themes/"+receipt["theme"]+"/theme.json",
                  "DicePrototype/Assets/Resources/MenuArt17/"+receipt["theme"]+".png")
+        if receipt["theme"] != "default":
+            paths += ("DicePrototype/Assets/Resources/Themes/"+receipt["theme"]+"/theme.json",)
         for path in paths:
             if committed_bytes(checkout,receipt["head"],path)!=files[path]:
                 raise ValueError("Bound source differs from the requested commit: "+path)
@@ -204,11 +205,13 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="shared destination for both versions")
     parser.add_argument("--scratch", type=Path, default=ROOT/"artifacts/cache/v114/tw",
                         help="short Unity output root on the same volume as the receipts")
-    parser.add_argument("--themes", nargs="+", choices=THEMES, default=THEMES)
+    parser.add_argument("--themes", nargs="+", choices=("default",*THEMES), default=THEMES)
     parser.add_argument("--sizes", nargs="+", choices=SIZES, default=SIZES)
     parser.add_argument("--unity", default=r"E:\unity\6000.6.7f1\Editor\Unity.exe")
     parser.add_argument("--dry-run", action="store_true", help="print the matrix without launching Unity or writing files")
     args = parser.parse_args()
+    if "default" in args.themes and not args.after:
+        parser.error("For a fresh default album use --after only; the signed CP1 baseline stays in its own evidence directory")
     if not args.before and not args.after:
         parser.error("Specify at least one of --before and --after")
     scratch_root = args.scratch.resolve()
@@ -226,6 +229,8 @@ def main():
             raise ValueError(f"Tracked product/test changes in {checkout}; commit the inputs first")
         for size in args.sizes:
             for theme in args.themes:
+                if stage == "before" and theme == "default":
+                    continue  # The signed CP1 album already provides the default reference.
                 runs = args.output.resolve() / stage / head / theme / size
                 print(stage, head[:12], theme, size, runs, flush=True)
                 if args.dry_run:

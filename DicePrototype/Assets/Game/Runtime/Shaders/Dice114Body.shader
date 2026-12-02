@@ -84,12 +84,12 @@ Shader "DiceCraft/Art114/Body"
             {
                 half3 metal=lerp(_GoldShade114.rgb,_Gold114.rgb,smoothstep(.06,.49,diagonal));
                 metal=lerp(metal,_GoldLight114.rgb,smoothstep(.52,.94,diagonal)*.78);
-                // Swiss uses signal red for its UI gold token. Keep that tint at the centre
-                // of the reflection, with bronze and pale gold carrying the rest of the metal.
+                // Swiss uses signal red for its UI gold token. Treat it as a faint warm
+                // reflected tint, preserving the bronze and pale-gold surface under it.
                 if(_Gold114.g<=_Gold114.b)
                 {
                     half3 warmMetal=lerp(_GoldShade114.rgb,_GoldLight114.rgb,smoothstep(.08,.94,diagonal)*.82);
-                    metal=lerp(warmMetal,_Gold114.rgb,1-smoothstep(0,.045,abs(diagonal-.5)));
+                    metal=lerp(warmMetal,_Gold114.rgb,.12*(1-smoothstep(0,.07,abs(diagonal-.5))));
                 }
                 float brush=sin(uv.y*1050+uv.x*24);
                 brush*=saturate(1-fwidth(uv.y)*190);

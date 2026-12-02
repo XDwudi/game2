@@ -263,7 +263,9 @@ namespace DiceCraft.Tests
                 var block=new MaterialPropertyBlock();
                 body.GetPropertyBlock(block);
                 Assert.That(block.GetFloatArray("_FaceFlags114")[0],Is.EqualTo(4));
-                Assert.That(mesh.colors.Any(c=>Vector4.Distance(c,UiKit.Ink)<.002f),Is.True);
+                var expectedLip=sequence[i]!=GameTheme.DefaultId && QualitySettings.activeColorSpace==ColorSpace.Linear
+                    ? UiKit.Ink.linear : UiKit.Ink;
+                Assert.That(mesh.colors.Any(c=>Vector4.Distance(c,expectedLip)<.002f),Is.True);
                 var profile=ThemeRegistry.Current.Dice;
                 Assert.That(profile,Is.Not.Null);
                 if (sequence[i] == GameTheme.DefaultId)

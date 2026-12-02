@@ -62,6 +62,7 @@ namespace DiceCraft.Tests
             if (string.IsNullOrEmpty(output)) output=Path.Combine(Application.dataPath,"../../artifacts/cache/v114/theme-rollout/materials");
             string folder=Path.Combine(Path.GetFullPath(output),ReviewHead114(),theme,Screen.width+"x"+Screen.height,ThemeRun114);
             Directory.CreateDirectory(folder);
+            var initialTint=layer.Image.color;
             Texture2D view=null, hidden=null, restored=null;
             var titles=new[]{"普通","光滑","粗糙","黄金","玻璃","多种叠加","临时","锁定"};
             var flags=new[]{0,1,2,4,0,5,0,0};
@@ -69,9 +70,10 @@ namespace DiceCraft.Tests
             try
             {
                 yield return new WaitForEndOfFrame();view=ScreenCapture.CaptureScreenshotAsTexture();
-                layer.Image.enabled=false;
+                // The layer sets enabled again every LateUpdate. Tint controls the actual composed image.
+                layer.Image.color=Color.clear;
                 yield return new WaitForEndOfFrame();hidden=ScreenCapture.CaptureScreenshotAsTexture();
-                layer.Image.enabled=true;
+                layer.Image.color=initialTint;
                 yield return new WaitForEndOfFrame();restored=ScreenCapture.CaptureScreenshotAsTexture();
                 foreach(var entry in new[]{("on",view),("hidden",hidden),("restored",restored)})
                 {
@@ -146,7 +148,7 @@ namespace DiceCraft.Tests
             }
             finally
             {
-                layer.Image.enabled=true;
+                layer.Image.color=initialTint;
                 rows.Insert(0,"source="+ReviewHead114()+" theme="+theme+" config="+app.Config.configVersion+" Unity="+Application.unityVersion+
                     " runtime="+typeof(GameApp).Module.ModuleVersionId+" tests="+GetType().Module.ModuleVersionId);
                 File.WriteAllLines(Path.Combine(folder,"visible-dice.txt"),rows);

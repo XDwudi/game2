@@ -1,6 +1,10 @@
 """Check album identity, PNG integrity, real frame dimensions and resume behavior on small synthetic inputs."""
 import importlib.util
 import json
+import contextlib
+import io
+import sys
+from unittest.mock import patch
 from pathlib import Path
 import tempfile
 import unittest
@@ -108,3 +112,14 @@ class ThemeAlbumChecks(unittest.TestCase):
             albums.archive_images(scratch,self.attempt,self.head,self.theme,self.size)
         self.assertTrue(scratch.is_dir())
         self.assertFalse((self.attempt/"images").exists())
+
+    def test_default_is_explicit_and_only_captured_on_the_candidate(self):
+        common=["--before",str(self.attempt),"--after",str(self.attempt),"--output",str(self.attempt),
+                "--scratch",str(self.attempt/"tw"),"--dry-run"]
+        for extra, counts in (([],(10,10)),(["--themes","default","swiss"],(2,4))):
+            output=io.StringIO()
+            with patch.object(sys,"argv",["review",*common,*extra]), patch.object(albums,"git",return_value=self.head), contextlib.redirect_stdout(output):
+                self.assertEqual(0,albums.main())
+            lines=output.getvalue().splitlines()
+            self.assertEqual(counts,tuple(sum(line.startswith(stage+" ") for line in lines) for stage in ("before","after")))
+            self.assertFalse(any(line.startswith("before ") and " default " in line for line in lines))
