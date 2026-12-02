@@ -28,10 +28,27 @@ namespace DiceCraft
             return (RectTransform)button.transform;
         }
 
-        private TextMeshProUGUI PickerText114(Transform parent, string id, string text, Rect r, float size, Color ink, bool bold = false)
+        private TextMeshProUGUI PickerText114(Transform parent, string id, string text, Rect r, float size, Color ink,
+            bool bold = false, bool singleLine = false)
         {
             var label = UiKit.Text(parent, id, text, r.x, r.y, r.width, r.height, UiKit.ReadableSize114(size, text.All(c => c < 128 || c == '→' || c == '×') ? 19 : 16), ink, TextAlignmentOptions.MidlineLeft);
             if (bold) label.fontStyle = FontStyles.Bold;
+            // Preserve the centre of the authored row while reserving the font's real line
+            // height. At 720p the numeric face needs 41.3 design units even for a single digit.
+            var face=label.font.faceInfo;
+            float lineHeight=Mathf.Ceil(label.fontSize*face.lineHeight/Mathf.Max(1,face.pointSize))+2;
+            if(r.height<lineHeight)
+            {
+                label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,lineHeight);
+                label.rectTransform.anchoredPosition+=Vector2.up*((lineHeight-r.height)*.5f);
+            }
+            if(singleLine)
+            {
+                NoWrap11(label);
+                label.characterHorizontalScale=1;
+                float width=label.GetPreferredValues(text,Mathf.Infinity,Mathf.Infinity).x;
+                label.characterHorizontalScale=Mathf.Min(1,(r.width-3)/Mathf.Max(1,width));
+            }
             return label;
         }
 
@@ -41,7 +58,7 @@ namespace DiceCraft
             coin.sprite = UiKit.Template("ui_icon_coin");
             coin.preserveAspect = true;
             string text = price.ToString();
-            PickerText114(parent, id, text, new Rect(x+28,y,width-28,35), 19.5f, priceInk);
+            PickerText114(parent, id, text, new Rect(x+28,y,width-28,35), 19.5f, priceInk, singleLine:true);
         }
 
         private int studyPickerRevision114;
@@ -82,12 +99,12 @@ namespace DiceCraft
                 if (notNow!=null) face.color=Color.Lerp(Color.white,UiKit.Muted,.23f);
                 var ink=LabelOn11(face,UiKit.Ink);
                 var warning=ThemeId11==GameTheme.DefaultId ? UiKit.Danger : LabelOn11(face,UiKit.Danger);
-                PickerText114(tile,"StudyName"+id,NameOf(id),new Rect(83,4,147,36),22,ink,true);
-                PickerText114(tile,"StudyLevel"+id,"Lv."+row.level+" → Lv."+(row.level+1),new Rect(82,35,184,36),19.5f,ink);
+                PickerText114(tile,"StudyName"+id,NameOf(id),new Rect(83,4,147,36),22,ink,true,true);
+                PickerText114(tile,"StudyLevel"+id,"Lv."+row.level+" → Lv."+(row.level+1),new Rect(82,35,notNow==null?184:116,36),19.5f,ink,singleLine:true);
                 int price=Session.GetStudyPrice(id);
                 string delta=StudyChange114(row)+(selectable?"":" · 还差 "+(price-ViewState.gold));
-                PickerText114(tile,"StudyChange"+id,delta,new Rect(16,height-46,284,35),19.5f,ink);
-                if(notNow!=null) PickerText114(tile,"StudyBlocked"+id,"现在打不出",new Rect(203,36,109,36),19.5f,warning);
+                PickerText114(tile,"StudyChange"+id,delta,new Rect(16,height-46,284,35),19.5f,ink,singleLine:true);
+                if(notNow!=null) PickerText114(tile,"StudyBlocked"+id,"现在打不出",new Rect(203,36,104,36),19.5f,warning,singleLine:true);
                 PickerPrice114(tile,"StudyPrice"+id,price,234,6,selectable ? ink : warning,70);
             }
             var info=UiKit.PaperFrame(paper,"StudyDetail114",1030,100,524,650,UiKit.Paper);
@@ -150,10 +167,7 @@ namespace DiceCraft
                 CenterLabelInk24(name,8,35);
                 PickerPrice114(tile,"CustomPrice"+id,option.price,407,3,ViewState.gold>=option.price ? ink : warning,60);
                 string scope=option.maxSelectableFaces==0?"整颗骰子":option.maxSelectableFaces==1?"改 1 面":"改 1 面，可再加 1 面";
-                var scopeLabel=PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,24,356,48),19.5f,reason==null?ink:warning);
-                NoWrap11(scopeLabel);
-                scopeLabel.characterHorizontalScale=1;
-                scopeLabel.characterHorizontalScale=Mathf.Min(1,354/Mathf.Max(1,scopeLabel.GetPreferredValues(scopeLabel.text).x));
+                var scopeLabel=PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,24,356,48),19.5f,reason==null?ink:warning,singleLine:true);
                 CenterLabelInk24(scopeLabel,33,59);
                 var wording=PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,44,356,76),19.5f,ink);
                 wording.alignment=TextAlignmentOptions.TopLeft;
