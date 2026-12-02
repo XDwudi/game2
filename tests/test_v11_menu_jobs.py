@@ -54,7 +54,13 @@ class MenuJobTests(unittest.TestCase):
                 self.assertEqual(installed["sourceSha256"], record["output"]["sha256"])
                 self.assertEqual(installed["asset"], target.relative_to(ROOT).as_posix())
                 self.assertEqual(artgen.sha256_file(target), installed["sha256"])
-                frame = (1325, 690) if theme == "default" else (1060, 552)
+                frame = (1590, 828) if theme == "comic" else (1325, 690)
+                crop = installed["alphaCrop"]
+                native = (crop[2] - crop[0], crop[3] - crop[1])
+                current_scale = min(frame[0] / native[0], frame[1] / native[1])
+                next_scale = min((frame[0] + 265) / native[0], (frame[1] + 138) / native[1])
+                self.assertLessEqual(current_scale, 1)
+                self.assertGreater(next_scale, 1, "Use the highest native quarter-step on this archived source")
                 self.assertEqual(tuple(installed["frame"]), frame)
                 with Image.open(target) as picture:
                     self.assertEqual((picture.size,picture.mode), (frame,"RGBA"))
