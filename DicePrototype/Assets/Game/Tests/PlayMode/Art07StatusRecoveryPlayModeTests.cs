@@ -41,7 +41,12 @@ namespace DiceCraft.Tests
             StartRun("70902");var scene=InformationScene07(Art07FixtureKind.MaximumPool);scene.capacityOverride=2;ApplyInformationScene07(scene);
             yield return CardSetFont07(100);
             var ids=app.Session.State.dice.Take(3).Select(d=>d.dieId).ToArray();string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
-            foreach(var id in ids)ClickDie(id);
+            Assert.That(InformationButton07("Confirm"),Is.EqualTo("锁定 [L]"));
+            Assert.That(Button("Confirm").interactable,Is.False);
+            ClickDie(ids[0]);ClickDie(ids[1]);
+            Assert.That(InformationButton07("Confirm"),Is.EqualTo("锁定 2 颗 [L]"));
+            Assert.That(Button("Confirm").interactable,Is.True);
+            ClickDie(ids[2]);
             // V1.1 (W11, PLAY_LAYOUT 2): "最多锁 N 颗" on the disabled primary button.
             Assert.That(InformationButton07("Confirm"),Is.EqualTo("最多锁 2 颗"));Assert.That(Button("Confirm").interactable,Is.False);
             Assert.That(HasActive("ExcessPending"+ids[0])||HasActive("ExcessPending"+ids[1]),Is.False);Assert.That(HasActive("ExcessPending"+ids[2]),Is.True);

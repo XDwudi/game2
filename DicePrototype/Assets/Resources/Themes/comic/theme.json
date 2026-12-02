@@ -1,5 +1,6 @@
 {
   "id": "comic",
+  "cardWarningShadeSteps": 4,
   "dice": {
     "body": "FBF0D9",
     "shadow": "D9C9AF",

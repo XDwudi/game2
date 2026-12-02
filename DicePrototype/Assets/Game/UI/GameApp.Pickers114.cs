@@ -142,6 +142,17 @@ namespace DiceCraft
             return "×"+Factor(row.currentMult100)+" → ×"+Factor(next);
         }
 
+        private static float PlaceCustomRow114(TextMeshProUGUI label, float top, float bottom, float writableTop)
+        {
+            CenterLabelInk24(label, top, bottom);
+            if (!GlyphBox11(label, out var ink)) return writableTop;
+            var rect = label.rectTransform;
+            float inkTop = -rect.anchoredPosition.y + ink.yMin;
+            float down = Mathf.Max(0, writableTop - inkTop);
+            rect.anchoredPosition += Vector2.down * down;
+            return inkTop + down + ink.height;
+        }
+
         private void CustomPicker114(string selected = null)
         {
             var options=Session.CustomDieUpgradeOptions();
@@ -167,15 +178,16 @@ namespace DiceCraft
                 var warning=ThemeId11==GameTheme.DefaultId ? UiKit.Danger : LabelOn11(face,UiKit.Danger);
                 string reason=CustomUpgradeReason111(option);
                 var name=PickerText114(tile,"CustomName"+id,NameOf(id),new Rect(112,0,278,48),24,ink,true);
-                CenterLabelInk24(name,8,35);
+                // Use the actual top of this theme's paper, then keep the subsequent ink bands disjoint.
+                float nameBottom=PlaceCustomRow114(name,8,35,FrameInsets11(face).w+1);
                 PickerPrice114(tile,"CustomPrice"+id,option.price,407,3,ViewState.gold>=option.price ? ink : warning,60);
                 string scope=option.maxSelectableFaces==0?"整颗骰子":option.maxSelectableFaces==1?"改 1 面":"改 1 面，可再加 1 面";
                 var scopeLabel=PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,24,356,48),19.5f,reason==null?ink:warning,singleLine:true);
-                CenterLabelInk24(scopeLabel,33,59);
+                float scopeBottom=PlaceCustomRow114(scopeLabel,33,59,nameBottom+1);
                 var wording=PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,44,356,76),19.5f,ink);
                 wording.alignment=TextAlignmentOptions.TopLeft;
                 wording.lineSpacing=-34;
-                CenterLabelInk24(wording,60,109);
+                PlaceCustomRow114(wording,60,109,scopeBottom+1);
             }
             var pick=options.First(o=>o.upgradeId==selected);
             var info=UiKit.PaperFrame(paper,"CustomDetail114",1030,100,524,650,UiKit.Paper);

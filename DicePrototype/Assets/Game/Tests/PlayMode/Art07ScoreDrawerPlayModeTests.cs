@@ -88,14 +88,60 @@ namespace DiceCraft.Tests
         private static string ExpectedContribution16(ScoreBreakdown score,int i)
             =>score.sealedDice!=null && i<score.sealedDice.Length && score.sealedDice[i]
                 ?"被封印：计 0":"这颗骰子计 "+score.pipContributions[i]+" 分";
+        private void AssertDrawerPlacement07(RectTransform dialog,string scene)
+        {
+            const float precision=.001f;
+            var anchor=dialog.anchoredPosition;
+            Assert.That(-anchor.y,Is.EqualTo(384f).Within(precision),scene+" drawer top");
+            Assert.That(-anchor.y+dialog.rect.height,Is.EqualTo(920f).Within(precision),scene+" unchanged bottom");
+            Assert.That(anchor.x+dialog.rect.width,Is.EqualTo(1816f).Within(precision),scene+" right edge");
+
+            var paper=V06ScreenRect(dialog);
+            var hud=FindActive<RectTransform>("Screen");
+            var header=FindActive<TextMeshProUGUI>("RollBudgetLabel");
+            header.ForceMeshUpdate();
+            var headerInk=Enumerable.Range(0,header.textInfo.characterCount)
+                .Where(i=>header.textInfo.characterInfo[i].isVisible).Select(i=>BreakdownGlyphRect07(header,i)).ToArray();
+            Assert.That(headerInk,Is.Not.Empty);
+            foreach(var glyph in headerInk)
+                Assert.That(ScoreContains07(paper,glyph),Is.True,scene+" roll-count caption must be entirely covered");
+
+            float scale=paper.width/dialog.rect.width;
+            float nominal=V06ScreenRect(hud).xMin+496f*scale;
+            var leading=new List<Rect>();
+            foreach(var label in hud.GetComponentsInChildren<TextMeshProUGUI>(false))
+            {
+                if(!label.isActiveAndEnabled||label.canvasRenderer.cull||string.IsNullOrWhiteSpace(label.text))continue;
+                label.ForceMeshUpdate();
+                for(int line=0;line<label.textInfo.lineCount;line++)
+                {
+                    int first=label.textInfo.lineInfo[line].firstVisibleCharacterIndex;
+                    if(first<0||first>=label.textInfo.characterCount)continue;
+                    var character=label.textInfo.characterInfo[first];
+                    if(!character.isVisible||character.lineNumber!=line)continue;
+                    var ink=BreakdownGlyphRect07(label,first);
+                    if(ink.yMin<paper.yMax&&ink.yMax>paper.yMin)leading.Add(ink);
+                }
+            }
+            Assert.That(leading,Is.Not.Empty);
+            Assert.That(leading.Any(g=>g.xMin+precision<paper.xMin&&paper.xMin<g.xMax-precision),
+                Is.False,scene+" drawer edge cuts through a background line's first glyph");
+            bool needsClearance=leading.Any(g=>g.xMin<=nominal&&nominal<=g.xMax);
+            if(!needsClearance)Assert.That(anchor.x,Is.EqualTo(496f).Within(precision),scene+" intact first glyphs leave the nominal anchor in place");
+            else
+            {
+                Assert.That(anchor.x,Is.InRange(16f,496f-precision),scene+" drawer may only expand left");
+                Assert.That(leading.Any(g=>g.xMin-paper.xMin>=2f*scale-precision&&g.xMin-paper.xMin<=3f*scale+precision),
+                    Is.True,scene+" adjusted paper edge must border an actual first glyph with two design pixels of clearance, rounded down");
+            }
+            TestContext.WriteLine(scene+" drawer "+paper+"; background leading glyphs "+leading.Count+"; nominal edge intersected "+needsClearance);
+        }
+
         private IEnumerator DrawerWalk07(string id,SubmissionSnapshot snapshot,ScoreBreakdown score)
         {
             var dialog=FindActive<RectTransform>("Dialog");
             Assert.That(dialog.GetComponent<Art07ScoreDrawerMotion>().IsPlaying,Is.False);
-            Vector2 expectedPosition=new Vector2(496,-400);
-            TestContext.WriteLine("Settled drawer anchor: "+dialog.anchoredPosition.x.ToString("R")+", "+dialog.anchoredPosition.y.ToString("R"));
-            Assert.That(Vector2.Distance(dialog.anchoredPosition,expectedPosition),Is.LessThanOrEqualTo(.001f),"RectTransform float placement precision; less than 0.001 design pixel.");
-            Assert.That(dialog.sizeDelta,Is.EqualTo(new Vector2(1280,520)));
+            AssertDrawerPlacement07(dialog,id);
             Assert.That(dialog.GetComponent<Art07PanelMotion>().ExitDuration,Is.EqualTo(.10f));
             Assert.That(dialog.GetComponent<Art07ScoreDrawerMotion>().IsPlaying,Is.False);
             var formula=FindActive<TextMeshProUGUI>("Formula");var scroll=formula.GetComponentInParent<UnityEngine.UI.ScrollRect>();Assert.That(scroll,Is.Not.Null);

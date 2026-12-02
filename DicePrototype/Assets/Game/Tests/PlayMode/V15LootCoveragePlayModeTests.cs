@@ -320,7 +320,13 @@ namespace DiceCraft.Tests
                 string authored=null;
                 switch(offer.category)
                 {
-                    case "controller":authored=app.Config.Controller(offer.contentId).shortText;break;
+                    case "controller":
+                        // These fixed L1/L2 shelf offers use a static numeric badge plus the short face copy.
+                        var definition = app.Config.Controller(offer.contentId);
+                        authored = definition.faceText;
+                        CheckContent24(card, "ShortText11", authored);
+                        CheckContent24(card, "State", definition.faceValue);
+                        break;
                     case "consumable":authored=app.Config.Consumable(offer.contentId).shortText;break;
                     case "die_upgrade":authored=app.Config.Upgrade(offer.contentId).shortText;break;
                     // p1.1.1 (W7a; RULES_DELTA 3.1): a hand upgrade changes a multiplier, a colour upgrade a bonus ("加成 +X → +Y").

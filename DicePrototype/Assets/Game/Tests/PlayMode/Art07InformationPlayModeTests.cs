@@ -32,7 +32,7 @@ namespace DiceCraft.Tests
         private string InformationText07(string id)=>FindActive<TextMeshProUGUI>(id).text;
         private string InformationButton07(string id)=>Button(id).GetComponentInChildren<TextMeshProUGUI>().text;
 
-        [TestCase(null, "理财顾问：计息的金币上限+10；道具打折有效，最低1金币。")]
+        [TestCase(null, "理财顾问：可计息的钱增加 10 金币；道具打折有效，最低 1 金币")]
         [TestCase("12", "理财顾问：利息上限提高到每关 +12")]
         public void PLAY_W16B_AdvisorOnlyShowsTheRecordedEffectiveMaximum(string detail,string expected)
         {
@@ -170,7 +170,7 @@ namespace DiceCraft.Tests
             ApplyInformationScene07(scene);string instance=app.Session.State.controllers.First(c=>c.enchantmentId!="none").instanceId;
             var card=Button("Controller_"+instance);Assert.That(card.GetComponent<Art07HoverTip>(),Is.Not.Null);
             // V1.1 (W13, CARD_TEMPLATE §3): on the table the geometric rarity is the gem's shape (round, diamond, six-point
-            // star); the ticks stay on the detail card below.
+            // star). The V1.1.4 detail card uses the identical shop template and gem.
             string rarity=app.Config.Controller(app.Session.State.controllers.Single(c=>c.instanceId==instance).definitionId).rarity;
             Assert.That(card.transform.Find("RarityGem13").GetComponent<UnityEngine.UI.Image>().sprite.name,Is.EqualTo("ui_gem_"+(rarity=="rare"?"rare":rarity=="uncommon"?"advanced":"common")));
             var hover=card.GetComponent<Art07HoverTip>();var originalShow=hover.show;var originalHide=hover.hide;
@@ -190,8 +190,12 @@ namespace DiceCraft.Tests
             Assert.That(hiddenAt-exitedAt,Is.LessThanOrEqualTo(.06f+hideFrame+.001f));Assert.That(HasActive("ContentTooltip"),Is.False);
             TestContext.WriteLine("Actual hover delay "+(shownAt-enteredAt)+"s; leave delay "+(hiddenAt-exitedAt)+"s; same-frame deltas "+showFrame+"/"+hideFrame+"s.");
             Click("Controller_"+instance);var detail=FindActive<Transform>("DetailCard");
-            Assert.That(detail.Find("RarityTicks").childCount,Is.InRange(1,3));Assert.That(detail.GetComponentsInChildren<TextMeshProUGUI>().Any(t=>t.text.Contains("▰")),Is.False);
-            var badge=detail.GetComponentsInChildren<RectTransform>().Single(r=>r.name=="Badge");Assert.That(badge.sizeDelta,Is.EqualTo(new Vector2(40,40)));
+            var gem=detail.Find("RarityGem13").GetComponent<UnityEngine.UI.Image>();
+            Assert.That(gem.sprite,Is.SameAs(card.transform.Find("RarityGem13").GetComponent<UnityEngine.UI.Image>().sprite));
+            Assert.That(detail.GetComponentsInChildren<TextMeshProUGUI>().Any(t=>t.text.Contains("▰")),Is.False);
+            var badge=detail.Find("EnchantFrame/Badge").GetComponent<UnityEngine.UI.Image>();
+            Assert.That(badge.rectTransform.sizeDelta,Is.EqualTo(new Vector2(28,28)));
+            Assert.That(badge.sprite.name,Is.EqualTo("badge_enchant_"+app.Session.State.controllers.Single(c=>c.instanceId==instance).enchantmentId));
             Click("CloseDialog");Click("Submit");app.SkipVisual();Click("EndStage");app.SkipVisual();Click("SettlementContinue");
             Assert.That(FindActive<TextMeshProUGUI>("ShelfCapacity071").text, Does.Contain("先卖出一张再买"));
             foreach(var offer in app.Session.State.shop.offers.Where(o=>o.category=="controller"))

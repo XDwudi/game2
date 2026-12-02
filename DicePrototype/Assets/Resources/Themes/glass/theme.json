@@ -1,5 +1,6 @@
 {
   "id": "glass",
+  "cardWarningShadeSteps": 6,
   "dice": {
     "body": "F4F3E9",
     "shadow": "C5C6BB",

@@ -50,7 +50,9 @@ namespace DiceCraft.Tests
             var report=new List<string>();var failures=new List<string>();
             var compact=Enum.Parse(typeof(GameApp.CardSize13),"Compact");
             var c21=app.Config.Controller("C21");int rarity=c21.rarity=="rare"?2:c21.rarity=="uncommon"?1:0;
-            string expected=c21.shortText;
+            string expected=c21.faceText;
+            Assert.That(expected,Is.EqualTo("一直生效"));
+            Assert.That(c21.faceValue,Is.EqualTo("提交栏 +1"));
             try
             {
                 PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);
@@ -68,6 +70,9 @@ namespace DiceCraft.Tests
                         string line(TextMeshProUGUI t)=>t==null?"no label":(t.gameObject.activeSelf?"shown":"hidden")+", "+(t.enableAutoSizing?"auto-sized "+t.fontSizeMin.ToString("0.#",CultureInfo.InvariantCulture)+"-"+t.fontSizeMax.ToString("0.#",CultureInfo.InvariantCulture)+" px":"fixed "+t.fontSize.ToString("0.##",CultureInfo.InvariantCulture)+" px");
                         var fresh=(UnityEngine.UI.Button)DrawCard20Z2.Invoke(app,new object[]{probe,"Fresh",40f,40f,280f,117f,face,compact,null,true});
                         var freshText=ShortText20Z2(fresh);string freshLine=line(freshText);
+                        Assert.That(fresh.transform.Find("State").GetComponent<TextMeshProUGUI>().text,Is.EqualTo(c21.faceValue),theme);
+                        Assert.That(freshText,Is.Not.Null,theme);
+                        Assert.That(freshText.text.Replace("\n",""),Is.EqualTo(expected),theme);
                         // W21 chooses the largest complete legal wrap. Inspect it before reusing its pooled label.
                         RefreshLayout11();
                         var tall=(UnityEngine.UI.Button)DrawCard20Z2.Invoke(app,new object[]{probe,"Reused",40f,400f,280f,244f,face,compact,null,true});
@@ -83,6 +88,7 @@ namespace DiceCraft.Tests
                         RefreshLayout11();
                         var reused=(UnityEngine.UI.Button)DrawCard20Z2.Invoke(app,new object[]{probe,"Reused",40f,400f,280f,117f,face,compact,null,true});
                         Assert.That(reused,Is.SameAs(tall),theme+": the mini card is drawn on the pooled object of the text card.");
+                        Assert.That(reused.transform.Find("State").GetComponent<TextMeshProUGUI>().text,Is.EqualTo(c21.faceValue),theme);
                         var reusedText=ShortText20Z2(reused);
                         report.Add(theme+": C21 mini card 100 % fresh: "+freshLine+"; the tall text card on the pooled object: "+tallLine+"; then the mini card on that object: "+line(reusedText));
                         if(freshText==null||!freshText.gameObject.activeSelf)failures.Add(theme+": a fresh 100 % mini card does not show C21's short text (the check needs it to)");

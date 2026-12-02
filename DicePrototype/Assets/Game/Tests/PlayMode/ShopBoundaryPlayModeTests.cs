@@ -186,12 +186,17 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.State.baseSubmitCapacity, Is.EqualTo(5));
             yield return OpenBoundaryOffer(candidates[1].offerId);
             Assert.That(Button("ConfirmPurchase").interactable, Is.True);
-            // v0.73: the candidate's faces are on the real die (drag or the face buttons show each one), not on flat tiles.
+            // The preview and the six clickable swatches (§12 T7) both show the fixed candidate as offered.
             var candidatePose = app.table.GetFaceOrientation("$die-preview"); Assert.That(candidatePose, Is.Not.Null);
             foreach (var face in candidates[1].die.faces)
             {
                 Assert.That(candidatePose.Find("Face_"+face.faceId).GetComponent<MeshFilter>().sharedMesh.name, Does.StartWith("Pips_"+face.permanentPip+"_"), "The fixed candidate die must carry its actual pip count on every physical face.");
-                Assert.That(FindActive<Transform>("Face_"+face.faceId).Cast<Transform>().Any(t=>t.gameObject.activeSelf&&t.name.StartsWith("Pip")), Is.False, "No flat pips on the face buttons.");
+                var swatch=Button("Face_"+face.faceId);
+                Assert.That(swatch.interactable,Is.True,face.faceId);
+                var pips=swatch.transform.Cast<Transform>().Where(t=>t.gameObject.activeInHierarchy&&t.name.StartsWith("Pip",StringComparison.Ordinal))
+                    .Select(t=>t.GetComponent<UnityEngine.UI.Image>()).ToArray();
+                Assert.That(pips.Length,Is.EqualTo(face.permanentPip),face.faceId);
+                Assert.That(pips.All(p=>p!=null&&!p.raycastTarget&&p.color==(face.baseColor=="red"?UiKit.Red:UiKit.Blue)),Is.True,face.faceId);
             }
             Click("ConfirmPurchase");
             Assert.That(app.Session.State.dice.Count, Is.EqualTo(8));

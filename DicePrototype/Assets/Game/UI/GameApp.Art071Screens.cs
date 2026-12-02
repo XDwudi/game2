@@ -82,8 +82,16 @@ namespace DiceCraft
             {
                 var text = p.Find(action + "/Label")?.GetComponent<TextMeshProUGUI>();
                 if (text == null) continue;
-                text.fontSize = UiKit.ReadableSize114(text.fontSize, 22);
-                text.fontStyle |= FontStyles.Bold;
+                if (action == (hasSave ? "ContinueRun" : "NewRun"))
+                {
+                    // Let the primary button retain its authored physical font and weight.
+                    text.fontSize = UiKit.ReadableSize114(Mathf.Max(30, text.fontSize), 28);
+                }
+                else
+                {
+                    text.fontSize = UiKit.ReadableSize114(text.fontSize, 22);
+                    text.fontStyle |= FontStyles.Bold;
+                }
             }
             string saved=hasSave?$"第 {ViewState.stage.stageIndex+1} 关 · {PlayerNumberFormat.Gold(ViewState.gold)} 金币":"暂无存档 · 开始你的第一局";
             if(hasSave&&ViewState.debugWorkspace)saved+=(IsPracticeRun11?"\n练习模式 · 种子 ":"\n调试对局 · 种子 ")+ViewState.seed;

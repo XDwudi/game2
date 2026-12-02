@@ -848,7 +848,8 @@ namespace DiceCraft
             bool choosing = unlock != null || pending > 0;
 
             string rollLabel = (h.hasRolled ? "重掷 · 剩 " + h.rollsRemaining : "掷骰") + " [" + Art07BindingLabel("Roll") + "]";
-            string lockLabel = (pending > room ? "最多锁 " + room + " 颗" : pending > 0 ? "锁定 " + pending + " 颗" : "锁定") + " [" + Art07BindingLabel("Lock") + "]";
+            string lockLabel = pending > room ? "最多锁 " + room + " 颗" :
+                (pending > 0 ? "锁定 " + pending + " 颗" : "锁定") + " [" + Art07BindingLabel("Lock") + "]";
             string submitLabel = (canSubmit ? "提交 " + locked + " 颗" : "提交") + " [" + Art07BindingLabel("Submit") + "]";
             string reason;
             if (busy)

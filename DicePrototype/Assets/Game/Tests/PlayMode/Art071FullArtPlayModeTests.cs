@@ -19,8 +19,10 @@ namespace DiceCraft.Tests
             CollectionAssert.AreEquivalent(ids.Select(id=>"illustration_"+id.ToLowerInvariant()),app.contentIcons.Select(s=>s.name));
             foreach(var sprite in app.contentIcons)
             {
-                Assert.That(sprite.texture.filterMode,Is.EqualTo(FilterMode.Bilinear),sprite.name);
-                Assert.That(Mathf.Min(sprite.rect.width,sprite.rect.height),Is.GreaterThanOrEqualTo(768),sprite.name);
+                Assert.That(sprite.texture.filterMode,Is.EqualTo(FilterMode.Trilinear),sprite.name);
+                Assert.That(sprite.texture.mipmapCount,Is.GreaterThan(1),sprite.name);
+                Assert.That(Mathf.Max(sprite.rect.width,sprite.rect.height),Is.EqualTo(512),sprite.name);
+                Assert.That(Mathf.Min(sprite.rect.width,sprite.rect.height),Is.GreaterThan(0),sprite.name);
                 Assert.That(sprite.border,Is.EqualTo(Vector4.zero),sprite.name+" illustration cannot be nine-sliced");
             }
             foreach(var original in ArtLibraryReferences())
@@ -28,7 +30,8 @@ namespace DiceCraft.Tests
                 foreach(var image in original.GetComponentsInChildren<Image>(true).Where(i=>i.sprite!=null))
                 {
                     Assert.That(image.sprite.name.StartsWith("icon_",StringComparison.OrdinalIgnoreCase),Is.False,original.assetId+"/"+image.name);
-                    Assert.That(image.sprite.texture.filterMode,Is.EqualTo(FilterMode.Bilinear),original.assetId+"/"+image.name);
+                    var filter=image.sprite.texture.mipmapCount>1?FilterMode.Trilinear:FilterMode.Bilinear;
+                    Assert.That(image.sprite.texture.filterMode,Is.EqualTo(filter),original.assetId+"/"+image.name);
                     #if UNITY_EDITOR
                     Assert.That(UnityEditor.AssetDatabase.GetAssetPath(image.sprite),Does.StartWith("Assets/Art/Art071/").Or.StartWith("Assets/Art/Art072/").Or.StartWith("Assets/Art/Art073/"),original.assetId+"/"+image.name); // v0.72 and v0.73 replace the shared surfaces by name; illustrations, symbols and FX stay Art071.
                     #endif

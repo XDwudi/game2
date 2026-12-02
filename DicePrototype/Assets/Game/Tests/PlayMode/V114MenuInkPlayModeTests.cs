@@ -89,6 +89,12 @@ namespace DiceCraft.Tests
                 theme=theme,state=saved?"saved":"empty",width=Screen.width,height=Screen.height};
             string dir=Path.Combine(output,page.state);
             Directory.CreateDirectory(dir);
+            var primary=Button(saved?"ContinueRun":"NewRun").transform.Find("Label").GetComponent<TextMeshProUGUI>();
+            primary.ForceMeshUpdate();
+            var primaryGlyphs=primary.textInfo.characterInfo.Take(primary.textInfo.characterCount)
+                .Where(c=>c.isVisible&&PrintedCharacter24(c.character)).ToList();
+            Assert.That(primaryGlyphs,Is.Not.Empty,page.state+" primary action");
+            CheckForegroundFont21(primary,primaryGlyphs,theme+" "+page.state,failures,TextRole.PrimaryButton);
             var groups=new List<List<MenuInkGlyph114>>();
             foreach(string id in new[]{"MenuWordmark","MenuPanel","MenuCardBack1","MenuCardBack2","BuildVersion"})
             foreach(var label in FindActive<RectTransform>(id).GetComponentsInChildren<TextMeshProUGUI>(false)

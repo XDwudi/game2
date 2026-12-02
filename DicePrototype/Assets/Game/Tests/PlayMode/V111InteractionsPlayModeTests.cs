@@ -339,10 +339,17 @@ namespace DiceCraft.Tests
             // Without any source a click on a locked die opens its details, as before p1.1.1.
             W11Apply(W7bUnlockScene(new string[0],2,false));yield return W11Settle();
             locked=app.Session.State.hand.orderedLockedIds.ToArray();
+            var originalState=StateJson();
+            var originalSave=File.ReadAllBytes(app.SaveLocation);
             ClickDie(locked[0]);
-            Assert.That(app.UnlockPick111,Is.Null);Assert.That(W7bButtonText("Confirm"),Does.Not.StartWith("撤回"));
-            Assert.That(HasActive("CloseDialog"),Is.True,"The die's details opened.");
-            Click("CloseDialog");
+            Assert.That(app.UnlockPick111,Is.Null);
+            Assert.That(HasActive("Confirm"),Is.False,"The full-screen die sheet hides the action bar.");
+            Assert.That(W7bText("DialogTitle"),Is.EqualTo("你的骰子"));
+            yield return W11Settle();
+            Art071PointerClick("CloseDialog");
+            Assert.That(HasActive("CloseDialog"),Is.False);
+            Assert.That(W7bButtonText("Confirm"),Does.Not.StartWith("撤回"));
+            DiceInteractionInvariant07(originalState,originalSave);
         }
 
         // ================================================================ records (RULES_DELTA 12.1 and 13 row 4)

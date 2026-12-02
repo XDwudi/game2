@@ -86,7 +86,13 @@ namespace DiceCraft
 
         private static Color BadgeTint114(string text, bool warning)
         {
-            if (warning) return UiKit.Danger;
+            if (warning)
+            {
+                var tint = UiKit.Danger;
+                int steps = ThemeRegistry.Current?.CardWarningShadeSteps ?? 0;
+                for (int i = 0; i < steps; i++) tint = Color.Lerp(tint, Color.black, .05f);
+                return tint;
+            }
             if (text.StartsWith("每颗") || text.StartsWith("基础分") || text.StartsWith("末颗")) return UiKit.Blue;
             if (text.StartsWith("加成")) return UiKit.Violet;
             if (text.StartsWith("得分") || text.StartsWith("金币") || text.StartsWith("卖价") || text.StartsWith("售价")) return UiKit.Gold;
@@ -126,6 +132,18 @@ namespace DiceCraft
             var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, badgeSize, BadgeInk114(chip.GetComponent<Image>(), text), TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
             CenterCardLine114(label, area.y, area.height);
+            var surface = chip.GetComponent<Image>();
+            var frame = FrameInsets11(surface);
+            // An asymmetric painted lip shifts the writable paper above the geometric centre.
+            if (!Mathf.Approximately(frame.y, frame.w))
+            {
+                var sprite = surface.sprite;
+                float borders = sprite.border.y + sprite.border.w;
+                float ppu = surface.pixelsPerUnit * surface.pixelsPerUnitMultiplier;
+                float slice = Mathf.Min(1, chip.rect.height * ppu / Mathf.Max(1, borders));
+                float top = -chip.anchoredPosition.y;
+                CenterLabelInk24(label, top + frame.w * slice, top + chip.rect.height - frame.y * slice);
+            }
             return width;
         }
 
@@ -155,15 +173,40 @@ namespace DiceCraft
             body.enableAutoSizing = false;
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = -14;
-            body.text = WrapLines21(body, copy.faceText, w, 2) ?? copy.faceText;
-            float textH = Mathf.Ceil(body.GetPreferredValues(body.text, w, 0).y) + 2;
+            float textX = x, textWidth = w;
+            string wrapped = WrapLines21(body, copy.faceText, textWidth, 2);
+            if (wrapped == null)
+            {
+                // The short sentence owns its entire row. Use the paper up to the painted ring.
+                textX = content.x + .5f;
+                textWidth = content.width - 1;
+                wrapped = WrapLines21(body, copy.faceText, textWidth, 2);
+            }
+            float textH = Mathf.Ceil(body.GetPreferredValues(wrapped ?? copy.faceText, textWidth, 0).y) + 2;
             float minimum = lines.Length > 1 ? 64 : 72;
-            if (bottom - y - lines.Length * 34 - textH - 4 < minimum)
+            if (wrapped == null || bottom - y - lines.Length * 34 - textH - 4 < minimum)
             {
                 body.fontSize = UiKit.ReadableSize114(19.5f, card.menuCover ? 20 : 16);
-                body.text = WrapLines21(body, copy.faceText, w, 2) ?? copy.faceText;
-                textH = Mathf.Ceil(body.GetPreferredValues(body.text, w, 0).y) + 2;
+                wrapped = WrapLines21(body, copy.faceText, textWidth, 2);
+                if (wrapped == null)
+                {
+                    // At the physical height floor a signed amount and its punctuation may not
+                    // fit either line. Find the smallest extra advance width, keeping the SDF height.
+                    float low = textWidth, high = Mathf.Max(low, PreferredWidth11(copy.faceText, body.fontSize) + body.fontSize);
+                    for (int i = 0; i < 10; i++)
+                    {
+                        float mid = (low + high) * .5f;
+                        if (WrapLines21(body, copy.faceText, mid, 2) == null) low = mid;
+                        else high = mid;
+                    }
+                    float layoutWidth = high + .5f;
+                    wrapped = WrapLines21(body, copy.faceText, layoutWidth, 2);
+                    body.rectTransform.localScale = new Vector3(textWidth / layoutWidth, 1, 1);
+                    textWidth = layoutWidth;
+                }
+                textH = Mathf.Ceil(body.GetPreferredValues(wrapped ?? copy.faceText, textWidth, 0).y) + 2;
             }
+            body.text = wrapped ?? copy.faceText;
             float art = Mathf.Min(w, shop ? 132 : 92, bottom - y - lines.Length * 34 - textH - 4);
             // Caller sizes include debug and gallery repros. Separate the rows even when an atypical slot is short.
             art = Mathf.Max(1, art);
@@ -175,8 +218,8 @@ namespace DiceCraft
                 DrawBadge114(t, lines[i], new Rect(x, y, w, 34), card.valueWarning, i);
                 y += 34;
             }
-            body.rectTransform.anchoredPosition = new Vector2(x, -(y + 2));
-            body.rectTransform.sizeDelta = new Vector2(w, textH);
+            body.rectTransform.anchoredPosition = new Vector2(textX, -(y + 2));
+            body.rectTransform.sizeDelta = new Vector2(textWidth, textH);
             if (priceH > 0) PriceButton13(t, card, x, content.yMax - 3 - priceH, w, priceH);
         }
 
@@ -192,7 +235,7 @@ namespace DiceCraft
             float ordinal = card.ordinal > 0 ? 22 : 0, enchant = Enchanted13(card) ? 28 : 0;
             if (ordinal > 0) OrdinalDisc13(t, card.ordinal, x, y + 3, 20);
             if (enchant > 0) CardEnchant13(t, card, x + w - 24, y + 2, 22);
-            var name = FitLine13(t, "Name", title, x + ordinal, y, w - ordinal - enchant, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft, true, role: TextRole.CardName);
+            var name = FitLine13(t, "Name", title, x + ordinal, y, w - ordinal - enchant, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft, true);
             CenterCardLine114(name, y, 30);
             y += 31;
             var lines = BadgeLines114(copy, DynamicValue114(card));
@@ -283,7 +326,7 @@ namespace DiceCraft
             float art = Mathf.Min(picture.width - 2, picture.height - (strip ? 22 : 2));
             CardArt13(t, card, picture.center.x - art * .5f, picture.y + 1, art, true);
             RarityGem13(t, rarity, tint, area.center.x, area.y + 5, 14);
-            if (card.ordinal > 0) OrdinalDisc13(t, card.ordinal, x, top, 18);
+            if (card.ordinal > 0) OrdinalDisc13(t, card.ordinal, x, top, 20);
             if (Enchanted13(card)) CardEnchant13(t, card, x + w - 20, top, 20);
             if (!strip) return;
             float stripWidth = area.width;

@@ -91,8 +91,14 @@ namespace DiceCraft.Tests
                 var frozen=typeof(GameApp).GetMethod("DisplayScoreSnapshot07",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(app,null);
                 Assert.That(JsonUtility.ToJson(frozen),Is.EqualTo(oldSnapshot),"Freeze actual current/color/permanent snapshot, not recomputed physical faces.");
                 Assert.That(FindActive<TextMeshProUGUI>("FinalScore").text,Is.EqualTo(oldScore));
-                // V1.1 (W11, PLAY_LAYOUT 2): while the lock plays no action is offered at all (unavailable actions are not shown).
-                Assert.That(W11ShownActions("Confirm","Submit","Roll","Clear"),Is.Empty);
+                // §10 keeps all three controls on the table. Real pointer clicks must be inert during the lock.
+                CollectionAssert.AreEquivalent(new[]{"Confirm","Submit","Roll"},W11ShownActions("Confirm","Submit","Roll","Clear"));
+                foreach(string action in new[]{"Confirm","Submit","Roll"})
+                {
+                    Assert.That(Button(action).IsInteractable(),Is.False,action);
+                    Art071PointerClick(action);
+                }
+                DiceInteractionInvariant07(committed,disk);
                 var duplicateAction=app.Send(new SessionCommand{kind=CommandKind.Submit});Assert.That(duplicateAction.accepted,Is.False);
                 DiceInteractionBothClocks07(.01f);Assert.That(Vector3.Distance(DiceInteractionPosition07(ordered[0]),positions[0]),Is.GreaterThan(0));
                 Assert.That(DiceInteractionPosition07(ordered[1]),Is.EqualTo(positions[1]));Assert.That(DiceInteractionPosition07(ordered[2]),Is.EqualTo(positions[2]));

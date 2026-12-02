@@ -30,6 +30,7 @@ namespace DiceCraft
         {
             public string id,displayName,description;
             public int order;
+            public int cardWarningShadeSteps;
             public bool preview;
             public ThemePalette.Hexes palette;
             public FontsFile fonts;
@@ -80,6 +81,8 @@ namespace DiceCraft
         public string DisplayName{get;private set;}
         public string Description{get;private set;}
         public int Order{get;private set;}
+        // Steps of 5% toward black on a card's warning chip, measured against that style's value chips.
+        internal int CardWarningShadeSteps{get;private set;}
         /// <summary>Unfinished theme: listed only while theme previews are enabled.</summary>
         public bool Preview{get;private set;}
         public ThemePalette Palette{get;private set;}
@@ -111,7 +114,7 @@ namespace DiceCraft
             if(string.IsNullOrEmpty(id)||id==DefaultId)throw new ArgumentException("A test theme needs its own id.",nameof(id));
             spritesFrom?.EnsureLoaded();
             return new GameTheme{Id=id,DisplayName=id,Description="",Order=1000,Preview=true,Palette=palette??new ThemePalette(),loaded=true,
-                Dice=spritesFrom?.Dice??DiceProfile.Default(),templates=spritesFrom?.templates,artFrom=spritesFrom,feltTile=spritesFrom?.feltTile,tableScene=table,pageScene=page,
+                Dice=spritesFrom?.Dice??DiceProfile.Default(),CardWarningShadeSteps=spritesFrom?.CardWarningShadeSteps??0,templates=spritesFrom?.templates,artFrom=spritesFrom,feltTile=spritesFrom?.feltTile,tableScene=table,pageScene=page,
                 TitleFont=titleFont,TitleRoles=titleFont!=null?titleRoles:TextRole.None};
         }
 
@@ -126,7 +129,8 @@ namespace DiceCraft
             try { dice=data.dice?.Resolve()??DiceProfile.Default(); }
             catch (FormatException e) { Debug.LogWarning("Invalid dice in theme "+data.id+": "+e.Message); dice=DiceProfile.Default(); }
             return new GameTheme{Dice=dice,Id=data.id,DisplayName=string.IsNullOrEmpty(data.displayName)?data.id:data.displayName,
-                Description=data.description??"",Order=data.order,Preview=data.preview,Palette=ThemePalette.From(data.palette),fonts=data.fonts};
+                Description=data.description??"",Order=data.order,Preview=data.preview,Palette=ThemePalette.From(data.palette),fonts=data.fonts,
+                CardWarningShadeSteps=Mathf.Clamp(data.cardWarningShadeSteps,0,20)};
         }
 
         /// <summary>Loads this theme's sprites and textures on first use, so unused themes cost no memory. Content art is not

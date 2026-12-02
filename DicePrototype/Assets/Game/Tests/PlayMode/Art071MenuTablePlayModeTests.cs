@@ -102,7 +102,7 @@ namespace DiceCraft.Tests
             Assert.That(InformationText07("SavedSeed"), Is.EqualTo("第 1 关 · 0 金币"));
             yield return ExtraCapture07("table-menu-saved", "S01", "Actual ordinary checkpoint, enabled Continue, current stage and gold.");
             yield return MenuTablePress071("NewRun");
-            Assert.That(InformationText07("Overwrite"), Is.EqualTo("当前存档（第 1 关 · 0 金币）会被覆盖。\n关闭此窗口则保留原进度。"));
+            Assert.That(InformationText07("Overwrite"), Is.EqualTo("开始会覆盖第 1 关的存档（0 金币）。关闭可保留"));
             yield return MenuTablePress071("CloseDialog"); yield return MenuTablePress071("ContinueRun");
             Assert.That(Button("StartStage").IsInteractable(), Is.True);
             Assert.That(ExtraStateHash07(), Is.EqualTo(state)); Assert.That(ExtraFileHash07(app.SaveLocation), Is.EqualTo(save));
