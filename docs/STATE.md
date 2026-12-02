@@ -4,6 +4,9 @@
 
 本地版本分支 `codex/v1.1.4`，配置 p1.1.4、存档结构 10。CP1 已批准五套风格推广、三份文字表、全量内容插画与局部字号重排。六套风格已接入，当前处于实机验证和返工阶段。用户指定由未参与开发的 Codex 会话只读复核冻结版本，分别判断规格符合性与制作质量。[CP1 签署](specs/v114/CP1_DECISION.md) · [冻结与复核安排](specs/v114/DELIVERY.md) · [开发记录](tasks/P0-V114.md)
 
+- Windows 开发包第二轮使用 `8e602ab5` 和种子 5000。238 步实际操作产生 31 张图，核对了 1,731 个文字字段。两张新增截图显示商店的“指定升级”和“自选改造”。回到商店后的状态及第 12 关终局与原回放一致。[回放结果](../artifacts/cache/v114/production/dev-windows-tour-02/checked.json)
+- 修复紧凑货架、弹窗背景残字和概率小数点后，默认主题在 720p、768p、900p、1440p 各采 15 页，实际最低字高分别为 13、13、13、15 px，四档面板、按钮和卡框墨线的最大过渡均为 2 px。1366×768 的六行概率各自留下 8–10 个小数点墨迹像素。四档骰子描边经五行原图与黑白标定复算，归一化宽度极差 0.1771 设计像素。[四档巡检](../artifacts/cache/v114/resolution/after/dev-optics2-default/REPORT.md) · [文字复核](../artifacts/cache/v114/production/text-check-60cd96aa/reconciled/review.md)
+
 - 六套主题的 1080p 骰子与浮窗专项首轮通过 30/37。修正唐三彩黄金面的骰点外圈、瑞士金面反射与图鉴取证方法后，六主题材质、主题切换和封面复测 38/38。唐三彩骰点外圈对比度从 2.38∶1 提升至 6.70∶1。六主题共 48 个图鉴状态在还原帧均稳定，十二种有档或无档的封面共复核 1,218 个可见字形，最低对比 4.97∶1。[首轮失败](../evidence/v114/unity/nunit-20261202-114356.xml) · [复测 NUnit](../evidence/v114/unity/nunit-20261202-115729.xml) · [六主题实图](../artifacts/cache/v114/theme-rollout/swiss-review/final115729-six-styles-native.png)
 - 五个推广主题的改前原图已采齐。720p 和 1080p 每主题、每档各 87 幅，共 870 幅。每组保留四个用例的 NUnit、源码和程序集绑定、字体与原图散列。[推广审阅页](../artifacts/cache/v114/theme-rollout/review/index.html) · [原始收据](../artifacts/cache/v114/theme-rollout/matrix/before)
 - 开发版全量 EditMode 通过 7,639/7,642。三项失败涉及旧版结算图标采样约定及本机构建身份。修复后，原三项逐项复测 3/3，冻结后另行重跑全套。[全量首次记录](../evidence/v114/unity/nunit-20261202-113411.xml) · [原失败项复测](../evidence/v114/unity/nunit-20261202-124841.xml)
