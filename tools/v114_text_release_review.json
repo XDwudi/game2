@@ -1,5 +1,5 @@
 {
-  "source": "fe042ee5c576dc7c1ef163fe9092452c26688a89",
+  "source": "8c92989bb90ddc66d5d54d1d2f017c4f4422e7b3",
   "files": {
     "DicePrototype/Assets/Game/Core/Rules/ConfigJsonContract.cs": "DTO 的公开字段组成严格 JSON 契约；此次仅更新注释说明 faceText、faceValue。",
     "DicePrototype/Assets/Game/Core/Rules/ConfigValidation.cs": "逐卡检查两字段非空、短句不超过 16 个 Unicode 码点。三个新增英文异常只用于配置验证。",
@@ -7,6 +7,7 @@
     "DicePrototype/Assets/Game/Fonts/DiceChineseBold.asset": "TMP 烘焙字图 1103→1112 个字符，纹理 SHA-256 前 12 位 7d215d467101→65aac587b517/fba38656ae4d；它承载字形绘制。",
     "DicePrototype/Assets/Game/Fonts/Themes/bold_chars.txt": "字体输入从 1090 字到 1090 字，新增「▼争幅弱抄较途遍～」，移除「乎决怎惩拼罚话谁跟」。",
     "DicePrototype/Assets/Game/Runtime/DiceTable.Appearance114.cs": "按具体主题读取外观预设、图层和面材质；颜色、锁定和黄金状态仍取实际骰子。",
+    "DicePrototype/Assets/Game/Runtime/DiceTable.Mesh114.cs": "非默认主题的镀金骰点使用线性空间墨色绘制外圈。此处只构造几何与颜色。",
     "DicePrototype/Assets/Game/Runtime/DiceTable.Interaction07.cs": "骰子绕点、旋转和输入命中按实物尺度处理，玩家文字保持。",
     "DicePrototype/Assets/Game/Runtime/DiceTable.Temporary071.cs": "临时骰表现与主题模型同步，构件/材质标识不承担玩家文字。",
     "DicePrototype/Assets/Game/Runtime/DiceTable.cs": "主题模型、摆放与可见性按当前骰子更新，规则和计分文字保持。",
@@ -22,7 +23,7 @@
     "DicePrototype/Assets/Game/UI/GameApp.Art07Settings.cs": "保留按键冲突、恢复结果、音量方向键与减动态的扫描线关系；暂停种子继续来自当前存档。",
     "DicePrototype/Assets/Game/UI/GameApp.Art07Shop.cs": "商品悬停按可用空间适配；保留商品名、说明、实际交易价格和状态来源。",
     "DicePrototype/Assets/Game/UI/GameApp.Art07Toasts.cs": "异常通知告诉玩家可从详情复制原始错误，保留错误详情入口。",
-    "DicePrototype/Assets/Game/UI/GameApp.Card11.cs": "四种卡尺寸按 ID 取正式卡面，实例取当前值及失效提示。小窗货架区分含 CJK 的说明和纯拉丁文字，按币值、状态实宽留按钮位置；金额、选择与购入条件沿用原报价。",
+    "DicePrototype/Assets/Game/UI/GameApp.Card11.cs": "四种卡尺寸按 ID 取正式卡面，实例取当前值及失效提示。小窗货架按币值和状态的实宽预留位置。商品说明用实际字形排版，升级商品保留等级与倍率两行数值，价格仍取会话报价。",
     "DicePrototype/Assets/Game/UI/GameApp.Cards114.cs": "六主题以正式配置取 150 个卡面字段。悬停和详情同 ID 获取已签的完整效果、最多三条细则和详情补充。",
     "DicePrototype/Assets/Game/UI/GameApp.Controllers.cs": "排序说明给出拖放、Esc 或右键取消，另列调序可用的商店和选关页。",
     "DicePrototype/Assets/Game/UI/GameApp.Display.cs": "窗口应用后仍有 15 秒确认时间，提示保留超时恢复和拖动改变大小。",
@@ -30,7 +31,7 @@
     "DicePrototype/Assets/Game/UI/GameApp.Loot15.cs": "放弃未领战利品的金钱来自配置；提示说明领取后不能折现。候选道具采用表中三条悬浮细则，点击可读详情追加的交互。",
     "DicePrototype/Assets/Game/UI/GameApp.MenuTray17.cs": "其余五套封面启用已签的主题托盘摆放，卡面从已批准的配置读取。",
     "DicePrototype/Assets/Game/UI/GameApp.Modals.cs": "存档失败保留检查磁盘权限、重试同一结果及放弃回到上次存档三项后果。",
-    "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "自选页分行排列名称、应用范围或不可用原因、短说明。价格来自会话报价，仍需选择并确认。",
+    "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "自选页按可见字形安排名称、应用范围或不可用原因，以及短说明。所有字均须落在选中描边以内。价格来自会话报价，仍需选择并确认。",
     "DicePrototype/Assets/Game/UI/GameApp.Play11.cs": "结束本关按钮缩短，奖励仍按过关报价与未用提交次数计算。对局持有道具只在悬浮显示细则前三条，完整详情保留表中交互例外。",
     "DicePrototype/Assets/Game/UI/GameApp.Play11Score.cs": "空提交栏提示缩短，锁定后的牌型与分数预览读取原来的手牌。",
     "DicePrototype/Assets/Game/UI/GameApp.Records111.cs": "主菜单成绩条的标签换为小窗字号、高对比墨色和粗体；实际分数与记录字段沿用原值。",
