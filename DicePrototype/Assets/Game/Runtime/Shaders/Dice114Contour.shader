@@ -23,9 +23,10 @@ Shader "DiceCraft/Art114/Contour"
                 float4 clip=TransformObjectToHClip(p.xyz);
                 float3 worldNormal=TransformObjectToWorldNormal(n);
                 float3 viewNormal=mul((float3x3)UNITY_MATRIX_V,worldNormal);
-                float2 projected=mul((float2x2)UNITY_MATRIX_P,viewNormal.xy);
-                projected=projected/max(length(projected),.0001);
-                clip.xy+=projected*(_PixelWidth*max(.4,_DiceScale114)*2/_ScreenParams.xy)*clip.w;
+                // Normalize in physical pixels so the viewport aspect does not rotate the extrusion.
+                float2 pixelNormal=mul((float2x2)UNITY_MATRIX_P,viewNormal.xy)*_ScreenParams.xy;
+                pixelNormal/=max(length(pixelNormal),.0001);
+                clip.xy+=pixelNormal*(_PixelWidth*max(.4,_DiceScale114)*2/_ScreenParams.xy)*clip.w;
                 return clip;
             }
             half4 frag(float4 pos:SV_POSITION):SV_Target
