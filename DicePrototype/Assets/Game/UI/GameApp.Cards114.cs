@@ -520,12 +520,26 @@ namespace DiceCraft
             Row("Name", NameOf(copy.id) + " · " + Art07Rarity(copy.id), 25, true, 50);
             var badges = BadgeLines114(copy, DynamicValue114(face));
             float badgeX = pad;
+            // The 18-physical-pixel value font becomes 27 design units at 720p.
+            // Allocate its full line before drawing the following paragraph.
+            float badgeHeight = Mathf.Max(34, Line11(UiKit.ReadableSize114(19.5f, 18)));
             for (int i = 0; i < badges.Length; i++)
             {
-                var area = new Rect(badgeX, y, width - pad - badgeX, 34);
+                var area = new Rect(badgeX, y, width - pad - badgeX, badgeHeight);
                 badgeX += DrawBadge114(sheet, badges[i], area, face.valueWarning, i, alignLeft: true) + 8;
+                var label = sheet.Find(i == 0 ? "State" : "State" + i).GetComponent<TextMeshProUGUI>();
+                // The shared print renderer centres each string within its skin's painted rim.
+                // Give neighbouring values a common paragraph box while preserving that ink position.
+                var box = label.rectTransform;
+                float topInset = -box.anchoredPosition.y - y;
+                var margin = label.margin;
+                margin.y += topInset;
+                margin.w += badgeHeight - topInset - box.rect.height;
+                box.anchoredPosition = new Vector2(box.anchoredPosition.x, -y);
+                box.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, badgeHeight);
+                label.margin = margin;
             }
-            y += 34 + 3;
+            y += badgeHeight + 3;
             Row("Growth114", GrowthNote114(item, held));
             Row("Description", copy.effect, 20);
             for (int i = 0; i < copy.tips.Length; ++i) Row("Tip114_" + i, copy.tips[i]);

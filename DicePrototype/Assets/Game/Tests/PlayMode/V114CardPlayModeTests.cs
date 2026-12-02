@@ -155,6 +155,8 @@ namespace DiceCraft.Tests
                     app.ApplyTheme11(theme.Id);
                     var sheet = UiKit.Rect(app.canvas.transform, "BadgeReview114", 0, 0, 1920, 1080);
                     var labels = new System.Collections.Generic.List<Transform>();
+                    var buttons = new System.Collections.Generic.List<Button>();
+                    var clicks = new System.Collections.Generic.Dictionary<string,int>();
                     var report = new System.Collections.Generic.List<string> {head+" | Unity "+Application.unityVersion};
                     int start = errors.Count;
                     try
@@ -171,8 +173,9 @@ namespace DiceCraft.Tests
                                 string name = "BadgeReview"+mode+id;
                                 float w = mode==GameApp.CardSize13.Shop?220:mode==GameApp.CardSize13.Table?210:280;
                                 float h = mode==GameApp.CardSize13.Shop?348:mode==GameApp.CardSize13.Table?244:117;
-                                int clicks = 0;
-                                var card = (Button)draw.Invoke(app, new object[]{sheet,name,140+col*500,50+row*365,w,h,face,mode,(Action)(()=>clicks++),true});
+                                clicks.Add(name, 0);
+                                var card = (Button)draw.Invoke(app, new object[]{sheet,name,140+col*500,50+row*365,w,h,face,mode,(Action)(()=>clicks[name]++),true});
+                                buttons.Add(card);
                                 var expected = app.Config.Controller(id).faceValue.Replace(" 得分 ", "\n得分 ").Split('\n');
                                 for (int i=0; i<expected.Length; ++i)
                                 {
@@ -183,14 +186,28 @@ namespace DiceCraft.Tests
                                     Assert.That(surface.sprite, Is.SameAs(UiKit.Template("ui_chip_label")), name);
                                     labels.Add(label.transform);
                                 }
-                                Art071PointerClick(name);
-                                Assert.That(clicks, Is.EqualTo(1), name);
                                 row++;
                             }
                             col++;
                         }
                         Assert.That(labels.Count,Is.EqualTo(15),theme.Id);
+                        // Newly created Graphics have no native draw depth before their first canvas submission.
+                        // Render the whole gallery first, then raycast and click the same visible button instances.
+                        yield return null;
+                        Canvas.ForceUpdateCanvases();
                         yield return new WaitForEndOfFrame();
+                        Assert.That(buttons.Count,Is.EqualTo(9),theme.Id);
+                        foreach(var button in buttons)
+                        {
+                            var image=button.GetComponent<Image>();
+                            var box=V06ScreenRect((RectTransform)button.transform);
+                            report.Add(button.name+" center="+box.center+" canvas="+image.canvas.name+
+                                " depth="+image.depth+" culled="+image.canvasRenderer.cull+" raycast="+image.raycastTarget);
+                            Assert.That(image.canvas.rootCanvas,Is.SameAs(app.canvas.rootCanvas),button.name);
+                            Assert.That(image.depth,Is.GreaterThanOrEqualTo(0),button.name+" never reached the real frame");
+                            Art071PointerClick(button.name,box.center);
+                            Assert.That(clicks[button.name],Is.EqualTo(1),button.name);
+                        }
                         var prefix = Path.Combine(dir,theme.Id);
                         yield return Frame24(theme.Id+" card-values",prefix+"-on.png",labels.ToArray(),report,errors,
                             hiddenPath:prefix+"-hidden.png");

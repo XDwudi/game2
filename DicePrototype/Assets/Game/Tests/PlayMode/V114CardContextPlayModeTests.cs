@@ -130,6 +130,46 @@ namespace DiceCraft.Tests
             Assert.That(panel.yMin,Is.GreaterThanOrEqualTo(-1.5f));
             Assert.That(panel.xMax,Is.LessThanOrEqualTo(Screen.width+1.5f));
             Assert.That(panel.yMax,Is.LessThanOrEqualTo(Screen.height+1.5f));
+            // Pixel extents supplement the existing per-row box and ink-vs-paper checks below.
+            // The two value labels are side by side in one paragraph.
+            string evidence=System.IO.Path.Combine(Application.dataPath,"..","..","artifacts","cache","v114","c04-ink",
+                Screen.width+"x"+Screen.height,app.ThemeId11);
+            System.IO.Directory.CreateDirectory(evidence);
+            string stem=System.IO.Path.Combine(evidence,DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff",CultureInfo.InvariantCulture)+"-"+scope);
+            yield return new WaitForEndOfFrame();
+            GrabTextPixels114(stem+".png");
+            var image=new ResolutionFrame114{page="c04-"+scope,width=Screen.width,height=Screen.height,
+                scale=app.canvas.scaleFactor,theme=app.ThemeId11,config=app.Config.configVersion,unity=Application.unityVersion,
+                screenshotSha256=ExtraFileHash07(stem+".png")};
+            image.hits.Add("source="+IdentityHead20X());
+            yield return IsolateText114(rows,sheet,image);
+            int? previousInkBottom=null;
+            var inkErrors=new List<string>();
+            foreach(var paragraph in rows.GroupBy(r=>r.name=="State1"?"State":r.name))
+            {
+                var ink=new List<RectInt>();
+                foreach(var r in paragraph)
+                {
+                    var print=image.textAttribution.Single(t=>t.path==ScenePath114(r.transform));
+                    if(print.changedWhileRestored!=0||print.truncated||print.characters.Count==0||print.characters.Any(g=>g.inkPixels==0))
+                        inkErrors.Add(scope+" incomplete/stability "+r.name);
+                    ink.AddRange(print.characters.Where(g=>g.inkPixels>0).Select(g=>g.ink));
+                }
+                if(ink.Count==0)continue;
+                int top=ink.Max(r=>r.yMax),bottom=ink.Min(r=>r.yMin);
+                if(previousInkBottom.HasValue)
+                {
+                    int gap=previousInkBottom.Value-top;
+                    image.hits.Add(paragraph.Key+" gap="+gap+" screen px; bottom/top="+previousInkBottom.Value+"/"+top);
+                    if(gap<0)inkErrors.Add(scope+" overlapping ink before "+paragraph.Key+" ("+gap+" screen px)");
+                }
+                previousInkBottom=bottom;
+            }
+            image.hits.AddRange(inkErrors);
+            System.IO.File.WriteAllText(stem+".json",JsonUtility.ToJson(image,true));
+            TestContext.Out.WriteLine("C04 physical ink "+stem+".json");
+            errors.AddRange(inkErrors);
+
             float previousBottom=0;
             foreach(var row in rows)
             {
