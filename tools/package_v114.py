@@ -245,6 +245,15 @@ def verify_gate(root, gate, report):
     for test in tests:
         mode = test["mode"]
         count = gate["expectedCounts"][mode]
+        inventory_path = f"evidence/v114/unity/discovery-{mode}.json"
+        inventory_file = contained(root, inventory_path)
+        if files.get(inventory_path) != delivery.sha(inventory_file):
+            raise ValueError("Discovery file differs from the frozen gate: " + mode)
+        inventory = delivery.read_json(inventory_file)
+        discovered = delivery.validate_discovery(inventory, mode, count)
+        delivery.verify_discovery_assemblies(inventory, baseline["assemblies"])
+        if sorted(discovered) != sorted(test["names"]):
+            raise ValueError("Gate test names differ from the frozen discovery: " + mode)
         if (count < delivery.HISTORICAL_MINIMUM[mode] or test["passed"] != count
                 or len(set(test["names"])) != count or len(test["names"]) != count
                 or gate["editModePassed" if mode == "EditMode" else "playModePassed"] != count):

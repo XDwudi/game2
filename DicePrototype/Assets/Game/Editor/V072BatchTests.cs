@@ -98,7 +98,11 @@ namespace DiceCraft.Editor
         {
             public void RunStarted(ITestAdaptor tests){}
             public void TestStarted(ITestAdaptor test){}
-            public void TestFinished(ITestResultAdaptor result){}
+            public void TestFinished(ITestResultAdaptor result)
+            {
+                if (!result.HasChildren && result.ResultState != "Passed")
+                    Debug.Log("V072_CASE " + result.ResultState + " " + result.FullName + "\n" + result.Message);
+            }
             public void RunFinished(ITestResultAdaptor result)
             {
                 SessionState.SetBool(ActiveKey,false);

@@ -40,25 +40,30 @@ namespace DiceCraft.Editor
                     var names=new List<string>();Collect(tree,names);names.Sort(StringComparer.Ordinal);
                     if(names.Count==0||names.Distinct().Count()!=names.Count)throw new InvalidOperationException("Invalid complete test discovery.");
                     string dir=Path.GetFullPath("../evidence/v114/unity");Directory.CreateDirectory(dir);
-                    File.WriteAllText(Path.Combine(dir,"discovery-"+mode+".json"),JsonUtility.ToJson(new Discovery{mode=mode.ToString(),unity=Application.unityVersion,names=names.ToArray()},true));
+                    File.WriteAllText(Path.Combine(dir,"discovery-"+mode+".json"),JsonUtility.ToJson(new Discovery{mode=mode.ToString(),unity=Application.unityVersion,names=names.ToArray(),assemblies=CaptureAssemblies()},true));
                 });
         }
         static void Collect(ITestAdaptor node,List<string> names){if(!node.IsSuite)names.Add(node.FullName);foreach(var child in node.Children)Collect(child,names);}
-        [Serializable]private sealed class Discovery{public string mode,unity;public string[] names;}
+        [Serializable]private sealed class Discovery{public string mode,unity;public string[] names;public AssemblyProof[] assemblies;}
         static readonly string[] AssemblyNames={"DiceCraft.Core","DiceCraft.Runtime","DiceCraft.EditMode","DiceCraft.PlayModeTests","DiceCraft.Editor"};
         [Serializable]private sealed class FileProof{public string path,sha256;}
         [Serializable]private sealed class AssemblyProof{public string name,mvid,dllSha256;}
         [Serializable]private sealed class Snapshot{public string utc;public AssemblyProof[] assemblies;public FileProof[] files;}
         [Serializable]private sealed class Binding{public string schema="v07-test-binding-1";public FileProof report;public Snapshot started,finished;}
         static string Hash(string path){using(var sha=SHA256.Create())using(var stream=File.OpenRead(path))return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();}
-        static Snapshot CaptureSnapshot()
+        static AssemblyProof[] CaptureAssemblies()
         {
             var assemblies=AppDomain.CurrentDomain.GetAssemblies().Where(a=>AssemblyNames.Contains(a.GetName().Name)).OrderBy(a=>a.GetName().Name,StringComparer.Ordinal).ToArray();
             if(assemblies.Length!=AssemblyNames.Length)throw new InvalidOperationException("Missing loaded test assembly.");
+            return assemblies.Select(a=>new AssemblyProof{name=a.GetName().Name,mvid=a.ManifestModule.ModuleVersionId.ToString(),dllSha256=Hash(a.Location)}).ToArray();
+        }
+        static Snapshot CaptureSnapshot()
+        {
+            var loaded=CaptureAssemblies();
             var files=new[]{"Assets","Packages","ProjectSettings"}.SelectMany(scope=>Directory.GetFiles(scope,"*",SearchOption.AllDirectories)).Select(p=>p.Replace('\\','/'))
                 .Where(p=>!p.Split('/').Any(part=>part.EndsWith("~",StringComparison.Ordinal))&&p!="Assets/Resources/BuildIdentity.json"&&!p.StartsWith("Assets/InitTestScene",StringComparison.Ordinal)&&!p.StartsWith("Assets/Screenshots",StringComparison.Ordinal))
                 .OrderBy(p=>p,StringComparer.Ordinal).Select(p=>new FileProof{path="DicePrototype/"+p,sha256=Hash(p)}).ToArray();
-            return new Snapshot{utc=DateTime.UtcNow.ToString("O"),assemblies=assemblies.Select(a=>new AssemblyProof{name=a.GetName().Name,mvid=a.ManifestModule.ModuleVersionId.ToString(),dllSha256=Hash(a.Location)}).ToArray(),files=files};
+            return new Snapshot{utc=DateTime.UtcNow.ToString("O"),assemblies=loaded,files=files};
         }
         private sealed class Capture:ICallbacks
         {

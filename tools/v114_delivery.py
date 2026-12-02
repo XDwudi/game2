@@ -107,6 +107,16 @@ def validate_discovery(inventory, mode, expected):
     return names
 
 
+def verify_discovery_assemblies(inventory, measured):
+    actual = inventory.get("assemblies", [])
+    if (not isinstance(actual, list) or len(actual) != len(ASSEMBLIES)
+            or {row.get("name") for row in actual} != ASSEMBLIES
+            or any(not re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", str(row.get("mvid", "")))
+                   or not re.fullmatch(r"[0-9a-f]{64}", str(row.get("dllSha256", ""))) for row in actual)
+            or sorted(actual, key=lambda row: row["name"]) != sorted(measured, key=lambda row: row["name"])):
+        raise ValueError("Frozen discovery and executed test assemblies differ")
+
+
 def gate(args):
     tests = []
     inventories = []
@@ -167,6 +177,9 @@ def gate(args):
     test_files = [entry(p) for p in source_paths() if p.relative_to(ROOT).as_posix() != IDENTITY
                   and not p.relative_to(ROOT).as_posix().startswith(("DicePrototype/Assets/InitTestScene", "DicePrototype/Assets/Screenshots"))]
     actual_assemblies = sorted([{"name": a["name"], "mvid": a["mvid"], "dllSha256": a["dllSha256"]} for a in assemblies], key=lambda a: a["name"])
+    for mode in ("EditMode", "PlayMode"):
+        inventory = read_json(ROOT / f"evidence/v114/unity/discovery-{mode}.json")
+        verify_discovery_assemblies(inventory, actual_assemblies)
     for test in tests:
         binding_path = (ROOT / test["report"]["path"]).with_suffix(".binding.json")
         binding = read_json(binding_path)

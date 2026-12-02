@@ -70,6 +70,20 @@ class Version114DeliveryTests(unittest.TestCase):
             self.assertIn(required, native)
         self.assertNotIn("Builds/v113/", native)
 
+    def test_frozen_discovery_and_execution_use_the_same_loaded_assemblies(self):
+        delivery = package.delivery
+        assemblies = [dict(name=name, mvid=f"00000000-0000-0000-0000-{i:012x}", dllSha256=f"{i:064x}")
+                      for i, name in enumerate(sorted(delivery.ASSEMBLIES), 1)]
+        inventory = {"assemblies": assemblies}
+        delivery.verify_discovery_assemblies(inventory, list(reversed(assemblies)))
+        for changed in (assemblies[:-1], [*assemblies[:-1], assemblies[0]],
+                        [*assemblies[:-1], dict(assemblies[-1], mvid="10000000-0000-0000-0000-000000000000")],
+                        [*assemblies[:-1], dict(assemblies[-1], dllSha256="f" * 64)]):
+            with self.subTest(measured=changed), self.assertRaisesRegex(ValueError, "assemblies differ"):
+                delivery.verify_discovery_assemblies(inventory, changed)
+        with self.assertRaisesRegex(ValueError, "assemblies differ"):
+            delivery.verify_discovery_assemblies({}, assemblies)
+
     def test_four_host_logs_require_actual_tests_and_zero_failures_or_skips(self):
         for kind in ("rules", "session"):
             self.assertEqual(evidence.host_count(kind, "TOTAL 41 PASSED 41 FAILED 0\n"), 41)
