@@ -274,7 +274,17 @@ namespace DiceCraft.Tests
                 var tile=FindActive<RectTransform>("CustomBuy"+id);
                 var face=V06ScreenRect((RectTransform)tile.Find("Face"));
                 float inset=4*frame.scale;
-                var inside=Pixels114(Rect.MinMaxRect(face.xMin+inset,face.yMin+inset,face.xMax-inset,face.yMax-inset));
+                var space=Rect.MinMaxRect(face.xMin+inset,face.yMin+inset,face.xMax-inset,face.yMax-inset);
+                var select=tile.Find("Selection114");
+                if(select!=null&&select.gameObject.activeInHierarchy)
+                {
+                    Rect Strip(string side)=>V06ScreenRect((RectTransform)select.Find(side));
+                    space=Intersection114(space,Rect.MinMaxRect(Strip("Left").xMax,Strip("Bottom").yMax,
+                        Strip("Right").xMin,Strip("Top").yMin));
+                }
+                var min=new Vector2Int(Mathf.CeilToInt(space.xMin),Mathf.CeilToInt(space.yMin));
+                var max=new Vector2Int(Mathf.FloorToInt(space.xMax),Mathf.FloorToInt(space.yMax));
+                var inside=new RectInt(min,max-min);
                 var drawn=new List<RectInt>();
                 foreach(string role in new[]{"CustomName","CustomPrice","CustomNote","CustomShort"})
                 {
