@@ -20,6 +20,11 @@ class Version114DeliveryTests(unittest.TestCase):
         self.assertEqual(package.delivery.ART_VERSION, "art1.1.4")
         self.assertEqual(package.delivery.GOLDEN.rsplit("/", 1)[1], "GoldenScoresV114.json")
         self.assertEqual(len(set(package.PLAYER_THEMES)), 6)
+        native = (package.ROOT / "DicePrototype/Assets/Game/Editor/PrototypeBuild.cs").read_text(encoding="utf-8-sig")
+        for required in ('ReleaseVersion="p1.1.4"', "Builds/v114/Windows", "Builds/v114/macOS", "evidence/v114/unity/",
+                         "v114-build-gate-1", "v114-player-build-1", "GoldenScoresV114.json"):
+            self.assertIn(required, native)
+        self.assertNotIn("Builds/v113/", native)
 
     def test_four_host_logs_require_actual_tests_and_zero_failures_or_skips(self):
         for kind in ("rules", "session"):

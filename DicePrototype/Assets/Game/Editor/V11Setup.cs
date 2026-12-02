@@ -37,6 +37,13 @@ namespace DiceCraft.Editor
             {"ui_icon_stage",Vector4.zero},{"ui_icon_submit",Vector4.zero},{"ui_icon_interest",Vector4.zero}
         };
 
+        private static readonly HashSet<string> ReducedSurfaces = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "ui_card_frame_rarity","ui_chip_formula","ui_dice_tray","ui_emblem_tier2",
+            "ui_gem_advanced","ui_gem_common","ui_gem_rare","ui_icon_interest",
+            "ui_icon_stage","ui_icon_submit","ui_stage_card","ui_topbar"
+        };
+
         public static void ConfigureImporter(string path,TextureImporter importer)
         {
             string name=Path.GetFileNameWithoutExtension(path);
@@ -45,8 +52,9 @@ namespace DiceCraft.Editor
             importer.spriteBorder=Borders.TryGetValue(name,out var border)?border:new Vector4(40,40,40,40);
             var settings=new TextureImporterSettings();importer.ReadTextureSettings(settings);
             settings.spriteMeshType=SpriteMeshType.FullRect;importer.SetTextureSettings(settings);
-            importer.filterMode=FilterMode.Bilinear;importer.wrapMode=TextureWrapMode.Clamp;
-            importer.mipmapEnabled=false;importer.alphaIsTransparency=true;importer.sRGBTexture=true;
+            importer.mipmapEnabled=ReducedSurfaces.Contains(name);
+            importer.filterMode=importer.mipmapEnabled?FilterMode.Trilinear:FilterMode.Bilinear;importer.wrapMode=TextureWrapMode.Clamp;
+            importer.alphaIsTransparency=true;importer.sRGBTexture=true;
             importer.alphaSource=TextureImporterAlphaSource.FromInput;
             importer.textureCompression=TextureImporterCompression.Uncompressed;importer.maxTextureSize=2048;importer.npotScale=TextureImporterNPOTScale.None;
             importer.SaveAndReimport();

@@ -56,8 +56,10 @@ namespace DiceCraft.Presentation.Tests
                     var settings = new TextureImporterSettings();
                     importer.ReadTextureSettings(settings);
                     Assert.That(settings.spriteMeshType, Is.EqualTo(SpriteMeshType.FullRect), name);
-                    Assert.That(importer.mipmapEnabled, Is.False, name);
-                    Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Bilinear), name);
+                    bool reduced=name=="ui_emblem_tier2"||name.StartsWith("ui_icon_",System.StringComparison.Ordinal);
+                    Assert.That(importer.mipmapEnabled, Is.EqualTo(reduced), name);
+                    Assert.That(importer.filterMode, Is.EqualTo(reduced?FilterMode.Trilinear:FilterMode.Bilinear), name);
+                    Assert.That(sprite.texture.mipmapCount>1, Is.EqualTo(reduced), name);
                     Assert.That(importer.alphaIsTransparency, Is.True, name);
                     Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), name);
                 }
