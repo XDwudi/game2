@@ -143,7 +143,7 @@ namespace DiceCraft
                 var coin=UiKit.Box(button.transform,"Coin",x+labelW+8,17,26,26,Color.white).GetComponent<Image>();
                 coin.sprite=UiKit.Template("ui_icon_coin");coin.preserveAspect=true;
                 UiKit.Text(button.transform,"Price",Config.lootGoldValue.ToString(),x+labelW+38,0,priceW,60,UiKit.ReadableSize114(22,19),LabelOn11((Image)button.targetGraphic,UiKit.Gold),TextAlignmentOptions.MidlineLeft);
-                var caption=UiKit.Text(panel,"LootCashNote15","放弃这一组，换成 "+Config.lootGoldValue+" 金币。只能在还没领取时选择。",
+                var caption=UiKit.Text(panel,"LootCashNote15","不领，换 "+Config.lootGoldValue+" 金币（领过就不能换）",
                     340-area.x+w+24,y,800,60,20,LabelOn11(panel),TextAlignmentOptions.MidlineLeft);
                 caption.text=BalancedLines11(caption,caption.text,caption.rectTransform.rect.width);
             }

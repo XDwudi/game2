@@ -807,7 +807,7 @@ namespace DiceCraft
             value.fontStyle=FontStyles.Bold;
             int reward=s.stage.reward>0?s.stage.reward:s.stage.risk?Config.stages[s.stage.stageIndex].riskReward:Config.stages[s.stage.stageIndex].normalReward;
             // v1.1.2 (RULES_DELTA 3.5): B04 NoReward was retired, so every stage quotes its rewards.
-            string terms="达标后结束：过关奖励 +"+reward+" 金币，剩下的每次提交 +"+Config.goldPerUnusedSubmission;
+            string terms="过关 +"+reward+" 金币 · 每剩 1 次提交 +"+Config.goldPerUnusedSubmission;
             float noteY=y+labelH+gapH+2;
             var note=UiKit.Text(main,"GoalReward11",terms,x,noteY,w,l.settle.yMax-8-noteY,Body11(18),LabelOn11(panel,UiKit.Muted));
             note.lineSpacing=-10;
@@ -899,7 +899,7 @@ namespace DiceCraft
             else
             {
                 bool can = Session.CanEndStage;
-                var end = UiKit.Button(main, "EndStage", can ? "结束本关 · 结算" : "结束本关\n<size=82%>达标后可用</size>", l.end.x, l.end.y, l.end.width, l.end.height,
+                var end = UiKit.Button(main, "EndStage", can ? "结束本关" : "结束本关\n<size=82%>达标后可用</size>", l.end.x, l.end.y, l.end.width, l.end.height,
                     () => Send(new SessionCommand { kind = CommandKind.EndStage }), can);
                 var label = end.GetComponentInChildren<TextMeshProUGUI>();
                 label.richText = true;

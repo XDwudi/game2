@@ -115,7 +115,7 @@ namespace DiceCraft
             }
             UiKit.Button(p,"AutomaticResolution","自动适配当前屏幕",40,596,725,64,()=>{var d=Screen.mainWindowDisplayInfo;var size=displayDraft.mode==FullScreenMode.Windowed?DisplaySettings.AutomaticWindow(d.workArea):new Vector2Int(d.width,d.height);displayDraft=DisplayPreferences.Choice(d,displayDraft.mode,size.x,size.y);ShowDisplaySettings();});
             Primary16(p,"ApplyDisplay","应用 · 15秒确认",815,596,725,64,()=>{DisplayPreferences.Apply(displayDraft);ShowDisplaySettings();},!DisplayPreferences.IsTransitioning);
-            UiKit.Text(p,"DisplayHelp","窗口模式可以拖动边框调整大小。应用后要在 15 秒内确认，否则恢复原设置。",40,680,1500,64,23,LabelOn11(p,UiKit.Muted));
+            UiKit.Text(p,"DisplayHelp","拖动边框可调整窗口。应用后 15 秒内确认，超时恢复",40,680,1500,64,23,LabelOn11(p,UiKit.Muted));
         }
 
         private static void MarkDisplayChoice16(UnityEngine.UI.Button button)

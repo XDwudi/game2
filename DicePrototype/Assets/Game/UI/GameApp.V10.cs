@@ -116,7 +116,7 @@ namespace DiceCraft
         {
             const float width = 352, maxHeight = 612;
             var paper = Surface11(main, "EntryNotes16", 1496, 0, 392, maxHeight, "ui_stage_card", UiKit.Paper);
-            var lines = new List<string> { "开始本关后，卡牌顺序就不能再调。" };
+            var lines = new List<string> { "要调卡牌顺序，请在进关前完成" };
             string Victims(IEnumerable<string> ids) => string.Join("、", ids.Select(id => CardLabel11(id)));
             void Add(string text, Color cue) => lines.Add("<color=" + Hex11(CueOn11(paper, cue)) + ">" + text + "</color>");
             var entry = Session.EntryView();
@@ -214,7 +214,7 @@ namespace DiceCraft
             float y = 268;
             if (!own)
             {
-                UiKit.Text(card, "NormalHint", "没有额外条件。", 24, y, StageContent16, 60, 19.5f, LabelOn11(card, UiKit.Muted));
+                UiKit.Text(card, "NormalHint", "普通挑战", 24, y, StageContent16, 60, 19.5f, LabelOn11(card, UiKit.Muted));
                 return;
             }
             var selected = UiKit.FlatButton(card, "Normal", "✓ 已选择", 24, y, StageContent16, 60, () => ChoosePreview07(false), true, true);
@@ -231,7 +231,7 @@ namespace DiceCraft
             y += PressureOption16(card, "Risk", "高压挑战", v.riskTarget, v.riskReward, y, own, risky, true) + 8;
             string ratio = PlayerNumberFormat.Ratio(ExactScoreMath.Parse(v.riskTarget), ExactScoreMath.Parse(v.normalTarget));
             string hint = v.cleared ? v.risk ? "已完成高压挑战。" : "已按普通挑战通过。"
-                : (v.current ? "" : "到这一关时再选择。") + $"高压挑战：目标 ×{ratio}，过关奖励 {v.riskReward} 金币（普通 {v.normalReward}）。";
+                : (v.current ? "" : "进关前选择") + $"高压挑战：目标 ×{ratio}，过关奖励 {v.riskReward} 金币（普通 {v.normalReward}）。";
             StageParagraph16(card, "PressureHint", hint, y, UiKit.ReadableSize114(19.5f), LabelOn11(card, UiKit.Muted));
         }
 
@@ -348,7 +348,7 @@ namespace DiceCraft
             DrawCycleCards10(p, 86, 96, false);
             // v1.1.2 (RULES_DELTA 3.5, 8): no modifier disables cards by their place, so the dialog no longer asks for a new
             // card order; the boss card above says how to prepare ("应对：…").
-            string hint = "每章的首领减益在本章开始时就定好了。现在可以调整构筑，或准备“破咒符”“替罪羊”来解除它。";
+            string hint = "章初确定首领减益。可提前调构筑，或用破咒符、替罪羊解除";
             UiKit.Text(p, "CycleHint", hint, 86, 560, 1448, 64, 20, LabelOn11(p, UiKit.Muted));
             var close = UiKit.ActionButton(p, "CloseCycle", "知道了", 660, 644, 300, 64, CloseModal, UiKit.Paper);
             close.transform.Find("Label").GetComponent<TextMeshProUGUI>().color = LabelOn11((Image)close.targetGraphic);
@@ -399,7 +399,7 @@ namespace DiceCraft
                 case "ControllerDisabled":return "首领减益："+NameOfInstance10(e.detail)+" 本关失效";
                 case "ControllerDisabledForHand":return "首领减益："+NameOfInstance10(e.detail)+" 本手失效";
                 case "RollTolled":return (string.IsNullOrEmpty(e.sourceId)?"过路费":NameOf(e.sourceId))+"：−"+(e.oldValue-e.newValue)+" 金币";
-                case "GoldSpent":return "一掷千金：花费 "+(e.oldValue-e.newValue)+" 金币";
+                case "GoldSpent":return "一掷千金 −"+(e.oldValue-e.newValue)+" 金币";
                 // v1.1 (W09): dice and faces by name ("骰子 1 的第 2 面"), never by D001 / F02.
                 case "FaceChanged":
                     {
@@ -413,7 +413,7 @@ namespace DiceCraft
                 case "DieAdded":return (string.IsNullOrEmpty(e.sourceId)?"":NameOf(e.sourceId)+"：")+"获得"+DieName11(e.dieId);
                 case "ItemGranted":return "百宝袋：获得 "+NameOf((e.detail??"").Split(':').LastOrDefault());
                 case "ControllerGranted":return "滥竽充数：获得 "+NameOf((e.detail??"").Split(':').LastOrDefault());
-                case "ControllerExpired":return "昙花一现：加成耗尽，已消失";
+                case "ControllerExpired":return "昙花一现加成耗尽，已消失";
                 // p1.1.1: every draw of 无心插柳 lands (no "missed" record), and nothing turns a die to glass at stage start.
                 case "RandomUpgrade":return "无心插柳："+DieFaceName11(e.dieId,e.faceId)+" 获得 "+NameOf(e.detail);
                 case "LootGold":return "战利品折现：+"+e.newValue+" 金币";
@@ -434,10 +434,10 @@ namespace DiceCraft
             {
                 new[]{"每章三关",$"普通关、高压关、首领关各一。高压关开始前可以选高压挑战：目标 ×1.5，过关奖励 {Config.stages.First(stage=>stage.riskEnabled).riskReward} 金币（普通 {Config.stages.First(stage=>stage.riskEnabled).normalReward}）。首领关带一个减益，通关后先选战利品，再进商店。"},
                 new[]{"首领减益","减益在每章开始时就定好，选关页和商店的“查看本章”都能看到。从本关开始到结算为止生效。替罪羊、破咒符可以解除它，贿赂首领可以重抽。"},
-                new[]{"封印","被封印的骰子计 0 分，但仍算牌型、颜色、红组和位置。"},
+                new[]{"封印","封印骰计 0 分，仍算牌型、颜色、红组和位置"},
                 new[]{"失效的卡牌","首领减益可以让一张卡牌本手失效：没有技能、附魔不触发，也不能被百变模仿复制；仍然占栏位，仍然计入控制欲和草根逆袭的张数。下一手重新抽。"},
                 new[]{"战利品与赠礼",$"首领关通关后先选战利品：按种类可以拿 1 到 3 件，也可以整组折现 {Config.lootGoldValue} 金币。杂货郎、铁匠铺每家商店各送一次三选一。"},
-                new[]{"骰面权重","每个骰面有权重，权重越高越容易掷出，上限 "+Config.maxFaceWeight+"。灌铅、配重和镀金可以提高权重。"+(ThemeId11==GameTheme.DefaultId?"\n"+WeightMarkHint114:"")},
+                new[]{"骰面权重","权重越高，越容易掷出这一面。灌铅、配重和镀金可提高权重，上限 "+Config.maxFaceWeight+"\n"+WeightMarkHint114},
                 // p1.1.1: 抛光匠 left this group (it grows with the run's best hand now); 无心插柳 rewrites at settlement.
                 new[]{"骰面养成","点金手、表里同色、潜移默化、见五成群、二三其德、灌铅、养精蓄锐、移花接木在提交计分后永久改写骰面；拔苗助长、大事化小、无心插柳在每关结算时改写。"},
             };

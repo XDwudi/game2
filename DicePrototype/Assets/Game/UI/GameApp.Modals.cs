@@ -111,7 +111,7 @@ namespace DiceCraft
         {
             var p=Art07Modal("本次结果尚未保存",480,180,960,720,"save-failure16");
             var list=UiKit.Scroll(p,"SaveFailureDetails",24,100,912,392,392);float y=0;
-            ModalSection16(list,p,"Message","可以采取的操作","这一步的结果还没存进存档（可能磁盘已满或没有写入权限）。\n“重试保存”会保存同一个结果，不会重新掷骰或重复扣钱。\n“放弃”会回到上次保存的进度。",ref y,880);
+            ModalSection16(list,p,"Message","可以采取的操作","这一步还未保存。请检查磁盘空间和写入权限。重试保留这次结果，放弃则回到上次存档",ref y,880);
             if(saveErrorExpanded07)ModalSection16(list,p,"Error","保存错误",notice,ref y,880);list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
             CenterButtonLabel16(UiKit.Button(p,"ExpandSaveError",saveErrorExpanded07?"收起错误详情":"展开错误详情",24,508,448,60,()=>{saveErrorExpanded07=!saveErrorExpanded07;SaveFailure();}));
             CenterButtonLabel16(UiKit.Button(p,"CopySaveError","复制错误详情",488,508,448,60,()=>{GUIUtility.systemCopyBuffer=notice??"";}));
@@ -135,7 +135,7 @@ namespace DiceCraft
                 if(!Session.HasPendingSave)return;
                 var r=Session.AbandonPendingSave();
                 if(!r.accepted){notice=r.error;SaveFailure();return;}
-                DiscardPreparedDiceInteraction07();CloseModal();notice="已回到上次保存的进度。";Refresh();
+                DiscardPreparedDiceInteraction07();CloseModal();notice="已回到上次存档";Refresh();
             });
         }
         private void ShowLoadIssue07(string detail,bool recoveredBackup)

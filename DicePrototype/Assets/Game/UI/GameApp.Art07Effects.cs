@@ -250,7 +250,7 @@ namespace DiceCraft
                         var label=controllerRects[id].Find("State")?.GetComponent<TextMeshProUGUI>();
                         if(label==null)continue;
                         var item = lastPresentationAfter07?.controllers.FirstOrDefault(c => c.instanceId == id);
-                        if (item != null && SampleCard114(item.definitionId) != null)
+                        if (item != null && CardText114(item.definitionId) != null)
                         {
                             // C41 shows which card it copies, even when a copied owner changes colour or price.
                             if (item.definitionId == "C41") continue;
@@ -546,7 +546,7 @@ namespace DiceCraft
                 else transactionMotion07.TrackReveal(target,.16f,.18f,false,true);
                 // v1.1 (W09): the summary names the card; its instance id is never shown. The sale price is the capped
                 // one of the committed state (decision D5), not the ordinary price of the offer.
-                LastTransactionSummary07="已装备 "+NameOf(controller.definitionId)+" · "+AcquiredCardState11(controller,after)+" · "+EnchantShort(controller.enchantmentId);
+                LastTransactionSummary07=EquippedSummary114(controller,after);
             }
             else if(item!=null)
             {
@@ -565,11 +565,19 @@ namespace DiceCraft
                 if(showOwnedDie)transactionMotion07.TrackReveal(target,reduced?0:.34f,reduced?.50f:.16f);
                 else transactionMotion07.TrackReveal(target,.16f,.18f,false,true);
                 // v1.1.3 (RULES_DELTA 4): a replacement names that a die left for it.
-                LastTransactionSummary07="已加入"+DieName11(die.dieId)+(string.IsNullOrEmpty(cmd.targetDieId)?"":"，换下了原来的一颗")+" · 永久骰 "+before.dice.Count(d=>d.lifetime=="permanent")+"→"+after.dice.Count(d=>d.lifetime=="permanent")+" · 提交栏格数不变";
+                LastTransactionSummary07="已加入"+DieName11(die.dieId)+(string.IsNullOrEmpty(cmd.targetDieId)?"":"，已换下原骰")+" · 永久骰 "+before.dice.Count(d=>d.lifetime=="permanent")+"→"+after.dice.Count(d=>d.lifetime=="permanent")+" · 提交栏格数不变";
             }
             else if(string.IsNullOrEmpty(LastTransactionSummary07))LastTransactionSummary07=PurchaseBalanceText07(bought,after.gold-before.gold);
             return true;
         }
+        private string EquippedSummary114(ControllerInstance card, RunState after)
+        {
+            string state = AcquiredCardState11(card, after);
+            string enchant = string.IsNullOrEmpty(card.enchantmentId) || card.enchantmentId == "none" ? null : EnchantShort(card.enchantmentId);
+            string notes = string.Join(" · ", new[] { state, enchant }.Where(t => !string.IsNullOrWhiteSpace(t)));
+            return "已装备 " + NameOf(card.definitionId) + (notes.Length == 0 ? "" : "（" + notes + "）");
+        }
+
         private string CommittedTransactionSummary07(SessionCommand cmd,RunState before,RunState after)
         {
             if(cmd.kind==CommandKind.RefreshControllers)return "已刷新卡牌（−"+PlayerNumberFormat.Gold(before.gold-after.gold)+" 金币）";
@@ -584,9 +592,9 @@ namespace DiceCraft
                 return (c?"卡牌":"道具")+"货架 "+oldCount+" → "+newCount+" 格"+(added?"":"（本店没有可补上的商品）");
             }
             var controller=after.controllers.FirstOrDefault(c=>!before.controllers.Any(b=>b.instanceId==c.instanceId));
-            if(controller!=null)return "已装备 "+NameOf(controller.definitionId)+" · "+AcquiredCardState11(controller,after)+" · "+EnchantShort(controller.enchantmentId);
+            if(controller!=null)return EquippedSummary114(controller,after);
             var item=after.inventory.FirstOrDefault(c=>!before.inventory.Any(b=>b.instanceId==c.instanceId));if(item!=null)return "已获得 "+NameOf(item.contentId);
-            var die=after.dice.FirstOrDefault(c=>!before.dice.Any(b=>b.dieId==c.dieId));if(die!=null)return "已加入"+DieName11(die.dieId)+(string.IsNullOrEmpty(cmd.targetDieId)?"":"，换下了原来的一颗")+" · 提交栏格数不变";
+            var die=after.dice.FirstOrDefault(c=>!before.dice.Any(b=>b.dieId==c.dieId));if(die!=null)return "已加入"+DieName11(die.dieId)+(string.IsNullOrEmpty(cmd.targetDieId)?"":"，已换下原骰")+" · 提交栏格数不变";
             return PurchaseBalanceText07(offer,after.gold-before.gold);
         }
         private string PurchaseBalanceText07(ShopOffer offer,long change)
@@ -646,7 +654,7 @@ namespace DiceCraft
             else
             {
                 var empty=controllers?FindTransactionRect07("EmptyControllerOffer"+oldSlots):null;
-                if(empty==null){empty=UiKit.Frame(transactionReadout07,"AddedEmptySlot07",392+Math.Min(4,oldSlots)*296,512,280,416,UiKit.Background,UiKit.PanelLight);UiKit.Text(empty,"Empty","本店暂无合法商品\n容量升级已生效",12,84,256,200,25,UiKit.Muted,TextAlignmentOptions.Center);}
+                if(empty==null){empty=UiKit.Frame(transactionReadout07,"AddedEmptySlot07",392+Math.Min(4,oldSlots)*296,512,280,416,UiKit.Background,UiKit.PanelLight);UiKit.Text(empty,"Empty","货架已扩充，本店暂无新商品",12,84,256,200,25,UiKit.Muted,TextAlignmentOptions.Center);}
                 ExpansionFrame07(empty);transactionMotion07.TrackReveal(empty,.16f,.18f,true);
             }
         }

@@ -21,25 +21,26 @@ namespace DiceCraft
         private sealed class CardCatalog114
         {
             public CardCopy114[] cards;
-            public CardCopy114 menuOnly;
         }
 
-        private static Dictionary<string, CardCopy114> cardCopies114;
+        private Dictionary<string, CardCopy114> cardCopies114;
 
-        private static CardCopy114 coverCard114;
-
-        private CardCopy114 SampleCard114(string id, bool menuCover = false)
+        private CardCopy114 CardText114(string id)
         {
-            if (ThemeId11 != GameTheme.DefaultId || string.IsNullOrEmpty(id) || id[0] != 'C') return null;
+            if (string.IsNullOrEmpty(id) || id[0] != 'C') return null;
             if (cardCopies114 == null)
             {
                 var asset = Resources.Load<TextAsset>("Data/CardText114");
                 if (asset == null) throw new InvalidOperationException("Missing Resources/Data/CardText114.json");
                 var catalog = JsonUtility.FromJson<CardCatalog114>(asset.text);
                 cardCopies114 = catalog.cards.ToDictionary(c => c.id);
-                coverCard114 = catalog.menuOnly;
+                foreach (var definition in Config.controllers)
+                {
+                    var copy = cardCopies114[definition.id];
+                    copy.faceValue = definition.faceValue;
+                    copy.faceText = definition.faceText;
+                }
             }
-            if (menuCover && coverCard114?.id == id) return coverCard114;
             cardCopies114.TryGetValue(id, out var result);
             return result;
         }
@@ -296,12 +297,12 @@ namespace DiceCraft
 
         private bool ShowCardHover114(Component anchor, string owner)
         {
-            if (ViewState == null || ThemeId11 != GameTheme.DefaultId) return false;
+            if (ViewState == null) return false;
             var item = ViewState.controllers.FirstOrDefault(c => c.instanceId == owner);
             bool held = item != null;
             if (!held) item = ViewState.shop?.offers.FirstOrDefault(o => o.offerId == owner)?.controller;
             if (item == null) return false;
-            var copy = SampleCard114(item.definitionId);
+            var copy = CardText114(item.definitionId);
             if (copy == null) return false;
             var face = InstanceFace114(item, held);
             const float width = 420, pad = 16;
@@ -352,7 +353,7 @@ namespace DiceCraft
         private bool CardDetails114(ControllerInstance item, ShopOffer offer, bool selling)
         {
             if (item == null) return false;
-            var copy = SampleCard114(item.definitionId);
+            var copy = CardText114(item.definitionId);
             if (copy == null) return false;
             bool held = offer == null;
             var face = InstanceFace114(item, held);

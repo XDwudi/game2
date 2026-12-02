@@ -163,8 +163,8 @@ namespace DiceCraft
 
         private int[] FaceProbability(DieInstance die) => ProbabilityCalculator.BuildUnits(die.faces,false,false,Config,
             ViewState==null?0:ViewSources.Count(c=>c.abilityId=="C34"),ViewState==null?0:ViewSources.Count(c=>c.abilityId=="C35"));
-        private string EnchantShort(string id) => /* v1.1.1 (W7a): amounts from the configuration; the score enchantment adds to the bonus line, it no longer doubles */ id=="slotless"?"不占栏位":id=="base10"?"基础分 +"+Config.enchantRules.baseAdd:id=="mult2"?"加成 "+Bonus111(Config.enchantRules.scoreAdd100):id=="submit1"?"提交 +"+Config.enchantRules.submissionBonus:id=="roll1"?"掷骰 +"+Config.enchantRules.rollBonus:"无附魔";
-        private string EnchantLabel(string id) => id=="slotless"?"不占栏位：不占卡牌栏位（仍算在 "+Config.maxControllerInstances+" 张上限里）":id=="base10"?EnchantShort(id)+"：这张卡生效时基础分 +"+Config.enchantRules.baseAdd:id=="mult2"?EnchantShort(id)+"：这张卡生效时加成 "+Bonus111(Config.enchantRules.scoreAdd100):id=="submit1"?"每关提交 +"+Config.enchantRules.submissionBonus:id=="roll1"?"每手掷骰 +"+Config.enchantRules.rollBonus:"无附魔";
+        private string EnchantShort(string id) => /* v1.1.1 (W7a): amounts from the configuration; the score enchantment adds to the bonus line, it no longer doubles */ id=="slotless"?"不占栏位":id=="base10"?"基础分 +"+Config.enchantRules.baseAdd:id=="mult2"?"加成 "+Bonus111(Config.enchantRules.scoreAdd100):id=="submit1"?"提交 +"+Config.enchantRules.submissionBonus:id=="roll1"?"投掷次数 +"+Config.enchantRules.rollBonus:"无附魔";
+        private string EnchantLabel(string id) => id=="slotless"?"不占栏位：不占卡牌栏位（仍算在 "+Config.maxControllerInstances+" 张上限里）":id=="base10"?EnchantShort(id)+"：这张卡生效时基础分 +"+Config.enchantRules.baseAdd:id=="mult2"?EnchantShort(id)+"：这张卡生效时加成 "+Bonus111(Config.enchantRules.scoreAdd100):id=="submit1"?"每关提交 +"+Config.enchantRules.submissionBonus:id=="roll1"?"每手投掷次数 +"+Config.enchantRules.rollBonus:"无附魔";
         /// <summary>V1.1 (W13): an enchantment's badge by name through the theme lookup (UiKit.Template: the active style's own
         /// badge_enchant_*, else the default template); the serialized list is only the last fallback, so a style's badges
         /// show wherever a badge is drawn.</summary>
@@ -237,14 +237,14 @@ namespace DiceCraft
             string trigger=preview==null?"锁定骰子后显示是否生效":preview.isRandom?"含随机结果，提交后才知道":preview.minimum.triggeredSourceIds.Contains(item.instanceId)?"会生效":"不会生效";
             Art07DetailSection(list,"Trigger","这一手",trigger,ref y,672,true);
             // V1.1 W14 (UI_REWRITES V05.cs:172, 176; D5): the sale price in words, with the same-shop cap shown when it applies.
-            Art07DetailSection(list,"Price","交易与规则",SaleText14(item)+"。卖掉后这张卡和附魔一起消失，它改造过的骰面保留。",ref y,672,true);
+            Art07DetailSection(list,"Price","交易与规则",SaleText14(item)+"。卖掉后卡和附魔消失。改过的骰面保留",ref y,672,true);
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
             if(selling)
             {
                 UiKit.Button(p,"SellController","卖出 +"+Session.GetControllerSalePrice(item.instanceId)+" 金币",24,628,912,64,()=>Art07ConfirmControllerSale(item));
                 UiKit.Outline(p,"SellOutline",24,628,912,64,UiKit.Red,2);
             }
-            else if(!CanReorderControllers)UiKit.Text(p,"HeldRule","关卡中不能卖出或调整顺序（在商店里可以）。",24,628,912,64,24,UiKit.Muted);
+            else if(!CanReorderControllers)UiKit.Text(p,"HeldRule","卖卡请到商店，调序也可在选关页进行",24,628,912,64,24,UiKit.Muted);
         }
         // Keep existing viewport geometry and hierarchy; the paper is a non-raycasting
         // sibling behind the content, so scrolling, focus and footer actions stay intact.

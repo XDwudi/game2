@@ -162,8 +162,8 @@ namespace DiceCraft
             if(last)text="最后一关已完成";
             else
             {
-                string word=kind=="boss"?"首领":kind=="pressure"?"高压（可在选关页选择）":"普通";
-                text="下一关：第 "+(next+1)+" 关 · "+word+" · 目标 "+CompactScore(ShopNextTarget11(next));
+                string word=kind=="boss"?"首领":kind=="pressure"?"高压":"普通";
+                text="下一关：第 "+(next+1)+" 关 · "+word+" · 目标 "+CompactScore(ShopNextTarget11(next))+(kind=="pressure"?" 起":"");
             }
             float markW=kind=="boss"?30:0,width=Mathf.Max(60,centreRight-centreX-markW);
             var centre=FitLine13(bar,"NextStage14",text,centreX+markW,0,width,20,LabelOn11(bar,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,false);
@@ -606,7 +606,7 @@ namespace DiceCraft
                 Art07AttachTooltip(tile,item.instanceId,NameOf(item.definitionId),ShortText11(item.definitionId),BuildTileTip14(item),()=>ShowController(item,true));
             }
             if(cards.Count>10)ShopButton14(panel,"AllControllers14","全部 "+cards.Count+" 张",tileX+9*(BuildTileWidth14+4),tileY+(tileH-60)*.5f,BuildTileWidth14,60,ShowControllerOrder,!IsBusy,null,18);
-            if(cards.Count==0)FitLine13(panel,"NoOwned",LootPage15?"还没有装备卡牌，领取后出现在这里。":"还没有装备卡牌，买下后出现在这里。",ShopPad14+8,tileY+(l.tileH-Line11(20))*.5f,Mathf.Max(40,itemsX-ShopPad14-24),20,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
+            if(cards.Count==0)FitLine13(panel,"NoOwned",LootPage15?"领到的卡牌放在这里":"买下的卡牌放在这里",ShopPad14+8,tileY+(l.tileH-Line11(20))*.5f,Mathf.Max(40,itemsX-ShopPad14-24),20,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
             // Items: 道具 1/3 over up to five cells.
             var itemsTitle=FitLine13(panel,"OwnedItemsTitle","道具 "+ViewState.inventory.Count+(ViewState.debugWorkspace&&!CleanCapture11?"":"/"+ViewState.consumableSlots),itemsX,captionY,5*BuildItemSize14+24,captionSize,LabelOn11(panel,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,false);
             // V1.1 (W20Z2): the caption row was placed at fixed offsets (4 units from the top, ShopPad14 from the left), inside

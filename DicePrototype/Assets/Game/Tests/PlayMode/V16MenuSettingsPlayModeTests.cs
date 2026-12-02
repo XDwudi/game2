@@ -22,7 +22,7 @@ namespace DiceCraft.Tests
             Click("NewRun");
             Assert.That(InformationText07("DialogTitle"),Is.EqualTo("新的一局"));
             Assert.That(InformationText07("InitialDiceLabel"),Is.EqualTo("初始 "+app.Config.initialDiceCount+" 颗骰子"));
-            Assert.That(InformationText07("SeedHelp16"),Is.EqualTo("同一个种子会掷出同样的骰子和商店"));
+            Assert.That(InformationText07("SeedHelp16"),Is.EqualTo("用同一种子并做相同选择，可重玩同一局"));
             Assert.That(InformationButton07("StartNew"),Is.EqualTo("开始"));
             Click("CloseDialog");Click("MenuSettings");Click("SettingsTab1");
             var choice=(RectTransform)Button("Theme").transform;

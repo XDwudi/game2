@@ -55,7 +55,7 @@ namespace DiceCraft
             if(shop)guideStep07=4;else if(guideStep07==4)return;
             // V1.1 (W11): the steps use the play screen's button words (掷骰 / 锁定 / 提交) and the glossary (选中, not 待选).
             string[] title={"1 / 5  掷骰","2 / 5  选中","3 / 5  锁定","4 / 5  提交","5 / 5  商店"};
-            string[] body={"每手最多掷 "+Config.totalRollsPerHand+" 次。点“掷骰”开始。","点骰子选中，再点一次取消。","点“锁定”把选中的骰子放进提交栏。锁定后本手不能放回。","点“提交”计分。牌型、颜色、红组的倍率相乘。","买骰子只多一颗骰子，提交栏格数不变。"};
+            string[] body={"掷骰开始这一手，初始可掷 "+Config.totalRollsPerHand+" 次","点骰子选中，再点取消","锁定后进入提交栏。撤回需要卡牌或道具","提交已锁定的骰子计分。得分明细里可看各项加成","买骰子可加入或替换，提交栏不变"};
             RectTransform target=GuideElement07(shop?"DiceCounter":guideStep07==0?"Roll":guideStep07==1?
                 "Die_"+visibleDice.FirstOrDefault():guideStep07==2?"Confirm":"Submit");
             if(target==null)return;
@@ -232,7 +232,7 @@ namespace DiceCraft
             }
             if(string.IsNullOrEmpty(boundaryTip07) || main.Find("Clear")?.gameObject.activeSelf == true)return false;
             // v1.1 (W09): the card is named, not shown by its id C53.
-            string body=boundaryTip07==ZeroRollHintKey07?"本手不能再掷了，但还能锁定、排序和提交。":boundaryTip07==RandomHintKey07?NameOf("C53")+"的倍率在提交时才抽取。":"已达标！可以继续提交，也可以按“结束本关”领奖励。";
+            string body=boundaryTip07==ZeroRollHintKey07?"不能再掷了，还能锁定、排序、提交":boundaryTip07==RandomHintKey07?"提交时抽取"+NameOf("C53")+"的得分倍率":"已达标！继续提交，或结束本关领奖励";
             // Reuse the hint line. No paper card covers dice, score, or the action buttons.
             var reason=main.Find("ActionReason")?.GetComponent<TextMeshProUGUI>();
             if(reason==null)return false;

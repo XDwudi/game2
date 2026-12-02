@@ -273,7 +273,7 @@ namespace DiceCraft
             var inner=new Rect(edge.x,edge.w,Mathf.Max(1,w-edge.x-edge.z),Mathf.Max(1,h-edge.w-edge.y));
             string title=goods&&!string.IsNullOrEmpty(card.label)?card.label:NameOf(card.contentId);
             string text=card.text??ShortText11(card.contentId);
-            var sample = goods ? null : SampleCard114(card.contentId, card.menuCover);
+            var sample = goods ? null : CardText114(card.contentId);
             if (sample != null)
             {
                 if (card.instance != null)

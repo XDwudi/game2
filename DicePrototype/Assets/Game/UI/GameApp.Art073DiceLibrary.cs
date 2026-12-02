@@ -68,7 +68,7 @@ namespace DiceCraft
             // v1.1 (W09, text proposal 3): one decimal, the precision of the probability table.
             string chance=sheetUnits073!=null&&at>=0&&at<sheetUnits073.Length?"\n掷出概率 "+PlayerNumberFormat.Percent(sheetUnits073[at],10000):"";
             sheetFacing073.text="正对你的是第 "+(facing+1)+" 面\n"+FaceSummary07(face)+(sheetDie073.isGlass?" · 玻璃骰":"")+chance;
-            if(face.baseWeight>1 && ThemeId11==GameTheme.DefaultId) sheetFacing073.text+="\n"+WeightMarkHint114;
+            if(face.baseWeight>1) sheetFacing073.text+="\n"+WeightMarkHint114;
             var scroll=sheetFacing073.GetComponentInParent<UnityEngine.UI.ScrollRect>();
             float height=FitHeight(sheetFacing073,scroll.viewport.rect.height);
             scroll.content.sizeDelta=new Vector2(scroll.content.sizeDelta.x,height);

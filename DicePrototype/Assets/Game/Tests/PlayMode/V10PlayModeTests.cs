@@ -238,7 +238,7 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.State.isDebug,Is.False,context);
             if(risk)Click("Risk");
             Click("StartStage");yield return WaitForIdle();
-            string normal="达标后结束：过关奖励 +"+(risk?def.riskReward:def.normalReward)+" 金币，剩下的每次提交 +"+app.Config.goldPerUnusedSubmission;
+            string normal="过关 +"+(risk?def.riskReward:def.normalReward)+" 金币 · 每剩 1 次提交 +"+app.Config.goldPerUnusedSubmission;
             Assert.That(Text10("GoalReward11"),Is.EqualTo(normal),context);
             W11GlyphCheck(FindActive<TextMeshProUGUI>("GoalReward11"),context);
             if(modifier=="B12")

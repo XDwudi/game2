@@ -36,7 +36,7 @@ namespace DiceCraft.Tests
                         RefreshLayout11();
                         string scope = theme + "-" + percent;
                         yield return RolloutShot18(Path.Combine(folder, scope));
-                        AssertPressureHintLines16("到这一关时再选择。高压挑战：目标 ×1.5，过关奖励 10 金币（普通 5）。", scope);
+                        AssertPressureHintLines16("进关前选择高压挑战：目标 ×1.5，过关奖励 10 金币（普通 5）。", scope);
                     }
                 }
             }

@@ -334,7 +334,7 @@ namespace DiceCraft
         {
             controllerOrderPanel=true;controllerRects.Clear();
             var p=OpenModal("卡牌顺序");
-            UiKit.Text(p,"OrderHint",CanReorderControllers?"拖到卡片左边或右边插入，按 Esc 取消。顺序从左到右、跨行连续。":"关卡中不能调整顺序（商店和关卡选择页可以）。",40,94,1500,70,24,UiKit.Muted);
+            UiKit.Text(p,"OrderHint",CanReorderControllers?"拖到空位放下，Esc 或右键取消；顺序从左到右":"在商店或选关页调整顺序",40,94,1500,70,24,UiKit.Muted);
             var list=UiKit.Scroll(p,"OrderList",40,180,1500,535,Math.Max(535,((ViewState.controllers.Count+2)/3)*175));
             for(int i=0;i<ViewState.controllers.Count;i++)
             {

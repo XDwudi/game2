@@ -217,7 +217,7 @@ namespace DiceCraft.Tests
             string keyName=app.Config.Consumable("I13").displayName,ring=W7bKeyRing.instanceId;
             var locked=app.Session.State.hand.orderedLockedIds.ToArray();Assert.That(locked.Length,Is.EqualTo(3));
             Assert.That(W7bItemUses(ring),Is.EqualTo("3"),"The icon shows the uses left.");
-            Assert.That(W7bText("LockRule"),Is.EqualTo("已锁定 · 点一颗骰子可以撤回"));
+            Assert.That(W7bText("LockRule"),Is.EqualTo("点一颗已锁定骰子来撤回"));
             yield return W7bShot("items-key-ring-uses");
             // The key ring's own button sends nothing: it asks for a die and marks the ones that can come back.
             string before=StateJson();
@@ -315,7 +315,7 @@ namespace DiceCraft.Tests
             W11Apply(W7bUnlockScene(new string[0],2,true,noItems,8));yield return W11Settle();
             var locked=app.Session.State.hand.orderedLockedIds.ToArray();
             Assert.That(app.Session.UnlockQuote(locked[0]).available,Is.False);Assert.That(app.Session.UnlockQuote(locked[0]).error,Is.EqualTo(GameSession.ItemsForbidden));
-            Assert.That(W7bText("LockRule"),Is.EqualTo("已锁定 · 本手不可移回骰池"));
+            Assert.That(W7bText("LockRule"),Is.EqualTo("已锁定（本手不能撤回）"));
             string before=StateJson();
             ClickDie(locked[0]);
             Assert.That(app.UnlockPick111,Is.EqualTo(locked[0]),"Holding a key ring, the locked die is selected and the reason is given.");

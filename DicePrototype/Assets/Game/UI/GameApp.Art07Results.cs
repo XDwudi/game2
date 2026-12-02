@@ -75,7 +75,7 @@ namespace DiceCraft
             else
             {
                 bool noDice = ViewState.failureReason == "NoDice", noPermanent = ViewState.failureReason == "NoPermanentDice";
-                string reason = noDice ? "没有骰子可用了。" : noPermanent ? "本关通过了，但没有骰子可以继续。" : "提交次数用完，没有达到本关目标。";
+                string reason = noDice ? "没有骰子可用了。" : noPermanent ? "已过关，永久骰用完了" : "提交次数用完，本关未达标";
                 string tag = noDice ? "骰子用完" : noPermanent ? "没有骰子" : "未达标";
                 float tagH = 56;
                 var reasonTag = UiKit.Rect(paper, "FailureReasonTag", 40, 136, 220, tagH);
@@ -171,7 +171,7 @@ namespace DiceCraft
             var panel = Surface11(main,"ResultDice15",1464,y,424,height,"ui_section_panel",UiKit.Section(UiKit.Panel));
             var cap = Surface11(panel,"HeaderStrip",8,8,408,headerH-8,"ui_section_header",UiKit.Caption(UiKit.PanelLight));
             float titleW = pages > 1 ? 222 : 378;
-            FitLine13(cap,"LastDiceTitle",won ? "你的骰子 · " + count + " 颗" : "最后一手提交的骰子",12,4,titleW,22,LabelOn11(cap),TextAlignmentOptions.MidlineLeft,true,role:TextRole.SectionTitle);
+            FitLine13(cap,"LastDiceTitle",won ? "你的骰子 · " + count + " 颗" : "最后一手的提交骰",12,4,titleW,22,LabelOn11(cap),TextAlignmentOptions.MidlineLeft,true,role:TextRole.SectionTitle);
             if (pages > 1)
             {
                 SolidButton11(cap,"ResultDicePrevious","‹",234,4,52,headerH-20,()=>{resultDicePage07--;Refresh();},resultDicePage07>0,22);

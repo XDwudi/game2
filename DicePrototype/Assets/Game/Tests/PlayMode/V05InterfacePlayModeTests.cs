@@ -95,7 +95,7 @@ namespace DiceCraft.Tests
             fixture.shop.offers[0].controller.enchantmentId="base10";
             yield return LoadBoundaryFixture(fixture);ResumeBoundaryFixture();yield return OpenBoundaryOffer("copy-c39");
             Assert.That(HasActive("TradeBody"),Is.False,"No trade-in section any more.");
-            Assert.That(DialogLabel("CapacityBody"),Does.Contain("已有 1 张同名卡牌").And.Contain("共 2 张"));
+            Assert.That(DialogLabel("PriceBody"),Does.Contain("已有 1 张同名卡牌").And.Contain("共 2 张"));
             long gold = app.Session.State.gold;long price=app.Session.GetOfferPrice(app.Session.State.shop.offers[0]);
             Assert.That(app.Session.GetOfferNetPrice(app.Session.State.shop.offers[0]),Is.EqualTo(price));Click("ConfirmPurchase");
             Assert.That(app.Session.State.gold,Is.EqualTo(gold-price));Assert.That(app.Session.State.controllers.Count,Is.EqualTo(2));

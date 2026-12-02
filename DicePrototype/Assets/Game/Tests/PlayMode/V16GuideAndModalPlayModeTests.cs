@@ -24,7 +24,7 @@ namespace DiceCraft.Tests
                 {
                     app.ApplyTheme11(theme.Id);
                     Click("Pause");
-                    Assert.That(InformationText07("Info"),Is.EqualTo("进度已自动保存。\n种子 16080"));
+                    Assert.That(InformationText07("Info"),Is.EqualTo("进度已保存\n种子 16080"));
                     var pause=FindActive<RectTransform>("Dialog");
                     Assert.That(pause.GetComponentsInChildren<Button>().Where(b=>b.IsInteractable()&&W11PrimaryColoured(b.targetGraphic.color)).Select(b=>b.name),Is.EqualTo(new[]{"Resume"}));
                     Click("Resume");Click("ViewDice");Click("StyleLegend073");
@@ -52,7 +52,7 @@ namespace DiceCraft.Tests
             typeof(GameApp).GetMethod("QueueNotice07",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(app,new object[]{raw,true});
             app.Refresh();yield return null;
             var toast=FindActive<RectTransform>("Toast");
-            Assert.That(toast.Find("Text").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("操作没有完成（内部错误）。点“详情”可复制错误信息。"));
+            Assert.That(toast.Find("Text").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("操作未完成，打开详情可复制错误信息"));
             Click("ToastDetails07");
             Assert.That(InformationText07("NoticeDetailBody"),Is.EqualTo(raw));
             string original=GUIUtility.systemCopyBuffer;

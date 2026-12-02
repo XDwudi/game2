@@ -272,7 +272,7 @@ namespace DiceCraft
         private void FacePickChange14(ShopOffer offer,FacePick14 pick,out string change,out string note)
         {
             change="";note=null;var die=ViewState.dice.FirstOrDefault(d=>d.dieId==pick.dieId);if(die==null)return;
-            if (ThemeId11 == GameTheme.DefaultId && !PreviewTargetsLegal114(offer, die, FaceArray14(pick)))
+            if (!PreviewTargetsLegal114(offer, die, FaceArray14(pick)))
             {
                 change = "所选改造无法应用，骰面保持原样。";
                 return;
@@ -376,66 +376,37 @@ namespace DiceCraft
             {
                 // v1.1.3 (RULES_DELTA 4): a new die names itself; the die chosen below leaves for it.
                 Line("FacePickShort14",newDie?"新骰子："+DieTitle14(offer.die,Config.generation).title:ShortText11(offer.contentId),20,ink,false);
-                string prompt=offer.contentId=="U05"?"选一颗骰子，整颗变成玻璃骰":offer.contentId=="O04"?"选一颗要删除的骰子":newDie?"选一颗要被替换的骰子":"选一颗骰子，再选要改的面";
-                Line("FacePickPrompt14",prompt+"（在下面的“我的骰子”里）",20,ink,true);
+                string prompt=offer.contentId=="U05"?"选一颗骰子，整颗变成玻璃骰":offer.contentId=="O04"?"选一颗要删除的骰子":newDie?"选一颗要被替换的骰子":"在我的骰子里选一颗";
+                Line("FacePickPrompt14",prompt,20,ink,true);
             }
             else
             {
                 var die=ViewState.dice.First(d=>d.dieId==pick.dieId);
                 // The chosen die, real and turnable (a click on one of its faces chooses that face); its name and the step
                 // beside it.
-                if (ThemeId11 == GameTheme.DefaultId)
+                Action<int> choose = pick.whole ? null : (Action<int>)(index =>
                 {
-                    Action<int> choose = pick.whole ? null : (Action<int>)(index =>
-                    {
-                        var f = die.faces.FirstOrDefault(face => DiceTable.FaceIndex(face.faceId) == index);
-                        if (f != null) FacePickChooseFace14(f.faceId);
-                    });
-                    if (step == "S2")
-                    {
-                        const float size = 192;
-                        DieView073(panel, "FacePickDie14", "facepick-"+die.dieId, die, x+(w-size)*.5f, y, size, size, 1.32f, faceClick: choose);
-                        y += size+4;
-                    }
-                    else
-                    {
-                        BeforeAfter114(panel, offer, die, FaceArray14(pick), x, y, w, 110, false, choose);
-                        y += 114;
-                    }
-                    var title=UiKit.Text(panel,"FacePickDieLabel14",OwnedDieLabel14(die.dieId),x,y,w,40,20,ink,TextAlignmentOptions.TopLeft);
-                    title.fontStyle=FontStyles.Bold;
-                    title.text=BalancedLines11(title,title.text,w);
-                    float titleH=Mathf.Ceil(title.GetPreferredValues(title.text,w,0).y)+2;
-                    title.rectTransform.sizeDelta=new Vector2(w,titleH);
-                    y+=titleH+6;
-                    if(step=="S2") Line("FacePickPrompt14",pick.adding?"再选一个面，价格不变":"选要改的面：点下面的方块，或点骰子上的面",20,ink,true);
+                    var f = die.faces.FirstOrDefault(face => DiceTable.FaceIndex(face.faceId) == index);
+                    if (f != null) FacePickChooseFace14(f.faceId);
+                });
+                if (step == "S2")
+                {
+                    const float size = 192;
+                    DieView073(panel, "FacePickDie14", "facepick-"+die.dieId, die, x+(w-size)*.5f, y, size, size, 1.32f, faceClick: choose);
+                    y += size+4;
                 }
                 else
                 {
-                    const float big=120;
-                    var view=DieView073(panel,"FacePickDie14","facepick-"+die.dieId,die,x,y,big,big,.86f,false,false,null,
-                        pick.whole?(Action<int>)null:i=>{var f=die.faces.FirstOrDefault(face=>DiceTable.FaceIndex(face.faceId)==i);if(f!=null)FacePickChooseFace14(f.faceId);});
-                    if(pick.faceId!=null)view.TurnToFace(DiceTable.FaceIndex(pick.faceId),reduced||UiKit.ReducedMotion||instant07);
-                    float rowTop=y,textX=x+big+12,textW=w-big-12;
-                    var dieLabel=UiKit.Text(panel,"FacePickDieLabel14",OwnedDieLabel14(die.dieId),textX,rowTop,textW,10,20,ink,TextAlignmentOptions.TopLeft);
-                    dieLabel.fontStyle=FontStyles.Bold;dieLabel.enableAutoSizing=false;dieLabel.textWrappingMode=TextWrappingModes.Normal;
-                    // A long name breaks at a " · " between its words, not inside a word (第 1 颗 · 金面 6 / 蓝面多).
-                    dieLabel.text=BalancedLines11(dieLabel,dieLabel.text,textW);
-                    float labelH=Mathf.Ceil(dieLabel.GetPreferredValues(dieLabel.text,textW,0).y)+2;dieLabel.rectTransform.sizeDelta=new Vector2(textW,labelH);
-                    // The row is as tall as the die or the text beside it, whichever is taller (with enlarged text the S2 prompt
-                    // takes two or three lines and must end above the face buttons).
-                    float rowH=Mathf.Max(big,labelH);
-                    if(step=="S2")
-                    {
-                        // v1.1.1 (W7b): the second face of an upgrade that takes two is chosen on the same six tiles.
-                        var prompt=UiKit.Text(panel,"FacePickPrompt14",pick.adding?"再选一个面，价格不变":"选要改的面：点下面的方块，或点骰子上的面",textX,rowTop+labelH+6,textW,10,20,ink,TextAlignmentOptions.TopLeft);
-                        prompt.enableAutoSizing=false;prompt.textWrappingMode=TextWrappingModes.Normal;
-                        prompt.text=WrapLines21(prompt,prompt.text,textW,int.MaxValue)??prompt.text;
-                        float promptH=Mathf.Ceil(prompt.GetPreferredValues(prompt.text,textW,0).y)+2;
-                        prompt.rectTransform.sizeDelta=new Vector2(textW,promptH);rowH=Mathf.Max(rowH,labelH+6+promptH);
-                    }
-                    y+=rowH+10;
+                    BeforeAfter114(panel, offer, die, FaceArray14(pick), x, y, w, 110, false, choose);
+                    y += 114;
                 }
+                var title=UiKit.Text(panel,"FacePickDieLabel14",OwnedDieLabel14(die.dieId),x,y,w,40,20,ink,TextAlignmentOptions.TopLeft);
+                title.fontStyle=FontStyles.Bold;
+                title.text=BalancedLines11(title,title.text,w);
+                float titleH=Mathf.Ceil(title.GetPreferredValues(title.text,w,0).y)+2;
+                title.rectTransform.sizeDelta=new Vector2(w,titleH);
+                y+=titleH+6;
+                if(step=="S2") Line("FacePickPrompt14",pick.adding?"再选 1 面，同价":"选要改的面",20,ink,true);
                 if(!pick.whole&&step=="S2")
                 {
                     // Six face buttons, 60 units each (40 px at 720p, the touch rule), texture under the tile. S2 only: in S3 the

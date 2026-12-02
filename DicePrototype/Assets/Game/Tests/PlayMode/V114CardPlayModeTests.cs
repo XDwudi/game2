@@ -20,7 +20,7 @@ namespace DiceCraft.Tests
         private static SampleCopyProbe114[] Copies114() =>
             JsonUtility.FromJson<CopyCatalogProbe114>(Resources.Load<TextAsset>("Data/CardText114").text).cards;
         private string Printed114(string id,string fallback) =>
-            app.ThemeId11 == GameTheme.DefaultId ? Copies114().FirstOrDefault(c => c.id == id)?.faceText ?? fallback : fallback;
+            app.Config.controllers.FirstOrDefault(c => c.id == id)?.faceText ?? fallback;
 
         private static IEnumerator ShotCard114(string name)
         {
@@ -28,7 +28,7 @@ namespace DiceCraft.Tests
             var image = ScreenCapture.CaptureScreenshotAsTexture();
             try
             {
-                string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "artifacts", "cache", "v114", "w4", Screen.width+"x"+Screen.height));
+                string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "artifacts", "cache", "v114", ReviewFolder114("w4"), Screen.width+"x"+Screen.height));
                 Directory.CreateDirectory(dir);
                 File.WriteAllBytes(Path.Combine(dir, name+".png"), image.EncodeToPNG());
             }
@@ -39,9 +39,10 @@ namespace DiceCraft.Tests
         public IEnumerator PLAY_V114_CARD01_FourSizesHaveDistinctContentRegions()
         {
             StartRun("11401");
-            app.ApplyTheme11(GameTheme.DefaultId);
-            var entries = Copies114();
-            Assert.That(entries.Select(c => c.id), Is.EquivalentTo("C02 C09 C29 C41 C45 C47 C54 C56 C64 C100 C115 C137".Split(' ')));
+            app.ApplyTheme11(ReviewTheme114);
+            var sampleIds = "C02 C09 C29 C41 C45 C47 C54 C56 C64 C100 C115 C137".Split(' ');
+            var entries = Copies114().Where(c => sampleIds.Contains(c.id)).ToArray();
+            Assert.That(entries.Select(c => c.id), Is.EquivalentTo(sampleIds));
             var faceType = typeof(GameApp).GetNestedType("CardFace13", BindingFlags.NonPublic);
             var draw = typeof(GameApp).GetMethod("DrawCard13", BindingFlags.NonPublic | BindingFlags.Instance);
             var gallery = UiKit.Rect(W14Main, "CardSamples114", 0, 0, 1920, 1080);
@@ -54,7 +55,7 @@ namespace DiceCraft.Tests
                     faceType.GetField("contentId").SetValue(ordinary, "C48");
                     var card = (Button)draw.Invoke(app, new object[] { gallery, "OrdinaryC48", 0f, 0f, 220f, 310f, ordinary, size, null, true });
                     var printed = card.transform.Find("ShortText11").GetComponent<TextMeshProUGUI>().text.Replace("\n", "");
-                    Assert.That(printed, Is.EqualTo(app.Config.Controller("C48").shortText), size + " keeps its original C48 face");
+                    Assert.That(printed, Is.EqualTo(app.Config.Controller("C48").faceText), size + " uses the same C48 face as the cover");
                     UiKit.Clear(gallery);
                 }
                 foreach (GameApp.CardSize13 mode in Enum.GetValues(typeof(GameApp.CardSize13)))
@@ -113,12 +114,51 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest]
+        public IEnumerator PLAY_V114_CARD02_All150FacesUseConfiguredValuesAndText()
+        {
+            StartRun("11402");
+            var copies = Copies114().ToDictionary(c => c.id);
+            Assert.That(copies.Keys, Is.EquivalentTo(app.Config.controllers.Select(c => c.id)));
+            Assert.That(copies.Count, Is.EqualTo(150));
+            var faceType = typeof(GameApp).GetNestedType("CardFace13", BindingFlags.NonPublic);
+            var draw = typeof(GameApp).GetMethod("DrawCard13", BindingFlags.NonPublic | BindingFlags.Instance);
+            var view = UiKit.Rect(app.canvas.transform, "FaceContract114", 0, 0, 300, 360);
+            try
+            {
+                foreach (var definition in app.Config.controllers)
+                {
+                    var copy = copies[definition.id];
+                    Assert.That(copy.faceText, Is.EqualTo(definition.faceText), definition.id);
+                    Assert.That(copy.faceValue, Is.EqualTo(definition.faceValue), definition.id);
+                    foreach (var mode in new[] { GameApp.CardSize13.Table, GameApp.CardSize13.Shop, GameApp.CardSize13.Compact })
+                    {
+                        UiKit.Clear(view);
+                        var face = Activator.CreateInstance(faceType, true);
+                        faceType.GetField("contentId").SetValue(face, definition.id);
+                        float width = mode == GameApp.CardSize13.Compact ? 280 : mode == GameApp.CardSize13.Shop ? 220 : 210;
+                        float height = mode == GameApp.CardSize13.Compact ? 117 : mode == GameApp.CardSize13.Shop ? 348 : 244;
+                        var card = (Button)draw.Invoke(app, new object[]{view, "Card_" + definition.id, 0f, 0f, width, height, face, mode, null, true});
+                        string badge = card.transform.Find("State").GetComponent<TextMeshProUGUI>().text;
+                        var second = card.transform.Find("State1");
+                        if (second != null) badge += " " + second.GetComponent<TextMeshProUGUI>().text;
+                        Assert.That(badge, Is.EqualTo(definition.faceValue), definition.id + "/" + mode);
+                        var body = card.transform.Find("ShortText11");
+                        if (mode != GameApp.CardSize13.Compact || body != null && body.gameObject.activeSelf)
+                            Assert.That(body.GetComponent<TextMeshProUGUI>().text.Replace("\n",""), Is.EqualTo(definition.faceText), definition.id);
+                    }
+                    yield return null;
+                }
+            }
+            finally { UnityEngine.Object.Destroy(view.gameObject); }
+        }
+
+        [UnityTest]
         public IEnumerator PLAY_V114_CARD_LongMimicNameFitsTheOwnedTileAtFullInkHeight()
         {
             var state = ShopBoundaryFixture();
             Equip09(state, "C41", "C155");
             yield return LoadBoundaryFixture(state); ResumeBoundaryFixture();
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             yield return W11Settle();
             var tile = Button("Controller_" + state.controllers[0].instanceId).transform;
             var strip = (RectTransform)tile.Find("TileValue114");
@@ -146,7 +186,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V114_CARD_HoverReasonRemainsSpecificNextToRandomCard()
         {
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             var scene = FxScene07(s => FxControllers07(s, "C02", "C53", "C115"));
             var red = app.Session.PreviewScoreRange();
             Assert.That(red.isRandom, Is.True);
@@ -168,7 +208,7 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V114_CARD_C45_PostScoreKeepsMimicTargetAndRepaintsOwnerColour()
         {
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             var scene = FxScene07(s => { FxControllers07(s, "C41", "C45"); s.effectRngState = 1; });
             var mimic = scene.controllers[0];
             var owner = scene.controllers[1];
@@ -199,7 +239,7 @@ namespace DiceCraft.Tests
             state.controllers.Add(first);
             state.controllers.Add(second);
             yield return W14Load(state);
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             yield return W11Settle();
             foreach(var c in new[]{first,second})
             {

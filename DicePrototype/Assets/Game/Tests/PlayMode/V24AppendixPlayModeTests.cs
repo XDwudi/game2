@@ -181,11 +181,14 @@ namespace DiceCraft.Tests
                     foreach (var def in batch)
                     {
                         var card = FindActive<RectTransform>("Offer_" + def.id);
-                        ReadAppendix(run, def.id, "short", card, "ShortText11", def.shortText);
+                        ReadAppendix(run, def.id, "face", card, "ShortText11", def.faceText);
                         yield return OpenBoundaryOffer(def.id);
                         yield return Art073Settle(.18f);
-                        ReadAppendix(run, def.id, "body", FindActive<RectTransform>("Dialog"), "SkillBody",
-                            CombinedAppendix(def.shortText, def.details));
+                        var copy = JsonUtility.FromJson<ContextCatalog114>(Resources.Load<TextAsset>("Data/CardText114").text)
+                            .cards.Single(c => c.id == def.id);
+                        var dialog = FindActive<RectTransform>("Dialog");
+                        ReadAppendix(run, def.id, "effect", dialog, "SkillBody", copy.effect);
+                        ReadAppendix(run, def.id, "details", dialog, "Rules114Body", string.Join("\n", copy.tips.Concat(copy.more)), true);
                         Click("CloseDialog");
                     }
                 }
@@ -287,10 +290,10 @@ namespace DiceCraft.Tests
                         case "base10": expected = "基础分 +" + app.Config.enchantRules.baseAdd + "：这张卡生效时基础分 +" + app.Config.enchantRules.baseAdd; break;
                         case "mult2": expected = "加成 +" + PlayerNumberFormat.Ratio(app.Config.enchantRules.scoreAdd100, 100) + "：这张卡生效时加成 +" + PlayerNumberFormat.Ratio(app.Config.enchantRules.scoreAdd100, 100); break;
                         case "submit1": expected = "每关提交 +1"; break;
-                        case "roll1": expected = "每手掷骰 +1"; break;
+                        case "roll1": expected = "每手投掷次数 +1"; break;
                         default: throw new ArgumentOutOfRangeException(enchant.id);
                     }
-                    ReadAppendix(run, enchant.id, "enchantEffect", FindActive<RectTransform>("Dialog"), "EnchantBody", expected);
+                    ReadAppendix(run, enchant.id, "enchantEffect", FindActive<RectTransform>("Dialog"), "EnchantmentBody", expected);
                     Click("CloseDialog");
                 }
             }

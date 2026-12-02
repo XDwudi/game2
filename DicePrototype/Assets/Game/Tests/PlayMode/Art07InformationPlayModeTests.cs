@@ -145,7 +145,7 @@ namespace DiceCraft.Tests
             long earned=s.processedReceipts.Where(q=>q.submission!=null).SelectMany(q=>q.effects).Where(e=>e.kind=="SubmissionIncome").Sum(e=>e.newValue);
             Assert.That(InformationText07("SettlementNetCash"),Is.EqualTo("+"+PlayerNumberFormat.Gold(settlement.goldAfter-settlement.goldBefore)));
             Click("SettlementDetailsToggle15");
-            Assert.That(earned,Is.GreaterThan(0));Assert.That(InformationText07("SubmissionIncome"),Is.EqualTo("本关提交时已得 +"+earned+" 金币（已算在上面的金币里）"));
+            Assert.That(earned,Is.GreaterThan(0));Assert.That(InformationText07("SubmissionIncome"),Is.EqualTo("提交收入 +"+earned+" 金币（已到账）"));
             // v1.1 (W09, TX-02): each fund line names its card (both names are unique here), never its instance id.
             string fundText=InformationText07("FundGrowth");
             Assert.That(fundText,Does.Contain(app.Config.Controller("C41").displayName+"卖价 +3（现价 "+app.Session.ControllerSalePriceIn(s,s.controllers.Single(c=>c.instanceId==mimic.instanceId))+"，卖出时才得到）").And.Contain(app.Config.Controller("C52").displayName+"卖价 +3（现价 "+app.Session.ControllerSalePriceIn(s,s.controllers.Single(c=>c.instanceId==fund.instanceId))+"，卖出时才得到）"));

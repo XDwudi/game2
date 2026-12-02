@@ -103,7 +103,7 @@ namespace DiceCraft.Tests
                             else
                             {
                                 Line("FacePickDieLabel14",dieTitle,true);
-                                if(step=="S2")Line("FacePickPrompt14","选要改的面：点下面的方块，或点骰子上的面");
+                                if(step=="S2")Line("FacePickPrompt14","选要改的面");
                                 else
                                 {
                                     var offer=app.Session.State.shop.offers.Single(o=>o.offerId=="wrap-"+id);

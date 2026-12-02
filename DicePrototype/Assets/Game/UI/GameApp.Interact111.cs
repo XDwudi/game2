@@ -47,22 +47,7 @@ namespace DiceCraft
         public void ShowCustomUpgrades111()
         {
             if(ViewState?.phase!="Shop"||IsBusy)return;
-            if (ThemeId11 == GameTheme.DefaultId) { CustomPicker114(); return; }
-            var options=Session.CustomDieUpgradeOptions();int left=Session.CustomDieUpgradesRemaining;
-            var p=OpenModal("自选改造 · 本店还剩 "+left+" 次");
-            const float row=96;
-            var list=UiKit.Scroll(p,"CustomUpgradeList111",40,100,1500,620,Math.Max(600,options.Length*row));
-            for(int i=0;i<options.Length;i++)
-            {
-                var option=options[i];string id=option.upgradeId;string reason=CustomUpgradeReason111(option);float y=i*row;
-                var name=UiKit.Text(list,"CustomName"+id,NameOf(id)+"   "+ShortText11(id),12,y+6,1070,44,27);
-                name.textWrappingMode=TextWrappingModes.NoWrap;name.overflowMode=TextOverflowModes.Ellipsis;
-                string faces=option.maxSelectableFaces<=0?"整颗骰子":option.maxSelectableFaces==1?"选 1 个面":"选 1 个或 2 个面，价格相同";
-                var note=UiKit.Text(list,"CustomNote"+id,reason==null?faces:"现在不能买："+reason,12,y+50,1070,36,20,UiKit.Muted);
-                note.textWrappingMode=TextWrappingModes.NoWrap;note.overflowMode=TextOverflowModes.Ellipsis;
-                UiKit.Button(list,"CustomBuy"+id,option.price+" 金币",1110,y+8,340,65,()=>BeginCustomFacePick14(id),reason==null,true);
-            }
-            if(options.Length==0)UiKit.Text(list,"NoCustom111","现在没有可以自选的改造。",15,30,1400,90,28,UiKit.Muted);
+            CustomPicker114();
         }
         // ---------------------------------------------------------------- the key ring and taking a locked die back (8)
         // View state only: which locked die is selected for 撤回, and whether the key ring's 使用 asked the player to point
@@ -102,7 +87,7 @@ namespace DiceCraft
         private string LockRuleText111()
         {
             SyncUnlock111();
-            return UnlockPhase111&&UnlockQuote111(null).available?"已锁定 · 点一颗骰子可以撤回":"已锁定 · 本手不可移回骰池";
+            return UnlockPhase111&&UnlockQuote111(null).available?"点一颗已锁定骰子来撤回":"已锁定（本手不能撤回）";
         }
         /// <summary>A click on a locked die. With a source in hand it selects the die (again: clears the selection) and
         /// the action row shows 撤回 or the reason; nothing is sent. Without one the click is not handled (the die's
@@ -212,7 +197,7 @@ namespace DiceCraft
             foreach(var e in receipt.effects)
             {
                 if(e.kind=="DieUnlocked")lines.Add("已撤回"+DieName11(e.dieId)+"（"+(e.sourceId=="C154"?NameOf("C154")+"，本手的免费次数已用":NameOf("I13"))+"）");
-                else if(e.kind=="ItemUsed"&&e.sourceId=="I13")lines.Add(e.newValue<=0?NameOf("I13")+"用完了，道具栏空出 1 格":NameOf("I13")+"还剩 "+e.newValue+" 次（"+e.oldValue+" → "+e.newValue+"）");
+                else if(e.kind=="ItemUsed"&&e.sourceId=="I13")lines.Add(e.newValue<=0?NameOf("I13")+"用完了，道具栏空出 1 格":NameOf("I13")+"还剩 "+e.newValue+" 次");
             }
             return string.Join(" · ",lines);
         }

@@ -108,7 +108,7 @@ namespace DiceCraft.Tests
                 string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
                 var originalPositions=app.canvas.GetComponentsInChildren<RectTransform>(false).Where(r=>r.name.StartsWith("Controller_")||r.name.StartsWith("Item_")||r.name.StartsWith("ItemEmpty")||r.name=="ItemsTitle").ToDictionary(r=>r.name,r=>r.anchoredPosition);
                 Click("Handbook");Click("ReviewGuide");yield return new WaitForSecondsRealtime(.25f);
-                Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text,Is.EqualTo("每手最多掷 "+app.Config.totalRollsPerHand+" 次。点“掷骰”开始。"));
+                Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text,Is.EqualTo("掷骰开始这一手，初始可掷 "+app.Config.totalRollsPerHand+" 次"));
                 GuideCheckLayout07("Roll");
                 var liveCards=app.Session.State.controllers.Select(item=>(RectTransform)Button("Controller_"+item.instanceId).transform).ToArray();
                 for(int i=0;i<liveCards.Length;i++)

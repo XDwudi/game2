@@ -19,14 +19,14 @@ namespace DiceCraft.Tests
         // p1.1.1 (W9a): C51 (a bonus card now) and U01 (two faces at one price) carry the p1.1.1 wording of tools/v111_config.py.
         private const string StaffShort24 = "加成从+1起，每家店首次卖出卡牌后+0.8。";
         // p1.1.3: the altar no longer destroys cards, so the note stops naming it (TEST_CHANGES T-UI-15).
-        private const string StaffRules24 = "同一家店再卖不再增加；卡牌自毁不算；被百变模仿复制时共用同一个数值。";
+        private const string StaffRules24 = "每家店只算第 1 次卖卡；卡牌自毁不算卖出；百变模仿与这张卡共用加成";
         private const string BlueShort24 = "提交的骰子里没有红骰时，得分×3。";
         private const string WaveShort24 = "本手提交时，提交的骰子全部按红色计算。";
-        private const string WaveRules24 = "锁定骰子后才能使用；之后继续投掷也不失效；只影响本次计分，骰面不变；每手只能用1次，且不能再用蓝色浪潮。";
+        private const string WaveRules24 = "先锁定骰子再用，之后重掷仍有效；只改本手计分颜色，骰面保留原色；每手限 1 次，红蓝浪潮只能选一种";
         private const string SlotShort24 = "道具栏位+1（最多5个）。";
-        private const string SlotRules24 = "开局2个；道具打折对价格有效，最低1金币。";
+        private const string SlotRules24 = "开局 2 格；道具打折有效，最低 1 金币";
         private const string SmoothShort24 = "这一面变光滑：它的对面更难掷出。";
-        private const string SmoothRules24 = "对面的机会×0.8，其余5面×1.04；标准骰对面约13.3%，其余约17.3%。一次可以改同一颗骰子的两个面，价格不变。";
+        private const string SmoothRules24 = "对面的机会 ×0.8，其余五面各 ×1.04；标准骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价";
 
         [UnityTest] public IEnumerator PLAY_V24_TX06_ShopOffersAndOwnedDetailsDisplayApprovedContent()
         {
@@ -55,10 +55,10 @@ namespace DiceCraft.Tests
                 yield return PageToOffer14(sample.id);
                 var row = FindActive<RectTransform>((card ? "Offer_" : "Product_") + sample.id);
                 CheckContent24(row, "Buy_" + sample.id + "/Price", sample.price.ToString());
-                if (card) CheckContent24(row, "ShortText11", sample.brief);
+                if (card) CheckContent24(row, "ShortText11", sample.id == "C51" ? "每家店首次卖卡 +0.8" : "提交里没有红骰");
                 yield return CheckOfferTip24(card ? row : row.Find("Inspect"), sample.name, sample.brief,
                     sample.rules, retired: sample.id == "C02" ? "非空提交没有有效红面时，整手得分×3。" : null,
-                    existingState: card ? "无附魔" : null);
+                    cardId: card ? sample.id : null);
                 if (sample.id == "U01")
                 {
                     yield return OpenBoundaryOffer(sample.id);
@@ -70,17 +70,26 @@ namespace DiceCraft.Tests
                 yield return Art073Settle(.2f);
                 var dialog = FindActive<RectTransform>("Dialog");
                 CheckContent24(dialog, "DialogTitle", sample.name);
-                CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBody", sample.brief + sample.rules);
+                CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBody", card ? sample.brief : sample.brief + sample.rules);
+                if (card && sample.rules.Length > 0)
+                    CheckContent24(dialog, "OfferDetail/Viewport/Content/Rules114Body", sample.rules.Replace("；",""));
                 var scroll = dialog.Find("OfferDetail").GetComponent<ScrollRect>();
                 scroll.verticalNormalizedPosition = 0;
                 Canvas.ForceUpdateCanvases();
-                CheckContent24(dialog, "OfferDetail/Viewport/Content/PriceBody", "价格：" + sample.price + " 金币（你有 200）");
+                if (card)
+                {
+                    string printed = RenderedContent24(dialog, "OfferDetail/Viewport/Content/PriceBody");
+                    Assert.That(printed, Does.Contain(PrintedContent24("价格 " + sample.price)));
+                    Assert.That(printed, Does.Contain(PrintedContent24("你有 200 金币")));
+                }
+                else CheckContent24(dialog, "OfferDetail/Viewport/Content/PriceBody", "价格：" + sample.price + " 金币（你有 200）");
                 Click("CloseDialog");
             }
             yield return LegacyVisibleClick07(Button("Controller_" + owned.instanceId));
             yield return Art073Settle(.2f);
             var held = FindActive<RectTransform>("Dialog");
-            CheckContent24(held, "ControllerDetail/Viewport/Content/SkillBody", StaffShort24 + StaffRules24);
+            CheckContent24(held, "ControllerDetail/Viewport/Content/SkillBody", StaffShort24);
+            CheckContent24(held, "ControllerDetail/Viewport/Content/Rules114Body", StaffRules24.Replace("；",""));
             Click("CloseDialog");
             var inventoryButton = Button("ShopItem_" + wave);
             yield return CheckOfferTip24(inventoryButton.transform, "红色浪潮", WaveShort24, WaveRules24, existingState: "出售获得 1 金币");
@@ -109,7 +118,7 @@ namespace DiceCraft.Tests
             string price = (app.Config.Hand("pair").baseUpgradePrice + 2 * app.Config.shop.upgradePricePerExistingLevel).ToString();
             const string preview = "Lv.2 → Lv.3 · ×3.5 → ×4.25";
             // p1.1.1 (W7a; RULES_DELTA 3.1): hands go up to level 12 (was 8); the value is read from the configuration.
-            string effect = "本局一直有效；每升 1 级倍率 +0.75，最高 " + app.Config.Hand("pair").maxLevel + " 级。";
+            string effect = "本局一直有效。每升 1 级，牌型倍率 +0.75。最高 " + app.Config.Hand("pair").maxLevel + " 级。";
             var row = FindActive<RectTransform>("Product_pair");
             CheckContent24(row, "Buy_pair/Price", price);
             yield return CheckOfferTip24(row.Find("Inspect"), "一对", preview, effect);
@@ -137,7 +146,7 @@ namespace DiceCraft.Tests
             CheckContent24(detail, "CandidateNotice", "拖动旋转查看六个面");
             var rules = detail.GetComponentsInChildren<TextMeshProUGUI>().Single(t => t.name == "CandidateRules");
             // p1.1.3 (RULES_DELTA 4): a full set of dice replaces one (TEST_CHANGES T-UI-11).
-            CheckContent24(rules.transform.parent, rules.name, "买下一颗新骰子；永久骰满8颗时换掉一颗。每家商店提供2颗候选；不增加提交栏格数。满了也能买：先选一颗要换掉的骰子，它不退金币。");
+            CheckContent24(rules.transform.parent, rules.name, "买下一颗新骰子；永久骰满8颗时换掉一颗。每店有 2 颗可选，提交栏格数照旧；满员时先选要替换的骰子；被换掉的骰子不退钱");
             CheckContent24(detail, "ConfirmPurchase/Label", "花 " + candidate.basePrice + " 金币购买");
             Click("CloseDialog");
 
@@ -164,7 +173,7 @@ namespace DiceCraft.Tests
             CheckContent24(detail, "CandidateNotice", "拖动旋转查看六个面");
             CheckContent24(detail, "ConfirmPurchase/Label", "免费领取");
             var giftRules = detail.GetComponentsInChildren<TextMeshProUGUI>().SingleOrDefault(t => t.name == "CandidateRules");
-            if (giftRules != null) Assert.That(giftRules.text, Does.Not.Contain("每家商店提供2颗候选"));
+            if (giftRules != null) Assert.That(giftRules.text, Does.Not.Contain("每店有 2 颗可选"));
         }
 
         [UnityTest] public IEnumerator PLAY_V24_TX07_LongShelfTooltipsShowEveryGlyphAndLeaveTheCardClickable()
@@ -189,6 +198,7 @@ namespace DiceCraft.Tests
                     var row = FindActive<RectTransform>(sample.row);
                     var anchor = sample.child.Length == 0 ? row : row.Find(sample.child);
                     yield return CheckOfferTip24(anchor, sample.name, sample.brief, sample.rules, existingState:sample.state,
+                        cardId: sample.child.Length == 0 ? card.id : null,
                         whileOpen:(tip, pointer) =>
                         {
                             var area=V06ScreenRect(tip);
@@ -218,7 +228,7 @@ namespace DiceCraft.Tests
         }
 
         private IEnumerator CheckOfferTip24(Transform anchor, string title, string brief, string rules,
-            string retired = null, string existingState = null, Action<RectTransform,PointerEventData> whileOpen = null)
+            string retired = null, string existingState = null, Action<RectTransform,PointerEventData> whileOpen = null, string cardId = null)
         {
             Assert.That(anchor, Is.Not.Null, title);
             Assert.That(anchor.GetComponent<Art07HoverTip>(), Is.Not.Null, title);
@@ -235,16 +245,30 @@ namespace DiceCraft.Tests
             yield return new WaitForSecondsRealtime(.45f);
             Canvas.ForceUpdateCanvases();
             var tip = FindActive<RectTransform>("ContentTooltip");
-            CheckContent24(tip, "Name", title);
-            // The two dedicated tip fields also carry enchantment, sale or availability state.
-            string state = RenderedContent24(tip, "State");
-            string copy = RenderedContent24(tip, "Description") + state;
-            string required = PrintedContent24(brief + rules);
-            Assert.That(copy, Does.Contain(required), title);
-            Assert.That(copy.IndexOf(PrintedContent24(brief), StringComparison.Ordinal),
-                Is.EqualTo(copy.LastIndexOf(PrintedContent24(brief), StringComparison.Ordinal)), title);
-            if (!string.IsNullOrEmpty(retired)) Assert.That(copy, Does.Not.Contain(PrintedContent24(retired)), title);
-            if (existingState != null) Assert.That(state, Does.Contain(PrintedContent24(existingState)), title);
+            if (cardId != null)
+            {
+                var copy = JsonUtility.FromJson<ContextCatalog114>(Resources.Load<TextAsset>("Data/CardText114").text)
+                    .cards.Single(c => c.id == cardId);
+                Assert.That(RenderedContent24(tip,"Name"), Does.StartWith(PrintedContent24(title + " · ")));
+                CheckContent24(tip,"Description",copy.effect);
+                for (int i=0;i<copy.tips.Length;i++) CheckContent24(tip,"Tip114_"+i,copy.tips[i]);
+                Assert.That(tip.Find("More") != null, Is.EqualTo(copy.more.Length > 0));
+                if (retired != null) Assert.That(string.Join("",tip.GetComponentsInChildren<TextMeshProUGUI>().Select(x => x.text)), Does.Not.Contain(retired));
+                Assert.That(tip.Find("Enchantment114"), Is.Null, "Unenchanted stock prints no enchantment badge");
+            }
+            else
+            {
+                CheckContent24(tip, "Name", title);
+                // The two dedicated tip fields also carry enchantment, sale or availability state.
+                string state = RenderedContent24(tip, "State");
+                string copy = RenderedContent24(tip, "Description") + state;
+                string required = PrintedContent24(brief + rules);
+                Assert.That(copy, Does.Contain(required), title);
+                Assert.That(copy.IndexOf(PrintedContent24(brief), StringComparison.Ordinal),
+                    Is.EqualTo(copy.LastIndexOf(PrintedContent24(brief), StringComparison.Ordinal)), title);
+                if (!string.IsNullOrEmpty(retired)) Assert.That(copy, Does.Not.Contain(PrintedContent24(retired)), title);
+                if (existingState != null) Assert.That(state, Does.Contain(PrintedContent24(existingState)), title);
+            }
             whileOpen?.Invoke(tip, pointer);
             ExecuteEvents.Execute(anchor.gameObject, pointer, ExecuteEvents.pointerExitHandler);
             yield return new WaitForSecondsRealtime(.10f);

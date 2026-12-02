@@ -14,7 +14,7 @@ namespace DiceCraft
         {
             if(IsBusy)return;
             var p=Art07Modal("骰子样式",208,96,1504,888,"style-legend16");
-            UiKit.Text(p,"LegendHint","拖动任意一颗骰子可以旋转查看。纹理与黄金按面生效，玻璃与临时按整颗骰子生效。",24,84,1456,48,20,LabelOn11(p,UiKit.Muted));
+            UiKit.Text(p,"LegendHint","拖动骰子可以旋转 · 光滑、粗糙、黄金：单面 · 玻璃、临时：整颗",24,84,1456,48,20,LabelOn11(p,UiKit.Muted));
             string[] notes=
             {
                 "没有附加属性。",ShortText11("U01"),ShortText11("U02"),ShortText11("U06"),
@@ -23,7 +23,7 @@ namespace DiceCraft
             for(int i=0;i<8;i++)
             {
                 var die=DiceFactory.CreateStandard(Config,i+1);die.dieId="STYLE"+i;
-                if(i==5 && ThemeId11==GameTheme.DefaultId)
+                if(i==5)
                 {
                     // Front F01 shows gold and glaze together. At rest a neighbouring glazed glass face
                     // and a plain glass face remain visible. Gold and texture are per-face, glass per die.
@@ -35,8 +35,8 @@ namespace DiceCraft
                 }
                 else
                 {
-                    if(i==1||i==5)foreach(var f in die.faces)f.texture="smooth";
-                    if(i==3||i==5)foreach(var f in die.faces)f.isGold=true;
+                    if(i==1)foreach(var f in die.faces)f.texture="smooth";
+                    if(i==3)foreach(var f in die.faces)f.isGold=true;
                 }
                 if(i==2)foreach(var f in die.faces)f.texture="rough";
                 if(i==4||i==5)die.isGlass=true;

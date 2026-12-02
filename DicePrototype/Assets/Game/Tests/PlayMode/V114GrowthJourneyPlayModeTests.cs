@@ -174,7 +174,7 @@ namespace DiceCraft.Tests
         {
             yield return LoadBoundaryFixture(checkpoint);
             ResumeBoundaryFixture();
-            app.ApplyTheme11(GameTheme.DefaultId);
+            app.ApplyTheme11(ReviewTheme114);
             if (checkpoint.phase == "Selecting") FinalOptions07("Instant", true);
             if (HasActive("SkipResultReveal")) Click("SkipResultReveal");
             yield return W11Settle();
@@ -194,6 +194,65 @@ namespace DiceCraft.Tests
             Assert.That(card.definitionId, Is.EqualTo("C56"));
             Assert.That(card.state.growth, Is.EqualTo(delta));
             Assert.That(ControllerRules.GrowthValue(app.Config, card.definitionId, card.state), Is.EqualTo(100 + delta));
+        }
+
+        // Use the same legal instance IDs and the same two counters on all three pages.
+        // The C56 journey below additionally earns its increment with a submitted hand.
+        [UnityTest]
+        public IEnumerator PLAY_V114_CARD03_All16CountersAgreeOnTableShopHoverAndResult()
+        {
+            var ids = "C51 C54 C55 C56 C57 C58 C59 C60 C61 C62 C100 C125 C129 C132 C134 C141".Split(' ');
+            Assert.That(ids, Is.EquivalentTo(app.Config.controllers.Where(c => ControllerRules.HasGrowthCounter(c.id)).Select(c => c.id)));
+            var start = C56Journey114.CommonStart(app.Config);
+            var path = C56Journey114.Branch(app.Config, start, false);
+            var bases = new[]{path.table, path.shop, path.terminal};
+            int serial = bases.Max(s => s.nextItemSerial);
+            for (int offset = 0; offset < ids.Length; offset += 4)
+            foreach (bool advanced in new[]{false, true})
+            foreach (var snapshot in bases)
+            {
+                var state = snapshot.Clone();
+                state.nextItemSerial = serial;
+                var expected = new Dictionary<string,string>();
+                foreach (string id in ids.Skip(offset).Take(4))
+                {
+                    var item = id == "C56" ? state.controllers.Single(c => c.definitionId == id) : BoundaryController(state, id);
+                    var p = app.Config.Controller(id).parameters;
+                    long increment = id == "C141" ? 1 : id == "C100" ? ControllerRules.AltarGrowthStep(app.Config,"C02") : p.growthEvent;
+                    Assert.That(increment, Is.Positive, id);
+                    item.state.growth = advanced ? increment : 0;
+                    if (id != "C56") state.controllers.Add(item);
+                    long value = id == "C141" ? p.initialAdditive100 - item.state.growth * p.decayPerClear100 :
+                        p.growthStart + item.state.growth;
+                    string amount = ControllerRules.IsGrowthBase(id) ? "基础分 +" + value :
+                        ControllerRules.IsGrowthMultiplier(id) ? "得分 " + PlayerNumberFormat.Times(value, 100) :
+                        "加成 +" + PlayerNumberFormat.Ratio(value, 100);
+                    expected.Add(item.instanceId,amount);
+                }
+                yield return LoadBoundaryFixture(state);
+                ResumeBoundaryFixture();
+                if (HasActive("SkipResultReveal")) Click("SkipResultReveal");
+                yield return W11Settle();
+                if (state.phase == "RunFailed")
+                {
+                    var reveal = FindActive<RectTransform>("RunResult").GetComponentInParent<Art07ScreenReveal>();
+                    while (reveal != null && reveal.IsPlaying) yield return null;
+                }
+                foreach (var entry in expected)
+                {
+                    var card = Button("Controller_" + entry.Key);
+                    string amount = entry.Value.Substring(entry.Value.IndexOf(' ') + 1);
+                    VisibleGrowthText114(card.transform, "State", state.phase == "HandReady" ? entry.Value : amount);
+                    if (state.phase != "Shop") continue;
+                    var hover = card.GetComponent<Art07HoverTip>();
+                    hover.show();
+                    var sheet = FindActive<RectTransform>("ContentTooltip");
+                    var motion = sheet.GetComponent<Art07PanelMotion>();
+                    while (motion != null && motion.IsPlaying) yield return null;
+                    VisibleGrowthText114(sheet, "State", entry.Value);
+                    hover.hide();
+                }
+            }
         }
 
         [Serializable] private sealed class GrowthFrame114
@@ -269,7 +328,7 @@ namespace DiceCraft.Tests
                 testHash=meta.testHash, runtimeMvid=meta.runtimeMvid, testsMvid=meta.testsMvid, width=meta.width, height=meta.height,
                 cardTextHash=ExtraFileHash07(Path.Combine(Application.dataPath,"Resources/Data/CardText114.json"))
             };
-            var folder = Path.Combine(Path.GetFullPath(target), tour.width+"x"+tour.height, tour.utc);
+            var folder = Path.Combine(ReviewFolder114(Path.GetFullPath(target)), tour.width+"x"+tour.height, tour.utc);
             Directory.CreateDirectory(folder);
             bool clean = GameApp.CleanCapture11;
             GameApp.CleanCapture11 = true;

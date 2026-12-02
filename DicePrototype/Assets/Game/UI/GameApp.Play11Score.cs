@@ -249,7 +249,7 @@ namespace DiceCraft
             string text;Color color=UiKit.TextColor;float size=Body11(21);
             if(b==null)
             {
-                text=ViewState.hand.hasRolled?"锁定骰子后显示预计牌型":"";color=UiKit.Muted;size=Body11(18);
+                text=ViewState.hand.hasRolled?"锁定后显示预计牌型":"";color=UiKit.Muted;size=Body11(18);
             }
             else
             {

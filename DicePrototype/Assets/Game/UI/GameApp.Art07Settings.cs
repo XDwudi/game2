@@ -59,7 +59,7 @@ namespace DiceCraft
                     if(!key.wasPressedThisFrame)continue;
                     if(key.keyCode==Key.Escape){rebindingAction07=null;settingsNotice07="已取消改键。";ShowSettings07();return true;}
                     if(!BindingAllowed07(key.keyCode)){settingsNotice07="请换一个键（Esc、数字键和 Shift/Ctrl/Alt 不能用）。";ShowSettings07();return true;}
-                    if(bindings07.Any(b=>b.Key!=rebindingAction07&&b.Value==key.keyCode)){settingsNotice07="该按键已用于另一动作，请选择其他按键。";ShowSettings07();return true;}
+                    if(bindings07.Any(b=>b.Key!=rebindingAction07&&b.Value==key.keyCode)){settingsNotice07="这个键已有用途，请换一个";ShowSettings07();return true;}
                     bindings07[rebindingAction07]=key.keyCode;PlayerPrefs.SetString("art07.key."+rebindingAction07,key.keyCode.ToString());
                     rebindingAction07=null;settingsNotice07="快捷键已保存。";ShowSettings07();return true;
                 }
@@ -84,7 +84,7 @@ namespace DiceCraft
         {
             displayPanel=false;debugPanel=false;controllerOrderPanel=false;rebindingAction07=null;
             var p=Art07Modal("暂停",640,220,640,640,"pause16");
-            UiKit.Text(p,"Info","进度已自动保存。\n种子 "+ViewState.seed,24,96,592,124,26,LabelOn11(p,UiKit.Muted));
+            UiKit.Text(p,"Info","进度已保存\n种子 "+ViewState.seed,24,96,592,124,26,LabelOn11(p,UiKit.Muted));
             Primary16(p,"Resume","返回对局",24,244,592,72,CloseModal);
             UiKit.Button(p,"Settings","设置",24,332,592,72,ShowSettings07);
             UiKit.Button(p,"MainMenu",Session?.HasPendingSave==true?"处理保存问题":"保存并返回主菜单",24,420,592,72,()=>{if(Session?.HasPendingSave==true)SaveFailure();else ReturnMenu();});
@@ -118,7 +118,7 @@ namespace DiceCraft
                 Volume07(list,"SFX","音效",sfxVolume07,stride*2,v=>{sfxVolume07=v;PlayerPrefs.SetFloat("art07.sfx",v);ApplyAudioPreferences07();});
                 Volume07(list,"UI","界面声音",uiVolume07,stride*3,v=>{uiVolume07=v;PlayerPrefs.SetFloat("art07.ui",v);ApplyAudioPreferences07();});
                 UiKit.Button(list,"Audition","短试听",824,stride*4+8,360,64,()=>PlaySound("lock"));
-                UiKit.Text(list,"AudioHelp","选中滑块后可用左右方向键微调。",12,stride*4+94,1172,96,24,panelMuted);
+                UiKit.Text(list,"AudioHelp","选中滑块后，按 ← → 微调",12,stride*4+94,1172,96,24,panelMuted);
             }
             else if(settingsTab07==1)
             {
@@ -130,7 +130,7 @@ namespace DiceCraft
                 SettingsChoice07(list,"Grain","背景颗粒",grain07?"开":"关",124+row*2,()=>{grain07=!grain07;PlayerPrefs.SetInt("art07.grain",grain07?1:0);ApplyArtPreferences07();ShowSettings07();});
                 SettingsChoice07(list,"Scanlines","桌布扫描线",scanlines07?"开":"关",124+row*3,()=>{scanlines07=!scanlines07;PlayerPrefs.SetInt("art07.scanlines",scanlines07?1:0);ApplyArtPreferences07();ShowSettings07();});
                 float hintTop=124+row*4+16;
-                var help=UiKit.Text(list,"QualityHint","画质只影响画面效果，不影响玩法。\n低画质或开启减少动态时没有扫描线。",12,hintTop,1172,160,24,panelMuted);
+                var help=UiKit.Text(list,"QualityHint","低画质或开启减少动态时，桌布扫描线关闭",12,hintTop,1172,160,24,panelMuted);
                 float height=Mathf.Ceil(help.GetPreferredValues(help.text,1172,Mathf.Infinity).y)+8;
                 help.rectTransform.sizeDelta=new Vector2(1172,height);
                 list.sizeDelta=new Vector2(list.sizeDelta.x,Mathf.Max(616,hintTop+height+16));
@@ -150,7 +150,7 @@ namespace DiceCraft
                     UiKit.Button(list,"Bind"+action,rebindingAction07==action?"等待按键…":Art07BindingLabel(action),460,y,724,64,()=>{rebindingAction07=action;settingsNotice07="按 Esc 取消改键。";ShowSettings07();});y+=76;
                 }
                 UiKit.Text(list,"ReservedKeys","Esc 关闭窗口；数字键 1–0 用来选骰子，不能改。",12,y,1172,84,22,panelMuted);y+=104;
-                UiKit.Button(list,"ResetKeys","恢复默认快捷键",460,y,724,64,()=>{for(int i=0;i<BindingActions07.Length;i++)PlayerPrefs.DeleteKey("art07.key."+BindingActions07[i]);bindings07.Clear();EnsureBindings07();settingsNotice07="已恢复默认快捷键。";ShowSettings07();});y+=96;
+                UiKit.Button(list,"ResetKeys","恢复默认快捷键",460,y,724,64,()=>{for(int i=0;i<BindingActions07.Length;i++)PlayerPrefs.DeleteKey("art07.key."+BindingActions07[i]);bindings07.Clear();EnsureBindings07();settingsNotice07="已恢复默认快捷键";ShowSettings07();});y+=96;
                 // v1.1 (text proposal 5 #2): players never see the debug password row; Ctrl+Shift+D reveals it.
                 if(DebugAccessVisible11){DrawDebugAccess07(list,y);y+=260;}
                 list.sizeDelta=new Vector2(list.sizeDelta.x,y);

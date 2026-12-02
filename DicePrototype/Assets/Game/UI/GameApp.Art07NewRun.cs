@@ -63,7 +63,7 @@ namespace DiceCraft
             });
             var icon=UiKit.Box(random.transform,"RandomIcon",20,18,32,32,UiKit.Ink).GetComponent<UnityEngine.UI.Image>();
             icon.sprite=UiKit.Template("ui_icon_refresh");icon.raycastTarget=false;
-            UiKit.Text(p,"SeedHelp16","同一个种子会掷出同样的骰子和商店",744,244,544,40,20,LabelOn11(p.Find("PaperRight") as RectTransform,PaperMuted071));
+            UiKit.Text(p,"SeedHelp16","用同一种子并做相同选择，可重玩同一局",744,244,544,40,20,LabelOn11(p.Find("PaperRight") as RectTransform,PaperMuted071));
             var details=UiKit.Scroll(p,"NewRunDetails",744,292,544,244,244);
             FillNewRunDetails07(details,"");
             Primary16(p,"StartNew",ViewState==null?"开始":"放弃当前进度并开始",744,552,544,64,()=>
@@ -92,7 +92,7 @@ namespace DiceCraft
             AddNewRunText07(content,"SeedError",error,ref y,width,UiKit.Danger);
             string rules=$"共 {Config.stages.Length} 关（{(Config.stages.Length+2)/3} 章）。进度会自动保存。";
             string summary=ViewState==null?rules:
-                $"当前存档（第 {ViewState.stage.stageIndex+1} 关 · {PlayerNumberFormat.Gold(ViewState.gold)} 金币）会被覆盖。\n关闭此窗口则保留原进度。";
+                $"开始会覆盖第 {ViewState.stage.stageIndex+1} 关的存档（{PlayerNumberFormat.Gold(ViewState.gold)} 金币）。关闭可保留";
             AddNewRunText07(content,"Overwrite",summary,ref y,width,UiKit.Ink);
             if(ViewState!=null)AddNewRunText07(content,"RulesSummary",rules,ref y,width,UiKit.Ink);
             content.sizeDelta=new Vector2(content.sizeDelta.x,Mathf.Max(244,y));

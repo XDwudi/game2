@@ -33,7 +33,7 @@ namespace DiceCraft.Tests
 
             app.ShowCommittedPresentationDetails07();yield return null;
             var rows=app.canvas.GetComponentsInChildren<TextMeshProUGUI>(true).Where(row=>row.gameObject.activeInHierarchy&&row.name.StartsWith("Event",StringComparison.Ordinal)).ToArray();
-            Assert.That(rows.Any(row=>row.text.Contains("昙花一现：加成耗尽，已消失")),Is.True); // p1.1.1 (W7a): C141 is a bonus card
+            Assert.That(rows.Any(row=>row.text.Contains("昙花一现加成耗尽，已消失")),Is.True); // p1.1.1 (W7a): C141 is a bonus card
             Assert.That(rows.Any(row=>row.text.Contains("滥竽充数：获得 "+grantedName)),Is.True);
             Assert.That(rows.Any(row=>row.text.Contains("无心插柳：")&&!row.text.Contains("状态已更新")),Is.True);
             foreach(var upgrade in result.receipt.effects.Where(x=>x.kind=="DieUpgraded"))

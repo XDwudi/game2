@@ -80,7 +80,7 @@ namespace DiceCraft
                 var income=ViewState.processedReceipts.Where(q=>q.actionSequence>boundary&&q.actionSequence<=receipt.actionSequence&&
                     q.submission?.snapshot?.stageId==r.stageId&&q.submission.snapshot.runId==ViewState.runId)
                     .SelectMany(q=>q.effects).Where(e=>e.kind=="SubmissionIncome").Aggregate(System.Numerics.BigInteger.Zero,(sum,e)=>sum+e.newValue);
-                if(income>0)Line("SubmissionIncome","本关提交时已得 +"+PlayerNumberFormat.Integer(income)+" 金币（已算在上面的金币里）");
+                if(income>0)Line("SubmissionIncome","提交收入 +"+PlayerNumberFormat.Integer(income)+" 金币（已到账）");
                 var funds=receipt.effects.Where(e=>e.kind=="FundAccrued").Select(e=>
                 {
                     var card=ViewState.controllers.FirstOrDefault(c=>c.instanceId==e.detail);
@@ -89,7 +89,7 @@ namespace DiceCraft
                 }).ToArray();
                 if(funds.Length>0)Line("FundGrowth",string.Join("\n",funds));
                 int expired=receipt.effects.Count(e=>e.kind=="TemporaryDieExpired");
-                if(expired>0)Line("TemporaryCleanup","本关的 "+expired+" 颗临时骰已移除");
+                if(expired>0)Line("TemporaryCleanup",expired+" 颗临时骰已离场");
                 var other=receipt.effects.Where(e=>StageEndSources15.Contains(e.sourceId)&&e.kind!="FaceCultivated").ToArray(); // p1.1.1 (W7a): the cultivation counts follow as one line per card
                 if(other.Length>0)
                 {
