@@ -286,9 +286,12 @@ namespace DiceCraft.Tests
             finally { GUIUtility.systemCopyBuffer=original; }
         }
 
-        private RunState ShopBoundaryFixture()
+        private RunState ShopBoundaryFixture() => ShopBoundaryFixtureWithStream114(null);
+
+        private RunState ShopBoundaryFixtureWithStream114(uint? shopStream)
         {
             var fixture = NewBoundaryFixture("shop-boundary-fixture");
+            if(shopStream.HasValue)fixture.shopRngState=shopStream.Value;
             foreach (var die in fixture.dice) foreach (var face in die.faces) { face.permanentPip = 4; face.baseColor = "red"; }
             var session = new GameSession(app.Config, new MemorySaveStore(), fixture);
             CoreShopStep(session, CommandKind.StartStage); CoreShopStep(session, CommandKind.Roll);

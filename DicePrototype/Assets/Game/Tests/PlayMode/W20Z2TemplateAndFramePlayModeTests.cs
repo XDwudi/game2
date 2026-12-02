@@ -50,6 +50,9 @@ namespace DiceCraft.Tests
             var report=new List<string>();var failures=new List<string>();
             var compact=Enum.Parse(typeof(GameApp.CardSize13),"Compact");
             var c21=app.Config.Controller("C21");int rarity=c21.rarity=="rare"?2:c21.rarity=="uncommon"?1:0;
+            var captureRoot=Path.Combine(W20Z2Output("w20z2-01"),DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ",CultureInfo.InvariantCulture));
+            Directory.CreateDirectory(captureRoot);
+            TestContext.WriteLine("Real C21 compact card captures: "+captureRoot);
             string expected=c21.faceText;
             Assert.That(expected,Is.EqualTo("一直生效"));
             Assert.That(c21.faceValue,Is.EqualTo("提交栏 +1"));
@@ -90,6 +93,50 @@ namespace DiceCraft.Tests
                         Assert.That(reused,Is.SameAs(tall),theme+": the mini card is drawn on the pooled object of the text card.");
                         Assert.That(reused.transform.Find("State").GetComponent<TextMeshProUGUI>().text,Is.EqualTo(c21.faceValue),theme);
                         var reusedText=ShortText20Z2(reused);
+                        Canvas.ForceUpdateCanvases();
+                        yield return new WaitForEndOfFrame();
+                        var frame=ScreenCapture.CaptureScreenshotAsTexture();
+                        try { File.WriteAllBytes(Path.Combine(captureRoot,theme+".png"),frame.EncodeToPNG()); }
+                        finally { UObj.Destroy(frame); }
+                        foreach(var sample in new[]{fresh,reused})
+                        {
+                            var body=ShortText20Z2(sample);
+                            var sheet=W11bInnerRect((Image)sample.targetGraphic,false);
+                            var badge=V06ScreenRect((RectTransform)sample.transform.Find("ValueBadge13"));
+                            var state=sample.transform.Find("State").GetComponent<TextMeshProUGUI>();
+                            var title=sample.transform.Find("Name").GetComponent<TextMeshProUGUI>();
+                            state.ForceMeshUpdate();title.ForceMeshUpdate();
+                            var fixedInk=W11bGlyphRects(state).Concat(W11bGlyphRects(title)).ToArray();
+                            string context=theme+"/"+sample.name;
+                            if(body==null||!body.gameObject.activeInHierarchy)
+                            {
+                                report.Add(context+" hidden; writable face "+sheet+"; value chip "+badge);
+                                continue;
+                            }
+                            body.ForceMeshUpdate();
+                            var glyphs=W11bGlyphRects(body);
+                            report.Add(context+" writable face "+sheet+"; value chip "+badge+"; body glyphs "+string.Join(" ",glyphs));
+                            if(glyphs.Count!=expected.Length||glyphs.Any(g=>!Art073Inside(g,sheet,.01f)||badge.yMin-g.yMax<.99f*V06ScreenRect((RectTransform)sample.transform).height/117f||
+                                fixedInk.Any(other=>other.Overlaps(g))))
+                                failures.Add(context+": each printed C21 glyph must fit in the card below the chip, clear of name and value");
+                        }
+                        var bodies=new[]{freshText,reusedText}.Where(t=>t!=null&&t.gameObject.activeInHierarchy).ToArray();
+                        if(bodies.Length>0)
+                        {
+                            var sample=new ResolutionFrame114{page="compact-c21-"+theme,width=Screen.width,height=Screen.height};
+                            yield return IsolateText114(bodies,probe,sample);
+                            File.WriteAllText(Path.Combine(captureRoot,theme+".json"),JsonUtility.ToJson(sample,true));
+                            foreach(var body in bodies)
+                            {
+                                var evidence=sample.textAttribution.Single(e=>e.entityId==body.GetEntityId().ToString());
+                                var measured=sample.glyphs.SingleOrDefault(g=>g.path==evidence.path);
+                                if(evidence.truncated||evidence.changedWhileRestored!=0||measured==null||
+                                    measured.visibleGlyphs!=expected.Length||measured.inkHeight<13)
+                                    failures.Add(theme+"/"+body.transform.parent.name+": physical print "+
+                                        (measured==null?"absent":measured.visibleGlyphs+" glyphs, shortest line "+measured.inkHeight+" px"));
+                            }
+                            failures.AddRange(sample.issues);
+                        }
                         report.Add(theme+": C21 mini card 100 % fresh: "+freshLine+"; the tall text card on the pooled object: "+tallLine+"; then the mini card on that object: "+line(reusedText));
                         if(freshText==null||!freshText.gameObject.activeSelf)failures.Add(theme+": a fresh 100 % mini card does not show C21's short text (the check needs it to)");
                         if(reusedText==null||!reusedText.gameObject.activeSelf){failures.Add(theme+": the mini card drawn where the text card was hides C21's short text");continue;}

@@ -133,17 +133,55 @@ namespace DiceCraft
             label.fontStyle = FontStyles.Bold;
             CenterCardLine114(label, area.y, area.height);
             var surface = chip.GetComponent<Image>();
+            if (!GlyphBox11(label, out var ink) || surface.sprite == null) return width;
+            var borders = surface.sprite.border;
             var frame = FrameInsets11(surface);
-            // An asymmetric painted lip shifts the writable paper above the geometric centre.
-            if (!Mathf.Approximately(frame.y, frame.w))
+            float ppu = surface.pixelsPerUnit * surface.pixelsPerUnitMultiplier;
+            Vector4 SlicedInsets()
             {
-                var sprite = surface.sprite;
-                float borders = sprite.border.y + sprite.border.w;
-                float ppu = surface.pixelsPerUnit * surface.pixelsPerUnitMultiplier;
-                float slice = Mathf.Min(1, chip.rect.height * ppu / Mathf.Max(1, borders));
-                float top = -chip.anchoredPosition.y;
-                CenterLabelInk24(label, top + frame.w * slice, top + chip.rect.height - frame.y * slice);
+                float sx = Mathf.Min(1, chip.rect.width * ppu / Mathf.Max(1, borders.x + borders.z));
+                float sy = Mathf.Min(1, chip.rect.height * ppu / Mathf.Max(1, borders.y + borders.w));
+                return new Vector4(frame.x * sx, frame.y * sy, frame.z * sx, frame.w * sy);
             }
+            var inset = SlicedInsets();
+            float pad = UiKit.ReadableSize114(0, .75f);
+            var start = label.rectTransform.anchoredPosition;
+            float localX = start.x - x, localY = -start.y + chip.anchoredPosition.y;
+            if (localX + ink.xMin >= inset.x + pad && localX + ink.xMax <= width - inset.z - pad &&
+                localY + ink.yMin >= inset.w + pad && localY + ink.yMax <= chip.rect.height - inset.y - pad)
+                return width;
+            var needed = ink.size + Vector2.one * (2 * pad);
+            float oldHeight = chip.rect.height;
+            if (width - inset.x - inset.z < needed.x || oldHeight - inset.y - inset.w < needed.y)
+            {
+                // Take the unused paper inside this row before thinning its decorative lip.
+                width = Mathf.Min(area.width, Mathf.Max(width, needed.x + frame.x + frame.z));
+                float height = Mathf.Min(area.height, Mathf.Max(oldHeight, needed.y + frame.w + frame.y));
+                x = alignLeft ? area.x : area.center.x - width * .5f;
+                chip.anchoredPosition = new Vector2(x, -(area.center.y - height * .5f));
+                chip.sizeDelta = new Vector2(width, height);
+                float ratioX = (frame.x + frame.z) / Mathf.Max(2 * pad, width - needed.x);
+                float ratioY = (frame.y + frame.w) / Mathf.Max(2 * pad, height - needed.y);
+                float factor = Mathf.Max(1, ratioX, ratioY);
+                surface.pixelsPerUnitMultiplier *= factor;
+                ppu *= factor;
+                frame /= factor;
+                inset = SlicedInsets();
+                var rect = label.rectTransform;
+                rect.sizeDelta = new Vector2(width - 4, rect.sizeDelta.y);
+                if (!GlyphBox11(label, out ink)) return width;
+            }
+            // Centre the actual glyphs inside the visible paper, including brushes with an asymmetric rim.
+            float paperLeft = x + inset.x, paperRight = x + width - inset.z;
+            float paperTop = -chip.anchoredPosition.y + inset.w;
+            float paperBottom = -chip.anchoredPosition.y + chip.rect.height - inset.y;
+            if (ink.width > paperRight - paperLeft - 2 * pad)
+            {
+                label.characterHorizontalScale *= Mathf.Max(1, paperRight - paperLeft - 2 * pad) / ink.width;
+                if (!GlyphBox11(label, out ink)) return width;
+            }
+            float cx = (paperLeft + paperRight) * .5f, cy = (paperTop + paperBottom) * .5f;
+            label.rectTransform.anchoredPosition = new Vector2(cx - ink.center.x, ink.center.y - cy);
             return width;
         }
 
@@ -156,10 +194,12 @@ namespace DiceCraft
             RarityGem13(t, rarity, tint, content.center.x, inner.y + 2, 20);
             y = Mathf.Max(y, inner.y + 13);
             bool hasOrdinal = size == CardSize13.Table && card.ordinal > 0;
-            float left = hasOrdinal ? UiKit.ReadableSize114(24, 24) + 2 : 0, right = Enchanted13(card) ? 32 : 0;
+            float left = hasOrdinal ? OrdinalSize114(card.ordinal, 24) + 2 : 0, right = Enchanted13(card) ? 32 : 0;
             if (hasOrdinal) OrdinalDisc13(t, card.ordinal, x, y + 1, left - 2);
             if (right > 0) CardEnchant13(t, card, x + w - 30, y + 1, 28);
             var name = FitLine13(t, "Name", title, x + left, y, w - left - right, 22, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, role: TextRole.CardName);
+            if (hasOrdinal && right > 0)
+                FitEnchantedTableTitle114(t, name, content, x, w);
             CenterCardLine114(name, y, 30);
             y += 30;
 
@@ -223,6 +263,30 @@ namespace DiceCraft
             if (priceH > 0) PriceButton13(t, card, x, content.yMax - 3 - priceH, w, priceH);
         }
 
+        private static void FitEnchantedTableTitle114(Transform card, TextMeshProUGUI name, Rect paper, float x, float width)
+        {
+            var titleBox = name.rectTransform;
+            float gap = UiKit.ReadableSize114(2, 2);
+            if (!GlyphBox11(name, out var ink) || ink.xMin >= gap && ink.xMax <= titleBox.rect.width - gap) return;
+
+            // Keep all three elements on the title row. Give the ornaments the outermost
+            // writable paper, retaining the clear gap between their frames and the name.
+            float extraLeft = x - paper.xMin;
+            float extraRight = paper.xMax - (x + width);
+            var ordinal = (RectTransform)card.Find("OrdinalDisc11");
+            var enchant = (RectTransform)card.Find("EnchantFrame");
+            ordinal.anchoredPosition += Vector2.left * extraLeft;
+            var number = (RectTransform)card.Find("Ordinal");
+            number.anchoredPosition += Vector2.left * extraLeft;
+            enchant.anchoredPosition += Vector2.right * extraRight;
+            titleBox.anchoredPosition += Vector2.left * extraLeft;
+            titleBox.sizeDelta += Vector2.right * (extraLeft + extraRight);
+            name.alignment = TextAlignmentOptions.CenterGeoAligned;
+            float available = titleBox.rect.width - 2 * gap;
+            if (ink.width > available)
+                name.characterHorizontalScale = available / ink.width;
+        }
+
         private void DrawCompact114(Transform t, CardFace13 card, Rect inner, string rarity, Color tint, string title, CardCopy114 copy)
         {
             var frame = (Image)t.GetComponent<Button>().targetGraphic;
@@ -232,8 +296,9 @@ namespace DiceCraft
             CardArt13(t, card, picture.x + 1, picture.y + 1, Mathf.Min(picture.width, picture.height) - 2, true);
             RarityGem13(t, rarity, tint, artBox.center.x, artBox.yMax, 16);
             float x = artBox.xMax + 7, w = inner.xMax - x - 3, y = inner.y + 2;
-            float ordinal = card.ordinal > 0 ? 22 : 0, enchant = Enchanted13(card) ? 28 : 0;
-            if (ordinal > 0) OrdinalDisc13(t, card.ordinal, x, y + 3, 20);
+            float disc = card.ordinal > 0 ? OrdinalSize114(card.ordinal, 20) : 0;
+            float ordinal = disc > 0 ? disc + 2 : 0, enchant = Enchanted13(card) ? 28 : 0;
+            if (disc > 0) OrdinalDisc13(t, card.ordinal, x, y + 3, disc);
             if (enchant > 0) CardEnchant13(t, card, x + w - 24, y + 2, 22);
             var name = FitLine13(t, "Name", title, x + ordinal, y, w - ordinal - enchant, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft, true);
             CenterCardLine114(name, y, 30);
@@ -245,14 +310,51 @@ namespace DiceCraft
                 DrawBadge114(t, lines[i], new Rect(x, y, w, row), card.valueWarning, i);
                 y += row;
             }
+            var chip=(RectTransform)t.Find(lines.Length==1 ? "ValueBadge13" : "ValueBadge13"+(lines.Length-1));
+            y = -chip.anchoredPosition.y + chip.rect.height + 1;
             float h = inner.yMax - y;
             if (h < 20) return;
-            var body = UiKit.Text(t, "ShortText11", copy.faceText, x, y, w, h, 19.5f, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
+            var body = UiKit.Text(t, "ShortText11", copy.faceText, x, y, w, h, UiKit.ReadableSize114(19.5f, 16), LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
             body.enableAutoSizing = false;
             body.textWrappingMode = TextWrappingModes.Normal;
             body.text = WrapLines21(body, copy.faceText, w, 2) ?? copy.faceText;
-            body.ForceMeshUpdate();
-            if (body.isTextOverflowing || body.isTextTruncated || body.GetPreferredValues(body.text, w, 0).y > h)
+            float preferred = body.GetPreferredValues(body.text, w, 0).y;
+            if (preferred > h)
+            {
+                // Keep the font's ascender/descender space. Only the printed glyphs need
+                // to fit between the value chip and the painted bottom edge of the card.
+                body.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Ceil(preferred) + 1);
+                // Use existing clear paper between the title and a single chip when the
+                // whole sentence can fit. Move the complete chip, including its lettering.
+                if (lines.Length == 1 && GlyphBox11(body, out var sentence) && sentence.height > h &&
+                    body.textInfo.lineCount <= 2 && sentence.xMin >= -.01f && sentence.xMax <= w + .01f &&
+                    GlyphBox11(name, out var titleInk))
+                {
+                    float above = -name.rectTransform.anchoredPosition.y + titleInk.yMax;
+                    if (ordinal > 0)
+                    {
+                        var ordinalGraphic = (RectTransform)t.Find("OrdinalDisc11");
+                        above = Mathf.Max(above, -ordinalGraphic.anchoredPosition.y + ordinalGraphic.rect.height);
+                    }
+                    if (enchant > 0)
+                    {
+                        var mark = (RectTransform)t.Find("EnchantFrame");
+                        above = Mathf.Max(above, -mark.anchoredPosition.y + mark.rect.height);
+                    }
+                    float lift = sentence.height - h + .1f;
+                    if (lift <= -chip.anchoredPosition.y - above - 1)
+                    {
+                        chip.anchoredPosition += Vector2.up * lift;
+                        ((RectTransform)t.Find("State")).anchoredPosition += Vector2.up * lift;
+                        y = -chip.anchoredPosition.y + chip.rect.height + 1;
+                    }
+                }
+                CenterLabelInk24(body, y, inner.yMax);
+            }
+            bool hasInk = GlyphBox11(body, out var ink);
+            float top = -body.rectTransform.anchoredPosition.y;
+            if (!hasInk || body.isTextOverflowing || body.isTextTruncated || body.textInfo.lineCount > 2 ||
+                ink.xMin < -.01f || ink.xMax > w + .01f || top + ink.yMin < y - .01f || top + ink.yMax > inner.yMax + .01f)
                 body.gameObject.SetActive(false);
         }
 
@@ -321,16 +423,32 @@ namespace DiceCraft
             string shortValue = TileValue114(dynamicValue);
             bool strip = !string.IsNullOrEmpty(shortValue);
             float blockWidth = strip ? Mathf.Min(w, Mathf.Max(block, PreferredWidth11(shortValue, 19.5f) + 4)) : block;
-            var area = new Rect(x + (w - blockWidth) * .5f, top, blockWidth, block);
+            float disc = card.ordinal > 0 ? OrdinalSize114(card.ordinal, 20) : 0;
+            float lead = disc > 20 ? disc + 2 : 0;
+            float oldWidth = blockWidth;
+            blockWidth = Mathf.Min(blockWidth, w - lead);
+            var area = new Rect(x + lead + (w - lead - blockWidth) * .5f, top, blockWidth, block);
             var picture = RarityRing13(t, "RarityFrame13", area, tint);
             float art = Mathf.Min(picture.width - 2, picture.height - (strip ? 22 : 2));
             CardArt13(t, card, picture.center.x - art * .5f, picture.y + 1, art, true);
-            RarityGem13(t, rarity, tint, area.center.x, area.y + 5, 14);
-            if (card.ordinal > 0) OrdinalDisc13(t, card.ordinal, x, top, 20);
-            if (Enchanted13(card)) CardEnchant13(t, card, x + w - 20, top, 20);
+            float gemX = area.center.x, enchantY = top;
+            if (lead > 0 && Enchanted13(card))
+            {
+                gemX = Mathf.Max(x + lead + 7, Mathf.Min(gemX, x + w - 29));
+                if (gemX + 7 > x + w - 22) enchantY = top + 14;
+            }
+            RarityGem13(t, rarity, tint, gemX, area.y + 5, 14);
+            if (disc > 0) OrdinalDisc13(t, card.ordinal, x, top, disc);
+            if (Enchanted13(card)) CardEnchant13(t, card, x + w - 20, enchantY, 20);
             if (!strip) return;
             float stripWidth = area.width;
             float stripX = area.x, stripY = area.yMax - 22;
+            // Extend the value strip to its original width when it clears the marker below.
+            if (lead > 0 && stripY >= top + disc + 2)
+            {
+                stripWidth = oldWidth;
+                stripX = x + (w - stripWidth) * .5f;
+            }
             var numberInk = TileInk114(BadgeTint114(dynamicValue, card.valueWarning), out var bandInk);
             UiKit.Box(t, "TileValue114", stripX, stripY, stripWidth, 22, bandInk);
             var label = NoWrap11(UiKit.Text(t, "State", shortValue, stripX, stripY, stripWidth, 22, 19.5f, numberInk, TextAlignmentOptions.Center));

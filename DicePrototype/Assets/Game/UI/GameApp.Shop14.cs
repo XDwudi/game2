@@ -589,7 +589,14 @@ namespace DiceCraft
             cap.ForceMeshUpdate();x+=cap.textBounds.size.x+14;
             var order=FitLine13(panel,"OwnedControllersTitle",doomed.Count>0?"红框的卡会被祭坛摧毁，拖动可避开":"拖动调整顺序",x,captionY,Mathf.Max(40,itemsX-x-16),captionSize,
                 doomed.Count>0?CueOn11(panel,UiKit.Danger):LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
-            float tileY=4+l.captionH+2;int shown=cards.Count>10?9:cards.Count;
+            var itemsTitle=FitLine13(panel,"OwnedItemsTitle","道具 "+ViewState.inventory.Count+(ViewState.debugWorkspace&&!CleanCapture11?"":"/"+ViewState.consumableSlots),itemsX,captionY,5*BuildItemSize14+24,captionSize,LabelOn11(panel,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,false);
+            var captions=new[]{head,cap,order};
+            KeepRowInsideFrame14(panel,captions,itemsTitle);
+            float tileY=4+l.captionH+2;
+            foreach(var caption in captions.Append(itemsTitle))
+                if(GlyphBox11(caption,out var ink))
+                    tileY=Mathf.Max(tileY,Mathf.Ceil(-caption.rectTransform.anchoredPosition.y+ink.yMax+2));
+            int shown=cards.Count>10?9:cards.Count;
             // V1.1 (W22i, W20Z2 finding): the row keeps 2 units inside the panel's drawn frame (BuildTileRow14).
             var row=BuildTileRow14(panel,l.build.height,tileY,l.tileH);float tileX=row.x,tileH=row.y;
             // One name size along the row (E3): the longest name decides.
@@ -612,12 +619,7 @@ namespace DiceCraft
             }
             if(cards.Count>10)ShopButton14(panel,"AllControllers14","全部 "+cards.Count+" 张",tileX+9*(BuildTileWidth14+4),tileY+(tileH-60)*.5f,BuildTileWidth14,60,ShowControllerOrder,!IsBusy,null,18);
             if(cards.Count==0)FitLine13(panel,"NoOwned",LootPage15?"领到的卡牌放在这里":"买下的卡牌放在这里",ShopPad14+8,tileY+(l.tileH-Line11(20))*.5f,Mathf.Max(40,itemsX-ShopPad14-24),20,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
-            // Items: 道具 1/3 over up to five cells.
-            var itemsTitle=FitLine13(panel,"OwnedItemsTitle","道具 "+ViewState.inventory.Count+(ViewState.debugWorkspace&&!CleanCapture11?"":"/"+ViewState.consumableSlots),itemsX,captionY,5*BuildItemSize14+24,captionSize,LabelOn11(panel,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,false);
-            // V1.1 (W20Z2): the caption row was placed at fixed offsets (4 units from the top, ShopPad14 from the left), inside
-            // the default frame but on a thicker one (deco's gold frame, comic's ink line): it keeps 2 units inside the drawn frame.
-            KeepRowInsideFrame14(panel,new[]{head,cap,order},itemsTitle);
-            int itemSlots=Math.Min(5,Math.Max(ViewState.consumableSlots,ViewState.inventory.Count));float itemY=tileY+(l.tileH-BuildItemSize14)*.5f;
+            int itemSlots=Math.Min(5,Math.Max(ViewState.consumableSlots,ViewState.inventory.Count));float itemY=tileY+(tileH-BuildItemSize14)*.5f;
             for(int i=0;i<itemSlots;i++)
             {
                 float ix=itemsX+i*(BuildItemSize14+6);

@@ -240,14 +240,24 @@ namespace DiceCraft
             var image=card.Find("EnchantFrame/Badge")?.GetComponent<Image>();if(image!=null)image.color=face.disabled?DimFace13:Color.white;
         }
         private static bool Enchanted13(CardFace13 card)=>!string.IsNullOrEmpty(card.enchantment)&&card.enchantment!="none";
+        private static float OrdinalSize114(int ordinal, float designSize)
+        {
+            float unitPerPixel = UiKit.ReadableSize114(1, 1);
+            if (unitPerPixel <= 1) return designSize;
+            // At 19 physical em the 720p digits have up to 16 rows of ink. The six round
+            // sprites have at least 55 solid texels across their 64-texel diameter.
+            float inkWidth = ordinal < 10 ? 10 : 19;
+            float nativeDiameter = Mathf.Ceil((new Vector2(inkWidth, 16).magnitude + 1.5f) * 64 / 55);
+            return Mathf.Max(designSize, nativeDiameter * unitPerPixel);
+        }
+
         private void OrdinalDisc13(Transform parent,int ordinal,float x,float y,float size)
         {
             if(ordinal<=0)return;
             var disc=UiKit.Box(parent,"OrdinalDisc11",x,y,size,size,UiKit.Ink).GetComponent<Image>();disc.sprite=UiKit.Template("ui_pip_dot");disc.raycastTarget=false;
-            var number=NoWrap11(UiKit.Text(parent,"Ordinal",ordinal.ToString(),x,y,size,size,UiKit.ReadableSize114(14, 19),LabelOn11(disc),TextAlignmentOptions.Center));
+            var number=NoWrap11(UiKit.Text(parent,"Ordinal",ordinal.ToString(),x,y,size,size,UiKit.ReadableSize114(14, 19),LabelOn11(disc),TextAlignmentOptions.MidlineGeoAligned));
             float digits=number.GetPreferredValues(number.text,0,0).x;
             if(digits>size)number.characterHorizontalScale=(size-1)/digits;
-            CenterCardLine114(number,y,size);
         }
 
         /// <summary>
@@ -308,7 +318,7 @@ namespace DiceCraft
             if(!goods)RarityGem13(t,rarity,tint,w*.5f,gemY,gem);
             float top=goods?content.y:Mathf.Max(content.y,gemY+gem*.5f+2);
             // Table: the ordinal disc in the top-left corner (CARD_TEMPLATE §2).
-            float disc=size==CardSize13.Table&&card.ordinal>0?UiKit.ReadableSize114(22,24):0;
+            float disc=size==CardSize13.Table&&card.ordinal>0?OrdinalSize114(card.ordinal,UiKit.ReadableSize114(22,24)):0;
             if(disc>0)OrdinalDisc13(t,card.ordinal,content.x,content.y,disc);
             float badge=h>200?32:28;bool enchanted=Enchanted13(card);
             // Price button (Shop) at the foot: reserved first.
@@ -415,14 +425,28 @@ namespace DiceCraft
             float stackedHeight=Line11(UiKit.ReadableSize114(15))+Line11(UiKit.ReadableSize114(20))+2*Line11(bodySize)+4;
             bool sideCategory=canMoveCategory&&(retryBesideIcon||stackedHeight>content.height);
             float priceW=priced?Mathf.Max(card.priceWidth,100):0;
-            if(sideCategory)priceW=Mathf.Min(priceW,Mathf.Max(100,Mathf.Ceil(PriceRowWidth13(card,UiKit.ReadableSize114(20)))+20));
+            bool dieOffer=priced&&!tall&&card.category=="new_die"&&!string.IsNullOrEmpty(card.categoryText);
+            if(sideCategory||dieOffer)
+            {
+                float singleRow=Mathf.Max(100,Mathf.Ceil(PriceRowWidth13(card,UiKit.ReadableSize114(20)))+20);
+                priceW=dieOffer?singleRow:Mathf.Min(priceW,singleRow);
+            }
             float priceH=priced?PriceButtonHeight13(card,priceW):0;
+            bool categoryAbovePrice=false;
+            float priceY=content.y+Mathf.Max(0,(content.height-priceH)*.5f);
             float limit=content.xMax-(priced?priceW+8:0);
             // The icon block: a framed square (CARD_TEMPLATE §2) with the rarity gem across its foot, so the shape cue of the
             // rarity stays on a compact card too.
             float block=tall?Mathf.Min(84,content.width*.34f):Mathf.Min(content.height-8,76),gem=tall?22:18;
             var blockArea=new Rect(content.x,content.y+(tall?6:Mathf.Max(0,(content.height-block-gem*.5f)*.5f)),block,block);
             string categoryText=goods?GoodsCategory13(card.category)+(string.IsNullOrEmpty(card.categoryText)?"":" · "+card.categoryText):"";
+            if(dieOffer)
+            {
+                float fullLine=Mathf.Ceil(Mathf.Max(PreferredWidth11(categoryText,UiKit.ReadableSize114(15,16)),
+                    PreferredWidth11(title,UiKit.ReadableSize114(20,16))))+6;
+                block=Mathf.Clamp(limit-content.x-10-fullLine,Mathf.Min(block,60),block);
+                blockArea=new Rect(content.x,content.center.y-block*.5f,block,block);
+            }
             float categoryW=sideCategory?Mathf.Max(block,PreferredWidth11(categoryText,UiKit.ReadableSize114(15))+4):0;
             if(sideCategory)
             {
@@ -463,11 +487,22 @@ namespace DiceCraft
             float right=limit-(enchanted&&ty<content.y+badge+2?badge+4:0),tw=Mathf.Max(20,right-tx);
             if(goods&&pass==0)
             {
-                var label=FitLine13(t,"Category13",categoryText,sideCategory?content.x:tx,ty,sideCategory?categoryW:tw,15,LabelOn11(face,PaperMuted071),TextAlignmentOptions.MidlineLeft,false,priced?19.5f:0);
-                if(!sideCategory)ty+=label.rectTransform.rect.height;
+                float lineWidth=sideCategory?categoryW:tw;
+                categoryAbovePrice=dieOffer&&PreferredWidth11(categoryText,UiKit.ReadableSize114(15,16))+4>lineWidth;
+                if(categoryAbovePrice)lineWidth=content.xMax-tx;
+                var label=FitLine13(t,"Category13",categoryText,sideCategory?content.x:tx,ty,lineWidth,15,LabelOn11(face,PaperMuted071),TextAlignmentOptions.MidlineLeft,false,priced?19.5f:0);
+                if(categoryAbovePrice)
+                {
+                    // Top and lower bands lie inside the actual paper. A 24-point category has a
+                    // 38-unit line box at 720p, but its painted glyphs only require the upper band.
+                    priceY=inner.yMax-priceH-1;
+                    CenterLabelInk24(label,inner.y+1,priceY-2);
+                    ty=priceY;
+                }
+                else if(!sideCategory)ty+=label.rectTransform.rect.height;
             }
             else if(goods){var drawn=t.Find("Category13");if(drawn!=null)drawn.gameObject.SetActive(false);}
-            float disc=card.ordinal>0?UiKit.ReadableSize114(20,24):0,nameX=tx+(disc>0?disc+6:0);
+            float disc=card.ordinal>0?OrdinalSize114(card.ordinal,UiKit.ReadableSize114(20,24)):0,nameX=tx+(disc>0?disc+6:0);
             var nameLabel=FitLine13(t,"Name",title,nameX,ty,Mathf.Max(20,right-nameX),20,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.MidlineLeft,true,priced?22:0);
             if(!FitsLine13(nameLabel)&&right<limit)
             {
@@ -482,6 +517,22 @@ namespace DiceCraft
                 nameLabel.textWrappingMode=TextWrappingModes.Normal;nameLabel.fontSize=UiKit.ReadableSize114(19.5f);
                 nameLabel.text=BalancedLines11(nameLabel,title,width);nameLabel.ForceMeshUpdate();
                 nameLabel.rectTransform.sizeDelta=new Vector2(width,Mathf.Ceil(nameLabel.GetPreferredValues(nameLabel.text,width,0).y)+2);
+            }
+            if(categoryAbovePrice)
+                CenterLabelInk24(nameLabel,priceY+1,inner.yMax-1);
+            else if(priced&&!tall&&card.category=="new_die"&&nameLabel.textInfo.lineCount>1)
+            {
+                // A two-line die name and its category share the left column, clear of
+                // the price button. Centre their actual ink together within this skin's paper.
+                var categoryLabel=t.Find("Category13").GetComponent<TextMeshProUGUI>();
+                if(GlyphBox11(categoryLabel,out var categoryInk)&&GlyphBox11(nameLabel,out var nameInk))
+                {
+                    const float gap=3;
+                    float top=inner.center.y-(categoryInk.height+gap+nameInk.height)*.5f;
+                    CenterLabelInk24(categoryLabel,top,top+categoryInk.height);
+                    top+=categoryInk.height+gap;
+                    CenterLabelInk24(nameLabel,top,top+nameInk.height);
+                }
             }
             float nameH=nameLabel.rectTransform.rect.height;
             if(disc>0)OrdinalDisc13(t,card.ordinal,tx,ty+(nameH-disc)*.5f,disc);
@@ -571,7 +622,7 @@ namespace DiceCraft
             break;
             }
             // W14 E2: the price button, centred on the content's height (CARD_TEMPLATE §5: the price is the button).
-            if(priced)PriceButton13(t,card,content.xMax-priceW,content.y+Mathf.Max(0,(content.height-priceH)*.5f),priceW,priceH);
+            if(priced)PriceButton13(t,card,content.xMax-priceW,priceY,priceW,priceH);
         }
 
         /// <summary>
@@ -588,7 +639,7 @@ namespace DiceCraft
             // drawn again last, over nothing.
             float nameH=FitLine13(t,"Name",title,content.x,content.y,content.width,20,ink,TextAlignmentOptions.Center,true,card.namePx).rectTransform.rect.height;
             // The ordinal disc keeps the top-left corner clear of the picture: the block starts right of it.
-            float disc=UiKit.ReadableSize114(20,24);float lead=card.ordinal>0?disc+2:0;
+            float disc=OrdinalSize114(card.ordinal,UiKit.ReadableSize114(20,24));float lead=card.ordinal>0?disc+2:0;
             float block=Mathf.Max(24,Mathf.Min(content.width-lead,content.height-nameH-2));
             var blockArea=new Rect(lead>0?content.x+lead:content.x+(content.width-block)*.5f,content.y,block,block);
             var picture=RarityRing13(t,"RarityFrame13",blockArea,tint);

@@ -440,8 +440,9 @@ namespace DiceCraft
             bool confirmShown=step=="S3";
             string swap=step=="S3"&&!pick.whole?"换一面":step=="S2"&&pick.adding?"只改一面":step=="S2"||step=="S3"&&pick.whole?"换一颗":null;
             long confirmCost=FacePickPrice14(offer);bool gift=!string.IsNullOrEmpty(offer.groupId);string confirmWord=gift?"确认领取":offer.contentId=="O04"?"确认删除":newDie?"确认替换":"确认购买";
-            float wordW=ShopLabelWidth14(confirmWord,20),priceW=26+4+ShopLabelWidth14(confirmCost.ToString(CultureInfo.InvariantCulture),22);
-            float swapW=swap==null?0:ShopLabelWidth14(swap,20),cancelLabelW=ShopLabelWidth14("取消",20);
+            float actionSize=ShopActionFont14();
+            float wordW=ShopLabelWidth14(confirmWord,actionSize),priceW=26+4+ShopLabelWidth14(confirmCost.ToString(CultureInfo.InvariantCulture),22);
+            float swapW=swap==null?0:ShopLabelWidth14(swap,actionSize),cancelLabelW=ShopLabelWidth14("取消",actionSize);
             float RowWidth(float p,float g)=>(confirmShown?p+wordW+(gift?0:10+priceW)+p+g:0)+(swap!=null?swapW+2*p+g:0)+cancelLabelW+2*p+8;
             float pad=16,gapB=10;if(RowWidth(pad,gapB)>l.dice.width-2*ShopPad14){pad=12;gapB=6;}
             if(confirmShown)
@@ -464,7 +465,7 @@ namespace DiceCraft
             float cancelW=cancelLabelW+2*pad+8;ShopButton14(panel,"CancelFacePick14","取消",bx-cancelW,by,cancelW,60,CancelFacePick14,true);
             if(addFace!=null)
             {
-                float addW=Mathf.Min(w,ShopLabelWidth14(addFace,20)+32);
+                float addW=Mathf.Min(w,ShopLabelWidth14(addFace,actionSize)+32);
                 ShopButton14(panel,"AddFace14",addFace,x,addY,addW,60,FacePickAddFace14,!IsBusy);
             }
         }

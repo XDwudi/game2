@@ -351,6 +351,10 @@ namespace DiceCraft.Tests
                     if(!visible.Any(t=>t.name=="Ordinal"&&t.transform.parent==tile))
                         failures.Add(name+" missing equipped-card sequence number on "+tile.name);
             }
+            var ordinals=visible.Where(t=>t.name=="Ordinal"&&t.transform.parent.parent?.name=="Build14").ToArray();
+            var native=new ResolutionFrame114 {page="loot-ordinal",width=Screen.width,height=Screen.height};
+            if(ordinals.Length>0) yield return IsolateText114(ordinals,main,native);
+            failures.AddRange(native.issues.Select(s=>name+" "+s));
             foreach(var t in visible)
             {
                 var glyphs=W13GlyphCheck(t,name,graphics,failures);
@@ -358,13 +362,32 @@ namespace DiceCraft.Tests
                 var tile=t.transform.parent;
                 if(t.name=="Ordinal"&&tile.parent!=null&&tile.parent.name=="Build14")
                 {
-                    // CARD_TEMPLATE E3: the sequence number lives in a 20-unit disc. Value badges remain body text.
+                    // The nominal tile marker is exactly 20 units at native scale or larger.
                     var disc=tile.Find("OrdinalDisc11") as RectTransform;
                     int at=app.Session.State.controllers.FindIndex(c=>"Controller_"+c.instanceId==tile.name);
                     if(at<0||t.text!=(at+1).ToString()||disc==null||!disc.gameObject.activeInHierarchy
-                        ||disc.rect.size!=new Vector2(20,20)||glyphs.Any(g=>!Art073Inside(g,V06ScreenRect(disc))))
+                        ||glyphs.Any(g=>!Art073Inside(g,V06ScreenRect(disc))))
                         failures.Add(name+" invalid equipped-card sequence marker "+W11bPath(t.transform));
-                    minimum=12;
+                    if(disc!=null)
+                    {
+                        var box=V06ScreenRect(disc);
+                        bool small=box.width/disc.rect.width<.9999f;
+                        if(disc.rect.width!=disc.rect.height || (small?disc.rect.width<20:disc.rect.width!=20))
+                            failures.Add(name+" wrong ordinal diameter "+disc.rect.size);
+                        var sample=native.textAttribution.Single(g=>g.entityId==t.GetEntityId().ToString());
+                        if(sample.truncated||sample.changedWhileRestored!=0||sample.characters.Count!=t.text.Length||
+                           sample.characters.Any(g=>g.inkHeight<13||!box.Contains(new Vector2(g.ink.xMin+.5f,g.ink.yMin+.5f))||
+                                                                  !box.Contains(new Vector2(g.ink.xMax-.5f,g.ink.yMax-.5f))))
+                            failures.Add(name+" clipped, unstable or sub-13px ordinal "+W11bPath(t.transform));
+                        var gem=tile.Find("RarityGem13") as RectTransform;
+                        var title=tile.Find("Name")?.GetComponent<TextMeshProUGUI>();
+                        if(gem!=null&&Art073Overlap(box,V06ScreenRect(gem),.5f)||
+                           title!=null&&W11bGlyphRects(title).Any(g=>Art073Overlap(box,g,.5f)))
+                            failures.Add(name+" ordinal overlaps its rarity or title "+W11bPath(t.transform));
+                        report.Add(name+" "+W11bPath(t.transform)+" physical diameter "+box.width+" digit ink heights "+
+                                   string.Join(",",sample.characters.Select(g=>g.inkHeight)));
+                    }
+                    minimum=UiKit.ReadableSize114(14,19);
                 }
                 if(t.fontSize<minimum-.01f)failures.Add(name+" "+W11bPath(t.transform)+" text size "+t.fontSize+" below "+minimum);
                 if(t.name=="LootEnterNote15")

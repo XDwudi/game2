@@ -383,13 +383,26 @@ namespace DiceCraft
             }
             // Four lines, each as tall as its line at the current text size, so 150 % still fits the card (AX-03).
             float lineSize=UiKit.ReadableSize114(Body11(20),17),goalSize=42,ty=14+headerH+1;
-            NoWrap11(UiKit.Text(card,"StageGoalLabel11","目标分数",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,PaperMuted071)));ty+=Line11(lineSize);
+            var targetLabel=NoWrap11(UiKit.Text(card,"StageGoalLabel11","目标分数",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,PaperMuted071)));ty+=Line11(lineSize);
             var goal=NoWrap11(UiKit.Text(card,"StageGoal11",CompactScore(s.stage.target),14,ty,inner,Line11(goalSize),goalSize,LabelOn11(card,PressureActive11?UiKit.Pressure:UiKit.Ink)));
             goal.fontStyle=FontStyles.Bold;UiKit.Role(goal,TextRole.BigNumber);UiKit.FitNumberInk21(goal);ty+=Line11(goalSize);
             int reward=s.stage.reward>0?s.stage.reward:StageRisk11?Config.stages[s.stage.stageIndex].riskReward:Config.stages[s.stage.stageIndex].normalReward;
-            NoWrap11(UiKit.Text(card,"StageReward11","过关奖励 +"+reward+" 金币",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,UiKit.Ink)));ty+=Line11(lineSize);
+            var rewardLabel=NoWrap11(UiKit.Text(card,"StageReward11","过关奖励 +"+reward+" 金币",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,UiKit.Ink)));ty+=Line11(lineSize);
             string note=kind=="pressure"?(StageRisk11?"目标 ×1.5，过关金币 +5":"普通挑战，目标不变"):"提交栏 "+s.stage.capacity+" 格 · 每手掷 "+Session.InitialRolls+" 次";
-            NoWrap11(UiKit.Text(card,"StageNote11",note,14,ty,inner,Line11(UiKit.ReadableSize114(19.5f)),UiKit.ReadableSize114(19.5f),LabelOn11(card,PaperMuted071)));
+            var noteLabel=NoWrap11(UiKit.Text(card,"StageNote11",note,14,ty,inner,Line11(UiKit.ReadableSize114(19.5f)),UiKit.ReadableSize114(19.5f),LabelOn11(card,PaperMuted071)));
+            // At small windows the readable type grows. Move only the lines whose ink reaches the
+            // drawn card/ring or the line below, retaining the normal spacing wherever it still fits.
+            float inkBottom=StageCardInside11(card,PressureActive11,w,h,FrameInsets11,RingInsets13).yMax-2;
+            foreach(var label in new[]{noteLabel,rewardLabel,goal,targetLabel})
+            {
+                if(!GlyphBox11(label,out var ink))continue;
+                var pos=label.rectTransform.anchoredPosition;
+                float overlap=-pos.y+ink.yMax-inkBottom;
+                if(overlap<=0)break;
+                pos.y+=overlap;
+                label.rectTransform.anchoredPosition=pos;
+                inkBottom=-pos.y+ink.yMin-2;
+            }
             HitArea073(card,"StageCardOpen11",0,0,w-8,h-10,()=>{if(!IsBusy)ShowCycle10();});
         }
         private static float StageInnerWidth11(float width)=>width-36;

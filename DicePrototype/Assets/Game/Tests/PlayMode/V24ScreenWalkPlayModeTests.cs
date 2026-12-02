@@ -322,10 +322,19 @@ namespace DiceCraft.Tests
                     yield return Page("save-failure",Overlay20X);
                 }
                 Click("RetrySave");app.SkipVisual();yield return WaitForIdle();
-                byte[] valid=File.ReadAllBytes(app.SaveLocation);
-                File.WriteAllBytes(app.SaveLocation+".backup",valid);File.WriteAllText(app.SaveLocation,"{damaged fixture");
-                yield return LoadBootstrap();Assert.That(HasActive("CloseLoadIssue07"),Is.True);
-                yield return Page("load-recovery",Overlay20X);Click("CloseLoadIssue07");
+                string normalSlot=app.SaveLocation;
+                byte[] valid=File.ReadAllBytes(normalSlot);
+                File.WriteAllBytes(normalSlot+".backup",valid);File.WriteAllText(normalSlot,"{damaged fixture");
+                try
+                {
+                    yield return LoadBootstrap();Assert.That(HasActive("CloseLoadIssue07"),Is.True);
+                    yield return Page("load-recovery",Overlay20X);Click("CloseLoadIssue07");
+                }
+                finally
+                {
+                    // The following shop pages repeatedly reload Bootstrap with the same ordinary slot.
+                    File.WriteAllBytes(normalSlot,valid);
+                }
                 yield return ShopAndStages24(Page);
                 yield return Guides24(Page);
                 yield return Rewards24(Page);
@@ -572,7 +581,7 @@ namespace DiceCraft.Tests
 
         // W11b's legacy pass excludes the entire modal layer. These samples use the supplied foreground
         // (including the modal itself), the same real glyph geometry and a second frame with only its ink hidden.
-        private IEnumerator Frame24(string scope,string path,Transform[] roots,List<string> report,List<string> failures,Button primary=null)
+        private IEnumerator Frame24(string scope,string path,Transform[] roots,List<string> report,List<string> failures,Button primary=null,string hiddenPath=null)
         {
             Canvas.ForceUpdateCanvases();
             var order=app.canvas.GetComponentsInChildren<Graphic>(false);
@@ -619,6 +628,10 @@ namespace DiceCraft.Tests
             if(primary!=null&&!measured.Keys.Any(t=>t.GetComponentInParent<Button>()==primary))
                 failures.Add(scope+" primary has no visible label");
             yield return new WaitForEndOfFrame();
+            if(scope.EndsWith(" facepick-s3",StringComparison.Ordinal)&&app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false).Any(t=>
+                (t.transform.parent.name=="Toast"||t.transform.parent.name=="ToastSecond")&&t.color.a*t.canvasRenderer.GetInheritedAlpha()>.05f&&
+                t.text.Contains("存档文件损坏")))
+                failures.Add(scope+" | the ordinary face picker still shows the damaged-slot fixture's notice");
             var arrow=primary!=null ? primary.transform.Find("Arrow")?.GetComponent<Image>() : null;
             bool arrowWasEnabled=arrow!=null&&arrow.enabled;
             if(primary!=null && primary.name=="StartStage" && (arrow==null || !arrow.isActiveAndEnabled || arrow.sprite==null))
@@ -636,7 +649,7 @@ namespace DiceCraft.Tests
                     arrow.enabled=true;
                 }
                 foreach(var label in measured.Keys)label.enabled=false;
-                yield return new WaitForEndOfFrame();var blank=Screen20Xb();
+                yield return new WaitForEndOfFrame();var blank=hiddenPath==null?Screen20Xb():GrabTextPixels114(hiddenPath);
                 foreach(var pair in measured)
                 {
                     var label=pair.Key;var control=label.GetComponentInParent<Selectable>();
@@ -644,8 +657,15 @@ namespace DiceCraft.Tests
                     bool primaryText=primary!=null&&control==primary;
                     float bestStroke=1;int opaqueStrokes=0,opaqueMisses=0;
                     var boundary=bounds[label];string id=scope+" "+W20XPath(label.transform,app.canvas.transform);
+                    var disc=label.name=="Ordinal"?label.transform.parent.Find("OrdinalDisc11")?.GetComponent<Image>():null;
+                    Rect discRect=disc==null?default:V06ScreenRect(disc.rectTransform);
+                    bool smallDisc=disc!=null&&discRect.width/disc.rectTransform.rect.width<.9999f;
+                    int spriteW=0,spriteH=0;
+                    var mask=smallDisc?W11bSpritePixels(disc.sprite,out spriteW,out spriteH):null;
                     foreach(var sample in pair.Value)
                     {
+                        int inkMin=shot.height,inkMax=-1;
+                        bool offDisc=false;
                         var b=sample.box;
                         float strongest=0;bool outsideOwn=false,outsideFrame=false;
                         // The sample below is the pixel centre (x+.5,y+.5). Include centres inside the
@@ -655,6 +675,16 @@ namespace DiceCraft.Tests
                         {
                             var on=drawn[y*shot.width+x];var off=blank[y*shot.width+x];
                             int change=Math.Abs(on.r-off.r)+Math.Abs(on.g-off.g)+Math.Abs(on.b-off.b);
+                            if(disc!=null && Difference114(on,off)>=22)
+                            {
+                                inkMin=Math.Min(inkMin,y);inkMax=Math.Max(inkMax,y);
+                                if(smallDisc)
+                                {
+                                    int u=Mathf.FloorToInt((x+.5f-discRect.xMin)*spriteW/discRect.width);
+                                    int v=Mathf.FloorToInt((y+.5f-discRect.yMin)*spriteH/discRect.height);
+                                    if(mask==null||u<0||v<0||u>=spriteW||v>=spriteH||mask[v*spriteW+u].a<128)offDisc=true;
+                                }
+                            }
                             strongest=Mathf.Max(strongest,change);
                             if(change<3)continue;
                             if(primaryText)
@@ -676,6 +706,12 @@ namespace DiceCraft.Tests
                                 if(!onPaper)outsideFrame=true;
                                 foreach(var ring in boundary.rings)if(!ring.Contains(point))outsideFrame=true;
                             }
+                        }
+                        if(disc!=null)
+                        {
+                            int height=inkMax<inkMin?0:inkMax-inkMin+1;
+                            report.Add(id+" '"+sample.character+"' ordinal ink "+height+"px in "+discRect.width+"px disc");
+                            if(height<13||offDisc)failures.Add(id+" '"+sample.character+"' ordinal ink "+height+"px, outside painted disc="+offDisc);
                         }
                         if(outsideOwn)failures.Add(id+" '"+sample.character+"' has painted pixels outside its label");
                         if(outsideFrame)failures.Add(id+" '"+sample.character+"' has painted pixels outside "+boundary.surface);

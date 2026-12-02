@@ -355,6 +355,147 @@ namespace DiceCraft.Tests
                     Assert.That(System.Text.RegularExpressions.Regex.IsMatch(t.text,@"\b[DF]0\d\d?\b"),Is.False,scope+": "+t.name+" shows an id: "+t.text);
         }
 
+        // SH07 uses the actual generated shelf, quoted price and button raycast. Only the shop RNG
+        // differs for the two matching titles; the normal fixture still comes from the ordinary stream.
+        [UnityTest] public IEnumerator PLAY_V114_SH07_SixThemesKeepTheFullNewDieSubtitleAndBuyAtTheQuotedPrice()
+        {
+            var ordinary=ShopBoundaryFixture();
+            var matching=ShopBoundaryFixtureWithStream114(7043u);
+            var failures=new List<string>();
+            string head=IdentityHead20X(), savedTheme=app.ThemeId11;
+            bool clean=GameApp.CleanCapture11;
+            bool hadPreview=PlayerPrefs.HasKey(ThemeRegistry.PreviewKey);
+            int preview=PlayerPrefs.GetInt(ThemeRegistry.PreviewKey);
+            string output=Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","artifacts","cache","v114","sh07",
+                head.Substring(0,8)+"-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmssfff",CultureInfo.InvariantCulture),
+                Screen.width+"x"+Screen.height));
+            Directory.CreateDirectory(output);
+            TestContext.WriteLine("SH07 source "+head+" ; per-glyph JSON and PNG "+output);
+            try
+            {
+                PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);
+                GameApp.CleanCapture11=true;
+                foreach(string theme in ScreenThemes24)
+                for(int variant=0;variant<2;variant++)
+                {
+                    bool tied=variant==1;
+                    yield return W14Load(tied?matching:ordinary);
+                    app.ApplyTheme11(theme);
+                    yield return Art073Settle(.25f);
+                    Assert.That(app.ThemeId11,Is.EqualTo(theme));
+                    var before=app.Session.State;
+                    var offers=before.shop.offers.Where(o=>o.category=="new_die"&&string.IsNullOrEmpty(o.groupId)).ToArray();
+                    Assert.That(offers.Length,Is.EqualTo(2));
+                    var names=GameApp.DieTitles14(offers.Select(o=>o.die).ToArray(),app.Config.generation);
+                    string[] subtitles=tied?new[]{"红 4 4 1 · 蓝 5 3 1","红 5 3 1 · 蓝 4 4 1"}:new[]{"点数和 26","点数和 22"};
+                    CollectionAssert.AreEqual(subtitles,names.Select(n=>n.subtitle).ToArray(),"Production shop stream");
+                    if(tied)CollectionAssert.AreEqual(new[]{"红蓝各半 · 和 18 · 红 9","红蓝各半 · 和 18 · 红 9"},names.Select(n=>n.title).ToArray());
+                    var labels=new List<TextMeshProUGUI>();
+                    for(int i=0;i<offers.Length;i++)
+                    {
+                        var o=offers[i];
+                        var row=FindActive<RectTransform>("Product_"+o.offerId);
+                        long quote=app.Session.GetOfferNetPrice(o);
+                        Assert.That(o.basePrice,Is.EqualTo(app.Session.QuoteNewDie(o.die)));
+                        void Label(string path,string expected,float floor,bool mayWrap=false)
+                        {
+                            var t=row.Find(path).GetComponent<TextMeshProUGUI>();
+                            if(mayWrap)
+                            {
+                                // BalancedLines11 can exchange the separator for a line break.
+                                string Words(string s)=>s.Replace(" · ","").Replace("\n","").Replace(" ","");
+                                Assert.That(Words(t.text),Is.EqualTo(Words(expected)));
+                            }
+                            else Assert.That(t.text,Is.EqualTo(expected));
+                            Assert.That(t.fontSize,Is.GreaterThanOrEqualTo(floor-.001f),t.name);
+                            labels.Add(t);
+                        }
+                        Label("Category13","新骰子 · "+subtitles[i],UiKit.ReadableSize114(15));
+                        Label("Name",names[i].title,UiKit.ReadableSize114(19.5f),true);
+                        Label("Buy_"+o.offerId+"/Price",quote.ToString(CultureInfo.InvariantCulture),UiKit.ReadableSize114(22,19));
+                        Label("Buy_"+o.offerId+"/PriceWord13","购买",UiKit.ReadableSize114(19.5f));
+                    }
+                    yield return ShopDieInk114(W14Main,labels,theme+"-"+(tied?"matching":"ordinary"),output,failures);
+                    var selected=offers[variant];long owed=app.Session.GetOfferNetPrice(selected);
+                    Art071PointerClick("Buy_"+selected.offerId);
+                    yield return WaitForIdle();
+                    var after=app.Session.State;
+                    Assert.That(after.gold,Is.EqualTo(before.gold-owed),"one quoted purchase");
+                    Assert.That(after.dice.Count,Is.EqualTo(before.dice.Count+1));
+                    Assert.That(after.shop.offers.Single(o=>o.offerId==selected.offerId).sold,Is.True);
+                    Assert.That(after.shop.offers.Single(o=>o.offerId==offers[1-variant].offerId).sold,Is.False);
+                    var acquired=after.dice.Single(d=>!before.dice.Any(old=>old.dieId==d.dieId));
+                    string[] Faces(DieInstance d)=>d.faces.OrderBy(f=>f.faceId).Select(f=>f.baseColor+" "+f.permanentPip).ToArray();
+                    CollectionAssert.AreEqual(Faces(selected.die),Faces(acquired),"the chosen colour/pip distribution");
+                    if(tied)
+                    {
+                        var gallery=app.ShowCardGallery13(6);
+                        yield return Art073Settle(.15f);
+                        var row=gallery.Find("GalleryGoodsDie14_1");
+                        var longName=row.Find("Name").GetComponent<TextMeshProUGUI>();
+                        string printed=longName.text.Replace(" · ","").Replace("\n","").Replace(" ","");
+                        Assert.That(printed,Is.EqualTo("红蓝各半小点三个1"));
+                        Assert.That(longName.fontSize,Is.GreaterThanOrEqualTo(UiKit.ReadableSize114(19.5f)-.001f));
+                        yield return ShopDieInk114(gallery,new[]{longName,row.Find("Category13").GetComponent<TextMeshProUGUI>()},
+                            theme+"-gallery",output,failures);
+                        app.HideCardGallery13();
+                    }
+                }
+            }
+            finally
+            {
+                app.HideCardGallery13();GameApp.CleanCapture11=clean;
+                app.ApplyTheme11(savedTheme);
+                if(hadPreview)PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,preview);else PlayerPrefs.DeleteKey(ThemeRegistry.PreviewKey);
+            }
+            Assert.That(failures,Is.Empty,string.Join("\n",failures));
+        }
+
+        private IEnumerator ShopDieInk114(Transform scope,IEnumerable<TextMeshProUGUI> inputs,string page,string dir,List<string> failures)
+        {
+            var labels=inputs.ToArray();
+            string png=Path.Combine(dir,page+".png");
+            yield return new WaitForEndOfFrame();
+            GrabTextPixels114(png);
+            var frame=new ResolutionFrame114{page=page,theme=app.ThemeId11,config=app.Config.configVersion,
+                width=Screen.width,height=Screen.height,scale=app.canvas.scaleFactor,unity=Application.unityVersion,
+                screenshotSha256=ExtraFileHash07(png)};
+            yield return IsolateText114(labels,scope,frame);
+            var rowInk=new Dictionary<Transform,List<RectInt>>();
+            foreach(var t in labels)
+            {
+                var report=frame.textAttribution.Single(r=>r.path==ScenePath114(t.transform));
+                bool price=t.name=="Price"||t.name=="PriceWord13";
+                var row=price?t.transform.parent.parent:t.transform.parent;
+                var control=price?(RectTransform)t.transform.parent:(RectTransform)(row.Find("PriceButton13")??row.Find("Buy_"+row.name.Substring("Product_".Length)));
+                var paper=W11bInnerRect((UnityEngine.UI.Image)row.GetComponent<UnityEngine.UI.Button>().targetGraphic,false);
+                var hot=V06ScreenRect(control);
+                frame.hits.Add(report.path+" paper="+paper+" buy="+hot+" localBuyHeight="+control.rect.height);
+                if(control.rect.height<59.99f)frame.issues.Add("undersized price button "+report.path);
+                var indices=report.characters.Where(c=>c.inkPixels>0).Select(c=>c.textIndex).ToHashSet();
+                if(report.truncated||Enumerable.Range(0,t.text.Length).Any(i=>!char.IsWhiteSpace(t.text[i])&&!indices.Contains(i)))
+                    frame.issues.Add("incomplete printed characters "+report.path);
+                if(!rowInk.ContainsKey(row))rowInk[row]=new List<RectInt>();
+                foreach(var c in report.characters.Where(c=>c.inkPixels>0))
+                {
+                    var ink=c.ink;
+                    // A pixel centre must belong to the actual painted paper and to the price
+                    // button exactly when the text belongs to the button.
+                    var min=ink.min+new Vector2(.5f,.5f);var max=ink.max-new Vector2(.5f,.5f);
+                    if(!paper.Contains(min)||!paper.Contains(max)||(price?(!hot.Contains(min)||!hot.Contains(max)):
+                        hot.Overlaps(Rect.MinMaxRect(min.x,min.y,max.x,max.y))))
+                        frame.issues.Add("ink leaves its area "+report.path+" index="+c.textIndex+" "+ink);
+                    if(rowInk[row].Any(other=>other.Overlaps(ink)))
+                        frame.issues.Add("ink overlaps a sibling label "+report.path+" index="+c.textIndex);
+                }
+                rowInk[row].AddRange(report.characters.Where(c=>c.inkPixels>0).Select(c=>c.ink));
+            }
+            File.WriteAllText(Path.Combine(dir,page+".json"),JsonUtility.ToJson(frame,true));
+            failures.AddRange(frame.issues.Select(x=>page+": "+x));
+        }
+
+
+
         /// <summary>SH-08 (SHOP_LAYOUT 7): the face pick on the table. Every step and every cancel in both themes; cancelling
         /// never spends, saves or draws; the confirmation sends one command. Face class U06, Die class U05 and O04.</summary>
         [UnityTest] public IEnumerator PLAY_V14_SH08_FacePickOnTheTableStepByStep()

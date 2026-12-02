@@ -171,6 +171,52 @@ namespace DiceCraft.Tests
             report.Add(scope+": "+cards.Length+" cards, "+texts+" texts, "+shortTexts+" short texts, "+badges+" value badges, "+(failures.Count-before)+" problems");
         }
 
+        private IEnumerator W13EnchantedTableTitles114(RectTransform root,string scope,List<string> failures)
+        {
+            var names=root.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t=>
+                t.name=="Name"&&t.transform.parent.name.StartsWith("GalleryTable13_",StringComparison.Ordinal)&&
+                t.transform.parent.Find("EnchantFrame/Badge")?.gameObject.activeInHierarchy==true).ToArray();
+            if(names.Length!=12)failures.Add(scope+": expected 12 enchanted table cards, found "+names.Length);
+            var sample=new ResolutionFrame114{page=scope+"-enchanted-table",width=Screen.width,height=Screen.height};
+            var numbers=names.Select(t=>t.transform.parent.Find("Ordinal").GetComponent<TextMeshProUGUI>()).ToArray();
+            yield return IsolateText114(names.Concat(numbers).ToArray(),root,sample);
+            foreach(var name in names)
+            {
+                var card=name.transform.parent;
+                var ordinal=V06ScreenRect((RectTransform)card.Find("OrdinalDisc11"));
+                var enchant=V06ScreenRect((RectTransform)card.Find("EnchantFrame"));
+                var number=card.Find("Ordinal").GetComponent<TextMeshProUGUI>();
+                var numberBox=V06ScreenRect(number.rectTransform);
+                var badge=card.Find("EnchantFrame/Badge") as RectTransform;
+                if(badge==null||!Art073Inside(V06ScreenRect(badge),enchant))
+                    failures.Add(scope+" "+card.name+": the enchantment icon escaped its frame");
+                if((numberBox.center-ordinal.center).sqrMagnitude>.01f||number.text!=(int.Parse(card.name.Split('_')[2])+1).ToString())
+                    failures.Add(scope+" "+card.name+": the printed number does not follow its ordinal disc");
+                var stamp=sample.textAttribution.Single(e=>e.entityId==number.GetEntityId().ToString());
+                var sprite=card.Find("OrdinalDisc11").GetComponent<Image>().sprite;
+                var paper=W11bSpritePixels(sprite,out int sw,out int sh);
+                bool Solid(float x,float y)
+                {
+                    int u=Mathf.FloorToInt((x-ordinal.xMin)*sw/ordinal.width),v=Mathf.FloorToInt((y-ordinal.yMin)*sh/ordinal.height);
+                    return paper!=null&&u>=0&&v>=0&&u<sw&&v<sh&&paper[v*sw+u].a>=128;
+                }
+                if(stamp.truncated||stamp.changedWhileRestored!=0||stamp.characters.Count!=number.text.Length||
+                    stamp.characters.Any(c=>c.inkHeight<13||
+                        !Solid(c.ink.xMin+.5f,c.ink.yMin+.5f)||!Solid(c.ink.xMax-.5f,c.ink.yMin+.5f)||
+                        !Solid(c.ink.xMin+.5f,c.ink.yMax-.5f)||!Solid(c.ink.xMax-.5f,c.ink.yMax-.5f)))
+                    failures.Add(scope+" "+card.name+": native digit ink leaves the solid printed disc or is below 13 px");
+                var glyphs=W11bGlyphRects(name);
+                var owner=sample.textAttribution.Single(e=>e.entityId==name.GetEntityId().ToString());
+                var measured=sample.glyphs.SingleOrDefault(g=>g.path==owner.path);
+                if(owner.truncated||owner.changedWhileRestored!=0||measured==null||
+                    measured.visibleGlyphs!=name.text.Count(c=>!char.IsWhiteSpace(c))||measured.inkHeight<13)
+                    failures.Add(scope+" "+card.name+"/"+name.text+": missing printed characters or line ink below 13 native pixels");
+                if(glyphs.Count==0||glyphs.Min(r=>r.xMin)-ordinal.xMax<1||enchant.xMin-glyphs.Max(r=>r.xMax)<1)
+                    failures.Add(scope+" "+card.name+"/"+name.text+": less than one native pixel to its ordinal or enchantment frame");
+            }
+            File.WriteAllText(Path.Combine(W13Output,scope+"-enchanted-table-ink.json"),JsonUtility.ToJson(sample,true));
+        }
+
         [UnityTest] public IEnumerator PLAY_V13_CT01_CT02_CardGalleryInBothThemesAtStandardSize()=>W13GalleryRun(null);
         /// <summary>The body of the CT-01/CT-02 gallery test. V1.1 (W20X item 0): shared with the stray-cursor regression test,
         /// whose <paramref name="afterStart"/> leaves a resting real cursor over a gallery card before the pages are walked.</summary>
@@ -197,6 +243,7 @@ namespace DiceCraft.Tests
                             string scope=theme+"-text"+percent+"-p"+page;
                             var root=app.ShowCardGallery13(page);yield return null;
                             W13GalleryChecks(root,page,scope,report,failures);
+                            if(page==2)yield return W13EnchantedTableTitles114(root,scope,failures);
                             yield return W13Capture("gallery-"+scope);
                             yield return W11bContrastPass(scope,contrast,contrastFailures,root);
                         }

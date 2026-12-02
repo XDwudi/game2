@@ -30,6 +30,10 @@ namespace DiceCraft
             var sprite = image.overrideSprite;
             bool compact = sprite != null && (sprite.name == "ui_chip_formula" || sprite.name == "ui_button_bevel");
             float corner = compact ? Mathf.Lerp(.5f, 1f, Mathf.InverseLerp(.84f, 1f, canvas.rootCanvas.scaleFactor)) : 1f;
+            // The comic step shows the authored black strip below the button. Compressing
+            // its lower slice brings white source texels into that exposed band at 720p.
+            bool keepInkFoot = compact && image.name == "Step" && sprite.name == "ui_button_bevel" &&
+                ThemeRegistry.Current?.ArtSource.Id == "comic";
             Rect bounds = rect.rect;
             var vertex = new UIVertex();
             for (int i = 0; i < mesh.currentVertCount; i++)
@@ -39,7 +43,8 @@ namespace DiceCraft
                 {
                     Vector3 pos = vertex.position;
                     pos.x = CompactSide(pos.x, bounds.xMin, bounds.xMax, corner);
-                    pos.y = CompactSide(pos.y, bounds.yMin, bounds.yMax, corner);
+                    if (!keepInkFoot || pos.y >= bounds.center.y)
+                        pos.y = CompactSide(pos.y, bounds.yMin, bounds.yMax, corner);
                     vertex.position = pos;
                 }
                 Vector3 physical = toScreen.MultiplyPoint3x4(vertex.position);

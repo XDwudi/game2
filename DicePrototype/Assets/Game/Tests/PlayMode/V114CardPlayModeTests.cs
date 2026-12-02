@@ -78,6 +78,26 @@ namespace DiceCraft.Tests
                         Canvas.ForceUpdateCanvases();
                         var image = card.transform.Find("Icon_"+entry.id) as RectTransform;
                         Assert.That(image,Is.Not.Null,entry.id);
+                        if (mode!=GameApp.CardSize13.Shop)
+                        {
+                            var disc=(RectTransform)card.transform.Find("OrdinalDisc11");
+                            var ordinal=card.transform.Find("Ordinal").GetComponent<TextMeshProUGUI>();
+                            Assert.That(ordinal.text,Is.EqualTo((i+1).ToString()));
+                            float nominal=mode==GameApp.CardSize13.Table?24:20;
+                            var visibleDisc=V06ScreenRect(disc);
+                            bool small=visibleDisc.width/disc.rect.width<.9999f;
+                            Assert.That(disc.rect.height,Is.EqualTo(disc.rect.width));
+                            if (!small) Assert.That(disc.rect.width,Is.EqualTo(nominal),mode+"/"+entry.id);
+                            else
+                            {
+                                Assert.That(disc.rect.width,Is.GreaterThan(nominal),mode+"/"+entry.id);
+                                var gem=(RectTransform)card.transform.Find("RarityGem13");
+                                var cardName=card.transform.Find("Name").GetComponent<TextMeshProUGUI>();
+                                if(Art073Overlap(visibleDisc,V06ScreenRect(gem),.5f)||
+                                   W11bGlyphRects(cardName).Any(g=>Art073Overlap(visibleDisc,g,.5f)))
+                                    errors.Add(mode+"/"+entry.id+" ordinal overlaps the rarity or name");
+                            }
+                        }
                         var title=card.transform.Find("Name").GetComponent<TextMeshProUGUI>();
                         Assert.That(title.text,Is.EqualTo(app.Config.Controller(entry.id).displayName));
                         if (mode==GameApp.CardSize13.Tile)
@@ -111,6 +131,82 @@ namespace DiceCraft.Tests
                 Assert.That(errors,Is.Empty,string.Join("\n",errors));
             }
             finally { UnityEngine.Object.Destroy(gallery.gameObject); }
+        }
+
+        // CARD01 includes the four shapes. This smaller six-style matrix isolates the 720p
+        // full-shop C11 failure and both real double-value cards against their actual painted paper.
+        [UnityTest]
+        public IEnumerator PLAY_V114_CARD07_ValueBadgesStayOnPaintedPaper()
+        {
+            string prior = app.ThemeId11, head = IdentityHead20X();
+            bool reduced = UiKit.ReducedMotion;
+            var errors = new System.Collections.Generic.List<string>();
+            var type = typeof(GameApp).GetNestedType("CardFace13", BindingFlags.NonPublic);
+            var draw = typeof(GameApp).GetMethod("DrawCard13", BindingFlags.NonPublic | BindingFlags.Instance);
+            string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", "artifacts/cache/v114/value-badge-ink",
+                head, Screen.width+"x"+Screen.height, DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
+            Directory.CreateDirectory(dir);
+            StartRun("11407");
+            try
+            {
+                UiKit.ReducedMotion = true;
+                foreach (var theme in ThemeRegistry.All)
+                {
+                    app.ApplyTheme11(theme.Id);
+                    var sheet = UiKit.Rect(app.canvas.transform, "BadgeReview114", 0, 0, 1920, 1080);
+                    var labels = new System.Collections.Generic.List<Transform>();
+                    var report = new System.Collections.Generic.List<string> {head+" | Unity "+Application.unityVersion};
+                    int start = errors.Count;
+                    try
+                    {
+                        UiKit.Box(sheet, "Paper", 0, 0, 1920, 1080, UiKit.Panel);
+                        int col = 0;
+                        foreach (string id in new[]{"C11","C47","C151"})
+                        {
+                            int row = 0;
+                            foreach (var mode in new[]{GameApp.CardSize13.Shop, GameApp.CardSize13.Table, GameApp.CardSize13.Compact})
+                            {
+                                var face = Activator.CreateInstance(type, true);
+                                type.GetField("contentId").SetValue(face, id);
+                                string name = "BadgeReview"+mode+id;
+                                float w = mode==GameApp.CardSize13.Shop?220:mode==GameApp.CardSize13.Table?210:280;
+                                float h = mode==GameApp.CardSize13.Shop?348:mode==GameApp.CardSize13.Table?244:117;
+                                int clicks = 0;
+                                var card = (Button)draw.Invoke(app, new object[]{sheet,name,140+col*500,50+row*365,w,h,face,mode,(Action)(()=>clicks++),true});
+                                var expected = app.Config.Controller(id).faceValue.Replace(" 得分 ", "\n得分 ").Split('\n');
+                                for (int i=0; i<expected.Length; ++i)
+                                {
+                                    string suffix = i==0?"":i.ToString();
+                                    var label = card.transform.Find("State"+suffix).GetComponent<TextMeshProUGUI>();
+                                    Assert.That(label.text, Is.EqualTo(expected[i]), name);
+                                    var surface = card.transform.Find("ValueBadge13"+suffix).GetComponent<Image>();
+                                    Assert.That(surface.sprite, Is.SameAs(UiKit.Template("ui_chip_label")), name);
+                                    labels.Add(label.transform);
+                                }
+                                Art071PointerClick(name);
+                                Assert.That(clicks, Is.EqualTo(1), name);
+                                row++;
+                            }
+                            col++;
+                        }
+                        Assert.That(labels.Count,Is.EqualTo(15),theme.Id);
+                        yield return new WaitForEndOfFrame();
+                        var prefix = Path.Combine(dir,theme.Id);
+                        yield return Frame24(theme.Id+" card-values",prefix+"-on.png",labels.ToArray(),report,errors,
+                            hiddenPath:prefix+"-hidden.png");
+                        yield return new WaitForEndOfFrame();
+                        GrabTextPixels114(prefix+"-restored.png");
+                    }
+                    finally
+                    {
+                        File.WriteAllLines(Path.Combine(dir,theme.Id+".txt"),report.Concat(errors.Skip(start)));
+                        sheet.gameObject.SetActive(false);
+                        UnityEngine.Object.Destroy(sheet.gameObject);
+                    }
+                }
+            }
+            finally { UiKit.ReducedMotion=reduced; app.ApplyTheme11(prior); }
+            Assert.That(errors,Is.Empty,string.Join("\n",errors));
         }
 
         [UnityTest]
