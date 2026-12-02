@@ -146,16 +146,19 @@ namespace DiceCraft
                 var ink=LabelOn11(face,UiKit.Ink);
                 var warning=ThemeId11==GameTheme.DefaultId ? UiKit.Danger : LabelOn11(face,UiKit.Danger);
                 string reason=CustomUpgradeReason111(option);
-                PickerText114(tile,"CustomName"+id,NameOf(id),new Rect(112,3,278,32),24,ink,true);
+                var name=PickerText114(tile,"CustomName"+id,NameOf(id),new Rect(112,0,278,48),24,ink,true);
+                CenterLabelInk24(name,5,32);
                 PickerPrice114(tile,"CustomPrice"+id,option.price,407,3,ViewState.gold>=option.price ? ink : warning,60);
                 string scope=option.maxSelectableFaces==0?"整颗骰子":option.maxSelectableFaces==1?"改 1 面":"改 1 面，可再加 1 面";
-                var scopeLabel=PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,35,356,28),19.5f,reason==null?ink:warning);
+                var scopeLabel=PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,24,356,48),19.5f,reason==null?ink:warning);
                 NoWrap11(scopeLabel);
                 scopeLabel.characterHorizontalScale=1;
                 scopeLabel.characterHorizontalScale=Mathf.Min(1,354/Mathf.Max(1,scopeLabel.GetPreferredValues(scopeLabel.text).x));
-                var wording=PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,65,356,51),19.5f,ink);
+                CenterLabelInk24(scopeLabel,33,59);
+                var wording=PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,44,356,76),19.5f,ink);
                 wording.alignment=TextAlignmentOptions.TopLeft;
                 wording.lineSpacing=-18;
+                CenterLabelInk24(wording,60,113);
             }
             var pick=options.First(o=>o.upgradeId==selected);
             var info=UiKit.PaperFrame(paper,"CustomDetail114",1030,100,524,650,UiKit.Paper);
