@@ -16,8 +16,10 @@ from xml.etree import ElementTree as ET
 
 if __package__:
     from .v114_window_font import FONT, preserve_window_font
+    from .v114_outline import verify as verify_outline
 else:
     from v114_window_font import FONT, preserve_window_font
+    from v114_outline import verify as verify_outline
 
 SIZES = ("1280x720", "1366x768", "1600x900", "1920x1080", "2560x1440", "3840x2160",
          "1280x800", "1920x1200", "2560x1600", "2560x1080", "3440x1440")
@@ -428,6 +430,14 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False, p
                 summary["findings"].append(key)
         glyphs = [g for f in frames.values() for g in f["glyphs"]]
         pool = frames.get("04-play-rolled", {})
+        calibrated = (pool.get("outlineSample") or {}).get("coverageVersion") == 2
+        if calibrated:
+            try:
+                verify_outline(folder / size, pool)
+            except (KeyError, OSError, TypeError, ValueError) as exc:
+                problems.append(f"{size} invalid native contour controls: {exc}")
+        elif phase == "after" and policy == "freeze" and require_all:
+            problems.append(f"{size} missing native contour coverage controls for the frozen build")
         edges = [e for f in frames.values() for e in f["edges"]]
         categories = {e["path"].split("/")[0] for e in edges if e["transition"] >= 0}
         if size in EDGE_SIZES and not {"card", "button", "panel"}.issubset(categories):
@@ -439,11 +449,19 @@ def summarize(folder, decisions=None, require_all=True, inspection_only=False, p
         m = {"pages": len(frames), "glyphs": len(glyphs), "min_ink": min((g["inkHeight"] for g in glyphs), default=None),
              "images": sum(len(f["images"]) for f in frames.values()), "edge_max": max((e["transition"] for e in edges), default=None),
              "die": pool.get("dieDesign"), "outline": pool.get("outlineDesign"),
+             "outline_method": "calibrated-coverage-v2" if calibrated else "threshold-count-v1",
+             "legacy_outline": pool.get("legacyOutlineDesign") if calibrated else pool.get("outlineDesign"),
              "margin_points": sum(f["checkedMargins"] for f in frames.values()), "hit_results": pool.get("hits", [])}
         measures[size] = m
         table.append(f"| {size} | {m['pages']}/15 | {m['glyphs']} / {m['min_ink']} | {m['images']} | {m['die']} | {m['outline']} | {m['edge_max']} |")
     dice = [m["die"] for m in measures.values() if m["die"]]
     strokes = [m["outline"] for m in measures.values() if m["outline"]]
+    methods = {m["outline_method"] for m in measures.values() if m["outline"]}
+    if len(methods)>1:
+        problems.append("Mixed contour measurement methods within one window matrix")
+    legacy_strokes = [m["legacy_outline"] for m in measures.values() if m["legacy_outline"]]
+    if len(legacy_strokes)>=2:
+        summary["relative"]["legacy_outline_spread_px"] = max(legacy_strokes)-min(legacy_strokes)
     if len(dice) >= 2:
         spread = (max(dice) / min(dice) - 1) * 100
         summary["relative"]["die_spread_percent"] = spread
