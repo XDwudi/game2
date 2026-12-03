@@ -27,6 +27,69 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest]
+        public IEnumerator PLAY_V114_PICK_SwissPickerPaperKeepsCompleteBackgroundWords()
+        {
+            yield return W14Load(W14ShopFixture(false));
+            string prior = app.ThemeId11;
+            try
+            {
+                app.ApplyTheme11("swiss");
+                string folder = Path.Combine(ResolutionDir114, "picker-background", ReviewHead114(),
+                    Screen.width+"x"+Screen.height, DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ"));
+                Directory.CreateDirectory(folder);
+                IEnumerator Observe(string stage, bool pickerOpen)
+                {
+                    yield return W11Settle();
+                    var shelf = W14Main.Find("ShopProducts");
+                    var title = shelf.Find("Product_OFFER_00007/Name").GetComponent<TextMeshProUGUI>();
+                    var heading = shelf.Find("ProductsTitle14").GetComponent<TextMeshProUGUI>();
+                    Assert.That(title.text, Is.EqualTo("三条带一对"));
+                    Assert.That(heading.text, Is.EqualTo("升级与服务"));
+                    var frame = new ResolutionFrame114 { page=stage, theme=app.ThemeId11, width=Screen.width, height=Screen.height };
+                    yield return IsolateText114(new[]{title,heading}, app.canvas.transform, frame, folder);
+                    File.WriteAllText(Path.Combine(folder,stage+".json"), JsonUtility.ToJson(frame,true));
+                    Assert.That(frame.issues, Is.Empty, stage+" "+string.Join("; ",frame.issues));
+                    foreach (var label in new[]{title,heading})
+                    {
+                        var own = frame.textAttribution.Single(t => t.path == ScenePath114(label.transform));
+                        Assert.That(own.changedWhileRestored, Is.Zero, stage+" "+own.path);
+                        Assert.That(own.truncated, Is.False, stage+" "+own.path);
+                        Assert.That(own.characters.Count, Is.EqualTo(label.text.Length));
+                        if (label==title && pickerOpen)
+                            Assert.That(own.characters.All(c=>c.inkPixels==0), Is.True, stage+" has a cut-off background name");
+                        else
+                        {
+                            Assert.That(own.characters.All(c=>c.inkPixels>0), Is.True, stage+" lost "+own.path);
+                            Assert.That(frame.glyphs.Single(t=>t.path==own.path).inkHeight, Is.GreaterThanOrEqualTo(13), stage);
+                        }
+                    }
+                }
+
+                yield return Observe("shop",false);
+                long sequence=app.Session.ActionSequence;
+                Click("Study");yield return Observe("study",true);
+                Click("StudyBuypair");
+                Assert.That(Button("StudyConfirm114").interactable, Is.True);
+                app.Refresh();yield return Observe("study-redrawn",true);
+                Click("CloseDialog");yield return Observe("study-closed",false);
+                Click("CustomUpgrade111");
+                yield return Observe("custom",true);
+                Click("CustomBuyU06");
+                Assert.That(HasActive("CustomConfirm114"), Is.True);
+                yield return Observe("custom-redrawn",true);
+                Click("CloseDialog");yield return Observe("custom-closed",false);
+                Assert.That(app.Session.ActionSequence, Is.EqualTo(sequence));
+                int used=app.Session.State.shop.selfStudyUsed, price=app.Session.GetStudyPrice("pair");
+                long gold=app.Session.State.gold;
+                Click("Study");Click("StudyBuypair");Click("StudyConfirm114");yield return WaitForIdle();
+                Assert.That(app.Session.State.shop.selfStudyUsed, Is.EqualTo(used+1));
+                Assert.That(app.Session.State.gold, Is.EqualTo(gold-price));
+                yield return Observe("purchased",false);
+            }
+            finally { app.ApplyTheme11(prior); }
+        }
+
+        [UnityTest]
         public IEnumerator PLAY_V114_PICK01_StudySelectionAndQuote()
         {
             var fixture=ShopBoundaryFixture();

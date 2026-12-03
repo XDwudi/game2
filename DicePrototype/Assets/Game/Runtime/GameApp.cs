@@ -73,6 +73,7 @@ namespace DiceCraft
             // them until the render tail makes an otherwise paced frame arrive late.
             // The same work and content remain; no rule state or timing probe is changed.
             Canvas.ForceUpdateCanvases();
+            if (pickerBackdrop114 != null && pickerBackdrop114.isActiveAndEnabled) pickerBackdrop114.Fit(main);
         }
         private void RebuildView()
         {

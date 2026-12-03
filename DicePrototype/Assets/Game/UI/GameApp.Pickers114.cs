@@ -9,11 +9,15 @@ namespace DiceCraft
 {
     public sealed partial class GameApp
     {
+        private PickerBackdrop114 pickerBackdrop114;
+
         private RectTransform PickerPaper114(string title, string id)
         {
             var paper = OpenModal(title, id: id);
             var back = UiKit.PaperFrame(paper,"PickerPaper114",0,0,1600,790,UiKit.Paper);
             back.SetAsFirstSibling();
+            pickerBackdrop114 = UiKit.Component<PickerBackdrop114>(back.gameObject);
+            pickerBackdrop114.Fit(main);
             paper.Find("DialogTitle").GetComponent<TextMeshProUGUI>().color = LabelOn11(back, UiKit.Ink);
             return paper;
         }
@@ -248,6 +252,53 @@ namespace DiceCraft
             {
                 UiKit.Text(panel,"BeforeLabel114","改造前",left,y+size,size,40,22,ink,TextAlignmentOptions.Center);
                 UiKit.Text(panel,"AfterLabel114","改造后",right,y+size,size,40,22,ink,TextAlignmentOptions.Center);
+            }
+        }
+    }
+
+    // Lives on the pooled picker paper. Deactivating the paper restores its background immediately.
+    internal sealed class PickerBackdrop114 : MonoBehaviour
+    {
+        private readonly System.Collections.Generic.List<(CanvasGroup group, float alpha)> suppressed =
+            new System.Collections.Generic.List<(CanvasGroup, float)>();
+
+        private void OnDisable() => Restore();
+
+        private void Restore()
+        {
+            foreach (var entry in suppressed)
+                if (entry.group != null) entry.group.alpha = entry.alpha;
+            suppressed.Clear();
+        }
+
+        internal void Fit(RectTransform shop)
+        {
+            Restore();
+            var paper = (RectTransform)transform;
+            foreach (var label in shop.GetComponentsInChildren<TextMeshProUGUI>(false))
+            {
+                if (!label.isActiveAndEnabled || label.canvasRenderer.cull || string.IsNullOrWhiteSpace(label.text)) continue;
+                if (label.havePropertiesChanged || label.textInfo.characterCount == 0) label.ForceMeshUpdate();
+                var transformToPaper = paper.worldToLocalMatrix * label.transform.localToWorldMatrix;
+                bool covered = false, exposed = false;
+                for (int i = 0; i < label.textInfo.characterCount; i++)
+                {
+                    var glyph = label.textInfo.characterInfo[i];
+                    if (!glyph.isVisible) continue;
+                    bool inside = paper.rect.Contains(transformToPaper.MultiplyPoint3x4(glyph.bottomLeft)) &&
+                        paper.rect.Contains(transformToPaper.MultiplyPoint3x4(glyph.topLeft)) &&
+                        paper.rect.Contains(transformToPaper.MultiplyPoint3x4(glyph.topRight)) &&
+                        paper.rect.Contains(transformToPaper.MultiplyPoint3x4(glyph.bottomRight));
+                    covered |= inside;
+                    exposed |= !inside;
+                    // A line box or a glyph's SDF padding can cross the edge while the entire label remains
+                    // readable. Suppress a fragment only when the paper actually covers a whole character.
+                    if (!covered || !exposed) continue;
+                    var group = UiKit.Component<CanvasGroup>(label.gameObject);
+                    suppressed.Add((group, group.alpha));
+                    group.alpha = 0;
+                    break;
+                }
             }
         }
     }
