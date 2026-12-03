@@ -114,6 +114,7 @@ W20Y_TOKENS = {
 }
 THEME_META = {
     "id": "deco",
+    "cardWarningShadeSteps": 4,
     "dice": {
         "body": "F2E8D4",
         "shadow": "B5AAA0",

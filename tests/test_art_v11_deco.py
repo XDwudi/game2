@@ -1038,7 +1038,10 @@ class DecoArtTests(unittest.TestCase):
         self.assertGreaterEqual(max(float(contrast(hex_rgb(p[k]), tab)) for k in ("ink", "paper", "textColor")), 4.95)
 
     def test_theme_json_schema(self):
-        self.assertEqual(set(self.theme), {"id", "displayName", "description", "order", "preview", "fonts", "palette", "dice"})
+        self.assertEqual(set(self.theme), {"id", "displayName", "description", "order", "preview",
+                                         "fonts", "palette", "dice", "cardWarningShadeSteps"})
+        self.assertIs(type(self.theme["cardWarningShadeSteps"]), int)
+        self.assertEqual(self.theme["cardWarningShadeSteps"], 4)
         self.assertEqual(self.theme["fonts"], {"title": "Fonts/title",
                           "roles": ["screenTitle", "stageNumber", "bigNumber", "bossName", "primaryButton"]})
         self.assertTrue((ROOT / THEME / "Fonts/title.asset").is_file())

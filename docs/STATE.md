@@ -2,6 +2,8 @@
 
 ## V1.1.4 开发记录（2026-12-03）
 
+候选 `2873f967` 在构建门禁进入 REWORK。EditMode 7,642/7,642，1080p 与 720p PlayMode 各 535/535，均零跳过。六主题 66 个窗口共 990 页通过，47,998 次文本测量的最低实墨为 13 px。六主题两档相册的 1,044 对新旧图已按同槽位配齐。规则、会话、表现宿主分别通过 4,294、643、2,573 项。Python 718 项中 7 项失败，涉及漫画、黑金、玻璃及瑞士主题的警示底色字段重生成和结构检查。两平台构建尚未开始。[Python 原始日志](../evidence/v114/hosts/freeze-2873f967/python.log) · [六主题逐窗记录](../artifacts/cache/v114/production/freeze-2873f967-issues/matrix-history/README.md) · [六主题相册对照](../artifacts/cache/v114/production/freeze-2873f967-issues/album-preflight/final-preview/index.html) · [冻结阶段记录](../artifacts/cache/v114/production/freeze-2873f967-pipeline/stages.json)
+
 `0fe72e38` 的商店专项在 1366×768、1280×720、1920×1080 各通过 6/6，零跳过。三档均经过打开、选择重绘、取消和实际购买。指定升级与自选改造打开时，背景商品名残字消失，相邻标题五字仍可读。关闭后原商品名完整恢复。购买对子升级实扣 3 金币，自学使用数加一。三档共 24 个状态均留下三帧取证。产品提交 `b92d57c4` 以来仅调整取图用例，三份文字表及规则复核通过。此版本进入再次冻结验证。[1366×768](../evidence/v114/unity/nunit-20261203-122546.xml) · [720p](../evidence/v114/unity/nunit-20261203-122703.xml) · [1080p](../evidence/v114/unity/nunit-20261203-122820.xml) · [原失败窗口的 15 页复测](../artifacts/cache/v114/resolution/after/rework-b92d57c4-swiss-picker/1366x768/) · [文字与黄金样例](../artifacts/cache/v114/production/freeze-0fe72e38-text/rules.json)
 
 `b92d57c4` 在瑞士 1366×768 重跑全部 15 页通过，两个弹窗的原残字已清除。普通商店整张原图逐像素一致，旁边“升级与服务”五字的墨迹在两种弹窗均完整。三档另跑商店专项各为 5/6，新加入的三帧检查在商品牌开始轻摆后捕获了不同姿态。720p、1366×768 发生在关闭弹窗后，1080p 发生在普通商店。现改为采集三帧时保持商品当下姿态，随后恢复，以复测刷新、取消和实际购买。[瑞士原窗复测](../evidence/v114/unity/nunit-20261203-121917.xml) · [1366×768 专项](../evidence/v114/unity/nunit-20261203-122032.xml) · [720p 专项](../evidence/v114/unity/nunit-20261203-122144.xml) · [1080p 专项](../evidence/v114/unity/nunit-20261203-122259.xml)

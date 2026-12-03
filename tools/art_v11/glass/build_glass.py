@@ -123,6 +123,7 @@ W20Y_TOKENS = {
 }
 THEME_META = {
     "id": "glass",
+    "cardWarningShadeSteps": 6,
     "dice": {
         "body": "F4F3E9",
         "shadow": "C5C6BB",

@@ -99,6 +99,7 @@ W20X_TOKENS = {
 PAGE_HEX, PAGE_DOT_HEX = "FC2830", "260306"
 THEME_META = {
     "id": "comic",
+    "cardWarningShadeSteps": 4,
     "dice": {
         "body": "FBF0D9",
         "shadow": "D9C9AF",

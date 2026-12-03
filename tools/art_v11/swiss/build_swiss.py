@@ -25,6 +25,7 @@ CHAMFER = 16
 
 DESCRIPTOR = {
     "id": "swiss",
+    "cardWarningShadeSteps": 16,
     "dice": {
         "body": "FAF9F3",
         "shadow": "D5D6D4",
