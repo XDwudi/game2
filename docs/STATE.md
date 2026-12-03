@@ -2,6 +2,8 @@
 
 ## V1.1.4 开发记录（2026-12-03）
 
+`0fe72e38` 的商店专项在 1366×768、1280×720、1920×1080 各通过 6/6，零跳过。三档均经过打开、选择重绘、取消和实际购买。指定升级与自选改造打开时，背景商品名残字消失，相邻标题五字仍可读。关闭后原商品名完整恢复。购买对子升级实扣 3 金币，自学使用数加一。三档共 24 个状态均留下三帧取证。产品提交 `b92d57c4` 以来仅调整取图用例，三份文字表及规则复核通过。此版本进入再次冻结验证。[1366×768](../evidence/v114/unity/nunit-20261203-122546.xml) · [720p](../evidence/v114/unity/nunit-20261203-122703.xml) · [1080p](../evidence/v114/unity/nunit-20261203-122820.xml) · [原失败窗口的 15 页复测](../artifacts/cache/v114/resolution/after/rework-b92d57c4-swiss-picker/1366x768/) · [文字与黄金样例](../artifacts/cache/v114/production/freeze-0fe72e38-text/rules.json)
+
 `b92d57c4` 在瑞士 1366×768 重跑全部 15 页通过，两个弹窗的原残字已清除。普通商店整张原图逐像素一致，旁边“升级与服务”五字的墨迹在两种弹窗均完整。三档另跑商店专项各为 5/6，新加入的三帧检查在商品牌开始轻摆后捕获了不同姿态。720p、1366×768 发生在关闭弹窗后，1080p 发生在普通商店。现改为采集三帧时保持商品当下姿态，随后恢复，以复测刷新、取消和实际购买。[瑞士原窗复测](../evidence/v114/unity/nunit-20261203-121917.xml) · [1366×768 专项](../evidence/v114/unity/nunit-20261203-122032.xml) · [720p 专项](../evidence/v114/unity/nunit-20261203-122144.xml) · [1080p 专项](../evidence/v114/unity/nunit-20261203-122259.xml)
 
 候选 664c14dc 补齐三彩、漫画、黑金、玻璃各 11 档诊断，44 个窗口、660 页全部通过。合计六主题 66 个窗口、990 页原图，唯一未通过的窗口是瑞士 1366×768 的两个商店弹窗。已接入局部修复，弹窗只在遮住一段背景文字中的完整字符时收起剩余片段，关闭后恢复。待真实窗口验证。[三彩](../artifacts/cache/v114/resolution/after/diagnostic-664c14dc-sancai/REPORT.md) · [漫画](../artifacts/cache/v114/resolution/after/diagnostic-664c14dc-comic/REPORT.md) · [黑金](../artifacts/cache/v114/resolution/after/diagnostic-664c14dc-deco/REPORT.md) · [玻璃](../artifacts/cache/v114/resolution/after/diagnostic-664c14dc-glass/REPORT.md)
