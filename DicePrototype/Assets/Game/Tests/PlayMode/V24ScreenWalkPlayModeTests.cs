@@ -35,6 +35,135 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_V24_SC16_SE04_Deco() => Matrix24("deco");
         [UnityTest] public IEnumerator PLAY_V24_SC16_SE04_Glass() => Matrix24("glass");
 
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator PLAY_V24_SC16_SE04_Default_LootDieNamesAtOppositePrintedPoses()
+        {
+            bool clean=GameApp.CleanCapture11;string oldTheme=app.ThemeId11;
+            try
+            {
+                GameApp.CleanCapture11=true;
+                yield return MeasureLootDieNames24();
+            }
+            finally {GameApp.CleanCapture11=clean;if(app!=null)app.ApplyTheme11(oldTheme);}
+        }
+
+        private IEnumerator MeasureLootDieNames24()
+        {
+            yield return LoadBoundaryFixture(BeforeBossLoot15("L5"));ResumeBoundaryFixture();
+            app.ApplyTheme11(GameTheme.DefaultId);FinalOptions07("Instant",false);
+            Click("SettlementContinue");yield return WaitForIdle();
+            Assert.That(app.LootPage15&&app.ThemeId11==GameTheme.DefaultId,Is.True);
+            var offers=app.Session.State.shop.offers.Where(o=>o.groupId=="LOOT"&&o.category=="new_die").ToArray();
+            Assert.That(offers.Select(o=>o.offerId),Is.EqualTo(new[]{"OFFER_00043","OFFER_00044","OFFER_00045"}));
+            var labels=offers.Select(o=>FindActive<RectTransform>("Product_"+o.offerId).Find("Name").GetComponent<TextMeshProUGUI>()).ToArray();
+            foreach(var t in labels)t.ForceMeshUpdate();
+            Assert.That(labels.Select(t=>t.GetParsedText()),Is.EqualTo(new[]{"金面 2 · 红面多","金面 6 · 蓝面多","全红 · 大点"}));
+            Assert.That(labels.All(t=>t.isActiveAndEnabled),Is.True);
+            var motions=labels.Select(t=>t.GetComponentInParent<Art07ButtonMotion>()).ToArray();
+            Assert.That(motions.All(m=>m!=null&&m.isActiveAndEnabled&&!m.HoldRenderedPoseForInk),Is.True);
+            var middle=motions[1];
+            string source=IdentityHead20X();
+            string dir=Path.GetFullPath(Path.Combine(Application.dataPath,"../../artifacts/cache/v114/loot-name-ink",
+                source,Screen.width+"x"+Screen.height,DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")));
+            Directory.CreateDirectory(dir);TestContext.WriteLine("V24 loot name native pixels: "+dir);
+            var log=new List<string>{source+" | "+Application.unityVersion+" | "+typeof(GameApp).Module.ModuleVersionId+
+                " | "+GetType().Module.ModuleVersionId+" | "+app.ThemeId11+" | "+Screen.width+"x"+Screen.height};
+            var errors=new List<string>();
+            try
+            {
+                foreach(int sign in new[]{-1,1})
+                {
+                    float until=Time.realtimeSinceStartup+Art07ButtonMotion.IdleSettleSeconds072+2*Art07ButtonMotion.IdleSwayPeriod072;
+                    do {yield return new WaitForEndOfFrame();}
+                    while((!middle.CanWitnessIdleSwayForInk||sign*middle.CardTilt072<.35f)&&Time.realtimeSinceStartup<until);
+                    Assert.That(middle.CanWitnessIdleSwayForInk&&sign*middle.CardTilt072>=.35f,Is.True,
+                        "Second die never visibly reached the requested free idle pose, sign="+sign);
+                    var holds=motions.Select(m=>m.HoldRenderedPoseForInk).ToArray();
+                    var matrices=labels.Select(t=>t.rectTransform.localToWorldMatrix).ToArray();
+                    var angles=motions.Select(m=>m.CardTilt072).ToArray();
+                    string phase=sign<0?"negative":"positive";
+                    try
+                    {
+                        foreach(var motion in motions)motion.HoldRenderedPoseForInk=true;
+                        yield return Frame24(phase,Path.Combine(dir,phase+"-page.png"),labels.Select(t=>t.transform).ToArray(),
+                            log,errors,hiddenPath:Path.Combine(dir,phase+"-page-off.png"));
+                        for(int i=0;i<labels.Length;i++)
+                        {
+                            var t=labels[i];string id=phase+"-"+offers[i].offerId;
+                            var frame=new ResolutionFrame114{theme=app.ThemeId11,page=id,width=Screen.width,height=Screen.height};
+                            yield return IsolateText114(new[]{t},t.transform.parent,frame,dir);
+                            File.WriteAllText(Path.Combine(dir,id+".json"),JsonUtility.ToJson(frame,true));
+                            errors.AddRange(frame.issues);
+                            var chars=t.textInfo.characterInfo.Take(t.textInfo.characterCount).Where(c=>c.isVisible&&PrintedCharacter24(c.character)).ToArray();
+                            var ink=frame.textAttribution.Single(item=>item.path==ScenePath114(t.transform));
+                            if(ink.truncated||ink.characters.Count!=chars.Length||!ink.characters.All(c=>c.inkPixels>0)||
+                                chars.Length!=t.GetParsedText().Count(PrintedCharacter24)||ink.changedWhileRestored!=0)
+                                errors.Add(id+" missing or unstable isolated character");
+                            if(t.rectTransform.localToWorldMatrix!=matrices[i]||motions[i].CardTilt072!=angles[i])
+                                errors.Add(id+" card pose changed during capture");
+                            log.Add(id+" tilt="+angles[i].ToString("R")+" rect="+t.rectTransform.rect.ToString("F6")+
+                                " font="+t.font.name+" size="+t.fontSize.ToString("R")+" matrix="+matrices[i].ToString("F6"));
+                            CheckLootNamePixels24(t,chars,dir,id,log,errors);
+                        }
+                    }
+                    finally {for(int i=0;i<motions.Length;i++)if(motions[i]!=null)motions[i].HoldRenderedPoseForInk=holds[i];}
+                    Assert.That(motions.Select(m=>m.HoldRenderedPoseForInk),Is.EqualTo(holds));
+                    until=Time.realtimeSinceStartup+Art07ButtonMotion.IdleSwayPeriod072;
+                    do {yield return new WaitForEndOfFrame();}
+                    while(Mathf.Abs(middle.CardTilt072-angles[1])<.05f&&Time.realtimeSinceStartup<until);
+                    Assert.That(middle.CanWitnessIdleSwayForInk&&Mathf.Abs(middle.CardTilt072-angles[1])>=.05f,
+                        Is.True,"Second die did not resume its normal idle motion");
+                    log.Add(phase+" released middle tilt="+middle.CardTilt072.ToString("R"));
+                }
+            }
+            finally {File.WriteAllLines(Path.Combine(dir,"pose-ink.txt"),log.Concat(errors));}
+            Assert.That(errors,Is.Empty,string.Join("\n",errors));
+        }
+
+        // Use the same three physical frames as IsolateText114, plus the original SC16 ink rule.
+        private static void CheckLootNamePixels24(TextMeshProUGUI label,TMP_CharacterInfo[] chars,string dir,string id,
+            List<string> log,List<string> errors)
+        {
+            Color32[] Read(string suffix)
+            {
+                var tex=new Texture2D(2,2,TextureFormat.RGBA32,false);
+                try
+                {
+                    Assert.That(tex.LoadImage(File.ReadAllBytes(Path.Combine(dir,id+"-"+suffix+".png"))),Is.True);
+                    Assert.That(new[]{tex.width,tex.height},Is.EqualTo(new[]{Screen.width,Screen.height}));
+                    return tex.GetPixels32();
+                }
+                finally {UnityEngine.Object.Destroy(tex);}
+            }
+            var on=Read("on");var off=Read("0-off");var restored=Read("0-restored");
+            int Difference(Color32 a,Color32 b)=>Math.Abs(a.r-b.r)+Math.Abs(a.g-b.g)+Math.Abs(a.b-b.b);
+            var own=new InkArea24(label.rectTransform,label.rectTransform.rect);
+            foreach(var c in chars)
+            {
+                var b=GlyphArea24(label.transform,c);
+                int ink=0,outside=0,drift=0;
+                for(int y=Math.Max(0,Mathf.CeilToInt(b.yMin-.5f));y<=Math.Min(Screen.height-1,Mathf.FloorToInt(b.yMax-.5f));y++)
+                for(int x=Math.Max(0,Mathf.CeilToInt(b.xMin-.5f));x<=Math.Min(Screen.width-1,Mathf.FloorToInt(b.xMax-.5f));x++)
+                {
+                    int p=y*Screen.width+x;
+                    bool changed=Difference(on[p],off[p])>=3;
+                    bool moved=Difference(on[p],restored[p])>=3;
+                    bool crossed=changed&&!own.Contains(new Vector3(x+.5f,y+.5f));
+                    if(changed)ink++;
+                    if(moved)drift++;
+                    if(crossed)outside++;
+                    if(crossed||moved)log.Add(id+" '"+c.character+"' pixel="+x+","+y+" outside="+crossed+" drift="+moved+
+                        " local="+label.rectTransform.InverseTransformPoint(new Vector3(x+.5f,y+.5f)).ToString("F6")+
+                        " on="+on[p]+" off="+off[p]+" restored="+restored[p]);
+                }
+                string row=id+" '"+c.character+"' index="+c.index+" glyph="+b.ToString("F6")+" ink="+ink+" outside="+outside+" drift="+drift;
+                log.Add(row);if(ink==0||outside>0||drift>0)errors.Add(row);
+            }
+        }
+#endif
+
+
         private IEnumerator Matrix24(string theme)
         {
             var errors = new List<string>();
@@ -583,6 +712,32 @@ namespace DiceCraft.Tests
         // (including the modal itself), the same real glyph geometry and a second frame with only its ink hidden.
         private IEnumerator Frame24(string scope,string path,Transform[] roots,List<string> report,List<string> failures,Button primary=null,string hiddenPath=null)
         {
+            var measurement=MeasureFrame24(scope,path,roots,report,failures,primary,hiddenPath);
+#if UNITY_EDITOR
+            // Geometry, visible ink and hidden ink must come from the same displayed card pose.
+            // A caller can supply the whole page, a card, or a label nested inside a moving card.
+            yield return new WaitForEndOfFrame();
+            var motions=roots.SelectMany(root=>root.GetComponentsInParent<Art07ButtonMotion>(false)
+                    .Concat(root.GetComponentsInChildren<Art07ButtonMotion>(false)))
+                .Where(motion=>motion.isActiveAndEnabled).Distinct()
+                .Select(motion=>(motion,previous:motion.HoldRenderedPoseForInk)).ToArray();
+            try
+            {
+                foreach(var entry in motions)entry.motion.HoldRenderedPoseForInk=true;
+                yield return measurement;
+            }
+            finally
+            {
+                foreach(var entry in motions)
+                    if(entry.motion!=null)entry.motion.HoldRenderedPoseForInk=entry.previous;
+            }
+#else
+            yield return measurement;
+#endif
+        }
+
+        private IEnumerator MeasureFrame24(string scope,string path,Transform[] roots,List<string> report,List<string> failures,Button primary,string hiddenPath)
+        {
             Canvas.ForceUpdateCanvases();
             var order=app.canvas.GetComponentsInChildren<Graphic>(false);
             var labels=roots.SelectMany(r=>r.GetComponentsInChildren<TextMeshProUGUI>(false)).Distinct()
@@ -667,7 +822,7 @@ namespace DiceCraft.Tests
                         int inkMin=shot.height,inkMax=-1;
                         bool offDisc=false;
                         var b=sample.box;
-                        float strongest=0;bool outsideOwn=false,outsideFrame=false;
+                        float strongest=0;string outsideOwn=null;bool outsideFrame=false;
                         // The sample below is the pixel centre (x+.5,y+.5). Include centres inside the
                         // glyph even when a one-pixel stroke straddles an integer boundary at 720p.
                         for(int y=Mathf.Max(0,Mathf.CeilToInt(b.yMin-.5f));y<=Mathf.Min(shot.height-1,Mathf.FloorToInt(b.yMax-.5f));y++)
@@ -698,7 +853,8 @@ namespace DiceCraft.Tests
                                 {opaqueStrokes++;if(!PrimaryPick24(observed,off,adjusted))opaqueMisses++;}
                             }
                             var point=new Vector3(x+.5f,y+.5f);
-                            if(!boundary.label.Contains(point))outsideOwn=true;
+                            if(outsideOwn==null&&!boundary.label.Contains(point))
+                                outsideOwn=$" at ({x},{y}), visible RGB ({on.r},{on.g},{on.b}), hidden RGB ({off.r},{off.g},{off.b})";
                             if(boundary.paper!=null)
                             {
                                 bool onPaper=false;
@@ -713,7 +869,7 @@ namespace DiceCraft.Tests
                             report.Add(id+" '"+sample.character+"' ordinal ink "+height+"px in "+discRect.width+"px disc");
                             if(height<13||offDisc)failures.Add(id+" '"+sample.character+"' ordinal ink "+height+"px, outside painted disc="+offDisc);
                         }
-                        if(outsideOwn)failures.Add(id+" '"+sample.character+"' has painted pixels outside its label");
+                        if(outsideOwn!=null)failures.Add(id+" '"+sample.character+"' has painted pixels outside its label"+outsideOwn);
                         if(outsideFrame)failures.Add(id+" '"+sample.character+"' has painted pixels outside "+boundary.surface);
                         if(strongest<3)failures.Add(id+" '"+sample.character+"' has no visible ink at "+b);
                         int cx=Mathf.Clamp(Mathf.RoundToInt(b.center.x),0,shot.width-1),cy=Mathf.Clamp(Mathf.RoundToInt(b.center.y),0,shot.height-1);
