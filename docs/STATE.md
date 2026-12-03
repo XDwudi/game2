@@ -2,6 +2,8 @@
 
 ## V1.1.4 开发记录（2026-12-03）
 
+产品提交 `8e615caf` 的六主题逐页实测在 720p、1080p 各通过 7/7，均零跳过。另在两个窗口分别单跑三张骰子商品的左右轻摆专项，各 1/1。54 张逐标签原图复算后，两个窗口所有实墨都在标题框内，还原时 RGB 零漂移；720p 保留字号 24、实际行墨 16 px。三张标题均保留纸面净空，松开后轻摆继续。接下来将同一候选交同机原版对照与完整冻结验证。[720p 七项](../evidence/v114/unity/nunit-20261203-200705.xml) · [1080p 七项](../evidence/v114/unity/nunit-20261203-201412.xml) · [原图与离线复算](../artifacts/cache/v114/production/rework-8e615caf-issues/loot-names/README.md)
+
 战利品专项 `b1cc370b` 在 720p 固定同一轻摆姿态并单独隐藏、恢复每行标题，复现了第一、第二张特制骰子卡上的浅墨越界。合计 3 个像素，还原漂移为 0。已将品名两侧各扩入纸面留白 2 个设计单位，准备复测相反的轻摆姿态，以及六主题原窗口。[原始反例](../evidence/v114/unity/nunit-20261203-195629.xml) · [每个像素与原图](../artifacts/cache/v114/loot-name-ink/b1cc370ba3d56c31e63dc5bfd825e28c4685acd3/1280x720/)
 
 `e0d3878d` 已修复四套主题生成器，7 个原失败测试按完整重生成流程全部通过。新冻结源 EditMode 7,642/7,642、1080p PlayMode 535/535。720p PlayMode 为 534/535。默认战利品 L5 的“金面 6 · 蓝面多”首字有一处浅墨落在原文字框边界附近，两次实图中的卡片轻摆姿态不同。保留原始图、蓝边及纸面颜色测量，增加同一实际姿态的独立文字显隐与还原取证。十骰 1080p 长测中位 2.4457 ms，同机独立短窗 1× 为 2.4711 ms、4× 为 2.2957 ms，比历史原版 1.5756 ms 高；同期旧版对照待测。[7 项复测](../artifacts/cache/v114/production/freeze-e0d3878d-issues/theme-schema/receipt.json) · [1080p](../evidence/v114/unity/nunit-20261203-184154.xml) · [720p](../evidence/v114/unity/nunit-20261203-194958.xml) · [字形与纸面原图](../artifacts/cache/v114/production/freeze-e0d3878d-issues/loot-default/ink/README.md) · [十骰短窗原件](../artifacts/cache/v114/production/freeze-e0d3878d-issues/perf-full/isolated-20261203-195034-540968/result.json)
