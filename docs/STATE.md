@@ -2,6 +2,8 @@
 
 ## V1.1.4 开发记录（2026-12-03）
 
+`a4090993` 的 720p 与 1080p 卡面专项各通过 23/23，均零跳过。六主题商店与终局的 24 组复制目标均完整，720p 整行高 14–15 像素，瑞士商店由 12 升至 15 像素；1080p 为 19–20 像素。24 组显隐还原帧逐字采样一致。三份签署文案表复核通过，`→` 仍只在图块排版前识别复制目标，玩家看到完整卡名。此产品提交与本轮记录进入冻结验证，下一步按真实发现清单执行 EditMode 及两档 PlayMode 全量。[720p NUnit](../evidence/v114/unity/nunit-20261203-083244.xml) · [1080p NUnit](../evidence/v114/unity/nunit-20261203-083601.xml) · [三帧原件与逐字测量](../artifacts/cache/v114/production/rework-a4090993-issues/ink/) · [文案复核](../artifacts/cache/v114/production/rework-a4090993-issues/text/README.md)
+
 `7e0497d2` 的卡面专项在 1080p 通过 23/23，在 720p 通过 22/23，均零跳过。三彩、漫画、黑金商店的五字目标已完整落在底条内。六套主题的商店和终局共 24 组，逐字比较显示、隐藏、还原三帧，204 个字形均有墨迹。瑞士 720p 商店的“状元插金花”整行实测 12 像素，低于 13 像素，继续返工。同期的三份文案表通过严格核对，2,311 条计分黄金样例仅配置版本号一字节变化。[720p NUnit](../evidence/v114/unity/nunit-20261203-082353.xml) · [1080p NUnit](../evidence/v114/unity/nunit-20261203-082707.xml) · [逐帧原件](../artifacts/cache/v114/mimic-tile/7e0497d2487966aaf75ffb8d2bcb8853b179dd05/) · [规则逐字节核对](../artifacts/cache/v114/production/freeze-7e0497d2-text/rules.json)
 
 产品提交 `49842720` 的 720p、1080p 专项分别为 17/23、18/23。两档都通过了玻璃卡名角色、六主题构筑图块净空、十卡排版及六种终局的检查。瑞士 C45 保留 19.5 号字和 13 个字形，1080p 的行间空白由 9 行像素调整到 5 行，底部由 0 行增加到 2 行。六主题的四字终局图块均通过。五字商店图块仍在返工，720p 的三彩、漫画、黑金实图检出数值文字横向越出底条；另有检查在卡牌轻摆时比较了不同参照点的坐标。[720p 实机](../evidence/v114/unity/nunit-20261203-081207.xml) · [1080p 实机](../evidence/v114/unity/nunit-20261203-081515.xml) · [C45 实墨](../artifacts/cache/v114/production/freeze-bc89c0ad-issues/compact-leading/after-C45.json) · [六主题图块原件](../artifacts/cache/v114/mimic-tile/4984272097c98a71d279b1dacf0bf16945f6e91f/)
