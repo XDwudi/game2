@@ -515,7 +515,11 @@ namespace DiceCraft
             string dynamicValue = DynamicValue114(card);
             string shortValue = TileValue114(dynamicValue);
             bool strip = !string.IsNullOrEmpty(shortValue);
-            float blockWidth = strip ? Mathf.Min(w, Mathf.Max(block, PreferredWidth11(shortValue, 19.5f) + 4)) : block;
+            // At the minimum window a nominal 13-pixel em can print only 12 pixels of the copied name.
+            float valueSize = dynamicValue?.StartsWith("→", StringComparison.Ordinal) == true ? UiKit.ReadableSize114(19.5f, 14.5f) : 19.5f;
+            bool largerCopy = valueSize > 19.5f;
+            float valueWidth = strip ? PreferredWidth11(shortValue, valueSize) : 0;
+            float blockWidth = strip ? Mathf.Min(w, Mathf.Max(block, valueWidth + 4)) : block;
             float disc = card.ordinal > 0 ? OrdinalSize114(card.ordinal, 20) : 0;
             float lead = disc > 20 ? disc + 2 : 0;
             float oldWidth = blockWidth;
@@ -527,7 +531,7 @@ namespace DiceCraft
             // includes blank ascent and descent; only its printed glyphs need that space.
             float ordinalTop = top;
             float clearMarker = ordinalTop + disc + 2;
-            if (strip && lead > 0 && stripY < clearMarker && PreferredWidth11(shortValue, 19.5f) + 3 > area.width &&
+            if (strip && lead > 0 && stripY < clearMarker && valueWidth + 3 > area.width &&
                 GlyphBox11(name, out var tileNameInk))
             {
                 // Reserve the printed name, the full strip and the actual one- or two-digit disc.
@@ -553,6 +557,12 @@ namespace DiceCraft
             }
             if (strip && lead > 0 && stripY >= clearMarker)
                 frameArea = new Rect(x + (w - oldWidth) * .5f, top, oldWidth, stripY + 22 - top);
+            // Below the ordinal the value may use the actual paper to the left and right of the icon.
+            if (largerCopy && (lead == 0 || stripY >= clearMarker) && valueWidth + 2 > frameArea.width)
+            {
+                float width = Mathf.Min(inner.width, valueWidth + 2);
+                frameArea = new Rect(inner.center.x - width * .5f, frameArea.y, width, frameArea.height);
+            }
             // The ring and the value strip share a single outline. The upper picture
             // keeps the inset of that nine-slice and its clear space beside the ordinal.
             var picture = RarityRing13(t, "RarityFrame13", frameArea, tint);
@@ -574,10 +584,12 @@ namespace DiceCraft
             float stripX = frameArea.x, stripWidth = frameArea.width;
             var numberInk = TileInk114(BadgeTint114(dynamicValue, card.valueWarning), out var bandInk);
             UiKit.Box(t, "TileValue114", stripX, stripY, stripWidth, 22, bandInk);
-            var label = NoWrap11(UiKit.Text(t, "State", shortValue, stripX, stripY, stripWidth, 22, 19.5f, numberInk, TextAlignmentOptions.Center));
+            var label = NoWrap11(UiKit.Text(t, "State", shortValue, stripX, stripY, stripWidth, 22, valueSize, numberInk, TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
             CenterCardLine114(label, stripY, 22);
-            float available = stripWidth - 3;
+            if (largerCopy && GlyphBox11(label, out var fullInk) && fullInk.height > 22)
+                label.fontSize = Mathf.Max(19.5f, valueSize * 22 / fullInk.height);
+            float available = stripWidth - (largerCopy ? 2 : 3);
             if (GlyphBox11(label, out var bounds) && bounds.width > available && shortValue.Length > 1)
             {
                 // TMP tracking uses hundredths of an em. Tighten by at most 6% per gap,
@@ -586,6 +598,7 @@ namespace DiceCraft
                 if (GlyphBox11(label, out bounds) && bounds.width > available)
                     label.characterHorizontalScale = Mathf.Clamp(available / bounds.width, .82f, 1);
             }
+            if (largerCopy) CenterLabelInk24(label, stripY, stripY + 22);
         }
 
         private string GrowthNote114(ControllerInstance item, bool held)
