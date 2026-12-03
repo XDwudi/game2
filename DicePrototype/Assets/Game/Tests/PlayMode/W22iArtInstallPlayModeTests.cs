@@ -27,8 +27,8 @@ namespace DiceCraft.Tests
     ///      illustration, then the default icon, then the default illustration; a style without art of its own shows the
     ///      default's.
     ///   03 The 我的构筑 tiles keep at least 2 units inside the drawn frame of their panel (W20Z2 finding 2), measured as W20Z2
-    ///      measured its labels: the panel's frame as the W11b visible-frame check reads it (FrameInsets11). Six styles, 100 %
-    ///      and 150 % text, the common and the full shop. The styles whose frame leaves the room keep the W14 row.
+    ///      measured its labels: the panel's frame as the W11b visible-frame check reads it. Six styles at standard text
+    ///      size, the common and the full shop. The row keeps the nominal tile height wherever all four captions leave room.
     ///   04 What loading a style's art costs (W22i item 6): the first switch to each style on the shop, in time and texture
     ///      memory, the whole set of a style, and the totals after all six styles. A report, not a gate.
     ///   05 Content art loads per picture on first use and the switch to another style releases the previous style's
@@ -252,12 +252,25 @@ namespace DiceCraft.Tests
                         report.Add(scope+": "+tiles.Count+" tiles "+F(first.sizeDelta.x)+"x"+F(first.sizeDelta.y)+" from x "+F(first.anchoredPosition.x)+"; inside the drawn frame by left "+F(left)+", right "+F(right)+", top "+F(top)+", bottom "+F(bottom)+" units");
                         float inside=Mathf.Min(Mathf.Min(left,right),Mathf.Min(top,bottom));
                         if(inside<Clearance-Slack)failures.Add(scope+": a tile is "+F(inside)+" units inside the drawn frame of Build14 (at least "+F(Clearance)+")");
-                        // A style whose frame leaves the room keeps the W14 row: 12 units in, 104 (150 %: 116) units tall.
-                        if(theme=="default"||theme=="swiss")
+                        // Take the emitted caption vertices and painted paper from the live canvas independently of the shop layout.
+                        var paper=V06ScreenRect(panel.rectTransform);
+                        float requiredTop=34;
+                        foreach(string name in new[]{"BuildTitle14","ControllerCapacity07","OwnedControllersTitle","OwnedItemsTitle"})
                         {
-                            float tall=104;
-                            if(Mathf.Abs(first.anchoredPosition.x-12)>.01f||tiles.Any(t=>Mathf.Abs(t.sizeDelta.y-tall)>.01f))failures.Add(scope+": the row moved (x "+F(first.anchoredPosition.x)+", height "+F(first.sizeDelta.y)+")");
+                            var caption=panel.transform.Find(name).GetComponent<TMPro.TextMeshProUGUI>();
+                            caption.ForceMeshUpdate();
+                            var glyphs=W11bGlyphRects(caption);
+                            Assert.That(glyphs,Is.Not.Empty,scope+" "+name+" has no visible glyphs");
+                            requiredTop=Mathf.Max(requiredTop,(paper.yMax-glyphs.Min(g=>g.yMin))/unit+Clearance);
                         }
+                        // The layout places the row at the first whole design unit that clears every caption.
+                        float rowTop=Mathf.Ceil(requiredTop-.0001f);
+                        float expectedHeight=Mathf.Min(104,(paper.yMax-inner.yMin)/unit-rowTop-Clearance);
+                        float expectedX=Mathf.Max(12,(inner.xMin-paper.xMin)/unit+Clearance);
+                        report.Add(scope+": captions need "+requiredTop.ToString("0.000",CultureInfo.InvariantCulture)+" units, row top "+F(rowTop)+", available tile height "+F(expectedHeight));
+                        if(Mathf.Abs(first.anchoredPosition.x-expectedX)>.01f||tiles.Any(t=>Mathf.Abs(-t.anchoredPosition.y-rowTop)>.01f||
+                            Mathf.Abs(t.sizeDelta.x-100)>.01f||Mathf.Abs(t.sizeDelta.y-expectedHeight)>.01f))
+                            failures.Add(scope+": expected 100x"+F(expectedHeight)+" tiles at x "+F(expectedX)+", y "+F(rowTop)+"; first was "+first.anchoredPosition+" "+first.sizeDelta);
                     }
                     RefreshLayout11();
                 }

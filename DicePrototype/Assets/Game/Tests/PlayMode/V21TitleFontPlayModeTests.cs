@@ -184,10 +184,11 @@ namespace DiceCraft.Tests
                 case "ModifierName" when p.StartsWith("CycleCard", StringComparison.Ordinal): return TextRole.BossName;
                 case "BossName15": case "LootName15": return TextRole.BossName;
                 case "Name":
-                    // Tall cards print the name centred above their independent body. Tiles have no body; compact names sit beside their picture.
+                    // A tall card centres its name above the body, sometimes by its ink bounds
+                    // to clear the ordinal and enchantment. Compact names use Midline alignment.
                     var body = parent.Find("ShortText11");
                     if (parent.GetComponent<Button>() != null && body != null && body.gameObject.activeInHierarchy &&
-                        label.alignment == TextAlignmentOptions.Center)
+                        (label.alignment == TextAlignmentOptions.Center || label.alignment == TextAlignmentOptions.CenterGeoAligned))
                         return TextRole.CardName;
                     break;
                 case "Label":

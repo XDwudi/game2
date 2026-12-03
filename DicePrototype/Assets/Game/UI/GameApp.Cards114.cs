@@ -386,6 +386,7 @@ namespace DiceCraft
             var body = UiKit.Text(t, "ShortText11", copy.faceText, x, y, w, h, UiKit.ReadableSize114(19.5f, 16), LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
             body.enableAutoSizing = false;
             body.textWrappingMode = TextWrappingModes.Normal;
+            body.lineSpacing = 0; // A pooled caption can come from a card with different leading.
             body.text = WrapLines21(body, copy.faceText, w, 2) ?? copy.faceText;
             float preferred = body.GetPreferredValues(body.text, w, 0).y;
             if (preferred > h)
@@ -424,7 +425,30 @@ namespace DiceCraft
             float top = -body.rectTransform.anchoredPosition.y;
             if (!hasInk || body.isTextOverflowing || body.isTextTruncated || body.textInfo.lineCount > 2 ||
                 ink.xMin < -.01f || ink.xMax > w + .01f || top + ink.yMin < y - .01f || top + ink.yMax > inner.yMax + .01f)
+            {
                 body.gameObject.SetActive(false);
+                return;
+            }
+
+            // A complete two-line caption can still paint its final stroke on the very last
+            // paper pixel. Share some of its existing interline space with the two margins.
+            if (body.textInfo.lineCount != 2 || inner.yMax - (top + ink.yMax) >= 1) return;
+            float firstBottom = float.MaxValue, secondTop = float.MinValue;
+            for (int i = 0; i < body.textInfo.characterCount; ++i)
+            {
+                var c = body.textInfo.characterInfo[i];
+                if (!c.isVisible || char.IsWhiteSpace(c.character)) continue;
+                if (c.lineNumber == 0) firstBottom = Mathf.Min(firstBottom, c.bottomLeft.y);
+                else secondTop = Mathf.Max(secondTop, c.topRight.y);
+            }
+            if (firstBottom == float.MaxValue || secondTop == float.MinValue) return;
+            const float margin = 2;
+            float surplus = firstBottom - secondTop - 2 * margin;
+            float needed = ink.height + 2 * margin - (inner.yMax - y);
+            float tighten = Mathf.Min(surplus, needed);
+            if (tighten <= 0) return;
+            body.lineSpacing -= tighten * 100 / body.fontSize;
+            CenterLabelInk24(body, y, inner.yMax);
         }
 
         private static Color TileInk114(Color category, out Color band)
@@ -497,25 +521,12 @@ namespace DiceCraft
             float oldWidth = blockWidth;
             blockWidth = Mathf.Min(blockWidth, w - lead);
             var area = new Rect(x + lead + (w - lead - blockWidth) * .5f, top, blockWidth, block);
-            var picture = RarityRing13(t, "RarityFrame13", area, tint);
-            float art = Mathf.Min(picture.width - 2, picture.height - (strip ? 22 : 2));
-            CardArt13(t, card, picture.center.x - art * .5f, picture.y + 1, art, true);
-            float gemX = area.center.x, enchantY = top;
-            if (lead > 0 && Enchanted13(card))
-            {
-                gemX = Mathf.Max(x + lead + 7, Mathf.Min(gemX, x + w - 29));
-                if (gemX + 7 > x + w - 22) enchantY = top + 14;
-            }
-            RarityGem13(t, rarity, tint, gemX, area.y + 5, 14);
-            if (disc > 0) OrdinalDisc13(t, card.ordinal, x, top, disc);
-            if (Enchanted13(card)) CardEnchant13(t, card, x + w - 20, enchantY, 20);
-            if (!strip) return;
-            float stripWidth = area.width;
-            float stripX = area.x, stripY = area.yMax - 22;
+            var frameArea = area;
+            float stripY = area.yMax - 22;
             // A long value can use the paper below the ordinal. The name's line box
             // includes blank ascent and descent; only its printed glyphs need that space.
             float clearMarker = top + disc + 2;
-            if (lead > 0 && stripY < clearMarker && PreferredWidth11(shortValue, 19.5f) + 3 > stripWidth &&
+            if (strip && lead > 0 && stripY < clearMarker && PreferredWidth11(shortValue, 19.5f) + 3 > area.width &&
                 GlyphBox11(name, out var tileNameInk))
             {
                 var position = name.rectTransform.anchoredPosition;
@@ -527,11 +538,27 @@ namespace DiceCraft
                     stripY = clearMarker;
                 }
             }
-            if (lead > 0 && stripY >= clearMarker)
+            if (strip && lead > 0 && stripY >= clearMarker)
+                frameArea = new Rect(x + (w - oldWidth) * .5f, top, oldWidth, stripY + 22 - top);
+            // The ring and the value strip share a single outline. The upper picture
+            // keeps the inset of that nine-slice and its clear space beside the ordinal.
+            var picture = RarityRing13(t, "RarityFrame13", frameArea, tint);
+            picture.position += area.position - frameArea.position;
+            picture.size += area.size - frameArea.size;
+            float art = Mathf.Min(picture.width - 2, picture.height - (strip ? 22 : 2));
+            CardArt13(t, card, picture.center.x - art * .5f, picture.y + 1, art, true);
+            float gemX = frameArea.center.x, enchantY = top;
+            if (lead > 0) gemX = Mathf.Max(gemX, x + lead + 7);
+            if (lead > 0 && Enchanted13(card))
             {
-                stripWidth = oldWidth;
-                stripX = x + (w - stripWidth) * .5f;
+                gemX = Mathf.Max(x + lead + 7, Mathf.Min(gemX, x + w - 29));
+                if (gemX + 7 > x + w - 22) enchantY = top + 14;
             }
+            RarityGem13(t, rarity, tint, gemX, area.y + 5, 14);
+            if (disc > 0) OrdinalDisc13(t, card.ordinal, x, top, disc);
+            if (Enchanted13(card)) CardEnchant13(t, card, x + w - 20, enchantY, 20);
+            if (!strip) return;
+            float stripX = frameArea.x, stripWidth = frameArea.width;
             var numberInk = TileInk114(BadgeTint114(dynamicValue, card.valueWarning), out var bandInk);
             UiKit.Box(t, "TileValue114", stripX, stripY, stripWidth, 22, bandInk);
             var label = NoWrap11(UiKit.Text(t, "State", shortValue, stripX, stripY, stripWidth, 22, 19.5f, numberInk, TextAlignmentOptions.Center));

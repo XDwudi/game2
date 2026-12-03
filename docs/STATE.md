@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## V1.1.4 开发记录（2026-12-03）
+
+冻结候选 `bc89c0ad` 在 Unity 6000.6.7f1 完成 EditMode 7,642/7,642、1080p PlayMode 523/523、720p PlayMode 520/523，均零跳过。720p 的三个失败是五字复制目标的数值条与图标框不同宽、彩绘玻璃卡名的字体角色检查、瑞士满载商店的构筑图块高度。保留三份原始 NUnit、各自的程序集绑定与失败画面。此候选处于 REWORK。[编辑器全量](../evidence/v114/unity/nunit-20261202-192221.xml) · [1080p 全量](../evidence/v114/unity/nunit-20261202-202510.xml) · [720p 全量](../evidence/v114/unity/nunit-20261202-212418.xml) · [三项失败详情](../artifacts/cache/v114/production/freeze-bc89c0ad-issues/all-720-failures.json)
+
 ## V1.1.4 开发记录（2026-12-02）
 
 产品提交 `4a0af27a` 的卡面与历史回归专项在 720p 通过 12/12，在 1080p 通过 6/6，均零跳过。720p 的 C05 短句完整印出 11/11 个字符，TMP 溢出与截断标志均已清除。CT04 在两档各量完默认、瑞士两种风格合计 20 张卡。另有六主题的结算全屏巡检和真实鼠标干扰后的卡牌画廊检查在 720p 通过。正式冻结继续按完整发现清单执行。[720p 实机](../evidence/v114/unity/nunit-20261202-191144.xml) · [1080p 实机](../evidence/v114/unity/nunit-20261202-191325.xml) · [原图与纸面测量](../artifacts/cache/v114/production/rework-2fec168d-issues/card/after/4a0af27a/) · [最终文字核对](../artifacts/cache/v114/production/rework-2fec168d-issues/text-4a0af27a/README.md)

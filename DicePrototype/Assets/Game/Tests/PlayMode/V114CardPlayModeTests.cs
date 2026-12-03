@@ -272,34 +272,155 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest]
-        public IEnumerator PLAY_V114_CARD_LongMimicNameFitsTheOwnedTileAtFullInkHeight()
+        public IEnumerator PLAY_V114_CARD_LongMimicNameFitsTheOwnedTileAtFullInkHeight([ValueSource(nameof(MaterialThemes114))] string theme)
         {
             var state = ShopBoundaryFixture();
             Equip09(state, "C41", "C155");
             yield return LoadBoundaryFixture(state); ResumeBoundaryFixture();
-            app.ApplyTheme11(ReviewTheme114);
-            yield return W11Settle();
-            var tile = Button("Controller_" + state.controllers[0].instanceId).transform;
+            yield return CapturePrintedMimic114(theme, "shop", "Build14", "C155", 5);
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_CARD_LongMimicNameFitsTheResultTileAtFullInkHeight([ValueSource(nameof(MaterialThemes114))] string theme)
+        {
+            StartRun("20261122");
+            Assert.That(app.UnlockDebug("XD is god"));
+            Assert.That(app.EnterDebugWorkspace());
+            Click("CloseDialog");
+            yield return TerminalFixture15("win");
+            if (HasActive("SkipResultReveal")) Click("SkipResultReveal");
+            yield return CapturePrintedMimic114(theme, "result", "EndBuild", "C45", 4);
+        }
+
+        private IEnumerator CapturePrintedMimic114(string theme, string view, string build, string target, int characters)
+        {
+            string priorTheme = app.ThemeId11, state = ExtraStateHash07(), save = ExtraFileHash07(app.SaveLocation);
+            string preference = PlayerPrefs.GetString(ThemeRegistry.PreferenceKey, "");
+            bool hadPreference = PlayerPrefs.HasKey(ThemeRegistry.PreferenceKey);
+            var sequence = app.Session.ActionSequence;
+            var cards = app.Session.State.controllers;
+            int i = cards.FindIndex(c => c.definitionId == "C41");
+            Assert.That(i, Is.InRange(0, cards.Count - 2));
+            Assert.That(cards[i+1].definitionId, Is.EqualTo(target));
+            string instance = cards[i].instanceId, adjacent = cards[i+1].instanceId;
+            string head = ReviewHead114(), resolution = Screen.width+"x"+Screen.height;
+            string root = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", "artifacts/cache/v114"));
+            string folder = Path.Combine(root, "mimic-tile", head, resolution, theme, view,
+                DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ"));
+            Directory.CreateDirectory(folder);
+            string file = view+"-long-mimic.png";
+            TestContext.Out.WriteLine("Mimic tile native evidence: "+folder);
+            try
+            {
+                app.ApplyTheme11(theme);
+                yield return W11Settle();
+                Assert.That(app.ThemeId11, Is.EqualTo(theme));
+                var tile = (RectTransform)Button("Controller_"+instance).transform;
+                Assert.That(tile.IsChildOf(FindActive<RectTransform>(build)), Is.True);
+                yield return new WaitForEndOfFrame();
+                var screen = ScreenCapture.CaptureScreenshotAsTexture();
+                byte[] png;
+                try { png = screen.EncodeToPNG(); }
+                finally { UnityEngine.Object.Destroy(screen); }
+                File.WriteAllBytes(Path.Combine(folder, file), png);
+                if (theme == GameTheme.DefaultId)
+                {
+                    string legacy = Path.Combine(root, "w4", resolution);
+                    Directory.CreateDirectory(legacy);
+                    File.WriteAllBytes(Path.Combine(legacy, file), png);
+                }
+                using (var report = File.CreateText(Path.Combine(folder, "geometry.txt")))
+                {
+                    report.WriteLine(head+" "+Application.unityVersion+" "+resolution+" "+theme+" "+view);
+                    report.WriteLine("runtime="+typeof(GameApp).Module.ModuleVersionId+" tests="+GetType().Module.ModuleVersionId+
+                        " core="+typeof(GameSession).Module.ModuleVersionId+" png="+ExtraHash07(png));
+                    report.WriteLine("source=C41/"+instance+" target="+target+"/"+adjacent+" state="+state+" save="+save);
+                    var ring = tile.Find("RarityFrame13").GetComponent<Image>();
+                    var face = (Image)tile.GetComponent<Button>().targetGraphic;
+                    var skin = ThemeRegistry.Find(theme);
+                    var expectedRing = skin.IsDefault ? UiKit.Template("ui_card_frame_rarity") : skin.Template("ui_card_frame_rarity");
+                    var expectedFace = skin.IsDefault ? UiKit.Template("ui_card_controller_compact") : skin.Template("ui_card_controller_compact");
+                    Assert.That(expectedRing, Is.Not.Null, theme);
+                    Assert.That(expectedFace, Is.Not.Null, theme);
+                    Assert.That(ring.sprite, Is.SameAs(expectedRing), theme);
+                    Assert.That(face.sprite, Is.SameAs(expectedFace), theme);
+                    report.WriteLine("ring slice="+ring.sprite.border.ToString("F3")+" ring-local inside="+W11bInnerRect(ring,true,true).ToString("F3")+
+                        " face slice="+face.sprite.border.ToString("F3")+" face-local paper="+W11bInnerRect(face,false,true).ToString("F3")+
+                        " screen tile="+ExtraBounds07(tile).ToString("F3"));
+                    CheckPrintedMimicTile114(tile, target, characters, report);
+                }
+            }
+            finally
+            {
+                app.ApplyTheme11(priorTheme);
+                string stateAfter = ExtraStateHash07(), saveAfter = ExtraFileHash07(app.SaveLocation);
+                bool preferenceUnchanged = PlayerPrefs.HasKey(ThemeRegistry.PreferenceKey) == hadPreference &&
+                    PlayerPrefs.GetString(ThemeRegistry.PreferenceKey, "") == preference;
+                if (!preferenceUnchanged)
+                {
+                    if (hadPreference) PlayerPrefs.SetString(ThemeRegistry.PreferenceKey, preference);
+                    else PlayerPrefs.DeleteKey(ThemeRegistry.PreferenceKey);
+                    PlayerPrefs.Save();
+                }
+                File.AppendAllText(Path.Combine(folder, "geometry.txt"), "restored theme="+app.ThemeId11+
+                    " stored preference unchanged="+preferenceUnchanged+" state="+stateAfter+" save="+saveAfter+
+                    " command sequence="+sequence+"/"+app.Session.ActionSequence+Environment.NewLine);
+                Assert.That(app.ThemeId11, Is.EqualTo(priorTheme));
+                Assert.That(preferenceUnchanged, Is.True, theme+" changed the stored theme choice");
+                Assert.That(stateAfter, Is.EqualTo(state), theme+" changed the player's run");
+                Assert.That(saveAfter, Is.EqualTo(save), theme+" changed the saved bytes");
+                Assert.That(app.Session.ActionSequence, Is.EqualTo(sequence), theme+" issued a command");
+            }
+        }
+
+        private void CheckPrintedMimicTile114(RectTransform tile, string target, int characters, TextWriter report)
+        {
+            var ring = (RectTransform)tile.Find("RarityFrame13");
             var strip = (RectTransform)tile.Find("TileValue114");
-            Assert.That(strip.rect.width, Is.EqualTo(((RectTransform)tile.Find("RarityFrame13")).rect.width).Within(.01f));
+            var disc = (RectTransform)tile.Find("OrdinalDisc11");
+            var band = CardLocalRect07(tile, strip);
+            var name = tile.Find("Name").GetComponent<TextMeshProUGUI>();
+            var nameInk = CardGlyphCheck07(tile, name, app.Config.Controller("C41").displayName, tile.rect.height);
             var value = tile.Find("State").GetComponent<TextMeshProUGUI>();
-            Assert.That(value.text, Is.EqualTo(app.Config.Controller("C155").displayName));
+            value.ForceMeshUpdate();
+            report.WriteLine("ring="+CardLocalRect07(tile, ring).ToString("F3")+" strip="+band.ToString("F3")+
+                " ordinal="+CardLocalRect07(tile, disc).ToString("F3")+" name ink="+nameInk.ink.ToString("F3"));
+            report.WriteLine(value.text+" font="+value.font.name+" size="+value.fontSize+
+                " horizontal="+value.characterHorizontalScale+" tracking="+value.characterSpacing);
+            var glyphs = value.textInfo.characterInfo.Take(value.textInfo.characterCount).ToArray();
+            foreach (var glyph in glyphs)
+            {
+                var low = strip.InverseTransformPoint(value.transform.TransformPoint(glyph.bottomLeft));
+                var high = strip.InverseTransformPoint(value.transform.TransformPoint(glyph.topRight));
+                report.WriteLine("  "+glyph.character+" strip-local "+low.ToString("F3")+" to "+high.ToString("F3"));
+            }
+            Assert.That(strip.rect.width, Is.EqualTo(ring.rect.width).Within(.01f));
+            Assert.That(strip.anchoredPosition.x, Is.EqualTo(ring.anchoredPosition.x).Within(.01f));
+            Assert.That(strip.rect.height, Is.EqualTo(22).Within(.01f));
+            Assert.That(strip.anchoredPosition.y - strip.rect.height,
+                Is.EqualTo(ring.anchoredPosition.y - ring.rect.height).Within(.01f));
+            Assert.That(CardOverlap07(band, CardLocalRect07(tile, disc)), Is.False);
+            Assert.That(nameInk.errors, Is.Empty, "Owned C41 name");
+            Assert.That(CardOverlap07(band, nameInk.ink), Is.False);
+            Assert.That(value.text, Is.EqualTo(app.Config.Controller(target).displayName));
             Assert.That(value.fontSize, Is.GreaterThanOrEqualTo(19.5f));
             Assert.That(value.rectTransform.localScale.y, Is.EqualTo(1));
             Assert.That(value.characterHorizontalScale, Is.InRange(.82f, 1f));
             Assert.That(value.characterSpacing, Is.InRange(-6f, 0f));
-            value.ForceMeshUpdate();
-            Assert.That(value.textInfo.characterCount, Is.EqualTo(5));
+            Assert.That(glyphs.Length, Is.EqualTo(characters));
             var bounds = ExtraBounds07(strip);
-            foreach (var glyph in value.textInfo.characterInfo.Take(value.textInfo.characterCount))
+            foreach (var glyph in glyphs)
             {
                 Assert.That(glyph.isVisible, Is.True);
+                var localLow = strip.InverseTransformPoint(value.transform.TransformPoint(glyph.bottomLeft));
+                var localHigh = strip.InverseTransformPoint(value.transform.TransformPoint(glyph.topRight));
+                Assert.That(localLow.y, Is.GreaterThanOrEqualTo(strip.rect.yMin-.1f));
+                Assert.That(localHigh.y, Is.LessThanOrEqualTo(strip.rect.yMax+.1f));
                 var left = RectTransformUtility.WorldToScreenPoint(null, value.rectTransform.TransformPoint(glyph.bottomLeft));
                 var right = RectTransformUtility.WorldToScreenPoint(null, value.rectTransform.TransformPoint(glyph.topRight));
                 Assert.That(left.x, Is.GreaterThanOrEqualTo(bounds.xMin-.1f));
                 Assert.That(right.x, Is.LessThanOrEqualTo(bounds.xMax+.1f));
             }
-            yield return ShotCard114("shop-long-mimic");
         }
 
         [UnityTest]
