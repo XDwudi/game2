@@ -1,5 +1,5 @@
 {
-  "source": "a40909939b2d83240567d123f56ba0ba33c6bf5f",
+  "source": "b92d57c48a37a50df57a5180109cb5642a92e23b",
   "files": {
     "DicePrototype/Assets/Game/Core/Rules/ConfigJsonContract.cs": "DTO 的公开字段组成严格 JSON 契约；此次仅更新注释说明 faceText、faceValue。",
     "DicePrototype/Assets/Game/Core/Rules/ConfigValidation.cs": "逐卡检查两字段非空、短句不超过 16 个 Unicode 码点。三个新增英文异常只用于配置验证。",
@@ -11,7 +11,7 @@
     "DicePrototype/Assets/Game/Runtime/DiceTable.Mesh114.cs": "非默认主题的镀金骰点使用线性空间墨色绘制外圈。此处只构造几何与颜色。",
     "DicePrototype/Assets/Game/Runtime/DiceTable.Temporary071.cs": "临时骰表现与主题模型同步，构件/材质标识不承担玩家文字。",
     "DicePrototype/Assets/Game/Runtime/DiceTable.cs": "主题模型、摆放与可见性按当前骰子更新，规则和计分文字保持。",
-    "DicePrototype/Assets/Game/Runtime/GameApp.cs": "牌型升级的 Description 明确每级增加牌型倍率。增量与最高等级仍从该牌型配置取值，颜色牌型保持加成。",
+    "DicePrototype/Assets/Game/Runtime/GameApp.cs": "牌型升级的 Description 明确每级增加牌型倍率。增量与最高等级仍从该牌型配置取值，颜色牌型保持加成。 Refresh 在商店布局刷完后，仅当指定升级或自选改造的纸面仍启用时，按当前纸面与背景字形的位置重算残缺文字的显隐。原有 115 处字符串按方法、顺序和内容逐一相同，沿用原说明与数值。",
     "DicePrototype/Assets/Game/UI/Art07ButtonMotion.cs": "LateUpdate 在 Unity 编辑器的逐帧实墨取证期间保留卡片当时的实际姿态。取证结束恢复原状态。悬停、按下、减少动态及待机轻摆设置决定可用的运动见证。发布播放器沿用原按钮动画，文件没有玩家文案变更。",
     "DicePrototype/Assets/Game/UI/GameApp.Art071Screens.cs": "封面图形及标签位置按主题适配，种子、存档和开始操作仍使用原字段。浅托盘的封面卡排以托盘前缘和后沿中点重新计算纵坐标；菜单按钮、骰子与卡面显示文字的来源如前。 无存档时“开始新的一局”、有存档时“继续对局”的主按钮沿用主题指定字重及字号。代码里的 NewRun、ContinueRun 是选取按钮的对象名。 Menu071 按 deco 主题增描边样式；存档和练习/调试种子文本、分支与种子源不变。",
     "DicePrototype/Assets/Game/UI/GameApp.Art073DiceLibrary.cs": "真实当前骰面权重超过 1 时显示三角说明，六主题同条件。面图标继续取点数与面色。",
@@ -32,7 +32,7 @@
     "DicePrototype/Assets/Game/UI/GameApp.Loot15.cs": "放弃未领战利品的金钱来自配置；提示说明领取后不能折现。候选道具采用表中三条悬浮细则，点击可读详情追加的交互。",
     "DicePrototype/Assets/Game/UI/GameApp.MenuTray17.cs": "其余五套封面启用已签的主题托盘摆放，卡面从已批准的配置读取。",
     "DicePrototype/Assets/Game/UI/GameApp.Modals.cs": "存档失败保留检查磁盘权限、重试同一结果及放弃回到上次存档三项后果。概率行将名称与百分数的实际字形置于条形上方，改造对照继续使用同一百分数格式与「 → 」分隔。",
-    "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "自选页按可见字形安排名称、应用范围或不可用原因，以及短说明。所有字均须落在选中描边以内。价格来自会话报价，仍需选择并确认。PickerText114 按 TMP 字体行高调整文本框高度。升级名称、等级、售价、改造范围及标点按实测宽度排入单行，自选格为两行说明留白。前后比较沿用「→」。 自选改造按主题卡框可写区和 TMP 字形边界逐行定位名称、范围和说明，沿用原文字和报价。",
+    "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "自选页按可见字形安排名称、应用范围或不可用原因，以及短说明。所有字均须落在选中描边以内。价格来自会话报价，仍需选择并确认。PickerText114 按 TMP 字体行高调整文本框高度。升级名称、等级、售价、改造范围及标点按实测宽度排入单行，自选格为两行说明留白。前后比较沿用「→」。 自选改造按主题卡框可写区和 TMP 字形边界逐行定位名称、范围和说明，沿用原文字和报价。 PickerPaper114 在原纸面启用 PickerBackdrop114。Fit 先恢复透明度，再检查背景标签每字的四个角；同一标签既有整字被盖又有字形伸出时暂时收起整条残字。OnDisable 恢复原透明度。原有 107 处字符串按方法、顺序和内容逐一相同，商品名、标题、两种选择页的选项、范围、报价和确认按钮沿用原绑定。",
     "DicePrototype/Assets/Game/UI/GameApp.Play11.cs": "结束本关按钮缩短，奖励仍按过关报价与未用提交次数计算。对局持有道具只在悬浮显示细则前三条，完整详情保留表中交互例外。非默认主题的锁定骰左边距增至 12；玻璃主题的「骰池」标题按窗口字号显示。主题键 glass 只参与字号判断。 锁定可用时保留实际快捷键；待选骰超过剩余格数时显示“最多锁 N 颗”，不附快捷键。空选时仍显示“锁定 [键]”。 DrawStageCard11 用压力圈与卡框内边界收紧行间距。高压挑战/高压关仍由实际 stageKind 和 risk 判定；目标、加压倍率和实报金币条件原样。",
     "DicePrototype/Assets/Game/UI/GameApp.Play11Score.cs": "空提交栏提示缩短，锁定后的牌型与分数预览读取原来的手牌。",
     "DicePrototype/Assets/Game/UI/GameApp.Records111.cs": "主菜单成绩条的标签换为小窗字号、高对比墨色和粗体；实际分数与记录字段沿用原值。",

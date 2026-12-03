@@ -46,7 +46,22 @@ namespace DiceCraft.Tests
                     Assert.That(title.text, Is.EqualTo("三条带一对"));
                     Assert.That(heading.text, Is.EqualTo("升级与服务"));
                     var frame = new ResolutionFrame114 { page=stage, theme=app.ThemeId11, width=Screen.width, height=Screen.height };
-                    yield return IsolateText114(new[]{title,heading}, app.canvas.transform, frame, folder);
+                    var capture = IsolateText114(new[]{title,heading}, app.canvas.transform, frame, folder);
+#if UNITY_EDITOR
+                    // The product row sways while the section heading stays still. Compare the three
+                    // frames at the row's current pose, then return its motion to the prior state.
+                    var motion = title.GetComponentInParent<Art07ButtonMotion>();
+                    Assert.That(motion, Is.Not.Null, stage);
+                    bool wasHeld = motion.HoldRenderedPoseForInk;
+                    try
+                    {
+                        motion.HoldRenderedPoseForInk = true;
+                        yield return capture;
+                    }
+                    finally { motion.HoldRenderedPoseForInk = wasHeld; }
+#else
+                    yield return capture;
+#endif
                     File.WriteAllText(Path.Combine(folder,stage+".json"), JsonUtility.ToJson(frame,true));
                     Assert.That(frame.issues, Is.Empty, stage+" "+string.Join("; ",frame.issues));
                     foreach (var label in new[]{title,heading})
