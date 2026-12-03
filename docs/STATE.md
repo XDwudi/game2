@@ -2,6 +2,8 @@
 
 ## V1.1.4 开发记录（2026-12-03）
 
+战利品专项 `b1cc370b` 在 720p 固定同一轻摆姿态并单独隐藏、恢复每行标题，复现了第一、第二张特制骰子卡上的浅墨越界。合计 3 个像素，还原漂移为 0。已将品名两侧各扩入纸面留白 2 个设计单位，准备复测相反的轻摆姿态，以及六主题原窗口。[原始反例](../evidence/v114/unity/nunit-20261203-195629.xml) · [每个像素与原图](../artifacts/cache/v114/loot-name-ink/b1cc370ba3d56c31e63dc5bfd825e28c4685acd3/1280x720/)
+
 `e0d3878d` 已修复四套主题生成器，7 个原失败测试按完整重生成流程全部通过。新冻结源 EditMode 7,642/7,642、1080p PlayMode 535/535。720p PlayMode 为 534/535。默认战利品 L5 的“金面 6 · 蓝面多”首字有一处浅墨落在原文字框边界附近，两次实图中的卡片轻摆姿态不同。保留原始图、蓝边及纸面颜色测量，增加同一实际姿态的独立文字显隐与还原取证。十骰 1080p 长测中位 2.4457 ms，同机独立短窗 1× 为 2.4711 ms、4× 为 2.2957 ms，比历史原版 1.5756 ms 高；同期旧版对照待测。[7 项复测](../artifacts/cache/v114/production/freeze-e0d3878d-issues/theme-schema/receipt.json) · [1080p](../evidence/v114/unity/nunit-20261203-184154.xml) · [720p](../evidence/v114/unity/nunit-20261203-194958.xml) · [字形与纸面原图](../artifacts/cache/v114/production/freeze-e0d3878d-issues/loot-default/ink/README.md) · [十骰短窗原件](../artifacts/cache/v114/production/freeze-e0d3878d-issues/perf-full/isolated-20261203-195034-540968/result.json)
 
 候选 `2873f967` 在构建门禁进入 REWORK。EditMode 7,642/7,642，1080p 与 720p PlayMode 各 535/535，均零跳过。六主题 66 个窗口共 990 页通过，47,998 次文本测量的最低实墨为 13 px。六主题两档相册的 1,044 对新旧图已按同槽位配齐。规则、会话、表现宿主分别通过 4,294、643、2,573 项。Python 718 项中 7 项失败，涉及漫画、黑金、玻璃及瑞士主题的警示底色字段重生成和结构检查。两平台构建尚未开始。[Python 原始日志](../evidence/v114/hosts/freeze-2873f967/python.log) · [六主题逐窗记录](../artifacts/cache/v114/production/freeze-2873f967-issues/matrix-history/README.md) · [六主题相册对照](../artifacts/cache/v114/production/freeze-2873f967-issues/album-preflight/final-preview/index.html) · [冻结阶段记录](../artifacts/cache/v114/production/freeze-2873f967-pipeline/stages.json)

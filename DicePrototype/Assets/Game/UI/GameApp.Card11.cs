@@ -347,9 +347,13 @@ namespace DiceCraft
                 var body=UiKit.Text(t,"ShortText11",text,content.x,0,content.width,10,20,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.Top);
                 body.lineSpacing=-14;body.enableAutoSizing=false;body.textWrappingMode=TextWrappingModes.Normal;
                 float minArt=shop?72:56,floorArt=Mathf.Min(40,content.width-8),namePx=0,textH=0,art=0,artTop=0;
+                // Dice reward titles can reach the physical font floor. Use two units of the four-unit
+                // inner gutter on each side while keeping the name centred and inside the painted ring.
+                float nameOutset = card.rewardDie == null ? 0 : 2;
                 for(int shrink=0;shrink<20;shrink++)
                 {
-                    var nameLabel=FitLine13(t,"Name",title,content.x+insetL,y,content.width-insetL-insetR,22,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.Center,true,namePx,TextRole.CardName);
+                    var nameLabel=FitLine13(t,"Name",title,content.x+insetL-nameOutset,y,content.width-insetL-insetR+2*nameOutset,
+                        22,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.Center,true,namePx,TextRole.CardName);
                     artTop=y+nameLabel.rectTransform.rect.height+2;
                     float font=20;
                     for(int step=0;step<60;step++)
