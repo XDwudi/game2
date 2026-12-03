@@ -525,16 +525,29 @@ namespace DiceCraft
             float stripY = area.yMax - 22;
             // A long value can use the paper below the ordinal. The name's line box
             // includes blank ascent and descent; only its printed glyphs need that space.
-            float clearMarker = top + disc + 2;
+            float ordinalTop = top;
+            float clearMarker = ordinalTop + disc + 2;
             if (strip && lead > 0 && stripY < clearMarker && PreferredWidth11(shortValue, 19.5f) + 3 > area.width &&
                 GlyphBox11(name, out var tileNameInk))
             {
-                var position = name.rectTransform.anchoredPosition;
-                float extra = Mathf.Max(0, clearMarker + 23 - (-position.y + tileNameInk.yMin));
-                float belowName = inner.yMax - 1 - (-position.y + tileNameInk.yMax);
-                if (extra <= Mathf.Max(0, belowName))
+                // Reserve the printed name, the full strip and the actual one- or two-digit disc.
+                // The normal layout has two units after the disc, one after the strip and one below the name.
+                float spare = inner.yMax - tileNameInk.height - 22 - disc;
+                if (spare >= 0)
                 {
-                    name.rectTransform.anchoredPosition = position + Vector2.down * extra;
+                    float gap = 1;
+                    if (spare < top + 4)
+                    {
+                        // Share the remaining paper instead of clipping the value beside the disc.
+                        // Only a larger marker may need the outer corner; its own circle backs the number.
+                        float corner = Mathf.Min(inner.yMin, Mathf.Max(0, spare - 2));
+                        ordinalTop = Mathf.Clamp(spare - 3, corner, top);
+                        gap = Mathf.Min(1, (spare - ordinalTop) / 3);
+                        clearMarker = ordinalTop + disc + gap;
+                    }
+                    var position = name.rectTransform.anchoredPosition;
+                    float shift = Mathf.Max(0, clearMarker + 22 + gap - (-position.y + tileNameInk.yMin));
+                    name.rectTransform.anchoredPosition = position + Vector2.down * shift;
                     stripY = clearMarker;
                 }
             }
@@ -555,7 +568,7 @@ namespace DiceCraft
                 if (gemX + 7 > x + w - 22) enchantY = top + 14;
             }
             RarityGem13(t, rarity, tint, gemX, area.y + 5, 14);
-            if (disc > 0) OrdinalDisc13(t, card.ordinal, x, top, disc);
+            if (disc > 0) OrdinalDisc13(t, card.ordinal, x, ordinalTop, disc);
             if (Enchanted13(card)) CardEnchant13(t, card, x + w - 20, enchantY, 20);
             if (!strip) return;
             float stripX = frameArea.x, stripWidth = frameArea.width;

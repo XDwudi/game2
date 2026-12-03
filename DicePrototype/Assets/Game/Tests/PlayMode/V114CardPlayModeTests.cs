@@ -349,6 +349,23 @@ namespace DiceCraft.Tests
                         " screen tile="+ExtraBounds07(tile).ToString("F3"));
                     CheckPrintedMimicTile114(tile, target, characters, report);
                 }
+#if UNITY_EDITOR
+                var motion = tile.GetComponent<Art07ButtonMotion>();
+                bool wasHeld = motion != null && motion.HoldRenderedPoseForInk;
+                try
+                {
+                    if (motion != null) motion.HoldRenderedPoseForInk = true;
+                    var labels = new[]{tile.Find("Name").GetComponent<TextMeshProUGUI>(),tile.Find("State").GetComponent<TextMeshProUGUI>()};
+                    var ink = new ResolutionFrame114 { page = view+"-mimic", width = Screen.width, height = Screen.height };
+                    yield return IsolateText114(labels, tile, ink, folder);
+                    File.WriteAllText(Path.Combine(folder, "ink.json"), JsonUtility.ToJson(ink, true));
+                    Assert.That(ink.glyphs.Count, Is.EqualTo(labels.Length), "Both the card name and copied name must print.");
+                    Assert.That(ink.issues, Is.Empty, string.Join("\n", ink.issues));
+                    foreach (var label in ink.textAttribution)
+                        Assert.That(label.characters.All(c=>c.inkPixels>0), Is.True, label.path+" has a missing character");
+                }
+                finally { if (motion != null) motion.HoldRenderedPoseForInk = wasHeld; }
+#endif
             }
             finally
             {
@@ -395,10 +412,18 @@ namespace DiceCraft.Tests
                 report.WriteLine("  "+glyph.character+" strip-local "+low.ToString("F3")+" to "+high.ToString("F3"));
             }
             Assert.That(strip.rect.width, Is.EqualTo(ring.rect.width).Within(.01f));
-            Assert.That(strip.anchoredPosition.x, Is.EqualTo(ring.anchoredPosition.x).Within(.01f));
             Assert.That(strip.rect.height, Is.EqualTo(22).Within(.01f));
-            Assert.That(strip.anchoredPosition.y - strip.rect.height,
-                Is.EqualTo(ring.anchoredPosition.y - ring.rect.height).Within(.01f));
+            // A swaying card rotates each painted child about the card centre. The two
+            // bottom corners must still coincide in the painted frame's own coordinates.
+            var worldCorners = new Vector3[4];
+            strip.GetWorldCorners(worldCorners);
+            var leftFoot = ring.InverseTransformPoint(worldCorners[0]);
+            var rightFoot = ring.InverseTransformPoint(worldCorners[3]);
+            report.WriteLine("strip bottom in ring space: "+leftFoot.ToString("F3")+" to "+rightFoot.ToString("F3"));
+            Assert.That(leftFoot.x, Is.EqualTo(ring.rect.xMin).Within(.01f));
+            Assert.That(rightFoot.x, Is.EqualTo(ring.rect.xMax).Within(.01f));
+            Assert.That(leftFoot.y, Is.EqualTo(ring.rect.yMin).Within(.01f));
+            Assert.That(rightFoot.y, Is.EqualTo(ring.rect.yMin).Within(.01f));
             Assert.That(CardOverlap07(band, CardLocalRect07(tile, disc)), Is.False);
             Assert.That(nameInk.errors, Is.Empty, "Owned C41 name");
             Assert.That(CardOverlap07(band, nameInk.ink), Is.False);
@@ -414,6 +439,8 @@ namespace DiceCraft.Tests
                 Assert.That(glyph.isVisible, Is.True);
                 var localLow = strip.InverseTransformPoint(value.transform.TransformPoint(glyph.bottomLeft));
                 var localHigh = strip.InverseTransformPoint(value.transform.TransformPoint(glyph.topRight));
+                Assert.That(localLow.x, Is.GreaterThanOrEqualTo(strip.rect.xMin-.1f));
+                Assert.That(localHigh.x, Is.LessThanOrEqualTo(strip.rect.xMax+.1f));
                 Assert.That(localLow.y, Is.GreaterThanOrEqualTo(strip.rect.yMin-.1f));
                 Assert.That(localHigh.y, Is.LessThanOrEqualTo(strip.rect.yMax+.1f));
                 var left = RectTransformUtility.WorldToScreenPoint(null, value.rectTransform.TransformPoint(glyph.bottomLeft));

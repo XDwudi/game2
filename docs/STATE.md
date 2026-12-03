@@ -2,6 +2,8 @@
 
 ## V1.1.4 开发记录（2026-12-03）
 
+产品提交 `49842720` 的 720p、1080p 专项分别为 17/23、18/23。两档都通过了玻璃卡名角色、六主题构筑图块净空、十卡排版及六种终局的检查。瑞士 C45 保留 19.5 号字和 13 个字形，1080p 的行间空白由 9 行像素调整到 5 行，底部由 0 行增加到 2 行。六主题的四字终局图块均通过。五字商店图块仍在返工，720p 的三彩、漫画、黑金实图检出数值文字横向越出底条；另有检查在卡牌轻摆时比较了不同参照点的坐标。[720p 实机](../evidence/v114/unity/nunit-20261203-081207.xml) · [1080p 实机](../evidence/v114/unity/nunit-20261203-081515.xml) · [C45 实墨](../artifacts/cache/v114/production/freeze-bc89c0ad-issues/compact-leading/after-C45.json) · [六主题图块原件](../artifacts/cache/v114/mimic-tile/4984272097c98a71d279b1dacf0bf16945f6e91f/)
+
 冻结候选 `bc89c0ad` 在 Unity 6000.6.7f1 完成 EditMode 7,642/7,642、1080p PlayMode 523/523、720p PlayMode 520/523，均零跳过。720p 的三个失败是五字复制目标的数值条与图标框不同宽、彩绘玻璃卡名的字体角色检查、瑞士满载商店的构筑图块高度。保留三份原始 NUnit、各自的程序集绑定与失败画面。此候选处于 REWORK。[编辑器全量](../evidence/v114/unity/nunit-20261202-192221.xml) · [1080p 全量](../evidence/v114/unity/nunit-20261202-202510.xml) · [720p 全量](../evidence/v114/unity/nunit-20261202-212418.xml) · [三项失败详情](../artifacts/cache/v114/production/freeze-bc89c0ad-issues/all-720-failures.json)
 
 ## V1.1.4 开发记录（2026-12-02）
