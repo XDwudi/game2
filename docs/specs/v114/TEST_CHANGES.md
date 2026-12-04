@@ -2,6 +2,12 @@
 
 基线为 `cd0dd745`。验收条件见 [更新方案 §14](UPDATE_PLAN.md)。
 
+### 商店纸面四边与真实货架姿态
+
+冻结 `4261bb11` 的五控件专项漏查了容量行。扩充原有两个选择器用例后，每次打开都检查原货架上的容量、道具标题、拖动提示和纸边文字。来自种子 5000 的首店保留正常轻摆，另一套货架复用正式分辨率巡检的减少动态设置。瑞士 1600×900 的原反例要求等货架自然转至 0.580°～0.589° 再打开自选改造。[同角度的复现与修复](../../../artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/gutter/observed-poses/tilted-edges/summary.json)
+
+每个场景分别保留实际绘制、强制显示并保留纸面、同姿撤纸、关窗后的画面，用开字、关字及还原帧归属每个字的墨迹。捕捉时固定纸面前后按钮的绘制姿态，随后恢复轻摆。1440p 的“道”在纸内确实少一个像素，仍记为裁切。4K 默认主题的两处差异位于纸外，逐通道复算为同一底色上亮度差 21 和 22 的舍入，纸内像素、逐字范围和图层可见性均一致。专项在两种货架、两张纸、六主题、十一档窗口共 264 个场景中测得 7,992 组文字，77/77 用例通过。590 次文字位移在关闭时恢复；同窗的原始严格差异、点击面四角和逐字判读可复算。[十一档源绑定索引](../../../artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-summary.json) · [1440p 的纸内反例](../../../artifacts/cache/v114/production/rework-4261bb11-issues/text-review/native-1440-one-pixel-original.json) · [4K 的纸外差异](../../../artifacts/cache/v114/production/rework-4261bb11-issues/text-review/4k-green-qa-only.json)
+
 ### 首次冻结复核的三个反例
 
 `09e88c70` 的普通字号和控件尺寸检查都通过了，黑金高亮按钮中“回”的原始字形却是实心块。ACT05 在实际提交、免费撤回两种状态隔离同一个字的墨迹，测量两个内部留白，并检查相邻字符所属字体。Unity 重新烘焙后，序列化资源只删除这一项字符映射，原 2048×2048 图集的全部 4,194,304 个字节和 1,784 对字距保持一致。字库 EditMode 专项 9/9。[前后像素与字库检查](../../../artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/README.md)

@@ -1,0 +1,1379 @@
+{
+  "schema": 1,
+  "kind": "修复专项开发记录",
+  "historicalQaBase": "4261bb11ce4f29b3b9d48f5440554229940d4f1a",
+  "productCommit": "876534eb22a1aace567c72cfed689a64b0e8394d",
+  "gitInputFiles": [
+    {
+      "path": "DicePrototype/Assets/Game/Tests/PlayMode/V114ShopPlayModeTests.cs",
+      "gitBlob": "4b26112f71139bc077f5a254f08a9ded21e34490",
+      "sha256": "6b4cf03b41bf446c7d46792d08a0b69cd5f27fee6593020d863c989637377f53"
+    },
+    {
+      "path": "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs",
+      "gitBlob": "7bdcfcfc59ebc6f695318eaa94e8397403baa2d7",
+      "sha256": "e18d628fb9030bf4ded8f5e004b8bc3c20daa84a11dc4fbf2b831c3278faba07"
+    }
+  ],
+  "failedCapacityReproduction": {
+    "size": "1920x1080",
+    "run": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/old-four-edges-fixture-1920x1080/run.json",
+      "sha256": "ddd9da0002de0910b84d4b5c90af90b91e926d79d3233631485861422db7672e"
+    },
+    "xml": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/old-four-edges-fixture-1920x1080/nunit-20261204-111748.xml",
+      "sha256": "ed244bdfc32f1c97c3a76e0e88ca198acf5726806bb3dda7a9336ec2df63638f"
+    },
+    "binding": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/old-four-edges-fixture-1920x1080/nunit-20261204-111748.binding.json",
+      "sha256": "382f4d998b1a936df7ef54503a5fea0e0b9fbfee25dedaeb588a68f3efce1348"
+    },
+    "exit": 2,
+    "counts": {
+      "Failed": 4,
+      "Passed": 2
+    },
+    "mvid": {
+      "DiceCraft.PlayModeTests": "19ff64ff-fa67-4349-a4fa-213e271b5bb4",
+      "DiceCraft.Runtime": "257d45ec-a0e3-42cd-8b31-3be49c0a8854"
+    },
+    "failedThemes": [
+      "default",
+      "glass",
+      "sancai",
+      "swiss"
+    ],
+    "originalCapacityFailure": [
+      "default",
+      "glass",
+      "sancai",
+      "swiss"
+    ],
+    "testInput": "b2b06d29bd0c732b9e5805efb22524551e9a6be119f01ffc079d600efd47c974"
+  },
+  "failedSwissItemOnFirstRepair": {
+    "size": "1600x900",
+    "run": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/run.json",
+      "sha256": "b03e2300aae68ef7d5eaf51f09780fb325015feb253bb6c0adb876b946e74bc5"
+    },
+    "xml": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/nunit-20261204-112355.xml",
+      "sha256": "f1109a3435ddddb5ea01e5e68a6b42a1e1bc0371838d4a5447997d3b1fc37334"
+    },
+    "binding": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/nunit-20261204-112355.binding.json",
+      "sha256": "5492b9ef1b5c72630d8b4478a75ff49fa93b1990a4e76b3c2669277bac3285d3"
+    },
+    "exit": 2,
+    "counts": {
+      "Passed": 6,
+      "Failed": 1
+    },
+    "mvid": {
+      "DiceCraft.PlayModeTests": "e4bcdb2d-e852-4e12-82c0-bb03e03c0a0d",
+      "DiceCraft.Runtime": "9519d135-367c-4e63-8a5e-15ce9df75203"
+    },
+    "workingSource": {
+      "DicePrototype/Assets/Game/Tests/PlayMode/V114ShopPlayModeTests.cs": "b2b06d29bd0c732b9e5805efb22524551e9a6be119f01ffc079d600efd47c974",
+      "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "02641c2a59bba233f4eaa4db8be55398297267b83308846d6e4cc4be3b072957"
+    },
+    "theme": "swiss",
+    "scene": "seed5000-CustomUpgrade111",
+    "path": "HUD/Screen/ShopProducts/Product_OFFER_00006/Category13",
+    "text": "道具",
+    "readback": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/paper-edges-1600x900/index.json",
+      "sha256": "a08fe821b05793e87508c184ebf8c4317c8b52a79fc737df4c28941622ca0049"
+    },
+    "geometry": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/geometry/seed5000-CustomUpgrade111.json",
+      "sha256": "cec83141c4f9df854bd93756654355b59b910468c33a54ea922f5b56f0066e57"
+    },
+    "nativeFrames": {
+      "as-drawn": {
+        "glyphPixels": [
+          0,
+          0
+        ],
+        "files": [
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-as-drawn.json",
+            "sha256": "91154b1bfcfdd8061fece004df51277081a0db808476741bcd758698d6a7cc74"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-as-drawn-on.png",
+            "sha256": "b758459638fff7552f299ae7c62599d419403c5e62b42cd7063e09f1809c38ce"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-as-drawn-0-off.png",
+            "sha256": "094714c30ddcb13c6fbbf31c1fdaa14de11e6b5b736cc5da1039fbc7df8f39e1"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-as-drawn-0-restored.png",
+            "sha256": "73cbca6561841545035e08e3592aeb5aaed7255fe16be231e546d1d141a62b3b"
+          }
+        ]
+      },
+      "with-paper": {
+        "glyphPixels": [
+          132,
+          126
+        ],
+        "files": [
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-with-paper.json",
+            "sha256": "ac83738ebb4ea20cc16c05caf7b74ba0c659e281ea4fc7ebddb2d97ae2781408"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-with-paper-on.png",
+            "sha256": "ce377591295f32dbefcbcd15551ce15e060c353db88f3d739e45fbe96276b747"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-with-paper-0-off.png",
+            "sha256": "d34531d017d33bacd26c6682d411437e110f98d99e889032d6293df12350cff0"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-with-paper-0-restored.png",
+            "sha256": "ea8084814c3359a2db9e36b048c391d0ae48b3f9d217de73123c462afec61e11"
+          }
+        ]
+      },
+      "without-paper": {
+        "glyphPixels": [
+          132,
+          126
+        ],
+        "files": [
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-without-paper.json",
+            "sha256": "76b7b8c4b3bc391701dea47ccc5fd36e183a5d7949ccacf815060a4c1b7edfe8"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-without-paper-on.png",
+            "sha256": "cafa75088d77ffc7a527fb0553e152b428e1d2f55b35279d6e567814a61009a5"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-without-paper-0-off.png",
+            "sha256": "6b1a7b87b5b0c4e22ecc0b4b5861b9cfab2142b340f51fc599b12f8f2bdad745"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-without-paper-0-restored.png",
+            "sha256": "edf13911a1bef9aab51fb90aae0e189e8fce05eba066c075e78a6ccb271bcbe5"
+          }
+        ]
+      },
+      "closed": {
+        "glyphPixels": [
+          141,
+          128
+        ],
+        "files": [
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-closed.json",
+            "sha256": "950d9a6502e6633c33c134c1e6cedb1a38f25388a168c20d275491d645b95363"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-closed-on.png",
+            "sha256": "13d16710f2e894ed34e9bf30decc357b916a3740b39941807e6d91e7d1858a48"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-closed-0-off.png",
+            "sha256": "5d62678ed2098898aceb7b0c712c5e36306a4a6d645228c2154e1f665350bb01"
+          },
+          {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T112300493Z/seed5000-CustomUpgrade111-closed-0-restored.png",
+            "sha256": "f2322cc522e3c618780a43a2f02ebdd14feeb975dbaf6ce7f7e06dc638b7a29a"
+          }
+        ]
+      }
+    }
+  },
+  "failedOnePixelBoundaryOnFirstRepair": {
+    "size": "2560x1440",
+    "run": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-2560x1440/run.json",
+      "sha256": "d043ceafd8bb3fc0196b6287606aafa752aed0ef3c5af69aa8a1fb7b260c08bf"
+    },
+    "xml": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-2560x1440/nunit-20261204-113419.xml",
+      "sha256": "08e8ab7a3ffd9f1eadebc3d3bc5c21e036d59eef152ea9fa174bb3da1f9f967c"
+    },
+    "binding": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-2560x1440/nunit-20261204-113419.binding.json",
+      "sha256": "9ad81204560878ec01df0578f67eda17b85a995cba9d197a0496758c3fc5eec5"
+    },
+    "exit": 2,
+    "counts": {
+      "Failed": 4,
+      "Passed": 3
+    },
+    "mvid": {
+      "DiceCraft.PlayModeTests": "e4bcdb2d-e852-4e12-82c0-bb03e03c0a0d",
+      "DiceCraft.Runtime": "9519d135-367c-4e63-8a5e-15ce9df75203"
+    },
+    "workingInputs": {
+      "DicePrototype/Assets/Game/Tests/PlayMode/V114ShopPlayModeTests.cs": "b2b06d29bd0c732b9e5805efb22524551e9a6be119f01ffc079d600efd47c974",
+      "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "02641c2a59bba233f4eaa4db8be55398297267b83308846d6e4cc4be3b072957"
+    },
+    "readback": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/paper-edges-2560x1440/index.json",
+      "sha256": "e87627e9a2ce800c99efcf08258534552984ff700b88f30c60845ff606fce58f"
+    },
+    "nativeOnePixelExamples": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/gutter/paper-edges-2560x1440-cut-pixels.json",
+      "sha256": "93c293a09c8146930cc07b681f5804a8cf433ffcea8c1709aeac140a1d967c2e"
+    },
+    "nativeLossesByTheme": {
+      "default": 4,
+      "swiss": 4,
+      "sancai": 4,
+      "glass": 4
+    }
+  },
+  "old4kControl": {
+    "size": "3840x2160",
+    "run": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-3840x2160/run.json",
+      "sha256": "e105a27bc77da0f06b038e31bc6b254df883c9ab67ecd2014da4f53b3050f212"
+    },
+    "xml": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-3840x2160/nunit-20261204-113747.xml",
+      "sha256": "02c149391da7e93a85417bda222b04a20ef879d58d28f1d2b794e490422cc27c"
+    },
+    "binding": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/paper-edges-3840x2160/nunit-20261204-113747.binding.json",
+      "sha256": "ab5fbe92367b30897d24f100fc35ced2d02cb676a25d4f434887fc26b6ed22c8"
+    },
+    "exit": 2,
+    "counts": {
+      "Failed": 2,
+      "Passed": 5
+    },
+    "mvid": {
+      "DiceCraft.PlayModeTests": "e4bcdb2d-e852-4e12-82c0-bb03e03c0a0d",
+      "DiceCraft.Runtime": "9519d135-367c-4e63-8a5e-15ce9df75203"
+    },
+    "workingInputs": {
+      "DicePrototype/Assets/Game/Tests/PlayMode/V114ShopPlayModeTests.cs": "b2b06d29bd0c732b9e5805efb22524551e9a6be119f01ffc079d600efd47c974",
+      "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "02641c2a59bba233f4eaa4db8be55398297267b83308846d6e4cc4be3b072957"
+    },
+    "oldControls": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/gutter/4k-controls.json",
+      "sha256": "babd1b1faacbdf40119924c5a76d55d51a3c8322097807dd1b34721e946c5453"
+    },
+    "oldSwissStudyFrame": {
+      "study.json": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/old-swiss-4k/20261204T113745091Z/study.json",
+        "sha256": "3e25ff56839a2948a4e876b0765f19baa172bfd696e2ccaaf10183da5f029074"
+      },
+      "study-on.png": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/old-swiss-4k/20261204T113745091Z/study-on.png",
+        "sha256": "b5fcdfa0ee9edaf5f27c981c6af7c1be8a589fb29e9cb1f9a922d086a24b7e20"
+      },
+      "study-0-off.png": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/old-swiss-4k/20261204T113745091Z/study-0-off.png",
+        "sha256": "6092dd1faf61a18578f3a97084bdafa90d77234002321de4133830bdd54d7ca6"
+      },
+      "study-0-restored.png": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/old-swiss-4k/20261204T113745091Z/study-0-restored.png",
+        "sha256": "19c2f5128e15fe557797a66e6bdd8b9e8786750bc1a9067b9acdc398b6dd34ab"
+      }
+    },
+    "unstable": 47,
+    "spuriousInk": 5
+  },
+  "targetedNativeMatrices": {
+    "actualSourceBoundWindows": 8,
+    "pagesPerWindow": 3,
+    "matchedOriginalScreenshots": 24,
+    "matchedRepairedScreenshots": 24,
+    "oldFramesPending": [],
+    "formerlyHiddenRestoredInTheseEight": 20,
+    "sameFixtureLabelPairs": 484,
+    "sameFixtureVisibilityDisagreements": [],
+    "sourceBoundMatrixComparison": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-matrix-probes.json",
+      "sha256": "9ac995857ca57e5c4487dbbd1b623459ce08844b7653e1b84b054d10dbad9950"
+    },
+    "localImagesAndReceipts": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/matrix-player-complete/index.json",
+      "sha256": "113b48a5793c8e04caca071dd60ef3a172ec0b97f264251b250b6e251097c0fe"
+    },
+    "completeEightWindowSupplement": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/matrix-player-complete/completed.json",
+      "sha256": "cbcf0fe0cbbb2c6bf712398980ef453a12c3b8959297e50e615ef9502e06a201"
+    }
+  },
+  "windows": [
+    {
+      "size": "1280x720",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x720/run.json",
+        "sha256": "175df54019dbf34da349aaf6a53a7f469631fe1fcec4efea17519ff53bf29a37"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x720/nunit-20261204-120846.xml",
+        "sha256": "10923cc422644447bcdae3fd8d75b8a2271e358bc72070a3125c18c400dfe648"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x720/nunit-20261204-120846.binding.json",
+        "sha256": "727a274630c2520bead7f27cf7b96391029a33d249bbacf7e507b2fe2b475020"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1280x720/index.json",
+          "sha256": "8ee3c8a24dd878a16619f9569df7eddc865a7927285606d98fdcbdaab037e416"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 756,
+          "closedRestored": 756,
+          "cutWordsHidden": 164,
+          "whole-at-measured-pose": 320,
+          "openVisibleGlyphs": 1328,
+          "completely-covered": 272,
+          "partially-cut": 164,
+          "movedLabels": 48,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 35
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x720/reported/resolution/picker-shelf/1280x720/20261204T120748118Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x720/reported/resolution/picker-shelf/1280x720/20261204T120757345Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x720/reported/resolution/picker-shelf/1280x720/20261204T120805898Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x720/reported/resolution/picker-shelf/1280x720/20261204T120814896Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x720/reported/resolution/picker-shelf/1280x720/20261204T120823650Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x720/reported/resolution/picker-shelf/1280x720/20261204T120832279Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1280x720/exterior.json",
+          "sha256": "0d517770d1c6d11edc158d1f942967f38788edd1684586a0a05496cfc3c05213"
+        }
+      }
+    },
+    {
+      "size": "1366x768",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1366x768/run.json",
+        "sha256": "05ea8227082aa3432d9ed70c7f44488b9030d312de48a9a9957aac2fb8a34cfb"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1366x768/nunit-20261204-120644.xml",
+        "sha256": "27c660949f08d555184a586d9edcf071926f84c9bd6136755c21783ff7c0d525"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1366x768/nunit-20261204-120644.binding.json",
+        "sha256": "5166bfd7d1992023548ed07aea0a3e47357cd15b9baaebfa2b99f0bc6ae9952d"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1366x768/index.json",
+          "sha256": "e482972cb8e339952f4afb38ce99ead5763c52de715f9bf0a765d3a3489ff4ea"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 721,
+          "closedRestored": 721,
+          "cutWordsHidden": 171,
+          "whole-at-measured-pose": 271,
+          "openVisibleGlyphs": 1231,
+          "completely-covered": 279,
+          "partially-cut": 171,
+          "movedLabels": 48,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 31
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1366x768/reported/resolution/picker-shelf/1366x768/20261204T120544269Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1366x768/reported/resolution/picker-shelf/1366x768/20261204T120553761Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1366x768/reported/resolution/picker-shelf/1366x768/20261204T120602658Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1366x768/reported/resolution/picker-shelf/1366x768/20261204T120611863Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1366x768/reported/resolution/picker-shelf/1366x768/20261204T120620920Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1366x768/reported/resolution/picker-shelf/1366x768/20261204T120629844Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1366x768/exterior.json",
+          "sha256": "eb28e7b8fb6776a7677b3649c3db01ca82b80c2ac8a1246fd8f8f3f17fb6e77e"
+        }
+      }
+    },
+    {
+      "size": "1600x900",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/run.json",
+        "sha256": "459bd3b92904acb6f8c0339c0df2dd41d7276b8e3e9ce626ffd39a72832a0db5"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/nunit-20261204-115603.xml",
+        "sha256": "7c7e5fe4875091c90bfbc339e0268febde2985dea27f38a06b0956b033296fa7"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/nunit-20261204-115603.binding.json",
+        "sha256": "adb4f8aa9da39fa63f93005bea6b3d91cf48e7a196c57f8d6740c1876280c998"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1600x900/index.json",
+          "sha256": "483b43553db9c399b38f37b822fd8a9e844d6eea7e43b536efe558cd4b9b28fa"
+        },
+        "counts": {
+          "indexedFiles": 457,
+          "scenes": 24,
+          "labels": 712,
+          "closedRestored": 712,
+          "cutWordsHidden": 180,
+          "whole-at-measured-pose": 268,
+          "openVisibleGlyphs": 1242,
+          "completely-covered": 264,
+          "partially-cut": 180,
+          "movedLabels": 62,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 31
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115458729Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115518815Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115528882Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115538693Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115548292Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1600x900/exterior.json",
+          "sha256": "5adabda42e430bf204b2d58800801c38f8ce50327df933119902b4ba95194d2e"
+        }
+      }
+    },
+    {
+      "size": "1920x1080",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1080/run.json",
+        "sha256": "a03d6315ef0e362ab65c69d81668c247b6006c76e35d5f98b0498f9ec93dd3d5"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1080/nunit-20261204-120440.xml",
+        "sha256": "b8a9b311c52a40a3449459f20f4b965c4c7da595e4e1b78f45787c3c37f8164a"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1080/nunit-20261204-120440.binding.json",
+        "sha256": "3a43a8930d51b0750024f012622092abb9f19c3d1469866096271d9960fa1749"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1920x1080/index.json",
+          "sha256": "ddb28789e81f8cd69fc5cf48ef71738f10af84c96f28328f24335b97aca3dec7"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 721,
+          "closedRestored": 721,
+          "cutWordsHidden": 192,
+          "whole-at-measured-pose": 265,
+          "openVisibleGlyphs": 1249,
+          "completely-covered": 264,
+          "partially-cut": 192,
+          "movedLabels": 64,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 32
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1080/reported/resolution/picker-shelf/1920x1080/20261204T120328092Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1080/reported/resolution/picker-shelf/1920x1080/20261204T120339726Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1080/reported/resolution/picker-shelf/1920x1080/20261204T120350319Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1080/reported/resolution/picker-shelf/1920x1080/20261204T120401675Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1080/reported/resolution/picker-shelf/1920x1080/20261204T120412703Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1080/reported/resolution/picker-shelf/1920x1080/20261204T120423404Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1920x1080/exterior.json",
+          "sha256": "6540e3e8205d6f470740053bc7e140c4f99a1e2309ce6cf6230a328df67693d9"
+        }
+      }
+    },
+    {
+      "size": "2560x1440",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1440/run.json",
+        "sha256": "e76dbd15e00e6d40bfe34ffb6680e45763353a22da045dfcf874e2de4e5274c6"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1440/nunit-20261204-115842.xml",
+        "sha256": "4463cc7ac4100796f57170eb9d303172fdef9c6ca6a44f1f1712f4687d00c3e5"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1440/nunit-20261204-115842.binding.json",
+        "sha256": "0194fa5075754ebd6bedeb5923a21687ecdcfcf486b3e070c6ae613019a025f4"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-2560x1440/index.json",
+          "sha256": "fa270e0fef8527b06a93e25a25ae895916e7c3e5a062d6d84971117d9851e577"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 722,
+          "closedRestored": 722,
+          "cutWordsHidden": 192,
+          "whole-at-measured-pose": 266,
+          "openVisibleGlyphs": 1250,
+          "completely-covered": 264,
+          "partially-cut": 192,
+          "movedLabels": 48,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 32
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1440/reported/resolution/picker-shelf/2560x1440/20261204T115706690Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1440/reported/resolution/picker-shelf/2560x1440/20261204T115721669Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1440/reported/resolution/picker-shelf/2560x1440/20261204T115735771Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1440/reported/resolution/picker-shelf/2560x1440/20261204T115751114Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1440/reported/resolution/picker-shelf/2560x1440/20261204T115805747Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1440/reported/resolution/picker-shelf/2560x1440/20261204T115820018Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-2560x1440/exterior.json",
+          "sha256": "6a4c46ead01ee1e23b39249b6eb2b1676906b08b46909ad4c5d137bcba015853"
+        }
+      }
+    },
+    {
+      "size": "3840x2160",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3840x2160/run.json",
+        "sha256": "2a4ddbe33dc5d95878553044202555974dd83dd23000c33f3bde632c8ee636a2"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3840x2160/nunit-20261204-120220.xml",
+        "sha256": "d08978346ded5e84329ab0b07ebad6623d4a896f8b8d5821a418e1dec931a796"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3840x2160/nunit-20261204-120220.binding.json",
+        "sha256": "bba668331b7c1430e8b1fc216659b110d0d7ef2540cad0594826da48396796eb"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-3840x2160/index.json",
+          "sha256": "1e23682a689d41116437dae39ffeaa8a15b9722acf3d96161bead401d764b7ba"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 720,
+          "closedRestored": 720,
+          "cutWordsHidden": 192,
+          "whole-at-measured-pose": 264,
+          "openVisibleGlyphs": 1248,
+          "completely-covered": 264,
+          "partially-cut": 192,
+          "movedLabels": 48,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "strictFrameDifferences": 2,
+          "verifiedExteriorRounding": 2,
+          "exteriorRoundingPixels": 2,
+          "distinctLabelPaths": 31
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3840x2160/reported/resolution/picker-shelf/3840x2160/20261204T115950388Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3840x2160/reported/resolution/picker-shelf/3840x2160/20261204T120014997Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3840x2160/reported/resolution/picker-shelf/3840x2160/20261204T120037362Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3840x2160/reported/resolution/picker-shelf/3840x2160/20261204T120101589Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3840x2160/reported/resolution/picker-shelf/3840x2160/20261204T120124356Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3840x2160/reported/resolution/picker-shelf/3840x2160/20261204T120146418Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-3840x2160/exterior.json",
+          "sha256": "08cf1b52f99de979a08d357e4463377310f07f2abf2e3da456c8a4d1de7cb6b4"
+        }
+      }
+    },
+    {
+      "size": "1280x800",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x800/run.json",
+        "sha256": "cb1bb81d35d6843f7186532f560c5b5c249f94a32325e6f3838018a006c825dd"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x800/nunit-20261204-121048.xml",
+        "sha256": "13c73372459a9980d7e8e1f78195d661cb4d42a61d31eac9bce686cb11f351dc"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x800/nunit-20261204-121048.binding.json",
+        "sha256": "5b7ff1346aa2f1539b6b3e6560039c4f3129f139ccd16d7bb36a78417c8619cc"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1280x800/index.json",
+          "sha256": "a24114004235df7b07048497a9061efb349a70457205da4d7fdda70ff8a4e02f"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 756,
+          "closedRestored": 756,
+          "cutWordsHidden": 164,
+          "whole-at-measured-pose": 320,
+          "openVisibleGlyphs": 1328,
+          "completely-covered": 272,
+          "partially-cut": 164,
+          "movedLabels": 48,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 35
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x800/reported/resolution/picker-shelf/1280x800/20261204T120949420Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x800/reported/resolution/picker-shelf/1280x800/20261204T120958725Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x800/reported/resolution/picker-shelf/1280x800/20261204T121007527Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x800/reported/resolution/picker-shelf/1280x800/20261204T121016629Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x800/reported/resolution/picker-shelf/1280x800/20261204T121025576Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1280x800/reported/resolution/picker-shelf/1280x800/20261204T121034465Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1280x800/exterior.json",
+          "sha256": "d23eb433f6654edb962cac64bf6dc0c464d951dca92ee0b46d2827ec3032907a"
+        }
+      }
+    },
+    {
+      "size": "1920x1200",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1200/run.json",
+        "sha256": "6c29a14f89d315420bc2ea24d7934afb54364517f7e5eef5af52e59d1dd918a6"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1200/nunit-20261204-121306.xml",
+        "sha256": "e986d70a89d7c4d248cbfd586e5115c5d05d52e38c54426c4da8eaf880d5c70b"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1200/nunit-20261204-121306.binding.json",
+        "sha256": "96f70d59ca3f1488c2f74c2a9ac303e5d5fb422aa20cdb79784f8eaa399d7cdc"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1920x1200/index.json",
+          "sha256": "6d8d1dba81614e78b3bd7f61509cf538e496293c50eaa63070e1e05ffee02eb9"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 721,
+          "closedRestored": 721,
+          "cutWordsHidden": 192,
+          "whole-at-measured-pose": 265,
+          "openVisibleGlyphs": 1249,
+          "completely-covered": 264,
+          "partially-cut": 192,
+          "movedLabels": 64,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 32
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1200/reported/resolution/picker-shelf/1920x1200/20261204T121151551Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1200/reported/resolution/picker-shelf/1920x1200/20261204T121203289Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1200/reported/resolution/picker-shelf/1920x1200/20261204T121214267Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1200/reported/resolution/picker-shelf/1920x1200/20261204T121225908Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1200/reported/resolution/picker-shelf/1920x1200/20261204T121237244Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1920x1200/reported/resolution/picker-shelf/1920x1200/20261204T121248227Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-1920x1200/exterior.json",
+          "sha256": "f4fee9aad6e9da343a253b918fe617e0bf3cd98a0d7ea64e95539dcdc03e1612"
+        }
+      }
+    },
+    {
+      "size": "2560x1600",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1600/run.json",
+        "sha256": "d7c334958343114cd3e283c875b7e2051e0f3e3e5e24c2a0e32f2d57b577804b"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1600/nunit-20261204-121548.xml",
+        "sha256": "87095bf14a54bae285b4b37fe3b54483f23394a3a7f9d3b5a32bb6c32e00553f"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1600/nunit-20261204-121548.binding.json",
+        "sha256": "8f93578c9567ef885fd076c3a969f7d2bdb0e6990d4ba52bcb80d11bc2f627e8"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-2560x1600/index.json",
+          "sha256": "9f89d26dae74b27c1b4530d85208d5bb8560f926f975b3eaffc0a6fda9452327"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 721,
+          "closedRestored": 721,
+          "cutWordsHidden": 192,
+          "whole-at-measured-pose": 265,
+          "openVisibleGlyphs": 1249,
+          "completely-covered": 264,
+          "partially-cut": 192,
+          "movedLabels": 48,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 32
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1600/reported/resolution/picker-shelf/2560x1600/20261204T121409222Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1600/reported/resolution/picker-shelf/2560x1600/20261204T121424727Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1600/reported/resolution/picker-shelf/2560x1600/20261204T121439376Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1600/reported/resolution/picker-shelf/2560x1600/20261204T121455130Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1600/reported/resolution/picker-shelf/2560x1600/20261204T121510399Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1600/reported/resolution/picker-shelf/2560x1600/20261204T121525183Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-2560x1600/exterior.json",
+          "sha256": "4a5dfc0769fcc7e164e213c94b0f84517ed7bfed607bd90c625d951f378a041e"
+        }
+      }
+    },
+    {
+      "size": "2560x1080",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1080/run.json",
+        "sha256": "1d2e45e24f1c3c3b310c0f2f9f4d0880a8c4fe74d8f1a499285dcc605df99e54"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1080/nunit-20261204-121812.xml",
+        "sha256": "39d76ecfef2292d3680b01955f33f43d3ce40b6df0ad81497b5183fd6fd6a401"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1080/nunit-20261204-121812.binding.json",
+        "sha256": "1685ff95bdc9755d4962cbd22ce69c00527b8bfd24858c5d8aba4926fdbfa1c9"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-2560x1080/index.json",
+          "sha256": "5db43f1626ab3fbc3f680bbf0ddd3d4fe1d7caa107da46683ae91a5c1264bfca"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 722,
+          "closedRestored": 722,
+          "cutWordsHidden": 192,
+          "whole-at-measured-pose": 266,
+          "openVisibleGlyphs": 1250,
+          "completely-covered": 264,
+          "partially-cut": 192,
+          "movedLabels": 64,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 32
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1080/reported/resolution/picker-shelf/2560x1080/20261204T121651422Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1080/reported/resolution/picker-shelf/2560x1080/20261204T121704191Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1080/reported/resolution/picker-shelf/2560x1080/20261204T121716310Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1080/reported/resolution/picker-shelf/2560x1080/20261204T121729302Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1080/reported/resolution/picker-shelf/2560x1080/20261204T121741508Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-2560x1080/reported/resolution/picker-shelf/2560x1080/20261204T121753418Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-2560x1080/exterior.json",
+          "sha256": "c41f58e9c876baa807d629726780880d6882163f9a8eb177e1527eb4a76f2138"
+        }
+      }
+    },
+    {
+      "size": "3440x1440",
+      "run": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3440x1440/run.json",
+        "sha256": "52fc8f33861641e494f9170019ed455f98adef11c90e5fa9248b590f473e4b1c"
+      },
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3440x1440/nunit-20261204-122111.xml",
+        "sha256": "47e1a374756c703959b22911f5c09e9cdb795126b0d5e8413667f764134289b6"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3440x1440/nunit-20261204-122111.binding.json",
+        "sha256": "29fc1333eca35a81708c7b67f001d4e0cb3ed799595a1161df4a23205e63d499"
+      },
+      "exit": 0,
+      "counts": {
+        "Passed": 7
+      },
+      "mvid": {
+        "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+        "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+      },
+      "pixels": {
+        "index": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-3440x1440/index.json",
+          "sha256": "be3710ff6d789a1c5af823ac06e82b95b2da07b6706973c8a9f3ad7a4d9e55dc"
+        },
+        "counts": {
+          "indexedFiles": 456,
+          "scenes": 24,
+          "labels": 720,
+          "closedRestored": 720,
+          "cutWordsHidden": 192,
+          "whole-at-measured-pose": 264,
+          "openVisibleGlyphs": 1248,
+          "completely-covered": 264,
+          "partially-cut": 192,
+          "movedLabels": 48,
+          "buttonAndTargetRectangles": 2208,
+          "newNeighborBoxContactsToInspect": 0,
+          "unpairedGeometry": 0,
+          "distinctLabelPaths": 31
+        },
+        "nativeFolders": {
+          "default": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3440x1440/reported/resolution/picker-shelf/3440x1440/20261204T121919788Z",
+          "swiss": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3440x1440/reported/resolution/picker-shelf/3440x1440/20261204T121937290Z",
+          "sancai": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3440x1440/reported/resolution/picker-shelf/3440x1440/20261204T121953901Z",
+          "comic": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3440x1440/reported/resolution/picker-shelf/3440x1440/20261204T122011880Z",
+          "deco": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3440x1440/reported/resolution/picker-shelf/3440x1440/20261204T122028988Z",
+          "glass": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-3440x1440/reported/resolution/picker-shelf/3440x1440/20261204T122045732Z"
+        },
+        "exterior": {
+          "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-3440x1440/exterior.json",
+          "sha256": "e53013caa1d84346f4f021fa61decd37d2168ccdbc254dcc8d18d1cb6c85bc41"
+        }
+      }
+    }
+  ],
+  "windowCount": 11,
+  "pixelFamily": {
+    "summary": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-summary.json",
+      "sha256": "893897bea10596bff3d5f1f1c9e16153c65129d68b19a389087b821686669d3e"
+    },
+    "nativeParser": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/inspect_run.py",
+      "sha256": "d2a63cc3443a51fae2a0ddfe9e75b8566c23e589f1fe644e36859b886d0c8df9"
+    },
+    "collector": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/collect.py",
+      "sha256": "065a04f4e104d7b596994fcd583dbc5d475e44e60b4125b727f0bb3c8ac456a2"
+    },
+    "counts": {
+      "allNativePassed": 77,
+      "nativeCases": 66,
+      "scenes": 264,
+      "wordComparisons": 7992,
+      "whole-at-measured-pose": 3034,
+      "openVisibleGlyphs": 13872,
+      "completely-covered": 2935,
+      "partially-cut": 2023,
+      "buttonsAndHitGraphics": 24288,
+      "relocatedWords": 590,
+      "strictFrameDifferences": 2,
+      "verifiedExteriorRounding": 2
+    },
+    "geometryMeasurements": {
+      "largestButtonRootOpenDeltaPx": 0.0001,
+      "largestButtonRootReturnDeltaLocal": 0.0005,
+      "largestRaycastGraphicOpenDeltaPx": 0.0001,
+      "largestRaycastGraphicReturnDeltaLocal": 0.0005,
+      "largestNonRaycastPaintOpenDeltaPx": 0.0001,
+      "largestNonRaycastPaintReturnDeltaLocal": 4.9558,
+      "largestLabelReturnDeltaLocal": 0.0002
+    },
+    "unreviewedContactCandidates": 0
+  },
+  "naturallyTiltedItem900": {
+    "old": {
+      "native": {
+        "size": "1600x900",
+        "run": {
+          "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/run.json",
+          "sha256": "37f88ddcd8d7a99ff7564acfa88b663ab1ea7e78fa66d59a4d56d736e89108ed"
+        },
+        "xml": {
+          "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/nunit-20261204-115340.xml",
+          "sha256": "7197b66953da2a8f577671a4c6a6d57bd16803661d9142c0f7c353e0b717a8e4"
+        },
+        "binding": {
+          "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/nunit-20261204-115340.binding.json",
+          "sha256": "1f9a2dc09f138bf73da5352e3438b5b05abd7b4ef4dfefedce1da55095ee7c96"
+        },
+        "exit": 2,
+        "counts": {
+          "Passed": 5,
+          "Failed": 1
+        },
+        "mvid": {
+          "DiceCraft.PlayModeTests": "f4116914-dde9-4b38-a640-e117e2311e7d",
+          "DiceCraft.Runtime": "9519d135-367c-4e63-8a5e-15ce9df75203"
+        }
+      },
+      "workingInputs": {
+        "DicePrototype/Assets/Game/Tests/PlayMode/V114ShopPlayModeTests.cs": "6b4cf03b41bf446c7d46792d08a0b69cd5f27fee6593020d863c989637377f53",
+        "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "02641c2a59bba233f4eaa4db8be55398297267b83308846d6e4cc4be3b072957"
+      },
+      "theme": "swiss",
+      "scene": "seed5000-CustomUpgrade111",
+      "path": "HUD/Screen/ShopProducts/Product_OFFER_00006/Category13",
+      "tiltDegrees": {
+        "actualBeforeDegrees": 0.5818306,
+        "actualOpenDegrees": 0.5818306,
+        "authoredSwayLimit": 0.6
+      },
+      "tiltSource": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-natural-pose.txt",
+        "sha256": "4cd321ce28aa5da706e06d9400e136d86e2b1c53d8fd990bea6c45152ca6c71c"
+      },
+      "frames": {
+        "as-drawn": {
+          "perGlyphPixels": [
+            0,
+            0
+          ],
+          "perGlyphInkHeight": [
+            0,
+            0
+          ],
+          "json": {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-as-drawn.json",
+            "sha256": "8e2c93e8dd6d225fef7f249a87cdcda7881a311790b579303d84392ca59be2a0"
+          },
+          "png": [
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-as-drawn-on.png",
+              "sha256": "09d4a83c11e76fd4df12b62f45c8249597d3dcf8decead4e70df2373bf637770"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-as-drawn-0-off.png",
+              "sha256": "80071516cd1ff2b6d640dd349fd0987eb131cd5a3b9173be9e329296f8513274"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-as-drawn-0-restored.png",
+              "sha256": "285495c0126c21c13515a427b9c22856aa9b1c620cad3b1ea396739a38f4096e"
+            }
+          ]
+        },
+        "with-paper": {
+          "perGlyphPixels": [
+            132,
+            126
+          ],
+          "perGlyphInkHeight": [
+            15,
+            14
+          ],
+          "json": {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-with-paper.json",
+            "sha256": "a21fb984ed0987716fb036a6532a51232b8d0e24929ee898aa46afcf903c4a6f"
+          },
+          "png": [
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-with-paper-on.png",
+              "sha256": "ef3beda4f8d076bf46ccea952b6306ba159ca76c2bd5f4b26390f58d574ce38b"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-with-paper-0-off.png",
+              "sha256": "6e8e64d9ab20ec15ec582546edf5efc195a3d0f444ee88bcde4177eb04ba7cb6"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-with-paper-0-restored.png",
+              "sha256": "a42447752db8f9adea72be0f729e84f3b74bd921f7f1d7734fd37c197308bd12"
+            }
+          ]
+        },
+        "without-paper": {
+          "perGlyphPixels": [
+            132,
+            126
+          ],
+          "perGlyphInkHeight": [
+            15,
+            14
+          ],
+          "json": {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-without-paper.json",
+            "sha256": "67c4da9890df4bd743c48abf7ef0d515ba5d291500c891bb59a856110fd4777f"
+          },
+          "png": [
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-without-paper-on.png",
+              "sha256": "f83e9ce1946d13cf898ddce25fa68470cb8b1ce21afd8082159f99b95c1220d2"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-without-paper-0-off.png",
+              "sha256": "fe3f0f4a639efbdbc837f70024e135bf0fc1499bfd5f63fe6e22409e0383ae59"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-without-paper-0-restored.png",
+              "sha256": "07821222ceaace943460620dfe3b3fe69f1770c99ec63dbeb4eea2666c72ebfe"
+            }
+          ]
+        },
+        "closed": {
+          "perGlyphPixels": [
+            141,
+            123
+          ],
+          "perGlyphInkHeight": [
+            15,
+            15
+          ],
+          "json": {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-closed.json",
+            "sha256": "645ad19bfdee0e5ee80e64f065b5d987072a5f6489de6ccb04211c7f242a3dba"
+          },
+          "png": [
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-closed-on.png",
+              "sha256": "2fc62ae202503cf9dde7b4c05413dc9d326153162a61c539bfe4dba5bc58fee7"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-closed-0-off.png",
+              "sha256": "f6d6e01f604147d350529f65ae22eb11ad64511536df91fd1727b3c860268427"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-repro-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115251872Z/seed5000-CustomUpgrade111-closed-0-restored.png",
+              "sha256": "bfcc9d8e2ecb2f770848ba5517ef77a47b14af2d7a428293329240bc64f62bce"
+            }
+          ]
+        }
+      }
+    },
+    "repaired": {
+      "native": {
+        "size": "1600x900",
+        "run": {
+          "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/run.json",
+          "sha256": "459bd3b92904acb6f8c0339c0df2dd41d7276b8e3e9ce626ffd39a72832a0db5"
+        },
+        "xml": {
+          "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/nunit-20261204-115603.xml",
+          "sha256": "7c7e5fe4875091c90bfbc339e0268febde2985dea27f38a06b0956b033296fa7"
+        },
+        "binding": {
+          "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/nunit-20261204-115603.binding.json",
+          "sha256": "adb4f8aa9da39fa63f93005bea6b3d91cf48e7a196c57f8d6740c1876280c998"
+        },
+        "exit": 0,
+        "counts": {
+          "Passed": 7
+        },
+        "mvid": {
+          "DiceCraft.PlayModeTests": "631d48ea-96a4-4bd0-8f75-38d89297f8ec",
+          "DiceCraft.Runtime": "de21901e-f691-46ab-85dc-f2ca3cc4f955"
+        }
+      },
+      "workingInputs": {
+        "DicePrototype/Assets/Game/Tests/PlayMode/V114ShopPlayModeTests.cs": "6b4cf03b41bf446c7d46792d08a0b69cd5f27fee6593020d863c989637377f53",
+        "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "e18d628fb9030bf4ded8f5e004b8bc3c20daa84a11dc4fbf2b831c3278faba07"
+      },
+      "theme": "swiss",
+      "scene": "seed5000-CustomUpgrade111",
+      "path": "HUD/Screen/ShopProducts/Product_OFFER_00006/Category13",
+      "tiltDegrees": {
+        "actualBeforeDegrees": 0.5843028,
+        "actualOpenDegrees": 0.5843028,
+        "authoredSwayLimit": 0.6
+      },
+      "tiltSource": {
+        "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-natural-pose.txt",
+        "sha256": "00a442c4c06f97ad0ae690790490f11e84e3cf48e2f39cdb627d90eb247f3768"
+      },
+      "frames": {
+        "as-drawn": {
+          "perGlyphPixels": [
+            131,
+            125
+          ],
+          "perGlyphInkHeight": [
+            15,
+            14
+          ],
+          "json": {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-as-drawn.json",
+            "sha256": "c1cdf122e21967e85360dbb71f0d33b4e00086a69e748878f622f4cb325b672b"
+          },
+          "png": [
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-as-drawn-on.png",
+              "sha256": "90843d914cb0380ed9ea688e3dfa2299fe2d3fa3798a5a7e8f40935f64d5ca30"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-as-drawn-0-off.png",
+              "sha256": "14f8d0cfe18f6859ffe52a111f6d77f63b267aaf2c0819cfac561cb69a654a16"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-as-drawn-0-restored.png",
+              "sha256": "7e28e7380884b728905aa8aed4f1558307e74478232bc9cb3644078984742f7f"
+            }
+          ],
+          "minimumPrintedLineHeightPx": 15
+        },
+        "with-paper": {
+          "perGlyphPixels": [
+            131,
+            125
+          ],
+          "perGlyphInkHeight": [
+            15,
+            14
+          ],
+          "json": {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-with-paper.json",
+            "sha256": "6f1ef5ff6d5cb4289bb53641306008bdc986481043c86ca7d342e816450bdce1"
+          },
+          "png": [
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-with-paper-on.png",
+              "sha256": "cae9e4836c5ed4ec53bd74a717be16d181235731d59fb0b2228542402a304975"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-with-paper-0-off.png",
+              "sha256": "d7b0894b772f4d6b65402c9d6b96e02dac95ddacfcde51bd9aca34aa36d502e5"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-with-paper-0-restored.png",
+              "sha256": "e776873956ef52c474b5932283d3691143fd7036cf86685ab0db61683bae2726"
+            }
+          ]
+        },
+        "without-paper": {
+          "perGlyphPixels": [
+            131,
+            125
+          ],
+          "perGlyphInkHeight": [
+            15,
+            14
+          ],
+          "json": {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-without-paper.json",
+            "sha256": "a3146595f2b7b0562408edd402d878feb2d562200379c3744c2d2e53e9983178"
+          },
+          "png": [
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-without-paper-on.png",
+              "sha256": "8ae983b3516aa901db283f8e53a8c9b4ebd71fe744d30ec53c00220e3d2956d6"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-without-paper-0-off.png",
+              "sha256": "20e709ca278e4c44919b480ab42d93e5e44800b67845958f9a06bb1daaac1601"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-without-paper-0-restored.png",
+              "sha256": "321dec635d1f628459b62a25284447f5eb292b8c2402f49e85c1c78cd9427957"
+            }
+          ]
+        },
+        "closed": {
+          "perGlyphPixels": [
+            141,
+            125
+          ],
+          "perGlyphInkHeight": [
+            15,
+            15
+          ],
+          "json": {
+            "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-closed.json",
+            "sha256": "818834d791d43600b199ca7dc70556dde152e8f289e7bd79f58025b29b3297e6"
+          },
+          "png": [
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-closed-on.png",
+              "sha256": "5fca67d6af3cae62ba724a56afddb9bb2d58b68a13862e3650eedd98116abb88"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-closed-0-off.png",
+              "sha256": "49506e4ac9b5d6e6237adad4f7bc2b63bd7209fee0137a904f0871ceade13d82"
+            },
+            {
+              "path": "artifacts/cache/v114/production/rework-4261bb11-issues/windows/tilted-edges-1600x900/reported/resolution/picker-shelf/1600x900/20261204T115508988Z/seed5000-CustomUpgrade111-closed-0-restored.png",
+              "sha256": "70668ed2faf9fb9405ecf49602dd740948dd135c42cfb9f828296e538b3f672d"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "labelObservations": {
+    "indexedFiles": 5017,
+    "scenes": 264,
+    "labels": 7992,
+    "closedRestored": 7992,
+    "cutWordsHidden": 2023,
+    "whole-at-measured-pose": 3034,
+    "openVisibleGlyphs": 13872,
+    "completely-covered": 2935,
+    "partially-cut": 2023,
+    "movedLabels": 590,
+    "buttonAndTargetRectangles": 24288,
+    "newNeighborBoxContactsToInspect": 0,
+    "unpairedGeometry": 0,
+    "strictFrameDifferences": 2,
+    "verifiedExteriorRounding": 2,
+    "exteriorRoundingPixels": 2
+  },
+  "rawArchiveVerification": "每窗核 XML、绑定、四态 JSON、几何与 TSV 实际字节；PNG 核对本轮像素读器清单和原件存在性。",
+  "geometryNote": "邻接框初筛及未配对几何在各窗像素索引逐项保留。实际相交原因和最终判断由专项复核给出。",
+  "T01T02": {
+    "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/results/876534eb22a1aace567c72cfed689a64b0e8394d/receipt.json",
+    "sha256": "043b81cd25105d0bf37f1e428538528345429b4a6bf4a53ab1a853c58d3ca803"
+  },
+  "C116": "保留签署卡文。第 24 关胜利直接结算的例外记录在开发记录。",
+  "signedInputs": {
+    "DicePrototype/Assets/Game/Data/P0Config.json": "a8808ca509b9b60da8ce9ce4e2b21f1506f5117d9e66afe885dbb367587ccad8",
+    "DicePrototype/Assets/Resources/Data/CardText114.json": "c84961c7719dc061e44fef6e083e5ec1a6422b55ce155c19f9c03ee743c62903",
+    "docs/specs/v114/CARD_FACE_TEXT.md": "b4e424489646cf8085742956b88e187fbf6dd3ebf87f0916a06f5b97f6fad374",
+    "docs/specs/v114/CP1_DECISION.md": "d018966f82e8bb54f4857259487b71d0a1e01dccec9efa20d23861d6f2e9060c",
+    "docs/specs/v114/TEXT_CHANGES.md": "e39a5fd037004adda221178a8dd2d27fd47d4d2dde27dc11d2117f391d7174a7",
+    "docs/specs/v114/UPDATE_PLAN.md": "0ee253dca18731b95afef5e65960d81fd2ff4056e08f5cd2baf342ea36933e61"
+  },
+  "historicalDisposition": {
+    "path": "artifacts/cache/v114/production/freeze-4261bb11-pipeline/disposition.json",
+    "sha256": "37f9ac118069a48561988e45dcfdd8737e208ae44c85525009e6a5b567fadca8"
+  },
+  "historicalF1F2F3": {
+    "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/player-review/native-sources.json",
+    "sha256": "f50de040be27fd4f65c420dfa343406cca82f1c998508c9beb4dcf9a0ebf8f7a"
+  },
+  "stage": "开发专项。冻结、包和独立结论各自另取实际来源。",
+  "initialReceipt": {
+    "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/results/876534eb22a1aace567c72cfed689a64b0e8394d/rework-876534eb.json",
+    "sha256": "d295abc2053811d3baf2dbd208a02a4d5c47cf313c5dede0f69a0b124855c403"
+  },
+  "historicalAllThemeMatrix": {
+    "rejectedClassification": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/development-readers/matrix-label-review/summary.json",
+      "sha256": "8501362a0df262849acaa57926c92849fb001f01d4455e6c04d6fd74b9dbad92"
+    },
+    "configuration": "6 themes × 11 sizes × two open shop pickers",
+    "rejectedObservationClasses": {
+      "confirmed-old-clipped-at-selector-edge; entire word suppressed in new frame": 134,
+      "confirmed-old-full-ink-outside-paper; entire word lost in new frame": 56
+    },
+    "repairedFullInk": 56,
+    "sameSizeBeforeAndAfter": {
+      "path": "artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-history.json",
+      "sha256": "2bd952ec389752108131d702d61b51706a9b7bd17de8f8c590e8b9ca67c18de3"
+    }
+  },
+  "windowsDevelopmentPlayer": {
+    "sourceEvidence": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/matrix-player/windows-876534eb/index.json",
+      "sha256": "26ba6bbac5232af3228196b4ca9824f6a0705a46309a9feab677667034c1f391"
+    },
+    "developerVisualReadback": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/text-review/matrix-player/windows-876534eb/observed.json",
+      "sha256": "a286ef319f34788fb364744a9aa111e804ac41e0fbe3ae28973468d477e43879"
+    },
+    "nativeBuildReport": {
+      "path": "artifacts/cache/v114/production/rework-4261bb11-issues/development-player-876534eb/development.buildreport",
+      "sha256": "cd407cb9ef4249f26de8e43bf34b4afb7c16adf948bec6ba16869bd814e0169a"
+    },
+    "guid": "5d83f000654a432c891d16c5eebcb5be",
+    "size": [
+      1920,
+      1080
+    ],
+    "pages": 31,
+    "steps": 237,
+    "terminal": "RunFailed",
+    "textFields": 1729
+  }
+}

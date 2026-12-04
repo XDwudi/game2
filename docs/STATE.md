@@ -1,5 +1,19 @@
 # 当前项目状态
 
+## V1.1.4 商店修复已完成开发验证
+
+产品提交 `876534eb22a1aace567c72cfed689a64b0e8394d` 已通过六主题、十一档窗口的商店专项，77/77 项通过。两种货架、两个选择器共 264 个场景，7,992 组文字在关窗后全部恢复，24,288 次按钮或命中区域测量未发现错位。另用正式分辨率巡检的入口重拍 8 个窗口、24 张商店和弹窗页。Windows 默认主题开发包 GUID `5d83f000654a432c891d16c5eebcb5be` 在种子 5000 下完成新局后的 237 条操作和 31 张实图，终局为轨迹规定的 `RunFailed`。两种选择器下方均可读完整容量行，关窗后货架回到原位。[逐窗证据](../evidence/v114/review/rework-876534eb.json) · [实机读图](../artifacts/cache/v114/production/rework-4261bb11-issues/text-review/matrix-player/index.html) · [开发包回放](../artifacts/cache/v114/production/rework-4261bb11-issues/development-player-876534eb/checked.json)
+
+卡牌、规则与存档配置保持 CP1 签署值。新文字清单核对 54 个生产来源，术语检查覆盖 139 个文件、3,599 个字符串。商店源新增的 `Face` 是查找卡面子物体的键。C116 的最终首领例外已按用户决定记入任务。发行验证以该产品的新冻结提交、双平台构建和独立复核为准。[C116 决定与开发记录](tasks/P0-V114.md) · [文字检查记录](../artifacts/cache/v114/production/rework-4261bb11-issues/text-review/results/876534eb22a1aace567c72cfed689a64b0e8394d/receipt.json)
+
+## V1.1.4 分辨率巡检返工
+
+冻结 `4261bb11ce4f29b3b9d48f5440554229940d4f1a` 已完成 7,642 项 EditMode 和 1080p、720p 各 555 项 PlayMode，均零失败、零跳过。十骰性能七组共 2,520 帧，独立 4× 与 1× 的中位数差为 +0.0012 ms。默认主题 1920×1080 的分辨率原图仍显示一处障碍：打开“指定升级”或“自选改造”后，纸面上方本来完整可读的“卡牌栏位 0/5 · 共 0/10 张”被整行隐藏。原五控件专项覆盖货架卡名、短句和服务标题，容量计数未在其内。此候选进入 REWORK，保留矩阵用于跨尺寸比对，停止后续打包发布。[原图对照](../artifacts/cache/v114/production/freeze-4261bb11-issues/development-readers/matrix-label-review/default-1920-capacity.png) · [冻结处置](../artifacts/cache/v114/production/freeze-4261bb11-pipeline/disposition.json) · [十骰原始帧](../evidence/v114/performance/4261bb11/README.md)
+
+扩展专项从真实的种子 5000 商店和另一组商品布局打开两个选择器，分别采集实际画面、原位强制显示、同姿撤纸、关闭后四态。1080p 原实现中，默认、瑞士、三彩和玻璃共 16 次误隐容量行。首轮四边修复在同窗通过六主题，1600×900 瑞士轻摆货架的“道具”仍然消失。原位有纸和无纸时，两字都能画出 132、126 个相同的像素。2560×1440 的“道具 0/2”则真的有一处笔画落入纸面。4K 中另外发现前景按钮的运动干扰了后台文字测量。原图、逐字计数和各次测试分别保留。[容量与分类原图记录](../artifacts/cache/v114/production/rework-4261bb11-issues/text-review/two-native-reds.json) · [1440p 纸边笔画](../artifacts/cache/v114/production/rework-4261bb11-issues/text-review/native-1440-one-pixel-original.json) · [4K 前景干扰](../artifacts/cache/v114/production/rework-4261bb11-issues/text-review/native-4k-original.json)
+
+历史候选 `4261bb11` 的六主题矩阵已收齐 66 窗、990 页，47,808 项文字的实墨最低 13 像素。逐图复核发现原有完整文字被误隐 56 次，另有 134 次是本来会露残笔的词被整体遮住。`876534eb` 的六主题十一档专项恢复了全部 56 个原误隐点。在正式巡检入口重拍的八窗中，20 个可直接重现的原误隐点全部恢复，484 个近纸词与逐字专项的显隐一致。[旧冻结逐项归因](../artifacts/cache/v114/production/freeze-4261bb11-issues/development-readers/matrix-review/REWORK.md) · [八个原场景的修复比对](../artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-matrix-probes.json)
+
 ## V1.1.4 独立复核与返工（2026-12-04）
 
 修订产品提交 `a867caa135ee35ad99000c267c7882dc1c178b1a` 已在 Windows x64 开发包完成黑金主题种子 5000 的 237 个新局后命令，共 31 张实际画面。构建 GUID 为 `82e79e1adde140abab34fbf039687ffb`。实包的高亮提交可读出“回车”，两处弹窗均保留完整的“升级与服务”，首槽短句关闭前后的画面可定位。T01 扫描 139 个文件、3,599 个字符串，T02 严格核对 54 个入口，均无未决。2,311 个计分样例仅版本头第 49 字节变化，规则差异为零。下一轮以新的冻结提交重跑完整测试、双平台构建、解压回放及独立复核。[开发包回放](../artifacts/cache/v114/production/rework-09e88c70-issues/development-player-a867caa1/checked.json) · [Windows 成品实图](../artifacts/cache/v114/production/rework-09e88c70-issues/development-player-a867caa1/visual-review/shop-crops.png) · [可复核的产品来源与专项记录](../evidence/v114/review/rework-a867caa1.json)

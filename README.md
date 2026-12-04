@@ -1,6 +1,6 @@
 # 人工主导的 AI 游戏开发框架
 
-**V1.1.4 正在修复首次冻结复核发现的问题。** 候选 `09e88c70` 已完成 Windows x64、macOS Universal 构建和 Windows 六主题成品回放。用户指定的独立复核者在实图中发现黑金按钮把“回”印成方块、商店纸面切断背景词语，另有 14 张卡缺少逐卡悬停截图。用户已签署的 150 张卡文和六主题 1,140 张插画可在样例与开发记录中查阅。[独立复核原文](evidence/v114/review/09e88c70.md) · [签署时的实图](artifacts/cache/v114/review/index.html) · [当前状态](docs/STATE.md) · [开发记录](docs/tasks/P0-V114.md)
+**V1.1.4 的商店修复已通过六主题、十一档窗口的专项验证。** 产品提交 `876534eb` 保留下方完整可读的容量行和道具标题，关窗后文字回到原位。黑金按钮“回”的字形和附录点名的 14 张卡也已有实机证据。当前发布进度、实测版本及复核结论在项目状态页登记。[六主题商店逐字实测](artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-verification.md) · [上轮独立复核](evidence/v114/review/09e88c70.md) · [当前状态](docs/STATE.md) · [开发记录](docs/tasks/P0-V114.md)
 
 这套框架用于让人掌握游戏创意与体验决策，让 AI 在明确的任务、专业工具和验收要求下制作。骰子构筑 V1.1 保留 150 张控制器、三关周期和首领减益，支持同名卡分别成长、首领战利品先领后进店，以及六套可从主菜单或暂停菜单切换的界面风格。规则版本为 p1.1.0，存档结构为 7，使用 Unity 6000.6.7f1。桌面目标为 Windows x64 和 macOS Universal，移动端留待后续验证。[V1.1 开发报告](docs/specs/v11/PROGRESS_REPORT_20261123.md) · [交接方案](docs/specs/v11/HANDOFF_V11.md)
 

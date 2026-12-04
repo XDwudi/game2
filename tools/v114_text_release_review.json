@@ -1,5 +1,5 @@
 {
-  "source": "a867caa135ee35ad99000c267c7882dc1c178b1a",
+  "source": "876534eb22a1aace567c72cfed689a64b0e8394d",
   "files": {
     "DicePrototype/Assets/Game/Core/Rules/ConfigJsonContract.cs": "DTO 的公开字段组成严格 JSON 契约；此次仅更新注释说明 faceText、faceValue。",
     "DicePrototype/Assets/Game/Core/Rules/ConfigValidation.cs": "逐卡检查两字段非空、短句不超过 16 个 Unicode 码点。三个新增英文异常只用于配置验证。",
@@ -32,7 +32,7 @@
     "DicePrototype/Assets/Game/UI/GameApp.Loot15.cs": "放弃未领战利品的金钱来自配置；提示说明领取后不能折现。候选道具采用表中三条悬浮细则，点击可读详情追加的交互。",
     "DicePrototype/Assets/Game/UI/GameApp.MenuTray17.cs": "其余五套封面启用已签的主题托盘摆放，卡面从已批准的配置读取。",
     "DicePrototype/Assets/Game/UI/GameApp.Modals.cs": "存档失败保留检查磁盘权限、重试同一结果及放弃回到上次存档三项后果。概率行将名称与百分数的实际字形置于条形上方，改造对照继续使用同一百分数格式与「 → 」分隔。",
-    "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "自选页按可见字形安排名称、应用范围或不可用原因，以及短说明。所有字均须落在选中描边以内。价格来自会话报价，仍需选择并确认。PickerText114 按 TMP 字体行高调整文本框高度。升级名称、等级、售价、改造范围及标点按实测宽度排入单行，自选格为两行说明留白。前后比较沿用「→」。 自选改造按主题卡框可写区和 TMP 字形边界逐行定位名称、范围和说明，沿用原文字和报价。 PickerPaper114 在原纸面启用 PickerBackdrop114。GlyphOnPaper 将 TMP 字形图集的无填充区域映射到弹窗纸面。Fit 用真实字形的位置区分完整可读与被遮住的背景文字。紧贴侧边的一行可在原书写范围内外移最多四分之一 em，和纸面保留一个实际像素；仍部分受遮挡时整条隐藏。打开时保留背景卡当时姿态，关闭后恢复原透明度、被移动的标签和运动设置。浮层、商品与服务原有字面和价格、等级来源不变。",
+    "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": "自选页按可见字形安排名称、应用范围或不可用原因，以及短说明。所有字均须落在选中描边以内。价格来自会话报价，仍需选择并确认。PickerText114 按 TMP 字体行高调整文本框高度。升级名称、等级、售价、改造范围及标点按实测宽度排入单行，自选格为两行说明留白。前后比较沿用「→」。 自选改造按主题卡框可写区和 TMP 字形边界逐行定位名称、范围和说明，沿用原文字和报价。 PickerPaper114 在原纸面启用 PickerBackdrop114。GlyphOnPaper 将 TMP 字形图集的无填充区域映射到弹窗纸面。Fit 用真实字形的位置区分完整可读与被遮住的背景文字。Fit 将四条纸边的筛查范围向外扩一个物理像素，逐字检查字形是否与纸的水平或垂直投影相交。ClearPaperEdge 对已留足距离的词保留原位，对贴边的词按纸边法线、卡面局部横轴及纵轴寻找安全位置，首选原书写区域，位移上限仍为四分之一 em。FitsCardGap 通过子物体名 Face 找到当前卡面，将挪动前后字框的四角投影到实际卡面内，并检查邻字、插图及点击区域。无法移动时，只有真正跨到纸面的行才整条隐藏，纸外的行保留。Face 是子物体查找键。打开时保留背景卡当时姿态，关闭后恢复原透明度、被移动的标签和运动设置。浮层、商品与服务原有字面和价格、等级来源不变。",
     "DicePrototype/Assets/Game/UI/GameApp.Play11.cs": "结束本关按钮缩短，奖励仍按过关报价与未用提交次数计算。对局持有道具只在悬浮显示细则前三条，完整详情保留表中交互例外。非默认主题的锁定骰左边距增至 12；玻璃主题的「骰池」标题按窗口字号显示。主题键 glass 只参与字号判断。 锁定可用时保留实际快捷键；待选骰超过剩余格数时显示“最多锁 N 颗”，不附快捷键。空选时仍显示“锁定 [键]”。 DrawStageCard11 用压力圈与卡框内边界收紧行间距。高压挑战/高压关仍由实际 stageKind 和 risk 判定；目标、加压倍率和实报金币条件原样。",
     "DicePrototype/Assets/Game/UI/GameApp.Play11Score.cs": "空提交栏提示缩短，锁定后的牌型与分数预览读取原来的手牌。",
     "DicePrototype/Assets/Game/UI/GameApp.Records111.cs": "主菜单成绩条的标签换为小窗字号、高对比墨色和粗体；实际分数与记录字段沿用原值。",

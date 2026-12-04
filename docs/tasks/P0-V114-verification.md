@@ -4,6 +4,8 @@
 
 ## 先确认手里的版本
 
+商店纸面曾在打开时吞掉容量行和价格栏旁的“道具”。产品 `876534eb` 的专项把真实轻摆货架、减少动态、两个选择器、开关与还原逐项绑定，覆盖六主题十一档。复核冻结原图时请对照普通商店、指定升级和自选改造三页。在默认 1080p 应能读完整的容量行，瑞士 900p 的纸边分类词在原先出错的轻摆角度也应完整。两纸中被挡住半个字的词应整体收起，关窗后恢复。1080p 与 720p 全套中的专项、完整矩阵及解压成品均有各自的实际来源。[触发姿态与逐字实图](../../artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-verification.md) · [首次独立报告](../../evidence/v114/review/09e88c70.md)
+
 1. 协调者交付确切冻结提交、构建门禁 `evidence/v114/unity/build-gate.json` 与 Windows/macOS 两个平台的原生构建证据。比对门禁的 `sourceCommit`、构建身份、配置 SHA-256、Unity 版本、EditMode/PlayMode 测试发现清单、三份 NUnit XML 与同名绑定文件。每份绑定的 `started` 和 `finished` 均保留输入文件、程序集 MVID 与 DLL SHA-256。截图、回放和包须能追到各自的测试窗口或构建 GUID。[门禁实现](../../tools/v114_delivery.py) · [包验证](../../tools/package_v114.py)
 2. 双档截图使用 1920×1080 与 1280×720。六种风格为默认、瑞士现代主义、唐三彩陶坊、爆彩连环漫画、黑金装饰艺术、彩绘玻璃。打开六主题审阅页，核对页首的当前候选 SHA；每组都能打开原始 PNG、场景清单和 NUnit。默认改前取签字时的原版，两档当前栏均须是冻结提交的新实拍。其余五套的改前参考提交为 `a2eaa6cb`。每套每档 87 幅，六套共 1,044 组配对。收齐后可在独立缓存重建：`python tools/v114_theme_review.py --before a2eaa6cb --after <冻结SHA> --out <本地复核目录>/index.html --strict`。[六主题审阅页](../../artifacts/cache/v114/theme-rollout/review/index.html) · [采集合同](../../tools/v114_theme_albums.py) · [审阅页生成器](../../tools/v114_theme_review.py)
 3. 分辨率证据在冻结门禁的 `matrix` 引用。每套 11 档、每档 15 页，保留 GameView、实测 JSON、原 PNG、逐窗 NUnit 与采集日志。单项用例仅在默认主题运行时，另列六主题参数化用例或逐主题实图。没有相应数据的风格、窗口和状态请直接写出。最终分别给出规格符合性及制作质量结论，并列明缺陷、复核者与实施者。[巡检合并与复算](../../tools/v114_resolution.py) · [冻结证据校验](../../tools/v114_release_evidence.py)
