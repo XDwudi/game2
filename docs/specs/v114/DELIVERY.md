@@ -7,7 +7,7 @@
 1. 用户签署 CP1、六套风格推广完毕后，在 `codex/v1.1.4` 提交最终配置与工程。配置版本为 `p1.1.4`，存档结构为 10，表现版本为 `art1.1.4`。执行 `python tools/v114_delivery.py identity`。工具比较 p1.1.3 的规则字段，核对 150 张卡的两个文字字段和黄金样例文件。V114 黄金文件沿用 V113 格式，只改配置版本。
 2. 用 `TestEvidence.DiscoverAll` 对应的工程测试发现入口生成 `evidence/v114/unity/discovery-EditMode.json` 与 `discovery-PlayMode.json`。保留每次 NUnit XML 和同名 `.binding.json`。先跑全量 EditMode，再分别跑 1920×1080、1280×720 全量 PlayMode。
 3. 使用 `tools/v114_resolution.py run --phase after --theme <风格> --run-id <该风格的本次目录>` 在冻结提交依次采集六套风格。每套保留 11 个窗口各 15 页的原始 JSON、PNG、NUnit、编辑器日志和程序集绑定。使用 `python tools/v114_resolution.py index-themes <六个 report.json 的路径> --out evidence/v114/review/matrices.json` 归档六份报告。门禁和打包均按索引重新核对原始画面及实际主题。超宽和 4K 使用编辑器离屏截图。
-4. 在同一提交上运行 `python tools/v114_delivery.py hosts --out evidence/v114/hosts/<本次目录>`。规则、会话、表现三个 .NET 宿主将逐例结果写入该目录，Python 全套保留原始输出。运行 PDB 审计并保留其 JSON。
+4. 在同一提交上运行 `python tools/v114_delivery.py hosts --out evidence/v114/hosts/<本次目录>`。规则、会话、表现三个 .NET 宿主将逐例结果写入该目录，Python 全套保留原始输出。运行 `dotnet run --project evidence/v06/review/PdbAudit/PdbAudit.csproj -- . evidence/v114/unity/<本轮唯一文件名>.json`。该工具从五个实际 DLL 读取 CodeView GUID，与各自的 Portable PDB 标识配对，并校验 PDB 记录的源码散列；保留每次的原始 JSON。
 
 §12A.3 规定按原件报告桌面放大和已达到原图密度上限的托盘。先用 `tools/art_v114/background_sampling.py <该轮目录> --out <该轮目录>/backgrounds.json` 核对这一帧实际使用的贴图、原图尺寸和截图散列，然后用 `tools/v114_resolution.py summarize <该轮目录> --decisions <该轮目录>/backgrounds.json` 更新该轮结果。其它图片的放大继续逐项处理。§14 S07 的 2 像素上限适用于默认风格的四档墨线；其它尺寸和风格的墨线观测保留在原始帧及 `additional_edge_observations` 中。
 
