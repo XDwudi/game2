@@ -33,6 +33,16 @@
 | V114-P04、V114-P05 | P04 用 `PLAY_V114_PICK04_`、`PLAY_V111_TwoFaceUpgradeCostsOnePriceAndAnIllegalFaceBlocksThePair`、`PLAY_V15_SE10_FaceAndWholeDieClaimsCancelAndPersistForBothSources`，另核 R05 的满池真实替换。依货架、自选、战利品、换骰四入口核三步、单／双面和取消。P05 的默认弹窗设计由用户在 CP1 签署；六主题双窗另审实际选面三步。[双面交易](../../DicePrototype/Assets/Game/Tests/PlayMode/V111InteractionsPlayModeTests.cs) · [战利品两来源](../../DicePrototype/Assets/Game/Tests/PlayMode/V15LootCoveragePlayModeTests.cs) · [弹窗断言迁移](../specs/v114/TEST_CHANGES_PICK.md) |
 | V114-A01、V114-A02、V114-A03、V114-A04 | `PLAY_V11_AX02_OnePrimaryActionButtonInEveryState`、`PLAY_V114_ACT02_`、`PLAY_V114_ACT03_ACT04_` 与原 SC-06 命中清单。六态比较三个按钮中心、强调色最多一处、掷骰处十连击、会话条件与快捷键。720p 三处按钮与“取消选择”都 ≥40 物理像素、标签单行；六主题同位实图核状态与层次。[AX-02](../../DicePrototype/Assets/Game/Tests/PlayMode/V11PlayScreenAxPlayModeTests.cs) · [操作测试](../../DicePrototype/Assets/Game/Tests/PlayMode/V114ActionsAndDragPlayModeTests.cs) · [SC-06](../../DicePrototype/Assets/Game/Tests/PlayMode/V16AccessibilityMetricsPlayModeTests.cs) |
 
+### 首次独立复核后的专项验收
+
+| 范围 | 复核方法 |
+| --- | --- |
+| A04、§10.2 黑金操作键 | 在提交与免费撤回两种状态逐帧对比“回”的原图、隐藏图和还原图。围合笔画应有两个可分辨的内部空区。同步检查实际标题字库仅对 U+56DE 启用已有的实体粗体回退。 |
+| P03、S04 商店遮挡 | 用种子 5000 的首店和含“2233”的货架分别打开指定升级、自选改造。固定同一姿态比较有纸、移开纸面、正常显示三种画面，查前两槽的卡名和短句、完整标题及关窗恢复。另在 Windows 解压成品检查真实首店的两个弹窗。 |
+| 附录 A §3、S04 | C05、C07、C36、C37、C40、C73、C84、C85、C97、C110、C111、C116、C138、C146 逐张经货架指针悬停打开。在六主题 720p 和 1080p 上逐字对照签署首句，每一行实墨高度至少 13 个物理像素，文字与纸面四边都在可见区内。复核者查看 168 个可定位的实际画面。 |
+
+旧候选的失败结论和原始示例见[独立只读复核原文](../../evidence/v114/review/09e88c70.md)。
+
 ## 文案与分辨率
 
 | §14 ID | 冻结检查、范围与证据 |

@@ -2,6 +2,14 @@
 
 基线为 `cd0dd745`。验收条件见 [更新方案 §14](UPDATE_PLAN.md)。
 
+### 首次冻结复核的三个反例
+
+`09e88c70` 的普通字号和控件尺寸检查都通过了，黑金高亮按钮中“回”的原始字形却是实心块。ACT05 在实际提交、免费撤回两种状态隔离同一个字的墨迹，测量两个内部留白，并检查相邻字符所属字体。Unity 重新烘焙后，序列化资源只删除这一项字符映射，原 2048×2048 图集的全部 4,194,304 个字节和 1,784 对字距保持一致。字库 EditMode 专项 9/9。[前后像素与字库检查](../../../artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/README.md)
+
+原选择器专项只查瑞士主题的服务标题。追加的实窗使用种子 5000 首店和含“2233”的货架，同时量两个槽的卡名、短句和“升级与服务”。旧候选在默认 1080p 指定升级把“效”从 18 像素切到 2 像素，瑞士 1366×768 把“2233”的末位从 10 像素切到 4 像素。像素归属时固定前景按钮的当前姿态，防止按钮上的文字轻摆被误算到后方卡片。[指定升级原生三帧](../../../artifacts/cache/v114/production/rework-09e88c70-issues/shop-background/red-picker-shelf-1920x1080.json) · [1366×768 两个弹窗](../../../artifacts/cache/v114/production/rework-09e88c70-issues/shop-background/red-picker-shelf-1366x768.json)
+
+原 TX06 打开卡牌详情，原 W4 相册的 12 张样例和附录 A 指定的 14 张均不同。新增用例经货架指针逐张悬停，记录彩色画面、隐藏首句、还原首句三帧，并按签署首句归属实际文字。旧版 720p 在 C97、C110、C138 的末行只有 11–12 像素实墨。修订字号后，六主题双档共 168 个画面、3,612 个字元，720p 每行最低 14 像素，1080p 最低 16 像素，所有字元还原后无像素差。原专项和新专项均留存。[旧窗口反例](../../../artifacts/cache/v114/production/rework-09e88c70-issues/fourteen-hover/readable-effect/before-720.json) · [逐卡原生悬停与签署首句](../../../artifacts/cache/v114/production/rework-09e88c70-issues/fourteen-hover/final-a867caa1/index.html)
+
 `f1dd0d76` 在游戏实际拖动期间测量提示纸面、两行文字各字的可见墨迹、抓点误差及会话返回。原 DRAG03 与六主题 DRAG04 在 1280×720、1920×1080 各通过 9/9。24 个边缘姿态中的 384 个字元均可归属，显隐还原后像素一致；两份原相册同槽的真实补采也完整显示了先前被裁去的两行。[专项复算与同槽读图](../../../artifacts/cache/v114/production/rework-4b9253d0-issues/drag-geometry/README.md)
 
 `4b9253d0` 的 DRAG03 读取 TMP 文本并与会话结果比较。六主题正式相册显示，底排卡牌移动时纸条越过了屏幕下边缘，正确的字符串在画面上读不全。隔离工作区保持该提交的产品源码，在 720p 加入实际按下、移动、松手与字形显隐的 DRAG04 后，六套主题全部复现失败。默认与瑞士底排纸条的下沿在屏幕下方 113.03 物理像素。复测分别测纸面、每个字的实墨、原抓点和放下后的顺序，继续核对真实会话报价及无变化时隐藏提示。[原相册六套两档](../../../artifacts/cache/v114/production/freeze-4b9253d0-issues/album-review/drag-bottom.json) · [720p 六个反例](../../../artifacts/cache/v114/production/rework-4b9253d0-issues/drag-geometry/red-1280x720/nunit-20261204-004857.xml)

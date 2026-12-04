@@ -1,5 +1,17 @@
 # 当前项目状态
 
+## V1.1.4 独立复核与返工（2026-12-04）
+
+修订产品提交 `a867caa135ee35ad99000c267c7882dc1c178b1a` 已在 Windows x64 开发包完成黑金主题种子 5000 的 237 个新局后命令，共 31 张实际画面。构建 GUID 为 `82e79e1adde140abab34fbf039687ffb`。实包的高亮提交可读出“回车”，两处弹窗均保留完整的“升级与服务”，首槽短句关闭前后的画面可定位。T01 扫描 139 个文件、3,599 个字符串，T02 严格核对 54 个入口，均无未决。2,311 个计分样例仅版本头第 49 字节变化，规则差异为零。下一轮以新的冻结提交重跑完整测试、双平台构建、解压回放及独立复核。[开发包回放](../artifacts/cache/v114/production/rework-09e88c70-issues/development-player-a867caa1/checked.json) · [Windows 成品实图](../artifacts/cache/v114/production/rework-09e88c70-issues/development-player-a867caa1/visual-review/shop-crops.png) · [可复核的产品来源与专项记录](../evidence/v114/review/rework-a867caa1.json)
+
+冻结提交 `09e88c705e2e8cae47708c6c08fa49ebcc3ca732` 已完成双平台出包。用户指定的独立 Codex 会话核对 §14 的 49 项及附件，规格符合性、制作质量均判定为“有缺陷，未通过”。本候选进入 REWORK，未推送预发行。[独立报告原文](../evidence/v114/review/09e88c70.md)
+
+实图复现三个问题。黑金主题高亮提交和免费撤回按钮中的“回”显示为实心块，Windows 包也可见。六套风格的指定升级和自选改造纸面边缘留下不完整的货架文字。附件点名的 14 张卡首句均与签署表一致，但原相册没有提供逐卡悬停图。返工分别追查标题字体字形、纸面遮挡判定和逐卡取证；上一轮底排拖动提示已在六主题两档完整显示。[黑金操作栏](../artifacts/cache/v114/production/freeze-09e88c70-issues/album-review/index.html) · [附录 A 逐卡要求](specs/v114/CARD_FACE_TEXT.md)
+
+返工专项已在 720p、1080p 读到黑金按钮“回”的两个内部空区。最终字体烘焙与旧资源相比只少一个 80 字节的字符映射，其余字段和图集逐字节一致。14 张卡在六主题两档留下 168 张真实悬停原图，共查 3,612 个字元，首句最低实墨分别为 14 和 16 像素。货架首轮修复曾隐藏本可完整显示的“2233”。修订后，选择器保留打开时的货架姿态，边缘短词可在原有书写区内轻移。720p、1366×768、1080p 共 21/21 项通过，360 组文字全部在关窗后恢复。[字体原图](../artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/pilot-both-native.png) · [重烘比对](../artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/qa-repeat-baked-asset.json) · [168 张悬停实图](../artifacts/cache/v114/production/rework-09e88c70-issues/fourteen-hover/final-a867caa1/index.html) · [货架专项结果](../artifacts/cache/v114/production/rework-09e88c70-issues/shop-background/final-native/index.json)
+
+该候选 EditMode 7,642/7,642，PlayMode 两档各 542/542，四组离线测试分别通过 4,294、643、2,573 和 718 项。全矩阵 66 窗 990 页，47,998 条文本最低实墨为 13 px；完整相册 1,044 对。Windows 解压成品六主题各执行 237 个新局后的命令，各有 31 张实图，结果与含新局的 238 条轨迹一致。Windows x64 压缩包 461,670,170 字节，macOS Universal 502,057,127 字节；Mac 真机尚未验证。两平台构建报告里的 1,140 张插画从 2,271,835,136 降至 633,187,876 字节。归档中的十骰七组原始 CSV 可独立复算。[正式阶段记录](../artifacts/cache/v114/production/freeze-09e88c70-pipeline/stages.json) · [十骰逐帧数据](../evidence/v114/performance/09e88c70/README.md) · [Windows 插画明细](../evidence/v114/packages/illustrations-09e88c70/windows/1140-illustrations.csv) · [Mac 插画明细](../evidence/v114/packages/illustrations-09e88c70/macos/1140-illustrations.csv)
+
 ## V1.1.4 开发记录（2026-12-03）
 
 `4b9253d0` 的规则、会话、表现与 Python 全套分别通过 4,294、643、2,573、718 项。首次门禁调用的旧审计工具没有输出 DLL/PDB 配对字段，门禁实际失败。改用上一版本使用的 CodeView 审计工具，同一旧候选的五对 DLL/PDB 和 363 个源码文档全部匹配，重新执行的门禁绑定 9,801 份文件。旧候选因底排拖动提示进入返工，未用于出包。新候选需要独立的全套门禁结果。[四组宿主](../evidence/v114/hosts/freeze-4b9253d0/hosts.json) · [首次审计](../evidence/v114/unity/freeze-4b9253d0-pdb.json) · [配对审计](../evidence/v114/unity/freeze-4b9253d0-dll-pdb-20261204-012007-405014.json) · [补验门禁归档](../artifacts/cache/v114/production/freeze-4b9253d0-pipeline/historical-gate/inventory.json)

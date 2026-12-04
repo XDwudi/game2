@@ -1,0 +1,46 @@
+{
+  "inventory": "E:\\agent_workspace\\gpt\\game2\\artifacts\\cache\\v114\\production\\content-sampling.json",
+  "inventorySha256": "91c08978953ac2672cde1587a058e07674b69828a0ca06aa4f0e89dd3cc31647",
+  "baseline": {
+    "receipt": "E:\\agent_workspace\\gpt\\game2\\evidence\\v113\\packages\\DicePrototype-p1.1.3-macos-universal.zip.json",
+    "receiptSha256": "0fbab92922c53752fc34280a2bee9aa3e36ff2011ebe2ed9454921c930904afe",
+    "source": "f361ba20c3b8f3d149d98f2cfb8e42cc0ab13a45",
+    "kind": "release package",
+    "platform": "OSXUniversal",
+    "guid": "2d30369fd6df4bdc96dfa903d96835fb",
+    "native": {
+      "path": "evidence/v113/unity/build-macos-2d30369fd6df4bdc96dfa903d96835fb.buildreport",
+      "sha256": "760a2aa6447dfde4343c18ac4f2a83430280beef03073a7b4284b18e275af88d"
+    },
+    "decodedSha256": "ac80b1377f417231d1ac572944c94701423ec1928f222e54add185e4af6ec735",
+    "nativeTotalBytes": 1342092336,
+    "zip": {
+      "bytes": 970661509,
+      "sha256": "aae654ed25d9b73d00378804b6199e8d354f7594e4e4499dd3917063db400434",
+      "path": "E:\\agent_workspace\\gpt\\game2\\Releases\\p1.1.3\\DicePrototype-p1.1.3-macos-universal.zip",
+      "verified": true
+    }
+  },
+  "candidate": {
+    "receipt": "E:\\agent_workspace\\gpt\\game2\\evidence\\v114\\packages\\DicePrototype-p1.1.4-macos-universal.zip.json",
+    "receiptSha256": "96133985c8897447cb23c09380a0f7c64bedbdce49d721d9a8d0765b929c4047",
+    "source": "09e88c705e2e8cae47708c6c08fa49ebcc3ca732",
+    "kind": "release package",
+    "platform": "OSXUniversal",
+    "guid": "6a035c75812743cc93bf58b2a4528592",
+    "native": {
+      "path": "evidence/v114/unity/build-macos-6a035c75812743cc93bf58b2a4528592.buildreport",
+      "sha256": "3c8d81863cf06e4338186314ba3c69ce970e0fbeaaf2b804eccdb978645f32db"
+    },
+    "decodedSha256": "18f19d6b917b13a937ab3a3514c03481716318c3926ce40c4df6a706bdcd299b",
+    "nativeTotalBytes": 768941856,
+    "zip": {
+      "bytes": 502057127,
+      "sha256": "ea5de9738c8592ac6644a6742cd2dc6994844099b7a02aeb50ded7bff83cf490",
+      "path": "E:\\agent_workspace\\gpt\\game2\\Releases\\p1.1.4\\DicePrototype-p1.1.4-macos-universal.zip",
+      "verified": true
+    }
+  },
+  "rowsSha256": "42ea82aa3d986deab29e68f870cad59763c5134f0396a915bc6203c7a2254d47",
+  "totalsSha256": "27486ed5cbf4bec8e112eb8276801de5b9fd5301fc666e4b59688057057d67e5"
+}

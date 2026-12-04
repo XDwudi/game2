@@ -1,0 +1,387 @@
+{
+  "schema": 1,
+  "purpose": "V1.1.4 聚焦修正的开发侧证据",
+  "qaBase": "09e88c705e2e8cae47708c6c08fa49ebcc3ca732",
+  "productCommit": "a867caa135ee35ad99000c267c7882dc1c178b1a",
+  "association": "QA 在历史基线的隔离检出运行。每个窗口均从原始 NUnit 和开始／结束两份绑定读取；后两组的九份实际输入与产品提交九个 Git blob 的 SHA-256 全部相同。字库 EditMode 只归属当时输入中逐字节相同的部分。",
+  "scope": "本记录覆盖专项修正。正式冻结、发行构建与独立签署另行取证。",
+  "pathBase": "仓库根目录；原始大文件保留在开发证据缓存，分发或复核副本可按 SHA-256 校验。",
+  "sources": {
+    "DicePrototype/Assets/Game/Editor/V21TitleFontSetup.cs": {
+      "gitBlob": "e5ef3c8943137c8fc5fe048f1a449688801807bf",
+      "sha256": "e091e3a820f7de3b10e8085557dc8b24c6b727f26bde745eaf2ed5daa66128d9"
+    },
+    "DicePrototype/Assets/Game/Tests/EditMode/V21TitleFontAssetTests.cs": {
+      "gitBlob": "442e76273ac2b641513dba6960446f44cfd3a196",
+      "sha256": "bebb649f5c3e4b9758beb9fc75b591f64ee4ec458ca6572264ea19b90590e866"
+    },
+    "DicePrototype/Assets/Game/Tests/PlayMode/V114ActionsAndDragPlayModeTests.cs": {
+      "gitBlob": "d80306f8f4e2541d5633bb9026d31dad3b59ac38",
+      "sha256": "c4b3f2242d78fe2c07a7ba4507a588f3a14e3a14d15152a13de035e00128832e"
+    },
+    "DicePrototype/Assets/Game/Tests/PlayMode/V114Cp1PairPlayModeTests.cs": {
+      "gitBlob": "97210dc8e232baf04b1a065146db26c9c4b107eb",
+      "sha256": "b8968ea52c2b7a91cf3b6def8b3e3fabd8fde7a1296a4b0b26c90037b256f300"
+    },
+    "DicePrototype/Assets/Game/Tests/PlayMode/V114ShopPlayModeTests.cs": {
+      "gitBlob": "b30e09d6a3700175220134461735bfc52035a202",
+      "sha256": "e3d350b9501ef2e133bee35e020726964a88a2a4e2ee9cee8e034aad2674e9ac"
+    },
+    "DicePrototype/Assets/Game/UI/Art07ButtonMotion.cs": {
+      "gitBlob": "62dbb9afa9d5b94b349bbe4146759680cb3d5066",
+      "sha256": "652d5e24b5283e5d0a182d71eb2d8bebb0139748a54cb6e1ea40e1e653de6d8c"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Cards114.cs": {
+      "gitBlob": "b25fd274625332ef71603550ad6a9c5772a9b485",
+      "sha256": "1faeadada1d8622ca8a3371dda19a2beeb3bf59e8d771aa1591d595c9fa3ea7c"
+    },
+    "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs": {
+      "gitBlob": "76d3648d35679230269fed880522fba4e4e5b668",
+      "sha256": "0d32227a7d5c9970012524610b3e608b28713c2a85acab125940ec030d15d9be"
+    },
+    "DicePrototype/Assets/Resources/Themes/deco/Fonts/title.asset": {
+      "gitBlob": "1238e14ec565b9022dbd1b61eedd9208995ca2a6",
+      "sha256": "579d76b5822ac4635359ec95455a00d0377dc620fe5dd69b5b6cb6f744d9ff2c"
+    }
+  },
+  "windows": [
+    {
+      "kind": "fontEdit",
+      "size": "1920x1080",
+      "passed": 9,
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/edit-suite/nunit-20261204-070200.xml",
+        "sha256": "ff8ff3603f95430bf852d6c6a9f70989747fba91bf0202ccde28493cc182e7a1"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/edit-suite/nunit-20261204-070200.binding.json",
+        "sha256": "310ebfdf2d7bf541698144a69b41deaa852a5aa17c518d33b2e692759b987930"
+      },
+      "receipt": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/edit-suite/receipt.json",
+        "sha256": "8898504ec853c11321ab58cd39fd8c8e2ee4baac0d69516b23a804aeb22fe667"
+      },
+      "matchingProductInputs": 7,
+      "differentOrAbsentProductInputs": [
+        "DicePrototype/Assets/Game/UI/Art07ButtonMotion.cs",
+        "DicePrototype/Assets/Game/UI/GameApp.Pickers114.cs"
+      ],
+      "mvid": {
+        "DiceCraft.EditMode": "387e8a4e-c9ea-4cdb-9f2f-88ce3ffe5ceb"
+      }
+    },
+    {
+      "kind": "picker",
+      "size": "1920x1080",
+      "passed": 7,
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/edge-paper-1920x1080/nunit-20261204-071922.xml",
+        "sha256": "9a161486cf688f5d4a67777493a7363b9e764a1b47619d26a24a4fb6456a0cac"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/edge-paper-1920x1080/nunit-20261204-071922.binding.json",
+        "sha256": "733baea2d3172a2cb9af605f2809c9aeb8494c801e320302535de531b1b99302"
+      },
+      "receipt": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/edge-paper-1920x1080/run.json",
+        "sha256": "47575069e4096e055e004ee755886f572ab5de4243b75065454cb2267994dea4"
+      },
+      "matchingProductInputs": 9,
+      "mvid": {
+        "DiceCraft.PlayModeTests": "63a0b9c7-623e-42ff-9745-45c8f92f0a36",
+        "DiceCraft.Runtime": "257d45ec-a0e3-42cd-8b31-3be49c0a8854"
+      }
+    },
+    {
+      "kind": "picker",
+      "size": "1366x768",
+      "passed": 7,
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/edge-paper-1366x768/nunit-20261204-072123.xml",
+        "sha256": "6e34d26b0c12a3f9003e0a1c38dfd589e526ebac791814959b132192bfa0997f"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/edge-paper-1366x768/nunit-20261204-072123.binding.json",
+        "sha256": "aafaa8cd8203b46d8ef084db3e6cdd6810baf6a22a89651986a5d2a47d1110fe"
+      },
+      "receipt": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/edge-paper-1366x768/run.json",
+        "sha256": "2d69470f0452404e86757ef11bb8af207845c858c72bd2280388ed0edd9fcf0f"
+      },
+      "matchingProductInputs": 9,
+      "mvid": {
+        "DiceCraft.PlayModeTests": "63a0b9c7-623e-42ff-9745-45c8f92f0a36",
+        "DiceCraft.Runtime": "257d45ec-a0e3-42cd-8b31-3be49c0a8854"
+      }
+    },
+    {
+      "kind": "picker",
+      "size": "1280x720",
+      "passed": 7,
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/edge-paper-1280x720/nunit-20261204-072326.xml",
+        "sha256": "7ed4c62f346d3984f7818879dadacb575ac46b0f8a7921c47fd0ecea222893d1"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/edge-paper-1280x720/nunit-20261204-072326.binding.json",
+        "sha256": "4faf6a6b5bf0ea5a11ce24159632e6e69a624a905b6147ba126abf1af7af3ddb"
+      },
+      "receipt": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/edge-paper-1280x720/run.json",
+        "sha256": "972e1e164770c676f97c42e5ec54da8bfb973f8fbd5abdd142b8fbba62ce8fe8"
+      },
+      "matchingProductInputs": 9,
+      "mvid": {
+        "DiceCraft.PlayModeTests": "63a0b9c7-623e-42ff-9745-45c8f92f0a36",
+        "DiceCraft.Runtime": "257d45ec-a0e3-42cd-8b31-3be49c0a8854"
+      }
+    },
+    {
+      "kind": "fontCardsAndAlbum",
+      "size": "1280x720",
+      "passed": 9,
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1280x720/nunit-20261204-072649.xml",
+        "sha256": "6c1daee988265e06732399570056543daf2ef2adb6ee2c02b9fc54095c092125"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1280x720/nunit-20261204-072649.binding.json",
+        "sha256": "6717e8ecd79110917e7417644ac2f699bc5eafbcf2631a0715c2f401e111ea99"
+      },
+      "receipt": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1280x720/run.json",
+        "sha256": "f01aab20193693dcf4dd8d3782bb33fda8b2c0fa4e88cbf379139ead1808bd35"
+      },
+      "matchingProductInputs": 9,
+      "mvid": {
+        "DiceCraft.PlayModeTests": "63a0b9c7-623e-42ff-9745-45c8f92f0a36",
+        "DiceCraft.Runtime": "257d45ec-a0e3-42cd-8b31-3be49c0a8854"
+      }
+    },
+    {
+      "kind": "fontCardsAndAlbum",
+      "size": "1920x1080",
+      "passed": 9,
+      "xml": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1920x1080/nunit-20261204-073022.xml",
+        "sha256": "facd2464804fe8285c6913a1161576cd9a412201407690961fb072b3be5b781d"
+      },
+      "binding": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1920x1080/nunit-20261204-073022.binding.json",
+        "sha256": "ab89991c0d29ae88a52ea8a9d10fc57eab6258a548f113989cdc900020b45906"
+      },
+      "receipt": {
+        "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1920x1080/run.json",
+        "sha256": "45d6beca0ff477abbd5cea1f1624b12ffc194d84846daa28cff5d82399055489"
+      },
+      "matchingProductInputs": 9,
+      "mvid": {
+        "DiceCraft.PlayModeTests": "63a0b9c7-623e-42ff-9745-45c8f92f0a36",
+        "DiceCraft.Runtime": "257d45ec-a0e3-42cd-8b31-3be49c0a8854"
+      }
+    }
+  ],
+  "F1": {
+    "mapping": "黑金标题字表仅移除 U+56DE → 1077，由 DiceChineseBold 接手。",
+    "beforeMappings": 667,
+    "afterMappings": 666,
+    "unchangedKerningPairs": 1784,
+    "atlasBytes": 4194304,
+    "atlasSha256": "610c2dfccbe0de65d45352eb9129af27bc21ac93be7123f3fcc1b5ed5683d1c9",
+    "bake": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/bake-stable-verified.json",
+      "sha256": "97573a9b1ffeeffee8dcd5074bda09cec9cd17c50d6eab464559a07dd40aae90"
+    },
+    "native": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/stable-both-native.json",
+      "sha256": "25cad5b2599a7769645a0ffea5bd6de0a9221859cc4eb4adb785cc5728dd4fd1"
+    },
+    "frames": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/stable-formal-slots.json",
+      "sha256": "5f6c4bf322a2302b0131a737db073048a4748c3d6db68c51c38282557014d7ec"
+    },
+    "contact": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/stable-formal-slots.png",
+      "sha256": "64109456f89fe02a622884f589c25da9e30a081ec6f85fd257107529aae9d1ae"
+    },
+    "windows": [
+      {
+        "size": "1280x720",
+        "lockedDiceInDedicatedCase": 3,
+        "lockedDiceInGallery": 1,
+        "isolatedCounters": {
+          "locked": [
+            9,
+            4
+          ],
+          "unlock": [
+            9,
+            4
+          ]
+        },
+        "oldIsolatedCounters": {
+          "locked": [],
+          "unlock": []
+        },
+        "restoredChanges": {
+          "locked": 0,
+          "unlock": 0
+        },
+        "gallery": {
+          "05-locked": {
+            "image": {
+              "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1280x720/native/09e88c705e2e8cae47708c6c08fa49ebcc3ca732/deco/20261204T072411720Z/interaction/sample/1280x720/20261204-072440/actions/05-locked.png",
+              "sha256": "05a8c39426d7d553116b2b736ae91d18c960c8fb9ca9a5f390acd21a99ae837f"
+            },
+            "countersAtLeastFourPixels": [
+              18,
+              4
+            ]
+          },
+          "06-unlock": {
+            "image": {
+              "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1280x720/native/09e88c705e2e8cae47708c6c08fa49ebcc3ca732/deco/20261204T072411720Z/interaction/sample/1280x720/20261204-072440/actions/06-unlock.png",
+              "sha256": "0397ab872fb257613c9731d488279172c003ea4367eeeaec092aebf7c83262d0"
+            },
+            "countersAtLeastFourPixels": [
+              9,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "size": "1920x1080",
+        "lockedDiceInDedicatedCase": 3,
+        "lockedDiceInGallery": 1,
+        "isolatedCounters": {
+          "locked": [
+            88,
+            12
+          ],
+          "unlock": [
+            88,
+            12
+          ]
+        },
+        "oldIsolatedCounters": {
+          "locked": [],
+          "unlock": []
+        },
+        "restoredChanges": {
+          "locked": 0,
+          "unlock": 0
+        },
+        "gallery": {
+          "05-locked": {
+            "image": {
+              "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1920x1080/native/09e88c705e2e8cae47708c6c08fa49ebcc3ca732/deco/20261204T072733229Z/interaction/sample/1920x1080/20261204-072800/actions/05-locked.png",
+              "sha256": "0bfcd9a29d418ec0f79a1ed8361e0c65463f6f697f24dc7a4efbf1f76ffdd61c"
+            },
+            "countersAtLeastFourPixels": [
+              88,
+              12
+            ]
+          },
+          "06-unlock": {
+            "image": {
+              "path": "artifacts/cache/v114/production/rework-09e88c70-issues/windows/final-art-1920x1080/native/09e88c705e2e8cae47708c6c08fa49ebcc3ca732/deco/20261204T072733229Z/interaction/sample/1920x1080/20261204-072800/actions/06-unlock.png",
+              "sha256": "9e2f55f69cb19b199d89fb98935a52a4f89cfe573ff790ebadf65709cf65419e"
+            },
+            "countersAtLeastFourPixels": [
+              88,
+              12
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "F2": {
+    "labels": 360,
+    "restored": 360,
+    "changedWhileRestored": 0,
+    "bySize": {
+      "1920x1080": {
+        "complete": 36,
+        "partial": 36,
+        "hidden": 48
+      },
+      "1366x768": {
+        "complete": 24,
+        "partial": 48,
+        "hidden": 48
+      },
+      "1280x720": {
+        "complete": 24,
+        "partial": 48,
+        "hidden": 48
+      }
+    },
+    "index": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/text-review/edge-three-windows.json",
+      "sha256": "7e6fa1d1d2b62d6b58a54e3de027ed76a81c78391c24113628bf7b866145396b"
+    }
+  },
+  "F3": {
+    "themes": 6,
+    "cardsPerTheme": 14,
+    "originals": 168,
+    "firstSentenceGlyphs": 3612,
+    "minimumPhysicalLinePixels": 14,
+    "bySize": {
+      "1280x720": {
+        "cards": 84,
+        "firstSentenceGlyphs": 1806,
+        "minimumPhysicalLinePixels": 14
+      },
+      "1920x1080": {
+        "cards": 84,
+        "firstSentenceGlyphs": 1806,
+        "minimumPhysicalLinePixels": 16
+      }
+    },
+    "index": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/fourteen-hover/final-a867caa1/index.json",
+      "sha256": "018b5f2dab4056453a15084c3f490b987298adcdd3079577c78cb76ed0b30b25"
+    },
+    "qaToProduct": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/fourteen-hover/final-a867caa1/qa-bound-to-commit.json",
+      "sha256": "73f95034e0a9aa54ce3ce08a81663d064ca40f552bc0181f05883dfe3057670f"
+    },
+    "decoW4Originals": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/fourteen-hover/final-a867caa1/deco-w4-originals.json",
+      "sha256": "44013a1ed26118df16ca4ba02a0995ee77ed2d774e65264cd3352f814f00d448"
+    }
+  },
+  "T01": {
+    "rules": 38,
+    "sourceFiles": 139,
+    "strings": 3599,
+    "violations": 0,
+    "staleExceptions": 0,
+    "sourceReport": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/text-review/a867caa135ee/01-proposed/glossary.json",
+      "sha256": "992a567ca36178a53e6a52bb1e30254fa837345a004ff95ab4be05fe8b1846d9"
+    }
+  },
+  "T02": {
+    "existingSources": 54,
+    "oldUnresolved": 4,
+    "newUnresolved": 0,
+    "configFields": 4039,
+    "catalogFields": 818,
+    "sourceReport": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/text-review/a867caa135ee/01-proposed/t02/assessment.json",
+      "sha256": "745917264397c3107def69da8076117d8cfb6fc395496e1315d281b6895d553b"
+    },
+    "semantic": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/text-review/a867caa135ee/semantic.json",
+      "sha256": "dac32072460047eff15ed017f9798ef56a9c4c7fa03b30890039d8f92d57c825"
+    },
+    "receipt": {
+      "path": "artifacts/cache/v114/production/rework-09e88c70-issues/deco-hotkey/text-review/a867caa135ee/receipt.json",
+      "sha256": "82c436b59cf6bebea4d8eaea557c24667b57842011716f7495e2e86c2225bfac"
+    }
+  }
+}
