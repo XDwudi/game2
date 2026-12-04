@@ -1,0 +1,11 @@
+# Keep signed inputs, frozen proof and download receipts byte-for-byte on checkout.
+review/final.md -text
+review/approvals.json -text
+review/matrices.json -text
+unity/build-gate.json -text
+unity/build-macos-840995973d0d479ba2f230326c432497.* -text
+unity/build-windows-1ffa13d9ee484a248594d3bc5829a393.* -text
+hosts/freeze-529cc34b/* -text
+packages/DicePrototype-p1.1.4-*.zip.json -text
+replays/final/index.json -text
+delivery/github-release-p1.1.4-rc.1.json -text

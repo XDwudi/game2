@@ -16,5 +16,34 @@
       "path": "artifacts/cache/v114/review/evidence-index.json",
       "sha256": "19259316052be5eee2217d71db2e7b2b8b14ca88edd90a54190e481d095f3303"
     }
+  },
+  "cp1Followup": {
+    "sampleReport": {
+      "path": "artifacts/cache/v114/resolution/after/cp1-v3/report.json",
+      "sha256": "a98afd4f406f4c72b4a941f0e83518b2b115e8b8a5a9f3d4fb5ff5e74b937390"
+    },
+    "sourceCommit": "529cc34b198bb70c1293716e8f128985e4f64547",
+    "matrix": {
+      "path": "evidence/v114/review/matrices.json",
+      "sha256": "e41616e04e4e9d347979af02383c732e6a91a766ba3f5cbf8df581031c9e005d"
+    }
+  },
+  "independentReview": {
+    "reviewer": "V1.1.4 冻结版本独立只读复核（Codex 会话 01a23696-8f1a-79c0-9244-968e11b42424）",
+    "implementers": [
+      "Codex 主开发会话 01a232a3-5a81-7461-9fe0-07ea353d2963",
+      "/root/dice",
+      "/root/scaling",
+      "/root/text"
+    ],
+    "independent": true,
+    "readOnly": true,
+    "sourceCommit": "529cc34b198bb70c1293716e8f128985e4f64547",
+    "report": {
+      "path": "evidence/v114/review/final.md",
+      "sha256": "b6b86bf1c1d91e9d8cf40bb6edfe3ba742328c1076c2438d46dca133a5aaf7e5"
+    },
+    "specification": "passed",
+    "productionQuality": "passed"
   }
 }

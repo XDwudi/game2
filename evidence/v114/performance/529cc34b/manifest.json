@@ -1,0 +1,357 @@
+{
+  "schema": "dice-v114-d10-raw-1",
+  "kind": "formal-freeze",
+  "candidateSource": "529cc34b198bb70c1293716e8f128985e4f64547",
+  "qualificationSha256": "d19b92a1a2515e403038072d98d4c4239768253ffa8ca352e275628ef1e2c86d",
+  "seriesSha256": "ca2bc934fc015312b7d21327b0a20168407c62a1b5eb13ac8245ce87bee90833",
+  "outcome": "pass-all",
+  "sourceThresholdMs": "0.500000",
+  "orderGapSeconds": [
+    "59.0",
+    "55.0"
+  ],
+  "comparabilityFlags": {
+    "adjacentGapsAbove15Minutes": false,
+    "absoluteBaselineDriftAbove0.5ms": false
+  },
+  "distinctCsv": 7,
+  "groupFrameObservations": 2520,
+  "groups": {
+    "historical-1x": {
+      "frames": 360,
+      "medianMs": "1.575600",
+      "p95Ms": "1.738100",
+      "positiveCpuFrames": 360,
+      "positiveGpuFrames": 323,
+      "sha256": "b280b5d304375841c177cfadc6b692bb13183976897443891688161d313bcbf9",
+      "csv": "csv/b280b5d304375841c177cfadc6b692bb13183976897443891688161d313bcbf9.csv",
+      "bytes": 16859,
+      "sourceCommit": "0870481c74b70440207c55767c57b9a6a7ec709d",
+      "unity": "6000.6.7f1",
+      "engineRevision": "6000.6.7f1 (b22767f04f04)",
+      "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "driver": "32.0.16.1088",
+      "api": "Direct3D11",
+      "os": "Windows 10  (10.0.19045) 64bit",
+      "window": [
+        1920,
+        1080
+      ],
+      "warmupFrames": 120,
+      "quality": "PC",
+      "shader": "DiceCraft/Art07/Ceramic",
+      "shaderSha256": "20518364726a6d93d4d82c9f819ae5723a8c4855208217bb921e031c815039d7",
+      "aaMode": "off",
+      "worldSamples": 1,
+      "uiSamples": 4,
+      "runtimeMvid": "2f00d84b-2be7-43f2-a139-986521d6f430",
+      "scenario": "MaximumPool, seed 114010, ten dice, two gold, two rough, one smooth, one glass, static camera",
+      "clock": "Uncapped Editor. Wall clock is Stopwatch between successive rendered player-loop yields.",
+      "nunitStartUtc": "2026-12-01 22:34:57Z",
+      "nunitEndUtc": "2026-12-01 22:35:08Z",
+      "nativeSha256": {
+        "sample": "68604840e711fbe43debfe621b8db2404d505dd4d5691b67776253ae72957f76",
+        "receipt": "c73fc02a4a61f71796dba9640c7ad6a4af2db0b1e4bc94b3bc0cd9e55415ebcc",
+        "nunit": "6278976414d7a5705c20c9cb9683bd92f4b7e02eaf4ef57d78c0c62052b9f927",
+        "binding": "bbcc1656d2e0b2f375d597e07eb89c6a2ac49f60314a6c7cd54b903004794455",
+        "world": "d180535255a6c0619f87fea0ac8bfb9524adc1c8017d3f128c20da55ef62f61a"
+      }
+    },
+    "full-4x": {
+      "frames": 360,
+      "medianMs": "1.571400",
+      "p95Ms": "1.706200",
+      "positiveCpuFrames": 360,
+      "positiveGpuFrames": 340,
+      "sha256": "b118e6336d17ad611f90d2b2522c14cef962440da9f51bc4bc2571408602bcd0",
+      "csv": "csv/b118e6336d17ad611f90d2b2522c14cef962440da9f51bc4bc2571408602bcd0.csv",
+      "bytes": 16859,
+      "sourceCommit": "529cc34b198bb70c1293716e8f128985e4f64547",
+      "unity": "6000.6.7f1",
+      "engineRevision": "6000.6.7f1 (b22767f04f04)",
+      "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "driver": "32.0.16.1088",
+      "api": "Direct3D11",
+      "os": "Windows 10  (10.0.19045) 64bit",
+      "window": [
+        1920,
+        1080
+      ],
+      "warmupFrames": 120,
+      "quality": "PC",
+      "shader": "DiceCraft/Art114/Body",
+      "shaderSha256": "45177fe63e4cc5b0195c260d07da533b91b4b2c782ff3059af884054981db088",
+      "aaMode": "msaa4",
+      "worldSamples": 4,
+      "uiSamples": 4,
+      "runtimeMvid": "36a33603-0d5e-4134-b746-db506e360ece",
+      "scenario": "MaximumPool, seed 114010, ten dice, two gold, two rough, one smooth, one glass, static camera",
+      "clock": "Uncapped Editor. Wall clock is Stopwatch between successive rendered player-loop yields.",
+      "nunitStartUtc": "2026-12-04 13:58:13Z",
+      "nunitEndUtc": "2026-12-04 13:58:15Z",
+      "nativeSha256": {
+        "sample": "ca8f07085c9add9c1621917436e3f39995af9d7089e5c79b297843eb37916180",
+        "receipt": "fb4ded3d048a4d9b92c16445b9a3d629c72d882ada4dcc22bd906a84188c1152",
+        "nunit": "fc99a349ec41ba03e4ddcef48f9bfc691c4975c77d05bf7914c95733cd1dc4fd",
+        "binding": "125b662a067959714ec0d6a4cff923af3dd4a77c3cb8979c1a60889ef639bd3f",
+        "world": "24ddf5455c5bc53a545f769440e0f0993f39a7240fa2f93807fe71406afeee7a"
+      }
+    },
+    "isolated-1x": {
+      "frames": 360,
+      "medianMs": "1.570300",
+      "p95Ms": "1.761900",
+      "positiveCpuFrames": 360,
+      "positiveGpuFrames": 309,
+      "sha256": "4a4cb9c0a2fc00d7c36644180d18b7a775bec7705eda8642d9ba0af7f7c48598",
+      "csv": "csv/4a4cb9c0a2fc00d7c36644180d18b7a775bec7705eda8642d9ba0af7f7c48598.csv",
+      "bytes": 16859,
+      "sourceCommit": "529cc34b198bb70c1293716e8f128985e4f64547",
+      "unity": "6000.6.7f1",
+      "engineRevision": "6000.6.7f1 (b22767f04f04)",
+      "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "driver": "32.0.16.1088",
+      "api": "Direct3D11",
+      "os": "Windows 10  (10.0.19045) 64bit",
+      "window": [
+        1920,
+        1080
+      ],
+      "warmupFrames": 120,
+      "quality": "PC",
+      "shader": "DiceCraft/Art114/Body",
+      "shaderSha256": "45177fe63e4cc5b0195c260d07da533b91b4b2c782ff3059af884054981db088",
+      "aaMode": "off",
+      "worldSamples": 1,
+      "uiSamples": 4,
+      "runtimeMvid": "36a33603-0d5e-4134-b746-db506e360ece",
+      "scenario": "MaximumPool, seed 114010, ten dice, two gold, two rough, one smooth, one glass, static camera",
+      "clock": "Uncapped Editor. Wall clock is Stopwatch between successive rendered player-loop yields.",
+      "nunitStartUtc": "2026-12-04 15:40:59Z",
+      "nunitEndUtc": "2026-12-04 15:41:06Z",
+      "nativeSha256": {
+        "sample": "d70381b0dbdf10d4cdb04bfc075207f306361a1054a01aada1ce8a9b5e25dda9",
+        "receipt": "0402178422ce2d86b247df79d05b3cc595e1d8d603d2e43982ca17e9b73d7df2",
+        "nunit": "502321d8d1470b3257aa317f90ea37d960ce8c3796cafa393dc8f22b49233b59",
+        "binding": "111051d9920f7e93b280080ceb8b2a8f370f005c6af313e31678748a2b7d36bf",
+        "world": "3969d26a00d86996f25bc5ebf8408b5650251919e70076a608c5d43118fec27f"
+      }
+    },
+    "isolated-4x": {
+      "frames": 360,
+      "medianMs": "1.576900",
+      "p95Ms": "1.767300",
+      "positiveCpuFrames": 360,
+      "positiveGpuFrames": 305,
+      "sha256": "6cc6896567b5f949ffde8dd0dde9e00c4cdf47e7018c61332131e0ea79003b52",
+      "csv": "csv/6cc6896567b5f949ffde8dd0dde9e00c4cdf47e7018c61332131e0ea79003b52.csv",
+      "bytes": 16859,
+      "sourceCommit": "529cc34b198bb70c1293716e8f128985e4f64547",
+      "unity": "6000.6.7f1",
+      "engineRevision": "6000.6.7f1 (b22767f04f04)",
+      "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "driver": "32.0.16.1088",
+      "api": "Direct3D11",
+      "os": "Windows 10  (10.0.19045) 64bit",
+      "window": [
+        1920,
+        1080
+      ],
+      "warmupFrames": 120,
+      "quality": "PC",
+      "shader": "DiceCraft/Art114/Body",
+      "shaderSha256": "45177fe63e4cc5b0195c260d07da533b91b4b2c782ff3059af884054981db088",
+      "aaMode": "msaa4",
+      "worldSamples": 4,
+      "uiSamples": 4,
+      "runtimeMvid": "36a33603-0d5e-4134-b746-db506e360ece",
+      "scenario": "MaximumPool, seed 114010, ten dice, two gold, two rough, one smooth, one glass, static camera",
+      "clock": "Uncapped Editor. Wall clock is Stopwatch between successive rendered player-loop yields.",
+      "nunitStartUtc": "2026-12-04 15:42:07Z",
+      "nunitEndUtc": "2026-12-04 15:42:14Z",
+      "nativeSha256": {
+        "sample": "8af2a8d1b4a2d1d8505a000963e0d54831ef2de5374814dd96e07ff03ee6753c",
+        "receipt": "e240383cb7b0fbf5e3e8bff8a6b0ea45dd0aa368a771d526c249e2d7328ecb27",
+        "nunit": "d6443c8148b78c803fea08868bd1daecf9a34984c9460dab905e01fcf9430605",
+        "binding": "cf3561ca3452cd9aa0232ac25173ba29e7a2c48bbdc33ed15aeaeed6ac604e36",
+        "world": "1ce09202800e2893565ab6ea2e2cd68ab93f0f21b2f1b565d78bf861a8a94cef"
+      }
+    },
+    "A1": {
+      "frames": 360,
+      "medianMs": "1.548200",
+      "p95Ms": "1.717900",
+      "positiveCpuFrames": 360,
+      "positiveGpuFrames": 329,
+      "sha256": "d98e3719b454e9c58680f105592eef190ef61e53e50b4a2d9a1d66a72078f6f9",
+      "csv": "csv/d98e3719b454e9c58680f105592eef190ef61e53e50b4a2d9a1d66a72078f6f9.csv",
+      "bytes": 16859,
+      "sourceCommit": "0870481c74b70440207c55767c57b9a6a7ec709d",
+      "unity": "6000.6.7f1",
+      "engineRevision": "6000.6.7f1 (b22767f04f04)",
+      "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "driver": "32.0.16.1088",
+      "api": "Direct3D11",
+      "os": "Windows 10  (10.0.19045) 64bit",
+      "window": [
+        1920,
+        1080
+      ],
+      "warmupFrames": 120,
+      "quality": "PC",
+      "shader": "DiceCraft/Art07/Ceramic",
+      "shaderSha256": "89c34c2ad03bb63240474f241f0ee537dcd2b6663979a4a31bd3135e9f15ab1a",
+      "aaMode": "off",
+      "worldSamples": 1,
+      "uiSamples": 4,
+      "runtimeMvid": "9cf2fc18-5d87-47d8-b4e7-46c22f774db7",
+      "scenario": "MaximumPool, seed 114010, ten dice, two gold, two rough, one smooth, one glass, static camera",
+      "clock": "Uncapped Editor. Wall clock is Stopwatch between successive rendered player-loop yields.",
+      "nunitStartUtc": "2026-12-04 15:43:40Z",
+      "nunitEndUtc": "2026-12-04 15:43:53Z",
+      "nativeSha256": {
+        "sample": "912ede929cd7ce9dafa9f8c28caf72820825ad805dc86cce8a292db08098a5f1",
+        "receipt": "522738517ad1047b2bbed09875d9e4e7747678a97789ef0e2441f8168d493a03",
+        "nunit": "3b26031e5617a7e39d2ef1fd7ef0c86caba7654ce6c4f85d8400ea10045cae56",
+        "binding": "f29b25a494d292da806c9a85e5b97f5755bdba05ec687248b51469fda77228da",
+        "world": "2bd84c7b197083e37b47da45d6ba70c57be7f059691a74f899d4a4e22ab2fc9a"
+      }
+    },
+    "C": {
+      "frames": 360,
+      "medianMs": "1.609900",
+      "p95Ms": "1.870400",
+      "positiveCpuFrames": 360,
+      "positiveGpuFrames": 309,
+      "sha256": "1a2f552dd184e6aa90ef873c6ce97f850f9902348c51b7049ef421999c809bbe",
+      "csv": "csv/1a2f552dd184e6aa90ef873c6ce97f850f9902348c51b7049ef421999c809bbe.csv",
+      "bytes": 16859,
+      "sourceCommit": "529cc34b198bb70c1293716e8f128985e4f64547",
+      "unity": "6000.6.7f1",
+      "engineRevision": "6000.6.7f1 (b22767f04f04)",
+      "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "driver": "32.0.16.1088",
+      "api": "Direct3D11",
+      "os": "Windows 10  (10.0.19045) 64bit",
+      "window": [
+        1920,
+        1080
+      ],
+      "warmupFrames": 120,
+      "quality": "PC",
+      "shader": "DiceCraft/Art114/Body",
+      "shaderSha256": "45177fe63e4cc5b0195c260d07da533b91b4b2c782ff3059af884054981db088",
+      "aaMode": "msaa4",
+      "worldSamples": 4,
+      "uiSamples": 4,
+      "runtimeMvid": "36a33603-0d5e-4134-b746-db506e360ece",
+      "scenario": "MaximumPool, seed 114010, ten dice, two gold, two rough, one smooth, one glass, static camera",
+      "clock": "Uncapped Editor. Wall clock is Stopwatch between successive rendered player-loop yields.",
+      "nunitStartUtc": "2026-12-04 15:44:52Z",
+      "nunitEndUtc": "2026-12-04 15:44:59Z",
+      "nativeSha256": {
+        "sample": "e5f47a4e4dab4a239ac9caeccc37e17a43b7e1428f19acdf3398bfa7b7aa74c8",
+        "receipt": "4033702af322743b2031cc3991b019f9ec195c84bb62c0b1a68ee7ddf896c880",
+        "nunit": "286a6f990090368a5f81818a9b9d70d5643ef1b43947918a52f91595978cad18",
+        "binding": "d0c98dcb3143b4c22a69df9d353387087167f120eab5a954d1c7f4a8a7f8c0eb",
+        "world": "349938554d1cadc68021e34941c71adf12a70a2161432995edb7c29e7516069a"
+      }
+    },
+    "A2": {
+      "frames": 360,
+      "medianMs": "1.546300",
+      "p95Ms": "1.784100",
+      "positiveCpuFrames": 360,
+      "positiveGpuFrames": 323,
+      "sha256": "4aaacc52fd754d8addf2e2d8ddd0842682d70614abbc07919cf29f025e953ef8",
+      "csv": "csv/4aaacc52fd754d8addf2e2d8ddd0842682d70614abbc07919cf29f025e953ef8.csv",
+      "bytes": 16859,
+      "sourceCommit": "0870481c74b70440207c55767c57b9a6a7ec709d",
+      "unity": "6000.6.7f1",
+      "engineRevision": "6000.6.7f1 (b22767f04f04)",
+      "cpu": "AMD Ryzen 9 5900X 12-Core Processor",
+      "gpu": "NVIDIA GeForce RTX 3080",
+      "driver": "32.0.16.1088",
+      "api": "Direct3D11",
+      "os": "Windows 10  (10.0.19045) 64bit",
+      "window": [
+        1920,
+        1080
+      ],
+      "warmupFrames": 120,
+      "quality": "PC",
+      "shader": "DiceCraft/Art07/Ceramic",
+      "shaderSha256": "89c34c2ad03bb63240474f241f0ee537dcd2b6663979a4a31bd3135e9f15ab1a",
+      "aaMode": "off",
+      "worldSamples": 1,
+      "uiSamples": 4,
+      "runtimeMvid": "9cf2fc18-5d87-47d8-b4e7-46c22f774db7",
+      "scenario": "MaximumPool, seed 114010, ten dice, two gold, two rough, one smooth, one glass, static camera",
+      "clock": "Uncapped Editor. Wall clock is Stopwatch between successive rendered player-loop yields.",
+      "nunitStartUtc": "2026-12-04 15:45:54Z",
+      "nunitEndUtc": "2026-12-04 15:46:05Z",
+      "nativeSha256": {
+        "sample": "369834899fe6dea7872bdedfa94b7191c7d3d17e5819f805d46c9c44d0d49e4a",
+        "receipt": "cd173cd4bf52f0043e22d4b813331f600bc4cfc88e8a5b442030c93bcf0c6fd6",
+        "nunit": "c3786ec3f2361d54e5d89bfbf1fb38bb368d770bbec70195ffd819826540561e",
+        "binding": "0010eef605b3b62e365eb8e97bfb3e0d15466911850f319772bd6bf6abb710d5",
+        "world": "445722853f5ee2e2f1fe69d67a8e0f2eda95df242110a1f646702c7cfb24f32a"
+      }
+    }
+  },
+  "comparisons": {
+    "fullAgainstHistorical": {
+      "subtract": [
+        "full-4x",
+        "historical-1x"
+      ],
+      "deltaMs": "-0.004200",
+      "withinPointFiveMs": true
+    },
+    "isolatedAgainstHistorical": {
+      "subtract": [
+        "isolated-4x",
+        "historical-1x"
+      ],
+      "deltaMs": "0.001300",
+      "withinPointFiveMs": true
+    },
+    "isolatedAA": {
+      "subtract": [
+        "isolated-4x",
+        "isolated-1x"
+      ],
+      "deltaMs": "0.006600",
+      "withinPointFiveMs": true
+    },
+    "candidateMinusA1": {
+      "subtract": [
+        "C",
+        "A1"
+      ],
+      "deltaMs": "0.061700",
+      "withinPointFiveMs": true
+    },
+    "candidateMinusA2": {
+      "subtract": [
+        "C",
+        "A2"
+      ],
+      "deltaMs": "0.063600",
+      "withinPointFiveMs": true
+    },
+    "A2MinusA1": {
+      "subtract": [
+        "A2",
+        "A1"
+      ],
+      "deltaMs": "-0.001900"
+    }
+  }
+}

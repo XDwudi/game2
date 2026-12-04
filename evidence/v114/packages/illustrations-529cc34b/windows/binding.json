@@ -1,0 +1,46 @@
+{
+  "inventory": "E:\\agent_workspace\\gpt\\game2\\artifacts\\cache\\v114\\production\\content-sampling.json",
+  "inventorySha256": "91c08978953ac2672cde1587a058e07674b69828a0ca06aa4f0e89dd3cc31647",
+  "baseline": {
+    "receipt": "E:\\agent_workspace\\gpt\\game2\\evidence\\v113\\packages\\DicePrototype-p1.1.3-win-x64.zip.json",
+    "receiptSha256": "03ab55d12ec4c6b31ef74545cc518e401596e77833aa6073a556c36bfbe91043",
+    "source": "f361ba20c3b8f3d149d98f2cfb8e42cc0ab13a45",
+    "kind": "release package",
+    "platform": "Win64",
+    "guid": "eb9e1333479d43b18dbe7ad3c0df61c0",
+    "native": {
+      "path": "evidence/v113/unity/build-windows-eb9e1333479d43b18dbe7ad3c0df61c0.buildreport",
+      "sha256": "84fc4660a47ea9d189a5622c0faba88a2a35b12cbef2f359123ce513e3145e33"
+    },
+    "decodedSha256": "de3f21cda2e0bd8d6a4b2beb66264294c623147f93e0554c115321ee1da01409",
+    "nativeTotalBytes": 1210105623,
+    "zip": {
+      "bytes": 930269673,
+      "sha256": "8c7203237396253de5287560ed4f9ea74c2d4b91bbe0fee6ac6be7e66266360d",
+      "path": "E:\\agent_workspace\\gpt\\game2\\Releases\\p1.1.3\\DicePrototype-p1.1.3-win-x64.zip",
+      "verified": true
+    }
+  },
+  "candidate": {
+    "receipt": "E:\\agent_workspace\\gpt\\game2\\evidence\\v114\\packages\\DicePrototype-p1.1.4-win-x64.zip.json",
+    "receiptSha256": "f13792dcc870a822e921420d88d3f1aa90ef8d43b68327eb26f65ed9aafe6e79",
+    "source": "529cc34b198bb70c1293716e8f128985e4f64547",
+    "kind": "release package",
+    "platform": "Win64",
+    "guid": "1ffa13d9ee484a248594d3bc5829a393",
+    "native": {
+      "path": "evidence/v114/unity/build-windows-1ffa13d9ee484a248594d3bc5829a393.buildreport",
+      "sha256": "e5eb240732b507e4200b8f07e7296cb0d14c6dee4af8997c5c79e75137b4aef1"
+    },
+    "decodedSha256": "026ccda71fbd8cac7f7642cdd6a03b1f23712eb03d852f873c40e2e6cdd42d61",
+    "nativeTotalBytes": 636960248,
+    "zip": {
+      "bytes": 461674011,
+      "sha256": "7a68a52b0f7cd53068c3db968c359b31b3d9d035f16bbc04144fabcac47df47f",
+      "path": "E:\\agent_workspace\\gpt\\game2\\Releases\\p1.1.4\\DicePrototype-p1.1.4-win-x64.zip",
+      "verified": true
+    }
+  },
+  "rowsSha256": "42ea82aa3d986deab29e68f870cad59763c5134f0396a915bc6203c7a2254d47",
+  "totalsSha256": "27486ed5cbf4bec8e112eb8276801de5b9fd5301fc666e4b59688057057d67e5"
+}

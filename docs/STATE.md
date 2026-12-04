@@ -1,5 +1,13 @@
 # 当前项目状态
 
+## V1.1.4 已通过预发行独立复核
+
+冻结提交 `529cc34b198bb70c1293716e8f128985e4f64547`。用户指定的独立会话对规格符合性、制作质量均给出“通过”。§14 共 49 项，复核者负责的 41 项全部通过。其余 8 项由用户判定，其中 5 项已在 CP1 签署。当前等待远端发布 `p1.1.4-rc.1`。发布后由用户在 CP2 判断六主题骰子识别度（D09）、不同窗口的实际观感（S08）并完成试玩（R06）。[独立复核报告](../evidence/v114/review/final.md)
+
+EditMode 7,642/7,642，1080p、720p PlayMode 各 555/555。六主题、十一档窗口共 990 张巡检原图。Windows x64 与 macOS Universal 均已构建并核验压缩包。Windows 解压成品跑完六主题、186 张实图的回放。macOS 已核对 x86_64 与 arm64，真机启动、Gatekeeper 和 Metal 画面待验证。[冻结门禁](../evidence/v114/unity/build-gate.json) · [Windows 收据](../evidence/v114/packages/DicePrototype-p1.1.4-win-x64.zip.json) · [macOS 收据](../evidence/v114/packages/DicePrototype-p1.1.4-macos-universal.zip.json) · [Windows 回放](../evidence/v114/replays/final/index.json)
+
+附录 14 卡的 168 张悬停原图中，五套非默认主题的 140 张沿用了默认货架背景。独立复核用这些图核对浮窗自身的字形、边界和首句，并用正式 W4 相册和成品商店核对整页配色。C116“招兵买马”按用户决定沿用已签卡文，普通首领奖励与第 24 关最终首领直接结算的区别已记入开发记录。[复核证据及范围](../evidence/v114/review/final.md) · [版本开发记录](tasks/P0-V114.md)
+
 ## V1.1.4 商店修复已完成开发验证
 
 产品提交 `876534eb22a1aace567c72cfed689a64b0e8394d` 已通过六主题、十一档窗口的商店专项，77/77 项通过。两种货架、两个选择器共 264 个场景，7,992 组文字在关窗后全部恢复，24,288 次按钮或命中区域测量未发现错位。另用正式分辨率巡检的入口重拍 8 个窗口、24 张商店和弹窗页。Windows 默认主题开发包 GUID `5d83f000654a432c891d16c5eebcb5be` 在种子 5000 下完成新局后的 237 条操作和 31 张实图，终局为轨迹规定的 `RunFailed`。两种选择器下方均可读完整容量行，关窗后货架回到原位。[逐窗证据](../evidence/v114/review/rework-876534eb.json) · [实机读图](../artifacts/cache/v114/production/rework-4261bb11-issues/text-review/matrix-player/index.html) · [开发包回放](../artifacts/cache/v114/production/rework-4261bb11-issues/development-player-876534eb/checked.json)

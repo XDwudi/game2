@@ -3,3 +3,6 @@ tools/macos/*.command text eol=lf
 tools/macos/v06/*.command text eol=lf
 tools/macos/v07/*.command text eol=lf
 tools/macos/v071/*.command text eol=lf
+docs/specs/v114/CP1_DECISION.md -text
+docs/PLAYER_README_V114.txt -text
+docs/RELEASE_NOTES_V114_RC1.md -text

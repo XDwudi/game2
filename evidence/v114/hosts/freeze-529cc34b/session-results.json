@@ -1,0 +1,2581 @@
+{
+  "runner": ".NET 10 reflection invoking NUnit assertion tests; not Unity EditMode",
+  "utc": "2026-12-04T15:48:16.1283217Z",
+  "passed": 643,
+  "failed": 0,
+  "total": 643,
+  "results": [
+    {
+      "name": "FlowTests.FLOW_A01_InitialStateAndNoSubmitBeforeRoll",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_A02_A03_A04_OrderedIrreversibleLocks",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_A05_PendingBlocksEveryPersistentActionExceptConfirm",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_A06_OverCapacityRejectsWholeBatch",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_A07_TemporaryDiceDoNotExpandCapacity",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_A08_ControllerBudgetsCombine",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_A09_A11_C05OnlyAfterRollOnceAndSurvivesLoad",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_A10_LockingAfterLastRollDoesNotGrantC05",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_A12_ExtraRollAndSubmissionPersistForStage",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C01_C02_CopyUsesFrozenScoreAndDeepCopies",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C03_C04_CopyDoesNotTriggerLaterOrOnEffectivePair",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C05_C06_DiffusionUsesPhysicalFaceAfterScoring",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C07_RemoteAllowsAbsentPipAndPreservesPhysicalFace",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C08_RemoteRejectsBadTargetsAtomically",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C09_C11_GlassRemoteTargetsSurviveTheRollAndBreakOnlyAfterTheyAreSubmitted",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C10_LockedGlassNeverRollsOrBreaks",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C12_TemporaryLimitIsSimultaneousNotHistorical",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C13_CopyPreservesTemporaryTargetLifetime",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C14_C15_SettlementClearsTemporaryDiceWithFinalWinPriority(False)",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FLOW_C14_C15_SettlementClearsTemporaryDiceWithFinalWinPriority(True)",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.FullSlotsWithUnlockedDiceCanStillRollButAllLockedCannot",
+      "result": "Passed"
+    },
+    {
+      "name": "FlowTests.LastSubmissionTargetWinsBeforeExhaustionAndNewHandClearsEffects",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_HandBuffDoesNotStack(I01)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_HandBuffDoesNotStack(I04)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_HandBuffDoesNotStack(I05)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemRejectsOutsideWindowWithoutConsumption(I01)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemRejectsOutsideWindowWithoutConsumption(I02)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemRejectsOutsideWindowWithoutConsumption(I03)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemRejectsOutsideWindowWithoutConsumption(I04)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemRejectsOutsideWindowWithoutConsumption(I05)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemRejectsOutsideWindowWithoutConsumption(I06)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemRejectsOutsideWindowWithoutConsumption(I07)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemSuccessfulUseAndDuplicateReceiptDoNotConsumeAgain(I01)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemSuccessfulUseAndDuplicateReceiptDoNotConsumeAgain(I02)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemSuccessfulUseAndDuplicateReceiptDoNotConsumeAgain(I03)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemSuccessfulUseAndDuplicateReceiptDoNotConsumeAgain(I04)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemSuccessfulUseAndDuplicateReceiptDoNotConsumeAgain(I05)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemSuccessfulUseAndDuplicateReceiptDoNotConsumeAgain(I06)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.CONTENT_ItemSuccessfulUseAndDuplicateReceiptDoNotConsumeAgain(I07)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.DuplicateReceiptPrecedesSequenceAndBusyChecks",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.FLOW_D05_D06_ProbabilityBuffsUsePermanentPipsAndDoNotStack",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.FLOW_D07_TextureReplacementPreservesOtherAttributes",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.FLOW_D08_RepeatedLoadsNeverCompoundProbabilityWeights",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.FLOW_E13_CopySaveFailureDoesNotApplyUntilCommitOrRepeatOnRetry",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.FLOW_E13_TransformSaveFailureRetainsExactCandidateAndBlocksNewActions",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.FLOW_E14_LocksOrderBuffsAndRngSurviveRestore",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.IdenticalSeedAndCommandsReproduceResultsShopAndRng",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.ItemWindowsAndAbsentPermanentPipRejected",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.PreviewDoesNotAdvanceAnyRngOrApplyCopyOrDye",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.RestoreRejectsWrongSchemaUnknownContentAndDuplicateDice",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.StateCopiesCannotMutateAuthoritativeData",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.TwentyFourStageFlowSupportsEightRiskBranchesAndNoFinalShop",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.TX08_ASecondUseInOneHandNamesTheItemAlreadyActive(I01,\u672C\u624B\u7EA2\u8272\u6D6A\u6F6E\u5DF2\u7ECF\u751F\u6548\u3002)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.TX08_ASecondUseInOneHandNamesTheItemAlreadyActive(I04,\u672C\u624B\u5927\u6570\u591A\u6765\u5DF2\u7ECF\u751F\u6548\u3002)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.TX08_ASecondUseInOneHandNamesTheItemAlreadyActive(I05,\u672C\u624B\u5C0F\u6570\u591A\u6765\u5DF2\u7ECF\u751F\u6548\u3002)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.TX08_ASecondUseInOneHandNamesTheItemAlreadyActive(I09,\u672C\u624B\u7075\u5149\u4E00\u95EA\u5DF2\u7ECF\u751F\u6548\u3002)",
+      "result": "Passed"
+    },
+    {
+      "name": "ItemAndSaveTests.TX08_ASecondUseInOneHandNamesTheItemAlreadyActive(I10,\u672C\u624B\u84DD\u8272\u6D6A\u6F6E\u5DF2\u7ECF\u751F\u6548\u3002)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C01)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C02)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C03)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C04)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C05)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C06)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C07)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C08)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C09)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C10)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C11)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C12)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C13)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C14)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C15)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C16)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C17)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C18)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C19)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C20)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C21)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C22)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C23)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C24)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C25)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C26)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C27)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C28)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C29)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C30)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C31)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C32)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C33)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C34)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C35)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C36)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C37)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C38)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C39)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C40)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C41)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C42)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C43)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C44)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C45)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C46)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C47)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C48)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C49)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C50)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C51)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C52)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C53)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C54)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C55)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C56)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C57)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C58)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C59)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C60)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C61)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C62)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C63)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C64)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C65)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C66)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C67)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C68)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C69)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C70)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C71)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C72)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C73)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C74)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C75)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C76)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C77)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C78)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C79)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C80)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C81)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C82)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C83)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C84)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C85)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C86)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C87)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C88)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C89)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C90)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C91)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C92)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C93)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C94)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C95)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C96)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C97)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C98)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C99)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C100)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C101)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C102)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ControllerPurchaseDuplicateAndSell(C103)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_O03_FullPermanentPoolRejectsAndExistingCandidatesNeverRefresh",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ServiceDuplicateReceiptDoesNotRepeatMutation(O01)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ServiceDuplicateReceiptDoesNotRepeatMutation(O02)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_ServiceDuplicateReceiptDoesNotRepeatMutation(O04)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeAppliesOnlyToTargetAndIsIdempotent(U01)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeAppliesOnlyToTargetAndIsIdempotent(U02)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeAppliesOnlyToTargetAndIsIdempotent(U03)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeAppliesOnlyToTargetAndIsIdempotent(U04)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeAppliesOnlyToTargetAndIsIdempotent(U05)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeAppliesOnlyToTargetAndIsIdempotent(U06)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeRejectsMissingTargetWithoutConsumingOffer(U01)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeRejectsMissingTargetWithoutConsumingOffer(U02)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeRejectsMissingTargetWithoutConsumingOffer(U03)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeRejectsMissingTargetWithoutConsumingOffer(U04)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeRejectsMissingTargetWithoutConsumingOffer(U05)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.CONTENT_UpgradeRejectsMissingTargetWithoutConsumingOffer(U06)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E01_RewardUsesOldBalance(False,39)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E01_RewardUsesOldBalance(True,40)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E02_BuyingPigNeverChangesPriorSettlement",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E03_ControllerFullRejectsWithoutRestocking",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E04_SellOnceAndConsumedCannotSell",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E05_E06_DiscountChargesOldPriceOnceAndMinimumOne",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E07_DiscountDoesNotAffectControllersOrUpgrades",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E08_MaxedServiceRejects(O01)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E08_MaxedServiceRejects(O02)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E09_IdenticalUpgradeRejectsWithoutMoneyOrRandomness(U01)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E09_IdenticalUpgradeRejectsWithoutMoneyOrRandomness(U02)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E09_IdenticalUpgradeRejectsWithoutMoneyOrRandomness(U03)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E09_IdenticalUpgradeRejectsWithoutMoneyOrRandomness(U04)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E09_IdenticalUpgradeRejectsWithoutMoneyOrRandomness(U05)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E09_IdenticalUpgradeRejectsWithoutMoneyOrRandomness(U06)",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E10_RetiredTransformIsNeverOffered",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E11_NewDiePreviewFixedAndPurchaseClones",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E12_LastPermanentDieCannotBeDeletedEvenWithTemporaryDie",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.FLOW_E15_C09KeepsTheUpgradeAndReportsTheHandAsNotPlayableNow",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.GeneratedShopHasExactCategoriesNoReplacementAndAffordableFirstController",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.SelfStudyAndRandomHandUseCurrentLevelAndEligibility",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.ServicesO01O02O04AndNewDieCapacityRespectLimits",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.ShopGoldDoesNotLimitPurchaseCountAndInventoryFullDoesNotEraseSupply",
+      "result": "Passed"
+    },
+    {
+      "name": "ShopTests.SixthDieRequiresIndependentCapacityBeforeSixKindStudy",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_AllGlassLostAfterQualificationUsesSingleSettlementAndFinalPriority(False)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_AllGlassLostAfterQualificationUsesSingleSettlementAndFinalPriority(True)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_AtTenInstancesASameNameCardIsAnEleventhAndRejectsLikeAnyNewCard",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_BiasItemRequiresFutureLegalRollOnMatchingUnlockedDie(I04)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_BiasItemRequiresFutureLegalRollOnMatchingUnlockedDie(I05)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_BudgetsAndCapacityUseIndependentControllerRules",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_C26ThenC38LeavesFiveRedOneBlueAndScoreFrozen",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_C29ShortensTheStraightThatTheNotPlayableQuoteReads",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_ContinueAfterQualifiedKeepsOrdinalAndPaysOnlyRemainingAtEnd",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_ControllerOfferPersistenceAndOriginalInstanceSurviveReadBuyAndReload",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_CopyThenGrowthUsesCopiedTargetFaceValueAndSourceIsIndependent",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_EightKindRequiresEightPermanentDiceAndCapacityAndLv12StopsSales",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_EndStageRejectsUnqualifiedPendingBusyAndSavePending",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_EndStageWithLockedHandDoesNotSubmitOrRevertUsedActions",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_FinalSubmissionAutoEndsAlreadyQualifiedStage",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_GrowthShrinkCancelBeforeSingleClampAtBothBoundaries(1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_GrowthShrinkCancelBeforeSingleClampAtBothBoundaries(6)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_InterestCapsPrincipalNotBalance(False,112)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_InterestCapsPrincipalNotBalance(True,112)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_ProbabilityControllersUseSameFinalVectorAsActualRoll",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_QualifiedDoesNotPayOrCreateShopAndReadQuotesArePure",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_QualifiedI06AddsRewardAndRestoreDoesNotPay",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_RemoteGrowthChangesFrozenPhysicalFaceAndNeverOverridePip",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_RestoreRejectsMismatchedQualificationIllegalEnchantAndOfferIdentity",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_SameNameCopyInsufficientMoneyAndWriteFailureAreAtomic",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_SellingOldCardBeforeReplacementPaysFullNewPrice",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors(1,C39:none,C139:none,C81:none,C108:none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors(0,C135:none,C52:none,C124:none,C151:slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors(20261030,C137:none,C142:submit1,C127:roll1,C76:none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors(4294967295,C126:none,C15:none,C13:none,C129:none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_ShopOffersOwnedCardsWithTheOrdinaryEnchantmentDraw",
+      "result": "Passed"
+    },
+    {
+      "name": "V05SessionTests.V05_SlotlessFitsBeyondFourAndASameNameCopyNeedsItsOwnSlot",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_AbandonPendingSaveKeepsCommittedStateAndAllowsNewCommand",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_AllHistoricalSubmitReceiptsValidatePhysicalDataAndExactPlan",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_C05AllSourcesObserveSameZeroBudgetAndNeverRegrant",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_C42FrozenRiskListSurvivesOwnerDeathAndDoesNotRebind",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_C45AcquisitionDrawOccursOnlyAfterSuccessfulValidation",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_C45SharesFrozenColorAndAlwaysAdvancesOncePerOwner",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_C51CopyPurchaseGrowsNothingAndItemSaleDoesNotGrow",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_C53SharesOwnerDrawAndPreviewDoesNotConsumeOverride",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_ColorStudyAvailableAtOneDieWithoutBecomingHand",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugBlankWorkspaceAndPureNonSubmitScoringEnchantRemainInactive",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugEditSaveFailureDoesNotLeakAndRetryDoesNotRebuildAgain",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(duplicate)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(retired)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(cycle)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(missing)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(fund)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(turnover)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(decimal)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(dice33)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(budget1000)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(faces-null)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(faces-five)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(face-null)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugInvalidSceneIsAtomic(face-bad-color)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugLimits32Dice32Cards32ItemsAndScoreBeyondInt64RoundTrip",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C05,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C05,mult2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C21,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C21,mult2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C22,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C22,mult2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C34,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C34,mult2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C35,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C35,mult2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C52,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugNonSubmitExperimentalEnchantDoesNotBlockNormalShopPool(C52,mult2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_DebugWorkspaceIsolatedAndFirstMutationRebuildsExplicitCurrentHand",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_ExpansionAppendsExactlyOneWithoutRefillingSoldOrOtherOffers(O05,controller)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_ExpansionAppendsExactlyOneWithoutRefillingSoldOrOtherOffers(O06,consumable)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_FreeRefreshUsesIndexZeroAndLatePurchaseNeverRefunds",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_FundsAccrueForEachEmitterOnlyOnceAtFinalize",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_InitialZeroWalletAndSchema4SeparateColorLevels",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_InvalidPersistedDecimalNeverLoads()",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_InvalidPersistedDecimalNeverLoads(-1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_InvalidPersistedDecimalNeverLoads(NaN)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_InvalidPersistedDecimalNeverLoads(1.0)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_InvalidPersistedDecimalNeverLoads(1E20)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_LastFailedSubmissionAppliesAllPostEffectsButNoFundsOrSuccessReward",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_MatureFundIsNotTradedInAndASecondFundKeepsItsOwnState",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_MimicCopiesCapacityButOnlyOwnBudgetEnchant",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_NormalConsecutiveSourcesCapAtTwelveAndKeepBothTriggers(11,12)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_NormalConsecutiveSourcesCapAtTwelveAndKeepBothTriggers(12,12)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_PrimaryHistoryExistsWithoutC43AndSurvivesStageBoundaries",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_RefreshFailureRetryUsesSameCandidateAndReceipts",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_RefreshInsufficientBalanceIsFullyAtomic",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_RefreshReplacesOnlyControllerBatchAndInvalidatesOldClick",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_ReorderOnlyPreviewOrShopNoOpDoesNotSaveOrAdvance",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_UnityEmptyNestedPlaceholdersProduceIdenticalNextCommandHash",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_WalletOverflowRejectsWithoutChangingScoreRngOrIncome",
+      "result": "Passed"
+    },
+    {
+      "name": "V06SessionTests.V06_ZeroScoreStillConsumesDrawsIncomeAndConsecutiveGrowth",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopActivePayloadEvenIfEmptyIsNeverCanonicalizedAway",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopOnlyEmptyUnusedPayloadsCanonicalizeToNull",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(controller-instance)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(controller-definition)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(controller-enchantment)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(controller-serial)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(controller-dead)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(controller-state-null)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(controller-color)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(controller-turnover)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(controller-fund)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(die-id)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(die-serial)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(die-lifetime)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(die-stage)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(die-faces)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(die-null-faces)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(die-glass)",
+      "result": "Passed"
+    },
+    {
+      "name": "V06ShopCanonicalTests.V06_ShopUnusedNonemptyPayloadIsNotErasedAndIsRejected(die-revision)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C47AddsSixTenthsPerHeldController(1,11,21,20)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C47AddsSixTenthsPerHeldController(2,16,441,400)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C47AddsSixTenthsPerHeldController(3,21,9261,8000)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C47AddsSixTenthsPerHeldController(4,26,194481,160000)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C47AddsSixTenthsPerHeldController(5,32,4084101,3200000)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C47AddsSixTenthsPerHeldController(8,53,37822859361,25600000000)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C47AddsSixTenthsPerHeldController(10,70,16679880978201,10240000000000)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C47CopiedByMimicAppliesTwiceButCountsEachInstanceOnce",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C51GrowsOncePerShopHoweverManyControllersAreSoldAndAgainInTheNextShop",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_C53OutcomeTableComesFromConfigurationAndFollowsTheRawTicket",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_GlassBreaksOnlyBelowTheFifteenPercentTicketAfterASubmissionAndTriplesItsContribution",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(0,False,0)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(4,False,0)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(5,False,1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(9,False,1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(24,False,4)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(25,False,5)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(26,False,5)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(500,False,5)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(4,True,1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_InterestIsOnePerFiveGoldCappedAtFiveAndThePiggyBankNoLongerAddsToIt(500,True,5)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_SalePriceIsHalfTheListPriceRoundedDownAndNeverBelowOne",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_SelfStudyIsAllowedTwicePerShopAndResetsInTheNextShop",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_StageCurveStartsAt160EndsAt7MillionAndEveryStageIsHigherThanTheLast",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_UpgradePriceRisesByOnePerExistingLevel(pair,2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_UpgradePriceRisesByOnePerExistingLevel(three_pair,3)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_UpgradePriceRisesByOnePerExistingLevel(eight_kind,5)",
+      "result": "Passed"
+    },
+    {
+      "name": "V08BalanceTests.V08_UpgradePriceRisesByOnePerExistingLevel(all_blue,2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_AltarNoLongerDestroysAndGrowsOnTheFirstReceivingSaleOfAShop",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_ANormalSaveEnforcesItsOwnSlotCountAndAcceptsSameNameCopies",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_ASaleWithoutAnAltarKeepsTheShopsGrowthAndSellingTheAltarGrowsNothing",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_ASecondCopyOfAGrownCardStartsFromZeroAndTheFirstKeepsItsGrowthAndBonus",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_ASixthOrdinaryControllerNeedsAPurchasedSlot",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C101AndTwoMimicsNeverDropBelowOneSubmission",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C101RemovesSubmissionsPerSourceWithAFloorOfOne(C101,2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C101RemovesSubmissionsPerSourceWithAFloorOfOne(C41,C101,1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C101RemovesSubmissionsPerSourceWithAFloorOfOne(C13,3)",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C60GrowsOnDieUpgradesAndC61OnEveryLevelGained",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C62GrowsOnEveryRollAndTheSubmissionOfThatHandReadsIt",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C68AndC102OnlyActOnTheLastSubmissionOfTheStage",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C97ComparesAgainstExactlyHalfTheTarget",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C97PaysWhenOneSubmissionReachesHalfTheTargetAtMostTwiceAStage",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_C98LowersControllerAndDieUpgradePricesPerSourceWithAFloorOfOne",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_GrowthBelongsOnlyToGrowthCardsAndNeverToShopOffers",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_MimicIsASecondSourceOfStageIncomeAndOfTheInterestCap",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_MimicOfTheAltarSharesItsMultiplier",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_MimicUsesTheOwnersGrowthButOnlyTheRealCardGrows",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_PoolCardsScoreFromTheDiceLeftBehind",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_RealRollsDecideC75C76C77",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_RetiredBudgetCardsAreRefused",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_RunStartsWithFiveSlotsAndTheSlotServiceRaisesThemToSevenForEightThenFourteen",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_SellingAGrowthCardAndBuyingItAgainStartsFromZero",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_SlotCountMustMatchPurchasesInANormalSave",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_SlotServiceTakesTheItemDiscountAndIsNeverOfferedAtSevenSlots",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_StageClearGrowsC58C59PaysC95WidensInterestWithC96AndRaisesResaleWithC99",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_StagePreviewQuotesEveryCardNextToTheAltar",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_SubmissionFreezesRollsSubmissionsPermanentDiceAndPoolDice",
+      "result": "Passed"
+    },
+    {
+      "name": "V09SessionTests.V09_SubmitGrowthUsesTheOldValueThenGrowsAndC54HalvesOnADifferentHand",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_ANewRunPlansEightCyclesWithTieredModifiersNoRepeatsAndLootForTheFirstSeven",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_ANormalSaveMustKeepItsCyclePlanBossModifierAndWeightsLegal",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_BossAndPressureClearsGrowTheirCardsAndPayTheBounty",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_BribingTheBossRerollsTheUpcomingModifierAtARisingPrice",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_CapacityModifiersShrinkTheSubmitRow(B10,,4)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_CapacityModifiersShrinkTheSubmitRow(B10,C22,6)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_CycleViewShowsTheThreeStagesOfTheCycleWithModifierLootAndProgress",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_DebugScenesCarryTheModifierAndTheItemEffectsOfTheHand",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_DisabledControllersHaveNoAbilityBudgetOrEnchantButStayInPlace",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_EnchantedLootHandLootDiceLootUpgradeLootAndItemLootFollowTheirRules",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_EnchantSilenceStopsBudgetEnchantsAndScoreEnchants",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_FaceChangeCardsRewriteThePermanentFacesAfterTheScore",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_GiftControllersAddAFreeGroupToEveryShopAndAMimicAddsAPick",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_LootCanBeCashedForFiveGoldInsteadAndSurvivesALaterRefresh",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_NewDieUpgradesCarvePlaneWeightAndMirrorOneFace",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_NewItemsDoubleTheScoreTurnDiceBlueGildAFaceAndWidenTheRow",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_NoCardLowersTheGlassBreakChanceAnyMore",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_NoItemsBlocksEveryItemExceptTheTalisman",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_RareControllerLootIsFreeTakesOnePickAndThenCloses",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_RollModifiersChangeTheBaseBudget(B09,,2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_RollModifiersChangeTheBaseBudget(B32,,2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_RollModifiersChangeTheBaseBudget(B05,,3)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_RollModifiersKeepTheRollEnchantment(B09,3)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_RollModifiersKeepTheRollEnchantment(B32,2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_RollModifiersKeepTheRollEnchantment(B05,4)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_ScoringModifiersReachTheScoreThroughTheSession",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_StageEndFaceGrowthRaisesTheThreeLowestAndLowersTheThreeHighestFacesOfEveryPermanentDie",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_StageEndGeneratorsGrantACommonCardRandomFaceUpgradesAndAfterABossAnEnchantAndADie",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_StageKindsFollowTheCycleAndOnlyThePressureStageOffersTheHarderChallenge",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_StageStartControllersActLeftToRightBeforeAnyPerHandDisable",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_SubmissionModifiersNeverGoBelowOne(B27,,2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_SubmissionModifiersNeverGoBelowOne(B33,,1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_SubmissionModifiersNeverGoBelowOne(B33,C101,1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_SubmissionModifiersNeverGoBelowOne(B27,C13,2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_TheAdvisorRaisesTheInterestCapTwiceAndTheEnchantTableEnchantsOneBareCard",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_TheFadingCardCountsStagesAddsLessEachTimeAndExpires",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_TheFixedRollBudgetStillAcceptsTheExtraRollItem",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_ThePreviewQuotesBudgetsTargetAndDisabledCardsForTheBossThatIsComing",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_TheRecyclerSellsAtTheFullListPrice",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_TheScapegoatDestroysItselfAndLiftsTheModifierBeforeItApplies",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_TheTalismanOnlyWorksBeforeTheFirstRollOfABossStageWithALiveModifier",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_TheTalismanRestoresBudgetsTargetAndDisabledCardsAndKeepsEarlierItemBonuses",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_ThrowingGoldPaysAfterTheScoreAndOnlyWhenTheWalletCoversIt",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10_WeightsStopAtTheCapAndChangeTheRollOdds",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_ADisabledControllerDoesNotGrowInItsHandButActsAtTheSettlement",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_AnOrdinaryRunKeepsItsBossStageAndLootShopThroughSaveRoundTrips",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_BribingAfterStageTwentyOneRedrawsTheFinalBossFromTheFinalPool",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_EconomyCardsPayAtTheSettlementAndTheGlassRiskDoesNotDependOnTheCards",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_TheCapacityCharmStopsAtEightInAnOrdinaryRun",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_TheFinalBossPaysNoLootRunsNoBossClearGeneratorsAndWinsTheRun",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_TheRecyclerPaysFullPriceOnlyForControllersThatWereNotAcquiredInThisShop",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_TheScapegoatNextToTheAltarActsAndAMimicOfTheScapegoatDoesNothing",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_TheSparkIsLostWhenTheStageEndsWithoutASubmissionAndTheGildingPenRefusesAGoldFace",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V10R_TheTalismanTakesTheTargetFromTheConfigurationAndRechecksTheQualifiedFlag",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_AFreeLootCardIsNotCappedByItsZeroPrice",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_AMultiPickLootUnlocksTheShopAtTheFirstPickAndKeepsTheRestClaimableUntilLeaving",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_AnOrdinaryRunRestoredInItsLootShopKeepsTheGateUntilTheLootIsCashed",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_AnOwnedCardCanBeTheFirstShelfOfferBecauseNothingOwnedIsExcluded",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_OwnedCardsKeepAppearingOnShelvesByWeightAndNoShelfEverHoldsTwoSameNameOffers",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_PendingBossLootRefusesEveryOtherShopActionButSellingAndReordering",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_RareAndEnchantedLootOfferOwnedCardsButNeverACardOnTheShelf",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_SameNameCopiesInANormalRunSurviveRestoresWithTheirScoreHistory",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_SessionEffectsStackPerCopyOrApplyOnceAsTheDeltaTableSays",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_TheLootPageCanSellCardsOrItemsToMakeRoomForTheLoot",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_ThePaidPriceSurvivesARestoreAndTamperedRecordsAreRejected",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_TheRecyclerKeepsHalfPriceForCardsBoughtHereAndTheCapAppliesOnTop",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_TheResaleCapEndsWhenThePlayerLeavesTheShop",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_ThreeOrMoreBargainersCanNoLongerBuyAndResellAtAProfitInTheSameShop",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.V11_TwoCopiesTakeTwoSlotsGrowApartAndSellApartWithoutReplacementOrTradeIn",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.W16B_AdvisorReceiptFreezesTheEffectiveInterestCapAtPurchase(0)",
+      "result": "Passed"
+    },
+    {
+      "name": "V10SessionTests.W16B_AdvisorReceiptFreezesTheEffectiveInterestCapAtPurchase(1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ACycleFiveShelfOffersDeepBlueWithAHeadStartOfTwoAndItScoresPlusThree",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ADebugSceneCarriesKeyRingUsesAndTheFreeUnlockFlag",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AFreeLootUpgradeAtLevelElevenGivesOneLevelAndTheScholarGrowsOnce",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AfterSellingTheUniqueCardARefreshCanOfferItAgain",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AHandWithAUsedFreeUnlockAndAPartlyUsedRingSurvivesAReload",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AHeldUniqueCardIsNeverDrawnOnARefreshWhileAnOrdinaryHeldCardStillIs",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AKeyRingIsBoughtWithThreeUsesAtTheItemPriceAndSellsForOneWhateverIsLeft",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AKeyRingIsNotUsedThroughTheItemCommand",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ALiveOfferOfAHeldUniqueCardIsRefusedAndStaysUntilTheHeldCopyIsSold",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ALootGrowthCardKeepsItsCatchUpWhenClaimedAndADirectGiftHasNone",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AMimicOfAUniqueCardIsNotASecondCopyAndANormalRunCannotHoldTwo",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AMirrorCopiesPipAndColourOnlyAndCountsOnce",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedShelfSlotCarriesTheCatchUpOfTheShopCycle(0,C56,0)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedShelfSlotCarriesTheCatchUpOfTheShopCycle(3,C56,50)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedShelfSlotCarriesTheCatchUpOfTheShopCycle(6,C55,12)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedShelfSlotCarriesTheCatchUpOfTheShopCycle(9,C58,30)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedShelfSlotCarriesTheCatchUpOfTheShopCycle(22,C55,42)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedShelfSlotCarriesTheCatchUpOfTheShopCycle(22,C54,70)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedShelfSlotCarriesTheCatchUpOfTheShopCycle(22,C134,350)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedShelfSlotCarriesTheCatchUpOfTheShopCycle(22,C13,0)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedShelfSlotCarriesTheCatchUpOfTheShopCycle(22,C141,0)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnAddedSlotStillExcludesAUniqueCardThatWasSoldFromTheCurrentBatch",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANewRunIsTheCurrentSchemaAndOlderSavesAreRefused",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(6,0,none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(6,6499,none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(6,6500,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(6,8249,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(6,8250,submit1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(6,9124,submit1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(6,9125,roll1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(6,9999,roll1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(0,8999,none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ANonScoringCardDrawsFromItsOwnPoolAtTheSameCycleChance(0,9000,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnUnlockedDieCanBeRolledAgainAndGlassIsNotJudged",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnUnlockNeedsALockedDieWithAResultAndASourceAndRefusalsCostNothing",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnUnlockSpendsNoRollDrawsNothingAndKeepsTheFaceOfTheDie",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AnUpgradeCostsBasePlusTheCurrentLevelAndStopsAtTwelve",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ARefreshInCycleTwoKeepsTheGuaranteeFreeOfATicketAndAnAddedSlotNeverReopensIt",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ARepeatedUnlockRequestReturnsTheFirstReceiptAndAFailedSaveIsRetriedOnce",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,0,none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,3249,none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,3250,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,3879,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,3880,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,4229,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,4230,mult2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,4369,mult2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,4370,submit1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,4684,submit1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,4685,roll1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(6,4999,roll1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(0,4499,none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(0,4500,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(0,4679,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(0,4680,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(3,3999,none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(3,4000,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(22,1749,none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(22,1750,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(22,2919,slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(22,2920,base10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(22,4415,roll1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AScoringCardDrawsItsShelfEnchantmentFromOneTicketOfTheCycle(22,4999,roll1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ASelfSelectedUpgradeNeedsGoldAShopAndTheBossLootResolvedFirst",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AShelfUpgradeOnTwoFacesOfOneDieIsOnePurchaseAndGrowsTheGrindstoneOnce",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_AShopWithAUsedSelfSelectedUpgradeSurvivesAReload",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_C05JudgesTheUnlockedCountAtTheNextRollThatUsesTheLastRoll",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_CopiesAndMimicsShareOneFreeUnlockAndADisabledCardGivesNone",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_CycleThreeShelfMatchesTheIndependentReferenceVectors(1,C39:slotless,C111:slotless,C135:base10,C83:submit1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_CycleThreeShelfMatchesTheIndependentReferenceVectors(0,C135:none,C137:none,C01:mult2,C114:slotless)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_CycleThreeShelfMatchesTheIndependentReferenceVectors(20261030,C137:mult2,C135:mult2,C129:none,C54:mult2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_CycleThreeShelfMatchesTheIndependentReferenceVectors(4294967295,C126:none,C57:none,C156:base10,C35:none)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_EnchantedLootAndTheEnchantingTableDoNotUseTheCycleChance",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_FirstShelfRefreshAndLootAllCarryTheCatchUpOfTheirShop",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_FromCycleThreeTheGuaranteeCardDrawsItsTicketLikeAnyOther",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_GildingAddsOneWeightUpToFiveAndRefusesAGoldFace",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_InCyclesOneAndTwoTheLowPriceGuaranteeHasNoEnchantmentAndDrawsNoTicket(0)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_InCyclesOneAndTwoTheLowPriceGuaranteeHasNoEnchantmentAndDrawsNoTicket(1)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_InCyclesOneAndTwoTheLowPriceGuaranteeHasNoEnchantmentAndDrawsNoTicket(2)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_InCyclesOneAndTwoTheLowPriceGuaranteeHasNoEnchantmentAndDrawsNoTicket(4)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_KeyRingUsesSurviveTheHandTheStageAndAReload",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_OneHandWithAFreeUnlockAndTwoKeyUsesGrowsTheItemCardTwice",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_RareAndEnchantedLootNeverOfferAHeldUniqueCardAndAClaimIsCheckedAgain",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_SelfSelectedGildingOfTwoFacesIsOnePurchaseAndOneAllowance",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_SelfSelectedUpgradesAreLimitedToTwoPerShopAndARefreshOrReloadDoesNotResetThem",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheFaceCountOfAnUpgradeFollowsItsDefinition",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheFreeUnlockComesFirstThenTheKeyRingAndTheOthersKeepTheirOrder",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheGildingPenAddsWeightAndStopsAtFive",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheHoarderCountsAKeyRingAsOneItemWhateverItsUses",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheKeyRingCountsDownThreeTwoOneAndFreesItsSlotAtZero",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheLastLockedDieCanBeUnlockedButASubmissionStillNeedsOne",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheNewCardsUseThePoolsTheSpecificationNames",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheOldSingleFaceFieldIsAOneElementArrayAndMustAgreeWithTheArray",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheRetiredRandomTransformIsAnUnknownUpgrade",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheSelfSelectedPriceIsBasePlusOneAndTheBargainerAppliesWithAFloorOfOne",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheShopCycleIsTheCycleOfTheNextStage",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TheUniqueListIsTheTwentyFourMultiplierCards",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_TwoFacesWithOneIllegalAreRefusedAsAWholeAndTheLegalFaceCanBeChosenAlone",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_UnderTheNoItemsBossTheFreeUnlockWorksAndTheKeyRingIsRefusedWithoutLosingAUse",
+      "result": "Passed"
+    },
+    {
+      "name": "V111ShopTests.V111_ValidationRejectsNewShopAndItemStateThatIsOutOfRange",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ADebugSceneCarriesTheNewStateOutAndBackIn",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ADebugSceneGivesStarPipsExplicitlyAndACopyOfADisabledC137AddsNothing",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ADebugSceneWithInconsistentNewStateIsRejectedWithoutChangingAnything",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ADisabledC137StoresItsStarPipAndTheTalismanNeedsNoDraw",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ADisabledC53DrawsNoTicket",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_AnOrdinaryRunWithTheNewStateSurvivesAReloadAndKeepsItsHash",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ARewriteThroughAMimicIsCreditedToTheCopiedCardAndAnUnchangedFaceToNobody",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ASealedGlassDieScoringZeroIsStillJudged",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ATemporaryDieIsRewrittenButNeverCountedOrMarked",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C07CopiesTheFirstDieAndCountsOnlyTheFacesThatDifferedAndNeverCopiesHistoryMarks",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C115DrawsAFaceThenOneOfItsLegalUpgradesThreeTimes",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C115WithNoPermanentFaceToImproveDrawsNothing",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C118CopiesTheBaseColourToTheOppositeFaceEvenUnderAWave",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C119SetsTheFirstTwoOtherFacesOfTheFirstAndLastDieToTheUpPip",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C120ThenC121EachSourceInOrderAndAFaceAtItsLimitIsSkipped",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C123LeavesAFaceThatIsAlreadyBelowItsFloorWhenItRuns",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C123LowersFourFiveSixToItsFloorOfThreeAndRaisesOne",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C124AddsTwoWeightUpToFiveAndC126RaisesAPoolFaceByTwo",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C125DoesNotGrowWhenTheStageIsLost",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C125GrowsAtTheSettlementWhateverTheLastHandDisabledAndAMimicHasNoState",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C125GrowsOnceForAStageThatBeatTheRecordTwice",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C127CopiesFourPropertiesOntoTheLastFaceCountsItOnceAndTheFourthRewriteRaisesTheResale",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C127RemovingGoldDoesNotTakeTheWeightBack",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C129GrowsOnABossClearEvenWhenTheModifierWasLifted",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C132GrowsOnlyWhenThePressureChallengeWasChosenAndCleared(False,0)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C132GrowsOnlyWhenThePressureChallengeWasChosenAndCleared(True,250)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C141CountsDecaysInGrowthAndIsRemovedAtTheFourth",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C156PreviewAndSubmitReadTheFrozenStageScoreAndTarget(79,42)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C156PreviewAndSubmitReadTheFrozenStageScoreAndTarget(80,7)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C156ReadsThePressureTargetWhenThePressureChallengeWasChosen",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C156ReadsTheTargetActuallyInForce_BossPercentThenThePlainTargetOnceLifted",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C15DyesTheBlueFacesBetweenRedOnesAndC38TheFirstAndLast",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C26CountsOnlyTheFacesThatWereNotRed",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C36AndC37CancelToANetOfZeroAndNothingCounts",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C36TwiceRaisesTheFirstThreeFacesByTheNetSumAndCountsOnlyTheFacesThatChanged",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C54AnotherHandHalvesWhatItHasGrown_175Then160Then152",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_C54TheFirstSubmissionOfARunHasNothingToCompareWith",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_EveryRealC137DrawsItsOwnStarPipAtStageStartAndAMimicSharesItsTarget",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_GildingAddsOneWeightUpToTheCapAndAnAlreadyGoldFaceChangesNothing",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_GlassIdentityIsFrozenWithTheSubmission_C07CopiesDoNotChangeWhoIsJudged",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_GrowthHalfLiftedByTheTalismanReadsTheFullValueAgain",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_GrowthHalfOnlyChangesWhatIsReadTheStoredValueKeepsGrowing",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_RollingNeverBreaksGlassAndAGlassDieLeftInThePoolIsNotJudged",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_StageClearGrowsC58ByFifteenAndC59ByThreePerUnusedSubmission",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_StageEndFaceGrowthMovesThreeFacesPerDie(C120,2,3,4,4,5,6)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_StageEndFaceGrowthMovesThreeFacesPerDie(C121,1,2,3,3,4,5)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_SubmitGrowthCardsReadTheOldValueThenGrowInTheirOwnUnits",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_SubmittedGlassIsJudgedAfterTheScore_Ticket14BreaksAndTicket15Stays",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_TheAltarKeepsItsNeighboursAndB25DrawsOverTheWholeRow",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_TheClearRatioKeepsTheBestReducedFractionAndAnEqualValueKeepsTheRecord",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_TheCultivationCountStopsAt24AndTheResaleBonusAtSix",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_TheDebugOverrideOfAGlassDrawStillWorks",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_TheHighestHandIsRecordedWithoutC125AndAPreviewWritesNothing",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_TheLastGlassDieBreakingOnAClearingHandSettlesTheStageFirst(0,RunFailed)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_TheLastGlassDieBreakingOnAClearingHandSettlesTheStageFirst(23,RunWon)",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ThePerHandDrawComesAfterTheStageStartAbilities",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_TheStarPipIsClearedAtSettlementAndDrawnAgainInTheNextStage",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ValidationRejectsNewStateThatIsOutOfRangeOrInconsistent",
+      "result": "Passed"
+    },
+    {
+      "name": "V111StageTests.V111_ValidationTiesTheRecordFlagAndTheStarPipToTheStage",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockComparisonNoticesAChangedValueInEveryField",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-01)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-02)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-03)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-04)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-05)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-06)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-07)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-08)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-09)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-10)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-11)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-12)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorReplaysInTheSession(UK-13)",
+      "result": "Passed"
+    },
+    {
+      "name": "V112GoldenUnlockTests.GoldenV112_UnlockVectorsAreTheThirteenOfTheFileWithTheDocumentedFields",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_ADebugSceneCarriesTheHandListWithoutDrawing",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_EveryHandDrawsItsOwnDisabledCardOnTheEffectStream",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_OnlyOneHandAtTheTargetClearsAndTheTalismanBringsBackTheSum",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_ScoringModifiersReachTheScoreAndNeverChangeTheStoredLevels",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_TheBriberyRerollDrawsFromTheWindowOfTheNextBossWithoutAnyPlannedModifier",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_TheFirstRollOfAHandIsFreeAndEveryLaterRollCostsTwoGold",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_ThePlanDrawsEachCycleUniformlyFromItsWindowAndWidensBelowThreeCandidates",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_TheSettlementQuoteCountsTheCardDisabledForTheHandLikeTheSettlement",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_TheStageKeepsOnlyItsBestSingleHand",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_TheTalismanClearsTheHandListAndGivesBackTheRollOfADisabledRollCard",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_TheTalismanGivesBackTheSlotOfTheHandAndKeepsTheStageSubmissions",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_TheTollAlsoPaysForTheRemoteRollAndExtraRollsAndTheTalismanLiftsIt",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_ValidationRejectsABestHandStageScoreAboveTheRunRecord",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_ValidationRejectsAHandListThatCannotHappen",
+      "result": "Passed"
+    },
+    {
+      "name": "V112SessionTests.V112_WithoutCardsNothingIsDrawnAndAReloadNeverDrawsAgain",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_ABelowFullPlayerMayAddOrReplace",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_ADisabledSimplifierGivesItsSlotBackForTheHandAndAMimicOfTheBigBarGivesNothing",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_AFullPlayerStillSeesNewDiceAndBuysOneByReplacing",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_ASevenOfAKindOfferStaysWhileCapacityCardsAreBoughtSoldAndReordered",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_C157MultipliesByTwoPlusOnePerMissingPermanentDie(5,3240)",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_C157MultipliesByTwoPlusOnePerMissingPermanentDie(4,4860)",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_C157MultipliesByTwoPlusOnePerMissingPermanentDie(3,6480)",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_C157MultipliesByTwoPlusOnePerMissingPermanentDie(2,8100)",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_C158CountsEveryRetriggerOfAnUnsealedDieAndC94PerDie",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_OnePipDiceTakeTheMostCommonPrintedPips",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_SpecialDiceAreOfferedWhenFullAndEachClaimReplacesADie",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_TheBarFollowsTheHandAndKeepsTheStagesExtraSlot",
+      "result": "Passed"
+    },
+    {
+      "name": "V113SessionTests.V113_TheShelfDrawsUpgradesWithoutLookingAtTheBar",
+      "result": "Passed"
+    }
+  ]
+}
