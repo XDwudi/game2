@@ -262,6 +262,12 @@ namespace DiceCraft
         private readonly System.Collections.Generic.List<(CanvasGroup group, float alpha)> suppressed =
             new System.Collections.Generic.List<(CanvasGroup, float)>();
 
+        private readonly System.Collections.Generic.List<(Art07ButtonMotion motion, bool held)> backdropMotions =
+            new System.Collections.Generic.List<(Art07ButtonMotion, bool)>();
+
+        private readonly System.Collections.Generic.List<(RectTransform rect, Vector3 original, Vector3 shifted)> shiftedLabels =
+            new System.Collections.Generic.List<(RectTransform, Vector3, Vector3)>();
+
         private void OnDisable() => Restore();
 
         private void Restore()
@@ -269,36 +275,103 @@ namespace DiceCraft
             foreach (var entry in suppressed)
                 if (entry.group != null) entry.group.alpha = entry.alpha;
             suppressed.Clear();
+            foreach (var entry in shiftedLabels)
+                if (entry.rect != null && entry.rect.localPosition == entry.shifted) entry.rect.localPosition = entry.original;
+            shiftedLabels.Clear();
+            foreach (var entry in backdropMotions)
+                if (entry.motion != null) entry.motion.HoldBackdropPose114 = entry.held;
+            backdropMotions.Clear();
+        }
+
+        // TMP's emitted quad includes transparent distance-field padding. Map the font's
+        // unpadded glyph rectangle through the actual quad, preserving fit, alignment and tilt.
+        private static Rect GlyphOnPaper(TMP_CharacterInfo glyph, Matrix4x4 toPaper)
+        {
+            var rect=glyph.textElement.glyph.glyphRect;
+            var font=glyph.fontAsset;
+            var uv0=glyph.vertex_BL.uv;
+            var uv1=glyph.vertex_TR.uv;
+            float left=Mathf.InverseLerp(uv0.x,uv1.x,(float)rect.x/font.atlasWidth);
+            float right=Mathf.InverseLerp(uv0.x,uv1.x,(float)(rect.x+rect.width)/font.atlasWidth);
+            float bottom=Mathf.InverseLerp(uv0.y,uv1.y,(float)rect.y/font.atlasHeight);
+            float top=Mathf.InverseLerp(uv0.y,uv1.y,(float)(rect.y+rect.height)/font.atlasHeight);
+            Vector2 Point(float x,float y) => toPaper.MultiplyPoint3x4(glyph.bottomLeft+
+                x*(glyph.bottomRight-glyph.bottomLeft)+y*(glyph.topLeft-glyph.bottomLeft));
+            var a=Point(left,bottom);var b=Point(right,bottom);
+            var c=Point(left,top);var d=Point(right,top);
+            var min=Vector2.Min(Vector2.Min(a,b),Vector2.Min(c,d));
+            var max=Vector2.Max(Vector2.Max(a,b),Vector2.Max(c,d));
+            return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
+        }
+
+        // A label's enclosing font metrics can graze the paper even when the last painted
+        // stroke does not. Give a one-line word a clear edge inside its own writing area.
+        private bool ClearSideEdge(TextMeshProUGUI label, Rect paper, Rect word, Rect inLabel, Matrix4x4 toPaper)
+        {
+            if (label.textInfo.lineCount != 1 || word.yMin < paper.yMin || word.yMax > paper.yMax) return false;
+            var rootCanvas = label.canvas.rootCanvas;
+            var pixel = 1f / Mathf.Max(.001f, rootCanvas.scaleFactor);
+            float shift;
+            if (word.xMin < paper.xMin && word.xMax >= paper.xMin - pixel)
+                shift = paper.xMin - pixel - word.xMax;
+            else if (word.xMax > paper.xMax && word.xMin <= paper.xMax + pixel)
+                shift = paper.xMax + pixel - word.xMin;
+            else return false;
+            float axis = toPaper.MultiplyVector(Vector3.right).x;
+            if (Mathf.Abs(axis) < .001f) return false;
+            float advance = shift / axis;
+            // Keep a local adjustment to at most a quarter em, with the full glyphs
+            // still inside the original TMP writing rectangle, including its margins.
+            var rect = label.rectTransform;
+            if (Mathf.Abs(advance) > label.fontSize * .25f ||
+                inLabel.xMin + advance < rect.rect.xMin + label.margin.x ||
+                inLabel.xMax + advance > rect.rect.xMax - label.margin.z) return false;
+            var original = rect.localPosition;
+            rect.position += rect.TransformVector(Vector3.right * advance);
+            shiftedLabels.Add((rect, original, rect.localPosition));
+            return true;
         }
 
         internal void Fit(RectTransform shop)
         {
             Restore();
+            // The paper is stationary. Keep its shop backdrop at the pose used for this fit
+            // until the picker closes or is rebuilt. Modal controls keep their own motion.
+            foreach (var motion in shop.GetComponentsInChildren<Art07ButtonMotion>(false))
+            {
+                backdropMotions.Add((motion, motion.HoldBackdropPose114));
+                motion.HoldBackdropPose114 = true;
+            }
             var paper = (RectTransform)transform;
             foreach (var label in shop.GetComponentsInChildren<TextMeshProUGUI>(false))
             {
                 if (!label.isActiveAndEnabled || label.canvasRenderer.cull || string.IsNullOrWhiteSpace(label.text)) continue;
                 if (label.havePropertiesChanged || label.textInfo.characterCount == 0) label.ForceMeshUpdate();
                 var transformToPaper = paper.worldToLocalMatrix * label.transform.localToWorldMatrix;
-                bool covered = false, exposed = false;
+                bool covered = false, exposed = false, hasInk = false;
+                Vector2 min = Vector2.zero, max = Vector2.zero;
+                float localMin = 0, localMax = 0;
                 for (int i = 0; i < label.textInfo.characterCount; i++)
                 {
                     var glyph = label.textInfo.characterInfo[i];
-                    if (!glyph.isVisible) continue;
-                    bool inside = paper.rect.Contains(transformToPaper.MultiplyPoint3x4(glyph.bottomLeft)) &&
-                        paper.rect.Contains(transformToPaper.MultiplyPoint3x4(glyph.topLeft)) &&
-                        paper.rect.Contains(transformToPaper.MultiplyPoint3x4(glyph.topRight)) &&
-                        paper.rect.Contains(transformToPaper.MultiplyPoint3x4(glyph.bottomRight));
-                    covered |= inside;
-                    exposed |= !inside;
-                    // A line box or a glyph's SDF padding can cross the edge while the entire label remains
-                    // readable. Suppress a fragment only when the paper actually covers a whole character.
-                    if (!covered || !exposed) continue;
-                    var group = UiKit.Component<CanvasGroup>(label.gameObject);
-                    suppressed.Add((group, group.alpha));
-                    group.alpha = 0;
-                    break;
+                    if (!glyph.isVisible || glyph.fontAsset == null || glyph.textElement?.glyph == null) continue;
+                    Rect ink = GlyphOnPaper(glyph, transformToPaper);
+                    Rect local = GlyphOnPaper(glyph, Matrix4x4.identity);
+                    min = hasInk ? Vector2.Min(min, ink.min) : ink.min;
+                    max = hasInk ? Vector2.Max(max, ink.max) : ink.max;
+                    localMin = hasInk ? Mathf.Min(localMin, local.xMin) : local.xMin;
+                    localMax = hasInk ? Mathf.Max(localMax, local.xMax) : local.xMax;
+                    hasInk = true;
+                    covered |= paper.rect.Overlaps(ink);
+                    exposed |= ink.xMin < paper.rect.xMin || ink.yMin < paper.rect.yMin ||
+                        ink.xMax > paper.rect.xMax || ink.yMax > paper.rect.yMax;
                 }
+                if (!covered || !exposed) continue;
+                var word = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+                if (ClearSideEdge(label, paper.rect, word, Rect.MinMaxRect(localMin, 0, localMax, 0), transformToPaper)) continue;
+                var group = UiKit.Component<CanvasGroup>(label.gameObject);
+                suppressed.Add((group, group.alpha));
+                group.alpha = 0;
             }
         }
     }

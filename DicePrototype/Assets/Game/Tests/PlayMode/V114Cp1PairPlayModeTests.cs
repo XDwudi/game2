@@ -248,6 +248,139 @@ namespace DiceCraft.Tests
             Assert.That(manifest.gallery.Count,Is.EqualTo(2*Cp1CardIds114.Length));
         }
 
+        // CARD_FACE_TEXT appendix A requires a real hover for each omitted condition/example.
+        // The signed first sentence is deliberately independent of runtime CardText114.
+        private static readonly string[][] FourteenApproved114 =
+        {
+            new[]{"C05", "再来三次", "每手1次：投掷次数用完且只剩1～2颗没锁，投掷次数+3"},
+            new[]{"C07", "骰子复制", "本关第1次提交正好2颗且点数不同，第2颗复制第1颗"},
+            new[]{"C36", "不断成长", "交至少2颗且未放满，前三颗朝上面永久+1点"},
+            new[]{"C37", "缩小射线", "交至少2颗且未放满，前三颗朝上面永久−1点"},
+            new[]{"C40", "不断增加", "前三颗点数等差递增（如1-3-5），加成+4.5"},
+            new[]{"C73", "场外红人", "提交里有红骰，留池红骰才算进最大红组"},
+            new[]{"C84", "成双成对", "同一点数至少2颗，牌型倍率+2。两对、三条也算"},
+            new[]{"C85", "三足鼎立", "同一点数至少3颗，牌型倍率+4。四条、豹子也算"},
+            new[]{"C97", "以战养战", "一手打到本关目标的一半，+3金币，每关限2次"},
+            new[]{"C110", "百宝袋", "每关开始时，道具栏有空位就送1个随机道具"},
+            new[]{"C111", "杂货郎", "每家店免费道具三选一，需要空的道具栏位"},
+            new[]{"C116", "招兵买马", "过首领关，永久骰未满8颗就送1颗随机骰"},
+            new[]{"C138", "一掷千金", "提交时至少有2金币，才花2金币让得分×2.5"},
+            new[]{"C146", "锦上添红", "提交里有红组，红组颗数才按多1颗算"},
+        };
+
+        [Serializable] private sealed class FourteenCardImage114
+        {
+            public string id, offerId, instance, anchor, name, approved, printed, png, sha256, ink, inkSha256;
+            public Rect paper;
+            public float designWidth;
+            public int[] physicalLineHeights;
+        }
+
+        [Serializable] private sealed class FourteenHoverBook114
+        {
+            public Cp1CardManifest114 window;
+            public List<FourteenCardImage114> cards = new List<FourteenCardImage114>();
+            public bool complete;
+        }
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator PLAY_V114_FOURTEEN_ApprovedFirstSentencesOnActualShelfHover(
+            [ValueSource(nameof(MaterialThemes114))] string theme)
+        {
+            StartRun("114414");
+            app.ApplyTheme11(theme,false);
+            yield return W11Settle();
+            var book=new FourteenHoverBook114 {window=BeginCp1Evidence114()};
+            Assert.That(book.window.theme,Is.EqualTo(theme));
+            Assert.That(book.window.head,Does.Match("^[0-9a-f]{40}$"));
+            var root=Environment.GetEnvironmentVariable("V114_FOURTEEN_EVIDENCE");
+            if(string.IsNullOrWhiteSpace(root)) root=Path.Combine(Application.dataPath,"../..","artifacts/cache/v114/h14");
+            string folder=Path.GetFullPath(Path.Combine(root,book.window.head.Substring(0,8),theme,
+                Screen.width+"x"+Screen.height,book.window.utc));
+            Directory.CreateDirectory(folder);
+            string manifest=Path.Combine(folder,"manifest.json");
+            TestContext.Out.WriteLine("Fourteen actual shelf hovers: "+manifest);
+            var failures=new List<string>();
+            var baseline=OrdinaryShop114();
+            bool oldClean=GameApp.CleanCapture11;
+            GameApp.CleanCapture11=true;
+            try
+            {
+                for(int i=0;i<FourteenApproved114.Length;i+=4)
+                {
+                    var batch=FourteenApproved114.Skip(i).Take(4).ToArray();
+                    var fixture=baseline.Clone();
+                    fixture.shop.offers.Clear();
+                    foreach(var row in batch) AddBoundaryOffer(fixture,row[0],"controller",row[0]);
+                    yield return LoadOrdinaryShop114(fixture);
+                    app.ApplyTheme11(theme,false);
+                    yield return W11Settle();
+                    Assert.That(app.ThemeId11,Is.EqualTo(theme));
+                    foreach(var row in batch)
+                    {
+                        string id=row[0], title=row[1], approved=row[2];
+                        var offer=app.Session.State.shop.offers.Single(q=>q.offerId==id);
+                        Assert.That(offer.category,Is.EqualTo("controller"));
+                        Assert.That(offer.controller.definitionId,Is.EqualTo(id));
+                        long before=app.Session.ActionSequence;
+                        yield return PageToOffer14(id);
+                        var anchor=FindActive<RectTransform>("Offer_"+id);
+                        yield return TipAppendix(anchor); // real topmost raycast + pointerEnter + 0.46 seconds
+                        var sheet=FindActive<RectTransform>("ContentTooltip");
+                        var name=sheet.Find("Name").GetComponent<TMPro.TextMeshProUGUI>();
+                        var effect=sheet.Find("Description").GetComponent<TMPro.TextMeshProUGUI>();
+                        Canvas.ForceUpdateCanvases();
+                        AssertPlayerFrame114();
+                        var area=V06ScreenRect(sheet);
+                        var frame=new ResolutionFrame114 {page=id,width=Screen.width,height=Screen.height,
+                            scale=app.canvas.scaleFactor,theme=theme,config=app.Config.configVersion,unity=Application.unityVersion};
+                        yield return IsolateText114(new[]{effect},app.canvas.transform,frame,folder);
+                        string png=id+"-on.png";
+                        frame.screenshotSha256=ExtraFileHash07(Path.Combine(folder,png));
+                        var ink=frame.textAttribution.Single(t=>t.path==ScenePath114(effect.transform));
+                        var glyphs=ink.characters.Where(g=>g.inkPixels>0).ToArray();
+                        var lineHeights=glyphs.GroupBy(g=>g.line).OrderBy(g=>g.Key)
+                            .Select(line=>line.Max(g=>g.ink.yMax)-line.Min(g=>g.ink.yMin)).ToArray();
+                        if(lineHeights.Length==0 || lineHeights.Any(height=>height<13))
+                            failures.Add(id+" physical first-sentence line ink below 13 px: "+string.Join(",",lineHeights));
+                        if(effect.text!=approved || !name.text.StartsWith(title+" · ",StringComparison.Ordinal))
+                            failures.Add(id+" actual name / first sentence: "+name.text+" / "+effect.text);
+                        if(sheet.rect.width!=420 || area.xMin<24*frame.scale-.6f || area.yMin<24*frame.scale-.6f ||
+                            area.xMax>Screen.width-24*frame.scale+.6f || area.yMax>Screen.height-24*frame.scale+.6f)
+                            failures.Add(id+" tooltip outside the existing shelf safe area: "+area);
+                        var chars=string.Concat(glyphs.OrderBy(g=>g.textIndex).Select(g=>char.ConvertFromUtf32(g.unicode)));
+                        if(ink.truncated || ink.changedWhileRestored!=0 || chars!=PrintedContent24(approved) ||
+                            glyphs.Any(g=>g.ink.xMin<area.xMin || g.ink.xMax>area.xMax ||
+                                g.ink.yMin<area.yMin || g.ink.yMax>area.yMax))
+                            failures.Add(id+" actual printed first sentence: "+chars);
+                        var order=app.canvas.GetComponentsInChildren<Graphic>(false).OrderBy(g=>g.depth).ToArray();
+                        foreach(var label in sheet.GetComponentsInChildren<TMPro.TextMeshProUGUI>(false))
+                            foreach(var rect in W13GlyphCheck(label,id,order,failures))
+                                if(!Art073Inside(rect,area,1)) failures.Add(id+" "+label.name+" glyph outside paper: "+rect);
+                        string sidecar=id+"-ink.json";
+                        File.WriteAllText(Path.Combine(folder,sidecar),JsonUtility.ToJson(frame,true));
+                        book.cards.Add(new FourteenCardImage114 {id=id,offerId=offer.offerId,instance=offer.controller.instanceId,
+                            anchor=ScenePath114(anchor),name=name.text,approved=approved,printed=effect.text,paper=area,
+                            designWidth=sheet.rect.width,physicalLineHeights=lineHeights,png=png,sha256=frame.screenshotSha256,
+                            ink=sidecar,inkSha256=ExtraFileHash07(Path.Combine(folder,sidecar))});
+                        yield return EndTipAppendix(anchor);
+                        Assert.That(HasActive("ContentTooltip"),Is.False,id+" pointer exit");
+                        Assert.That(app.Session.ActionSequence,Is.EqualTo(before),id+" hover is read-only");
+                        File.WriteAllText(manifest,JsonUtility.ToJson(book,true));
+                    }
+                }
+                Assert.That(book.cards.Select(c=>c.id),Is.EqualTo(FourteenApproved114.Select(r=>r[0])));
+                Assert.That(failures,Is.Empty,string.Join("\n",failures));
+                book.complete=true;
+            }
+            finally
+            {
+                GameApp.CleanCapture11=oldClean;
+                File.WriteAllText(manifest,JsonUtility.ToJson(book,true));
+            }
+        }
+
+
         [UnityTest]
         public IEnumerator PLAY_V114_CP1_Cards_AllSizesAndBothEnchantmentStates()
         {

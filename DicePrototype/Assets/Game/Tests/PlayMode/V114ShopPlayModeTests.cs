@@ -105,6 +105,156 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest]
+        public IEnumerator PLAY_V114_PICK_BackgroundShelfWordsStayWholeThroughBothPickers(
+            [ValueSource(nameof(MaterialThemes114))] string theme)
+        {
+            string prior=app.ThemeId11;
+            var failures=new List<string>();
+            string evidence=Environment.GetEnvironmentVariable("V114_RES_DIR");
+            if(string.IsNullOrEmpty(evidence))evidence=Path.GetFullPath(Path.Combine(Application.dataPath,"../..","artifacts/cache/v114/resolution"));
+            string folder=Path.Combine(evidence,"picker-shelf",ReviewHead114(),theme,
+                Screen.width+"x"+Screen.height,DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ"));
+            Directory.CreateDirectory(folder);
+            TestContext.WriteLine(folder);
+            try
+            {
+                foreach (bool seeded in new[]{true,false})
+                {
+                    if (seeded)
+                    {
+                        var first=OrdinaryShop114();
+                        Assert.That(first.seed,Is.EqualTo(5000u));
+                        Assert.That(first.shop.offers.Where(o=>o.category=="controller").Take(2).Select(o=>o.contentId),
+                            Is.EqualTo(new[]{"C21","C29"}));
+                        yield return LoadOrdinaryShop114(first);
+                    }
+                    else yield return W14Load(W14ShopFixture(false));
+                    app.ApplyTheme11(theme);
+                    yield return W11Settle();
+                    string word=seeded ? "一直生效" : "2233";
+                    string field=seeded ? "ShortText11" : "Name";
+                    TextMeshProUGUI[] Labels()
+                    {
+                        var title=W14Main.Find("ShopProducts/ProductsTitle14").GetComponent<TextMeshProUGUI>();
+                        Assert.That(title.text,Is.EqualTo("升级与服务"));
+                        var controls=new List<TextMeshProUGUI>{title};
+                        var offers=app.Session.State.shop.offers.Where(o=>o.category=="controller").Take(2).ToArray();
+                        Assert.That(offers.Length,Is.EqualTo(2));
+                        foreach(var offer in offers)
+                        {
+                            var card=W14Main.Find("Offer_"+offer.offerId);
+                            var name=card.Find("Name").GetComponent<TextMeshProUGUI>();
+                            var body=card.Find("ShortText11").GetComponent<TextMeshProUGUI>();
+                            var expected=app.Config.Controller(offer.contentId);
+                            Assert.That(name.text.Replace("\n",""),Is.EqualTo(expected.displayName));
+                            Assert.That(body.text.Replace("\n","").Replace(" ",""),Is.EqualTo(expected.faceText.Replace(" ","")));
+                            controls.Add(name);controls.Add(body);
+                        }
+                        Assert.That(controls.Single(t=>t.transform.parent.name=="Offer_OFFER_00001" && t.name==field).text,Is.EqualTo(word));
+                        return controls.ToArray();
+                    }
+                    long sequence=app.Session.ActionSequence;
+                    foreach (string entry in new[]{"Study","CustomUpgrade111"})
+                    {
+                        string key=(seeded?"seed5000":"normal-fixture")+"-"+entry;
+                        Click(entry);
+                        yield return W11Settle();
+                        var labels=Labels();
+                        var panel=FindActive<RectTransform>("Dialog");
+                        var panelGroup=panel.GetComponent<CanvasGroup>() ?? panel.gameObject.AddComponent<CanvasGroup>();
+                        float paperAlpha=panelGroup.alpha;
+                        Assert.That(paperAlpha,Is.GreaterThan(.99f),key);
+                        var texts=labels.Select(t=>t.GetComponent<CanvasGroup>()).ToArray();
+                        var alpha=texts.Select(g=>g ? g.alpha : 1f).ToArray();
+#if UNITY_EDITOR
+                        // A selector cell can paint directly over a hidden shelf label. Hold its
+                        // rendered pose too, so its lettering cannot contaminate that label's ROI.
+                        var motions=app.canvas.GetComponentsInChildren<Art07ButtonMotion>(false);
+                        var poses=motions.Select(m=>m.HoldRenderedPoseForInk).ToArray();
+#endif
+                        var shots=new List<ResolutionFrame114>();
+                        IEnumerator Observe(string phase)
+                        {
+                            yield return new WaitForEndOfFrame();
+                            var f=new ResolutionFrame114 {page=key+"-"+phase,theme=theme,width=Screen.width,height=Screen.height};
+                            yield return IsolateText114(labels,app.canvas.transform,f,folder);
+                            File.WriteAllText(Path.Combine(folder,f.page+".json"),JsonUtility.ToJson(f,true));
+                            if(phase!="with-paper")failures.AddRange(f.issues.Select(s=>key+" "+phase+" "+s));
+                            shots.Add(f);
+                        }
+                        try
+                        {
+#if UNITY_EDITOR
+                            foreach(var m in motions)m.HoldRenderedPoseForInk=true;
+#endif
+                            yield return Observe("as-drawn");
+                            // Expose only the measured labels, first behind the real paper, then
+                            // without the paper at the identical held pose and scrim opacity.
+                            foreach(var g in texts)if(g)g.alpha=1;
+                            yield return Observe("with-paper");
+                            panelGroup.alpha=0;
+                            yield return Observe("without-paper");
+                        }
+                        finally
+                        {
+                            panelGroup.alpha=paperAlpha;
+                            for(int i=0;i<texts.Length;i++)if(texts[i])texts[i].alpha=alpha[i];
+#if UNITY_EDITOR
+                            for(int i=0;i<motions.Length;i++)if(motions[i])motions[i].HoldRenderedPoseForInk=poses[i];
+#endif
+                        }
+                        foreach(var label in labels)
+                        {
+                            string path=ScenePath114(label.transform);
+                            var seen=shots.Select(f=>f.textAttribution.Single(t=>t.path==path)).ToArray();
+                            var actual=seen[0].characters;var painted=seen[1].characters;var clear=seen[2].characters;
+                            if(seen.Any(r=>r.changedWhileRestored!=0 || r.truncated))
+                            {
+                                failures.Add(key+" invalid measurement "+path+" "+
+                                    string.Join(", ",seen.Select(r=>$"changed={r.changedWhileRestored} truncated={r.truncated}")));
+                                continue;
+                            }
+                            Assert.That(clear.Count,Is.EqualTo(label.text.Count(c=>!char.IsWhiteSpace(c))),key);
+                            Assert.That(clear.All(c=>c.inkPixels>0),Is.True,key+" missing baseline ink "+path);
+                            bool cut=painted.Where((c,i)=>c.ink!=clear[i].ink).Any();
+                            if(cut && painted.Any(c=>c.inkPixels>0))
+                            {
+                                if(actual.Any(c=>c.inkPixels>0))failures.Add(key+" still prints a cut word "+path+" "+label.text);
+                            }
+                            else if(!actual.Select(c=>(c.ink,c.inkPixels)).SequenceEqual(painted.Select(c=>(c.ink,c.inkPixels))))
+                                failures.Add(key+" lost intact background ink "+path+" "+label.text);
+                            if(label.name=="ProductsTitle14" && !actual.All(c=>c.inkPixels>0))failures.Add(key+" lost the five-letter heading");
+                        }
+                        Click("CloseDialog");yield return W11Settle();
+                        var reopened=Labels();
+                        var restored=new ResolutionFrame114 {page=key+"-closed",theme=theme,width=Screen.width,height=Screen.height};
+#if UNITY_EDITOR
+                        var closedMotions=reopened.SelectMany(t=>t.GetComponentsInParent<Art07ButtonMotion>()).Distinct().ToArray();
+                        var closedPoses=closedMotions.Select(m=>m.HoldRenderedPoseForInk).ToArray();
+                        try
+                        {
+                            foreach(var motion in closedMotions)motion.HoldRenderedPoseForInk=true;
+                            yield return IsolateText114(reopened,app.canvas.transform,restored,folder);
+                        }
+                        finally
+                        {
+                            for(int i=0;i<closedMotions.Length;i++)if(closedMotions[i])closedMotions[i].HoldRenderedPoseForInk=closedPoses[i];
+                        }
+#else
+                        yield return IsolateText114(reopened,app.canvas.transform,restored,folder);
+#endif
+                        File.WriteAllText(Path.Combine(folder,restored.page+".json"),JsonUtility.ToJson(restored,true));
+                        failures.AddRange(restored.issues.Select(s=>key+" close "+s));
+                        Assert.That(restored.textAttribution.All(t=>t.characters.All(c=>c.inkPixels>0)),Is.True,key+" close");
+                    }
+                    Assert.That(app.Session.ActionSequence,Is.EqualTo(sequence));
+                }
+            }
+            finally { app.ApplyTheme11(prior); }
+            Assert.That(failures,Is.Empty,string.Join("\n",failures));
+        }
+
+        [UnityTest]
         public IEnumerator PLAY_V114_PICK01_StudySelectionAndQuote()
         {
             var fixture=ShopBoundaryFixture();

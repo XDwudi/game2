@@ -399,6 +399,95 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest]
+        public IEnumerator PLAY_V114_ACT05_DecoSubmitAndUndoPrintBothCountersOfHui()
+        {
+            StartRun("114603");
+            W11Apply(W11Scene(new[] { "C154" }, new[] { 1, 2, 3, 4, 5 }, "bbbbb", 0, false));
+            string prior = app.ThemeId11;
+            string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", "artifacts/cache/v114/deco-hotkey",
+                ReviewHead114(), Screen.width+"x"+Screen.height, System.DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ")));
+            Directory.CreateDirectory(folder);
+            var issues = new System.Collections.Generic.List<string>();
+            try
+            {
+                app.ApplyTheme11("deco");
+                yield return W11Settle();
+                Assert.That(app.ThemeId11, Is.EqualTo("deco"));
+                Click("Roll");
+                yield return WaitForIdle();
+                var ids = app.Session.State.dice.Take(3).Select(d => d.dieId).ToArray();
+                Assert.That(ids.Length, Is.EqualTo(3));
+                foreach (var id in ids) ClickDie(id);
+                Click("Confirm");
+                yield return WaitForIdle();
+                yield return W11Settle();
+                yield return DecoActionGlyph114("Submit", "提交 3 颗 [回车]", '车', "locked", folder, issues);
+                ClickDie(ids[0]);
+                yield return W11Settle();
+                yield return DecoActionGlyph114("Confirm", "撤回 · 免费", '撤', "unlock", folder, issues);
+            }
+            finally { app.ApplyTheme11(prior); }
+            TestContext.Out.WriteLine("U+56DE full-window on/off/restored evidence: "+folder);
+            Assert.That(issues, Is.Empty, string.Join("\n", issues));
+        }
+
+        private IEnumerator DecoActionGlyph114(string control, string text, char neighbour, string state, string folder,
+            System.Collections.Generic.List<string> issues)
+        {
+            var button = Button(control);
+            Assert.That(button.interactable, Is.True, state);
+            var label = button.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+            Assert.That(label.text, Is.EqualTo(text));
+            var title = Resources.Load<TMPro.TMP_FontAsset>("Themes/deco/Fonts/title");
+            Assert.That(title, Is.Not.Null);
+            Assert.That(label.font, Is.SameAs(title), state+" retains the theme's primary role");
+            var frame = new ResolutionFrame114 {page=state, theme=app.ThemeId11, width=Screen.width, height=Screen.height,
+                scale=app.canvas.scaleFactor, safe=Screen.safeArea};
+            yield return IsolateText114(new[]{label}, app.canvas.transform, frame, folder);
+            File.WriteAllText(Path.Combine(folder, state+"-ink.json"), JsonUtility.ToJson(frame,true));
+            var evidence = frame.textAttribution.Single();
+            var hui = evidence.characters.Single(c => c.unicode == '回');
+            var chars = label.textInfo.characterInfo.Take(label.textInfo.characterCount).Where(c=>c.isVisible).ToArray();
+            var owner = chars.Single(c=>c.character=='回').fontAsset;
+            var other = chars.Single(c=>c.character==neighbour).fontAsset;
+            var on = PngPicture20Xb(Path.Combine(folder,state+"-on.png"));
+            var off = PngPicture20Xb(Path.Combine(folder,state+"-"+evidence.batch+"-off.png"));
+            var holes = DecoEnclosedPaper114(on, off, hui.ink);
+            string result = text+" U+56DE "+hui.ink+" ink="+hui.inkPixels+" enclosed areas=["+string.Join(",",holes)+
+                "] changed on restore="+evidence.changedWhileRestored+" owner="+owner.name+" adjacent "+neighbour+"="+other.name;
+            File.WriteAllText(Path.Combine(folder,state+"-counters.txt"),result);
+            if (evidence.truncated || evidence.changedWhileRestored!=0 || hui.inspected!=hui.emitted || hui.inkPixels==0 ||
+                holes.Count(a=>a>=4)!=2 || owner!=title.fallbackFontAssetTable.First() || other!=title)
+                issues.Add(result);
+            issues.AddRange(frame.issues.Select(i=>state+" "+i));
+        }
+
+        // Count the enclosed background components in this glyph's native on/off difference.
+        private static int[] DecoEnclosedPaper114(Picture20Xb on, Picture20Xb off, RectInt box)
+        {
+            var paper = new System.Collections.Generic.HashSet<Vector2Int>();
+            foreach (var p in box.allPositionsWithin)
+                if (Difference114(on.px[p.y*on.w+p.x],off.px[p.y*off.w+p.x])<22) paper.Add(p);
+            var enclosed = new System.Collections.Generic.List<int>();
+            var neighbours = new[]{Vector2Int.up,Vector2Int.down,Vector2Int.left,Vector2Int.right};
+            var queue = new System.Collections.Generic.Queue<Vector2Int>();
+            while (paper.Count>0)
+            {
+                var seed=paper.First(); paper.Remove(seed); queue.Enqueue(seed);
+                bool outside=false;
+                int area=0;
+                while (queue.Count>0)
+                {
+                    var p=queue.Dequeue(); area++;
+                    outside |= p.x==box.xMin || p.x==box.xMax-1 || p.y==box.yMin || p.y==box.yMax-1;
+                    foreach (var d in neighbours) if (paper.Remove(p+d)) queue.Enqueue(p+d);
+                }
+                if (!outside) enclosed.Add(area);
+            }
+            return enclosed.OrderByDescending(a=>a).ToArray();
+        }
+
+        [UnityTest]
         public IEnumerator PLAY_V114_R05_FullPoolReplacementCommitsFromTheFacePickPanel()
         {
             var fixture = ShopBoundaryFixture();

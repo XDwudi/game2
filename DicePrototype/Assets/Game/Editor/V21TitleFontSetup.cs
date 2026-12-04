@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
 using Object = UnityEngine.Object;
+using PairFlags = UnityEngine.TextCore.LowLevel.FontFeatureLookupFlags;
 
 namespace DiceCraft.Editor
 {
@@ -58,6 +59,9 @@ namespace DiceCraft.Editor
         [MenuItem("DiceCraft/V11/Build Sancai title font")]
         public static void BuildSancai() => Build(new[] { Titles[0] });
 
+        [MenuItem("DiceCraft/V11/Build Deco title font")]
+        public static void BuildDeco() => Build(new[] { Titles.Single(spec => spec.theme == "deco") });
+
         [MenuItem("DiceCraft/V11/Build all approved title fonts")]
         public static void BuildAll() => Build(Titles);
 
@@ -99,8 +103,9 @@ namespace DiceCraft.Editor
                 var repeat = Bake(spec, source, regular, bold, required);
                 try
                 {
-                    string digest = Fingerprint(font);
-                    if (digest != Fingerprint(repeat))
+                    bool includeFeatures = spec.theme == "deco";
+                    string digest = Fingerprint(font, includeFeatures);
+                    if (digest != Fingerprint(repeat, includeFeatures))
                         throw new InvalidDataException("Non-reproducible title atlas: " + spec.theme);
                     StoreFont(font, spec.destination);
                     Debug.Log($"W21_{spec.theme.ToUpperInvariant()} chars={font.characterTable.Count} atlas={AtlasSize}x{AtlasSize} " +
@@ -129,6 +134,16 @@ namespace DiceCraft.Editor
                 if (font.atlasTextureCount != 1)
                     throw new InvalidDataException(spec.theme + " title exceeded one 2048² atlas");
                 font.atlasPopulationMode = AtlasPopulationMode.Static;
+                if (spec.theme == "deco")
+                {
+                    // The source outlines for 回 rasterize as a solid block. Keep the packed atlas
+                    // unchanged and route only this character through the existing physical-bold fallback.
+                    const uint hui = '回';
+                    if (!bold.characterLookupTable.ContainsKey(hui) || font.characterTable.RemoveAll(c => c.unicode == hui) != 1)
+                        throw new InvalidDataException("Unexpected Deco U+56DE source or fallback mapping");
+                    PreserveDecoPairFlags(font, AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(spec.destination));
+                    font.ReadFontAssetDefinition();
+                }
                 font.fallbackFontAssetTable = new List<TMP_FontAsset> { bold, regular };
                 var face = font.faceInfo;
                 face.scale = spec.scale;
@@ -152,7 +167,27 @@ namespace DiceCraft.Editor
             }
         }
 
-        private static string Fingerprint(TMP_FontAsset font)
+        // Unity 6.6 can populate undocumented bits on a freshly baked adjustment pair.
+        // Keep the approved serialized flags when both glyphs and all adjustment values match.
+        private static void PreserveDecoPairFlags(TMP_FontAsset font, TMP_FontAsset existing)
+        {
+            const PairFlags defined = PairFlags.IgnoreLigatures | PairFlags.IgnoreSpacingAdjustments;
+            var stored = existing ? existing.fontFeatureTable.glyphPairAdjustmentRecords : null;
+            var fresh = font.fontFeatureTable.glyphPairAdjustmentRecords;
+            for (int i = 0; i < fresh.Count; i++)
+            {
+                var pair = fresh[i];
+                pair.featureLookupFlags &= defined;
+                if (stored != null && i < stored.Count &&
+                    pair.firstAdjustmentRecord.Equals(stored[i].firstAdjustmentRecord) &&
+                    pair.secondAdjustmentRecord.Equals(stored[i].secondAdjustmentRecord) &&
+                    pair.featureLookupFlags == (stored[i].featureLookupFlags & defined))
+                    pair.featureLookupFlags = stored[i].featureLookupFlags;
+                fresh[i] = pair;
+            }
+        }
+
+        private static string Fingerprint(TMP_FontAsset font, bool includeFeatures)
         {
             using (var hash = SHA256.Create())
             using (var data = new MemoryStream())
@@ -172,6 +207,7 @@ namespace DiceCraft.Editor
                     writer.Write(glyph.metrics.horizontalBearingX); writer.Write(glyph.metrics.horizontalBearingY);
                     writer.Write(glyph.metrics.horizontalAdvance);
                 }
+                if (includeFeatures) writer.Write(JsonUtility.ToJson(font.fontFeatureTable));
                 writer.Write(font.atlasTexture.GetRawTextureData());
                 data.Position = 0;
                 return Hex(hash.ComputeHash(data));

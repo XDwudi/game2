@@ -22,6 +22,8 @@ namespace DiceCraft
         public const float IdleSwayDegrees072=.6f,IdleSwayPeriod072=3.2f,IdleSettleSeconds072=.6f,HoverTiltDegrees072=3.5f;
         public static bool IdleSway072=true;
         public float CardTilt072=>tilt;
+        // A modal can hold a shop card at its already-rendered pose while reading the paper edge.
+        internal bool HoldBackdropPose114 { get; set; }
 #if UNITY_EDITOR
         // Multi-frame pixel attribution must observe the same already-rendered transform.
         public bool HoldRenderedPoseForInk { get; set; }
@@ -59,7 +61,7 @@ namespace DiceCraft
         }
         private void LateUpdate()
         {
-            if(surface!=1)return;
+            if(surface!=1 || HoldBackdropPose114)return;
 #if UNITY_EDITOR
             if(HoldRenderedPoseForInk)return;
 #endif

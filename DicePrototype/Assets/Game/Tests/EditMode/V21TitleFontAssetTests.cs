@@ -53,7 +53,7 @@ namespace DiceCraft.Tests
 
         [TestCase("sancai", SancaiFallback)]
         [TestCase("comic", "²‹›←↑→↓≈≤≥◆◇●✓")]
-        [TestCase("deco", SancaiFallback)]
+        [TestCase("deco", SancaiFallback + "回")]
         [TestCase("glass", "")]
         public void FW02_AllTitleCharactersResolveInTheIntendedStaticFace(string theme, string fallback)
         {

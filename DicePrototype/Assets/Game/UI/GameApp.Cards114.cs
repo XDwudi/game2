@@ -677,7 +677,7 @@ namespace DiceCraft
             }
             y += badgeHeight + 3;
             Row("Growth114", GrowthNote114(item, held));
-            Row("Description", copy.effect, 20);
+            Row("Description", copy.effect, UiKit.ReadableSize114(20, 16));
             for (int i = 0; i < copy.tips.Length; ++i) Row("Tip114_" + i, copy.tips[i]);
             if (held) Row("ThisHand114", HandNote114(item));
             if (Enchanted13(face)) Row("Enchantment114", EnchantLabel(item.enchantmentId));
