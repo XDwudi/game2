@@ -1,14 +1,18 @@
 # 人工主导的 AI 游戏开发框架
 
-**V1.1.4 的商店修复已通过六主题、十一档窗口的专项验证。** 产品提交 `876534eb` 保留下方完整可读的容量行和道具标题，关窗后文字回到原位。黑金按钮“回”的字形和附录点名的 14 张卡也已有实机证据。当前发布进度、实测版本及复核结论在项目状态页登记。[六主题商店逐字实测](artifacts/cache/v114/production/freeze-4261bb11-issues/picker-four-edges/readback/tilted-edges-verification.md) · [上轮独立复核](evidence/v114/review/09e88c70.md) · [当前状态](docs/STATE.md) · [开发记录](docs/tasks/P0-V114.md)
+**骰子构筑 V1.1.4 试玩候选版已发布。** 六套主题沿用各自的插画，150 张卡重排了卡面、悬停说明和详情，对局增加固定操作按钮，商店可以预览升级效果。**从 V1.1.3 升级需要开新局。** [下载 Windows x64 · 440.29 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.4-rc.1/DicePrototype-p1.1.4-win-x64.zip) · [下载 macOS Universal · 478.80 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.4-rc.1/DicePrototype-p1.1.4-macos-universal.zip) · [发行说明](https://github.com/XDwudi/game2/releases/tag/p1.1.4-rc.1)
 
-这套框架用于让人掌握游戏创意与体验决策，让 AI 在明确的任务、专业工具和验收要求下制作。骰子构筑 V1.1 保留 150 张控制器、三关周期和首领减益，支持同名卡分别成长、首领战利品先领后进店，以及六套可从主菜单或暂停菜单切换的界面风格。规则版本为 p1.1.0，存档结构为 7，使用 Unity 6000.6.7f1。桌面目标为 Windows x64 和 macOS Universal，移动端留待后续验证。[V1.1 开发报告](docs/specs/v11/PROGRESS_REPORT_20261123.md) · [交接方案](docs/specs/v11/HANDOFF_V11.md)
+这套框架由人决定游戏创意与体验，AI 在明确的任务、专业工具和验收要求下制作。当前原型使用 Unity 6000.6.7f1，配置版本为 `p1.1.4`，存档结构为 10。玩家可从主菜单或暂停菜单切换六套主题。桌面目标为 Windows x64 和 macOS Universal，移动端待验证。[当前状态](docs/STATE.md) · [版本开发记录](docs/tasks/P0-V114.md)
 
 核心约定：按阶段验证风险，先做可玩的原型，再做达到目标品质的代表性片段，最后扩大生产。AI 交付必须有可检查的成果与证据；质量不由工作时长、token 数或 agent 数量决定。
 
 当前采用质量优先的小批次流程：一次可以只交付很少内容，先把规格、系统交界、专业工具和样例验证清楚，减少可避免返工。参考 CCGS、BMad Game Dev Studio 与 Superpowers 的源码研究及具体取舍已保存；未照搬它们的全部默认规则。
 
 ## 当前原型
+
+当前候选标签为 `p1.1.4-rc.1`，游戏源码冻结于 `529cc34b`。独立复核通过了规格符合性与制作质量两项。Windows 解压包已跑完六主题、186 张实图的回放。macOS 包含 Intel 和 Apple 芯片两种架构，采用临时签名，真机启动和 Metal 画面待验证。两份远端下载均已逐字节核对 SHA-256，CP2 等待用户试玩。[独立报告](evidence/v114/review/final.md) · [远端下载收据](evidence/v114/delivery/github-release-p1.1.4-rc.1.json) · [安装与存档说明](docs/RELEASE_NOTES_V114_RC1.md)
+
+### V1.1 历史候选版
 
 V1.1 试玩候选版提供 Windows x64（886.5 MiB）和 macOS Universal（925.0 MiB）。macOS 修复包 r2 已补齐签名中的七份字体许可与说明文件。如果先前下载的版本提示「已损坏」，请重新下载。两种 Mac 架构的代码和应用签名已逐项核对，Finder 首次启动待验证。Windows 包已在全新解压目录逐套运行六种风格，共 174 张实机图。[下载 macOS 修复包](https://github.com/XDwudi/game2/releases/download/p1.1.0-rc.1/DicePrototype-p1.1.0-macos-universal.zip?revision=2) · [p1.1.0-rc.1 发行页](https://github.com/XDwudi/game2/releases/tag/p1.1.0-rc.1)
 

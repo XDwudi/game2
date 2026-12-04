@@ -1,8 +1,8 @@
 # 当前项目状态
 
-## V1.1.4 已通过预发行独立复核
+## V1.1.4 预发行已公开，CP2 待用户试玩
 
-冻结提交 `529cc34b198bb70c1293716e8f128985e4f64547`。用户指定的独立会话对规格符合性、制作质量均给出“通过”。§14 共 49 项，复核者负责的 41 项全部通过。其余 8 项由用户判定，其中 5 项已在 CP1 签署。当前等待远端发布 `p1.1.4-rc.1`。发布后由用户在 CP2 判断六主题骰子识别度（D09）、不同窗口的实际观感（S08）并完成试玩（R06）。[独立复核报告](../evidence/v114/review/final.md)
+冻结提交 `529cc34b198bb70c1293716e8f128985e4f64547`。用户指定的独立会话对规格符合性、制作质量均给出“通过”。§14 共 49 项，复核者负责的 41 项全部通过。其余 8 项由用户判定，其中 5 项已在 CP1 签署。GitHub 预发行 `p1.1.4-rc.1` 已公开，标签指向交付提交 `a7a59ff964e57b6ab5fb3d7bacb8a14758e1b790`。Windows 与 macOS 两个 ZIP 已分别从远端回下载，字节数及 SHA-256 均与本地成品一致。CP2 待用户判断六主题骰子识别度（D09）、不同窗口的实际观感（S08）并完成试玩（R06）。[公开下载页](https://github.com/XDwudi/game2/releases/tag/p1.1.4-rc.1) · [发布收据](../evidence/v114/delivery/github-release-p1.1.4-rc.1.json) · [独立复核报告](../evidence/v114/review/final.md)
 
 EditMode 7,642/7,642，1080p、720p PlayMode 各 555/555。六主题、十一档窗口共 990 张巡检原图。Windows x64 与 macOS Universal 均已构建并核验压缩包。Windows 解压成品跑完六主题、186 张实图的回放。macOS 已核对 x86_64 与 arm64，真机启动、Gatekeeper 和 Metal 画面待验证。[冻结门禁](../evidence/v114/unity/build-gate.json) · [Windows 收据](../evidence/v114/packages/DicePrototype-p1.1.4-win-x64.zip.json) · [macOS 收据](../evidence/v114/packages/DicePrototype-p1.1.4-macos-universal.zip.json) · [Windows 回放](../evidence/v114/replays/final/index.json)
 
