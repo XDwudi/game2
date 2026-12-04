@@ -48,17 +48,20 @@ namespace DiceCraft.Tests
                     var frame = new ResolutionFrame114 { page=stage, theme=app.ThemeId11, width=Screen.width, height=Screen.height };
                     var capture = IsolateText114(new[]{title,heading}, app.canvas.transform, frame, folder);
 #if UNITY_EDITOR
-                    // The product row sways while the section heading stays still. Compare the three
-                    // frames at the row's current pose, then return its motion to the prior state.
-                    var motion = title.GetComponentInParent<Art07ButtonMotion>();
-                    Assert.That(motion, Is.Not.Null, stage);
-                    bool wasHeld = motion.HoldRenderedPoseForInk;
+                    // A visible selector cell can also paint across the hidden title's ROI.
+                    // Preserve every live card's current pose for the three attribution frames.
+                    var motions = app.canvas.GetComponentsInChildren<Art07ButtonMotion>(false);
+                    Assert.That(motions, Does.Contain(title.GetComponentInParent<Art07ButtonMotion>()), stage);
+                    var held = motions.Select(m=>m.HoldRenderedPoseForInk).ToArray();
                     try
                     {
-                        motion.HoldRenderedPoseForInk = true;
+                        foreach(var motion in motions) motion.HoldRenderedPoseForInk = true;
                         yield return capture;
                     }
-                    finally { motion.HoldRenderedPoseForInk = wasHeld; }
+                    finally
+                    {
+                        for(int i=0;i<motions.Length;i++) if(motions[i]) motions[i].HoldRenderedPoseForInk=held[i];
+                    }
 #else
                     yield return capture;
 #endif
@@ -104,11 +107,120 @@ namespace DiceCraft.Tests
             finally { app.ApplyTheme11(prior); }
         }
 
+        [Serializable] private sealed class PickerRect114
+        {
+            public string path, role, parentSpace;
+            public Vector2[] screen, local;
+            public bool raycastTarget;
+        }
+        [Serializable] private sealed class PickerGeometry114
+        {
+            public Rect paper;
+            public List<PickerRect114> ordinary, open, closed;
+        }
+        // Store real hit rectangles and neighboring image/label rectangles independently
+        // of the picker implementation. A shop card's face and its children sway together.
+        private List<PickerRect114> PickerRects114()
+        {
+            var main=W14Main;
+            var cam=TextCamera114(main.GetComponentInParent<Canvas>());
+            var rows=new List<PickerRect114>();
+            void Add(RectTransform rect,string role,bool raycast)
+            {
+                var parent=rect.parent;
+                var face=parent && parent.GetComponent<Art07ButtonMotion>() ? parent.Find("Face") : null;
+                var space=face && face!=rect ? face : parent;
+                var corners=new Vector3[4];rect.GetWorldCorners(corners);
+                rows.Add(new PickerRect114{path=ScenePath114(rect),role=role,parentSpace=ScenePath114(space),
+                    screen=corners.Select(v=>RectTransformUtility.WorldToScreenPoint(cam,v)).ToArray(),
+                    local=corners.Select(v=>(Vector2)space.InverseTransformPoint(v)).ToArray(),raycastTarget=raycast});
+            }
+            foreach(var graphic in main.GetComponentsInChildren<Graphic>(false))
+            {
+                if(graphic is TextMeshProUGUI t && !string.IsNullOrWhiteSpace(t.text))Add(t.rectTransform,"text",t.raycastTarget);
+                if(graphic is Image image && image.sprite)Add(image.rectTransform,"image",image.raycastTarget);
+            }
+            foreach(var button in main.GetComponentsInChildren<UnityEngine.UI.Button>(false))
+            {
+                Add((RectTransform)button.transform,"button",false);
+                if(button.targetGraphic)Add(button.targetGraphic.rectTransform,"hitGraphic",button.targetGraphic.raycastTarget);
+            }
+            return rows;
+        }
+
+        private sealed class PickerInkMask114
+        {
+            internal readonly HashSet<int> inside = new HashSet<int>();
+            internal readonly HashSet<int> outside = new HashSet<int>();
+            internal readonly Dictionary<int,(Color32 on,Color32 off)> fringe = new Dictionary<int,(Color32,Color32)>();
+        }
+
+        // Read the native on/off pair for a label whose ink changed. Physical pixel centers
+        // distinguish a lost stroke under the paper from a changed antialiased pixel outside it.
+        private static Dictionary<string,PickerInkMask114> PickerMasks114(ResolutionFrame114 frame, string folder,
+            Rect paper, HashSet<string> paths)
+        {
+            var result = new Dictionary<string,PickerInkMask114>();
+            Texture2D Read(string suffix)
+            {
+                var tex = new Texture2D(2,2,TextureFormat.RGBA32,false,true);
+                Assert.That(ImageConversion.LoadImage(tex,File.ReadAllBytes(Path.Combine(folder,frame.page+suffix+".png"))),Is.True);
+                Assert.That(new Vector2Int(tex.width,tex.height),Is.EqualTo(new Vector2Int(frame.width,frame.height)));
+                return tex;
+            }
+            foreach(var group in frame.textAttribution.Where(t=>paths.Contains(t.path)).GroupBy(t=>t.batch))
+            {
+                int batch=group.Key;
+                var on=Read(batch==0 ? "-on" : "-"+(batch-1)+"-restored");
+                var off=Read("-"+batch+"-off");
+                try
+                {
+                    foreach(var row in group)
+                    {
+                        var ink=new PickerInkMask114();
+                        foreach(var c in row.characters)
+                        {
+                            var area=c.inspected;
+                            if(area.width<=0 || area.height<=0)continue;
+                            var a=on.GetPixels(area.x,area.y,area.width,area.height);
+                            var b=off.GetPixels(area.x,area.y,area.width,area.height);
+                            int found=0;
+                            for(int j=0;j<a.Length;j++)
+                            {
+                                int x=area.x+j%area.width,y=area.y+j/area.width;
+                                int difference=Difference114(a[j],b[j]);
+                                if(difference==21 || difference==22)ink.fringe[y*frame.width+x]=((Color32)a[j],(Color32)b[j]);
+                                if(difference<22)continue;
+                                (paper.Contains(new Vector2(x+.5f,y+.5f))?ink.inside:ink.outside).Add(y*frame.width+x);
+                                found++;
+                            }
+                            Assert.That(found,Is.EqualTo(c.inkPixels),frame.page+" PNG/attribution mismatch "+row.path+" #"+c.textIndex);
+                        }
+                        result.Add(row.path,ink);
+                    }
+                }
+                finally { UnityEngine.Object.DestroyImmediate(on); UnityEngine.Object.DestroyImmediate(off); }
+            }
+            return result;
+        }
+
+        private static bool NearPickerEdge114(TextMeshProUGUI label, Rect paper)
+        {
+            Rect box = ScreenAabb114(label.rectTransform, TextCamera114(label.canvas));
+            float em = label.fontSize * label.canvas.rootCanvas.scaleFactor;
+            bool Near(float lo, float hi, float p) => lo - em <= p && p <= hi + em;
+            return (box.yMin - em <= paper.yMax && box.yMax + em >= paper.yMin &&
+                    (Near(box.xMin, box.xMax, paper.xMin) || Near(box.xMin, box.xMax, paper.xMax))) ||
+                   (box.xMin - em <= paper.xMax && box.xMax + em >= paper.xMin &&
+                    (Near(box.yMin, box.yMax, paper.yMin) || Near(box.yMin, box.yMax, paper.yMax)));
+        }
+
         [UnityTest]
         public IEnumerator PLAY_V114_PICK_BackgroundShelfWordsStayWholeThroughBothPickers(
             [ValueSource(nameof(MaterialThemes114))] string theme)
         {
             string prior=app.ThemeId11;
+            bool priorClean=GameApp.CleanCapture11, priorMotion=UiKit.ReducedMotion, priorSway=Art07ButtonMotion.IdleSway072;
             var failures=new List<string>();
             string evidence=Environment.GetEnvironmentVariable("V114_RES_DIR");
             if(string.IsNullOrEmpty(evidence))evidence=Path.GetFullPath(Path.Combine(Application.dataPath,"../..","artifacts/cache/v114/resolution"));
@@ -120,6 +232,9 @@ namespace DiceCraft.Tests
             {
                 foreach (bool seeded in new[]{true,false})
                 {
+                    // The golden W14 shop is a debugger-created snapshot. The actual resolution
+                    // run uses CleanCapture11 for the ordinary capacity text; keep the seeded run live.
+                    GameApp.CleanCapture11 = seeded ? priorClean : true;
                     if (seeded)
                     {
                         var first=OrdinaryShop114();
@@ -130,6 +245,9 @@ namespace DiceCraft.Tests
                     }
                     else yield return W14Load(W14ShopFixture(false));
                     app.ApplyTheme11(theme);
+                    bool nativeSwissPose=seeded && theme=="swiss" && Screen.width==1600 && Screen.height==900;
+                    UiKit.ReducedMotion = seeded ? (nativeSwissPose ? false : priorMotion) : true;
+                    Art07ButtonMotion.IdleSway072 = nativeSwissPose || priorSway;
                     yield return W11Settle();
                     string word=seeded ? "一直生效" : "2233";
                     string field=seeded ? "ShortText11" : "Name";
@@ -138,6 +256,10 @@ namespace DiceCraft.Tests
                         var title=W14Main.Find("ShopProducts/ProductsTitle14").GetComponent<TextMeshProUGUI>();
                         Assert.That(title.text,Is.EqualTo("升级与服务"));
                         var controls=new List<TextMeshProUGUI>{title};
+                        foreach(string id in new[]{"ControllerCapacity07", "OwnedControllersTitle", "OwnedItemsTitle"})
+                            controls.Add(W14Main.Find("Build14/"+id).GetComponent<TextMeshProUGUI>());
+                        Assert.That(controls[1].text,Does.Contain("栏位"));
+                        if(!seeded) Assert.That(controls[1].text,Does.StartWith("卡牌栏位 "),"ordinary W14 matrix label");
                         var offers=app.Session.State.shop.offers.Where(o=>o.category=="controller").Take(2).ToArray();
                         Assert.That(offers.Length,Is.EqualTo(2));
                         foreach(var offer in offers)
@@ -157,9 +279,53 @@ namespace DiceCraft.Tests
                     foreach (string entry in new[]{"Study","CustomUpgrade111"})
                     {
                         string key=(seeded?"seed5000":"normal-fixture")+"-"+entry;
+                        // At the positive end of its natural sway the Swiss 900p category used to
+                        // disappear behind a paper starting at x=133.333 although its last ink
+                        // center was at x=132.5. Open at that measured pose; never set its tilt.
+                        TextMeshProUGUI marginal=null;
+                        float angleBefore=0;
+                        float Angle(TextMeshProUGUI text)
+                        {
+                            var corners=new Vector3[4];text.rectTransform.GetWorldCorners(corners);
+                            var cam=TextCamera114(text.canvas);
+                            var baseline=RectTransformUtility.WorldToScreenPoint(cam,corners[3])-
+                                RectTransformUtility.WorldToScreenPoint(cam,corners[0]);
+                            return Mathf.Atan2(baseline.y,baseline.x)*Mathf.Rad2Deg;
+                        }
+                        if(nativeSwissPose && entry=="CustomUpgrade111")
+                        {
+                            marginal=W14Main.Find("ShopProducts/Product_OFFER_00006/Category13").GetComponent<TextMeshProUGUI>();
+                            Assert.That(marginal.text,Is.EqualTo("道具"));
+                            float deadline=Time.realtimeSinceStartup+2*Art07ButtonMotion.IdleSwayPeriod072+1;
+                            while((angleBefore=Angle(marginal))<.580f || angleBefore>.589f)
+                            {
+                                Assert.That(Time.realtimeSinceStartup,Is.LessThan(deadline),"natural Swiss shop tilt was "+angleBefore);
+                                yield return new WaitForEndOfFrame();
+                            }
+                        }
+                        var geometry=new PickerGeometry114 { ordinary=PickerRects114() };
+                        var ordinary = new HashSet<string>(W14Main.GetComponentsInChildren<TextMeshProUGUI>(false)
+                            .Where(t=>t.isActiveAndEnabled && !t.canvasRenderer.cull && t.canvasRenderer.GetInheritedAlpha()>.01f &&
+                                t.color.a>.01f && !string.IsNullOrWhiteSpace(t.text)).Select(t=>ScenePath114(t.transform)));
                         Click(entry);
                         yield return W11Settle();
-                        var labels=Labels();
+                        var required=Labels();
+                        if(marginal)
+                        {
+                            float opened=Angle(marginal);
+                            Assert.That(opened,Is.EqualTo(angleBefore).Within(.001f),"shop face retained at the paper-opening pose");
+                            required=required.Concat(new[]{marginal}).ToArray();
+                            File.WriteAllText(Path.Combine(folder,key+"-natural-pose.txt"),FormattableString.Invariant(
+                                $"actualBeforeDegrees={angleBefore:R}\nactualOpenDegrees={opened:R}\nauthoredSwayLimit={Art07ButtonMotion.IdleSwayDegrees072:R}\n"));
+                        }
+                        var requiredPaths=new HashSet<string>(required.Select(t=>ScenePath114(t.transform)));
+                        var sheet=FindActive<RectTransform>("PickerPaper114");
+                        var paperBox=ScreenAabb114(sheet,TextCamera114(required[0].canvas));
+                        geometry.paper=paperBox;geometry.open=PickerRects114();
+                        var labels=required.Concat(W14Main.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t=>
+                            ordinary.Contains(ScenePath114(t.transform)) && NearPickerEdge114(t,paperBox))).Distinct().ToArray();
+                        var relative=labels.Select(t=>ScenePath114(t.transform).Substring(ScenePath114(W14Main).Length+1)).ToArray();
+                        var actuallyPrinted=new Dictionary<string,int[]>();
                         var panel=FindActive<RectTransform>("Dialog");
                         var panelGroup=panel.GetComponent<CanvasGroup>() ?? panel.gameObject.AddComponent<CanvasGroup>();
                         float paperAlpha=panelGroup.alpha;
@@ -203,30 +369,86 @@ namespace DiceCraft.Tests
                             for(int i=0;i<motions.Length;i++)if(motions[i])motions[i].HoldRenderedPoseForInk=poses[i];
 #endif
                         }
+                        var drawn=shots[0].textAttribution.ToDictionary(t=>t.path);
+                        var forced=shots[1].textAttribution.ToDictionary(t=>t.path);
+                        var clearFrame=shots[2].textAttribution.ToDictionary(t=>t.path);
+                        var opacity=labels.Select((t,i)=>(path:ScenePath114(t.transform),value:alpha[i])).ToDictionary(p=>p.path,p=>p.value);
+                        bool SameInk(TextAttribution114 a,TextAttribution114 b) => a.characters.Select(c=>(c.ink,c.inkPixels))
+                            .SequenceEqual(b.characters.Select(c=>(c.ink,c.inkPixels)));
+                        var repeated=new HashSet<string>(forced.Keys.Where(p=>opacity[p]==1f &&
+                            !SameInk(drawn[p],forced[p]) && drawn[p].characters.All(c=>c.inkPixels>0) &&
+                            drawn[p].characters.Select(c=>(c.textIndex,c.inspected,c.ink)).SequenceEqual(
+                                forced[p].characters.Select(c=>(c.textIndex,c.inspected,c.ink)))));
+                        var changed=new HashSet<string>(forced.Keys.Where(path=>
+                            forced[path].characters.Any(c=>c.inkPixels>0) && forced[path].characters.Where((c,i)=>
+                                c.ink!=clearFrame[path].characters[i].ink || c.inkPixels!=clearFrame[path].characters[i].inkPixels).Any()));
+                        changed.UnionWith(repeated);
+                        var actualMasks=PickerMasks114(shots[0],folder,paperBox,repeated);
+                        var forcedMasks=PickerMasks114(shots[1],folder,paperBox,changed);
+                        var clearMasks=PickerMasks114(shots[2],folder,paperBox,changed);
+                        var edgeRows=new List<string>{"label\tleft\tbottom\tright\ttop\tclearInsideAbsentWithPaper\tprintedOutsideWithPaper"};
+                        var exterior=new List<string>{"label\tx\ty\tactualContrast\tforcedContrast\tsameHiddenRgb\tvisibleRgbDelta\toriginalAlpha"};
                         foreach(var label in labels)
                         {
                             string path=ScenePath114(label.transform);
                             var seen=shots.Select(f=>f.textAttribution.Single(t=>t.path==path)).ToArray();
                             var actual=seen[0].characters;var painted=seen[1].characters;var clear=seen[2].characters;
-                            if(seen.Any(r=>r.changedWhileRestored!=0 || r.truncated))
+                            actuallyPrinted[path]=clear.Where(c=>c.inkPixels>0).Select(c=>c.textIndex).ToArray();
+                            if(seen.Any(r=>r.changedWhileRestored!=0) || seen.Any(r=>r.truncated!=seen[2].truncated) ||
+                                (requiredPaths.Contains(path) && seen[2].truncated))
                             {
                                 failures.Add(key+" invalid measurement "+path+" "+
                                     string.Join(", ",seen.Select(r=>$"changed={r.changedWhileRestored} truncated={r.truncated}")));
                                 continue;
                             }
-                            Assert.That(clear.Count,Is.EqualTo(label.text.Count(c=>!char.IsWhiteSpace(c))),key);
-                            Assert.That(clear.All(c=>c.inkPixels>0),Is.True,key+" missing baseline ink "+path);
-                            bool cut=painted.Where((c,i)=>c.ink!=clear[i].ink).Any();
+                            if(requiredPaths.Contains(path))
+                            {
+                                Assert.That(clear.Count,Is.EqualTo(label.text.Count(c=>!char.IsWhiteSpace(c))),key);
+                                Assert.That(clear.All(c=>c.inkPixels>0),Is.True,key+" missing baseline ink "+path);
+                            }
+                            // A naturally unprinted glyph on the shop is not new clipping by the paper.
+                            // Compare each instance with its own forced-visible rendering at this pose.
+                            int insideLost=0, outsideStillPrinted=0;
+                            if(changed.Contains(path))
+                            {
+                                insideLost=clearMasks[path].inside.Count(px=>!forcedMasks[path].inside.Contains(px));
+                                outsideStillPrinted=forcedMasks[path].outside.Count;
+                                edgeRows.Add(FormattableString.Invariant($"{path}\t{paperBox.xMin:R}\t{paperBox.yMin:R}\t{paperBox.xMax:R}\t{paperBox.yMax:R}\t{insideLost}\t{outsideStillPrinted}"));
+                            }
+                            bool cut=insideLost>0 && outsideStillPrinted>0;
+                            bool exteriorOnly=false;
+                            if(repeated.Contains(path) && actualMasks[path].inside.SetEquals(forcedMasks[path].inside) &&
+                                clearMasks[path].inside.SetEquals(forcedMasks[path].inside))
+                            {
+                                var a=actualMasks[path];var b=forcedMasks[path];
+                                var diff=new HashSet<int>(a.outside);diff.SymmetricExceptWith(b.outside);
+                                exteriorOnly=diff.Count>0;
+                                foreach(var at in diff)
+                                {
+                                    if(!a.fringe.TryGetValue(at,out var p) || !b.fringe.TryGetValue(at,out var q))
+                                    { exteriorOnly=false;continue; }
+                                    int visible=Difference114(p.on,q.on);
+                                    bool sameHidden=Difference114(p.off,q.off)==0;
+                                    exteriorOnly &= sameHidden && visible==1;
+                                    exterior.Add(FormattableString.Invariant($"{path}\t{at%Screen.width}\t{at/Screen.width}\t{Difference114(p.on,p.off)}\t{Difference114(q.on,q.off)}\t{sameHidden}\t{visible}\t{opacity[path]:R}"));
+                                }
+                            }
                             if(cut && painted.Any(c=>c.inkPixels>0))
                             {
                                 if(actual.Any(c=>c.inkPixels>0))failures.Add(key+" still prints a cut word "+path+" "+label.text);
                             }
-                            else if(!actual.Select(c=>(c.ink,c.inkPixels)).SequenceEqual(painted.Select(c=>(c.ink,c.inkPixels))))
+                            else if(!SameInk(seen[0],seen[1]) && !exteriorOnly)
                                 failures.Add(key+" lost intact background ink "+path+" "+label.text);
                             if(label.name=="ProductsTitle14" && !actual.All(c=>c.inkPixels>0))failures.Add(key+" lost the five-letter heading");
+                            if(label==marginal && !actual.All(c=>c.inkPixels>0))failures.Add(key+" lost complete naturally tilted 道具");
                         }
+                        File.WriteAllLines(Path.Combine(folder,key+"-edge.tsv"),edgeRows);
+                        File.WriteAllLines(Path.Combine(folder,key+"-exterior.tsv"),exterior);
                         Click("CloseDialog");yield return W11Settle();
-                        var reopened=Labels();
+                        geometry.closed=PickerRects114();
+                        var shapeDir=Path.Combine(folder,"geometry");Directory.CreateDirectory(shapeDir);
+                        File.WriteAllText(Path.Combine(shapeDir,key+".json"),JsonUtility.ToJson(geometry));
+                        var reopened=relative.Select(path=>W14Main.Find(path).GetComponent<TextMeshProUGUI>()).ToArray();
                         var restored=new ResolutionFrame114 {page=key+"-closed",theme=theme,width=Screen.width,height=Screen.height};
 #if UNITY_EDITOR
                         var closedMotions=reopened.SelectMany(t=>t.GetComponentsInParent<Art07ButtonMotion>()).Distinct().ToArray();
@@ -245,12 +467,20 @@ namespace DiceCraft.Tests
 #endif
                         File.WriteAllText(Path.Combine(folder,restored.page+".json"),JsonUtility.ToJson(restored,true));
                         failures.AddRange(restored.issues.Select(s=>key+" close "+s));
-                        Assert.That(restored.textAttribution.All(t=>t.characters.All(c=>c.inkPixels>0)),Is.True,key+" close");
+                        foreach(var label in restored.textAttribution)
+                        {
+                            var printed=new HashSet<int>(label.characters.Where(c=>c.inkPixels>0).Select(c=>c.textIndex));
+                            Assert.That(actuallyPrinted[label.path].All(printed.Contains),Is.True,key+" missing restored ink "+label.path);
+                            if(requiredPaths.Contains(label.path)) Assert.That(label.characters.All(c=>c.inkPixels>0),Is.True,key+" close "+label.path);
+                        }
                     }
                     Assert.That(app.Session.ActionSequence,Is.EqualTo(sequence));
                 }
             }
-            finally { app.ApplyTheme11(prior); }
+            finally
+            {
+                GameApp.CleanCapture11=priorClean;app.ApplyTheme11(prior);UiKit.ReducedMotion=priorMotion;Art07ButtonMotion.IdleSway072=priorSway;
+            }
             Assert.That(failures,Is.Empty,string.Join("\n",failures));
         }
 

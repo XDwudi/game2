@@ -304,30 +304,117 @@ namespace DiceCraft
             return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
         }
 
-        // A label's enclosing font metrics can graze the paper even when the last painted
-        // stroke does not. Give a one-line word a clear edge inside its own writing area.
-        private bool ClearSideEdge(TextMeshProUGUI label, Rect paper, Rect word, Rect inLabel, Matrix4x4 toPaper)
+        // A card's left-aligned columns keep a real gap between their words and the art.
+        // Use that existing gap only when both the word and its destination stay on the
+        // same face, clear of every other painted graphic and on the same hit surface.
+        private static bool FitsCardGap(TextMeshProUGUI label, Rect before, Vector2 step)
         {
-            if (label.textInfo.lineCount != 1 || word.yMin < paper.yMin || word.yMax > paper.yMax) return false;
-            var rootCanvas = label.canvas.rootCanvas;
-            var pixel = 1f / Mathf.Max(.001f, rootCanvas.scaleFactor);
-            float shift;
-            if (word.xMin < paper.xMin && word.xMax >= paper.xMin - pixel)
-                shift = paper.xMin - pixel - word.xMax;
-            else if (word.xMax > paper.xMax && word.xMin <= paper.xMax + pixel)
-                shift = paper.xMax + pixel - word.xMin;
-            else return false;
-            float axis = toPaper.MultiplyVector(Vector3.right).x;
-            if (Mathf.Abs(axis) < .001f) return false;
-            float advance = shift / axis;
-            // Keep a local adjustment to at most a quarter em, with the full glyphs
-            // still inside the original TMP writing rectangle, including its margins.
             var rect = label.rectTransform;
-            if (Mathf.Abs(advance) > label.fontSize * .25f ||
-                inLabel.xMin + advance < rect.rect.xMin + label.margin.x ||
-                inLabel.xMax + advance > rect.rect.xMax - label.margin.z) return false;
+            var card = rect.parent;
+            if (!card || !card.GetComponent<Art07ButtonMotion>()) return false;
+            var face = card.Find("Face") as RectTransform;
+            if (face == null) return false;
+            var corners = new Vector3[4];
+            Rect Relative(RectTransform part)
+            {
+                part.GetWorldCorners(corners);
+                Vector2 min = rect.InverseTransformPoint(corners[0]), max = min;
+                for (int i = 1; i < corners.Length; i++)
+                {
+                    Vector2 point = rect.InverseTransformPoint(corners[i]);
+                    min = Vector2.Min(min, point); max = Vector2.Max(max, point);
+                }
+                return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
+            }
+            bool Contains(Rect a, Rect b) => a.xMin <= b.xMin && a.yMin <= b.yMin &&
+                a.xMax >= b.xMax && a.yMax >= b.yMax;
+            var after = before;
+            after.position += step;
+            var toFace = face.worldToLocalMatrix * rect.localToWorldMatrix;
+            bool OnFace(Rect word) =>
+                face.rect.Contains(toFace.MultiplyPoint3x4(word.min)) &&
+                face.rect.Contains(toFace.MultiplyPoint3x4(word.max)) &&
+                face.rect.Contains(toFace.MultiplyPoint3x4(new Vector2(word.xMin,word.yMax))) &&
+                face.rect.Contains(toFace.MultiplyPoint3x4(new Vector2(word.xMax,word.yMin)));
+            if (!OnFace(before) || !OnFace(after)) return false;
+            foreach (var other in card.GetComponentsInChildren<Graphic>(false))
+            {
+                if (!other.isActiveAndEnabled || other.transform == card || other.transform == face ||
+                    other.transform.IsChildOf(label.transform)) continue;
+                var occupied = Relative(other.rectTransform);
+                if (other.raycastTarget && (occupied.Overlaps(before) || occupied.Overlaps(after)) &&
+                    !(Contains(occupied,before) && Contains(occupied,after))) return false;
+                if (!occupied.Overlaps(after) || other.color.a<=0) continue;
+                if (!(other is TMP_Text neighbor)) return false;
+                if (neighbor.havePropertiesChanged || neighbor.textInfo.characterCount==0) neighbor.ForceMeshUpdate();
+                var toLabel = rect.worldToLocalMatrix * neighbor.transform.localToWorldMatrix;
+                for (int i = 0; i < neighbor.textInfo.characterCount; i++)
+                {
+                    var ch = neighbor.textInfo.characterInfo[i];
+                    if (ch.isVisible && ch.fontAsset && ch.textElement?.glyph!=null &&
+                        after.Overlaps(GlyphOnPaper(ch,toLabel))) return false;
+                }
+            }
+            return true;
+        }
+
+        // A word that grazes any side of the picker can remain readable by moving a
+        // short way in its own writing area. At a corner choose the shortest feasible exit.
+        private bool ClearPaperEdge(TextMeshProUGUI label, Rect paper, Rect word, Rect local, Matrix4x4 toPaper)
+        {
+            var rect = label.rectTransform;
+            var writable = rect.rect;
+            var margin = label.margin;
+            writable = Rect.MinMaxRect(writable.xMin + margin.x, writable.yMin + margin.w,
+                writable.xMax - margin.z, writable.yMax - margin.y);
+            float pixel = 1f / Mathf.Max(.001f, label.canvas.rootCanvas.scaleFactor);
+            if (word.xMax <= paper.xMin-pixel || word.xMin >= paper.xMax+pixel ||
+                word.yMax <= paper.yMin-pixel || word.yMin >= paper.yMax+pixel) return true;
+            float limit = label.fontSize * .25f;
+            var toLocal = toPaper.inverse;
+            Vector2 best = Vector2.zero;
+            float distance = float.PositiveInfinity;
+            Vector2 gapStep = Vector2.zero;
+            float gapDistance = float.PositiveInfinity;
+            void Consider(Vector2 step)
+            {
+                float length = step.magnitude;
+                if (length > limit || length >= distance) return;
+                // Guard the axes actually moved. A sideways move cannot worsen an
+                // existing vertical descender, and a vertical move preserves the title's width.
+                if (step.x < 0 && local.xMin + step.x < writable.xMin ||
+                    step.x > 0 && local.xMax + step.x > writable.xMax ||
+                    step.y < 0 && local.yMin + step.y < writable.yMin ||
+                    step.y > 0 && local.yMax + step.y > writable.yMax)
+                {
+                    if (length < gapDistance && FitsCardGap(label,local,step))
+                    { gapStep=step; gapDistance=length; }
+                    return;
+                }
+                best = step;
+                distance = length;
+            }
+            void ExitAlong(Vector2 edgeNormal, float amount)
+            {
+                Consider(toLocal.MultiplyVector(edgeNormal * amount));
+                // A paper-normal step on a tilted card also moves across its text
+                // row. Try sliding along each local axis through the same paper edge.
+                float x = Vector2.Dot(edgeNormal,toPaper.MultiplyVector(Vector2.right));
+                float y = Vector2.Dot(edgeNormal,toPaper.MultiplyVector(Vector2.up));
+                if (Mathf.Abs(x) > .001f) Consider(Vector2.right*(amount/x));
+                if (Mathf.Abs(y) > .001f) Consider(Vector2.up*(amount/y));
+            }
+            if (word.xMin < paper.xMin) ExitAlong(Vector2.right,paper.xMin-pixel-word.xMax);
+            if (word.xMax > paper.xMax) ExitAlong(Vector2.right,paper.xMax+pixel-word.xMin);
+            if (word.yMin < paper.yMin) ExitAlong(Vector2.up,paper.yMin-pixel-word.yMax);
+            if (word.yMax > paper.yMax) ExitAlong(Vector2.up,paper.yMax+pixel-word.yMin);
+            if (float.IsInfinity(distance))
+            {
+                if (float.IsInfinity(gapDistance)) return false;
+                best = gapStep;
+            }
             var original = rect.localPosition;
-            rect.position += rect.TransformVector(Vector3.right * advance);
+            rect.position += rect.TransformVector(best);
             shiftedLabels.Add((rect, original, rect.localPosition));
             return true;
         }
@@ -343,14 +430,19 @@ namespace DiceCraft
                 motion.HoldBackdropPose114 = true;
             }
             var paper = (RectTransform)transform;
+            float pixel = 1f / Mathf.Max(.001f, paper.GetComponentInParent<Canvas>().rootCanvas.scaleFactor);
+            // The SDF can paint the next physical sample beyond its unpadded glyph rect.
+            // Allow a clear word grazing the paper to move into the same one-pixel margin.
+            var edge = Rect.MinMaxRect(paper.rect.xMin-pixel,paper.rect.yMin-pixel,
+                paper.rect.xMax+pixel,paper.rect.yMax+pixel);
             foreach (var label in shop.GetComponentsInChildren<TextMeshProUGUI>(false))
             {
                 if (!label.isActiveAndEnabled || label.canvasRenderer.cull || string.IsNullOrWhiteSpace(label.text)) continue;
                 if (label.havePropertiesChanged || label.textInfo.characterCount == 0) label.ForceMeshUpdate();
                 var transformToPaper = paper.worldToLocalMatrix * label.transform.localToWorldMatrix;
-                bool covered = false, exposed = false, hasInk = false;
+                bool covered = false, nearPaper = false, exposed = false, hasInk = false;
                 Vector2 min = Vector2.zero, max = Vector2.zero;
-                float localMin = 0, localMax = 0;
+                Vector2 localMin = Vector2.zero, localMax = Vector2.zero;
                 for (int i = 0; i < label.textInfo.characterCount; i++)
                 {
                     var glyph = label.textInfo.characterInfo[i];
@@ -359,16 +451,22 @@ namespace DiceCraft
                     Rect local = GlyphOnPaper(glyph, Matrix4x4.identity);
                     min = hasInk ? Vector2.Min(min, ink.min) : ink.min;
                     max = hasInk ? Vector2.Max(max, ink.max) : ink.max;
-                    localMin = hasInk ? Mathf.Min(localMin, local.xMin) : local.xMin;
-                    localMax = hasInk ? Mathf.Max(localMax, local.xMax) : local.xMax;
+                    localMin = hasInk ? Vector2.Min(localMin, local.min) : local.min;
+                    localMax = hasInk ? Vector2.Max(localMax, local.max) : local.max;
                     hasInk = true;
                     covered |= paper.rect.Overlaps(ink);
+                    bool overlapsColumn = ink.xMax > paper.rect.xMin && ink.xMin < paper.rect.xMax;
+                    bool overlapsRow = ink.yMax > paper.rect.yMin && ink.yMin < paper.rect.yMax;
+                    nearPaper |= edge.Overlaps(ink) && (overlapsRow || overlapsColumn);
                     exposed |= ink.xMin < paper.rect.xMin || ink.yMin < paper.rect.yMin ||
                         ink.xMax > paper.rect.xMax || ink.yMax > paper.rect.yMax;
                 }
-                if (!covered || !exposed) continue;
+                if (!nearPaper || !exposed) continue;
                 var word = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-                if (ClearSideEdge(label, paper.rect, word, Rect.MinMaxRect(localMin, 0, localMax, 0), transformToPaper)) continue;
+                if (ClearPaperEdge(label, paper.rect, word, Rect.MinMaxRect(localMin.x, localMin.y, localMax.x, localMax.y), transformToPaper)) continue;
+                // Only an actual geometric crossing can suppress the word. A near miss
+                // with no room to reposition keeps its pixels and its original position.
+                if (!covered) continue;
                 var group = UiKit.Component<CanvasGroup>(label.gameObject);
                 suppressed.Add((group, group.alpha));
                 group.alpha = 0;
