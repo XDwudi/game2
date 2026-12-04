@@ -92,6 +92,7 @@ namespace DiceCraft
         }
 
         private readonly List<DragSlot114> dragSlots114 = new List<DragSlot114>();
+        private readonly Vector3[] dragCorners114 = new Vector3[4];
         private Vector2 grabbed114, landingFrom114;
         private RectTransform emptySlot114, consequence114;
         private string[] dropOrder114;
@@ -199,6 +200,29 @@ namespace DiceCraft
                 break;
             }
             SetControllerVacancy114(target);
+            if (consequence114 != null && consequence114.gameObject.activeSelf) PositionDragConsequence114();
+        }
+
+        private void PositionDragConsequence114()
+        {
+            // The lifted card rotates and scales. The paper remains upright on the safe design surface.
+            dragGhost.GetWorldCorners(dragCorners114);
+            Vector2 low = overlay.InverseTransformPoint(dragCorners114[0]);
+            float top = low.y;
+            for (int i = 1; i < dragCorners114.Length; i++)
+            {
+                Vector2 p = overlay.InverseTransformPoint(dragCorners114[i]);
+                low = Vector2.Min(low, p);
+                top = Mathf.Max(top, p.y);
+            }
+            const float gap = 5;
+            Rect safe = overlay.rect;
+            Vector2 size = consequence114.rect.size;
+            float x = Mathf.Clamp(low.x, safe.xMin + gap, safe.xMax - gap - size.x);
+            float below = low.y - gap;
+            float y = below - size.y >= safe.yMin + gap ? below : top + gap + size.y;
+            y = Mathf.Clamp(y, safe.yMin + gap + size.y, safe.yMax - gap);
+            consequence114.anchoredPosition = new Vector2(x - safe.xMin, y - safe.yMax);
         }
 
         private void SetControllerVacancy114(int target)
@@ -252,7 +276,7 @@ namespace DiceCraft
                     changes.Add(NameOf("C41") + " → " + (mimic.abilityId == null ? "无" : NameOf(mimic.abilityId)));
             }
             if (changes.Count == 0) return;
-            consequence114 = UiKit.PaperFrame(dragGhost, "DragConsequence114", 0, dragGhost.rect.height + 5, 320, 34 * changes.Count + 12, UiKit.Paper);
+            consequence114 = UiKit.PaperFrame(overlay, "DragConsequence114", 0, 0, 320, 34 * changes.Count + 12, UiKit.Paper);
             UiKit.Text(consequence114, "Change", string.Join("\n", changes), 8, 4, 304, 34 * changes.Count, 20, LabelOn11(consequence114, UiKit.Ink));
         }
 

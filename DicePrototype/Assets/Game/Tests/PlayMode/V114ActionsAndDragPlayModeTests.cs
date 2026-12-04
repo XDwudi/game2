@@ -242,14 +242,31 @@ namespace DiceCraft.Tests
             var from = FindActive<RectTransform>("Controller_" + cards[0].instanceId);
             var to = FindActive<RectTransform>("Controller_" + cards[1].instanceId);
             long seq = app.Session.ActionSequence;
-            StartCardGesture114(from, to, true);
+            var pointer = StartCardGesture114(from, to, true);
             var order = new [] { cards[1], cards[0], cards[2], cards[3] };
             int oldCapacity = app.Session.EffectiveCapacity;
             int newCapacity = app.Session.CapacityForOrder(order.Select(c => c.instanceId).ToArray());
             Assert.That(oldCapacity, Is.Not.EqualTo(newCapacity));
             var copied = ControllerRules.ResolveSources(order).Single(s => s.emitterId == cards[0].instanceId);
-            var message = FindActive<RectTransform>("DragConsequence114").GetComponentInChildren<TMPro.TextMeshProUGUI>().text;
+            var paper = FindActive<RectTransform>("DragConsequence114");
+            var label = paper.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+            var message = label.text;
             Assert.That(message, Does.Contain(oldCapacity + " → " + newCapacity).And.Contain(app.Config.Controller(copied.abilityId).displayName));
+            foreach (var next in new[] { cards[2], cards[1] })
+            {
+                var slot = FindActive<RectTransform>("Controller_" + next.instanceId);
+                pointer.position = RectTransformUtility.WorldToScreenPoint(null, slot.TransformPoint(
+                    new Vector2(slot.rect.xMax - 5, slot.rect.center.y)));
+                ExecuteEvents.Execute(from.gameObject, pointer, ExecuteEvents.dragHandler);
+                Assert.That(FindActive<RectTransform>("DragConsequence114"), Is.SameAs(paper));
+                Assert.That(paper.GetComponentInChildren<TMPro.TextMeshProUGUI>(), Is.SameAs(label));
+            }
+            app.CancelControllerDrag();
+            Assert.That(paper.gameObject.activeSelf, Is.False);
+            StartCardGesture114(to, from, false);
+            Assert.That(FindActive<RectTransform>("DragConsequence114"), Is.SameAs(paper));
+            Assert.That(app.canvas.GetComponentsInChildren<RectTransform>(true).Count(r => r.name == "DragConsequence114"),
+                Is.EqualTo(1), "One paper serves multiple vacancies and different dragged cards.");
             app.CancelControllerDrag();
             from = FindActive<RectTransform>("Controller_" + cards[2].instanceId);
             to = FindActive<RectTransform>("Controller_" + cards[3].instanceId);
@@ -257,6 +274,128 @@ namespace DiceCraft.Tests
             Assert.That(HasActive("DragConsequence114"), Is.False);
             Assert.That(app.Session.ActionSequence, Is.EqualTo(seq));
             app.CancelControllerDrag();
+        }
+
+        [UnityTest]
+        public IEnumerator PLAY_V114_DRAG04_ChangedOrderHintPrintsInsideTheSafeArea([ValueSource(nameof(MaterialThemes114))] string theme)
+        {
+            var state = ShopBoundaryFixture();
+            Equip09(state, "C21", "C41", "C02", "C09");
+            yield return LoadBoundaryFixture(state);
+            ResumeBoundaryFixture();
+            string prior = app.ThemeId11;
+            string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../..", "artifacts/cache/v114/drag-geometry",
+                ReviewHead114(), Screen.width+"x"+Screen.height, theme, System.DateTime.UtcNow.ToString("yyyyMMddTHHmmssfffZ")));
+            Directory.CreateDirectory(folder);
+            TestContext.Out.WriteLine("Drag hint original frames: "+folder);
+            var issues = new System.Collections.Generic.List<string>();
+            try
+            {
+                app.ApplyTheme11(theme);
+                yield return W11Settle();
+                Assert.That(app.ThemeId11, Is.EqualTo(theme));
+                yield return InspectDragHint114("Controller_", 1, 0, "bottom-left", folder, issues);
+                app.ShowControllerOrder();
+                yield return W11Settle();
+                yield return InspectDragHint114("OrderCard", 0, 2, "upper-right", folder, issues);
+                yield return W11Settle();
+                yield return InspectDragHint114("OrderCard", 0, 1, "unchanged", folder, issues);
+            }
+            finally
+            {
+                if (app.IsControllerDragging) app.CancelControllerDrag();
+                app.ApplyTheme11(prior);
+            }
+            Assert.That(issues, Is.Empty, string.Join("\n", issues));
+        }
+
+        private IEnumerator InspectDragHint114(string prefix, int from, int to, string stage, string folder,
+            System.Collections.Generic.List<string> issues)
+        {
+            var original = app.Session.State.controllers.ToList();
+            var proposed = original.ToList();
+            var moving = proposed[from];
+            proposed.RemoveAt(from);
+            proposed.Insert(to, moving);
+            var expected = proposed.Select(c=>c.instanceId).ToArray();
+            long sequence = app.Session.ActionSequence;
+            var source = FindActive<RectTransform>(prefix+moving.instanceId);
+            var target = FindActive<RectTransform>(prefix+original[to].instanceId);
+            bool left = stage == "bottom-left", changed = stage != "unchanged";
+            if (left) Assert.That(source.IsChildOf(FindActive<RectTransform>("Build14")), Is.True);
+            Vector2 grab = new Vector2(left ? source.rect.xMax-15 : source.rect.xMin+15, source.rect.yMax-14);
+            Vector2 ScreenPoint(RectTransform t, Vector2 local) => RectTransformUtility.WorldToScreenPoint(null,t.TransformPoint(local));
+            Vector2 press = ScreenPoint(source, grab);
+            Assert.That(Art071RaycastTarget(press), Is.EqualTo(source.gameObject), stage+" physical press");
+            float dx = to > from ? target.rect.xMax-8 : target.rect.xMin+8;
+            Vector2 finalPoint = ScreenPoint(target, new Vector2(dx, left ? target.rect.yMin+9 : target.rect.center.y));
+            Vector2 firstPoint = ScreenPoint(target, new Vector2(Mathf.Lerp(target.rect.center.x,dx,.35f), target.rect.center.y));
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                button=PointerEventData.InputButton.Left, pressPosition=press, position=firstPoint
+            };
+            ExecuteEvents.Execute(source.gameObject,pointer,ExecuteEvents.beginDragHandler);
+            ExecuteEvents.Execute(source.gameObject,pointer,ExecuteEvents.dragHandler);
+            Assert.That(app.IsControllerDragging,Is.True,stage);
+            Assert.That(HasActive("DragConsequence114"),Is.EqualTo(changed),stage+" first position");
+            if (Vector2.Distance(ScreenPoint(source,grab),pointer.position)/app.canvas.scaleFactor > 2)
+                issues.Add(stage+" pressed point moved at first position");
+            pointer.position=finalPoint; // Move within the same live insertion region without rebuilding the fixture.
+            ExecuteEvents.Execute(source.gameObject,pointer,ExecuteEvents.dragHandler);
+            yield return new WaitForSecondsRealtime(.16f);
+            float grabError = Vector2.Distance(ScreenPoint(source,grab),pointer.position)/app.canvas.scaleFactor;
+            if (grabError > 2) issues.Add(stage+" pressed point moved "+grabError+" design units");
+            Assert.That(app.Session.ActionSequence,Is.EqualTo(sequence),stage+" preview issued a command");
+            int capacity = app.Session.CapacityForOrder(expected);
+            string Mimic(System.Collections.Generic.List<ControllerInstance> order) =>
+                ControllerRules.ResolveSources(order).Single(s=>s.emitterDefinitionId=="C41").abilityId;
+            if (changed)
+            {
+                Assert.That(capacity,Is.Not.EqualTo(app.Session.EffectiveCapacity));
+                Assert.That(Mimic(proposed),Is.Not.EqualTo(Mimic(original)));
+                string expectedText = "提交栏 "+app.Session.EffectiveCapacity+" → "+capacity+" 格\n"+
+                    app.Config.Controller("C41").displayName+" → "+app.Config.Controller(Mimic(proposed)).displayName;
+                var hint=FindActive<RectTransform>("DragConsequence114");
+                var label=hint.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+                Assert.That(label.text,Is.EqualTo(expectedText),stage+" session consequences");
+                Rect safe=Intersection114(Screen.safeArea,new Rect(0,0,Screen.width,Screen.height));
+                Rect paper=ScreenAabb114(hint,null), card=ScreenAabb114(source,null);
+                var ink=new ResolutionFrame114 {page=stage,theme=app.ThemeId11,width=Screen.width,height=Screen.height,
+                    scale=app.canvas.scaleFactor,safe=safe};
+                yield return IsolateText114(new[]{label},app.canvas.transform,ink,folder);
+                File.WriteAllText(Path.Combine(folder,stage+"-ink.json"),JsonUtility.ToJson(ink,true));
+                File.WriteAllText(Path.Combine(folder,stage+"-placement.txt"),
+                    "screen bottom-left origin (physical pixels)\nsafe="+safe.ToString("F3")+"\ncard="+card.ToString("F3")+
+                    "\npaper="+paper.ToString("F3")+"\npress="+press.ToString("F3")+"\nfirst="+firstPoint.ToString("F3")+
+                    "\nfinal="+finalPoint.ToString("F3")+"\ngrab error (design units)="+grabError+"\n"+expectedText);
+                if (paper.xMin < safe.xMin-.01f || paper.xMax > safe.xMax+.01f ||
+                    paper.yMin < safe.yMin-.01f || paper.yMax > safe.yMax+.01f)
+                    issues.Add(stage+" paper "+paper+" leaves safe area "+safe);
+                if (left ? paper.center.y <= card.yMax : paper.center.y >= card.yMin)
+                    issues.Add(stage+" expected the hint "+(left?"above the bottom card":"below the upper card")+"; "+paper+" / "+card);
+                var attributed=ink.textAttribution.Single();
+                var printed=attributed.characters;
+                if (attributed.truncated || attributed.changedWhileRestored!=0 ||
+                    !printed.Select(c=>c.unicode).SequenceEqual(expectedText.Where(c=>!char.IsWhiteSpace(c)).Select(c=>(int)c)) ||
+                    printed.Any(c=>c.inkPixels<=0 || c.inspected!=c.emitted || c.ink.xMin<safe.xMin || c.ink.xMax>safe.xMax ||
+                                     c.ink.yMin<safe.yMin || c.ink.yMax>safe.yMax))
+                    issues.Add(stage+" missing, clipped or unstable hint ink; "+attributed.visibility);
+                if (ink.glyphs.Count!=1 || ink.glyphs[0].lineInkHeights.Count!=2)
+                    issues.Add(stage+" both consequence lines must print in full");
+                issues.AddRange(ink.issues.Select(issue=>stage+" "+issue));
+            }
+            else
+            {
+                Assert.That(capacity,Is.EqualTo(app.Session.EffectiveCapacity));
+                Assert.That(Mimic(proposed),Is.EqualTo(Mimic(original)));
+                Assert.That(HasActive("DragConsequence114"),Is.False,stage);
+            }
+            ExecuteEvents.Execute(source.gameObject,pointer,ExecuteEvents.endDragHandler);
+            yield return new WaitForSecondsRealtime(.16f);
+            Assert.That(app.IsControllerDragging,Is.False,stage);
+            Assert.That(HasActive("DragConsequence114"),Is.False,stage+" after release");
+            CollectionAssert.AreEqual(expected,app.Session.State.controllers.Select(c=>c.instanceId),stage);
+            Assert.That(app.Session.ActionSequence,Is.EqualTo(sequence+1),stage+" one commit");
         }
 
         [UnityTest]
