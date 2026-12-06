@@ -43,7 +43,7 @@ namespace DiceCraft
         /// <summary>The label and the five option cards, laid out across the dialog from (x, y).</summary>
         private void DrawDifficultyRow115(RectTransform dialog, float x, float y)
         {
-            var old = dialog.Find("DifficultyRow115"); if (old != null) { old.name = "DifficultyRow115-Retired"; old.gameObject.SetActive(false); UnityEngine.Object.Destroy(old.gameObject); }
+            // UiKit pools elements by name under their parent: a redraw rents the same row and its cards again.
             float width = Config.difficulties.Length * DifficultyCardW115 + (Config.difficulties.Length - 1) * DifficultyGap115;
             var row = UiKit.Rect(dialog, "DifficultyRow115", x, y, width, 40 + DifficultyCardH115);
             var label = UiKit.Text(row, "DifficultyLabel", "难度", 0, 0, 400, 36, 20, UiKit.Ink, TextAlignmentOptions.MidlineLeft); label.fontStyle = FontStyles.Bold;

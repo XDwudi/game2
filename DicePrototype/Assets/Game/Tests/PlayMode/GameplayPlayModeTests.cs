@@ -59,6 +59,10 @@ namespace DiceCraft.Tests
                 PlayerPrefs.DeleteKey(key);
             }
 
+            // v1.1.5: the remembered difficulty of the new-run dialog is isolated like the key bindings.
+            bindingPreferences[GameApp.DifficultyPref115]=PlayerPrefs.HasKey(GameApp.DifficultyPref115)?PlayerPrefs.GetString(GameApp.DifficultyPref115):null;
+            PlayerPrefs.DeleteKey(GameApp.DifficultyPref115);
+
             PlayerPrefs.SetInt("art07.guideSeen",1);
             originalVolume = PlayerPrefs.HasKey("volume") ? (float?)PlayerPrefs.GetFloat("volume") : null;
             PlayerPrefs.SetFloat("volume", 0);

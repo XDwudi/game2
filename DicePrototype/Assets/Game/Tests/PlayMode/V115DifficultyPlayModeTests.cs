@@ -1,0 +1,118 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using DiceCraft.Core;
+using NUnit.Framework;
+using TMPro;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace DiceCraft.Tests
+{
+    // V1.1.5 (docs/specs/v115/UPDATE_PLAN.md 5.5; acceptance V115-D02, V115-D05): the difficulty choice of the new-run dialog.
+    public sealed partial class GameplayPlayModeTests
+    {
+        private static readonly string[] Tiers115 = { "D1", "D2", "D3", "D4", "D5" };
+
+        /// <summary>Writes the formal record file the dialog reads and drops the cached store so the next read sees it.</summary>
+        private void WriteDifficultyRecord115(int cleared)
+        {
+            File.WriteAllText(app.FormalRecordLocation111, "{\"schema\":1,\"historicalHighestHandScore\":\"0\",\"highestDifficultyCleared\":" + cleared + "}\n");
+            typeof(GameApp).GetField("formalRecords111", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(app, null);
+        }
+        private RectTransform DifficultyCard115(string id)
+        {
+            var matches = app.canvas.GetComponentsInChildren<RectTransform>(false).Where(r => r.name == "Difficulty_" + id && r.gameObject.activeInHierarchy).ToArray();
+            Assert.That(matches.Length, Is.EqualTo(1), "Expected one active difficulty card " + id);
+            return matches[0];
+        }
+        private static string CardText115(RectTransform card, string child) => card.Find(child).GetComponent<TextMeshProUGUI>().text;
+        private Rect ScreenRect115(RectTransform r)
+        {
+            var corners = new Vector3[4]; r.GetWorldCorners(corners);
+            Camera cam = app.canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : app.canvas.worldCamera;
+            Vector2 a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]), b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+        private static bool Inside115(Rect inner, Rect outer, float slack = 1f)
+            => inner.xMin >= outer.xMin - slack && inner.yMin >= outer.yMin - slack && inner.xMax <= outer.xMax + slack && inner.yMax <= outer.yMax + slack;
+
+        [UnityTest] public IEnumerator PLAY_V115_D02_ANewPlayerCanOnlyStartTheFirstTier()
+        {
+            Click("NewRun"); yield return null;
+            var first = Button("Difficulty_D1"); Assert.That(first.interactable, Is.True);
+            Assert.That(CardText115(DifficultyCard115("D1"), "DifficultyState"), Is.EqualTo("✓ 已选择"));
+            foreach (string id in Tiers115.Skip(1))
+            {
+                var card = DifficultyCard115(id);
+                Assert.That(card.GetComponent<Button>(), Is.Null, id + " is locked: no button");
+                Assert.That(card.GetComponentsInChildren<Graphic>(true).Any(g => g.raycastTarget), Is.False, id + " takes no click");
+                string previous = app.Config.difficulties[Array.IndexOf(Tiers115, id) - 1].displayName;
+                Assert.That(CardText115(card, "DifficultyState"), Is.EqualTo("通关" + previous + "后解锁"), id);
+            }
+            Click("StartNew"); yield return null;
+            Assert.That(app.Session.State.difficultyId, Is.EqualTo("D1"));
+            Assert.That(app.Session.State.stage.target, Is.EqualTo(app.Config.StageNormalTarget("D1", 0)));
+        }
+
+        [UnityTest] public IEnumerator PLAY_V115_D02_AClearedTierOpensTheNextAndTheChoiceIsRemembered()
+        {
+            WriteDifficultyRecord115(1);
+            Assert.That(app.DifficultyUnlocked115("D2"), Is.True); Assert.That(app.DifficultyUnlocked115("D3"), Is.False);
+            Click("NewRun"); yield return null;
+            Assert.That(CardText115(DifficultyCard115("D1"), "DifficultyState"), Is.EqualTo("✓ 已选择"), "a new player's remembered tier is the first");
+            Click("Difficulty_D2"); yield return null;
+            Assert.That(CardText115(DifficultyCard115("D2"), "DifficultyState"), Is.EqualTo("✓ 已选择"));
+            Assert.That(CardText115(DifficultyCard115("D1"), "DifficultyState"), Is.EqualTo("已通关"));
+            Assert.That(DifficultyCard115("D3").GetComponent<Button>(), Is.Null, "D3 stays locked");
+            Click("StartNew"); yield return null;
+            Assert.That(app.Session.State.difficultyId, Is.EqualTo("D2"));
+            Assert.That(app.Session.State.stage.target, Is.EqualTo(app.Config.StageNormalTarget("D2", 0)));
+            Assert.That(PlayerPrefs.GetString(GameApp.DifficultyPref115), Is.EqualTo("D2"));
+            Assert.That(app.DefaultNewRunDifficulty115, Is.EqualTo("D2"), "the next dialog preselects the remembered tier");
+            WriteDifficultyRecord115(0);
+            Assert.That(app.DefaultNewRunDifficulty115, Is.EqualTo("D1"), "a remembered tier that is locked again falls back to the first");
+        }
+
+        [UnityTest] public IEnumerator PLAY_V115_D05_TheDifficultyRowFitsTheDialogAndEveryTextStaysInItsCard()
+        {
+            WriteDifficultyRecord115(2);
+            Click("NewRun"); yield return null; yield return new WaitForEndOfFrame();
+            Canvas.ForceUpdateCanvases();
+            var dialog = app.canvas.GetComponentsInChildren<RectTransform>(false).Single(r => r.name == "Dialog" && r.Find("DifficultyRow115") != null);
+            Rect dialogRect = ScreenRect115(dialog), start = ScreenRect115(Button("StartNew").GetComponent<RectTransform>());
+            Assert.That(Inside115(dialogRect, new Rect(0, 0, Screen.width, Screen.height)), Is.True, "the dialog fits the screen: " + dialogRect);
+            var rects = Tiers115.Select(id => ScreenRect115(DifficultyCard115(id))).ToArray();
+            for (int i = 0; i < rects.Length; i++)
+            {
+                Assert.That(Inside115(rects[i], dialogRect), Is.True, Tiers115[i] + " inside the dialog");
+                Assert.That(rects[i].Overlaps(start), Is.False, Tiers115[i] + " clear of the start button");
+                for (int j = i + 1; j < rects.Length; j++) Assert.That(rects[i].Overlaps(rects[j]), Is.False, Tiers115[i] + " / " + Tiers115[j]);
+                var card = DifficultyCard115(Tiers115[i]);
+                foreach (var text in card.GetComponentsInChildren<TextMeshProUGUI>(false))
+                {
+                    text.ForceMeshUpdate();
+                    Assert.That(text.isTextOverflowing, Is.False, Tiers115[i] + "/" + text.name + " overflows: " + text.text);
+                    Assert.That(text.textInfo.characterCount, Is.GreaterThan(0), Tiers115[i] + "/" + text.name + " draws nothing");
+                    var bounds = text.textBounds; var box = text.rectTransform.rect;
+                    Assert.That(bounds.min.x >= box.xMin - 1 && bounds.max.x <= box.xMax + 1 && bounds.min.y >= box.yMin - 1 && bounds.max.y <= box.yMax + 1, Is.True,
+                        Tiers115[i] + "/" + text.name + " ink leaves its box: " + text.text);
+                    Assert.That(Inside115(ScreenRect115(text.rectTransform), rects[i]), Is.True, Tiers115[i] + "/" + text.name + " box leaves the card");
+                }
+            }
+            // One emphasised button on screen: the start button.
+            Assert.That(Button("StartNew").interactable, Is.True);
+            string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "artifacts", "cache", "v115", "screens"));
+            Directory.CreateDirectory(folder);
+            // The dialog fades in over about 0.2 s; capture the settled frame.
+            float settle = Time.realtimeSinceStartup + 0.8f; while (Time.realtimeSinceStartup < settle) yield return null;
+            yield return new WaitForEndOfFrame();
+            var shot = ScreenCapture.CaptureScreenshotAsTexture();
+            try { File.WriteAllBytes(Path.Combine(folder, "newrun-" + Screen.width + "x" + Screen.height + "-" + (ThemeRegistry.Current?.Id ?? "default") + ".png"), shot.EncodeToPNG()); }
+            finally { UnityEngine.Object.Destroy(shot); }
+        }
+    }
+}
