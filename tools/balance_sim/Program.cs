@@ -22,6 +22,9 @@ using DiceCraft.Core;
 public static class Program
 {
     static GameConfig cfg; static Params P; static ParallelOptions Par; static string ConfigSha = "";
+    /// <summary>p1.1.5 --difficulty (default D1): the tier runs start with and analysis modes read targets from.</summary>
+    static string Difficulty = GameConfig.DefaultDifficultyId;
+    static string Target(int stageIndex) => cfg.StageNormalTarget(Difficulty, stageIndex);
     static string Arg(string[] a, string name, string def) { int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : def; }
 
     sealed class Tee : TextWriter
@@ -50,7 +53,14 @@ public static class Program
             ConfigSha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
             int threads = int.Parse(Arg(args, "--threads", "0"));
             Par = new ParallelOptions { MaxDegreeOfParallelism = threads > 0 ? threads : Math.Min(8, Math.Max(1, Environment.ProcessorCount - 2)) };
-            Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
+            // p1.1.5 (RULES_DELTA 8): the difficulty every run (run, trace) starts with and whose targets the analysis modes read.
+            Difficulty = Arg(args, "--difficulty", GameConfig.DefaultDifficultyId);
+            if (!cfg.difficulties.Any(d => d.id == Difficulty)) { Console.WriteLine("--difficulty: unknown tier " + Difficulty + " (known: " + string.Join(", ", cfg.difficulties.Select(d => d.id)) + ")"); return 2; }
+            Runner.Difficulty = Difficulty;
+            // --grant: every id must exist (an item I.. or a card C..), so a typo cannot silently start runs without it.
+            foreach (string gid in (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+                if (!(gid.StartsWith("I", StringComparison.Ordinal) ? cfg.consumables.Any(x => x.id == gid) : cfg.controllers.Any(x => x.id == gid))) { Console.WriteLine("--grant: unknown item or card " + gid); return 2; }
+            Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + " difficulty=" + Difficulty + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
             switch (mode)
             {
                 case "verify": return Verify(int.Parse(Arg(args, "--n", "200000")), Arg(args, "--out", null));
@@ -69,7 +79,7 @@ public static class Program
     public static RunState Fresh(uint seed = 1)
     {
         var session = new GameSession(cfg, new MemorySaveStore());
-        var r = session.Execute(new SessionCommand { kind = CommandKind.NewRun, commandId = "new", seed = seed });
+        var r = session.Execute(new SessionCommand { kind = CommandKind.NewRun, commandId = "new", seed = seed, difficultyId = Difficulty });
         if (!r.accepted) throw new Exception(r.error);
         return session.State;
     }
@@ -83,7 +93,7 @@ public static class Program
     }
     static readonly JsonSerializerOptions Pretty = new JsonSerializerOptions { IncludeFields = true, WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, Converters = { new FiniteDouble() } };
     static int Num(string controllerId) => int.Parse(controllerId.Substring(1));
-    static string Generation(int a) => a < 54 ? "p0.6" : a < 104 ? "p0.9" : a < 154 ? "p1.0" : "p1.1.1";
+    static string Generation(int a) => a < 54 ? "p0.6" : a < 104 ? "p0.9" : a < 154 ? "p1.0" : a < 159 ? "p1.1.1" : "p1.1.5";
 
     // ------------------------------------------------------------------ verify
     /// <summary>Enumerate all independent C53 draws, retaining repeated entries in the configured distribution.
@@ -135,6 +145,27 @@ public static class Program
     /// (4) the triggered ability set and ordered source instance IDs are the same. p1.0.0 cases also draw a boss modifier, disabled controllers,
     /// temporary dice, face weights and the eight new snapshot fields. Coverage is printed per controller, per boss
     /// modifier and per scoring effect; a scoring controller or effect that never took effect fails the run.</summary>
+    /// <summary>p1.1.5 (docs/specs/v115/RULES_DELTA.md 4, 5): the 50 changed cards, C43 (scatter levels) and the three new
+    /// cards. Half of the verify cases get one to three of them on top of the drawn row, anywhere (also right of a mimic,
+    /// which then copies it); half of the rows holding C29 get one or two more copies (two and three sources).</summary>
+    static readonly string[] V115Cards = { "C03", "C06", "C08", "C11", "C14", "C18", "C20", "C24", "C28", "C29", "C34", "C35", "C36", "C37", "C40", "C43", "C60", "C65", "C66", "C67", "C68",
+        "C74", "C75", "C77", "C80", "C81", "C82", "C83", "C84", "C85", "C86", "C92", "C102", "C103", "C104", "C105", "C106", "C109", "C135", "C137", "C139", "C142", "C144", "C147", "C148",
+        "C149", "C150", "C152", "C153", "C156", "C158", "C159", "C160", "C161" };
+    /// <summary>p1.1.5 verify shape 14: pips steered to pairs that add up to 7. Even `start`: a, 7-a, b, 7-b, ...; odd
+    /// `start`: a, a, 7-a, b, b, 7-b, ... (one die of the doubled pip is left without a partner).</summary>
+    static int SumPairWant(int rank, int start)
+    {
+        if ((start & 1) == 0) { int a = (start / 2 + rank / 2) % 3 + 1; return rank % 2 == 0 ? a : 7 - a; }
+        int b = (start / 2 + rank / 3) % 3 + 1; return rank % 3 == 2 ? 7 - b : b;
+    }
+    /// <summary>p1.1.5 verify shape 15: groups of equal pips of these sizes, one pip per group (exact counts for C84 / C85,
+    /// pair kinds for C11 / C28 / C86, a full house for C82, a four without a pair).</summary>
+    static readonly int[][] GroupShapes = { new[] { 4, 2 }, new[] { 3, 2 }, new[] { 3, 3 }, new[] { 2, 2, 2 }, new[] { 4, 1 }, new[] { 2, 1, 1 }, new[] { 3, 1, 1 }, new[] { 2, 2, 2, 2 }, new[] { 4 }, new[] { 3, 2, 2 } };
+    static int GroupWant(int rank, int[] sizes, int start)
+    {
+        for (int g = 0, at = 0; g < sizes.Length; at += sizes[g], g++) if (rank < at + sizes[g]) return (start + g - 1) % 6 + 1;
+        return 0;
+    }
     static int Verify(int n, string outPath)
     {
         var baseState = Fresh(); var rnd = new Random(12345); int bad = 0; double maxRel = 0;
@@ -175,6 +206,9 @@ public static class Program
                 int target = pick.IndexOf(duplicate);
                 for (int k = 0; k < mimics; k++) pick.Insert(target, "C41");
             }
+            // p1.1.5: the changed and new cards (V115Cards), and stacked C29 sources.
+            if (rnd.Next(2) == 0) for (int k = rnd.Next(1, 4); k > 0 && pick.Count < cfg.maxControllerInstances; k--) pick.Insert(rnd.Next(pick.Count + 1), V115Cards[rnd.Next(V115Cards.Length)]);
+            if (pick.Contains("C29") && rnd.Next(2) == 0) for (int k = rnd.Next(1, 3); k > 0 && pick.Count < cfg.maxControllerInstances; k--) pick.Insert(rnd.Next(pick.Count + 1), "C29");
             var multiplicities = pick.GroupBy(id => id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
             bool hasDuplicate = multiplicities.Values.Any(count => count >= 2);
             if (hasDuplicate) duplicateBuilds++;
@@ -189,9 +223,10 @@ public static class Program
                 {
                     // p1.1.1: grown part 0..1200 in the unit of the card (odd values exercise the halving floor) and a
                     // catch-up of 0..7 cycle steps, one case in four any value up to 400.
+                    // p1.1.5: the three new kinds never get a shop catch-up (RULES_DELTA 6.1), so theirs stays 0.
                     int a = Num(id), stepUnit = P.gKind[a] == 1 ? P.catchAdd : P.gKind[a] == 2 ? P.catchBase : P.catchMul;
                     c.state.growth = rnd.Next(4) == 0 ? 0 : rnd.Next(3) == 0 ? rnd.Next(0, 1201) : rnd.Next(0, 201);
-                    c.state.growthCatchup = rnd.Next(3) == 0 ? 0 : rnd.Next(4) == 0 ? rnd.Next(0, 401) : stepUnit * rnd.Next(0, 8);
+                    if (!ControllerRules.IsUncaughtGrowth(id)) c.state.growthCatchup = rnd.Next(3) == 0 ? 0 : rnd.Next(4) == 0 ? rnd.Next(0, 401) : stepUnit * rnd.Next(0, 8);
                 }
                 if (id == "C141") c.state.growth = rnd.Next(0, cfg.Controller("C141").parameters.expireGrowth);   // stages survived: 0..3
                 if (id == "C137") c.state.starPip = rnd.Next(7);   // 0 = no star pip drawn yet (never triggers)
@@ -201,12 +236,22 @@ public static class Program
             // The shape the face-up sides are steered towards (see below). For a run (7) most dice keep all six pips,
             // otherwise five dice showing five consecutive pips would be too rare to cover the straight cards.
             // p1.1.1: shape 12 steers towards four 4s followed by two 1s (C155 and its stronger tier).
-            int shape = rnd.Next(13);
-            int m = (shape == 7 || shape == 12) && rnd.Next(4) != 0 ? rnd.Next(5, 11) : rnd.Next(1, 11);
+            // p1.1.5: three more shapes, 13 = a run of runLen (2..6) consecutive pips (C29 stacking, C159, C83, C142), 14 =
+            // pairs that add up to 7 (C80), 15 = groups of equal pips of the sizes in GroupShapes (C84 / C85 exact counts,
+            // pair kinds, full house, a four without a pair). Half of the rows that hold one of those cards are steered so.
+            int shape = rnd.Next(16);
+            if (rnd.Next(2) == 0)
+            {
+                if (pick.Contains("C29") || pick.Contains("C159") || pick.Contains("C83") || pick.Contains("C142")) shape = 13;
+                else if (pick.Contains("C80")) shape = 14;
+                else if (pick.Contains("C84") || pick.Contains("C85") || pick.Contains("C86") || pick.Contains("C11") || pick.Contains("C28") || pick.Contains("C82")) shape = 15;
+            }
+            int runLen = rnd.Next(2, 7), runBase = rnd.Next(1, 8 - runLen); int[] groups = GroupShapes[rnd.Next(GroupShapes.Length)]; int groupDice = groups.Sum();
+            int m = (shape == 7 || shape == 12) && rnd.Next(4) != 0 ? rnd.Next(5, 11) : shape >= 13 && rnd.Next(4) != 0 ? rnd.Next(shape == 13 ? runLen : shape == 15 ? groupDice : 2, 11) : rnd.Next(1, 11);
             for (int d = 0; d < m; d++)
             {
                 var die = DiceFactory.CreateStandard(cfg, d + 1);
-                bool low = rnd.Next(4) == 0, monoPip = rnd.Next(6) == 0, monoColor = rnd.Next(5) == 0, weighted = rnd.Next(4) == 0, full = (shape == 7 || shape == 12) && rnd.Next(5) != 0; int onePip = rnd.Next(1, 7); string oneColor = rnd.Next(2) == 0 ? "red" : "blue";
+                bool low = rnd.Next(4) == 0, monoPip = rnd.Next(6) == 0, monoColor = rnd.Next(5) == 0, weighted = rnd.Next(4) == 0, full = (shape == 7 || shape == 12 || shape >= 13) && rnd.Next(5) != 0; int onePip = rnd.Next(1, 7); string oneColor = rnd.Next(2) == 0 ? "red" : "blue";
                 foreach (var f in die.faces)
                 {
                     if (!full) f.permanentPip = monoPip ? onePip : low ? rnd.Next(1, 3) : rnd.Next(1, 7);
@@ -235,12 +280,16 @@ public static class Program
             var b = Build.From(st, P, false, ctx: ctx); b.redWave = rnd.Next(12) == 0; b.blueWave = !b.redWave && rnd.Next(12) == 0; b.itemMult = rnd.Next(10) == 0 ? 2 : 1; b.ordinal = rnd.Next(3);
             var usedHands = new List<string>(); if (rnd.Next(2) == 0) for (int q = rnd.Next(1, 4); q > 0; q--) { string id = P.hId[rnd.Next(13)]; if (!usedHands.Contains(id)) usedHands.Add(id); }
             foreach (string id in usedHands) b.usedHands |= 1 << P.hIndex[id];
-            int prevSel = rnd.Next(-2, 13); b.prev = Math.Max(-1, prevSel);   // -2 = no previous hand, -1 = scatter
+            int prevSel = rnd.Next(-2, 13); b.prev = prevSel;   // -2 = no previous hand, -1 = scatter (p1.1.5: C43 repeats scatter too)
             b.stageScore = stageBefore; b.stageTarget = stageTarget;
             if (rnd.Next(2) == 0) b.capacity = rnd.Next(1, 9);
             int cnt = rnd.Next(1, Math.Min(m, b.capacity) + 1);
             if (shape == 7 && m >= 5 && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, 5); cnt = rnd.Next(5, Math.Min(m, b.capacity) + 1); }   // room for a straight
             if (shape == 12 && m >= 4 && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, Math.Min(m, 6)); cnt = rnd.Next(4, Math.Min(m, b.capacity) + 1); }   // room for four 4s and two 1s
+            // p1.1.5: room for the run, for two or more sum pairs, for the whole group pattern (exactly, or with more dice).
+            if (shape == 13 && m >= runLen && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, runLen); cnt = rnd.Next(runLen, Math.Min(m, b.capacity) + 1); }
+            if (shape == 14 && m >= 2 && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, Math.Min(m, 6)); cnt = rnd.Next(2, Math.Min(m, b.capacity) + 1); }
+            if (shape == 15 && m >= groupDice && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, groupDice); cnt = rnd.Next(2) == 0 ? groupDice : rnd.Next(groupDice, Math.Min(m, b.capacity) + 1); }
             int poolN = rnd.Next(0, Math.Min(5, m - cnt) + 1), rolls = rnd.Next(0, 4);
             b.subsLeft = rnd.Next(1, 5); b.permDice = rnd.Next(0, 9); h.rolls = rolls; h.rollsUsed = rnd.Next(1, 7);
             var order = Enumerable.Range(0, m).OrderBy(_ => rnd.Next()).ToArray();
@@ -253,7 +302,8 @@ public static class Program
             {
                 int di = order[rank]; face[di] = rnd.Next(6);
                 int want = shape == 4 ? start : shape == 5 ? (start + rank / 2 - 1) % 6 + 1 : shape == 6 ? (start + rank / 3 - 1) % 6 + 1 : shape == 7 ? runStart + rank % 5
-                    : shape == 8 ? (rank < cnt ? pal[Math.Min(rank, cnt - 1 - rank) % 4] : 0) : shape == 9 ? 2 * rnd.Next(1, 4) : shape == 10 ? Math.Min(6, start + rank) : shape == 11 ? (rank < 2 ? start : start % 6 + 1 + rank % 2) : shape == 12 ? (rank < 4 ? 4 : rank < 6 ? 1 : 0) : 0;
+                    : shape == 8 ? (rank < cnt ? pal[Math.Min(rank, cnt - 1 - rank) % 4] : 0) : shape == 9 ? 2 * rnd.Next(1, 4) : shape == 10 ? Math.Min(6, start + rank) : shape == 11 ? (rank < 2 ? start : start % 6 + 1 + rank % 2) : shape == 12 ? (rank < 4 ? 4 : rank < 6 ? 1 : 0)
+                    : shape == 13 ? runBase + rank % runLen : shape == 14 ? SumPairWant(rank, start) : shape == 15 ? GroupWant(rank, groups, start) : 0;
                 if (want > 6) want = 6;
                 int wantRed = colourShape == 5 ? (((rank & 1) == 0) == firstRed ? 1 : 0) : colourShape == 6 ? (rank < redLead ? 1 : 0) : colourShape == 7 ? (firstRed ? 1 : 0) : -1;
                 if (want == 0 && wantRed < 0) continue;
@@ -298,9 +348,11 @@ public static class Program
             var fastSources = b.TriggeredSourceIds().ToArray();
             double rel = Math.Abs(fast - exact) / Math.Max(1.0, exact); if (rel > maxRel) maxRel = rel;
             bool ok = rel <= 1e-9 && Math.Abs(Math.Floor(fast + 1e-6) - truth) <= 1e-9 * truth + 0.5 && realPrim == fastPrim && fastTrig.SetEquals(real.triggeredControllerIds)
-                && fastSources.SequenceEqual(real.triggeredSourceIds) && fastAdditive == real.additiveTotal100;
+                && fastSources.SequenceEqual(real.triggeredSourceIds) && fastAdditive == real.additiveTotal100
+                // p1.1.5: the retrigger events (C160), the longest run and the run a straight needs, as the breakdown lists them.
+                && b.lastRetrigEvents == real.retriggerEvents && b.lastRun == real.straightRunLength && b.lastReqLen == real.straightRequiredLength;
             if (!ok && ++bad <= 8)
-                Console.WriteLine($"MISMATCH it={it} real={real.score} exact={exact:R} fast={fast:R} A {real.additiveTotal100}/{fastAdditive:R} prim {realPrim}/{fastPrim} trig real=[{string.Join(",", real.triggeredControllerIds)}] fast=[{string.Join(",", fastTrig.OrderBy(x => x, StringComparer.Ordinal))}] ctl=[{string.Join(",", st.controllers.Select(c => c.definitionId + ":" + c.enchantmentId + (c.state.growth > 0 ? "+g" + c.state.growth : "") + (c.state.growthCatchup > 0 ? "+c" + c.state.growthCatchup : "") + (c.state.starPip > 0 ? "*" + c.state.starPip : "") + (disabled.Contains(c.instanceId) ? "!off" : "")))}] stage={stageBefore}/{stageTarget} pips=[{string.Join(",", sub.Select(d => d.currentPip + d.currentColor.Substring(0, 1) + (d.lifetime == "permanent" ? "" : "t")))}] pool=[{string.Join(",", pool.Select(d => d.currentPip + d.currentColor.Substring(0, 1)))}] cap={b.capacity} rolls={rolls} used={h.rollsUsed} subsLeft={b.subsLeft} perm={b.permDice} mod={modifierId} kind={stageKind} ordinal={b.ordinal} wallet={st.gold} inv={st.inventory.Count} slots={st.controllerSlots} waves={b.redWave}/{b.blueWave} item={b.itemMult} usedHands=[{string.Join(",", usedHands)}]");
+                Console.WriteLine($"MISMATCH it={it} real={real.score} exact={exact:R} fast={fast:R} A {real.additiveTotal100}/{fastAdditive:R} prim {realPrim}/{fastPrim} E {real.retriggerEvents}/{b.lastRetrigEvents} L {real.straightRunLength}/{b.lastRun} Lreq {real.straightRequiredLength}/{b.lastReqLen} trig real=[{string.Join(",", real.triggeredControllerIds)}] fast=[{string.Join(",", fastTrig.OrderBy(x => x, StringComparer.Ordinal))}] ctl=[{string.Join(",", st.controllers.Select(c => c.definitionId + ":" + c.enchantmentId + (c.state.growth > 0 ? "+g" + c.state.growth : "") + (c.state.growthCatchup > 0 ? "+c" + c.state.growthCatchup : "") + (c.state.starPip > 0 ? "*" + c.state.starPip : "") + (disabled.Contains(c.instanceId) ? "!off" : "")))}] stage={stageBefore}/{stageTarget} pips=[{string.Join(",", sub.Select(d => d.currentPip + d.currentColor.Substring(0, 1) + (d.lifetime == "permanent" ? "" : "t")))}] pool=[{string.Join(",", pool.Select(d => d.currentPip + d.currentColor.Substring(0, 1)))}] cap={b.capacity} rolls={rolls} used={h.rollsUsed} subsLeft={b.subsLeft} perm={b.permDice} mod={modifierId} kind={stageKind} ordinal={b.ordinal} wallet={st.gold} inv={st.inventory.Count} slots={st.controllerSlots} waves={b.redWave}/{b.blueWave} item={b.itemMult} usedHands=[{string.Join(",", usedHands)}]");
             // Coverage.
             var sources = ControllerRules.ResolveSources(snap.equippedControllers, null, snap.disabledControllerIds);
             foreach (var group in sources.Where(s => s.abilityId != null && s.emitterDefinitionId != "C41").GroupBy(s => s.abilityId))
@@ -328,7 +380,7 @@ public static class Program
             mark("empty ordinary slots > 0", st.controllerSlots - ControllerRules.OrdinaryUsed(st.controllers, cfg) > 0); mark("stage hands used: primary repeated", usedHands.Contains(real.primaryHandId));
             // p1.1.1 inputs and zones
             var live = sources.Where(s => s.abilityId != null).ToArray(); bool half = ControllerRules.ModifierHas(cfg, modifierId, "GrowthHalf");
-            mark("v111 additive: colour entry", real.additiveEntries.Any(e => e.kind == "color")); mark("v111 additive: gold face entry", real.additiveEntries.Any(e => e.kind == "gold"));
+            mark("v111 additive: gold face entry", real.additiveEntries.Any(e => e.kind == "gold"));   // (p1.1.5: the colour entry left the additive zone)
             mark("v111 additive: card entry", real.additiveEntries.Any(e => e.kind == "controller")); mark("v111 additive: score enchantment entry", real.additiveEntries.Any(e => e.kind == "enchantment"));
             mark("v111 additive: gold face on a sealed die or under BaseAddHalf", sub.Where((d, i) => d.isGold && (real.sealedDice[i] || ControllerRules.ModifierHas(cfg, modifierId, "BaseAddHalf"))).Any());
             // p1.1.2 boss effects
@@ -338,7 +390,7 @@ public static class Program
             mark("v112 PipFlip with pool dice", ControllerRules.ModifierHas(cfg, modifierId, "PipFlip") && poolN > 0);
             mark("v112 SealHighest with a tie for the highest pip", ControllerRules.ModifierHas(cfg, modifierId, "SealHighest") && real.effectivePips.Count(v => v == real.effectivePips.Max()) >= 2);
             mark("v111 additive total = 0", real.additiveTotal100 == 0); mark("v111 additive total >= 1000 (x11 or more)", real.additiveTotal100 >= 1000);
-            mark("v111 colour level 12 scored", real.colorAdd100 >= cfg.Color("all_blue").baseAdd100 + 12 * cfg.Color("all_blue").addPerLevel100);
+            mark("v111 colour level 12 scored", real.colorId != null && real.colorHandMult100 > 0 && real.colorHandMult100 == cfg.Color(real.colorId).baseAdd100 + 12 * cfg.Color(real.colorId).addPerLevel100);   // p1.1.5: a hand term
             mark("v111 hand level 12 held", st.handLevels.Any(x => x.level == 12));
             mark("v111 growth: catch-up > 0 on a live source", live.Any(s => ControllerRules.HasGrowth(s.abilityId) && s.state.growthCatchup > 0));
             mark("v111 growth: odd grown part read at half (floor)", half && live.Any(s => ControllerRules.HasGrowth(s.abilityId) && s.state.growth % 2 == 1));
@@ -347,7 +399,9 @@ public static class Program
             mark("v111 growth: additive card as an entry", real.additiveEntries.Any(e => e.kind == "controller" && ControllerRules.IsGrowthAdditive(e.abilityId)));
             mark("v111 C49 with a 5 (adds only)", real.additiveEntries.Any(e => e.abilityId == "C49")); mark("v111 C49 without a 5 (x1/2 per source)", real.multiplierFactors.Any(f => f.abilityId == "C49"));
             mark("v111 C49 two or more halving sources", real.multiplierFactors.Count(f => f.abilityId == "C49") >= 2);
-            mark("v111 C103 strict (<= 3 permanent dice)", real.multiplierFactors.Any(f => f.abilityId == "C103" && f.numerator == "3")); mark("v111 C103 loose (4 permanent dice)", real.multiplierFactors.Any(f => f.abilityId == "C103" && f.numerator == "2"));
+            // p1.1.5: C103 has three tiers (<= 3, 4, 5 permanent dice); the factor is listed whatever its value.
+            mark("v111 C103 strict (<= 3 permanent dice)", real.multiplierFactors.Any(f => f.abilityId == "C103") && b.permDice <= cfg.Controller("C103").parameters.strictMaxOwnedPermanentDice);
+            mark("v111 C103 middle (4 permanent dice)", real.multiplierFactors.Any(f => f.abilityId == "C103") && b.permDice == cfg.Controller("C103").parameters.maxOwnedPermanentDice);
             mark("v111 C137 star pip 0 (not drawn)", live.Any(s => s.abilityId == "C137" && s.state.starPip == 0)); mark("v111 C137 matched two or more dice", real.additiveEntries.Any(e => e.abilityId == "C137" && e.amount100 >= 2 * cfg.Controller("C137").parameters.additivePerMatch100));
             mark("v111 C137 sources with different star pips", live.Where(s => s.abilityId == "C137").Select(s => s.state.starPip).Distinct().Count() >= 2);
             mark("v111 C137 only some of its sources triggered", live.Any(s => s.abilityId == "C137" && real.triggeredSourceIds.Contains(s.emitterId)) && live.Any(s => s.abilityId == "C137" && !real.triggeredSourceIds.Contains(s.emitterId)));
@@ -362,6 +416,72 @@ public static class Program
             mark("v111 cultivation card rides free (slot count)", ControllerRules.FreeCultivationInstanceId(st.controllers, cfg) != null);
             mark("v111 key ring in the inventory", st.inventory.Any(x => x.contentId == "I13")); mark("v111 glass risk listed", real.afterScorePlan.glassRiskDieIds.Length > 0);
             mark("v111 growth plan: C54 halve", real.afterScorePlan.growthChanges.Any(g => g.halve));
+            // p1.1.5 (docs/specs/v115/RULES_DELTA.md): every line "v115 ..." must be exercised at least once (checked with the gaps).
+            {
+                var scat = cfg.Hand("scatter"); bool noRed = ControllerRules.ModifierHas(cfg, modifierId, "NoRed"), noBlue = ControllerRules.ModifierHas(cfg, modifierId, "NoBlue");
+                bool baseHalfFx = ControllerRules.ModifierHas(cfg, modifierId, "BaseAddHalf"), multHalfFx = ControllerRules.ModifierHas(cfg, modifierId, "MultiplierHalf");
+                Func<string, bool> trig5 = id => real.triggeredControllerIds.Contains(id);
+                Func<string, bool> factor5 = id => real.multiplierFactors.Any(f => f.abilityId == id);
+                Func<string, bool> rt5 = id => real.retriggerEntries.Any(e => e.abilityId == id);
+                var pipCounts = real.effectivePips.GroupBy(v => v).Select(g => g.Count()).ToArray();
+                // 2.1 / 2.3 scatter and colour as hand terms
+                mark("v115 scatter primary hand, level above 0", real.primaryHandId == "scatter" && real.scatterMult100 > scat.baseMult100);
+                mark("v115 scatter primary hand, level 0", real.primaryHandId == "scatter" && real.scatterMult100 == scat.baseMult100);
+                mark("v115 scatter: C43 triggered by a repeated scatter", trig5("C43") && real.primaryHandId == "scatter");
+                mark("v115 colour term in H: all red", real.colorId == "all_red" && real.colorHandMult100 > 0 && !trig5("C18"));
+                mark("v115 colour term in H: all blue", real.colorId == "all_blue" && real.colorHandMult100 > 0 && !trig5("C18"));
+                mark("v115 colour term in H: C18 counts both colours", trig5("C18") && !noRed && !noBlue && real.colorHandMult100 > 0);
+                mark("v115 colour term in H: C18 with one colour cancelled", trig5("C18") && (noRed || noBlue) && real.colorHandMult100 > 0);
+                mark("v115 colour term cancelled by NoRed / NoBlue", real.colorId != null && real.colorHandMult100 == 0);
+                mark("v115 no colour entry in the additive zone", real.colorAdd100 == 0 && !real.additiveEntries.Any(e => e.kind == "color"));
+                // 3.1 stacked C29 (1, 2, 3 and 4+ sources): a straight that only the stacking makes one
+                int k29 = sources.Count(s => s.abilityId == "C29");
+                Func<int, int> req = k => HandEvaluator.RequiredStraightLength(cfg, k);
+                for (int k = 1; k <= 3; k++) mark("v115 C29 x" + k + ": straight shorter than " + req(k - 1) + " pips", k29 == k && real.straightRunLength >= req(k) && real.straightRunLength < req(k - 1) && trig5("C29"));
+                mark("v115 C29 x4 or more: the floor (" + req(4) + ")", k29 >= 4 && real.straightRequiredLength == req(4));
+                // 5 C159, C160
+                mark("v115 C159 factor, run = required", factor5("C159") && real.straightRunLength == real.straightRequiredLength);
+                mark("v115 C159 factor, run longer than required", factor5("C159") && real.straightRunLength > real.straightRequiredLength);
+                mark("v115 C159 two sources (a mimic or C41 copy)", real.multiplierFactors.Count(f => f.abilityId == "C159") >= 2);
+                mark("v115 C160 base add", real.retriggerBaseAdd > 0);
+                mark("v115 C160 held, no retrigger event (adds 0)", trig5("C160") && real.retriggerEvents == 0);
+                // 4.4 / 4.5 the new retrigger sources
+                foreach (string id in new[] { "C03", "C20", "C80", "C92", "C106", "C137", "C147" }) mark("v115 retrigger source " + id, rt5(id));
+                mark("v115 retrigger source C109 on an even count", rt5("C109") && cnt % 2 == 0);
+                mark("v115 retrigger source C109 on one die", rt5("C109") && cnt == 1);
+                var q147 = cfg.Controller("C147").parameters;
+                mark("v115 retrigger source C147 capped", real.retriggerEntries.Any(e => e.abilityId == "C147" && e.count == q147.maxRetriggers) && poolN * q147.retriggersPerPoolDie > q147.maxRetriggers);
+                mark("v115 C68 on the first submission (not the last)", rt5("C68") && snap.submissionOrdinalBefore == 0 && snap.submissionsRemainingBefore != 1);
+                mark("v115 C65 three retriggers", real.retriggerEntries.Any(e => e.abilityId == "C65" && e.count == 3));
+                mark("v115 C66 retriggers a 3 / C67 a 2 or 4", real.retriggerEntries.Any(e => (e.abilityId == "C66" && real.effectivePips[e.dieIndex] == 3) || (e.abilityId == "C67" && real.effectivePips[e.dieIndex] != 6)));
+                // 4.1 exact counts, 4.2 C86 / C103
+                mark("v115 C84 exactly two beside a larger group", trig5("C84") && pipCounts.Max() > 2);
+                mark("v115 C84 held, a four and no pip exactly twice", live.Any(s => s.abilityId == "C84") && !trig5("C84") && pipCounts.Max() >= 4);
+                mark("v115 C85 exactly three in a full house", trig5("C85") && pipCounts.Contains(2));
+                mark("v115 C85 held, a four and no pip exactly three times", live.Any(s => s.abilityId == "C85") && !trig5("C85") && pipCounts.Max() >= 4);
+                mark("v115 C86 power (three or more pair kinds)", factor5("C86") && real.pairKinds >= 3);
+                mark("v115 C103 third tier (5 permanent dice)", factor5("C103") && b.permDice == cfg.Controller("C103").parameters.looseMaxOwnedPermanentDice && b.permDice > cfg.Controller("C103").parameters.maxOwnedPermanentDice);
+                mark("v115 C74 adds and multiplies", factor5("C74") && real.additiveEntries.Any(e => e.abilityId == "C74"));
+                mark("v115 C82 / C149 / C142 factor", factor5("C82") || factor5("C149") || factor5("C142"));
+                mark("v115 C81 on a single die", trig5("C81") && cnt == 1);
+                mark("v115 C06 base add", real.controllerBaseAdds.Any(a => a.abilityId == "C06"));
+                // 6.1 each growth kind's value in a score
+                Func<AbilitySource, bool> grown = s => s.state.growth > 0 && real.triggeredSourceIds.Contains(s.emitterId);
+                mark("v115 growth: hand-add value in H (grown)", real.handMultAdd100 > 0 && live.Any(s => ControllerRules.IsGrowthHandAdd(s.abilityId) && grown(s)));
+                foreach (string id in new[] { "C11", "C81", "C83", "C84", "C85" }) mark("v115 growth: hand-add " + id + " grown", live.Any(s => s.abilityId == id && grown(s)) && real.handMultAdd100 > 0);
+                mark("v115 growth: conditional-additive value in A (grown)", real.additiveEntries.Any(e => ControllerRules.IsGrowthConditionalAdditive(e.abilityId) && live.Any(s => s.emitterId == e.emitterId && s.state.growth > 0)));
+                foreach (string id in new[] { "C08", "C14", "C18", "C28", "C40", "C75", "C77", "C102", "C144", "C148", "C153", "C156", "C161" })
+                    mark("v115 growth: conditional-additive " + id + " grown", real.additiveEntries.Any(e => e.abilityId == id && live.Any(s => s.emitterId == e.emitterId && s.state.growth > 0)));
+                mark("v115 growth: C135 base add with a grown value", real.controllerBaseAdds.Any(a => a.abilityId == "C135") && live.Any(s => s.abilityId == "C135" && grown(s)));
+                mark("v115 growth: a mimic copies a new-kind growth card", sources.Any(s => s.emitterDefinitionId == "C41" && s.abilityId != null && ControllerRules.IsUncaughtGrowth(s.abilityId) && real.triggeredSourceIds.Contains(s.emitterId)));
+                mark("v115 growth: GrowthHalf halves a new-kind grown part", half && live.Any(s => ControllerRules.IsUncaughtGrowth(s.abilityId) && s.state.growth % 2 == 1 && real.triggeredSourceIds.Contains(s.emitterId)));
+                // 4.7 per-die adds (from the step-by-step explanation of the real breakdown) and the boss halvings
+                var trace = real.triggeredControllerIds.Any(id => id == "C34" || id == "C35" || id == "C24") ? ScoreExplanation.Build(snap, real, cfg) : null;
+                foreach (string id in new[] { "C34", "C35", "C24" }) mark("v115 per-die add " + id, trace != null && trace.dice.Any(d => d.steps.Any(x => x.kind == "contribution" && x.sourceId == id)));
+                mark("v115 per-die add halved under BaseAddHalf (C34 / C35 / C24)", baseHalfFx && trace != null && trace.dice.Any(d => d.steps.Any(x => x.kind == "contribution" && (x.sourceId == "C34" || x.sourceId == "C35" || x.sourceId == "C24"))));
+                mark("v115 BaseAddHalf with C160", baseHalfFx && real.retriggerBaseAdd > 0);
+                mark("v115 MultiplierHalf with C159", multHalfFx && factor5("C159"));
+            }
             mark("red group bonus (C146)", real.redBonusCount > 0); mark("gold spent (C138)", real.afterScorePlan.goldSpent > 0);
             mark("C138: fewer sources triggered than held", sources.Count(s => s.abilityId == "C138") * cfg.Controller("C138").parameters.goldCost > real.afterScorePlan.goldSpent && sources.Any(s => s.abilityId == "C138"));
             mark("face changes planned", real.afterScorePlan.faceChanges.Length > 0); mark("sealed die", real.sealedDice.Any(x => x));
@@ -384,12 +504,13 @@ public static class Program
                     {
                         case "SmallHandsOnly": active = off.matchedGroupIds.Any(g => g != "pair" && g != "two_pair" && g != "trips"); break;
                         case "NoRepeatHand": case "HandHalf": active = real.handMultBeforeModifier100 != real.totalHandMult100; break;
-                        case "ZeroLevels": case "LevelsDown": active = off.groupMult100 != real.groupMult100 || off.straightMult100 != real.straightMult100 || off.colorAdd100 != real.colorAdd100; break;
+                        // p1.1.5: the colour and the scatter row are hand terms (colorHandMult100, scatterMult100).
+                        case "ZeroLevels": case "LevelsDown": active = off.groupMult100 != real.groupMult100 || off.straightMult100 != real.straightMult100 || off.colorHandMult100 != real.colorHandMult100 || off.scatterMult100 != real.scatterMult100; break;
                         case "MultiplierHalf": active = off.controllerMultiplierNumerator != real.controllerMultiplierNumerator || off.controllerMultiplierDenominator != real.controllerMultiplierDenominator; break;
                         case "BaseAddHalf": active = off.baseTotal != real.baseTotal; break;
                         case "PipFlip": active = !off.effectivePips.SequenceEqual(real.effectivePips); break;
-                        case "NoRed": active = off.redMult100 != real.redMult100 || (off.colorId == "all_red" && off.colorAdd100 != real.colorAdd100); break;
-                        case "NoBlue": active = off.colorId == "all_blue" && off.colorAdd100 != real.colorAdd100; break;
+                        case "NoRed": active = off.redMult100 != real.redMult100 || off.colorHandMult100 != real.colorHandMult100; break;
+                        case "NoBlue": active = off.colorHandMult100 != real.colorHandMult100; break;
                         case "FirstHalf": case "LaterHalf": active = real.globalFactors.Any(g => g.emitterId == "BOSS"); break;
                         // GrowthHalf took effect when a live growth source really reads a smaller value (grown part >= 1).
                         case "GrowthHalf": active = sources.Any(s => s.abilityId != null && ControllerRules.HasGrowth(s.abilityId) && s.state.growth > 0 && ControllerRules.GrowthValue(cfg, s.abilityId, s.state, true) != ControllerRules.GrowthValue(cfg, s.abilityId, s.state)); break;
@@ -407,7 +528,8 @@ public static class Program
         Console.WriteLine("\ncoverage: cases where each input was exercised");
         foreach (var kv in feature) Console.WriteLine($"  {kv.Key,-46} {kv.Value}");
         Console.WriteLine("\ncoverage per controller: present = cases where the ability was a source (owned or mimicked, not disabled), triggered = cases where the real calculator listed it as triggered");
-        var nonScoring = new HashSet<string>(cfg.enchantRules.nonSubmitControllerIds, StringComparer.Ordinal) { "C41" };
+        // p1.1.5: C34 / C35 stay in nonSubmitControllerIds (no scoring enchantments, W4 reading G-03) but score per die now.
+        var nonScoring = new HashSet<string>(cfg.enchantRules.nonSubmitControllerIds.Where(id => id != "C34" && id != "C35"), StringComparer.Ordinal) { "C41" };
         var gaps = new List<string>(); var rows = new List<object>(); var line = new StringBuilder();
         int col = 0;
         foreach (var c in cfg.controllers)
@@ -421,7 +543,7 @@ public static class Program
         }
         if (line.Length > 0) Console.WriteLine("  " + line);
         Console.WriteLine("  (* = non-scoring by rule: never a triggered source. C41 is counted under the ability it copies.)");
-        foreach (string gen in new[] { "p0.6", "p0.9", "p1.0", "p1.1.1" })
+        foreach (string gen in new[] { "p0.6", "p0.9", "p1.0", "p1.1.1", "p1.1.5" })
         {
             var set = cfg.controllers.Where(c => Generation(Num(c.id)) == gen && !nonScoring.Contains(c.id)).ToArray();
             Console.WriteLine($"scoring controllers {gen}: {set.Length}; with present>0 and triggered>0: {set.Count(c => present[Num(c.id)] > 0 && trig[Num(c.id)] > 0)}; min present={set.Min(c => present[Num(c.id)])}, min triggered={set.Min(c => trig[Num(c.id)])}");
@@ -450,7 +572,7 @@ public static class Program
         if (duplicateBuilds == 0 || twoCopyBuilds == 0 || threeCopyBuilds == 0 || duplicateCopiedByMimicBuilds == 0) gaps.Add("duplicate build classes");
         if (feature.GetValueOrDefault("two C53 owners with different frozen draws") == 0 || feature.GetValueOrDefault("C53 owner copied by a mimic") == 0) gaps.Add("independent and mimicked C53 draws");
         // p1.1.1: every new state and zone listed under "v111 ..." must have been exercised at least once.
-        foreach (var kv in feature) if (kv.Key.StartsWith("v111 ", StringComparison.Ordinal) && kv.Value == 0) gaps.Add(kv.Key);
+        foreach (var kv in feature) if ((kv.Key.StartsWith("v111 ", StringComparison.Ordinal) || kv.Key.StartsWith("v115 ", StringComparison.Ordinal)) && kv.Value == 0) gaps.Add(kv.Key);
         for (int g141 = 0; g141 < cfg.Controller("C141").parameters.expireGrowth; g141++) if (feature.GetValueOrDefault("v111 C141 with " + g141 + " stages survived") == 0) gaps.Add("C141 countdown " + g141);
         Console.WriteLine(gaps.Count == 0 ? "\ncoverage: OK, every scoring controller, scoring boss modifier and scoring effect was present and took effect at least once" : "\ncoverage: GAPS " + string.Join(",", gaps));
         if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, cases = n, mismatches = bad, maxRelativeError = maxRel,
@@ -461,7 +583,7 @@ public static class Program
     }
 
     // ------------------------------------------------------------------ measurement helpers
-    public sealed class Stat { public double mean, median, p10, p90, hit, dice, stage3, stage; public int subs; public int[] prim = new int[13]; }
+    public sealed class Stat { public double mean, median, p10, p90, hit, dice, stage3, stage; public int subs; public int[] prim = new int[Params.Hands]; }   // p1.1.5: [13] = scatter
     /// <summary>Hands cycle through the stage's submission positions (ordinal, submissions left, hands already used),
     /// so "first / later / last submission" cards pay on the right hands; `stage` = expected stage total =
     /// mean hand x submissions per stage.</summary>
@@ -481,7 +603,7 @@ public static class Program
                 b.usedHands = 0; b.stageScore = 0; pl.startAlive = allDice;
                 for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = (byte)(1 + starRng.NextInt(6));
             }
-            v[h] = pl.PlayHand(out int prim, out int nSub); if (prim >= 0) { s.prim[prim]++; b.usedHands |= 1 << prim; }
+            v[h] = pl.PlayHand(out int prim, out int nSub); if (prim >= 0) { s.prim[prim]++; b.usedHands |= 1 << prim; } else if (nSub > 0) s.prim[P.SCATTER]++;
             b.stageScore += Math.Floor(v[h] + 1e-6); pl.startAlive &= ~pl.lastBroken;
             dice += nSub; if (hitId > 0 && nSub > 0 && pl.lastHits.Has(hitId)) hit++;
         }
@@ -522,7 +644,7 @@ public static class Program
                     handLevels = st.handLevels.Select(x => x.Clone()).ToArray(), colorLevels = st.colorLevels.Select(x => x.Clone()).ToArray(), mimicBindings = null,
                     resolvedRandomChoices = st.controllers.Where(c => c.definitionId == "C53").Select(c => new RandomMultiplierChoice { ownerInstanceId = c.instanceId, units2 = P.c53units[0] }).ToArray(),
                     rollsUsed = pl.lastRollsUsed, submissionsRemainingBefore = subs - k, permanentDiceCount = b.permDice, stageKind = "normal", inventoryCount = st.inventory.Count, ordinaryControllerSlots = st.controllerSlots,
-                    stageScoreBefore = "0", stageTarget = cfg.stages[0].normalTarget,
+                    stageScoreBefore = "0", stageTarget = Target(0),
                     dice = chosen.Select(i => new SubmissionDie { dieId = dice[i].dieId, faceId = up(i).faceId, currentPip = up(i).permanentPip, currentColor = up(i).baseColor, permanentSixFaceSum = dice[i].faces.Sum(f => f.permanentPip), isGlass = dice[i].isGlass, isGold = up(i).isGold, lifetime = dice[i].lifetime, permanentFacesCopy = dice[i].faces.Select(f => f.Clone()).ToArray() }).ToArray(),
                     poolDice = Enumerable.Range(0, dice.Length).Where(i => (pl.lastAlive >> i & 1) != 0 && !chosen.Contains(i)).Select(i => new PoolDie { dieId = dice[i].dieId, faceId = up(i).faceId, currentPip = up(i).permanentPip, currentColor = up(i).baseColor }).ToArray()
                 };
@@ -612,7 +734,7 @@ public static class Program
         {
             var baseStat = Measure(make(), hands, 4242);
             Console.WriteLine($"\n== {name}: E[hand]={baseStat.mean:F1} median={baseStat.median:F1} p10={baseStat.p10:F1} p90={baseStat.p90:F1} avgDice={baseStat.dice:F2} submissions={baseStat.subs}");
-            Console.WriteLine("   primary: " + string.Join(" ", Enumerable.Range(0, 13).Where(i => baseStat.prim[i] > 0).Select(i => P.hId[i] + "=" + (100.0 * baseStat.prim[i] / hands).ToString("F0") + "%")));
+            Console.WriteLine("   primary: " + string.Join(" ", Enumerable.Range(0, Params.Hands).Where(i => baseStat.prim[i] > 0).Select(i => P.hId[i] + "=" + (100.0 * baseStat.prim[i] / hands).ToString("F0") + "%")));
             var jobs = new List<(ControllerDefinition c, long growth, int evolve)>();
             foreach (var c in cfg.controllers)
             {
@@ -892,18 +1014,18 @@ public static class Program
         if (v113set) list.RemoveRange(NEW, list.Count - NEW);
         var rows = new ConcurrentDictionary<int, string>(); var data = new ConcurrentDictionary<int, object>();
         // Which stage's normal target the scenario's expected stage total reaches (0 = none).
-        Func<double, int> stageReached = total => { int k = 0; for (int i = 0; i < cfg.stages.Length; i++) if (total >= double.Parse(cfg.stages[i].normalTarget)) k = i + 1; return k; };
+        Func<double, int> stageReached = total => { int k = 0; for (int i = 0; i < cfg.stages.Length; i++) if (total >= double.Parse(Target(i))) k = i + 1; return k; };
         Parallel.For(0, list.Count, Par, i =>
         {
             var state = list[i].make(); var ctx = list[i].name.Contains("首领关") ? new StageCtx { boss = true } : null;
             var s = Measure(state, hands, 99, 0, 0, ctx);
-            rows[i] = $"{list[i].name,-40}\tE[hand]={s.mean,12:F0}\tmedian={s.median,12:F0}\tp10={s.p10,10:F0}\tp90={s.p90,12:F0}\tdice={s.dice:F1}\tstage total={s.stage,12:F0} (reaches target of stage {stageReached(s.stage)})\t" + string.Join(" ", Enumerable.Range(0, 13).Where(k => s.prim[k] * 20 >= hands).Select(k => P.hId[k] + "=" + (100.0 * s.prim[k] / hands).ToString("F0") + "%"));
+            rows[i] = $"{list[i].name,-40}\tE[hand]={s.mean,12:F0}\tmedian={s.median,12:F0}\tp10={s.p10,10:F0}\tp90={s.p90,12:F0}\tdice={s.dice:F1}\tstage total={s.stage,12:F0} (reaches target of stage {stageReached(s.stage)})\t" + string.Join(" ", Enumerable.Range(0, Params.Hands).Where(k => s.prim[k] * 20 >= hands).Select(k => P.hId[k] + "=" + (100.0 * s.prim[k] / hands).ToString("F0") + "%"));
             data[i] = new { name = list[i].name, mean = s.mean, median = s.median, p10 = s.p10, p90 = s.p90, dice = s.dice, submissions = s.subs, stageTotal = s.stage, reachesStageTarget = stageReached(s.stage) };
         });
         for (int i = 0; i < list.Count; i++) Console.WriteLine(rows[i]);
         // Starter odds against the first targets.
         Console.WriteLine("\n-- 裸装三手合计达标概率 --");
-        foreach (var stage in cfg.stages.Take(4)) { var s = Measure(Fresh(), hands * 3, 7, 0, double.Parse(stage.normalTarget)); Console.WriteLine($"{stage.stageId} target={stage.normalTarget}: P(clear with no controllers)={s.stage3 * 100:F1}%"); }
+        for (int si = 0; si < 4; si++) { var stage = cfg.stages[si]; var s = Measure(Fresh(), hands * 3, 7, 0, double.Parse(Target(si))); Console.WriteLine($"{stage.stageId} target={Target(si)} ({Difficulty}): P(clear with no controllers)={s.stage3 * 100:F1}%"); }
         if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(Enumerable.Range(0, list.Count).Select(i => data[i]), new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         return 0;
     }
@@ -1005,7 +1127,7 @@ public static class Program
             }
         }
         Console.WriteLine($"trace replay: accepted={head.Count}, rejected=0, initialLootDecisions={lootDecisions}, extraLootPicks={extraLootPicks}; full-run shopRejected={log.shopRejected}, scoreMismatches={log.mispredicted}");
-        var trace = new Dictionary<string, object> { ["seed"] = seed, ["configVersion"] = cfg.configVersion, ["policy"] = "balance_sim bot, legal commands only", ["steps"] = head };
+        var trace = new Dictionary<string, object> { ["seed"] = seed, ["configVersion"] = cfg.configVersion, ["difficultyId"] = Difficulty, ["policy"] = "balance_sim bot, legal commands only", ["steps"] = head };
         if (full)
         {
             if (replay.State?.phase != "RunWon" && replay.State?.phase != "RunFailed")
@@ -1035,7 +1157,7 @@ public static class Program
         });
         var ok = logs.Where(l => l.fail == null || !l.fail.StartsWith("ERROR")).ToArray();
         double winRate = 100.0 * ok.Count(l => l.won) / Math.Max(1, ok.Length);
-        Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length} wins={ok.Count(l => l.won)} ({winRate:F1}%) bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
+        Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length} wins={ok.Count(l => l.won)} ({winRate:F1}%) difficulty={Difficulty}{(Runner.Grant.Length > 0 ? " grant=" + string.Join(",", Runner.Grant) : "")} bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
         if (Runner.PersonaScript != null)
         {
             // p1.1.2 W5b: formed = two core cards by stage 10; the clear rate of formed and not formed runs.
@@ -1063,7 +1185,7 @@ public static class Program
             double reach = 100.0 * at.Length / ok.Length, clear = 100.0 * cl.Length / at.Length;
             var row = new
             {
-                stage = k, kind = cfg.stages[k - 1].stageKind, target = cfg.stages[k - 1].normalTarget, reach, clear, subs = cl.Length == 0 ? 0 : cl.Average(s => s.subsUsed),
+                stage = k, kind = cfg.stages[k - 1].stageKind, target = Target(k - 1), reach, clear, subs = cl.Length == 0 ? 0 : cl.Average(s => s.subsUsed),
                 overkill = Median(cl.Select(s => s.score / s.target)), power = Median(at.Select(s => s.power / s.target)), safePower = Median(at.Select(s => s.safe / s.target)),
                 powerRaw = Median(at.Select(s => s.powerRaw / s.targetBase)), safePowerRaw = Median(at.Select(s => s.safeRaw / s.targetBase)),
                 goldStart = at.Average(s => s.goldStart), reward = cl.Length == 0 ? 0 : cl.Average(s => s.reward), unused = cl.Length == 0 ? 0 : cl.Average(s => s.unused),
@@ -1265,8 +1387,8 @@ public static class Program
         {
             var summary = new { winRatePct = winRate, deathsByStage = deathList.ToDictionary(g => g.Key.ToString(), g => g.Value), deathShareByBlockPct = blockShare, deathsByStageKind = deathsByKind,
                 lastStagePowerOverTargetMedian = lastRaw, lastStagePowerOverTargetWithModifierMedian = lastMod, clearPctByStage = clearByStage.Skip(1).ToArray(),
-                targets = cfg.stages.Select(s => s.normalTarget).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5 };
-            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
+                difficulty = Difficulty, targets = Enumerable.Range(0, cfg.stages.Length).Select(Target).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5 };
+            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, difficulty = Difficulty, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
                 plannerSelfCheck = new { predicted, mispredicted }, rejectedOptionalCommands = rejected, rejectedShopCommands = shopRejected,
                 shopRejections = logs.SelectMany(l => l.shopRejections.Select(reason => new { l.seed, reason })).ToArray(), quoteMismatches = quoteMismatch, summary, stages = stageRows, stageKinds = kindRows, pressure, bossModifiers = bossRows, bossLab = labRows, loot = lootRows, duplicates,
                 gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, logs }, Pretty));

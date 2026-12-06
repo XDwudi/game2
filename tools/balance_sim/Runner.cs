@@ -14,7 +14,8 @@ using DiceCraft.Core;
 /// <summary>p1.1.1: one card of the build as a stage is entered (or as the run ends). value = what a growth card is
 /// worth now (start + catch-up + grown part: hundredths, or points for base growth; 0 for other cards), growthKind =
 /// additive / base / multiplier / "" ; star = C137's pip (0 before the stage draws it); cultivated = permanent faces
-/// a cultivation card has rewritten (0-24); slotFree = it takes no ordinary slot (slotless, or the free cultivation card).</summary>
+/// a cultivation card has rewritten (0-24); slotFree = it takes no ordinary slot (slotless, or the free cultivation card).
+/// p1.1.5: growthKind also handAdd / conditionalAdditive / perItemBase (RULES_DELTA 6.1).</summary>
 public sealed class CardSnap
 {
     public string instanceId, id, enchant, growthKind = "";
@@ -107,6 +108,9 @@ public sealed class RunLog
     /// <summary>--persona: the archetype played (null = the general bot), whether it formed (two core cards held by
     /// stage 10), the stage it formed in (0 = never) and the core cards held at the end.</summary>
     public string persona; public bool formed; public int formedStage, coreAtEnd;
+    // ---- p1.1.5 ----
+    /// <summary>The difficulty the run was started with (D1..D5), and the hand and colour levels above 0 at the end.</summary>
+    public string difficulty; public Dictionary<string, int> finalLevels = new Dictionary<string, int>();
 }
 
 /// <summary>p1.1.2 W5b (UPDATE_PROPOSAL D6, v1.1.1 BALANCE_PLAN 8.2 method two): a strategy script for the bot. Core
@@ -193,8 +197,11 @@ public sealed class Runner
     public static Persona PersonaScript; Persona persona;
     int CoreHeld(RunState s) => persona == null ? 0 : s.controllers.Count(c => c.alive && persona.core.Contains(c.definitionId));
     static int PersonaCore(RunState s) => PersonaScript == null ? 0 : s.controllers.Count(c => c.alive && PersonaScript.core.Contains(c.definitionId));
-    /// <summary>--grant I13,C154: content every run starts with (a test switch for mechanisms the bot rarely reaches).</summary>
+    /// <summary>--grant I13,C154: content every run starts with (a test switch for mechanisms the bot rarely reaches;
+    /// p1.1.5: also W6's granted-start tests, e.g. --grant C159,C29).</summary>
     public static string[] Grant = Array.Empty<string>();
+    /// <summary>p1.1.5 --difficulty D1..D5: the difficulty every run is started with (NewRun's difficultyId).</summary>
+    public static string Difficulty = GameConfig.DefaultDifficultyId;
     public Runner(GameConfig cfg, Params P, BotOptions opt) { this.cfg = cfg; this.P = P; this.opt = opt; if (opt.weak) { strong.depthMax = 1; strong.s0 = 8; } }
 
     CommandResult Send(CommandKind kind, Action<SessionCommand> configure)
@@ -230,6 +237,9 @@ public sealed class Runner
                 ["upgradeId"] = command.upgradeId, ["targetFaceIds"] = command.targetFaceIds ?? Array.Empty<string>() });
             if (recorded != null && command.kind == CommandKind.ReorderControllers)
                 recorded[recorded.Count - 1]["controllerIds"] = command.controllerIds;
+            // p1.1.5 (RULES_DELTA 8.3): NewRun carries the run's difficulty (a replay without it starts D1).
+            if (recorded != null && command.kind == CommandKind.NewRun)
+                recorded[recorded.Count - 1]["difficultyId"] = command.difficultyId;
         }
         return result;
     }
@@ -273,14 +283,16 @@ public sealed class Runner
                 var terminal = session?.State;
                 if (terminal != null) log.finalCopies = terminal.controllers.Where(c => c.alive).GroupBy(c => c.definitionId).ToDictionary(g => g.Key, g => g.Count());
                 if (terminal != null) try { log.finalBuild = Snap(terminal); } catch { }
+                if (terminal != null) foreach (var lv in terminal.handLevels.Concat(terminal.colorLevels)) if (lv.level > 0) log.finalLevels[lv.handId] = lv.level;
             }
         }
     }
     RunLog PlayRun(uint seed)
     {
-        session = new GameSession(cfg, new MemorySaveStore()); seq = 0; log = new RunLog { seed = seed, persona = PersonaScript?.id }; persona = PersonaScript;
+        session = new GameSession(cfg, new MemorySaveStore()); seq = 0; log = new RunLog { seed = seed, persona = PersonaScript?.id, difficulty = Difficulty }; persona = PersonaScript;
         strong.rng = new Rng(seed * 31UL + 7); cheap.rng = new Rng(seed * 17UL + 3); powerSeed = seed * 1000003UL;
-        Act(CommandKind.NewRun, c => c.seed = seed);
+        Act(CommandKind.NewRun, c => { c.seed = seed; c.difficultyId = Difficulty; });
+        if (session.State.difficultyId != Difficulty) throw new InvalidOperationException("The session started difficulty " + session.State.difficultyId + ", not " + Difficulty);
         if (Grant.Length > 0)
         {
             // Test switch (--grant): the run starts holding these items / cards, put into the freshly created state
@@ -523,7 +535,7 @@ public sealed class Runner
             if (!log.formed && CoreHeld(s) >= 2) { log.formed = true; log.formedStage = index + 1; }
             if (!log.formed && index + 1 >= 10) persona = null;
         }
-        cur = new StageLog { stage = index + 1, kind = def.stageKind, goldStart = s.gold, dice = s.dice.Count, ctrl = s.controllers.Count, slots = s.controllerSlots, targetBase = D(def.normalTarget),
+        cur = new StageLog { stage = index + 1, kind = def.stageKind, goldStart = s.gold, dice = s.dice.Count, ctrl = s.controllers.Count, slots = s.controllerSlots, targetBase = D(cfg.StageNormalTarget(s.difficultyId, index)),
             controllers = s.controllers.Select(c => c.definitionId + (c.enchantmentId == "none" ? "" : ":" + c.enchantmentId)).ToArray() };
         enteringControllerIds = s.controllers.Select(c => c.instanceId).ToHashSet();
         cur.build = Snap(s);
@@ -556,7 +568,7 @@ public sealed class Runner
         if (def.riskEnabled)
         {
             cur.riskOffered = true;
-            if (!opt.weak && pw.safe >= opt.riskFactor * D(def.riskTarget)) { Act(CommandKind.ChooseChallenge, c => c.risk = true); cur.risk = true; }
+            if (!opt.weak && pw.safe >= opt.riskFactor * D(cfg.StageRiskTarget(s.difficultyId, index))) { Act(CommandKind.ChooseChallenge, c => c.risk = true); cur.risk = true; }
         }
         Act(CommandKind.StartStage);
         cur.target = D(session.State.stage.target);
@@ -574,7 +586,8 @@ public sealed class Runner
             {
                 instanceId = c.instanceId, id = id, enchant = string.IsNullOrEmpty(c.enchantmentId) ? "none" : c.enchantmentId, position = position++,
                 growth = c.state.growth, catchup = c.state.growthCatchup, value = grows ? ControllerRules.GrowthValue(cfg, id, c.state) : 0,
-                growthKind = ControllerRules.IsGrowthAdditive(id) ? "additive" : ControllerRules.IsGrowthBase(id) ? "base" : ControllerRules.IsGrowthMultiplier(id) ? "multiplier" : "",
+                growthKind = ControllerRules.IsGrowthAdditive(id) ? "additive" : ControllerRules.IsGrowthBase(id) ? "base" : ControllerRules.IsGrowthMultiplier(id) ? "multiplier"
+                    : ControllerRules.IsGrowthHandAdd(id) ? "handAdd" : ControllerRules.IsGrowthConditionalAdditive(id) ? "conditionalAdditive" : ControllerRules.IsGrowthPerItemBase(id) ? "perItemBase" : "",
                 star = c.state.starPip, cultivated = c.state.cultivationFacesChanged, slotFree = c.enchantmentId == ControllerRules.SlotlessEnchantmentId || c.instanceId == free
             });
         }
@@ -1229,7 +1242,7 @@ public sealed class Runner
         long goldIn = session.State.gold; int refreshes = 0; bool evaluated = false, countered = false; var cands = new List<Cand>();
         double basePow = 0, ratio = 0, theta = 0; long reserve = 0; bool danger = false; int nextIndex = session.State.stage.stageIndex + 1;
         var nextDef = cfg.stages[nextIndex]; bool nextBoss = nextDef.stageKind == "boss";
-        double target = D(nextDef.normalTarget), halfScore = target / Math.Max(1, cfg.Controller("C97").parameters.targetDivisor);
+        double target = D(cfg.StageNormalTarget(session.State.difficultyId, nextIndex)), halfScore = target / Math.Max(1, cfg.Controller("C97").parameters.targetDivisor);
         var seenOffers = new HashSet<string>(); var doneGroups = new HashSet<string>();
         {
             var s0 = session.State; var loot = s0.shop.groups.FirstOrDefault(g => g.groupId == "LOOT");

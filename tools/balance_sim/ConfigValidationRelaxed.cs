@@ -1,7 +1,8 @@
 // Simulator-only stand-in for Core/Rules/ConfigValidation.cs.
 // The shipped Validate() pins the released values (prices, red table, interest, stage flow ...). A balance candidate
 // changes exactly those values, so here only structural checks remain. Accessors and constants that the rules core
-// calls (Enchantment .. Loot, ModifierEffects, Opposite, ValidateFaces, Check) are copied unchanged from the real file.
+// calls (Enchantment .. Loot, Difficulty / StageNormalTarget / StageRiskTarget, ModifierEffects, Opposite,
+// ValidateFaces, Check) are copied unchanged from the real file.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +22,12 @@ namespace DiceCraft.Core
         // p1.0.0
         public BossModifierDefinition Modifier(string id) => Required(bossModifiers, d => d.id, id);
         public LootKindDefinition Loot(string id) => Required(lootKinds, d => d.id, id);
+        // p1.1.5 (docs/specs/v115/RULES_DELTA.md 8): copied unchanged from the real file. The targets live in `difficulties`.
+        public const string DefaultDifficultyId = "D1";
+        public DifficultyDefinition Difficulty(string id) => Required(difficulties, d => d.id, string.IsNullOrEmpty(id) ? DefaultDifficultyId : id);
+        public string StageNormalTarget(string difficultyId, int stageIndex) => Difficulty(difficultyId).normalTargets[stageIndex];
+        public string StageRiskTarget(string difficultyId, int stageIndex)
+            => stages[stageIndex].riskEnabled ? ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(StageNormalTarget(difficultyId, stageIndex)) * 3 / 2) : null;
         // p1.1.2: the same list as Core/Rules/ConfigValidation.cs (14 codes retired, 8 added).
         public static readonly string[] ModifierEffects = { "SealOdd", "SealHigh", "SealRed", "SealHighest", "SealAlternate", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "LevelsDown", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "GrowthHalf", "EnchantSilence", "RollsDelta", "RollsFixed", "SubmissionsDelta", "CapacityDelta", "TargetPercent", "NoItems", "TollPerRoll", "DisableRandomPerHand", "MultiplierHalf", "BestHandOnly", "BaseAddHalf", "PipFlip" };
         private static T Required<T>(T[] entries, Func<T, string> key, string id)
@@ -37,7 +44,8 @@ namespace DiceCraft.Core
         }
         public void Validate()
         {
-            Check(controllers != null && handDefinitions != null && handDefinitions.Length == 13 && stages != null && stages.Length > 0, "Structure.");
+            // p1.1.5 (RULES_DELTA 2.3): 14 hand rows, scatter the last one (the fast scorer's hand indices rely on that order).
+            Check(controllers != null && handDefinitions != null && handDefinitions.Length == 14 && handDefinitions[13].id == "scatter" && stages != null && stages.Length > 0, "Structure.");
             Check(redRewards != null && redRewards.Length == 9, "Red rewards.");
             ValidateFaces(DiceFactory.CreateStandard(this, 1).faces);
             // p1.0.0 structure: complete three-stage cycles, a usable boss pool for every cycle, loot kinds, and stage
@@ -50,10 +58,26 @@ namespace DiceCraft.Core
             Check(bossModifiers.All(m => m.minCycle == cycles ? m.maxCycle == cycles : m.minCycle >= 1 && m.minCycle <= m.maxCycle && m.maxCycle < cycles), "Boss windows.");
             Check(bossModifiers.Count(m => m.minCycle == cycles) >= 1 && bossModifiers.Count(m => m.minCycle < cycles) >= cycles - 1, "Boss pools.");
             Check(lootKinds != null && lootKinds.Length >= 2 && lootKinds.All(k => k != null && k.weight > 0 && k.picks >= 1), "Loot kinds.");
+            // p1.1.5 (RULES_DELTA 8.2): the targets live in `difficulties` (D1..D5). The checks are the shipped
+            // ConfigValidation.ValidateDifficulties ones (minus the text-length check): 24 positive even decimal targets per
+            // tier, each stage 1.10-2.80 times the one before, a target never falling as the tier rises, and every boss
+            // target still even under every TargetPercent modifier. The pressure target is normal x 1.5 by rule (an even
+            // normal target keeps it whole). The values themselves are free: candidate configs change exactly these.
+            Check(difficulties != null && difficulties.Select(d => d?.id).SequenceEqual(new[] { "D1", "D2", "D3", "D4", "D5" }), "Difficulties D1..D5 in order.");
+            for (int t = 0; t < difficulties.Length; t++)
+            {
+                var d = difficulties[t];
+                Check(!string.IsNullOrWhiteSpace(d.displayName) && !string.IsNullOrWhiteSpace(d.shortText) && d.normalTargets != null && d.normalTargets.Length == stages.Length, "Difficulty: " + d.id);
+                for (int i = 0; i < stages.Length; i++)
+                {
+                    var target = ExactScoreMath.Parse(d.normalTargets[i]);
+                    Check(target > 0 && target % 2 == 0 && ExactScoreMath.SaveDecimal(target) == d.normalTargets[i], "Difficulty target: " + d.id + " stage " + (i + 1));
+                    if (i > 0) { var before = ExactScoreMath.Parse(d.normalTargets[i - 1]); Check(target * 100 >= before * 110 && target * 100 <= before * 280, "Difficulty step: " + d.id + " stage " + (i + 1)); }
+                    if (t > 0) Check(target >= ExactScoreMath.Parse(difficulties[t - 1].normalTargets[i]), "Difficulty order at stage " + (i + 1) + " (" + d.id + ")");
+                }
+            }
             foreach (var m in bossModifiers.Where(m => m.effects.Contains("TargetPercent")))
-                Check(m.amount > 100 && stages.Where(s => s.stageKind == "boss").All(s => (ExactScoreMath.Parse(s.normalTarget) * m.amount) % 200 == 0), "TargetPercent must keep boss targets even integers: " + m.id);
-            // p1.1.1 section 11: normal targets are even and a pressure target is exactly 3/2 of the normal one.
-            foreach (var s in stages) Check(ExactScoreMath.Parse(s.normalTarget) > 0 && ExactScoreMath.Parse(s.normalTarget) % 2 == 0 && (!s.riskEnabled || ExactScoreMath.Parse(s.riskTarget) * 2 == ExactScoreMath.Parse(s.normalTarget) * 3), "Stage target: " + s.stageId);
+                Check(m.amount > 100 && difficulties.All(d => Enumerable.Range(0, stages.Length).Where(i => stages[i].stageKind == "boss").All(i => (ExactScoreMath.Parse(d.normalTargets[i]) * m.amount) % 200 == 0)), "TargetPercent must keep boss targets even integers: " + m.id);
             // p1.1.1 structure the simulator relies on: the unique multiplier list and the growth catch-up steps.
             Check(shop != null && shop.uniqueControllerIds != null && growthCatchupPerCycle != null && enchantRules != null && enchantRules.shopChanceByCyclePercent != null && enchantRules.shopChanceByCyclePercent.Length == 8, "p1.1.1 shop and growth fields.");
         }
