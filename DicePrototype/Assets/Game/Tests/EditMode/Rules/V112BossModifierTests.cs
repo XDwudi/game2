@@ -10,8 +10,8 @@ namespace DiceCraft.Core.Tests
     // rule text. Every expected value is derived in the comment next to it; none is copied from the scorer's output.
     //
     // Fixture conventions (as V111ScoringTests). Dice are written "4Rg,1Bx": pip, effective colour (R red, B blue), then
-    // g = gold face up, x = glass die. Unless a test says otherwise: level 0 everywhere (pair x2, two pair x3, trips x4,
-    // full house x6, quads x8, five of a kind x12, straight x10; all blue +0.25, all red +0.5), no rolls left, capacity
+    // g = gold face up, x = glass die. Unless a test says otherwise: level 0 everywhere (RULES_DELTA 2: scatter x1, pair x2.5, two pair x4, trips x5,
+    // full house x6, quads x8, five of a kind x12, straight x10; blue adds 1 to H, red adds 1.5), no rolls left, capacity
     // 5, 5 ordinary slots, 5 permanent dice, 3 rolls used, 3 submissions left, empty wallet. The red group of 0-2 dice is x1.
     public sealed class V112BossModifierTests
     {
@@ -61,10 +61,10 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_SealHighest_SealsTheOneHighestDieAndTheLeftmostOnATie()
         {
-            // 6,3,6,2 all blue: a pair of 6 (x2). The first 6 is sealed: base 0 + 3 + 6 + 2 = 11; 11 x 2 x 1.25 = 27.5 -> 27.
+            // 6,3,6,2 all blue: a pair of 6. The first 6 is sealed: B = 0 + 3 + 6 + 2 = 11; floor(11 x (2.5 + 1)) = 38.
             var b = Score(Snap("6B,3B,6B,2B", "B05"));
             Assert.That(b.sealedDice, Is.EqualTo(new[] { true, false, false, false })); Assert.That(b.pipSum, Is.EqualTo("11"));
-            Assert.That(b.chosenGroupId, Is.EqualTo("pair"), "a sealed die still counts for the hand"); Assert.That(b.score, Is.EqualTo("27"));
+            Assert.That(b.chosenGroupId, Is.EqualTo("pair"), "a sealed die still counts for the hand"); Assert.That(b.score, Is.EqualTo("38"));
             // 3,6,6: the first 6 is the second die.
             Assert.That(Score(Snap("3B,6B,6B", "B05")).sealedDice, Is.EqualTo(new[] { false, true, false }));
             // A single die is always the highest one.
@@ -74,15 +74,14 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_SealHighest_ComparesEffectivePipsAndKeepsGoldAndRetriggers()
         {
-            // C12 turns 5 into 6 before the comparison: effective 6,6,2, the first 6 is sealed. Base 0 + 6 + 2 = 8, a pair of
-            // 6 (x2), all blue +0.25: 8 x 2 x 1.25 = 20.
+            // C12 turns 5 into 6 before the comparison. The first 6 is sealed, so (0 + 6 + 2) x (2.5 + 1) = 28.
             var odd = Score(Snap("5B,6B,2B", "B05", Card("C12", 1)));
-            Assert.That(odd.effectivePips, Is.EqualTo(new[] { 6, 6, 2 })); Assert.That(odd.sealedDice, Is.EqualTo(new[] { true, false, false })); Assert.That(odd.score, Is.EqualTo("20"));
-            // A sealed gold 6 retriggered by C67: it still contributes 0 (x2) and its gold face still adds +0.5.
-            // Base 0 + 2 = 2, scatter x1, A = 0.25 + 0.5: 2 x 1.75 = 3.5 -> 3.
+            Assert.That(odd.effectivePips, Is.EqualTo(new[] { 6, 6, 2 })); Assert.That(odd.sealedDice, Is.EqualTo(new[] { true, false, false })); Assert.That(odd.score, Is.EqualTo("28"));
+            // RULES_DELTA 4.5 and 4.7: C67 repeats the sealed gold 6 and the 2. The 6 still contributes 0,
+            // and its gold face adds 0.5 to A. (0 x 2 + 2 x 2) x (1 + 1) x (1 + 0.5) = 12.
             var gold = Score(Snap("6Bg,2B", "B05", Card("C67", 1)));
-            Assert.That(gold.sealedDice, Is.EqualTo(new[] { true, false })); Assert.That(gold.pipRetriggers, Is.EqualTo(new[] { 1, 0 }));
-            Assert.That(gold.pipContributions, Is.EqualTo(new long[] { 0, 2 })); Assert.That(gold.additiveTotal100, Is.EqualTo(75)); Assert.That(gold.score, Is.EqualTo("3"));
+            Assert.That(gold.sealedDice, Is.EqualTo(new[] { true, false })); Assert.That(gold.pipRetriggers, Is.EqualTo(new[] { 1, 1 }));
+            Assert.That(gold.pipContributions, Is.EqualTo(new long[] { 0, 2 })); Assert.That(gold.additiveTotal100, Is.EqualTo(50)); Assert.That(gold.score, Is.EqualTo("12"));
         }
 
         // ---- Section 4.3: LevelsDown (B24, B35) ----
@@ -90,32 +89,32 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_LevelsDown_ReadsHandsAndColoursThreeLevelsLowerButNeverBelowZero()
         {
-            // Trips at level 5 is read at 2 (x4 + 2 x 1.25 = x6.5); all blue at level 4 is read at 1 (+0.75).
-            // Base 4 + 4 + 4 + 2 + 1 = 15: 15 x 6.5 x 1.75 = 170.625 -> 170.
+            // RULES_DELTA 2 and 7: trips at level 5 is read at 2 (5 + 2 x 1.5 = 8);
+            // blue at level 4 is read at 1 (1 + 1 = 2). (4 + 4 + 4 + 2 + 1) x (8 + 2) = 150.
             var s = Snap("4B,4B,4B,2B,1B", "B24"); s.handLevels = Levels("trips=5"); s.colorLevels = Levels("all_blue=4");
-            var b = Score(s); Assert.That(b.groupMult100, Is.EqualTo(650)); Assert.That(b.colorAdd100, Is.EqualTo(75)); Assert.That(b.score, Is.EqualTo("170"));
-            // Without the boss: x(4 + 5 x 1.25) = x10.25, +2.25: 15 x 10.25 x 3.25 = 499.6875 -> 499.
+            var b = Score(s); Assert.That(b.groupMult100, Is.EqualTo(800)); Assert.That(b.colorHandMult100, Is.EqualTo(200)); Assert.That(b.colorAdd100, Is.Zero); Assert.That(b.score, Is.EqualTo("150"));
+            // Without the boss: floor(15 x ((5 + 5 x 1.5) + (1 + 4 x 1))) = 262.
             var free = Snap("4B,4B,4B,2B,1B", ""); free.handLevels = Levels("trips=5"); free.colorLevels = Levels("all_blue=4");
-            Assert.That(Score(free).score, Is.EqualTo("499"));
-            // A pair at level 2 is read at 0 (x2): 4 + 4 = 8, 8 x 2 x 1.25 = 20.
-            var low = Snap("4B,4B", "B24"); low.handLevels = Levels("pair=2"); Assert.That(Score(low).score, Is.EqualTo("20"));
+            Assert.That(Score(free).score, Is.EqualTo("262"));
+            // A pair at level 2 is read at 0: (4 + 4) x (2.5 + 1) = 28.
+            var low = Snap("4B,4B", "B24"); low.handLevels = Levels("pair=2"); Assert.That(Score(low).score, Is.EqualTo("28"));
         }
 
         [Test]
         public void V112_LevelsDown_CanChangeTheScoringGroupAndLeavesTheUpgradeCapToTheRealLevel()
         {
-            // 4,4,4,2,2: trips at real level 4 is x9 and beats the full house (x6); read 3 lower it is x5.25, so the full house
-            // scores. Base 16, all blue +0.25: 16 x 9 x 1.25 = 180 without the boss, 16 x 6 x 1.25 = 120 with it.
-            var s = Snap("4B,4B,4B,2B,2B", "B24"); s.handLevels = Levels("trips=4");
-            var b = Score(s); Assert.That(b.chosenGroupId, Is.EqualTo("full_house")); Assert.That(b.score, Is.EqualTo("120"));
-            var free = Snap("4B,4B,4B,2B,2B", ""); free.handLevels = Levels("trips=4");
-            var f = Score(free); Assert.That(f.chosenGroupId, Is.EqualTo("trips")); Assert.That(f.score, Is.EqualTo("180"));
+            // RULES_DELTA 2.3 and 7: trips at level 3 is 5 + 3 x 1.5 = 9.5, ahead of full house 6.
+            // Read 3 lower, trips is 5, so full house wins. B = 16: 16 x (9.5 + 1) = 168 or 16 x (6 + 1) = 112.
+            var s = Snap("4B,4B,4B,2B,2B", "B24"); s.handLevels = Levels("trips=3");
+            var b = Score(s); Assert.That(b.chosenGroupId, Is.EqualTo("full_house")); Assert.That(b.score, Is.EqualTo("112"));
+            var free = Snap("4B,4B,4B,2B,2B", ""); free.handLevels = Levels("trips=3");
+            var f = Score(free); Assert.That(f.chosenGroupId, Is.EqualTo("trips")); Assert.That(f.score, Is.EqualTo("168"));
             // C43 asks for +1 on a five of a kind that really is at the cap (12): nothing is applied, although it scored at 9.
             var cap = Snap("4B,4B,4B,4B,4B", "B24", Card("C43", 1)); cap.handLevels = Levels("five_kind=12"); cap.previousPrimaryHandId = "five_kind";
             var c = Score(cap); Assert.That(c.groupMult100, Is.EqualTo(1200 + 400 * 9));
             Assert.That(c.afterScorePlan.upgradeRequested, Is.EqualTo(1)); Assert.That(c.afterScorePlan.upgradeApplied, Is.Zero);
             // B35 reads the levels 3 lower too.
-            var final = Snap("4B,4B", "B35"); final.handLevels = Levels("pair=5"); Assert.That(Score(final).groupMult100, Is.EqualTo(200 + 75 * 2));
+            var final = Snap("4B,4B", "B35"); final.handLevels = Levels("pair=5"); Assert.That(Score(final).groupMult100, Is.EqualTo(250 + 100 * 2));
         }
 
         // ---- Section 4.5: MultiplierHalf (B29) ----
@@ -123,9 +122,9 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_MultiplierHalf_HalvesEveryCardFactorAboveOneOnly()
         {
-            // 2,3 all blue: scatter, base 5, A = 0.25. C02 x3 -> x2: 5 x 1.25 x 2 = 12.5 -> 12 (without the boss 18.75 -> 18).
+            // 2,3 all blue: C02 x3 becomes x2. 5 x (1 + 1) x 2 = 20, or 5 x (1 + 1) x 3 = 30 without the boss.
             Assert.That(Factors(Score(Snap("2B,3B", "B29", Card("C02", 1)))), Is.EqualTo(new[] { "C02=2/1" }));
-            Assert.That(Score(Snap("2B,3B", "B29", Card("C02", 1))).score, Is.EqualTo("12")); Assert.That(Score(Snap("2B,3B", "", Card("C02", 1))).score, Is.EqualTo("18"));
+            Assert.That(Score(Snap("2B,3B", "B29", Card("C02", 1))).score, Is.EqualTo("20")); Assert.That(Score(Snap("2B,3B", "", Card("C02", 1))).score, Is.EqualTo("30"));
             // C09 x2.5 -> x1.75; C54 at its start x1.25 -> x1.125; C49 without a 5 keeps x0.5.
             Assert.That(Factors(Score(Snap("2B,3B", "B29", Cards("C09", "C54", "C49")))), Is.EqualTo(new[] { "C09=7/4", "C54=9/8", "C49=1/2" }));
             // C71 with two 6s in the pool: (3/2)^2 = 9/4 is halved once as a whole: (9/4 + 1) / 2 = 13/8.
@@ -138,9 +137,9 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_MultiplierHalf_LeavesTheItemFactorAndMarksHalvedStepsInTheExplanation()
         {
-            // C02 x2 (halved), C49 without a 5 x0.5 (kept) and the item x2 (kept): 5 x 1.25 x 2 x 0.5 x 2 = 12.5 -> 12.
+            // C02 x2 after halving, C49 x0.5 and the item x2: 5 x (1 + 1) x 2 x 0.5 x 2 = 20.
             var s = Snap("2B,3B", "B29", Cards("C02", "C49")); s.scoreItemMultiplier = 2;
-            var b = Score(s); Assert.That(b.globalFactors.Select(f => f.numerator + "/" + f.denominator), Is.EqualTo(new[] { "2/1" })); Assert.That(b.score, Is.EqualTo("12"));
+            var b = Score(s); Assert.That(b.globalFactors.Select(f => f.numerator + "/" + f.denominator), Is.EqualTo(new[] { "2/1" })); Assert.That(b.score, Is.EqualTo("20"));
             var steps = ScoreExplanation.Build(s, b, cfg).global.Where(x => x.kind == "controller").ToArray();
             Assert.That(steps.Select(x => x.sourceId + ":" + (x.note ?? "")), Is.EqualTo(new[] { "C02:B29", "C49:" }), "only the halved factor is marked");
         }
@@ -150,15 +149,15 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_BaseAddHalf_HalvesEachAddRoundedDownAndKeepsPipsMultipliersAndTheRollBonus()
         {
-            // 1 (glass), 4, 4 all blue: a pair of 4 (x2), A = 0.25. Cards C10 (+15 on a 1), C17 (+9 on 1-3), C27 (+20 per
+            // 1 (glass), 4, 4 all blue: H = pair 2.5 + blue 1. Cards C10 (+15 on a 1), C17 (+9 on 1-3), C27 (+20 per
             // paired pip), C50 (+30) with a base enchantment (+15).
-            // Without the boss: die 1 = (1 + 15 + 9) x 3 = 75; base 75 + 4 + 4 + 20 + 30 + 15 = 148; 148 x 2 x 1.25 = 370.
-            // With it: die 1 = (1 + 7 + 4) x 3 = 36; base 36 + 4 + 4 + 10 + 15 + 7 = 76; 76 x 2 x 1.25 = 190.
+            // Without the boss: die 1 = (1 + 15 + 9) x 3 = 75; base 75 + 4 + 4 + 20 + 30 + 15 = 148; 148 x (2.5 + 1) = 518.
+            // With it: die 1 = (1 + 7 + 4) x 3 = 36; base 36 + 4 + 4 + 10 + 15 + 7 = 76; 76 x (2.5 + 1) = 266.
             var cards = new[] { Card("C10", 1), Card("C17", 2), Card("C27", 3), Card("C50", 4, "base10") };
-            Assert.That(Score(Snap("1Bx,4B,4B", "", cards)).score, Is.EqualTo("370"));
+            Assert.That(Score(Snap("1Bx,4B,4B", "", cards)).score, Is.EqualTo("518"));
             var s = Snap("1Bx,4B,4B", "B39", cards); var b = Score(s);
             Assert.That(b.pipContributions, Is.EqualTo(new long[] { 36, 4, 4 })); Assert.That(b.pairBaseAdd, Is.EqualTo(10)); Assert.That(b.steadyBaseAdd, Is.EqualTo(15));
-            Assert.That(b.enchantBaseAdd, Is.EqualTo(7)); Assert.That(b.baseTotal, Is.EqualTo("76")); Assert.That(b.score, Is.EqualTo("190"));
+            Assert.That(b.enchantBaseAdd, Is.EqualTo(7)); Assert.That(b.baseTotal, Is.EqualTo("76")); Assert.That(b.score, Is.EqualTo("266"));
             var trace = ScoreExplanation.Build(s, b, cfg);
             Assert.That(trace.dice[0].steps.Select(x => x.kind + ":" + x.operand + ":" + (x.note ?? "")), Is.EqualTo(new[] { "contribution:7:B39", "contribution:4:B39", "glass:3:" }));
             Assert.That(trace.global.Where(x => x.kind == "controller_base" || x.kind == "enchantment_base").Select(x => x.operand + ":" + x.note), Is.EqualTo(new[] { "10:B39", "15:B39", "7:B39" }));
@@ -167,12 +166,12 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_BaseAddHalf_HalvesGrowthBaseCardsButNotTheRetriggerOrTheUnusedRolls()
         {
-            // C55 starts at +12 -> +6. One roll left: +3, not halved. 2,3 all blue scatter: base 5 + 3 + 6 = 14; 14 x 1.25 = 17.5 -> 17.
+            // C55 starts at +12, halved to +6. The unused roll adds 3. (2 + 3 + 3 + 6) x (1 + 1) = 28.
             var s = Snap("2B,3B", "B39", Card("C55", 1)); s.rollsRemaining = 1;
-            var b = Score(s); Assert.That(b.controllerBaseAdds.Single().amount, Is.EqualTo("6")); Assert.That(b.unusedRollBonus, Is.EqualTo(3)); Assert.That(b.score, Is.EqualTo("17"));
-            // C66 repeats a 1 once; its halved contribution (1 + 7 from C10) is what repeats: 8 x 2 = 16 (scatter, 16 x 1.25 = 20).
+            var b = Score(s); Assert.That(b.controllerBaseAdds.Single().amount, Is.EqualTo("6")); Assert.That(b.unusedRollBonus, Is.EqualTo(3)); Assert.That(b.score, Is.EqualTo("28"));
+            // C66 repeats a 1 once; its halved contribution is 1 + 7 from C10. (1 + 7) x 2 x (1 + 1) = 32.
             var again = Score(Snap("1B", "B39", Cards("C10", "C66")));
-            Assert.That(again.pipContributions, Is.EqualTo(new long[] { 8 })); Assert.That(again.pipSum, Is.EqualTo("16")); Assert.That(again.score, Is.EqualTo("20"));
+            Assert.That(again.pipContributions, Is.EqualTo(new long[] { 8 })); Assert.That(again.pipSum, Is.EqualTo("16")); Assert.That(again.score, Is.EqualTo("32"));
         }
 
         // ---- Section 4.8: PipFlip (B40) ----
@@ -180,11 +179,11 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_PipFlip_TurnsEveryFaceUpPipIntoSevenMinusItBeforeTheOtherPipChanges()
         {
-            // 1,1,6,2 read as 6,6,1,5: a pair of 6 (x2), base 18, all blue: 18 x 2 x 1.25 = 45.
+            // 1,1,6,2 read as 6,6,1,5: (6 + 6 + 1 + 5) x (2.5 + 1) = 63.
             var b = Score(Snap("1B,1B,6B,2B", "B40"));
-            Assert.That(b.effectivePips, Is.EqualTo(new[] { 6, 6, 1, 5 })); Assert.That(b.chosenGroupId, Is.EqualTo("pair")); Assert.That(b.score, Is.EqualTo("45"));
-            // C144 (all even) on 1,3,5 reads 6,4,2: +4; 6 + 4 + 2 = 12 scatter, A = 0.25 + 4: 12 x 5.25 = 63.
-            Assert.That(Score(Snap("1B,3B,5B", "B40", Card("C144", 1))).score, Is.EqualTo("63"));
+            Assert.That(b.effectivePips, Is.EqualTo(new[] { 6, 6, 1, 5 })); Assert.That(b.chosenGroupId, Is.EqualTo("pair")); Assert.That(b.score, Is.EqualTo("63"));
+            // C144 (RULES_DELTA 4.3) sees 6,4,2 after the flip: (6 + 4 + 2) x (1 + 1) x (1 + 4) = 120.
+            Assert.That(Score(Snap("1B,3B,5B", "B40", Card("C144", 1))).score, Is.EqualTo("120"));
             // C12 acts after the flip: 2 reads 5, then 6.
             Assert.That(Score(Snap("2B", "B40", Card("C12", 1))).effectivePips, Is.EqualTo(new[] { 6 }));
         }
@@ -192,15 +191,17 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_PipFlip_ReadsThePoolFlippedAndLeavesPrintedPipReadersAlone()
         {
-            // C72 adds 3 x the pool pip sum: pool 1 + 2 reads 6 + 5 = 11 -> +33. Die 3 reads 4: base 37, 37 x 1.25 = 46.25 -> 46.
+            // C72 adds 3 x the pool pip sum: pool 1 + 2 reads 6 + 5 = 11 -> +33. Die 3 reads 4: (4 + 33) x (1 + 1) = 74.
             var pool = Snap("3B", "B40", Card("C72", 1)); pool.poolDice = Pool(1, 2);
-            Assert.That(Score(pool).baseTotal, Is.EqualTo("37")); Assert.That(Score(pool).score, Is.EqualTo("46"));
+            Assert.That(Score(pool).baseTotal, Is.EqualTo("37")); Assert.That(Score(pool).score, Is.EqualTo("74"));
             // C94 adds the printed opposite pip of the face that is up. A 1 is up (opposite 6): it reads 6 and adds 6 -> 12.
             var mirror = Score(Snap("1B", "B40", Card("C94", 1)));
             Assert.That(mirror.pipContributions, Is.EqualTo(new long[] { 12 })); Assert.That(Score(Snap("1B", "", Card("C94", 1))).pipContributions, Is.EqualTo(new long[] { 7 }));
-            // C137's star pip is compared with the flipped pip: star 6, a 1 is up -> +1.
+            // C137 sees the flipped 6: one match adds 2 and retriggers once (RULES_DELTA 4.4).
             var star = Card("C137", 1); star.state.starPip = 6;
-            Assert.That(Score(Snap("1B", "B40", star)).additiveEntries.Any(e => e.abilityId == "C137" && e.amount100 == 100), Is.True);
+            var matched = Score(Snap("1B", "B40", star));
+            Assert.That(matched.additiveEntries.Any(e => e.abilityId == "C137" && e.amount100 == 200), Is.True);
+            Assert.That(matched.pipRetriggers, Is.EqualTo(new[] { 1 }));
         }
 
         // ---- Section 4.4: candidates of DisableRandomPerHand ----
@@ -223,7 +224,7 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_Config_HasThe31ModifiersWithWindowsAndHints()
         {
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.4")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(10)); // p1.1.3 kept the 31 modifiers
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.5")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(11)); // RULES_DELTA 9
             Assert.That(cfg.removedBossModifierIds, Is.EqualTo(new[] { "B01", "B03", "B04", "B07", "B08", "B14", "B15", "B18", "B23" }));
             Assert.That(cfg.bossModifiers.Length, Is.EqualTo(31)); Assert.That(cfg.bossModifiers.Count(m => m.IsFinal), Is.EqualTo(9));
             Assert.That(cfg.bossModifiers.All(m => !string.IsNullOrWhiteSpace(m.hint)), Is.True);

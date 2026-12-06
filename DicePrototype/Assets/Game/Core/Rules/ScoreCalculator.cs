@@ -397,8 +397,13 @@ namespace DiceCraft.Core
             // grows (positive delta; C54's halving and another C161 do not count).
             int grownOthers = growthChanges.Count(g => !g.halve && g.delta > 0);
             if (grownOthers > 0)
+            {
                 foreach (var c in instances.Where(x => x.alive && !disabledNow.Contains(x.instanceId) && x.definitionId == "C161"))
                     growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C161", delta = checked((long)cfg.Controller("C161").parameters.growthEvent * grownOthers) });
+                // The plan stays in card order (one entry per real instance), C161's entries included.
+                var position = instances.Select((x, i) => new { x.instanceId, i }).ToDictionary(x => x.instanceId, x => x.i, StringComparer.Ordinal);
+                growthChanges = growthChanges.OrderBy(g => position[g.ownerInstanceId]).ToList();
+            }
             // v1.0 factors outside the controller chain: the item multiplier (I09) and the boss half-score effects.
             var globalFactors = new List<MultiplierFactor>(); BigInteger gnum = 1, gden = 1;
             if (s.scoreItemMultiplier > 1) { globalFactors.Add(new MultiplierFactor { emitterId = "ITEM", abilityId = "I09", numerator = ExactScoreMath.SaveDecimal(s.scoreItemMultiplier), denominator = "1" }); gnum *= s.scoreItemMultiplier; }

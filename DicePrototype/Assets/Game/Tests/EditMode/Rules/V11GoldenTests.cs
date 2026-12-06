@@ -85,6 +85,9 @@ namespace DiceCraft.Core.Tests
                     cards.Add(source.emitterDefinitionId); cards.Add(source.abilityId);
                 }
             }
+            // p1.1.5 (T-015): C34 / C35 score per die since p1.1.5; the older inputs that now trigger them do not make them
+            // part of the historical inventory (their cases are the p1.1.5 new ones).
+            cards.ExceptWith(V113Golden.NewlyScoringP115);
             return cards;
         }
 
@@ -127,14 +130,23 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void GoldenV11_ConditionalCardsAlsoHaveTwoUntriggeredCopies()
         {
-            var slice = Slice(); var conditional = HistoricalScoringCards().Except(AlwaysTriggered).Except(NowAlwaysP113).Concat(new[] { Replaced }).ToArray();
+            var slice = Slice(); var conditional = HistoricalScoringCards().Except(AlwaysTriggered).Except(NowAlwaysP113).Except(V113Golden.NowAlwaysP115).Concat(new[] { Replaced }).ToArray();
             Assert.That(conditional, Is.Not.Empty);
-            CollectionAssert.AreEquivalent(conditional, slice.Where(c => Family(c) == "two_miss").Select(Card).Where(c => !NowAlwaysP113.Contains(c)).ToArray(),
+            CollectionAssert.AreEquivalent(conditional, slice.Where(c => Family(c) == "two_miss").Select(Card).Where(c => !NowAlwaysP113.Contains(c) && !V113Golden.NowAlwaysP115.Contains(c)).ToArray(),
                 "Every conditionally triggered scoring card requires a natural miss.");
+            // p1.1.5 (T-015): C06 and C109 trigger on every submission now, so their old two-copy miss triggers both copies.
+            foreach (string card in V113Golden.NowAlwaysP115)
+                Assert.That(slice.Any(c => HasCopiesCase(c, card, 2, true, "two_miss")), Is.True, card + ": p1.1.5 made it trigger on every submission.");
             foreach (string card in NowAlwaysP113)
                 Assert.That(slice.Any(c => HasCopiesCase(c, card, 2, true, "two_miss")), Is.True, card + ": p1.1.3 removed its condition, so the old two-copy miss now triggers both copies.");
             foreach (string card in conditional)
             {
+                if (V113Golden.MissFromP115.Contains(card) && !slice.Any(c => HasCopiesCase(c, card, 2, false, "two_miss")))
+                {
+                    // p1.1.5 (T-015): the old two-copy miss now triggers; the p1.1.5 natural miss stands in for it.
+                    Assert.That(V113Golden.TaggedP115(card, "miss").Any(c => !V113Golden.Strings(c.expected["triggeredControllerIds"]).Contains(card)), Is.True, card + " needs a natural p1.1.5 miss.");
+                    continue;
+                }
                 if (MissFromMatrix.Contains(card))
                 {
                     Assert.That(slice.Any(c => HasCopiesCase(c, card, 2, false, "two_miss")), Is.False, card + " misses again with two copies; drop the matrix exception.");

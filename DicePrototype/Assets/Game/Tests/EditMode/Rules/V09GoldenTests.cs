@@ -78,7 +78,10 @@ namespace DiceCraft.Core.Tests
                 checkedCards++;
                 Assert.That(present.TryGetValue(definition.id, out int seen) ? seen : 0, Is.GreaterThanOrEqualTo(2), definition.id + " cases");
                 Assert.That((definition.id == "C91" ? wholeTriggered : triggered).ContainsKey(definition.id), Is.True, definition.id + " has no triggered case");
-                if (!always.Contains(definition.id)) Assert.That(missed.ContainsKey(definition.id), Is.True, definition.id + " has no untriggered case");
+                // p1.1.5 (T-015): a card whose old miss now triggers takes its natural miss from the p1.1.5 cases.
+                if (!always.Contains(definition.id) && !V113Golden.NowAlwaysP115.Contains(definition.id) && V113Golden.MissFromP115.Contains(definition.id) && !missed.ContainsKey(definition.id))
+                    Assert.That(V113Golden.TaggedP115(definition.id, "miss").Any(c => !V113Golden.Strings(c.expected["triggeredControllerIds"]).Contains(definition.id)), Is.True, definition.id + " has no untriggered p1.1.5 case");
+                else if (!always.Contains(definition.id) && !V113Golden.NowAlwaysP115.Contains(definition.id)) Assert.That(missed.ContainsKey(definition.id), Is.True, definition.id + " has no untriggered case");
             }
             Assert.That(checkedCards, Is.EqualTo(42), "scoring controllers C54-C103 (C78 and C79, retired in p1.1.3, did not score)");
         }

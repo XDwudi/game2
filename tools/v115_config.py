@@ -113,6 +113,8 @@ CARDS = {
     "C36": ({"requireEmptySlot": False}, [], None),
     "C37": ({"requireEmptySlot": False}, [], None),
     "C60": ({"cardChangeEvent": 30}, [], None),
+    # 2.4 (W4 reading G-04): scatter is upgradable, so C43's descriptive flag follows the rule (no code reads it).
+    "C43": ({"scatterCanUpgrade": True}, [], None),
 }
 # RULES_DELTA 5 (display texts come from CARD_TEXT.md).
 NEW_CARDS = {
@@ -204,7 +206,7 @@ def build():
         raise ValueError("content counts differ from RULES_DELTA 5")
     # Text: the signed table (CARD_TEXT.md) for every card it lists, names for the new cards.
     texts, difficulty_text = text_table()
-    expected = set(CARDS) | set(NEW_CARDS) | {"C43"}
+    expected = set(CARDS) | set(NEW_CARDS)
     if set(texts) != expected:
         raise ValueError(f"CARD_TEXT.md rows differ from the changed cards: {sorted(set(texts) ^ expected)}")
     for cid, t in texts.items():

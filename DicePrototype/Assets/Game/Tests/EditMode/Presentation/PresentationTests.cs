@@ -53,17 +53,18 @@ namespace DiceCraft.Presentation.Tests
         {
             var snap = Snap(new[] { 6, 6, 6, 6, 6 }, Card("C02", 1), Card("C30", 2), Card("C31", 3), Card("C32", 4));
             snap.handLevels = new[] { new HandLevel { handId = "five_kind", level = 4 } }; snap.colorLevels = new[] { new HandLevel { handId = "all_blue", level = 4 } }; snap.rollsRemaining = 2;
-            // p1.1.1 (W7a; RULES_DELTA 2, 3.1, 4): base 30 + 2 unused rolls x 3 = 36; five of a kind level 4 x28; the bonus
-            // line is all-blue level 4 (+2.25) + C30 (+2.5) + C32 (+3) = +7.75, so x8.75; C02 x3 and C31 x3.
-            // 36 x 28 x 8.75 x 9 = 79380, total multiplier 28 x 8.75 x 9 = 2205 (tier 4: >= 1024). p1.1.0 gave 181440 and 5040.
-            var r = Build(snap); Assert.That(r.ScoreDecimal, Is.EqualTo("79380")); Assert.That(r.MultiplierNumeratorDecimal, Is.EqualTo("2205")); Assert.That(r.MultiplierDenominatorDecimal, Is.EqualTo("1"));
+            // p1.1.5 (RULES_DELTA 2.1; TEST_CHANGES T-016): base 30 + 2 unused rolls x 3 = 36; five of a kind level 4 x28 plus
+            // all-blue level 4 (+5) in the hand multiplier: x33; the bonus line is C30 (+2.5) + C32 (+3) = +5.5, so x6.5; C02 x3
+            // and C31 x3. 36 x 33 x 6.5 x 9 = 69498, total multiplier 33 x 6.5 x 9 = 3861/2 (tier 4: >= 1024).
+            // p1.1.4 gave 79380 and 2205 (the colour was a bonus line entry).
+            var r = Build(snap); Assert.That(r.ScoreDecimal, Is.EqualTo("69498")); Assert.That(r.MultiplierNumeratorDecimal, Is.EqualTo("3861")); Assert.That(r.MultiplierDenominatorDecimal, Is.EqualTo("2"));
             Assert.That(r.ChainCount, Is.EqualTo(4)); Assert.That(r.ComboTier, Is.EqualTo(4)); Assert.That(r.QualifiedAfter, Is.False); Assert.That(r.Events.Any(e => e.EffectFamily == "qualified"), Is.False);
             // The two bonus cards add to the bonus line (and count for the chain), then the line multiplies once.
             var bonuses = r.Events.Where(e => e.EffectFamily == "controller_additive").ToArray();
-            Assert.That(bonuses.Select(e => e.EmitterId + e.Operation + e.Operand), Is.EqualTo(new[] { "c2+5/2", "c4+3" })); Assert.That(bonuses.Last().AfterValue, Is.EqualTo("31/4"));
-            var line = r.Events.Single(e => e.EffectFamily == "additive"); Assert.That(line.Operand, Is.EqualTo("35/4")); Assert.That(line.BeforeValue, Is.EqualTo("1008")); Assert.That(line.AfterValue, Is.EqualTo("8820"));
+            Assert.That(bonuses.Select(e => e.EmitterId + e.Operation + e.Operand), Is.EqualTo(new[] { "c2+5/2", "c4+3" })); Assert.That(bonuses.Last().AfterValue, Is.EqualTo("11/2"));
+            var line = r.Events.Single(e => e.EffectFamily == "additive"); Assert.That(line.Operand, Is.EqualTo("13/2")); Assert.That(line.BeforeValue, Is.EqualTo("1188")); Assert.That(line.AfterValue, Is.EqualTo("7722"));
             Assert.That(line.Phase, Is.EqualTo(PresentationPhase.ControllerAndEnchant)); Assert.That(line.EmitterId, Is.Null); Assert.That(line.CountsForChain, Is.False);
-            Assert.That(r.Events.Single(e => e.EffectFamily == "color").Operand, Is.EqualTo("9/4"));
+            Assert.That(r.Events.Any(e => e.EffectFamily == "color"), Is.False, "p1.1.5: the colour is a term of the hand multiplier, not a bonus line entry");
         }
         [Test] public void FX06_BonusLineIsShownBeforeTheCardMultipliers()
         {
@@ -112,12 +113,12 @@ namespace DiceCraft.Presentation.Tests
         [Test] public void FX03_ZeroAndFractionAreNonIdentityScoringSources()
         {
             // p1.1.1 (W7a; RULES_DELTA 4.2 C49): without a five the card halves the hand - it no longer zeroes it, so the
-            // total carries no "×0" note. 2 x (1 + 0.25 all-blue) x 1/2 = 1.25 -> 1. The fraction still counts for the chain.
-            var r = Build(Snap(new[] { 2 }, Card("C49", 1))); Assert.That(r.ChainCount, Is.EqualTo(1)); Assert.That(r.ComboTier, Is.Zero); Assert.That(r.ScoreDecimal, Is.EqualTo("1"));
+            // total carries no "×0" note. p1.1.5 (T-016): 2 x (scatter 1 + all-blue 1) x 1/2 = 2. The fraction still counts for the chain.
+            var r = Build(Snap(new[] { 2 }, Card("C49", 1))); Assert.That(r.ChainCount, Is.EqualTo(1)); Assert.That(r.ComboTier, Is.Zero); Assert.That(r.ScoreDecimal, Is.EqualTo("2"));
             Assert.That(r.Events.Single(e => e.EffectFamily == "controller").Operand, Is.EqualTo("1/2")); Assert.That(r.Events.Single(e => e.EffectFamily == "final_score").Detail, Is.Null);
-            Assert.That(r.Events.Single(e => e.EffectFamily == "additive").Phase, Is.EqualTo(PresentationPhase.BaseAndStructure), "only the colour added to the bonus line");
-            // With a five it only adds +1.5 to the bonus line: 5 x (1 + 0.25 + 1.5) = 13.75 -> 13, still one card in the chain.
-            var five = Build(Snap(new[] { 5 }, Card("C49", 1))); Assert.That(five.ScoreDecimal, Is.EqualTo("13")); Assert.That(five.ChainCount, Is.EqualTo(1));
+            Assert.That(r.Events.Single(e => e.EffectFamily == "additive").Phase, Is.EqualTo(PresentationPhase.BaseAndStructure), "nothing was added to the bonus line");
+            // With a five it only adds +1.5 to the bonus line: 5 x 2 x (1 + 1.5) = 25, still one card in the chain.
+            var five = Build(Snap(new[] { 5 }, Card("C49", 1))); Assert.That(five.ScoreDecimal, Is.EqualTo("25")); Assert.That(five.ChainCount, Is.EqualTo(1));
             Assert.That(five.Events.Any(e => e.EffectFamily == "controller"), Is.False); Assert.That(five.Events.Single(e => e.EffectFamily == "controller_additive").Operand, Is.EqualTo("3/2"));
         }
         [Test] public void FX04_SharedHalfRevealOnceBeforeBothFactors()
@@ -135,9 +136,14 @@ namespace DiceCraft.Presentation.Tests
         }
         [Test] public void EffectiveRedIdentityAndItemOverrideDoNotFabricateContribution()
         {
-            var snap = Snap(new[] { 1 }, Card("C03", 1)); Assert.That(Build(snap).ChainCount, Is.EqualTo(1));
-            snap.dice[0].currentColor = "red"; Assert.That(Build(snap).ChainCount, Is.Zero);
-            snap.dice[0].currentColor = "blue"; snap.redWave = true; Assert.That(Build(snap).ChainCount, Is.Zero);
+            // p1.1.5 (RULES_DELTA 4.5; T-016): C03 also counts the first die again, so it always takes part in the chain; the
+            // colour identity itself still shows only when it changes the colour.
+            var snap = Snap(new[] { 1 }, Card("C03", 1)); var blue = Build(snap); Assert.That(blue.ChainCount, Is.EqualTo(1));
+            Assert.That(blue.Events.Any(e => e.EffectFamily == "effective_color"), Is.True);
+            snap.dice[0].currentColor = "red"; var red = Build(snap); Assert.That(red.ChainCount, Is.EqualTo(1), "the retrigger");
+            Assert.That(red.Events.Any(e => e.EffectFamily == "effective_color"), Is.False, "an already red die is not repainted");
+            snap.dice[0].currentColor = "blue"; snap.redWave = true; var wave = Build(snap); Assert.That(wave.ChainCount, Is.EqualTo(1), "the retrigger");
+            Assert.That(wave.Events.Any(e => e.EffectFamily == "effective_color"), Is.False, "the item made it red, not the card");
         }
         [Test] public void GroupingAndShortStraightOwnershipAreExplicit()
         {

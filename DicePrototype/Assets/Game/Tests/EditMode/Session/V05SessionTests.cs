@@ -305,10 +305,11 @@ namespace DiceCraft.Tests
             state = s.State; state.baseSubmitCapacity = 6; Assert.That(() => new GameSession(cfg, new MemorySaveStore(), state), Throws.Exception);
         }
 
-        [TestCase(1u, "C39:none,C139:none,C81:none,C108:none")]
-        [TestCase(0u, "C135:none,C52:none,C124:none,C151:slotless")]
-        [TestCase(20261030u, "C137:none,C142:submit1,C127:roll1,C76:none")]
-        [TestCase(4294967295u, "C126:none,C15:none,C13:none,C129:none")]
+        // p1.1.5 (TEST_CHANGES T-014): SH-01 to SH-04 of GoldenScoresV115.json, recomputed by the independent tools/v115_golden.py for 153 cards.
+        [TestCase(1u, "C39:none,C80:none,C19:none,C30:none")]
+        [TestCase(0u, "C135:none,C136:none,C116:none,C19:slotless")]
+        [TestCase(20261030u, "C137:none,C130:submit1,C106:roll1,C160:none")]
+        [TestCase(4294967295u, "C126:none,C07:none,C121:none,C29:none")]
         public void V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors(uint seed, string expected)
         {
             // p1.1.3: the vectors are the shelf part of GoldenScoresV113.json (SH-01 to SH-04), recomputed by the independent

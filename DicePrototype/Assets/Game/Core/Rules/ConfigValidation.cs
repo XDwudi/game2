@@ -211,6 +211,7 @@ namespace DiceCraft.Core
             Check(p("C147").retriggersPerPoolDie > 0 && p("C147").maxRetriggers > 0 && p("C109").evenRetriggers > 0 && p("C109").minDice == 1 && p("C68").alsoFirstSubmission && p("C06").baseAddPerDistinctPip > 0, "v1.1.5 retrigger and base cards.");
             foreach (string id in new[] { "C03", "C20", "C80", "C92", "C106", "C137" }) Check(p(id).retriggers > 0, id + " retriggers.");
             Check(!p("C20").requireFullCapacity && !p("C36").requireEmptySlot && !p("C37").requireEmptySlot && p("C24").perDieAdd > 0 && p("C60").cardChangeEvent > 0, "v1.1.5 riders.");
+            Check(p("C43").scatterCanUpgrade, "C43 levels scatter too (RULES_DELTA 2.4).");
             Check(p("C159").baseMultiplier100 > 100 && p("C159").perExtraPip100 > 0 && Controller("C159").trigger == "ScoreMultiply" && Controller("C159").rarity == "rare", "C159.");
             Check(p("C160").baseAddPerRetrigger > 0 && Controller("C160").trigger == "BaseAdd" && p("C161").growthStart > 0 && Controller("C161").trigger == "GrowthAdditive", "C160, C161.");
         }

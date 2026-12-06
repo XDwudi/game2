@@ -6,13 +6,13 @@
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests、Editor，tools/balance_sim/**，artifacts/cache/v115/**，也没有读取 docs/specs/v115/TEST_CHANGES.md 或这些路径的 git 历史。GoldenScoresV114.json 只取输入（以及 8 组货架字符串，只用来复核抄来的抽法），期望值没有读。货架抽法按 RULES_DELTA v111 §9.1、tools/v08_session_vectors.py 与 W3B2_NOTES §5。",
   "input_sha256": {
     "tools/v115_golden.py": "c2119c61638471287a705151681efb71ada48030638080ab74ffc38bc974255f",
-    "DicePrototype/Assets/Game/Data/P0Config.json": "1f5487fabd59147a8c1659629c71e2748d9f6b8bc0bf6e3ac7c0ae849f6ccaab",
-    "tools/v115_config.py": "eb35dd579071099cc330114d6d5df0bf9c7cf623be76976acca31e4a314f9ae1",
+    "DicePrototype/Assets/Game/Data/P0Config.json": "4b3c5cd6ba1f8969315d4f9a969c85e59a0d336fe6c473ad2c86511525e21fc4",
+    "tools/v115_config.py": "0007c38c05fbbfcbf146aac843e3a9b3c034b63fae0534a93ff175d93c990439",
     "DicePrototype/Assets/Game/Data/GoldenScoresV114.json": "bd6fca85ae7dbaeebfec8c8d691ca1127369ece76e856f9d3314ea5ac480f161",
     "tools/v08_session_vectors.py": "94d67716d356520f12e366999cba0019d827920c664a55fa41a9127b410efd26",
     "docs/specs/v115/RULES_DELTA.md": "ea9c722fea4898950f3dbcbb2dbb34268f75582b2b8affcb1d4a185ae6c5c4d4",
     "docs/specs/v115/UPDATE_PLAN.md": "9465baca8dfd455e0ecfb6035f257945f30412d28d4e2b73fe07a5d981b92248",
-    "docs/specs/v115/W4_OPEN_READINGS.md": "9e13167d46e13f664f9e32e66bd34def4a3438f1d3be8d5eb34d21efe78e9f0f",
+    "docs/specs/v115/W4_OPEN_READINGS.md": "4b009bdfdd1fb89b946fcb57e872a37e27da79fc9f94265ff8682c7494e592a7",
     "docs/specs/v113/RULES_DELTA.md": "29e993b48cd40593a227cfbb8206ebe66cb2b6ab7549330ed92c2975a2cd6290",
     "docs/specs/v113/UPDATE_PROPOSAL.md": "c259ca734844a3fba18e48eca59b30828b4bf91c053ae7694b7d11d07e50ba7e",
     "docs/specs/v112/RULES_DELTA.md": "09231f0601c86f6870a2001f954789a26815d6778334b8bd700dde7f327c6000",
@@ -26,7 +26,7 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV115.json",
-  "golden_sha256": "7aba66f8d8b4f0d5b223af92da4fd1c80d96db5c2f1ca286e7ba8260ce7ad63d",
+  "golden_sha256": "02c7b3904d010d516f310fd2e5f47d8594f3ae27e11ea0e7ce1f8fb7d4825908",
   "cases": 2582,
   "cases_by_source": {
     "new": 271,

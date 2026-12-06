@@ -37,7 +37,7 @@ namespace DiceCraft.Core.Tests
         public void CopiedC45SharesColorButAppliesEachSourceAndPlansOwnerOnce()
         {
             var mimic = Card("C41", 1, "mult2"); var owner = Card("C45", 2, "base10"); owner.state.activeColor = "blue"; var snap = Snap(new[] { 2 }, mimic, owner);
-            var r = ScoreCalculator.Evaluate(snap, cfg); Assert.That(r.pipContributions[0], Is.EqualTo(18)); Assert.That(r.enchantBaseAdd, Is.EqualTo(15)); Assert.That(r.score, Is.EqualTo("90")); // p1.1.1: (18 + 15) x (1 + 0.25 blue + 1.5 score enchantment) = 90.75
+            var r = ScoreCalculator.Evaluate(snap, cfg); Assert.That(r.pipContributions[0], Is.EqualTo(18)); Assert.That(r.enchantBaseAdd, Is.EqualTo(15)); Assert.That(r.score, Is.EqualTo("165")); // RULES_DELTA 2: (18 + 15) x (1 + 1) x (1 + 1.5)
             CollectionAssert.AreEqual(new[] { "c2" }, r.afterScorePlan.nextColorOwnerIds); Assert.That(owner.state.activeColor, Is.EqualTo("blue"));
             snap.dice[0].currentColor = "red"; r = ScoreCalculator.Evaluate(snap, cfg); Assert.That(r.enchantBaseAdd, Is.EqualTo(15)); Assert.That(r.triggeredSourceIds.Length, Is.EqualTo(2));
         }
@@ -45,18 +45,19 @@ namespace DiceCraft.Core.Tests
         public void C53PreviewUsesSharedUnknownOwnerRangeAndPreservesExplicitBranch()
         {
             var snap = Snap(new[] { 5 }, Card("C41", 1), Card("C53", 2)); string before = JsonUtility.ToJson(snap); var p = ScoreCalculator.Preview(snap, cfg);
-            Assert.That(p.isRandom, Is.True); CollectionAssert.AreEqual(new[] { "c2" }, p.randomOwnerIds); Assert.That(p.minimum.score, Is.EqualTo("1")); Assert.That(p.maximum.score, Is.EqualTo("100")); // p1.1.1: 5 x 1.25 x 0.5 x 0.5 = 1.5625 and 5 x 1.25 x 4 x 4 Assert.That(JsonUtility.ToJson(snap), Is.EqualTo(before));
+            // RULES_DELTA 2: B x H = 5 x (1 + 1) = 10. The shared ticket gives floor(10 x 0.5^2) = 2 or 10 x 4^2 = 160.
+            Assert.That(p.isRandom, Is.True); CollectionAssert.AreEqual(new[] { "c2" }, p.randomOwnerIds); Assert.That(p.minimum.score, Is.EqualTo("2")); Assert.That(p.maximum.score, Is.EqualTo("160"));
+            Assert.That(JsonUtility.ToJson(snap), Is.EqualTo(before));
             Assert.Throws<ArgumentException>(() => ScoreCalculator.Evaluate(snap, cfg)); snap.resolvedRandomChoices = new[] { new RandomMultiplierChoice { ownerInstanceId = "c2", units2 = 6 } };
-            p = ScoreCalculator.Preview(snap, cfg); Assert.That(p.isRandom, Is.False); Assert.That(p.minimum.score, Is.EqualTo("56")); Assert.That(p.maximum.score, Is.EqualTo("56")); // 5 x 1.25 x 3 x 3 = 56.25
+            p = ScoreCalculator.Preview(snap, cfg); Assert.That(p.isRandom, Is.False); Assert.That(p.minimum.score, Is.EqualTo("90")); Assert.That(p.maximum.score, Is.EqualTo("90")); // 10 x 3 x 3
         }
         [Test]
         public void C49HalfFactorStillTriggersEnchantIncomeAndFrozenPostPlan()
         {
-            // p1.1.1 rewrite of ZeroFactorStillTriggersEnchantIncomeAndFrozenPostPlan (docs/specs/v111/TEST_CHANGES.md): C49
-            // without a 5 halves the score instead of zeroing it and still counts as triggered:
-            // (2 + 15 base enchantment) x 1.25 (all blue) x 1/2 = 10.625.
+            // C49 without a 5 halves the score and still triggers. RULES_DELTA 2:
+            // (2 + 15 base enchantment) x (1 scatter + 1 blue) x 1/2 = 17.
             var snap = Snap(new[] { 2 }, Card("C49", 1, "base10"), Card("C01", 2), Card("C38", 3)); var r = ScoreCalculator.Evaluate(snap, cfg);
-            Assert.That(r.score, Is.EqualTo("10")); Assert.That(r.controllerMultiplierNumerator + "/" + r.controllerMultiplierDenominator, Is.EqualTo("1/2")); Assert.That(r.enchantBaseAdd, Is.EqualTo(15)); Assert.That(r.afterScorePlan.earnedGold, Is.EqualTo(1)); CollectionAssert.AreEqual(new[] { 0 }, r.afterScorePlan.blueSpreadIndices);
+            Assert.That(r.score, Is.EqualTo("17")); Assert.That(r.controllerMultiplierNumerator + "/" + r.controllerMultiplierDenominator, Is.EqualTo("1/2")); Assert.That(r.enchantBaseAdd, Is.EqualTo(15)); Assert.That(r.afterScorePlan.earnedGold, Is.EqualTo(1)); CollectionAssert.AreEqual(new[] { 0 }, r.afterScorePlan.blueSpreadIndices);
         }
         [Test]
         public void C43StructuralPrimaryDiffersFromUpgradedWinnerAndClampsAfterScore()
@@ -66,10 +67,15 @@ namespace DiceCraft.Core.Tests
             snap.handLevels = new[] { new HandLevel { handId = "pair", level = 100 }, new HandLevel { handId = "two_trips", level = 0 } }; r = ScoreCalculator.Evaluate(snap, cfg); Assert.That(r.chosenGroupId, Is.EqualTo("pair")); Assert.That(r.primaryHandId, Is.EqualTo("two_trips"));
         }
         [Test]
-        public void ColorSingleDieIndependentAndExcludedFromPrimary()
+        public void V115_ColorSingleDieAddsToScatterMultiplierAndIsExcludedFromPrimary()
         {
-            var snap = Snap(new[] { 6 }); var r = ScoreCalculator.Evaluate(snap, cfg); Assert.That(r.score, Is.EqualTo("7")); Assert.That(r.colorId, Is.EqualTo("all_blue")); // p1.1.1: 6 x 1.25 = 7.5 Assert.That(r.primaryHandId, Is.EqualTo("scatter")); Assert.That(r.totalHandMult100, Is.EqualTo(100));
-            snap.dice[0].currentColor = "red"; snap.colorLevels = new[] { new HandLevel { handId = "all_red", level = 8 } }; r = ScoreCalculator.Evaluate(snap, cfg); Assert.That(r.score, Is.EqualTo("33")); Assert.That(r.primaryHandId, Is.EqualTo("scatter")); // level 8 all red adds 0.5 + 4: 6 x 5.5
+            // RULES_DELTA 2: H = scatter 1 + blue 1. 6 x 2 = 12.
+            var snap = Snap(new[] { 6 }); var r = ScoreCalculator.Evaluate(snap, cfg);
+            Assert.That(r.score, Is.EqualTo("12")); Assert.That(r.colorId, Is.EqualTo("all_blue"));
+            Assert.That(r.primaryHandId, Is.EqualTo("scatter")); Assert.That(r.totalHandMult100, Is.EqualTo(200));
+            // Level 8 red contributes 1.5 + 8 x 1.5. 6 x (1 + 13.5) = 87.
+            snap.dice[0].currentColor = "red"; snap.colorLevels = new[] { new HandLevel { handId = "all_red", level = 8 } };
+            r = ScoreCalculator.Evaluate(snap, cfg); Assert.That(r.score, Is.EqualTo("87")); Assert.That(r.primaryHandId, Is.EqualTo("scatter"));
         }
         [Test]
         public void MultiPairShapesNeverSplitSamePointAndDebugCapsDefinedRedReward()
@@ -104,8 +110,10 @@ namespace DiceCraft.Core.Tests
             Assert.That(ControllerRules.SalePrice(mimic, cfg), Is.EqualTo(4)); Assert.That(ControllerRules.SalePrice(fund, cfg), Is.EqualTo(32)); mimic.state.fundAccrual = 9; Assert.That(ControllerRules.SalePrice(mimic, cfg), Is.EqualTo(13));
             fund.state.fundAccrual = 1; Assert.Throws<ArgumentException>(() => ControllerRules.SalePrice(fund, cfg));
         }
-        [TestCase(2, new[] { 66667, 66667, 66667, 266667, 266666, 266666 })]
-        [TestCase(3, new[] { 16667, 16667, 16667, 316667, 316666, 316666 })]
+        // RULES_DELTA 4.4: two net sources transfer 2 x 25 points, exhausting the donor group's 50%.
+        // Extra net sources stay at the same cap: 1/3 per high face, with the remainder going to F04.
+        [TestCase(2, new[] { 0, 0, 0, 333334, 333333, 333333 })]
+        [TestCase(3, new[] { 0, 0, 0, 333334, 333333, 333333 })]
         [TestCase(4, new[] { 0, 0, 0, 333334, 333333, 333333 })]
         public void NetProbabilitySourcesStackAndSaturate(int high, int[] want)
         { var faces = DiceFactory.CreateStandard(cfg, 1).faces; CollectionAssert.AreEqual(want, ProbabilityCalculator.BuildUnits(faces, false, false, cfg, high, 0)); CollectionAssert.AreEqual(want, ProbabilityCalculator.BuildUnits(faces, false, false, cfg, high + 2, 2)); }
@@ -129,27 +137,40 @@ namespace DiceCraft.Core.Tests
                     }
                 }
             }
-            /* p1.1.3: 125 scoring x 100 + 25 non-scoring x 200; 125 x 6 + 25 x 4 pools; 125 x 250 + 25 x 300 replacement tickets
-               (C78 and C79, both non-scoring, retired; C157 and C158 score) */ Assert.That(fresh, Is.EqualTo(17500)); Assert.That(pools, Is.EqualTo(850)); Assert.That(replacements, Is.EqualTo(38750));
+            // RULES_DELTA 5: three new score-enchant-eligible cards give 128 x 100 + 25 x 200 fresh tickets,
+            // 128 x 6 + 25 x 4 pools, and 128 x 250 + 25 x 300 replacement tickets.
+            Assert.That(fresh, Is.EqualTo(17800)); Assert.That(pools, Is.EqualTo(868)); Assert.That(replacements, Is.EqualTo(39500));
         }
         [Test]
-        public void NumericConfigKeysPreserveValuesAndRejectMissingUnknownOrWrongTypes()
+        public void V115_C11ConfigPreservesGrowthValueAndRejectsMissingUnknownOrWrongTypes()
         {
-            string raw = File.ReadAllText(Path.Combine(Application.dataPath, "Game/Data/P0Config.json")); string changed = raw.Replace("\"2\": 2", "\"2\": 3"); Assert.That(changed, Is.Not.EqualTo(raw));
-            var decoded = JsonUtility.FromJson<GameConfig>(GameConfig.PrepareJsonForUnity(changed)); decoded.Validate(); Assert.That(decoded.Controller("C11").parameters.requiredCounts.pip2, Is.EqualTo(3));
-            Assert.Throws<ArgumentException>(() => GameConfig.PrepareJsonForUnity(raw.Replace("\"2\": 2,", "")));
-            Assert.Throws<ArgumentException>(() => GameConfig.PrepareJsonForUnity(raw.Replace("\"2\": 2", "\"pip2\": 2")));
-            Assert.Throws<ArgumentException>(() => GameConfig.PrepareJsonForUnity(raw.Replace("\"2\": 2", "\"2\": \"2\"")));
+            // RULES_DELTA 4.1: C11 replaces requiredCounts with minPairKinds = 2 and growthStart = 400.
+            string raw = File.ReadAllText(Path.Combine(Application.dataPath, "Game/Data/P0Config.json"));
+            int c11Start = raw.IndexOf("\"id\": \"C11\"", StringComparison.Ordinal);
+            int c12Start = raw.IndexOf("\"id\": \"C12\"", StringComparison.Ordinal);
+            string c11 = raw.Substring(c11Start, c12Start - c11Start);
+            const string original = "\"growthStart\": 400";
+            string changed = raw.Replace(c11, c11.Replace(original, "\"growthStart\": 401"));
+            Assert.That(changed, Is.Not.EqualTo(raw));
+            var decoded = JsonUtility.FromJson<GameConfig>(GameConfig.PrepareJsonForUnity(changed));
+            decoded.Validate();
+            Assert.That(decoded.Controller("C11").parameters.growthStart, Is.EqualTo(401));
+            Assert.That(decoded.Controller("C11").parameters.minPairKinds, Is.EqualTo(2));
+            Assert.Throws<ArgumentException>(() => GameConfig.PrepareJsonForUnity(raw.Replace(c11, c11.Replace(original + ",", ""))));
+            Assert.Throws<ArgumentException>(() => GameConfig.PrepareJsonForUnity(raw.Replace(c11, c11.Replace(original, "\"unknownGrowthStart\": 400"))));
+            Assert.Throws<ArgumentException>(() => GameConfig.PrepareJsonForUnity(raw.Replace(c11, c11.Replace(original, "\"growthStart\": \"400\""))));
         }
+
         [Test]
         public void HandbookUsesMimicAbilitiesAndSeparatesColorFromFourteenHandRows()
         {
             var cards = new[] { Card("C41", 1), Card("C12", 2), Card("C03", 3) };
             var rows = HandbookRules.Build(cfg, Array.Empty<HandLevel>(), new[] { new HandLevel { handId = "all_blue", level = 2 } }, cards, 8, 8, 8);
             Assert.That(rows.Count(r => r.category == "hand"), Is.EqualTo(14)); Assert.That(rows.Count(r => r.category == "color"), Is.EqualTo(2));
-            CollectionAssert.AreEqual(new[] { "scatter" }.Concat(cfg.handDefinitions.OrderBy(h => h.structuralPriority).Select(h => h.id)), rows.Where(r => r.category == "hand").Select(r => r.handId));
+            CollectionAssert.AreEqual(cfg.handDefinitions.OrderBy(h => h.structuralPriority).Select(h => h.id), rows.Where(r => r.category == "hand").Select(r => r.handId));
+            Assert.That(rows.First().handId, Is.EqualTo("scatter")); // RULES_DELTA 2.3 and 9: all 14 hand rows are configured, with scatter first.
             Assert.That(rows.Single(r => r.handId == "four_pair").canForm, Is.False); Assert.That(rows.Single(r => r.handId == "straight").canForm, Is.False);
-            Assert.That(rows.Single(r => r.handId == "all_blue").canForm, Is.False); Assert.That(rows.Single(r => r.handId == "all_blue").currentAdd100, Is.EqualTo(125)); Assert.That(rows.Single(r => r.handId == "all_blue").currentMult100, Is.Zero); // p1.1.1: +0.25 + 2 x 0.5
+            Assert.That(rows.Single(r => r.handId == "all_blue").canForm, Is.False); Assert.That(rows.Single(r => r.handId == "all_blue").currentAdd100, Is.EqualTo(300)); Assert.That(rows.Single(r => r.handId == "all_blue").currentMult100, Is.Zero); // RULES_DELTA 2.2: 100 + 2 x 100 in the colour term
         }
         [Test]
         public void BigIntegerParserRejectsFloatingSignedWhitespaceAndEmptyData()

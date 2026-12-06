@@ -98,9 +98,10 @@ namespace DiceCraft.Core.Tests
             CollectionAssert.AreEqual(new string[] { "15", "8", "9", "3" }, die.steps.Select(s => s.operand));
             CollectionAssert.AreEqual(new string[] { "16", "24", "33", "99" }, die.steps.Select(s => s.after));
             Assert.That(die.contribution, Is.EqualTo(99));
-            // A = all blue 0.25 + gold face 0.5 + C19 (smallest pip 1) 2.5 = 3.25: 99 x 4.25 = 420.75.
-            CollectionAssert.AreEqual(new[] { "color:25", "gold:50", "controller:250" }, trace.global.Single(s => s.kind == "additive").entries.Select(e => e.kind + ":" + e.amount100));
-            Assert.That(breakdown.score, Is.EqualTo("420"));
+            // RULES_DELTA 2.1: H = scatter 1 + blue 1; A = gold 0.5 + C19 2.5. 99 x 2 x 4 = 792.
+            Assert.That(trace.global.Single(s => s.kind == "hand").operand, Is.EqualTo("2"));
+            CollectionAssert.AreEqual(new[] { "gold:50", "controller:250" }, trace.global.Single(s => s.kind == "additive").entries.Select(e => e.kind + ":" + e.amount100));
+            Assert.That(breakdown.score, Is.EqualTo("792"));
         }
 
         [Test]
@@ -120,21 +121,24 @@ namespace DiceCraft.Core.Tests
         {
             var snapshot = Snapshot(new[] { 1, 1, 3, 6 }, new[] { "red", "red", "blue", "blue" }, 4, "C09", "C18", "C20");
             snapshot.handLevels = new[] { new HandLevel { handId = "pair", level = 1 } };
+            // Level 1 red keeps the hand step fractional after C18 adds both colour terms (RULES_DELTA 2.2, 4.3).
+            snapshot.colorLevels = new[] { new HandLevel { handId = "all_red", level = 1 } };
             var breakdown = ScoreCalculator.Evaluate(snapshot, config);
-            var steps = ScoreExplanation.Build(snapshot, breakdown, config).global;
-            // p1.1.1 rewrite (docs/specs/v111/TEST_CHANGES.md). C20 adds 24 to the last die of a full row: base
-            // 1 + 1 + 3 + 30 = 35. Level 1 pair x2.75 = 11/4; two red 1s are a red group of 2 = x1; two red and two
-            // blue is mixed, so no colour line; C18 is an additive +5 (x6); C09 x2.5 = 5/2.
-            // 35 x 11/4 = 385/4, x6 = 1155/2, x5/2 = 5775/4 = 1443.75.
+            var trace = ScoreExplanation.Build(snapshot, breakdown, config);
+            var steps = trace.global;
+            // C20 adds 30 and retriggers the last die: B = 1 + 1 + 3 + (6 + 30) x 2 = 77 (section 4.5).
+            // H = level 1 pair 3.5 + blue 1 + level 1 red 3 = 7.5. Red group x1, C18 additive x6, C09 x2.5.
+            // 77 x 7.5 = 1155/2; x6 = 3465; x2.5 = 17325/2; floor = 8662.
             CollectionAssert.AreEqual(new[] { "unused_rolls", "hand", "red_group", "additive", "controller", "floor" }, steps.Select(s => s.kind));
-            CollectionAssert.AreEqual(new string[] { "35", "35", "385/4", "385/4", "1155/2", "5775/4" }, steps.Select(s => s.before));
-            CollectionAssert.AreEqual(new string[] { "35", "385/4", "385/4", "1155/2", "5775/4", "1443" }, steps.Select(s => s.after));
+            CollectionAssert.AreEqual(new string[] { "77", "77", "1155/2", "1155/2", "3465", "17325/2" }, steps.Select(s => s.before));
+            CollectionAssert.AreEqual(new string[] { "77", "1155/2", "1155/2", "3465", "17325/2", "8662" }, steps.Select(s => s.after));
             Assert.That(steps[4].sourceId, Is.EqualTo("C09"));
             CollectionAssert.AreEqual(new[] { "C18" }, steps[3].entries.Select(e => e.abilityId));
-            Assert.That(ScoreExplanation.Build(snapshot, breakdown, config).dice.Last().steps.Single().sourceId, Is.EqualTo("C20"));
-            Assert.That(breakdown.score, Is.EqualTo("1443"));
-            decimal prematurelyRounded = decimal.Floor(decimal.Floor(35m * 2.75m) * 6m) * 2.5m;
-            Assert.That(prematurelyRounded, Is.EqualTo(1440));
+            CollectionAssert.AreEqual(new[] { "contribution", "retrigger" }, trace.dice.Last().steps.Select(s => s.kind));
+            CollectionAssert.AreEqual(new[] { "C20", "C20" }, trace.dice.Last().steps.Select(s => s.sourceId));
+            Assert.That(breakdown.score, Is.EqualTo("8662"));
+            decimal prematurelyRounded = decimal.Floor(decimal.Floor(77m * 7.5m) * 6m) * 2.5m;
+            Assert.That(prematurelyRounded, Is.EqualTo(8655));
             Assert.That(steps.Last().after, Is.Not.EqualTo(prematurelyRounded.ToString()), "The explanation must not introduce intermediate floors.");
         }
 

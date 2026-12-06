@@ -19,6 +19,9 @@
 | T-011 | `V111ShopTests.V111_TheUniqueListIsTheTwentyFourMultiplierCards` | 24 张唯一卡 | 改名 `V115_TheUniqueListIsTheTwentyFiveMultiplierCards`，加 C159 | §4.2、O-01 |
 | T-012 | `V113SessionTests.V113_C158CountsEveryRetriggerOfAnUnsealedDieAndC94PerDie` | 1.1^4 = 14641/10000 | 1.12^4 = 614656/390625 | §4.2 C158 |
 | T-013 | `V05SessionTests.V05_ProbabilityControllersUseSameFinalVectorAsActualRoll` | 大数致胜 +15 点的六面概率 | +25 点：1–3 点各 1/12，4–6 点各 1/4；余下 1 个单位按面编号给 F01 | §4.4 C34 |
+| T-014 | `V05SessionTests.V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors`、`V111ShopTests.V111_CycleThreeShelfMatchesTheIndependentReferenceVectors` | p1.1.4 的 8 组货架向量（150 张卡） | W4 独立参考 `tools/v115_golden.py` 按 153 张卡重算的 SH-01…SH-08（与 C# 输出一致，但期望值只取自独立参考） | §5、W4 G-02 |
+| T-015 | 黄金用例框架 `V113GoldenTests`、`V09/V10/V11GoldenTests`、`RulesTests.GoldenJson_AllOriginalNullTokensAreAccountedFor`、`ScoreExplanationTests` 的黄金重放 | 读 `GoldenScoresV114.json`（schema v113-golden-1、p1.1.4）；覆盖检查按 p1.1.4 的触发规则 | 读 `GoldenScoresV115.json`（v115-golden-1、p1.1.5）；装载时把 p1.1.4 的来源、标签与 derivedFrom 解开，原有的谱系检查照旧作用在 2,311 份继承输入上；`casesBySource` 按 p1.1.5 标签核对；比较新增 6 个拆解字段与纯函数 `requiredStraightLength`。覆盖检查加三组写明理由的例外：每次都触发的 C06、C109（旧的不触发样例现在触发，按此断言）；旧不触发样例现在会触发的 C20、C29、C36、C37、C66、C67、C68、C103（不触发样例取自 p1.1.5 新样例 `<卡>:miss`）；p1.1.5 起才计分的 C34、C35（不算历史计分卡）。C159–C161 的覆盖取自 p1.1.5 新样例；V1.0 段计分卡数 39 → 42 | W4 G-01、G-07、G-08；§3、§4、§5 |
+| T-016 | `PresentationTests` 的 FX06、FX03、`EffectiveRedIdentityAndItemOverrideDoNotFabricateContribution` | 79380 与总倍率 2205（颜色是加成行的一项）；单颗蓝 2 配千年老二 = 1；首当其冲在已是红色的骰子上不计入连锁 | 69498、3861/2，加成行不再有颜色事件；= 2、有 5 时 = 25；首当其冲总会再计第一颗，连锁数为 1，但只有真的改了颜色时才有“视为红色”事件 | §2.1、§4.5 C03 |
 
 ## 实现修正（测试发现的缺陷）
 

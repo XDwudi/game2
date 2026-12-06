@@ -1366,7 +1366,7 @@
         "samePrimaryHandAsPreviousValidSubmit": true,
         "levelAddPerSource": 1,
         "crossStageHistory": true,
-        "scatterCanUpgrade": false
+        "scatterCanUpgrade": true
       },
       "description": "主牌型与上一次提交相同时，提交后该牌型升1级。散点也算，最高 12 级。本次按升级前计分。可跨关连续，买卡前的上次提交也算。百变模仿复制时各升 1 级。",
       "shortText": "主牌型与上一次提交相同时，提交后该牌型升1级。",

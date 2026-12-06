@@ -113,6 +113,13 @@ namespace DiceCraft.Core.Tests
         // older origin (null for the p1.1.1 new and matrix cases); the last two are read from the p1.1.2 file's own
         // derivedFrom of v112Id, so the chain back to the oldest input stays whole.
         public string carriedFile, v112Id, v112Source, v111Id, v111Source, originFile, originId;
+        // p1.1.5 (W4, reading G-01): every input of the p1.1.4 file is carried once more. derivedFrom then names that file,
+        // the id there (v114Id, unchanged) and its p1.1.4 source label; derivedFrom.origin is the p1.1.4 file's own
+        // derivedFrom (null for the p1.1.3 new cases), read below exactly as the p1.1.3 harness read it.
+        public string v114File, v114Id, v114Source, v115Source;
+        public string[] v114Tags = Array.Empty<string>(), v115Tags = Array.Empty<string>();
+        /// <summary>v1.1.5: an input carried from the p1.1.4 file (all 2,311 of them); false for the p1.1.5 new cases.</summary>
+        public bool IsFromV114 => v114Source != null;
         public string[] tags = Array.Empty<string>(), notes = Array.Empty<string>(), v112Tags = Array.Empty<string>();
         public bool handChecked;
         public Dictionary<string, object> input, expected, handChecks;
@@ -136,15 +143,28 @@ namespace DiceCraft.Core.Tests
     /// carried slice of this file. (p1.1.2 had the same harness on GoldenScoresV112.json.)</summary>
     public static class V113Golden
     {
-        public const string FileName = "GoldenScoresV114.json", Schema = "v113-golden-1", ConfigVersion = "p1.1.4";
+        public const string FileName = "GoldenScoresV115.json", Schema = "v115-golden-1", ConfigVersion = "p1.1.5"; // v1.1.5 W4 (tools/v115_golden.py)
         /// <summary>The p1.1.2 golden file whose inputs are carried (it stays in the game data, where W4 read it).</summary>
         public const string CarriedFile = "DicePrototype/Assets/Game/Data/GoldenScoresV112.json", CarriedFileName = "GoldenScoresV112.json";
         /// <summary>The p1.1.1 golden file the p1.1.2 file carried, at its frozen place outside the game data (v1.1.2 W4b).</summary>
         public const string P111File = "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json";
         public static readonly string[] FunctionKinds = { "windowCandidates", "handDisableCandidates", "stageScoreAfter", "rollToll",
-            "handCapacity", "handUpgradeLegal", "altarGrowth", "specialDiePipRanks" };
+            "handCapacity", "handUpgradeLegal", "altarGrowth", "specialDiePipRanks", "requiredStraightLength" }; // v1.1.5: + requiredStraightLength (RULES_DELTA 3.1)
         private static V113GoldenCase[] cached; private static Dictionary<string, object> header; private static Dictionary<string, V113GoldenCase> byId;
         private static Dictionary<string, V113GoldenVector[]> functions; private static List<object> unlock, shelf;
+
+        // ---- v1.1.5 (RULES_DELTA 4; W4 readings G-07, G-08; TEST_CHANGES T-015) ------------------------------------------
+        /// <summary>Cards that trigger on every submission since p1.1.5 (C06 base points per pip, C109 any count): their older
+        /// natural misses trigger now; a p1.1.5 miss of theirs is a disabled copy.</summary>
+        public static readonly HashSet<string> NowAlwaysP115 = new HashSet<string>(StringComparer.Ordinal) { "C06", "C109" };
+        /// <summary>Cards whose older miss inputs trigger under p1.1.5 (wider pips, no full bar or empty slot, the first
+        /// submission, a third tier): their natural miss is taken from the p1.1.5 new cases tagged "&lt;card&gt;:miss".</summary>
+        public static readonly HashSet<string> MissFromP115 = new HashSet<string>(StringComparer.Ordinal) { "C20", "C29", "C36", "C37", "C66", "C67", "C68", "C103" };
+        /// <summary>Cards that score (trigger at submission) only since p1.1.5 (per-die adds of C34 / C35): not part of the
+        /// historical scoring inventory; their cases are the p1.1.5 new ones.</summary>
+        public static readonly HashSet<string> NewlyScoringP115 = new HashSet<string>(StringComparer.Ordinal) { "C34", "C35" };
+        /// <summary>The p1.1.5 new cases (not carried from the p1.1.4 file) tagged "&lt;card&gt;:&lt;family&gt;".</summary>
+        public static V113GoldenCase[] TaggedP115(string card, string family) => Cases.Where(c => !c.IsFromV114 && c.tags.Contains(card + ":" + family)).ToArray();
 
         public static string DataPath(string name) => Path.Combine(Application.dataPath, "Game", "Data", name);
         public static GameConfig ReadConfig()
@@ -174,6 +194,16 @@ namespace DiceCraft.Core.Tests
                     tags = OptionalStrings(c, "tags"),
                     input = Obj(c["input"]), expected = Obj(c["expected"]), handChecks = c.ContainsKey("handChecks") ? Obj(c["handChecks"]) : null
                 };
+                // v1.1.5: unwrap the p1.1.4 carry; the p1.1.4 file's derivedFrom (origin) then reads as before.
+                if (c.ContainsKey("derivedFrom") && Obj(c["derivedFrom"]).ContainsKey("v114Source"))
+                {
+                    var v115 = Obj(c["derivedFrom"]); item.v114File = Str(v115, "file"); item.v114Id = Str(v115, "id"); item.v114Source = Str(v115, "v114Source");
+                    item.v114Tags = OptionalStrings(v115, "v114Tags");
+                    // The p1.1.3 checks below read the p1.1.4 labels and tags of a carried input; the p1.1.5 ones are kept apart.
+                    item.v115Source = item.source; item.v115Tags = item.tags; item.source = item.v114Source; item.tags = item.v114Tags;
+                    c = new Dictionary<string, object>(c); c.Remove("derivedFrom");
+                    if (v115["origin"] != null) c["derivedFrom"] = v115["origin"];
+                }
                 if (c.ContainsKey("derivedFrom"))
                 {
                     var from = Obj(c["derivedFrom"]); item.carriedFile = Str(from, "file"); item.v112Id = Str(from, "id"); item.v112Source = Str(from, "v112Source");
@@ -323,6 +353,13 @@ namespace DiceCraft.Core.Tests
             ["totalHandMult100"] = new Field(S, a => S(a.totalHandMult100)),
             ["colorId"] = new Field(E, a => E(a.colorId)),
             ["colorAdd100"] = new Field(S, a => S(a.colorAdd100)),
+            // v1.1.5 (RULES_DELTA 9): the scatter and colour terms of H, the run lengths and the retrigger events with C160's add.
+            ["scatterMult100"] = new Field(S, a => S(a.scatterMult100)),
+            ["colorHandMult100"] = new Field(S, a => S(a.colorHandMult100)),
+            ["straightRunLength"] = new Field(S, a => S(a.straightRunLength)),
+            ["straightRequiredLength"] = new Field(S, a => S(a.straightRequiredLength)),
+            ["retriggerEvents"] = new Field(S, a => S(a.retriggerEvents)),
+            ["retriggerBaseAdd"] = new Field(S, a => S(a.retriggerBaseAdd)),
             ["redGroupKey"] = new Field(S, a => S(a.redValue)),
             ["redMemberIndices"] = new Field(e => Seq(List(e)), a => Seq(RedMembers(a, cfg))),
             ["redCount"] = new Field(S, a => S(a.redCount)),
@@ -370,6 +407,7 @@ namespace DiceCraft.Core.Tests
         {
             "score", "scoreNumerator", "scoreDenominator", "baseTotal", "pipSum", "pipContributions", "pipRetriggers", "sealedDice", "controllerBaseAdds", "enchantBaseAdd",
             "primaryHandId", "chosenGroupId", "handMultAdd100", "handMultBeforeModifier100", "totalHandMult100", "colorId", "colorAdd100", "redGroupKey", "redMemberIndices",
+            "scatterMult100", "colorHandMult100", "straightRunLength", "straightRequiredLength", "retriggerEvents", "retriggerBaseAdd",
             "redCount", "redPoolCount", "redBonusCount", "redMult100", "additiveEntries", "additiveTotal100", "enchantAdditiveCount", "multiplierFactors", "triggeredMultiplierIds",
             "controllerMultiplierNumerator", "controllerMultiplierDenominator", "globalFactors", "triggeredSourceIds", "triggeredControllerIds", "afterScorePlan"
         };
@@ -459,6 +497,7 @@ namespace DiceCraft.Core.Tests
             // p1.1.3 (RULES_DELTA v113 2, 3, 6.2, 7)
             ["handCapacity"] = new[] { "beforeItems", "capacity" },
             ["handUpgradeLegal"] = new[] { "legal" },
+            ["requiredStraightLength"] = new[] { "requiredLength" },
             ["altarGrowth"] = new[] { "growthDelta" },
             ["specialDiePipRanks"] = new[] { "ranks" },
         };
@@ -473,6 +512,7 @@ namespace DiceCraft.Core.Tests
             ["rollToll"] = Array.Empty<string>(),
             ["handCapacity"] = Array.Empty<string>(),
             ["handUpgradeLegal"] = Array.Empty<string>(),
+            ["requiredStraightLength"] = Array.Empty<string>(),
             ["altarGrowth"] = Array.Empty<string>(),
             // How often each ranked pip occurs: the reference's explanation of the ranking; the game keeps only the order.
             ["specialDiePipRanks"] = new[] { "counts" },
@@ -485,6 +525,7 @@ namespace DiceCraft.Core.Tests
             ["rollToll"] = new[] { "rollsUsed", "active", "amount", "wallet" },
             ["handCapacity"] = new[] { "controllers", "bindings", "stageDisabledIds", "handDisabledIds", "modifierId", "itemCapacityBonus", "debug" },
             ["handUpgradeLegal"] = new[] { "id", "level", "permanentDice" },
+            ["requiredStraightLength"] = new[] { "c29Sources" },
             ["altarGrowth"] = new[] { "soldDefinitionId", "enchantmentId" },
             ["specialDiePipRanks"] = new[] { "permanentDice" },
         };
@@ -548,6 +589,10 @@ namespace DiceCraft.Core.Tests
                 }
                 case "handUpgradeLegal":
                     got["legal"] = S(ControllerRules.HandUpgradeLegal(cfg, Str(i, "id"), Int(i, "level"), Int(i, "permanentDice")));
+                    break;
+                // v1.1.5 (RULES_DELTA 3.1): the run a straight needs with k effective C29 sources.
+                case "requiredStraightLength":
+                    got["requiredLength"] = S(HandEvaluator.RequiredStraightLength(cfg, Int(i, "c29Sources")));
                     break;
                 case "altarGrowth":
                     // GameSession.GrowAltars: the step of one receiving sale; the enchantment of the sold card is not read.
@@ -678,8 +723,11 @@ namespace DiceCraft.Core.Tests
             }
             Assert.That(CarriedSources.Keys.Sum(k => V113Golden.CarriedFrom(k).Length), Is.EqualTo(carried.Length), "A carried input with an unknown p1.1.1 source.");
             var evidence = V113Golden.Obj(header["casesBySource"]);
-            foreach (var group in cases.GroupBy(c => c.source)) Assert.That(V113Golden.Int(evidence, group.Key), Is.EqualTo(group.Count()), group.Key + " declared count");
-            Assert.That(evidence.Count, Is.EqualTo(cases.Select(c => c.source).Distinct().Count()), "casesBySource names a source without cases.");
+            // p1.1.5: casesBySource counts the p1.1.5 labels (new, GoldenScoresV114.json); the carried inputs keep their p1.1.4
+            // label in `source` for the lineage checks above.
+            foreach (var group in cases.GroupBy(c => c.v115Source ?? c.source)) Assert.That(V113Golden.Int(evidence, group.Key), Is.EqualTo(group.Count()), group.Key + " declared count");
+            Assert.That(evidence.Count, Is.EqualTo(cases.Select(c => c.v115Source ?? c.source).Distinct().Count()), "casesBySource names a source without cases.");
+            Assert.That(cases.Count(c => c.IsFromV114), Is.EqualTo(NewFloor + CarriedTotal), "p1.1.5 carries every p1.1.4 input (none dropped)");
             foreach (var example in cases)
             {
                 var controllers = V113Golden.List(example.input["controllers"]).Select(V113Golden.Obj).ToArray();
@@ -713,8 +761,12 @@ namespace DiceCraft.Core.Tests
                 foreach (string kind in new[] { "effect", "none", "mimic", "mortal", "stack" })
                 {
                     if (kind == "stack" && !V113UniqueStacked.Contains(card)) continue;
-                    var tagged = fresh.Where(c => c.tags.Contains(card + ":" + kind)).ToArray();
+                    var tagged = fresh.Where(c => c.IsFromV114 && c.tags.Contains(card + ":" + kind)).ToArray();
                     Assert.That(tagged, Is.Not.Empty, card + ":" + kind);
+                    // p1.1.5 (T-015): C103 triggers up to five permanent dice now, so its p1.1.3 "none" input scores; the
+                    // p1.1.5 case tagged "C103:none" (more than five dice) carries the check instead.
+                    if (kind == "none" && V113Golden.MissFromP115.Contains(card)) tagged = V113Golden.TaggedP115(card, "none");
+                    if (kind == "none" && V113Golden.MissFromP115.Contains(card)) Assert.That(tagged, Is.Not.Empty, card + ":none in the p1.1.5 cases");
                     if (kind == "stack") Assert.That(tagged.All(c => V113Golden.Flag(c.input, "debug")), Is.True, card + ": two copies of a unique card only in a debug run");
                     if (kind != "effect" && kind != "none") continue;
                     foreach (var example in tagged)
@@ -781,6 +833,12 @@ namespace DiceCraft.Core.Tests
                     Assert.That(family(card, "miss").All(c => V113Golden.AllInstances(c, card, 1, true, false, results[c.id])), Is.True, card + ": p1.1.3 removed its condition, so the old natural miss now triggers.");
                 else if (AlwaysTriggered.Contains(card))
                     Assert.That(family(card, "miss"), Is.Empty, card + " triggers on every submission; a miss case would contradict the rules.");
+                // p1.1.5 (T-015): the old miss of a card that now always triggers triggers now; a card whose old miss now
+                // triggers has its natural miss among the p1.1.5 cases.
+                else if (V113Golden.NowAlwaysP115.Contains(card))
+                    Assert.That(family(card, "miss").All(c => V113Golden.AllInstances(c, card, 1, true, false, results[c.id])), Is.True, card + ": p1.1.5 makes it trigger on every submission.");
+                else if (V113Golden.MissFromP115.Contains(card))
+                    Assert.That(V113Golden.TaggedP115(card, "miss").Any(c => V113Golden.AllInstances(c, card, 1, false, false, ScoreCalculator.Evaluate(V113Golden.Snapshot(c, config), config))), Is.True, card + " needs a natural p1.1.5 miss with nothing disabled.");
                 else
                     Assert.That(family(card, "miss").Any(c => V113Golden.AllInstances(c, card, 1, false, false, results[c.id])), Is.True, card + " needs a natural miss with nothing disabled.");
             }
@@ -919,9 +977,9 @@ namespace DiceCraft.Core.Tests
         public void GoldenV113_RuleFunctionVectorsHaveUniqueIdsAndTheDocumentedFields()
         {
             var prefixes = new Dictionary<string, string> { ["windowCandidates"] = "WC-", ["handDisableCandidates"] = "HD-", ["stageScoreAfter"] = "SS-", ["rollToll"] = "RT-",
-                ["handCapacity"] = "HC-", ["handUpgradeLegal"] = "HU-", ["altarGrowth"] = "AG-", ["specialDiePipRanks"] = "PR-" };
+                ["handCapacity"] = "HC-", ["handUpgradeLegal"] = "HU-", ["altarGrowth"] = "AG-", ["specialDiePipRanks"] = "PR-", ["requiredStraightLength"] = "SL-" };
             var floors = new Dictionary<string, int> { ["windowCandidates"] = 20, ["handDisableCandidates"] = 9, ["stageScoreAfter"] = 20, ["rollToll"] = 12,
-                ["handCapacity"] = 38, ["handUpgradeLegal"] = 46, ["altarGrowth"] = 17, ["specialDiePipRanks"] = 8 };
+                ["handCapacity"] = 38, ["handUpgradeLegal"] = 46, ["altarGrowth"] = 17, ["specialDiePipRanks"] = 8, ["requiredStraightLength"] = 6 };
             foreach (string kind in V113Golden.FunctionKinds)
             {
                 var vectors = V113Golden.Functions[kind];

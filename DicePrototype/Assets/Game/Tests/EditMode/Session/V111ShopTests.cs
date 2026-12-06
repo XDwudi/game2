@@ -293,10 +293,11 @@ namespace DiceCraft.Tests
         // in V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors; these are the same four seeds in cycle 3,
         // where the guarantee card draws a ticket too.
         // p1.1.3: GoldenScoresV113.json SH-05 to SH-08 (tools/v113_golden.py, the p1.1.3 pool).
-        [TestCase(1u, "C39:slotless,C111:slotless,C135:base10,C83:submit1")]
-        [TestCase(0u, "C135:none,C137:none,C01:mult2,C114:slotless")]
-        [TestCase(20261030u, "C137:mult2,C135:mult2,C129:none,C54:mult2")]
-        [TestCase(4294967295u, "C126:none,C57:none,C156:base10,C35:none")]
+        // p1.1.5 (TEST_CHANGES T-014): SH-05 to SH-08 of GoldenScoresV115.json (independent tools/v115_golden.py, 153 cards).
+        [TestCase(1u, "C39:slotless,C10:none,C71:base10,C49:submit1")]
+        [TestCase(0u, "C135:none,C84:none,C52:none,C24:none")]
+        [TestCase(20261030u, "C137:mult2,C115:roll1,C129:none,C108:mult2")]
+        [TestCase(4294967295u, "C126:none,C68:none,C92:base10,C121:none")]
         public void V111_CycleThreeShelfMatchesTheIndependentReferenceVectors(uint seed, string expected)
         {
             var s = SettledAt(6, x => x.shopRngState = new GameRng(seed ^ 0xC8013EA4u).State); Do(s, CommandKind.Continue);

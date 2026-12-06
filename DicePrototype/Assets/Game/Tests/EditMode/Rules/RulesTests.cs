@@ -94,6 +94,12 @@ namespace DiceCraft.Core.Tests
                 {
                     origins++; Assert.That(example.v112Source, Is.EqualTo("new"), example.id + " has an older source but no origin");
                 }
+                // p1.1.5 (W4 G-01; TEST_CHANGES T-015): derivedFrom.origin is null for the p1.1.4 file's own new cases (the
+                // p1.1.3 Z cases), which had no older input.
+                if (example.IsFromV114 && example.v114Source == "new")
+                {
+                    origins++; Assert.That(example.IsFromV112, Is.False, example.id + " has an older source but no origin");
+                }
                 if (example.IsCarried && example.originId == null)
                     Assert.That(example.v111Source == "new" || example.v111Source == "matrix", Is.True, example.id + " has an older source but no origin");
                 if (example.handChecks != null && example.handChecks.ContainsKey("capacityBeforeItems") && example.handChecks["capacityBeforeItems"] == null) beforeItems++;
@@ -129,10 +135,11 @@ namespace DiceCraft.Core.Tests
             Assert.That(adjacency + unbound + cardless + origins + functionNulls + unlockNulls + beforeItems, Is.EqualTo(allNulls), "A null token outside the documented places.");
         }
         [Test]
-        public void Configuration_ContainsExactly71SupportedItemsAnd13Hands2Colors()
+        public void V115_Configuration_Contains187SupportedItemsAnd14Hands2Colors()
         {
-            Assert.That(config.controllers.Length + config.consumables.Length + config.services.Length + config.diceUpgrades.Length, Is.EqualTo(184)); // p1.1.3: 150 controllers, 13 consumables, 11 services, 10 die upgrades (U07 retired)
-            Assert.That(config.handDefinitions.Length, Is.EqualTo(13));
+            Assert.That(config.controllers.Length + config.consumables.Length + config.services.Length + config.diceUpgrades.Length, Is.EqualTo(187)); // RULES_DELTA 5 and 9: 153 + 13 + 11 + 10
+            Assert.That(config.handDefinitions.Length, Is.EqualTo(14)); // RULES_DELTA 2.3: 13 existing hands + scatter
+            Assert.That(config.colorDefinitions.Length, Is.EqualTo(2));
         }
         [Test]
         public void Configuration_RejectsMissingZeroOrFalseFields()
@@ -293,7 +300,8 @@ namespace DiceCraft.Core.Tests
             var snapshot = new SubmissionSnapshot
             {
                 capacity = 6,
-                handLevels = new[] { new HandLevel { handId = "full_house", level = 1 } },
+                // RULES_DELTA 2.3: level 2 full house is 6 + 2 x 3.5; level 2 quads is 8 + 2 x 2.5. Both are 13.
+                handLevels = new[] { new HandLevel { handId = "full_house", level = 2 }, new HandLevel { handId = "quads", level = 2 } },
                 dice = new[] { 4, 4, 4, 4, 2, 2 }.Select((p, i) => new SubmissionDie
                 {
                     dieId = "D" + (i + 1).ToString("D3"),
@@ -305,8 +313,8 @@ namespace DiceCraft.Core.Tests
             };
             var actual = ScoreCalculator.Evaluate(snapshot, config);
             Assert.That(actual.chosenGroupId, Is.EqualTo("quads"));
-            Assert.That(actual.groupMult100, Is.EqualTo(800));
-            Assert.That(actual.score, Is.EqualTo("200")); // p1.1.1: 20 x 8 x 1.25 (all blue adds 0.25)
+            Assert.That(actual.groupMult100, Is.EqualTo(1300));
+            Assert.That(actual.score, Is.EqualTo("280")); // 20 x (13 + 1 for all blue)
         }
     }
 }

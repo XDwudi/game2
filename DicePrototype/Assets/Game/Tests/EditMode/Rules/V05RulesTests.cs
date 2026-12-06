@@ -37,7 +37,12 @@ namespace DiceCraft.Core.Tests
             {
                 var r = row.Split('|');
                 yield return new TestCaseData(r[0], r[1], r[2], true).SetName("V06-TRIGGER-" + r[0] + "-hit");
-                if (r[3] != "") yield return new TestCaseData(r[0], r[3], r[4], false).SetName("V06-TRIGGER-" + r[0] + "-miss");
+                if (r[3] == "") continue;
+                // RULES_DELTA 4.4 and 4.5: C06 always triggers (two distinct pips add 24), and C20
+                // triggers on the last 6 even with a slot left (the 6 contributes (6 + 30) x 2).
+                if (r[0] == "C06") yield return new TestCaseData(r[0], r[3], r[4], true).SetName("V115_TRIGGER-C06-two-distinct");
+                else if (r[0] == "C20") yield return new TestCaseData(r[0], r[3], r[4], true).SetName("V115_TRIGGER-C20-last-six-with-empty-slot");
+                else yield return new TestCaseData(r[0], r[3], r[4], false).SetName("V06-TRIGGER-" + r[0] + "-miss");
             }
         }
         [TestCaseSource(nameof(Triggers))]
@@ -53,7 +58,7 @@ namespace DiceCraft.Core.Tests
         }
 
         [Test]
-        public void UnequippedControllersNeverTriggerAndNonSubmitCardsCannotScoreEnchant()
+        public void V115_UnequippedControllersNeverTriggerAndProbabilityCardsCannotScoreEnchant()
         {
             foreach (var def in cfg.controllers)
             {
@@ -63,7 +68,9 @@ namespace DiceCraft.Core.Tests
                 if (!def.scoreEnchantEligible)
                 {
                     s.equippedControllers = new[] { Card(def.id) };
-                    Assert.That(ScoreCalculator.Evaluate(s, cfg).triggeredControllerIds, Is.Empty);
+                    // RULES_DELTA 4.4: C34 hits 4 and 6, C35 hits 1, 2 and 3; each hit adds 5.
+                    var expectedTriggers = def.id == "C34" || def.id == "C35" ? new[] { def.id } : Array.Empty<string>();
+                    Assert.That(ScoreCalculator.Evaluate(s, cfg).triggeredControllerIds, Is.EqualTo(expectedTriggers));
                     s.equippedControllers[0].enchantmentId = "base10";
                     Assert.Throws<ArgumentException>(() => ScoreCalculator.Evaluate(s, cfg));
                 }
@@ -84,7 +91,7 @@ namespace DiceCraft.Core.Tests
             Assert.That(ScoreCalculator.Evaluate(dye, cfg).enchantBaseAdd, Is.Zero);
             var gold = Snapshot("1,2,3,4,6", "RBBRB", "C20", "base10"); gold.dice[4].isGold = gold.dice[4].isGlass = true;
             var contribution = ScoreCalculator.Evaluate(gold, cfg);
-            Assert.That(contribution.pipContributions[4], Is.EqualTo(90)); // p1.1.1: (6 + 24) x 3 glass; gold no longer doubles the die
+            Assert.That(contribution.pipContributions[4], Is.EqualTo(108)); // RULES_DELTA 4.5: (6 + 30) x 3 glass, before the one retrigger
             Assert.That(contribution.enchantBaseAdd, Is.EqualTo(15));
         }
         [Test]
@@ -93,28 +100,37 @@ namespace DiceCraft.Core.Tests
             var s = Snapshot("1,1,1", "BBB", "C10", "base10"); s.equippedControllers = new[] { Card("C10", "base10"), Card("C27", "base10", 2) };
             foreach (var d in s.dice) d.isGold = true;
             var b = ScoreCalculator.Evaluate(s, cfg);
-            // p1.1.1 rewrite: three 1s contribute 1 + 15 each = 48 (gold adds nothing to the die); the pair add is 20
-            // once; two base enchantments add 30: base 98. Trips x4; A = all blue 0.25 + three gold faces 1.5:
-            // 98 x 4 x 2.75 = 1078.
+            // B = 3 x (1 + 15) + 20 once for C27 + 2 x 15 for base enchantments = 98.
+            // RULES_DELTA 2: H = trips 5 + blue 1; A = 3 x 0.5 for gold. 98 x 6 x 2.5 = 1470.
             Assert.That(b.pipSum, Is.EqualTo("48")); Assert.That(b.pairBaseAdd, Is.EqualTo(20)); Assert.That(b.enchantBaseAdd, Is.EqualTo(30));
-            Assert.That(b.baseTotal, Is.EqualTo("98")); Assert.That(b.score, Is.EqualTo("1078"));
+            Assert.That(b.baseTotal, Is.EqualTo("98")); Assert.That(b.score, Is.EqualTo("1470"));
         }
         [Test]
         public void MultipleMultiplierEnchantmentsUseOneFinalFloor()
         {
             var s = Snapshot("1", "B", "C10", "mult2"); s.equippedControllers = new[] { Card("C10", "mult2"), Card("C39", "mult2", 2) };
             var b = ScoreCalculator.Evaluate(s, cfg);
-            // p1.1.1 rewrite: a blue 1 contributes 1 + 15 (C10) + 9 (C39) = 25. The two score enchantments add 1.5 each
-            // instead of doubling: A = 0.25 + 3 = 3.25. 25 x 4.25 = 425/4 = 106.25, floored once.
+            // RULES_DELTA 2: (1 + 15 + 9) x (scatter 1 + blue 1) x (1 + 1.5 + 1.5) = 200.
             Assert.That(b.baseTotal, Is.EqualTo("25")); Assert.That(b.enchantAdditiveCount, Is.EqualTo(2));
-            Assert.That(b.scoreNumerator, Is.EqualTo("425")); Assert.That(b.scoreDenominator, Is.EqualTo("4")); Assert.That(b.score, Is.EqualTo("106"));
+            Assert.That(b.scoreNumerator, Is.EqualTo("200")); Assert.That(b.scoreDenominator, Is.EqualTo("1")); Assert.That(b.score, Is.EqualTo("200"));
+
+            // A gold red 1 adds a pair and makes the score fractional again: (25 + 16) x 2.5 x (1 + 0.5 + 3) = 1845/4.
+            var pair = Snapshot("1,1", "BR", "C10", "mult2"); pair.equippedControllers = s.equippedControllers;
+            pair.dice[1].isGold = true;
+            var fractional = ScoreCalculator.Evaluate(pair, cfg);
+            Assert.That(fractional.baseTotal, Is.EqualTo("41")); Assert.That(fractional.enchantAdditiveCount, Is.EqualTo(2));
+            Assert.That(fractional.scoreNumerator, Is.EqualTo("1845")); Assert.That(fractional.scoreDenominator, Is.EqualTo("4")); Assert.That(fractional.score, Is.EqualTo("461"));
         }
 
-        [TestCase(false, false, true, false, new[] { 116667, 116667, 116667, 216667, 216666, 216666 })]
-        [TestCase(false, false, false, true, new[] { 216667, 216667, 216667, 116667, 116666, 116666 })]
+        // RULES_DELTA 4.4: transfer 1/4 in total, changing each 1/6 to 1/12 or 1/4 on a standard die.
+        [TestCase(false, false, true, false, new[] { 83334, 83333, 83333, 250000, 250000, 250000 })]
+        [TestCase(false, false, false, true, new[] { 250000, 250000, 250000, 83334, 83333, 83333 })]
         [TestCase(false, false, true, true, new[] { 166667, 166667, 166667, 166667, 166666, 166666 })]
-        [TestCase(true, false, true, false, new[] { 103846, 103846, 103846, 203846, 203846, 280770 })]
-        [TestCase(true, false, false, true, new[] { 203846, 203846, 203846, 110989, 110989, 166484 })]
+        // Large weights are 2/13 per face except 6 at 3/13. High: subtract 1/12 from each low face and add 1/12 to each high face.
+        [TestCase(true, false, true, false, new[] { 70513, 70513, 70513, 237179, 237179, 314103 })]
+        // Low: add 1/12 to each low face and subtract (1/4) x (2/7, 2/7, 3/7) from the high faces.
+        // Round by largest remainder, using face IDs to break ties.
+        [TestCase(true, false, false, true, new[] { 237180, 237179, 237179, 82418, 82418, 123626 })]
         public void GroupTransferFixedVectors(bool large, bool small, bool high, bool low, int[] expected)
             => CollectionAssert.AreEqual(expected, ProbabilityCalculator.BuildUnits(DiceFactory.CreateStandard(cfg, 1).faces, large, small, cfg, high, low));
         [Test]
@@ -122,7 +138,9 @@ namespace DiceCraft.Core.Tests
         {
             var faces = DiceFactory.CreateStandard(cfg, 1).faces;
             int[] pips = { 1, 2, 4, 4, 5, 6 }; for (int i = 0; i < 6; i++) faces[i].permanentPip = pips[i];
-            CollectionAssert.AreEqual(new[] { 91667, 91667, 191667, 191667, 216666, 216666 }, ProbabilityCalculator.BuildUnits(faces, false, false, cfg, true));
+            // RULES_DELTA 4.4: donors 1 and 2 each give 1/8; receiver pips 4, 5 and 6 each gain 1/12,
+            // split between the two faces for pip 4. Round each face by largest remainder.
+            CollectionAssert.AreEqual(new[] { 41667, 41667, 208333, 208333, 250000, 250000 }, ProbabilityCalculator.BuildUnits(faces, false, false, cfg, true));
             for (int i = 1; i < 6; i++) faces[i].permanentPip = 6;
             var units = ProbabilityCalculator.BuildUnits(faces, true, false, cfg, true);
             CollectionAssert.AreEqual(new[] { 0, 200000, 200000, 200000, 200000, 200000 }, units);
@@ -196,13 +214,13 @@ namespace DiceCraft.Core.Tests
             Assert.That(ControllerRules.Capacity(all.Concat(new[] { Card("C09", "none", 3) }), cfg), Is.EqualTo(7));
         }
         [Test]
-        public void HandbookAlwaysContainsFourteenHandAndTwoColorRowsAndSeparatesTemporaryFormationFromUpgradeEligibility()
+        public void V115_HandbookIncludesUpgradeableScatterAndSeparatesTemporaryFormationFromUpgradeEligibility()
         {
             var cards = new[] { Card("C21"), Card("C22", "none", 2) }; var levels = new[] { new HandLevel { handId = "pair", level = 12 } }; // p1.1.1: the cap is 12
             var rows = HandbookRules.Build(cfg, levels, cards, 8, 5, 8); Assert.That(rows.Length, Is.EqualTo(16));
-            Assert.That(rows[0].handId, Is.EqualTo("scatter")); Assert.That(rows[0].upgradeEligible, Is.False);
+            Assert.That(rows[0].handId, Is.EqualTo("scatter")); Assert.That(rows[0].upgradeEligible, Is.True); // RULES_DELTA 2.3: level 0 < 12 and no permanent-die requirement
             var eight = rows.Single(x => x.handId == "eight_kind"); Assert.That(eight.canForm, Is.True); Assert.That(eight.upgradeEligible, Is.False);
-            var pair = rows.Single(x => x.handId == "pair"); Assert.That(pair.currentMult100, Is.EqualTo(1100)); Assert.That(pair.upgradeEligible, Is.False); // 2 + 12 x 0.75
+            var pair = rows.Single(x => x.handId == "pair"); Assert.That(pair.currentMult100, Is.EqualTo(1450)); Assert.That(pair.upgradeEligible, Is.False); // RULES_DELTA 2.3: 2.5 + 12 x 1
             Assert.That(levels[0].level, Is.EqualTo(12)); Assert.That(cards.Length, Is.EqualTo(2));
         }
         [Test]

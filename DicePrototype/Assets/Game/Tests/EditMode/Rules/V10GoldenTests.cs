@@ -86,11 +86,30 @@ namespace DiceCraft.Core.Tests
                     continue;
                 }
                 checkedCards++;
-                Assert.That((added ? newPresent : present).TryGetValue(definition.id, out int seen) ? seen : 0, Is.GreaterThanOrEqualTo(2), definition.id + " cases");
-                Assert.That((added ? newTriggered : triggered).ContainsKey(definition.id), Is.True, definition.id + " has no triggered case");
-                if (!always.Contains(definition.id)) Assert.That((added ? newMissed : missed).ContainsKey(definition.id), Is.True, definition.id + " has no untriggered case");
+                if (int.Parse(definition.id.Substring(1)) >= 159)
+                {
+                    // p1.1.5 (T-015): C159-C161 exist only in the p1.1.5 new cases: at least two that hold the card, one that triggers it.
+                    var held = V113Golden.Cases.Where(c => !c.IsFromV114 && V113Golden.List(c.input["controllers"]).Select(V113Golden.Obj).Any(x => V113Golden.Str(x, "definitionId") == definition.id)).ToArray();
+                    Assert.That(held.Length, Is.GreaterThanOrEqualTo(2), definition.id + " cases");
+                    Assert.That(held.Any(c => V113Golden.Strings(c.expected["triggeredControllerIds"]).Contains(definition.id)), Is.True, definition.id + " has no triggered case");
+                }
+                else
+                {
+                    Assert.That((added ? newPresent : present).TryGetValue(definition.id, out int seen) ? seen : 0, Is.GreaterThanOrEqualTo(2), definition.id + " cases");
+                    Assert.That((added ? newTriggered : triggered).ContainsKey(definition.id), Is.True, definition.id + " has no triggered case");
+                }
+                // p1.1.5 (T-015): a card whose old miss now triggers takes its natural miss from the p1.1.5 cases.
+                if (!always.Contains(definition.id) && !V113Golden.NowAlwaysP115.Contains(definition.id) && V113Golden.MissFromP115.Contains(definition.id) && !(added ? newMissed : missed).ContainsKey(definition.id))
+                    Assert.That(V113Golden.TaggedP115(definition.id, "miss").Any(c => !V113Golden.Strings(c.expected["triggeredControllerIds"]).Contains(definition.id)), Is.True, definition.id + " has no untriggered p1.1.5 case");
+                else if (!always.Contains(definition.id) && !V113Golden.NowAlwaysP115.Contains(definition.id) && !(added && definition.id == "C160") && !(added && definition.id == "C161"))
+                {
+                    // p1.1.5: C159-C161 exist only in the p1.1.5 cases (C160 and C161 trigger on every submission).
+                    bool p115Card = int.Parse(definition.id.Substring(1)) >= 159;
+                    Assert.That(p115Card ? V113Golden.TaggedP115(definition.id, "miss").Any(c => !V113Golden.Strings(c.expected["triggeredControllerIds"]).Contains(definition.id))
+                        : (added ? newMissed : missed).ContainsKey(definition.id), Is.True, definition.id + " has no untriggered case");
+                }
             }
-            Assert.That(checkedCards, Is.EqualTo(39), "scoring controllers C104-C158 (p1.1.3 adds C157 and C158)");
+            Assert.That(checkedCards, Is.EqualTo(42), "scoring controllers C104-C161 (p1.1.3 adds C157 and C158, p1.1.5 C159-C161)");
             // B40 is new in p1.1.2, so no p1.0.0 input can hold it: it is looked up in the whole file. Every other
             // modifier of p1.1.2 kept the id of a p1.1.1 modifier (RULES_DELTA v112 3) and appears in these inputs.
             var addedInP112 = new HashSet<string> { "B40" };
