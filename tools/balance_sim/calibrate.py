@@ -1,9 +1,16 @@
-"""Stage-target calibration helper for `BalanceSim run` output (rules p1.1.1: 24 stages, three-stage cycles).
+"""Stage-target calibration helper for `BalanceSim run` output (rules p1.1.5: 24 stages, three-stage cycles, five
+difficulty tiers D1..D5 that differ only in their 24 normal targets, docs/specs/v115/RULES_DELTA.md 8).
 
-p1.1.1: the fields the three modes read (summary.targets / stageKinds, stages[].clear / reach / power, and per
-stage in logs[]: stage, kind, cleared, risk, riskOffered, target, targetBase, power, safe, powerRaw, safeRaw,
-powerMod, targetMod) kept their names. `summary` also prints the p1.1.1 per-stage fields when the run has them:
-power / target and one mean hand / target per four-stage block, the highest real hand / target, and who died where.
+p1.1.5: a run is played at one tier (`run --difficulty`); its JSON names it (top-level `difficulty`, also
+`summary.difficulty`) and `summary.targets` are that tier's targets. Every mode works on one tier at a time:
+`summary` prints each run's tier; `predict` / `solve` take the tier of --base (--difficulty, when given, must match it)
+and, with --write NAME, write tools/balance_sim/candidates/NAME.json: a copy of --source (default the shipped
+P0Config.json) in which only that tier's normalTargets are replaced by the targets shown (make_targets.build, with the
+same checks as ConfigValidation.ValidateDifficulties). Runs written before p1.1.5 have no tier and are shown as "-".
+The fields the three modes read (summary.targets / stageKinds, stages[].clear / reach / power, and per stage in
+logs[]: stage, kind, cleared, risk, riskOffered, target, targetBase, power, safe, powerRaw, safeRaw, powerMod,
+targetMod) kept their p1.1.1 names. `summary` also prints the per-stage fields when the run has them: power / target
+and one mean hand / target per four-stage block, the highest real hand / target, and who died where.
 
     python tools/balance_sim/calibrate.py summary <run.json> [<run2.json> ...] [--md]
         Headline numbers of each run: win rate, death share per four-stage block, clear rate per stage and per stage
@@ -32,11 +39,19 @@ power / target and one mean hand / target per four-stage block, the highest real
         than the other stages of their block, no stage below --min-clear. Step factors stay inside --steps.
         --last-power caps the last target so that the median power/target there (before the final-boss modifier)
         is at least that value. --clear a[,b] instead gives a plain schedule (one value, or first,last interpolated).
+        The solved targets are even, and a boss stage's target is a multiple that every TargetPercent modifier of
+        --source keeps even (20 with the shipped 160% and 250%).
+
+    ... predict | solve ... [--difficulty D3] [--write v115_d3_t1 [--source tools/balance_sim/candidates/x.json]]
 """
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import make_targets  # noqa: E402  (same folder: writes the one-tier candidate)
 
 RISK_FACTOR = 1.5      # pressure target = normal target x 3/2 (p1.0.0 and p1.1.1)
 BOT_RISK_MARGIN = 1.3  # BotOptions.riskFactor: the bot accepts when safe power >= margin x pressure target
@@ -53,6 +68,11 @@ def blocks(n_stages):
 def median(values):
     values = sorted(v for v in values if v is not None and not math.isnan(v))
     return values[len(values) // 2] if values else float("nan")
+
+
+def tier_of(run):
+    """The difficulty a run was played at (p1.1.5 run JSON), None for older runs."""
+    return run.get("difficulty") or run.get("summary", {}).get("difficulty")
 
 
 def stage_kinds(run):
@@ -106,7 +126,8 @@ def headline(run):
     return {
         "blocks": block_rows, "death_kinds": death_kinds, "seconds": run.get("v111", {}).get("secondsPerRun"),
         "errors": run.get("errors", 0), "rejected": (run.get("rejectedOptionalCommands", 0), run.get("rejectedShopCommands", 0), run.get("quoteMismatches", 0)),
-        "name": Path(run.get("configPath", "?")).stem, "runs": len(logs), "wins": run["wins"], "win": 100.0 * run["wins"] / len(logs),
+        "name": Path(run.get("configPath", "?")).stem, "tier": tier_of(run) or "-", "grant": ",".join(run.get("grant") or []),
+        "runs": len(logs), "wins": run["wins"], "win": 100.0 * run["wins"] / len(logs),
         "share": share, "share_runs": share_runs,
         "power_last": median([s["powerRaw"] / s["targetBase"] for s in last]) if last and "powerRaw" in last[0] else (by_stage[n]["power"] if n in by_stage else float("nan")),
         "power_last_mod": median([s["powerMod"] / s["targetMod"] for s in last if s.get("targetMod")]) if last else float("nan"),
@@ -127,16 +148,17 @@ def summary(paths, md):
     for r, p in zip(rows, paths):
         r["file"] = Path(p).name
     if md:
-        print("| run | win % | deaths by block 1-4 / 5-8 / 9-12 / 13-16 / 17-20 / 21-24 (% of deaths) | clear % normal / pressure / boss | lowest stage clear % | pressure accepted % | stage-24 power/target before modifier (median) |")
-        print("| --- | --- | --- | --- | --- | --- | --- |")
+        print("| run | tier | win % | deaths by block 1-4 / 5-8 / 9-12 / 13-16 / 17-20 / 21-24 (% of deaths) | clear % normal / pressure / boss | lowest stage clear % | pressure accepted % | stage-24 power/target before modifier (median) |")
+        print("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for r in rows:
         valid = [(c, k + 1) for k, c in enumerate(r["clear"]) if not math.isnan(c)]
         low = min(valid) if valid else (float("nan"), 0)
         if md:
-            print(f"| {r['file']} | {r['win']:.1f} | {' / '.join(f'{s:.0f}' for s in r['share'])} | {fmt(r['by_kind']['normal'], 1)} / {fmt(r['by_kind']['pressure'], 1)} / {fmt(r['by_kind']['boss'], 1)} | {low[0]:.0f} (stage {low[1]}) | {fmt(r['risk_accept'])} | {fmt(r['power_last'], 2)} |")
+            print(f"| {r['file']} | {r['tier']} | {r['win']:.1f} | {' / '.join(f'{s:.0f}' for s in r['share'])} | {fmt(r['by_kind']['normal'], 1)} / {fmt(r['by_kind']['pressure'], 1)} / {fmt(r['by_kind']['boss'], 1)} | {low[0]:.0f} (stage {low[1]}) | {fmt(r['risk_accept'])} | {fmt(r['power_last'], 2)} |")
             continue
         n = len(r["targets"])
-        print(f"\n== {r['file']}  ({r['name']})  runs={r['runs']} wins={r['wins']} ({r['win']:.1f}%)  planner self-check={r['self_check']}")
+        print(f"\n== {r['file']}  ({r['name']})  difficulty={r['tier']}" + (f"  grant={r['grant']}" if r["grant"] else "")
+              + f"  runs={r['runs']} wins={r['wins']} ({r['win']:.1f}%)  planner self-check={r['self_check']}")
         print("targets: " + ",".join(str(t) for t in r["targets"]))
         print("step factors 2..%d: %s" % (n, " ".join(f"{r['targets'][i] / r['targets'][i - 1]:.2f}" for i in range(1, n))))
         print("death share by block, % of deaths: " + "  ".join(f"{a}-{b}: {s:.0f}%" for (a, b), s in zip(blocks(n), r["share"])))
@@ -195,6 +217,8 @@ class Model:
         self.first = first
         self.w = fit_logistic(feature_rows(fit_runs, 1))
         self.base = base
+        self.tier = tier_of(base)
+        self.fit_tiers = sorted({tier_of(r) or "-" for r in fit_runs})
         self.kinds = stage_kinds(base)
         self.n = len(base["summary"]["targets"])
         self.fixed = [int(t) for t in base["summary"]["targets"]]
@@ -287,6 +311,7 @@ class Model:
         out, wins = self.walk(targets)
         deaths = {k: out[k][0] * (1 - out[k][1]) for k in range(1, self.n + 1)}
         all_deaths = sum(deaths.values()) or 1
+        print(f"difficulty {self.tier or '-'} (the --base run); fit runs at {', '.join(self.fit_tiers)}")
         print(f"logistic fit on all stages: z = {self.w[0]:.3f} + {self.w[1]:.3f} ln(mean/target) + {self.w[2]:.3f} ln(safe/target)")
         print("stage kind      target      step  reach%  clear%  power/target(median of reachers, no modifier)  pressure accepted%")
         prev = None
@@ -319,6 +344,23 @@ def nice(value):
     exp = 10 ** (int(math.floor(math.log10(value))) - digits + 1)
     rounded = int(round(value / exp) * exp)
     return rounded + (rounded % 2)
+
+
+def boss_multiple(source):
+    """p1.1.5 (ValidateDifficulties): a boss target t must keep t x amount / 100 even for every TargetPercent modifier,
+    i.e. t x amount % 200 == 0; the smallest even step that does it for all of them (20 for the shipped 160% / 250%)."""
+    cfg = json.loads(Path(source).read_text(encoding="utf-8-sig"))
+    step = 2
+    for m in cfg.get("bossModifiers", []):
+        if "TargetPercent" in m["effects"]:
+            need = 200 // math.gcd(int(m["amount"]), 200)
+            step = step * need // math.gcd(step, need)
+    return step
+
+
+def snap(value, step):
+    """The nearest positive multiple of `step` (an even step keeps the target even)."""
+    return max(step, int(round(value / step)) * step)
 
 
 def schedule(model, win, gap, floor):
@@ -367,6 +409,10 @@ def main():
     # --death-shares the share of all deaths wanted inside each one, e.g. --segments 6,15,24 --death-shares 0.2,0.55,0.25.
     ap.add_argument("--segments")
     ap.add_argument("--death-shares")
+    # p1.1.5: one difficulty tier at a time (the --base run's tier), optionally written out as a one-tier candidate.
+    ap.add_argument("--difficulty", choices=make_targets.TIERS, help="the tier to work on; must be the tier of the --base run")
+    ap.add_argument("--write", help="write tools/balance_sim/candidates/<name>.json with this tier's targets replaced")
+    ap.add_argument("--source", default=str(make_targets.SOURCE), help="p1.1.5 configuration --write starts from (default: the shipped P0Config.json)")
     args = ap.parse_args()
     segments = [int(x) for x in args.segments.split(",")] if args.segments else None
     shares = [float(x) for x in args.death_shares.split(",")] if args.death_shares else None
@@ -375,12 +421,31 @@ def main():
     if args.mode == "summary":
         summary(args.files, args.md)
         return
+    if not args.fit or not args.base:
+        raise SystemExit(f"{args.mode} needs --fit and --base")
     model = Model([load(p) for p in args.fit.split(",")], load(args.base), args.first)
+    if args.difficulty and model.tier != args.difficulty:
+        raise SystemExit(f"--base {args.base} was played at {model.tier or 'no difficulty (pre-p1.1.5)'}, not {args.difficulty}")
+    tier = args.difficulty or model.tier
+    if args.write and tier not in make_targets.TIERS:
+        raise SystemExit("--write needs the tier: give --difficulty, or a --base run that names its difficulty (p1.1.5)")
+
+    def write(targets):
+        if not args.write:
+            return
+        values = [int(targets[k]) for k in range(1, model.n + 1)]
+        cfg = make_targets.build(tier, values, 1, (), args.source)
+        out = make_targets.ROOT / "tools" / "balance_sim" / "candidates" / (args.write + ".json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {out} ({tier} targets replaced; run it with --config {str(out.relative_to(make_targets.ROOT)).replace(chr(92), '/')} --difficulty {tier})")
+
     if args.mode == "predict":
         values = [int(x) for x in args.targets.replace("_", "").split(",")]
         if len(values) != model.n - args.first + 1:
             raise SystemExit(f"need {model.n - args.first + 1} targets for stages {args.first}..{model.n}")
         model.report({args.first + i: v for i, v in enumerate(values)}, segments)
+        write(model.full({args.first + i: v for i, v in enumerate(values)}))
         return
     # solve: stage by stage bisection on the target so that the predicted clear rate equals the schedule
     if args.clear:
@@ -389,6 +454,7 @@ def main():
     else:
         want = schedule(model, args.win, args.boss_gap, args.min_clear)
     step_lo, step_hi = [float(x) for x in args.steps.split(",")]
+    boss_step = boss_multiple(args.source)
     targets = {k: model.fixed[k - 1] for k in range(1, args.first)}
     prev = model.fixed[args.first - 2] if args.first > 1 else None
     total = len(model.base["logs"])
@@ -436,10 +502,13 @@ def main():
             out, _ = model.walk(trial)
             if out[k][2] < args.last_power:      # median power/target would be too low: lower the last target
                 value = max(step_lo * prev, value * out[k][2] / args.last_power)
-        targets[k] = nice(value) if args.round else int(value) + int(value) % 2
+        # p1.1.5: even targets; a boss target also stays even under every TargetPercent modifier (ValidateDifficulties).
+        step = boss_step if model.kinds[k - 1] == "boss" else 2
+        targets[k] = snap(nice(value) if args.round else value, step)
         prev = targets[k]
     print("wanted clear % by stage: " + " ".join(f"{100 * want[k]:.0f}" for k in range(args.first, model.n + 1)))
     model.report(targets, segments)
+    write(targets)
 
 
 if __name__ == "__main__":
