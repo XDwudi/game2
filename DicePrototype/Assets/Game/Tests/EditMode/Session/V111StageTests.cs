@@ -77,7 +77,7 @@ namespace DiceCraft.Tests
         /// <summary>The shop after the given stage (0-based) with a consistent settlement receipt, as in the p1.0 tests.</summary>
         private GameSession ShopAfterStage(int index, Action<RunState> edit = null) => Edit(Shop(), x =>
         {
-            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = def.normalTarget; x.stage.score = def.normalTarget;
+            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = cfg.StageNormalTarget(x.difficultyId, index); x.stage.score = x.stage.target; // v1.1.5 (TEST_CHANGES T-001)
             x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
             x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
             edit?.Invoke(x);
@@ -92,55 +92,56 @@ namespace DiceCraft.Tests
 
         // ---- 1. the frozen stage score and target (sections 4.5, 11, 12.1) ----
 
-        [TestCase("79", "42", TestName = "V111_C156_Target160_Score79_Triggers")]
-        [TestCase("80", "7", TestName = "V111_C156_Target160_Score80_DoesNotTrigger")]
+        // p1.1.5 (RULES_DELTA 4.3, 8; TEST_CHANGES T-009): D1's first target is 120 and C156 adds +7 (its growth start).
+        [TestCase("59", "56", TestName = "V115_C156_Target120_Score59_Triggers")]
+        [TestCase("60", "7", TestName = "V115_C156_Target120_Score60_DoesNotTrigger")]
         public void V111_C156PreviewAndSubmitReadTheFrozenStageScoreAndTarget(string scoreBefore, string expected)
         {
-            // Red 3 + blue 4, mixed, scatter: base 7. C156 adds +5 when 2 x frozen score < frozen target (160):
-            // 2 x 79 = 158 < 160 -> 7 x (1 + 5) = 42; 2 x 80 = 160 is not below -> 7.
+            // Red 3 + blue 4, mixed, scatter: base 7. C156 adds +7 when 2 x frozen score < frozen target (120):
+            // 2 x 59 = 118 < 120 -> 7 x (1 + 7) = 56; 2 x 60 = 120 is not below -> 7.
             var s = Deal(Start(new[] { "C156" }), new[] { 3, 4 }, R("red", "blue"), edit: x => x.stage.score = scoreBefore);
             var preview = s.PreviewScore();
             Assert.That(preview.score, Is.EqualTo(expected), "the preview no longer throws and reads the same two numbers");
             var result = Submit(s);
             Assert.That(result.receipt.score, Is.EqualTo(expected));
             Assert.That(result.receipt.submission.snapshot.stageScoreBefore, Is.EqualTo(scoreBefore));
-            Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo("160"));
+            Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo("120"));
             Assert.That(s.State.stage.score, Is.EqualTo((int.Parse(scoreBefore) + int.Parse(expected)).ToString()), "the hand's own score never enters the comparison");
         }
 
         [Test] public void V111_C156ReadsTheTargetActuallyInForce_BossPercentThenThePlainTargetOnceLifted()
         {
-            // Stage 6 has base 5500 (p1.1.3 W6; was 4000, TEST_CHANGES); under the wall (B11, p1.1.2: 160%) the target is
-            // 8800, so 4399 triggers (8798 < 8800) and 4400 does not (8800). Once the talisman lifts the modifier the target
-            // is 5500 again: 2749 triggers (5498 < 5500), 2750 does not.
+            // p1.1.5 (T-009): stage 6 of D1 has 4000; under the wall (B11, p1.1.2: 160%) the target is 6400, so 3199
+            // triggers (6398 < 6400) and 3200 does not. Once the talisman lifts the modifier the target is 4000 again: 1999
+            // triggers (3998 < 4000), 2000 does not. C156 adds +7: 7 x 8 = 56.
             Func<string, bool, string> score = (before, lift) =>
             {
                 string talisman = null;
                 var s = BossPreview("B11", 5, x => talisman = AddItem(x, "I08"), "C156"); Do(s, CommandKind.StartStage);
-                Assert.That(s.State.stage.target, Is.EqualTo("8800"));
-                if (lift) { Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.target, Is.EqualTo("5500")); }
+                Assert.That(cfg.StageNormalTarget("D1", 5), Is.EqualTo("4000")); Assert.That(s.State.stage.target, Is.EqualTo("6400"));
+                if (lift) { Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.target, Is.EqualTo("4000")); }
                 s = Deal(s, new[] { 3, 4 }, R("red", "blue"), edit: x => x.stage.score = before);
                 var result = Submit(s);
-                Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo(lift ? "5500" : "8800"));
+                Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo(lift ? "4000" : "6400"));
                 return result.receipt.score;
             };
-            Assert.That(score("4399", false), Is.EqualTo("42")); Assert.That(score("4400", false), Is.EqualTo("7"));
-            Assert.That(score("2749", true), Is.EqualTo("42")); Assert.That(score("2750", true), Is.EqualTo("7"));
+            Assert.That(score("3199", false), Is.EqualTo("56")); Assert.That(score("3200", false), Is.EqualTo("7"));
+            Assert.That(score("1999", true), Is.EqualTo("56")); Assert.That(score("2000", true), Is.EqualTo("7"));
         }
 
         [Test] public void V111_C156ReadsThePressureTargetWhenThePressureChallengeWasChosen()
         {
-            // Stage 2: normal target 320, pressure target 480. With 239 banked: 478 < 480 triggers under pressure;
-            // with 160 banked: 320 is not below 320 on the normal branch, and is below 480 on the pressure branch.
+            // p1.1.5 (T-009): stage 2 of D1: normal target 240, pressure target 360. With 179 banked: 358 < 360 triggers under
+            // pressure; with 120 banked: 240 is not below 240 on the normal branch, and is below 360 on the pressure branch.
             Func<bool, string, string> score = (risk, before) =>
             {
                 var s = ShopAfterStage(0, x => Equip(x, "C156")); Do(s, CommandKind.LeaveShop);
                 Do(s, CommandKind.ChooseChallenge, c => c.risk = risk); Do(s, CommandKind.StartStage);
                 s = Deal(s, new[] { 3, 4 }, R("red", "blue"), edit: x => x.stage.score = before);
-                var result = Submit(s); Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo(risk ? "480" : "320")); return result.receipt.score;
+                var result = Submit(s); Assert.That(result.receipt.submission.snapshot.stageTarget, Is.EqualTo(risk ? "360" : "240")); return result.receipt.score;
             };
-            Assert.That(score(true, "239"), Is.EqualTo("42")); Assert.That(score(true, "240"), Is.EqualTo("7"));
-            Assert.That(score(false, "160"), Is.EqualTo("7")); Assert.That(score(true, "160"), Is.EqualTo("42"));
+            Assert.That(score(true, "179"), Is.EqualTo("56")); Assert.That(score(true, "180"), Is.EqualTo("7"));
+            Assert.That(score(false, "120"), Is.EqualTo("7")); Assert.That(score(true, "120"), Is.EqualTo("56"));
         }
 
         // ---- 2. growth execution (sections 5, 5.1) ----
@@ -151,22 +152,22 @@ namespace DiceCraft.Tests
             // part only: 30 -> 15 (x1.60), then 15 -> 7 (x1.52). Start value and catch-up never move.
             var s = Start(new[] { "C54" }, x => { Card(x, "C54").state.growthCatchup = 20; Card(x, "C54").state.growth = 30; x.previousPrimaryHandId = "pair"; });
             s = Edit(s, x => x.stage.remainingSubmissions = 5);
-            // Hand 1, one blue 4 (scatter, not the previous pair): 4 x 1.25 x 1.75 = 8.75 -> 8.
+            // Hand 1, one blue 4 (scatter, not the previous pair). p1.1.5 (T-004): 4 x (scatter 1 + blue 1) x 1.75 = 14.
             s = Deal(s, new[] { 4 }, R("blue")); var first = Submit(s);
-            Assert.That(first.receipt.score, Is.EqualTo("8"));
+            Assert.That(first.receipt.score, Is.EqualTo("14"));
             var factor = first.receipt.submission.breakdown.multiplierFactors.Single(f => f.abilityId == "C54");
             Assert.That(factor.numerator + "/" + factor.denominator, Is.EqualTo("7/4"));
             Assert.That(Card(s.State, "C54").state.growth, Is.EqualTo(15));
             Assert.That(first.receipt.effects.Any(e => e.kind == "ControllerGrowthHalved" && e.sourceId == "C54" && e.oldValue == 30 && e.newValue == 15), Is.True);
-            // Hand 2, two blue 4s (a pair, not the previous scatter): 8 x 2 x 1.25 x 1.60 = 32.
+            // Hand 2, two blue 4s (a pair, not the previous scatter): 8 x (2.5 + 1) x 1.60 = 44.8 -> 44.
             s = Deal(s, new[] { 4, 4 }, R("blue", "blue")); var second = Submit(s);
-            Assert.That(second.receipt.score, Is.EqualTo("32"));
+            Assert.That(second.receipt.score, Is.EqualTo("44"));
             factor = second.receipt.submission.breakdown.multiplierFactors.Single(f => f.abilityId == "C54");
             Assert.That(factor.numerator + "/" + factor.denominator, Is.EqualTo("8/5"));
             Assert.That(Card(s.State, "C54").state.growth, Is.EqualTo(7), "15 / 2 rounds down to 7 hundredths");
-            // Hand 3, the pair again: 8 x 2 x 1.25 x 1.52 = 30.4 -> 30, and the same hand grows it by 0.1.
+            // Hand 3, the pair again: 8 x 3.5 x 1.52 = 42.56 -> 42, and the same hand grows it by 0.1.
             s = Deal(s, new[] { 4, 4 }, R("blue", "blue")); var third = Submit(s);
-            Assert.That(third.receipt.score, Is.EqualTo("30"));
+            Assert.That(third.receipt.score, Is.EqualTo("42"));
             factor = third.receipt.submission.breakdown.multiplierFactors.Single(f => f.abilityId == "C54");
             Assert.That(factor.numerator + "/" + factor.denominator, Is.EqualTo("38/25"));
             Assert.That(Card(s.State, "C54").state.growth, Is.EqualTo(17));
@@ -398,23 +399,25 @@ namespace DiceCraft.Tests
 
         [Test] public void V111_EveryRealC137DrawsItsOwnStarPipAtStageStartAndAMimicSharesItsTarget()
         {
-            // Spec example: tickets 0 and 5 make the stars 1 and 6. Submitting 1, 1, 6 (a pair, mixed colours, base 8,
-            // x2): the first card adds +2, the second +1: 8 x 2 x (1 + 3) = 64.
+            // Spec example: tickets 0 and 5 make the stars 1 and 6. Submitting 1, 1, 6 (a pair, mixed colours, base 8).
+            // p1.1.5 (T-010): the first card adds +4 and repeats both 1s, the second +2 and repeats the 6: base 8 + 2 + 6 = 16,
+            // pair 2.5: 16 x 2.5 x (1 + 6) = 280.
             uint seed = SeedFor(6, 0, 6, 5);
             var plain = Edit(New(), x => { Equip(x, "C137", "C137"); x.effectRngState = seed; });
             var start = Do(plain, CommandKind.StartStage);
             Assert.That(plain.State.controllers.Select(c => c.state.starPip), Is.EqualTo(new[] { 1, 6 }));
             Assert.That(start.receipt.randomResults.Where(r => r.kind == "C137Star").Select(r => r.rawTicket + ":" + r.range + ":" + r.stream), Is.EqualTo(new[] { "0:6:effect", "5:6:effect" }));
             plain = Deal(plain, new[] { 1, 1, 6 }, R("red", "blue", "red")); var b = Submit(plain).receipt.submission.breakdown;
-            Assert.That(b.additiveEntries.Where(e => e.abilityId == "C137").Select(e => e.amount100), Is.EqualTo(new long[] { 200, 100 }));
-            Assert.That(b.score, Is.EqualTo("64"));
-            // A mimic of the first card adds another +2 and does not draw: 8 x 2 x (1 + 5) = 96, still two tickets.
+            Assert.That(b.additiveEntries.Where(e => e.abilityId == "C137").Select(e => e.amount100), Is.EqualTo(new long[] { 400, 200 })); // p1.1.5: +2 per die (T-010)
+            Assert.That(b.score, Is.EqualTo("280"));
+            // A mimic of the first card adds another +4 and repeats both 1s once more, and does not draw: base 18,
+            // 18 x 2.5 x (1 + 10) = 495, still two tickets.
             var copied = Edit(New(), x => { Equip(x, "C41", "C137", "C137"); x.effectRngState = seed; });
             start = Do(copied, CommandKind.StartStage);
             Assert.That(start.receipt.randomResults.Count(r => r.kind == "C137Star"), Is.EqualTo(2));
             Assert.That(copied.State.controllers.Select(c => c.state.starPip), Is.EqualTo(new[] { 0, 1, 6 }));
             copied = Deal(copied, new[] { 1, 1, 6 }, R("red", "blue", "red"));
-            Assert.That(Submit(copied).receipt.score, Is.EqualTo("96"));
+            Assert.That(Submit(copied).receipt.score, Is.EqualTo("495"));
         }
 
         [Test] public void V111_ADisabledC137StoresItsStarPipAndTheTalismanNeedsNoDraw()
@@ -440,8 +443,11 @@ namespace DiceCraft.Tests
                 }
                 return Deal(s, new[] { 1, 1, 3 }, R("red", "blue", "red"));
             };
-            Assert.That(Submit(enter(false)).receipt.score, Is.EqualTo("20"));
-            Assert.That(Submit(enter(true)).receipt.score, Is.EqualTo("40"));
+            // p1.1.5 (RULES_DELTA 4.4; T-010): +2 per star die and each star die counts again. Disabled first card: the star-3
+            // card gives +2 and repeats the 3: base 5 + 3 = 8, pair 2.5: 8 x 2.5 x 3 = 60. Lifted: +4 and two repeated 1s, +2 and
+            // the repeated 3: base 5 + 2 + 3 = 10: 10 x 2.5 x 7 = 175.
+            Assert.That(Submit(enter(false)).receipt.score, Is.EqualTo("60"));
+            Assert.That(Submit(enter(true)).receipt.score, Is.EqualTo("175"));
         }
 
         [Test] public void V111_ADebugSceneGivesStarPipsExplicitlyAndACopyOfADisabledC137AddsNothing()
@@ -456,9 +462,10 @@ namespace DiceCraft.Tests
             var applied = Do(s, CommandKind.ApplyDebugScene, c => c.debugScene = scene);
             Assert.That(applied.receipt.randomResults, Is.Empty, "applying a scene never draws a star pip");
             Assert.That(s.State.controllers.Select(c => c.state.starPip), Is.EqualTo(new[] { 1, 0, 6, 0 }));
-            // 1, 1, 6: only the second C137 (star 6) is effective: +1. C13 is disabled too. 8 x 2 x 2 = 32.
+            // 1, 1, 6: only the second C137 (star 6) is effective. C13 is disabled too. p1.1.5 (T-010): +2 and the 6 counts again:
+            // base 8 + 6 = 14, pair 2.5: 14 x 2.5 x 3 = 105.
             s = Deal(s, new[] { 1, 1, 6 }, R("red", "blue", "red"));
-            Assert.That(Submit(s).receipt.score, Is.EqualTo("32"));
+            Assert.That(Submit(s).receipt.score, Is.EqualTo("105"));
         }
 
         [Test] public void V111_TheStarPipIsClearedAtSettlementAndDrawnAgainInTheNextStage()

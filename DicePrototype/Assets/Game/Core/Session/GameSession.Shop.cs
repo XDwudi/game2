@@ -42,7 +42,7 @@ namespace DiceCraft.Core
                 diceNeeded = 0; barNow = 0; diceNow = 0;
                 var h = state == null ? null : cfg.handDefinitions.FirstOrDefault(x => x.id == id);
                 if (h == null) return false;
-                diceNeeded = h.id == "straight" && Sources(state).Any(x => x.abilityId == "C29") ? cfg.Controller("C29").parameters.minimumStraightLength : h.minSubmittedDice;
+                diceNeeded = h.id == "straight" ? HandEvaluator.RequiredStraightLength(cfg, Sources(state).Count(x => x.abilityId == "C29")) : h.minSubmittedDice; // v1.1.5 (RULES_DELTA 3.1): stacking C29
                 barNow = InStage(state) ? state.stage.capacity : ShopCapacity(state); diceNow = PermanentCount(state);
                 return diceNeeded > barNow || diceNeeded > diceNow;
             }

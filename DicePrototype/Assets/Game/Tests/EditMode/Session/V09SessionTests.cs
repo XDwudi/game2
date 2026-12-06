@@ -122,14 +122,14 @@ namespace DiceCraft.Tests
         [Test] public void V09_PoolCardsScoreFromTheDiceLeftBehind()
         {
             // p1.1.1: submit 6,6 blue; leave 6,5,1 in the pool. C70: +9 x 3. C72: +(6+5+1) x 3. C71: x1.5 for the one pool six.
-            // C74: pool 3 >= 2 submitted, bonus +4.
+            // C74: pool 3 >= 2 submitted, bonus +4 and, since p1.1.5 (RULES_DELTA 4.2; TEST_CHANGES T-006), x1.5.
             var s = Selecting(new[] { 6, 6, 6, 5, 1 }, null, new[] { "C70", "C72", "C71", "C74" }, 2);
             Do(s, CommandKind.Submit);
             var b = s.State.lastSubmission.breakdown;
             Assert.That(b.baseTotal, Is.EqualTo((12 + 27 + 36).ToString()));
-            Assert.That(b.controllerMultiplierNumerator, Is.EqualTo("3")); Assert.That(b.controllerMultiplierDenominator, Is.EqualTo("2"));
-            // 75 x pair 2 x (1 + 0.25 all-blue + 4) x 3/2 = 1181.25
-            Assert.That(b.score, Is.EqualTo("1181"));
+            Assert.That(b.controllerMultiplierNumerator, Is.EqualTo("9")); Assert.That(b.controllerMultiplierDenominator, Is.EqualTo("4"));
+            // p1.1.5: 75 x (pair 2.5 + all-blue 1) x (1 + 4) x 3/2 x 3/2 = 2953.125
+            Assert.That(b.score, Is.EqualTo("2953"));
         }
 
         [Test] public void V09_SubmitGrowthUsesTheOldValueThenGrowsAndC54HalvesOnADifferentHand()
@@ -138,19 +138,19 @@ namespace DiceCraft.Tests
             // Start values: C55 +12 base, C54 x1.25, C56 +1, C57 +1.
             var s = Selecting(Fours, Reds, new[] { "C55", "C54", "C56", "C57" });
             Do(s, CommandKind.Submit);
-            // (20 + 12) x 12 x 4.5 x (1 + 0.5 + 1 + 1) x 1.25 = 7560; every growth card still at its start value.
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("7560"));
+            // p1.1.5 (T-004): (20 + 12) x (12 + 1.5) x 4.5 x (1 + 1 + 1) x 1.25 = 7290; every growth card still at its start value.
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("7290"));
             Assert.That(Growth(s, "C55"), Is.EqualTo(3)); Assert.That(Growth(s, "C54"), Is.Zero, "No previous hand: C54 stays at x1.25.");
             Assert.That(Growth(s, "C56"), Is.Zero, "Red dice were submitted."); Assert.That(Growth(s, "C57"), Is.EqualTo(80));
 
             s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
-            // (20 + 15) x 12 x 4.5 x (1 + 0.5 + 1 + 1.8) x 1.25 = 10158.75. C54 only grows after this hand.
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("10158"));
+            // p1.1.5 (T-004): (20 + 15) x 13.5 x 4.5 x (1 + 1 + 1.8) x 1.25 = 10099.7. C54 only grows after this hand.
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("10099"));
             Assert.That(Growth(s, "C55"), Is.EqualTo(6)); Assert.That(Growth(s, "C54"), Is.EqualTo(10)); Assert.That(Growth(s, "C57"), Is.EqualTo(160));
 
             s = Force(s, new[] { 6, 6, 5, 5, 3 }, "blue"); var result = Do(s, CommandKind.Submit);
-            // (25 + 18) x two pair 3 x (1 + 0.25 all-blue + 1 + 2.6) x 1.35 = 43 x 3 x 4.85 x 1.35 = 844.6275.
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("844"));
+            // p1.1.5 (T-004): (25 + 18) x (two pair 4 + all-blue 1) x (1 + 1 + 2.6) x 1.35 = 43 x 5 x 4.6 x 1.35 = 1335.15.
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("1335"));
             Assert.That(Growth(s, "C54"), Is.EqualTo(5), "A different primary hand halves what C54 has grown.");
             Assert.That(Growth(s, "C55"), Is.EqualTo(9)); Assert.That(Growth(s, "C56"), Is.EqualTo(40)); Assert.That(Growth(s, "C57"), Is.EqualTo(160));
             Assert.That(result.receipt.effects.Any(e => e.kind == "ControllerGrowthHalved" && e.sourceId == "C54" && e.oldValue == 10 && e.newValue == 5), Is.True);
@@ -160,11 +160,11 @@ namespace DiceCraft.Tests
         {
             var s = Selecting(Fours, Reds, new[] { "C41", "C55" });
             Do(s, CommandKind.Submit);
-            // p1.1.1: base 20 + 12 (real) + 12 (mimic); x12 x4.5 x1.5 = 44 x 81 = 3564.
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("3564")); Assert.That(Growth(s, "C55"), Is.EqualTo(3), "One real card, one growth step.");
+            // p1.1.1: base 20 + 12 (real) + 12 (mimic). p1.1.5 (T-004): x13.5 x4.5 = 44 x 60.75 = 2673.
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("2673")); Assert.That(Growth(s, "C55"), Is.EqualTo(3), "One real card, one growth step.");
             s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
-            // base 20 + 15 (real) + 15 (mimic reads the same value) = 50; x81 = 4050.
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("4050")); Assert.That(Growth(s, "C55"), Is.EqualTo(6));
+            // base 20 + 15 (real) + 15 (mimic reads the same value) = 50; p1.1.5: x60.75 = 3037.5.
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("3037")); Assert.That(Growth(s, "C55"), Is.EqualTo(6));
             Assert.That(s.State.controllers.Single(c => c.definitionId == "C41").state.growth, Is.Zero);
         }
 
@@ -237,12 +237,13 @@ namespace DiceCraft.Tests
 
         [Test] public void V09_C97ComparesAgainstExactlyHalfTheTarget()
         {
-            // p1.1.1: stage 1 target 160, half is 80. One blue 5 with C50 (+30): (5 + 30) x 1.25 = 43.75 -> 43 < 80.
-            var below = Selecting(new[] { 5 }, new[] { "blue" }, new[] { "C97", "C50" }); Do(below, CommandKind.Submit);
-            Assert.That(below.State.lastSubmission.breakdown.score, Is.EqualTo("43")); Assert.That(below.State.gold, Is.Zero);
-            // Exactly 80: a red 5 and a blue 5 (a pair, mixed colours, no colour bonus) with C50: (10 + 30) x 2 = 80.
-            var exact = Selecting(new[] { 5, 5 }, new[] { "red", "blue" }, new[] { "C97", "C50" }); Do(exact, CommandKind.Submit);
-            Assert.That(exact.State.lastSubmission.breakdown.score, Is.EqualTo("80")); Assert.That(exact.State.gold, Is.EqualTo(3));
+            // p1.1.5 (TEST_CHANGES T-007): stage 1 of D1 has the target 120, half is 60. One blue 5: 5 x (scatter 1 + blue 1) = 10 < 60.
+            Assert.That(cfg.StageNormalTarget("D1", 0), Is.EqualTo("120"));
+            var below = Selecting(new[] { 5 }, new[] { "blue" }, new[] { "C97" }); Do(below, CommandKind.Submit);
+            Assert.That(below.State.lastSubmission.breakdown.score, Is.EqualTo("10")); Assert.That(below.State.gold, Is.Zero);
+            // Exactly 60: three 4s, one red and two blue (trips, mixed colours, no colour term, a red group of one): 12 x 5 = 60.
+            var exact = Selecting(new[] { 4, 4, 4 }, new[] { "red", "blue", "blue" }, new[] { "C97" }); Do(exact, CommandKind.Submit);
+            Assert.That(exact.State.lastSubmission.breakdown.score, Is.EqualTo("60")); Assert.That(exact.State.gold, Is.EqualTo(3));
         }
 
         [Test] public void V09_C98LowersControllerAndDieUpgradePricesPerSourceWithAFloorOfOne()
@@ -308,7 +309,7 @@ namespace DiceCraft.Tests
             Do(s, CommandKind.StartStage);
             Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C41", "C100", "C13" }));
             s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("2531"));
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("1898")); // p1.1.5 (T-004): 1215 x 1.5625
         }
 
         // ---- added after the independent review (docs/tasks/P0-V09.md): real rolls, altar previews, mimic stacking,
@@ -358,17 +359,21 @@ namespace DiceCraft.Tests
             Assert.That(cap.State.lastStageSettlement.interestPrincipalCap, Is.EqualTo(75)); Assert.That(cap.State.lastStageSettlement.interest, Is.EqualTo(15));
         }
 
-        [Test] public void V09_C68AndC102OnlyActOnTheLastSubmissionOfTheStage()
+        // p1.1.5 (RULES_DELTA 4.5, 4.3; TEST_CHANGES T-008): replaces V09_C68AndC102OnlyActOnTheLastSubmissionOfTheStage. C68 now also
+        // acts on the first submission of the stage; C102 still only on the last, with its growing +9.
+        [Test] public void V115_C68ActsOnTheFirstAndTheLastSubmissionAndC102OnlyOnTheLast()
         {
             var s = Selecting(Fours, Reds, new[] { "C102", "C68" });
-            // p1.1.1: five red 4s are 20 x 12 x 4.5 x (1 + 0.5) = 1620.
-            Do(s, CommandKind.Submit); Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("1620")); Assert.That(Triggered(s, "C102"), Is.False);
-            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit); Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("1620"));
+            // Five red 4s are 20 x (12 + 1.5) x 4.5 = 1215; on the first submission every die counts twice: base 40 -> 2430.
+            Do(s, CommandKind.Submit); Assert.That(s.State.lastSubmission.breakdown.pipRetriggers, Is.EqualTo(new[] { 1, 1, 1, 1, 1 }));
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("2430")); Assert.That(Triggered(s, "C102"), Is.False);
+            s = Force(s, Fours, "red"); Do(s, CommandKind.Submit); Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("1215"));
+            Assert.That(Triggered(s, "C68"), Is.False, "the middle submission is neither the first nor the last");
             s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
-            // Last chance: every die counts twice (base 40), and C102 adds +4.5: 40 x 12 x 4.5 x (1 + 0.5 + 4.5) = 12960.
+            // Last chance: every die counts twice (base 40), and C102 adds +9: 40 x 13.5 x 4.5 x (1 + 9) = 24300.
             Assert.That(s.State.lastSubmission.snapshot.submissionsRemainingBefore, Is.EqualTo(1));
             Assert.That(s.State.lastSubmission.breakdown.pipRetriggers, Is.EqualTo(new[] { 1, 1, 1, 1, 1 }));
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("12960"));
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("24300"));
         }
 
         // v1.1 rewrite (RULES_DELTA): buying a second copy of a grown card neither trades the old one in nor touches it. The

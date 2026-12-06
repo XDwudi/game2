@@ -91,7 +91,7 @@ namespace DiceCraft.Tests
             var s = Selecting(Fours, Reds, controllers); Do(s, CommandKind.Submit); Do(s, CommandKind.EndStage);
             return Edit(s, x =>
             {
-                var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = def.normalTarget; x.stage.score = def.normalTarget;
+                var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = cfg.StageNormalTarget(x.difficultyId, index); x.stage.score = x.stage.target; // v1.1.5 (TEST_CHANGES T-001)
                 x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
                 x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
                 x.debugCapacityOverride = 0; x.gold = 100; edit?.Invoke(x);
@@ -162,7 +162,7 @@ namespace DiceCraft.Tests
 
         private GameSession ShopAfterStage(int index, Action<RunState> edit = null) => Edit(Shop(), x =>
         {
-            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = def.normalTarget; x.stage.score = def.normalTarget;
+            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = cfg.StageNormalTarget(x.difficultyId, index); x.stage.score = x.stage.target; // v1.1.5 (TEST_CHANGES T-001)
             x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
             x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
             edit?.Invoke(x);
@@ -326,9 +326,9 @@ namespace DiceCraft.Tests
 
         // v1.1.3 (RULES_DELTA 6.5): renamed from V111_TheUniqueListIsTheNineteenMultiplierCards; C47, C142, C151, C157 and C158
         // carry whole-hand factors and joined the list.
-        [Test] public void V111_TheUniqueListIsTheTwentyFourMultiplierCards()
+        [Test] public void V115_TheUniqueListIsTheTwentyFiveMultiplierCards() // p1.1.5 (RULES_DELTA 4.2; T-011): + C159
         {
-            Assert.That(cfg.shop.uniqueControllerIds.OrderBy(x => x, StringComparer.Ordinal), Is.EqualTo(A("C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158").OrderBy(x => x, StringComparer.Ordinal)));
+            Assert.That(cfg.shop.uniqueControllerIds.OrderBy(x => x, StringComparer.Ordinal), Is.EqualTo(A("C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158", "C159").OrderBy(x => x, StringComparer.Ordinal)));
             Assert.That(cfg.shop.uniqueControllerIds, Does.Not.Contain("C49"), "the half-score penalty does not make C49 a multiplier card");
         }
 
@@ -452,11 +452,11 @@ namespace DiceCraft.Tests
             Do(s, CommandKind.Buy, c => c.offerId = added.offerId);
             var card = Card(s.State, "C56"); Assert.That(card.state.growthCatchup, Is.EqualTo(200), "inherited as offered"); Assert.That(card.state.growth, Is.Zero, "the grown part starts at 0");
             Assert.That(ControllerRules.GrowthValue(cfg, "C56", card.state), Is.EqualTo(300));
-            // Next stage: one blue 6. First hand 6 x (1 + 0.25 + 3) = 25.5 -> 25; it then grows 0.4: 6 x (1 + 0.25 + 3.4) = 27.9 -> 27.
+            // Next stage: one blue 6. p1.1.5 (T-004): first hand 6 x (scatter 1 + blue 1) x (1 + 3) = 48; it then grows 0.4: 6 x 2 x 4.4 = 52.8 -> 52.
             Do(s, CommandKind.LeaveShop); Do(s, CommandKind.StartStage);
-            s = Hand(s, A("D001"), 0, new[] { 6 }, A("blue")); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("25"));
+            s = Hand(s, A("D001"), 0, new[] { 6 }, A("blue")); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("48"));
             Assert.That(Card(s.State, "C56").state.growth, Is.EqualTo(40)); Assert.That(Card(s.State, "C56").state.growthCatchup, Is.EqualTo(200));
-            s = Hand(s, A("D001"), 0, new[] { 6 }, A("blue")); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("27"));
+            s = Hand(s, A("D001"), 0, new[] { 6 }, A("blue")); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("52"));
         }
 
         // additive +0.5, base +6, multiplier +0.1 per cycle after the first; cycle 1 gives nothing.
@@ -784,10 +784,10 @@ namespace DiceCraft.Tests
             foreach (int left in new[] { 3, 1 })
             {
                 var s = Hand(Start(A("C135"), x => AddItem(x, "I13")), A("D001"), 0, new[] { 6 }, A("blue"), x => Key(x).usesRemaining = left);
-                var result = Do(s, CommandKind.Submit); Assert.That(result.receipt.score, Is.EqualTo("26"), left + " uses"); Assert.That(result.receipt.submission.snapshot.inventoryCount, Is.EqualTo(1));
+                var result = Do(s, CommandKind.Submit); Assert.That(result.receipt.score, Is.EqualTo("62"), left + " uses"); Assert.That(result.receipt.submission.snapshot.inventoryCount, Is.EqualTo(1)); // p1.1.5 (T-010): (6 + 25) x (scatter 1 + blue 1)
             }
             var two = Hand(Start(A("C135"), x => { AddItem(x, "I13"); AddItem(x, "I06"); }), A("D001"), 0, new[] { 6 }, A("blue"));
-            Assert.That(Do(two, CommandKind.Submit).receipt.score, Is.EqualTo("45"));
+            Assert.That(Do(two, CommandKind.Submit).receipt.score, Is.EqualTo("112"));
         }
 
         [Test] public void V111_KeyRingUsesSurviveTheHandTheStageAndAReload()
@@ -960,10 +960,11 @@ namespace DiceCraft.Tests
 
         [Test] public void V111_ANewRunIsTheCurrentSchemaAndOlderSavesAreRefused()
         {
-            // p1.1.3 RULES_DELTA 9: schema 10.
-            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(10)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.4")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(10));
-            AssertRejected(s, x => x.saveSchemaVersion = 9, "the p1.1.2 structure"); AssertRejected(s, x => x.saveSchemaVersion = 11, "a newer structure");
-            AssertRejected(s, x => x.configVersion = "p1.1.2", "the p1.1.2 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 9; x.configVersion = "p1.1.2"; }, "a p1.1.2 save");
+            // p1.1.5 RULES_DELTA 9: schema 11 (T-005).
+            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(11)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.5")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(11));
+            AssertRejected(s, x => x.saveSchemaVersion = 10, "the p1.1.4 structure"); AssertRejected(s, x => x.saveSchemaVersion = 12, "a newer structure");
+            AssertRejected(s, x => x.configVersion = "p1.1.4", "the p1.1.4 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 10; x.configVersion = "p1.1.4"; }, "a p1.1.4 save");
+            AssertRejected(s, x => x.difficultyId = "D9", "an unknown difficulty"); AssertRejected(s, x => x.difficultyId = null, "no difficulty");
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
         }
 

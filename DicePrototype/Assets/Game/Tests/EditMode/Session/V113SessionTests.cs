@@ -26,7 +26,7 @@ namespace DiceCraft.Tests
         }
         private GameSession ShopAfterStage(int index, Action<RunState> edit = null) => Edit(Shop(), x =>
         {
-            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = def.normalTarget; x.stage.score = def.normalTarget;
+            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = cfg.StageNormalTarget(x.difficultyId, index); x.stage.score = x.stage.target; // v1.1.5 (TEST_CHANGES T-001)
             x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
             x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
             edit?.Invoke(x);
@@ -74,7 +74,7 @@ namespace DiceCraft.Tests
             var s = Boss("B25", x => x.effectRngState = SeedFor(2, 0), "C09", "C13");
             Assert.That(s.State.stage.capacity, Is.EqualTo(5));
             s = Force(s, new[] { 4, 4, 4, 4, 4 }, "red"); var receipt = Do(s, CommandKind.Submit).receipt;
-            Assert.That(receipt.submission.breakdown.multiplierFactors, Is.Empty); Assert.That(receipt.score, Is.EqualTo("1620"));
+            Assert.That(receipt.submission.breakdown.multiplierFactors, Is.Empty); Assert.That(receipt.score, Is.EqualTo("1215")); // p1.1.5 (T-004)
             var mimic = Boss("B25", x => x.effectRngState = SeedFor(3, 1), "C41", "C22", "C13");
             Assert.That(mimic.State.hand.disabledControllerIds, Is.EqualTo(new[] { mimic.State.controllers[1].instanceId })); Assert.That(mimic.State.stage.capacity, Is.EqualTo(5));
             var copied = Boss("B25", x => x.effectRngState = SeedFor(3, 2), "C41", "C22", "C13");
@@ -186,7 +186,8 @@ namespace DiceCraft.Tests
 
         // ---- Section 6: the new cards in a played hand ----
 
-        [TestCase(5, "3240")] [TestCase(4, "4860")] [TestCase(3, "6480")] [TestCase(2, "8100")]
+        // p1.1.5 (T-004): the reference hand is 1215.
+        [TestCase(5, "2430")] [TestCase(4, "3645")] [TestCase(3, "4860")] [TestCase(2, "6075")]
         public void V113_C157MultipliesByTwoPlusOnePerMissingPermanentDie(int permanent, string score)
         {
             // Five red 4s submitted under B13 (odd pips sealed: none here); dice beyond the permanent count are temporary and do
@@ -200,13 +201,13 @@ namespace DiceCraft.Tests
         [Test] public void V113_C158CountsEveryRetriggerOfAnUnsealedDieAndC94PerDie()
         {
             // B05 seals the highest pip (the leftmost 4). C64 retriggers the first die twice: it is sealed, so only C94 counts:
-            // 4 unsealed dice x 1 (C94) = 4 repeated scores -> x1.1^4 = 14641/10000.
+            // 4 unsealed dice x 1 (C94) = 4 repeated scores -> p1.1.5 (RULES_DELTA 4.2; T-012): x1.12^4 = 614656/390625.
             var s = Boss("B05", null, "C64", "C94", "C158");
             s = Force(s, Fours, "red"); var b = Do(s, CommandKind.Submit).receipt.submission.breakdown;
-            Assert.That(b.multiplierFactors.Single(f => f.abilityId == "C158").numerator + "/" + b.multiplierFactors.Single(f => f.abilityId == "C158").denominator, Is.EqualTo("14641/10000"));
+            Assert.That(b.multiplierFactors.Single(f => f.abilityId == "C158").numerator + "/" + b.multiplierFactors.Single(f => f.abilityId == "C158").denominator, Is.EqualTo("614656/390625"));
             // Without a repeated score it lists no factor.
             var none = Force(Boss("B05", null, "C158"), Fours, "red"); var nb = Do(none, CommandKind.Submit).receipt.submission.breakdown;
-            Assert.That(nb.multiplierFactors.Where(f => f.abilityId == "C158"), Is.Empty); Assert.That(nb.score, Is.EqualTo("1296"), "B05: one 4 sealed, base 16: 16 x 12 x 4.5 x 1.5");
+            Assert.That(nb.multiplierFactors.Where(f => f.abilityId == "C158"), Is.Empty); Assert.That(nb.score, Is.EqualTo("972"), "B05: one 4 sealed, base 16: 16 x 13.5 x 4.5 (T-004)");
         }
     }
 }

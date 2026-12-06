@@ -43,7 +43,7 @@ namespace DiceCraft.Tests
                     Assert.That(expected, Is.LessThan(list), "Buying and reselling must always lose gold: " + def.id + ":" + enchant.id);
                     checkedPairs++;
                 }
-            Assert.That(checkedPairs, Is.EqualTo(125 * 6 + 25 * 4)); // p1.1.3: 125 controllers that take a score enchantment, 25 that do not (C78, C79 retired; C157, C158 score)
+            Assert.That(checkedPairs, Is.EqualTo(128 * 6 + 25 * 4)); // p1.1.5: 128 controllers that take a score enchantment (C159-C161 new), 25 that do not (TEST_CHANGES T-003)
             Assert.That(ControllerRules.SalePrice(Card("C13", 1), cfg), Is.EqualTo(1));
             Assert.That(ControllerRules.SalePrice(Card("C42", 1), cfg), Is.EqualTo(3));
             Assert.That(ControllerRules.SalePrice(Card("C47", 1, "slotless"), cfg), Is.EqualTo(6));
@@ -52,10 +52,11 @@ namespace DiceCraft.Tests
         }
 
         // p1.1.1 section 4.2: C47 is a bonus of +0.6 per live held card, itself included. p1.1.3 (RULES_DELTA 6.2) adds a
-        // factor 1.05 per card (21/20 per card, one factor). One blue 6 at level 0: 6 x (1 + 0.25 + 0.6 n) x 1.05^n,
-        // floored once: n = 1 -> 11.655, 2 -> 16.21, 3 -> 21.18, 4 -> 26.62, 5 -> 32.55, 8 -> 53.63, 10 -> 70.86.
-        [TestCase(1, "11", "21", "20")] [TestCase(2, "16", "441", "400")] [TestCase(3, "21", "9261", "8000")] [TestCase(4, "26", "194481", "160000")]
-        [TestCase(5, "32", "4084101", "3200000")] [TestCase(8, "53", "37822859361", "25600000000")] [TestCase(10, "70", "16679880978201", "10240000000000")]
+        // factor 1.05 per card (21/20 per card, one factor). p1.1.5 (RULES_DELTA 2.1, 4.4; TEST_CHANGES T-004): one blue 6 is
+        // scatter, so H = scatter 1 + blue 1 = 2, and from n = 4 the held C34 adds +5 to the 6: d x 2 x (1 + 0.6 n) x 1.05^n
+        // with d = 6, then 11: n = 1 -> 20.16, 2 -> 29.1, 3 -> 38.9, 4 -> 90.9, 5 -> 112.3, 8 -> 188.5, 10 -> 250.8.
+        [TestCase(1, "20", "21", "20")] [TestCase(2, "29", "441", "400")] [TestCase(3, "38", "9261", "8000")] [TestCase(4, "90", "194481", "160000")]
+        [TestCase(5, "112", "4084101", "3200000")] [TestCase(8, "188", "37822859361", "25600000000")] [TestCase(10, "250", "16679880978201", "10240000000000")]
         public void V08_C47AddsSixTenthsPerHeldController(int instances, string score, string numerator, string denominator)
         {
             string[] passive = { "C21", "C22", "C34", "C35", "C52", "C05", "C07", "C36", "C37" };
@@ -63,18 +64,18 @@ namespace DiceCraft.Tests
             var result = ScoreCalculator.Evaluate(Snap(new[] { 6 }, cards), cfg);
             Assert.That(result.controllerMultiplierNumerator, Is.EqualTo(numerator)); Assert.That(result.controllerMultiplierDenominator, Is.EqualTo(denominator));
             Assert.That(result.additiveEntries.Single(e => e.abilityId == "C47").amount100, Is.EqualTo(60 * instances));
-            Assert.That(result.score, Is.EqualTo(score), "6 pips x (1 + 0.25 all-blue + 0.6 per controller) x 1.05 per controller");
+            Assert.That(result.score, Is.EqualTo(score), "d x 2 (scatter + blue) x (1 + 0.6 per controller) x 1.05 per controller");
         }
 
         [Test] public void V08_C47CopiedByMimicAppliesTwiceButCountsEachInstanceOnce()
         {
             // Four cards: the real C47 and its mimic each add 4 x 0.6 = 2.4 and each multiply by 1.05^4 (the mimic is one
-            // card, its copied ability is not a fifth). 6 x (1 + 0.25 + 4.8) x 1.05^8 = 53.63 -> 53.
+            // card, its copied ability is not a fifth). p1.1.5 (T-004): 6 x 2 (scatter + blue) x (1 + 4.8) x 1.05^8 = 102.8 -> 102.
             var cards = new[] { Card("C41", 1), Card("C47", 2), Card("C21", 3), Card("C22", 4) };
             var result = ScoreCalculator.Evaluate(Snap(new[] { 6 }, cards), cfg);
             Assert.That(result.additiveEntries.Where(e => e.abilityId == "C47").Select(e => e.amount100), Is.EqualTo(new long[] { 240, 240 }));
             Assert.That(result.multiplierFactors.Where(f => f.abilityId == "C47").Select(f => f.numerator + "/" + f.denominator), Is.EqualTo(new[] { "194481/160000", "194481/160000" }));
-            Assert.That(result.score, Is.EqualTo("53"));
+            Assert.That(result.score, Is.EqualTo("102"));
         }
 
         [Test] public void V08_C51GrowsOncePerShopHoweverManyControllersAreSoldAndAgainInTheNextShop()
@@ -114,8 +115,8 @@ namespace DiceCraft.Tests
                 var result = Do(s, CommandKind.Submit); var trace = result.receipt.randomResults.Single(r => r.kind == "C53");
                 Assert.That(trace.range, Is.EqualTo(table.Length)); Assert.That(trace.rawTicket, Is.EqualTo(ticket));
                 Assert.That(trace.appliedValue, Is.EqualTo(table[ticket].ToString()));
-                // 6 pips x (1 + 0.25 all-blue) x units/2 = 15 x units / 4, floored once: 3, 7, 7, 11, 15, 15, 22, 22, 30.
-                Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo((15 * table[ticket] / 4).ToString()), "ticket " + ticket);
+                // p1.1.5 (T-004): 6 pips x 2 (scatter + blue) x units/2 = 6 x units: 6, 12, 12, 18, 24, 24, 36, 36, 48.
+                Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo((6 * table[ticket]).ToString()), "ticket " + ticket);
             }
         }
 
@@ -158,37 +159,50 @@ namespace DiceCraft.Tests
                 Do(s, CommandKind.Submit);
                 Assert.That(s.State.dice.Count, Is.EqualTo(ticket < 15 ? 1 : 2), "ticket " + ticket);
             }
-            // One blue glass 4: contribution 4 x 3 = 12; 12 x (1 + 0.25) = 15.
+            // One blue glass 4: contribution 4 x 3 = 12; p1.1.5 (T-004): 12 x 2 (scatter + blue) = 24.
             var snapshot = Snap(new[] { 4 }); snapshot.dice[0].isGlass = true;
             var result = ScoreCalculator.Evaluate(snapshot, cfg);
-            Assert.That(result.pipContributions[0], Is.EqualTo(12)); Assert.That(result.score, Is.EqualTo("15"));
+            Assert.That(result.pipContributions[0], Is.EqualTo(12)); Assert.That(result.score, Is.EqualTo("24"));
         }
 
-        [Test] public void V08_StageCurveStartsAt160EndsAt7MillionAndEveryStageIsHigherThanTheLast()
+        // v1.1.5 (RULES_DELTA 8, UPDATE_PLAN 5.1-5.2, V115-B03, V115-D07; TEST_CHANGES T-002): the single p1.1.4 curve became five
+        // difficulty curves. The numbers are W6's; this test pins the shape rules instead of the values.
+        [Test] public void V115_DifficultyCurvesFollowTheShapeRules()
         {
             Assert.That(cfg.stages.Length, Is.EqualTo(24));
-            // p1.1.1 section 11 (calibrated in W6): 160, 320, 500 are anchored; inside a cycle the normal stage takes the big step and the boss stage a small one.
-            Assert.That(cfg.stages[0].normalTarget, Is.EqualTo("160")); Assert.That(cfg.stages[1].normalTarget, Is.EqualTo("320")); Assert.That(cfg.stages[2].normalTarget, Is.EqualTo("500"));
-            // p1.1.2 RULES_DELTA 6: the boss stages, stage 24 and the normal and pressure stages 10-23 are recalibrated in W6 (round t4).
-            // p1.1.3 RULES_DELTA 8: stages 4-24 recalibrated in W6 (round t3, docs/specs/v113/W6_CALIBRATION.md; TEST_CHANGES).
-            Assert.That(cfg.stages[5].normalTarget, Is.EqualTo("5500")); Assert.That(cfg.stages[10].normalTarget, Is.EqualTo("54000"), "p1.1.3 W6 t3: pressure stage 11"); Assert.That(cfg.stages[14].normalTarget, Is.EqualTo("300000"), "p1.1.3 W6 t3: boss stage 15"); Assert.That(cfg.stages[23].normalTarget, Is.EqualTo("32000000"), "p1.1.3 (W6) ends at 32 million");
-            BigInteger previous = 0; int risky = 0;
-            foreach (var stage in cfg.stages)
+            Assert.That(cfg.difficulties.Select(d => d.id), Is.EqualTo(new[] { "D1", "D2", "D3", "D4", "D5" }));
+            string[] p114 = { "160", "320", "500", "1400", "3300", "5500" };
+            int risky = 0;
+            for (int i = 0; i < 24; i++)
             {
-                BigInteger target = ExactScoreMath.Parse(stage.normalTarget);
-                if (previous > 0)
-                {
-                    Assert.That(target * 100, Is.GreaterThanOrEqualTo(previous * 110), stage.stageId + " grows too slowly");
-                    Assert.That(target * 100, Is.LessThanOrEqualTo(previous * 280), stage.stageId + " grows too fast");
-                }
+                var stage = cfg.stages[i];
                 Assert.That(stage.normalReward, Is.EqualTo(5), stage.stageId);
-                if (stage.riskEnabled)
+                if (stage.riskEnabled) { risky++; Assert.That(stage.riskReward, Is.EqualTo(stage.normalReward + 5), stage.stageId + " pressure reward is +5 (p1.0.0)"); }
+                BigInteger lower = 0;
+                foreach (var d in cfg.difficulties)
                 {
-                    risky++;
-                    Assert.That(ExactScoreMath.Parse(stage.riskTarget) * 2, Is.EqualTo(target * 3), stage.stageId + " risk target is 1.5x (p1.0.0)");
-                    Assert.That(stage.riskReward, Is.EqualTo(stage.normalReward + 5), stage.stageId + " pressure reward is +5 (p1.0.0)");
+                    BigInteger target = ExactScoreMath.Parse(cfg.StageNormalTarget(d.id, i));
+                    Assert.That(target > 0 && target % 2 == 0, Is.True, d.id + " " + stage.stageId);
+                    if (i > 0)
+                    {
+                        BigInteger previous = ExactScoreMath.Parse(cfg.StageNormalTarget(d.id, i - 1));
+                        Assert.That(target * 100, Is.GreaterThanOrEqualTo(previous * 110), d.id + " " + stage.stageId + " grows too slowly");
+                        Assert.That(target * 100, Is.LessThanOrEqualTo(previous * 280), d.id + " " + stage.stageId + " grows too fast");
+                    }
+                    Assert.That(target, Is.GreaterThanOrEqualTo(lower), stage.stageId + ": a higher tier never has a lower target");
+                    lower = target;
+                    string risk = cfg.StageRiskTarget(d.id, i);
+                    if (stage.riskEnabled) Assert.That(ExactScoreMath.Parse(risk) * 2, Is.EqualTo(target * 3), d.id + " " + stage.stageId + " risk target is 1.5x");
+                    else Assert.That(risk, Is.Null);
                 }
-                previous = target;
+                if (i < 6)
+                {
+                    // Room to grow: tiers 1-4 never above p1.1.4 in stages 1-6, tiers 1-3 looser step by step; tier 5 above tier 4 from stage 2.
+                    foreach (string id in new[] { "D1", "D2", "D3", "D4" }) Assert.That(ExactScoreMath.Parse(cfg.StageNormalTarget(id, i)), Is.LessThanOrEqualTo(ExactScoreMath.Parse(p114[i])), id + " stage " + (i + 1));
+                    Assert.That(ExactScoreMath.Parse(cfg.StageNormalTarget("D1", i)), Is.LessThan(ExactScoreMath.Parse(cfg.StageNormalTarget("D2", i))));
+                    Assert.That(ExactScoreMath.Parse(cfg.StageNormalTarget("D2", i)), Is.LessThan(ExactScoreMath.Parse(cfg.StageNormalTarget("D3", i))));
+                    if (i >= 1) Assert.That(ExactScoreMath.Parse(cfg.StageNormalTarget("D5", i)), Is.GreaterThan(ExactScoreMath.Parse(cfg.StageNormalTarget("D4", i))), "D5 stage " + (i + 1));
+                }
             }
             Assert.That(risky, Is.EqualTo(8));
         }

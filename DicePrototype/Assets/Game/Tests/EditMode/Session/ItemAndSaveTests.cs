@@ -188,7 +188,7 @@ namespace DiceCraft.Tests
                 Assert.That(played.risk,Is.EqualTo(def.riskEnabled),label);Assert.That(played.modifierId??"",Is.EqualTo(planned),label);Assert.That(played.modifierNullified,Is.False,label);
                 if(s.State.phase!="StageSettlement")Do(s,CommandKind.EndStage);Assert.That(s.State.phase,Is.EqualTo("StageSettlement"),"stage "+stage);
                 // The stage was really won: the settled score is at least the target in force (pressure x1.5, boss TargetPercent).
-                var target=System.Numerics.BigInteger.Parse(def.riskEnabled?def.riskTarget:def.normalTarget)*(planned!=""&&cfg.Modifier(planned).effects.Contains("TargetPercent")?cfg.Modifier(planned).amount:100)/100;
+                var target=System.Numerics.BigInteger.Parse(def.riskEnabled?cfg.StageRiskTarget(s.State.difficultyId,stage):cfg.StageNormalTarget(s.State.difficultyId,stage))*(planned!=""&&cfg.Modifier(planned).effects.Contains("TargetPercent")?cfg.Modifier(planned).amount:100)/100;
                 var settled=s.State.lastStageSettlement;Assert.That(settled.target,Is.EqualTo(target.ToString()),label);
                 Assert.That(System.Numerics.BigInteger.Parse(settled.score)>=target,Is.True,label+": "+settled.score+" of "+settled.target);
                 Do(s,CommandKind.Continue);

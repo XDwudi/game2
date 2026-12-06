@@ -102,7 +102,7 @@ namespace DiceCraft.Tests
         {
             var s = Edit(Shop(), x =>
             {
-                var def = cfg.stages[1]; x.stage.stageIndex = 1; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = def.normalTarget; x.stage.score = def.normalTarget;
+                var def = cfg.stages[1]; x.stage.stageIndex = 1; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = cfg.StageNormalTarget(x.difficultyId, 1); x.stage.score = x.stage.target; // v1.1.5 (TEST_CHANGES T-001)
                 x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
                 x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
                 x.cycles[0].modifierId = modifierId; Equip(x, controllers); edit(x);

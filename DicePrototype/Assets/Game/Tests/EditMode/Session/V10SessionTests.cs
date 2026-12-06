@@ -9,7 +9,7 @@ namespace DiceCraft.Tests
     /// Session rules added by p1.0.0 (docs/specs/v10/RULES_SPEC.md): the three-stage cycle, boss modifiers, the
     /// scapegoat and the talisman, boss loot and gift groups, the stage-start and stage-end controllers, the new
     /// items, die upgrades and services. Expected numbers are worked out here from the rule text.
-    /// The reference hand is five red 4s with no roll left. p1.1.1: 20 base x 12 (five of a kind) x 4.5 (red group of 5) x (1 + 0.5 all red) = 1620.
+    /// The reference hand is five red 4s with no roll left. p1.1.5 (RULES_DELTA 2.1; TEST_CHANGES T-004): 20 base x (12 five of a kind + 1.5 all red) x 4.5 (red group of 5) = 1215.
     /// Stage targets (section 11): stage 2 is 320 (pressure 480), the first boss stage 500 (750 under the 150% wall).
     /// </summary>
     public sealed class V10SessionTests : SessionTestSupport
@@ -36,7 +36,7 @@ namespace DiceCraft.Tests
         /// <summary>The shop after the given stage (0-based), in a debug workspace, with the settlement receipt kept consistent.</summary>
         private GameSession ShopAfterStage(int index, Action<RunState> edit = null) => Edit(Shop(), x =>
         {
-            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = def.normalTarget; x.stage.score = def.normalTarget;
+            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = cfg.StageNormalTarget(x.difficultyId, index); x.stage.score = x.stage.target; // v1.1.5 (TEST_CHANGES T-001)
             x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
             x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
             edit?.Invoke(x);
@@ -92,7 +92,7 @@ namespace DiceCraft.Tests
             var second = ShopAfterStage(0); Do(second, CommandKind.LeaveShop);
             Assert.That(second.State.stage.stageKind, Is.EqualTo("pressure")); Assert.That(second.State.stage.modifierId ?? "", Is.Empty);
             Do(second, CommandKind.ChooseChallenge, c => c.risk = true);
-            Assert.That(second.State.stage.target, Is.EqualTo("480"), "320 x 1.5"); Assert.That(second.State.stage.reward, Is.EqualTo(10));
+            Assert.That(second.State.stage.target, Is.EqualTo(cfg.StageRiskTarget("D1", 1)), "D1 stage 2 x 1.5 (T-001)"); Assert.That(second.State.stage.reward, Is.EqualTo(10));
             var boss = BossPreview("B05", null); refuse = Command(boss, CommandKind.ChooseChallenge); refuse.risk = true;
             Assert.That(boss.Execute(refuse).accepted, Is.False, "a boss stage has no pressure option");
             Assert.That(boss.State.stage.stageKind, Is.EqualTo("boss")); Assert.That(boss.State.stage.modifierId, Is.EqualTo("B05"));
@@ -102,14 +102,14 @@ namespace DiceCraft.Tests
         {
             var s = New(3); var view = s.CycleView(); var plan = s.State.cycles[0];
             Assert.That(view.Select(v => v.stageKind), Is.EqualTo(new[] { "normal", "pressure", "boss" }));
-            Assert.That(view[0].current, Is.True); Assert.That(view[0].cleared, Is.False); Assert.That(view[1].riskTarget, Is.EqualTo("480")); Assert.That(view[1].riskReward, Is.EqualTo(10));
+            Assert.That(view[0].current, Is.True); Assert.That(view[0].cleared, Is.False); Assert.That(view[1].riskTarget, Is.EqualTo(cfg.StageRiskTarget("D1", 1))); Assert.That(view[1].riskReward, Is.EqualTo(10));
             Assert.That(view[2].modifierId, Is.EqualTo(plan.modifierId)); Assert.That(view[2].lootKind, Is.EqualTo(plan.lootKind)); Assert.That(view[0].modifierId, Is.Empty);
             var shop = ShopAfterStage(0); view = shop.CycleView();
             Assert.That(view[0].cleared, Is.True); Assert.That(view[1].current, Is.True, "in the shop the panel looks at the next stage");
             var afterBoss = ShopAfterStage(2); view = afterBoss.CycleView();
             Assert.That(view[0].stageIndex, Is.EqualTo(3), "after a boss the panel shows the next cycle"); Assert.That(view[2].modifierId, Is.EqualTo(afterBoss.State.cycles[1].modifierId));
             var wall = ShopAfterStage(1, x => x.cycles[0].modifierId = "B11");
-            Assert.That(wall.CycleView()[2].bossTarget, Is.EqualTo("800"), "p1.1.2: 500 x 1.6");
+            Assert.That(wall.CycleView()[2].bossTarget, Is.EqualTo((System.Numerics.BigInteger.Parse(cfg.StageNormalTarget("D1", 2)) * 8 / 5).ToString()), "p1.1.2: x 1.6 (T-001)");
         }
 
         // ---- budget modifiers ----
@@ -167,7 +167,8 @@ namespace DiceCraft.Tests
             var s = BossPreview("B09", x => x.controllers[0].enchantmentId = "roll1", "C13");
             Assert.That(s.InitialRolls, Is.EqualTo(3), "3 + roll enchantment - 1"); Assert.That(s.EntryView().modifierId, Is.EqualTo("B09"));
             s = BossPreview("B11", null);
-            Assert.That(s.State.stage.target, Is.EqualTo("800")); Assert.That(s.EntryView().target, Is.EqualTo("800"), "p1.1.2: 500 x 1.6");
+            string wall = (System.Numerics.BigInteger.Parse(cfg.StageNormalTarget("D1", 2)) * 8 / 5).ToString(); // p1.1.5 (T-001): D1 stage 3 x 1.6
+            Assert.That(s.State.stage.target, Is.EqualTo(wall)); Assert.That(s.EntryView().target, Is.EqualTo(wall), "p1.1.2: x 1.6");
             s = BossPreview("B25", null, "C50", "C46", "C13");
             Assert.That(s.EntryView().disabledControllerIds, Is.Empty, "p1.1.2: B25 disables one card per hand, never for the whole stage");
             s = BossPreview("B27", null, "C101");
@@ -197,7 +198,7 @@ namespace DiceCraft.Tests
             var s = BossDisabling("B25", 0, null, "C50", "C46", "C13");
             Assert.That(s.State.stage.disabledControllerIds, Is.Empty);
             s = Force(s, Fours, "red"); var receipt = Do(s, CommandKind.Submit).receipt;
-            Assert.That(receipt.score, Is.EqualTo("3780"), "C50 (+30 base) is disabled, C46 adds +2: 20 x 12 x 4.5 x (1 + 0.5 + 2)");
+            Assert.That(receipt.score, Is.EqualTo("3645"), "C50 (+30 base) is disabled, C46 adds +2: 20 x (12 + 1.5 red) x 4.5 x (1 + 2) (T-004)");
             Assert.That(receipt.submission.snapshot.disabledControllerIds, Is.EqualTo(new[] { s.State.controllers[0].instanceId }));
             Assert.That(receipt.submission.breakdown.triggeredSourceIds, Is.EqualTo(new[] { s.State.controllers[1].instanceId }));
             Assert.That(s.State.controllers.Count, Is.EqualTo(3), "a disabled card is not removed");
@@ -212,10 +213,10 @@ namespace DiceCraft.Tests
             Assert.That(BossDisabling("B25", 1, null, "C22", "C13").State.stage.capacity, Is.EqualTo(7));
             // A mimic copying the disabled card gives nothing; the live C13 (+8 per odd die) and C50 still act on fours: (20 + 30) x 12 x 4.5 x 1.5.
             var mimic = Force(BossDisabling("B25", 3, null, "C13", "C50", "C41", "C46"), Fours, "red");
-            Assert.That(Submit(mimic), Is.EqualTo("4050"), "C46 disabled, so the mimic of C46 adds nothing either");
+            Assert.That(Submit(mimic), Is.EqualTo("3037"), "C46 disabled, so the mimic of C46 adds nothing either: 50 x 13.5 x 4.5 (T-004)");
             // A disabled mimic copies nothing; its live target still adds +2: (20 + 30) x 12 x 4.5 x (1 + 0.5 + 2).
             mimic = Force(BossDisabling("B25", 2, null, "C13", "C50", "C41", "C46"), Fours, "red");
-            Assert.That(Submit(mimic), Is.EqualTo("9450"));
+            Assert.That(Submit(mimic), Is.EqualTo("9112"));
         }
 
         [Test] public void V10_EnchantSilenceStopsBudgetEnchantsAndScoreEnchants()
@@ -223,32 +224,32 @@ namespace DiceCraft.Tests
             Action<RunState> enchant = x => { x.controllers[0].enchantmentId = "roll1"; x.controllers[1].enchantmentId = "submit1"; x.controllers[2].enchantmentId = "mult2"; };
             var s = BossPreview("B06", enchant, "C13", "C10", "C50"); Do(s, CommandKind.StartStage);
             Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(3)); Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(3));
-            s = Force(s, Fours, "red"); Assert.That(Submit(s), Is.EqualTo("4050"), "(20 + 30) x 12 x 4.5 x 1.5; the +1.5 enchant of C50 is silent");
+            s = Force(s, Fours, "red"); Assert.That(Submit(s), Is.EqualTo("3037"), "(20 + 30) x (12 + 1.5) x 4.5; the +1.5 enchant of C50 is silent (T-004)");
             var loud = BossPreview("B05", enchant, "C13", "C10", "C50"); Do(loud, CommandKind.StartStage);
             Assert.That(loud.State.hand.rollsRemaining, Is.EqualTo(4)); Assert.That(loud.State.stage.remainingSubmissions, Is.EqualTo(4));
             // p1.1.2 (RULES_DELTA 3.3, 4.1; 万籁俱寂 second version, user 2026-11-29): B37 silences every enchantment and seals
             // the highest effective pip, the leftmost of the five 4s. No card is disabled. C50 +30 and C46 +2 act, the +1.5
-            // enchantment of C50 does not: (16 + 30) x 12 x 4.5 x (1 + 0.5 + 2) = 8694.
+            // enchantment of C50 does not. p1.1.5 (T-004): (16 + 30) x (12 + 1.5) x 4.5 x (1 + 2) = 8383.5.
             var final = BossPreview("B37", enchant, "C13", "C10", "C50", "C46"); Do(final, CommandKind.StartStage);
             Assert.That(final.State.stage.disabledControllerIds, Is.Empty); Assert.That(final.State.hand.disabledControllerIds, Is.Empty);
             Assert.That(final.State.hand.rollsRemaining, Is.EqualTo(3), "the roll enchantment of C13 is silent");
             Assert.That(final.State.stage.remainingSubmissions, Is.EqualTo(3), "the submit enchantment of C10 is silent");
             final = Force(final, Fours, "red"); var sealedHand = Do(final, CommandKind.Submit).receipt;
-            Assert.That(sealedHand.score, Is.EqualTo("8694")); Assert.That(sealedHand.submission.breakdown.sealedDice, Is.EqualTo(new[] { true, false, false, false, false }));
+            Assert.That(sealedHand.score, Is.EqualTo("8383")); Assert.That(sealedHand.submission.breakdown.sealedDice, Is.EqualTo(new[] { true, false, false, false, false }));
         }
 
         [Test] public void V10_ScoringModifiersReachTheScoreThroughTheSession()
         {
-            Assert.That(Submit(Force(Boss("B19"), Fours, "red")), Is.EqualTo("810"), "hand multiplier 12 halves to 6: 20 x 6 x 4.5 x 1.5");
-            Assert.That(Submit(Force(Boss("B05"), Fours, "red")), Is.EqualTo("1296"), "the first die is sealed: 16 x 12 x 4.5 x 1.5");
+            Assert.That(Submit(Force(Boss("B19"), Fours, "red")), Is.EqualTo("607"), "hand multiplier 12 + 1.5 halves to 6.75: 20 x 6.75 x 4.5 (T-004)");
+            Assert.That(Submit(Force(Boss("B05"), Fours, "red")), Is.EqualTo("972"), "the first die is sealed: 16 x 13.5 x 4.5 (T-004)");
             Assert.That(Submit(Force(Boss("B22"), Fours, "red")), Is.EqualTo("240"), "red group x1 and no all-red bonus: 20 x 12");
-            var slow = Force(Boss("B26"), Fours, "red"); Assert.That(Submit(slow), Is.EqualTo("810"), "first submission halved");
-            slow = Force(slow, Fours, "red"); Assert.That(Submit(slow), Is.EqualTo("1620"));
-            var tired = Force(Boss("B30"), Fours, "red"); Assert.That(Submit(tired), Is.EqualTo("1620"));
-            tired = Force(tired, Fours, "red"); Assert.That(Submit(tired), Is.EqualTo("810"), "second submission halved");
-            var repeat = Force(Boss("B21"), Fours, "red"); Assert.That(Submit(repeat), Is.EqualTo("1620"));
+            var slow = Force(Boss("B26"), Fours, "red"); Assert.That(Submit(slow), Is.EqualTo("607"), "first submission halved (T-004: 1215 / 2)");
+            slow = Force(slow, Fours, "red"); Assert.That(Submit(slow), Is.EqualTo("1215"));
+            var tired = Force(Boss("B30"), Fours, "red"); Assert.That(Submit(tired), Is.EqualTo("1215"));
+            tired = Force(tired, Fours, "red"); Assert.That(Submit(tired), Is.EqualTo("607"), "second submission halved (T-004)");
+            var repeat = Force(Boss("B21"), Fours, "red"); Assert.That(Submit(repeat), Is.EqualTo("1215"));
             Assert.That(repeat.State.stage.primaryHandsUsed, Is.EqualTo(new[] { "five_kind" }));
-            repeat = Force(repeat, Fours, "red"); Assert.That(Submit(repeat), Is.EqualTo("135"), "the same primary hand scores x1 the second time: 20 x 1 x 4.5 x 1.5");
+            repeat = Force(repeat, Fours, "red"); Assert.That(Submit(repeat), Is.EqualTo("90"), "the same primary hand scores x1 the second time, colour included: 20 x 1 x 4.5 (T-004)");
             Assert.That(Do(Force(Boss("B19"), Fours, "red"), CommandKind.Submit).receipt.submission.snapshot.modifierId, Is.EqualTo("B19"));
         }
 
@@ -262,7 +263,7 @@ namespace DiceCraft.Tests
             Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C13" })); Assert.That(s.State.stage.modifierNullified, Is.True);
             Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(3)); Assert.That(start.receipt.effects.Any(e => e.kind == "ModifierNullified" && e.sourceId == "C131"), Is.True);
             var wall = BossPreview("B11", x => x.gold = 9, "C131"); Do(wall, CommandKind.StartStage);
-            Assert.That(wall.State.stage.target, Is.EqualTo("500"));
+            Assert.That(wall.State.stage.target, Is.EqualTo(cfg.StageNormalTarget("D1", 2)));
             var toll = BossPreview("B12", x => x.gold = 9, "C131"); Do(toll, CommandKind.StartStage);
             Assert.That(toll.State.gold, Is.EqualTo(9), "the toll never applies");
             var plain = Edit(ShopAfterStage(0, x => Equip(x, "C131")), x => { }); Do(plain, CommandKind.LeaveShop); Do(plain, CommandKind.StartStage);
@@ -277,12 +278,12 @@ namespace DiceCraft.Tests
             Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(4), "3 base + 1 from the item");
             s = Edit(Boss("B09"), x => talisman = AddItem(x, "I08")); Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(3));
-            s = Edit(Boss("B11"), x => talisman = AddItem(x, "I08")); Assert.That(s.State.stage.target, Is.EqualTo("800"), "p1.1.2: 500 x 1.6");
-            Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.target, Is.EqualTo("500"));
+            s = Edit(Boss("B11"), x => talisman = AddItem(x, "I08")); Assert.That(s.State.stage.target, Is.EqualTo((System.Numerics.BigInteger.Parse(cfg.StageNormalTarget("D1", 2)) * 8 / 5).ToString()), "p1.1.2: x 1.6 (T-001)");
+            Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman); Assert.That(s.State.stage.target, Is.EqualTo(cfg.StageNormalTarget("D1", 2)));
             // p1.1.2: the talisman clears the card B25 disabled for this hand.
             s = Edit(BossDisabling("B25", 0, null, "C50", "C46"), x => talisman = AddItem(x, "I08")); Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(s.State.stage.disabledControllerIds, Is.Empty); Assert.That(s.State.hand.disabledControllerIds, Is.Empty);
-            Assert.That(Submit(Force(s, Fours, "red")), Is.EqualTo("9450"), "(20 + 30) x 12 x 4.5 x (1 + 0.5 + 2)");
+            Assert.That(Submit(Force(s, Fours, "red")), Is.EqualTo("9112"), "(20 + 30) x 12 x 4.5 x (1 + 0.5 + 2)");
             s = Edit(Boss("B10"), x => talisman = AddItem(x, "I08")); Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(s.State.stage.capacity, Is.EqualTo(5));
         }
@@ -339,13 +340,13 @@ namespace DiceCraft.Tests
         [Test] public void V10_TheFadingCardCountsStagesAddsLessEachTimeAndExpires()
         {
             // p1.1.1 sections 4.2 and 5.1: bonus +4 minus one per cleared stage; removed at the fourth decay.
-            // Reference hand 20 x 12 x 4.5 x (1 + 0.5 + bonus): +4 -> 5940, +3 -> 4860, +2 -> 3780, +1 -> 2700.
-            var s = Force(Ready("C141"), Fours, "red"); Assert.That(Submit(s), Is.EqualTo("5940"), "+4 when new");
+            // Reference hand 20 x (12 + 1.5) x 4.5 x (1 + bonus) (p1.1.5, T-004): +4 -> 6075, +3 -> 4860, +2 -> 3645, +1 -> 2430.
+            var s = Force(Ready("C141"), Fours, "red"); Assert.That(Submit(s), Is.EqualTo("6075"), "+4 when new");
             Do(s, CommandKind.EndStage); Assert.That(Growth(s, "C141"), Is.EqualTo(1));
             var worn = Force(Edit(Ready("C141"), x => x.controllers[0].state.growth = 1), Fours, "red"); Assert.That(Submit(worn), Is.EqualTo("4860"), "+3 after one stage");
-            var later = Force(Edit(Ready("C141"), x => x.controllers[0].state.growth = 2), Fours, "red"); Assert.That(Submit(later), Is.EqualTo("3780"), "+2 after two stages");
+            var later = Force(Edit(Ready("C141"), x => x.controllers[0].state.growth = 2), Fours, "red"); Assert.That(Submit(later), Is.EqualTo("3645"), "+2 after two stages");
             Do(later, CommandKind.EndStage); Assert.That(Growth(later, "C141"), Is.EqualTo(3), "the third decay does not remove it yet");
-            var last = Force(Edit(Ready("C141"), x => x.controllers[0].state.growth = 3), Fours, "red"); Assert.That(Submit(last), Is.EqualTo("2700"), "+1 on its last stage");
+            var last = Force(Edit(Ready("C141"), x => x.controllers[0].state.growth = 3), Fours, "red"); Assert.That(Submit(last), Is.EqualTo("2430"), "+1 on its last stage");
             var end = Do(last, CommandKind.EndStage);
             Assert.That(last.State.controllers, Is.Empty); Assert.That(end.receipt.effects.Any(e => e.kind == "ControllerExpired" && e.sourceId == "C141"), Is.True);
         }
@@ -439,11 +440,11 @@ namespace DiceCraft.Tests
 
         [Test] public void V10_ThrowingGoldPaysAfterTheScoreAndOnlyWhenTheWalletCoversIt()
         {
-            // p1.1.1 section 4.1: C138 costs 2 gold per trigger and multiplies by 2.5: 1620 x 2.5 = 4050.
-            var s = Force(Edit(Ready("C138"), x => x.gold = 3), Fours, "red"); Assert.That(Submit(s), Is.EqualTo("4050")); Assert.That(s.State.gold, Is.EqualTo(1));
-            s = Force(s, Fours, "red"); Assert.That(Submit(s), Is.EqualTo("1620"), "1 gold is not enough"); Assert.That(s.State.gold, Is.EqualTo(1));
+            // p1.1.1 section 4.1: C138 costs 2 gold per trigger and multiplies by 2.5. p1.1.5 (T-004): 1215 x 2.5 = 3037.5.
+            var s = Force(Edit(Ready("C138"), x => x.gold = 3), Fours, "red"); Assert.That(Submit(s), Is.EqualTo("3037")); Assert.That(s.State.gold, Is.EqualTo(1));
+            s = Force(s, Fours, "red"); Assert.That(Submit(s), Is.EqualTo("1215"), "1 gold is not enough"); Assert.That(s.State.gold, Is.EqualTo(1));
             var two = Force(Edit(Ready("C41", "C138"), x => x.gold = 3), Fours, "red");
-            Assert.That(Submit(two), Is.EqualTo("4050"), "3 gold pays the left source only"); Assert.That(two.State.gold, Is.EqualTo(1));
+            Assert.That(Submit(two), Is.EqualTo("3037"), "3 gold pays the left source only"); Assert.That(two.State.gold, Is.EqualTo(1));
         }
 
         // ---- items ----
@@ -452,16 +453,16 @@ namespace DiceCraft.Tests
         {
             string id = null;
             var twice = Edit(Force(Ready(), Fours, "red"), x => id = AddItem(x, "I09")); Do(twice, CommandKind.UseItem, c => c.itemInstanceId = id);
-            Assert.That(Submit(twice), Is.EqualTo("3240"), "p1.1.1: five red 4s are 1620, doubled"); Assert.That(twice.State.hand.doubleScore, Is.False, "the next hand starts clean");
+            Assert.That(Submit(twice), Is.EqualTo("2430"), "p1.1.5: five red 4s are 1215, doubled (T-004)"); Assert.That(twice.State.hand.doubleScore, Is.False, "the next hand starts clean");
             var blue = Edit(Force(Ready(), Fours, "red"), x => id = AddItem(x, "I10")); Do(blue, CommandKind.UseItem, c => c.itemInstanceId = id);
-            Assert.That(Submit(blue), Is.EqualTo("300"), "all blue: 20 x 12 x (1 + 0.25), no red group");
+            Assert.That(Submit(blue), Is.EqualTo("260"), "all blue: 20 x (12 + 1 blue), no red group (T-004)");
             string red = null; var both = Edit(Force(Ready(), Fours, "red"), x => { id = AddItem(x, "I10"); red = AddItem(x, "I01"); });
             Do(both, CommandKind.UseItem, c => c.itemInstanceId = id); var second = Command(both, CommandKind.UseItem); second.itemInstanceId = red;
             Assert.That(both.Execute(second).accepted, Is.False, "one wave per hand");
             var pen = Edit(Force(Ready(), Fours, "red"), x => id = AddItem(x, "I11")); Do(pen, CommandKind.UseItem, c => c.itemInstanceId = id);
             Assert.That(pen.State.dice.OrderBy(d => d.createdSerial).First().faces.Single(f => f.faceId == "F01").isGold, Is.True);
             Assert.That(pen.State.dice.OrderBy(d => d.createdSerial).First().faces.Single(f => f.faceId == "F01").baseWeight, Is.EqualTo(2), "p1.1.1 section 7.2: the gilding pen adds 1 weight");
-            Assert.That(Submit(pen), Is.EqualTo("2160"), "gold no longer doubles the die, it adds +0.5: 20 x 12 x 4.5 x (1 + 0.5 + 0.5)");
+            Assert.That(Submit(pen), Is.EqualTo("1822"), "gold no longer doubles the die, it adds +0.5: 20 x 12 x 4.5 x (1 + 0.5 + 0.5)");
             var wide = Edit(Ready(), x => id = AddItem(x, "I12")); Do(wide, CommandKind.UseItem, c => c.itemInstanceId = id);
             Assert.That(wide.State.stage.capacity, Is.EqualTo(6)); Assert.That(wide.EffectiveCapacity, Is.EqualTo(6));
             var used = Edit(Ready("C134"), x => id = AddItem(x, "I12")); Do(used, CommandKind.UseItem, c => c.itemInstanceId = id);
@@ -671,7 +672,7 @@ namespace DiceCraft.Tests
             var copy = GameSession.CreateDebugWorkspace(cfg, new MemorySaveStore(), s.State);
             Do(copy, CommandKind.ApplyDebugScene, c => c.debugScene = scene);
             Assert.That(copy.State.stage.modifierId, Is.EqualTo("B19")); Assert.That(copy.State.hand.doubleScore, Is.True);
-            Assert.That(Submit(copy), Is.EqualTo("1620"), "20 x 6 (hand multiplier halved by the boss) x 4.5 x 1.5 = 810, doubled by the item");
+            Assert.That(Submit(copy), Is.EqualTo("1215"), "20 x 6.75 (hand multiplier 13.5 halved by the boss) x 4.5 = 607.5, doubled by the item (T-004)");
         }
 
         // ---- independent review R1 (evidence/v10/review/RULES_REVIEW_R1.md): the fixed findings and rules it found untested ----
@@ -730,15 +731,15 @@ namespace DiceCraft.Tests
             for (int stage = 0; stage < 5; stage++) { s = ClearStage(s); Do(s, CommandKind.Continue); if (s.IsLootPending) CashLoot(s); if (stage < 4) Do(s, CommandKind.LeaveShop); }
             s = Reload(s, x => { var clash = x.cycles.FirstOrDefault(c => c.modifierId == "B11"); if (clash != null) clash.modifierId = x.cycles[1].modifierId; x.cycles[1].modifierId = "B11"; });
             Do(s, CommandKind.LeaveShop); Do(s, CommandKind.StartStage);
-            Assert.That(s.State.stage.target, Is.EqualTo((System.Numerics.BigInteger.Parse(cfg.stages[5].normalTarget) * 8 / 5).ToString()), "p1.1.2: the wall is x1.6");
+            Assert.That(s.State.stage.target, Is.EqualTo((System.Numerics.BigInteger.Parse(cfg.StageNormalTarget(s.State.difficultyId, 5)) * 8 / 5).ToString()), "p1.1.2: the wall is x1.6");
             string talisman = null; s = Reload(s, x => talisman = AddItem(x, "I08"));
             Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
-            Assert.That(s.State.stage.target, Is.EqualTo(cfg.stages[5].normalTarget)); Assert.That(s.State.stage.qualified, Is.False); Assert.That(s.CurrentModifierId ?? "", Is.Empty);
+            Assert.That(s.State.stage.target, Is.EqualTo(cfg.StageNormalTarget(s.State.difficultyId, 5))); Assert.That(s.State.stage.qualified, Is.False); Assert.That(s.CurrentModifierId ?? "", Is.Empty);
             // A debug scene can hold a score between the two targets: lifting the wall must mark the stage as qualified at once.
             var scene = Boss("B11"); string second = null; scene = Edit(scene, x => { second = AddItem(x, "I08"); x.stage.score = "600"; }); // p1.1.2: between 500 and the 800 of the wall
             Assert.That(scene.State.stage.qualified, Is.False);
             Do(scene, CommandKind.UseItem, c => c.itemInstanceId = second);
-            Assert.That(scene.State.stage.target, Is.EqualTo(cfg.stages[2].normalTarget)); Assert.That(scene.State.stage.qualified, Is.True);
+            Assert.That(scene.State.stage.target, Is.EqualTo(cfg.StageNormalTarget(scene.State.difficultyId, 2))); Assert.That(scene.State.stage.qualified, Is.True);
         }
 
         [Test] public void V10R_ADisabledControllerDoesNotGrowInItsHandButActsAtTheSettlement()
@@ -935,9 +936,9 @@ namespace DiceCraft.Tests
             Assert.That(bought.effects.Select(e => e.kind), Has.None.EqualTo("ControllerReplaced")); Assert.That(s.State.gold, Is.EqualTo(100 - cfg.Controller("C55").buyPrice));
             Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C55", "C55" })); Assert.That(s.State.controllers[0].instanceId, Is.EqualTo(first));
             Assert.That(s.State.controllers.Select(c => c.state.growth), Is.EqualTo(new long[] { 10, 0 })); Assert.That(s.OrdinaryControllerSlotsUsed, Is.EqualTo(2));
-            // Stage 2, p1.1.1: each copy adds its own value, 12 + 10 and 12 + 0: (20 + 22 + 12) x 12 x 4.5 x 1.5 = 4374, then each grows by 3.
+            // Stage 2, p1.1.1: each copy adds its own value, 12 + 10 and 12 + 0. p1.1.5 (T-004): (20 + 22 + 12) x 13.5 x 4.5 = 3280.5, then each grows by 3.
             Do(s, CommandKind.LeaveShop); Do(s, CommandKind.StartStage); s = Force(s, Fours, "red");
-            Assert.That(Submit(s), Is.EqualTo("4374"));
+            Assert.That(Submit(s), Is.EqualTo("3280"));
             Assert.That(s.State.lastSubmission.breakdown.controllerBaseAdds.Select(a => a.emitterId + ":" + a.amount), Is.EqualTo(new[] { first + ":22", s.State.controllers[1].instanceId + ":12" }), "each copy lists its own add");
             Assert.That(s.State.controllers.Select(c => c.state.growth), Is.EqualTo(new long[] { 13, 3 }));
             Do(s, CommandKind.EndStage); Do(s, CommandKind.Continue);
@@ -982,7 +983,7 @@ namespace DiceCraft.Tests
             // Fading cards count down apart, p1.1.1: +(4 - 3) and +4 on the reference hand, 20 x 12 x 4.5 x (1 + 0.5 + 1 + 4) = 7020;
             // the older one reaches its fourth decay and expires.
             var fade = Edit(Ready("C141", "C141"), x => x.controllers[0].state.growth = 3); string young = fade.State.controllers[1].instanceId;
-            fade = Force(fade, Fours, "red"); Assert.That(Submit(fade), Is.EqualTo("7020")); Do(fade, CommandKind.EndStage);
+            fade = Force(fade, Fours, "red"); Assert.That(Submit(fade), Is.EqualTo("7290")); Do(fade, CommandKind.EndStage); // p1.1.5 (T-004): 20 x 13.5 x 4.5 x (1 + 1 + 4)
             Assert.That(fade.State.controllers.Select(c => c.instanceId + ":" + c.state.growth), Is.EqualTo(new[] { young + ":1" }));
         }
 

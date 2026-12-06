@@ -29,10 +29,10 @@ namespace DiceCraft.Tests
 
         [Test] public void V06_InitialZeroWalletAndSchema4SeparateColorLevels()
         {
-            // p1.1.3 RULES_DELTA 9: save structure 10 (9 in p1.1.2); the first stage target is still 160.
-            var s = New().State; Assert.That(s.gold, Is.Zero); Assert.That(s.saveSchemaVersion, Is.EqualTo(10));
-            Assert.That(s.handLevels.Count, Is.EqualTo(13)); Assert.That(s.colorLevels.Select(x => x.handId), Is.EquivalentTo(new[]{"all_red","all_blue"}));
-            Assert.That(s.stage.target, Is.EqualTo("160")); Assert.That(s.stage.score, Is.EqualTo("0"));
+            // p1.1.5 RULES_DELTA 9: save structure 11 (10 in p1.1.4; TEST_CHANGES T-005).
+            var s = New().State; Assert.That(s.gold, Is.Zero); Assert.That(s.saveSchemaVersion, Is.EqualTo(11));
+            Assert.That(s.handLevels.Count, Is.EqualTo(14), "p1.1.5: scatter has a level too (T-005)"); Assert.That(s.colorLevels.Select(x => x.handId), Is.EquivalentTo(new[]{"all_red","all_blue"}));
+            Assert.That(s.stage.target, Is.EqualTo(cfg.StageNormalTarget("D1", 0))); Assert.That(s.stage.score, Is.EqualTo("0"));
         }
 
         [Test] public void V06_ReorderOnlyPreviewOrShopNoOpDoesNotSaveOrAdvance()
@@ -69,13 +69,13 @@ namespace DiceCraft.Tests
         [Test] public void V06_C53SharesOwnerDrawAndPreviewDoesNotConsumeOverride()
         {
             var s = Scene(Selecting(new[]{2}, new[]{"blue"}, new[]{"C41","C53"}), d => d.randomOverrides.Add(new DebugRandomOverride {kind="C53",sourceId=d.controllers[1].instanceId,value="4"}));
-            // p1.1.1: the override 4 is x2 for the owner and for its mimic: one blue 2 scores 2 x 1.25 x 2 x 2 = 10.
+            // p1.1.1: the override 4 is x2 for the owner and for its mimic. p1.1.5 (T-004): one blue 2 scores 2 x 2 (scatter + blue) x 2 x 2 = 16.
             var before = s.State; var rng = new GameRng(before.effectRngState); int raw = rng.NextIndex(9);
-            for(int i=0;i<5;i++) { var preview=s.PreviewScoreRange(); Assert.That(preview.isRandom,Is.False); Assert.That(preview.minimum.score,Is.EqualTo("10")); }
+            for(int i=0;i<5;i++) { var preview=s.PreviewScoreRange(); Assert.That(preview.isRandom,Is.False); Assert.That(preview.minimum.score,Is.EqualTo("16")); }
             AssertUnchanged(before,s.State); Assert.That(s.State.randomOverrides.Count, Is.EqualTo(1));
             var result=Do(s,CommandKind.Submit); var trace=result.receipt.randomResults.Single(r=>r.kind=="C53");
             Assert.That(trace.rawTicket,Is.EqualTo(raw)); Assert.That(trace.overridden,Is.True); Assert.That(trace.appliedValue,Is.EqualTo("4"));
-            Assert.That(s.State.effectRngState,Is.EqualTo(rng.State)); Assert.That(s.State.lastSubmission.breakdown.score,Is.EqualTo("10")); Assert.That(s.State.randomOverrides,Is.Empty);
+            Assert.That(s.State.effectRngState,Is.EqualTo(rng.State)); Assert.That(s.State.lastSubmission.breakdown.score,Is.EqualTo("16")); Assert.That(s.State.randomOverrides,Is.Empty);
         }
 
         [Test] public void V06_C45SharesFrozenColorAndAlwaysAdvancesOncePerOwner()

@@ -290,7 +290,8 @@ namespace DiceCraft.Tests
 
         [Test] public void V05_ProbabilityControllersUseSameFinalVectorAsActualRoll()
         {
-            var s = Ready("C34"); Assert.That(s.ProbabilityUnits("D001"), Is.EqualTo(new[] { 116667, 116667, 116667, 216667, 216666, 216666 }));
+            // p1.1.5 (RULES_DELTA 4.4; TEST_CHANGES T-013): +25 points: 1-3 at 25% (1/12 each), 4-6 at 75%; the one remainder unit goes to F01.
+            var s = Ready("C34"); Assert.That(s.ProbabilityUnits("D001"), Is.EqualTo(new[] { 83334, 83333, 83333, 250000, 250000, 250000 }));
             var rng = new GameRng(s.State.diceRngState); int draw = rng.NextIndex(1000000); int[] units = s.ProbabilityUnits("D001"); int index = 0, ceiling = units[0]; while (draw >= ceiling) ceiling += units[++index];
             Do(s, CommandKind.Roll); Assert.That(s.State.hand.currentResults.First(r => r.dieId == "D001").currentFaceId, Is.EqualTo("F0" + (index + 1)));
             s = Ready("C34", "C35"); Assert.That(s.ProbabilityUnits("D001"), Is.EqualTo(new[] { 166667, 166667, 166667, 166667, 166666, 166666 }));

@@ -28,7 +28,7 @@ namespace DiceCraft.Tests
         }
         private GameSession ShopAfterStage(int index, Action<RunState> edit = null) => Edit(Shop(), x =>
         {
-            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = def.normalTarget; x.stage.score = def.normalTarget;
+            var def = cfg.stages[index]; x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = cfg.StageNormalTarget(x.difficultyId, index); x.stage.score = x.stage.target; // v1.1.5 (TEST_CHANGES T-001)
             x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
             x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
             edit?.Invoke(x);
@@ -124,13 +124,13 @@ namespace DiceCraft.Tests
             var start = s.State.processedReceipts.Last();
             Assert.That(start.randomResults.Where(r => r.kind == "DisableRandom").Select(r => r.stream + ":" + r.range + ":" + r.rawTicket + ":" + r.rawValue), Is.EqualTo(new[] { "effect:3:1:" + ids[1] }));
             Assert.That(start.effects.Count(e => e.kind == "ControllerDisabledForHand" && e.sourceId == "B25" && e.detail == ids[1]), Is.EqualTo(1));
-            // Hand 1: C46 +2 and C50 +30 act: (20 + 30) x 12 x 4.5 x (1 + 0.5 + 2) = 9450.
+            // Hand 1: C46 +2 and C50 +30 act. p1.1.5 (T-004): (20 + 30) x (12 + 1.5) x 4.5 x (1 + 2) = 9112.5.
             s = Force(s, Fours, "red"); var first = Do(s, CommandKind.Submit).receipt;
-            Assert.That(first.score, Is.EqualTo("9450")); Assert.That(first.submission.snapshot.disabledControllerIds, Is.EqualTo(new[] { ids[1] }));
+            Assert.That(first.score, Is.EqualTo("9112")); Assert.That(first.submission.snapshot.disabledControllerIds, Is.EqualTo(new[] { ids[1] }));
             Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { ids[2] }), "the next hand draws again");
             Assert.That(first.effects.Count(e => e.kind == "ControllerDisabledForHand" && e.detail == ids[2]), Is.EqualTo(1));
-            // Hand 2 without C50: 20 x 12 x 4.5 x 3.5 = 3780.
-            s = Force(s, Fours, "red"); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("3780"));
+            // Hand 2 without C50. p1.1.5 (T-004): 20 x 13.5 x 4.5 x 3 = 3645.
+            s = Force(s, Fours, "red"); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("3645"));
         }
 
         [Test] public void V112_WithoutCardsNothingIsDrawnAndAReloadNeverDrawsAgain()
@@ -226,47 +226,47 @@ namespace DiceCraft.Tests
             // The stage score becomes max(stage score, this hand) after every valid submission, never the sum.
             var s = Edit(Boss("B34", null), x => { x.stage.remainingSubmissions = 4; x.stage.target = "100000"; });
             s = Force(s, new[] { 4 }, "red"); string small = Do(s, CommandKind.Submit).receipt.score;
-            Assert.That(ExactScoreMath.Compare(small, "0") > 0 && ExactScoreMath.Compare(small, "1620") < 0, Is.True, small);
+            Assert.That(ExactScoreMath.Compare(small, "0") > 0 && ExactScoreMath.Compare(small, "1215") < 0, Is.True, small); // p1.1.5 (T-004): the reference hand is 1215
             Assert.That(s.State.stage.score, Is.EqualTo(small), "the first hand is the stage score");
-            s = Force(s, Fours, "red"); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("1620"));
-            Assert.That(s.State.stage.score, Is.EqualTo("1620"), "a better hand replaces it and is not added");
+            s = Force(s, Fours, "red"); Assert.That(Do(s, CommandKind.Submit).receipt.score, Is.EqualTo("1215"));
+            Assert.That(s.State.stage.score, Is.EqualTo("1215"), "a better hand replaces it and is not added");
             s = Force(s, new[] { 4 }, "red"); Do(s, CommandKind.Submit);
-            Assert.That(s.State.stage.score, Is.EqualTo("1620"), "a weaker hand leaves it");
+            Assert.That(s.State.stage.score, Is.EqualTo("1215"), "a weaker hand leaves it");
         }
 
         [Test] public void V112_OnlyOneHandAtTheTargetClearsAndTheTalismanBringsBackTheSum()
         {
-            // Target 2000: two reference hands (1620 each) would sum to 3240, but the best one is 1620.
+            // Target 2000: two reference hands (p1.1.5: 1215 each, T-004) would sum to 2430, but the best one is 1215.
             var s = Edit(Boss("B34", null), x => { x.stage.remainingSubmissions = 4; x.stage.target = "2000"; });
             s = Force(s, Fours, "red"); Do(s, CommandKind.Submit); s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
-            Assert.That(s.State.stage.score, Is.EqualTo("1620")); Assert.That(s.State.stage.qualified, Is.False);
-            // One hand at the target clears on its own (target 1620, the reference hand).
-            var one = Edit(Boss("B34", null), x => { x.stage.remainingSubmissions = 4; x.stage.target = "1620"; });
+            Assert.That(s.State.stage.score, Is.EqualTo("1215")); Assert.That(s.State.stage.qualified, Is.False);
+            // One hand at the target clears on its own (target 1215, the p1.1.5 reference hand; T-004).
+            var one = Edit(Boss("B34", null), x => { x.stage.remainingSubmissions = 4; x.stage.target = "1215"; });
             one = Force(one, Fours, "red"); Do(one, CommandKind.Submit);
-            Assert.That(one.State.stage.score, Is.EqualTo("1620")); Assert.That(one.State.stage.qualified, Is.True);
+            Assert.That(one.State.stage.score, Is.EqualTo("1215")); Assert.That(one.State.stage.qualified, Is.True);
             // The talisman (only before the stage's first roll) lifts it: the same two hands sum and clear.
             string talisman = null; var lifted = Edit(Boss("B34", x => talisman = AddItem(x, "I08")), x => { x.stage.remainingSubmissions = 4; x.stage.target = "2000"; });
             Do(lifted, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             lifted = Force(lifted, Fours, "red"); Do(lifted, CommandKind.Submit); lifted = Force(lifted, Fours, "red"); Do(lifted, CommandKind.Submit);
-            Assert.That(lifted.State.stage.score, Is.EqualTo("3240")); Assert.That(lifted.State.stage.qualified, Is.True);
+            Assert.That(lifted.State.stage.score, Is.EqualTo("2430")); Assert.That(lifted.State.stage.qualified, Is.True);
             // A plain stage sums as always.
             var plain = Edit(Ready(), x => x.stage.target = "100000");
             plain = Force(plain, Fours, "red"); Do(plain, CommandKind.Submit); plain = Force(plain, Fours, "red"); Do(plain, CommandKind.Submit);
-            Assert.That(plain.State.stage.score, Is.EqualTo("3240"));
+            Assert.That(plain.State.stage.score, Is.EqualTo("2430"));
         }
         // ---- Sections 4.3, 4.5, 4.8 through the session ----
 
         [Test] public void V112_ScoringModifiersReachTheScoreAndNeverChangeTheStoredLevels()
         {
-            // B24: five of a kind at level 3 is read at 0: 1620, and the stored level stays 3.
+            // B24: five of a kind at level 3 is read at 0: 1215 (p1.1.5, T-004), and the stored level stays 3.
             var down = Force(Edit(Boss("B24", null), x => x.handLevels.Single(h => h.handId == "five_kind").level = 3), Fours, "red");
-            Assert.That(Do(down, CommandKind.Submit).receipt.score, Is.EqualTo("1620")); Assert.That(down.State.handLevels.Single(h => h.handId == "five_kind").level, Is.EqualTo(3));
-            // B29: five blue 4s with C02 (x3 without red, read as x2): 20 x 12 x 1 x 1.25 x 2 = 600.
-            Assert.That(Do(Force(Boss("B29", null, "C02"), Fours, "blue"), CommandKind.Submit).receipt.score, Is.EqualTo("600"));
+            Assert.That(Do(down, CommandKind.Submit).receipt.score, Is.EqualTo("1215")); Assert.That(down.State.handLevels.Single(h => h.handId == "five_kind").level, Is.EqualTo(3));
+            // B29: five blue 4s with C02 (x3 without red, read as x2). p1.1.5 (T-004): 20 x (12 + 1 blue) x 1 x 2 = 520.
+            Assert.That(Do(Force(Boss("B29", null, "C02"), Fours, "blue"), CommandKind.Submit).receipt.score, Is.EqualTo("520"));
             // B40: five red 3s read as five 4s: the reference hand again, 1620.
-            Assert.That(Do(Force(Boss("B40", null), new[] { 3, 3, 3, 3, 3 }, "red"), CommandKind.Submit).receipt.score, Is.EqualTo("1620"));
-            // B05: the leftmost of the five equal 4s is sealed: 16 x 12 x 4.5 x 1.5 = 1296.
-            Assert.That(Do(Force(Boss("B05", null), Fours, "red"), CommandKind.Submit).receipt.score, Is.EqualTo("1296"));
+            Assert.That(Do(Force(Boss("B40", null), new[] { 3, 3, 3, 3, 3 }, "red"), CommandKind.Submit).receipt.score, Is.EqualTo("1215"));
+            // B05: the leftmost of the five equal 4s is sealed. p1.1.5 (T-004): 16 x 13.5 x 4.5 = 972.
+            Assert.That(Do(Force(Boss("B05", null), Fours, "red"), CommandKind.Submit).receipt.score, Is.EqualTo("972"));
         }
 
         // ---- Section 7.1: debug scenes and save validation ----
