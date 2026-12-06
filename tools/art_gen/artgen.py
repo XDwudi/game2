@@ -125,10 +125,12 @@ def kit_category(kit: dict, name: str) -> dict:
         raise ArtGenError(f"style kit has no category '{name}'") from None
 
 
-def file_set_sha(root: Path, paths: list) -> str:
+def file_set_sha(root: Path, paths: list, archived: dict = None) -> str:
+    """SHA-256 over (path, file SHA-256) pairs. `archived` maps a reference path whose file left the project to an
+    archived copy of the same bytes; the path in the hash stays the original one, so pinned set hashes stay valid."""
     h = hashlib.sha256()
     for p in paths:
-        h.update(p.encode("utf-8") + b"\0" + sha256_file(root / p).encode("ascii") + b"\n")
+        h.update(p.encode("utf-8") + b"\0" + sha256_file(root / (archived or {}).get(p, p)).encode("ascii") + b"\n")
     return h.hexdigest()
 
 
@@ -158,10 +160,13 @@ def verify_kit(kit: dict, root: Path) -> list:
                 problems.append(f"{cname}: plate changed since it was pinned: {plate['path']}")
         ranges = cat.get("indicatorRanges")
         if ranges:
-            missing = [p for p in ranges.get("files", []) if not (root / p).is_file()]
+            # A reference file that left the project may be read from an archived copy listed in archivedCopies; the
+            # set hash below then proves the copy holds the same bytes the ranges were computed from.
+            archived = {p: a for p, a in ranges.get("archivedCopies", {}).items() if not (root / p).is_file()}
+            missing = [p for p in ranges.get("files", []) if not (root / archived.get(p, p)).is_file()]
             if missing:
                 problems.append(f"{cname}: {len(missing)} range reference file(s) missing, e.g. {missing[0]}")
-            elif file_set_sha(root, ranges.get("files", [])) != ranges.get("setSha256"):
+            elif file_set_sha(root, ranges.get("files", []), archived) != ranges.get("setSha256"):
                 problems.append(f"{cname}: indicator range reference set changed since ranges were computed")
     return problems
 

@@ -4,7 +4,8 @@
   "updated": "2026-11-14",
   "changelog": [
     "style-kit-1 (2026-11-14): 8 anchors pinned, plate built; used by ArtSource/AIConcepts/artkit-probe-20261114/clock/r01. Exact bytes archived in history/style_kit_style-kit-1.json (SHA-256 ecabad40..., reconstructed and byte-verified against the r01 record).",
-    "style-kit-1.1 (2026-11-14, after independent review, not yet used by any run): anchors and plate unchanged. Composition text now states the subject width measured on the shipped set and allows coral or ink action strokes as the shipped art does; drift ranges now come from the 71 shipped illustrations (indicatorRanges; geometry keys from the 60 square ones) instead of the 8 anchors. Still PROPOSED."
+    "style-kit-1.1 (2026-11-14, after independent review, not yet used by any run): anchors and plate unchanged. Composition text now states the subject width measured on the shipped set and allows coral or ink action strokes as the shipped art does; drift ranges now come from the 71 shipped illustrations (indicatorRanges; geometry keys from the 60 square ones) instead of the 8 anchors. Still PROPOSED.",
+    "2026-12-06 (V1.1.5 W8A, no version change): U07's runtime illustration left the project in V1.1.3; indicatorRanges.archivedCopies points verify-kit at the byte-identical archived original. Anchors, plate, prompt blocks, ranges and setSha256 unchanged."
   ],
   "authority": "docs/art/STYLE_GUIDE.md",
   "changeRule": "Anchors, plate and prompt blocks change only with a new kitVersion and a recorded user decision; before a bump, copy the old kit bytes to history/style_kit_<version>.json. Never edit a pinned value to make a check pass.",
@@ -219,6 +220,9 @@
             0.0,
             0.1345
           ]
+        },
+        "archivedCopies": {
+          "DicePrototype/Assets/Art/Art071/Illustrations/illustration_u07.png": "ArtSource/Art071/IllustrationsFull/U07/original.png"
         }
       }
     }

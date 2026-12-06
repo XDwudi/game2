@@ -225,6 +225,23 @@ class RangeTests(ArtGenTestBase):
         make_anchor(self.root / "anchors/a3.png", (2, 2, 2))  # a listed file changed
         self.assertTrue(any("range reference set changed" in p for p in artgen.verify_kit(self.kit, self.root)))
 
+    def test_a_removed_reference_file_may_be_read_from_its_archived_copy(self):
+        make_anchor(self.root / "anchors/z9.png", (5, 5, 5))  # a reference file that is not an anchor
+        artgen.compute_ranges(self.kit, "illustration", self.root, "anchors/*.png")
+        ranges = artgen.kit_category(self.kit, "illustration")["indicatorRanges"]
+        listed = "anchors/z9.png"
+        self.assertIn(listed, ranges["files"])
+        (self.root / "archive").mkdir()
+        (self.root / "archive/copy.png").write_bytes((self.root / listed).read_bytes())
+        (self.root / listed).unlink()
+        self.assertTrue(any("missing" in p for p in artgen.verify_kit(self.kit, self.root)))
+        ranges["archivedCopies"] = {listed: "archive/copy.png"}
+        self.assertEqual(artgen.verify_kit(self.kit, self.root), [])  # same bytes: the pinned set hash still holds
+        make_anchor(self.root / "archive/copy.png", (3, 3, 3))  # different bytes in the copy
+        self.assertTrue(any("range reference set changed" in p for p in artgen.verify_kit(self.kit, self.root)))
+        make_anchor(self.root / listed, (4, 4, 4))  # once the original is back, the copy is ignored
+        self.assertTrue(any("range reference set changed" in p for p in artgen.verify_kit(self.kit, self.root)))
+
 
 class GenerateTests(ArtGenTestBase):
     def run_fake(self, mode, timeout=120, cmd=None):
