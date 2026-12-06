@@ -15,10 +15,10 @@ namespace DiceCraft
         {
             // v1.1 (text proposal 5 #6): the order ScoreCalculator applies. v1.1.1 (W7a): hand x red group x (1 + all bonuses) x cards x item x boss.
             new[]{"计分顺序","点数合计（含再计一次）＋各种加值 ＝ 基础分；再依次乘以牌型倍率、红组倍率、加成（1 ＋ 全部加成之和）和各张卡牌的得分倍率；用了道具“灵光一闪”时再 ×2，首领减益让得分减半时再 ×0.5；最后向下取整一次。"},
-            new[]{"成长值","卡面上标着“加成 +X”“得分 ×N”或“基础分 +N”的成长卡会随对局变强，越靠后的章买到的成长卡起步值越高。成长发生在触发它的那次计分之后，所以触发成长的那一手用的还是成长前的数值。卖出或损毁就失去成长值；同名的几张卡牌各自成长；百变模仿使用被模仿那张卡的成长值，但自己不成长。"},
+            new[]{"成长值","卡面上标着“加成 +X”“牌型倍率 +X”“得分 ×N”或“基础分 +N”的成长卡会随对局变强，越靠后的章买到的成长卡起步值越高。成长发生在触发它的那次计分之后，所以触发成长的那一手用的还是成长前的数值。卖出或损毁就失去成长值；同名的几张卡牌各自成长；百变模仿使用被模仿那张卡的成长值，但自己不成长。"},
             new[]{"再计一次","指定的提交骰把自己的计分再加进基础分一次，逐骰加值和玻璃的 ×"+Config.glassContributionMultiplier+" 都一并重复；黄金面的加成不重复。多个来源可以叠加成再计多次。不改变牌型、红组和骰子数量。"},
             new[]{"留池骰","本手投出后没有锁进提交栏的骰子。它们不计分，但板凳深度、厚积薄发、幕后推手、空城计和场外红人会读取它们的数量、点数和颜色。骰子比提交栏多时，留什么在池里也是一种选择。"},
-            new[]{"牌型倍率加值","成双成对、三足鼎立把数值直接加在牌型倍率上，之后仍会被红组、加成和卡牌的得分倍率继续放大。"},
+            new[]{"牌型倍率加值","全红、全蓝和 2233、散兵游勇、顺水推舟、成双成对、三足鼎立把数值直接加在牌型倍率上，之后仍会被红组、加成和卡牌的得分倍率继续放大。"},
             new[]{"投掷次数","一锤定音要求只投 1 次就提交；越挫越勇从第 2 次投掷起每次加分；孤注一掷要求把投掷次数用完；熟能生巧每投 1 次成长一点。"},
             new[]{"栏位",$"卡牌栏位开局 {Config.initialControllerSlots} 个，商店服务“扩充栏位”最多加到 {Config.maxOrdinaryControllerSlots} 个。带“不占栏位”附魔的卡牌不占栏位，排在最左边的一张养成卡也不占；所有卡牌合计最多 {Config.maxControllerInstances} 张。"},
             // v1.1.3 (RULES_DELTA 6.2): the altar no longer destroys a neighbour; it grows from the shop's first card sale.
@@ -98,8 +98,8 @@ namespace DiceCraft
                 }
                 var selected=rows.FirstOrDefault(r=>r.handId==art07HandSelection)??rows[0];
                 art07HandSelection=selected.handId;
+                // v1.1.5 (RULES_DELTA 2.3): scatter is an upgradable hand like the others.
                 string requirement = "不能升级";
-                if (selected.handId != "scatter")
                 {
                     int permanent = Config.Hand(selected.handId).requirePermanentDice;
                     requirement = $"至少提交 {selected.minimumDice} 颗"
@@ -129,7 +129,7 @@ namespace DiceCraft
                 {
                     var r=rows[i];bool red=r.handId=="all_red";var card=UiKit.Box(list,"HandbookRow_"+r.handId,0,i*sectionHeight,1432,sectionHeight-12,Color.clear);
                     UiKit.Box(card,"ColorMark",4,16,4,sectionHeight-44,red?UiKit.Red:UiKit.Blue);
-                    UiKit.Box(card,"Divider",16,sectionHeight-14,1400,1,PaperMuted071); // v1.1.1 (W7a): a colour is a bonus of the additive zone (the row's baseAdd100 / addPerLevel100 / currentAdd100; its multiplier fields are 0)
+                    UiKit.Box(card,"Divider",16,sectionHeight-14,1400,1,PaperMuted071); // v1.1.5 (RULES_DELTA 2.1): a colour is a term of the hand multiplier (the row's baseAdd100 / addPerLevel100 / currentAdd100; its multiplier fields are 0)
                     string colorName=(red?"● ":"◆ ")+r.displayName+"   Lv."+r.level;
                     UiKit.Text(card,"Name",colorName,20,16,640,54,28,UiKit.Ink);
                     // v1.1.2 (W7 U7): the level the colour scores at in this stage, beside its real one.
@@ -139,12 +139,12 @@ namespace DiceCraft
                         float noteX=20+PreferredWidth11(colorName,28)+16,size=Body11(13);
                         NoWrap11(UiKit.Text(card,"LevelsNote112",levels,noteX,16+Mathf.Max(0,(Line11(28)-Line11(size))*.5f),PreferredWidth11(levels,size)+2,Line11(size),size,CueOn11(paper,UiKit.Boss)));
                     }
-                    UiKit.Text(card,"Value","加成 "+Bonus111(r.currentAdd100)+(r.level<r.maxLevel?"（下一级 "+Bonus111(r.currentAdd100+r.addPerLevel100)+"）":"（已满级）"),724,16,680,54,28,UiKit.Ink,TextAlignmentOptions.TopRight);
-                    UiKit.Text(card,"Rule","提交的骰子全是"+(red?"红色":"蓝色")+"即可（1 颗也算）。0 级加成 "+Bonus111(r.baseAdd100)+"，每级再 "+Bonus111(r.addPerLevel100)+"，最高 "+r.maxLevel+" 级；它和卡牌、黄金面、附魔的加成加在一起。\n"+(r.canForm?"":r.formReason+" · ")+r.upgradeReason,20,80,1380,sectionHeight-88,23,PaperMuted071);
+                    UiKit.Text(card,"Value","牌型倍率 "+Bonus111(r.currentAdd100)+(r.level<r.maxLevel?"（下一级 "+Bonus111(r.currentAdd100+r.addPerLevel100)+"）":"（已满级）"),724,16,680,54,28,UiKit.Ink,TextAlignmentOptions.TopRight);
+                    UiKit.Text(card,"Rule","提交的骰子全是"+(red?"红色":"蓝色")+"即可（1 颗也算）。0 级牌型倍率 "+Bonus111(r.baseAdd100)+"，每级再 "+Bonus111(r.addPerLevel100)+"，最高 "+r.maxLevel+" 级；它加在牌型倍率上，与牌型相加。\n"+(r.canForm?"":r.formReason+" · ")+r.upgradeReason,20,80,1380,sectionHeight-88,23,PaperMuted071);
                 }
                 float redTop=sectionHeight*2+16;
                 UiKit.Text(list,"RedTitle","红组倍率",12,redTop,1380,64,30,UiKit.Ink);
-                var redRule=UiKit.Text(list,"RedRule","同一点数的红骰越多倍率越高（取最大的一组）。它是单独的倍率，和全红/全蓝的加成分开算。",12,redTop+72,1380,64,24,PaperMuted071);
+                var redRule=UiKit.Text(list,"RedRule","同一点数的红骰越多倍率越高（取最大的一组）。它是单独的倍率，和全红/全蓝的牌型倍率分开算。",12,redTop+72,1380,64,24,PaperMuted071);
                 // W9a fix: at 150 % this p1.1.1 sentence takes two lines; the rule grows and the table below moves down with it.
                 float redExtra=Mathf.Max(0,FitHeight(redRule,64)-64);redTop+=redExtra;
                 for(int i=0;i<Config.redRewards.Length;i++)

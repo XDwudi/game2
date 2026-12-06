@@ -16,13 +16,18 @@ namespace DiceCraft
         private static string Bonus111(long amount100)=>"+"+PlayerNumberFormat.Ratio(amount100,100);
         /// <summary>The factor of the bonus line: 375 -> "×4.75" (1 + A).</summary>
         private static string BonusFactor111(long total100,int fullDigits=PlayerNumberFormat.FullDigits)=>PlayerNumberFormat.Times(100+(BigInteger)total100,100,fullDigits);
-        /// <summary>A growth value the way its card uses it: "加成 +1.5", "得分 ×1.25" or "基础分 +15".</summary>
-        private static string GrowthShown111(string abilityId,long value)
+        /// <summary>A growth value the way its card uses it: "加成 +1.5", "得分 ×1.25" or "基础分 +15". v1.1.5 (RULES_DELTA 6.1):
+        /// the hand kind reads "牌型倍率 +4", C135 "每个道具 基础分 +30" (its per-item base plus the value), C148 "每剩1次投掷 +1，另 +0.2".</summary>
+        private string GrowthShown111(string abilityId,long value)
             =>ControllerRules.IsGrowthMultiplier(abilityId)?"得分 "+PlayerNumberFormat.Times(value,100)
-              :ControllerRules.IsGrowthBase(abilityId)?"基础分 +"+value:"加成 "+Bonus111(value);
+              :ControllerRules.IsGrowthBase(abilityId)?"基础分 +"+value
+              :ControllerRules.IsGrowthHandAdd(abilityId)?"牌型倍率 "+Bonus111(value)
+              :ControllerRules.IsGrowthPerItemBase(abilityId)?"每个道具 基础分 +"+(Config.Controller(abilityId).parameters.baseAddPerItem+value)
+              :abilityId=="C148"?"每剩1次投掷 "+Bonus111(Config.Controller(abilityId).parameters.additivePerUnusedRoll100)+"，另 "+Bonus111(value)
+              :"加成 "+Bonus111(value);
         /// <summary>A change of a growth value in the card's unit: "+0.4" (bonus and multiplier, hundredths) or "+3" (base points).</summary>
         private static string GrowthStep111(string abilityId,long units)
-            =>(units<0?"−":"+")+(ControllerRules.IsGrowthBase(abilityId)?Math.Abs(units).ToString():PlayerNumberFormat.Ratio(Math.Abs(units),100));
+            =>(units<0?"−":"+")+(ControllerRules.IsGrowthBase(abilityId)||ControllerRules.IsGrowthPerItemBase(abilityId)?Math.Abs(units).ToString():PlayerNumberFormat.Ratio(Math.Abs(units),100));
         /// <summary>The same for a recorded growth counter (the grown part) of the card `instanceId`: start, catch-up and
         /// growth together. The start and the catch-up never change, so the catch-up is read from the card as it is now
         /// (0 when the card is gone).</summary>
@@ -68,12 +73,12 @@ namespace DiceCraft
         // ---------------------------------------------------------------- colours, enchantments, gold, glass
         /// <summary>A colour's bonus at a level: "加成 +1.75".</summary>
         private string ColorBonus111(string colorId,int level)
-        {var c=Config.Color(colorId);return "加成 "+Bonus111(c.baseAdd100+(long)level*c.addPerLevel100);}
+        {var c=Config.Color(colorId);return "牌型倍率 "+Bonus111(c.baseAdd100+(long)level*c.addPerLevel100);}
         /// <summary>"加成 +0.75 → +1.25" for a colour upgrade from `level` by `gain` levels (capped at the colour's maximum).</summary>
         private string ColorUpgrade111(string colorId,int level,int gain=1)
         {
             var c=Config.Color(colorId);int next=Math.Min(c.maxLevel,level+gain);
-            return "加成 "+Bonus111(c.baseAdd100+(long)level*c.addPerLevel100)+" → "+Bonus111(c.baseAdd100+(long)next*c.addPerLevel100);
+            return "牌型倍率 "+Bonus111(c.baseAdd100+(long)level*c.addPerLevel100)+" → "+Bonus111(c.baseAdd100+(long)next*c.addPerLevel100);
         }
         private string GoldFaceText111=>"朝上提交时加成 "+Bonus111(Config.goldAdd100);
         /// <summary>What gilding does to this face's weight: "权重 +1（上限 5）", or that it is at the limit already.</summary>

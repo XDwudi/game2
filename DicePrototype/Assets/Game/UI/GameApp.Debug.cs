@@ -414,7 +414,7 @@ namespace DiceCraft
             DebugField(p,"DiceRng","骰子 RNG 状态",debugDraft.diceRngState.ToString(),750,0,700,v=>debugDraft.diceRngState=uint.Parse(v,CultureInfo.InvariantCulture));
             DebugField(p,"ShopRng","商店 RNG 状态",debugDraft.shopRngState.ToString(),10,100,700,v=>debugDraft.shopRngState=uint.Parse(v,CultureInfo.InvariantCulture));
             DebugField(p,"EffectRng","效果 RNG 状态",debugDraft.effectRngState.ToString(),750,100,700,v=>debugDraft.effectRngState=uint.Parse(v,CultureInfo.InvariantCulture));
-            string[] handIds=new[]{"","scatter"}.Concat(Config.handDefinitions.Select(h=>h.id)).ToArray();
+            string[] handIds=new[]{"","scatter"}.Concat(Config.handDefinitions.Select(h=>h.id).Where(id=>id!="scatter")).ToArray(); // v1.1.5: scatter is a configured hand now
             UiKit.Button(p,"PreviousPrimary","上一主牌型："+(string.IsNullOrEmpty(debugDraft.previousPrimaryHandId)?"无历史":NameOf(debugDraft.previousPrimaryHandId))+" >",10,205,1440,48,()=>{int index=Array.IndexOf(handIds,debugDraft.previousPrimaryHandId??"");debugDraft.previousPrimaryHandId=handIds[(index+1)%handIds.Length];DraftChanged();});
             DebugField(p,"ScenePath","本地场景 JSON 路径",debugJsonPath,10,275,1440,v=>debugJsonPath=v);
             UiKit.Button(p,"ExportDebug","导出当前已应用场景与回执",10,375,460,50,ExportDebugScene);

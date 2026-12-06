@@ -449,6 +449,9 @@ namespace DiceCraft
             // v1.1.2 (RULES_DELTA 7.3): a note that is the frozen modifier id marks a halved step instead (U8, ScoreStepText).
             if(!string.IsNullOrEmpty(step.note)&&!HalvedStep112(step,snapshot))
                 label+="（含 "+string.Join("、",step.note.Split(',').Select(part=>{var kv=part.Split(':');return NameOf(kv[0])+(step.kind=="hand"?" +"+Factor(int.Parse(kv[1])):" +"+kv[1]+" 颗");}))+"）";
+            // v1.1.5 (RULES_DELTA 2.1): the colour term is part of the hand step now; name it with its value.
+            if(step.kind=="hand"&&breakdown!=null&&breakdown.colorHandMult100>0)
+                label+="（含 "+(string.IsNullOrEmpty(breakdown.colorId)?"全红、全蓝":NameOf(breakdown.colorId))+" +"+Factor(breakdown.colorHandMult100)+"）";
             // v1.1.2 (RULES_DELTA 4.3, W7 U7): the hand step says once that this stage reads the levels lower.
             if(step.kind=="hand"){string levels=HandStepLevelsNote112(snapshot,breakdown);if(levels!=null)label+="（"+levels+"）";}
             // v1.1 (W09): the card is located by the position printed on it, never by its instance id;
