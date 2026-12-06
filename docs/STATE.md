@@ -2,12 +2,14 @@
 
 ## V1.1.5 开发中（2026-12-06 开工）
 
-状态 IMPLEMENTING。用户指示按[V1.1.5 方案](specs/v115/UPDATE_PLAN.md)开发，Claude 统筹并负责规则、配置、模拟、校准与界面，Codex 负责新卡生图。分支 `codex/v1.1.5`，起点 `ba9c7ba8`。[任务契约与开发记录](tasks/P0-V115.md)
+状态 IMPLEMENTING。用户指示按[V1.1.5 方案](specs/v115/UPDATE_PLAN.md)开发，Claude 统筹并负责规则、配置、模拟、校准与界面，Codex 负责新卡生图，独立参考实现由不读游戏代码的子代理完成。分支 `codex/v1.1.5`，起点 `ba9c7ba8`。[任务契约与开发记录](tasks/P0-V115.md)
 
 - 方案 §2.2、§2.3 中没有单独答复的 R1–R4、Q2–Q8 按方案推荐执行，逐条列在任务契约里；新卡与难度的名称、新卡插画、“恰好”条件、老玩家解锁在 CP1 请用户确认。
-- 基线：规则宿主 4,294/4,294、会话宿主 643/643（本机 `artifacts/cache/v115/baseline/`）。
-- 进行中：W1 规则细则；Codex 按 [W8A 任务书](specs/v115/briefs/W8A_NEWCARD_ART.md)出三张新卡的默认风格样张（只写 `ArtSource/AIConcepts/v115-newcards/`）。
-- 文件锁：`Game/Core/**`、`Game/Data/P0Config.json`、`tools/v115_*`、`tools/balance_sim/**` 归 Claude；`ArtSource/AIConcepts/v115-newcards/` 归 Codex。Unity 编辑器写操作只由 Claude 串行执行。
+- 已完成并提交：[规则细则](specs/v115/RULES_DELTA.md)与[实施读法](specs/v115/W4_OPEN_READINGS.md)；配置生成器 `tools/v115_config.py`（p1.1.5、存档结构 11、五档难度曲线为方案 §5.2 的初值）；规则与会话核心（散点与颜色进牌型倍率、简单顺子叠加、50 张改动卡、3 张新卡、成长与连携事件、按本局难度取目标）；正式记录加最高通关难度；新局面板的难度选择与对局中的难度显示；[卡面文字草稿](specs/v115/CARD_TEXT.md)。
+- 测试：会话宿主 633/643（余 8 组货架向量等独立参考、1 个 24 关流程用例等 W6 定稿曲线）；规则宿主与表现宿主里钉住 p1.1.4 数值的用例和全部黄金用例等 W4 的 `GoldenScoresV115.json`。改写逐条登记在 [TEST_CHANGES](specs/v115/TEST_CHANGES.md)。Unity 6000.6.7f1 无头编译通过，PlayMode 未跑。
+- 进行中：W4 独立参考实现（子代理，[任务书](specs/v115/briefs/W4_GOLDEN.md)）。下一步 W5 模拟器跟随新规则（[任务书](specs/v115/briefs/W5_SIMULATOR.md)），之后 W6 五档校准。
+- Codex 已按 [W8A 任务书](specs/v115/briefs/W8A_NEWCARD_ART.md)出三张新卡默认风格样张（`ArtSource/AIConcepts/v115-newcards/`，各 3 次修订、推荐 r03），协调者已目视初审，待 CP1。生图前修好了 artgen 风格包核对：V1.1.3 删掉的 U07 图改从归档原件读，钉住的散列不变。
+- 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/P0Config.json`、`tools/v115_*`、`tools/balance_sim/**` 归 Claude；`tools/v115_golden.py`、`Game/Data/GoldenScoresV115.json`、`tests/test_v115_golden.py`、`evidence/v115/rules/` 归 W4 子代理。Unity 编辑器写操作只由 Claude 串行执行。
 - 依据：四轮方案与候选细则在 `docs/specs/v115/`。试算数值来自仓库外的模拟器副本（本机 `artifacts/cache/v115/sim115r4/`，不入库），正式数值以 W5、W6 在真实规则上的实测为准。
 
 ## V1.1.4 预发行已公开，CP2 待用户试玩
