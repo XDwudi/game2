@@ -68,6 +68,7 @@ public static class Program
                 case "stack": return Stack(int.Parse(Arg(args, "--hands", "1500")), Arg(args, "--out", null));
                 case "scen": return Scenarios(int.Parse(Arg(args, "--hands", "3000")), Arg(args, "--out", null));
                 case "probe": return Probe();
+                case "combos": return Combos.Run(args, cfg, P, Par, ConfigSha, Difficulty);
                 case "trace": return Trace(uint.Parse(Arg(args, "--seed", "5000")), int.Parse(Arg(args, "--steps", "80")), Arg(args, "--out", "trace.json"), args.Contains("--full"));
                 case "run": Runner.Prepared = args.Contains("--prepared"); Runner.Lab = args.Contains("--lab"); Runner.PersonaScript = Arg(args, "--persona", null) is string pid ? Persona.Of(pid) : null; Runner.Grant = (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries); return Runs(uint.Parse(Arg(args, "--first", "1000")), int.Parse(Arg(args, "--seeds", "200")), Arg(args, "--out", null), args.Contains("--weak"), path);
                 default: Console.WriteLine("unknown mode"); return 2;
