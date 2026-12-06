@@ -27,6 +27,7 @@
 | T-019 | `V114GrowthJourneyPlayModeTests.PLAY_V114_CARD03_All16CountersAgreeOnTableShopHoverAndResult` | 16 张成长卡，清单等于 `HasGrowthCounter` 的卡；三种写法（加成、得分、基础分） | 改名 `PLAY_V115_U03_All35CountersAgreeOnTableShopHoverAndResult`：35 张（加 A 组 5 张、C 组 13 张与囤积居奇），清单仍须等于 `HasGrowthCounter`；新增写法：牌型倍率 +N、囤积居奇“基础分 +（每个道具基础分 + 成长值）”、见好就收“每剩1次投掷 +1，另 +N”；对局卡、商店图块、浮窗、整局结果四处的检查不变 | 方案 V115-U03、§6.1 |
 | T-020 | `V114LootTextPlayModeTests.PLAY_V114_N1_L5RankTextAtStageReceiptAndRewardMatchesGeneratedDice` | 配置版本 p1.1.4 | p1.1.5；L5 的文字在 p1.1.5 没有变，其余断言不变 | §9 |
 | T-021 | `V26ReleaseNavigationSmokePlayModeTests.PLAY_V26_ReleaseNavigationSmokeToFirstCommittedMultiplier` | 轨迹前缀与回报的规则版本 p1.1.4 | p1.1.5；同样九条命令，NewRun 不写难度即一档；期望的手牌与得分仍由同一前缀在新会话上重放得出 | §9 |
+| T-023 | `tests/test_v114_delivery.py::test_tools_share_one_version_and_immutable_rc_target` | v114 工具与仓库里当前的 `PrototypeBuild.cs` 同为 p1.1.4（`Builds/v114/`、`v114-build-gate-1` 等） | 改读 p1.1.4 发布时的 `PrototypeBuild.cs`（`git show db5b615b:…`）；要求的七个标识不变。当前文件已改成 p1.1.5，由 `tests/test_v115_delivery.py` 检查 | §9、方案 §10 |
 | T-022 | `V114CardPlayModeTests.PLAY_V114_CARD02_All150FacesUseConfiguredValuesAndText` | 150 张卡 | 改名 `PLAY_V115_CARD02_All153FacesUseConfiguredValuesAndText`，153 张（含三张新卡）；逐卡的角标、短句、三种尺寸检查不变 | §5 |
 
 ## 新增的测试

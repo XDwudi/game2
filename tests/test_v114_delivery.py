@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -64,7 +65,10 @@ class Version114DeliveryTests(unittest.TestCase):
         self.assertEqual(package.delivery.ART_VERSION, "art1.1.4")
         self.assertEqual(package.delivery.GOLDEN.rsplit("/", 1)[1], "GoldenScoresV114.json")
         self.assertEqual(len(set(package.PLAYER_THEMES)), 6)
-        native = (package.ROOT / "DicePrototype/Assets/Game/Editor/PrototypeBuild.cs").read_text(encoding="utf-8-sig")
+        # V1.1.5 (docs/specs/v115/TEST_CHANGES.md T-023): the live Editor source moved on to p1.1.5; the v114 tools are
+        # checked against the PrototypeBuild.cs that shipped in p1.1.4 (git db5b615b, the parent of the first V1.1.5 commit).
+        native = subprocess.run(["git", "show", "db5b615b:DicePrototype/Assets/Game/Editor/PrototypeBuild.cs"], cwd=package.ROOT,
+                                capture_output=True, check=True).stdout.decode("utf-8-sig")
         for required in ('ReleaseVersion="p1.1.4"', "Builds/v114/Windows", "Builds/v114/macOS", "evidence/v114/unity/",
                          "v114-build-gate-1", "v114-player-build-1", "GoldenScoresV114.json"):
             self.assertIn(required, native)
