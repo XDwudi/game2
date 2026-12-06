@@ -81,7 +81,7 @@ namespace DiceCraft.Tests
                             string[] cards = chapter == 1 ? Array.Empty<string>() : chapter == 4 ? W11Cards7 :
                                 chapter == 8 ? W11Cards7.Concat(new[]{"C01","C02","C03"}).ToArray() : W11Cards3;
                             var scene = W11Scene(cards, new[] {4,4,6,2,4}, "bbbrb", tier == 0 ? 0 : 2, tier != 0,
-                                stageIndex:index, risk:tier == 1, target:tier == 1 ? def.riskTarget : def.normalTarget, score:"0");
+                                stageIndex:index, risk:tier == 1, target:tier == 1 ? app.Config.StageRiskTarget("D1", index) : app.Config.StageNormalTarget("D1", index), score:"0");
                             scene.controllerSlotPurchases = app.Config.maxOrdinaryControllerSlots - app.Config.initialControllerSlots;
                             for (int i = app.Config.maxOrdinaryControllerSlots; i < scene.controllers.Count; i++)
                                 scene.controllers[i].enchantmentId = "slotless";

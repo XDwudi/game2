@@ -41,7 +41,10 @@ namespace DiceCraft
         {
             if(state==null||Session==null||Session.HasPendingSave)return;
             var store=FormalRecords111;
+            int clearedBefore=store.HighestDifficultyCleared;
             store.NoteRun(state,tutorial);
+            // v1.1.5: remember which run opened a tier, so its result page can say so.
+            if(store.HighestDifficultyCleared>clearedBefore){unlockRun115=state.runId;unlockTier115=store.HighestDifficultyCleared+1;}
             if(store.LastWriteIssue!=null)Debug.LogWarning("历史记录没能写入，下次操作时重试："+store.LastWriteIssue);
         }
 
@@ -56,6 +59,9 @@ namespace DiceCraft
         {
             var best=FormalRecords111.HistoricalHighestHandScore;
             string text="历史最高单手 "+(best.IsZero?"暂无记录":CompactScore(best.ToString()));
+            // v1.1.5 (UPDATE_PLAN 5.5): the highest cleared difficulty on the same line.
+            int cleared=FormalRecords111.HighestDifficultyCleared;
+            if(cleared>0)text+=" · 最高通关 "+(Config.difficulties.Length>=cleared?Config.difficulties[cleared-1].displayName:cleared.ToString());
             var label=FitLine13(panel,"MenuRecord111",text,48,y,520,UiKit.ReadableSize114(22,20),LabelOn11(panel,UiKit.Ink),TextAlignmentOptions.Center,true);
             label.raycastTarget=false;
         }

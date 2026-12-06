@@ -592,7 +592,7 @@ namespace DiceCraft
             if(Session!=null&&Session.HasPendingSave){SaveFailure();return;}
             UiKit.Release(main);UiKit.Release(overlay);
             var practiceConfig=JsonUtility.FromJson<GameConfig>(GameConfig.PrepareJsonForUnity(configAsset.text));
-            practiceConfig.stages[0].normalTarget="50";
+            practiceConfig.difficulties[0].normalTargets[0]="50"; // v1.1.5: practice keeps its own first target (its own config copy, D1)
             var memory=new MemorySaveStore();var practice=new GameSession(practiceConfig,memory);
             practice.Execute(new SessionCommand{kind=CommandKind.NewRun,commandId="tutorial-new",seed=41});
             var state=practice.State;state.isDebug=true;state.debugWorkspace=true;

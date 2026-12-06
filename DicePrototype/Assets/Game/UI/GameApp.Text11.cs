@@ -123,7 +123,7 @@ namespace DiceCraft
         private string ShopNextTarget11(int next)
         {
             var view=Session.CycleView().FirstOrDefault(v=>v.stageIndex==next);
-            if(view==null)return Config.stages[next].normalTarget;
+            if(view==null)return Config.StageNormalTarget(ViewState?.difficultyId,next);
             return view.stageKind=="boss"?BossTarget10(view,view.modifierNullified):view.normalTarget;
         }
 

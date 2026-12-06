@@ -702,8 +702,8 @@ namespace DiceCraft.Tests
                 CoreShopStep(session,CommandKind.ConfirmLocks);CoreShopStep(session,CommandKind.Submit);CoreShopStep(session,CommandKind.EndStage);CoreShopStep(session,CommandKind.Continue);
             }
             yield return W14Load(session.State);
-            string scaled=PlayerNumberFormat.Exact(ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(app.Config.stages[2].normalTarget)*app.Config.Modifier(modifier).amount/100));
-            Assert.That(scaled,Is.Not.EqualTo(PlayerNumberFormat.Exact(app.Config.stages[2].normalTarget)));
+            string scaled=PlayerNumberFormat.Exact(ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(app.Config.StageNormalTarget(app.Session.State.difficultyId,2))*app.Config.Modifier(modifier).amount/100));
+            Assert.That(scaled,Is.Not.EqualTo(PlayerNumberFormat.Exact(app.Config.StageNormalTarget(app.Session.State.difficultyId,2))));
             Assert.That(FindActive<TextMeshProUGUI>("ShopTitle").text,Is.EqualTo("商店 · 第 3 关前"));
             Assert.That(FindActive<TextMeshProUGUI>("NextStage14").text.Replace("\n"," "),Is.EqualTo("下一关：第 3 关 · 首领 · 目标 "+scaled));
             Assert.That(HasActive("BossMark14"),Is.True);

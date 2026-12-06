@@ -189,8 +189,8 @@ namespace DiceCraft.Tests
             var shop=session.State;Assert.That(shop.phase,Is.EqualTo("Shop"));Assert.That(shop.stage.stageIndex,Is.EqualTo(1));
             Assert.That(app.Config.stages[2].stageKind,Is.EqualTo("boss"));
             yield return LoadBoundaryFixture(shop);ResumeBoundaryFixture();
-            string scaled=PlayerNumberFormat.Exact(ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(app.Config.stages[2].normalTarget)*app.Config.Modifier(modifier).amount/100));
-            Assert.That(scaled,Is.Not.EqualTo(PlayerNumberFormat.Exact(app.Config.stages[2].normalTarget)));
+            string scaled=PlayerNumberFormat.Exact(ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(app.Config.StageNormalTarget(app.Session.State.difficultyId,2))*app.Config.Modifier(modifier).amount/100));
+            Assert.That(scaled,Is.Not.EqualTo(PlayerNumberFormat.Exact(app.Config.StageNormalTarget(app.Session.State.difficultyId,2))));
             // V1.1 (W14, SHOP_LAYOUT 3): the next stage is in the top bar's middle (v0.73: the left column's NextStageValue).
             Assert.That(InformationText07("NextStage14").Replace("\n"," "),Does.EndWith("目标 "+scaled),"The top bar includes the boss modifier.");
             Click("ViewCycle");

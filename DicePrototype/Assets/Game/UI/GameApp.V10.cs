@@ -208,7 +208,7 @@ namespace DiceCraft
         private void NormalStage16(RectTransform card, CycleStageView v, bool own)
         {
             Color ink = LabelOn11(card, UiKit.Ink);
-            UiKit.Text(card, "GoalLabel", "目标分数", 24, 100, StageContent16, 30, 19.5f, ink);
+            UiKit.Text(card, "GoalLabel", "目标分数" + DifficultyTag115, 24, 100, StageContent16, 30, 19.5f, ink);
             StageTarget16(card, CompactScore(tutorial && own ? "50" : v.normalTarget), 130, 82, 44);
             UiKit.Text(card, "Reward", $"过关奖励 {v.normalReward} 金币", 24, 216, StageContent16, 40, 23, ink);
             float y = 268;
@@ -285,7 +285,7 @@ namespace DiceCraft
             bool goat = own && entry != null && entry.scapegoat, lifted = v.modifierNullified || goat;
             string target = BossTarget10(v, lifted);
             Color ink = LabelOn11(p, UiKit.Ink), muted = LabelOn11(p, UiKit.Muted);
-            float y = StageParagraph16(p, "GoalLabel", target == v.normalTarget ? "目标分数" : "目标分数（已含首领减益）", 100, 19.5f, muted);
+            float y = StageParagraph16(p, "GoalLabel", target == v.normalTarget ? "目标分数" + DifficultyTag115 : "目标分数" + DifficultyTag115 + "（已含首领减益）", 100, 19.5f, muted);
             float goalH = Line11(36);
             StageTarget16(p, CompactScore(target), y, goalH, 36);
             y += goalH + 2;

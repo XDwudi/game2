@@ -133,7 +133,7 @@ namespace DiceCraft.Tests
             int index = (chapter-1)*3+tier;
             var def = app.Config.stages[index];
             var scene = W11Scene(W11Cards3, new[]{4,4,6,2,4}, "bbbrb", 2, true,
-                stageIndex:index, risk:risk, target:risk ? def.riskTarget : def.normalTarget, score:"0");
+                stageIndex:index, risk:risk, target:risk ? app.Config.StageRiskTarget("D1", index) : app.Config.StageNormalTarget("D1", index), score:"0");
             if (tier == 2) scene.modifierId = app.Session.State.cycles[chapter-1].modifierId;
             W11Apply(scene);
             if (tier == 2)

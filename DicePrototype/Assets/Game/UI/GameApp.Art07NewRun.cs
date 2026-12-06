@@ -12,6 +12,8 @@ namespace DiceCraft
         private static readonly Rect NewRunTray114 = new Rect(32,152,640,248);
         private const float NewRunRim114 = 16;
         private const float NewRunPanelX114 = 300;
+        // v1.1.5 (UPDATE_PLAN 5.5): the dialog grew by the difficulty row; it stays centred in the 1080 design height.
+        private const float NewRunPanelH115 = 924, NewRunPanelY115 = (1080 - NewRunPanelH115) / 2;
 
         // S02 owns only a view of freshly copied standard faces. No current result or Session is created.
         private void OpenNewRunPanel07()
@@ -20,17 +22,18 @@ namespace DiceCraft
             ShowMenuTray17(false);
             int generation=++newRunPreviewGeneration07;
             modal=true;diceSheet07=true;UiKit.Clear(overlay);table.Hide();main.gameObject.SetActive(false);
-            var p=UiKit.Rect(overlay,"Dialog",NewRunPanelX114,220,1320,640);
+            var p=UiKit.Rect(overlay,"Dialog",NewRunPanelX114,NewRunPanelY115,1320,NewRunPanelH115);
+            newRunDifficulty115=DefaultNewRunDifficulty115;
             var scrim=new Color(.015f,.03f,.035f,.35f);
             // The paper, aperture and scrim travel together during the 16px entrance.
             // Extra outside extent prevents a moving edge exposing an undimmed screen strip.
             var tray=NewRunTray114;
             WindowScrim114(p, scrim, tray, overscan: 16);
             UiKit.Box(p,"PaperTop",0,0,1320,tray.y,UiKit.Paper,true);
-            UiKit.Box(p,"PaperBottom",0,tray.yMax,1320,640-tray.yMax,UiKit.Paper,true);
+            UiKit.Box(p,"PaperBottom",0,tray.yMax,1320,NewRunPanelH115-tray.yMax,UiKit.Paper,true);
             UiKit.Box(p,"PaperLeft",0,tray.y,tray.x,tray.height,UiKit.Paper,true);
             UiKit.Box(p,"PaperRight",tray.xMax,tray.y,1320-tray.xMax,tray.height,UiKit.Paper,true);
-            UiKit.Outline(p,"PaperFrame",0,0,1320,640,UiKit.Ink,2);
+            UiKit.Outline(p,"PaperFrame",0,0,1320,NewRunPanelH115,UiKit.Ink,2);
             var frame=UiKit.Box(p,"DiceTrayFrame",tray.x,tray.y,tray.width,tray.height,Color.white).GetComponent<UnityEngine.UI.Image>();
             frame.sprite=UiKit.Template("ui_dice_tray");
             frame.type=UnityEngine.UI.Image.Type.Sliced;frame.fillCenter=false;frame.raycastTarget=false;
@@ -66,7 +69,9 @@ namespace DiceCraft
             UiKit.Text(p,"SeedHelp16","用同一种子并做相同选择，可重玩同一局",744,244,544,40,20,LabelOn11(p.Find("PaperRight") as RectTransform,PaperMuted071));
             var details=UiKit.Scroll(p,"NewRunDetails",744,292,544,244,244);
             FillNewRunDetails07(details,"");
-            var start=Primary16(p,"StartNew",ViewState==null?"开始":"放弃当前进度并开始",744,552,544,64,()=>
+            ReceiptRule071(p,"DifficultyRule115",32,598,1256);
+            DrawDifficultyRow115(p,32,608);
+            var start=Primary16(p,"StartNew",ViewState==null?"开始":"放弃当前进度并开始",744,836,544,64,()=>
             {
                 string value=seedField.text;uint parsed;
                 if(!string.IsNullOrWhiteSpace(value)&&!GameRng.TryParseSeed(value,out parsed))
@@ -75,7 +80,9 @@ namespace DiceCraft
                     seedField.ActivateInputField();return;
                 }
                 if(Session?.HasPendingSave==true){SaveFailure();return;}
-                CloseModal();StartNew(value);
+                string difficulty=SelectedNewRunDifficulty115;
+                if(!DifficultyUnlocked115(difficulty))difficulty=GameConfig.DefaultDifficultyId;
+                CloseModal();StartNew(value,difficulty);
             });
             if(ThemeId11=="sancai")
             {
@@ -123,7 +130,7 @@ namespace DiceCraft
             while(modal&&modalIdentity07=="new-run07"&&generation==newRunPreviewGeneration07&&panel!=null&&panel.gameObject.activeInHierarchy)
             {
                 float offset=reduced?0:16*(1-motion.Alpha);
-                panel.anchoredPosition=new Vector2(NewRunPanelX114,-220-offset);reveal.alpha=1-motion.Alpha;
+                panel.anchoredPosition=new Vector2(NewRunPanelX114,-NewRunPanelY115-offset);reveal.alpha=1-motion.Alpha;
                 var matrix=panel.localToWorldMatrix;
                 var first=table.GetFaceOrientation("$static-preview:new-run-0");
                 if(offset!=priorOffset||matrix!=priorMatrix||first==null||!first.gameObject.activeInHierarchy)

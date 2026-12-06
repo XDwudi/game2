@@ -113,7 +113,10 @@ namespace DiceCraft
             */
             if(Session.HasPendingSave) SaveFailure();
         }
-        public void StartNew(string seedText)
+        /// <summary>Starts a new formal run at the first difficulty (the entry point tests and older callers use).</summary>
+        public void StartNew(string seedText)=>StartNew(seedText,GameConfig.DefaultDifficultyId);
+        /// <summary>v1.1.5 (RULES_DELTA 8): starts a new formal run at the chosen difficulty; the dialog only offers open tiers.</summary>
+        public void StartNew(string seedText,string difficultyId)
         {
             if(!StartupReady07)return;
             if(Session!=null&&Session.HasPendingSave){SaveFailure();return;}
@@ -121,7 +124,9 @@ namespace DiceCraft
             if(string.IsNullOrWhiteSpace(seedText)) { var bytes=new byte[4]; using(var rng=System.Security.Cryptography.RandomNumberGenerator.Create())rng.GetBytes(bytes);seed=BitConverter.ToUInt32(bytes,0); }
             else if(!GameRng.TryParseSeed(seedText,out seed)){notice=SeedError16; Refresh();return;}
             UiKit.Release(main);UiKit.Release(overlay);
-            tutorial=false; Session=new GameSession(Config,saves);inMenu=false;notice=""; Send(new SessionCommand{kind=CommandKind.NewRun,seed=seed});
+            if(string.IsNullOrEmpty(difficultyId)||!Config.difficulties.Any(d=>d.id==difficultyId))difficultyId=GameConfig.DefaultDifficultyId;
+            RememberNewRunDifficulty115(difficultyId);
+            tutorial=false; Session=new GameSession(Config,saves);inMenu=false;notice=""; Send(new SessionCommand{kind=CommandKind.NewRun,seed=seed,difficultyId=difficultyId});
         }
         public CommandResult Send(SessionCommand cmd)
         {

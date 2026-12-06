@@ -63,7 +63,7 @@ namespace DiceCraft.Tests
                 var commands=state.processedReceipts.Where(r=>r.actionSequence>seq).Select(r=>r.command.kind).ToArray();
                 CollectionAssert.AreEqual(risk?new[]{CommandKind.ChooseChallenge,CommandKind.StartStage}:new[]{CommandKind.StartStage},commands);
                 Assert.That(state.actionSequence,Is.EqualTo(seq+commands.Length));Assert.That(InteractionLogLines07(log),Is.EqualTo(logged+commands.Length));
-                var def=app.Config.stages[state.stage.stageIndex];Assert.That(state.stage.target,Is.EqualTo(risk?def.riskTarget:def.normalTarget));
+                var def=app.Config.stages[state.stage.stageIndex];Assert.That(state.stage.target,Is.EqualTo(risk?app.Config.StageRiskTarget(state.difficultyId,state.stage.stageIndex):app.Config.StageNormalTarget(state.difficultyId,state.stage.stageIndex)));
                 Assert.That(JsonUtility.ToJson(new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Debug).Load()),Is.EqualTo(StateJson()));
             }
         }

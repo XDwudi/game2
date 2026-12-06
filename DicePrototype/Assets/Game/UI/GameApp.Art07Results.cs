@@ -51,6 +51,8 @@ namespace DiceCraft
             // v1.1 (W09): a decimal multiplier; practice (from the handbook) has its own labels instead of the debug ones.
             string time=runClockKnown07&&runClockId07==ViewState.runId?TimeSpan.FromSeconds(runSeconds07).ToString(@"hh\:mm\:ss"):IsPracticeRun11?"练习不计时":ViewState.debugWorkspace?"调试时长未记录":"未记录";
             string kind=IsPracticeRun11?" · 练习模式 · 不计成绩":ViewState.isDebug?" · 调试对局 · 不计普通成绩":"";
+            // v1.1.5 (UPDATE_PLAN 5.5): the run's difficulty, and the tier this run opened when it was the first clear.
+            if(!IsPracticeRun11&&RunDifficultyName115(ViewState)!="")kind=" · "+RunDifficultyName115(ViewState)+kind+UnlockNotice115(ViewState);
             return new[]{CompactScore(total.ToString()),RunHighestHand111,PlayerNumberFormat.Times(multN,multD),time,"种子 "+ViewState.seed+kind,RunClearRatio111}; // v1.1.1 (W7b): the run's own records (RunState)
         }
         private void DrawRunResult07()

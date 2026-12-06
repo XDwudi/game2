@@ -84,7 +84,7 @@ namespace DiceCraft
         {
             displayPanel=false;debugPanel=false;controllerOrderPanel=false;rebindingAction07=null;
             var p=Art07Modal("暂停",640,220,640,640,"pause16");
-            UiKit.Text(p,"Info","进度已保存\n种子 "+ViewState.seed,24,96,592,124,26,LabelOn11(p,UiKit.Muted));
+            UiKit.Text(p,"Info","进度已保存\n种子 "+ViewState.seed+(RunDifficultyName115(ViewState)==""?"":"\n难度 "+RunDifficultyName115(ViewState)),24,96,592,124,26,LabelOn11(p,UiKit.Muted));
             Primary16(p,"Resume","返回对局",24,244,592,72,CloseModal);
             UiKit.Button(p,"Settings","设置",24,332,592,72,ShowSettings07);
             UiKit.Button(p,"MainMenu",Session?.HasPendingSave==true?"处理保存问题":"保存并返回主菜单",24,420,592,72,()=>{if(Session?.HasPendingSave==true)SaveFailure();else ReturnMenu();});

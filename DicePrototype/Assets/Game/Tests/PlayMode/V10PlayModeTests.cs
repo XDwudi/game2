@@ -22,7 +22,7 @@ namespace DiceCraft.Tests
         private RunState ShopAfterStage10(int index)
         {
             var x = ShopBoundaryFixture(); var def = app.Config.stages[index];
-            x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = def.normalTarget; x.stage.score = def.normalTarget;
+            x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = app.Config.StageNormalTarget(x.difficultyId, index); x.stage.score = x.stage.target;
             x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
             x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
             x.shop.offers.Clear(); return x;
@@ -227,7 +227,7 @@ namespace DiceCraft.Tests
             Assert.That(source,Is.Not.Null,context+": no seed draws this modifier");
             var s=source.State;var def=app.Config.stages[index];
             s.stage.stageIndex=index;s.stage.stageId=def.stageId;s.stage.stageKind=def.stageKind;
-            s.stage.target=def.normalTarget;s.stage.reward=def.normalReward;
+            s.stage.target=app.Config.StageNormalTarget(s.difficultyId,index);s.stage.reward=def.normalReward;
             s.stage.modifierId=def.stageKind=="boss"?s.cycles[index/3].modifierId:"";
             Assert.That(s.stage.modifierId,Is.EqualTo(modifier),context);
             AllRedFours10(s);Equip09(s,cards);s.gold=40;
