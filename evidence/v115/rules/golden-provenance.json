@@ -5,7 +5,7 @@
   "derived_from_production_code": false,
   "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests、Editor，tools/balance_sim/**，artifacts/cache/v115/**，也没有读取 docs/specs/v115/TEST_CHANGES.md 或这些路径的 git 历史。GoldenScoresV114.json 只取输入（以及 8 组货架字符串，只用来复核抄来的抽法），期望值没有读。货架抽法按 RULES_DELTA v111 §9.1、tools/v08_session_vectors.py 与 W3B2_NOTES §5。",
   "input_sha256": {
-    "tools/v115_golden.py": "df0191c12117f8a8ed17a665d3ef9b8f8e960035840c3ccd78d679852b7e538d",
+    "tools/v115_golden.py": "c2119c61638471287a705151681efb71ada48030638080ab74ffc38bc974255f",
     "DicePrototype/Assets/Game/Data/P0Config.json": "1f5487fabd59147a8c1659629c71e2748d9f6b8bc0bf6e3ac7c0ae849f6ccaab",
     "tools/v115_config.py": "eb35dd579071099cc330114d6d5df0bf9c7cf623be76976acca31e4a314f9ae1",
     "DicePrototype/Assets/Game/Data/GoldenScoresV114.json": "bd6fca85ae7dbaeebfec8c8d691ca1127369ece76e856f9d3314ea5ac480f161",
@@ -26,7 +26,7 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV115.json",
-  "golden_sha256": "a7efed7b13c78cc922a0e16cbef5b7049d2090f701d72663cf01c4fdcb940aa5",
+  "golden_sha256": "7aba66f8d8b4f0d5b223af92da4fd1c80d96db5c2f1ca286e7ba8260ce7ad63d",
   "cases": 2582,
   "cases_by_source": {
     "new": 271,
@@ -2644,49 +2644,49 @@
         "HU-26"
       ],
       "scatter:未满级": [
-        "HU-27",
+        "HU-47",
         "HU-49"
       ],
       "scatter:满级": [
-        "HU-28"
-      ],
-      "all_blue:未满级": [
-        "HU-29"
-      ],
-      "all_blue:满级": [
-        "HU-30"
-      ],
-      "all_red:未满级": [
-        "HU-31",
         "HU-48"
       ],
+      "all_blue:未满级": [
+        "HU-27"
+      ],
+      "all_blue:满级": [
+        "HU-28"
+      ],
+      "all_red:未满级": [
+        "HU-29",
+        "HU-46"
+      ],
       "all_red:满级": [
-        "HU-32"
+        "HU-30"
       ],
       "永久骰不够:seven_kind": [
-        "HU-33",
-        "HU-45"
+        "HU-31",
+        "HU-43"
       ],
       "永久骰刚好:seven_kind": [
-        "HU-34"
+        "HU-32"
       ],
       "永久骰不够:eight_kind": [
-        "HU-35"
+        "HU-33"
       ],
       "永久骰刚好:eight_kind": [
-        "HU-36"
+        "HU-34"
       ],
       "永久骰不够:four_pair": [
-        "HU-37"
+        "HU-35"
       ],
       "永久骰刚好:four_pair": [
-        "HU-38"
+        "HU-36"
       ],
       "永久骰不够:six_kind": [
-        "HU-39"
+        "HU-37"
       ],
       "永久骰刚好:six_kind": [
-        "HU-40"
+        "HU-38"
       ]
     },
     "altarGrowth": {

@@ -2443,7 +2443,7 @@ def build_functions(cfg):
                 "straight": "顺子", "scatter": "散点", "all_blue": "全蓝", "all_red": "全红"}
     for hid, below, perm in (("pair", 11, 5), ("two_pair", 11, 5), ("trips", 0, 5), ("full_house", 11, 5), ("three_pair", 11, 6), ("quads", 11, 4),
                              ("two_trips", 11, 6), ("five_kind", 11, 5), ("four_pair", 11, 8), ("six_kind", 11, 6), ("seven_kind", 11, 7),
-                             ("eight_kind", 11, 8), ("straight", 11, 5), ("scatter", 11, 1), ("all_blue", 11, 5), ("all_red", 11, 0)):
+                             ("eight_kind", 11, 8), ("straight", 11, 5), ("all_blue", 11, 5), ("all_red", 11, 0)):
         put("handUpgradeLegal", f"{names_hu[hid]} {below} 级、永久骰 {perm} 颗：可以升级", hu(hid, below, perm), {"legal": True}, f"{hid}:未满级")
         put("handUpgradeLegal", f"{names_hu[hid]} 12 级（满级）、永久骰 8 颗：不能升级", hu(hid, 12, 8), {"legal": False}, f"{hid}:满级")
     for hid, need_, level in (("seven_kind", 7, 0), ("eight_kind", 8, 5), ("four_pair", 8, 3), ("six_kind", 6, 0), ("three_pair", 6, 2), ("two_trips", 6, 2)):
@@ -2454,7 +2454,10 @@ def build_functions(cfg):
     put("handUpgradeLegal", "四条不要求永久骰：3 颗也可以升级（不再比较提交栏格数）", hu("quads", 0, 3), {"legal": True}, "不看提交栏")
     put("handUpgradeLegal", "顺子 4 颗永久骰：§3 合法（§10 只在升级行提示打不出，W4-12）", hu("straight", 0, 4), {"legal": True}, "不看提交栏")
     put("handUpgradeLegal", "全红不看永久骰：0 颗、0 级可以升级", hu("all_red", 0, 0), {"legal": True}, "all_red:未满级")
-    put("handUpgradeLegal", "散点 0 级、永久骰 0 颗：可以升级（v115 §2.3，不再是非法输入）", hu("scatter", 0, 0), {"legal": True}, "scatter:未满级")
+    # p1.1.5 scatter vectors are appended so that HU-01 ... HU-46 keep their GoldenScoresV114.json ids.
+    put("handUpgradeLegal", "散点 11 级、永久骰 1 颗：可以升级（v115 §2.3，不再是非法输入）", hu("scatter", 11, 1), {"legal": True}, "scatter:未满级")
+    put("handUpgradeLegal", "散点 12 级（满级）、永久骰 8 颗：不能升级", hu("scatter", 12, 8), {"legal": False}, "scatter:满级")
+    put("handUpgradeLegal", "散点 0 级、永久骰 0 颗：可以升级（不要求永久骰）", hu("scatter", 0, 0), {"legal": True}, "scatter:未满级")
 
     # altarGrowth (v113 §6.2): base buy price x growthEvent 4 (percent units); enchantment premium ignored; the altar itself 0.
     ag = lambda card, enchant="none": {"soldDefinitionId": card, "enchantmentId": enchant}  # noqa: E731
