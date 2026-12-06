@@ -233,12 +233,13 @@ namespace DiceCraft.Tests
         }
 
         [UnityTest]
-        public IEnumerator PLAY_V114_CARD02_All150FacesUseConfiguredValuesAndText()
+        // v1.1.5 (TEST_CHANGES T-022): 153 cards with C159-C161; the per-card checks are unchanged.
+        public IEnumerator PLAY_V115_CARD02_All153FacesUseConfiguredValuesAndText()
         {
             StartRun("11402");
             var copies = Copies114().ToDictionary(c => c.id);
             Assert.That(copies.Keys, Is.EquivalentTo(app.Config.controllers.Select(c => c.id)));
-            Assert.That(copies.Count, Is.EqualTo(150));
+            Assert.That(copies.Count, Is.EqualTo(153));
             var faceType = typeof(GameApp).GetNestedType("CardFace13", BindingFlags.NonPublic);
             var draw = typeof(GameApp).GetMethod("DrawCard13", BindingFlags.NonPublic | BindingFlags.Instance);
             var view = UiKit.Rect(app.canvas.transform, "FaceContract114", 0, 0, 300, 360);

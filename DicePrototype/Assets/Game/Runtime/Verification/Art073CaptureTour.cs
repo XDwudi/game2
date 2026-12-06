@@ -26,6 +26,8 @@ namespace DiceCraft.Verification
             // v1.1.1 (W7b, RULES_DELTA 12.1): the upgrade of CustomDieUpgrade and the one or two faces of a die upgrade, so
             // that a trace with the new commands (UnlockDie and CustomDieUpgrade are kinds like any other) replays as recorded.
             public string upgradeId=null;public string[] targetFaceIds=null;
+            // v1.1.5: the tier of a NewRun step (absent or empty = the first tier, as the session reads it).
+            public string difficultyId=null;
         }
         [Serializable]private sealed class Report
         {

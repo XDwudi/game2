@@ -24,12 +24,18 @@
 | T-016 | `PresentationTests` 的 FX06、FX03、`EffectiveRedIdentityAndItemOverrideDoNotFabricateContribution` | 79380 与总倍率 2205（颜色是加成行的一项）；单颗蓝 2 配千年老二 = 1；首当其冲在已是红色的骰子上不计入连锁 | 69498、3861/2，加成行不再有颜色事件；= 2、有 5 时 = 25；首当其冲总会再计第一颗，连锁数为 1，但只有真的改了颜色时才有“视为红色”事件 | §2.1、§4.5 C03 |
 | T-017 | `tests/test_v114_full_copy.py::test_active_files_and_each_card_match_the_signed_contract` | `tools/v114_config.py` 的输出等于仓库里的 P0Config.json 与 CardText114.json | 输出的 SHA-256 等于 p1.1.4 发布时的两份文件（git `db5b615b`：配置 `a8808ca5…`、卡面目录 `c84961c7…`）；逐卡的卡面检查照旧。仓库里的两份文件改由新增的 `tests/test_v115_config.py` 绑定到 `tools/v115_config.py` | §9（配置版本 p1.1.5） |
 | T-018 | `tests/test_v21_title_chars.py::test_actual_card_copy_roles_and_unlock_primary_button` | 卡面目录 150 张 | 153 张（加 C159–C161）；字形覆盖的断言不变，要等 CP1 定名后重生成字表（见待办） | §5 |
+| T-019 | `V114GrowthJourneyPlayModeTests.PLAY_V114_CARD03_All16CountersAgreeOnTableShopHoverAndResult` | 16 张成长卡，清单等于 `HasGrowthCounter` 的卡；三种写法（加成、得分、基础分） | 改名 `PLAY_V115_U03_All35CountersAgreeOnTableShopHoverAndResult`：35 张（加 A 组 5 张、C 组 13 张与囤积居奇），清单仍须等于 `HasGrowthCounter`；新增写法：牌型倍率 +N、囤积居奇“基础分 +（每个道具基础分 + 成长值）”、见好就收“每剩1次投掷 +1，另 +N”；对局卡、商店图块、浮窗、整局结果四处的检查不变 | 方案 V115-U03、§6.1 |
+| T-020 | `V114LootTextPlayModeTests.PLAY_V114_N1_L5RankTextAtStageReceiptAndRewardMatchesGeneratedDice` | 配置版本 p1.1.4 | p1.1.5；L5 的文字在 p1.1.5 没有变，其余断言不变 | §9 |
+| T-021 | `V26ReleaseNavigationSmokePlayModeTests.PLAY_V26_ReleaseNavigationSmokeToFirstCommittedMultiplier` | 轨迹前缀与回报的规则版本 p1.1.4 | p1.1.5；同样九条命令，NewRun 不写难度即一档；期望的手牌与得分仍由同一前缀在新会话上重放得出 | §9 |
+| T-022 | `V114CardPlayModeTests.PLAY_V114_CARD02_All150FacesUseConfiguredValuesAndText` | 150 张卡 | 改名 `PLAY_V115_CARD02_All153FacesUseConfiguredValuesAndText`，153 张（含三张新卡）；逐卡的角标、短句、三种尺寸检查不变 | §5 |
 
 ## 新增的测试
 
 | 测试 | 内容 | 对应验收 |
 | --- | --- | --- |
 | `tests/test_v115_config.py`（7 项） | 仓库里的配置与卡面目录等于生成器输出；`TEXT_CHANGES.md` 是最新的；153 张卡的卡面与目录一致、54 行签署表逐字落到配置、表外的卡文字与 p1.1.4 相同；文字检查拒绝超长或缺项的行；相对 p1.1.4 的非文字差异正好是生成器声明的卡、牌型、颜色、商店唯一卡、内容数、关卡目标搬家与难度；五档曲线等于声明值；难度检查对缺档、倒序、缺关、奇数、0、步长 1.03 / 2.83、首领关不是 20 的倍数、两档对调各报对应的错 | V115-R01、V115-D07、V115-T01 |
+| `Tests/PlayMode/V115DifficultyPlayModeTests.cs` 加 `PLAY_V115_D06_…`（A 部分） | 关卡预览“目标分数 · 二档”、暂停菜单“难度 二档”、整局结果（调试局）带档名且不解锁、主菜单记录行“最高通关 一档”，每处断言字形画出、没被截断、在窗口内。B 部分（正式通关后的解锁提示）要用定稿曲线下的通关轨迹，随 W9 回放一起做 | V115-D06 |
+| `Tests/PlayMode/V115ScorePlayModeTests.cs`（2 项） | U01：牌型表只有一行散点且可升级（Lv.0 / 12、×1、说明里没有“不能升级”），颜色页写“牌型倍率 +N（下一级 …）”，商店指定升级里散点是一格、颜色格写“牌型倍率”。U02：五颗红骰 1–5 配首当其冲、步步高升、回音壁，计分明细的牌型一步写“（含 全红 +1.5）”、回音壁与步步高升各一行、加成行下没有颜色，明细重建的总分等于得分 | V115-U01、V115-U02 |
 | `Tests/EditMode/Rules/V115ConfigTests.cs`（3 项，规则宿主 4,577 → 4,580） | C# 配置校验的同一组反例（另加非规范写法 “0120”、说明超过 28 字、名称为空、多一关）；每一档每一关的高压目标 = 1.5 倍；空难度读一档、未知难度报错；步长下限 1.10 是闭区间（恰好 ×1.10 通过、少 20 被拒） | V115-D01、V115-D07 |
 
 ## 实现修正（测试发现的缺陷）

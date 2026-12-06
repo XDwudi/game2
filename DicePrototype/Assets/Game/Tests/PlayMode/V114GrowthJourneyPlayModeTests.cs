@@ -199,9 +199,13 @@ namespace DiceCraft.Tests
         // Use the same legal instance IDs and the same two counters on all three pages.
         // The C56 journey below additionally earns its increment with a submitted hand.
         [UnityTest]
-        public IEnumerator PLAY_V114_CARD03_All16CountersAgreeOnTableShopHoverAndResult()
+        // v1.1.5 (UPDATE_PLAN V115-U03, TEST_CHANGES T-019): 35 counters - the 16 of p1.1.4, the five hand-multiplier growth
+        // cards, the thirteen conditional additive ones (水涨船高 among them) and 囤积居奇 - each in the words of its kind.
+        public IEnumerator PLAY_V115_U03_All35CountersAgreeOnTableShopHoverAndResult()
         {
-            var ids = "C51 C54 C55 C56 C57 C58 C59 C60 C61 C62 C100 C125 C129 C132 C134 C141".Split(' ');
+            var ids = ("C51 C54 C55 C56 C57 C58 C59 C60 C61 C62 C100 C125 C129 C132 C134 C141"
+                + " C11 C81 C83 C84 C85 C08 C14 C18 C28 C40 C75 C77 C102 C144 C148 C153 C156 C161 C135").Split(' ');
+            Assert.That(ids.Length, Is.EqualTo(35));
             Assert.That(ids, Is.EquivalentTo(app.Config.controllers.Where(c => ControllerRules.HasGrowthCounter(c.id)).Select(c => c.id)));
             var start = C56Journey114.CommonStart(app.Config);
             var path = C56Journey114.Branch(app.Config, start, false);
@@ -226,6 +230,9 @@ namespace DiceCraft.Tests
                         p.growthStart + item.state.growth;
                     string amount = ControllerRules.IsGrowthBase(id) ? "基础分 +" + value :
                         ControllerRules.IsGrowthMultiplier(id) ? "得分 " + PlayerNumberFormat.Times(value, 100) :
+                        ControllerRules.IsGrowthHandAdd(id) ? "牌型倍率 +" + PlayerNumberFormat.Ratio(value, 100) :
+                        ControllerRules.IsGrowthPerItemBase(id) ? "基础分 +" + (p.baseAddPerItem + value) :           // per item, as its face
+                        id == "C148" ? "每剩1次投掷 +" + PlayerNumberFormat.Ratio(p.additivePerUnusedRoll100, 100) + "，另 +" + PlayerNumberFormat.Ratio(value, 100) :
                         "加成 +" + PlayerNumberFormat.Ratio(value, 100);
                     expected.Add(item.instanceId,amount);
                 }

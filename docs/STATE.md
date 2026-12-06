@@ -7,7 +7,8 @@
 - 方案 §2.2、§2.3 中没有单独答复的 R1–R4、Q2–Q8 按方案推荐执行，逐条列在任务契约里；新卡与难度的名称、新卡插画、“恰好”条件、老玩家解锁在 CP1 请用户确认。
 - 已完成并提交：[规则细则](specs/v115/RULES_DELTA.md)与[实施读法](specs/v115/W4_OPEN_READINGS.md)；配置生成器 `tools/v115_config.py`（p1.1.5、存档结构 11、五档难度曲线为方案 §5.2 的初值）；规则与会话核心（散点与颜色进牌型倍率、简单顺子叠加、50 张改动卡、3 张新卡、成长与连携事件、按本局难度取目标）；正式记录加最高通关难度；新局面板的难度选择与对局中的难度显示；[卡面文字草稿](specs/v115/CARD_TEXT.md)。
 - 测试：规则宿主 4,580/4,580（含新增的难度校验反例 3 项）、表现宿主 2,856/2,856、会话宿主 642/643（余 1 个 24 关流程用例，等 W6 定稿的一档曲线）。Python 全套只剩两组失败，都等 CP1：另外五套风格缺三张新卡的插画（`test_art_v11_install`），标题字表与断行词表待按定稿文字重生成（`test_v21_*`）；新增 `tests/test_v115_config.py` 把仓库里的配置绑定到生成器。Unity 无头编译与测试发现通过。黄金用例改读 W4 的独立参考文件 `GoldenScoresV115.json`（2,582 份，新增 271 份全部手算核对），C# 与独立参考逐字段一致；对拍发现并改正一处实现问题（水涨船高的成长计划没有按卡列顺序）。Codex 按规则正文手算改写 138 个规则用例，与实现没有分歧。改写逐条登记在 [TEST_CHANGES](specs/v115/TEST_CHANGES.md) 与 [TEST_CHANGES_RULES](specs/v115/TEST_CHANGES_RULES.md)。PlayMode 新增难度选择 3 个用例，1080p 与 720p 均通过；全量 PlayMode 未跑。
-- 进行中：W5 模拟器跟随新规则（子代理，[任务书](specs/v115/briefs/W5_SIMULATOR.md)）；之后 W6 五档校准。W4 已完成，其 9 条读法已裁定（[W4_OPEN_READINGS](specs/v115/W4_OPEN_READINGS.md)）。
+- W5 模拟器已跟随新规则并通过协调者复核（自编译 `verify` 40 万手 0 差异，70 条新规则计数都不为 0；[W5_NOTES](specs/v115/W5_NOTES.md)）。进行中：W6 五档校准，第一轮用初值曲线每档 300 局（`artifacts/cache/v115/w6/r1/`）。W4 已完成，其 9 条读法已裁定（[W4_OPEN_READINGS](specs/v115/W4_OPEN_READINGS.md)）。
+- 界面按方案 §9.1 逐项补漏（加成规则说明、回放的颜色、囤积居奇与见好就收的数值写法），新增 PlayMode：散点与颜色（U01）、计分明细（U02）、难度显示（D06 A 部分），成长卡四处一致扩到 35 张。
 - **待用户：CP1**（[审阅包](specs/v115/CP1_REVIEW.md)）：三张新卡的名称与插画、50 张改动卡的文字表、五档难度的名称与面板、四条规则读法。CP1 通过前不推广另外五套风格、不重烘标题字体。
 - Codex 已按 [W8A 任务书](specs/v115/briefs/W8A_NEWCARD_ART.md)出三张新卡默认风格样张（`ArtSource/AIConcepts/v115-newcards/`，按方案 §13 不入库；CP1 用图在 `docs/specs/v115/cp1/`；各 3 次修订、推荐 r03），协调者已目视初审，待 CP1。生图前修好了 artgen 风格包核对：V1.1.3 删掉的 U07 图改从归档原件读，钉住的散列不变。
 - 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/**`、`tools/v115_*` 归 Claude；`tools/balance_sim/**` 归 W5 子代理。Unity 编辑器写操作只由 Claude 串行执行。

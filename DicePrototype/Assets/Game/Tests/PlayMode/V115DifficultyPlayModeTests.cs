@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using DiceCraft.Core;
+using DiceCraft.Verification;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -75,6 +76,55 @@ namespace DiceCraft.Tests
             Assert.That(app.DefaultNewRunDifficulty115, Is.EqualTo("D2"), "the next dialog preselects the remembered tier");
             WriteDifficultyRecord115(0);
             Assert.That(app.DefaultNewRunDifficulty115, Is.EqualTo("D1"), "a remembered tier that is locked again falls back to the first");
+        }
+
+        /// <summary>The label is drawn on screen: active, not cut off, every glyph visible, inside the window.</summary>
+        private void VisibleText115(TextMeshProUGUI label, string what)
+        {
+            Assert.That(label != null && label.isActiveAndEnabled && !label.canvasRenderer.cull, Is.True, what + " is drawn");
+            label.ForceMeshUpdate();
+            Assert.That(label.isTextTruncated, Is.False, what + " is cut off: " + label.text);
+            var ink = label.textInfo.characterInfo.Take(label.textInfo.characterCount).Where(c => !char.IsWhiteSpace(c.character)).ToArray();
+            Assert.That(ink.Length > 0 && ink.All(c => c.isVisible), Is.True, what + " draws every glyph");
+            Assert.That(Inside115(ScreenRect115(label.rectTransform), new Rect(0, 0, Screen.width, Screen.height)), Is.True, what + " is inside the window");
+        }
+
+        // V115-D06 part A: the run's tier in the stage preview, the pause menu, the run result and the menu record line. A
+        // debug win shows the tier but opens nothing (V115-D02). Part B, the unlock notice after a real formal win, runs on a
+        // winning simulator trace of the final curves (W9 replay and its PlayMode twin), so it is not here.
+        [UnityTest] public IEnumerator PLAY_V115_D06_TheRunsTierShowsInThePreviewThePauseMenuTheResultAndTheMenuRecord()
+        {
+            WriteDifficultyRecord115(1);
+            app.Refresh(); yield return null;
+            string first = app.Config.Difficulty("D1").displayName, second = app.Config.Difficulty("D2").displayName;
+            var record = FindActive<TextMeshProUGUI>("MenuRecord111");
+            Assert.That(record.text, Does.EndWith(" · 最高通关 " + first)); VisibleText115(record, "menu record");
+            Click("NewRun"); yield return null;
+            Click("Difficulty_D2"); yield return null;
+            FindActive<TMP_InputField>("SeedInput").text = "11506";
+            Click("StartNew"); yield return null; yield return null;
+            Assert.That((app.Session.State.difficultyId, app.Session.State.phase), Is.EqualTo(("D2", "StagePreview")));
+            // The preview prints the goal on the stage card and in its paragraph: every copy names the tier.
+            var goals = app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => t.name == "GoalLabel" && t.isActiveAndEnabled).ToArray();
+            Assert.That(goals.Length, Is.Positive);
+            foreach (var goal in goals) { Assert.That(goal.text, Does.StartWith("目标分数 · " + second)); VisibleText115(goal, "stage preview goal"); }
+            Click("Pause"); yield return null;
+            var info = app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false).Single(t => t.name == "Info" && t.text.StartsWith("进度已保存", StringComparison.Ordinal));
+            Assert.That(info.text, Does.EndWith("\n难度 " + second)); VisibleText115(info, "pause menu");
+            Click("CloseDialog"); yield return null;
+            // A debug win of this run: the result names the tier, the record does not move.
+            var scene = InformationScene07(Art07FixtureKind.MaximumTable); scene.stageIndex = 23; scene.target = "1"; scene.remainingSubmissions = 1;
+            ApplyInformationScene07(scene);
+            Assert.That(app.Session.State.difficultyId, Is.EqualTo("D2"), "the debug copy keeps the run's tier");
+            Click("Submit"); app.SkipVisual();
+            if (app.Session.State.phase == "StageSettlement") Click("SettlementContinue");
+            Assert.That(app.Session.State.phase, Is.EqualTo("RunWon"));
+            if (HasActive("SkipResultReveal")) Click("SkipResultReveal");
+            yield return null;
+            var stats = FindActive<TextMeshProUGUI>("EndStats");
+            Assert.That(stats.text, Does.Contain(" · " + second)); Assert.That(stats.text, Does.Not.Contain("已解锁"));
+            VisibleText115(stats, "run result");
+            Assert.That((app.DifficultyUnlocked115("D2"), app.DifficultyUnlocked115("D3")), Is.EqualTo((true, false)), "a debug win opens nothing");
         }
 
         [UnityTest] public IEnumerator PLAY_V115_D05_TheDifficultyRowFitsTheDialogAndEveryTextStaysInItsCard()

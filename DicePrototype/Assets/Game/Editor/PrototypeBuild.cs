@@ -13,8 +13,8 @@ namespace DiceCraft.Editor
     /// <summary>Both menus and batch builds consume the same active profile and verified source gate.</summary>
     public static class PrototypeBuild
     {
-        private const string ReleaseVersion="p1.1.4";
-        private const string EvidenceRoot="evidence/v114/unity/";
+        private const string ReleaseVersion="p1.1.5";
+        private const string EvidenceRoot="evidence/v115/unity/";
         [MenuItem("DiceCraft/Build Active Verified Profile")]
         public static void BuildActiveProfile()
         {

@@ -19,6 +19,8 @@ namespace DiceCraft.Verification
         {
             public string schema="v11-windows-replay-1",status="running",error="",theme,buildGuid,buildIdentity,platform,
                 playerDataPath,traceSha256,terminalPhase,unityVersion,artVersion,rulesVersion;
+            // v1.1.5: the tier the run was started on (picked on the new-run dialog) and the formal record around the run.
+            public string difficultyId="";public int clearedTierBefore=-1,clearedTierAfter=-1;
             public bool isEditor;
             public int screenWidth,screenHeight,stepsSent,traceSteps,logErrors,finalStage;
             public string titleAtlasFormat="";
@@ -174,6 +176,7 @@ namespace DiceCraft.Verification
             yield return RunReleaseNavigation(app,trace,measured);
             measured.terminalPhase=app.ViewState.phase;
             measured.finalStage=app.ViewState.stage.stageIndex+1;
+            measured.clearedTierAfter=app.HighestDifficultyCleared115;
             if(measured.terminalPhase!=trace.terminalPhase)throw new InvalidDataException("Terminal replay phase differs from validated trace.");
             yield return CaptureRelease(app,"final-"+measured.terminalPhase);
         }
@@ -213,12 +216,17 @@ namespace DiceCraft.Verification
             seed.Select();
             seed.text=trace.seed.ToString(CultureInfo.InvariantCulture);
             seed.DeactivateInputField();
+            // v1.1.5 (UPDATE_PLAN 10): the trace's tier is picked on the dialog like a player would; a locked tier has no
+            // button there, so ClickRelease refuses it (the replay tool seeds the isolated record for a higher tier).
+            string tier=string.IsNullOrEmpty(trace.steps[0].difficultyId)?"D1":trace.steps[0].difficultyId;
+            measured.difficultyId=tier;measured.clearedTierBefore=app.HighestDifficultyCleared115;
+            if(app.DefaultNewRunDifficulty115!=tier){ClickRelease(app,"Difficulty_"+tier);yield return Settle(app);}
             yield return CaptureReleaseControl(app,"new-run","StartNew");
             RequireReleaseSnapshot(app,menuState,"new-run before confirmation");
             ClickRelease(app,"StartNew");
             yield return Settle(app);
-            if(app.ViewState?.phase!="StagePreview"||app.ViewState.seed!=trace.seed)
-                throw new InvalidOperationException("New run does not match the recorded seed or opening.");
+            if(app.ViewState?.phase!="StagePreview"||app.ViewState.seed!=trace.seed||app.ViewState.difficultyId!=tier)
+                throw new InvalidOperationException("New run does not match the recorded seed, tier or opening.");
             yield return CaptureRelease(app,"stage-preview");
             for(int i=1;i<trace.steps.Length;i++)
             {
@@ -255,7 +263,7 @@ namespace DiceCraft.Verification
                 string phase=app.ViewState.phase;
                 if(seen.Add(phase+"/"+app.ViewState.stage.stageKind))
                     yield return CaptureRelease(app,phase+"-"+app.ViewState.stage.stageKind);
-                if(trace.configVersion=="p1.1.4"&&phase=="Shop"&&app.ViewState.stage.stageKind=="normal"
+                if((trace.configVersion=="p1.1.4"||trace.configVersion=="p1.1.5")&&phase=="Shop"&&app.ViewState.stage.stageKind=="normal"
                     &&!app.Session.IsLootPending&&seen.Add("study114"))
                 {
                     var beforeShop=ReleaseSnapshot(app);

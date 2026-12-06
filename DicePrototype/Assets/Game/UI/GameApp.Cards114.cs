@@ -71,7 +71,8 @@ namespace DiceCraft
             if (value == null) return null;
             if (value.StartsWith("→", StringComparison.Ordinal)) return value.Substring(1);
             if (value == "右邻失效") return "失效";
-            foreach (var prefix in new[] { "当前 ", "加成 ", "得分 ", "基础分 ", "售价 ", "本关明星点数 " })
+            // v1.1.5: the hand kind ("牌型倍率 +4") and 见好就收 ("每剩1次投掷 +1，另 +0.2") keep only their numbers on a tile too.
+            foreach (var prefix in new[] { "当前 ", "加成 ", "得分 ", "基础分 ", "售价 ", "本关明星点数 ", "牌型倍率 ", "每剩1次投掷 " })
                 if (value.StartsWith(prefix, StringComparison.Ordinal)) return value.Substring(prefix.Length);
             return value;
         }
@@ -94,7 +95,7 @@ namespace DiceCraft
                 return tint;
             }
             if (text.StartsWith("每颗") || text.StartsWith("基础分") || text.StartsWith("末颗")) return UiKit.Blue;
-            if (text.StartsWith("加成")) return UiKit.Violet;
+            if (text.StartsWith("加成") || text.StartsWith("每剩1次投掷")) return UiKit.Violet; // v1.1.5: 见好就收 is an additive card
             if (text.StartsWith("得分") || text.StartsWith("金币") || text.StartsWith("卖价") || text.StartsWith("售价")) return UiKit.Gold;
             if (text.StartsWith("再计")) return UiKit.Teal;
             if (text.StartsWith("牌型倍率") || text == "当前 红") return UiKit.Red;

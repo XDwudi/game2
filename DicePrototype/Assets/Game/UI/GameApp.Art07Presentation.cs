@@ -248,7 +248,7 @@ namespace DiceCraft
                 case "SaleBonusGrown":return "聚宝盆：卡牌卖价 +"+e.AfterValue;
                 case "ControllerSlotAdded":return "卡牌栏位 "+e.BeforeValue+" → "+e.AfterValue;
                 case "glass":name="玻璃";break;
-                case "unused_rolls":name="剩余掷骰";break;case "hand":name="牌型";break;case "red_group":name="红组";break;
+                case "unused_rolls":name="剩余掷骰";break;case "hand":name="牌型"+HandColorNote115();break;case "red_group":name="红组";break;
                 case "enchantment_base":name="附魔";break;
                 // v1.1.1 (W7a): the bonus line and its entries. An entry adds to the bonus total ("加成 +1.5"), the line
                 // multiplies the score ("加成 ×4.75").
@@ -287,6 +287,13 @@ namespace DiceCraft
             if(value=="blue")return name+" "+(e.Operation??"")+"蓝";
             // v1.1 (W09): exact operands read as decimals ("×3.9", "≈×0.33"), never as fractions.
             return name+" "+OperationText07(e.Operation,value);
+        }
+        /// <summary>v1.1.5 (RULES_DELTA 2.1): the colour term is part of the hand multiplier, so the replay's hand step names
+        /// it ("牌型（含 全红 +1.5）×13.5"); the bonus line no longer has a colour entry. Same words as the score details.</summary>
+        private string HandColorNote115()
+        {
+            var b=lastPresentationAfter07?.lastSubmission?.breakdown;
+            return b==null||b.colorHandMult100<=0?"":"（含 "+(string.IsNullOrEmpty(b.colorId)?"全红、全蓝":NameOf(b.colorId))+" +"+Factor(b.colorHandMult100)+"）";
         }
         private void DrawTargets07(PresentationBeat beat)
         {

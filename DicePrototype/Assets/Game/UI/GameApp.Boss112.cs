@@ -261,7 +261,7 @@ namespace DiceCraft
         private bool UnlockTagShown112(string dieId)=>UnlockPhase111&&!IsBusy&&unlockPick111!=dieId&&unlockArmed111&&UnlockQuote111(dieId).available;
 
         // ---------------------------------------------------------------- U11: the colour rows of the shop
-        /// <summary>"1 级 · 加成 +1.25": the level a colour upgrade buys and its bonus there (capped at the colour's maximum).</summary>
+        /// <summary>"1 级 · 牌型倍率 +2": the level a colour upgrade buys and its add there (capped at the colour's maximum).</summary>
         private string ColorUpgradeRow112(string colorId,int level)
         {
             int next=Math.Min(Config.Color(colorId).maxLevel,level+1);
