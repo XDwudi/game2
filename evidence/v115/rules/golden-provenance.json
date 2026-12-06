@@ -1,0 +1,4014 @@
+{
+  "generator": "tools/v115_golden.py",
+  "schema": "v115-golden-1",
+  "configVersion": "p1.1.5",
+  "derived_from_production_code": false,
+  "independence": "期望值只来自规格文本与配置数据；没有读取或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests、Editor，tools/balance_sim/**，artifacts/cache/v115/**，也没有读取 docs/specs/v115/TEST_CHANGES.md 或这些路径的 git 历史。GoldenScoresV114.json 只取输入（以及 8 组货架字符串，只用来复核抄来的抽法），期望值没有读。货架抽法按 RULES_DELTA v111 §9.1、tools/v08_session_vectors.py 与 W3B2_NOTES §5。",
+  "input_sha256": {
+    "tools/v115_golden.py": "df0191c12117f8a8ed17a665d3ef9b8f8e960035840c3ccd78d679852b7e538d",
+    "DicePrototype/Assets/Game/Data/P0Config.json": "1f5487fabd59147a8c1659629c71e2748d9f6b8bc0bf6e3ac7c0ae849f6ccaab",
+    "tools/v115_config.py": "eb35dd579071099cc330114d6d5df0bf9c7cf623be76976acca31e4a314f9ae1",
+    "DicePrototype/Assets/Game/Data/GoldenScoresV114.json": "bd6fca85ae7dbaeebfec8c8d691ca1127369ece76e856f9d3314ea5ac480f161",
+    "tools/v08_session_vectors.py": "94d67716d356520f12e366999cba0019d827920c664a55fa41a9127b410efd26",
+    "docs/specs/v115/RULES_DELTA.md": "ea9c722fea4898950f3dbcbb2dbb34268f75582b2b8affcb1d4a185ae6c5c4d4",
+    "docs/specs/v115/UPDATE_PLAN.md": "9465baca8dfd455e0ecfb6035f257945f30412d28d4e2b73fe07a5d981b92248",
+    "docs/specs/v115/W4_OPEN_READINGS.md": "9e13167d46e13f664f9e32e66bd34def4a3438f1d3be8d5eb34d21efe78e9f0f",
+    "docs/specs/v113/RULES_DELTA.md": "29e993b48cd40593a227cfbb8206ebe66cb2b6ab7549330ed92c2975a2cd6290",
+    "docs/specs/v113/UPDATE_PROPOSAL.md": "c259ca734844a3fba18e48eca59b30828b4bf91c053ae7694b7d11d07e50ba7e",
+    "docs/specs/v112/RULES_DELTA.md": "09231f0601c86f6870a2001f954789a26815d6778334b8bd700dde7f327c6000",
+    "docs/specs/v112/UPDATE_PROPOSAL.md": "ab95ab9c7313664abdb66d607fee3553fa7642ae043a0250a7fc2e2d39fb4f80",
+    "docs/specs/v111/RULES_DELTA.md": "d58947df08b645fd032d1a25c86fa6bac042a302e534e80d4e19acd6d716dac3",
+    "docs/specs/v111/W3B2_NOTES.md": "bfd79f13bd01a64ffdd472933ac4f5b8eea22d4b346b829fc592ef4b9d8e8691",
+    "docs/specs/v11/RULES_DELTA.md": "55b79ae1dd37e8181ec7167e744f6a575d08c514f952bd82db46f72ba9baf4f6",
+    "docs/specs/v10/RULES_SPEC.md": "4c0e386432b120fafda7c1fd3742cf2bd411facd0a2256697d6eda164d76bd07",
+    "docs/specs/v09/RULES_SPEC.md": "a3d6b6219956efc9f4eac3fe2b40af759dad774296bcb90d8b609b928704f217",
+    "docs/specs/v08/RULES_DELTA.md": "e2628fb3b944cb830c590957b4feda62a314e1452aafdef5b7bfd6ffc5cc281e",
+    "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
+  },
+  "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV115.json",
+  "golden_sha256": "a7efed7b13c78cc922a0e16cbef5b7049d2090f701d72663cf01c4fdcb940aa5",
+  "cases": 2582,
+  "cases_by_source": {
+    "new": 271,
+    "GoldenScoresV114.json": 2311
+  },
+  "carried_inputs": {
+    "file": "DicePrototype/Assets/Game/Data/GoldenScoresV114.json",
+    "inputs": 2311,
+    "kept": 2311,
+    "excluded": 0,
+    "kept_by_v114_source": {
+      "GoldenScoresV112.json": 2209,
+      "new": 102
+    },
+    "excluded_by_v114_source": {},
+    "kept_with_formal_notes": 320,
+    "formal_note_kinds": {
+      "合成快照（p0.8.0 格式，没有六面数据）": 160,
+      "B25 每手开始时只抽 1 件": 21,
+      "同时持有两张同名唯一卡 C138": 14,
+      "同时持有两张同名唯一卡 C53": 8,
+      "普通栏位数超出正式范围": 8,
+      "同时持有两张同名唯一卡 C54": 7,
+      "同时持有两张同名唯一卡 C02": 6,
+      "B37": 6,
+      "同时持有两张同名唯一卡 C31": 5,
+      "同时持有两张同名唯一卡 C33": 5,
+      "同时持有两张同名唯一卡 C47": 5,
+      "同时持有两张同名唯一卡 C58": 5,
+      "同时持有两张同名唯一卡 C71": 5,
+      "同时持有两张同名唯一卡 C87": 5,
+      "同时持有两张同名唯一卡 C89": 5,
+      "同时持有两张同名唯一卡 C100": 5,
+      "同时持有两张同名唯一卡 C103": 5,
+      "同时持有两张同名唯一卡 C130": 5,
+      "同时持有两张同名唯一卡 C142": 5,
+      "同时持有两张同名唯一卡 C151": 5,
+      "B29": 4,
+      "同时持有两张同名唯一卡 C09": 4,
+      "同时持有两张同名唯一卡 C42": 4,
+      "同时持有两张同名唯一卡 C101": 4,
+      "同时持有两张同名唯一卡 C125": 3,
+      "提交栏 1 格少于 p1.1.5 本手的格数 5（v113 §2 按“本关 ∪ ": 3,
+      "同时持有两张同名唯一卡 C41": 3,
+      "提交栏 4 格少于 p1.1.5 本手的格数 5（v113 §2 按“本关 ∪ ": 1,
+      "提交次数与 p1.1.5 入关时的本关提交次数 2 不一致": 1,
+      "同时持有两张同名唯一卡 C155": 1,
+      "本手投掷预算 1 少于 p1.1.5 的每手投掷次数 2": 1,
+      "提交栏 3 格少于 p1.1.5 本手的格数 5（v113 §2 按“本关 ∪ ": 1
+    }
+  },
+  "excluded_inputs": [],
+  "new_cases": 271,
+  "hand_checked_cases": 271,
+  "functions": {
+    "windowCandidates": 21,
+    "handDisableCandidates": 9,
+    "stageScoreAfter": 20,
+    "rollToll": 12,
+    "handCapacity": 38,
+    "handUpgradeLegal": 49,
+    "altarGrowth": 20,
+    "specialDiePipRanks": 8,
+    "requiredStraightLength": 6
+  },
+  "shelf": {
+    "vectors": [
+      {
+        "seed": 1,
+        "cycle": 1,
+        "offers": "C39:none,C80:none,C19:none,C30:none"
+      },
+      {
+        "seed": 0,
+        "cycle": 1,
+        "offers": "C135:none,C136:none,C116:none,C19:slotless"
+      },
+      {
+        "seed": 20261030,
+        "cycle": 1,
+        "offers": "C137:none,C130:submit1,C106:roll1,C160:none"
+      },
+      {
+        "seed": 4294967295,
+        "cycle": 1,
+        "offers": "C126:none,C07:none,C121:none,C29:none"
+      },
+      {
+        "seed": 1,
+        "cycle": 3,
+        "offers": "C39:slotless,C10:none,C71:base10,C49:submit1"
+      },
+      {
+        "seed": 0,
+        "cycle": 3,
+        "offers": "C135:none,C84:none,C52:none,C24:none"
+      },
+      {
+        "seed": 20261030,
+        "cycle": 3,
+        "offers": "C137:mult2,C115:roll1,C129:none,C108:mult2"
+      },
+      {
+        "seed": 4294967295,
+        "cycle": 3,
+        "offers": "C126:none,C68:none,C92:base10,C121:none"
+      }
+    ],
+    "procedure_self_check": "去掉 C159–C161 的 p1.1.5 配置逐字复现 GoldenScoresV114.json 的 8 组货架（G-02）"
+  },
+  "unlock_vectors": 13,
+  "cases_by_modifier": {
+    "(none)": 2076,
+    "B02": 1,
+    "B05": 28,
+    "B06": 8,
+    "B09": 1,
+    "B10": 3,
+    "B11": 5,
+    "B12": 2,
+    "B13": 4,
+    "B16": 4,
+    "B17": 6,
+    "B19": 13,
+    "B20": 18,
+    "B21": 13,
+    "B22": 13,
+    "B24": 17,
+    "B25": 189,
+    "B26": 11,
+    "B27": 1,
+    "B28": 11,
+    "B29": 38,
+    "B30": 5,
+    "B31": 2,
+    "B32": 2,
+    "B33": 3,
+    "B34": 2,
+    "B35": 24,
+    "B36": 7,
+    "B37": 11,
+    "B38": 8,
+    "B39": 38,
+    "B40": 18
+  },
+  "v115_card_coverage": {
+    "C11": {
+      "cases": 24,
+      "newCases": 10,
+      "carriedCases": 14,
+      "triggered": 18,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 0,
+      "changesScore": 18,
+      "hit": [
+        "N113"
+      ],
+      "miss": [
+        "N116"
+      ],
+      "edge": [
+        "N113",
+        "N117"
+      ]
+    },
+    "C83": {
+      "cases": 20,
+      "newCases": 3,
+      "carriedCases": 17,
+      "triggered": 12,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 12,
+      "hit": [
+        "N119"
+      ],
+      "miss": [
+        "N120"
+      ],
+      "edge": []
+    },
+    "C81": {
+      "cases": 21,
+      "newCases": 4,
+      "carriedCases": 17,
+      "triggered": 14,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 14,
+      "hit": [
+        "N121"
+      ],
+      "miss": [
+        "N124"
+      ],
+      "edge": [
+        "N122"
+      ]
+    },
+    "C84": {
+      "cases": 38,
+      "newCases": 9,
+      "carriedCases": 29,
+      "triggered": 24,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 22,
+      "hit": [
+        "N103"
+      ],
+      "miss": [
+        "N104"
+      ],
+      "edge": [
+        "N105"
+      ]
+    },
+    "C85": {
+      "cases": 28,
+      "newCases": 6,
+      "carriedCases": 22,
+      "triggered": 17,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 17,
+      "hit": [
+        "N103"
+      ],
+      "miss": [
+        "N104",
+        "N109"
+      ],
+      "edge": [
+        "N104"
+      ]
+    },
+    "C82": {
+      "cases": 22,
+      "newCases": 5,
+      "carriedCases": 17,
+      "triggered": 13,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 1,
+      "changesScore": 13,
+      "hit": [
+        "N125"
+      ],
+      "miss": [
+        "N127"
+      ],
+      "edge": []
+    },
+    "C86": {
+      "cases": 25,
+      "newCases": 6,
+      "carriedCases": 19,
+      "triggered": 20,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 1,
+      "changesScore": 20,
+      "hit": [
+        "N130"
+      ],
+      "miss": [
+        "N133"
+      ],
+      "edge": [
+        "N130"
+      ]
+    },
+    "C149": {
+      "cases": 21,
+      "newCases": 3,
+      "carriedCases": 18,
+      "triggered": 13,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 1,
+      "changesScore": 12,
+      "hit": [
+        "N136"
+      ],
+      "miss": [
+        "N137"
+      ],
+      "edge": [
+        "N136"
+      ]
+    },
+    "C103": {
+      "cases": 32,
+      "newCases": 5,
+      "carriedCases": 27,
+      "triggered": 30,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 2,
+      "changesScore": 30,
+      "hit": [
+        "N139"
+      ],
+      "miss": [
+        "N142"
+      ],
+      "edge": [
+        "N139"
+      ]
+    },
+    "C158": {
+      "cases": 19,
+      "newCases": 5,
+      "carriedCases": 14,
+      "triggered": 17,
+      "mimicTriggered": 1,
+      "triggeredUnderB29": 2,
+      "changesScore": 16,
+      "hit": [
+        "N144"
+      ],
+      "miss": [
+        "N145"
+      ],
+      "edge": []
+    },
+    "C142": {
+      "cases": 38,
+      "newCases": 9,
+      "carriedCases": 29,
+      "triggered": 31,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 2,
+      "changesScore": 31,
+      "hit": [
+        "N147"
+      ],
+      "miss": [
+        "N148"
+      ],
+      "edge": []
+    },
+    "C74": {
+      "cases": 22,
+      "newCases": 3,
+      "carriedCases": 19,
+      "triggered": 15,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 1,
+      "changesScore": 15,
+      "hit": [
+        "N153"
+      ],
+      "miss": [
+        "N154"
+      ],
+      "edge": [
+        "N153"
+      ]
+    },
+    "C08": {
+      "cases": 18,
+      "newCases": 3,
+      "carriedCases": 15,
+      "triggered": 12,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 12,
+      "hit": [
+        "N156"
+      ],
+      "miss": [
+        "N157"
+      ],
+      "edge": [
+        "N156"
+      ]
+    },
+    "C14": {
+      "cases": 19,
+      "newCases": 2,
+      "carriedCases": 17,
+      "triggered": 11,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 11,
+      "hit": [
+        "N158"
+      ],
+      "miss": [
+        "N159"
+      ],
+      "edge": []
+    },
+    "C144": {
+      "cases": 23,
+      "newCases": 2,
+      "carriedCases": 21,
+      "triggered": 14,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 13,
+      "hit": [
+        "N160"
+      ],
+      "miss": [
+        "N161"
+      ],
+      "edge": []
+    },
+    "C40": {
+      "cases": 15,
+      "newCases": 2,
+      "carriedCases": 13,
+      "triggered": 10,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 10,
+      "hit": [
+        "N162"
+      ],
+      "miss": [
+        "N163"
+      ],
+      "edge": [
+        "N162"
+      ]
+    },
+    "C28": {
+      "cases": 19,
+      "newCases": 3,
+      "carriedCases": 16,
+      "triggered": 13,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 13,
+      "hit": [
+        "N164"
+      ],
+      "miss": [
+        "N165"
+      ],
+      "edge": [
+        "N164"
+      ]
+    },
+    "C153": {
+      "cases": 23,
+      "newCases": 2,
+      "carriedCases": 21,
+      "triggered": 15,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 0,
+      "changesScore": 15,
+      "hit": [
+        "N167"
+      ],
+      "miss": [
+        "N168"
+      ],
+      "edge": []
+    },
+    "C102": {
+      "cases": 22,
+      "newCases": 2,
+      "carriedCases": 20,
+      "triggered": 16,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 16,
+      "hit": [
+        "N169"
+      ],
+      "miss": [
+        "N170"
+      ],
+      "edge": [
+        "N169"
+      ]
+    },
+    "C156": {
+      "cases": 16,
+      "newCases": 3,
+      "carriedCases": 13,
+      "triggered": 9,
+      "mimicTriggered": 1,
+      "triggeredUnderB29": 0,
+      "changesScore": 9,
+      "hit": [
+        "N171"
+      ],
+      "miss": [
+        "N173"
+      ],
+      "edge": [
+        "N172"
+      ]
+    },
+    "C75": {
+      "cases": 26,
+      "newCases": 2,
+      "carriedCases": 24,
+      "triggered": 14,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 14,
+      "hit": [
+        "N174"
+      ],
+      "miss": [
+        "N175"
+      ],
+      "edge": [
+        "N174"
+      ]
+    },
+    "C77": {
+      "cases": 25,
+      "newCases": 2,
+      "carriedCases": 23,
+      "triggered": 15,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 15,
+      "hit": [
+        "N176"
+      ],
+      "miss": [
+        "N177"
+      ],
+      "edge": [
+        "N176"
+      ]
+    },
+    "C18": {
+      "cases": 21,
+      "newCases": 9,
+      "carriedCases": 12,
+      "triggered": 16,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 16,
+      "hit": [
+        "N037"
+      ],
+      "miss": [
+        "N042"
+      ],
+      "edge": [
+        "N043"
+      ]
+    },
+    "C148": {
+      "cases": 20,
+      "newCases": 5,
+      "carriedCases": 15,
+      "triggered": 15,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 0,
+      "changesScore": 15,
+      "hit": [
+        "N178"
+      ],
+      "miss": [
+        "N180"
+      ],
+      "edge": [
+        "N179"
+      ]
+    },
+    "C150": {
+      "cases": 21,
+      "newCases": 3,
+      "carriedCases": 18,
+      "triggered": 15,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 15,
+      "hit": [
+        "N193"
+      ],
+      "miss": [
+        "N195"
+      ],
+      "edge": [
+        "N193"
+      ]
+    },
+    "C139": {
+      "cases": 27,
+      "newCases": 3,
+      "carriedCases": 24,
+      "triggered": 21,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 21,
+      "hit": [
+        "N196"
+      ],
+      "miss": [
+        "N198"
+      ],
+      "edge": [
+        "N196"
+      ]
+    },
+    "C152": {
+      "cases": 20,
+      "newCases": 2,
+      "carriedCases": 18,
+      "triggered": 15,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 1,
+      "changesScore": 14,
+      "hit": [
+        "N199"
+      ],
+      "miss": [
+        "N200"
+      ],
+      "edge": [
+        "N199"
+      ]
+    },
+    "C104": {
+      "cases": 22,
+      "newCases": 2,
+      "carriedCases": 20,
+      "triggered": 13,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 13,
+      "hit": [
+        "N201"
+      ],
+      "miss": [
+        "N202"
+      ],
+      "edge": [
+        "N201"
+      ]
+    },
+    "C105": {
+      "cases": 23,
+      "newCases": 2,
+      "carriedCases": 21,
+      "triggered": 14,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 14,
+      "hit": [
+        "N203"
+      ],
+      "miss": [
+        "N204"
+      ],
+      "edge": []
+    },
+    "C06": {
+      "cases": 20,
+      "newCases": 4,
+      "carriedCases": 16,
+      "triggered": 18,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 18,
+      "hit": [
+        "N205"
+      ],
+      "miss": [
+        "N207"
+      ],
+      "edge": []
+    },
+    "C147": {
+      "cases": 25,
+      "newCases": 7,
+      "carriedCases": 18,
+      "triggered": 20,
+      "mimicTriggered": 5,
+      "triggeredUnderB29": 0,
+      "changesScore": 20,
+      "hit": [
+        "N088"
+      ],
+      "miss": [
+        "N087"
+      ],
+      "edge": [
+        "N089"
+      ]
+    },
+    "C137": {
+      "cases": 29,
+      "newCases": 3,
+      "carriedCases": 26,
+      "triggered": 22,
+      "mimicTriggered": 5,
+      "triggeredUnderB29": 0,
+      "changesScore": 22,
+      "hit": [
+        "N209"
+      ],
+      "miss": [
+        "N210"
+      ],
+      "edge": []
+    },
+    "C106": {
+      "cases": 21,
+      "newCases": 2,
+      "carriedCases": 19,
+      "triggered": 15,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 15,
+      "hit": [
+        "N212"
+      ],
+      "miss": [
+        "N213"
+      ],
+      "edge": [
+        "N212"
+      ]
+    },
+    "C135": {
+      "cases": 24,
+      "newCases": 5,
+      "carriedCases": 19,
+      "triggered": 18,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 18,
+      "hit": [
+        "N214"
+      ],
+      "miss": [
+        "N217"
+      ],
+      "edge": [
+        "N216"
+      ]
+    },
+    "C34": {
+      "cases": 8,
+      "newCases": 7,
+      "carriedCases": 1,
+      "triggered": 6,
+      "mimicTriggered": 1,
+      "triggeredUnderB29": 0,
+      "changesScore": 6,
+      "hit": [
+        "N219"
+      ],
+      "miss": [
+        "N221"
+      ],
+      "edge": [
+        "N220"
+      ]
+    },
+    "C35": {
+      "cases": 7,
+      "newCases": 6,
+      "carriedCases": 1,
+      "triggered": 5,
+      "mimicTriggered": 1,
+      "triggeredUnderB29": 0,
+      "changesScore": 5,
+      "hit": [
+        "N222"
+      ],
+      "miss": [
+        "N224"
+      ],
+      "edge": [
+        "N223"
+      ]
+    },
+    "C92": {
+      "cases": 20,
+      "newCases": 2,
+      "carriedCases": 18,
+      "triggered": 14,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 14,
+      "hit": [
+        "N233"
+      ],
+      "miss": [
+        "N234"
+      ],
+      "edge": []
+    },
+    "C80": {
+      "cases": 22,
+      "newCases": 3,
+      "carriedCases": 19,
+      "triggered": 15,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 15,
+      "hit": [
+        "N235"
+      ],
+      "miss": [
+        "N236"
+      ],
+      "edge": []
+    },
+    "C109": {
+      "cases": 22,
+      "newCases": 5,
+      "carriedCases": 17,
+      "triggered": 20,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 20,
+      "hit": [
+        "N238"
+      ],
+      "miss": [
+        "N242"
+      ],
+      "edge": [
+        "N238"
+      ]
+    },
+    "C20": {
+      "cases": 22,
+      "newCases": 3,
+      "carriedCases": 19,
+      "triggered": 20,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 19,
+      "hit": [
+        "N243"
+      ],
+      "miss": [
+        "N244"
+      ],
+      "edge": [
+        "N243"
+      ]
+    },
+    "C66": {
+      "cases": 23,
+      "newCases": 2,
+      "carriedCases": 21,
+      "triggered": 19,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 19,
+      "hit": [
+        "N246"
+      ],
+      "miss": [
+        "N247"
+      ],
+      "edge": [
+        "N246"
+      ]
+    },
+    "C67": {
+      "cases": 19,
+      "newCases": 2,
+      "carriedCases": 17,
+      "triggered": 17,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 17,
+      "hit": [
+        "N248"
+      ],
+      "miss": [
+        "N249"
+      ],
+      "edge": [
+        "N248"
+      ]
+    },
+    "C65": {
+      "cases": 45,
+      "newCases": 6,
+      "carriedCases": 39,
+      "triggered": 39,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 1,
+      "changesScore": 37,
+      "hit": [
+        "N250"
+      ],
+      "miss": [
+        "N251"
+      ],
+      "edge": []
+    },
+    "C68": {
+      "cases": 30,
+      "newCases": 5,
+      "carriedCases": 25,
+      "triggered": 25,
+      "mimicTriggered": 5,
+      "triggeredUnderB29": 0,
+      "changesScore": 25,
+      "hit": [
+        "N252"
+      ],
+      "miss": [
+        "N253"
+      ],
+      "edge": [
+        "N255"
+      ]
+    },
+    "C03": {
+      "cases": 22,
+      "newCases": 3,
+      "carriedCases": 19,
+      "triggered": 19,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 19,
+      "hit": [
+        "N257"
+      ],
+      "miss": [
+        "N259"
+      ],
+      "edge": []
+    },
+    "C29": {
+      "cases": 48,
+      "newCases": 28,
+      "carriedCases": 20,
+      "triggered": 42,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 0,
+      "changesScore": 35,
+      "hit": [
+        "N053"
+      ],
+      "miss": [
+        "N052"
+      ],
+      "edge": [
+        "N067"
+      ]
+    },
+    "C24": {
+      "cases": 25,
+      "newCases": 3,
+      "carriedCases": 22,
+      "triggered": 19,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 0,
+      "changesScore": 19,
+      "hit": [
+        "N260"
+      ],
+      "miss": [
+        "N261"
+      ],
+      "edge": []
+    },
+    "C36": {
+      "cases": 22,
+      "newCases": 3,
+      "carriedCases": 19,
+      "triggered": 20,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 0,
+      "changesScore": 0,
+      "hit": [
+        "N262"
+      ],
+      "miss": [
+        "N264"
+      ],
+      "edge": [
+        "N263"
+      ]
+    },
+    "C37": {
+      "cases": 16,
+      "newCases": 3,
+      "carriedCases": 13,
+      "triggered": 14,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 0,
+      "hit": [
+        "N265"
+      ],
+      "miss": [
+        "N267"
+      ],
+      "edge": [
+        "N266"
+      ]
+    },
+    "C60": {
+      "cases": 15,
+      "newCases": 2,
+      "carriedCases": 13,
+      "triggered": 13,
+      "mimicTriggered": 3,
+      "triggeredUnderB29": 0,
+      "changesScore": 13,
+      "hit": [
+        "N268"
+      ],
+      "miss": [
+        "N269"
+      ],
+      "edge": []
+    },
+    "C159": {
+      "cases": 17,
+      "newCases": 17,
+      "carriedCases": 0,
+      "triggered": 15,
+      "mimicTriggered": 1,
+      "triggeredUnderB29": 1,
+      "changesScore": 15,
+      "hit": [
+        "N071"
+      ],
+      "miss": [
+        "N078"
+      ],
+      "edge": [
+        "N071"
+      ]
+    },
+    "C160": {
+      "cases": 9,
+      "newCases": 9,
+      "carriedCases": 0,
+      "triggered": 8,
+      "mimicTriggered": 1,
+      "triggeredUnderB29": 0,
+      "changesScore": 6,
+      "hit": [
+        "N095"
+      ],
+      "miss": [
+        "N102"
+      ],
+      "edge": [
+        "N094"
+      ]
+    },
+    "C161": {
+      "cases": 10,
+      "newCases": 10,
+      "carriedCases": 0,
+      "triggered": 9,
+      "mimicTriggered": 1,
+      "triggeredUnderB29": 0,
+      "changesScore": 9,
+      "hit": [
+        "N183"
+      ],
+      "miss": [
+        "N185"
+      ],
+      "edge": [
+        "N184"
+      ]
+    }
+  },
+  "v115_spec_tags": {
+    "散点:0级": [
+      "N001"
+    ],
+    "散点:1级": [
+      "N002"
+    ],
+    "散点:2级": [
+      "N003"
+    ],
+    "散点:3级": [
+      "N004"
+    ],
+    "散点:4级": [
+      "N005"
+    ],
+    "散点:5级": [
+      "N006"
+    ],
+    "散点:6级": [
+      "N007"
+    ],
+    "散点:7级": [
+      "N008"
+    ],
+    "散点:8级": [
+      "N009"
+    ],
+    "散点:9级": [
+      "N010"
+    ],
+    "散点:10级": [
+      "N011"
+    ],
+    "散点:11级": [
+      "N012"
+    ],
+    "散点:12级": [
+      "N013"
+    ],
+    "散点:非主牌型": [
+      "N014"
+    ],
+    "散点:带颜色": [
+      "N015"
+    ],
+    "§2.4C43散点": [
+      "N019"
+    ],
+    "§2.4C43散点满级": [
+      "N020"
+    ],
+    "颜色:全蓝H": [
+      "N024"
+    ],
+    "颜色:全红H": [
+      "N026"
+    ],
+    "颜色:全蓝等级": [
+      "N025"
+    ],
+    "颜色:全红等级": [
+      "N027"
+    ],
+    "颜色:褪红取消": [
+      "N028"
+    ],
+    "颜色:色盲取消蓝": [
+      "N030"
+    ],
+    "颜色:色盲取消红": [
+      "N031"
+    ],
+    "颜色:褪红不管蓝": [
+      "N029"
+    ],
+    "颜色:红色浪潮": [
+      "N032"
+    ],
+    "颜色:蓝色浪潮": [
+      "N033"
+    ],
+    "颜色:C18两项": [
+      "N037"
+    ],
+    "颜色:C18等级": [
+      "N038"
+    ],
+    "颜色:C18褪红": [
+      "N039"
+    ],
+    "颜色:C18色盲": [
+      "N040"
+    ],
+    "颜色:C18只算一次": [
+      "N041"
+    ],
+    "简单顺子:k=0,L=2": [
+      "N046"
+    ],
+    "简单顺子:k=0,L=3": [
+      "N047"
+    ],
+    "简单顺子:k=0,L=4": [
+      "N048"
+    ],
+    "简单顺子:k=0,L=5": [
+      "N049"
+    ],
+    "简单顺子:k=0,L=6": [
+      "N050"
+    ],
+    "简单顺子:k=1,L=2": [
+      "N051"
+    ],
+    "简单顺子:k=1,L=3": [
+      "N052"
+    ],
+    "简单顺子:k=1,L=4": [
+      "N053"
+    ],
+    "简单顺子:k=1,L=5": [
+      "N054"
+    ],
+    "简单顺子:k=1,L=6": [
+      "N055"
+    ],
+    "简单顺子:k=2,L=2": [
+      "N056"
+    ],
+    "简单顺子:k=2,L=3": [
+      "N057"
+    ],
+    "简单顺子:k=2,L=4": [
+      "N058"
+    ],
+    "简单顺子:k=2,L=5": [
+      "N059"
+    ],
+    "简单顺子:k=2,L=6": [
+      "N060"
+    ],
+    "简单顺子:k=3,L=2": [
+      "N061"
+    ],
+    "简单顺子:k=3,L=3": [
+      "N062"
+    ],
+    "简单顺子:k=3,L=4": [
+      "N063"
+    ],
+    "简单顺子:k=3,L=5": [
+      "N064"
+    ],
+    "简单顺子:k=3,L=6": [
+      "N065"
+    ],
+    "简单顺子:模仿": [
+      "N066"
+    ],
+    "步步高升:一条龙": [
+      "N084"
+    ],
+    "步步高升:回旋镖": [
+      "N085"
+    ],
+    "步步高升:一条龙回旋镖": [
+      "N086"
+    ],
+    "观众席:留池0": [
+      "N087"
+    ],
+    "观众席:留池2": [
+      "N088"
+    ],
+    "观众席:留池3": [
+      "N089"
+    ],
+    "观众席:留池7": [
+      "N090"
+    ],
+    "观众席:模仿": [
+      "N091"
+    ],
+    "观众席:模仿上限": [
+      "N092"
+    ],
+    "观众席:首颗被封": [
+      "N093"
+    ],
+    "回音壁:E=0": [
+      "N094"
+    ],
+    "回音壁:封印": [
+      "N096"
+    ],
+    "回音壁:釜底抽薪": [
+      "N097"
+    ],
+    "回音壁:多来源": [
+      "N098"
+    ],
+    "回音壁:表里如一不算": [
+      "N101"
+    ],
+    "恰好:葫芦": [
+      "N103"
+    ],
+    "恰好:四条": [
+      "N104"
+    ],
+    "恰好:四条带对": [
+      "N105"
+    ],
+    "成长:用成长前的值": [
+      "N044",
+      "N110",
+      "N113",
+      "N156"
+    ],
+    "成长计划:A组": [
+      "N103",
+      "N113",
+      "N183"
+    ],
+    "成长计划:C组": [
+      "N037",
+      "N156",
+      "N183"
+    ],
+    "成长计划:模仿不成长": [
+      "N045",
+      "N115"
+    ],
+    "成长计划:C161": [
+      "N183"
+    ],
+    "成长计划:C161不数减半与同名": [
+      "N186"
+    ],
+    "成长计划:C161数C54": [
+      "N187"
+    ],
+    "成长计划:C161不数模仿": [
+      "N188"
+    ],
+    "成长计划:C161数旧成长卡": [
+      "N191"
+    ],
+    "成长计划:失效不成长": [
+      "N192"
+    ],
+    "§5例:无简单顺子5连": [
+      "N071"
+    ],
+    "§5例:无简单顺子6连": [
+      "N072"
+    ],
+    "§5例:一张4连": [
+      "N073"
+    ],
+    "§5例:一张5连": [
+      "N074"
+    ],
+    "§5例:一张6连": [
+      "N075"
+    ],
+    "§5例:两张3连": [
+      "N076"
+    ],
+    "§5例:两张6连": [
+      "N077"
+    ],
+    "§4.3C148例": [
+      "N178",
+      "N179"
+    ],
+    "R-01": [
+      "N066",
+      "N067",
+      "N068",
+      "N069",
+      "N070"
+    ],
+    "R-02": [
+      "N079",
+      "N080"
+    ],
+    "R-03": [
+      "N150",
+      "N151",
+      "N152"
+    ],
+    "R-04": [
+      "N096",
+      "N097",
+      "N100"
+    ],
+    "R-05": [
+      "N090",
+      "N091"
+    ],
+    "R-06": [
+      "N252",
+      "N253",
+      "N254",
+      "N255"
+    ],
+    "R-07": [
+      "N103",
+      "N104"
+    ],
+    "R-08": [
+      "N231",
+      "N232"
+    ],
+    "R-09": [
+      "N235"
+    ],
+    "R-10": [
+      "N037",
+      "N042"
+    ],
+    "R-11": [
+      "N153",
+      "N154"
+    ],
+    "R-12": [
+      "N178",
+      "N179"
+    ],
+    "R-13": [
+      "N214",
+      "N215"
+    ],
+    "减益:NoRed": [
+      "N028",
+      "N039"
+    ],
+    "减益:NoBlue": [
+      "N030",
+      "N040"
+    ],
+    "减益:HandHalf": [
+      "N018",
+      "N034",
+      "N271"
+    ],
+    "减益:NoRepeatHand": [
+      "N070",
+      "N270"
+    ],
+    "减益:ZeroLevels": [
+      "N016",
+      "N036"
+    ],
+    "减益:LevelsDown": [
+      "N017",
+      "N035"
+    ],
+    "减益:SmallHandsOnly": [
+      "N118",
+      "N128",
+      "N134"
+    ],
+    "减益:BaseAddHalf": [
+      "N097",
+      "N208",
+      "N215",
+      "N232",
+      "N237",
+      "N245"
+    ],
+    "减益:MultiplierHalf": [
+      "N083",
+      "N129",
+      "N135",
+      "N138",
+      "N143",
+      "N146",
+      "N149",
+      "N155"
+    ],
+    "减益:GrowthHalf": [
+      "N114",
+      "N182",
+      "N218"
+    ],
+    "减益:封印": [
+      "N068",
+      "N093",
+      "N096"
+    ]
+  },
+  "v115_debuff_tags": {
+    "NoRed": [
+      "N028",
+      "N039"
+    ],
+    "NoBlue": [
+      "N030",
+      "N040"
+    ],
+    "HandHalf": [
+      "N018",
+      "N034",
+      "N271"
+    ],
+    "NoRepeatHand": [
+      "N070",
+      "N270"
+    ],
+    "ZeroLevels": [
+      "N016",
+      "N036"
+    ],
+    "LevelsDown": [
+      "N017",
+      "N035"
+    ],
+    "SmallHandsOnly": [
+      "N118",
+      "N128",
+      "N134"
+    ],
+    "BaseAddHalf": [
+      "N097",
+      "N208",
+      "N215",
+      "N232",
+      "N237",
+      "N245"
+    ],
+    "MultiplierHalf": [
+      "N083",
+      "N129",
+      "N135",
+      "N138",
+      "N143",
+      "N146",
+      "N149",
+      "N155"
+    ],
+    "GrowthHalf": [
+      "N114",
+      "N182",
+      "N218"
+    ],
+    "封印": [
+      "N068",
+      "N093",
+      "N096"
+    ]
+  },
+  "carried_family_mismatches": [
+    {
+      "id": "V112-V111-M-C06-miss",
+      "cardId": "C06",
+      "family": "miss",
+      "realTriggered": 1,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C20-miss",
+      "cardId": "C20",
+      "family": "miss",
+      "realTriggered": 1,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C36-miss",
+      "cardId": "C36",
+      "family": "miss",
+      "realTriggered": 1,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C37-miss",
+      "cardId": "C37",
+      "family": "miss",
+      "realTriggered": 1,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C65-miss",
+      "cardId": "C65",
+      "family": "miss",
+      "realTriggered": 1,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C67-miss",
+      "cardId": "C67",
+      "family": "miss",
+      "realTriggered": 1,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C68-miss",
+      "cardId": "C68",
+      "family": "miss",
+      "realTriggered": 1,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C69-hit",
+      "cardId": "C69",
+      "family": "hit",
+      "realTriggered": 0,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C69-two_hit",
+      "cardId": "C69",
+      "family": "two_hit",
+      "realTriggered": 0,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C69-mimic_hit",
+      "cardId": "C69",
+      "family": "mimic_hit",
+      "realTriggered": 0,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C103-miss",
+      "cardId": "C103",
+      "family": "miss",
+      "realTriggered": 1,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    },
+    {
+      "id": "V112-V111-M-C109-miss",
+      "cardId": "C109",
+      "family": "miss",
+      "realTriggered": 1,
+      "mimicTriggered": false,
+      "reason": "p1.1.5 规则下该卡的触发情况与 family 标签不符（输入保留，按 p1.1.5 计分）"
+    }
+  ],
+  "v113_effect_coverage": {
+    "C157": {
+      "cases": 12,
+      "triggered": 11,
+      "mimicTriggered": 1,
+      "triggeredUnderB29": 1,
+      "changesScore": 11
+    },
+    "C158": {
+      "cases": 19,
+      "triggered": 17,
+      "mimicTriggered": 1,
+      "triggeredUnderB29": 2,
+      "changesScore": 16
+    },
+    "C151": {
+      "cases": 31,
+      "triggered": 26,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 1,
+      "changesScore": 25
+    },
+    "C47": {
+      "cases": 25,
+      "triggered": 22,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 1,
+      "changesScore": 22
+    },
+    "C142": {
+      "cases": 38,
+      "triggered": 31,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 2,
+      "changesScore": 31
+    },
+    "C64": {
+      "cases": 75,
+      "triggered": 69,
+      "mimicTriggered": 5,
+      "triggeredUnderB29": 5,
+      "changesScore": 62
+    },
+    "C65": {
+      "cases": 45,
+      "triggered": 39,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 1,
+      "changesScore": 37
+    },
+    "C69": {
+      "cases": 47,
+      "triggered": 20,
+      "mimicTriggered": 2,
+      "triggeredUnderB29": 1,
+      "changesScore": 20
+    },
+    "C103": {
+      "cases": 32,
+      "triggered": 30,
+      "mimicTriggered": 4,
+      "triggeredUnderB29": 2,
+      "changesScore": 30
+    }
+  },
+  "v113_interactions": {
+    "C157": {
+      "effect": [
+        "Z001"
+      ],
+      "none": [
+        "Z008"
+      ],
+      "mimic": [
+        "Z009"
+      ],
+      "mortal": [
+        "Z010"
+      ],
+      "stack": [
+        "Z011"
+      ]
+    },
+    "C158": {
+      "effect": [
+        "N144",
+        "Z013"
+      ],
+      "none": [
+        "Z019"
+      ],
+      "mimic": [
+        "Z017"
+      ],
+      "mortal": [
+        "N146",
+        "Z018"
+      ],
+      "stack": [
+        "Z023"
+      ]
+    },
+    "C151": {
+      "effect": [
+        "Z037"
+      ],
+      "none": [
+        "Z038"
+      ],
+      "mimic": [
+        "Z039"
+      ],
+      "mortal": [
+        "Z040"
+      ],
+      "stack": [
+        "Z042"
+      ]
+    },
+    "C47": {
+      "effect": [
+        "Z044"
+      ],
+      "none": [
+        "Z046"
+      ],
+      "mimic": [
+        "Z047"
+      ],
+      "mortal": [
+        "Z048"
+      ],
+      "stack": [
+        "Z050"
+      ]
+    },
+    "C142": {
+      "effect": [
+        "N147",
+        "Z025"
+      ],
+      "none": [
+        "N148",
+        "Z029"
+      ],
+      "mimic": [
+        "Z030"
+      ],
+      "mortal": [
+        "N149",
+        "Z031"
+      ],
+      "stack": [
+        "Z034"
+      ]
+    },
+    "C64": {
+      "effect": [
+        "Z051"
+      ],
+      "none": [
+        "Z052"
+      ],
+      "mimic": [
+        "Z053"
+      ],
+      "mortal": [
+        "Z054"
+      ],
+      "stack": []
+    },
+    "C65": {
+      "effect": [
+        "Z055"
+      ],
+      "none": [
+        "Z058"
+      ],
+      "mimic": [
+        "Z059"
+      ],
+      "mortal": [
+        "Z060"
+      ],
+      "stack": []
+    },
+    "C69": {
+      "effect": [
+        "Z062"
+      ],
+      "none": [
+        "Z061"
+      ],
+      "mimic": [
+        "Z066"
+      ],
+      "mortal": [
+        "Z067"
+      ],
+      "stack": []
+    },
+    "C103": {
+      "effect": [
+        "Z069"
+      ],
+      "none": [
+        "N142",
+        "Z071"
+      ],
+      "mimic": [
+        "Z073"
+      ],
+      "mortal": [
+        "N143",
+        "Z074"
+      ],
+      "stack": []
+    }
+  },
+  "spec11_scoring_tags_carried": {
+    "宁缺毋滥:5颗": [
+      "Z001"
+    ],
+    "宁缺毋滥:4颗": [
+      "Z002"
+    ],
+    "宁缺毋滥:3颗": [
+      "Z003"
+    ],
+    "宁缺毋滥:2颗": [
+      "Z004"
+    ],
+    "宁缺毋滥:1颗": [
+      "Z005"
+    ],
+    "宁缺毋滥:临时骰": [
+      "Z006"
+    ],
+    "回旋镖:多张再计卡": [
+      "Z015"
+    ],
+    "回旋镖:表里如一1张": [
+      "Z013"
+    ],
+    "回旋镖:表里如一2张": [
+      "Z016"
+    ],
+    "回旋镖:封印": [
+      "Z014",
+      "Z024",
+      "Z033"
+    ],
+    "回旋镖:模仿": [
+      "Z017"
+    ],
+    "回旋镖:凡人减半": [
+      "Z018"
+    ],
+    "回旋镖:n=0": [
+      "Z019",
+      "Z020"
+    ],
+    "留白:加成加乘法": [
+      "Z037"
+    ],
+    "控制欲:加成加乘法": [
+      "Z044"
+    ],
+    "一条龙:5连": [
+      "Z025"
+    ],
+    "一条龙:6连": [
+      "Z026"
+    ],
+    "一条龙:简单顺子": [
+      "Z027"
+    ],
+    "一条龙:重复点数只取最左": [
+      "Z027",
+      "Z028"
+    ],
+    "一马当先": [
+      "Z015",
+      "Z051"
+    ],
+    "压轴好戏:没占满": [
+      "Z055"
+    ],
+    "红色共鸣:红组2": [
+      "Z061"
+    ],
+    "红色共鸣:红组3": [
+      "Z062"
+    ],
+    "红色共鸣:红组4": [
+      "Z063"
+    ],
+    "红色共鸣:场外红人": [
+      "Z064"
+    ],
+    "红色共鸣:锦上添红": [
+      "Z065"
+    ],
+    "精兵简政": [
+      "Z012",
+      "Z069"
+    ],
+    "按手容量:缴械抽中增加提交": [
+      "Z079"
+    ],
+    "按手容量:缴械抽中大量提交": [
+      "Z075",
+      "Z077",
+      "Z083",
+      "Z088"
+    ],
+    "按手容量:缴械抽中简化提交": [
+      "Z081"
+    ],
+    "按手容量:缴械抽中模仿": [
+      "Z082",
+      "Z083",
+      "Z086"
+    ],
+    "按手容量:扩容符": [
+      "Z087",
+      "Z088"
+    ],
+    "按手容量:窄门": [
+      "Z089",
+      "Z090"
+    ],
+    "§2例": [
+      "Z075",
+      "Z076"
+    ],
+    "§6.1宁缺毋滥表": [
+      "Z001",
+      "Z002",
+      "Z003",
+      "Z004",
+      "Z005"
+    ],
+    "§6.1例n=8": [
+      "Z013"
+    ],
+    "§6.1例封印n=5": [
+      "Z014"
+    ]
+  },
+  "c69_consumer_tags": {
+    "C69:hit": [
+      "Z096"
+    ],
+    "C69:two_hit": [
+      "Z097"
+    ],
+    "C69:three_hit": [
+      "Z098"
+    ],
+    "C69:mimic_hit": [
+      "Z099"
+    ],
+    "C69:disabled": [
+      "Z100"
+    ],
+    "C69:miss": [
+      "Z101"
+    ],
+    "C69:two_miss": [
+      "Z102"
+    ]
+  },
+  "modifier_effect_coverage": {
+    "SealOdd": {
+      "cases": 4,
+      "changesResult": 2,
+      "changesScore": 2
+    },
+    "SealHigh": {
+      "cases": 4,
+      "changesResult": 3,
+      "changesScore": 3
+    },
+    "SealRed": {
+      "cases": 6,
+      "changesResult": 4,
+      "changesScore": 4
+    },
+    "SealAlternate": {
+      "cases": 8,
+      "changesResult": 8,
+      "changesScore": 8
+    },
+    "SealHighest": {
+      "cases": 39,
+      "changesResult": 39,
+      "changesScore": 39
+    },
+    "SmallHandsOnly": {
+      "cases": 18,
+      "changesResult": 16,
+      "changesScore": 15
+    },
+    "NoRepeatHand": {
+      "cases": 13,
+      "changesResult": 8,
+      "changesScore": 8
+    },
+    "HandHalf": {
+      "cases": 21,
+      "changesResult": 20,
+      "changesScore": 19
+    },
+    "ZeroLevels": {
+      "cases": 11,
+      "changesResult": 9,
+      "changesScore": 9
+    },
+    "LevelsDown": {
+      "cases": 41,
+      "changesResult": 21,
+      "changesScore": 21
+    },
+    "NoRed": {
+      "cases": 20,
+      "changesResult": 11,
+      "changesScore": 11
+    },
+    "NoBlue": {
+      "cases": 7,
+      "changesResult": 3,
+      "changesScore": 3
+    },
+    "FirstHalf": {
+      "cases": 11,
+      "changesResult": 10,
+      "changesScore": 10
+    },
+    "LaterHalf": {
+      "cases": 5,
+      "changesResult": 4,
+      "changesScore": 4
+    },
+    "GrowthHalf": {
+      "cases": 24,
+      "changesResult": 17,
+      "changesScore": 17
+    },
+    "EnchantSilence": {
+      "cases": 19,
+      "changesResult": 14,
+      "changesScore": 14
+    },
+    "MultiplierHalf": {
+      "cases": 38,
+      "changesResult": 28,
+      "changesScore": 28
+    },
+    "BaseAddHalf": {
+      "cases": 38,
+      "changesResult": 30,
+      "changesScore": 30
+    },
+    "PipFlip": {
+      "cases": 18,
+      "changesResult": 18,
+      "changesScore": 17
+    }
+  },
+  "v112_coverage_tags_carried": {
+    "出头鸟:唯一最大": [
+      "V112-Y002"
+    ],
+    "出头鸟:并列取最左": [
+      "V112-Y001",
+      "V112-Y003"
+    ],
+    "出头鸟:单颗": [
+      "V112-Y004"
+    ],
+    "出头鸟:不要奇数": [
+      "V112-Y005"
+    ],
+    "出头鸟:黄金与再计": [
+      "V112-Y006"
+    ],
+    "削级:等级0-3": [
+      "V112-Y011",
+      "V112-Y012",
+      "V112-Y013",
+      "V112-Y014"
+    ],
+    "削级:等级>3": [
+      "V112-Y010",
+      "V112-Y015",
+      "V112-Y016",
+      "V112-Y017"
+    ],
+    "削级:颜色": [
+      "V112-Y018",
+      "V112-Y019",
+      "V112-Y025"
+    ],
+    "削级:同点组改选": [
+      "V112-Y020"
+    ],
+    "削级:C43实际等级上限": [
+      "V112-Y021",
+      "V112-Y022"
+    ],
+    "返璞归真:成长与降级": [
+      "V112-Y024"
+    ],
+    "缴械:每手重抽": [
+      "V112-Y071",
+      "V112-Y072",
+      "V112-Y073"
+    ],
+    "缴械:候选为空": [
+      "V112-Y082"
+    ],
+    "缴械:模仿者失效": [
+      "V112-Y075"
+    ],
+    "缴械:被模仿者失效": [
+      "V112-Y074"
+    ],
+    "缴械:C53不抽票": [
+      "V112-Y076",
+      "V112-Y077"
+    ],
+    "缴械:投掷附魔少算": [
+      "V112-Y079"
+    ],
+    "缴械:提交次数不变": [
+      "V112-Y081"
+    ],
+    "缴械:容量不变": [
+      "V112-Y080"
+    ],
+    "缴械:破咒符清空": [
+      "V112-Y083"
+    ],
+    "万籁俱寂:静默与封印同时": [
+      "V112-Y091"
+    ],
+    "万籁俱寂:并列取最左": [
+      "V112-Y092",
+      "V112-Y094"
+    ],
+    "万籁俱寂:黄金面": [
+      "V112-Y093"
+    ],
+    "万籁俱寂:再计": [
+      "V112-Y094"
+    ],
+    "万籁俱寂:不占栏位照常": [
+      "V112-Y095"
+    ],
+    "凡人:固定倍率": [
+      "V112-Y026",
+      "V112-Y027",
+      "V112-Y031"
+    ],
+    "凡人:成长倍率": [
+      "V112-Y032",
+      "V112-Y033"
+    ],
+    "凡人:次方因子": [
+      "V112-Y028",
+      "V112-Y034",
+      "V112-Y035"
+    ],
+    "凡人:×0.5不变": [
+      "V112-Y029",
+      "V112-Y030"
+    ],
+    "凡人:模仿": [
+      "V112-Y037",
+      "V112-Y038"
+    ],
+    "凡人:灵光一闪": [
+      "V112-Y039"
+    ],
+    "釜底抽薪:逐骰多条取整": [
+      "V112-Y041",
+      "V112-Y042"
+    ],
+    "釜底抽薪:玻璃照乘": [
+      "V112-Y041"
+    ],
+    "釜底抽薪:始终如一照乘": [
+      "V112-Y043"
+    ],
+    "釜底抽薪:整手四类": [
+      "V112-Y044"
+    ],
+    "釜底抽薪:成长基础分": [
+      "V112-Y045"
+    ],
+    "釜底抽薪:附魔15→7": [
+      "V112-Y041",
+      "V112-Y046"
+    ],
+    "釜底抽薪:再计": [
+      "V112-Y047"
+    ],
+    "乾坤颠倒:提交骰": [
+      "V112-Y054",
+      "V112-Y064",
+      "V112-Y065",
+      "V112-Y066"
+    ],
+    "乾坤颠倒:留池骰": [
+      "V112-Y055",
+      "V112-Y056"
+    ],
+    "乾坤颠倒:牌型": [
+      "V112-Y054",
+      "V112-Y057",
+      "V112-Y058"
+    ],
+    "乾坤颠倒:红组": [
+      "V112-Y058",
+      "V112-Y059"
+    ],
+    "乾坤颠倒:明星点数": [
+      "V112-Y060"
+    ],
+    "乾坤颠倒:表里如一不变": [
+      "V112-Y061"
+    ],
+    "乾坤颠倒:始终如一不变": [
+      "V112-Y062"
+    ],
+    "乾坤颠倒:遥控骰子": [
+      "V112-Y063"
+    ],
+    "§4.1例": [
+      "V112-Y001"
+    ],
+    "§4.3例": [
+      "V112-Y010",
+      "V112-Y011"
+    ],
+    "§4.4例": [
+      "V112-Y071",
+      "V112-Y072"
+    ],
+    "§4.5例×3": [
+      "V112-Y026"
+    ],
+    "§4.5例×2.5": [
+      "V112-Y027"
+    ],
+    "§4.5例次方": [
+      "V112-Y028"
+    ],
+    "§4.5例×0.5": [
+      "V112-Y029"
+    ],
+    "§4.7例": [
+      "V112-Y041"
+    ],
+    "§4.8例": [
+      "V112-Y054"
+    ]
+  },
+  "function_tags": {
+    "windowCandidates": {
+      "空列表c1": [
+        "WC-01"
+      ],
+      "空列表c2": [
+        "WC-02"
+      ],
+      "空列表c3": [
+        "WC-03"
+      ],
+      "空列表c4": [
+        "WC-04"
+      ],
+      "空列表c5": [
+        "WC-05"
+      ],
+      "空列表c6": [
+        "WC-06"
+      ],
+      "空列表c7": [
+        "WC-07"
+      ],
+      "空列表c8": [
+        "WC-08"
+      ],
+      "放宽d1-c6": [
+        "WC-10",
+        "WC-11"
+      ],
+      "第7周期d1不足": [
+        "WC-09",
+        "WC-12"
+      ],
+      "放宽d≥2": [
+        "WC-09",
+        "WC-12",
+        "WC-13",
+        "WC-20"
+      ],
+      "全部剩余": [
+        "WC-15",
+        "WC-16"
+      ],
+      "第8周期": [
+        "WC-08",
+        "WC-17",
+        "WC-18"
+      ],
+      "O09重抽": [
+        "WC-18",
+        "WC-19",
+        "WC-20",
+        "WC-21"
+      ],
+      "§2例": [
+        "WC-09"
+      ]
+    },
+    "handDisableCandidates": {
+      "§4.4例": [
+        "HD-01",
+        "HD-02"
+      ],
+      "存活筛选": [
+        "HD-04"
+      ],
+      "本关名单排除": [
+        "HD-05"
+      ],
+      "候选为空": [
+        "HD-06",
+        "HD-07"
+      ],
+      "破咒符不抽": [
+        "HD-08"
+      ]
+    },
+    "stageScoreAfter": {
+      "第一手": [
+        "SS-01",
+        "SS-08",
+        "SS-10",
+        "SS-12",
+        "SS-18"
+      ],
+      "更高": [
+        "SS-02",
+        "SS-05",
+        "SS-09",
+        "SS-14",
+        "SS-16"
+      ],
+      "相等": [
+        "SS-06",
+        "SS-08",
+        "SS-17"
+      ],
+      "更低": [
+        "SS-03",
+        "SS-07",
+        "SS-15"
+      ],
+      "零分": [
+        "SS-07",
+        "SS-08",
+        "SS-11"
+      ],
+      "不生效累加": [
+        "SS-04",
+        "SS-10",
+        "SS-11",
+        "SS-13",
+        "SS-19",
+        "SS-20"
+      ],
+      "大数": [
+        "SS-14",
+        "SS-15",
+        "SS-16",
+        "SS-17",
+        "SS-18",
+        "SS-19",
+        "SS-20"
+      ],
+      "破咒符": [
+        "SS-12",
+        "SS-13"
+      ],
+      "§4.6例": [
+        "SS-01",
+        "SS-02",
+        "SS-03",
+        "SS-04",
+        "SS-05"
+      ]
+    },
+    "rollToll": {
+      "首投免费": [
+        "RT-01",
+        "RT-04",
+        "RT-12"
+      ],
+      "第2投收费": [
+        "RT-02",
+        "RT-06"
+      ],
+      "第3投收费": [
+        "RT-03"
+      ],
+      "钱不够拒绝": [
+        "RT-05",
+        "RT-07"
+      ],
+      "额外投掷收费": [
+        "RT-08",
+        "RT-09"
+      ],
+      "遥控骰子收费": [
+        "RT-10"
+      ],
+      "破咒符不收费": [
+        "RT-11"
+      ],
+      "§4.2例": [
+        "RT-01",
+        "RT-02",
+        "RT-03",
+        "RT-04",
+        "RT-05"
+      ]
+    },
+    "handCapacity": {
+      "没有加格卡": [
+        "HC-01",
+        "HC-02",
+        "HC-03",
+        "HC-04"
+      ],
+      "缴械抽中增加提交": [
+        "HC-06",
+        "HC-15"
+      ],
+      "缴械抽中大量提交": [
+        "HC-09",
+        "HC-18",
+        "HC-23"
+      ],
+      "缴械抽中简化提交": [
+        "HC-12",
+        "HC-21",
+        "HC-24"
+      ],
+      "缴械抽中模仿": [
+        "HC-14",
+        "HC-15",
+        "HC-17",
+        "HC-18",
+        "HC-20",
+        "HC-21"
+      ],
+      "缴械没抽中": [
+        "HC-03",
+        "HC-07",
+        "HC-10",
+        "HC-25"
+      ],
+      "扩容符": [
+        "HC-22",
+        "HC-25",
+        "HC-29"
+      ],
+      "扩容符后再抽中": [
+        "HC-23",
+        "HC-24"
+      ],
+      "窄门叠加": [
+        "HC-26",
+        "HC-27",
+        "HC-28",
+        "HC-29",
+        "HC-30"
+      ],
+      "上限8": [
+        "HC-16",
+        "HC-30",
+        "HC-31",
+        "HC-32",
+        "HC-33"
+      ],
+      "调试上限": [
+        "HC-33"
+      ],
+      "最少1格": [
+        "HC-34"
+      ],
+      "存活筛选": [
+        "HC-35",
+        "HC-36"
+      ],
+      "§2例": [
+        "HC-09",
+        "HC-10"
+      ]
+    },
+    "handUpgradeLegal": {
+      "pair:未满级": [
+        "HU-01"
+      ],
+      "pair:满级": [
+        "HU-02"
+      ],
+      "two_pair:未满级": [
+        "HU-03"
+      ],
+      "two_pair:满级": [
+        "HU-04"
+      ],
+      "trips:未满级": [
+        "HU-05"
+      ],
+      "trips:满级": [
+        "HU-06"
+      ],
+      "full_house:未满级": [
+        "HU-07"
+      ],
+      "full_house:满级": [
+        "HU-08"
+      ],
+      "three_pair:未满级": [
+        "HU-09"
+      ],
+      "three_pair:满级": [
+        "HU-10"
+      ],
+      "quads:未满级": [
+        "HU-11"
+      ],
+      "quads:满级": [
+        "HU-12"
+      ],
+      "two_trips:未满级": [
+        "HU-13"
+      ],
+      "two_trips:满级": [
+        "HU-14"
+      ],
+      "five_kind:未满级": [
+        "HU-15"
+      ],
+      "five_kind:满级": [
+        "HU-16"
+      ],
+      "four_pair:未满级": [
+        "HU-17"
+      ],
+      "four_pair:满级": [
+        "HU-18"
+      ],
+      "six_kind:未满级": [
+        "HU-19"
+      ],
+      "six_kind:满级": [
+        "HU-20"
+      ],
+      "seven_kind:未满级": [
+        "HU-21"
+      ],
+      "seven_kind:满级": [
+        "HU-22"
+      ],
+      "eight_kind:未满级": [
+        "HU-23"
+      ],
+      "eight_kind:满级": [
+        "HU-24"
+      ],
+      "straight:未满级": [
+        "HU-25"
+      ],
+      "straight:满级": [
+        "HU-26"
+      ],
+      "scatter:未满级": [
+        "HU-27",
+        "HU-49"
+      ],
+      "scatter:满级": [
+        "HU-28"
+      ],
+      "all_blue:未满级": [
+        "HU-29"
+      ],
+      "all_blue:满级": [
+        "HU-30"
+      ],
+      "all_red:未满级": [
+        "HU-31",
+        "HU-48"
+      ],
+      "all_red:满级": [
+        "HU-32"
+      ],
+      "永久骰不够:seven_kind": [
+        "HU-33",
+        "HU-45"
+      ],
+      "永久骰刚好:seven_kind": [
+        "HU-34"
+      ],
+      "永久骰不够:eight_kind": [
+        "HU-35"
+      ],
+      "永久骰刚好:eight_kind": [
+        "HU-36"
+      ],
+      "永久骰不够:four_pair": [
+        "HU-37"
+      ],
+      "永久骰刚好:four_pair": [
+        "HU-38"
+      ],
+      "永久骰不够:six_kind": [
+        "HU-39"
+      ],
+      "永久骰刚好:six_kind": [
+        "HU-40"
+      ]
+    },
+    "altarGrowth": {
+      "普通": [
+        "AG-01",
+        "AG-02",
+        "AG-15"
+      ],
+      "罕见": [
+        "AG-03",
+        "AG-04",
+        "AG-10",
+        "AG-11",
+        "AG-12",
+        "AG-13",
+        "AG-14",
+        "AG-16",
+        "AG-19",
+        "AG-20"
+      ],
+      "稀有": [
+        "AG-05",
+        "AG-06",
+        "AG-07",
+        "AG-08",
+        "AG-09",
+        "AG-18"
+      ],
+      "改价卡": [
+        "AG-08",
+        "AG-09",
+        "AG-10",
+        "AG-11",
+        "AG-12",
+        "AG-13",
+        "AG-14"
+      ],
+      "附魔不计": [
+        "AG-15",
+        "AG-16"
+      ],
+      "祭坛本身": [
+        "AG-17"
+      ],
+      "新卡": [
+        "AG-18",
+        "AG-19",
+        "AG-20"
+      ]
+    },
+    "specialDiePipRanks": {
+      "标准骰": [
+        "PR-01",
+        "PR-02"
+      ],
+      "次数降序": [
+        "PR-03",
+        "PR-04",
+        "PR-05",
+        "PR-08"
+      ],
+      "并列取大": [
+        "PR-01",
+        "PR-04",
+        "PR-06",
+        "PR-08"
+      ],
+      "没出现不排名": [
+        "PR-05",
+        "PR-06"
+      ],
+      "没有永久骰": [
+        "PR-07"
+      ],
+      "8颗": [
+        "PR-08"
+      ]
+    },
+    "requiredStraightLength": {
+      "k=0": [
+        "SL-01"
+      ],
+      "k=1": [
+        "SL-02"
+      ],
+      "k=2": [
+        "SL-03"
+      ],
+      "k=3": [
+        "SL-04"
+      ],
+      "k=4": [
+        "SL-05"
+      ],
+      "下限2": [
+        "SL-04",
+        "SL-05",
+        "SL-06"
+      ]
+    }
+  },
+  "unlock_tags": {
+    "3→2→1→0离开库存": [
+      "UK-01"
+    ],
+    "跨关保留": [
+      "UK-02"
+    ],
+    "徒手禁用钥匙串": [
+      "UK-03",
+      "UK-13"
+    ],
+    "徒手不禁免费": [
+      "UK-03"
+    ],
+    "免费先于钥匙串": [
+      "UK-04",
+      "UK-07"
+    ],
+    "多把先用最早": [
+      "UK-05",
+      "UK-06"
+    ],
+    "撤回后顺序": [
+      "UK-07",
+      "UK-08"
+    ],
+    "撤回最后一颗": [
+      "UK-09"
+    ],
+    "没掷过拒绝": [
+      "UK-10"
+    ],
+    "§8例": [
+      "UK-07",
+      "UK-13"
+    ]
+  },
+  "coverage_by_card": {
+    "C01": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C02": {
+      "cases": 28,
+      "new_cases": 0,
+      "hit": 19,
+      "miss": 6,
+      "disabled": 3,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C03": {
+      "cases": 22,
+      "new_cases": 3,
+      "hit": 19,
+      "miss": 0,
+      "disabled": 3,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C06": {
+      "cases": 20,
+      "new_cases": 4,
+      "hit": 18,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C07": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 8,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C08": {
+      "cases": 18,
+      "new_cases": 3,
+      "hit": 12,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C09": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 17,
+      "miss": 0,
+      "disabled": 4,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C10": {
+      "cases": 30,
+      "new_cases": 1,
+      "hit": 22,
+      "miss": 7,
+      "disabled": 1,
+      "duplicate": 8,
+      "mimic": 2
+    },
+    "C11": {
+      "cases": 24,
+      "new_cases": 10,
+      "hit": 18,
+      "miss": 4,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C12": {
+      "cases": 38,
+      "new_cases": 0,
+      "hit": 34,
+      "miss": 2,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C13": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C14": {
+      "cases": 19,
+      "new_cases": 2,
+      "hit": 11,
+      "miss": 7,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C15": {
+      "cases": 12,
+      "new_cases": 0,
+      "hit": 8,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C17": {
+      "cases": 15,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C18": {
+      "cases": 21,
+      "new_cases": 9,
+      "hit": 16,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C19": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 2
+    },
+    "C20": {
+      "cases": 22,
+      "new_cases": 3,
+      "hit": 20,
+      "miss": 1,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C24": {
+      "cases": 25,
+      "new_cases": 3,
+      "hit": 19,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C25": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 17,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C26": {
+      "cases": 11,
+      "new_cases": 0,
+      "hit": 8,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C27": {
+      "cases": 22,
+      "new_cases": 0,
+      "hit": 18,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C28": {
+      "cases": 19,
+      "new_cases": 3,
+      "hit": 13,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C29": {
+      "cases": 48,
+      "new_cases": 28,
+      "hit": 42,
+      "miss": 4,
+      "disabled": 2,
+      "duplicate": 19,
+      "mimic": 4
+    },
+    "C30": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C31": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 3,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C32": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C33": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C34": {
+      "cases": 8,
+      "new_cases": 7,
+      "hit": 6,
+      "miss": 1,
+      "disabled": 1,
+      "duplicate": 1,
+      "mimic": 1
+    },
+    "C35": {
+      "cases": 7,
+      "new_cases": 6,
+      "hit": 5,
+      "miss": 1,
+      "disabled": 1,
+      "duplicate": 1,
+      "mimic": 1
+    },
+    "C36": {
+      "cases": 22,
+      "new_cases": 3,
+      "hit": 20,
+      "miss": 1,
+      "disabled": 1,
+      "duplicate": 6,
+      "mimic": 4
+    },
+    "C37": {
+      "cases": 16,
+      "new_cases": 3,
+      "hit": 14,
+      "miss": 1,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C38": {
+      "cases": 11,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C39": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 17,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C40": {
+      "cases": 15,
+      "new_cases": 2,
+      "hit": 10,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C41": {
+      "cases": 423,
+      "new_cases": 16,
+      "hit": 393,
+      "miss": 30,
+      "disabled": 7,
+      "duplicate": 3,
+      "mimic": 0
+    },
+    "C42": {
+      "cases": 14,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 6
+    },
+    "C43": {
+      "cases": 29,
+      "new_cases": 5,
+      "hit": 23,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 7
+    },
+    "C44": {
+      "cases": 26,
+      "new_cases": 0,
+      "hit": 21,
+      "miss": 3,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C45": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 6,
+      "mimic": 4
+    },
+    "C46": {
+      "cases": 89,
+      "new_cases": 9,
+      "hit": 65,
+      "miss": 0,
+      "disabled": 24,
+      "duplicate": 7,
+      "mimic": 7
+    },
+    "C47": {
+      "cases": 25,
+      "new_cases": 0,
+      "hit": 22,
+      "miss": 0,
+      "disabled": 3,
+      "duplicate": 6,
+      "mimic": 4
+    },
+    "C48": {
+      "cases": 25,
+      "new_cases": 0,
+      "hit": 21,
+      "miss": 2,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C49": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 17,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 7,
+      "mimic": 2
+    },
+    "C50": {
+      "cases": 65,
+      "new_cases": 0,
+      "hit": 50,
+      "miss": 0,
+      "disabled": 15,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C51": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 5
+    },
+    "C53": {
+      "cases": 50,
+      "new_cases": 0,
+      "hit": 47,
+      "miss": 0,
+      "disabled": 4,
+      "duplicate": 7,
+      "mimic": 16
+    },
+    "C54": {
+      "cases": 35,
+      "new_cases": 2,
+      "hit": 33,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 7,
+      "mimic": 5
+    },
+    "C55": {
+      "cases": 26,
+      "new_cases": 1,
+      "hit": 24,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C56": {
+      "cases": 22,
+      "new_cases": 0,
+      "hit": 20,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 6,
+      "mimic": 4
+    },
+    "C57": {
+      "cases": 26,
+      "new_cases": 0,
+      "hit": 25,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 6,
+      "mimic": 4
+    },
+    "C58": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 17,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C59": {
+      "cases": 12,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C60": {
+      "cases": 15,
+      "new_cases": 2,
+      "hit": 13,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C61": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C62": {
+      "cases": 12,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C63": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C64": {
+      "cases": 75,
+      "new_cases": 9,
+      "hit": 69,
+      "miss": 0,
+      "disabled": 6,
+      "duplicate": 5,
+      "mimic": 5
+    },
+    "C65": {
+      "cases": 45,
+      "new_cases": 6,
+      "hit": 39,
+      "miss": 0,
+      "disabled": 6,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C66": {
+      "cases": 23,
+      "new_cases": 2,
+      "hit": 19,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C67": {
+      "cases": 19,
+      "new_cases": 2,
+      "hit": 17,
+      "miss": 1,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 2
+    },
+    "C68": {
+      "cases": 30,
+      "new_cases": 5,
+      "hit": 25,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 5
+    },
+    "C69": {
+      "cases": 47,
+      "new_cases": 0,
+      "hit": 20,
+      "miss": 25,
+      "disabled": 2,
+      "duplicate": 2,
+      "mimic": 2
+    },
+    "C70": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 4
+    },
+    "C71": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C72": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C73": {
+      "cases": 38,
+      "new_cases": 0,
+      "hit": 28,
+      "miss": 8,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C74": {
+      "cases": 22,
+      "new_cases": 3,
+      "hit": 15,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C75": {
+      "cases": 26,
+      "new_cases": 2,
+      "hit": 14,
+      "miss": 11,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C76": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C77": {
+      "cases": 25,
+      "new_cases": 2,
+      "hit": 15,
+      "miss": 9,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C80": {
+      "cases": 22,
+      "new_cases": 3,
+      "hit": 15,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C81": {
+      "cases": 21,
+      "new_cases": 4,
+      "hit": 14,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C82": {
+      "cases": 22,
+      "new_cases": 5,
+      "hit": 13,
+      "miss": 8,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C83": {
+      "cases": 20,
+      "new_cases": 3,
+      "hit": 12,
+      "miss": 7,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C84": {
+      "cases": 38,
+      "new_cases": 9,
+      "hit": 24,
+      "miss": 13,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C85": {
+      "cases": 28,
+      "new_cases": 6,
+      "hit": 17,
+      "miss": 10,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C86": {
+      "cases": 25,
+      "new_cases": 6,
+      "hit": 20,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C87": {
+      "cases": 22,
+      "new_cases": 0,
+      "hit": 18,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C88": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 8,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C89": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C91": {
+      "cases": 22,
+      "new_cases": 0,
+      "hit": 6,
+      "miss": 15,
+      "disabled": 1,
+      "duplicate": 2,
+      "mimic": 1
+    },
+    "C92": {
+      "cases": 20,
+      "new_cases": 2,
+      "hit": 14,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C93": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 17,
+      "miss": 3,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C94": {
+      "cases": 25,
+      "new_cases": 1,
+      "hit": 24,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C100": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C101": {
+      "cases": 15,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C102": {
+      "cases": 22,
+      "new_cases": 2,
+      "hit": 16,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C103": {
+      "cases": 32,
+      "new_cases": 5,
+      "hit": 30,
+      "miss": 1,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C104": {
+      "cases": 22,
+      "new_cases": 2,
+      "hit": 13,
+      "miss": 8,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C105": {
+      "cases": 23,
+      "new_cases": 2,
+      "hit": 14,
+      "miss": 8,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 2
+    },
+    "C106": {
+      "cases": 21,
+      "new_cases": 2,
+      "hit": 15,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C107": {
+      "cases": 20,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C108": {
+      "cases": 19,
+      "new_cases": 0,
+      "hit": 18,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C109": {
+      "cases": 22,
+      "new_cases": 5,
+      "hit": 20,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C117": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 16,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C118": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C119": {
+      "cases": 15,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C122": {
+      "cases": 14,
+      "new_cases": 0,
+      "hit": 13,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C123": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C124": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 5
+    },
+    "C125": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 2
+    },
+    "C126": {
+      "cases": 15,
+      "new_cases": 0,
+      "hit": 10,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 3,
+      "mimic": 3
+    },
+    "C127": {
+      "cases": 17,
+      "new_cases": 0,
+      "hit": 14,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C129": {
+      "cases": 16,
+      "new_cases": 0,
+      "hit": 15,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C130": {
+      "cases": 18,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 5,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C132": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C134": {
+      "cases": 13,
+      "new_cases": 0,
+      "hit": 12,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 3
+    },
+    "C135": {
+      "cases": 24,
+      "new_cases": 5,
+      "hit": 18,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C137": {
+      "cases": 29,
+      "new_cases": 3,
+      "hit": 22,
+      "miss": 6,
+      "disabled": 2,
+      "duplicate": 6,
+      "mimic": 5
+    },
+    "C138": {
+      "cases": 38,
+      "new_cases": 0,
+      "hit": 32,
+      "miss": 11,
+      "disabled": 2,
+      "duplicate": 8,
+      "mimic": 13
+    },
+    "C139": {
+      "cases": 27,
+      "new_cases": 3,
+      "hit": 21,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C141": {
+      "cases": 21,
+      "new_cases": 0,
+      "hit": 20,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 5
+    },
+    "C142": {
+      "cases": 38,
+      "new_cases": 9,
+      "hit": 31,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C143": {
+      "cases": 23,
+      "new_cases": 0,
+      "hit": 18,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C144": {
+      "cases": 23,
+      "new_cases": 2,
+      "hit": 14,
+      "miss": 8,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C146": {
+      "cases": 34,
+      "new_cases": 0,
+      "hit": 25,
+      "miss": 7,
+      "disabled": 2,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C147": {
+      "cases": 25,
+      "new_cases": 7,
+      "hit": 20,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 5
+    },
+    "C148": {
+      "cases": 20,
+      "new_cases": 5,
+      "hit": 15,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C149": {
+      "cases": 21,
+      "new_cases": 3,
+      "hit": 13,
+      "miss": 7,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C150": {
+      "cases": 21,
+      "new_cases": 3,
+      "hit": 15,
+      "miss": 5,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C151": {
+      "cases": 31,
+      "new_cases": 0,
+      "hit": 26,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 5,
+      "mimic": 4
+    },
+    "C152": {
+      "cases": 20,
+      "new_cases": 2,
+      "hit": 15,
+      "miss": 4,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 3
+    },
+    "C153": {
+      "cases": 23,
+      "new_cases": 2,
+      "hit": 15,
+      "miss": 7,
+      "disabled": 1,
+      "duplicate": 4,
+      "mimic": 4
+    },
+    "C155": {
+      "cases": 10,
+      "new_cases": 0,
+      "hit": 7,
+      "miss": 2,
+      "disabled": 1,
+      "duplicate": 1,
+      "mimic": 1
+    },
+    "C156": {
+      "cases": 16,
+      "new_cases": 3,
+      "hit": 9,
+      "miss": 6,
+      "disabled": 1,
+      "duplicate": 1,
+      "mimic": 1
+    },
+    "C157": {
+      "cases": 12,
+      "new_cases": 0,
+      "hit": 11,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 1,
+      "mimic": 1
+    },
+    "C158": {
+      "cases": 19,
+      "new_cases": 5,
+      "hit": 17,
+      "miss": 0,
+      "disabled": 2,
+      "duplicate": 1,
+      "mimic": 1
+    },
+    "C159": {
+      "cases": 17,
+      "new_cases": 17,
+      "hit": 15,
+      "miss": 1,
+      "disabled": 1,
+      "duplicate": 1,
+      "mimic": 1
+    },
+    "C160": {
+      "cases": 9,
+      "new_cases": 9,
+      "hit": 8,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 2,
+      "mimic": 1
+    },
+    "C161": {
+      "cases": 10,
+      "new_cases": 10,
+      "hit": 9,
+      "miss": 0,
+      "disabled": 1,
+      "duplicate": 2,
+      "mimic": 1
+    }
+  },
+  "open_readings": {
+    "v113": "docs/specs/v113/W4_OPEN_READINGS.md 的 W4-01–W4-19 与更早的读法对 p1.1.5 没有改动的部分继续适用；W4-01（旧输入）由 G-01 取代，W4-12 的“散点不可升级”由 RULES_DELTA v115 §2.3 取代，W4-14 的货架自检由 G-02 取代，W4-05 的“长度 ≥ 4 的连续段最多一段”由 v115 §3.2 取代（所需长度可到 2，多段时取最长、等长取点数较高）。",
+    "G-01": "GoldenScoresV114.json 的 2,311 份输入全部原样收进来，按 p1.1.5 重算，编号不变（Z…、V112-…），source 记为 GoldenScoresV114.json，原 source 与覆盖标签放在 derivedFrom.v114Source / v114Tags，原 derivedFrom 整个放在 derivedFrom.origin。在 p1.1.5 配置下不合法的输入会被剔除并逐条列出（实际 0 份）。快照结构里没有配置版本字段，“配置版本改为 p1.1.5”落在文件头 configVersion 与每条说明“按 p1.1.5 重算”。p1.1.5 正式局不会产生的快照照常计分，原因写在 derivedFrom.notes。",
+    "G-02": "货架自检：v113 用 tools/balance_sim/baseline 下的 p1.1.1 配置复现 W3B2 §5，那个目录不在本包可读范围。改为用去掉 C159–C161 的 p1.1.5 配置逐字复现GoldenScoresV114.json 的 8 组货架（方案 §4.9：其余卡的价格、稀有度、商店规则不变），再用完整的 p1.1.5 配置出 8 组新货架。",
+    "G-03": "大数致胜 C34、小数出奇 C35 在 p1.1.5 有了提交时的逐骰加分（§4.4），但配置仍把它们列在 nonSubmitControllerIds、scoreEnchantEligible 为 false。照配置：它们不能带 base10 / mult2 附魔（输入里出现即非法），货架附魔按非提交卡的权重抽；计分时按计分卡处理。",
+    "G-04": "牌型提升 C43 的配置参数 scatterCanUpgrade 仍为 false（p1.1.4 遗留），与 RULES_DELTA §2.4“散点也可被升级”及卡面文字相反。照 §2.4：主牌型是散点且与上一手相同时触发并升级散点；该参数不读。",
+    "G-05": "回音壁 C160 的整手基础分写在新字段 retriggerBaseAdd（合计 E × 25 × 触发来源数，釜底抽薪下减半一次后的值），不进 controllerBaseAdds；baseTotal 含它。C160 每次提交都触发（E = 0 时也在 triggeredSourceIds 里，加 0）。retriggerEvents 是 E，任何样例都输出。",
+    "G-06": "水涨船高的 g 数的是本次成长计划 growthChanges 里 delta > 0、halve 为 false、abilityId 不是 C161 的条目（每个真实实例至多一条）：A、C 组卡与原有的 C54（+0.1）、C55、C56、C57。g = 0 时不写 C161 的条目；条目按卡列顺序排列，C161 在它自己的位置。被缴械抽中（本手失效）的卡不成长、不计入。",
+    "G-07": "“50 张改动卡与 3 张新卡各至少一条触发与一条不触发”：每次提交都触发的卡（C03、C06、C60、C65、C109、C158、C160、C161）没有自然的不触发，它们的“不触发”样例是持有但被缴械抽中（失效）。“触发”样例还要求去掉这张卡后结果改变。",
+    "G-08": "GoldenScoresV114.json 里按 p1.1.1 写的 family 标签（hit / miss / two_hit / mimic_hit / three_hit / disabled，cardId）原样保留；p1.1.5 规则下与标签不符的输入（例如数字多多改为每次都触发后的 miss 样例）列在来源记录 carried_family_mismatches，按标签取样例的一方需要改读。",
+    "G-09": "交接包所说“RULES_DELTA v115 §4.3 C148 的例子”在 §4.3 里没有写出；采用方案 §4.7 第 12 条（= R-12）的例子：剩 2 次投掷加成 +2、成长 +0.2，再剩 1 次加成 +1.2、成长 +0.1。"
+  },
+  "open_readings_doc": "docs/specs/v115/W4_OPEN_READINGS.md",
+  "production_comparison": "Not part of this script. The C# side compares its own results with GoldenScoresV115.json."
+}
