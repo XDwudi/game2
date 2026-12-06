@@ -1,5 +1,15 @@
 # 当前项目状态
 
+## V1.1.5 开发中（2026-12-06 开工）
+
+状态 IMPLEMENTING。用户指示按[V1.1.5 方案](specs/v115/UPDATE_PLAN.md)开发，Claude 统筹并负责规则、配置、模拟、校准与界面，Codex 负责新卡生图。分支 `codex/v1.1.5`，起点 `ba9c7ba8`。[任务契约与开发记录](tasks/P0-V115.md)
+
+- 方案 §2.2、§2.3 中没有单独答复的 R1–R4、Q2–Q8 按方案推荐执行，逐条列在任务契约里；新卡与难度的名称、新卡插画、“恰好”条件、老玩家解锁在 CP1 请用户确认。
+- 基线：规则宿主 4,294/4,294、会话宿主 643/643（本机 `artifacts/cache/v115/baseline/`）。
+- 进行中：W1 规则细则；Codex 按 [W8A 任务书](specs/v115/briefs/W8A_NEWCARD_ART.md)出三张新卡的默认风格样张（只写 `ArtSource/AIConcepts/v115-newcards/`）。
+- 文件锁：`Game/Core/**`、`Game/Data/P0Config.json`、`tools/v115_*`、`tools/balance_sim/**` 归 Claude；`ArtSource/AIConcepts/v115-newcards/` 归 Codex。Unity 编辑器写操作只由 Claude 串行执行。
+- 依据：四轮方案与候选细则在 `docs/specs/v115/`。试算数值来自仓库外的模拟器副本（本机 `artifacts/cache/v115/sim115r4/`，不入库），正式数值以 W5、W6 在真实规则上的实测为准。
+
 ## V1.1.4 预发行已公开，CP2 待用户试玩
 
 冻结提交 `529cc34b198bb70c1293716e8f128985e4f64547`。用户指定的独立会话对规格符合性、制作质量均给出“通过”。§14 共 49 项，复核者负责的 41 项全部通过。其余 8 项由用户判定，其中 5 项已在 CP1 签署。GitHub 预发行 `p1.1.4-rc.1` 已公开，标签指向交付提交 `a7a59ff964e57b6ab5fb3d7bacb8a14758e1b790`。Windows 与 macOS 两个 ZIP 已分别从远端回下载，字节数及 SHA-256 均与本地成品一致。CP2 待用户判断六主题骰子识别度（D09）、不同窗口的实际观感（S08）并完成试玩（R06）。[公开下载页](https://github.com/XDwudi/game2/releases/tag/p1.1.4-rc.1) · [发布收据](../evidence/v114/delivery/github-release-p1.1.4-rc.1.json) · [独立复核报告](../evidence/v114/review/final.md)
