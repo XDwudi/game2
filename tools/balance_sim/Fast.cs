@@ -297,7 +297,7 @@ public sealed class Build
     /// and the conditions of the growth cards, whether or not they are held (bits of GrowthFlag).</summary>
     public int lastRetrigEvents, lastRun, lastReqLen, lastFlags; public bool lastStraight;
     /// <summary>Bits of lastFlags: the trigger condition of each new growth card (RULES_DELTA 4.1, 4.3, 5).</summary>
-    public enum GrowthFlag { C11, C83, C81, C84, C85, C08, C14, C144, C40, C28, C153, C102, C156, C75, C77, C18, Count }
+    public enum GrowthFlag { C11, C83, C81, C84, C85, C08, C14, C144, C40, C28, C153, C102, C156, C75, C77, C18, C148, Count }
     /// <summary>C156: the stage score before this submission and the effective stage target.</summary>
     public double stageScore, stageTarget = 1;
     /// <summary>C137 sources in controller order: the star pip of the state owner (0 = none drawn) and the scoring
@@ -858,7 +858,8 @@ public sealed class Build
             | (allOdd ? 1 << (int)GrowthFlag.C14 : 0) | (!anyOdd ? 1 << (int)GrowthFlag.C144 : 0)
             | (n >= 3 && pip[1] > pip[0] && pip[2] - pip[1] == pip[1] - pip[0] ? 1 << (int)GrowthFlag.C40 : 0) | (pairKinds >= P.p28min ? 1 << (int)GrowthFlag.C28 : 0)
             | (ordinal == P.p153ord ? 1 << (int)GrowthFlag.C153 : 0) | (subsLeft == 1 ? 1 << (int)GrowthFlag.C102 : 0) | (stageScore * P.p156div < stageTarget ? 1 << (int)GrowthFlag.C156 : 0)
-            | (h.rollsUsed == P.p75max ? 1 << (int)GrowthFlag.C75 : 0) | (h.rolls == 0 ? 1 << (int)GrowthFlag.C77 : 0) | (redN == n - redN ? 1 << (int)GrowthFlag.C18 : 0);
+            | (h.rollsUsed == P.p75max ? 1 << (int)GrowthFlag.C75 : 0) | (h.rolls == 0 ? 1 << (int)GrowthFlag.C77 : 0) | (redN == n - redN ? 1 << (int)GrowthFlag.C18 : 0)
+            | (h.rolls > 0 ? 1 << (int)GrowthFlag.C148 : 0);
         return baseTotal * hand * redMult * (100 + A) * X / 1e6;
     }
     /// <summary>Additive total A (hundredths) of the last Score call.</summary>

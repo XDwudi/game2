@@ -1126,7 +1126,8 @@ public static class Program
                 if (replay.IsLootPending && visited.Add("loot")) captureLabels.Add("loot");
             }
         }
-        Console.WriteLine($"trace replay: accepted={head.Count}, rejected=0, initialLootDecisions={lootDecisions}, extraLootPicks={extraLootPicks}; full-run shopRejected={log.shopRejected}, scoreMismatches={log.mispredicted}");
+        if (replay.State.difficultyId != Difficulty) throw new InvalidOperationException("Trace replay started difficulty " + replay.State.difficultyId + ", not " + Difficulty);
+        Console.WriteLine($"trace replay: accepted={head.Count}, rejected=0, difficulty={replay.State.difficultyId}, initialLootDecisions={lootDecisions}, extraLootPicks={extraLootPicks}; full-run shopRejected={log.shopRejected}, scoreMismatches={log.mispredicted}");
         var trace = new Dictionary<string, object> { ["seed"] = seed, ["configVersion"] = cfg.configVersion, ["difficultyId"] = Difficulty, ["policy"] = "balance_sim bot, legal commands only", ["steps"] = head };
         if (full)
         {

@@ -167,6 +167,15 @@ public sealed class HandStats
     public double additive;
     public double MeanAdditive => hands == 0 ? 100 : additive / hands;
     public int[] prim = new int[14];   // 13 = scatter
+    /// <summary>p1.1.5: simulated hands that met the trigger condition of each new growth card (Build.GrowthFlag), held or
+    /// not; the rolls left when submitting, summed (C148 grows by them).</summary>
+    public int[] flags = new int[(int)Build.GrowthFlag.Count]; public double rollsLeft;
+    public double Share(Build.GrowthFlag f) => hands == 0 ? 0 : flags[(int)f] / (double)hands;
+    public void CopyFrom(HandStats from)
+    {
+        hands = from.hands; noRed = from.noRed; red3 = from.red3; half = from.half; dice = from.dice; redDice = from.redDice; pool = from.pool; rolls = from.rolls; additive = from.additive; rollsLeft = from.rollsLeft;
+        Array.Copy(from.prim, prim, from.prim.Length); Array.Copy(from.flags, flags, from.flags.Length);
+    }
     public double ShareNoRed => hands == 0 ? 0 : noRed / (double)hands;
     public double ShareRed3 => hands == 0 ? 0 : red3 / (double)hands;
     public double ShareHalf => hands == 0 ? 0 : half / (double)hands;
@@ -377,6 +386,9 @@ public sealed class Runner
             {
                 stats.hands++; stats.prim[prim < 0 ? 13 : prim]++; stats.rolls += cheap.lastRollsUsed; stats.dice += nSub; stats.redDice += cheap.lastRedN; stats.pool += cheap.lastPoolN; stats.additive += b.lastAdditive;
                 if (cheap.lastRedN == 0) stats.noRed++; if (cheap.lastRedCount >= 3) stats.red3++; if (halfScore > 0 && v >= halfScore) stats.half++;
+                // p1.1.5: what the new growth cards grow on (b.last* describe the submission PlayHand just made).
+                for (int q = 0; q < stats.flags.Length; q++) if ((b.lastFlags >> q & 1) != 0) stats.flags[q]++;
+                stats.rollsLeft += cheap.lastRollsLeft;
             }
         }
         b.rollCap = keepCap;
@@ -455,8 +467,7 @@ public sealed class Runner
         else if (statsCache.TryGetValue(key, out var seen) && seen.halfScore == halfScore && powerCache.TryGetValue(key, out var same))
         {
             // The same build was already played with statistics in this shop: hand the recorded statistics back.
-            var from = seen.stats; stats.hands = from.hands; stats.noRed = from.noRed; stats.red3 = from.red3; stats.half = from.half; stats.dice = from.dice; stats.redDice = from.redDice; stats.pool = from.pool; stats.rolls = from.rolls; stats.additive = from.additive;
-            Array.Copy(from.prim, stats.prim, from.prim.Length); return same;
+            stats.CopyFrom(seen.stats); return same;
         }
         var pw = PowerOfStateUncached(st, ctx, stats, halfScore); powerCache[key] = pw;
         if (stats != null) statsCache[key] = (stats, halfScore);
@@ -836,8 +847,21 @@ public sealed class Runner
         public double subs = 2.2, unusedSubs = 0.8, upgrades = 0.3, levels = 0.8, sells = 0.3, buys = 1.0, items = 0.3, risk = 0.5, record = 0.7;   // per stage
         public double rolls = 3, noRed = 0.1, red3 = 0.1, same = 0.3, half = 0.3, dice = 4, pool = 1, redShare = 0.5;                  // per simulated hand
         public int glass; public long gold; public bool danger, comfy;
+        /// <summary>p1.1.5, per simulated hand of a build: the share that meets each new growth card's condition
+        /// (Build.GrowthFlag) and the mean rolls left when submitting (C148).</summary>
+        public double[] cond = new double[(int)Build.GrowthFlag.Count]; public double rollsLeft;
+        /// <summary>p1.1.5, per stage of the run: the share of cleared stages that used their last submission (C102 pays
+        /// on it; the bot stops as soon as a stage is cleared).</summary>
+        public double lastSub = 0.3;
+        public void Rates(HandStats stats)
+        {
+            for (int q = 0; q < cond.Length; q++) cond[q] = stats.Share((Build.GrowthFlag)q);
+            rollsLeft = stats.hands == 0 ? 0 : stats.rollsLeft / stats.hands;
+        }
     }
     Habits hab = new Habits();
+    /// <summary>The half-score line of the current shop's statistics (C97), reused by Project's candidate-rate estimate.</summary>
+    double shopHalfScore;
     static double Blend(double sum, int n, double prior) => (sum + prior * 3) / (n + 3);
     void Observe(RunState s, HandStats stats, bool danger, bool comfy)
     {
@@ -855,8 +879,10 @@ public sealed class Runner
             record = Blend(cleared.Sum(x => x.recordBroken ? 1.0 : 0.0), n, 0.7),
             rolls = stats.RollsPerHand, noRed = stats.ShareNoRed, red3 = stats.ShareRed3, same = stats.ShareSame, half = stats.ShareHalf,
             dice = stats.DicePerHand, pool = stats.PoolPerHand, redShare = stats.RedShare,
-            glass = s.dice.Count(d => d.isGlass), gold = s.gold, danger = danger, comfy = comfy
+            glass = s.dice.Count(d => d.isGlass), gold = s.gold, danger = danger, comfy = comfy,
+            lastSub = Blend(cleared.Sum(x => x.subsBudget > 0 && x.subsUsed >= x.subsBudget ? 1.0 : 0.0), n, 0.3)
         };
+        hab.Rates(stats);
     }
     int StagesOfKind(string kind, int from, int toExclusive) { int n = 0; for (int i = Math.Max(0, from); i < Math.Min(cfg.stages.Length, toExclusive); i++) if (cfg.stages[i].stageKind == kind) n++; return n; }
     /// <summary>Boss stages still to clear that are followed by a shop (the final boss pays nothing afterwards).</summary>
@@ -871,9 +897,31 @@ public sealed class Runner
     {
         double horizon = Math.Min(cfg.stages.Length - nextIndex, hab.danger ? 2 : GrowthHorizon);
         var fade = cfg.Controller("C141").parameters;
+        projecting = st;
+        // p1.1.5 (RULES_DELTA 6.1): the hand-add and conditional-additive growth cards grow on what the build plays (pair
+        // kinds, straights, all different pips, rolls left ...). For a card the run already holds, the habits of the current
+        // build say how often that happens. A card that is only a candidate changes what is played, so its rates are measured
+        // on the candidate build itself (one more power estimate, with every card at its value of today, before anything is
+        // projected): the card at its start value, which understates the pull of a grown card.
+        Habits own = null; HashSet<string> held = null;
+        if (st.controllers.Any(c => IsPlayGrowth(c.definitionId)))
+        {
+            held = session.State.controllers.Select(x => x.instanceId).ToHashSet();
+            if (st.controllers.Any(c => IsPlayGrowth(c.definitionId) && !held.Contains(c.instanceId)))
+            {
+                var ownStats = new HandStats(); string tag = powerTag; powerTag = "growth-rate";
+                PowerOfState(st, null, ownStats, shopHalfScore); powerTag = tag;
+                own = new Habits(); own.Rates(ownStats);
+            }
+        }
         foreach (var c in st.controllers.ToArray())
         {
             string id = c.definitionId;
+            if (own != null && IsPlayGrowth(id) && !held.Contains(c.instanceId))
+            {
+                c.state.growth = (long)Math.Round(Math.Max(c.state.growth, PlayGrowth(id, c.state.growth, horizon, own)));
+                continue;
+            }
             if (id == "C141")
             {
                 // p1.1.1: +4 falling by 1 per cleared stage. Valued at its mean bonus over the horizon (0 once it is
@@ -905,6 +953,7 @@ public sealed class Runner
     ///        previous primary hand (a different hand halves the grown part instead of clearing it).</summary>
     double ProjectedGrowth(string id, double g, int nextIndex, double horizon)
     {
+        if (IsPlayGrowth(id)) return PlayGrowth(id, g, horizon, hab);
         double step = cfg.Controller(id).parameters.growthEvent, rate;
         switch (id)
         {
@@ -923,9 +972,12 @@ public sealed class Runner
             case "C57": rate = step * hab.subs * hab.red3; break;
             case "C58": rate = step; break;
             case "C59": rate = step * hab.unusedSubs; break;
-            case "C60": rate = step * hab.upgrades; break;
+            // p1.1.5 (RULES_DELTA 6.3): plus cardChangeEvent on every occasion a held card rewrites a face (an estimate).
+            case "C60": rate = step * hab.upgrades + cfg.Controller("C60").parameters.cardChangeEvent * FaceChangeOccasionsPerStage(projecting); break;
             case "C61": rate = step * hab.levels; break;
             case "C62": rate = step * hab.rolls * hab.subs; break;
+            // p1.1.5 (RULES_DELTA 6.4): every item use, like C134 (a key ring use counts).
+            case "C135": rate = step * hab.items; break;
             case "C125": rate = step * hab.record; break;
             case "C129": rate = step * StagesOfKind("boss", nextIndex, Math.Min(cfg.stages.Length - 1, nextIndex + (int)horizon)) / Math.Max(1, horizon); break;
             case "C132": rate = step * hab.risk * StagesOfKind("pressure", nextIndex, nextIndex + (int)horizon) / Math.Max(1, horizon); break;
@@ -933,6 +985,64 @@ public sealed class Runner
             default: rate = 0; break;
         }
         return g + rate * horizon;
+    }
+    /// <summary>p1.1.5: the hand-add and conditional-additive growth cards (RULES_DELTA 6.1, 6.2): they grow when their own
+    /// source triggers, so their rate comes from the hands a build plays.</summary>
+    static bool IsPlayGrowth(string id) => ControllerRules.IsGrowthHandAdd(id) || ControllerRules.IsGrowthConditionalAdditive(id);
+    /// <summary>The build Project is working on (read by the C60 and C161 estimates).</summary>
+    RunState projecting;
+    /// <summary>p1.1.5 (RULES_DELTA 6.2, 6.5): grown part after `horizon` more stages, rates per stage (S = submissions per
+    /// stage of the run, share = share of the simulated hands of `from` that meet the card's condition, Build.GrowthFlag):
+    ///   C11 C81 C83 C84 C85 C08 C14 C144 C40 C28 C156 C75 C77 C18   event x S x share
+    ///   C153  event x 1 (the stage's first submission always happens)
+    ///   C102  event x share of cleared stages that used their last submission (the bot stops once a stage is cleared)
+    ///   C148  event x S x mean rolls left per hand (it grows by rolls left x event; a hand with none adds 0)
+    ///   C161  event x S x the other real cards of the build that grow in one submission (GrowersPerSubmission)
+    /// No cap, like the other growth cards; the horizon is the only brake.</summary>
+    double PlayGrowth(string id, double g, double horizon, Habits from)
+    {
+        double step = cfg.Controller(id).parameters.growthEvent, rate;
+        switch (id)
+        {
+            case "C153": rate = step; break;
+            case "C102": rate = step * hab.lastSub; break;
+            case "C148": rate = step * hab.subs * from.rollsLeft; break;
+            case "C161": rate = step * hab.subs * GrowersPerSubmission(projecting, from); break;
+            default: rate = step * hab.subs * Share(id, from); break;
+        }
+        return g + rate * horizon;
+    }
+    static readonly Dictionary<string, Build.GrowthFlag> FlagOf = Enum.GetValues(typeof(Build.GrowthFlag)).Cast<Build.GrowthFlag>().Where(f => f != Build.GrowthFlag.Count).ToDictionary(f => f.ToString(), f => f);
+    /// <summary>The share of the simulated hands of `from` that meet the trigger condition of a play-growth card.</summary>
+    static double Share(string id, Habits from) => FlagOf.TryGetValue(id, out var f) ? from.cond[(int)f] : 0;
+    /// <summary>p1.1.5 C161 (RULES_DELTA 6.5), an estimate: the other real cards of `st` that grow in one submission = the sum
+    /// of their chances per submission: C55 1, C56 the share of hands without a red die, C57 with a red group of 3 or more,
+    /// C54 repeating the primary hand, every play-growth card the share of hands that meet its condition (C148: rolls left).
+    /// Mimics never grow; C135, C60, C61, C62 grow outside the submission plan and do not count.</summary>
+    double GrowersPerSubmission(RunState st, Habits from)
+    {
+        if (st == null) return 0; double sum = 0;
+        foreach (var c in st.controllers.Where(c => c.alive && c.definitionId != "C161"))
+        {
+            string id = c.definitionId;
+            sum += id == "C55" ? 1 : id == "C56" ? hab.noRed : id == "C57" ? hab.red3 : id == "C54" ? Math.Min(0.95, hab.same)
+                : id == "C153" ? 1 / Math.Max(1, hab.subs) : id == "C102" ? hab.lastSub / Math.Max(1, hab.subs) : IsPlayGrowth(id) ? Share(id, from) : 0;
+        }
+        return sum;
+    }
+    /// <summary>p1.1.5 C60.cardChangeEvent (RULES_DELTA 6.3), a stated estimate: occasions per stage on which a card held in
+    /// `st` rewrites a permanent face = submissions per stage x the chance that at least one held submission-time card does
+    /// (independent chances from the table; C07 acts on the stage's first submission only), plus 1 when a settlement card
+    /// (C115, C120, C121) is held. It ignores that faces run out (a die that is all blue is not dyed again), so it overstates
+    /// late growth.</summary>
+    static readonly Dictionary<string, double> SubmissionFaceChangers = new Dictionary<string, double> { { "C38", 0.9 }, { "C117", 0.9 }, { "C118", 0.9 }, { "C119", 0.9 }, { "C122", 0.9 }, { "C124", 0.9 }, { "C123", 0.8 }, { "C127", 0.8 }, { "C36", 0.8 }, { "C37", 0.8 }, { "C126", 0.7 }, { "C07", 0.5 }, { "C15", 0.3 }, { "C26", 0.2 } };
+    double FaceChangeOccasionsPerStage(RunState st)
+    {
+        if (st == null) return 0;
+        var held = new HashSet<string>(ControllerRules.ResolveSources(st.controllers).Where(x => x.abilityId != null).Select(x => x.abilityId), StringComparer.Ordinal);
+        double miss = 1;
+        foreach (string id in held) if (SubmissionFaceChangers.TryGetValue(id, out double p)) miss *= 1 - (id == "C07" ? p / Math.Max(1, hab.subs) : p);
+        return hab.subs * (1 - miss) + (held.Contains("C115") || held.Contains("C120") || held.Contains("C121") ? 1 : 0);
     }
     static bool Projectable(string id) => ControllerRules.HasGrowthCounter(id) || FaceGrowers.Contains(id);
     static readonly HashSet<string> FaceGrowers = new HashSet<string> { "C115", "C117", "C118", "C119", "C120", "C121", "C122", "C123", "C124", "C126", "C127" };
@@ -1243,6 +1353,7 @@ public sealed class Runner
         double basePow = 0, ratio = 0, theta = 0; long reserve = 0; bool danger = false; int nextIndex = session.State.stage.stageIndex + 1;
         var nextDef = cfg.stages[nextIndex]; bool nextBoss = nextDef.stageKind == "boss";
         double target = D(cfg.StageNormalTarget(session.State.difficultyId, nextIndex)), halfScore = target / Math.Max(1, cfg.Controller("C97").parameters.targetDivisor);
+        shopHalfScore = halfScore;
         var seenOffers = new HashSet<string>(); var doneGroups = new HashSet<string>();
         {
             var s0 = session.State; var loot = s0.shop.groups.FirstOrDefault(g => g.groupId == "LOOT");
@@ -1697,8 +1808,9 @@ public sealed class Runner
             }
         if (group == null && s.shop.selfStudyUsed < cfg.shop.selfStudyLimit)
         {
-            var legal = session.LegalStudyHands(); int total = Math.Max(1, stats.prim.Take(13).Sum());
-            var want = Enumerable.Range(0, 13).Where(i => stats.prim[i] * 8 >= total).Select(i => P.hId[i]).Concat(new[] { "all_blue", "all_red" }).Where(legal.Contains).ToArray();
+            // p1.1.5 (RULES_DELTA 2.3): scatter (index 13) is levelled like any hand, so it counts and can be studied.
+            var legal = session.LegalStudyHands(); int total = Math.Max(1, stats.prim.Sum());
+            var want = Enumerable.Range(0, Params.Hands).Where(i => stats.prim[i] * 8 >= total).Select(i => P.hId[i]).Concat(new[] { "all_blue", "all_red" }).Where(legal.Contains).ToArray();
             foreach (string id in want)
             {
                 string key = "study:" + id; if (onlyKey != null && key != onlyKey) continue;
