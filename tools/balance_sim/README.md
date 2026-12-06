@@ -186,6 +186,62 @@ GrowthHalf 减半新类别的已成长值；C34 / C35 / C24 的逐骰加分（�
 - `run_p115_D3_grant_C159_C29.json`（`--grant C159,C29`，4 局）：开局都持有两张卡，自检 0 不一致；机器人会把送的卡当普通卡对待，可能卖掉。
 - `trace_p115_D2_5000.json`（`trace --full --difficulty D2`）：328 步全部重放接受，重放开在 D2。
 
+## 搭配试算（`combos`，W5B）
+
+工作包 W5B（`docs/specs/v115/briefs/W5B_COMBOS.md`）。`Combos.cs` 与 `combos_report.py` 从试算副本 `artifacts/cache/v115/sim115r4/src/` 搬来，接在本模拟器的
+`Fast` / `Runner` 接口上（`Program.cs` 只加了 `case "combos"`）。**只有游戏的真实规则**：副本的 `CAND`、`CAND_OVR`、params 文件一概没有；搬了什么、去掉了什么、
+与副本对照的结果见 `docs/specs/v115/W5B_NOTES.md`。
+
+每一行是一个手工搭好的构筑，量法与 `scen` 的一行完全相同（`Program.Measure`）：规划器用快速计分打 N 手，手按本关提交位置轮转，一关得分 = 平均每手 × 每关提交次数。
+缺省每行都用种子 99（同一批骰子，行与行、线程与线程互不影响）；每个条目的第一行另用 `Program.Measure` 重算一遍做自检。
+
+```powershell
+$sim = "artifacts/cache/v115/w5b/bin/BalanceSim.dll"   # dotnet build tools/balance_sim/BalanceSim.csproj -c Release -o <自己的目录>
+# 只列条目与行数，不跑（full_c：50 个条目 1,733 行）
+dotnet $sim combos --spec artifacts/cache/v115/sim115r4/specs/full_c.spec.json --hands 500 --dry-run
+# B09 / B11 的测量：冻结配置、D1、每行 500 手、种子 99（与试算的 full_base.jsonl 同口径）
+dotnet $sim combos --spec artifacts/cache/v115/sim115r4/specs/full_c.spec.json --hands 500 --seed 99 --difficulty D1 --threads 4 --out full_p115.jsonl --log full_p115.log
+python tools/balance_sim/combos_report.py compare artifacts/cache/v115/sim115r4/results/full_base.jsonl full_p115.jsonl --out compare_p115.md --json compare_p115.json
+# Markdown 报告：一份，或两份并排（先基线后新）
+python tools/balance_sim/combos_report.py full_p115.jsonl --out report_p115.md
+python tools/balance_sim/combos_report.py artifacts/cache/v115/sim115r4/results/full_base.jsonl full_p115.jsonl --labels p114,p115 --out report_p114_p115.md
+```
+
+- 参数：`--spec`（必填）、`--hands`（缺省 1000，至少 10）、`--seed`（缺省 99，每行同一个）、`--seed-per-row`（种子再混入这一行身份的哈希）、`--only id[,id/phase…]`、
+  `--max-rows`（缺省 20000，超过就不跑）、`--dry-run`、`--no-selfcheck`，以及所有模式共有的 `--config`、`--difficulty`、`--threads`、`--log`。
+  退出码：0 正常；1 有行失败（该行写成带 `error` 的行）；2 规格错误或构筑造不出来；3 自检与 `Program.Measure` 不一致。
+- `--difficulty` 只决定 `targets`、`reachesStageTarget` 与 C156 缺省比较的目标读哪一档；得分本身与档位无关。
+- 规格（JSON，可带 `//` 注释与尾逗号）：`defaults` + `entries`；每个条目给骰子、栏位、提交次数、等级、钱包、道具、固定卡、候选池与 `choose`（池里每个 k 张的组合各一行），
+  或 `mode: "addOne"`（固定构筑加候选卡各一张）。字段全表在 `Combos.cs` 文件头。p1.1.5 的散点等级是对局状态的一项，`handLevels` 的数字也作用于散点；
+  配置里没有的牌型名直接报错。副本的 `buildFields`（直接写 `Build` 字段）没有搬，规格里出现就报错。
+
+**输出**（jsonl）：第 1 行 `type: meta`（配置路径、SHA-256、版本、`difficulty`、手数、种子、规格路径与 SHA-256、各条目、卡名、牌型名）；之后每个构筑一行 `type: row`，
+按枚举顺序写，与线程数无关、没有耗时，所以同一命令重跑逐字相同。行的字段与副本相同（`row entry phase mode role fixed chosen cards growth hands seed nDice capacity
+submissions rolls mean median p10 p90 dice poolDice stageTotal reachesStageTarget targets scatterPct primaryPct`），只是没有副本 r4 才加的 `chain`。
+`scatterPct` 是主牌型为 −1 的手（散点，或没有有效提交）的占比；散点这一行（下标 13）因此不会出现在 `primaryPct` 里。meta 里没有副本的 `cand` / `candOvr`，多了 `difficulty`。
+
+**比较**（`combos_report.py compare <现行.jsonl> <新.jsonl>`）：两份按行的身份（条目、阶段、角色、选中的卡）配对，比值 = 新 `stageTotal` ÷ 现行 `stageTotal`
+（比的是一关得分，不是对目标的比：p1.1.4 与 p1.1.5 各档的目标不同）。
+
+| 输出 | 定义 | 依据 |
+| --- | --- | --- |
+| B09 第一个数 | 比值 < 0.9 的配对数（限 90） | 方案 §11 B09 |
+| B09 第二个数 | 同上，去掉 `straight/E`（顺子前期）、`red/L`（红组后期）、`same/E` 与 `fullhouse/E`（同点与葫芦前期）（限 20） | §11 B09 的三类；归类按 §3.6 表的“来源”，`few/E`、`pool/E`（少交 / 留池前期）与其余各组都算在第二个数里 |
+| B11 | `same/L`（8 颗全 6 的骰子、后期固定卡）里最好一行的新 `stageTotal` ÷ 现行最好一行的（限 ≥ 0.95）；另列每对的最低、几何平均、最高比值 | §11 B11“同点后期上限”“搭配试算的 same/L 行”；§3.6 的表比的也是最好搭配 |
+
+它同时列出 §3.6 各类的组数与最低比值、每个有低于 0.9 的组，以及警告：两份的手数 / 种子不同、规格文件不同、有没配上的行、新文件不是 D1、配对数不是 1,733。
+在试算的 `full_base.jsonl`（p1.1.4）对 `full_r4e.jsonl`（r4e）上跑：B09 86 组（§3.6 写的 86 组）、去掉三类后 25 组（§3.6 的少交 / 留池前期 19 组加其他 6 组），B11 0.992。
+
+**已知限制**
+
+- 与 `scen` 相同：机器人是规划器（不是人），快速计分不模拟成长——成长卡的值是规格给的（`g`、`growth`，或 `growthDefaults: "mid"` 取 `Program.MidGrowth`；
+  `MidGrowth` 没有给 p1.1.5 的新成长类别补条目，见 W5_NOTES §2），C161、C135、C60 之类“别的事件带来的成长”在一行里看不到。
+- `full_base.jsonl` 是副本在 p1.1.4 规则下用 `full.spec.json` 跑的；从两份结果看，`full_c.spec.json` 只在 C11、C83、C81 的成长值上与它不同。这三张卡在 p1.1.4 不是成长卡，
+  成长值不计分，所以这一处不同在 p1.1.4 下不影响得分（推断，见 W5B_NOTES §5；`compare` 仍会提示规格文件不同）。
+- 与副本 r4f 的差别（逐行对照见 W5B_NOTES）：C74 按游戏是 +4 且 ×1.5（副本 ×2、不加）；机器人去掉了旧 C11 的“两颗 2 两颗 3”锁骰候选（W5），所以持有 C11 的行打法不同。
+- 速度：机器很忙、进程设为 Idle 时，每行 100 手约 4–130 秒（W5B 的 91 行小规格，4 线程，同一规格两次分别 10 分钟与 23 分钟；红组、再计条目最慢）。整份 `full_c` 是 1,733 行、
+  每行 500 手，按这个速度推算要十几个小时以上（推算，未实跑；与机器负载关系很大）。
+
 ## 快速计分模型与对拍（`Fast.cs`）
 
 **p1.1.5 的公式与状态见“p1.1.5 的改动与测量”一节，p1.1.1 的见“p1.1.1 的改动与测量”一节**；本节以下是 p1.0.0 / p1.1.0 写下的覆盖范围与判定办法，判定办法至今不变，
