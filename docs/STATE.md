@@ -6,10 +6,11 @@
 
 - 方案 §2.2、§2.3 中没有单独答复的 R1–R4、Q2–Q8 按方案推荐执行，逐条列在任务契约里；新卡与难度的名称、新卡插画、“恰好”条件、老玩家解锁在 CP1 请用户确认。
 - 已完成并提交：[规则细则](specs/v115/RULES_DELTA.md)与[实施读法](specs/v115/W4_OPEN_READINGS.md)；配置生成器 `tools/v115_config.py`（p1.1.5、存档结构 11、五档难度曲线为方案 §5.2 的初值）；规则与会话核心（散点与颜色进牌型倍率、简单顺子叠加、50 张改动卡、3 张新卡、成长与连携事件、按本局难度取目标）；正式记录加最高通关难度；新局面板的难度选择与对局中的难度显示；[卡面文字草稿](specs/v115/CARD_TEXT.md)。
-- 测试：会话宿主 633/643（余 8 组货架向量等独立参考、1 个 24 关流程用例等 W6 定稿曲线）；规则宿主与表现宿主里钉住 p1.1.4 数值的用例和全部黄金用例等 W4 的 `GoldenScoresV115.json`。改写逐条登记在 [TEST_CHANGES](specs/v115/TEST_CHANGES.md)。Unity 6000.6.7f1 无头编译通过，PlayMode 未跑。
-- 进行中：W4 独立参考实现（子代理，[任务书](specs/v115/briefs/W4_GOLDEN.md)）。下一步 W5 模拟器跟随新规则（[任务书](specs/v115/briefs/W5_SIMULATOR.md)），之后 W6 五档校准。
+- 测试：规则宿主 4,577/4,577、表现宿主 2,856/2,856、会话宿主 642/643（余 1 个 24 关流程用例，等 W6 定稿的一档曲线）。黄金用例改读 W4 的独立参考文件 `GoldenScoresV115.json`（2,582 份，新增 271 份全部手算核对），C# 与独立参考逐字段一致；对拍发现并改正一处实现问题（水涨船高的成长计划没有按卡列顺序）。Codex 按规则正文手算改写 138 个规则用例，与实现没有分歧。改写逐条登记在 [TEST_CHANGES](specs/v115/TEST_CHANGES.md) 与 [TEST_CHANGES_RULES](specs/v115/TEST_CHANGES_RULES.md)。PlayMode 新增难度选择 3 个用例，1080p 与 720p 均通过；全量 PlayMode 未跑。
+- 进行中：W5 模拟器跟随新规则（子代理，[任务书](specs/v115/briefs/W5_SIMULATOR.md)）；之后 W6 五档校准。W4 已完成，其 9 条读法已裁定（[W4_OPEN_READINGS](specs/v115/W4_OPEN_READINGS.md)）。
+- **待用户：CP1**（[审阅包](specs/v115/CP1_REVIEW.md)）：三张新卡的名称与插画、50 张改动卡的文字表、五档难度的名称与面板、四条规则读法。CP1 通过前不推广另外五套风格、不重烘标题字体。
 - Codex 已按 [W8A 任务书](specs/v115/briefs/W8A_NEWCARD_ART.md)出三张新卡默认风格样张（`ArtSource/AIConcepts/v115-newcards/`，各 3 次修订、推荐 r03），协调者已目视初审，待 CP1。生图前修好了 artgen 风格包核对：V1.1.3 删掉的 U07 图改从归档原件读，钉住的散列不变。
-- 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/P0Config.json`、`tools/v115_*`、`tools/balance_sim/**` 归 Claude；`tools/v115_golden.py`、`Game/Data/GoldenScoresV115.json`、`tests/test_v115_golden.py`、`evidence/v115/rules/` 归 W4 子代理。Unity 编辑器写操作只由 Claude 串行执行。
+- 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/**`、`tools/v115_*` 归 Claude；`tools/balance_sim/**` 归 W5 子代理。Unity 编辑器写操作只由 Claude 串行执行。
 - 依据：四轮方案与候选细则在 `docs/specs/v115/`。试算数值来自仓库外的模拟器副本（本机 `artifacts/cache/v115/sim115r4/`，不入库），正式数值以 W5、W6 在真实规则上的实测为准。
 
 ## V1.1.4 预发行已公开，CP2 待用户试玩
