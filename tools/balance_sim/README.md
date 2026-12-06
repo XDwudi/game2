@@ -1,9 +1,10 @@
 # 平衡模拟器（balance_sim）
 
-为平衡性方案提供数据的离线工具（v0.8 起用，现已升级到规则 p1.1.1）。它直接编译游戏的规则核心
+为平衡性方案提供数据的离线工具（v0.8 起用，现已升级到规则 p1.1.5）。它直接编译游戏的规则核心
 （`DicePrototype/Assets/Game/Core/Rules` 与 `Core/Session`），不修改游戏工程里的任何文件，也不被游戏加载。
 
-p1.1.1 的改动集中写在下面“p1.1.1 的改动与测量”一节；更早版本的小节保留原文，凡与 p1.1.1 不一致的地方以该节为准。
+p1.1.5 的改动集中写在下面“p1.1.5 的改动与测量”一节，p1.1.1 的在“p1.1.1 的改动与测量”一节；更早版本的小节保留原文。
+凡与 p1.1.5 不一致的地方以 p1.1.5 一节为准，其次以 p1.1.1 一节为准。
 
 ## 它做什么
 
@@ -12,8 +13,8 @@ p1.1.1 的改动集中写在下面“p1.1.1 的改动与测量”一节；更早
 | `verify` | 把模拟器内部的快速计分模型与游戏真实的 `ScoreCalculator.Evaluate` 逐次对拍，并打印每张控制器、每个首领减益、每种计分效果的覆盖次数 |
 | `cards` | 每张控制器在两个参照构筑里的等效倍率（有它 ÷ 没它的期望整关得分）与触发率；成长卡各列两行（成长 0 与标明的中期成长值）；改骰面的卡另列“正常打 6 关 / 12 关之后”两行 |
 | `scen` | 手工搭好的场景：骰面养成的终态、乘区四件套、裸装过关概率，以及 v1.0 各新流派的成型状态 |
-| `run` | 机器人通过真实的 `GameSession` 用合法命令打完整局，输出逐关到达率、通过率、金币收支、购买统计、死亡分布，以及 v1.0 的关卡类型、首领减益、战利品、高压挑战统计 |
-| `trace` | 把机器人指定种子的一局命令录成 JSON。`--steps` 指定前缀长度，`--full` 录到胜利或失败，供打包后的游戏回放并截图 |
+| `run` | 机器人通过真实的 `GameSession` 用合法命令打完整局，输出逐关到达率、通过率、金币收支、购买统计、死亡分布，以及 v1.0 的关卡类型、首领减益、战利品、高压挑战统计。p1.1.5：`--difficulty D1..D5` 选难度（缺省 D1） |
+| `trace` | 把机器人指定种子的一局命令录成 JSON。`--steps` 指定前缀长度，`--full` 录到胜利或失败，供打包后的游戏回放并截图。p1.1.5：同样接受 `--difficulty` |
 
 ## 运行
 
@@ -26,19 +27,22 @@ $env:NUGET_PACKAGES = "$PWD/tools/balance_sim/.nuget/packages"
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = "false"
 $env:DOTNET_ADD_GLOBAL_TOOLS_TO_PATH = "false"
-New-Item -ItemType Directory -Force evidence/v111/balance | Out-Null
-dotnet build tools/balance_sim/BalanceSim.csproj -c Release
-$sim = "tools/balance_sim/bin/Release/net10.0/BalanceSim.dll"
-dotnet $sim verify --n 300000 --out evidence/v111/balance/verify_p111.json --log evidence/v111/balance/verify_p111.log
-# cards / scen 是独立分析命令（p1.1.1 下能运行，W5a 只各跑过一次小样本确认不报错，没有留证据）。
-dotnet $sim cards --hands 3000 --threads 8 --out evidence/v111/balance/cards_p111.json --log evidence/v111/balance/cards_p111.log
-dotnet $sim scen --hands 2000 --threads 8 --out evidence/v111/balance/scen_p111.json --log evidence/v111/balance/scen_p111.log
-# 日常 smoke：20 局；300 局由协调者另行排期。
-dotnet $sim run --first 5000 --seeds 20 --threads 4 --out evidence/v111/balance/run_p111_smoke.json --log evidence/v111/balance/run_p111_smoke.log
-dotnet $sim trace --seed 5000 --steps 80 --out evidence/v111/balance/trace_p111_5000.json --log evidence/v111/balance/trace_p111_5000.log
+New-Item -ItemType Directory -Force artifacts/cache/v115/w5 | Out-Null
+# 输出目录用自己的（-o），不会与正在运行的另一个模拟器争用同一个 dll
+dotnet build tools/balance_sim/BalanceSim.csproj -c Release -o artifacts/cache/v115/w5/bin
+$sim = "artifacts/cache/v115/w5/bin/BalanceSim.dll"
+dotnet $sim verify --n 300000 --out artifacts/cache/v115/w5/verify_p115.json --log artifacts/cache/v115/w5/verify_p115.log
+# cards / scen 是独立分析命令（p1.1.5 下能运行，W5 只各跑过一次小样本确认不报错，没有留证据）；目标按 --difficulty 读。
+dotnet $sim cards --hands 3000 --threads 4 --out cards_p115.json --log cards_p115.log
+dotnet $sim scen --hands 2000 --threads 4 --difficulty D3 --out scen_p115.json --log scen_p115.log
+# 日常 smoke：每档 20 局；300 局由 W6 另行排期。--difficulty 缺省 D1。
+dotnet $sim run --first 5000 --seeds 20 --threads 4 --difficulty D3 --out artifacts/cache/v115/w5/run_p115_D3_smoke.json --log artifacts/cache/v115/w5/run_p115_D3_smoke.log
+# 送卡开局（W6）：每局开局就持有 C159 与 C29
+dotnet $sim run --first 5000 --seeds 4 --threads 4 --difficulty D3 --grant C159,C29 --out run_grant.json --log run_grant.log
+dotnet $sim trace --seed 5000 --full --difficulty D2 --out artifacts/cache/v115/w5/trace_p115_D2_5000.json --log artifacts/cache/v115/w5/trace_p115_D2_5000.log
 ```
 
-- 所有模式都接受 `--config <路径>`（模拟候选数值）和 `--log <文件>`（把屏幕输出同时写成 UTF-8 文件）。
+- 所有模式都接受 `--config <路径>`（模拟候选数值）、`--difficulty D1..D5`（p1.1.5，缺省 D1，未知档位报错退出）和 `--log <文件>`（把屏幕输出同时写成 UTF-8 文件）。
   不要用 PowerShell 的 `>` 重定向来存日志（中文会变成乱码），也不要接 `Select-Object -First N`（进程会在写出 JSON 之前被杀掉）。
 - 一次 300 局的 `run` 在 8 线程下约 20–40 分钟；结果与线程数无关（每个种子自成一局）。
   p1.1.1 实测：20 局、4 线程用了约 3.5 分钟，平均每局 31.3 秒（最慢的一局 119 秒，时间几乎都花在商店估值上）；按此推算 300 局在 4 线程下约 40 分钟（推算，未实跑）。
@@ -63,22 +67,34 @@ dotnet $sim run --first 5000 --seeds 300 --threads 10 --prepared --out evidence/
 - 历史回放使用 `--steps N` 截取前 N 条命令。p1.1.0 发布验证用 `trace --full --seed 5000 --out <整局记录.json>`。模拟器逐步重放命令，记录重排顺序、终局关号与阶段，以及首次进入各类界面和领取战利品的截图顺序，供 Windows 玩家包逐项核对。
   Windows 包生成后，在仓库根目录运行 `python tools/replay_v11.py --trace <整局记录.json> --out evidence/v11/replays/final`。运行器在新目录解压已核验的包，依次回放六套风格，保存截图、玩家日志和发布索引。
 
-### 关卡目标候选与校准
+### 关卡目标候选与校准（p1.1.5：一次一档）
+
+p1.1.5 的目标只在配置的 `difficulties[i].normalTargets`（D1…D5，各 24 个）里；关卡本身不再存目标，高压目标 = 普通目标 × 1.5（规则算出）。
+两个脚本一次只处理一档：读这一档的目标，写出一份**只有这一档目标变了**的候选配置，其余（另外四档、卡牌、商店……）原样复制。
 
 ```powershell
-# 24 个数 = 第 1..24 关的普通目标；高压关的 riskTarget 自动 = 普通目标 × 1.5
-python tools/balance_sim/make_targets.py --name v111_t1 --targets 160,320,500,...
-# p1.1.1 的常用写法：前三关锚点不动，只给第 4..24 关的 21 个数；--keep-anchors 在前三关被改动时报错
-python tools/balance_sim/make_targets.py --name v111_t1 --from 4 --keep-anchors 160,320,500 --targets 740,...
-dotnet $sim run --config tools/balance_sim/candidates/v111_t1.json --first 5000 --seeds 300 --threads 8 --out evidence/v111/balance/run_v111_t1.json --log evidence/v111/balance/run_v111_t1.log
-python tools/balance_sim/calibrate.py summary evidence/v111/balance/run_p111_300.json evidence/v111/balance/run_v111_t1.json
-python tools/balance_sim/calibrate.py predict --fit evidence/v111/balance/run_p111_300.json --base evidence/v111/balance/run_p111_300.json --from 4 --targets 740,...
-python tools/balance_sim/calibrate.py solve   --fit evidence/v111/balance/run_p111_300.json --base evidence/v111/balance/run_p111_300.json --from 4 --win 0.30 --boss-gap 0.03 --round
+# 24 个数 = 这一档第 1..24 关的普通目标
+python tools/balance_sim/make_targets.py --difficulty D3 --name v115_d3_t1 --targets 150,300,480,...
+# 只给第 7..24 关的 18 个数；--keep-anchors 在前几关被改动时报错
+python tools/balance_sim/make_targets.py --difficulty D3 --name v115_d3_t1 --from 7 --keep-anchors 150,300,480 --targets 14000,...
+# 在上一份候选上再改另一档（--source 缺省是游戏的 P0Config.json）
+python tools/balance_sim/make_targets.py --difficulty D4 --name v115_d34_t1 --source tools/balance_sim/candidates/v115_d3_t1.json --from 7 --targets ...
+dotnet $sim run --config tools/balance_sim/candidates/v115_d3_t1.json --difficulty D3 --first 5000 --seeds 300 --threads 4 --out run_v115_d3_t1.json --log run_v115_d3_t1.log
+python tools/balance_sim/calibrate.py summary run_p115_d3_300.json run_v115_d3_t1.json
+python tools/balance_sim/calibrate.py predict --fit run_p115_d3_300.json --base run_p115_d3_300.json --difficulty D3 --from 7 --targets 14000,...
+python tools/balance_sim/calibrate.py solve   --fit run_p115_d3_300.json --base run_p115_d3_300.json --difficulty D3 --from 7 --win 0.30 --boss-gap 0.03 --round --write v115_d3_t2
 ```
 
-- `make_targets.py` 只改 `normalTarget` 与高压关的 `riskTarget`（× 3/2），其余原样复制，写到 `tools/balance_sim/candidates/`。
-  p1.1.1：源配置必须是 p1.1.1；每个目标必须是偶数（规格 §11；× 1.5 与首领减益的 × 150% / × 200% 才是整数），奇数直接报错；没改到的关也按同样的规则复查一遍；模拟器自己的宽松校验也检查这两点。
-  三个模式都在 20 局冒烟的输出上跑通过（`summary`、`predict`、`solve`）；`solve` 的 `--from 4` 让前三关保持锚点。20 局的拟合没有统计意义，只说明脚本能跑。
+- `make_targets.py --difficulty Dk`（必填）：源配置必须是 p1.1.5（关卡里还有 `normalTarget` 的旧文件直接拒绝）。写出前对**整份结果**按游戏的
+  `ConfigValidation.ValidateDifficulties` 复查（模拟器的宽松校验 `ConfigValidationRelaxed.cs` 也按同样的规则查，候选目标与发布值不同照样接受）：
+  每档 24 个正的偶数十进制串；每关是上一关的 1.10–2.80 倍；同一关的目标随档位不降（D1 ≤ D2 ≤ … ≤ D5）；首领关目标在每个 TargetPercent 减益下仍是偶数
+  （`目标 × amount % 200 == 0`；现行 160% 与 250% 合起来要求首领目标是 20 的倍数）。一档改到越过相邻档时会报错，相邻档要在同一份候选里一起改（用 `--source` 串起来）。
+- `calibrate.py`：`summary` 给每份 `run` 标出难度（`difficulty`，p1.1.5 之前的 `run` 显示 `-`）与 `--grant`；`predict` / `solve` 只针对 `--base` 那份 `run` 的档位工作
+  （`--difficulty` 给了就必须与它一致，否则报错），固定的前几关取自它的 `summary.targets`；`--fit` 可以混用各档的 `run`（拟合的是“实力 ÷ 目标 → 通过率”，与档位无关），输出会列出用到的档位。
+  `solve` 求出的目标是偶数，首领关再取到 TargetPercent 要求的倍数（按 `--source` 里的减益算，现行为 20）。`--write <名字>` 把显示的 24 个目标写进 `--source` 的副本、只换这一档
+  （走 `make_targets.build`，同样的检查），写到 `tools/balance_sim/candidates/<名字>.json`。
+  W5 在每档 20 局的 p1.1.5 冒烟输出上跑通了 `summary`、`summary --md`、`predict`、`solve`（`artifacts/cache/v115/w5/calibrate_summary_smoke.txt`），在更小的样本上跑通了 `predict --write`
+  与 `make_targets.py --source` 串联，并确认越档、奇数、步长越界都会报错、模拟器能读入写出的候选并拒绝违规的配置；拟合没有统计意义，只说明脚本能跑。
 - `calibrate.py summary` 汇总若干次 `run`：通关率、每四关一段的死亡占比、逐关与分关卡类型的通过率、高压接受率、最后一关（终局减益生效前）的实力 ÷ 目标。
 - `calibrate.py predict / solve` 是挑候选时用的纸面估算，**只用于选候选，不是证据**，每个候选都要真跑：
   用已有模拟拟合“实力 ÷ 目标 → 通过率”（全部 24 关），再把每个种子按新目标重走一遍。高压关按机器人自己的规则重新决定接不接
@@ -86,9 +102,93 @@ python tools/balance_sim/calibrate.py solve   --fit evidence/v111/balance/run_p1
   `solve` 按目标反推：给定通关率，让六个四关段的死亡数相等、首领关比同段其他关难 `--boss-gap`、任何一关不低于 `--min-clear`。
 - `make_candidate.py`、`fill_plan.py` 与 `report_tables.py` 是 v0.8 方案用的旧脚本，输入是 `baseline/` 里冻结的旧配置。
 
+## p1.1.5 的改动与测量（W5）
+
+工作包 W5（`docs/specs/v115/briefs/W5_SIMULATOR.md`）。规则依据：游戏代码（`Core/Rules/ScoreCalculator.cs`、`ScoreExplanation.cs`、`ControllerRules.cs`、`Core/Session`），
+其次 `docs/specs/v115/RULES_DELTA.md`。实施备注、删掉的试算开关与读法问题在 `docs/specs/v115/W5_NOTES.md`。试算副本（`artifacts/cache/v115/sim115r4`）的参数开关
+（`R2`、`CAND`、params 文件）一概没有搬：每个数都直接读配置，与 `ScoreCalculator.Evaluate` 读法相同。
+
+### 快速计分（`Build.Score`）
+
+得分 = B × H × R × (1 + A) × M × G；**H = max(1, 同点牌型 + 顺子 + 散点 + 颜色 + 卡牌的牌型倍率加值)**，之后 NoRepeatHand（散点不受）、HandHalf。
+
+- **牌型表 14 行**，散点是第 14 行（下标 13，`Params.SCATTER`），结构优先级最低；`Score` 的主牌型 −1 仍表示散点。主牌型是散点时 H 加散点这一行按等级的值（ZeroLevels / LevelsDown 照常）。
+  `Build.prev`（上一手主牌型）−2 = 还没有，−1 = 散点：C43 对重复的散点也触发。
+- **颜色是 H 的一项**（读配置：全红 150 + 150 × 等级，全蓝 100 + 100 × 等级）；NoRed / NoBlue 只清对应项。C18 触发时颜色项 = 全红项 + 全蓝项（各自被取消时为 0，只算一次）。加成区 A 不再有颜色。
+- **顺子**：所需长度 = max(C29 的 `minimumStraightLength`, 5 − 生效 C29 来源数 × `lengthReductionPerSource`)，模仿算来源；最长连续段 L 含封印骰；顺子行始终是完整值。
+- **新卡**：C159 每个来源一个因子 (150 + 200 × (L − 所需长度)) / 100；C160 = 再计事件数 E（未封印骰的再计次数之和，表里如一不算）× 25 × 触发来源数，一笔整手基础分，BaseAddHalf 合计减半一次；C161 是条件加成成长卡，每次提交都触发。
+- **新的再计来源**：C03（第一颗）、C20（最后一颗是 6 时，不要求满栏）、C80（和为 7 的点数对，每个点数最靠左的 m 颗）、C92（六面同色骰）、C106（首尾两颗）、
+  C109（任何颗数：奇数颗中间一颗 2 次，偶数颗中间两颗各 1 次）、C137（明星点数的骰，按来源）、C147（第一颗，每个来源 min(3, 留池骰数) 次）。C68 在本关第一次提交也触发；C65、C66、C67 的次数与点数读配置。
+- **其他卡**：C84 / C85 “恰好”2 / 3 颗；C11 / C86 按 pairKinds；C86 一个因子 2^(pairKinds − 1)；C103 三档（≤3 ×5、4 ×3、5 ×1.5）；C82 / C149 / C142 走固定乘法，C74 同时 +4 与 ×1.5；
+  C06 整手基础分 = 不同点数 × 12（每次都触发）；C36 / C37 不再要求空格。
+- **成长类别**（`Params.gKind`）：1 加成、2 基础分、3 乘法（原有）；**4 牌型倍率**（C11 C81 C83 C84 C85：触发时成长值加进 H）；**5 条件加成**（C08 C14 C18 C28 C40 C75 C77 C102 C144 C148 C153 C156 C161：
+  触发时成长值加进 A，C148 另加每剩 1 次投掷 +1）；**6 每道具基础分**（C135：每个来源 道具数 × (25 + 成长值)，BaseAddHalf 按来源减半，`Build.g135Full / g135Half`）。成长值 = 起步 + 追赶 + 已成长（GrowthHalf 读一半），新类别没有追赶值。
+- **逐骰加分**：C34 / C35 目标点数 +5、C24 红色 1 点 +10，与 C10、C92 一样属于骰子贡献（再计与骰子倍率都作用在它上面），BaseAddHalf 逐来源减半。
+- `Build.lastRetrigEvents / lastRun / lastReqLen / lastStraight / lastFlags` 是上一次 `Score` 的附带输出（`verify` 与机器人的成长估计读，不影响得分）；`lastFlags` 是各张新成长卡的触发条件（`Build.GrowthFlag`），不论是否持有。
+
+### `verify`
+
+判定标准不变（精确有理数相对误差 ≤ 1e-9、取整分数、主牌型、触发能力集合、来源实例顺序、加成合计），另加三项：快速计分的再计事件数、最长连续段、所需长度必须分别等于真实计分的
+`retriggerEvents`、`straightRunLength`、`straightRequiredLength`。
+
+随机构筑新增：一半的样本在抽好的卡列上再随机插 1–3 张 p1.1.5 改动或新增的卡（`Program.V115Cards`，54 张：50 张改动卡、C43、三张新卡）；持有 C29 的样本一半再加 1–2 张 C29（2、3 个来源）；
+三种新的引导形状：13 = 长 2–6 的连续点数（持有 C29 / C159 / C83 / C142 的样本一半用它），14 = 和为 7 的点数对（C80），15 = 指定大小的同点组（4+2、3+2、3+3、2+2+2、4+1、2+1+1、3+1+1、2+2+2+2、4、3+2+2；
+C84 / C85 / C86 / C11 / C28 / C82）。新成长类别不抽追赶值（规则里恒为 0），成长值照旧 0–1200。C34 / C35 仍在配置的 `nonSubmitControllerIds` 里（不能带计分附魔，W4 读法 G-03），
+但现在逐骰计分，覆盖表把它们当计分卡（要求出现且触发、两张同时触发）。原 `v111` 条目里与颜色进加成区有关的改成读 `colorHandMult100`，C103 的两条改按永久骰数分档。
+
+覆盖表里以 `v115 ` 开头的条目与原来的表一样，任何一项为 0 即判失败：散点作为主牌型（0 级 / 升过级）、C43 重复散点；H 里的颜色项（全红、全蓝、C18 两色、C18 一色被取消、被 NoRed / NoBlue 取消）与加成区没有颜色；
+C29 1 / 2 / 3 个来源各自“只有叠加才成立的顺子”、4 个以上到下限；C159 因子（L = 所需长度、L 更长、两个来源）；C160 加基础分 / 持有但没有再计；每个新的再计来源（C03、C20、C80、C92、C106、C137、C147、C147 封顶、
+C109 偶数颗、C109 一颗）；C68 本关第一次提交；C65 三次、C66 再计 3 点 / C67 再计 2 或 4 点；C84“恰好两颗”旁边有更大的同点组、持有 C84 但只有四条不触发；C85 葫芦里的恰好三颗、持有 C85 但只有四条不触发；
+C86 三种以上对子的幂；C103 第三档；C74 加成与乘法；C82 / C149 / C142 的因子；C81 一颗；C06 基础分；每张牌型倍率成长卡与条件加成成长卡带着已成长值计分；C135 带着已成长值；模仿新类别成长卡；
+GrowthHalf 减半新类别的已成长值；C34 / C35 / C24 的逐骰加分（读真实计分的逐骰解释步骤）、BaseAddHalf 下的逐骰加分；BaseAddHalf 与 C160；MultiplierHalf 与 C159。
+
+实测见下面“W5 的测量”。
+
+### 难度与开局送卡
+
+- 开一局的模式（`run`、`trace`，以及 `cards` / `scen` / `stack` 的起始状态）都接受 `--difficulty D1..D5`（缺省 D1），NewRun 带 `difficultyId`，会话开出的难度与要求不符时报错。
+  关卡目标一律按本局难度读（`GameConfig.StageNormalTarget / StageRiskTarget`，在 `ConfigValidationRelaxed.cs` 里照抄游戏的实现）。
+- `run` 的 JSON 顶层与 `summary` 都有 `difficulty`，`summary.targets` 与 `stages[].target` 是这一档的目标；顶层 `grant` 列出 `--grant`；`logs[]` 每局多 `difficulty` 与 `finalLevels`（终局大于 0 的牌型 / 颜色等级，含散点）；
+  `CardSnap.growthKind` 多了 `handAdd`、`conditionalAdditive`、`perItemBase`。
+- `trace` 的 NewRun 一步带 `difficultyId`，文件头有 `difficultyId`；离线重放后核对会话确实开在这一档。`trace` 不接受 `--grant`（送卡不是命令，重放不出来）。
+- `run --grant C159,C29`：每局开局就持有列出的卡 / 道具（p1.1.1 起就有；W6 的送卡开局测试用它），送的卡没有附魔、成长为 0；不存在的 id 报错退出。
+
+### 机器人
+
+| 机制 | 做法 |
+| --- | --- |
+| 新的成长类别 | 见下表；与原有成长卡一样只在商店估值时按视野（≤ 6 关，危险时 2 关）预支成长，没有上限 |
+| 散点 | 模拟手牌的主牌型统计里散点照常计数（下标 13），研习按“这个牌型占模拟手牌至少 1/8”挑，散点也在内；货架的 `up:scatter` 照常估值 |
+| 规划器 | 锁骰候选多一个“最长连续段”（锁定与刚掷出的骰子里最长的一段连续点数，每个点数一颗），段长 ≥ max(2, 所需长度 − 2) 时提供（试算 r4f 的做法；C29 叠加后所需长度变短，C159 想要更长的段）；去掉了旧 C11 的“两颗 2 两颗 3”候选 |
+| 提交顺序 | C147、C03 的再计算在第一个位置，C109 偶数颗时算在中间两个位置；C20、C65 不再只在满栏时考虑最后一个位置 |
+| 其余 | 不变；规划器自检（预测分 = 会话实得分）照旧，应为 0 |
+
+新成长类别怎么估值（S = 最近各关平均用掉的提交次数；“占比”= 模拟手牌里满足这张卡触发条件的提交占比，来自 `Build.lastFlags`）：
+
+| 卡 | 每关成长 |
+| --- | --- |
+| C11 C81 C83 C84 C85（牌型倍率）；C08 C14 C144 C40 C28 C156 C75 C77 C18（条件加成） | 每次的成长 × S × 占比 |
+| C153 开门红 | 每次的成长 × 1（每关都有第一次提交） |
+| C102 背水一战 | 每次的成长 × 已过各关里用到了最后一次提交的占比（先验 0.3；机器人过关即停） |
+| C148 见好就收 | 每次的成长 × S × 模拟手牌提交时的平均剩余投掷次数（它按剩余次数 × 0.1 成长） |
+| C161 水涨船高 | 每次的成长 × S × 每次提交里其他会成长的真实卡数（C55 1、C56 无红占比、C57 红组 ≥3 占比、C54 同牌型占比、C153 1/S、C102 上一行/S、其余新成长卡按各自占比；模仿、C135、C60、C61、C62 不算） |
+| C135 囤积居奇 | 每次的成长 × 最近各关平均使用的道具数（钥匙串每用一次算一次，与 C134 相同） |
+| C60 千锤百炼 | 原有“每笔骰面改造 +50”之外，再加 30 × 每关“卡牌改骰面”的时点数。这是声明的估计：S × 至少一张持有的改面卡在这次提交里改面的概率（各卡独立：C38 C117 C118 C119 C122 C124 0.9，C123 C127 C36 C37 0.8，C126 0.7，C07 0.5 / S，C15 0.3，C26 0.2），持有 C115 / C120 / C121 再加 1；它不管骰面改完没有，后期偏高 |
+
+已持有的卡用当前构筑的模拟手牌算占比；只是候选的卡（货架、战利品、赠礼）会改变打法，所以用“加上这张卡（按起步值）的构筑”再估一次实力时的占比（每个这样的候选多一次实力估计，`powerSecondsBy` 里记为 `growth-rate`）。
+
+### W5 的测量（证据在 `artifacts/cache/v115/w5/`，细节见 `docs/specs/v115/W5_NOTES.md`）
+
+- `verify_p115.json` / `.log`（300000 例）：不一致 0，最大相对误差 4.67e-15；129 张计分卡全部“出现且触发”、两张同时触发（最少 C155：235 / 31）；70 条 `v115` 计数全部大于 0，
+  最少的是 MultiplierHalf 与 C159（28）、C18 一色被取消（33）、BaseAddHalf 与 C160（77）；首领减益里改变得分最少的 B21（195），计分效果里最少的 NoRepeatHand（195）。
+- 每档 20 局冒烟（`run_p115_D1..D5_smoke.json` / `.log`，种子 5000–5019，4 线程，只说明能跑，不是校准）：通关 D1 12、D2 9、D3 8、D4 3、D5 0；每局 47–112 秒；
+  规划器自检合计 3,476 次提交 0 不一致；被拒命令、预告不一致、运行错误全部为 0。
+- `run_p115_D3_grant_C159_C29.json`（`--grant C159,C29`，4 局）：开局都持有两张卡，自检 0 不一致；机器人会把送的卡当普通卡对待，可能卖掉。
+- `trace_p115_D2_5000.json`（`trace --full --difficulty D2`）：328 步全部重放接受，重放开在 D2。
+
 ## 快速计分模型与对拍（`Fast.cs`）
 
-**p1.1.1 的公式与状态见“p1.1.1 的改动与测量”一节**；本节以下是 p1.0.0 / p1.1.0 写下的覆盖范围与判定办法，判定办法至今不变，
+**p1.1.5 的公式与状态见“p1.1.5 的改动与测量”一节，p1.1.1 的见“p1.1.1 的改动与测量”一节**；本节以下是 p1.0.0 / p1.1.0 写下的覆盖范围与判定办法，判定办法至今不变，
 但其中的数值口径（颜色倍率、黄金翻倍、成长值 0–200、等级 0–8、`GrowthZero`、C90 等）已被 p1.1.1 取代。
 
 `Build.Score` 用 double 复刻 `ScoreCalculator.Evaluate`。p1.0.0 覆盖：
@@ -289,6 +389,8 @@ p1.1.1 的镀金是例外：它的增益是算出来的，所以只要每金币�
 
 ### 成长卡怎么估值
 
+p1.1.5 的三种新成长类别（牌型倍率、条件加成、C135）与 C60 的“卡牌改骰面”成长见“p1.1.5 的改动与测量 / 机器人”的表；下表是原有的 16 张。
+
 p1.1.1（规格 §5）：成长卡的牌面值 = 配置起步值 + 追赶值 + 事件累计，三者都是整数（加成与乘法卡是百分单位，基础分卡是整数分），**没有上限**。
 货架或战利品报价上的卡带着追赶值，估值时原样继承（`WithController`）；事件累计从 0 开始。
 商店估值时，对构筑里的每张成长卡（已有的和候选的一视同仁）先把事件累计推到
@@ -373,12 +475,12 @@ C128 吹玻璃、C145 防碎膜已随 p1.1.1 移除。
 
 ## `run` 的输出（JSON）
 
-顶层：`config`、`configPath`、`bot`、`firstSeed`、`seeds`、`runs`、`errors`、`wins`、`plannerSelfCheck {predicted, mispredicted}`、
+顶层：`config`、`configPath`、`difficulty`（p1.1.5）、`grant`（p1.1.5）、`bot`、`firstSeed`、`seeds`、`runs`、`errors`、`wins`、`plannerSelfCheck {predicted, mispredicted}`、
 `rejectedOptionalCommands`（会话拒绝的可选命令数，应为 0）、`rejectedShopCommands` 与 `shopRejections`（全部商店拒绝，含强制命令和失败局，应为 0）、`quoteMismatches`（会话预告的预算与规则不一致的次数，应为 0）、`summary`、下列各表，以及 `logs`（逐局逐关的原始记录）。
 
 | 字段 | 内容 |
 | --- | --- |
-| `summary` | `winRatePct`、`deathsByStage`、`deathShareByBlockPct`、`deathsByStageKind`、`lastStagePowerOverTargetMedian`（最后一关，终局减益生效前）、`lastStagePowerOverTargetWithModifierMedian`、`clearPctByStage`、`targets`、`stageKinds`、`riskTargetFactor` |
+| `summary` | `winRatePct`、`deathsByStage`、`deathShareByBlockPct`、`deathsByStageKind`、`lastStagePowerOverTargetMedian`（最后一关，终局减益生效前）、`lastStagePowerOverTargetWithModifierMedian`、`clearPctByStage`、`difficulty`（p1.1.5）、`targets`（这一档的 24 个普通目标）、`stageKinds`、`riskTargetFactor` |
 | `stages[]` | 逐关：`kind`、`target`、`reach`、`clear`、`subs`、`overkill`、`power` / `safePower`（入关时的估算 ÷ 实际目标）、`powerRaw` / `safePowerRaw`（不带减益 ÷ 普通目标）、金币收支、`ctrl`、`slots`、`dice`、`risk`（接高压的比例） |
 | `stageKinds[]` | 普通 / 高压 / 首领：到达数、通过数、通过率 |
 | `pressure` | `offered`、`accepted`、`acceptedPct`、`clearedWhenAcceptedPct`、`clearedWhenDeclinedPct`、`byStage[]` |
@@ -387,7 +489,7 @@ C128 吹玻璃、C145 防碎膜已随 p1.1.1 移除。
 | `duplicates` | `shelf` / `loot`：重复获得次数、全部卡牌获得次数、比例；`atDeath` / `atWin`：局数、终局总张数、额外副本数、含重复的局数及直方图；`cards[]` 按重复获得次数排序，含各卡来源次数、胜/负终局张数及同名最多张数 |
 | `gifts` | 杂货郎 / 铁匠铺赠礼里拿走的内容与次数 |
 | `itemsUsedPerRun` | 每局使用各道具的次数 |
-| `cards[]` | 全部 150 张控制器：`shownPerRun`（货架出现）、`perRun`（购买）、`buyPctOfShown`、`lootPerRun`（战利品领取）、`grantedPerRun`（滥竽充数给的）、`avgStage`、`finalPct`、`winPct` |
+| `cards[]` | 全部控制器（p1.1.5 为 153 张）：`shownPerRun`（货架出现）、`perRun`（购买）、`buyPctOfShown`、`lootPerRun`（战利品领取）、`grantedPerRun`（滥竽充数给的）、`avgStage`、`finalPct`、`winPct` |
 | `items[]` | 兼容旧版的购买表（控制器之外的商品，以及买过的控制器） |
 
 `logs[].stages[]` 的新字段：`kind`、`riskOffered`、`targetBase`、`powerRaw` / `safeRaw`、`powerMod` / `safeMod` / `targetMod`、`modifier`、`nullifiedBy`、
@@ -465,6 +567,7 @@ trace 还将导出的命令头部送回真实会话重放一次，报告接受�
    - `cards` 的 `@s6 / @s12` 行不模拟金币、成长值、玻璃碎裂与随机的关末效果；每关固定打满 3 手（真实对局里机器人平均只用 2 手左右，养成更慢）。
 6. `ConfigValidationRelaxed.cs` 取代了游戏里钉死数值的 `Validate()`，只在模拟器里生效；p1.0.0 起它也提供 `Modifier`、`Loot`、`ModifierEffects`，
    并检查周期结构、首领池、战利品种类与目标的整除性。p1.1.1 起还检查：普通目标为偶数、高压目标恰为普通的 3/2、去重名单与追赶步长等新字段存在。
+   p1.1.5：牌型表 14 行、最后一行是散点；目标只在 `difficulties` 里，按 `ValidateDifficulties` 的规则检查（见“关卡目标候选与校准”），并照抄 `Difficulty` / `StageNormalTarget` / `StageRiskTarget` 三个访问器。
 7. p1.1.1 新增的盲区。**会让实力被低估的**：
    - 成长卡只按 6 关视野估值、打法不配合（不为深蓝交全蓝、不为连庄保牌型、不为抛光匠冲高分、达标就结束本关），真实玩家养得更快更久。
    - 骰面培养只用了四种自选改造，其中只有镀金是按算式稳定购买的；染色、精雕仍受噪声门槛限制，配重、镜像、削点不进自选。它不会围绕某个牌型把整套骰面改成型。
@@ -482,6 +585,13 @@ trace 还将导出的命令头部送回真实会话重放一次，报告接受�
    - 实力估计每次只抽 32 手；后期构筑的单手分布很宽，单个种子的 `power` 噪声不小，校准应看中位数与分位数。
    - 裸装起手：规划器“每手打最高分”的平均手约 166–171 分（`cards` / `scen` 各一次小样本），精确动态规划的最优是 184.6（`opening_dp.py`），即机器人的起手打法约为最优的九成；
      20 局冒烟里第 1 关过关 19 局。样本都小，只能说明量级。
+
+8. p1.1.5 新增的盲区：
+   - 对局里的打法仍然只求这一手得分最高（达标即停），不会为了新成长卡多交、换牌型或刻意交全不同点数 / 顺子 / 恰好两颗；成长只在商店估值时按模拟手牌的占比预支。
+   - C102 背水一战按“已过各关用到最后一次提交的占比”估成长，机器人过关即停，这个占比偏低；C153 每关 1 次是准确的。
+   - C161 的“每次提交里其他会成长的卡数”与 C60 的“卡牌改骰面时点”都是声明的估计（见上面的表），不是测量；C60 的估计不管骰面改完没有，后期偏高。
+   - 候选成长卡的触发占比按起步值的构筑测一次，长大以后的卡对打法的拉力更大，这一点被低估。
+   - 不为囤积居奇（C135）刻意留道具；它的成长按机器人自己用道具的频率估。
 
 ## 裸起手精确动态规划（`opening_dp.py`，V1.1.1）
 
