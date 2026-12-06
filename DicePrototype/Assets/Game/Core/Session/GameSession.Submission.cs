@@ -113,7 +113,9 @@ namespace DiceCraft.Core
         private void ApplySubmissionEffects(RunState s, SubmissionSnapshot snapshot, ScoreBreakdown score)
         {
             var plan = score.afterScorePlan;
+            cardFaceChanged = false;
             ApplyPermanentEffects(s, snapshot, plan);
+            GrowOnCardFaceChange(s, "submission", null);
             // v1.1.1 sections 5 and 5.1: the plan lists real, effective instances only. `halve` keeps half of what the
             // card has grown, rounded down to its unit; the start value and the catch-up are never touched. GrowthHalf
             // only changes what the scorer reads. (GrowthFreeze was retired in p1.1.2.)
@@ -274,7 +276,7 @@ namespace DiceCraft.Core
             foreach (var w in watched)
             {
                 if (w.die.lifetime != "permanent" || SameFaceProperties(w.before, w.face)) continue;
-                w.face.cultivated = true;
+                w.face.cultivated = true; cardFaceChanged = true;
                 foreach (var source in sources)
                 {
                     var owner = s.controllers.FirstOrDefault(c => c.instanceId == source.stateOwnerId);
@@ -424,6 +426,9 @@ namespace DiceCraft.Core
         private void ApplyStageEndControllers(RunState s, bool bossStage, bool lastStage)
         {
             var sources = Sources(s);
+            // v1.1.5 (RULES_DELTA 6.3): the stage-end face effects are one occasion of C60's card-face event; a C60 that C112
+            // grants during this settlement does not grow on it.
+            cardFaceChanged = false; var c60Held = new HashSet<string>(s.controllers.Where(c => c.definitionId == "C60").Select(c => c.instanceId), StringComparer.Ordinal);
             // v1.1.1 section 6.1: every C120 source first, then every C121 source, each in emitter order; per source and
             // per permanent die (creation order) the up to facesPerDie lowest / highest faces that can still move, ties
             // by face id, each moved by one step.
@@ -500,6 +505,26 @@ namespace DiceCraft.Core
                 }
             }
             s.effectRngState = rng.State;
+            GrowOnCardFaceChange(s, "settlement", c60Held);
+        }
+
+        /// <summary>v1.1.5 (RULES_DELTA 6.3): set by <see cref="Rewrite"/> when a card effect really changed a face of a permanent
+        /// die (every Rewrite is a card effect; shop upgrades and items do not pass through it).</summary>
+        private bool cardFaceChanged;
+        /// <summary>v1.1.5 (RULES_DELTA 6.3): after the face effects of a valid submission, and after the stage-end face effects
+        /// of a settlement, every real, effective C60 (held before the occasion when <paramref name="heldBefore"/> is given)
+        /// grows once by cardChangeEvent if a card changed a permanent face in it. The shop's per-upgrade growth is separate.</summary>
+        private void GrowOnCardFaceChange(RunState s, string occasion, HashSet<string> heldBefore)
+        {
+            bool changed = cardFaceChanged; cardFaceChanged = false;
+            if (!changed) return;
+            long delta = cfg.Controller("C60").parameters.cardChangeEvent; if (delta == 0) return;
+            var disabled = ActiveDisabled(s);
+            foreach (var c in s.controllers.Where(x => x.definitionId == "C60" && !disabled.Contains(x.instanceId) && (heldBefore == null || heldBefore.Contains(x.instanceId))))
+            {
+                long before = c.state.growth; c.state.growth = checked(before + delta);
+                s.lastEffects.Add(new EffectRecord { kind = "ControllerGrown", sourceId = "C60", detail = c.instanceId, oldValue = before, newValue = c.state.growth });
+            }
         }
 
         /// <summary>Detached read-only quote; no action sequence, RNG, score or reward is changed.</summary>

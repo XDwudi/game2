@@ -38,7 +38,11 @@ namespace DiceCraft.Core
                     case "C10": if (pip == p.pip) add = p.perDieAdd; break;
                     case "C13": if (pip % 2 == 1) add = p.oddPerDieAdd; break;
                     case "C17": if (p.pips.Contains(pip)) add = p.perDieAdd; break;
-                    case "C20": if (snapshot.dice.Length == snapshot.capacity && index == snapshot.capacity - 1 && pip == p.lastActualCapacitySlotPip) add = p.perDieAdd; break;
+                    // v1.1.5 (RULES_DELTA 4.5): without requireFullCapacity C20 reads the last submitted die of any submission.
+                    case "C20": if ((p.requireFullCapacity ? snapshot.dice.Length == snapshot.capacity && index == snapshot.capacity - 1 : index == snapshot.dice.Length - 1) && pip == p.lastActualCapacitySlotPip) add = p.perDieAdd; break;
+                    // v1.1.5 (RULES_DELTA 4.4, 4.6, R-08): per-die adds of C34 / C35 (a target pip) and C24 (a red die showing its mapped pip).
+                    case "C34": case "C35": if (p.targetPips.Contains(pip)) add = p.perDieAdd; break;
+                    case "C24": if (color == "red" && pip == p.redGroupKeyFrom) add = p.perDieAdd; break;
                     case "C39": if (color == p.effectiveColor) add = p.perDieAdd; break;
                     case "C92": if (DieFacts.MonoColor(die)) add = p.perDieAdd; break;
                     case "C94": add = DieFacts.OppositePip(die, cfg); break;
@@ -86,6 +90,8 @@ namespace DiceCraft.Core
             int firstBase = steps.Count;
             Add(steps, "C27", breakdown.pairBaseAdd, ref value); Add(steps, "C44", ExactScoreMath.Parse(breakdown.walletBaseAdd), ref value); Add(steps, "C48", breakdown.emptySlotBaseAdd, ref value); Add(steps, "C50", breakdown.steadyBaseAdd, ref value);
             foreach (var add in breakdown.controllerBaseAdds ?? Array.Empty<ControllerBaseAdd>()) Step(steps, "controller_base", sources.Single(s => s.emitterId == add.emitterId), "+", ref value, new ExactFraction(ExactScoreMath.Parse(add.amount), 1));
+            // v1.1.5 (RULES_DELTA 5, O-06): C160's add is one line for all its sources (retrigger events x 25 x sources).
+            Add(steps, "C160", breakdown.retriggerBaseAdd, ref value);
             bool silence = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "EnchantSilence");
             int enchantBase = baseHalf ? cfg.enchantRules.baseAdd / 2 : cfg.enchantRules.baseAdd;
             if (!silence && enchantBase > 0) foreach (var source in sources.Where(s => s.enchantmentId == "base10" && breakdown.triggeredSourceIds.Contains(s.emitterId))) Step(steps, "enchantment_base", source, "+", ref value, new ExactFraction(enchantBase, 1));
@@ -94,8 +100,10 @@ namespace DiceCraft.Core
             // v1.0: the hand step shows the multiplier before NoRepeatHand / HandHalf; the boss step carries the rest.
             int handBefore = breakdown.handMultBeforeModifier100 > 0 ? breakdown.handMultBeforeModifier100 : breakdown.totalHandMult100;
             Step(steps, "hand", null, "×", ref value, new ExactFraction(handBefore, 100));
-            // v1.1.3: C142 multiplies on the controller side instead of adding to the hand multiplier.
-            steps[steps.Count - 1].note = string.Join(",", sources.Where(s => (s.abilityId == "C84" || s.abilityId == "C85") && breakdown.triggeredSourceIds.Contains(s.emitterId)).Select(s => s.abilityId + ":" + cfg.Controller(s.abilityId).parameters.handMultAdd100));
+            // v1.1.5 (RULES_DELTA 2.1, 4.1): the card adds to H are the growth values of C11, C81, C83, C84 and C85 (display only;
+            // the colour and scatter terms are breakdown.colorHandMult100 and scatterMult100).
+            bool growthHalf = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "GrowthHalf");
+            steps[steps.Count - 1].note = string.Join(",", sources.Where(s => ControllerRules.IsGrowthHandAdd(s.abilityId) && breakdown.triggeredSourceIds.Contains(s.emitterId)).Select(s => s.abilityId + ":" + ControllerRules.GrowthValue(cfg, s.abilityId, s.state, growthHalf)));
             if (handBefore != breakdown.totalHandMult100) Step(steps, "boss_hand", new AbilitySource { abilityId = snapshot.modifierId }, "×", ref value, new ExactFraction(breakdown.totalHandMult100, handBefore));
             Step(steps, "red_group", null, "×", ref value, new ExactFraction(breakdown.redMult100, 100));
             steps[steps.Count - 1].note = string.Join(",", new[] { breakdown.redPoolCount > 0 ? "C73:" + breakdown.redPoolCount : null, breakdown.redBonusCount > 0 ? "C146:" + breakdown.redBonusCount : null }.Where(x => x != null));

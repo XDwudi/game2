@@ -47,9 +47,9 @@ namespace DiceCraft.Core
         public static int SourceCount(IEnumerable<AbilitySource> sources, string abilityId) => sources.Count(s => s.abilityId == abilityId);
         private static bool IsActiveDefinition(string id)
             => id != null && id.Length >= 3 && id.Length <= 4 && id[0] == 'C' && int.TryParse(id.Substring(1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number) && number >= 1 && number <= LastControllerNumber && id == "C" + number.ToString("D2") && Array.IndexOf(RetiredControllerNumbers, number) < 0;
-        /// <summary>v1.1.3: controller ids run C01-C158; these numbers are retired for good and never accepted
-        /// (C78 and C79 since p1.1.3, RULES_DELTA 6.1).</summary>
-        public const int LastControllerNumber = 158;
+        /// <summary>v1.1.5: controller ids run C01-C161 (C159-C161 new, RULES_DELTA 5); these numbers are retired for good and
+        /// never accepted (C78 and C79 since p1.1.3, RULES_DELTA 6.1).</summary>
+        public const int LastControllerNumber = 161;
         private static readonly int[] RetiredControllerNumbers = { 4, 16, 23, 78, 79, 90, 128, 145 };
         /// <summary>v1.1.1: stable enchantment ids. base10 adds enchantRules.baseAdd to the base score, mult2 adds
         /// enchantRules.scoreAdd100 to the additive zone, slotless frees the ordinary slot.</summary>
@@ -62,7 +62,18 @@ namespace DiceCraft.Core
         public static bool IsGrowthAdditive(string id) => GrowthAdditives.Contains(id);
         public static bool IsGrowthMultiplier(string id) => GrowthMultipliers.Contains(id);
         public static bool IsGrowthBase(string id) => GrowthBases.Contains(id);
-        public static bool HasGrowth(string id) => GrowthAdditives.Contains(id) || GrowthMultipliers.Contains(id) || GrowthBases.Contains(id);
+        // v1.1.5 (docs/specs/v115/RULES_DELTA.md 6.1): three growth kinds without a shop catch-up (their growthCatchup stays 0).
+        // Hand: while the card triggers its value joins the hand multiplier. Conditional: while it triggers its value joins
+        // the additive zone (C148 adds it to its per-roll bonus). Item base: C135's base points per held item = baseAddPerItem
+        // + value. A real instance grows when its own source triggered (C148 by rolls left x event; C161 by its own rule).
+        private static readonly HashSet<string> GrowthHandAdds = new HashSet<string>(new[] { "C11", "C81", "C83", "C84", "C85" }, StringComparer.Ordinal);
+        private static readonly HashSet<string> GrowthConditionalAdditives = new HashSet<string>(new[] { "C08", "C14", "C18", "C28", "C40", "C75", "C77", "C102", "C144", "C148", "C153", "C156", "C161" }, StringComparer.Ordinal);
+        public static bool IsGrowthHandAdd(string id) => GrowthHandAdds.Contains(id);
+        public static bool IsGrowthConditionalAdditive(string id) => GrowthConditionalAdditives.Contains(id);
+        public static bool IsGrowthPerItemBase(string id) => id == "C135";
+        /// <summary>v1.1.5: a growth card of one of the three kinds that never receives a shop catch-up.</summary>
+        public static bool IsUncaughtGrowth(string id) => GrowthHandAdds.Contains(id) || GrowthConditionalAdditives.Contains(id) || id == "C135";
+        public static bool HasGrowth(string id) => GrowthAdditives.Contains(id) || GrowthMultipliers.Contains(id) || GrowthBases.Contains(id) || IsUncaughtGrowth(id);
         /// <summary>v1.1.1: what a growth card is worth now = configured start + catch-up + grown part, in the unit of the
         /// card. `halved` reads the grown part at half, rounded down (boss effect GrowthHalf); nothing is stored.</summary>
         public static long GrowthValue(GameConfig cfg, string abilityId, ControllerDynamicState state, bool halved = false)

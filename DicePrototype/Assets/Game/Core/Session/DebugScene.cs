@@ -27,6 +27,8 @@ namespace DiceCraft.Core
     public sealed class DebugScene
     {
         public string configVersion, sourceRunId, note, previousPrimaryHandId;
+        // v1.1.5: the difficulty of the scene's run (empty keeps the workspace's).
+        public string difficultyId;
         public bool isDebug, risk;
         public long gold, submissionOrdinalGlobal;
         public uint seed, diceRngState, shopRngState, effectRngState;
@@ -74,7 +76,7 @@ namespace DiceCraft.Core
         {
             if (s == null) throw new ArgumentNullException(nameof(s));
             return new DebugScene {
-                configVersion = s.configVersion, sourceRunId = s.sourceRunId ?? s.runId, isDebug = s.isDebug,
+                configVersion = s.configVersion, sourceRunId = s.sourceRunId ?? s.runId, isDebug = s.isDebug, difficultyId = s.difficultyId,
                 gold = s.gold, seed = s.seed, diceRngState = s.diceRngState, shopRngState = s.shopRngState, effectRngState = s.effectRngState,
                 stageIndex = s.stage.stageIndex, risk = s.stage.risk, target = s.stage.target, score = s.stage.score,
                 capacityOverride = s.debugCapacityOverride > 0 ? s.debugCapacityOverride : s.stage.capacity,

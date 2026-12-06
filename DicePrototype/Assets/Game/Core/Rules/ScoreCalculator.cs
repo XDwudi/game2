@@ -53,15 +53,23 @@ namespace DiceCraft.Core
             if (fx("SmallHandsOnly")) matched = matched.Where(m => m == "pair" || m == "two_pair" || m == "trips").ToArray();
             var chosen = matched.Select(cfg.Hand).OrderByDescending(h => Multiplier(h, levels, s.debug ? cfg.debug.maxHandLevel : h.maxLevel)).ThenByDescending(h => h.structuralPriority).FirstOrDefault();
             int group = chosen == null ? 0 : Multiplier(chosen, levels, s.debug ? cfg.debug.maxHandLevel : chosen.maxLevel);
-            int requiredLength = has("C29") ? cfg.Controller("C29").parameters.minimumStraightLength : cfg.minStraightLength;
-            bool hasStraight = HandEvaluator.HasStraight(counts.Keys, requiredLength);
+            // v1.1.5 (RULES_DELTA 3.1): every effective C29 source (a mimic included) shortens the run a straight needs, down to
+            // C29's floor. L is the longest run of consecutive distinct effective pips (sealed dice included); one test serves
+            // the primary hand, C29, C83, C142, C159, C43 and NoRepeatHand. The straight row always scores in full.
+            int requiredLength = HandEvaluator.RequiredStraightLength(cfg, count("C29"));
+            int longestRun = HandEvaluator.LongestRun(counts.Keys);
+            bool hasStraight = longestRun >= requiredLength;
             int straight = hasStraight ? Multiplier(cfg.Hand("straight"), levels, s.debug ? cfg.debug.maxHandLevel : cfg.maxHandLevel) : 0;
             string primary = matched.Concat(hasStraight ? new[] { "straight" } : Array.Empty<string>()).Select(cfg.Hand).OrderByDescending(h => h.structuralPriority).FirstOrDefault()?.id ?? "scatter";
             string colorId = redN == n ? "all_red" : redN == 0 ? "all_blue" : null;
-            // v1.1.1: a colour is an additive bonus; NoRed / NoBlue clear only the matching bonus and keep colorId.
-            int colorAdd = colorId == null ? 0 : HandEvaluator.ColorAdd100(cfg.Color(colorId), Level(colorLevels, colorId), s.debug ? cfg.debug.maxColorLevel : cfg.maxColorLevel);
-            if ((colorId == "all_red" && fx("NoRed")) || (colorId == "all_blue" && fx("NoBlue"))) colorAdd = 0;
-            int hand = Math.Max(100, checked(group + straight)); // re-evaluated below once the v0.9 hand multiplier adds are known
+            // v1.1.5 (RULES_DELTA 2.1): the colour value and, when the primary hand is scatter, the levelled scatter row are terms
+            // of the hand multiplier H. NoRed / NoBlue clear only the matching colour term and keep colorId. The additive zone
+            // no longer has a colour entry (colorAdd100 stays 0).
+            int colorHand = colorId == null ? 0 : HandEvaluator.ColorAdd100(cfg.Color(colorId), Level(colorLevels, colorId), s.debug ? cfg.debug.maxColorLevel : cfg.maxColorLevel);
+            if ((colorId == "all_red" && fx("NoRed")) || (colorId == "all_blue" && fx("NoBlue"))) colorHand = 0;
+            int scatter = primary == "scatter" ? Multiplier(cfg.Hand("scatter"), levels, s.debug ? cfg.debug.maxHandLevel : cfg.Hand("scatter").maxLevel) : 0;
+            const int colorAdd = 0;
+            int hand = Math.Max(100, checked(group + straight + scatter + colorHand)); // re-evaluated below once the card hand adds are known
             int[] spread = Enumerable.Range(1, Math.Max(0, n - 2)).Where(i => colors[i] == "blue" && colors[i - 1] == "red" && colors[i + 1] == "red").ToArray();
             // v0.9 frozen context: pool dice, pairs summing to pairSum, and the red group (needed by trigger predicates).
             var pool = (s.poolDice ?? Array.Empty<PoolDie>()).Select(d => flip ? new PoolDie { dieId = d.dieId, faceId = d.faceId, currentPip = flipSum - d.currentPip, currentColor = d.currentColor } : d).ToArray();
@@ -98,11 +106,11 @@ namespace DiceCraft.Core
                 {
                     case "C01": case "C03": case "C09": case "C38": case "C42": case "C45": case "C46": case "C47": case "C49": case "C50": case "C51": case "C53": hit = true; break;
                     case "C02": hit = redN == 0; break;
-                    case "C06": hit = counts.Count >= p.minDistinct; break;
+                    case "C06": hit = true; break; // v1.1.5: base points per different pip, every submission
                     case "C07": hit = s.submissionOrdinalBefore == p.submissionOrdinal && n == p.requiredDice && pips[p.sourceIndex] != pips[p.targetIndex]; break;
                     case "C08": case "C48": hit = n < s.capacity; break;
                     case "C10": hit = counts.ContainsKey(p.pip); break;
-                    case "C11": hit = Count(counts, 2) >= p.requiredCounts.pip2 && Count(counts, 3) >= p.requiredCounts.pip3; break;
+                    case "C11": case "C86": hit = pairKinds >= p.minPairKinds; break; // v1.1.5 (RULES_DELTA 4.1, 4.2)
                     case "C12": hit = changedOdd; break;
                     case "C13": hit = pips.Any(v => v % 2 == 1); break;
                     case "C14": hit = pips.All(v => v % 2 == 1); break;
@@ -110,7 +118,7 @@ namespace DiceCraft.Core
                     case "C17": hit = pips.Any(v => p.pips.Contains(v)); break;
                     case "C18": hit = redN == n - redN; break;
                     case "C19": hit = minPip == 1 || minPip == 2; break;
-                    case "C20": hit = n == s.capacity && pips[n - 1] == p.lastActualCapacitySlotPip; break;
+                    case "C20": hit = (!p.requireFullCapacity || n == s.capacity) && pips[n - 1] == p.lastActualCapacitySlotPip; break;
                     case "C24": hit = Enumerable.Range(0, n).Any(i => colors[i] == "red" && pips[i] == p.redGroupKeyFrom); break;
                     case "C25": hit = redN > 0; break;
                     case "C26": hit = n == p.requiredDice; break;
@@ -120,17 +128,22 @@ namespace DiceCraft.Core
                     case "C30": case "C31": hit = maxSame >= p.minSamePip; break;
                     case "C32": hit = counts.Count == p.distinctPips; break;
                     case "C33": hit = n >= p.minDice && pips[0] - pips[1] >= p.firstMinusSecondAtLeast; break;
-                    case "C36": case "C37": hit = n >= p.minDice && n < s.capacity; break;
+                    // v1.1.5 (RULES_DELTA 4.6): the empty-slot condition is read from the configuration (now false).
+                    case "C36": case "C37": hit = n >= p.minDice && (!p.requireEmptySlot || n < s.capacity); break;
+                    // v1.1.5 (RULES_DELTA 4.4): C34 / C35 trigger when a submitted die shows one of their target pips (per-die add).
+                    case "C34": case "C35": hit = p.perDieAdd > 0 && pips.Any(v => p.targetPips.Contains(v)); break;
                     case "C39": hit = colors.Any(c => c == p.effectiveColor); break;
                     case "C40": hit = n >= 3 && pips[1] > pips[0] && pips[2] - pips[1] == pips[1] - pips[0]; break;
-                    case "C43": hit = primary != "scatter" && primary == s.previousPrimaryHandId; break;
+                    case "C43": hit = primary == s.previousPrimaryHandId; break; // v1.1.5 (RULES_DELTA 2.4): scatter repeats too
                     case "C44": hit = s.wallet > 0; break;
                     // v0.9
                     case "C54": case "C55": case "C56": case "C57": case "C58": case "C59": case "C60": case "C61": case "C62": case "C63": case "C64": case "C94": case "C100": case "C101": hit = true; break;
                     // v1.1.3 (RULES_DELTA 6.3): C65 no longer needs a full bar.
                     case "C65": hit = !p.requireFullCapacity || n == s.capacity; break;
                     case "C66": case "C67": hit = pips.Any(v => p.pips.Contains(v)); break;
-                    case "C68": case "C102": hit = s.submissionsRemainingBefore == 1; break;
+                    case "C102": hit = s.submissionsRemainingBefore == 1; break;
+                    // v1.1.5 (RULES_DELTA 4.5): the last submission of the stage, and the first one (nothing submitted yet).
+                    case "C68": hit = s.submissionsRemainingBefore == 1 || (p.alsoFirstSubmission && s.submissionOrdinalBefore == 0); break;
                     // v1.1.3 (RULES_DELTA 6.3): C69 needs a red group of minRedGroup or more, counted like C57.
                     case "C69": hit = submittedRed > 0 && redCount >= p.minRedGroup; break;
                     case "C70": case "C72": hit = pool.Length > 0; break;
@@ -141,24 +154,25 @@ namespace DiceCraft.Core
                     case "C76": hit = s.rollsUsed >= 2; break;
                     case "C77": hit = s.rollsRemaining == 0; break;
                     case "C80": hit = sumPairs > 0; break;
-                    case "C81": hit = primary == "scatter"; break;
-                    case "C82": case "C86": hit = matched.Any(m => p.handIds.Contains(m)); break;
+                    case "C81": hit = counts.Count == n; break; // v1.1.5 (RULES_DELTA 4.1): every submitted pip differs
+                    case "C82": hit = matched.Any(m => p.handIds.Contains(m)); break;
                     case "C83": hit = hasStraight; break;
-                    case "C84": case "C85": case "C87": hit = maxSame >= p.minSamePip; break;
+                    case "C84": case "C85": hit = counts.Values.Any(v => v == p.minSamePip); break; // v1.1.5: exactly minSamePip
+                    case "C87": hit = maxSame >= p.minSamePip; break;
                     case "C88": hit = n >= p.minDice && counts.Count == n; break;
                     case "C89": hit = s.dice.Any(d => d.isGold); break;
                     // v1.1.1 C91: at least minDice dice, every neighbour differs and the direction flips at every step.
                     case "C91": hit = n >= p.minDice && Enumerable.Range(1, n - 1).All(i => pips[i] != pips[i - 1]) && Enumerable.Range(2, n - 2).All(i => (pips[i] > pips[i - 1]) != (pips[i - 1] > pips[i - 2])); break;
                     case "C92": hit = s.dice.Any(DieFacts.MonoColor); break;
                     case "C93": hit = s.dice.Any(DieFacts.MonoPip); break;
-                    case "C103": hit = s.permanentDiceCount <= p.maxOwnedPermanentDice; break;
+                    case "C103": hit = s.permanentDiceCount <= p.looseMaxOwnedPermanentDice; break; // v1.1.5: third tier
                     // v1.0
                     case "C108": case "C117": case "C118": case "C119": case "C122": case "C123": case "C124": case "C125": case "C129": case "C132": case "C134": case "C141": hit = true; break;
                     case "C104": hit = n >= p.minDice && Enumerable.Range(1, n - 1).All(i => colors[i] != colors[i - 1]); break;
                     case "C105": hit = redN > 0 && redN < n && colors.Take(redN).All(c => c == "red"); break;
                     case "C106": hit = n >= p.minDice && Enumerable.Range(0, n).All(i => pips[i] == pips[n - 1 - i]); break;
                     case "C107": hit = Enumerable.Range(1, n - 1).Any(i => pips[i] == pips[i - 1] + 1); break;
-                    case "C109": hit = n % 2 == 1 && n >= p.minDice; break;
+                    case "C109": hit = n >= p.minDice && (n % 2 == 1 || p.evenRetriggers > 0); break; // v1.1.5: any count
                     case "C126": case "C147": hit = pool.Length > 0; break;
                     case "C127": hit = n >= p.minDice; break;
                     case "C130": hit = s.stageKind == "boss"; break;
@@ -183,17 +197,27 @@ namespace DiceCraft.Core
                     // v1.1.3 (RULES_DELTA 6.1): C157 always multiplies; C158 always triggers and multiplies only when
                     // some score was counted again (step 9).
                     case "C157": case "C158": hit = true; break;
+                    // v1.1.5 (RULES_DELTA 5): C159 on any straight; C160 and C161 every submission.
+                    case "C159": hit = hasStraight; break;
+                    case "C160": case "C161": hit = true; break;
                     default: hit = false; break;
                 }
                 if (hit) triggered.Add(source);
             }
             Func<string, int> hits = id => triggered.Count(t => t.abilityId == id);
+            // v1.1.5 (RULES_DELTA 4.3): a triggered C18 makes both colours count: all-red at its level plus all-blue at its level,
+            // each cleared by its own boss effect; once, however many sources. colorId stays null and no die changes colour.
+            if (hits("C18") > 0)
+            {
+                int max = s.debug ? cfg.debug.maxColorLevel : cfg.maxColorLevel;
+                colorHand = checked((fx("NoRed") ? 0 : HandEvaluator.ColorAdd100(cfg.Color("all_red"), Level(colorLevels, "all_red"), max)) + (fx("NoBlue") ? 0 : HandEvaluator.ColorAdd100(cfg.Color("all_blue"), Level(colorLevels, "all_blue"), max)));
+            }
             var contributions = Enumerable.Range(0, n).Select(i => ScoreExplanation.DescribeDie(s, i, pips, colors[i], cfg, sources, baseHalf, sealedDice[i]).contribution).ToArray();
             // v0.9 retriggers: each entry adds `count` extra copies of one die's contribution.
             var retriggerEntries = new List<RetriggerEntry>(); var retriggers = new int[n];
             foreach (var t in triggered)
             {
-                var p = cfg.Controller(t.abilityId).parameters; int[] targets;
+                var p = cfg.Controller(t.abilityId).parameters; int[] targets; int times = p.retriggers;
                 switch (t.abilityId)
                 {
                     case "C64": targets = new[] { p.index }; break;
@@ -201,18 +225,35 @@ namespace DiceCraft.Core
                     case "C66": case "C67": targets = Enumerable.Range(0, n).Where(i => p.pips.Contains(pips[i])).ToArray(); break;
                     case "C68": targets = Enumerable.Range(0, n).ToArray(); break;
                     case "C69": targets = redMembers; break;
-                    case "C109": targets = new[] { (n - 1) / 2 }; break;
+                    // v1.1.5 (RULES_DELTA 4.5): odd counts repeat the middle die `retriggers` times, even counts the two middle dice
+                    // `evenRetriggers` times each.
+                    case "C109": if (n % 2 == 1) targets = new[] { (n - 1) / 2 }; else { targets = new[] { n / 2 - 1, n / 2 }; times = p.evenRetriggers; } break;
+                    // v1.1.5 (RULES_DELTA 4.4, 4.5): the new retrigger sources. C92 every mono-colour die, C80 the sum-7 pairs, C147
+                    // the first die min(maxRetriggers, pool x retriggersPerPoolDie) times, C137 the dice showing its star pip,
+                    // C106 the first and the last die, C20 its last die, C03 the die it turns red.
+                    case "C92": targets = Enumerable.Range(0, n).Where(i => DieFacts.MonoColor(s.dice[i])).ToArray(); break;
+                    case "C80": targets = SumPairMembers(pips, p.pairSum); break;
+                    case "C147": targets = new[] { 0 }; times = Math.Min(p.maxRetriggers, checked(pool.Length * p.retriggersPerPoolDie)); break;
+                    case "C137": targets = Enumerable.Range(0, n).Where(i => pips[i] == t.state.starPip).ToArray(); break;
+                    case "C106": targets = new[] { 0, n - 1 }; break;
+                    case "C20": targets = new[] { n - 1 }; break;
+                    case "C03": targets = new[] { p.index }; break;
                     case "C143": targets = Enumerable.Range(0, n).Where(i => counts[pips[i]] == p.requiredDice).ToArray(); break;
                     // v1.1.3 (RULES_DELTA 6.2): C142 retriggers the dice that form the straight.
                     case "C142": targets = StraightMembers(pips, requiredLength); break;
                     default: continue;
                 }
-                foreach (int i in targets) { retriggers[i] = checked(retriggers[i] + p.retriggers); retriggerEntries.Add(new RetriggerEntry { emitterId = t.emitterId, abilityId = t.abilityId, stateOwnerId = t.stateOwnerId, dieIndex = i, count = p.retriggers }); }
+                if (times <= 0) continue;
+                foreach (int i in targets) { retriggers[i] = checked(retriggers[i] + times); retriggerEntries.Add(new RetriggerEntry { emitterId = t.emitterId, abilityId = t.abilityId, stateOwnerId = t.stateOwnerId, dieIndex = i, count = times }); }
             }
             BigInteger pipSum = Enumerable.Range(0, n).Aggregate(BigInteger.Zero, (a, i) => a + (BigInteger)contributions[i] * (1 + retriggers[i]));
             // v1.1.3 (RULES_DELTA 6.1): C158 counts every repeated scoring of an unsealed submitted die: each retrigger,
             // and each effective C94 source (the opposite pip added to the die).
             int repeatedScores = checked(Enumerable.Range(0, n).Where(i => !sealedDice[i]).Sum(i => retriggers[i] + hits("C94")));
+            // v1.1.5 (RULES_DELTA 5, R-04): retrigger events of unsealed dice (C94's opposite pip is no retrigger). C160 adds
+            // events x baseAddPerRetrigger per triggered source as ONE whole-hand base add, halved once under BaseAddHalf.
+            long retriggerEvents = Enumerable.Range(0, n).Where(i => !sealedDice[i]).Sum(i => (long)retriggers[i]);
+            long retriggerAdd = checked(retriggerEvents * hits("C160") * cfg.Controller("C160").parameters.baseAddPerRetrigger) / (baseHalf ? 2 : 1);
             // v0.9 whole-hand base adds, in controller order.
             var controllerAdds = new List<ControllerBaseAdd>(); BigInteger controllerAddTotal = 0;
             foreach (var t in triggered)
@@ -221,12 +262,14 @@ namespace DiceCraft.Core
                 switch (t.abilityId)
                 {
                     case "C55": case "C59": case "C62": amount = growthOf(t); break;
+                    case "C06": amount = (BigInteger)counts.Count * p.baseAddPerDistinctPip; break; // v1.1.5 (RULES_DELTA 4.4)
                     case "C70": amount = (BigInteger)pool.Length * p.baseAddPerPoolDie; break;
                     case "C72": amount = (BigInteger)pool.Sum(d => d.currentPip) * p.poolPipSumMultiplier; break;
                     case "C76": amount = (BigInteger)(s.rollsUsed - 1) * p.baseAddPerExtraRoll; break;
                     case "C80": amount = (BigInteger)sumPairs * p.baseAddPerPair; break;
                     case "C108": amount = (BigInteger)pips[p.index] * p.baseAddPerPip; break;
-                    case "C135": amount = (BigInteger)s.inventoryCount * p.baseAddPerItem; break;
+                    // v1.1.5 (RULES_DELTA 4.4, R-13): per held item baseAddPerItem + the growth value of the source.
+                    case "C135": amount = (BigInteger)s.inventoryCount * checked(p.baseAddPerItem + growthOf(t)); break;
                     default: continue;
                 }
                 // v1.1.2 (RULES_DELTA 4.7): BaseAddHalf halves each whole-hand base add, rounded down.
@@ -234,8 +277,10 @@ namespace DiceCraft.Core
                 if (amount == 0) continue;
                 controllerAdds.Add(new ControllerBaseAdd { emitterId = t.emitterId, abilityId = t.abilityId, stateOwnerId = t.stateOwnerId, amount = ExactScoreMath.SaveDecimal(amount) }); controllerAddTotal += amount;
             }
-            int handAdd = checked(triggered.Where(t => t.abilityId == "C84" || t.abilityId == "C85").Sum(t => cfg.Controller(t.abilityId).parameters.handMultAdd100));
-            hand = Math.Max(100, checked(group + straight + handAdd));
+            // v1.1.5 (RULES_DELTA 2.1, 4.1): every triggered source of C11, C81, C83, C84, C85 adds its growth value to H, which is
+            // max(1, group + straight + scatter + colour + adds). NoRepeatHand and HandHalf act on the whole.
+            int handAdd = checked((int)triggered.Where(t => ControllerRules.IsGrowthHandAdd(t.abilityId)).Sum(t => growthOf(t)));
+            hand = Math.Max(100, checked(group + straight + scatter + colorHand + handAdd));
             int handBeforeModifier = hand;
             if (fx("NoRepeatHand") && primary != "scatter" && (s.stageHandsUsed ?? Array.Empty<string>()).Contains(primary)) hand = 100;
             if (fx("HandHalf")) hand = Math.Max(100, hand / 2);
@@ -247,19 +292,18 @@ namespace DiceCraft.Core
             int steadyAdd = checked(hits("C50") * cfg.Controller("C50").parameters.baseAdd) / halve;
             int baseCount = silence ? 0 : triggered.Count(t => t.enchantmentId == ControllerRules.BaseEnchantmentId);
             int enchantAdd = checked(baseCount * (cfg.enchantRules.baseAdd / halve));
-            BigInteger baseTotal = pipSum + bonus + pairAdd + walletAdd + emptyAdd + steadyAdd + controllerAddTotal + enchantAdd;
+            BigInteger baseTotal = pipSum + bonus + pairAdd + walletAdd + emptyAdd + steadyAdd + controllerAddTotal + enchantAdd + retriggerAdd;
             int redMult = fx("NoRed") ? 100 : cfg.redRewards.Single(r => r.count == Math.Min(redCount, cfg.debug.redGroupCapForExperiments)).factor100;
             var factors = new List<MultiplierFactor>(); BigInteger xnum = 1, xden = 1;
             var choices = (s.resolvedRandomChoices ?? Array.Empty<RandomMultiplierChoice>()).ToDictionary(c => c.ownerInstanceId, c => c.units2, StringComparer.Ordinal);
-            // v1.1.1 additive zone, in the fixed order: colour, each submitted gold face, card abilities in card order,
-            // then the score enchantment of each triggered source in card order. Zero amounts are not listed.
+            // v1.1.1 additive zone, in the fixed order: each submitted gold face, card abilities in card order, then the score
+            // enchantment of each triggered source in card order. Zero amounts are not listed. (v1.1.5: no colour entry.)
             var additive = new List<AdditiveEntry>(); BigInteger additiveTotal = 0;
             Action<string, string, AbilitySource, int, BigInteger> addBonus = (kind, abilityId, from, dieIndex, amount) =>
             {
                 if (amount <= 0) return;
                 additive.Add(new AdditiveEntry { kind = kind, abilityId = abilityId, emitterId = from?.emitterId, stateOwnerId = from?.stateOwnerId, dieIndex = dieIndex, amount100 = checked((long)amount) }); additiveTotal += amount;
             };
-            addBonus("color", colorId, null, -1, colorAdd);
             // A gold face counts when it is submitted face up, also on a sealed die or under BaseAddHalf.
             for (int i = 0; i < n; i++) if (s.dice[i].isGold) addBonus("gold", "U06", null, i, cfg.goldAdd100);
             foreach (var t in triggered)
@@ -276,11 +320,11 @@ namespace DiceCraft.Core
                     // C141 keeps its count of cleared stages in `growth`; GrowthHalf does not touch the countdown.
                     case "C141": amount = p.initialAdditive100 - (BigInteger)t.state.growth * p.decayPerClear100; break;
                     case "C147": amount = (BigInteger)pool.Length * p.additivePerPoolDie100; break;
-                    case "C148": amount = (BigInteger)s.rollsRemaining * p.additivePerUnusedRoll100; break;
+                    case "C148": amount = (BigInteger)s.rollsRemaining * p.additivePerUnusedRoll100 + growthOf(t); break; // v1.1.5: + growth
                     case "C150": amount = (BigInteger)s.submissionOrdinalBefore * p.additivePerPreviousSubmit100; break;
                     case "C151": amount = (BigInteger)emptySlots * p.additivePerEmptyOrdinarySlot100; break;
                     case "C152": amount = (BigInteger)commons * p.additivePerCommon100; break;
-                    default: amount = ControllerRules.IsGrowthAdditive(t.abilityId) ? growthOf(t) : p.additiveBonus100; break;
+                    default: amount = ControllerRules.IsGrowthAdditive(t.abilityId) || ControllerRules.IsGrowthConditionalAdditive(t.abilityId) ? growthOf(t) : p.additiveBonus100; break;
                 }
                 addBonus("controller", t.abilityId, t, -1, amount);
             }
@@ -298,7 +342,10 @@ namespace DiceCraft.Core
                     case "C71": { int k = pool.Count(d => d.currentPip == q.pip); num = BigInteger.Pow(q.stepNumerator, k); den = BigInteger.Pow(q.stepDenominator, k); break; }
                     case "C87": { int k = maxSame - q.minSamePip + 1; num = BigInteger.Pow(q.stepNumerator, k); den = BigInteger.Pow(q.stepDenominator, k); break; }
                     case "C89": { int k = s.dice.Count(d => d.isGold); num = BigInteger.Pow(q.stepNumerator, k); den = BigInteger.Pow(q.stepDenominator, k); break; }
-                    case "C103": num = s.permanentDiceCount <= q.strictMaxOwnedPermanentDice ? q.strictScoreMultiplier100 : q.scoreMultiplier100; den = 100; break;
+                    case "C103": num = s.permanentDiceCount <= q.strictMaxOwnedPermanentDice ? q.strictScoreMultiplier100 : s.permanentDiceCount <= q.maxOwnedPermanentDice ? q.scoreMultiplier100 : q.looseScoreMultiplier100; den = 100; break;
+                    // v1.1.5 (RULES_DELTA 4.2, 5): C86 is one factor (step)^(pairKinds - 1); C159 one factor per source on a straight.
+                    case "C86": { int k = pairKinds - 1; num = BigInteger.Pow(q.stepNumerator, k); den = BigInteger.Pow(q.stepDenominator, k); break; }
+                    case "C159": num = q.baseMultiplier100 + (BigInteger)q.perExtraPip100 * (longestRun - requiredLength); den = 100; break;
                     case "C155": num = Count(counts, 1) >= q.minOnes ? q.enhancedScoreMultiplier100 : q.scoreMultiplier100; den = 100; break;
                     // v1.1.3 (RULES_DELTA 6.1, 6.2): the multiplying halves of C47 and C151, C157 and C158. A power is one
                     // factor (MultiplierHalf halves it once, like C71, C87 and C89).
@@ -337,8 +384,21 @@ namespace DiceCraft.Core
                     case "C55": growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C55", delta = growthEvent }); break;
                     case "C56": if (redN == 0) growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C56", delta = growthEvent }); break;
                     case "C57": if (redCount >= cfg.Controller("C57").parameters.minRedGroup) growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C57", delta = growthEvent }); break;
+                    // v1.1.5 (RULES_DELTA 6.2): the hand and conditional growth cards grow when their own source triggered; C148 by
+                    // rolls left x event. C161 follows its own rule below; C135 grows on item use in the session.
+                    case "C161": break;
+                    default:
+                        if ((ControllerRules.IsGrowthHandAdd(c.definitionId) || ControllerRules.IsGrowthConditionalAdditive(c.definitionId)) && triggered.Any(t => t.emitterId == c.instanceId && t.abilityId == c.definitionId))
+                            growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = c.definitionId, delta = c.definitionId == "C148" ? checked((long)s.rollsRemaining * growthEvent) : growthEvent });
+                        break;
                 }
             }
+            // v1.1.5 (RULES_DELTA 6.5): every real, effective C161 grows by growthEvent x the number of OTHER card instances this plan
+            // grows (positive delta; C54's halving and another C161 do not count).
+            int grownOthers = growthChanges.Count(g => !g.halve && g.delta > 0);
+            if (grownOthers > 0)
+                foreach (var c in instances.Where(x => x.alive && !disabledNow.Contains(x.instanceId) && x.definitionId == "C161"))
+                    growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C161", delta = checked((long)cfg.Controller("C161").parameters.growthEvent * grownOthers) });
             // v1.0 factors outside the controller chain: the item multiplier (I09) and the boss half-score effects.
             var globalFactors = new List<MultiplierFactor>(); BigInteger gnum = 1, gden = 1;
             if (s.scoreItemMultiplier > 1) { globalFactors.Add(new MultiplierFactor { emitterId = "ITEM", abilityId = "I09", numerator = ExactScoreMath.SaveDecimal(s.scoreItemMultiplier), denominator = "1" }); gnum *= s.scoreItemMultiplier; }
@@ -461,6 +521,12 @@ namespace DiceCraft.Core
                 globalFactors = globalFactors.ToArray(),
                 handMultBeforeModifier100 = handBeforeModifier,
                 redBonusCount = redBonus,
+                scatterMult100 = scatter,
+                colorHandMult100 = colorHand,
+                straightRunLength = longestRun,
+                straightRequiredLength = requiredLength,
+                retriggerEvents = retriggerEvents,
+                retriggerBaseAdd = retriggerAdd,
                 scoreNumerator = ExactScoreMath.SaveDecimal(numerator),
                 scoreDenominator = ExactScoreMath.SaveDecimal(denominator),
                 score = ExactScoreMath.SaveDecimal(numerator / denominator)
@@ -483,6 +549,22 @@ namespace DiceCraft.Core
             }
             if (bestStart < 0) return Array.Empty<int>();
             return distinct.Skip(bestStart).Take(bestLength).Select(v => Array.IndexOf(pips, v)).OrderBy(i => i).ToArray();
+        }
+        /// <summary>v1.1.5 (RULES_DELTA 4.5, R-09): the dice of the pairs whose effective pips add up to `pairSum`, ascending by
+        /// submission index. For each a below pairSum / 2 with m = min(dice showing a, dice showing pairSum - a): the leftmost m
+        /// dice showing a and the leftmost m showing pairSum - a (an even pairSum pairs pairSum / 2 with itself).</summary>
+        public static int[] SumPairMembers(int[] pips, int pairSum)
+        {
+            if (pips == null) throw new ArgumentNullException(nameof(pips));
+            var members = new List<int>();
+            for (int a = 1; a * 2 <= pairSum; a++)
+            {
+                int other = pairSum - a, m = a == other ? pips.Count(v => v == a) / 2 * 2 : Math.Min(pips.Count(v => v == a), pips.Count(v => v == other));
+                if (m == 0) continue;
+                members.AddRange(Enumerable.Range(0, pips.Length).Where(i => pips[i] == a).Take(m));
+                if (a != other) members.AddRange(Enumerable.Range(0, pips.Length).Where(i => pips[i] == other).Take(m));
+            }
+            return members.OrderBy(i => i).ToArray();
         }
         private static int Level(Dictionary<string, int> levels, string id) => levels.TryGetValue(id, out int n) ? n : 0;
         private static int Multiplier(HandDefinition h, Dictionary<string, int> levels, int max) => HandEvaluator.Multiplier100(h, Level(levels, h.id), max);
@@ -551,6 +633,21 @@ namespace DiceCraft.Core
             if (counts == null) throw new ArgumentNullException(nameof(counts)); var ids = new List<string>(); int max = counts.Count == 0 ? 0 : counts.Values.Max(), pairs = counts.Values.Count(n => n >= 2), trips = counts.Values.Count(n => n >= 3);
             if (max >= 2) ids.Add("pair"); if (pairs >= 2) ids.Add("two_pair"); if (max >= 3) ids.Add("trips"); if (counts.Any(a => a.Value >= 3 && counts.Any(b => b.Key != a.Key && b.Value >= 2))) ids.Add("full_house");
             if (pairs >= 3) ids.Add("three_pair"); if (max >= 4) ids.Add("quads"); if (trips >= 2) ids.Add("two_trips"); if (max >= 5) ids.Add("five_kind"); if (pairs >= 4) ids.Add("four_pair"); if (max >= 6) ids.Add("six_kind"); if (max >= 7) ids.Add("seven_kind"); if (max >= 8) ids.Add("eight_kind"); return ids.ToArray();
+        }
+        /// <summary>v1.1.5 (RULES_DELTA 3.1): the run a straight needs with `easySources` effective C29 sources (mimics
+        /// included): max(C29 floor, minStraightLength - sources x reduction); minStraightLength without any.</summary>
+        public static int RequiredStraightLength(GameConfig cfg, int easySources)
+        {
+            if (cfg == null) throw new ArgumentNullException(nameof(cfg)); if (easySources <= 0) return cfg.minStraightLength;
+            var p = cfg.Controller("C29").parameters;
+            return Math.Max(p.minimumStraightLength, cfg.minStraightLength - (int)Math.Min(cfg.minStraightLength, (long)easySources * p.lengthReductionPerSource));
+        }
+        /// <summary>v1.1.5 (RULES_DELTA 3.1): the length of the longest run of consecutive different values (0 for none).</summary>
+        public static int LongestRun(IEnumerable<int> values)
+        {
+            int run = 0, best = 0, last = int.MinValue;
+            foreach (int v in values.Distinct().OrderBy(x => x)) { run = last != int.MinValue && v == last + 1 ? run + 1 : 1; if (run > best) best = run; last = v; }
+            return best;
         }
         public static bool HasStraight(IEnumerable<int> values, int length)
         {

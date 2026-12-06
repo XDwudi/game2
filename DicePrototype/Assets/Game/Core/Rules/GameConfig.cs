@@ -105,6 +105,7 @@ namespace DiceCraft.Core
         public DisplayConfig display;
         public string[] buildTargets;
         public DebugConfig debug;
+        public DifficultyDefinition[] difficulties;
         public int maxControllerSlots => maxControllerInstances;
         public int controllerSellPrice => baseControllerSellPrice;
     }
@@ -406,6 +407,21 @@ namespace DiceCraft.Core
         public int perMissingDie100;
         public int maxScoreMultiplier100;
         public int echoMultiplier100;
+        // v1.1.5 (docs/specs/v115/RULES_DELTA.md 3-5): pair kinds (C11, C86), C103's third tier, the new retrigger sources
+        // (C147, C68, C109), stacking easy straights (C29), C60's card-face event and the three new cards.
+        public int minPairKinds;
+        public int looseMaxOwnedPermanentDice;
+        public int looseScoreMultiplier100;
+        public int retriggersPerPoolDie;
+        public int maxRetriggers;
+        public bool alsoFirstSubmission;
+        public int evenRetriggers;
+        public int lengthReductionPerSource;
+        public int cardChangeEvent;
+        public int baseAddPerDistinctPip;
+        public int baseMultiplier100;
+        public int perExtraPip100;
+        public int baseAddPerRetrigger;
     }
 
     [Serializable]
@@ -464,12 +480,21 @@ namespace DiceCraft.Core
         public int chapter;
         public int indexInChapter;
         public string stageKind;
-        public string normalTarget;
+        // v1.1.5 (RULES_DELTA 8.2): the targets moved to `difficulties`; a pressure stage's risk target is 1.5x normal.
         public int normalReward;
         public bool riskEnabled;
-        public string riskTarget;
         public int riskReward;
         public bool shopAfterClear;
+    }
+
+    /// <summary>v1.1.5 (docs/specs/v115/RULES_DELTA.md 8): a difficulty tier, the only home of the 24 normal stage targets.</summary>
+    [Serializable]
+    public sealed class DifficultyDefinition
+    {
+        public string id;
+        public string displayName;
+        public string shortText;
+        public string[] normalTargets;
     }
 
     /// <summary>v1.0: a boss-stage debuff. v1.1.2 (RULES_DELTA 2): drawn by its window [minCycle, maxCycle]; a window of

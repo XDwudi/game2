@@ -61,12 +61,14 @@ namespace DiceCraft.Core
                 && input.controllerSlotPurchases >= 0 && input.controllerSlotPurchases <= cfg.maxOrdinaryControllerSlots - cfg.initialControllerSlots, "调试场景的投掷次数、以战养战次数或栏位购买次数无效。");
             Check(input.randomOverrides.All(x => x != null), "调试随机覆盖不完整。");
             Check(string.IsNullOrEmpty(input.modifierId) || cfg.bossModifiers.Any(m => m.id == input.modifierId), "调试场景的首领减益无效。");
+            Check(string.IsNullOrEmpty(input.difficultyId) || cfg.difficulties.Any(d => d.id == input.difficultyId), "调试场景的难度无效。");
             Check(input.itemCapacityBonus >= 0 && input.interestCapPurchases >= 0 && input.interestCapPurchases <= cfg.maxInterestPrincipalPurchases && !(input.redWave && input.blueWave)
                 && (input.primaryHandsUsed == null || input.primaryHandsUsed.All(h => cfg.handDefinitions.Any(d => d.id == h))), "调试场景的首领或道具状态无效。");
             // Only a target already lost in the committed history may remain unresolved.
             var historicalMissing = s.stage == null ? Array.Empty<string>() : s.stage.destroyedControllerIds.ToArray();
             var draft = input.Clone();
             s.isDebug = true; s.debugCapacityOverride = draft.capacityOverride;
+            if (!string.IsNullOrEmpty(draft.difficultyId)) s.difficultyId = draft.difficultyId;
             s.dice = draft.dice; s.controllers = draft.controllers; s.inventory = draft.inventory;
             // v1.1.1 section 8: an item given without a use count is as created (3 for a key ring, 1 otherwise); an
             // explicit count is kept and checked by ValidateState (1 to the configured uses).

@@ -220,8 +220,12 @@ namespace DiceCraft.Core
         /// <summary>The one place a boss modifier scales a target (TargetPercent); any other modifier leaves it as it is.</summary>
         private string ScaledTarget(string target, string modifierId)
             => ControllerRules.ModifierHas(cfg, modifierId, "TargetPercent") ? ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(target) * cfg.Modifier(modifierId).amount / 100) : target;
+        /// <summary>v1.1.5 (RULES_DELTA 8): the stage's target at the run's difficulty (risk = normal x 1.5), boss-scaled.</summary>
         private string StageTarget(RunState s, StageDefinition def, bool risk)
-            => ScaledTarget(risk ? def.riskTarget : def.normalTarget, ModifierPending(s) ? s.stage.modifierId : null);
+        {
+            int index = Array.IndexOf(cfg.stages, def); Check(index >= 0, "关卡无效。");
+            return ScaledTarget(risk ? cfg.StageRiskTarget(s.difficultyId, index) : cfg.StageNormalTarget(s.difficultyId, index), ModifierPending(s) ? s.stage.modifierId : null);
+        }
         public string CurrentModifierId { get { lock (gate) return state == null ? null : ActiveModifierId(state); } }
 
         // ---- v1.0 quotes for the interface: it asks for these numbers instead of re-deriving a rule ----
@@ -293,10 +297,10 @@ namespace DiceCraft.Core
                     var def = cfg.stages[i]; bool boss = def.stageKind == "boss", own = i == state.stage.stageIndex;
                     return new CycleStageView
                     {
-                        stageIndex = i, stageKind = def.stageKind, normalTarget = def.normalTarget, riskTarget = def.riskTarget, normalReward = def.normalReward, riskReward = def.riskReward,
+                        stageIndex = i, stageKind = def.stageKind, normalTarget = cfg.StageNormalTarget(state.difficultyId, i), riskTarget = cfg.StageRiskTarget(state.difficultyId, i), normalReward = def.normalReward, riskReward = def.riskReward,
                         cleared = i < state.stage.stageIndex || (own && state.stage.settled), current = i == focus, risk = own && state.stage.risk,
                         modifierId = boss ? plan.modifierId : "", lootKind = boss ? plan.lootKind : "", modifierNullified = own && state.stage.modifierNullified,
-                        bossTarget = ScaledTarget(def.normalTarget, boss ? plan.modifierId : null)
+                        bossTarget = ScaledTarget(cfg.StageNormalTarget(state.difficultyId, i), boss ? plan.modifierId : null)
                     };
                 }).ToArray();
             }
@@ -309,7 +313,7 @@ namespace DiceCraft.Core
                 if (state == null || !BeforeStage(state)) return null;
                 var entering = Entering(state, out var rules); bool goat = ModifierPending(state) && ControllerRules.AfterAltars(state.controllers).Any(c => c.definitionId == "C131");
                 return new StageEntryView { scapegoat = goat, modifierId = goat || !ModifierPending(state) ? "" : state.stage.modifierId, disabledControllerIds = rules.disabledIds,
-                    target = goat ? cfg.stages[state.stage.stageIndex].normalTarget : state.stage.target };
+                    target = goat ? cfg.StageNormalTarget(state.difficultyId, state.stage.stageIndex) : state.stage.target };
             }
         }
         public int GetOfferPrice(ShopOffer offer) { lock (gate) { Check(state != null, "没有活动挑战。"); return OfferPrice(state, offer); } }
@@ -327,6 +331,7 @@ namespace DiceCraft.Core
             var s = new RunState {
                 runId = "RUN_" + command.commandId, configVersion = cfg.configVersion, saveSchemaVersion = cfg.saveSchemaVersion,
                 phase = "StagePreview", gold = cfg.initialGold, seed = command.seed, baseSubmitCapacity = cfg.initialSubmitCapacity,
+                difficultyId = cfg.Difficulty(command.difficultyId).id,
                 controllerSlots = cfg.initialControllerSlots, consumableSlots = cfg.initialConsumableSlots,
                 nextDieSerial = cfg.initialDiceCount + 1, nextItemSerial = 1, nextOfferSerial = 1, nextHandSerial = 1,
                 diceRngState = new GameRng(command.seed ^ cfg.rng.diceSeedXor).State,
@@ -592,6 +597,8 @@ namespace DiceCraft.Core
             if (item.usesRemaining <= 0) { s.inventory.Remove(item); s.consumedItemIds.Add(item.instanceId); }
             s.lastEffects.Add(new EffectRecord { kind = "ItemUsed", sourceId = item.contentId, detail = item.instanceId, oldValue = before, newValue = item.usesRemaining });
             Grow(s, "C134", cfg.Controller("C134").parameters.growthEvent);
+            // v1.1.5 (RULES_DELTA 6.4): the same item-use event grows every real, effective C135.
+            Grow(s, "C135", cfg.Controller("C135").parameters.growthEvent);
         }
 
         private void Reorder(RunState s, string[] order)

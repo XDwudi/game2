@@ -11,6 +11,7 @@ namespace DiceCraft.Core
         {
             Check(s != null && s.saveSchemaVersion == cfg.saveSchemaVersion && s.configVersion == cfg.configVersion, "存档版本不兼容，请开始新挑战。"); // v1.1: old-version saves are deleted, not kept
             Check(!string.IsNullOrEmpty(s.runId), "存档缺少挑战ID。");
+            Check(!string.IsNullOrEmpty(s.difficultyId) && cfg.difficulties.Any(d => d.id == s.difficultyId), "存档的难度无效。"); // v1.1.5 (RULES_DELTA 8.3)
             Check(new[] { "StagePreview", "HandReady", "Selecting", "StageSettlement", "Shop", "RunWon", "RunFailed" }.Contains(s.phase), "存档阶段无效。");
             Check(s.gold >= 0 && s.actionSequence >= 0 && s.submissionOrdinalGlobal >= 0, "存档金币或操作序号无效。");
             Check(!s.isDebug || s.debugWorkspace, "调试存档必须属于独立工作区。");

@@ -16,6 +16,14 @@ namespace DiceCraft.Core
         public DieUpgradeDefinition Upgrade(string id) => Required(diceUpgrades, d => d.id, id);
         public BossModifierDefinition Modifier(string id) => Required(bossModifiers, d => d.id, id);
         public LootKindDefinition Loot(string id) => Required(lootKinds, d => d.id, id);
+        /// <summary>v1.1.5 (RULES_DELTA 8): the difficulty a run uses when none is named (new players, old commands).</summary>
+        public const string DefaultDifficultyId = "D1";
+        public DifficultyDefinition Difficulty(string id) => Required(difficulties, d => d.id, string.IsNullOrEmpty(id) ? DefaultDifficultyId : id);
+        /// <summary>v1.1.5: the normal target of stage `stageIndex` (0-based) at `difficultyId`; the only source of targets.</summary>
+        public string StageNormalTarget(string difficultyId, int stageIndex) => Difficulty(difficultyId).normalTargets[stageIndex];
+        /// <summary>v1.1.5: the risk (pressure challenge) target = normal x 1.5, or null on a stage without a challenge.</summary>
+        public string StageRiskTarget(string difficultyId, int stageIndex)
+            => stages[stageIndex].riskEnabled ? ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(StageNormalTarget(difficultyId, stageIndex)) * 3 / 2) : null;
         // v1.1.2 (RULES_DELTA 3.5): MustFill, TaxPerDie, NoReward, GrowthFreeze, NoStraight, SealEven, SealLow, SealBlue,
         // SealFirst, LoseHalfGold, HandDowngrade, DisableLeftmost, DisableRarity and PipsOnly are no longer rules.
         public static readonly string[] ModifierEffects = { "SealOdd", "SealHigh", "SealRed", "SealHighest", "SealAlternate", "SmallHandsOnly", "NoRepeatHand", "HandHalf", "ZeroLevels", "LevelsDown", "NoRed", "NoBlue", "FirstHalf", "LaterHalf", "GrowthHalf", "EnchantSilence", "RollsDelta", "RollsFixed", "SubmissionsDelta", "CapacityDelta", "TargetPercent", "NoItems", "TollPerRoll", "DisableRandomPerHand", "MultiplierHalf", "BestHandOnly", "BaseAddHalf", "PipFlip" };
@@ -39,15 +47,20 @@ namespace DiceCraft.Core
         // v1.1.3 (RULES_DELTA 6): C78 and C79 retired, C157 and C158 added; five cards join the unique list.
         private static readonly string[] RemovedIds = { "C04", "C16", "C23", "C90", "C128", "C145", "C78", "C79" };
         private static readonly string[] CultivationIds = { "C07", "C15", "C26", "C36", "C37", "C38", "C115", "C117", "C118", "C119", "C120", "C121", "C122", "C123", "C124", "C126", "C127" };
-        private static readonly string[] UniqueIds = { "C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158" };
+        private static readonly string[] UniqueIds = { "C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158", "C159" };
         private static readonly string[] AdditiveGrowthIds = { "C51", "C56", "C57", "C60", "C61", "C129", "C132", "C134" };
         private static readonly string[] BaseGrowthIds = { "C55", "C59", "C62" };
         private static readonly string[] MultiplierGrowthIds = { "C54", "C58", "C100", "C125" };
-        private static readonly string[] AdditiveBonusIds = { "C06", "C08", "C11", "C14", "C18", "C28", "C30", "C32", "C40", "C46", "C74", "C75", "C77", "C81", "C82", "C83", "C86", "C88", "C91", "C102", "C104", "C105", "C106", "C144", "C149", "C153", "C156" };
-        private static readonly string[] ScoreMultiplierIds = { "C02", "C09", "C31", "C33", "C42", "C101", "C103", "C130", "C138", "C142", "C155", "C157" };
+        private static readonly string[] AdditiveBonusIds = { "C30", "C32", "C46", "C74", "C88", "C91", "C104", "C105", "C106" };
+        // v1.1.5 (RULES_DELTA 6.1): growth kinds without a shop catch-up. Hand: the value joins the hand multiplier;
+        // conditional: the value joins the additive zone while the card triggers; C135: base points per held item.
+        private static readonly string[] HandGrowthIds = { "C11", "C81", "C83", "C84", "C85" };
+        private static readonly string[] ConditionalGrowthIds = { "C08", "C14", "C18", "C28", "C40", "C75", "C77", "C102", "C144", "C148", "C153", "C156", "C161" };
+        private static readonly string[] ItemBaseGrowthIds = { "C135" };
+        private static readonly string[] ScoreMultiplierIds = { "C02", "C09", "C31", "C33", "C42", "C74", "C82", "C101", "C103", "C130", "C138", "C142", "C149", "C155", "C157" };
         public void Validate()
         {
-            Check(configVersion == "p1.1.4" && saveSchemaVersion == 10, "Unsupported config/save version.");
+            Check(configVersion == "p1.1.5" && saveSchemaVersion == 11, "Unsupported config/save version.");
             Check(unityMajorMinor == "6000.6" && blenderMajorMinor == "5.2", "Toolchain.");
             Check(initialDiceCount == 5 && initialGold == 0 && maxPermanentDice == 8 && maxTemporaryDice == 3 && maxActiveDice == 10, "Initial/dice limits.");
             Check(initialSubmitCapacity == 5 && maxSubmitCapacity == 8 && !purchasedDiceChangeCapacity, "Independent submit capacity.");
@@ -68,18 +81,19 @@ namespace DiceCraft.Core
             Check(faceOpposites != null, "Opposites missing."); for (int i = 1; i <= 6; i++) { string id = "F" + i.ToString("D2"); Check(Opposite(id) != id && Opposite(Opposite(id)) == id, "Opposites."); }
             ValidateIds(redRewards, r => r.count.ToString(), Enumerable.Range(0, 9).Select(i => i.ToString()).ToArray());
             Check(redRewards.OrderBy(r => r.count).Select(r => r.factor100).SequenceEqual(new[] { 100, 100, 100, 200, 300, 450, 600, 800, 1100 }), "Red rewards.");
-            string[] hands = { "pair", "two_pair", "trips", "full_house", "three_pair", "quads", "two_trips", "five_kind", "four_pair", "six_kind", "seven_kind", "eight_kind", "straight" };
+            string[] hands = { "pair", "two_pair", "trips", "full_house", "three_pair", "quads", "two_trips", "five_kind", "four_pair", "six_kind", "seven_kind", "eight_kind", "straight", "scatter" };
             ValidateIds(handDefinitions, h => h.id, hands);
-            foreach (var h in handDefinitions) Check(!string.IsNullOrWhiteSpace(h.displayName) && h.baseMult100 > 0 && h.incrementPerLevel100 > 0 && h.baseUpgradePrice > 0 && h.maxLevel == maxHandLevel && h.minSubmittedDice > 0 && h.minSubmittedDice <= maxSubmitCapacity && h.requirePermanentDice >= 0 && h.requirePermanentDice <= maxPermanentDice && h.structuralPriority > 0, "Hand: " + h.id);
-            Check(handDefinitions.Select(h => h.structuralPriority).Distinct().Count() == 13, "Unique structural priorities.");
+            foreach (var h in handDefinitions) Check(!string.IsNullOrWhiteSpace(h.displayName) && h.baseMult100 > 0 && h.incrementPerLevel100 > 0 && h.baseUpgradePrice > 0 && h.maxLevel == maxHandLevel && h.minSubmittedDice > 0 && h.minSubmittedDice <= maxSubmitCapacity && h.requirePermanentDice >= 0 && h.requirePermanentDice <= maxPermanentDice && (h.id == "scatter" ? h.structuralPriority == 0 && h.minSubmittedDice == 1 && h.requirePermanentDice == 0 : h.structuralPriority > 0), "Hand: " + h.id);
+            Check(handDefinitions.Select(h => h.structuralPriority).Distinct().Count() == 14, "Unique structural priorities.");
             ValidateIds(colorDefinitions, c => c.id, new[] { "all_blue", "all_red" });
-            foreach (var c in colorDefinitions) Check(c.baseAdd100 == (c.id == "all_blue" ? 25 : 50) && c.addPerLevel100 == 50 && c.baseUpgradePrice > 0 && c.maxLevel == maxColorLevel && c.minSubmittedDice == 1 && !c.countsAsHand, "Additive color.");
+            // v1.1.5 (RULES_DELTA 2.2): a colour is a term of the hand multiplier (hundredths).
+            foreach (var c in colorDefinitions) Check(c.baseAdd100 == (c.id == "all_blue" ? 100 : 150) && c.addPerLevel100 == c.baseAdd100 && c.baseUpgradePrice > 0 && c.maxLevel == maxColorLevel && c.minSubmittedDice == 1 && !c.countsAsHand, "Hand-multiplier color.");
             Check(removedControllerIds != null && removedControllerIds.SequenceEqual(RemovedIds), "Retired IDs.");
-            ValidateIds(controllers, c => c.id, Ids("C", 158).Except(removedControllerIds).ToArray());
+            ValidateIds(controllers, c => c.id, Ids("C", ControllerRules.LastControllerNumber).Except(removedControllerIds).ToArray());
             Check(removedUpgradeIds != null && removedUpgradeIds.SequenceEqual(RemovedUpgradeIds), "Retired upgrade IDs.");
             ValidateIds(consumables, c => c.id, Ids("I", 13)); ValidateIds(services, s => s.id, Ids("O", 11)); ValidateIds(diceUpgrades, u => u.id, Ids("U", 11).Except(removedUpgradeIds).ToArray());
-            Check(activeContentCount == 184 && controllers.Length + consumables.Length + services.Length + diceUpgrades.Length == activeContentCount, "Content count.");
-            Check(controllers.Count(c => c.rarity == "common") == 29 && controllers.Count(c => c.rarity == "uncommon") == 90 && controllers.Count(c => c.rarity == "rare") == 31, "Rarity counts.");
+            Check(activeContentCount == 187 && controllers.Length + consumables.Length + services.Length + diceUpgrades.Length == activeContentCount, "Content count.");
+            Check(controllers.Count(c => c.rarity == "common") == 29 && controllers.Count(c => c.rarity == "uncommon") == 92 && controllers.Count(c => c.rarity == "rare") == 32, "Rarity counts.");
             Check(new HashSet<string>(controllers.Where(c => c.isCultivation).Select(c => c.id), StringComparer.Ordinal).SetEquals(CultivationIds), "Cultivation cards.");
             Check(shop != null && shop.controllerWeights != null, "Shop missing.");
             foreach (var c in controllers)
@@ -110,7 +124,8 @@ namespace DiceCraft.Core
             }
             ValidateEnchantments(); ValidateParameters(); ValidateBosses();
             ValidateIds(stages, s => s.stageId, Enumerable.Range(1, 24).Select(i => "STAGE_" + i.ToString("D2")).ToArray());
-            foreach (var s in stages) Check(s.indexInChapter >= 1 && s.indexInChapter <= 3 && s.stageKind == new[] { "normal", "pressure", "boss" }[s.indexInChapter - 1] && s.riskEnabled == (s.stageKind == "pressure") && ExactScoreMath.Parse(s.normalTarget) > 0 && ExactScoreMath.Parse(s.normalTarget) % 2 == 0 && s.normalReward > 0 && s.shopAfterClear == (s.stageId != "STAGE_24") && (s.riskEnabled ? (ExactScoreMath.Parse(s.riskTarget) * 2 == ExactScoreMath.Parse(s.normalTarget) * 3 && s.riskReward > s.normalReward) : (string.IsNullOrEmpty(s.riskTarget) && s.riskReward == 0)), "Stage.");
+            foreach (var s in stages) Check(s.indexInChapter >= 1 && s.indexInChapter <= 3 && s.stageKind == new[] { "normal", "pressure", "boss" }[s.indexInChapter - 1] && s.riskEnabled == (s.stageKind == "pressure") && s.normalReward > 0 && s.shopAfterClear == (s.stageId != "STAGE_24") && (s.riskEnabled ? s.riskReward > s.normalReward : s.riskReward == 0), "Stage.");
+            ValidateDifficulties();
             Check(stageFlow != null && stageFlow.latchQualified && !stageFlow.autoEndOnReached && stageFlow.autoEndWhenNoSubmissions && stageFlow.manualEndRequiresQualified && stageFlow.manualEndDiscardsUnsubmittedHand && stageFlow.overScoreGold == 0 && stageFlow.clearRewardOnlyAtFinalization && stageFlow.submissionIncomeAppliedWithinSubmit, "Stage flow.");
             Check(controllerOrder != null && controllerOrder.stageBindingsFrozen && controllerOrder.dragChangesOnlyOrder && controllerOrder.maxMimicResolveDepth == 32 && controllerOrder.onTargetLost == "no_base_effect_until_next_stage", "Controller binding.");
             Check(shop.initialControllerOffers == 4 && shop.maxControllerOffers == 6 && shop.serviceOffers == 2 && shop.initialConsumableOffers == 2 && shop.maxConsumableOffers == 5 && shop.upgradeOffers == 2 && shop.paidRefreshEnabled && shop.firstRefreshPrice == 3 && shop.refreshPriceStep == 2 && shop.refreshTarget == "controllers_only" && shop.freeRefreshConsumesFirstIndex && shop.maxOfferExpansionPurchases == 3, "Shop contracts.");
@@ -121,7 +136,7 @@ namespace DiceCraft.Core
             ValidateRange(generation.pipRange); ValidateRange(generation.lowRange); ValidateRange(generation.highRange);
             Check(generation.newDieBasePrice == 3 && generation.maxNewDieBasePrice == 6 && generation.redFaceChancePercent >= 0 && generation.redFaceChancePercent <= 100, "Die prices.");
             Check(rng != null && rng.algorithm == "xorshift32_v1" && rng.diceSeedXor != rng.shopSeedXor && rng.diceSeedXor != rng.effectSeedXor && rng.shopSeedXor != rng.effectSeedXor && rng.zeroSeedReplacement == 0x9E3779B9u, "RNG.");
-            Check(presentation != null && presentation.rollSeconds > 0 && presentation.fastRollSeconds > 0 && presentation.handbookHandRows == 14 && presentation.handbookColorRows == 2 && presentation.contentIconCount == 184 && presentation.enchantmentBadgeCount == 5, "Presentation counts.");
+            Check(presentation != null && presentation.rollSeconds > 0 && presentation.fastRollSeconds > 0 && presentation.handbookHandRows == 14 && presentation.handbookColorRows == 2 && presentation.contentIconCount == 187 && presentation.enchantmentBadgeCount == 5, "Presentation counts.");
             Check(buildTargets != null && buildTargets.SequenceEqual(new[] { "Windows_x86_64", "macOS_Universal" }), "Build targets.");
             Check(display != null && display.initialMode == "borderless" && display.confirmationTimeoutSeconds == 15 && display.persistOnlyConfirmedSettings, "Display contract.");
             Check(debug != null && debug.unlockPhrase == "XD is god" && debug.caseSensitive && !debug.trimInput && debug.separateSaveSlot && debug.markRunAsDebugOnFirstMutation && debug.allowDuplicateControllerIds && debug.maxDice == 32 && debug.maxSubmitCapacity == 32 && debug.maxControllerInstances == 32 && debug.maxHandLevel == 100 && debug.maxColorLevel == 100 && debug.maxEditableWallet == 1000000000 && debug.maxEditableBudget == 999, "Debug limits.");
@@ -141,9 +156,9 @@ namespace DiceCraft.Core
             Func<string, ControllerParameters> p = id => Controller(id).parameters;
             foreach (string id in AdditiveBonusIds) Check(p(id).additiveBonus100 > 0 && Controller(id).trigger == "ScoreAdditive", id + " additive bonus.");
             foreach (string id in ScoreMultiplierIds) Check(p(id).scoreMultiplier100 > 100, id + " multiplier.");
-            Check(p("C11").requiredCounts != null && p("C11").requiredCounts.pip2 > 0 && p("C11").requiredCounts.pip3 > 0, "C11 required counts did not deserialize.");
+            Check(p("C11").minPairKinds == 2 && p("C86").minPairKinds == 2 && p("C86").stepNumerator > p("C86").stepDenominator && p("C86").stepDenominator > 0, "v1.1.5 pair-kind cards.");
             Check(p("C03").index == 0 && p("C12").oddToEvenAdd == 1 && p("C09").capacityDelta == -1 && p("C21").capacityDelta == 1 && p("C22").capacityDelta == 2, "Effective/structural parameters.");
-            Check(p("C34").probabilityPointsPerSource == 15 && p("C35").probabilityPointsPerSource == 15, "Probability source points.");
+            Check(p("C34").probabilityPointsPerSource == 25 && p("C35").probabilityPointsPerSource == 25 && p("C34").perDieAdd > 0 && p("C35").perDieAdd > 0, "Probability source points.");
             Check(p("C45").matchingDieContributionMultiplier == 3 && Controller("C52").buyPrice == 4 && p("C52").sellPriceAddPerSuccessfulStageFinalize == 3 && p("C51").maxGrowthPerShop >= 0, "Dynamic sources.");
             Check(p("C53").factorUnits2 != null && p("C53").factorUnits2.SequenceEqual(new[] { 1, 2, 2, 3, 4, 4, 6, 6, 8 }), "C53 outcome table.");
             Check(p("C42").destroyChancePercentAfterValidSubmission == 15, "C42 risk.");
@@ -156,16 +171,18 @@ namespace DiceCraft.Core
             foreach (var c in controllers)
             {
                 string kind = AdditiveGrowthIds.Contains(c.id) ? "additive" : BaseGrowthIds.Contains(c.id) ? "base" : MultiplierGrowthIds.Contains(c.id) ? "multiplier" : null;
-                if (kind == null) Check(string.IsNullOrEmpty(c.parameters.growthKind) && c.parameters.growthStart == 0 && c.parameters.growthEvent == 0, c.id + " is not a growth card.");
+                bool v115 = HandGrowthIds.Contains(c.id) || ConditionalGrowthIds.Contains(c.id) || ItemBaseGrowthIds.Contains(c.id);
+                if (v115) Check(string.IsNullOrEmpty(c.parameters.growthKind) && c.parameters.growthEvent > 0 && c.parameters.growthStart >= 0, c.id + " v1.1.5 growth.");
+                else if (kind == null) Check(string.IsNullOrEmpty(c.parameters.growthKind) && c.parameters.growthStart == 0 && c.parameters.growthEvent == 0, c.id + " is not a growth card.");
                 else Check(c.parameters.growthKind == kind && c.parameters.growthEvent > 0 && c.parameters.growthStart > (kind == "multiplier" ? 100 : 0) && c.trigger == (kind == "additive" ? "GrowthAdditive" : kind == "base" ? "GrowthBase" : "GrowthMultiply"), c.id + " growth.");
             }
             // v0.9 (docs/specs/v09/RULES_SPEC.md)
             foreach (string id in new[] { "C64", "C65", "C66", "C67", "C68", "C69" }) Check(p(id).retriggers > 0, id + " retriggers.");
             foreach (string id in new[] { "C71", "C87", "C89" }) Check(p(id).stepNumerator > 0 && p(id).stepDenominator > 0, id + " step.");
-            foreach (string id in new[] { "C82", "C86" }) Check(p(id).handIds != null && p(id).handIds.Length > 0 && p(id).handIds.All(h => handDefinitions.Any(d => d.id == h)), id + " hands.");
+            foreach (string id in new[] { "C82" }) Check(p(id).handIds != null && p(id).handIds.Length > 0 && p(id).handIds.All(h => handDefinitions.Any(d => d.id == h)), id + " hands.");
             Check(p("C66").pips != null && p("C67").pips != null, "v0.9 lists.");
             Check(p("C57").minRedGroup > 0 && p("C75").maxRollsUsed == 1 && p("C80").pairSum == 7 && p("C80").baseAddPerPair > 0, "v0.9 conditions.");
-            Check(p("C84").handMultAdd100 > 0 && p("C85").handMultAdd100 > 0 && p("C87").minSamePip >= 2 && p("C93").dieContributionMultiplier > 0, "v0.9 hand parameters.");
+            Check(p("C84").minSamePip == 2 && p("C85").minSamePip == 3 && p("C87").minSamePip >= 2 && p("C93").dieContributionMultiplier > 0, "v0.9 hand parameters.");
             Check(p("C101").submissionsDelta < 0, "v0.9 budgets.");
             Check(p("C95").goldPerStage > 0 && p("C96").interestPrincipalAdd > 0 && p("C96").interestPrincipalAdd % interestDivisor == 0 && p("C97").goldPerTrigger > 0 && p("C97").maxTriggersPerStage > 0 && p("C97").targetDivisor > 0 && p("C98").priceDelta < 0 && p("C99").saleBonusPerStage > 0, "v0.9 economy.");
             Check(p("C103").maxOwnedPermanentDice > p("C103").strictMaxOwnedPermanentDice && p("C103").strictScoreMultiplier100 > p("C103").scoreMultiplier100, "C103.");
@@ -188,6 +205,14 @@ namespace DiceCraft.Core
             Check(p("C157").scoreMultiplier100 == 200 && p("C157").perMissingDie100 > 0 && p("C157").maxScoreMultiplier100 >= p("C157").scoreMultiplier100 && Controller("C157").trigger == "ScoreMultiply", "C157.");
             Check(p("C158").echoMultiplier100 > 100 && Controller("C158").trigger == "ScoreMultiply", "C158.");
             Check(p("C69").minRedGroup >= 0 && !p("C65").requireFullCapacity && Controller("C142").trigger == "ScoreMultiply", "v1.1.3 retrigger cards.");
+            // v1.1.5 (RULES_DELTA 3-6)
+            Check(p("C29").minimumStraightLength >= 1 && p("C29").minimumStraightLength < minStraightLength && p("C29").lengthReductionPerSource > 0 && !p("C29").idempotent, "C29 stacking.");
+            Check(p("C103").looseMaxOwnedPermanentDice > p("C103").maxOwnedPermanentDice && p("C103").looseScoreMultiplier100 > 100 && p("C103").looseScoreMultiplier100 < p("C103").scoreMultiplier100, "C103 third tier.");
+            Check(p("C147").retriggersPerPoolDie > 0 && p("C147").maxRetriggers > 0 && p("C109").evenRetriggers > 0 && p("C109").minDice == 1 && p("C68").alsoFirstSubmission && p("C06").baseAddPerDistinctPip > 0, "v1.1.5 retrigger and base cards.");
+            foreach (string id in new[] { "C03", "C20", "C80", "C92", "C106", "C137" }) Check(p(id).retriggers > 0, id + " retriggers.");
+            Check(!p("C20").requireFullCapacity && !p("C36").requireEmptySlot && !p("C37").requireEmptySlot && p("C24").perDieAdd > 0 && p("C60").cardChangeEvent > 0, "v1.1.5 riders.");
+            Check(p("C159").baseMultiplier100 > 100 && p("C159").perExtraPip100 > 0 && Controller("C159").trigger == "ScoreMultiply" && Controller("C159").rarity == "rare", "C159.");
+            Check(p("C160").baseAddPerRetrigger > 0 && Controller("C160").trigger == "BaseAdd" && p("C161").growthStart > 0 && Controller("C161").trigger == "GrowthAdditive", "C160, C161.");
         }
         private void ValidateBosses()
         {
@@ -209,7 +234,7 @@ namespace DiceCraft.Core
                     if (e == "RollsDelta" || e == "SubmissionsDelta" || e == "CapacityDelta") Check(m.amount < 0, e + " amount: " + m.id);
                     if (e == "RollsFixed" || e == "TollPerRoll" || e == "LevelsDown" || e == "DisableRandomPerHand") Check(m.amount > 0, e + " amount: " + m.id);
                     // Every boss stage multiplied by every TargetPercent stays an even integer (section 6).
-                    if (e == "TargetPercent") Check(m.amount > 100 && stages.Where(s => s.stageKind == "boss").All(s => (ExactScoreMath.Parse(s.normalTarget) * m.amount) % 200 == 0), "TargetPercent: " + m.id);
+                    if (e == "TargetPercent") Check(m.amount > 100 && difficulties != null && difficulties.All(d => d != null && d.normalTargets != null && d.normalTargets.Length == stages.Length && Enumerable.Range(0, stages.Length).Where(i => stages[i].stageKind == "boss").All(i => (ExactScoreMath.Parse(d.normalTargets[i]) * m.amount) % 200 == 0)), "TargetPercent: " + m.id);
                 }
             }
             var regular = bossModifiers.Where(m => m.minCycle < cycles).ToArray();
@@ -225,6 +250,25 @@ namespace DiceCraft.Core
             }
             Check(lootGoldValue > 0 && lootHandLevels >= 1 && rng.stageSeedXor != rng.diceSeedXor && rng.stageSeedXor != rng.shopSeedXor && rng.stageSeedXor != rng.effectSeedXor && rng.stageSeedXor != 0, "Loot/stage stream.");
             Check(stages.Length % 3 == 0, "Stages must form complete cycles.");
+        }
+        /// <summary>v1.1.5 (RULES_DELTA 8.2): D1-D5 in order; per tier 24 positive even targets, whole risk targets, each stage
+        /// 1.10-2.80 times the one before; at every stage the target never falls as the tier rises.</summary>
+        private void ValidateDifficulties()
+        {
+            ValidateIds(difficulties, d => d.id, new[] { "D1", "D2", "D3", "D4", "D5" });
+            Check(difficulties.Select(d => d.id).SequenceEqual(new[] { "D1", "D2", "D3", "D4", "D5" }), "Difficulty order.");
+            for (int t = 0; t < difficulties.Length; t++)
+            {
+                var d = difficulties[t];
+                Check(!string.IsNullOrWhiteSpace(d.displayName) && !string.IsNullOrWhiteSpace(d.shortText) && TextLength(d.shortText) <= 28 && d.normalTargets != null && d.normalTargets.Length == stages.Length, "Difficulty: " + d.id);
+                for (int i = 0; i < stages.Length; i++)
+                {
+                    var target = ExactScoreMath.Parse(d.normalTargets[i]);
+                    Check(target > 0 && target % 2 == 0 && ExactScoreMath.SaveDecimal(target) == d.normalTargets[i], "Difficulty target: " + d.id + " stage " + (i + 1));
+                    if (i > 0) { var before = ExactScoreMath.Parse(d.normalTargets[i - 1]); Check(target * 100 >= before * 110 && target * 100 <= before * 280, "Difficulty step: " + d.id + " stage " + (i + 1)); }
+                    if (t > 0) Check(target >= ExactScoreMath.Parse(difficulties[t - 1].normalTargets[i]), "Difficulty order at stage " + (i + 1));
+                }
+            }
         }
         private static void ValidatePlayerText(string id, string shortText, string details)
         {

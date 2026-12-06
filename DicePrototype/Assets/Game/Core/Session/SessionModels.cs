@@ -17,6 +17,8 @@ namespace DiceCraft.Core
         public CommandKind kind;
         public uint seed;
         public bool risk;
+        // v1.1.5 (docs/specs/v115/RULES_DELTA.md 8.3): NewRun's difficulty, D1-D5; empty means D1.
+        public string difficultyId;
         public string offerId, itemInstanceId, targetDieId, targetFaceId, handId;
         // v1.1.1 sections 7.1 and 12.1: the faces a die upgrade is applied to (one or two faces of targetDieId, none
         // for U05) and, for CustomDieUpgrade, which upgrade is bought. The old single targetFaceId still works and
@@ -235,6 +237,8 @@ namespace DiceCraft.Core
         public long actionSequence, gold, submissionOrdinalGlobal;
         public uint seed, diceRngState, shopRngState, effectRngState;
         public bool isDebug;
+        // v1.1.5 (RULES_DELTA 8): the difficulty of the run, fixed at NewRun; every stage target is read through it.
+        public string difficultyId;
         // v1.1.1 sections 5.2 and 13: the highest score of a single submission of this run, and the highest
         // "final stage score / effective target" of a cleared stage as a reduced fraction. Canonical decimal strings;
         // a new run starts at 0 and 0/1. A debug workspace keeps its own values; the formal all-time record is not here.

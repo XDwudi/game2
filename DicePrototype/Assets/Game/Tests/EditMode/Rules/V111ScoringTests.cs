@@ -768,8 +768,8 @@ namespace DiceCraft.Core.Tests
             c = read(); c.redRewards.Single(r => r.count == 2).factor100 = 175; Assert.Throws<InvalidOperationException>(() => c.Validate());
             // p1.1.2: B29 no longer reads an amount; a per-hand disable needs a positive one.
             c = read(); c.Modifier("B25").amount = 0; Assert.Throws<InvalidOperationException>(() => c.Validate());
-            c = read(); c.stages[1].riskTarget = "481"; Assert.Throws<InvalidOperationException>(() => c.Validate());
-            c = read(); c.stages[0].normalTarget = "161"; Assert.Throws<InvalidOperationException>(() => c.Validate());
+            c = read(); c.difficulties[0].normalTargets[1] = "241"; // v1.1.5: targets live in difficulties (TEST_CHANGES T-001) Assert.Throws<InvalidOperationException>(() => c.Validate());
+            c = read(); c.difficulties[0].normalTargets[0] = "161"; Assert.Throws<InvalidOperationException>(() => c.Validate());
             c = read(); c.shop.uniqueControllerIds = c.shop.uniqueControllerIds.Take(18).ToArray(); Assert.Throws<InvalidOperationException>(() => c.Validate());
             c = read(); c.Controller("C56").parameters.growthKind = "multiplier"; Assert.Throws<InvalidOperationException>(() => c.Validate());
             Assert.DoesNotThrow(() => read().Validate());

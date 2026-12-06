@@ -207,6 +207,11 @@ namespace DiceCraft.Core
         public int colorAdd100, enchantAdditiveCount;
         public long additiveTotal100;
         public AdditiveEntry[] additiveEntries = Array.Empty<AdditiveEntry>();
+        // v1.1.5 (docs/specs/v115/RULES_DELTA.md 2, 3, 5): the scatter and colour terms of the hand multiplier (both already in
+        // totalHandMult100; colorAdd100 is always 0 now), the longest run L and the run a straight needed (Lreq), and the
+        // retrigger events of unsealed dice with C160's whole-hand base add (after BaseAddHalf, already in baseTotal).
+        public int scatterMult100, colorHandMult100, straightRunLength, straightRequiredLength;
+        public long retriggerEvents, retriggerBaseAdd;
         public ScoreBreakdown Clone()
         {
             var result = (ScoreBreakdown)MemberwiseClone();

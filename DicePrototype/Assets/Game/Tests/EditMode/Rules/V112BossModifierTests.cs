@@ -260,7 +260,7 @@ namespace DiceCraft.Core.Tests
                 case "levels": c.Modifier("B28").effects = new[] { "ZeroLevels", "LevelsDown" }; break;
                 case "amount": c.Modifier("B25").amount = 0; break;
                 case "hint": c.Modifier("B40").hint = " "; break;
-                case "target": c.stages[5].normalTarget = "4001"; break;
+                case "target": c.difficulties[0].normalTargets[5] = "4001"; break; // v1.1.5 (TEST_CHANGES T-001)
                 case "thin": foreach (var m in c.bossModifiers.Where(m => !m.IsFinal && m.maxCycle == 7)) m.maxCycle = 6; break;
             }
             Assert.Throws<InvalidOperationException>(() => c.Validate(), broken);
