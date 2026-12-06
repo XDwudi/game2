@@ -1,0 +1,5299 @@
+{
+  "configVersion": "p1.1.5",
+  "saveSchemaVersion": 11,
+  "unityMajorMinor": "6000.6",
+  "blenderMajorMinor": "5.2",
+  "removedControllerIds": [
+    "C04",
+    "C16",
+    "C23",
+    "C90",
+    "C128",
+    "C145",
+    "C78",
+    "C79"
+  ],
+  "removedBossModifierIds": [
+    "B01",
+    "B03",
+    "B04",
+    "B07",
+    "B08",
+    "B14",
+    "B15",
+    "B18",
+    "B23"
+  ],
+  "removedUpgradeIds": [
+    "U07"
+  ],
+  "activeContentCount": 187,
+  "initialDiceCount": 5,
+  "maxPermanentDice": 8,
+  "maxTemporaryDice": 3,
+  "maxActiveDice": 10,
+  "initialSubmitCapacity": 5,
+  "maxSubmitCapacity": 8,
+  "purchasedDiceChangeCapacity": false,
+  "totalRollsPerHand": 3,
+  "submissionsPerStage": 3,
+  "bonusPerUnusedRoll": 3,
+  "initialGold": 0,
+  "baseStageReward": 5,
+  "riskStageReward": 10,
+  "goldPerUnusedSubmission": 1,
+  "interestDivisor": 5,
+  "maxInterestPrincipal": 25,
+  "interestPrincipalStep": 10,
+  "maxInterestPrincipalPurchases": 2,
+  "interestBalanceTiming": "finalize_before_rewards_after_all_submit_income",
+  "initialControllerSlots": 5,
+  "maxOrdinaryControllerSlots": 7,
+  "controllerSlotPriceStep": 6,
+  "maxControllerInstances": 10,
+  "slotlessConsumesBaseSlot": false,
+  "initialConsumableSlots": 2,
+  "maxConsumableSlots": 5,
+  "baseControllerSellPrice": 1,
+  "controllerSellDivisor": 2,
+  "consumableSellPrice": 1,
+  "minDiscountedItemPrice": 1,
+  "maxItemDiscount": 3,
+  "minStraightLength": 5,
+  "minPipValue": 1,
+  "maxPipValue": 6,
+  "maxHandLevel": 12,
+  "maxColorLevel": 12,
+  "scoreStorage": "nonnegative_big_integer_decimal_string",
+  "walletStorage": "checked_nonnegative_int64",
+  "rounding": "single_final_floor",
+  "diceDefinition": {
+    "id": "standard_d6",
+    "faces": [
+      {
+        "faceId": "F01",
+        "pipValue": 1,
+        "colorId": "red",
+        "baseWeight": 1,
+        "texture": "none",
+        "isGold": false
+      },
+      {
+        "faceId": "F02",
+        "pipValue": 2,
+        "colorId": "blue",
+        "baseWeight": 1,
+        "texture": "none",
+        "isGold": false
+      },
+      {
+        "faceId": "F03",
+        "pipValue": 3,
+        "colorId": "blue",
+        "baseWeight": 1,
+        "texture": "none",
+        "isGold": false
+      },
+      {
+        "faceId": "F04",
+        "pipValue": 4,
+        "colorId": "red",
+        "baseWeight": 1,
+        "texture": "none",
+        "isGold": false
+      },
+      {
+        "faceId": "F05",
+        "pipValue": 5,
+        "colorId": "blue",
+        "baseWeight": 1,
+        "texture": "none",
+        "isGold": false
+      },
+      {
+        "faceId": "F06",
+        "pipValue": 6,
+        "colorId": "blue",
+        "baseWeight": 1,
+        "texture": "none",
+        "isGold": false
+      }
+    ],
+    "isGlass": false
+  },
+  "faceOpposites": {
+    "F01": "F06",
+    "F06": "F01",
+    "F02": "F05",
+    "F05": "F02",
+    "F03": "F04",
+    "F04": "F03"
+  },
+  "probabilityUnits": 1000000,
+  "probabilityRounding": "largest_remainder_face_id_tie",
+  "allowZeroProbabilityAfterGroupTransfer": true,
+  "smoothOppositeWeight100": 80,
+  "smoothOtherWeight100": 104,
+  "roughOppositeWeight100": 120,
+  "roughOtherWeight100": 96,
+  "temporaryPipBiasWeight100": 150,
+  "glassBreakPercent": 15,
+  "glassContributionMultiplier": 3,
+  "goldAdd100": 50,
+  "gildedFaceWeightDelta": 1,
+  "maxFaceWeight": 5,
+  "growthCatchupPerCycle": {
+    "additive": 50,
+    "base": 6,
+    "multiplier": 10
+  },
+  "cultivationFacesPerSaleBonus": 4,
+  "cultivationMaxSaleBonus": 6,
+  "redRewards": [
+    {
+      "count": 0,
+      "factor100": 100,
+      "title": "无额外奖励"
+    },
+    {
+      "count": 1,
+      "factor100": 100,
+      "title": "无额外奖励"
+    },
+    {
+      "count": 2,
+      "factor100": 100,
+      "title": "二举"
+    },
+    {
+      "count": 3,
+      "factor100": 200,
+      "title": "榜眼"
+    },
+    {
+      "count": 4,
+      "factor100": 300,
+      "title": "探花"
+    },
+    {
+      "count": 5,
+      "factor100": 450,
+      "title": "状元"
+    },
+    {
+      "count": 6,
+      "factor100": 600,
+      "title": "六子登科"
+    },
+    {
+      "count": 7,
+      "factor100": 800,
+      "title": "七同红"
+    },
+    {
+      "count": 8,
+      "factor100": 1100,
+      "title": "八同红"
+    }
+  ],
+  "enchantments": [
+    {
+      "id": "none",
+      "displayName": "无附魔",
+      "weight": 50,
+      "buyPremium": 0,
+      "maxPerController": 1
+    },
+    {
+      "id": "slotless",
+      "displayName": "不占栏位",
+      "weight": 18,
+      "buyPremium": 5,
+      "maxPerController": 1
+    },
+    {
+      "id": "base10",
+      "displayName": "基础分增加",
+      "weight": 10,
+      "buyPremium": 2,
+      "maxPerController": 1
+    },
+    {
+      "id": "mult2",
+      "displayName": "加成增加",
+      "weight": 4,
+      "buyPremium": 5,
+      "maxPerController": 1
+    },
+    {
+      "id": "submit1",
+      "displayName": "提交增加",
+      "weight": 9,
+      "buyPremium": 4,
+      "maxPerController": 1
+    },
+    {
+      "id": "roll1",
+      "displayName": "投掷增加",
+      "weight": 9,
+      "buyPremium": 3,
+      "maxPerController": 1
+    }
+  ],
+  "enchantRules": {
+    "rawDrawOrder": [
+      "none",
+      "slotless",
+      "base10",
+      "mult2",
+      "submit1",
+      "roll1"
+    ],
+    "ineligibleScoreEnchantPolicy": "dedicated_pool_preserve_50_percent_none",
+    "nonSubmitDrawWeights": {
+      "none": 100,
+      "slotless": 50,
+      "submit1": 25,
+      "roll1": 25
+    },
+    "triggerCountPerSourcePerSubmitMax": 1,
+    "baseAdd": 15,
+    "scoreAdd100": 150,
+    "submissionBonus": 1,
+    "rollBonus": 1,
+    "nonSubmitControllerIds": [
+      "C05",
+      "C21",
+      "C22",
+      "C34",
+      "C35",
+      "C52",
+      "C95",
+      "C96",
+      "C97",
+      "C98",
+      "C99",
+      "C110",
+      "C111",
+      "C112",
+      "C113",
+      "C114",
+      "C115",
+      "C116",
+      "C120",
+      "C121",
+      "C131",
+      "C133",
+      "C136",
+      "C140",
+      "C154"
+    ],
+    "postScorePredicatesUseFrozenSnapshot": true,
+    "submissionGrantTiming": "stage_start_once",
+    "rollGrantTiming": "each_hand_start_from_alive_instances",
+    "copyTargetEnchantment": false,
+    "shopChanceByCyclePercent": [
+      10,
+      20,
+      35,
+      45,
+      55,
+      60,
+      65,
+      65
+    ]
+  },
+  "handDefinitions": [
+    {
+      "id": "pair",
+      "displayName": "一对",
+      "baseMult100": 250,
+      "incrementPerLevel100": 100,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "structuralPriority": 10,
+      "minSubmittedDice": 2,
+      "requirePermanentDice": 0
+    },
+    {
+      "id": "two_pair",
+      "displayName": "两对",
+      "baseMult100": 400,
+      "incrementPerLevel100": 200,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "structuralPriority": 20,
+      "minSubmittedDice": 4,
+      "requirePermanentDice": 0
+    },
+    {
+      "id": "trips",
+      "displayName": "三条",
+      "baseMult100": 500,
+      "incrementPerLevel100": 150,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "structuralPriority": 30,
+      "minSubmittedDice": 3,
+      "requirePermanentDice": 0
+    },
+    {
+      "id": "full_house",
+      "displayName": "三条带一对",
+      "baseMult100": 600,
+      "incrementPerLevel100": 350,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "structuralPriority": 50,
+      "minSubmittedDice": 5,
+      "requirePermanentDice": 0
+    },
+    {
+      "id": "three_pair",
+      "displayName": "三对子",
+      "baseMult100": 700,
+      "incrementPerLevel100": 450,
+      "baseUpgradePrice": 3,
+      "maxLevel": 12,
+      "structuralPriority": 60,
+      "minSubmittedDice": 6,
+      "requirePermanentDice": 6
+    },
+    {
+      "id": "quads",
+      "displayName": "四条",
+      "baseMult100": 800,
+      "incrementPerLevel100": 250,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "structuralPriority": 70,
+      "minSubmittedDice": 4,
+      "requirePermanentDice": 0
+    },
+    {
+      "id": "two_trips",
+      "displayName": "双三条",
+      "baseMult100": 1000,
+      "incrementPerLevel100": 600,
+      "baseUpgradePrice": 3,
+      "maxLevel": 12,
+      "structuralPriority": 80,
+      "minSubmittedDice": 6,
+      "requirePermanentDice": 6
+    },
+    {
+      "id": "five_kind",
+      "displayName": "豹子 五个相同",
+      "baseMult100": 1200,
+      "incrementPerLevel100": 400,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "structuralPriority": 90,
+      "minSubmittedDice": 5,
+      "requirePermanentDice": 0
+    },
+    {
+      "id": "four_pair",
+      "displayName": "四对子",
+      "baseMult100": 1400,
+      "incrementPerLevel100": 900,
+      "baseUpgradePrice": 4,
+      "maxLevel": 12,
+      "structuralPriority": 100,
+      "minSubmittedDice": 8,
+      "requirePermanentDice": 8
+    },
+    {
+      "id": "six_kind",
+      "displayName": "六豹子",
+      "baseMult100": 1800,
+      "incrementPerLevel100": 600,
+      "baseUpgradePrice": 3,
+      "maxLevel": 12,
+      "structuralPriority": 110,
+      "minSubmittedDice": 6,
+      "requirePermanentDice": 6
+    },
+    {
+      "id": "seven_kind",
+      "displayName": "七豹子",
+      "baseMult100": 2700,
+      "incrementPerLevel100": 900,
+      "baseUpgradePrice": 4,
+      "maxLevel": 12,
+      "structuralPriority": 120,
+      "minSubmittedDice": 7,
+      "requirePermanentDice": 7
+    },
+    {
+      "id": "eight_kind",
+      "displayName": "八豹子",
+      "baseMult100": 4000,
+      "incrementPerLevel100": 1200,
+      "baseUpgradePrice": 5,
+      "maxLevel": 12,
+      "structuralPriority": 130,
+      "minSubmittedDice": 8,
+      "requirePermanentDice": 8
+    },
+    {
+      "id": "straight",
+      "displayName": "顺子",
+      "baseMult100": 1000,
+      "incrementPerLevel100": 600,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "structuralPriority": 40,
+      "minSubmittedDice": 5,
+      "requirePermanentDice": 0
+    },
+    {
+      "id": "scatter",
+      "displayName": "散点",
+      "baseMult100": 100,
+      "incrementPerLevel100": 200,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "structuralPriority": 0,
+      "minSubmittedDice": 1,
+      "requirePermanentDice": 0
+    }
+  ],
+  "colorDefinitions": [
+    {
+      "id": "all_blue",
+      "displayName": "全蓝",
+      "baseAdd100": 100,
+      "addPerLevel100": 100,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "minSubmittedDice": 1,
+      "countsAsHand": false
+    },
+    {
+      "id": "all_red",
+      "displayName": "全红",
+      "baseAdd100": 150,
+      "addPerLevel100": 150,
+      "baseUpgradePrice": 2,
+      "maxLevel": 12,
+      "minSubmittedDice": 1,
+      "countsAsHand": false
+    }
+  ],
+  "controllers": [
+    {
+      "id": "C01",
+      "displayName": "存钱罐",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "SubmitAndStageSettlement",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "goldPerValidSubmission": 1,
+        "extraInterestPerTen": 0
+      },
+      "description": "每次提交后获得1金币。",
+      "shortText": "每次提交后获得1金币。",
+      "details": "金币在计分后到账，本手得分照旧",
+      "faceValue": "金币 +1",
+      "faceText": "每次提交后"
+    },
+    {
+      "id": "C02",
+      "displayName": "蓝色疯狂",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "scoreMultiplier100": 300
+      },
+      "description": "提交的骰子里没有红骰时，得分×3。",
+      "shortText": "提交的骰子里没有红骰时，得分×3。",
+      "details": "",
+      "faceValue": "得分 ×3",
+      "faceText": "提交里没有红骰"
+    },
+    {
+      "id": "C03",
+      "displayName": "首当其冲",
+      "buyPrice": 2,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "EffectiveColor",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "index": 0,
+        "retriggers": 1
+      },
+      "description": "第一颗提交的骰子按红色计算，并再计1次。只影响本次计分，骰面保留原色。用了蓝色浪潮，本手全算蓝。",
+      "shortText": "第一颗提交的骰子按红色计算，并再计1次。",
+      "details": "只影响本次计分，骰面保留原色；用了蓝色浪潮，本手全算蓝",
+      "faceValue": "再计 1 次",
+      "faceText": "第一颗按红色算并再计"
+    },
+    {
+      "id": "C05",
+      "displayName": "再来三次",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterRoll",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "rollGrant": 3,
+        "minUnlocked": 1,
+        "maxUnlocked": 2,
+        "perSourcePerHandLimit": 1,
+        "snapshotBeforeAnyGrant": true
+      },
+      "description": "每手1次：投掷次数用完且只剩1～2颗没锁，投掷次数+3。每手最多触发 1 次；每次掷完检查；全锁定时不触发；碎掉的玻璃骰不算；百变模仿复制时，两张卡各给 3 次。",
+      "shortText": "投掷次数用完时，若只剩1~2颗没锁定，投掷次数+3。",
+      "details": "每手最多触发 1 次；每次掷完检查；全锁定时不触发；碎掉的玻璃骰不算；百变模仿复制时，两张卡各给 3 次",
+      "faceValue": "投掷 +3",
+      "faceText": "掷完时只剩1~2颗没锁"
+    },
+    {
+      "id": "C06",
+      "displayName": "数字多多",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAddPerDistinctPip": 12
+      },
+      "description": "提交的骰子每有一种不同点数，基础分+12。5 种点数时基础分 +60。",
+      "shortText": "提交的骰子每有一种不同点数，基础分+12。",
+      "details": "5 种点数时基础分 +60",
+      "faceValue": "基础分 +12",
+      "faceText": "每种不同点数"
+    },
+    {
+      "id": "C07",
+      "displayName": "骰子复制",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "submissionOrdinal": 0,
+        "requiredDice": 2,
+        "sourceIndex": 0,
+        "targetIndex": 1
+      },
+      "description": "本关第 1 次提交正好 2 颗且点数不同，整颗复制给第 2 颗，永久生效。",
+      "shortText": "本关首次提交2颗不同点数时，第2颗变成第1颗的复制品。",
+      "details": "只看本关第 1 次提交，须正好 2 颗、点数不同；六面的点数、颜色、纹理、黄金和权重全部照抄；玻璃也照抄，改造永久保留；第 2 颗原是临时骰，复制后仍是临时骰",
+      "faceValue": "改骰",
+      "faceText": "首次只交2颗：第2颗变第1颗"
+    },
+    {
+      "id": "C08",
+      "displayName": "少数派",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthStart": 200,
+        "growthEvent": 30
+      },
+      "description": "没放满提交栏时，加成+2，每次满足后再+0.3。本次按成长前的数值计分。",
+      "shortText": "没放满提交栏时，加成+2，每次满足后再+0.3。",
+      "details": "本次按成长前的数值计分",
+      "faceValue": "加成 +2 ▲",
+      "faceText": "没放满；每次 +0.3"
+    },
+    {
+      "id": "C09",
+      "displayName": "简化提交",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "CapacityAndScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "capacityDelta": -1,
+        "scoreMultiplier100": 250
+      },
+      "description": "提交栏−1格；得分×2.5。",
+      "shortText": "提交栏−1格；得分×2.5。",
+      "details": "提交栏至少保留 1 格",
+      "faceValue": "得分 ×2.5",
+      "faceText": "提交栏 −1 格"
+    },
+    {
+      "id": "C10",
+      "displayName": "少就是多",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "PipContribution",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "pip": 1,
+        "perDieAdd": 15
+      },
+      "description": "提交的1点骰子，每颗计分+15。",
+      "shortText": "提交的1点骰子，每颗计分+15。",
+      "details": "只加计分，骰子点数和牌型照旧",
+      "faceValue": "每颗 +15",
+      "faceText": "提交的1点骰"
+    },
+    {
+      "id": "C11",
+      "displayName": "2233",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "HandMultiplierAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minPairKinds": 2,
+        "growthStart": 400,
+        "growthEvent": 100
+      },
+      "description": "有两种点数各2颗以上时，牌型倍率+4，每次满足后再+1。两对、葫芦、三对都算。本次按成长前的数值计分。",
+      "shortText": "有两种点数各2颗以上时，牌型倍率+4，每次满足后再+1。",
+      "details": "两对、葫芦、三对都算；本次按成长前的数值计分",
+      "faceValue": "牌型倍率 +4 ▲",
+      "faceText": "两种点数各成对；每次 +1"
+    },
+    {
+      "id": "C12",
+      "displayName": "不要奇数",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "EffectivePip",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "oddToEvenAdd": 1,
+        "idempotent": true
+      },
+      "description": "当前奇数+1成为有效偶数；影响牌型和后续数字条件，不永久改面。",
+      "shortText": "提交的奇数点骰子按+1计算（1→2、3→4、5→6）。",
+      "details": "牌型与卡牌条件都看改后的点数；只影响本次提交，骰面和留池骰照旧；百变模仿复制后仍只加 1 点",
+      "faceValue": "规则",
+      "faceText": "奇数点按 +1 算"
+    },
+    {
+      "id": "C13",
+      "displayName": "就要奇数",
+      "buyPrice": 2,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "PipContribution",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "oddPerDieAdd": 8
+      },
+      "description": "提交的奇数点骰子，每颗计分+8。",
+      "shortText": "提交的奇数点骰子，每颗计分+8。",
+      "details": "只加计分，骰子点数和牌型照旧",
+      "faceValue": "每颗 +8",
+      "faceText": "提交的奇数点骰"
+    },
+    {
+      "id": "C14",
+      "displayName": "只要奇数",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthStart": 400,
+        "growthEvent": 20
+      },
+      "description": "提交的点数全是奇数时，加成+4，每次满足后再+0.2。本次按成长前的数值计分。",
+      "shortText": "提交的点数全是奇数时，加成+4，每次满足后再+0.2。",
+      "details": "本次按成长前的数值计分",
+      "faceValue": "加成 +4 ▲",
+      "faceText": "点数全是奇数；每次 +0.2"
+    },
+    {
+      "id": "C15",
+      "displayName": "红色扩散",
+      "buyPrice": 2,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "scanAllInteriorIndices": true,
+        "pattern": [
+          "red",
+          "blue",
+          "red"
+        ],
+        "freezeAllTargets": true
+      },
+      "description": "提交后，两颗红骰之间的蓝骰把朝上面永久染红。按提交顺序一次选中全部目标。",
+      "shortText": "左右两边都是红骰的蓝骰，提交后朝上的面永久染红。",
+      "details": "按提交顺序看左右两颗，首尾不染；所有夹中的蓝骰一起染红；红蓝红蓝红会染红第 2、4 颗",
+      "faceValue": "改骰",
+      "faceText": "两红夹一蓝：蓝面染红"
+    },
+    {
+      "id": "C17",
+      "displayName": "小鬼当家",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "PipContribution",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "pips": [
+          1,
+          2,
+          3
+        ],
+        "perDieAdd": 9
+      },
+      "description": "提交的1~3点骰子，每颗计分+9。",
+      "shortText": "提交的1~3点骰子，每颗计分+9。",
+      "details": "",
+      "faceValue": "每颗 +9",
+      "faceText": "提交的1~3点骰"
+    },
+    {
+      "id": "C18",
+      "displayName": "红蓝相当",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthStart": 500,
+        "growthEvent": 50
+      },
+      "description": "红蓝骰一样多时，加成+5并算全红和全蓝，每次再+0.5。全红、全蓝两项牌型倍率都加上。本次按成长前的数值计分。",
+      "shortText": "红蓝骰一样多时，加成+5并算全红和全蓝，每次再+0.5。",
+      "details": "全红、全蓝两项牌型倍率都加上；本次按成长前的数值计分",
+      "faceValue": "加成 +5 ▲",
+      "faceText": "红蓝一样多；每次 +0.5"
+    },
+    {
+      "id": "C19",
+      "displayName": "小头大用",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minOneAdd100": 250,
+        "minTwoAdd100": 150
+      },
+      "description": "提交的骰子里最小的有效点数是1时，加成+2.5；是2时，加成+1.5。",
+      "shortText": "提交里最小的点数是1：加成+2.5；是2：+1.5。",
+      "details": "只看提交骰中的最小点数；两档只取一档",
+      "faceValue": "加成 +2.5",
+      "faceText": "最小点是1（是2则 +1.5）"
+    },
+    {
+      "id": "C20",
+      "displayName": "66大顺",
+      "buyPrice": 2,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "PipContribution",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "lastActualCapacitySlotPip": 6,
+        "perDieAdd": 30,
+        "requireFullCapacity": false,
+        "retriggers": 1
+      },
+      "description": "最后一颗提交骰是6点时，这颗计分+30并再计1次。不用放满提交栏。这颗骰子的计分倍率也会放大这 30 分。",
+      "shortText": "最后一颗提交骰是6点时，这颗计分+30并再计1次。",
+      "details": "不用放满提交栏；这颗骰子的计分倍率也会放大这 30 分",
+      "faceValue": "末颗 +30",
+      "faceText": "最后一颗是6；再计1次"
+    },
+    {
+      "id": "C21",
+      "displayName": "增加提交",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "Capacity",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "capacityDelta": 1
+      },
+      "description": "提交栏容量+1；不增加骰子数量或提交次数。",
+      "shortText": "提交栏+1格。",
+      "details": "提交栏最多 8 格；骰子颗数、提交次数照旧",
+      "faceValue": "提交栏 +1",
+      "faceText": "一直生效"
+    },
+    {
+      "id": "C22",
+      "displayName": "大量提交",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "Capacity",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "capacityDelta": 2
+      },
+      "description": "提交栏+2格。提交栏最多 8 格，骰子颗数照旧；可与增加提交叠加。",
+      "shortText": "提交栏+2格。",
+      "details": "提交栏最多 8 格，骰子颗数照旧；可与增加提交叠加",
+      "faceValue": "提交栏 +2",
+      "faceText": "一直生效"
+    },
+    {
+      "id": "C24",
+      "displayName": "我是状元",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "RedGrouping",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "redGroupKeyFrom": 1,
+        "redGroupKeyTo": 4,
+        "idempotent": true,
+        "perDieAdd": 10
+      },
+      "description": "算红组时红色1点当红色4点，红色1点每颗计分+10。分红组时红 1 当红 4，牌型仍用原点数。被不要奇数改成 2 点的骰子不算红 1。",
+      "shortText": "算红组时红色1点当红色4点，红色1点每颗计分+10。",
+      "details": "分红组时红 1 当红 4，牌型仍用原点数；被不要奇数改成 2 点的骰子不算红 1",
+      "faceValue": "每颗 +10",
+      "faceText": "红1当红4；红1每颗+10"
+    },
+    {
+      "id": "C25",
+      "displayName": "红运当头",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "RedGrouping",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "mergeAllEffectiveRed": true,
+        "idempotent": true
+      },
+      "description": "仅计算红组时，所有有效红骰合成同一组；不把蓝骰转红、不改牌型。",
+      "shortText": "算红组时，所有红骰不论点数合成一组。",
+      "details": "只把红骰并成一组；蓝骰颜色和牌型照旧",
+      "faceValue": "规则",
+      "faceText": "所有红骰合成一个红组"
+    },
+    {
+      "id": "C26",
+      "displayName": "红色主义",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "requiredDice": 1,
+        "allPhysicalFacesColor": "red"
+      },
+      "description": "只提交1颗时，提交后它的六个面永久染红。",
+      "shortText": "只提交1颗时，提交后它的六个面永久染红。",
+      "details": "",
+      "faceValue": "改骰",
+      "faceText": "只交1颗：六面全染红"
+    },
+    {
+      "id": "C27",
+      "displayName": "对穿肠",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAddPerDistinctPairedPip": 20,
+        "minCountPerGroup": 2
+      },
+      "description": "每有一种点数出现2颗以上，基础分+20。四条算 1 种，三条带一对、双三条各算 2 种；三对子算 3 种。",
+      "shortText": "每有一种点数出现2颗以上，基础分+20。",
+      "details": "四条算 1 种，三条带一对、双三条各算 2 种；三对子算 3 种",
+      "faceValue": "基础分 +20",
+      "faceText": "每种成对的点数"
+    },
+    {
+      "id": "C28",
+      "displayName": "对对穿肠",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minDistinctPairs": 2,
+        "growthStart": 400,
+        "growthEvent": 30
+      },
+      "description": "有两种点数各2颗以上时，加成+4，每次满足后再+0.3。4 颗同点只算 1 种。本次按成长前的数值计分。",
+      "shortText": "有两种点数各2颗以上时，加成+4，每次满足后再+0.3。",
+      "details": "4 颗同点只算 1 种；本次按成长前的数值计分",
+      "faceValue": "加成 +4 ▲",
+      "faceText": "两种点数各成对；每次 +0.3"
+    },
+    {
+      "id": "C29",
+      "displayName": "简单顺子",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "HandRule",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minimumStraightLength": 2,
+        "idempotent": false,
+        "lengthReductionPerSource": 1
+      },
+      "description": "顺子只需4个连续点数（原来要5个）。顺子的等级和牌型倍率照旧。每多一张再少 1 个，最少 2 个。",
+      "shortText": "顺子只需4个连续点数（原来要5个）。",
+      "details": "顺子的等级和牌型倍率照旧；每多一张再少 1 个，最少 2 个",
+      "faceValue": "规则",
+      "faceText": "顺子只要4连"
+    },
+    {
+      "id": "C30",
+      "displayName": "三条开泰",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minSamePip": 3,
+        "additiveBonus100": 250
+      },
+      "description": "提交中任一有效点数至少3颗时，加成+2.5。",
+      "shortText": "有一种点数至少3颗时，加成+2.5。",
+      "details": "",
+      "faceValue": "加成 +2.5",
+      "faceText": "有3颗同点"
+    },
+    {
+      "id": "C31",
+      "displayName": "四平八稳",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minSamePip": 4,
+        "scoreMultiplier100": 300
+      },
+      "description": "有一种点数至少4颗时，得分×3。",
+      "shortText": "有一种点数至少4颗时，得分×3。",
+      "details": "",
+      "faceValue": "得分 ×3",
+      "faceText": "有4颗同点"
+    },
+    {
+      "id": "C32",
+      "displayName": "天地大同",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "distinctPips": 1,
+        "additiveBonus100": 300
+      },
+      "description": "非空提交只有一种有效点数时，加成+3；单骰也满足。",
+      "shortText": "提交的点数全部相同时，加成+3。",
+      "details": "只交 1 颗也算",
+      "faceValue": "加成 +3",
+      "faceText": "点数全部相同"
+    },
+    {
+      "id": "C33",
+      "displayName": "大数开路",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minDice": 2,
+        "firstMinusSecondAtLeast": 3,
+        "scoreMultiplier100": 300
+      },
+      "description": "第一颗比第二颗至少大3点时，得分×3。至少交 2 颗，按提交顺序比较。",
+      "shortText": "第一颗比第二颗至少大3点时，得分×3。",
+      "details": "至少交 2 颗，按提交顺序比较",
+      "faceValue": "得分 ×3",
+      "faceText": "第1颗比第2颗大3点以上"
+    },
+    {
+      "id": "C34",
+      "displayName": "大数致胜",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "RollProbability",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "targetPips": [
+          4,
+          5,
+          6
+        ],
+        "probabilityPointsPerSource": 25,
+        "perDieAdd": 5
+      },
+      "description": "掷出4~6点的总概率+25%，交出的4~6点每颗+5分。按骰面上印的点数算概率。从 1～3 点各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与小数出奇按张数抵消。",
+      "shortText": "掷出4~6点的总概率+25%，交出的4~6点每颗+5分。",
+      "details": "按骰面上印的点数算概率；从 1～3 点各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与小数出奇按张数抵消",
+      "faceValue": "概率 +25%",
+      "faceText": "更容易掷出4~6点"
+    },
+    {
+      "id": "C35",
+      "displayName": "小数出奇",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "RollProbability",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "targetPips": [
+          1,
+          2,
+          3
+        ],
+        "probabilityPointsPerSource": 25,
+        "perDieAdd": 5
+      },
+      "description": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。按骰面上印的点数算概率。从 4～6 点各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与大数致胜按张数抵消。",
+      "shortText": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。",
+      "details": "按骰面上印的点数算概率；从 4～6 点各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与大数致胜按张数抵消",
+      "faceValue": "概率 +25%",
+      "faceText": "更容易掷出1~3点"
+    },
+    {
+      "id": "C36",
+      "displayName": "不断成长",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "minDice": 2,
+        "requireEmptySlot": false,
+        "indices": [
+          0,
+          1,
+          2
+        ],
+        "delta": 1
+      },
+      "description": "提交至少2颗时，前三颗朝上的面永久+1点。最高升到 6 点。",
+      "shortText": "提交至少2颗时，前三颗朝上的面永久+1点。",
+      "details": "最高升到 6 点",
+      "faceValue": "改骰",
+      "faceText": "交2颗以上：前三面 +1"
+    },
+    {
+      "id": "C37",
+      "displayName": "缩小射线",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "minDice": 2,
+        "requireEmptySlot": false,
+        "indices": [
+          0,
+          1,
+          2
+        ],
+        "delta": -1
+      },
+      "description": "提交至少2颗时，前三颗朝上的面永久−1点。最低降到 1 点。",
+      "shortText": "提交至少2颗时，前三颗朝上的面永久−1点。",
+      "details": "最低降到 1 点",
+      "faceValue": "改骰",
+      "faceText": "交2颗以上：前三面 −1"
+    },
+    {
+      "id": "C38",
+      "displayName": "蓝色扩散",
+      "buyPrice": 2,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "targetIndices": "first_and_last_distinct",
+        "color": "blue"
+      },
+      "description": "每次提交后，首尾两颗朝上的面永久染蓝。只交 1 颗就只染这颗。",
+      "shortText": "每次提交后，第一颗和最后一颗朝上的面永久染蓝。",
+      "details": "只交 1 颗就只染这颗；其余五面保留原色",
+      "faceValue": "改骰",
+      "faceText": "首尾两颗朝上面染蓝"
+    },
+    {
+      "id": "C39",
+      "displayName": "蓝色价值",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "PipContribution",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "effectiveColor": "blue",
+        "perDieAdd": 9
+      },
+      "description": "提交的蓝骰，每颗计分+9。",
+      "shortText": "提交的蓝骰，每颗计分+9。",
+      "details": "",
+      "faceValue": "每颗 +9",
+      "faceText": "提交的蓝骰"
+    },
+    {
+      "id": "C40",
+      "displayName": "不断增加",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "indices": [
+          0,
+          1,
+          2
+        ],
+        "strictIncreasingArithmetic": true,
+        "growthStart": 450,
+        "growthEvent": 30
+      },
+      "description": "前三颗等差递增时，加成+4.5，每次满足后再+0.3。至少交 3 颗，只看前三颗。2-4-6、1-3-5 都算。1-1-1、3-2-1 都不算。本次按成长前的数值计分。",
+      "shortText": "前三颗等差递增时，加成+4.5，每次满足后再+0.3。",
+      "details": "至少交 3 颗，只看前三颗；2-4-6、1-3-5 都算；1-1-1、3-2-1 都不算；本次按成长前的数值计分",
+      "faceValue": "加成 +4.5 ▲",
+      "faceText": "前三颗等差递增；每次 +0.3"
+    },
+    {
+      "id": "C41",
+      "displayName": "百变模仿",
+      "buyPrice": 8,
+      "baseSellPrice": 1,
+      "salePriceMode": "base_plus_own_fund_accrual",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "Proxy",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "target": "immediate_right_at_stage_start",
+        "copyBaseAbility": true,
+        "copyTargetEnchantment": false,
+        "copyExistingFundAccrual": false,
+        "shareDynamicTargetState": true,
+        "retargetOnLossInStage": false
+      },
+      "description": "复制关卡开始时右邻绑定目标的完整基础技能，不复制目标附魔、身份或既有卖价；动态数值共享，模仿自身附魔独立。",
+      "shortText": "复制右边相邻那张卡牌的技能。",
+      "details": "每关开始认定右边那张，本关不换；放最右边没有效果；两张卡共用成长值等当前数值；卖价、附魔各算各的；这张卡仍算百变模仿",
+      "faceValue": "规则",
+      "faceText": "复制右边那张卡"
+    },
+    {
+      "id": "C42",
+      "displayName": "玻璃大炮",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreAndAfterSubmit",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "destroyChancePercentAfterValidSubmission": 15,
+        "riskBearer": "emitter_instance",
+        "scoreMultiplier100": 400
+      },
+      "description": "得分 ×4。每次提交结算后，这张卡有 15% 概率碎掉。百变模仿复制时也独立判断。",
+      "shortText": "得分×4；每次提交后有15%概率碎掉消失。",
+      "details": "本次计分和提交后的效果结束才可能碎；百变模仿复制时，模仿卡也有 15% 概率碎掉",
+      "faceValue": "得分 ×4",
+      "faceText": "每次提交后15%碎掉"
+    },
+    {
+      "id": "C43",
+      "displayName": "牌型提升",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "samePrimaryHandAsPreviousValidSubmit": true,
+        "levelAddPerSource": 1,
+        "crossStageHistory": true,
+        "scatterCanUpgrade": true
+      },
+      "description": "主牌型与上一次提交相同时，提交后该牌型升1级。散点也算，最高 12 级。本次按升级前计分。可跨关连续，买卡前的上次提交也算。百变模仿复制时各升 1 级。",
+      "shortText": "主牌型与上一次提交相同时，提交后该牌型升1级。",
+      "details": "散点也算，最高 12 级；本次按升级前计分；可跨关连续，买卡前的上次提交也算；百变模仿复制时各升 1 级",
+      "faceValue": "升级",
+      "faceText": "连打同牌型：该牌型 +1 级"
+    },
+    {
+      "id": "C44",
+      "displayName": "有钱真好",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAddPerFrozenGold": 2
+      },
+      "description": "你每有1金币，基础分+2。只看提交时持有的金币；本次提交的收支从下次起才算。",
+      "shortText": "你每有1金币，基础分+2。",
+      "details": "只看提交时持有的金币；本次提交的收支从下次起才算",
+      "faceValue": "基础分 +2",
+      "faceText": "每有1金币"
+    },
+    {
+      "id": "C45",
+      "displayName": "飘忽不定",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "PipMultiplyAndAfterSubmit",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "matchingDieContributionMultiplier": 3,
+        "colors": [
+          "red",
+          "blue"
+        ],
+        "initialDrawOnAcquisition": true,
+        "nextDrawEveryValidSubmit": true,
+        "sharedStateAdvancesOnce": true
+      },
+      "description": "当前颜色的提交骰每颗计分 ×3。买入与每次提交后随机红或蓝，各占一半。",
+      "shortText": "当前颜色（红或蓝）的提交骰子，每颗计分×3。",
+      "details": "拿到时随机红或蓝；每次提交后重抽，红蓝各半，也可能不变；百变模仿共用颜色，两张一起是每颗计分 ×9",
+      "faceValue": "每颗 ×3",
+      "faceText": "当前颜色的骰，每次提交重抽"
+    },
+    {
+      "id": "C46",
+      "displayName": "稳稳乘数",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additiveBonus100": 200
+      },
+      "description": "每次提交加成+2。",
+      "shortText": "每次提交加成+2。",
+      "details": "",
+      "faceValue": "加成 +2",
+      "faceText": "每次提交"
+    },
+    {
+      "id": "C47",
+      "displayName": "控制欲",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additivePerController100": 60,
+        "multiplierPerController100": 105
+      },
+      "description": "每持有1件卡牌：加成+0.6，得分×1.05。自己、不占栏位的卡、本手失效的卡都算；7 张约 ×1.41，10 张约 ×1.63；百变模仿只算 1 张。",
+      "shortText": "每持有1件卡牌：加成+0.6，得分×1.05。",
+      "details": "自己、不占栏位的卡、本手失效的卡都算；7 张约 ×1.41，10 张约 ×1.63；百变模仿只算 1 张",
+      "faceValue": "加成 +0.6 得分 ×1.05",
+      "faceText": "每持有1张卡牌"
+    },
+    {
+      "id": "C48",
+      "displayName": "有也不交",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAddPerEmptySubmitSlot": 15
+      },
+      "description": "提交栏每空1格，基础分+15。空格数＝提交栏总格数减去本次提交颗数。",
+      "shortText": "提交栏每空1格，基础分+15。",
+      "details": "空格数＝提交栏总格数减去本次提交颗数",
+      "faceValue": "基础分 +15",
+      "faceText": "提交栏每空1格"
+    },
+    {
+      "id": "C49",
+      "displayName": "千年老二",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additivePerFive100": 150,
+        "noFiveMultiplier100": 50
+      },
+      "description": "每颗5点提交骰加成+1.5；没有5点时得分×0.5。有 5 点时只拿加成，得分不减半。",
+      "shortText": "每颗5点提交骰加成+1.5；没有5点时得分×0.5。",
+      "details": "有 5 点时只拿加成，得分不减半",
+      "faceValue": "加成 +1.5",
+      "faceText": "每颗5点；没有5点得分 ×0.5"
+    },
+    {
+      "id": "C50",
+      "displayName": "稳稳分数",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAdd": 30
+      },
+      "description": "每次提交基础分+30。",
+      "shortText": "每次提交基础分+30。",
+      "details": "",
+      "faceValue": "基础分 +30",
+      "faceText": "每次提交"
+    },
+    {
+      "id": "C51",
+      "displayName": "人员流动",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "GrowthAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "maxGrowthPerShop": 1,
+        "mimicsDoNotDuplicateStateGrowth": true,
+        "saleRecipients": "same_real_instances_present_before_and_after_transaction",
+        "growthKind": "additive",
+        "growthStart": 100,
+        "growthEvent": 80
+      },
+      "description": "加成从+1起。每家商店第一次真实卖出一件卡牌后，仍持有的真实人员流动各+0.8，同一家商店之后的卖出不再成长；自毁不是卖出。",
+      "shortText": "加成从+1起，每家店首次卖出卡牌后+0.8。",
+      "details": "每家店只算第 1 次卖卡；卡牌自毁不算卖出；百变模仿与这张卡共用加成",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "每家店首次卖卡 +0.8"
+    },
+    {
+      "id": "C52",
+      "displayName": "成长基金",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "base_plus_own_fund_accrual",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "StageFinalize",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "baseBuyPrice": 4,
+        "baseSellPrice": 1,
+        "sellPriceAddPerSuccessfulStageFinalize": 3
+      },
+      "description": "初始基础买价 4，卖价为买价的一半。每过一关卖价 +3，只加一次。",
+      "shortText": "每通过一关，这张卡的卖价+3。",
+      "details": "初始卖价是买价的一半；每过一关只涨 1 次",
+      "faceValue": "卖价 +3",
+      "faceText": "每过一关"
+    },
+    {
+      "id": "C53",
+      "displayName": "错乱乘积",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "RandomScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "factorUnits2": [
+          1,
+          2,
+          2,
+          3,
+          4,
+          4,
+          6,
+          6,
+          8
+        ],
+        "uniform": true,
+        "drawOncePerRealOwnerPerSubmit": true,
+        "mimicReusesOwnerOutcome": true
+      },
+      "description": "提交事务中从0.5、1、1、1.5、2、2、3、3、4等概率抽取整手倍率；每个真实错乱乘积抽一次，其模仿者复用同一结果。",
+      "shortText": "每次提交得分随机×0.5~×4。",
+      "details": "九个等可能的结果；×0.5、×1.5、×4 各 1 份；×1、×2、×3 各 2 份；百变模仿与这张卡共用同一结果",
+      "faceValue": "得分 ×0.5~4",
+      "faceText": "每次提交随机"
+    },
+    {
+      "id": "C54",
+      "displayName": "连庄",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "GrowthMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "multiplier",
+        "growthStart": 125,
+        "growthEvent": 10
+      },
+      "description": "得分倍率从 ×1.25 起。连续打出相同主牌型，提交后 +0.1。换牌型时长出的部分减半，散点也算。",
+      "shortText": "主牌型相同，得分倍率+0.1；换牌型，长出的部分减半。",
+      "details": "得分倍率从 ×1.25 起；散点也算，可跨关连续；本次按提交前的得分倍率计分",
+      "faceValue": "得分 ×1.25 ▲",
+      "faceText": "连打同牌型 +0.1，换了减半"
+    },
+    {
+      "id": "C55",
+      "displayName": "积少成多",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "GrowthBase",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "base",
+        "growthStart": 12,
+        "growthEvent": 3
+      },
+      "description": "基础分从 +12 起。每次提交后再 +3。",
+      "shortText": "基础分+12，每次提交后再+3。",
+      "details": "",
+      "faceValue": "基础分 +12 ▲",
+      "faceText": "每次提交 +3"
+    },
+    {
+      "id": "C56",
+      "displayName": "深蓝",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "GrowthAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "additive",
+        "growthStart": 100,
+        "growthEvent": 40
+      },
+      "description": "加成从+1起，每次提交里没有红骰就+0.4。",
+      "shortText": "加成从+1起，每次提交里没有红骰就+0.4。",
+      "details": "",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "提交里没有红骰 +0.4"
+    },
+    {
+      "id": "C57",
+      "displayName": "红火",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "GrowthAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minRedGroup": 3,
+        "growthKind": "additive",
+        "growthStart": 100,
+        "growthEvent": 80
+      },
+      "description": "加成从+1起，每次提交红组达3颗以上就+0.8。",
+      "shortText": "加成从+1起，每次提交红组达3颗以上就+0.8。",
+      "details": "红组颗数包括场外红人、锦上添红增加的颗数",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "红组3颗以上 +0.8"
+    },
+    {
+      "id": "C58",
+      "displayName": "老当益壮",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "GrowthMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "multiplier",
+        "growthStart": 125,
+        "growthEvent": 15
+      },
+      "description": "得分倍率从×1.25起，每通过一关+0.15。",
+      "shortText": "得分倍率从×1.25起，每通过一关+0.15。",
+      "details": "",
+      "faceValue": "得分 ×1.25 ▲",
+      "faceText": "每过一关 +0.15"
+    },
+    {
+      "id": "C59",
+      "displayName": "余勇可贾",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "GrowthBase",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "base",
+        "growthStart": 12,
+        "growthEvent": 3
+      },
+      "description": "整手基础分加上本卡的成长值，从+12起。每关结算时，每剩1次提交机会成长值+3。",
+      "shortText": "基础分+12；每关结算时每剩1次提交再+3。",
+      "details": "",
+      "faceValue": "基础分 +12 ▲",
+      "faceText": "结算时每剩1次提交 +3"
+    },
+    {
+      "id": "C60",
+      "displayName": "千锤百炼",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "GrowthAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "additive",
+        "growthStart": 100,
+        "growthEvent": 50,
+        "cardChangeEvent": 30
+      },
+      "description": "加成从+1起，每做1次骰面改造+0.5。货架、自选、战利品与赠礼改造都算。卡牌改了永久骰的骰面时再 +0.3。一次改两面只算 1 次。卡牌改骰面每次提交或结算最多算 1 次。整颗变玻璃也算。",
+      "shortText": "加成从+1起，每做1次骰面改造+0.5。",
+      "details": "货架、自选、战利品与赠礼改造都算；卡牌改了永久骰的骰面时再 +0.3；一次改两面只算 1 次；卡牌改骰面每次提交或结算最多算 1 次；整颗变玻璃也算",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "每做1次骰面改造 +0.5"
+    },
+    {
+      "id": "C61",
+      "displayName": "学无止境",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "GrowthAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "additive",
+        "growthStart": 100,
+        "growthEvent": 50
+      },
+      "description": "加成从+1起，牌型或颜色每升1级+0.5。商店购买、指定升级、战利品升级都算；满级后没升就不算；牌型提升带来的升级也算。",
+      "shortText": "加成从+1起，牌型或颜色每升1级+0.5。",
+      "details": "商店购买、指定升级、战利品升级都算；满级后没升就不算；牌型提升带来的升级也算",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "牌型或颜色每升1级 +0.5"
+    },
+    {
+      "id": "C62",
+      "displayName": "熟能生巧",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "GrowthBase",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "base",
+        "growthStart": 12,
+        "growthEvent": 1
+      },
+      "description": "基础分+12，每掷1次再+1。遥控骰子掷的那一次也算。",
+      "shortText": "基础分+12，每掷1次再+1。",
+      "details": "遥控骰子掷的那一次也算",
+      "faceValue": "基础分 +12 ▲",
+      "faceText": "每掷1次 +1"
+    },
+    {
+      "id": "C63",
+      "displayName": "收藏家",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additivePerPermanentDie100": 50
+      },
+      "description": "每颗永久骰，加成+0.5。",
+      "shortText": "每有1颗永久骰，加成+0.5。",
+      "details": "5 颗加成 +2.5，8 颗 +4；只数永久骰",
+      "faceValue": "加成 +0.5",
+      "faceText": "每颗永久骰"
+    },
+    {
+      "id": "C64",
+      "displayName": "一马当先",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "Retrigger",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "retriggers": 2,
+        "index": 0
+      },
+      "description": "第一颗提交的骰子再计2次。",
+      "shortText": "第一颗提交的骰子再计2次。",
+      "details": "",
+      "faceValue": "再计 2 次",
+      "faceText": "第一颗"
+    },
+    {
+      "id": "C65",
+      "displayName": "压轴好戏",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "Retrigger",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "retriggers": 3,
+        "requireFullCapacity": false
+      },
+      "description": "最后一颗提交的骰子再计3次。",
+      "shortText": "最后一颗提交的骰子再计3次。",
+      "details": "",
+      "faceValue": "再计 3 次",
+      "faceText": "最后一颗"
+    },
+    {
+      "id": "C66",
+      "displayName": "小小回声",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "Retrigger",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "retriggers": 1,
+        "pips": [
+          1,
+          2,
+          3
+        ]
+      },
+      "description": "提交的1、2、3点骰子，每颗再计1次。",
+      "shortText": "提交的1、2、3点骰子，每颗再计1次。",
+      "details": "",
+      "faceValue": "再计 1 次",
+      "faceText": "每颗1、2、3点"
+    },
+    {
+      "id": "C67",
+      "displayName": "掷地有声",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "Retrigger",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "retriggers": 1,
+        "pips": [
+          2,
+          4,
+          6
+        ]
+      },
+      "description": "提交的2、4、6点骰子，每颗再计1次。",
+      "shortText": "提交的2、4、6点骰子，每颗再计1次。",
+      "details": "",
+      "faceValue": "再计 1 次",
+      "faceText": "每颗2、4、6点"
+    },
+    {
+      "id": "C68",
+      "displayName": "谢幕",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "Retrigger",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "retriggers": 1,
+        "alsoFirstSubmission": true
+      },
+      "description": "本关第一次和最后一次提交时，所有提交的骰子再计1次。只剩 1 次提交机会时算最后一次。既是第一次又是最后一次时只算 1 次。",
+      "shortText": "本关第一次和最后一次提交时，所有提交的骰子再计1次。",
+      "details": "只剩 1 次提交机会时算最后一次；既是第一次又是最后一次时只算 1 次",
+      "faceValue": "再计 1 次",
+      "faceText": "本关首次和末次提交：全部骰子"
+    },
+    {
+      "id": "C69",
+      "displayName": "红色共鸣",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "Retrigger",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "retriggers": 2,
+        "minRedGroup": 3
+      },
+      "description": "红组3颗及以上时，最大红组的骰子各再计2次。",
+      "shortText": "红组3颗及以上时，最大红组的骰子各再计2次。",
+      "details": "红组颗数包括场外红人、锦上添红增加的颗数",
+      "faceValue": "再计 2 次",
+      "faceText": "红组3颗以上：最大红组"
+    },
+    {
+      "id": "C70",
+      "displayName": "板凳深度",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "PoolBaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAddPerPoolDie": 9
+      },
+      "description": "每颗留池骰，基础分+9。留池骰是这手没交、还在骰池里的骰子。",
+      "shortText": "每颗留池骰，基础分+9。",
+      "details": "留池骰是这手没交、还在骰池里的骰子",
+      "faceValue": "基础分 +9",
+      "faceText": "每颗留池骰"
+    },
+    {
+      "id": "C71",
+      "displayName": "幕后推手",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "PoolMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "pip": 6,
+        "stepNumerator": 3,
+        "stepDenominator": 2
+      },
+      "description": "每颗6点的留池骰，得分×1.5。逐颗相乘，2 颗 6 点留池骰就是 ×2.25。",
+      "shortText": "每颗6点的留池骰，得分×1.5。",
+      "details": "逐颗相乘，2 颗 6 点留池骰就是 ×2.25",
+      "faceValue": "得分 ×1.5",
+      "faceText": "每颗6点的留池骰"
+    },
+    {
+      "id": "C72",
+      "displayName": "厚积薄发",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "PoolBaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "poolPipSumMultiplier": 3
+      },
+      "description": "留在骰池里的骰子点数之和×3，加入整手基础分。",
+      "shortText": "留池骰点数之和×3，加到基础分。",
+      "details": "",
+      "faceValue": "基础分 +点数×3",
+      "faceText": "留池骰的点数之和"
+    },
+    {
+      "id": "C73",
+      "displayName": "场外红人",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "RedGrouping",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "idempotent": true
+      },
+      "description": "提交骰里有红组时，留在骰池里的红面骰也算进最大的红组。",
+      "shortText": "提交里有红骰时，留池的红骰也算进最大红组。",
+      "details": "多张这类卡也只算一遍；红组倍率最多按 8 颗算",
+      "faceValue": "规则",
+      "faceText": "留池红骰也算进红组"
+    },
+    {
+      "id": "C74",
+      "displayName": "空城计",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additiveBonus100": 400,
+        "scoreMultiplier100": 150
+      },
+      "description": "留池骰不少于提交的骰子时，加成+4，得分×1.5。",
+      "shortText": "留池骰不少于提交的骰子时，加成+4，得分×1.5。",
+      "details": "",
+      "faceValue": "加成 +4 ×1.5",
+      "faceText": "留池骰不少于提交骰"
+    },
+    {
+      "id": "C75",
+      "displayName": "一锤定音",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "maxRollsUsed": 1,
+        "growthStart": 700,
+        "growthEvent": 30
+      },
+      "description": "本手只掷1次就提交时，加成+7，每次满足后再+0.3。本次按成长前的数值计分。",
+      "shortText": "本手只掷1次就提交时，加成+7，每次满足后再+0.3。",
+      "details": "本次按成长前的数值计分",
+      "faceValue": "加成 +7 ▲",
+      "faceText": "只掷1次就提交；每次 +0.3"
+    },
+    {
+      "id": "C76",
+      "displayName": "越挫越勇",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAddPerExtraRoll": 15
+      },
+      "description": "本手从第2次掷骰起，每掷1次基础分+15。掷 2 次基础分 +15，掷 3 次 +30；额外掷的次数也算；再来三次、遥控骰子增加的次数也算。",
+      "shortText": "本手从第2次掷骰起，每掷1次基础分+15。",
+      "details": "掷 2 次基础分 +15，掷 3 次 +30；额外掷的次数也算；再来三次、遥控骰子增加的次数也算",
+      "faceValue": "基础分 +15",
+      "faceText": "第2次起每掷1次"
+    },
+    {
+      "id": "C77",
+      "displayName": "孤注一掷",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthStart": 400,
+        "growthEvent": 20
+      },
+      "description": "投掷次数用完后提交时，加成+4，每次满足后再+0.2。本次按成长前的数值计分。",
+      "shortText": "投掷次数用完后提交时，加成+4，每次满足后再+0.2。",
+      "details": "本次按成长前的数值计分",
+      "faceValue": "加成 +4 ▲",
+      "faceText": "投掷用完后提交；每次 +0.2"
+    },
+    {
+      "id": "C80",
+      "displayName": "天生一对",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "pairSum": 7,
+        "baseAddPerPair": 30,
+        "retriggers": 1
+      },
+      "description": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。1 配 6、2 配 5、3 配 4。每颗只能配一对。",
+      "shortText": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。",
+      "details": "1 配 6、2 配 5、3 配 4；每颗只能配一对",
+      "faceValue": "基础分 +30",
+      "faceText": "每对相加为7的骰；再计"
+    },
+    {
+      "id": "C81",
+      "displayName": "散兵游勇",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "HandMultiplierAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthStart": 500,
+        "growthEvent": 100
+      },
+      "description": "提交的点数各不相同时，牌型倍率+5，每次满足后再+1。只交 1 颗、不带对子的顺子也算。本次按成长前的数值计分。",
+      "shortText": "提交的点数各不相同时，牌型倍率+5，每次满足后再+1。",
+      "details": "只交 1 颗、不带对子的顺子也算；本次按成长前的数值计分",
+      "faceValue": "牌型倍率 +5 ▲",
+      "faceText": "点数各不相同；每次 +1"
+    },
+    {
+      "id": "C82",
+      "displayName": "满堂彩",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "handIds": [
+          "full_house"
+        ],
+        "scoreMultiplier100": 400
+      },
+      "description": "提交含三条带一对时，得分×4。一种点数3颗以上、另一种2颗以上。",
+      "shortText": "提交含三条带一对时，得分×4。",
+      "details": "一种点数3颗以上、另一种2颗以上",
+      "faceValue": "得分 ×4",
+      "faceText": "三条带一对"
+    },
+    {
+      "id": "C83",
+      "displayName": "顺水推舟",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "HandMultiplierAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthStart": 2000,
+        "growthEvent": 150
+      },
+      "description": "有顺子时，牌型倍率+20，每次满足后再+1.5。有简单顺子时，较短的顺子也算。本次按成长前的数值计分。",
+      "shortText": "有顺子时，牌型倍率+20，每次满足后再+1.5。",
+      "details": "有简单顺子时，较短的顺子也算；本次按成长前的数值计分",
+      "faceValue": "牌型倍率 +20 ▲",
+      "faceText": "有顺子；每次 +1.5"
+    },
+    {
+      "id": "C84",
+      "displayName": "成双成对",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "HandMultiplierAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minSamePip": 2,
+        "growthStart": 300,
+        "growthEvent": 50
+      },
+      "description": "有点数恰好2颗时，牌型倍率+3，每次满足后再+0.5。两对、葫芦也算；三条、四条不算。本次按成长前的数值计分。",
+      "shortText": "有点数恰好2颗时，牌型倍率+3，每次满足后再+0.5。",
+      "details": "两对、葫芦也算；三条、四条不算；本次按成长前的数值计分",
+      "faceValue": "牌型倍率 +3 ▲",
+      "faceText": "恰好2颗同点；每次 +0.5"
+    },
+    {
+      "id": "C85",
+      "displayName": "三足鼎立",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "HandMultiplierAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minSamePip": 3,
+        "growthStart": 400,
+        "growthEvent": 50
+      },
+      "description": "有点数恰好3颗时，牌型倍率+4，每次满足后再+0.5。葫芦、双三条也算；四条不算。本次按成长前的数值计分。",
+      "shortText": "有点数恰好3颗时，牌型倍率+4，每次满足后再+0.5。",
+      "details": "葫芦、双三条也算；四条不算；本次按成长前的数值计分",
+      "faceValue": "牌型倍率 +4 ▲",
+      "faceText": "恰好3颗同点；每次 +0.5"
+    },
+    {
+      "id": "C86",
+      "displayName": "三三得九",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minPairKinds": 2,
+        "stepNumerator": 200,
+        "stepDenominator": 100
+      },
+      "description": "有两种点数各成对时得分×2，三种×4，四种×8。每种点数要 2 颗以上。四条只算一种。",
+      "shortText": "有两种点数各成对时得分×2，三种×4，四种×8。",
+      "details": "每种点数要 2 颗以上；四条只算一种",
+      "faceValue": "得分 ×2 起",
+      "faceText": "每多一种成对点数 ×2"
+    },
+    {
+      "id": "C87",
+      "displayName": "得寸进尺",
+      "buyPrice": 8,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minSamePip": 4,
+        "stepNumerator": 3,
+        "stepDenominator": 2
+      },
+      "description": "同一点数超过3颗后，每多1颗得分×1.5。4 颗 ×1.5，5 颗 ×2.25；6 颗约 ×3.38，8 颗约 ×7.59。",
+      "shortText": "同一点数超过3颗后，每多1颗得分×1.5。",
+      "details": "4 颗 ×1.5，5 颗 ×2.25；6 颗约 ×3.38，8 颗约 ×7.59",
+      "faceValue": "得分 ×1.5",
+      "faceText": "同点超过3颗后每多1颗"
+    },
+    {
+      "id": "C88",
+      "displayName": "杂牌军",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minDice": 4,
+        "additiveBonus100": 600
+      },
+      "description": "至少提交4颗且有效点数互不相同时，加成+6。",
+      "shortText": "提交4颗以上且点数各不相同时，加成+6。",
+      "details": "",
+      "faceValue": "加成 +6",
+      "faceText": "4颗以上且点数各不同"
+    },
+    {
+      "id": "C89",
+      "displayName": "金玉满堂",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "stepNumerator": 13,
+        "stepDenominator": 10
+      },
+      "description": "每颗黄金面朝上的提交骰子，得分×1.3。2 颗黄金面朝上，得分 ×1.69；每个黄金面自带的加成 +0.5 另算。",
+      "shortText": "每颗黄金面朝上的提交骰子，得分×1.3。",
+      "details": "2 颗黄金面朝上，得分 ×1.69；每个黄金面自带的加成 +0.5 另算",
+      "faceValue": "得分 ×1.3",
+      "faceText": "每颗朝上的黄金面"
+    },
+    {
+      "id": "C91",
+      "displayName": "纹理大师",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minDice": 3,
+        "additiveBonus100": 250
+      },
+      "description": "至少提交3颗，且相邻有效点数一高一低交替排列时，加成+2.5。",
+      "shortText": "提交3颗以上且点数一高一低交替时，加成+2.5。",
+      "details": "6-2-5-1-4、2-6-1 都算；相邻两颗点数要不同；可以从高点或低点开始",
+      "faceValue": "加成 +2.5",
+      "faceText": "3颗以上且高低交替"
+    },
+    {
+      "id": "C92",
+      "displayName": "纯色主义",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "PipContribution",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "perDieAdd": 15,
+        "retriggers": 1
+      },
+      "description": "六个面同色的提交骰子，每颗计分+15并再计1次。",
+      "shortText": "六个面同色的提交骰子，每颗计分+15并再计1次。",
+      "details": "",
+      "faceValue": "每颗 +15",
+      "faceText": "六面同色的骰；再计1次"
+    },
+    {
+      "id": "C93",
+      "displayName": "始终如一",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "PipMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "dieContributionMultiplier": 3
+      },
+      "description": "六个面点数相同的提交骰子，每颗计分×3。",
+      "shortText": "六个面点数相同的提交骰子，每颗计分×3。",
+      "details": "",
+      "faceValue": "每颗 ×3",
+      "faceText": "六面同点的骰"
+    },
+    {
+      "id": "C94",
+      "displayName": "表里如一",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "PipContribution",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {},
+      "description": "提交的骰子，每颗计分加上它对面那一面的点数。",
+      "shortText": "提交的骰子，每颗计分加上它对面那一面的点数。",
+      "details": "对面取骰面上印的点数",
+      "faceValue": "每颗 +对面点数",
+      "faceText": "提交的每颗骰"
+    },
+    {
+      "id": "C95",
+      "displayName": "铁饭碗",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "StageFinalize",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "goldPerStage": 3
+      },
+      "description": "每关结算额外获得3金币。",
+      "shortText": "每关结算额外获得3金币。",
+      "details": "",
+      "faceValue": "金币 +3",
+      "faceText": "每关结算"
+    },
+    {
+      "id": "C96",
+      "displayName": "利滚利",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "StageFinalize",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "interestPrincipalAdd": 25
+      },
+      "description": "每关利息上限+5金币。每有 5 金币，结算收 1 金币利息；可计息的钱增加 25 金币；没买理财顾问时，单关利息上限从 5 升到 10。",
+      "shortText": "每关利息上限+5金币。",
+      "details": "每有 5 金币，结算收 1 金币利息；可计息的钱增加 25 金币；没买理财顾问时，单关利息上限从 5 升到 10",
+      "faceValue": "利息上限 +5",
+      "faceText": "每关"
+    },
+    {
+      "id": "C97",
+      "displayName": "以战养战",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "goldPerTrigger": 3,
+        "maxTriggersPerStage": 2,
+        "targetDivisor": 2
+      },
+      "description": "单次提交得分达到本关目标的一半时获得3金币，每关最多2次。",
+      "shortText": "一次提交得分达到本关目标一半时，+3金币。",
+      "details": "每关最多 2 次；按高压、首领调整后的目标算；金币在计分后到账",
+      "faceValue": "金币 +3",
+      "faceText": "一手打出半个目标"
+    },
+    {
+      "id": "C98",
+      "displayName": "砍价高手",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ShopPrice",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "priceDelta": -1
+      },
+      "description": "商店里卡牌与骰面改造的价格−1，最低1。",
+      "shortText": "商店里卡牌与骰面改造的价格−1，最低1。",
+      "details": "多张可叠加，最低 1 金币；本店买的卡离店前卖价不超过实付价",
+      "faceValue": "价格 −1",
+      "faceText": "卡牌与骰面改造"
+    },
+    {
+      "id": "C99",
+      "displayName": "聚宝盆",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "StageFinalize",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "saleBonusPerStage": 1
+      },
+      "description": "每关结算时，持有的每件卡牌卖价+1。",
+      "shortText": "每关结算时，持有的每件卡牌卖价+1。",
+      "details": "这张卡自己也涨价；卖价加成永久保留",
+      "faceValue": "卖价 +1",
+      "faceText": "每关结算：每张卡"
+    },
+    {
+      "id": "C100",
+      "displayName": "祭坛",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "GrowthMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "multiplier",
+        "growthStart": 125,
+        "growthEvent": 4
+      },
+      "description": "每家店第一次卖出卡牌，得分倍率+被卖卡基础价×0.04。得分倍率从 ×1.25 起；按卖出卡的基础价算，附魔加价除外；每家店只算第 1 次；自毁、被摧毁、卖祭坛自己都不算。",
+      "shortText": "每家店第一次卖出卡牌，得分倍率+被卖卡基础价×0.04。",
+      "details": "得分倍率从 ×1.25 起；按卖出卡的基础价算，附魔加价除外；每家店只算第 1 次；自毁、被摧毁、卖祭坛自己都不算",
+      "faceValue": "得分 ×1.25 ▲",
+      "faceText": "每家店首次卖卡：+卡价×0.04"
+    },
+    {
+      "id": "C101",
+      "displayName": "双刃剑",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "submissionsDelta": -1,
+        "scoreMultiplier100": 300
+      },
+      "description": "得分×3；每关提交次数−1（最少1次）。",
+      "shortText": "得分×3；每关提交次数−1（最少1次）。",
+      "details": "",
+      "faceValue": "得分 ×3",
+      "faceText": "每关提交 −1 次"
+    },
+    {
+      "id": "C102",
+      "displayName": "背水一战",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthStart": 900,
+        "growthEvent": 50
+      },
+      "description": "本关最后1次提交时，加成+9，每次满足后再+0.5。提交前要只剩本关最后 1 次机会。本次按成长前的数值计分。",
+      "shortText": "本关最后1次提交时，加成+9，每次满足后再+0.5。",
+      "details": "提交前要只剩本关最后 1 次机会；本次按成长前的数值计分",
+      "faceValue": "加成 +9 ▲",
+      "faceText": "本关最后1次提交；每次 +0.5"
+    },
+    {
+      "id": "C103",
+      "displayName": "精兵简政",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "maxOwnedPermanentDice": 4,
+        "strictMaxOwnedPermanentDice": 3,
+        "scoreMultiplier100": 300,
+        "strictScoreMultiplier100": 500,
+        "looseMaxOwnedPermanentDice": 5,
+        "looseScoreMultiplier100": 150
+      },
+      "description": "永久骰≤5颗时得分×1.5，≤4颗×3，≤3颗×5。只数永久骰，三档只取一档。",
+      "shortText": "永久骰≤5颗时得分×1.5，≤4颗×3，≤3颗×5。",
+      "details": "只数永久骰，三档只取一档",
+      "faceValue": "得分 ×1.5～×5",
+      "faceText": "永久骰≤5/4/3颗"
+    },
+    {
+      "id": "C104",
+      "displayName": "红蓝相间",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minDice": 3,
+        "additiveBonus100": 700
+      },
+      "description": "提交3颗以上且红蓝交替排列时，加成+7。相邻两颗颜色都要不同。",
+      "shortText": "提交3颗以上且红蓝交替排列时，加成+7。",
+      "details": "相邻两颗颜色都要不同",
+      "faceValue": "加成 +7",
+      "faceText": "3颗以上且红蓝交替"
+    },
+    {
+      "id": "C105",
+      "displayName": "泾渭分明",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additiveBonus100": 500
+      },
+      "description": "红骰全部排在蓝骰左边时，加成+5。至少各有 1 颗红骰、蓝骰。",
+      "shortText": "红骰全部排在蓝骰左边时，加成+5。",
+      "details": "至少各有 1 颗红骰、蓝骰",
+      "faceValue": "加成 +5",
+      "faceText": "红骰全在蓝骰左边"
+    },
+    {
+      "id": "C106",
+      "displayName": "对称美学",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minDice": 3,
+        "additiveBonus100": 400,
+        "retriggers": 1
+      },
+      "description": "提交3颗以上且点数左右对称时，加成+4，首尾各再计1次。2-5-2 就算。从两头向中间看，每对点数都相同。",
+      "shortText": "提交3颗以上且点数左右对称时，加成+4，首尾各再计1次。",
+      "details": "2-5-2 就算；从两头向中间看，每对点数都相同",
+      "faceValue": "加成 +4",
+      "faceText": "3颗以上点数对称；首尾再计"
+    },
+    {
+      "id": "C107",
+      "displayName": "顺藤摸瓜",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "PipContribution",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "perDieAdd": 20
+      },
+      "description": "比左边那颗正好大1点的提交骰子，每颗计分+20。",
+      "shortText": "比左边那颗正好大1点的提交骰子，每颗计分+20。",
+      "details": "",
+      "faceValue": "每颗 +20",
+      "faceText": "比左边那颗正好大1点"
+    },
+    {
+      "id": "C108",
+      "displayName": "排头兵",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAddPerPip": 6,
+        "index": 0
+      },
+      "description": "第一颗提交骰的有效点数×6，加入整手基础分。",
+      "shortText": "第一颗提交的骰子点数×6，加到基础分。",
+      "details": "第一颗被封印也照加它的点数 ×6",
+      "faceValue": "基础分 +点数×6",
+      "faceText": "第一颗"
+    },
+    {
+      "id": "C109",
+      "displayName": "中流砥柱",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "Retrigger",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "retriggers": 2,
+        "minDice": 1,
+        "evenRetriggers": 1
+      },
+      "description": "奇数颗时正中间那颗再计2次；偶数颗时中间两颗各再计1次。只交 1 颗时这颗再计 2 次。",
+      "shortText": "奇数颗时正中间那颗再计2次；偶数颗时中间两颗各再计1次。",
+      "details": "只交 1 颗时这颗再计 2 次",
+      "faceValue": "再计 2 次",
+      "faceText": "正中那颗（偶数颗：中间两颗）"
+    },
+    {
+      "id": "C110",
+      "displayName": "百宝袋",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "StageStart",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "itemsPerStage": 1
+      },
+      "description": "每关开始时，道具栏有空位则获得1个随机道具。",
+      "shortText": "每关开始时，道具栏有空位则获得1个随机道具。",
+      "details": "每种道具机会相同",
+      "faceValue": "道具",
+      "faceText": "每关开始送1个随机道具"
+    },
+    {
+      "id": "C111",
+      "displayName": "杂货郎",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ShopGift",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "giftChoices": 3,
+        "giftPicks": 1
+      },
+      "description": "每家商店附赠一次道具三选一（免费，需要道具栏空位）。",
+      "shortText": "每家商店附赠一次道具三选一（免费，需要道具栏空位）。",
+      "details": "",
+      "faceValue": "道具",
+      "faceText": "每家店免费道具三选一"
+    },
+    {
+      "id": "C112",
+      "displayName": "滥竽充数",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "StageFinalize",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "rarity": "common"
+      },
+      "description": "每关结算时，有空的普通卡牌栏位就获得 1 张还没有的常见卡。",
+      "shortText": "每关结算时，有空栏位就获得1张随机常见卡牌。",
+      "details": "只给未持有的常见卡，卡上没有附魔；要有空栏位，且卡牌少于 10 张；新卡放在最右边",
+      "faceValue": "卡牌",
+      "faceText": "结算时有空位：送1张常见卡"
+    },
+    {
+      "id": "C113",
+      "displayName": "铁匠铺",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ShopGift",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "giftChoices": 3,
+        "giftPicks": 1
+      },
+      "description": "每家商店附赠一次骰面改造三选一（免费）。",
+      "shortText": "每家商店附赠一次骰面改造三选一（免费）。",
+      "details": "",
+      "faceValue": "改骰",
+      "faceText": "每家店免费改造三选一"
+    },
+    {
+      "id": "C114",
+      "displayName": "点化",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "BossClear",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "enchantsPerBoss": 1
+      },
+      "description": "过首领关，随机选 1 张其他无附魔卡获得随机附魔。",
+      "shortText": "每通过一个首领关，随机1件无附魔的卡牌获得附魔。",
+      "details": "从其他无附魔的卡里随机选，附魔也随机；解除首领减益照常生效；第 24 关通关直接结束，没有这次附魔",
+      "faceValue": "附魔",
+      "faceText": "过首领关：随机1张卡获附魔"
+    },
+    {
+      "id": "C115",
+      "displayName": "无心插柳",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "StageFinalize",
+      "scoreEnchantEligible": false,
+      "isCultivation": true,
+      "parameters": {
+        "facesPerStage": 3,
+        "upgradeIds": [
+          "U03",
+          "U04",
+          "U06",
+          "U08"
+        ]
+      },
+      "description": "每关结算时，随机3个永久骰面各获得一项随机改造（染红、染蓝、黄金、精雕里它还能做的一种）。",
+      "shortText": "每关结算时，随机3个骰面各得一项随机改造。",
+      "details": "只改永久骰，每面从可用改造里抽；改造为染红、染蓝、黄金、精雕；所有面都改不了才会落空",
+      "faceValue": "改骰",
+      "faceText": "每关结算：随机3面改造"
+    },
+    {
+      "id": "C116",
+      "displayName": "招兵买马",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "BossClear",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "dicePerBoss": 1
+      },
+      "description": "每通过一个首领关，若永久骰未满，获得1颗随机新骰。",
+      "shortText": "每通过一个首领关，若永久骰未满，获得1颗随机新骰。",
+      "details": "最多持有 8 颗永久骰",
+      "faceValue": "骰子",
+      "faceText": "过首领关：送1颗随机骰"
+    },
+    {
+      "id": "C117",
+      "displayName": "点金手",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "targetIndices": "first_and_last_distinct"
+      },
+      "description": "每次提交后，首尾两颗骰子朝上的面永久镀金。",
+      "shortText": "每次提交后，首尾两颗骰子朝上的面永久镀金。",
+      "details": "只交 1 颗就只镀这颗；新镀金的面权重 +1",
+      "faceValue": "改骰",
+      "faceText": "首尾两颗朝上面镀金"
+    },
+    {
+      "id": "C118",
+      "displayName": "表里同色",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "targetIndices": "all_opposite"
+      },
+      "description": "每次提交后，提交骰子的对面染成与朝上面同色。",
+      "shortText": "每次提交后，提交骰子的对面染成与朝上面同色。",
+      "details": "对面永久改色，取朝上面的原色；浪潮等临时改色不影响它",
+      "faceValue": "改骰",
+      "faceText": "对面染成朝上面的颜色"
+    },
+    {
+      "id": "C119",
+      "displayName": "潜移默化",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "targetIndices": "first_and_last_distinct",
+        "facesPerDie": 2
+      },
+      "description": "每次提交后，首尾两颗各把最多两个不同点数的面永久改为朝上的点数。",
+      "shortText": "每次提交后，首尾两颗各有两面变成朝上的点数。",
+      "details": "按固定面序，选与朝上印刷点数不同的面；只剩 1 个能改就只改 1 个",
+      "faceValue": "改骰",
+      "faceText": "首尾两颗：两面变成朝上点数"
+    },
+    {
+      "id": "C120",
+      "displayName": "拔苗助长",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "StageFinalize",
+      "scoreEnchantEligible": false,
+      "isCultivation": true,
+      "parameters": {
+        "delta": 1,
+        "facesPerDie": 3
+      },
+      "description": "每关结算时，每颗永久骰点数最小的三个面各+1，上限6。",
+      "shortText": "每关结算时，每颗永久骰最小的三个面各+1。",
+      "details": "每颗永久骰分别选面，最高 6 点；同点按固定面序选",
+      "faceValue": "改骰",
+      "faceText": "每关结算：最小三面各 +1"
+    },
+    {
+      "id": "C121",
+      "displayName": "大事化小",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "StageFinalize",
+      "scoreEnchantEligible": false,
+      "isCultivation": true,
+      "parameters": {
+        "delta": -1,
+        "facesPerDie": 3
+      },
+      "description": "每关结算时，每颗永久骰点数最大的三个面各−1，下限1。",
+      "shortText": "每关结算时，每颗永久骰最大的三个面各−1。",
+      "details": "每颗永久骰分别选面，最低 1 点；同点按固定面序选",
+      "faceValue": "改骰",
+      "faceText": "每关结算：最大三面各 −1"
+    },
+    {
+      "id": "C122",
+      "displayName": "见五成群",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "pip": 5
+      },
+      "description": "每次提交后，提交骰子朝上的面永久变成5点。",
+      "shortText": "每次提交后，提交骰子朝上的面永久变成5点。",
+      "details": "",
+      "faceValue": "改骰",
+      "faceText": "提交骰朝上面变5点"
+    },
+    {
+      "id": "C123",
+      "displayName": "二三其德",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "pips": [
+          2,
+          3
+        ],
+        "lowPipDelta": 1,
+        "highPipDelta": -2,
+        "highPipFloor": 3
+      },
+      "description": "每次提交后，朝上面永久改点。1→2，4→3，5→3，6→4，其余不变。",
+      "shortText": "每次提交后只改朝上面：1→2，4、5→3，6→4",
+      "details": "永久改点，2、3 点照旧；4→3、5→3、6→4",
+      "faceValue": "改骰",
+      "faceText": "1→2，4、5→3，6→4"
+    },
+    {
+      "id": "C124",
+      "displayName": "灌铅",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "delta": 2
+      },
+      "description": "每次提交后，朝上的面权重 +2，最多 5，以后更容易掷出。",
+      "shortText": "每次提交后，提交骰子朝上的面权重+2。",
+      "details": "权重最高 5，与配重共用这个上限",
+      "faceValue": "改骰",
+      "faceText": "提交骰朝上面权重 +2"
+    },
+    {
+      "id": "C125",
+      "displayName": "抛光匠",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "GrowthMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "multiplier",
+        "growthStart": 125,
+        "growthEvent": 20
+      },
+      "description": "本关刷新本局最高单手得分，过关时得分倍率+0.2。得分倍率从 ×1.25 起；每关最多涨 1 次；必须超过纪录，打平不算。",
+      "shortText": "本关刷新本局最高单手得分，过关时得分倍率+0.2。",
+      "details": "得分倍率从 ×1.25 起；每关最多涨 1 次；必须超过纪录，打平不算",
+      "faceValue": "得分 ×1.25 ▲",
+      "faceText": "本关破单手纪录：过关 +0.2"
+    },
+    {
+      "id": "C126",
+      "displayName": "养精蓄锐",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "delta": 2
+      },
+      "description": "每次提交后，留池骰朝上的面永久 +2 点，最高 6 点。",
+      "shortText": "每次提交后，每颗留池骰朝上的面永久+2点。",
+      "details": "最高升到 6 点",
+      "faceValue": "改骰",
+      "faceText": "留池骰朝上面 +2 点"
+    },
+    {
+      "id": "C127",
+      "displayName": "移花接木",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "AfterScore",
+      "scoreEnchantEligible": true,
+      "isCultivation": true,
+      "parameters": {
+        "minDice": 2,
+        "sourceIndex": 0
+      },
+      "description": "至少提交 2 颗，第一颗朝上的面把点数、颜色、纹理、黄金永久复制给最后一颗朝上的面。",
+      "shortText": "每次提交2颗以上时，第一颗朝上的面复制给最后一颗。",
+      "details": "改的是最后一颗朝上的面；点数、颜色、纹理、黄金都永久照抄",
+      "faceValue": "改骰",
+      "faceText": "第一颗朝上面复制给最后一颗"
+    },
+    {
+      "id": "C129",
+      "displayName": "屠龙者",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "GrowthAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "additive",
+        "growthStart": 100,
+        "growthEvent": 250
+      },
+      "description": "加成从+1起。每通过一个首领关+2.5。",
+      "shortText": "加成从+1起，每通过一个首领关+2.5。",
+      "details": "",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "每过首领关 +2.5"
+    },
+    {
+      "id": "C130",
+      "displayName": "逆流而上",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "scoreMultiplier100": 300
+      },
+      "description": "首领关里得分×3。解除首领减益后仍然生效。",
+      "shortText": "首领关里得分×3。",
+      "details": "解除首领减益后仍然生效",
+      "faceValue": "得分 ×3",
+      "faceText": "首领关"
+    },
+    {
+      "id": "C131",
+      "displayName": "替罪羊",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "StageStart",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {},
+      "description": "首领关开始时自毁，本关的首领减益解除。",
+      "shortText": "首领关开始时自毁，本关的首领减益解除。",
+      "details": "有多张时只用掉最左边一张；自毁不算卖出",
+      "faceValue": "首领",
+      "faceText": "首领关开始自毁，解除减益"
+    },
+    {
+      "id": "C132",
+      "displayName": "高压锅",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "GrowthAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "additive",
+        "growthStart": 100,
+        "growthEvent": 250
+      },
+      "description": "加成从+1起。每完成一次高压挑战+2.5。",
+      "shortText": "加成从+1起，每通过一次高压挑战+2.5。",
+      "details": "",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "每过高压挑战 +2.5"
+    },
+    {
+      "id": "C133",
+      "displayName": "赏金猎人",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "StageFinalize",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "goldPerBoss": 4,
+        "goldPerPressure": 2
+      },
+      "description": "通过首领关结算额外+4金币；完成高压挑战结算额外+2金币。",
+      "shortText": "通过首领关+4金币，通过高压挑战+2金币。",
+      "details": "金币在过关结算时到账；白干也照发这笔钱",
+      "faceValue": "金币 +4 / +2",
+      "faceText": "过首领关 / 过高压挑战"
+    },
+    {
+      "id": "C134",
+      "displayName": "物尽其用",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "GrowthAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthKind": "additive",
+        "growthStart": 100,
+        "growthEvent": 40
+      },
+      "description": "加成从+1起。每使用1次道具+0.4。",
+      "shortText": "加成从+1起，每使用1次道具+0.4。",
+      "details": "钥匙串每用 1 次都算",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "每用1次道具 +0.4"
+    },
+    {
+      "id": "C135",
+      "displayName": "囤积居奇",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAddPerItem": 25,
+        "growthStart": 0,
+        "growthEvent": 5
+      },
+      "description": "道具栏每有1个道具，基础分+25；每用1次道具再+5。钥匙串不管剩几次都只算 1 个道具。钥匙串每用 1 次都算。",
+      "shortText": "道具栏每有1个道具，基础分+25；每用1次道具再+5。",
+      "details": "钥匙串不管剩几次都只算 1 个道具；钥匙串每用 1 次都算",
+      "faceValue": "基础分 +25 ▲",
+      "faceText": "每有1个道具；用道具 +5"
+    },
+    {
+      "id": "C136",
+      "displayName": "雇佣兵",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "StageStart",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "dicePerStage": 1
+      },
+      "description": "每关开始时获得1颗临时骰（本关结束消失）。标准骰的 1、4 点红，其余蓝；本关最多 3 颗临时骰，所有骰子合计最多 10 颗。",
+      "shortText": "每关开始时获得1颗临时骰（本关结束消失）。",
+      "details": "标准骰的 1、4 点红，其余蓝；本关最多 3 颗临时骰，所有骰子合计最多 10 颗",
+      "faceValue": "骰子",
+      "faceText": "每关开始送1颗临时骰"
+    },
+    {
+      "id": "C137",
+      "displayName": "客串明星",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additivePerMatch100": 200,
+        "retriggers": 1
+      },
+      "description": "每颗明星点数的提交骰，加成+2并再计1次。每关开始随机抽一个点数，印在卡面上。百变模仿与这张卡共用明星点数。",
+      "shortText": "每颗明星点数的提交骰，加成+2并再计1次。",
+      "details": "每关开始随机抽一个点数，印在卡面上；百变模仿与这张卡共用明星点数",
+      "faceValue": "加成 +2",
+      "faceText": "每颗明星点数的骰；再计"
+    },
+    {
+      "id": "C138",
+      "displayName": "一掷千金",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "goldCost": 2,
+        "scoreMultiplier100": 250
+      },
+      "description": "提交时至少有2金币，才花2金币让得分×2.5。扣钱发生在本次计分后；有钱真好也按扣钱前的金币算。",
+      "shortText": "提交时有2金币以上：得分×2.5，之后扣2金币。",
+      "details": "扣钱发生在本次计分后；有钱真好也按扣钱前的金币算",
+      "faceValue": "得分 ×2.5",
+      "faceText": "每次提交花2金币"
+    },
+    {
+      "id": "C139",
+      "displayName": "富甲一方",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "goldPerStep": 10,
+        "additivePerGoldStep100": 100
+      },
+      "description": "每有10金币，加成+1。按提交时持有的金币算。40 金币时加成 +4。",
+      "shortText": "每有10金币，加成+1。",
+      "details": "按提交时持有的金币算；40 金币时加成 +4",
+      "faceValue": "加成 +1",
+      "faceText": "每有10金币"
+    },
+    {
+      "id": "C140",
+      "displayName": "回收大王",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ShopPrice",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {},
+      "description": "卡牌按全价回收，含附魔加价。在本店刚拿到的卡离店前仍按半价。",
+      "shortText": "卖出卡牌时按全价回收（含附魔加价）。",
+      "details": "本店买或领的卡离店前仍按半价回收；成长基金和聚宝盆的卖价加成另算",
+      "faceValue": "商店",
+      "faceText": "卖卡按全价回收"
+    },
+    {
+      "id": "C141",
+      "displayName": "昙花一现",
+      "buyPrice": 3,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "common",
+      "offerWeight": 6,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "expireGrowth": 4,
+        "initialAdditive100": 400,
+        "decayPerClear100": 100
+      },
+      "description": "加成+4；每通过一关加成−1；降到0时自毁。",
+      "shortText": "加成+4；每通过一关−1，降到0时这张卡消失。",
+      "details": "通过 4 关后消失；自毁不算卖出",
+      "faceValue": "加成 +4 ▼",
+      "faceText": "每过一关 −1，到0消失"
+    },
+    {
+      "id": "C142",
+      "displayName": "一条龙",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "scoreMultiplier100": 200,
+        "retriggers": 1
+      },
+      "description": "顺子成立时得分×2，顺子里的骰子各再计1次。顺子每种点数只选最左一颗。有简单顺子时，较短的顺子也算。",
+      "shortText": "顺子成立时得分×2，顺子里的骰子各再计1次。",
+      "details": "顺子每种点数只选最左一颗；有简单顺子时，较短的顺子也算",
+      "faceValue": "得分 ×2",
+      "faceText": "有顺子；顺子骰各再计1次"
+    },
+    {
+      "id": "C143",
+      "displayName": "好事成双",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "Retrigger",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "retriggers": 2,
+        "requiredDice": 2
+      },
+      "description": "某个点数恰好有2颗时，这2颗各再计2次。",
+      "shortText": "某个点数恰好有2颗时，这2颗各再计2次。",
+      "details": "可同时成多组；3 颗或更多同点不算一对",
+      "faceValue": "再计 2 次",
+      "faceText": "恰好成对的两颗"
+    },
+    {
+      "id": "C144",
+      "displayName": "偶数为王",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthStart": 400,
+        "growthEvent": 20
+      },
+      "description": "提交的点数全是偶数时，加成+4，每次满足后再+0.2。本次按成长前的数值计分。",
+      "shortText": "提交的点数全是偶数时，加成+4，每次满足后再+0.2。",
+      "details": "本次按成长前的数值计分",
+      "faceValue": "加成 +4 ▲",
+      "faceText": "点数全是偶数；每次 +0.2"
+    },
+    {
+      "id": "C146",
+      "displayName": "锦上添红",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "RedGrouping",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "idempotent": true
+      },
+      "description": "提交骰里有红组时，红组数量按多1颗计算。",
+      "shortText": "提交骰里有红组时，红组数量按多1颗计算。",
+      "details": "多张也只加 1 颗；红组倍率最多按 8 颗算",
+      "faceValue": "规则",
+      "faceText": "红组数量 +1"
+    },
+    {
+      "id": "C147",
+      "displayName": "观众席",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additivePerPoolDie100": 120,
+        "retriggersPerPoolDie": 1,
+        "maxRetriggers": 3
+      },
+      "description": "每颗留池骰加成+1.2，并让第一颗提交骰再计1次。每次提交最多再计 3 次。加成仍按全部留池骰算。",
+      "shortText": "每颗留池骰加成+1.2，并让第一颗提交骰再计1次。",
+      "details": "每次提交最多再计 3 次；加成仍按全部留池骰算",
+      "faceValue": "加成 +1.2",
+      "faceText": "每颗留池骰；首颗再计"
+    },
+    {
+      "id": "C148",
+      "displayName": "见好就收",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additivePerUnusedRoll100": 100,
+        "growthStart": 0,
+        "growthEvent": 10
+      },
+      "description": "提交时每剩1次投掷加成+1；每剩1次再成长+0.1。例：剩 2 次时加成 +2，之后成长 +0.2。投掷用完时不触发。",
+      "shortText": "提交时每剩1次投掷加成+1；每剩1次再成长+0.1。",
+      "details": "例：剩 2 次时加成 +2，之后成长 +0.2；投掷用完时不触发",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "提交时每剩1次投掷"
+    },
+    {
+      "id": "C149",
+      "displayName": "单刀赴会",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "requiredDice": 1,
+        "scoreMultiplier100": 300
+      },
+      "description": "只提交1颗时，得分×3。",
+      "shortText": "只提交1颗时，得分×3。",
+      "details": "",
+      "faceValue": "得分 ×3",
+      "faceText": "只提交1颗"
+    },
+    {
+      "id": "C150",
+      "displayName": "渐入佳境",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additivePerPreviousSubmit100": 300
+      },
+      "description": "本关第2次提交加成+3，第3次+6，依此类推。本关第 1 次提交没有这项加成。",
+      "shortText": "本关第2次提交加成+3，第3次+6，依此类推。",
+      "details": "本关第 1 次提交没有这项加成",
+      "faceValue": "加成 +3",
+      "faceText": "本关第2次提交起，每次再 +3"
+    },
+    {
+      "id": "C151",
+      "displayName": "留白",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "additivePerEmptyOrdinarySlot100": 125,
+        "multiplierPerEmptyOrdinarySlot100": 125
+      },
+      "description": "每个空的卡牌栏位：加成+1.25，得分×1.25。不占栏位的卡不影响空位数；空 2 格得分约 ×1.56，空 4 格约 ×2.44。",
+      "shortText": "每个空的卡牌栏位：加成+1.25，得分×1.25。",
+      "details": "不占栏位的卡不影响空位数；空 2 格得分约 ×1.56，空 4 格约 ×2.44",
+      "faceValue": "加成 +1.25 得分 ×1.25",
+      "faceText": "每个空卡牌栏位"
+    },
+    {
+      "id": "C152",
+      "displayName": "草根逆袭",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "rarity": "common",
+        "additivePerCommon100": 120
+      },
+      "description": "每有1张常见卡牌，加成+1.2。本关失效的常见卡也算。",
+      "shortText": "每有1张常见卡牌，加成+1.2。",
+      "details": "本关失效的常见卡也算",
+      "faceValue": "加成 +1.2",
+      "faceText": "每张常见卡牌"
+    },
+    {
+      "id": "C153",
+      "displayName": "开门红",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "submissionOrdinal": 0,
+        "growthStart": 700,
+        "growthEvent": 50
+      },
+      "description": "本关第一次提交时，加成+7，每次满足后再+0.5。本次按成长前的数值计分。",
+      "shortText": "本关第一次提交时，加成+7，每次满足后再+0.5。",
+      "details": "本次按成长前的数值计分",
+      "faceValue": "加成 +7 ▲",
+      "faceText": "本关第1次提交；每次 +0.5"
+    },
+    {
+      "id": "C154",
+      "displayName": "回心转意",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "UnlockDie",
+      "scoreEnchantEligible": false,
+      "isCultivation": false,
+      "parameters": {
+        "freeUnlocksPerHand": 1
+      },
+      "description": "每手一次，可以把一颗已锁定的骰子放回骰池。",
+      "shortText": "每手一次，可以把一颗已锁定的骰子放回骰池。",
+      "details": "放回时朝上的面照旧；还有投掷次数就可重掷；持有多张仍是每手共 1 次",
+      "faceValue": "规则",
+      "faceText": "每手可撤回1颗已锁定骰"
+    },
+    {
+      "id": "C155",
+      "displayName": "状元插金花",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "minFours": 4,
+        "minOnes": 2,
+        "scoreMultiplier100": 200,
+        "enhancedScoreMultiplier100": 400
+      },
+      "description": "含四颗4点得分×2；再含两颗1点改为×4。完整牌型需要 6 格提交栏；任意颜色都算，还能一起交其他骰子。",
+      "shortText": "含四颗4点得分×2；再含两颗1点改为×4。",
+      "details": "完整牌型需要 6 格提交栏；任意颜色都算，还能一起交其他骰子",
+      "faceValue": "得分 ×2 / ×4",
+      "faceText": "四颗4点 / 再加两颗1点"
+    },
+    {
+      "id": "C156",
+      "displayName": "绝地反击",
+      "buyPrice": 4,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "ScoreAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "targetDivisor": 2,
+        "growthStart": 700,
+        "growthEvent": 30
+      },
+      "description": "本关得分不到目标一半时，加成+7，每次满足后再+0.3。只看提交前的本关得分。按高压、首领调整后的目标算。本次按成长前的数值计分。",
+      "shortText": "本关得分不到目标一半时，加成+7，每次满足后再+0.3。",
+      "details": "只看提交前的本关得分；按高压、首领调整后的目标算；本次按成长前的数值计分",
+      "faceValue": "加成 +7 ▲",
+      "faceText": "得分不到目标一半；每次 +0.3"
+    },
+    {
+      "id": "C157",
+      "displayName": "宁缺毋滥",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "scoreMultiplier100": 200,
+        "perMissingDie100": 100,
+        "maxScoreMultiplier100": 500
+      },
+      "description": "得分×2；永久骰每比5颗少1颗，再+1倍（最多×5）。只数永久骰；5 颗及以上 ×2，4 颗 ×3；3 颗 ×4，2 颗及以下 ×5。",
+      "shortText": "得分×2；永久骰每比5颗少1颗，再+1倍（最多×5）。",
+      "details": "只数永久骰；5 颗及以上 ×2，4 颗 ×3；3 颗 ×4，2 颗及以下 ×5",
+      "faceValue": "得分 ×2~×5",
+      "faceText": "永久骰每比5颗少1颗 +1 倍"
+    },
+    {
+      "id": "C158",
+      "displayName": "回旋镖",
+      "buyPrice": 6,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "echoMultiplier100": 112
+      },
+      "description": "每重复计分1次，得分×1.12。同一颗再计 2 次就算 2 次。各次相乘，8 次约 ×2.48。每张表里如一给每颗提交骰多算 1 次。封印的骰子不算。",
+      "shortText": "每重复计分1次，得分×1.12。",
+      "details": "同一颗再计 2 次就算 2 次；各次相乘，8 次约 ×2.48；每张表里如一给每颗提交骰多算 1 次；封印的骰子不算",
+      "faceValue": "得分 ×1.12",
+      "faceText": "每重复计分1次"
+    },
+    {
+      "id": "C159",
+      "displayName": "步步高升",
+      "buyPrice": 7,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "rare",
+      "offerWeight": 2,
+      "trigger": "ScoreMultiply",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseMultiplier100": 150,
+        "perExtraPip100": 200
+      },
+      "description": "有顺子时得分×1.5，顺子每多1个连续点数再+2。5 连 ×1.5，6 连 ×3.5。有简单顺子时从更短的顺子算起。同名的这张卡只能持有一张。",
+      "shortText": "有顺子时得分×1.5，顺子每多1个连续点数再+2。",
+      "details": "5 连 ×1.5，6 连 ×3.5；有简单顺子时从更短的顺子算起；同名的这张卡只能持有一张",
+      "faceValue": "得分 ×1.5 起",
+      "faceText": "有顺子；每多1个点数 +2"
+    },
+    {
+      "id": "C160",
+      "displayName": "回音壁",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "BaseAdd",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "baseAddPerRetrigger": 25
+      },
+      "description": "每有1次再计，本手基础分+25。任何卡牌的再计都算。封印的骰子不算。表里如一加的对面点数不算再计。",
+      "shortText": "每有1次再计，本手基础分+25。",
+      "details": "任何卡牌的再计都算；封印的骰子不算；表里如一加的对面点数不算再计",
+      "faceValue": "基础分 +25",
+      "faceText": "每次再计"
+    },
+    {
+      "id": "C161",
+      "displayName": "水涨船高",
+      "buyPrice": 5,
+      "baseSellPrice": 1,
+      "salePriceMode": "fixed",
+      "rarity": "uncommon",
+      "offerWeight": 4,
+      "trigger": "GrowthAdditive",
+      "scoreEnchantEligible": true,
+      "isCultivation": false,
+      "parameters": {
+        "growthStart": 100,
+        "growthEvent": 25
+      },
+      "description": "加成从+1起，每次提交里每有1张别的卡成长，+0.25。只数本次提交里成长的卡。另一张水涨船高不算。卖卡、关卡结算、掷骰时的成长不算。",
+      "shortText": "加成从+1起，每次提交里每有1张别的卡成长，+0.25。",
+      "details": "只数本次提交里成长的卡；另一张水涨船高不算；卖卡、关卡结算、掷骰时的成长不算",
+      "faceValue": "加成 +1 ▲",
+      "faceText": "别的卡每成长1次 +0.25"
+    }
+  ],
+  "consumables": [
+    {
+      "id": "I01",
+      "displayName": "红色浪潮",
+      "baseBuyPrice": 1,
+      "sellPrice": 1,
+      "window": "Selecting",
+      "lifetime": "ThisHand",
+      "initialUses": 1,
+      "description": "本手提交时所有骰子都算红色。继续重掷，效果也保留。",
+      "shortText": "本手提交时，提交的骰子全部按红色计算。",
+      "details": "先锁定骰子再用，之后重掷仍有效；只改本手计分颜色，骰面保留原色；每手限 1 次，红蓝浪潮只能选一种"
+    },
+    {
+      "id": "I02",
+      "displayName": "临时骰子",
+      "baseBuyPrice": 2,
+      "sellPrice": 1,
+      "window": "HandReady",
+      "lifetime": "ThisStage",
+      "initialUses": 1,
+      "description": "本关增加1颗标准临时骰；不增加提交栏，临时同时最多3、活动总数最多10。",
+      "shortText": "本关多1颗临时骰（本关结束消失）。",
+      "details": "每手第 1 掷前可用；获得标准骰，提交栏格数照旧；最多 3 颗临时骰，所有骰子合计最多 10 颗"
+    },
+    {
+      "id": "I03",
+      "displayName": "遥控骰子",
+      "baseBuyPrice": 3,
+      "sellPrice": 1,
+      "window": "HandReadyOrSelecting",
+      "lifetime": "ThisRoll",
+      "initialUses": 1,
+      "description": "恰好2颗不同未锁骰指定任意1至6点；同时消耗道具和1次普通投掷，全部未锁骰照常掷。",
+      "shortText": "选2颗没锁定的骰子各指定点数，然后掷一次。",
+      "details": "选 2 颗，各指定 1～6 点，消耗 1 次投掷；所有未锁骰都要掷，颜色等取实际掷出的面；玻璃骰仍可能碎，碎了不退"
+    },
+    {
+      "id": "I04",
+      "displayName": "大数多来",
+      "baseBuyPrice": 1,
+      "sellPrice": 1,
+      "window": "HandReadyOrSelecting",
+      "lifetime": "ThisHand",
+      "initialUses": 1,
+      "description": "本手接下来掷骰时，更容易掷出6点面。须有未锁骰带 6 点面，且还可重掷；6 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与小数多来同用。",
+      "shortText": "本手接下来掷骰时，更容易掷出6点面。",
+      "details": "须有未锁骰带 6 点面，且还可重掷；6 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与小数多来同用"
+    },
+    {
+      "id": "I05",
+      "displayName": "小数多来",
+      "baseBuyPrice": 1,
+      "sellPrice": 1,
+      "window": "HandReadyOrSelecting",
+      "lifetime": "ThisHand",
+      "initialUses": 1,
+      "description": "本手接下来掷骰时，更容易掷出1点面。须有未锁骰带 1 点面；1 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与大数多来同用。",
+      "shortText": "本手接下来掷骰时，更容易掷出1点面。",
+      "details": "须有未锁骰带 1 点面；1 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与大数多来同用"
+    },
+    {
+      "id": "I06",
+      "displayName": "增加提交",
+      "baseBuyPrice": 2,
+      "sellPrice": 1,
+      "window": "HandReadyOrSelecting",
+      "lifetime": "ThisStage",
+      "initialUses": 1,
+      "description": "本关剩余提交次数+1；结束本关时尚未使用的次数正常计入奖励。",
+      "shortText": "本关提交次数+1。",
+      "details": "结算时，剩余提交次数照常换金币"
+    },
+    {
+      "id": "I07",
+      "displayName": "增加投掷",
+      "baseBuyPrice": 2,
+      "sellPrice": 1,
+      "window": "HandReadyOrSelecting",
+      "lifetime": "ThisStage",
+      "initialUses": 1,
+      "description": "本关每手投掷次数+1，本手立即生效。可多次使用；再来三次本手若已触发，不会再次触发。",
+      "shortText": "本关每手投掷次数+1，本手立即生效。",
+      "details": "可多次使用；再来三次本手若已触发，不会再次触发"
+    },
+    {
+      "id": "I08",
+      "displayName": "破咒符",
+      "baseBuyPrice": 4,
+      "sellPrice": 1,
+      "window": "HandReady",
+      "lifetime": "ThisStage",
+      "initialUses": 1,
+      "description": "解除本关的首领减益。只能在首领关第 1 手、第 1 掷前用；入关扣掉的金币不退；徒手时也能用。",
+      "shortText": "解除本关的首领减益。",
+      "details": "只能在首领关第 1 手、第 1 掷前用；入关扣掉的金币不退；徒手时也能用"
+    },
+    {
+      "id": "I09",
+      "displayName": "灵光一闪",
+      "baseBuyPrice": 3,
+      "sellPrice": 1,
+      "window": "HandReadyOrSelecting",
+      "lifetime": "ThisHand",
+      "initialUses": 1,
+      "description": "本手下一次提交得分 ×2，每手限用一次。",
+      "shortText": "本手提交时得分×2。",
+      "details": "每手限 1 次；直接结束本关就失去这次效果"
+    },
+    {
+      "id": "I10",
+      "displayName": "蓝色浪潮",
+      "baseBuyPrice": 1,
+      "sellPrice": 1,
+      "window": "Selecting",
+      "lifetime": "ThisHand",
+      "initialUses": 1,
+      "description": "本手提交时所有骰子都算蓝色，红蓝浪潮每手只能用一种。",
+      "shortText": "本手提交时，提交的骰子全部按蓝色计算。",
+      "details": "先锁定骰子再用，之后重掷仍有效；只改本手计分颜色，骰面保留原色；每手限 1 次，红蓝浪潮只能选一种；覆盖首当其冲的改色"
+    },
+    {
+      "id": "I11",
+      "displayName": "点金笔",
+      "baseBuyPrice": 3,
+      "sellPrice": 1,
+      "window": "Selecting",
+      "lifetime": "Permanent",
+      "initialUses": 1,
+      "description": "第一颗已锁定骰子的朝上面永久镀金。",
+      "shortText": "第一颗已锁定骰子的朝上面永久镀金。",
+      "details": "已镀金的面不能再用"
+    },
+    {
+      "id": "I12",
+      "displayName": "扩容符",
+      "baseBuyPrice": 2,
+      "sellPrice": 1,
+      "window": "HandReadyOrSelecting",
+      "lifetime": "ThisStage",
+      "initialUses": 1,
+      "description": "本关提交栏容量+1，最多到8。",
+      "shortText": "本关提交栏+1格（最多8格）。",
+      "details": "可多次使用"
+    },
+    {
+      "id": "I13",
+      "displayName": "钥匙串",
+      "baseBuyPrice": 3,
+      "sellPrice": 1,
+      "window": "Selecting",
+      "lifetime": "Permanent",
+      "initialUses": 3,
+      "description": "选一颗已锁定的骰子放回骰池；共可使用3次。",
+      "shortText": "把一颗已锁定的骰子放回骰池，可用3次。",
+      "details": "撤回保留朝上的面，不消耗投掷次数；还有投掷次数就能重掷；剩余次数可跨手、跨关，用完才腾出道具栏；优先使用回心转意每手 1 次的免费撤回"
+    }
+  ],
+  "services": [
+    {
+      "id": "O01",
+      "displayName": "道具增加",
+      "baseBuyPrice": 2,
+      "priceRule": "2+2×此前购买次数，最多3次",
+      "description": "道具栏位+1（最多5个）。开局 2 格；道具打折有效，最低 1 金币。",
+      "shortText": "道具栏位+1（最多5个）。",
+      "details": "开局 2 格；道具打折有效，最低 1 金币"
+    },
+    {
+      "id": "O02",
+      "displayName": "道具打折",
+      "baseBuyPrice": 3,
+      "priceRule": "3−已有折扣层数，最低1",
+      "description": "本局道具和商店服务每层降 1 金币，最多 3 层。卡牌及附魔、刷新、骰面改造、牌型升级仍是原价。",
+      "shortText": "本局道具和商店服务的价格−1。",
+      "details": "最多叠 3 次，最低 1 金币；加入骰子也打折；卡牌及附魔加价、刷新、改造、牌型升级仍是原价"
+    },
+    {
+      "id": "O03",
+      "displayName": "加入骰子",
+      "baseBuyPrice": 3,
+      "priceRule": "候选骰3至6，折后最低1",
+      "description": "买下一颗新骰子；永久骰满8颗时换掉一颗。每店有 2 颗可选，提交栏格数照旧；满员时先选要替换的骰子；被换掉的骰子不退钱。",
+      "shortText": "买下一颗新骰子；永久骰满8颗时换掉一颗。",
+      "details": "每店有 2 颗可选，提交栏格数照旧；满员时先选要替换的骰子；被换掉的骰子不退钱"
+    },
+    {
+      "id": "O04",
+      "displayName": "删除骰子",
+      "baseBuyPrice": 1,
+      "priceRule": "1",
+      "description": "删除1颗永久骰。至少保留 1 颗永久骰；提交栏格数照旧。",
+      "shortText": "删除1颗永久骰。",
+      "details": "至少保留 1 颗永久骰；提交栏格数照旧"
+    },
+    {
+      "id": "O05",
+      "displayName": "增加控制",
+      "baseBuyPrice": 3,
+      "priceRule": "3+2×此前购买次数，最多2次",
+      "description": "卡牌货架从 4 格起，每次加 1 格，最多 6 格。本店只补新增的一格。",
+      "shortText": "卡牌货架永久+1格（最多6格）。",
+      "details": "货架开局 4 格；本店立刻多 1 件新商品，已卖出的位置不补货"
+    },
+    {
+      "id": "O06",
+      "displayName": "增加道具",
+      "baseBuyPrice": 2,
+      "priceRule": "2+2×此前购买次数，最多3次",
+      "description": "道具货架永久+1格（最多5格）。货架开局 2 格；本店立刻多 1 件新商品；随身道具栏位照旧。",
+      "shortText": "道具货架永久+1格（最多5格）。",
+      "details": "货架开局 2 格；本店立刻多 1 件新商品；随身道具栏位照旧"
+    },
+    {
+      "id": "O07",
+      "displayName": "免费刷新",
+      "baseBuyPrice": 6,
+      "priceRule": "6（整局限买1次）",
+      "description": "每家店首次刷新卡牌免费，之后依次为 5、7、9 金币。本店若已刷新过，从下家店生效。",
+      "shortText": "以后每家店第一次刷新卡牌免费。",
+      "details": "免费刷新算第 1 次，以后依次要 5、7、9 金币；本店已刷新过，就从下家店开始免费"
+    },
+    {
+      "id": "O08",
+      "displayName": "扩充栏位",
+      "baseBuyPrice": 8,
+      "priceRule": "8+6×此前购买次数，最多2次",
+      "description": "普通卡牌栏位从 5 个起，每次加 1 个，最多 7 个。打折后最低 1 金币。不占栏位的卡另算，卡牌总数最多 10 张。",
+      "shortText": "卡牌栏位永久+1（最多7个）。",
+      "details": "开局 5 格，不占栏位的卡另算；所有卡牌合计最多 10 张；道具打折有效，最低 1 金币"
+    },
+    {
+      "id": "O09",
+      "displayName": "贿赂首领",
+      "baseBuyPrice": 4,
+      "priceRule": "4+2×本局此前购买次数",
+      "description": "重新抽取下一个首领（“查看关卡”里显示的那个）的减益；受折扣，最低1。",
+      "shortText": "重新抽取下一个首领的减益。",
+      "details": "重抽查看关卡里显示的下一个首领减益；本局其他关已安排的减益不会抽到；道具打折有效，最低 1 金币"
+    },
+    {
+      "id": "O10",
+      "displayName": "理财顾问",
+      "baseBuyPrice": 6,
+      "priceRule": "6+4×此前购买次数，最多2次",
+      "description": "每关利息上限永久+2金币。可计息的钱增加 10 金币；道具打折有效，最低 1 金币。",
+      "shortText": "每关利息上限永久+2金币。",
+      "details": "可计息的钱增加 10 金币；道具打折有效，最低 1 金币"
+    },
+    {
+      "id": "O11",
+      "displayName": "附魔台",
+      "baseBuyPrice": 6,
+      "priceRule": "6+3×本局此前购买次数",
+      "description": "随机选 1 张无附魔卡获得随机附魔。打折后最低 1 金币。",
+      "shortText": "随机1件无附魔的卡牌获得随机附魔。",
+      "details": "道具打折有效，最低 1 金币"
+    }
+  ],
+  "diceUpgrades": [
+    {
+      "id": "U01",
+      "displayName": "光滑骰面",
+      "buyPrice": 1,
+      "target": "Face",
+      "maxSelectableFaces": 2,
+      "description": "这一面变光滑：它的对面更难掷出。对面的机会 ×0.8，其余五面各 ×1.04；标准骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价。",
+      "shortText": "这一面变光滑：它的对面更难掷出。",
+      "details": "对面的机会 ×0.8，其余五面各 ×1.04；标准骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "id": "U02",
+      "displayName": "粗糙骰面",
+      "buyPrice": 1,
+      "target": "Face",
+      "maxSelectableFaces": 2,
+      "description": "这一面变粗糙：它的对面更容易掷出。对面的机会 ×1.2，其余五面各 ×0.96；标准骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价。",
+      "shortText": "这一面变粗糙：它的对面更容易掷出。",
+      "details": "对面的机会 ×1.2，其余五面各 ×0.96；标准骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "id": "U03",
+      "displayName": "骰子染红",
+      "buyPrice": 2,
+      "target": "Face",
+      "maxSelectableFaces": 2,
+      "description": "只把选中的骰面永久染红，其他属性保留。",
+      "shortText": "这一面永久变成红色。",
+      "details": "只改颜色，其余属性保留；同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "id": "U04",
+      "displayName": "骰子染蓝",
+      "buyPrice": 1,
+      "target": "Face",
+      "maxSelectableFaces": 2,
+      "description": "只把选中的骰面永久染蓝，其他属性保留。",
+      "shortText": "这一面永久变成蓝色。",
+      "details": "只改颜色，其余属性保留；同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "id": "U05",
+      "displayName": "骰子脆化",
+      "buyPrice": 2,
+      "target": "Die",
+      "maxSelectableFaces": 0,
+      "description": "整颗变成玻璃骰：计分×3，每次提交后15%概率碎掉。只有提交的玻璃骰可能碎，碎掉就永久消失；留池骰安全。",
+      "shortText": "整颗变成玻璃骰：计分×3，每次提交后15%概率碎掉。",
+      "details": "只有提交的玻璃骰可能碎，碎掉就永久消失；留池骰安全"
+    },
+    {
+      "id": "U06",
+      "displayName": "黄金电镀",
+      "buyPrice": 3,
+      "target": "Face",
+      "maxSelectableFaces": 2,
+      "description": "这一面镀金：朝上提交时加成+0.5，更容易掷出。镀金保留原色；新镀金的面权重 +1，最高 5；同一颗骰子改 1 面或 2 面同价。",
+      "shortText": "这一面镀金：朝上提交时加成+0.5，更容易掷出。",
+      "details": "镀金保留原色；新镀金的面权重 +1，最高 5；同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "id": "U08",
+      "displayName": "精雕",
+      "buyPrice": 2,
+      "target": "Face",
+      "maxSelectableFaces": 2,
+      "description": "这一面点数+1，上限6。同一颗骰子改 1 面或 2 面同价。",
+      "shortText": "这一面点数+1，上限6。",
+      "details": "同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "id": "U09",
+      "displayName": "削点",
+      "buyPrice": 1,
+      "target": "Face",
+      "maxSelectableFaces": 2,
+      "description": "这一面点数−1，下限1。同一颗骰子改 1 面或 2 面同价。",
+      "shortText": "这一面点数−1，下限1。",
+      "details": "同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "id": "U10",
+      "displayName": "配重",
+      "buyPrice": 2,
+      "target": "Face",
+      "maxSelectableFaces": 2,
+      "description": "这一面权重+1（上限5），更容易掷出这一面。权重最高 5，与灌铅共用上限；同一颗骰子改 1 面或 2 面同价。",
+      "shortText": "这一面权重+1（上限5），更容易掷出这一面。",
+      "details": "权重最高 5，与灌铅共用上限；同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "id": "U11",
+      "displayName": "镜像",
+      "buyPrice": 2,
+      "target": "Face",
+      "maxSelectableFaces": 1,
+      "description": "把这一面的点数与颜色复制到它的对面。对面的纹理、黄金和权重都保留。",
+      "shortText": "把这一面的点数与颜色复制到它的对面。",
+      "details": "对面的纹理、黄金和权重都保留"
+    }
+  ],
+  "stages": [
+    {
+      "stageId": "STAGE_01",
+      "chapter": 1,
+      "indexInChapter": 1,
+      "stageKind": "normal",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_02",
+      "chapter": 1,
+      "indexInChapter": 2,
+      "stageKind": "pressure",
+      "normalReward": 5,
+      "riskEnabled": true,
+      "riskReward": 10,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_03",
+      "chapter": 1,
+      "indexInChapter": 3,
+      "stageKind": "boss",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_04",
+      "chapter": 2,
+      "indexInChapter": 1,
+      "stageKind": "normal",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_05",
+      "chapter": 2,
+      "indexInChapter": 2,
+      "stageKind": "pressure",
+      "normalReward": 5,
+      "riskEnabled": true,
+      "riskReward": 10,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_06",
+      "chapter": 2,
+      "indexInChapter": 3,
+      "stageKind": "boss",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_07",
+      "chapter": 3,
+      "indexInChapter": 1,
+      "stageKind": "normal",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_08",
+      "chapter": 3,
+      "indexInChapter": 2,
+      "stageKind": "pressure",
+      "normalReward": 5,
+      "riskEnabled": true,
+      "riskReward": 10,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_09",
+      "chapter": 3,
+      "indexInChapter": 3,
+      "stageKind": "boss",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_10",
+      "chapter": 4,
+      "indexInChapter": 1,
+      "stageKind": "normal",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_11",
+      "chapter": 4,
+      "indexInChapter": 2,
+      "stageKind": "pressure",
+      "normalReward": 5,
+      "riskEnabled": true,
+      "riskReward": 10,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_12",
+      "chapter": 4,
+      "indexInChapter": 3,
+      "stageKind": "boss",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_13",
+      "chapter": 5,
+      "indexInChapter": 1,
+      "stageKind": "normal",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_14",
+      "chapter": 5,
+      "indexInChapter": 2,
+      "stageKind": "pressure",
+      "normalReward": 5,
+      "riskEnabled": true,
+      "riskReward": 10,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_15",
+      "chapter": 5,
+      "indexInChapter": 3,
+      "stageKind": "boss",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_16",
+      "chapter": 6,
+      "indexInChapter": 1,
+      "stageKind": "normal",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_17",
+      "chapter": 6,
+      "indexInChapter": 2,
+      "stageKind": "pressure",
+      "normalReward": 5,
+      "riskEnabled": true,
+      "riskReward": 10,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_18",
+      "chapter": 6,
+      "indexInChapter": 3,
+      "stageKind": "boss",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_19",
+      "chapter": 7,
+      "indexInChapter": 1,
+      "stageKind": "normal",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_20",
+      "chapter": 7,
+      "indexInChapter": 2,
+      "stageKind": "pressure",
+      "normalReward": 5,
+      "riskEnabled": true,
+      "riskReward": 10,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_21",
+      "chapter": 7,
+      "indexInChapter": 3,
+      "stageKind": "boss",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_22",
+      "chapter": 8,
+      "indexInChapter": 1,
+      "stageKind": "normal",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_23",
+      "chapter": 8,
+      "indexInChapter": 2,
+      "stageKind": "pressure",
+      "normalReward": 5,
+      "riskEnabled": true,
+      "riskReward": 10,
+      "shopAfterClear": true
+    },
+    {
+      "stageId": "STAGE_24",
+      "chapter": 8,
+      "indexInChapter": 3,
+      "stageKind": "boss",
+      "normalReward": 5,
+      "riskEnabled": false,
+      "riskReward": 0,
+      "shopAfterClear": false
+    }
+  ],
+  "bossModifiers": [
+    {
+      "id": "B02",
+      "displayName": "徒手",
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 2,
+      "effects": [
+        "NoItems"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "本关不能使用道具。",
+      "shortText": "本关不能使用道具。",
+      "details": "徒手时也能用破咒符",
+      "hint": "道具提前用，破咒符可留到首领关"
+    },
+    {
+      "id": "B05",
+      "displayName": "出头鸟",
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 2,
+      "effects": [
+        "SealHighest"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "点数最大的一颗提交骰子被封印（不计分，仍算牌型）。",
+      "shortText": "点数最大的一颗提交骰子被封印（不计分，仍算牌型）。",
+      "details": "同点只封最左边一颗",
+      "hint": "多交几颗最大点数，只封最左一颗"
+    },
+    {
+      "id": "B06",
+      "displayName": "沉默",
+      "tier": 2,
+      "minCycle": 3,
+      "maxCycle": 7,
+      "effects": [
+        "EnchantSilence"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "卡牌的附魔本关失效（不占栏位除外）。",
+      "shortText": "卡牌的附魔本关失效（不占栏位除外）。",
+      "details": "基础分、加成附魔不触发；提交、投掷附魔都不给次数",
+      "hint": "附魔多时，给这关留一张破咒符"
+    },
+    {
+      "id": "B09",
+      "displayName": "急行军",
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 4,
+      "effects": [
+        "RollsDelta"
+      ],
+      "amount": -1,
+      "filter": "",
+      "description": "每手投掷次数−1。",
+      "shortText": "每手投掷次数−1。",
+      "details": "每手至少保留 1 次投掷",
+      "hint": "用增加投掷或投掷附魔补次数"
+    },
+    {
+      "id": "B10",
+      "displayName": "窄门",
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 1,
+      "effects": [
+        "CapacityDelta"
+      ],
+      "amount": -1,
+      "filter": "",
+      "description": "提交栏容量−1。",
+      "shortText": "提交栏−1格。",
+      "details": "提交栏至少保留 1 格",
+      "hint": "用扩容符补 1 格，或打小牌型"
+    },
+    {
+      "id": "B11",
+      "displayName": "厚墙",
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 7,
+      "effects": [
+        "TargetPercent"
+      ],
+      "amount": 160,
+      "filter": "",
+      "description": "本关目标×1.6。",
+      "shortText": "本关目标×1.6。",
+      "details": "",
+      "hint": "多准备一手的得分"
+    },
+    {
+      "id": "B12",
+      "displayName": "过路费",
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 4,
+      "effects": [
+        "TollPerRoll"
+      ],
+      "amount": 2,
+      "filter": "",
+      "description": "每手第2次起，每次投掷前先付2金币；金币不足2时不能再投。",
+      "shortText": "每手第2次掷骰起，每次付2金币。",
+      "details": "第 1 掷免费，同手重掷每次 2 金币；道具、附魔、再来三次给的额外投掷也要付费；遥控骰子也算一次投掷",
+      "hint": "进关前留金币，或少重掷"
+    },
+    {
+      "id": "B13",
+      "displayName": "封奇",
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 2,
+      "effects": [
+        "SealOdd"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "奇数点的提交骰子被封印（不计分，仍算牌型）。",
+      "shortText": "奇数点的提交骰子被封印（不计分，仍算牌型）。",
+      "details": "",
+      "hint": "多交偶数，封印骰仍算牌型"
+    },
+    {
+      "id": "B16",
+      "displayName": "封大",
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 3,
+      "effects": [
+        "SealHigh"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "4~6点的提交骰子被封印（不计分，仍算牌型）。",
+      "shortText": "4~6点的提交骰子被封印（不计分，仍算牌型）。",
+      "details": "",
+      "hint": "多交 1～3 点的骰子"
+    },
+    {
+      "id": "B17",
+      "displayName": "封红",
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 3,
+      "effects": [
+        "SealRed"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "红色的提交骰子被封印（不计分，仍算牌型）。",
+      "shortText": "红色的提交骰子被封印（不计分，仍算牌型）。",
+      "details": "",
+      "hint": "红骰仍算红组与牌型"
+    },
+    {
+      "id": "B19",
+      "displayName": "半吊子",
+      "tier": 3,
+      "minCycle": 5,
+      "maxCycle": 7,
+      "effects": [
+        "HandHalf"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "牌型倍率减半，最低×1。",
+      "shortText": "牌型倍率减半，最低×1。",
+      "details": "",
+      "hint": "靠卡牌加成与得分倍率补分"
+    },
+    {
+      "id": "B20",
+      "displayName": "小打小闹",
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 2,
+      "effects": [
+        "SmallHandsOnly"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "同点牌型只认一对、两对、三条。",
+      "shortText": "同点牌型只认一对、两对、三条。",
+      "details": "三条带一对及更大的同点牌型都不算；只看同点颗数的卡仍生效；三条开泰照常给加成",
+      "hint": "打两对、三条或顺子"
+    },
+    {
+      "id": "B21",
+      "displayName": "不重样",
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 3,
+      "effects": [
+        "NoRepeatHand"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "本关已经打过的主牌型，再打时牌型倍率为×1。",
+      "shortText": "本关已经打过的主牌型，再打时牌型倍率为×1。",
+      "details": "散点不受影响",
+      "hint": "换着打主牌型，散点照常"
+    },
+    {
+      "id": "B22",
+      "displayName": "褪红",
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 4,
+      "effects": [
+        "NoRed"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "红组倍率固定×1，全红的牌型倍率清零。",
+      "shortText": "红组倍率固定×1，全红的牌型倍率清零。",
+      "details": "",
+      "hint": "靠牌型与蓝骰得分"
+    },
+    {
+      "id": "B24",
+      "displayName": "削级",
+      "tier": 2,
+      "minCycle": 3,
+      "maxCycle": 5,
+      "effects": [
+        "LevelsDown"
+      ],
+      "amount": 3,
+      "filter": "",
+      "description": "本关牌型与颜色都按低3级计算（最低0级）。",
+      "shortText": "牌型、颜色本关按低3级计算。",
+      "details": "只改本关计分，离开本关等级恢复",
+      "hint": "低等级牌型受影响小"
+    },
+    {
+      "id": "B25",
+      "displayName": "缴械",
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 5,
+      "effects": [
+        "DisableRandomPerHand"
+      ],
+      "amount": 1,
+      "filter": "",
+      "description": "每一手开始时，随机1件卡牌本手失效。",
+      "shortText": "每手随机1件卡牌本手失效。",
+      "details": "失效卡占栏位，技能、附魔、成长都暂停；每手重新抽，要看本手的提交栏格数；本关提交次数照旧",
+      "hint": "每手先看失效的是哪张卡"
+    },
+    {
+      "id": "B26",
+      "displayName": "慢热",
+      "tier": 1,
+      "minCycle": 1,
+      "maxCycle": 3,
+      "effects": [
+        "FirstHalf"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "本关第一次提交的得分减半。",
+      "shortText": "本关第一次提交的得分减半。",
+      "details": "",
+      "hint": "保留高分机会给后面的提交"
+    },
+    {
+      "id": "B27",
+      "displayName": "惜字如金",
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 4,
+      "effects": [
+        "SubmissionsDelta"
+      ],
+      "amount": -1,
+      "filter": "",
+      "description": "本关提交次数−1。",
+      "shortText": "本关提交次数−1。",
+      "details": "本关至少保留 1 次提交",
+      "hint": "用增加提交补次数"
+    },
+    {
+      "id": "B28",
+      "displayName": "打回原形",
+      "tier": 2,
+      "minCycle": 3,
+      "maxCycle": 5,
+      "effects": [
+        "ZeroLevels"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "牌型与颜色都按0级计算。",
+      "shortText": "牌型与颜色都按0级计算。",
+      "details": "",
+      "hint": "用卡牌加成与得分倍率补分"
+    },
+    {
+      "id": "B29",
+      "displayName": "凡人",
+      "tier": 3,
+      "minCycle": 4,
+      "maxCycle": 7,
+      "effects": [
+        "MultiplierHalf"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "卡牌的整手倍率按一半计算：×n变为×(1+(n−1)÷2)。",
+      "shortText": "卡牌的整手倍率按一半计算（×3变×2）。",
+      "details": "只削弱大于 ×1 的卡牌得分倍率；加成、基础分与灵光一闪照常",
+      "hint": "用加成卡或基础分卡补分"
+    },
+    {
+      "id": "B30",
+      "displayName": "强弩之末",
+      "tier": 2,
+      "minCycle": 3,
+      "maxCycle": 7,
+      "effects": [
+        "LaterHalf"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "本关第二次提交起得分减半。",
+      "shortText": "本关第二次提交起得分减半。",
+      "details": "",
+      "hint": "争取首手高分，灵光一闪首手用"
+    },
+    {
+      "id": "B31",
+      "displayName": "天堑",
+      "tier": 4,
+      "minCycle": 8,
+      "maxCycle": 8,
+      "effects": [
+        "TargetPercent"
+      ],
+      "amount": 250,
+      "filter": "",
+      "description": "本关目标×2.5。",
+      "shortText": "本关目标×2.5。",
+      "details": "",
+      "hint": "提前准备能打高分的构筑"
+    },
+    {
+      "id": "B32",
+      "displayName": "孤掷",
+      "tier": 4,
+      "minCycle": 8,
+      "maxCycle": 8,
+      "effects": [
+        "RollsFixed"
+      ],
+      "amount": 2,
+      "filter": "",
+      "description": "每手只有2次投掷（道具和再来三次仍可增加）。",
+      "shortText": "每手投掷次数为2（道具和再来三次仍可增加）。",
+      "details": "投掷附魔本关不给额外次数；增加投掷道具仍可用",
+      "hint": "用增加投掷补次数，尽早锁骰"
+    },
+    {
+      "id": "B33",
+      "displayName": "破釜沉舟",
+      "tier": 4,
+      "minCycle": 8,
+      "maxCycle": 8,
+      "effects": [
+        "SubmissionsDelta"
+      ],
+      "amount": -2,
+      "filter": "",
+      "description": "本关提交次数−2，最少1次。",
+      "shortText": "本关提交次数−2，最少1次。",
+      "details": "",
+      "hint": "用增加提交补次数"
+    },
+    {
+      "id": "B34",
+      "displayName": "独木桥",
+      "tier": 4,
+      "minCycle": 8,
+      "maxCycle": 8,
+      "effects": [
+        "BestHandOnly"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "本关得分只算最高的一手：每次提交不再累加，本关得分取单手最高分。",
+      "shortText": "本关只算单手最高分，不累加。",
+      "details": "单手达到目标即可过关；绝地反击看本关目前的单手最高分",
+      "hint": "选一手能单独达标的牌型"
+    },
+    {
+      "id": "B35",
+      "displayName": "返璞归真",
+      "tier": 4,
+      "minCycle": 8,
+      "maxCycle": 8,
+      "effects": [
+        "GrowthHalf",
+        "LevelsDown"
+      ],
+      "amount": 3,
+      "filter": "",
+      "description": "成长卡长出的部分按一半计算；牌型与颜色按低3级计算。",
+      "shortText": "成长值减半，牌型、颜色按低3级计算。",
+      "details": "成长卡从起步值往上长的部分减半；成长继续积累，实际等级也保留",
+      "hint": "起步值高的成长卡受影响小，低级牌型也是"
+    },
+    {
+      "id": "B36",
+      "displayName": "色盲",
+      "tier": 4,
+      "minCycle": 8,
+      "maxCycle": 8,
+      "effects": [
+        "NoRed",
+        "NoBlue"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "红组倍率固定×1，颜色的牌型倍率清零。",
+      "shortText": "红组倍率固定×1，颜色的牌型倍率清零。",
+      "details": "",
+      "hint": "靠牌型与卡牌得分"
+    },
+    {
+      "id": "B37",
+      "displayName": "万籁俱寂",
+      "tier": 4,
+      "minCycle": 8,
+      "maxCycle": 8,
+      "effects": [
+        "EnchantSilence",
+        "SealHighest"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "附魔全部失效，点数最大的一颗提交骰子被封印。",
+      "shortText": "附魔全部失效，点数最大的一颗提交骰子被封印。",
+      "details": "不占栏位附魔仍然有效；同点只封最左边一颗，被封印仍算牌型",
+      "hint": "留好破咒符，同点最大只封最左一颗"
+    },
+    {
+      "id": "B38",
+      "displayName": "隔行封印",
+      "tier": 4,
+      "minCycle": 8,
+      "maxCycle": 8,
+      "effects": [
+        "SealAlternate",
+        "HandHalf"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "提交栏第1、3、5、7格的骰子被封印；牌型倍率减半。",
+      "shortText": "提交栏第1、3、5、7格的骰子被封印；牌型倍率减半。",
+      "details": "被封印的骰子仍算牌型，骰子本身不计分；牌型倍率最低 ×1",
+      "hint": "把小点骰放在奇数格"
+    },
+    {
+      "id": "B39",
+      "displayName": "釜底抽薪",
+      "tier": 4,
+      "minCycle": 8,
+      "maxCycle": 8,
+      "effects": [
+        "BaseAddHalf"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "卡牌与附魔给的基础分加值减半。",
+      "shortText": "卡牌与附魔给的基础分减半。",
+      "details": "逐骰加分、整手基础分卡和基础分附魔各减半取整；骰子点数、剩余投掷奖励和逐骰倍率照常",
+      "hint": "多交大点数骰子"
+    },
+    {
+      "id": "B40",
+      "displayName": "乾坤颠倒",
+      "tier": 2,
+      "minCycle": 2,
+      "maxCycle": 2,
+      "effects": [
+        "PipFlip"
+      ],
+      "amount": 0,
+      "filter": "",
+      "description": "本关骰子的有效点数按7减朝上点数计算（1↔6、2↔5、3↔4）。",
+      "shortText": "有效点数颠倒：1↔6、2↔5、3↔4。",
+      "details": "只在本关计分时把点数颠倒；牌型、卡牌点数条件也看颠倒后的点数；表里如一、始终如一、大数致胜、小数出奇看原点数",
+      "hint": "奇偶、大点小点互换，选骰时倒过来看"
+    }
+  ],
+  "lootKinds": [
+    {
+      "id": "L1",
+      "displayName": "稀有卡牌",
+      "weight": 30,
+      "picks": 1,
+      "description": "3张稀有卡牌，免费选1张。",
+      "shortText": "3张稀有卡牌，免费选1张。",
+      "details": "卡上没有附魔；需要空的卡牌栏位；可能是你已有的卡；不会和货架上的卡同名"
+    },
+    {
+      "id": "L2",
+      "displayName": "附魔卡牌",
+      "weight": 20,
+      "picks": 1,
+      "description": "3张带附魔的卡牌，免费选1张。",
+      "shortText": "3张带附魔的卡牌，免费选1张。",
+      "details": "每张候选卡都有附魔；需要空的卡牌栏位；可能是你已有的卡；不会和货架上的卡同名"
+    },
+    {
+      "id": "L3",
+      "displayName": "牌型精研",
+      "weight": 20,
+      "picks": 1,
+      "description": "3个牌型或颜色，选1个直接+2级。",
+      "shortText": "3个牌型或颜色，选1个直接+2级。",
+      "details": "最多升到 12 级"
+    },
+    {
+      "id": "L4",
+      "displayName": "骰面工坊",
+      "weight": 10,
+      "picks": 3,
+      "description": "3项骰面改造，全部免费。",
+      "shortText": "3项骰面改造，全部免费。",
+      "details": ""
+    },
+    {
+      "id": "L5",
+      "displayName": "特制骰子",
+      "weight": 10,
+      "picks": 2,
+      "description": "3颗强力骰子，免费选至多2颗；永久骰满了可以替换。",
+      "shortText": "3颗强力骰子，免费选至多2颗。",
+      "details": "同点骰依次取你永久骰面出现最多、第二多、第三多的点数。并列时大点数优先，种类不够就沿用最后一名。永久骰已满 8 颗时，领新骰要换掉一颗。精铸同点两面金，朱红同点全红，琉璃同点玻璃。鎏金六面全金，不占同点骰的名次。"
+    },
+    {
+      "id": "L6",
+      "displayName": "道具补给",
+      "weight": 10,
+      "picks": 3,
+      "description": "3个道具，全部免费（受道具栏限制）。",
+      "shortText": "3个道具，全部免费（受道具栏限制）。",
+      "details": "3 种不同的道具"
+    }
+  ],
+  "lootGoldValue": 5,
+  "lootHandLevels": 2,
+  "stageFlow": {
+    "latchQualified": true,
+    "autoEndOnReached": false,
+    "autoEndWhenNoSubmissions": true,
+    "manualEndRequiresQualified": true,
+    "manualEndDiscardsUnsubmittedHand": true,
+    "overScoreGold": 0,
+    "clearRewardOnlyAtFinalization": true,
+    "submissionIncomeAppliedWithinSubmit": true
+  },
+  "controllerOrder": {
+    "reorderNormalPhases": [
+      "Shop",
+      "RunPreview"
+    ],
+    "stageBindingsFrozen": true,
+    "dragChangesOnlyOrder": true,
+    "onTargetLost": "no_base_effect_until_next_stage",
+    "maxMimicResolveDepth": 32
+  },
+  "shop": {
+    "initialControllerOffers": 4,
+    "maxControllerOffers": 6,
+    "initialConsumableOffers": 2,
+    "maxConsumableOffers": 5,
+    "upgradeOffers": 2,
+    "upgradePoolIncludes": [
+      "hand",
+      "color"
+    ],
+    "diceUpgradeOffers": 2,
+    "serviceOffers": 2,
+    "newDiceOffers": 2,
+    "purchaseLimit": -1,
+    "restockPurchasedOffers": false,
+    "selfStudyLimit": 2,
+    "selfStudyPremium": 1,
+    "upgradePricePerExistingLevel": 1,
+    "firstControllerGuaranteeMaxBasePrice": 4,
+    "controllerWeights": {
+      "common": 6,
+      "uncommon": 4,
+      "rare": 2
+    },
+    "sellingWindow": "Shop",
+    "discountCategories": [
+      "consumable",
+      "service",
+      "new_die"
+    ],
+    "paidRefreshEnabled": true,
+    "refreshTarget": "controllers_only",
+    "firstRefreshPrice": 3,
+    "refreshPriceStep": 2,
+    "freeRefreshConsumesFirstIndex": true,
+    "refreshCounterReset": "each_new_shop",
+    "offerExpansionAffectsCurrentShop": true,
+    "maxOfferExpansionPurchases": 3,
+    "selfDieUpgradeLimit": 2,
+    "selfDieUpgradePremium": 1,
+    "uniqueControllerIds": [
+      "C02",
+      "C09",
+      "C31",
+      "C33",
+      "C41",
+      "C42",
+      "C47",
+      "C53",
+      "C54",
+      "C58",
+      "C71",
+      "C87",
+      "C89",
+      "C100",
+      "C101",
+      "C103",
+      "C125",
+      "C130",
+      "C138",
+      "C142",
+      "C151",
+      "C155",
+      "C157",
+      "C158",
+      "C159"
+    ]
+  },
+  "generation": {
+    "newDieTemplateWeights": {
+      "random": 50,
+      "low": 25,
+      "high": 25
+    },
+    "pipRange": [
+      1,
+      6
+    ],
+    "lowRange": [
+      1,
+      3
+    ],
+    "highRange": [
+      4,
+      6
+    ],
+    "redFaceChancePercent": 40,
+    "newDieBasePrice": 3,
+    "maxNewDieBasePrice": 6,
+    "highSumThreshold": 24,
+    "highSumPremium": 1,
+    "smallSumThreshold": 13,
+    "smallSumPremium": 1,
+    "maxRepeatThreshold": 3,
+    "maxRepeatPremium": 1,
+    "sameColorThreshold": 5,
+    "sameColorPremium": 1
+  },
+  "rng": {
+    "algorithm": "xorshift32_v1",
+    "diceSeedXor": 2738958700,
+    "shopSeedXor": 3355524772,
+    "effectSeedXor": 2911926141,
+    "stageSeedXor": 1540483477,
+    "zeroSeedReplacement": 2654435769,
+    "submitEffectDrawOrder": [
+      "real_C53_in_frozen_controller_order",
+      "real_C45_in_frozen_controller_order",
+      "C42_emitters_in_frozen_controller_order"
+    ]
+  },
+  "presentation": {
+    "rollSeconds": 0.9,
+    "fastRollSeconds": 0.15,
+    "referenceWidth": 1920,
+    "referenceHeight": 1080,
+    "handbookHandRows": 14,
+    "handbookColorRows": 2,
+    "contentIconCount": 187,
+    "enchantmentBadgeCount": 5
+  },
+  "display": {
+    "initialMode": "borderless",
+    "windowWorkAreaRatioPercent": 85,
+    "preferredAspectWidth": 16,
+    "preferredAspectHeight": 9,
+    "confirmationTimeoutSeconds": 15,
+    "persistOnlyConfirmedSettings": true,
+    "windowsModes": {
+      "fullscreen": "ExclusiveFullScreen",
+      "borderless": "FullScreenWindow",
+      "windowed": "Windowed"
+    },
+    "macModes": {
+      "fullscreen": "MaximizedWindow",
+      "borderless": "FullScreenWindow",
+      "windowed": "Windowed"
+    }
+  },
+  "buildTargets": [
+    "Windows_x86_64",
+    "macOS_Universal"
+  ],
+  "debug": {
+    "unlockPhrase": "XD is god",
+    "caseSensitive": true,
+    "trimInput": false,
+    "availableInPlayableBuilds": true,
+    "separateSaveSlot": true,
+    "markRunAsDebugOnFirstMutation": true,
+    "allowDuplicateControllerIds": true,
+    "maxDice": 32,
+    "maxSubmitCapacity": 32,
+    "maxControllerInstances": 32,
+    "maxConsumableInventory": 32,
+    "maxHandLevel": 100,
+    "maxColorLevel": 100,
+    "maxEditableWallet": 1000000000,
+    "maxEditableBudget": 999,
+    "minPipValue": 1,
+    "maxPipValue": 6,
+    "redGroupCapForExperiments": 8,
+    "highestDefinedKind": "eight_kind",
+    "supportsStageJump": true,
+    "debugMutationResetsHand": true,
+    "debugFundAndStateEditing": true
+  },
+  "difficulties": [
+    {
+      "id": "D1",
+      "displayName": "一档",
+      "shortText": "前期宽松，适合熟悉新卡与牌型。",
+      "normalTargets": [
+        "120",
+        "240",
+        "400",
+        "1000",
+        "2400",
+        "4000",
+        "10000",
+        "22000",
+        "32000",
+        "56000",
+        "80000",
+        "130000",
+        "270000",
+        "360000",
+        "480000",
+        "1000000",
+        "1700000",
+        "2100000",
+        "5000000",
+        "8700000",
+        "10000000",
+        "24000000",
+        "40000000",
+        "48000000"
+      ]
+    },
+    {
+      "id": "D2",
+      "displayName": "二档",
+      "shortText": "前期稍松，中后期目标更高。",
+      "normalTargets": [
+        "140",
+        "280",
+        "440",
+        "1200",
+        "2800",
+        "4800",
+        "12000",
+        "23000",
+        "33000",
+        "60000",
+        "86000",
+        "140000",
+        "270000",
+        "370000",
+        "480000",
+        "1100000",
+        "1800000",
+        "2100000",
+        "5400000",
+        "9400000",
+        "11000000",
+        "29000000",
+        "54000000",
+        "65000000"
+      ]
+    },
+    {
+      "id": "D3",
+      "displayName": "三档",
+      "shortText": "标准挑战，需要成型的构筑。",
+      "normalTargets": [
+        "150",
+        "300",
+        "480",
+        "1300",
+        "3000",
+        "5200",
+        "14000",
+        "24000",
+        "35000",
+        "65000",
+        "94000",
+        "150000",
+        "340000",
+        "480000",
+        "620000",
+        "1400000",
+        "2400000",
+        "2900000",
+        "7500000",
+        "14000000",
+        "17000000",
+        "44000000",
+        "100000000",
+        "120000000"
+      ]
+    },
+    {
+      "id": "D4",
+      "displayName": "四档",
+      "shortText": "高压挑战，构筑要尽早成型。",
+      "normalTargets": [
+        "160",
+        "320",
+        "500",
+        "1400",
+        "3300",
+        "5500",
+        "14000",
+        "25000",
+        "36000",
+        "69000",
+        "100000",
+        "160000",
+        "370000",
+        "540000",
+        "690000",
+        "1600000",
+        "2900000",
+        "3500000",
+        "9100000",
+        "19000000",
+        "26000000",
+        "68000000",
+        "170000000",
+        "200000000"
+      ]
+    },
+    {
+      "id": "D5",
+      "displayName": "五档",
+      "shortText": "极限挑战，从第二关起就不放松。",
+      "normalTargets": [
+        "160",
+        "420",
+        "1100",
+        "2800",
+        "6000",
+        "9400",
+        "20000",
+        "28000",
+        "42000",
+        "83000",
+        "120000",
+        "190000",
+        "470000",
+        "690000",
+        "870000",
+        "2000000",
+        "4400000",
+        "5300000",
+        "14000000",
+        "36000000",
+        "65000000",
+        "170000000",
+        "440000000",
+        "530000000"
+      ]
+    }
+  ]
+}
