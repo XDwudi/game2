@@ -22,6 +22,15 @@
 | T-014 | `V05SessionTests.V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors`、`V111ShopTests.V111_CycleThreeShelfMatchesTheIndependentReferenceVectors` | p1.1.4 的 8 组货架向量（150 张卡） | W4 独立参考 `tools/v115_golden.py` 按 153 张卡重算的 SH-01…SH-08（与 C# 输出一致，但期望值只取自独立参考） | §5、W4 G-02 |
 | T-015 | 黄金用例框架 `V113GoldenTests`、`V09/V10/V11GoldenTests`、`RulesTests.GoldenJson_AllOriginalNullTokensAreAccountedFor`、`ScoreExplanationTests` 的黄金重放 | 读 `GoldenScoresV114.json`（schema v113-golden-1、p1.1.4）；覆盖检查按 p1.1.4 的触发规则 | 读 `GoldenScoresV115.json`（v115-golden-1、p1.1.5）；装载时把 p1.1.4 的来源、标签与 derivedFrom 解开，原有的谱系检查照旧作用在 2,311 份继承输入上；`casesBySource` 按 p1.1.5 标签核对；比较新增 6 个拆解字段与纯函数 `requiredStraightLength`。覆盖检查加三组写明理由的例外：每次都触发的 C06、C109（旧的不触发样例现在触发，按此断言）；旧不触发样例现在会触发的 C20、C29、C36、C37、C66、C67、C68、C103（不触发样例取自 p1.1.5 新样例 `<卡>:miss`）；p1.1.5 起才计分的 C34、C35（不算历史计分卡）。C159–C161 的覆盖取自 p1.1.5 新样例；V1.0 段计分卡数 39 → 42 | W4 G-01、G-07、G-08；§3、§4、§5 |
 | T-016 | `PresentationTests` 的 FX06、FX03、`EffectiveRedIdentityAndItemOverrideDoNotFabricateContribution` | 79380 与总倍率 2205（颜色是加成行的一项）；单颗蓝 2 配千年老二 = 1；首当其冲在已是红色的骰子上不计入连锁 | 69498、3861/2，加成行不再有颜色事件；= 2、有 5 时 = 25；首当其冲总会再计第一颗，连锁数为 1，但只有真的改了颜色时才有“视为红色”事件 | §2.1、§4.5 C03 |
+| T-017 | `tests/test_v114_full_copy.py::test_active_files_and_each_card_match_the_signed_contract` | `tools/v114_config.py` 的输出等于仓库里的 P0Config.json 与 CardText114.json | 输出的 SHA-256 等于 p1.1.4 发布时的两份文件（git `db5b615b`：配置 `a8808ca5…`、卡面目录 `c84961c7…`）；逐卡的卡面检查照旧。仓库里的两份文件改由新增的 `tests/test_v115_config.py` 绑定到 `tools/v115_config.py` | §9（配置版本 p1.1.5） |
+| T-018 | `tests/test_v21_title_chars.py::test_actual_card_copy_roles_and_unlock_primary_button` | 卡面目录 150 张 | 153 张（加 C159–C161）；字形覆盖的断言不变，要等 CP1 定名后重生成字表（见待办） | §5 |
+
+## 新增的测试
+
+| 测试 | 内容 | 对应验收 |
+| --- | --- | --- |
+| `tests/test_v115_config.py`（7 项） | 仓库里的配置与卡面目录等于生成器输出；`TEXT_CHANGES.md` 是最新的；153 张卡的卡面与目录一致、54 行签署表逐字落到配置、表外的卡文字与 p1.1.4 相同；文字检查拒绝超长或缺项的行；相对 p1.1.4 的非文字差异正好是生成器声明的卡、牌型、颜色、商店唯一卡、内容数、关卡目标搬家与难度；五档曲线等于声明值；难度检查对缺档、倒序、缺关、奇数、0、步长 1.03 / 2.83、首领关不是 20 的倍数、两档对调各报对应的错 | V115-R01、V115-D07、V115-T01 |
+| `Tests/EditMode/Rules/V115ConfigTests.cs`（3 项，规则宿主 4,577 → 4,580） | C# 配置校验的同一组反例（另加非规范写法 “0120”、说明超过 28 字、名称为空、多一关）；每一档每一关的高压目标 = 1.5 倍；空难度读一档、未知难度报错；步长下限 1.10 是闭区间（恰好 ×1.10 通过、少 20 被拒） | V115-D01、V115-D07 |
 
 ## 实现修正（测试发现的缺陷）
 
@@ -31,6 +40,8 @@
 
 ## 待办（依赖其他工作包）
 
-- `V05SessionTests.V05_ShopInterleavesIdAndEnchantmentWithFrozenReferenceVectors`、`V111ShopTests.V111_CycleThreeShelfMatchesTheIndependentReferenceVectors` 的 8 组货架向量：等 W4 独立参考按 153 张卡重算后替换（不取 C# 的输出）。
+- ~~8 组货架向量~~：已按 W4 独立参考替换（T-014）。~~规则宿主钉住 p1.1.4 数值的用例与四组黄金用例~~：已改写（T-015 与 `TEST_CHANGES_RULES.md`）。
 - `ItemAndSaveTests.TwentyFourStageFlowSupportsEightRiskBranchesAndNoFinalShop`：固定构筑在 D1 第 23 关（高压 6,300 万）只打出约 4,190 万。等 W6 定稿曲线后按定稿目标调整构筑，保持“每关都能过、八个高压分支、终关不进商店”的检查不变。
-- 规则宿主里钉住 p1.1.4 数值的用例（`ControllerScoreTests`、`V111ScoringTests`、`ScoreExplanationTests`、`RulesTests`、`V06*`、`V112BossModifierTests`）与四组黄金用例：等 W4 的 `GoldenScoresV115.json` 到位、C# 与独立参考对拍一致后改写。
+- Python 全套（2026-12-06，按模块并行跑、git 在 PATH 上）：除下面两组外全部通过，这两组都不是改断言能解决的，是要补的产物：
+  - `tests/test_art_v11_install.py`（11 项）：另外五套风格还没有 C159–C161 的插画与图标（“ids missing ['C159', 'C160', 'C161']”）。CP1 签署后推广美术时补齐，不改测试。
+  - `tests/test_v21_title_chars.py`（2 项）与 `tests/test_v21_linebreak_words.py`（1 项，“四对子”已不在任何文字里）：标题字表与断行词表要按定稿文字重新生成（`docs/specs/v114/UPDATE_PLAN.md` §13.2），CP1 定名后做，同时重烘 Unity 字体。

@@ -1,11 +1,13 @@
 """Source contracts for the approved V1.1.4 rollout, independent of the rendered glyph tests."""
 from copy import deepcopy
+import hashlib
 import json
 from pathlib import Path
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import v113_config
 import v114_config as build
 import v114_text_audit as audit
 
@@ -15,13 +17,17 @@ class FullCardCopyTests(unittest.TestCase):
     def setUpClass(cls):
         cls.old = build.baseline()
         cls.editorial = (build.SPEC / "TEXT_CHANGES.md").read_text(encoding="utf8")
-        cls.cfg, catalog = build.full_text(cls.old,cls.editorial)
-        cls.cards = {card["id"]:card for card in catalog["cards"]}
+        cls.cfg, cls.catalog = build.full_text(cls.old,cls.editorial)
+        cls.cards = {card["id"]:card for card in cls.catalog["cards"]}
 
     def test_active_files_and_each_card_match_the_signed_contract(self):
-        self.assertEqual(self.cfg,json.loads(build.CONFIG.read_bytes()))
-        real = json.loads(build.SAMPLE.read_bytes())
-        self.assertEqual(real["cards"],list(self.cards.values()))
+        # Since V1.1.5 the active files are p1.1.5 (tests/test_v115_config.py binds them to tools/v115_config.py).
+        # The p1.1.4 contract is checked against the bytes shipped in p1.1.4 (git db5b615b), which
+        # tools/v115_config.py also builds on.
+        released = {"config": "a8808ca509b9b60da8ce9ce4e2b21f1506f5117d9e66afe885dbb367587ccad8",
+                    "catalog": "c84961c7719dc061e44fef6e083e5ec1a6422b55ce155c19f9c03ee743c62903"}
+        rendered = {"config": v113_config.render(self.cfg), "catalog": v113_config.render(self.catalog)}
+        self.assertEqual(released, {k: hashlib.sha256(v.encode("utf-8")).hexdigest() for k, v in rendered.items()})
         self.assertEqual(len(self.cards),150)
         self.assertEqual({c["id"] for c in self.cfg["controllers"]},self.cards.keys())
         for c in self.cfg["controllers"]:
