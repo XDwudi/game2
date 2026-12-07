@@ -28,6 +28,7 @@
 | T-020 | `V114LootTextPlayModeTests.PLAY_V114_N1_L5RankTextAtStageReceiptAndRewardMatchesGeneratedDice` | 配置版本 p1.1.4 | p1.1.5；L5 的文字在 p1.1.5 没有变，其余断言不变 | §9 |
 | T-021 | `V26ReleaseNavigationSmokePlayModeTests.PLAY_V26_ReleaseNavigationSmokeToFirstCommittedMultiplier` | 轨迹前缀与回报的规则版本 p1.1.4 | p1.1.5；同样九条命令，NewRun 不写难度即一档；期望的手牌与得分仍由同一前缀在新会话上重放得出 | §9 |
 | T-023 | `tests/test_v114_delivery.py::test_tools_share_one_version_and_immutable_rc_target` | v114 工具与仓库里当前的 `PrototypeBuild.cs` 同为 p1.1.4（`Builds/v114/`、`v114-build-gate-1` 等） | 改读 p1.1.4 发布时的 `PrototypeBuild.cs`（`git show db5b615b:…`）；要求的七个标识不变。当前文件已改成 p1.1.5，由 `tests/test_v115_delivery.py` 检查 | §9、方案 §10 |
+| T-024 | `V21WrapTests.FW11_AllShortTextsFitAcrossThemesAndReportEveryBreak` | 内容数 184 | 187（加 C159–C161）；其余断言（每条短句在各风格里放得下、记录每处断行）不变 | §5 |
 | T-022 | `V114CardPlayModeTests.PLAY_V114_CARD02_All150FacesUseConfiguredValuesAndText` | 150 张卡 | 改名 `PLAY_V115_CARD02_All153FacesUseConfiguredValuesAndText`，153 张（含三张新卡）；逐卡的角标、短句、三种尺寸检查不变 | §5 |
 
 ## 新增的测试
@@ -49,6 +50,7 @@
 
 - ~~8 组货架向量~~：已按 W4 独立参考替换（T-014）。~~规则宿主钉住 p1.1.4 数值的用例与四组黄金用例~~：已改写（T-015 与 `TEST_CHANGES_RULES.md`）。
 - `ItemAndSaveTests.TwentyFourStageFlowSupportsEightRiskBranchesAndNoFinalShop`：固定构筑在 D1 第 23 关（高压 6,300 万）只打出约 4,190 万。等 W6 定稿曲线后按定稿目标调整构筑，保持“每关都能过、八个高压分支、终关不进商店”的检查不变。
+- Unity EditMode 全套（2026-12-06 诊断运行，未冻结）：8,207 通过、4 失败。`ItemAndSaveTests.TwentyFourStageFlow…` 见上一条；`V21WrapTests.FW11…` 已按 T-024 改；`PlayerVerificationBindingTests.VERIFY_RecoveryRoleReportBindsActualConfigWithoutReplayInitialization` 两例报“载入的配置散列与构建身份不同”：`Resources/BuildIdentity.json` 仍是 p1.1.4 的身份，冻结时 `tools/v115_delivery.py identity` 会按 p1.1.5 配置重写，不改测试。
 - Python 全套（2026-12-06，按模块并行跑、git 在 PATH 上）：除下面两组外全部通过，这两组都不是改断言能解决的，是要补的产物：
   - `tests/test_art_v11_install.py`（11 项）：另外五套风格还没有 C159–C161 的插画与图标（“ids missing ['C159', 'C160', 'C161']”）。CP1 签署后推广美术时补齐，不改测试。
   - `tests/test_v21_title_chars.py`（2 项）与 `tests/test_v21_linebreak_words.py`（1 项，“四对子”已不在任何文字里）：标题字表与断行词表要按定稿文字重新生成（`docs/specs/v114/UPDATE_PLAN.md` §13.2），CP1 定名后做，同时重烘 Unity 字体。
