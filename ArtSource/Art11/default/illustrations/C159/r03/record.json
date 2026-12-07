@@ -1,0 +1,107 @@
+{
+  "schema": "artgen-record-1",
+  "toolVersion": "artgen-1.2",
+  "jobId": "V115-ART-C159",
+  "jobPath": "ArtSource/AIConcepts/v115-newcards/C159/job.json",
+  "jobSha256": "d0490a5f8db49e8ec6cd0bd91925eb2389f4e48865a5126a510125b0d76ae557",
+  "category": "illustration",
+  "revision": "r03",
+  "mode": "new",
+  "transparentRequired": true,
+  "content": null,
+  "styleKit": {
+    "path": "ArtSource/StyleKit/style_kit.json",
+    "sha256": "5f00f52efd6b81276d5458aa5997eb55ff037113031a6089c6ebd11714ce0021",
+    "kitVersion": "style-kit-1.1",
+    "status": "PROPOSED: anchors picked by AI from the shipped v0.71 illustration set; awaiting user confirmation (docs/art/STYLE_GUIDE.md section 7)"
+  },
+  "references": [
+    {
+      "index": 1,
+      "path": "ArtSource/StyleKit/plates/illustration_plate_style-kit-1.png",
+      "sha256": "a653982f60b065b968c92551074e45e8666952b9a5fe38a4a91e661a55a5581c",
+      "role": "STYLE PLATE: eight finished illustrations from this game on a plain ivory backdrop. Copy their rendering exactly (outline weight, flat planes, halftone, colour roles, viewpoint, lighting). Do not copy their subjects, their layout or the backdrop."
+    }
+  ],
+  "prompt": {
+    "imagePromptPath": "ArtSource/AIConcepts/v115-newcards/C159/r03/prompt.txt",
+    "imagePromptFileSha256": "d5f42ee7b854f4003352a1a7a7178e0108b9fdcf26cd489fcd4ae2d539a86d9f",
+    "agentRequestPath": "ArtSource/AIConcepts/v115-newcards/C159/r03/codex-request.txt",
+    "agentRequestFileSha256": "4971bc704cefc037c1128e95a4fc4caea41079503ee9bff7b58a15c16319a943"
+  },
+  "codex": {
+    "route": "in-session Codex image tool; archived using artgen run checks",
+    "threadId": "01a249cb-d391-7ad3-8bea-9de1e448133b",
+    "sessionLog": "ArtSource\\AIConcepts\\v115-newcards\\C159\\r03\\codex-image-evidence.jsonl",
+    "sourceSessionLog": "C:\\Users\\f\\.codex\\sessions\\2026\\12\\06\\rollout-2026-12-06T00-20-24-01a249cb-d391-7ad3-8bea-9de1e448133b.jsonl",
+    "quotaUsedPercentFirst": null,
+    "quotaUsedPercentLast": null
+  },
+  "imageTool": {
+    "name": "image_gen.imagegen (Codex built-in)",
+    "modelSnapshot": "not exposed",
+    "generations": [
+      {
+        "id": "exec-b7c897c4-9532-4e4a-a018-9fb1af1a65ee",
+        "kind": "image_gen.generation",
+        "status": "completed",
+        "failure": null,
+        "revisedPrompt": "Create ONE standalone card-theme illustration. Subject: One tall upright bamboo stalk with four clearly marked joints and two broad fans of bamboo leaves spreading sideways from its middle. Four dice perch on the nodes, one at each successive height from bottom to top, alternating left and right of the stalk. The visible pip counts repeat in a mixed order. Three short upward strokes beside the tip.\nStyle: Match the STYLE PLATE (reference image 1) exactly. High-resolution limited-colour screen-print illustration: bold, even dark petrol-ink outlines; broad flat colour planes; one hard-edged shadow plane per form; fine halftone dots only inside shaded planes; small crisp ivory highlights; light from the upper left. Objects are chunky, simplified and slightly toy-like, seen in three-quarter view from slightly above. Ceramic dice are rounded warm-ivory cubes with dark ink pips unless the subject asks for red or blue pips.\nColour roles: Warm ivory #F4E8CB for lit surfaces and dark petrol #173E40 for shadow planes, bases and dark parts carry most of the picture; ink #162629 for outlines and pips. Accents only, each on a few small areas: coral red #EC655D, cyan blue #55B6D9, amber gold #F3BA58 (amber only for coins, brass, rewards or a single highlight). No other hues, no gradients, no glow.\nComposition: One cohesive subject group of at most three objects, centred on a square canvas; the subject spans roughly 70 to 95 percent of the canvas width without touching the edges, with even transparent margin on every side; the silhouette must stay readable at 64 pixels. Two or three short action strokes or a small spark near the upper left of the subject are allowed when they express the effect (usually cyan; coral or ink when the subject is red or dark).\nOutput: True transparent alpha background with no backdrop of any colour. A single finished illustration, not a sheet of variants.\nAvoid: text, letters, numbers, labels, prices, card frames, UI elements, paper or coloured backdrop, ground scenery, checkerboard, a drop-shadow slab under the object, photorealism, 3D-render look, soft airbrush gradients, pixel art, neon glow, grunge, torn or burnt paper, human characters, expressive faces.",
+        "transparentBackground": true,
+        "inputImages": [
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\plates\\illustration_plate_style-kit-1.png",
+            "sha256": "a653982f60b065b968c92551074e45e8666952b9a5fe38a4a91e661a55a5581c"
+          }
+        ],
+        "savedPath": "C:\\Users\\f\\.codex\\generated_images\\01a249cb-d391-7ad3-8bea-9de1e448133b\\exec-b7c897c4-9532-4e4a-a018-9fb1af1a65ee.png",
+        "generationId": "ac2a573b-c8f2-4fac-bbb8-d6a35c79bd30"
+      }
+    ],
+    "runChecks": {
+      "imageCallCount": 1,
+      "generationCount": 1,
+      "callReferencedImagePaths": [
+        "E:/agent_workspace/gpt/game2/ArtSource/StyleKit/plates/illustration_plate_style-kit-1.png"
+      ],
+      "modelInputImages": [
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\plates\\illustration_plate_style-kit-1.png",
+          "sha256": "a653982f60b065b968c92551074e45e8666952b9a5fe38a4a91e661a55a5581c"
+        }
+      ],
+      "transparentRequested": true,
+      "callPromptExact": null,
+      "revisedPromptExact": true
+    }
+  },
+  "output": {
+    "sourcePath": "C:\\Users\\f\\.codex\\generated_images\\01a249cb-d391-7ad3-8bea-9de1e448133b\\exec-b7c897c4-9532-4e4a-a018-9fb1af1a65ee.png",
+    "archivedPath": "ArtSource/AIConcepts/v115-newcards/C159/r03/original.png",
+    "sha256": "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02",
+    "copiedByteIdentical": true,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "transparentShare": 0.7151,
+    "alphaBounds": [
+      92,
+      17,
+      1135,
+      1238
+    ],
+    "subjectWidthShare": 0.8317,
+    "subjectHeightShare": 0.9737,
+    "subjectAreaShare": 0.2613
+  },
+  "runValid": true,
+  "runProblems": [],
+  "status": "CANDIDATE: review pending",
+  "recordedUtc": "2026-12-06T05:24:46.673300+00:00"
+}

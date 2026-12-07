@@ -59,6 +59,15 @@ RETIRED_IDS = {"C90": "p1.1.1", "C128": "p1.1.1", "C145": "p1.1.1", "C78": "p1.1
 # p1.1.3 (docs/specs/v113/RULES_DELTA.md 6.1; proposal D5, accepted 2026-11-30): the two new cards reuse the art of the
 # cards they replace. Their manifest entries name the reused record ("reusedFrom"); no new art run exists for them.
 REUSED_ART = {"C157": "C79", "C158": "C78"}
+# p1.1.5 CP1 (docs/specs/v115/CP1_DECISION.md, 2026-12-07): the user signed the default-style art of the three new cards
+# as drafts made before their ids were in P0Config. Each signed run folder was copied byte for byte, with its job.json,
+# from the concept folder it was made in to ArtSource/Art11/default/illustrations/<ID>/<revision>/; its record still
+# names that concept folder and has no content id. A batch accepts such a record only for these default-style ids at
+# the signed revision, and only when the copied job.json is the job the record names (jobSha256). Every other check is
+# the same as for any run.
+SIGNED_DRAFTS = {"C159": ("ArtSource/AIConcepts/v115-newcards/C159", "r03"),
+                 "C160": ("ArtSource/AIConcepts/v115-newcards/C160", "r03"),
+                 "C161": ("ArtSource/AIConcepts/v115-newcards/C161", "r03")}
 REVISION = re.compile(r"^r(\d{2,})$")
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -124,9 +133,11 @@ def revisions(folder):
     return [name for _, name in sorted(found)]
 
 
-def choose(paths, folder, expect, revision=None):
+def choose(paths, folder, expect, revision=None, made_in=None):
     """The latest revision with a valid record, checked against the record. `expect` holds the record fields that must
-    match: jobPath, and contentId for an illustration. Returns the manifest entry (without id or family)."""
+    match: jobPath, and contentId for an illustration. `made_in` is the concept folder of a signed draft (SIGNED_DRAFTS):
+    its record names that folder, has no content, and its job is the copied job.json. Returns the manifest entry
+    (without id or family)."""
     if not folder.is_dir():
         raise InstallError(f"{paths.rel(folder)}: no such folder")
     chosen, record = None, None
@@ -152,12 +163,19 @@ def choose(paths, folder, expect, revision=None):
     if record.get("revision") != chosen:
         raise InstallError(f"{where}: the record names revision {record.get('revision')!r}, its folder is {chosen}")
     output = record.get("output") or {}
-    if output.get("archivedPath") != paths.rel(original):
-        raise InstallError(f"{where}: archivedPath {output.get('archivedPath')!r} is not {paths.rel(original)!r}")
+    archived = paths.rel(original) if made_in is None else f"{made_in}/{chosen}/original.png"
+    if output.get("archivedPath") != archived:
+        raise InstallError(f"{where}: archivedPath {output.get('archivedPath')!r} is not {archived!r}")
     if record.get("jobPath") != expect["jobPath"]:
         raise InstallError(f"{where}: jobPath {record.get('jobPath')!r} is not {expect['jobPath']!r}")
     if "contentId" in expect and (record.get("content") or {}).get("contentId") != expect["contentId"]:
         raise InstallError(f"{where}: contentId {(record.get('content') or {}).get('contentId')!r} is not {expect['contentId']!r}")
+    if made_in is not None:
+        job = folder / "job.json"
+        if record.get("content") is not None:
+            raise InstallError(f"{where}: a signed draft's record has no content, this one names {record.get('content')!r}")
+        if not job.is_file() or sha256(job) != record.get("jobSha256"):
+            raise InstallError(f"{paths.rel(job)}: missing or not the job the record names ({record.get('jobSha256')})")
     wanted = output.get("sha256")
     if not isinstance(wanted, str) or not re.fullmatch(r"[0-9a-f]{64}", wanted):
         raise InstallError(f"{where}: no output.sha256")
@@ -390,8 +408,14 @@ def install_batch(paths, manifest, check=False, log=print):
         if style not in STYLES + (DEFAULT,) or content_id not in live:
             raise InstallError(f"{style}/{content_id}: not a style with a P0Config id")
         folder = paths.art / style / "illustrations" / content_id
-        entry = choose(paths, folder, {"jobPath": paths.rel(folder / "job.json"), "contentId": content_id},
-                       revision=revision)
+        draft = SIGNED_DRAFTS.get(content_id) if style == DEFAULT else None
+        if draft is None:
+            entry = choose(paths, folder, {"jobPath": paths.rel(folder / "job.json"), "contentId": content_id},
+                           revision=revision)
+        elif revision != draft[1]:
+            raise InstallError(f"{style}/{content_id}: the signed draft is {draft[1]}, the batch lists {revision}")
+        else:
+            entry = choose(paths, folder, {"jobPath": f"{draft[0]}/job.json"}, revision=revision, made_in=draft[0])
         sources = {"illustration": entry["source"], "icon": paths.root / str(specs["icon"].get("source"))}
         for kind, target in zip(("illustration", "icon"), batch_targets(style, content_id)):
             spec, source = specs[kind], sources[kind]

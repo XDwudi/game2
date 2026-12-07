@@ -500,6 +500,66 @@ class InstallToolTests(unittest.TestCase):
                 self.assertFalse((self.tree.game / "Art/Art071").exists(), "nothing is written when refused")
                 self.assertTrue((self.tree.game / "Art/Art11/Icons/default/icon_C90.png").exists())
 
+    def signed_draft_fixture(self, **override):
+        """Default C01 as a signed draft (p1.1.5 CP1): the run was copied from a concept folder whose path its record keeps."""
+        tree, made_in = self.tree, "ArtSource/AIConcepts/t/C01"
+        job = tree.art / "default/illustrations/C01/job.json"
+        job.parent.mkdir(parents=True)
+        job.write_text('{"jobId": "T-C01"}', encoding="utf-8")
+        data = png_bytes(90)
+        fields = {"jobPath": made_in + "/job.json", "content": None, "jobSha256": sha256(job),
+                  "output": {"archivedPath": made_in + "/r01/original.png", "sha256": hashlib.sha256(data).hexdigest()}}
+        fields.update(override)
+        original = tree.revision("default", "illustrations", "C01", "r01", 90, True, **fields) / "original.png"
+        icon = tree.root / "ArtSource/Art11/default/icons/icon_C01.png"
+        icon.parent.mkdir(parents=True)
+        icon.write_bytes(png_bytes(91))
+        row = {"theme": "default", "id": "C01", "revision": "r01",
+               "illustration": {"source": original.relative_to(tree.root).as_posix(),
+                                "target": "DicePrototype/Assets/Art/Art071/Illustrations/illustration_c01.png",
+                                "sha256": sha256(original)},
+               "icon": {"source": icon.relative_to(tree.root).as_posix(),
+                        "target": "DicePrototype/Assets/Art/Art11/Icons/default/icon_C01.png", "sha256": sha256(icon)}}
+        return {"workPackage": "T", "copies": [row], "removeAfterCoordinatorReview": []}
+
+    def test_batch_accepts_a_signed_draft_only_as_listed(self):
+        """V1.1.5: the CP1-signed default art keeps its concept-folder record; only SIGNED_DRAFTS ids at their revision pass."""
+        original = self.tool.SIGNED_DRAFTS
+        self.addCleanup(setattr, self.tool, "SIGNED_DRAFTS", original)
+        self.assertEqual(set(original), {"C159", "C160", "C161"})
+        self.assertTrue(all(rev == "r03" and path == "ArtSource/AIConcepts/v115-newcards/" + key
+                            for key, (path, rev) in original.items()))
+        self.tool.SIGNED_DRAFTS = {"C01": ("ArtSource/AIConcepts/t/C01", "r01")}
+        data = self.signed_draft_fixture()
+        code, text = self.run_batch(data)
+        self.assertEqual((code, text), (0, "BATCH_INSTALLED T files=2 written=2 retired=0 removed=0\n"))
+        self.assertEqual(self.run_batch(data, check=True), (0, "BATCH_CHECK_OK T files=2 retired=0\n"))
+        cases = {
+            "not listed": lambda: setattr(self.tool, "SIGNED_DRAFTS", {}),
+            "other revision": lambda: setattr(self.tool, "SIGNED_DRAFTS", {"C01": ("ArtSource/AIConcepts/t/C01", "r02")}),
+            "job changed": lambda: (self.tree.art / "default/illustrations/C01/job.json").write_text("{}", encoding="utf-8"),
+            "record names a content": lambda: self.rewrite_record(content={"contentId": "C01"}),
+            "record names another folder": lambda: self.rewrite_record(
+                output={"archivedPath": "ArtSource/AIConcepts/u/C01/r01/original.png", "sha256": "0" * 64}),
+        }
+        for name, break_it in cases.items():
+            with self.subTest(case=name):
+                scratch = tempfile.TemporaryDirectory(prefix="v115-draft-")
+                self.addCleanup(scratch.cleanup)
+                self.tree = FixtureTree(scratch.name)
+                self.tool.SIGNED_DRAFTS = {"C01": ("ArtSource/AIConcepts/t/C01", "r01")}
+                data = self.signed_draft_fixture()
+                break_it()
+                with self.assertRaises(self.tool.InstallError):
+                    self.run_batch(data)
+                self.assertFalse((self.tree.game / "Art/Art071").exists(), "nothing is written when refused")
+
+    def rewrite_record(self, **fields):
+        record = self.tree.art / "default/illustrations/C01/r01/record.json"
+        data = json.loads(record.read_text(encoding="utf-8"))
+        data.update(fields)
+        record.write_text(json.dumps(data), encoding="utf-8")
+
 
 if __name__ == "__main__":
     unittest.main()
