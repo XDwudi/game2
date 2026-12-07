@@ -595,7 +595,11 @@ namespace DiceCraft
             if(Session!=null&&Session.HasPendingSave){SaveFailure();return;}
             UiKit.Release(main);UiKit.Release(overlay);
             var practiceConfig=JsonUtility.FromJson<GameConfig>(GameConfig.PrepareJsonForUnity(configAsset.text));
-            practiceConfig.difficulties[0].normalTargets[0]="50"; // v1.1.5: practice keeps its own first target (its own config copy, D1)
+            // v1.1.5: practice keeps its own first target 50 (its own config copy, D1). The curve check allows steps of
+            // x1.10-x2.80 only, so the copy also lowers stages 2 and 3 (140, x2.8; 380, x2.71, a multiple of 20 for the
+            // TargetPercent bosses); stage 4 onwards is D1 as it is (1,000 is x2.63 of 380). Without this the copy fails the
+            // check and practice cannot start.
+            var practiceCurve=practiceConfig.difficulties[0].normalTargets;practiceCurve[0]="50";practiceCurve[1]="140";practiceCurve[2]="380";
             var memory=new MemorySaveStore();var practice=new GameSession(practiceConfig,memory);
             practice.Execute(new SessionCommand{kind=CommandKind.NewRun,commandId="tutorial-new",seed=41});
             var state=practice.State;state.isDebug=true;state.debugWorkspace=true;

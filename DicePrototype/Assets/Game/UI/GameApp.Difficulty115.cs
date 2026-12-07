@@ -73,7 +73,8 @@ namespace DiceCraft
                 card = Surface11(row, "Difficulty_" + d.id, x, y, w, h, "ui_frame_block", fill);
                 face = card.GetComponent<Image>();
             }
-            Color ink = unlocked ? LabelOn11(face) : Color.Lerp(LabelOn11(face), fill, .35f);
+            // A locked tier reads muted, but every label still meets 4.5:1 (CueOn11 moves the muted ink just far enough).
+            Color ink = unlocked ? LabelOn11(face) : CueOn11(face, Color.Lerp(LabelOn11(face), fill, .35f));
             var title = NoWrap11(UiKit.Text(card, "DifficultyName", d.displayName, inset, 4, 110, titleH, 24, ink, TextAlignmentOptions.MidlineLeft));
             title.fontStyle = FontStyles.Bold;
             string state = selected ? "✓ 已选择" : DifficultyState115(d);
