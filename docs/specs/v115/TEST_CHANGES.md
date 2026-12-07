@@ -73,3 +73,15 @@
 - Python 全套（2026-12-06，按模块并行跑、git 在 PATH 上）：除下面两组外全部通过，这两组都不是改断言能解决的，是要补的产物：
   - `tests/test_art_v11_install.py`（11 项）：另外五套风格还没有 C159–C161 的插画与图标（“ids missing ['C159', 'C160', 'C161']”）。CP1 签署后推广美术时补齐，不改测试。
   - `tests/test_v21_title_chars.py`（2 项）与 `tests/test_v21_linebreak_words.py`（1 项，“四对子”已不在任何文字里）：标题字表与断行词表要按定稿文字重新生成（`docs/specs/v114/UPDATE_PLAN.md` §13.2），CP1 定名后做，同时重烘 Unity 字体。
+- Unity PlayMode 全量（2026-12-07，W9C 与 F-002 之后，未冻结；协调者窗口运行）：
+  - 1920×1080：552 通过、10 失败（`artifacts/cache/v115/play_full_1080_r2.log`，NUnit `evidence/v115/unity/nunit-20261207-133109.xml`）。
+  - 1280×720：553 通过、9 失败（`artifacts/cache/v115/play_full_720_r2.log`）。
+  - 两轮共有的 9 个失败都是美术待办，原因已逐个核对（W9C_NOTES §4），不改测试，CP1 后推广美术时补齐：
+    - 缺 C159–C161 的插画或图标：`PLAY_ART071_FullArtEveryContent…`、`PLAY_ART071_FullArtGallery…`、`PLAY_V13_CompactIcons…`、`PLAY_W22I_04`。
+    - 内容数仍是 184：`PLAY_Bootstrap_RealReferences71Icons…`、`PLAY_W22I_01`。
+    - 第 329 行取不到 C159 插画后空引用：`PLAY_W22I_05`。
+    - 卡牌图库的“缺图”占位字压在稀有度环上，对比度不够：`PLAY_V13_CT01_CT02…`、`PLAY_W20X_00`。
+  - 1080p 多出的 1 个是 `PLAY_ART07_ToastPausePreservesVisibleTime…`：
+    - 提示条只在可见时累计显示时间，2.2 秒后移除。长提示在可见时要先做 GPU 读回与截图，全量负载下这两步用了约 4 秒，随后找不到“详情”按钮（`Expected exactly one active Button named ToastDetails07 / But was: 0`）。
+    - 同一构建单独运行通过（1/1，`artifacts/cache/v115/toast_1080_alone.log`）；720p 全量也通过。p1.1.4 两轮全量都通过。
+    - 判断为计时余量问题，不是 p1.1.5 的改动引起的。现在不改测试；冻结运行再失败时，改为在截图前确认按钮仍在，或让截图期间不计提示条的显示时间，并登记。
