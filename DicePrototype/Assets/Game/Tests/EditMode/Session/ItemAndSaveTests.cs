@@ -174,7 +174,14 @@ namespace DiceCraft.Tests
             // in two hands (the +1.5 build already fell short of the round-t2 37,500,000), and the final stage under B39 (base
             // from pips only: 26 x ... x 16) still scores about 1.06 times its 32,000,000. The figures above are those of the
             // p1.1.1 targets.
-            Equip(build,"C31","C87","C89","C155","C101");foreach(var c in build.controllers)c.enchantmentId=c.definitionId=="C101"?"base10":"mult2";
+            // p1.1.5 (W6 difficulty curves; TEST_CHANGES T-025): the colour is a term of the hand multiplier now, so the
+            // five-card build scores about 21 million a hand and two hands fall short of the first tier's stage-23 pressure
+            // target (60-63 million). The build buys the two extra ordinary slots a normal run can buy (7) and adds 稳稳乘数
+            // (+2) and 天地大同 (+3, all pips equal), each with the +1.5 score enchantment: the bonus line goes from 1 + 8.5 to
+            // 1 + 16.5 (x1.84), about 39 million a hand. The final stage under B39 (base adds halved: 28 instead of 36) still
+            // makes about 30 million a hand against 48-50 million in two hands. Every other check of the flow is unchanged.
+            Equip(build,"C31","C87","C89","C155","C101","C46","C32");foreach(var c in build.controllers)c.enchantmentId=c.definitionId=="C101"?"base10":"mult2";
+            build.controllerSlotPurchases=cfg.maxOrdinaryControllerSlots-cfg.initialControllerSlots;Assert.That(build.controllerSlots,Is.EqualTo(cfg.maxOrdinaryControllerSlots));
             foreach(var h in build.handLevels)h.level=12;foreach(var h in build.colorLevels)h.level=12;
             Assert.That(build.isDebug,Is.False);var s=new GameSession(cfg,new MemorySaveStore(),build);
             for(int stage=0;stage<24;stage++){
