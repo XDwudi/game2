@@ -30,6 +30,14 @@
   - 断行词表删去 3 个失效词（四对子、当作、相等），加 18 个词：卡面里被断开的“成对”“明星”“别的”，与难度说明的用词。试过把“牌型倍率”整体加进去，最窄的桌面宽度放不下，反而断在“牌/型”中间，已撤回（断在“牌型/倍率”之间可以接受）。难度说明改用词表断行。
   - 标题字表 685 字、粗体字表 1,095 字已重生成，粗体与四套标题图集已重烘。
   - EditMode 全量 8,208 通过、3 失败：两例是构建身份仍为 p1.1.4，冻结时重写；一例是 FW-11，由“牌型倍率”引起，撤回后断行与标题字体两组 26 项全过。
+- **冻结进行中**（做法见 [DELIVERY](specs/v115/DELIVERY.md)，逐轮结果见 TEST_CHANGES 的运行记录）。
+  - 第一个冻结点 `0969f915`：
+    - EditMode 8,211/8,211。
+    - PlayMode 720p 562/562。1080p 第 1 轮有一例被 Unity 授权在线确认的弹窗挡住超时，重跑 562/562。
+    - 六套风格 × 11 档分辨率巡检全部 PASS。
+    - 宿主：.NET 三个全过；Python 有 6 例失败，原因是协调者改 CP1 检查时漏改了一个发布夹具。
+  - 修好夹具后冻结点前移到只改了 `tests/` 与文档的新提交，在新提交上重写身份、重跑巡检与宿主。EditMode、PlayMode 的报告按 `DicePrototype/` 逐文件散列绑定，沿用。
+  - **风险**：Unity 授权客户端报 “Access token is unavailable” 并提示离线超过 2 天授权会失效。需要用户在 Unity Hub 重新登录确认。
 - 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/**`、`tools/v115_*`、`tools/art_v11/install_art.py` 归 Claude；W8B 期间 `ArtSource/Art11/<五套>/illustrations/C159–C161`、`ArtSource/Art11/*/icons/icon_C159–C161.png`、`subjects.json` 的三条、`tools/art_v11/install_manifests/v115-*`、`artifacts/cache/v115/art/` 归 Codex。Unity 编辑器写操作只由 Claude 串行执行；Codex 生图期间不跑 PlayMode 窗口测试。
 - 依据：四轮方案与候选细则在 `docs/specs/v115/`。试算数值来自仓库外的模拟器副本（本机 `artifacts/cache/v115/sim115r4/`，不入库），正式数值以 W5、W6 在真实规则上的实测为准。
 

@@ -641,10 +641,11 @@ class Publication115Tests(unittest.TestCase):
         decision = write(self.root, review_dir + "decision.txt", b"Fixture user decision")
         review_pack = write(self.root, review_dir + "index.html", b"Fixture review pack")
         image = write(self.root, review_dir + "fixture.png", b"Fixture CP1 image")
+        # V1.1.5's CP1 index lists its signed files, the review page included (T-043; was V1.1.4's screenshot pairs).
         cp1_index = write(self.root, review_dir + "cp1.json", {
-            "schema": "v115-cp1-review-1", "issues": [], "expected": 1, "paired": 1,
-            "pairs": [{"before": True, "sample": True}],
-            "files": {pack.delivery.sha(image): {"asset": image.name}},
+            "schema": "v115-cp1-review-1", "issues": [],
+            "files": {pack.delivery.sha(image): {"asset": image.name},
+                      pack.delivery.sha(review_pack): {"asset": review_pack.name}},
         })
         self.approvals = {
             "version": pack.VERSION,

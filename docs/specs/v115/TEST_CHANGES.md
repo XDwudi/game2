@@ -47,7 +47,7 @@
 | T-039 | `V16GuideAndModalPlayModeTests.PLAY_V16_PauseAndStyleLegendRespectTextBoundsAndSession` | 暂停菜单“进度已保存\n种子 16080” | 加第三行“难度 一档”（本局难度名，取自配置）；另加：这三行在各风格里不截断、首选高度不超过框 | 方案 §5.5、V115-D06 |
 | T-040 | `V24ContentTextPlayModeTests.PLAY_V24_TX06_HandUpgradePreservesPriceLevelsAndActualMultiplier` | 一对 Lv.2 → Lv.3“×3.5 → ×4.25”，“每升 1 级，牌型倍率 +0.75” | 由配置算出：×4.5 → ×5.5，“每升 1 级，牌型倍率 +1”；价格与等级断言不变 | §2.3 |
 | T-041 | `Art071ComboEdgesPlayModeTests.PLAY_ART071_COMBO_RealTiersUseAuthoredEdgeRingArcsAndGoldWithoutCoveringInk` | 档 3 的场景：G147 桌面只放一张稳稳乘数 C46 | 全蓝 +5 进了牌型倍率（×33），一张 C46 只有 33 × 3 = 99（档 2）；改放两张 C46：33 × (1 + 2 + 2) = 165（档 3，128–1023）。各档的环、弧、星与不遮挡断言不变 | §2.1、§2.2 |
-| T-043 | `tests/test_v115_delivery.py` `test_approvals_bind_authority_review_both_verdicts_and_files` | CP1 索引是 V1.1.4 的前后对照截图对（`pairs`、`expected`、`paired`，每对 `before`、`sample` 为真） | V1.1.5 的 CP1 审阅包是审阅页、文字表与新卡、新局截图，没有前后对照：索引列出全部签署文件的 SHA-256，审阅页本身必须在内（`tools/v115_release_evidence.approvals` 同步改）。原有断言全部保留（权威、状态、复核者、只读、两个结论、源提交、决定文件、改动图片都会被拒）；新增两条：签署文件列表缺审阅页、为空时拒绝。夹具的图片字节改成与审阅页不同（原来两者相同，会在以散列为键的表里互相覆盖） | §10、CP1_DECISION |
+| T-043 | `tests/test_v115_delivery.py` `test_approvals_bind_authority_review_both_verdicts_and_files` | CP1 索引是 V1.1.4 的前后对照截图对（`pairs`、`expected`、`paired`，每对 `before`、`sample` 为真） | V1.1.5 的 CP1 审阅包是审阅页、文字表与新卡、新局截图，没有前后对照：索引列出全部签署文件的 SHA-256，审阅页本身必须在内（`tools/v115_release_evidence.approvals` 同步改）。原有断言全部保留（权威、状态、复核者、只读、两个结论、源提交、决定文件、改动图片都会被拒）；新增两条：签署文件列表缺审阅页、为空时拒绝。夹具的图片字节改成与审阅页不同（原来两者相同，会在以散列为键的表里互相覆盖）。`tests/test_v115_delivery_packages.py` 发布夹具里的 CP1 索引同样改为签署文件列表（含审阅页）：协调者改 `approvals` 时漏跑了这个模块，冻结后的 Python 全套因此 6 例失败（都报“CP1 packet is incomplete”，见下文运行记录），改后两个模块 40/40 | §10、CP1_DECISION |
 | T-044 | `tests/test_v21_linebreak_words.py` `test_all_legacy_entries_and_all_sample_fields_are_in_the_corpus` | 语料必须含六类配置文字与样本卡字段 | 另外必须含五档难度说明（新局面板用同一词表断行），并断言正好五档。原断言不变 | §5.5、CP1_DECISION 3 |
 | T-045 | 内容数钉值：EditMode `W22iArtImportTests.Content`；PlayMode `GameplayPlayModeTests.PLAY_Bootstrap_RealReferences71IconsFontAndSingleInputSystem`（配置 id 数与 `contentIcons` 长度）、`W22iArtInstallPlayModeTests.PLAY_W22I_01`；Python `test_art_v11_install`（每套清单的 id 数、五套目录里的卡图数）、`test_art_v11_crops`（六套裁切表条数、默认插画数）；`V13CardTemplatePlayModeTests` 一处注释 | 184（p1.1.3、p1.1.4 的内容数） | 187：三张新卡 C159–C161 进配置（`activeContentCount` 187）并在六套风格都有插画与图标（W8B）。只改数量，其余断言（集合等于配置 id、逐字节等于原图、每张都画出）不变 | §4.5、§9.3、V115-A01 |
 | T-042 | `GameplayPlayModeTests.PLAY_IndependentTutorialCompletesRealPurchaseAndPreservesFormalRun` | 练习手：牌型倍率 200（一对 ×2）、得分 50“正好是练习目标” | 一对 0 级 ×2.5：`totalHandMult100` = 配置一对基础值 250，得分 floor(25 × 2.5) = **62**（高于练习目标 50，仍达标；达标、结算、购买与正式存档不变的断言不变）。练习目标本身没有改（不在本任务范围），见 W9C_NOTES | §2.3、§8.3 |
@@ -93,3 +93,16 @@
     - 提示条只在可见时累计显示时间，2.2 秒后移除。长提示在可见时要先做 GPU 读回与截图，全量负载下这两步用了约 4 秒，随后找不到“详情”按钮（`Expected exactly one active Button named ToastDetails07 / But was: 0`）。
     - 同一构建单独运行通过（1/1，`artifacts/cache/v115/toast_1080_alone.log`）；720p 全量也通过。p1.1.4 两轮全量都通过。
     - 判断为计时余量问题，不是 p1.1.5 的改动引起的。现在不改测试；冻结运行再失败时，改为在截图前确认按钮仍在，或让截图期间不计提示条的显示时间，并登记。
+- 冻结提交 `0969f915` 的运行记录（失败的轮次保留，不删）：
+  - EditMode 全量 8,211 / 8,211（`nunit-20261207-172905.xml`）。
+  - PlayMode 1920×1080 第 1 轮：561 通过、1 失败（`nunit-20261207-185249.xml`，日志 `artifacts/cache/v115/freeze_play_1080.log`）。
+    - 失败的是 `PLAY_V114_THEMEGEOM_M01_TrayAndCards("glass")`，超时 180 秒，实际用了 912 秒；其余五个风格各 2.3 秒，上一轮全量里玻璃也是 2.3 秒。
+    - 同一时刻日志里 Unity 授权客户端弹出 “Are you online?: Connect to the internet and confirm your license…”。开局时它已记 “Access token is unavailable; failed to update”。编辑器主线程被这个提示挡住约 15 分钟，提示消失后用例才继续。
+    - 其余 561 例的耗时与上一轮全量相同，提示条用例这一轮通过。
+    - 判断为环境（授权在线确认）问题，不是产品缺陷，不改测试。1080p 全量重跑一轮，以完整通过的那一轮进门禁。
+  - PlayMode 1280×720：562 / 562（`nunit-20261207-195857.xml`），提示条与托盘用例都通过。
+  - PlayMode 1920×1080 第 2 轮：562 / 562（`nunit-20261207-210702.xml`，日志 `freeze_play_1080_r2.log`），没有出现授权提示。进门禁的是这一轮。
+  - 分辨率巡检，六套风格 × 11 档：六份都是 PASS。巡检用的 run-id 是 `freeze-0969f915-v115-<风格>`。
+  - 宿主：规则 4,580、会话 643、表现 2,856 全过。Python 全套 783 例里有 3 个失败、3 个出错，都在 `test_v115_delivery_packages`，原因是上一条 T-043 里漏改的夹具，记录在 `evidence/v115/hosts/freeze-0969f915/`。
+  - 改了夹具以后冻结点移到新的提交（只动了 `tests/` 与文档）。重新写构建身份，在新提交上重跑分辨率巡检与宿主。
+  - EditMode 与两档 PlayMode 的 NUnit 报告绑定的是 `DicePrototype/` 的逐文件散列与程序集，与提交号无关。`DicePrototype/` 没有变，所以这三份报告沿用。
