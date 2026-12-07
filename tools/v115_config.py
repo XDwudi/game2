@@ -29,21 +29,23 @@ SPEC = ROOT / "docs/specs/v115"
 BASE_SHA = "a8808ca509b9b60da8ce9ce4e2b21f1506f5117d9e66afe885dbb367587ccad8"
 RARITY = {"common": 6, "uncommon": 4, "rare": 2}
 
-# RULES_DELTA 8.4: provisional curves from the plan's simulator copy (sim115r4/tiers/T1-T5_f2); W6 replaces them.
-TARGETS_PROVISIONAL = True
+# RULES_DELTA 8.4: the curves calibrated in W6 (docs/specs/v115/W6_CALIBRATION.md): D1, D2, D5 confirmed on 1,500 runs
+# with candidates/v115_r2_*.json, D3 and D4 on their round-4 1,500-run tries; all five are in candidates/v115_r6_all.json,
+# which build() checks against. (The plan's provisional curves were the sim115r4/tiers/T1-T5_f2 files.)
+TARGETS_PROVISIONAL = False
 DIFFICULTY_TARGETS = {
-    "D1": [120, 240, 400, 1000, 2400, 4000, 10000, 22000, 32000, 56000, 80000, 130000, 280000, 380000, 510000,
-           1100000, 1800000, 2200000, 5300000, 9200000, 11000000, 25000000, 42000000, 50000000],
-    "D2": [140, 280, 440, 1200, 2800, 4800, 12000, 23000, 33000, 60000, 86000, 140000, 310000, 430000, 560000,
-           1300000, 2100000, 2500000, 6400000, 11000000, 13000000, 34000000, 63000000, 76000000],
-    "D3": [150, 300, 480, 1300, 3000, 5200, 14000, 24000, 35000, 65000, 94000, 150000, 340000, 480000, 620000,
-           1400000, 2400000, 2900000, 7500000, 14000000, 17000000, 44000000, 100000000, 120000000],
+    "D1": [120, 240, 400, 1000, 2400, 4000, 10000, 22000, 32000, 56000, 80000, 130000, 270000, 360000, 480000,
+           1000000, 1700000, 2100000, 5000000, 8700000, 10000000, 24000000, 40000000, 48000000],
+    "D2": [140, 280, 440, 1200, 2800, 4800, 12000, 23000, 33000, 60000, 86000, 140000, 270000, 370000, 480000,
+           1100000, 1800000, 2100000, 5400000, 9400000, 11000000, 29000000, 54000000, 65000000],
+    "D3": [150, 300, 480, 1300, 3000, 5200, 14000, 24000, 35000, 65000, 94000, 150000, 300000, 420000, 550000,
+           1200000, 2100000, 2600000, 6600000, 12000000, 15000000, 39000000, 90000000, 116000000],
     "D4": [160, 320, 500, 1400, 3300, 5500, 14000, 25000, 36000, 69000, 100000, 160000, 370000, 540000, 690000,
-           1600000, 2900000, 3500000, 9100000, 19000000, 26000000, 68000000, 170000000, 200000000],
+           1600000, 2900000, 3500000, 9800000, 20000000, 28000000, 72000000, 140000000, 155000000],
     "D5": [160, 420, 1100, 2800, 6000, 9400, 20000, 28000, 42000, 83000, 120000, 190000, 470000, 690000, 870000,
-           2000000, 4400000, 5300000, 14000000, 36000000, 65000000, 170000000, 440000000, 530000000],
+           2000000, 4400000, 5300000, 14000000, 33000000, 60000000, 160000000, 350000000, 460000000],
 }
-TIER_FILES = {f"D{i}": ROOT / f"artifacts/cache/v115/sim115r4/tiers/T{i}_f2.targets.txt" for i in range(1, 6)}
+CALIBRATED = ROOT / "tools/balance_sim/candidates/v115_r6_all.json"
 
 # RULES_DELTA 2.2-2.3 (hundredths).
 HANDS = {
@@ -220,10 +222,10 @@ def build():
         if boss["id"] in BOSS_TEXT:
             boss["description"] = boss["shortText"] = BOSS_TEXT[boss["id"]]
     # Difficulty (RULES_DELTA 8.2): the only home of the stage targets.
-    for i in range(1, 6):
-        path = TIER_FILES[f"D{i}"]
-        if path.exists() and [int(x) for x in path.read_text().strip().split(",")] != DIFFICULTY_TARGETS[f"D{i}"]:
-            raise ValueError(f"D{i} differs from {path.name}")
+    if CALIBRATED.exists():
+        ran = {d["id"]: [int(x) for x in d["normalTargets"]] for d in json.loads(CALIBRATED.read_text(encoding="utf-8"))["difficulties"]}
+        if ran != DIFFICULTY_TARGETS:
+            raise ValueError(f"difficulty curves differ from the calibrated candidate {CALIBRATED.name}")
     if set(difficulty_text) != set(DIFFICULTY_TARGETS):
         raise ValueError("CARD_TEXT.md must name D1-D5")
     data["difficulties"] = [dict(id=d, displayName=difficulty_text[d]["displayName"], shortText=difficulty_text[d]["shortText"],

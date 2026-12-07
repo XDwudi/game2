@@ -1,0 +1,153 @@
+{
+ "current": "artifacts/cache/v115/sim115r4/results/full_base.jsonl",
+ "new": "artifacts/cache/v115/w6/combos/full_p115.jsonl",
+ "pairs": 1733,
+ "warnings": [
+  "the two files were made from different spec files (sha256 374689efab47 / 9677e053b1d1); pairs are matched by row identity, and a pair whose builds differ in a way the identity does not show (card growth, dice) is still compared"
+ ],
+ "b09": {
+  "ratio": 0.9,
+  "below": 75,
+  "limit": 90,
+  "belowOther": 14,
+  "limitOther": 20,
+  "categories": [
+   {
+    "category": "red-late",
+    "label": "红组后期",
+    "below": 35,
+    "pairs": 70,
+    "lowest": 0.7864734299516908,
+    "excludedFromSecondCount": true
+   },
+   {
+    "category": "straight-early",
+    "label": "顺子前期",
+    "below": 11,
+    "pairs": 28,
+    "lowest": 0.33776336773053806,
+    "excludedFromSecondCount": true
+   },
+   {
+    "category": "few-pool-early",
+    "label": "少交 / 留池前期",
+    "below": 8,
+    "pairs": 83,
+    "lowest": 0.7749711114223685,
+    "excludedFromSecondCount": false
+   },
+   {
+    "category": "same-fullhouse-early",
+    "label": "同点 / 葫芦前期",
+    "below": 15,
+    "pairs": 49,
+    "lowest": 0.6900123498643937,
+    "excludedFromSecondCount": true
+   },
+   {
+    "category": "other",
+    "label": "其他",
+    "below": 6,
+    "pairs": 1503,
+    "lowest": 0.5933249118553422,
+    "excludedFromSecondCount": false
+   }
+  ],
+  "groups": [
+   {
+    "entry": "pair",
+    "phase": "E",
+    "below": 2,
+    "pairs": 28,
+    "lowest": 0.8316093317944742,
+    "lowestCombo": [
+     "C11",
+     "C27"
+    ]
+   },
+   {
+    "entry": "fullhouse",
+    "phase": "E",
+    "below": 8,
+    "pairs": 28,
+    "lowest": 0.784322895676542,
+    "lowestCombo": [
+     "C82",
+     "C85"
+    ]
+   },
+   {
+    "entry": "same",
+    "phase": "E",
+    "below": 7,
+    "pairs": 21,
+    "lowest": 0.6900123498643937,
+    "lowestCombo": [
+     "C31",
+     "C85"
+    ]
+   },
+   {
+    "entry": "straight",
+    "phase": "E",
+    "below": 11,
+    "pairs": 28,
+    "lowest": 0.33776336773053806,
+    "lowestCombo": [
+     "C142",
+     "C83"
+    ]
+   },
+   {
+    "entry": "scatter",
+    "phase": "E",
+    "below": 3,
+    "pairs": 28,
+    "lowest": 0.5933249118553422,
+    "lowestCombo": [
+     "C06",
+     "C80"
+    ]
+   },
+   {
+    "entry": "few",
+    "phase": "E",
+    "below": 8,
+    "pairs": 55,
+    "lowest": 0.7749711114223685,
+    "lowestCombo": [
+     "C149",
+     "C72"
+    ]
+   },
+   {
+    "entry": "red",
+    "phase": "E",
+    "below": 1,
+    "pairs": 28,
+    "lowest": 0.8824888195202717,
+    "lowestCombo": [
+     "C45",
+     "C69"
+    ]
+   },
+   {
+    "entry": "red",
+    "phase": "L",
+    "below": 35,
+    "pairs": 70,
+    "lowest": 0.7864734299516908,
+    "lowestCombo": [
+     "C146",
+     "C24",
+     "C25",
+     "C45"
+    ]
+   }
+  ]
+ },
+ "b11": {
+  "ratio": 0.9923771880293619,
+  "limit": 0.95
+ }
+}

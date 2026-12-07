@@ -1,0 +1,59 @@
+﻿# W6 final runs (checks by artifacts/cache/v115/w6/w6_checks.py; seeds 5000-6499)
+artifacts/cache/v115/w6/r2/run_r2_D1_5000x300.json + artifacts/cache/v115/w6/c1500/run_c1500_D1_5300x1200.json
+  tier D1  runs 1500  win 48.2% (band 46-54: ok)  errors 0  self-check {"predicted": 47476, "mispredicted": 0}
+  B02 boss share of failures 43% (336/777; limit 50)  B03 failed by stage 8 4.9% (limit 10, D1-D4)  B04 lowest stage pass 91% at stage 24 (floor 75)
+  failures by block 1-4..21-24: [17, 56, 128, 130, 228, 218]
+  pass % by stage: 1:100 2:99 3:100 4:100 5:99 6:99 7:100 8:98 9:98 10:99 11:99 12:96 13:98 14:98 15:97 16:97 17:97 18:94 19:94 20:94 21:94 22:95 23:95 24:91
+5000-5299: 47.7 / 5300-5599: 46.3 / 5600-5899: 47.7 / 5900-6199: 48.3 / 6200-6499: 51.0
+artifacts/cache/v115/w6/r2/run_r2_D2_5000x300.json + artifacts/cache/v115/w6/c1500/run_c1500_D2_5300x1200.json
+  tier D2  runs 1500  win 42.1% (band 36-44: ok)  errors 0  self-check {"predicted": 47631, "mispredicted": 0}
+  B02 boss share of failures 42% (365/869; limit 50)  B03 failed by stage 8 5.3% (limit 10, D1-D4)  B04 lowest stage pass 90% at stage 24 (floor 75)
+  failures by block 1-4..21-24: [23, 56, 149, 143, 235, 263]
+  pass % by stage: 1:100 2:99 3:100 4:100 5:99 6:99 7:100 8:98 9:97 10:98 11:98 12:95 13:98 14:98 15:95 16:97 17:95 18:95 19:95 20:93 21:93 22:93 23:90 24:90
+5000-5299: 38.7 / 5300-5599: 42.7 / 5600-5899: 40.7 / 5900-6199: 46.7 / 6200-6499: 41.7
+artifacts/cache/v115/w6/r4/run_r4_D3_5000x1500.json
+  tier D3  runs 1500  win 30.5% (band 26-34: ok)  errors 0  self-check {"predicted": 46965, "mispredicted": 0}
+  B02 boss share of failures 42% (433/1042; limit 50)  B03 failed by stage 8 7.4% (limit 10, D1-D4)  B04 lowest stage pass 81% at stage 24 (floor 75)
+  failures by block 1-4..21-24: [23, 88, 172, 164, 245, 350]
+  pass % by stage: 1:100 2:99 3:99 4:100 5:99 6:99 7:99 8:97 9:97 10:98 11:98 12:95 13:97 14:96 15:96 16:97 17:94 18:94 19:94 20:94 21:90 22:91 23:85 24:81
+5000-5299: 26.0 / 5300-5599: 32.7 / 5600-5899: 27.3 / 5900-6199: 28.7 / 6200-6499: 38.0
+artifacts/cache/v115/w6/r4/run_r4_D4_5000x1500.json
+  tier D4  runs 1500  win 20.5% (band 16-24: ok)  errors 0  self-check {"predicted": 46532, "mispredicted": 0}
+  B02 boss share of failures 44% (520/1193; limit 50)  B03 failed by stage 8 7.1% (limit 10, D1-D4)  B04 lowest stage pass 78% at stage 24 (floor 75)
+  failures by block 1-4..21-24: [32, 74, 191, 220, 350, 326]
+  pass % by stage: 1:100 2:99 3:99 4:100 5:99 6:99 7:99 8:97 9:95 10:99 11:98 12:94 13:96 14:96 15:94 16:95 17:91 18:91 19:90 20:87 21:82 22:91 23:84 24:78
+5000-5299: 20.3 / 5300-5599: 20.7 / 5600-5899: 20.0 / 5900-6199: 21.7 / 6200-6499: 19.7
+artifacts/cache/v115/w6/r2/run_r2_D5_5000x300.json + artifacts/cache/v115/w6/c1500/run_c1500_D5_5300x1200.json
+  tier D5  runs 1500  win 4.4% (band 3-8: ok)  errors 0  self-check {"predicted": 39876, "mispredicted": 0}
+  B02 boss share of failures 42% (599/1434; limit 50)  B03 failed by stage 8 21.3% (limit 10, D1-D4)  B04 lowest stage pass 64% at stage 24 (floor 60)
+  failures by block 1-4..21-24: [127, 193, 286, 284, 341, 203]
+  pass % by stage: 1:100 2:98 3:95 4:98 5:97 6:94 7:97 8:97 9:93 10:96 11:95 12:89 13:91 14:91 15:91 16:91 17:82 18:86 19:85 20:73 21:68 22:78 23:73 24:64
+5000-5299: 5.7 / 5300-5599: 3.0 / 5600-5899: 3.3 / 5900-6199: 5.0 / 6200-6499: 5.0
+# D3 statistics (w6_d3stats.py on r4 D3 1,500 runs)
+B05 main line of 458 winning runs (of 1500):
+   same-pip    247   53.9%
+   full_house   95   20.7%
+   scatter      50   10.9%
+   pairs        30    6.6%
+   colour       20    4.4%
+   straight     15    3.3%
+   none          1    0.2%
+   same-pip 53.9% (limit 65); all others 46.1% (floor 35); two_trips on top in 0 wins
+   of 葫芦类/对子类/散点/颜色 at >= 5%: ['full_house', 'pairs', 'scatter'] (need at least two)
+B06 hand-level upgrades 12864: colour 2597 = 20.2% (limit 20); top: five_kind 3684, full_house 2012, all_red 1917, quads 1287, scatter 832, two_pair 819, all_blue 680, straight 659
+B07 cards held at the end by more than 40% of the winning runs:
+   C125 抛光匠 42.8%
+   C58 老当益壮 42.6%
+B10 unused cards on seeds 5000-5299 (300 runs, 78 wins): 12 (limit 20)
+   C112 滥竽充数: bought 1.3% of 229 showings, held by 0.0% of wins
+   C05 再来三次: bought 1.7% of 242 showings, held by 0.0% of wins
+   C103 精兵简政: bought 1.9% of 157 showings, held by 0.0% of wins
+   C83 顺水推舟: bought 2.0% of 196 showings, held by 0.0% of wins
+   C26 红色主义: bought 2.2% of 231 showings, held by 0.0% of wins
+   C136 雇佣兵: bought 2.2% of 179 showings, held by 0.0% of wins
+   C88 杂牌军: bought 3.2% of 247 showings, held by 0.0% of wins
+   C07 骰子复制: bought 3.4% of 236 showings, held by 0.0% of wins
+   C155 状元插金花: bought 3.8% of 184 showings, held by 0.0% of wins
+   C85 三足鼎立: bought 4.3% of 350 showings, held by 0.0% of wins
+   C68 谢幕: bought 4.4% of 252 showings, held by 0.0% of wins
+   C102 背水一战: bought 4.4% of 158 showings, held by 0.0% of wins
