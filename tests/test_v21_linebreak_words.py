@@ -22,6 +22,9 @@ class LineBreakWordsTests(unittest.TestCase):
         config = json.loads(words.CONFIG.read_bytes())
         catalog = json.loads(words.SAMPLE.read_bytes())
         legacy = [row["shortText"] for key in words.CATEGORIES for row in config[key]]
+        # p1.1.5: the five difficulty descriptions are wrapped with the lexicon too.
+        self.assertEqual(len(config["difficulties"]), 5)
+        legacy += [row["shortText"] for row in config["difficulties"]]
         samples = []
         for row in catalog["cards"]:
             samples.extend([row["faceValue"], row["faceText"], row["effect"], *row["tips"], *row["more"]])

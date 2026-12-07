@@ -112,9 +112,10 @@ class Version115DeliveryTests(unittest.TestCase):
             gate = {"sourceCommit": "a" * 40}
             index = root / "evidence-index.json"
             picture = root / "fixture.png"
-            picture.write_bytes(b"fixture")
-            index.write_text(json.dumps(dict(schema="v115-cp1-review-1", issues=[], expected=1, paired=1,
-                pairs=[dict(before=True,sample=True)], files={evidence.digest(picture): {"asset": picture.name}})), "utf-8")
+            picture.write_bytes(b"picture")
+            # V1.1.5's packet lists its signed files, the review page included (T-043; was V1.1.4's before/after pairs).
+            index.write_text(json.dumps(dict(schema="v115-cp1-review-1", issues=[],
+                files={evidence.digest(picture): {"asset": picture.name}, evidence.digest(html): {"asset": html.name}})), "utf-8")
             cp = dict(status="approved", authority="user", at="2026-12-01", decision=evidence.ref(root, decision),
                       reviewPack=evidence.ref(root, html), evidenceIndex=evidence.ref(root, index))
             final = dict(reviewer="Independent", implementers=["Author"], independent=True, readOnly=True,
@@ -141,6 +142,14 @@ class Version115DeliveryTests(unittest.TestCase):
             picture.write_bytes(b"missing original")
             with self.assertRaisesRegex(ValueError, "CP1 image"):
                 verify()
+            picture.write_bytes(b"picture")
+            self.assertEqual(verify(), evidence.ref(root, path))
+            for files in ({evidence.digest(picture): {"asset": picture.name}}, {}):
+                with self.subTest(files=files):
+                    index.write_text(json.dumps(dict(schema="v115-cp1-review-1", issues=[], files=files)), "utf-8")
+                    cp["evidenceIndex"] = evidence.ref(root, index)
+                    with self.assertRaisesRegex(ValueError, "CP1 packet is incomplete"):
+                        verify()
 
     def test_signed_resolution_findings_require_all_frozen_reports(self):
         from tools.v114_resolution import THEMES

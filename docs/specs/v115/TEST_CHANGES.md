@@ -47,6 +47,8 @@
 | T-039 | `V16GuideAndModalPlayModeTests.PLAY_V16_PauseAndStyleLegendRespectTextBoundsAndSession` | 暂停菜单“进度已保存\n种子 16080” | 加第三行“难度 一档”（本局难度名，取自配置）；另加：这三行在各风格里不截断、首选高度不超过框 | 方案 §5.5、V115-D06 |
 | T-040 | `V24ContentTextPlayModeTests.PLAY_V24_TX06_HandUpgradePreservesPriceLevelsAndActualMultiplier` | 一对 Lv.2 → Lv.3“×3.5 → ×4.25”，“每升 1 级，牌型倍率 +0.75” | 由配置算出：×4.5 → ×5.5，“每升 1 级，牌型倍率 +1”；价格与等级断言不变 | §2.3 |
 | T-041 | `Art071ComboEdgesPlayModeTests.PLAY_ART071_COMBO_RealTiersUseAuthoredEdgeRingArcsAndGoldWithoutCoveringInk` | 档 3 的场景：G147 桌面只放一张稳稳乘数 C46 | 全蓝 +5 进了牌型倍率（×33），一张 C46 只有 33 × 3 = 99（档 2）；改放两张 C46：33 × (1 + 2 + 2) = 165（档 3，128–1023）。各档的环、弧、星与不遮挡断言不变 | §2.1、§2.2 |
+| T-043 | `tests/test_v115_delivery.py` `test_approvals_bind_authority_review_both_verdicts_and_files` | CP1 索引是 V1.1.4 的前后对照截图对（`pairs`、`expected`、`paired`，每对 `before`、`sample` 为真） | V1.1.5 的 CP1 审阅包是审阅页、文字表与新卡、新局截图，没有前后对照：索引列出全部签署文件的 SHA-256，审阅页本身必须在内（`tools/v115_release_evidence.approvals` 同步改）。原有断言全部保留（权威、状态、复核者、只读、两个结论、源提交、决定文件、改动图片都会被拒）；新增两条：签署文件列表缺审阅页、为空时拒绝。夹具的图片字节改成与审阅页不同（原来两者相同，会在以散列为键的表里互相覆盖） | §10、CP1_DECISION |
+| T-044 | `tests/test_v21_linebreak_words.py` `test_all_legacy_entries_and_all_sample_fields_are_in_the_corpus` | 语料必须含六类配置文字与样本卡字段 | 另外必须含五档难度说明（新局面板用同一词表断行），并断言正好五档。原断言不变 | §5.5、CP1_DECISION 3 |
 | T-042 | `GameplayPlayModeTests.PLAY_IndependentTutorialCompletesRealPurchaseAndPreservesFormalRun` | 练习手：牌型倍率 200（一对 ×2）、得分 50“正好是练习目标” | 一对 0 级 ×2.5：`totalHandMult100` = 配置一对基础值 250，得分 floor(25 × 2.5) = **62**（高于练习目标 50，仍达标；达标、结算、购买与正式存档不变的断言不变）。练习目标本身没有改（不在本任务范围），见 W9C_NOTES | §2.3、§8.3 |
 
 ## 新增的测试
@@ -56,6 +58,7 @@
 | `tests/test_v115_config.py`（7 项） | 仓库里的配置与卡面目录等于生成器输出；`TEXT_CHANGES.md` 是最新的；153 张卡的卡面与目录一致、54 行签署表逐字落到配置、表外的卡文字与 p1.1.4 相同；文字检查拒绝超长或缺项的行；相对 p1.1.4 的非文字差异正好是生成器声明的卡、牌型、颜色、商店唯一卡、内容数、关卡目标搬家与难度；五档曲线等于声明值；难度检查对缺档、倒序、缺关、奇数、0、步长 1.03 / 2.83、首领关不是 20 的倍数、两档对调各报对应的错 | V115-R01、V115-D07、V115-T01 |
 | `Tests/PlayMode/V115DifficultyPlayModeTests.cs` 加 `PLAY_V115_D06_…`（A 部分） | 关卡预览“目标分数 · 二档”、暂停菜单“难度 二档”、整局结果（调试局）带档名且不解锁、主菜单记录行“最高通关 一档”，每处断言字形画出、没被截断、在窗口内。B 部分 `PLAY_V115_D06_AFormalFirstTierWinOpensTheSecondTierAndSaysSo`：模拟器在定稿曲线下种子 5000 一档的完整通关轨迹（`evidence/v115/balance/trace_p115_D1_5000.json`）经游戏自己的命令通道逐步送入，决胜一手由按钮提交；结果页写“· 一档 · 已解锁 二档”，记录变为通关一档、二档可选、三档仍锁 | V115-D06、V115-D02 |
 | `Tests/PlayMode/V115ScorePlayModeTests.cs`（2 项） | U01：牌型表只有一行散点且可升级（Lv.0 / 12、×1、说明里没有“不能升级”），颜色页写“牌型倍率 +N（下一级 …）”，商店指定升级里散点是一格、颜色格写“牌型倍率”。U02：五颗红骰 1–5 配首当其冲、步步高升、回音壁，计分明细的牌型一步写“（含 全红 +1.5）”、回音壁与步步高升各一行、加成行下没有颜色，明细重建的总分等于得分 | V115-U01、V115-U02 |
+| `tests/test_art_v11_install.py` `test_batch_accepts_a_signed_draft_only_as_listed` | CP1 签署的默认风格插画是卡进配置前做的样张，记录里的路径指向生成时的概念目录、没有内容 id：批量安装只对 `SIGNED_DRAFTS` 里的三张、在签署的 r03 接受它，且复制来的 job.json 必须是记录里 `jobSha256` 那份；不在表里、版本不同、job 被改、记录带内容 id、记录指向别的目录各自被拒，拒绝时什么都不写 | V115-A01 |
 | `Tests/EditMode/Rules/V115ConfigTests.cs`（3 项，规则宿主 4,577 → 4,580） | C# 配置校验的同一组反例（另加非规范写法 “0120”、说明超过 28 字、名称为空、多一关）；每一档每一关的高压目标 = 1.5 倍；空难度读一档、未知难度报错；步长下限 1.10 是闭区间（恰好 ×1.10 通过、少 20 被拒） | V115-D01、V115-D07 |
 
 ## 实现修正（测试发现的缺陷）
@@ -72,7 +75,11 @@
 - Unity EditMode 全套（2026-12-06 诊断运行，未冻结）：8,207 通过、4 失败。`ItemAndSaveTests.TwentyFourStageFlow…` 见上一条；`V21WrapTests.FW11…` 已按 T-024 改；`PlayerVerificationBindingTests.VERIFY_RecoveryRoleReportBindsActualConfigWithoutReplayInitialization` 两例报“载入的配置散列与构建身份不同”：`Resources/BuildIdentity.json` 仍是 p1.1.4 的身份，冻结时 `tools/v115_delivery.py identity` 会按 p1.1.5 配置重写，不改测试。
 - Python 全套（2026-12-06，按模块并行跑、git 在 PATH 上）：除下面两组外全部通过，这两组都不是改断言能解决的，是要补的产物：
   - `tests/test_art_v11_install.py`（11 项）：另外五套风格还没有 C159–C161 的插画与图标（“ids missing ['C159', 'C160', 'C161']”）。CP1 签署后推广美术时补齐，不改测试。
-  - `tests/test_v21_title_chars.py`（2 项）与 `tests/test_v21_linebreak_words.py`（1 项，“四对子”已不在任何文字里）：标题字表与断行词表要按定稿文字重新生成（`docs/specs/v114/UPDATE_PLAN.md` §13.2），CP1 定名后做，同时重烘 Unity 字体。
+  - ~~`tests/test_v21_title_chars.py`（2 项）与 `tests/test_v21_linebreak_words.py`（1 项，“四对子”已不在任何文字里）~~：CP1 后已重新生成。
+    - 标题字表 685 字、粗体字表 1,095 字，重烘粗体与四套标题图集。
+    - 断行词表删去失效的四对子、当作、相等，加 18 个词：卡面里被断开的“成对”“明星”“别的”，与难度说明的用词。
+    - 难度说明也进了词表的语料（T-044）。
+    - 测试断言没有改动。
 - Unity PlayMode 全量（2026-12-07，W9C 与 F-002 之后，未冻结；协调者窗口运行）：
   - 1920×1080：552 通过、10 失败（`artifacts/cache/v115/play_full_1080_r2.log`，NUnit `evidence/v115/unity/nunit-20261207-133109.xml`）。
   - 1280×720：553 通过、9 失败（`artifacts/cache/v115/play_full_720_r2.log`）。

@@ -1,0 +1,42 @@
+{
+  "schema": "v115-cp1-review-1",
+  "signedAt": "2026-12-07",
+  "signedSource": "0b6f9da1c128951683de0153e0560e3827ccb9cc",
+  "decision": "CP1_DECISION.md",
+  "issues": [],
+  "files": {
+    "03ec25c0b83eed9019438f70f048fa37057157a5c7b439719ec3ad14b0e2fb3c": {
+      "asset": "CP1_REVIEW.md"
+    },
+    "500a2fdee0bf359af76f80731ef809bad4b002fab0f7e49ffa61ce681b3d1049": {
+      "asset": "CARD_TEXT.md"
+    },
+    "876b457784446ba45080f044cb685bd93c80656179a7cdf55782c9a5dc83c13b": {
+      "asset": "TEXT_CHANGES.md"
+    },
+    "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02": {
+      "asset": "cp1/C159-r03.png"
+    },
+    "796e955667f6064676f197fdbb9a96c6a7fcd5643c86394d79c9fda4df140fb7": {
+      "asset": "cp1/C160-r03.png"
+    },
+    "70f16fcdada2d9460e37ffb634c69cc6e83a742881da1e354bfee087b506b243": {
+      "asset": "cp1/C161-r03.png"
+    },
+    "7e2793ef81bf9b9268be972a6673542f690a39a59914f33691a2e39d3cda41c0": {
+      "asset": "cp1/newcards-contact.png"
+    },
+    "0540b16c3415bff81bcf5aebcc4e1c77ea4cfed58096d4e36813e2f13cb250b0": {
+      "asset": "cp1/newrun-1920x1080.png"
+    },
+    "7dc98391fbcec3a80c93d442edbd109baa5b16718bea87b997f79962f76881d1": {
+      "asset": "cp1/newrun-1280x720.png"
+    },
+    "4b009bdfdd1fb89b946fcb57e872a37e27da79fc9f94265ff8682c7494e592a7": {
+      "asset": "W4_OPEN_READINGS.md"
+    },
+    "09c03afc205014a3d981350cfad14bd224c0e16797204ad98dd1c4cf53ab528b": {
+      "asset": "W6_CALIBRATION.md"
+    }
+  }
+}

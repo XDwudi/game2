@@ -86,7 +86,10 @@ namespace DiceCraft
             string state = selected ? "✓ 已选择" : DifficultyState115(d);
             var status = NoWrap11(UiKit.Text(card, "DifficultyState", state, w - inset - 150, 4, 150, titleH, small, ink, TextAlignmentOptions.MidlineRight));
             status.enableAutoSizing = true; status.fontSizeMin = UiKit.ReadableSize114(14, LabelEm115); status.fontSizeMax = small;
-            UiKit.Text(card, "DifficultyText", d.shortText, inset, titleH + 6, w - 2 * inset, 70, small, ink, TextAlignmentOptions.TopLeft);
+            var description = UiKit.Text(card, "DifficultyText", d.shortText, inset, titleH + 6, w - 2 * inset, 70, small, ink, TextAlignmentOptions.TopLeft);
+            // CP1 (2026-12-07): the signed descriptions break between whole words (Data/LineBreakWords), the way the
+            // card texts do, instead of wherever TMP runs out of room ("构/筑", "新/卡" in the CP1 screenshots).
+            description.text = WrapParagraph21(description, d.shortText, w - 2 * inset);
             string finalTarget = d.normalTargets[d.normalTargets.Length - 1];
             NoWrap11(UiKit.Text(card, "DifficultyFinal", "终关目标 " + CompactScore(finalTarget), inset, h - 42, w - 2 * inset, 34, targetSize, ink, TextAlignmentOptions.MidlineLeft));
             if (!unlocked) foreach (var graphic in card.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;

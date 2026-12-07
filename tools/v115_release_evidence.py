@@ -248,12 +248,14 @@ def approvals(root, path, gate, review):
     pack = check_ref(root, cp["reviewPack"])
     index = check_ref(root, cp["evidenceIndex"])
     inventory = load(index)
-    pairs = inventory["pairs"]
+    # V1.1.5's CP1 packet (docs/specs/v115/CP1_REVIEW.md) is the review page, the text tables and the new-card and
+    # new-run images, not V1.1.4's before/after screenshot pairs: the index lists every signed file by SHA-256, the
+    # review page included, relative to the page's folder.
+    files = inventory.get("files")
     if (not pack.stat().st_size or pack.parent != index.parent
             or inventory.get("schema") != "v115-cp1-review-1"
-            or not pairs or len(pairs) != inventory.get("expected") or len(pairs) != inventory.get("paired")
-            or any(p.get("before") is not True or p.get("sample") is not True for p in pairs)
-            or not inventory.get("files")):
+            or not isinstance(files, dict) or not files
+            or pack.name not in {item.get("asset") for item in files.values() if isinstance(item, dict)}):
         raise ValueError("The CP1 packet is incomplete")
     verify_cp1_followup(root, inventory, data.get("cp1Followup"), gate)
     for sha, item in inventory["files"].items():

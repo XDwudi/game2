@@ -20,6 +20,8 @@ CATEGORIES = ("controllers", "consumables", "services", "diceUpgrades", "bossMod
 def corpus(config_path=CONFIG, sample_path=SAMPLE, matrix_path=MATRIX):
     config = json.loads(config_path.read_text(encoding="utf-8"))
     texts = [row["shortText"] for category in CATEGORIES for row in config[category]]
+    # p1.1.5: the new-run dialog wraps each difficulty description with the same lexicon (GameApp.Difficulty115).
+    texts.extend(row["shortText"] for row in config.get("difficulties", []))
     # The EditMode matrix uses the same strings for the selected face, prompts, notes and prices.
     matrix = matrix_path.read_text(encoding="utf-8")
     samples = matrix.split("string[] FaceLines = {", 1)[1].split("};", 1)[0]
