@@ -267,13 +267,13 @@ namespace DiceCraft.Tests
             if(frame.page=="10-shop")
             {
                 // These descriptions were visible in the signed common shop at 720p before reflow.
-                // p1.1.5 (TEST_CHANGES T-036): the list was five of that shop's six goods (full_house, all_red, I08, O04, O08);
-                // the three new cards changed its upgrade draws (all_red is gone). Every good of the shop's own goods area is
-                // checked now: its two upgrades, two items and two services.
-                var goods=app.Session.State.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&(o.category=="hand_upgrade"||o.category=="color_upgrade"||o.category=="consumable"||o.category=="service")).ToArray();
-                int six=app.Config.shop.upgradeOffers+app.Config.shop.initialConsumableOffers+app.Config.shop.serviceOffers;
-                if(goods.Length!=six)frame.issues.Add("RES02 the common shop has "+goods.Length+" goods, expected "+six);
-                foreach(var offer in goods)
+                // p1.1.5 (TEST_CHANGES T-036): the list was the shop's two upgrades (full_house, all_red), I08, O04 and O08; its
+                // other item, I07, has a two-line description that its 720p row does not show whole, by design. The three new
+                // cards changed the upgrade draws (all_red is gone, straight came in), so the two upgrades are taken from the
+                // shop itself (as many as shop.upgradeOffers); I08, O04 and O08 are still this shop's.
+                var upgrades=app.Session.State.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&(o.category=="hand_upgrade"||o.category=="color_upgrade")).ToArray();
+                if(upgrades.Length!=app.Config.shop.upgradeOffers)frame.issues.Add("RES02 the common shop has "+upgrades.Length+" upgrades, expected "+app.Config.shop.upgradeOffers);
+                foreach(var offer in upgrades.Concat(new[]{"I08","O04","O08"}.Select(id=>app.Session.State.shop.offers.Single(o=>o.contentId==id))))
                 {
                     string id=offer.contentId;
                     string path="HUD/Screen/ShopProducts/Product_"+offer.offerId+"/ShortText11";

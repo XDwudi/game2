@@ -41,7 +41,7 @@
 | T-033 | `V114ShopPlayModeTests.PLAY_V114_PICK_BackgroundShelfWordsStayWholeThroughBothPickers`（六个风格） | 种子 5000 第一家店的前两张卡 C21、C29 | C21、**C27**：W4 独立参考 `tools/v115_golden.py` 的 `shelf(cfg, 5000, 1)` 按 153 张卡给出 C21, C27, C101, C34（同一程序去掉三张新卡给出 p1.1.4 的 C21, C29, C40, C114）；其余断言不变 | §5（卡池 153 张，商店抽法照旧） |
 | T-034 | `V114ShopPlayModeTests.PLAY_V114_PICK_SwissPickerPaperKeepsCompleteBackgroundWords` | 第一行商品（OFFER_00007）的名字是“三条带一对” | 三张新卡改变了这家店的升级抽取：OFFER_00007 变成“顺子”，“三条带一对”在 OFFER_00008。测试先把这两行的内容（与价格）对调，让选择器仍在原位置遇到同一个五字名，断言“三条带一对”与全部遮挡检查不变 | §5 |
 | T-035 | `V114CardContextPlayModeTests` 的 `GeneratedCardContext114`（`PLAY_V114_CARD04_…`、`PLAY_V114_CARD05_…`） | 商店流状态 12（刷新）、16（L1 战利品）各出一张无附魔的控制欲 C47 | 用真实生成器，从流状态 1 往上找第一个出无附魔 C47 的状态（上限 4096，找不到即失败）；C47 无附魔、未售、刷新有价 / 战利品免费的断言不变。不再依赖卡池大小 | §5 |
-| T-036 | `V114GlyphAttributionPlayModeTests.CheckCommercialInk114`（`PLAY_V114_RES01_…_WindowInspection` 的 10-shop 页） | 按内容编号检查五件商品的说明完整：full_house、all_red、I08、O04、O08（`Single` 找不到 all_red 即抛错） | 这家店自己商品区的全部商品（升级 2 + 道具 2 + 服务 2，件数由配置算出，不符记为问题）逐件检查说明完整；比原来多一件 | §5 |
+| T-036 | `V114GlyphAttributionPlayModeTests.CheckCommercialInk114`（`PLAY_V114_RES01_…_WindowInspection` 的 10-shop 页） | 按内容编号检查五件商品的说明完整：两件升级 full_house、all_red 与 I08、O04、O08（`Single` 找不到 all_red 即抛错） | 三张新卡改变了升级的抽取（all_red 没了，来了 straight）：两件升级改为取这家店自己的升级（件数 = `shop.upgradeOffers`，不符记为问题），I08、O04、O08 不变。另一件道具 I07 的两行说明在 720p 的行里按设计放不全，原表就不含它，仍不含（试过检查全部六件，720p 下 I07 不完整） | §5 |
 | T-037 | `V15LootCoveragePlayModeTests.MeasureLootView24`（`PLAY_V15_SE01_SE07_LootForegroundLayoutAndInk`，六个风格） | 卡牌的 `State` 角标等于整条 `faceValue` | 三张新卡改变了战利品的抽取，现在含控制欲 C47，它的“加成 +0.6 得分 ×1.05”按设计分成两个角标（`State`、`State1`，`GameApp.BadgeLines114`）。改为：所有在场角标按顺序连起来等于整条 `faceValue` | §5 |
 | T-038 | `V15SettlementPlayModeTests.NormalReceiptPath15`（`PLAY_V15_SE14_NormalMenu…`、`PLAY_V15_SE15_OrdinaryReceipt…`） | 读 `tests/fixtures/v114/trace_p114_5000.json`，配置版本须等于当前 | 读 W6 的 p1.1.5 一档种子 5000 轨迹 `evidence/v115/balance/trace_p115_D1_5000.json`（D06 B 部分同一文件），配置版本断言不变，另断言轨迹难度等于本局难度；前三关只有本路径会发的命令（Buy、ChooseChallenge、手牌命令） | §9 |
 | T-039 | `V16GuideAndModalPlayModeTests.PLAY_V16_PauseAndStyleLegendRespectTextBoundsAndSession` | 暂停菜单“进度已保存\n种子 16080” | 加第三行“难度 一档”（本局难度名，取自配置）；另加：这三行在各风格里不截断、首选高度不超过框 | 方案 §5.5、V115-D06 |
@@ -63,6 +63,7 @@
 | 编号 | 发现于 | 缺陷 | 修正 |
 | --- | --- | --- | --- |
 | F-001 | `V05SessionTests.V05_C29ShortensTheStraightThatTheNotPlayableQuoteReads` | 商店“现在打不出”的报价直接读简单顺子的参数（现在是下限 2），而不是叠加后的所需长度 | `GameSession.Shop` 改用 `HandEvaluator.RequiredStraightLength`；测试原断言 (4, 4) 不变 |
+| F-002 | W9C 的 1280×720 过滤运行：`PLAY_V114_RES01_…_WindowInspection`（01-new-run 页）、`PLAY_V24_SC16_SE04_*`（六个风格） | 新局面板难度卡的小字（状态 17、说明 17、终关目标 18 单位）在 1280×720 只有 11.3 / 12 px 的字身、11 / 12 px 的笔画高度，低于 SC-05 与 RES02 的 13 px | `GameApp.Difficulty115.cs`：这三处改用 `UiKit.ReadableSize114(原尺寸, 14)`——1920×1080 下尺寸不变，窗口缩小时字身不小于 14 px（1280×720 为 21 单位；最长的状态“通关四档后解锁”与终关目标“460,000,000”仍在框内，D05 用例检查）。测试断言不变 |
 
 ## 待办（依赖其他工作包）
 

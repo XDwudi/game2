@@ -16,6 +16,8 @@ namespace DiceCraft
         public const string DifficultyPref115 = "DiceCraft.NewRunDifficulty115";
         private string newRunDifficulty115;
         private const float DifficultyCardW115 = 240, DifficultyCardH115 = 172, DifficultyGap115 = 14;
+        /// <summary>The smallest physical em (pixels) of a card's small labels, above the 13 px floor of SC-05 and RES02.</summary>
+        private const float LabelEm115 = 14;
 
         /// <summary>Whether a tier can be chosen now (tier 1 always; tier n once tier n - 1 is cleared).</summary>
         public bool DifficultyUnlocked115(string difficultyId) => FormalRecords111.IsDifficultyUnlocked(FormalRecordStore.DifficultyTier(difficultyId));
@@ -77,12 +79,16 @@ namespace DiceCraft
             Color ink = unlocked ? LabelOn11(face) : CueOn11(face, Color.Lerp(LabelOn11(face), fill, .35f));
             var title = NoWrap11(UiKit.Text(card, "DifficultyName", d.displayName, inset, 4, 110, titleH, 24, ink, TextAlignmentOptions.MidlineLeft));
             title.fontStyle = FontStyles.Bold;
+            // W9C: in small windows the 17 / 18-unit labels drew an 11.3 / 12 px em (1280x720), below the 13 px floor of
+            // SC-05 and RES02. They keep their sizes at 1920x1080 and grow to a 14 px em where the canvas shrinks (21 units
+            // at 1280x720, where the longest state and the 4.6-hundred-million final target still fit their boxes).
+            float small = UiKit.ReadableSize114(17, LabelEm115), targetSize = UiKit.ReadableSize114(18, LabelEm115);
             string state = selected ? "✓ 已选择" : DifficultyState115(d);
-            var status = NoWrap11(UiKit.Text(card, "DifficultyState", state, w - inset - 150, 4, 150, titleH, 17, ink, TextAlignmentOptions.MidlineRight));
-            status.enableAutoSizing = true; status.fontSizeMin = 14; status.fontSizeMax = 17;
-            UiKit.Text(card, "DifficultyText", d.shortText, inset, titleH + 6, w - 2 * inset, 70, 17, ink, TextAlignmentOptions.TopLeft);
+            var status = NoWrap11(UiKit.Text(card, "DifficultyState", state, w - inset - 150, 4, 150, titleH, small, ink, TextAlignmentOptions.MidlineRight));
+            status.enableAutoSizing = true; status.fontSizeMin = UiKit.ReadableSize114(14, LabelEm115); status.fontSizeMax = small;
+            UiKit.Text(card, "DifficultyText", d.shortText, inset, titleH + 6, w - 2 * inset, 70, small, ink, TextAlignmentOptions.TopLeft);
             string finalTarget = d.normalTargets[d.normalTargets.Length - 1];
-            NoWrap11(UiKit.Text(card, "DifficultyFinal", "终关目标 " + CompactScore(finalTarget), inset, h - 42, w - 2 * inset, 34, 18, ink, TextAlignmentOptions.MidlineLeft));
+            NoWrap11(UiKit.Text(card, "DifficultyFinal", "终关目标 " + CompactScore(finalTarget), inset, h - 42, w - 2 * inset, 34, targetSize, ink, TextAlignmentOptions.MidlineLeft));
             if (!unlocked) foreach (var graphic in card.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
         }
 
