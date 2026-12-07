@@ -367,7 +367,13 @@ namespace DiceCraft.Tests
                         var definition = app.Config.Controller(offer.contentId);
                         authored = definition.faceText;
                         CheckContent24(card, "ShortText11", authored);
-                        CheckContent24(card, "State", definition.faceValue);
+                        // p1.1.5 (TEST_CHANGES T-037): a face value with a score part ("加成 +0.6 得分 ×1.05", C47) prints as a
+                        // second badge, State1 (GameApp.BadgeLines114). The three new cards changed this loot's draw, which now
+                        // holds C47; the badges in order must print the whole face value (before: the one State badge).
+                        string badges = RenderedContent24(card, "State");
+                        for (int extra = 1; card.Find("State" + extra) != null && card.Find("State" + extra).gameObject.activeInHierarchy; extra++)
+                            badges += RenderedContent24(card, "State" + extra);
+                        Assert.That(badges, Is.EqualTo(PrintedContent24(definition.faceValue)), card.name + "/State");
                         break;
                     case "consumable":authored=app.Config.Consumable(offer.contentId).shortText;break;
                     case "die_upgrade":authored=app.Config.Upgrade(offer.contentId).shortText;break;

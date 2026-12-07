@@ -24,7 +24,12 @@ namespace DiceCraft.Tests
                 {
                     app.ApplyTheme11(theme.Id);
                     Click("Pause");
-                    Assert.That(InformationText07("Info"),Is.EqualTo("进度已保存\n种子 16080"));
+                    // p1.1.5 (UPDATE_PLAN 5.5, V115-D06; TEST_CHANGES T-039): the pause menu names the run's difficulty on a
+                    // third line (a default run: 一档). The three lines must fit the box.
+                    Assert.That(InformationText07("Info"),Is.EqualTo("进度已保存\n种子 16080\n难度 "+app.Config.Difficulty(app.Session.State.difficultyId).displayName));
+                    var info=FindActive<TextMeshProUGUI>("Info");info.ForceMeshUpdate();
+                    Assert.That(info.isTextTruncated||info.isTextOverflowing,Is.False,theme.Id+" pause info");
+                    Assert.That(info.preferredHeight,Is.LessThanOrEqualTo(info.rectTransform.rect.height+1),theme.Id+" pause info");
                     var pause=FindActive<RectTransform>("Dialog");
                     Assert.That(pause.GetComponentsInChildren<Button>().Where(b=>b.IsInteractable()&&W11PrimaryColoured(b.targetGraphic.color)).Select(b=>b.name),Is.EqualTo(new[]{"Resume"}));
                     Click("Resume");Click("ViewDice");Click("StyleLegend073");

@@ -38,7 +38,7 @@ namespace DiceCraft.Tests
             try
             {
             // p1.1.1 (W7a): the best multiplier is kept in hundredths, because a lone die's colour is a bonus of +0.25 or
-            // +0.5 (x1.25 / x1.5) and no longer a whole colour multiplier.
+            // +0.5 (x1.25 / x1.5) and no longer a whole colour multiplier. p1.1.5: the hand multiplier x2 or x2.5 (below).
             long expectedTotal=0,expectedMaximum=0,expectedMultiplier=0;
             for(int hand=0;hand<3;hand++)
             {
@@ -46,14 +46,19 @@ namespace DiceCraft.Tests
                 var lowest=app.Session.State.hand.currentResults.OrderBy(d=>d.currentPip).First();
                 ClickDie(lowest.dieId);Click("Confirm");app.SkipVisual();
                 var preview=app.Session.PreviewScore();
-                Assert.That(preview.totalHandMult100,Is.EqualTo(100));Assert.That(preview.redMult100,Is.EqualTo(100));
+                // p1.1.5 (RULES_DELTA 2.1-2.3; TEST_CHANGES T-027): a lone die is a scatter, and its colour (one die is always all
+                // blue or all red) is a term of the hand multiplier: H = scatter level 0 + that colour's level 0 (x2 blue, x2.5
+                // red). The bonus line is empty (colorAdd100 is always 0), so the hand's multiplier is H itself.
+                // p1.1.4 had H = x1 and the colour's level-0 bonus (+0.25 / +0.5) as the only bonus.
+                Assert.That(preview.primaryHandId,Is.EqualTo("scatter"));
+                Assert.That(preview.scatterMult100,Is.EqualTo(app.Config.Hand("scatter").baseMult100));Assert.That(preview.colorHandMult100,Is.EqualTo(app.Config.Color(preview.colorId).baseAdd100));
+                Assert.That(preview.totalHandMult100,Is.EqualTo(app.Config.Hand("scatter").baseMult100+app.Config.Color(preview.colorId).baseAdd100));Assert.That(preview.redMult100,Is.EqualTo(100));
                 Assert.That(preview.controllerMultiplierNumerator,Is.EqualTo("1"));Assert.That(preview.controllerMultiplierDenominator,Is.EqualTo("1"));
-                // One die is always all blue or all red: the bonus line is that colour's level-0 bonus and nothing else.
-                Assert.That(preview.enchantAdditiveCount,Is.Zero);Assert.That(preview.colorAdd100,Is.EqualTo(app.Config.Color(preview.colorId).baseAdd100));Assert.That(preview.additiveTotal100,Is.EqualTo((long)preview.colorAdd100));
+                Assert.That(preview.enchantAdditiveCount,Is.Zero);Assert.That(preview.colorAdd100,Is.Zero);Assert.That(preview.additiveTotal100,Is.Zero);
                 Click("Submit");app.SkipVisual();
                 var committed=app.Session.State.processedReceipts.Last();Assert.That(committed.command.kind,Is.EqualTo(CommandKind.Submit));
                 long value=long.Parse(committed.score,System.Globalization.CultureInfo.InvariantCulture);
-                expectedTotal+=value;expectedMaximum=System.Math.Max(expectedMaximum,value);expectedMultiplier=System.Math.Max(expectedMultiplier,100+preview.additiveTotal100);
+                expectedTotal+=value;expectedMaximum=System.Math.Max(expectedMaximum,value);expectedMultiplier=System.Math.Max(expectedMultiplier,preview.totalHandMult100*(100+preview.additiveTotal100)/100);
             }
             Assert.That(app.Session.State.phase,Is.EqualTo("RunFailed"));Assert.That(app.Session.State.isDebug,Is.False);
             Assert.That(app.Session.State.processedReceipts.Count(r=>r.command.kind==CommandKind.Submit),Is.EqualTo(3));
@@ -128,7 +133,9 @@ namespace DiceCraft.Tests
             Assert.That(ResultValue15("EndTotalScore"),Is.EqualTo(total.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)));
             Assert.That(ResultValue15("EndMaximumScore"),Is.EqualTo(maximum.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)));
             Assert.That(ResultValue15("EndMaximumMultiplier"),Is.EqualTo(PlayerNumberFormat.Times(multiplier100,100)));
-            Assert.That(FindActive<TextMeshProUGUI>("EndStats").text,Is.EqualTo("种子 "+app.Session.State.seed));
+            // p1.1.5 (UPDATE_PLAN 5.5; TEST_CHANGES T-027): a formal run's result names its difficulty after the seed.
+            Assert.That(app.Session.State.difficultyId,Is.Not.Empty);
+            Assert.That(FindActive<TextMeshProUGUI>("EndStats").text,Is.EqualTo("种子 "+app.Session.State.seed+" · "+app.Config.Difficulty(app.Session.State.difficultyId).displayName));
         }
 
         [UnityTest] public IEnumerator PLAY_ART07_ResultScreensUseRealTerminalCommandsAndPreserveExactReceipts()

@@ -27,20 +27,32 @@ namespace DiceCraft.Tests
             return copy;
         }
 
-        // These stream states give an actual unenchanted C47 from each offer generator.
+        // An actual unenchanted C47 from each offer generator (the shelf refresh and the L1 loot).
         // A held unique multiplier cannot also appear on the same shelf or in its loot.
+        // p1.1.5 (TEST_CHANGES T-035): the fixed stream states 12 (refresh) and 16 (loot) gave C47 with the 150-card table;
+        // with C159-C161 they draw other cards. The generator is still the real one, but the stream state is now the first
+        // from 1 up whose draw holds an unenchanted C47, so the test no longer depends on the size of the card table.
         private RunState GeneratedCardContext114(bool loot)
         {
-            var state=loot?BeforeBossLoot15("L1"):W14ShopFixture(false);
-            state.shopRngState=new GameRng(loot?16u:12u).State;
-            var session=new GameSession(app.Config,new MemorySaveStore(),state);
-            CoreShopStep(session,loot?CommandKind.Continue:CommandKind.RefreshControllers);
-            var after=session.State;
-            var offer=C47ContextOffer114(after,loot);
-            Assert.That(offer.controller.enchantmentId,Is.EqualTo("none"));
-            Assert.That(offer.sold,Is.False);
-            Assert.That(session.GetOfferNetPrice(offer),loot?Is.Zero:Is.GreaterThan(0));
-            return after;
+            var start=loot?BeforeBossLoot15("L1"):W14ShopFixture(false);
+            for(uint stream=1;stream<=4096;stream++)
+            {
+                var state=start.Clone();
+                state.shopRngState=new GameRng(stream).State;
+                var session=new GameSession(app.Config,new MemorySaveStore(),state);
+                CoreShopStep(session,loot?CommandKind.Continue:CommandKind.RefreshControllers);
+                var after=session.State;
+                var candidate=after.shop.offers.SingleOrDefault(o=>o.category=="controller"&&o.contentId=="C47"&&(loot?o.groupId=="LOOT":string.IsNullOrEmpty(o.groupId)));
+                if(candidate==null||candidate.controller.enchantmentId!="none")continue;
+                TestContext.WriteLine("C47 context: "+(loot?"L1 loot":"shelf refresh")+" at shop stream state "+stream);
+                var offer=C47ContextOffer114(after,loot);
+                Assert.That(offer.controller.enchantmentId,Is.EqualTo("none"));
+                Assert.That(offer.sold,Is.False);
+                Assert.That(session.GetOfferNetPrice(offer),loot?Is.Zero:Is.GreaterThan(0));
+                return after;
+            }
+            Assert.Fail("No shop stream state from 1 to 4096 draws an unenchanted C47 "+(loot?"in the L1 loot.":"on a refreshed shelf."));
+            return null;
         }
 
         private static ShopOffer C47ContextOffer114(RunState state,bool loot) => state.shop.offers.Single(o=>

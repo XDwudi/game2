@@ -29,7 +29,17 @@ namespace DiceCraft.Tests
         [UnityTest]
         public IEnumerator PLAY_V114_PICK_SwissPickerPaperKeepsCompleteBackgroundWords()
         {
-            yield return W14Load(W14ShopFixture(false));
+            var fixture=W14ShopFixture(false);
+            // p1.1.5 (TEST_CHANGES T-034): the probe is the five-character name 三条带一对 in the first goods row (OFFER_00007).
+            // The three new cards changed this shop's draws: that row now holds 顺子 and 三条带一对 moved to OFFER_00008. The
+            // two rows swap their contents, so the pickers meet the same word at the same place as before.
+            var probe=fixture.shop.offers.Single(o=>o.offerId=="OFFER_00007");
+            Assert.That(probe.category,Is.EqualTo("hand_upgrade"));
+            var holder=fixture.shop.offers.SingleOrDefault(o=>o!=probe&&o.category=="hand_upgrade"&&string.IsNullOrEmpty(o.groupId)&&o.contentId=="full_house");
+            if(holder!=null){holder.contentId=probe.contentId;var heldPrice=holder.basePrice;holder.basePrice=probe.basePrice;probe.basePrice=heldPrice;}
+            else probe.basePrice=app.Config.Hand("full_house").baseUpgradePrice;
+            probe.contentId="full_house";
+            yield return W14Load(fixture);
             string prior = app.ThemeId11;
             try
             {
@@ -239,8 +249,11 @@ namespace DiceCraft.Tests
                     {
                         var first=OrdinaryShop114();
                         Assert.That(first.seed,Is.EqualTo(5000u));
+                        // p1.1.5 (TEST_CHANGES T-033): with C159-C161 in the card table the seed's first shelf is
+                        // C21, C27, C101, C34 (W4 independent reference tools/v115_golden.py shelf(cfg, 5000, 1); the same
+                        // procedure without the three new cards gives p1.1.4's C21, C29, C40, C114).
                         Assert.That(first.shop.offers.Where(o=>o.category=="controller").Take(2).Select(o=>o.contentId),
-                            Is.EqualTo(new[]{"C21","C29"}));
+                            Is.EqualTo(new[]{"C21","C27"}));
                         yield return LoadOrdinaryShop114(first);
                     }
                     else yield return W14Load(W14ShopFixture(false));

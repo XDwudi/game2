@@ -653,8 +653,8 @@ namespace DiceCraft.Tests
         }
 
         // ================================================================== U11: the colour rows of the shop
-        /// <summary>U11 (review L1): the shop's 全蓝 and 全红 rows show "x 级 · 加成 +y" whole in their row, left of the price,
-        /// never splitting "加成", in every style at 100 % (run at 1920x1080 and 1280x720); the hover keeps the change.</summary>
+        /// <summary>U11 (review L1): the shop's 全蓝 and 全红 rows show "x 级 · 牌型倍率 +y" (p1.1.4: 加成) whole in their row, left
+        /// of the price, never splitting "牌型倍率", in every style at 100 % (run at 1920x1080 and 1280x720); the hover keeps the change.</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_V112_U11_ColourRowsOfTheShopAreWhole()
         {
             var failures=new List<string>();var report=new List<string>();
@@ -676,10 +676,13 @@ namespace DiceCraft.Tests
                 Assert.That(fixture.shop.offers.Count(o=>string.IsNullOrEmpty(o.groupId)&&(o.category=="hand_upgrade"||o.category=="color_upgrade"||o.category=="consumable"||o.category=="service")),Is.EqualTo(6),"a shop's six goods");
                 fixture.colorLevels.Single(l=>l.handId=="all_red").level=3;
                 yield return W14Load(fixture);
+                // p1.1.5 (RULES_DELTA 2.1, 2.2, 10; TEST_CHANGES T-031): a colour is a term of the hand multiplier, so its row
+                // reads "x 级 · 牌型倍率 +y" (p1.1.4: "加成 +y") and the whole term, not only 加成, must stay on one line.
+                const string Term="牌型倍率";
                 string Row(string id)
                 {
                     var c=app.Config.Color(id);int next=Math.Min(c.maxLevel,app.Session.State.colorLevels.Single(l=>l.handId==id).level+1);
-                    return next+" 级 · 加成 +"+PlayerNumberFormat.Ratio(c.baseAdd100+(long)next*c.addPerLevel100,100);
+                    return next+" 级 · "+Term+" +"+PlayerNumberFormat.Ratio(c.baseAdd100+(long)next*c.addPerLevel100,100);
                 }
                 foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                 {
@@ -705,7 +708,8 @@ namespace DiceCraft.Tests
                             var line=info.lineInfo[k];
                             lines.Add(new string(Enumerable.Range(line.firstCharacterIndex,Math.Max(0,line.lastCharacterIndex-line.firstCharacterIndex+1)).Where(i=>i<info.characterCount).Select(i=>info.characterInfo[i].character).ToArray()).Trim());
                         }
-                        for(int k=0;k+1<lines.Count;k++)if(lines[k].EndsWith("加",StringComparison.Ordinal)&&lines[k+1].StartsWith("成",StringComparison.Ordinal))failures.Add(at+": 加成 splits: "+string.Join(" / ",lines));
+                        for(int k=0;k+1<lines.Count;k++)for(int cut=1;cut<Term.Length;cut++)
+                            if(lines[k].EndsWith(Term.Substring(0,cut),StringComparison.Ordinal)&&lines[k+1].StartsWith(Term.Substring(cut),StringComparison.Ordinal))failures.Add(at+": "+Term+" splits: "+string.Join(" / ",lines));
                         if(lines.Count>2)failures.Add(at+": "+lines.Count+" lines: "+string.Join(" / ",lines));
                         report.Add(at+": "+string.Join(" / ",lines)+" at "+text.fontSize.ToString("0.0",CultureInfo.InvariantCulture));
                     }
@@ -713,7 +717,9 @@ namespace DiceCraft.Tests
                 }
                 RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);yield return Art073Settle(.3f);
                 var blue=app.canvas.GetComponentsInChildren<RectTransform>(false).First(t=>t.name=="Product_w7-blue").Find("Inspect");
-                yield return V112Hover(blue,"Lv.0 → Lv.1 · 加成 +0.25 → +0.75","blue hover",failures);
+                // p1.1.5 (T-031): the change at level 0 from the configuration (全蓝 +1 -> +2; p1.1.4 "加成 +0.25 -> +0.75").
+                var blueColour=app.Config.Color("all_blue");
+                yield return V112Hover(blue,"Lv.0 → Lv.1 · "+Term+" +"+PlayerNumberFormat.Ratio(blueColour.baseAdd100,100)+" → +"+PlayerNumberFormat.Ratio(blueColour.baseAdd100+blueColour.addPerLevel100,100),"blue hover",failures);
             }
         }
     }

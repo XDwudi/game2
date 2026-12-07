@@ -150,12 +150,16 @@ namespace DiceCraft.Tests
             fixture.handLevels.Single(h => h.handId == "pair").level = 2;
             AddBoundaryOffer(fixture, "pair", "hand_upgrade", "pair");
             yield return W14Load(fixture);
-            // pair starts at x2.00, gains x0.75 per level and costs its base price + shop.upgradePricePerExistingLevel per
+            // pair starts at x2.00 (p1.1.5: x2.5), gains x0.75 (p1.1.5: x1) per level and costs its base price + shop.upgradePricePerExistingLevel per
             // existing level: 2 + 2 x 1 = 4 in p1.1.1 (RULES_DELTA 3.1; it was 2 + 2 x 2 = 6).
             string price = (app.Config.Hand("pair").baseUpgradePrice + 2 * app.Config.shop.upgradePricePerExistingLevel).ToString();
-            const string preview = "Lv.2 → Lv.3 · ×3.5 → ×4.25";
+            // p1.1.5 (RULES_DELTA 2.3; TEST_CHANGES T-040): pair starts at x2.5 and gains x1 per level, so level 2 -> 3 is
+            // x4.5 -> x5.5 (p1.1.4: x3.5 -> x4.25, +0.75 per level); the values are read from the configuration.
+            var pair = app.Config.Hand("pair");
+            string preview = "Lv.2 → Lv.3 · ×" + PlayerNumberFormat.Ratio(pair.baseMult100 + 2L * pair.incrementPerLevel100, 100)
+                + " → ×" + PlayerNumberFormat.Ratio(pair.baseMult100 + 3L * pair.incrementPerLevel100, 100);
             // p1.1.1 (W7a; RULES_DELTA 3.1): hands go up to level 12 (was 8); the value is read from the configuration.
-            string effect = "本局一直有效。每升 1 级，牌型倍率 +0.75。最高 " + app.Config.Hand("pair").maxLevel + " 级。";
+            string effect = "本局一直有效。每升 1 级，牌型倍率 +" + PlayerNumberFormat.Ratio(pair.incrementPerLevel100, 100) + "。最高 " + pair.maxLevel + " 级。";
             var row = FindActive<RectTransform>("Product_pair");
             CheckContent24(row, "Buy_pair/Price", price);
             yield return CheckOfferTip24(row.Find("Inspect"), "一对", preview, effect);

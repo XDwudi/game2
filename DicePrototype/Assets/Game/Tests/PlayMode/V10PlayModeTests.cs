@@ -89,11 +89,15 @@ namespace DiceCraft.Tests
             Assert.That(CardText10("CycleCard0", "Cleared"), Does.Contain("已通过"));
             string options = string.Join(" | ", FindActive<Transform>("CycleCard1").GetComponentsInChildren<TextMeshProUGUI>(true).Where(t => t.name == "OptionInfo").Select(t => t.text));
             // p1.1.1 (RULES_DELTA 11): stage 2 targets 320, or 480 under pressure (was 600 / 900); rewards unchanged.
-            Assert.That(options, Does.Contain("目标 320").And.Contain("奖励 5 金币").And.Contain("目标 480").And.Contain("奖励 10 金币"));
+            // p1.1.5 (RULES_DELTA 8.2; TEST_CHANGES T-030): the targets are the run's difficulty row (this fixture is a default,
+            // D1 run), the pressure target 1.5 times the normal one: read from the configuration (D1: 240 / 360).
+            string difficulty = app.Session.State.difficultyId;
+            string normal2 = PlayerNumberFormat.Exact(app.Config.StageNormalTarget(difficulty, 1)), risk2 = PlayerNumberFormat.Exact(app.Config.StageRiskTarget(difficulty, 1));
+            Assert.That(options, Does.Contain("目标 " + normal2).And.Contain("奖励 5 金币").And.Contain("目标 " + risk2).And.Contain("奖励 10 金币"));
             Assert.That(CardText10("CycleCard2", "ModifierName"), Is.EqualTo(app.Config.Modifier("B25").displayName));
             Assert.That(CardText10("CycleCard2", "ModifierText"), Is.EqualTo(app.Config.Modifier("B25").shortText));
             Assert.That(CardText10("CycleCard2", "Loot"), Does.Contain(app.Config.Loot("L1").displayName));
-            Assert.That(CardText10("CycleCard2", "Goal"), Is.EqualTo("500")); // p1.1.1 (RULES_DELTA 11): stage 3 targets 500 (was 1,000)
+            Assert.That(CardText10("CycleCard2", "Goal"), Is.EqualTo(PlayerNumberFormat.Exact(app.Config.StageNormalTarget(difficulty, 2)))); // p1.1.1 (RULES_DELTA 11): stage 3 targets 500 (was 1,000); p1.1.5 (T-030): the run's difficulty row (D1: 400)
             Assert.That(FindActive<Transform>("CycleCard1").Find("CurrentCycleCard"), Is.Not.Null, "In the shop the panel highlights the next stage.");
             Assert.That(HasActive("Risk"), Is.False, "The shop panel is read-only.");
             Click("CloseCycle"); Assert.That(HasActive("CycleCard0"), Is.False);
@@ -105,7 +109,7 @@ namespace DiceCraft.Tests
             Click("Risk"); yield return null;
             Assert.That(Button("Risk").GetComponentInChildren<TextMeshProUGUI>().text, Is.EqualTo("✓ 已选择"));
             Click("StartStage"); yield return WaitForIdle();
-            Assert.That(app.Session.State.stage.risk, Is.True); Assert.That(app.Session.State.stage.target, Is.EqualTo("480")); Assert.That(app.Session.State.stage.reward, Is.EqualTo(10)); // p1.1.1: 320 x 1.5
+            Assert.That(app.Session.State.stage.risk, Is.True); Assert.That(app.Session.State.stage.target, Is.EqualTo(app.Config.StageRiskTarget(difficulty, 1))); Assert.That(app.Session.State.stage.reward, Is.EqualTo(10)); // p1.1.1: 320 x 1.5; p1.1.5 (T-030): the difficulty row's normal target x 1.5 (D1: 360)
             Assert.That(Text10("Chapter"), Does.Contain("高压挑战"));
         }
 
@@ -162,9 +166,12 @@ namespace DiceCraft.Tests
             Assert.That(scored.snapshot.disabledControllerIds, Is.EqualTo(new[] { off }), "The submission froze the card that was off for its hand.");
             Assert.That(scored.breakdown.triggeredSourceIds, Does.Not.Contain(off));
             // Two rolls are left unused (+3 each); five red fours: base 20 + 6, five of a kind x12, red group (5) x4.5, all red
-            // +0.5. C50 adds 30 to the base, C46 +2 to the bonus, C13 nothing (no odd pip); the one card off adds nothing:
+            // +0.5 (p1.1.4). C50 adds 30 to the base, C46 +2 to the bonus, C13 nothing (no odd pip); the one card off adds nothing:
             // C13 off (20 + 6 + 30) x 12 x 4.5 x 3.5 = 10584, C50 off 26 x 12 x 4.5 x 3.5 = 4914, C46 off 56 x 12 x 4.5 x 1.5 = 4536.
-            string expected = offCard == "C13" ? "10584" : offCard == "C50" ? "4914" : "4536";
+            // p1.1.5 (RULES_DELTA 2.1, 2.2; TEST_CHANGES T-029): all red level 0 (+1.5) is a term of the hand multiplier,
+            // x(12 + 1.5) = x13.5, and the bonus line holds only C46: C13 off (20 + 6 + 30) x 13.5 x 4.5 x 3 = 10206,
+            // C50 off 26 x 13.5 x 4.5 x 3 = 4738.5 -> 4738 (rounded down), C46 off 56 x 13.5 x 4.5 x 1 = 3402.
+            string expected = offCard == "C13" ? "10206" : offCard == "C50" ? "4738" : "3402";
             Assert.That(scored.breakdown.score, Is.EqualTo(expected), offCard + " is off"); Assert.That(app.Session.State.stage.qualified, Is.True);
             var end = app.Send(new SessionCommand { kind = CommandKind.EndStage }); Assert.That(end.accepted, Is.True, end.error); yield return WaitForIdle();
             if (app.SettlementRevealPlaying07) Click("SkipSettlementReveal07");
