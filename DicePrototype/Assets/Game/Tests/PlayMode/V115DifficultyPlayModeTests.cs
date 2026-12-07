@@ -127,6 +127,60 @@ namespace DiceCraft.Tests
             Assert.That((app.DifficultyUnlocked115("D2"), app.DifficultyUnlocked115("D3")), Is.EqualTo((true, false)), "a debug win opens nothing");
         }
 
+        [Serializable] private sealed class TraceStep115
+        {
+            public string kind, offerId, itemInstanceId, targetDieId, targetFaceId, handId, upgradeId, difficultyId;
+            public string[] dieIds, controllerIds, targetFaceIds; public int[] targetPips; public bool risk; public uint seed;
+        }
+        [Serializable] private sealed class Trace115 { public uint seed; public string configVersion, difficultyId, terminalPhase; public TraceStep115[] steps; }
+
+        // V115-D06 part B and V115-D02: a real formal first-tier win - the simulator's full winning trace of seed 5000 at D1
+        // on the final curves (evidence/v115/balance/trace_p115_D1_5000.json) - sent through the game's own command path,
+        // the decisive submission clicked. The result page says the second tier opened, the record says one tier cleared,
+        // the menu shows it and the next dialog offers D2.
+        [UnityTest, Timeout(900000)] public IEnumerator PLAY_V115_D06_AFormalFirstTierWinOpensTheSecondTierAndSaysSo()
+        {
+            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v115", "balance", "trace_p115_D1_5000.json"));
+            var trace = JsonUtility.FromJson<Trace115>(File.ReadAllText(path));
+            Assert.That((trace.configVersion, trace.difficultyId, trace.terminalPhase), Is.EqualTo((app.Config.configVersion, "D1", "RunWon")));
+            WriteDifficultyRecord115(0);
+            Click("NewRun"); yield return null;
+            FindActive<TMP_InputField>("SeedInput").text = trace.seed.ToString();
+            Click("StartNew"); yield return null;
+            Assert.That((app.Session.State.difficultyId, app.Session.State.isDebug, app.Session.State.seed), Is.EqualTo(("D1", false, trace.seed)));
+            int last = Array.FindLastIndex(trace.steps, s => s.kind == "Submit");
+            Assert.That(last, Is.GreaterThan(1));
+            for (int i = 1; i < last; i++)
+            {
+                var step = trace.steps[i];
+                var kind = (CommandKind)Enum.Parse(typeof(CommandKind), step.kind);
+                if (kind == CommandKind.ConfirmLocks)
+                    foreach (string id in step.dieIds ?? Array.Empty<string>()) Assert.That(app.Session.TogglePending(id), Is.True, "select " + id + " at step " + i);
+                var result = app.Send(new SessionCommand { kind = kind, seed = step.seed, risk = step.risk, offerId = step.offerId, itemInstanceId = step.itemInstanceId,
+                    targetDieId = step.targetDieId, targetFaceId = step.targetFaceId, handId = step.handId, dieIds = step.dieIds ?? Array.Empty<string>(),
+                    targetPips = step.targetPips ?? Array.Empty<int>(), controllerIds = step.controllerIds ?? Array.Empty<string>(), upgradeId = step.upgradeId,
+                    targetFaceIds = step.targetFaceIds ?? Array.Empty<string>() });
+                Assert.That(result.accepted, Is.True, kind + " at step " + i + ": " + result.error);
+                app.SkipVisual();
+                if (i % 40 == 0) yield return null;
+            }
+            Assert.That(app.Session.State.stage.stageIndex, Is.EqualTo(23), "the decisive submission of the last stage is next");
+            Assert.That(Button("Submit").interactable, Is.True, "phase " + app.Session.State.phase);
+            Assert.That(app.DifficultyUnlocked115("D2"), Is.False, "nothing opens before the win");
+            Click("Submit"); app.SkipVisual(); yield return null;
+            if (app.Session.State.phase == "StageSettlement") { Click("SettlementContinue"); app.SkipVisual(); yield return null; }
+            Assert.That(app.Session.State.phase, Is.EqualTo("RunWon"));
+            if (HasActive("SkipResultReveal")) Click("SkipResultReveal");
+            yield return null;
+            string first = app.Config.Difficulty("D1").displayName, second = app.Config.Difficulty("D2").displayName;
+            var stats = FindActive<TextMeshProUGUI>("EndStats");
+            Assert.That(stats.text, Does.Contain(" · " + first)); Assert.That(stats.text, Does.Contain(" · 已解锁 " + second));
+            VisibleText115(stats, "run result");
+            Assert.That((app.DifficultyUnlocked115("D2"), app.DifficultyUnlocked115("D3")), Is.EqualTo((true, false)));
+            Assert.That(app.HighestDifficultyCleared115, Is.EqualTo(1));
+            Assert.That(app.DefaultNewRunDifficulty115, Is.EqualTo("D1"), "the remembered tier stays the one played until the player picks D2");
+        }
+
         [UnityTest] public IEnumerator PLAY_V115_D05_TheDifficultyRowFitsTheDialogAndEveryTextStaysInItsCard()
         {
             WriteDifficultyRecord115(2);
