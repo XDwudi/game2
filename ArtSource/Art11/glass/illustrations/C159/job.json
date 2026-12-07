@@ -1,0 +1,16 @@
+{
+  "jobId": "V11-GLASS-C159",
+  "category": "illustration",
+  "contentId": "C159",
+  "subject": "an upright bamboo stalk with visible joints and broad fans of leaves, dice alternating sides on progressively higher nodes, short rising strokes beside the tip. Must keep: dice perch on successive nodes of one upright bamboo stalk, each die higher than the last; dice pips coloured exactly as in the subject reference (dark pips stay dark, never recoloured red or blue).",
+  "extraReferences": [
+    {
+      "path": "ArtSource/Art11/default/illustrations/C159/r03/original.png",
+      "role": "SUBJECT REFERENCE: the same card drawn in the game's default style. Keep its objects, their arrangement, the idea, and every colour that carries game information: dice pips keep the reference's colours (dark pips stay dark, in the darkest ink of reference image 1; red pips stay red; blue pips stay blue), coloured die faces keep their colour, gold stays gold, and glass or transparent parts stay transparent. Never colour neutral dark pips red or blue. Ignore everything else about its rendering (outlines, shading, halftone, exact shades) and draw it in the style of reference image 1."
+    }
+  ],
+  "edit": {
+    "target": "ArtSource/Art11/glass/illustrations/C159/r05/original.png",
+    "change": "Extend only the two existing blue bamboo leaf fans sideways by about twelve percent so the outer leaf tips are wider apart and the leaves read at card size. Keep the center stalk, height, four dice and their dark pips, action strokes, transparent margin and every other feature exactly where they are."
+  }
+}

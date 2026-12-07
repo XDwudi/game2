@@ -98,7 +98,7 @@ namespace DiceCraft.Tests
             {
                 GameApp.CleanCapture11=true;
                 foreach(string theme in Styles22i)Assert.That(ThemeRegistry.Find(theme),Is.Not.Null,theme+" is offered (with previews)");
-                var ids=ContentIds22i;Assert.That(ids.Length,Is.EqualTo(184)); // p1.1.3 (W8): 184 content ids (C78, C79, U07 out; C157, C158 in), was 185
+                var ids=ContentIds22i;Assert.That(ids.Length,Is.EqualTo(187)); // p1.1.5 (W8B): 187 content ids (C159, C160, C161 in), was 184 (v115 T-045)
                 var pictures=Styles22i.ToDictionary(t=>t,t=>new Dictionary<string,int>());
                 void Count(string theme,string where,int n){pictures[theme][where]=n;if(n==0)failures.Add(theme+" "+where+": no card picture drawn");}
                 StartRun("72201");

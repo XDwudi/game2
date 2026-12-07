@@ -5,6 +5,7 @@ script is run and its output compared byte for byte with them (and with a second
 V1.1 W22i: the five styles carry their whole sets (184 each; Swiss had its 7 trial redraws until then), with the
 per-style overrides of make_crops.OVERRIDES.
 V1.1.1 W9a: p1.1.1 has 185 content ids (C90, C128, C145 retired; C154, C155, C156, I13 added by W8).
+V1.1.5 W8B: p1.1.5 has 187 (C159, C160, C161 added; v115 TEST_CHANGES T-045).
 """
 
 import importlib.util
@@ -28,12 +29,12 @@ CONFIG = ROOT / "DicePrototype/Assets/Game/Data/P0Config.json"
 ICONS = ROOT / "DicePrototype/Assets/Art/Art11/Icons"
 THEMES = {
     "default": {"source": "DicePrototype/Assets/Art/Art071/Illustrations",
-                "table": ROOT / "DicePrototype/Assets/Resources/IconCrops/default.json", "count": 184},
+                "table": ROOT / "DicePrototype/Assets/Resources/IconCrops/default.json", "count": 187},
 }
 # V1.1 W22i: Swiss was 7 (its trial redraws); every style now ships the whole set.
 for _style in ("swiss", "sancai", "comic", "deco", "glass"):
     THEMES[_style] = {"source": f"DicePrototype/Assets/Resources/Themes/{_style}/Art",
-                      "table": ROOT / f"DicePrototype/Assets/Resources/IconCrops/{_style}.json", "count": 184}
+                      "table": ROOT / f"DicePrototype/Assets/Resources/IconCrops/{_style}.json", "count": 187}
 STYLES = [theme for theme in THEMES if theme != "default"]
 CONTENT_LISTS = ("controllers", "consumables", "services", "diceUpgrades")
 TOP_KEYS = ["schema", "theme", "source", "generatedBy", "imageSize", "units", "crops"]
@@ -154,7 +155,7 @@ class CropTableTests(unittest.TestCase):
 
     def test_ids_match_illustrations_and_config(self):
         default = set(self.tables["default"]["crops"])
-        self.assertEqual(len(self.files["default"]), 184, "Review W13a scope if the illustration set changes.")  # p1.1.3: C78, C79, U07 out; C157, C158 in
+        self.assertEqual(len(self.files["default"]), 187, "Review W13a scope if the illustration set changes.")  # p1.1.5: C159-C161 in (was 184; v115 T-045)
         self.assertEqual(default, set(self.files["default"]))
         self.assertEqual(default, self.config_ids & set(self.files["default"]))
         self.assertTrue(set(self.files["default"]) <= self.config_ids)

@@ -1857,6 +1857,53 @@
       "pictureSha256": "24c412f2fb3996cc4b8f76db5e8c78b2b32a2ae3dc8d28133d818f74004ce162",
       "subject": "a wide bowl heaped with gold coins, a small sprout with two leaves growing out of the middle of the pile, short strokes on both sides"
     },
+    "C159": {
+      "conflicts": [
+        "C29",
+        "C40",
+        "C107",
+        "C83"
+      ],
+      "cues": [
+        "dice perch on successive nodes of one upright bamboo stalk, each die higher than the last"
+      ],
+      "mainObject": "dice rising along bamboo nodes",
+      "notes": "C29 uses a staircase, C40 a hinged folding rule, C107 a winding vine with dice that grow in size, and C83 stepped dice aboard a boat. C159 uses a straight upright bamboo stalk with visible nodes and does not specify a pip sequence.",
+      "picture": "ArtSource/Art11/default/illustrations/C159/r03/original.png",
+      "pictureSha256": "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02",
+      "subject": "an upright bamboo stalk with visible joints and broad fans of leaves, dice alternating sides on progressively higher nodes, short rising strokes beside the tip"
+    },
+    "C160": {
+      "conflicts": [
+        "C66",
+        "C158",
+        "C65"
+      ],
+      "cues": [
+        "a sound pulse hits the inner wall and bends back toward the same die"
+      ],
+      "mainObject": "die and reflected sound inside a curved stone wall",
+      "notes": "C66 uses fading copies of the die, C158 shows a returning boomerang, and C65 uses a spotlight and stage. C160 has one die in an open stone enclosure and a sound pulse that visibly reflects off that wall.",
+      "picture": "ArtSource/Art11/default/illustrations/C160/r03/original.png",
+      "pictureSha256": "796e955667f6064676f197fdbb9a96c6a7fcd5643c86394d79c9fda4df140fb7",
+      "subject": "a curved stone wall wrapping around a suspended die with an open foreground, a sound pulse crossing to the inner wall and a shorter pulse bending back toward the die"
+    },
+    "C161": {
+      "conflicts": [
+        "C83",
+        "C08",
+        "C55"
+      ],
+      "cues": [
+        "a die in a tub boat floats on the high waterline near the top of the notched post",
+        "older waterline stains remain below the present surface"
+      ],
+      "mainObject": "tub boat floating high beside a tide post",
+      "notes": "C83 carries a staircase of dice with a bamboo pole, C08 has an oar beside a single die, and C55 puts beads in a graduated measuring jug. C161 shows a tub boat lifted beside an upright tide post, with plain notches and submerged old waterlines.",
+      "picture": "ArtSource/Art11/default/illustrations/C161/r03/original.png",
+      "pictureSha256": "70f16fcdada2d9460e37ffb634c69cc6e83a742881da1e354bfee087b506b243",
+      "subject": "a notched wooden tide post rising through a high waterline, a round tub boat carrying a die on that surface, and older tide stains below it"
+    },
     "I01": {
       "conflicts": [],
       "cues": [

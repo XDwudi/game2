@@ -1,0 +1,16 @@
+{
+  "jobId": "V11-SANCAI-C159",
+  "category": "illustration",
+  "contentId": "C159",
+  "subject": "an upright bamboo stalk with visible joints and broad fans of leaves, dice alternating sides on progressively higher nodes, short rising strokes beside the tip. Must keep: dice perch on successive nodes of one upright bamboo stalk, each die higher than the last; dice pips coloured exactly as in the subject reference (dark pips stay dark, never recoloured red or blue).",
+  "extraReferences": [
+    {
+      "path": "ArtSource/Art11/default/illustrations/C159/r03/original.png",
+      "role": "SUBJECT REFERENCE: the same card drawn in the game's default style. Keep its objects, their arrangement, the idea, and every colour that carries game information: dice pips keep the reference's colours (dark pips stay dark, in the darkest ink of reference image 1; red pips stay red; blue pips stay blue), coloured die faces keep their colour, gold stays gold, and glass or transparent parts stay transparent. Never colour neutral dark pips red or blue. Ignore everything else about its rendering (outlines, shading, halftone, exact shades) and draw it in the style of reference image 1."
+    }
+  ],
+  "edit": {
+    "target": "ArtSource/Art11/sancai/illustrations/C159/r02/original.png",
+    "change": "Correct only the four dice faces that now show a pale pip on a dark side: render each of those faces as shaded cream ceramic glaze with deep dark umber recessed pips. The corrected side face may be shaded darker than the other cream faces, with an unmistakably dark neutral pip. Preserve the four dice positions, shapes, all other faces and pips, the bamboo and leaves, shadows and transparent canvas."
+  }
+}

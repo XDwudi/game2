@@ -1372,6 +1372,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 28d67457d0620d3449a5b0d669ca4906, type: 3}
   - {fileID: 21300000, guid: 622948383774c2741b6faaf549df5e5b, type: 3}
   - {fileID: 21300000, guid: 1bbf46c3062198f46b6353c5811c7dd1, type: 3}
+  - {fileID: 21300000, guid: ebdb755e74076bf449b79dc2aa44555c, type: 3}
+  - {fileID: 21300000, guid: cb5e100afa2562e43b561bb59e146d4d, type: 3}
+  - {fileID: 21300000, guid: d34f4a47b3f88cd4c9f3239bd7968467, type: 3}
   - {fileID: 21300000, guid: 09a6e27c156264e438ecd0452a7c386b, type: 3}
   - {fileID: 21300000, guid: fd633889b47e0cc40859793325c6ac89, type: 3}
   - {fileID: 21300000, guid: 85e54a2af0b291b439e628c2e35d9c03, type: 3}
@@ -1649,6 +1652,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03df3be5dd313b4438ec629b55f59ba8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DiceCraft.Runtime::DiceCraft.DiceTable
+  printedAppearance114:
+    mesh: {fileID: 0}
+    ceramic: {fileID: 0}
+    glass: {fileID: 0}
+    enamel: {fileID: 0}
+    contour: {fileID: 0}
+    finish: {fileID: 0}
   viewCamera: {fileID: 73739859}
   bodyMesh: {fileID: -5532764219946649504, guid: db703d0544a55a34d80512b3ae8ad469, type: 3}
   bodyMaterial: {fileID: 2100000, guid: 1884789ec458eb84fbf2e39f19d9cdc9, type: 2}

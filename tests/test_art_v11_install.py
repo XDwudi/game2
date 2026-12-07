@@ -105,7 +105,8 @@ class InstalledArtTests(unittest.TestCase):
                 ids = [e["id"] for e in data["illustrations"]]
                 # p1.1.1 (V1.1.1 W9a): 185 ids; C90, C128, C145 retired, C154, C155, C156, I13 added (was 184).
                 # p1.1.3 (V1.1.3 W8): 184 ids; C78, C79, U07 retired, C157, C158 added (reusing the art of C79, C78).
-                self.assertEqual(len(ids), 184, "Review W22i scope if the content set changes.")
+                # p1.1.5 (V1.1.5 W8B): 187 ids; C159, C160, C161 added with new art (v115 TEST_CHANGES T-045).
+                self.assertEqual(len(ids), 187, "Review W22i scope if the content set changes.")
                 self.assertEqual(set(ids), self.ids)
                 self.assertEqual(len(set(ids)), len(ids))
                 self.assertEqual([e["file"] for e in data["illustrations"]], [f"illustration_{i}.png" for i in ids])
@@ -153,7 +154,7 @@ class InstalledArtTests(unittest.TestCase):
                 installed = {p.name for p in target.glob("*.png")}
                 if style != "default":
                     cards = {f"illustration_{key}.png" for key in self.ids}
-                    self.assertEqual(len(cards), 184)
+                    self.assertEqual(len(cards), 187)  # p1.1.5: C159-C161 added (was 184; v115 T-045)
                     self.assertEqual(installed, listed | {f"illustration_L{i}.png" for i in range(1, 7)})
                     self.assertEqual(cards, {e["file"] for e in data["illustrations"]})
                 else:

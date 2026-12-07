@@ -1,0 +1,146 @@
+{
+  "schema": "artgen-record-1",
+  "toolVersion": "artgen-1.2",
+  "jobId": "V11-GLASS-C159",
+  "jobPath": "ArtSource/Art11/glass/illustrations/C159/job.json",
+  "jobSha256": "8ef5713f6966f890c980c30540f877db1b1fdc467e2e47fff8ac1cad9784e15a",
+  "category": "illustration",
+  "revision": "r06",
+  "mode": "edit",
+  "transparentRequired": true,
+  "content": {
+    "contentId": "C159",
+    "list": "controllers",
+    "displayName": "步步高升",
+    "configDescription": "有顺子时得分×1.5，顺子每多1个连续点数再+2。5 连 ×1.5，6 连 ×3.5。有简单顺子时从更短的顺子算起。同名的这张卡只能持有一张。",
+    "configPath": "DicePrototype/Assets/Game/Data/P0Config.json",
+    "configSha256": "3f9df7c1842c2140c9869ee7290f5ed03fca8772122b2e67d9ac3ce48bbe3650"
+  },
+  "styleKit": {
+    "path": "ArtSource/StyleKit/themes/glass/style_kit.json",
+    "sha256": "1cac32927c493bd987dd854287587015633b7886d0cc5060089b68540134bc60",
+    "kitVersion": "theme-glass-0.2",
+    "status": "PROPOSED (2026-11-17): anchors are crops of the four card illustrations on the user-chosen 彩绘玻璃 concept page (ArtSource/StyleKit/themes/glass/concepts/card.png); awaiting the user's review at checkpoint 3 with the first representative redraws."
+  },
+  "references": [
+    {
+      "index": 1,
+      "path": "ArtSource/StyleKit/themes/glass/plates/illustration_plate_theme-glass-0.1.png",
+      "sha256": "a72dce3225eefbb5c807544adfb22c9b1af615265fea9de1dcb83a85fec1b1bf",
+      "role": "STYLE PLATE: four card illustrations in the stained-glass style of this game, cropped from concept art and still standing on their radiating amber and violet glass-pane backdrop. Copy their rendering exactly (objects built from coloured glass pieces held by even dark lead lines, backlit glow inside each piece, grisaille shading, jewel tones, marble-white dice). Do not copy their subjects, their layout or the radiating pane backdrop. The pip colours of the dice on the plate are not a style rule: pips follow the subject."
+    },
+    {
+      "index": 2,
+      "path": "ArtSource/Art11/default/illustrations/C159/r03/original.png",
+      "sha256": "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02",
+      "role": "SUBJECT REFERENCE: the same card drawn in the game's default style. Keep its objects, their arrangement, the idea, and every colour that carries game information: dice pips keep the reference's colours (dark pips stay dark, in the darkest ink of reference image 1; red pips stay red; blue pips stay blue), coloured die faces keep their colour, gold stays gold, and glass or transparent parts stay transparent. Never colour neutral dark pips red or blue. Ignore everything else about its rendering (outlines, shading, halftone, exact shades) and draw it in the style of reference image 1."
+    },
+    {
+      "index": 3,
+      "path": "ArtSource/Art11/glass/illustrations/C159/r05/original.png",
+      "sha256": "ceac3bc581efd8021d9d2bacdcc2806cf3c53d51d8cfb46daff17e04ec3ef14a",
+      "role": "EDIT TARGET: the image to modify. Keep its subject, composition, colours and line work; change only what the edit instruction says."
+    }
+  ],
+  "prompt": {
+    "imagePromptPath": "ArtSource/Art11/glass/illustrations/C159/r06/prompt.txt",
+    "imagePromptFileSha256": "ddafeca99dea5df8f71ecbba61a400f0fba1c5535cfde56a3c6f0dab43600a06",
+    "agentRequestPath": "ArtSource/Art11/glass/illustrations/C159/r06/codex-request.txt",
+    "agentRequestFileSha256": "3d359c3bdaa60ad74ca2047bafd89ac76a183842ab8d0203591bb1398a0bf16c"
+  },
+  "codex": {
+    "route": "in-session Codex image tool; source events archived using artgen run checks",
+    "threadId": "01a25135-cc2c-71b1-bdc9-64352d7cb147",
+    "sessionLog": "ArtSource/Art11/glass/illustrations/C159/r06/codex-image-evidence.jsonl",
+    "sourceSessionLog": "C:\\Users\\f\\.codex\\sessions\\2026\\12\\07\\rollout-2026-12-07T10-53-29-01a25135-cc2c-71b1-bdc9-64352d7cb147.jsonl",
+    "agentModel": "gpt-6.2-sol",
+    "durationSeconds": 43.0,
+    "quotaUsedPercentFirst": 43.0,
+    "quotaUsedPercentLast": 43.0
+  },
+  "imageTool": {
+    "name": "image_gen.imagegen (Codex built-in)",
+    "modelSnapshot": "not exposed by the tool; OpenAI documents the built-in tool as gpt-image-2",
+    "generations": [
+      {
+        "id": "exec-3e2934bf-ee8a-4e78-880c-65c787124c31",
+        "kind": "image_gen.generation",
+        "status": "completed",
+        "failure": null,
+        "revisedPrompt": "Edit the EDIT TARGET (reference image 3). Change only this: Extend only the two existing blue bamboo leaf fans sideways by about twelve percent so the outer leaf tips are wider apart and the leaves read at card size. Keep the center stalk, height, four dice and their dark pips, action strokes, transparent margin and every other feature exactly where they are. Keep everything else as it is.\nSubject, for context only: an upright bamboo stalk with visible joints and broad fans of leaves, dice alternating sides on progressively higher nodes, short rising strokes beside the tip. Must keep: dice perch on successive nodes of one upright bamboo stalk, each die higher than the last; dice pips coloured exactly as in the subject reference (dark pips stay dark, never recoloured red or blue).\nStyle: Match the STYLE PLATE (reference image 1) exactly: Gothic stained-glass window illustration. Every object is built from pieces of coloured glass held together by dark lead came lines of even weight; each glass piece glows softly as if lit from behind, with subtle hand-painted grisaille shading near its edges; jewel tones; clear, bold shapes. Dice are pale marble-white glass cubes outlined in lead, with dark smoke-glass pips; ruby-red or cobalt-blue jewel pips only when the subject names red or blue pips. Three-quarter view from slightly above.\nColour roles: Marble white #F1EBE1 for dice bodies and pale glass; ruby #BB210D for red pips and red glass; cobalt #0643A0 with sky blue #31A6EF for blue pips, water and blue glass; amber #F8C761 with deep amber #E89D1B for gold, brass and warm light; violet #7A55A8 sparingly for a secondary accent; lead #0F0E12 for every outline and for neutral pips. No other hues, no neon.\nComposition: One cohesive subject group of at most three objects, centred on a square canvas; the subject spans roughly 70 to 95 percent of the canvas width without touching the edges, with even transparent margin on every side; the silhouette must stay readable at 64 pixels. Two or three short glass-shard strokes are allowed when they express the effect. The card frame of the game draws its own backdrop, so the illustration has no background field at all.\nOutput: True transparent alpha background with no backdrop of any colour and no background shapes. A single finished illustration, not a sheet of variants.\nAvoid: text, letters, numbers, labels, prices, card frames, UI elements, a background window, radiating backdrop panes, arch frames, ground scenery, checkerboard, photorealism, 3D-render look, pixel art, neon glow, grunge, human characters, saints or religious figures, expressive faces.",
+        "transparentBackground": true,
+        "inputImages": [
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\themes\\glass\\plates\\illustration_plate_theme-glass-0.1.png",
+            "sha256": "a72dce3225eefbb5c807544adfb22c9b1af615265fea9de1dcb83a85fec1b1bf"
+          },
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\Art11\\default\\illustrations\\C159\\r03\\original.png",
+            "sha256": "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02"
+          },
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\Art11\\glass\\illustrations\\C159\\r05\\original.png",
+            "sha256": "ceac3bc581efd8021d9d2bacdcc2806cf3c53d51d8cfb46daff17e04ec3ef14a"
+          }
+        ],
+        "savedPath": "C:\\Users\\f\\.codex\\generated_images\\01a25135-cc2c-71b1-bdc9-64352d7cb147\\exec-3e2934bf-ee8a-4e78-880c-65c787124c31.png",
+        "generationId": "f47e155c-8d26-4987-bb7d-75d35c71d070"
+      }
+    ],
+    "runChecks": {
+      "imageCallCount": 1,
+      "generationCount": 1,
+      "callReferencedImagePaths": [
+        "E:/agent_workspace/gpt/game2/ArtSource/StyleKit/themes/glass/plates/illustration_plate_theme-glass-0.1.png",
+        "E:/agent_workspace/gpt/game2/ArtSource/Art11/default/illustrations/C159/r03/original.png",
+        "E:/agent_workspace/gpt/game2/ArtSource/Art11/glass/illustrations/C159/r05/original.png"
+      ],
+      "modelInputImages": [
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\themes\\glass\\plates\\illustration_plate_theme-glass-0.1.png",
+          "sha256": "a72dce3225eefbb5c807544adfb22c9b1af615265fea9de1dcb83a85fec1b1bf"
+        },
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\Art11\\default\\illustrations\\C159\\r03\\original.png",
+          "sha256": "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02"
+        },
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\Art11\\glass\\illustrations\\C159\\r05\\original.png",
+          "sha256": "ceac3bc581efd8021d9d2bacdcc2806cf3c53d51d8cfb46daff17e04ec3ef14a"
+        }
+      ],
+      "transparentRequested": true,
+      "callPromptExact": null,
+      "revisedPromptExact": true
+    }
+  },
+  "output": {
+    "sourcePath": "C:\\Users\\f\\.codex\\generated_images\\01a25135-cc2c-71b1-bdc9-64352d7cb147\\exec-3e2934bf-ee8a-4e78-880c-65c787124c31.png",
+    "archivedPath": "ArtSource/Art11/glass/illustrations/C159/r06/original.png",
+    "sha256": "b46cebfa1a32a3f230e85c6fd2bc143de3d4b7ebc3c4e9c320e5520bdde642ec",
+    "copiedByteIdentical": true,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "transparentShare": 0.7607,
+    "alphaBounds": [
+      120,
+      100,
+      1133,
+      1150
+    ],
+    "subjectWidthShare": 0.8078,
+    "subjectHeightShare": 0.8373,
+    "subjectAreaShare": 0.226
+  },
+  "runValid": true,
+  "runProblems": [],
+  "status": "CANDIDATE: review pending",
+  "recordedUtc": "2026-12-07T16:33:41.895324+00:00"
+}

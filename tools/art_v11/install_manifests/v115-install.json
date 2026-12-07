@@ -1,0 +1,477 @@
+{
+  "workPackage": "W8B",
+  "rulesVersion": "p1.1.5",
+  "copies": [
+    {
+      "theme": "default",
+      "id": "C159",
+      "revision": "r03",
+      "illustration": {
+        "source": "ArtSource/Art11/default/illustrations/C159/r03/original.png",
+        "target": "DicePrototype/Assets/Art/Art071/Illustrations/illustration_c159.png",
+        "sha256": "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/default/illustrations/C159/r03/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/default/icons/icon_C159.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/default/icon_C159.png",
+        "sha256": "f35aa67b692d450582492e2a8d67181954a1a7d31ca05adf483827f632160323",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/default.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/default/C159-r03.png"
+    },
+    {
+      "theme": "default",
+      "id": "C160",
+      "revision": "r03",
+      "illustration": {
+        "source": "ArtSource/Art11/default/illustrations/C160/r03/original.png",
+        "target": "DicePrototype/Assets/Art/Art071/Illustrations/illustration_c160.png",
+        "sha256": "796e955667f6064676f197fdbb9a96c6a7fcd5643c86394d79c9fda4df140fb7",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/default/illustrations/C160/r03/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/default/icons/icon_C160.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/default/icon_C160.png",
+        "sha256": "241d4bb3ded833eb776a0d9c28e65c873ce140b6ed7aeb1bad1c871e30708ae3",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/default.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/default/C160-r03.png"
+    },
+    {
+      "theme": "default",
+      "id": "C161",
+      "revision": "r03",
+      "illustration": {
+        "source": "ArtSource/Art11/default/illustrations/C161/r03/original.png",
+        "target": "DicePrototype/Assets/Art/Art071/Illustrations/illustration_c161.png",
+        "sha256": "70f16fcdada2d9460e37ffb634c69cc6e83a742881da1e354bfee087b506b243",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/default/illustrations/C161/r03/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/default/icons/icon_C161.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/default/icon_C161.png",
+        "sha256": "92f676d0f53c2f0cd522dbbfe6f4a5aae83f53ff0b82865c225ebff9146b062d",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/default.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/default/C161-r03.png"
+    },
+    {
+      "theme": "swiss",
+      "id": "C159",
+      "revision": "r02",
+      "illustration": {
+        "source": "ArtSource/Art11/swiss/illustrations/C159/r02/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/swiss/Art/illustration_C159.png",
+        "sha256": "8afe65ee197f393ca61a0ecf7d5dadff92b17bcdbc1384e377baa0c46538a013",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/swiss/illustrations/C159/r02/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/swiss/icons/icon_C159.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/swiss/icon_C159.png",
+        "sha256": "3164dd650f80241604d4399e1c519c2b99b7570ca54b21838620cad5a6136e09",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/swiss.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/swiss/C159-r02.png"
+    },
+    {
+      "theme": "swiss",
+      "id": "C160",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/swiss/illustrations/C160/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/swiss/Art/illustration_C160.png",
+        "sha256": "7279ef9cdbbf563b049b126c7e4324c46ab99a8f2a67e4c17b8f08bb7207a5fe",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/swiss/illustrations/C160/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/swiss/icons/icon_C160.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/swiss/icon_C160.png",
+        "sha256": "eeae4714bee05642c9bd968e1166e48642508fc32f7e451067b4b7dd54544d7c",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/swiss.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/swiss/C160-r01.png"
+    },
+    {
+      "theme": "swiss",
+      "id": "C161",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/swiss/illustrations/C161/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/swiss/Art/illustration_C161.png",
+        "sha256": "1fa80222627b13f2ff6405da669f6e50bb00a0100727189ed4f7490ca263a1e6",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/swiss/illustrations/C161/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/swiss/icons/icon_C161.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/swiss/icon_C161.png",
+        "sha256": "475b92cece32e6bf106db87cde147e3127420e97b5cf5b9b7d36618193ff9afa",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/swiss.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/swiss/C161-r01.png"
+    },
+    {
+      "theme": "sancai",
+      "id": "C159",
+      "revision": "r04",
+      "illustration": {
+        "source": "ArtSource/Art11/sancai/illustrations/C159/r04/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/sancai/Art/illustration_C159.png",
+        "sha256": "fb10551f9a6484945622c89fa80fe9e86801d7cf95a47a9dc6994a73346f78ab",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/sancai/illustrations/C159/r04/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/sancai/icons/icon_C159.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/sancai/icon_C159.png",
+        "sha256": "a8e958a17905548bccb31146930cad119f8f0b0dbbf6e42dd2f877b7f1d5eccd",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/sancai.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/sancai/C159-r04.png"
+    },
+    {
+      "theme": "sancai",
+      "id": "C160",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/sancai/illustrations/C160/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/sancai/Art/illustration_C160.png",
+        "sha256": "bd5efdcb9f6cf032e42e18988051d245f970ff309bb5091fdee7ec2e95c7891d",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/sancai/illustrations/C160/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/sancai/icons/icon_C160.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/sancai/icon_C160.png",
+        "sha256": "dc6fbf4fd4ed56e71bdbf018bcc9882401cf81d4eff0d58eda45fb1004462f69",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/sancai.json",
+        "coordinatorNote": "V1.1.5 coordinator: sancai already had nine override squares (make_crops caps a theme at ten), so this icon uses the automatic square instead of the W8B override; rebaked by make_crops.py, replacing fd2c447ddf361ea3e9cd2ff6d22702fb3b9054b96772b1b9e9adbeb05c376fce"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/sancai/C160-r01.png"
+    },
+    {
+      "theme": "sancai",
+      "id": "C161",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/sancai/illustrations/C161/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/sancai/Art/illustration_C161.png",
+        "sha256": "027c3f9a98fa941fba450e9e5ca4b67d071b59711d9da3a976c5f996255eed93",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/sancai/illustrations/C161/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/sancai/icons/icon_C161.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/sancai/icon_C161.png",
+        "sha256": "603f6207c902d342c7b59b3152e774e8e24c133f35722afd0e78dc7819112158",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/sancai.json",
+        "coordinatorNote": "V1.1.5 coordinator: sancai already had nine override squares (make_crops caps a theme at ten), so this icon uses the automatic square instead of the W8B override; rebaked by make_crops.py, replacing ca6d9556ca32ebc8d3601147f0d855153f6b333ff56c698948b801f7acad2150"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/sancai/C161-r01.png"
+    },
+    {
+      "theme": "comic",
+      "id": "C159",
+      "revision": "r02",
+      "illustration": {
+        "source": "ArtSource/Art11/comic/illustrations/C159/r02/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/comic/Art/illustration_C159.png",
+        "sha256": "5588cb56ce3ca909e439ee37142fdcfd72e7dc34dff8867bf61244c6cc7c9970",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/comic/illustrations/C159/r02/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/comic/icons/icon_C159.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/comic/icon_C159.png",
+        "sha256": "dee8f530a58a29aaa706e6d9b5377da000f5f7e9fc178eb1157318837702a548",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/comic.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/comic/C159-r02.png"
+    },
+    {
+      "theme": "comic",
+      "id": "C160",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/comic/illustrations/C160/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/comic/Art/illustration_C160.png",
+        "sha256": "fd104f9f1659c2c2b5e516cfea9873a38a6e8624452d4c8c5f5f8f217afb48d0",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/comic/illustrations/C160/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/comic/icons/icon_C160.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/comic/icon_C160.png",
+        "sha256": "4a3fa59fbc3f6566c5784bbb23bb4123537fe1525f5a058fe5133f1e97456df5",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/comic.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/comic/C160-r01.png"
+    },
+    {
+      "theme": "comic",
+      "id": "C161",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/comic/illustrations/C161/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/comic/Art/illustration_C161.png",
+        "sha256": "f0af436482f5c0d906f88b2a68521c2850508a6d9eac5b3aa55c75216cc0c586",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/comic/illustrations/C161/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/comic/icons/icon_C161.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/comic/icon_C161.png",
+        "sha256": "288a6c62e429094e537b2977162e6b446b00a2248fa5929af144c38a20c0273e",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/comic.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/comic/C161-r01.png"
+    },
+    {
+      "theme": "deco",
+      "id": "C159",
+      "revision": "r02",
+      "illustration": {
+        "source": "ArtSource/Art11/deco/illustrations/C159/r02/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/deco/Art/illustration_C159.png",
+        "sha256": "40b1adf2f7d194189072bd6331ec0dc7e21113ee7e692c8c78e28b6bf6fe26ba",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/deco/illustrations/C159/r02/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/deco/icons/icon_C159.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/deco/icon_C159.png",
+        "sha256": "bc29795ddfe249705e2bddb89f9a05d0e8ecde26c6ce0a04f54cb7d5ee2447db",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/deco.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/deco/C159-r02.png"
+    },
+    {
+      "theme": "deco",
+      "id": "C160",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/deco/illustrations/C160/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/deco/Art/illustration_C160.png",
+        "sha256": "1ec6944f49f105267e2a5a3d2d39f13c5e3e8a371bb654e125947a406661ddf8",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/deco/illustrations/C160/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/deco/icons/icon_C160.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/deco/icon_C160.png",
+        "sha256": "500da3732136388dd3afa70b7d258a657c92e313e7348fe82b84da6f7e7ee430",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/deco.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/deco/C160-r01.png"
+    },
+    {
+      "theme": "deco",
+      "id": "C161",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/deco/illustrations/C161/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/deco/Art/illustration_C161.png",
+        "sha256": "3bcee7492b4f8dc7fa5dfdf18ad77d0b354449b2dc7eab293f14bcd10827fad8",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/deco/illustrations/C161/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/deco/icons/icon_C161.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/deco/icon_C161.png",
+        "sha256": "be2a840fb5c8139aebc36faffc46274f8112fd32e97a27cba41903641e75dd02",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/deco.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/deco/C161-r01.png"
+    },
+    {
+      "theme": "glass",
+      "id": "C159",
+      "revision": "r06",
+      "illustration": {
+        "source": "ArtSource/Art11/glass/illustrations/C159/r06/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/glass/Art/illustration_C159.png",
+        "sha256": "b46cebfa1a32a3f230e85c6fd2bc143de3d4b7ebc3c4e9c320e5520bdde642ec",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/glass/illustrations/C159/r06/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/glass/icons/icon_C159.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/glass/icon_C159.png",
+        "sha256": "23747a971b070c2c3774d916b8373e67ece19a455bf535cfc5d6c3034582dc50",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/glass.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/glass/C159-r06.png"
+    },
+    {
+      "theme": "glass",
+      "id": "C160",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/glass/illustrations/C160/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/glass/Art/illustration_C160.png",
+        "sha256": "0e38e89c9b3047d872add33bce275752090c2b4de72fdbd229eccec38695c432",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/glass/illustrations/C160/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/glass/icons/icon_C160.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/glass/icon_C160.png",
+        "sha256": "5b792d0c7bd5c02d126b645458319fd58b5acffc8fb872de480a3d7b1008717d",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/glass.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/glass/C160-r01.png"
+    },
+    {
+      "theme": "glass",
+      "id": "C161",
+      "revision": "r01",
+      "illustration": {
+        "source": "ArtSource/Art11/glass/illustrations/C161/r01/original.png",
+        "target": "DicePrototype/Assets/Resources/Themes/glass/Art/illustration_C161.png",
+        "sha256": "61b87309c94c094e8ef5d6aec72da284844deef43bc271f643856dd908779804",
+        "size": [
+          1254,
+          1254
+        ],
+        "record": "ArtSource/Art11/glass/illustrations/C161/r01/record.json"
+      },
+      "icon": {
+        "source": "ArtSource/Art11/glass/icons/icon_C161.png",
+        "target": "DicePrototype/Assets/Art/Art11/Icons/glass/icon_C161.png",
+        "sha256": "f9e52c522af620a3469a000e2eb9b9be411216ee385251a0ed90cbbc83be7b97",
+        "size": [
+          160,
+          160
+        ],
+        "cropTable": "artifacts/cache/v115/art/crops/glass.json"
+      },
+      "comparison": "artifacts/cache/v115/art/comparisons/glass/C161-r01.png"
+    }
+  ],
+  "removeAfterCoordinatorReview": []
+}

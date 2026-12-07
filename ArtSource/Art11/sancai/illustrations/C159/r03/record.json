@@ -1,0 +1,146 @@
+{
+  "schema": "artgen-record-1",
+  "toolVersion": "artgen-1.2",
+  "jobId": "V11-SANCAI-C159",
+  "jobPath": "ArtSource/Art11/sancai/illustrations/C159/job.json",
+  "jobSha256": "3d6a6e09bbeefbe7da2e422b5542464ed8cd65d4247eaf315e832ba7d69e617f",
+  "category": "illustration",
+  "revision": "r03",
+  "mode": "edit",
+  "transparentRequired": true,
+  "content": {
+    "contentId": "C159",
+    "list": "controllers",
+    "displayName": "步步高升",
+    "configDescription": "有顺子时得分×1.5，顺子每多1个连续点数再+2。5 连 ×1.5，6 连 ×3.5。有简单顺子时从更短的顺子算起。同名的这张卡只能持有一张。",
+    "configPath": "DicePrototype/Assets/Game/Data/P0Config.json",
+    "configSha256": "3f9df7c1842c2140c9869ee7290f5ed03fca8772122b2e67d9ac3ce48bbe3650"
+  },
+  "styleKit": {
+    "path": "ArtSource/StyleKit/themes/sancai/style_kit.json",
+    "sha256": "a782bc0be1c2f8142d635e93c7b897fc619a4813b177edaf145c715cd02fe8c6",
+    "kitVersion": "theme-sancai-0.2",
+    "status": "PROPOSED (2026-11-17): anchors are crops of the four card illustrations on the user-chosen 唐三彩陶坊 concept page (ArtSource/StyleKit/themes/sancai/concepts/card.png); awaiting the user's review at checkpoint 3 with the first representative redraws."
+  },
+  "references": [
+    {
+      "index": 1,
+      "path": "ArtSource/StyleKit/themes/sancai/plates/illustration_plate_theme-sancai-0.1.png",
+      "sha256": "ec2beddf08039e823a15f011bc62f147c80b668c2944577ff286a0e061184e43",
+      "role": "STYLE PLATE: four card illustrations in the Tang sancai glazed-pottery style of this game, cropped from concept art and still standing on their cream crackle-glaze card backdrop. Copy their rendering exactly (sculpted glazed ceramic forms, glossy lead glaze with fine crackle, glaze pooling and runs, amber, green and cream glazes with cobalt and iron red, warm umber shadows). Do not copy their subjects, their layout, the crackle-glaze backdrop or the frame ornaments. The pip colours of the dice on the plate are not a style rule: pips follow the subject."
+    },
+    {
+      "index": 2,
+      "path": "ArtSource/Art11/default/illustrations/C159/r03/original.png",
+      "sha256": "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02",
+      "role": "SUBJECT REFERENCE: the same card drawn in the game's default style. Keep its objects, their arrangement, the idea, and every colour that carries game information: dice pips keep the reference's colours (dark pips stay dark, in the darkest ink of reference image 1; red pips stay red; blue pips stay blue), coloured die faces keep their colour, gold stays gold, and glass or transparent parts stay transparent. Never colour neutral dark pips red or blue. Ignore everything else about its rendering (outlines, shading, halftone, exact shades) and draw it in the style of reference image 1."
+    },
+    {
+      "index": 3,
+      "path": "ArtSource/Art11/sancai/illustrations/C159/r02/original.png",
+      "sha256": "3bda3d7d88f175d2f97861d11d1d54ad35765ae032d38c58bda16fe32b8fccb5",
+      "role": "EDIT TARGET: the image to modify. Keep its subject, composition, colours and line work; change only what the edit instruction says."
+    }
+  ],
+  "prompt": {
+    "imagePromptPath": "ArtSource/Art11/sancai/illustrations/C159/r03/prompt.txt",
+    "imagePromptFileSha256": "75a5899e52e23e0eb685ffb56b1b23e561a86e8242a7423bb7265eff82e4f708",
+    "agentRequestPath": "ArtSource/Art11/sancai/illustrations/C159/r03/codex-request.txt",
+    "agentRequestFileSha256": "6a06d013de980d062b8f0252c5152ed8725decc3f9e7d4513b59d395d160ffae"
+  },
+  "codex": {
+    "route": "in-session Codex image tool; source events archived using artgen run checks",
+    "threadId": "01a25135-cc2c-71b1-bdc9-64352d7cb147",
+    "sessionLog": "ArtSource/Art11/sancai/illustrations/C159/r03/codex-image-evidence.jsonl",
+    "sourceSessionLog": "C:\\Users\\f\\.codex\\sessions\\2026\\12\\07\\rollout-2026-12-07T10-53-29-01a25135-cc2c-71b1-bdc9-64352d7cb147.jsonl",
+    "agentModel": "gpt-6.2-sol",
+    "durationSeconds": 31.7,
+    "quotaUsedPercentFirst": 43.0,
+    "quotaUsedPercentLast": 43.0
+  },
+  "imageTool": {
+    "name": "image_gen.imagegen (Codex built-in)",
+    "modelSnapshot": "not exposed by the tool; OpenAI documents the built-in tool as gpt-image-2",
+    "generations": [
+      {
+        "id": "exec-58f228f4-5d53-4375-a199-b76c5bcbf334",
+        "kind": "image_gen.generation",
+        "status": "completed",
+        "failure": null,
+        "revisedPrompt": "Edit the EDIT TARGET (reference image 3). Change only this: Correct only the four dice faces that now show a pale pip on a dark side: render each of those faces as shaded cream ceramic glaze with deep dark umber recessed pips. The corrected side face may be shaded darker than the other cream faces, with an unmistakably dark neutral pip. Preserve the four dice positions, shapes, all other faces and pips, the bamboo and leaves, shadows and transparent canvas. Keep everything else as it is.\nSubject, for context only: an upright bamboo stalk with visible joints and broad fans of leaves, dice alternating sides on progressively higher nodes, short rising strokes beside the tip. Must keep: dice perch on successive nodes of one upright bamboo stalk, each die higher than the last; dice pips coloured exactly as in the subject reference (dark pips stay dark, never recoloured red or blue).\nStyle: Match the STYLE PLATE (reference image 1) exactly: Tang-dynasty sancai glazed pottery. Every object is a sculpted, slightly chunky glazed ceramic piece in soft relief: thick glossy lead glaze with fine crackle (crazing) lines, softly rounded edges, glaze that pools in hollows and runs in a few drips, small bright specular highlights on the glaze, warm unglazed umber clay in the deepest shadows. Colour comes from the three sancai glazes (amber ochre, copper green and cream) with cobalt blue as the rare fourth glaze. Dice are cream-glazed cubes with crackle and deep, glossy dark umber pips; cobalt or iron-red pips only when the subject names blue or red pips. Three-quarter view from slightly above; light from the upper left.\nColour roles: Cream glaze #F0D7AA for lit surfaces and dice bodies, with #FBF0DC only for the brightest glaze highlights; amber ochre #D98E2B for gold, brass, coins, flames and warm accents; copper green #557A2C for leaves, rims and secondary areas; cobalt blue #2C4E9A for blue pips, water and blue objects; iron red #B5481E for red pips and red objects; umber #5A3614 for thin outlines, neutral pips and the deepest shadows. No other hues, no neon, no glow.\nComposition: One cohesive subject group of at most three objects, centred on a square canvas; the subject spans roughly 70 to 95 percent of the canvas width without touching the edges, with even transparent margin on every side; the silhouette must stay readable at 64 pixels. Two or three short glazed relief strokes are allowed when they express the effect. The card frame of the game draws its own backdrop, so the illustration has no background field at all.\nOutput: True transparent alpha background with no backdrop of any colour and no background shapes. A single finished illustration, not a sheet of variants.\nAvoid: text, letters, numbers, labels, prices, card frames, UI elements, a background tile, plaque or field, cloud-scroll frame ornaments, paper or coloured backdrop, ground scenery, checkerboard, photorealism, plastic 3D-render look, chrome, flat vector shapes without glaze, pixel art, neon glow, grunge, human characters, expressive faces.",
+        "transparentBackground": true,
+        "inputImages": [
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\themes\\sancai\\plates\\illustration_plate_theme-sancai-0.1.png",
+            "sha256": "ec2beddf08039e823a15f011bc62f147c80b668c2944577ff286a0e061184e43"
+          },
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\Art11\\default\\illustrations\\C159\\r03\\original.png",
+            "sha256": "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02"
+          },
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\Art11\\sancai\\illustrations\\C159\\r02\\original.png",
+            "sha256": "3bda3d7d88f175d2f97861d11d1d54ad35765ae032d38c58bda16fe32b8fccb5"
+          }
+        ],
+        "savedPath": "C:\\Users\\f\\.codex\\generated_images\\01a25135-cc2c-71b1-bdc9-64352d7cb147\\exec-58f228f4-5d53-4375-a199-b76c5bcbf334.png",
+        "generationId": "8572d8e0-f75a-43c9-bf03-01a5703e4492"
+      }
+    ],
+    "runChecks": {
+      "imageCallCount": 1,
+      "generationCount": 1,
+      "callReferencedImagePaths": [
+        "E:/agent_workspace/gpt/game2/ArtSource/StyleKit/themes/sancai/plates/illustration_plate_theme-sancai-0.1.png",
+        "E:/agent_workspace/gpt/game2/ArtSource/Art11/default/illustrations/C159/r03/original.png",
+        "E:/agent_workspace/gpt/game2/ArtSource/Art11/sancai/illustrations/C159/r02/original.png"
+      ],
+      "modelInputImages": [
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\themes\\sancai\\plates\\illustration_plate_theme-sancai-0.1.png",
+          "sha256": "ec2beddf08039e823a15f011bc62f147c80b668c2944577ff286a0e061184e43"
+        },
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\Art11\\default\\illustrations\\C159\\r03\\original.png",
+          "sha256": "be6ffe91bf4fd19fdea1490db29ee756bc730d0dc9270ac78f53a251ceddce02"
+        },
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\Art11\\sancai\\illustrations\\C159\\r02\\original.png",
+          "sha256": "3bda3d7d88f175d2f97861d11d1d54ad35765ae032d38c58bda16fe32b8fccb5"
+        }
+      ],
+      "transparentRequested": true,
+      "callPromptExact": null,
+      "revisedPromptExact": true
+    }
+  },
+  "output": {
+    "sourcePath": "C:\\Users\\f\\.codex\\generated_images\\01a25135-cc2c-71b1-bdc9-64352d7cb147\\exec-58f228f4-5d53-4375-a199-b76c5bcbf334.png",
+    "archivedPath": "ArtSource/Art11/sancai/illustrations/C159/r03/original.png",
+    "sha256": "65757f40aad4399970de227b072f5edad414496a91ee172a1a4494946e2e1fa2",
+    "copiedByteIdentical": true,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "transparentShare": 0.6948,
+    "alphaBounds": [
+      147,
+      40,
+      1107,
+      1214
+    ],
+    "subjectWidthShare": 0.7656,
+    "subjectHeightShare": 0.9362,
+    "subjectAreaShare": 0.289
+  },
+  "runValid": true,
+  "runProblems": [],
+  "status": "CANDIDATE: review pending",
+  "recordedUtc": "2026-12-07T16:29:05.019777+00:00"
+}

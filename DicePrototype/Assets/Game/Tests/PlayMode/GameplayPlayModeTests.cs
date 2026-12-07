@@ -136,8 +136,8 @@ namespace DiceCraft.Tests
             }
             string[] ids = app.Config.controllers.Select(c => c.id).Concat(app.Config.consumables.Select(c => c.id))
                 .Concat(app.Config.services.Select(c => c.id)).Concat(app.Config.diceUpgrades.Select(c => c.id)).ToArray();
-            Assert.That(ids.Length, Is.EqualTo(184)); // p1.1.3: 150 controllers, 13 items, 11 services, 10 die upgrades (U07 retired; was 185)
-            Assert.That(app.contentIcons, Has.Length.EqualTo(184));
+            Assert.That(ids.Length, Is.EqualTo(187)); // p1.1.5: 153 controllers (C159-C161 new), 13 items, 11 services, 10 die upgrades (was 184; v115 T-045)
+            Assert.That(app.contentIcons, Has.Length.EqualTo(187));
             Assert.That(app.contentIcons.All(sprite => sprite != null), Is.True);
             CollectionAssert.AreEquivalent(ids, app.contentIcons.Select(sprite =>
             {

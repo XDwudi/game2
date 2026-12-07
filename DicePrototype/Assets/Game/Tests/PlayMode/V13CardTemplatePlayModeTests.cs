@@ -537,7 +537,7 @@ namespace DiceCraft.Tests
         /// <summary>CARD_TEMPLATE §7: the compact icon is the current theme's baked icon, then the default theme's, then the
         /// whole illustration; looked up once per (theme, id) and forgotten on a theme switch. The baked icons are imported
         /// as 160-px sprites with mipmaps (trilinear), and the play row's compact cards draw them.
-        /// V1.1 (W22i): every style bakes all 184 icons, and a style with art of its own never shows another style's picture
+        /// V1.1 (W22i): every style bakes all its icons (187 in p1.1.5), and a style with art of its own never shows another style's picture
         /// (its icon, then its own illustration, then the default's: PLAY_W22I_02); Swiss's C01 is now its own icon.</summary>
         [UnityTest] public IEnumerator PLAY_V13_CompactIconsResolveThemeThenDefaultThenIllustration()
         {
