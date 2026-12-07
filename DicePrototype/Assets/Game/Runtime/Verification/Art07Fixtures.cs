@@ -6,8 +6,9 @@ using UnityEngine.UI;
 
 namespace DiceCraft.Verification
 {
-    // Burst08: the G147 table with the five-of-a-kind level raised to 20, so the top presentation tier (total multiplier
-    // >= x8192) still has a reproducible scene after p0.8.0 compressed the controller multipliers. G147 itself stays the golden example.
+    // Burst08: the G147 table with the five-of-a-kind level raised (20 in p0.8.0, 42 in p1.1.1, 56 since p1.1.5), so the top
+    // presentation tier (total multiplier >= x8192) still has a reproducible scene after p0.8.0 compressed the controller
+    // multipliers. G147 itself stays the golden example.
     // Burst09: the Burst08 hand against a 50,000 target. p0.9.0 celebrates by share of the stage target only; since p1.1.1
     // (RULES_DELTA 13 row 5) the top high-score tier needs a hand worth at least ten times its frozen target (it was twice
     // the target, and the scene's target 250,000). The hand also qualifies the stage.
@@ -33,7 +34,7 @@ namespace DiceCraft.Verification
                 seed = 20261031, diceRngState = 20261031, shopRngState = 20261032, effectRngState = 20261033,
                 stageIndex = 0, gold = 30, target = "1800000", score = "0", capacityOverride = 5,
                 remainingSubmissions = 3, rollsRemaining = 2, consumableSlots = 5,
-                handLevels = cfg.handDefinitions.Select(h => new HandLevel { handId = h.id, level = !golden ? 0 : burst && h.id == "five_kind" ? 42 : 4 }).ToList(), // p1.1.1: level 42 (x180) keeps the burst scenes in the top tier and above twice the 250,000 target (level 20 before)
+                handLevels = cfg.handDefinitions.Select(h => new HandLevel { handId = h.id, level = !golden ? 0 : burst && h.id == "five_kind" ? 56 : 4 }).ToList(), // p1.1.5: level 56 (12 + 56 x 4 = x236) keeps the burst scenes in the top tier and ten times the 50,000 target; the p1.1.1 level 42 gives 389,610 under p1.1.5 (level 20 before p1.1.1). Debug levels go to 100.
                 colorLevels = cfg.colorDefinitions.Select(h => new HandLevel { handId = h.id, level = golden ? 4 : 0 }).ToList()
             };
             int dieCount = kind == Art07FixtureKind.Debug32 ? 32 : kind == Art07FixtureKind.MaximumTable || kind == Art07FixtureKind.MaximumPool ? 10 : 5;
@@ -127,20 +128,26 @@ namespace DiceCraft.Verification
             var result = app.Send(new SessionCommand { kind = CommandKind.Submit });
             if (!result.accepted || result.pendingSave) throw new InvalidOperationException("Art fixture submission rejected: " + result.error);
             var receipt = PresentationReceiptAdapter.BuildCommitted(result, before, app.Session.State, app.Config);
-            // p1.1.1 (W7a): 36 base x five-of-a-kind 28 x bonus line 8.75 (all-blue level 4 +2.25, C30 +2.5, C32 +3) x cards 9
-            // (C02 x3, C31 x3) = 79380, total multiplier 2205 (tier 4); with level 42 it is 36 x 180 x 8.75 x 9 = 510300, multiplier 14175 (tier 5).
-            // p1.1.0 had 181440 / 5040 and, at level 20, 596160 / 16560.
-            if (expectedKind == Art07FixtureKind.G147 && (receipt.ScoreDecimal != "79380" || receipt.MultiplierNumeratorDecimal != "2205" || receipt.MultiplierDenominatorDecimal != "1" || receipt.ChainCount != 4 || receipt.ComboTier != 4 || receipt.QualifiedAfter))
+            // p1.1.5 (RULES_DELTA 2.1, 2.2; TEST_CHANGES T-026): base 30 + 2 unused rolls x 3 = 36; hand multiplier five of a kind
+            // level 4 (12 + 4 x 4 = 28) plus all-blue level 4 (1 + 4 x 1 = +5) = x33; bonus line 1 + C30 2.5 + C32 3 = x6.5; cards
+            // C02 x3 and C31 x3 = x9. 36 x 33 x 6.5 x 9 = 69498, total multiplier 33 x 6.5 x 9 = 3861/2 (tier 4: >= 1024).
+            // The burst scenes at level 56: five of a kind 12 + 56 x 4 = 236, plus all-blue 5 = x241; 36 x 241 x 6.5 x 9 = 507546,
+            // total multiplier 28197/2 (tier 5: >= 8192); 507,546 is more than ten times Burst09's 50,000 target.
+            // p1.1.4 had 79380 / 2205 and 510300 / 14175 at level 42 (the colour was a bonus line entry); p1.1.0 181440 / 5040
+            // and, at level 20, 596160 / 16560.
+            if (expectedKind == Art07FixtureKind.G147 && (receipt.ScoreDecimal != "69498" || receipt.MultiplierNumeratorDecimal != "3861" || receipt.MultiplierDenominatorDecimal != "2" || receipt.ChainCount != 4 || receipt.ComboTier != 4 || receipt.QualifiedAfter))
                 throw new InvalidOperationException("G147 final presentation does not match the frozen example.");
-            if (expectedKind == Art07FixtureKind.Burst08 && (receipt.ScoreDecimal != "510300" || receipt.MultiplierNumeratorDecimal != "14175" || receipt.MultiplierDenominatorDecimal != "1" || receipt.ChainCount != 4 || receipt.ComboTier != 5 || receipt.QualifiedAfter))
+            if (expectedKind == Art07FixtureKind.Burst08 && (receipt.ScoreDecimal != "507546" || receipt.MultiplierNumeratorDecimal != "28197" || receipt.MultiplierDenominatorDecimal != "2" || receipt.ChainCount != 4 || receipt.ComboTier != 5 || receipt.QualifiedAfter))
                 throw new InvalidOperationException("Burst08 final presentation is not the top tier it was built to be.");
-            if (expectedKind == Art07FixtureKind.Burst09 && (receipt.ScoreDecimal != "510300" || receipt.MultiplierNumeratorDecimal != "14175" || receipt.ComboTier != 5 || !receipt.QualifiedAfter
+            if (expectedKind == Art07FixtureKind.Burst09 && (receipt.ScoreDecimal != "507546" || receipt.MultiplierNumeratorDecimal != "28197" || receipt.ComboTier != 5 || !receipt.QualifiedAfter
                 // p1.1.1 (W7b): the scene exists for the top celebration tier, read against the target frozen with the hand.
                 || receipt.HandTarget != "50000" || HighScore073.Tier(receipt.ScoreDecimal, receipt.HandTarget, receipt.ComboTier) != HighScore073.Burst))
-                throw new InvalidOperationException("Burst09 must score 510,300 against its 50,000 target.");
+                throw new InvalidOperationException("Burst09 must score 507,546 against its 50,000 target.");
             // p1.1.1 (W7a): no card zeroes a hand any more. The scene keeps its name and its cards; 千年老二 without a five
-            // now halves it: (10 + 2 unused rolls x 3) x five-of-a-kind 12 x bonus line 1.25 x 1/2 = 120, still tier 0.
-            if (expectedKind == Art07FixtureKind.ZeroMultiplier && (receipt.ScoreDecimal != "120" || !receipt.Events.Any(e => e.EffectFamily == "controller" && e.AbilityId == "C49" && e.Operand == "1/2") || receipt.ComboTier != 0 || !receipt.Events.Any(e => e.EffectFamily == "SubmissionIncome") || !receipt.Events.Any(e => e.EffectFamily == "HandGrown")))
+            // now halves it. p1.1.5 (RULES_DELTA 2.1, 2.2): five blue twos, all levels 0: base 10 + 2 unused rolls x 3 = 16;
+            // hand multiplier five of a kind 12 plus all-blue level 0 (+1) = x13; no bonus (x1); C49 x1/2. 16 x 13 x 1/2 = 104,
+            // total multiplier 13/2, still tier 0. (p1.1.4: 16 x 12 x bonus line 1.25 x 1/2 = 120.)
+            if (expectedKind == Art07FixtureKind.ZeroMultiplier && (receipt.ScoreDecimal != "104" || !receipt.Events.Any(e => e.EffectFamily == "controller" && e.AbilityId == "C49" && e.Operand == "1/2") || receipt.ComboTier != 0 || !receipt.Events.Any(e => e.EffectFamily == "SubmissionIncome") || !receipt.Events.Any(e => e.EffectFamily == "HandGrown")))
                 throw new InvalidOperationException("The halved-hand (former zero multiplier) fixture lost its half factor or its legal post-score effects.");
             if(expectedKind==Art07FixtureKind.PermanentPost&&(!result.receipt.effects.Any(e=>e.kind=="FaceValueChanged"&&e.oldValue==3&&e.newValue==4)||!result.receipt.effects.Any(e=>e.kind=="ControllerDestroyed")))
                 throw new InvalidOperationException("Permanent-post fixture did not actually change its faces and destroy its risk source.");
@@ -160,13 +167,13 @@ namespace DiceCraft.Verification
             if (state == null || !state.debugWorkspace || !state.isDebug || state.phase != "Selecting") throw new InvalidOperationException("Fixture is not an applied independent debug scene.");
             if (kind == Art07FixtureKind.G147 || kind == Art07FixtureKind.Burst08 || kind == Art07FixtureKind.Burst09)
             {
-                string expected = kind == Art07FixtureKind.G147 ? "79380" : "510300";
+                string expected = kind == Art07FixtureKind.G147 ? "69498" : "507546"; // p1.1.5, see Submit (p1.1.4: 79380 and 510300)
                 if (preview?.minimum?.score != expected || preview.maximum.score != expected || preview.isRandom || state.stage.target != (kind == Art07FixtureKind.Burst09 ? "50000" : "1800000") || state.stage.score != "0" || state.stage.qualified || state.hand.rollsRemaining != 2 || state.hand.orderedLockedIds.Count != 5)
                     throw new InvalidOperationException(kind + " fixture differs from the authoritative example.");
             }
             if ((kind == Art07FixtureKind.MaximumTable || kind == Art07FixtureKind.MaximumPool) && (state.dice.Count != 10 || state.controllers.Count != 10 || state.stage.capacity != 8 || state.inventory.Count != 5)) throw new InvalidOperationException("Maximum ordinary-sized fixture is incomplete.");
             if (kind == Art07FixtureKind.Debug32 && (state.dice.Count != 32 || state.controllers.Count != 32 || state.stage.capacity != 32)) throw new InvalidOperationException("Debug32 fixture is incomplete.");
-            if (kind == Art07FixtureKind.ZeroMultiplier && (preview?.minimum?.score != "120" || !preview.minimum.multiplierFactors.Any(f => f.abilityId == "C49" && f.numerator == "1" && f.denominator == "2"))) throw new InvalidOperationException("The halved-hand (former zero multiplier) fixture contains an unexpected score.");
+            if (kind == Art07FixtureKind.ZeroMultiplier && (preview?.minimum?.score != "104" || !preview.minimum.multiplierFactors.Any(f => f.abilityId == "C49" && f.numerator == "1" && f.denominator == "2"))) throw new InvalidOperationException("The halved-hand (former zero multiplier) fixture contains an unexpected score.");
             if (kind == Art07FixtureKind.GoldenSample && !state.controllers.Select(c => c.definitionId).SequenceEqual(new[] { "C02", "C41", "C45", "C52" })) throw new InvalidOperationException("Golden sample controller identities/order changed.");
         }
     }

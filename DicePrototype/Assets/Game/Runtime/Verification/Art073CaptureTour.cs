@@ -99,7 +99,7 @@ namespace DiceCraft.Verification
             report.screenWidth=Screen.width;report.screenHeight=Screen.height;
             if(!string.IsNullOrEmpty(fixture))
             {
-                // Reference image 4 was the p0.6.0 G147 hand (967,680 at x26,880). Under p0.8.0 pass Burst08 for the top tier (p1.1.1: 510,300 at x14,175).
+                // Reference image 4 was the p0.6.0 G147 hand (967,680 at x26,880). Under p0.8.0 pass Burst08 for the top tier (p1.1.1: 510,300 at x14,175; p1.1.5: 507,546 at x28,197/2).
                 var kind=(Art07FixtureKind)Enum.Parse(typeof(Art07FixtureKind),fixture);
                 Art07Fixtures.Apply(app,kind);yield return new WaitForSecondsRealtime(.8f);
                 yield return Capture("fixture-"+fixture+"-before");

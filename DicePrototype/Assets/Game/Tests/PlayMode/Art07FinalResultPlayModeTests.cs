@@ -39,7 +39,7 @@ namespace DiceCraft.Tests
                 double limit=Time.realtimeSinceStartupAsDouble+6;
                 while(app.PresentationPlaying07&&Time.realtimeSinceStartupAsDouble<limit)yield return null;
                 Assert.That(app.PresentationPlaying07||app.IsBusy,Is.False);Assert.That(app.StablePresentationResultVisible07,Is.True,mode);
-                Assert.That(VisibleFinalText07("StableResultScore07").text.Replace(",",""),Is.EqualTo("79380")); // p1.1.1 (W7a): 36 x 28 x 8.75 x 9, was 181440
+                Assert.That(VisibleFinalText07("StableResultScore07").text.Replace(",",""),Is.EqualTo("69498")); // p1.1.5 (T-026): 36 x 33 x 6.5 x 9; p1.1.4 36 x 28 x 8.75 x 9 = 79380, p1.1.0 181440
                 // v1.1 (W09): "生效 N 张" instead of "连锁 N" (DEV_PLAN 4.1 item 4). V1.1 (W11, PLAY_LAYOUT 3): the kept
                 // result is the formula row, so the multiplier is its chips (base x each factor = total), not one "x5,040".
                 Assert.That(VisibleFinalText07("FormulaCaptionText11").text,Is.EqualTo("上一手 · 生效 4 张"));
@@ -60,7 +60,8 @@ namespace DiceCraft.Tests
             string state=GameSession.StateHash(app.Session.State);byte[] save=File.ReadAllBytes(app.SaveLocation);app.SkipVisual();
             // p1.1.1 (W7a; RULES_DELTA 4.2 C49): 千年老二 without a five halves the hand, it no longer zeroes it. The scene scores
             // 16 x 12 x 1.25 x 1/2 = 120 (was 0) and the card chip reads the half; the post-score changes are kept as before.
-            Assert.That(app.StablePresentationResultVisible07,Is.True);Assert.That(VisibleFinalText07("StableResultScore07").text,Is.EqualTo("120"));
+            // p1.1.5 (T-026; RULES_DELTA 2.1, 2.2): the all-blue level 0 (+1) joins the hand multiplier: 16 x 13 x 1 x 1/2 = 104.
+            Assert.That(app.StablePresentationResultVisible07,Is.True);Assert.That(VisibleFinalText07("StableResultScore07").text,Is.EqualTo("104"));
             // V1.1 (W11): the post-score changes stay beside the record button.
             var income=app.Session.State.processedReceipts.Last().effects.Single(e=>e.kind=="SubmissionIncome");
             Assert.That(income.newValue,Is.Positive);
@@ -122,7 +123,7 @@ namespace DiceCraft.Tests
             FinalOptions07("Normal",false);
             var before=app.Session.State;var result=app.Send(new SessionCommand{kind=CommandKind.Submit});Assert.That(result.accepted,Is.True,result.error);
             var receipt=PresentationReceiptAdapter.BuildCommitted(result,before,app.Session.State,app.Config);Assert.That(receipt.ComboTier,Is.EqualTo(5));
-            if(!tenCards)Assert.That(receipt.ScoreDecimal,Is.EqualTo("510300")); // p1.1.1 (W7a): the burst scene at level 42, was 596160
+            if(!tenCards)Assert.That(receipt.ScoreDecimal,Is.EqualTo("507546")); // p1.1.5 (T-026): the burst scene at level 56, 36 x 241 x 6.5 x 9; p1.1.4 510300 at level 42, p1.1.0 596160
             string stateHash=GameSession.StateHash(app.Session.State);byte[] save=File.ReadAllBytes(app.SaveLocation);
             yield return WaitFxPhase07(PresentationPhase.FinalScore);
             var view=LiveFx07("fx_combo_burst").Single();Assert.That(view.GetComponent<Art07ScoreBurstLayout>().IsConfigured,Is.True);Assert.That(view.transform.localScale,Is.EqualTo(Vector3.one));

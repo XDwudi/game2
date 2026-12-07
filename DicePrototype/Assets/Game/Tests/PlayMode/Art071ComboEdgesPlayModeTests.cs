@@ -32,7 +32,10 @@ namespace DiceCraft.Tests
                         // the four-card table needs the level-20 scene to pass x8192 (tier 5).
                         // p1.1.1: C30, C32 and C46 add to the bonus instead of multiplying; C02 x C31 alone now stays in tier 3, the
                         // whole G147 set is x2205 (tier 4, the fixture's own check), Burst08 passes x8192 with it (tier 5).
-                        string[] defs=tier==3?new[]{"C46"}:new[]{"C02","C30","C31","C32"};
+                        // p1.1.5: the G147 set is x3861/2 (tier 4), Burst08 at level 56 x28197/2 (tier 5). The all-blue +5 left
+                        // the bonus line for the hand multiplier (x28 + 5 = x33), so C46 alone is 33 x (1 + 2) = x99, tier 2;
+                        // two C46 make 33 x (1 + 2 + 2) = x165, tier 3 (128 to 1023) again (TEST_CHANGES T-041).
+                        string[] defs=tier==3?new[]{"C46","C46"}:new[]{"C02","C30","C31","C32"};
                         // Additional C01 instances exercise the real ten-card renderer
                         // in the isolated debug fixture without altering score factors.
                         if(ten)defs=defs.Concat(Enumerable.Repeat("C01",10-defs.Length)).ToArray();
