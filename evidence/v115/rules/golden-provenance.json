@@ -10,8 +10,8 @@
     "tools/v115_config.py": "829d5c392666948d7339aeef3fa9e11d0e72699a94da59de20ea59aafd73ef62",
     "DicePrototype/Assets/Game/Data/GoldenScoresV114.json": "bd6fca85ae7dbaeebfec8c8d691ca1127369ece76e856f9d3314ea5ac480f161",
     "tools/v08_session_vectors.py": "94d67716d356520f12e366999cba0019d827920c664a55fa41a9127b410efd26",
-    "docs/specs/v115/RULES_DELTA.md": "ea9c722fea4898950f3dbcbb2dbb34268f75582b2b8affcb1d4a185ae6c5c4d4",
-    "docs/specs/v115/UPDATE_PLAN.md": "9465baca8dfd455e0ecfb6035f257945f30412d28d4e2b73fe07a5d981b92248",
+    "docs/specs/v115/RULES_DELTA.md": "fd43504b7991930abafe07dd7e5aaf83d8b15237d96d84e388787ae1652083fa",
+    "docs/specs/v115/UPDATE_PLAN.md": "becae5a24053938352f2d6072da1903b2266b8c501a2d9434390e9f9206de932",
     "docs/specs/v115/W4_OPEN_READINGS.md": "4b009bdfdd1fb89b946fcb57e872a37e27da79fc9f94265ff8682c7494e592a7",
     "docs/specs/v113/RULES_DELTA.md": "29e993b48cd40593a227cfbb8206ebe66cb2b6ab7549330ed92c2975a2cd6290",
     "docs/specs/v113/UPDATE_PROPOSAL.md": "c259ca734844a3fba18e48eca59b30828b4bf91c053ae7694b7d11d07e50ba7e",
@@ -26,7 +26,7 @@
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV115.json",
-  "golden_sha256": "2e6fcd0110f2ba2ac5c98187b03fe7b762f29f984a646406a45ed64a4101d069",
+  "golden_sha256": "a2edfb055ec955d202627d74ac54ed50863d362dc799b713fd1af5a8662fee61",
   "cases": 2582,
   "cases_by_source": {
     "new": 271,

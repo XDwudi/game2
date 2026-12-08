@@ -29,3 +29,4 @@
 
 - V115-D04 按勘误后的文字重新复核（独立复核第二轮）。
 - 规则、数值、存档结构、测试都不变。
+- 黄金文件 `GoldenScoresV115.json` 与 `evidence/v115/rules/golden-provenance.json` 记着两份方案文件的 SHA-256，勘误后用 `tools/v115_golden.py write` 重生成。差异只有这两个输入散列和派生的黄金散列，2,582 个用例逐字节不变；`check`、`tests.test_v115_golden`、`tests.test_v115_config` 通过。
