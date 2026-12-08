@@ -61,6 +61,11 @@
 | `Tests/PlayMode/V115ScorePlayModeTests.cs`（2 项） | U01：牌型表只有一行散点且可升级（Lv.0 / 12、×1、说明里没有“不能升级”），颜色页写“牌型倍率 +N（下一级 …）”，商店指定升级里散点是一格、颜色格写“牌型倍率”。U02：五颗红骰 1–5 配首当其冲、步步高升、回音壁，计分明细的牌型一步写“（含 全红 +1.5）”、回音壁与步步高升各一行、加成行下没有颜色，明细重建的总分等于得分 | V115-U01、V115-U02 |
 | `tests/test_art_v11_install.py` `test_batch_accepts_a_signed_draft_only_as_listed` | CP1 签署的默认风格插画是卡进配置前做的样张，记录里的路径指向生成时的概念目录、没有内容 id：批量安装只对 `SIGNED_DRAFTS` 里的三张、在签署的 r03 接受它，且复制来的 job.json 必须是记录里 `jobSha256` 那份；不在表里、版本不同、job 被改、记录带内容 id、记录指向别的目录各自被拒，拒绝时什么都不写 | V115-A01 |
 | `Tests/EditMode/Rules/V115ConfigTests.cs`（3 项，规则宿主 4,577 → 4,580） | C# 配置校验的同一组反例（另加非规范写法 “0120”、说明超过 28 字、名称为空、多一关）；每一档每一关的高压目标 = 1.5 倍；空难度读一档、未知难度报错；步长下限 1.10 是闭区间（恰好 ×1.10 通过、少 20 被拒） | V115-D01、V115-D07 |
+| `Tests/EditMode/Rules/V115BoundaryTests.cs`（18 项） | 补齐 F03 所列 16 张卡的边界，逐项核对手算得分与拆解，包括有效点色、再计对象、顺子门槛、成长读取及触发条件 | V115-R03 |
+| `Tests/EditMode/Session/V115ChainEventSessionTests.cs`（10 项） | 通过会话命令检查 C60 提交改面、封顶、结算与两种商店改造，C161 按成长实例计数与排除项，以及 C135 单次道具与钥匙串扣次，同时验证去重和存档往返 | V115-R05 |
+| `Tests/PlayMode/V115ReviewCapturePlayModeTests.cs` `PLAY_V115_A01_NewCardArtInThePlayRowTheShopShelfAndTheDetailOfEveryStyle`（复核第 1 轮 F02） | 六套风格各检查三处，并保存截图（`artifacts/cache/v115/review-captures/<窗口>/`）：<br>· 对局卡列：少卡时画插画；满十张时画紧凑卡图标。<br>· 商店货架。<br>· 卡牌详情。<br>每处断言画的是本风格自己的 C159–C161 图（非默认风格不借默认图），图在卡框或面板内；详情写出卡名 | V115-A01、A02 |
+| `Tests/PlayMode/V115ReviewCapturePlayModeTests.cs` `PLAY_V115_U01_ScatterOnTheShelfAndScatterAndColoursInTheHandLoot`（F05） | 六套风格下：<br>· 货架上散点一行读“Lv.0 → Lv.1 · ×1 → ×3”，全红一行读“1 级 · 牌型倍率 +3”，字在行内、价格左侧。<br>· 牌型精研战利品（L3）里散点读“直接升级：Lv.0 → Lv.2 倍率 ×1 → ×5”，全蓝读“…牌型倍率 +1 → +3”。<br>领取散点后等级 +2。保存截图 | V115-U01 |
+| `Tests/PlayMode/V115GrowthEventsPlayModeTests.cs` `PLAY_V115_U03_RealGrowthOfEachNewCounterReadsTheSameInAllFourViews`（F04） | p1.1.5 新加或改成成长卡的 19 张，每张都由游戏自己的命令真实成长一次：满足条件的提交；囤积居奇是用一次道具；水涨船高是同一手里 2233 成长。<br>断言成长效果只有一条、增量等于配置，之后在对局卡、商店构筑、浮窗、整局结果四处读到同一个当前值 | V115-U03 |
 
 ## 实现修正（测试发现的缺陷）
 
@@ -128,3 +133,9 @@
     - 一档轨迹在六套风格各一局，都是 RunWon，通关记录 0 → 1；
     - 三档轨迹在默认风格一局，RunWon，记录 2 → 3。
     - 每局 31 张图，日志错误 0（`evidence/v115/replays/final/index.json`）。
+- **独立复核第 1 轮**（Codex 只读会话，报告存为 `evidence/v115/review/round1-d8f2debd.md`）：规格符合性“有缺陷”，制作质量“未完成”。33 项中 28 项通过，1 项有缺陷，4 项未完成。
+  - F01（D04）：旧存档清除时没有提示。这是与 V1.1 用户决定 G6（“自动删除，不再提醒”）的冲突，等用户决定。
+  - F02–F05：都补了测试，见“新增的测试”最后五行。
+    - 规则宿主 4,598、会话宿主 653。
+    - 三个新 PlayMode 用例在 1080p、720p 都通过。
+  - `d8f2debd` 的冻结因此作废，补完后重新冻结。
