@@ -114,3 +114,17 @@
   - 宿主：规则 4,580、会话 643、表现 2,856、Python 783，全部通过（`evidence/v115/hosts/freeze-e32d2a7f/`）。
   - PDB 核对：5 个程序集、368 个源文件、0 不符。门禁通过，绑定 10,221 个文件。
   - 之后读构建入口时发现 F-003，这个冻结点作废，留作记录。
+- 冻结提交 `d8f2debd`（最终），一条脚本按顺序跑完，日志在 `artifacts/cache/v115/freeze3/`：
+  - 身份与测试发现：EditMode 8,211 例，PlayMode 562 例。
+  - EditMode 8,211 / 8,211（`nunit-20261208-022340.xml`）。
+  - PlayMode 1920×1080 562 / 562（`nunit-20261208-033201.xml`）；1280×720 562 / 562（`nunit-20261208-043656.xml`）。两轮都一次通过，没有授权提示。
+  - 分辨率巡检：六套风格各 11 档，第一次就全部 PASS（`freeze-d8f2debd-v115-<风格>-r1`）。
+  - 宿主：规则 4,580、会话 643、表现 2,856、Python 783。
+  - PDB 核对：5 个程序集、368 个源文件、0 不符。
+  - 门禁通过，绑定 10,357 个文件（`evidence/v115/unity/build-gate.json`）。
+  - 构建：Windows x64 构建 `cea02c52…`，macOS Universal 构建 `69f73bcc…`，都成功。
+  - 打包：Windows ZIP 465,882,741 字节，313 个文件；macOS ZIP 506,299,612 字节，315 个文件。
+  - 成品回放（解压 Windows 包）：
+    - 一档轨迹在六套风格各一局，都是 RunWon，通关记录 0 → 1；
+    - 三档轨迹在默认风格一局，RunWon，记录 2 → 3。
+    - 每局 31 张图，日志错误 0（`evidence/v115/replays/final/index.json`）。

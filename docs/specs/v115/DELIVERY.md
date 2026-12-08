@@ -4,7 +4,12 @@
 
 ## 冻结提交
 
-`codex/v1.1.5` 的 `0969f915e2503a6ccf8571779269ab2b9f0b8f70`：CP1 签署后的规则、文字、字体、六套风格美术都已入库。
+`codex/v1.1.5` 的 `d8f2debdfe7afa3ab2b9ac4a9517e8c0823603c1`：CP1 签署后的规则、文字、字体、六套风格美术都已入库。
+
+此前有两个冻结点作废，逐轮记录在 TEST_CHANGES 的运行记录：
+
+- `0969f915`：Python 全套有一个发布夹具没跟着改（T-043）。
+- `e32d2a7f`：发行构建的内容检查还是 p1.1.4 的数（F-003）。
 
 - 冻结后到门禁、构建完成之前不再提交，因为门禁要求构建身份的 `sourceCommit` 等于 HEAD。
 - 每次 Unity 运行前后执行 `git checkout -- DicePrototype/Assets/Game/Fonts/DiceChineseFallback.asset`。

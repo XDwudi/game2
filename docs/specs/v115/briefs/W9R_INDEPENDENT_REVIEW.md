@@ -13,7 +13,7 @@
 
 | 项 | 位置 |
 | --- | --- |
-| 冻结提交 | `codex/v1.1.5` 的 `0969f915e2503a6ccf8571779269ab2b9f0b8f70`。之后只有文档提交，`DicePrototype/`、`tools/`、`tests/` 不变；请用 `git diff --stat 0969f915 HEAD -- DicePrototype tools tests` 核对 |
+| 冻结提交 | `codex/v1.1.5` 的 `d8f2debdfe7afa3ab2b9ac4a9517e8c0823603c1`。之后只有文档提交，`DicePrototype/`、`tools/`、`tests/` 不变；请用 `git diff --stat d8f2debd HEAD -- DicePrototype tools tests` 核对。此前作废的两个冻结点 `0969f915`、`e32d2a7f` 及其原因见 TEST_CHANGES 的运行记录与 DELIVERY，可一并检查处理是否得当。成品画面右下角的 “Development Build” 字样来自构建配置（`m_Development: 1`），V1.1.4 发行包相同 |
 | 方案与验收条件 | `docs/specs/v115/UPDATE_PLAN.md`，§11 的 V115-* 各条，标“复核者”的由你判定 |
 | 规则细则与读法 | `docs/specs/v115/RULES_DELTA.md`、`W4_OPEN_READINGS.md` |
 | 用户的 CP1 决定 | `docs/specs/v115/CP1_DECISION.md`、`CP1_REVIEW.md`、`CP1_INDEX.json`（签署文件的散列） |

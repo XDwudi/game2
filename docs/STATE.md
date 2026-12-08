@@ -38,6 +38,14 @@
     - 宿主：.NET 三个全过；Python 有 6 例失败，原因是协调者改 CP1 检查时漏改了一个发布夹具。
   - 修好夹具后冻结点前移到只改了 `tests/` 与文档的新提交。在 `e32d2a7f` 上重写身份，重跑巡检与宿主，门禁通过。
   - 构建前读构建入口发现 F-003：发行内容检查仍要求 150 张卡、13 个牌型。改为 153、14 后先出了 Windows 与 macOS 开发构建，都成功。冻结点再前移，全部测试、巡检与宿主重跑。
+  - **最终冻结 `d8f2debd`**：
+    - EditMode 8,211/8,211；PlayMode 1080p、720p 各 562/562。
+    - 六套风格 × 11 档巡检全部 PASS。
+    - 宿主：规则 4,580、会话 643、表现 2,856、Python 783。
+    - PDB 0 不符，门禁绑定 10,357 个文件。
+    - Windows 与 macOS 构建成功并打包：444.30 MiB、482.84 MiB。
+    - 解压 Windows 包回放：一档六风格、三档默认，全部 RunWon，解锁记录正确，日志错误 0。
+  - 下一步：独立只读复核（[W9R 任务书](specs/v115/briefs/W9R_INDEPENDENT_REVIEW.md)），之后写审批记录，推送版本分支，发布 `p1.1.5-rc.1`。
   - **风险**：Unity 授权客户端报 “Access token is unavailable” 并提示离线超过 2 天授权会失效。需要用户在 Unity Hub 重新登录确认。
 - 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/**`、`tools/v115_*`、`tools/art_v11/install_art.py` 归 Claude；W8B 期间 `ArtSource/Art11/<五套>/illustrations/C159–C161`、`ArtSource/Art11/*/icons/icon_C159–C161.png`、`subjects.json` 的三条、`tools/art_v11/install_manifests/v115-*`、`artifacts/cache/v115/art/` 归 Codex。Unity 编辑器写操作只由 Claude 串行执行；Codex 生图期间不跑 PlayMode 窗口测试。
 - 依据：四轮方案与候选细则在 `docs/specs/v115/`。试算数值来自仓库外的模拟器副本（本机 `artifacts/cache/v115/sim115r4/`，不入库），正式数值以 W5、W6 在真实规则上的实测为准。
