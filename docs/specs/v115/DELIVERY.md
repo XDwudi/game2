@@ -4,12 +4,13 @@
 
 ## 冻结提交
 
-`codex/v1.1.5` 的 `d8f2debdfe7afa3ab2b9ac4a9517e8c0823603c1`：CP1 签署后的规则、文字、字体、六套风格美术都已入库。
+`codex/v1.1.5` 的 `a145dca2b4ee5b924e3376fa57d53b01e9ec4aca`：CP1 签署后的规则、文字、字体、六套风格美术，第 1 轮复核后补的测试，以及 F01 的方案勘误都已入库。
 
-此前有两个冻结点作废，逐轮记录在 TEST_CHANGES 的运行记录：
+此前有三个冻结点作废，逐轮记录在 TEST_CHANGES 的运行记录：
 
 - `0969f915`：Python 全套有一个发布夹具没跟着改（T-043）。
 - `e32d2a7f`：发行构建的内容检查还是 p1.1.4 的数（F-003）。
+- `d8f2debd`：独立复核第 1 轮 REWORK（F01–F05，[报告](../../../evidence/v115/review/round1-d8f2debd.md)）。
 
 - 冻结后到门禁、构建完成之前不再提交，因为门禁要求构建身份的 `sourceCommit` 等于 HEAD。
 - 每次 Unity 运行前后执行 `git checkout -- DicePrototype/Assets/Game/Fonts/DiceChineseFallback.asset`。
@@ -35,7 +36,7 @@
 7. 门禁：
 
 ```text
-python tools/v115_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count 8211 --expect-play-count 562 --hosts <hosts.json> --matrix evidence/v115/review/matrices.json --pdb <PDB审计.json>
+python tools/v115_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count 8239 --expect-play-count 565 --hosts <hosts.json> --matrix evidence/v115/review/matrices.json --pdb <PDB审计.json>
 ```
 
 ## 构建、打包与回放
@@ -58,7 +59,7 @@ python tools/replay_v115.py --trace evidence/v115/balance/trace_p115_D1_5000.jso
 
 - 独立复核由一个没有参与本版开发的会话只读执行，分别给出规格符合性与制作质量两个结论，报告写入 `evidence/v115/review/final.md`。实施方包括：
   - 本会话（Claude 协调与实现）；
-  - Codex 的 W8A、W8B、W9A、W9B 会话；
+  - Codex 的 W8A、W8B、W9A、W9B、W9D 会话；
   - W4、W5、W5B、W9C 子代理。
 - `evidence/v115/review/approvals.json`：
   - `cp1` 引用 [CP1_DECISION](CP1_DECISION.md)、审阅包 [CP1_REVIEW](CP1_REVIEW.md) 与签署文件索引 `CP1_INDEX.json`；

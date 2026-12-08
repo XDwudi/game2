@@ -138,4 +138,15 @@
   - F02–F05：都补了测试，见“新增的测试”最后五行。
     - 规则宿主 4,598、会话宿主 653。
     - 三个新 PlayMode 用例在 1080p、720p 都通过。
-  - `d8f2debd` 的冻结因此作废，补完后重新冻结。
+  - `d8f2debd` 的冻结因此作废，补完后重新冻结。它的两个 ZIP、包收据与回放移到各自的 `superseded-d8f2debd/` 目录（`Releases/p1.1.5/`、`evidence/v115/packages/`、`evidence/v115/replays/`），第 1 轮报告里指向 `replays/final` 的链接因此要到 `replays/superseded-d8f2debd/final` 找。
+- 冻结提交 `a145dca2`（第 2 轮复核用），日志在 `artifacts/cache/v115/freeze4/`：
+  - 第一次在 `45044168` 上启动时身份检查失败：黄金文件记着两份方案文件的散列，F01 勘误后与生成器不符。按设计重生成（只有散列变化，2,582 个用例不变），提交为 `a145dca2` 后重跑。
+  - 身份与测试发现：EditMode 8,239 例，PlayMode 565 例（第 1 轮后加了 28 + 3）。
+  - EditMode 8,239 / 8,239（`nunit-20261208-104645.xml`）。
+  - PlayMode 1920×1080 565 / 565（`nunit-20261208-115632.xml`）；1280×720 565 / 565（`nunit-20261208-130231.xml`）。两轮都一次通过。
+  - 分辨率巡检：六套风格各 11 档，第一次就全部 PASS（`freeze-a145dca2-v115-<风格>-r1`）。
+  - 宿主：规则 4,598、会话 653、表现 2,856、Python 783。
+  - PDB 核对 0 不符。门禁通过，绑定 10,509 个文件。
+  - 构建：Windows x64 `fa8c37e4…`，macOS Universal `2c69dfc9…`，都成功。
+  - 打包：Windows ZIP 465,873,833 字节，313 个文件；macOS ZIP 506,299,450 字节，315 个文件。
+  - 成品回放（解压 Windows 包，313 个文件逐一核对）：一档六套风格都是 RunWon，通关记录 0 → 1；三档默认风格 RunWon，记录 2 → 3。共 217 张图，玩家日志没有异常行（`evidence/v115/replays/final/index.json`）。
