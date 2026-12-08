@@ -27,7 +27,8 @@ namespace DiceCraft.Editor
             var target=mac?BuildTarget.StandaloneOSX:BuildTarget.StandaloneWindows64;
             if(EditorUserBuildSettings.activeBuildTarget!=target)throw new InvalidOperationException("Launch a separate Editor with the correct active profile/platform.");
             var cfg=JsonUtility.FromJson<GameConfig>(GameConfig.PrepareJsonForUnity(File.ReadAllText("Assets/Game/Data/P0Config.json")));cfg.Validate();
-            if(cfg.configVersion!=ReleaseVersion||cfg.controllers.Length!=150||cfg.stages.Length!=24||cfg.handDefinitions.Length!=13||cfg.bossModifiers.Length!=31)throw new InvalidOperationException("Incomplete "+ReleaseVersion+" content.");
+            // p1.1.5 (RULES_DELTA 2.3, 5): 153 cards (C159-C161 new) and 14 hand types (scatter); p1.1.4 had 150 and 13.
+            if(cfg.configVersion!=ReleaseVersion||cfg.controllers.Length!=153||cfg.stages.Length!=24||cfg.handDefinitions.Length!=14||cfg.bossModifiers.Length!=31)throw new InvalidOperationException("Incomplete "+ReleaseVersion+" content.");
             string verifiedGateSha256=ValidateGate();
             var identity=AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/BuildIdentity.json");
             if(identity==null)throw new InvalidOperationException("Freeze sourceCommit and write BuildIdentity before building.");

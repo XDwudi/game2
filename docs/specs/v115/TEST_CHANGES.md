@@ -67,6 +67,7 @@
 | 编号 | 发现于 | 缺陷 | 修正 |
 | --- | --- | --- | --- |
 | F-001 | `V05SessionTests.V05_C29ShortensTheStraightThatTheNotPlayableQuoteReads` | 商店“现在打不出”的报价直接读简单顺子的参数（现在是下限 2），而不是叠加后的所需长度 | `GameSession.Shop` 改用 `HandEvaluator.RequiredStraightLength`；测试原断言 (4, 4) 不变 |
+| F-003 | 冻结 `e32d2a7f` 的门禁通过后、构建前，协调者读构建入口时发现 | `Editor/PrototypeBuild.cs` 的发行内容检查仍要求 p1.1.4 的 150 张卡、13 个牌型。p1.1.5 是 153 张、14 个（加了散点），按此构建会直接报 “Incomplete p1.1.5 content”。W9B 改版本号时漏了这两个数，冻结前也没有先出开发构建 | 改为 153 与 14，并注明出处。冻结点再前移一次，全部测试、巡检与宿主重跑；重跑前用一个不提交的临时编辑器脚本，以同样的构建配置出 Windows 与 macOS 开发构建，确认构建能完成 |
 | F-002 | W9C 的 1280×720 过滤运行：`PLAY_V114_RES01_…_WindowInspection`（01-new-run 页）、`PLAY_V24_SC16_SE04_*`（六个风格） | 新局面板难度卡的小字（状态 17、说明 17、终关目标 18 单位）在 1280×720 只有 11.3 / 12 px 的字身、11 / 12 px 的笔画高度，低于 SC-05 与 RES02 的 13 px | `GameApp.Difficulty115.cs`：这三处改用 `UiKit.ReadableSize114(原尺寸, 14)`——1920×1080 下尺寸不变，窗口缩小时字身不小于 14 px（1280×720 为 21 单位；最长的状态“通关四档后解锁”与终关目标“460,000,000”仍在框内，D05 用例检查）。测试断言不变 |
 
 ## 待办（依赖其他工作包）
@@ -106,3 +107,10 @@
   - 宿主：规则 4,580、会话 643、表现 2,856 全过。Python 全套 783 例里有 3 个失败、3 个出错，都在 `test_v115_delivery_packages`，原因是上一条 T-043 里漏改的夹具，记录在 `evidence/v115/hosts/freeze-0969f915/`。
   - 改了夹具以后冻结点移到新的提交（只动了 `tests/` 与文档）。重新写构建身份，在新提交上重跑分辨率巡检与宿主。
   - EditMode 与两档 PlayMode 的 NUnit 报告绑定的是 `DicePrototype/` 的逐文件散列与程序集，与提交号无关。`DicePrototype/` 没有变，所以这三份报告沿用。
+- 冻结提交 `e32d2a7f` 的运行记录：
+  - 分辨率巡检六套都是 PASS。
+    - 默认与玻璃各有一次运行在还原 `DiceChineseFallback.asset` 时报 “PermissionError: Access is denied”（文件被短暂占用），巡检在第 4、第 6 档中止。
+    - 这两套换新 run-id（`-r2`）整套重跑后 PASS；中止的那两个目录保留。
+  - 宿主：规则 4,580、会话 643、表现 2,856、Python 783，全部通过（`evidence/v115/hosts/freeze-e32d2a7f/`）。
+  - PDB 核对：5 个程序集、368 个源文件、0 不符。门禁通过，绑定 10,221 个文件。
+  - 之后读构建入口时发现 F-003，这个冻结点作废，留作记录。
