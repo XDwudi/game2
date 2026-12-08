@@ -47,14 +47,14 @@
     - 解压 Windows 包回放：一档六风格、三档默认，全部 RunWon，解锁记录正确，日志错误 0。
   - **独立复核第 1 轮：REWORK。** 由一个没参与开发的 Codex 只读会话复核（[报告](../evidence/v115/review/round1-d8f2debd.md)）。
     - 规格符合性“有缺陷”，制作质量“未完成”；33 项中 28 项通过。
-    - **F01（D04）待用户决定**：升级时旧存档静默清除，没有提示。
+    - **F01（D04）已决定：维持静默**（2026-12-08，用户答复“Keep silent”；[F01_DECISION](specs/v115/F01_DECISION.md)）。
       - V1.1 时用户明确要求“版本更新后旧档自动删除，不再提醒”（`specs/v11/DEV_PLAN.md` G6），并有用例守护。
-      - V1.1.5 方案 §1.2、§5.4 与 D04 把这条惯例误写成“清除并提示”。这是协调者起草时的错误。
+      - V1.1.5 方案 §1.3、§5.4、D04 与 RULES_DELTA §8.3 误写成“清除并提示”，是协调者起草时的错误，已勘误。代码与测试不改。
     - F02–F05 已补：
       - W9D（Codex）补了 16 张卡的 18 个边界用例与 10 个连携会话用例；
       - 协调者补了三个 PlayMode 用例：新卡在六风格的实机图、散点与颜色在货架和战利品、19 张新成长卡的真实成长四处一致。
       - 托管宿主与新用例在两档窗口都通过。
-    - `d8f2debd` 作废；F01 决定后再冻结、复核。
+    - `d8f2debd` 作废；在新的提交上重新冻结，然后独立复核第 2 轮。
   - **风险**：Unity 授权客户端报 “Access token is unavailable” 并提示离线超过 2 天授权会失效。需要用户在 Unity Hub 重新登录确认。
 - 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/**`、`tools/v115_*`、`tools/art_v11/install_art.py` 归 Claude；W8B 期间 `ArtSource/Art11/<五套>/illustrations/C159–C161`、`ArtSource/Art11/*/icons/icon_C159–C161.png`、`subjects.json` 的三条、`tools/art_v11/install_manifests/v115-*`、`artifacts/cache/v115/art/` 归 Codex。Unity 编辑器写操作只由 Claude 串行执行；Codex 生图期间不跑 PlayMode 窗口测试。
 - 依据：四轮方案与候选细则在 `docs/specs/v115/`。试算数值来自仓库外的模拟器副本（本机 `artifacts/cache/v115/sim115r4/`，不入库），正式数值以 W5、W6 在真实规则上的实测为准。
