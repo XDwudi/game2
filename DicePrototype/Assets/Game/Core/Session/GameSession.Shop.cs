@@ -668,7 +668,7 @@ namespace DiceCraft.Core
                 // faces, a mirrored face or a whole die, and whether it was paid, a gift or loot.
                 case "die_upgrade": ApplyUpgrades(s, offer.contentId, command.targetDieId, faces); Grow(s, "C60", cfg.Controller("C60").parameters.growthEvent); break;
             }
-            offer.sold = true;
+            offer.sold = true; offer.paidPrice = checked((int)price); // v1.1.5 (review F08): shown for the bought offer
             var taken = GroupOf(s, offer);
             if (taken != null) { taken.picked++; if (offer.category == "gold" || taken.picked >= taken.picks) taken.closed = true; }
             s.lastEffects.Add(new EffectRecord { kind = "Purchased", sourceId = offer.contentId, detail = offer.offerId, oldValue = price, newValue = s.gold });

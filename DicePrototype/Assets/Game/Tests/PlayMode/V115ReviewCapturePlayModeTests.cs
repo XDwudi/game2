@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -186,11 +187,18 @@ namespace DiceCraft.Tests
                 }
                 // Review F06: a bought row stays on the shelf and says where the hand or colour stands now, not the next level.
                 app.ApplyTheme11(GameTheme.DefaultId); RefreshLayout11(); yield return Art073Settle(.3f);
+                // Review round 3 F08: the price a bought row shows is what was paid, not the quote of the next level.
+                var paid = new Dictionary<string, long>();
                 foreach (string offerId in new[]{"v115-scatter", "v115-red"})
                 {
-                    long before = app.Session.ActionSequence;
+                    long before = app.Session.ActionSequence, gold = app.Session.State.gold;
+                    paid[offerId] = app.Session.GetOfferNetPrice(app.Session.State.shop.offers.Single(o => o.offerId == offerId));
                     Click("Buy_" + offerId); yield return WaitForIdle();
                     Assert.That(app.Session.ActionSequence, Is.EqualTo(before + 1), offerId + " is bought with one command");
+                    Assert.That(app.Session.State.gold, Is.EqualTo(gold - paid[offerId]), offerId + " costs its quote");
+                    var bought = app.Session.State.shop.offers.Single(o => o.offerId == offerId);
+                    Assert.That(bought.paidPrice, Is.EqualTo(paid[offerId]), offerId + " keeps what was paid");
+                    Assert.That(app.Session.GetOfferNetPrice(bought), Is.EqualTo(paid[offerId]), offerId + " is priced at what was paid once bought");
                 }
                 Assert.That(app.Session.State.handLevels.Single(l => l.handId == "scatter").level, Is.EqualTo(1));
                 Assert.That(app.Session.State.colorLevels.Single(l => l.handId == "all_red").level, Is.EqualTo(1));
@@ -211,6 +219,14 @@ namespace DiceCraft.Tests
                         var price = row.Find("Buy_" + offerId) as RectTransform;
                         if (price != null) inside = Rect.MinMaxRect(inside.xMin, inside.yMin, Mathf.Min(inside.xMax, V06ScreenRect(price).xMin), inside.yMax);
                         V112Visible(text, inside, at, failures);
+                        var number = price == null ? null : price.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t => t.name == "Price");
+                        var word = price == null ? null : price.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t => t.name == "PriceWord13");
+                        if (number == null || word == null) failures.Add(at + ": the price button lost its price or word");
+                        else
+                        {
+                            if (number.text != paid[offerId].ToString(CultureInfo.InvariantCulture)) failures.Add(at + ": shows price " + number.text + ", paid " + paid[offerId]);
+                            if (word.text != "已购买") failures.Add(at + ": the price word reads '" + word.text + "'");
+                        }
                     }
                     yield return Shot115("f06-shelf-bought-" + theme);
                 }

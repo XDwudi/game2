@@ -299,6 +299,8 @@ namespace DiceCraft.Core
                     : o.category == "gold" ? o.contentId == "GOLD" && o.basePrice == cfg.lootGoldValue
                     : o.category == "new_die" && o.contentId == "O03" && o.die != null;
                 Check(known && o.basePrice >= 0 && o.priceReasons != null && o.batchId == (Shelf(o) ? BatchId(shop, o.category) : shop.generationId + "/" + o.groupId), "商品定义或批次无效。");
+                // v1.1.5 (independent review F08): a price paid only for a bought shelf offer, never negative.
+                Check(o.paidPrice >= 0 && (o.sold || o.paidPrice == 0) && (Shelf(o) || o.paidPrice == 0), "商品买价无效。");
                 if (o.category == "controller")
                 {
                     var c = o.controller;

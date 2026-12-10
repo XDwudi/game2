@@ -118,6 +118,10 @@ namespace DiceCraft.Core
         // levels a free hand upgrade grants (0 means 1).
         public string groupId;
         public int levels;
+        // v1.1.5 (independent review round 3, F08): what was paid when the offer was bought (0 while unsold and for a free
+        // claim). A bought offer stays on the shelf; its price is no longer quoted from the state, which its own purchase
+        // may have changed (a hand's level, a service's count, a discount).
+        public int paidPrice;
         public ShopOffer Clone()
         {
             var c = (ShopOffer)MemberwiseClone();
