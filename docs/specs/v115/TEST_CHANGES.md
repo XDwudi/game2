@@ -154,4 +154,14 @@
   - 成品回放（解压 Windows 包，313 个文件逐一核对）：一档六套风格都是 RunWon，通关记录 0 → 1；三档默认风格 RunWon，记录 2 → 3。共 217 张图，玩家日志没有异常行（`evidence/v115/replays/final/index.json`）。
 - **独立复核第 2 轮**（新的 Codex 只读会话 `01a25683-f837-7f11-92b2-f52b2decae08`，报告存为 `evidence/v115/review/round2-a145dca2.md`，SHA-256 `3e64aba4…47d4`）：规格符合性“通过”，制作质量“有缺陷”。第 1 轮的 F01–F05 全部关闭。
   - F06：领取散点战利品后，已领取的卡读成下一次假设升级（Lv.2 → Lv.4）。修正为 F-004，U01 用例加断言。
-  - `a145dca2` 的冻结因此作废，修完后重新冻结并复核第 3 轮。
+  - `a145dca2` 的冻结因此作废，修完后重新冻结并复核第 3 轮。它的两个 ZIP、包收据与回放移到各自的 `superseded-a145dca2/` 目录，第 2 轮报告里指向 `replays/final` 的链接要到 `replays/superseded-a145dca2/final` 找。
+- 冻结提交 `7cbb7a85`（第 3 轮复核用），日志在 `artifacts/cache/v115/freeze5/`：
+  - 身份与测试发现：EditMode 8,239 例，PlayMode 565 例（F-004 只加断言、改 T-046，用例数不变）。
+  - EditMode 8,239 / 8,239（`nunit-20261210-004652.xml`）。
+  - PlayMode 1920×1080 565 / 565（`nunit-20261210-015700.xml`）；1280×720 565 / 565（`nunit-20261210-030304.xml`）。两轮都一次通过。
+  - 分辨率巡检：六套风格各 11 档，第一次就全部 PASS（`freeze-7cbb7a85-v115-<风格>-r1`）。
+  - 宿主：规则 4,598、会话 653、表现 2,856、Python 783（`evidence/v115/hosts/freeze-7cbb7a85/`）。
+  - PDB 核对：5 个程序集、372 个源文件、0 不符。门禁通过，绑定 10,653 个文件。
+  - 构建：Windows x64 `5dbedb81…`，macOS Universal `cb0ba19e…`，都成功。
+  - 打包：Windows ZIP 465,873,843 字节，313 个文件，SHA-256 `7f4bb103…ec1f`；macOS ZIP 506,299,559 字节，315 个文件，SHA-256 `bd1679e5…1711`。
+  - 成品回放（解压 Windows 包，313 个文件逐一核对）：一档六套风格都是 RunWon，360 / 360 步，通关记录 0 → 1；三档默认风格 RunWon，306 / 306 步，记录 2 → 3。共 217 张图，玩家日志错误 0（`evidence/v115/replays/final/index.json`，SHA-256 `c24f94dd…98d8`）。
