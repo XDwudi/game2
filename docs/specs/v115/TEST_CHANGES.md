@@ -50,6 +50,7 @@
 | T-043 | `tests/test_v115_delivery.py` `test_approvals_bind_authority_review_both_verdicts_and_files` | CP1 索引是 V1.1.4 的前后对照截图对（`pairs`、`expected`、`paired`，每对 `before`、`sample` 为真） | V1.1.5 的 CP1 审阅包是审阅页、文字表与新卡、新局截图，没有前后对照：索引列出全部签署文件的 SHA-256，审阅页本身必须在内（`tools/v115_release_evidence.approvals` 同步改）。原有断言全部保留（权威、状态、复核者、只读、两个结论、源提交、决定文件、改动图片都会被拒）；新增两条：签署文件列表缺审阅页、为空时拒绝。夹具的图片字节改成与审阅页不同（原来两者相同，会在以散列为键的表里互相覆盖）。`tests/test_v115_delivery_packages.py` 发布夹具里的 CP1 索引同样改为签署文件列表（含审阅页）：协调者改 `approvals` 时漏跑了这个模块，冻结后的 Python 全套因此 6 例失败（都报“CP1 packet is incomplete”，见下文运行记录），改后两个模块 40/40 | §10、CP1_DECISION |
 | T-044 | `tests/test_v21_linebreak_words.py` `test_all_legacy_entries_and_all_sample_fields_are_in_the_corpus` | 语料必须含六类配置文字与样本卡字段 | 另外必须含五档难度说明（新局面板用同一词表断行），并断言正好五档。原断言不变 | §5.5、CP1_DECISION 3 |
 | T-045 | 内容数钉值：EditMode `W22iArtImportTests.Content`；PlayMode `GameplayPlayModeTests.PLAY_Bootstrap_RealReferences71IconsFontAndSingleInputSystem`（配置 id 数与 `contentIcons` 长度）、`W22iArtInstallPlayModeTests.PLAY_W22I_01`；Python `test_art_v11_install`（每套清单的 id 数、五套目录里的卡图数）、`test_art_v11_crops`（六套裁切表条数、默认插画数）；`V13CardTemplatePlayModeTests` 一处注释 | 184（p1.1.3、p1.1.4 的内容数） | 187：三张新卡 C159–C161 进配置（`activeContentCount` 187）并在六套风格都有插画与图标（W8B）。只改数量，其余断言（集合等于配置 id、逐字节等于原图、每张都画出）不变 | §4.5、§9.3、V115-A01 |
+| T-046 | PlayMode `V15LootCoveragePlayModeTests` 的 `PLAY_V15_SE01_SE07_LootForegroundLayoutAndInk`（六套风格）里牌型升级卡的文字 | 每张牌型升级战利品卡都含“直接升级：Lv.”，颜色含“加成 +”、牌型含“倍率 ×”。这条钉住了 F06 的缺陷：用例领取后的那张卡也要求“直接升级” | 已领取的卡以“已升级：当前 Lv.N”开头（N 是会话里的当前等级），含“倍率 ×”或“牌型倍率 +”，不含“→”；没领取的仍要“直接升级：Lv.”。颜色的“加成 +”改为 p1.1.5 的“牌型倍率 +”（T-031 起颜色写牌型倍率；这个抽样里没有颜色，所以旧写法一直没被碰到）。断言更严，没有放宽 | V115-U01，复核第 2 轮 F06（F-004） |
 | T-042 | `GameplayPlayModeTests.PLAY_IndependentTutorialCompletesRealPurchaseAndPreservesFormalRun` | 练习手：牌型倍率 200（一对 ×2）、得分 50“正好是练习目标” | 一对 0 级 ×2.5：`totalHandMult100` = 配置一对基础值 250，得分 floor(25 × 2.5) = **62**（高于练习目标 50，仍达标；达标、结算、购买与正式存档不变的断言不变）。练习目标本身没有改（不在本任务范围），见 W9C_NOTES | §2.3、§8.3 |
 
 ## 新增的测试
@@ -64,7 +65,7 @@
 | `Tests/EditMode/Rules/V115BoundaryTests.cs`（18 项） | 补齐 F03 所列 16 张卡的边界，逐项核对手算得分与拆解，包括有效点色、再计对象、顺子门槛、成长读取及触发条件 | V115-R03 |
 | `Tests/EditMode/Session/V115ChainEventSessionTests.cs`（10 项） | 通过会话命令检查 C60 提交改面、封顶、结算与两种商店改造，C161 按成长实例计数与排除项，以及 C135 单次道具与钥匙串扣次，同时验证去重和存档往返 | V115-R05 |
 | `Tests/PlayMode/V115ReviewCapturePlayModeTests.cs` `PLAY_V115_A01_NewCardArtInThePlayRowTheShopShelfAndTheDetailOfEveryStyle`（复核第 1 轮 F02） | 六套风格各检查三处，并保存截图（`artifacts/cache/v115/review-captures/<窗口>/`）：<br>· 对局卡列：少卡时画插画；满十张时画紧凑卡图标。<br>· 商店货架。<br>· 卡牌详情。<br>每处断言画的是本风格自己的 C159–C161 图（非默认风格不借默认图），图在卡框或面板内；详情写出卡名 | V115-A01、A02 |
-| `Tests/PlayMode/V115ReviewCapturePlayModeTests.cs` `PLAY_V115_U01_ScatterOnTheShelfAndScatterAndColoursInTheHandLoot`（F05） | 六套风格下：<br>· 货架上散点一行读“Lv.0 → Lv.1 · ×1 → ×3”，全红一行读“1 级 · 牌型倍率 +3”，字在行内、价格左侧。<br>· 牌型精研战利品（L3）里散点读“直接升级：Lv.0 → Lv.2 倍率 ×1 → ×5”，全蓝读“…牌型倍率 +1 → +3”。<br>领取散点后等级 +2。保存截图 | V115-U01 |
+| `Tests/PlayMode/V115ReviewCapturePlayModeTests.cs` `PLAY_V115_U01_ScatterOnTheShelfAndScatterAndColoursInTheHandLoot`（F05） | 六套风格下：<br>· 货架上散点一行读“Lv.0 → Lv.1 · ×1 → ×3”，全红一行读“1 级 · 牌型倍率 +3”，字在行内、价格左侧。<br>· 牌型精研战利品（L3）里散点读“直接升级：Lv.0 → Lv.2 倍率 ×1 → ×5”，全蓝读“…牌型倍率 +1 → +3”。<br>领取散点后等级 +2。保存截图<br>复核第 2 轮 F06 后扩充（只加断言，原有断言不变）：<br>· 买下货架的散点与全红后，两行留在货架上，读“当前 Lv.1 · ×3”“当前 1 级 · 牌型倍率 +3”，六套风格字在行内（截图 `f06-shelf-bought-<风格>`）。<br>· 领取散点后，已领取的卡读“已升级：当前 Lv.2 倍率 ×5”，不再出现从 Lv.2 起的“→”，六套风格字在卡内（截图 `f06-loot-claimed-<风格>`） | V115-U01 |
 | `Tests/PlayMode/V115GrowthEventsPlayModeTests.cs` `PLAY_V115_U03_RealGrowthOfEachNewCounterReadsTheSameInAllFourViews`（F04） | p1.1.5 新加或改成成长卡的 19 张，每张都由游戏自己的命令真实成长一次：满足条件的提交；囤积居奇是用一次道具；水涨船高是同一手里 2233 成长。<br>断言成长效果只有一条、增量等于配置，之后在对局卡、商店构筑、浮窗、整局结果四处读到同一个当前值 | V115-U03 |
 
 ## 实现修正（测试发现的缺陷）
@@ -73,6 +74,7 @@
 | --- | --- | --- | --- |
 | F-001 | `V05SessionTests.V05_C29ShortensTheStraightThatTheNotPlayableQuoteReads` | 商店“现在打不出”的报价直接读简单顺子的参数（现在是下限 2），而不是叠加后的所需长度 | `GameSession.Shop` 改用 `HandEvaluator.RequiredStraightLength`；测试原断言 (4, 4) 不变 |
 | F-003 | 冻结 `e32d2a7f` 的门禁通过后、构建前，协调者读构建入口时发现 | `Editor/PrototypeBuild.cs` 的发行内容检查仍要求 p1.1.4 的 150 张卡、13 个牌型。p1.1.5 是 153 张、14 个（加了散点），按此构建会直接报 “Incomplete p1.1.5 content”。W9B 改版本号时漏了这两个数，冻结前也没有先出开发构建 | 改为 153 与 14，并注明出处。冻结点再前移一次，全部测试、巡检与宿主重跑；重跑前用一个不提交的临时编辑器脚本，以同样的构建配置出 Windows 与 macOS 开发构建，确认构建能完成 |
+| F-004 | 独立复核第 2 轮 F06（冻结 `a145dca2` 的 `u01-loot-claimed-scatter` 截图） | 领取牌型或颜色升级后，卡片（与浮窗）仍从当前等级再算一次“直接升级”，散点 Lv.0 → Lv.2 领取后读成“Lv.2 → Lv.4 ×5 → ×9”。货架上买下的升级行同理（行留在货架上，读出下一级）。V1.1.4 起就是这样，散点成为可升级牌型后复核者注意到 | `GameApp.Loot15.cs` 已领取的升级写“已升级：当前 Lv.N”加当前倍率或牌型倍率；`GameApp.Shop14.cs` 已买的行写“当前 Lv.N · ×M”或“当前 N 级 · 牌型倍率 +X”，浮窗同。领取前的那一刻的等级没有存进会话，所以写当前值而不是“从 → 到”。U01 用例加断言（见上表） |
 | F-002 | W9C 的 1280×720 过滤运行：`PLAY_V114_RES01_…_WindowInspection`（01-new-run 页）、`PLAY_V24_SC16_SE04_*`（六个风格） | 新局面板难度卡的小字（状态 17、说明 17、终关目标 18 单位）在 1280×720 只有 11.3 / 12 px 的字身、11 / 12 px 的笔画高度，低于 SC-05 与 RES02 的 13 px | `GameApp.Difficulty115.cs`：这三处改用 `UiKit.ReadableSize114(原尺寸, 14)`——1920×1080 下尺寸不变，窗口缩小时字身不小于 14 px（1280×720 为 21 单位；最长的状态“通关四档后解锁”与终关目标“460,000,000”仍在框内，D05 用例检查）。测试断言不变 |
 
 ## 待办（依赖其他工作包）
@@ -150,3 +152,6 @@
   - 构建：Windows x64 `fa8c37e4…`，macOS Universal `2c69dfc9…`，都成功。
   - 打包：Windows ZIP 465,873,833 字节，313 个文件；macOS ZIP 506,299,450 字节，315 个文件。
   - 成品回放（解压 Windows 包，313 个文件逐一核对）：一档六套风格都是 RunWon，通关记录 0 → 1；三档默认风格 RunWon，记录 2 → 3。共 217 张图，玩家日志没有异常行（`evidence/v115/replays/final/index.json`）。
+- **独立复核第 2 轮**（新的 Codex 只读会话 `01a25683-f837-7f11-92b2-f52b2decae08`，报告存为 `evidence/v115/review/round2-a145dca2.md`，SHA-256 `3e64aba4…47d4`）：规格符合性“通过”，制作质量“有缺陷”。第 1 轮的 F01–F05 全部关闭。
+  - F06：领取散点战利品后，已领取的卡读成下一次假设升级（Lv.2 → Lv.4）。修正为 F-004，U01 用例加断言。
+  - `a145dca2` 的冻结因此作废，修完后重新冻结并复核第 3 轮。

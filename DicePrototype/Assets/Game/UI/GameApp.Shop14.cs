@@ -407,6 +407,9 @@ namespace DiceCraft
                 // v1.1.2 (W7 U11, review L1): the colour's change did not fit the row's two lines (全蓝 vanished in two styles at
                 // 100 %, 全红 at 150 %), so its row says what it buys, "1 级 · 牌型倍率 +2" (v1.1.5); the hover keeps the full change.
                 face.text=color?ColorUpgradeRow112(offer.contentId,level):change;
+                // v1.1.5 (independent review F06): a bought row stays on the shelf; the level has already risen, so it says
+                // where the hand or colour stands now ("当前 Lv.1 · ×3", "当前 1 级 · 牌型倍率 +2") instead of the next level.
+                if(offer.sold)change=face.text=color?"当前 "+level+" 级 · "+ColorBonus111(offer.contentId,level):"当前 Lv."+level+" · ×"+Factor(basis+step*level);
                 face.picture=(t,r)=>HandPattern14(t,offer.contentId,color,r);tip=change+"\n"+tip;
                 // v1.1.3 (RULES_DELTA 3, 10): the offer stays while the bar changes; a hand that cannot be played now says
                 // so on its row and why in its hover, and can still be bought.

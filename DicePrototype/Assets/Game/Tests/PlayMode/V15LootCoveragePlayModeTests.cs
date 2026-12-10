@@ -378,7 +378,19 @@ namespace DiceCraft.Tests
                     case "consumable":authored=app.Config.Consumable(offer.contentId).shortText;break;
                     case "die_upgrade":authored=app.Config.Upgrade(offer.contentId).shortText;break;
                     // p1.1.1 (W7a; RULES_DELTA 3.1): a hand upgrade changes a multiplier, a colour upgrade a bonus ("加成 +X → +Y").
-                    case "hand_upgrade":Assert.That(flat,Does.Contain("直接升级：Lv.").And.Contain(app.Config.colorDefinitions.Any(d=>d.id==offer.contentId)?"加成 +":"倍率 ×"));break;
+                    // p1.1.5 (independent review F06, TEST_CHANGES T-046): a claimed upgrade reads the level it has now
+                    // ("已升级：当前 Lv.N"), with no change from that level; one not claimed still offers its change.
+                    case "hand_upgrade":
+                    {
+                        bool colour=app.Config.colorDefinitions.Any(d=>d.id==offer.contentId);
+                        if(offer.sold)
+                        {
+                            int now=(colour?app.Session.State.colorLevels:app.Session.State.handLevels).Single(l=>l.handId==offer.contentId).level;
+                            Assert.That(flat,Does.StartWith("已升级：当前 Lv."+now).And.Contain(colour?"牌型倍率 +":"倍率 ×").And.Not.Contain("→"));
+                        }
+                        else Assert.That(flat,Does.Contain("直接升级：Lv.").And.Contain(colour?"牌型倍率 +":"倍率 ×"));
+                        break;
+                    }
                     case "new_die":
                         Assert.That(card.Find("FaceStrip14"),Is.Not.Null);Assert.That(card.GetComponentInChildren<Art073DieView>(),Is.Not.Null);
                         Assert.That(flat,Does.Contain("点数和 "+offer.die.faces.Sum(f=>f.permanentPip)));break;

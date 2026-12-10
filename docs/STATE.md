@@ -60,7 +60,10 @@
     - 六套风格 × 11 档巡检全部 PASS；宿主规则 4,598、会话 653、表现 2,856、Python 783；PDB 0 不符；门禁绑定 10,509 个文件。
     - 构建 Windows `fa8c37e4…`、macOS `2c69dfc9…`；ZIP 465,873,833 / 506,299,450 字节。
     - 解压 Windows 包回放：一档六风格、三档默认，全部 RunWon，解锁记录正确，玩家日志没有异常。
-    - 独立复核第 2 轮：新的 Codex 只读会话（不是第 1 轮的复核者），任务书 `specs/v115/briefs/W9R_INDEPENDENT_REVIEW.md`，报告写到 `evidence/v115/review/final.md`。
+  - **独立复核第 2 轮：规格符合性通过，制作质量有缺陷**（新的 Codex 只读会话 `01a25683…`，[报告](../evidence/v115/review/round2-a145dca2.md)）。第 1 轮 F01–F05 全部关闭。
+    - F06：领取散点战利品（Lv.0 → Lv.2）后，已领取的卡读成“Lv.2 → Lv.4”。货架上买下的升级行同样读出下一级。V1.1.4 起就有。
+    - 修正 F-004：已领取的卡写“已升级：当前 Lv.N”加当前倍率，已买的行写“当前 Lv.N · ×M”或“当前 N 级 · 牌型倍率 +X”。U01 用例加断言（六套风格、两档窗口通过），`PLAY_V15_SE01_SE07` 里钉住旧写法的断言按 T-046 改严。
+    - `a145dca2` 作废；在新提交上重新冻结，然后复核第 3 轮（再换一个新会话）。
   - **风险**：Unity 授权客户端报 “Access token is unavailable” 并提示离线超过 2 天授权会失效。需要用户在 Unity Hub 重新登录确认。
 - 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/**`、`tools/v115_*`、`tools/art_v11/install_art.py` 归 Claude；W8B 期间 `ArtSource/Art11/<五套>/illustrations/C159–C161`、`ArtSource/Art11/*/icons/icon_C159–C161.png`、`subjects.json` 的三条、`tools/art_v11/install_manifests/v115-*`、`artifacts/cache/v115/art/` 归 Codex。Unity 编辑器写操作只由 Claude 串行执行；Codex 生图期间不跑 PlayMode 窗口测试。
 - 依据：四轮方案与候选细则在 `docs/specs/v115/`。试算数值来自仓库外的模拟器副本（本机 `artifacts/cache/v115/sim115r4/`，不入库），正式数值以 W5、W6 在真实规则上的实测为准。

@@ -240,7 +240,11 @@ namespace DiceCraft
                 int next=Math.Min(max,level+Math.Max(1,o.levels));
                 // v1.1.1 (W7a): a hand has a multiplier, a colour its own term; since p1.1.5 a hand-multiplier add ("牌型倍率 +1 → +3").
                 int basis=color?0:Config.Hand(o.contentId).baseMult100,step=color?0:Config.Hand(o.contentId).incrementPerLevel100;
-                card.text="直接升级：Lv."+level+" → Lv."+next+"\n"+(color?ColorUpgrade111(o.contentId,level,next-level):"倍率 ×"+Factor(basis+step*level)+" → ×"+Factor(basis+step*next));
+                // v1.1.5 (independent review F06): once claimed, the level has already risen, so the card (and its hover) says
+                // where the hand or colour stands now instead of offering the next levels again from the new one.
+                card.text=o.sold
+                    ?"已升级：当前 Lv."+level+"\n"+(color?ColorBonus111(o.contentId,level):"倍率 ×"+Factor(basis+step*level))
+                    :"直接升级：Lv."+level+" → Lv."+next+"\n"+(color?ColorUpgrade111(o.contentId,level,next-level):"倍率 ×"+Factor(basis+step*level)+" → ×"+Factor(basis+step*next));
                 card.picture=(t,r)=>HandPattern14(t,o.contentId,color,r);
             }
             var b=DrawCard13(panel,(o.category=="controller"?"Offer_":"Product_")+o.offerId,x,y,w,h,card,

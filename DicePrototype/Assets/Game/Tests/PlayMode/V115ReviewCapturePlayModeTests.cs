@@ -184,6 +184,36 @@ namespace DiceCraft.Tests
                     }
                     yield return Shot115("u01-shelf-" + theme);
                 }
+                // Review F06: a bought row stays on the shelf and says where the hand or colour stands now, not the next level.
+                app.ApplyTheme11(GameTheme.DefaultId); RefreshLayout11(); yield return Art073Settle(.3f);
+                foreach (string offerId in new[]{"v115-scatter", "v115-red"})
+                {
+                    long before = app.Session.ActionSequence;
+                    Click("Buy_" + offerId); yield return WaitForIdle();
+                    Assert.That(app.Session.ActionSequence, Is.EqualTo(before + 1), offerId + " is bought with one command");
+                }
+                Assert.That(app.Session.State.handLevels.Single(l => l.handId == "scatter").level, Is.EqualTo(1));
+                Assert.That(app.Session.State.colorLevels.Single(l => l.handId == "all_red").level, Is.EqualTo(1));
+                string scatterBought = "当前 Lv.1 · ×" + PlayerNumberFormat.Ratio(scatter.baseMult100 + scatter.incrementPerLevel100, 100);
+                string redBought = "当前 1 级 · 牌型倍率 +" + PlayerNumberFormat.Ratio(red.baseAdd100 + red.addPerLevel100, 100);
+                foreach (string theme in AllStyles9a)
+                {
+                    app.ApplyTheme11(theme); RefreshLayout11(); yield return Art073Settle(.3f); Canvas.ForceUpdateCanvases();
+                    foreach (var (offerId, expected) in new[]{("v115-scatter", scatterBought), ("v115-red", redBought)})
+                    {
+                        string at = theme + " bought " + offerId;
+                        var row = app.canvas.GetComponentsInChildren<RectTransform>(false).FirstOrDefault(t => t.name == "Product_" + offerId && t.gameObject.activeInHierarchy);
+                        if (row == null) { failures.Add(at + ": the bought row is not on the first page"); continue; }
+                        var text = V112Child(row, "ShortText11");
+                        if (text == null) { failures.Add(at + ": the row's text is hidden"); continue; }
+                        if (text.text != expected && text.text != expected.Replace(" · ", "\n")) failures.Add(at + ": reads '" + text.text.Replace("\n", " / ") + "', expected '" + expected + "'");
+                        var inside = V112Inside(row.GetComponent<Button>().targetGraphic.rectTransform);
+                        var price = row.Find("Buy_" + offerId) as RectTransform;
+                        if (price != null) inside = Rect.MinMaxRect(inside.xMin, inside.yMin, Mathf.Min(inside.xMax, V06ScreenRect(price).xMin), inside.yMax);
+                        V112Visible(text, inside, at, failures);
+                    }
+                    yield return Shot115("f06-shelf-bought-" + theme);
+                }
                 // The 牌型精研 loot (L3): three hands or colours, each +2 levels; here scatter, 全蓝 and pair.
                 var loot = LootShop24("L3");
                 var group = GroupOffers24(loot);
@@ -226,6 +256,23 @@ namespace DiceCraft.Tests
                 Assert.That(app.Session.ActionSequence, Is.EqualTo(sequence + 1), "the claim is one command");
                 Assert.That(app.Session.State.handLevels.Single(l => l.handId == "scatter").level, Is.EqualTo(gain), "scatter +" + gain + " levels from the loot");
                 yield return Shot115("u01-loot-claimed-scatter");
+                // Review F06: the claimed card (and its hover) says where scatter stands now ("Lv.0 → Lv.2" before the claim),
+                // not "Lv.2 → Lv.4" from the new level; the two cards not chosen keep their change.
+                string claimed = "已升级：当前 Lv." + gain + "倍率 ×" + PlayerNumberFormat.Ratio(scatter.baseMult100 + scatter.incrementPerLevel100 * gain, 100);
+                foreach (string theme in AllStyles9a)
+                {
+                    app.ApplyTheme11(theme); RefreshLayout11(); yield return Art073Settle(.3f); Canvas.ForceUpdateCanvases();
+                    string at = theme + " claimed " + group[0].offerId;
+                    var card = app.canvas.GetComponentsInChildren<RectTransform>(false).FirstOrDefault(t => t.name == "Product_" + group[0].offerId && t.gameObject.activeInHierarchy);
+                    if (card == null) { failures.Add(at + ": the claimed card is not shown"); continue; }
+                    var text = card.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t => t.text.Replace("\n", "").StartsWith("已升级", StringComparison.Ordinal));
+                    if (text == null) { failures.Add(at + ": no claimed text; the card reads '" + string.Join(" / ", card.GetComponentsInChildren<TextMeshProUGUI>(false).Select(t => t.text.Replace("\n", " "))) + "'"); continue; }
+                    if (text.text.Replace("\n", "") != claimed) failures.Add(at + ": reads '" + text.text.Replace("\n", " / ") + "', expected '" + claimed + "'");
+                    V112Visible(text, V112Inside(card.GetComponent<Button>() != null ? card.GetComponent<Button>().targetGraphic.rectTransform : card), at, failures);
+                    if (card.GetComponentsInChildren<TextMeshProUGUI>(false).Any(t => t.text.Contains("Lv." + gain + " → ")))
+                        failures.Add(at + ": the claimed card still offers a change from Lv." + gain);
+                    yield return Shot115("f06-loot-claimed-" + theme);
+                }
             }
         }
     }
