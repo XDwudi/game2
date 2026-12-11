@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
@@ -311,10 +312,47 @@ namespace DiceCraft.Core
                 }
                 if (o.category == "new_die") { cfg.ValidateFaces(o.die.faces); Check(o.basePrice == QuoteNewDie(o.die), "新骰报价不匹配。"); }
             }
+            ValidatePaidPrices(s);
             foreach (var category in new[] { "controller", "consumable", "hand_upgrade", "die_upgrade", "service" })
             { var offers = shop.offers.Where(o => o.category == category).ToArray(); Check(offers.Select(o => (o.groupId ?? "") + "/" + o.contentId).Distinct().Count() == offers.Length, "同批商品定义重复。"); }
             var cards = shop.offers.Where(o => o.category == "controller").Select(o => o.controller).ToArray();
             Check(cards.Select(c => c.instanceId).Distinct().Count() == cards.Length && shop.offers.Where(o => o.category == "controller" && !o.sold).All(o => !instances.Contains(o.controller.instanceId)), "商品实例与装备身份冲突。");
+        }
+
+        /// <summary>
+        /// v1.1.5 (independent review round 4, F10): what a bought offer shows is what its purchase charged. Every purchase
+        /// leaves one "Purchased" effect (offer id, price, gold left) in the receipt of its Buy command and a run keeps its
+        /// receipts, so a bought offer has exactly one and its paid price equals it, and an offer still for sale has none. A
+        /// card bought from the shelf also keeps its price in the shop's card price list, which must agree. Only a debug
+        /// workspace, which starts without the receipts of the run it copies, may hold a bought offer without one.
+        /// </summary>
+        private void ValidatePaidPrices(RunState s)
+        {
+            const string mismatch = "商品买价与购买回执不符。";
+            var charged = new Dictionary<string, List<long>>(StringComparer.Ordinal);
+            foreach (var r in s.processedReceipts)
+            {
+                if (r == null || r.effects == null) continue;
+                var bought = r.effects.Where(e => e != null && e.kind == "Purchased").ToArray();
+                if (bought.Length == 0) continue;
+                // The purchase is the receipt's own: one per Buy command, for the offer that command named, paid from the gold
+                // the command started with; what was there, less the price, plus any loot gold the purchase gave, is what was
+                // left, as both the receipt and the purchase recorded it.
+                var p = bought[0];
+                long lootGold = r.effects.Where(e => e != null && e.kind == "LootGold").Sum(e => e.newValue);
+                Check(bought.Length == 1 && r.command != null && r.command.kind == CommandKind.Buy && p.detail != null && p.detail == r.command.offerId
+                    && p.oldValue >= 0 && p.oldValue <= r.goldBefore && p.newValue == r.goldAfter && r.goldAfter == checked(r.goldBefore - p.oldValue + lootGold), mismatch);
+                if (!charged.TryGetValue(p.detail, out var list)) charged[p.detail] = list = new List<long>();
+                list.Add(p.oldValue);
+            }
+            foreach (var o in s.shop.offers)
+            {
+                charged.TryGetValue(o.offerId, out var prices);
+                // A debug workspace (debugWorkspace; a copy of a normal run keeps isDebug false until its first command).
+                Check(o.sold ? (prices == null ? s.debugWorkspace : prices.Count == 1 && prices[0] == o.paidPrice) : prices == null, mismatch);
+                var card = o.category == "controller" && o.sold && o.controller != null ? s.shop.paidControllerPrices.FirstOrDefault(p => p.instanceId == o.controller.instanceId) : null;
+                Check(card == null || card.paid == o.paidPrice, mismatch);
+            }
         }
 
         private void ValidateRandomOverrides(RunState s)

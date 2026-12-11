@@ -43,8 +43,9 @@ namespace DiceCraft
             var store=FormalRecords111;
             int clearedBefore=store.HighestDifficultyCleared;
             store.NoteRun(state,tutorial);
-            // v1.1.5: remember which run opened a tier, so its result page can say so.
-            if(store.HighestDifficultyCleared>clearedBefore){unlockRun115=state.runId;unlockTier115=store.HighestDifficultyCleared+1;}
+            // v1.1.5: remember which run opened a tier, so its result page can say so. ClearedByLastNote is this run's own
+            // clear: a write also takes a higher record found in the file, which is not this run's doing.
+            if(store.ClearedByLastNote>clearedBefore){unlockRun115=state.runId;unlockTier115=store.ClearedByLastNote+1;}
             if(store.LastWriteIssue!=null)Debug.LogWarning("历史记录没能写入，下次操作时重试："+store.LastWriteIssue);
         }
 

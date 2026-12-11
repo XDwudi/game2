@@ -48,5 +48,66 @@ namespace DiceCraft.Tests
             Assert.That(() => Edit(s, x => x.shop.offers.Single(o => o.offerId == offer).paidPrice = -1), Throws.Exception.With.Message.EqualTo(invalid), "never negative");
             Assert.That(Edit(s, x => { }).State.shop.offers.Single(o => o.offerId == offer).paidPrice, Is.GreaterThan(0), "the sound record loads");
         }
+
+        // Independent review round 4, F10 (evidence/v115/review/round4-b8b8d2e2.md): a restored run accepted any price that was
+        // not negative for a bought offer, so a scatter upgrade bought for 2 could read 0, 3 or 2,147,483,647. The purchase's
+        // own receipt holds the price charged, and the bought offer must show exactly that.
+        private const string Mismatch = "商品买价与购买回执不符。";
+        private static EffectRecord Purchase(RunState s, string offer) => s.processedReceipts.SelectMany(r => r.effects).Single(e => e.kind == "Purchased" && e.detail == offer);
+
+        [Test] public void F10_ARestoredBoughtOfferShowsOnlyWhatItsReceiptCharged()
+        {
+            string offer = null;
+            var s = Edit(Shop(), x => { x.gold = 100; offer = PutOffer(x, "hand_upgrade", "scatter"); });
+            Do(s, CommandKind.Buy, c => c.offerId = offer);
+            int paid = s.State.shop.offers.Single(o => o.offerId == offer).paidPrice;
+            Assert.That(Purchase(s.State, offer).oldValue, Is.EqualTo(paid), "the receipt holds the price charged");
+            foreach (int edited in new[] { 0, paid - 1, paid + 1, int.MaxValue })
+                Assert.That(() => Edit(s, x => x.shop.offers.Single(o => o.offerId == offer).paidPrice = edited), Throws.Exception.With.Message.EqualTo(Mismatch), "paid " + paid + ", edited to " + edited);
+            // The receipt and the shelf must agree both ways: a receipt for an offer still for sale, or a second receipt.
+            Assert.That(() => Edit(s, x => { var o = x.shop.offers.Single(y => y.offerId == offer); o.sold = false; o.paidPrice = 0; }), Throws.Exception.With.Message.EqualTo(Mismatch), "an offer for sale was not bought");
+            Assert.That(() => Edit(s, x => x.processedReceipts.Last().effects.Add(Purchase(x, offer).Clone())), Throws.Exception.With.Message.EqualTo(Mismatch), "one purchase, one receipt");
+            // The receipt is the purchase's own: changing its price with the offer's, or moving it to another command, does
+            // not make a sound run, because the Buy command, its offer and its gold no longer add up.
+            Assert.That(() => Edit(s, x => { x.shop.offers.Single(o => o.offerId == offer).paidPrice = 0; Purchase(x, offer).oldValue = 0; }), Throws.Exception.With.Message.EqualTo(Mismatch), "the gold paid was " + paid);
+            Assert.That(() => Edit(s, x => { x.shop.offers.Single(o => o.offerId == offer).paidPrice = int.MaxValue; Purchase(x, offer).oldValue = int.MaxValue; }), Throws.Exception.With.Message.EqualTo(Mismatch), "more than the gold there was");
+            Assert.That(() => Edit(s, x => { var e = Purchase(x, offer); x.processedReceipts.Single(r => r.effects.Contains(e)).effects.Remove(e); x.processedReceipts.First().effects.Add(e); }),
+                Throws.Exception.With.Message.EqualTo(Mismatch), "a purchase belongs to its Buy command");
+            var restored = new GameSession(cfg, new MemorySaveStore(), s.State);
+            Assert.That(restored.GetOfferNetPrice(restored.State.shop.offers.Single(o => o.offerId == offer)), Is.EqualTo(paid), "the sound run loads");
+        }
+
+        [Test] public void F10_ACardBoughtFromTheShelfKeepsOnePriceInBothRecords()
+        {
+            string offer = null;
+            var s = Edit(Shop(), x => { x.gold = 100; offer = PutOffer(x, "controller", "C02"); });
+            Do(s, CommandKind.Buy, c => c.offerId = offer);
+            var bought = s.State.shop.offers.Single(o => o.offerId == offer);
+            Assert.That(bought.paidPrice, Is.GreaterThan(1));
+            Assert.That(s.State.shop.paidControllerPrices.Single(p => p.instanceId == bought.controller.instanceId).paid, Is.EqualTo(bought.paidPrice));
+            Assert.That(() => Edit(s, x => x.shop.paidControllerPrices.Single(p => p.instanceId == bought.controller.instanceId).paid = bought.paidPrice - 1), Throws.Exception.With.Message.EqualTo(Mismatch));
+            Assert.That(() => Edit(s, x => { x.shop.offers.Single(o => o.offerId == offer).paidPrice = bought.paidPrice - 1; x.shop.paidControllerPrices.Single(p => p.instanceId == bought.controller.instanceId).paid = bought.paidPrice - 1; }),
+                Throws.Exception.With.Message.EqualTo(Mismatch), "both records changed together still disagree with the receipt");
+        }
+
+        [Test] public void F10_OnlyADebugWorkspaceHoldsABoughtOfferWithoutItsReceipt()
+        {
+            string offer = null;
+            var s = Edit(Shop(), x => { x.gold = 100; offer = PutOffer(x, "hand_upgrade", "scatter"); });
+            Do(s, CommandKind.Buy, c => c.offerId = offer);
+            int paid = s.State.shop.offers.Single(o => o.offerId == offer).paidPrice;
+            // A debug workspace starts without the receipts of the run it copies; the bought offer keeps its price. The copy
+            // is made from a normal run, as the game's debug panel does: until its first command it is not yet isDebug.
+            var normal = Edit(s, x => x.isDebug = false);
+            Assert.That(normal.State.isDebug, Is.False); Assert.That(normal.State.debugWorkspace, Is.False);
+            var workspace = GameSession.CreateDebugWorkspace(cfg, new MemorySaveStore(), normal.State);
+            Assert.That(workspace.State.isDebug, Is.False); Assert.That(workspace.State.debugWorkspace, Is.True);
+            Assert.That(workspace.State.processedReceipts, Is.Empty);
+            Assert.That(workspace.GetOfferNetPrice(workspace.State.shop.offers.Single(o => o.offerId == offer)), Is.EqualTo(paid));
+            Assert.That(new GameSession(cfg, new MemorySaveStore(), workspace.State).State.shop.offers.Single(o => o.offerId == offer).paidPrice, Is.EqualTo(paid), "the copy reloads");
+            // A normal run keeps every receipt, so a bought offer without one is not a sound save.
+            Assert.That(() => Edit(s, x => { x.isDebug = false; foreach (var r in x.processedReceipts) r.effects.RemoveAll(e => e.kind == "Purchased" && e.detail == offer); }),
+                Throws.Exception.With.Message.EqualTo(Mismatch));
+        }
     }
 }

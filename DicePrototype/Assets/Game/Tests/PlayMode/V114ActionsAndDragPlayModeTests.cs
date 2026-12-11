@@ -210,7 +210,15 @@ namespace DiceCraft.Tests
                     }
                     else
                     {
-                        var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+                        // v1.1.5 (T-047): the right click is routed to the game whatever window has focus, as the Esc step's
+                        // RoutedKeyboard is. Without it the click reached the game only while the Game view had focus, and the
+                        // 1080p run of freeze b8b8d2e2 failed on this step twice while the editor window was in the background.
+                        var settings = UnityEngine.InputSystem.InputSystem.settings;
+                        var routing = settings.editorInputBehaviorInPlayMode; var background = settings.backgroundBehavior;
+                        var previous = UnityEngine.InputSystem.Mouse.current;
+                        settings.editorInputBehaviorInPlayMode = UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                        settings.backgroundBehavior = UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+                        var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>(); mouse.MakeCurrent();
                         try
                         {
                             var down = new UnityEngine.InputSystem.LowLevel.MouseState { position = input.position, buttons = 2 };
@@ -220,7 +228,12 @@ namespace DiceCraft.Tests
                             UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, down);
                             yield return null;
                         }
-                        finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse); }
+                        finally
+                        {
+                            UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse);
+                            settings.editorInputBehaviorInPlayMode = routing; settings.backgroundBehavior = background;
+                            if (previous != null && previous.added) previous.MakeCurrent();
+                        }
                     }
                     yield return new WaitForSecondsRealtime(.14f);
                     Assert.That(app.IsControllerDragging, Is.False, cancel);

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using System.Text;
 using DiceCraft.Core;
@@ -194,6 +196,196 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(spelled.NoteRun(Run("D5", highest: "80")), Is.True);
                 text = File.ReadAllText(Record(folder), Encoding.UTF8);
                 Assert.That(text, Is.EqualTo("{\"historicalHighestHand\\u0053core\":\"80\",\"highestDifficulty\\u0043leared\":5}\n"), "both values changed in place, no member added");
+            }
+            finally { Remove(folder); }
+        }
+
+        // Independent review round 4, F09 (evidence/v115/review/round4-b8b8d2e2.md): a file is read as strict UTF-8, and only
+        // JSON's own whitespace (space, tab, line feed, carriage return) may stand around the object. The reviewer's two files
+        // (the closing line feed turned into a form feed; one byte of a string member turned into FF) read as tier 4, and a
+        // formal clear then rotated them over a sound backup. The others: other whitespace that string.Trim took away, bytes
+        // that are not UTF-8 (overlong, cut short, an encoded surrogate) and a second byte-order mark.
+        private const string Tier4 = "{\"highestDifficultyCleared\":4,\"historicalHighestHandScore\":\"100\"}";
+        private static byte[] Bytes(params object[] parts) => parts.SelectMany(p => p is string text ? Utf8.GetBytes(text) : (byte[])p).ToArray();
+        private const string NoteOpen = "{\"highestDifficultyCleared\":4,\"note\":\"a";
+        private static readonly Dictionary<string, byte[]> BrokenFiles = new Dictionary<string, byte[]> {
+            ["form feed after"] = Bytes(Tier4, new byte[] { 0x0C }),
+            ["vertical tab after"] = Bytes(Tier4, new byte[] { 0x0B }),
+            ["no-break space after"] = Bytes(Tier4, new byte[] { 0xC2, 0xA0 }),
+            ["line separator after"] = Bytes(Tier4, new byte[] { 0xE2, 0x80, 0xA8 }),
+            ["NUL after"] = Bytes(Tier4, new byte[] { 0x00 }),
+            ["form feed before"] = Bytes(new byte[] { 0x0C }, Tier4),
+            ["ideographic space before"] = Bytes(new byte[] { 0xE3, 0x80, 0x80 }, Tier4),
+            ["two byte-order marks"] = Bytes(new byte[] { 0xEF, 0xBB, 0xBF, 0xEF, 0xBB, 0xBF }, Tier4),
+            ["FF in a string"] = Bytes(NoteOpen, new byte[] { 0xFF }, "c\"}"),
+            ["overlong pair in a string"] = Bytes(NoteOpen, new byte[] { 0xC0, 0xAF }, "c\"}"),
+            ["cut sequence in a string"] = Bytes(NoteOpen, new byte[] { 0xE4, 0xB8 }, "\"}"),
+            ["encoded surrogate in a string"] = Bytes(NoteOpen, new byte[] { 0xED, 0xA0, 0x80 }, "c\"}"),
+        };
+
+        [TestCase("form feed after")] [TestCase("vertical tab after")] [TestCase("no-break space after")] [TestCase("line separator after")]
+        [TestCase("NUL after")] [TestCase("form feed before")] [TestCase("ideographic space before")] [TestCase("two byte-order marks")]
+        [TestCase("FF in a string")] [TestCase("overlong pair in a string")] [TestCase("cut sequence in a string")] [TestCase("encoded surrogate in a string")]
+        public void V115_D03_ABrokenByteOrForeignWhitespaceIsDamageAndNeverReplacesTheBackup(string kind)
+        {
+            string folder = NewFolder();
+            try
+            {
+                byte[] damaged = BrokenFiles[kind];
+                File.WriteAllBytes(Record(folder), damaged);
+                FormalRecordStore store = null;
+                Assert.DoesNotThrow(() => store = new FormalRecordStore(Record(folder)));
+                Assert.That(store.LastLoadIssue, Is.Not.Null);
+                Assert.That(store.HighestDifficultyCleared, Is.Zero); Assert.That(store.IsDifficultyUnlocked(2), Is.False); Assert.That(store.IsDifficultyUnlocked(5), Is.False);
+                File.WriteAllText(Record(folder) + ".backup", "{\"historicalHighestHandScore\":\"40\",\"highestDifficultyCleared\":3}", Utf8);
+                byte[] backup = File.ReadAllBytes(Record(folder) + ".backup");
+                var fromBackup = new FormalRecordStore(Record(folder));
+                Assert.That(fromBackup.LastLoadIssue, Is.Not.Null); Assert.That(fromBackup.HighestDifficultyCleared, Is.EqualTo(3)); Assert.That(fromBackup.IsDifficultyUnlocked(5), Is.False);
+                // The reviewer's sequence: a formal clear of tier 4 with a hand of 501.
+                Assert.That(fromBackup.NoteRun(Run("D4", highest: "501")), Is.True);
+                CollectionAssert.AreEqual(backup, File.ReadAllBytes(Record(folder) + ".backup"), "the damaged file never becomes the backup");
+                var again = new FormalRecordStore(Record(folder));
+                Assert.That(again.LastLoadIssue, Is.Null); Assert.That(again.HighestDifficultyCleared, Is.EqualTo(4)); Assert.That(again.HistoricalHighestHandScore, Is.EqualTo(new BigInteger(501)));
+            }
+            finally { Remove(folder); }
+        }
+
+        // F09, the reviewer's second case: the damaged file had fallen back to a sound backup, and a formal clear that raised
+        // nothing left the damaged file in place, so every later start reported damage again. The next formal note now writes
+        // the record even when nothing rises; practice and debug runs still write nothing.
+        [Test] public void V115_D03_TheNextFormalNoteRepairsADamagedFileEvenWhenNothingRises()
+        {
+            string folder = NewFolder();
+            try
+            {
+                byte[] damaged = Utf8.GetBytes("{\"schema\":1,\"historicalHighestHandScore\":\"100\".\"highestDifficultyCleared\":4}");
+                File.WriteAllBytes(Record(folder), damaged);
+                File.WriteAllText(Record(folder) + ".backup", "{\"historicalHighestHandScore\":\"40\",\"highestDifficultyCleared\":3}", Utf8);
+                byte[] backup = File.ReadAllBytes(Record(folder) + ".backup");
+                var store = new FormalRecordStore(Record(folder));
+                Assert.That(store.LastLoadIssue, Is.Not.Null); Assert.That(store.HighestDifficultyCleared, Is.EqualTo(3)); Assert.That(store.PendingWrite, Is.True);
+                Assert.That(store.NoteRun(Run("D2", highest: "30"), practice: true), Is.False);
+                Assert.That(store.NoteRun(Run("D2", highest: "30", isDebug: true)), Is.False);
+                Assert.That(store.NoteRun(Run("D2", highest: "30", debugWorkspace: true)), Is.False);
+                CollectionAssert.AreEqual(damaged, File.ReadAllBytes(Record(folder)), "practice and debug runs write nothing");
+                Assert.That(store.NoteRun(Run("D2", highest: "30")), Is.False, "a clear of a lower tier raises nothing");
+                Assert.That(store.PendingWrite, Is.False);
+                var again = new FormalRecordStore(Record(folder));
+                Assert.That(again.LastLoadIssue, Is.Null, "the damaged file was replaced"); Assert.That(again.PendingWrite, Is.False);
+                Assert.That(again.HighestDifficultyCleared, Is.EqualTo(3)); Assert.That(again.HistoricalHighestHandScore, Is.EqualTo(new BigInteger(40)));
+                CollectionAssert.AreEqual(backup, File.ReadAllBytes(Record(folder) + ".backup"), "the sound backup is kept");
+                // A formal run that has not ended writes it too, and so does a missing file read from its backup.
+                File.WriteAllBytes(Record(folder), damaged);
+                var playing = new FormalRecordStore(Record(folder));
+                Assert.That(playing.NoteRun(Run("D1", phase: "Selecting", highest: "0")), Is.False);
+                Assert.That(new FormalRecordStore(Record(folder)).LastLoadIssue, Is.Null);
+                File.Delete(Record(folder));
+                var missing = new FormalRecordStore(Record(folder));
+                Assert.That(missing.LastLoadIssue, Is.Null); Assert.That(missing.HighestDifficultyCleared, Is.EqualTo(3)); Assert.That(missing.PendingWrite, Is.True);
+                Assert.That(missing.NoteRun(Run("D1", phase: "Selecting", highest: "0")), Is.False);
+                var rebuilt = new FormalRecordStore(Record(folder));
+                Assert.That(File.Exists(Record(folder)), Is.True); Assert.That(rebuilt.HighestDifficultyCleared, Is.EqualTo(3)); Assert.That(rebuilt.HistoricalHighestHandScore, Is.EqualTo(new BigInteger(40)));
+                CollectionAssert.AreEqual(backup, File.ReadAllBytes(Record(folder) + ".backup"));
+            }
+            finally { Remove(folder); }
+        }
+
+        // F09: a file is judged again when it is written. A sound file damaged after the load is replaced, but it does not become
+        // the backup either.
+        [Test] public void V115_D03_AFileDamagedAfterTheLoadDoesNotBecomeTheBackup()
+        {
+            string folder = NewFolder();
+            try
+            {
+                File.WriteAllText(Record(folder), "{\"historicalHighestHandScore\":\"10\",\"highestDifficultyCleared\":2}", Utf8);
+                File.WriteAllText(Record(folder) + ".backup", "{\"historicalHighestHandScore\":\"5\",\"highestDifficultyCleared\":1}", Utf8);
+                byte[] backup = File.ReadAllBytes(Record(folder) + ".backup");
+                var store = new FormalRecordStore(Record(folder));
+                Assert.That(store.LastLoadIssue, Is.Null); Assert.That(store.HighestDifficultyCleared, Is.EqualTo(2));
+                File.WriteAllBytes(Record(folder), Bytes("{\"highestDifficultyCleared\":5,\"note\":\"a", new byte[] { 0xFF }, "\"}"));
+                Assert.That(store.NoteRun(Run("D3", highest: "20")), Is.True);
+                CollectionAssert.AreEqual(backup, File.ReadAllBytes(Record(folder) + ".backup"));
+                var again = new FormalRecordStore(Record(folder));
+                Assert.That(again.LastLoadIssue, Is.Null); Assert.That(again.HighestDifficultyCleared, Is.EqualTo(3)); Assert.That(again.HistoricalHighestHandScore, Is.EqualTo(new BigInteger(20)));
+            }
+            finally { Remove(folder); }
+        }
+
+        // F09, found by a coordinator's adversarial pass before the next freeze: a write never lowers a record. A sound file that
+        // could not be read at the load (here it is held open) fell back to the lower backup, and the next formal note wrote the
+        // backup's values over it and rotated it into the backup, so the higher record was lost at the write after that.
+        [Test] public void V115_D03_AFileThatCouldNotBeReadIsNeverWrittenLower()
+        {
+            string folder = NewFolder();
+            try
+            {
+                File.WriteAllText(Record(folder), "{\"historicalHighestHandScore\":\"500\",\"highestDifficultyCleared\":4}", Utf8);
+                File.WriteAllText(Record(folder) + ".backup", "{\"historicalHighestHandScore\":\"40\",\"highestDifficultyCleared\":3}", Utf8);
+                FormalRecordStore store;
+                using (new FileStream(Record(folder), FileMode.Open, FileAccess.Read, FileShare.None)) store = new FormalRecordStore(Record(folder));
+                Assert.That(store.LastLoadIssue, Is.Not.Null, "the file was held open"); Assert.That(store.HighestDifficultyCleared, Is.EqualTo(3));
+                Assert.That(store.NoteRun(Run("D2", highest: "10")), Is.False);
+                Assert.That(store.ClearedByLastNote, Is.Zero, "a tier 2 clear opened nothing");
+                Assert.That(store.HighestDifficultyCleared, Is.EqualTo(4)); Assert.That(store.HistoricalHighestHandScore, Is.EqualTo(new BigInteger(500)));
+                Assert.That(store.IsDifficultyUnlocked(5), Is.True, "the record found in the file counts at once");
+                var again = new FormalRecordStore(Record(folder));
+                Assert.That(again.HighestDifficultyCleared, Is.EqualTo(4)); Assert.That(again.HistoricalHighestHandScore, Is.EqualTo(new BigInteger(500)));
+                Assert.That(again.NoteRun(Run("D1", highest: "20")), Is.False);
+                Assert.That(new FormalRecordStore(Record(folder)).HighestDifficultyCleared, Is.EqualTo(4), "still 4 after a further write");
+                Assert.That(FormalRecordStore.TryParseRecord(File.ReadAllText(Record(folder) + ".backup", Encoding.UTF8), out var backup, out int backupTier), Is.True);
+                Assert.That(backupTier, Is.EqualTo(4)); Assert.That(backup, Is.EqualTo(new BigInteger(500)));
+                // A clear of a tier the file already held is not this run's opening either.
+                File.WriteAllText(Record(folder), "{\"historicalHighestHandScore\":\"500\",\"highestDifficultyCleared\":5}", Utf8);
+                Assert.That(again.NoteRun(Run("D5", highest: "20")), Is.True, "the store's own record rose from 4 to 5");
+                Assert.That(again.ClearedByLastNote, Is.Zero, "but the file already held tier 5"); Assert.That(again.HighestDifficultyCleared, Is.EqualTo(5));
+                var fresh = new FormalRecordStore(Path.Combine(folder, "other.json"));
+                Assert.That(fresh.NoteRun(Run("D1", highest: "20")), Is.True); Assert.That(fresh.ClearedByLastNote, Is.EqualTo(1), "a first clear opens tier 2");
+            }
+            finally { Remove(folder); }
+        }
+
+        // F09: when the file is damaged and the sound backup supplies the record, the repair starts from the backup's text, so
+        // members this version does not know survive. A file far larger than a record is damage, not read into memory.
+        [Test] public void V115_D03_ARepairKeepsTheBackupsOtherMembersAndAHugeFileIsDamage()
+        {
+            string folder = NewFolder();
+            try
+            {
+                File.WriteAllBytes(Record(folder), Bytes(Tier4, new byte[] { 0x0C }));
+                File.WriteAllText(Record(folder) + ".backup", "{\"keep\":\"me\",\"historicalHighestHandScore\":\"40\",\"highestDifficultyCleared\":3}", Utf8);
+                var store = new FormalRecordStore(Record(folder));
+                Assert.That(store.NoteRun(Run("D1", highest: "0")), Is.False);
+                string text = File.ReadAllText(Record(folder), Encoding.UTF8);
+                Assert.That(text, Is.EqualTo("{\"keep\":\"me\",\"historicalHighestHandScore\":\"40\",\"highestDifficultyCleared\":3}\n"));
+                string huge = "{\"pad\":\"" + new string('x', (1 << 20) + 16) + "\",\"highestDifficultyCleared\":4}";
+                File.WriteAllText(Record(folder), huge, Utf8);
+                var big = new FormalRecordStore(Record(folder));
+                Assert.That(big.LastLoadIssue, Is.Not.Null); Assert.That(big.HighestDifficultyCleared, Is.EqualTo(3), "the backup is read instead");
+                Assert.That(FormalRecordStore.TryParseRecord(huge, out _, out int parsed), Is.True, "the text itself is sound JSON");
+                Assert.That(parsed, Is.EqualTo(4));
+            }
+            finally { Remove(folder); }
+        }
+
+        // F09: sound files still read without a complaint: JSON whitespace of every kind around the object, one byte-order mark,
+        // and text in other scripts inside a string.
+        [Test] public void V115_D03_ASoundFileInAnyEncodingDetailReadsWithoutAComplaint()
+        {
+            string folder = NewFolder();
+            try
+            {
+                foreach (byte[] sound in new[] {
+                    Bytes("\r\n\t {\"note\":\"中文 é ✓ \\u2028\",\"highestDifficultyCleared\":2}\r\n\t "),
+                    Bytes(new byte[] { 0xEF, 0xBB, 0xBF }, "{\"highestDifficultyCleared\":2}"),
+                    Bytes(new byte[] { 0xEF, 0xBB, 0xBF }, " \n{\"highestDifficultyCleared\":2}\n") })
+                {
+                    File.WriteAllBytes(Record(folder), sound);
+                    var store = new FormalRecordStore(Record(folder));
+                    Assert.That(store.LastLoadIssue, Is.Null, Utf8.GetString(sound)); Assert.That(store.PendingWrite, Is.False);
+                    Assert.That(store.HighestDifficultyCleared, Is.EqualTo(2));
+                    Assert.That(store.NoteRun(Run("D1", highest: "0")), Is.False, "nothing rises, so nothing is written");
+                    CollectionAssert.AreEqual(sound, File.ReadAllBytes(Record(folder)));
+                }
             }
             finally { Remove(folder); }
         }
