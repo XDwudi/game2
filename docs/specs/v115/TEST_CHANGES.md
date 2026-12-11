@@ -230,3 +230,14 @@
   - 登记核对：F14 之后，协调者先用脚本把本版改过的旧测试逐段对到所在方法、再查登记，找到 `V18` 两处；又另派一个只读子代理逐段对照两份登记（61 个文件），找到 `V06` 与 `V10` 三处，一并补进 T-048；它指出写得不够具体的几处（两对、一对的新倍率，五颗蓝 4，C34，C103 的 none 样例，C160、C161 不要求不触发样例，C11 数字键改写已不会生效）在 T-004、T-015 与 R-074 补注；`tests/test_artgen.py` 的一个新测试补列在“新增的测试”。核对表在 `artifacts/cache/v115/r5fix/audit/coverage.md`。
   - 修正后（未冻结）：表现宿主 2,908/2,908；EditMode 全量 8,299/8,299（`nunit-20261211-094417.xml`）；读价格、难度记录或新局面板的 121 个 PlayMode 用例 1080p 121/121（`nunit-20261211-100403.xml`）。
   - `e5e91620` 的冻结因此作废，修完后重新冻结并复核第 6 轮。它的两个 ZIP、包收据与回放移到各自的 `superseded-e5e91620/` 目录，第 5 轮报告里指向 `replays/final` 的链接要到 `replays/superseded-e5e91620/final` 找。
+- 冻结提交 `6baca956`（第 6 轮复核用），日志在 `artifacts/cache/v115/freeze8/`：
+  - 身份与测试发现：EditMode 8,299 例（F-009 加 16 例），PlayMode 565 例（T-048 只改期望值的写法，不增减用例）。
+  - EditMode 8,299 / 8,299（`nunit-20261211-101251.xml`）。
+  - PlayMode 1920×1080 第 1 轮：565 / 565（`nunit-20261211-112306.xml`）。
+  - PlayMode 1280×720 第 1 轮：565 / 565（`nunit-20261211-122922.xml`）。
+  - 分辨率巡检：六套风格各 11 档，第一次就全部 PASS（`freeze-6baca956-v115-<风格>-r1`）。
+  - 宿主：跑之前三个 .NET 宿主项目用 `dotnet build --no-incremental` 完整重建（日志 `rebuild_*.log`）。规则 4,598、会话 661、表现 2,908、Python 783（`evidence/v115/hosts/freeze-6baca956/`）。
+  - PDB 核对：5 个程序集、373 个源文件、0 不符。门禁通过，绑定 11,079 个文件。
+  - 构建：Windows x64 `5bc1fa44…`，macOS Universal `ec638acf…`，都成功。
+  - 打包：Windows ZIP 465,878,638 字节，313 个文件，SHA-256 `7c0651d5…26b8`；macOS ZIP 506,304,267 字节，315 个文件，SHA-256 `c2257137…6689`。
+  - 成品回放：解压 Windows 包，313 个文件逐一核对。一档六套风格都是 RunWon，360 / 360 步，通关记录 0 → 1；三档默认风格 RunWon，306 / 306 步，记录 2 → 3。共 217 张图，玩家日志错误 0（`evidence/v115/replays/final/index.json`，SHA-256 `d962818e…da7d`）。

@@ -4,9 +4,9 @@
 
 ## 冻结提交
 
-`codex/v1.1.5` 的 `e5e916204892e186578af530d099d5b4255768a2`：CP1 签署后的规则、文字、字体、六套风格美术，第 1 轮复核后补的测试，F01 的方案勘误，第 2 轮 F06 的修正，第 3 轮 F07、F08 的修正，以及第 4 轮 F09、F10 的修正与 DRAG02 的输入路由（T-047）都已入库。
+`codex/v1.1.5` 的 `6baca956ec207ff283b29c28b3bfb8268ed20182`：CP1 签署后的规则、文字、字体、六套风格美术，第 1 轮复核后补的测试，F01 的方案勘误，第 2 轮 F06 的修正，第 3 轮 F07、F08 的修正，第 4 轮 F09、F10 的修正与 DRAG02 的输入路由（T-047），以及第 5 轮 F11–F13 的修正（F-009）与补登的测试改写（T-048）都已入库。
 
-此前有六个冻结点作废，逐轮记录在 TEST_CHANGES 的运行记录：
+此前有七个冻结点作废，逐轮记录在 TEST_CHANGES 的运行记录：
 
 - `0969f915`：Python 全套有一个发布夹具没跟着改（T-043）。
 - `e32d2a7f`：发行构建的内容检查还是 p1.1.4 的数（F-003）。
@@ -14,6 +14,7 @@
 - `a145dca2`：独立复核第 2 轮，制作质量有缺陷（F06，[报告](../../../evidence/v115/review/round2-a145dca2.md)）。
 - `7cbb7a85`：独立复核第 3 轮，规格符合性与制作质量都有缺陷（F07、F08，[报告](../../../evidence/v115/review/round3-7cbb7a85.md)）。
 - `b8b8d2e2`：独立复核第 4 轮，规格符合性与制作质量都有缺陷（F09、F10，[报告](../../../evidence/v115/review/round4-b8b8d2e2.md)）。
+- `e5e91620`：独立复核第 5 轮，规格符合性与制作质量都有缺陷（F11–F14，[报告](../../../evidence/v115/review/round5-e5e91620.md)）。
 
 - 冻结后到门禁、构建完成之前不再提交，因为门禁要求构建身份的 `sourceCommit` 等于 HEAD。
 - 每次 Unity 运行前后执行 `git checkout -- DicePrototype/Assets/Game/Fonts/DiceChineseFallback.asset`。
@@ -39,7 +40,7 @@
 7. 门禁：
 
 ```text
-python tools/v115_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count 8283 --expect-play-count 565 --hosts <hosts.json> --matrix evidence/v115/review/matrices.json --pdb <PDB审计.json>
+python tools/v115_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count 8299 --expect-play-count 565 --hosts <hosts.json> --matrix evidence/v115/review/matrices.json --pdb <PDB审计.json>
 ```
 
 ## 构建、打包与回放
@@ -63,7 +64,7 @@ python tools/replay_v115.py --trace evidence/v115/balance/trace_p115_D1_5000.jso
 - 独立复核由一个没有参与本版开发的会话只读执行，分别给出规格符合性与制作质量两个结论，报告写入 `evidence/v115/review/final.md`。实施方包括：
   - 本会话（Claude 协调与实现）；
   - Codex 的 W8A、W8B、W9A、W9B、W9D 会话；
-  - W4、W5、W5B、W9C 子代理，以及第 4 轮之后做只读对抗检查的子代理。
+  - W4、W5、W5B、W9C 子代理，第 4 轮之后做只读对抗检查的子代理，以及第 5 轮之后做对抗检查与登记核对的两个子代理。
 - `evidence/v115/review/approvals.json`：
   - `cp1` 引用 [CP1_DECISION](CP1_DECISION.md)、审阅包 [CP1_REVIEW](CP1_REVIEW.md) 与签署文件索引 `CP1_INDEX.json`；
   - `independentReview` 引用复核报告。
