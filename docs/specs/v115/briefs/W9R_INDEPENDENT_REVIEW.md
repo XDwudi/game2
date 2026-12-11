@@ -1,6 +1,6 @@
-# W9R 任务书：V1.1.5 冻结版本独立只读复核（第 3 轮）
+# W9R 任务书：V1.1.5 冻结版本独立只读复核（第 4 轮）
 
-你是 V1.1.5 冻结版本的**独立复核者**。你没有参与本版开发，也不是第 1、2 轮的复核者。
+你是 V1.1.5 冻结版本的**独立复核者**。你没有参与本版开发，也不是第 1、2、3 轮的复核者。
 
 - 本版实施方：
   - Claude 协调会话（规则、配置、界面、测试、冻结）；
@@ -8,7 +8,8 @@
   - W4、W5、W5B、W9C 子代理。
 - 第 1 轮复核者：Codex 会话 `01a254b3-c7f3-7231-a3b7-1f38ca97a9bb`，冻结 `d8f2debd`，结论 REWORK，报告 `evidence/v115/review/round1-d8f2debd.md`。
 - 第 2 轮复核者：Codex 会话 `01a25683-f837-7f11-92b2-f52b2decae08`，冻结 `a145dca2`，规格符合性通过、制作质量有缺陷（F06），报告 `evidence/v115/review/round2-a145dca2.md`。
-- 你做完整的复核，不只看前两轮的发现；前两轮通过的条目同样要在新冻结上重新核对。
+- 第 3 轮复核者：Codex 会话 `01a25ea5-dae5-7511-9e82-03630131ac71`，冻结 `7cbb7a85`，规格符合性与制作质量都有缺陷（F07、F08），报告 `evidence/v115/review/round3-7cbb7a85.md`。
+- 你做完整的复核，不只看前三轮的发现；前几轮通过的条目同样要在新冻结上重新核对。
 - 按 `AGENTS.md`，复核者只读。你分别给出**规格符合性**与**制作质量**两个结论，并核查实际运行的证据。
 - 结论只有四种：通过、有缺陷、未完成、有理由的不适用。空返回、工具失败、零项检查都不能算通过。
 
@@ -16,9 +17,10 @@
 
 | 项 | 位置 |
 | --- | --- |
-| 冻结提交 | `codex/v1.1.5` 的 `7cbb7a853b20740c82bf036840b95fba4f7f3aa6`。之后只有文档提交，`DicePrototype/`、`tools/`、`tests/` 不变；请用 `git diff --stat 7cbb7a85 HEAD -- DicePrototype tools tests` 核对。此前作废的四个冻结点 `0969f915`、`e32d2a7f`、`d8f2debd`、`a145dca2` 及其原因见 TEST_CHANGES 的运行记录与 DELIVERY，可一并检查处理是否得当。成品画面右下角的 “Development Build” 字样来自构建配置（`m_Development: 1`），V1.1.4 发行包相同 |
+| 冻结提交 | `codex/v1.1.5` 的 `b8b8d2e23ddb1032c26d96bd9a1f46b6ba7061db`。之后只有文档提交，`DicePrototype/`、`tools/`、`tests/` 不变；请用 `git diff --stat b8b8d2e2 HEAD -- DicePrototype tools tests` 核对。此前作废的五个冻结点 `0969f915`、`e32d2a7f`、`d8f2debd`、`a145dca2`、`7cbb7a85` 及其原因见 TEST_CHANGES 的运行记录与 DELIVERY，可一并检查处理是否得当。成品画面右下角的 “Development Build” 字样来自构建配置（`m_Development: 1`），V1.1.4 发行包相同 |
 | 第 1 轮之后的改动 | `git log --oneline d8f2debd..a145dca2` 与 `git diff --stat d8f2debd a145dca2`：补测试（`8792dbbc`，`GameApp.Loot15.cs` 只改注释）、F01 决定与方案勘误（`45044168`）、黄金文件重绑方案散列（`a145dca2`） |
 | 第 2 轮之后的改动 | `git log --oneline a145dca2..7cbb7a85` 与 `git diff a145dca2 7cbb7a85 -- DicePrototype`：F06 的修正 F-004（`GameApp.Loot15.cs`、`GameApp.Shop14.cs`）、U01 用例加断言、`PLAY_V15_SE01_SE07` 按 T-046 改严 |
+| 第 3 轮之后的改动 | `git log --oneline 7cbb7a85..b8b8d2e2` 与 `git diff 7cbb7a85 b8b8d2e2 -- DicePrototype`：F07 的修正 F-005（`Runtime/FormalRecordStore.cs`，`V115DifficultyRecordTests.cs` 新增两个测试方法，共 19 例）；F08 的修正 F-006（`SessionModels.cs`、`GameSession.cs`、`GameSession.Shop.cs`、`GameSession.Validation.cs`，新文件 `Tests/EditMode/Session/V115ShopPriceSessionTests.cs` 5 例，U01 用例加实付断言）。EditMode 因此 8,239 → 8,263，PlayMode 仍是 565 |
 | F01 的用户决定 | `docs/specs/v115/F01_DECISION.md`：旧的进行中存档照 V1.1 G6 静默删除，方案 §1.3、§5.4、D04 与 RULES_DELTA §8.3 已勘误 |
 | 方案与验收条件 | `docs/specs/v115/UPDATE_PLAN.md`，§11 的 V115-* 各条，标“复核者”的由你判定 |
 | 规则细则与读法 | `docs/specs/v115/RULES_DELTA.md`、`W4_OPEN_READINGS.md` |
@@ -48,29 +50,32 @@
 3. **复算**：
    - 用只读命令自己跑一遍：`python tools/v115_config.py --check`、`--diff-rules`（对照 RULES_DELTA 与方案 §4、§5），`python tools/v115_golden.py check`。
    - 抽查黄金样例的手算；配置里五档 24 关的目标与 1.5 倍高压。
-   - 核对门禁里的 NUnit 数量与发现名单逐名一致（EditMode 8,239，两档 PlayMode 各 565）。
-4. **测试改动**：抽查 `TEST_CHANGES.md` 的登记，例如 T-026、T-036、T-043、T-045。确认没有删测试、降阈值或缩范围来让测试通过；与本版无关的断言没有减少（Z02）。
+   - 核对门禁里的 NUnit 数量与发现名单逐名一致（EditMode 8,263，两档 PlayMode 各 565）。
+4. **测试改动**：抽查 `TEST_CHANGES.md` 的登记，例如 T-026、T-036、T-043、T-045、T-046。确认没有删测试、降阈值或缩范围来让测试通过；与本版无关的断言没有减少（Z02）。
 5. **规则层源码**：`Core/Rules`、`Core/Session` 里没有方案否决的分支，包括小顺或大顺、再计加分、线性回旋镖、把顺子长度改成 4 的开关（R06）。
-6. **第 2 轮发现 F06 的复查**：领取或买下牌型、颜色升级之后，卡片与货架行不应再从新等级读出下一次升级。
+6. **第 3 轮发现 F07、F08 的复查**，每条写复查方法与结论：
+   - F07（D03）：看 F-005 的改动与登记。第 3 轮的复现材料在 `artifacts/cache/v115/review/w9r-round3-f07-*`（复现脚本、样例文件、成品 DLL 的取法），请对冻结源码和成品包里的 `FormalRecordStore` 重新复现；再自己造几种结构损坏（文件任何位置坏一个字符、字段重复、值的类型不对）和几种合法写法（空白、成员顺序、嵌套、转义）。期望：损坏时只开放一档、有完好备份时读备份、下一次正式通关覆盖坏文件而备份不变；合法写法读得出，写回只改对象自己的两个值。
+   - F08：看 F-006 的改动与登记。买下的货架商品（牌型与颜色升级、会涨价的服务、买 O02 后的道具）按实付显示，未买的仍按当前报价；存档读回保留实付，被改成不合理实付的存档被拒。打开冻结运行存下的 `artifacts/cache/v115/review-captures/<宽x高>/f06-shelf-bought-<风格>.png`，核对已购行的数字等于付出的金币。
+7. **第 2 轮发现 F06 的复查**（第 3 轮已关闭等级与倍率文字，在新冻结上再核一遍）：领取或买下牌型、颜色升级之后，卡片与货架行不应再从新等级读出下一次升级。
    - 看 F-004 的改动与 T-046 的登记；
-   - 打开冻结运行存下的 `artifacts/cache/v115/review-captures/<宽x高>/f06-loot-claimed-<风格>.png` 与 `f06-shelf-bought-<风格>.png`，以及 `u01-loot-claimed-scatter.png`；
+   - 打开 `review-captures/<宽x高>/f06-loot-claimed-<风格>.png`、`f06-shelf-bought-<风格>.png` 与 `u01-loot-claimed-scatter.png`；
    - 判断这种写法（写当前值，不写“从 → 到”）对玩家是否清楚、是否与游戏里其他“当前 …”的写法一致。
-7. **第 1 轮发现的复查**（第 2 轮已关闭，在新冻结上再核一遍），每条写复查方法与结论：
+8. **第 1 轮发现的复查**（第 2、3 轮已关闭，在新冻结上再核一遍），每条写复查方法与结论：
    - F01（D04）：按勘误后的 D04 判定。核对 F01_DECISION 引用的 V1.1 原文（`docs/specs/v11/DEV_PLAN.md` 第 0 节第 5 条、G6、§4.5），勘误只改了文字，冻结的守护用例 `PLAY_V11_OLDSAVE_IncompatibleSaveIsRemovedWithoutReminderAndMenuShowsNoSave` 通过，正式记录保留。黄金文件的差异只能是两个方案散列与派生散列。
    - F02（A01）：`PLAY_V115_A01_NewCardArtInThePlayRowTheShopShelfAndTheDetailOfEveryStyle`。冻结运行时它把六套风格的实图存到 `artifacts/cache/v115/review-captures/<宽x高>/`，请打开这些原图。
    - F03（R03、R05）：`Tests/EditMode/Rules/V115BoundaryTests.cs`（16 张卡的边界）与 `Tests/EditMode/Session/V115ChainEventSessionTests.cs`（C60、C161、C135 的真实命令与去重、存档往返），看断言与宿主结果。
    - F04（U03）：`PLAY_V115_U03_RealGrowthOfEachNewCounterReadsTheSameInAllFourViews`，19 张新成长卡用真实命令成长后四处一致。
    - F05（U01）：`PLAY_V115_U01_ScatterOnTheShelfAndScatterAndColoursInTheHandLoot`，货架与战利品里的散点和颜色升级；实图同在 `review-captures/`。
-   - 这些用例的登记见 TEST_CHANGES 的“新增的测试”最后五行与第 1 轮记录。
+   - 这些用例的登记见 TEST_CHANGES 的“新增的测试”与第 1 轮记录。
 
 ## 3 规矩
 
 - **只读。**
   - 不改代码、配置、测试、证据、美术、文档、提交或审批记录。
   - 不运行 Unity、Blender、模拟器、构建或打包。
-  - 可以运行不写仓库的检查命令：上面列出的，以及 `install_art.py --check`、`--batch … --check`、`v21_linebreak_words.py`、`v11_glossary_check.py`。
+  - 可以运行不写仓库的检查命令：上面列出的，以及 `install_art.py --check`、`--batch … --check`、`v21_linebreak_words.py`、`v11_glossary_check.py`；复现 F07 时可以照第 3 轮的做法用独立运行时载入 DLL，只读不写仓库。
   - 临时文件只写 `artifacts/cache/v115/review/`。
-- **唯一的交付文件**是 `evidence/v115/review/final.md`（前两轮的报告已另存，不要改它们），格式照 `evidence/v114/review/final.md`：
+- **唯一的交付文件**是 `evidence/v115/review/final.md`（前三轮的报告已另存，不要改它们），格式照 `evidence/v114/review/final.md`：
   - 开头写两个结论与一句理由；
   - 表头写日期、冻结版本、复核者身份（你的会话 id）、实施方、独立性声明、版本绑定（配置散列、门禁散列）；
   - 然后是原图复验与发现（编号、复现方法、影响、原件链接），V115-* 逐条表，最后是剩余缺口。

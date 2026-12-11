@@ -4,14 +4,15 @@
 
 ## 冻结提交
 
-`codex/v1.1.5` 的 `7cbb7a853b20740c82bf036840b95fba4f7f3aa6`：CP1 签署后的规则、文字、字体、六套风格美术，第 1 轮复核后补的测试，F01 的方案勘误，以及第 2 轮 F06 的修正都已入库。
+`codex/v1.1.5` 的 `b8b8d2e23ddb1032c26d96bd9a1f46b6ba7061db`：CP1 签署后的规则、文字、字体、六套风格美术，第 1 轮复核后补的测试，F01 的方案勘误，第 2 轮 F06 的修正，以及第 3 轮 F07、F08 的修正都已入库。
 
-此前有四个冻结点作废，逐轮记录在 TEST_CHANGES 的运行记录：
+此前有五个冻结点作废，逐轮记录在 TEST_CHANGES 的运行记录：
 
 - `0969f915`：Python 全套有一个发布夹具没跟着改（T-043）。
 - `e32d2a7f`：发行构建的内容检查还是 p1.1.4 的数（F-003）。
 - `d8f2debd`：独立复核第 1 轮 REWORK（F01–F05，[报告](../../../evidence/v115/review/round1-d8f2debd.md)）。
 - `a145dca2`：独立复核第 2 轮，制作质量有缺陷（F06，[报告](../../../evidence/v115/review/round2-a145dca2.md)）。
+- `7cbb7a85`：独立复核第 3 轮，规格符合性与制作质量都有缺陷（F07、F08，[报告](../../../evidence/v115/review/round3-7cbb7a85.md)）。
 
 - 冻结后到门禁、构建完成之前不再提交，因为门禁要求构建身份的 `sourceCommit` 等于 HEAD。
 - 每次 Unity 运行前后执行 `git checkout -- DicePrototype/Assets/Game/Fonts/DiceChineseFallback.asset`。
@@ -37,7 +38,7 @@
 7. 门禁：
 
 ```text
-python tools/v115_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count 8239 --expect-play-count 565 --hosts <hosts.json> --matrix evidence/v115/review/matrices.json --pdb <PDB审计.json>
+python tools/v115_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count 8263 --expect-play-count 565 --hosts <hosts.json> --matrix evidence/v115/review/matrices.json --pdb <PDB审计.json>
 ```
 
 ## 构建、打包与回放

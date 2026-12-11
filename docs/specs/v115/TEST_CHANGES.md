@@ -175,4 +175,24 @@
   - 修正后（未冻结）：会话宿主 658/658、表现宿主 2,874/2,874、EditMode 全量 8,262/8,262（`nunit-20261210-070139.xml`）。
   - 定向 PlayMode（读价格或难度记录的 21 个测试文件，105 个方法、121 个用例）：720p 121/121。1080p 120/121，唯一失败的 `PLAY_ART07_ExtraCapture_S13UpgradeTargetsCancelAndRandomRange` 是源文件不变检查：运行中我把 `FormalRecordStore.cs` 临时换成下面那处改动，它读到的哈希正是改后的文件。不是产品缺陷，失败报告保留。
   - 等待期间补了 F-005 的一处：键名按解码转义后的文字比较，转义写法的同名字段也算同一字段（加 1 个损坏用例和一组读写断言）。之后表现宿主 2,875/2,875；EditMode 全量 8,263/8,263（`nunit-20261210-155440.xml`）；定向 PlayMode 1080p 重跑 121/121（`nunit-20261210-161405.xml`）。
-  - `7cbb7a85` 的冻结因此作废，修完后重新冻结并复核第 4 轮。
+  - `7cbb7a85` 的冻结因此作废，修完后重新冻结并复核第 4 轮。它的两个 ZIP、包收据与回放移到各自的 `superseded-7cbb7a85/` 目录，第 3 轮报告里指向 `replays/final` 的链接要到 `replays/superseded-7cbb7a85/final` 找。
+- 冻结提交 `b8b8d2e2`（第 4 轮复核用），日志在 `artifacts/cache/v115/freeze6/`（失败的轮次保留，不删）：
+  - 身份与测试发现：EditMode 8,263 例（F-005 加 19 例、F-006 加 5 例），PlayMode 565 例（只加断言）。
+  - EditMode 8,263 / 8,263（`nunit-20261210-162329.xml`）。
+  - PlayMode 1920×1080 第 1 轮：564 通过、1 失败（`nunit-20261210-173355.xml`，日志 `play_1920x1080_1.log`）。
+    - 失败的是 `PLAY_V114_DRAG02_RearrangementAtTwoSevenAndTenCardsAndThreeCancellationRoutes`：三种取消方式里右键那一种报 “right / Expected: False / But was: True”，用时 2.7 秒。
+    - 右键这一步用 `InputSystem.AddDevice` 加一只虚拟鼠标，再 `QueueStateEvent` 按下右键；`GameApp` 读 `Mouse.current.rightButton.wasPressedThisFrame`。Esc 那一步走 `RoutedKeyboard`，它把 `editorInputBehaviorInPlayMode` 设成 `AllDeviceInputAlwaysGoesToGameView`、`backgroundBehavior` 设成 `IgnoreFocus`；右键一步没有这样设，Game 视图不在前台时事件不会送进游戏。
+  - PlayMode 1920×1080 第 2 轮：563 通过、2 失败（`nunit-20261210-184518.xml`，日志 `play_1920x1080_2.log`）。
+    - DRAG02 同上。
+    - `PLAY_ART07_ResourceDiagnostic_IsolatedRealRouteInventoryAndTwentySecondIdle` 超时 180 秒：它要一段 Game 视图在前台、没有键鼠输入的稳定观察期，诊断报告记 “diagnostic_failed”，没有等到。
+    - 机器的空闲探测显示最后一次键鼠输入在当地 12:37 前后。资源诊断在 12:35 前后失败，那时机器上还有操作；DRAG02 在 12:59 失败时已无输入，Unity 窗口仍不在前台。
+  - PlayMode 1280×720：565 / 565（`nunit-20261210-195209.xml`），新开的 Unity 窗口在前台，DRAG02 通过。
+  - 同一代码在冻结前的定向 1080p 运行里 DRAG02 通过（7.3 秒，`nunit-20261210-161405.xml`）。判断为窗口焦点问题，不是产品缺陷。测试不改，也不放宽判定；照 [P0-V10](../../tasks/P0-V10.md) 第三次冻结的做法，等机器没有输入时重跑 1080p 全量。
+  - PlayMode 1920×1080 第 3 轮：565 / 565（`nunit-20261210-231819.xml`，日志 `play_1920x1080_3.log`）。进门禁的是这一轮。
+  - 分辨率巡检：六套风格各 11 档，第一次就全部 PASS（`freeze-b8b8d2e2-v115-<风格>-r1`）。
+  - 宿主：规则 4,598、会话 658、表现 2,875、Python 783（`evidence/v115/hosts/freeze-b8b8d2e2/`）。
+  - PDB 核对：5 个程序集、373 个源文件、0 不符。门禁通过，绑定 10,801 个文件。
+  - 构建：Windows x64 `a021583d…`，macOS Universal `d78a74db…`，都成功。
+  - 打包：Windows ZIP 465,875,711 字节，313 个文件，SHA-256 `33d1b7d9…bd8d`；macOS ZIP 506,301,450 字节，315 个文件，SHA-256 `676553e5…a418`。
+  - 成品回放：解压 Windows 包，313 个文件逐一核对。一档六套风格都是 RunWon，360 / 360 步，通关记录 0 → 1；三档默认风格 RunWon，306 / 306 步，记录 2 → 3。共 217 张图，玩家日志错误 0（`evidence/v115/replays/final/index.json`，SHA-256 `290bf457…29fa`）。
+  - 待办（不在本冻结内）：DRAG02 的右键一步应像 Esc 一步那样把输入固定送到 Game 视图，免得焦点再让它失败。这是测试改动，要登记并重新冻结，留到第 4 轮复核之后再定。
