@@ -26,6 +26,9 @@ namespace DiceCraft
                     formalRecords111=new FormalRecordStore(path);
                     if(formalRecords111.LastLoadIssue!=null)Debug.LogWarning("历史记录文件读取有问题，已按可用的部分继续："+formalRecords111.LastLoadIssue);
                 }
+                // v1.1.5 (review round 5): a file another program held at the load is read again once it can be, so the menu and
+                // the new-run panel do not keep tiers locked until the next formal command. Nothing is done when nothing was held.
+                formalRecords111.Recheck();
                 return formalRecords111;
             }
         }
