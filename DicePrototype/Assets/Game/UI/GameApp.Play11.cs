@@ -202,7 +202,9 @@ namespace DiceCraft
             BigIntegerRatio11(shown,s.stage.target,out float ratio);
             UiKit.Progress(frame,"StageProgress072",14,48,w-28,7,ratio,s.stage.qualified?UiKit.Gold:PressureActive11?UiKit.Pressure:UiKit.Blue,s.runId+"|"+s.stage.stageId);
             UiKit.Rect(bar,"QualifiedStampSlot07",x+w+12,10,272,52);
-            if(s.stage.qualified&&(qualifiedStamp07==null||qualifiedStage07!=s.stage.stageId))
+            // v1.1.5 (review round 6): also when this stage's stamp was hidden (leaving for the main menu hides it, and only a new
+            // stamp would show it again), so a stage qualified before pause -> main menu -> continue keeps its check.
+            if(s.stage.qualified&&(qualifiedStamp07==null||qualifiedStage07!=s.stage.stageId||!qualifiedStamp07.Shown))
             {
                 var badge=UiKit.Frame(frame,"QualifiedSavedBadge07",w-36,6,28,28,UiKit.Gold,UiKit.Ink);
                 UiKit.Text(badge,"Check","✓",-3,-3,34,34,UiKit.ReadableSize114(16, 22),LabelOn11(badge.Find("Fill") as RectTransform),TextAlignmentOptions.Center);

@@ -40,7 +40,7 @@
 7. 门禁：
 
 ```text
-python tools/v115_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count 8299 --expect-play-count 565 --hosts <hosts.json> --matrix evidence/v115/review/matrices.json --pdb <PDB审计.json>
+python tools/v115_delivery.py gate --edit <EditMode.xml> --play-1080 <1080p.xml> --play-720 <720p.xml> --expect-edit-count 8305 --expect-play-count 570 --hosts <hosts.json> --matrix evidence/v115/review/matrices.json --pdb <PDB审计.json>
 ```
 
 ## 构建、打包与回放
@@ -64,7 +64,7 @@ python tools/replay_v115.py --trace evidence/v115/balance/trace_p115_D1_5000.jso
 - 独立复核由一个没有参与本版开发的会话只读执行，分别给出规格符合性与制作质量两个结论，报告写入 `evidence/v115/review/final.md`。实施方包括：
   - 本会话（Claude 协调与实现）；
   - Codex 的 W8A、W8B、W9A、W9B、W9D 会话；
-  - W4、W5、W5B、W9C 子代理，第 4 轮之后做只读对抗检查的子代理，以及第 5 轮之后做对抗检查与登记核对的两个子代理。
+  - W4、W5、W5B、W9C 子代理，第 4 轮之后做只读对抗检查的子代理，第 5 轮之后做对抗检查与登记核对的两个子代理，以及第 6 轮之后做两轮对抗检查的子代理。
 - `evidence/v115/review/approvals.json`：
   - `cp1` 引用 [CP1_DECISION](CP1_DECISION.md)、审阅包 [CP1_REVIEW](CP1_REVIEW.md) 与签署文件索引 `CP1_INDEX.json`；
   - `independentReview` 引用复核报告。

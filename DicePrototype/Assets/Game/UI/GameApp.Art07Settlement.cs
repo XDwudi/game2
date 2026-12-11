@@ -35,9 +35,11 @@ namespace DiceCraft
         private void TickSettlementReveal07(float seconds)
         {
             if(!SettlementRevealPlaying07)return;
-            settlementReveal07.SyncOptions(fast,reduced,instant07);
+            // v1.1.5 (review round 6, F18): the receipt's page is gone, so the reveal stops without switching its controls on
+            // (asked before the speed options, whose change would complete it on the page that replaced the receipt).
             if(inMenu||ViewState?.phase!="StageSettlement"||settlementReveal07.Identity!=SettlementIdentity07(ViewState))
-            {CompleteSettlementReveal07();return;}
+            {settlementReveal07.Abandon();return;}
+            settlementReveal07.SyncOptions(fast,reduced,instant07);
             settlementReveal07.Tick(seconds,modal);
         }
         private void SettlementSkipTarget07(RectTransform target)

@@ -50,7 +50,7 @@ namespace DiceCraft
                 foreach(var cell in new[]{a,c,r}){cell.textWrappingMode=TextWrappingModes.Normal;cell.overflowMode=TextOverflowModes.Overflow;cell.enableAutoSizing=false;}
                 float height=Math.Max(FitHeight(a,48),Math.Max(FitHeight(c,48),FitHeight(r,48)))+12;
                 row.sizeDelta=new Vector2(contentWidth,height);
-                UiKit.Box(row,"Rule",0,height-2,contentWidth,1,UiKit.PanelLight);
+                UiKit.Box(row,"Rule",0,height-2,contentWidth,UiKit.Hairline115,UiKit.PanelLight);
                 cursor+=height+8;
                 if(cursor<=viewportHeight)lastCompleteRow=cursor;
             }

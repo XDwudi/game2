@@ -50,6 +50,8 @@ namespace DiceCraft
             // clear: a write also takes a higher record found in the file, which is not this run's doing.
             if(store.ClearedByLastNote>clearedBefore){unlockRun115=state.runId;unlockTier115=store.ClearedByLastNote+1;}
             if(store.LastWriteIssue!=null)Debug.LogWarning("历史记录没能写入，下次操作时重试："+store.LastWriteIssue);
+            // v1.1.5 (review round 6): written, but without the record's lock; another copy of the game is not kept out.
+            if(store.LastLockIssue!=null)Debug.LogWarning("历史记录的锁文件打不开，这次没有加锁就写入了："+store.LastLockIssue);
         }
 
         // ---------------------------------------------------------------- texts

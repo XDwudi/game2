@@ -234,6 +234,10 @@ namespace DiceCraft.Verification
                 var kind=(CommandKind)Enum.Parse(typeof(CommandKind),step.kind);
                 if(kind==CommandKind.NewRun||kind==CommandKind.ApplyDebugScene)
                     throw new InvalidDataException("Unexpected command in release replay: "+kind);
+                // v1.1.5 (independent review round 6, F18): a player cannot go on while a stage receipt or the loot is still
+                // revealing (the continue button only comes at its end), so the replay waits for it as well. It sent the last
+                // Continue during the final boss receipt, which left that receipt's button on the result page.
+                yield return WaitForReveals115(app,"step "+i);
                 if(kind==CommandKind.ConfirmLocks)
                 {
                     foreach(string id in step.dieIds??Array.Empty<string>())
@@ -554,6 +558,15 @@ namespace DiceCraft.Verification
                 RecordReleaseText(app.canvas,image,focus,scroll,handId);
             });
             if(app.ThemeId11!=releaseTheme)throw new InvalidOperationException("Theme changed during "+label);
+        }
+
+        /// <summary>v1.1.5 (review round 6, F18): waits, as a player must, until no stage receipt or loot reveal is playing.</summary>
+        private static IEnumerator WaitForReveals115(GameApp app,string at)
+        {
+            bool Revealing()=>app.SettlementRevealPlaying07||app.LootRevealPlaying15;
+            double deadline=Time.realtimeSinceStartupAsDouble+10;
+            while(Revealing()&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            if(Revealing())throw new TimeoutException("A page reveal did not finish before "+at);
         }
     }
 }

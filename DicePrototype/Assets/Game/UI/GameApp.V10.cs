@@ -321,7 +321,7 @@ namespace DiceCraft
                 StageTooltip16(p, "Modifier", v.modifierId, top, y - top, inDialog);
                 if (hint.Length > 0) y = StageParagraph16(p, "ModifierHint", hint, y + 2, size, muted);
                 if (goat) y = StageParagraph16(p, "ModifierLift", "替罪羊会在本关开始时解除这个减益", y + 2, size, CueOn11(p, UiKit.Teal));
-                UiKit.Box(p, "LootRule", 24, y + 4, StageContent16, 1, Color.Lerp(UiKit.Ink, UiKit.Paper, .65f));
+                UiKit.Box(p, "LootRule", 24, y + 4, StageContent16, UiKit.Hairline115, Color.Lerp(UiKit.Ink, UiKit.Paper, .65f));
                 top = y + 10;
                 y = StageParagraph16(p, "Loot", loot, top, size, ink);
                 if (!string.IsNullOrEmpty(v.lootKind)) StageTooltip16(p, "Loot", v.lootKind, top, y - top, inDialog);

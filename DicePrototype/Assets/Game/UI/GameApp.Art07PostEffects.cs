@@ -188,8 +188,18 @@ namespace DiceCraft
             Header();main.Find("Stats07")?.SetSiblingIndex(sibling);
             AlignQualifiedStamp07();
         }
+        private CanvasGroup qualifiedLayerAlpha07;
         private void AlignQualifiedStamp07()
         {
+            // v1.1.5 (independent review round 6, F18): the run's result page has no stage score frame, so the stamp layer is not
+            // shown there (the last stage's badge stayed as a lone check at the top of the page after a win, or after a run that
+            // ran out of dice). The stamp keeps its state: replaying the last hand from that page shows it as before. Asked on
+            // every redraw as well as every frame, so the result page never shows it for a frame.
+            if(qualifiedLayer07!=null)
+            {
+                if(qualifiedLayerAlpha07==null){qualifiedLayerAlpha07=UiKit.Component<CanvasGroup>(qualifiedLayer07.gameObject);qualifiedLayerAlpha07.blocksRaycasts=false;qualifiedLayerAlpha07.interactable=false;}
+                qualifiedLayerAlpha07.alpha=!IsPresenting07&&(ViewState?.phase=="RunWon"||ViewState?.phase=="RunFailed")?0:1;
+            }
             if(qualifiedStamp07==null||main==null)return;
             // The pool retains inactive Box and Rect versions of the same role label.
             // The stamp must follow the current visible score frame, not an older layout.

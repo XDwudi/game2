@@ -65,6 +65,17 @@ namespace DiceCraft
             if(paper==null)return;
             Elapsed=Duration;IsPlaying=false;Evaluate();
         }
+        /// <summary>
+        /// v1.1.5 (independent review round 6, F18): the page this receipt is on is no longer shown (a Continue sent while it was
+        /// revealing moved the run on), so the reveal stops without touching that page. Completing it there switched the
+        /// receipt's continue button back on over the next page. Drawing the receipt again shows it finished.
+        /// </summary>
+        public void Abandon()
+        {
+            if(!IsPlaying)return;
+            Elapsed=Duration;IsPlaying=false;
+            foreach(var coin in coins)if(coin!=null)coin.gameObject.SetActive(false);
+        }
 
         private static float Segment(float t,float start,float end)=>Mathf.InverseLerp(start,end,t);
         private static long Rolling(long from,long to,float progress)

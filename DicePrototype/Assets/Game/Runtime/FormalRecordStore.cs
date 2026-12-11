@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Numerics;
 using System.Text;
+using System.Threading;
 using DiceCraft.Core;
 
 namespace DiceCraft
@@ -22,6 +24,10 @@ namespace DiceCraft
     /// v1.1.5 (independent review round 5): every formal note looks at the file, so one damaged, removed or lowered after the
     /// load is written again at once (F13); a file that is there but cannot be read is never replaced, since what it holds is
     /// unknown (F11); and a write never makes a file larger than the reader accepts (F12).
+    /// v1.1.5 (independent review round 6, F15): two stores of one record - two copies of the game, or two stores in one
+    /// process - no longer write at the same time. A write holds the record's lock file ("&lt;record&gt;.lock", opened by one store at
+    /// a time and left in place after the first write) from reading the file to replacing it, so it always merges what the
+    /// other store wrote; a load, and the look at the file on every note, hold it while they read.
     /// No engine type is used, so the same code runs in the .NET validation host.
     ///
     /// v1.1.5 (docs/specs/v115/RULES_DELTA.md 8.3): a second value, highestDifficultyCleared (0-5), the highest
@@ -42,6 +48,10 @@ namespace DiceCraft
         private static readonly char[] JsonSpace = { ' ', '\t', '\n', '\r' };
         // A record file holds two values; one far larger than this is not a record file (and is not read into memory).
         private const long MaxFileBytes = 1L << 20;
+        // v1.1.5 (review round 6, F15): stores in this process take turns here; other copies of the game through the lock file.
+        private static readonly object ProcessGate = new object();
+        // How long a write or a load waits for another store's write (which takes milliseconds) before giving up.
+        private const int LockWaitMilliseconds = 2000;
 
         public string RecordPath { get; }
         /// <summary>The all-time highest score of a single hand of formal runs; 0 before the first one.</summary>
@@ -58,6 +68,11 @@ namespace DiceCraft
         public string LastLoadIssue { get; private set; }
         /// <summary>What the last failed write reported (for the log only), or null.</summary>
         public string LastWriteIssue { get; private set; }
+        /// <summary>
+        /// v1.1.5 (review round 6): why the last write could not open the record's lock file and went on without it, as
+        /// writes did before the lock (for the log only), or null. Another copy of the game is not kept out meanwhile.
+        /// </summary>
+        public string LastLockIssue { get; private set; }
         /// <summary>
         /// The file does not hold the record in memory, so the next formal note writes it even when the record does not rise:
         /// a write failed, or (v1.1.5, review round 4 F09) the file was damaged when read, or missing while the backup was read,
@@ -83,6 +98,12 @@ namespace DiceCraft
 
         /// <summary>Reads the file again. Never throws; a missing file is an empty record.</summary>
         public void Load()
+        {
+            // v1.1.5 (review round 6, F15): read while holding the lock, never halfway through another store's write, when the
+            // file may be between its old and its new name and the older backup would be read instead.
+            lock (ProcessGate) { using (ReadLock(LockWaitMilliseconds, out _)) LoadNow(); }
+        }
+        private void LoadNow()
         {
             LastLoadIssue = null; PendingWrite = false; ReadBlocked = false;
             SetScore("0"); HighestDifficultyCleared = 0;
@@ -113,6 +134,10 @@ namespace DiceCraft
         public void Recheck()
         {
             if (!ReadBlocked || string.IsNullOrEmpty(RecordPath)) return;
+            lock (ProcessGate) { using (ReadLock(LockWaitMilliseconds, out _)) RecheckNow(); }
+        }
+        private void RecheckNow()
+        {
             var main = Inspect(RecordPath, out string body, out _);
             if (main == FileKind.Unreadable) return;
             if (main != FileKind.Sound && Inspect(RecordPath + ".backup", out body, out _) == FileKind.Unreadable) return;
@@ -162,17 +187,27 @@ namespace DiceCraft
         private bool FileHoldsRecord()
         {
             if (string.IsNullOrEmpty(RecordPath)) return true;
-            switch (Inspect(RecordPath, out string body, out _))
+            // v1.1.5 (review round 6, F15): the look is taken with the lock held, so it never makes another store's replace
+            // fail. While another store holds it (writing, or reading at that moment), the look is left for the next note rather
+            // than waited for on every command.
+            lock (ProcessGate)
             {
-                case FileKind.Sound:
-                    return Holds(body);
-                case FileKind.Missing:
-                    // An empty record needs no file, unless a backup is there to be written back.
-                    return scoreText == "0" && HighestDifficultyCleared == 0 && !File.Exists(RecordPath + ".backup");
-                case FileKind.Unreadable:
-                    return true;
-                default:
-                    return false;
+                using (ReadLock(0, out bool held))
+                {
+                    if (held) return true;
+                    switch (Inspect(RecordPath, out string body, out _))
+                    {
+                        case FileKind.Sound:
+                            return Holds(body);
+                        case FileKind.Missing:
+                            // An empty record needs no file, unless a backup is there to be written back.
+                            return scoreText == "0" && HighestDifficultyCleared == 0 && !File.Exists(RecordPath + ".backup");
+                        case FileKind.Unreadable:
+                            return true;
+                        default:
+                            return false;
+                    }
+                }
             }
         }
         /// <summary>Whether a sound record's text holds exactly the record in memory (compared as text, nothing parsed).</summary>
@@ -453,41 +488,112 @@ namespace DiceCraft
 
         private void Persist()
         {
-            LastWriteIssue = null;
+            LastWriteIssue = null; LastLockIssue = null;
             if (string.IsNullOrEmpty(RecordPath)) return;
-            try
+            // v1.1.5 (independent review round 6, F15): two stores writing at once each read the file, merged and replaced it,
+            // so the later replace could put back a tier the other had just written, and neither saw a failure. The whole
+            // read-merge-replace now runs while this store holds the record's lock; another store's write waits for it.
+            lock (ProcessGate)
             {
-                string folder = Path.GetDirectoryName(RecordPath);
-                if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
-                // v1.1.5 (review round 4, F09): the file is judged as it is now, by the same strict reading as a load. When it
-                // is not sound, a sound backup is the text the write starts from, so its other members are kept.
-                // v1.1.5 (review round 5, F11): a file that is there but cannot be read now is never replaced, and neither is a
-                // missing or damaged file while the backup a load would read instead cannot be read: either may hold more than
-                // memory. The write waits for a later note, as after a failed write.
-                var main = Inspect(RecordPath, out string template, out string issue);
-                if (main == FileKind.Unreadable) { Defer("record file could not be read, so it was not written: " + issue); return; }
-                if (main != FileKind.Sound && Inspect(RecordPath + ".backup", out template, out issue) == FileKind.Unreadable)
-                { Defer("record file could not be read, so it was not written: " + issue); return; }
-                ReadBlocked = false;
-                // A write never lowers a record: the file may hold more than memory (it could not be read at the load, or
-                // another copy of the game wrote it since), so each value is the higher of the two.
-                if (template != null) Merge(template);
-                byte[] data = Utf8.GetBytes(Compose(template));
-                // v1.1.5 (review round 5, F12): the file written must read back. A sound file near the size limit grew past it
-                // (the closing line feed, a longer score), and the next load fell back to the older backup. Then the record is
-                // written alone, without the other members; a record that does not fit even so is not written at all.
-                if (data.LongLength > MaxFileBytes) data = Utf8.GetBytes(Compose(null));
-                if (data.LongLength > MaxFileBytes) { Defer("record is too large to be written: " + RecordPath); return; }
-                string temp = RecordPath + ".tmp";
-                using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
-                { file.Write(data, 0, data.Length); file.Flush(true); }
-                // A damaged file is replaced without becoming the backup, so a sound backup survives it.
-                if (File.Exists(RecordPath)) File.Replace(temp, RecordPath, main == FileKind.Sound ? RecordPath + ".backup" : null, true);
-                else File.Move(temp, RecordPath);
-                PendingWrite = false;
+                FileStream gate = null;
+                try
+                {
+                    string folder = Path.GetDirectoryName(RecordPath);
+                    if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
+                    // After a wait that ran out, the next writes try once without waiting until the lock is had again, so a
+                    // copy of the game that hangs while holding it does not stall every command.
+                    if (!TryLock(FileMode.OpenOrCreate, lockWaitRanOut ? 0 : LockWaitMilliseconds, out gate))
+                    { lockWaitRanOut = true; Defer("record file is being written by another copy of the game: " + RecordPath); return; }
+                    lockWaitRanOut = false;
+                    PersistLocked();
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException || e is NotSupportedException || e is ArgumentException)
+                { PendingWrite = true; LastWriteIssue = e.Message; }
+                finally { gate?.Dispose(); }
             }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException || e is NotSupportedException || e is ArgumentException)
-            { PendingWrite = true; LastWriteIssue = e.Message; }
+        }
+
+        private string LockPath => RecordPath + ".lock";
+        private bool lockWaitRanOut;
+        // Sharing violations arrive as a plain IOException; its subclasses (a missing file or folder, a path too long) do not.
+        private static bool Busy(IOException e) => e.GetType() == typeof(IOException);
+
+        /// <summary>
+        /// Opens the record's lock file for this store alone: no other store, in this process or another copy of the game, can
+        /// open it until it is closed. Waits up to <paramref name="waitMilliseconds"/> while another store holds it; false
+        /// when it is still held then. True with <paramref name="gate"/> null when there is no lock to take: no lock file yet
+        /// for a read (a read never creates one), or a lock file that cannot be opened at all (a folder, a file this user may
+        /// not read), when the store goes on without it as it did before the lock existed. The file stays beside the record
+        /// once made: removing it after each write made a store that opened it at that moment fail instead of wait.
+        /// </summary>
+        private bool TryLock(FileMode mode, int waitMilliseconds, out FileStream gate)
+        {
+            gate = null;
+            var clock = Stopwatch.StartNew();
+            while (true)
+            {
+                try
+                {
+                    if (mode == FileMode.Open && !File.Exists(LockPath)) return true;
+                    gate = new FileStream(LockPath, mode, FileAccess.Read, FileShare.None);
+                    return true;
+                }
+                catch (IOException e) when (Busy(e))
+                {
+                    if (clock.ElapsedMilliseconds >= waitMilliseconds) return false;
+                    Thread.Sleep(10);
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException || e is NotSupportedException || e is ArgumentException)
+                {
+                    // A read finding no usable lock file is usual (none before the first write); a write says so.
+                    if (mode != FileMode.Open) LastLockIssue = e.Message;
+                    return true;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The lock for a read (a load, <see cref="Recheck"/>, the look at the file on each note), never creating the lock file.
+        /// <paramref name="held"/> is true when another store still holds it after the wait; the caller then reads without it
+        /// (a load) or leaves the read for later (the look). Dispose the result to let the lock go; it may be null.
+        /// </summary>
+        private IDisposable ReadLock(int waitMilliseconds, out bool held)
+        {
+            held = false;
+            if (string.IsNullOrEmpty(RecordPath)) return null;
+            held = !TryLock(FileMode.Open, waitMilliseconds, out FileStream gate);
+            return gate;
+        }
+
+        /// <summary>The write itself, with the record's lock held: read the file now, merge, write a temporary file, swap it in.</summary>
+        private void PersistLocked()
+        {
+            // v1.1.5 (review round 4, F09): the file is judged as it is now, by the same strict reading as a load. When it
+            // is not sound, a sound backup is the text the write starts from, so its other members are kept.
+            // v1.1.5 (review round 5, F11): a file that is there but cannot be read now is never replaced, and neither is a
+            // missing or damaged file while the backup a load would read instead cannot be read: either may hold more than
+            // memory. The write waits for a later note, as after a failed write.
+            var main = Inspect(RecordPath, out string template, out string issue);
+            if (main == FileKind.Unreadable) { Defer("record file could not be read, so it was not written: " + issue); return; }
+            if (main != FileKind.Sound && Inspect(RecordPath + ".backup", out template, out issue) == FileKind.Unreadable)
+            { Defer("record file could not be read, so it was not written: " + issue); return; }
+            ReadBlocked = false;
+            // A write never lowers a record: the file may hold more than memory (it could not be read at the load, or
+            // another copy of the game wrote it since), so each value is the higher of the two.
+            if (template != null) Merge(template);
+            byte[] data = Utf8.GetBytes(Compose(template));
+            // v1.1.5 (review round 5, F12): the file written must read back. A sound file near the size limit grew past it
+            // (the closing line feed, a longer score), and the next load fell back to the older backup. Then the record is
+            // written alone, without the other members; a record that does not fit even so is not written at all.
+            if (data.LongLength > MaxFileBytes) data = Utf8.GetBytes(Compose(null));
+            if (data.LongLength > MaxFileBytes) { Defer("record is too large to be written: " + RecordPath); return; }
+            string temp = RecordPath + ".tmp";
+            using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+            { file.Write(data, 0, data.Length); file.Flush(true); }
+            // A damaged file is replaced without becoming the backup, so a sound backup survives it.
+            if (File.Exists(RecordPath)) File.Replace(temp, RecordPath, main == FileKind.Sound ? RecordPath + ".backup" : null, true);
+            else File.Move(temp, RecordPath);
+            PendingWrite = false;
         }
         private void Defer(string issue) { PendingWrite = true; LastWriteIssue = issue; }
     }

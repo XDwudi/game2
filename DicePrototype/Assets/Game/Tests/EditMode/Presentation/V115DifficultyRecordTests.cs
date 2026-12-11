@@ -640,6 +640,181 @@ namespace DiceCraft.Presentation.Tests
             finally { Remove(folder); }
         }
 
+        private const string Tier3 = "{\"historicalHighestHandScore\":\"100\",\"highestDifficultyCleared\":3}";
+        private static FileStream HoldLock(string path) => new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+
+        // Review round 6 F15: two stores of one record (two copies of the game, or two stores in one process) wrote at the same
+        // time; each read the file, merged and replaced it, so the later replace put back a tier the other had just written and
+        // neither saw a failure. A write now holds the record's lock file from its read to its replace. Here the test is the
+        // other copy: it holds the lock while it writes tier 5, and the store's own clear of tier 4 waits for it and keeps the 5.
+        [Test] public void V115_D03_AWriteWaitsWhileAnotherCopyIsWritingAndKeepsWhatItWrote()
+        {
+            string folder = NewFolder();
+            try
+            {
+                string path = Record(folder);
+                File.WriteAllText(path, Tier3, Utf8);
+                byte[] before = File.ReadAllBytes(path);
+                var store = new FormalRecordStore(path);
+                bool rose = false; Exception failure = null;
+                var writer = new System.Threading.Thread(() => { try { rose = store.NoteRun(Run("D4", highest: "501")); } catch (Exception e) { failure = e; } });
+                using (HoldLock(path))
+                {
+                    writer.Start();
+                    System.Threading.Thread.Sleep(300);
+                    Assert.That(writer.IsAlive, Is.True, "the note waits for the other copy's write");
+                    CollectionAssert.AreEqual(before, File.ReadAllBytes(path), "nothing is written while the other copy writes");
+                    File.WriteAllText(path, "{\"historicalHighestHandScore\":\"100\",\"highestDifficultyCleared\":5}", Utf8);
+                }
+                Assert.That(writer.Join(10000), Is.True, "the note goes on once the other copy is done");
+                Assert.That(failure, Is.Null); Assert.That(rose, Is.True);
+                Assert.That(store.PendingWrite, Is.False); Assert.That(store.LastWriteIssue, Is.Null);
+                Assert.That(store.HighestDifficultyCleared, Is.EqualTo(5)); Assert.That(store.ClearedByLastNote, Is.Zero, "the other copy had opened more, so this run opened nothing new");
+                var reread = new FormalRecordStore(path);
+                Assert.That(reread.HighestDifficultyCleared, Is.EqualTo(5), "the other copy's tier survives the write");
+                Assert.That(reread.HistoricalHighestHandScoreText, Is.EqualTo("501"));
+                using (HoldLock(path)) { } // the store has let the lock go
+            }
+            finally { Remove(folder); }
+        }
+
+        // Review round 6 F15: a lock another copy keeps past the wait is a write that could not be done: it is reported and
+        // done at the next formal note, like any failed write, and the file is not touched meanwhile. The coordinator's
+        // adversarial pass: a copy that hung while holding the lock cost two seconds on every command; after one wait runs
+        // out, the next notes try once without waiting until the lock is had again.
+        [Test] public void V115_D03_AWriteThatCannotTakeTheLockIsReportedAndDoneAtTheNextNote()
+        {
+            string folder = NewFolder();
+            try
+            {
+                string path = Record(folder);
+                File.WriteAllText(path, Tier3, Utf8);
+                byte[] before = File.ReadAllBytes(path);
+                var store = new FormalRecordStore(path);
+                using (HoldLock(path))
+                {
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    Assert.That(store.NoteRun(Run("D4", highest: "501")), Is.True);
+                    Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(10), "the wait is bounded");
+                    Assert.That(store.PendingWrite, Is.True); Assert.That(store.LastWriteIssue, Does.Contain("another copy"));
+                    Assert.That(store.HighestDifficultyCleared, Is.EqualTo(4), "the clear counts in this run");
+                    CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
+                    watch.Restart();
+                    Assert.That(store.NoteRun(Run("D5", highest: "600")), Is.True);
+                    Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(1), "the next note does not wait again");
+                    Assert.That(store.PendingWrite, Is.True); Assert.That(store.LastWriteIssue, Does.Contain("another copy"));
+                    CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
+                }
+                Assert.That(store.NoteRun(Run("D1", highest: "0")), Is.False);
+                Assert.That(store.PendingWrite, Is.False); Assert.That(store.LastWriteIssue, Is.Null);
+                var reread = new FormalRecordStore(path);
+                Assert.That((reread.HighestDifficultyCleared, reread.HistoricalHighestHandScoreText), Is.EqualTo((5, "600")));
+                using (HoldLock(path)) { }
+            }
+            finally { Remove(folder); }
+        }
+
+        // Review round 6, the coordinator's adversarial pass: a lock file left read-only, or a folder by that name, made every
+        // write fail for good. A read-only lock file still serves as the lock; one that cannot be opened at all is done
+        // without, as before the lock existed, and the store says so (LastLockIssue, which the game logs).
+        [TestCase("read-only")] [TestCase("a folder")]
+        public void V115_D03_ALockFileThatCannotBeWrittenNeverStopsTheRecord(string kind)
+        {
+            string folder = NewFolder();
+            string path = Record(folder), lockPath = Record(folder) + ".lock";
+            try
+            {
+                File.WriteAllText(path, Tier3, Utf8);
+                if (kind == "a folder") Directory.CreateDirectory(lockPath);
+                else { File.WriteAllText(lockPath, ""); File.SetAttributes(lockPath, FileAttributes.ReadOnly); }
+                var store = new FormalRecordStore(path);
+                Assert.That(store.NoteRun(Run("D4", highest: "501")), Is.True);
+                Assert.That(store.PendingWrite, Is.False); Assert.That(store.LastWriteIssue, Is.Null);
+                // Writing without the lock is said (for the log); a read-only lock file is still a lock.
+                if (kind == "a folder") Assert.That(store.LastLockIssue, Is.Not.Null.And.Not.Empty);
+                else Assert.That(store.LastLockIssue, Is.Null);
+                var reread = new FormalRecordStore(path);
+                Assert.That((reread.HighestDifficultyCleared, reread.HistoricalHighestHandScoreText), Is.EqualTo((4, "501")));
+                if (kind == "read-only")
+                    using (new FileStream(lockPath, FileMode.Open, FileAccess.Read, FileShare.None))
+                    {
+                        Assert.That(store.NoteRun(Run("D5", highest: "600")), Is.True);
+                        Assert.That(store.PendingWrite, Is.True, "a read-only lock file still keeps two writers apart");
+                    }
+            }
+            finally
+            {
+                if (File.Exists(lockPath)) File.SetAttributes(lockPath, FileAttributes.Normal);
+                Remove(folder);
+            }
+        }
+
+        // Review round 6 F15: a load while another copy is between taking its old file away and putting its new one in read the
+        // older backup. A load waits while the lock is held (it never creates the lock file), and no longer than the wait.
+        [Test] public void V115_D03_ALoadWaitsWhileAnotherCopyIsWriting()
+        {
+            string folder = NewFolder();
+            try
+            {
+                string path = Record(folder);
+                File.WriteAllText(path + ".backup", "{\"historicalHighestHandScore\":\"40\",\"highestDifficultyCleared\":2}", Utf8);
+                FormalRecordStore loaded = null; Exception failure = null;
+                var reader = new System.Threading.Thread(() => { try { loaded = new FormalRecordStore(path); } catch (Exception e) { failure = e; } });
+                using (HoldLock(path))
+                {
+                    reader.Start();
+                    System.Threading.Thread.Sleep(300);
+                    Assert.That(reader.IsAlive, Is.True, "the load waits for the other copy's write");
+                    File.WriteAllText(path, "{\"historicalHighestHandScore\":\"900\",\"highestDifficultyCleared\":5}", Utf8);
+                }
+                Assert.That(reader.Join(10000), Is.True); Assert.That(failure, Is.Null);
+                Assert.That((loaded.HighestDifficultyCleared, loaded.HistoricalHighestHandScoreText), Is.EqualTo((5, "900")), "the new file, not the older backup");
+                Assert.That(loaded.LastLoadIssue, Is.Null); Assert.That(loaded.PendingWrite, Is.False);
+                // A lock that is never let go: the load reads the file as it is after the wait.
+                using (HoldLock(path))
+                {
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    var held = new FormalRecordStore(path);
+                    Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(10), "the wait is bounded");
+                    Assert.That(held.HighestDifficultyCleared, Is.EqualTo(5));
+                }
+            }
+            finally { Remove(folder); }
+        }
+
+        // Review round 6 F15, the outcome: two stores of one record writing at the same moment, again and again, one raising the
+        // score with a long one (which widens the time between a write's read and its replace), the other clearing tier 4.
+        // Neither value is ever lost.
+        [Test] public void V115_D03_TwoStoresWritingAtTheSameMomentNeverLoseAValue()
+        {
+            string folder = NewFolder();
+            try
+            {
+                string path = Record(folder);
+                for (int round = 0; round < 40; round++)
+                {
+                    foreach (string file in new[] { path, path + ".backup" }) if (File.Exists(file)) File.Delete(file);
+                    File.WriteAllText(path, Tier3, Utf8);
+                    var raising = new FormalRecordStore(path); var clearing = new FormalRecordStore(path);
+                    string score = (round + 2).ToString(System.Globalization.CultureInfo.InvariantCulture) + new string('0', 200000);
+                    Exception failure = null;
+                    using (var start = new System.Threading.ManualResetEventSlim(false))
+                    {
+                        var first = new System.Threading.Thread(() => { try { start.Wait(); raising.Raise(score); } catch (Exception e) { failure = e; } });
+                        var second = new System.Threading.Thread(() => { try { start.Wait(); clearing.NoteRun(Run("D4", highest: "501")); } catch (Exception e) { failure = e; } });
+                        first.Start(); second.Start(); start.Set();
+                        Assert.That(first.Join(20000) && second.Join(20000), Is.True, "round " + round);
+                    }
+                    Assert.That(failure, Is.Null, "round " + round);
+                    Assert.That((raising.LastWriteIssue, clearing.LastWriteIssue), Is.EqualTo(((string)null, (string)null)), "round " + round);
+                    var reread = new FormalRecordStore(path);
+                    Assert.That(reread.HighestDifficultyCleared, Is.EqualTo(4), "round " + round + ": the clear survives");
+                    Assert.That(reread.HistoricalHighestHandScoreText, Is.EqualTo(score), "round " + round + ": the score survives");
+                }
+            }
+            finally { Remove(folder); }
+        }
+
         [TestCase("D1", 1)] [TestCase("D5", 5)] [TestCase("D0", 0)] [TestCase("D6", 0)] [TestCase("", 0)] [TestCase("d2", 0)] [TestCase("D12", 0)]
         public void V115_D02_TierNumbersComeFromTheDifficultyId(string id, int tier) => Assert.That(FormalRecordStore.DifficultyTier(id), Is.EqualTo(tier));
     }

@@ -119,7 +119,8 @@ namespace DiceCraft
         private static void ReceiptRule071(Transform parent,string name,float x,float y,float width)
         {
             // One quiet printed line keeps the receipt readable without per-row card frames.
-            UiKit.Box(parent,name,x,y,width,1,Color.Lerp(UiKit.Ink,UiKit.Paper,.72f));
+            // v1.1.5 (review round 6): a hairline, so it is drawn in a 1280x720 window too.
+            UiKit.Box(parent,name,x,y,width,UiKit.Hairline115,Color.Lerp(UiKit.Ink,UiKit.Paper,.72f));
         }
     }
 }

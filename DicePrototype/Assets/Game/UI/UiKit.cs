@@ -22,6 +22,23 @@ namespace DiceCraft
         // in static fields, or a theme switch will not reach that element.
         private static ThemePalette palette=new ThemePalette();
         public static ThemePalette Palette{get=>palette;set=>palette=value??new ThemePalette();}
+        /// <summary>
+        /// v1.1.5 (independent review round 6, F17): the thickness of a hairline in design units - one unit, or one screen
+        /// pixel when that is more. A one-unit line is two thirds of a pixel in a 1280x720 window, where it often covered no
+        /// pixel and drew nothing. Uses the canvas scale GameApp.UpdateViewport sets and is read when a line is drawn: the main
+        /// view is redrawn when the window size changes, a dialog already open keeps its lines until it is opened again (as it
+        /// keeps its readable text sizes).
+        /// </summary>
+        public static float Hairline115
+        {
+            get
+            {
+                Rect safe = Screen.safeArea;
+                if (safe.width <= 0 || safe.height <= 0) safe = new Rect(0, 0, Screen.width, Screen.height);
+                float scale = Mathf.Max(.1f, Mathf.Min(safe.width / 1920f, safe.height / 1080f));
+                return Mathf.Max(1f, 1f / scale);
+            }
+        }
         // TMP's em includes space above and below the painted glyph. Small numerals and
         // mathematical signs need a different physical em than Chinese body copy.
         public static float ReadableSize114(float designSize, float minimumEmPixels = 16f)
@@ -200,7 +217,7 @@ namespace DiceCraft
             step.GetComponent<UnityEngine.UI.Image>().sprite=Template("ui_button_bevel");step.GetComponent<UnityEngine.UI.Image>().type=UnityEngine.UI.Image.Type.Sliced;
             var face=Box(r,"Face",0,0,w,h-7,enabled?(primary?Gold:Paper):PanelLight);
             var faceImage=face.GetComponent<UnityEngine.UI.Image>();faceImage.sprite=Template("ui_button_bevel");faceImage.type=UnityEngine.UI.Image.Type.Sliced;
-            Box(r,"Lip",14,5,w-28,1,enabled?new Color(1,1,1,.35f):Color.clear);
+            Box(r,"Lip",14,5,w-28,Hairline115,enabled?new Color(1,1,1,.35f):Color.clear);
             PixelFrame114.Attach(step.GetComponent<Image>());
             PixelFrame114.Attach(faceImage);
             var b = Component<PageButton15>(r.gameObject);b.onClick.RemoveAllListeners();b.targetGraphic=image;

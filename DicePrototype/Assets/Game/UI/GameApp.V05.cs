@@ -36,7 +36,7 @@ namespace DiceCraft
             {
                 var title=UiKit.Text(list,"Rule09Title"+i,rules[i][0],16,y,1400,44,26,UiKit.Ink);title.fontStyle=FontStyles.Bold;y+=FitHeight(title,44)+2;
                 var body=UiKit.Text(list,"Rule09Body"+i,rules[i][1],16,y,1400,60,22,PaperMuted071);y+=FitHeight(body,60)+10;
-                UiKit.Box(list,"Rule09Divider"+i,16,y,1400,1,PaperMuted071);y+=14;
+                UiKit.Box(list,"Rule09Divider"+i,16,y,1400,UiKit.Hairline115,PaperMuted071);y+=14;
             }
             list.sizeDelta=new Vector2(list.sizeDelta.x,Math.Max(720,y+8));
         }
@@ -129,7 +129,7 @@ namespace DiceCraft
                 {
                     var r=rows[i];bool red=r.handId=="all_red";var card=UiKit.Box(list,"HandbookRow_"+r.handId,0,i*sectionHeight,1432,sectionHeight-12,Color.clear);
                     UiKit.Box(card,"ColorMark",4,16,4,sectionHeight-44,red?UiKit.Red:UiKit.Blue);
-                    UiKit.Box(card,"Divider",16,sectionHeight-14,1400,1,PaperMuted071); // v1.1.5 (RULES_DELTA 2.1): a colour is a term of the hand multiplier (the row's baseAdd100 / addPerLevel100 / currentAdd100; its multiplier fields are 0)
+                    UiKit.Box(card,"Divider",16,sectionHeight-14,1400,UiKit.Hairline115,PaperMuted071); // v1.1.5 (RULES_DELTA 2.1): a colour is a term of the hand multiplier (the row's baseAdd100 / addPerLevel100 / currentAdd100; its multiplier fields are 0)
                     string colorName=(red?"● ":"◆ ")+r.displayName+"   Lv."+r.level;
                     UiKit.Text(card,"Name",colorName,20,16,640,54,28,UiKit.Ink);
                     // v1.1.2 (W7 U7): the level the colour scores at in this stage, beside its real one.

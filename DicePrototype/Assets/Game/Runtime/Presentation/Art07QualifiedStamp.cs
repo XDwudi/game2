@@ -14,6 +14,8 @@ namespace DiceCraft.Presentation
         private float correctionAt;
         private bool reduced;
         public bool IsPlaying { get; private set; }
+        /// <summary>v1.1.5 (review round 6): the stamp or its badge is up (not hidden, as leaving for the menu hides it).</summary>
+        public bool Shown => IsPlaying || badge != null && badge.gameObject.activeSelf;
         public float Elapsed { get; private set; }
         public float Duration { get; private set; }
         public string ReceiptId { get; private set; }

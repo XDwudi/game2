@@ -134,7 +134,7 @@ namespace DiceCraft
                 reveal.BindAfterStamp(key, groups);
                 var stamp = UiKit.Rect(paper, "RunVictorySeal07", 1112, 62, 216, 100);
                 UiKit.Outline(stamp, "PrintedSeal", 0, 0, 216, 100, UiKit.Gold, 3);
-                UiKit.Outline(stamp, "InnerSeal", 7, 7, 202, 86, UiKit.Gold, 1);
+                UiKit.Outline(stamp, "InnerSeal", 7, 7, 202, 86, UiKit.Gold, UiKit.Hairline115); // v1.1.5 (review round 6): drawn at 720p too
                 UiKit.Text(stamp, "SealLabel", "全关完成", 12, 18, 192, 64, 24, ink, TextAlignmentOptions.Center);
                 reveal.BindStamp(key, stamp);
                 var skip = SolidButton11(paper, "SkipResultReveal", "显示全部", 1068, by, 260, bh, CompleteRunResult07, true, 23);

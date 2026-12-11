@@ -228,7 +228,9 @@ namespace DiceCraft
             // v0.72: tiles with room for it read as small dice (rounded body, round pips);
             // the handbook's tiny examples keep the plain square face.
             bool shaped=size>=36;var block=shaped?UiKit.Template("ui_frame_block"):null;var round=shaped?UiKit.Template("ui_pip_dot"):null;
-            float edge=block!=null?UiKit.EdgeUnit:1;
+            // v1.1.5 (independent review round 6, F17): a plain tile's edge is one screen pixel at least. One design pixel is
+            // two thirds of a pixel in a 1280x720 window, where the bottom or right edge of a small example often drew nothing.
+            float edge=block!=null?UiKit.EdgeUnit:UiKit.Hairline115;
             var r=UiKit.Box(parent,name,x,y,size,size,UiKit.Ink);
             var body=r.GetComponent<UnityEngine.UI.Image>();body.sprite=block;body.type=block!=null?UnityEngine.UI.Image.Type.Sliced:UnityEngine.UI.Image.Type.Simple;
             var face=UiKit.Box(r,"ExampleFace",edge,edge,size-2*edge,size-2*edge,UiKit.Paper).GetComponent<UnityEngine.UI.Image>();
