@@ -1,0 +1,13 @@
+12-12 01:01:55 START T3_w150_D3
+12-12 02:39:08 END   T3_w150_D3 | T3_w150_D3 exit=0 seconds=5833
+12-12 02:39:08 START T3_w100_D3
+12-12 04:26:00 END   T3_w100_D3 | (queue restarted with a shorter list)
+12-12 04:26:00 START T4_l7off_D3
+12-12 06:10:18 END   T4_l7off_D3 | T4_l7off_D3 exit=0 seconds=6258
+12-12 06:10:18 START T4_mergeoff_D3
+12-12 08:05:21 END   T4_mergeoff_D3 | T4_mergeoff_D3 exit=0 seconds=6903
+12-12 08:05:21 START T4_l7x2_D3
+12-12 09:56:21 END   T4_l7x2_D3 | T4_l7x2_D3 exit=0 seconds=6660
+12-12 09:56:21 START W0_D1
+12-12 11:52:38 END   W0_D1 | W0_D1 exit=0 seconds=6977
+QUEUE DONE

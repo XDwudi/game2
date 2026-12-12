@@ -1,0 +1,26 @@
+﻿states 167, errors 0, hands per state [300], c158.maxRepeats [0]
+
+hasC158=true: 15 states (stars [1])
+  per-hand mean   across states: min 3 p10 3.98667 median 9.99 p90 22.04 max 26.1767
+  per-hand median across states: min 3 p10 4 median 10 p90 23 max 28
+  per-hand p90    across states: min 3 p10 4 median 10 p90 23 max 28
+  per-hand p99    across states: min 3 p10 4 median 10 p90 23 max 28
+  per-hand max    across states: min 3 p10 4 median 10 p90 23 max 28
+  share of hands >= 8 : min 0 p10 0 median 0.983 p90 1 max 1; states with any 11
+  share of hands >= 12: min 0 p10 0 median 0 p90 0.993 max 1; states with any 5
+  share of hands >= 16: min 0 p10 0 median 0 p90 0.943 max 0.98; states with any 2
+  share of hands >= 20: min 0 p10 0 median 0 p90 0.837 max 0.933; states with any 2
+  share of hands >= 24: min 0 p10 0 median 0 p90 0 max 0.88; states with any 1
+  per state (seed: median / p90 / p99 / max): 5008: 11/11/11/11, 5010: 9/9/9/9, 5026: 5/5/5/5, 5159: 11/11/11/11, 5184: 28/28/28/28, 5223: 15/15/15/15, 5232: 4/4/4/4, 5350: 23/23/23/23, 5361: 10/10/10/10, 5395: 9/10/10/10, 5428: 14/14/14/14, 5435: 3/3/3/3, 5483: 13/15/15/15, 5490: 4/4/4/4, 5495: 8/8/8/8
+
+hasC158=false: 152 states
+  per-hand mean   across states: min 0 p10 0 median 1.95333 p90 8 max 19.4667
+  per-hand median across states: min 0 p10 0 median 2 p90 8 max 20
+  per-hand p90    across states: min 0 p10 0 median 2 p90 10 max 24
+  per-hand p99    across states: min 0 p10 0 median 2 p90 10 max 28
+  per-hand max    across states: min 0 p10 0 median 2 p90 10 max 28
+  share of hands >= 8 : min 0 p10 0 median 0 p90 0.95 max 1; states with any 21
+  share of hands >= 12: min 0 p10 0 median 0 p90 0 max 1; states with any 9
+  share of hands >= 16: min 0 p10 0 median 0 p90 0 max 0.977; states with any 5
+  share of hands >= 20: min 0 p10 0 median 0 p90 0 max 0.89; states with any 2
+  share of hands >= 24: min 0 p10 0 median 0 p90 0 max 0.233; states with any 1

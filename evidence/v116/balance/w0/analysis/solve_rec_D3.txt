@@ -1,0 +1,34 @@
+﻿wanted clear % by stage: 97 97 94 97 97 94 96 96 93 96 95 92 95 95 91 94 94 91
+difficulty D3 (the --base run); fit runs at D3
+logistic fit on all stages: z = 1.033 + 3.598 ln(mean/target) + 0.715 ln(safe/target)
+stage kind      target      step  reach%  clear%  power/target(median of reachers, no modifier)  pressure accepted%
+    1 normal           150         100.0   99.6    3.15
+    2 pressure         300  x2.00   99.6   99.2    4.11     64
+    3 boss             480  x1.60   98.8   99.5    5.07
+    4 normal         1,300  x2.71   98.2   99.7    5.08
+    5 pressure       3,000  x2.31   98.0   99.0    4.16     78
+    6 boss           5,200  x1.73   97.0   98.9    5.27
+    7 normal        14,000  x2.69   95.9   98.7    4.19
+    8 pressure      26,000  x1.86   94.7   97.4    3.34     62
+    9 boss          43,000  x1.65   92.2   94.4    3.68
+   10 normal        75,000  x1.74   87.1   97.4    3.56
+   11 pressure     100,000  x1.33   84.9   97.6    4.13     71
+   12 boss         160,000  x1.60   82.8   94.2    4.27
+   13 normal       340,000  x2.12   78.0   95.9    3.60
+   14 pressure     510,000  x1.50   74.8   96.0    3.63     67
+   15 boss         710,000  x1.39   71.8   93.0    5.38
+   16 normal     1,600,000  x2.25   66.8   95.8    4.12
+   17 pressure   2,700,000  x1.69   64.0   94.6    3.70     67
+   18 boss       3,800,000  x1.41   60.6   91.9    5.00
+   19 normal     8,600,000  x2.26   55.7   94.8    4.34
+   20 pressure  15,000,000  x1.74   52.8   95.1    4.52     68
+   21 boss      22,000,000  x1.47   50.2   90.6    5.95
+   22 normal    57,000,000  x2.59   45.5   95.5    5.43
+   23 pressure  98,000,000  x1.72   43.4   93.7    6.36     72
+   24 boss     130,000,000  x1.33   40.7   90.2    9.52
+predicted win rate: 36.7%
+predicted death share by block (% of deaths): 1-4: 3%  5-8: 9%  9-12: 22%  13-16: 22%  17-20: 22%  21-24: 21%
+predicted clear rate, normal stages: 97.6%
+predicted clear rate, pressure stages: 97.1%
+predicted clear rate, boss stages: 94.9%
+targets: 150,300,480,1300,3000,5200,14000,26000,43000,75000,100000,160000,340000,510000,710000,1600000,2700000,3800000,8600000,15000000,22000000,57000000,98000000,130000000

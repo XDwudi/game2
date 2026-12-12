@@ -1,0 +1,1130 @@
+{
+ "config": "p1.1.5",
+ "configSha256": "3f9df7c1842c2140c9869ee7290f5ed03fca8772122b2e67d9ac3ce48bbe3650",
+ "K": 4.0,
+ "KR": 4.0,
+ "cards": {
+  "C01": {
+   "cls": "A",
+   "name": "存钱罐",
+   "set": {
+    "goldPerValidSubmission": 4
+   }
+  },
+  "C02": {
+   "cls": "U",
+   "name": "蓝色疯狂",
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C03": {
+   "cls": "B",
+   "name": "首当其冲",
+   "set": {
+    "retriggers": 4
+   }
+  },
+  "C05": {
+   "cls": "X",
+   "name": "再来三次",
+   "set": {
+    "rollGrant": 12
+   }
+  },
+  "C06": {
+   "cls": "A",
+   "name": "数字多多",
+   "set": {
+    "baseAddPerDistinctPip": 48
+   }
+  },
+  "C07": {
+   "cls": "X",
+   "name": "骰子复制",
+   "set": {},
+   "code": "first submit of the stage with >=2 dice and first two pips different: every other submitted die becomes a copy of die 0"
+  },
+  "C08": {
+   "cls": "A",
+   "name": "少数派",
+   "set": {
+    "growthStart": 800,
+    "growthEvent": 120
+   }
+  },
+  "C09": {
+   "cls": "U",
+   "name": "简化提交",
+   "set": {
+    "scoreMultiplier100": 325
+   }
+  },
+  "C10": {
+   "cls": "A",
+   "name": "少就是多",
+   "set": {
+    "perDieAdd": 60
+   }
+  },
+  "C11": {
+   "cls": "A",
+   "name": "2233",
+   "set": {
+    "growthStart": 1600,
+    "growthEvent": 400
+   }
+  },
+  "C12": {
+   "cls": "X",
+   "name": "不要奇数",
+   "set": {},
+   "code": "odd pips +1 as today, and each such die gets perDieAdd 20"
+  },
+  "C13": {
+   "cls": "A",
+   "name": "就要奇数",
+   "set": {
+    "oddPerDieAdd": 32
+   }
+  },
+  "C14": {
+   "cls": "A",
+   "name": "只要奇数",
+   "set": {
+    "growthStart": 1600,
+    "growthEvent": 80
+   }
+  },
+  "C15": {
+   "cls": "X",
+   "name": "红色扩散",
+   "set": {},
+   "code": "a blue die next to a red die on either side (not both) is dyed red"
+  },
+  "C17": {
+   "cls": "A",
+   "name": "小鬼当家",
+   "set": {
+    "perDieAdd": 36
+   }
+  },
+  "C18": {
+   "cls": "A",
+   "name": "红蓝相当",
+   "set": {
+    "growthStart": 2000,
+    "growthEvent": 200
+   }
+  },
+  "C19": {
+   "cls": "A",
+   "name": "小头大用",
+   "set": {
+    "minOneAdd100": 1000,
+    "minTwoAdd100": 600
+   }
+  },
+  "C20": {
+   "cls": "B",
+   "name": "66大顺",
+   "set": {
+    "perDieAdd": 120,
+    "retriggers": 4
+   }
+  },
+  "C21": {
+   "cls": "X",
+   "name": "增加提交",
+   "set": {
+    "capacityDelta": 3
+   },
+   "code": "also: every submitted die perDieAdd 5"
+  },
+  "C22": {
+   "cls": "X",
+   "name": "大量提交",
+   "set": {
+    "capacityDelta": 3
+   },
+   "code": "also: every submitted die perDieAdd 10"
+  },
+  "C24": {
+   "cls": "A",
+   "name": "我是状元",
+   "set": {
+    "perDieAdd": 40
+   }
+  },
+  "C25": {
+   "cls": "X",
+   "name": "红运当头",
+   "set": {},
+   "code": "also: red group size counts as +1"
+  },
+  "C26": {
+   "cls": "X",
+   "name": "红色主义",
+   "set": {},
+   "code": "requiredDice 1 or 2"
+  },
+  "C27": {
+   "cls": "A",
+   "name": "对穿肠",
+   "set": {
+    "baseAddPerDistinctPairedPip": 80
+   }
+  },
+  "C28": {
+   "cls": "A",
+   "name": "对对穿肠",
+   "set": {
+    "growthStart": 1600,
+    "growthEvent": 120
+   }
+  },
+  "C29": {
+   "cls": "X",
+   "name": "简单顺子",
+   "set": {
+    "lengthReductionPerSource": 3
+   },
+   "code": "also: additive +3.00 when a straight scores"
+  },
+  "C30": {
+   "cls": "A",
+   "name": "三条开泰",
+   "set": {
+    "additiveBonus100": 1000
+   }
+  },
+  "C31": {
+   "cls": "U",
+   "name": "四平八稳",
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C32": {
+   "cls": "A",
+   "name": "天地大同",
+   "set": {
+    "additiveBonus100": 1200
+   }
+  },
+  "C33": {
+   "cls": "U",
+   "name": "大数开路",
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C34": {
+   "cls": "A",
+   "name": "大数致胜",
+   "set": {
+    "probabilityPointsPerSource": 100,
+    "perDieAdd": 20
+   }
+  },
+  "C35": {
+   "cls": "A",
+   "name": "小数出奇",
+   "set": {
+    "probabilityPointsPerSource": 100,
+    "perDieAdd": 20
+   }
+  },
+  "C36": {
+   "cls": "X",
+   "name": "不断成长",
+   "set": {
+    "delta": 3
+   },
+   "code": "all submitted dice instead of the first three"
+  },
+  "C37": {
+   "cls": "X",
+   "name": "缩小射线",
+   "set": {
+    "delta": -3
+   },
+   "code": "all submitted dice instead of the first three"
+  },
+  "C38": {
+   "cls": "X",
+   "name": "蓝色扩散",
+   "set": {},
+   "code": "all submitted dice instead of first and last"
+  },
+  "C39": {
+   "cls": "A",
+   "name": "蓝色价值",
+   "set": {
+    "perDieAdd": 36
+   }
+  },
+  "C40": {
+   "cls": "A",
+   "name": "不断增加",
+   "set": {
+    "growthStart": 1800,
+    "growthEvent": 120
+   }
+  },
+  "C41": {
+   "cls": "U",
+   "name": "百变模仿",
+   "set": {},
+   "code": "a 1-star mimic copies the 1-star ability of its target; a diamond mimic copies the target at its real star"
+  },
+  "C42": {
+   "cls": "U",
+   "name": "玻璃大炮",
+   "set": {
+    "scoreMultiplier100": 550
+   }
+  },
+  "C43": {
+   "cls": "X",
+   "name": "牌型提升",
+   "set": {
+    "levelAddPerSource": 4
+   }
+  },
+  "C44": {
+   "cls": "A",
+   "name": "有钱真好",
+   "set": {
+    "baseAddPerFrozenGold": 8
+   }
+  },
+  "C45": {
+   "cls": "X",
+   "name": "飘忽不定",
+   "set": {},
+   "code": "UNDECIDED (plan N1): candidates x9 / x27 / x30 per matching die, or unique with x4"
+  },
+  "C46": {
+   "cls": "A",
+   "name": "稳稳乘数",
+   "set": {
+    "additiveBonus100": 800
+   }
+  },
+  "C47": {
+   "cls": "U",
+   "name": "控制欲",
+   "set": {
+    "additivePerController100": 90,
+    "multiplierPerController100": 106.5
+   }
+  },
+  "C48": {
+   "cls": "A",
+   "name": "有也不交",
+   "set": {
+    "baseAddPerEmptySubmitSlot": 60
+   }
+  },
+  "C49": {
+   "cls": "A",
+   "name": "千年老二",
+   "set": {
+    "additivePerFive100": 600
+   }
+  },
+  "C50": {
+   "cls": "A",
+   "name": "稳稳分数",
+   "set": {
+    "baseAdd": 120
+   }
+  },
+  "C51": {
+   "cls": "A",
+   "name": "人员流动",
+   "set": {
+    "growthStart": 400,
+    "growthEvent": 320
+   }
+  },
+  "C52": {
+   "cls": "A",
+   "name": "成长基金",
+   "set": {
+    "sellPriceAddPerSuccessfulStageFinalize": 12
+   }
+  },
+  "C53": {
+   "cls": "U",
+   "name": "错乱乘积",
+   "set": {
+    "factorUnits2": [
+     2,
+     2,
+     2,
+     3,
+     4,
+     4,
+     6,
+     6,
+     8
+    ]
+   },
+   "code": "factor table without the x0.5 entry"
+  },
+  "C54": {
+   "cls": "U",
+   "name": "连庄",
+   "set": {},
+   "code": "reading = 1 + 1.5 x (1-star reading - 1); growth rules unchanged"
+  },
+  "C55": {
+   "cls": "A",
+   "name": "积少成多",
+   "set": {
+    "growthStart": 48,
+    "growthEvent": 12
+   }
+  },
+  "C56": {
+   "cls": "A",
+   "name": "深蓝",
+   "set": {
+    "growthStart": 400,
+    "growthEvent": 160
+   }
+  },
+  "C57": {
+   "cls": "A",
+   "name": "红火",
+   "set": {
+    "growthStart": 400,
+    "growthEvent": 320
+   }
+  },
+  "C58": {
+   "cls": "U",
+   "name": "老当益壮",
+   "set": {},
+   "code": "same as C54"
+  },
+  "C59": {
+   "cls": "A",
+   "name": "余勇可贾",
+   "set": {
+    "growthStart": 48,
+    "growthEvent": 12
+   }
+  },
+  "C60": {
+   "cls": "A",
+   "name": "千锤百炼",
+   "set": {
+    "growthStart": 400,
+    "growthEvent": 200,
+    "cardChangeEvent": 120
+   }
+  },
+  "C61": {
+   "cls": "A",
+   "name": "学无止境",
+   "set": {
+    "growthStart": 400,
+    "growthEvent": 200
+   }
+  },
+  "C62": {
+   "cls": "A",
+   "name": "熟能生巧",
+   "set": {
+    "growthStart": 48,
+    "growthEvent": 4
+   }
+  },
+  "C63": {
+   "cls": "A",
+   "name": "收藏家",
+   "set": {
+    "additivePerPermanentDie100": 200
+   }
+  },
+  "C64": {
+   "cls": "B",
+   "name": "一马当先",
+   "set": {
+    "retriggers": 8
+   }
+  },
+  "C65": {
+   "cls": "B",
+   "name": "压轴好戏",
+   "set": {
+    "retriggers": 12
+   }
+  },
+  "C66": {
+   "cls": "B",
+   "name": "小小回声",
+   "set": {
+    "retriggers": 4
+   }
+  },
+  "C67": {
+   "cls": "B",
+   "name": "掷地有声",
+   "set": {
+    "retriggers": 4
+   }
+  },
+  "C68": {
+   "cls": "B",
+   "name": "谢幕",
+   "set": {
+    "retriggers": 4
+   }
+  },
+  "C69": {
+   "cls": "B",
+   "name": "红色共鸣",
+   "set": {
+    "retriggers": 8
+   }
+  },
+  "C70": {
+   "cls": "A",
+   "name": "板凳深度",
+   "set": {
+    "baseAddPerPoolDie": 36
+   }
+  },
+  "C71": {
+   "cls": "U",
+   "name": "幕后推手",
+   "set": {
+    "stepNumerator": 33,
+    "stepDenominator": 20
+   }
+  },
+  "C72": {
+   "cls": "A",
+   "name": "厚积薄发",
+   "set": {
+    "poolPipSumMultiplier": 12
+   }
+  },
+  "C73": {
+   "cls": "X",
+   "name": "场外红人",
+   "set": {},
+   "code": "also: additive +1.00 per pool red die"
+  },
+  "C74": {
+   "cls": "U",
+   "name": "空城计",
+   "set": {
+    "scoreMultiplier100": 175,
+    "additiveBonus100": 600
+   }
+  },
+  "C75": {
+   "cls": "A",
+   "name": "一锤定音",
+   "set": {
+    "growthStart": 2800,
+    "growthEvent": 120
+   }
+  },
+  "C76": {
+   "cls": "A",
+   "name": "越挫越勇",
+   "set": {
+    "baseAddPerExtraRoll": 60
+   }
+  },
+  "C77": {
+   "cls": "A",
+   "name": "孤注一掷",
+   "set": {
+    "growthStart": 1600,
+    "growthEvent": 80
+   }
+  },
+  "C80": {
+   "cls": "B",
+   "name": "天生一对",
+   "set": {
+    "baseAddPerPair": 120,
+    "retriggers": 4
+   }
+  },
+  "C81": {
+   "cls": "A",
+   "name": "散兵游勇",
+   "set": {
+    "growthStart": 2000,
+    "growthEvent": 400
+   }
+  },
+  "C82": {
+   "cls": "U",
+   "name": "满堂彩",
+   "set": {
+    "scoreMultiplier100": 550
+   }
+  },
+  "C83": {
+   "cls": "A",
+   "name": "顺水推舟",
+   "set": {
+    "growthStart": 8000,
+    "growthEvent": 600
+   }
+  },
+  "C84": {
+   "cls": "A",
+   "name": "成双成对",
+   "set": {
+    "growthStart": 1200,
+    "growthEvent": 200
+   }
+  },
+  "C85": {
+   "cls": "A",
+   "name": "三足鼎立",
+   "set": {
+    "growthStart": 1600,
+    "growthEvent": 200
+   }
+  },
+  "C86": {
+   "cls": "U",
+   "name": "三三得九",
+   "set": {
+    "stepNumerator": 23,
+    "stepDenominator": 10
+   }
+  },
+  "C87": {
+   "cls": "U",
+   "name": "得寸进尺",
+   "set": {
+    "stepNumerator": 33,
+    "stepDenominator": 20
+   }
+  },
+  "C88": {
+   "cls": "A",
+   "name": "杂牌军",
+   "set": {
+    "additiveBonus100": 2400
+   }
+  },
+  "C89": {
+   "cls": "U",
+   "name": "金玉满堂",
+   "set": {
+    "stepNumerator": 139,
+    "stepDenominator": 100
+   }
+  },
+  "C91": {
+   "cls": "A",
+   "name": "纹理大师",
+   "set": {
+    "additiveBonus100": 1000
+   }
+  },
+  "C92": {
+   "cls": "B",
+   "name": "纯色主义",
+   "set": {
+    "perDieAdd": 60,
+    "retriggers": 4
+   }
+  },
+  "C93": {
+   "cls": "X",
+   "name": "始终如一",
+   "set": {},
+   "code": "UNDECIDED (plan N1): candidates x9 / x27 / x30 per matching die, or unique with x4"
+  },
+  "C94": {
+   "cls": "X",
+   "name": "表里如一",
+   "set": {},
+   "code": "adds 4 x the opposite face pip instead of 1 x (no parameter exists today)"
+  },
+  "C95": {
+   "cls": "A",
+   "name": "铁饭碗",
+   "set": {
+    "goldPerStage": 12
+   }
+  },
+  "C96": {
+   "cls": "A",
+   "name": "利滚利",
+   "set": {
+    "interestPrincipalAdd": 100
+   }
+  },
+  "C97": {
+   "cls": "A",
+   "name": "以战养战",
+   "set": {
+    "goldPerTrigger": 12
+   }
+  },
+  "C98": {
+   "cls": "X",
+   "name": "砍价高手",
+   "set": {
+    "priceDelta": -4
+   }
+  },
+  "C99": {
+   "cls": "A",
+   "name": "聚宝盆",
+   "set": {
+    "saleBonusPerStage": 4
+   }
+  },
+  "C100": {
+   "cls": "U",
+   "name": "祭坛",
+   "set": {},
+   "code": "same as C54"
+  },
+  "C101": {
+   "cls": "U",
+   "name": "双刃剑",
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C102": {
+   "cls": "A",
+   "name": "背水一战",
+   "set": {
+    "growthStart": 3600,
+    "growthEvent": 200
+   }
+  },
+  "C103": {
+   "cls": "U",
+   "name": "精兵简政",
+   "set": {
+    "scoreMultiplier100": 400,
+    "strictScoreMultiplier100": 700,
+    "looseScoreMultiplier100": 175
+   }
+  },
+  "C104": {
+   "cls": "A",
+   "name": "红蓝相间",
+   "set": {
+    "additiveBonus100": 2800
+   }
+  },
+  "C105": {
+   "cls": "A",
+   "name": "泾渭分明",
+   "set": {
+    "additiveBonus100": 2000
+   }
+  },
+  "C106": {
+   "cls": "B",
+   "name": "对称美学",
+   "set": {
+    "additiveBonus100": 1600,
+    "retriggers": 4
+   }
+  },
+  "C107": {
+   "cls": "A",
+   "name": "顺藤摸瓜",
+   "set": {
+    "perDieAdd": 80
+   }
+  },
+  "C108": {
+   "cls": "A",
+   "name": "排头兵",
+   "set": {
+    "baseAddPerPip": 24
+   }
+  },
+  "C109": {
+   "cls": "B",
+   "name": "中流砥柱",
+   "set": {
+    "retriggers": 8,
+    "evenRetriggers": 4
+   }
+  },
+  "C110": {
+   "cls": "X",
+   "name": "百宝袋",
+   "set": {
+    "itemsPerStage": 4
+   }
+  },
+  "C111": {
+   "cls": "X",
+   "name": "杂货郎",
+   "set": {
+    "giftChoices": 4,
+    "giftPicks": 4
+   }
+  },
+  "C112": {
+   "cls": "X",
+   "name": "滥竽充数",
+   "set": {},
+   "code": "4 random common cards per stage (still never a card already held, still needs empty slots)"
+  },
+  "C113": {
+   "cls": "X",
+   "name": "铁匠铺",
+   "set": {
+    "giftChoices": 4,
+    "giftPicks": 4
+   }
+  },
+  "C114": {
+   "cls": "X",
+   "name": "点化",
+   "set": {
+    "enchantsPerBoss": 4
+   }
+  },
+  "C115": {
+   "cls": "X",
+   "name": "无心插柳",
+   "set": {
+    "facesPerStage": 12
+   }
+  },
+  "C116": {
+   "cls": "X",
+   "name": "招兵买马",
+   "set": {
+    "dicePerBoss": 4
+   }
+  },
+  "C117": {
+   "cls": "X",
+   "name": "点金手",
+   "set": {},
+   "code": "all submitted dice instead of first and last"
+  },
+  "C118": {
+   "cls": "X",
+   "name": "表里同色",
+   "set": {},
+   "code": "all six faces instead of the opposite face"
+  },
+  "C119": {
+   "cls": "X",
+   "name": "潜移默化",
+   "set": {
+    "facesPerDie": 5
+   },
+   "code": "first and last die: all other faces become the up pip"
+  },
+  "C120": {
+   "cls": "X",
+   "name": "拔苗助长",
+   "set": {},
+   "code": "do the round 4 times"
+  },
+  "C121": {
+   "cls": "X",
+   "name": "大事化小",
+   "set": {},
+   "code": "do the round 4 times"
+  },
+  "C122": {
+   "cls": "X",
+   "name": "见五成群",
+   "set": {},
+   "code": "up face and its opposite face become 5"
+  },
+  "C123": {
+   "cls": "X",
+   "name": "二三其德",
+   "set": {},
+   "code": "rewrite the up face and its opposite face"
+  },
+  "C124": {
+   "cls": "X",
+   "name": "灌铅",
+   "set": {},
+   "code": "up face weight straight to the cap 5; a weight-5 face scored up gives that die +10"
+  },
+  "C125": {
+   "cls": "U",
+   "name": "抛光匠",
+   "set": {},
+   "code": "same as C54"
+  },
+  "C126": {
+   "cls": "X",
+   "name": "养精蓄锐",
+   "set": {},
+   "code": "pool dice up face becomes 6; base +10 per pool die"
+  },
+  "C127": {
+   "cls": "X",
+   "name": "移花接木",
+   "set": {},
+   "code": "copy die 0 up face to every other submitted die"
+  },
+  "C129": {
+   "cls": "A",
+   "name": "屠龙者",
+   "set": {
+    "growthStart": 400,
+    "growthEvent": 1000
+   }
+  },
+  "C130": {
+   "cls": "U",
+   "name": "逆流而上",
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C131": {
+   "cls": "X",
+   "name": "替罪羊",
+   "set": {},
+   "code": "removes the boss modifier 4 times before destroying itself"
+  },
+  "C132": {
+   "cls": "A",
+   "name": "高压锅",
+   "set": {
+    "growthStart": 400,
+    "growthEvent": 1000
+   }
+  },
+  "C133": {
+   "cls": "A",
+   "name": "赏金猎人",
+   "set": {
+    "goldPerBoss": 16,
+    "goldPerPressure": 8
+   }
+  },
+  "C134": {
+   "cls": "A",
+   "name": "物尽其用",
+   "set": {
+    "growthStart": 400,
+    "growthEvent": 160
+   }
+  },
+  "C135": {
+   "cls": "A",
+   "name": "囤积居奇",
+   "set": {
+    "baseAddPerItem": 100,
+    "growthStart": 0,
+    "growthEvent": 20
+   }
+  },
+  "C136": {
+   "cls": "X",
+   "name": "雇佣兵",
+   "set": {
+    "dicePerStage": 4
+   },
+   "code": "temporary dice cap counts as 4 while held"
+  },
+  "C137": {
+   "cls": "B",
+   "name": "客串明星",
+   "set": {
+    "additivePerMatch100": 800,
+    "retriggers": 4
+   }
+  },
+  "C138": {
+   "cls": "U",
+   "name": "一掷千金",
+   "set": {
+    "scoreMultiplier100": 325
+   }
+  },
+  "C139": {
+   "cls": "A",
+   "name": "富甲一方",
+   "set": {
+    "additivePerGoldStep100": 400
+   }
+  },
+  "C140": {
+   "cls": "X",
+   "name": "回收大王",
+   "set": {},
+   "code": "each sale +3 gold on top of full price"
+  },
+  "C141": {
+   "cls": "A",
+   "name": "昙花一现",
+   "set": {
+    "initialAdditive100": 1600,
+    "decayPerClear100": 400
+   }
+  },
+  "C142": {
+   "cls": "U",
+   "name": "一条龙",
+   "set": {
+    "scoreMultiplier100": 250
+   }
+  },
+  "C143": {
+   "cls": "B",
+   "name": "好事成双",
+   "set": {
+    "retriggers": 8
+   }
+  },
+  "C144": {
+   "cls": "A",
+   "name": "偶数为王",
+   "set": {
+    "growthStart": 1600,
+    "growthEvent": 80
+   }
+  },
+  "C146": {
+   "cls": "X",
+   "name": "锦上添红",
+   "set": {},
+   "code": "red group size counts as +4 instead of +1"
+  },
+  "C147": {
+   "cls": "B",
+   "name": "观众席",
+   "set": {
+    "additivePerPoolDie100": 480,
+    "retriggersPerPoolDie": 4,
+    "maxRetriggers": 12
+   }
+  },
+  "C148": {
+   "cls": "A",
+   "name": "见好就收",
+   "set": {
+    "additivePerUnusedRoll100": 400,
+    "growthStart": 0,
+    "growthEvent": 40
+   }
+  },
+  "C149": {
+   "cls": "U",
+   "name": "单刀赴会",
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C150": {
+   "cls": "A",
+   "name": "渐入佳境",
+   "set": {
+    "additivePerPreviousSubmit100": 1200
+   }
+  },
+  "C151": {
+   "cls": "U",
+   "name": "留白",
+   "set": {
+    "additivePerEmptyOrdinarySlot100": 187.5,
+    "multiplierPerEmptyOrdinarySlot100": 132.5
+   }
+  },
+  "C152": {
+   "cls": "A",
+   "name": "草根逆袭",
+   "set": {
+    "additivePerCommon100": 480
+   }
+  },
+  "C153": {
+   "cls": "A",
+   "name": "开门红",
+   "set": {
+    "growthStart": 2800,
+    "growthEvent": 200
+   }
+  },
+  "C154": {
+   "cls": "X",
+   "name": "回心转意",
+   "set": {
+    "freeUnlocksPerHand": 4
+   }
+  },
+  "C155": {
+   "cls": "U",
+   "name": "状元插金花",
+   "set": {
+    "scoreMultiplier100": 250,
+    "enhancedScoreMultiplier100": 550
+   }
+  },
+  "C156": {
+   "cls": "A",
+   "name": "绝地反击",
+   "set": {
+    "growthStart": 2800,
+    "growthEvent": 120
+   }
+  },
+  "C157": {
+   "cls": "U",
+   "name": "宁缺毋滥",
+   "set": {
+    "scoreMultiplier100": 250,
+    "perMissingDie100": 150,
+    "maxScoreMultiplier100": 700
+   }
+  },
+  "C158": {
+   "cls": "U",
+   "name": "回旋镖",
+   "set": {
+    "echoMultiplier100": 115
+   }
+  },
+  "C159": {
+   "cls": "U",
+   "name": "步步高升",
+   "set": {
+    "baseMultiplier100": 175,
+    "perExtraPip100": 300
+   }
+  },
+  "C160": {
+   "cls": "A",
+   "name": "回音壁",
+   "set": {
+    "baseAddPerRetrigger": 100
+   }
+  },
+  "C161": {
+   "cls": "A",
+   "name": "水涨船高",
+   "set": {
+    "growthStart": 400,
+    "growthEvent": 100
+   }
+  }
+ }
+}

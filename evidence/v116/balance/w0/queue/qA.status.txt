@@ -1,0 +1,19 @@
+12-12 01:01:55 START T9_D3_600
+12-12 03:55:05 END   T9_D3_600 | T9_D3_600 exit=0 seconds=10390
+12-12 03:55:05 START T1_k4
+12-12 04:04:56 END   T1_k4 | T1_k4 exit=0 seconds=591
+12-12 04:04:56 START T1_k3
+12-12 04:13:11 END   T1_k3 | T1_k3 exit=0 seconds=495
+12-12 04:13:11 START T1_k5
+12-12 04:20:46 END   T1_k5 | T1_k5 exit=0 seconds=455
+12-12 04:20:46 START T10
+12-12 05:38:24 END   T10 | T10 exit=0 seconds=4658
+12-12 05:38:24 START T11_p30
+12-12 06:32:50 END   T11_p30 | T11_p30 exit=0 seconds=3266
+12-12 06:32:50 START T11_p9
+12-12 06:57:08 END   T11_p9 | T11_p9 exit=0 seconds=1458
+12-12 06:57:08 START T11_p27
+12-12 07:19:59 END   T11_p27 | T11_p27 exit=0 seconds=1371
+12-12 07:19:59 START T11_u4
+queue A runner stopped after T11_u4 (T9_D1, T9_D5 dropped)
+12-12 07:39:44 END   T11_u4 | (finished after the runner stopped)

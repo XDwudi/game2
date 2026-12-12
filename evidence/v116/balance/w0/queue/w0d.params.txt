@@ -1,0 +1,41 @@
+# W0 parameters (brief section 3). One key=value per line; W0_OVR="k=v;k=v" overrides. Values here = the brief's defaults.
+diamond.k=4
+diamond.perDie=30
+diamond.overlay=artifacts/cache/v116/w0/diamond_overlay_k4.json
+unique.add=C74,C82,C86,C149
+merge.auto=1
+merge.fullSlotBuy=1
+shop.ownedWeight100=150
+# 1 = L2 loot uses the shelf weights too (brief 4.6); 0 = loot candidates are never weighted (DEV_PLAN 4.4)
+shop.ownedWeightLoot=0
+loot.l7.mode=guarantee
+loot.l7.weight=15
+loot.l7.firstCycle=3
+loot.l7.max=2
+loot.l7.count=1
+# W0C (docs/specs/v116/briefs/W0C_SETS_ENDLESS.md): starting dice sets. set.id = std | red | blue | ladder | elite | crowd.
+# set.cards: default = the set's own start card (ladder C83, elite C103, others none); empty = none; or a list "C83,C29".
+# set.gold: default = the configured start gold, or a number. set.handLevel: "hand-or-colour-id:level[,...]".
+set.id=std
+set.red.pips=1,4,6
+set.blue.level=2
+set.ladder.variant=a
+set.cards=default
+set.cards.slotless=0
+set.gold=default
+set.slots.initial=4
+set.slots.max=6
+set.rolls=0
+set.submits=0
+set.handLevel=
+# W0C: endless after stage 24 (endless.on=1). endless.measureHands (added): hands of the offline "power without
+# enchantments" measure at the stop, 0 = off.
+endless.on=0
+endless.maxGroups=30
+endless.g=8
+endless.q=1.25
+endless.normalRatio=0.40
+endless.pressureRatio=0.75
+endless.l7.every=3
+endless.enchantCap=5
+endless.measureHands=300

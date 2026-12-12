@@ -1,0 +1,7 @@
+12-12 13:49:16 START T7_endless_poolall_D3
+12-12 14:46:39 END   T7_endless_poolall_D3 | T7_endless_poolall_D3 exit=0 seconds=3444
+12-12 14:46:39 START T7_endless_poolnone_D3
+12-12 15:31:44 END   T7_endless_poolnone_D3 | (queue restarted)
+12-12 15:31:44 START T7_endless_g2q11_all_D3
+12-12 16:06:58 END   T7_endless_g2q11_all_D3 | T7_endless_g2q11_all_D3 exit=0 seconds=2114
+QUEUE DONE

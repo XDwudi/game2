@@ -1,0 +1,51 @@
+E:\agent_workspace\gpt\game2\artifacts\cache\v116\sim116w0\results\T1_k5.jsonl rows 1669 errors 0 states 167 K 5 perDie 30
+
+class: n | up/base p10 p50 p90 max | share with up/base < 1.02 (no visible gain)
+  A:  512 | 1.71 2.68 4.11 4.9 | 4%
+  B:  207 | 2.25 4.36 14.49 3967.5 | 0%
+  U:  801 | 1.03 1.33 1.38 2.1 | 8%
+  X:  149 | 1.00 1.00 9.97 104.0 | 54%
+  non-unique all: p50 2.87 p90 7.05 | unique all: p50 1.33 p90 1.38
+  with a visible gain only: non-unique n=768 p50 3.08 p90 7.94 | unique n=739 p50 1.33 p90 1.38
+
+diamond vs three copies (non-unique): n=868; ratio p10 1.000 p50 1.394 p90 1.907; below 0.995: 47 (5.4%)
+  builds without C47/C152/C151: n=626; below 0.995: 1
+  cards below 0.995 in those builds: C03 首当其冲 x1
+    seed 5522 C03 首当其冲 ratio 0.974 (base 3.68e+08 up 3.75e+08 three 3.85e+08) others: C101 C119 C20 C42 C53 C57 C71
+
+per card (held in >= 5 states), sorted by median up/base: id name class n p50 p90 max
+  C93 始终如一 X n=21 p50 9.85 p90 10.00 max 10.0
+  C45 飘忽不定 X n=23 p50 9.50 p90 9.97 max 10.1
+  C92 纯色主义 B n=9 p50 6.01 p90 10.54 max 10.5
+  C20 66大顺 B n=69 p50 5.18 p90 8.12 max 15.3
+  C147 观众席 B n=49 p50 4.58 p90 16.08 max 64.4
+  C81 散兵游勇 A n=16 p50 3.77 p90 4.44 max 4.5
+  C18 红蓝相当 A n=15 p50 3.70 p90 4.81 max 4.9
+  C106 对称美学 B n=20 p50 3.34 p90 7.27 max 9.2
+  C69 红色共鸣 B n=21 p50 3.27 p90 238.04 max 359.4
+  C84 成双成对 A n=7 p50 3.26 p90 4.51 max 4.5
+  C57 红火 A n=38 p50 3.25 p90 4.54 max 4.7
+  C129 屠龙者 A n=29 p50 3.20 p90 4.48 max 4.8
+  C11 2233 A n=8 p50 3.16 p90 3.44 max 3.4
+  C132 高压锅 A n=17 p50 3.05 p90 4.34 max 4.5
+  C160 回音壁 A n=14 p50 3.05 p90 4.14 max 4.3
+  C66 小小回声 B n=7 p50 3.00 p90 23.02 max 23.0
+  C65 压轴好戏 B n=11 p50 2.99 p90 7.19 max 12.6
+  C10 少就是多 A n=32 p50 2.88 p90 3.68 max 4.6
+  C59 余勇可贾 A n=39 p50 2.85 p90 4.11 max 4.5
+  C60 千锤百炼 A n=5 p50 2.81 p90 4.49 max 4.5
+  C144 偶数为王 A n=15 p50 2.78 p90 3.46 max 3.8
+  C55 积少成多 A n=36 p50 2.73 p90 4.03 max 4.7
+  C44 有钱真好 A n=23 p50 2.60 p90 4.44 max 4.7
+  C14 只要奇数 A n=10 p50 2.58 p90 3.84 max 3.8
+  C77 孤注一掷 A n=8 p50 2.55 p90 3.89 max 3.9
+  C51 人员流动 A n=22 p50 2.38 p90 3.22 max 3.4
+  C62 熟能生巧 A n=32 p50 2.38 p90 3.64 max 4.3
+  C28 对对穿肠 A n=7 p50 2.33 p90 4.19 max 4.2
+  C17 小鬼当家 A n=6 p50 2.24 p90 2.81 max 2.8
+  C35 小数出奇 A n=8 p50 2.24 p90 3.25 max 3.2
+  C13 就要奇数 A n=8 p50 2.15 p90 3.26 max 3.3
+  C24 我是状元 A n=11 p50 2.04 p90 3.08 max 3.7
+  C61 学无止境 A n=7 p50 2.00 p90 2.87 max 2.9
+cards with p90 > 4: C93 始终如一, C45 飘忽不定, C92 纯色主义, C20 66大顺, C147 观众席, C81 散兵游勇, C18 红蓝相当, C106 对称美学, C69 红色共鸣, C84 成双成对, C57 红火, C129 屠龙者, C132 高压锅, C160 回音壁, C66 小小回声, C65 压轴好戏, C59 余勇可贾, C60 千锤百炼, C55 积少成多, C44 有钱真好, C28 对对穿肠
+distinct cards seen 117 | held in >= 5 states 71

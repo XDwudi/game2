@@ -1,0 +1,33 @@
+E:\agent_workspace\gpt\game2\artifacts\cache\v116\sim116w0\results\T1_k3.jsonl rows 1669 errors 0 states 167 K 3 perDie 30
+
+class: n | up/base p10 p50 p90 max | share with up/base < 1.02 (no visible gain)
+  A:  512 | 1.35 1.84 2.57 2.9 | 4%
+  B:  207 | 1.64 2.39 4.37 71.6 | 0%
+  U:  801 | 1.03 1.33 1.38 2.1 | 8%
+  X:  149 | 1.00 1.00 9.85 11.2 | 54%
+  non-unique all: p50 1.91 p90 3.35 | unique all: p50 1.33 p90 1.38
+  with a visible gain only: non-unique n=769 p50 2.01 p90 3.75 | unique n=739 p50 1.33 p90 1.38
+
+diamond vs three copies (non-unique): n=868; ratio p10 0.859 p50 1.000 p90 1.000; below 0.995: 226 (26.0%)
+  builds without C47/C152/C151: n=626; below 0.995: 0
+  cards below 0.995 in those builds: none
+
+per card (held in >= 5 states), sorted by median up/base: id name class n p50 p90 max
+  C93 始终如一 X n=21 p50 9.85 p90 10.00 max 10.0
+  C45 飘忽不定 X n=23 p50 9.50 p90 9.97 max 10.1
+  C92 纯色主义 B n=9 p50 2.79 p90 3.75 max 3.7
+  C20 66大顺 B n=69 p50 2.68 p90 3.54 max 4.9
+  C147 观众席 B n=49 p50 2.57 p90 4.58 max 8.7
+  C81 散兵游勇 A n=16 p50 2.37 p90 2.72 max 2.7
+  C18 红蓝相当 A n=15 p50 2.35 p90 2.90 max 2.9
+  C57 红火 A n=38 p50 2.13 p90 2.77 max 2.8
+  C84 成双成对 A n=7 p50 2.12 p90 2.76 max 2.8
+  C69 红色共鸣 B n=21 p50 2.11 p90 16.72 max 23.4
+  C129 屠龙者 A n=29 p50 2.10 p90 2.74 max 2.9
+  C11 2233 A n=8 p50 2.08 p90 2.23 max 2.2
+  C132 高压锅 A n=17 p50 2.03 p90 2.67 max 2.7
+  C160 回音壁 A n=14 p50 2.02 p90 2.57 max 2.7
+  C106 对称美学 B n=20 p50 2.01 p90 3.06 max 3.4
+  C66 小小回声 B n=7 p50 2.00 p90 5.29 max 5.3
+cards with p90 > 4: C93 始终如一, C45 飘忽不定, C147 观众席, C69 红色共鸣, C66 小小回声
+distinct cards seen 117 | held in >= 5 states 71

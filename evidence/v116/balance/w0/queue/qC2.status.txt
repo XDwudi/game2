@@ -1,0 +1,9 @@
+12-12 09:00:21 START T5_red124_D3
+12-12 10:17:36 END   T5_red124_D3 | T5_red124_D3 exit=0 seconds=4635
+12-12 10:17:36 START T5_crowd7_D3
+12-12 11:18:49 END   T5_crowd7_D3 | T5_crowd7_D3 exit=0 seconds=3674
+12-12 11:18:49 START T5_elite_nocard_D3
+12-12 12:35:17 END   T5_elite_nocard_D3 | T5_elite_nocard_D3 exit=1 seconds=4588
+12-12 12:35:17 START T5_elite_subm1_D3
+12-12 12:35:22 END   T5_elite_subm1_D3 | T5_elite_subm1_D3 exit=-532462766 seconds=5
+QUEUE DONE

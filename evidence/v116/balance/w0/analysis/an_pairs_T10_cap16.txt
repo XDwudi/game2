@@ -1,0 +1,19 @@
+E:\agent_workspace\gpt\game2\artifacts\cache\v116\sim116w0\results\T10_cap16.jsonl pair rows 1980 errors 2 K 4 perDie None
+
+C158,C147 | states 165 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.91 p90 3.7 | best hand / target p50 1.6 p90 6 max 19
+  stars 1,2      stage power vs ref: p50 5.15 p90 10.20 max 25.4 | mean hand / target p50 4.82 p90 16.8 | best hand / target p50 8.3 p90 34 max 140
+  stars 2,1      stage power vs ref: p50 1.08 p90 1.26 max 1.5 | mean hand / target p50 1.01 p90 4.9 | best hand / target p50 1.8 p90 8 max 29
+  stars 2,2      stage power vs ref: p50 7.08 p90 14.02 max 35.8 | mean hand / target p50 6.34 p90 23.6 | best hand / target p50 11.9 p90 49 max 198
+
+C158,C68 | states 165 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.96 p90 4.2 | best hand / target p50 2.1 p90 9 max 22
+  stars 1,2      stage power vs ref: p50 3.24 p90 4.87 max 7.5 | mean hand / target p50 3.08 p90 10.9 | best hand / target p50 8.7 p90 33 max 128
+  stars 2,1      stage power vs ref: p50 1.14 p90 1.39 max 1.5 | mean hand / target p50 1.11 p90 5.0 | best hand / target p50 2.4 p90 13 max 33
+  stars 2,2      stage power vs ref: p50 4.74 p90 7.37 max 11.3 | mean hand / target p50 4.57 p90 16.4 | best hand / target p50 13.0 p90 50 max 195
+
+C158,C69 | states 165 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 1.82 p90 7.8 | best hand / target p50 3.0 p90 14 max 47
+  stars 1,2      stage power vs ref: p50 3.16 p90 5.15 max 7.2 | mean hand / target p50 6.03 p90 25.7 | best hand / target p50 9.9 p90 46 max 217
+  stars 2,1      stage power vs ref: p50 1.30 p90 1.46 max 1.5 | mean hand / target p50 2.41 p90 10.5 | best hand / target p50 3.9 p90 20 max 64
+  stars 2,2      stage power vs ref: p50 4.82 p90 7.86 max 11.0 | mean hand / target p50 9.21 p90 39.3 | best hand / target p50 15.2 p90 70 max 331

@@ -1,0 +1,1451 @@
+--- orig/BalanceSim.csproj
++++ src/BalanceSim.csproj
+@@ -11,2 +11,5 @@
+     <InvariantGlobalization>true</InvariantGlobalization>
++    <AssemblyName>BalanceSim</AssemblyName>
++    <RootNamespace>BalanceSim</RootNamespace>
++    <UseSharedCompilation>false</UseSharedCompilation>
+   </PropertyGroup>
+@@ -14,6 +17,6 @@
+     <Compile Include="*.cs" />
+-    <!-- The game's real rules core, compiled as-is. Only the value-pinning Validate() is replaced so that
+-         candidate configs can be simulated; see ConfigValidationRelaxed.cs. -->
+-    <Compile Include="../../DicePrototype/Assets/Game/Core/Rules/*.cs" Exclude="../../DicePrototype/Assets/Game/Core/Rules/ConfigValidation.cs" />
+-    <Compile Include="../../DicePrototype/Assets/Game/Core/Session/*.cs" />
++    <!-- SCRATCH W0 (V1.1.6 trial): a LOCAL, editable copy of the game's rules core (Core/Rules except ConfigValidation.cs,
++         Core/Session), taken from branch codex/v1.1.6 at config p1.1.5. The repository itself is never compiled from here. -->
++    <Compile Include="Core\Rules\*.cs" />
++    <Compile Include="Core\Session\*.cs" />
+   </ItemGroup>
+--- orig/Fast.cs
++++ src/Fast.cs
+@@ -280,3 +280,7 @@
+         foreach (var m in c.bossModifiers) fx[m.id] = ModFx.Of(m);
+-    }
++        // W0: the same model read from the diamond parameters (star-2 sources of unique cards, C45 / C93). Itself while W0 is off.
++        D = W0.On && !ReferenceEquals(c, W0.DiamondCfg) ? new Params(W0.DiamondCfg) : this;
++    }
++    /// <summary>W0: Params of the diamond parameter copy (W0.DiamondCfg); this instance itself while W0 is off.</summary>
++    public readonly Params D;
+ }
+@@ -287,2 +291,5 @@
+     public int[] cnt = new int[Params.N], eb = new int[Params.N], em = new int[Params.N];
++    /// <summary>W0: per ability, the star-2 sources among cnt (unique diamonds, C45 / C93 diamonds; they read P.D); the C49
++    /// sources that halve (copy 0 only: a diamond halves once); C45 star-2 sources by colour; C138 factors per source in order.</summary>
++    public int[] cnt2 = new int[Params.N]; public int c49once, c45Red2, c45Blue2; public double[] m138 = Array.Empty<double>();
+     /// <summary>Growth cards, per ability over its sources (a mimic reads its target's value): the sum of the values
+@@ -379,5 +386,10 @@
+         // factor is halved on its own (RULES_DELTA 4.5).
+-        foreach (int copies in b.c53OwnerCopies) b.c53Factor *= P.c53units.Average(u => PowI(b.fx.multHalf ? ModFx.Half(u / 2.0) : u / 2.0, copies));
++        // W0: a diamond C53 owner draws from the diamond table (P.D.c53units).
++        for (int i = 0; i < b.c53Owners.Length; i++)
++        {
++            int copies = b.c53OwnerCopies[i]; var units = W0.On && all.Any(c => c.instanceId == b.c53Owners[i] && c.star == 2) ? P.D.c53units : P.c53units;
++            b.c53Factor *= units.Average(u => PowI(b.fx.multHalf ? ModFx.Half(u / 2.0) : u / 2.0, copies));
++        }
+         foreach (int a in Params.GrowthMul) { b.gFull[a] = 1; b.gHalf[a] = 1; b.gMulHalfFull[a] = 1; b.gMulHalfHalf[a] = 1; }
+-        var gold138 = new List<byte>(); var star = new List<byte>(); var ench137 = new List<byte>(); List<long> g135f = null, g135h = null;
++        var gold138 = new List<byte>(); var mult138 = new List<double>(); var star = new List<byte>(); var ench137 = new List<byte>(); List<long> g135f = null, g135h = null;
+         foreach (var src in sources)
+@@ -386,7 +398,10 @@
+             int a = int.Parse(src.abilityId.Substring(1)); b.cnt[a]++;
+-            byte enchant = (byte)(src.enchantmentId == "base10" ? 1 : src.enchantmentId == "mult2" ? 2 : 0);
+-            if (a == 138) gold138.Add(enchant);
++            // W0: the enchantments of a source as bits (1 base10, 2 mult2); a card may carry both (extra enchantments).
++            byte enchant = (byte)((W0.SourceHasEnch(src, "base10") ? 1 : 0) | (W0.SourceHasEnch(src, "mult2") ? 2 : 0));
++            if (src.star == 2) b.cnt2[a]++;
++            if (a == 49 && src.copy == 0) b.c49once++;
++            if (a == 138) { gold138.Add(enchant); mult138.Add((src.star == 2 ? P.D : P).mult[138]); }
+             else if (a == 137) { star.Add((byte)src.state.starPip); ench137.Add(enchant); }
+-            else if (enchant == 1) b.eb[a]++; else if (enchant == 2) b.em[a]++;
+-            if (a == 45) { if (src.state.activeColor == "red") b.c45Red++; else b.c45Blue++; }
++            else { if ((enchant & 1) != 0) b.eb[a]++; if ((enchant & 2) != 0) b.em[a]++; }
++            if (a == 45) { if (src.state.activeColor == "red") { b.c45Red++; if (src.star == 2) b.c45Red2++; } else { b.c45Blue++; if (src.star == 2) b.c45Blue2++; } }
+             if (a == 141) b.c141 += Math.Max(0, P.p141init - src.state.growth * P.p141decay);
+@@ -395,3 +410,5 @@
+                 long full = P.gStart[a] + src.state.growthCatchup + src.state.growth, half = P.gStart[a] + src.state.growthCatchup + src.state.growth / 2;
+-                if (P.gKind[a] == 3) { b.gFull[a] *= full / 100.0; b.gHalf[a] *= half / 100.0; b.gMulHalfFull[a] *= ModFx.Half(full / 100.0); b.gMulHalfHalf[a] *= ModFx.Half(half / 100.0); }
++                // W0: a diamond growth multiplier reads 1 + 1.5 x (value - 1) = (3 x value - 100) / 200.
++                if (P.gKind[a] == 3 && src.star == 2) { double f = (3.0 * full - 100) / 200.0, fh = (3.0 * half - 100) / 200.0; b.gFull[a] *= f; b.gHalf[a] *= fh; b.gMulHalfFull[a] *= ModFx.Half(f); b.gMulHalfHalf[a] *= ModFx.Half(fh); }
++                else if (P.gKind[a] == 3) { b.gFull[a] *= full / 100.0; b.gHalf[a] *= half / 100.0; b.gMulHalfFull[a] *= ModFx.Half(full / 100.0); b.gMulHalfHalf[a] *= ModFx.Half(half / 100.0); }
+                 else { b.gFull[a] += full; b.gHalf[a] += half; if (P.gKind[a] == 2) { b.gBaseHalfFull[a] += full / 2; b.gBaseHalfHalf[a] += half / 2; } }
+@@ -400,3 +417,3 @@
+         }
+-        b.e138 = gold138.ToArray(); b.star137 = star.ToArray(); b.e137 = ench137.ToArray(); b.glassBreak = P.glassBreak;
++        b.e138 = gold138.ToArray(); b.m138 = mult138.ToArray(); b.star137 = star.ToArray(); b.e137 = ench137.ToArray(); b.glassBreak = P.glassBreak;
+         if (g135f != null) { b.g135Full = g135f.ToArray(); b.g135Half = g135h.ToArray(); }
+@@ -467,2 +484,4 @@
+     static double PowI(double x, int e) { double r = 1; for (int k = 0; k < e; k++) r *= x; return r; }
++    /// <summary>W0: x times f1^n1, then (only when n2 > 0) times f2^n2 — the same floating steps as before while n2 is 0.</summary>
++    static double Split(double x, double f1, int n1, double f2, int n2) { x *= PowI(f1, n1); if (n2 > 0) x *= PowI(f2, n2); return x; }
+ 
+@@ -738,4 +757,4 @@
+                 if (P.p34[v]) x += a34; if (P.p35[v]) x += a35; if (a24 != 0 && red[i] && v == P.p24from) x += a24;
+-                int k45 = red[i] ? c45Red : c45Blue; for (int k = 0; k < k45; k++) x *= P.p45mult;
+-                if (h.monoP[i]) for (int k = 0; k < k93; k++) x *= P.p93mult;
++                int k45 = red[i] ? c45Red : c45Blue, k45d = red[i] ? c45Red2 : c45Blue2; for (int k = 0; k < k45; k++) x *= k < k45 - k45d ? P.p45mult : P.D.p45mult;   // W0: diamonds x perDie
++                if (h.monoP[i]) for (int k = 0; k < k93; k++) x *= k < k93 - cnt2[93] ? P.p93mult : P.D.p93mult;
+                 if (h.glass[i]) x *= P.glassMult;   // a gold face no longer doubles the die: it adds to the additive zone
+@@ -763,4 +782,4 @@
+             foreach (int a in present) if (on[a]) { bc += eb[a]; mc += em[a]; }
+-            for (int k = 0; k < hits138; k++) { if (e138[k] == 1) bc++; else if (e138[k] == 2) mc++; }
+-            for (int k = 0; k < e137.Length; k++) if ((hits137 >> k & 1) != 0) { if (e137[k] == 1) bc++; else if (e137[k] == 2) mc++; }
++            for (int k = 0; k < hits138; k++) { if ((e138[k] & 1) != 0) bc++; if ((e138[k] & 2) != 0) mc++; }
++            for (int k = 0; k < e137.Length; k++) if ((hits137 >> k & 1) != 0) { if ((e137[k] & 1) != 0) bc++; if ((e137[k] & 2) != 0) mc++; }
+         }
+@@ -812,3 +831,3 @@
+         double A = (double)goldN * P.goldAdd + (double)mc * P.enchAdd;
+-        foreach (int a in P.FixedAdd) if (on[a]) A += cnt[a] * P.add100[a];
++        foreach (int a in P.FixedAdd) if (on[a]) A += (cnt[a] - cnt2[a]) * P.add100[a] + cnt2[a] * P.D.add100[a];   // W0: star-2 sources read P.D
+         foreach (int a in Params.GrowthAddi) if (cnt[a] > 0) A += growth[a];
+@@ -816,3 +835,3 @@
+         if (on[19]) A += cnt[19] * (minPip == 1 ? P.p19one : P.p19two);
+-        if (on[47]) A += (double)cnt[47] * alive * P.p47add;
++        if (on[47]) A += (double)(cnt[47] - cnt2[47]) * alive * P.p47add + (double)cnt2[47] * alive * P.D.p47add;
+         if (on[49]) A += (double)cnt[49] * c[5] * P.p49add;
+@@ -825,3 +844,3 @@
+         if (on[150]) A += (double)cnt[150] * ordinal * P.p150add;
+-        if (on[151]) A += (double)cnt[151] * emptySlots * P.p151add;
++        if (on[151]) A += (double)(cnt[151] - cnt2[151]) * emptySlots * P.p151add + (double)cnt2[151] * emptySlots * P.D.p151add;
+         if (on[152]) A += (double)cnt[152] * commons * P.p152add;
+@@ -833,4 +852,11 @@
+         Func<double, double> hf = f => mh2 ? ModFx.Half(f) : f;
+-        foreach (int a in P.FixedMul) if (on[a]) { int times = a == 138 ? hits138 : cnt[a]; double f = hf(P.mult[a]); for (int k = 0; k < times; k++) X *= f; }
+-        if (on[49] && c[5] == 0) X *= PowI(P.p49half, cnt[49]);
++        // W0: every per-source factor of a unique card is split into the one-star sources (P) and the star-2 sources (P.D,
++        // cnt2); C138's sources are served in order with their own factors (m138); a C49 diamond halves once (c49once).
++        var D = P.D;
++        foreach (int a in P.FixedMul) if (on[a])
++        {
++            if (a == 138) { for (int k = 0; k < hits138; k++) X *= hf(m138[k]); continue; }
++            int times = cnt[a], one = cnt[a] - cnt2[a]; double f = hf(P.mult[a]), f2 = hf(D.mult[a]); for (int k = 0; k < times; k++) X *= k < one ? f : f2;
++        }
++        if (on[49] && c[5] == 0) X *= PowI(P.p49half, c49once);
+         if (on[53]) X *= c53Factor;
+@@ -838,15 +864,17 @@
+         foreach (int a in Params.GrowthMul) if (cnt[a] > 0) X *= growthMul[a];
+-        if (on[71]) X *= PowI(hf(PowI(P.p71step, h.poolHot)), cnt[71]);
+-        if (on[87]) X *= PowI(hf(PowI(P.p87step, maxSame - P.p87min + 1)), cnt[87]);
+-        if (on[89]) X *= PowI(hf(PowI(P.p89step, goldN)), cnt[89]);
+-        if (on[103]) X *= PowI(hf(permDice <= P.p103strictMax ? P.p103strict : permDice <= P.p103max ? P.p103loose : P.p103looseMult), cnt[103]);   // p1.1.5: three tiers
++        if (on[71]) X = Split(X, hf(PowI(P.p71step, h.poolHot)), cnt[71] - cnt2[71], hf(PowI(D.p71step, h.poolHot)), cnt2[71]);
++        if (on[87]) X = Split(X, hf(PowI(P.p87step, maxSame - P.p87min + 1)), cnt[87] - cnt2[87], hf(PowI(D.p87step, maxSame - D.p87min + 1)), cnt2[87]);
++        if (on[89]) X = Split(X, hf(PowI(P.p89step, goldN)), cnt[89] - cnt2[89], hf(PowI(D.p89step, goldN)), cnt2[89]);
++        if (on[103]) X = Split(X, hf(permDice <= P.p103strictMax ? P.p103strict : permDice <= P.p103max ? P.p103loose : P.p103looseMult), cnt[103] - cnt2[103],
++            hf(permDice <= D.p103strictMax ? D.p103strict : permDice <= D.p103max ? D.p103loose : D.p103looseMult), cnt2[103]);   // p1.1.5: three tiers
+         // p1.1.5 (RULES_DELTA 4.2, 5): C86 one factor step^(pairKinds - 1); C159 one factor per source on a straight.
+-        if (on[86]) X *= PowI(hf(PowI(P.p86step, pairKinds - 1)), cnt[86]);
+-        if (on[159]) X *= PowI(hf((P.p159base + P.p159per * (maxRun - reqLen)) / 100.0), cnt[159]);
+-        if (on[155]) X *= PowI(hf(c[1] >= P.p155ones ? P.p155strong : P.p155mult), cnt[155]);
++        if (on[86]) X = Split(X, hf(PowI(P.p86step, pairKinds - 1)), cnt[86] - cnt2[86], hf(PowI(D.p86step, pairKinds - 1)), cnt2[86]);
++        if (on[159]) X = Split(X, hf((P.p159base + P.p159per * (maxRun - reqLen)) / 100.0), cnt[159] - cnt2[159], hf((D.p159base + D.p159per * (maxRun - reqLen)) / 100.0), cnt2[159]);
++        if (on[155]) X = Split(X, hf(c[1] >= P.p155ones ? P.p155strong : P.p155mult), cnt[155] - cnt2[155], hf(c[1] >= D.p155ones ? D.p155strong : D.p155mult), cnt2[155]);
+         // p1.1.3 (RULES_DELTA 6.1, 6.2): each power is one factor, halved once under MultiplierHalf.
+-        if (on[47]) X *= PowI(hf(PowI(P.p47mult, alive)), cnt[47]);
+-        if (on[151]) X *= PowI(hf(PowI(P.p151mult, emptySlots)), cnt[151]);
+-        if (on[157]) X *= PowI(hf(Math.Min(P.p157max, P.p157base + P.p157per * Math.Max(0, P.initialDice - permDice)) / 100.0), cnt[157]);
+-        if (on[158] && repeated > 0) X *= PowI(hf(PowI(P.p158echo, repeated)), cnt[158]);
++        if (on[47]) X = Split(X, hf(PowI(P.p47mult, alive)), cnt[47] - cnt2[47], hf(PowI(D.p47mult, alive)), cnt2[47]);
++        if (on[151]) X = Split(X, hf(PowI(P.p151mult, emptySlots)), cnt[151] - cnt2[151], hf(PowI(D.p151mult, emptySlots)), cnt2[151]);
++        if (on[157]) X = Split(X, hf(Math.Min(P.p157max, P.p157base + P.p157per * Math.Max(0, P.initialDice - permDice)) / 100.0), cnt[157] - cnt2[157],
++            hf(Math.Min(D.p157max, D.p157base + D.p157per * Math.Max(0, D.initialDice - permDice)) / 100.0), cnt2[157]);
++        if (on[158] && repeated > 0) X = Split(X, hf(PowI(P.p158echo, repeated)), cnt[158] - cnt2[158], hf(PowI(D.p158echo, repeated)), cnt2[158]);
+         X *= itemMult;
+--- orig/Program.cs
++++ src/Program.cs
+@@ -50,3 +50,3 @@
+             cfg = JsonSerializer.Deserialize<GameConfig>(GameConfig.PrepareJsonForUnity(File.ReadAllText(path)), new JsonSerializerOptions { IncludeFields = true });
+-            cfg.Validate(); P = new Params(cfg);
++            cfg.Validate(); W0.Init(cfg); P = new Params(cfg);   // W0: candidate V1.1.6 rules (env W0=1), applied to cfg before the fast scorer reads it
+             // p1.1.2 (L9): every output names the exact configuration bytes it was produced from.
+@@ -63,4 +63,7 @@
+             Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + " difficulty=" + Difficulty + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
++            if (W0.On) Console.WriteLine(W0.Describe());
+             switch (mode)
+             {
++                case "w0check": return W0Check.Run(cfg, P);
++                case "diamond": return W0Diamond.Run(args, cfg, P, Par);
+                 case "verify": return Verify(int.Parse(Arg(args, "--n", "200000")), Arg(args, "--out", null));
+@@ -72,3 +75,8 @@
+                 case "trace": return Trace(uint.Parse(Arg(args, "--seed", "5000")), int.Parse(Arg(args, "--steps", "80")), Arg(args, "--out", "trace.json"), args.Contains("--full"));
+-                case "run": Runner.Prepared = args.Contains("--prepared"); Runner.Lab = args.Contains("--lab"); Runner.PersonaScript = Arg(args, "--persona", null) is string pid ? Persona.Of(pid) : null; Runner.Grant = (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries); return Runs(uint.Parse(Arg(args, "--first", "1000")), int.Parse(Arg(args, "--seeds", "200")), Arg(args, "--out", null), args.Contains("--weak"), path);
++                case "run":
++                    // W0 (brief 5.1): --dump-states <dir> writes the state of every won run as it entered the last stage;
++                    // --seedfile <txt> plays exactly the listed seeds.
++                    Runner.DumpDir = Arg(args, "--dump-states", null); if (Runner.DumpDir != null) Directory.CreateDirectory(Runner.DumpDir);
++                    if (Arg(args, "--seedfile", null) is string seedFile) SeedList = File.ReadAllLines(seedFile).Select(x => x.Trim()).Where(x => x.Length > 0 && !x.StartsWith("#")).Select(x => uint.Parse(x, CultureInfo.InvariantCulture)).ToArray();
++                    Runner.Prepared = args.Contains("--prepared"); Runner.Lab = args.Contains("--lab"); Runner.PersonaScript = Arg(args, "--persona", null) is string pid ? Persona.Of(pid) : null; Runner.Grant = (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries); return Runs(uint.Parse(Arg(args, "--first", "1000")), int.Parse(Arg(args, "--seeds", "200")), Arg(args, "--out", null), args.Contains("--weak"), path);
+                 default: Console.WriteLine("unknown mode"); return 2;
+@@ -182,2 +190,3 @@
+         var h = new Sub(); int[] face = new int[12]; int[] pal = new int[4];
++        int w0DiaTriggered = 0, w0ExtraScored = 0, w0Diamond = 0, w0DiaPlain = 0, w0DiaUnique = 0, w0DiaPerDie = 0, w0Multi = 0, w0MultiDia = 0, w0UniqueAdd = 0, w0UniqueAddDia = 0, w0MimicDiaByOne = 0, w0MimicDiaByDia = 0;
+         for (int it = 0; it < n; it++)
+@@ -234,3 +243,21 @@
+                 if (cfg.Controller(id).isCultivation) c.state.cultivationFacesChanged = rnd.Next(3) == 0 ? rnd.Next(0, 25) : 0;
++                // W0 (brief 7 A3): one card in five is a diamond (mimics too); an enchanted card one time in three carries
++                // one or two more distinct legal enchantments. Only with W0, so today's random stream is untouched.
++                if (W0.On)
++                {
++                    if (rnd.Next(5) == 0) c.star = 2;
++                    if (c.enchantmentId != "none" && rnd.Next(3) == 0)
++                        c.extraEnchantIds = ench.Where(x => x != "none" && x != c.enchantmentId && ControllerRules.IsEnchantmentLegal(id, x, cfg)).OrderBy(_ => rnd.Next()).Take(rnd.Next(1, 3)).ToArray();
++                }
+                 st.controllers.Add(c);
++            }
++            if (W0.On)
++            {
++                var row = st.controllers; bool dia = row.Any(c => c.star == 2);
++                w0Diamond += dia ? 1 : 0; w0DiaPlain += row.Any(c => c.star == 2 && !W0.SingleDiamond(c.definitionId) && c.definitionId != "C41") ? 1 : 0;
++                w0DiaUnique += row.Any(c => c.star == 2 && W0.IsUnique(c.definitionId) && c.definitionId != "C41") ? 1 : 0; w0DiaPerDie += row.Any(c => c.star == 2 && (c.definitionId == "C45" || c.definitionId == "C93")) ? 1 : 0;
++                w0Multi += row.Any(c => c.extraEnchantIds.Length > 0) ? 1 : 0; w0MultiDia += row.Any(c => c.extraEnchantIds.Length > 0 && c.star == 2) ? 1 : 0;
++                w0UniqueAdd += row.Any(c => W0.UniqueAdd.Contains(c.definitionId)) ? 1 : 0; w0UniqueAddDia += row.Any(c => c.star == 2 && W0.UniqueAdd.Contains(c.definitionId)) ? 1 : 0;
++                for (int q = 0; q + 1 < row.Count; q++)
++                    if (row[q].definitionId == "C41" && row[q + 1].definitionId != "C41" && row[q + 1].star == 2) { if (row[q].star == 2) w0MimicDiaByDia++; else w0MimicDiaByOne++; }
+             }
+@@ -329,3 +356,3 @@
+             var choices = st.controllers.Where(c => c.definitionId == "C53")
+-                .Select(c => new RandomMultiplierChoice { ownerInstanceId = c.instanceId, units2 = P.c53units[rnd.Next(P.c53units.Length)] }).ToArray();
++                .Select(c => { var table = c.star == 2 ? P.D.c53units : P.c53units; return new RandomMultiplierChoice { ownerInstanceId = c.instanceId, units2 = table[rnd.Next(table.Length)] }; }).ToArray();   // W0: a diamond owner's table
+             b.SetRandomChoices(choices);
+@@ -354,2 +381,4 @@
+                 && b.lastRetrigEvents == real.retriggerEvents && b.lastRun == real.straightRunLength && b.lastReqLen == real.straightRequiredLength;
++            if (W0.On && st.controllers.Any(c => c.star == 2 && real.triggeredSourceIds.Contains(c.instanceId))) w0DiaTriggered++;
++            if (W0.On && st.controllers.Any(c => c.extraEnchantIds.Length > 0 && real.triggeredSourceIds.Contains(c.instanceId) && (c.extraEnchantIds.Contains("base10") || c.extraEnchantIds.Contains("mult2")))) w0ExtraScored++;
+             if (!ok && ++bad <= 8)
+@@ -577,2 +606,15 @@
+         for (int g141 = 0; g141 < cfg.Controller("C141").parameters.expireGrowth; g141++) if (feature.GetValueOrDefault("v111 C141 with " + g141 + " stages survived") == 0) gaps.Add("C141 countdown " + g141);
++        object w0Cov = null;
++        if (W0.On)
++        {
++            // W0 (brief 7 A3): snapshots holding each kind of diamond; any count of 0 is a gap.
++            var w0c = new List<KeyValuePair<string, int>> { new("snapshots with a diamond", w0Diamond), new("  a diamond source triggered", w0DiaTriggered),
++                new("  non-unique diamond (K sources)", w0DiaPlain), new("  unique diamond (overlay parameters)", w0DiaUnique), new("  C45 / C93 diamond (perDie)", w0DiaPerDie),
++                new("snapshots with a multi-enchantment card", w0Multi), new("  on a diamond", w0MultiDia), new("  an extra base10 / mult2 on a triggered card", w0ExtraScored),
++                new("snapshots with a unique.add card", w0UniqueAdd), new("  as a diamond", w0UniqueAddDia),
++                new("diamond copied by a one-star mimic (adjacent)", w0MimicDiaByOne), new("diamond copied by a diamond mimic (adjacent)", w0MimicDiaByDia) };
++            Console.WriteLine("\nW0 coverage (brief 7 A3):"); foreach (var kv in w0c) Console.WriteLine($"  {kv.Key,-52} {kv.Value}");
++            foreach (var kv in w0c) if (kv.Value == 0 && !(kv.Key.Contains("unique.add") && W0.UniqueAdd.Length == 0)) gaps.Add("W0 " + kv.Key.Trim());
++            w0Cov = w0c.ToDictionary(kv => kv.Key.Trim(), kv => kv.Value);
++        }
+         Console.WriteLine(gaps.Count == 0 ? "\ncoverage: OK, every scoring controller, scoring boss modifier and scoring effect was present and took effect at least once" : "\ncoverage: GAPS " + string.Join(",", gaps));
+@@ -581,3 +623,3 @@
+             c53ExpectationBuilds = c53Expectation.builds, c53ExpectationOutcomes = c53Expectation.outcomes, c53ExpectationMismatches = c53Expectation.mismatches,
+-            features = feature, controllers = rows, modifiers = modRows, effects = fxRows, coverageGaps = gaps }, Pretty));
++            features = feature, controllers = rows, modifiers = modRows, effects = fxRows, coverageGaps = gaps, w0 = W0.On ? W0.Eff : null, w0Coverage = w0Cov }, Pretty));
+         return bad == 0 && c53Expectation.mismatches == 0 && gaps.Count == 0 ? 0 : 1;
+@@ -1150,4 +1192,8 @@
+     static double Pct(int part, int whole) => whole == 0 ? 0 : 100.0 * part / whole;
++    /// <summary>W0 --seedfile: the seeds to play (one per line) instead of first..first + seeds - 1.</summary>
++    static uint[] SeedList;
++    static uint SeedOf(uint first, int i) => SeedList != null ? SeedList[i] : first + (uint)i;
+     static int Runs(uint first, int seeds, string outPath, bool weak, string configPath)
+     {
++        if (SeedList != null) seeds = SeedList.Length;
+         var logs = new RunLog[seeds]; int done = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
+@@ -1155,4 +1201,4 @@
+         {
+-            try { logs[i] = new Runner(cfg, P, new BotOptions { weak = weak }).Play(first + (uint)i); }
+-            catch (Exception e) { Console.WriteLine("seed " + (first + (uint)i) + " ERROR " + e.Message); logs[i] = new RunLog { seed = first + (uint)i, fail = "ERROR:" + e.Message }; }
++            try { logs[i] = new Runner(cfg, P, new BotOptions { weak = weak }).Play(SeedOf(first, i)); }
++            catch (Exception e) { Console.WriteLine("seed " + SeedOf(first, i) + " ERROR " + e.Message); logs[i] = new RunLog { seed = SeedOf(first, i), fail = "ERROR:" + e.Message }; }
+             int d = Interlocked.Increment(ref done); if (d % 20 == 0) Console.WriteLine($"  {d}/{seeds} runs, {sw.Elapsed.TotalSeconds:F0}s");
+@@ -1391,4 +1437,5 @@
+                 lastStagePowerOverTargetMedian = lastRaw, lastStagePowerOverTargetWithModifierMedian = lastMod, clearPctByStage = clearByStage.Skip(1).ToArray(),
+-                difficulty = Difficulty, targets = Enumerable.Range(0, cfg.stages.Length).Select(Target).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5 };
+-            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, difficulty = Difficulty, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
++                difficulty = Difficulty, targets = Enumerable.Range(0, cfg.stages.Length).Select(Target).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5,
++                w0 = W0Summary(ok) };
++            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, difficulty = Difficulty, w0 = W0.On ? W0.Eff : null, seedList = SeedList, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
+                 plannerSelfCheck = new { predicted, mispredicted }, rejectedOptionalCommands = rejected, rejectedShopCommands = shopRejected,
+@@ -1399,2 +1446,25 @@
+     }
++
++    /// <summary>W0 (brief 5.3): share of won runs with at least one merge, the ten most merged cards, the L7 decisions; and the
++    /// same numbers printed. Null without W0.</summary>
++    static object W0Summary(RunLog[] ok)
++    {
++        if (!W0.On) return null;
++        var won = ok.Where(l => l.won).ToArray();
++        double mergedWonPct = Pct(won.Count(l => l.merges != null && l.merges.Count > 0), won.Length);
++        double mergedAllPct = Pct(ok.Count(l => l.merges != null && l.merges.Count > 0), ok.Length);
++        var topMerged = ok.SelectMany(l => l.merges ?? new List<W0MergeLog>()).GroupBy(m => m.id).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).Take(10)
++            .Select(g => new { id = g.Key, name = cfg.Controller(g.Key).displayName, merges = g.Count() }).ToArray();
++        var l7 = ok.SelectMany(l => l.l7 ?? new List<W0L7Log>()).ToArray();
++        var l7Picks = l7.GroupBy(x => x.pick).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count());
++        var l7PerRun = ok.GroupBy(l => (l.l7 ?? new List<W0L7Log>()).Count).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(), g => g.Count());
++        var diamondsFinal = won.SelectMany(l => l.diamondsFinal ?? new List<string>()).GroupBy(x => x).OrderByDescending(g => g.Count()).Take(15).ToDictionary(g => g.Key, g => g.Count());
++        Console.WriteLine($"W0: won runs with at least one merge {mergedWonPct:F1}% ({won.Count(l => l.merges != null && l.merges.Count > 0)}/{won.Length}); all runs {mergedAllPct:F1}%; merges per run {(ok.Length == 0 ? 0 : ok.Average(l => (double)(l.merges?.Count ?? 0))):F2}");
++        Console.WriteLine("W0: most merged cards: " + string.Join("  ", topMerged.Select(t => $"{t.id}:{t.merges}")));
++        Console.WriteLine($"W0: L7 decisions {l7.Length} (unique picks {l7.Count(x => x.unique)}, GOLD {l7.Count(x => x.pick == "GOLD")}); per run: " + string.Join(" ", l7PerRun.Select(kv => kv.Key + "x:" + kv.Value)) + "; picks: " + string.Join(" ", l7Picks.Take(15).Select(kv => kv.Key + ":" + kv.Value)));
++        Console.WriteLine("W0: diamonds held at the end of won runs: " + string.Join(" ", diamondsFinal.Select(kv => kv.Key + ":" + kv.Value)));
++        return new { wonRunsWithMergePct = mergedWonPct, runsWithMergePct = mergedAllPct, mergesPerRun = ok.Length == 0 ? 0 : ok.Average(l => (double)(l.merges?.Count ?? 0)), topMerged,
++            l7Decisions = l7.Length, l7UniquePicks = l7.Count(x => x.unique), l7Gold = l7.Count(x => x.pick == "GOLD"), l7Picks, l7PerRun, l7ByCycle = l7.GroupBy(x => x.cycle).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(), g => g.Count()),
++            diamondsFinalInWonRuns = diamondsFinal };
++    }
+ }
+--- orig/Runner.cs
++++ src/Runner.cs
+@@ -22,3 +22,10 @@
+     public int position, star, cultivated; public long growth, catchup, value; public bool slotFree;
++    /// <summary>W0: 1 = a diamond (star 2; `star` above stays C137's pip); every enchantment of the card (null without W0).</summary>
++    public int diamond; public List<string> enchants;
+ }
++/// <summary>W0: one merge (stage number the shop followed, card id) and one L7 decision (cycle, the card made a diamond or GOLD).</summary>
++public sealed class W0MergeLog { public int stage; public string id; }
++/// <summary>W0 --dump-states: one won run as it entered the last stage (the session's full RunState).</summary>
++public sealed class W0StateDump { public uint seed; public string difficulty; public Dictionary<string, string> w0; public RunState state; }
++public sealed class W0L7Log { public int cycle, stage; public string pick; public bool unique; public int options; }
+ /// <summary>p1.1.1 BX-10: one controller of the first shelf of a shop, as the bot found it.</summary>
+@@ -113,2 +120,4 @@
+     public string difficulty; public Dictionary<string, int> finalLevels = new Dictionary<string, int>();
++    // ---- W0 (brief 5.3; null without W0) ----
++    public List<W0MergeLog> merges; public List<W0L7Log> l7; public List<string> diamondsFinal, lootPlan;
+ }
+@@ -213,3 +222,9 @@
+     public static string Difficulty = GameConfig.DefaultDifficultyId;
+-    public Runner(GameConfig cfg, Params P, BotOptions opt) { this.cfg = cfg; this.P = P; this.opt = opt; if (opt.weak) { strong.depthMax = 1; strong.s0 = 8; } }
++    /// <summary>W0 test hook (w0check): called with the session whenever a shop opens; returning true stops the run there.</summary>
++    [ThreadStatic] public static Func<GameSession, bool> W0ShopHook;
++    /// <summary>W0 --dump-states: folder for the state of every won run as it entered the last stage (state_&lt;seed&gt;.json).</summary>
++    public static string DumpDir;
++    RunState lastStageState;
++    public static readonly System.Text.Json.JsonSerializerOptions DumpJson = new System.Text.Json.JsonSerializerOptions { IncludeFields = true, WriteIndented = false, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
++    public Runner(GameConfig cfg, Params P, BotOptions opt) { this.cfg = cfg; this.P = P; this.opt = opt; W0Cfg = cfg; if (opt.weak) { strong.depthMax = 1; strong.s0 = 8; } }
+ 
+@@ -233,2 +248,14 @@
+         if (result.accepted && offer?.category == "controller" && string.IsNullOrEmpty(offer.groupId)) paidThisShop[offer.controller.instanceId] = paid;
++        if (W0.On && result.accepted && result.receipt?.effects != null && before?.stage != null)
++        {
++            // W0 (brief 5.3): merges and L7 decisions, from the receipt (stage = number of the stage the shop follows).
++            int stageNo = before.stage.stageIndex + 1;
++            foreach (var e in result.receipt.effects.Where(e => e.kind == "W0Merged")) log.merges.Add(new W0MergeLog { stage = stageNo, id = e.sourceId });
++            var group = offer?.groupId == "LOOT" ? before.shop.groups.FirstOrDefault(g => g.groupId == "LOOT") : null;
++            if (group != null && group.kind == "L7")
++            {
++                string pick = offer.category == "gold" ? "GOLD" : before.controllers.FirstOrDefault(c => c.instanceId == offer.contentId)?.definitionId ?? "?";
++                log.l7.Add(new W0L7Log { cycle = before.stage.stageIndex / 3 + 1, stage = stageNo, pick = pick, unique = pick != "GOLD" && W0.IsUnique(pick), options = before.shop.offers.Count(o => o.groupId == "LOOT" && o.category == "diamond") });
++            }
++        }
+         if (result.accepted && offer?.groupId == "LOOT")
+@@ -295,2 +322,3 @@
+                 if (terminal != null) foreach (var lv in terminal.handLevels.Concat(terminal.colorLevels)) if (lv.level > 0) log.finalLevels[lv.handId] = lv.level;
++                if (terminal != null && log.diamondsFinal != null) log.diamondsFinal = terminal.controllers.Where(c => c.alive && c.star == 2).Select(c => c.definitionId).ToList();
+             }
+@@ -301,4 +329,6 @@
+         session = new GameSession(cfg, new MemorySaveStore()); seq = 0; log = new RunLog { seed = seed, persona = PersonaScript?.id, difficulty = Difficulty }; persona = PersonaScript;
++        if (W0.On) { log.merges = new List<W0MergeLog>(); log.l7 = new List<W0L7Log>(); log.diamondsFinal = new List<string>(); }
+         strong.rng = new Rng(seed * 31UL + 7); cheap.rng = new Rng(seed * 17UL + 3); powerSeed = seed * 1000003UL;
+         Act(CommandKind.NewRun, c => { c.seed = seed; c.difficultyId = Difficulty; });
++        if (W0.On) log.lootPlan = session.State.cycles.Select(c => string.IsNullOrEmpty(c.lootKind) ? "-" : c.lootKind).ToList();   // W0: the run's loot plan (L7 placement)
+         if (session.State.difficultyId != Difficulty) throw new InvalidOperationException("The session started difficulty " + session.State.difficultyId + ", not " + Difficulty);
+@@ -322,3 +352,3 @@
+             {
+-                case "StagePreview": { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Preview(s); log.secPreview += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; break; }
++                case "StagePreview": { if (DumpDir != null && s.stage.stageIndex == cfg.stages.Length - 1 && lastStageState == null) lastStageState = s.Clone(); long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Preview(s); log.secPreview += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; break; }
+                 case "HandReady":
+@@ -329,4 +359,10 @@
+                 case "StageSettlement": Settle(s); Act(CommandKind.Continue); break;
+-                case "Shop": { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Shop(); log.secShop += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; Act(CommandKind.LeaveShop); break; }
+-                case "RunWon": log.won = true; log.reached = cfg.stages.Length; log.coreAtEnd = PersonaCore(s); return log;
++                case "Shop": { if (W0ShopHook != null && W0ShopHook(session)) throw new OperationCanceledException("W0 shop hook"); long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Shop(); log.secShop += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; Act(CommandKind.LeaveShop); break; }
++                case "RunWon":
++                    log.won = true; log.reached = cfg.stages.Length; log.coreAtEnd = PersonaCore(s);
++                    // The command receipts and the last effects are left out of the dump (size); the state stays valid without them.
++                    if (DumpDir != null && lastStageState != null) { lastStageState.processedReceipts.Clear(); lastStageState.lastEffects.Clear(); lastStageState.lastRandomResults.Clear(); }
++                    if (DumpDir != null && lastStageState != null)
++                        System.IO.File.WriteAllText(System.IO.Path.Combine(DumpDir, "state_" + seed + ".json"), System.Text.Json.JsonSerializer.Serialize(new W0StateDump { seed = seed, difficulty = Difficulty, w0 = W0.On ? new Dictionary<string, string>(W0.Eff) : null, state = lastStageState }, DumpJson));
++                    return log;
+                 case "RunFailed":
+@@ -353,3 +389,13 @@
+     }
+-    readonly double[] handBuf = new double[256];
++    readonly double[] handBuf = new double[4096];   // W0: 256 -> 4096 so the diamond command can use --hands 300 and more
++    /// <summary>W0 `diamond` command: the bot's power estimate of a state (same machinery as PowerOfState, no cache, no mimic
++    /// reordering) with `hands` simulated hands from `seed`, for the stage described by ctx. `hands` is capped at 256 (the
++    /// hand buffer); the sorted single hands of the call are copied to `handsOut` when given.</summary>
++    public Pw W0Power(RunState st, int hands, ulong seed, StageCtx ctx, List<double> handsOut = null)
++    {
++        log ??= new RunLog(); opt.powerHands = Math.Min(hands, handBuf.Length); powerSeed = seed; evalCtx = ctx; powerTag = "w0";
++        var pw = PowerOfStateUncached(st, ctx, null, 0);
++        if (handsOut != null) { handsOut.Clear(); for (int i = 0; i < opt.powerHands; i++) handsOut.Add(handBuf[i]); }
++        return pw;
++    }
+     /// <summary>Simulated hands cycle through the stage's submission positions: the ordinal (C150, C153, C07, C127,
+@@ -424,3 +470,3 @@
+         var k = keyBuf; k.Clear();
+-        foreach (var c in st.controllers) k.Append(c.instanceId).Append('=').Append(c.definitionId).Append(':').Append(c.enchantmentId).Append(c.alive ? '+' : '-').Append(c.state.growth).Append(',').Append(c.state.growthCatchup).Append(',').Append(c.state.starPip).Append(c.state.activeColor).Append(';');
++        foreach (var c in st.controllers) k.Append(c.instanceId).Append('=').Append(c.definitionId).Append(':').Append(c.enchantmentId).Append(c.alive ? '+' : '-').Append(c.state.growth).Append(',').Append(c.state.growthCatchup).Append(',').Append(c.state.starPip).Append(c.state.activeColor).Append(c.star == 2 ? "*2" : "").Append(c.extraEnchantIds != null && c.extraEnchantIds.Length > 0 ? "+" + string.Join("+", c.extraEnchantIds) : "").Append(';');   // W0: star, extra enchantments
+         k.Append('|');
+@@ -601,3 +647,4 @@
+                     : ControllerRules.IsGrowthHandAdd(id) ? "handAdd" : ControllerRules.IsGrowthConditionalAdditive(id) ? "conditionalAdditive" : ControllerRules.IsGrowthPerItemBase(id) ? "perItemBase" : "",
+-                star = c.state.starPip, cultivated = c.state.cultivationFacesChanged, slotFree = c.enchantmentId == ControllerRules.SlotlessEnchantmentId || c.instanceId == free
++                star = c.state.starPip, cultivated = c.state.cultivationFacesChanged, slotFree = W0.HasEnch(c, ControllerRules.SlotlessEnchantmentId) || c.instanceId == free,
++                diamond = c.star == 2 ? 1 : 0, enchants = W0.On ? W0.Enchants(c).ToList() : null   // W0 (brief 5.3)
+             });
+@@ -818,3 +865,3 @@
+ 
+-    static RunState WithController(RunState s, ControllerInstance offer, string removeInstanceId)
++    static RunState WithController(RunState s, ControllerInstance offer, string removeInstanceId, bool w0merge = true)
+     {
+@@ -822,4 +869,9 @@
+         // p1.1.1: a growth card on offer carries its catch-up, which the acquired card keeps; everything else starts fresh.
+-        var c2 = offer.Clone(); c2.state = new ControllerDynamicState { growthCatchup = offer.state?.growthCatchup ?? 0 }; c2.alive = true; st.controllers.Add(c2); return st;
+-    }
++        var c2 = offer.Clone(); c2.state = new ControllerDynamicState { growthCatchup = offer.state?.growthCatchup ?? 0 }; c2.alive = true; st.controllers.Add(c2);
++        // W0 (brief 4.7): the hypothetical purchase goes through the session's own merge, so a third copy is valued as the diamond.
++        if (W0.On && w0merge) GameSession.W0MergeState(W0Cfg, st, c2.definitionId);
++        return st;
++    }
++    /// <summary>W0: the configuration the static valuation helpers merge with (set by the constructor).</summary>
++    static GameConfig W0Cfg;
+     /// <summary>Use the session quote, capped by what this bot actually paid in the open shop. The cap also keeps
+@@ -1191,3 +1243,3 @@
+             case "C111": return G * Math.Min(12, shops) * 2.5 * 0.6;
+-            case "C112": { int free = Math.Max(0, s.controllerSlots - s.controllers.Count(c => c.enchantmentId != "slotless" && c.definitionId != "C112") - 1); return G * 2.0 * Math.Min(free, shops); }
++            case "C112": { int free = Math.Max(0, s.controllerSlots - s.controllers.Count(c => !W0.HasEnch(c, "slotless") && c.definitionId != "C112") - 1); return G * 2.0 * Math.Min(free, shops); }
+             case "C113": return G * Math.Min(12, shops) * 1.5 * 0.6;
+@@ -1681,3 +1733,3 @@
+             string before = powerTag; powerTag = "victims";
+-            weakest = s.controllers.Where(c => capped || c.enchantmentId != "slotless")
++            weakest = s.controllers.Where(c => capped || !W0.HasEnch(c, "slotless"))
+                 .Select(w => { var st = s.Clone(); st.controllers.RemoveAll(c => c.instanceId == w.instanceId); double bonus = economyGain(st); return (w, loss: -gain(st) - bonus); })
+@@ -1702,4 +1754,8 @@
+                         string label = OfferLabel(offer);
+-                        var direct = capped ? null : WithController(s, offer.controller, null);
+-                        if (direct != null && fits(direct))
++                        // W0 (brief 4.7): a card that completes a merge is a direct buy even with full slots (merge.fullSlotBuy);
++                        // WithController values it as the merged diamond. Without fullSlotBuy the card must fit before merging.
++                        bool w0merge = W0.On && session.W0WouldMergeIn(s, id);
++                        var direct = capped && !(w0merge && W0.MergeFullSlot) ? null : WithController(s, offer.controller, null);
++                        bool directFits = direct != null && (w0merge ? W0.MergeFullSlot || fits(WithController(s, offer.controller, null, false)) : fits(direct));
++                        if (directFits)
+                         {
+@@ -1730,2 +1786,10 @@
+                         }
++                        break;
++                    }
++                // W0 (brief 4.7): an L7 option is valued as the power of the build with that card made a diamond.
++                case "diamond":
++                    {
++                        var st = s.Clone(); var card = st.controllers.FirstOrDefault(c => c.alive && c.instanceId == offer.contentId); if (card == null || card.star != 1) break;
++                        card.star = 2; double g = gain(st) + economyGain(st);
++                        list.Add(new Cand { key = key, label = "D:" + card.definitionId, gain = g, price = price, buy = plainBuy });
+                         break;
+--- orig/W0Check.cs
++++ src/W0Check.cs
+@@ -0,0 +1,306 @@
++// W0 `w0check` (brief 6): the hand-worked cases K01-K18. Every expected value below is written from the rules of the brief
++// (card text x the diamond rule), never read back from the implementation. Each scoring case is scored twice, by the local
++// Core ScoreCalculator.Evaluate (exact) and by the fast scorer (Build.Score); both must agree with each other (relative 1e-9,
++// same additive total, same triggered sources) and with the expectation. Needs W0=1, diamond.k=4, diamond.perDie=30.
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using System.Linq;
++using System.Numerics;
++using DiceCraft.Core;
++
++public static class W0Check
++{
++    static GameConfig cfg; static Params P; static int fails, checks;
++    static readonly List<string> lines = new List<string>();
++
++    static void Expect(string id, string what, object expected, object actual, bool ok)
++    {
++        checks++; if (!ok) fails++;
++        string line = $"{(ok ? "OK  " : "FAIL")} {id} {what}: expected {Fmt(expected)} | actual {Fmt(actual)}";
++        Console.WriteLine(line);
++    }
++    static string Fmt(object o) => o is double d ? d.ToString("R", CultureInfo.InvariantCulture) : o?.ToString() ?? "null";
++    static bool Near(double a, double b) => Math.Abs(a - b) <= 1e-9 * Math.Max(1, Math.Abs(b));
++
++    // ------------------------------------------------------------------ scoring harness
++    sealed class Scored { public ScoreBreakdown real; public double exact, fast, fastAdditive; public bool agree; public string why; }
++
++    static ControllerInstance One(string id, int serial, string ench = "none", long growth = 0, string color = null)
++        => Program.Ctl(id, serial, ench, color, growth);
++    static ControllerInstance Dia(string id, int serial, string ench = "none", string[] extra = null, long growth = 0, string color = null)
++    { var c = Program.Ctl(id, serial, ench, color, growth); c.star = 2; c.extraEnchantIds = extra ?? Array.Empty<string>(); return c; }
++
++    /// <summary>Scores the cards on five standard dice: `pips` are submitted in this order (die i shows pips[i]); `poolPips`
++    /// are rolled but stay in the pool. No roll left (no unused-roll bonus), first submission of the stage, 3 submissions left,
++    /// capacity 5, no boss modifier, levels as a new run.</summary>
++    static Scored Score(IEnumerable<ControllerInstance> cards, int[] pips, int[] poolPips = null)
++    {
++        poolPips ??= Array.Empty<int>();
++        var st = Program.Fresh(); st.controllers = cards.Select(c => c.Clone()).ToList();
++        if (pips.Length + poolPips.Length > st.dice.Count) throw new ArgumentException("more dice than the run holds");
++        var b = Build.From(st, P, false); b.capacity = 5; b.subsLeft = 3; b.ordinal = 0; b.stageScore = 0; b.stageTarget = 1000;
++        var h = new Sub { n = pips.Length, rolls = 0, rollsUsed = 1 };
++        var faceIdx = new int[st.dice.Count]; var sub = new SubmissionDie[pips.Length]; var pool = new PoolDie[poolPips.Length]; int poolMask = 0;
++        var dice = st.dice.OrderBy(d => d.createdSerial).ToList();
++        for (int i = 0; i < pips.Length + poolPips.Length; i++)
++        {
++            var d = dice[i]; int pip = i < pips.Length ? pips[i] : poolPips[i - pips.Length];
++            var faces = d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).ToArray(); int k = Array.FindIndex(faces, f => f.permanentPip == pip); if (k < 0) throw new ArgumentException("no face " + pip);
++            var f = faces[k]; faceIdx[i] = k;
++            if (i < pips.Length)
++            {
++                sub[i] = new SubmissionDie { dieId = d.dieId, faceId = f.faceId, currentPip = f.permanentPip, currentColor = f.baseColor, permanentSixFaceSum = d.faces.Sum(x => x.permanentPip), isGlass = d.isGlass, isGold = f.isGold, lifetime = d.lifetime, permanentFacesCopy = d.faces.Select(x => x.Clone()).ToArray() };
++                h.Put(i, b.dice[i], k);
++            }
++            else { pool[i - pips.Length] = new PoolDie { dieId = d.dieId, faceId = f.faceId, currentPip = f.permanentPip, currentColor = f.baseColor }; poolMask |= 1 << i; }
++        }
++        h.SetPool(b.dice, faceIdx, poolMask, P.p71pip);
++        var snap = new SubmissionSnapshot
++        {
++            runId = "w0", stageId = "STAGE_01", handId = "H", configVersion = cfg.configVersion, capacity = b.capacity, rollsRemaining = 0, submissionOrdinalBefore = 0,
++            wallet = st.gold, previousPrimaryHandId = null, equippedControllers = st.controllers.Select(c => c.Clone()).ToArray(),
++            handLevels = st.handLevels.Select(x => x.Clone()).ToArray(), colorLevels = st.colorLevels.Select(x => x.Clone()).ToArray(), mimicBindings = null, dice = sub,
++            resolvedRandomChoices = Array.Empty<RandomMultiplierChoice>(), rollsUsed = 1, submissionsRemainingBefore = b.subsLeft, permanentDiceCount = b.permDice, poolDice = pool,
++            stageKind = "normal", modifierId = "", disabledControllerIds = Array.Empty<string>(), stageHandsUsed = Array.Empty<string>(),
++            inventoryCount = st.inventory.Count, ordinaryControllerSlots = st.controllerSlots, scoreItemMultiplier = 0, stageScoreBefore = "0", stageTarget = "1000"
++        };
++        var real = ScoreCalculator.Evaluate(snap, cfg);
++        double exact = (double)BigInteger.Parse(real.scoreNumerator) / (double)BigInteger.Parse(real.scoreDenominator);
++        double fast = b.Score(h, out _);
++        var r = new Scored { real = real, exact = exact, fast = fast, fastAdditive = b.lastAdditive };
++        bool srcOk = b.TriggeredSourceIds().SequenceEqual(real.triggeredSourceIds);
++        r.agree = Near(fast, exact) && b.lastAdditive == real.additiveTotal100 && srcOk;
++        r.why = $"core={exact:R} fast={fast:R} A core={real.additiveTotal100} fast={b.lastAdditive:R} sources {(srcOk ? "same" : "differ")}";
++        return r;
++    }
++    static void Agree(string id, params Scored[] all) { foreach (var s in all) Expect(id, "Core and fast scorer agree", "agree", s.agree ? "agree" : s.why, s.agree); }
++    static long Entry(ScoreBreakdown r, string ability) => r.additiveEntries.Where(e => e.kind == "controller" && e.abilityId == ability).Sum(e => e.amount100);
++    static string Factor(ScoreBreakdown r, string ability) => string.Join(" ", r.multiplierFactors.Where(f => f.abilityId == ability).Select(f => f.numerator + "/" + f.denominator));
++    static double Ratio(Scored a, Scored b) => a.exact / b.exact;
++
++    public static int Run(GameConfig c, Params p)
++    {
++        cfg = c; P = p;
++        if (!W0.On) { Console.WriteLine("w0check needs W0=1"); return 2; }
++        if (W0.K != 4 || W0.PerDie != 30) { Console.WriteLine("w0check expects diamond.k=4 and diamond.perDie=30 (brief 6)"); return 2; }
++        Console.WriteLine("w0check: brief section 6, K01-K18 (expected values from the rules; Core = local ScoreCalculator.Evaluate, fast = Build.Score)");
++        var p46 = cfg.Controller("C46").parameters; var p47 = cfg.Controller("C47").parameters;
++
++        // K01 / K02: C46 +2.00 per card; a diamond is 4 cards' worth (+8.00); three one-star cards +6.00.
++        int[] plain = { 2, 3, 5, 6, 6 };
++        var none = Score(new ControllerInstance[0], plain);
++        var k01 = Score(new[] { Dia("C46", 1) }, plain); var k01one = Score(new[] { One("C46", 1) }, plain);
++        Expect("K01", "additive total, diamond C46 (hundredths)", 4 * 200, k01.real.additiveTotal100, k01.real.additiveTotal100 == 800);
++        Expect("K01", "additive total, one-star C46", 200, k01one.real.additiveTotal100, k01one.real.additiveTotal100 == 200);
++        Expect("K01", "score / score without a card", 9.0, Ratio(k01, none), Near(Ratio(k01, none), 9.0));
++        Agree("K01", none, k01, k01one);
++        var k02 = Score(new[] { One("C46", 1), One("C46", 2), One("C46", 3) }, plain);
++        Expect("K02", "additive total, three one-star C46", 600, k02.real.additiveTotal100, k02.real.additiveTotal100 == 600);
++        Expect("K02", "K01 score > K02 score", "true", (k01.exact > k02.exact).ToString().ToLowerInvariant(), k01.exact > k02.exact);
++        Agree("K02", k02);
++
++        // K03: C31 (unique) x3 with four of a kind -> diamond x4 (x3 - 1 = 2, x1.5 = 3, + 1).
++        int[] four = { 3, 3, 3, 3, 5 };
++        var none4 = Score(new ControllerInstance[0], four);
++        var k03 = Score(new[] { Dia("C31", 1) }, four); var k03one = Score(new[] { One("C31", 1) }, four);
++        Expect("K03", "C31 factor, diamond", "4/1", Factor(k03.real, "C31"), Factor(k03.real, "C31") == "4/1");
++        Expect("K03", "C31 factor, one-star", "3/1", Factor(k03one.real, "C31"), Factor(k03one.real, "C31") == "3/1");
++        Expect("K03", "score / score without a card", 4.0, Ratio(k03, none4), Near(Ratio(k03, none4), 4.0));
++        Agree("K03", none4, k03, k03one);
++
++        // K04: C64 retriggers the first die 2 times; diamond 8 times. Base = pip sum (no other base add), so the score
++        // grows by (S + 8 x first pip) / S.
++        int[] k4p = { 5, 2, 3, 6, 1 }; int S = k4p.Sum();
++        var none5 = Score(new ControllerInstance[0], k4p); var k04 = Score(new[] { Dia("C64", 1) }, k4p);
++        Expect("K04", "retriggers of the first die", 8, k04.real.pipRetriggers[0], k04.real.pipRetriggers[0] == 8);
++        Expect("K04", "score / score without a card", (S + 8.0 * 5) / S, Ratio(k04, none5), Near(Ratio(k04, none5), (S + 8.0 * 5) / S));
++        Agree("K04", none5, k04);
++
++        // K05: C49 +1.50 per 5; x0.5 without a 5. Diamond: +6.00 per 5; the halving once.
++        int[] no5 = { 2, 3, 4, 6, 6 }, one5 = { 5, 2, 3, 6, 6 };
++        var none6 = Score(new ControllerInstance[0], no5); var k05a = Score(new[] { Dia("C49", 1) }, no5);
++        Expect("K05", "score / score without a card, no 5", 0.5, Ratio(k05a, none6), Near(Ratio(k05a, none6), 0.5));
++        Expect("K05", "C49 factors listed, no 5", "1/2", Factor(k05a.real, "C49"), Factor(k05a.real, "C49") == "1/2");
++        var none7 = Score(new ControllerInstance[0], one5); var k05b = Score(new[] { Dia("C49", 1) }, one5);
++        Expect("K05", "C49 additive with one 5 (hundredths)", 4 * 150, Entry(k05b.real, "C49"), Entry(k05b.real, "C49") == 600);
++        Expect("K05", "score / score without a card, one 5", 7.0, Ratio(k05b, none7), Near(Ratio(k05b, none7), 7.0));
++        Agree("K05", none6, k05a, none7, k05b);
++
++        // K06: C08 starts +2.00, +0.30 per event. Diamond with 60 grown: 4 x (2.00 + 0.60) = +10.40; the event adds one
++        // card's 0.30, so the state reads 90 afterwards.
++        var k06 = Score(new[] { Dia("C08", 1, growth: 60) }, new[] { 2, 3, 5, 6 });
++        Expect("K06", "C08 additive (hundredths)", 4 * (200 + 60), Entry(k06.real, "C08"), Entry(k06.real, "C08") == 1040);
++        var g = k06.real.afterScorePlan.growthChanges.Where(x => x.ownerInstanceId == "X1").ToArray();
++        long after = g.Length == 1 && !g[0].halve ? 60 + g[0].delta : -1;
++        Expect("K06", "C08 growth after the submission (one entry)", 90, after, g.Length == 1 && after == 90);
++        Agree("K06", k06);
++
++        // K07: C87 (unique) x1.5 per die beyond 3 of a kind; diamond step x1.65: five of a kind -> 1.65^2 = 2.7225.
++        int[] five = { 4, 4, 4, 4, 4 };
++        var none8 = Score(new ControllerInstance[0], five); var k07 = Score(new[] { Dia("C87", 1) }, five);
++        Expect("K07", "C87 factor", "1089/400", Factor(k07.real, "C87"), Factor(k07.real, "C87") == "1089/400");
++        Expect("K07", "score / score without a card", 2.7225, Ratio(k07, none8), Near(Ratio(k07, none8), 2.7225));
++        Agree("K07", none8, k07);
++
++        // K08: diamond C158 (x1.15 per repeated scoring) + one-star C64 (2 retriggers of die 1) -> 1.15^2.
++        var k08 = Score(new[] { Dia("C158", 1), One("C64", 2) }, k4p);
++        Expect("K08", "C158 factor", "529/400", Factor(k08.real, "C158"), Factor(k08.real, "C158") == "529/400");
++        Agree("K08", k08);
++
++        // K09: C147 +1.20 per pool die and 1 retrigger of the first die per pool die (cap 3); diamond: +4.80 per pool die,
++        // retriggers min(12, 2 x 4) = 8 with 2 pool dice.
++        var k09 = Score(new[] { Dia("C147", 1) }, new[] { 5, 2, 3 }, new[] { 6, 1 });
++        Expect("K09", "C147 additive, 2 pool dice (hundredths)", 2 * 480, Entry(k09.real, "C147"), Entry(k09.real, "C147") == 960);
++        Expect("K09", "retriggers of the first die", 8, k09.real.pipRetriggers[0], k09.real.pipRetriggers[0] == 8);
++        Agree("K09", k09);
++
++        // K10: C45 diamond (one source, x30 per die of its colour); the other dice unchanged.
++        int[] k10p = { 1, 2, 3, 5, 6 };
++        var k10 = Score(new[] { Dia("C45", 1, color: "red") }, k10p);
++        var dice0 = Program.Fresh().dice.OrderBy(d => d.createdSerial).ToList();
++        var colors = k10p.Select((v, i) => dice0[i].faces.First(f => f.permanentPip == v).baseColor).ToArray();
++        var want = k10p.Select((v, i) => colors[i] == "red" ? v * 30L : v).ToArray();
++        Expect("K10", "die contributions (C45 red, colours " + string.Join("", colors.Select(x => x[0])) + ")", string.Join(",", want), string.Join(",", k10.real.pipContributions), want.SequenceEqual(k10.real.pipContributions) && colors.Count(x => x == "red") >= 1 && colors.Count(x => x == "blue") >= 1);
++        Agree("K10", k10);
++
++        // K11: a one-star mimic copies the one-star C46 of the diamond to its right: 8.00 + 2.00.
++        var k11 = Score(new[] { One("C41", 1), Dia("C46", 2) }, plain);
++        Expect("K11", "additive total (hundredths)", 800 + 200, k11.real.additiveTotal100, k11.real.additiveTotal100 == 1000);
++        Agree("K11", k11);
++
++        // K12: a one-star mimic copies the one-star C31 (x3) of the diamond C31 (x4) to its right: x12.
++        var k12 = Score(new[] { One("C41", 1), Dia("C31", 2) }, four);
++        Expect("K12", "card product", "12/1", k12.real.controllerMultiplierNumerator + "/" + k12.real.controllerMultiplierDenominator, k12.real.controllerMultiplierNumerator == "12" && k12.real.controllerMultiplierDenominator == "1");
++        Agree("K12", k12);
++
++        // K13: a diamond C46 with base10 and mult2: base +15 once, additive +1.50 once.
++        var k13 = Score(new[] { Dia("C46", 1, "base10", new[] { "mult2" }) }, plain);
++        Expect("K13", "base enchantments counted / base added", "1 / " + cfg.enchantRules.baseAdd, k13.real.enchantBaseCount + " / " + k13.real.enchantBaseAdd, k13.real.enchantBaseCount == 1 && k13.real.enchantBaseAdd == cfg.enchantRules.baseAdd);
++        Expect("K13", "additive enchantments counted / additive total", "1 / " + (800 + cfg.enchantRules.scoreAdd100), k13.real.enchantAdditiveCount + " / " + k13.real.additiveTotal100, k13.real.enchantAdditiveCount == 1 && k13.real.additiveTotal100 == 800 + cfg.enchantRules.scoreAdd100);
++        Agree("K13", k13);
++
++        // K14: C47 counts cards: one-star C47 + diamond C46 + one-star C50 = 3 cards -> +0.60 x 3 and x1.05^3.
++        var k14 = Score(new[] { One("C47", 1), Dia("C46", 2), One("C50", 3) }, plain);
++        Expect("K14", "C47 additive (hundredths)", 3 * p47.additivePerController100, Entry(k14.real, "C47"), Entry(k14.real, "C47") == 3 * p47.additivePerController100);
++        Expect("K14", "C47 factor", "9261/8000", Factor(k14.real, "C47"), Factor(k14.real, "C47") == "9261/8000");
++        Agree("K14", k14);
++
++        SessionCases();
++        Console.WriteLine($"\nw0check: {checks} checks, {fails} failed");
++        return fails == 0 ? 0 : 1;
++    }
++
++    // ------------------------------------------------------------------ session cases (K15-K18)
++    static RunState shopState;
++    /// <summary>The bot plays seed 5000 until the first shop opens (after stage 1, no loot); that state is the base of the
++    /// session cases. Each case replaces the cards, sets the gold and the shelf, and reloads it into a new session (which
++    /// validates the whole state).</summary>
++    static RunState FirstShop()
++    {
++        if (shopState != null) return shopState.Clone();
++        RunState captured = null;
++        Runner.W0ShopHook = s => { captured = s.State.Clone(); return true; };
++        try { new Runner(cfg, P, new BotOptions()).Play(5000); } finally { Runner.W0ShopHook = null; }
++        if (captured == null) throw new Exception("w0check: no shop reached");
++        shopState = captured; return shopState.Clone();
++    }
++    static ControllerInstance Card(RunState s, string id, string ench = "none", int star = 1)
++    {
++        int serial = s.nextItemSerial++;
++        return new ControllerInstance { instanceId = "ITEM_" + serial.ToString("D5"), acquiredSerial = serial, definitionId = id, enchantmentId = ench, star = star, state = new ControllerDynamicState { activeColor = id == "C45" ? "blue" : null } };
++    }
++    /// <summary>Turns one shelf card offer into `id` with this enchantment (another shelf offer of the same card is changed first).</summary>
++    static ShopOffer ShelfOffer(RunState s, string id, string ench)
++    {
++        var shelf = s.shop.offers.Where(o => o.category == "controller" && string.IsNullOrEmpty(o.groupId) && !o.sold).ToList();
++        var o = shelf.FirstOrDefault(x => x.contentId == id) ?? shelf[0];
++        foreach (var other in shelf.Where(x => x != o && x.contentId == id)) { other.contentId = other.controller.definitionId = "C13"; other.basePrice = cfg.Controller("C13").buyPrice; }
++        o.contentId = o.controller.definitionId = id; o.controller.enchantmentId = ench; o.basePrice = cfg.Controller(id).buyPrice; o.controller.state.growthCatchup = 0;
++        return o;
++    }
++    static CommandResult Buy(GameSession g, string offerId) => g.Execute(new SessionCommand { kind = CommandKind.Buy, commandId = "w0-" + Guid.NewGuid().ToString("N"), expectedActionSequence = g.ActionSequence, offerId = offerId });
++    static string Row(RunState s) => string.Join(" ", s.controllers.Select(c => c.definitionId + (c.star == 2 ? "*" : "") + "[" + string.Join("+", W0.Enchants(c)) + "]"));
++
++    static void SessionCases()
++    {
++        // K15: two C50 (left base10, right mult2), full slots; buy a third with base10 -> one diamond at the left one's place,
++        // enchantments base10 + mult2, the second base10 refunded at its resale premium (buyPremium / controllerSellDivisor).
++        {
++            var s = FirstShop(); s.controllers.Clear();
++            var a = Card(s, "C50", "base10"); s.controllers.Add(a); s.controllers.Add(Card(s, "C46")); s.controllers.Add(Card(s, "C50", "mult2")); s.controllers.Add(Card(s, "C01")); s.controllers.Add(Card(s, "C13"));
++            s.gold = 100; var offer = ShelfOffer(s, "C50", "base10");
++            var g = new GameSession(cfg, new MemorySaveStore(), s); long price = g.GetOfferPrice(offer); int before = s.controllers.Count;
++            int slots = s.controllerSlots; long refund = cfg.Enchantment("base10").buyPremium / cfg.controllerSellDivisor;
++            Expect("K15", "slots full before the purchase", slots + " of " + slots, ControllerRules.OrdinaryUsed(s.controllers, cfg) + " of " + slots, ControllerRules.OrdinaryUsed(s.controllers, cfg) == slots);
++            var r = Buy(g, offer.offerId); var t = g.State;
++            Expect("K15", "purchase accepted", "accepted", r.accepted ? "accepted" : r.error, r.accepted);
++            if (r.accepted)
++            {
++                var c50 = t.controllers.Where(c => c.definitionId == "C50").ToList();
++                Expect("K15", "C50 left: one diamond at the left one's place", "1 x C50* at 0 (" + a.instanceId + ")", c50.Count + " x C50" + (c50.Count == 1 && c50[0].star == 2 ? "*" : "") + " at " + t.controllers.FindIndex(c => c.definitionId == "C50") + " (" + c50.FirstOrDefault()?.instanceId + ")",
++                    c50.Count == 1 && c50[0].star == 2 && t.controllers.IndexOf(c50[0]) == 0 && c50[0].instanceId == a.instanceId);
++                Expect("K15", "enchantments", "base10+mult2", c50.Count == 1 ? string.Join("+", W0.Enchants(c50[0])) : "-", c50.Count == 1 && string.Join("+", W0.Enchants(c50[0])) == "base10+mult2");
++                Expect("K15", "gold (100 - price + refund)", 100 - price + refund, t.gold, t.gold == 100 - price + refund && refund >= 1);
++                Expect("K15", "cards: one fewer than before", before - 1, t.controllers.Count, t.controllers.Count == before - 1);
++                Console.WriteLine("     row after: " + Row(t));
++            }
++        }
++        // K16: a diamond C50 and two one-star C50; one more one-star C50 makes a second diamond; the first is untouched.
++        {
++            var s = FirstShop(); s.controllers.Clear();
++            var d1 = Card(s, "C50", "roll1", 2); s.controllers.Add(d1); var b1 = Card(s, "C50"); s.controllers.Add(b1); s.controllers.Add(Card(s, "C50")); s.controllers.Add(Card(s, "C46")); s.controllers.Add(Card(s, "C01"));
++            s.gold = 100; var offer = ShelfOffer(s, "C50", "none");
++            var g = new GameSession(cfg, new MemorySaveStore(), s); var r = Buy(g, offer.offerId); var t = g.State;
++            Expect("K16", "purchase accepted", "accepted", r.accepted ? "accepted" : r.error, r.accepted);
++            if (r.accepted)
++            {
++                var c50 = t.controllers.Where(c => c.definitionId == "C50").ToList();
++                Expect("K16", "C50 cards", "2 diamonds: " + d1.instanceId + "[roll1] at 0, " + b1.instanceId + " at 1", string.Join(", ", c50.Select(c => c.instanceId + (c.star == 2 ? "*" : "") + "[" + string.Join("+", W0.Enchants(c)) + "] at " + t.controllers.IndexOf(c))),
++                    c50.Count == 2 && c50.All(c => c.star == 2) && c50[0].instanceId == d1.instanceId && c50[0].enchantmentId == "roll1" && c50[1].instanceId == b1.instanceId && t.controllers.IndexOf(c50[0]) == 0 && t.controllers.IndexOf(c50[1]) == 1);
++            }
++        }
++        // K17: C82 is unique (unique.add); held, it is never offered (shelf candidates, L2 pool) and buying it is refused.
++        {
++            var s = FirstShop(); s.controllers.Clear(); s.controllers.Add(Card(s, "C82")); s.controllers.Add(Card(s, "C46")); s.gold = 100;
++            var offer = ShelfOffer(s, "C82", "none");
++            var g = new GameSession(cfg, new MemorySaveStore(), s);
++            Expect("K17", "C82 is on the unique list", "true", W0.IsUnique("C82").ToString().ToLowerInvariant(), W0.IsUnique("C82"));
++            var shelf = g.W0ShelfWeightsIn(g.State); var l2 = g.W0LootPoolIn(g.State, "L2");
++            Expect("K17", "shelf candidates / L2 pool contain C82 while held", "no / no", (shelf.ContainsKey("C82") ? "yes" : "no") + " / " + (l2.Contains("C82") ? "yes" : "no"), !shelf.ContainsKey("C82") && !l2.Contains("C82"));
++            var r = Buy(g, offer.offerId);
++            Expect("K17", "buying C82 again", "refused: " + GameSession.UniqueControllerOwned, r.accepted ? "accepted" : "refused: " + r.error, !r.accepted && r.error != null && r.error.Contains(GameSession.UniqueControllerOwned));
++            var s2 = FirstShop(); s2.controllers.Clear(); s2.controllers.Add(Card(s2, "C46")); var g2 = new GameSession(cfg, new MemorySaveStore(), s2);
++            Expect("K17", "control: not held, C82 is a shelf candidate", "yes", g2.W0ShelfWeightsIn(g2.State).ContainsKey("C82") ? "yes" : "no", g2.W0ShelfWeightsIn(g2.State).ContainsKey("C82"));
++        }
++        // K18: an L7 group offers every held one-star card; taking the unique C31 makes it a diamond, nothing else changes.
++        {
++            var s = FirstShop(); s.controllers.Clear();
++            var u = Card(s, "C31", "mult2"); s.controllers.Add(Card(s, "C46", "base10")); s.controllers.Add(u); s.controllers.Add(Card(s, "C50")); s.gold = 50;
++            var g = new GameSession(cfg, new MemorySaveStore(), s); g.W0AddLootForTest("L7");
++            var offers = g.State.shop.offers.Where(o => o.groupId == "LOOT").ToList();
++            Expect("K18", "L7 offers (one per one-star card + cash)", "diamond x3 + gold", string.Join(" ", offers.Select(o => o.category)), offers.Count(o => o.category == "diamond") == 3 && offers.Count(o => o.category == "gold") == 1);
++            var before = g.State.controllers.Select(c => c.Clone()).ToList();
++            var pick = offers.FirstOrDefault(o => o.category == "diamond" && o.contentId == u.instanceId);
++            var r = pick == null ? new CommandResult { error = "no offer" } : Buy(g, pick.offerId); var t = g.State;
++            Expect("K18", "claim accepted", "accepted", r.accepted ? "accepted" : r.error, r.accepted);
++            if (r.accepted)
++            {
++                var c31 = t.controllers.First(c => c.instanceId == u.instanceId);
++                bool rest = t.controllers.Count == before.Count && t.controllers.Select((c, i) => c.instanceId == before[i].instanceId && c.enchantmentId == before[i].enchantmentId && (c.instanceId == u.instanceId || c.star == 1)).All(x => x);
++                Expect("K18", "C31 star / place / enchantment; the rest unchanged", "2 / 1 / mult2 / yes", c31.star + " / " + t.controllers.IndexOf(c31) + " / " + c31.enchantmentId + " / " + (rest ? "yes" : "no"), c31.star == 2 && t.controllers.IndexOf(c31) == 1 && c31.enchantmentId == "mult2" && rest);
++                Expect("K18", "gold unchanged (a free claim)", 50L, t.gold, t.gold == 50);
++            }
++        }
++        // Extra (not in the brief's 18): the shelf weight of a card held once as one-star is offerWeight x ownedWeight100 / 100
++        // (in hundredths); a card held only as a diamond is not boosted; a unique card is never boosted.
++        {
++            var s = FirstShop(); s.controllers.Clear(); s.controllers.Add(Card(s, "C46")); s.controllers.Add(Card(s, "C50", "none", 2)); s.controllers.Add(Card(s, "C02"));
++            var g = new GameSession(cfg, new MemorySaveStore(), s); var w = g.W0ShelfWeightsIn(g.State);
++            int f = W0.OwnedWeight100 == 100 ? 1 : 100;
++            Func<string, int> baseW = id => cfg.Controller(id).offerWeight * f;
++            Expect("X01", "shelf weights C46 (held) / C50 (diamond only) / C13 (not held)", (W0.OwnedWeight100 == 100 ? baseW("C46") : cfg.Controller("C46").offerWeight * W0.OwnedWeight100) + " / " + baseW("C50") + " / " + baseW("C13"),
++                w["C46"] + " / " + w["C50"] + " / " + w["C13"], w["C46"] == (W0.OwnedWeight100 == 100 ? baseW("C46") : cfg.Controller("C46").offerWeight * W0.OwnedWeight100) && w["C50"] == baseW("C50") && w["C13"] == baseW("C13") && !w.ContainsKey("C02"));
++        }
++    }
++}
+--- orig/W0Diamond.cs
++++ src/W0Diamond.cs
+@@ -0,0 +1,110 @@
++// W0 `diamond` command (brief 5.2): for every dumped won-run state (run --dump-states) and every card held, the bot's power
++// of the state as it is (base), with that card made a diamond (up), and - non-unique cards - with that card replaced by three
++// one-star copies (three; the two extra copies right of it, ignoring the slot limits, same state, enchantments only on the
++// first). Power = Runner.W0Power: the bot's PowerOfState machinery, `--hands` simulated hands, mean stage total, for the last
++// stage without its boss modifier; every comparison of one state uses the same seed. One JSON line per (state, card).
++// --pairs "C158,C68;C158,C64": per state and pair, the listed cards in every one-star / diamond combination replace the cards
++// the build misses least (existing copies of the listed cards are taken out first); single-hand score statistics per row.
++using System;
++using System.Collections.Concurrent;
++using System.Collections.Generic;
++using System.Globalization;
++using System.IO;
++using System.Linq;
++using System.Text.Json;
++using System.Threading.Tasks;
++using DiceCraft.Core;
++
++public static class W0Diamond
++{
++    static string Arg(string[] a, string name, string def) { int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : def; }
++
++    public static int Run(string[] args, GameConfig cfg, Params P, ParallelOptions par)
++    {
++        if (!W0.On) { Console.WriteLine("diamond needs W0=1 (the states and the diamond rules are W0's)"); return 2; }
++        string dir = Arg(args, "--states", null), outPath = Arg(args, "--out", null); int hands = int.Parse(Arg(args, "--hands", "300"), CultureInfo.InvariantCulture);
++        int limit = int.Parse(Arg(args, "--limit", "0"), CultureInfo.InvariantCulture); string pairsArg = Arg(args, "--pairs", null);
++        if (dir == null || outPath == null) { Console.WriteLine("usage: diamond --states <dir> --out <x.jsonl> [--hands 300] [--limit N] [--pairs \"C158,C68;C158,C64\"]"); return 2; }
++        if (hands > 4096) { Console.WriteLine("--hands at most 4096"); return 2; }
++        var files = Directory.GetFiles(dir, "state_*.json").OrderBy(f => f, StringComparer.Ordinal).ToArray();
++        if (limit > 0) files = files.Take(limit).ToArray();
++        if (files.Length == 0) { Console.WriteLine("no state_*.json in " + dir); return 1; }
++        using var overlay = JsonDocument.Parse(File.ReadAllText(W0.OverlayPath)); var cls = new Dictionary<string, string>(StringComparer.Ordinal);
++        foreach (var c in overlay.RootElement.GetProperty("cards").EnumerateObject()) cls[c.Name] = c.Value.GetProperty("cls").GetString();
++        var pairs = (pairsArg ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToArray();
++        foreach (var pr in pairs) foreach (var id in pr) cfg.Controller(id);
++        Console.WriteLine($"diamond: {files.Length} states from {dir}, {hands} hands, K={W0.K}, perDie={W0.PerDie}, pairs={pairs.Length}");
++        var rows = new ConcurrentDictionary<int, List<string>>(); int done = 0, errors = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
++        var ctx = new StageCtx { boss = true, disabled = Array.Empty<string>() };
++        Parallel.For(0, files.Length, par, fi =>
++        {
++            var lines = new List<string>();
++            try
++            {
++                var dump = JsonSerializer.Deserialize<W0StateDump>(File.ReadAllText(files[fi]), Runner.DumpJson);
++                var st = dump.state; new GameSession(cfg, new MemorySaveStore(), st);   // the state is valid under the session's own checks
++                var runner = new Runner(cfg, P, new BotOptions()); ulong seed = 0xD1A40000UL + dump.seed;
++                Func<RunState, Runner.Pw> power = s => runner.W0Power(s, hands, seed, ctx);
++                var basePw = power(st);
++                for (int i = 0; i < st.controllers.Count; i++)
++                {
++                    var card = st.controllers[i]; if (!card.alive) continue; string id = card.definitionId; bool unique = W0.IsUnique(id);
++                    double? up = null, three = null;
++                    if (card.star == 1) { var u = st.Clone(); u.controllers[i].star = 2; up = power(u).mean; }
++                    if (!unique)
++                    {
++                        var t = st.Clone(); var one = t.controllers[i]; one.star = 1;
++                        for (int k = 1; k <= 2; k++)
++                        {
++                            var copy = one.Clone(); copy.instanceId = "W0X" + k + "_" + one.instanceId; copy.enchantmentId = "none"; copy.extraEnchantIds = Array.Empty<string>();
++                            t.controllers.Insert(i + k, copy);
++                        }
++                        three = power(t).mean;
++                    }
++                    lines.Add(JsonSerializer.Serialize(new
++                    {
++                        seed = dump.seed, difficulty = dump.difficulty, position = i, id, name = cfg.Controller(id).displayName, cls = cls.GetValueOrDefault(id, "?"), unique,
++                        alreadyDiamond = card.star == 2, enchants = W0.Enchants(card).ToArray(), @base = basePw.mean, up, three,
++                        upOverBase = up.HasValue ? up.Value / basePw.mean : (double?)null, diamondVsThree = up.HasValue && three.HasValue ? up.Value / three.Value : (double?)null,
++                        hands, diamondK = W0.K, diamondPerDie = W0.PerDie
++                    }));
++                }
++                foreach (var pr in pairs) lines.AddRange(Pairs(cfg, runner, st, pr, hands, seed, ctx, dump));
++            }
++            catch (Exception e) { System.Threading.Interlocked.Increment(ref errors); lines.Add(JsonSerializer.Serialize(new { file = Path.GetFileName(files[fi]), error = e.Message })); Console.WriteLine(files[fi] + ": " + e.Message); }
++            rows[fi] = lines;
++            int d = System.Threading.Interlocked.Increment(ref done); if (d % 10 == 0) Console.WriteLine($"  {d}/{files.Length} states, {sw.Elapsed.TotalSeconds:F0}s");
++        });
++        File.WriteAllLines(outPath, Enumerable.Range(0, files.Length).SelectMany(i => rows[i]));
++        Console.WriteLine($"diamond: wrote {rows.Values.Sum(l => l.Count)} lines to {outPath}; errors={errors}; {sw.Elapsed.TotalSeconds:F0}s");
++        return errors == 0 ? 0 : 1;
++    }
++
++    /// <summary>--pairs: the listed cards (every one-star / diamond combination) replace the weakest cards of the build.</summary>
++    static IEnumerable<string> Pairs(GameConfig cfg, Runner runner, RunState st, string[] ids, int hands, ulong seed, StageCtx ctx, W0StateDump dump)
++    {
++        var baseState = st.Clone(); baseState.controllers.RemoveAll(c => ids.Contains(c.definitionId));
++        int remove = Math.Max(0, ids.Length - (st.controllers.Count - baseState.controllers.Count));
++        if (remove > 0)
++        {
++            double full = runner.W0Power(baseState, hands, seed, ctx).mean;
++            var loss = baseState.controllers.Select(c => { var w = baseState.Clone(); w.controllers.RemoveAll(x => x.instanceId == c.instanceId); return (c.instanceId, full - runner.W0Power(w, hands, seed, ctx).mean); }).OrderBy(x => x.Item2).Take(remove).Select(x => x.instanceId).ToHashSet();
++            baseState.controllers.RemoveAll(c => loss.Contains(c.instanceId));
++        }
++        var buf = new List<double>();
++        for (int mask = 0; mask < 1 << ids.Length; mask++)
++        {
++            var t = baseState.Clone();
++            for (int k = 0; k < ids.Length; k++)
++                t.controllers.Add(new ControllerInstance { instanceId = "W0P" + k, acquiredSerial = 90000 + k, definitionId = ids[k], enchantmentId = "none", star = (mask >> k & 1) != 0 ? 2 : 1,
++                    state = new ControllerDynamicState { activeColor = ids[k] == "C45" ? "blue" : null } });
++            var pw = runner.W0Power(t, hands, seed, ctx, buf); var a = buf.ToArray(); int n = a.Length;
++            yield return JsonSerializer.Serialize(new
++            {
++                seed = dump.seed, pair = string.Join(",", ids), stars = string.Join(",", ids.Select((x, k) => (mask >> k & 1) != 0 ? 2 : 1)),
++                replaced = st.controllers.Where(c => !t.controllers.Any(x => x.instanceId == c.instanceId)).Select(c => c.definitionId).ToArray(),
++                handMean = a.Average(), handMedian = a[n / 2], handP90 = a[Math.Min(n - 1, (int)(n * 0.9))], handMax = a[n - 1], stageMean = pw.mean, hands = n, diamondK = W0.K
++            });
++        }
++    }
++}
+--- orig/Core\Rules\ControllerRules.cs
++++ src/Core\Rules\ControllerRules.cs
+@@ -37,2 +37,3 @@
+                 var owner = disabled.Contains(emitter.instanceId) ? null : emitter; var seen = new HashSet<string>(StringComparer.Ordinal);
++                bool chainDiamond = true;   // W0: every mimic on the way is a diamond (a one-star mimic copies only the one-star ability)
+                 while (owner != null && owner.definitionId == "C41")
+@@ -40,5 +41,17 @@
+                     if (!seen.Add(owner.instanceId) || seen.Count > 32) throw new ArgumentException("Cyclic or excessive mimic chain.");
++                    if (owner.star != 2) chainDiamond = false;
+                     owner = map.TryGetValue(owner.instanceId, out string target) && !string.IsNullOrEmpty(target) && lookup.TryGetValue(target, out var candidate) && candidate.alive && !disabled.Contains(candidate.instanceId) ? candidate : null;
+                 }
+-                sources.Add(new AbilitySource { emitterId = emitter.instanceId, emitterDefinitionId = emitter.definitionId, abilityId = owner?.definitionId, stateOwnerId = owner?.instanceId, state = owner?.state?.Clone(), enchantmentId = emitter.enchantmentId, orderIndex = i });
++                // W0 (brief 4.2): a diamond emits K one-star sources (same emitter, same state), a unique / C45 / C93 diamond one
++                // star-2 source. Only the first source carries the emitter's enchantments.
++                int effStar = owner == null || !W0.On ? 1 : emitter.definitionId == "C41" ? (chainDiamond && owner.star == 2 ? 2 : 1) : owner.star == 2 ? 2 : 1;
++                if (effStar == 2 && !W0.SingleDiamond(owner.definitionId))
++                {
++                    for (int k = 0; k < W0.K; k++)
++                        sources.Add(new AbilitySource { emitterId = emitter.instanceId, emitterDefinitionId = emitter.definitionId, abilityId = owner.definitionId, stateOwnerId = owner.instanceId, state = owner.state?.Clone(),
++                            enchantmentId = k == 0 ? emitter.enchantmentId : "none", extraEnchantIds = k == 0 ? emitter.extraEnchantIds : null, orderIndex = i, copy = k });
++                    continue;
++                }
++                sources.Add(new AbilitySource { emitterId = emitter.instanceId, emitterDefinitionId = emitter.definitionId, abilityId = owner?.definitionId, stateOwnerId = owner?.instanceId, state = owner?.state?.Clone(), enchantmentId = emitter.enchantmentId, orderIndex = i,
++                    star = effStar, extraEnchantIds = emitter.extraEnchantIds });
+             }
+@@ -127,4 +140,4 @@
+         /// card's base buy price x growthEvent (its enchantment premium not counted). Selling an altar adds nothing.</summary>
+-        public static long AltarGrowthStep(GameConfig cfg, string soldDefinitionId)
+-            => soldDefinitionId == "C100" ? 0 : checked((long)cfg.Controller(soldDefinitionId).buyPrice * cfg.Controller("C100").parameters.growthEvent);
++        public static long AltarGrowthStep(GameConfig cfg, string soldDefinitionId, int soldStar = 1)
++            => soldDefinitionId == "C100" ? 0 : checked((long)cfg.Controller(soldDefinitionId).buyPrice * (soldStar == 2 ? 3 : 1) * cfg.Controller("C100").parameters.growthEvent);   // W0: a diamond's base price x3
+         /// <summary>v1.1.3 (RULES_DELTA 7): the pips of the permanent dice's printed faces, most frequent first and the higher
+@@ -149,3 +162,3 @@
+             ResolveSources(all, bindings, rules.disabledIds); // validates the row as before
+-            int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.enchantmentId == "roll1" && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.rollBonus;
++            int enchants = rules.silence ? 0 : all.Count(c => c.alive && W0.HasEnch(c, "roll1") && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.rollBonus;
+             return checked(Math.Max(1, checked(cfg.totalRollsPerHand + enchants + rules.rollsDelta)) + stageBonus);
+@@ -157,3 +170,3 @@
+             int delta = checked(SourceCount(sources, "C101") * cfg.Controller("C101").parameters.submissionsDelta);
+-            int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.enchantmentId == "submit1" && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.submissionBonus;
++            int enchants = rules.silence ? 0 : all.Count(c => c.alive && W0.HasEnch(c, "submit1") && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.submissionBonus;
+             return Math.Max(1, checked(cfg.submissionsPerStage + enchants + delta + rules.submissionsDelta));
+@@ -213,3 +226,3 @@
+         public static string FreeCultivationInstanceId(IEnumerable<ControllerInstance> instances, GameConfig cfg)
+-            => instances.FirstOrDefault(c => c != null && c.alive && c.enchantmentId != SlotlessEnchantmentId && cfg.Controller(c.definitionId).isCultivation)?.instanceId;
++            => instances.FirstOrDefault(c => c != null && c.alive && !W0.HasEnch(c, SlotlessEnchantmentId) && cfg.Controller(c.definitionId).isCultivation)?.instanceId;
+         /// <summary>Ordinary slots in use = live cards - slotless cards - 1 when a cultivation card rides for free.</summary>
+@@ -218,3 +231,3 @@
+             var all = instances.ToArray();
+-            return all.Count(c => c.alive && c.enchantmentId != SlotlessEnchantmentId) - (FreeCultivationInstanceId(all, cfg) != null ? 1 : 0);
++            return all.Count(c => c.alive && !W0.HasEnch(c, SlotlessEnchantmentId)) - (FreeCultivationInstanceId(all, cfg) != null ? 1 : 0);
+         }
+@@ -229,2 +242,5 @@
+             long listPrice = checked((long)definition.buyPrice + EnchantPrice(string.IsNullOrEmpty(instance.enchantmentId) ? "none" : instance.enchantmentId, cfg));
++            // W0 (brief 4.3): a diamond's base price is three times the one-star one; every extra enchantment adds its premium.
++            if (instance.star == 2) listPrice = checked(listPrice + 2L * definition.buyPrice);
++            if (instance.extraEnchantIds != null) foreach (var e in instance.extraEnchantIds) listPrice = checked(listPrice + EnchantPrice(e, cfg));
+             long resale = Math.Max(cfg.baseControllerSellPrice, fullPrice ? listPrice : listPrice / cfg.controllerSellDivisor); // v1.0 C140: full list price
+@@ -252,2 +268,7 @@
+                 if (!cfg.enchantments.Any(e => e.id == c.enchantmentId) || (!debug && !IsEnchantmentLegal(c.definitionId, c.enchantmentId, cfg))) throw new ArgumentException("Illegal controller enchantment.");
++                // W0: star 1 or 2 (2 only with W0); extra enchantments only behind a first one, legal, distinct, never "none".
++                if ((c.star != 1 && c.star != 2) || (c.star == 2 && !W0.On)) throw new ArgumentException("Invalid controller star.");
++                var extra = c.extraEnchantIds ?? Array.Empty<string>();
++                if (extra.Length > 0 && (!W0.On || c.enchantmentId == "none" || extra.Any(e => e == "none" || !cfg.enchantments.Any(x => x.id == e) || (!debug && !IsEnchantmentLegal(c.definitionId, e, cfg)))
++                    || extra.Concat(new[] { c.enchantmentId }).Distinct(StringComparer.Ordinal).Count() != extra.Length + 1)) throw new ArgumentException("Invalid extra enchantments.");
+                 if (c.state == null || c.state.fundAccrual < 0 || c.state.fundAccrual % 3 != 0 || c.state.turnoverUnits2 < 3 || c.state.growth < 0 || c.state.saleBonus < 0 || (c.definitionId == "C141" && c.state.growth >= cfg.Controller("C141").parameters.expireGrowth)) throw new ArgumentException("Invalid controller state.");
+--- orig/Core\Rules\Models.cs
++++ src/Core\Rules\Models.cs
+@@ -15,5 +15,9 @@
+         public ControllerDynamicState state = new ControllerDynamicState();
++        // W0 (V1.1.6 trial, scratch only): star 1 or 2 (2 = diamond) and the enchantments beyond the first one (distinct ids,
++        // never "none"). Both stay at their defaults while W0 is off.
++        public int star = 1;
++        public string[] extraEnchantIds = Array.Empty<string>();
+         // Nonserialized compatibility alias for generic content presentation.
+         public string contentId { get => definitionId; set => definitionId = value; }
+-        public ControllerInstance Clone() { var copy = (ControllerInstance)MemberwiseClone(); copy.state = state?.Clone(); return copy; }
++        public ControllerInstance Clone() { var copy = (ControllerInstance)MemberwiseClone(); copy.state = state?.Clone(); copy.extraEnchantIds = (string[])(extraEnchantIds ?? Array.Empty<string>()).Clone(); return copy; }
+     }
+@@ -58,2 +62,6 @@
+         public int orderIndex;
++        // W0: star 2 = this source reads the diamond parameters (a unique diamond, or C45 / C93 diamond); a non-unique diamond
++        // emits K sources of star 1 numbered copy 0..K-1. Only copy 0 carries the emitter's enchantments (extraEnchantIds too).
++        public int star = 1, copy;
++        public string[] extraEnchantIds;
+     }
+--- orig/Core\Rules\ScoreCalculator.cs
++++ src/Core\Rules\ScoreCalculator.cs
+@@ -21,4 +21,6 @@
+             var lo = snapshot.Clone(); var hi = snapshot.Clone();
+-            lo.resolvedRandomChoices = choices.Select(c => c.Clone()).Concat(unknown.Select(id => new RandomMultiplierChoice { ownerInstanceId = id, units2 = cfg.Controller("C53").parameters.factorUnits2.Min() })).ToArray();
+-            hi.resolvedRandomChoices = choices.Select(c => c.Clone()).Concat(unknown.Select(id => new RandomMultiplierChoice { ownerInstanceId = id, units2 = cfg.Controller("C53").parameters.factorUnits2.Max() })).ToArray();
++            // W0: a diamond C53 owner draws from the diamond table.
++            Func<string, int[]> table = id => W0.On && all.Any(c => c.instanceId == id && c.star == 2) ? W0.DiamondPrm("C53").factorUnits2 : cfg.Controller("C53").parameters.factorUnits2;
++            lo.resolvedRandomChoices = choices.Select(c => c.Clone()).Concat(unknown.Select(id => new RandomMultiplierChoice { ownerInstanceId = id, units2 = table(id).Min() })).ToArray();
++            hi.resolvedRandomChoices = choices.Select(c => c.Clone()).Concat(unknown.Select(id => new RandomMultiplierChoice { ownerInstanceId = id, units2 = table(id).Max() })).ToArray();
+             return new ScorePreview { minimum = Evaluate(lo, cfg), maximum = Evaluate(hi, cfg), isRandom = unknown.Length > 0, randomOwnerIds = unknown };
+@@ -103,3 +105,3 @@
+             {
+-                string id = source.abilityId; if (id == null) continue; var p = cfg.Controller(id).parameters; bool hit;
++                string id = source.abilityId; if (id == null) continue; var p = W0.Prm(cfg, source); bool hit;
+                 switch (id)
+@@ -219,3 +221,3 @@
+             {
+-                var p = cfg.Controller(t.abilityId).parameters; int[] targets; int times = p.retriggers;
++                var p = W0.Prm(cfg, t); int[] targets; int times = p.retriggers;
+                 switch (t.abilityId)
+@@ -260,3 +262,3 @@
+             {
+-                var p = cfg.Controller(t.abilityId).parameters; BigInteger amount;
++                var p = W0.Prm(cfg, t); BigInteger amount;
+                 switch (t.abilityId)
+@@ -292,3 +294,3 @@
+             int steadyAdd = checked(hits("C50") * cfg.Controller("C50").parameters.baseAdd) / halve;
+-            int baseCount = silence ? 0 : triggered.Count(t => t.enchantmentId == ControllerRules.BaseEnchantmentId);
++            int baseCount = silence ? 0 : triggered.Count(t => W0.SourceHasEnch(t, ControllerRules.BaseEnchantmentId));   // W0: each enchantment of a card once (copy 0 carries them)
+             int enchantAdd = checked(baseCount * (cfg.enchantRules.baseAdd / halve));
+@@ -310,3 +312,3 @@
+             {
+-                var p = cfg.Controller(t.abilityId).parameters; BigInteger amount;
++                var p = W0.Prm(cfg, t); BigInteger amount;
+                 switch (t.abilityId)
+@@ -331,3 +333,3 @@
+             int enchantAddCount = 0;
+-            if (!silence) foreach (var t in triggered.Where(x => x.enchantmentId == ControllerRules.ScoreEnchantmentId)) { addBonus("enchantment", ControllerRules.ScoreEnchantmentId, t, -1, cfg.enchantRules.scoreAdd100); enchantAddCount++; }
++            if (!silence) foreach (var t in triggered.Where(x => W0.SourceHasEnch(x, ControllerRules.ScoreEnchantmentId))) { addBonus("enchantment", ControllerRules.ScoreEnchantmentId, t, -1, cfg.enchantRules.scoreAdd100); enchantAddCount++; }
+             // Controller-side product M: every factor is exact, in card order.
+@@ -335,3 +337,3 @@
+             {
+-                BigInteger num = 1, den = 1; bool multiply = true; var q = cfg.Controller(t.abilityId).parameters;
++                BigInteger num = 1, den = 1; bool multiply = true; var q = W0.Prm(cfg, t);
+                 switch (t.abilityId)
+@@ -339,3 +341,3 @@
+                     // v1.1.1 C49: with a 5 it only adds; without one every triggered source halves the score.
+-                    case "C49": if (Count(counts, 5) > 0) multiply = false; else { num = q.noFiveMultiplier100; den = 100; } break;
++                    case "C49": if (Count(counts, 5) > 0 || t.copy > 0) multiply = false; else { num = q.noFiveMultiplier100; den = 100; } break;   // W0: a diamond halves once
+                     case "C53": if (!choices.TryGetValue(t.stateOwnerId, out int units)) throw new ArgumentException("C53 outcome must be frozen before Evaluate; use Preview for ranges."); num = units; den = 2; break;
+@@ -356,3 +358,3 @@
+                     default:
+-                        if (ControllerRules.IsGrowthMultiplier(t.abilityId)) { num = growthOf(t); den = 100; }
++                        if (ControllerRules.IsGrowthMultiplier(t.abilityId)) { num = growthOf(t); den = 100; if (W0.DiamondGrowthMul(t)) { num = 3 * num - 100; den = 200; } }
+                         else if (q.scoreMultiplier100 > 0) { num = q.scoreMultiplier100; den = 100; }
+@@ -587,3 +589,3 @@
+             var choices = s.resolvedRandomChoices ?? Array.Empty<RandomMultiplierChoice>();
+-            if (choices.Any(c => c == null || string.IsNullOrEmpty(c.ownerInstanceId) || !cfg.Controller("C53").parameters.factorUnits2.Contains(c.units2)) || choices.Select(c => c.ownerInstanceId).Distinct(StringComparer.Ordinal).Count() != choices.Length) throw new ArgumentException("Invalid random score choices.");
++            if (choices.Any(c => c == null || string.IsNullOrEmpty(c.ownerInstanceId) || !(cfg.Controller("C53").parameters.factorUnits2.Contains(c.units2) || (W0.On && W0.DiamondPrm("C53").factorUnits2.Contains(c.units2)))) || choices.Select(c => c.ownerInstanceId).Distinct(StringComparer.Ordinal).Count() != choices.Length) throw new ArgumentException("Invalid random score choices.");
+             if (s.rollsUsed < 0 || s.submissionsRemainingBefore < 0 || s.permanentDiceCount < 0) throw new ArgumentException("Invalid frozen hand context.");
+--- orig/Core\Rules\ScoreExplanation.cs
++++ src/Core\Rules\ScoreExplanation.cs
+@@ -34,3 +34,3 @@
+             {
+-                if (source.abilityId == null) continue; var p = cfg.Controller(source.abilityId).parameters; int add = 0;
++                if (source.abilityId == null) continue; var p = W0.Prm(cfg, source); int add = 0;
+                 switch (source.abilityId)
+@@ -54,4 +54,5 @@
+             }
+-            foreach (var source in sources.Where(s => s.abilityId == "C45" && s.state.activeColor == color)) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(cfg.Controller("C45").parameters.matchingDieContributionMultiplier, 1));
+-            if (DieFacts.MonoPip(die)) foreach (var source in sources.Where(s => s.abilityId == "C93")) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(cfg.Controller("C93").parameters.dieContributionMultiplier, 1));
++            // W0: a C45 / C93 diamond is one star-2 source whose factor is diamond.perDie.
++            foreach (var source in sources.Where(s => s.abilityId == "C45" && s.state.activeColor == color)) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(W0.Prm(cfg, source).matchingDieContributionMultiplier, 1));
++            if (DieFacts.MonoPip(die)) foreach (var source in sources.Where(s => s.abilityId == "C93")) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(W0.Prm(cfg, source).dieContributionMultiplier, 1));
+             if (die.isGlass) Step(steps, "glass", null, "×", ref value, new ExactFraction(cfg.glassContributionMultiplier, 1));
+@@ -91,3 +92,3 @@
+             Add(steps, "C27", breakdown.pairBaseAdd, ref value); Add(steps, "C44", ExactScoreMath.Parse(breakdown.walletBaseAdd), ref value); Add(steps, "C48", breakdown.emptySlotBaseAdd, ref value); Add(steps, "C50", breakdown.steadyBaseAdd, ref value);
+-            foreach (var add in breakdown.controllerBaseAdds ?? Array.Empty<ControllerBaseAdd>()) Step(steps, "controller_base", sources.Single(s => s.emitterId == add.emitterId), "+", ref value, new ExactFraction(ExactScoreMath.Parse(add.amount), 1));
++            foreach (var add in breakdown.controllerBaseAdds ?? Array.Empty<ControllerBaseAdd>()) Step(steps, "controller_base", sources.First(s => s.emitterId == add.emitterId), "+", ref value, new ExactFraction(ExactScoreMath.Parse(add.amount), 1));
+             // v1.1.5 (RULES_DELTA 5, O-06): C160's add is one line for all its sources (retrigger events x 25 x sources).
+@@ -96,3 +97,3 @@
+             int enchantBase = baseHalf ? cfg.enchantRules.baseAdd / 2 : cfg.enchantRules.baseAdd;
+-            if (!silence && enchantBase > 0) foreach (var source in sources.Where(s => s.enchantmentId == "base10" && breakdown.triggeredSourceIds.Contains(s.emitterId))) Step(steps, "enchantment_base", source, "+", ref value, new ExactFraction(enchantBase, 1));
++            if (!silence && enchantBase > 0) foreach (var source in sources.Where(s => W0.SourceHasEnch(s, "base10") && breakdown.triggeredSourceIds.Contains(s.emitterId))) Step(steps, "enchantment_base", source, "+", ref value, new ExactFraction(enchantBase, 1));
+             if (baseHalf) for (int i = firstBase; i < steps.Count; i++) steps[i].note = snapshot.modifierId;
+@@ -117,3 +118,3 @@
+                 var operand = new ExactFraction(ExactScoreMath.Parse(factor.numerator), ExactScoreMath.Parse(factor.denominator));
+-                Step(steps, "controller", sources.Single(s => s.emitterId == factor.emitterId), "×", ref value, operand);
++                Step(steps, "controller", sources.First(s => s.emitterId == factor.emitterId), "×", ref value, operand);
+                 // v1.1.2 (RULES_DELTA 4.5): a card factor above 1 under MultiplierHalf is the halved one; mark it.
+@@ -141,3 +142,3 @@
+                 var cards = entries.Where(e => e.kind == "controller").ToArray(); var enchants = entries.Where(e => e.kind == "enchantment").ToArray();
+-                var order = sources.Select((s, i) => new { s.emitterId, i }).ToDictionary(x => x.emitterId, x => x.i, StringComparer.Ordinal);
++                var order = sources.Select((s, i) => new { s.emitterId, i }).GroupBy(x => x.emitterId, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().i, StringComparer.Ordinal);   // W0: K sources share an emitter
+                 var triggered = new HashSet<string>(breakdown.triggeredSourceIds ?? Array.Empty<string>(), StringComparer.Ordinal);
+@@ -146,4 +147,4 @@
+                     && cards.All(e => e.emitterId != null && triggered.Contains(e.emitterId) && order.ContainsKey(e.emitterId) && sources[order[e.emitterId]].abilityId == e.abilityId)
+-                    && cards.Select(e => order[e.emitterId]).SequenceEqual(cards.Select(e => order[e.emitterId]).OrderBy(i => i)) && cards.Select(e => e.emitterId).Distinct(StringComparer.Ordinal).Count() == cards.Length
+-                    && enchants.Select(e => e.emitterId).SequenceEqual(silence ? Enumerable.Empty<string>() : sources.Where(s => s.enchantmentId == ControllerRules.ScoreEnchantmentId && triggered.Contains(s.emitterId)).Select(s => s.emitterId))
++                    && cards.Select(e => order[e.emitterId]).SequenceEqual(cards.Select(e => order[e.emitterId]).OrderBy(i => i)) && (W0.On || cards.Select(e => e.emitterId).Distinct(StringComparer.Ordinal).Count() == cards.Length)
++                    && enchants.Select(e => e.emitterId).SequenceEqual(silence ? Enumerable.Empty<string>() : sources.Where(s => W0.SourceHasEnch(s, ControllerRules.ScoreEnchantmentId) && triggered.Contains(s.emitterId)).Select(s => s.emitterId))
+                     && enchants.All(e => e.amount100 == cfg.enchantRules.scoreAdd100 && e.abilityId == ControllerRules.ScoreEnchantmentId) && enchants.Length == breakdown.enchantAdditiveCount;
+--- orig/Core\Rules\W0.cs
++++ src/Core\Rules\W0.cs
+@@ -0,0 +1,135 @@
++// W0 (docs/specs/v116/briefs/W0A_TRIAL_SIM.md): V1.1.6 candidate rules for the scratch simulator. Switched on by the
++// environment variable W0=1; without it nothing here changes any behaviour (every hook checks W0.On or a field that only
++// W0 can set: ControllerInstance.star == 2, a non-empty extraEnchantIds, the loot kind L7).
++// Parameters: W0_FILE (key=value lines; default artifacts/cache/v116/sim116w0/notes/w0.params.txt) and W0_OVR ("k=v;k=v").
++using System;
++using System.Collections.Generic;
++using System.Globalization;
++using System.IO;
++using System.Linq;
++using System.Reflection;
++
++namespace DiceCraft.Core
++{
++    public static class W0
++    {
++        public static bool On { get; private set; }
++        /// <summary>The effective parameters (defaults, then the file, then W0_OVR), as printed and written to the run JSON.</summary>
++        public static readonly SortedDictionary<string, string> Eff = new SortedDictionary<string, string>(StringComparer.Ordinal);
++        public static string ParamsFile = "", Overrides = "";
++        public static int K = 4, PerDie = 30, OwnedWeight100 = 150, L7Weight = 15, L7FirstCycle = 3, L7Max = 2, L7Count = 1;
++        public static bool MergeAuto = true, MergeFullSlot = true, OwnedWeightLoot = true;
++        public static string L7Mode = "guarantee", OverlayPath = "artifacts/cache/v116/w0/diamond_overlay_k4.json";
++        public static string[] UniqueAdd = Array.Empty<string>();
++        static HashSet<string> unique = new HashSet<string>(StringComparer.Ordinal);
++        static Dictionary<string, ControllerParameters> diamondParams = new Dictionary<string, ControllerParameters>(StringComparer.Ordinal);
++        /// <summary>A shallow copy of the configuration whose controllers carry the diamond parameters (for the fast scorer's
++        /// second Params). Null while W0 is off.</summary>
++        public static GameConfig DiamondCfg;
++        public static readonly string[] GrowthMultipliers = { "C54", "C58", "C100", "C125" };
++        /// <summary>The overlay entries that need code and are deliberately NOT implemented (read from the overlay, for the README).</summary>
++        public static readonly List<string> NotImplemented = new List<string>();
++
++        static readonly string[] Defaults =
++        {
++            "diamond.k=4", "diamond.perDie=30", "diamond.overlay=artifacts/cache/v116/w0/diamond_overlay_k4.json", "unique.add=C74,C82,C86,C149",
++            "merge.auto=1", "merge.fullSlotBuy=1", "shop.ownedWeight100=150", "shop.ownedWeightLoot=1",
++            "loot.l7.mode=guarantee", "loot.l7.weight=15", "loot.l7.firstCycle=3", "loot.l7.max=2", "loot.l7.count=1"
++        };
++
++        /// <summary>Reads the switch and the parameters and applies them to the loaded configuration (unique list, L7, the
++        /// diamond parameter copies). Called once, right after the configuration is loaded and validated.</summary>
++        public static void Init(GameConfig cfg)
++        {
++            On = Environment.GetEnvironmentVariable("W0") == "1";
++            if (!On) return;
++            foreach (string line in Defaults) Put(line, "default");
++            ParamsFile = Environment.GetEnvironmentVariable("W0_FILE");
++            if (string.IsNullOrEmpty(ParamsFile)) ParamsFile = "artifacts/cache/v116/sim116w0/notes/w0.params.txt";
++            if (File.Exists(ParamsFile)) foreach (string raw in File.ReadAllLines(ParamsFile)) { string line = raw.Trim(); if (line.Length == 0 || line.StartsWith("#")) continue; Put(line, ParamsFile); }
++            else if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("W0_FILE"))) throw new FileNotFoundException("W0_FILE not found: " + ParamsFile);
++            Overrides = Environment.GetEnvironmentVariable("W0_OVR") ?? "";
++            foreach (string part in Overrides.Split(';', StringSplitOptions.RemoveEmptyEntries)) Put(part.Trim(), "W0_OVR");
++            K = Int("diamond.k"); PerDie = Int("diamond.perDie"); OverlayPath = Eff["diamond.overlay"];
++            UniqueAdd = Eff["unique.add"].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
++            MergeAuto = Int("merge.auto") != 0; MergeFullSlot = Int("merge.fullSlotBuy") != 0;
++            OwnedWeight100 = Int("shop.ownedWeight100"); OwnedWeightLoot = Int("shop.ownedWeightLoot") != 0;
++            L7Mode = Eff["loot.l7.mode"]; L7Weight = Int("loot.l7.weight"); L7FirstCycle = Int("loot.l7.firstCycle"); L7Max = Int("loot.l7.max"); L7Count = Int("loot.l7.count");
++            if (K < 1 || K > 6) throw new ArgumentException("diamond.k must be 1..6 (the fast scorer holds at most 64 sources).");
++            if (PerDie < 1) throw new ArgumentException("diamond.perDie must be positive.");
++            if (OwnedWeight100 < 1) throw new ArgumentException("shop.ownedWeight100 must be positive.");
++            if (L7Mode != "off" && L7Mode != "weight" && L7Mode != "guarantee" && L7Mode != "exact") throw new ArgumentException("loot.l7.mode: off | weight | guarantee | exact");
++            if (L7Weight < 1 || L7FirstCycle < 1 || L7Max < 0 || L7Count < 0) throw new ArgumentException("loot.l7.* out of range.");
++            foreach (string id in UniqueAdd) cfg.Controller(id);
++            // 4.6: the unique list = the configured one + unique.add.
++            cfg.shop.uniqueControllerIds = cfg.shop.uniqueControllerIds.Concat(UniqueAdd).Distinct(StringComparer.Ordinal).ToArray();
++            unique = new HashSet<string>(cfg.shop.uniqueControllerIds, StringComparer.Ordinal);
++            // 4.5: the loot kind L7 (weight from the parameters; one pick).
++            if (L7Mode != "off" && !cfg.lootKinds.Any(k => k.id == "L7"))
++                cfg.lootKinds = cfg.lootKinds.Concat(new[] { new LootKindDefinition { id = "L7", displayName = "钻石升级", weight = L7Weight, picks = 1, description = "W0 trial", shortText = "W0 trial", details = "W0 trial" } }).ToArray();
++            BuildDiamondParameters(cfg);
++        }
++
++        static void Put(string line, string origin)
++        {
++            int eq = line.IndexOf('='); if (eq <= 0) throw new ArgumentException("W0 parameter without '=' (" + origin + "): " + line);
++            string key = line.Substring(0, eq).Trim(), value = line.Substring(eq + 1).Trim();
++            if (origin != "default" && !Eff.ContainsKey(key)) throw new ArgumentException("Unknown W0 parameter (" + origin + "): " + key);
++            Eff[key] = value;
++        }
++        static int Int(string key) => int.Parse(Eff[key], CultureInfo.InvariantCulture);
++
++        static readonly MethodInfo Memberwise = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic);
++        static T Shallow<T>(T x) => (T)Memberwise.Invoke(x, null);
++
++        /// <summary>4.2: every unique card gets a copy of its parameters with the overlay's `set` applied (cls U entries only);
++        /// C45 / C93 get diamond.perDie as their per-die factor. Half values are rounded half away from zero (C47 106.5 -> 107,
++        /// C151 187.5 -> 188 and 132.5 -> 133). Unknown fields stop the run.</summary>
++        static void BuildDiamondParameters(GameConfig cfg)
++        {
++            diamondParams.Clear(); NotImplemented.Clear();
++            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(OverlayPath));
++            var cards = doc.RootElement.GetProperty("cards");
++            foreach (var def in cfg.controllers) diamondParams[def.id] = Shallow(def.parameters);
++            foreach (var card in cards.EnumerateObject())
++            {
++                string id = card.Name, cls = card.Value.GetProperty("cls").GetString();
++                if (card.Value.TryGetProperty("code", out var code) && cls != "U") NotImplemented.Add(id + " (" + cls + "): " + code.GetString());
++                if (cls != "U") continue;
++                var p = diamondParams[id];
++                foreach (var kv in card.Value.GetProperty("set").EnumerateObject())
++                {
++                    var field = typeof(ControllerParameters).GetField(kv.Name) ?? throw new ArgumentException("Overlay field unknown: " + id + "." + kv.Name);
++                    if (field.FieldType == typeof(int)) field.SetValue(p, (int)Math.Round(kv.Value.GetDouble(), MidpointRounding.AwayFromZero));
++                    else if (field.FieldType == typeof(int[])) field.SetValue(p, kv.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray());
++                    else throw new ArgumentException("Overlay field type not supported: " + id + "." + kv.Name);
++                }
++            }
++            diamondParams["C45"].matchingDieContributionMultiplier = PerDie; diamondParams["C93"].dieContributionMultiplier = PerDie;
++            DiamondCfg = Shallow(cfg);
++            DiamondCfg.controllers = cfg.controllers.Select(d => { var c = Shallow(d); c.parameters = diamondParams[d.id]; return c; }).ToArray();
++        }
++
++        public static bool IsUnique(string id) => unique.Contains(id);
++        /// <summary>A diamond of this card is ONE source that reads the diamond parameters (unique cards, C45, C93); any other
++        /// diamond emits K one-star sources.</summary>
++        public static bool SingleDiamond(string id) => unique.Contains(id) || id == "C45" || id == "C93";
++        /// <summary>The parameters a source reads: the diamond copy for a star-2 source, the configuration otherwise.</summary>
++        public static ControllerParameters Prm(GameConfig cfg, AbilitySource t) => t.star == 2 && On ? diamondParams[t.abilityId] : cfg.Controller(t.abilityId).parameters;
++        public static ControllerParameters DiamondPrm(string id) => diamondParams[id];
++        public static bool HasEnch(ControllerInstance c, string e) => c.enchantmentId == e || (c.extraEnchantIds != null && c.extraEnchantIds.Length > 0 && Array.IndexOf(c.extraEnchantIds, e) >= 0);
++        public static bool SourceHasEnch(AbilitySource s, string e) => s.enchantmentId == e || (s.extraEnchantIds != null && s.extraEnchantIds.Length > 0 && Array.IndexOf(s.extraEnchantIds, e) >= 0);
++        /// <summary>Every enchantment of a card (the first one, then the extra ones), "none" left out.</summary>
++        public static IEnumerable<string> Enchants(ControllerInstance c)
++        {
++            if (!string.IsNullOrEmpty(c.enchantmentId) && c.enchantmentId != "none") yield return c.enchantmentId;
++            if (c.extraEnchantIds != null) foreach (var e in c.extraEnchantIds) yield return e;
++        }
++        /// <summary>4.2 (unique growth multipliers C54 / C58 / C100 / C125): reading = 1 + 1.5 x (one-star reading - 1), as an exact
++        /// fraction num / den of the one-star value g in hundredths: (3g - 100) / 200.</summary>
++        public static bool DiamondGrowthMul(AbilitySource t) => On && t.star == 2 && ControllerRules.IsGrowthMultiplier(t.abilityId);
++
++        public static string Describe() => "W0 on: " + string.Join(" ", Eff.Select(kv => kv.Key + "=" + kv.Value)) + " | file=" + ParamsFile + (File.Exists(ParamsFile) ? "" : " (absent)") + " | W0_OVR=" + Overrides
++            + " | unique=" + unique.Count + " cards";
++    }
++}
+--- orig/Core\Session\GameSession.Shop.cs
++++ src/Core\Session\GameSession.Shop.cs
+@@ -194,5 +194,5 @@
+                 if (pool.Count == 0) pool = choices;
+-                var trace = DrawRaw(s, rng, "shop", "ControllerId", BatchId(s.shop, "controller"), pool.Sum(x => x.offerWeight));
++                var trace = DrawRaw(s, rng, "shop", "ControllerId", BatchId(s.shop, "controller"), pool.Sum(x => W0ShelfWeight(s, x)));
+                 int draw = trace.rawTicket; var picked = pool[0];
+-                foreach (var option in pool) { draw -= option.offerWeight; if (draw < 0) { picked = option; break; } }
++                foreach (var option in pool) { draw -= W0ShelfWeight(s, option); if (draw < 0) { picked = option; break; } }
+                 trace.rawValue = trace.appliedValue = picked.id;
+@@ -269,3 +269,3 @@
+                 case "L1":
+-                    foreach (string id in PickUniform(s, rng, cfg.controllers.Where(c => c.rarity == "rare" && !shelf.Contains(c.id) && !ControllerRules.OwnsUniqueController(s.controllers, c.id, cfg)).Select(c => c.id), choices, "LootController"))
++                    foreach (string id in PickUniform(s, rng, LootPool(s, shelf, "L1").Select(c => c.id), choices, "LootController"))
+                         AddLootController(s, group, id, "none");
+@@ -274,7 +274,8 @@
+                     {
+-                        var pool = cfg.controllers.Where(c => !shelf.Contains(c.id) && !ControllerRules.OwnsUniqueController(s.controllers, c.id, cfg)).OrderBy(c => c.id, StringComparer.Ordinal).ToList();
++                        var pool = LootPool(s, shelf, "L2").OrderBy(c => c.id, StringComparer.Ordinal).ToList();
+                         for (int i = 0; i < choices && pool.Count > 0; i++)
+                         {
+-                            var trace = DrawRaw(s, rng, "shop", "LootController", s.shop.generationId, pool.Sum(c => c.offerWeight)); int draw = trace.rawTicket; var picked = pool[0];
+-                            foreach (var option in pool) { draw -= option.offerWeight; if (draw < 0) { picked = option; break; } }
++                            Func<ControllerDefinition, int> weight = c => W0.OwnedWeightLoot ? W0ShelfWeight(s, c) : c.offerWeight;   // W0: brief 4.6 (L2 uses the shelf weights)
++                            var trace = DrawRaw(s, rng, "shop", "LootController", s.shop.generationId, pool.Sum(weight)); int draw = trace.rawTicket; var picked = pool[0];
++                            foreach (var option in pool) { draw -= weight(option); if (draw < 0) { picked = option; break; } }
+                             trace.rawValue = trace.appliedValue = picked.id; pool.Remove(picked);
+@@ -307,2 +308,7 @@
+                     foreach (string id in PickUniform(s, rng, cfg.consumables.Select(x => x.id), choices, "LootItem")) AddGroupOffer(s, group, "consumable", id, cfg.Consumable(id).baseBuyPrice);
++                    break;
++                // W0 (brief 4.5): one "diamond" offer per held one-star card (unique ones included), in row order; no draw.
++                case "L7":
++                    Check(W0.On, "未知战利品种类。");
++                    foreach (var c in s.controllers.Where(c => c.alive && c.star == 1)) AddGroupOffer(s, group, "diamond", c.instanceId, 0);
+                     break;
+@@ -560,3 +566,4 @@
+                     var equipment = s.controllers.Concat(new[] { offer.controller }).ToArray();
+-                    Check(equipment.Length <= cfg.maxControllerInstances && ControllerRules.OrdinaryUsed(equipment, cfg) <= s.controllerSlots, "普通卡牌栏位或总张数已满，可先出售卡牌。");
++                    // W0 (brief 4.3, merge.fullSlotBuy): a card that completes a merge is taken whatever the slots and the card total.
++                    Check((W0.MergeFullSlot && W0WouldMerge(s, offer.contentId)) || (equipment.Length <= cfg.maxControllerInstances && ControllerRules.OrdinaryUsed(equipment, cfg) <= s.controllerSlots), "普通卡牌栏位或总张数已满，可先出售卡牌。");
+                     Check(ControllerRules.IsEnchantmentLegal(offer.contentId, offer.controller.enchantmentId, cfg), "卡牌附魔不合法。");
+@@ -580,2 +587,4 @@
+                 case "gold": Check(group != null && offer.contentId == "GOLD", "折现报价无效。"); break;
++                // W0 (brief 4.5): the card must still be held and one-star.
++                case "diamond": Check(W0.On && group != null && s.controllers.Any(c => c.alive && c.instanceId == offer.contentId && c.star == 1), "这张卡已不在或已是钻石。"); break;
+                 default: throw new RuleViolation("未知商品类型。");
+@@ -608,3 +617,11 @@
+                     if (Shelf(offer)) s.shop.paidControllerPrices.Add(new ShopPaidPrice { instanceId = acquired.instanceId, paid = price });
+-                    break;
++                    W0Merge(s, acquired.definitionId);   // W0 (brief 4.3): a third one-star non-unique copy merges at once
++                    break;
++                case "diamond":
++                    {
++                        // W0 (brief 4.5): the chosen card becomes a diamond; position, state and enchantments stay.
++                        var card = s.controllers.First(c => c.instanceId == offer.contentId); card.star = 2;
++                        s.lastEffects.Add(new EffectRecord { kind = "W0Diamond", sourceId = card.definitionId, detail = card.instanceId });
++                        break;
++                    }
+                 case "consumable": s.inventory.Add(NewOwnedItem(s, offer.contentId)); break;
+@@ -845,6 +862,6 @@
+         /// </summary>
+-        private void GrowAltars(RunState s, string[] beforeIds, string soldDefinitionId)
++        private void GrowAltars(RunState s, string[] beforeIds, string soldDefinitionId, int soldStar = 1)
+         {
+             if (s.shop == null || s.shop.altarGrowthCount >= 1) return;
+-            long step = ControllerRules.AltarGrowthStep(cfg, soldDefinitionId); bool grown = false;
++            long step = ControllerRules.AltarGrowthStep(cfg, soldDefinitionId, soldStar); bool grown = false;
+             if (step == 0) return; // selling an altar (W4-10) is not a receiving sale and keeps the shop's growth
+@@ -871,3 +888,3 @@
+                 sellPrice = SalePrice(s, c); contentId = c.contentId; s.controllers.Remove(c); s.shop.acquiredControllerIds.Remove(c.instanceId);
+-                s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == c.instanceId); GrowTurnover(s, oldTurnover); GrowAltars(s, oldAltars, c.definitionId);
++                s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == c.instanceId); GrowTurnover(s, oldTurnover); GrowAltars(s, oldAltars, c.definitionId, c.star);
+             }
+--- orig/Core\Session\GameSession.Submission.cs
++++ src/Core\Session\GameSession.Submission.cs
+@@ -50,3 +50,3 @@
+             snapshot.resolvedRandomChoices = snapshot.equippedControllers.Where(c => c.definitionId == "C53" && !snapshot.disabledControllerIds.Contains(c.instanceId)).Select(c => {
+-                int[] map = cfg.Controller("C53").parameters.factorUnits2;
++                int[] map = c.star == 2 && W0.On ? W0.DiamondPrm("C53").factorUnits2 : cfg.Controller("C53").parameters.factorUnits2;   // W0: a diamond owner draws from the diamond table
+                 var trace = DrawRaw(s, effectRng, "effect", "C53", c.instanceId, map.Length);
+@@ -607,4 +607,4 @@
+             }
+-            s.stage.submissionBonusSourceIds = s.controllers.Where(c => c.enchantmentId == "submit1").Select(c => c.instanceId).ToArray();
+-            s.hand.rollBonusSourceIds = s.controllers.Where(c => c.enchantmentId == "roll1").Select(c => c.instanceId).ToArray();
++            s.stage.submissionBonusSourceIds = s.controllers.Where(c => W0.HasEnch(c, "submit1")).Select(c => c.instanceId).ToArray();
++            s.hand.rollBonusSourceIds = s.controllers.Where(c => W0.HasEnch(c, "roll1")).Select(c => c.instanceId).ToArray();
+             s.lastEffects.Add(new EffectRecord { kind = "ModifierNullified", sourceId = sourceId, detail = ":" + modifier });
+--- orig/Core\Session\GameSession.Validation.cs
++++ src/Core\Session\GameSession.Validation.cs
+@@ -300,2 +300,3 @@
+                     : o.category == "gold" ? o.contentId == "GOLD" && o.basePrice == cfg.lootGoldValue
++                    : o.category == "diamond" ? W0.On && o.groupId == "LOOT" && o.basePrice == 0 && !string.IsNullOrEmpty(o.contentId)   // W0: an L7 option names a held card
+                     : o.category == "new_die" && o.contentId == "O03" && o.die != null;
+@@ -341,3 +342,3 @@
+                 var p = bought[0];
+-                long lootGold = r.effects.Where(e => e != null && e.kind == "LootGold").Sum(e => e.newValue);
++                long lootGold = r.effects.Where(e => e != null && (e.kind == "LootGold" || e.kind == "W0MergeGold")).Sum(e => e.newValue);   // W0: a merge refund
+                 Check(bought.Length == 1 && r.command != null && r.command.kind == CommandKind.Buy && p.detail != null && p.detail == r.command.offerId
+--- orig/Core\Session\GameSession.W0.cs
++++ src/Core\Session\GameSession.W0.cs
+@@ -0,0 +1,136 @@
++// W0 (docs/specs/v116/briefs/W0A_TRIAL_SIM.md 4.3-4.6): the session side of the V1.1.6 candidate rules. Every member is a
++// no-op (or returns today's value) while W0.On is false.
++using System;
++using System.Collections.Generic;
++using System.Linq;
++
++namespace DiceCraft.Core
++{
++    public sealed partial class GameSession
++    {
++        /// <summary>4.6: the shelf weight of a card. With W0 and a one-star non-unique copy of it held, offerWeight x
++        /// ownedWeight100 / 100, everything in hundredths (all weights x 100). With the factor 100 (or W0 off) the plain
++        /// offerWeight, so the draws stay ticket-for-ticket those of today's rules.</summary>
++        private int W0ShelfWeight(RunState s, ControllerDefinition d)
++        {
++            if (!W0.On || W0.OwnedWeight100 == 100) return d.offerWeight;
++            bool owned = !W0.IsUnique(d.id) && s.controllers.Any(c => c.alive && c.star == 1 && c.definitionId == d.id);
++            return checked(d.offerWeight * (owned ? W0.OwnedWeight100 : 100));
++        }
++
++        /// <summary>4.3: taking one more copy of this card would complete a merge (two one-star non-unique copies held).</summary>
++        private bool W0WouldMerge(RunState s, string definitionId)
++            => W0.On && W0.MergeAuto && !W0.IsUnique(definitionId) && s.controllers.Count(c => c.alive && c.star == 1 && c.definitionId == definitionId) >= 2;
++        public bool W0WouldMergeIn(RunState view, string definitionId) { lock (gate) return W0WouldMerge(view, definitionId); }
++
++        /// <summary>What one card is "worth" for the merge's state choice: a growth card's value (start + catch-up + grown
++        /// part); C141's remaining bonus (fewer cleared stages is higher); every other card 0 (the leftmost state is kept).</summary>
++        private static long W0Reading(GameConfig cfg, ControllerInstance c)
++        {
++            if (ControllerRules.HasGrowth(c.definitionId)) return ControllerRules.GrowthValue(cfg, c.definitionId, c.state);
++            if (c.definitionId == "C141") return -c.state.growth;
++            return 0;
++        }
++
++        /// <summary>
++        /// 4.3: when three one-star copies of a non-unique card are held, they merge at once. The leftmost keeps its place and
++        /// instance id and becomes star 2; the other two leave. State: the copy with the highest reading (leftmost on a tie),
++        /// with the sale bonuses (C99) and fund accruals (C52) of the three added and the largest cultivation count. Enchantments:
++        /// collected left to right, each kind kept once; a repeated kind pays its resale premium (buyPremium / controllerSellDivisor,
++        /// rounded down) in gold. No random draw. One "W0Merged" effect (detail = kept:removed1,removed2) and, for a refund,
++        /// one "W0MergeGold" effect that the receipt check counts like loot gold.
++        /// </summary>
++        private void W0Merge(RunState s, string definitionId) => W0MergeState(cfg, s, definitionId);
++        /// <summary>The same merge on any state (the bot values a purchase on a copy with it).</summary>
++        public static void W0MergeState(GameConfig cfg, RunState s, string definitionId)
++        {
++            if (!W0.On || !W0.MergeAuto || W0.IsUnique(definitionId)) return;
++            var ones = s.controllers.Where(c => c.alive && c.star == 1 && c.definitionId == definitionId).ToList();
++            if (ones.Count < 3) return;
++            var three = ones.Take(3).ToList(); var keep = three[0];
++            ControllerInstance best = three[0]; foreach (var c in three) if (W0Reading(cfg, c) > W0Reading(cfg, best)) best = c;
++            var kept = new List<string>(); long refund = 0;
++            foreach (var e in three.SelectMany(W0.Enchants))
++                if (!kept.Contains(e)) kept.Add(e); else refund = checked(refund + cfg.Enchantment(e).buyPremium / cfg.controllerSellDivisor);
++            var state = best.state.Clone();
++            state.saleBonus = three.Sum(c => c.state.saleBonus); state.fundAccrual = three.Sum(c => c.state.fundAccrual);
++            state.cultivationFacesChanged = three.Max(c => c.state.cultivationFacesChanged);
++            keep.state = state; keep.star = 2;
++            keep.enchantmentId = kept.Count > 0 ? kept[0] : "none"; keep.extraEnchantIds = kept.Skip(1).ToArray();
++            foreach (var gone in three.Skip(1))
++            {
++                s.controllers.Remove(gone); s.randomOverrides.RemoveAll(o => o.sourceId == gone.instanceId);
++                if (s.shop != null) { s.shop.acquiredControllerIds.Remove(gone.instanceId); s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == gone.instanceId); }
++            }
++            s.lastEffects.Add(new EffectRecord { kind = "W0Merged", sourceId = definitionId, detail = keep.instanceId + ":" + three[1].instanceId + "," + three[2].instanceId, oldValue = s.stage?.stageIndex ?? -1, newValue = refund });
++            if (refund > 0) { s.gold = checked(s.gold + refund); s.lastEffects.Add(new EffectRecord { kind = "W0MergeGold", sourceId = definitionId, newValue = refund }); }
++        }
++
++        /// <summary>
++        /// 4.5 / brief 3: the loot kind of every regular cycle (1-based), drawn like today's plan from the cycle's ticket, with
++        /// L7 only from loot.l7.firstCycle on and at most loot.l7.max times. "guarantee": when cycles 4-7 hold no L7, one of
++        /// them (whose neighbours are not L7) becomes L7, picked with one more ticket of the stage stream. "exact": L7 never by
++        /// weight; exactly loot.l7.count cycles of firstCycle..7 (no two adjacent) become L7, picked with tickets. "weight": by
++        /// weight only. The rule "not the kind of the previous cycle" holds for every draw and every placement.
++        /// </summary>
++        private string W0DrawLoot(RunState s, GameRng rng, int cycle, string previousLoot, List<string> drawnSoFar)
++        {
++            int l7s = drawnSoFar.Count(k => k == "L7");
++            var kinds = cfg.lootKinds.Where(k => k.id != previousLoot && (k.id != "L7" || (W0.L7Mode != "exact" && cycle >= W0.L7FirstCycle && l7s < W0.L7Max)))
++                .OrderBy(k => k.id, StringComparer.Ordinal).ToArray();
++            var trace = DrawRaw(s, rng, "stage", "LootKind", "CYCLE_" + cycle, kinds.Sum(k => k.weight)); int draw = trace.rawTicket; string loot = "";
++            foreach (var kind in kinds) { draw -= kind.weight; if (draw < 0) { loot = kind.id; break; } }
++            trace.rawValue = trace.appliedValue = loot; return loot;
++        }
++        private void W0PlaceL7(RunState s, GameRng rng)
++        {
++            if (!W0.On || W0.L7Mode == "off" || W0.L7Mode == "weight") return;
++            int regular = s.cycles.Count - 1;   // the final cycle has no loot
++            Func<int, bool> free = i => (i - 1 < 0 || s.cycles[i - 1].lootKind != "L7") && (i + 1 >= regular || s.cycles[i + 1].lootKind != "L7") && s.cycles[i].lootKind != "L7";
++            if (W0.L7Mode == "guarantee")
++            {
++                if (Enumerable.Range(3, 4).Any(i => i < regular && s.cycles[i].lootKind == "L7")) return;   // cycles 4-7 (indices 3-6)
++                if (s.cycles.Count(c => c.lootKind == "L7") >= W0.L7Max) return;                            // never above loot.l7.max
++                var options = Enumerable.Range(3, 4).Where(i => i < regular && free(i)).ToList();
++                if (options.Count == 0) return;
++                var trace = DrawRaw(s, rng, "stage", "LootL7Guarantee", "PLAN", options.Count); int at = options[trace.rawTicket];
++                trace.rawValue = trace.appliedValue = "CYCLE_" + (at + 1); s.cycles[at].lootKind = "L7";
++                return;
++            }
++            for (int k = 0; k < W0.L7Count; k++)   // exact
++            {
++                var options = Enumerable.Range(W0.L7FirstCycle - 1, regular - (W0.L7FirstCycle - 1)).Where(i => i >= 0 && i < regular && free(i)).ToList();
++                if (options.Count == 0) break;
++                var trace = DrawRaw(s, rng, "stage", "LootL7Exact", "PLAN", options.Count); int at = options[trace.rawTicket];
++                trace.rawValue = trace.appliedValue = "CYCLE_" + (at + 1); s.cycles[at].lootKind = "L7";
++            }
++        }
++
++        // ---- test hooks for w0check (read-only views, and one loot insertion that validates the state afterwards) ----
++        /// <summary>The definitions a shelf draw of this state could offer (4.6 unique filter) with their W0 weights.</summary>
++        public Dictionary<string, int> W0ShelfWeightsIn(RunState view)
++        {
++            lock (gate) return ControllerCandidates(view).ToDictionary(d => d.id, d => W0ShelfWeight(view, d), StringComparer.Ordinal);
++        }
++        /// <summary>The candidate definitions of L1 (rare) and L2 loot: not on the shelf, not a held unique card. (The two
++        /// filters of AddLoot moved here unchanged so w0check can ask the same code.)</summary>
++        private IEnumerable<ControllerDefinition> LootPool(RunState s, ICollection<string> shelf, string kind)
++            => cfg.controllers.Where(c => (kind != "L1" || c.rarity == "rare") && !shelf.Contains(c.id) && !ControllerRules.OwnsUniqueController(s.controllers, c.id, cfg));
++        /// <summary>The definitions L1 / L2 could offer in this state (with the shelf of the open shop excluded).</summary>
++        public string[] W0LootPoolIn(RunState view, string kind)
++        {
++            lock (gate) return LootPool(view, new HashSet<string>(view.shop?.offers.Where(o => o.category == "controller").Select(o => o.contentId) ?? Array.Empty<string>(), StringComparer.Ordinal), kind).Select(c => c.id).ToArray();
++        }
++        /// <summary>Adds a loot group of this kind to the open shop (replacing nothing; the shop must not have one yet) and
++        /// validates the state. Test only.</summary>
++        public void W0AddLootForTest(string kind)
++        {
++            lock (gate)
++            {
++                var candidate = state.Clone(); Check(candidate.phase == "Shop" && !candidate.shop.groups.Any(g => g.groupId == "LOOT"), "W0 test: no open shop without loot.");
++                var rng = new GameRng(candidate.shopRngState); AddLoot(candidate, rng, kind); candidate.shopRngState = rng.State;
++                ValidateState(candidate); state = candidate;
++            }
++        }
++    }
++}
+--- orig/Core\Session\GameSession.cs
++++ src/Core\Session\GameSession.cs
+@@ -262,3 +262,4 @@
+                 bool final = cycle == cycles; string modifier = DrawModifier(s, rng, cycle, s.cycles.Select(c => c.modifierId)); string loot = "";
+-                if (!final)
++                if (!final && W0.On && W0.L7Mode != "off") { loot = W0DrawLoot(s, rng, cycle, previousLoot, s.cycles.Select(c => c.lootKind).ToList()); previousLoot = loot; }   // W0 (brief 4.5)
++                else if (!final)
+                 {
+@@ -271,2 +272,3 @@
+             }
++            W0PlaceL7(s, rng);   // W0: the guarantee / exact placements (no-op otherwise)
+             s.stageRngState = rng.State;
+@@ -325,3 +327,3 @@
+         private int QuotedOrPaid(ShopOffer offer) { Check(offer != null, "商品不存在。"); return offer.sold ? offer.paidPrice : OfferPrice(state, offer); }
+-        public int OrdinaryControllerSlotsUsed { get { lock (gate) return state == null ? 0 : state.controllers.Count(x => x.enchantmentId != "slotless"); } }
++        public int OrdinaryControllerSlotsUsed { get { lock (gate) return state == null ? 0 : state.controllers.Count(x => !W0.HasEnch(x, "slotless")); } }
+         public bool CanEndStage { get { lock (gate) return state != null && state.stage.qualified && !state.stage.settled && (state.phase == "HandReady" || state.phase == "Selecting") && !busy && pendingSaveState == null && pending.Count == 0; } }
+@@ -411,3 +413,3 @@
+             var rules = ActiveRules(s);
+-            s.stage.submissionBonusSourceIds = rules.silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "submit1" && !rules.disabledIds.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
++            s.stage.submissionBonusSourceIds = rules.silence ? Array.Empty<string>() : s.controllers.Where(c => W0.HasEnch(c, "submit1") && !rules.disabledIds.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
+             s.stage.capacity = ShopCapacity(s);
+@@ -429,3 +431,3 @@
+             {
+-                if (source.emitterDefinitionId == "C137")
++                if (source.emitterDefinitionId == "C137" && source.copy == 0)
+                 {
+@@ -500,3 +502,3 @@
+             s.hand.rollsRemaining = InitialRollBudget(s);
+-            s.hand.rollBonusSourceIds = ActiveRules(s).silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "roll1" && !ActiveDisabled(s).Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
++            s.hand.rollBonusSourceIds = ActiveRules(s).silence ? Array.Empty<string>() : s.controllers.Where(c => W0.HasEnch(c, "roll1") && !ActiveDisabled(s).Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
+             foreach (var die in s.dice.OrderBy(x => x.createdSerial)) s.hand.currentResults.Add(new DieHandState { dieId = die.dieId });

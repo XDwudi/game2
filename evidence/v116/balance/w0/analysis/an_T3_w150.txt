@@ -1,0 +1,13 @@
+baseline run_r4_D3_5000x1500.json runs 1500 wins 458
+
+=== T3_w150_D3.json | difficulty D3 | runs 300 errors 0 | wins 153 = 51.0%
+  w0: {"diamond.k": "4", "diamond.overlay": "artifacts/cache/v116/w0/diamond_overlay_k4.json", "diamond.perDie": "30", "loot.l7.count": "1", "loot.l7.firstCycle": "3", "loot.l7.max": "2", "loot.l7.mode": "guarantee", "loot.l7.weight": "15", "merge.auto": "1", "merge.fullSlotBuy": "1", "shop.ownedWeight100": "150", "shop.ownedWeightLoot": "0", "unique.add": "C74,C82,C86,C149"}
+  paired on 300 seeds: baseline 78 (26.0%) -> this 153 (51.0%); lost->won 118, won->lost 43
+  fails: before stage 8: 14 (4.7% of runs); on boss stages 41% of fails
+  merges: won runs with >=1 merge 83/153 = 54.2%; all runs 38.0%; merges per won run p10=0 p50=1 p90=1; per run mean 0.45
+  merged cards top: C20 x26, C95 x12, C62 x9, C01 x9, C55 x6, C133 x5, C18 x5, C107 x4, C10 x4, C106 x4, C97 x3, C111 x3 | merge stage p10=8 p50=15 p90=22
+  L7: decisions 277 (0.92 per run), gold 1, unique picks 0; top picks: C95 x43, C01 x30, C97 x24, C45 x16, C129 x11, C20 x11, C147 x11, C93 x8, C44 x8, C62 x8
+  diamonds held at the end of won runs: {0: 14, 1: 58, 2: 60, 3: 20, 4: 1}
+  winners stage-24 power/target: p10=2.59 p50=12 p90=87.3 | highest hand p10=7.18e+07 p50=2.51e+08 p90=1.4e+09
+  won runs ending with a same-name one-star pair: 33 (21.6%)
+  duplicate buys logged: 686

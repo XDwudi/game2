@@ -1,0 +1,215 @@
+{
+  "randomCardless": {
+    "count": 5000,
+    "withCards": false,
+    "seed": 20261212,
+    "mismatches": 0,
+    "firstMismatches": [],
+    "primaryHandsSeen": {
+      "eight_kind": 14,
+      "five_kind": 160,
+      "four_pair": 9,
+      "full_house": 344,
+      "pair": 931,
+      "quads": 280,
+      "scatter": 1647,
+      "seven_kind": 48,
+      "six_kind": 119,
+      "straight": 365,
+      "three_pair": 281,
+      "trips": 394,
+      "two_pair": 346,
+      "two_trips": 62
+    }
+  },
+  "randomWithEffects": {
+    "count": 2000,
+    "withCards": true,
+    "seed": 20261213,
+    "mismatches": 0,
+    "firstMismatches": [],
+    "primaryHandsSeen": {
+      "eight_kind": 6,
+      "five_kind": 62,
+      "four_pair": 4,
+      "full_house": 147,
+      "pair": 290,
+      "quads": 104,
+      "scatter": 597,
+      "seven_kind": 15,
+      "six_kind": 30,
+      "straight": 345,
+      "three_pair": 134,
+      "trips": 121,
+      "two_pair": 110,
+      "two_trips": 35
+    }
+  },
+  "scoredHands": {
+    "S0": {
+      "hands": 1383,
+      "mismatches": 0,
+      "first": null
+    },
+    "S1": {
+      "hands": 1383,
+      "mismatches": 0,
+      "first": null
+    },
+    "S1a": {
+      "hands": 1383,
+      "mismatches": 0,
+      "first": null
+    },
+    "S2-L0": {
+      "hands": 1383,
+      "mismatches": 0,
+      "first": null
+    },
+    "S2-L1": {
+      "hands": 1383,
+      "mismatches": 0,
+      "first": null
+    },
+    "S2-L2": {
+      "hands": 1383,
+      "mismatches": 0,
+      "first": null
+    },
+    "S2-L3": {
+      "hands": 1383,
+      "mismatches": 0,
+      "first": null
+    },
+    "S3": {
+      "hands": 1026,
+      "mismatches": 0,
+      "first": null
+    },
+    "S3+C83": {
+      "hands": 1026,
+      "mismatches": 0,
+      "first": null
+    },
+    "S3+C29": {
+      "hands": 1026,
+      "mismatches": 0,
+      "first": null
+    },
+    "S3a": {
+      "hands": 1257,
+      "mismatches": 0,
+      "first": null
+    },
+    "S3a+C83": {
+      "hands": 1257,
+      "mismatches": 0,
+      "first": null
+    },
+    "S3a+C29": {
+      "hands": 1257,
+      "mismatches": 0,
+      "first": null
+    },
+    "S4": {
+      "hands": 627,
+      "mismatches": 0,
+      "first": null
+    },
+    "S4+C103": {
+      "hands": 627,
+      "mismatches": 0,
+      "first": null
+    },
+    "S5": {
+      "hands": 1383,
+      "mismatches": 0,
+      "first": null
+    }
+  },
+  "oldRulesRegression": {
+    "p111": {
+      "oldEv": 184.569799560336,
+      "newEv": 184.569799560336,
+      "evEqualExact": true,
+      "finalDistributionEqualExact": true
+    },
+    "p110": {
+      "oldEv": 337.76807637784873,
+      "newEv": 337.76807637784873,
+      "evEqualExact": true,
+      "finalDistributionEqualExact": true
+    }
+  },
+  "handChecks": [
+    {
+      "case": "1 颗标准骰、1 投：(2+4+6+10+10+12)/6 = 22/3",
+      "expected": "22/3",
+      "got": "22/3",
+      "ok": true
+    },
+    {
+      "case": "1 颗标准骰、2 投：第一投后必交，(10+10+12+17+16+18)/6 = 83/6",
+      "expected": "83/6",
+      "got": "83/6",
+      "ok": true
+    },
+    {
+      "case": "5 颗六面都是蓝 3：第一投后交，(15+6)×(12+1) = 273",
+      "expected": "273",
+      "got": "273",
+      "ok": true
+    },
+    {
+      "case": "5 颗六面都是红 4：(20+6)×(12+1.5)×4.5 = 1579.5 → 1579",
+      "expected": "1579",
+      "got": "1579",
+      "ok": true
+    },
+    {
+      "case": "六面相同：五个相同概率 1、顺子概率 0",
+      "expected": "1, 0",
+      "got": "1, 0",
+      "ok": true
+    },
+    {
+      "case": "5 颗标准骰 3 投五个相同最大概率 ≈ 4.60%（Yahtzee 文献值）",
+      "expected": "≈0.0460",
+      "got": "0.04566",
+      "ok": true
+    }
+  ],
+  "bruteForce": [
+    {
+      "case": "阶梯 3 颗(1-1-2-2-3-3, 3-3-4-4-5-5, 标准)、提交栏 3、3 投、顺水推舟、简单顺子 ×2(Lreq 3)",
+      "bruteEv": "1836815/8748",
+      "dpEv": "1836815/8748",
+      "evEqual": true,
+      "bruteStraight3": "43727/78732",
+      "dpStraight3": "43727/78732",
+      "straightEqual": true,
+      "seconds": 0.3
+    },
+    {
+      "case": "3 颗标准骰、提交栏 2（多于栏位）、3 投",
+      "bruteEv": "8177137/209952",
+      "dpEv": "8177137/209952",
+      "evEqual": true,
+      "bruteStraight3": "0",
+      "dpStraight3": "0",
+      "straightEqual": true,
+      "seconds": 0.4
+    },
+    {
+      "case": "3 颗赤红(1/4/6 红) + 1 颗全蓝、提交栏 4、2 投、全蓝 2 级、精兵简政",
+      "bruteEv": "43200163/186624",
+      "dpEv": "43200163/186624",
+      "evEqual": true,
+      "bruteStraight3": "13433/23328",
+      "dpStraight3": "13433/23328",
+      "straightEqual": true,
+      "seconds": 5.1
+    }
+  ],
+  "allPassed": true
+}

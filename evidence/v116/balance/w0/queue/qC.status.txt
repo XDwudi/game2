@@ -1,0 +1,12 @@
+12-12 03:32:04 START T5_crowd_D3
+12-12 04:27:41 END   T5_crowd_D3 | T5_crowd_D3 exit=0 seconds=3337
+12-12 04:27:41 START T5_elite_D3
+12-12 04:52:25 END   T5_elite_D3 | T5_elite_D3 exit=0 seconds=1484
+12-12 04:52:25 START T5_ladder_D3
+12-12 06:25:31 END   T5_ladder_D3 | T5_ladder_D3 exit=0 seconds=5587
+12-12 06:25:31 START T5_blue2_D3
+12-12 07:36:11 END   T5_blue2_D3 | T5_blue2_D3 exit=0 seconds=4239
+12-12 07:36:11 START T5_red146_D3
+12-12 08:59:43 END   T5_red146_D3 | T5_red146_D3 exit=1 seconds=5012
+12-12 08:59:43 START T5_blue1_D3
+queue C stopped: T5_blue1_D3 cancelled (blue level 2 is already at parity); continued as qC2

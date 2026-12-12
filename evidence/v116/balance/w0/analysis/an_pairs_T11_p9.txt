@@ -1,0 +1,9 @@
+artifacts\cache\v116\sim116w0\results\T11_p9.jsonl pair rows 668 errors 0 K 4 perDie None
+
+C45 | states 167 | reference 1
+  stars 1        stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.94 p90 2.6 | best hand / target p50 1.5 p90 4 max 31
+  stars 2        stage power vs ref: p50 1.31 p90 2.82 max 3.0 | mean hand / target p50 1.45 p90 4.5 | best hand / target p50 2.3 p90 8 max 61
+
+C93 | states 167 | reference 1
+  stars 1        stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.92 p90 3.2 | best hand / target p50 1.7 p90 5 max 19
+  stars 2        stage power vs ref: p50 1.00 p90 2.95 max 3.0 | mean hand / target p50 1.16 p90 7.2 | best hand / target p50 2.3 p90 10 max 53

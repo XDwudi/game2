@@ -1,0 +1,13 @@
+baseline T3_w150_D3.json runs 300 wins 153
+
+=== T5_ladder_D3.json | difficulty D3 | runs 200 errors 0 | wins 95 = 47.5%
+  w0: {"diamond.k": "4", "diamond.overlay": "artifacts/cache/v116/w0/diamond_overlay_k4.json", "diamond.perDie": "30", "endless.enchantCap": "5", "endless.g": "8", "endless.l7.every": "3", "endless.maxGroups": "30", "endless.measureHands": "300", "endless.normalRatio": "0.40", "endless.on": "0", "endless.pressureRatio": "0.75", "endless.q": "1.25", "loot.l7.count": "1", "loot.l7.firstCycle": "3", "loot.l7.max": "2", "loot.l7.mode": "guarantee", "loot.l7.weight": "15", "merge.auto": "1", "merge.fullSlotBuy": "1", "set.blue.level": "2", "set.cards": "default", "set.cards.slotless": "0", "set.gold": "default", "set.handLevel": "", "set.id": "ladder", "set.ladder.variant": "a", "set.red.pips": "1,4,6", "set.rolls": "0", "set.slots.initial": "4", "set.slots.max": "6", "set.submits": "0", "shop.ownedWeight100": "150", "shop.ownedWeightLoot": "0", "unique.add": "C74,C82,C86,C149"}
+  paired on 200 seeds: baseline 100 (50.0%) -> this 95 (47.5%); lost->won 45, won->lost 50
+  fails: before stage 8: 13 (6.5% of runs); on boss stages 42% of fails
+  merges: won runs with >=1 merge 57/95 = 60.0%; all runs 39.5%; merges per won run p10=0 p50=1 p90=2; per run mean 0.49
+  merged cards top: C95 x12, C20 x10, C83 x6, C55 x6, C107 x5, C147 x4, C133 x4, C62 x4, C57 x3, C18 x3, C59 x3, C14 x3 | merge stage p10=10 p50=17 p90=22
+  L7: decisions 183 (0.92 per run), gold 0, unique picks 0; top picks: C95 x33, C01 x16, C97 x14, C45 x14, C111 x8, C147 x7, C55 x6, C133 x5, C96 x5, C52 x5
+  diamonds held at the end of won runs: {0: 8, 1: 37, 2: 32, 3: 14, 4: 4}
+  winners stage-24 power/target: p10=2.95 p50=11.7 p90=88.3 | highest hand p10=8.29e+07 p50=2.4e+08 p90=1.67e+09
+  won runs ending with a same-name one-star pair: 21 (22.1%)
+  duplicate buys logged: 479

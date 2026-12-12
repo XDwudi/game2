@@ -1,0 +1,9 @@
+E:\agent_workspace\gpt\game2\artifacts\cache\v116\sim116w0\results\T11_u4.jsonl pair rows 652 errors 4 K 4 perDie None
+
+C45 | states 163 | reference 1
+  stars 1        stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.93 p90 2.4 | best hand / target p50 1.5 p90 4 max 31
+  stars 2        stage power vs ref: p50 1.04 p90 1.30 max 1.3 | mean hand / target p50 1.01 p90 2.8 | best hand / target p50 1.7 p90 5 max 27
+
+C93 | states 163 | reference 1
+  stars 1        stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.91 p90 3.1 | best hand / target p50 1.7 p90 5 max 19
+  stars 2        stage power vs ref: p50 1.00 p90 1.32 max 1.3 | mean hand / target p50 0.99 p90 3.7 | best hand / target p50 1.8 p90 6 max 25

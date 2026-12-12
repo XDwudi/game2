@@ -1,0 +1,2466 @@
+{
+  "config": {
+    "path": "DicePrototype/Assets/Game/Data/P0Config.json",
+    "configVersion": "p1.1.5",
+    "sha256": "3f9df7c1842c2140c9869ee7290f5ed03fca8772122b2e67d9ac3ce48bbe3650",
+    "totalRollsPerHand": 3,
+    "submissionsPerStage": 3,
+    "initialSubmitCapacity": 5,
+    "bonusPerUnusedRoll": 3
+  },
+  "sets": {
+    "S0": {
+      "name": "S0 标准",
+      "dice": [
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ]
+      ],
+      "capacity": 5,
+      "rolls": 3
+    },
+    "S1": {
+      "name": "S1 赤红(1/4/6 红)",
+      "dice": [
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            true
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            true
+          ]
+        ]
+      ],
+      "capacity": 5,
+      "rolls": 3
+    },
+    "S1a": {
+      "name": "S1a 赤红备选(1/2/4 红)",
+      "dice": [
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            true
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            true
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            true
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            true
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            true
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ]
+      ],
+      "capacity": 5,
+      "rolls": 3
+    },
+    "S2": {
+      "name": "S2 深蓝(全蓝面)",
+      "dice": [
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            false
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            false
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            false
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            false
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            false
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            false
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ]
+      ],
+      "capacity": 5,
+      "rolls": 3
+    },
+    "S3": {
+      "name": "S3 阶梯",
+      "dice": [
+        [
+          [
+            1,
+            true
+          ],
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            3,
+            false
+          ]
+        ],
+        [
+          [
+            2,
+            false
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            4,
+            true
+          ]
+        ],
+        [
+          [
+            3,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            5,
+            false
+          ]
+        ],
+        [
+          [
+            4,
+            true
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ]
+      ],
+      "capacity": 5,
+      "rolls": 3
+    },
+    "S3a": {
+      "name": "S3a 阶梯备选",
+      "dice": [
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ]
+        ],
+        [
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ]
+      ],
+      "capacity": 5,
+      "rolls": 3
+    },
+    "S4": {
+      "name": "S4 精兵(4 颗)",
+      "dice": [
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ]
+      ],
+      "capacity": 5,
+      "rolls": 3
+    },
+    "S5": {
+      "name": "S5 人海(6 颗)",
+      "dice": [
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ],
+        [
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ],
+          [
+            3,
+            false
+          ],
+          [
+            4,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            6,
+            false
+          ]
+        ]
+      ],
+      "capacity": 5,
+      "rolls": 3
+    }
+  },
+  "rows": {
+    "S0": {
+      "set": "S0",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 181.00401915150417,
+        "evExact": "197003175817/1088391168",
+        "median": 156,
+        "min": 16,
+        "max": 1579,
+        "handShares": {
+          "trips": 0.2834716681567192,
+          "two_pair": 0.18180164982742675,
+          "quads": 0.15581760261031447,
+          "pair": 0.15442890841245782,
+          "full_house": 0.1494978488591827,
+          "straight": 0.048806992891732105,
+          "five_kind": 0.020705531089596885,
+          "scatter": 0.005469798152570087
+        },
+        "shares": {
+          "straight": 0.048806992891732105,
+          "all_red": 0.1005614548806531,
+          "all_blue": 0.35841778991723683,
+          "red_group_2plus": 0.5097357693124291,
+          "red_group_3plus": 0.3030795949396507,
+          "short_submit": 0.17465137589209104,
+          "mean_submitted": 4.808590228288217,
+          "mean_unused_rolls": 0.26693406244178564
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.999663699683659,
+              0.9564726529446896,
+              0.685659786466998
+            ],
+            "passAll3": 0.6555942842431143
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.996771209254486,
+              0.8874213974106913,
+              0.4987321524221142
+            ],
+            "passAll3": 0.4411565673995324
+          }
+        },
+        "seconds": 1.0,
+        "scoredHands": 1383
+      },
+      "hitRates": {
+        "straight5": 0.26109501673411434,
+        "straight5Exact": "319695199/1224440064",
+        "straight4": 0.6154423129036065,
+        "straight4Exact": "753572225/1224440064",
+        "kind5": 0.045656533662720794,
+        "kind5Exact": "690169/15116544",
+        "kindN": 5,
+        "seconds": 1.1
+      },
+      "ratioToS0": {
+        "ev": 1.0,
+        "passAll3D1": 1.0,
+        "passAll3D3": 1.0
+      }
+    },
+    "S1": {
+      "set": "S1",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 253.01838599998635,
+        "evExact": "34422872083/136048896",
+        "median": 207,
+        "min": 17,
+        "max": 2187,
+        "handShares": {
+          "trips": 0.2885648063864725,
+          "pair": 0.20028240434968322,
+          "two_pair": 0.16348835348138363,
+          "quads": 0.15804151888646467,
+          "full_house": 0.10394316858942636,
+          "straight": 0.04925712517358465,
+          "five_kind": 0.02241690492414335,
+          "scatter": 0.014005718208841621
+        },
+        "shares": {
+          "straight": 0.04925712517358465,
+          "all_red": 0.6196340009256672,
+          "all_blue": 0.024369455222677194,
+          "red_group_2plus": 0.8558472095209063,
+          "red_group_3plus": 0.5144134898014902,
+          "short_submit": 0.4200144114301866,
+          "mean_submitted": 4.468174605308815,
+          "mean_unused_rolls": 0.1567056597063456
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9996733036616038,
+              0.9501958984071971,
+              0.8023678306792884
+            ],
+            "passAll3": 0.7621575462736535
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9967204716548753,
+              0.9172050658888166,
+              0.6991371342925586
+            ],
+            "passAll3": 0.6391491168158708
+          }
+        },
+        "seconds": 0.8,
+        "scoredHands": 1383
+      },
+      "hitRates": {
+        "straight5": 0.26109501673411434,
+        "straight5Exact": "319695199/1224440064",
+        "straight4": 0.6154423129036065,
+        "straight4Exact": "753572225/1224440064",
+        "kind5": 0.045656533662720794,
+        "kind5Exact": "690169/15116544",
+        "kindN": 5,
+        "seconds": 1.1
+      },
+      "ratioToS0": {
+        "ev": 1.3978605955053665,
+        "passAll3D1": 1.1625445257710978,
+        "passAll3D3": 1.448803359277721
+      }
+    },
+    "S1a": {
+      "set": "S1a",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 192.62512126430633,
+        "evExact": "209651480719/1088391168",
+        "median": 160,
+        "min": 17,
+        "max": 1579,
+        "handShares": {
+          "trips": 0.28890969464390215,
+          "quads": 0.17621123786994936,
+          "two_pair": 0.17072040408177955,
+          "full_house": 0.1499427363967731,
+          "pair": 0.14153642966716906,
+          "straight": 0.04557633455548217,
+          "five_kind": 0.023765428974888557,
+          "scatter": 0.003337733810056055
+        },
+        "shares": {
+          "straight": 0.04557633455548217,
+          "all_red": 0.2090533952219649,
+          "all_blue": 0.21206414640806787,
+          "red_group_2plus": 0.6772444233946595,
+          "red_group_3plus": 0.4299998316414122,
+          "short_submit": 0.15688182247359067,
+          "mean_submitted": 4.83003196328767,
+          "mean_unused_rolls": 0.25754220012193263
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9996667903524096,
+              0.959159368478302,
+              0.7296435825839771
+            ],
+            "passAll3": 0.6996112829536489
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9962997384632619,
+              0.9001647230301415,
+              0.5654640842000693
+            ],
+            "passAll3": 0.5071273475756898
+          }
+        },
+        "seconds": 0.8,
+        "scoredHands": 1383
+      },
+      "hitRates": {
+        "straight5": 0.26109501673411434,
+        "straight5Exact": "319695199/1224440064",
+        "straight4": 0.6154423129036065,
+        "straight4Exact": "753572225/1224440064",
+        "kind5": 0.045656533662720794,
+        "kind5Exact": "690169/15116544",
+        "kindN": 5,
+        "seconds": 1.0
+      },
+      "ratioToS0": {
+        "ev": 1.0642035583921208,
+        "passAll3D1": 1.067140607794274,
+        "passAll3D3": 1.14954051475428
+      }
+    },
+    "S2-L0": {
+      "set": "S2",
+      "effects": {
+        "colourLevels": {
+          "all_blue": 0
+        },
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 148.8665716987271,
+        "evExact": "243037592771/1632586752",
+        "median": 138,
+        "min": 32,
+        "max": 468,
+        "handShares": {
+          "trips": 0.2589010779869418,
+          "two_pair": 0.2172729777241265,
+          "full_house": 0.15665744082921482,
+          "pair": 0.15609669114845298,
+          "quads": 0.12928524226441843,
+          "straight": 0.06258771846263272,
+          "five_kind": 0.012700912049297335,
+          "scatter": 0.0064979395349154465
+        },
+        "shares": {
+          "straight": 0.06258771846263272,
+          "all_red": 0.0,
+          "all_blue": 1.0,
+          "red_group_2plus": 0.0,
+          "red_group_3plus": 0.0,
+          "short_submit": 0.0,
+          "mean_submitted": 5.0,
+          "mean_unused_rolls": 0.3692888070183238
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.99999963197164,
+              0.9895001427618585,
+              0.644074572233403
+            ],
+            "passAll3": 0.6373116466253889
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9999764819311253,
+              0.9315026881080447,
+              0.352866679633522
+            ],
+            "passAll3": 0.3286885303210898
+          }
+        },
+        "seconds": 1.1,
+        "scoredHands": 1383
+      },
+      "hitRates": {
+        "straight5": 0.26109501673411434,
+        "straight5Exact": "319695199/1224440064",
+        "straight4": 0.6154423129036065,
+        "straight4Exact": "753572225/1224440064",
+        "kind5": 0.045656533662720794,
+        "kind5Exact": "690169/15116544",
+        "kindN": 5,
+        "seconds": 1.1
+      },
+      "ratioToS0": {
+        "ev": 0.8224489842632868,
+        "passAll3D1": 0.9721128782584907,
+        "passAll3D3": 0.7450609479953946
+      }
+    },
+    "S2-L1": {
+      "set": "S2",
+      "effects": {
+        "colourLevels": {
+          "all_blue": 1
+        },
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 172.23532919064138,
+        "evExact": "281189116663/1632586752",
+        "median": 161,
+        "min": 48,
+        "max": 504,
+        "handShares": {
+          "trips": 0.2637100730722251,
+          "two_pair": 0.23085965694520102,
+          "pair": 0.15816076829220774,
+          "full_house": 0.14822066736743106,
+          "quads": 0.12190746140412961,
+          "straight": 0.05861831122670615,
+          "five_kind": 0.011726181432552342,
+          "scatter": 0.006796880259546946
+        },
+        "shares": {
+          "straight": 0.05861831122670615,
+          "all_red": 0.0,
+          "all_blue": 1.0,
+          "red_group_2plus": 0.0,
+          "red_group_3plus": 0.0,
+          "short_submit": 0.0,
+          "mean_submitted": 5.0,
+          "mean_unused_rolls": 0.4099943743755186
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              1.0000000000000002,
+              0.9994632300245762,
+              0.8634114570917258
+            ],
+            "passAll3": 0.8629480037451223
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9999999988950931,
+              0.9897313700643154,
+              0.607970626679678
+            ],
+            "passAll3": 0.6017276006376853
+          }
+        },
+        "seconds": 0.6,
+        "scoredHands": 1383
+      },
+      "hitRates": {
+        "straight5": 0.26109501673411434,
+        "straight5Exact": "319695199/1224440064",
+        "straight4": 0.6154423129036065,
+        "straight4Exact": "753572225/1224440064",
+        "kind5": 0.045656533662720794,
+        "kind5Exact": "690169/15116544",
+        "kindN": 5,
+        "seconds": 1.1
+      },
+      "ratioToS0": {
+        "ev": 0.9515552748388244,
+        "passAll3D1": 1.316283598691527,
+        "passAll3D3": 1.363977429112445
+      }
+    },
+    "S2-L2": {
+      "set": "S2",
+      "effects": {
+        "colourLevels": {
+          "all_blue": 2
+        },
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 195.81203841901566,
+        "evExact": "319680139805/1632586752",
+        "median": 184,
+        "min": 60,
+        "max": 540,
+        "handShares": {
+          "trips": 0.2672034463909864,
+          "two_pair": 0.24189250556897818,
+          "pair": 0.1577359118494182,
+          "full_house": 0.14083842796408202,
+          "quads": 0.11608247347417734,
+          "straight": 0.058155357778296286,
+          "five_kind": 0.011143117087681313,
+          "scatter": 0.006948759886380196
+        },
+        "shares": {
+          "straight": 0.058155357778296286,
+          "all_red": 0.0,
+          "all_blue": 1.0,
+          "red_group_2plus": 0.0,
+          "red_group_3plus": 0.0,
+          "short_submit": 0.0,
+          "mean_submitted": 5.0,
+          "mean_unused_rolls": 0.44936001906255824
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              1.0,
+              0.9999951546017383,
+              0.9662595248165071
+            ],
+            "passAll3": 0.9662548429042852
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              1.0,
+              0.9992898400609479,
+              0.8301982377441934
+            ],
+            "passAll3": 0.8296086642142758
+          }
+        },
+        "seconds": 0.8,
+        "scoredHands": 1383
+      },
+      "hitRates": {
+        "straight5": 0.26109501673411434,
+        "straight5Exact": "319695199/1224440064",
+        "straight4": 0.6154423129036065,
+        "straight4Exact": "753572225/1224440064",
+        "kind5": 0.045656533662720794,
+        "kind5Exact": "690169/15116544",
+        "kindN": 5,
+        "seconds": 1.1
+      },
+      "ratioToS0": {
+        "ev": 1.0818104445245322,
+        "passAll3D1": 1.4738609931900635,
+        "passAll3D3": 1.8805311436357757
+      }
+    },
+    "S2-L3": {
+      "set": "S2",
+      "effects": {
+        "colourLevels": {
+          "all_blue": 3
+        },
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 219.5664943032075,
+        "evExact": "716922699565/3265173504",
+        "median": 216,
+        "min": 70,
+        "max": 576,
+        "handShares": {
+          "trips": 0.2624626636073548,
+          "two_pair": 0.25711349533847005,
+          "pair": 0.16122951027107196,
+          "full_house": 0.1349562062200294,
+          "quads": 0.10781541744833416,
+          "straight": 0.059175620559406984,
+          "five_kind": 0.009529096489630219,
+          "scatter": 0.0077179900657023915
+        },
+        "shares": {
+          "straight": 0.059175620559406984,
+          "all_red": 0.0,
+          "all_blue": 1.0,
+          "red_group_2plus": 0.0,
+          "red_group_3plus": 0.0,
+          "short_submit": 0.0,
+          "mean_submitted": 5.0,
+          "mean_unused_rolls": 0.4836436985861319
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9999999999999997,
+              0.9999999994638953,
+              0.9945582482046575
+            ],
+            "passAll3": 0.9945582476714698
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9999999999999997,
+              0.9999844455891505,
+              0.9491122365093261
+            ],
+            "passAll3": 0.9490974736276567
+          }
+        },
+        "seconds": 0.7,
+        "scoredHands": 1383
+      },
+      "hitRates": {
+        "straight5": 0.26109501673411434,
+        "straight5Exact": "319695199/1224440064",
+        "straight4": 0.6154423129036065,
+        "straight4Exact": "753572225/1224440064",
+        "kind5": 0.045656533662720794,
+        "kind5Exact": "690169/15116544",
+        "kindN": 5,
+        "seconds": 1.1
+      },
+      "ratioToS0": {
+        "ev": 1.2130476181273395,
+        "passAll3D1": 1.5170331279194884,
+        "passAll3D3": 2.1513846642298966
+      }
+    },
+    "S3": {
+      "set": "S3",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 188.89825933257495,
+        "evExact": "21683868445/114791256",
+        "median": 170,
+        "min": 16,
+        "max": 655,
+        "handShares": {
+          "trips": 0.30276564793402033,
+          "pair": 0.16733418266631736,
+          "two_pair": 0.14849207678326998,
+          "quads": 0.14704292459348994,
+          "full_house": 0.1213519608148551,
+          "straight": 0.10794174078903711,
+          "scatter": 0.005071466419010173
+        },
+        "shares": {
+          "straight": 0.10794174078903711,
+          "all_red": 0.13348133415318672,
+          "all_blue": 0.11419064880690913,
+          "red_group_2plus": 0.7062499690742995,
+          "red_group_3plus": 0.4638357472105715,
+          "short_submit": 0.09547221959135982,
+          "mean_submitted": 4.897843656314729,
+          "mean_unused_rolls": 0.35039966807227896
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9995791505061676,
+              0.9572758373781395,
+              0.7368664834749915
+            ],
+            "passAll3": 0.7050876193030404
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9950647512004289,
+              0.901148824112273,
+              0.5654456999190551
+            ],
+            "passAll3": 0.5070359679647811
+          }
+        },
+        "seconds": 2.0,
+        "scoredHands": 1026
+      },
+      "hitRates": {
+        "straight5": 0.4419353857405306,
+        "straight5Exact": "2818351/6377292",
+        "straight4": 0.794803604204836,
+        "straight4Exact": "3801521/4782969",
+        "kind5": 0.0,
+        "kind5Exact": "0/1",
+        "kindN": 5,
+        "seconds": 4.2
+      },
+      "ratioToS0": {
+        "ev": 1.0436136181841529,
+        "passAll3D1": 1.0754938477187401,
+        "passAll3D3": 1.149333378291488
+      }
+    },
+    "S3+C83": {
+      "set": "S3",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": true,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 2000,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 304.81941446829364,
+        "evExact": "1457941810/4782969",
+        "median": 200,
+        "min": 16,
+        "max": 780,
+        "handShares": {
+          "straight": 0.38141385089470575,
+          "pair": 0.36337759036280604,
+          "trips": 0.08966595852910608,
+          "quads": 0.06284956059719392,
+          "two_pair": 0.037195097856582385,
+          "scatter": 0.03714343015812981,
+          "full_house": 0.028354511601475986
+        },
+        "shares": {
+          "straight": 0.38141385089470575,
+          "all_red": 0.061691623968292496,
+          "all_blue": 0.09251570520319073,
+          "red_group_2plus": 0.31448510329044577,
+          "red_group_3plus": 0.16208109962661268,
+          "short_submit": 0.053834004569128506,
+          "mean_submitted": 4.943623693776815,
+          "mean_unused_rolls": 0.33853663906247355
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9867654273764803,
+              0.9078270385799994,
+              0.8410540718310341
+            ],
+            "passAll3": 0.7534266125439497
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9513846595208493,
+              0.8725619152400331,
+              0.8289041411679153
+            ],
+            "passAll3": 0.6881081586672396
+          }
+        },
+        "seconds": 1.8,
+        "scoredHands": 1026
+      },
+      "hitRates": {
+        "straight5": 0.4419353857405306,
+        "straight5Exact": "2818351/6377292",
+        "straight4": 0.794803604204836,
+        "straight4Exact": "3801521/4782969",
+        "kind5": 0.0,
+        "kind5Exact": "0/1",
+        "kindN": 5,
+        "seconds": 4.2
+      },
+      "ratioToS0": {
+        "ev": 1.6840477680948807,
+        "passAll3D1": 1.1492269390569554,
+        "passAll3D3": 1.5597821941615937
+      }
+    },
+    "S3+C29": {
+      "set": "S3",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 1,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 4,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 240.03669444125606,
+        "evExact": "9184704547/38263752",
+        "median": 237,
+        "min": 18,
+        "max": 655,
+        "handShares": {
+          "straight": 0.5414951466338168,
+          "trips": 0.16124425017180752,
+          "quads": 0.09555003910750832,
+          "two_pair": 0.07890653274148338,
+          "pair": 0.06423139058605648,
+          "full_house": 0.0560132472110942,
+          "scatter": 0.0025593935482333256
+        },
+        "shares": {
+          "straight": 0.5414951466338168,
+          "all_red": 0.09358601320644144,
+          "all_blue": 0.05545692434970831,
+          "red_group_2plus": 0.5445964629919199,
+          "red_group_3plus": 0.28826012671209034,
+          "short_submit": 0.05973198864554631,
+          "mean_submitted": 4.939850984817171,
+          "mean_unused_rolls": 0.6641391048112585
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9999870218784679,
+              0.9966820865205637,
+              0.9586736200142918
+            ],
+            "passAll3": 0.9554804233860749
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9998173771064403,
+              0.992128284100489,
+              0.902031817856692
+            ],
+            "passAll3": 0.8947678447143771
+          }
+        },
+        "seconds": 1.8,
+        "scoredHands": 1026
+      },
+      "hitRates": {
+        "straight5": 0.4419353857405306,
+        "straight5Exact": "2818351/6377292",
+        "straight4": 0.794803604204836,
+        "straight4Exact": "3801521/4782969",
+        "kind5": 0.0,
+        "kind5Exact": "0/1",
+        "kindN": 5,
+        "seconds": 4.2
+      },
+      "ratioToS0": {
+        "ev": 1.3261401352659485,
+        "passAll3D1": 1.4574264089095592,
+        "passAll3D3": 2.0282319494612278
+      }
+    },
+    "S3a": {
+      "set": "S3a",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 149.16266176340991,
+        "evExact": "15220061593/102036672",
+        "median": 140,
+        "min": 16,
+        "max": 655,
+        "handShares": {
+          "trips": 0.27229405815979574,
+          "two_pair": 0.2095157023545417,
+          "pair": 0.17625073561787669,
+          "full_house": 0.13643982822175932,
+          "straight": 0.10502879788160868,
+          "quads": 0.08557543899510953,
+          "scatter": 0.014895438769308352
+        },
+        "shares": {
+          "straight": 0.10502879788160868,
+          "all_red": 0.0852952586824209,
+          "all_blue": 0.3817293322411247,
+          "red_group_2plus": 0.4435077763022299,
+          "red_group_3plus": 0.2550943375534631,
+          "short_submit": 0.12882162601304756,
+          "mean_submitted": 4.861484072608719,
+          "mean_unused_rolls": 0.46534287202154145
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9988114326648766,
+              0.9349898898514631,
+              0.5770695675245516
+            ],
+            "passAll3": 0.5389129148652417
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9933779287446113,
+              0.8383113343400034,
+              0.3530316265899938
+            ],
+            "passAll3": 0.293990609221635
+          }
+        },
+        "seconds": 1.7,
+        "scoredHands": 1257
+      },
+      "hitRates": {
+        "straight5": 0.3431881170461276,
+        "straight5Exact": "13131665/38263752",
+        "straight4": 0.6993459763172205,
+        "straight4Exact": "2973289/4251528",
+        "kind5": 0.0,
+        "kind5Exact": "0/1",
+        "kindN": 5,
+        "seconds": 3.6
+      },
+      "ratioToS0": {
+        "ev": 0.8240848046504295,
+        "passAll3D1": 0.822021984965013,
+        "passAll3D3": 0.6664087785309634
+      }
+    },
+    "S3a+C83": {
+      "set": "S3a",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": true,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 2000,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 246.28174014363188,
+        "evExact": "67012717703/272097792",
+        "median": 84,
+        "min": 16,
+        "max": 780,
+        "handShares": {
+          "pair": 0.3919345806378319,
+          "straight": 0.3044213971423921,
+          "trips": 0.09163714933783806,
+          "scatter": 0.08234985603999315,
+          "two_pair": 0.058143316355907804,
+          "full_house": 0.03847934201538835,
+          "quads": 0.03303435847064867
+        },
+        "shares": {
+          "straight": 0.3044213971423921,
+          "all_red": 0.025696893563913963,
+          "all_blue": 0.2138524189126827,
+          "red_group_2plus": 0.2097511765181836,
+          "red_group_3plus": 0.08867446818532067,
+          "short_submit": 0.06804850147405826,
+          "mean_submitted": 4.926737634092966,
+          "mean_unused_rolls": 0.33633243153990755
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9710928085560218,
+              0.825863212191112,
+              0.713927550409271
+            ],
+            "passAll3": 0.5725626320790943
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9237172667563993,
+              0.7696532231408697,
+              0.6951677406812449
+            ],
+            "passAll3": 0.4942239241734531
+          }
+        },
+        "seconds": 1.6,
+        "scoredHands": 1257
+      },
+      "hitRates": {
+        "straight5": 0.3431881170461276,
+        "straight5Exact": "13131665/38263752",
+        "straight4": 0.6993459763172205,
+        "straight4Exact": "2973289/4251528",
+        "kind5": 0.0,
+        "kind5Exact": "0/1",
+        "kindN": 5,
+        "seconds": 3.6
+      },
+      "ratioToS0": {
+        "ev": 1.3606423840649025,
+        "passAll3D1": 0.8733490297892388,
+        "passAll3D3": 1.1202914355026714
+      }
+    },
+    "S3a+C29": {
+      "set": "S3a",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 1,
+        "c83": false,
+        "c103": false,
+        "permanent": 5,
+        "straightRequiredLength": 4,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 206.9537421261642,
+        "evExact": "42233742209/204073344",
+        "median": 212,
+        "min": 18,
+        "max": 655,
+        "handShares": {
+          "straight": 0.5387249742915958,
+          "trips": 0.1461112285198796,
+          "pair": 0.1300380024154453,
+          "two_pair": 0.0876079729452564,
+          "full_house": 0.04623199588477366,
+          "quads": 0.044324936430698174,
+          "scatter": 0.00696088951235101
+        },
+        "shares": {
+          "straight": 0.5387249742915958,
+          "all_red": 0.04561416218627314,
+          "all_blue": 0.15049097685628599,
+          "red_group_2plus": 0.35828420263125266,
+          "red_group_3plus": 0.14564916670351616,
+          "short_submit": 0.058338496999719214,
+          "mean_submitted": 4.93906629553082,
+          "mean_unused_rolls": 0.590444747159139
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9998651814202064,
+              0.9877123066840675,
+              0.8955587978643692
+            ],
+            "passAll3": 0.8844351916356655
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9987515991096221,
+              0.9704341707853239,
+              0.7874941272510461
+            ],
+            "passAll3": 0.7632571684217095
+          }
+        },
+        "seconds": 1.7,
+        "scoredHands": 1257
+      },
+      "hitRates": {
+        "straight5": 0.3431881170461276,
+        "straight5Exact": "13131665/38263752",
+        "straight4": 0.6993459763172205,
+        "straight4Exact": "2973289/4251528",
+        "kind5": 0.0,
+        "kind5Exact": "0/1",
+        "kindN": 5,
+        "seconds": 3.6
+      },
+      "ratioToS0": {
+        "ev": 1.1433654517524252,
+        "passAll3D1": 1.3490587286872837,
+        "passAll3D3": 1.7301276345512668
+      }
+    },
+    "S4": {
+      "set": "S4",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 4,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 96.9220966776533,
+        "evExact": "488375713/5038848",
+        "median": 80,
+        "min": 12,
+        "max": 627,
+        "handShares": {
+          "pair": 0.4107510288065844,
+          "trips": 0.3283425100340395,
+          "two_pair": 0.1583516708581009,
+          "scatter": 0.054822054564852916,
+          "quads": 0.047732735736422297
+        },
+        "shares": {
+          "straight": 0.0,
+          "all_red": 0.16513060128029264,
+          "all_blue": 0.5079361393715389,
+          "red_group_2plus": 0.3685183597520703,
+          "red_group_3plus": 0.15802619963928263,
+          "short_submit": 0.2293708800106691,
+          "mean_submitted": 3.7460770795229386,
+          "mean_unused_rolls": 0.3511231138545953
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9673700511873625,
+              0.6053568415733407,
+              0.1345439202102383
+            ],
+            "passAll3": 0.07878946845547051
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9060779803299538,
+              0.36951365282327725,
+              0.08161180368695167
+            ],
+            "passAll3": 0.027324299806159635
+          }
+        },
+        "seconds": 0.3,
+        "scoredHands": 627
+      },
+      "hitRates": {
+        "straight5": 0.0,
+        "straight5Exact": "0/1",
+        "straight4": 0.33937208134346053,
+        "straight4Exact": "5130133/15116544",
+        "kind4": 0.1020268918609968,
+        "kind4Exact": "28561/279936",
+        "kindN": 4,
+        "seconds": 0.3
+      },
+      "ratioToS0": {
+        "ev": 0.5354693068805697,
+        "passAll3D1": 0.12018022479624453,
+        "passAll3D3": 0.06193787381932693
+      }
+    },
+    "S4+C103": {
+      "set": "S4",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": false,
+        "c103": true,
+        "permanent": 4,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "3"
+      },
+      "optimal": {
+        "ev": 291.000965101547,
+        "evExact": "488769877/1679616",
+        "median": 240,
+        "min": 37,
+        "max": 1881,
+        "handShares": {
+          "pair": 0.4107510288065844,
+          "trips": 0.3283425100340395,
+          "two_pair": 0.1583516708581009,
+          "scatter": 0.054822054564852916,
+          "quads": 0.047732735736422297
+        },
+        "shares": {
+          "straight": 0.0,
+          "all_red": 0.15538551668952905,
+          "all_blue": 0.5046079977010618,
+          "red_group_2plus": 0.3685183597520703,
+          "red_group_3plus": 0.15802619963928263,
+          "short_submit": 0.21629765374942844,
+          "mean_submitted": 3.77222353204542,
+          "mean_unused_rolls": 0.3511231138545953
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.999994274088334,
+              0.9980397526902057,
+              0.9439079417795405
+            ],
+            "passAll3": 0.9420522546370925
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9999473899863819,
+              0.9896675275297554,
+              0.8809105287432493
+            ],
+            "passAll3": 0.8717626790968385
+          }
+        },
+        "seconds": 0.2,
+        "scoredHands": 627
+      },
+      "hitRates": {
+        "straight5": 0.0,
+        "straight5Exact": "0/1",
+        "straight4": 0.33937208134346053,
+        "straight4Exact": "5130133/15116544",
+        "kind4": 0.1020268918609968,
+        "kind4Exact": "28561/279936",
+        "kindN": 4,
+        "seconds": 0.3
+      },
+      "ratioToS0": {
+        "ev": 1.607704439192442,
+        "passAll3D1": 1.4369439717197885,
+        "passAll3D3": 1.9760845548227521
+      }
+    },
+    "S5": {
+      "set": "S5",
+      "effects": {
+        "colourLevels": {},
+        "c29Sources": 0,
+        "c83": false,
+        "c103": false,
+        "permanent": 6,
+        "straightRequiredLength": 5,
+        "c83HandAdd100": 0,
+        "c103Factor": "1"
+      },
+      "optimal": {
+        "ev": 277.8808724940003,
+        "evExact": "2351797447456025/8463329722368",
+        "median": 216,
+        "min": 37,
+        "max": 1579,
+        "handShares": {
+          "quads": 0.24473599005279748,
+          "full_house": 0.21655612739346225,
+          "trips": 0.16946426356040736,
+          "two_pair": 0.14314466029583373,
+          "straight": 0.09974694781521512,
+          "five_kind": 0.08348743993437394,
+          "pair": 0.042864570947910165
+        },
+        "shares": {
+          "straight": 0.09974694781521512,
+          "all_red": 0.1432022439864717,
+          "all_blue": 0.20792084306496136,
+          "red_group_2plus": 0.6475932903343743,
+          "red_group_3plus": 0.4704232633694481,
+          "short_submit": 0.03584065452138964,
+          "mean_submitted": 4.964159345478611,
+          "mean_unused_rolls": 0.27265733242333695
+        },
+        "stages": {
+          "D1": {
+            "targets": [
+              120,
+              240,
+              400
+            ],
+            "pass": [
+              0.9999999637931353,
+              0.9944386265830997,
+              0.9246093500602053
+            ],
+            "passAll3": 0.9194672189087366
+          },
+          "D3": {
+            "targets": [
+              150,
+              300,
+              480
+            ],
+            "pass": [
+              0.9999564475093711,
+              0.9831093129917693,
+              0.8391852247684052
+            ],
+            "passAll3": 0.8249748785193479
+          }
+        },
+        "seconds": 2.8,
+        "scoredHands": 1383
+      },
+      "hitRates": {
+        "straight5": 0.5177768543293744,
+        "straight5Exact": "45647044175/88159684608",
+        "straight4": 0.7874699405381634,
+        "straight4Exact": "61709423641/78364164096",
+        "kind5": 0.15432916608648312,
+        "kind5Exact": "31494469/204073344",
+        "kindN": 5,
+        "seconds": 3.5
+      },
+      "ratioToS0": {
+        "ev": 1.535219349253279,
+        "passAll3D1": 1.4024942575121204,
+        "passAll3D3": 1.870027422196826
+      }
+    }
+  }
+}

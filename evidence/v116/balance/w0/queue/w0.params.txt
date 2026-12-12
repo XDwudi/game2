@@ -1,0 +1,15 @@
+# W0 parameters (brief section 3). One key=value per line; W0_OVR="k=v;k=v" overrides. Values here = the brief's defaults.
+diamond.k=4
+diamond.perDie=30
+diamond.overlay=artifacts/cache/v116/w0/diamond_overlay_k4.json
+unique.add=C74,C82,C86,C149
+merge.auto=1
+merge.fullSlotBuy=1
+shop.ownedWeight100=150
+# 1 = L2 loot uses the shelf weights too (brief 4.6); 0 = loot candidates are never weighted (DEV_PLAN 4.4)
+shop.ownedWeightLoot=0
+loot.l7.mode=guarantee
+loot.l7.weight=15
+loot.l7.firstCycle=3
+loot.l7.max=2
+loot.l7.count=1

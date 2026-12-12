@@ -1,0 +1,187 @@
+--- src_w0d/Program.cs
++++ src/Program.cs
+@@ -1564,4 +1564,13 @@
+         Console.WriteLine($"W0C endless L7 decisions {l7.Length} (GOLD {l7.Count(x => x.pick == "GOLD")}), merges {merges.Length}; modifiers faced: " + string.Join(" ", e.SelectMany(x => x.modifiers).GroupBy(x => x).OrderBy(g => g.Key).Select(g => g.Key + ":" + g.Count())));
++        // W0E: per modifier id (every id of the pool in use, plus any met; "none" = a boss without a modifier): endless boss
++        // stages that carried it (faced) and runs that ended on such a stage (stopped; capped runs never stop).
++        static string ModKey(string id) => string.IsNullOrEmpty(id) ? "none" : id;
++        var modIds = W0.EndlessPool(cfg).Concat(e.SelectMany(x => x.modifiers).Select(ModKey)).Distinct(StringComparer.Ordinal).OrderBy(x => x, StringComparer.Ordinal).ToArray();
++        var stopsByModifier = new SortedDictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
++        foreach (string id in modIds)
++            stopsByModifier[id] = new Dictionary<string, int> { ["faced"] = e.Sum(x => x.modifiers.Count(m => ModKey(m) == id)), ["stopped"] = e.Count(x => !x.capped && x.stopKind == "boss" && ModKey(x.stopModifier) == id) };
++        Console.WriteLine($"W0E endless pool {W0.EndlessPoolMode} (exclude [{string.Join(",", W0.EndlessPoolExclude)}], {W0.EndlessPool(cfg).Length} ids); stopsByModifier (faced/stopped): " + string.Join(" ", stopsByModifier.Select(kv => kv.Key + ":" + kv.Value["faced"] + "/" + kv.Value["stopped"])));
+         return new { mainWins = n, runs = ok.Length, capped, maxGroups = maxG, groupsClearedMedian = Median(cleared), groupsClearedP90 = Q(cleared, 0.9), groupsClearedMax = n == 0 ? 0 : cleared.Max(),
+-            groupsClearedHistogram = e.GroupBy(x => x.groupsCleared).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(), g => g.Count()), byGroup = groups, stopKinds,
++            groupsClearedHistogram = e.GroupBy(x => x.groupsCleared).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(), g => g.Count()), byGroup = groups, stopKinds, stopsByModifier,
++            pool = new { mode = W0.EndlessPoolMode, exclude = W0.EndlessPoolExclude, ids = W0.EndlessPool(cfg) },
+             enchantsPerCardAtStopHistogram = enchHist, enchantsPerCardAtStopMean = ench.Length == 0 ? 0 : ench.Average(), cardsWithTwoOrMoreEnchantsPct = Pct(ench.Count(x => x >= 2), ench.Length),
+--- src_w0d/W0Check.cs
++++ src/W0Check.cs
+@@ -86,4 +86,4 @@
+         if (W0.K != 4 || W0.PerDie != 30) { Console.WriteLine("w0check expects diamond.k=4 and diamond.perDie=30 (brief 6)"); return 2; }
+-        if (W0.SetId != "std" || W0.SetRolls != 0 || W0.SetSubmits != 0 || W0.SetCards.Length > 0 || W0.SetGold >= 0 || W0.SetHandLevels.Count > 0 || W0.EnchantCap != 5 || W0.EndlessG != "8" || W0.EndlessQ != "1.25" || W0.EndlessNormalRatio != "0.40" || W0.EndlessPressureRatio != "0.75" || W0.EndlessMaxGroups < 3)
+-        { Console.WriteLine("w0check expects the W0C defaults (set.id=std, no set knobs, endless g=8 q=1.25 enchantCap=5, maxGroups >= 3)"); return 2; }
++        if (W0.SetId != "std" || W0.SetRolls != 0 || W0.SetSubmits != 0 || W0.SetCards.Length > 0 || W0.SetGold >= 0 || W0.SetHandLevels.Count > 0 || W0.EnchantCap != 5 || W0.EndlessG != "8" || W0.EndlessQ != "1.25" || W0.EndlessNormalRatio != "0.40" || W0.EndlessPressureRatio != "0.75" || W0.EndlessMaxGroups < 3 || W0.EndlessPoolMode != "final" || W0.EndlessPoolExclude.Length > 0)
++        { Console.WriteLine("w0check expects the W0C defaults (set.id=std, no set knobs, endless g=8 q=1.25 enchantCap=5, maxGroups >= 3, endless.pool=final, no exclude)"); return 2; }
+         Console.WriteLine("w0check: brief section 6, K01-K18 (expected values from the rules; Core = local ScoreCalculator.Evaluate, fast = Build.Score)");
+@@ -343,2 +343,34 @@
+ 
++        // E05 (W0E): endless.pool=all with endless.pool.exclude=B31: the pool = every modifier the main line can draw minus B31
++        // (more than one tier); the first N endless bosses (N = pool size) pairwise different, none B31, the next N the whole
++        // pool again. endless.pool=none: every endless boss without a modifier, and a state holding such plans is valid.
++        {
++            string keepMode = W0.EndlessPoolMode; var keepEx = W0.EndlessPoolExclude;
++            try
++            {
++                W0.EndlessPoolMode = "all"; W0.EndlessPoolExclude = new[] { "B31" };
++                var ext = W0.MakeEndlessCfg(cfg); var g = NewRun(ext); var pool = W0.EndlessPool(cfg); int n = pool.Length;
++                var drawable = cfg.bossModifiers.Where(m => m.minCycle >= 1 && m.minCycle <= cfg.W0MainCount / 3).Select(m => m.id).Where(id => id != "B31").OrderBy(x => x, StringComparer.Ordinal).ToArray();
++                var tiers = pool.Select(id => cfg.Modifier(id).tier).Distinct().OrderBy(x => x).ToArray();
++                Expect("E05", "all minus B31: pool size / tiers (" + string.Join(" ", pool) + ")", drawable.Length + " / >1 tier, no B31", n + " / tiers " + string.Join(",", tiers),
++                    pool.SequenceEqual(drawable) && !pool.Contains("B31") && tiers.Length > 1);
++                var plans = g.W0EndlessPlansForTest(2 * n); var mods = plans.Select(p => p.modifierId).ToArray();
++                bool r1 = mods.Take(n).Distinct().Count() == n && !mods.Contains("B31") && mods.Take(n).OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(pool);
++                bool r2 = mods.Skip(n).Take(n).OrderBy(x => x, StringComparer.Ordinal).SequenceEqual(pool);
++                Expect("E05", "first " + n + " endless bosses pairwise different, no B31 / next " + n + " the whole pool again", "yes / yes", (r1 ? "yes" : "no") + " / " + (r2 ? "yes" : "no") + "  [" + string.Join(" ", mods.Take(n)) + "]", r1 && r2);
++                var st = g.State.Clone(); st.cycles.AddRange(plans.Take(Math.Min(n, W0.EndlessMaxGroups)).Select(p => p.Clone())); bool valid;
++                try { new GameSession(ext, new MemorySaveStore(), st); valid = true; } catch { valid = false; }
++                Expect("E05", "state with the 'all' plans valid", "valid", valid ? "valid" : "invalid", valid);
++
++                W0.EndlessPoolMode = "none"; W0.EndlessPoolExclude = Array.Empty<string>();
++                var g2 = NewRun(ext); var plans2 = g2.W0EndlessPlansForTest(12);
++                bool empty = plans2.All(p => string.IsNullOrEmpty(p.modifierId)) && plans2.All(p => cfg.lootKinds.Any(k => k.id == p.lootKind));
++                Expect("E05", "none: 12 endless bosses without a modifier (loot still drawn)", "yes", (empty ? "yes" : "no") + " [" + string.Join(" ", plans2.Select(p => "'" + p.modifierId + "'/" + p.lootKind)) + "]", empty);
++                var st2 = g2.State.Clone(); st2.cycles.AddRange(plans2.Select(p => p.Clone())); bool valid2;
++                try { new GameSession(ext, new MemorySaveStore(), st2); valid2 = true; } catch { valid2 = false; }
++                Expect("E05", "state with the 'none' plans valid", "valid", valid2 ? "valid" : "invalid", valid2);
++            }
++            finally { W0.EndlessPoolMode = keepMode; W0.EndlessPoolExclude = keepEx; }
++        }
++
+         // E03: enchantment cap. Row: C46 [base10] and C05 (a card that does not score) [slotless]. Main line: both carry one,
+--- src_w0d/e_runcmp.py
++++ src/e_runcmp.py
+@@ -0,0 +1,42 @@
++# W0E: run-by-run comparison of two run JSONs (whole logs[] entries, endless included), ignoring timing fields only.
++# usage: python e_runcmp.py <a.json> <b.json>
++import json, re, sys
++
++TIMING = re.compile(r"([Ss]econds|[Ee]lapsed|^sec[A-Z_]|^sec$|elapsed|^ms[A-Z_]?)", 0)
++
++def strip(x):
++    if isinstance(x, dict):
++        return {k: strip(v) for k, v in x.items() if not TIMING.search(k)}
++    if isinstance(x, list):
++        return [strip(v) for v in x]
++    return x
++
++def load(p):
++    with open(p, encoding="utf-8") as f:
++        return {l["seed"]: l for l in json.load(f)["logs"]}
++
++def first_diff(x, y, path=""):
++    if type(x) != type(y): return path or "/"
++    if isinstance(x, dict):
++        for k in sorted(set(x) | set(y)):
++            if k not in x or k not in y: return path + "/" + k
++            d = first_diff(x[k], y[k], path + "/" + k)
++            if d: return d
++        return None
++    if isinstance(x, list):
++        if len(x) != len(y): return path + " (len)"
++        for i, (a, b) in enumerate(zip(x, y)):
++            d = first_diff(a, b, path + "/" + str(i))
++            if d: return d
++        return None
++    return None if x == y else path
++
++a, b = load(sys.argv[1]), load(sys.argv[2]); bad = 0
++if sorted(a) != sorted(b): print("seed sets differ", sorted(a), sorted(b)); bad += 1
++for seed in sorted(set(a) & set(b)):
++    x, y = strip(a[seed]), strip(b[seed]); d = first_diff(x, y)
++    e = x.get("endless") or {}
++    print(f"seed {seed}: won={x['won']} reached={x['reached']} endless groupsCleared={e.get('groupsCleared')} stop={e.get('stopStage')}/{e.get('stopKind')}/{e.get('stopModifier')} capped={e.get('capped')} -> {'SAME' if not d else 'DIFF at ' + d}")
++    bad += 1 if d else 0
++print(f"compare: {len(set(a) & set(b))} runs, {bad} differing")
++sys.exit(1 if bad else 0)
+--- src_w0d/mkdiff_w0e.py
++++ src/mkdiff_w0e.py
+@@ -0,0 +1,21 @@
++# Writes notes/w0e.diff (unified diff src_w0d -> src: every .cs, .csproj, .ps1 and .py) and prints changed-line counts per file.
++# usage: python mkdiff_w0e.py   (from anywhere; paths are relative to this file)
++import difflib, os
++here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
++old, src = os.path.join(root, "src_w0d"), here
++out = open(os.path.join(root, "notes", "w0e.diff"), "w", encoding="utf-8", newline="\n")
++rows = []
++for dirpath, _, files in os.walk(src):
++    if os.sep + "obj" in dirpath or os.sep + "bin" in dirpath: continue
++    for f in sorted(files):
++        if not f.endswith((".cs", ".csproj", ".ps1", ".py")): continue
++        rel = os.path.relpath(os.path.join(dirpath, f), src)
++        b = open(os.path.join(src, rel), encoding="utf-8-sig").read().splitlines()
++        op = os.path.join(old, rel)
++        a = open(op, encoding="utf-8-sig").read().splitlines() if os.path.exists(op) else []
++        d = list(difflib.unified_diff(a, b, "src_w0d/" + rel, "src/" + rel, lineterm="", n=1))
++        if not d: continue
++        out.write("\n".join(d) + "\n")
++        plus = sum(1 for x in d if x.startswith("+") and not x.startswith("+++")); minus = sum(1 for x in d if x.startswith("-") and not x.startswith("---"))
++        rows.append((rel, "new" if not a else "changed", plus, minus))
++for r in rows: print(f"{r[0]:<45} {r[1]:<8} +{r[2]} -{r[3]}")
+--- src_w0d/Core\Rules\W0.cs
++++ src/Core\Rules\W0.cs
+@@ -56,4 +56,11 @@
+             // 0 = no cap (today's rule).
+-            "c158.maxRepeats=0"
++            "c158.maxRepeats=0",
++            // W0E: the endless boss-modifier pool. final = today's (tier 4 + B19 + B29); all = every modifier the main line
++            // can draw (any tier); none = endless bosses carry no modifier. exclude = ids removed from the pool used.
++            "endless.pool=final", "endless.pool.exclude="
+         };
++
++        // ---- W0E: endless pool switches ----
++        public static string EndlessPoolMode = "final";
++        public static string[] EndlessPoolExclude = Array.Empty<string>();
+ 
+@@ -85,6 +92,12 @@
+         public static int MainStages;
+-        /// <summary>The ids of the endless boss pool: tier 4 (the final pool) + 半吊子 B19 + 凡人 B29, ordinal.</summary>
++        /// <summary>The ids of the endless boss pool, ordinal, minus endless.pool.exclude. endless.pool=final (default): tier 4
++        /// (the final pool) + 半吊子 B19 + 凡人 B29; all (W0E): every modifier the main line can draw (minCycle within the main
++        /// cycles: the regular windows and the final pool); none (W0E): empty (endless bosses carry no modifier).</summary>
+         public static string[] EndlessPool(GameConfig cfg)
+         {
+-            var pool = cfg.bossModifiers.Where(m => m.tier == 4 || m.id == "B19" || m.id == "B29").Select(m => m.id).OrderBy(x => x, StringComparer.Ordinal).ToArray();
++            if (EndlessPoolMode == "none") return Array.Empty<string>();
++            int cycles = cfg.W0MainCount / 3;
++            var src = EndlessPoolMode == "all" ? cfg.bossModifiers.Where(m => m.minCycle >= 1 && m.minCycle <= cycles)
++                : cfg.bossModifiers.Where(m => m.tier == 4 || m.id == "B19" || m.id == "B29");
++            var pool = src.Select(m => m.id).Where(id => Array.IndexOf(EndlessPoolExclude, id) < 0).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+             if (cfg.bossModifiers.First(m => m.id == "B19").displayName != "半吊子" || cfg.bossModifiers.First(m => m.id == "B29").displayName != "凡人")
+@@ -123,3 +136,6 @@
+             foreach (string f in new[] { EndlessG, EndlessQ, EndlessNormalRatio, EndlessPressureRatio }) if (Frac(f).n <= 0) throw new ArgumentException("endless g / q / ratios must be positive decimals");
+-            EndlessPool(cfg);
++            EndlessPoolMode = Eff["endless.pool"]; if (EndlessPoolMode != "final" && EndlessPoolMode != "all" && EndlessPoolMode != "none") throw new ArgumentException("endless.pool: final | all | none");
++            EndlessPoolExclude = Eff["endless.pool.exclude"].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
++            foreach (string id in EndlessPoolExclude) if (!cfg.bossModifiers.Any(m => m.id == id)) throw new ArgumentException("endless.pool.exclude: unknown modifier " + id);
++            if (EndlessPoolMode != "none" && EndlessPool(cfg).Length == 0) throw new ArgumentException("endless.pool.exclude removes the whole pool (use endless.pool=none)");
+         }
+--- src_w0d/Core\Session\GameSession.Validation.cs
++++ src/Core\Session\GameSession.Validation.cs
+@@ -137,3 +137,3 @@
+                 for (int i = cycles; i < s.cycles.Count; i++)
+-                    Check(pool.Contains(s.cycles[i].modifierId) && cfg.lootKinds.Any(k => k.id == s.cycles[i].lootKind), "无尽周期计划无效。");
++                    Check((pool.Length == 0 ? string.IsNullOrEmpty(s.cycles[i].modifierId) : pool.Contains(s.cycles[i].modifierId)) &&cfg.lootKinds.Any(k => k.id == s.cycles[i].lootKind), "无尽周期计划无效。");
+                 Check(s.stage == null || s.stage.stageIndex / 3 < s.cycles.Count, "无尽周期计划缺失。");
+--- src_w0d/Core\Session\GameSession.W0C.cs
++++ src/Core\Session\GameSession.W0C.cs
+@@ -156,3 +156,4 @@
+         {
+-            var pool = W0.EndlessPool(cfg); var used = W0RoundUsed(s, group, pool.Length);
++            var pool = W0.EndlessPool(cfg); if (pool.Length == 0) return "";   // W0E endless.pool=none: no modifier, no ticket
++            var used = W0RoundUsed(s, group, pool.Length);
+             var deck = pool.Where(id => !used.Contains(id)).ToArray(); Check(deck.Length > 0, "没有可用的首领减益。");
+@@ -166,2 +167,3 @@
+             var pool = W0.EndlessPool(cfg); int group = cycleIndex - cfg.W0MainCount / 3 + 1; string current = s.cycles[cycleIndex].modifierId;
++            if (pool.Length == 0 || string.IsNullOrEmpty(current)) return Array.Empty<string>();   // W0E none: nothing to reroll
+             var used = W0RoundUsed(s, group, pool.Length);

@@ -1,0 +1,5 @@
+12-12 12:36:13 START T5_elite_rolls1_D3
+12-12 13:43:25 END   T5_elite_rolls1_D3 | T5_elite_rolls1_D3 exit=0 seconds=4032
+12-12 13:43:25 START T5_elite_subs1_D3
+12-12 15:09:47 END   T5_elite_subs1_D3 | T5_elite_subs1_D3 exit=0 seconds=5182
+QUEUE DONE

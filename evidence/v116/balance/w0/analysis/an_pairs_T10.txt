@@ -1,0 +1,49 @@
+artifacts\cache\v116\sim116w0\results\T10.jsonl pair rows 5344 errors 0 K 4 perDie None
+
+C158,C147 | states 167 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.93 p90 4.1 | best hand / target p50 1.6 p90 6 max 21
+  stars 1,2      stage power vs ref: p50 5.37 p90 10.20 max 25.4 | mean hand / target p50 4.96 p90 25.0 | best hand / target p50 9.2 p90 40 max 140
+  stars 2,1      stage power vs ref: p50 1.08 p90 1.38 max 2.1 | mean hand / target p50 1.01 p90 5.1 | best hand / target p50 1.8 p90 9 max 33
+  stars 2,2      stage power vs ref: p50 7.61 p90 16.12 max 35.8 | mean hand / target p50 6.65 p90 40.6 | best hand / target p50 12.2 p90 65 max 200
+
+C158,C64 | states 167 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.83 p90 3.7 | best hand / target p50 1.3 p90 6 max 23
+  stars 1,2      stage power vs ref: p50 2.41 p90 3.43 max 4.4 | mean hand / target p50 1.92 p90 9.9 | best hand / target p50 3.3 p90 17 max 56
+  stars 2,1      stage power vs ref: p50 1.08 p90 1.36 max 1.9 | mean hand / target p50 0.88 p90 4.9 | best hand / target p50 1.4 p90 8 max 37
+  stars 2,2      stage power vs ref: p50 3.05 p90 4.78 max 5.5 | mean hand / target p50 2.61 p90 15.5 | best hand / target p50 4.2 p90 25 max 105
+
+C158,C65 | states 167 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 1.13 p90 4.6 | best hand / target p50 1.8 p90 8 max 27
+  stars 1,2      stage power vs ref: p50 4.19 p90 6.75 max 7.6 | mean hand / target p50 4.62 p90 23.4 | best hand / target p50 7.5 p90 37 max 170
+  stars 2,1      stage power vs ref: p50 1.11 p90 1.38 max 2.0 | mean hand / target p50 1.25 p90 6.4 | best hand / target p50 2.0 p90 11 max 44
+  stars 2,2      stage power vs ref: p50 7.10 p90 9.86 max 10.7 | mean hand / target p50 6.35 p90 38.3 | best hand / target p50 10.6 p90 60 max 240
+
+C158,C66 | states 167 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.78 p90 3.1 | best hand / target p50 1.3 p90 6 max 48
+  stars 1,2      stage power vs ref: p50 2.01 p90 11.15 max 24.9 | mean hand / target p50 1.50 p90 24.0 | best hand / target p50 3.8 p90 37 max 857
+  stars 2,1      stage power vs ref: p50 1.09 p90 1.30 max 1.8 | mean hand / target p50 0.85 p90 4.2 | best hand / target p50 1.4 p90 7 max 88
+  stars 2,2      stage power vs ref: p50 2.72 p90 21.01 max 60.2 | mean hand / target p50 2.03 p90 46.3 | best hand / target p50 5.3 p90 69 max 2741
+
+C158,C68 | states 167 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.96 p90 4.3 | best hand / target p50 2.1 p90 9 max 48
+  stars 1,2      stage power vs ref: p50 6.01 p90 10.20 max 24.8 | mean hand / target p50 6.12 p90 26.9 | best hand / target p50 16.3 p90 114 max 857
+  stars 2,1      stage power vs ref: p50 1.15 p90 1.41 max 1.9 | mean hand / target p50 1.13 p90 5.5 | best hand / target p50 2.5 p90 13 max 88
+  stars 2,2      stage power vs ref: p50 11.09 p90 19.06 max 56.8 | mean hand / target p50 9.99 p90 59.6 | best hand / target p50 28.1 p90 238 max 2741
+
+C158,C69 | states 167 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 1.81 p90 7.9 | best hand / target p50 2.9 p90 15 max 47
+  stars 1,2      stage power vs ref: p50 39.12 p90 88.27 max 258.8 | mean hand / target p50 68.13 p90 697.1 | best hand / target p50 111.3 p90 1449 max 11266
+  stars 2,1      stage power vs ref: p50 1.30 p90 1.48 max 1.7 | mean hand / target p50 2.36 p90 10.5 | best hand / target p50 3.9 p90 22 max 75
+  stars 2,2      stage power vs ref: p50 109.54 p90 277.81 max 1123.5 | mean hand / target p50 201.13 p90 2148.9 | best hand / target p50 320.8 p90 5693 max 55027
+
+C160,C64 | states 167 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.67 p90 2.4 | best hand / target p50 1.0 p90 4 max 8
+  stars 1,2      stage power vs ref: p50 1.72 p90 2.42 max 5.7 | mean hand / target p50 1.27 p90 4.0 | best hand / target p50 2.0 p90 8 max 22
+  stars 2,1      stage power vs ref: p50 1.67 p90 2.53 max 3.6 | mean hand / target p50 1.20 p90 4.9 | best hand / target p50 1.9 p90 8 max 21
+  stars 2,2      stage power vs ref: p50 3.80 p90 6.68 max 16.8 | mean hand / target p50 2.77 p90 9.2 | best hand / target p50 4.2 p90 17 max 59
+
+C160,C68 | states 167 | reference 1,1
+  stars 1,1      stage power vs ref: p50 1.00 p90 1.00 max 1.0 | mean hand / target p50 0.72 p90 2.5 | best hand / target p50 1.4 p90 6 max 12
+  stars 1,2      stage power vs ref: p50 1.77 p90 2.58 max 21.2 | mean hand / target p50 1.43 p90 5.2 | best hand / target p50 3.4 p90 15 max 120
+  stars 2,1      stage power vs ref: p50 1.70 p90 2.55 max 3.6 | mean hand / target p50 1.27 p90 5.5 | best hand / target p50 2.6 p90 12 max 33
+  stars 2,2      stage power vs ref: p50 4.10 p90 7.84 max 61.7 | mean hand / target p50 2.92 p90 12.8 | best hand / target p50 7.3 p90 37 max 322

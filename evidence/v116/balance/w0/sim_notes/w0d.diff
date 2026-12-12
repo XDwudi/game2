@@ -1,0 +1,241 @@
+--- src_w0c/Fast.cs
++++ src/Fast.cs
+@@ -305,2 +305,4 @@
+     public int lastRetrigEvents, lastRun, lastReqLen, lastFlags; public bool lastStraight;
++    /// <summary>W0D: the repeated-scoring count of the last Score (what C158 reads, before the cap).</summary>
++    public int lastRepeated;
+     /// <summary>Bits of lastFlags: the trigger condition of each new growth card (RULES_DELTA 4.1, 4.3, 5).</summary>
+@@ -878,3 +880,5 @@
+             hf(Math.Min(D.p157max, D.p157base + D.p157per * Math.Max(0, D.initialDice - permDice)) / 100.0), cnt2[157]);
+-        if (on[158] && repeated > 0) X = Split(X, hf(PowI(P.p158echo, repeated)), cnt[158] - cnt2[158], hf(PowI(D.p158echo, repeated)), cnt2[158]);
++        // W0D: each C158 source multiplies for min(repeated, c158.maxRepeats) (0 = no cap).
++        int rep158 = W0.C158Exponent(repeated);
++        if (on[158] && rep158 > 0) X = Split(X, hf(PowI(P.p158echo, rep158)), cnt[158] - cnt2[158], hf(PowI(D.p158echo, rep158)), cnt2[158]);
+         X *= itemMult;
+@@ -882,3 +886,3 @@
+         // p1.1.5 output for the bot's growth estimates and for verify (no effect on the score).
+-        lastRetrigEvents = retrigEvents; lastRun = maxRun; lastReqLen = reqLen; lastStraight = hasStraight;
++        lastRetrigEvents = retrigEvents; lastRepeated = repeated; lastRun = maxRun; lastReqLen = reqLen; lastStraight = hasStraight;
+         lastFlags = (pairKinds >= P.p11pk ? 1 << (int)GrowthFlag.C11 : 0) | (hasStraight ? 1 << (int)GrowthFlag.C83 : 0) | (distinct == n ? 1 << (int)GrowthFlag.C81 : 0)
+@@ -958,3 +962,6 @@
+         best = v; lastPrimary = prim; lastHits = b.lastHits; lastRedN = b.lastRedN; lastRedCount = b.lastRedCount; lastPoolN = h.poolN; Array.Copy(order, bestOrd, n);
+-    }
++        keptRepeated = b.lastRepeated;   // W0D
++    }
++    /// <summary>W0D: the repeated-scoring count (what C158 reads) of the submission kept (bestOrd); after PlayHand = the hand played.</summary>
++    public int keptRepeated;
+     void Try(int n, int[] face, ref double best) { Fill(ord, n, face); Keep(b.Score(h, out int prim), prim, n, ord, ref best); }
+@@ -1208,3 +1215,3 @@
+         Fill(bestOrd, n, face); double fin = b.Score(h, out int p3);
+-        lastPrimary = p3; lastHits = b.lastHits; lastRedN = b.lastRedN; lastRedCount = b.lastRedCount; lastPoolN = h.poolN;
++        lastPrimary = p3; lastHits = b.lastHits; lastRedN = b.lastRedN; lastRedCount = b.lastRedCount; lastPoolN = h.poolN; keptRepeated = b.lastRepeated;
+         return fin;
+--- src_w0c/Program.cs
++++ src/Program.cs
+@@ -181,2 +181,3 @@
+     static bool VerifyW0C; static readonly int[] w0cSets = new int[7], w0cEnch = new int[6]; static int w0cEnchScored, w0cSetScored;
++    static int w0dOver, w0dUnder, w0dOverDia, w0dOverMimic;   // W0D: C158 cap coverage (only with c158.maxRepeats > 0)
+     static int Verify(int n, string outPath)
+@@ -412,2 +413,9 @@
+             var sources = ControllerRules.ResolveSources(snap.equippedControllers, null, snap.disabledControllerIds);
++            // W0D: snapshots where C158 multiplied with the repeated-scoring count above / not above c158.maxRepeats.
++            if (W0.On && W0.C158MaxRepeats > 0 && real.multiplierFactors.Any(f => f.abilityId == "C158"))
++            {
++                bool over = b.lastRepeated > W0.C158MaxRepeats;
++                if (over) { w0dOver++; if (sources.Any(s => s.abilityId == "C158" && s.star == 2 && real.triggeredSourceIds.Contains(s.emitterId))) w0dOverDia++; if (sources.Any(s => s.abilityId == "C158" && s.emitterDefinitionId == "C41")) w0dOverMimic++; }
++                else w0dUnder++;
++            }
+             foreach (var group in sources.Where(s => s.abilityId != null && s.emitterDefinitionId != "C41").GroupBy(s => s.abilityId))
+@@ -647,2 +655,9 @@
+                 w0c.Add(new("W0C set dice: snapshot submitted a set-specific face (ladder / red 6 / blue)", w0cSetScored));
++            }
++            if (W0.C158MaxRepeats > 0)
++            {
++                // W0D (brief 3.2): C158 multiplied with more repeated scorings than the cap (must not be 0), and with at most the cap.
++                w0c.Add(new("W0D C158 multiplied, repeated scorings > c158.maxRepeats=" + W0.C158MaxRepeats, w0dOver));
++                w0c.Add(new("  of them with a star-2 C158 source triggered", w0dOverDia)); w0c.Add(new("  of them with a mimic copying C158", w0dOverMimic));
++                w0c.Add(new("W0D C158 multiplied, repeated scorings 1..c158.maxRepeats", w0dUnder));
+             }
+--- src_w0c/Runner.cs
++++ src/Runner.cs
+@@ -479,2 +479,4 @@
+     /// hand buffer); the sorted single hands of the call are copied to `handsOut` when given.</summary>
++    /// <summary>W0D: when set, Power appends the repeated-scoring count (C158's reading) of every simulated hand (0 = nothing submitted).</summary>
++    public List<int> W0RepeatedOut;
+     public Pw W0Power(RunState st, int hands, ulong seed, StageCtx ctx, List<double> handsOut = null)
+@@ -509,2 +511,3 @@
+             double v = handBuf[h] = cheap.PlayHand(out int prim, out int nSub); sum += v;
++            W0RepeatedOut?.Add(nSub > 0 ? cheap.keptRepeated : 0);   // W0D --c158stats (no effect on anything)
+             if (toll > 0) walletLeft = Math.Max(0, walletLeft - (long)toll * Math.Max(0, cheap.lastRollsUsed - 1));
+--- src_w0c/W0Check.cs
++++ src/W0Check.cs
+@@ -192,4 +192,28 @@
+         W0CCases();
++        W0DCases(k4p);
+         Console.WriteLine($"\nw0check: {checks} checks, {fails} failed");
+         return fails == 0 ? 0 : 1;
++    }
++
++    // ------------------------------------------------------------------ W0D cases (brief W0D 3.3: R01, R02)
++    /// <summary>One-star C158 (x1.12 per repeated scoring) + one-star C65 (last die counted 3 more times) + one-star C64
++    /// (first die counted 2 more times) = 5 repeated scorings. R01 with c158.maxRepeats=4 -> 1.12^4 = 614656/390625;
++    /// R02 with c158.maxRepeats=0 (no cap) -> 1.12^5 = 17210368/9765625. Expected values written by hand from the brief.</summary>
++    static void W0DCases(int[] pips)
++    {
++        int keep = W0.C158MaxRepeats;
++        try
++        {
++            foreach (var (id, cap, want, wantValue) in new[] { ("R01", 4, "614656/390625", 1.57351936), ("R02", 0, "17210368/9765625", 1.7623416832) })
++            {
++                W0.C158MaxRepeats = cap;
++                var with = Score(new[] { One("C158", 1), One("C65", 2), One("C64", 3) }, pips);
++                var without = Score(new[] { One("C65", 2), One("C64", 3) }, pips);
++                Expect(id, "repeated scorings (retriggers C64 2 + C65 3)", 5, with.real.pipRetriggers.Sum(), with.real.pipRetriggers.Sum() == 5);
++                Expect(id, "C158 factor, c158.maxRepeats=" + cap, want, Factor(with.real, "C158"), Factor(with.real, "C158") == want);
++                Expect(id, "score with C158 / without", wantValue, Ratio(with, without), Near(Ratio(with, without), wantValue));
++                Agree(id, with, without);
++            }
++        }
++        finally { W0.C158MaxRepeats = keep; }
+     }
+--- src_w0c/W0Diamond.cs
++++ src/W0Diamond.cs
+@@ -26,3 +26,3 @@
+         int limit = int.Parse(Arg(args, "--limit", "0"), CultureInfo.InvariantCulture); string pairsArg = Arg(args, "--pairs", null);
+-        if (dir == null || outPath == null) { Console.WriteLine("usage: diamond --states <dir> --out <x.jsonl> [--hands 300] [--limit N] [--pairs \"C158,C68;C158,C64\"]"); return 2; }
++        if (dir == null || outPath == null) { Console.WriteLine("usage: diamond --states <dir> --out <x.jsonl> [--hands 300] [--limit N] [--pairs \"C158,C68;C158,C64\"] [--c158stats]"); return 2; }
+         if (hands > 4096) { Console.WriteLine("--hands at most 4096"); return 2; }
+@@ -35,5 +35,6 @@
+         foreach (var pr in pairs) foreach (var id in pr) cfg.Controller(id);
++        var ctx = new StageCtx { boss = true, disabled = Array.Empty<string>() };
++        if (args.Contains("--c158stats")) return C158Stats(files, cfg, P, par, hands, ctx, outPath);
+         Console.WriteLine($"diamond: {files.Length} states from {dir}, {hands} hands, K={W0.K}, perDie={W0.PerDie}, pairs={pairs.Length}");
+         var rows = new ConcurrentDictionary<int, List<string>>(); int done = 0, errors = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
+-        var ctx = new StageCtx { boss = true, disabled = Array.Empty<string>() };
+         Parallel.For(0, files.Length, par, fi =>
+@@ -82,2 +83,42 @@
+ 
++    /// <summary>W0D --c158stats (brief W0D 3.4): every state as it is (build unchanged), `hands` simulated hands with the same
++    /// machinery and seed as the power estimate above; per hand the repeated-scoring count of the submission played (what C158
++    /// reads before any cap: retriggers of unsealed dice + C94 sources per unsealed die; 0 when nothing was submitted). One line
++    /// per state: hasC158 (an alive C158 held), its stars, mean / median / p90 / p99 / max, the shares of hands >= 8 / 12 / 16 /
++    /// 20 / 24, and the histogram. States without C158 get the same line (hasC158=false): the count does not depend on holding
++    /// C158 except through the bot's ordering choices.</summary>
++    static int C158Stats(string[] files, GameConfig cfg, Params P, ParallelOptions par, int hands, StageCtx ctx, string outPath)
++    {
++        Console.WriteLine($"diamond --c158stats: {files.Length} states, {hands} hands, c158.maxRepeats={W0.C158MaxRepeats}");
++        var rows = new string[files.Length]; int done = 0, errors = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
++        int[] thresholds = { 8, 12, 16, 20, 24 };
++        Parallel.For(0, files.Length, par, fi =>
++        {
++            try
++            {
++                var dump = JsonSerializer.Deserialize<W0StateDump>(File.ReadAllText(files[fi]), Runner.DumpJson);
++                var st = dump.state; new GameSession(cfg, new MemorySaveStore(), st);
++                var runner = new Runner(cfg, P, new BotOptions()); ulong seed = 0xD1A40000UL + dump.seed;
++                var reps = new List<int>(hands); runner.W0RepeatedOut = reps;
++                var pw = runner.W0Power(st, hands, seed, ctx); runner.W0RepeatedOut = null;
++                var a = reps.OrderBy(x => x).ToArray(); int n = a.Length;
++                var c158 = st.controllers.Where(c => c.alive && c.definitionId == "C158").ToArray();
++                var hist = a.GroupBy(x => x).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(CultureInfo.InvariantCulture), g => g.Count());
++                rows[fi] = JsonSerializer.Serialize(new
++                {
++                    seed = dump.seed, difficulty = dump.difficulty, hasC158 = c158.Length > 0, c158Stars = c158.Select(c => c.star).ToArray(),
++                    mimics = st.controllers.Count(c => c.alive && c.definitionId == "C41"), hands = n,
++                    mean = n == 0 ? 0 : a.Average(), median = n == 0 ? 0 : a[n / 2], p90 = n == 0 ? 0 : a[Math.Min(n - 1, (int)(n * 0.9))], p99 = n == 0 ? 0 : a[Math.Min(n - 1, (int)(n * 0.99))], max = n == 0 ? 0 : a[n - 1],
++                    ge = thresholds.ToDictionary(t => t.ToString(CultureInfo.InvariantCulture), t => n == 0 ? 0.0 : a.Count(x => x >= t) / (double)n),
++                    hist, stageMean = pw.mean, c158MaxRepeats = W0.C158MaxRepeats, build = st.controllers.Where(c => c.alive).Select(c => c.definitionId + (c.star == 2 ? "*" : "")).ToArray()
++                });
++            }
++            catch (Exception e) { System.Threading.Interlocked.Increment(ref errors); rows[fi] = JsonSerializer.Serialize(new { file = Path.GetFileName(files[fi]), error = e.Message }); Console.WriteLine(files[fi] + ": " + e.Message); }
++            int d = System.Threading.Interlocked.Increment(ref done); if (d % 20 == 0) Console.WriteLine($"  {d}/{files.Length} states, {sw.Elapsed.TotalSeconds:F0}s");
++        });
++        File.WriteAllLines(outPath, rows);
++        Console.WriteLine($"diamond --c158stats: wrote {rows.Length} lines to {outPath}; errors={errors}; {sw.Elapsed.TotalSeconds:F0}s");
++        return errors == 0 ? 0 : 1;
++    }
++
+     /// <summary>--pairs: the listed cards (every one-star / diamond combination) replace the weakest cards of the build.</summary>
+--- src_w0c/c158sum.py
++++ src/c158sum.py
+@@ -0,0 +1,27 @@
++# W0D: summary of a `diamond --c158stats` file: states with / without C158, and across states the distribution (min, p10,
++# median, p90, max) of the per-state per-hand median, p90, p99, max and of the shares >= 8 / 12 / 16 / 20 / 24.
++# usage: python c158sum.py <d_c158stats.jsonl>
++import json, sys
++
++rows = [json.loads(l) for l in open(sys.argv[1], encoding="utf-8") if l.strip()]
++err = [r for r in rows if "error" in r]
++ok = [r for r in rows if "error" not in r]
++print(f"states {len(rows)}, errors {len(err)}, hands per state {sorted(set(r['hands'] for r in ok))}, c158.maxRepeats {sorted(set(r['c158MaxRepeats'] for r in ok))}")
++
++def q(v, p):
++    v = sorted(v); return v[min(len(v) - 1, int(len(v) * p))]
++
++def dist(v):
++    return f"min {min(v):g} p10 {q(v, .1):g} median {q(v, .5):g} p90 {q(v, .9):g} max {max(v):g}" if v else "-"
++
++for flag in (True, False):
++    g = [r for r in ok if r["hasC158"] is flag]
++    print(f"\nhasC158={str(flag).lower()}: {len(g)} states" + (f" (stars {sorted(set(s for r in g for s in r['c158Stars']))})" if flag else ""))
++    if not g: continue
++    for k in ("mean", "median", "p90", "p99", "max"):
++        print(f"  per-hand {k:<6} across states: {dist([r[k] for r in g])}")
++    for t in ("8", "12", "16", "20", "24"):
++        v = [r["ge"][t] for r in g]
++        print(f"  share of hands >= {t:<2}: {dist([round(x, 3) for x in v])}; states with any {sum(1 for x in v if x > 0)}")
++    if flag:
++        print("  per state (seed: median / p90 / p99 / max):", ", ".join(f"{r['seed']}: {r['median']}/{r['p90']}/{r['p99']}/{r['max']}" for r in sorted(g, key=lambda r: r["seed"])))
+--- src_w0c/mkdiff_w0d.py
++++ src/mkdiff_w0d.py
+@@ -0,0 +1,21 @@
++# Writes notes/w0d.diff (unified diff src_w0c -> src: every .cs, .csproj, .ps1 and .py) and prints changed-line counts per file.
++# usage: python mkdiff_w0d.py   (from anywhere; paths are relative to this file)
++import difflib, os
++here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
++old, src = os.path.join(root, "src_w0c"), here
++out = open(os.path.join(root, "notes", "w0d.diff"), "w", encoding="utf-8", newline="\n")
++rows = []
++for dirpath, _, files in os.walk(src):
++    if os.sep + "obj" in dirpath or os.sep + "bin" in dirpath: continue
++    for f in sorted(files):
++        if not f.endswith((".cs", ".csproj", ".ps1", ".py")): continue
++        rel = os.path.relpath(os.path.join(dirpath, f), src)
++        b = open(os.path.join(src, rel), encoding="utf-8-sig").read().splitlines()
++        op = os.path.join(old, rel)
++        a = open(op, encoding="utf-8-sig").read().splitlines() if os.path.exists(op) else []
++        d = list(difflib.unified_diff(a, b, "src_w0c/" + rel, "src/" + rel, lineterm="", n=1))
++        if not d: continue
++        out.write("\n".join(d) + "\n")
++        plus = sum(1 for x in d if x.startswith("+") and not x.startswith("+++")); minus = sum(1 for x in d if x.startswith("-") and not x.startswith("---"))
++        rows.append((rel, "new" if not a else "changed", plus, minus))
++for r in rows: print(f"{r[0]:<45} {r[1]:<8} +{r[2]} -{r[3]}")
+--- src_w0c/Core\Rules\ScoreCalculator.cs
++++ src/Core\Rules\ScoreCalculator.cs
+@@ -356,3 +356,4 @@
+                     case "C157": num = Math.Min(q.maxScoreMultiplier100, checked(q.scoreMultiplier100 + q.perMissingDie100 * Math.Max(0, cfg.initialDiceCount - s.permanentDiceCount))); den = 100; break;
+-                    case "C158": if (repeatedScores == 0) multiply = false; else { num = BigInteger.Pow(q.echoMultiplier100, repeatedScores); den = BigInteger.Pow(100, repeatedScores); } break;
++                    // W0D: each source multiplies for min(repeatedScores, c158.maxRepeats) (0 = no cap).
++                    case "C158": { int r158 = W0.C158Exponent(repeatedScores); if (r158 == 0) multiply = false; else { num = BigInteger.Pow(q.echoMultiplier100, r158); den = BigInteger.Pow(100, r158); } break; }
+                     default:
+--- src_w0c/Core\Rules\W0.cs
++++ src/Core\Rules\W0.cs
+@@ -53,4 +53,13 @@
+             "endless.on=0", "endless.maxGroups=30", "endless.g=8", "endless.q=1.25", "endless.normalRatio=0.40", "endless.pressureRatio=0.75",
+-            "endless.l7.every=3", "endless.enchantCap=5", "endless.measureHands=300"
++            "endless.l7.every=3", "endless.enchantCap=5", "endless.measureHands=300",
++            // W0D (docs/specs/v116/briefs/W0D_BOOMERANG_CAP.md 3.1): C158 multiplies for min(repeated scorings, cap) per source;
++            // 0 = no cap (today's rule).
++            "c158.maxRepeats=0"
+         };
++
++        // ---- W0D: C158 cap ----
++        /// <summary>c158.maxRepeats (0 = no cap). Stays 0 while W0 is off.</summary>
++        public static int C158MaxRepeats;
++        /// <summary>The number of repeated scorings one C158 source multiplies for (every source alike: one-star, star 2, mimic).</summary>
++        public static int C158Exponent(int repeatedScores) => C158MaxRepeats > 0 && repeatedScores > C158MaxRepeats ? C158MaxRepeats : repeatedScores;
+ 
+@@ -192,2 +201,3 @@
+             ReadSetAndEndless(cfg);
++            C158MaxRepeats = Int("c158.maxRepeats"); if (C158MaxRepeats < 0) throw new ArgumentException("c158.maxRepeats must be 0 (no cap) or positive.");
+             // W0C 4: the process configuration gets the endless stages (the main line keeps its 24; see MakeEndlessCfg).
