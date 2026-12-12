@@ -1,0 +1,99 @@
+{
+  "schema": "v115-release-1",
+  "plan": {
+    "schema": "v115-release-plan-1",
+    "tag": "p1.1.5-rc.1",
+    "title": "骰子构筑 v1.1.5 试玩版（p1.1.5-rc.1）",
+    "branch": "codex/v1.1.5",
+    "target": "70f5450e998d0ff3b66ffef55fb482debb808b75",
+    "sourceCommit": "ad76e25c7f65a6156e31ab942a97bfde000feb8d",
+    "identity": {
+      "releaseVersion": "p1.1.5",
+      "artVersion": "art1.1.5",
+      "sourceCommit": "ad76e25c7f65a6156e31ab942a97bfde000feb8d",
+      "contentConfigVersion": "p1.1.5",
+      "contentConfigSha256": "3f9df7c1842c2140c9869ee7290f5ed03fca8772122b2e67d9ac3ce48bbe3650",
+      "saveSchemaVersion": 11,
+      "goldenCaseSetSha256": "a2edfb055ec955d202627d74ac54ed50863d362dc799b713fd1af5a8662fee61",
+      "unityEditorVersion": "6000.6.7f1",
+      "backend": "Mono"
+    },
+    "gateSha256": "bb7eae59b16ca5396652762a3c6a40ddaff9874898d121d2bf1c31be5a78fb54",
+    "notes": {
+      "path": "docs/specs/v115/RELEASE_NOTES.md",
+      "sha256": "2f5f95e57a3567d29f75e2703aaaa9ea02847454ce8d104381a15accd13a0170"
+    },
+    "independentReview": {
+      "path": "evidence/v115/review/final.md",
+      "sha256": "f8f08f0ccf4f81e3dea73fbbc9ee78babbbde72c08033df226faccf175f171a1"
+    },
+    "approvals": {
+      "path": "evidence/v115/review/approvals.json",
+      "sha256": "98937370fae0c2a86e980b5d6114cf080f29b9da8b97f922659ef456f9c99b84"
+    },
+    "windowsReplays": {
+      "path": "evidence/v115/replays/final/index.json",
+      "sha256": "ea49642917c7a7c32e6a2cf8c4dac5915d2e865046f42df4921cae3ffc938b3a"
+    },
+    "assets": [
+      {
+        "name": "DicePrototype-p1.1.5-win-x64.zip",
+        "bytes": 465880726,
+        "sha256": "ee7beb04dcd7fae486a036e4fc57281a2ddb20140f9a34b3a869a9b716b1296b",
+        "platform": "windows",
+        "buildGuid": "03aed95cccde4f4a869ac7336e5b3675",
+        "packageReceipt": {
+          "path": "evidence/v115/packages/DicePrototype-p1.1.5-win-x64.zip.json",
+          "sha256": "ee6c94757b8b1c874a6c778048e5aec98689d296c3315350ba05a7ba28f98803"
+        },
+        "buildReport": {
+          "path": "evidence/v115/unity/build-windows-03aed95cccde4f4a869ac7336e5b3675.json",
+          "sha256": "81e73faf26f009ef8119fba9ffa9e8fa6adab95f5b2885263f43cdbfddb4f6ea"
+        },
+        "nativeBuildReport": {
+          "path": "evidence/v115/unity/build-windows-03aed95cccde4f4a869ac7336e5b3675.buildreport",
+          "sha256": "cb526899d8d1089055b3c5289ddd0ee8208314b39808561c3e64bd98efb1993a"
+        }
+      },
+      {
+        "name": "DicePrototype-p1.1.5-macos-universal.zip",
+        "bytes": 506306471,
+        "sha256": "2f1fe53ef586a6d26ac2b67005da81cc5717afaf3c97f90223fe14904f39636c",
+        "platform": "macos",
+        "buildGuid": "f9a8a7fe79c94f8389690395bf158d47",
+        "packageReceipt": {
+          "path": "evidence/v115/packages/DicePrototype-p1.1.5-macos-universal.zip.json",
+          "sha256": "a48037f3ec14115cd12a4f9bec7c27c3ec9877628ef04505164a5a6e008471cb"
+        },
+        "buildReport": {
+          "path": "evidence/v115/unity/build-macos-f9a8a7fe79c94f8389690395bf158d47.json",
+          "sha256": "32cc6104ae7e87f1cd530bd56092279aff3c49e606589c49b51176114626f680"
+        },
+        "nativeBuildReport": {
+          "path": "evidence/v115/unity/build-macos-f9a8a7fe79c94f8389690395bf158d47.buildreport",
+          "sha256": "a8f83e92933abc70fc447fc2fc8c7fd410176f6f485b8991b28e43533b700d3d"
+        }
+      }
+    ]
+  },
+  "planSha256": "db8fb6d0c4c8edfc277dcf11aa61cd7bc244443fca4b8bee75b25b595b4b681a",
+  "releaseId": 479145413,
+  "url": "https://github.com/XDwudi/game2/releases/tag/p1.1.5-rc.1",
+  "tag": "p1.1.5-rc.1",
+  "target": "70f5450e998d0ff3b66ffef55fb482debb808b75",
+  "assets": [
+    {
+      "name": "DicePrototype-p1.1.5-win-x64.zip",
+      "id": 868515502,
+      "bytes": 465880726,
+      "remoteDownloadSha256": "ee7beb04dcd7fae486a036e4fc57281a2ddb20140f9a34b3a869a9b716b1296b"
+    },
+    {
+      "name": "DicePrototype-p1.1.5-macos-universal.zip",
+      "id": 868617021,
+      "bytes": 506306471,
+      "remoteDownloadSha256": "2f1fe53ef586a6d26ac2b67005da81cc5717afaf3c97f90223fe14904f39636c"
+    }
+  ],
+  "utc": "2026-12-12T05:00:23.365521+00:00"
+}
