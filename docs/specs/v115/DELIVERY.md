@@ -74,3 +74,9 @@ python tools/replay_v115.py --trace evidence/v115/balance/trace_p115_D1_5000.jso
   - 推送的是版本分支 `codex/v1.1.5`，不推 `main`。
   - 预发行标签 `p1.1.5-rc.1`。
 - CP2 由用户在预发行后试玩。
+
+## 第 7 轮复核之后的发布（用户决定）
+
+- 冻结 `ad76e25c` 的独立复核第 7 轮两个结论都是“有缺陷”（F19–F21，[报告](../../../evidence/v115/review/round7-ad76e25c.md)，即 `final.md`）。用户 2026-12-12 决定以这个冻结发布、发现作为已知问题、不改代码、不再复核，见 [R7_DECISION](R7_DECISION.md)。第 7 轮之后写好的修正在本地分支 `codex/v1.1.5-r7-fixes`，不在本版。
+- `approvals.json` 照实写第 7 轮的两个结论（`defects`），以 `releaseDecision` 引用 R7_DECISION 的 SHA-256；实施方加上第 7 轮之后做对抗检查的子代理。
+- 冻结的发布工具只接受两个结论都通过的审批记录，所以发布经 `evidence/v115/delivery/publish_p115_with_user_decision.py` 运行：只把这一项换成“结论照实为有缺陷、并有用户的发布决定”，工具的其余检查照常。复核报告与审批记录随发布提交入库，由工具按发布提交核对，发布说明不再另加散列注释。

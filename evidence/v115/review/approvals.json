@@ -1,0 +1,60 @@
+{
+  "version": "p1.1.5",
+  "cp1": {
+    "status": "approved",
+    "authority": "user",
+    "at": "2026-12-07",
+    "decision": {
+      "path": "docs/specs/v115/CP1_DECISION.md",
+      "sha256": "023570062a161227ebbf7413f61507c66d81f7beec17b917605fb40bc05e90f1"
+    },
+    "reviewPack": {
+      "path": "docs/specs/v115/CP1_REVIEW.md",
+      "sha256": "03ec25c0b83eed9019438f70f048fa37057157a5c7b439719ec3ad14b0e2fb3c"
+    },
+    "evidenceIndex": {
+      "path": "docs/specs/v115/CP1_INDEX.json",
+      "sha256": "424383a056ae4b7714851954ce41ab1c18693487944435e2cc922f2df01b1b8d"
+    }
+  },
+  "independentReview": {
+    "reviewer": "V1.1.5 冻结版本独立只读复核第 7 轮（Codex 会话 01a267ef-3d82-7670-b202-dcd8192f073a）",
+    "implementers": [
+      "Claude 协调会话（规则、配置、界面、测试、冻结）",
+      "Codex W8A 新卡样张会话",
+      "Codex W8B 美术会话 01a25135-cc2c-71b1-bdc9-64352d7cb147",
+      "Codex W9A 规则用例会话",
+      "Codex W9B 交付脚本会话",
+      "Codex W9D 边界与连携用例会话 01a254c7-a0ab-7291-8d33-18bfd6c65a74",
+      "子代理 W4、W5、W5B、W9C",
+      "第 4 轮之后的只读对抗检查子代理",
+      "第 5 轮之后的对抗检查子代理与登记核对子代理",
+      "第 6 轮之后的对抗检查子代理",
+      "第 7 轮之后的对抗检查子代理"
+    ],
+    "independent": true,
+    "readOnly": true,
+    "sourceCommit": "ad76e25c7f65a6156e31ab942a97bfde000feb8d",
+    "report": {
+      "path": "evidence/v115/review/final.md",
+      "sha256": "f8f08f0ccf4f81e3dea73fbbc9ee78babbbde72c08033df226faccf175f171a1"
+    },
+    "specification": "defects",
+    "productionQuality": "defects",
+    "findings": [
+      "F19 (V115-D03)",
+      "F20",
+      "F21 (V115-Z02)"
+    ]
+  },
+  "releaseDecision": {
+    "status": "release-with-known-issues",
+    "authority": "user",
+    "at": "2026-12-12",
+    "record": {
+      "path": "docs/specs/v115/R7_DECISION.md",
+      "sha256": "3c1ac78fb1e0ca2fdf85929f06a64a3a6a4cd6c860e482820fc039f9ce7fbb4d"
+    },
+    "summary": "以冻结 ad76e25c 发布 p1.1.5-rc.1；第 7 轮的发现作为已知问题，不改代码、不再复核"
+  }
+}

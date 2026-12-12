@@ -2,7 +2,7 @@
 
 ## V1.1.5 开发中（2026-12-06 开工）
 
-状态 REVIEW（冻结 `ad76e25c`，第 7 轮独立复核进行中）。用户指示按[V1.1.5 方案](specs/v115/UPDATE_PLAN.md)开发，Claude 统筹并负责规则、配置、模拟、校准与界面，Codex 负责新卡生图，独立参考实现由不读游戏代码的子代理完成。分支 `codex/v1.1.5`，起点 `ba9c7ba8`。[任务契约与开发记录](tasks/P0-V115.md)
+状态：按用户决定以冻结 `ad76e25c` 发布预发行 `p1.1.5-rc.1`，第 7 轮复核的发现（F19–F21）作为已知问题（[R7_DECISION](specs/v115/R7_DECISION.md)）；CP2 待用户试玩。用户指示按[V1.1.5 方案](specs/v115/UPDATE_PLAN.md)开发，Claude 统筹并负责规则、配置、模拟、校准与界面，Codex 负责新卡生图，独立参考实现由不读游戏代码的子代理完成。分支 `codex/v1.1.5`，起点 `ba9c7ba8`。[任务契约与开发记录](tasks/P0-V115.md)
 
 - 方案 §2.2、§2.3 中没有单独答复的 R1–R4、Q2–Q8 按方案推荐执行，逐条列在任务契约里；新卡与难度的名称、新卡插画、“恰好”条件、老玩家解锁在 CP1 请用户确认。
 - 已完成并提交：[规则细则](specs/v115/RULES_DELTA.md)与[实施读法](specs/v115/W4_OPEN_READINGS.md)；配置生成器 `tools/v115_config.py`（p1.1.5、存档结构 11、五档难度曲线为方案 §5.2 的初值）；规则与会话核心（散点与颜色进牌型倍率、简单顺子叠加、50 张改动卡、3 张新卡、成长与连携事件、按本局难度取目标）；正式记录加最高通关难度；新局面板的难度选择与对局中的难度显示；[卡面文字草稿](specs/v115/CARD_TEXT.md)。
@@ -116,7 +116,13 @@
     - 六套风格 × 11 档巡检全部 PASS；宿主规则 4,598、会话 661、表现 2,914、Python 783；PDB 0 不符；门禁绑定 11,247 个文件。
     - 构建 Windows `03aed95c…`、macOS `f9a8a7fe…`；ZIP 465,880,726 / 506,306,471 字节。
     - 解压 Windows 包回放：一档六风格、三档默认，全部 RunWon，解锁记录正确，玩家日志错误 0。七局的结果页都没有上一关的达标小勾与结算单按钮。
-  - **独立复核第 7 轮进行中**（新的 Codex 只读会话，[任务书](specs/v115/briefs/W9R_INDEPENDENT_REVIEW.md)）。
+  - **独立复核第 7 轮：规格符合性有缺陷，制作质量有缺陷**（新的 Codex 只读会话 `01a267ef…`，[报告](../evidence/v115/review/round7-ad76e25c.md)）。33 项中 31 项通过，D03 与 Z02 有缺陷；F17 的复查未完成（手册分隔线缺像素原件）。
+    - F19（D03）：锁文件打不开时写入不加锁照常进行并报成功，两份游戏同时写会互相换回；macOS 的 Mono 下两个进程之间没有互斥。
+    - F20：一笔购买连同它自己的回执一起改，读档仍接受。
+    - F21（Z02）：六张卡不再检查“两张启用的同名卡都不触发”，T-015 没有写明。
+    - 协调者写好了修正并在冻结前验证（EditMode 8,308 全过，相关 PlayMode 两档通过，三个宿主全过；对抗检查指出 F20 的修正挡不住一致改写之后所有回执与钱包）。
+  - **用户决定（2026-12-12）：以 `ad76e25c` 发布，发现作为已知问题，不改代码、不再复核**（[R7_DECISION](specs/v115/R7_DECISION.md)）。修正保留在本地分支 `codex/v1.1.5-r7-fixes`（`e5d3210a`），登记草稿在 `artifacts/cache/v115/r7fix/register-draft.md`；以后采用要重新冻结并独立复核。发布说明加了“已知问题”一节。
+  - 发布经 `evidence/v115/delivery/publish_p115_with_user_decision.py` 运行冻结的发布工具：只把“两个复核结论都通过”换成“结论照实为有缺陷、并有用户的发布决定”，其余检查照常。
   - **风险（已缓解）**：Unity 授权客户端曾报 “Access token is unavailable”。2026-12-10 上午的运行日志里它在启动后又成功刷新了访问令牌；若再出现失败，需要用户在 Unity Hub 重新登录。
 - 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/**`、`tools/v115_*`、`tools/art_v11/install_art.py` 归 Claude；W8B 期间 `ArtSource/Art11/<五套>/illustrations/C159–C161`、`ArtSource/Art11/*/icons/icon_C159–C161.png`、`subjects.json` 的三条、`tools/art_v11/install_manifests/v115-*`、`artifacts/cache/v115/art/` 归 Codex。Unity 编辑器写操作只由 Claude 串行执行；Codex 生图期间不跑 PlayMode 窗口测试。
 - 依据：四轮方案与候选细则在 `docs/specs/v115/`。试算数值来自仓库外的模拟器副本（本机 `artifacts/cache/v115/sim115r4/`，不入库），正式数值以 W5、W6 在真实规则上的实测为准。
