@@ -137,6 +137,7 @@ namespace DiceCraft.Core
             }
             Check(s.processedReceipts.Select(x => x.commandId).Distinct().Count() == s.processedReceipts.Count, "命令回执重复。");
             for (int i = 1; i < s.processedReceipts.Count; i++) Check(s.processedReceipts[i].actionSequence > s.processedReceipts[i - 1].actionSequence, "回执序号无序。");
+            ValidateGoldChain(s);
             ValidateRandomRecords(s.lastRandomResults); ValidateRandomOverrides(s);
             if (s.lastSubmission != null) ValidateSubmissionHistory(s.lastSubmission, s.runId);
         }
@@ -420,6 +421,22 @@ namespace DiceCraft.Core
             { var offers = shop.offers.Where(o => o.category == category).ToArray(); Check(offers.Select(o => (o.groupId ?? "") + "/" + o.contentId).Distinct().Count() == offers.Length, "同批商品定义重复。"); }
             var cards = shop.offers.Where(o => o.category == "controller").Select(o => o.controller).ToArray();
             Check(cards.Select(c => c.instanceId).Distinct().Count() == cards.Length && shop.offers.Where(o => o.category == "controller" && !o.sold).All(o => !instances.Contains(o.controller.instanceId)), "商品实例与装备身份冲突。");
+        }
+
+        /// <summary>
+        /// v1.1.5 (independent review round 7, F20): the gold runs on from one command to the next. Every command's receipt
+        /// keeps the gold the run held before it and after it, and a run keeps all its receipts from its NewRun on, so in a run
+        /// each receipt starts with what the one before left, and the last leaves what the run holds now. A purchase edited
+        /// together with its own receipt (a lower price, the gold kept) passes the checks of that receipt alone but no longer
+        /// joins the next one, or the wallet. A debug workspace starts without the receipts of the run it copies and may set
+        /// any amount of gold, so only the receipts' own checks apply there.
+        /// </summary>
+        private static void ValidateGoldChain(RunState s)
+        {
+            if (s.debugWorkspace || s.processedReceipts.Count == 0) return;
+            const string broken = "命令回执的金币前后不接。";
+            for (int i = 1; i < s.processedReceipts.Count; i++) Check(s.processedReceipts[i].goldBefore == s.processedReceipts[i - 1].goldAfter, broken);
+            Check(s.processedReceipts[s.processedReceipts.Count - 1].goldAfter == s.gold, broken);
         }
 
         /// <summary>

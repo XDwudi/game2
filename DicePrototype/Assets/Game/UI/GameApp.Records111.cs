@@ -56,9 +56,8 @@ namespace DiceCraft
                 unlockRun115=state.runId;unlockTier115=store.ClearedByLastNote;unlockSet116=set;
                 unlockSets116=set==GameConfig.StandardSetId&&!setsBefore&&store.IsStartingSetUnlocked(GameConfig.StartingSetIds.Last());
             }
+            // v1.1.5 (review round 7, F19): a lock file that cannot be used is one of these too; the record is never written without the lock.
             if(store.LastWriteIssue!=null)Debug.LogWarning("历史记录没能写入，下次操作时重试："+store.LastWriteIssue);
-            // v1.1.5 (review round 6): written, but without the record's lock; another copy of the game is not kept out.
-            if(store.LastLockIssue!=null)Debug.LogWarning("历史记录的锁文件打不开，这次没有加锁就写入了："+store.LastLockIssue);
         }
 
         // ---------------------------------------------------------------- texts

@@ -93,7 +93,8 @@ namespace DiceCraft.Tests
         [Test] public void F10_OnlyADebugWorkspaceHoldsABoughtOfferWithoutItsReceipt()
         {
             string offer = null;
-            var s = Edit(Shop(), x => { x.gold = 100; offer = PutOffer(x, "hand_upgrade", "scatter"); });
+            // T-049: the fixture's last receipt leaves the gold it gives the run, so the copy made normal below is a sound run.
+            var s = Edit(Shop(), x => { x.gold = 100; x.processedReceipts.Last().goldAfter = x.gold; offer = PutOffer(x, "hand_upgrade", "scatter"); });
             Do(s, CommandKind.Buy, c => c.offerId = offer);
             int paid = s.State.shop.offers.Single(o => o.offerId == offer).paidPrice;
             // A debug workspace starts without the receipts of the run it copies; the bought offer keeps its price. The copy
@@ -108,6 +109,49 @@ namespace DiceCraft.Tests
             // A normal run keeps every receipt, so a bought offer without one is not a sound save.
             Assert.That(() => Edit(s, x => { x.isDebug = false; foreach (var r in x.processedReceipts) r.effects.RemoveAll(e => e.kind == "Purchased" && e.detail == offer); }),
                 Throws.Exception.With.Message.EqualTo(Mismatch));
+        }
+
+        // Independent review round 7, F20 (evidence/v115/review/round7-ad76e25c.md): a purchase edited together with its own
+        // receipt (nothing paid, the receipt and the purchase keeping the gold there was) adds up on its own, so the run loaded
+        // and the bought offer read 0. In a run the gold runs on from each command's receipt to the next and to the wallet.
+        private const string Broken = "命令回执的金币前后不接。";
+        /// <summary>
+        /// A normal run (not a debug workspace) in the shop holding this much gold as if it had earned it: the fixture's shop is
+        /// made in a debug copy, so the receipt of its last command is set to have left the gold the run holds.
+        /// </summary>
+        private GameSession NormalShop(int gold, System.Action<RunState> more) => Edit(Shop(), x =>
+        {
+            x.gold = gold; x.processedReceipts.Last().goldAfter = gold; x.isDebug = false; more(x);
+        });
+        /// <summary>The reviewer's edit of one purchase: it paid nothing, and its receipt and its purchase kept the gold there was.</summary>
+        private static void PaidNothing(RunState x, string offer)
+        {
+            x.shop.offers.Single(o => o.offerId == offer).paidPrice = 0;
+            var purchase = Purchase(x, offer); var receipt = x.processedReceipts.Single(r => r.effects.Contains(purchase));
+            purchase.oldValue = 0; purchase.newValue = receipt.goldBefore; receipt.goldAfter = receipt.goldBefore;
+        }
+
+        [Test] public void F20_APurchaseEditedWithItsOwnReceiptNoLongerJoinsTheGoldAroundIt()
+        {
+            string first = null, second = null;
+            var s = NormalShop(100, x => { first = PutOffer(x, "hand_upgrade", "scatter"); second = PutOffer(x, "hand_upgrade", "all_red"); });
+            Assert.That((s.State.isDebug, s.State.debugWorkspace), Is.EqualTo((false, false)), "a normal run");
+            Do(s, CommandKind.Buy, c => c.offerId = first); Do(s, CommandKind.Buy, c => c.offerId = second);
+            int paid = s.State.shop.offers.Single(o => o.offerId == first).paidPrice;
+            Assert.That(paid, Is.GreaterThan(0));
+            var receipts = s.State.processedReceipts;
+            for (int i = 1; i < receipts.Count; i++) Assert.That(receipts[i].goldBefore, Is.EqualTo(receipts[i - 1].goldAfter), "a played run's gold runs on");
+            Assert.That(receipts.Last().goldAfter, Is.EqualTo(s.State.gold));
+            Assert.That(new GameSession(cfg, new MemorySaveStore(), s.State).GetOfferNetPrice(s.State.shop.offers.Single(o => o.offerId == first)), Is.EqualTo(paid), "the sound run loads");
+            // The first purchase edited: its receipt no longer leaves what the second one started from.
+            Assert.That(() => Edit(s, x => { x.isDebug = false; PaidNothing(x, first); }), Throws.Exception.With.Message.EqualTo(Broken), "the first purchase paid " + paid);
+            // The last purchase edited: its receipt no longer leaves what the run holds.
+            Assert.That(() => Edit(s, x => { x.isDebug = false; PaidNothing(x, second); }), Throws.Exception.With.Message.EqualTo(Broken), "the last purchase");
+            // Gold changed in any receipt, or in the wallet alone, breaks the run the same way.
+            Assert.That(() => Edit(s, x => { x.isDebug = false; x.gold += 1; }), Throws.Exception.With.Message.EqualTo(Broken), "the wallet alone");
+            Assert.That(() => Edit(s, x => { x.isDebug = false; x.processedReceipts[1].goldBefore += 1; }), Throws.Exception.With.Message.EqualTo(Broken), "an earlier receipt");
+            // A debug workspace may set its gold: the receipts it keeps are its own, and the chain is not asked of it.
+            Assert.That(Edit(s, x => { x.gold += 5; }).State.gold, Is.EqualTo(s.State.gold + 5));
         }
     }
 }

@@ -1000,7 +1000,8 @@ namespace DiceCraft.Tests
 
         [Test] public void V111_AShopWithAUsedSelfSelectedUpgradeSurvivesAReload()
         {
-            var s = Edit(Shop(), x => { x.gold = 100; AddItem(x, "I13"); Key(x).usesRemaining = 2; x.isDebug = false; }); Assert.That(s.State.isDebug, Is.False);
+            // p1.1.5 (T-049): a normal run's last receipt leaves the gold the run holds.
+            var s = Edit(Shop(), x => { x.gold = 100; x.processedReceipts.Last().goldAfter = x.gold; AddItem(x, "I13"); Key(x).usesRemaining = 2; x.isDebug = false; }); Assert.That(s.State.isDebug, Is.False);
             var command = Command(s, CommandKind.CustomDieUpgrade); command.upgradeId = "U06"; command.targetDieId = "D001"; command.targetFaceIds = A("F02", "F05"); Assert.That(s.Execute(command).accepted, Is.True);
             var saved = s.State; Assert.That(saved.shop.selfDieUpgradeUsed, Is.EqualTo(1));
             var reloaded = new GameSession(cfg, new MemorySaveStore(), saved);

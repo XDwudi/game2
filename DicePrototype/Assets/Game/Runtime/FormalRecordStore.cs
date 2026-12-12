@@ -26,9 +26,15 @@ namespace DiceCraft
     /// load is written again at once (F13); a file that is there but cannot be read is never replaced, since what it holds is
     /// unknown (F11); and a write never makes a file larger than the reader accepts (F12).
     /// v1.1.5 (independent review round 6, F15): two stores of one record - two copies of the game, or two stores in one
-    /// process - no longer write at the same time. A write holds the record's lock file ("&lt;record&gt;.lock", opened by one store at
-    /// a time and left in place after the first write) from reading the file to replacing it, so it always merges what the
+    /// process - no longer write at the same time. A write holds the record's lock ("&lt;record&gt;.lock", held by one store at a
+    /// time; the file is left in place after the first write) from reading the file to replacing it, so it always merges what the
     /// other store wrote; a load, and the look at the file on every note, hold it while they read.
+    /// v1.1.5 (independent review round 7, F19): the lock is a lock on the lock file's first byte (FileStream.Lock), which every
+    /// copy of the game takes the same way: LockFile on Windows, a POSIX record lock (fcntl F_SETLK) under the Mono of the
+    /// macOS player, so it keeps out another process there too (the sharing mode the lock used before is enforced only inside
+    /// one process by that Mono). The operating system lets the lock go when its holder ends, even by a crash. A write never
+    /// goes on without the lock: when the lock file cannot be used it is reported and left for a later note like any other
+    /// failed write, since writing without it could put back a value another copy had just written.
     /// No engine type is used, so the same code runs in the .NET validation host.
     ///
     /// v1.1.5 (docs/specs/v115/RULES_DELTA.md 8.3): a second value, highestDifficultyCleared (0-5), the highest
@@ -89,8 +95,8 @@ namespace DiceCraft
         /// <summary>What the last failed write reported (for the log only), or null.</summary>
         public string LastWriteIssue { get; private set; }
         /// <summary>
-        /// v1.1.5 (review round 6): why the last write could not open the record's lock file and went on without it, as
-        /// writes did before the lock (for the log only), or null. Another copy of the game is not kept out meanwhile.
+        /// v1.1.5 (review rounds 6 and 7): why the last write could not use the record's lock file (for the log only), or null.
+        /// The write was then not made: it is pending, with <see cref="LastWriteIssue"/> saying so.
         /// </summary>
         public string LastLockIssue { get; private set; }
         /// <summary>
@@ -729,15 +735,22 @@ namespace DiceCraft
             // read-merge-replace now runs while this store holds the record's lock; another store's write waits for it.
             lock (ProcessGate)
             {
-                FileStream gate = null;
+                RecordLock gate = null;
                 try
                 {
                     string folder = Path.GetDirectoryName(RecordPath);
                     if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
                     // After a wait that ran out, the next writes try once without waiting until the lock is had again, so a
                     // copy of the game that hangs while holding it does not stall every command.
-                    if (!TryLock(FileMode.OpenOrCreate, lockWaitRanOut ? 0 : LockWaitMilliseconds, out gate))
-                    { lockWaitRanOut = true; Defer("record file is being written by another copy of the game: " + RecordPath); return; }
+                    switch (TryLock(true, lockWaitRanOut ? 0 : LockWaitMilliseconds, out gate, out string lockIssue))
+                    {
+                        case LockState.Busy:
+                            lockWaitRanOut = true; Defer("record file is being written by another copy of the game: " + RecordPath); return;
+                        case LockState.Unusable:
+                            // v1.1.5 (review round 7, F19): never written past. A write without the lock could replace what
+                            // another copy had just written with the older text this one read.
+                            LastLockIssue = lockIssue; Defer("record lock could not be used, so the record was not written: " + lockIssue); return;
+                    }
                     lockWaitRanOut = false;
                     PersistLocked();
                 }
@@ -749,53 +762,93 @@ namespace DiceCraft
 
         private string LockPath => RecordPath + ".lock";
         private bool lockWaitRanOut;
-        // Sharing violations arrive as a plain IOException; its subclasses (a missing file or folder, a path too long) do not.
+        // A lock held elsewhere (a lock violation) and a file opened elsewhere without sharing (a sharing violation) arrive as a
+        // plain IOException; its subclasses (a missing file or folder, a path too long) do not.
         private static bool Busy(IOException e) => e.GetType() == typeof(IOException);
 
-        /// <summary>
-        /// Opens the record's lock file for this store alone: no other store, in this process or another copy of the game, can
-        /// open it until it is closed. Waits up to <paramref name="waitMilliseconds"/> while another store holds it; false
-        /// when it is still held then. True with <paramref name="gate"/> null when there is no lock to take: no lock file yet
-        /// for a read (a read never creates one), or a lock file that cannot be opened at all (a folder, a file this user may
-        /// not read), when the store goes on without it as it did before the lock existed. The file stays beside the record
-        /// once made: removing it after each write made a store that opened it at that moment fail instead of wait.
-        /// </summary>
-        private bool TryLock(FileMode mode, int waitMilliseconds, out FileStream gate)
+        // CA1416 is about Microsoft's .NET runtime, which has no FileStream.Lock on macOS. The game runs on Unity's Mono, where
+        // it is a POSIX record lock (fcntl F_SETLK) on macOS and LockFile on Windows; the .NET validation host runs on Windows.
+#pragma warning disable CA1416
+        private enum LockState { Held, Busy, Unusable }
+        /// <summary>The record's lock while held: its file, open, with its first byte locked. Dispose lets it go.</summary>
+        private sealed class RecordLock : IDisposable
         {
-            gate = null;
+            private FileStream file;
+            public RecordLock(FileStream file) { this.file = file; }
+            public void Dispose()
+            {
+                if (file == null) return;
+                // Let go of the byte first: the system frees a lock left on a closed file only in its own time.
+                try { file.Unlock(0, 1); } catch (Exception e) when (e is IOException || e is ObjectDisposedException || e is NotSupportedException) { }
+                file.Dispose(); file = null;
+            }
+        }
+
+        /// <summary>
+        /// Takes the record's lock (v1.1.5, review rounds 6 and 7): opens the lock file for reading and writing, shared, and locks
+        /// its first byte, which no other store, in this process or another copy of the game, can lock until this one lets it go.
+        /// Waits up to <paramref name="waitMilliseconds"/> while another store holds it; Busy when it is still held then.
+        /// Unusable when there is no lock to take: no lock file yet for a read (a read never creates one), or a lock file that
+        /// cannot be opened for writing or locked (a folder by that name, a file this user may not write); a read then goes on
+        /// without it, a write does not. A lock file left read-only is made writable first (writing is what the lock needs on
+        /// macOS). The file stays beside the record once made: a store that had it open would otherwise lock a file no one else
+        /// sees, and removing it after each write made a store that opened it at that moment fail instead of wait.
+        /// </summary>
+        private LockState TryLock(bool forWrite, int waitMilliseconds, out RecordLock gate, out string issue)
+        {
+            gate = null; issue = null;
             var clock = Stopwatch.StartNew();
+            bool madeWritable = false;
             while (true)
             {
+                FileStream file = null;
                 try
                 {
-                    if (mode == FileMode.Open && !File.Exists(LockPath)) return true;
-                    gate = new FileStream(LockPath, mode, FileAccess.Read, FileShare.None);
-                    return true;
+                    if (!forWrite && !File.Exists(LockPath)) return LockState.Unusable;
+                    file = new FileStream(LockPath, forWrite ? FileMode.OpenOrCreate : FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+                    file.Lock(0, 1);
+                    gate = new RecordLock(file); return LockState.Held;
                 }
                 catch (IOException e) when (Busy(e))
                 {
-                    if (clock.ElapsedMilliseconds >= waitMilliseconds) return false;
+                    file?.Dispose();
+                    if (clock.ElapsedMilliseconds >= waitMilliseconds) return LockState.Busy;
                     Thread.Sleep(10);
+                }
+                catch (UnauthorizedAccessException e) when (forWrite && !madeWritable)
+                {
+                    // Once: a read-only lock file is made writable, and the open is tried again. Another copy may have made it
+                    // writable a moment ago (the adversarial pass of round 7), so the open is tried again either way.
+                    file?.Dispose(); madeWritable = true; issue = e.Message;
+                    if (ReadOnlyFile(LockPath))
+                        try { File.SetAttributes(LockPath, File.GetAttributes(LockPath) & ~FileAttributes.ReadOnly); }
+                        catch (Exception again) when (again is IOException || again is UnauthorizedAccessException || again is System.Security.SecurityException || again is NotSupportedException || again is ArgumentException)
+                        { issue = again.Message; return LockState.Unusable; }
                 }
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException || e is NotSupportedException || e is ArgumentException)
                 {
-                    // A read finding no usable lock file is usual (none before the first write); a write says so.
-                    if (mode != FileMode.Open) LastLockIssue = e.Message;
-                    return true;
+                    file?.Dispose(); issue = e.Message; return LockState.Unusable;
                 }
             }
+        }
+#pragma warning restore CA1416
+        private static bool ReadOnlyFile(string path)
+        {
+            try { return File.Exists(path) && (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0; }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException || e is NotSupportedException || e is ArgumentException) { return false; }
         }
 
         /// <summary>
         /// The lock for a read (a load, <see cref="Recheck"/>, the look at the file on each note), never creating the lock file.
         /// <paramref name="held"/> is true when another store still holds it after the wait; the caller then reads without it
-        /// (a load) or leaves the read for later (the look). Dispose the result to let the lock go; it may be null.
+        /// (a load) or leaves the read for later (the look). Without a usable lock file the read goes on without the lock: a read
+        /// changes no file. Dispose the result to let the lock go; it may be null.
         /// </summary>
         private IDisposable ReadLock(int waitMilliseconds, out bool held)
         {
             held = false;
             if (string.IsNullOrEmpty(RecordPath)) return null;
-            held = !TryLock(FileMode.Open, waitMilliseconds, out FileStream gate);
+            held = TryLock(false, waitMilliseconds, out RecordLock gate, out _) == LockState.Busy;
             return gate;
         }
 

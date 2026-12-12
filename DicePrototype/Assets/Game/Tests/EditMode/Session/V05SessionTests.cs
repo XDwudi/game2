@@ -192,7 +192,8 @@ namespace DiceCraft.Tests
         [Test] public void V05_SlotlessFitsBeyondFourAndASameNameCopyNeedsItsOwnSlot()
         {
             string offer = null;
-            var s = Edit(Shop(), x => { x.gold = 100; Equip(x, "C01", "C02", "C03", "C05", "C08"); x.isDebug = false; offer = EnchantedOffer(x, "C06", "slotless"); }); // p0.9.0: five ordinary slots
+            // p1.1.5 (T-049): a normal run's last receipt leaves the gold the run holds.
+            var s = Edit(Shop(), x => { x.gold = 100; x.processedReceipts.Last().goldAfter = x.gold; Equip(x, "C01", "C02", "C03", "C05", "C08"); x.isDebug = false; offer = EnchantedOffer(x, "C06", "slotless"); }); // p0.9.0: five ordinary slots
             Do(s, CommandKind.Buy, c => c.offerId = offer); Assert.That(s.State.controllers.Count, Is.EqualTo(6)); Assert.That(s.OrdinaryControllerSlotsUsed, Is.EqualTo(5));
             s = Edit(s, x => { x.isDebug = false; offer = EnchantedOffer(x, "C06", "base10"); });
             var before = s.State; var bad = Command(s, CommandKind.Buy); bad.offerId = offer;
@@ -210,7 +211,8 @@ namespace DiceCraft.Tests
         [Test] public void V05_AtTenInstancesASameNameCardIsAnEleventhAndRejectsLikeAnyNewCard()
         {
             string offer = null;
-            var s = Edit(Shop(), x => { x.gold = 100; Equip(x, "C01", "C02", "C03", "C05", "C06", "C07", "C08", "C09", "C10", "C11"); x.controllerSlots = cfg.initialControllerSlots; x.isDebug = false; foreach (var c in x.controllers.Skip(cfg.initialControllerSlots)) c.enchantmentId = "slotless"; offer = EnchantedOffer(x, "C02", "base10"); });
+            // p1.1.5 (T-049): a normal run's last receipt leaves the gold the run holds.
+            var s = Edit(Shop(), x => { x.gold = 100; x.processedReceipts.Last().goldAfter = x.gold; Equip(x, "C01", "C02", "C03", "C05", "C06", "C07", "C08", "C09", "C10", "C11"); x.controllerSlots = cfg.initialControllerSlots; x.isDebug = false; foreach (var c in x.controllers.Skip(cfg.initialControllerSlots)) c.enchantmentId = "slotless"; offer = EnchantedOffer(x, "C02", "base10"); });
             var before = s.State; var same = Command(s, CommandKind.Buy); same.offerId = offer;
             Assert.That(s.Execute(same).accepted, Is.False, "no replacement keeps the count at ten any more"); AssertUnchanged(before, s.State);
             Assert.That(s.PurchaseError(offer), Does.Contain("已满"));

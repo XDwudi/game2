@@ -645,7 +645,19 @@ namespace DiceCraft.Presentation.Tests
         }
 
         private const string Tier3 = "{\"historicalHighestHandScore\":\"100\",\"highestDifficultyCleared\":3}";
-        private static FileStream HoldLock(string path) => new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        /// <summary>
+        /// Another copy of the game holding the record's lock as the game takes it since review round 7 (F19): the lock file
+        /// open for reading and writing, shared, with its first byte locked.
+        /// </summary>
+#pragma warning disable CA1416 // FileStream.Lock: the game's Mono has it on every platform; these tests run on Windows.
+        private sealed class OtherCopy : IDisposable
+        {
+            private readonly FileStream file;
+            public OtherCopy(string path) { file = new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite); file.Lock(0, 1); }
+            public void Dispose() { file.Unlock(0, 1); file.Dispose(); }
+        }
+#pragma warning restore CA1416
+        private static IDisposable HoldLock(string path) => new OtherCopy(path);
 
         // Review round 6 F15: two stores of one record (two copies of the game, or two stores in one process) wrote at the same
         // time; each read the file, merged and replaced it, so the later replace put back a tier the other had just written and
@@ -719,38 +731,79 @@ namespace DiceCraft.Presentation.Tests
         }
 
         // Review round 6, the coordinator's adversarial pass: a lock file left read-only, or a folder by that name, made every
-        // write fail for good. A read-only lock file still serves as the lock; one that cannot be opened at all is done
-        // without, as before the lock existed, and the store says so (LastLockIssue, which the game logs).
+        // write fail for good, and round 6 then wrote without the lock. Review round 7 F19: two copies writing past a lock that
+        // could not be used put back each other's values, and both said they had written. A read-only lock file is made writable
+        // and serves as the lock; a lock that cannot be used at all is a failed write: reported (LastWriteIssue, and LastLockIssue
+        // with the reason), pending, the file untouched, and done at the first note after the lock can be used again.
         [TestCase("read-only")] [TestCase("a folder")]
-        public void V115_D03_ALockFileThatCannotBeWrittenNeverStopsTheRecord(string kind)
+        public void V115_D03_ALockFileThatCannotBeUsedIsNeverWrittenPast(string kind)
         {
             string folder = NewFolder();
             string path = Record(folder), lockPath = Record(folder) + ".lock";
             try
             {
                 File.WriteAllText(path, Tier3, Utf8);
+                byte[] before = File.ReadAllBytes(path);
                 if (kind == "a folder") Directory.CreateDirectory(lockPath);
                 else { File.WriteAllText(lockPath, ""); File.SetAttributes(lockPath, FileAttributes.ReadOnly); }
                 var store = new FormalRecordStore(path);
                 Assert.That(store.NoteRun(Run("D4", highest: "501")), Is.True);
-                Assert.That(store.PendingWrite, Is.False); Assert.That(store.LastWriteIssue, Is.Null);
-                // Writing without the lock is said (for the log); a read-only lock file is still a lock.
-                if (kind == "a folder") Assert.That(store.LastLockIssue, Is.Not.Null.And.Not.Empty);
-                else Assert.That(store.LastLockIssue, Is.Null);
-                var reread = new FormalRecordStore(path);
-                Assert.That((reread.HighestDifficultyCleared, reread.HistoricalHighestHandScoreText), Is.EqualTo((4, "501")));
+                Assert.That(store.HighestDifficultyCleared, Is.EqualTo(4), "the clear counts in this run");
                 if (kind == "read-only")
-                    using (new FileStream(lockPath, FileMode.Open, FileAccess.Read, FileShare.None))
+                {
+                    Assert.That((store.PendingWrite, store.LastWriteIssue, store.LastLockIssue), Is.EqualTo((false, (string)null, (string)null)));
+                    Assert.That(File.GetAttributes(lockPath) & FileAttributes.ReadOnly, Is.EqualTo((FileAttributes)0), "the lock file was made writable");
+                    var reread = new FormalRecordStore(path);
+                    Assert.That((reread.HighestDifficultyCleared, reread.HistoricalHighestHandScoreText), Is.EqualTo((4, "501")));
+                    using (HoldLock(path))
                     {
                         Assert.That(store.NoteRun(Run("D5", highest: "600")), Is.True);
-                        Assert.That(store.PendingWrite, Is.True, "a read-only lock file still keeps two writers apart");
+                        Assert.That(store.PendingWrite, Is.True, "the lock keeps two writers apart");
                     }
+                    return;
+                }
+                Assert.That(store.PendingWrite, Is.True); Assert.That(store.LastWriteIssue, Does.Contain("lock"));
+                Assert.That(store.LastLockIssue, Is.Not.Null.And.Not.Empty);
+                CollectionAssert.AreEqual(before, File.ReadAllBytes(path), "nothing is written without the lock");
+                Assert.That(store.NoteRun(Run("D1", highest: "0")), Is.False);
+                Assert.That(store.PendingWrite, Is.True, "still not written while the lock cannot be used");
+                CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
+                Directory.Delete(lockPath);
+                Assert.That(store.NoteRun(Run("D1", highest: "0")), Is.False);
+                Assert.That((store.PendingWrite, store.LastWriteIssue, store.LastLockIssue), Is.EqualTo((false, (string)null, (string)null)));
+                var after = new FormalRecordStore(path);
+                Assert.That((after.HighestDifficultyCleared, after.HistoricalHighestHandScoreText), Is.EqualTo((4, "501")));
             }
             finally
             {
                 if (File.Exists(lockPath)) File.SetAttributes(lockPath, FileAttributes.Normal);
                 Remove(folder);
             }
+        }
+
+        // Review round 7 F19: a program that holds the lock file open without sharing (not the game's way of locking) keeps the
+        // store out as well; the write waits, is reported when the wait runs out, and is done once the file is let go.
+        [Test] public void V115_D03_ALockFileHeldOpenWithoutSharingIsWaitedFor()
+        {
+            string folder = NewFolder();
+            try
+            {
+                string path = Record(folder);
+                File.WriteAllText(path, Tier3, Utf8);
+                byte[] before = File.ReadAllBytes(path);
+                var store = new FormalRecordStore(path);
+                using (new FileStream(path + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+                {
+                    Assert.That(store.NoteRun(Run("D4", highest: "501")), Is.True);
+                    Assert.That(store.PendingWrite, Is.True); Assert.That(store.LastWriteIssue, Does.Contain("another copy"));
+                    CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
+                }
+                Assert.That(store.NoteRun(Run("D1", highest: "0")), Is.False);
+                Assert.That((store.PendingWrite, store.LastWriteIssue), Is.EqualTo((false, (string)null)));
+                var reread = new FormalRecordStore(path);
+                Assert.That((reread.HighestDifficultyCleared, reread.HistoricalHighestHandScoreText), Is.EqualTo((4, "501")));
+            }
+            finally { Remove(folder); }
         }
 
         // Review round 6 F15: a load while another copy is between taking its old file away and putting its new one in read the
