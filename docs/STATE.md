@@ -2,7 +2,7 @@
 
 ## V1.1.5 开发中（2026-12-06 开工）
 
-状态 REWORK（第 6 轮复核的 F15–F18 已修，待重新冻结与第 7 轮复核）。用户指示按[V1.1.5 方案](specs/v115/UPDATE_PLAN.md)开发，Claude 统筹并负责规则、配置、模拟、校准与界面，Codex 负责新卡生图，独立参考实现由不读游戏代码的子代理完成。分支 `codex/v1.1.5`，起点 `ba9c7ba8`。[任务契约与开发记录](tasks/P0-V115.md)
+状态 REVIEW（冻结 `ad76e25c`，第 7 轮独立复核进行中）。用户指示按[V1.1.5 方案](specs/v115/UPDATE_PLAN.md)开发，Claude 统筹并负责规则、配置、模拟、校准与界面，Codex 负责新卡生图，独立参考实现由不读游戏代码的子代理完成。分支 `codex/v1.1.5`，起点 `ba9c7ba8`。[任务契约与开发记录](tasks/P0-V115.md)
 
 - 方案 §2.2、§2.3 中没有单独答复的 R1–R4、Q2–Q8 按方案推荐执行，逐条列在任务契约里；新卡与难度的名称、新卡插画、“恰好”条件、老玩家解锁在 CP1 请用户确认。
 - 已完成并提交：[规则细则](specs/v115/RULES_DELTA.md)与[实施读法](specs/v115/W4_OPEN_READINGS.md)；配置生成器 `tools/v115_config.py`（p1.1.5、存档结构 11、五档难度曲线为方案 §5.2 的初值）；规则与会话核心（散点与颜色进牌型倍率、简单顺子叠加、50 张改动卡、3 张新卡、成长与连携事件、按本局难度取目标）；正式记录加最高通关难度；新局面板的难度选择与对局中的难度显示；[卡面文字草稿](specs/v115/CARD_TEXT.md)。
@@ -111,6 +111,12 @@
     - 冻结前另派子代理做了两轮对抗检查：第一轮找到锁文件删除时另一份写入直接失败的缺陷，已改为锁文件不删；第二轮在 Windows（.NET 与 Mono）上没有静默降低或写入失败。剩余风险：macOS 上两个进程同时开时不互斥（Mono 只在进程内执行独占打开，没有 Mac 可验证）；第一次写入之前读入不取锁（只影响显示）。
     - 新增 EditMode 6 例、PlayMode 5 例（登记见 TEST_CHANGES）。表现宿主 2,914/2,914，EditMode 8,305/8,305，PlayMode 720p 全量 569/569（最后的小改前），新增五例两档都通过；新用例在旧代码上都失败。
     - `6baca956` 作废，包、收据与回放移到 `superseded-6baca956/`。
+  - **重新冻结 `ad76e25c`**（F-010 至 F-012 与 T-002 补列之后）：
+    - EditMode 8,305/8,305；PlayMode 1080p、720p 各 570/570，都一次通过。
+    - 六套风格 × 11 档巡检全部 PASS；宿主规则 4,598、会话 661、表现 2,914、Python 783；PDB 0 不符；门禁绑定 11,247 个文件。
+    - 构建 Windows `03aed95c…`、macOS `f9a8a7fe…`；ZIP 465,880,726 / 506,306,471 字节。
+    - 解压 Windows 包回放：一档六风格、三档默认，全部 RunWon，解锁记录正确，玩家日志错误 0。七局的结果页都没有上一关的达标小勾与结算单按钮。
+  - **独立复核第 7 轮进行中**（新的 Codex 只读会话，[任务书](specs/v115/briefs/W9R_INDEPENDENT_REVIEW.md)）。
   - **风险（已缓解）**：Unity 授权客户端曾报 “Access token is unavailable”。2026-12-10 上午的运行日志里它在启动后又成功刷新了访问令牌；若再出现失败，需要用户在 Unity Hub 重新登录。
 - 文件锁：`Game/Core/**`、`Game/UI/**`、`Game/Data/**`、`tools/v115_*`、`tools/art_v11/install_art.py` 归 Claude；W8B 期间 `ArtSource/Art11/<五套>/illustrations/C159–C161`、`ArtSource/Art11/*/icons/icon_C159–C161.png`、`subjects.json` 的三条、`tools/art_v11/install_manifests/v115-*`、`artifacts/cache/v115/art/` 归 Codex。Unity 编辑器写操作只由 Claude 串行执行；Codex 生图期间不跑 PlayMode 窗口测试。
 - 依据：四轮方案与候选细则在 `docs/specs/v115/`。试算数值来自仓库外的模拟器副本（本机 `artifacts/cache/v115/sim115r4/`，不入库），正式数值以 W5、W6 在真实规则上的实测为准。

@@ -253,3 +253,14 @@
   - 修正后、冻结前，协调者另派一个没看过实现思路的子代理做了两轮对抗检查（.NET 与 Unity 的 Mono，多进程、多线程、杀进程、陈旧与只读锁文件，以及 UI 改动的代码阅读），第一轮报一个缺陷、几项风险，第二轮在 Windows 上没有发现静默降低或写入失败，处理与剩余风险见 F-010 至 F-012。
   - 修正后（未冻结）：表现宿主 2,914/2,914；EditMode 全量 8,305/8,305（`nunit-20261211-193059.xml`）；PlayMode 1280×720 全量 569/569（`nunit-20261211-192100.xml`，主菜单那一例与最后几处小改之前）；之后读印章、结算单与结果页的 46 个 PlayMode 用例两档都通过（`nunit-20261211-193606.xml`、`nunit-20261211-194046.xml`，各有新用例的测试写法问题，修正后新增的五例两档都通过：`nunit-20261211-194525.xml`、`nunit-20261211-194654.xml`）。
   - `6baca956` 的冻结因此作废，修完后重新冻结并复核第 7 轮。它的两个 ZIP、包收据与回放移到各自的 `superseded-6baca956/` 目录，第 6 轮报告里指向 `replays/final` 的链接要到 `replays/superseded-6baca956/final` 找。
+- 冻结提交 `ad76e25c`（第 7 轮复核用），日志在 `artifacts/cache/v115/freeze9/`：
+  - 身份与测试发现：EditMode 8,305 例（F-010 加 6 例），PlayMode 570 例（新文件 `V115ReviewRound6PlayModeTests.cs` 5 例）。
+  - EditMode 8,305 / 8,305（`nunit-20261211-195944.xml`）。
+  - PlayMode 1920×1080 第 1 轮：570 / 570（`nunit-20261211-211039.xml`）。
+  - PlayMode 1280×720 第 1 轮：570 / 570（`nunit-20261211-221738.xml`）。
+  - 分辨率巡检：六套风格各 11 档，第一次就全部 PASS（`freeze-ad76e25c-v115-<风格>-r1`）。
+  - 宿主：跑之前三个 .NET 宿主项目用 `dotnet build --no-incremental` 完整重建。规则 4,598、会话 661、表现 2,914、Python 783（`evidence/v115/hosts/freeze-ad76e25c/`）。
+  - PDB 核对：5 个程序集、374 个源文件、0 不符。门禁通过，绑定 11,247 个文件。
+  - 构建：Windows x64 `03aed95c…`，macOS Universal `f9a8a7fe…`，都成功。
+  - 打包：Windows ZIP 465,880,726 字节，313 个文件，SHA-256 `ee7beb04…296b`；macOS ZIP 506,306,471 字节，315 个文件，SHA-256 `2f1fe53e…636c`。
+  - 成品回放：解压 Windows 包，313 个文件逐一核对。一档六套风格都是 RunWon，360 / 360 步，通关记录 0 → 1；三档默认风格 RunWon，306 / 306 步，记录 2 → 3。共 217 张图，玩家日志错误 0（`evidence/v115/replays/final/index.json`，SHA-256 `ea496429…8b3a`）。七局的 `29-RunWon-boss.png`、`30-final-RunWon.png` 都没有上一关的达标小勾与结算单按钮，`tour.json` 里也没有“查看整局结果”。
