@@ -1,0 +1,14 @@
+﻿
+== F_nat151_150_D3.json: runs 200, errors 0, grant [], config artifacts/cache/v116/w0/blank/P0Config_c151_150.json
+   wins 108 = 54.0%; failed before stage 8: 8 = 4.0%
+   runs that ever held C151: 17; shelf offers of C151 seen: 46; bought: 9
+   last stage entered while holding it: median 22, p25 10, p75 24
+   winners holding it at the end: 7 of 108; winners that ever held it: 9
+   stage:       1      4      8     12     16     20     24
+   alive:     200    198    192    179    159    132    112
+   holding:     0     11     10      6      6      7      7
+   empties:   nan    3.0    2.0    3.0    2.0    3.0    3.0   (median empty slots while holding)
+   cards:     0.0    3.0    6.0    8.0   10.0   10.0   10.0   (median cards held, all runs)
+paired 200 base wins 107 new wins 108 identical outcome 188
+base first200 (offers, bought, ever held, winners holding at end): (47, 6, 11, 1)
+new: (46, 9, 17, 7)
