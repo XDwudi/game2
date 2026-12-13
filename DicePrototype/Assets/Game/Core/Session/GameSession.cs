@@ -213,10 +213,14 @@ namespace DiceCraft.Core
         private ControllerInstance[] Entering(RunState s, out StageRules rules)
         {
             var after = ControllerRules.AfterAltars(s.controllers).ToList(); string modifier = ModifierPending(s) ? s.stage.modifierId : null;
-            if (modifier != null) { var goat = after.FirstOrDefault(c => c.definitionId == "C131"); if (goat != null) { after.Remove(goat); modifier = null; } }
+            // v1.1.6 (DIAMOND_PARAMS C131): a scapegoat with uses left after this stage stays in the row.
+            if (modifier != null) { var goat = after.FirstOrDefault(c => c.definitionId == "C131"); if (goat != null) { if (ScapegoatUsesLeftAfter(goat) == 0) after.Remove(goat); modifier = null; } }
             rules = StageRules.For(cfg, modifier, ControllerRules.DisabledBy(after, cfg, modifier));
             return after.ToArray();
         }
+        /// <summary>v1.1.6 (DIAMOND_PARAMS C131): the uses a scapegoat keeps once it has lifted one more boss modifier
+        /// (one star: 0, it destroys itself; diamond: `uses` in all, counted on the card).</summary>
+        private int ScapegoatUsesLeftAfter(ControllerInstance goat) => Math.Max(0, ControllerRules.ScapegoatUses(cfg, goat.star) - goat.state.scapegoatUses - 1);
         /// <summary>The one place a boss modifier scales a target (TargetPercent); any other modifier leaves it as it is.</summary>
         private string ScaledTarget(string target, string modifierId)
             => ControllerRules.ModifierHas(cfg, modifierId, "TargetPercent") ? ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(target) * cfg.Modifier(modifierId).amount / 100) : target;
@@ -328,8 +332,8 @@ namespace DiceCraft.Core
             lock (gate)
             {
                 if (state == null || !BeforeStage(state)) return null;
-                var entering = Entering(state, out var rules); bool goat = ModifierPending(state) && ControllerRules.AfterAltars(state.controllers).Any(c => c.definitionId == "C131");
-                return new StageEntryView { scapegoat = goat, modifierId = goat || !ModifierPending(state) ? "" : state.stage.modifierId, disabledControllerIds = rules.disabledIds,
+                var entering = Entering(state, out var rules); var acting = ModifierPending(state) ? ControllerRules.AfterAltars(state.controllers).FirstOrDefault(c => c.definitionId == "C131") : null; bool goat = acting != null;
+                return new StageEntryView { scapegoat = goat, scapegoatUsesLeft = goat ? ScapegoatUsesLeftAfter(acting) : 0, modifierId = goat || !ModifierPending(state) ? "" : state.stage.modifierId, disabledControllerIds = rules.disabledIds,
                     target = goat ? cfg.StageNormalTarget(state.difficultyId, state.stage.stageIndex) : state.stage.target };
             }
         }
@@ -406,14 +410,21 @@ namespace DiceCraft.Core
                 s.lastEffects.Add(new EffectRecord { kind = "ControllerSacrificed", sourceId = "C100", detail = altar.instanceId + ":" + victim.instanceId + ":" + victim.definitionId, oldValue = before, newValue = altar.state.growth });
             }
             // v1.0 C131: the leftmost scapegoat destroys itself and lifts the boss modifier before anything else of it applies.
+            // v1.1.6 (DIAMOND_PARAMS C131, A10): a diamond lifts `uses` modifiers; the count is kept on the card and the
+            // last use destroys it. Still only the leftmost scapegoat acts, whatever its star. A scapegoat that stays
+            // leaves a "ScapegoatKept" effect after the usual one (oldValue = uses so far, newValue = uses left).
             if (ModifierPending(s))
             {
                 var goat = s.controllers.FirstOrDefault(c => c.definitionId == "C131");
                 if (goat != null)
                 {
-                    s.controllers.Remove(goat); s.randomOverrides.RemoveAll(o => o.sourceId == goat.instanceId); s.stage.modifierNullified = true;
+                    int left = ScapegoatUsesLeftAfter(goat);
+                    if (left == 0) { s.controllers.Remove(goat); s.randomOverrides.RemoveAll(o => o.sourceId == goat.instanceId); }
+                    else goat.state.scapegoatUses++;
+                    s.stage.modifierNullified = true;
                     s.stage.target = StageTarget(s, cfg.stages[s.stage.stageIndex], s.stage.risk);
                     s.lastEffects.Add(new EffectRecord { kind = "ModifierNullified", sourceId = "C131", detail = goat.instanceId + ":" + s.stage.modifierId });
+                    if (left > 0) s.lastEffects.Add(new EffectRecord { kind = ScapegoatKeptEffect, sourceId = "C131", detail = goat.instanceId, oldValue = goat.state.scapegoatUses, newValue = left });
                 }
             }
             s.stage.controllerOrderSnapshot = s.controllers.Select(c => c.instanceId).ToArray();
@@ -431,6 +442,10 @@ namespace DiceCraft.Core
             s.stage.remainingSubmissions = ControllerRules.SubmissionBudget(s.controllers, cfg, s.stage.mimicBindings, rules);
             StartHand(s);
         }
+
+        /// <summary>v1.1.6 (DIAMOND_PARAMS C131): the effect of a diamond scapegoat that lifted a boss modifier and stays
+        /// (detail = the card, oldValue = its uses so far, newValue = the uses it has left).</summary>
+        public const string ScapegoatKeptEffect = "ScapegoatKept";
 
         /// <summary>
         /// Stage-start abilities, left to right: C137 star pip, C136 temporary die, C110 random item.
@@ -567,9 +582,13 @@ namespace DiceCraft.Core
             var view = new UnlockView();
             if (s == null || s.hand == null || !InStage(s) || (s.phase != "HandReady" && s.phase != "Selecting")) { view.error = "当前阶段不能执行此操作。"; return view; }
             var keys = s.inventory.Where(i => i.contentId == "I13" && i.usesRemaining > 0).ToArray();
-            var card = Sources(s).FirstOrDefault(x => x.abilityId == "C154");
+            // v1.1.6 (RULES_DELTA 7-d): the hand has the largest allowance among the effective C154 sources (one star 1,
+            // diamond 2; never added up). The source named is the leftmost one whose own allowance is not used up yet.
+            var sources = Sources(s); int used = FreeUnlocksUsed(s.hand);
+            view.freeUnlocksPerHand = ControllerRules.FreeUnlocksPerHand(cfg, sources); view.freeUnlocksLeft = Math.Max(0, view.freeUnlocksPerHand - used);
+            var card = sources.FirstOrDefault(x => x.abilityId == "C154" && ControllerRules.Parameters(cfg, x).freeUnlocksPerHand > used);
             view.keyRingUses = keys.Length == 0 ? 0 : keys[0].usesRemaining; view.keyRingUsesTotal = keys.Sum(k => k.usesRemaining);
-            view.freeAvailable = card != null && !s.hand.unlockCardUsed; view.keyRingBlocked = keys.Length > 0 && Fx(s, "NoItems");
+            view.freeAvailable = card != null; view.keyRingBlocked = keys.Length > 0 && Fx(s, "NoItems");
             if (view.freeAvailable) { view.sourceId = "C154"; view.sourceInstanceId = card.emitterId; }
             else if (keys.Length > 0 && !view.keyRingBlocked) { view.sourceId = "I13"; view.sourceInstanceId = keys[0].instanceId; }
             if (s.phase != "Selecting" || !s.hand.hasRolled) { view.error = UnlockNeedsResults; return view; }
@@ -579,6 +598,8 @@ namespace DiceCraft.Core
             if (view.sourceId.Length == 0) { view.error = view.keyRingBlocked ? ItemsForbidden : UnlockNoSource; return view; }
             view.available = true; return view;
         }
+        /// <summary>v1.1.6 (RULES_DELTA 7-d): the free unlocks used in this hand: the first one and the ones after it.</summary>
+        private static int FreeUnlocksUsed(HandState hand) => (hand.unlockCardUsed ? 1 : 0) + hand.unlockCardExtraUses;
         /// <summary>
         /// v1.1.1 section 8 for the interface: whether the die (or, with null, any locked die) can be unlocked now, by
         /// which source, and the uses left on the key rings. Nothing is changed and nothing is drawn. Like the command,
@@ -610,7 +631,7 @@ namespace DiceCraft.Core
             var plan = QuoteUnlock(s, targetDieId); Check(plan.available, plan.error);
             s.hand.orderedLockedIds.Remove(targetDieId); s.hand.currentResults.First(r => r.dieId == targetDieId).isLocked = false;
             s.lastEffects.Add(new EffectRecord { kind = "DieUnlocked", sourceId = plan.sourceId, dieId = targetDieId, detail = plan.sourceInstanceId });
-            if (plan.sourceId == "C154") s.hand.unlockCardUsed = true;
+            if (plan.sourceId == "C154") { if (s.hand.unlockCardUsed) s.hand.unlockCardExtraUses++; else s.hand.unlockCardUsed = true; } // v1.1.6: a second free unlock of a diamond
             else SpendItemUse(s, s.inventory.First(i => i.instanceId == plan.sourceInstanceId));
         }
 

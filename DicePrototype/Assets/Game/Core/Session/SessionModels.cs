@@ -61,6 +61,9 @@ namespace DiceCraft.Core
         public bool blueWave, doubleScore;
         // v1.1.1 section 8: the one free unlock of this hand (C154, shared by every copy and mimic) has been used.
         public bool unlockCardUsed;
+        // v1.1.6 (RULES_DELTA 7-d, DIAMOND_PARAMS C154): the free unlocks of a hand are the largest allowance among the C154
+        // sources (one star 1, diamond 2). unlockCardUsed says that the first one is used; this counts the ones after it.
+        public int unlockCardExtraUses;
         public bool c05Used { get { return c05UsedEmitterIds.Count > 0; } }
         public List<string> c05UsedEmitterIds = new List<string>();
         public string[] rollBonusSourceIds = Array.Empty<string>();
@@ -304,6 +307,8 @@ namespace DiceCraft.Core
     public sealed class StageEntryView
     {
         public bool scapegoat;
+        /// <summary>v1.1.6 (DIAMOND_PARAMS C131): the uses the scapegoat keeps after this stage; 0 = it destroys itself here.</summary>
+        public int scapegoatUsesLeft;
         public string modifierId, target;
         public string[] disabledControllerIds = Array.Empty<string>();
     }
@@ -319,6 +324,9 @@ namespace DiceCraft.Core
         public string sourceInstanceId = "";
         /// <summary>The free unlock of this hand is still there (an effective C154 source and not used yet).</summary>
         public bool freeAvailable;
+        /// <summary>v1.1.6 (RULES_DELTA 7-d): the free unlocks a hand has now (the largest allowance among the effective C154
+        /// sources: 0, 1 or 2) and how many of them are left.</summary>
+        public int freeUnlocksPerHand, freeUnlocksLeft;
         /// <summary>Key rings are held but the boss modifier forbids items.</summary>
         public bool keyRingBlocked;
         /// <summary>Uses left on the key ring that would be used next (the earliest one in the inventory), 0 without one; and on all key rings together.</summary>

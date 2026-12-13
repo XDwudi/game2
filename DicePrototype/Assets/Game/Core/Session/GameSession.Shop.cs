@@ -123,6 +123,24 @@ namespace DiceCraft.Core
             return ControllerRules.ShopSalePrice(c, cfg, Sources(s).Any(x => x.abilityId == "C140"), fresh, paid == null ? -1 : paid.paid, cap == null ? -1 : cap.paid);
         }
 
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 2.6-e): the gold a card sale pays on top of its price: goldPerSale (3) of every diamond C140
+        /// source other than the sold card itself, and nothing for a card acquired in the shop that is open (a diamond merged
+        /// there keeps the record of the card that stayed, 3-k). The sources are those of the moment before the sale.
+        /// </summary>
+        private AbilitySource[] RecycleBonusSources(RunState s, ControllerInstance c)
+        {
+            if (c == null || s.phase != "Shop" || s.shop == null || s.shop.acquiredControllerIds.Contains(c.instanceId)) return Array.Empty<AbilitySource>();
+            return Sources(s).Where(x => x.abilityId == "C140" && x.emitterId != c.instanceId && ControllerRules.Parameters(cfg, x).goldPerSale > 0).ToArray();
+        }
+        private long RecycleBonus(RunState s, ControllerInstance c) => ControllerRules.RecycleBonus(cfg, RecycleBonusSources(s, c), false);
+        /// <summary>v1.1.6 (RULES_DELTA 2.6-e): the effect of one diamond C140 paying on top of a card sale (detail = the
+        /// paying card ":" the sold card, newValue = its gold). The price in "Sold" does not include it.</summary>
+        public const string RecycleBonusEffect = "RecycleBonus";
+        /// <summary>The gold selling this card now would pay on top of <see cref="GetControllerSalePrice"/> (0 without a diamond C140).</summary>
+        public long GetControllerSaleBonus(string instanceId) { lock (gate) { Check(state != null, "没有活动挑战。"); return RecycleBonus(state, state.controllers.FirstOrDefault(c => c.instanceId == instanceId)); } }
+        public long ControllerSaleBonusIn(RunState view, ControllerInstance c) { lock (gate) return RecycleBonus(view, c); }
+
         // ---- v1.1.6 (RULES_DELTA 3): getting a card and the automatic merge ----
         /// <summary>
         /// v1.1.6 (RULES_DELTA 3-a, 3-b): the one way a run gives the player a card (a shelf purchase, a loot claim, C112).
@@ -331,10 +349,13 @@ namespace DiceCraft.Core
             var gifts = Sources(s).Where(x => x.abilityId == "C111" || x.abilityId == "C113").ToArray();
             foreach (string ability in gifts.Select(x => x.abilityId).Distinct(StringComparer.Ordinal).ToArray())
             {
-                var p = cfg.Controller(ability).parameters; int sources = gifts.Count(x => x.abilityId == ability);
+                // v1.1.6 (DIAMOND_PARAMS C111 / C113, RULES_DELTA 7-d): as many candidates as the largest giftChoices among
+                // the sources (3, a diamond 4), one ticket each; the picks of the sources together, never more than the
+                // candidates. A gift item still needs a free item slot when it is claimed.
+                ControllerRules.GiftOffer(cfg, gifts, ability, out int choices, out int picks);
                 var candidates = ability == "C111" ? cfg.consumables.Select(x => x.id) : cfg.diceUpgrades.Where(x => HasUpgradeTarget(s, x.id)).Select(x => x.id);
-                var picked = PickUniform(s, rng, candidates, p.giftChoices, "Gift" + ability); if (picked.Count == 0) continue;
-                var group = NewGroup(s, "GIFT_" + ability, ability, Math.Min(picked.Count, checked(p.giftPicks * sources)));
+                var picked = PickUniform(s, rng, candidates, choices, "Gift" + ability); if (picked.Count == 0) continue;
+                var group = NewGroup(s, "GIFT_" + ability, ability, Math.Min(picked.Count, picks));
                 foreach (string id in picked) AddGroupOffer(s, group, ability == "C111" ? "consumable" : "die_upgrade", id, ability == "C111" ? cfg.Consumable(id).baseBuyPrice : cfg.Upgrade(id).buyPrice);
             }
             s.shopRngState = rng.State;
@@ -1017,7 +1038,7 @@ namespace DiceCraft.Core
             var item = s.inventory.FirstOrDefault(x => x.instanceId == instanceId);
             Check(c != null || item != null, "该物品不存在、已售出或已消耗。");
             long sellPrice;
-            string contentId;
+            string contentId; var kings = RecycleBonusSources(s, c); // v1.1.6 (2.6-e): read before the card leaves
             if (c != null) {
                 var oldTurnover = s.controllers.Where(x => x.definitionId == "C51").Select(x => x.instanceId).ToArray();
                 var oldAltars = s.controllers.Where(x => x.definitionId == "C100").Select(x => x.instanceId).ToArray();
@@ -1028,6 +1049,12 @@ namespace DiceCraft.Core
             else { s.inventory.Remove(item); sellPrice = cfg.consumableSellPrice; contentId = item.contentId; }
             s.gold = checked(s.gold + sellPrice);
             s.lastEffects.Add(new EffectRecord { kind = "Sold", sourceId = contentId, detail = instanceId, newValue = sellPrice });
+            // v1.1.6 (RULES_DELTA 2.6-e): each diamond C140 other than the sold card pays its gold, entered apart from the price.
+            foreach (var king in kings)
+            {
+                long bonus = ControllerRules.RecycleBonus(cfg, new[] { king }, false); s.gold = checked(s.gold + bonus);
+                s.lastEffects.Add(new EffectRecord { kind = RecycleBonusEffect, sourceId = "C140", detail = king.emitterId + ":" + instanceId, newValue = bonus });
+            }
             if (c != null) SyncDiamondLoot(s); // v1.1.6 (RULES_DELTA 4-d): the candidates follow what is held
         }
     }

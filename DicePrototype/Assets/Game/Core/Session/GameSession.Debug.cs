@@ -114,7 +114,7 @@ namespace DiceCraft.Core
             StartHand(s, (draft.handDisabledControllerIds ?? new List<string>()).Distinct(StringComparer.Ordinal).ToArray());
             if (draft.rollsRemaining >= 0) s.hand.rollsRemaining = draft.rollsRemaining;
             s.hand.redWave = draft.redWave; s.hand.largeBuff = draft.largeBuff; s.hand.smallBuff = draft.smallBuff; s.hand.blueWave = draft.blueWave; s.hand.doubleScore = draft.doubleScore;
-            s.hand.c05UsedEmitterIds = draft.c05UsedEmitterIds; s.hand.unlockCardUsed = draft.unlockCardUsed;
+            s.hand.c05UsedEmitterIds = draft.c05UsedEmitterIds; s.hand.unlockCardUsed = draft.unlockCardUsed; s.hand.unlockCardExtraUses = draft.unlockCardExtraUses;
             if (draft.currentResults != null)
             {
                 Check(draft.currentResults.All(r => r != null), "调试当前结果不完整。");
@@ -206,7 +206,7 @@ namespace DiceCraft.Core
             return c != null && string.IsNullOrEmpty(c.instanceId) && string.IsNullOrEmpty(c.definitionId)
                 && c.enchantmentId == "none" && c.star == 1 && (c.extraEnchantmentIds == null || c.extraEnchantmentIds.Length == 0) && c.acquiredSerial == 0 && c.alive && c.state != null
                 && string.IsNullOrEmpty(c.state.activeColor) && c.state.turnoverUnits2 == 3 && c.state.fundAccrual == 0 && c.state.growth == 0 && c.state.saleBonus == 0
-                && c.state.growthCatchup == 0 && c.state.starPip == 0 && c.state.cultivationFacesChanged == 0;
+                && c.state.growthCatchup == 0 && c.state.starPip == 0 && c.state.cultivationFacesChanged == 0 && c.state.scapegoatUses == 0;
         }
         private static bool EmptyOfferDie(DieInstance d)
         {

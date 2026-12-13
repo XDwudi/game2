@@ -195,7 +195,7 @@ namespace DiceCraft.Core
             Check(c.definitionId == "C51" || c.state.turnoverUnits2 == 3, "非周转实例不能保存成长倍率。");
             Check(c.state.growth >= 0 && c.state.saleBonus >= 0 && (c.state.growth == 0 || ControllerRules.HasGrowthCounter(c.definitionId)), "卡牌成长值无效。");
             Check(c.definitionId == "C45" ? (offer ? string.IsNullOrEmpty(c.state.activeColor) : c.state.activeColor == "red" || c.state.activeColor == "blue") : string.IsNullOrEmpty(c.state.activeColor), "卡牌颜色状态无效。");
-            if (offer) Check(c.state.fundAccrual == 0 && c.state.turnoverUnits2 == 3 && c.state.growth == 0 && c.state.saleBonus == 0, "商品不能继承旧实例状态。");
+            if (offer) Check(c.state.fundAccrual == 0 && c.state.turnoverUnits2 == 3 && c.state.growth == 0 && c.state.saleBonus == 0 && c.state.scapegoatUses == 0, "商品不能继承旧实例状态。");
             // v1.1.1 section 5: an offer of a growth card may carry the catch-up of its shop cycle (written by W3b-2) and
             // nothing else of the new state: no star pip and no cultivation count before the card is owned.
             if (offer) Check(c.state.starPip == 0 && c.state.cultivationFacesChanged == 0 && c.state.growthCatchup >= 0 && (c.state.growthCatchup == 0 || ControllerRules.HasGrowth(c.definitionId)), "商品的成长补偿、明星点数或养成计数无效。");
@@ -242,7 +242,10 @@ namespace DiceCraft.Core
             Check(!(s.hand.redWave && s.hand.blueWave), "红色浪潮与蓝色浪潮不能同时生效。");
             // v1.1.1 section 8: the free unlock can only have been used after a roll, and in a normal run only while a
             // C154 source is in force (cards do not leave or change during a hand).
-            Check(!s.hand.unlockCardUsed || (s.hand.hasRolled && (s.isDebug || Sources(s).Any(x => x.abilityId == "C154"))), "免费撤回标记无效。");
+            // v1.1.6 (RULES_DELTA 7-d): at most the hand's allowance (the largest among the C154 sources: 1, or 2 for a
+            // diamond); the count of further uses only exists once the first one is used.
+            Check(s.hand.unlockCardExtraUses >= 0 && (s.hand.unlockCardExtraUses == 0 || s.hand.unlockCardUsed), "免费撤回标记无效。");
+            Check(!s.hand.unlockCardUsed || (s.hand.hasRolled && (s.isDebug || FreeUnlocksUsed(s.hand) <= ControllerRules.FreeUnlocksPerHand(cfg, Sources(s)))), "免费撤回标记无效。");
             Check(s.hand.currentResults.Count == s.dice.Count && s.hand.currentResults.All(r => r != null && s.dice.Any(d => d.dieId == r.dieId))
                 && s.hand.currentResults.Select(x => x.dieId).Distinct().Count() == s.dice.Count, "当前骰结果身份不匹配。");
             Check(s.hand.orderedLockedIds.Count <= s.stage.capacity && s.hand.orderedLockedIds.Distinct().Count() == s.hand.orderedLockedIds.Count

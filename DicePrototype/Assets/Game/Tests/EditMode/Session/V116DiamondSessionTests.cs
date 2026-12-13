@@ -523,5 +523,209 @@ namespace DiceCraft.Tests
                 Assert.That(result.receipt.randomResults, Is.Empty, label); AssertReloads(s);
             }
         }
+
+        // ---- the shop: C111, C113 (7-d), C140 (2.6-e) ----------------------------------------------------------------
+
+        [Test] public void V116_PedlarAndSmithyOfferThreeToPickOneAndFourToTakeAllAsDiamonds()
+        {
+            // C111 / C113: giftChoices 3 -> 4, giftPicks 1 -> 4. With a one-star copy next to a diamond the candidates are
+            // the larger number and the picks add up, never beyond the candidates (7-d). One ticket per candidate, drawn
+            // after everything else of the shop.
+            var rows = new[] { new { cards = new[] { "C111" }, choices = 3, picks = 1 }, new { cards = new[] { "C111*" }, choices = 4, picks = 4 }, new { cards = new[] { "C111", "C111*" }, choices = 4, picks = 4 },
+                new { cards = new[] { "C111", "C111" }, choices = 3, picks = 2 }, new { cards = new[] { "C113" }, choices = 3, picks = 1 }, new { cards = new[] { "C113*" }, choices = 4, picks = 4 }, new { cards = new[] { "C113*", "C113" }, choices = 4, picks = 4 },
+                new { cards = new[] { "C41", "C111*" }, choices = 4, picks = 4 } };
+            foreach (var row in rows)
+            {
+                string card = row.cards.Last().TrimEnd('*'), label = string.Join("+", row.cards);
+                var s = NormalShop(x => { Hold(x, row.cards); x.consumableSlots = cfg.maxConsumableSlots; }); Start(s); Clear(ref s); var opened = Do(s, CommandKind.Continue); var shop = s.State.shop;
+                var group = shop.groups.Single(g => g.groupId == "GIFT_" + card); var offers = shop.offers.Where(o => o.groupId == group.groupId).ToArray(); var tickets = Draws(opened, "Gift" + card);
+                Assert.That(offers.Length, Is.EqualTo(row.choices), label); Assert.That(group.picks, Is.EqualTo(row.picks), label); Assert.That(offers.Select(o => o.contentId).Distinct().Count(), Is.EqualTo(row.choices), label + ": different gifts");
+                Assert.That(tickets.Length, Is.EqualTo(row.choices), label); Assert.That(tickets.Select(x => x.range), Is.EqualTo(Enumerable.Range(0, row.choices).Select(n => tickets[0].range - n)), label + ": drawn without replacement");
+                if (card == "C111") Assert.That(tickets[0].range, Is.EqualTo(cfg.consumables.Length), label);
+                Assert.That(opened.receipt.randomResults.Skip(opened.receipt.randomResults.Count - row.choices).All(x => x.stream == "shop" && x.kind == "Gift" + card), Is.True, label + ": the gift tickets are the last of the shop");
+                Assert.That(offers.All(o => s.GetOfferPrice(o) == 0), Is.True, label);
+                // Everything the group allows can be taken, and nothing more.
+                foreach (var offer in offers) TryBuy(s, new StringBuilder(), offer);
+                Assert.That(s.ShopGroups().Single(g => g.groupId == group.groupId).picked, Is.EqualTo(row.picks), label); Assert.That(s.ShopGroups().Single(g => g.groupId == group.groupId).closed, Is.True, label);
+                if (card == "C111") Assert.That(s.State.inventory.Count, Is.EqualTo(row.picks), label);
+                AssertReloads(s);
+            }
+            // The reference's GO-03: a diamond C111 with two free item slots - all four may be picked, two fit.
+            var tight = NormalShop(x => Hold(x, "C111*")); Assert.That(tight.State.consumableSlots, Is.EqualTo(2)); Start(tight); Clear(ref tight); Do(tight, CommandKind.Continue);
+            var gifts = tight.State.shop.offers.Where(o => o.groupId == "GIFT_C111").ToArray(); Assert.That(tight.ShopGroups().Single(g => g.groupId == "GIFT_C111").picks, Is.EqualTo(4));
+            Do(tight, CommandKind.Buy, c => c.offerId = gifts[0].offerId); Do(tight, CommandKind.Buy, c => c.offerId = gifts[1].offerId);
+            Assert.That(Try(tight, CommandKind.Buy, c => c.offerId = gifts[2].offerId).error, Is.EqualTo("道具栏位已满，可先出售道具。")); Assert.That(tight.State.inventory.Count, Is.EqualTo(2));
+        }
+
+        [Test] public void V116_ADiamondRecyclerPaysThreeGoldOnTopOfASaleButNotForItselfNorForACardOfThisShop()
+        {
+            // C140: cards sell at their full list price; a diamond pays goldPerSale = 3 on top of each card sold that was not
+            // acquired in this shop, entered apart from the price (2.6-e). C46 costs 5, C10 3, C140 4.
+            var one = NormalShop(x => Hold(x, "C140", "C46")); string c46 = one.State.controllers[1].instanceId;
+            Assert.That(one.GetControllerSalePrice(c46), Is.EqualTo(5)); Assert.That(one.GetControllerSaleBonus(c46), Is.EqualTo(0));
+            long gold = one.State.gold; var sold = Do(one, CommandKind.Sell, c => c.itemInstanceId = c46); Assert.That(one.State.gold, Is.EqualTo(gold + 5)); Assert.That(Effects(sold, GameSession.RecycleBonusEffect), Is.Empty);
+
+            var s = NormalShop(x => { Hold(x, "C140*", "C46", "C10"); AddItem(x, "I01"); }); var row = s.State.controllers; gold = s.State.gold;
+            Assert.That(s.GetControllerSalePrice(row[1].instanceId), Is.EqualTo(5)); Assert.That(s.GetControllerSaleBonus(row[1].instanceId), Is.EqualTo(3));
+            sold = Do(s, CommandKind.Sell, c => c.itemInstanceId = row[1].instanceId);
+            Assert.That(Effects(sold, "Sold").Single().newValue, Is.EqualTo(5), "the price does not include the three gold"); var bonus = Effects(sold, GameSession.RecycleBonusEffect, "C140").Single();
+            Assert.That(bonus.newValue, Is.EqualTo(3)); Assert.That(bonus.detail, Is.EqualTo(row[0].instanceId + ":" + row[1].instanceId)); Assert.That(s.State.gold, Is.EqualTo(gold + 8)); Assert.That(sold.receipt.randomResults, Is.Empty);
+            // An item is not a card.
+            gold = s.State.gold; sold = Do(s, CommandKind.Sell, c => c.itemInstanceId = s.State.inventory[0].instanceId); Assert.That(s.State.gold, Is.EqualTo(gold + cfg.consumableSellPrice)); Assert.That(Effects(sold, GameSession.RecycleBonusEffect), Is.Empty);
+            // A card bought in this shop: half price at most what was paid, and no three gold (the reference's SP-11).
+            string offer = null; s = Edit(s, x => { offer = PutOffer(x, "controller", "C13"); x.isDebug = false; }); gold = s.State.gold; Do(s, CommandKind.Buy, c => c.offerId = offer);
+            string bought = s.State.controllers.Last().instanceId; Assert.That(s.GetControllerSalePrice(bought), Is.EqualTo(1)); Assert.That(s.GetControllerSaleBonus(bought), Is.EqualTo(0));
+            sold = Do(s, CommandKind.Sell, c => c.itemInstanceId = bought); Assert.That(Effects(sold, GameSession.RecycleBonusEffect), Is.Empty); Assert.That(s.State.gold, Is.EqualTo(gold - 2 + 1));
+            // The diamond itself: its full price 3 x 4 = 12 and nothing on top (SP-13).
+            gold = s.State.gold; Assert.That(s.GetControllerSalePrice(row[0].instanceId), Is.EqualTo(12)); Assert.That(s.GetControllerSaleBonus(row[0].instanceId), Is.EqualTo(0));
+            sold = Do(s, CommandKind.Sell, c => c.itemInstanceId = row[0].instanceId); Assert.That(s.State.gold, Is.EqualTo(gold + 12)); Assert.That(Effects(sold, GameSession.RecycleBonusEffect), Is.Empty);
+            // Without the diamond the last card is an ordinary sale again: 3 / 2 = 1.
+            Assert.That(s.GetControllerSalePrice(row[2].instanceId), Is.EqualTo(1)); Assert.That(s.GetControllerSaleBonus(row[2].instanceId), Is.EqualTo(0)); AssertReloads(s);
+
+            // A diamond next to a one-star copy: the one-star copy sells for 4 and 3 on top (SP-14); the diamond for 12 and nothing.
+            var mixed = NormalShop(x => Hold(x, "C140*", "C140")); row = mixed.State.controllers;
+            Assert.That(mixed.GetControllerSalePrice(row[1].instanceId), Is.EqualTo(4)); Assert.That(mixed.GetControllerSaleBonus(row[1].instanceId), Is.EqualTo(3)); Assert.That(mixed.GetControllerSaleBonus(row[0].instanceId), Is.EqualTo(0));
+            // Two diamonds: each pays, 6 on a third card (SP-15), 3 on one of the two.
+            var two = NormalShop(x => Hold(x, "C140*", "C140*", "C46")); row = two.State.controllers; gold = two.State.gold;
+            Assert.That(two.GetControllerSaleBonus(row[0].instanceId), Is.EqualTo(3)); Assert.That(two.GetControllerSaleBonus(row[2].instanceId), Is.EqualTo(6));
+            sold = Do(two, CommandKind.Sell, c => c.itemInstanceId = row[2].instanceId); Assert.That(two.State.gold, Is.EqualTo(gold + 5 + 6));
+            Assert.That(Effects(sold, GameSession.RecycleBonusEffect).Select(e => e.detail + "=" + e.newValue), Is.EqualTo(new[] { row[0].instanceId + ":" + row[2].instanceId + "=3", row[1].instanceId + ":" + row[2].instanceId + "=3" }));
+            // A one-star mimic of the diamond reads one star and pays nothing; a diamond mimic pays like the card it copies.
+            var copy = NormalShop(x => Hold(x, "C41", "C140*", "C46")); Assert.That(copy.GetControllerSaleBonus(copy.State.controllers[2].instanceId), Is.EqualTo(3));
+            var twin = NormalShop(x => Hold(x, "C41*", "C140*", "C46")); Assert.That(twin.GetControllerSaleBonus(twin.State.controllers[2].instanceId), Is.EqualTo(6));
+        }
+
+        [Test] public void V116_BuyingAndSellingInOneShopNeverPaysWithADiamondHagglerAndADiamondRecycler()
+        {
+            // 2.6-e, 2.6-d: every card of the shelf bought and sold again, with -4 on the price, full-price resale and the
+            // three gold of the recycler in play - the wallet never ends above where it started.
+            var s = NormalShop(x => { Hold(x, "C98*", "C140*"); PutOffer(x, "controller", "C46"); PutOffer(x, "controller", "C43"); PutOffer(x, "controller", "C13"); });
+            foreach (var offer in s.State.shop.offers.Where(o => o.category == "controller").ToArray())
+            {
+                long gold = s.State.gold; int price = s.GetOfferPrice(offer); Assert.That(price, Is.EqualTo(Math.Max(1, cfg.Controller(offer.contentId).buyPrice + ControllerRules.EnchantPrice(offer.controller.enchantmentId, cfg) - 4)), offer.contentId);
+                Do(s, CommandKind.Buy, c => c.offerId = offer.offerId); string bought = s.State.controllers.Last().instanceId;
+                Assert.That(s.GetControllerSalePrice(bought), Is.LessThanOrEqualTo(price), offer.contentId); Assert.That(s.GetControllerSaleBonus(bought), Is.EqualTo(0), offer.contentId);
+                var sold = Do(s, CommandKind.Sell, c => c.itemInstanceId = bought); Assert.That(Effects(sold, GameSession.RecycleBonusEffect), Is.Empty, offer.contentId);
+                Assert.That(s.State.gold, Is.LessThanOrEqualTo(gold), offer.contentId + ": bought and sold again without a profit");
+            }
+            // The reference's SP-17: two old C10 and a third bought for 3 merge; the parts were worth 3 + 3 (full price) + 1
+            // (bought here), so the diamond sells for 7 instead of its full 9, and the recycler adds its 3 because the card
+            // that stayed was not acquired here. Selling the two old cards instead would have brought (3 + 3) x 2 = 12.
+            string third = null; var merge = NormalShop(x => { Hold(x, "C140*", "C10", "C10"); third = PutOffer(x, "controller", "C10"); }); long before = merge.State.gold;
+            Assert.That(merge.State.controllers.Skip(1).Sum(c => merge.GetControllerSalePrice(c.instanceId) + merge.GetControllerSaleBonus(c.instanceId)), Is.EqualTo(12));
+            Do(merge, CommandKind.Buy, c => c.offerId = third); string diamond = merge.State.controllers[1].instanceId; Assert.That(merge.State.controllers[1].star, Is.EqualTo(2));
+            Assert.That(merge.GetControllerSalePrice(diamond), Is.EqualTo(7)); Assert.That(merge.GetControllerSaleBonus(diamond), Is.EqualTo(3));
+            Do(merge, CommandKind.Sell, c => c.itemInstanceId = diamond); Assert.That(merge.State.gold, Is.EqualTo(before - 3 + 7 + 3)); Assert.That(merge.State.gold - before, Is.LessThan(12));
+            // Three copies all bought in this shop: the card that stayed was acquired here, so there is no three gold at all.
+            string[] three = null; var fresh = NormalShop(x => { Hold(x, "C140*"); three = new[] { PutOffer(x, "controller", "C10") }; }); before = fresh.State.gold; Do(fresh, CommandKind.Buy, c => c.offerId = three[0]);
+            for (int i = 0; i < 2; i++) { string again = null; fresh = Edit(fresh, x => { again = PutOffer(x, "controller", "C10"); x.isDebug = false; }); Do(fresh, CommandKind.Buy, c => c.offerId = again); }
+            Assert.That(fresh.State.controllers.Count, Is.EqualTo(2)); Assert.That(fresh.State.controllers[1].star, Is.EqualTo(2)); Assert.That(fresh.GetControllerSaleBonus(fresh.State.controllers[1].instanceId), Is.EqualTo(0));
+            Do(fresh, CommandKind.Sell, c => c.itemInstanceId = fresh.State.controllers[1].instanceId); Assert.That(fresh.State.gold, Is.LessThanOrEqualTo(before));
+        }
+
+        // ---- C154: the free unlocks of a hand (7-d) ------------------------------------------------------------------
+
+        [Test] public void V116_ChangeOfHeartGivesOneFreeUnlockAHandAndTwoAsADiamondNeverAddedUp()
+        {
+            // freeUnlocksPerHand 1 -> 2; the hand has the largest allowance among the sources (the reference's FU-02 to FU-06).
+            var rows = new[] { new { cards = new[] { "C154" }, free = 1 }, new { cards = new[] { "C154*" }, free = 2 }, new { cards = new[] { "C154", "C154*" }, free = 2 }, new { cards = new[] { "C154", "C154" }, free = 1 }, new { cards = new[] { "C41", "C154*" }, free = 2 } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => Hold(x, row.cards)); Start(s); Do(s, CommandKind.Roll); var dice = s.State.dice.Select(d => d.dieId).ToArray(); Lock(s, dice.Take(4).ToArray()); string label = string.Join("+", row.cards);
+                for (int n = 0; n < row.free; n++)
+                {
+                    var quote = s.UnlockQuote(dice[n]); Assert.That(quote.available, Is.True, label); Assert.That(quote.sourceId, Is.EqualTo("C154"), label); Assert.That(quote.freeUnlocksPerHand, Is.EqualTo(row.free), label); Assert.That(quote.freeUnlocksLeft, Is.EqualTo(row.free - n), label);
+                    // The source named is the leftmost one whose own allowance is not used up: the diamond for the second unlock.
+                    var named = s.State.controllers.First(c => (c.star == 2 ? 2 : 1) > n && (c.definitionId == "C154" || c.definitionId == "C41")); if (row.cards[0] == "C41" && n == 1) named = s.State.controllers[1];
+                    Assert.That(quote.sourceInstanceId, Is.EqualTo(named.instanceId), label + " unlock " + n);
+                    var result = Do(s, CommandKind.UnlockDie, c => c.targetDieId = dice[n]); Assert.That(result.receipt.randomResults, Is.Empty, label); Assert.That(Effects(result, "DieUnlocked", "C154").Single().detail, Is.EqualTo(named.instanceId), label);
+                    Assert.That(s.State.hand.unlockCardUsed, Is.True, label); Assert.That(s.State.hand.unlockCardExtraUses, Is.EqualTo(n), label); AssertReloads(s);
+                }
+                var spent = s.UnlockQuote(dice[row.free]); Assert.That(spent.available, Is.False, label); Assert.That(spent.freeAvailable, Is.False, label); Assert.That(spent.freeUnlocksLeft, Is.EqualTo(0), label); Assert.That(spent.error, Is.EqualTo(GameSession.UnlockNoSource), label);
+                Assert.That(Try(s, CommandKind.UnlockDie, c => c.targetDieId = dice[row.free]).accepted, Is.False, label + ": never one more than the largest allowance");
+                // The next hand starts with the allowance again.
+                Do(s, CommandKind.Submit); if (s.State.hand != null) { Assert.That(s.State.hand.unlockCardUsed, Is.False, label); Assert.That(s.State.hand.unlockCardExtraUses, Is.EqualTo(0), label); }
+            }
+            // A save cannot claim more free unlocks than the cards give, nor a second one without the first.
+            var one = NormalShop(x => Hold(x, "C154")); Start(one); Do(one, CommandKind.Roll); Lock(one, one.State.dice.Take(2).Select(d => d.dieId).ToArray()); Do(one, CommandKind.UnlockDie, c => c.targetDieId = one.State.dice[0].dieId);
+            var forged = one.State; forged.hand.unlockCardExtraUses = 1; AssertRejected(forged, "免费撤回标记无效。");
+            forged = one.State; forged.hand.unlockCardUsed = false; forged.hand.unlockCardExtraUses = 1; AssertRejected(forged, "免费撤回标记无效。");
+            forged = one.State; forged.hand.unlockCardExtraUses = -1; AssertRejected(forged, "免费撤回标记无效。");
+        }
+
+        [Test] public void V116_ADisabledDiamondChangeOfHeartLeavesTheAllowanceOfTheOtherAndASceneCarriesTheCount()
+        {
+            // The reference's FU-07: the diamond is disabled for the hand, a one-star copy is not: one free unlock.
+            var s = Selecting(new[] { 4, 4, 4, 4, 4 }, null, new[] { "C154", "C154" }); s = Edit(s, x => { x.controllers[0].star = 2; x.hand.disabledControllerIds = new[] { x.controllers[0].instanceId }; });
+            Assert.That(s.UnlockQuote("D001").freeUnlocksPerHand, Is.EqualTo(1)); Assert.That(s.UnlockQuote("D001").sourceInstanceId, Is.EqualTo(s.State.controllers[1].instanceId));
+            s = Edit(s, x => x.hand.disabledControllerIds = new[] { x.controllers[1].instanceId }); Assert.That(s.UnlockQuote("D001").freeUnlocksPerHand, Is.EqualTo(2));
+            s = Edit(s, x => x.hand.disabledControllerIds = x.controllers.Select(c => c.instanceId).ToArray()); Assert.That(s.UnlockQuote("D001").freeUnlocksPerHand, Is.EqualTo(0)); Assert.That(s.UnlockQuote("D001").available, Is.False);
+            // A debug scene keeps the count of the second unlock.
+            s = Edit(s, x => x.hand.disabledControllerIds = new string[0]); Do(s, CommandKind.UnlockDie, c => c.targetDieId = "D001"); Do(s, CommandKind.UnlockDie, c => c.targetDieId = "D002");
+            var scene = s.ExportDebugScene(); Assert.That(scene.unlockCardUsed, Is.True); Assert.That(scene.unlockCardExtraUses, Is.EqualTo(1));
+            Assert.That(s.Execute(new SessionCommand { commandId = "scene", expectedActionSequence = s.State.actionSequence, kind = CommandKind.ApplyDebugScene, debugScene = scene }).accepted, Is.True);
+            Assert.That(s.State.hand.unlockCardUsed, Is.True); Assert.That(s.State.hand.unlockCardExtraUses, Is.EqualTo(1)); Assert.That(s.UnlockQuote("D003").freeUnlocksLeft, Is.EqualTo(0));
+        }
+
+        // ---- C131: the uses of a scapegoat (DIAMOND_PARAMS C131, A10, 12-c) ------------------------------------------
+
+        [Test] public void V116_ADiamondScapegoatLiftsFourBossModifiersAndDestroysItselfOnTheFourth()
+        {
+            // A normal run from the first shop through the first four bosses (stages 3, 6, 9, 12), the loot cashed out.
+            var s = NormalShop(x => Hold(x, "C131*", "C46")); string goat = s.State.controllers[0].instanceId; int bosses = 0;
+            while (bosses < 4)
+            {
+                Do(s, CommandKind.LeaveShop); bool boss = s.State.stage.stageKind == "boss"; var entry = s.EntryView(); string modifier = s.State.stage.modifierId;
+                Assert.That(entry.scapegoat, Is.EqualTo(boss)); if (boss) Assert.That(entry.scapegoatUsesLeft, Is.EqualTo(3 - bosses));
+                var started = Do(s, CommandKind.StartStage); var lifted = Effects(started, "ModifierNullified", "C131"); var kept = Effects(started, GameSession.ScapegoatKeptEffect, "C131");
+                if (!boss) { Assert.That(lifted, Is.Empty); Assert.That(kept, Is.Empty); }
+                else
+                {
+                    bosses++; Assert.That(lifted.Single().detail, Is.EqualTo(goat + ":" + modifier)); Assert.That(s.State.stage.modifierNullified, Is.True); Assert.That(s.CurrentModifierId, Is.Null);
+                    Assert.That(s.State.stage.target, Is.EqualTo(cfg.StageNormalTarget(s.State.difficultyId, s.State.stage.stageIndex)), "the modifier is lifted before anything of it applies");
+                    Assert.That(started.receipt.randomResults, Is.Empty, "a scapegoat draws nothing");
+                    if (bosses < 4)
+                    {
+                        Assert.That(kept.Single().detail, Is.EqualTo(goat)); Assert.That(kept.Single().oldValue, Is.EqualTo(bosses)); Assert.That(kept.Single().newValue, Is.EqualTo(4 - bosses));
+                        Assert.That(s.State.controllers[0].instanceId, Is.EqualTo(goat), "the diamond stays where it is"); Assert.That(s.State.controllers[0].state.scapegoatUses, Is.EqualTo(bosses));
+                    }
+                    else { Assert.That(kept, Is.Empty); Assert.That(s.State.controllers.Any(c => c.instanceId == goat), Is.False, "the fourth use destroys it"); }
+                }
+                AssertReloads(s); Clear(ref s); Do(s, CommandKind.Continue);
+                if (s.IsLootPending) Do(s, CommandKind.Buy, c => c.offerId = s.State.shop.offers.Single(o => o.groupId == "LOOT" && o.category == "gold").offerId);
+            }
+            Assert.That(s.State.stage.stageIndex, Is.EqualTo(11)); Assert.That(s.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C46" }));
+        }
+
+        [Test] public void V116_OnlyTheLeftmostScapegoatActsAndAOneStarOneStillDiesAtItsFirstUse()
+        {
+            Func<string[], Action<RunState>, GameSession> boss = (cards, edit) => { var s = NormalShop(x => { Hold(x, cards); PlanBoss(x, 0, "B11"); edit?.Invoke(x); }, 1); Do(s, CommandKind.LeaveShop); return s; };
+            // One star: used once, destroyed, no "kept" effect - as before.
+            var one = boss(new[] { "C131", "C46" }, null); Assert.That(one.EntryView().scapegoatUsesLeft, Is.EqualTo(0)); var started = Do(one, CommandKind.StartStage);
+            Assert.That(Effects(started, "ModifierNullified", "C131").Length, Is.EqualTo(1)); Assert.That(Effects(started, GameSession.ScapegoatKeptEffect), Is.Empty); Assert.That(one.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C46" }));
+            // A one-star scapegoat left of a diamond: the leftmost acts and dies; the diamond keeps its four uses.
+            var left = boss(new[] { "C131", "C131*" }, null); Do(left, CommandKind.StartStage);
+            Assert.That(left.State.controllers.Select(c => c.star + ":" + c.state.scapegoatUses), Is.EqualTo(new[] { "2:0" }));
+            // The diamond left of a one-star copy: the diamond acts and stays; the one-star copy is untouched.
+            var right = boss(new[] { "C131*", "C131" }, null); started = Do(right, CommandKind.StartStage);
+            Assert.That(right.State.controllers.Select(c => c.star + ":" + c.state.scapegoatUses), Is.EqualTo(new[] { "2:1", "1:0" })); Assert.That(Effects(started, "ModifierNullified", "C131").Length, Is.EqualTo(1));
+            // A diamond that has two uses behind it has one more after this one; with three behind it this is the last.
+            var third = boss(new[] { "C131*", "C46" }, x => x.controllers[0].state.scapegoatUses = 2); Assert.That(third.EntryView().scapegoatUsesLeft, Is.EqualTo(1)); started = Do(third, CommandKind.StartStage);
+            Assert.That(third.State.controllers[0].state.scapegoatUses, Is.EqualTo(3)); Assert.That(Effects(started, GameSession.ScapegoatKeptEffect).Single().newValue, Is.EqualTo(1)); AssertReloads(third);
+            var last = boss(new[] { "C131*", "C46" }, x => x.controllers[0].state.scapegoatUses = 3); Assert.That(last.EntryView().scapegoatUsesLeft, Is.EqualTo(0)); Do(last, CommandKind.StartStage);
+            Assert.That(last.State.controllers.Select(c => c.definitionId), Is.EqualTo(new[] { "C46" }));
+            // A mimic is no scapegoat: the real card acts.
+            var mimic = boss(new[] { "C41*", "C131*" }, null); Do(mimic, CommandKind.StartStage); Assert.That(mimic.State.controllers.Select(c => c.state.scapegoatUses), Is.EqualTo(new[] { 0, 1 }));
+            // The count is part of the save and only legal on a scapegoat that still stands (12-c).
+            var held = NormalShop(x => { Hold(x, "C131*", "C131", "C46"); x.controllers[0].state.scapegoatUses = 3; }); AssertReloads(held);
+            var a = held.State; a.controllers[0].state.scapegoatUses = 4; Assert.That(() => new GameSession(cfg, new MemorySaveStore(), a), Throws.Exception.With.Message.Contains("scapegoat"));
+            var b = held.State; b.controllers[1].state.scapegoatUses = 1; Assert.That(() => new GameSession(cfg, new MemorySaveStore(), b), Throws.Exception.With.Message.Contains("scapegoat"));
+            var c2 = held.State; c2.controllers[2].state.scapegoatUses = 1; Assert.That(() => new GameSession(cfg, new MemorySaveStore(), c2), Throws.Exception.With.Message.Contains("scapegoat"));
+            var d = held.State; d.controllers[0].state.scapegoatUses = -1; Assert.That(() => new GameSession(cfg, new MemorySaveStore(), d), Throws.Exception.With.Message.Contains("scapegoat"));
+            var hashA = held.State; var hashB = held.State; hashB.controllers[0].state.scapegoatUses = 2; Assert.That(GameSession.StateHash(hashA), Is.Not.EqualTo(GameSession.StateHash(hashB)));
+            // Three one-star scapegoats merge into a diamond with all four uses.
+            string offer = null; var merge = NormalShop(x => { Hold(x, "C131", "C131"); offer = PutOffer(x, "controller", "C131"); }); Do(merge, CommandKind.Buy, c => c.offerId = offer);
+            Assert.That(merge.State.controllers.Select(c => c.star + ":" + c.state.scapegoatUses), Is.EqualTo(new[] { "2:0" }));
+        }
     }
 }

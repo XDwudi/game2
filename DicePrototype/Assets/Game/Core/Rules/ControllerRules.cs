@@ -457,6 +457,8 @@ namespace DiceCraft.Core
                 // v1.1.1: catch-up belongs to growth cards, the star pip to C137, the rewrite count to cultivation cards.
                 if (c.state.growthCatchup < 0 || (c.state.growthCatchup != 0 && !HasGrowth(c.definitionId)) || c.state.starPip < 0 || c.state.starPip > cfg.maxPipValue || (c.state.starPip != 0 && c.definitionId != "C137")
                     || c.state.cultivationFacesChanged < 0 || c.state.cultivationFacesChanged > cfg.cultivationFacesPerSaleBonus * cfg.cultivationMaxSaleBonus || (c.state.cultivationFacesChanged != 0 && !cfg.Controller(c.definitionId).isCultivation)) throw new ArgumentException("Invalid v1.1.1 controller state.");
+                // v1.1.6 (RULES_DELTA 12-c): the used count belongs to a scapegoat that still stands, so it is below the uses of its star.
+                if (c.state.scapegoatUses < 0 || (c.state.scapegoatUses != 0 && (c.definitionId != "C131" || c.state.scapegoatUses >= ScapegoatUses(cfg, c.star)))) throw new ArgumentException("Invalid scapegoat use count.");
                 if (!string.IsNullOrEmpty(c.state.activeColor) && c.state.activeColor != "red" && c.state.activeColor != "blue") throw new ArgumentException("Invalid dynamic color.");
                 if (c.definitionId == "C45" && c.state.activeColor != "red" && c.state.activeColor != "blue") throw new ArgumentException("C45 requires persisted active color.");
             }

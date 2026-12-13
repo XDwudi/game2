@@ -58,6 +58,8 @@ namespace DiceCraft.Core
         // stage in progress, so it carries no shop: the self-selected allowance and the catch-up on offers come from
         // the shop that the scene's stage leads to (its cycle follows stageIndex).
         public bool unlockCardUsed;
+        // v1.1.6 (RULES_DELTA 7-d, C154): the free unlocks of the hand used after the first one (a diamond C154 gives two).
+        public int unlockCardExtraUses;
         // v1.1.2 (RULES_DELTA 4.4): the cards disabled for the scene's hand (DisableRandomPerHand), applied as given
         // without a draw.
         public List<string> handDisabledControllerIds = new List<string>();
@@ -92,7 +94,7 @@ namespace DiceCraft.Core
                 blueWave = s.hand != null && s.hand.blueWave, doubleScore = s.hand != null && s.hand.doubleScore, itemCapacityBonus = s.stage.itemCapacityBonus, interestCapPurchases = s.interestCapPurchases,
                 highestHandScore = s.highestHandScore, highestClearRatioNumerator = s.highestClearRatioNumerator, highestClearRatioDenominator = s.highestClearRatioDenominator,
                 handRecordBroken = s.stage.started && !s.stage.settled && s.stage.handRecordBroken,
-                unlockCardUsed = s.hand != null && s.hand.unlockCardUsed,
+                unlockCardUsed = s.hand != null && s.hand.unlockCardUsed, unlockCardExtraUses = s.hand == null ? 0 : s.hand.unlockCardExtraUses,
                 handDisabledControllerIds = s.hand == null || !s.stage.started || s.stage.settled ? new List<string>() : new List<string>(s.hand.disabledControllerIds ?? Array.Empty<string>()),
                 redWave = s.hand != null && s.hand.redWave, largeBuff = s.hand != null && s.hand.largeBuff, smallBuff = s.hand != null && s.hand.smallBuff,
                 currentResults = s.hand == null ? null : s.hand.currentResults.Select(x => x.Clone()).ToList(),

@@ -55,6 +55,9 @@ namespace DiceCraft.Core
         public long growthCatchup;
         public int starPip;
         public int cultivationFacesChanged;
+        // v1.1.6 (RULES_DELTA 12-c, DIAMOND_PARAMS C131): the boss modifiers this scapegoat has lifted. A one-star card
+        // destroys itself at its first use, so only a diamond ever holds a value above 0 (1 to uses - 1).
+        public int scapegoatUses;
         public ControllerDynamicState Clone() => (ControllerDynamicState)MemberwiseClone();
     }
     /// <summary>v1.1.6 (RULES_DELTA 3-e): a repeated enchantment that a merge turned into gold: which one, on which of
