@@ -51,7 +51,9 @@ namespace DiceCraft.Core
                 int[] map = cfg.Controller("C53").parameters.factorUnits2;
                 var trace = DrawRaw(s, effectRng, "effect", "C53", c.instanceId, map.Length);
                 int selected = int.Parse(ApplyOverride(s, trace, map[trace.rawTicket].ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
-                return new RandomMultiplierChoice { ownerInstanceId = c.instanceId, units2 = selected };
+                // v1.1.6 (RULES_DELTA 2.5-e): the draw is a position of the table (the ticket); a debug override names a
+                // one-star value and stands for the first position of that value.
+                return new RandomMultiplierChoice { ownerInstanceId = c.instanceId, units2 = selected, position = selected == map[trace.rawTicket] ? trace.rawTicket : Array.IndexOf(map, selected) };
             }).ToArray();
             s.effectRngState = effectRng.State;
             var score = ScoreCalculator.Evaluate(snapshot, cfg);
@@ -171,49 +173,65 @@ namespace DiceCraft.Core
             var bindings = plan.cultivationSourceBindings ?? Array.Empty<CultivationSourceBinding>();
             Func<string, string, CultivationSourceBinding[]> sourcesOf = (a, b) => bindings.Where(x => x.abilityId == a || x.abilityId == b).ToArray();
             Func<int, FaceRef> submittedFace = index => { var die = FindDie(s, snapshot.dice[index].dieId); return new FaceRef(die, die.faces.First(f => f.faceId == snapshot.dice[index].faceId)); };
-            if (plan.copyFirstToSecond)
+            // v1.1.6 (RULES_DELTA 7-d; W4 reading G-06): the complete targets of C07, C26 and C36 / C37 are read from
+            // copyFirstToIndices, dyeAllFacesRedIndices and pipDeltaByDie (a one-star plan lists exactly what the older
+            // fields said: the second die, the first die, the net delta on growthIndices). A plan without these fields
+            // (a hand-built one) is read through the older ones.
+            int[] copyTargets = plan.copyFirstToIndices != null && plan.copyFirstToIndices.Length > 0 ? plan.copyFirstToIndices : plan.copyFirstToSecond ? new[] { 1 } : Array.Empty<int>();
+            if (copyTargets.Length > 0)
             {
                 // The frozen first die is copied field by field: the weights come with it (no extra gilding weight) and
                 // the target keeps its own history marks, so only the faces really rewritten here get the mark.
-                var source = snapshot.dice[0]; var target = FindDie(s, snapshot.dice[1].dieId);
-                Rewrite(s, sourcesOf("C07", null), target.faces.Select(f => new FaceRef(target, f)), () =>
-                {
-                    bool changed = target.isGlass != source.isGlass;
-                    foreach (var face in target.faces)
-                    {
-                        var from = source.permanentFacesCopy.FirstOrDefault(f => f.faceId == face.faceId);
-                        if (from == null || SameFaceProperties(face, from)) continue;
-                        face.permanentPip = from.permanentPip; face.baseColor = from.baseColor; face.texture = from.texture; face.isGold = from.isGold; face.baseWeight = from.baseWeight; changed = true;
-                    }
-                    target.isGlass = source.isGlass;
-                    if (changed) target.dataRevision++;
-                    s.lastEffects.Add(new EffectRecord { kind = "DieCopied", sourceId = "C07", dieId = target.dieId, otherDieId = source.dieId });
-                });
-            }
-            if (plan.dyeAllFacesRed)
-            {
-                var target = FindDie(s, snapshot.dice[0].dieId);
-                Rewrite(s, sourcesOf("C26", null), target.faces.Select(f => new FaceRef(target, f)), () =>
-                {
-                    bool changed = target.faces.Any(f => f.baseColor != "red");
-                    foreach (var face in target.faces) face.baseColor = "red";
-                    if (changed) target.dataRevision++;
-                    s.lastEffects.Add(new EffectRecord { kind = "DieDyed", sourceId = "C26", dieId = target.dieId, detail = "red" });
-                });
-            }
-            if (plan.growthIndices.Length > 0)
-            {
-                // C36/C37: the net delta is applied once to each planned face and clamped on the value it has now. A face
-                // that really changed counts for every triggered C36 and C37 source (ruling A13); net 0 or a clamp does not.
-                var targets = plan.growthIndices.Select(submittedFace).ToArray();
-                Rewrite(s, sourcesOf("C36", "C37"), targets, () =>
+                var source = snapshot.dice[0]; var targets = copyTargets.Select(index => FindDie(s, snapshot.dice[index].dieId)).ToArray();
+                Rewrite(s, sourcesOf("C07", null), targets.SelectMany(target => target.faces.Select(f => new FaceRef(target, f))), () =>
                 {
                     foreach (var target in targets)
                     {
-                        int old = target.face.permanentPip;
-                        target.face.permanentPip = Math.Max(cfg.minPipValue, Math.Min(cfg.maxPipValue, checked(old + plan.growthNetDelta)));
+                        bool changed = target.isGlass != source.isGlass;
+                        foreach (var face in target.faces)
+                        {
+                            var from = source.permanentFacesCopy.FirstOrDefault(f => f.faceId == face.faceId);
+                            if (from == null || SameFaceProperties(face, from)) continue;
+                            face.permanentPip = from.permanentPip; face.baseColor = from.baseColor; face.texture = from.texture; face.isGold = from.isGold; face.baseWeight = from.baseWeight; changed = true;
+                        }
+                        target.isGlass = source.isGlass;
+                        if (changed) target.dataRevision++;
+                        s.lastEffects.Add(new EffectRecord { kind = "DieCopied", sourceId = "C07", dieId = target.dieId, otherDieId = source.dieId });
+                    }
+                });
+            }
+            int[] dyeTargets = plan.dyeAllFacesRedIndices != null && plan.dyeAllFacesRedIndices.Length > 0 ? plan.dyeAllFacesRedIndices : plan.dyeAllFacesRed ? new[] { 0 } : Array.Empty<int>();
+            if (dyeTargets.Length > 0)
+            {
+                var targets = dyeTargets.Select(index => FindDie(s, snapshot.dice[index].dieId)).ToArray();
+                Rewrite(s, sourcesOf("C26", null), targets.SelectMany(target => target.faces.Select(f => new FaceRef(target, f))), () =>
+                {
+                    foreach (var target in targets)
+                    {
+                        bool changed = target.faces.Any(f => f.baseColor != "red");
+                        foreach (var face in target.faces) face.baseColor = "red";
+                        if (changed) target.dataRevision++;
+                        s.lastEffects.Add(new EffectRecord { kind = "DieDyed", sourceId = "C26", dieId = target.dieId, detail = "red" });
+                    }
+                });
+            }
+            // The dice C36 / C37 act on: the one-star targets (also at net 0, as before) and every die a diamond moves.
+            bool perDie = plan.pipDeltaByDie != null && plan.pipDeltaByDie.Length == snapshot.dice.Length;
+            Func<int, int> deltaOf = index => perDie ? plan.pipDeltaByDie[index] : plan.growthNetDelta;
+            int[] growthTargets = Enumerable.Range(0, snapshot.dice.Length).Where(index => plan.growthIndices.Contains(index) || (perDie && plan.pipDeltaByDie[index] != 0)).ToArray();
+            if (growthTargets.Length > 0)
+            {
+                // C36/C37: the net delta is applied once to each planned face and clamped on the value it has now. A face
+                // that really changed counts for every triggered C36 and C37 source (ruling A13); net 0 or a clamp does not.
+                var targets = growthTargets.Select(index => new { face = submittedFace(index), delta = deltaOf(index) }).ToArray();
+                Rewrite(s, sourcesOf("C36", "C37"), targets.Select(x => x.face).ToArray(), () =>
+                {
+                    foreach (var x in targets)
+                    {
+                        var target = x.face; int old = target.face.permanentPip;
+                        target.face.permanentPip = Math.Max(cfg.minPipValue, Math.Min(cfg.maxPipValue, checked(old + x.delta)));
                         if (target.face.permanentPip != old) target.die.dataRevision++;
-                        s.lastEffects.Add(new EffectRecord { kind = "FaceValueChanged", sourceId = plan.growthNetDelta == 0 ? "C36+C37" : plan.growthNetDelta > 0 ? "C36" : "C37",
+                        s.lastEffects.Add(new EffectRecord { kind = "FaceValueChanged", sourceId = x.delta == 0 ? "C36+C37" : x.delta > 0 ? "C36" : "C37",
                             dieId = target.die.dieId, faceId = target.face.faceId, oldValue = old, newValue = target.face.permanentPip });
                     }
                 });
@@ -330,6 +348,8 @@ namespace DiceCraft.Core
                 case "gold": before = face.isGold ? 1 : 0; face.isGold = amount != 0; after = face.isGold ? 1 : 0; break;
                 case "texture": Check(text == "none" || text == "smooth" || text == "rough", "骰面纹理无效。"); before = face.texture == text ? 1 : 0; face.texture = text; after = 1; break;
                 case "weightDelta": before = face.baseWeight; face.baseWeight = Math.Max(1, Math.Min(cfg.maxFaceWeight, checked(face.baseWeight + amount))); after = face.baseWeight; break;
+                // v1.1.6 (DIAMOND_PARAMS C124): the weight is set outright, never above the cap and never lowered by this.
+                case "weightSet": before = face.baseWeight; face.baseWeight = Math.Max(face.baseWeight, Math.Max(1, Math.Min(cfg.maxFaceWeight, amount))); after = face.baseWeight; break;
                 default: throw new RuleViolation("未知骰面变更。");
             }
             bool changed = before != after; if (changed) die.dataRevision++;
@@ -605,8 +625,8 @@ namespace DiceCraft.Core
                 s.stage.target = s.isDebug ? ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(s.stage.target) * 100 / cfg.Modifier(modifier).amount) : StageTarget(s, cfg.stages[s.stage.stageIndex], s.stage.risk);
                 s.stage.qualified = s.stage.qualified || ExactScoreMath.Compare(s.stage.score, s.stage.target) >= 0;
             }
-            s.stage.submissionBonusSourceIds = s.controllers.Where(c => c.enchantmentId == "submit1").Select(c => c.instanceId).ToArray();
-            s.hand.rollBonusSourceIds = s.controllers.Where(c => c.enchantmentId == "roll1").Select(c => c.instanceId).ToArray();
+            s.stage.submissionBonusSourceIds = s.controllers.Where(c => c.HasEnchantment("submit1")).Select(c => c.instanceId).ToArray();
+            s.hand.rollBonusSourceIds = s.controllers.Where(c => c.HasEnchantment("roll1")).Select(c => c.instanceId).ToArray();
             s.lastEffects.Add(new EffectRecord { kind = "ModifierNullified", sourceId = sourceId, detail = ":" + modifier });
         }
 

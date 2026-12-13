@@ -304,6 +304,19 @@ namespace DiceCraft.Tests
             Assert.That(string.Join(",", ShelfCards(s.State).Select(o => o.contentId + ":" + o.controller.enchantmentId)), Is.EqualTo(expected));
         }
 
+        // p1.1.6 (RULES_DELTA v116 5-b; W4 reading G-02): SH-09 and SH-10 of GoldenScoresV116.json, computed by the independent
+        // tools/v116_golden.py. Holding one of the four cards that joined the unique list takes it off the shelf of cycle 3
+        // and moves the draws after it; without the card the same seed still gives the shelf the vector's description names.
+        [TestCase(14u, "C149", "C64:none,C33:mult2,C60:none,C27:none", "C121:none,C84:mult2,C49:none,C149:none")]
+        [TestCase(18u, "C74", "C116:submit1,C141:none,C76:none,C133:none", "C116:submit1,C156:none,C60:none,C74:none")]
+        public void V116_CycleThreeShelfHoldingANewUniqueCardMatchesTheIndependentReferenceVectors(uint seed, string held, string expected, string withoutIt)
+        {
+            var s = SettledAt(6, x => x.shopRngState = new GameRng(seed ^ 0xC8013EA4u).State, held); Do(s, CommandKind.Continue);
+            Assert.That(string.Join(",", ShelfCards(s.State).Select(o => o.contentId + ":" + o.controller.enchantmentId)), Is.EqualTo(expected));
+            s = SettledAt(6, x => x.shopRngState = new GameRng(seed ^ 0xC8013EA4u).State); Do(s, CommandKind.Continue);
+            Assert.That(string.Join(",", ShelfCards(s.State).Select(o => o.contentId + ":" + o.controller.enchantmentId)), Is.EqualTo(withoutIt));
+        }
+
         [Test] public void V111_EnchantedLootAndTheEnchantingTableDoNotUseTheCycleChance()
         {
             // L2 in cycle 2 (20%): all three cards are enchanted, from the old non-empty pool (range 18+10+4+9+9 = 50 or 50+25+25 = 100).

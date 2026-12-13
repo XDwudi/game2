@@ -35,16 +35,27 @@ namespace DiceCraft.Core
             {
                 var emitter = all[i]; if (!emitter.alive) continue;
                 var owner = disabled.Contains(emitter.instanceId) ? null : emitter; var seen = new HashSet<string>(StringComparer.Ordinal);
+                // v1.1.6 (RULES_DELTA 2.5): a mimic chain reads one star as soon as one of its mimics is a one-star card;
+                // a chain of diamond mimics reads the real star of the card at its end.
+                bool diamondChain = true;
                 while (owner != null && owner.definitionId == "C41")
                 {
                     if (!seen.Add(owner.instanceId) || seen.Count > 32) throw new ArgumentException("Cyclic or excessive mimic chain.");
+                    diamondChain &= owner.star == 2;
                     owner = map.TryGetValue(owner.instanceId, out string target) && !string.IsNullOrEmpty(target) && lookup.TryGetValue(target, out var candidate) && candidate.alive && !disabled.Contains(candidate.instanceId) ? candidate : null;
                 }
-                sources.Add(new AbilitySource { emitterId = emitter.instanceId, emitterDefinitionId = emitter.definitionId, abilityId = owner?.definitionId, stateOwnerId = owner?.instanceId, state = owner?.state?.Clone(), enchantmentId = emitter.enchantmentId, orderIndex = i });
+                sources.Add(new AbilitySource { emitterId = emitter.instanceId, emitterDefinitionId = emitter.definitionId, abilityId = owner?.definitionId, stateOwnerId = owner?.instanceId, state = owner?.state?.Clone(), enchantmentId = emitter.enchantmentId, orderIndex = i,
+                    star = owner == null ? 0 : diamondChain && owner.star == 2 ? 2 : 1, enchantmentIds = emitter.Enchantments() });
             }
             return sources.ToArray();
         }
         public static int SourceCount(IEnumerable<AbilitySource> sources, string abilityId) => sources.Count(s => s.abilityId == abilityId);
+        /// <summary>v1.1.6 (RULES_DELTA 2.2-a): the one place a source reads its parameters: those of the card whose
+        /// ability it has, at the star the source reads (a diamond reads the card's diamond parameters).</summary>
+        public static ControllerParameters Parameters(GameConfig cfg, AbilitySource source) => cfg.Controller(source.abilityId).ParametersFor(source.star);
+        /// <summary>v1.1.6 (RULES_DELTA 2.2-c, 7-d): the sum of one parameter over the effective sources of a card, each at its own star.</summary>
+        public static int SourceSum(GameConfig cfg, IEnumerable<AbilitySource> sources, string abilityId, Func<ControllerParameters, int> value)
+            => checked(sources.Where(s => s.abilityId == abilityId).Sum(s => value(Parameters(cfg, s))));
         private static bool IsActiveDefinition(string id)
             => id != null && id.Length >= 3 && id.Length <= 4 && id[0] == 'C' && int.TryParse(id.Substring(1), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number) && number >= 1 && number <= LastControllerNumber && id == "C" + number.ToString("D2") && Array.IndexOf(RetiredControllerNumbers, number) < 0;
         /// <summary>v1.1.5: controller ids run C01-C161 (C159-C161 new, RULES_DELTA 5); these numbers are retired for good and
@@ -80,6 +91,24 @@ namespace DiceCraft.Core
         {
             if (!HasGrowth(abilityId) || state == null) throw new ArgumentException("Not a growth card.");
             return checked(cfg.Controller(abilityId).parameters.growthStart + state.growthCatchup + (halved ? state.growth / 2 : state.growth));
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 2.3, 2.4-a): what a source reads from an additive, base, hand or conditional growth
+        /// card (and C135): the one-star value (the grown part halved first under GrowthHalf), and for a diamond source
+        /// growthReadingMultiplier100 hundredths of it (four times). The state itself never changes with the star.</summary>
+        public static long GrowthReading(GameConfig cfg, AbilitySource source, bool halved = false)
+        {
+            long oneStar = GrowthValue(cfg, source.abilityId, source.state, halved);
+            int factor = source.star == 2 ? Parameters(cfg, source).growthReadingMultiplier100 : 0;
+            return factor > 0 ? checked(oneStar * factor / 100) : oneStar;
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 2.3-d): the factor of a growth multiplier card (C54, C58, C100, C125) as a fraction.
+        /// One star: g / 100. Diamond: 1 + growthExcessMultiplier100 / 100 x (g / 100 - 1), exact (for 1.5: (3g - 100) / 200).</summary>
+        public static void GrowthMultiplier(GameConfig cfg, AbilitySource source, bool halved, out System.Numerics.BigInteger numerator, out System.Numerics.BigInteger denominator)
+        {
+            long g = GrowthValue(cfg, source.abilityId, source.state, halved);
+            int excess = source.star == 2 ? Parameters(cfg, source).growthExcessMultiplier100 : 0;
+            if (excess <= 0) { numerator = g; denominator = 100; return; }
+            numerator = (System.Numerics.BigInteger)10000 + (System.Numerics.BigInteger)excess * (g - 100); denominator = 10000;
         }
         /// <summary>v1.1.1 section 9.3: a multiplier card that is never offered again while one is owned.</summary>
         public static bool IsUniqueController(string id, GameConfig cfg) => cfg.shop.uniqueControllerIds.Contains(id);
@@ -125,8 +154,10 @@ namespace DiceCraft.Core
         }
         /// <summary>v1.1.3 (RULES_DELTA 6.2, W4-10): what one receiving card sale adds to an altar, in hundredths: the sold
         /// card's base buy price x growthEvent (its enchantment premium not counted). Selling an altar adds nothing.</summary>
-        public static long AltarGrowthStep(GameConfig cfg, string soldDefinitionId)
-            => soldDefinitionId == "C100" ? 0 : checked((long)cfg.Controller(soldDefinitionId).buyPrice * cfg.Controller("C100").parameters.growthEvent);
+        /// v1.1.6 (RULES_DELTA 2.6-b): a sold diamond card counts priceMultiplier times its base price. The step is the
+        /// one-star growth event whatever the altar's own star (2.3-a).
+        public static long AltarGrowthStep(GameConfig cfg, string soldDefinitionId, int soldStar = 1)
+            => soldDefinitionId == "C100" ? 0 : checked((long)cfg.Controller(soldDefinitionId).buyPrice * (soldStar == 2 ? cfg.diamondRules.priceMultiplier : 1) * cfg.Controller("C100").parameters.growthEvent);
         /// <summary>v1.1.3 (RULES_DELTA 7): the pips of the permanent dice's printed faces, most frequent first and the higher
         /// pip on a tie; pips that do not occur are not listed; without permanent dice the ranking is the highest pip alone.</summary>
         public static int[] SpecialDiePipRanks(GameConfig cfg, IEnumerable<IEnumerable<int>> permanentDiceFaces)
@@ -137,7 +168,8 @@ namespace DiceCraft.Core
         public static int Capacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, bool debug = false, MimicBinding[] bindings = null, StageRules rules = null)
         {
             rules = rules ?? StageRules.None; int n = cfg.initialSubmitCapacity;
-            foreach (var s in ResolveSources(instances, bindings, rules.disabledIds)) if (s.abilityId == "C09" || s.abilityId == "C21" || s.abilityId == "C22") n = checked(n + cfg.Controller(s.abilityId).parameters.capacityDelta);
+            // v1.1.6 (RULES_DELTA 2.2-a, A7): each source adds the capacity delta of the star it reads; the sum is clamped once.
+            foreach (var s in ResolveSources(instances, bindings, rules.disabledIds)) if (s.abilityId == "C09" || s.abilityId == "C21" || s.abilityId == "C22") n = checked(n + Parameters(cfg, s).capacityDelta);
             return Math.Max(1, Math.Min(debug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, checked(n + rules.capacityDelta)));
         }
         public static int RollBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, int stageBonus = 0, MimicBinding[] bindings = null, StageRules rules = null)
@@ -147,15 +179,15 @@ namespace DiceCraft.Core
             rules = rules ?? StageRules.None; var all = instances.ToArray();
             if (rules.rollsFixed > 0) return checked(rules.rollsFixed + stageBonus);
             ResolveSources(all, bindings, rules.disabledIds); // validates the row as before
-            int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.enchantmentId == "roll1" && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.rollBonus;
+            int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.HasEnchantment("roll1") && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.rollBonus; // v1.1.6 (11-b): once per card
             return checked(Math.Max(1, checked(cfg.totalRollsPerHand + enchants + rules.rollsDelta)) + stageBonus);
         }
         public static int SubmissionBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings = null, StageRules rules = null)
         {
             // v0.9: C101 removes submissions per source; a stage always keeps at least one. v1.1.3: C79 is retired.
             rules = rules ?? StageRules.None; var all = instances.ToArray(); var sources = ResolveSources(all, bindings, rules.disabledIds);
-            int delta = checked(SourceCount(sources, "C101") * cfg.Controller("C101").parameters.submissionsDelta);
-            int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.enchantmentId == "submit1" && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.submissionBonus;
+            int delta = SourceSum(cfg, sources, "C101", p => p.submissionsDelta);
+            int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.HasEnchantment("submit1") && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.submissionBonus; // v1.1.6 (11-b): once per card
             return Math.Max(1, checked(cfg.submissionsPerStage + enchants + delta + rules.submissionsDelta));
         }
         /// <summary>v1.0: which controllers a boss modifier disables for the whole stage, for the order that enters the
@@ -211,12 +243,21 @@ namespace DiceCraft.Core
         /// <summary>v1.1.1 section 6: the leftmost live cultivation card without a slotless enchantment takes no ordinary
         /// slot, disabled or not. Decided from the current order every time; null when there is no such card.</summary>
         public static string FreeCultivationInstanceId(IEnumerable<ControllerInstance> instances, GameConfig cfg)
-            => instances.FirstOrDefault(c => c != null && c.alive && c.enchantmentId != SlotlessEnchantmentId && cfg.Controller(c.definitionId).isCultivation)?.instanceId;
+            => instances.FirstOrDefault(c => c != null && c.alive && !c.HasEnchantment(SlotlessEnchantmentId) && cfg.Controller(c.definitionId).isCultivation)?.instanceId;
         /// <summary>Ordinary slots in use = live cards - slotless cards - 1 when a cultivation card rides for free.</summary>
         public static int OrdinaryUsed(IEnumerable<ControllerInstance> instances, GameConfig cfg)
         {
             var all = instances.ToArray();
-            return all.Count(c => c.alive && c.enchantmentId != SlotlessEnchantmentId) - (FreeCultivationInstanceId(all, cfg) != null ? 1 : 0);
+            return all.Count(c => c.alive && !c.HasEnchantment(SlotlessEnchantmentId)) - (FreeCultivationInstanceId(all, cfg) != null ? 1 : 0);
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 2.6-a, 2.6-c): the list price of an owned card: its base price (priceMultiplier
+        /// times for a diamond) plus the premium of each of its enchantments.</summary>
+        public static long ListPrice(ControllerInstance instance, GameConfig cfg)
+        {
+            if (instance == null) throw new ArgumentNullException(nameof(instance));
+            long price = checked((long)cfg.Controller(instance.definitionId).buyPrice * (instance.star == 2 ? cfg.diamondRules.priceMultiplier : 1));
+            foreach (string enchant in instance.Enchantments()) price = checked(price + EnchantPrice(enchant, cfg));
+            return price;
         }
         public static long SalePrice(ControllerInstance instance, GameConfig cfg, bool fullPrice = false)
         {
@@ -226,7 +267,8 @@ namespace DiceCraft.Core
             if (fund < 0 || fund % 3 != 0) throw new ArgumentException("Invalid fund accrual.");
             // v0.8: a controller sells for its list price (base + enchant premium) divided by controllerSellDivisor,
             // rounded down and never below baseControllerSellPrice. Fund accrual still adds on top for C41/C52.
-            long listPrice = checked((long)definition.buyPrice + EnchantPrice(string.IsNullOrEmpty(instance.enchantmentId) ? "none" : instance.enchantmentId, cfg));
+            // v1.1.6 (RULES_DELTA 2.6-a): a diamond's list price is 3 x base + every enchantment premium.
+            long listPrice = ListPrice(instance, cfg);
             long resale = Math.Max(cfg.baseControllerSellPrice, fullPrice ? listPrice : listPrice / cfg.controllerSellDivisor); // v1.0 C140: full list price
             long saleBonus = instance.state?.saleBonus ?? 0;
             if (saleBonus < 0) throw new ArgumentException("Invalid sale bonus.");
@@ -250,6 +292,12 @@ namespace DiceCraft.Core
             foreach (var c in all)
             {
                 if (!cfg.enchantments.Any(e => e.id == c.enchantmentId) || (!debug && !IsEnchantmentLegal(c.definitionId, c.enchantmentId, cfg))) throw new ArgumentException("Illegal controller enchantment.");
+                // v1.1.6 (RULES_DELTA 2.1-c, 11-a, 12-c): the star is 1 or 2; the further enchantments are real ones, none
+                // twice, only after a first one, and (outside a debug workspace) legal for the card.
+                if (c.star != 1 && c.star != 2) throw new ArgumentException("Illegal controller star level.");
+                var extras = c.extraEnchantmentIds ?? Array.Empty<string>();
+                if (extras.Length > 0 && (c.enchantmentId == "none" || extras.Any(e => e == null || e == "none" || e == c.enchantmentId || !cfg.enchantments.Any(d => d.id == e) || (!debug && !IsEnchantmentLegal(c.definitionId, e, cfg)))
+                    || extras.Distinct(StringComparer.Ordinal).Count() != extras.Length)) throw new ArgumentException("Illegal controller enchantment list.");
                 if (c.state == null || c.state.fundAccrual < 0 || c.state.fundAccrual % 3 != 0 || c.state.turnoverUnits2 < 3 || c.state.growth < 0 || c.state.saleBonus < 0 || (c.definitionId == "C141" && c.state.growth >= cfg.Controller("C141").parameters.expireGrowth)) throw new ArgumentException("Invalid controller state.");
                 // v1.1.1: catch-up belongs to growth cards, the star pip to C137, the rewrite count to cultivation cards.
                 if (c.state.growthCatchup < 0 || (c.state.growthCatchup != 0 && !HasGrowth(c.definitionId)) || c.state.starPip < 0 || c.state.starPip > cfg.maxPipValue || (c.state.starPip != 0 && c.definitionId != "C137")

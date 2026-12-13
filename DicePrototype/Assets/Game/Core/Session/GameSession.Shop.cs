@@ -307,12 +307,46 @@ namespace DiceCraft.Core
                     foreach (string id in PickUniform(s, rng, cfg.consumables.Select(x => x.id), choices, "LootItem")) AddGroupOffer(s, group, "consumable", id, cfg.Consumable(id).baseBuyPrice);
                     break;
                 // v1.1.6 (RULES_DELTA 4-d): the diamond upgrade draws nothing; its candidates are the one-star cards held when
-                // it is claimed, and the cash-out below is always there.
-                case GameConfig.DiamondLootKindId: break;
+                // it is claimed (kept up to date by SyncDiamondLoot), and the cash-out below is always there.
+                case GameConfig.DiamondLootKindId:
+                    foreach (var card in s.controllers.Where(c => c.alive && c.star == 1)) AddDiamondUpgradeOffer(s, group, card);
+                    break;
                 default: throw new RuleViolation("未知战利品种类。");
             }
             group.picks = Math.Max(1, Math.Min(group.picks, s.shop.offers.Count(o => o.groupId == group.groupId)));
             AddGroupOffer(s, group, "gold", "GOLD", cfg.lootGoldValue);
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 4-d): the category of a diamond-upgrade offer.</summary>
+        public const string DiamondUpgradeCategory = "diamond_upgrade";
+        public const string DiamondUpgradeRejected = "这张卡不能升为钻石卡。";
+        private ShopOffer AddDiamondUpgradeOffer(RunState s, ShopGroup group, ControllerInstance card)
+        {
+            var offer = AddGroupOffer(s, group, DiamondUpgradeCategory, card.definitionId, cfg.Controller(card.definitionId).buyPrice); offer.targetInstanceId = card.instanceId; return offer;
+        }
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 4-d): while the diamond upgrade of the open shop is unclaimed, its candidates are the live
+        /// one-star cards held now, one offer each in card-row order (unique cards included), before the cash-out. Called
+        /// after anything that changes the cards or their order while the loot is pending (a sale, a reorder): an offer
+        /// whose card is gone leaves, a card without an offer gets one, the others keep their offer. Draws nothing.
+        /// </summary>
+        private void SyncDiamondLoot(RunState s)
+        {
+            if (s.phase != "Shop" || s.shop == null || s.shop.groups == null) return;
+            var group = s.shop.groups.FirstOrDefault(g => g.groupId == "LOOT" && g.kind == GameConfig.DiamondLootKindId);
+            if (group == null || group.closed || group.picked > 0) return;
+            var old = s.shop.offers.Where(o => o.groupId == group.groupId && o.category == DiamondUpgradeCategory).ToList();
+            var cards = s.controllers.Where(c => c.alive && c.star == 1).ToList();
+            if (old.Select(o => o.targetInstanceId).SequenceEqual(cards.Select(c => c.instanceId))) return;
+            s.shop.offers.RemoveAll(o => old.Contains(o));
+            var cash = s.shop.offers.FirstOrDefault(o => o.groupId == group.groupId && o.category == "gold");
+            var kept = new List<ShopOffer>();
+            foreach (var card in cards)
+            {
+                var offer = old.FirstOrDefault(o => o.targetInstanceId == card.instanceId);
+                if (offer == null) { offer = AddDiamondUpgradeOffer(s, group, card); s.shop.offers.Remove(offer); }
+                kept.Add(offer);
+            }
+            s.shop.offers.InsertRange(cash == null ? s.shop.offers.Count : s.shop.offers.IndexOf(cash), kept);
         }
         private void AddLootController(RunState s, ShopGroup group, string id, string enchant)
         {
@@ -581,6 +615,11 @@ namespace DiceCraft.Core
                     if (offer.contentId == "O04") Check(s.dice.Any(x => x.dieId == dieId && x.lifetime == "permanent"), "请选择永久骰子。");
                     break;
                 case "gold": Check(group != null && offer.contentId == "GOLD", "折现报价无效。"); break;
+                // v1.1.6 (RULES_DELTA 4-d): the card is still held, alive and one-star when it is claimed (unique or not).
+                case DiamondUpgradeCategory:
+                    Check(group != null && group.groupId == "LOOT" && group.kind == GameConfig.DiamondLootKindId
+                        && s.controllers.Any(c => c.instanceId == offer.targetInstanceId && c.alive && c.star == 1 && c.definitionId == offer.contentId), DiamondUpgradeRejected);
+                    break;
                 default: throw new RuleViolation("未知商品类型。");
             }
             return offer;
@@ -621,6 +660,13 @@ namespace DiceCraft.Core
                 case "gold":
                     s.gold = checked(s.gold + offer.basePrice);
                     s.lastEffects.Add(new EffectRecord { kind = "LootGold", sourceId = GroupOf(s, offer)?.kind, newValue = offer.basePrice }); break;
+                // v1.1.6 (RULES_DELTA 4-d): the chosen card becomes a diamond where it stands; its place, enchantments and
+                // state stay as they are. Nothing is drawn.
+                case DiamondUpgradeCategory:
+                    {
+                        var card = s.controllers.First(c => c.instanceId == offer.targetInstanceId); card.star = 2;
+                        s.lastEffects.Add(new EffectRecord { kind = "ControllerDiamondUpgraded", sourceId = card.definitionId, detail = card.instanceId, oldValue = 1, newValue = 2 }); break;
+                    }
                 case "new_die":
                     // v1.1.3 (RULES_DELTA 4): a replaced die leaves first (no refund, not a sale); the new die takes a new serial.
                     if (!string.IsNullOrEmpty(command.targetDieId))
@@ -846,10 +892,10 @@ namespace DiceCraft.Core
         /// (enchantment premium not counted). Like C51, a sale without a receiver does not use up the shop's growth;
         /// selling the altar itself, a self-destruction or a replaced die is not a receiving sale.
         /// </summary>
-        private void GrowAltars(RunState s, string[] beforeIds, string soldDefinitionId)
+        private void GrowAltars(RunState s, string[] beforeIds, string soldDefinitionId, int soldStar)
         {
             if (s.shop == null || s.shop.altarGrowthCount >= 1) return;
-            long step = ControllerRules.AltarGrowthStep(cfg, soldDefinitionId); bool grown = false;
+            long step = ControllerRules.AltarGrowthStep(cfg, soldDefinitionId, soldStar); bool grown = false; // v1.1.6 (2.6-b): a sold diamond counts three base prices
             if (step == 0) return; // selling an altar (W4-10) is not a receiving sale and keeps the shop's growth
             foreach (var c in s.controllers.Where(c => c.definitionId == "C100" && beforeIds.Contains(c.instanceId)))
             {
@@ -872,11 +918,12 @@ namespace DiceCraft.Core
                 var oldTurnover = s.controllers.Where(x => x.definitionId == "C51").Select(x => x.instanceId).ToArray();
                 var oldAltars = s.controllers.Where(x => x.definitionId == "C100").Select(x => x.instanceId).ToArray();
                 sellPrice = SalePrice(s, c); contentId = c.contentId; s.controllers.Remove(c); s.shop.acquiredControllerIds.Remove(c.instanceId);
-                s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == c.instanceId); GrowTurnover(s, oldTurnover); GrowAltars(s, oldAltars, c.definitionId);
+                s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == c.instanceId); GrowTurnover(s, oldTurnover); GrowAltars(s, oldAltars, c.definitionId, c.star);
             }
             else { s.inventory.Remove(item); sellPrice = cfg.consumableSellPrice; contentId = item.contentId; }
             s.gold = checked(s.gold + sellPrice);
             s.lastEffects.Add(new EffectRecord { kind = "Sold", sourceId = contentId, detail = instanceId, newValue = sellPrice });
+            if (c != null) SyncDiamondLoot(s); // v1.1.6 (RULES_DELTA 4-d): the candidates follow what is held
         }
     }
 }

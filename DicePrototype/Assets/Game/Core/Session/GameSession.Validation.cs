@@ -42,6 +42,9 @@ namespace DiceCraft.Core
             ControllerRules.ValidateEquipment(s.controllers, cfg, s.isDebug, s.controllerSlots);
             Check(s.controllers.All(c => c.alive && c.acquiredSerial > 0 && c.acquiredSerial < s.nextItemSerial && c.instanceId == "ITEM_" + c.acquiredSerial.ToString("D5")), "卡牌实例身份无效。");
             foreach (var c in s.controllers) ValidateDynamicState(c, false);
+            // v1.1.6 (RULES_DELTA 11-c, 12-c): in a normal run a one-star card carries at most one enchantment and a diamond
+            // at most as many as the copies that merge into one (3). Star levels and the list itself: ControllerRules.ValidateEquipment.
+            Check(s.isDebug || s.controllers.All(c => c.Enchantments().Length <= (c.star == 2 ? cfg.diamondRules.mergeCopies : 1)), "卡牌的附魔数量超过上限。");
             Check(s.inventory.Count <= (s.isDebug ? cfg.debug.maxConsumableInventory : s.consumableSlots)
                 && s.inventory.All(x => x != null && cfg.consumables.Any(c => c.id == x.contentId)), "道具库存无效。");
             foreach (var item in s.inventory) { int serial = ParseItemSerial(item.instanceId); Check(serial > 0 && serial < s.nextItemSerial && item.instanceId == "ITEM_" + serial.ToString("D5"), "道具实例来源无效。"); }
@@ -278,7 +281,8 @@ namespace DiceCraft.Core
             foreach (var p in shop.paidControllerPrices)
             {
                 var bought = s.controllers.First(c => c.instanceId == p.instanceId);
-                Check(p.paid >= 1 && p.paid <= checked((long)cfg.Controller(bought.definitionId).buyPrice + ControllerRules.EnchantPrice(bought.enchantmentId, cfg)), "本店买价记录无效。");
+                // v1.1.6: the bound is the card's list price now (a card can only gain value in the shop it was bought in).
+                Check(p.paid >= 1 && p.paid <= ControllerRules.ListPrice(bought, cfg), "本店买价记录无效。");
             }
             foreach (var o in shop.offers.Where(o => o.category == "controller" && o.sold && o.controller != null && shop.acquiredControllerIds.Contains(o.controller.instanceId)))
                 Check(Shelf(o) == shop.paidControllerPrices.Any(p => p.instanceId == o.controller.instanceId), "本店买价记录无效。");
@@ -298,13 +302,19 @@ namespace DiceCraft.Core
                     : o.category == "die_upgrade" ? cfg.diceUpgrades.Any(x => x.id == o.contentId)
                     : o.category == "service" ? cfg.services.Any(x => x.id == o.contentId && x.id != "O03")
                     : o.category == "gold" ? o.contentId == "GOLD" && o.basePrice == cfg.lootGoldValue
+                    // v1.1.6 (RULES_DELTA 4-d): a diamond-upgrade offer lies in the loot group of that kind and names a card.
+                    : o.category == DiamondUpgradeCategory ? cfg.controllers.Any(x => x.id == o.contentId) && !string.IsNullOrEmpty(o.targetInstanceId)
+                        && shop.groups.Any(g => g.groupId == o.groupId && g.groupId == "LOOT" && g.kind == GameConfig.DiamondLootKindId)
                     : o.category == "new_die" && o.contentId == "O03" && o.die != null;
+                Check(o.category == DiamondUpgradeCategory || string.IsNullOrEmpty(o.targetInstanceId), "非钻石升级报价携带了目标卡牌。");
                 Check(known && o.basePrice >= 0 && o.priceReasons != null && o.batchId == (Shelf(o) ? BatchId(shop, o.category) : shop.generationId + "/" + o.groupId), "商品定义或批次无效。");
                 // v1.1.5 (independent review F08): a price paid only for a bought shelf offer, never negative.
                 Check(o.paidPrice >= 0 && (o.sold || o.paidPrice == 0) && (Shelf(o) || o.paidPrice == 0), "商品买价无效。");
                 if (o.category == "controller")
                 {
                     var c = o.controller;
+                    // v1.1.6 (RULES_DELTA 2.1-a, 11-d): a card on offer is one-star and carries at most one enchantment.
+                    Check(c != null && c.star == 1 && (c.extraEnchantmentIds == null || c.extraEnchantmentIds.Length == 0), "卡牌商品的星级或附魔无效。");
                     Check(c != null && c.alive && c.definitionId == o.contentId && ControllerRules.IsEnchantmentLegal(c.definitionId, c.enchantmentId, cfg)
                         && c.acquiredSerial > 0 && c.acquiredSerial < s.nextItemSerial && c.instanceId == "ITEM_" + c.acquiredSerial.ToString("D5")
                         && o.basePrice == cfg.Controller(c.definitionId).buyPrice, "卡牌商品实例无效。");
@@ -313,6 +323,21 @@ namespace DiceCraft.Core
                 if (o.category == "new_die") { cfg.ValidateFaces(o.die.faces); Check(o.basePrice == QuoteNewDie(o.die), "新骰报价不匹配。"); }
             }
             ValidatePaidPrices(s);
+            // v1.1.6 (RULES_DELTA 4-d): while the diamond upgrade is unclaimed its candidates are exactly the live one-star
+            // cards held now, in card-row order; once claimed, exactly one of its offers is taken and that card is a diamond.
+            var diamondGroup = shop.groups.FirstOrDefault(g => g.groupId == "LOOT" && g.kind == GameConfig.DiamondLootKindId);
+            if (diamondGroup != null)
+            {
+                var upgrades = shop.offers.Where(o => o.groupId == diamondGroup.groupId && o.category == DiamondUpgradeCategory).ToArray();
+                Check(shop.offers.Where(o => o.groupId == diamondGroup.groupId).All(o => o.category == DiamondUpgradeCategory || o.category == "gold") && upgrades.Count(o => o.sold) <= 1, "钻石升级的候选无效。");
+                // (A debug workspace edits its cards freely; a stale candidate there is refused when it is claimed.)
+                if (!s.isDebug && !diamondGroup.closed && diamondGroup.picked == 0)
+                    Check(upgrades.Select(o => o.targetInstanceId + "/" + o.contentId).SequenceEqual(s.controllers.Where(c => c.alive && c.star == 1).Select(c => c.instanceId + "/" + c.definitionId)), "钻石升级的候选与持有的一星卡牌不符。");
+                // The upgraded card may have been sold since; while it is held it is a diamond of that definition.
+                foreach (var taken in upgrades.Where(o => o.sold))
+                    Check(s.controllers.All(c => c.instanceId != taken.targetInstanceId || (c.star == 2 && c.definitionId == taken.contentId)), "已领取的钻石升级与卡牌不符。");
+            }
+            else Check(shop.offers.All(o => o.category != DiamondUpgradeCategory), "钻石升级报价不在战利品里。");
             foreach (var category in new[] { "controller", "consumable", "hand_upgrade", "die_upgrade", "service" })
             { var offers = shop.offers.Where(o => o.category == category).ToArray(); Check(offers.Select(o => (o.groupId ?? "") + "/" + o.contentId).Distinct().Count() == offers.Length, "同批商品定义重复。"); }
             var cards = shop.offers.Where(o => o.category == "controller").Select(o => o.controller).ToArray();

@@ -8,6 +8,12 @@ namespace DiceCraft.Core
     {
         public string instanceId, definitionId;
         public string enchantmentId = "none";
+        // v1.1.6 (docs/specs/v116/RULES_DELTA.md 2.1, 11-a): the star level, 1 or 2 (2 = a diamond card), and the card's
+        // enchantments as an ordered list without "none" and without repeats: `enchantmentId` is the first one ("none"
+        // for a card without any) and `extraEnchantmentIds` the ones after it, in the order they were gained. A card with
+        // one enchantment reads and saves exactly as before.
+        public int star = 1;
+        public string[] extraEnchantmentIds = Array.Empty<string>();
         public int acquiredSerial;
         // acquiredSerial is the schema's creation serial; keep the established persistent key.
         public int createdSerial { get => acquiredSerial; set => acquiredSerial = value; }
@@ -15,7 +21,21 @@ namespace DiceCraft.Core
         public ControllerDynamicState state = new ControllerDynamicState();
         // Nonserialized compatibility alias for generic content presentation.
         public string contentId { get => definitionId; set => definitionId = value; }
-        public ControllerInstance Clone() { var copy = (ControllerInstance)MemberwiseClone(); copy.state = state?.Clone(); return copy; }
+        public ControllerInstance Clone() { var copy = (ControllerInstance)MemberwiseClone(); copy.state = state?.Clone(); copy.extraEnchantmentIds = (string[])(extraEnchantmentIds ?? Array.Empty<string>()).Clone(); return copy; }
+        /// <summary>v1.1.6 (RULES_DELTA 11-a): every enchantment of the card in order; empty for a card without any.</summary>
+        public string[] Enchantments()
+        {
+            if (string.IsNullOrEmpty(enchantmentId) || enchantmentId == "none") return Array.Empty<string>();
+            return extraEnchantmentIds == null || extraEnchantmentIds.Length == 0 ? new[] { enchantmentId } : new[] { enchantmentId }.Concat(extraEnchantmentIds).ToArray();
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 11-b): the card carries this enchantment (each kind counts once per card).</summary>
+        public bool HasEnchantment(string id) => id != null && id != "none" && (enchantmentId == id || (extraEnchantmentIds != null && Array.IndexOf(extraEnchantmentIds, id) >= 0));
+        /// <summary>v1.1.6: sets the ordered list (first -> enchantmentId, the rest -> extraEnchantmentIds); empty = none.</summary>
+        public void SetEnchantments(params string[] ids)
+        {
+            var list = ids ?? Array.Empty<string>();
+            enchantmentId = list.Length == 0 ? "none" : list[0]; extraEnchantmentIds = list.Skip(1).ToArray();
+        }
     }
 
     [Serializable]
@@ -48,6 +68,10 @@ namespace DiceCraft.Core
     {
         public string ownerInstanceId;
         public int units2;
+        // v1.1.6 (RULES_DELTA 2.5-e): the position drawn in C53's table (0-8). Every source of this owner looks it up in
+        // the table of the star it reads; units2 stays the one-star value at that position. -1 = not recorded (a choice
+        // written before p1.1.6 or by hand): every source then reads units2 itself.
+        public int position = -1;
         public RandomMultiplierChoice Clone() => (RandomMultiplierChoice)MemberwiseClone();
     }
     [Serializable]
@@ -56,6 +80,12 @@ namespace DiceCraft.Core
         public string emitterId, emitterDefinitionId, abilityId, stateOwnerId, enchantmentId;
         public ControllerDynamicState state;
         public int orderIndex;
+        // v1.1.6 (RULES_DELTA 2.2-a, 2.5): the star this source reads its ability at (0 without an ability): the card's own
+        // star, or for a mimic one star unless every mimic of its chain is a diamond and then the star of the card at
+        // the end. enchantmentIds are all enchantments of the emitter (a mimic copies none); enchantmentId is the first.
+        public int star;
+        public string[] enchantmentIds = Array.Empty<string>();
+        public bool HasEnchantment(string id) => enchantmentIds != null && Array.IndexOf(enchantmentIds, id) >= 0;
     }
 
     [Serializable]
@@ -299,8 +329,8 @@ namespace DiceCraft.Core
         // v1.1.6 (RULES_DELTA 7-d; W4 reading G-06): the complete targets of the older rewrites, diamond sources included.
         // copyFirstToIndices: the submitted dice C07 turns into copies of the first one; dyeAllFacesRedIndices: the
         // submitted dice whose six faces C26 dyes red; pipDeltaByDie: the net pip change of C36 / C37 on the face-up side
-        // of each submitted die (one entry per die). copyFirstToSecond, dyeAllFacesRed, growthNetDelta and growthIndices
-        // keep describing the one-star sources alone.
+        // of each submitted die (one entry per die). growthNetDelta and growthIndices keep describing the one-star
+        // sources alone; copyFirstToSecond and dyeAllFacesRed say that C07 / C26 act at all.
         public int[] copyFirstToIndices = Array.Empty<int>(), dyeAllFacesRedIndices = Array.Empty<int>(), pipDeltaByDie = Array.Empty<int>();
         public AfterScorePlan Clone()
         {

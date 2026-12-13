@@ -122,6 +122,9 @@ namespace DiceCraft.Core
         // claim). A bought offer stays on the shelf; its price is no longer quoted from the state, which its own purchase
         // may have changed (a hand's level, a service's count, a discount).
         public int paidPrice;
+        // v1.1.6 (RULES_DELTA 4-d): for a diamond-upgrade offer (category "diamond_upgrade", contentId = the card's
+        // definition), the owned one-star card it would turn into a diamond. Empty for every other offer.
+        public string targetInstanceId;
         public ShopOffer Clone()
         {
             var c = (ShopOffer)MemberwiseClone();
@@ -164,7 +167,7 @@ namespace DiceCraft.Core
         public ShopPaidPrice Clone() { return (ShopPaidPrice)MemberwiseClone(); }
     }
 
-    /// <summary>v1.0: a group of free offers. kind is a loot kind id (L1..L6) or the granting controller definition (C111, C113).</summary>
+    /// <summary>v1.0: a group of free offers. kind is a loot kind id (L1..L7) or the granting controller definition (C111, C113).</summary>
     [Serializable]
     public sealed class ShopGroup
     {

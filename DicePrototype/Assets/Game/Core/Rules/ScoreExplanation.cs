@@ -30,12 +30,22 @@ namespace DiceCraft.Core
                 Step(steps, "sealed", new AbilitySource { abilityId = snapshot.modifierId }, "×", ref value, new ExactFraction(0, 1));
                 return new DieScoreTrace { dieId = die.dieId, contribution = checked((long)value.Numerator), steps = steps.ToArray() };
             }
+            // v1.1.6 (RULES_DELTA 7-d, A26 / G-13): the die C12 moved from odd to even is the one whose pip was odd after the
+            // boss's PipFlip and before C12 added to it.
+            int beforeOddRule = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "PipFlip") ? cfg.minPipValue + cfg.maxPipValue - die.currentPip : die.currentPip;
             foreach (var source in sources)
             {
-                if (source.abilityId == null) continue; var p = cfg.Controller(source.abilityId).parameters; int add = 0;
+                // v1.1.6 (RULES_DELTA 2.2-a): each source reads the parameters of its own star.
+                if (source.abilityId == null) continue; var p = ControllerRules.Parameters(cfg, source); int add = 0;
                 switch (source.abilityId)
                 {
                     case "C10": if (pip == p.pip) add = p.perDieAdd; break;
+                    // v1.1.6 (RULES_DELTA 7-d): the per-die adds only a diamond has (the one-star values are 0, so nothing is
+                    // listed): C12 on the dice it changed, C21 / C22 on every submitted die, C124 on a die whose face-up side
+                    // already had the top weight when it was submitted.
+                    case "C12": if (beforeOddRule % 2 == 1) add = p.oddPerDieAdd; break;
+                    case "C21": case "C22": if (source.star == 2) add = p.perDieAdd; break;
+                    case "C124": { var up = DieFacts.Face(die); if (up != null && up.baseWeight >= cfg.maxFaceWeight) add = p.perDieAddAtCap; break; }
                     case "C13": if (pip % 2 == 1) add = p.oddPerDieAdd; break;
                     case "C17": if (p.pips.Contains(pip)) add = p.perDieAdd; break;
                     // v1.1.5 (RULES_DELTA 4.5): without requireFullCapacity C20 reads the last submitted die of any submission.
@@ -45,15 +55,15 @@ namespace DiceCraft.Core
                     case "C24": if (color == "red" && pip == p.redGroupKeyFrom) add = p.perDieAdd; break;
                     case "C39": if (color == p.effectiveColor) add = p.perDieAdd; break;
                     case "C92": if (DieFacts.MonoColor(die)) add = p.perDieAdd; break;
-                    case "C94": add = DieFacts.OppositePip(die, cfg); break;
+                    case "C94": add = checked(DieFacts.OppositePip(die, cfg) * (source.star == 2 ? p.oppositePipMultiplier : 1)); break; // v1.1.6: a diamond adds it four times
                     case "C107": if (index > 0 && pip == pips[index - 1] + 1) add = p.perDieAdd; break;
                 }
                 // v1.1.2 (RULES_DELTA 4.7): BaseAddHalf halves each per-die add on its own, rounded down; a zero add is not listed.
                 if (baseHalf) add /= 2;
                 if (add != 0) { Step(steps, "contribution", source, "+", ref value, new ExactFraction(add, 1)); if (baseHalf) steps[steps.Count - 1].note = snapshot.modifierId; }
             }
-            foreach (var source in sources.Where(s => s.abilityId == "C45" && s.state.activeColor == color)) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(cfg.Controller("C45").parameters.matchingDieContributionMultiplier, 1));
-            if (DieFacts.MonoPip(die)) foreach (var source in sources.Where(s => s.abilityId == "C93")) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(cfg.Controller("C93").parameters.dieContributionMultiplier, 1));
+            foreach (var source in sources.Where(s => s.abilityId == "C45" && s.state.activeColor == color)) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(ControllerRules.Parameters(cfg, source).matchingDieContributionMultiplier, 1));
+            if (DieFacts.MonoPip(die)) foreach (var source in sources.Where(s => s.abilityId == "C93")) Step(steps, "controller_die", source, "×", ref value, new ExactFraction(ControllerRules.Parameters(cfg, source).dieContributionMultiplier, 1));
             if (die.isGlass) Step(steps, "glass", null, "×", ref value, new ExactFraction(cfg.glassContributionMultiplier, 1));
             // v1.1.1: a gold face no longer doubles the die; it adds to the additive zone (see Build).
             return new DieScoreTrace { dieId = die.dieId, contribution = checked((long)value.Numerator), steps = steps.ToArray() };
@@ -94,7 +104,7 @@ namespace DiceCraft.Core
             Add(steps, "C160", breakdown.retriggerBaseAdd, ref value);
             bool silence = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "EnchantSilence");
             int enchantBase = baseHalf ? cfg.enchantRules.baseAdd / 2 : cfg.enchantRules.baseAdd;
-            if (!silence && enchantBase > 0) foreach (var source in sources.Where(s => s.enchantmentId == "base10" && breakdown.triggeredSourceIds.Contains(s.emitterId))) Step(steps, "enchantment_base", source, "+", ref value, new ExactFraction(enchantBase, 1));
+            if (!silence && enchantBase > 0) foreach (var source in sources.Where(s => s.HasEnchantment(ControllerRules.BaseEnchantmentId) && breakdown.triggeredSourceIds.Contains(s.emitterId))) Step(steps, "enchantment_base", source, "+", ref value, new ExactFraction(enchantBase, 1));
             if (baseHalf) for (int i = firstBase; i < steps.Count; i++) steps[i].note = snapshot.modifierId;
             if (value.Numerator != ExactScoreMath.Parse(breakdown.baseTotal)) throw new ArgumentException("Frozen base mismatch.");
             // v1.0: the hand step shows the multiplier before NoRepeatHand / HandHalf; the boss step carries the rest.
@@ -103,7 +113,7 @@ namespace DiceCraft.Core
             // v1.1.5 (RULES_DELTA 2.1, 4.1): the card adds to H are the growth values of C11, C81, C83, C84 and C85 (display only;
             // the colour and scatter terms are breakdown.colorHandMult100 and scatterMult100).
             bool growthHalf = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "GrowthHalf");
-            steps[steps.Count - 1].note = string.Join(",", sources.Where(s => ControllerRules.IsGrowthHandAdd(s.abilityId) && breakdown.triggeredSourceIds.Contains(s.emitterId)).Select(s => s.abilityId + ":" + ControllerRules.GrowthValue(cfg, s.abilityId, s.state, growthHalf)));
+            steps[steps.Count - 1].note = string.Join(",", sources.Where(s => ControllerRules.IsGrowthHandAdd(s.abilityId) && breakdown.triggeredSourceIds.Contains(s.emitterId)).Select(s => s.abilityId + ":" + ControllerRules.GrowthReading(cfg, s, growthHalf)));
             if (handBefore != breakdown.totalHandMult100) Step(steps, "boss_hand", new AbilitySource { abilityId = snapshot.modifierId }, "×", ref value, new ExactFraction(breakdown.totalHandMult100, handBefore));
             Step(steps, "red_group", null, "×", ref value, new ExactFraction(breakdown.redMult100, 100));
             steps[steps.Count - 1].note = string.Join(",", new[] { breakdown.redPoolCount > 0 ? "C73:" + breakdown.redPoolCount : null, breakdown.redBonusCount > 0 ? "C146:" + breakdown.redBonusCount : null }.Where(x => x != null));
@@ -145,7 +155,7 @@ namespace DiceCraft.Core
                     && gold.Select(e => e.dieIndex).SequenceEqual(Enumerable.Range(0, snapshot.dice.Length).Where(i => snapshot.dice[i].isGold)) && gold.All(e => e.amount100 == cfg.goldAdd100 && e.emitterId == null)
                     && cards.All(e => e.emitterId != null && triggered.Contains(e.emitterId) && order.ContainsKey(e.emitterId) && sources[order[e.emitterId]].abilityId == e.abilityId)
                     && cards.Select(e => order[e.emitterId]).SequenceEqual(cards.Select(e => order[e.emitterId]).OrderBy(i => i)) && cards.Select(e => e.emitterId).Distinct(StringComparer.Ordinal).Count() == cards.Length
-                    && enchants.Select(e => e.emitterId).SequenceEqual(silence ? Enumerable.Empty<string>() : sources.Where(s => s.enchantmentId == ControllerRules.ScoreEnchantmentId && triggered.Contains(s.emitterId)).Select(s => s.emitterId))
+                    && enchants.Select(e => e.emitterId).SequenceEqual(silence ? Enumerable.Empty<string>() : sources.Where(s => s.HasEnchantment(ControllerRules.ScoreEnchantmentId) && triggered.Contains(s.emitterId)).Select(s => s.emitterId))
                     && enchants.All(e => e.amount100 == cfg.enchantRules.scoreAdd100 && e.abilityId == ControllerRules.ScoreEnchantmentId) && enchants.Length == breakdown.enchantAdditiveCount;
             }
             if (!ok) throw new ArgumentException("Frozen additive mismatch.");

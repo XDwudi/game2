@@ -1,0 +1,330 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace DiceCraft.Core.Tests
+{
+    // p1.1.6 work package M1A (docs/specs/v116/RULES_DELTA.md 2, 5, 6, 11, 12; DIAMOND_PARAMS.md): the configuration
+    // contract of p1.1.6, the one place a source reads its parameters, the star a mimic reads, the growth readings, the
+    // enchantment list of a card and the prices. Every scored hand of the diamond cards is compared with the independent
+    // reference in V113GoldenTests (the D cases of GoldenScoresV116.json); the checks here are worked out from the rule
+    // text and cover what a scored case does not show: refusals of the contract, and the helpers themselves.
+    public sealed class V116RulesTests
+    {
+        private static string DataPath(string name) => Path.Combine(Application.dataPath, "Game", "Data", name);
+        private static string Raw() => File.ReadAllText(DataPath("P0Config.json"));
+        private static GameConfig Read(string json = null) => JsonUtility.FromJson<GameConfig>(GameConfig.PrepareJsonForUnity(json ?? Raw()));
+        private GameConfig cfg;
+        [SetUp] public void Setup() { cfg = Read(); cfg.Validate(); }
+
+        private static void Rejects(Action<GameConfig> edit, string why)
+        {
+            var c = Read(); edit(c);
+            var e = Assert.Throws<InvalidOperationException>(() => c.Validate(), why);
+            Assert.That(e.Message, Does.Contain(why));
+        }
+        private static string Swap(string json, string old, string replacement)
+        {
+            int at = json.IndexOf(old, StringComparison.Ordinal); Assert.That(at, Is.GreaterThanOrEqualTo(0), "fixture text not found: " + old);
+            return json.Substring(0, at) + replacement + json.Substring(at + old.Length);
+        }
+        private static ControllerInstance Card(string id, int serial, int star = 1, params string[] enchantments)
+        {
+            var card = new ControllerInstance { definitionId = id, instanceId = "c" + serial, acquiredSerial = serial, star = star }; card.SetEnchantments(enchantments);
+            if (id == "C45") card.state.activeColor = "red"; return card;
+        }
+
+        // ---- RULES_DELTA 1, 12-a: the configuration of p1.1.6 ----
+
+        [Test]
+        public void V116_Config_IsP116WithSevenLootKindsTwentyNineUniqueCardsAndDiamondParametersOnEveryCard()
+        {
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.6")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(12));
+            Assert.That(cfg.lootKinds.Select(k => k.id), Is.EqualTo(new[] { "L1", "L2", "L3", "L4", "L5", "L6", "L7" }));
+            // 4-a: the six older kinds keep their weights (100 together); the diamond upgrade weighs 15 and takes one pick.
+            Assert.That(cfg.lootKinds.Where(k => k.id != "L7").Sum(k => k.weight), Is.EqualTo(100)); Assert.That(cfg.Loot("L7").weight, Is.EqualTo(15)); Assert.That(cfg.Loot("L7").picks, Is.EqualTo(1));
+            Assert.That(cfg.diamondLoot.kindId, Is.EqualTo("L7")); Assert.That(new[] { cfg.diamondLoot.firstCycle, cfg.diamondLoot.maxPerMainRun, cfg.diamondLoot.guaranteeFirstCycle, cfg.diamondLoot.guaranteeLastCycle }, Is.EqualTo(new[] { 3, 2, 4, 7 }));
+            Assert.That(cfg.diamondRules.mergeCopies, Is.EqualTo(3)); Assert.That(cfg.diamondRules.priceMultiplier, Is.EqualTo(3));
+            Assert.That(cfg.shop.uniqueControllerIds.Length, Is.EqualTo(29)); foreach (string id in new[] { "C74", "C82", "C86", "C149" }) Assert.That(cfg.shop.uniqueControllerIds, Does.Contain(id));
+            Assert.That(cfg.controllers.Length, Is.EqualTo(153)); Assert.That(cfg.controllers.All(c => c.diamondParameters != null && c.ParametersFor(2) != null && ReferenceEquals(c.ParametersFor(1), c.parameters)), Is.True);
+            // 6.1, 6.2: the two one-star changes of this version.
+            Assert.That(cfg.Controller("C158").parameters.maxRepeatedScores, Is.EqualTo(20)); Assert.That(cfg.Controller("C158").parameters.echoMultiplier100, Is.EqualTo(112));
+            Assert.That(cfg.Controller("C151").parameters.additivePerEmptyOrdinarySlot100, Is.EqualTo(150)); Assert.That(cfg.Controller("C151").parameters.multiplierPerEmptyOrdinarySlot100, Is.EqualTo(150));
+            // 9, 10: parsed and validated only in M1A.
+            Assert.That(cfg.startingSets.Select(s => s.id), Is.EqualTo(new[] { "std", "red", "blue", "ladder", "elite", "crowd" }));
+            Assert.That(cfg.startingSets.Select(s => s.dice.Length), Is.EqualTo(new[] { 5, 5, 5, 5, 4, 6 })); Assert.That(cfg.startingSets.All(s => s.dice.All(d => d.faces.Length == 6)), Is.True);
+            Assert.That(cfg.startingSets[3].dice[0].faces.Select(f => f.pipValue), Is.EqualTo(new[] { 1, 1, 2, 2, 3, 3 })); Assert.That(cfg.startingSets[3].startControllerIds, Is.EqualTo(new[] { "C83" }));
+            Assert.That(cfg.startingSets[1].dice[0].faces.Select(f => f.colorId), Is.EqualTo(new[] { "red", "red", "blue", "red", "blue", "blue" }));
+            Assert.That(cfg.startingSets[2].colorLevels.all_blue, Is.EqualTo(2)); Assert.That(cfg.startingSets[4].rollsPerHandDelta, Is.EqualTo(1)); Assert.That(cfg.startingSets[5].maxOrdinaryControllerSlots, Is.EqualTo(6));
+            Assert.That(cfg.endless.growth100, Is.EqualTo(200)); Assert.That(cfg.endless.growthStep100, Is.EqualTo(110)); Assert.That(cfg.endless.excludedModifierIds, Is.EqualTo(new[] { "B31" }));
+        }
+
+        [Test]
+        public void V116_Config_ADiamondReadsItsOwnKeysAndTheOneStarValueOfEveryOtherKey()
+        {
+            // 7-a. A class: four times; U class: the higher multiplier; a key that is not written reads the one-star value.
+            Assert.That(cfg.Controller("C46").ParametersFor(2).additiveBonus100, Is.EqualTo(800)); Assert.That(cfg.Controller("C46").parameters.additiveBonus100, Is.EqualTo(200));
+            var c103 = cfg.Controller("C103"); Assert.That(new[] { c103.ParametersFor(2).scoreMultiplier100, c103.ParametersFor(2).strictScoreMultiplier100, c103.ParametersFor(2).looseScoreMultiplier100 }, Is.EqualTo(new[] { 400, 700, 175 }));
+            Assert.That(c103.ParametersFor(2).maxOwnedPermanentDice, Is.EqualTo(c103.parameters.maxOwnedPermanentDice), "a key the diamond does not write");
+            Assert.That(cfg.Controller("C20").ParametersFor(2).retriggers, Is.EqualTo(4)); Assert.That(cfg.Controller("C20").ParametersFor(2).perDieAdd, Is.EqualTo(120));
+            Assert.That(cfg.Controller("C20").ParametersFor(2).lastActualCapacitySlotPip, Is.EqualTo(cfg.Controller("C20").parameters.lastActualCapacitySlotPip));
+            Assert.That(cfg.Controller("C53").ParametersFor(2).factorUnits2, Is.EqualTo(new[] { 2, 2, 2, 3, 4, 4, 6, 6, 8 })); Assert.That(cfg.Controller("C53").parameters.factorUnits2[0], Is.EqualTo(1), "the one-star table is untouched");
+            Assert.That(cfg.Controller("C36").ParametersFor(2).allSubmittedDice, Is.True); Assert.That(cfg.Controller("C36").parameters.allSubmittedDice, Is.False);
+            Assert.That(cfg.Controller("C07").ParametersFor(2).requiredDice, Is.EqualTo(cfg.Controller("C07").parameters.requiredDice), "a card whose diamond differs by rule only");
+            // The star only matters at 2: anything else reads the one-star parameters.
+            Assert.That(ReferenceEquals(cfg.Controller("C46").ParametersFor(0), cfg.Controller("C46").parameters), Is.True);
+            Assert.That(ReferenceEquals(cfg.Controller("C46").ParametersFor(2), cfg.Controller("C46").ParametersFor(2)), Is.True, "the merged parameters are built once");
+        }
+
+        [Test]
+        public void V116_Config_TheContractRefusesAMissingOrUnknownDiamondKeyAndAWrongStartingSetShape()
+        {
+            string raw = Raw(); Assert.DoesNotThrow(() => GameConfig.ValidateJson(raw));
+            // C02 writes exactly one diamond key. Without it, with another card's key, or with an unknown key the file is refused.
+            string c02 = "\"diamondParameters\": {\n        \"scoreMultiplier100\": 400\n      }";
+            Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, c02, "\"diamondParameters\": {}")), "a missing diamond key");
+            Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, c02, "\"diamondParameters\": {\n        \"scoreMultiplier100\": 400,\n        \"retriggers\": 4\n      }")), "a key of another card");
+            Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, c02, "\"diamondParameters\": {\n        \"scoreMultiplier999\": 400\n      }")), "an unknown key");
+            Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, c02, "\"diamondParameters\": {\n        \"scoreMultiplier100\": \"400\"\n      }")), "a string for a number");
+            Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, c02, "\"diamondParametres\": {\n        \"scoreMultiplier100\": 400\n      }")), "no diamondParameters at all");
+            // The new top-level blocks are part of the contract.
+            Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, "\"firstCycle\": 3,", "")), "a missing schedule field");
+            Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, "\"mergeCopies\": 3,", "\"mergeCopies\": 3, \"extra\": 1,")), "an unknown field");
+            Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, "\"colorLevels\": {}", "\"colorLevels\": {\"all_green\": 1}")), "an unknown colour");
+            Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, "\"pipValue\": 1,\n            \"colorId\": \"red\"", "\"pipValue\": 1")), "a face without a colour");
+            // A die of a starting set is a bare array of faces in the file and an object with `faces` after the preparation.
+            Assert.That(raw, Does.Not.Contain("\"faces\":[{")); Assert.That(GameConfig.PrepareJsonForUnity(raw), Does.Contain("{\"faces\":["));
+            Assert.That(Read().startingSets.Sum(s => s.dice.Length), Is.EqualTo(30));
+        }
+
+        [Test]
+        public void V116_Config_TheCheckRefusesEachBrokenP116Fact()
+        {
+            Rejects(c => c.configVersion = "p1.1.5", "Unsupported config/save version."); Rejects(c => c.saveSchemaVersion = 11, "Unsupported config/save version.");
+            Rejects(c => c.shop.uniqueControllerIds = c.shop.uniqueControllerIds.Take(25).ToArray(), "Unique multiplier cards.");
+            Rejects(c => c.lootKinds = c.lootKinds.Take(6).ToArray(), "Missing/wrong entry count.");
+            Rejects(c => c.diamondLoot.firstCycle = 2, "Diamond loot schedule."); Rejects(c => c.diamondLoot.maxPerMainRun = 3, "Diamond loot schedule.");
+            Rejects(c => c.diamondLoot.kindId = "L6", "Diamond loot kind."); Rejects(c => c.diamondRules.priceMultiplier = 4, "Diamond rules.");
+            Rejects(c => c.Controller("C158").parameters.maxRepeatedScores = 0, "C158.");
+            Rejects(c => c.Controller("C46").diamondParameters = null, "Missing diamondParameters: C46");
+            Rejects(c => c.Controller("C46").diamondParameters.additiveBonus100 = 200, "C46 diamond additive bonus.");
+            Rejects(c => c.Controller("C02").diamondParameters.scoreMultiplier100 = 300, "C02 diamond multiplier.");
+            Rejects(c => c.Controller("C64").diamondParameters.retriggers = 3, "C64 diamond retriggers.");
+            Rejects(c => c.Controller("C08").diamondParameters.growthReadingMultiplier100 = 300, "C08 diamond growth reading.");
+            Rejects(c => c.Controller("C54").diamondParameters.growthExcessMultiplier100 = 200, "C54 diamond growth excess.");
+            Rejects(c => c.Controller("C53").diamondParameters.factorUnits2 = new[] { 2, 2, 2 }, "C53 diamond table");
+            Rejects(c => c.startingSets = c.startingSets.Take(5).ToArray(), "Missing/wrong entry count.");
+            Rejects(c => c.startingSets[0].dice = c.startingSets[0].dice.Take(4).ToArray(), "The standard set must equal diceDefinition x initialDiceCount");
+            Rejects(c => c.startingSets[1].dice[0].faces = c.startingSets[1].dice[0].faces.Take(5).ToArray(), "Starting set dice: red");
+            Rejects(c => c.startingSets[1].dice[0].faces[0].pipValue = 7, "Starting set dice: red"); Rejects(c => c.startingSets[3].startControllerIds = new[] { "C999" }, "Starting set cards: ladder");
+            Rejects(c => c.startingSets[5].maxOrdinaryControllerSlots = 8, "Starting set limits: crowd");
+            Rejects(c => c.endless.growth100 = 100, "Endless numbers."); Rejects(c => c.endless.normalRatio100 = 80, "Endless numbers."); Rejects(c => c.endless.excludedModifierIds = new[] { "B99" }, "Endless modifier pool.");
+        }
+
+        // ---- RULES_DELTA 2.2-a, 2.5: the star a source reads ----
+
+        [Test]
+        public void V116_Sources_ACardReadsItsOwnStarAndAMimicChainReadsOneStarUnlessEveryMimicIsADiamond()
+        {
+            Func<ControllerInstance[], int[]> stars = row => ControllerRules.ResolveSources(row).Select(s => s.star).ToArray();
+            Assert.That(stars(new[] { Card("C46", 1), Card("C46", 2, 2) }), Is.EqualTo(new[] { 1, 2 }));
+            // 2.5-a: a one-star mimic copies the one-star ability, whatever the target is. 2.5-b: a diamond mimic copies the target's star.
+            Assert.That(stars(new[] { Card("C41", 1), Card("C46", 2, 2) }), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(stars(new[] { Card("C41", 1, 2), Card("C46", 2, 2) }), Is.EqualTo(new[] { 2, 2 }));
+            Assert.That(stars(new[] { Card("C41", 1, 2), Card("C46", 2) }), Is.EqualTo(new[] { 1, 1 }));
+            // 2.5-c: one one-star mimic anywhere in the chain makes the chain read one star.
+            Assert.That(stars(new[] { Card("C41", 1, 2), Card("C41", 2, 2), Card("C46", 3, 2) }), Is.EqualTo(new[] { 2, 2, 2 }));
+            Assert.That(stars(new[] { Card("C41", 1, 2), Card("C41", 2), Card("C46", 3, 2) }), Is.EqualTo(new[] { 1, 1, 2 }));
+            Assert.That(stars(new[] { Card("C41", 1), Card("C41", 2, 2), Card("C46", 3, 2) }), Is.EqualTo(new[] { 1, 2, 2 }));
+            // A source without an ability (a mimic with nothing to its right, a disabled card) reads no star; 2.5-d: a mimic copies no enchantment.
+            var row2 = new[] { Card("C46", 1, 2, "base10", "mult2"), Card("C41", 2, 2, "roll1") };
+            var sources = ControllerRules.ResolveSources(row2, new[] { new MimicBinding { sourceInstanceId = "c2", targetInstanceId = "c1" } });
+            Assert.That(sources.Select(s => s.abilityId + ":" + s.star + ":" + string.Join("+", s.enchantmentIds)), Is.EqualTo(new[] { "C46:2:base10+mult2", "C46:2:roll1" }));
+            Assert.That(ControllerRules.ResolveSources(row2).Select(s => (s.abilityId ?? "-") + ":" + s.star), Is.EqualTo(new[] { "C46:2", "-:0" }));
+            Assert.That(ControllerRules.ResolveSources(row2, null, new[] { "c1" }).Select(s => (s.abilityId ?? "-") + ":" + s.star), Is.EqualTo(new[] { "-:0", "-:0" }));
+            // The one place a source reads its parameters.
+            Assert.That(ControllerRules.Parameters(cfg, sources[0]).additiveBonus100, Is.EqualTo(800));
+            Assert.That(ControllerRules.Parameters(cfg, ControllerRules.ResolveSources(new[] { Card("C41", 1), Card("C46", 2, 2) })[0]).additiveBonus100, Is.EqualTo(200));
+        }
+
+        // ---- RULES_DELTA 2.3, 2.4-a: growth readings ----
+
+        [Test]
+        public void V116_Growth_ADiamondReadsFourTimesTheOneStarValueAndAUniqueMultiplierOnePointFiveTimesItsExcess()
+        {
+            // 2.3-b example: C08 starts at +2.0; grown 0.6 -> one star +2.6, diamond +10.4. The state is the one-star one.
+            var c08 = Card("C08", 1, 2); c08.state.growth = 60; var source = ControllerRules.ResolveSources(new[] { c08 })[0];
+            Assert.That(cfg.Controller("C08").parameters.growthStart, Is.EqualTo(200)); Assert.That(ControllerRules.GrowthValue(cfg, "C08", c08.state), Is.EqualTo(260));
+            Assert.That(ControllerRules.GrowthReading(cfg, source), Is.EqualTo(1040));
+            // 2.4-a: GrowthHalf halves the grown part first (61 -> 30), then the diamond reads four times: 4 x (200 + 30) = 920, not (1040 + ...) / 2.
+            c08.state.growth = 61; source = ControllerRules.ResolveSources(new[] { c08 })[0];
+            Assert.That(ControllerRules.GrowthReading(cfg, source, true), Is.EqualTo(920)); Assert.That(ControllerRules.GrowthReading(cfg, source), Is.EqualTo(1044));
+            c08.star = 1; Assert.That(ControllerRules.GrowthReading(cfg, ControllerRules.ResolveSources(new[] { c08 })[0], true), Is.EqualTo(230));
+            // 2.3-d example: a unique growth multiplier at g = 160 reads x1.9 = (3 x 160 - 100) / 200 as a diamond.
+            var c54 = Card("C54", 1, 2); c54.state.growth = 160 - cfg.Controller("C54").parameters.growthStart;
+            ControllerRules.GrowthMultiplier(cfg, ControllerRules.ResolveSources(new[] { c54 })[0], false, out BigInteger n, out BigInteger d);
+            Assert.That(n * 10 == d * 19, Is.True, n + "/" + d); Assert.That(n * 200 == d * (3 * 160 - 100), Is.True);
+            c54.star = 1; ControllerRules.GrowthMultiplier(cfg, ControllerRules.ResolveSources(new[] { c54 })[0], false, out n, out d); Assert.That(n * 100 == d * 160, Is.True);
+            // An odd grown part under GrowthHalf: g = start + floor(grown / 2), exact afterwards (no second rounding).
+            c54.star = 2; c54.state.growth = 15; long g = cfg.Controller("C54").parameters.growthStart + 7;
+            ControllerRules.GrowthMultiplier(cfg, ControllerRules.ResolveSources(new[] { c54 })[0], true, out n, out d); Assert.That(n * 200 == d * (3 * g - 100), Is.True);
+        }
+
+        // ---- RULES_DELTA 11-a, 11-b: the enchantment list ----
+
+        [Test]
+        public void V116_Enchantments_AreAnOrderedListThatCountsEachKindOncePerCard()
+        {
+            var plain = Card("C46", 1); Assert.That(plain.Enchantments(), Is.Empty); Assert.That(plain.enchantmentId, Is.EqualTo("none")); Assert.That(plain.HasEnchantment("none"), Is.False);
+            var one = Card("C46", 2, 1, "roll1"); Assert.That(one.enchantmentId, Is.EqualTo("roll1")); Assert.That(one.extraEnchantmentIds, Is.Empty); Assert.That(one.Enchantments(), Is.EqualTo(new[] { "roll1" }));
+            var many = Card("C46", 3, 2, "slotless", "roll1", "submit1"); Assert.That(many.enchantmentId, Is.EqualTo("slotless")); Assert.That(many.extraEnchantmentIds, Is.EqualTo(new[] { "roll1", "submit1" }));
+            Assert.That(many.HasEnchantment("submit1"), Is.True); Assert.That(many.HasEnchantment("base10"), Is.False);
+            var row = new[] { plain, one, many };
+            // Budgets: +1 roll for each card that carries roll1, +1 submission for each that carries submit1 (once per card).
+            Assert.That(ControllerRules.RollBudget(row, cfg), Is.EqualTo(cfg.totalRollsPerHand + 2)); Assert.That(ControllerRules.SubmissionBudget(row, cfg), Is.EqualTo(cfg.submissionsPerStage + 1));
+            // Silence takes the roll and submission enchantments away; the slotless one keeps freeing its slot (11-b).
+            var silence = StageRules.For(cfg, cfg.bossModifiers.First(m => m.effects.Contains("EnchantSilence")).id, null);
+            Assert.That(ControllerRules.RollBudget(row, cfg, 0, null, silence), Is.EqualTo(cfg.totalRollsPerHand)); Assert.That(ControllerRules.OrdinaryUsed(row, cfg), Is.EqualTo(2), "the card with slotless anywhere in its list takes no slot");
+            Assert.That(ControllerRules.OrdinaryUsed(new[] { plain, Card("C46", 4, 2, "roll1", "slotless") }, cfg), Is.EqualTo(1), "slotless as a later entry");
+            // Equipment check: lists are legal in order, never with repeats; a card that does not score takes no scoring enchantment outside a debug run.
+            Assert.DoesNotThrow(() => ControllerRules.ValidateEquipment(row, cfg));
+            Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Card("C46", 1, 2, "roll1", "roll1") }, cfg));
+            Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Card("C05", 1, 2, "roll1", "base10") }, cfg));
+            Assert.DoesNotThrow(() => ControllerRules.ValidateEquipment(new[] { Card("C05", 1, 2, "roll1", "base10") }, cfg, true));
+            Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Card("C46", 1, 3) }, cfg, true), "star 3 even in a debug run");
+            Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Card("C46", 1, 0) }, cfg, true), "star 0");
+        }
+
+        [Test]
+        public void V116_Scoring_SeveralEnchantmentsOnOneCardEachCountOnceAndSilenceRemovesThem()
+        {
+            // 11-b: a diamond C50 (base +120) with base10 (+15) and mult2 (+1.5): one die of 4 pips, scatter x1, all blue x1 -> H = 2.
+            // Base 4 + 120 + 15 = 139; x2 (hand) x (1 + 1.5) = 695.
+            var snapshot = new SubmissionSnapshot
+            {
+                capacity = 5, ordinaryControllerSlots = 5, dice = new[] { new SubmissionDie { dieId = "D001", faceId = "F01", currentPip = 4, currentColor = "blue", permanentSixFaceSum = 21 } },
+                equippedControllers = new[] { Card("C50", 1, 2, "slotless", "base10", "mult2", "roll1") }, debug = true
+            };
+            var score = ScoreCalculator.Evaluate(snapshot, cfg);
+            Assert.That(score.steadyBaseAdd, Is.EqualTo(120)); Assert.That(score.enchantBaseCount, Is.EqualTo(1)); Assert.That(score.enchantBaseAdd, Is.EqualTo(15)); Assert.That(score.enchantAdditiveCount, Is.EqualTo(1));
+            Assert.That(score.additiveTotal100, Is.EqualTo(150)); Assert.That(score.baseTotal, Is.EqualTo("139")); Assert.That(score.score, Is.EqualTo("695"));
+            Assert.DoesNotThrow(() => ScoreExplanation.Build(snapshot, score, cfg), "the step-by-step explanation rebuilds the same score");
+            snapshot.modifierId = cfg.bossModifiers.First(m => m.effects.Length == 1 && m.effects[0] == "EnchantSilence").id; score = ScoreCalculator.Evaluate(snapshot, cfg);
+            Assert.That(score.enchantBaseCount, Is.Zero); Assert.That(score.enchantAdditiveCount, Is.Zero); Assert.That(score.baseTotal, Is.EqualTo("124")); Assert.That(score.score, Is.EqualTo("248"));
+        }
+
+        // ---- RULES_DELTA 2.6: prices ----
+
+        [Test]
+        public void V116_Prices_ADiamondListsAtThreeBasePricesPlusEveryPremiumAndTheAltarCountsThreeBasePrices()
+        {
+            int basePrice = cfg.Controller("C46").buyPrice; int[] premiums = { cfg.Enchantment("slotless").buyPremium, cfg.Enchantment("base10").buyPremium, cfg.Enchantment("mult2").buyPremium };
+            Assert.That(ControllerRules.ListPrice(Card("C46", 1), cfg), Is.EqualTo(basePrice)); Assert.That(ControllerRules.ListPrice(Card("C46", 1, 2), cfg), Is.EqualTo(3 * basePrice));
+            Assert.That(ControllerRules.ListPrice(Card("C46", 1, 2, "slotless", "base10", "mult2"), cfg), Is.EqualTo(3 * basePrice + premiums.Sum()), "the premiums are not tripled (A16)");
+            Assert.That(ControllerRules.ListPrice(Card("C46", 1, 1, "slotless", "base10"), cfg), Is.EqualTo(basePrice + premiums[0] + premiums[1]), "2.6-c: a one-star card with two enchantments");
+            Assert.That(ControllerRules.SalePrice(Card("C46", 1, 2), cfg), Is.EqualTo(3 * basePrice / cfg.controllerSellDivisor)); Assert.That(ControllerRules.SalePrice(Card("C46", 1, 2), cfg, true), Is.EqualTo(3 * basePrice));
+            long step = cfg.Controller("C100").parameters.growthEvent;
+            Assert.That(ControllerRules.AltarGrowthStep(cfg, "C46"), Is.EqualTo(basePrice * step)); Assert.That(ControllerRules.AltarGrowthStep(cfg, "C46", 2), Is.EqualTo(3 * basePrice * step)); Assert.That(ControllerRules.AltarGrowthStep(cfg, "C100", 2), Is.Zero);
+        }
+
+        // ---- the new cases of GoldenScoresV116.json beyond the field-by-field comparison ----
+
+        [Test]
+        public void V116_Golden_EveryNewCaseRebuildsItsScoreStepByStepAndNamesEveryDiamondSource()
+        {
+            int diamonds = 0;
+            foreach (var example in V113Golden.NewCasesV116)
+            {
+                var snapshot = V113Golden.Snapshot(example, cfg); var score = ScoreCalculator.Evaluate(snapshot, cfg);
+                ScoreTrace trace = null; Assert.DoesNotThrow(() => trace = ScoreExplanation.Build(snapshot, score, cfg), example.id);
+                Assert.That(trace.global.Last().after, Is.EqualTo(score.score), example.id);
+                // A real card reads its own star (RULES_DELTA 2.2-a); only a mimic may read another one (2.5).
+                foreach (var source in score.sourceStars)
+                {
+                    var emitter = snapshot.equippedControllers.Single(c => c.instanceId == source.emitterId);
+                    if (emitter.definitionId != "C41") Assert.That(source.star, Is.EqualTo(emitter.star), example.id + " " + source.emitterId);
+                    if (source.star == 2) diamonds++;
+                }
+            }
+            Assert.That(diamonds, Is.GreaterThanOrEqualTo(153 * 2), "every card has diamond cases (W4_NOTES 1)");
+            // Every one of the 153 cards is scored as a diamond source somewhere in the new cases.
+            var covered = new System.Collections.Generic.HashSet<string>(V113Golden.NewCasesV116.SelectMany(c => V113Golden.List(c.expected["sourceStars"]).Select(V113Golden.Obj).Where(s => (long)s["star"] == 2).Select(s => V113Golden.Str(s, "abilityId"))));
+            // C41 never is an ability. The cards that are not scored as a diamond anywhere are the 21 whose effect lies outside
+            // scoring (W4 reading G-20: their diamond numbers are function vectors, compared by the session work of M1B); each
+            // of them is one of the cards that cannot carry a scoring enchantment.
+            var unscored = cfg.controllers.Select(c => c.id).Where(id => id != "C41" && !covered.Contains(id)).ToArray();
+            Assert.That(unscored.Length, Is.EqualTo(21), string.Join(",", unscored)); Assert.That(unscored.All(id => cfg.enchantRules.nonSubmitControllerIds.Contains(id)), Is.True, string.Join(",", unscored));
+        }
+
+        // RULES_DELTA 7-e (acceptance R10): in every pair "three one-star copies against one diamond" of the file the game
+        // scores the diamond at least as high as the three copies, and the pair is what the file says it is.
+        [Test]
+        public void V116_R10_TheDiamondNeverScoresBelowThreeOneStarCopiesInAnyPairOfTheFile()
+        {
+            var pairs = V113Golden.NewCasesV116.Where(c => c.r10 != null).GroupBy(c => V113Golden.Str(c.r10, "pair")).ToArray();
+            Assert.That(pairs.Length, Is.GreaterThanOrEqualTo(108)); int stronger = 0, level = 0; var cards = new System.Collections.Generic.HashSet<string>();
+            foreach (var pair in pairs)
+            {
+                var three = pair.Single(c => V113Golden.Str(c.r10, "role") == "three"); var diamond = pair.Single(c => V113Golden.Str(c.r10, "role") == "diamond");
+                Assert.That(V113Golden.Str(three.r10, "threeCaseId"), Is.EqualTo(three.id)); Assert.That(V113Golden.Str(three.r10, "diamondCaseId"), Is.EqualTo(diamond.id));
+                string card = V113Golden.Str(three.r10, "card"); cards.Add(card);
+                var threeRow = V113Golden.Snapshot(three, cfg).equippedControllers; var diamondRow = V113Golden.Snapshot(diamond, cfg).equippedControllers;
+                Assert.That(threeRow.Count(c => c.definitionId == card && c.star == 1), Is.EqualTo(3), pair.Key + " holds three one-star copies"); Assert.That(diamondRow.Count(c => c.definitionId == card && c.star == 2), Is.EqualTo(1), pair.Key + " holds one diamond");
+                Assert.That(diamondRow.Count(c => c.definitionId == card), Is.EqualTo(1), pair.Key);
+                var a = ExactScoreMath.Parse(ScoreCalculator.Evaluate(V113Golden.Snapshot(three, cfg), cfg).score); var b = ExactScoreMath.Parse(ScoreCalculator.Evaluate(V113Golden.Snapshot(diamond, cfg), cfg).score);
+                Assert.That(b >= a, Is.True, pair.Key + ": diamond " + b + " below three copies " + a);
+                var metric = V113Golden.List(three.r10["metrics"]).Select(V113Golden.Obj).Single(m => V113Golden.Str(m, "metric") == "score");
+                Assert.That(ExactScoreMath.Parse(V113Golden.S(metric["three"])) == a && ExactScoreMath.Parse(V113Golden.S(metric["diamond"])) == b, Is.True, pair.Key + " score metric");
+                Assert.That(V113Golden.Flag(three.r10, "diamondAtLeastThree"), Is.True, pair.Key); string relation = V113Golden.Str(three.r10, "relation");
+                Assert.That(relation == "更强" || relation == "持平", Is.True, pair.Key + " " + relation);
+                if (relation == "更强") stronger++; else level++;
+            }
+            Assert.That(cards.Count, Is.GreaterThanOrEqualTo(101), "the 101 scoring non-unique cards (W4 reading G-20)"); Assert.That(cards.Contains("C45") || cards.Contains("C93"), Is.False, "the two exceptions of 7-e");
+            Assert.That(cards.All(id => !ControllerRules.IsUniqueController(id, cfg)), Is.True); Assert.That(stronger, Is.GreaterThanOrEqualTo(100)); Assert.That(level, Is.GreaterThanOrEqualTo(1));
+        }
+
+        // RULES_DELTA 13.1 A1 (W4_NOTES 2): for the A and B class cards a diamond scores what four one-star copies in its
+        // place score; the file carries that score for 78 trigger cases.
+        [Test]
+        public void V116_A1_ADiamondOfAnAOrBClassCardScoresLikeFourOneStarCopiesInItsPlace()
+        {
+            int compared = 0;
+            foreach (var raw in V113Golden.List(V113Golden.Obj(V112Json.Parse(File.ReadAllText(DataPath(V113Golden.FileName))))["cases"]).Select(V113Golden.Obj).Where(c => c.ContainsKey("crossChecks")))
+            {
+                string id = V113Golden.Str(raw, "id"), four = V113Golden.Str(V113Golden.Obj(raw["crossChecks"]), "fourOneStarCopiesScore");
+                var snapshot = V113Golden.Snapshot(V113Golden.Case(id), cfg);
+                Assert.That(ScoreCalculator.Evaluate(snapshot, cfg).score, Is.EqualTo(four), id + ": the diamond itself");
+                var diamond = snapshot.equippedControllers.Single(c => c.star == 2);
+                snapshot.equippedControllers = snapshot.equippedControllers.SelectMany(c => c != diamond ? new[] { c } : Enumerable.Range(0, 4).Select(k =>
+                { var copy = c.Clone(); copy.star = 1; if (k > 0) { copy.instanceId = c.instanceId + "_" + k; copy.acquiredSerial = 1000 + k; } return copy; })).ToArray();
+                snapshot.debug = true;
+                Assert.That(ScoreCalculator.Evaluate(snapshot, cfg).score, Is.EqualTo(four), id + ": four one-star copies");
+                compared++;
+            }
+            Assert.That(compared, Is.GreaterThanOrEqualTo(78));
+        }
+
+        // ---- RULES_DELTA 6.1: the cap of C158 ----
+
+        [TestCase(19, 1, "19")] [TestCase(20, 1, "20")] [TestCase(21, 1, "20")] [TestCase(40, 1, "20")] [TestCase(21, 2, "20")] [TestCase(0, 1, "0")]
+        public void V116_C158_CountsAtMostTwentyRepeatedScoresAtEitherStar(int repeats, int star, string counted)
+        {
+            // One die of 2 pips counted `repeats` more times by a debug row of C64 copies (2 each) and, for an odd count, one C66
+            // (1 for a die showing one of its pips). The factor of C158 is its step to the power min(repeats, 20).
+            var row = Enumerable.Range(0, repeats / 2).Select(i => Card("C64", i + 1)).ToList(); if (repeats % 2 == 1) row.Add(Card("C66", 90));
+            row.Add(Card("C158", 99, star));
+            int pip = cfg.Controller("C66").parameters.pips[0];
+            var snapshot = new SubmissionSnapshot { capacity = 5, ordinaryControllerSlots = 5, debug = true, equippedControllers = row.ToArray(),
+                dice = new[] { new SubmissionDie { dieId = "D001", faceId = "F01", currentPip = pip, currentColor = "blue", permanentSixFaceSum = 21 } } };
+            var score = ScoreCalculator.Evaluate(snapshot, cfg);
+            Assert.That(score.repeatedScores, Is.EqualTo(repeats)); Assert.That(score.repeatedScoresCounted.ToString(), Is.EqualTo(counted));
+            var factor = score.multiplierFactors.SingleOrDefault(f => f.abilityId == "C158"); int k = Math.Min(repeats, 20), step = star == 2 ? 115 : 112;
+            if (repeats == 0) { Assert.That(factor, Is.Null, "no repeated score, no factor (6.1-c)"); return; }
+            var expected = new ExactFraction(BigInteger.Pow(step, k), BigInteger.Pow(100, k));
+            Assert.That(factor.numerator + "/" + factor.denominator, Is.EqualTo(ExactScoreMath.SaveDecimal(expected.Numerator) + "/" + ExactScoreMath.SaveDecimal(expected.Denominator)));
+        }
+    }
+}

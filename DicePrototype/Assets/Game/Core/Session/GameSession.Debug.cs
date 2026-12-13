@@ -102,7 +102,7 @@ namespace DiceCraft.Core
                 controllerOrderSnapshot = s.controllers.Select(c => c.instanceId).ToArray(),
                 mimicBindings = draft.mimicBindings ?? ControllerRules.FreezeBindings(s.controllers.ToArray()),
                 destroyedControllerIds = historicalMissing.ToList(),
-                submissionBonusSourceIds = s.controllers.Where(c => c.enchantmentId == "submit1").Select(c => c.instanceId).ToArray(),
+                submissionBonusSourceIds = s.controllers.Where(c => c.HasEnchantment("submit1")).Select(c => c.instanceId).ToArray(),
                 qualified = ExactScoreMath.Compare(draft.score, draft.target) >= 0,
                 // v1.1.1: a scene builds a stage in progress, so it may say that the record was already beaten in it.
                 // Star pips come with the scene's controllers as given (1-6, or 0 = no value); applying a scene never draws.
@@ -154,6 +154,7 @@ namespace DiceCraft.Core
             if (order.SequenceEqual(s.controllers.Select(c => c.instanceId))) return false;
             s.controllers = order.Select(id => s.controllers.First(c => c.instanceId == id)).ToList();
             if (s.phase == "StagePreview") RefreshPreviewBudgets(s);
+            SyncDiamondLoot(s); // v1.1.6 (RULES_DELTA 4-d): the diamond-upgrade candidates stand in card-row order
             s.lastEffects.Add(new EffectRecord { kind = "ControllersReordered", detail = string.Join(",", order) });
             return true;
         }
@@ -186,8 +187,9 @@ namespace DiceCraft.Core
         private void ApplyPreviewOverrides(SubmissionSnapshot snapshot, RunState s)
         {
             if (!s.isDebug || !s.debugWorkspace) return;
+            // v1.1.6 (RULES_DELTA 2.5-e): an override names a one-star value; its position is the first one of that value.
             snapshot.resolvedRandomChoices = s.randomOverrides.Where(x => x.kind == "C53")
-                .Select(x => new RandomMultiplierChoice { ownerInstanceId = x.sourceId, units2 = int.Parse(x.value, CultureInfo.InvariantCulture) }).ToArray();
+                .Select(x => { int units = int.Parse(x.value, CultureInfo.InvariantCulture); return new RandomMultiplierChoice { ownerInstanceId = x.sourceId, units2 = units, position = Array.IndexOf(cfg.Controller("C53").parameters.factorUnits2, units) }; }).ToArray();
         }
 
         // Hash the complete committed rules state, excluding the receipt chain itself to avoid a self-reference.
@@ -202,7 +204,7 @@ namespace DiceCraft.Core
         private static bool EmptyOfferController(ControllerInstance c)
         {
             return c != null && string.IsNullOrEmpty(c.instanceId) && string.IsNullOrEmpty(c.definitionId)
-                && c.enchantmentId == "none" && c.acquiredSerial == 0 && c.alive && c.state != null
+                && c.enchantmentId == "none" && c.star == 1 && (c.extraEnchantmentIds == null || c.extraEnchantmentIds.Length == 0) && c.acquiredSerial == 0 && c.alive && c.state != null
                 && string.IsNullOrEmpty(c.state.activeColor) && c.state.turnoverUnits2 == 3 && c.state.fundAccrual == 0 && c.state.growth == 0 && c.state.saleBonus == 0
                 && c.state.growthCatchup == 0 && c.state.starPip == 0 && c.state.cultivationFacesChanged == 0;
         }

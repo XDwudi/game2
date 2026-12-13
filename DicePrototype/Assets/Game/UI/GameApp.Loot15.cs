@@ -122,7 +122,10 @@ namespace DiceCraft
             else FitLine13(panel, "LootStatus15", LootStatus15(group), area.width-330, (ShopHead14-Line11(22))*.5f,
                 290, 22, LabelOn11(panel.Find("HeaderStrip") as RectTransform), TextAlignmentOptions.MidlineRight, false);
             var cards = new List<RectTransform>();
-            const float width = 220, gap = 48;
+            const float width = 220;
+            // v1.1.6 M1A placeholder (W7 draws the real panel): the diamond upgrade may list up to ten owned cards, so the
+            // gap shrinks (the cards overlap) to keep every candidate on the panel. Three choices keep the old gap of 48.
+            float gap = choices.Length <= 5 ? 48 : (area.width - 64 - choices.Length * width) / (choices.Length - 1);
             float height = 348, left = (area.width - choices.Length * width - (choices.Length-1)*gap)*.5f;
             var names = group.kind == "L5" ? DieTitles14(choices.Select(o=>o.die).ToArray()) : null;
             for(int i=0;i<choices.Length;i++)
@@ -221,7 +224,10 @@ namespace DiceCraft
         private RectTransform DrawLootCard15(RectTransform panel,ShopOffer o,ShopGroup group,DieName14 dieName,float x,float y,float w,float h)
         {
             bool unselected=group.closed&&!o.sold;
-            var card=new CardFace13{contentId=o.contentId,category=o.category,instance=o.controller,enchantment=o.controller?.enchantmentId??"none",
+            // v1.1.6 M1A placeholder (W7 draws the real card): a diamond-upgrade candidate is shown as the owned card it would upgrade.
+            bool upgrade=o.category==GameSession.DiamondUpgradeCategory;
+            var owned=upgrade?ViewState.controllers.FirstOrDefault(c=>c.instanceId==o.targetInstanceId):null;
+            var card=new CardFace13{contentId=o.contentId,category=upgrade?"controller":o.category,instance=upgrade?owned:o.controller,enchantment=(upgrade?owned:o.controller)?.enchantmentId??"none",
                 disabled=o.sold,sold=o.sold,price=unselected?-1:0,claim=true,buttonName="Buy_"+o.offerId,
                 availability=ShopAvailability14(o),buy=()=>Art07BuyOffer(o)};
             if(o.category=="controller") card.value=ShopCardValue14(o.controller,out card.valueWarning);

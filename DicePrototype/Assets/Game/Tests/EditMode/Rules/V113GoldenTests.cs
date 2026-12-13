@@ -161,10 +161,14 @@ namespace DiceCraft.Core.Tests
         /// <summary>The p1.1.1 golden file the p1.1.2 file carried, at its frozen place outside the game data (v1.1.2 W4b).</summary>
         public const string P111File = "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json";
         public static readonly string[] FunctionKinds = { "windowCandidates", "handDisableCandidates", "stageScoreAfter", "rollToll",
-            "handCapacity", "handUpgradeLegal", "altarGrowth", "specialDiePipRanks", "requiredStraightLength" }; // v1.1.5: + requiredStraightLength (RULES_DELTA 3.1)
+            "handCapacity", "handUpgradeLegal", "altarGrowth", "specialDiePipRanks", "requiredStraightLength", // v1.1.5: + requiredStraightLength (RULES_DELTA 3.1)
+            "sellPrice", "biasShift" }; // v1.1.6: the list and resale price of a card (RULES_DELTA 2.6) and the probability points of C34 / C35 (W4 reading G-16)
         /// <summary>v1.1.6: the function kinds of the p1.1.6 file that belong to later work packages and are not compared
         /// here yet (docs/specs/v116/M1A_NOTES.md): the session side of the diamond cards and the merge (M1B), endless (M3).</summary>
-        public static readonly string[] DeferredFunctionKinds = { "sellPrice", "mergeResult", "endlessTargets", "freeUnlocksPerHand", "grantCount", "mercenaryDice", "giftOffer", "biasShift" };
+        public static readonly string[] DeferredFunctionKinds = { "mergeResult", "endlessTargets", "freeUnlocksPerHand", "grantCount", "mercenaryDice", "giftOffer" };
+        /// <summary>v1.1.6: a vector of a compared kind that needs a rule of a later work package: a sale in the shop the card
+        /// was merged in (the merge and its resale cap, RULES_DELTA 2.6-d, are M1B).</summary>
+        public static bool Deferred(V113GoldenVector vector) => vector.kind == "sellPrice" && vector.input["mergedThisShopFrom"] != null;
         private static V113GoldenCase[] cached, fresh116, everything; private static Dictionary<string, object> header; private static Dictionary<string, V113GoldenCase> byId;
         private static Dictionary<string, V113GoldenVector[]> functions; private static List<object> unlock, shelf;
 
@@ -312,10 +316,16 @@ namespace DiceCraft.Core.Tests
                 mimicBindings = bindings,
                 handLevels = List(input["handLevels"]).Select(Obj).Select(h => new HandLevel { handId = Str(h, "handId"), level = Int(h, "level") }).ToArray(),
                 colorLevels = List(input["colorLevels"]).Select(Obj).Select(h => new HandLevel { handId = Str(h, "handId"), level = Int(h, "level") }).ToArray(),
-                resolvedRandomChoices = List(input["randomChoices"]).Select(Obj).Select(c => new RandomMultiplierChoice { ownerInstanceId = Str(c, "ownerInstanceId"), units2 = Int(c, "units2") }).ToArray(),
+                // v1.1.6 (W4 reading G-03): the optional inputs of the p1.1.6 file. randomChoices[].position is the position
+                // C53 drew (without it the choice is a one-star value, read as written); controllers[].star (1 without it)
+                // and controllers[].enchantmentIds (the whole ordered list; without it enchantmentId alone, "none" = empty;
+                // with it enchantmentId is its first entry or "none", checked here); dice[].upFaceWeight is the weight of
+                // the face-up side before the submission (1 without it; a die without six-face data cannot carry one).
+                resolvedRandomChoices = List(input["randomChoices"]).Select(Obj).Select(c => new RandomMultiplierChoice { ownerInstanceId = Str(c, "ownerInstanceId"), units2 = Int(c, "units2"), position = c.ContainsKey("position") ? Int(c, "position") : -1 }).ToArray(),
                 equippedControllers = List(input["controllers"]).Select(Obj).Select((c, i) => new ControllerInstance
                 {
                     instanceId = Str(c, "instanceId"), definitionId = Str(c, "definitionId"), enchantmentId = Str(c, "enchantmentId"), acquiredSerial = i + 1,
+                    star = c.ContainsKey("star") ? Int(c, "star") : 1, extraEnchantmentIds = ExtraEnchantments(example.id, c),
                     state = new ControllerDynamicState
                     {
                         growth = Num(c, "growth"), growthCatchup = Num(c, "growthCatchup"), turnoverUnits2 = Int(c, "turnoverUnits2"), starPip = Int(c, "starPip"),
@@ -324,7 +334,9 @@ namespace DiceCraft.Core.Tests
                 }).ToArray(),
                 dice = List(input["dice"]).Select(Obj).Select(d =>
                 {
-                    var faces = List(d["faces"]).Select(Obj).Select(f => new FaceState { faceId = Str(f, "faceId"), permanentPip = Int(f, "pip"), baseColor = Str(f, "color"), texture = Str(f, "texture"), isGold = Flag(f, "gold"), baseWeight = 1 }).ToArray();
+                    int upWeight = d.ContainsKey("upFaceWeight") ? Int(d, "upFaceWeight") : 1;
+                    var faces = List(d["faces"]).Select(Obj).Select(f => new FaceState { faceId = Str(f, "faceId"), permanentPip = Int(f, "pip"), baseColor = Str(f, "color"), texture = Str(f, "texture"), isGold = Flag(f, "gold"), baseWeight = Str(f, "faceId") == Str(d, "faceId") ? upWeight : 1 }).ToArray();
+                    if (faces.Length == 0 && upWeight != 1) throw new InvalidDataException(example.id + ": upFaceWeight on a die without six-face data.");
                     if (faces.Length == 0)
                         return new SubmissionDie { dieId = Str(d, "dieId"), faceId = "F01", currentPip = Int(d, "pip"), currentColor = Str(d, "color"), isGold = Flag(d, "gold"), isGlass = Flag(d, "glass"), permanentSixFaceSum = 21, lifetime = Str(d, "lifetime") };
                     var up = faces.Single(f => f.faceId == Str(d, "faceId"));
@@ -333,6 +345,15 @@ namespace DiceCraft.Core.Tests
                 }).ToArray(),
                 poolDice = List(input["pool"]).Select(Obj).Select(p => new PoolDie { dieId = Str(p, "dieId"), faceId = Str(p, "faceId"), currentPip = Int(p, "pip"), currentColor = Str(p, "color") }).ToArray()
             };
+        }
+
+        /// <summary>v1.1.6 (W4 reading G-03): the enchantments after the first one, from controllers[].enchantmentIds.</summary>
+        private static string[] ExtraEnchantments(string caseId, Dictionary<string, object> controller)
+        {
+            if (!controller.ContainsKey("enchantmentIds")) return Array.Empty<string>();
+            string[] all = Strings(controller["enchantmentIds"]); string first = Str(controller, "enchantmentId");
+            if (first != (all.Length == 0 ? "none" : all[0])) throw new InvalidDataException(caseId + ": enchantmentId is not the first entry of enchantmentIds.");
+            return all.Skip(1).ToArray();
         }
 
         // ---- expected -> canonical text ----------------------------------------------------------------------
@@ -542,6 +563,9 @@ namespace DiceCraft.Core.Tests
             ["requiredStraightLength"] = new[] { "requiredLength" },
             ["altarGrowth"] = new[] { "growthDelta" },
             ["specialDiePipRanks"] = new[] { "ranks" },
+            // p1.1.6 (RULES_DELTA v116 2.6; DIAMOND_PARAMS C34 / C35)
+            ["sellPrice"] = new[] { "listPrice", "recyclePrice", "salePrice" },
+            ["biasShift"] = new[] { "netPoints", "shiftPoints" },
         };
         /// <summary>Fields the reference adds for explanation and the game has no counterpart for: how far the window
         /// test was widened (relaxDistance) and whether it fell back to every unused regular modifier (allRemaining).
@@ -558,6 +582,10 @@ namespace DiceCraft.Core.Tests
             ["altarGrowth"] = Array.Empty<string>(),
             // How often each ranked pip occurs: the reference's explanation of the ranking; the game keeps only the order.
             ["specialDiePipRanks"] = new[] { "counts" },
+            // p1.1.6: the prices of the parts of a merge and the gold a diamond C140 pays on top of a sale are session rules
+            // of M1B (RULES_DELTA 2.6-d, 2.6-e); the list, recycle and sale price are compared.
+            ["sellPrice"] = new[] { "mergedPartPrices", "extraGold" },
+            ["biasShift"] = Array.Empty<string>(),
         };
         public static readonly Dictionary<string, string[]> FunctionInputs = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
@@ -570,6 +598,8 @@ namespace DiceCraft.Core.Tests
             ["requiredStraightLength"] = new[] { "c29Sources" },
             ["altarGrowth"] = new[] { "soldDefinitionId", "enchantmentId" },
             ["specialDiePipRanks"] = new[] { "permanentDice" },
+            ["sellPrice"] = new[] { "definitionId", "star", "enchantmentIds", "saleBonus", "fund", "cultivationFacesChanged", "acquiredThisShop", "paidPrice", "otherRecycleKingStars", "mergedThisShopFrom" },
+            ["biasShift"] = new[] { "c34Stars", "c35Stars", "lowFacePoints", "highFacePoints" },
         };
         /// <summary>v1.1.6 (W4_NOTES 3.11): inputs the p1.1.6 vectors may add to a p1.1.5 kind: the star of the sold card
         /// (RULES_DELTA 2.6-b) and the diamond C29 sources (DIAMOND_PARAMS C29). A vector without them is a one-star vector.</summary>
@@ -633,7 +663,8 @@ namespace DiceCraft.Core.Tests
                     // GameSession.HandCapacity: the row with the per-hand list joined to the stage list (ActiveDisabled), the
                     // modifier in force ("" = none) and the stage's capacity items. Bindings as in Snapshot: an object gives
                     // explicit bindings, a null target meaning "no target".
-                    var controllers = List(i["controllers"]).Select(Obj).Select((c, n) => new ControllerInstance { instanceId = Str(c, "instanceId"), definitionId = Str(c, "definitionId"), alive = Flag(c, "alive"), enchantmentId = "none", acquiredSerial = n + 1, state = new ControllerDynamicState() }).ToArray();
+                    var controllers = List(i["controllers"]).Select(Obj).Select((c, n) => new ControllerInstance { instanceId = Str(c, "instanceId"), definitionId = Str(c, "definitionId"), alive = Flag(c, "alive"), enchantmentId = "none", acquiredSerial = n + 1, state = new ControllerDynamicState(),
+                        star = c.ContainsKey("star") ? Int(c, "star") : 1 }).ToArray(); // v1.1.6: the star of each card (1 without it)
                     MimicBinding[] bindings = i["bindings"] == null ? null : Obj(i["bindings"]).Select(b => new MimicBinding { sourceInstanceId = b.Key, targetInstanceId = (string)b.Value }).ToArray();
                     string modifier = Str(i, "modifierId");
                     var disabled = Strings(i["stageDisabledIds"]).Concat(Strings(i["handDisabledIds"])).Distinct(StringComparer.Ordinal).ToArray();
@@ -646,16 +677,48 @@ namespace DiceCraft.Core.Tests
                     break;
                 // v1.1.5 (RULES_DELTA 3.1): the run a straight needs with k effective C29 sources.
                 case "requiredStraightLength":
-                    got["requiredLength"] = S(HandEvaluator.RequiredStraightLength(cfg, Int(i, "c29Sources")));
+                    got["requiredLength"] = S(HandEvaluator.RequiredStraightLength(cfg, Int(i, "c29Sources"), i.ContainsKey("c29DiamondSources") ? Int(i, "c29DiamondSources") : 0)); // v1.1.6: + diamond sources
                     break;
                 case "altarGrowth":
                     // GameSession.GrowAltars: the step of one receiving sale; the enchantment of the sold card is not read.
-                    got["growthDelta"] = S(ControllerRules.AltarGrowthStep(cfg, Str(i, "soldDefinitionId")));
+                    got["growthDelta"] = S(ControllerRules.AltarGrowthStep(cfg, Str(i, "soldDefinitionId"), i.ContainsKey("soldStar") ? Int(i, "soldStar") : 1)); // v1.1.6 (2.6-b): a sold diamond
                     break;
                 case "specialDiePipRanks":
                 {
                     var dice = List(i["permanentDice"]).Select(d => List(d).Select(p => checked((int)(long)p)).ToArray()).ToArray();
                     got["ranks"] = Seq(ControllerRules.SpecialDiePipRanks(cfg, dice).Select(p => (object)(long)p));
+                    break;
+                }
+                case "sellPrice":
+                {
+                    // RULES_DELTA v116 2.6-a, 2.6-c: the list price is the base price (three times for a diamond) plus every
+                    // enchantment premium. GameSession.SalePrice: full list price while a C140 source acts (another one, or
+                    // the sold card itself, W4 reading G-10) and the card was not acquired in the open shop, half otherwise,
+                    // never below the minimum; plus the sale bonus, the fund and the cultivation bonus; a card bought in the
+                    // open shop sells for at most what was paid.
+                    var card = new ControllerInstance { instanceId = "sold", definitionId = Str(i, "definitionId"), star = Int(i, "star"), acquiredSerial = 1 };
+                    card.SetEnchantments(Strings(i["enchantmentIds"]));
+                    bool fresh = Flag(i, "acquiredThisShop"), full = !fresh && (List(i["otherRecycleKingStars"]).Count > 0 || card.definitionId == "C140");
+                    got["listPrice"] = S(ControllerRules.ListPrice(card, cfg));
+                    got["recyclePrice"] = S(ControllerRules.SalePrice(card, cfg, full));
+                    card.state.saleBonus = Num(i, "saleBonus"); card.state.fundAccrual = Num(i, "fund"); card.state.cultivationFacesChanged = Int(i, "cultivationFacesChanged");
+                    long sale = ControllerRules.SalePrice(card, cfg, full);
+                    got["salePrice"] = S(fresh && i["paidPrice"] != null ? Math.Min(sale, Num(i, "paidPrice")) : sale);
+                    break;
+                }
+                case "biasShift":
+                {
+                    // DIAMOND_PARAMS C34 / C35: the points of the sources net out (one star 25, diamond 100); the dice then move
+                    // at most what the other faces hold. The faces carry the vector's points as weights: pips 1-3 lowFacePoints,
+                    // pips 4-6 highFacePoints (1 point = 1% = 10,000 probability units).
+                    Func<string, object, IEnumerable<AbilitySource>> row = (id, stars) => List(stars).Select(star => new AbilitySource { abilityId = id, star = checked((int)(long)star) });
+                    int net = ProbabilityCalculator.NetBiasPoints(cfg, row("C34", i["c34Stars"]).Concat(row("C35", i["c35Stars"])));
+                    int low = Int(i, "lowFacePoints"), high = Int(i, "highFacePoints");
+                    var faces = Enumerable.Range(1, 6).Select(n => new FaceState { faceId = "F0" + n, permanentPip = n, baseColor = "blue", texture = "none",
+                        baseWeight = (n <= 3 ? low : high) / 3 + ((n <= 3 ? n : n - 3) <= (n <= 3 ? low : high) % 3 ? 1 : 0) }).ToArray();
+                    long Mass(int[] units) => units.Skip(3).Sum(u => (long)u);
+                    long moved = Mass(ProbabilityCalculator.BuildUnitsForBias(faces, false, false, cfg, net)) - Mass(ProbabilityCalculator.BuildUnitsForBias(faces, false, false, cfg, 0));
+                    got["netPoints"] = S((long)net); got["shiftPoints"] = S((long)Math.Round(moved / (cfg.probabilityUnits / 100.0)));
                     break;
                 }
                 default: throw new ArgumentException("Unknown function kind " + vector.kind);
@@ -731,6 +794,8 @@ namespace DiceCraft.Core.Tests
         public static IEnumerable Cases()
         {
             foreach (var item in V113Golden.Cases) yield return new TestCaseData(item.id).SetName("GOLD113-" + item.id);
+            // v1.1.6: the new cases of the p1.1.6 file (D001...), compared field by field like the carried ones.
+            foreach (var item in V113Golden.NewCasesV116) yield return new TestCaseData(item.id).SetName("GOLD116-" + item.id);
         }
 
         [TestCaseSource(nameof(Cases))]
@@ -1033,7 +1098,7 @@ namespace DiceCraft.Core.Tests
         public static IEnumerable FunctionVectors()
         {
             foreach (string kind in V113Golden.FunctionKinds)
-                foreach (var vector in V113Golden.Functions[kind].Where(v => !V113Golden.NeedsStar(v))) yield return new TestCaseData(kind, vector.id).SetName("GOLD113-FN-" + vector.id);
+                foreach (var vector in V113Golden.Functions[kind].Where(v => !V113Golden.Deferred(v))) yield return new TestCaseData(kind, vector.id).SetName("GOLD113-FN-" + vector.id);
         }
 
         [TestCaseSource(nameof(FunctionVectors))]
@@ -1048,9 +1113,12 @@ namespace DiceCraft.Core.Tests
         public void GoldenV113_RuleFunctionVectorsHaveUniqueIdsAndTheDocumentedFields()
         {
             var prefixes = new Dictionary<string, string> { ["windowCandidates"] = "WC-", ["handDisableCandidates"] = "HD-", ["stageScoreAfter"] = "SS-", ["rollToll"] = "RT-",
-                ["handCapacity"] = "HC-", ["handUpgradeLegal"] = "HU-", ["altarGrowth"] = "AG-", ["specialDiePipRanks"] = "PR-", ["requiredStraightLength"] = "SL-" };
+                ["handCapacity"] = "HC-", ["handUpgradeLegal"] = "HU-", ["altarGrowth"] = "AG-", ["specialDiePipRanks"] = "PR-", ["requiredStraightLength"] = "SL-",
+                ["sellPrice"] = "SP-", ["biasShift"] = "BS-" };
+            // p1.1.6: the two new kinds as delivered (21 and 9 vectors); the older floors stay (the file has more of each).
             var floors = new Dictionary<string, int> { ["windowCandidates"] = 20, ["handDisableCandidates"] = 9, ["stageScoreAfter"] = 20, ["rollToll"] = 12,
-                ["handCapacity"] = 38, ["handUpgradeLegal"] = 46, ["altarGrowth"] = 17, ["specialDiePipRanks"] = 8, ["requiredStraightLength"] = 6 };
+                ["handCapacity"] = 38, ["handUpgradeLegal"] = 46, ["altarGrowth"] = 17, ["specialDiePipRanks"] = 8, ["requiredStraightLength"] = 6,
+                ["sellPrice"] = 21, ["biasShift"] = 9 };
             foreach (string kind in V113Golden.FunctionKinds)
             {
                 var vectors = V113Golden.Functions[kind];

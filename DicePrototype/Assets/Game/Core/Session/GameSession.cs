@@ -174,7 +174,7 @@ namespace DiceCraft.Core
             {
                 Check(state != null, "没有活动挑战。");
                 var die = FindDie(state, dieId);
-                return ProbabilityCalculator.BuildUnits(die.faces, state.hand != null && state.hand.largeBuff, state.hand != null && state.hand.smallBuff, cfg, Sources(state).Count(x => x.abilityId == "C34"), Sources(state).Count(x => x.abilityId == "C35"));
+                return ProbabilityCalculator.BuildUnitsForBias(die.faces, state.hand != null && state.hand.largeBuff, state.hand != null && state.hand.smallBuff, cfg, ProbabilityCalculator.NetBiasPoints(cfg, Sources(state))); // v1.1.6: points per source star
             }
         }
 
@@ -339,7 +339,7 @@ namespace DiceCraft.Core
         /// <summary>v1.1: equal to <see cref="GetOfferPrice"/> (no trade-in).</summary>
         public long GetOfferNetPrice(ShopOffer offer) { lock (gate) { Check(state != null, "没有活动挑战。"); return QuotedOrPaid(offer); } }
         private int QuotedOrPaid(ShopOffer offer) { Check(offer != null, "商品不存在。"); return offer.sold ? offer.paidPrice : OfferPrice(state, offer); }
-        public int OrdinaryControllerSlotsUsed { get { lock (gate) return state == null ? 0 : state.controllers.Count(x => x.enchantmentId != "slotless"); } }
+        public int OrdinaryControllerSlotsUsed { get { lock (gate) return state == null ? 0 : state.controllers.Count(x => !x.HasEnchantment("slotless")); } }
         public bool CanEndStage { get { lock (gate) return state != null && state.stage.qualified && !state.stage.settled && (state.phase == "HandReady" || state.phase == "Selecting") && !busy && pendingSaveState == null && pending.Count == 0; } }
         public string[] LegalStudyHands() { lock (gate) return state == null ? Array.Empty<string>() : StudyIds(state).ToArray(); }
         public int GetStudyPrice(string handId) { lock (gate) { Check(state != null, "没有活动挑战。"); return HandPrice(state, handId, true); } }
@@ -425,7 +425,7 @@ namespace DiceCraft.Core
             foreach (string id in s.stage.disabledControllerIds) s.lastEffects.Add(new EffectRecord { kind = "ControllerDisabled", sourceId = s.stage.modifierId, detail = id });
             ApplyStageStartControllers(s);
             var rules = ActiveRules(s);
-            s.stage.submissionBonusSourceIds = rules.silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "submit1" && !rules.disabledIds.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
+            s.stage.submissionBonusSourceIds = rules.silence ? Array.Empty<string>() : s.controllers.Where(c => c.HasEnchantment("submit1") && !rules.disabledIds.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
             s.stage.capacity = ShopCapacity(s);
             s.stage.remainingSubmissions = ControllerRules.SubmissionBudget(s.controllers, cfg, s.stage.mimicBindings, rules);
             StartHand(s);
@@ -514,7 +514,7 @@ namespace DiceCraft.Core
             // v1.1.3 (RULES_DELTA 2): the submission bar follows the cards that act this hand.
             s.stage.capacity = HandCapacity(s);
             s.hand.rollsRemaining = InitialRollBudget(s);
-            s.hand.rollBonusSourceIds = ActiveRules(s).silence ? Array.Empty<string>() : s.controllers.Where(c => c.enchantmentId == "roll1" && !ActiveDisabled(s).Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
+            s.hand.rollBonusSourceIds = ActiveRules(s).silence ? Array.Empty<string>() : s.controllers.Where(c => c.HasEnchantment("roll1") && !ActiveDisabled(s).Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
             foreach (var die in s.dice.OrderBy(x => x.createdSerial)) s.hand.currentResults.Add(new DieHandState { dieId = die.dieId });
             s.phase = "HandReady";
         }
@@ -650,7 +650,7 @@ namespace DiceCraft.Core
             foreach (var die in unlocked)
             {
                 var faces = die.faces.OrderBy(x => x.faceId, StringComparer.Ordinal).ToArray();
-                var units = ProbabilityCalculator.BuildUnits(faces, s.hand.largeBuff, s.hand.smallBuff, cfg, Sources(s).Count(x => x.abilityId == "C34"), Sources(s).Count(x => x.abilityId == "C35"));
+                var units = ProbabilityCalculator.BuildUnitsForBias(faces, s.hand.largeBuff, s.hand.smallBuff, cfg, ProbabilityCalculator.NetBiasPoints(cfg, Sources(s))); // v1.1.6: points per source star
                 int sample = DrawRaw(s, diceRng, "dice", "DieFace", die.dieId, cfg.probabilityUnits).rawTicket, faceIndex = 0, ceiling = units[0];
                 while (sample >= ceiling) ceiling += units[++faceIndex];
                 var face = faces[faceIndex]; var r = s.hand.currentResults.First(x => x.dieId == die.dieId);

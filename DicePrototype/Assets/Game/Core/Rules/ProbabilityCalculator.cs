@@ -14,6 +14,28 @@ namespace DiceCraft.Core
         {
             if (highSourceCount < 0 || lowSourceCount < 0 || highSourceCount > 32 || lowSourceCount > 32) throw new ArgumentOutOfRangeException("Probability source counts.");
             if (config == null) throw new ArgumentNullException(nameof(config));
+            // One-star sources: probabilityPointsPerSource points each (C34 and C35 carry the same number).
+            int net = highSourceCount - lowSourceCount;
+            return BuildUnitsForBias(faces, largeBuff, smallBuff, config, net == 0 ? 0 : checked(net * config.Controller(net > 0 ? "C34" : "C35").parameters.probabilityPointsPerSource));
+        }
+
+        /// <summary>v1.1.6 (DIAMOND_PARAMS C34 / C35; W4 reading G-16): the net probability points of the effective sources:
+        /// each C34 source adds and each C35 source takes away the points of the star it reads (one star 25, diamond 100).</summary>
+        public static int NetBiasPoints(GameConfig config, System.Collections.Generic.IEnumerable<AbilitySource> sources)
+        {
+            int net = 0;
+            foreach (var source in sources)
+                if (source.abilityId == "C34") net = checked(net + ControllerRules.Parameters(config, source).probabilityPointsPerSource);
+                else if (source.abilityId == "C35") net = checked(net - ControllerRules.Parameters(config, source).probabilityPointsPerSource);
+            return net;
+        }
+
+        /// <summary>v1.1.6: the units with `netBiasPoints` hundredths of probability moved to C34's target pips (positive)
+        /// or to C35's (negative), never more than the other faces hold.</summary>
+        public static int[] BuildUnitsForBias(FaceState[] faces, bool largeBuff, bool smallBuff, GameConfig config, int netBiasPoints)
+        {
+            if (config == null) throw new ArgumentNullException(nameof(config));
+            if (netBiasPoints < -3200 || netBiasPoints > 3200) throw new ArgumentOutOfRangeException(nameof(netBiasPoints));
             config.ValidateFaces(faces);
             if (config.probabilityUnits <= 0) throw new InvalidOperationException("Probability precision missing.");
             var weights = faces.Select(f => new BigInteger(f.baseWeight)).ToArray();
@@ -39,7 +61,7 @@ namespace DiceCraft.Core
             BigInteger total = weights.Aggregate(BigInteger.Zero, (sum, value) => sum + value);
             if (total <= 0) throw new InvalidOperationException("Probability total must be positive.");
             var probabilities = weights.Select(w => new Rational(w, total)).ToArray();
-            int net = highSourceCount - lowSourceCount;
+            int net = netBiasPoints;
             if (net != 0)
             {
                 var parameters = config.Controller(net > 0 ? "C34" : "C35").parameters;
@@ -48,7 +70,7 @@ namespace DiceCraft.Core
                 if (target.Length > 0 && donor.Length > 0)
                 {
                     Rational mass = donor.Select(i => probabilities[i]).Aggregate(Rational.Zero, (a, b) => a + b);
-                    Rational cap = new Rational(Math.Abs(net) * parameters.probabilityPointsPerSource, 100);
+                    Rational cap = new Rational(Math.Abs(net), 100);
                     Rational transfer = mass.CompareTo(cap) < 0 ? mass : cap;
                     var before = (Rational[])probabilities.Clone();
                     foreach (int i in donor) probabilities[i] = before[i] * (mass - transfer) / mass;

@@ -119,7 +119,9 @@ namespace DiceCraft.Core.Tests
                 int allowed = 0; var i = vector.input; var e = vector.expected;
                 // p1.1.6: the kinds left to later work packages are not compared here; their nulls (no room limit, no paid
                 // price, not merged in this shop, no readings) are those of the file's field notes and are only counted.
-                if (V113Golden.DeferredFunctionKinds.Contains(vector.kind)) { functionNulls += CountNulls(i) + CountNulls(e); continue; }
+                // sellPrice (compared since M1A): paidPrice is null for a card that was not bought in the open shop, and
+                // mergedThisShopFrom / mergedPartPrices for a card that was not merged there.
+                if (V113Golden.DeferredFunctionKinds.Contains(vector.kind) || vector.kind == "sellPrice") { functionNulls += CountNulls(i) + CountNulls(e); continue; }
                 if (vector.kind == "windowCandidates" && e["relaxDistance"] == null) { allowed++; Assert.That(V113Golden.Flag(e, "allRemaining"), Is.True, vector.id); }
                 if (vector.kind == "handDisableCandidates" && i["ticket"] == null) { allowed++; Assert.That(V113Golden.Num(e, "ticketCount"), Is.Zero, vector.id); }
                 Assert.That(CountNulls(i) + CountNulls(e), Is.EqualTo(allowed), vector.id + " has a null outside the documented places");
