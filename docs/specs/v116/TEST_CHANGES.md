@@ -145,3 +145,60 @@
 | 提醒数据的持有情况 × 货架与奖励；随买、卖、领奖更新；预览与实际一致 | `V116_TheReminderCountsCopiesAndDiamondsForShelfAndLootCardsAndFollowsEveryChange` |
 
 各宿主（提交 `27ed8bb91`，本机 .NET 10）：规则宿主 5,262 → 5,279，会话宿主 682 → 709，表现宿主 2,914 → 2,914，全部通过。Unity EditMode（同一提交，批处理 `V072BatchTests.RunEditMode`，报告 `evidence/v115/unity/nunit-20261213-110923.xml`，未入库）：9,034 项里 9,032 通过、2 失败，仍是 `PlayerVerificationBindingTests` 的那 2 项，没有新增失败。Python：`tests.test_v116_golden`、`tests.test_v116_config` 15 项通过；本段没有改 Python 文件，全套没有跑。
+
+### M1B-2（2026-12-13，提交 `92e063916` 起）
+
+做法与结论见 [M1B_NOTES.md](M1B_NOTES.md) §7–§13。本段**没有改任何既有断言的期望值**，没有删除用例，没有放宽阈值；既有的会话用例与表现用例一个字没有动。下表是被改动的既有测试代码：都是把样例文件里原先留给本段的部分接入对拍，比对范围只增不减。
+
+| 编号 | 文件与位置 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| C-01 | `Rules/V113GoldenTests` `V113Golden.FunctionKinds` / `DeferredFunctionKinds` | `freeUnlocksPerHand`、`grantCount`、`mercenaryDice`、`giftOffer` 在“留给后续工作包”的名单里（5 类），对拍 12 类 | 这四类移到对拍名单（16 类），留给后面的只剩 `endlessTargets`（M3）；两份名单合起来仍是文件的 17 类，`GoldenV113_FileIsTheP113SetWith2311UniqueCases` 里对 17 类及其条数的断言原样通过 | 规则细则 2.2、7-d，DIAMOND_PARAMS；任务书“全部对拍 0 处不一致” |
+| C-02 | 同上，`FunctionCompared["sellPrice"]` / `FunctionNotCompared["sellPrice"]` | 比对 `listPrice`、`recyclePrice`、`salePrice`、`mergedPartPrices`；不比对 `extraGold` | 加比对 `extraGold`；`sellPrice` 没有不比对的字段了 | 2.6-e |
+| C-03 | 同上，`FunctionCompared` / `FunctionNotCompared` / `FunctionInputs`、`FunctionActual` 的四个新分支、`GoldenV113_RuleFunctionVectorsHaveUniqueIdsAndTheDocumentedFields` 的前缀表与下限表 | 12 类 | 加四类：字段（`freeUnlocks`、`sourceIds`；`perSource`、`asked`、`granted`；`temporaryDiceCap`、`asked`、`granted`；`choices`、`picks`）全部比对；前缀 `FU-`、`GC-`、`MD-`、`GO-`；下限 7、45、6、7（文件里的条数）。原有各项不变 | W4_NOTES §1、§3.11 |
+| C-04 | `Rules/RulesTests` `GoldenJson_AllOriginalNullTokensAreAccountedFor` | `grantCount`、`giftOffer` 的空值经“留给后续工作包的种类”一支只计数 | 两类既已对拍，改为与 `sellPrice`、`mergeResult` 同一支只计数（`room` 在没有会话上限参与时为空）；`freeUnlocksPerHand`、`mercenaryDice` 没有空值，走“不允许有空值”的一支。计数方式与总数的断言不变 | W4 读法 G-03 的字段说明 |
+
+不是测试、但属于校验逻辑的改动（都只放宽到规则细则允许的范围，一星状态下与原来等价）：
+
+- `GameSession.ValidateState` 的临时骰数量：上限由配置的 3 改为“持有活着的钻石雇佣兵时是它的 `temporaryDiceCap`（4），否则 3”（DIAMOND_PARAMS C136）。
+- `ValidateActiveHand` 的免费撤回：由“用过就必须有回心转意来源”改为“已用次数不超过当手的次数（各来源里最大的一个）”，并检查新字段 `unlockCardExtraUses`（7-d）。没有钻石时两种写法等价。
+- `ControllerRules.ValidateInstances`、`ValidateDynamicState`、`EmptyOfferController`：新字段 `scapegoatUses` 的取值范围与“报价不带旧状态”（12-c）。
+
+新增测试：
+
+| 文件 | 内容 | 用例数 |
+| --- | --- | ---: |
+| `Rules/V113GoldenTests` 的函数向量 | `grantCount` GC-01 至 GC-45、`mercenaryDice` MD-01 至 MD-06、`giftOffer` GO-01 至 GO-07、`freeUnlocksPerHand` FU-01 至 FU-07（另：`sellPrice` 21 条多比对一个字段） | 65 |
+| `Rules/V116RulesTests` | 计分说明红组备注（一星不变、钻石红运当头单列、两张卡各自不叠加）；会话一侧的纯函数（17 张卡一星与钻石的量、一星模仿与钻石模仿、钻石加一星、失效；余量；临时骰上限；替罪羊次数与装备校验；回收大王的金币） | 2 |
+| `Session/V116DiamondSessionTests`（新文件） | 见下 | 23 |
+
+`V116DiamondSessionTests` 对应任务书 M1B-2 的验收（每张卡“一星、钻石、钻石加一星”；随机抽取的次序与次数）：
+
+| 卡 | 用例 | 随机抽取的断言 |
+| --- | --- | --- |
+| 一星行为不变（21 张卡） | `V116_ARunWithoutDiamondsLeavesTheReceiptsAndStatesItLeftBeforeTheSessionSideDiamonds` | 三局脚本对局的全部回执与状态的摘要，在本段动规则之前录得（M1B_NOTES §9） |
+| C95（含一星模仿、钻石模仿） | `V116_SteadyJobPaysThreeGoldAStageAndTwelveAsADiamond` | 不抽 |
+| C133 | `V116_BountyHunterPaysTheBossAndPressureGoldOfItsStar` | 不抽 |
+| C96 | `V116_CompoundInterestRaisesThePrincipalByTheAmountOfItsStar` | 不抽 |
+| C97（每关 2 次不变） | `V116_WarChestPaysTheGoldOfItsStarAndStillTwiceAStage` | 不抽 |
+| C99（钻石卡算 1 张；SP-20） | `V116_TreasureBowlRaisesEveryCardByTheAmountOfItsStarAndADiamondIsOneCard` | 不抽 |
+| C52（含模仿；SP-18、SP-19） | `V116_GrowthFundGainsThreeAStageAndTwelveAsADiamondEachCardItsOwn` | 不抽 |
+| C98（最低价 1；买进再卖出） | `V116_HagglerTakesOneOffAndFourAsADiamondNeverBelowOne` | 不抽 |
+| C05（每手每来源一次） | `V116_ThreeMoreRollsBecomeTwelveForADiamondOnceAHandPerSource` | 不抽 |
+| C110（GC-34、GC-36 的场景） | `V116_GrabBagDrawsOneItemAndFourAsADiamondOneTicketEachWhileThereIsRoom` | 每个道具 1 张票，范围 13；从命令前的随机流状态重放出同样的道具，流的末状态相同；放不下的不抽 |
+| C136（MD-01、MD-02、MD-06 的场景；上限 4 的存档校验；I02） | `V116_MercenaryBringsOneDieAndFourAsADiamondUnderTheCapOfFour` | 不抽（回执里没有随机记录） |
+| C112（栏位、10 张上限） | `V116_PaddingTheRanksGivesUpToFourCommonCardsOneByOne` | 每张 1 张票，范围逐张减 1；按票重放出同样的卡；此外不抽 |
+| C114（GC-42、GC-44 的场景） | `V116_TheTouchEnchantsOneOtherCardPerBossAndFourAsADiamondDrawnOneAfterTheOther` | 每次“目标、附魔”两张票，目标票的范围是当时没有附魔的其他卡数；按票重放出同样的目标；此外不抽 |
+| C116（GC-38、GC-40 的场景） | `V116_RecruitingAddsOneDiePerBossAndFourAsADiamondUpToEightPermanentDice` | 每颗骰一组生成票（以模板票计数），放不下的不抽；全部在效果流 |
+| C115（含一星模仿） | `V116_AccidentalWillowsDoesItsThreeFacesOnceAndFourTimesOverAsADiamond` | 每遍“面、改造”各 3 张票，面票范围每遍都是 6、5、4（一遍之内互不相同，下一遍重新开始） |
+| C120、C121（先后次序；一星模仿） | `V116_ForcingTheSeedlingsAndMakingLittleOfItRunFourPassesAsDiamondsEachOnTheFacesAsTheyAre` | 不抽；逐面的点数按规则手算 |
+| C111、C113（GO-01 至 GO-04、GO-06、GO-07 的场景；GO-03 的道具栏） | `V116_PedlarAndSmithyOfferThreeToPickOneAndFourToTakeAllAsDiamonds` | 每个候选 1 张票，范围逐张减 1，是这家店最后抽的；杂货郎按票重放出同样的道具 |
+| C140（SP-11、SP-13、SP-14、SP-15 的场景；模仿） | `V116_ADiamondRecyclerPaysThreeGoldOnTopOfASaleButNotForItselfNorForACardOfThisShop` | 不抽 |
+| 买进再卖出不赚（钻石砍价高手 + 钻石回收大王；SP-17；三张都在本店买） | `V116_BuyingAndSellingInOneShopNeverPaysWithADiamondHagglerAndADiamondRecycler` | 不抽 |
+| C154（FU-02 至 FU-06；存档校验） | `V116_ChangeOfHeartGivesOneFreeUnlockAHandAndTwoAsADiamondNeverAddedUp` | 不抽 |
+| C154（FU-07 失效；调试场景往返） | `V116_ADisabledDiamondChangeOfHeartLeavesTheAllowanceOfTheOtherAndASceneCarriesTheCount` | 不抽 |
+| C131（正式对局连过四个首领） | `V116_ADiamondScapegoatLiftsFourBossModifiersAndDestroysItselfOnTheFourth` | 不抽 |
+| C131（一星、两张并存、模仿、存档校验、三张合成） | `V116_OnlyTheLeftmostScapegoatActsAndAOneStarOneStillDiesAtItsFirstUse` | 不抽 |
+
+“三张一星”的对照（样例里标 R10 的向量）只在调试对局里才摆得出来，由规则宿主的函数向量比对；会话测试跑的是正式对局里摆得出的三种持有方式。
+
+各宿主（提交 `5b6bc9edc`，本机 .NET 10）：规则宿主 5,279 → 5,346，会话宿主 709 → 732，表现宿主 2,914 → 2,914，全部通过。Unity EditMode：写本提交时批处理还在运行，结果见之后的提交。Python：`tests.test_v116_golden`、`tests.test_v116_config` 15 项通过；本段没有改 Python 文件，全套没有跑。
