@@ -168,5 +168,360 @@ namespace DiceCraft.Tests
                 Assert.That(Sha(run.log), Is.EqualTo(run.digest), "the " + run.name + " run differs from the recording; its text is in " + Path.Combine(Path.GetTempPath(), "v116-recorded-run-" + run.name + ".txt"));
             }
         }
+
+        // ---- fixtures of the per-card tests ------------------------------------------------------------------------
+
+        /// <summary>Moves the fixture's first shop to the shop after another stage (0-based, not a boss stage), keeping the settlement consistent.</summary>
+        private void MoveShop(RunState x, int index)
+        {
+            if (index == 0) return;
+            var def = cfg.stages[index]; Assert.That(def.stageKind, Is.Not.EqualTo("boss"), "the fixture has no boss loot");
+            x.stage.stageIndex = index; x.stage.stageId = def.stageId; x.stage.stageKind = def.stageKind; x.stage.target = cfg.StageNormalTarget(x.difficultyId, index); x.stage.score = x.stage.target;
+            x.stage.risk = false; x.stage.reward = def.normalReward;
+            x.stage.settlementId = x.runId + "/" + def.stageId; x.lastStageSettlement.settlementId = x.stage.settlementId; x.lastStageSettlement.stageId = def.stageId;
+            x.lastStageSettlement.score = x.stage.score; x.lastStageSettlement.target = x.stage.target; x.lastStageSettlement.stageKind = def.stageKind;
+            int cycle = Math.Min(8, (index + 1) / 3 + 1); var step = cfg.growthCatchupPerCycle;
+            foreach (var o in x.shop.offers.Where(o => o.category == "controller"))
+                o.controller.state.growthCatchup = (long)(cycle - 1) * (ControllerRules.IsGrowthAdditive(o.contentId) ? step.additive : ControllerRules.IsGrowthMultiplier(o.contentId) ? step.multiplier : ControllerRules.IsGrowthBase(o.contentId) ? step.@base : 0);
+        }
+        /// <summary>Equips the row: "C95" a one-star card, "C95*" a diamond, "C95*:slotless" with an enchantment. More than
+        /// five ordinary cards take the two slots a run can buy.</summary>
+        private void Hold(RunState x, params string[] cards)
+        {
+            Equip(x, cards.Select(c => c.Split(':')[0].TrimEnd('*')).ToArray());
+            for (int i = 0; i < cards.Length; i++)
+            {
+                if (cards[i].Split(':')[0].EndsWith("*", StringComparison.Ordinal)) x.controllers[i].star = 2;
+                if (cards[i].Contains(":")) x.controllers[i].enchantmentId = cards[i].Split(':')[1];
+            }
+            x.controllerSlotPurchases = ControllerRules.OrdinaryUsed(x.controllers, cfg) > cfg.initialControllerSlots ? cfg.maxOrdinaryControllerSlots - cfg.initialControllerSlots : 0;
+        }
+        /// <summary>A normal run (not a debug workspace) in the shop after stage `stageIndex` with 200 gold; `edit` equips the cards.</summary>
+        private GameSession NormalShop(Action<RunState> edit, int stageIndex = 0) => Edit(Shop(), x =>
+        {
+            MoveShop(x, stageIndex); x.gold = 200; edit(x);
+            x.controllerSlots = cfg.initialControllerSlots + x.controllerSlotPurchases; x.isDebug = false;
+        });
+        /// <summary>Plans this boss modifier for a cycle (0-based); a cycle that had it takes the one it replaces.</summary>
+        private static void PlanBoss(RunState x, int cycle, string modifierId)
+        {
+            var other = x.cycles.FirstOrDefault(c => c.modifierId == modifierId); if (other != null) other.modifierId = x.cycles[cycle].modifierId;
+            x.cycles[cycle].modifierId = modifierId;
+        }
+        /// <summary>Leaves the shop and starts the next stage (with the pressure challenge when asked).</summary>
+        private CommandResult Start(GameSession s, bool risk = false)
+        {
+            Do(s, CommandKind.LeaveShop); if (risk) Do(s, CommandKind.ChooseChallenge, c => c.risk = true); return Do(s, CommandKind.StartStage);
+        }
+        /// <summary>Clears the stage in progress: the target is reached by an edit, then the stage is ended and settled.</summary>
+        private CommandResult Clear(ref GameSession s)
+        {
+            s = Normal(s, x => { x.stage.score = x.stage.target; x.stage.qualified = true; }); return Do(s, CommandKind.EndStage);
+        }
+        private static EffectRecord[] Effects(CommandResult r, string kind, string sourceId = null) => r.receipt.effects.Where(e => e.kind == kind && (sourceId == null || e.sourceId == sourceId)).ToArray();
+        private static RandomRecord[] Draws(CommandResult r, string kind) => r.receipt.randomResults.Where(x => x.kind == kind).ToArray();
+        private void AssertReloads(GameSession s)
+        {
+            var saved = s.State; GameSession again = null;
+            Assert.That(() => again = new GameSession(cfg, new MemorySaveStore(), saved), Throws.Nothing, "the state after the command is a legal save");
+            Assert.That(GameSession.StateHash(again.State), Is.EqualTo(GameSession.StateHash(saved)));
+        }
+        private void AssertRejected(RunState x, string message) => Assert.That(() => new GameSession(cfg, new MemorySaveStore(), x), Throws.Exception.With.Message.EqualTo(message));
+        private static int[] Pips(DieInstance d) => d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.permanentPip).ToArray();
+
+        // ---- gold at the settlement: C95, C133, C96 (RULES_DELTA 2.2-a, 2.2-b class A) -------------------------------
+
+        [Test] public void V116_SteadyJobPaysThreeGoldAStageAndTwelveAsADiamond()
+        {
+            // C95 goldPerStage 3 -> 12. A diamond and a one-star copy are two sources (7-d): 12 + 3. A one-star mimic left of a
+            // diamond reads one star (2.5-a): 3 + 12; a diamond mimic reads the diamond: 12 + 12.
+            var rows = new[] { new { cards = new[] { "C95" }, income = 3L }, new { cards = new[] { "C95*" }, income = 12L }, new { cards = new[] { "C95*", "C95" }, income = 15L },
+                new { cards = new[] { "C41", "C95*" }, income = 15L }, new { cards = new[] { "C41*", "C95*" }, income = 24L }, new { cards = new[] { "C41*", "C95" }, income = 6L } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => Hold(x, row.cards)); Start(s); var before = s.State.gold; var result = Clear(ref s); var t = result.receipt.settlement; string label = string.Join("+", row.cards);
+                Assert.That(t.controllerIncome, Is.EqualTo(row.income), label); Assert.That(t.bountyIncome, Is.EqualTo(0), label);
+                Assert.That(t.goldAfter, Is.EqualTo(before + t.baseReward + t.unusedSubmissionReward + t.interest + row.income), label); Assert.That(s.State.gold, Is.EqualTo(t.goldAfter), label);
+                Assert.That(result.receipt.randomResults, Is.Empty, label); AssertReloads(s);
+            }
+        }
+
+        [Test] public void V116_BountyHunterPaysTheBossAndPressureGoldOfItsStar()
+        {
+            // C133: boss 4 -> 16, pressure 2 -> 8; an ordinary stage pays nothing.
+            var rows = new[] { new { cards = new[] { "C133" }, boss = 4L, pressure = 2L }, new { cards = new[] { "C133*" }, boss = 16L, pressure = 8L }, new { cards = new[] { "C133*", "C133" }, boss = 20L, pressure = 10L } };
+            foreach (var row in rows)
+            {
+                string label = string.Join("+", row.cards);
+                // The shop after stage 1: the next stage is the pressure stage of the first cycle.
+                var pressure = NormalShop(x => Hold(x, row.cards)); Start(pressure, true); var settled = Clear(ref pressure).receipt.settlement;
+                Assert.That(settled.risk, Is.True); Assert.That(settled.bountyIncome, Is.EqualTo(row.pressure), label); Assert.That(settled.controllerIncome, Is.EqualTo(row.pressure), label);
+                var plain = NormalShop(x => Hold(x, row.cards)); Start(plain); Assert.That(Clear(ref plain).receipt.settlement.bountyIncome, Is.EqualTo(0), label + " without the challenge");
+                // The shop after stage 2: the next stage is the boss of the first cycle.
+                var boss = NormalShop(x => { Hold(x, row.cards); PlanBoss(x, 0, "B13"); }, 1); Start(boss); settled = Clear(ref boss).receipt.settlement;
+                Assert.That(settled.stageKind, Is.EqualTo("boss")); Assert.That(settled.bountyIncome, Is.EqualTo(row.boss), label); Assert.That(settled.controllerIncome, Is.EqualTo(row.boss), label); AssertReloads(boss);
+            }
+        }
+
+        [Test] public void V116_CompoundInterestRaisesThePrincipalByTheAmountOfItsStar()
+        {
+            // C96 interestPrincipalAdd 25 -> 100 on the base cap of 25; interest is 1 per 5 gold of principal.
+            Assert.That(cfg.maxInterestPrincipal, Is.EqualTo(25)); Assert.That(cfg.interestDivisor, Is.EqualTo(5));
+            var rows = new[] { new { cards = new[] { "C96" }, cap = 50L }, new { cards = new[] { "C96*" }, cap = 125L }, new { cards = new[] { "C96*", "C96" }, cap = 150L } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => Hold(x, row.cards)); Assert.That(s.InterestPrincipalCapIn(s.State), Is.EqualTo(row.cap), string.Join("+", row.cards));
+                Start(s); var t = Clear(ref s).receipt.settlement;
+                Assert.That(t.goldBefore, Is.EqualTo(200)); Assert.That(t.interestPrincipalCap, Is.EqualTo(row.cap)); Assert.That(t.interestPrincipal, Is.EqualTo(row.cap)); Assert.That(t.interest, Is.EqualTo(row.cap / 5)); AssertReloads(s);
+            }
+        }
+
+        // ---- C97: gold per trigger, still twice a stage (2.2-c) ------------------------------------------------------
+
+        [Test] public void V116_WarChestPaysTheGoldOfItsStarAndStillTwiceAStage()
+        {
+            // Five red fours clear the first stage in one hand, so the hand is worth at least half the target.
+            var rows = new[] { new { stars = new[] { 1 }, gold = 3L }, new { stars = new[] { 2 }, gold = 12L }, new { stars = new[] { 2, 1 }, gold = 15L } };
+            foreach (var row in rows)
+                foreach (int already in new[] { 0, 1, 2 })
+                {
+                    var s = Selecting(new[] { 4, 4, 4, 4, 4 }, new[] { "red", "red", "red", "red", "red" }, row.stars.Select(_ => "C97").ToArray());
+                    s = Edit(s, x => { for (int i = 0; i < row.stars.Length; i++) x.controllers[i].star = row.stars[i]; x.stage.warIncomeCount = already; });
+                    long before = s.State.gold; var result = Do(s, CommandKind.Submit); var paid = Effects(result, "WarIncome"); string label = string.Join("+", row.stars) + " after " + already;
+                    if (already == 2) { Assert.That(paid, Is.Empty, label + ": the two triggers of the stage are used whatever the star"); Assert.That(s.State.gold, Is.EqualTo(before), label); continue; }
+                    Assert.That(paid.Single().newValue, Is.EqualTo(row.gold), label); Assert.That(paid.Single().oldValue, Is.EqualTo(already + 1), label);
+                    Assert.That(s.State.gold, Is.EqualTo(before + row.gold), label); Assert.That(s.State.stage.warIncomeCount, Is.EqualTo(already + 1), label);
+                }
+        }
+
+        // ---- C99 and C52: what the cards are worth (2.2-d, 2.3-e) ----------------------------------------------------
+
+        [Test] public void V116_TreasureBowlRaisesEveryCardByTheAmountOfItsStarAndADiamondIsOneCard()
+        {
+            // C99 saleBonusPerStage 1 -> 4. Every card held gains it once per stage; a diamond card is one card.
+            var rows = new[] { new { cards = new[] { "C99", "C46*", "C10" }, bonus = 1L }, new { cards = new[] { "C99*", "C46*", "C10" }, bonus = 4L }, new { cards = new[] { "C99*", "C99", "C46*" }, bonus = 5L } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => Hold(x, row.cards)); Start(s); var result = Clear(ref s); var grown = Effects(result, "SaleBonusGrown", "C99").Single();
+                Assert.That(grown.newValue, Is.EqualTo(row.bonus)); Assert.That(grown.oldValue, Is.EqualTo(3), "three cards, the diamond counted once");
+                Assert.That(s.State.controllers.Select(c => c.state.saleBonus), Is.All.EqualTo(row.bonus)); AssertReloads(s);
+            }
+            // Sold in the next shop: the diamond C46 is (3 x 5) / 2 = 7 and 4 on top (the reference's SP-20).
+            var shop = NormalShop(x => Hold(x, "C99*", "C46*")); Start(shop); Clear(ref shop); Do(shop, CommandKind.Continue);
+            Assert.That(shop.GetControllerSalePrice(shop.State.controllers[1].instanceId), Is.EqualTo(11));
+        }
+
+        [Test] public void V116_GrowthFundGainsThreeAStageAndTwelveAsADiamondEachCardItsOwn()
+        {
+            // C52 costs 4. One star: 4 / 2 + 3 per stage. Diamond: (3 x 4) / 2 + 12 per stage (2.3-e).
+            // A diamond mimic of a diamond reads the diamond (2.5-b): 12 on the mimic and 12 on the card it copies.
+            var copy = NormalShop(x => Hold(x, "C41*", "C52*", "C46")); Start(copy); Clear(ref copy);
+            Assert.That(copy.State.controllers.Select(c => c.state.fundAccrual), Is.EqualTo(new long[] { 12, 12, 0 }));
+            // Row: diamond, one-star, a one-star mimic of a diamond (reads one star, 2.5-a: 3), that diamond.
+            var s = NormalShop(x => Hold(x, "C52*", "C52", "C41", "C52*")); Start(s); var result = Clear(ref s); var cards = s.State.controllers;
+            Assert.That(cards.Select(c => c.state.fundAccrual), Is.EqualTo(new long[] { 12, 3, 3, 12 }));
+            Assert.That(Effects(result, "FundAccrued", "C52").Select(e => e.detail + ":" + e.newValue), Is.EqualTo(cards.Select(c => c.instanceId + ":" + c.state.fundAccrual)));
+            Do(s, CommandKind.Continue);
+            Assert.That(s.GetControllerSalePrice(cards[0].instanceId), Is.EqualTo(18)); Assert.That(s.GetControllerSalePrice(cards[1].instanceId), Is.EqualTo(5)); AssertReloads(s);
+            // A second stage: 24 on the diamond; it sells for 6 + 24 = 30 (the reference's SP-18), the one-star copy for 2 + 6 (SP-19).
+            Start(s); Clear(ref s); Do(s, CommandKind.Continue);
+            Assert.That(s.State.controllers[0].state.fundAccrual, Is.EqualTo(24)); Assert.That(s.GetControllerSalePrice(cards[0].instanceId), Is.EqualTo(30)); Assert.That(s.GetControllerSalePrice(cards[1].instanceId), Is.EqualTo(8));
+            long gold = s.State.gold; Do(s, CommandKind.Sell, c => c.itemInstanceId = cards[0].instanceId); Assert.That(s.State.gold, Is.EqualTo(gold + 30));
+        }
+
+        // ---- C98: the price change of its star, never below 1 (DIAMOND_PARAMS C98) -----------------------------------
+
+        [Test] public void V116_HagglerTakesOneOffAndFourAsADiamondNeverBelowOne()
+        {
+            // C46 costs 5, C43 6, the die upgrade U06 3 (4 when self-selected). -1 per one-star source, -4 per diamond source.
+            var rows = new[] { new { cards = new[] { "C98" }, c46 = 4, c43 = 5, u06 = 2, self = 3 }, new { cards = new[] { "C98*" }, c46 = 1, c43 = 2, u06 = 1, self = 1 },
+                new { cards = new[] { "C98*", "C98" }, c46 = 1, c43 = 1, u06 = 1, self = 1 }, new { cards = new[] { "C98", "C98" }, c46 = 3, c43 = 4, u06 = 1, self = 2 } };
+            foreach (var row in rows)
+            {
+                string a = null, b = null, u = null; var s = NormalShop(x => { Hold(x, row.cards); a = PutOffer(x, "controller", "C46"); b = PutOffer(x, "controller", "C43"); u = PutOffer(x, "die_upgrade", "U06", cfg.Upgrade("U06").buyPrice); });
+                var state = s.State; Func<string, int> price = id => s.GetOfferPrice(state.shop.offers.Single(o => o.offerId == id)); string label = string.Join("+", row.cards);
+                Assert.That(price(a), Is.EqualTo(row.c46), label); Assert.That(price(b), Is.EqualTo(row.c43), label); Assert.That(price(u), Is.EqualTo(row.u06), label);
+                Assert.That(s.CustomDieUpgradeOptions().Single(o => o.upgradeId == "U06").price, Is.EqualTo(row.self), label);
+                // Bought and sold in the same shop: never for more than was paid.
+                long gold = state.gold; Do(s, CommandKind.Buy, c => c.offerId = a); Assert.That(s.State.gold, Is.EqualTo(gold - row.c46), label);
+                string bought = s.State.controllers.Last().instanceId; Assert.That(s.GetControllerSalePrice(bought), Is.EqualTo(Math.Min(2, row.c46)), label);
+                Do(s, CommandKind.Sell, c => c.itemInstanceId = bought); Assert.That(s.State.gold, Is.LessThanOrEqualTo(gold), label); AssertReloads(s);
+            }
+        }
+
+        // ---- C05: the rolls of its star, once a hand per source (DIAMOND_PARAMS C05, 2.2-c) --------------------------
+
+        [Test] public void V116_ThreeMoreRollsBecomeTwelveForADiamondOnceAHandPerSource()
+        {
+            var rows = new[] { new { cards = new[] { "C05" }, grants = new long[] { 3 } }, new { cards = new[] { "C05*" }, grants = new long[] { 12 } }, new { cards = new[] { "C05*", "C05" }, grants = new long[] { 12, 3 } },
+                new { cards = new[] { "C41", "C05*" }, grants = new long[] { 3, 12 } } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => Hold(x, row.cards)); Start(s); Do(s, CommandKind.Roll); string label = string.Join("+", row.cards);
+                Lock(s, s.State.dice.Take(3).Select(d => d.dieId).ToArray()); // two dice stay unlocked: C05's condition
+                Do(s, CommandKind.Roll); Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(1), label);
+                var last = Do(s, CommandKind.Roll); var extra = Effects(last, "ExtraRolls", "C05");
+                Assert.That(extra.Select(e => e.newValue), Is.EqualTo(row.grants), label); Assert.That(extra.Select(e => e.detail), Is.EqualTo(s.State.controllers.Select(c => c.instanceId)), label);
+                Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(row.grants.Sum()), label); AssertReloads(s);
+                // Down to no roll again in the same hand: every source has acted.
+                s = Normal(s, x => x.hand.rollsRemaining = 1); var again = Do(s, CommandKind.Roll);
+                Assert.That(Effects(again, "ExtraRolls"), Is.Empty, label); Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(0), label);
+            }
+        }
+
+        // ---- stage start: C110 and C136 ------------------------------------------------------------------------------
+
+        [Test] public void V116_GrabBagDrawsOneItemAndFourAsADiamondOneTicketEachWhileThereIsRoom()
+        {
+            // C110 itemsPerStage 1 -> 4; each item is one ticket of the effect stream over the 13 items in id order.
+            var ids = cfg.consumables.Select(c => c.id).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+            var rows = new[] { new { cards = new[] { "C110" }, slots = 5, items = 1 }, new { cards = new[] { "C110*" }, slots = 5, items = 4 }, new { cards = new[] { "C110*" }, slots = 3, items = 3 },
+                new { cards = new[] { "C110*", "C110" }, slots = 5, items = 5 }, new { cards = new[] { "C110", "C110*" }, slots = 4, items = 4 }, new { cards = new[] { "C110*" }, slots = 2, items = 2 } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => { Hold(x, row.cards); x.consumableSlots = row.slots; }); Do(s, CommandKind.LeaveShop); var before = s.State; var result = Do(s, CommandKind.StartStage); var after = s.State;
+                string label = string.Join("+", row.cards) + " with " + row.slots + " slots";
+                // The same seed gives the same tickets: replayed here from the stream as it stood.
+                var rng = new GameRng(before.effectRngState); var expected = Enumerable.Range(0, row.items).Select(_ => ids[rng.NextIndex(ids.Length)]).ToArray();
+                Assert.That(after.inventory.Select(i => i.contentId), Is.EqualTo(expected), label); Assert.That(after.effectRngState, Is.EqualTo(rng.State), label + ": exactly one ticket per item, none for an item that did not fit");
+                Assert.That(result.receipt.randomResults.Select(x => x.stream + ":" + x.kind + ":" + x.range), Is.EqualTo(Enumerable.Repeat("effect:C110Item:" + ids.Length, row.items)), label);
+                Assert.That(Effects(result, "ItemGranted", "C110").Length, Is.EqualTo(row.items), label); AssertReloads(s);
+            }
+        }
+
+        [Test] public void V116_MercenaryBringsOneDieAndFourAsADiamondUnderTheCapOfFour()
+        {
+            // C136 dicePerStage 1 -> 4; temporary dice at most 3, 4 while a diamond C136 is held; 10 dice in all.
+            var rows = new[] { new { cards = new[] { "C136" }, permanent = 5, dice = new[] { 1 } }, new { cards = new[] { "C136*" }, permanent = 5, dice = new[] { 4 } },
+                new { cards = new[] { "C136*", "C136" }, permanent = 5, dice = new[] { 4, 0 } }, new { cards = new[] { "C136", "C136*" }, permanent = 5, dice = new[] { 1, 3 } },
+                new { cards = new[] { "C136*" }, permanent = 8, dice = new[] { 2 } }, new { cards = new[] { "C41", "C136*" }, permanent = 5, dice = new[] { 1, 3 } } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => { Hold(x, row.cards); while (x.dice.Count < row.permanent) x.dice.Add(DiceFactory.CreateStandard(cfg, x.nextDieSerial++)); });
+                Do(s, CommandKind.LeaveShop); var before = s.State; var result = Do(s, CommandKind.StartStage); var after = s.State; string label = string.Join("+", row.cards) + " with " + row.permanent + " dice";
+                var added = Effects(result, "DieAdded", "C136");
+                Assert.That(before.controllers.Select(c => added.Count(e => e.detail == c.instanceId)), Is.EqualTo(row.dice), label);
+                Assert.That(after.dice.Count(d => d.lifetime == "stage_temporary"), Is.EqualTo(row.dice.Sum()), label); Assert.That(after.dice.Count, Is.EqualTo(row.permanent + row.dice.Sum()), label);
+                Assert.That(result.receipt.randomResults, Is.Empty, label + ": a mercenary die is a standard die, nothing is drawn"); Assert.That(after.hand.currentResults.Count, Is.EqualTo(after.dice.Count), label);
+                AssertReloads(s);
+            }
+            // The cap of four belongs to the diamond: the same four temporary dice are not a legal state under a one-star C136.
+            var four = NormalShop(x => Hold(x, "C136*")); Start(four); var illegal = four.State; illegal.controllers[0].star = 1; AssertRejected(illegal, "普通骰池数量超限。");
+            // With four temporary dice the temporary-die item has no room either.
+            var item = NormalShop(x => { Hold(x, "C136*"); AddItem(x, "I02"); }); Start(item);
+            Assert.That(Try(item, CommandKind.UseItem, c => c.itemInstanceId = item.State.inventory[0].instanceId).error, Is.EqualTo("骰子已到上限（临时骰最多 4 颗，总数最多 10 颗）。"));
+        }
+
+        // ---- settlement: C112, C114, C115, C116, C120, C121 ----------------------------------------------------------
+
+        [Test] public void V116_PaddingTheRanksGivesUpToFourCommonCardsOneByOne()
+        {
+            // C112: one random common card not held per stage; a diamond up to cardsPerStage = 4, each at its own turn: a free
+            // slot, fewer than 10 cards, a card not held (the ones just given included). One ticket per card given.
+            int commons = cfg.controllers.Count(c => c.rarity == "common");
+            // The leftmost cultivation card rides for free (v1.1.1 section 6), so C38 is held from the start: a granted
+            // cultivation card then takes a slot like any other card.
+            // Five slots: C112 takes one, so four cards fit; every card held before takes one more away. With the two bought
+            // slots (seven) a diamond and a one-star copy give 4 + 1. Eight cards held: the total of 10 leaves two.
+            var rows = new[] { new { cards = new[] { "C112", "C38" }, slots = 5, given = 1 }, new { cards = new[] { "C112*", "C38" }, slots = 5, given = 4 }, new { cards = new[] { "C112*", "C112", "C38" }, slots = 7, given = 5 },
+                new { cards = new[] { "C112*", "C112", "C38" }, slots = 5, given = 3 }, new { cards = new[] { "C112*", "C38", "C46", "C10" }, slots = 5, given = 2 }, new { cards = new[] { "C112*", "C38", "C46", "C10", "C13" }, slots = 5, given = 1 },
+                new { cards = new[] { "C112*", "C38", "C46", "C10", "C13", "C50" }, slots = 5, given = 0 },
+                new { cards = new[] { "C112*", "C38", "C46:slotless", "C10:slotless", "C13:slotless", "C50:slotless", "C06:slotless", "C63:slotless" }, slots = 5, given = 2 } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => { Hold(x, row.cards); x.controllerSlotPurchases = row.slots - cfg.initialControllerSlots; }); Start(s); var before = s.State; var result = Clear(ref s); var after = s.State; string label = string.Join("+", row.cards);
+                int heldCommons = before.controllers.Select(c => c.definitionId).Distinct().Count(id => cfg.Controller(id).rarity == "common");
+                var given = Effects(result, "ControllerGranted", "C112"); var tickets = Draws(result, "C112Controller");
+                Assert.That(given.Length, Is.EqualTo(row.given), label); Assert.That(after.controllers.Count, Is.EqualTo(before.controllers.Count + row.given), label);
+                Assert.That(tickets.Select(t => t.range), Is.EqualTo(Enumerable.Range(0, row.given).Select(n => commons - heldCommons - n)), label + ": each card is drawn among the commons not held at its turn");
+                var granted = after.controllers.Skip(before.controllers.Count).ToArray();
+                Assert.That(granted.All(c => c.star == 1 && c.enchantmentId == "none" && cfg.Controller(c.definitionId).rarity == "common"), Is.True, label);
+                Assert.That(after.controllers.Select(c => c.definitionId).Distinct().Count(), Is.EqualTo(after.controllers.Select(c => c.definitionId).Count() - (row.cards.Count(c => c.StartsWith("C112", StringComparison.Ordinal)) - 1)), label + ": never a card that is held");
+                Assert.That(ControllerRules.OrdinaryUsed(after.controllers, cfg), Is.LessThanOrEqualTo(after.controllerSlots), label); Assert.That(after.controllers.Count, Is.LessThanOrEqualTo(cfg.maxControllerInstances), label);
+                Assert.That(Effects(result, "ControllersMerged"), Is.Empty, label); AssertReloads(s);
+            }
+        }
+
+        [Test] public void V116_TheTouchEnchantsOneOtherCardPerBossAndFourAsADiamondDrawnOneAfterTheOther()
+        {
+            // C114 enchantsPerBoss 1 -> 4: each time one card among the other cards without an enchantment at that moment,
+            // then its enchantment: two tickets of the effect stream per enchantment.
+            var rows = new[] { new { cards = new[] { "C114", "C46", "C10", "C13", "C50", "C06", "C63" }, enchanted = 1 }, new { cards = new[] { "C114*", "C46", "C10", "C13", "C50", "C06", "C63" }, enchanted = 4 },
+                new { cards = new[] { "C114*", "C46", "C10" }, enchanted = 2 }, new { cards = new[] { "C114*", "C114", "C46", "C10", "C13", "C50", "C06" }, enchanted = 5 }, new { cards = new[] { "C114*", "C46:slotless", "C10" }, enchanted = 1 } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => { Hold(x, row.cards); PlanBoss(x, 0, "B13"); }, 1); Start(s); var before = s.State; var result = Clear(ref s); var after = s.State; string label = string.Join("+", row.cards);
+                var records = result.receipt.randomResults; var done = Effects(result, "ControllerEnchanted", "C114");
+                Assert.That(done.Length, Is.EqualTo(row.enchanted), label);
+                Assert.That(records.Select(r => r.stream + ":" + r.kind), Is.EqualTo(Enumerable.Range(0, row.enchanted).SelectMany(_ => new[] { "effect:EnchantTarget", "effect:ControllerEnchantment" })), label + ": a target ticket, then its enchantment, per enchantment and nothing else");
+                // Replayed: the i-th target ticket picks among the cards (row order) without an enchantment at that moment, never the source itself.
+                var open = before.controllers.Where(c => c.enchantmentId == "none").Select(c => c.instanceId).ToList(); int n = 0;
+                foreach (var source in before.controllers.Where(c => c.definitionId == "C114"))
+                    for (int i = 0; i < (source.star == 2 ? 4 : 1); i++)
+                    {
+                        var candidates = open.Where(id => id != source.instanceId).ToList(); if (candidates.Count == 0) break;
+                        var ticket = records[2 * n]; Assert.That(ticket.range, Is.EqualTo(candidates.Count), label + " draw " + n); string target = candidates[ticket.rawTicket];
+                        Assert.That(done[n].detail, Does.StartWith(target + ":"), label + " draw " + n); open.Remove(target); n++;
+                    }
+                Assert.That(n, Is.EqualTo(row.enchanted), label); Assert.That(done.Select(e => e.detail.Split(':')[0]).Distinct().Count(), Is.EqualTo(row.enchanted), label + ": different cards in the main run");
+                Assert.That(after.controllers.Count(c => c.enchantmentId != "none"), Is.EqualTo(before.controllers.Count(c => c.enchantmentId != "none") + row.enchanted), label);
+                Assert.That(after.controllers.All(c => c.Enchantments().Length <= 1), Is.True, label); AssertReloads(s);
+            }
+            // Not after an ordinary stage.
+            var plain = NormalShop(x => Hold(x, "C114*", "C46")); Start(plain); Assert.That(Effects(Clear(ref plain), "ControllerEnchanted"), Is.Empty);
+        }
+
+        [Test] public void V116_RecruitingAddsOneDiePerBossAndFourAsADiamondUpToEightPermanentDice()
+        {
+            // C116 dicePerBoss 1 -> 4, never beyond 8 permanent dice. Every new die starts with its template ticket.
+            var rows = new[] { new { cards = new[] { "C116" }, permanent = 5, dice = 1 }, new { cards = new[] { "C116*" }, permanent = 4, dice = 4 }, new { cards = new[] { "C116*" }, permanent = 5, dice = 3 },
+                new { cards = new[] { "C116*" }, permanent = 6, dice = 2 }, new { cards = new[] { "C116*", "C116" }, permanent = 3, dice = 5 }, new { cards = new[] { "C116", "C116*" }, permanent = 5, dice = 3 } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => { Hold(x, row.cards); PlanBoss(x, 0, "B13"); while (x.dice.Count > row.permanent) x.dice.RemoveAt(x.dice.Count - 1); while (x.dice.Count < row.permanent) x.dice.Add(DiceFactory.CreateStandard(cfg, x.nextDieSerial++)); }, 1);
+                Start(s); var result = Clear(ref s); var after = s.State; string label = string.Join("+", row.cards) + " with " + row.permanent + " dice";
+                Assert.That(Effects(result, "DieAdded", "C116").Length, Is.EqualTo(row.dice), label); Assert.That(after.dice.Count(d => d.lifetime == "permanent"), Is.EqualTo(row.permanent + row.dice), label);
+                Assert.That(Draws(result, "DieTemplate").Length, Is.EqualTo(row.dice), label + ": one new die drawn per die added, none for a die that did not fit");
+                Assert.That(result.receipt.randomResults.All(r => r.stream == "effect"), Is.True, label); AssertReloads(s);
+            }
+        }
+
+        [Test] public void V116_AccidentalWillowsDoesItsThreeFacesOnceAndFourTimesOverAsADiamond()
+        {
+            // C115: three different faces per pass, each a face ticket then an upgrade ticket. A diamond does passes = 4
+            // (A9); within a pass the faces differ, a later pass starts from all faces again. One die has six faces, so the
+            // ranges of the face tickets are 6, 5, 4 in every pass.
+            var rows = new[] { new { cards = new[] { "C115" }, passes = 1 }, new { cards = new[] { "C115*" }, passes = 4 }, new { cards = new[] { "C115*", "C115" }, passes = 5 }, new { cards = new[] { "C41", "C115*" }, passes = 5 } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => { Hold(x, row.cards); x.dice.RemoveRange(1, x.dice.Count - 1); }); Start(s); var result = Clear(ref s); string label = string.Join("+", row.cards);
+                var records = result.receipt.randomResults; var faces = Draws(result, "C115Face");
+                Assert.That(records.Select(r => r.stream + ":" + r.kind), Is.EqualTo(Enumerable.Range(0, 3 * row.passes).SelectMany(_ => new[] { "effect:C115Face", "effect:C115Upgrade" })), label);
+                Assert.That(faces.Select(f => f.range), Is.EqualTo(Enumerable.Range(0, row.passes).SelectMany(_ => new[] { 6, 5, 4 })), label);
+                for (int pass = 0; pass < row.passes; pass++) Assert.That(faces.Skip(3 * pass).Take(3).Select(f => f.appliedValue).Distinct().Count(), Is.EqualTo(3), label + " pass " + pass + ": three different faces");
+                Assert.That(Effects(result, "RandomUpgrade", "C115").Length, Is.EqualTo(3 * row.passes), label); AssertReloads(s);
+            }
+        }
+
+        [Test] public void V116_ForcingTheSeedlingsAndMakingLittleOfItRunFourPassesAsDiamondsEachOnTheFacesAsTheyAre()
+        {
+            // C120: on every permanent die the three lowest faces below 6 gain a pip (ties by face id); C121: the three
+            // highest above 1 lose one. A diamond does it passes = 4 times, each pass picking again. A standard die:
+            //   C120: 123456 -> 234456 -> 345456 -> 455556 -> 566556        C121: 123456 -> 123345 -> 122334 -> 122223 -> 111222
+            var rows = new[] { new { cards = new[] { "C120" }, pips = new[] { 2, 3, 4, 4, 5, 6 } }, new { cards = new[] { "C120*" }, pips = new[] { 5, 6, 6, 5, 5, 6 } }, new { cards = new[] { "C120*", "C120" }, pips = new[] { 6, 6, 6, 6, 6, 6 } },
+                new { cards = new[] { "C121" }, pips = new[] { 1, 2, 3, 3, 4, 5 } }, new { cards = new[] { "C121*" }, pips = new[] { 1, 1, 1, 2, 2, 2 } }, new { cards = new[] { "C121", "C121*" }, pips = new[] { 1, 1, 1, 1, 1, 1 } },
+                // Every pass of C120 comes before C121, whatever the order of the cards: 566556 -> 555555 -> 444555 -> 444444 -> 333444.
+                new { cards = new[] { "C121*", "C120*" }, pips = new[] { 3, 3, 3, 4, 4, 4 } },
+                // A one-star mimic of a diamond does one pass: 234456, then the diamond's four: 345456, 455556, 566556, 666666.
+                new { cards = new[] { "C41", "C120*" }, pips = new[] { 6, 6, 6, 6, 6, 6 } } };
+            foreach (var row in rows)
+            {
+                var s = NormalShop(x => Hold(x, row.cards)); string label = string.Join("+", row.cards);
+                Assert.That(s.State.dice.All(d => Pips(d).SequenceEqual(new[] { 1, 2, 3, 4, 5, 6 })), Is.True, "the fixture's dice are standard dice");
+                Start(s); var result = Clear(ref s);
+                foreach (var die in s.State.dice) Assert.That(Pips(die), Is.EqualTo(row.pips), label + " " + die.dieId);
+                Assert.That(result.receipt.randomResults, Is.Empty, label); AssertReloads(s);
+            }
+        }
     }
 }

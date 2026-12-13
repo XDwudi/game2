@@ -122,7 +122,8 @@ namespace DiceCraft.Core.Tests
                 // sellPrice (compared since M1A): paidPrice is null for a card that was not bought in the open shop, and
                 // mergedThisShopFrom / mergedPartPrices for a card that was not merged there.
                 // mergeResult (compared since M1B-1): readings is null for a card that is not a growth card.
-                if (V113Golden.DeferredFunctionKinds.Contains(vector.kind) || vector.kind == "sellPrice" || vector.kind == "mergeResult") { functionNulls += CountNulls(i) + CountNulls(e); continue; }
+                // grantCount, giftOffer (compared since M1B-2): room is null where no limit of the session is in play.
+                if (V113Golden.DeferredFunctionKinds.Contains(vector.kind) || vector.kind == "sellPrice" || vector.kind == "mergeResult" || vector.kind == "grantCount" || vector.kind == "giftOffer") { functionNulls += CountNulls(i) + CountNulls(e); continue; }
                 if (vector.kind == "windowCandidates" && e["relaxDistance"] == null) { allowed++; Assert.That(V113Golden.Flag(e, "allRemaining"), Is.True, vector.id); }
                 if (vector.kind == "handDisableCandidates" && i["ticket"] == null) { allowed++; Assert.That(V113Golden.Num(e, "ticketCount"), Is.Zero, vector.id); }
                 Assert.That(CountNulls(i) + CountNulls(e), Is.EqualTo(allowed), vector.id + " has a null outside the documented places");

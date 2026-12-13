@@ -72,11 +72,12 @@ namespace DiceCraft.Core
 
             ApplySubmissionEffects(s, snapshot, score);
             // v0.9 C97: a single submission worth at least target / targetDivisor pays gold, a limited number of times per stage.
+            // v1.1.6 (RULES_DELTA 2.2-c): each source pays the gold of the star it reads; the triggers per stage do not change.
             var war = cfg.Controller("C97").parameters; int warSources = Sources(s).Count(x => x.abilityId == "C97");
             if (warSources > 0 && s.stage.warIncomeCount < war.maxTriggersPerStage
                 && ExactScoreMath.Parse(score.score) * war.targetDivisor >= ExactScoreMath.Parse(s.stage.target))
             {
-                long income = checked((long)warSources * war.goldPerTrigger);
+                long income = ControllerRules.SessionSum(cfg, Sources(s), "C97");
                 s.stage.warIncomeCount++; s.gold = checked(s.gold + income);
                 s.lastEffects.Add(new EffectRecord { kind = "WarIncome", sourceId = "C97", oldValue = s.stage.warIncomeCount, newValue = income });
             }
@@ -378,7 +379,8 @@ namespace DiceCraft.Core
             Check(s.stage.qualified, "达到目标后才能结束本关。");
             // v1.1.2 (RULES_DELTA 4.4): the settlement belongs to no hand, so the cards disabled for the last hand act in it.
             if (s.hand != null) s.hand.disabledControllerIds = Array.Empty<string>();
-            var fundSources = Sources(s).Where(x => x.abilityId == "C52").Select(x => x.emitterId).Distinct(StringComparer.Ordinal).ToArray();
+            // v1.1.6 (RULES_DELTA 2.3-e): each emitter of a C52 source gains the fund of the star its source reads (3, or 12).
+            var fundSources = Sources(s).Where(x => x.abilityId == "C52").GroupBy(x => x.emitterId, StringComparer.Ordinal).Select(g => new KeyValuePair<string, int>(g.Key, ControllerRules.SessionAmount(cfg, g.First()))).ToArray();
             s.lastStageSettlement = CalculateStageSettlement(s);
             // v1.1.1 section 13: the clear ratio of this stage = final stage score / the target the settlement used, as a
             // reduced fraction, compared with the record by cross-multiplication. An equal value keeps the record.
@@ -391,11 +393,11 @@ namespace DiceCraft.Core
                     s.highestClearRatioNumerator = ExactScoreMath.SaveDecimal(numerator); s.highestClearRatioDenominator = ExactScoreMath.SaveDecimal(denominator);
                 }
             }
-            foreach (string emitterId in fundSources)
+            foreach (var fund in fundSources)
             {
-                var emitter = s.controllers.First(c => c.instanceId == emitterId);
-                emitter.state.fundAccrual = checked(emitter.state.fundAccrual + 3);
-                s.lastEffects.Add(new EffectRecord { kind = "FundAccrued", sourceId = "C52", detail = emitterId, newValue = emitter.state.fundAccrual });
+                var emitter = s.controllers.First(c => c.instanceId == fund.Key);
+                emitter.state.fundAccrual = checked(emitter.state.fundAccrual + fund.Value);
+                s.lastEffects.Add(new EffectRecord { kind = "FundAccrued", sourceId = "C52", detail = fund.Key, newValue = emitter.state.fundAccrual });
             }
             // v0.9 stage-clear growth: C58 per stage, C59 per unused submission, C99 raises every owned controller's resale.
             Grow(s, "C58", cfg.Controller("C58").parameters.growthEvent);
@@ -414,7 +416,8 @@ namespace DiceCraft.Core
                 s.controllers.Remove(expired); s.stage.destroyedControllerIds.Add(expired.instanceId);
                 s.lastEffects.Add(new EffectRecord { kind = "ControllerExpired", sourceId = "C141", detail = expired.instanceId });
             }
-            long saleBonus = checked((long)Sources(s).Count(x => x.abilityId == "C99") * cfg.Controller("C99").parameters.saleBonusPerStage);
+            // v1.1.6 (RULES_DELTA 2.2-d): each C99 source at its star; every card held gains it once, a diamond card being one card.
+            long saleBonus = ControllerRules.SessionSum(cfg, Sources(s), "C99");
             if (saleBonus > 0)
             {
                 foreach (var c in s.controllers) c.state.saleBonus = checked(c.state.saleBonus + saleBonus);
@@ -456,12 +459,15 @@ namespace DiceCraft.Core
                 foreach (var source in sources.Where(x => x.abilityId == id))
                 {
                     var p = cfg.Controller(id).parameters; var credit = new[] { new CultivationSourceBinding { abilityId = id, emitterId = source.emitterId, stateOwnerId = source.stateOwnerId } };
-                    foreach (var die in s.dice.Where(d => d.lifetime == "permanent").OrderBy(d => d.createdSerial).ToArray())
-                    {
-                        var movable = die.faces.Where(f => id == "C120" ? f.permanentPip < cfg.maxPipValue : f.permanentPip > cfg.minPipValue);
-                        var picked = (id == "C120" ? movable.OrderBy(f => f.permanentPip) : movable.OrderByDescending(f => f.permanentPip)).ThenBy(f => f.faceId, StringComparer.Ordinal).Take(p.facesPerDie).ToArray();
-                        Rewrite(s, credit, picked.Select(f => new FaceRef(die, f)).ToArray(), () => { foreach (var face in picked) ApplyFaceChange(s, die, face, id, "pipDelta", p.delta, null); });
-                    }
+                    // v1.1.6 (DIAMOND_PARAMS C120, C121): a diamond source does it `passes` times in a row (a one-star source
+                    // once); every pass picks again from the faces as they are then. All passes of C120 come before C121.
+                    for (int pass = 0; pass < ControllerRules.SessionAmount(cfg, source); pass++)
+                        foreach (var die in s.dice.Where(d => d.lifetime == "permanent").OrderBy(d => d.createdSerial).ToArray())
+                        {
+                            var movable = die.faces.Where(f => id == "C120" ? f.permanentPip < cfg.maxPipValue : f.permanentPip > cfg.minPipValue);
+                            var picked = (id == "C120" ? movable.OrderBy(f => f.permanentPip) : movable.OrderByDescending(f => f.permanentPip)).ThenBy(f => f.faceId, StringComparer.Ordinal).Take(p.facesPerDie).ToArray();
+                            Rewrite(s, credit, picked.Select(f => new FaceRef(die, f)).ToArray(), () => { foreach (var face in picked) ApplyFaceChange(s, die, face, id, "pipDelta", p.delta, null); });
+                        }
                 }
             var rng = new GameRng(s.effectRngState);
             foreach (var source in sources)
@@ -473,52 +479,68 @@ namespace DiceCraft.Core
                     // order and face id, the faces this source has not rewritten yet that still accept at least one of its
                     // upgrades, draws one of them, then draws one of that face's legal upgrades in upgrade-id order: two
                     // tickets of the effect stream. An empty list ends the source without a draw.
-                    var done = new HashSet<string>(StringComparer.Ordinal); var upgradeIds = p.upgradeIds.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+                    // v1.1.6 (DIAMOND_PARAMS C115, A9): a diamond source does the whole of it `passes` times in a row (a one-star
+                    // source once). The faces of one pass are different faces; a later pass may take a face again, and an empty
+                    // list ends that pass only.
+                    var upgradeIds = p.upgradeIds.OrderBy(x => x, StringComparer.Ordinal).ToArray();
                     var credit = new[] { new CultivationSourceBinding { abilityId = "C115", emitterId = source.emitterId, stateOwnerId = source.stateOwnerId } };
-                    for (int i = 0; i < p.facesPerStage; i++)
+                    for (int pass = 0; pass < ControllerRules.SessionAmount(cfg, source); pass++)
                     {
-                        var candidates = s.dice.Where(d => d.lifetime == "permanent").OrderBy(d => d.createdSerial)
-                            .SelectMany(d => d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => new FaceRef(d, f)))
-                            .Where(x => !done.Contains(x.die.dieId + "/" + x.face.faceId) && upgradeIds.Any(u => UpgradeTargetLegal(x.die, x.face, u))).ToArray();
-                        if (candidates.Length == 0) break;
-                        var faceTrace = DrawRaw(s, rng, "effect", "C115Face", source.emitterId, candidates.Length); var target = candidates[faceTrace.rawTicket];
-                        string key = target.die.dieId + "/" + target.face.faceId; faceTrace.rawValue = faceTrace.appliedValue = key; done.Add(key);
-                        var legal = upgradeIds.Where(u => UpgradeTargetLegal(target.die, target.face, u)).ToArray();
-                        var trace = DrawRaw(s, rng, "effect", "C115Upgrade", key, legal.Length); string upgrade = legal[trace.rawTicket]; trace.rawValue = trace.appliedValue = upgrade;
-                        s.lastEffects.Add(new EffectRecord { kind = "RandomUpgrade", sourceId = "C115", dieId = target.die.dieId, faceId = target.face.faceId, detail = upgrade });
-                        Rewrite(s, credit, new[] { target }, () =>
+                        var done = new HashSet<string>(StringComparer.Ordinal);
+                        for (int i = 0; i < p.facesPerStage; i++)
                         {
-                            switch (upgrade)
+                            var candidates = s.dice.Where(d => d.lifetime == "permanent").OrderBy(d => d.createdSerial)
+                                .SelectMany(d => d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => new FaceRef(d, f)))
+                                .Where(x => !done.Contains(x.die.dieId + "/" + x.face.faceId) && upgradeIds.Any(u => UpgradeTargetLegal(x.die, x.face, u))).ToArray();
+                            if (candidates.Length == 0) break;
+                            var faceTrace = DrawRaw(s, rng, "effect", "C115Face", source.emitterId, candidates.Length); var target = candidates[faceTrace.rawTicket];
+                            string key = target.die.dieId + "/" + target.face.faceId; faceTrace.rawValue = faceTrace.appliedValue = key; done.Add(key);
+                            var legal = upgradeIds.Where(u => UpgradeTargetLegal(target.die, target.face, u)).ToArray();
+                            var trace = DrawRaw(s, rng, "effect", "C115Upgrade", key, legal.Length); string upgrade = legal[trace.rawTicket]; trace.rawValue = trace.appliedValue = upgrade;
+                            s.lastEffects.Add(new EffectRecord { kind = "RandomUpgrade", sourceId = "C115", dieId = target.die.dieId, faceId = target.face.faceId, detail = upgrade });
+                            Rewrite(s, credit, new[] { target }, () =>
                             {
-                                case "U03": ApplyFaceChange(s, target.die, target.face, "C115", "color", 0, "red"); break;
-                                case "U04": ApplyFaceChange(s, target.die, target.face, "C115", "color", 0, "blue"); break;
-                                case "U06": GildFace(s, target.die, target.face, "C115"); break;
-                                case "U08": ApplyFaceChange(s, target.die, target.face, "C115", "pipDelta", 1, null); break;
-                                default: throw new RuleViolation(UnknownDieUpgrade);
-                            }
-                        });
+                                switch (upgrade)
+                                {
+                                    case "U03": ApplyFaceChange(s, target.die, target.face, "C115", "color", 0, "red"); break;
+                                    case "U04": ApplyFaceChange(s, target.die, target.face, "C115", "color", 0, "blue"); break;
+                                    case "U06": GildFace(s, target.die, target.face, "C115"); break;
+                                    case "U08": ApplyFaceChange(s, target.die, target.face, "C115", "pipDelta", 1, null); break;
+                                    default: throw new RuleViolation(UnknownDieUpgrade);
+                                }
+                            });
+                        }
                     }
                 }
                 else if (source.abilityId == "C112" && !lastStage)
                 {
-                    var candidates = cfg.controllers.Where(c => c.rarity == p.rarity && !Has(s, c.id)).OrderBy(c => c.id, StringComparer.Ordinal).ToArray();
-                    if (candidates.Length == 0 || ControllerRules.OrdinaryUsed(s.controllers, cfg) >= s.controllerSlots || s.controllers.Count >= cfg.maxControllerInstances) continue;
-                    var trace = DrawRaw(s, rng, "effect", "C112Controller", source.emitterId, candidates.Length); var picked = candidates[trace.rawTicket]; trace.rawValue = trace.appliedValue = picked.id;
-                    int serial = s.nextItemSerial++;
-                    var granted = new ControllerInstance { instanceId = "ITEM_" + serial.ToString("D5"), acquiredSerial = serial, definitionId = picked.id, enchantmentId = "none" };
-                    if (granted.definitionId == "C45") { var color = DrawRaw(s, rng, "effect", "C45Acquire", granted.instanceId, 2); granted.state.activeColor = color.rawValue = color.appliedValue = color.rawTicket == 0 ? "red" : "blue"; }
-                    // v1.1.6 (RULES_DELTA 3-b): through the one entry that gives a card; C112 never gives a card that is
-                    // held, so it cannot complete a merge.
-                    GrantController(s, granted);
-                    s.lastEffects.Add(new EffectRecord { kind = "ControllerGranted", sourceId = "C112", detail = granted.instanceId + ":" + granted.definitionId });
+                    // v1.1.6 (DIAMOND_PARAMS C112): up to cardsPerStage cards for a diamond source (one for a one-star
+                    // source), given one by one: each needs, at its own turn, a common card that is not held (the ones
+                    // just given included), a free slot and room below the card total, and draws its own ticket.
+                    for (int i = 0; i < ControllerRules.SessionAmount(cfg, source); i++)
+                    {
+                        var candidates = cfg.controllers.Where(c => c.rarity == p.rarity && !Has(s, c.id)).OrderBy(c => c.id, StringComparer.Ordinal).ToArray();
+                        if (candidates.Length == 0 || ControllerRules.OrdinaryUsed(s.controllers, cfg) >= s.controllerSlots || s.controllers.Count >= cfg.maxControllerInstances) break;
+                        var trace = DrawRaw(s, rng, "effect", "C112Controller", source.emitterId, candidates.Length); var picked = candidates[trace.rawTicket]; trace.rawValue = trace.appliedValue = picked.id;
+                        int serial = s.nextItemSerial++;
+                        var granted = new ControllerInstance { instanceId = "ITEM_" + serial.ToString("D5"), acquiredSerial = serial, definitionId = picked.id, enchantmentId = "none" };
+                        if (granted.definitionId == "C45") { var color = DrawRaw(s, rng, "effect", "C45Acquire", granted.instanceId, 2); granted.state.activeColor = color.rawValue = color.appliedValue = color.rawTicket == 0 ? "red" : "blue"; }
+                        // v1.1.6 (RULES_DELTA 3-b): through the one entry that gives a card; C112 never gives a card that is
+                        // held, so it cannot complete a merge.
+                        GrantController(s, granted);
+                        s.lastEffects.Add(new EffectRecord { kind = "ControllerGranted", sourceId = "C112", detail = granted.instanceId + ":" + granted.definitionId });
+                    }
                 }
                 else if (source.abilityId == "C114" && bossStage && !lastStage)
                 {
-                    for (int i = 0; i < p.enchantsPerBoss; i++) if (!EnchantRandomController(s, rng, "C114", source.emitterId)) break;
+                    // v1.1.6 (DIAMOND_PARAMS C114): enchantsPerBoss of the star the source reads (1, diamond 4), one after the
+                    // other; each draws its card among the cards that can be enchanted at that moment, never the source itself.
+                    for (int i = 0; i < ControllerRules.SessionAmount(cfg, source); i++) if (!EnchantRandomController(s, rng, "C114", source.emitterId)) break;
                 }
                 else if (source.abilityId == "C116" && bossStage && !lastStage)
                 {
-                    for (int i = 0; i < p.dicePerBoss; i++)
+                    // v1.1.6 (DIAMOND_PARAMS C116): dicePerBoss of the star the source reads (1, diamond 4), while the permanent dice have room.
+                    for (int i = 0; i < ControllerRules.SessionAmount(cfg, source); i++)
                     {
                         if (PermanentCount(s) >= cfg.maxPermanentDice || s.dice.Count(d => d.lifetime == "permanent") >= cfg.maxActiveDice) break;
                         var die = GenerateDie(s, rng, "effect"); die.createdSerial = s.nextDieSerial++; die.dieId = "D" + die.createdSerial.ToString("D3"); die.lifetime = "permanent"; die.createdStageId = "";
@@ -569,9 +591,10 @@ namespace DiceCraft.Core
             // v1.0: O10 raises the cap; C133 pays a bounty on boss and pressure stages.
             long principalCap = InterestPrincipalCap(s);
             // v1.1.2: NoReward (B04) was retired, so no reward is voided any more; the receipt field stays false.
-            var hunter = cfg.Controller("C133").parameters; bool boss = StageKind(s) == "boss", voided = false;
-            long bounty = checked((long)sources.Count(x => x.abilityId == "C133") * ((boss ? hunter.goldPerBoss : 0) + (s.stage.risk ? hunter.goldPerPressure : 0)));
-            long controllerIncome = checked((long)sources.Count(x => x.abilityId == "C95") * cfg.Controller("C95").parameters.goldPerStage + bounty);
+            // v1.1.6 (RULES_DELTA 2.2-a): each C133 and C95 source pays the gold of the star it reads.
+            bool boss = StageKind(s) == "boss", voided = false;
+            long bounty = checked(sources.Where(x => x.abilityId == "C133").Sum(x => (long)ControllerRules.BountyGold(cfg, x, boss, s.stage.risk)));
+            long controllerIncome = checked(ControllerRules.SessionSum(cfg, sources, "C95") + bounty);
             long principal = Math.Min(s.gold, principalCap);
             int pigs = Sources(s).Count(x => x.abilityId == "C01");
             long interest = InterestOnPrincipal(principal, pigs);
@@ -648,7 +671,8 @@ namespace DiceCraft.Core
                     break;
                 case "I02":
                     Check(s.phase == "HandReady", "临时骰子在本手第一次掷骰前才能用。");
-                    Check(s.dice.Count < (s.isDebug ? cfg.debug.maxDice : cfg.maxActiveDice) && (s.isDebug || s.dice.Count(x => x.lifetime == "stage_temporary") < cfg.maxTemporaryDice), s.isDebug?$"骰子已到上限（总数最多 {cfg.debug.maxDice} 颗）。":$"骰子已到上限（临时骰最多 {cfg.maxTemporaryDice} 颗，总数最多 {cfg.maxActiveDice} 颗）。");
+                    // v1.1.6 (DIAMOND_PARAMS C136): while a diamond C136 is held the temporary cap is its temporaryDiceCap (4).
+                    Check(s.dice.Count < (s.isDebug ? cfg.debug.maxDice : cfg.maxActiveDice) && (s.isDebug || s.dice.Count(x => x.lifetime == "stage_temporary") < TemporaryDiceCap(s)), s.isDebug?$"骰子已到上限（总数最多 {cfg.debug.maxDice} 颗）。":$"骰子已到上限（临时骰最多 {TemporaryDiceCap(s)} 颗，总数最多 {cfg.maxActiveDice} 颗）。");
                     var d = DiceFactory.CreateStandard(cfg, s.nextDieSerial++, "stage_temporary", s.stage.stageId);
                     s.dice.Add(d); s.hand.currentResults.Add(new DieHandState { dieId = d.dieId });
                     s.lastEffects.Add(new EffectRecord { kind = "DieAdded", sourceId = "I02", dieId = d.dieId });

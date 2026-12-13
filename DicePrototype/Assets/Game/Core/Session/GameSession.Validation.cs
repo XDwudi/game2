@@ -34,7 +34,8 @@ namespace DiceCraft.Core
             Check(s.dice != null && s.controllers != null && s.inventory != null && s.handLevels != null && s.colorLevels != null && s.processedReceipts != null
                 && s.lastEffects != null && s.lastRandomResults != null && s.randomOverrides != null && s.consumedItemIds != null, "存档缺少集合。");
             Check(s.dice.All(x => x != null) && s.dice.Count <= (s.isDebug ? cfg.debug.maxDice : cfg.maxActiveDice), "骰子数量无效。");
-            Check(s.isDebug || (PermanentCount(s) <= cfg.maxPermanentDice && s.dice.Count(x => x.lifetime == "stage_temporary") <= cfg.maxTemporaryDice), "普通骰池数量超限。");
+            // v1.1.6 (DIAMOND_PARAMS C136): the temporary dice go up to the diamond's cap (4) only while a diamond C136 is held.
+            Check(s.isDebug || (PermanentCount(s) <= cfg.maxPermanentDice && s.dice.Count(x => x.lifetime == "stage_temporary") <= TemporaryDiceCap(s)), "普通骰池数量超限。");
             Check(s.dice.Select(x => x.dieId).Distinct(StringComparer.Ordinal).Count() == s.dice.Count && s.dice.Select(x => x.createdSerial).Distinct().Count() == s.dice.Count, "骰子身份重复。");
             foreach (var d in s.dice)
             {

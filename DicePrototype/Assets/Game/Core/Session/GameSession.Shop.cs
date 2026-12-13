@@ -101,8 +101,9 @@ namespace DiceCraft.Core
         /// <summary>v1.1.1 section 9.2: a self-selected die upgrade costs max(1, base + premium + C98 sources); O02 does not apply.</summary>
         private int CustomUpgradePrice(RunState s, string upgradeId) => Math.Max(1, checked(cfg.Upgrade(upgradeId).buyPrice + cfg.shop.selfDieUpgradePremium + BargainDelta(s)));
 
-        /// <summary>v0.9 C98: a negative price change on controllers and die upgrades, per source.</summary>
-        private int BargainDelta(RunState s) => checked(Sources(s).Count(x => x.abilityId == "C98") * cfg.Controller("C98").parameters.priceDelta);
+        /// <summary>v0.9 C98: a negative price change on controllers and die upgrades, per source.
+        /// v1.1.6 (RULES_DELTA 2.2-a): each source at the star it reads (one star -1, diamond -4); the price floor of 1 stays.</summary>
+        private int BargainDelta(RunState s) => checked((int)ControllerRules.SessionSum(cfg, Sources(s), "C98"));
         private int Discount(RunState s, int price) { return Math.Max(cfg.minDiscountedItemPrice, price - s.itemDiscount); }
 
         /// <summary>

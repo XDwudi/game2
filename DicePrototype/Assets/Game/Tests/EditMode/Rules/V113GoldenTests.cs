@@ -163,10 +163,12 @@ namespace DiceCraft.Core.Tests
         public static readonly string[] FunctionKinds = { "windowCandidates", "handDisableCandidates", "stageScoreAfter", "rollToll",
             "handCapacity", "handUpgradeLegal", "altarGrowth", "specialDiePipRanks", "requiredStraightLength", // v1.1.5: + requiredStraightLength (RULES_DELTA 3.1)
             "sellPrice", "biasShift", // v1.1.6: the list and resale price of a card (RULES_DELTA 2.6) and the probability points of C34 / C35 (W4 reading G-16)
-            "mergeResult" }; // v1.1.6 M1B-1: the automatic merge of three copies (RULES_DELTA 3-c to 3-e)
+            "mergeResult", // v1.1.6 M1B-1: the automatic merge of three copies (RULES_DELTA 3-c to 3-e)
+            "freeUnlocksPerHand", "grantCount", "mercenaryDice", "giftOffer" }; // v1.1.6 M1B-2: the session-side diamond cards (RULES_DELTA 7-d, DIAMOND_PARAMS)
         /// <summary>v1.1.6: the function kinds of the p1.1.6 file that belong to later work packages and are not compared
-        /// here yet (docs/specs/v116/M1A_NOTES.md, M1B_NOTES.md): the session side of the diamond cards (M1B-2), endless (M3).</summary>
-        public static readonly string[] DeferredFunctionKinds = { "endlessTargets", "freeUnlocksPerHand", "grantCount", "mercenaryDice", "giftOffer" };
+        /// here yet (docs/specs/v116/M1A_NOTES.md, M1B_NOTES.md): endless (M3). The session side of the diamond cards joined
+        /// the compared kinds with M1B-2.</summary>
+        public static readonly string[] DeferredFunctionKinds = { "endlessTargets" };
         private static V113GoldenCase[] cached, fresh116, everything; private static Dictionary<string, object> header; private static Dictionary<string, V113GoldenCase> byId;
         private static Dictionary<string, V113GoldenVector[]> functions; private static List<object> unlock, shelf;
 
@@ -563,11 +565,17 @@ namespace DiceCraft.Core.Tests
             ["specialDiePipRanks"] = new[] { "ranks" },
             // p1.1.6 (RULES_DELTA v116 2.6; DIAMOND_PARAMS C34 / C35)
             // M1B-1 adds mergedPartPrices: what each part of a merge of this shop resold for (RULES_DELTA 2.6-d).
-            ["sellPrice"] = new[] { "listPrice", "recyclePrice", "salePrice", "mergedPartPrices" },
+            // M1B-2 adds extraGold: the gold a diamond C140 pays on top of a sale (RULES_DELTA 2.6-e).
+            ["sellPrice"] = new[] { "listPrice", "recyclePrice", "salePrice", "mergedPartPrices", "extraGold" },
             ["biasShift"] = new[] { "netPoints", "shiftPoints" },
             // p1.1.6 M1B-1 (RULES_DELTA v116 3-c, 3-d, 3-e): every field of the merge outcome.
             ["mergeResult"] = new[] { "keptInstanceId", "removedInstanceIds", "star", "growth", "growthFrom", "growthCatchup", "growthCatchupFrom", "enchantmentIds", "cashOut", "cashOutGold",
                 "saleBonus", "fund", "cultivationFacesChanged", "activeColor", "starPip", "otherStateFrom", "readings" },
+            // p1.1.6 M1B-2 (RULES_DELTA v116 2.2, 7-d; DIAMOND_PARAMS): the session-side cards.
+            ["freeUnlocksPerHand"] = new[] { "freeUnlocks", "sourceIds" },
+            ["grantCount"] = new[] { "perSource", "asked", "granted" },
+            ["mercenaryDice"] = new[] { "temporaryDiceCap", "asked", "granted" },
+            ["giftOffer"] = new[] { "choices", "picks" },
         };
         /// <summary>Fields the reference adds for explanation and the game has no counterpart for: how far the window
         /// test was widened (relaxDistance) and whether it fell back to every unused regular modifier (allRemaining).
@@ -584,11 +592,15 @@ namespace DiceCraft.Core.Tests
             ["altarGrowth"] = Array.Empty<string>(),
             // How often each ranked pip occurs: the reference's explanation of the ranking; the game keeps only the order.
             ["specialDiePipRanks"] = new[] { "counts" },
-            // p1.1.6: the gold a diamond C140 pays on top of a sale is a session rule of M1B-2 (RULES_DELTA 2.6-e); the
-            // list, recycle and sale price and (since M1B-1) the prices of the parts of a merge are compared.
-            ["sellPrice"] = new[] { "extraGold" },
+            // p1.1.6: every field of sellPrice is compared since M1B-2 (the gold a diamond C140 pays on top of a sale,
+            // RULES_DELTA 2.6-e, was the last one left out).
+            ["sellPrice"] = Array.Empty<string>(),
             ["biasShift"] = Array.Empty<string>(),
             ["mergeResult"] = Array.Empty<string>(),
+            ["freeUnlocksPerHand"] = Array.Empty<string>(),
+            ["grantCount"] = Array.Empty<string>(),
+            ["mercenaryDice"] = Array.Empty<string>(),
+            ["giftOffer"] = Array.Empty<string>(),
         };
         public static readonly Dictionary<string, string[]> FunctionInputs = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
@@ -604,7 +616,14 @@ namespace DiceCraft.Core.Tests
             ["sellPrice"] = new[] { "definitionId", "star", "enchantmentIds", "saleBonus", "fund", "cultivationFacesChanged", "acquiredThisShop", "paidPrice", "otherRecycleKingStars", "mergedThisShopFrom" },
             ["biasShift"] = new[] { "c34Stars", "c35Stars", "lowFacePoints", "highFacePoints" },
             ["mergeResult"] = new[] { "cards" },
+            ["freeUnlocksPerHand"] = new[] { "controllers", "bindings", "disabledIds" },
+            ["grantCount"] = new[] { "cardId", "stars", "room" },
+            ["mercenaryDice"] = new[] { "stars", "temporaryDice", "activeDice" },
+            ["giftOffer"] = new[] { "cardId", "stars", "room" },
         };
+        /// <summary>v1.1.6 M1B-2: the sources a vector names by star only: one real card of `cardId` per star, in row order.</summary>
+        private static ControllerInstance[] StarRow(string cardId, object stars)
+            => List(stars).Select((star, n) => new ControllerInstance { instanceId = "ctl_" + (n + 1).ToString("D2"), definitionId = cardId, star = checked((int)(long)star), acquiredSerial = n + 1 }).ToArray();
         /// <summary>v1.1.6 M1B-1: canonical text of a value that holds objects (a list of cash-outs, the readings of a merge):
         /// an object as {key=value,...} in key order, a list as [..], anything else as <see cref="S"/>.</summary>
         public static string Deep(object value)
@@ -736,6 +755,58 @@ namespace DiceCraft.Core.Tests
                         got["mergedPartPrices"] = Seq(prices.Select(p => (object)p)); cap = prices.Sum();
                     }
                     got["salePrice"] = S(ControllerRules.ShopSalePrice(card, cfg, kings || card.definitionId == "C140", fresh, i["paidPrice"] == null ? -1 : Num(i, "paidPrice"), cap));
+                    // M1B-2 (RULES_DELTA 2.6-e; GameSession.Sell): on top of the price, every C140 source other than the sold
+                    // card pays the goldPerSale of the star it reads (only a diamond has it) unless the card was acquired in
+                    // the open shop. A diamond merged there keeps the record of the kept card (3-k), which the vector gives
+                    // as acquiredThisShop.
+                    got["extraGold"] = S(ControllerRules.RecycleBonus(cfg, ControllerRules.ResolveSources(StarRow("C140", i["otherRecycleKingStars"])), fresh));
+                    break;
+                }
+                case "freeUnlocksPerHand":
+                {
+                    // RULES_DELTA 7-d; GameSession.QuoteUnlock: the allowance of a hand is the largest one among the effective
+                    // C154 sources (a mimic reads the star of 2.5, a card disabled for the hand has no ability).
+                    var controllers = List(i["controllers"]).Select(Obj).Select((c, n) => new ControllerInstance { instanceId = Str(c, "instanceId"), definitionId = Str(c, "definitionId"), alive = Flag(c, "alive"), star = Int(c, "star"), acquiredSerial = n + 1 }).ToArray();
+                    var bindings = Obj(i["bindings"]).Select(b => new MimicBinding { sourceInstanceId = b.Key, targetInstanceId = (string)b.Value }).ToArray();
+                    var sources = ControllerRules.ResolveSources(controllers, bindings.Length == 0 ? null : bindings, Strings(i["disabledIds"]));
+                    got["freeUnlocks"] = S((long)ControllerRules.FreeUnlocksPerHand(cfg, sources));
+                    got["sourceIds"] = Seq(sources.Where(x => x.abilityId == "C154").Select(x => x.emitterId));
+                    break;
+                }
+                case "grantCount":
+                {
+                    // RULES_DELTA 2.2-a, 7-d; DIAMOND_PARAMS: every source gives the amount of the star it reads
+                    // (ControllerRules.SessionAmount, the one function the session reads these cards through) and the
+                    // sources add up. `room` is what the session's own limit leaves (free item slots for C110, permanent
+                    // dice below the cap for C116, cards that can be enchanted for C114, the price above 1 for C98).
+                    var sources = ControllerRules.ResolveSources(StarRow(Str(i, "cardId"), i["stars"]));
+                    var each = sources.Select(x => (long)ControllerRules.SessionAmount(cfg, x)).ToArray(); long asked = ControllerRules.SessionSum(cfg, sources, Str(i, "cardId"));
+                    got["perSource"] = Seq(each.Select(n => (object)n)); got["asked"] = S(asked);
+                    got["granted"] = S(ControllerRules.GrantedWithin(asked, i["room"] == null ? -1 : Num(i, "room")));
+                    break;
+                }
+                case "mercenaryDice":
+                {
+                    // DIAMOND_PARAMS C136; GameSession.ApplyStageStartControllers: the sources act left to right, each adding
+                    // its dice while the temporary cap (3, or 4 while a diamond C136 is held) and the 10 dice in all have room.
+                    var row = StarRow("C136", i["stars"]); var sources = ControllerRules.ResolveSources(row);
+                    int cap = ControllerRules.TemporaryDiceCap(cfg, row), temporary = Int(i, "temporaryDice"), active = Int(i, "activeDice"); long granted = 0;
+                    foreach (var source in sources)
+                    {
+                        long now = ControllerRules.GrantedWithin(ControllerRules.SessionAmount(cfg, source), ControllerRules.MercenaryRoom(cfg, temporary, active, cap));
+                        granted += now; temporary += (int)now; active += (int)now;
+                    }
+                    got["temporaryDiceCap"] = S((long)cap); got["asked"] = S(ControllerRules.SessionSum(cfg, sources, "C136")); got["granted"] = S(granted);
+                    break;
+                }
+                case "giftOffer":
+                {
+                    // DIAMOND_PARAMS C111 / C113, RULES_DELTA 7-d; GameSession.GenerateShop: the candidates are the largest
+                    // giftChoices among the sources, the picks their giftPicks together and never more than the candidates.
+                    // `room` is the free item slots: a gift item needs one when it is claimed (ValidatePurchase), so no
+                    // more than that many can be taken.
+                    ControllerRules.GiftOffer(cfg, ControllerRules.ResolveSources(StarRow(Str(i, "cardId"), i["stars"])), Str(i, "cardId"), out int choices, out int picks);
+                    got["choices"] = S((long)choices); got["picks"] = S(i["room"] == null ? picks : ControllerRules.GrantedWithin(picks, Num(i, "room")));
                     break;
                 }
                 case "mergeResult":
@@ -1172,11 +1243,13 @@ namespace DiceCraft.Core.Tests
         {
             var prefixes = new Dictionary<string, string> { ["windowCandidates"] = "WC-", ["handDisableCandidates"] = "HD-", ["stageScoreAfter"] = "SS-", ["rollToll"] = "RT-",
                 ["handCapacity"] = "HC-", ["handUpgradeLegal"] = "HU-", ["altarGrowth"] = "AG-", ["specialDiePipRanks"] = "PR-", ["requiredStraightLength"] = "SL-",
-                ["sellPrice"] = "SP-", ["biasShift"] = "BS-", ["mergeResult"] = "MG-" };
+                ["sellPrice"] = "SP-", ["biasShift"] = "BS-", ["mergeResult"] = "MG-",
+                ["freeUnlocksPerHand"] = "FU-", ["grantCount"] = "GC-", ["mercenaryDice"] = "MD-", ["giftOffer"] = "GO-" }; // M1B-2
             // p1.1.6: the new kinds as delivered (21, 9 and 12 vectors); the older floors stay (the file has more of each).
             var floors = new Dictionary<string, int> { ["windowCandidates"] = 20, ["handDisableCandidates"] = 9, ["stageScoreAfter"] = 20, ["rollToll"] = 12,
                 ["handCapacity"] = 38, ["handUpgradeLegal"] = 46, ["altarGrowth"] = 17, ["specialDiePipRanks"] = 8, ["requiredStraightLength"] = 6,
-                ["sellPrice"] = 21, ["biasShift"] = 9, ["mergeResult"] = 12 };
+                ["sellPrice"] = 21, ["biasShift"] = 9, ["mergeResult"] = 12,
+                ["freeUnlocksPerHand"] = 7, ["grantCount"] = 45, ["mercenaryDice"] = 6, ["giftOffer"] = 7 }; // M1B-2: as delivered
             foreach (string kind in V113Golden.FunctionKinds)
             {
                 var vectors = V113Golden.Functions[kind];

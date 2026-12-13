@@ -292,6 +292,80 @@ namespace DiceCraft.Core
             return mergedCap >= 0 ? Math.Min(price, mergedCap) : price;
         }
 
+        // ---- v1.1.6 (RULES_DELTA 2.2, 2.3-e, 2.6-e, 7-d; DIAMOND_PARAMS): the cards whose effect happens in the session ----
+        /// <summary>
+        /// What one source of a session-side card gives, at the star it reads (2.2-a): C05 rolls, C52 fund per cleared
+        /// stage, C95 gold per stage, C96 interest principal, C97 gold per trigger, C98 price change, C99 sale bonus per
+        /// stage, C110 items per stage, C112 cards per stage, C114 enchantments per boss, C115 / C120 / C121 passes, C116
+        /// dice per boss, C131 uses, C133 gold for a boss stage (its pressure part: <see cref="BountyGold"/>), C136 dice
+        /// per stage. Sources of one card add up (7-d: a diamond and a one-star copy are two sources, each with its own).
+        /// The four counts only a diamond has a parameter for (cards, passes, uses) are 1 for a one-star source, as its
+        /// card text says.
+        /// </summary>
+        public static int SessionAmount(GameConfig cfg, AbilitySource source)
+        {
+            var p = Parameters(cfg, source);
+            switch (source.abilityId)
+            {
+                case "C05": return p.rollGrant;
+                case "C52": return p.sellPriceAddPerSuccessfulStageFinalize;
+                case "C95": return p.goldPerStage;
+                case "C96": return p.interestPrincipalAdd;
+                case "C97": return p.goldPerTrigger;
+                case "C98": return p.priceDelta;
+                case "C99": return p.saleBonusPerStage;
+                case "C110": return p.itemsPerStage;
+                case "C112": return Math.Max(1, p.cardsPerStage);
+                case "C114": return p.enchantsPerBoss;
+                case "C115": case "C120": case "C121": return Math.Max(1, p.passes);
+                case "C116": return p.dicePerBoss;
+                case "C131": return ScapegoatUses(cfg, source.star);
+                case "C133": return BountyGold(cfg, source, true, false);
+                case "C136": return p.dicePerStage;
+                default: throw new ArgumentException("Not a session-side card: " + source.abilityId);
+            }
+        }
+        /// <summary>The sum of <see cref="SessionAmount"/> over the effective sources of one card.</summary>
+        public static long SessionSum(GameConfig cfg, IEnumerable<AbilitySource> sources, string abilityId)
+            => checked(sources.Where(s => s.abilityId == abilityId).Sum(s => (long)SessionAmount(cfg, s)));
+        /// <summary>C133: the gold one source pays at the settlement of a boss stage and of a completed pressure challenge.</summary>
+        public static int BountyGold(GameConfig cfg, AbilitySource source, bool bossStage, bool pressure)
+        {
+            var p = Parameters(cfg, source); return checked((bossStage ? p.goldPerBoss : 0) + (pressure ? p.goldPerPressure : 0));
+        }
+        /// <summary>C131 (DIAMOND_PARAMS): how many boss modifiers a scapegoat of this star lifts before it destroys itself
+        /// (one star 1, diamond `uses`). Only the real, leftmost card acts, so this goes by the card's own star.</summary>
+        public static int ScapegoatUses(GameConfig cfg, int star) => Math.Max(1, cfg.Controller("C131").ParametersFor(star).uses);
+        /// <summary>How much of what was asked for fits: at most `room` of a positive amount, at most `room` below zero of a
+        /// negative one (C98 never takes a price below 1); a negative room means no limit.</summary>
+        public static long GrantedWithin(long asked, long room) => room < 0 ? asked : asked >= 0 ? Math.Min(asked, room) : Math.Max(asked, -room);
+        /// <summary>C154 (7-d): the free unlocks of a hand are the largest allowance among the effective sources (one star
+        /// 1, diamond 2); several sources never add up. 0 without a source.</summary>
+        public static int FreeUnlocksPerHand(GameConfig cfg, IEnumerable<AbilitySource> sources)
+            => sources.Where(s => s.abilityId == "C154").Select(s => Parameters(cfg, s).freeUnlocksPerHand).DefaultIfEmpty(0).Max();
+        /// <summary>C136 (DIAMOND_PARAMS): the most temporary dice a normal run holds: maxTemporaryDice, or the diamond's
+        /// temporaryDiceCap while a live diamond C136 is held. It goes by the card held, not by its source, so a diamond
+        /// disabled for one hand does not make the dice it brought illegal.</summary>
+        public static int TemporaryDiceCap(GameConfig cfg, IEnumerable<ControllerInstance> instances)
+            => instances.Where(c => c != null && c.alive && c.definitionId == "C136" && c.star == 2).Select(c => cfg.Controller("C136").ParametersFor(2).temporaryDiceCap).Concat(new[] { cfg.maxTemporaryDice }).Max();
+        /// <summary>C136 in a normal run: how many more temporary dice fit under the temporary cap and the cap of all dice.</summary>
+        public static int MercenaryRoom(GameConfig cfg, int temporaryDice, int activeDice, int temporaryCap)
+            => Math.Max(0, Math.Min(temporaryCap - temporaryDice, cfg.maxActiveDice - activeDice));
+        /// <summary>C111 / C113 (DIAMOND_PARAMS, 7-d): the gift group of a shop: as many candidates as the largest
+        /// giftChoices among the sources, and as many of them may be taken as the sources' giftPicks together, never more
+        /// than the candidates.</summary>
+        public static void GiftOffer(GameConfig cfg, IEnumerable<AbilitySource> sources, string abilityId, out int choices, out int picks)
+        {
+            var own = sources.Where(s => s.abilityId == abilityId).ToArray();
+            choices = own.Select(s => Parameters(cfg, s).giftChoices).DefaultIfEmpty(0).Max();
+            picks = Math.Min(choices, checked(own.Sum(s => Parameters(cfg, s).giftPicks)));
+        }
+        /// <summary>C140 (RULES_DELTA 2.6-e): the gold paid on top of a card sale, apart from the price: goldPerSale of
+        /// every C140 source other than the sold card itself (only a diamond has it), and nothing for a card acquired in
+        /// the shop that is open.</summary>
+        public static long RecycleBonus(GameConfig cfg, IEnumerable<AbilitySource> otherRecycleKings, bool acquiredThisShop)
+            => acquiredThisShop ? 0 : checked(otherRecycleKings.Where(s => s.abilityId == "C140").Sum(s => (long)Parameters(cfg, s).goldPerSale));
+
         // ---- v1.1.6 (RULES_DELTA 3): the automatic merge of three same-name one-star cards ----
         /// <summary>3-a: the live one-star copies of a card in card-row order; none for a unique card, which never merges (5-c).</summary>
         public static ControllerInstance[] MergeCopies(IEnumerable<ControllerInstance> row, string definitionId, GameConfig cfg)

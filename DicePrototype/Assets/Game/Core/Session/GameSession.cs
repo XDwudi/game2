@@ -230,7 +230,8 @@ namespace DiceCraft.Core
 
         // ---- v1.0 quotes for the interface: it asks for these numbers instead of re-deriving a rule ----
         /// <summary>The interest principal cap: base + C96 sources + the O10 purchases of this run.</summary>
-        private long InterestPrincipalCap(RunState s) => checked(cfg.maxInterestPrincipal + (long)Sources(s).Count(x => x.abilityId == "C96") * cfg.Controller("C96").parameters.interestPrincipalAdd + (long)cfg.interestPrincipalStep * s.interestCapPurchases);
+        /// v1.1.6 (RULES_DELTA 2.2-a): each C96 source adds the principal of the star it reads.
+        private long InterestPrincipalCap(RunState s) => checked(cfg.maxInterestPrincipal + ControllerRules.SessionSum(cfg, Sources(s), "C96") + (long)cfg.interestPrincipalStep * s.interestCapPurchases);
         /// <summary>v1.1.1 section 7.3: the chance that a glass die breaks after a valid submission it was part of. Rolling
         /// and staying in the pool never break it. No card changes the chance any more (C145 was removed).</summary>
         private int GlassBreakPercent(RunState s) => cfg.glassBreakPercent;
@@ -452,16 +453,22 @@ namespace DiceCraft.Core
                 }
                 else if (source.abilityId == "C136")
                 {
-                    for (int i = 0; i < cfg.Controller("C136").parameters.dicePerStage; i++)
+                    // v1.1.6 (DIAMOND_PARAMS C136): the dice of the star the source reads (1, diamond 4), one by one while
+                    // there is room: at most 10 dice in all and, in a normal run, the temporary cap (3, or 4 while a
+                    // diamond C136 is held). A debug workspace keeps its own limit of all dice only.
+                    int asked = ControllerRules.SessionAmount(cfg, source);
+                    int room = s.isDebug ? Math.Max(0, cfg.debug.maxDice - s.dice.Count) : ControllerRules.MercenaryRoom(cfg, s.dice.Count(x => x.lifetime == "stage_temporary"), s.dice.Count, TemporaryDiceCap(s));
+                    for (int i = 0; i < ControllerRules.GrantedWithin(asked, room); i++)
                     {
-                        if (s.dice.Count >= (s.isDebug ? cfg.debug.maxDice : cfg.maxActiveDice) || (!s.isDebug && s.dice.Count(x => x.lifetime == "stage_temporary") >= cfg.maxTemporaryDice)) break;
                         var die = DiceFactory.CreateStandard(cfg, s.nextDieSerial++, "stage_temporary", s.stage.stageId); s.dice.Add(die);
                         s.lastEffects.Add(new EffectRecord { kind = "DieAdded", sourceId = "C136", dieId = die.dieId, detail = source.emitterId });
                     }
                 }
                 else if (source.abilityId == "C110")
                 {
-                    for (int i = 0; i < cfg.Controller("C110").parameters.itemsPerStage; i++)
+                    // v1.1.6 (DIAMOND_PARAMS C110): the items of the star the source reads (1, diamond 4), each with its own
+                    // ticket, while the inventory has room.
+                    for (int i = 0; i < ControllerRules.SessionAmount(cfg, source); i++)
                     {
                         if (s.inventory.Count >= s.consumableSlots) break;
                         var ids = cfg.consumables.Select(c => c.id).OrderBy(x => x, StringComparer.Ordinal).ToArray();
@@ -479,6 +486,9 @@ namespace DiceCraft.Core
         /// list and the hand's DisableRandomPerHand draw left out), the modifier, plus the I12 uses of this stage, at
         /// most the maximum. A debug scene with a fixed capacity keeps it.
         /// </summary>
+        /// <summary>v1.1.6 (DIAMOND_PARAMS C136): the temporary dice a normal run may hold now (3, or 4 while a diamond C136 is held).</summary>
+        private int TemporaryDiceCap(RunState s) => ControllerRules.TemporaryDiceCap(cfg, s.controllers);
+
         private int HandCapacity(RunState s)
         {
             if (s.isDebug && s.debugCapacityOverride > 0) return s.stage.capacity;
@@ -667,9 +677,12 @@ namespace DiceCraft.Core
                 if (remainingUnlocked >= p.minUnlocked && remainingUnlocked <= p.maxUnlocked)
                     foreach (var source in eligible)
                     {
-                        s.hand.rollsRemaining = checked(s.hand.rollsRemaining + p.rollGrant);
+                        // v1.1.6 (DIAMOND_PARAMS C05, RULES_DELTA 2.2-c): the rolls of the star the source reads (3, diamond
+                        // 12); every source still acts once per hand.
+                        int grant = ControllerRules.SessionAmount(cfg, source);
+                        s.hand.rollsRemaining = checked(s.hand.rollsRemaining + grant);
                         s.hand.c05UsedEmitterIds.Add(source.emitterId);
-                        s.lastEffects.Add(new EffectRecord { kind = "ExtraRolls", sourceId = "C05", detail = source.emitterId, newValue = p.rollGrant });
+                        s.lastEffects.Add(new EffectRecord { kind = "ExtraRolls", sourceId = "C05", detail = source.emitterId, newValue = grant });
                     }
             }
             s.phase = "Selecting";
