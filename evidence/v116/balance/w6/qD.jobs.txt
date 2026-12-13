@@ -1,0 +1,5 @@
+# W6 round 1: ramp from stage 7 (D1 x1.8, D2 x2.2, D3 x2.8, D4 x2.8, D5 x4.0 at stage 24), simulator with the C34/C35 fix
+r1_D3|binC|run --first 5000 --seeds 300 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r1.json
+r1_D4|binC|run --first 5000 --seeds 300 --threads 12 --difficulty D4 --config artifacts\cache\v116\w6\v116_r1.json
+r1_D1|binC|run --first 5000 --seeds 300 --threads 12 --difficulty D1 --config artifacts\cache\v116\w6\v116_r1.json
+r1_D5|binC|run --first 5000 --seeds 300 --threads 12 --difficulty D5 --config artifacts\cache\v116\w6\v116_r1.json
