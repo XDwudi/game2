@@ -1,6 +1,6 @@
 # V1.1.6 W4 独立参考实现：歧义与读法
 
-交接包：[briefs/W4_GOLDEN.md](briefs/W4_GOLDEN.md)。规则依据：[RULES_DELTA.md](RULES_DELTA.md)（§13.1 的 A1–A25 照办）、[DIAMOND_PARAMS.md](DIAMOND_PARAMS.md)。下表是写参考实现时遇到、规则细则没有逐字写到的点。“读法”是 W4 采用的做法，**全部待协调者裁定**；裁定改了就改 `tools/v116_golden.py` 并重新 `write`。
+交接包：[briefs/W4_GOLDEN.md](briefs/W4_GOLDEN.md)。规则依据：[RULES_DELTA.md](RULES_DELTA.md)（§13.1 的 A1–A25 照办）、[DIAMOND_PARAMS.md](DIAMOND_PARAMS.md)。下表是写参考实现时遇到、规则细则没有逐字写到的点。“读法”是 W4 采用的做法。**协调者裁定（2026-12-13）：G-01–G-20 全部采纳**；其中 G-05、G-10、G-13 涉及规则，已写进规则细则正文（7-d、2.6-e），登记为规则细则 §13.1 的 A26。
 
 规格里的“例”：规则细则 2.3-b、2.3-d、6.1-b、10.2-e、3-e 与配置卡面文字（回旋镖 20 次约 ×9.6，留白空 2 格 ×2.25、空 4 格约 ×5.06）全部能按正文算出所写的数，**没有发现算不对的例**。R10：按规格算，没有一张卡的钻石低于三张一星。
 

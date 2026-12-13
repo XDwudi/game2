@@ -18,6 +18,8 @@
 
 `tools/v116_golden.py` 是独立参考实现，它的作者没有读过 C#。你**不要读它的源码**；只把 `DicePrototype/Assets/Game/Data/GoldenScoresV116.json`（样例）与 `evidence/v116/rules/golden-provenance.json`、`docs/specs/v116/W4_NOTES.md`、`W4_OPEN_READINGS.md` 当输入。C# 与样例不一致时：先查规则细则的文字；文字清楚而某一方算错，修错的一方（样例错了不要改样例文件，报告协调者）；文字有歧义，停下来把问题写进报告，不要挑一边迁就。
 
+样例文件的规模与新字段（来自 W4_NOTES 与 W4_OPEN_READINGS 的 G-03、G-06、G-14）：计分样例 3,175 份（V115 的 2,582 份原编号重算，其中 26 份因留白的新数值而变；新样例 D001–D593）、纯函数 17 类 415 条、货架 10 组。输入新增 `controllers[].star`、`controllers[].enchantmentIds`、`dice[].upFaceWeight`、`randomChoices[].position`；期望新增 `repeatedScores`、`repeatedScoresCounted`、`sourceStars`，改骰面计划新增 `pipDeltaByDie`、`copyFirstToIndices`、`dyeAllFacesRedIndices`。`GoldenScoresV116.json` 还没有 Unity 的 `.meta` 文件：照 `GoldenScoresV115.json.meta` 的格式补一个新 GUID 的 `.meta` 并提交，不要让编辑器自己生成后留在工作区里。
+
 ## 范围（可写路径）
 
 | 路径 | 做什么 |
