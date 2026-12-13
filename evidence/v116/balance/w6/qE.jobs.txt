@@ -1,0 +1,2 @@
+# W6 round 1, queue E (after queue C): D2 with the round-1 ramp (f 2.2)
+r1_D2|binC|run --first 5000 --seeds 300 --threads 12 --difficulty D2 --config artifacts\cache\v116\w6\v116_r1.json

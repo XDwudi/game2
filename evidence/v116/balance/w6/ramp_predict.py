@@ -7,11 +7,11 @@ def r2(x):
     q,r=divmod(n,10**k)
     if r*2>=10**k: q+=1
     return q*10**k
-def ramp(t,f,start=7):
+def ramp(t,f,start=8):
     out=list(t)
     for i in range(start,25): out[i-1]=r2(t[i-1]*f**((i-start+1)/(24-start+1)))
     return out
-base={'D1':'artifacts/cache/v116/w6/out/r0_D1.json','D3':'artifacts/cache/v116/w5a/out/run300_D3.json','D4':'artifacts/cache/v116/w6/out/r0_D4.json','D5':'artifacts/cache/v116/w6/out/r0_D5.json'}
+base={'D2':'artifacts/cache/v116/w6/out/r0_D2.json','D1':'artifacts/cache/v116/w6/out/r0_D1.json','D3':'artifacts/cache/v116/w5a/out/run300_D3.json','D4':'artifacts/cache/v116/w6/out/r0_D4.json','D5':'artifacts/cache/v116/w6/out/r0_D5.json'}
 tier=sys.argv[1]; fs=[float(x) for x in sys.argv[2].split(',')]
 for f in fs:
     t=ramp(cur[tier],f)
@@ -20,3 +20,4 @@ for f in fs:
     if len(sys.argv)>3: print(txt[:3000])
     m=re.findall(r'(?i)win[^\n]*',txt)
     print(tier,'f=%.2f'%f,'|',' | '.join(x.strip()[:110] for x in m[:3]))
+
