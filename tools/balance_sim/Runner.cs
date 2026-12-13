@@ -20,7 +20,21 @@ public sealed class CardSnap
 {
     public string instanceId, id, enchant, growthKind = "";
     public int position, star, cultivated; public long growth, catchup, value; public bool slotFree;
+    /// <summary>p1.1.6: 1 = a diamond card (star level 2; `star` above stays C137's pip); every enchantment of the card in
+    /// order (`enchant` stays the first one); `value` stays the one-star growth value (a diamond reads four times it, a
+    /// diamond growth multiplier 1 + 1.5 x its excess over 1).</summary>
+    public int diamond; public List<string> enchants = new List<string>();
 }
+/// <summary>p1.1.6: one automatic merge (the stage the shop followed, the card, the instance kept, by = "shelf" or "loot").</summary>
+public sealed class MergeLog { public int stage; public string id, instanceId, by; }
+/// <summary>p1.1.6: one decision on the loot "diamond upgrade" (L7): the cycle and stage of the boss, the card made a
+/// diamond or "GOLD", whether that card is on the unique list, how many cards were on offer, and their ids.</summary>
+public sealed class DiamondLootLog { public int cycle, stage, options; public string pick, instanceId; public bool unique; public List<string> offered = new List<string>(); }
+/// <summary>p1.1.6: a diamond card held at the end of the run and how it became one ("merge" or "upgrade").</summary>
+public sealed class DiamondCardLog { public string id, instanceId, origin; }
+/// <summary>p1.1.6 run --dump-states: one won run as it entered the last stage (the session's full RunState, without its
+/// command receipts and last effects).</summary>
+public sealed class StateDump { public uint seed; public string difficulty, configVersion, configSha256; public RunState state; }
 /// <summary>p1.1.1 BX-10: one controller of the first shelf of a shop, as the bot found it.</summary>
 public sealed class ShelfSnap { public string id, enchant; public long price; public bool affordable, unique; }
 /// <summary>p1.1.1 BX-14: one die upgrade transaction. via = shelf / self (self-selected) / free (gift or loot).</summary>
@@ -75,6 +89,8 @@ public sealed class StageLog
     public List<string> offered = new List<string>(), granted = new List<string>(), items = new List<string>();
     /// <summary>Accepted acquisitions with another copy held immediately before the purchase (after any sale).</summary>
     public List<string> duplicateBought = new List<string>(), duplicateLoot = new List<string>();
+    /// <summary>p1.1.6: cards merged into a diamond in the shop after this stage.</summary>
+    public List<string> merged = new List<string>();
     public string[] controllers = Array.Empty<string>();
     /// <summary>--lab, boss stages only: for every modifier that could have been drawn for this cycle, the share of this
     /// build's power it takes away (0..1) with the controllers as they stand, and - for the modifiers that disable the
@@ -111,6 +127,11 @@ public sealed class RunLog
     // ---- p1.1.5 ----
     /// <summary>The difficulty the run was started with (D1..D5), and the hand and colour levels above 0 at the end.</summary>
     public string difficulty; public Dictionary<string, int> finalLevels = new Dictionary<string, int>();
+    // ---- p1.1.6 (docs/specs/v116/RULES_DELTA.md 3, 4) ----
+    /// <summary>Automatic merges and diamond-upgrade decisions in order; the diamond cards held at the end with their origin;
+    /// the loot kinds of the run's eight cycles as planned at its start ("-" for the last cycle).</summary>
+    public List<MergeLog> merges = new List<MergeLog>(); public List<DiamondLootLog> diamondLoot = new List<DiamondLootLog>();
+    public List<DiamondCardLog> diamondsFinal = new List<DiamondCardLog>(); public List<string> lootPlan = new List<string>();
 }
 
 /// <summary>p1.1.2 W5b (UPDATE_PROPOSAL D6, v1.1.1 BALANCE_PLAN 8.2 method two): a strategy script for the bot. Core
@@ -211,6 +232,16 @@ public sealed class Runner
     public static string[] Grant = Array.Empty<string>();
     /// <summary>p1.1.5 --difficulty D1..D5: the difficulty every run is started with (NewRun's difficultyId).</summary>
     public static string Difficulty = GameConfig.DefaultDifficultyId;
+    /// <summary>p1.1.6 control switch (run --no-diamond-pick): the bot never takes a card of the diamond upgrade (it cashes the
+    /// loot out, as the simulator did before it knew the kind). With a configuration that never merges this gives runs
+    /// without any diamond (the one-star regression of W5A).</summary>
+    public static bool NoDiamondPick;
+    /// <summary>p1.1.6 run --dump-states: folder for the state of every won run as it entered the last stage (state_&lt;seed&gt;.json).</summary>
+    public static string DumpDir, DumpConfigSha;
+    RunState lastStageState;
+    /// <summary>How each diamond of this run came to be, by instance id.</summary>
+    readonly Dictionary<string, string> diamondOrigin = new Dictionary<string, string>(StringComparer.Ordinal);
+    public static readonly System.Text.Json.JsonSerializerOptions DumpJson = new System.Text.Json.JsonSerializerOptions { IncludeFields = true, WriteIndented = false, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     public Runner(GameConfig cfg, Params P, BotOptions opt) { this.cfg = cfg; this.P = P; this.opt = opt; if (opt.weak) { strong.depthMax = 1; strong.s0 = 8; } }
 
     CommandResult Send(CommandKind kind, Action<SessionCommand> configure)
@@ -231,6 +262,26 @@ public sealed class Runner
         }
         if (result.accepted && duplicate) (offer.groupId == "LOOT" ? cur.duplicateLoot : cur.duplicateBought).Add(offer.contentId);
         if (result.accepted && offer?.category == "controller" && string.IsNullOrEmpty(offer.groupId)) paidThisShop[offer.controller.instanceId] = paid;
+        if (result.accepted && result.receipt?.effects != null && before?.stage != null && offer != null)
+        {
+            // p1.1.6 (RULES_DELTA 3, 4): merges and diamond-upgrade decisions as the receipt states them (stage = the stage
+            // the shop follows). A merged card keeps the instance id of the leftmost copy.
+            int stageNo = before.stage.stageIndex + 1;
+            foreach (var e in result.receipt.effects.Where(e => e.kind == "ControllersMerged"))
+            {
+                string kept = (e.detail ?? "").Split(':')[0];
+                log.merges.Add(new MergeLog { stage = stageNo, id = e.sourceId, instanceId = kept, by = offer.groupId == "LOOT" ? "loot" : "shelf" }); diamondOrigin[kept] = "merge"; cur.merged.Add(e.sourceId);
+            }
+            var lootGroup = offer.groupId == "LOOT" ? before.shop.groups.FirstOrDefault(g => g.groupId == "LOOT") : null;
+            if (lootGroup != null && lootGroup.kind == GameConfig.DiamondLootKindId)
+            {
+                var offered = before.shop.offers.Where(o => o.groupId == "LOOT" && o.category == GameSession.DiamondUpgradeCategory).ToList();
+                bool gold = offer.category == "gold";
+                log.diamondLoot.Add(new DiamondLootLog { cycle = before.stage.stageIndex / 3 + 1, stage = stageNo, pick = gold ? "GOLD" : offer.contentId, instanceId = gold ? null : offer.targetInstanceId,
+                    unique = !gold && ControllerRules.IsUniqueController(offer.contentId, cfg), options = offered.Count, offered = offered.Select(o => o.contentId).ToList() });
+                if (!gold) diamondOrigin[offer.targetInstanceId] = "upgrade";
+            }
+        }
         if (result.accepted && offer?.groupId == "LOOT")
         {
             if (cur.lootDecision == null) cur.lootDecision = offer.category == "gold" ? "cash-out" : "pick";
@@ -293,6 +344,8 @@ public sealed class Runner
                 if (terminal != null) log.finalCopies = terminal.controllers.Where(c => c.alive).GroupBy(c => c.definitionId).ToDictionary(g => g.Key, g => g.Count());
                 if (terminal != null) try { log.finalBuild = Snap(terminal); } catch { }
                 if (terminal != null) foreach (var lv in terminal.handLevels.Concat(terminal.colorLevels)) if (lv.level > 0) log.finalLevels[lv.handId] = lv.level;
+                // p1.1.6: the diamonds held at the end and where each came from (a --grant or a debug edit would be "other").
+                if (terminal != null) log.diamondsFinal = terminal.controllers.Where(c => c.alive && c.star == 2).Select(c => new DiamondCardLog { id = c.definitionId, instanceId = c.instanceId, origin = diamondOrigin.TryGetValue(c.instanceId, out string how) ? how : "other" }).ToList();
             }
         }
     }
@@ -300,7 +353,9 @@ public sealed class Runner
     {
         session = new GameSession(cfg, new MemorySaveStore()); seq = 0; log = new RunLog { seed = seed, persona = PersonaScript?.id, difficulty = Difficulty }; persona = PersonaScript;
         strong.rng = new Rng(seed * 31UL + 7); cheap.rng = new Rng(seed * 17UL + 3); powerSeed = seed * 1000003UL;
+        diamondOrigin.Clear(); lastStageState = null;
         Act(CommandKind.NewRun, c => { c.seed = seed; c.difficultyId = Difficulty; });
+        log.lootPlan = session.State.cycles.Select(c => string.IsNullOrEmpty(c.lootKind) ? "-" : c.lootKind).ToList();   // p1.1.6: where the diamond upgrades (L7) stand
         if (session.State.difficultyId != Difficulty) throw new InvalidOperationException("The session started difficulty " + session.State.difficultyId + ", not " + Difficulty);
         if (Grant.Length > 0)
         {
@@ -320,7 +375,7 @@ public sealed class Runner
             var s = session.State;
             switch (s.phase)
             {
-                case "StagePreview": { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Preview(s); log.secPreview += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; break; }
+                case "StagePreview": { if (DumpDir != null && s.stage.stageIndex == cfg.stages.Length - 1 && lastStageState == null) lastStageState = s.Clone(); long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Preview(s); log.secPreview += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; break; }
                 case "HandReady":
                     if (s.stage.qualified) Act(CommandKind.EndStage);
                     else { UseStageItems(s); Act(CommandKind.Roll); }
@@ -328,7 +383,7 @@ public sealed class Runner
                 case "Selecting": { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Select(s); log.secHands += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; break; }
                 case "StageSettlement": Settle(s); Act(CommandKind.Continue); break;
                 case "Shop": { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Shop(); log.secShop += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; Act(CommandKind.LeaveShop); break; }
-                case "RunWon": log.won = true; log.reached = cfg.stages.Length; log.coreAtEnd = PersonaCore(s); return log;
+                case "RunWon": log.won = true; log.reached = cfg.stages.Length; log.coreAtEnd = PersonaCore(s); WriteDump(seed); return log;
                 case "RunFailed":
                     log.coreAtEnd = PersonaCore(s);
                     cur.cleared = false; cur.score = D(s.stage.score); cur.subsUsed = s.stage.submissionOrdinal;
@@ -337,6 +392,27 @@ public sealed class Runner
             }
         }
         throw new Exception("Action loop");
+    }
+
+    /// <summary>p1.1.6 run --dump-states: the state of a won run as it entered the last stage. The command receipts and the
+    /// last effects are left out (size); the state stays valid without them (the `diamond` command loads every dump
+    /// through the session's own validation).</summary>
+    void WriteDump(uint seed)
+    {
+        if (DumpDir == null || lastStageState == null) return;
+        lastStageState.processedReceipts.Clear(); lastStageState.lastEffects.Clear(); lastStageState.lastRandomResults.Clear();
+        System.IO.File.WriteAllText(System.IO.Path.Combine(DumpDir, "state_" + seed + ".json"),
+            System.Text.Json.JsonSerializer.Serialize(new StateDump { seed = seed, difficulty = Difficulty, configVersion = cfg.configVersion, configSha256 = DumpConfigSha, state = lastStageState }, DumpJson));
+    }
+    /// <summary>p1.1.6 `diamond` command: the bot's power estimate of a state (the machinery of PowerOfState without the
+    /// cache and without mimic reordering) with `hands` simulated hands from `seed`, for the stage described by ctx.
+    /// The sorted single hands of the call are copied to `handsOut` when given.</summary>
+    public Pw MeasurePower(RunState st, int hands, ulong seed, StageCtx ctx, List<double> handsOut = null)
+    {
+        log ??= new RunLog(); opt.powerHands = Math.Min(hands, handBuf.Length); powerSeed = seed; evalCtx = ctx; powerTag = "diamond";
+        var pw = PowerOfStateUncached(st, ctx, null, 0);
+        if (handsOut != null) { handsOut.Clear(); for (int i = 0; i < opt.powerHands; i++) handsOut.Add(handBuf[i]); }
+        return pw;
     }
 
     static double D(string v) => double.Parse(v, CultureInfo.InvariantCulture);
@@ -351,7 +427,7 @@ public sealed class Runner
         public double hand, handSafe; public int subs;
         public double V => Math.Sqrt(Math.Max(1e-9, mean) * Math.Max(safe, mean * 0.02));
     }
-    readonly double[] handBuf = new double[256];
+    readonly double[] handBuf = new double[4096];   // p1.1.6: 256 -> 4096 so the diamond command can use --hands 300 and more
     /// <summary>Simulated hands cycle through the stage's submission positions: the ordinal (C150, C153, C07, C127,
     /// FirstHalf / LaterHalf), the submissions left (C68, C102 pay on the last one) and the primary hands already
     /// used in the stage (NoRepeatHand).</summary>
@@ -422,7 +498,7 @@ public sealed class Runner
     string Key(RunState st, StageCtx ctx)
     {
         var k = keyBuf; k.Clear();
-        foreach (var c in st.controllers) k.Append(c.instanceId).Append('=').Append(c.definitionId).Append(':').Append(c.enchantmentId).Append(c.alive ? '+' : '-').Append(c.state.growth).Append(',').Append(c.state.growthCatchup).Append(',').Append(c.state.starPip).Append(c.state.activeColor).Append(';');
+        foreach (var c in st.controllers) k.Append(c.instanceId).Append('=').Append(c.definitionId).Append(':').Append(c.enchantmentId).Append(c.alive ? '+' : '-').Append(c.state.growth).Append(',').Append(c.state.growthCatchup).Append(',').Append(c.state.starPip).Append(c.state.activeColor).Append(c.star == 2 ? "*2" : "").Append(c.extraEnchantmentIds != null && c.extraEnchantmentIds.Length > 0 ? "+" + string.Join("+", c.extraEnchantmentIds) : "").Append(';');   // p1.1.6: star, further enchantments
         k.Append('|');
         foreach (var d in st.dice.OrderBy(d => d.createdSerial))
         {
@@ -449,12 +525,13 @@ public sealed class Runner
     {
         if (!st.controllers.Any(c => c.definitionId == "C136")) return st;
         var sources = ControllerRules.ResolveSources(st.controllers, null, ctx == null ? null : ctx.disabled);
-        int temps = sources.Count(x => x.abilityId == "C136") * cfg.Controller("C136").parameters.dicePerStage;
+        // p1.1.6 (DIAMOND_PARAMS C136): each source brings the dice of its star; a live diamond C136 raises the temporary cap.
+        int temps = (int)ControllerRules.SessionSum(cfg, sources, "C136"), tempCap = ControllerRules.TemporaryDiceCap(cfg, st.controllers);
         if (temps == 0) return st;
         var copy = st.Clone();
         for (int i = 0; i < temps; i++)
         {
-            if (copy.dice.Count >= cfg.maxActiveDice || copy.dice.Count(d => d.lifetime == "stage_temporary") >= cfg.maxTemporaryDice) break;
+            if (copy.dice.Count >= cfg.maxActiveDice || copy.dice.Count(d => d.lifetime == "stage_temporary") >= tempCap) break;
             copy.dice.Add(DiceFactory.CreateStandard(cfg, copy.nextDieSerial++, "stage_temporary", ""));
         }
         return copy;
@@ -570,7 +647,8 @@ public sealed class Runner
             CheckQuotes(s, entry, quoted);
             if (Lab) RecordLab(s, index);
             var st = s;
-            if (entry.scapegoat) { cur.nullifiedBy = "C131"; st = s.Clone(); st.controllers.Remove(st.controllers.First(c => c.definitionId == "C131")); }
+            // p1.1.6 (DIAMOND_PARAMS C131): a diamond scapegoat stays in the row until its last use.
+            if (entry.scapegoat) { cur.nullifiedBy = "C131"; if (entry.scapegoatUsesLeft == 0) { st = s.Clone(); st.controllers.Remove(st.controllers.First(c => c.definitionId == "C131")); } }
             pw = PowerOfState(st, quoted);
         }
         cur.power = pw.mean; cur.safe = pw.safe; cur.handMean = pw.hand; cur.handP25 = pw.handSafe; cur.subsBudget = pw.subs;
@@ -599,7 +677,8 @@ public sealed class Runner
                 growth = c.state.growth, catchup = c.state.growthCatchup, value = grows ? ControllerRules.GrowthValue(cfg, id, c.state) : 0,
                 growthKind = ControllerRules.IsGrowthAdditive(id) ? "additive" : ControllerRules.IsGrowthBase(id) ? "base" : ControllerRules.IsGrowthMultiplier(id) ? "multiplier"
                     : ControllerRules.IsGrowthHandAdd(id) ? "handAdd" : ControllerRules.IsGrowthConditionalAdditive(id) ? "conditionalAdditive" : ControllerRules.IsGrowthPerItemBase(id) ? "perItemBase" : "",
-                star = c.state.starPip, cultivated = c.state.cultivationFacesChanged, slotFree = c.enchantmentId == ControllerRules.SlotlessEnchantmentId || c.instanceId == free
+                star = c.state.starPip, cultivated = c.state.cultivationFacesChanged, slotFree = c.HasEnchantment(ControllerRules.SlotlessEnchantmentId) || c.instanceId == free,
+                diamond = c.star == 2 ? 1 : 0, enchants = c.Enchantments().ToList()
             });
         }
         return list;
@@ -622,7 +701,7 @@ public sealed class Runner
     void CheckQuotes(RunState s, StageEntryView entry, StageCtx quoted)
     {
         var entering = s.controllers.ToList(); string mod = quoted.modifierId;
-        if (entry.scapegoat) entering.Remove(entering.First(c => c.definitionId == "C131"));
+        if (entry.scapegoat && entry.scapegoatUsesLeft == 0) entering.Remove(entering.First(c => c.definitionId == "C131"));
         var rules = StageRules.For(cfg, mod, ControllerRules.DisabledBy(entering, cfg, mod));
         int cap = ControllerRules.Capacity(entering, cfg, false, null, rules), rolls = ControllerRules.RollBudget(entering, cfg, 0, null, rules), subs = ControllerRules.SubmissionBudget(entering, cfg, null, rules);
         bool sameDisabled = new HashSet<string>(rules.disabledIds).SetEquals(quoted.disabled);
@@ -663,7 +742,7 @@ public sealed class Runner
             foreach (var item in session.State.inventory.Where(x => x.contentId == id).ToArray())
             {
                 var now = session.State; bool bagFull = fed && now.inventory.Count >= now.consumableSlots;
-                if (id == "I02" && (now.dice.Count >= cfg.maxActiveDice || now.dice.Count(d => d.lifetime == "stage_temporary") >= cfg.maxTemporaryDice)) continue;
+                if (id == "I02" && (now.dice.Count >= cfg.maxActiveDice || now.dice.Count(d => d.lifetime == "stage_temporary") >= ControllerRules.TemporaryDiceCap(cfg, now.controllers))) continue;
                 // I06 waits for the last submission of a stage that is still short (SubmissionItems) unless the stage looks out of reach.
                 if (id == "I06" ? !(shortStage || bagFull) : safeStage && !bagFull) continue;
                 TryUse(item);
@@ -816,18 +895,37 @@ public sealed class Runner
     const double ExactFloor = 0.01;
     double Floor(Cand c) => c.exact ? ExactFloor : opt.minGain;
 
-    static RunState WithController(RunState s, ControllerInstance offer, string removeInstanceId)
+    RunState WithController(RunState s, ControllerInstance offer, string removeInstanceId)
     {
         var st = s.Clone(); if (removeInstanceId != null) st.controllers.RemoveAll(c => c.instanceId == removeInstanceId);
         // p1.1.1: a growth card on offer carries its catch-up, which the acquired card keeps; everything else starts fresh.
-        var c2 = offer.Clone(); c2.state = new ControllerDynamicState { growthCatchup = offer.state?.growthCatchup ?? 0 }; c2.alive = true; st.controllers.Add(c2); return st;
+        var c2 = offer.Clone(); c2.state = new ControllerDynamicState { growthCatchup = offer.state?.growthCatchup ?? 0 }; c2.alive = true; st.controllers.Add(c2);
+        // p1.1.6 (RULES_DELTA 3): the hypothetical acquisition merges exactly as the session would, so a third copy is
+        // valued as the diamond it becomes (two cards fewer, the merged state and enchantments, the gold of repeats).
+        MergeIn(cfg, st, c2.definitionId);
+        return st;
+    }
+    /// <summary>p1.1.6 (RULES_DELTA 3-a to 3-e): what GameSession.MergeCopies does to the card row and the wallet, with the
+    /// same pure rules (ControllerRules.MergeCopies / Merge / ApplyMerge): three live one-star copies of a card that is not
+    /// unique become one diamond at the leftmost copy's place. No effect records, no shop bookkeeping. False = no merge.</summary>
+    public static bool MergeIn(GameConfig cfg, RunState st, string definitionId)
+    {
+        if (st.isDebug) return false;
+        var copies = ControllerRules.MergeCopies(st.controllers, definitionId, cfg).Take(cfg.diamondRules.mergeCopies).ToArray();
+        if (copies.Length < cfg.diamondRules.mergeCopies) return false;
+        var merge = ControllerRules.Merge(copies, cfg); ControllerRules.ApplyMerge(copies[0], merge);
+        foreach (var gone in copies.Skip(1)) st.controllers.Remove(gone);
+        st.gold = checked(st.gold + merge.cashOutGold);
+        return true;
     }
     /// <summary>Use the session quote, capped by what this bot actually paid in the open shop. The cap also keeps
-    /// estimates conservative before the separately implemented C98 resale rule is integrated.</summary>
+    /// estimates conservative before the separately implemented C98 resale rule is integrated.
+    /// p1.1.6: the session quote already is the diamond price (3 x base + every enchantment, RULES_DELTA 2.6-a) and the
+    /// cap of a diamond merged in this shop (2.6-d); the gold a diamond C140 pays on top of a sale (2.6-e) is added.</summary>
     long SaleEstimate(string instanceId)
     {
         long quoted = session.GetControllerSalePrice(instanceId);
-        return paidThisShop.TryGetValue(instanceId, out long paid) ? Math.Min(quoted, paid) : quoted;
+        return (paidThisShop.TryGetValue(instanceId, out long paid) ? Math.Min(quoted, paid) : quoted) + session.GetControllerSaleBonus(instanceId);
     }
     GameSession AfterSale(RunState s, string instanceId)
     {
@@ -896,7 +994,6 @@ public sealed class Runner
     void Project(RunState st, int nextIndex)
     {
         double horizon = Math.Min(cfg.stages.Length - nextIndex, hab.danger ? 2 : GrowthHorizon);
-        var fade = cfg.Controller("C141").parameters;
         projecting = st;
         // p1.1.5 (RULES_DELTA 6.1): the hand-add and conditional-additive growth cards grow on what the build plays (pair
         // kinds, straights, all different pips, rolls left ...). For a card the run already holds, the habits of the current
@@ -924,6 +1021,7 @@ public sealed class Runner
             }
             if (id == "C141")
             {
+                var fade = cfg.Controller("C141").ParametersFor(c.star);   // p1.1.6: a diamond starts at four times the bonus and fades four times as fast
                 // p1.1.1: +4 falling by 1 per cleared stage. Valued at its mean bonus over the horizon (0 once it is
                 // gone); dropped from the projection when that mean is below +1.
                 int steps = Math.Max(1, (int)Math.Round(horizon)); double sum = 0;
@@ -1189,7 +1287,7 @@ public sealed class Runner
             // p1.0.0
             case "C110": return G * Math.Min(12, remaining) * 1.4 * 0.6;
             case "C111": return G * Math.Min(12, shops) * 2.5 * 0.6;
-            case "C112": { int free = Math.Max(0, s.controllerSlots - s.controllers.Count(c => c.enchantmentId != "slotless" && c.definitionId != "C112") - 1); return G * 2.0 * Math.Min(free, shops); }
+            case "C112": { int free = Math.Max(0, s.controllerSlots - s.controllers.Count(c => !c.HasEnchantment("slotless") && c.definitionId != "C112") - 1); return G * 2.0 * Math.Min(free, shops); }
             case "C113": return G * Math.Min(12, shops) * 1.5 * 0.6;
             case "C114": return 0.15 * bosses * 0.6;
             case "C115": return 0;   // p1.1.1: valued through ProjectFaces (one gold face and one +1 a stage)
@@ -1211,13 +1309,20 @@ public sealed class Runner
         double total = 0; int remaining = cfg.stages.Length - nextIndex, shops = Math.Max(0, remaining - 1), bosses = BossesAhead(nextIndex);
         foreach (var group in ControllerRules.ResolveSources(s.controllers).Where(x => x.abilityId != null).GroupBy(x => x.abilityId))
         {
-            string id = group.Key; int count = group.Count();
+            // p1.1.6: `count` is in one-star units. A diamond source of a card whose amount the session reads by star
+            // counts as its amount over the one-star amount (EconomyUnits: four for the A-class economy cards), so a
+            // diamond economy card is worth four one-star copies here, in one slot. The caps below are the session's.
+            string id = group.Key; double count = group.Sum(EconomyUnits);
             switch (id)
             {
-                case "C140": case "C154": count = 1; break;
-                case "C111": case "C113": count = Math.Min(3, count); break;
+                // C140 is a switch; a diamond pays goldPerSale on top of every sale of a card not bought in the open shop.
+                case "C140": count = 1; total += 0.04 * hab.sells * group.Sum(x => ControllerRules.Parameters(cfg, x).goldPerSale) * Math.Min(10, remaining) * 0.6; break;
+                case "C154": count = ControllerRules.FreeUnlocksPerHand(cfg, group); break;   // the largest allowance, never the sum
+                case "C111": case "C113": { ControllerRules.GiftOffer(cfg, group, id, out _, out int picks); count = picks; break; }
                 case "C110": count = Math.Min(s.consumableSlots, count); break;
-                case "C131": count = Math.Min(bosses, s.controllers.Count(c => c.alive && c.definitionId == "C131")); break;
+                case "C131": count = Math.Min(bosses, s.controllers.Where(c => c.alive && c.definitionId == "C131").Sum(c => ControllerRules.ScapegoatUses(cfg, c.star) - c.state.scapegoatUses)); break;
+                // C130's factor differs by star; half of ln(factor) per source unless the estimate is already for a boss stage.
+                case "C130": { int one130 = group.Count(x => x.star != 2), two130 = group.Count() - one130; total += one130 * Bonus(id, nextIndex, s); if (two130 > 0 && (evalCtx == null || !evalCtx.boss)) total += two130 * 0.5 * Math.Log(P.D.mult[130]); continue; }
                 case "C96":
                     double top = count * cfg.Controller(id).parameters.interestPrincipalAdd / (double)cfg.interestDivisor;
                     long baseCap = cfg.maxInterestPrincipal + (long)cfg.interestPrincipalStep * s.interestCapPurchases;
@@ -1235,7 +1340,27 @@ public sealed class Runner
         return total;
     }
     /// <summary>Principal that still earns interest: base cap, +25 per C96 source, +10 per O10 bought.</summary>
-    long InterestCap(RunState s) => cfg.maxInterestPrincipal + (long)ControllerRules.ResolveSources(s.controllers).Count(x => x.abilityId == "C96") * cfg.Controller("C96").parameters.interestPrincipalAdd + (long)cfg.interestPrincipalStep * s.interestCapPurchases;
+    long InterestCap(RunState s) => cfg.maxInterestPrincipal + ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(s.controllers), "C96") + (long)cfg.interestPrincipalStep * s.interestCapPurchases;
+    /// <summary>p1.1.6: what one source of an economy card counts for in EconomyValue, in one-star copies: 1 for a one-star
+    /// source; for a diamond source the amount the session reads at star 2 over the one-star amount (C01 gold per
+    /// submission, C43 levels, and the cards of ControllerRules.SessionAmount: C05, C52, C95, C96, C97, C98, C99, C110,
+    /// C112, C114, C116, C133, C136). Every other card counts 1 (its diamond differs in ways the heuristic does not see).</summary>
+    double EconomyUnits(AbilitySource x)
+    {
+        if (x.star != 2) return 1;
+        var one = cfg.Controller(x.abilityId).parameters; var two = cfg.Controller(x.abilityId).ParametersFor(2);
+        switch (x.abilityId)
+        {
+            case "C01": return one.goldPerValidSubmission > 0 ? two.goldPerValidSubmission / (double)one.goldPerValidSubmission : 1;
+            case "C43": return one.levelAddPerSource > 0 ? two.levelAddPerSource / (double)one.levelAddPerSource : 1;
+            case "C05": case "C52": case "C95": case "C96": case "C97": case "C98": case "C99": case "C110": case "C112": case "C114": case "C116": case "C133": case "C136":
+                {
+                    double a1 = ControllerRules.SessionAmount(cfg, new AbilitySource { abilityId = x.abilityId, star = 1 }), a2 = ControllerRules.SessionAmount(cfg, x);
+                    return a1 != 0 ? a2 / a1 : 1;
+                }
+            default: return 1;
+        }
+    }
 
     /// <summary>Power with each mimic (C41) placed by coordinate search. mode 0 = every position (the owned build,
     /// a mimic on offer); mode 1 = current order; mode 2 = current order or left of the newest card. Every mimic
@@ -1502,7 +1627,7 @@ public sealed class Runner
             try { take.buy(); }
             catch (Exception e) { if (log.rejected++ == 0) log.firstRejection = $"stage {s.stage.stageIndex + 1} gift {take.label}: {e.Message}"; done.Add(group.groupId); continue; }
             (isLoot ? cur.lootTaken : cur.gifts).Add(take.label);
-            if (take.label.StartsWith("C")) OptimizeMimic();
+            if (take.label.StartsWith("C") || take.label.StartsWith("D:")) OptimizeMimic();
             return true;
         }
         return false;
@@ -1679,7 +1804,7 @@ public sealed class Runner
         {
             if (weakest != null) return weakest;
             string before = powerTag; powerTag = "victims";
-            weakest = s.controllers.Where(c => capped || c.enchantmentId != "slotless")
+            weakest = s.controllers.Where(c => capped || !c.HasEnchantment("slotless"))
                 .Select(w => { var st = s.Clone(); st.controllers.RemoveAll(c => c.instanceId == w.instanceId); double bonus = economyGain(st); return (w, loss: -gain(st) - bonus); })
                 .OrderBy(x => x.loss).Take(2).Select(x => x.w).ToArray();
             powerTag = before; return weakest;
@@ -1700,8 +1825,11 @@ public sealed class Runner
                         // p1.1.1 section 9.3: a unique multiplier card that is already held cannot be bought or claimed again.
                         if (ControllerRules.OwnsUniqueController(s.controllers, id, cfg)) break;
                         string label = OfferLabel(offer);
-                        var direct = capped ? null : WithController(s, offer.controller, null);
-                        if (direct != null && fits(direct))
+                        // p1.1.6 (RULES_DELTA 3-f): a card that completes a merge can be taken whatever the slots and the card
+                        // total (the session skips both checks); WithController values it as the merged diamond.
+                        bool merges = !s.isDebug && ControllerRules.WouldMerge(s.controllers, id, cfg);
+                        var direct = capped && !merges ? null : WithController(s, offer.controller, null);
+                        if (direct != null && (merges || fits(direct)))
                         {
                             if (price > spendable) break;
                             var candidate = direct; double bonus = economyGain(candidate);
@@ -1728,6 +1856,16 @@ public sealed class Runner
                             list.Add(new Cand { key = key, label = label + "(replaces " + vdef + ")", gain = bestG, price = net,
                                 buy = () => { Act(CommandKind.Sell, c => c.itemInstanceId = vid); Act(CommandKind.Buy, c => c.offerId = offer.offerId); } });
                         }
+                        break;
+                    }
+                // p1.1.6 (RULES_DELTA 4-d): an option of the diamond upgrade is valued like any other free offer: the power
+                // of the build with that card as a diamond (at projected growth) plus the economy heuristic of the change.
+                case GameSession.DiamondUpgradeCategory:
+                    {
+                        if (NoDiamondPick) break;
+                        var st = s.Clone(); var card = st.controllers.FirstOrDefault(c => c.alive && c.instanceId == offer.targetInstanceId); if (card == null || card.star != 1) break;
+                        card.star = 2; double bonus = economyGain(st); double g = gain(st) + bonus;
+                        list.Add(new Cand { key = key, label = "D:" + card.definitionId, gain = g, price = price, buy = plainBuy });
                         break;
                     }
                 case "hand_upgrade":

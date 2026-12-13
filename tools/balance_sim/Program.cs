@@ -69,8 +69,15 @@ public static class Program
                 case "scen": return Scenarios(int.Parse(Arg(args, "--hands", "3000")), Arg(args, "--out", null));
                 case "probe": return Probe();
                 case "combos": return Combos.Run(args, cfg, P, Par, ConfigSha, Difficulty);
+                // p1.1.6: per card of every dumped won-run state, the power with that card as a diamond / as three copies.
+                case "diamond": return Diamond.Run(args, cfg, P, Par);
                 case "trace": return Trace(uint.Parse(Arg(args, "--seed", "5000")), int.Parse(Arg(args, "--steps", "80")), Arg(args, "--out", "trace.json"), args.Contains("--full"));
-                case "run": Runner.Prepared = args.Contains("--prepared"); Runner.Lab = args.Contains("--lab"); Runner.PersonaScript = Arg(args, "--persona", null) is string pid ? Persona.Of(pid) : null; Runner.Grant = (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries); return Runs(uint.Parse(Arg(args, "--first", "1000")), int.Parse(Arg(args, "--seeds", "200")), Arg(args, "--out", null), args.Contains("--weak"), path);
+                case "run":
+                    // p1.1.6: --dump-states <dir> writes the state of every won run as it entered the last stage; --no-diamond-pick
+                    // makes the bot cash every diamond upgrade out (the control of the one-star regression).
+                    Runner.NoDiamondPick = args.Contains("--no-diamond-pick"); Runner.DumpDir = Arg(args, "--dump-states", null); Runner.DumpConfigSha = ConfigSha;
+                    if (Runner.DumpDir != null) Directory.CreateDirectory(Runner.DumpDir);
+                    Runner.Prepared = args.Contains("--prepared"); Runner.Lab = args.Contains("--lab"); Runner.PersonaScript = Arg(args, "--persona", null) is string pid ? Persona.Of(pid) : null; Runner.Grant = (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries); return Runs(uint.Parse(Arg(args, "--first", "1000")), int.Parse(Arg(args, "--seeds", "200")), Arg(args, "--out", null), args.Contains("--weak"), path);
                 default: Console.WriteLine("unknown mode"); return 2;
             }
         }
@@ -947,7 +954,7 @@ public static class Program
             {
                 var st = Mid(); int serial = 9;
                 foreach (string id in ids) st.controllers.Add(Ctl(id, serial++, "none", id == "C45" ? col : null, MidGrowth.TryGetValue(id, out var g) ? g.growth : 0));
-                if (st.controllers.Count(c => c.enchantmentId != "slotless") > st.controllerSlots) st.controllerSlots = st.controllers.Count;
+                if (st.controllers.Count(c => !c.HasEnchantment("slotless")) > st.controllerSlots) st.controllerSlots = st.controllers.Count;
                 total += Measure(st, hands, 4242).stage / colors.Length;
             }
             return total / baseStat.stage;
@@ -1310,10 +1317,12 @@ public static class Program
             try { logs[i] = new Runner(cfg, P, new BotOptions { weak = weak }).Play(first + (uint)i); }
             catch (Exception e) { Console.WriteLine("seed " + (first + (uint)i) + " ERROR " + e.Message); logs[i] = new RunLog { seed = first + (uint)i, fail = "ERROR:" + e.Message }; }
             int d = Interlocked.Increment(ref done); if (d % 20 == 0) Console.WriteLine($"  {d}/{seeds} runs, {sw.Elapsed.TotalSeconds:F0}s");
+            // A small batch (a smoke run) names every finished seed, so a run that does not end can be told apart.
+            if (seeds <= 32) Console.WriteLine($"  seed {first + (uint)i} done: {(logs[i].won ? "won" : "reached " + logs[i].reached)}, {logs[i].seconds:F0}s");
         });
         var ok = logs.Where(l => l.fail == null || !l.fail.StartsWith("ERROR")).ToArray();
         double winRate = 100.0 * ok.Count(l => l.won) / Math.Max(1, ok.Length);
-        Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length} wins={ok.Count(l => l.won)} ({winRate:F1}%) difficulty={Difficulty}{(Runner.Grant.Length > 0 ? " grant=" + string.Join(",", Runner.Grant) : "")} bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
+        Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length} wins={ok.Count(l => l.won)} ({winRate:F1}%) difficulty={Difficulty}{(Runner.Grant.Length > 0 ? " grant=" + string.Join(",", Runner.Grant) : "")} bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")}{(Runner.NoDiamondPick ? "+noDiamondPick" : "")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
         if (Runner.PersonaScript != null)
         {
             // p1.1.2 W5b: formed = two core cards by stage 10; the clear rate of formed and not formed runs.
@@ -1539,15 +1548,52 @@ public static class Program
         Console.WriteLine("cultivation cards held at the end (card: copies, faces rewritten median, stages held median): " + string.Join("  ", cultivation.Select(r => $"{r.id}:{r.heldAtEnd}/{r.facesChangedMedian:F0}/{r.stagesHeldMedian:F0}")));
         var v111 = new { secondsPerRun, reachedByStage = Enumerable.Range(1, lastStage).Select(k => ok.Count(l => l.reached >= k)).ToArray(), blocks = blockRows, dieUpgrades = upgradeSummary, unlocks = unlockSummary, firstShelfByCycle = shelfRows, growthShares = shareRows, cultivation,
             highestHandMedian = Median(ok.Select(l => l.highestHand)), highestHandMax = ok.Length == 0 ? 0 : ok.Max(l => l.highestHand) };
+        // ---- p1.1.6 (docs/specs/v116/RULES_DELTA.md 3, 4): merges, diamond upgrades, diamonds at the end ----
+        var wonRuns = ok.Where(l => l.won).ToArray(); double perRun6 = 1.0 / Math.Max(1, ok.Length), perWon6 = 1.0 / Math.Max(1, wonRuns.Length);
+        var mergesAll = ok.SelectMany(l => l.merges).ToArray(); var dlAll = ok.SelectMany(l => l.diamondLoot).ToArray(); var dlPicked = dlAll.Where(d => d.pick != "GOLD").ToArray();
+        var finalWon = wonRuns.SelectMany(l => l.diamondsFinal).ToArray(); var finalAll = ok.SelectMany(l => l.diamondsFinal).ToArray();
+        Func<IEnumerable<string>, Dictionary<string, int>> tally = ids => ids.GroupBy(x => x).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count());
+        var v116 = new
+        {
+            noDiamondPick = Runner.NoDiamondPick,
+            // Merges: runs (all / won) with at least one, how many, when (four-stage block of the shop's stage), by which way, which cards.
+            runsWithMergePct = Pct(ok.Count(l => l.merges.Count > 0), ok.Length), wonRunsWithMergePct = Pct(wonRuns.Count(l => l.merges.Count > 0), wonRuns.Length), lostRunsWithMergePct = Pct(ok.Count(l => !l.won && l.merges.Count > 0), ok.Length - wonRuns.Length),
+            mergesPerRun = mergesAll.Length * perRun6, mergesPerWonRun = wonRuns.Sum(l => l.merges.Count) * perWon6,
+            mergeCountHistogramWonRuns = wonRuns.GroupBy(l => l.merges.Count).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(), g => g.Count()),
+            mergesByStageBlock = mergesAll.GroupBy(m => (m.stage - 1) / 4).OrderBy(g => g.Key).ToDictionary(g => $"{g.Key * 4 + 1}-{g.Key * 4 + 4}", g => g.Count()),
+            mergesBy = tally(mergesAll.Select(m => m.by)), mergedCards = tally(mergesAll.Select(m => m.id)),
+            // Diamond upgrades (L7): planned per run, decisions taken, where they went.
+            diamondLootPlannedPerRun = ok.Sum(l => l.lootPlan.Count(k => k == GameConfig.DiamondLootKindId)) * perRun6,
+            diamondLootDecisions = dlAll.Length, diamondLootDecisionsPerRun = dlAll.Length * perRun6, diamondLootGold = dlAll.Length - dlPicked.Length, diamondLootGoldWithoutOptions = dlAll.Count(d => d.pick == "GOLD" && d.options == 0),
+            diamondLootUniquePicks = dlPicked.Count(d => d.unique), diamondLootUniquePickPct = Pct(dlPicked.Count(d => d.unique), dlPicked.Length),
+            diamondLootByCycle = dlAll.GroupBy(d => d.cycle).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(), g => new { decisions = g.Count(), gold = g.Count(d => d.pick == "GOLD") }),
+            diamondLootPicks = tally(dlPicked.Select(d => d.pick)), diamondLootOptionsMean = dlAll.Length == 0 ? 0 : dlAll.Average(d => (double)d.options),
+            // Diamonds held at the end and how they came to be.
+            wonRunsWithDiamondPct = Pct(wonRuns.Count(l => l.diamondsFinal.Count > 0), wonRuns.Length), diamondsFinalPerWonRun = finalWon.Length * perWon6, diamondsFinalPerRun = finalAll.Length * perRun6,
+            diamondOriginsInWonRuns = tally(finalWon.Select(d => d.origin)), diamondOriginsAllRuns = tally(finalAll.Select(d => d.origin)),
+            diamondsFinalInWonRuns = tally(finalWon.Select(d => d.id)), diamondsFinalUniqueInWonRuns = finalWon.Count(d => ControllerRules.IsUniqueController(d.id, cfg)),
+            // Win rate of the runs that merged / took an upgrade (a description, not a causal effect: strong runs shop more).
+            winPctWithMerge = Pct(ok.Count(l => l.won && l.merges.Count > 0), ok.Count(l => l.merges.Count > 0)), winPctWithoutMerge = Pct(ok.Count(l => l.won && l.merges.Count == 0), ok.Count(l => l.merges.Count == 0))
+        };
+        Console.WriteLine($"\np1.1.6 merges: runs with a merge {v116.runsWithMergePct:F1}% (won runs {v116.wonRunsWithMergePct:F1}%, lost runs {v116.lostRunsWithMergePct:F1}%); merges per run {v116.mergesPerRun:F2} (won runs {v116.mergesPerWonRun:F2}); by way: " + string.Join(" ", v116.mergesBy.Select(kv => kv.Key + ":" + kv.Value))
+            + "; by block of the shop's stage: " + string.Join(" ", v116.mergesByStageBlock.Select(kv => kv.Key + ":" + kv.Value)));
+        Console.WriteLine("  merged cards: " + (v116.mergedCards.Count == 0 ? "none" : string.Join(" ", v116.mergedCards.Take(20).Select(kv => kv.Key + "x" + kv.Value))));
+        Console.WriteLine($"p1.1.6 diamond upgrade (L7): planned per run {v116.diamondLootPlannedPerRun:F2}; decisions {v116.diamondLootDecisions} ({v116.diamondLootDecisionsPerRun:F2} per run); took gold {v116.diamondLootGold} (of them without any card to upgrade {v116.diamondLootGoldWithoutOptions}); unique cards {v116.diamondLootUniquePicks} of {dlPicked.Length} picks ({v116.diamondLootUniquePickPct:F0}%); by cycle (decisions/gold): "
+            + string.Join(" ", v116.diamondLootByCycle.Select(kv => kv.Key + ":" + kv.Value.decisions + "/" + kv.Value.gold)));
+        Console.WriteLine("  upgraded cards: " + (v116.diamondLootPicks.Count == 0 ? "none" : string.Join(" ", v116.diamondLootPicks.Take(25).Select(kv => kv.Key + "x" + kv.Value))));
+        Console.WriteLine($"p1.1.6 diamonds at the end: won runs holding one {v116.wonRunsWithDiamondPct:F1}%, per won run {v116.diamondsFinalPerWonRun:F2}, per run {v116.diamondsFinalPerRun:F2}; origin in won runs: " + (v116.diamondOriginsInWonRuns.Count == 0 ? "none" : string.Join(" ", v116.diamondOriginsInWonRuns.Select(kv => kv.Key + ":" + kv.Value)))
+            + "; all runs: " + (v116.diamondOriginsAllRuns.Count == 0 ? "none" : string.Join(" ", v116.diamondOriginsAllRuns.Select(kv => kv.Key + ":" + kv.Value))));
+        Console.WriteLine($"  win rate of runs with a merge {v116.winPctWithMerge:F1}%, without {v116.winPctWithoutMerge:F1}% (descriptive only)");
+        if (Runner.DumpDir != null) Console.WriteLine($"state dumps: {Directory.GetFiles(Runner.DumpDir, "state_*.json").Length} files in {Runner.DumpDir}");
         if (outPath != null)
         {
             var summary = new { winRatePct = winRate, deathsByStage = deathList.ToDictionary(g => g.Key.ToString(), g => g.Value), deathShareByBlockPct = blockShare, deathsByStageKind = deathsByKind,
                 lastStagePowerOverTargetMedian = lastRaw, lastStagePowerOverTargetWithModifierMedian = lastMod, clearPctByStage = clearByStage.Skip(1).ToArray(),
                 difficulty = Difficulty, targets = Enumerable.Range(0, cfg.stages.Length).Select(Target).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5 };
-            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, difficulty = Difficulty, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
+            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, difficulty = Difficulty, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.NoDiamondPick ? "+noDiamondPick" : "") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
                 plannerSelfCheck = new { predicted, mispredicted }, rejectedOptionalCommands = rejected, rejectedShopCommands = shopRejected,
                 shopRejections = logs.SelectMany(l => l.shopRejections.Select(reason => new { l.seed, reason })).ToArray(), quoteMismatches = quoteMismatch, summary, stages = stageRows, stageKinds = kindRows, pressure, bossModifiers = bossRows, bossLab = labRows, loot = lootRows, duplicates,
-                gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, logs }, Pretty));
+                gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, v116, logs }, Pretty));
         }
         return seeds == ok.Length && mispredicted == 0 && rejected == 0 && shopRejected == 0 && quoteMismatch == 0 ? 0 : 1;
     }
