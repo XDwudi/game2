@@ -513,7 +513,11 @@ public sealed class Build
         foreach (var h in s.colorLevels) { if (h.handId == "all_blue") b.blueLv = h.level; else b.redLv = h.level; }
         b.SetOrderFlags();
         b.permDice = s.dice.Count(d => d.lifetime == "permanent");
-        b.dice = s.dice.OrderBy(d => d.createdSerial).Select(d => MakeDie(d, cfg, large, small, b.cnt[34], b.cnt[35])).ToArray();
+        // p1.1.6 (DIAMOND_PARAMS C34 / C35): the net probability points by the star each source reads (one star 25, diamond
+        // 100), as ProbabilityCalculator.NetBiasPoints does for the session. Counting sources x 25 read a diamond as 25 points.
+        int bias34(int a) => (b.cnt[a] - b.cnt2[a]) * cfg.Controller("C" + a).ParametersFor(1).probabilityPointsPerSource + b.cnt2[a] * cfg.Controller("C" + a).ParametersFor(2).probabilityPointsPerSource;
+        int netBias = bias34(34) - bias34(35);
+        b.dice = s.dice.OrderBy(d => d.createdSerial).Select(d => MakeDie(d, cfg, large, small, netBias)).ToArray();
         // p1.1.2 PipFlip (RULES_DELTA 4.8): every face reads 7 - its pip, for the submission and the pool alike. The
         // printed facts (opposite pip, six-face sum, mono-pip, the probability units) stay as printed.
         if (b.fx.pipFlip) foreach (var d in b.dice) for (int k = 0; k < 6; k++) d.pip[k] = cfg.minPipValue + cfg.maxPipValue - d.pip[k];
@@ -533,11 +537,11 @@ public sealed class Build
         growOrder = cnt[117] + cnt[119] + cnt[127] > 0; lowBuild = cnt[10] + cnt[17] + cnt[66] > 0;
     }
 
-    public static FDie MakeDie(DieInstance d, GameConfig cfg, bool large, bool small, int high, int low)
+    public static FDie MakeDie(DieInstance d, GameConfig cfg, bool large, bool small, int netBiasPoints)
     {
         var faces = d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).ToArray();
         // Real probability units: face weights (p1.0.0, up to 5), textures, item buffs and the C34 / C35 shift.
-        var units = ProbabilityCalculator.BuildUnits(faces, large, small, cfg, high, low);
+        var units = ProbabilityCalculator.BuildUnitsForBias(faces, large, small, cfg, netBiasPoints);
         var f = new FDie { id = d.dieId, glass = d.isGlass, temp = d.lifetime != "permanent", six = faces.Sum(x => x.permanentPip) };
         f.monoColor = faces.All(x => x.baseColor == faces[0].baseColor); f.monoPip = faces.All(x => x.permanentPip == faces[0].permanentPip);
         double acc = 0;
