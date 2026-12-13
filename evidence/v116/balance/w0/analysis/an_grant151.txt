@@ -1,0 +1,43 @@
+﻿
+== V_rec_D3.json: runs 300, errors 0, grant [], config DicePrototype/Assets/Game/Data/P0Config.json
+   wins 146 = 48.7%; failed before stage 8: 11 = 3.7%
+   runs that ever held C151: 15; shelf offers of C151 seen: 68; bought: 8
+   last stage entered while holding it: median 7, p25 6, p75 9
+   winners holding it at the end: 1 of 146; winners that ever held it: 5
+   stage:       1      4      8     12     16     20     24
+   alive:     300    295    289    262    232    195    163
+   holding:     0     13      6      0      0      1      1
+   empties:   nan    3.0    1.0    nan    nan    2.0    2.0   (median empty slots while holding)
+   cards:     0.0    3.0    6.0    8.0   10.0   10.0   10.0   (median cards held, all runs)
+
+== F_grant151_cur_D3.json: runs 200, errors 0, grant ['C151'], config DicePrototype/Assets/Game/Data/P0Config.json
+   wins 115 = 57.5%; failed before stage 8: 4 = 2.0%
+   runs that ever held C151: 200; shelf offers of C151 seen: 27; bought: 0
+   last stage entered while holding it: median 9.0, p25 7, p75 11
+   winners holding it at the end: 0 of 115; winners that ever held it: 115
+   stage:       1      4      8     12     16     20     24
+   alive:     200    200    196    183    173    151    127
+   holding:   200    200    141     38      9      2      0
+   empties:   4.0    3.0    1.0    1.0    1.0    3.0    nan   (median empty slots while holding)
+   cards:     1.0    2.0    5.0    8.0   10.0   10.0   10.0   (median cards held, all runs)
+
+== F_grant151_150_D3.json: runs 200, errors 0, grant ['C151'], config artifacts/cache/v116/w0/blank/P0Config_c151_150.json
+   wins 117 = 58.5%; failed before stage 8: 0 = 0.0%
+   runs that ever held C151: 200; shelf offers of C151 seen: 11; bought: 0
+   last stage entered while holding it: median 15.0, p25 12, p75 24
+   winners holding it at the end: 44 of 117; winners that ever held it: 117
+   stage:       1      4      8     12     16     20     24
+   alive:     200    200    200    194    179    161    128
+   holding:   200    200    196    150     91     80     50
+   empties:   4.0    4.0    3.0    2.0    2.0    3.0    3.0   (median empty slots while holding)
+   cards:     1.0    2.0    4.0    7.0   10.0   10.0   10.0   (median cards held, all runs)
+paired seeds 200
+base wins 107 53.5% early 8
+grant cur wins 115 57.5% early 4
+grant 150 wins 117 58.5% early 0
+grant cur vs base: +51 -43
+grant 150 vs base: +53 -43
+150 vs cur: +45 -43
+base stage 1 power/target median 3.15 | base stage 3 power/target median 4.39 | base stage 6 power/target median 4.27 | base stage 9 power/target median 3.46 | 
+grant cur stage 1 power/target median 46.15 | grant cur stage 3 power/target median 12.35 | grant cur stage 6 power/target median 4.64 | grant cur stage 9 power/target median 2.95 | 
+grant 150 stage 1 power/target median 111.64 | grant 150 stage 3 power/target median 29.87 | grant 150 stage 6 power/target median 8.95 | grant 150 stage 9 power/target median 4.24 | 
