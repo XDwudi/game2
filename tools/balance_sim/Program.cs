@@ -101,11 +101,14 @@ public static class Program
     /// This also verifies that the planning expectation preserves the correlation of one owner's mimics.</summary>
     static (int builds, int outcomes, int mismatches) VerifyC53Expectations()
     {
-        string[][] builds = { new[] { "C53", "C53" }, new[] { "C41", "C53", "C53" }, new[] { "C41", "C41", "C53", "C53", "C53" } };
+        // p1.1.6 (RULES_DELTA 2.5-e): a "*" marks a diamond. An owner draws a table position; each of its sources reads it in
+        // the table of its own star (a one-star mimic of a diamond C53: x0.5 beside the owner's x1 at position 0).
+        string[][] builds = { new[] { "C53", "C53" }, new[] { "C41", "C53", "C53" }, new[] { "C41", "C41", "C53", "C53", "C53" },
+            new[] { "C53*", "C53" }, new[] { "C41", "C53*" }, new[] { "C41*", "C53*", "C53" }, new[] { "C41*", "C41", "C53*" } };
         int outcomes = 0, mismatches = 0;
         foreach (var definitions in builds)
         {
-            var st = Fresh(); st.controllers = definitions.Select((id, i) => Ctl(id, i + 1)).ToList();
+            var st = Fresh(); st.controllers = definitions.Select((id, i) => { var card = Ctl(id.TrimEnd('*'), i + 1); if (id.EndsWith("*")) card.star = 2; return card; }).ToList();
             var b = Build.From(st, P, false); var h = new Sub { n = 1, rolls = 1 }; h.Put(0, b.dice[0], 0);
             double expected = b.Score(h, out _), sum = 0; int count = 0;
             var die = st.dice[0]; var face = die.faces.First(f => f.faceId == "F01");
@@ -123,7 +126,7 @@ public static class Program
             {
                 if (owner < choices.Length)
                 {
-                    foreach (int units in P.c53units) { choices[owner].units2 = units; Visit(owner + 1); }
+                    for (int pos = 0; pos < P.c53units.Length; pos++) { choices[owner].units2 = P.c53units[pos]; choices[owner].position = pos; Visit(owner + 1); }
                     return;
                 }
                 snap.resolvedRandomChoices = choices;
@@ -152,6 +155,12 @@ public static class Program
     static readonly string[] V115Cards = { "C03", "C06", "C08", "C11", "C14", "C18", "C20", "C24", "C28", "C29", "C34", "C35", "C36", "C37", "C40", "C43", "C60", "C65", "C66", "C67", "C68",
         "C74", "C75", "C77", "C80", "C81", "C82", "C83", "C84", "C85", "C86", "C92", "C102", "C103", "C104", "C105", "C106", "C109", "C135", "C137", "C139", "C142", "C144", "C147", "C148",
         "C149", "C150", "C152", "C153", "C156", "C158", "C159", "C160", "C161" };
+    /// <summary>p1.1.6 (docs/specs/v116/RULES_DELTA.md 2, 6, 7): cards whose diamond does something the one-star card does
+    /// not (a wider trigger, a per-die add, an extra effect), the cards with their own star rule (C53 positions, C158 cap,
+    /// C151 numbers, C49's single halving), a growth card of every kind, the mimic and a few plain A / B cards. Half of the
+    /// verify cases get one to three of them, three times in four as a diamond.</summary>
+    static readonly string[] V116Cards = { "C07", "C12", "C15", "C21", "C22", "C25", "C26", "C29", "C73", "C94", "C124", "C126", "C146", "C146", "C158", "C151", "C53", "C137", "C138", "C45", "C93", "C141", "C135",
+        "C54", "C58", "C100", "C125", "C55", "C83", "C08", "C56", "C148", "C41", "C41", "C47", "C49", "C64", "C65", "C68", "C147", "C160", "C01", "C43", "C46", "C27", "C44", "C48", "C50" };
     /// <summary>p1.1.5 verify shape 14: pips steered to pairs that add up to 7. Even `start`: a, 7-a, b, 7-b, ...; odd
     /// `start`: a, a, 7-a, b, b, 7-b, ... (one die of the doubled pip is left without a partner).</summary>
     static int SumPairWant(int rank, int start)
@@ -210,16 +219,28 @@ public static class Program
             // p1.1.5: the changed and new cards (V115Cards), and stacked C29 sources.
             if (rnd.Next(2) == 0) for (int k = rnd.Next(1, 4); k > 0 && pick.Count < cfg.maxControllerInstances; k--) pick.Insert(rnd.Next(pick.Count + 1), V115Cards[rnd.Next(V115Cards.Length)]);
             if (pick.Contains("C29") && rnd.Next(2) == 0) for (int k = rnd.Next(1, 3); k > 0 && pick.Count < cfg.maxControllerInstances; k--) pick.Insert(rnd.Next(pick.Count + 1), "C29");
+            // p1.1.6: the cards of V116Cards, three times in four as a diamond (forcedStar parallels pick: 0 = drawn below).
+            var forcedStar = pick.Select(_ => 0).ToList();
+            if (rnd.Next(2) == 0) for (int k = rnd.Next(1, 4); k > 0 && pick.Count < cfg.maxControllerInstances; k--) {
+                int at = rnd.Next(pick.Count + 1); string card = V116Cards[rnd.Next(V116Cards.Length)]; pick.Insert(at, card); forcedStar.Insert(at, rnd.Next(4) == 0 ? 1 : 2);
+                // one time in four a mimic stands left of it (its star drawn evenly): the mimic rules of RULES_DELTA 2.5
+                if (card != "C41" && rnd.Next(4) == 0 && pick.Count < cfg.maxControllerInstances) { pick.Insert(at, "C41"); forcedStar.Insert(at, rnd.Next(2) + 1); }
+            }
             var multiplicities = pick.GroupBy(id => id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
             bool hasDuplicate = multiplicities.Values.Any(count => count >= 2);
             if (hasDuplicate) duplicateBuilds++;
             if (multiplicities.Values.Any(count => count == 2)) twoCopyBuilds++;
             if (multiplicities.Values.Any(count => count >= 3)) threeCopyBuilds++;
             if (hasDuplicate && pick.Contains("C41")) duplicateMimicBuilds++;
-            foreach (string id in pick)
+            for (int pi = 0; pi < pick.Count; pi++)
             {
+                string id = pick[pi];
                 string e; do e = ench[rnd.Next(ench.Length)]; while (!ControllerRules.IsEnchantmentLegal(id, e, cfg));
                 var c = Ctl(id, serial++, e, rnd.Next(2) == 0 ? "red" : "blue"); if (id == "C51") c.state.turnoverUnits2 = 3 + rnd.Next(5);   // kept but no longer read by any rule
+                // p1.1.6 (RULES_DELTA 2.1, 11-a): one card in five is a diamond (a mimic too); an enchanted card one time in
+                // three carries one or two more enchantments that are legal for it (each kind once).
+                c.star = forcedStar[pi] != 0 ? forcedStar[pi] : rnd.Next(5) == 0 ? 2 : 1;
+                if (e != "none" && rnd.Next(3) == 0) c.extraEnchantmentIds = ench.Where(x => x != "none" && x != e && ControllerRules.IsEnchantmentLegal(id, x, cfg)).OrderBy(_ => rnd.Next()).Take(rnd.Next(1, 3)).ToArray();
                 if (ControllerRules.HasGrowth(id))
                 {
                     // p1.1.1: grown part 0..1200 in the unit of the card (odd values exercise the halving floor) and a
@@ -326,8 +347,10 @@ public static class Program
                 else { pool[i - cnt] = new PoolDie { dieId = d.dieId, faceId = f.faceId, currentPip = f.permanentPip, currentColor = f.baseColor }; poolMask |= 1 << di; }
             }
             h.SetPool(b.dice, face, poolMask, P.p71pip);
+            // p1.1.6 (RULES_DELTA 2.5-e): the frozen draw is a table position (units2 = the one-star value there); one draw in
+            // eight carries no position, as a choice written before p1.1.6 would (every source then reads units2).
             var choices = st.controllers.Where(c => c.definitionId == "C53")
-                .Select(c => new RandomMultiplierChoice { ownerInstanceId = c.instanceId, units2 = P.c53units[rnd.Next(P.c53units.Length)] }).ToArray();
+                .Select(c => { int pos = rnd.Next(P.c53units.Length); return new RandomMultiplierChoice { ownerInstanceId = c.instanceId, units2 = P.c53units[pos], position = rnd.Next(8) == 0 ? -1 : pos }; }).ToArray();
             b.SetRandomChoices(choices);
             var snap = new SubmissionSnapshot
             {
@@ -351,9 +374,11 @@ public static class Program
             bool ok = rel <= 1e-9 && Math.Abs(Math.Floor(fast + 1e-6) - truth) <= 1e-9 * truth + 0.5 && realPrim == fastPrim && fastTrig.SetEquals(real.triggeredControllerIds)
                 && fastSources.SequenceEqual(real.triggeredSourceIds) && fastAdditive == real.additiveTotal100
                 // p1.1.5: the retrigger events (C160), the longest run and the run a straight needs, as the breakdown lists them.
-                && b.lastRetrigEvents == real.retriggerEvents && b.lastRun == real.straightRunLength && b.lastReqLen == real.straightRequiredLength;
+                && b.lastRetrigEvents == real.retriggerEvents && b.lastRun == real.straightRunLength && b.lastReqLen == real.straightRequiredLength
+                // p1.1.6: the repeated-scoring count C158 reads (before its cap).
+                && b.lastRepeated == real.repeatedScores;
             if (!ok && ++bad <= 8)
-                Console.WriteLine($"MISMATCH it={it} real={real.score} exact={exact:R} fast={fast:R} A {real.additiveTotal100}/{fastAdditive:R} prim {realPrim}/{fastPrim} E {real.retriggerEvents}/{b.lastRetrigEvents} L {real.straightRunLength}/{b.lastRun} Lreq {real.straightRequiredLength}/{b.lastReqLen} trig real=[{string.Join(",", real.triggeredControllerIds)}] fast=[{string.Join(",", fastTrig.OrderBy(x => x, StringComparer.Ordinal))}] ctl=[{string.Join(",", st.controllers.Select(c => c.definitionId + ":" + c.enchantmentId + (c.state.growth > 0 ? "+g" + c.state.growth : "") + (c.state.growthCatchup > 0 ? "+c" + c.state.growthCatchup : "") + (c.state.starPip > 0 ? "*" + c.state.starPip : "") + (disabled.Contains(c.instanceId) ? "!off" : "")))}] stage={stageBefore}/{stageTarget} pips=[{string.Join(",", sub.Select(d => d.currentPip + d.currentColor.Substring(0, 1) + (d.lifetime == "permanent" ? "" : "t")))}] pool=[{string.Join(",", pool.Select(d => d.currentPip + d.currentColor.Substring(0, 1)))}] cap={b.capacity} rolls={rolls} used={h.rollsUsed} subsLeft={b.subsLeft} perm={b.permDice} mod={modifierId} kind={stageKind} ordinal={b.ordinal} wallet={st.gold} inv={st.inventory.Count} slots={st.controllerSlots} waves={b.redWave}/{b.blueWave} item={b.itemMult} usedHands=[{string.Join(",", usedHands)}]");
+                Console.WriteLine($"MISMATCH it={it} real={real.score} exact={exact:R} fast={fast:R} A {real.additiveTotal100}/{fastAdditive:R} prim {realPrim}/{fastPrim} E {real.retriggerEvents}/{b.lastRetrigEvents} L {real.straightRunLength}/{b.lastRun} Lreq {real.straightRequiredLength}/{b.lastReqLen} trig real=[{string.Join(",", real.triggeredControllerIds)}] fast=[{string.Join(",", fastTrig.OrderBy(x => x, StringComparer.Ordinal))}] rep {real.repeatedScores}/{b.lastRepeated} c53=[{string.Join(",", choices.Select(c => c.position + ":" + c.units2))}] ctl=[{string.Join(",", st.controllers.Select(c => c.definitionId + (c.star == 2 ? "*" : "") + ":" + (c.enchantmentId == "none" ? "none" : string.Join("+", c.Enchantments())) + (c.state.growth > 0 ? "+g" + c.state.growth : "") + (c.state.growthCatchup > 0 ? "+c" + c.state.growthCatchup : "") + (c.state.starPip > 0 ? "*" + c.state.starPip : "") + (disabled.Contains(c.instanceId) ? "!off" : "")))}] stage={stageBefore}/{stageTarget} pips=[{string.Join(",", sub.Select(d => d.currentPip + d.currentColor.Substring(0, 1) + (d.lifetime == "permanent" ? "" : "t") + (d.isGlass ? "g" : "") + "/o" + DieFacts.OppositePip(d, cfg) + "w" + DieFacts.Face(d).baseWeight))}] pool=[{string.Join(",", pool.Select(d => d.currentPip + d.currentColor.Substring(0, 1)))}] cap={b.capacity} rolls={rolls} used={h.rollsUsed} subsLeft={b.subsLeft} perm={b.permDice} mod={modifierId} kind={stageKind} ordinal={b.ordinal} wallet={st.gold} inv={st.inventory.Count} slots={st.controllerSlots} waves={b.redWave}/{b.blueWave} item={b.itemMult} usedHands=[{string.Join(",", usedHands)}]");
             // Coverage.
             var sources = ControllerRules.ResolveSources(snap.equippedControllers, null, snap.disabledControllerIds);
             foreach (var group in sources.Where(s => s.abilityId != null && s.emitterDefinitionId != "C41").GroupBy(s => s.abilityId))
@@ -483,6 +508,135 @@ public static class Program
                 mark("v115 BaseAddHalf with C160", baseHalfFx && real.retriggerBaseAdd > 0);
                 mark("v115 MultiplierHalf with C159", multHalfFx && factor5("C159"));
             }
+            // p1.1.6 (docs/specs/v116/RULES_DELTA.md 2, 6, 7, 11): every line "v116 ..." must be exercised at least once.
+            {
+                var dia = live.Where(s => s.star == 2).ToArray(); var uniq = cfg.shop.uniqueControllerIds;
+                Func<AbilitySource, bool> hitS = s => real.triggeredSourceIds.Contains(s.emitterId);
+                Func<string, bool> isDia = emitterId => dia.Any(s => s.emitterId == emitterId);
+                Func<string, bool> dT = id => dia.Any(s => s.abilityId == id && hitS(s));
+                Func<string, bool> dHeld = id => dia.Any(s => s.abilityId == id);
+                Func<string, int, bool> f6 = (id, star) => real.multiplierFactors.Any(f => f.abilityId == id && live.Any(s => s.emitterId == f.emitterId && s.star == star));
+                Func<string, bool> addD = id => real.additiveEntries.Any(e => e.kind == "controller" && e.abilityId == id && isDia(e.emitterId));
+                Func<string, bool> baseD = id => real.controllerBaseAdds.Any(a => a.abilityId == id && isDia(a.emitterId));
+                bool baseHalf6 = ControllerRules.ModifierHas(cfg, modifierId, "BaseAddHalf"), multHalf6 = ControllerRules.ModifierHas(cfg, modifierId, "MultiplierHalf"), silence6 = ControllerRules.ModifierHas(cfg, modifierId, "EnchantSilence"), flip6 = ControllerRules.ModifierHas(cfg, modifierId, "PipFlip");
+                var byId = snap.equippedControllers.ToDictionary(c => c.instanceId, StringComparer.Ordinal);
+                // The per-die steps of the real breakdown (only built when a diamond source is there).
+                var trace6 = dia.Length > 0 ? ScoreExplanation.Build(snap, real, cfg) : null;
+                Func<string, bool> dieAdd = id => trace6 != null && trace6.dice.Any(d => d.steps.Any(x => x.kind == "contribution" && x.sourceId == id && isDia(x.emitterId)));
+                Func<string, bool> dieMul = id => trace6 != null && trace6.dice.Any(d => d.steps.Any(x => x.kind == "controller_die" && x.sourceId == id && isDia(x.emitterId)));
+                // 2.2 one source that reads the diamond parameters
+                mark("v116 diamond source triggered", dia.Any(hitS));
+                mark("v116 diamond of a non-unique card triggered", dia.Any(s => hitS(s) && !uniq.Contains(s.abilityId)));
+                mark("v116 diamond of a unique card triggered", dia.Any(s => hitS(s) && uniq.Contains(s.abilityId)));
+                mark("v116 7-d: one card as a diamond and as a one-star source, both triggered", live.GroupBy(s => s.abilityId).Any(g => g.Any(s => s.star == 2 && hitS(s)) && g.Any(s => s.star == 1 && hitS(s))));
+                mark("v116 A: diamond fixed additive bonus", real.additiveEntries.Any(e => e.kind == "controller" && isDia(e.emitterId) && P.FixedAdd.Contains(Num(e.abilityId)) && e.amount100 == cfg.Controller(e.abilityId).ParametersFor(2).additiveBonus100));
+                mark("v116 A: diamond per-die add", trace6 != null && trace6.dice.Any(d => d.steps.Any(x => x.kind == "contribution" && isDia(x.emitterId))));
+                mark("v116 A: diamond whole-hand base add", real.controllerBaseAdds.Any(a => isDia(a.emitterId) && !ControllerRules.HasGrowth(a.abilityId)));
+                foreach (string id in new[] { "C27", "C44", "C48", "C50" }) mark("v116 A: diamond counted base add " + id, dT(id) && (id == "C27" ? real.pairBaseAdd > 0 : id == "C44" ? BigInteger.Parse(real.walletBaseAdd) > 0 : id == "C48" ? real.emptySlotBaseAdd > 0 : real.steadyBaseAdd > 0));
+                foreach (string id in new[] { "C19", "C47", "C49", "C63", "C139", "C147", "C150", "C151", "C152" }) mark("v116 A: diamond counted bonus " + id, addD(id));
+                mark("v116 B: diamond retrigger entry", real.retriggerEntries.Any(e => isDia(e.emitterId)));
+                foreach (string id in new[] { "C03", "C20", "C64", "C65", "C66", "C67", "C68", "C69", "C80", "C92", "C106", "C109", "C137", "C142", "C143", "C147" })
+                    mark("v116 B: diamond retrigger source " + id, real.retriggerEntries.Any(e => e.abilityId == id && isDia(e.emitterId)));
+                mark("v116 B: diamond C109 on an even count", real.retriggerEntries.Any(e => e.abilityId == "C109" && isDia(e.emitterId)) && cnt % 2 == 0);
+                mark("v116 B: diamond C147 capped", real.retriggerEntries.Any(e => e.abilityId == "C147" && isDia(e.emitterId) && e.count == cfg.Controller("C147").ParametersFor(2).maxRetriggers));
+                mark("v116 B: diamond and one-star retrigger sources of one card", real.retriggerEntries.GroupBy(e => e.abilityId).Any(g => g.Any(e => isDia(e.emitterId)) && g.Any(e => !isDia(e.emitterId))));
+                mark("v116 U: diamond fixed factor", real.multiplierFactors.Any(f => isDia(f.emitterId) && P.FixedMul.Contains(Num(f.abilityId))));
+                foreach (int a in P.FixedMul) mark("v116 U: diamond factor " + Params.Cid(a), f6(Params.Cid(a), 2));
+                foreach (string id in new[] { "C47", "C71", "C86", "C87", "C89", "C103", "C151", "C155", "C157", "C158", "C159", "C53" }) mark("v116 U: diamond factor " + id, f6(id, 2));
+                mark("v116 C49 diamond without a 5 (one halving)", f6("C49", 2));
+                mark("v116 C155 diamond stronger tier", dT("C155") && real.effectivePips.Count(v => v == 1) >= cfg.Controller("C155").parameters.minOnes);
+                mark("v116 C103 diamond strict tier", dT("C103") && b.permDice <= cfg.Controller("C103").parameters.strictMaxOwnedPermanentDice);
+                mark("v116 C74 diamond adds and multiplies", f6("C74", 2) && addD("C74"));
+                // 2.3 growth readings, 2.4 the boss halvings
+                mark("v116 growth: diamond additive card (4x)", real.additiveEntries.Any(e => ControllerRules.IsGrowthAdditive(e.abilityId) && isDia(e.emitterId)));
+                mark("v116 growth: diamond conditional-additive card (4x)", real.additiveEntries.Any(e => ControllerRules.IsGrowthConditionalAdditive(e.abilityId) && isDia(e.emitterId)));
+                mark("v116 growth: diamond base card (4x)", real.controllerBaseAdds.Any(a => ControllerRules.IsGrowthBase(a.abilityId) && isDia(a.emitterId)));
+                mark("v116 growth: diamond hand-add card (4x)", real.handMultAdd100 > 0 && dia.Any(s => ControllerRules.IsGrowthHandAdd(s.abilityId) && hitS(s)));
+                mark("v116 growth: diamond card with a grown part and a catch-up", dia.Any(s => ControllerRules.HasGrowth(s.abilityId) && s.state.growth > 0 && s.state.growthCatchup > 0 && hitS(s)));
+                mark("v116 growth: diamond C135 base add", baseD("C135"));
+                mark("v116 growth: diamond C148 (per-roll bonus and growth)", addD("C148"));
+                foreach (string id in new[] { "C54", "C58", "C100", "C125" }) mark("v116 growth: diamond multiplier " + id + " (1 + 1.5 x excess)", f6(id, 2));
+                mark("v116 growth: GrowthHalf, diamond with an odd grown part (halved, then 4x)", half && dia.Any(s => ControllerRules.HasGrowth(s.abilityId) && !ControllerRules.IsGrowthMultiplier(s.abilityId) && s.state.growth % 2 == 1 && hitS(s)));
+                mark("v116 growth: GrowthHalf, diamond growth multiplier", half && dia.Any(s => ControllerRules.IsGrowthMultiplier(s.abilityId) && s.state.growth > 0 && hitS(s)));
+                mark("v116 growth: one-star and diamond sources of one growth card", live.Where(s => ControllerRules.HasGrowth(s.abilityId) && hitS(s)).GroupBy(s => s.abilityId).Any(g => g.Select(s => s.star).Distinct().Count() == 2));
+                mark("v116 C141 diamond", addD("C141"));
+                mark("v116 MultiplierHalf halves a diamond factor", multHalf6 && real.multiplierFactors.Any(f => isDia(f.emitterId) && BigInteger.Parse(f.numerator) > BigInteger.Parse(f.denominator)));
+                mark("v116 MultiplierHalf with a diamond growth multiplier", multHalf6 && real.multiplierFactors.Any(f => isDia(f.emitterId) && ControllerRules.IsGrowthMultiplier(f.abilityId)));
+                mark("v116 BaseAddHalf with a diamond whole-hand base add", baseHalf6 && real.controllerBaseAdds.Any(a => isDia(a.emitterId)));
+                mark("v116 BaseAddHalf with a diamond per-die add", baseHalf6 && trace6 != null && trace6.dice.Any(d => d.steps.Any(x => x.kind == "contribution" && isDia(x.emitterId))));
+                mark("v116 BaseAddHalf with a diamond counted add or C160", baseHalf6 && ((dT("C27") && real.pairBaseAdd > 0) || (dT("C48") && real.emptySlotBaseAdd > 0) || (dT("C50") && real.steadyBaseAdd > 0) || (dT("C160") && real.retriggerBaseAdd > 0)));
+                mark("v116 C160 diamond base add", dT("C160") && real.retriggerBaseAdd > 0);
+                // 2.5 the mimic
+                var mim = live.Where(s => s.emitterDefinitionId == "C41").ToArray();
+                mark("v116 mimic: one-star mimic of a diamond reads one star (2.5-a)", mim.Any(s => s.star == 1 && byId[s.stateOwnerId].star == 2 && hitS(s)));
+                mark("v116 mimic: diamond mimic of a diamond reads the diamond (2.5-b)", mim.Any(s => s.star == 2 && hitS(s)));
+                mark("v116 mimic: diamond mimic of a one-star card", mim.Any(s => byId[s.emitterId].star == 2 && byId[s.stateOwnerId].star == 1 && hitS(s)));
+                mark("v116 mimic: a chain with a one-star mimic in it ends at a diamond (2.5-c)", mim.Any(s => byId[s.emitterId].star == 2 && byId[s.stateOwnerId].star == 2 && s.star == 1));
+                mark("v116 mimic: one-star mimic of a diamond growth card", mim.Any(s => s.star == 1 && byId[s.stateOwnerId].star == 2 && ControllerRules.HasGrowth(s.abilityId) && hitS(s)));
+                mark("v116 mimic: diamond mimic of a diamond growth card", mim.Any(s => s.star == 2 && ControllerRules.HasGrowth(s.abilityId) && hitS(s)));
+                // 2.5-e C53 positions
+                var c53 = live.Where(s => s.abilityId == "C53").ToArray();
+                Func<AbilitySource, int> posOf = s => choices.First(c => c.ownerInstanceId == s.stateOwnerId).position;
+                mark("v116 C53: diamond owner", c53.Any(s => s.star == 2 && s.emitterDefinitionId == "C53"));
+                mark("v116 C53: diamond source at position 0 (x1)", c53.Any(s => s.star == 2 && posOf(s) == 0));
+                mark("v116 C53: position 0, one owner read at both stars (x1 and x0.5)", c53.GroupBy(s => s.stateOwnerId).Any(g => g.Select(s => s.star).Distinct().Count() == 2 && posOf(g.First()) == 0));
+                mark("v116 C53: a choice without a position, diamond source", c53.Any(s => s.star == 2 && posOf(s) < 0));
+                mark("v116 C53: MultiplierHalf with a diamond source", multHalf6 && c53.Any(s => s.star == 2));
+                // 6.1 C158's cap, 6.2 C151
+                int cap158 = cfg.Controller("C158").parameters.maxRepeatedScores;
+                mark("v116 C158: more repeated scores than the cap", f6("C158", 1) && real.repeatedScores > cap158 && real.repeatedScoresCounted == cap158);
+                mark("v116 C158: exactly the cap", (f6("C158", 1) || f6("C158", 2)) && real.repeatedScores == cap158);
+                mark("v116 C158: diamond over the cap", f6("C158", 2) && real.repeatedScores > cap158);
+                mark("v116 C158: diamond below the cap", f6("C158", 2) && real.repeatedScores < cap158);
+                mark("v116 C158: one-star and diamond sources", f6("C158", 1) && f6("C158", 2));
+                mark("v116 C151: one-star factor with empty slots", f6("C151", 1));
+                mark("v116 C151: diamond bonus and factor", f6("C151", 2) && addD("C151"));
+                // 11 enchantment lists
+                Func<AbilitySource, bool> scoring = s => s.HasEnchantment("base10") || s.HasEnchantment("mult2");
+                mark("v116 enchantments: base10 and mult2 on one triggered source", !silence6 && live.Any(s => hitS(s) && s.HasEnchantment("base10") && s.HasEnchantment("mult2")));
+                mark("v116 enchantments: a scoring one that is not the first of the list", !silence6 && live.Any(s => hitS(s) && s.enchantmentIds.Length >= 2 && s.enchantmentIds.Skip(1).Any(x => x == "base10" || x == "mult2")));
+                mark("v116 enchantments: three on one card", st.controllers.Any(c => c.Enchantments().Length >= 3));
+                mark("v116 enchantments: a list on a triggered diamond", !silence6 && dia.Any(s => hitS(s) && s.enchantmentIds.Length >= 2 && scoring(s)));
+                mark("v116 enchantments: a list under EnchantSilence", silence6 && live.Any(s => hitS(s) && s.enchantmentIds.Length >= 2 && scoring(s)));
+                mark("v116 enchantments: slotless further down the list", st.controllers.Any(c => (c.extraEnchantmentIds ?? Array.Empty<string>()).Contains("slotless")));
+                mark("v116 enchantments: a list on a card that did not trigger", live.Any(s => !hitS(s) && s.enchantmentIds.Length >= 2 && scoring(s)));
+                // 7 the X-class cards whose diamond scores or triggers differently
+                var cols = real.effectiveColors; bool innerSpread = Enumerable.Range(1, Math.Max(0, cnt - 2)).Any(i => cols[i] == "blue" && cols[i - 1] == "red" && cols[i + 1] == "red");
+                mark("v116 C07 diamond on three or more dice", dT("C07") && cnt >= 3);
+                mark("v116 C07 diamond and one-star, three dice (only the diamond)", dT("C07") && cnt >= 3 && live.Any(s => s.abilityId == "C07" && s.star == 1 && !hitS(s)));
+                mark("v116 C15 diamond on an end die only", dT("C15") && !innerSpread);
+                mark("v116 C15 diamond and one-star, only the diamond", dT("C15") && live.Any(s => s.abilityId == "C15" && s.star == 1 && !hitS(s)));
+                mark("v116 C21 diamond per-die add", dieAdd("C21")); mark("v116 C22 diamond per-die add", dieAdd("C22"));
+                mark("v116 C21 / C22 one-star never triggers", live.Any(s => (s.abilityId == "C21" || s.abilityId == "C22") && s.star == 1 && !hitS(s)));
+                mark("v116 C26 diamond on two dice", dT("C26") && cnt == 2);
+                mark("v116 C26 diamond held, three or more dice (no)", dHeld("C26") && !dT("C26") && cnt >= 3);
+                mark("v116 C12 diamond per-die add", dieAdd("C12")); mark("v116 C12 diamond per-die add under PipFlip", flip6 && dieAdd("C12"));
+                mark("v116 C12 diamond: an even die gets nothing", dHeld("C12") && trace6 != null && trace6.dice.Any(d => !d.steps.Any(x => x.kind == "contribution" && x.sourceId == "C12") && !d.steps.Any(x => x.kind == "sealed")));
+                mark("v116 C124 diamond per-die add at the top weight", dieAdd("C124"));
+                mark("v116 C124 diamond held, face below the top weight", dHeld("C124") && sub.Any(d => DieFacts.Face(d).baseWeight < cfg.maxFaceWeight));
+                mark("v116 C94 diamond per-die add (4x the opposite pip)", dieAdd("C94"));
+                mark("v116 C94 diamond with C158 (four per unsealed die)", dT("C94") && (f6("C158", 1) || f6("C158", 2)));
+                mark("v116 C45 diamond die factor", dieMul("C45")); mark("v116 C93 diamond die factor", dieMul("C93"));
+                mark("v116 C45 one-star and diamond on the same die", trace6 != null && trace6.dice.Any(d => d.steps.Any(x => x.kind == "controller_die" && x.sourceId == "C45" && isDia(x.emitterId)) && d.steps.Any(x => x.kind == "controller_die" && x.sourceId == "C45" && !isDia(x.emitterId))));
+                int one29 = live.Count(s => s.abilityId == "C29" && s.star == 1), two29 = live.Count(s => s.abilityId == "C29" && s.star == 2);
+                mark("v116 C29 diamond: +3.00 on a straight", addD("C29"));
+                mark("v116 C29 diamond: a straight only its reduction makes", two29 > 0 && real.triggeredControllerIds.Contains("C29") && real.straightRunLength < HandEvaluator.RequiredStraightLength(cfg, one29 + two29));
+                mark("v116 C29 diamond with a one-star C29", two29 > 0 && one29 > 0 && real.triggeredControllerIds.Contains("C29"));
+                mark("v116 C29 one-star: no additive entry", one29 > 0 && real.triggeredControllerIds.Contains("C29") && !real.additiveEntries.Any(e => e.abilityId == "C29" && !isDia(e.emitterId)));
+                mark("v116 C73 diamond bonus per pool red die", addD("C73"));
+                mark("v116 C126 diamond base add per pool die", baseD("C126"));
+                bool d146 = dHeld("C146"), o146 = live.Any(s => s.abilityId == "C146" && s.star == 1), d25 = dHeld("C25");
+                mark("v116 C146 diamond: red group +2", d146 && !d25 && real.redBonusCount == 2);
+                mark("v116 C146 diamond with a one-star C146 (the largest, not the sum)", d146 && o146 && !d25 && real.redBonusCount == 2);
+                mark("v116 C25 diamond: red group +1", d25 && !d146 && !o146 && real.redBonusCount == 1);
+                mark("v116 C25 diamond with a one-star C146 (+2)", d25 && o146 && !d146 && real.redBonusCount == 2);
+                mark("v116 C25 diamond with a diamond C146 (+3)", d25 && d146 && real.redBonusCount == 3);
+                mark("v116 C137 diamond: bonus per match", addD("C137"));
+                mark("v116 C137 one-star and diamond sources triggered", real.additiveEntries.Any(e => e.abilityId == "C137" && isDia(e.emitterId)) && real.additiveEntries.Any(e => e.abilityId == "C137" && !isDia(e.emitterId)));
+                mark("v116 C138 one-star and diamond sources triggered", f6("C138", 1) && f6("C138", 2));
+                mark("v116 C138 diamond: fewer sources triggered than held", dHeld("C138") && live.Count(s => s.abilityId == "C138") > real.multiplierFactors.Count(f => f.abilityId == "C138"));
+                mark("v116 C01 / C43 diamond in the after-score plan", (dT("C01") && real.afterScorePlan.earnedGold >= cfg.Controller("C01").ParametersFor(2).goldPerValidSubmission) || (dT("C43") && real.afterScorePlan.upgradeRequested >= cfg.Controller("C43").ParametersFor(2).levelAddPerSource));
+            }
             mark("red group bonus (C146)", real.redBonusCount > 0); mark("gold spent (C138)", real.afterScorePlan.goldSpent > 0);
             mark("C138: fewer sources triggered than held", sources.Count(s => s.abilityId == "C138") * cfg.Controller("C138").parameters.goldCost > real.afterScorePlan.goldSpent && sources.Any(s => s.abilityId == "C138"));
             mark("face changes planned", real.afterScorePlan.faceChanges.Length > 0); mark("sealed die", real.sealedDice.Any(x => x));
@@ -573,7 +727,7 @@ public static class Program
         if (duplicateBuilds == 0 || twoCopyBuilds == 0 || threeCopyBuilds == 0 || duplicateCopiedByMimicBuilds == 0) gaps.Add("duplicate build classes");
         if (feature.GetValueOrDefault("two C53 owners with different frozen draws") == 0 || feature.GetValueOrDefault("C53 owner copied by a mimic") == 0) gaps.Add("independent and mimicked C53 draws");
         // p1.1.1: every new state and zone listed under "v111 ..." must have been exercised at least once.
-        foreach (var kv in feature) if ((kv.Key.StartsWith("v111 ", StringComparison.Ordinal) || kv.Key.StartsWith("v115 ", StringComparison.Ordinal)) && kv.Value == 0) gaps.Add(kv.Key);
+        foreach (var kv in feature) if ((kv.Key.StartsWith("v111 ", StringComparison.Ordinal) || kv.Key.StartsWith("v115 ", StringComparison.Ordinal) || kv.Key.StartsWith("v116 ", StringComparison.Ordinal)) && kv.Value == 0) gaps.Add(kv.Key);
         for (int g141 = 0; g141 < cfg.Controller("C141").parameters.expireGrowth; g141++) if (feature.GetValueOrDefault("v111 C141 with " + g141 + " stages survived") == 0) gaps.Add("C141 countdown " + g141);
         Console.WriteLine(gaps.Count == 0 ? "\ncoverage: OK, every scoring controller, scoring boss modifier and scoring effect was present and took effect at least once" : "\ncoverage: GAPS " + string.Join(",", gaps));
         if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, cases = n, mismatches = bad, maxRelativeError = maxRel,

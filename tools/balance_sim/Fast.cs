@@ -18,6 +18,14 @@
 // the first submission; C84 / C85 on an exact count; C86 a power of pair kinds; C103's third tier; the growth kinds hand
 // add (gKind 4), conditional additive (5) and per-item base (6, C135); per-die adds of C24 / C34 / C35. Every number is
 // read from the configuration, exactly as ScoreCalculator.Evaluate reads it.
+// p1.1.6 (docs/specs/v116/RULES_DELTA.md 2, 6, 7, 11; DIAMOND_PARAMS.md): every source reads the parameters of its star
+// (ControllerRules.Parameters). Params.D is the same table read from the diamond parameters; Build counts the star-2
+// sources of each ability in cnt2 and every per-source term is n1 x one-star value + n2 x diamond value (S / Split).
+// A growth source reads its one-star value (the grown part halved first), a diamond four times that, a diamond growth
+// multiplier 1 + 1.5 x (g - 1); C53 owners draw a table position that each source looks up in the table of its own
+// star; C158 counts at most maxRepeatedScores; a card's enchantments are a list, each kind once per triggered source;
+// the diamond-only effects (C07 / C15 / C26 triggers, per-die adds of C12 / C21 / C22 / C124, C29 +3.00, C73 per pool
+// red, C94 x4, C126 base per pool die, C146 / C25 red-group bonus) follow ScoreCalculator and ScoreExplanation.DescribeDie.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -46,6 +54,8 @@ public sealed class FDie
 {
     public string id;
     public int[] pip = new int[6], opp = new int[6]; public bool[] red = new bool[6], gold = new bool[6], tex = new bool[6];
+    /// <summary>p1.1.6 (C124 diamond): the face already has the top weight.</summary>
+    public bool[] capW = new bool[6];
     public double[] cdf = new double[6];
     public bool glass, temp, monoColor, monoPip; public int six;
 }
@@ -55,14 +65,14 @@ public sealed class Sub
 {
     public int n;
     public readonly int[] pip = new int[12], six = new int[12], opp = new int[12];
-    public readonly bool[] red = new bool[12], gold = new bool[12], glass = new bool[12], tex = new bool[12], monoC = new bool[12], monoP = new bool[12], temp = new bool[12];
+    public readonly bool[] red = new bool[12], gold = new bool[12], glass = new bool[12], tex = new bool[12], monoC = new bool[12], monoP = new bool[12], temp = new bool[12], capW = new bool[12];
     /// <summary>Rolls left / rolls thrown this hand.</summary>
     public int rolls, rollsUsed = 1;
     /// <summary>Pool dice (rolled, alive, not submitted): count, pip sum, how many show C71's pip, how many show a red face.</summary>
     public int poolN, poolSum, poolHot, poolRed;
     public void Put(int k, FDie d, int f)
     {
-        pip[k] = d.pip[f]; red[k] = d.red[f]; gold[k] = d.gold[f]; glass[k] = d.glass; six[k] = d.six; opp[k] = d.opp[f]; tex[k] = d.tex[f]; monoC[k] = d.monoColor; monoP[k] = d.monoPip; temp[k] = d.temp;
+        pip[k] = d.pip[f]; red[k] = d.red[f]; gold[k] = d.gold[f]; glass[k] = d.glass; six[k] = d.six; opp[k] = d.opp[f]; tex[k] = d.tex[f]; monoC[k] = d.monoColor; monoP[k] = d.monoPip; temp[k] = d.temp; capW[k] = d.capW[f];
     }
     public void SetPool(FDie[] dice, int[] face, int mask, int hotPip)
     {
@@ -176,7 +186,9 @@ public sealed class Params
     public readonly bool p20full, p36empty, p37empty, p68first;
     public readonly bool[] p34 = new bool[9], p35 = new bool[9];
     /// <summary>RULES_DELTA 3.1: the run a straight needs with `sources` effective C29 sources (HandEvaluator.RequiredStraightLength).</summary>
-    public int ReqLen(int sources) => sources <= 0 ? minStraight : Math.Max(p29floor, minStraight - (int)Math.Min(minStraight, (long)sources * p29red));
+    /// p1.1.6 (DIAMOND_PARAMS C29): a diamond source shortens the run by its own reduction (D.p29red); the floor is the same.
+    public int ReqLen(int sources, int diamondSources = 0) => sources <= 0 && diamondSources <= 0 ? minStraight
+        : Math.Max(p29floor, minStraight - (int)Math.Min(minStraight, (long)Math.Max(0, sources) * p29red + (long)Math.Max(0, diamondSources) * D.p29red));
     /// <summary>The retriggers ONE triggered C147 source gives the first die with `poolN` dice left in the pool.</summary>
     public int C147Times(int poolN) => Math.Min(p147max, poolN * p147rt);
     // p1.0.0
@@ -194,9 +206,33 @@ public sealed class Params
     readonly Dictionary<string, ModFx> fx = new Dictionary<string, ModFx>(StringComparer.Ordinal);
     public ModFx Fx(string modifierId) => string.IsNullOrEmpty(modifierId) ? ModFx.None : fx[modifierId];
     public static string Cid(int a) => "C" + a.ToString("D2");
-    public Params(GameConfig c)
+    // p1.1.6 (RULES_DELTA 2.2, 6.1, 7-d; DIAMOND_PARAMS). `star` is the star this table is read at; D is the diamond table
+    // (itself for the diamond table). The new numbers: the per-die adds only a diamond has (C12 on the dice it changed, C21 /
+    // C22 on every die, C124 on a face at the top weight), C126's base points per pool die, C73's bonus per pool red die,
+    // C94's opposite-pip factor (1 at one star), the red-group bonus of C146 (1 at one star) and of a diamond C25, the
+    // largest count a diamond C26 acts on, C158's cap (the one-star value at either star), C05's rolls, and how a diamond
+    // reads growth (gRead: hundredths of the one-star value; gExcess: hundredths of the excess over 1 of a growth multiplier).
+    public readonly int star;
+    public readonly Params D;
+    public readonly int p12odd, p21add, p22add, p124cap, p126add, p73add, p94mult, p146bonus, p25bonus, p26max, p158max, p5grant;
+    public readonly int[] gRead = new int[N], gExcess = new int[N];
+    /// <summary>The diamond parameter keys the fast scorer knows how to read (or that never score). A configuration with any
+    /// other key stops the simulator instead of being scored as if the key were not there.</summary>
+    static readonly HashSet<string> KnownDiamondKeys = new HashSet<string>(StringComparer.Ordinal) {
+        "goldPerValidSubmission", "scoreMultiplier100", "retriggers", "rollGrant", "baseAddPerDistinctPip", "growthReadingMultiplier100", "perDieAdd", "oddPerDieAdd", "minOneAdd100", "minTwoAdd100",
+        "capacityDelta", "redGroupBonus", "maxRequiredDice", "baseAddPerDistinctPairedPip", "lengthReductionPerSource", "additiveBonus100", "probabilityPointsPerSource", "delta", "allSubmittedDice",
+        "levelAddPerSource", "baseAddPerFrozenGold", "matchingDieContributionMultiplier", "additivePerController100", "multiplierPerController100", "baseAddPerEmptySubmitSlot", "additivePerFive100", "baseAdd",
+        "sellPriceAddPerSuccessfulStageFinalize", "factorUnits2", "growthExcessMultiplier100", "additivePerPermanentDie100", "baseAddPerPoolDie", "stepNumerator", "stepDenominator", "poolPipSumMultiplier",
+        "additivePerPoolRed100", "baseAddPerExtraRoll", "baseAddPerPair", "dieContributionMultiplier", "oppositePipMultiplier", "goldPerStage", "interestPrincipalAdd", "goldPerTrigger", "priceDelta", "saleBonusPerStage",
+        "strictScoreMultiplier100", "looseScoreMultiplier100", "baseAddPerPip", "evenRetriggers", "itemsPerStage", "giftChoices", "giftPicks", "cardsPerStage", "enchantsPerBoss", "passes", "dicePerBoss", "allFaces",
+        "facesPerDie", "alsoOppositeFace", "weightToCap", "perDieAddAtCap", "pipToMax", "allOtherDice", "uses", "goldPerBoss", "goldPerPressure", "baseAddPerItem", "dicePerStage", "temporaryDiceCap", "additivePerMatch100",
+        "additivePerGoldStep100", "goldPerSale", "initialAdditive100", "decayPerClear100", "additivePerPoolDie100", "retriggersPerPoolDie", "maxRetriggers", "additivePerUnusedRoll100", "additivePerPreviousSubmit100",
+        "additivePerEmptyOrdinarySlot100", "multiplierPerEmptyOrdinarySlot100", "additivePerCommon100", "freeUnlocksPerHand", "enhancedScoreMultiplier100", "perMissingDie100", "maxScoreMultiplier100", "echoMultiplier100",
+        "baseMultiplier100", "perExtraPip100", "baseAddPerRetrigger" };
+    public Params(GameConfig c) : this(c, 1) { }
+    Params(GameConfig c, int star)
     {
-        cfg = c;
+        cfg = c; this.star = star;
         if (c.handDefinitions.Length != Hands) throw new NotSupportedException("Fast scorer assumes 14 hand rows (p1.1.5).");
         for (int i = 0; i < Hands; i++) { var h = c.handDefinitions[i]; hId[i] = h.id; hIndex[h.id] = i; hBase[i] = h.baseMult100; hInc[i] = h.incrementPerLevel100; hPri[i] = h.structuralPriority; }
         PAIR = hIndex["pair"]; TWO_PAIR = hIndex["two_pair"]; TRIPS = hIndex["trips"]; FULL = hIndex["full_house"]; THREE_PAIR = hIndex["three_pair"]; QUADS = hIndex["quads"]; TWO_TRIPS = hIndex["two_trips"];
@@ -207,16 +243,20 @@ public sealed class Params
         var b = c.Color("all_blue"); var r = c.Color("all_red"); blueBase = b.baseAdd100; blueInc = b.addPerLevel100; redBase = r.baseAdd100; redInc = r.addPerLevel100;
         foreach (var rr in c.redRewards) redTable[rr.count] = rr.factor100;
         redCap = c.debug.redGroupCapForExperiments; if (redCap > 8) throw new NotSupportedException("Fast scorer assumes a red reward table of at most 8.");
-        Func<int, ControllerParameters> p = id => c.Controller(Cid(id)).parameters;
+        Func<int, ControllerParameters> p = id => c.Controller(Cid(id)).ParametersFor(star);
         // Fixed factors and fixed bonuses straight from the configuration, exactly as ScoreCalculator's default
         // branches read them. The cards with their own formula are listed here and handled one by one in Score.
         // p1.1.5: C86 (power of pair kinds) and C159 (straight length) have their own factor; C74, C82, C142, C149 are plain
         // fixed factors (C74 also keeps its fixed bonus).
-        var ownFactor = new HashSet<int> { 47, 49, 53, 71, 86, 87, 89, 103, 151, 155, 157, 158, 159 }; var ownBonus = new HashSet<int> { 19, 47, 49, 63, 137, 139, 141, 147, 148, 150, 151, 152 };
+        var ownFactor = new HashSet<int> { 47, 49, 53, 71, 86, 87, 89, 103, 151, 155, 157, 158, 159 }; var ownBonus = new HashSet<int> { 19, 47, 49, 63, 73, 137, 139, 141, 147, 148, 150, 151, 152 };
         var fm = new List<int>(); var fa = new List<int>();
         foreach (var d in c.controllers)
         {
-            int a = int.Parse(d.id.Substring(1)); var q = d.parameters;
+            // p1.1.6: this table's values are those of its star; a card is on the fixed lists when either star gives it a
+            // fixed factor / bonus (C29 only has a bonus as a diamond), so both tables list the same cards.
+            int a = int.Parse(d.id.Substring(1)); var q = d.ParametersFor(star); var q1 = d.parameters; var q2 = d.ParametersFor(2);
+            gRead[a] = q.growthReadingMultiplier100; gExcess[a] = q.growthExcessMultiplier100;
+            foreach (string key in ConfigJsonContract.DiamondKeys(d.id)) if (!KnownDiamondKeys.Contains(key)) throw new NotSupportedException("Fast scorer does not know the diamond parameter " + d.id + "." + key + ".");
             gKind[a] = ControllerRules.IsGrowthAdditive(d.id) ? 1 : ControllerRules.IsGrowthBase(d.id) ? 2 : ControllerRules.IsGrowthMultiplier(d.id) ? 3
                 : ControllerRules.IsGrowthHandAdd(d.id) ? 4 : ControllerRules.IsGrowthConditionalAdditive(d.id) ? 5 : ControllerRules.IsGrowthPerItemBase(d.id) ? 6 : 0;
             if (gKind[a] != 0) { gStart[a] = q.growthStart; gEvent[a] = q.growthEvent; }
@@ -224,8 +264,12 @@ public sealed class Params
             // ScoreCalculator's default branches: a growth multiplier multiplies by its value, any other card by a positive
             // scoreMultiplier100; the additive and conditional-additive growth cards add their value, any other card its
             // additiveBonus100.
-            if (gKind[a] != 3 && !ownFactor.Contains(a) && q.scoreMultiplier100 > 0) { mult[a] = q.scoreMultiplier100 / 100.0; fm.Add(a); }
-            if (gKind[a] != 1 && gKind[a] != 5 && !ownBonus.Contains(a) && q.additiveBonus100 != 0) { add100[a] = q.additiveBonus100; fa.Add(a); }
+            if (gKind[a] != 3 && !ownFactor.Contains(a) && (q1.scoreMultiplier100 > 0 || q2.scoreMultiplier100 > 0))
+            {
+                if ((q1.scoreMultiplier100 > 0) != (q2.scoreMultiplier100 > 0)) throw new NotSupportedException("Fast scorer assumes a fixed factor at both stars or at neither: " + d.id);
+                mult[a] = q.scoreMultiplier100 / 100.0; fm.Add(a);
+            }
+            if (gKind[a] != 1 && gKind[a] != 5 && !ownBonus.Contains(a) && (q1.additiveBonus100 != 0 || q2.additiveBonus100 != 0)) { add100[a] = q.additiveBonus100; fa.Add(a); }
         }
         FixedMul = fm.ToArray(); FixedAdd = fa.ToArray();
         if (!GrowthMul.All(a => gKind[a] == 3) || !GrowthAddi.All(a => gKind[a] == 1) || !GrowthBase.All(a => gKind[a] == 2) || !GrowthHand.All(a => gKind[a] == 4) || !GrowthCond.All(a => gKind[a] == 5) || !GrowthItem.All(a => gKind[a] == 6)
@@ -233,6 +277,10 @@ public sealed class Params
             throw new NotSupportedException("Fast scorer's growth card lists differ from ControllerRules.");
         catchAdd = c.growthCatchupPerCycle.additive; catchBase = c.growthCatchupPerCycle.@base; catchMul = c.growthCatchupPerCycle.multiplier;
         c53units = p(53).factorUnits2; c53mean = c53units.Average() / 2.0;
+        // p1.1.6
+        p12odd = p(12).oddPerDieAdd; p21add = p(21).perDieAdd; p22add = p(22).perDieAdd; p124cap = p(124).perDieAddAtCap; p126add = p(126).baseAddPerPoolDie; p73add = p(73).additivePerPoolRed100;
+        p94mult = star == 2 ? p(94).oppositePipMultiplier : 1; p146bonus = star == 2 ? p(146).redGroupBonus : 1; p25bonus = star == 2 ? p(25).redGroupBonus : 0; p26max = star == 2 ? p(26).maxRequiredDice : p(26).requiredDice;
+        p158max = c.Controller("C158").parameters.maxRepeatedScores; p5grant = p(5).rollGrant;
         p3idx = p(3).index; p10pip = p(10).pip; p10add = p(10).perDieAdd; p12add = p(12).oddToEvenAdd; p13add = p(13).oddPerDieAdd;
         p17add = p(17).perDieAdd; foreach (int v in p(17).pips) p17[v] = true; p19one = p(19).minOneAdd100; p19two = p(19).minTwoAdd100; p20pip = p(20).lastActualCapacitySlotPip; p20add = p(20).perDieAdd;
         p24from = p(24).redGroupKeyFrom; p24to = p(24).redGroupKeyTo; p27add = p(27).baseAddPerDistinctPairedPip; p28min = p(28).minDistinctPairs; p30min = p(30).minSamePip; p31min = p(31).minSamePip;
@@ -278,6 +326,17 @@ public sealed class Params
         p159base = p(159).baseMultiplier100; p159per = p(159).perExtraPip100; p160add = p(160).baseAddPerRetrigger;
         foreach (var d in c.controllers) isCommon[int.Parse(d.id.Substring(1))] = d.rarity == p(152).rarity;
         foreach (var m in c.bossModifiers) fx[m.id] = ModFx.Of(m);
+        D = star == 1 ? new Params(c, 2) : this;
+        // What Score takes from the one-star table for both stars (trigger thresholds, target pips, costs, indices): the
+        // diamond parameters must not change them. One-star cards have none of the diamond-only per-die adds.
+        if (star == 1 && (D.p138cost != p138cost || D.p10pip != p10pip || D.p20pip != p20pip || D.p71pip != p71pip || D.p143req != p143req || D.p80sum != p80sum || D.p24from != p24from || D.p24to != p24to || D.p12add != p12add
+            || D.p29floor != p29floor || D.p64idx != p64idx || D.p108idx != p108idx || D.p139gold != p139gold || D.p149req != p149req || D.p153ord != p153ord || D.p156div != p156div || D.p155fours != p155fours
+            || D.p11pk != p11pk || D.p86pk != p86pk || D.p28min != p28min || D.p30min != p30min || D.p31min != p31min || D.p32d != p32d || D.p33min != p33min || D.p33diff != p33diff || D.p69min != p69min
+            || D.p75max != p75max || D.p84min != p84min || D.p85min != p85min || D.p88min != p88min || D.p91min != p91min || D.p103looseMax != p103looseMax || D.p104min != p104min || D.p106min != p106min
+            || D.p109min != p109min || D.p127min != p127min || D.p82mask != p82mask || D.p20full != p20full || D.p65full != p65full || D.p36empty != p36empty || D.p37empty != p37empty || D.p68first != p68first
+            || !D.p17.SequenceEqual(p17) || !D.p66.SequenceEqual(p66) || !D.p67.SequenceEqual(p67) || !D.p34.SequenceEqual(p34) || !D.p35.SequenceEqual(p35) || D.c53units.Length != c53units.Length
+            || p12odd != 0 || p21add != 0 || p22add != 0 || p124cap != 0 || p126add != 0 || p73add != 0))
+            throw new NotSupportedException("Fast scorer assumes the diamond parameters keep the one-star trigger thresholds.");
     }
 }
 
@@ -285,12 +344,22 @@ public sealed class Build
 {
     public Params P;
     public int[] cnt = new int[Params.N], eb = new int[Params.N], em = new int[Params.N];
+    /// <summary>p1.1.6: per ability, the star-2 sources among cnt (they read P.D); eb / em count the base10 / mult2
+    /// enchantments of the one-star sources, eb2 / em2 those of the star-2 sources (a card may carry both kinds); the C45
+    /// star-2 sources by colour; per C138 source its factor; per C137 source whether it reads the diamond parameters.</summary>
+    public int[] cnt2 = new int[Params.N], eb2 = new int[Params.N], em2 = new int[Params.N];
+    public int c45Red2, c45Blue2; public double[] m138 = Array.Empty<double>(); public bool[] two137 = Array.Empty<bool>();
+    /// <summary>n1 x v1 + n2 x v2: one parameter summed over the sources of ability a, each at its own star.</summary>
+    public int S(int a, int v1, int v2) => (cnt[a] - cnt2[a]) * v1 + cnt2[a] * v2;
+    /// <summary>The repeated-scoring count of the last Score (what C158 reads, before its cap).</summary>
+    public int lastRepeated;
     /// <summary>Growth cards, per ability over its sources (a mimic reads its target's value): the sum of the values
     /// for additive (hundredths) and base (points) cards, the product of value / 100 for multiplier cards.
     /// gHalf is the same with the grown part halved and rounded down per source (boss effect GrowthHalf).</summary>
     public double[] gFull = new double[Params.N], gHalf = new double[Params.N];
-    /// <summary>p1.1.5 C135 (per-item base growth): the growth value of each of its sources in source order, full / with the
-    /// grown part halved. Its base add is per source, items x (baseAddPerItem + value), halved per source under BaseAddHalf.</summary>
+    /// <summary>p1.1.5 C135 (per-item base growth): per source in source order, baseAddPerItem + its growth reading (p1.1.6:
+    /// both at the star of the source), full / with the grown part halved. Its base add is per source, items x that
+    /// number, halved per source under BaseAddHalf.</summary>
     public long[] g135Full = Array.Empty<long>(), g135Half = Array.Empty<long>();
     /// <summary>p1.1.5, what the last Score call saw (read by the bot's growth estimates and by verify):
     /// the retrigger events of unsealed dice (C160), the longest run, the run a straight needs, whether it was a straight,
@@ -325,8 +394,9 @@ public sealed class Build
     /// <summary>C53 product: expectation when planning, or exact product after SetRandomChoices.
     /// Independent real cards draw separately; mimics share their state owner's draw.</summary>
     public double c53Factor = 1;
-    string[] c53Owners = Array.Empty<string>(); int[] c53OwnerCopies = Array.Empty<int>();
-    string[] sourceIds = Array.Empty<string>(); int[] sourceAbilities = Array.Empty<int>();
+    /// <summary>p1.1.6 (RULES_DELTA 2.5-e): per C53 owner, the star each of its sources (itself and its mimics) reads.</summary>
+    string[] c53Owners = Array.Empty<string>(); int[][] c53OwnerStars = Array.Empty<int[]>();
+    string[] sourceIds = Array.Empty<string>(); int[] sourceAbilities = Array.Empty<int>(); bool[] sourceTwo = Array.Empty<bool>();
     /// <summary>Triggered source positions, preserving distinct instance IDs even for the same ability.</summary>
     public ulong lastSourceHits;
     public HitSet lastHits; public int lastRedN, lastRedCount;
@@ -372,33 +442,49 @@ public sealed class Build
         var activeSources = sources.Where(s => s.abilityId != null).ToArray();
         if (activeSources.Length > 64) throw new NotSupportedException("Fast scorer supports at most 64 active controller sources.");
         b.sourceIds = activeSources.Select(s => s.emitterId).ToArray();
-        b.sourceAbilities = activeSources.Select(s => int.Parse(s.abilityId.Substring(1))).ToArray();
+        b.sourceAbilities = activeSources.Select(s => int.Parse(s.abilityId.Substring(1))).ToArray(); b.sourceTwo = activeSources.Select(s => s.star == 2).ToArray();
         var randomOwners = activeSources.Where(s => s.abilityId == "C53").GroupBy(s => s.stateOwnerId, StringComparer.Ordinal).ToArray();
-        b.c53Owners = randomOwners.Select(g => g.Key).ToArray(); b.c53OwnerCopies = randomOwners.Select(g => g.Count()).ToArray();
-        // E[X^k] for one owner copied k times; multiply across independent owners. Under MultiplierHalf every source's
-        // factor is halved on its own (RULES_DELTA 4.5).
-        foreach (int copies in b.c53OwnerCopies) b.c53Factor *= P.c53units.Average(u => PowI(b.fx.multHalf ? ModFx.Half(u / 2.0) : u / 2.0, copies));
+        b.c53Owners = randomOwners.Select(g => g.Key).ToArray(); b.c53OwnerStars = randomOwners.Select(g => g.Select(s => s.star).ToArray()).ToArray();
+        // One owner draws one table position; each of its sources (itself and its mimics) reads that position in the table
+        // of its own star (p1.1.6, RULES_DELTA 2.5-e). The expectation is the mean over the positions of the product of
+        // the sources' factors; multiply across independent owners. Under MultiplierHalf every source's factor is halved
+        // on its own (RULES_DELTA 4.5).
+        foreach (var stars in b.c53OwnerStars) { double sum = 0; for (int pos = 0; pos < P.c53units.Length; pos++) sum += b.C53Product(stars, pos, -1); b.c53Factor *= sum / P.c53units.Length; }
         foreach (int a in Params.GrowthMul) { b.gFull[a] = 1; b.gHalf[a] = 1; b.gMulHalfFull[a] = 1; b.gMulHalfHalf[a] = 1; }
-        var gold138 = new List<byte>(); var star = new List<byte>(); var ench137 = new List<byte>(); List<long> g135f = null, g135h = null;
+        var gold138 = new List<byte>(); var mult138 = new List<double>(); var star = new List<byte>(); var ench137 = new List<byte>(); var diamond137 = new List<bool>(); List<long> g135f = null, g135h = null;
         foreach (var src in sources)
         {
             if (src.abilityId == null) continue;
             int a = int.Parse(src.abilityId.Substring(1)); b.cnt[a]++;
-            byte enchant = (byte)(src.enchantmentId == "base10" ? 1 : src.enchantmentId == "mult2" ? 2 : 0);
-            if (a == 138) gold138.Add(enchant);
-            else if (a == 137) { star.Add((byte)src.state.starPip); ench137.Add(enchant); }
-            else if (enchant == 1) b.eb[a]++; else if (enchant == 2) b.em[a]++;
-            if (a == 45) { if (src.state.activeColor == "red") b.c45Red++; else b.c45Blue++; }
-            if (a == 141) b.c141 += Math.Max(0, P.p141init - src.state.growth * P.p141decay);
+            // p1.1.6 (RULES_DELTA 2.2-a): Q is the table this source reads. Its enchantments are a list (11-b): bit 1 =
+            // base10, bit 2 = mult2, each counted once per triggered source.
+            bool two = src.star == 2; var Q = two ? P.D : P; if (two) b.cnt2[a]++;
+            byte enchant = (byte)((src.HasEnchantment(ControllerRules.BaseEnchantmentId) ? 1 : 0) | (src.HasEnchantment(ControllerRules.ScoreEnchantmentId) ? 2 : 0));
+            if (a == 138) { gold138.Add(enchant); mult138.Add(Q.mult[138]); }
+            else if (a == 137) { star.Add((byte)src.state.starPip); ench137.Add(enchant); diamond137.Add(two); }
+            else { if ((enchant & 1) != 0) { if (two) b.eb2[a]++; else b.eb[a]++; } if ((enchant & 2) != 0) { if (two) b.em2[a]++; else b.em[a]++; } }
+            if (a == 45) { if (src.state.activeColor == "red") { b.c45Red++; if (two) b.c45Red2++; } else { b.c45Blue++; if (two) b.c45Blue2++; } }
+            if (a == 141) b.c141 += Math.Max(0, Q.p141init - src.state.growth * Q.p141decay);
             if (P.gKind[a] != 0)
             {
+                // RULES_DELTA 2.3, 2.4-a: the one-star value (the grown part halved first under GrowthHalf); a diamond source
+                // reads gRead hundredths of it (four times), a diamond growth multiplier 1 + gExcess / 100 x (value / 100 - 1).
                 long full = P.gStart[a] + src.state.growthCatchup + src.state.growth, half = P.gStart[a] + src.state.growthCatchup + src.state.growth / 2;
-                if (P.gKind[a] == 3) { b.gFull[a] *= full / 100.0; b.gHalf[a] *= half / 100.0; b.gMulHalfFull[a] *= ModFx.Half(full / 100.0); b.gMulHalfHalf[a] *= ModFx.Half(half / 100.0); }
-                else { b.gFull[a] += full; b.gHalf[a] += half; if (P.gKind[a] == 2) { b.gBaseHalfFull[a] += full / 2; b.gBaseHalfHalf[a] += half / 2; } }
-                if (P.gKind[a] == 6) { (g135f ??= new List<long>()).Add(full); (g135h ??= new List<long>()).Add(half); }
+                if (P.gKind[a] == 3)
+                {
+                    double f = full / 100.0, fh = half / 100.0;
+                    if (two && Q.gExcess[a] > 0) { f = (10000.0 + (double)Q.gExcess[a] * (full - 100)) / 10000.0; fh = (10000.0 + (double)Q.gExcess[a] * (half - 100)) / 10000.0; }
+                    b.gFull[a] *= f; b.gHalf[a] *= fh; b.gMulHalfFull[a] *= ModFx.Half(f); b.gMulHalfHalf[a] *= ModFx.Half(fh);
+                }
+                else
+                {
+                    if (two && Q.gRead[a] > 0) { full = full * Q.gRead[a] / 100; half = half * Q.gRead[a] / 100; }
+                    b.gFull[a] += full; b.gHalf[a] += half; if (P.gKind[a] == 2) { b.gBaseHalfFull[a] += full / 2; b.gBaseHalfHalf[a] += half / 2; }
+                }
+                if (P.gKind[a] == 6) { (g135f ??= new List<long>()).Add(Q.p135add + full); (g135h ??= new List<long>()).Add(Q.p135add + half); }
             }
         }
-        b.e138 = gold138.ToArray(); b.star137 = star.ToArray(); b.e137 = ench137.ToArray(); b.glassBreak = P.glassBreak;
+        b.e138 = gold138.ToArray(); b.m138 = mult138.ToArray(); b.star137 = star.ToArray(); b.e137 = ench137.ToArray(); b.two137 = diamond137.ToArray(); b.glassBreak = P.glassBreak;
         if (g135f != null) { b.g135Full = g135f.ToArray(); b.g135Half = g135h.ToArray(); }
         b.starOpen = b.star137.Select(pip => !started && pip == 0).ToArray();
         b.present = Enumerable.Range(1, Params.N - 1).Where(i => b.cnt[i] > 0).ToArray();
@@ -458,6 +544,7 @@ public sealed class Build
         for (int i = 0; i < 6; i++)
         {
             f.pip[i] = faces[i].permanentPip; f.red[i] = faces[i].baseColor == "red"; f.gold[i] = faces[i].isGold; acc += units[i] / (double)cfg.probabilityUnits; f.cdf[i] = acc;
+            f.capW[i] = faces[i].baseWeight >= cfg.maxFaceWeight;
             f.tex[i] = !string.IsNullOrEmpty(faces[i].texture) && faces[i].texture != "none"; string oppId = cfg.Opposite(faces[i].faceId); f.opp[i] = faces.First(x => x.faceId == oppId).permanentPip;
         }
         f.cdf[5] = 1.0000001;
@@ -465,16 +552,26 @@ public sealed class Build
     }
 
     static double PowI(double x, int e) { double r = 1; for (int k = 0; k < e; k++) r *= x; return r; }
+    /// <summary>x times f1^n1, then (only when n2 > 0) times f2^n2: the one-star sources and the star-2 sources of a card.</summary>
+    static double Split(double x, double f1, int n1, double f2, int n2) { x *= PowI(f1, n1); if (n2 > 0) x *= PowI(f2, n2); return x; }
+    /// <summary>The product of the C53 factors of one owner's sources for table position `pos` (each source in the table
+    /// of its star), or for the bare value `units` when no position was recorded (pos &lt; 0: every source reads it).</summary>
+    double C53Product(int[] stars, int pos, int units)
+    {
+        double product = 1;
+        foreach (int s in stars) { double f = (pos >= 0 ? (s == 2 ? P.D : P).c53units[pos] : units) / 2.0; product *= fx.multHalf ? ModFx.Half(f) : f; }
+        return product;
+    }
 
     /// <summary>Freeze independently drawn C53 outcomes by state owner, matching ScoreCalculator.Evaluate.</summary>
     public void SetRandomChoices(IEnumerable<RandomMultiplierChoice> choices)
     {
-        var byOwner = choices.ToDictionary(c => c.ownerInstanceId, c => c.units2, StringComparer.Ordinal);
+        var byOwner = choices.ToDictionary(c => c.ownerInstanceId, c => c, StringComparer.Ordinal);
         double product = 1;
         for (int i = 0; i < c53Owners.Length; i++)
         {
-            if (!byOwner.TryGetValue(c53Owners[i], out int units)) throw new ArgumentException("Missing C53 outcome for " + c53Owners[i]);
-            product *= PowI(fx.multHalf ? ModFx.Half(units / 2.0) : units / 2.0, c53OwnerCopies[i]);
+            if (!byOwner.TryGetValue(c53Owners[i], out var choice)) throw new ArgumentException("Missing C53 outcome for " + c53Owners[i]);
+            product *= C53Product(c53OwnerStars[i], choice.position, choice.units2);
         }
         c53Factor = product;
     }
@@ -531,7 +628,7 @@ public sealed class Build
         for (int k = 0; k < nm; k++) { int hd = mh[k]; matched |= 1 << hd; int m = P.hBase[hd] + (zero ? 0 : P.hInc[hd] * Math.Max(0, handLv[hd] - down)); if (m > group) group = m; if (P.hPri[hd] > bestPri) { bestPri = P.hPri[hd]; primary = hd; } }
         // p1.1.5 (RULES_DELTA 3.1): every effective C29 source shortens the run a straight needs, down to C29's floor; the
         // straight row always counts in full. One test serves the primary hand, C29, C83, C142, C159, C43, NoRepeatHand.
-        int reqLen = P.ReqLen(cnt[29]);
+        int reqLen = P.ReqLen(cnt[29] - cnt2[29], cnt2[29]);   // p1.1.6: a diamond source by its own reduction
         bool hasStraight = maxRun >= reqLen; int straight = 0;
         if (hasStraight) { int S = P.STRAIGHT; straight = P.hBase[S] + (zero ? 0 : P.hInc[S] * Math.Max(0, handLv[S] - down)); if (P.hPri[S] > bestPri) primary = S; }
         // p1.1.5 (RULES_DELTA 2.1): the colour is a term of the hand multiplier; NoRed / NoBlue clear only the matching
@@ -557,11 +654,17 @@ public sealed class Build
                 for (int key = 1; key <= 8; key++) if (rc[key] > 0 && rc[key] >= subRed) { subRed = rc[key]; redKey = key; }
             }
         }
-        int redPool = cnt[73] > 0 && subRed > 0 ? h.poolRed : 0, redCount = subRed + redPool + (cnt[146] > 0 && subRed > 0 ? 1 : 0);
+        // p1.1.6 (RULES_DELTA 7-d): the extra dice = the largest bonus among the C146 sources (one star 1, diamond 2, never
+        // summed) plus 1 while a diamond C25 source acts.
+        int redBonus = subRed > 0 ? (cnt2[146] > 0 ? Math.Max(P.D.p146bonus, cnt[146] > cnt2[146] ? 1 : 0) : cnt[146] > 0 ? 1 : 0) + (cnt2[25] > 0 ? P.D.p25bonus : 0) : 0;
+        int redPool = cnt[73] > 0 && subRed > 0 ? h.poolRed : 0, redCount = subRed + redPool + redBonus;
         lastRedN = redN; lastRedCount = redCount;
 
         // 4. Which sources trigger. Disabled controllers are not sources at all (Build.From left them out of cnt).
-        var hits = new HitSet(); Span<bool> on = stackalloc bool[Params.N]; on.Clear(); int hits138 = 0, hits137 = 0, star137Add = 0;
+        // p1.1.6: on[a] = the one-star sources of a trigger, on2[a] = its star-2 sources do. They differ only for the cards
+        // whose diamond widens the condition (C07, C15, C26) or scores where the one-star card does not (C21, C22).
+        var D = P.D;
+        var hits = new HitSet(); Span<bool> on = stackalloc bool[Params.N]; on.Clear(); Span<bool> on2 = stackalloc bool[Params.N]; on2.Clear(); int hits138 = 0, hits137 = 0; double add137 = 0;
         foreach (int a in present)
         {
             bool hit;
@@ -644,7 +747,7 @@ public sealed class Build
                 case 130: hit = boss; break;
                 case 135: hit = inventory > 0; break;
                 // Each source reads the star pip of its state owner; the bonus is per matching die, per source.
-                case 137: { for (int k = 0; k < star137.Length; k++) { int sp = star137[k]; if (sp >= 1 && c[sp] > 0) { hits137 |= 1 << k; star137Add += c[sp]; } } hit = hits137 != 0; break; }
+                case 137: { for (int k = 0; k < star137.Length; k++) { int sp = star137[k]; if (sp >= 1 && c[sp] > 0) { hits137 |= 1 << k; add137 += (double)c[sp] * (two137[k] ? D : P).p137add; } } hit = hits137 != 0; break; }
                 // Sources are served left to right from the frozen wallet; each one that triggers reserves the cost.
                 case 138: hits138 = (int)Math.Min(cnt[138], wallet / P.p138cost); hit = hits138 > 0; break;
                 case 139: hit = wallet >= P.p139gold; break;
@@ -668,14 +771,26 @@ public sealed class Build
                 case 160: case 161: hit = true; break;
                 default: hit = false; break;
             }
-            if (hit) { hits.Set(a); on[a] = true; }
+            bool hit2 = hit;
+            if (cnt2[a] > 0)
+                switch (a)
+                {
+                    case 7: hit2 = ordinal == 0 && n >= 2 && pip[0] != pip[1]; break;   // a diamond acts on two or more dice
+                    // a diamond C15 takes every blue die with a red die on either side, the ends included
+                    case 15: { hit2 = false; for (int i = 0; i < n; i++) if (!red[i] && ((i > 0 && red[i - 1]) || (i < n - 1 && red[i + 1]))) { hit2 = true; break; } break; }
+                    case 21: hit2 = D.p21add > 0; break;   // per-die add: every submission (the one-star card never triggers)
+                    case 22: hit2 = D.p22add > 0; break;
+                    case 26: hit2 = n >= 1 && n <= D.p26max; break;
+                }
+            on[a] = hit; on2[a] = hit2;
+            if ((hit && cnt[a] > cnt2[a]) || (hit2 && cnt2[a] > 0)) hits.Set(a);
         }
         lastHits = hits;
         lastSourceHits = 0; int served138 = 0, served137 = 0;
         for (int i = 0; i < sourceAbilities.Length; i++)
         {
             int a = sourceAbilities[i];
-            bool hit = a == 138 ? served138++ < hits138 : a == 137 ? (hits137 >> served137++ & 1) != 0 : on[a];
+            bool hit = a == 138 ? served138++ < hits138 : a == 137 ? (hits137 >> served137++ & 1) != 0 : sourceTwo[i] ? on2[a] : on[a];
             if (hit) lastSourceHits |= 1UL << i;
         }
         // 8. Hand multiplier (p1.1.5, RULES_DELTA 2.1, 4.1): every triggered source of C11 / C81 / C83 / C84 / C85 adds its
@@ -691,25 +806,29 @@ public sealed class Build
         // 5-6. Per-die contributions and retriggers. A sealed die contributes nothing. p1.1.2 BaseAddHalf halves each
         // per-die add of each source on its own, rounded down (RULES_DELTA 4.7); SealHighest seals the leftmost highest pip.
         int hd2 = fx.baseHalf ? 2 : 1;
-        int a10 = cnt[10] * (P.p10add / hd2), a13 = cnt[13] * (P.p13add / hd2), a17 = cnt[17] * (P.p17add / hd2), a20 = cnt[20] * (P.p20add / hd2), a39 = cnt[39] * (P.p39add / hd2);
-        int a92 = cnt[92] * (P.p92add / hd2), k93 = cnt[93], k94 = cnt[94], a107 = cnt[107] * (P.p107add / hd2);
+        // p1.1.6: every per-die add and every retrigger count is the sum over the sources, each at its own star (S).
+        int a10 = S(10, P.p10add / hd2, D.p10add / hd2), a13 = S(13, P.p13add / hd2, D.p13add / hd2), a17 = S(17, P.p17add / hd2, D.p17add / hd2), a20 = S(20, P.p20add / hd2, D.p20add / hd2), a39 = S(39, P.p39add / hd2, D.p39add / hd2);
+        int a92 = S(92, P.p92add / hd2, D.p92add / hd2), k93 = cnt[93], k93d = cnt2[93], k94 = cnt[94] - cnt2[94], k94d = cnt2[94], a107 = S(107, P.p107add / hd2, D.p107add / hd2);
         // p1.1.5 (RULES_DELTA 4.4, 4.6, 4.7): the per-die adds of C34 / C35 (target pips) and C24 (a red die showing p24from).
-        int a34 = cnt[34] * (P.p34add / hd2), a35 = cnt[35] * (P.p35add / hd2), a24 = cnt[24] * (P.p24add / hd2);
-        int r64 = cnt[64] * P.p64r, r65 = on[65] ? cnt[65] * P.p65r : 0, r66 = cnt[66] * P.p66r, r67 = cnt[67] * P.p67r, r68 = on[68] ? cnt[68] * P.p68r : 0, r69 = on[69] ? cnt[69] * P.p69r : 0;
+        int a34 = S(34, P.p34add / hd2, D.p34add / hd2), a35 = S(35, P.p35add / hd2, D.p35add / hd2), a24 = S(24, P.p24add / hd2, D.p24add / hd2);
+        // p1.1.6 (RULES_DELTA 7-d): the per-die adds only a diamond has. C12 on the dice it moved from odd to even (odd after
+        // the boss's PipFlip, before C12), C21 / C22 on every submitted die, C124 on a face that already has the top weight.
+        int a12 = S(12, P.p12odd / hd2, D.p12odd / hd2), aAll = cnt2[21] * (D.p21add / hd2) + cnt2[22] * (D.p22add / hd2), a124 = S(124, P.p124cap / hd2, D.p124cap / hd2);
+        int r64 = S(64, P.p64r, D.p64r), r65 = on[65] ? S(65, P.p65r, D.p65r) : 0, r66 = S(66, P.p66r, D.p66r), r67 = S(67, P.p67r, D.p67r), r68 = on[68] ? S(68, P.p68r, D.p68r) : 0, r69 = on[69] ? S(69, P.p69r, D.p69r) : 0;
         // p1.1.5 (RULES_DELTA 4.5): C109 repeats the middle die of an odd count, the two middle dice of an even one.
         bool even109 = (n & 1) == 0;
-        int r109 = on[109] ? cnt[109] * (even109 ? P.p109even : P.p109r) : 0, r143 = cnt[143] * P.p143r, mid = (n - 1) / 2;
+        int r109 = on[109] ? S(109, even109 ? P.p109even : P.p109r, even109 ? D.p109even : D.p109r) : 0, r143 = S(143, P.p143r, D.p143r), mid = (n - 1) / 2;
         // p1.1.5 new retrigger sources. Following the die: C92 every mono-colour die, C80 the dice of the sum pairs (the
         // leftmost m of each pip, m = min of the two counts), C137 the dice showing a triggered source's star pip. By slot:
         // C147 and C03 the first die, C20 the last die, C106 the first and the last die.
-        int r92 = cnt[92] * P.p92r, r80 = on[80] ? cnt[80] * P.p80r : 0;
-        int r147 = on[147] ? cnt[147] * P.C147Times(h.poolN) : 0, r3 = cnt[3] * P.p3rt, r20 = on[20] ? cnt[20] * P.p20rt : 0, r106 = on[106] ? cnt[106] * P.p106rt : 0;
+        int r92 = S(92, P.p92r, D.p92r), r80 = on[80] ? S(80, P.p80r, D.p80r) : 0;
+        int r147 = on[147] ? S(147, P.C147Times(h.poolN), D.C147Times(h.poolN)) : 0, r3 = S(3, P.p3rt, D.p3rt), r20 = on[20] ? S(20, P.p20rt, D.p20rt) : 0, r106 = on[106] ? S(106, P.p106rt, D.p106rt) : 0;
         Span<int> seen80 = stackalloc int[9]; seen80.Clear();
         Span<int> rt137 = stackalloc int[9]; rt137.Clear(); bool any137rt = false;
-        if (P.p137rt > 0 && hits137 != 0) { any137rt = true; for (int k = 0; k < star137.Length; k++) if ((hits137 >> k & 1) != 0) rt137[star137[k]] += P.p137rt; }
+        if (hits137 != 0) for (int k = 0; k < star137.Length; k++) if ((hits137 >> k & 1) != 0) { int t137 = (two137[k] ? D : P).p137rt; if (t137 > 0) { any137rt = true; rt137[star137[k]] += t137; } }
         // p1.1.3 (RULES_DELTA 6.2): C142 retriggers the leftmost die of each pip of the straight's run (the longest run of
         // at least reqLen distinct pips, the higher one on a tie).
-        int r142 = on[142] ? cnt[142] * P.p142r : 0, runLo = 0, runHi = -1;
+        int r142 = on[142] ? S(142, P.p142r, D.p142r) : 0, runLo = 0, runHi = -1;
         if (r142 != 0)
         {
             int bestLen = 0, len = 0;
@@ -718,7 +837,8 @@ public sealed class Build
         int seen142 = 0;
         // p1.1.3 (RULES_DELTA 6.1): C158 counts every retrigger of an unsealed die and each C94 source per unsealed die.
         // p1.1.5 (RULES_DELTA 5, R-04): retrigEvents = the retriggers of unsealed dice (C94 is no retrigger), what C160 pays on.
-        int repeated = 0, per94 = on[94] ? cnt[94] : 0, retrigEvents = 0;
+        // p1.1.6 (RULES_DELTA 7-d, A17): a diamond C94 counts oppositePipMultiplier (4) times per unsealed die.
+        int repeated = 0, per94 = on[94] ? k94 + k94d * D.p94mult : 0, retrigEvents = 0;
         bool valueSeal = fx.valueSeal; int highest = -1;
         if (fx.sealHighest) { highest = 0; for (int i = 1; i < n; i++) if (pip[i] > pip[highest]) highest = i; }
         double sum = 0;
@@ -733,11 +853,12 @@ public sealed class Build
                 if (v == P.p10pip) x += a10; if ((v & 1) == 1) x += a13; if (P.p17[v]) x += a17;
                 if (a20 != 0 && (P.p20full ? n == capacity && i == capacity - 1 : i == n - 1) && v == P.p20pip) x += a20;
                 if (!red[i]) x += a39;
-                if (h.monoC[i]) x += a92; x += k94 * (h.opp[i] / hd2);
+                if (h.monoC[i]) x += a92; x += k94 * (h.opp[i] / hd2); if (k94d != 0) x += k94d * (h.opp[i] * D.p94mult / hd2);
+                if (a12 != 0 && (h.pip[i] & 1) == 1) x += a12; x += aAll; if (a124 != 0 && h.capW[i]) x += a124;
                 if (a107 != 0 && i > 0 && v == pip[i - 1] + 1) x += a107;
                 if (P.p34[v]) x += a34; if (P.p35[v]) x += a35; if (a24 != 0 && red[i] && v == P.p24from) x += a24;
-                int k45 = red[i] ? c45Red : c45Blue; for (int k = 0; k < k45; k++) x *= P.p45mult;
-                if (h.monoP[i]) for (int k = 0; k < k93; k++) x *= P.p93mult;
+                int k45 = red[i] ? c45Red : c45Blue, k45d = red[i] ? c45Red2 : c45Blue2; for (int k = 0; k < k45; k++) x *= k < k45 - k45d ? P.p45mult : D.p45mult;   // p1.1.6: a diamond by its own factor
+                if (h.monoP[i]) for (int k = 0; k < k93; k++) x *= k < k93 - k93d ? P.p93mult : D.p93mult;
                 if (h.glass[i]) x *= P.glassMult;   // a gold face no longer doubles the die: it adds to the additive zone
             }
             int rt = r68;
@@ -760,49 +881,52 @@ public sealed class Build
         int bc = 0, mc = 0;
         if (!fx.silence)
         {
-            foreach (int a in present) if (on[a]) { bc += eb[a]; mc += em[a]; }
-            for (int k = 0; k < hits138; k++) { if (e138[k] == 1) bc++; else if (e138[k] == 2) mc++; }
-            for (int k = 0; k < e137.Length; k++) if ((hits137 >> k & 1) != 0) { if (e137[k] == 1) bc++; else if (e137[k] == 2) mc++; }
+            // p1.1.6 (RULES_DELTA 11-b): each enchantment of a triggered source counts once; a source may carry both kinds.
+            foreach (int a in present) { if (on[a]) { bc += eb[a]; mc += em[a]; } if (on2[a]) { bc += eb2[a]; mc += em2[a]; } }
+            for (int k = 0; k < hits138; k++) { if ((e138[k] & 1) != 0) bc++; if ((e138[k] & 2) != 0) mc++; }
+            for (int k = 0; k < e137.Length; k++) if ((hits137 >> k & 1) != 0) { if ((e137[k] & 1) != 0) bc++; if ((e137[k] & 2) != 0) mc++; }
         }
         double baseTotal = sum + P.unusedRoll * h.rolls;
         // p1.1.5 (RULES_DELTA 5, R-04): C160 = events x baseAddPerRetrigger x its triggered sources, ONE whole-hand base add,
         // halved once (rounded down) under BaseAddHalf.
-        if (on[160]) { long add160 = (long)retrigEvents * cnt[160] * P.p160add; baseTotal += fx.baseHalf ? add160 / 2 : add160; }
+        if (on[160]) { long add160 = (long)retrigEvents * S(160, P.p160add, D.p160add); baseTotal += fx.baseHalf ? add160 / 2 : add160; }
         if (!fx.baseHalf)
         {
-            if (on[6]) baseTotal += cnt[6] * distinct * P.p6perPip;   // p1.1.5 (RULES_DELTA 4.4)
+            if (on[6]) baseTotal += distinct * S(6, P.p6perPip, D.p6perPip);   // p1.1.5 (RULES_DELTA 4.4)
             baseTotal += bc * P.enchBase;
-            if (on[27]) baseTotal += cnt[27] * pairKinds * P.p27add;
-            if (on[44]) baseTotal += (double)wallet * cnt[44] * P.p44add;
-            if (on[48]) baseTotal += cnt[48] * (capacity - n) * P.p48add;
-            if (on[50]) baseTotal += cnt[50] * P.p50add;
+            if (on[27]) baseTotal += pairKinds * S(27, P.p27add, D.p27add);
+            if (on[44]) baseTotal += (double)wallet * S(44, P.p44add, D.p44add);
+            if (on[48]) baseTotal += (capacity - n) * S(48, P.p48add, D.p48add);
+            if (on[50]) baseTotal += S(50, P.p50add, D.p50add);
             foreach (int a in Params.GrowthBase) if (cnt[a] > 0) baseTotal += growth[a];
-            if (on[70]) baseTotal += cnt[70] * h.poolN * P.p70add;
-            if (on[72]) baseTotal += cnt[72] * h.poolSum * P.p72mul;
-            if (on[76]) baseTotal += cnt[76] * (h.rollsUsed - 1) * P.p76add;
-            if (on[80]) baseTotal += cnt[80] * sumPairs * P.p80add;
-            if (on[108]) baseTotal += cnt[108] * pip[P.p108idx] * P.p108add;
-            // p1.1.5 (RULES_DELTA 4.4, R-13): per source, items x (baseAddPerItem + its growth value).
-            if (on[135]) { var g135 = fx.growthHalf ? g135Half : g135Full; for (int k = 0; k < g135.Length; k++) baseTotal += (double)inventory * (P.p135add + g135[k]); }
+            if (on[70]) baseTotal += h.poolN * S(70, P.p70add, D.p70add);
+            if (on[72]) baseTotal += h.poolSum * S(72, P.p72mul, D.p72mul);
+            if (on[76]) baseTotal += (h.rollsUsed - 1) * S(76, P.p76add, D.p76add);
+            if (on[80]) baseTotal += sumPairs * S(80, P.p80add, D.p80add);
+            if (on[108]) baseTotal += pip[P.p108idx] * S(108, P.p108add, D.p108add);
+            if (on[126]) baseTotal += h.poolN * S(126, P.p126add, D.p126add);   // p1.1.6: a diamond C126 adds per pool die
+            // p1.1.5 (RULES_DELTA 4.4, R-13): per source, items x (baseAddPerItem + its growth value) (p1.1.6: both at its star).
+            if (on[135]) { var g135 = fx.growthHalf ? g135Half : g135Full; for (int k = 0; k < g135.Length; k++) baseTotal += (double)inventory * g135[k]; }
         }
         else
         {
             // p1.1.2 BaseAddHalf (RULES_DELTA 4.7): the four counted adds are one line each, halved once; a whole-hand
             // base add is halved per source; every base enchantment gives floor(15 / 2). All rounded down.
             baseTotal += bc * (P.enchBase / 2);
-            if (on[27]) baseTotal += cnt[27] * pairKinds * P.p27add / 2;
-            if (on[44]) baseTotal += Math.Floor((double)wallet * cnt[44] * P.p44add / 2);
-            if (on[48]) baseTotal += cnt[48] * (capacity - n) * P.p48add / 2;
-            if (on[50]) baseTotal += cnt[50] * P.p50add / 2;
+            if (on[27]) baseTotal += pairKinds * S(27, P.p27add, D.p27add) / 2;
+            if (on[44]) baseTotal += Math.Floor((double)wallet * S(44, P.p44add, D.p44add) / 2);
+            if (on[48]) baseTotal += (capacity - n) * S(48, P.p48add, D.p48add) / 2;
+            if (on[50]) baseTotal += S(50, P.p50add, D.p50add) / 2;
             var halfBase = fx.growthHalf ? gBaseHalfHalf : gBaseHalfFull;
             foreach (int a in Params.GrowthBase) if (cnt[a] > 0) baseTotal += halfBase[a];
-            if (on[70]) baseTotal += cnt[70] * (h.poolN * P.p70add / 2);
-            if (on[72]) baseTotal += cnt[72] * (h.poolSum * P.p72mul / 2);
-            if (on[76]) baseTotal += cnt[76] * ((h.rollsUsed - 1) * P.p76add / 2);
-            if (on[80]) baseTotal += cnt[80] * (sumPairs * P.p80add / 2);
-            if (on[108]) baseTotal += cnt[108] * (pip[P.p108idx] * P.p108add / 2);
-            if (on[135]) { var g135 = fx.growthHalf ? g135Half : g135Full; for (int k = 0; k < g135.Length; k++) baseTotal += (long)inventory * (P.p135add + g135[k]) / 2; }
-            if (on[6]) baseTotal += cnt[6] * (distinct * P.p6perPip / 2);
+            if (on[70]) baseTotal += S(70, h.poolN * P.p70add / 2, h.poolN * D.p70add / 2);
+            if (on[72]) baseTotal += S(72, h.poolSum * P.p72mul / 2, h.poolSum * D.p72mul / 2);
+            if (on[76]) baseTotal += S(76, (h.rollsUsed - 1) * P.p76add / 2, (h.rollsUsed - 1) * D.p76add / 2);
+            if (on[80]) baseTotal += S(80, sumPairs * P.p80add / 2, sumPairs * D.p80add / 2);
+            if (on[108]) baseTotal += S(108, pip[P.p108idx] * P.p108add / 2, pip[P.p108idx] * D.p108add / 2);
+            if (on[126]) baseTotal += S(126, h.poolN * P.p126add / 2, h.poolN * D.p126add / 2);
+            if (on[135]) { var g135 = fx.growthHalf ? g135Half : g135Full; for (int k = 0; k < g135.Length; k++) baseTotal += (long)inventory * g135[k] / 2; }
+            if (on[6]) baseTotal += S(6, distinct * P.p6perPip / 2, distinct * D.p6perPip / 2);
         }
         int redMult = fx.noRed ? 100 : P.redTable[Math.Min(redCount, P.redCap)];
         // 9a. Additive zone A in hundredths: colour, every submitted gold face (also sealed or under PipsOnly), the
@@ -810,49 +934,62 @@ public sealed class Build
         // p1.1.5: no colour entry any more (it is a hand term); the conditional-additive growth cards add their value while
         // triggered (C148 on top of its per-roll bonus below).
         double A = (double)goldN * P.goldAdd + (double)mc * P.enchAdd;
-        foreach (int a in P.FixedAdd) if (on[a]) A += cnt[a] * P.add100[a];
+        // p1.1.6: a fixed bonus per triggered source at its star (C29 has one only as a diamond: +3.00 on a straight).
+        foreach (int a in P.FixedAdd) { if (on[a]) A += (cnt[a] - cnt2[a]) * P.add100[a]; if (on2[a]) A += cnt2[a] * D.add100[a]; }
         foreach (int a in Params.GrowthAddi) if (cnt[a] > 0) A += growth[a];
         foreach (int a in Params.GrowthCond) if (on[a]) A += growth[a];
-        if (on[19]) A += cnt[19] * (minPip == 1 ? P.p19one : P.p19two);
-        if (on[47]) A += (double)cnt[47] * alive * P.p47add;
-        if (on[49]) A += (double)cnt[49] * c[5] * P.p49add;
-        if (on[63]) A += (double)cnt[63] * permDice * P.p63add;
-        if (hits137 != 0) A += (double)star137Add * P.p137add;
-        if (on[139]) A += (double)cnt[139] * (wallet / P.p139gold) * P.p139add;
+        if (on[19]) A += minPip == 1 ? S(19, P.p19one, D.p19one) : S(19, P.p19two, D.p19two);
+        if (on[47]) A += (double)alive * S(47, P.p47add, D.p47add);
+        if (on[49]) A += (double)c[5] * S(49, P.p49add, D.p49add);
+        if (on[63]) A += (double)permDice * S(63, P.p63add, D.p63add);
+        if (on[73]) A += (double)redPool * S(73, P.p73add, D.p73add);   // p1.1.6: a diamond C73 adds per pool red die it merged
+        if (hits137 != 0) A += add137;
+        if (on[139]) A += (double)(wallet / P.p139gold) * S(139, P.p139add, D.p139add);
         if (cnt[141] > 0) A += c141;
-        if (on[147]) A += (double)cnt[147] * h.poolN * P.p147add;
-        if (on[148]) A += (double)cnt[148] * h.rolls * P.p148add;
-        if (on[150]) A += (double)cnt[150] * ordinal * P.p150add;
-        if (on[151]) A += (double)cnt[151] * emptySlots * P.p151add;
-        if (on[152]) A += (double)cnt[152] * commons * P.p152add;
+        if (on[147]) A += (double)h.poolN * S(147, P.p147add, D.p147add);
+        if (on[148]) A += (double)h.rolls * S(148, P.p148add, D.p148add);
+        if (on[150]) A += (double)ordinal * S(150, P.p150add, D.p150add);
+        if (on[151]) A += (double)emptySlots * S(151, P.p151add, D.p151add);
+        if (on[152]) A += (double)commons * S(152, P.p152add, D.p152add);
         lastAdditive = A;
         // 9b. Controller-side product M, then the item multiplier and the boss half-score (G).
         // p1.1.2 MultiplierHalf (RULES_DELTA 4.5): every source's factor above 1 is read as 1 + (f - 1) / 2; a factor
         // that is a power (C71, C87, C89) is halved as a whole. Factors of 1 or less and the item factor stay.
         double X = 1; bool mh2 = fx.multHalf;
         Func<double, double> hf = f => mh2 ? ModFx.Half(f) : f;
-        foreach (int a in P.FixedMul) if (on[a]) { int times = a == 138 ? hits138 : cnt[a]; double f = hf(P.mult[a]); for (int k = 0; k < times; k++) X *= f; }
-        if (on[49] && c[5] == 0) X *= PowI(P.p49half, cnt[49]);
+        // p1.1.6: every per-source factor is taken once per one-star source from P and once per star-2 source from D;
+        // C138's triggered sources are the first hits138 in card order, each with its own factor (m138).
+        foreach (int a in P.FixedMul)
+        {
+            if (a == 138) { for (int k = 0; k < hits138; k++) X *= hf(m138[k]); continue; }
+            if (on[a]) { double f = hf(P.mult[a]); for (int k = cnt[a] - cnt2[a]; k > 0; k--) X *= f; }
+            if (on2[a] && cnt2[a] > 0) { double f2 = hf(D.mult[a]); for (int k = cnt2[a]; k > 0; k--) X *= f2; }
+        }
+        if (on[49] && c[5] == 0) X = Split(X, P.p49half, cnt[49] - cnt2[49], D.p49half, cnt2[49]);   // one source = one halving (a diamond halves once)
         if (on[53]) X *= c53Factor;
         var growthMul = mh2 ? (fx.growthHalf ? gMulHalfHalf : gMulHalfFull) : growth;
         foreach (int a in Params.GrowthMul) if (cnt[a] > 0) X *= growthMul[a];
-        if (on[71]) X *= PowI(hf(PowI(P.p71step, h.poolHot)), cnt[71]);
-        if (on[87]) X *= PowI(hf(PowI(P.p87step, maxSame - P.p87min + 1)), cnt[87]);
-        if (on[89]) X *= PowI(hf(PowI(P.p89step, goldN)), cnt[89]);
-        if (on[103]) X *= PowI(hf(permDice <= P.p103strictMax ? P.p103strict : permDice <= P.p103max ? P.p103loose : P.p103looseMult), cnt[103]);   // p1.1.5: three tiers
+        if (on[71]) X = Split(X, hf(PowI(P.p71step, h.poolHot)), cnt[71] - cnt2[71], hf(PowI(D.p71step, h.poolHot)), cnt2[71]);
+        if (on[87]) X = Split(X, hf(PowI(P.p87step, maxSame - P.p87min + 1)), cnt[87] - cnt2[87], hf(PowI(D.p87step, maxSame - D.p87min + 1)), cnt2[87]);
+        if (on[89]) X = Split(X, hf(PowI(P.p89step, goldN)), cnt[89] - cnt2[89], hf(PowI(D.p89step, goldN)), cnt2[89]);
+        if (on[103]) X = Split(X, hf(permDice <= P.p103strictMax ? P.p103strict : permDice <= P.p103max ? P.p103loose : P.p103looseMult), cnt[103] - cnt2[103],
+            hf(permDice <= D.p103strictMax ? D.p103strict : permDice <= D.p103max ? D.p103loose : D.p103looseMult), cnt2[103]);   // p1.1.5: three tiers
         // p1.1.5 (RULES_DELTA 4.2, 5): C86 one factor step^(pairKinds - 1); C159 one factor per source on a straight.
-        if (on[86]) X *= PowI(hf(PowI(P.p86step, pairKinds - 1)), cnt[86]);
-        if (on[159]) X *= PowI(hf((P.p159base + P.p159per * (maxRun - reqLen)) / 100.0), cnt[159]);
-        if (on[155]) X *= PowI(hf(c[1] >= P.p155ones ? P.p155strong : P.p155mult), cnt[155]);
+        if (on[86]) X = Split(X, hf(PowI(P.p86step, pairKinds - 1)), cnt[86] - cnt2[86], hf(PowI(D.p86step, pairKinds - 1)), cnt2[86]);
+        if (on[159]) X = Split(X, hf((P.p159base + P.p159per * (maxRun - reqLen)) / 100.0), cnt[159] - cnt2[159], hf((D.p159base + D.p159per * (maxRun - reqLen)) / 100.0), cnt2[159]);
+        if (on[155]) X = Split(X, hf(c[1] >= P.p155ones ? P.p155strong : P.p155mult), cnt[155] - cnt2[155], hf(c[1] >= D.p155ones ? D.p155strong : D.p155mult), cnt2[155]);
         // p1.1.3 (RULES_DELTA 6.1, 6.2): each power is one factor, halved once under MultiplierHalf.
-        if (on[47]) X *= PowI(hf(PowI(P.p47mult, alive)), cnt[47]);
-        if (on[151]) X *= PowI(hf(PowI(P.p151mult, emptySlots)), cnt[151]);
-        if (on[157]) X *= PowI(hf(Math.Min(P.p157max, P.p157base + P.p157per * Math.Max(0, P.initialDice - permDice)) / 100.0), cnt[157]);
-        if (on[158] && repeated > 0) X *= PowI(hf(PowI(P.p158echo, repeated)), cnt[158]);
+        if (on[47]) X = Split(X, hf(PowI(P.p47mult, alive)), cnt[47] - cnt2[47], hf(PowI(D.p47mult, alive)), cnt2[47]);
+        if (on[151]) X = Split(X, hf(PowI(P.p151mult, emptySlots)), cnt[151] - cnt2[151], hf(PowI(D.p151mult, emptySlots)), cnt2[151]);
+        if (on[157]) X = Split(X, hf(Math.Min(P.p157max, P.p157base + P.p157per * Math.Max(0, P.initialDice - permDice)) / 100.0), cnt[157] - cnt2[157],
+            hf(Math.Min(D.p157max, D.p157base + D.p157per * Math.Max(0, D.initialDice - permDice)) / 100.0), cnt2[157]);
+        // p1.1.6 (RULES_DELTA 6.1): C158 counts at most maxRepeatedScores repeated scores (the same cap at either star).
+        int repCounted = Math.Min(repeated, P.p158max);
+        if (on[158] && repeated > 0) X = Split(X, hf(PowI(P.p158echo, repCounted)), cnt[158] - cnt2[158], hf(PowI(D.p158echo, repCounted)), cnt2[158]);
         X *= itemMult;
         if ((fx.firstHalf && ordinal == 0) || (fx.laterHalf && ordinal >= 1)) X *= 0.5;
         // p1.1.5 output for the bot's growth estimates and for verify (no effect on the score).
-        lastRetrigEvents = retrigEvents; lastRun = maxRun; lastReqLen = reqLen; lastStraight = hasStraight;
+        lastRetrigEvents = retrigEvents; lastRepeated = repeated; lastRun = maxRun; lastReqLen = reqLen; lastStraight = hasStraight;
         lastFlags = (pairKinds >= P.p11pk ? 1 << (int)GrowthFlag.C11 : 0) | (hasStraight ? 1 << (int)GrowthFlag.C83 : 0) | (distinct == n ? 1 << (int)GrowthFlag.C81 : 0)
             | (exact84 ? 1 << (int)GrowthFlag.C84 : 0) | (exact85 ? 1 << (int)GrowthFlag.C85 : 0) | (n < capacity ? 1 << (int)GrowthFlag.C08 : 0)
             | (allOdd ? 1 << (int)GrowthFlag.C14 : 0) | (!anyOdd ? 1 << (int)GrowthFlag.C144 : 0)
@@ -1023,8 +1160,10 @@ public sealed class Planner
         // p1.1.5: C109 also repeats the two middle dice of an even count; the first slot also carries C147's retriggers (its
         // pool-die count, capped) and C03's.
         bool even = (n & 1) == 0;
-        var fx = b.fx; int r64 = b.cnt[64] * P.p64r, r65 = !P.p65full || n == K ? b.cnt[65] * P.p65r : 0, r109 = b.cnt[109] > 0 && n >= P.p109min && (!even || P.p109even > 0) ? b.cnt[109] * (even ? P.p109even : P.p109r) : 0;
-        int rFirst = (b.cnt[147] > 0 && h.poolN > 0 ? b.cnt[147] * P.C147Times(h.poolN) : 0) + b.cnt[3] * P.p3rt;
+        // p1.1.6: the retriggers of a slot are summed over the sources, each at its own star (Build.S).
+        var D = P.D;
+        var fx = b.fx; int r64 = b.S(64, P.p64r, D.p64r), r65 = !P.p65full || n == K ? b.S(65, P.p65r, D.p65r) : 0, r109 = b.cnt[109] > 0 && n >= P.p109min && (!even || P.p109even > 0) ? b.S(109, even ? P.p109even : P.p109r, even ? D.p109even : D.p109r) : 0;
+        int rFirst = (b.cnt[147] > 0 && h.poolN > 0 ? b.S(147, P.C147Times(h.poolN), D.C147Times(h.poolN)) : 0) + b.S(3, P.p3rt, D.p3rt);
         if (r64 == 0 && r65 == 0 && r109 == 0 && rFirst == 0 && !fx.posSeal) return false;
         bool seals = fx.posSeal;
         for (int i = 0; i < n; i++)
@@ -1362,7 +1501,7 @@ public sealed class Planner
                 f[i] = SampleFace(d); rolled |= bit;   // p1.1.1: glass never breaks on a roll
             }
             int r2 = r - 1, used2 = used + 1; bool c05 = c05used;
-            if (r2 == 0 && !c05 && b.cnt[5] > 0) { int un = Pop(aliveNow) - Pop(locked); if (un >= 1 && un <= 2) { r2 += 3 * b.cnt[5]; c05 = true; } }
+            if (r2 == 0 && !c05 && b.cnt[5] > 0) { int un = Pop(aliveNow) - Pop(locked); if (un >= 1 && un <= 2) { r2 += b.S(5, P.p5grant, P.D.p5grant); c05 = true; } }   // p1.1.6: each source grants the rolls of its star
             double best = 0; int addS = 0;
             if ((locked | rolled) != 0) best = U(BestComplete(locked, rolled, r2, used2, f, out addS));
             if (r2 > 0 && depth < limit)
@@ -1443,7 +1582,7 @@ public sealed class Planner
                 face[i] = f; rolled |= bit;
             }
             r--; rollNo++; used++; lastRollsUsed = used;
-            if (r == 0 && !c05 && b.cnt[5] > 0) { int un = Pop(alive) - Pop(locked); if (un >= 1 && un <= 2) { r += 3 * b.cnt[5]; c05 = true; } }
+            if (r == 0 && !c05 && b.cnt[5] > 0) { int un = Pop(alive) - Pop(locked); if (un >= 1 && un <= 2) { r += b.S(5, P.p5grant, P.D.p5grant); c05 = true; } }
             if (b.rollCap != int.MaxValue && r > b.rollCap - used) r = Math.Max(0, b.rollCap - used);
             if ((locked | rolled) == 0) { primary = -1; nSub = 0; lastHits = default; lastRedN = 0; lastRedCount = 0; lastPoolN = 0; bestN = 0; return 0; }
             int add = Decide(locked, alive, rolled, r, used, face, c05, out bool submit);
