@@ -102,3 +102,46 @@
 各宿主（提交 `589aaee4e`，本机 .NET 10）：规则宿主 4,598 → 5,262，会话宿主 661 → 682，表现宿主 2,914 → 2,914，全部通过。Unity EditMode（`589aaee4e` 的代码，批处理 `V072BatchTests.RunEditMode`，报告 `evidence/v115/unity/nunit-20261213-093506.xml`，未入库）：8,990 项里 8,987 通过、3 失败——A-18 的 1 项（改后单独重跑通过）与 `PlayerVerificationBindingTests` 的 2 项（原因见 M1A_NOTES §5）。Python 的结果见 M1A_NOTES §5。
 
 §1 表里本包**没有**动的几行（属于后面的工作包）：开局骰组、`stages.Length`、通关记录、同名卡自动合成、第 24 关之后、24 关回放散列。§2 的状态：现有 2,582 条重跑——清单外 0 条变化（R01 成立，清单 26 条）；回旋镖上限的清单为空（旧输入里没有超过 20 次的），由新样例覆盖；新样例 593 条全部一致。
+
+### M1B-1（2026-12-13，提交 `7a20ed2ef` 起）
+
+做法与结论见 [M1B_NOTES.md](M1B_NOTES.md)。本段**没有改任何既有断言的期望值**，没有删除用例，没有放宽阈值。下表是被改动的既有测试代码：都是把样例文件里原先留给本包的部分接入对拍，比对范围只增不减。
+
+| 编号 | 文件与位置 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| B-01 | `Rules/V113GoldenTests` `V113Golden.FunctionKinds` / `DeferredFunctionKinds` | `mergeResult` 在“留给后续工作包”的名单里（6 类），对拍 11 类 | `mergeResult` 移到对拍名单（12 类），留给后面的剩 5 类；两份名单合起来仍是文件的 17 类，`GoldenV113_FileIsTheP113SetWith2311UniqueCases` 里对 17 类及其条数的断言原样通过 | 规则细则 3-c、3-d、3-e；任务书“`mergeResult` 全部向量对拍” |
+| B-02 | 同上，`V113Golden.Deferred(vector)` 与 `FunctionVectors()` | `sellPrice` 里带 `mergedThisShopFrom` 的两条（SP-16、SP-17）不生成用例 | 函数删除，两条照常生成用例并对拍 | 2.6-d |
+| B-03 | 同上，`FunctionCompared["sellPrice"]` / `FunctionNotCompared["sellPrice"]` | 比对 `listPrice`、`recyclePrice`、`salePrice`；不比对 `mergedPartPrices`、`extraGold` | 加比对 `mergedPartPrices`；不比对的只剩 `extraGold`（2.6-e，M1B-2） | 2.6-d |
+| B-04 | 同上，`GoldenV113_RuleFunctionVectorsHaveUniqueIdsAndTheDocumentedFields` 的前缀表与下限表 | 11 类 | 加 `mergeResult`：前缀 `MG-`，下限 12（文件里的条数）；原有各项不变 | W4_NOTES §1 |
+| B-05 | 同上，`FunctionDifferences` 取期望值的规范文本、`Perturb` | 期望值是标量或标量列表 | 期望值里含对象（`cashOut` 的条目、`readings`）时按键序展开成文本；`Perturb` 能给对象加一个多余的键。原有向量的规范文本逐字不变（只有含对象的值走新分支） | `mergeResult` 的字段形状 |
+| B-06 | `Rules/RulesTests` `GoldenJson_AllOriginalNullTokensAreAccountedFor` | `mergeResult` 的空值经“留给后续工作包的种类”一支只计数 | `mergeResult` 既已对拍，改为与 `sellPrice` 同一支只计数（`readings` 对非成长卡为空）；计数方式与总数的断言不变 | W4 读法 G-03 的字段说明 |
+
+既有的会话用例与表现用例没有改动：会话宿主原有 682 项在加上“同名一星非唯一卡至多两张”的校验与自动合成之后全部原样通过（原有用例里持有三张同名一星卡的都在调试工作区里，调试工作区不受这条约束）。§1 表里“同名卡可以无限重复持有”一行因此没有产生需要改写的用例。
+
+不是测试、但属于校验逻辑的一处改动：`GameSession.ValidatePaidPrices` 核对购买回执时，把合成折现的金币与折现奖励一样计入“剩余金币 = 原有 − 价格 + 当条命令得到的金币”（3-e）。
+
+新增测试：
+
+| 文件 | 内容 | 用例数 |
+| --- | --- | ---: |
+| `Rules/V113GoldenTests` 的函数向量 | `mergeResult` MG-01 至 MG-12 全部字段（含 `readings`）；`sellPrice` SP-16、SP-17 | 14 |
+| `Rules/V116RulesTests` | `Merge` 的适用条件与不改动输入、`ShopSalePrice` 的三层封顶、`TryGrowthReading` | 3 |
+| `Session/V116MergeSessionTests`（新文件） | 见下 | 27 |
+
+`V116MergeSessionTests` 对应验收 M1B1-2 的各项：
+
+| 验收项 | 用例 |
+| --- | --- |
+| 购买与领奖两个入口；回执内容 | `V116_BuyingTheThirdCopyMergesInTheSameCommandWhereTheLeftmostStands`、`V116_ClaimingTheThirdCopyFromTheBossLootMergesTooAndCostsNothing` |
+| 反例：两张、钻石加两张一星、不同名、唯一卡；调试对局 | `V116_TwoCopiesADiamondWithTwoCopiesOtherNamesAndUniqueCardsDoNotMerge`、`V116_ADebugWorkspaceNeverMergesAndKeepsItsLimits` |
+| 栏位满与 10 张满时买第三张（货架与奖励）；金币不够仍被拒 | `V116_AFullRowTakesTheCopyThatMergesAndRefusesAnyOtherCard`、`V116_TenCardsStillTakeTheCopyThatMergesFromTheShelfAndFromTheLoot` |
+| 三张带不同附魔；带同种附魔（五种折现金额）；混合 | `V116_ThreeDifferentEnchantmentsAllStayOnTheDiamondInCardOrder`、`V116_ARepeatedEnchantmentIsKeptOnceAndTheOthersTurnIntoGold`（5 例）、`V116_ARepeatAmongDifferentEnchantmentsIsTheOnlyOneCashed` |
+| 成长卡三张状态各异；基金、卖价加成、养成计数、昙花一现；其余状态取最左 | `V116_AGrowthCardTakesTheLargestGrownPartAndTheLargestCatchUpSeparately`、`V116_FundsAndSaleBonusesAddUpTheCultivationCountIsTheLargestAndTheCountdownTheShortest`、`V116_TheOtherStateIsTheLeftmostCardsAndOnlyGettingAColourCardDraws` |
+| 合成不消耗随机数；重放结果相同 | `V116_AMergeLeavesEveryStreamWhereItWasAndTheRunReplaysToTheSameStates`（另：每个合成用例都断言四个随机流不变、回执没有随机记录） |
+| 合成后再买同名卡、再凑成第二张钻石；与钻石升级的衔接 | `V116_AfterAMergeTheCardCanBeBoughtAgainAndThreeMoreCopiesMakeASecondDiamond`、`V116_ACardUpgradedByTheBossLootDoesNotCountTowardsAMerge` |
+| 合成后的卡牌列（3-j） | `V116_AfterAMergeTheNextStageBindsTheMimicToItsNewNeighbour` |
+| 存档往返；违反不变量的状态被拒 | 各合成用例末尾的重新载入；`V116_ANormalSaveWithThreeOneStarCopiesIsRefusedAndADebugWorkspaceIsExempt`、`V116_TheSaveKeepsTheResaleCapOfTheMergeAndRefusesABrokenOne` |
+| 合成当店卖出不赚（SP-16、SP-17 的场景；三张都是本店买的；上限的时点） | `V116_ADiamondMergedInThisShopResellsForNoMoreThanItsThreeParts`、`V116_WithARecycleKingThePartsCountAtTheirOwnRates`、`V116_ThreeCopiesBoughtInOneShopNeverSellForMoreThanWasPaid`、`V116_TheCapIsWhatThePartsWereWorthWhenTheyMerged` |
+| 提醒数据的持有情况 × 货架与奖励；随买、卖、领奖更新；预览与实际一致 | `V116_TheReminderCountsCopiesAndDiamondsForShelfAndLootCardsAndFollowsEveryChange` |
+
+各宿主（提交 `27ed8bb91`，本机 .NET 10）：规则宿主 5,262 → 5,279，会话宿主 682 → 709，表现宿主 2,914 → 2,914，全部通过。Unity EditMode（同一提交，批处理 `V072BatchTests.RunEditMode`，报告 `evidence/v115/unity/nunit-20261213-110923.xml`，未入库）：9,034 项里 9,032 通过、2 失败，仍是 `PlayerVerificationBindingTests` 的那 2 项，没有新增失败。Python：`tests.test_v116_golden`、`tests.test_v116_config` 15 项通过；本段没有改 Python 文件，全套没有跑。
