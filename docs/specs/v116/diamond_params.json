@@ -1,0 +1,2068 @@
+{
+ "source": "tools/v116_diamond.py",
+ "baseConfigVersion": "p1.1.5",
+ "k": 4,
+ "uniqueControllerIds": [
+  "C02",
+  "C09",
+  "C31",
+  "C33",
+  "C41",
+  "C42",
+  "C47",
+  "C53",
+  "C54",
+  "C58",
+  "C71",
+  "C87",
+  "C89",
+  "C100",
+  "C101",
+  "C103",
+  "C125",
+  "C130",
+  "C138",
+  "C142",
+  "C151",
+  "C155",
+  "C157",
+  "C158",
+  "C159",
+  "C74",
+  "C82",
+  "C86",
+  "C149"
+ ],
+ "c158MaxRepeatedScores": 20,
+ "counts": {
+  "A": 69,
+  "U": 29,
+  "B": 15,
+  "X": 40
+ },
+ "cards": {
+  "C01": {
+   "name": "存钱罐",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "goldPerValidSubmission": 1
+   },
+   "set": {
+    "goldPerValidSubmission": 4
+   }
+  },
+  "C02": {
+   "name": "蓝色疯狂",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "scoreMultiplier100": 300
+   },
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C03": {
+   "name": "首当其冲",
+   "rarity": "common",
+   "unique": false,
+   "cls": "B",
+   "rule": "“按红色计算”是开关，不随星级变。",
+   "three": "再计 3 次；按红色计算与一张相同",
+   "oneStar": {
+    "retriggers": 1
+   },
+   "set": {
+    "retriggers": 4
+   }
+  },
+  "C05": {
+   "name": "再来三次",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每手仍只触发 1 次。",
+   "three": "每手 +9 次（三张在同一次投掷上各触发一次）",
+   "oneStar": {
+    "rollGrant": 3
+   },
+   "set": {
+    "rollGrant": 12
+   }
+  },
+  "C06": {
+   "name": "数字多多",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "baseAddPerDistinctPip": 12
+   },
+   "set": {
+    "baseAddPerDistinctPip": 48
+   }
+  },
+  "C07": {
+   "name": "骰子复制",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "本关首次提交、提交 2 颗以上且前两颗点数不同时：第 2 颗起的每颗提交骰都变成第 1 颗的复制品（一星只在恰好提交 2 颗时生效，只改第 2 颗）。",
+   "three": "与一张相同",
+   "compare": "被改写的骰子数",
+   "oneStar": {},
+   "set": {}
+  },
+  "C08": {
+   "name": "少数派",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C09": {
+   "name": "简化提交",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "提交栏 −1 格不变。",
+   "oneStar": {
+    "scoreMultiplier100": 250
+   },
+   "set": {
+    "scoreMultiplier100": 325
+   }
+  },
+  "C10": {
+   "name": "少就是多",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "perDieAdd": 15
+   },
+   "set": {
+    "perDieAdd": 60
+   }
+  },
+  "C11": {
+   "name": "2233",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C12": {
+   "name": "不要奇数",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "奇数点按 +1 计算不变；被这张卡改过点数的提交骰每颗计分 +20。",
+   "three": "与一张相同",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "oddPerDieAdd": 20
+   }
+  },
+  "C13": {
+   "name": "就要奇数",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "oddPerDieAdd": 8
+   },
+   "set": {
+    "oddPerDieAdd": 32
+   }
+  },
+  "C14": {
+   "name": "只要奇数",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C15": {
+   "name": "红色扩散",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "左邻或右邻是红骰的蓝骰，提交后朝上的面永久染红；第一颗与最后一颗也算（它们只有一个邻居）。一星要求左右两边都是红骰，所以只看中间的骰子。颜色与一星用同一份冻结的计分颜色（首当其冲与染色道具之后），全部目标一次定下。",
+   "three": "与一张相同",
+   "compare": "被染红的骰面数",
+   "oneStar": {},
+   "set": {}
+  },
+  "C17": {
+   "name": "小鬼当家",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "perDieAdd": 9
+   },
+   "set": {
+    "perDieAdd": 36
+   }
+  },
+  "C18": {
+   "name": "红蓝相当",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "rule": "“算全红和全蓝”是开关，不随星级变。",
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C19": {
+   "name": "小头大用",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "minOneAdd100": 250,
+    "minTwoAdd100": 150
+   },
+   "set": {
+    "minOneAdd100": 1000,
+    "minTwoAdd100": 600
+   }
+  },
+  "C20": {
+   "name": "66大顺",
+   "rarity": "common",
+   "unique": false,
+   "cls": "B",
+   "rule": "逐骰加分是骰子计分的一部分，会被再计重复。",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "perDieAdd": 30,
+    "retriggers": 1
+   },
+   "set": {
+    "perDieAdd": 120,
+    "retriggers": 4
+   }
+  },
+  "C21": {
+   "name": "增加提交",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "提交栏上限 8 格不变（先求和再封顶，与一星相同）；每颗提交骰计分 +5。",
+   "three": "+3 格",
+   "oneStar": {
+    "capacityDelta": 1
+   },
+   "set": {
+    "capacityDelta": 4
+   },
+   "new": {
+    "perDieAdd": 5
+   }
+  },
+  "C22": {
+   "name": "大量提交",
+   "rarity": "rare",
+   "unique": false,
+   "cls": "X",
+   "rule": "提交栏上限 8 格不变（先求和再封顶）；每颗提交骰计分 +10。",
+   "three": "+6 格（封顶之前的和，能抵掉简化提交与窄门的 −1）",
+   "oneStar": {
+    "capacityDelta": 2
+   },
+   "set": {
+    "capacityDelta": 8
+   },
+   "new": {
+    "perDieAdd": 10
+   }
+  },
+  "C24": {
+   "name": "我是状元",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "rule": "红色 1 点当红色 4 点是开关，不随星级变。",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "perDieAdd": 10
+   },
+   "set": {
+    "perDieAdd": 40
+   }
+  },
+  "C25": {
+   "name": "红运当头",
+   "rarity": "rare",
+   "unique": false,
+   "cls": "X",
+   "rule": "红骰不论点数合成一组不变；提交骰里有红骰时，红组数量另按多 1 颗计算（与锦上添红的加数相加；持有两张钻石红运当头仍只多 1 颗）。",
+   "three": "与一张相同",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "redGroupBonus": 1
+   }
+  },
+  "C26": {
+   "name": "红色主义",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "只提交 1 颗或 2 颗时，提交后这些骰子的六个面永久染红。",
+   "three": "与一张相同",
+   "compare": "被染红的骰子数",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "maxRequiredDice": 2
+   }
+  },
+  "C27": {
+   "name": "对穿肠",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "baseAddPerDistinctPairedPip": 20
+   },
+   "set": {
+    "baseAddPerDistinctPairedPip": 80
+   }
+  },
+  "C28": {
+   "name": "对对穿肠",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C29": {
+   "name": "简单顺子",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "顺子所需长度最少仍是 2；本次提交有顺子时加成 +3（“有顺子”与顺水推舟用同一个判断）。",
+   "three": "所需长度 −3（最少 2）",
+   "oneStar": {
+    "lengthReductionPerSource": 1
+   },
+   "set": {
+    "lengthReductionPerSource": 3
+   },
+   "new": {
+    "additiveBonus100": 300
+   }
+  },
+  "C30": {
+   "name": "三条开泰",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additiveBonus100": 250
+   },
+   "set": {
+    "additiveBonus100": 1000
+   }
+  },
+  "C31": {
+   "name": "四平八稳",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "scoreMultiplier100": 300
+   },
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C32": {
+   "name": "天地大同",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additiveBonus100": 300
+   },
+   "set": {
+    "additiveBonus100": 1200
+   }
+  },
+  "C33": {
+   "name": "大数开路",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "scoreMultiplier100": 300
+   },
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C34": {
+   "name": "大数致胜",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "rule": "概率点数按来源净值相加（大数致胜减小数出奇），封顶于非目标面的总概率；钻石算 100 点。",
+   "three": "概率 +75 点（标准骰两张已到 100%）；每颗 +15",
+   "oneStar": {
+    "probabilityPointsPerSource": 25,
+    "perDieAdd": 5
+   },
+   "set": {
+    "probabilityPointsPerSource": 100,
+    "perDieAdd": 20
+   }
+  },
+  "C35": {
+   "name": "小数出奇",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "rule": "同大数致胜。",
+   "three": "概率 +75 点（标准骰两张已到 100%）；每颗 +15",
+   "oneStar": {
+    "probabilityPointsPerSource": 25,
+    "perDieAdd": 5
+   },
+   "set": {
+    "probabilityPointsPerSource": 100,
+    "perDieAdd": 20
+   }
+  },
+  "C36": {
+   "name": "不断成长",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "提交至少 2 颗时，所有提交骰朝上的面永久 +3 点（一星只改前三颗，各 +1）。与缩小射线同时持有时逐颗求净值；点数上限 6。",
+   "three": "前三颗各 +3 点",
+   "oneStar": {
+    "delta": 1
+   },
+   "set": {
+    "delta": 3
+   },
+   "new": {
+    "allSubmittedDice": true
+   }
+  },
+  "C37": {
+   "name": "缩小射线",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "提交至少 2 颗时，所有提交骰朝上的面永久 −3 点（一星只改前三颗，各 −1）。与不断成长同时持有时逐颗求净值；点数下限 1。",
+   "three": "前三颗各 −3 点",
+   "oneStar": {
+    "delta": -1
+   },
+   "set": {
+    "delta": -3
+   },
+   "new": {
+    "allSubmittedDice": true
+   }
+  },
+  "C38": {
+   "name": "蓝色扩散",
+   "rarity": "common",
+   "unique": false,
+   "cls": "X",
+   "rule": "每次提交后，所有提交骰朝上的面永久染蓝（一星只染首尾两颗）。",
+   "three": "与一张相同",
+   "compare": "被染蓝的骰面数",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "allSubmittedDice": true
+   }
+  },
+  "C39": {
+   "name": "蓝色价值",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "perDieAdd": 9
+   },
+   "set": {
+    "perDieAdd": 36
+   }
+  },
+  "C40": {
+   "name": "不断增加",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C41": {
+   "name": "百变模仿",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "一星的百变模仿只复制目标的一星技能（目标是钻石也读一星参数）；钻石模仿按目标的实际星级复制。模仿链上只要有一张一星模仿，这条链读一星参数。其余与一星相同（不复制附魔、共用目标的动态状态）。",
+   "oneStar": {},
+   "set": {}
+  },
+  "C42": {
+   "name": "玻璃大炮",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "每次提交后 15% 概率碎掉不变。",
+   "oneStar": {
+    "scoreMultiplier100": 400
+   },
+   "set": {
+    "scoreMultiplier100": 550
+   }
+  },
+  "C43": {
+   "name": "牌型提升",
+   "rarity": "rare",
+   "unique": false,
+   "cls": "X",
+   "rule": "牌型等级上限 12 不变。",
+   "three": "升 3 级",
+   "oneStar": {
+    "levelAddPerSource": 1
+   },
+   "set": {
+    "levelAddPerSource": 4
+   }
+  },
+  "C44": {
+   "name": "有钱真好",
+   "rarity": "rare",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "baseAddPerFrozenGold": 2
+   },
+   "set": {
+    "baseAddPerFrozenGold": 8
+   }
+  },
+  "C45": {
+   "name": "飘忽不定",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "一个来源、一个当前颜色。卡面数字低于三张同时命中的 ×27，是 D12 在卡面数字上的例外（P6）。",
+   "three": "每张各有自己的当前颜色，命中的各 ×3 相乘；三张同色时每颗 ×27",
+   "oneStar": {
+    "matchingDieContributionMultiplier": 3
+   },
+   "set": {
+    "matchingDieContributionMultiplier": 9
+   }
+  },
+  "C46": {
+   "name": "稳稳乘数",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additiveBonus100": 200
+   },
+   "set": {
+    "additiveBonus100": 800
+   }
+  },
+  "C47": {
+   "name": "控制欲",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "×1.065 取整到配置精度为 ×1.07。钻石卡在“每持有 1 张卡”里算 1 张。",
+   "oneStar": {
+    "additivePerController100": 60,
+    "multiplierPerController100": 105
+   },
+   "set": {
+    "additivePerController100": 90,
+    "multiplierPerController100": 107
+   }
+  },
+  "C48": {
+   "name": "有也不交",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "baseAddPerEmptySubmitSlot": 15
+   },
+   "set": {
+    "baseAddPerEmptySubmitSlot": 60
+   }
+  },
+  "C49": {
+   "name": "千年老二",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "rule": "没有 5 点时得分 ×0.5，只乘一次（不随星级变）。",
+   "three": "每颗 5 点加成 +4.5；没有 5 点时三张各乘一次，×0.125",
+   "oneStar": {
+    "additivePerFive100": 150
+   },
+   "set": {
+    "additivePerFive100": 600
+   }
+  },
+  "C50": {
+   "name": "稳稳分数",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "baseAdd": 30
+   },
+   "set": {
+    "baseAdd": 120
+   }
+  },
+  "C51": {
+   "name": "人员流动",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "rule": "每家店只成长一次（与一星相同）。",
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C52": {
+   "name": "成长基金",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "rule": "每通过一关，这张卡自己的基金 +12（一星 +3）；基金仍须是 3 的倍数。合成时三张的基金相加。",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "sellPriceAddPerSuccessfulStageFinalize": 3
+   },
+   "set": {
+    "sellPriceAddPerSuccessfulStageFinalize": 12
+   }
+  },
+  "C53": {
+   "name": "错乱乘积",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "每次提交抽一个表里的位置（每个真实持有者一次，模仿共用同一个位置），各来源按自己读的星级查表：一星表 ×0.5、1、1、1.5、2、2、3、3、4，钻石表把第一格换成 ×1。",
+   "oneStar": {
+    "factorUnits2": [
+     1,
+     2,
+     2,
+     3,
+     4,
+     4,
+     6,
+     6,
+     8
+    ]
+   },
+   "set": {
+    "factorUnits2": [
+     2,
+     2,
+     2,
+     3,
+     4,
+     4,
+     6,
+     6,
+     8
+    ]
+   }
+  },
+  "C54": {
+   "name": "连庄",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "growth": "unique",
+   "rule": "钻石读数 = 1 + 1.5 ×（一星读数 − 1），即倍率 (3g − 100) / 200，g 为一星读数的百分数；成长规则不变。",
+   "oneStar": {},
+   "set": {}
+  },
+  "C55": {
+   "name": "积少成多",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C56": {
+   "name": "深蓝",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C57": {
+   "name": "红火",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C58": {
+   "name": "老当益壮",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "growth": "unique",
+   "rule": "同连庄。",
+   "oneStar": {},
+   "set": {}
+  },
+  "C59": {
+   "name": "余勇可贾",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C60": {
+   "name": "千锤百炼",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C61": {
+   "name": "学无止境",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C62": {
+   "name": "熟能生巧",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C63": {
+   "name": "收藏家",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additivePerPermanentDie100": 50
+   },
+   "set": {
+    "additivePerPermanentDie100": 200
+   }
+  },
+  "C64": {
+   "name": "一马当先",
+   "rarity": "common",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "retriggers": 2
+   },
+   "set": {
+    "retriggers": 8
+   }
+  },
+  "C65": {
+   "name": "压轴好戏",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "retriggers": 3
+   },
+   "set": {
+    "retriggers": 12
+   }
+  },
+  "C66": {
+   "name": "小小回声",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "retriggers": 1
+   },
+   "set": {
+    "retriggers": 4
+   }
+  },
+  "C67": {
+   "name": "掷地有声",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "retriggers": 1
+   },
+   "set": {
+    "retriggers": 4
+   }
+  },
+  "C68": {
+   "name": "谢幕",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "retriggers": 1
+   },
+   "set": {
+    "retriggers": 4
+   }
+  },
+  "C69": {
+   "name": "红色共鸣",
+   "rarity": "rare",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "retriggers": 2
+   },
+   "set": {
+    "retriggers": 8
+   }
+  },
+  "C70": {
+   "name": "板凳深度",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "baseAddPerPoolDie": 9
+   },
+   "set": {
+    "baseAddPerPoolDie": 36
+   }
+  },
+  "C71": {
+   "name": "幕后推手",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "stepNumerator": 3,
+    "stepDenominator": 2
+   },
+   "set": {
+    "stepNumerator": 33,
+    "stepDenominator": 20
+   }
+  },
+  "C72": {
+   "name": "厚积薄发",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "poolPipSumMultiplier": 3
+   },
+   "set": {
+    "poolPipSumMultiplier": 12
+   }
+  },
+  "C73": {
+   "name": "场外红人",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "留池红骰算进最大红组不变；每颗被它算进红组的留池红骰加成 +1（条件、颜色的读法与算进红组的那一步相同）。",
+   "three": "与一张相同",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "additivePerPoolRed100": 100
+   }
+  },
+  "C74": {
+   "name": "空城计",
+   "rarity": "uncommon",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "scoreMultiplier100": 150,
+    "additiveBonus100": 400
+   },
+   "set": {
+    "scoreMultiplier100": 175,
+    "additiveBonus100": 600
+   }
+  },
+  "C75": {
+   "name": "一锤定音",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C76": {
+   "name": "越挫越勇",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "baseAddPerExtraRoll": 15
+   },
+   "set": {
+    "baseAddPerExtraRoll": 60
+   }
+  },
+  "C77": {
+   "name": "孤注一掷",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C80": {
+   "name": "天生一对",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "baseAddPerPair": 30,
+    "retriggers": 1
+   },
+   "set": {
+    "baseAddPerPair": 120,
+    "retriggers": 4
+   }
+  },
+  "C81": {
+   "name": "散兵游勇",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C82": {
+   "name": "满堂彩",
+   "rarity": "uncommon",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "scoreMultiplier100": 400
+   },
+   "set": {
+    "scoreMultiplier100": 550
+   }
+  },
+  "C83": {
+   "name": "顺水推舟",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C84": {
+   "name": "成双成对",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C85": {
+   "name": "三足鼎立",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C86": {
+   "name": "三三得九",
+   "rarity": "uncommon",
+   "unique": true,
+   "cls": "U",
+   "rule": "每多一种成对的点数再乘一次 ×2.3（一星 ×2）。",
+   "oneStar": {
+    "stepNumerator": 200,
+    "stepDenominator": 100
+   },
+   "set": {
+    "stepNumerator": 23,
+    "stepDenominator": 10
+   }
+  },
+  "C87": {
+   "name": "得寸进尺",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "stepNumerator": 3,
+    "stepDenominator": 2
+   },
+   "set": {
+    "stepNumerator": 33,
+    "stepDenominator": 20
+   }
+  },
+  "C88": {
+   "name": "杂牌军",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additiveBonus100": 600
+   },
+   "set": {
+    "additiveBonus100": 2400
+   }
+  },
+  "C89": {
+   "name": "金玉满堂",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "stepNumerator": 13,
+    "stepDenominator": 10
+   },
+   "set": {
+    "stepNumerator": 139,
+    "stepDenominator": 100
+   }
+  },
+  "C91": {
+   "name": "纹理大师",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additiveBonus100": 250
+   },
+   "set": {
+    "additiveBonus100": 1000
+   }
+  },
+  "C92": {
+   "name": "纯色主义",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "rule": "逐骰加分是骰子计分的一部分，会被再计重复。",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "perDieAdd": 15,
+    "retriggers": 1
+   },
+   "set": {
+    "perDieAdd": 60,
+    "retriggers": 4
+   }
+  },
+  "C93": {
+   "name": "始终如一",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "卡面数字低于三张的 ×27，是 D12 在卡面数字上的例外（P6）。",
+   "three": "每颗 ×27",
+   "oneStar": {
+    "dieContributionMultiplier": 3
+   },
+   "set": {
+    "dieContributionMultiplier": 9
+   }
+  },
+  "C94": {
+   "name": "表里如一",
+   "rarity": "common",
+   "unique": false,
+   "cls": "X",
+   "rule": "每颗提交骰计分加上对面点数的 4 倍；给回旋镖计数时，每颗未封印的提交骰算 4 次重复计分（一星算 1 次）。不算再计，回音壁不读它。",
+   "three": "每颗加对面点数的 3 倍；回旋镖每颗计 3 次",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "oppositePipMultiplier": 4
+   }
+  },
+  "C95": {
+   "name": "铁饭碗",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "goldPerStage": 3
+   },
+   "set": {
+    "goldPerStage": 12
+   }
+  },
+  "C96": {
+   "name": "利滚利",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "interestPrincipalAdd": 25
+   },
+   "set": {
+    "interestPrincipalAdd": 100
+   }
+  },
+  "C97": {
+   "name": "以战养战",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "rule": "每关最多 2 次不变。",
+   "three": "每次 +9 金币，三张共用每关 2 次",
+   "oneStar": {
+    "goldPerTrigger": 3
+   },
+   "set": {
+    "goldPerTrigger": 12
+   }
+  },
+  "C98": {
+   "name": "砍价高手",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "最低价 1 不变。",
+   "three": "−3",
+   "oneStar": {
+    "priceDelta": -1
+   },
+   "set": {
+    "priceDelta": -4
+   }
+  },
+  "C99": {
+   "name": "聚宝盆",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "rule": "每关结算时持有的每张卡卖价 +4；钻石卡算 1 张。",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "saleBonusPerStage": 1
+   },
+   "set": {
+    "saleBonusPerStage": 4
+   }
+  },
+  "C100": {
+   "name": "祭坛",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "growth": "unique",
+   "rule": "同连庄；卖出钻石卡时“被卖卡基础价”按 3 倍算。",
+   "oneStar": {},
+   "set": {}
+  },
+  "C101": {
+   "name": "双刃剑",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "每关提交次数 −1 不变。",
+   "oneStar": {
+    "scoreMultiplier100": 300
+   },
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C102": {
+   "name": "背水一战",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C103": {
+   "name": "精兵简政",
+   "rarity": "uncommon",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "scoreMultiplier100": 300,
+    "strictScoreMultiplier100": 500,
+    "looseScoreMultiplier100": 150
+   },
+   "set": {
+    "scoreMultiplier100": 400,
+    "strictScoreMultiplier100": 700,
+    "looseScoreMultiplier100": 175
+   }
+  },
+  "C104": {
+   "name": "红蓝相间",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additiveBonus100": 700
+   },
+   "set": {
+    "additiveBonus100": 2800
+   }
+  },
+  "C105": {
+   "name": "泾渭分明",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additiveBonus100": 500
+   },
+   "set": {
+    "additiveBonus100": 2000
+   }
+  },
+  "C106": {
+   "name": "对称美学",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "additiveBonus100": 400,
+    "retriggers": 1
+   },
+   "set": {
+    "additiveBonus100": 1600,
+    "retriggers": 4
+   }
+  },
+  "C107": {
+   "name": "顺藤摸瓜",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "perDieAdd": 20
+   },
+   "set": {
+    "perDieAdd": 80
+   }
+  },
+  "C108": {
+   "name": "排头兵",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "baseAddPerPip": 6
+   },
+   "set": {
+    "baseAddPerPip": 24
+   }
+  },
+  "C109": {
+   "name": "中流砥柱",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "retriggers": 2,
+    "evenRetriggers": 1
+   },
+   "set": {
+    "retriggers": 8,
+    "evenRetriggers": 4
+   }
+  },
+  "C110": {
+   "name": "百宝袋",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "受道具栏空位限制。",
+   "three": "3 个（受空位限制）",
+   "oneStar": {
+    "itemsPerStage": 1
+   },
+   "set": {
+    "itemsPerStage": 4
+   }
+  },
+  "C111": {
+   "name": "杂货郎",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每家商店附赠 4 个不同的道具，可以全部领取（受道具栏空位限制）。同时持有一星杂货郎时：候选数取各张里最大的，可领数 = 各张可领数之和，不超过候选数。",
+   "three": "三选三",
+   "oneStar": {
+    "giftChoices": 3,
+    "giftPicks": 1
+   },
+   "set": {
+    "giftChoices": 4,
+    "giftPicks": 4
+   }
+  },
+  "C112": {
+   "name": "滥竽充数",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每关结算时至多获得 4 张随机常见卡，逐张发放：每张都要有空栏位、不超过卡牌总数、不是已持有的卡；最后一关不触发。",
+   "three": "3 张（同样逐张受限）",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "cardsPerStage": 4
+   }
+  },
+  "C113": {
+   "name": "铁匠铺",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每家商店附赠 4 项骰面改造，可以全部领取。同时持有一星铁匠铺时同杂货郎。",
+   "three": "三选三",
+   "oneStar": {
+    "giftChoices": 3,
+    "giftPicks": 1
+   },
+   "set": {
+    "giftChoices": 4,
+    "giftPicks": 4
+   }
+  },
+  "C114": {
+   "name": "点化",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每通过一个首领关，连做 4 次“随机 1 张可以附魔的其他卡获得 1 个附魔”，每次按当时的对象重新抽（主线的对象是没有附魔的卡，所以是 4 张不同的卡；无尽的对象是附魔未满的卡，同一张卡可以被抽到多次）；不给自己。",
+   "three": "3 张",
+   "oneStar": {
+    "enchantsPerBoss": 1
+   },
+   "set": {
+    "enchantsPerBoss": 4
+   }
+  },
+  "C115": {
+   "name": "无心插柳",
+   "rarity": "common",
+   "unique": false,
+   "cls": "X",
+   "rule": "每关结算时连做 4 遍；每一遍随机 3 个互不相同的骰面各得一项随机改造，各遍之间可以选到同一个面。",
+   "three": "连做 3 遍",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "passes": 4
+   }
+  },
+  "C116": {
+   "name": "招兵买马",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "受永久骰上限 8 颗限制。",
+   "three": "3 颗（受上限限制）",
+   "oneStar": {
+    "dicePerBoss": 1
+   },
+   "set": {
+    "dicePerBoss": 4
+   }
+  },
+  "C117": {
+   "name": "点金手",
+   "rarity": "rare",
+   "unique": false,
+   "cls": "X",
+   "rule": "每次提交后，所有提交骰朝上的面永久镀金（一星只镀首尾两颗）。",
+   "three": "与一张相同",
+   "compare": "被镀金的骰面数",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "allSubmittedDice": true
+   }
+  },
+  "C118": {
+   "name": "表里同色",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每次提交后，提交骰子的六个面都染成与朝上面同色（一星只染对面）。",
+   "three": "与一张相同",
+   "compare": "被染色的骰面数",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "allFaces": true
+   }
+  },
+  "C119": {
+   "name": "潜移默化",
+   "rarity": "rare",
+   "unique": false,
+   "cls": "X",
+   "rule": "每次提交后，首尾两颗的其余五个面都变成朝上的点数（一星两面）。",
+   "three": "与一张相同",
+   "compare": "被改写的骰面数",
+   "oneStar": {
+    "facesPerDie": 2
+   },
+   "set": {
+    "facesPerDie": 5
+   }
+  },
+  "C120": {
+   "name": "拔苗助长",
+   "rarity": "rare",
+   "unique": false,
+   "cls": "X",
+   "rule": "每关结算时连做 4 遍；每一遍都按当时的骰面重新挑最小的三个面。",
+   "three": "连做 3 遍",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "passes": 4
+   }
+  },
+  "C121": {
+   "name": "大事化小",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每关结算时连做 4 遍；每一遍都按当时的骰面重新挑最大的三个面。拔苗助长的各遍先于大事化小的各遍（与一星相同）。",
+   "three": "连做 3 遍",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "passes": 4
+   }
+  },
+  "C122": {
+   "name": "见五成群",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每次提交后，提交骰子朝上的面和它的对面都永久变成 5 点。",
+   "three": "与一张相同",
+   "compare": "被改写的骰面数",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "alsoOppositeFace": true
+   }
+  },
+  "C123": {
+   "name": "二三其德",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每次提交后，朝上的面和它的对面各按“1→2，4、5→3，6→4”改写一次（各按自己冻结时的点数）。",
+   "three": "同一个面连改三次：1→4，6→3，4、5→3",
+   "compare": "被改写的骰面数（三张把 1 推到 4、把 6 推到 3，越过了这张卡要的 2、3 点，不算更强）",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "alsoOppositeFace": true
+   }
+  },
+  "C124": {
+   "name": "灌铅",
+   "rarity": "rare",
+   "unique": false,
+   "cls": "X",
+   "rule": "每次提交后，提交骰子朝上的面权重直接升到上限 5；计分时朝上那一面的权重（提交前的值）已是 5 的提交骰，每颗计分 +10。",
+   "three": "+6，受上限 5 限制",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "weightToCap": true,
+    "perDieAddAtCap": 10
+   }
+  },
+  "C125": {
+   "name": "抛光匠",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "growth": "unique",
+   "rule": "同连庄。",
+   "oneStar": {},
+   "set": {}
+  },
+  "C126": {
+   "name": "养精蓄锐",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每次提交后，每颗留池骰朝上的面永久变成 6 点；计分时每颗留池骰基础分 +10。",
+   "three": "+6 点，受上限 6 限制",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "pipToMax": true,
+    "baseAddPerPoolDie": 10
+   }
+  },
+  "C127": {
+   "name": "移花接木",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "每次提交 2 颗以上时，第一颗朝上的面复制给其余每一颗提交骰（一星只给最后一颗）。",
+   "three": "与一张相同",
+   "compare": "被改写的骰面数",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "allOtherDice": true
+   }
+  },
+  "C129": {
+   "name": "屠龙者",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C130": {
+   "name": "逆流而上",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "scoreMultiplier100": 300
+   },
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C131": {
+   "name": "替罪羊",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "首领关开始时解除本关的首领减益，可以用 4 次，第 4 次用完后自毁；已用次数记在这张卡上。持有多张替罪羊时仍只有最左边的一张出手。",
+   "three": "3 次（每个首领关用掉最左边的一张）",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "uses": 4
+   }
+  },
+  "C132": {
+   "name": "高压锅",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C133": {
+   "name": "赏金猎人",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "goldPerBoss": 4,
+    "goldPerPressure": 2
+   },
+   "set": {
+    "goldPerBoss": 16,
+    "goldPerPressure": 8
+   }
+  },
+  "C134": {
+   "name": "物尽其用",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C135": {
+   "name": "囤积居奇",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "rule": "每个道具的基础分 ×4；成长读数 ×4。",
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {
+    "baseAddPerItem": 25
+   },
+   "set": {
+    "baseAddPerItem": 100
+   }
+  },
+  "C136": {
+   "name": "雇佣兵",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "持有钻石雇佣兵时临时骰上限按 4 颗算（原为 3）；骰子总数上限 10 不变。",
+   "three": "3 颗（临时骰上限 3、总数上限 10）",
+   "oneStar": {
+    "dicePerStage": 1
+   },
+   "set": {
+    "dicePerStage": 4
+   },
+   "new": {
+    "temporaryDiceCap": 4
+   }
+  },
+  "C137": {
+   "name": "客串明星",
+   "rarity": "common",
+   "unique": false,
+   "cls": "B",
+   "rule": "钻石只有一个明星点数（每关开始时抽一次）。验收比较时三张一星取与钻石相同的明星点数。",
+   "three": "三张各抽各的明星点数；三张同点时 +6、再计 3 次",
+   "oneStar": {
+    "additivePerMatch100": 200,
+    "retriggers": 1
+   },
+   "set": {
+    "additivePerMatch100": 800,
+    "retriggers": 4
+   }
+  },
+  "C138": {
+   "name": "一掷千金",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "扣 2 金币不变。",
+   "oneStar": {
+    "scoreMultiplier100": 250
+   },
+   "set": {
+    "scoreMultiplier100": 325
+   }
+  },
+  "C139": {
+   "name": "富甲一方",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additivePerGoldStep100": 100
+   },
+   "set": {
+    "additivePerGoldStep100": 400
+   }
+  },
+  "C140": {
+   "name": "回收大王",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "卖出卡牌时按全价回收（含附魔加价）；卖出不是在当前这家店里取得的卡时，每张再 +3 金币。卖出回收大王自己、卖出本店取得的卡都没有这 3 金币，所以买进再卖出仍然不赚。",
+   "three": "与一张相同",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "goldPerSale": 3
+   }
+  },
+  "C141": {
+   "name": "昙花一现",
+   "rarity": "common",
+   "unique": false,
+   "cls": "A",
+   "rule": "倒计时仍是 4 关；读数 = 4 ×（一星读数）。",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "initialAdditive100": 400,
+    "decayPerClear100": 100
+   },
+   "set": {
+    "initialAdditive100": 1600,
+    "decayPerClear100": 400
+   }
+  },
+  "C142": {
+   "name": "一条龙",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "顺子里的骰子各再计 1 次不变。",
+   "oneStar": {
+    "scoreMultiplier100": 200
+   },
+   "set": {
+    "scoreMultiplier100": 250
+   }
+  },
+  "C143": {
+   "name": "好事成双",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "three": "再计次数与数值为 3 倍",
+   "oneStar": {
+    "retriggers": 2
+   },
+   "set": {
+    "retriggers": 8
+   }
+  },
+  "C144": {
+   "name": "偶数为王",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C146": {
+   "name": "锦上添红",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "提交骰里有红组时，红组数量按多 2 颗计算。多张锦上添红不叠加，取最大的一个加数。",
+   "three": "与一张相同（多 1 颗）",
+   "oneStar": {},
+   "set": {},
+   "new": {
+    "redGroupBonus": 2
+   }
+  },
+  "C147": {
+   "name": "观众席",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "B",
+   "rule": "第一颗提交骰的再计次数 = min(12, 4 × 留池骰数)。",
+   "three": "每颗留池骰 +3.6；再计最多 9 次",
+   "oneStar": {
+    "additivePerPoolDie100": 120,
+    "retriggersPerPoolDie": 1,
+    "maxRetriggers": 3
+   },
+   "set": {
+    "additivePerPoolDie100": 480,
+    "retriggersPerPoolDie": 4,
+    "maxRetriggers": 12
+   }
+  },
+  "C148": {
+   "name": "见好就收",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "rule": "每剩 1 次投掷的加成 ×4；成长读数 ×4。",
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {
+    "additivePerUnusedRoll100": 100
+   },
+   "set": {
+    "additivePerUnusedRoll100": 400
+   }
+  },
+  "C149": {
+   "name": "单刀赴会",
+   "rarity": "uncommon",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "scoreMultiplier100": 300
+   },
+   "set": {
+    "scoreMultiplier100": 400
+   }
+  },
+  "C150": {
+   "name": "渐入佳境",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additivePerPreviousSubmit100": 300
+   },
+   "set": {
+    "additivePerPreviousSubmit100": 1200
+   }
+  },
+  "C151": {
+   "name": "留白",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "加成部分 ×1.5，倍率超出 ×1 的部分 ×1.3。",
+   "oneStarChange": {
+    "additivePerEmptyOrdinarySlot100": 150,
+    "multiplierPerEmptyOrdinarySlot100": 150
+   },
+   "oneStar": {
+    "additivePerEmptyOrdinarySlot100": 150,
+    "multiplierPerEmptyOrdinarySlot100": 150
+   },
+   "set": {
+    "additivePerEmptyOrdinarySlot100": 225,
+    "multiplierPerEmptyOrdinarySlot100": 165
+   }
+  },
+  "C152": {
+   "name": "草根逆袭",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "additivePerCommon100": 120
+   },
+   "set": {
+    "additivePerCommon100": 480
+   }
+  },
+  "C153": {
+   "name": "开门红",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C154": {
+   "name": "回心转意",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "X",
+   "rule": "多张回心转意不叠加，取最大的一个次数。",
+   "three": "与一张相同（每手 1 次）",
+   "oneStar": {
+    "freeUnlocksPerHand": 1
+   },
+   "set": {
+    "freeUnlocksPerHand": 2
+   }
+  },
+  "C155": {
+   "name": "状元插金花",
+   "rarity": "uncommon",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "scoreMultiplier100": 200,
+    "enhancedScoreMultiplier100": 400
+   },
+   "set": {
+    "scoreMultiplier100": 250,
+    "enhancedScoreMultiplier100": 550
+   }
+  },
+  "C156": {
+   "name": "绝地反击",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  },
+  "C157": {
+   "name": "宁缺毋滥",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "每少 1 颗的加数与上限同步放大；仍与配置的开局 5 颗比较。",
+   "oneStar": {
+    "scoreMultiplier100": 200,
+    "perMissingDie100": 100,
+    "maxScoreMultiplier100": 500
+   },
+   "set": {
+    "scoreMultiplier100": 250,
+    "perMissingDie100": 150,
+    "maxScoreMultiplier100": 700
+   }
+  },
+  "C158": {
+   "name": "回旋镖",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "rule": "计入的重复计分次数最多 20 次（一星与钻石相同）。",
+   "oneStarChange": {
+    "maxRepeatedScores": 20
+   },
+   "oneStar": {
+    "echoMultiplier100": 112
+   },
+   "set": {
+    "echoMultiplier100": 115
+   }
+  },
+  "C159": {
+   "name": "步步高升",
+   "rarity": "rare",
+   "unique": true,
+   "cls": "U",
+   "oneStar": {
+    "baseMultiplier100": 150,
+    "perExtraPip100": 200
+   },
+   "set": {
+    "baseMultiplier100": 175,
+    "perExtraPip100": 300
+   }
+  },
+  "C160": {
+   "name": "回音壁",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "rule": "仍是整手一笔基础分，基础分减半时只折一次。",
+   "three": "各项数值为 3 倍",
+   "oneStar": {
+    "baseAddPerRetrigger": 25
+   },
+   "set": {
+    "baseAddPerRetrigger": 100
+   }
+  },
+  "C161": {
+   "name": "水涨船高",
+   "rarity": "uncommon",
+   "unique": false,
+   "cls": "A",
+   "growth": 4,
+   "rule": "读数 ×4；数“别的卡成长”时钻石卡算 1 张。",
+   "three": "各项数值与成长读数为 3 倍",
+   "oneStar": {},
+   "set": {}
+  }
+ },
+ "baseConfigSha256": "3f9df7c1842c2140c9869ee7290f5ed03fca8772122b2e67d9ac3ce48bbe3650"
+}
