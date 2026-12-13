@@ -61,3 +61,43 @@
 ## 4 各工作包的实际改动
 
 每个工作包完成时在这里加一节：改了哪些既有断言（文件、条数、旧值、新值、依据）、新增了哪些测试、各宿主的通过数。
+
+### M1A（2026-12-13，提交 `20fc0fd22`、`589aaee4e`）
+
+做法与结论见 [M1A_NOTES.md](M1A_NOTES.md)。下表是改动过的**既有**断言；“条数”是被改的断言语句数。
+
+| 编号 | 文件与用例 | 条数 | 旧 | 新 | 依据 |
+| --- | --- | ---: | --- | --- | --- |
+| A-01 | `Rules/V111ScoringTests` `V111_Config_VersionContentAndCardIdentity` | 3 | 配置 p1.1.5、存档 11；唯一卡 25 张的名单 | p1.1.6、12；29 张（按卡号顺序多出 C74、C82、C86、C149） | 规则细则 §1、5-a |
+| A-02 | `Rules/V111ScoringTests` `V111_AdditiveCards_ThatCountCardsAndSlots` | 2 | 留白空 2 格 +2.5、空 3 格 +3.75 | +3、+4.5 | 6.2-a |
+| A-03 | `Rules/V112BossModifierTests` `V112_Config_HasThe31ModifiersWithWindowsAndHints` | 2 | p1.1.5、11 | p1.1.6、12 | §1 |
+| A-04 | `Rules/V113GoldenTests` 读取的文件与文件头（`V113Golden.FileName / Schema / ConfigVersion`） | 3 | `GoldenScoresV115.json`、`v115-golden-1`、p1.1.5 | `GoldenScoresV116.json`、`v116-golden-1`、p1.1.6 | §14；W4 读法 G-01 |
+| A-05 | `Rules/V113GoldenTests` `GoldenV113_FileIsTheP113SetWith2311UniqueCases` | 6 | `caseCount`、编号唯一、`casesBySource` 按文件的全部样例数；函数种类 9 类；货架 SH-01…SH-08 | 文件的全部样例（旧输入 2,582 份 + 新样例）计数，旧输入先拆掉 p1.1.6 这一层再照原来的检查读；函数种类 17 类（对拍 11 类 + 留给后续工作包的 6 类）；货架 SH-01…SH-10 | G-01、G-02；W4_NOTES §1 |
+| A-06 | `Rules/V113GoldenTests` `GoldenV113_HandCheckedCasesAndEveryBossModifierArePresent` | 2 | 手算样例不少于 102 份，都是 p1.1.5 的新样例 | 手算样例不少于 69 份，都是 p1.1.6 的新样例（旧输入重算后不带手算块，与 p1.1.5 文件对待它的旧输入相同） | W4_NOTES §2 |
+| A-07 | `Rules/V113GoldenTests` 期望字段名单（`ExpectedFieldNames`、`ExpectedPlanFieldNames`）与函数向量的输入字段、编号前缀、下限 | 4 | 40 个明细字段、19 个计划字段；9 类函数 | 加 `repeatedScores`、`repeatedScoresCounted`、`sourceStars` 与 `copyFirstToIndices`、`dyeAllFacesRedIndices`、`pipDeltaByDie`；函数向量允许 `soldStar`、`c29DiamondSources` 两个可选输入；加 `sellPrice`、`biasShift` 两类 | G-03、G-06、G-14、G-16 |
+| A-08 | `Rules/RulesTests` `GoldenJson_AllOriginalNullTokensAreAccountedFor` | 2 | 逐个核对的是旧文件的样例与 9 类函数向量里的 null | 文件的全部样例；p1.1.5 新样例被收进后 `derivedFrom.origin` 为 null 也计入；留给后续工作包的函数种类与 `sellPrice` 的 null 只计数 | G-01、G-03 |
+| A-09 | 黄金样例的期望值（数据，不是断言）：Z037、Z039–Z043、V112-Y095 与 19 份 V112-V111-… | 26 份 | p1.1.5 的得分与明细 | p1.1.6 的值（留白新数值）；清单与新旧值在 `evidence/v116/rules/golden-provenance.json` 的 `one_star_zero_change` | 6.2-a；14-b |
+| A-10 | `Session/V06SessionTests` `V06_InitialZeroWalletAndSchema4SeparateColorLevels` | 1 | 存档 11 | 12 | §1 |
+| A-11 | `Session/V111ShopTests` `V111_ANewRunIsTheCurrentSchemaAndOlderSavesAreRefused` | 7 | 存档 11、p1.1.5；拒收 10、12、p1.1.4 | 12、p1.1.6；拒收 11、13、p1.1.5 | §1、12-d |
+| A-12 | `Session/V111ShopTests` `V115_TheUniqueListIsTheTwentyFiveMultiplierCards` → 改名 `V116_TheUniqueListIsTheTwentyNineMultiplierCards` | 1 | 25 张 | 29 张；另加 3 条新断言（张数、C45 与 C93 不在内） | 5-a、5-d |
+| A-13 | `Session/V112SessionTests` `V112_ThePlanDrawsEachCycleUniformlyFromItsWindowAndWidensBelowThreeCandidates` | 1 | 逐周期复算：奖励候选 = 全部种类去掉上一周期的种类 | 候选再去掉不能出的 L7（第 1、2 周期，或已排 2 个）；8 个周期之后按 4-c 复算保底抽取；整份奖励计划与关卡随机流的末状态一起比对 | 4-b、4-c |
+| A-14 | `tests/test_v115_config.py` `test_active_files_are_the_generator_output` → 改名 `test_generator_still_reproduces_the_shipped_p115_configuration` | 2 | p1.1.5 生成器的输出 = 游戏里的两个文件 | p1.1.5 生成器的输出的 SHA-256 = 发布的 p1.1.5 配置（`v116_config.BASE_SHA`）；游戏文件改由 `tests/test_v116_config.py` 绑定到 p1.1.6 生成器 | §1 |
+| A-15 | `tests/test_v115_golden.py` `setUpClass` | 0 | 读游戏里的配置 | 读 p1.1.5 生成器复现的配置（与样例文件记录的散列核对），做法同 `tests/test_v113_golden.py`；断言没有改 | §1 |
+| A-16 | `tests/test_v115_delivery.py` `test_content_checks_current_config_and_golden` → 改名 `test_content_check_refuses_the_tree_once_the_config_moved_on` | 1 | V1.1.5 的发布检查在当前工作树上通过 | 当前工作树是 p1.1.6、存档 12，V1.1.5 的发布检查必须拒绝 | §1 |
+| A-17 | `tests/test_v11_loot_jobs.py` 两个用例 | 3 | 奖励种类 L1–L6，每种都有插画任务 | L1–L7；L7 的插画是 W8 的工作，用 `ART_PENDING = {"L7"}` 标出并断言“只有它没有” | 4-a |
+
+没有删除用例，没有放宽阈值。既有断言共改 40 条（不计 A-09 的 26 份数据与 A-15）。
+
+新增测试：
+
+| 文件 | 内容 | 用例数 |
+| --- | --- | ---: |
+| `Rules/V113GoldenTests` 的样例与函数向量 | 593 份新样例逐字段对拍；原有 9 类里带星级的 19 条、`sellPrice` 19 条、`biasShift` 9 条 | 640 |
+| `Rules/V116RulesTests`（新文件） | 配置契约与校验的正反例、来源的星级（2.5）、成长读数（2.3、2.4-a）、附魔列表（11-a、11-b）、标价与祭坛（2.6）、回旋镖上限（6.1，19、20、21、40 次与钻石）、R10 成对样例、A1 交叉检查、新样例的计分说明重建 | 18 |
+| `Session/V116SessionTests`（新文件） | L7 排期（1,000 个种子）、领取（含唯一卡、钻石卡不是候选、没有一星卡、领取前卖卡与调序、领取后按钻石计分）、存档 12 往返与拒收、调试场景设星级、四张新唯一卡、钻石卖价与祭坛、钻石改骰面（C07、C26、C15、C36、C37、C124、C126）、错乱乘积的位置 | 19 |
+| `Session/V111ShopTests` `V116_CycleThreeShelfHoldingANewUniqueCard…` | 货架向量 SH-09、SH-10，以及同一种子不持有时的货架 | 2 |
+| `tests/test_v116_config.py`（新文件） | 游戏文件 = p1.1.6 生成器的输出；p1.1.6 相对 p1.1.5 的事实 | 2 |
+
+各宿主（提交 `589aaee4e`，本机 .NET 10）：规则宿主 4,598 → 5,262，会话宿主 661 → 682，表现宿主 2,914 → 2,914，全部通过。Python 与 Unity EditMode 的结果见 M1A_NOTES §5 与 M1A 的报告。
+
+§1 表里本包**没有**动的几行（属于后面的工作包）：开局骰组、`stages.Length`、通关记录、同名卡自动合成、第 24 关之后、24 关回放散列。§2 的状态：现有 2,582 条重跑——清单外 0 条变化（R01 成立，清单 26 条）；回旋镖上限的清单为空（旧输入里没有超过 20 次的），由新样例覆盖；新样例 593 条全部一致。
