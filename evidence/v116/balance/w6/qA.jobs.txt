@@ -1,0 +1,4 @@
+# W6 round 0 (coordinator): baselines on the p1.1.6 rules with the p1.1.5 curves, and the per-card diamond ratios on the 148 winning states of W5A
+T1_real|binA|diamond --states artifacts\cache\v116\w5a\out\states_run300_D3 --hands 300 --threads 12
+r0_D1|binA|run --first 5000 --seeds 300 --threads 12 --difficulty D1
+r0_D2|binA|run --first 5000 --seeds 300 --threads 12 --difficulty D2

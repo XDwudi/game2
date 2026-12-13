@@ -1,0 +1,5 @@
+﻿winners 148 with C158 20 with C158 + a diamond retrigger card 16
+stage-24 power/target median all winners 5.1
+  those with C158 + diamond retrigger: median 24.2, min 2.2, max 198.8
+  the rest: median 4.2, p90 28.1
+runs that ever held C158 21 of 300 ; of them won 21
