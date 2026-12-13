@@ -85,8 +85,9 @@
 | A-15 | `tests/test_v115_golden.py` `setUpClass` | 0 | 读游戏里的配置 | 读 p1.1.5 生成器复现的配置（与样例文件记录的散列核对），做法同 `tests/test_v113_golden.py`；断言没有改 | §1 |
 | A-16 | `tests/test_v115_delivery.py` `test_content_checks_current_config_and_golden` → 改名 `test_content_check_refuses_the_tree_once_the_config_moved_on` | 1 | V1.1.5 的发布检查在当前工作树上通过 | 当前工作树是 p1.1.6、存档 12，V1.1.5 的发布检查必须拒绝 | §1 |
 | A-17 | `tests/test_v11_loot_jobs.py` 两个用例 | 3 | 奖励种类 L1–L6，每种都有插画任务 | L1–L7；L7 的插画是 W8 的工作，用 `ART_PENDING = {"L7"}` 标出并断言“只有它没有” | 4-a |
+| A-18 | `EditMode/V21WrapTests` `FW11_AllShortTextsFitAcrossThemesAndReportEveryBreak`（只在 Unity 里运行） | 2 | 奖励种类 6 个；条目数 = 内容数 + 31 + 6 | 7 个；+ 7（L7 的短文字在六套风格里的断行由这个用例实测，通过） | 4-a |
 
-没有删除用例，没有放宽阈值。既有断言共改 40 条（不计 A-09 的 26 份数据与 A-15）。
+没有删除用例，没有放宽阈值。既有断言共改 42 条（不计 A-09 的 26 份数据与 A-15）。
 
 新增测试：
 
@@ -98,6 +99,6 @@
 | `Session/V111ShopTests` `V116_CycleThreeShelfHoldingANewUniqueCard…` | 货架向量 SH-09、SH-10，以及同一种子不持有时的货架 | 2 |
 | `tests/test_v116_config.py`（新文件） | 游戏文件 = p1.1.6 生成器的输出；p1.1.6 相对 p1.1.5 的事实 | 2 |
 
-各宿主（提交 `589aaee4e`，本机 .NET 10）：规则宿主 4,598 → 5,262，会话宿主 661 → 682，表现宿主 2,914 → 2,914，全部通过。Python 与 Unity EditMode 的结果见 M1A_NOTES §5 与 M1A 的报告。
+各宿主（提交 `589aaee4e`，本机 .NET 10）：规则宿主 4,598 → 5,262，会话宿主 661 → 682，表现宿主 2,914 → 2,914，全部通过。Unity EditMode（`589aaee4e` 的代码，批处理 `V072BatchTests.RunEditMode`，报告 `evidence/v115/unity/nunit-20261213-093506.xml`，未入库）：8,990 项里 8,987 通过、3 失败——A-18 的 1 项（改后单独重跑通过）与 `PlayerVerificationBindingTests` 的 2 项（原因见 M1A_NOTES §5）。Python 的结果见 M1A_NOTES §5。
 
 §1 表里本包**没有**动的几行（属于后面的工作包）：开局骰组、`stages.Length`、通关记录、同名卡自动合成、第 24 关之后、24 关回放散列。§2 的状态：现有 2,582 条重跑——清单外 0 条变化（R01 成立，清单 26 条）；回旋镖上限的清单为空（旧输入里没有超过 20 次的），由新样例覆盖；新样例 593 条全部一致。

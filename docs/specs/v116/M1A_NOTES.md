@@ -8,7 +8,8 @@
 | --- | --- |
 | `20fc0fd22` | 激活 p1.1.6 配置；配置类、契约、校验；L7 的周期排期（4-b、4-c）；回旋镖上限；黄金样例文件换成 V116 并对拍 2,582 份旧输入；钉住旧事实的 C# 与 Python 测试 |
 | `589aaee4e` | 星级与附魔列表、存档结构 12 的校验；规则核心按星级读参数（A、B、U、X 类、成长、百变模仿、错乱乘积按位置、卖价、概率）；改骰面计划的应用；钻石升级的领取；593 份新样例与规则核心的函数向量全量对拍；新测试 |
-| 本提交 | 本文与 TEST_CHANGES §4 |
+| `7827cf393` | 本文与 TEST_CHANGES §4 |
+| 之后一个提交 | `HandNotPlayableNow` 的顺子所需长度按星级读；Unity 里钉着“奖励 6 种”的 `V21WrapTests`；两个新测试文件的 `.meta`；本文补 Unity 的结果 |
 
 ## 2 做法
 
@@ -42,6 +43,8 @@
 - **界面占位**：`UI/GameApp.Loot15.cs` 把钻石升级的候选画成持有的那张卡，候选多于 5 张时缩小间距（卡面会互相遮挡）。没有“升为钻石”的专门文案、图标与钻石卡面，W7 做。没有在编辑器里看过这块画面。
 - **L7 没有插画**：`tests/test_v11_loot_jobs.py` 用 `ART_PENDING = {"L7"}` 标出，W8 补图后删掉。
 - **Python 有 5 处失败，都在 `tests/test_v21_title_chars.py`**：L7 的名称与说明带来 3 个新字（钻、石、唯），`Fonts/Themes/title_chars.txt`、`bold_chars.txt` 没有重新生成；四个骰组名（标准、赤红、阶梯、人海）里的 准、赤、阶、梯、海 不在标题字表里，因为词表规则 `tools/v11_text/glossary_rules.json` 的 `configFields` 没有 `startingSets`。重新生成字表之后还要在编辑器里重建静态字图，字体文件不在本包的可写路径里，所以没有动。这是激活配置带出来的文字与字体工作（W7、W8）。
+- **Unity EditMode 有 2 处失败，都在 `PlayerVerificationBindingTests.VERIFY_RecoveryRoleReportBindsActualConfigWithoutReplayInitialization`**：它把载入的配置与 `Assets/Resources/BuildIdentity.json` 比对，这个文件不入库，是 V1.1.5 交付工具写的（配置散列 `3f9df7c1…`、存档 11）。配置换成 p1.1.6 之后散列对不上。写 p1.1.6 身份文件的交付工具还没有（`tools/v115_delivery.py identity` 只认 p1.1.5），属于 W9；本包没有手改这个文件。
+- **界面上的骰面概率**：`UI/GameApp.V05.cs` 的 `FaceProbability` 仍按“来源个数”调用旧的 `BuildUnits`，钻石大数致胜、小数出奇在界面上显示的是一星的概率；实际掷骰（会话）已按星级算。W7 改成 `BuildUnitsForBias(…, NetBiasPoints(…))`。界面其余读 `enchantmentId` 的地方只认第一个附魔。
 - **计分说明的红组备注**：`ScoreExplanation` 的红组一行仍把全部加数记在 `C146:n` 下，钻石红运当头的 1 颗也算在里面（只影响显示）。
 - **表现层**：`Runtime/Presentation/**` 没有改；钻石来源的事件数值取自计分明细，表现宿主的现有用例全过，没有专门的钻石用例。
 

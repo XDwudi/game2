@@ -180,13 +180,14 @@ namespace DiceCraft.Tests
             foreach (var c in config.diceUpgrades) entries.Add(c.id, c.shortText);
             // p1.1.2 (RULES_DELTA 3): 31 boss modifiers (was 39), each with a hint ("应对：…") on the stage-select card.
             Assert.That(config.bossModifiers.Length,Is.EqualTo(31));
-            Assert.That(config.lootKinds.Length,Is.EqualTo(6));
+            // p1.1.6 (RULES_DELTA v116 4-a; TEST_CHANGES section 4, M1A): seven loot kinds, L7 "diamond upgrade" joined.
+            Assert.That(config.lootKinds.Length,Is.EqualTo(7));
             foreach (var c in config.bossModifiers) entries.Add(c.id, c.shortText);
             foreach (var c in config.lootKinds) entries.Add(c.id, c.shortText);
             // p1.1.1 (W7a; RULES_DELTA 1): 185 content items (150 cards, 13 items, 11 services, 11 face upgrades), was 184.
             // p1.1.3: 184 (U07 retired; C78, C79 replaced by C157, C158).
             // p1.1.5 (TEST_CHANGES T-024): 187 with C159-C161.
-            Assert.That(entries.Count, Is.EqualTo(config.activeContentCount + 31 + 6)); Assert.That(config.activeContentCount, Is.EqualTo(187));
+            Assert.That(entries.Count, Is.EqualTo(config.activeContentCount + 31 + 7)); Assert.That(config.activeContentCount, Is.EqualTo(187));
             foreach (var c in config.bossModifiers) entries.Add(V21WrapMatrix.HintPrefix + c.id, "应对：" + c.hint);
             for (int i = 0; i < V21WrapMatrix.FaceLines.Length; i++) entries.Add("F" + i, V21WrapMatrix.FaceLines[i]);
 

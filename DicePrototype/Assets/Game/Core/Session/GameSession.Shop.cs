@@ -42,7 +42,8 @@ namespace DiceCraft.Core
                 diceNeeded = 0; barNow = 0; diceNow = 0;
                 var h = state == null ? null : cfg.handDefinitions.FirstOrDefault(x => x.id == id);
                 if (h == null) return false;
-                diceNeeded = h.id == "straight" ? HandEvaluator.RequiredStraightLength(cfg, Sources(state).Count(x => x.abilityId == "C29")) : h.minSubmittedDice; // v1.1.5 (RULES_DELTA 3.1): stacking C29
+                var easy = Sources(state).Where(x => x.abilityId == "C29").ToArray(); // v1.1.5 (RULES_DELTA 3.1): stacking C29; v1.1.6: a diamond source by its own reduction
+                diceNeeded = h.id == "straight" ? HandEvaluator.RequiredStraightLength(cfg, easy.Count(x => x.star != 2), easy.Count(x => x.star == 2)) : h.minSubmittedDice;
                 barNow = InStage(state) ? state.stage.capacity : ShopCapacity(state); diceNow = PermanentCount(state);
                 return diceNeeded > barNow || diceNeeded > diceNow;
             }
