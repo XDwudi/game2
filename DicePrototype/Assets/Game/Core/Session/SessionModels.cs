@@ -155,7 +155,12 @@ namespace DiceCraft.Core
         // shelf of this shop. Until the player leaves the shop, such a card resells for at most this price, so no number
         // of C98 copies makes a buy-then-sell profit. Free loot is not listed. A subset of acquiredControllerIds.
         public List<ShopPaidPrice> paidControllerPrices = new List<ShopPaidPrice>();
-        public ShopState Clone() { var c = (ShopState)MemberwiseClone(); c.offers = offers.Select(x => x.Clone()).ToList(); c.groups = groups.Select(x => x.Clone()).ToList(); c.acquiredControllerIds = new List<string>(acquiredControllerIds); c.paidControllerPrices = paidControllerPrices?.Select(x => x?.Clone()).ToList(); return c; }
+        // v1.1.6 (RULES_DELTA 2.6-d, 3-k): for each diamond card merged in this shop and still held, the sum of what its
+        // three parts resold for just before the merge (`paid` holds that sum). Until the player leaves the shop the diamond
+        // resells for at most this, so a discounted third copy plus the merge is never a profitable trade. The diamond
+        // keeps the kept card's entries in the two lists above; those of the two removed cards are dropped.
+        public List<ShopPaidPrice> mergedSaleCaps = new List<ShopPaidPrice>();
+        public ShopState Clone() { var c = (ShopState)MemberwiseClone(); c.offers = offers.Select(x => x.Clone()).ToList(); c.groups = groups.Select(x => x.Clone()).ToList(); c.acquiredControllerIds = new List<string>(acquiredControllerIds); c.paidControllerPrices = paidControllerPrices?.Select(x => x?.Clone()).ToList(); c.mergedSaleCaps = mergedSaleCaps?.Select(x => x?.Clone()).ToList(); return c; }
     }
 
     /// <summary>v1.1: what the player paid for one controller instance bought in the shop that is open.</summary>
@@ -334,6 +339,45 @@ namespace DiceCraft.Core
         public bool hasTarget;
         /// <summary>Why it cannot be bought right now whatever the target (loot pending, no allowance left, no gold, no target); null when it can.</summary>
         public string error;
+    }
+
+    /// <summary>
+    /// v1.1.6 (RULES_DELTA 8): what the interface needs to mark a card on offer (a shelf card or a card of the boss loot)
+    /// that the player already holds. The session counts; the interface only shows. Nothing here changes a price or a rule.
+    /// </summary>
+    public sealed class DuplicateCardView
+    {
+        public string offerId, definitionId;
+        /// <summary>8-a: live one-star copies of this card held now (0, 1 or 2 in a normal run).</summary>
+        public int ownedOneStar;
+        /// <summary>8-b: a live diamond of this card is held.</summary>
+        public bool ownsDiamond;
+        /// <summary>8-c: buying or claiming it now merges at once (a normal run, not a unique card, two one-star copies held).</summary>
+        public bool wouldMerge;
+        /// <summary>8-d: the merge that would happen; null unless <see cref="wouldMerge"/>.</summary>
+        public MergePreview mergePreview;
+    }
+
+    /// <summary>v1.1.6 (RULES_DELTA 8-d): the merge an offer would trigger, worked out without changing or drawing anything.</summary>
+    public sealed class MergePreview
+    {
+        /// <summary>The card that stays (the leftmost copy) and its 0-based place in the card row, before and after the merge.</summary>
+        public string keptInstanceId;
+        public int keptIndex;
+        /// <summary>The two copies that leave: the other held copy, then the card on offer (by the instance id of its offer).</summary>
+        public string[] removedInstanceIds = Array.Empty<string>();
+        /// <summary>The enchantments left on the diamond, in order, and the gold the repeated ones turn into (3-e).</summary>
+        public string[] enchantmentIds = Array.Empty<string>();
+        public MergeCashOut[] cashOut = Array.Empty<MergeCashOut>();
+        public long cashOutGold;
+        /// <summary>The growth state the diamond takes (3-d) and the copy each part comes from; the card on offer is named by its offer instance id.</summary>
+        public long growth, growthCatchup;
+        public string growthFrom, growthCatchupFrom;
+        /// <summary>The diamond's reading from that state (2.3-b, 2.3-c), in the unit of the card; only when <see cref="hasReading"/> (a growth card or C141).</summary>
+        public bool hasReading;
+        public long diamondReading;
+        /// <summary>Cards held after the merge: one fewer than before the offer is taken (3-c).</summary>
+        public int controllerCountAfter;
     }
 
     public sealed class CommandResult

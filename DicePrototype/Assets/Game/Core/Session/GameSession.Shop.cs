@@ -112,12 +112,112 @@ namespace DiceCraft.Core
         /// for at most the price actually paid for it until the player leaves that shop, so no number of C98 copies makes
         /// a buy-then-sell profit. Free loot keeps its ordinary price. Every sale price the session reports goes through here.
         /// </summary>
+        /// v1.1.6 (RULES_DELTA 2.6-d): a diamond merged in the open shop resells there for at most what its three parts
+        /// resold for just before the merge (ShopState.mergedSaleCaps), on top of the two older rules.
         private long SalePrice(RunState s, ControllerInstance c)
         {
-            bool fresh = c != null && s.phase == "Shop" && s.shop != null && s.shop.acquiredControllerIds.Contains(c.instanceId);
-            long price = ControllerRules.SalePrice(c, cfg, !fresh && Sources(s).Any(x => x.abilityId == "C140"));
+            bool inShop = c != null && s.phase == "Shop" && s.shop != null, fresh = inShop && s.shop.acquiredControllerIds.Contains(c.instanceId);
             var paid = fresh && s.shop.paidControllerPrices != null ? s.shop.paidControllerPrices.FirstOrDefault(p => p != null && p.instanceId == c.instanceId) : null;
-            return paid == null ? price : Math.Min(price, paid.paid);
+            var cap = inShop && s.shop.mergedSaleCaps != null ? s.shop.mergedSaleCaps.FirstOrDefault(p => p != null && p.instanceId == c.instanceId) : null;
+            return ControllerRules.ShopSalePrice(c, cfg, Sources(s).Any(x => x.abilityId == "C140"), fresh, paid == null ? -1 : paid.paid, cap == null ? -1 : cap.paid);
+        }
+
+        // ---- v1.1.6 (RULES_DELTA 3): getting a card and the automatic merge ----
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 3-a, 3-b): the one way a run gives the player a card (a shelf purchase, a loot claim, C112).
+        /// The card joins the right end of the row; in a shop it is recorded as acquired there, with the price paid when it
+        /// was bought (<paramref name="paidPrice"/>, -1 for a free card). Then the merge is checked, in the same command.
+        /// A debug workspace places cards as they are and never merges (3-i).
+        /// </summary>
+        private void GrantController(RunState s, ControllerInstance card, long paidPrice = -1)
+        {
+            s.controllers.Add(card);
+            if (s.phase == "Shop" && s.shop != null)
+            {
+                s.shop.acquiredControllerIds.Add(card.instanceId);
+                if (paidPrice >= 0) s.shop.paidControllerPrices.Add(new ShopPaidPrice { instanceId = card.instanceId, paid = paidPrice });
+            }
+            if (!s.isDebug) MergeCopies(s, card.definitionId);
+            SyncDiamondLoot(s); // RULES_DELTA 4-d: the candidates of an unclaimed diamond upgrade follow what is held
+        }
+        /// <summary>3-f, 8-c: taking one more one-star copy of this card now would merge at once (never in a debug workspace).</summary>
+        private bool WouldMerge(RunState s, string definitionId) => !s.isDebug && ControllerRules.WouldMerge(s.controllers, definitionId, cfg);
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 3-c to 3-k): once the live one-star copies of a card that is not unique reach
+        /// diamondRules.mergeCopies they merge on the spot: the leftmost stays where it is with its instance id and becomes
+        /// a diamond, the others leave the row. Nothing is drawn (3-g). The repeated enchantments pay their gold. In a shop
+        /// the diamond keeps the kept card's "acquired here" and paid-price entries, the entries of the removed cards go,
+        /// and the sum of what the three resold for just before the merge caps its resale in this shop (2.6-d).
+        /// Effects, in this order: ControllersMerged (sourceId = the card, detail = kept:removed:removed, oldValue = the kept
+        /// card's place in the row, newValue = cards held afterwards); MergeEnchantmentKept per enchantment on the diamond
+        /// (sourceId = the enchantment, detail = the card it came from); MergeEnchantmentCashed per repeat (sourceId = the
+        /// enchantment, detail = the card it stood on, newValue = its gold); MergeStateTaken for growth, growthCatchup,
+        /// saleBonus, fund, cultivation and other (sourceId = the field, detail = the card it was read from, or the kept
+        /// card for the three that combine all copies; newValue = the value on the diamond, 0 for "other").
+        /// </summary>
+        private void MergeCopies(RunState s, string definitionId)
+        {
+            var copies = ControllerRules.MergeCopies(s.controllers, definitionId, cfg).Take(cfg.diamondRules.mergeCopies).ToArray();
+            if (copies.Length < cfg.diamondRules.mergeCopies) return;
+            bool inShop = s.phase == "Shop" && s.shop != null;
+            long cap = inShop ? checked(copies.Sum(c => SalePrice(s, c))) : 0; // before anything changes: each part as it would sell now
+            var merge = ControllerRules.Merge(copies, cfg); var kept = copies[0]; int place = s.controllers.IndexOf(kept);
+            ControllerRules.ApplyMerge(kept, merge);
+            foreach (var gone in copies.Skip(1))
+            {
+                s.controllers.Remove(gone);
+                // (A merge only happens in a shop, 3-j; a stage in progress would remember the cards it lost.)
+                if (InStage(s)) s.stage.destroyedControllerIds.Add(gone.instanceId);
+                if (!inShop) continue;
+                s.shop.acquiredControllerIds.Remove(gone.instanceId); s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == gone.instanceId);
+            }
+            if (inShop) s.shop.mergedSaleCaps.Add(new ShopPaidPrice { instanceId = kept.instanceId, paid = cap });
+            s.gold = checked(s.gold + merge.cashOutGold);
+            s.lastEffects.Add(new EffectRecord { kind = "ControllersMerged", sourceId = definitionId, detail = string.Join(":", new[] { merge.keptInstanceId }.Concat(merge.removedInstanceIds)), oldValue = place, newValue = s.controllers.Count });
+            for (int i = 0; i < merge.enchantmentIds.Length; i++) s.lastEffects.Add(new EffectRecord { kind = "MergeEnchantmentKept", sourceId = merge.enchantmentIds[i], detail = merge.enchantmentFrom[i] });
+            foreach (var cash in merge.cashOut) s.lastEffects.Add(new EffectRecord { kind = MergeCashEffect, sourceId = cash.enchantmentId, detail = cash.fromInstanceId, newValue = cash.gold });
+            Action<string, string, long> taken = (field, from, value) => s.lastEffects.Add(new EffectRecord { kind = "MergeStateTaken", sourceId = field, detail = from, newValue = value });
+            taken("growth", merge.growthFrom, merge.growth); taken("growthCatchup", merge.growthCatchupFrom, merge.growthCatchup);
+            taken("saleBonus", merge.keptInstanceId, merge.saleBonus); taken("fund", merge.keptInstanceId, merge.fund); taken("cultivation", merge.keptInstanceId, merge.cultivationFacesChanged);
+            taken("other", merge.otherStateFrom, 0);
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 3-e): the effect of one repeated enchantment turned into gold by a merge (newValue = the gold).</summary>
+        public const string MergeCashEffect = "MergeEnchantmentCashed";
+
+        // ---- v1.1.6 (RULES_DELTA 8): the data of the duplicate-card reminder ----
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 8): for an unsold card on offer (shelf or boss loot), how many one-star copies and whether a
+        /// diamond of it are held, whether taking it now would merge, and that merge. Read from the state every time, so
+        /// it follows every purchase, sale and claim (8-e). Null for an offer that is not a card on offer.
+        /// </summary>
+        private DuplicateCardView DuplicateView(RunState s, ShopOffer offer)
+        {
+            if (s == null || offer == null || offer.category != "controller" || offer.controller == null) return null;
+            var view = new DuplicateCardView { offerId = offer.offerId, definitionId = offer.contentId,
+                ownedOneStar = s.controllers.Count(c => c.alive && c.star == 1 && c.definitionId == offer.contentId),
+                ownsDiamond = s.controllers.Any(c => c.alive && c.star == 2 && c.definitionId == offer.contentId) };
+            view.wouldMerge = !offer.sold && WouldMerge(s, offer.contentId);
+            if (!view.wouldMerge) return view;
+            // The card as it would be granted: a new one-star copy at the right end with the catch-up of its offer (Buy).
+            var incoming = offer.controller.Clone(); incoming.alive = true; incoming.state = new ControllerDynamicState { growthCatchup = offer.controller.state == null ? 0 : offer.controller.state.growthCatchup };
+            var copies = ControllerRules.MergeCopies(s.controllers.Concat(new[] { incoming }), offer.contentId, cfg).Take(cfg.diamondRules.mergeCopies).ToArray();
+            var merge = ControllerRules.Merge(copies, cfg); var diamond = copies[0].Clone(); ControllerRules.ApplyMerge(diamond, merge);
+            var preview = new MergePreview { keptInstanceId = merge.keptInstanceId, keptIndex = s.controllers.FindIndex(c => c.instanceId == merge.keptInstanceId), removedInstanceIds = merge.removedInstanceIds,
+                enchantmentIds = merge.enchantmentIds, cashOut = merge.cashOut, cashOutGold = merge.cashOutGold, growth = merge.growth, growthCatchup = merge.growthCatchup,
+                growthFrom = merge.growthFrom, growthCatchupFrom = merge.growthCatchupFrom, controllerCountAfter = s.controllers.Count + 1 - (cfg.diamondRules.mergeCopies - 1) };
+            preview.hasReading = ControllerRules.TryGrowthReading(cfg, diamond.definitionId, diamond.star, diamond.state, false, out preview.diamondReading);
+            view.mergePreview = preview; return view;
+        }
+        /// <summary>RULES_DELTA 8: the reminder data of every unsold card on offer in the open shop (shelf, then loot, in offer order); empty outside a shop.</summary>
+        public DuplicateCardView[] DuplicateCardViews() { lock (gate) return DuplicateViews(state); }
+        /// <summary>The same for a detached view of the state.</summary>
+        public DuplicateCardView[] DuplicateCardViewsIn(RunState view) { lock (gate) return DuplicateViews(view); }
+        /// <summary>RULES_DELTA 8: the reminder data of one offer of the open shop; null when it is not a card on offer.</summary>
+        public DuplicateCardView DuplicateCardViewOf(string offerId) { lock (gate) return state == null || state.phase != "Shop" || state.shop == null ? null : DuplicateView(state, state.shop.offers.FirstOrDefault(o => o.offerId == offerId)); }
+        private DuplicateCardView[] DuplicateViews(RunState s)
+        {
+            if (s == null || s.phase != "Shop" || s.shop == null) return Array.Empty<DuplicateCardView>();
+            return s.shop.offers.Where(o => o.category == "controller" && !o.sold && o.controller != null).OrderBy(o => Shelf(o) ? 0 : 1).Select(o => DuplicateView(s, o)).ToArray();
         }
 
         private ShopOffer MakeOffer(RunState s, string category, string contentId, int basePrice)
@@ -595,8 +695,10 @@ namespace DiceCraft.Core
                     // v1.1: a same-name copy is simply one more card; nothing is replaced or traded in, so the limits are
                     // checked on the current equipment plus the new card.
                     Check(offer.controller != null && offer.controller.definitionId == offer.contentId, "卡牌报价实例无效。");
+                    // v1.1.6 (RULES_DELTA 3-f): a card that merges at once leaves the row one card shorter than it was, so
+                    // neither the slots nor the total are checked for it; any other card is limited as before.
                     var equipment = s.controllers.Concat(new[] { offer.controller }).ToArray();
-                    Check(equipment.Length <= cfg.maxControllerInstances && ControllerRules.OrdinaryUsed(equipment, cfg) <= s.controllerSlots, "普通卡牌栏位或总张数已满，可先出售卡牌。");
+                    Check(WouldMerge(s, offer.contentId) || (equipment.Length <= cfg.maxControllerInstances && ControllerRules.OrdinaryUsed(equipment, cfg) <= s.controllerSlots), "普通卡牌栏位或总张数已满，可先出售卡牌。");
                     Check(ControllerRules.IsEnchantmentLegal(offer.contentId, offer.controller.enchantmentId, cfg), "卡牌附魔不合法。");
                     // v1.1.1 section 9.3: a live offer of a unique multiplier card is checked again against what is held
                     // now. The offer stays; it can be taken once the held copy is sold.
@@ -646,9 +748,9 @@ namespace DiceCraft.Core
                         acquired.state.activeColor = trace.rawValue = trace.appliedValue = trace.rawTicket == 0 ? "red" : "blue";
                         s.effectRngState = effect.State;
                     }
-                    s.controllers.Add(acquired); s.shop.acquiredControllerIds.Add(acquired.instanceId);
                     // v1.1: remember what was paid; a free loot claim is not a purchase and keeps its ordinary resale.
-                    if (Shelf(offer)) s.shop.paidControllerPrices.Add(new ShopPaidPrice { instanceId = acquired.instanceId, paid = price });
+                    // v1.1.6 (RULES_DELTA 3): the card is given through the one entry that also checks the merge.
+                    GrantController(s, acquired, Shelf(offer) ? price : -1);
                     break;
                 case "consumable": s.inventory.Add(NewOwnedItem(s, offer.contentId)); break;
                 case "hand_upgrade":
@@ -919,7 +1021,8 @@ namespace DiceCraft.Core
                 var oldTurnover = s.controllers.Where(x => x.definitionId == "C51").Select(x => x.instanceId).ToArray();
                 var oldAltars = s.controllers.Where(x => x.definitionId == "C100").Select(x => x.instanceId).ToArray();
                 sellPrice = SalePrice(s, c); contentId = c.contentId; s.controllers.Remove(c); s.shop.acquiredControllerIds.Remove(c.instanceId);
-                s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == c.instanceId); GrowTurnover(s, oldTurnover); GrowAltars(s, oldAltars, c.definitionId, c.star);
+                s.shop.paidControllerPrices.RemoveAll(p => p.instanceId == c.instanceId); s.shop.mergedSaleCaps.RemoveAll(p => p.instanceId == c.instanceId); // v1.1.6 (2.6-d)
+                GrowTurnover(s, oldTurnover); GrowAltars(s, oldAltars, c.definitionId, c.star);
             }
             else { s.inventory.Remove(item); sellPrice = cfg.consumableSellPrice; contentId = item.contentId; }
             s.gold = checked(s.gold + sellPrice);

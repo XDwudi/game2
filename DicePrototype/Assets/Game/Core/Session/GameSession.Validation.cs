@@ -7,6 +7,9 @@ namespace DiceCraft.Core
 {
     public sealed partial class GameSession
     {
+        // v1.1.6 (RULES_DELTA 3-i, 2.6-d)
+        public const string SameNameCopiesRejected = "正常挑战里同名的一星卡牌不能达到三张（三张会自动合成）。";
+        public const string MergedSaleCapRejected = "本店合成的回收价上限记录无效。";
         /// <summary>Validates a detached stable snapshot. Loading never draws or replays an event.</summary>
         public void ValidateState(RunState s)
         {
@@ -52,6 +55,9 @@ namespace DiceCraft.Core
             Check(s.inventory.All(x => x.usesRemaining >= 1 && x.usesRemaining <= Math.Max(1, cfg.Consumable(x.contentId).initialUses)), "道具剩余次数无效。");
             // v1.1.1 section 9.3: a normal run never holds two copies of a unique multiplier card (a debug scene may).
             Check(s.isDebug || s.controllers.Where(c => c.alive && ControllerRules.IsUniqueController(c.definitionId, cfg)).GroupBy(c => c.definitionId, StringComparer.Ordinal).All(g => g.Count() == 1), "正常挑战不能持有两张同名的乘法卡。");
+            // v1.1.6 (RULES_DELTA 3-i, 12-c): at the end of every command of a normal run the live one-star copies of a card
+            // that is not unique are fewer than a merge takes (at most two); a debug workspace is exempt and never merges.
+            Check(s.isDebug || s.controllers.Where(c => c.alive && c.star == 1 && !ControllerRules.IsUniqueController(c.definitionId, cfg)).GroupBy(c => c.definitionId, StringComparer.Ordinal).All(g => g.Count() < cfg.diamondRules.mergeCopies), SameNameCopiesRejected);
             var instances = s.controllers.Select(x => x.instanceId).Concat(s.inventory.Select(x => x.instanceId)).ToArray();
             Check(instances.Distinct(StringComparer.Ordinal).Count() == instances.Length, "物品实例身份重复。");
             Check(s.consumedItemIds.All(x => !string.IsNullOrEmpty(x)) && s.consumedItemIds.Distinct(StringComparer.Ordinal).Count() == s.consumedItemIds.Count
@@ -286,6 +292,11 @@ namespace DiceCraft.Core
             }
             foreach (var o in shop.offers.Where(o => o.category == "controller" && o.sold && o.controller != null && shop.acquiredControllerIds.Contains(o.controller.instanceId)))
                 Check(Shelf(o) == shop.paidControllerPrices.Any(p => p.instanceId == o.controller.instanceId), "本店买价记录无效。");
+            // v1.1.6 (RULES_DELTA 2.6-d): one resale cap per diamond merged in this shop and still held. Only a card that is
+            // not unique merges, and each of its three parts resold for something, so the cap is never below zero.
+            Check(shop.mergedSaleCaps != null && shop.mergedSaleCaps.All(p => p != null && p.paid >= 0
+                    && s.controllers.Any(c => c.instanceId == p.instanceId && c.alive && c.star == 2 && !ControllerRules.IsUniqueController(c.definitionId, cfg)))
+                && shop.mergedSaleCaps.Select(p => p.instanceId).Distinct(StringComparer.Ordinal).Count() == shop.mergedSaleCaps.Count, MergedSaleCapRejected);
             foreach (var g in shop.groups)
             {
                 var own = shop.offers.Where(o => o.groupId == g.groupId).ToArray();
@@ -364,7 +375,8 @@ namespace DiceCraft.Core
                 // the command started with; what was there, less the price, plus any loot gold the purchase gave, is what was
                 // left, as both the receipt and the purchase recorded it.
                 var p = bought[0];
-                long lootGold = r.effects.Where(e => e != null && e.kind == "LootGold").Sum(e => e.newValue);
+                // v1.1.6 (RULES_DELTA 3-e): a purchase that completed a merge also gave the gold of the repeated enchantments.
+                long lootGold = r.effects.Where(e => e != null && (e.kind == "LootGold" || e.kind == MergeCashEffect)).Sum(e => e.newValue);
                 Check(bought.Length == 1 && r.command != null && r.command.kind == CommandKind.Buy && p.detail != null && p.detail == r.command.offerId
                     && p.oldValue >= 0 && p.oldValue <= r.goldBefore && p.newValue == r.goldAfter && r.goldAfter == checked(r.goldBefore - p.oldValue + lootGold), mismatch);
                 if (!charged.TryGetValue(p.detail, out var list)) charged[p.detail] = list = new List<long>();

@@ -57,6 +57,43 @@ namespace DiceCraft.Core
         public int cultivationFacesChanged;
         public ControllerDynamicState Clone() => (ControllerDynamicState)MemberwiseClone();
     }
+    /// <summary>v1.1.6 (RULES_DELTA 3-e): a repeated enchantment that a merge turned into gold: which one, on which of
+    /// the three cards it stood, and the gold (its premium divided by the resale divisor, rounded down).</summary>
+    [Serializable]
+    public sealed class MergeCashOut
+    {
+        public string enchantmentId, fromInstanceId;
+        public long gold;
+        public MergeCashOut Clone() => (MergeCashOut)MemberwiseClone();
+    }
+    /// <summary>
+    /// v1.1.6 (RULES_DELTA 3-c to 3-e): what merging three same-name one-star cards gives, worked out from the three cards
+    /// in card-row order without touching them. The leftmost card is kept (its instance id and place), the other two are
+    /// removed. enchantmentIds is the list on the diamond (each kind once, left to right, per card in the order gained) and
+    /// enchantmentFrom the card each of them came from; cashOut the repeats turned into gold. growth / growthCatchup are
+    /// taken separately from the cards named in growthFrom / growthCatchupFrom (the largest of each; for C141 the fewest
+    /// cleared stages; the leftmost on a tie), every other state from otherStateFrom (the kept card), with the sale
+    /// bonuses and the funds added up and the largest cultivation count.
+    /// </summary>
+    [Serializable]
+    public sealed class MergeResult
+    {
+        public string definitionId, keptInstanceId;
+        public string[] removedInstanceIds = Array.Empty<string>();
+        public string[] enchantmentIds = Array.Empty<string>(), enchantmentFrom = Array.Empty<string>();
+        public MergeCashOut[] cashOut = Array.Empty<MergeCashOut>();
+        public long cashOutGold;
+        public long growth, growthCatchup, saleBonus, fund;
+        public int cultivationFacesChanged, starPip;
+        public string activeColor;
+        public string growthFrom, growthCatchupFrom, otherStateFrom;
+        public MergeResult Clone()
+        {
+            var c = (MergeResult)MemberwiseClone();
+            c.removedInstanceIds = (string[])removedInstanceIds.Clone(); c.enchantmentIds = (string[])enchantmentIds.Clone(); c.enchantmentFrom = (string[])enchantmentFrom.Clone();
+            c.cashOut = cashOut.Select(x => x.Clone()).ToArray(); return c;
+        }
+    }
     [Serializable]
     public sealed class MimicBinding
     {

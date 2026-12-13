@@ -507,7 +507,9 @@ namespace DiceCraft.Core
                     int serial = s.nextItemSerial++;
                     var granted = new ControllerInstance { instanceId = "ITEM_" + serial.ToString("D5"), acquiredSerial = serial, definitionId = picked.id, enchantmentId = "none" };
                     if (granted.definitionId == "C45") { var color = DrawRaw(s, rng, "effect", "C45Acquire", granted.instanceId, 2); granted.state.activeColor = color.rawValue = color.appliedValue = color.rawTicket == 0 ? "red" : "blue"; }
-                    s.controllers.Add(granted);
+                    // v1.1.6 (RULES_DELTA 3-b): through the one entry that gives a card; C112 never gives a card that is
+                    // held, so it cannot complete a merge.
+                    GrantController(s, granted);
                     s.lastEffects.Add(new EffectRecord { kind = "ControllerGranted", sourceId = "C112", detail = granted.instanceId + ":" + granted.definitionId });
                 }
                 else if (source.abilityId == "C114" && bossStage && !lastStage)

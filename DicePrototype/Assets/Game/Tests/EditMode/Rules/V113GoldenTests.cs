@@ -162,13 +162,11 @@ namespace DiceCraft.Core.Tests
         public const string P111File = "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json";
         public static readonly string[] FunctionKinds = { "windowCandidates", "handDisableCandidates", "stageScoreAfter", "rollToll",
             "handCapacity", "handUpgradeLegal", "altarGrowth", "specialDiePipRanks", "requiredStraightLength", // v1.1.5: + requiredStraightLength (RULES_DELTA 3.1)
-            "sellPrice", "biasShift" }; // v1.1.6: the list and resale price of a card (RULES_DELTA 2.6) and the probability points of C34 / C35 (W4 reading G-16)
+            "sellPrice", "biasShift", // v1.1.6: the list and resale price of a card (RULES_DELTA 2.6) and the probability points of C34 / C35 (W4 reading G-16)
+            "mergeResult" }; // v1.1.6 M1B-1: the automatic merge of three copies (RULES_DELTA 3-c to 3-e)
         /// <summary>v1.1.6: the function kinds of the p1.1.6 file that belong to later work packages and are not compared
-        /// here yet (docs/specs/v116/M1A_NOTES.md): the session side of the diamond cards and the merge (M1B), endless (M3).</summary>
-        public static readonly string[] DeferredFunctionKinds = { "mergeResult", "endlessTargets", "freeUnlocksPerHand", "grantCount", "mercenaryDice", "giftOffer" };
-        /// <summary>v1.1.6: a vector of a compared kind that needs a rule of a later work package: a sale in the shop the card
-        /// was merged in (the merge and its resale cap, RULES_DELTA 2.6-d, are M1B).</summary>
-        public static bool Deferred(V113GoldenVector vector) => vector.kind == "sellPrice" && vector.input["mergedThisShopFrom"] != null;
+        /// here yet (docs/specs/v116/M1A_NOTES.md, M1B_NOTES.md): the session side of the diamond cards (M1B-2), endless (M3).</summary>
+        public static readonly string[] DeferredFunctionKinds = { "endlessTargets", "freeUnlocksPerHand", "grantCount", "mercenaryDice", "giftOffer" };
         private static V113GoldenCase[] cached, fresh116, everything; private static Dictionary<string, object> header; private static Dictionary<string, V113GoldenCase> byId;
         private static Dictionary<string, V113GoldenVector[]> functions; private static List<object> unlock, shelf;
 
@@ -564,8 +562,12 @@ namespace DiceCraft.Core.Tests
             ["altarGrowth"] = new[] { "growthDelta" },
             ["specialDiePipRanks"] = new[] { "ranks" },
             // p1.1.6 (RULES_DELTA v116 2.6; DIAMOND_PARAMS C34 / C35)
-            ["sellPrice"] = new[] { "listPrice", "recyclePrice", "salePrice" },
+            // M1B-1 adds mergedPartPrices: what each part of a merge of this shop resold for (RULES_DELTA 2.6-d).
+            ["sellPrice"] = new[] { "listPrice", "recyclePrice", "salePrice", "mergedPartPrices" },
             ["biasShift"] = new[] { "netPoints", "shiftPoints" },
+            // p1.1.6 M1B-1 (RULES_DELTA v116 3-c, 3-d, 3-e): every field of the merge outcome.
+            ["mergeResult"] = new[] { "keptInstanceId", "removedInstanceIds", "star", "growth", "growthFrom", "growthCatchup", "growthCatchupFrom", "enchantmentIds", "cashOut", "cashOutGold",
+                "saleBonus", "fund", "cultivationFacesChanged", "activeColor", "starPip", "otherStateFrom", "readings" },
         };
         /// <summary>Fields the reference adds for explanation and the game has no counterpart for: how far the window
         /// test was widened (relaxDistance) and whether it fell back to every unused regular modifier (allRemaining).
@@ -582,10 +584,11 @@ namespace DiceCraft.Core.Tests
             ["altarGrowth"] = Array.Empty<string>(),
             // How often each ranked pip occurs: the reference's explanation of the ranking; the game keeps only the order.
             ["specialDiePipRanks"] = new[] { "counts" },
-            // p1.1.6: the prices of the parts of a merge and the gold a diamond C140 pays on top of a sale are session rules
-            // of M1B (RULES_DELTA 2.6-d, 2.6-e); the list, recycle and sale price are compared.
-            ["sellPrice"] = new[] { "mergedPartPrices", "extraGold" },
+            // p1.1.6: the gold a diamond C140 pays on top of a sale is a session rule of M1B-2 (RULES_DELTA 2.6-e); the
+            // list, recycle and sale price and (since M1B-1) the prices of the parts of a merge are compared.
+            ["sellPrice"] = new[] { "extraGold" },
             ["biasShift"] = Array.Empty<string>(),
+            ["mergeResult"] = Array.Empty<string>(),
         };
         public static readonly Dictionary<string, string[]> FunctionInputs = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
@@ -600,7 +603,26 @@ namespace DiceCraft.Core.Tests
             ["specialDiePipRanks"] = new[] { "permanentDice" },
             ["sellPrice"] = new[] { "definitionId", "star", "enchantmentIds", "saleBonus", "fund", "cultivationFacesChanged", "acquiredThisShop", "paidPrice", "otherRecycleKingStars", "mergedThisShopFrom" },
             ["biasShift"] = new[] { "c34Stars", "c35Stars", "lowFacePoints", "highFacePoints" },
+            ["mergeResult"] = new[] { "cards" },
         };
+        /// <summary>v1.1.6 M1B-1: canonical text of a value that holds objects (a list of cash-outs, the readings of a merge):
+        /// an object as {key=value,...} in key order, a list as [..], anything else as <see cref="S"/>.</summary>
+        public static string Deep(object value)
+        {
+            if (value is Dictionary<string, object> map) return "{" + string.Join(",", map.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "=" + Deep(p.Value))) + "}";
+            if (value is List<object> list) return "[" + string.Join(",", list.Select(Deep)) + "]";
+            return S(value);
+        }
+        private static bool HoldsObjects(object value) => value is Dictionary<string, object> || (value is List<object> list && list.Any(x => x is Dictionary<string, object>));
+        /// <summary>A card of a mergeResult or sellPrice vector: its star, enchantment list and the state fields the vector names.</summary>
+        private static ControllerInstance VectorCard(Dictionary<string, object> c, string instanceId, int serial)
+        {
+            var card = new ControllerInstance { instanceId = instanceId, definitionId = Str(c, "definitionId"), star = Int(c, "star"), acquiredSerial = serial };
+            card.SetEnchantments(Strings(c["enchantmentIds"]));
+            card.state.saleBonus = Num(c, "saleBonus"); card.state.fundAccrual = Num(c, "fund"); card.state.cultivationFacesChanged = Int(c, "cultivationFacesChanged");
+            if (c.ContainsKey("growth")) { card.state.growth = Num(c, "growth"); card.state.growthCatchup = Num(c, "growthCatchup"); card.state.activeColor = Str(c, "activeColor"); card.state.starPip = Int(c, "starPip"); }
+            return card;
+        }
         /// <summary>v1.1.6 (W4_NOTES 3.11): inputs the p1.1.6 vectors may add to a p1.1.5 kind: the star of the sold card
         /// (RULES_DELTA 2.6-b) and the diamond C29 sources (DIAMOND_PARAMS C29). A vector without them is a one-star vector.</summary>
         public static readonly Dictionary<string, string[]> FunctionOptionalInputs = new Dictionary<string, string[]>(StringComparer.Ordinal)
@@ -702,8 +724,42 @@ namespace DiceCraft.Core.Tests
                     got["listPrice"] = S(ControllerRules.ListPrice(card, cfg));
                     got["recyclePrice"] = S(ControllerRules.SalePrice(card, cfg, full));
                     card.state.saleBonus = Num(i, "saleBonus"); card.state.fundAccrual = Num(i, "fund"); card.state.cultivationFacesChanged = Int(i, "cultivationFacesChanged");
-                    long sale = ControllerRules.SalePrice(card, cfg, full);
-                    got["salePrice"] = S(fresh && i["paidPrice"] != null ? Math.Min(sale, Num(i, "paidPrice")) : sale);
+                    // M1B-1 (RULES_DELTA 2.6-d; GameSession.MergeCopies and SalePrice): a diamond merged in the open shop sells
+                    // there for at most the sum of what its three parts sold for, each by the same rules (its own
+                    // "acquired here" and paid price; full price while a C140 source acts and it was not acquired here).
+                    bool kings = List(i["otherRecycleKingStars"]).Count > 0; long cap = -1;
+                    if (i["mergedThisShopFrom"] == null) got["mergedPartPrices"] = S(null);
+                    else
+                    {
+                        var prices = List(i["mergedThisShopFrom"]).Select(Obj).Select((p, n) => ControllerRules.ShopSalePrice(VectorCard(p, "part-" + n, n + 2), cfg, kings || Str(p, "definitionId") == "C140",
+                            Flag(p, "acquiredThisShop"), p["paidPrice"] == null ? -1 : Num(p, "paidPrice"))).ToArray();
+                        got["mergedPartPrices"] = Seq(prices.Select(p => (object)p)); cap = prices.Sum();
+                    }
+                    got["salePrice"] = S(ControllerRules.ShopSalePrice(card, cfg, kings || card.definitionId == "C140", fresh, i["paidPrice"] == null ? -1 : Num(i, "paidPrice"), cap));
+                    break;
+                }
+                case "mergeResult":
+                {
+                    // RULES_DELTA v116 3-c, 3-d, 3-e: ControllerRules.Merge works the outcome out from the three cards in row
+                    // order and ApplyMerge writes it onto the kept card; the fields are read from that diamond. `readings`
+                    // (growth cards only): what the diamond reads against the three one-star copies together, without and
+                    // with the grown part halved (2.3-b, 2.4-a) - the reason 3-d takes the two parts separately.
+                    var cards = List(i["cards"]).Select(Obj).Select((c, n) => VectorCard(c, Str(c, "instanceId"), n + 1)).ToArray();
+                    var merge = ControllerRules.Merge(cards, cfg); var diamond = cards[0].Clone(); ControllerRules.ApplyMerge(diamond, merge);
+                    got["keptInstanceId"] = S(diamond.instanceId); got["removedInstanceIds"] = Seq(merge.removedInstanceIds); got["star"] = S((long)diamond.star);
+                    got["growth"] = S(diamond.state.growth); got["growthFrom"] = S(merge.growthFrom); got["growthCatchup"] = S(diamond.state.growthCatchup); got["growthCatchupFrom"] = S(merge.growthCatchupFrom);
+                    got["enchantmentIds"] = Seq(diamond.Enchantments());
+                    got["cashOut"] = Deep(merge.cashOut.Select(c => (object)new Dictionary<string, object> { ["enchantmentId"] = c.enchantmentId, ["fromInstanceId"] = c.fromInstanceId, ["gold"] = c.gold }).ToList());
+                    got["cashOutGold"] = S(merge.cashOutGold); got["saleBonus"] = S(diamond.state.saleBonus); got["fund"] = S(diamond.state.fundAccrual);
+                    got["cultivationFacesChanged"] = S((long)diamond.state.cultivationFacesChanged); got["activeColor"] = S(diamond.state.activeColor); got["starPip"] = S((long)diamond.state.starPip);
+                    got["otherStateFrom"] = S(merge.otherStateFrom);
+                    if (!ControllerRules.HasGrowth(diamond.definitionId)) got["readings"] = S(null);
+                    else
+                    {
+                        Func<ControllerInstance, bool, long> read = (card, halved) => ControllerRules.TryGrowthReading(cfg, card.definitionId, card.star, card.state, halved, out long value) ? value : throw new ArgumentException("no reading");
+                        got["readings"] = Deep(new Dictionary<string, object> { ["diamond"] = read(diamond, false), ["threeSum"] = cards.Sum(c => read(c, false)),
+                            ["diamondHalved"] = read(diamond, true), ["threeSumHalved"] = cards.Sum(c => read(c, true)) });
+                    }
                     break;
                 }
                 case "biasShift":
@@ -740,7 +796,7 @@ namespace DiceCraft.Core.Tests
             {
                 if (FunctionNotCompared[vector.kind].Contains(pair.Key)) continue;
                 if (!got.TryGetValue(pair.Key, out string actual)) { differences.Add(pair.Key + ": the file has a field this test does not compare"); continue; }
-                string want = pair.Value is List<object> list ? Seq(list) : S(pair.Value);
+                string want = HoldsObjects(pair.Value) ? Deep(pair.Value) : pair.Value is List<object> list ? Seq(list) : S(pair.Value); // M1B-1: + values that hold objects
                 if (!string.Equals(want, actual, StringComparison.Ordinal)) differences.Add(pair.Key + ": expected " + want + " actual " + actual);
             }
             foreach (string name in FunctionCompared[vector.kind].Concat(FunctionNotCompared[vector.kind])) if (!expected.ContainsKey(name)) differences.Add(name + ": missing from the file");
@@ -1089,6 +1145,8 @@ namespace DiceCraft.Core.Tests
             if (value is string text) return text + "#";
             if (value is long number) return number + 1;
             if (value is bool flag) return !flag;
+            // An object (the readings of a merge) gains a stray entry.
+            if (value is Dictionary<string, object> map) return new Dictionary<string, object>(map, StringComparer.Ordinal) { ["#"] = "#" };
             // A list gains one element: a copy of its first one, or a stray marker when it is empty.
             var list = new List<object>((List<object>)value); list.Add(list.Count > 0 ? list[0] : "#"); return list;
         }
@@ -1098,7 +1156,7 @@ namespace DiceCraft.Core.Tests
         public static IEnumerable FunctionVectors()
         {
             foreach (string kind in V113Golden.FunctionKinds)
-                foreach (var vector in V113Golden.Functions[kind].Where(v => !V113Golden.Deferred(v))) yield return new TestCaseData(kind, vector.id).SetName("GOLD113-FN-" + vector.id);
+                foreach (var vector in V113Golden.Functions[kind]) yield return new TestCaseData(kind, vector.id).SetName("GOLD113-FN-" + vector.id); // M1B-1: SP-16 and SP-17 (a sale in the shop of the merge) are compared too
         }
 
         [TestCaseSource(nameof(FunctionVectors))]
@@ -1114,11 +1172,11 @@ namespace DiceCraft.Core.Tests
         {
             var prefixes = new Dictionary<string, string> { ["windowCandidates"] = "WC-", ["handDisableCandidates"] = "HD-", ["stageScoreAfter"] = "SS-", ["rollToll"] = "RT-",
                 ["handCapacity"] = "HC-", ["handUpgradeLegal"] = "HU-", ["altarGrowth"] = "AG-", ["specialDiePipRanks"] = "PR-", ["requiredStraightLength"] = "SL-",
-                ["sellPrice"] = "SP-", ["biasShift"] = "BS-" };
-            // p1.1.6: the two new kinds as delivered (21 and 9 vectors); the older floors stay (the file has more of each).
+                ["sellPrice"] = "SP-", ["biasShift"] = "BS-", ["mergeResult"] = "MG-" };
+            // p1.1.6: the new kinds as delivered (21, 9 and 12 vectors); the older floors stay (the file has more of each).
             var floors = new Dictionary<string, int> { ["windowCandidates"] = 20, ["handDisableCandidates"] = 9, ["stageScoreAfter"] = 20, ["rollToll"] = 12,
                 ["handCapacity"] = 38, ["handUpgradeLegal"] = 46, ["altarGrowth"] = 17, ["specialDiePipRanks"] = 8, ["requiredStraightLength"] = 6,
-                ["sellPrice"] = 21, ["biasShift"] = 9 };
+                ["sellPrice"] = 21, ["biasShift"] = 9, ["mergeResult"] = 12 };
             foreach (string kind in V113Golden.FunctionKinds)
             {
                 var vectors = V113Golden.Functions[kind];

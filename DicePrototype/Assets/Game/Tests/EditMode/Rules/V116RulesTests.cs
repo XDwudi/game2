@@ -326,5 +326,68 @@ namespace DiceCraft.Core.Tests
             var expected = new ExactFraction(BigInteger.Pow(step, k), BigInteger.Pow(100, k));
             Assert.That(factor.numerator + "/" + factor.denominator, Is.EqualTo(ExactScoreMath.SaveDecimal(expected.Numerator) + "/" + ExactScoreMath.SaveDecimal(expected.Denominator)));
         }
+
+        // ---- M1B-1, RULES_DELTA 3: the merge as a pure rule (the outcomes themselves: the mergeResult vectors of V113GoldenTests) ----
+
+        [Test]
+        public void V116_Merge_TakesThreeLiveOneStarCopiesOfOneCardThatIsNotUnique()
+        {
+            var row = new[] { Card("C46", 1), Card("C10", 2), Card("C46", 3, 2), Card("C46", 4), Card("C02", 5), Card("C46", 6) };
+            // 3-a, 2.1-b: only live one-star copies count, in row order; a diamond never does.
+            Assert.That(ControllerRules.MergeCopies(row, "C46", cfg).Select(c => c.instanceId), Is.EqualTo(new[] { "c1", "c4", "c6" }));
+            Assert.That(ControllerRules.WouldMerge(row.Take(3), "C46", cfg), Is.False, "one copy and a diamond"); Assert.That(ControllerRules.WouldMerge(row.Take(4), "C46", cfg), Is.True, "two one-star copies");
+            row[3].alive = false; Assert.That(ControllerRules.MergeCopies(row, "C46", cfg).Select(c => c.instanceId), Is.EqualTo(new[] { "c1", "c6" }), "a dead card does not count");
+            // 5-c: a unique card never merges, however many copies a debug workspace holds.
+            Assert.That(cfg.shop.uniqueControllerIds, Does.Contain("C02"));
+            var unique = new[] { Card("C02", 1), Card("C02", 2), Card("C02", 3) };
+            Assert.That(ControllerRules.MergeCopies(unique, "C02", cfg), Is.Empty); Assert.That(ControllerRules.WouldMerge(unique, "C02", cfg), Is.False);
+            Assert.Throws<ArgumentException>(() => ControllerRules.Merge(unique, cfg));
+            // The outcome is only defined for exactly three copies of one card, each one-star.
+            Assert.Throws<ArgumentException>(() => ControllerRules.Merge(new[] { Card("C46", 1), Card("C46", 2) }, cfg));
+            Assert.Throws<ArgumentException>(() => ControllerRules.Merge(new[] { Card("C46", 1), Card("C46", 2), Card("C46", 3), Card("C46", 4) }, cfg));
+            Assert.Throws<ArgumentException>(() => ControllerRules.Merge(new[] { Card("C46", 1), Card("C46", 2), Card("C10", 3) }, cfg));
+            Assert.Throws<ArgumentException>(() => ControllerRules.Merge(new[] { Card("C46", 1), Card("C46", 2, 2), Card("C46", 3) }, cfg));
+            // Working the outcome out changes none of the three cards; applying it changes the kept one only.
+            var copies = new[] { Card("C46", 1, 1, "base10"), Card("C46", 2, 1, "base10"), Card("C46", 3, 1, "roll1") };
+            var merge = ControllerRules.Merge(copies, cfg);
+            Assert.That(copies.Select(c => c.star + ":" + string.Join("+", c.Enchantments())), Is.EqualTo(new[] { "1:base10", "1:base10", "1:roll1" }));
+            Assert.That(merge.enchantmentIds, Is.EqualTo(new[] { "base10", "roll1" })); Assert.That(merge.enchantmentFrom, Is.EqualTo(new[] { "c1", "c3" }));
+            Assert.That(merge.cashOut.Single().fromInstanceId, Is.EqualTo("c2")); Assert.That(merge.cashOutGold, Is.EqualTo(1), "a base enchantment: 2 / 2 (3-e)");
+            Assert.Throws<ArgumentException>(() => ControllerRules.ApplyMerge(copies[1], merge), "only the kept card takes the merge");
+            ControllerRules.ApplyMerge(copies[0], merge);
+            Assert.That(copies[0].star, Is.EqualTo(2)); Assert.That(copies[0].instanceId, Is.EqualTo("c1")); Assert.That(copies[0].acquiredSerial, Is.EqualTo(1)); Assert.That(copies[0].Enchantments(), Is.EqualTo(new[] { "base10", "roll1" }));
+        }
+
+        [Test]
+        public void V116_ShopSalePrice_AppliesThePaidPriceAndTheMergeCapOnTopOfTheOrdinaryPrice()
+        {
+            // C10 costs 3: a diamond lists 9 and resells for 4, or for 9 while a C140 source acts (2.6-a).
+            var diamond = Card("C10", 1, 2);
+            Assert.That(ControllerRules.ShopSalePrice(diamond, cfg, false, false), Is.EqualTo(4)); Assert.That(ControllerRules.ShopSalePrice(diamond, cfg, true, false), Is.EqualTo(9));
+            // 2.6-d: merged in this shop, at most the sum of what the three parts resold for.
+            Assert.That(ControllerRules.ShopSalePrice(diamond, cfg, false, false, -1, 3), Is.EqualTo(3)); Assert.That(ControllerRules.ShopSalePrice(diamond, cfg, true, false, -1, 7), Is.EqualTo(7));
+            Assert.That(ControllerRules.ShopSalePrice(diamond, cfg, false, false, -1, 30), Is.EqualTo(4), "a cap above the price changes nothing");
+            // 3-k: a kept card that was bought here keeps its record: no full price, and at most what was paid.
+            Assert.That(ControllerRules.ShopSalePrice(diamond, cfg, true, true, 2, 3), Is.EqualTo(2)); Assert.That(ControllerRules.ShopSalePrice(diamond, cfg, true, true, -1, 3), Is.EqualTo(3), "claimed for free here: half price, capped by the parts");
+            // The bonuses are part of the price that is capped.
+            diamond.state.saleBonus = 5; Assert.That(ControllerRules.ShopSalePrice(diamond, cfg, false, false), Is.EqualTo(9)); Assert.That(ControllerRules.ShopSalePrice(diamond, cfg, false, false, -1, 6), Is.EqualTo(6));
+        }
+
+        [Test]
+        public void V116_TryGrowthReading_ReadsFourTimesForADiamondAndOnlyForCardsWithAReading()
+        {
+            // 2.3-b: start + catch-up + grown part, four times for a diamond; the grown part halves first (2.4-a).
+            var state = new ControllerDynamicState { growth = 90, growthCatchup = 50 }; int start = cfg.Controller("C51").parameters.growthStart;
+            Assert.That(ControllerRules.TryGrowthReading(cfg, "C51", 1, state, false, out long one), Is.True); Assert.That(one, Is.EqualTo(start + 50 + 90));
+            Assert.That(ControllerRules.TryGrowthReading(cfg, "C51", 2, state, false, out long two), Is.True); Assert.That(two, Is.EqualTo(4 * (start + 50 + 90)));
+            Assert.That(ControllerRules.TryGrowthReading(cfg, "C51", 2, state, true, out long halved), Is.True); Assert.That(halved, Is.EqualTo(4 * (start + 50 + 45)));
+            // 2.3-c: C141 reads 4 x (start - cleared stages x decay); its countdown is not a grown part and never halves.
+            var p = cfg.Controller("C141").parameters; var counted = new ControllerDynamicState { growth = 1 };
+            Assert.That(ControllerRules.TryGrowthReading(cfg, "C141", 1, counted, true, out long bloom), Is.True); Assert.That(bloom, Is.EqualTo(p.initialAdditive100 - p.decayPerClear100));
+            Assert.That(ControllerRules.TryGrowthReading(cfg, "C141", 2, counted, false, out long diamondBloom), Is.True); Assert.That(diamondBloom, Is.EqualTo(4 * (p.initialAdditive100 - p.decayPerClear100)));
+            // A card without a growth state has no reading; a growth multiplier card gives a fraction instead (2.3-d).
+            Assert.That(ControllerRules.TryGrowthReading(cfg, "C46", 2, new ControllerDynamicState(), false, out _), Is.False);
+            Assert.That(ControllerRules.TryGrowthReading(cfg, "C54", 2, new ControllerDynamicState(), false, out _), Is.False);
+        }
     }
 }

@@ -278,6 +278,87 @@ namespace DiceCraft.Core
             long cultivation = definition.isCultivation ? Math.Min(cfg.cultivationMaxSaleBonus, cultivated / cfg.cultivationFacesPerSaleBonus) : 0;
             return checked(resale + saleBonus + cultivation + ((instance.definitionId == "C41" || instance.definitionId == "C52") ? fund : 0));
         }
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 2.6-d, 3-k): what a held card resells for in the shop that is open. A card acquired in this
+        /// shop sells at the ordinary rate even while a C140 source acts and, when it was bought from the shelf, for at
+        /// most the price paid (<paramref name="paidPrice"/>, -1 = not bought); a diamond merged in this shop sells for at
+        /// most the sum of what its three parts sold for just before the merge (<paramref name="mergedCap"/>, -1 = not
+        /// merged here). The gold a diamond C140 pays on top of a sale (2.6-e) is not part of the price.
+        /// </summary>
+        public static long ShopSalePrice(ControllerInstance instance, GameConfig cfg, bool recycleKingActs, bool acquiredThisShop, long paidPrice = -1, long mergedCap = -1)
+        {
+            long price = SalePrice(instance, cfg, !acquiredThisShop && recycleKingActs);
+            if (acquiredThisShop && paidPrice >= 0) price = Math.Min(price, paidPrice);
+            return mergedCap >= 0 ? Math.Min(price, mergedCap) : price;
+        }
+
+        // ---- v1.1.6 (RULES_DELTA 3): the automatic merge of three same-name one-star cards ----
+        /// <summary>3-a: the live one-star copies of a card in card-row order; none for a unique card, which never merges (5-c).</summary>
+        public static ControllerInstance[] MergeCopies(IEnumerable<ControllerInstance> row, string definitionId, GameConfig cfg)
+        {
+            if (row == null) throw new ArgumentNullException(nameof(row));
+            return IsUniqueController(definitionId, cfg) ? Array.Empty<ControllerInstance>() : row.Where(c => c != null && c.alive && c.star == 1 && c.definitionId == definitionId).ToArray();
+        }
+        /// <summary>3-a, 8-c: getting one more one-star copy of this card would complete a merge (the copies held are one short).</summary>
+        public static bool WouldMerge(IEnumerable<ControllerInstance> row, string definitionId, GameConfig cfg)
+            => MergeCopies(row, definitionId, cfg).Length >= cfg.diamondRules.mergeCopies - 1;
+        /// <summary>
+        /// 3-c, 3-d, 3-e: the outcome of merging these copies (card-row order, exactly diamondRules.mergeCopies live
+        /// one-star copies of one card that is not unique). Nothing is changed and nothing is drawn (3-g).
+        /// </summary>
+        public static MergeResult Merge(IList<ControllerInstance> copies, GameConfig cfg)
+        {
+            if (copies == null || copies.Count != cfg.diamondRules.mergeCopies || copies.Any(c => c == null || !c.alive || c.star != 1 || c.state == null || string.IsNullOrEmpty(c.instanceId))
+                || copies.Select(c => c.instanceId).Distinct(StringComparer.Ordinal).Count() != copies.Count || copies.Any(c => c.definitionId != copies[0].definitionId) || IsUniqueController(copies[0].definitionId, cfg))
+                throw new ArgumentException("A merge takes the live one-star copies of one card that is not unique.");
+            var kept = copies[0]; var result = new MergeResult { definitionId = kept.definitionId, keptInstanceId = kept.instanceId, removedInstanceIds = copies.Skip(1).Select(c => c.instanceId).ToArray() };
+            // 3-e: left to right, per card in the order gained; the first of each kind stays, a repeat becomes gold.
+            var enchantments = new List<string>(); var from = new List<string>(); var cash = new List<MergeCashOut>();
+            foreach (var card in copies)
+                foreach (string enchant in card.Enchantments())
+                {
+                    if (!enchantments.Contains(enchant)) { enchantments.Add(enchant); from.Add(card.instanceId); }
+                    else cash.Add(new MergeCashOut { enchantmentId = enchant, fromInstanceId = card.instanceId, gold = EnchantPrice(enchant, cfg) / cfg.controllerSellDivisor });
+                }
+            result.enchantmentIds = enchantments.ToArray(); result.enchantmentFrom = from.ToArray(); result.cashOut = cash.ToArray(); result.cashOutGold = checked(cash.Sum(c => c.gold));
+            // 3-d: the grown part and the catch-up are taken separately, each the largest of the three; C141 counts cleared
+            // stages in `growth` and takes the fewest. The leftmost card wins a tie.
+            bool countdown = kept.definitionId == "C141";
+            var grown = copies[0]; var caught = copies[0];
+            foreach (var card in copies.Skip(1))
+            {
+                if (countdown ? card.state.growth < grown.state.growth : card.state.growth > grown.state.growth) grown = card;
+                if (card.state.growthCatchup > caught.state.growthCatchup) caught = card;
+            }
+            result.growth = grown.state.growth; result.growthFrom = grown.instanceId; result.growthCatchup = caught.state.growthCatchup; result.growthCatchupFrom = caught.instanceId;
+            result.saleBonus = checked(copies.Sum(c => c.state.saleBonus)); result.fund = checked(copies.Sum(c => c.state.fundAccrual));
+            result.cultivationFacesChanged = copies.Max(c => c.state.cultivationFacesChanged);
+            // Every other state is the kept card's own.
+            result.activeColor = kept.state.activeColor; result.starPip = kept.state.starPip; result.otherStateFrom = kept.instanceId;
+            return result;
+        }
+        /// <summary>3-c: turns the kept card into the diamond the merge gives: star 2, the merged enchantments and state.
+        /// Its instance id, serial and every state the merge does not name stay as they are.</summary>
+        public static void ApplyMerge(ControllerInstance kept, MergeResult merge)
+        {
+            if (kept == null || merge == null || kept.instanceId != merge.keptInstanceId || kept.definitionId != merge.definitionId || kept.star != 1) throw new ArgumentException("The merge does not belong to this card.");
+            kept.star = 2; kept.SetEnchantments(merge.enchantmentIds);
+            kept.state.growth = merge.growth; kept.state.growthCatchup = merge.growthCatchup; kept.state.saleBonus = merge.saleBonus; kept.state.fundAccrual = merge.fund;
+            kept.state.cultivationFacesChanged = merge.cultivationFacesChanged; kept.state.activeColor = merge.activeColor; kept.state.starPip = merge.starPip;
+        }
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 2.3-b, 2.3-c, 8-d): what a real card of this star reads from its growth state, in the unit of
+        /// the card: start + catch-up + grown part (the grown part halved first under GrowthHalf), four times for a diamond;
+        /// for C141 its bonus after the stages it has counted. False for a card without such a reading (the growth
+        /// multiplier cards are unique and give a fraction: <see cref="GrowthMultiplier"/>).
+        /// </summary>
+        public static bool TryGrowthReading(GameConfig cfg, string definitionId, int star, ControllerDynamicState state, bool halved, out long reading)
+        {
+            reading = 0; if (state == null) return false;
+            if (definitionId == "C141") { var p = cfg.Controller("C141").ParametersFor(star); reading = checked(p.initialAdditive100 - state.growth * p.decayPerClear100); return true; }
+            if (!HasGrowth(definitionId) || IsGrowthMultiplier(definitionId)) return false;
+            reading = GrowthReading(cfg, new AbilitySource { abilityId = definitionId, star = star, state = state }, halved); return true;
+        }
         public static int EnchantPrice(string enchantmentId, GameConfig cfg) => cfg.Enchantment(enchantmentId).buyPremium;
         public static bool IsEnchantmentLegal(string controllerId, string enchantmentId, GameConfig cfg)
             => cfg.controllers.Any(c => c.id == controllerId) && cfg.enchantments.Any(e => e.id == enchantmentId) && (!cfg.enchantRules.nonSubmitControllerIds.Contains(controllerId) || (enchantmentId != "base10" && enchantmentId != "mult2"));
