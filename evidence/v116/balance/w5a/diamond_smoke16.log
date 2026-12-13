@@ -1,0 +1,4 @@
+config=DicePrototype/Assets/Game/Data/P0Config.json sha256=d1fd4fc54e09f5303fa58c0d39a8bbdc1b943a0cc7d4281db562417fa4459377 version=p1.1.6 difficulty=D1 threads=12 args=diamond --states artifacts\cache\v116\w5a\out\states_smoke16_D3 --hands 300 --threads 12 --out E:\agent_workspace\gpt\game2\artifacts\cache\v116\w5a\out\diamond_smoke16.jsonl --log E:\agent_workspace\gpt\game2\artifacts\cache\v116\w5a\out\diamond_smoke16.log
+diamond: 10 states from artifacts\cache\v116\w5a\out\states_smoke16_D3, 300 hands, pairs=0, classes=docs/specs/v116/diamond_params.json
+  10/10 states, 28s
+diamond: wrote 100 lines to E:\agent_workspace\gpt\game2\artifacts\cache\v116\w5a\out\diamond_smoke16.jsonl; errors=0; 28s

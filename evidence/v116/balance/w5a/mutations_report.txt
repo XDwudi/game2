@@ -1,0 +1,6 @@
+﻿mut1: cases 20000 mismatches 35; C53 expectation mismatches 0 - diamond growth read as 4 x value and halved afterwards (2.4-a says: halve the grown part first)
+mut2: cases 20000 mismatches 171; C53 expectation mismatches 0 - C146 bonuses of a diamond and a one-star copy added up (7-d says: the largest)
+mut3: cases 20000 mismatches 3; C53 expectation mismatches 4 - a one-star mimic of a diamond C53 reads the diamond table (2.5-e says: the table of its own star)
+mut4: cases 20000 mismatches 9; C53 expectation mismatches 0 - C158 without its cap (6.1)
+mut5: cases 20000 mismatches 8615; C53 expectation mismatches 0 - only the first enchantment of a card counts (11-b says: each kind once)
+mut6: cases 20000 mismatches 241; C53 expectation mismatches 0 - a diamond scored as four one-star sources where it must be one: C49 halves once per one-star unit

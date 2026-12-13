@@ -1,0 +1,7 @@
+# tag|bin|arguments   (W5A queue A: smoke, the one-star regression pair, the 300-run, the diamond command on the smoke states)
+smoke16_D3|binA|run --first 5000 --seeds 16 --threads 12 --difficulty D3 --dump-states artifacts\cache\v116\w5a\out\states_smoke16_D3
+reg_new_D3|binA|run --first 5000 --seeds 24 --threads 12 --difficulty D3 --config artifacts\cache\v116\w5a\p116_nomerge.json --no-diamond-pick
+reg_base_D3|bin_base|run --first 5000 --seeds 24 --threads 12 --difficulty D3 --config artifacts\cache\v116\w5a\p116_nomerge.json
+reg_new_D1|binA|run --first 7000 --seeds 12 --threads 12 --difficulty D1 --config artifacts\cache\v116\w5a\p116_nomerge.json --no-diamond-pick
+reg_base_D1|bin_base|run --first 7000 --seeds 12 --threads 12 --difficulty D1 --config artifacts\cache\v116\w5a\p116_nomerge.json
+run300_D3|binA|run --first 5000 --seeds 300 --threads 12 --difficulty D3 --dump-states artifacts\cache\v116\w5a\out\states_run300_D3

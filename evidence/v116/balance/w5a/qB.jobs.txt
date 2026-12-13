@@ -1,0 +1,11 @@
+# queue B (after queue A): verify on six deliberately wrong fast scorers, and the diamond command on the smoke states
+mut1|bin_mut1|verify --n 20000
+mut2|bin_mut2|verify --n 20000
+mut3|bin_mut3|verify --n 20000
+mut4|bin_mut4|verify --n 20000
+mut5|bin_mut5|verify --n 20000
+mut6|bin_mut6|verify --n 20000
+diamond_smoke16|binA|diamond --states artifacts\cache\v116\w5a\out\states_smoke16_D3 --hands 300 --threads 12
+trace_D3_5000|binA|trace --seed 5000 --full --difficulty D3
+scen_D3|binA|scen --hands 200 --threads 8 --difficulty D3
+cards_D3|binA|cards --hands 100 --threads 12 --difficulty D3

@@ -1,0 +1,14 @@
+﻿config p1.1.6 sha256 acbd8648086dd3b0  difficulty D1  bots: planner / planner+noDiamondPick
+seed 7000: won=False reached=13 stages=13 -> SAME
+seed 7001: won=True reached=24 stages=24 -> SAME
+seed 7002: won=True reached=24 stages=24 -> SAME
+seed 7003: won=False reached=19 stages=19 -> SAME
+seed 7004: won=False reached=3 stages=3 -> SAME
+seed 7005: won=False reached=5 stages=5 -> SAME
+seed 7006: won=False reached=19 stages=19 -> SAME
+seed 7007: won=True reached=24 stages=24 -> SAME
+seed 7008: won=False reached=12 stages=12 -> SAME
+seed 7009: won=True reached=24 stages=24 -> SAME
+seed 7010: won=False reached=24 stages=24 -> SAME
+seed 7011: won=False reached=19 stages=19 -> SAME
+compare: 12 runs, 210 stages, 0 differing; wins 4 / 4; merges 0, diamond-upgrade picks 0, diamonds at the end 0 (all three must be 0 for a no-diamond control)

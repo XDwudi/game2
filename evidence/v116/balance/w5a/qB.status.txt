@@ -1,0 +1,21 @@
+12-13 11:11:33 START mut1
+12-13 11:11:40 END   mut1 | exit 1 | 7s | pid 33224
+12-13 11:11:40 START mut2
+12-13 11:11:47 END   mut2 | exit 1 | 7s | pid 32876
+12-13 11:11:47 START mut3
+12-13 11:11:55 END   mut3 | exit 1 | 7s | pid 37824
+12-13 11:11:55 START mut4
+12-13 11:12:02 END   mut4 | exit 1 | 7s | pid 37696
+12-13 11:12:02 START mut5
+12-13 11:12:09 END   mut5 | exit 1 | 7s | pid 31348
+12-13 11:12:09 START mut6
+12-13 11:12:16 END   mut6 | exit 1 | 7s | pid 31392
+12-13 11:12:16 START diamond_smoke16
+12-13 11:12:45 END   diamond_smoke16 | exit 0 | 28s | pid 27904
+12-13 11:12:45 START trace_D3_5000
+12-13 11:14:34 END   trace_D3_5000 | exit 0 | 109s | pid 27932
+12-13 11:14:34 START scen_D3
+12-13 11:15:07 END   scen_D3 | exit 0 | 34s | pid 34860
+12-13 11:15:07 START cards_D3
+12-13 11:15:35 END   cards_D3 | exit 0 | 28s | pid 2908
+QUEUE DONE

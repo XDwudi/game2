@@ -1,0 +1,59 @@
+﻿== artifacts\cache\v116\w5a\out\smoke16_D3.json
+config p1.1.6 sha256 d1fd4fc54e09f530 difficulty D3 bot planner seeds 5000+16
+runs 16 errors 0 wins 10 (62.5%)
+self-check predicted 544 mispredicted 0; refused optional 0 shop 0; quote mismatches 0
+last stage power/target median (before the final modifier) 15.616849891113048; with it 4.73108413359375
+failed before stage 8: 0.0%
+deaths by stage: 9:1 13:1 16:1 20:2 21:1
+runs with a merge 25.0%; won runs with a merge 40.0%; merges per run 0.25, per won run 0.40; by {'shelf': 4}; by block {'13-16': 1, '21-24': 3}
+merge stage median 21.5; merged cards (top 12): C114x1 C13x1 C62x1 C92x1
+L7 planned per run 1.25; decisions 16; gold 0 (no card to upgrade 0); unique picks 0 (0.0%); by cycle {'3': {'decisions': 3, 'gold': 0}, '4': {'decisions': 2, 'gold': 0}, '5': {'decisions': 3, 'gold': 0}, '6': {'decisions': 4, 'gold': 0}, '7': {'decisions': 4, 'gold': 0}}
+L7 picks (top 20): C147x3 C20x3 C95x2 C97x2 C10x1 C111x1 C133x1 C160x1 C18x1 C57x1
+diamonds held at the end of won runs: 0:10% 1:60% 2:30%; origins in won runs {'upgrade': 9, 'merge': 3}; all runs {'upgrade': 12, 'merge': 3}
+diamond cards at the end of won runs (top 15): C20x3 C147x2 C10x1 C13x1 C160x1 C18x1 C57x1 C62x1 C92x1; unique among them 0
+win rate with a merge 100.0% / without 50.0%
+seconds per run mean 122 max 259
+== artifacts\cache\v116\w5a\out\reg_new_D3.json
+config p1.1.6 sha256 acbd8648086dd3b0 difficulty D3 bot planner+noDiamondPick seeds 5000+24
+runs 24 errors 0 wins 9 (37.5%)
+self-check predicted 764 mispredicted 0; refused optional 0 shop 0; quote mismatches 0
+last stage power/target median (before the final modifier) 7.417194166330362; with it 2.5613069931303873
+failed before stage 8: 4.2%
+deaths by stage: 3:1 9:1 13:2 16:1 17:1 18:1 20:3 23:3 24:2
+runs with a merge 0.0%; won runs with a merge 0.0%; merges per run 0.00, per won run 0.00; by {}; by block {}
+L7 planned per run 1.25; decisions 23; gold 23 (no card to upgrade 0); unique picks 0 (0.0%); by cycle {'3': {'decisions': 3, 'gold': 3}, '4': {'decisions': 3, 'gold': 3}, '5': {'decisions': 6, 'gold': 6}, '6': {'decisions': 4, 'gold': 4}, '7': {'decisions': 7, 'gold': 7}}
+L7 picks (top 20): 
+diamonds held at the end of won runs: 0:100%; origins in won runs {}; all runs {}
+diamond cards at the end of won runs (top 15): ; unique among them 0
+win rate with a merge 0.0% / without 37.5%
+seconds per run mean 117 max 370
+== artifacts\cache\v116\w5a\out\reg_base_D3.json
+config p1.1.6 sha256 acbd8648086dd3b0 difficulty D3 bot planner seeds 5000+24
+runs 24 errors 0 wins 9 (37.5%)
+self-check predicted 764 mispredicted 0; refused optional 0 shop 0; quote mismatches 0
+last stage power/target median (before the final modifier) 7.417194166330362; with it 2.5613069931303873
+failed before stage 8: 4.2%
+deaths by stage: 3:1 9:1 13:2 16:1 17:1 18:1 20:3 23:3 24:2
+(no v116 block: written by the simulator before W5A)
+== artifacts\cache\v116\w5a\out\reg_new_D1.json
+config p1.1.6 sha256 acbd8648086dd3b0 difficulty D1 bot planner+noDiamondPick seeds 7000+12
+runs 12 errors 0 wins 4 (33.3%)
+self-check predicted 356 mispredicted 0; refused optional 0 shop 0; quote mismatches 0
+last stage power/target median (before the final modifier) 3.66809912109375; with it 1.8791865234375
+failed before stage 8: 16.7%
+deaths by stage: 3:1 5:1 12:1 13:1 19:3 24:1
+runs with a merge 0.0%; won runs with a merge 0.0%; merges per run 0.00, per won run 0.00; by {}; by block {}
+L7 planned per run 1.17; decisions 11; gold 11 (no card to upgrade 0); unique picks 0 (0.0%); by cycle {'3': {'decisions': 2, 'gold': 2}, '4': {'decisions': 2, 'gold': 2}, '5': {'decisions': 2, 'gold': 2}, '6': {'decisions': 3, 'gold': 3}, '7': {'decisions': 2, 'gold': 2}}
+L7 picks (top 20): 
+diamonds held at the end of won runs: 0:100%; origins in won runs {}; all runs {}
+diamond cards at the end of won runs (top 15): ; unique among them 0
+win rate with a merge 0.0% / without 33.3%
+seconds per run mean 96 max 195
+== artifacts\cache\v116\w5a\out\reg_base_D1.json
+config p1.1.6 sha256 acbd8648086dd3b0 difficulty D1 bot planner seeds 7000+12
+runs 12 errors 0 wins 4 (33.3%)
+self-check predicted 356 mispredicted 0; refused optional 0 shop 0; quote mismatches 0
+last stage power/target median (before the final modifier) 3.66809912109375; with it 1.8791865234375
+failed before stage 8: 16.7%
+deaths by stage: 3:1 5:1 12:1 13:1 19:3 24:1
+(no v116 block: written by the simulator before W5A)

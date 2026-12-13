@@ -1,0 +1,26 @@
+﻿config p1.1.6 sha256 acbd8648086dd3b0  difficulty D3  bots: planner / planner+noDiamondPick
+seed 5000: won=False reached=24 stages=24 -> SAME
+seed 5001: won=False reached=9 stages=9 -> SAME
+seed 5002: won=False reached=20 stages=20 -> SAME
+seed 5003: won=False reached=24 stages=24 -> SAME
+seed 5004: won=False reached=16 stages=16 -> SAME
+seed 5005: won=False reached=20 stages=20 -> SAME
+seed 5006: won=False reached=17 stages=17 -> SAME
+seed 5007: won=False reached=23 stages=23 -> SAME
+seed 5008: won=False reached=20 stages=20 -> SAME
+seed 5009: won=False reached=18 stages=18 -> SAME
+seed 5010: won=True reached=24 stages=24 -> SAME
+seed 5011: won=True reached=24 stages=24 -> SAME
+seed 5012: won=True reached=24 stages=24 -> SAME
+seed 5013: won=False reached=13 stages=13 -> SAME
+seed 5014: won=True reached=24 stages=24 -> SAME
+seed 5015: won=True reached=24 stages=24 -> SAME
+seed 5016: won=True reached=24 stages=24 -> SAME
+seed 5017: won=True reached=24 stages=24 -> SAME
+seed 5018: won=False reached=23 stages=23 -> SAME
+seed 5019: won=True reached=24 stages=24 -> SAME
+seed 5020: won=True reached=24 stages=24 -> SAME
+seed 5021: won=False reached=13 stages=13 -> SAME
+seed 5022: won=False reached=3 stages=3 -> SAME
+seed 5023: won=False reached=23 stages=23 -> SAME
+compare: 24 runs, 482 stages, 0 differing; wins 9 / 9; merges 0, diamond-upgrade picks 0, diamonds at the end 0 (all three must be 0 for a no-diamond control)

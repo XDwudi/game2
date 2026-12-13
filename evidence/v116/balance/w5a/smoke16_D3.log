@@ -1,0 +1,331 @@
+config=DicePrototype/Assets/Game/Data/P0Config.json sha256=d1fd4fc54e09f5303fa58c0d39a8bbdc1b943a0cc7d4281db562417fa4459377 version=p1.1.6 difficulty=D3 threads=12 args=run --first 5000 --seeds 16 --threads 12 --difficulty D3 --dump-states artifacts\cache\v116\w5a\out\states_smoke16_D3 --out E:\agent_workspace\gpt\game2\artifacts\cache\v116\w5a\out\smoke16_D3.json --log E:\agent_workspace\gpt\game2\artifacts\cache\v116\w5a\out\smoke16_D3.log
+  seed 5002 done: reached 20, 16s
+  seed 5001 done: reached 9, 28s
+  seed 5013 done: reached 13, 27s
+  seed 5004 done: reached 16, 59s
+  seed 5010 done: won, 76s
+  seed 5009 done: reached 21, 120s
+  seed 5005 done: reached 20, 122s
+  seed 5000 done: won, 136s
+  seed 5015 done: won, 84s
+  seed 5006 done: won, 143s
+  seed 5011 done: won, 160s
+  seed 5012 done: won, 145s
+  seed 5003 done: won, 162s
+  seed 5008 done: won, 208s
+  seed 5007 done: won, 259s
+  seed 5014 done: won, 207s
+
+runs=16 errors=0 wins=10 (62.5%) difficulty=D3 bot=planner seeds=5000..5015 time=261s
+planner self-check: 544 real submissions predicted (builds without C53), 0 scored differently by the session
+optional commands refused by the session: 0
+shop commands refused by the session: 0
+stage previews whose quoted budgets differ from the rules: 0
+slowest runs: 5007:259s 5008:208s 5014:207s 5003:162s 5011:160s  sum of run times=1951s (shop 1861s, stage select 52s, hands 31s; 32093 power estimates took 1877s)
+power estimates by purpose: boss-loss: 360 calls 24s  gifts: 649 calls 40s  growth-rate: 517 calls 33s  growth-share: 186 calls 10s  mimic: 16 calls 1s  offers: 18356 calls 1114s  preview: 653 calls 42s  shop-base: 6685 calls 345s  victims: 4671 calls 269s
+stage	kind	target	reach%	clear%	subs	score/target(med,cleared)	power/target(med)	goldStart	income(reward+unused+interest+inStage+ctl)	spent	goldLeave	ctrl	slots	dice	risk%
+1	normal	150	100	100	1.50	1.28	3.15	0.0	5.0+1.5+0.0+0.0+0.0	3.8	2.8	0.0	5.0	5.0	0
+2	pressure	300	100	100	1.50	1.31	2.99	2.8	9.1+1.5+0.0+0.0+0.0	2.9	10.4	1.0	5.0	5.0	81
+3	boss	480	100	100	1.38	1.69	5.29	10.4	5.0+1.6+1.8+0.0+0.0	1.7	17.1	1.7	5.0	5.1	0
+4	normal	1300	100	100	1.25	1.60	6.72	17.1	5.0+1.7+2.9+0.0+0.0	8.5	18.2	2.6	5.0	5.4	0
+5	pressure	3000	100	100	1.50	1.39	3.64	18.2	8.8+1.6+3.4+0.2+0.2	12.3	20.0	3.7	5.0	5.9	75
+6	boss	5200	100	100	1.50	1.52	4.88	20.0	5.0+1.6+3.6+0.0+1.1	10.6	20.7	4.9	5.0	6.3	0
+7	normal	14000	100	100	1.31	1.39	4.20	20.7	5.0+2.2+3.8+0.4+0.4	11.1	21.4	5.3	5.1	6.8	0
+8	pressure	24000	100	100	1.62	1.57	3.21	21.4	8.8+2.0+4.0+0.2+0.9	14.2	23.1	5.6	5.2	6.9	75
+9	boss	35000	100	94	1.53	1.44	3.85	23.1	5.0+1.8+4.7+0.1+1.9	10.2	27.9	6.0	5.3	7.2	0
+10	normal	65000	94	100	1.67	1.43	4.79	27.9	5.0+1.9+5.3+0.1+0.8	12.5	28.4	6.6	5.6	7.2	0
+11	pressure	94000	94	100	1.67	1.35	3.64	28.4	8.3+2.0+5.2+0.1+1.1	21.7	23.4	7.1	5.7	7.2	67
+12	boss	150000	94	100	1.80	1.62	3.72	23.4	5.0+1.7+4.3+-0.1+3.2	12.3	25.2	7.7	5.9	7.2	0
+13	normal	300000	94	93	1.71	1.36	3.44	25.2	5.0+2.2+4.9+0.3+1.5	11.9	28.6	8.3	6.2	7.1	0
+14	pressure	420000	88	100	1.79	1.38	2.78	28.6	8.6+2.0+5.3+0.4+1.6	19.7	26.8	8.6	6.3	7.2	71
+15	boss	550000	88	100	1.64	1.59	3.56	26.8	5.0+2.1+5.0+0.6+4.2	12.0	31.7	9.1	6.4	7.4	0
+16	normal	1200000	88	93	1.62	1.84	4.55	31.7	5.0+2.6+6.1+1.4+2.1	16.9	34.2	9.4	6.4	7.4	0
+17	pressure	2100000	81	100	2.23	1.33	2.43	34.2	8.1+2.1+6.1+1.7+2.6	18.7	36.1	9.5	6.4	7.4	62
+18	boss	2600000	81	100	1.92	1.71	4.77	36.1	5.0+2.1+5.9+1.1+4.2	11.7	42.6	9.8	6.5	7.4	0
+19	normal	6600000	81	100	1.77	1.51	7.06	42.6	5.0+2.4+6.8+1.4+2.8	14.7	46.3	9.8	6.5	7.4	0
+20	pressure	12000000	81	85	1.73	1.27	4.59	46.3	10.0+2.8+8.6+1.7+2.5	18.2	56.0	9.9	6.5	7.4	85
+21	boss	15000000	69	91	1.50	1.49	5.00	56.0	5.0+3.1+8.5+1.6+3.1	14.7	63.1	9.9	6.4	7.5	0
+22	normal	39000000	62	100	1.40	1.57	13.37	63.1	5.0+3.4+8.5+1.1+1.5	22.9	59.7	9.9	6.4	7.5	0
+23	pressure	90000000	62	100	2.20	1.16	5.32	59.7	9.0+2.6+8.4+1.0+1.5	19.3	62.9	9.9	6.4	7.8	80
+24	boss	116000000	62	100	2.20	1.62	4.73	62.9	5.0+1.7+7.4+-1.2+0.3	0.0	76.1	10.0	6.4	7.7	0
+
+clear rate by stage kind (stages reached / cleared):
+  normal    reached   115  cleared   113  98.3%
+  pressure  reached   113  cleared   111  98.2%
+  boss      reached   111  cleared   109  98.2%
+pressure challenge (x1.5 target, reward 10): offered 113, accepted 84 (74.3%), cleared when accepted 100.0%, cleared when declined 93.1%
+  accepted % by stage: 2:81 5:75 8:75 11:67 14:71 17:62 20:85 23:80
+
+boss modifiers (faced = boss stages entered with it; lifted = by C131 or I08; clear% counts every stage faced; power = median estimate / target with the modifier in force; raw = without it):
+id	name	tier	faced	lifted	clear%	power/target	raw power/target	loss%
+B02	徒手	1	2	0	100	7.78	7.78	0
+B05	出头鸟	1	3	0	100	5.94	7.43	19
+B06	沉默	2	9	1	100	2.59	4.54	19
+B09	急行军	2	4	0	100	3.48	3.86	10
+B10	窄门	1	2	0	100	8.00	9.19	42
+B11	厚墙	2	10	0	100	9.25	14.80	38
+B12	过路费	2	4	0	100	7.39	7.39	0
+B13	封奇	1	2	0	100	7.26	7.36	51
+B16	封大	2	2	0	100	8.03	7.74	15
+B17	封红	1	4	0	100	27.03	40.04	18
+B19	半吊子	3	4	1	75	1.37	2.74	50
+B20	小打小闹	1	2	0	100	3.61	5.02	28
+B21	不重样	1	4	0	100	3.85	4.08	8
+B22	褪红	2	6	1	100	2.83	3.94	34
+B24	削级	2	7	0	100	5.75	7.68	29
+B25	缴械	2	6	1	83	2.00	3.72	29
+B26	慢热	1	4	0	100	12.19	14.51	16
+B27	惜字如金	2	6	0	100	5.34	8.01	33
+B28	打回原形	2	5	1	100	3.19	8.09	61
+B29	凡人	3	7	3	100	3.87	7.86	69
+B30	强弩之末	2	7	4	100	4.77	7.86	39
+B31	天堑	4	1	0	100	0.77	1.92	60
+B32	孤掷	4	3	0	100	7.09	15.62	18
+B33	破釜沉舟	4	2	0	100	169.33	316.78	47
+B36	色盲	4	1	0	100	4.73	25.91	82
+B38	隔行封印	4	1	0	100	1.13	10.75	89
+B39	釜底抽薪	4	2	1	100	64.42	121.37	48
+B40	乾坤颠倒	2	1	0	100	2.02	1.89	-7
+never faced: B34 B35 B37
+by tier: tier 1: faced 23, clear 100.0%  tier 2: faced 67, clear 98.5%  tier 3: faced 11, clear 90.9%  tier 4: faced 10, clear 100.0%
+
+boss loot (offered = shops with that loot kind; picks = offers taken; gold = took the gold option; none = took nothing):
+  L1 稀有卡牌	offered 21	took offers in 16 (76%)	gold 5 (24%)	none 0	picks: C42x2 C120x2 C02x2 C31x2 C100x1 C53x1 C09x1 C43x1 C130x1 C158x1 C101x1 C157x1
+    picks taken 16/21; per-shop counts: 0:5 1:16
+  L2 附魔卡牌	offered 13	took offers in 10 (77%)	gold 3 (23%)	none 0	picks: C138:slotlessx2 C36:mult2x1 C95:slotlessx1 C52:submit1x1 C124:base10x1 C67:slotlessx1 C100:base10x1 C52:slotlessx1 C131:roll1x1
+    picks taken 10/13; per-shop counts: 0:3 1:10
+  L3 牌型精研	offered 18	took offers in 8 (44%)	gold 10 (56%)	none 0	picks: up:all_redx4 up:five_kindx2 up:all_bluex1 up:pairx1
+    picks taken 8/18; per-shop counts: 0:10 1:8
+  L4 骰面工坊	offered 12	took offers in 3 (25%)	gold 9 (75%)	none 0	picks: U05x2 U06x1 U04x1
+    picks taken 4/36; per-shop counts: 0:9 1:2 2:1
+  L5 特制骰子	offered 10	took offers in 7 (70%)	gold 3 (30%)	none 0	picks: diex11
+    picks taken 11/20; per-shop counts: 0:3 1:3 2:4
+  L6 道具补给	offered 9	took offers in 5 (56%)	gold 4 (44%)	none 0	picks: I08x3 I09x2 I13x2 I07x1 I02x1
+    picks taken 9/27; per-shop counts: 0:4 1:1 2:4
+  L7 钻石升级	offered 16	took offers in 16 (100%)	gold 0 (0%)	none 0	picks: D:C147x3 D:C20x3 D:C95x2 D:C97x2 D:C160x1 D:C111x1 D:C133x1 D:C18x1 D:C57x1 D:C10x1
+    picks taken 16/16; per-shop counts: 1:16
+controller gifts taken (C111 items, C113 die upgrades): I09x9 I08x7 I06x6 I07x5 I11x4 U06x4 I12x3 U11x3 U03x3 U05x3 I13x2 U08x2 I01x1 I10x1
+items used per run: I02:0.06 I06:0.44 I07:0.44 I08:0.62 I09:1.06 I11:0.25 I12:0.25 I13:0.12
+
+duplicate acquisitions: shelf=27/348 (7.76%), loot=0/26 (0.00%)
+  terminal death: runs=6 total copies=53 extra copies=3 runs with duplicates=2
+  terminal win: runs=10 total copies=99 extra copies=6 runs with duplicates=3
+most duplicated cards (shelf+loot acquisitions): C20:4+0 C01:2+0 C59:2+0 C95:2+0 C114:2+0 C13:2+0 C62:2+0 C92:2+0 C129:1+0 C147:1+0 C69:1+0 C08:1+0 C10:1+0 C133:1+0 C17:1+0
+
+other purchases	perRun	avgStage
+study	8.12	11.7
+refresh	7.50	18.7
+die	4.12	10.5
+up	2.00	11.3
+U06@self	2.00	14.1
+O11	1.62	14.6
+O05	1.50	9.2
+O08	1.50	11.0
+O10	1.25	13.8
+O09	1.12	15.3
+U03@self	0.94	12.8
+U06	0.69	12.4
+U05	0.50	13.1
+I13	0.38	15.2
+U11	0.31	11.2
+U10	0.31	13.2
+I09	0.25	14.2
+U08@self	0.19	15.7
+U08	0.19	8.0
+U09	0.19	16.0
+U03	0.19	10.0
+I08	0.12	14.0
+I12	0.12	14.5
+U04@self	0.12	22.0
+I06	0.06	23.0
+I07	0.06	17.0
+U04	0.06	19.0
+
+controller	rarity	price	shownPerRun	boughtPerRun	buy%ofShown	lootPerRun	grantedPerRun	avgStage	inFinalBuild%	inWinningBuild%
+C01 存钱罐	common	4	1.88	0.75	40	0.00	0.00	12.8	19	0
+C52 成长基金	uncommon	4	1.00	0.56	56	0.12	0.00	11.8	12	0
+C133 赏金猎人	common	4	1.69	0.69	41	0.00	0.00	10.1	0	0
+C62 熟能生巧	common	4	1.56	0.62	40	0.00	0.00	12.3	25	20
+C95 铁饭碗	common	5	1.12	0.56	50	0.06	0.00	11.2	31	10
+C20 66大顺	common	2	1.38	0.56	41	0.00	0.00	11.6	25	30
+C147 观众席	uncommon	4	1.19	0.56	47	0.00	0.00	11.2	25	30
+C42 玻璃大炮	rare	6	0.50	0.38	75	0.12	0.00	12.5	12	20
+C114 点化	uncommon	4	1.50	0.50	33	0.00	0.00	9.0	0	0
+C03 首当其冲	common	2	1.81	0.44	24	0.00	0.00	12.1	6	10
+C55 积少成多	common	4	1.50	0.44	29	0.00	0.00	10.0	25	20
+C59 余勇可贾	common	4	1.88	0.44	23	0.00	0.00	9.1	19	10
+C111 杂货郎	uncommon	4	0.75	0.44	58	0.00	0.00	8.7	19	0
+C13 就要奇数	common	2	1.81	0.38	21	0.00	0.00	11.8	19	20
+C34 大数致胜	uncommon	3	1.19	0.38	32	0.00	0.00	10.3	6	10
+C41 百变模仿	rare	8	0.38	0.38	100	0.00	0.00	13.7	25	40
+C51 人员流动	uncommon	4	1.19	0.38	32	0.00	0.00	10.7	6	0
+C97 以战养战	uncommon	4	0.88	0.38	43	0.00	0.00	11.8	0	0
+C45 飘忽不定	uncommon	4	0.88	0.31	36	0.00	0.00	18.6	0	0
+C76 越挫越勇	common	3	1.75	0.31	18	0.00	0.00	6.8	0	0
+C10 少就是多	common	3	0.81	0.25	31	0.00	0.00	9.0	12	10
+C24 我是状元	uncommon	3	1.00	0.25	25	0.00	0.00	8.0	12	10
+C31 四平八稳	rare	6	0.31	0.12	40	0.12	0.00	13.0	25	40
+C32 天地大同	uncommon	4	1.31	0.25	19	0.00	0.00	11.0	0	0
+C38 蓝色扩散	common	2	1.94	0.25	13	0.00	0.00	14.5	6	10
+C47 控制欲	rare	7	0.31	0.25	80	0.00	0.00	11.8	25	30
+C53 错乱乘积	rare	7	0.44	0.19	43	0.06	0.00	19.3	19	20
+C54 连庄	rare	6	0.44	0.25	57	0.00	0.00	21.5	25	30
+C58 老当益壮	rare	7	0.50	0.25	50	0.00	0.00	14.2	19	30
+C77 孤注一掷	uncommon	5	0.81	0.25	31	0.00	0.00	9.0	6	10
+C100 祭坛	rare	6	0.25	0.12	50	0.12	0.00	21.5	25	40
+C106 对称美学	uncommon	5	1.00	0.25	25	0.00	0.00	9.0	12	20
+C108 排头兵	common	3	1.50	0.25	17	0.00	0.00	4.5	0	0
+C125 抛光匠	rare	6	0.56	0.25	44	0.00	0.00	15.8	25	30
+C129 屠龙者	uncommon	5	0.69	0.25	36	0.00	0.00	8.8	12	20
+C139 富甲一方	uncommon	5	0.75	0.25	33	0.00	0.00	10.2	6	10
+C141 昙花一现	common	3	1.75	0.25	14	0.00	0.00	6.8	0	0
+C17 小鬼当家	uncommon	3	1.19	0.19	16	0.00	0.00	8.3	0	0
+C18 红蓝相当	uncommon	3	1.31	0.19	14	0.00	0.00	5.7	12	10
+C19 小头大用	common	3	1.12	0.19	17	0.00	0.00	8.0	0	0
+C30 三条开泰	uncommon	4	0.88	0.19	21	0.00	0.00	6.0	0	0
+C48 有也不交	common	3	1.56	0.19	12	0.00	0.00	8.3	0	0
+C50 稳稳分数	common	4	1.62	0.19	12	0.00	0.00	7.0	6	0
+C57 红火	uncommon	5	0.81	0.19	23	0.00	0.00	9.3	19	30
+C60 千锤百炼	uncommon	5	0.75	0.19	25	0.00	0.00	11.7	6	10
+C65 压轴好戏	uncommon	5	0.75	0.19	25	0.00	0.00	17.3	6	10
+C69 红色共鸣	rare	7	0.44	0.19	43	0.00	0.00	20.0	12	20
+C70 板凳深度	common	3	1.62	0.19	12	0.00	0.00	14.3	0	0
+C71 幕后推手	rare	7	0.50	0.19	38	0.00	0.00	20.7	19	30
+C74 空城计	uncommon	5	0.62	0.19	30	0.00	0.00	11.7	19	10
+C84 成双成对	common	3	1.38	0.19	14	0.00	0.00	12.0	0	0
+C91 纹理大师	common	3	1.75	0.19	11	0.00	0.00	5.7	0	0
+C92 纯色主义	uncommon	4	1.12	0.19	17	0.00	0.00	17.3	6	10
+C109 中流砥柱	uncommon	4	0.75	0.19	25	0.00	0.00	14.3	6	0
+C110 百宝袋	uncommon	5	0.75	0.19	25	0.00	0.00	15.3	0	0
+C124 灌铅	rare	6	0.44	0.12	29	0.06	0.00	22.5	12	20
+C130 逆流而上	rare	6	0.31	0.12	40	0.06	0.00	18.0	12	20
+C131 替罪羊	uncommon	4	1.12	0.12	11	0.06	0.00	18.0	0	0
+C138 一掷千金	rare	6	0.12	0.06	50	0.12	0.00	23.0	19	20
+C153 开门红	uncommon	4	0.81	0.19	23	0.00	0.00	5.3	0	0
+C157 宁缺毋滥	rare	7	0.31	0.12	40	0.06	0.00	14.5	19	20
+C160 回音壁	uncommon	5	0.56	0.19	33	0.00	0.00	13.0	19	20
+C02 蓝色疯狂	rare	7	0.31	0.00	0	0.12	0.00	NaN	12	20
+C07 骰子复制	uncommon	3	1.44	0.12	9	0.00	0.00	15.0	0	0
+C08 少数派	uncommon	4	1.31	0.12	10	0.00	0.00	2.5	6	0
+C09 简化提交	rare	7	0.38	0.06	17	0.06	0.00	5.0	6	10
+C11 2233	uncommon	4	0.81	0.12	15	0.00	0.00	9.0	6	0
+C26 红色主义	uncommon	3	0.56	0.12	22	0.00	0.00	19.5	6	10
+C36 不断成长	uncommon	3	1.12	0.06	6	0.06	0.00	20.0	6	0
+C43 牌型提升	rare	6	0.31	0.06	20	0.06	0.00	11.0	6	0
+C61 学无止境	uncommon	5	0.81	0.12	15	0.00	0.00	8.5	6	0
+C64 一马当先	common	4	1.12	0.12	11	0.00	0.00	15.0	0	0
+C73 场外红人	uncommon	5	0.88	0.12	14	0.00	0.00	21.5	6	10
+C94 表里如一	common	3	1.44	0.12	9	0.00	0.00	13.5	0	0
+C96 利滚利	uncommon	5	1.06	0.12	12	0.00	0.00	19.0	0	0
+C101 双刃剑	rare	6	0.19	0.06	33	0.06	0.00	13.0	12	10
+C113 铁匠铺	uncommon	5	0.81	0.12	15	0.00	0.00	7.5	0	0
+C115 无心插柳	common	3	1.81	0.12	7	0.00	0.00	11.5	0	0
+C120 拔苗助长	rare	7	0.19	0.00	0	0.12	0.00	NaN	6	0
+C132 高压锅	uncommon	5	0.62	0.12	20	0.00	0.00	12.0	6	0
+C134 物尽其用	uncommon	4	1.00	0.12	12	0.00	0.00	11.5	6	10
+C150 渐入佳境	uncommon	5	0.62	0.12	20	0.00	0.00	10.0	0	0
+C151 留白	rare	6	0.50	0.12	25	0.00	0.00	12.0	12	20
+C158 回旋镖	rare	6	0.44	0.06	14	0.06	0.00	12.0	6	10
+C14 只要奇数	uncommon	4	0.81	0.06	8	0.00	0.00	5.0	6	0
+C27 对穿肠	common	3	1.56	0.06	4	0.00	0.00	3.0	0	0
+C29 简单顺子	uncommon	3	0.81	0.06	8	0.00	0.00	10.0	0	0
+C33 大数开路	rare	7	0.31	0.06	20	0.00	0.00	13.0	6	0
+C35 小数出奇	uncommon	3	0.69	0.06	9	0.00	0.00	2.0	6	0
+C37 缩小射线	uncommon	3	1.25	0.06	5	0.00	0.00	15.0	0	0
+C46 稳稳乘数	uncommon	5	0.75	0.06	8	0.00	0.00	3.0	0	0
+C56 深蓝	uncommon	5	0.94	0.06	7	0.00	0.00	2.0	0	0
+C63 收藏家	uncommon	5	0.56	0.06	11	0.00	0.00	2.0	0	0
+C67 掷地有声	uncommon	5	0.81	0.00	0	0.06	0.00	NaN	0	0
+C72 厚积薄发	uncommon	4	1.00	0.06	6	0.00	0.00	3.0	0	0
+C81 散兵游勇	uncommon	4	1.31	0.06	5	0.00	0.00	6.0	6	0
+C82 满堂彩	uncommon	5	0.69	0.06	9	0.00	0.00	17.0	6	10
+C85 三足鼎立	common	4	1.75	0.06	4	0.00	0.00	4.0	0	0
+C86 三三得九	uncommon	5	0.62	0.06	10	0.00	0.00	7.0	6	10
+C87 得寸进尺	rare	8	0.38	0.06	17	0.00	0.00	23.0	6	10
+C89 金玉满堂	rare	7	0.12	0.06	50	0.00	0.00	20.0	6	10
+C93 始终如一	uncommon	5	1.06	0.06	6	0.00	0.00	7.0	6	10
+C99 聚宝盆	uncommon	5	0.75	0.06	8	0.00	0.00	9.0	0	0
+C116 招兵买马	uncommon	4	1.25	0.06	5	0.00	0.00	9.0	0	0
+C118 表里同色	uncommon	4	0.94	0.06	7	0.00	0.00	12.0	0	0
+C119 潜移默化	rare	6	0.69	0.06	9	0.00	0.00	8.0	6	10
+C121 大事化小	uncommon	4	0.50	0.06	12	0.00	0.00	5.0	0	0
+C122 见五成群	uncommon	4	0.50	0.06	12	0.00	0.00	10.0	6	10
+C135 囤积居奇	common	3	1.31	0.06	5	0.00	0.00	10.0	0	0
+C136 雇佣兵	uncommon	5	0.50	0.06	12	0.00	0.00	6.0	6	0
+C137 客串明星	common	4	1.31	0.06	5	0.00	0.00	4.0	0	0
+C140 回收大王	uncommon	4	1.12	0.06	6	0.00	0.00	13.0	0	0
+C144 偶数为王	uncommon	4	0.75	0.06	8	0.00	0.00	7.0	0	0
+C149 单刀赴会	uncommon	4	1.25	0.06	5	0.00	0.00	6.0	6	10
+C161 水涨船高	uncommon	5	0.62	0.06	10	0.00	0.00	15.0	6	0
+C05 再来三次	uncommon	4	1.56	0.00	0	0.00	0.00	NaN	0	0
+C06 数字多多	uncommon	4	0.94	0.00	0	0.00	0.00	NaN	0	0
+C12 不要奇数	uncommon	4	0.69	0.00	0	0.00	0.00	NaN	0	0
+C15 红色扩散	uncommon	2	1.25	0.00	0	0.00	0.00	NaN	0	0
+C21 增加提交	uncommon	4	0.94	0.00	0	0.00	0.00	NaN	0	0
+C22 大量提交	rare	6	0.75	0.00	0	0.00	0.00	NaN	0	0
+C25 红运当头	rare	6	0.44	0.00	0	0.00	0.00	NaN	0	0
+C28 对对穿肠	uncommon	4	1.12	0.00	0	0.00	0.00	NaN	0	0
+C39 蓝色价值	common	3	1.50	0.00	0	0.00	0.00	NaN	0	0
+C40 不断增加	uncommon	4	1.00	0.00	0	0.00	0.00	NaN	0	0
+C44 有钱真好	rare	6	0.12	0.00	0	0.00	0.00	NaN	0	0
+C49 千年老二	uncommon	4	1.06	0.00	0	0.00	0.00	NaN	0	0
+C66 小小回声	uncommon	5	1.06	0.00	0	0.00	0.00	NaN	0	0
+C68 谢幕	uncommon	4	0.88	0.00	0	0.00	0.00	NaN	0	0
+C75 一锤定音	uncommon	5	0.75	0.00	0	0.00	0.00	NaN	0	0
+C80 天生一对	uncommon	4	0.81	0.00	0	0.00	0.00	NaN	0	0
+C83 顺水推舟	uncommon	5	1.06	0.00	0	0.00	0.00	NaN	0	0
+C88 杂牌军	uncommon	4	1.00	0.00	0	0.00	0.00	NaN	0	0
+C98 砍价高手	uncommon	5	0.69	0.00	0	0.00	0.00	NaN	0	0
+C102 背水一战	uncommon	5	0.62	0.00	0	0.00	0.00	NaN	0	0
+C103 精兵简政	uncommon	5	1.12	0.00	0	0.00	0.00	NaN	0	0
+C104 红蓝相间	uncommon	4	0.94	0.00	0	0.00	0.00	NaN	0	0
+C105 泾渭分明	uncommon	4	0.50	0.00	0	0.00	0.00	NaN	0	0
+C107 顺藤摸瓜	common	3	2.19	0.00	0	0.00	0.00	NaN	0	0
+C112 滥竽充数	uncommon	4	0.75	0.00	0	0.00	0.00	NaN	0	0
+C117 点金手	rare	6	0.25	0.00	0	0.00	0.00	NaN	0	0
+C123 二三其德	uncommon	4	0.88	0.00	0	0.00	0.00	NaN	0	0
+C126 养精蓄锐	uncommon	4	0.94	0.00	0	0.00	0.00	NaN	0	0
+C127 移花接木	uncommon	5	0.56	0.00	0	0.00	0.00	NaN	0	0
+C142 一条龙	rare	6	0.19	0.00	0	0.00	0.00	NaN	0	0
+C143 好事成双	uncommon	4	1.69	0.00	0	0.00	0.00	NaN	0	0
+C146 锦上添红	uncommon	5	0.44	0.00	0	0.00	0.00	NaN	0	0
+C148 见好就收	uncommon	4	0.62	0.00	0	0.00	0.00	NaN	0	0
+C152 草根逆袭	uncommon	5	0.69	0.00	0	0.00	0.00	NaN	0	0
+C154 回心转意	uncommon	5	0.69	0.00	0	0.00	0.00	NaN	0	0
+C155 状元插金花	uncommon	5	0.81	0.00	0	0.00	0.00	NaN	0	0
+C156 绝地反击	uncommon	4	1.12	0.00	0	0.00	0.00	NaN	0	0
+C159 步步高升	rare	7	0.25	0.00	0	0.00	0.00	NaN	0	0
+
+controllers never bought: C02 C05 C06 C12 C15 C21 C22 C25 C28 C39 C40 C44 C49 C66 C67 C68 C75 C80 C83 C88 C98 C102 C103 C104 C105 C107 C112 C117 C120 C123 C126 C127 C142 C143 C146 C148 C152 C154 C155 C156 C159
+
+most present in winning builds (share of winning runs holding it at the last stage):
+  C41 百变模仿 40%  C31 四平八稳 40%  C100 祭坛 40%  C147 观众席 30%  C20 66大顺 30%  C58 老当益壮 30%  C71 幕后推手 30%  C54 连庄 30%  C47 控制欲 30%  C57 红火 30%  C125 抛光匠 30%  C157 宁缺毋滥 20%  C160 回音壁 20%  C13 就要奇数 20%  C138 一掷千金 20%  C69 红色共鸣 20%  C02 蓝色疯狂 20%  C42 玻璃大炮 20%  C62 熟能生巧 20%  C124 灌铅 20%
+
+deaths by stage: 9:1 13:1 16:1 20:2 21:1
+death share by four-stage block (% of all deaths): 1-4: 0%  5-8: 0%  9-12: 17%  13-16: 33%  17-20: 33%  21-24: 17%
+death share by four-stage block (% of all runs):   1-4: 0%  5-8: 0%  9-12: 6%  13-16: 12%  17-20: 12%  21-24: 6%
+deaths by stage kind: boss:2 pressure:2 normal:2
+stage 24: median power/target before the final-boss modifier 15.62, with it 4.73   clear% stages 1-24: 100 100 100 100 100 100 100 100 94 100 100 100 93 100 100 93 100 100 100 85 91 100 100 100
+fail reasons: SubmissionsExhausted:6
+
+p1.1.1 power / target by four-stage block (median over the stages entered; power = mean hand x submissions; hand = one mean hand; p25 = one 25th-percentile hand):
+  1-4    entered   64  power 3.72  safe 2.17  hand 1.24  p25 hand 0.72  best real hand (cleared) 1.21
+  5-8    entered   64  power 3.71  safe 2.33  hand 1.13  p25 hand 0.74  best real hand (cleared) 1.21
+  9-12   entered   61  power 3.85  safe 2.91  hand 1.21  p25 hand 0.89  best real hand (cleared) 1.28
+  13-16  entered   57  power 3.39  safe 2.82  hand 0.91  p25 hand 0.67  best real hand (cleared) 1.15
+  17-20  entered   52  power 4.87  safe 4.08  hand 1.29  p25 hand 1.10  best real hand (cleared) 1.33
+  21-24  entered   41  power 5.86  safe 4.38  hand 1.53  p25 hand 1.13  best real hand (cleared) 1.19
+seconds per run (mean): 122.0   reached by stage: 1:16 2:16 3:16 4:16 5:16 6:16 7:16 8:16 9:16 10:15 11:15 12:15 13:15 14:14 15:14 16:14 17:13 18:13 19:13 20:13 21:11 22:10 23:10 24:10
+die upgrades per run: 6.9 (shelf 2.4, self-selected 3.2, free 1.2); gilding 3.0 transactions / 6.0 faces; gold spent 16.9; shops with a self-selected upgrade 13%; by upgrade: U03:1.3 U04:0.2 U05:0.8 U06:3.0 U08:0.5 U09:0.2 U10:0.3 U11:0.5
+unlocks per run: free (C154) 0.00, key ring (I13) 0.12; runs that unlocked at least once: 2; glass dice broken per run: 0.75
+first shelf by shop cycle (cycle: shops, offers, enchanted %, affordable %, mean price, mean gold; the cycle-1/2 cheap guarantee card is included): 1: 32/128/8%/95%/4.4/10  2: 48/194/15%/100%/4.6/26  3: 48/204/38%/100%/5.5/34  4: 45/214/46%/100%/5.8/41  5: 43/230/45%/100%/5.8/41  6: 40/221/62%/100%/6.6/50  7: 37/204/67%/100%/6.7/63  8: 30/168/66%/100%/6.6/81
+growth cards at boss stages (power without the card / with it; median, lowest, samples): C08:0.48/0.27/6  C100:0.40/0.30/8  C11:0.58/0.56/3  C125:0.45/0.34/9  C129:0.61/0.41/16  C132:0.13/0.13/3  C134:0.89/0.87/2  C135:0.56/0.56/1  C14:0.47/0.21/2  C144:0.60/0.56/2  C153:0.50/0.35/3  C18:0.27/0.04/12  C51:0.66/0.38/5  C54:0.51/0.47/4  C55:0.60/0.14/18  C56:0.50/0.42/2  C57:0.42/0.01/16  C58:0.43/0.31/8  C59:0.59/0.42/19  C60:0.58/0.25/4  C61:0.86/0.69/2  C62:0.53/0.31/21  C77:0.52/0.15/13  C81:0.43/0.27/4  C84:0.94/0.86/2  C85:0.71/0.71/1
+cultivation cards held at the end (card: copies, faces rewritten median, stages held median): C119:1/24/16  C120:1/24/3  C122:1/16/14  C124:2/6/2  C26:1/4/1  C36:1/15/1  C38:1/0/5
+
+p1.1.6 merges: runs with a merge 25.0% (won runs 40.0%, lost runs 0.0%); merges per run 0.25 (won runs 0.40); by way: shelf:4; by block of the shop's stage: 13-16:1 21-24:3
+  merged cards: C114x1 C13x1 C62x1 C92x1
+p1.1.6 diamond upgrade (L7): planned per run 1.25; decisions 16 (1.00 per run); took gold 0 (of them without any card to upgrade 0); unique cards 0 of 16 picks (0%); by cycle (decisions/gold): 3:3/0 4:2/0 5:3/0 6:4/0 7:4/0
+  upgraded cards: C147x3 C20x3 C95x2 C97x2 C10x1 C111x1 C133x1 C160x1 C18x1 C57x1
+p1.1.6 diamonds at the end: won runs holding one 90.0%, per won run 1.20, per run 0.94; origin in won runs: upgrade:9 merge:3; all runs: upgrade:12 merge:3
+  win rate of runs with a merge 100.0%, without 50.0% (descriptive only)
+state dumps: 10 files in artifacts\cache\v116\w5a\out\states_smoke16_D3

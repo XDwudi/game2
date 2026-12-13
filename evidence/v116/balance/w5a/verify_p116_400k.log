@@ -1,0 +1,371 @@
+config=DicePrototype/Assets/Game/Data/P0Config.json sha256=d1fd4fc54e09f5303fa58c0d39a8bbdc1b943a0cc7d4281db562417fa4459377 version=p1.1.6 difficulty=D1 threads=8 args=verify --n 400000 --out artifacts\cache\v116\w5a\out\verify_p116_400k_final.json --log artifacts\cache\v116\w5a\out\verify_p116_400k_final.log
+verify: 400000 random submissions, mismatches=0, max relative error vs exact rational=7.61E-015
+duplicate builds checked: 299454; with a two-copy definition=224049; with three-or-more=142406; mixed with C41=177126; active C41 copying a duplicated definition=111648
+C53 expectations: 7 builds, 1071 frozen outcomes, mismatches=0
+
+coverage: cases where each input was exercised
+  C138: fewer sources triggered than held        1921
+  C53 owner copied by a mimic                    2324
+  blue wave                                      30551
+  controller base add > 0                        100821
+  disabled controller changed the result         42199
+  disabled controllers > 0                       67117
+  empty ordinary slots > 0                       167354
+  enchant base10 or mult2 counted                306125
+  exactly one roll used                          66640
+  face changes planned                           82173
+  gold spent (C138)                              15470
+  growth > 0 on a growth card                    275566
+  hand multiplier add > 0                        25943
+  inventory > 0                                  199737
+  item multiplier x2 (I09)                       40234
+  last submission of the stage                   99835
+  mimic (C41) copying a growth card              53109
+  mimic (C41) copying an ability                 199716
+  no rolls left                                  99895
+  pool dice > 0                                  228341
+  pool red merged into red group (C73)           5012
+  red group bonus (C146)                         21264
+  red wave                                       33142
+  retriggers > 0                                 134172
+  sealed die                                     40362
+  stage hands used: primary repeated             14835
+  stage kind boss                                160146
+  submitted die: glass                           185746
+  submitted die: gold face up                    185743
+  submitted die: mono-colour                     201286
+  submitted die: mono-pip                        98106
+  submitted die: temporary                       162303
+  submitted die: textured face up                284345
+  two C53 owners with different frozen draws     1772
+  v111 C103 middle (4 permanent dice)            1936
+  v111 C103 strict (<= 3 permanent dice)         7570
+  v111 C137 matched two or more dice             3971
+  v111 C137 only some of its sources triggered   944
+  v111 C137 sources with different star pips     1933
+  v111 C137 star pip 0 (not drawn)               3474
+  v111 C141 with 0 stages survived               5439
+  v111 C141 with 1 stages survived               5459
+  v111 C141 with 2 stages survived               5573
+  v111 C141 with 3 stages survived               5552
+  v111 C155 x2 (four 4s)                         228
+  v111 C155 x4 (four 4s and two 1s)              41
+  v111 C156 on the line: 2 x score = target (no) 1407
+  v111 C156 one above the line: 2 x score = target + 1 (no) 422
+  v111 C156 one below the line: 2 x score = target - 1 (yes) 491
+  v111 C156 present, not triggered               6162
+  v111 C156 triggered                            10986
+  v111 C19 minimum pip 1                         4049
+  v111 C19 minimum pip 2                         2783
+  v111 C49 two or more halving sources           2308
+  v111 C49 with a 5 (adds only)                  5474
+  v111 C49 without a 5 (x1/2 per source)         11376
+  v111 C91 zigzag of five or more dice           180
+  v111 additive total = 0                        47386
+  v111 additive total >= 1000 (x11 or more)      122654
+  v111 additive: card entry                      238069
+  v111 additive: gold face entry                 185743
+  v111 additive: gold face on a sealed die or under BaseAddHalf 15252
+  v111 additive: score enchantment entry         235434
+  v111 colour level 12 scored                    14511
+  v111 cultivation card rides free (slot count)  149137
+  v111 glass risk listed                         185746
+  v111 growth plan: C54 halve                    14572
+  v111 growth: additive card as an entry         91964
+  v111 growth: base card as a base add           38651
+  v111 growth: catch-up > 0 on a live source     115452
+  v111 growth: multiplier card as a factor       62696
+  v111 growth: odd grown part read at half (floor) 3520
+  v111 hand level 12 held                        270042
+  v111 key ring in the inventory                 106299
+  v112 BaseAddHalf with an odd per-die add or base add 2251
+  v112 LevelsDown read a level above 3           15663
+  v112 MultiplierHalf halved a card factor       3259
+  v112 PipFlip with pool dice                    4413
+  v112 SealHighest with a tie for the highest pip 3960
+  v115 BaseAddHalf with C160                     136
+  v115 C06 base add                              17260
+  v115 C103 third tier (5 permanent dice)        1899
+  v115 C159 factor, run = required               1318
+  v115 C159 factor, run longer than required     846
+  v115 C159 two sources (a mimic or C41 copy)    316
+  v115 C160 base add                             7089
+  v115 C160 held, no retrigger event (adds 0)    15114
+  v115 C29 x1: straight shorter than 5 pips      1229
+  v115 C29 x2: straight shorter than 4 pips      825
+  v115 C29 x3: straight shorter than 3 pips      689
+  v115 C29 x4 or more: the floor (2)             1171
+  v115 C65 three retriggers                      16173
+  v115 C66 retriggers a 3 / C67 a 2 or 4         17608
+  v115 C68 on the first submission (not the last) 5480
+  v115 C74 adds and multiplies                   4603
+  v115 C81 on a single die                       4515
+  v115 C82 / C149 / C142 factor                  8896
+  v115 C84 exactly two beside a larger group     1881
+  v115 C84 held, a four and no pip exactly twice 1237
+  v115 C85 exactly three in a full house         1432
+  v115 C85 held, a four and no pip exactly three times 1602
+  v115 C86 power (three or more pair kinds)      1059
+  v115 MultiplierHalf with C159                  45
+  v115 colour term cancelled by NoRed / NoBlue   6074
+  v115 colour term in H: C18 counts both colours 2362
+  v115 colour term in H: C18 with one colour cancelled 46
+  v115 colour term in H: all blue                93334
+  v115 colour term in H: all red                 107784
+  v115 growth: C135 base add with a grown value  8336
+  v115 growth: GrowthHalf halves a new-kind grown part 990
+  v115 growth: a mimic copies a new-kind growth card 12332
+  v115 growth: conditional-additive C08 grown    11841
+  v115 growth: conditional-additive C102 grown   3386
+  v115 growth: conditional-additive C14 grown    2527
+  v115 growth: conditional-additive C144 grown   3364
+  v115 growth: conditional-additive C148 grown   12782
+  v115 growth: conditional-additive C153 grown   4389
+  v115 growth: conditional-additive C156 grown   8416
+  v115 growth: conditional-additive C161 grown   13154
+  v115 growth: conditional-additive C18 grown    1863
+  v115 growth: conditional-additive C28 grown    2940
+  v115 growth: conditional-additive C40 grown    1360
+  v115 growth: conditional-additive C75 grown    2233
+  v115 growth: conditional-additive C77 grown    3357
+  v115 growth: conditional-additive value in A (grown) 66461
+  v115 growth: hand-add C11 grown                2968
+  v115 growth: hand-add C81 grown                7188
+  v115 growth: hand-add C83 grown                2181
+  v115 growth: hand-add C84 grown                5401
+  v115 growth: hand-add C85 grown                2517
+  v115 growth: hand-add value in H (grown)       20019
+  v115 no colour entry in the additive zone      400000
+  v115 per-die add C24                           4017
+  v115 per-die add C34                           11328
+  v115 per-die add C35                           13283
+  v115 per-die add halved under BaseAddHalf (C34 / C35 / C24) 548
+  v115 retrigger source C03                      17379
+  v115 retrigger source C106                     994
+  v115 retrigger source C109 on an even count    7212
+  v115 retrigger source C109 on one die          4571
+  v115 retrigger source C137                     7663
+  v115 retrigger source C147                     12700
+  v115 retrigger source C147 capped              1815
+  v115 retrigger source C20                      2859
+  v115 retrigger source C80                      8052
+  v115 retrigger source C92                      8831
+  v115 scatter primary hand, level 0             20163
+  v115 scatter primary hand, level above 0       175503
+  v115 scatter: C43 triggered by a repeated scatter 685
+  v116 7-d: one card as a diamond and as a one-star source, both triggered 80480
+  v116 A: diamond counted base add C27           3027
+  v116 A: diamond counted base add C44           6229
+  v116 A: diamond counted base add C48           4604
+  v116 A: diamond counted base add C50           6719
+  v116 A: diamond counted bonus C139             2749
+  v116 A: diamond counted bonus C147             4450
+  v116 A: diamond counted bonus C150             2582
+  v116 A: diamond counted bonus C151             2401
+  v116 A: diamond counted bonus C152             2584
+  v116 A: diamond counted bonus C19              1856
+  v116 A: diamond counted bonus C47              6640
+  v116 A: diamond counted bonus C49              2117
+  v116 A: diamond counted bonus C63              2443
+  v116 A: diamond fixed additive bonus           15697
+  v116 A: diamond per-die add                    40070
+  v116 A: diamond whole-hand base add            17171
+  v116 B: diamond C109 on an even count          1585
+  v116 B: diamond C147 capped                    1603
+  v116 B: diamond and one-star retrigger sources of one card 9861
+  v116 B: diamond retrigger entry                43455
+  v116 B: diamond retrigger source C03           3875
+  v116 B: diamond retrigger source C106          231
+  v116 B: diamond retrigger source C109          3933
+  v116 B: diamond retrigger source C137          2567
+  v116 B: diamond retrigger source C142          477
+  v116 B: diamond retrigger source C143          984
+  v116 B: diamond retrigger source C147          4450
+  v116 B: diamond retrigger source C20           629
+  v116 B: diamond retrigger source C64           6756
+  v116 B: diamond retrigger source C65           7877
+  v116 B: diamond retrigger source C66           2970
+  v116 B: diamond retrigger source C67           3081
+  v116 B: diamond retrigger source C68           3892
+  v116 B: diamond retrigger source C69           210
+  v116 B: diamond retrigger source C80           1759
+  v116 B: diamond retrigger source C92           1944
+  v116 BaseAddHalf with a diamond counted add or C160 294
+  v116 BaseAddHalf with a diamond per-die add    774
+  v116 BaseAddHalf with a diamond whole-hand base add 616
+  v116 C01 / C43 diamond in the after-score plan 7157
+  v116 C07 diamond and one-star, three dice (only the diamond) 176
+  v116 C07 diamond on three or more dice         836
+  v116 C103 diamond strict tier                  1742
+  v116 C12 diamond per-die add                   4967
+  v116 C12 diamond per-die add under PipFlip     99
+  v116 C12 diamond: an even die gets nothing     5226
+  v116 C124 diamond held, face below the top weight 6645
+  v116 C124 diamond per-die add at the top weight 907
+  v116 C126 diamond base add per pool die        3826
+  v116 C137 diamond: bonus per match             2567
+  v116 C137 one-star and diamond sources triggered 424
+  v116 C138 diamond: fewer sources triggered than held 831
+  v116 C138 one-star and diamond sources triggered 1134
+  v116 C141 diamond                              6586
+  v116 C146 diamond with a one-star C146 (the largest, not the sum) 1581
+  v116 C146 diamond: red group +2                7763
+  v116 C15 diamond and one-star, only the diamond 518
+  v116 C15 diamond on an end die only            2320
+  v116 C151: diamond bonus and factor            2401
+  v116 C151: one-star factor with empty slots    3671
+  v116 C155 diamond stronger tier                15
+  v116 C158: diamond below the cap               2513
+  v116 C158: diamond over the cap                98
+  v116 C158: exactly the cap                     94
+  v116 C158: more repeated scores than the cap   178
+  v116 C158: one-star and diamond sources        464
+  v116 C160 diamond base add                     2359
+  v116 C21 / C22 one-star never triggers         22755
+  v116 C21 diamond per-die add                   6590
+  v116 C22 diamond per-die add                   6480
+  v116 C25 diamond with a diamond C146 (+3)      123
+  v116 C25 diamond with a one-star C146 (+2)     135
+  v116 C25 diamond: red group +1                 4668
+  v116 C26 diamond held, three or more dice (no) 3686
+  v116 C26 diamond on two dice                   1235
+  v116 C29 diamond with a one-star C29           2183
+  v116 C29 diamond: +3.00 on a straight          5461
+  v116 C29 diamond: a straight only its reduction makes 2408
+  v116 C29 one-star: no additive entry           6144
+  v116 C45 diamond die factor                    4826
+  v116 C45 one-star and diamond on the same die  899
+  v116 C49 diamond without a 5 (one halving)     4561
+  v116 C53: MultiplierHalf with a diamond source 128
+  v116 C53: a choice without a position, diamond source 852
+  v116 C53: diamond owner                        6753
+  v116 C53: diamond source at position 0 (x1)    676
+  v116 C53: position 0, one owner read at both stars (x1 and x0.5) 67
+  v116 C73 diamond bonus per pool red die        1951
+  v116 C74 diamond adds and multiplies           994
+  v116 C93 diamond die factor                    1610
+  v116 C94 diamond per-die add (4x the opposite pip) 6335
+  v116 C94 diamond with C158 (four per unsealed die) 332
+  v116 MultiplierHalf halves a diamond factor    1196
+  v116 MultiplierHalf with a diamond growth multiplier 491
+  v116 U: diamond factor C02                     601
+  v116 U: diamond factor C09                     2712
+  v116 U: diamond factor C101                    2703
+  v116 U: diamond factor C103                    2569
+  v116 U: diamond factor C130                    1095
+  v116 U: diamond factor C138                    5880
+  v116 U: diamond factor C142                    477
+  v116 U: diamond factor C149                    988
+  v116 U: diamond factor C151                    2401
+  v116 U: diamond factor C155                    85
+  v116 U: diamond factor C157                    2672
+  v116 U: diamond factor C158                    2651
+  v116 U: diamond factor C159                    511
+  v116 U: diamond factor C31                     145
+  v116 U: diamond factor C33                     178
+  v116 U: diamond factor C42                     2661
+  v116 U: diamond factor C47                     6640
+  v116 U: diamond factor C53                     6753
+  v116 U: diamond factor C71                     368
+  v116 U: diamond factor C74                     994
+  v116 U: diamond factor C82                     530
+  v116 U: diamond factor C86                     890
+  v116 U: diamond factor C87                     150
+  v116 U: diamond factor C89                     1295
+  v116 U: diamond fixed factor                   18621
+  v116 diamond of a non-unique card triggered    217138
+  v116 diamond of a unique card triggered        71131
+  v116 diamond source triggered                  248898
+  v116 enchantments: a list on a card that did not trigger 170580
+  v116 enchantments: a list on a triggered diamond 76158
+  v116 enchantments: a list under EnchantSilence 8788
+  v116 enchantments: a scoring one that is not the first of the list 172247
+  v116 enchantments: base10 and mult2 on one triggered source 75323
+  v116 enchantments: slotless further down the list 201795
+  v116 enchantments: three on one card           265468
+  v116 growth: GrowthHalf, diamond growth multiplier 379
+  v116 growth: GrowthHalf, diamond with an odd grown part (halved, then 4x) 537
+  v116 growth: diamond C135 base add             3805
+  v116 growth: diamond C148 (per-roll bonus and growth) 5861
+  v116 growth: diamond additive card (4x)        25764
+  v116 growth: diamond base card (4x)            11931
+  v116 growth: diamond card with a grown part and a catch-up 28979
+  v116 growth: diamond conditional-additive card (4x) 24365
+  v116 growth: diamond hand-add card (4x)        6231
+  v116 growth: diamond multiplier C100 (1 + 1.5 x excess) 6511
+  v116 growth: diamond multiplier C125 (1 + 1.5 x excess) 6677
+  v116 growth: diamond multiplier C54 (1 + 1.5 x excess) 6630
+  v116 growth: diamond multiplier C58 (1 + 1.5 x excess) 6576
+  v116 growth: one-star and diamond sources of one growth card 22300
+  v116 mimic: a chain with a one-star mimic in it ends at a diamond (2.5-c) 2719
+  v116 mimic: diamond mimic of a diamond growth card 4673
+  v116 mimic: diamond mimic of a diamond reads the diamond (2.5-b) 19068
+  v116 mimic: diamond mimic of a one-star card   23876
+  v116 mimic: one-star mimic of a diamond growth card 8820
+  v116 mimic: one-star mimic of a diamond reads one star (2.5-a) 32761
+
+coverage per controller: present = cases where the ability was a source (owned or mimicked, not disabled), triggered = cases where the real calculator listed it as triggered
+  C01    16823/16823    C02    11672/2706     C03    17379/17379    C05    11710/0      * C06    17260/17260    C07    16805/1607     
+  C08    22115/15314    C09    11594/11594    C10    11701/4979     C11    17356/3866     C12    16811/12937    C13    11527/8503     
+  C14    17022/3265     C15    17057/4631     C17    11565/9241     C18    17230/2443     C19    11648/8165     C20    17171/2859     
+  C21    16841/6764   * C22    16731/6661   * C24    17105/4287     C25    16725/12724    C26    16766/5768     C27    16610/7703     
+  C28    17188/3830     C29    22294/9422     C30    11745/1972     C31    11530/649      C32    11601/4078     C33    11623/743      
+  C34    17275/11943    C35    17085/13705    C36    17234/12612    C37    17505/12877    C38    11773/11773    C39    11658/8390     
+  C40    17217/1746     C41        0/0      * C42    11693/11693    C43    22266/1477     C44    16474/15716    C45    16866/16866    
+  C46    16687/16687    C47    16666/16666    C48    16748/11571    C49    16850/16850    C50    16849/16849    C51    11612/11612    
+  C52    11664/0      * C53    16925/16925    C54    16780/16780    C55    16621/16621    C56    16735/16735    C57    11447/11447    
+  C58    16643/16643    C59    11814/11814    C60    17106/17106    C61    11664/11664    C62    11570/11570    C63    11736/11736    
+  C64    16680/16680    C65    22392/22392    C66    17209/13795    C67    16906/13664    C68    22256/11119    C69    11720/939      
+  C70    11715/6717     C71    11530/1688     C72    11508/6546     C73    16835/5012     C74    17231/4603     C75    17232/2858     
+  C76    11692/9758     C77    17211/4384     C80    17006/8052     C81    17241/9300     C82    17228/2249     C83    22260/2886     
+  C84    17015/7016     C85    17120/3277     C86    17173/3891     C87    11707/691      C88    11735/1000     C89    11554/5442     
+  C91    11403/1120     C92    17181/8831     C93    16845/4208     C94    16574/16574    C95    11523/0      * C96    11543/0      * 
+  C97    11507/0      * C98    11679/0      * C99    11453/0      * C100   16615/16615    C101   11734/11734    C102   17409/4342     
+  C103   17147/11405    C104   17250/1050     C105   17400/2228     C106   16901/994      C107   11701/4096     C108   11597/11597    
+  C109   17365/17365    C110   11477/0      * C111   11636/0      * C112   11547/0      * C113   11530/0      * C114   11523/0      * 
+  C115   11653/0      * C116   11759/0      * C117   11659/11659    C118   11582/11582    C119   11666/11666    C120   11485/0      * 
+  C121   11850/0      * C122   11490/11490    C123   11467/11467    C124   16938/16938    C125   16674/16674    C126   16921/9612     
+  C127   11403/8432     C129   11478/11478    C130   11686/4692     C131   11673/0      * C132   11493/11493    C133   11453/0      * 
+  C134   11612/11612    C135   22282/10980    C136   11703/0      * C137   22191/7663     C138   16936/15470    C139   17064/11976    
+  C140   11810/0      * C141   16562/16562    C142   17321/2194     C143   11618/4059     C144   17115/4409     C146   21677/16596    
+  C147   22207/12700    C148   22255/16645    C149   17207/4454     C150   17057/11332    C151   16784/5581     C152   17174/11496    
+  C153   17038/5673     C154   11438/0      * C155   11742/336      C156   17148/10986    C157   11634/11634    C158   22478/22478    
+  C159   17070/2164     C160   22203/22203    C161   17165/17165    
+  (* = non-scoring by rule: never a triggered source. C41 is counted under the ability it copies.)
+scoring controllers p0.6: 45; with present>0 and triggered>0: 45; min present=11527, min triggered=649
+scoring controllers p0.9: 42; with present>0 and triggered>0: 42; min present=11403, min triggered=691
+scoring controllers p1.0: 35; with present>0 and triggered>0: 35; min present=11403, min triggered=994
+scoring controllers p1.1.1: 4; with present>0 and triggered>0: 4; min present=11634, min triggered=336
+scoring controllers p1.1.5: 3; with present>0 and triggered>0: 3; min present=17070, min triggered=2164
+
+coverage per boss modifier: cases / cases where removing the modifier changes the exact score (session-only modifiers never do)
+  B02   7884/0     * B05   7804/7804    B06   7787/6168    B09   7816/0     * B10   7898/0     * B11   7754/0     * 
+  B12   7667/0     * B13   7723/5734    B16   7736/5281    B17   7850/5993    B19   7767/7683    B20   7823/751     
+  B21   7707/284     B22   7576/2500    B24   7855/7641    B25   7739/0     * B26   7683/2607    B27   7836/0     * 
+  B28   7793/7586    B29   7691/3259    B30   7815/5346    B31   7717/0     * B32   7721/0     * B33   7774/0     * 
+  B34   7715/0     * B35   7808/7697    B36   7752/4426    B37   7825/7825    B38   7725/7725    B39   7759/5927    
+  B40   7603/7344    
+  (* = no scoring effect)
+
+coverage per scoring effect: cases with the effect / cases where it took effect
+  SealOdd             7723 / 5734
+  SealHigh            7736 / 5281
+  SealRed             7850 / 5993
+  SealHighest        15629 / 15629
+  SealAlternate       7725 / 7725
+  SmallHandsOnly      7823 / 942
+  NoRepeatHand        7707 / 284
+  HandHalf           15492 / 15364
+  ZeroLevels          7793 / 7586
+  LevelsDown         15663 / 15246
+  NoRed              15328 / 6926
+  NoBlue              7752 / 4045
+  FirstHalf           7683 / 2607
+  LaterHalf           7815 / 5346
+  GrowthHalf          7808 / 5204
+  EnchantSilence     15612 / 12325
+  MultiplierHalf      7691 / 3259
+  BaseAddHalf         7759 / 5927
+  PipFlip             7603 / 7555
+
+coverage: OK, every scoring controller, scoring boss modifier and scoring effect was present and took effect at least once
