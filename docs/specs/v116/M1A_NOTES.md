@@ -40,6 +40,20 @@
 
 ## 5 占位与已知的红灯
 
+实际运行结果（2026-12-13，本机）：
+
+| 项 | 命令 | 结果 |
+| --- | --- | --- |
+| 配置与生成器 | `python tools/v116_config.py --check` | 一致 |
+| 规则宿主 | `RulesNUnitValidation.csproj`（提交 `a2d5cbe83`） | 5,262 / 5,262 |
+| 会话宿主 | `SessionValidation.csproj`（同上） | 682 / 682 |
+| 表现宿主 | `PresentationValidation.csproj`（同上） | 2,914 / 2,914 |
+| Python | `python -m unittest discover -s tests`（提交 `589aaee4e` 的 Python 文件；之后没有改过 Python） | 798 项，793 通过，5 失败（下面第三条） |
+| Unity EditMode | `V072BatchTests.RunEditMode` 批处理（提交 `a2d5cbe83`） | 8,990 项，8,988 通过，2 失败（下面第四条）；报告 `evidence/v115/unity/nunit-20261213-095538.xml`（未入库） |
+| 来源检查 | `python tools/quality_check.py sources --manifest references/sources.lock.json` | CHECKS_PASSED |
+
+Python 全套要把 git 所在目录加进 PATH 才能跑：不加时 `test_package_v11*`、`test_v115_delivery_packages`、`test_v114_*` 等 58 项因为找不到 `git` 报错，与本包无关。全套一次约 47 分钟。
+
 - **界面占位**：`UI/GameApp.Loot15.cs` 把钻石升级的候选画成持有的那张卡，候选多于 5 张时缩小间距（卡面会互相遮挡）。没有“升为钻石”的专门文案、图标与钻石卡面，W7 做。没有在编辑器里看过这块画面。
 - **L7 没有插画**：`tests/test_v11_loot_jobs.py` 用 `ART_PENDING = {"L7"}` 标出，W8 补图后删掉。
 - **Python 有 5 处失败，都在 `tests/test_v21_title_chars.py`**：L7 的名称与说明带来 3 个新字（钻、石、唯），`Fonts/Themes/title_chars.txt`、`bold_chars.txt` 没有重新生成；四个骰组名（标准、赤红、阶梯、人海）里的 准、赤、阶、梯、海 不在标题字表里，因为词表规则 `tools/v11_text/glossary_rules.json` 的 `configFields` 没有 `startingSets`。重新生成字表之后还要在编辑器里重建静态字图，字体文件不在本包的可写路径里，所以没有动。这是激活配置带出来的文字与字体工作（W7、W8）。
