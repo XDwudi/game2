@@ -338,6 +338,17 @@ namespace DiceCraft.Tests
             s = Then(s, x => offer = Offer(x, "C46")); Do(s, CommandKind.Buy, c => c.offerId = offer); Assert.That(Row(s), Is.EqualTo(new[] { "C46:2", "C46:2" })); AssertReloads(s);
         }
 
+        [Test] public void V116_AfterAMergeTheNextStageBindsTheMimicToItsNewNeighbour()
+        {
+            // RULES_DELTA 3-j: C41 copies the card to its right when a stage starts. Row: C46, C41, C46, C10; the merge takes
+            // the copy next to the mimic away, so the next stage binds it to C10 on the row as it stands then.
+            string offer = null; var s = NormalShop(x => { Equip(x, "C46", "C41", "C46", "C10"); offer = Offer(x, "C46"); });
+            var before = s.State; Do(s, CommandKind.Buy, c => c.offerId = offer); Assert.That(Row(s), Is.EqualTo(new[] { "C46:2", "C41:1", "C10:1" }));
+            Do(s, CommandKind.LeaveShop); Do(s, CommandKind.StartStage); var stage = s.State.stage;
+            Assert.That(stage.controllerOrderSnapshot, Is.EqualTo(new[] { before.controllers[0].instanceId, before.controllers[1].instanceId, before.controllers[3].instanceId }));
+            var binding = stage.mimicBindings.Single(); Assert.That(binding.sourceInstanceId, Is.EqualTo(before.controllers[1].instanceId)); Assert.That(binding.targetInstanceId, Is.EqualTo(before.controllers[3].instanceId));
+        }
+
         // ---- RULES_DELTA 3-i, 12-c: the invariant of the save (acceptance R09) ----
 
         [Test] public void V116_ANormalSaveWithThreeOneStarCopiesIsRefusedAndADebugWorkspaceIsExempt()
@@ -415,6 +426,22 @@ namespace DiceCraft.Tests
             Assert.That(shop.acquiredControllerIds, Is.EqualTo(new[] { diamond })); Assert.That(shop.paidControllerPrices.Single().paid, Is.EqualTo(2)); Assert.That(shop.mergedSaleCaps.Single().paid, Is.EqualTo(3));
             Assert.That(s.GetControllerSalePrice(diamond), Is.EqualTo(2));
             Do(s, CommandKind.Sell, c => c.itemInstanceId = diamond); Assert.That(s.State.gold, Is.EqualTo(gold - 6 + 2)); AssertReloads(s);
+        }
+
+        [Test] public void V116_TheCapIsWhatThePartsWereWorthWhenTheyMerged()
+        {
+            // Reading M-01 of docs/specs/v116/M1B_NOTES.md: 2.6-d's "what the three resold for before the merge" is fixed at
+            // the merge. Merged without a recycle king: 1 + 1 + 1 = 3. A C140 bought afterwards in the same shop makes the
+            // diamond's own price the full 9 (its kept copy was held before), and the cap stays 3.
+            string third = null, king = null; var s = NormalShop(x => { Equip(x, "C10", "C10"); third = Offer(x, "C10"); king = Offer(x, "C140"); });
+            Do(s, CommandKind.Buy, c => c.offerId = third); string diamond = s.State.controllers[0].instanceId; Assert.That(s.GetControllerSalePrice(diamond), Is.EqualTo(3));
+            Do(s, CommandKind.Buy, c => c.offerId = king); Assert.That(Row(s), Is.EqualTo(new[] { "C10:2", "C140:1" }));
+            Assert.That(s.GetControllerSalePrice(diamond), Is.EqualTo(3)); Assert.That(s.State.shop.mergedSaleCaps.Single().paid, Is.EqualTo(3));
+            // The other way round: merged while a C140 acted (3 + 3 + 1 = 7); once that C140 is sold the diamond is worth its
+            // own 9 / 2 = 4, below the cap.
+            var held = NormalShop(x => { Equip(x, "C10", "C10", "C140"); third = Offer(x, "C10"); }); string recycler = held.State.controllers[2].instanceId;
+            Do(held, CommandKind.Buy, c => c.offerId = third); diamond = held.State.controllers[0].instanceId; Assert.That(held.GetControllerSalePrice(diamond), Is.EqualTo(7));
+            Do(held, CommandKind.Sell, c => c.itemInstanceId = recycler); Assert.That(held.State.shop.mergedSaleCaps.Single().paid, Is.EqualTo(7)); Assert.That(held.GetControllerSalePrice(diamond), Is.EqualTo(4));
         }
 
         // ---- RULES_DELTA 8: the data of the duplicate-card reminder (acceptance U05) ----

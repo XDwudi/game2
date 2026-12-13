@@ -111,9 +111,9 @@ namespace DiceCraft.Core
         /// v1.1 (user decision D on stacked C98 discounts): a controller bought from the shelf of the open shop resells
         /// for at most the price actually paid for it until the player leaves that shop, so no number of C98 copies makes
         /// a buy-then-sell profit. Free loot keeps its ordinary price. Every sale price the session reports goes through here.
-        /// </summary>
         /// v1.1.6 (RULES_DELTA 2.6-d): a diamond merged in the open shop resells there for at most what its three parts
         /// resold for just before the merge (ShopState.mergedSaleCaps), on top of the two older rules.
+        /// </summary>
         private long SalePrice(RunState s, ControllerInstance c)
         {
             bool inShop = c != null && s.phase == "Shop" && s.shop != null, fresh = inShop && s.shop.acquiredControllerIds.Contains(c.instanceId);
