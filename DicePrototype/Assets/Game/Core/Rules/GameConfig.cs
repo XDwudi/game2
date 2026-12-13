@@ -106,8 +106,88 @@ namespace DiceCraft.Core
         public string[] buildTargets;
         public DebugConfig debug;
         public DifficultyDefinition[] difficulties;
+        // v1.1.6 (docs/specs/v116/RULES_DELTA.md 12-a), written by tools/v116_config.py: the schedule of the loot kind
+        // "diamond upgrade" (section 4), the merge and price numbers of diamond cards (2.6, 3), the six starting sets (9)
+        // and endless mode (10). M1A parses and validates startingSets and endless; nothing reads them yet.
+        public DiamondLootConfig diamondLoot;
+        public DiamondRulesConfig diamondRules;
+        public StartingSetDefinition[] startingSets;
+        public EndlessConfig endless;
         public int maxControllerSlots => maxControllerInstances;
         public int controllerSellPrice => baseControllerSellPrice;
+    }
+
+    /// <summary>v1.1.6 (RULES_DELTA 4-b, 4-c): the main-line schedule of the loot kind `kindId`. Not before cycle
+    /// `firstCycle`, at most `maxPerMainRun` in the plan, and at least one in cycles guaranteeFirstCycle..guaranteeLastCycle.</summary>
+    [Serializable]
+    public sealed class DiamondLootConfig
+    {
+        public string kindId;
+        public int firstCycle;
+        public int maxPerMainRun;
+        public int guaranteeFirstCycle;
+        public int guaranteeLastCycle;
+    }
+
+    /// <summary>v1.1.6 (RULES_DELTA 2.6-a, 3-a): copies of a one-star card that merge, and the base-price factor of a diamond.</summary>
+    [Serializable]
+    public sealed class DiamondRulesConfig
+    {
+        public int mergeCopies;
+        public int priceMultiplier;
+    }
+
+    /// <summary>v1.1.6 (RULES_DELTA 9): a starting set. `dice` lists every die as its six faces F01..F06 in order. In the
+    /// configuration file a die is a bare array of faces; <see cref="GameConfig.PrepareJsonForUnity"/> wraps each one in
+    /// an object so that JsonUtility (which has no nested arrays) can read it.</summary>
+    [Serializable]
+    public sealed class StartingSetDefinition
+    {
+        public string id;
+        public string displayName;
+        public string shortText;
+        public StartingSetDie[] dice;
+        public string[] startControllerIds;
+        public StartingSetColorLevels colorLevels;
+        public int rollsPerHandDelta;
+        public int initialControllerSlots;
+        public int maxOrdinaryControllerSlots;
+    }
+
+    [Serializable]
+    public sealed class StartingSetDie
+    {
+        public StartingSetFace[] faces;
+    }
+
+    [Serializable]
+    public sealed class StartingSetFace
+    {
+        public int pipValue;
+        public string colorId;
+    }
+
+    /// <summary>The starting level of each colour (a colour that is not written starts at 0).</summary>
+    [Serializable]
+    public sealed class StartingSetColorLevels
+    {
+        public int all_blue;
+        public int all_red;
+    }
+
+    /// <summary>v1.1.6 (RULES_DELTA 10): boss target of endless group c = B(0) x growth^c x growthStep^(c(c-1)/2), the
+    /// normal and pressure stages a share of it; the modifiers left out of the endless pool; one diamond upgrade at
+    /// least every `diamondLootGuaranteeEvery` endless bosses; every allowed enchantment on one card (11-d).</summary>
+    [Serializable]
+    public sealed class EndlessConfig
+    {
+        public int growth100;
+        public int growthStep100;
+        public int normalRatio100;
+        public int pressureRatio100;
+        public string[] excludedModifierIds;
+        public int diamondLootGuaranteeEvery;
+        public bool allEnchantmentsPerController;
     }
 
     [Serializable]
@@ -245,6 +325,19 @@ namespace DiceCraft.Core
         public string description;
         public string shortText;
         public string details;
+        // v1.1.6 (RULES_DELTA 7-a): the parameters a diamond (two-star) source reads instead of `parameters`; only the
+        // keys that differ are written. Read them through ParametersFor, never directly.
+        public ControllerParameters diamondParameters;
+        [NonSerialized] private ControllerParameters diamondMerged;
+        /// <summary>v1.1.6 (RULES_DELTA 2.2-a): the parameters a source of this card reads at `star`: the one-star
+        /// parameters, or for a diamond the same with every key of `diamondParameters` laid over them.</summary>
+        public ControllerParameters ParametersFor(int star)
+        {
+            if (star <= 1) return parameters;
+            var merged = diamondMerged;
+            if (merged == null) diamondMerged = merged = ConfigJsonContract.MergeDiamond(id, parameters, diamondParameters);
+            return merged;
+        }
     }
 
     [Serializable]
@@ -422,6 +515,29 @@ namespace DiceCraft.Core
         public int baseMultiplier100;
         public int perExtraPip100;
         public int baseAddPerRetrigger;
+        // v1.1.6 (docs/specs/v116/RULES_DELTA.md 6.1, 7; DIAMOND_PARAMS.md): C158's cap on the repeated scores it counts
+        // (one-star and diamond), and the parameters only a diamond card has. growthReadingMultiplier100: a non-unique
+        // growth card reads this many hundredths of its one-star growth reading (2.3-b); growthExcessMultiplier100: a
+        // unique growth multiplier reads 1 + this many hundredths of (one-star multiplier - 1) (2.3-d).
+        public int maxRepeatedScores;
+        public int growthReadingMultiplier100;
+        public int growthExcessMultiplier100;
+        public int redGroupBonus;
+        public int maxRequiredDice;
+        public bool allSubmittedDice;
+        public int additivePerPoolRed100;
+        public int oppositePipMultiplier;
+        public int cardsPerStage;
+        public int passes;
+        public bool allFaces;
+        public bool alsoOppositeFace;
+        public bool weightToCap;
+        public int perDieAddAtCap;
+        public bool pipToMax;
+        public bool allOtherDice;
+        public int uses;
+        public int temporaryDiceCap;
+        public int goldPerSale;
     }
 
     [Serializable]

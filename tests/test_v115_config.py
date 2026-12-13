@@ -2,8 +2,11 @@
 and the difficulty-curve checks (docs/specs/v115/RULES_DELTA.md, UPDATE_PLAN.md V115-R01, V115-D07, V115-T01).
 
 Since V1.1.5 this file, not tests/test_v114_full_copy.py, binds the active P0Config.json and CardText114.json.
+Since V1.1.6 (docs/specs/v116/TEST_CHANGES.md section 4, M1A) the active files are p1.1.6's and tests/test_v116_config.py
+binds them; this file keeps the p1.1.5 generator bound to the configuration that shipped as p1.1.5.
 """
 from copy import deepcopy
+import hashlib
 import sys
 import unittest
 from pathlib import Path
@@ -12,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import v113_config
 import v114_config
 import v115_config as build
+import v116_config
 
 
 class V115ConfigTests(unittest.TestCase):
@@ -23,10 +27,13 @@ class V115ConfigTests(unittest.TestCase):
 
     # ---- the active files ----
 
-    def test_active_files_are_the_generator_output(self):
-        self.assertEqual(v113_config.render(self.cfg).encode("utf-8"), build.CONFIG.read_bytes())
-        self.assertEqual(v113_config.render(self.catalog).encode("utf-8"), build.CATALOG.read_bytes())
+    def test_generator_still_reproduces_the_shipped_p115_configuration(self):
+        # V1.1.6 (RULES_DELTA v116 1; TEST_CHANGES section 4): the game files moved on to p1.1.6, so the p1.1.5 generator
+        # is compared with the SHA-256 of the configuration that shipped (the base of tools/v116_config.py), no longer
+        # with the active files. Was: test_active_files_are_the_generator_output.
+        self.assertEqual(v116_config.BASE_SHA, hashlib.sha256(v113_config.render(self.cfg).encode("utf-8")).hexdigest())
         self.assertEqual(("p1.1.5", 11), (self.cfg["configVersion"], self.cfg["saveSchemaVersion"]))
+        self.assertEqual("3f9df7c1842c2140c9869ee7290f5ed03fca8772122b2e67d9ac3ce48bbe3650", v116_config.BASE_SHA)
 
     def test_text_change_record_is_current(self):
         self.assertEqual(build.text_changes(self.old, self.cfg), (build.SPEC / "TEXT_CHANGES.md").read_text(encoding="utf-8"))

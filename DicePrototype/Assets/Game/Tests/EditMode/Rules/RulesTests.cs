@@ -85,8 +85,14 @@ namespace DiceCraft.Core.Tests
                     if (noCard) cardless += 2;
                 }
             };
-            foreach (var example in V113Golden.Cases)
+            // p1.1.6 file (W4 G-01; TEST_CHANGES M1A): every case of the file is counted, the new p1.1.6 cases included; a
+            // carried input whose p1.1.5 label is "new" has no older input either (derivedFrom.origin null).
+            foreach (var example in V113Golden.AllCases)
             {
+                if (example.IsFromV115 && !example.IsFromV114 && !example.IsFromV112)
+                {
+                    origins++; Assert.That(example.source, Is.EqualTo("new"), example.id + " has an older source but no origin");
+                }
                 if (example.input["bindings"] == null) adjacency++; else unbound += V113Golden.Obj(example.input["bindings"]).Values.Count(v => v == null);
                 entries(example.expected);
                 if (example.handChecks != null && example.handChecks.ContainsKey("expected")) entries(example.handChecks["expected"]);
@@ -111,6 +117,9 @@ namespace DiceCraft.Core.Tests
             foreach (var vector in V113Golden.Functions.Values.SelectMany(v => v))
             {
                 int allowed = 0; var i = vector.input; var e = vector.expected;
+                // p1.1.6: the kinds left to later work packages are not compared here; their nulls (no room limit, no paid
+                // price, not merged in this shop, no readings) are those of the file's field notes and are only counted.
+                if (V113Golden.DeferredFunctionKinds.Contains(vector.kind)) { functionNulls += CountNulls(i) + CountNulls(e); continue; }
                 if (vector.kind == "windowCandidates" && e["relaxDistance"] == null) { allowed++; Assert.That(V113Golden.Flag(e, "allRemaining"), Is.True, vector.id); }
                 if (vector.kind == "handDisableCandidates" && i["ticket"] == null) { allowed++; Assert.That(V113Golden.Num(e, "ticketCount"), Is.Zero, vector.id); }
                 Assert.That(CountNulls(i) + CountNulls(e), Is.EqualTo(allowed), vector.id + " has a null outside the documented places");

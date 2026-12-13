@@ -250,6 +250,8 @@ namespace DiceCraft.Core
             // v1.1.3 (RULES_DELTA 6.1): C158 counts every repeated scoring of an unsealed submitted die: each retrigger,
             // and each effective C94 source (the opposite pip added to the die).
             int repeatedScores = checked(Enumerable.Range(0, n).Where(i => !sealedDice[i]).Sum(i => retriggers[i] + hits("C94")));
+            // v1.1.6 (RULES_DELTA 6.1): C158 counts at most its configured cap of them (the same cap at either star).
+            int repeatedCounted = Math.Min(repeatedScores, cfg.Controller("C158").parameters.maxRepeatedScores);
             // v1.1.5 (RULES_DELTA 5, R-04): retrigger events of unsealed dice (C94's opposite pip is no retrigger). C160 adds
             // events x baseAddPerRetrigger per triggered source as ONE whole-hand base add, halved once under BaseAddHalf.
             long retriggerEvents = Enumerable.Range(0, n).Where(i => !sealedDice[i]).Sum(i => (long)retriggers[i]);
@@ -352,7 +354,8 @@ namespace DiceCraft.Core
                     case "C47": { int k = instances.Count(c => c.alive); num = BigInteger.Pow(q.multiplierPerController100, k); den = BigInteger.Pow(100, k); break; }
                     case "C151": num = BigInteger.Pow(q.multiplierPerEmptyOrdinarySlot100, emptySlots); den = BigInteger.Pow(100, emptySlots); break;
                     case "C157": num = Math.Min(q.maxScoreMultiplier100, checked(q.scoreMultiplier100 + q.perMissingDie100 * Math.Max(0, cfg.initialDiceCount - s.permanentDiceCount))); den = 100; break;
-                    case "C158": if (repeatedScores == 0) multiply = false; else { num = BigInteger.Pow(q.echoMultiplier100, repeatedScores); den = BigInteger.Pow(100, repeatedScores); } break;
+                    // v1.1.6 (RULES_DELTA 6.1-a): at most maxRepeatedScores repeated scores are counted.
+                    case "C158": if (repeatedScores == 0) multiply = false; else { num = BigInteger.Pow(q.echoMultiplier100, repeatedCounted); den = BigInteger.Pow(100, repeatedCounted); } break;
                     default:
                         if (ControllerRules.IsGrowthMultiplier(t.abilityId)) { num = growthOf(t); den = 100; }
                         else if (q.scoreMultiplier100 > 0) { num = q.scoreMultiplier100; den = 100; }
@@ -476,6 +479,10 @@ namespace DiceCraft.Core
                 glassRiskDieIds = s.dice.Where(d => d.isGlass).Select(d => d.dieId).ToArray(),
                 cultivationSourceBindings = cultivationSources
             };
+            // v1.1.6 (RULES_DELTA 7-d, W4 reading G-06): the complete targets of C07, C26 and C36 / C37.
+            plan.copyFirstToIndices = plan.copyFirstToSecond ? new[] { cfg.Controller("C07").parameters.targetIndex } : Array.Empty<int>();
+            plan.dyeAllFacesRedIndices = plan.dyeAllFacesRed ? new[] { 0 } : Array.Empty<int>();
+            plan.pipDeltaByDie = Enumerable.Range(0, n).Select(i => plan.growthIndices.Contains(i) ? plan.growthNetDelta : 0).ToArray();
             // B x H x R x (1 + A) x M x G as one reduced fraction; the only rounding is the final floor.
             BigInteger numerator = baseTotal * hand * redMult * (100 + additiveTotal) * xnum * gnum, denominator = (BigInteger)1000000 * xden * gden;
             var reduce = BigInteger.GreatestCommonDivisor(numerator, denominator); numerator /= reduce; denominator /= reduce;
@@ -532,6 +539,9 @@ namespace DiceCraft.Core
                 straightRequiredLength = requiredLength,
                 retriggerEvents = retriggerEvents,
                 retriggerBaseAdd = retriggerAdd,
+                repeatedScores = repeatedScores,
+                repeatedScoresCounted = repeatedCounted,
+                sourceStars = sources.Where(x => x.abilityId != null).Select(x => new SourceStar { emitterId = x.emitterId, abilityId = x.abilityId, star = 1 }).ToArray(),
                 scoreNumerator = ExactScoreMath.SaveDecimal(numerator),
                 scoreDenominator = ExactScoreMath.SaveDecimal(denominator),
                 score = ExactScoreMath.SaveDecimal(numerator / denominator)

@@ -257,17 +257,33 @@ namespace DiceCraft.Core
         private void BuildCyclePlan(RunState s)
         {
             var rng = new GameRng(s.stageRngState); int cycles = cfg.stages.Length / 3; string previousLoot = null;
+            // v1.1.6 (RULES_DELTA 4-b): the diamond upgrade is not drawn before its first cycle nor once the plan holds its
+            // maximum; a kind that cannot come is left out of the candidates together with the previous cycle's kind.
+            var diamond = cfg.diamondLoot; int diamonds = 0;
             for (int cycle = 1; cycle <= cycles; cycle++)
             {
                 bool final = cycle == cycles; string modifier = DrawModifier(s, rng, cycle, s.cycles.Select(c => c.modifierId)); string loot = "";
                 if (!final)
                 {
-                    var kinds = cfg.lootKinds.Where(k => k.id != previousLoot).OrderBy(k => k.id, StringComparer.Ordinal).ToArray();
+                    bool diamondAllowed = cycle >= diamond.firstCycle && diamonds < diamond.maxPerMainRun;
+                    var kinds = cfg.lootKinds.Where(k => k.id != previousLoot && (diamondAllowed || k.id != diamond.kindId)).OrderBy(k => k.id, StringComparer.Ordinal).ToArray();
                     var trace = DrawRaw(s, rng, "stage", "LootKind", "CYCLE_" + cycle, kinds.Sum(k => k.weight)); int draw = trace.rawTicket;
                     foreach (var kind in kinds) { draw -= kind.weight; if (draw < 0) { loot = kind.id; break; } }
                     trace.rawValue = trace.appliedValue = loot; previousLoot = loot;
+                    if (loot == diamond.kindId) diamonds++;
                 }
                 s.cycles.Add(new CyclePlan { modifierId = modifier, lootKind = loot });
+            }
+            // v1.1.6 (RULES_DELTA 4-c): the guarantee, after every cycle is planned (the final modifier included). Without a
+            // diamond upgrade in the guarantee window, one more ticket of the stage stream picks one of the window's cycles
+            // whose previous cycle is not a diamond upgrade (ascending) and that cycle becomes one.
+            Func<int, string> lootOf = cycle => s.cycles[cycle - 1].lootKind;
+            var window = Enumerable.Range(diamond.guaranteeFirstCycle, diamond.guaranteeLastCycle - diamond.guaranteeFirstCycle + 1).ToArray();
+            if (!window.Any(c => lootOf(c) == diamond.kindId))
+            {
+                var open = window.Where(c => c == 1 || lootOf(c - 1) != diamond.kindId).ToArray(); Check(open.Length > 0, "钻石升级的保底没有可用的周期。");
+                var trace = DrawRaw(s, rng, "stage", "DiamondLootGuarantee", "CYCLE_" + window[0] + "_" + window[window.Length - 1], open.Length); int picked = open[trace.rawTicket];
+                trace.rawValue = trace.appliedValue = "CYCLE_" + picked; s.cycles[picked - 1].lootKind = diamond.kindId;
             }
             s.stageRngState = rng.State;
         }

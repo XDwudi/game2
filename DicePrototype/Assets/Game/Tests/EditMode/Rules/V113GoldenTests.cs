@@ -118,6 +118,16 @@ namespace DiceCraft.Core.Tests
         // derivedFrom (null for the p1.1.3 new cases), read below exactly as the p1.1.3 harness read it.
         public string v114File, v114Id, v114Source, v115Source;
         public string[] v114Tags = Array.Empty<string>(), v115Tags = Array.Empty<string>();
+        // p1.1.6 (W4, reading G-01; TEST_CHANGES M1A): every input of the p1.1.5 file is carried once more, id unchanged.
+        // derivedFrom then names that file, its p1.1.5 source label (v115Source) and tags (v115Tags) and, as origin, the
+        // p1.1.5 file's own derivedFrom. The reader unwraps that layer first, so a carried input reads exactly as it did
+        // from the p1.1.5 file; the p1.1.6 label and tags are kept in v116Source / v116Tags.
+        public string v115File, v116Source;
+        public string[] v116Tags = Array.Empty<string>();
+        /// <summary>v1.1.6: an input carried from the p1.1.5 file (all 2,582 of them); false for the p1.1.6 new cases (D...).</summary>
+        public bool IsFromV115 => v115File != null;
+        /// <summary>v1.1.6: the r10 block of a "three one-star copies against one diamond" pair (RULES_DELTA 7-e), else null.</summary>
+        public Dictionary<string, object> r10;
         /// <summary>v1.1.5: an input carried from the p1.1.4 file (all 2,311 of them); false for the p1.1.5 new cases.</summary>
         public bool IsFromV114 => v114Source != null;
         public string[] tags = Array.Empty<string>(), notes = Array.Empty<string>(), v112Tags = Array.Empty<string>();
@@ -143,14 +153,19 @@ namespace DiceCraft.Core.Tests
     /// carried slice of this file. (p1.1.2 had the same harness on GoldenScoresV112.json.)</summary>
     public static class V113Golden
     {
-        public const string FileName = "GoldenScoresV115.json", Schema = "v115-golden-1", ConfigVersion = "p1.1.5"; // v1.1.5 W4 (tools/v115_golden.py)
+        public const string FileName = "GoldenScoresV116.json", Schema = "v116-golden-1", ConfigVersion = "p1.1.6"; // v1.1.6 W4 (tools/v116_golden.py)
+        /// <summary>The p1.1.5 golden file whose 2,582 inputs the p1.1.6 file carries (ids unchanged).</summary>
+        public const string V115File = "DicePrototype/Assets/Game/Data/GoldenScoresV115.json", V115FileName = "GoldenScoresV115.json";
         /// <summary>The p1.1.2 golden file whose inputs are carried (it stays in the game data, where W4 read it).</summary>
         public const string CarriedFile = "DicePrototype/Assets/Game/Data/GoldenScoresV112.json", CarriedFileName = "GoldenScoresV112.json";
         /// <summary>The p1.1.1 golden file the p1.1.2 file carried, at its frozen place outside the game data (v1.1.2 W4b).</summary>
         public const string P111File = "tools/balance_sim/baseline/GoldenScoresV111.p1.1.1.json";
         public static readonly string[] FunctionKinds = { "windowCandidates", "handDisableCandidates", "stageScoreAfter", "rollToll",
             "handCapacity", "handUpgradeLegal", "altarGrowth", "specialDiePipRanks", "requiredStraightLength" }; // v1.1.5: + requiredStraightLength (RULES_DELTA 3.1)
-        private static V113GoldenCase[] cached; private static Dictionary<string, object> header; private static Dictionary<string, V113GoldenCase> byId;
+        /// <summary>v1.1.6: the function kinds of the p1.1.6 file that belong to later work packages and are not compared
+        /// here yet (docs/specs/v116/M1A_NOTES.md): the session side of the diamond cards and the merge (M1B), endless (M3).</summary>
+        public static readonly string[] DeferredFunctionKinds = { "sellPrice", "mergeResult", "endlessTargets", "freeUnlocksPerHand", "grantCount", "mercenaryDice", "giftOffer", "biasShift" };
+        private static V113GoldenCase[] cached, fresh116, everything; private static Dictionary<string, object> header; private static Dictionary<string, V113GoldenCase> byId;
         private static Dictionary<string, V113GoldenVector[]> functions; private static List<object> unlock, shelf;
 
         // ---- v1.1.5 (RULES_DELTA 4; W4 readings G-07, G-08; TEST_CHANGES T-015) ------------------------------------------
@@ -192,8 +207,19 @@ namespace DiceCraft.Core.Tests
                     id = Str(c, "id"), description = Str(c, "description"), source = Str(c, "source"), handChecked = (bool)c["handChecked"],
                     cardId = c.ContainsKey("cardId") ? Str(c, "cardId") : null, family = c.ContainsKey("family") ? Str(c, "family") : null,
                     tags = OptionalStrings(c, "tags"),
-                    input = Obj(c["input"]), expected = Obj(c["expected"]), handChecks = c.ContainsKey("handChecks") ? Obj(c["handChecks"]) : null
+                    input = Obj(c["input"]), expected = Obj(c["expected"]), handChecks = c.ContainsKey("handChecks") ? Obj(c["handChecks"]) : null,
+                    r10 = c.ContainsKey("r10") ? Obj(c["r10"]) : null
                 };
+                // v1.1.6: unwrap the p1.1.5 carry; what is left is the case as the p1.1.5 file wrote it (its source label, its
+                // tags and its own derivedFrom), so everything below reads it as the p1.1.5 harness did.
+                if (c.ContainsKey("derivedFrom") && Obj(c["derivedFrom"]).ContainsKey("v115Source"))
+                {
+                    var v116 = Obj(c["derivedFrom"]); item.v115File = Str(v116, "file");
+                    if (Str(v116, "id") != item.id) throw new InvalidDataException(item.id + ": a carried p1.1.5 input must keep its id.");
+                    item.v116Source = item.source; item.v116Tags = item.tags; item.source = Str(v116, "v115Source"); item.tags = OptionalStrings(v116, "v115Tags");
+                    c = new Dictionary<string, object>(c); c.Remove("derivedFrom");
+                    if (v116["origin"] != null) c["derivedFrom"] = v116["origin"];
+                }
                 // v1.1.5: unwrap the p1.1.4 carry; the p1.1.4 file's derivedFrom (origin) then reads as before.
                 if (c.ContainsKey("derivedFrom") && Obj(c["derivedFrom"]).ContainsKey("v114Source"))
                 {
@@ -228,9 +254,16 @@ namespace DiceCraft.Core.Tests
                     input = Obj(v["input"]), expected = Obj(v["expected"])
                 }).ToArray());
             functions = vectors; unlock = List(root["unlock"]); shelf = List(root["shelf"]);
-            root.Remove("cases"); root.Remove("functions"); root.Remove("unlock"); root.Remove("shelf"); header = root; cached = list.ToArray();
+            root.Remove("cases"); root.Remove("functions"); root.Remove("unlock"); root.Remove("shelf"); header = root;
+            everything = list.ToArray(); cached = everything.Where(c => c.IsFromV115).ToArray(); fresh116 = everything.Where(c => !c.IsFromV115).ToArray();
         }
+        /// <summary>The 2,582 inputs carried from the p1.1.5 file, rescored under p1.1.6 (one-star rules: RULES_DELTA v116 1).
+        /// The older golden test classes and the lineage checks run on these.</summary>
         public static V113GoldenCase[] Cases { get { Load(); return cached; } }
+        /// <summary>v1.1.6: the new cases of the p1.1.6 file (D001...): diamond cards, the C158 cap, C151, several enchantments.</summary>
+        public static V113GoldenCase[] NewCasesV116 { get { Load(); return fresh116; } }
+        /// <summary>v1.1.6: every case of the file, carried and new.</summary>
+        public static V113GoldenCase[] AllCases { get { Load(); return everything; } }
         public static Dictionary<string, object> Header { get { Load(); return header; } }
         public static V113GoldenCase Case(string id) { Load(); return byId[id]; }
         public static Dictionary<string, V113GoldenVector[]> Functions { get { Load(); return functions; } }
@@ -360,6 +393,10 @@ namespace DiceCraft.Core.Tests
             ["straightRequiredLength"] = new Field(S, a => S(a.straightRequiredLength)),
             ["retriggerEvents"] = new Field(S, a => S(a.retriggerEvents)),
             ["retriggerBaseAdd"] = new Field(S, a => S(a.retriggerBaseAdd)),
+            // v1.1.6 (RULES_DELTA 6.1-c, 2.5; W4 reading G-14): what C158 counts and takes, and the star each source reads.
+            ["repeatedScores"] = new Field(S, a => S(a.repeatedScores)),
+            ["repeatedScoresCounted"] = new Field(S, a => S(a.repeatedScoresCounted)),
+            ["sourceStars"] = new Field(e => Rows(e, "emitterId", "abilityId", "star"), a => Rows(a.sourceStars, x => x.emitterId, x => x.abilityId, x => x.star)),
             ["redGroupKey"] = new Field(S, a => S(a.redValue)),
             ["redMemberIndices"] = new Field(e => Seq(List(e)), a => Seq(RedMembers(a, cfg))),
             ["redCount"] = new Field(S, a => S(a.redCount)),
@@ -402,6 +439,10 @@ namespace DiceCraft.Core.Tests
             ["randomFactorOwnerIds"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.randomFactorOwnerIds)),
             ["cannonRiskEmitterIds"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.cannonRiskEmitterIds)),
             ["glassRiskDieIds"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.glassRiskDieIds)),
+            // v1.1.6 (RULES_DELTA 7-d; W4 reading G-06): the complete targets of C07, C26 and C36 / C37.
+            ["copyFirstToIndices"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.copyFirstToIndices)),
+            ["dyeAllFacesRedIndices"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.dyeAllFacesRedIndices)),
+            ["pipDeltaByDie"] = new Field(e => Seq(List(e)), a => Seq(a.afterScorePlan.pipDeltaByDie)),
         };
         public static readonly string[] ExpectedFieldNames =
         {
@@ -409,13 +450,14 @@ namespace DiceCraft.Core.Tests
             "primaryHandId", "chosenGroupId", "handMultAdd100", "handMultBeforeModifier100", "totalHandMult100", "colorId", "colorAdd100", "redGroupKey", "redMemberIndices",
             "scatterMult100", "colorHandMult100", "straightRunLength", "straightRequiredLength", "retriggerEvents", "retriggerBaseAdd",
             "redCount", "redPoolCount", "redBonusCount", "redMult100", "additiveEntries", "additiveTotal100", "enchantAdditiveCount", "multiplierFactors", "triggeredMultiplierIds",
-            "controllerMultiplierNumerator", "controllerMultiplierDenominator", "globalFactors", "triggeredSourceIds", "triggeredControllerIds", "afterScorePlan"
+            "controllerMultiplierNumerator", "controllerMultiplierDenominator", "globalFactors", "triggeredSourceIds", "triggeredControllerIds", "afterScorePlan",
+            "repeatedScores", "repeatedScoresCounted", "sourceStars" // v1.1.6
         };
         public static readonly string[] ExpectedPlanFieldNames =
         {
             "earnedGold", "goldSpent", "copyFirstToSecond", "dyeAllFacesRed", "growthNetDelta", "growthIndices", "redSpreadIndices", "blueSpreadIndices", "cultivationSourceBindings",
             "faceChanges", "growthChanges", "upgradeHandId", "upgradeRequested", "upgradeApplied", "nextPreviousPrimary", "nextColorOwnerIds", "randomFactorOwnerIds",
-            "cannonRiskEmitterIds", "glassRiskDieIds"
+            "cannonRiskEmitterIds", "glassRiskDieIds", "copyFirstToIndices", "dyeAllFacesRedIndices", "pipDeltaByDie" // v1.1.6
         };
         private static string Short(string text) => text.Length <= 400 ? text : text.Substring(0, 400) + "...(" + text.Length + " chars)";
         private static void Diff(Dictionary<string, Field> fields, string prefix, Dictionary<string, object> expected, ScoreBreakdown actual, bool complete, List<string> differences)
@@ -529,6 +571,18 @@ namespace DiceCraft.Core.Tests
             ["altarGrowth"] = new[] { "soldDefinitionId", "enchantmentId" },
             ["specialDiePipRanks"] = new[] { "permanentDice" },
         };
+        /// <summary>v1.1.6 (W4_NOTES 3.11): inputs the p1.1.6 vectors may add to a p1.1.5 kind: the star of the sold card
+        /// (RULES_DELTA 2.6-b) and the diamond C29 sources (DIAMOND_PARAMS C29). A vector without them is a one-star vector.</summary>
+        public static readonly Dictionary<string, string[]> FunctionOptionalInputs = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            ["altarGrowth"] = new[] { "soldStar" }, ["requiredStraightLength"] = new[] { "c29DiamondSources" },
+        };
+        public static string[] OptionalInputs(string kind) => FunctionOptionalInputs.TryGetValue(kind, out string[] keys) ? keys : Array.Empty<string>();
+        /// <summary>v1.1.6: a vector that needs the star level of a card (a diamond in its row, a sold diamond, diamond C29
+        /// sources). M1A step 1 leaves these out; they join when the rules core reads stars (docs/specs/v116/M1A_NOTES.md).</summary>
+        public static bool NeedsStar(V113GoldenVector vector)
+            => OptionalInputs(vector.kind).Any(vector.input.ContainsKey)
+                || (vector.input.TryGetValue("controllers", out object row) && List(row).Select(Obj).Any(c => c.ContainsKey("star") && (long)c["star"] != 1));
         /// <summary>What the game gives for one function vector, as canonical text per expected field. The pure
         /// functions return the candidates, the stage score and the toll; the derived fields follow the session's use of
         /// them, quoted next to each.</summary>
@@ -615,7 +669,7 @@ namespace DiceCraft.Core.Tests
             var differences = new List<string>();
             if (!FunctionCompared.ContainsKey(vector.kind)) { differences.Add("unknown function kind " + vector.kind); return differences; }
             var inputs = vector.input.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
-            if (!inputs.SequenceEqual(FunctionInputs[vector.kind].OrderBy(k => k, StringComparer.Ordinal))) differences.Add("input fields " + string.Join(",", inputs));
+            if (!inputs.Where(k => !OptionalInputs(vector.kind).Contains(k)).SequenceEqual(FunctionInputs[vector.kind].OrderBy(k => k, StringComparer.Ordinal))) differences.Add("input fields " + string.Join(",", inputs));
             Dictionary<string, string> got;
             try { got = FunctionActual(vector, cfg); }
             catch (Exception ex) { differences.Add("the game threw " + ex.GetType().Name + ": " + ex.Message); return differences; }
@@ -662,6 +716,8 @@ namespace DiceCraft.Core.Tests
         // Y078 of the p1.1.2 new cases, Q141 of the p1.1.1 new cases, N124/N231/N232/N234/N236 of p0.9.0 and P180/P190/P203
         // of p1.0.0. Of the carried, 2116 are of the p1.1.1 lineage and 93 are p1.1.2 new cases.
         private const int NewFloor = 102, CarriedTotal = 2209, P111Lineage = 2116, V112New = 93, P112Inputs = 2219;
+        // p1.1.6 (W4_NOTES 1): the 2,582 inputs of the p1.1.5 file and at least the 593 new cases D001-D593 as delivered.
+        private const int V115Inputs = 2582, V116NewFloor = 593;
         private static readonly Dictionary<string, (string prefix, int count)> CarriedSources = new Dictionary<string, (string, int)>(StringComparer.Ordinal)
         {
             ["GoldenScores.p0.8.0.json"] = ("L08-", 160), ["GoldenScoresV09.p0.9.0.json"] = ("L09-", 252), ["GoldenScoresV10.p1.0.0.json"] = ("L10-", 413),
@@ -691,8 +747,16 @@ namespace DiceCraft.Core.Tests
             Assert.That(V113Golden.Str(header, "configVersion"), Is.EqualTo(V113Golden.ConfigVersion));
             Assert.That(config.configVersion, Is.EqualTo(V113Golden.ConfigVersion));
             Assert.That(cases.Length, Is.GreaterThanOrEqualTo(NewFloor + CarriedTotal));
-            Assert.That(V113Golden.Int(header, "caseCount"), Is.EqualTo(cases.Length));
-            Assert.That(cases.Select(c => c.id).Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(cases.Length), "Golden case ids must be unique.");
+            // p1.1.6 (W4 G-01; TEST_CHANGES M1A): the file holds the 2,582 carried p1.1.5 inputs (`cases` here, read as the
+            // p1.1.5 file wrote them) and the new p1.1.6 cases; caseCount and casesBySource count both by their p1.1.6 labels.
+            var all = V113Golden.AllCases;
+            Assert.That(V113Golden.Int(header, "caseCount"), Is.EqualTo(all.Length));
+            Assert.That(all.Select(c => c.id).Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(all.Length), "Golden case ids must be unique.");
+            Assert.That(cases.Length, Is.EqualTo(V115Inputs), "p1.1.6 carries every p1.1.5 input (none dropped)");
+            Assert.That(cases.All(c => c.v116Source == V113Golden.V115FileName && c.v115File == V113Golden.V115File), Is.True, "carried label and file");
+            Assert.That(File.Exists(RepositoryPath(V113Golden.V115File)), Is.True, V113Golden.V115File + " is missing");
+            Assert.That(V113Golden.NewCasesV116.Length, Is.GreaterThanOrEqualTo(V116NewFloor), "new p1.1.6 cases");
+            Assert.That(V113Golden.NewCasesV116.All(c => c.source == "new" && c.id.StartsWith("D", StringComparison.Ordinal) && c.v114Source == null && c.v112Source == null), Is.True, "a new p1.1.6 case has no derivedFrom");
             var fresh = cases.Where(c => !c.IsFromV112).ToArray(); var fromV112 = cases.Where(c => c.IsFromV112).ToArray(); var carried = cases.Where(c => c.IsCarried).ToArray();
             Assert.That(fresh.Length, Is.GreaterThanOrEqualTo(NewFloor), "new p1.1.3 cases");
             Assert.That(fresh.All(c => c.source == "new" && c.v112Source == null && c.v111Source == null && c.originId == null), Is.True, "a new case has no derivedFrom");
@@ -725,10 +789,12 @@ namespace DiceCraft.Core.Tests
             var evidence = V113Golden.Obj(header["casesBySource"]);
             // p1.1.5: casesBySource counts the p1.1.5 labels (new, GoldenScoresV114.json); the carried inputs keep their p1.1.4
             // label in `source` for the lineage checks above.
-            foreach (var group in cases.GroupBy(c => c.v115Source ?? c.source)) Assert.That(V113Golden.Int(evidence, group.Key), Is.EqualTo(group.Count()), group.Key + " declared count");
-            Assert.That(evidence.Count, Is.EqualTo(cases.Select(c => c.v115Source ?? c.source).Distinct().Count()), "casesBySource names a source without cases.");
+            foreach (var group in all.GroupBy(c => c.v116Source ?? c.source)) Assert.That(V113Golden.Int(evidence, group.Key), Is.EqualTo(group.Count()), group.Key + " declared count");
+            Assert.That(evidence.Count, Is.EqualTo(all.Select(c => c.v116Source ?? c.source).Distinct().Count()), "casesBySource names a source without cases.");
+            // The p1.1.5 labels of the carried inputs (new, GoldenScoresV114.json) are still told apart.
+            Assert.That(cases.Select(c => c.v115Source ?? c.source).Distinct().OrderBy(x => x, StringComparer.Ordinal), Is.EqualTo(new[] { "GoldenScoresV114.json", "new" }));
             Assert.That(cases.Count(c => c.IsFromV114), Is.EqualTo(NewFloor + CarriedTotal), "p1.1.5 carries every p1.1.4 input (none dropped)");
-            foreach (var example in cases)
+            foreach (var example in all)
             {
                 var controllers = V113Golden.List(example.input["controllers"]).Select(V113Golden.Obj).ToArray();
                 var ids = controllers.Select(c => V113Golden.Str(c, "instanceId")).ToArray();
@@ -739,14 +805,17 @@ namespace DiceCraft.Core.Tests
             // The other parts of the file and their declared counts: 62 function vectors of p1.1.2 and 109 new ones
             // (handCapacity 38, handUpgradeLegal 46, altarGrowth 17, specialDiePipRanks 8); 13 unlock vectors; 8 shelves.
             var functionCounts = V113Golden.Obj(header["functionCounts"]);
-            CollectionAssert.AreEquivalent(V113Golden.FunctionKinds, functionCounts.Keys);
-            CollectionAssert.AreEquivalent(V113Golden.FunctionKinds, V113Golden.Functions.Keys);
-            foreach (string kind in V113Golden.FunctionKinds) Assert.That(V113Golden.Functions[kind].Length, Is.EqualTo(V113Golden.Int(functionCounts, kind)), kind);
+            // p1.1.6: the file has 17 kinds; the ones compared here and the ones left to later work packages together are all of them.
+            var allKinds = V113Golden.FunctionKinds.Concat(V113Golden.DeferredFunctionKinds).ToArray();
+            CollectionAssert.AreEquivalent(allKinds, functionCounts.Keys);
+            CollectionAssert.AreEquivalent(allKinds, V113Golden.Functions.Keys);
+            foreach (string kind in allKinds) Assert.That(V113Golden.Functions[kind].Length, Is.EqualTo(V113Golden.Int(functionCounts, kind)), kind);
             Assert.That(V113Golden.Functions.Values.Sum(v => v.Length), Is.GreaterThanOrEqualTo(62 + 109));
             Assert.That(V113Golden.UnlockVectors.Count, Is.EqualTo(V113Golden.Int(header, "unlockCount")));
             Assert.That(V113Golden.UnlockVectors.Count, Is.GreaterThanOrEqualTo(13));
             Assert.That(V113Golden.ShelfVectors.Count, Is.EqualTo(V113Golden.Int(header, "shelfCount")));
-            Assert.That(V113Golden.ShelfVectors.Select(V113Golden.Obj).Select(v => V113Golden.Str(v, "id")), Is.EqualTo(Enumerable.Range(1, 8).Select(n => "SH-0" + n)));
+            // p1.1.6 (W4 G-02): SH-01 to SH-08 as before, SH-09 and SH-10 hold one of the four new unique cards.
+            Assert.That(V113Golden.ShelfVectors.Select(V113Golden.Obj).Select(v => V113Golden.Str(v, "id")), Is.EqualTo(Enumerable.Range(1, 10).Select(n => "SH-" + n.ToString("D2"))));
         }
 
         // p1.1.3 (RULES_DELTA v113 6): every new or changed scoring card has its effect / none / mimic / mortal cases (and
@@ -878,8 +947,10 @@ namespace DiceCraft.Core.Tests
         public void GoldenV113_HandCheckedCasesAndEveryBossModifierArePresent()
         {
             var cases = V113Golden.Cases;
-            Assert.That(cases.Count(c => c.handChecked && c.handChecks != null), Is.GreaterThanOrEqualTo(NewFloor), "Hand-checked cases.");
-            Assert.That(cases.Where(c => c.handChecked).All(c => c.handChecks != null && !c.IsFromV112), Is.True, "only the new cases carry hand checks");
+            // p1.1.6 (W4_NOTES 2; TEST_CHANGES M1A): the hand checks of the file are those of its own new cases (69 of the
+            // D cases as delivered); a carried input is rescored and carries none (as the p1.1.5 file did with its carried inputs).
+            Assert.That(V113Golden.NewCasesV116.Count(c => c.handChecked && c.handChecks != null), Is.GreaterThanOrEqualTo(69), "Hand-checked cases.");
+            Assert.That(V113Golden.AllCases.Where(c => c.handChecked || c.handChecks != null).All(c => c.handChecked && c.handChecks != null && !c.IsFromV115), Is.True, "only the new cases carry hand checks");
             var modifiers = new HashSet<string>(cases.Select(c => V113Golden.Str(c.input, "modifierId")), StringComparer.Ordinal);
             foreach (var modifier in config.bossModifiers) Assert.That(modifiers.Contains(modifier.id), Is.True, modifier.id + " never appears in a golden case");
         }
@@ -962,7 +1033,7 @@ namespace DiceCraft.Core.Tests
         public static IEnumerable FunctionVectors()
         {
             foreach (string kind in V113Golden.FunctionKinds)
-                foreach (var vector in V113Golden.Functions[kind]) yield return new TestCaseData(kind, vector.id).SetName("GOLD113-FN-" + vector.id);
+                foreach (var vector in V113Golden.Functions[kind].Where(v => !V113Golden.NeedsStar(v))) yield return new TestCaseData(kind, vector.id).SetName("GOLD113-FN-" + vector.id);
         }
 
         [TestCaseSource(nameof(FunctionVectors))]
@@ -989,7 +1060,7 @@ namespace DiceCraft.Core.Tests
                 foreach (var vector in vectors)
                 {
                     CollectionAssert.AreEquivalent(V113Golden.FunctionCompared[kind].Concat(V113Golden.FunctionNotCompared[kind]), vector.expected.Keys, vector.id + " expected fields");
-                    CollectionAssert.AreEquivalent(V113Golden.FunctionInputs[kind], vector.input.Keys, vector.id + " input fields");
+                    CollectionAssert.AreEquivalent(V113Golden.FunctionInputs[kind], vector.input.Keys.Where(k => !V113Golden.OptionalInputs(kind).Contains(k)), vector.id + " input fields");
                     // The stage scores are exact decimal strings (canonical: ASCII digits, no sign, no leading zero), never
                     // JSON numbers, so the canonical-text comparison cannot hide a number read in their place.
                     if (kind == "stageScoreAfter")

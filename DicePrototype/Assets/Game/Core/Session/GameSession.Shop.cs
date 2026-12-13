@@ -306,6 +306,9 @@ namespace DiceCraft.Core
                 case "L6":
                     foreach (string id in PickUniform(s, rng, cfg.consumables.Select(x => x.id), choices, "LootItem")) AddGroupOffer(s, group, "consumable", id, cfg.Consumable(id).baseBuyPrice);
                     break;
+                // v1.1.6 (RULES_DELTA 4-d): the diamond upgrade draws nothing; its candidates are the one-star cards held when
+                // it is claimed, and the cash-out below is always there.
+                case GameConfig.DiamondLootKindId: break;
                 default: throw new RuleViolation("未知战利品种类。");
             }
             group.picks = Math.Max(1, Math.Min(group.picks, s.shop.offers.Count(o => o.groupId == group.groupId)));

@@ -212,6 +212,11 @@ namespace DiceCraft.Core
         // retrigger events of unsealed dice with C160's whole-hand base add (after BaseAddHalf, already in baseTotal).
         public int scatterMult100, colorHandMult100, straightRunLength, straightRequiredLength;
         public long retriggerEvents, retriggerBaseAdd;
+        // v1.1.6 (docs/specs/v116/RULES_DELTA.md 6.1-c, 2.5): the repeated scores C158 counts (retriggers of unsealed dice
+        // plus C94's count per unsealed die) and how many of them it takes (at most its cap), whether or not a C158 is
+        // held; and the star level each source with an ability reads, in card order.
+        public int repeatedScores, repeatedScoresCounted;
+        public SourceStar[] sourceStars = Array.Empty<SourceStar>();
         public ScoreBreakdown Clone()
         {
             var result = (ScoreBreakdown)MemberwiseClone();
@@ -230,10 +235,20 @@ namespace DiceCraft.Core
             result.sealedDice = (bool[])(sealedDice ?? Array.Empty<bool>()).Clone();
             result.globalFactors = (globalFactors ?? Array.Empty<MultiplierFactor>()).Select(f => f.Clone()).ToArray();
             result.additiveEntries = (additiveEntries ?? Array.Empty<AdditiveEntry>()).Select(e => e.Clone()).ToArray();
+            result.sourceStars = (sourceStars ?? Array.Empty<SourceStar>()).Select(e => e.Clone()).ToArray();
             return result;
         }
     }
 
+    /// <summary>v1.1.6 (RULES_DELTA 2.5): the star level a source reads its ability at: 1 or 2. A mimic reads one star
+    /// unless every mimic of its chain is a diamond, and then the star of the card it copies.</summary>
+    [Serializable]
+    public sealed class SourceStar
+    {
+        public string emitterId, abilityId;
+        public int star;
+        public SourceStar Clone() => (SourceStar)MemberwiseClone();
+    }
     [Serializable]
     public sealed class MultiplierFactor
     {
@@ -281,9 +296,16 @@ namespace DiceCraft.Core
         // tickets), and the sources behind the older face rewrites in the order those rewrites are applied.
         public string[] glassRiskDieIds = Array.Empty<string>();
         public CultivationSourceBinding[] cultivationSourceBindings = Array.Empty<CultivationSourceBinding>();
+        // v1.1.6 (RULES_DELTA 7-d; W4 reading G-06): the complete targets of the older rewrites, diamond sources included.
+        // copyFirstToIndices: the submitted dice C07 turns into copies of the first one; dyeAllFacesRedIndices: the
+        // submitted dice whose six faces C26 dyes red; pipDeltaByDie: the net pip change of C36 / C37 on the face-up side
+        // of each submitted die (one entry per die). copyFirstToSecond, dyeAllFacesRed, growthNetDelta and growthIndices
+        // keep describing the one-star sources alone.
+        public int[] copyFirstToIndices = Array.Empty<int>(), dyeAllFacesRedIndices = Array.Empty<int>(), pipDeltaByDie = Array.Empty<int>();
         public AfterScorePlan Clone()
         {
             var c = (AfterScorePlan)MemberwiseClone();
+            c.copyFirstToIndices = (int[])(copyFirstToIndices ?? Array.Empty<int>()).Clone(); c.dyeAllFacesRedIndices = (int[])(dyeAllFacesRedIndices ?? Array.Empty<int>()).Clone(); c.pipDeltaByDie = (int[])(pipDeltaByDie ?? Array.Empty<int>()).Clone();
             c.redSpreadIndices = (int[])redSpreadIndices.Clone(); c.growthIndices = (int[])growthIndices.Clone(); c.blueSpreadIndices = (int[])blueSpreadIndices.Clone();
             c.nextColorOwnerIds = (string[])nextColorOwnerIds.Clone(); c.randomFactorOwnerIds = (string[])randomFactorOwnerIds.Clone(); c.cannonRiskEmitterIds = (string[])cannonRiskEmitterIds.Clone();
             c.growthChanges = (growthChanges ?? Array.Empty<GrowthChange>()).Select(g => g.Clone()).ToArray();

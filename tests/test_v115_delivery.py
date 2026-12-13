@@ -74,8 +74,12 @@ class Version115DeliveryTests(unittest.TestCase):
         self.assertEqual(package.README, "docs/PLAYER_README_V115.txt")
         self.assertEqual(package.V10_SIZE_BASELINE["release"], "p1.0.0-rc.1")
 
-    def test_content_checks_current_config_and_golden(self):
-        evidence.check_content(package.ROOT, package.delivery.CONFIG, package.delivery.GOLDEN)
+    def test_content_check_refuses_the_tree_once_the_config_moved_on(self):
+        # V1.1.6 (RULES_DELTA v116 1; docs/specs/v116/TEST_CHANGES.md section 4, M1A): the live configuration is p1.1.6
+        # with save schema 12, so the V1.1.5 release check, which accepts p1.1.5 and schema 11 only, must refuse this
+        # tree. Was: test_content_checks_current_config_and_golden (the check passed while the tree was p1.1.5).
+        with self.assertRaisesRegex(ValueError, "V1.1.5 requires all 153 card text records and save schema 11"):
+            evidence.check_content(package.ROOT, package.delivery.CONFIG, package.delivery.GOLDEN)
 
     def test_frozen_discovery_and_execution_use_the_same_loaded_assemblies(self):
         delivery = package.delivery

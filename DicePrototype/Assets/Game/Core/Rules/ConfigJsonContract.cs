@@ -167,11 +167,170 @@ namespace DiceCraft.Core
             {"C156", new[]{"targetDivisor","growthStart","growthEvent"}},
             // v1.1.3 (docs/specs/v113/RULES_DELTA.md 6.1)
             {"C157", new[]{"scoreMultiplier100","perMissingDie100","maxScoreMultiplier100"}},
-            {"C158", new[]{"echoMultiplier100"}},
+            {"C158", new[]{"echoMultiplier100","maxRepeatedScores"}}, // v1.1.6 (RULES_DELTA 6.1): the cap
             // v1.1.5 (docs/specs/v115/RULES_DELTA.md 5): the three new cards.
             {"C159", new[]{"baseMultiplier100","perExtraPip100"}},
             {"C160", new[]{"baseAddPerRetrigger"}},
             {"C161", new[]{"growthStart","growthEvent"}}
+        };
+        // v1.1.6 (docs/specs/v116/RULES_DELTA.md 7-a): the keys of each card's diamondParameters, exactly as tools/v116_config.py
+        // writes them (DIAMOND_PARAMS.md plus growthReadingMultiplier100 / growthExcessMultiplier100 for the growth cards).
+        // A diamond source reads these over the one-star parameters; a key that is not listed here reads the one-star value.
+        private static readonly Dictionary<string, string[]> DiamondParameters = new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            {"C01", new[]{"goldPerValidSubmission"}},
+            {"C02", new[]{"scoreMultiplier100"}},
+            {"C03", new[]{"retriggers"}},
+            {"C05", new[]{"rollGrant"}},
+            {"C06", new[]{"baseAddPerDistinctPip"}},
+            {"C07", new string[0]},
+            {"C08", new[]{"growthReadingMultiplier100"}},
+            {"C09", new[]{"scoreMultiplier100"}},
+            {"C10", new[]{"perDieAdd"}},
+            {"C11", new[]{"growthReadingMultiplier100"}},
+            {"C12", new[]{"oddPerDieAdd"}},
+            {"C13", new[]{"oddPerDieAdd"}},
+            {"C14", new[]{"growthReadingMultiplier100"}},
+            {"C15", new string[0]},
+            {"C17", new[]{"perDieAdd"}},
+            {"C18", new[]{"growthReadingMultiplier100"}},
+            {"C19", new[]{"minOneAdd100","minTwoAdd100"}},
+            {"C20", new[]{"perDieAdd","retriggers"}},
+            {"C21", new[]{"capacityDelta","perDieAdd"}},
+            {"C22", new[]{"capacityDelta","perDieAdd"}},
+            {"C24", new[]{"perDieAdd"}},
+            {"C25", new[]{"redGroupBonus"}},
+            {"C26", new[]{"maxRequiredDice"}},
+            {"C27", new[]{"baseAddPerDistinctPairedPip"}},
+            {"C28", new[]{"growthReadingMultiplier100"}},
+            {"C29", new[]{"lengthReductionPerSource","additiveBonus100"}},
+            {"C30", new[]{"additiveBonus100"}},
+            {"C31", new[]{"scoreMultiplier100"}},
+            {"C32", new[]{"additiveBonus100"}},
+            {"C33", new[]{"scoreMultiplier100"}},
+            {"C34", new[]{"probabilityPointsPerSource","perDieAdd"}},
+            {"C35", new[]{"probabilityPointsPerSource","perDieAdd"}},
+            {"C36", new[]{"delta","allSubmittedDice"}},
+            {"C37", new[]{"delta","allSubmittedDice"}},
+            {"C38", new[]{"allSubmittedDice"}},
+            {"C39", new[]{"perDieAdd"}},
+            {"C40", new[]{"growthReadingMultiplier100"}},
+            {"C41", new string[0]},
+            {"C42", new[]{"scoreMultiplier100"}},
+            {"C43", new[]{"levelAddPerSource"}},
+            {"C44", new[]{"baseAddPerFrozenGold"}},
+            {"C45", new[]{"matchingDieContributionMultiplier"}},
+            {"C46", new[]{"additiveBonus100"}},
+            {"C47", new[]{"additivePerController100","multiplierPerController100"}},
+            {"C48", new[]{"baseAddPerEmptySubmitSlot"}},
+            {"C49", new[]{"additivePerFive100"}},
+            {"C50", new[]{"baseAdd"}},
+            {"C51", new[]{"growthReadingMultiplier100"}},
+            {"C52", new[]{"sellPriceAddPerSuccessfulStageFinalize"}},
+            {"C53", new[]{"factorUnits2"}},
+            {"C54", new[]{"growthExcessMultiplier100"}},
+            {"C55", new[]{"growthReadingMultiplier100"}},
+            {"C56", new[]{"growthReadingMultiplier100"}},
+            {"C57", new[]{"growthReadingMultiplier100"}},
+            {"C58", new[]{"growthExcessMultiplier100"}},
+            {"C59", new[]{"growthReadingMultiplier100"}},
+            {"C60", new[]{"growthReadingMultiplier100"}},
+            {"C61", new[]{"growthReadingMultiplier100"}},
+            {"C62", new[]{"growthReadingMultiplier100"}},
+            {"C63", new[]{"additivePerPermanentDie100"}},
+            {"C64", new[]{"retriggers"}},
+            {"C65", new[]{"retriggers"}},
+            {"C66", new[]{"retriggers"}},
+            {"C67", new[]{"retriggers"}},
+            {"C68", new[]{"retriggers"}},
+            {"C69", new[]{"retriggers"}},
+            {"C70", new[]{"baseAddPerPoolDie"}},
+            {"C71", new[]{"stepNumerator","stepDenominator"}},
+            {"C72", new[]{"poolPipSumMultiplier"}},
+            {"C73", new[]{"additivePerPoolRed100"}},
+            {"C74", new[]{"scoreMultiplier100","additiveBonus100"}},
+            {"C75", new[]{"growthReadingMultiplier100"}},
+            {"C76", new[]{"baseAddPerExtraRoll"}},
+            {"C77", new[]{"growthReadingMultiplier100"}},
+            {"C80", new[]{"baseAddPerPair","retriggers"}},
+            {"C81", new[]{"growthReadingMultiplier100"}},
+            {"C82", new[]{"scoreMultiplier100"}},
+            {"C83", new[]{"growthReadingMultiplier100"}},
+            {"C84", new[]{"growthReadingMultiplier100"}},
+            {"C85", new[]{"growthReadingMultiplier100"}},
+            {"C86", new[]{"stepNumerator","stepDenominator"}},
+            {"C87", new[]{"stepNumerator","stepDenominator"}},
+            {"C88", new[]{"additiveBonus100"}},
+            {"C89", new[]{"stepNumerator","stepDenominator"}},
+            {"C91", new[]{"additiveBonus100"}},
+            {"C92", new[]{"perDieAdd","retriggers"}},
+            {"C93", new[]{"dieContributionMultiplier"}},
+            {"C94", new[]{"oppositePipMultiplier"}},
+            {"C95", new[]{"goldPerStage"}},
+            {"C96", new[]{"interestPrincipalAdd"}},
+            {"C97", new[]{"goldPerTrigger"}},
+            {"C98", new[]{"priceDelta"}},
+            {"C99", new[]{"saleBonusPerStage"}},
+            {"C100", new[]{"growthExcessMultiplier100"}},
+            {"C101", new[]{"scoreMultiplier100"}},
+            {"C102", new[]{"growthReadingMultiplier100"}},
+            {"C103", new[]{"scoreMultiplier100","strictScoreMultiplier100","looseScoreMultiplier100"}},
+            {"C104", new[]{"additiveBonus100"}},
+            {"C105", new[]{"additiveBonus100"}},
+            {"C106", new[]{"additiveBonus100","retriggers"}},
+            {"C107", new[]{"perDieAdd"}},
+            {"C108", new[]{"baseAddPerPip"}},
+            {"C109", new[]{"retriggers","evenRetriggers"}},
+            {"C110", new[]{"itemsPerStage"}},
+            {"C111", new[]{"giftChoices","giftPicks"}},
+            {"C112", new[]{"cardsPerStage"}},
+            {"C113", new[]{"giftChoices","giftPicks"}},
+            {"C114", new[]{"enchantsPerBoss"}},
+            {"C115", new[]{"passes"}},
+            {"C116", new[]{"dicePerBoss"}},
+            {"C117", new[]{"allSubmittedDice"}},
+            {"C118", new[]{"allFaces"}},
+            {"C119", new[]{"facesPerDie"}},
+            {"C120", new[]{"passes"}},
+            {"C121", new[]{"passes"}},
+            {"C122", new[]{"alsoOppositeFace"}},
+            {"C123", new[]{"alsoOppositeFace"}},
+            {"C124", new[]{"weightToCap","perDieAddAtCap"}},
+            {"C125", new[]{"growthExcessMultiplier100"}},
+            {"C126", new[]{"pipToMax","baseAddPerPoolDie"}},
+            {"C127", new[]{"allOtherDice"}},
+            {"C129", new[]{"growthReadingMultiplier100"}},
+            {"C130", new[]{"scoreMultiplier100"}},
+            {"C131", new[]{"uses"}},
+            {"C132", new[]{"growthReadingMultiplier100"}},
+            {"C133", new[]{"goldPerBoss","goldPerPressure"}},
+            {"C134", new[]{"growthReadingMultiplier100"}},
+            {"C135", new[]{"baseAddPerItem","growthReadingMultiplier100"}},
+            {"C136", new[]{"dicePerStage","temporaryDiceCap"}},
+            {"C137", new[]{"additivePerMatch100","retriggers"}},
+            {"C138", new[]{"scoreMultiplier100"}},
+            {"C139", new[]{"additivePerGoldStep100"}},
+            {"C140", new[]{"goldPerSale"}},
+            {"C141", new[]{"initialAdditive100","decayPerClear100"}},
+            {"C142", new[]{"scoreMultiplier100"}},
+            {"C143", new[]{"retriggers"}},
+            {"C144", new[]{"growthReadingMultiplier100"}},
+            {"C146", new[]{"redGroupBonus"}},
+            {"C147", new[]{"additivePerPoolDie100","retriggersPerPoolDie","maxRetriggers"}},
+            {"C148", new[]{"additivePerUnusedRoll100","growthReadingMultiplier100"}},
+            {"C149", new[]{"scoreMultiplier100"}},
+            {"C150", new[]{"additivePerPreviousSubmit100"}},
+            {"C151", new[]{"additivePerEmptyOrdinarySlot100","multiplierPerEmptyOrdinarySlot100"}},
+            {"C152", new[]{"additivePerCommon100"}},
+            {"C153", new[]{"growthReadingMultiplier100"}},
+            {"C154", new[]{"freeUnlocksPerHand"}},
+            {"C155", new[]{"scoreMultiplier100","enhancedScoreMultiplier100"}},
+            {"C156", new[]{"growthReadingMultiplier100"}},
+            {"C157", new[]{"scoreMultiplier100","perMissingDie100","maxScoreMultiplier100"}},
+            {"C158", new[]{"echoMultiplier100"}},
+            {"C159", new[]{"baseMultiplier100","perExtraPip100"}},
+            {"C160", new[]{"baseAddPerRetrigger"}},
+            {"C161", new[]{"growthReadingMultiplier100"}}
         };
 
         public static void Validate(string json)
@@ -184,7 +343,34 @@ namespace DiceCraft.Core
             ValidateNode(root, typeof(GameConfig), "$", null);
         }
 
-        private static void ValidateNode(Node node, Type type, string path, string parameterId)
+        /// <summary>v1.1.6 (RULES_DELTA 9): JsonUtility has no nested arrays, so each die of a starting set (a bare array of six
+        /// faces in the file) is wrapped as {"faces":[...]}. Nothing else of the text changes. Call after <see cref="Validate"/>.</summary>
+        public static string WrapStartingSetDice(string json)
+        {
+            var reader = new Reader(json); Node root = reader.Value(0); reader.End();
+            if (root.kind != 'o' || !root.fields.TryGetValue("startingSets", out Node sets) || sets.kind != 'a') return json;
+            var dice = new List<Node>();
+            foreach (var set in sets.items) if (set.kind == 'o' && set.fields.TryGetValue("dice", out Node list) && list.kind == 'a') dice.AddRange(list.items.Where(d => d.kind == 'a'));
+            var text = new StringBuilder(json);
+            foreach (var die in dice.OrderByDescending(d => d.start)) { text.Insert(die.end, "}"); text.Insert(die.start, "{\"faces\":"); }
+            return text.ToString();
+        }
+
+        /// <summary>v1.1.6 (RULES_DELTA 2.2-a, 7-a): the parameters a diamond source of card `id` reads: a copy of the one-star
+        /// parameters with every key of the card's diamondParameters laid over it.</summary>
+        internal static ControllerParameters MergeDiamond(string id, ControllerParameters oneStar, ControllerParameters diamond)
+        {
+            if (id == null || oneStar == null || !DiamondParameters.TryGetValue(id, out string[] keys)) throw new ArgumentException("Unknown controller ID for diamond parameters: " + id);
+            if (keys.Length > 0 && diamond == null) throw new InvalidOperationException("Missing diamondParameters: " + id);
+            var merged = new ControllerParameters();
+            foreach (var field in typeof(ControllerParameters).GetFields(BindingFlags.Instance | BindingFlags.Public))
+                field.SetValue(merged, field.GetValue(Array.IndexOf(keys, field.Name) >= 0 ? diamond : oneStar));
+            return merged;
+        }
+        /// <summary>The keys card `id` writes in diamondParameters (empty for a card whose diamond differs by rule only).</summary>
+        internal static string[] DiamondKeys(string id) => DiamondParameters.TryGetValue(id, out string[] keys) ? (string[])keys.Clone() : Array.Empty<string>();
+
+        private static void ValidateNode(Node node, Type type, string path, string parameterId, bool diamond = false)
         {
             if (type == typeof(string)) { Require(node.kind == 's' || (path.EndsWith(".riskTarget", StringComparison.Ordinal) && node.kind == '0'), path + " requires string."); return; }
             if (type == typeof(bool)) { Require(node.kind == 'b', path + " requires boolean."); return; }
@@ -202,21 +388,27 @@ namespace DiceCraft.Core
                 for (int i = 0; i < node.items.Count; i++) ValidateNode(node.items[i], type.GetElementType(), path + "[" + i + "]", null);
                 return;
             }
+            // v1.1.6: a starting-set die is a bare array of faces in the file (WrapStartingSetDice wraps it for JsonUtility).
+            if (type == typeof(StartingSetDie)) { ValidateNode(node, typeof(StartingSetFace[]), path, null); return; }
             Require(node.kind == 'o', path + " requires object.");
             // Public DTO fields form the exact JSON contract, including faceValue and faceText on controllers.
             FieldInfo[] fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public);
             if (type == typeof(ControllerParameters))
             {
-                Require(parameterId != null && Parameters.ContainsKey(parameterId), path + " has unknown controller ID.");
-                var required = new HashSet<string>(Parameters[parameterId], StringComparer.Ordinal);
+                var table = diamond ? DiamondParameters : Parameters;
+                Require(parameterId != null && table.ContainsKey(parameterId), path + " has unknown controller ID.");
+                var required = new HashSet<string>(table[parameterId], StringComparer.Ordinal);
                 fields = fields.Where(f => required.Contains(f.Name)).ToArray();
+                Require(fields.Length == required.Count, path + " names a parameter the contract does not know.");
             }
             Func<FieldInfo, string> jsonName = f => type == typeof(RequiredPipCounts) ? f.Name.Substring(3) : f.Name;
             var names = new HashSet<string>(fields.Select(jsonName), StringComparer.Ordinal);
-            Require(node.fields.Count == names.Count && names.SetEquals(node.fields.Keys), path + " has missing or unknown fields.");
+            // v1.1.6: a starting set writes only the colours that do not start at level 0.
+            if (type == typeof(StartingSetColorLevels)) { Require(node.fields.Keys.All(names.Contains), path + " has unknown fields."); fields = fields.Where(f => node.fields.ContainsKey(f.Name)).ToArray(); }
+            else Require(node.fields.Count == names.Count && names.SetEquals(node.fields.Keys), path + " has missing or unknown fields.");
             string controllerId = type == typeof(ControllerDefinition) ? node.fields["id"].text : null;
             foreach (var field in fields)
-                ValidateNode(node.fields[jsonName(field)], field.FieldType, path + "." + jsonName(field), field.Name == "parameters" ? controllerId : null);
+                ValidateNode(node.fields[jsonName(field)], field.FieldType, path + "." + jsonName(field), field.Name == "parameters" || field.Name == "diamondParameters" ? controllerId : null, field.Name == "diamondParameters");
         }
 
         private static void Require(bool condition, string message)
@@ -225,6 +417,8 @@ namespace DiceCraft.Core
         {
             public char kind;
             public string text;
+            // v1.1.6: where the value stands in the input, [start, end).
+            public int start, end;
             public Dictionary<string, Node> fields;
             public List<Node> items;
         }
@@ -239,6 +433,11 @@ namespace DiceCraft.Core
             private char Peek() { Whitespace(); Require(index < input.Length, "Unexpected end."); return input[index]; }
             private void Take(char expected) { Require(Peek() == expected, "Expected '" + expected + "'."); index++; }
             public Node Value(int depth)
+            {
+                Peek(); int start = index; Node node = Read(depth);
+                node.start = start; node.end = index; return node;
+            }
+            private Node Read(int depth)
             {
                 Require(depth <= 32, "Excessive nesting.");
                 char ch = Peek();

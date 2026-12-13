@@ -30,7 +30,7 @@ namespace DiceCraft.Tests
         [Test] public void V06_InitialZeroWalletAndSchema4SeparateColorLevels()
         {
             // p1.1.5 RULES_DELTA 9: save structure 11 (10 in p1.1.4; TEST_CHANGES T-005).
-            var s = New().State; Assert.That(s.gold, Is.Zero); Assert.That(s.saveSchemaVersion, Is.EqualTo(11));
+            var s = New().State; Assert.That(s.gold, Is.Zero); Assert.That(s.saveSchemaVersion, Is.EqualTo(12)); // p1.1.6 (RULES_DELTA v116 1): schema 12
             Assert.That(s.handLevels.Count, Is.EqualTo(14), "p1.1.5: scatter has a level too (T-005)"); Assert.That(s.colorLevels.Select(x => x.handId), Is.EquivalentTo(new[]{"all_red","all_blue"}));
             Assert.That(s.stage.target, Is.EqualTo(cfg.StageNormalTarget("D1", 0))); Assert.That(s.stage.score, Is.EqualTo("0"));
         }

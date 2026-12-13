@@ -370,10 +370,10 @@ namespace DiceCraft.Core.Tests
             // C47: 5 live cards (itself, two capacity cards, a disabled card) x 0.6 = +3.
             var c47 = Snap("2B,3R", "boss=B25", Cards("C01", "C03", "C47", "C21", "C22")); c47.disabledControllerIds = new[] { "c1", "c2" };
             Assert.That(Entries(Score(c47)), Is.EqualTo(new[] { "controller:C47:c3:-1:300" }));
-            // C151: five ordinary slots, three in use: 2 x 1.25 = +2.5.
-            Assert.That(Entries(Score(Snap("2B,3R", "slots=5", Cards("C151", "C01", "C50")))), Is.EqualTo(new[] { "controller:C151:c1:-1:250" }));
-            // With a cultivation card (C38) one of the three rides for free: 3 empty slots = +3.75.
-            Assert.That(Entries(Score(Snap("2B,3R", "slots=5", Cards("C151", "C01", "C38")))), Is.EqualTo(new[] { "controller:C151:c1:-1:375" }));
+            // C151: five ordinary slots, three in use. p1.1.6 (RULES_DELTA v116 6.2-a): 2 x 1.5 = +3 (was 2 x 1.25 = +2.5).
+            Assert.That(Entries(Score(Snap("2B,3R", "slots=5", Cards("C151", "C01", "C50")))), Is.EqualTo(new[] { "controller:C151:c1:-1:300" }));
+            // With a cultivation card (C38) one of the three rides for free: 3 empty slots = +4.5 (p1.1.6; was +3.75).
+            Assert.That(Entries(Score(Snap("2B,3R", "slots=5", Cards("C151", "C01", "C38")))), Is.EqualTo(new[] { "controller:C151:c1:-1:450" }));
             // C152: two common cards (C01, C50) x 1.2 = +2.4 (RULES_DELTA 4.4); C152 itself is uncommon.
             Assert.That(Entries(Score(Snap("2B,3R", "", Cards("C152", "C01", "C50")))), Is.EqualTo(new[] { "controller:C152:c1:-1:240" }));
         }
@@ -832,7 +832,8 @@ namespace DiceCraft.Core.Tests
         public void V111_Config_VersionContentAndCardIdentity()
         {
             // RULES_DELTA 5 and 9: p1.1.5, schema 11. Three new cards give 150 + 3 controllers and 184 + 3 items.
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.5")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(11));
+            // p1.1.6 (RULES_DELTA v116 1): p1.1.6, schema 12; the cards and the content count stay.
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.6")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(12));
             Assert.That(cfg.controllers.Length, Is.EqualTo(153)); Assert.That(cfg.consumables.Length, Is.EqualTo(13)); Assert.That(cfg.activeContentCount, Is.EqualTo(187));
             Assert.That(cfg.maxHandLevel, Is.EqualTo(12)); Assert.That(cfg.maxColorLevel, Is.EqualTo(12)); Assert.That(cfg.goldAdd100, Is.EqualTo(50));
             // The removed cards are not valid instances; the new ones are.
@@ -843,7 +844,7 @@ namespace DiceCraft.Core.Tests
             Assert.That(Score(Snap("2B,3R", "", Card("C154", 1))).triggeredSourceIds, Is.Empty);
             Assert.That(ControllerRules.IsEnchantmentLegal("C154", "mult2", cfg), Is.False); Assert.That(ControllerRules.IsEnchantmentLegal("C155", "mult2", cfg), Is.True); Assert.That(ControllerRules.IsEnchantmentLegal("C156", "base10", cfg), Is.True);
             // RULES_DELTA 4.2 and 5: the 24 prior unique cards plus C159.
-            Assert.That(cfg.controllers.Where(c => ControllerRules.IsUniqueController(c.id, cfg)).Select(c => c.id), Is.EqualTo(new[] { "C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158", "C159" }));
+            Assert.That(cfg.controllers.Where(c => ControllerRules.IsUniqueController(c.id, cfg)).Select(c => c.id), Is.EqualTo(new[] { "C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C74", "C82", "C86", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C149", "C151", "C155", "C157", "C158", "C159" })); // p1.1.6 (RULES_DELTA v116 5-a): + C74, C82, C86, C149 (29 cards, in card order)
             var owned = Cards("C53", "C49");
             Assert.That(ControllerRules.OwnsUniqueController(owned, "C53", cfg), Is.True); Assert.That(ControllerRules.OwnsUniqueController(owned, "C49", cfg), Is.False); Assert.That(ControllerRules.OwnsUniqueController(owned, "C02", cfg), Is.False);
             owned[0].alive = false; Assert.That(ControllerRules.OwnsUniqueController(owned, "C53", cfg), Is.False);

@@ -327,9 +327,12 @@ namespace DiceCraft.Tests
 
         // v1.1.3 (RULES_DELTA 6.5): renamed from V111_TheUniqueListIsTheNineteenMultiplierCards; C47, C142, C151, C157 and C158
         // carry whole-hand factors and joined the list.
-        [Test] public void V115_TheUniqueListIsTheTwentyFiveMultiplierCards() // p1.1.5 (RULES_DELTA 4.2; T-011): + C159
+        // p1.1.6 (RULES_DELTA v116 5-a; TEST_CHANGES M1A): renamed from V115_TheUniqueListIsTheTwentyFiveMultiplierCards; C74,
+        // C82, C86 and C149 join the list (29 cards). C45 and C93 are not unique (5-d).
+        [Test] public void V116_TheUniqueListIsTheTwentyNineMultiplierCards() // p1.1.5 (RULES_DELTA 4.2; T-011): + C159
         {
-            Assert.That(cfg.shop.uniqueControllerIds.OrderBy(x => x, StringComparer.Ordinal), Is.EqualTo(A("C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158", "C159").OrderBy(x => x, StringComparer.Ordinal)));
+            Assert.That(cfg.shop.uniqueControllerIds.OrderBy(x => x, StringComparer.Ordinal), Is.EqualTo(A("C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158", "C159", "C74", "C82", "C86", "C149").OrderBy(x => x, StringComparer.Ordinal)));
+            Assert.That(cfg.shop.uniqueControllerIds.Length, Is.EqualTo(29)); Assert.That(cfg.shop.uniqueControllerIds, Does.Not.Contain("C45")); Assert.That(cfg.shop.uniqueControllerIds, Does.Not.Contain("C93"));
             Assert.That(cfg.shop.uniqueControllerIds, Does.Not.Contain("C49"), "the half-score penalty does not make C49 a multiplier card");
         }
 
@@ -961,10 +964,10 @@ namespace DiceCraft.Tests
 
         [Test] public void V111_ANewRunIsTheCurrentSchemaAndOlderSavesAreRefused()
         {
-            // p1.1.5 RULES_DELTA 9: schema 11 (T-005).
-            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(11)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.5")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(11));
-            AssertRejected(s, x => x.saveSchemaVersion = 10, "the p1.1.4 structure"); AssertRejected(s, x => x.saveSchemaVersion = 12, "a newer structure");
-            AssertRejected(s, x => x.configVersion = "p1.1.4", "the p1.1.4 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 10; x.configVersion = "p1.1.4"; }, "a p1.1.4 save");
+            // p1.1.5 RULES_DELTA 9: schema 11 (T-005). p1.1.6 (RULES_DELTA v116 1, 12-d): schema 12; a p1.1.5 save is refused.
+            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(12)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.6")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(12));
+            AssertRejected(s, x => x.saveSchemaVersion = 11, "the p1.1.5 structure"); AssertRejected(s, x => x.saveSchemaVersion = 13, "a newer structure");
+            AssertRejected(s, x => x.configVersion = "p1.1.5", "the p1.1.5 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 11; x.configVersion = "p1.1.5"; }, "a p1.1.5 save");
             AssertRejected(s, x => x.difficultyId = "D9", "an unknown difficulty"); AssertRejected(s, x => x.difficultyId = null, "no difficulty");
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
         }

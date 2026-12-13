@@ -77,10 +77,13 @@ namespace DiceCraft.Tests
         {
             // The plan is replayed here on the stage stream: per cycle one ticket over the candidates (equal weights), then
             // the loot draw of the cycle (never the kind of the previous cycle), as V1.0 section 2 orders them.
-            int widenedCycles = 0; var seen = new HashSet<string>();
+            // p1.1.6 (RULES_DELTA v116 4-b, 4-c; TEST_CHANGES M1A): the loot draw leaves L7 out in cycles 1 and 2 and once two
+            // are planned; after the final cycle's modifier, a plan without L7 in cycles 4-7 draws one more ticket over the
+            // cycles of 4-7 whose previous cycle is not L7 (ascending) and that cycle becomes L7.
+            int widenedCycles = 0, guaranteed = 0; var seen = new HashSet<string>();
             for (uint seed = 1; seed <= 300; seed++)
             {
-                var plan = New(seed).State.cycles; var used = new List<string>(); string previousLoot = null;
+                var plan = New(seed).State.cycles; var used = new List<string>(); string previousLoot = null; var loot = new string[8]; int diamonds = 0;
                 var rng = new GameRng(new GameRng(seed ^ cfg.rng.stageSeedXor).State);
                 for (int cycle = 1; cycle <= 8; cycle++)
                 {
@@ -88,17 +91,27 @@ namespace DiceCraft.Tests
                     Assert.That(plan[cycle - 1].modifierId, Is.EqualTo(expected), "seed " + seed + " cycle " + cycle);
                     if (cycle < 8)
                     {
-                        var kinds = cfg.lootKinds.Where(k => k.id != previousLoot).OrderBy(k => k.id, StringComparer.Ordinal).ToArray();
+                        bool diamondAllowed = cycle >= 3 && diamonds < 2;
+                        var kinds = cfg.lootKinds.Where(k => k.id != previousLoot && (diamondAllowed || k.id != "L7")).OrderBy(k => k.id, StringComparer.Ordinal).ToArray();
                         int draw = rng.NextIndex(kinds.Sum(k => k.weight)); foreach (var kind in kinds) { draw -= kind.weight; if (draw < 0) { previousLoot = kind.id; break; } }
-                        Assert.That(plan[cycle - 1].lootKind, Is.EqualTo(previousLoot));
+                        loot[cycle - 1] = previousLoot; if (previousLoot == "L7") diamonds++;
                     }
+                    else loot[cycle - 1] = "";
                     if (widened > 0) widenedCycles++;
                     used.Add(expected); seen.Add(expected);
                 }
+                if (!Enumerable.Range(4, 4).Any(c => loot[c - 1] == "L7"))
+                {
+                    var open = Enumerable.Range(4, 4).Where(c => loot[c - 2] != "L7").ToArray();
+                    loot[open[rng.NextIndex(open.Length)] - 1] = "L7"; guaranteed++;
+                }
+                Assert.That(plan.Select(c => c.lootKind), Is.EqualTo(loot), "seed " + seed + " loot plan");
+                Assert.That(New(seed).State.stageRngState, Is.EqualTo(rng.State), "seed " + seed + ": the plan used exactly these stage tickets");
                 Assert.That(cfg.Modifier(plan[7].modifierId).IsFinal, Is.True); Assert.That(plan.Take(7).All(c => !cfg.Modifier(c.modifierId).IsFinal), Is.True);
             }
             Assert.That(seen.Count, Is.EqualTo(31), "300 runs meet every modifier");
             Assert.That(widenedCycles, Is.GreaterThan(0), "the late cycles sometimes need the widened window");
+            Assert.That(guaranteed, Is.InRange(1, 299), "some plans need the guarantee draw and some do not");
         }
 
         [Test] public void V112_TheBriberyRerollDrawsFromTheWindowOfTheNextBossWithoutAnyPlannedModifier()

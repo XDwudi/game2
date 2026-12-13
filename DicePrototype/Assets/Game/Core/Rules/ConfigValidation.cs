@@ -41,13 +41,15 @@ namespace DiceCraft.Core
         public static string PrepareJsonForUnity(string json)
         {
             ValidateJson(json);
+            json = ConfigJsonContract.WrapStartingSetDice(json); // v1.1.6 (RULES_DELTA 9)
             return Regex.Replace(json, "(\"requiredCounts\"\\s*:\\s*\\{)([^{}]*)(\\})", m => m.Groups[1].Value + Regex.Replace(m.Groups[2].Value, "\"([23])\"(?=\\s*:)", x => "\"pip" + x.Groups[1].Value + "\"") + m.Groups[3].Value);
         }
         // p1.1.1 name lists (docs/specs/v111/RULES_DELTA.md 4.5, 5, 6 and 9.3). Changing one of them is a rule change.
         // v1.1.3 (RULES_DELTA 6): C78 and C79 retired, C157 and C158 added; five cards join the unique list.
+        // v1.1.6 (RULES_DELTA 5-a): C74, C82, C86 and C149 join the unique list (29 cards, in the order the generator writes).
         private static readonly string[] RemovedIds = { "C04", "C16", "C23", "C90", "C128", "C145", "C78", "C79" };
         private static readonly string[] CultivationIds = { "C07", "C15", "C26", "C36", "C37", "C38", "C115", "C117", "C118", "C119", "C120", "C121", "C122", "C123", "C124", "C126", "C127" };
-        private static readonly string[] UniqueIds = { "C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158", "C159" };
+        private static readonly string[] UniqueIds = { "C02", "C09", "C31", "C33", "C41", "C42", "C47", "C53", "C54", "C58", "C71", "C87", "C89", "C100", "C101", "C103", "C125", "C130", "C138", "C142", "C151", "C155", "C157", "C158", "C159", "C74", "C82", "C86", "C149" };
         private static readonly string[] AdditiveGrowthIds = { "C51", "C56", "C57", "C60", "C61", "C129", "C132", "C134" };
         private static readonly string[] BaseGrowthIds = { "C55", "C59", "C62" };
         private static readonly string[] MultiplierGrowthIds = { "C54", "C58", "C100", "C125" };
@@ -60,7 +62,7 @@ namespace DiceCraft.Core
         private static readonly string[] ScoreMultiplierIds = { "C02", "C09", "C31", "C33", "C42", "C74", "C82", "C101", "C103", "C130", "C138", "C142", "C149", "C155", "C157" };
         public void Validate()
         {
-            Check(configVersion == "p1.1.5" && saveSchemaVersion == 11, "Unsupported config/save version.");
+            Check(configVersion == "p1.1.6" && saveSchemaVersion == 12, "Unsupported config/save version."); // v1.1.6 (RULES_DELTA 1)
             Check(unityMajorMinor == "6000.6" && blenderMajorMinor == "5.2", "Toolchain.");
             Check(initialDiceCount == 5 && initialGold == 0 && maxPermanentDice == 8 && maxTemporaryDice == 3 && maxActiveDice == 10, "Initial/dice limits.");
             Check(initialSubmitCapacity == 5 && maxSubmitCapacity == 8 && !purchasedDiceChangeCapacity, "Independent submit capacity.");
@@ -122,10 +124,10 @@ namespace DiceCraft.Core
                 ValidatePlayerText(u.id, u.shortText, u.details);
                 Check(u.buyPrice >= 1 && u.target == (u.id == "U05" ? "Die" : "Face") && u.maxSelectableFaces == (u.id == "U05" ? 0 : u.id == "U11" ? 1 : 2), "Die upgrade.");
             }
-            ValidateEnchantments(); ValidateParameters(); ValidateBosses();
+            ValidateEnchantments(); ValidateParameters(); ValidateDiamondParameters(); ValidateBosses();
             ValidateIds(stages, s => s.stageId, Enumerable.Range(1, 24).Select(i => "STAGE_" + i.ToString("D2")).ToArray());
             foreach (var s in stages) Check(s.indexInChapter >= 1 && s.indexInChapter <= 3 && s.stageKind == new[] { "normal", "pressure", "boss" }[s.indexInChapter - 1] && s.riskEnabled == (s.stageKind == "pressure") && s.normalReward > 0 && s.shopAfterClear == (s.stageId != "STAGE_24") && (s.riskEnabled ? s.riskReward > s.normalReward : s.riskReward == 0), "Stage.");
-            ValidateDifficulties();
+            ValidateDifficulties(); ValidateStartingSets(); ValidateEndless();
             Check(stageFlow != null && stageFlow.latchQualified && !stageFlow.autoEndOnReached && stageFlow.autoEndWhenNoSubmissions && stageFlow.manualEndRequiresQualified && stageFlow.manualEndDiscardsUnsubmittedHand && stageFlow.overScoreGold == 0 && stageFlow.clearRewardOnlyAtFinalization && stageFlow.submissionIncomeAppliedWithinSubmit, "Stage flow.");
             Check(controllerOrder != null && controllerOrder.stageBindingsFrozen && controllerOrder.dragChangesOnlyOrder && controllerOrder.maxMimicResolveDepth == 32 && controllerOrder.onTargetLost == "no_base_effect_until_next_stage", "Controller binding.");
             Check(shop.initialControllerOffers == 4 && shop.maxControllerOffers == 6 && shop.serviceOffers == 2 && shop.initialConsumableOffers == 2 && shop.maxConsumableOffers == 5 && shop.upgradeOffers == 2 && shop.paidRefreshEnabled && shop.firstRefreshPrice == 3 && shop.refreshPriceStep == 2 && shop.refreshTarget == "controllers_only" && shop.freeRefreshConsumesFirstIndex && shop.maxOfferExpansionPurchases == 3, "Shop contracts.");
@@ -203,7 +205,7 @@ namespace DiceCraft.Core
             Check(p("C154").freeUnlocksPerHand == 1 && Controller("C154").trigger == "UnlockDie" && p("C155").minFours == 4 && p("C155").minOnes == 2 && p("C155").enhancedScoreMultiplier100 > p("C155").scoreMultiplier100 && p("C156").targetDivisor == 2, "v1.1.1 new cards.");
             // v1.1.3 (RULES_DELTA 6): the new cards, the red-group gate of C69 and the full-bar condition of C65.
             Check(p("C157").scoreMultiplier100 == 200 && p("C157").perMissingDie100 > 0 && p("C157").maxScoreMultiplier100 >= p("C157").scoreMultiplier100 && Controller("C157").trigger == "ScoreMultiply", "C157.");
-            Check(p("C158").echoMultiplier100 > 100 && Controller("C158").trigger == "ScoreMultiply", "C158.");
+            Check(p("C158").echoMultiplier100 > 100 && p("C158").maxRepeatedScores >= 1 && Controller("C158").trigger == "ScoreMultiply", "C158."); // v1.1.6 (RULES_DELTA 6.1): the cap
             Check(p("C69").minRedGroup >= 0 && !p("C65").requireFullCapacity && Controller("C142").trigger == "ScoreMultiply", "v1.1.3 retrigger cards.");
             // v1.1.5 (RULES_DELTA 3-6)
             Check(p("C29").minimumStraightLength >= 1 && p("C29").minimumStraightLength < minStraightLength && p("C29").lengthReductionPerSource > 0 && !p("C29").idempotent, "C29 stacking.");
@@ -243,7 +245,7 @@ namespace DiceCraft.Core
             for (int cycle = 1; cycle < cycles; cycle++) Check(regular.Count(m => m.minCycle <= cycle && cycle <= m.maxCycle) >= 3, "Boss window pool for cycle " + cycle + ".");
             // Retired effect codes are gone from the whitelist; positional disabling is never configured again (BY-06).
             Check(!ModifierEffects.Contains("DisableLeftmost") && !ModifierEffects.Contains("DisableRarity"), "Positional disabling.");
-            ValidateIds(lootKinds, k => k.id, Enumerable.Range(1, 6).Select(i => "L" + i).ToArray());
+            ValidateIds(lootKinds, k => k.id, Enumerable.Range(1, 7).Select(i => "L" + i).ToArray()); // v1.1.6 (RULES_DELTA 4-a): L7
             foreach (var k in lootKinds)
             {
                 ValidatePlayerText(k.id, k.shortText, k.details);
@@ -251,6 +253,75 @@ namespace DiceCraft.Core
             }
             Check(lootGoldValue > 0 && lootHandLevels >= 1 && rng.stageSeedXor != rng.diceSeedXor && rng.stageSeedXor != rng.shopSeedXor && rng.stageSeedXor != rng.effectSeedXor && rng.stageSeedXor != 0, "Loot/stage stream.");
             Check(stages.Length % 3 == 0, "Stages must form complete cycles.");
+            // v1.1.6 (RULES_DELTA 4-b, 4-c, 12-a): the diamond upgrade and its main-line schedule. The first cycle, the cap and
+            // the guarantee window are numbers of the rules text; the draw needs another kind to exist beside it.
+            Check(diamondLoot != null && diamondLoot.kindId == DiamondLootKindId && lootKinds.Any(k => k.id == diamondLoot.kindId && k.picks == 1) && lootKinds.Length >= 3, "Diamond loot kind.");
+            Check(diamondLoot.firstCycle == 3 && diamondLoot.maxPerMainRun == 2 && diamondLoot.guaranteeFirstCycle == 4 && diamondLoot.guaranteeLastCycle == 7 && diamondLoot.guaranteeLastCycle < cycles, "Diamond loot schedule.");
+            Check(diamondRules != null && diamondRules.mergeCopies == 3 && diamondRules.priceMultiplier == 3, "Diamond rules.");
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 4): the loot kind "diamond upgrade".</summary>
+        public const string DiamondLootKindId = "L7";
+        /// <summary>v1.1.6 (RULES_DELTA 2.2, 7; DIAMOND_PARAMS.md): every card has diamond parameters; the merged diamond reading
+        /// obeys what the code relies on for the one-star reading, and each class of card differs from one star the way the
+        /// rules text says (A / B: four times; unique: a higher multiplier; growth cards: the reading factor).</summary>
+        private void ValidateDiamondParameters()
+        {
+            foreach (var c in controllers)
+            {
+                string[] keys = ConfigJsonContract.DiamondKeys(c.id); bool unique = UniqueIds.Contains(c.id);
+                Check(c.diamondParameters != null, "Missing diamondParameters: " + c.id);
+                var one = c.parameters; var two = c.ParametersFor(2);
+                // 2.3-b: a non-unique growth card reads four times its one-star reading; 2.3-d: a unique growth multiplier
+                // reads 1 + 1.5 x (one-star - 1). No other card carries either key.
+                bool growthFour = !unique && ControllerRules.HasGrowth(c.id);
+                Check(two.growthReadingMultiplier100 == (growthFour ? 400 : 0) && one.growthReadingMultiplier100 == 0, c.id + " diamond growth reading.");
+                Check(two.growthExcessMultiplier100 == (MultiplierGrowthIds.Contains(c.id) ? 150 : 0) && one.growthExcessMultiplier100 == 0, c.id + " diamond growth excess.");
+                Check(two.growthStart == one.growthStart && two.growthEvent == one.growthEvent && two.growthKind == one.growthKind && two.cardChangeEvent == one.cardChangeEvent, c.id + " growth state is the one-star one (2.3-a).");
+                if (ScoreMultiplierIds.Contains(c.id)) Check(two.scoreMultiplier100 > one.scoreMultiplier100, c.id + " diamond multiplier.");
+                if (AdditiveBonusIds.Contains(c.id)) Check(two.additiveBonus100 > one.additiveBonus100, c.id + " diamond additive bonus.");
+                if (one.retriggers > 0 && !unique) Check(two.retriggers == 4 * one.retriggers, c.id + " diamond retriggers.");
+                if (one.stepDenominator > 0) Check(two.stepDenominator > 0 && (long)two.stepNumerator * one.stepDenominator > (long)one.stepNumerator * two.stepDenominator, c.id + " diamond step.");
+                Check(keys.All(k => k != "maxRepeatedScores" && k != "noFiveMultiplier100" && k != "maxTriggersPerStage"), c.id + " diamond keeps the one-star limits.");
+            }
+            Func<string, ControllerParameters> d = id => Controller(id).ParametersFor(2);
+            Check(d("C53").factorUnits2 != null && d("C53").factorUnits2.Length == Controller("C53").parameters.factorUnits2.Length && d("C53").factorUnits2.All(u => u > 0), "C53 diamond table (2.5-e: the same positions).");
+            Check(d("C158").echoMultiplier100 > Controller("C158").parameters.echoMultiplier100 && d("C158").maxRepeatedScores == Controller("C158").parameters.maxRepeatedScores, "C158 diamond (6.1-b).");
+            Check(d("C151").additivePerEmptyOrdinarySlot100 > Controller("C151").parameters.additivePerEmptyOrdinarySlot100 && d("C151").multiplierPerEmptyOrdinarySlot100 > Controller("C151").parameters.multiplierPerEmptyOrdinarySlot100, "C151 diamond (6.2-b).");
+            Check(d("C47").additivePerController100 > Controller("C47").parameters.additivePerController100 && d("C47").multiplierPerController100 > Controller("C47").parameters.multiplierPerController100, "C47 diamond.");
+            Check(d("C36").delta > 0 && d("C37").delta < 0 && d("C36").delta == -d("C37").delta && d("C36").allSubmittedDice && d("C37").allSubmittedDice && d("C36").minDice == 2 && d("C37").minDice == 2, "C36 / C37 diamond.");
+            Check(d("C21").capacityDelta > 0 && d("C22").capacityDelta > 0 && d("C21").perDieAdd > 0 && d("C22").perDieAdd > 0 && d("C12").oddPerDieAdd > 0 && d("C124").weightToCap && d("C124").perDieAddAtCap > 0, "Diamond per-die adds (7-d).");
+            Check(d("C25").redGroupBonus == 1 && d("C146").redGroupBonus == 2 && d("C73").additivePerPoolRed100 > 0 && d("C94").oppositePipMultiplier == 4, "Diamond red group and opposite pip (7-d).");
+            Check(d("C29").lengthReductionPerSource > Controller("C29").parameters.lengthReductionPerSource && d("C29").additiveBonus100 > 0 && d("C26").maxRequiredDice > Controller("C26").parameters.requiredDice && d("C126").pipToMax && d("C126").baseAddPerPoolDie > 0, "C29, C26, C126 diamond.");
+            Check(d("C38").allSubmittedDice && d("C117").allSubmittedDice && d("C118").allFaces && d("C119").facesPerDie == 5 && d("C122").alsoOppositeFace && d("C123").alsoOppositeFace && d("C127").allOtherDice, "Diamond face rewrites.");
+            Check(d("C45").matchingDieContributionMultiplier > Controller("C45").parameters.matchingDieContributionMultiplier && d("C93").dieContributionMultiplier > Controller("C93").parameters.dieContributionMultiplier, "C45 / C93 diamond.");
+            Check(d("C154").freeUnlocksPerHand == 2 && d("C131").uses >= 1 && d("C136").temporaryDiceCap >= maxTemporaryDice && d("C140").goldPerSale > 0 && d("C112").cardsPerStage >= 1 && d("C115").passes >= 1 && d("C120").passes >= 1 && d("C121").passes >= 1, "Session-side diamond parameters.");
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 9, 12-b): six starting sets in the order of the rules text; the standard set equals
+        /// diceDefinition x initialDiceCount; every die has six legal faces; the options stay inside the limits of a run.
+        /// M1A only parses and validates them.</summary>
+        private void ValidateStartingSets()
+        {
+            string[] ids = { "std", "red", "blue", "ladder", "elite", "crowd" };
+            ValidateIds(startingSets, s => s.id, ids);
+            Check(startingSets.Select(s => s.id).SequenceEqual(ids), "Starting set order.");
+            foreach (var s in startingSets)
+            {
+                Check(!string.IsNullOrWhiteSpace(s.displayName) && !string.IsNullOrWhiteSpace(s.shortText) && TextLength(s.shortText) <= 28, "Starting set text: " + s.id);
+                Check(s.dice != null && s.dice.Length >= 1 && s.dice.Length <= maxPermanentDice && s.dice.All(d => d != null && d.faces != null && d.faces.Length == 6
+                    && d.faces.All(f => f != null && f.pipValue >= minPipValue && f.pipValue <= maxPipValue && (f.colorId == "red" || f.colorId == "blue"))), "Starting set dice: " + s.id);
+                Check(s.startControllerIds != null && s.startControllerIds.Distinct(StringComparer.Ordinal).Count() == s.startControllerIds.Length && s.startControllerIds.All(id => controllers.Any(c => c.id == id)), "Starting set cards: " + s.id);
+                Check(s.colorLevels != null && s.colorLevels.all_blue >= 0 && s.colorLevels.all_blue <= maxColorLevel && s.colorLevels.all_red >= 0 && s.colorLevels.all_red <= maxColorLevel, "Starting set colour levels: " + s.id);
+                Check(s.rollsPerHandDelta >= 0 && s.initialControllerSlots >= 1 && s.initialControllerSlots <= s.maxOrdinaryControllerSlots && s.maxOrdinaryControllerSlots <= maxOrdinaryControllerSlots && s.startControllerIds.Length <= s.initialControllerSlots, "Starting set limits: " + s.id);
+            }
+            var std = startingSets[0];
+            Check(std.dice.Length == initialDiceCount && std.dice.All(d => d.faces.Select(f => f.pipValue + ":" + f.colorId).SequenceEqual(diceDefinition.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.pipValue + ":" + f.colorId)))
+                && std.startControllerIds.Length == 0 && std.colorLevels.all_blue == 0 && std.colorLevels.all_red == 0 && std.rollsPerHandDelta == 0 && std.initialControllerSlots == initialControllerSlots && std.maxOrdinaryControllerSlots == maxOrdinaryControllerSlots, "The standard set must equal diceDefinition x initialDiceCount (RULES_DELTA 12-b).");
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 10, 12-a): the endless numbers. M1A only parses and validates them.</summary>
+        private void ValidateEndless()
+        {
+            Check(endless != null && endless.growth100 > 100 && endless.growthStep100 >= 100 && endless.normalRatio100 > 0 && endless.normalRatio100 < endless.pressureRatio100 && endless.pressureRatio100 < 100 && endless.diamondLootGuaranteeEvery >= 1, "Endless numbers.");
+            Check(endless.excludedModifierIds != null && endless.excludedModifierIds.Distinct(StringComparer.Ordinal).Count() == endless.excludedModifierIds.Length && endless.excludedModifierIds.All(id => bossModifiers.Any(m => m.id == id)) && bossModifiers.Length > endless.excludedModifierIds.Length, "Endless modifier pool.");
         }
         /// <summary>v1.1.5 (RULES_DELTA 8.2): D1-D5 in order; per tier 24 positive even targets, whole risk targets, each stage
         /// 1.10-2.80 times the one before; at every stage the target never falls as the tier rises.</summary>

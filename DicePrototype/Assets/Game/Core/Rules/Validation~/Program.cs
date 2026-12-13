@@ -18,7 +18,8 @@ internal static class Program
         {
             string json = File.ReadAllText(Path.Combine(data, "P0Config.json"));
             GameConfig.ValidateJson(json);
-            GameConfig config = JsonSerializer.Deserialize<GameConfig>(json, Options);
+            // v1.1.6: the starting-set dice are nested arrays in the file; PrepareJsonForUnity gives the shape the DTO reads.
+            GameConfig config = JsonSerializer.Deserialize<GameConfig>(GameConfig.PrepareJsonForUnity(json), Options);
             config.Validate(); Passed.Add("CONFIG-exact58-and12");
             using var extra = JsonDocument.Parse(File.ReadAllText("evidence/v05/rules/reference-extra.json"));
             var examples = JsonDocument.Parse(File.ReadAllText(Path.Combine(data, "GoldenScores.json"))).RootElement.EnumerateArray().Concat(extra.RootElement.GetProperty("scores").EnumerateArray());

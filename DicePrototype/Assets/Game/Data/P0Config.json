@@ -1,6 +1,6 @@
 {
-  "configVersion": "p1.1.5",
-  "saveSchemaVersion": 11,
+  "configVersion": "p1.1.6",
+  "saveSchemaVersion": 12,
   "unityMajorMinor": "6000.6",
   "blenderMajorMinor": "5.2",
   "removedControllerIds": [
@@ -501,7 +501,10 @@
       "shortText": "每次提交后获得1金币。",
       "details": "金币在计分后到账，本手得分照旧",
       "faceValue": "金币 +1",
-      "faceText": "每次提交后"
+      "faceText": "每次提交后",
+      "diamondParameters": {
+        "goldPerValidSubmission": 4
+      }
     },
     {
       "id": "C02",
@@ -521,7 +524,10 @@
       "shortText": "提交的骰子里没有红骰时，得分×3。",
       "details": "",
       "faceValue": "得分 ×3",
-      "faceText": "提交里没有红骰"
+      "faceText": "提交里没有红骰",
+      "diamondParameters": {
+        "scoreMultiplier100": 400
+      }
     },
     {
       "id": "C03",
@@ -542,7 +548,10 @@
       "shortText": "第一颗提交的骰子按红色计算，并再计1次。",
       "details": "只影响本次计分，骰面保留原色；用了蓝色浪潮，本手全算蓝",
       "faceValue": "再计 1 次",
-      "faceText": "第一颗按红色算并再计"
+      "faceText": "第一颗按红色算并再计",
+      "diamondParameters": {
+        "retriggers": 4
+      }
     },
     {
       "id": "C05",
@@ -566,7 +575,10 @@
       "shortText": "投掷次数用完时，若只剩1~2颗没锁定，投掷次数+3。",
       "details": "每手最多触发 1 次；每次掷完检查；全锁定时不触发；碎掉的玻璃骰不算；百变模仿复制时，两张卡各给 3 次",
       "faceValue": "投掷 +3",
-      "faceText": "掷完时只剩1~2颗没锁"
+      "faceText": "掷完时只剩1~2颗没锁",
+      "diamondParameters": {
+        "rollGrant": 12
+      }
     },
     {
       "id": "C06",
@@ -586,7 +598,10 @@
       "shortText": "提交的骰子每有一种不同点数，基础分+12。",
       "details": "5 种点数时基础分 +60",
       "faceValue": "基础分 +12",
-      "faceText": "每种不同点数"
+      "faceText": "每种不同点数",
+      "diamondParameters": {
+        "baseAddPerDistinctPip": 48
+      }
     },
     {
       "id": "C07",
@@ -609,7 +624,8 @@
       "shortText": "本关首次提交2颗不同点数时，第2颗变成第1颗的复制品。",
       "details": "只看本关第 1 次提交，须正好 2 颗、点数不同；六面的点数、颜色、纹理、黄金和权重全部照抄；玻璃也照抄，改造永久保留；第 2 颗原是临时骰，复制后仍是临时骰",
       "faceValue": "改骰",
-      "faceText": "首次只交2颗：第2颗变第1颗"
+      "faceText": "首次只交2颗：第2颗变第1颗",
+      "diamondParameters": {}
     },
     {
       "id": "C08",
@@ -630,7 +646,10 @@
       "shortText": "没放满提交栏时，加成+2，每次满足后再+0.3。",
       "details": "本次按成长前的数值计分",
       "faceValue": "加成 +2 ▲",
-      "faceText": "没放满；每次 +0.3"
+      "faceText": "没放满；每次 +0.3",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C09",
@@ -651,7 +670,10 @@
       "shortText": "提交栏−1格；得分×2.5。",
       "details": "提交栏至少保留 1 格",
       "faceValue": "得分 ×2.5",
-      "faceText": "提交栏 −1 格"
+      "faceText": "提交栏 −1 格",
+      "diamondParameters": {
+        "scoreMultiplier100": 325
+      }
     },
     {
       "id": "C10",
@@ -672,7 +694,10 @@
       "shortText": "提交的1点骰子，每颗计分+15。",
       "details": "只加计分，骰子点数和牌型照旧",
       "faceValue": "每颗 +15",
-      "faceText": "提交的1点骰"
+      "faceText": "提交的1点骰",
+      "diamondParameters": {
+        "perDieAdd": 60
+      }
     },
     {
       "id": "C11",
@@ -694,7 +719,10 @@
       "shortText": "有两种点数各2颗以上时，牌型倍率+4，每次满足后再+1。",
       "details": "两对、葫芦、三对都算；本次按成长前的数值计分",
       "faceValue": "牌型倍率 +4 ▲",
-      "faceText": "两种点数各成对；每次 +1"
+      "faceText": "两种点数各成对；每次 +1",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C12",
@@ -715,7 +743,10 @@
       "shortText": "提交的奇数点骰子按+1计算（1→2、3→4、5→6）。",
       "details": "牌型与卡牌条件都看改后的点数；只影响本次提交，骰面和留池骰照旧；百变模仿复制后仍只加 1 点",
       "faceValue": "规则",
-      "faceText": "奇数点按 +1 算"
+      "faceText": "奇数点按 +1 算",
+      "diamondParameters": {
+        "oddPerDieAdd": 20
+      }
     },
     {
       "id": "C13",
@@ -735,7 +766,10 @@
       "shortText": "提交的奇数点骰子，每颗计分+8。",
       "details": "只加计分，骰子点数和牌型照旧",
       "faceValue": "每颗 +8",
-      "faceText": "提交的奇数点骰"
+      "faceText": "提交的奇数点骰",
+      "diamondParameters": {
+        "oddPerDieAdd": 32
+      }
     },
     {
       "id": "C14",
@@ -756,7 +790,10 @@
       "shortText": "提交的点数全是奇数时，加成+4，每次满足后再+0.2。",
       "details": "本次按成长前的数值计分",
       "faceValue": "加成 +4 ▲",
-      "faceText": "点数全是奇数；每次 +0.2"
+      "faceText": "点数全是奇数；每次 +0.2",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C15",
@@ -782,7 +819,8 @@
       "shortText": "左右两边都是红骰的蓝骰，提交后朝上的面永久染红。",
       "details": "按提交顺序看左右两颗，首尾不染；所有夹中的蓝骰一起染红；红蓝红蓝红会染红第 2、4 颗",
       "faceValue": "改骰",
-      "faceText": "两红夹一蓝：蓝面染红"
+      "faceText": "两红夹一蓝：蓝面染红",
+      "diamondParameters": {}
     },
     {
       "id": "C17",
@@ -807,7 +845,10 @@
       "shortText": "提交的1~3点骰子，每颗计分+9。",
       "details": "",
       "faceValue": "每颗 +9",
-      "faceText": "提交的1~3点骰"
+      "faceText": "提交的1~3点骰",
+      "diamondParameters": {
+        "perDieAdd": 36
+      }
     },
     {
       "id": "C18",
@@ -828,7 +869,10 @@
       "shortText": "红蓝骰一样多时，加成+5并算全红和全蓝，每次再+0.5。",
       "details": "全红、全蓝两项牌型倍率都加上；本次按成长前的数值计分",
       "faceValue": "加成 +5 ▲",
-      "faceText": "红蓝一样多；每次 +0.5"
+      "faceText": "红蓝一样多；每次 +0.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C19",
@@ -849,7 +893,11 @@
       "shortText": "提交里最小的点数是1：加成+2.5；是2：+1.5。",
       "details": "只看提交骰中的最小点数；两档只取一档",
       "faceValue": "加成 +2.5",
-      "faceText": "最小点是1（是2则 +1.5）"
+      "faceText": "最小点是1（是2则 +1.5）",
+      "diamondParameters": {
+        "minOneAdd100": 1000,
+        "minTwoAdd100": 600
+      }
     },
     {
       "id": "C20",
@@ -872,7 +920,11 @@
       "shortText": "最后一颗提交骰是6点时，这颗计分+30并再计1次。",
       "details": "不用放满提交栏；这颗骰子的计分倍率也会放大这 30 分",
       "faceValue": "末颗 +30",
-      "faceText": "最后一颗是6；再计1次"
+      "faceText": "最后一颗是6；再计1次",
+      "diamondParameters": {
+        "perDieAdd": 120,
+        "retriggers": 4
+      }
     },
     {
       "id": "C21",
@@ -892,7 +944,11 @@
       "shortText": "提交栏+1格。",
       "details": "提交栏最多 8 格；骰子颗数、提交次数照旧",
       "faceValue": "提交栏 +1",
-      "faceText": "一直生效"
+      "faceText": "一直生效",
+      "diamondParameters": {
+        "capacityDelta": 4,
+        "perDieAdd": 5
+      }
     },
     {
       "id": "C22",
@@ -912,7 +968,11 @@
       "shortText": "提交栏+2格。",
       "details": "提交栏最多 8 格，骰子颗数照旧；可与增加提交叠加",
       "faceValue": "提交栏 +2",
-      "faceText": "一直生效"
+      "faceText": "一直生效",
+      "diamondParameters": {
+        "capacityDelta": 8,
+        "perDieAdd": 10
+      }
     },
     {
       "id": "C24",
@@ -935,7 +995,10 @@
       "shortText": "算红组时红色1点当红色4点，红色1点每颗计分+10。",
       "details": "分红组时红 1 当红 4，牌型仍用原点数；被不要奇数改成 2 点的骰子不算红 1",
       "faceValue": "每颗 +10",
-      "faceText": "红1当红4；红1每颗+10"
+      "faceText": "红1当红4；红1每颗+10",
+      "diamondParameters": {
+        "perDieAdd": 40
+      }
     },
     {
       "id": "C25",
@@ -956,7 +1019,10 @@
       "shortText": "算红组时，所有红骰不论点数合成一组。",
       "details": "只把红骰并成一组；蓝骰颜色和牌型照旧",
       "faceValue": "规则",
-      "faceText": "所有红骰合成一个红组"
+      "faceText": "所有红骰合成一个红组",
+      "diamondParameters": {
+        "redGroupBonus": 1
+      }
     },
     {
       "id": "C26",
@@ -977,7 +1043,10 @@
       "shortText": "只提交1颗时，提交后它的六个面永久染红。",
       "details": "",
       "faceValue": "改骰",
-      "faceText": "只交1颗：六面全染红"
+      "faceText": "只交1颗：六面全染红",
+      "diamondParameters": {
+        "maxRequiredDice": 2
+      }
     },
     {
       "id": "C27",
@@ -998,7 +1067,10 @@
       "shortText": "每有一种点数出现2颗以上，基础分+20。",
       "details": "四条算 1 种，三条带一对、双三条各算 2 种；三对子算 3 种",
       "faceValue": "基础分 +20",
-      "faceText": "每种成对的点数"
+      "faceText": "每种成对的点数",
+      "diamondParameters": {
+        "baseAddPerDistinctPairedPip": 80
+      }
     },
     {
       "id": "C28",
@@ -1020,7 +1092,10 @@
       "shortText": "有两种点数各2颗以上时，加成+4，每次满足后再+0.3。",
       "details": "4 颗同点只算 1 种；本次按成长前的数值计分",
       "faceValue": "加成 +4 ▲",
-      "faceText": "两种点数各成对；每次 +0.3"
+      "faceText": "两种点数各成对；每次 +0.3",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C29",
@@ -1042,7 +1117,11 @@
       "shortText": "顺子只需4个连续点数（原来要5个）。",
       "details": "顺子的等级和牌型倍率照旧；每多一张再少 1 个，最少 2 个",
       "faceValue": "规则",
-      "faceText": "顺子只要4连"
+      "faceText": "顺子只要4连",
+      "diamondParameters": {
+        "lengthReductionPerSource": 3,
+        "additiveBonus100": 300
+      }
     },
     {
       "id": "C30",
@@ -1063,7 +1142,10 @@
       "shortText": "有一种点数至少3颗时，加成+2.5。",
       "details": "",
       "faceValue": "加成 +2.5",
-      "faceText": "有3颗同点"
+      "faceText": "有3颗同点",
+      "diamondParameters": {
+        "additiveBonus100": 1000
+      }
     },
     {
       "id": "C31",
@@ -1084,7 +1166,10 @@
       "shortText": "有一种点数至少4颗时，得分×3。",
       "details": "",
       "faceValue": "得分 ×3",
-      "faceText": "有4颗同点"
+      "faceText": "有4颗同点",
+      "diamondParameters": {
+        "scoreMultiplier100": 400
+      }
     },
     {
       "id": "C32",
@@ -1105,7 +1190,10 @@
       "shortText": "提交的点数全部相同时，加成+3。",
       "details": "只交 1 颗也算",
       "faceValue": "加成 +3",
-      "faceText": "点数全部相同"
+      "faceText": "点数全部相同",
+      "diamondParameters": {
+        "additiveBonus100": 1200
+      }
     },
     {
       "id": "C33",
@@ -1127,7 +1215,10 @@
       "shortText": "第一颗比第二颗至少大3点时，得分×3。",
       "details": "至少交 2 颗，按提交顺序比较",
       "faceValue": "得分 ×3",
-      "faceText": "第1颗比第2颗大3点以上"
+      "faceText": "第1颗比第2颗大3点以上",
+      "diamondParameters": {
+        "scoreMultiplier100": 400
+      }
     },
     {
       "id": "C34",
@@ -1153,7 +1244,11 @@
       "shortText": "掷出4~6点的总概率+25%，交出的4~6点每颗+5分。",
       "details": "按骰面上印的点数算概率；从 1～3 点各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与小数出奇按张数抵消",
       "faceValue": "概率 +25%",
-      "faceText": "更容易掷出4~6点"
+      "faceText": "更容易掷出4~6点",
+      "diamondParameters": {
+        "probabilityPointsPerSource": 100,
+        "perDieAdd": 20
+      }
     },
     {
       "id": "C35",
@@ -1179,7 +1274,11 @@
       "shortText": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。",
       "details": "按骰面上印的点数算概率；从 4～6 点各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与大数致胜按张数抵消",
       "faceValue": "概率 +25%",
-      "faceText": "更容易掷出1~3点"
+      "faceText": "更容易掷出1~3点",
+      "diamondParameters": {
+        "probabilityPointsPerSource": 100,
+        "perDieAdd": 20
+      }
     },
     {
       "id": "C36",
@@ -1206,7 +1305,11 @@
       "shortText": "提交至少2颗时，前三颗朝上的面永久+1点。",
       "details": "最高升到 6 点",
       "faceValue": "改骰",
-      "faceText": "交2颗以上：前三面 +1"
+      "faceText": "交2颗以上：前三面 +1",
+      "diamondParameters": {
+        "delta": 3,
+        "allSubmittedDice": true
+      }
     },
     {
       "id": "C37",
@@ -1233,7 +1336,11 @@
       "shortText": "提交至少2颗时，前三颗朝上的面永久−1点。",
       "details": "最低降到 1 点",
       "faceValue": "改骰",
-      "faceText": "交2颗以上：前三面 −1"
+      "faceText": "交2颗以上：前三面 −1",
+      "diamondParameters": {
+        "delta": -3,
+        "allSubmittedDice": true
+      }
     },
     {
       "id": "C38",
@@ -1254,7 +1361,10 @@
       "shortText": "每次提交后，第一颗和最后一颗朝上的面永久染蓝。",
       "details": "只交 1 颗就只染这颗；其余五面保留原色",
       "faceValue": "改骰",
-      "faceText": "首尾两颗朝上面染蓝"
+      "faceText": "首尾两颗朝上面染蓝",
+      "diamondParameters": {
+        "allSubmittedDice": true
+      }
     },
     {
       "id": "C39",
@@ -1275,7 +1385,10 @@
       "shortText": "提交的蓝骰，每颗计分+9。",
       "details": "",
       "faceValue": "每颗 +9",
-      "faceText": "提交的蓝骰"
+      "faceText": "提交的蓝骰",
+      "diamondParameters": {
+        "perDieAdd": 36
+      }
     },
     {
       "id": "C40",
@@ -1302,7 +1415,10 @@
       "shortText": "前三颗等差递增时，加成+4.5，每次满足后再+0.3。",
       "details": "至少交 3 颗，只看前三颗；2-4-6、1-3-5 都算；1-1-1、3-2-1 都不算；本次按成长前的数值计分",
       "faceValue": "加成 +4.5 ▲",
-      "faceText": "前三颗等差递增；每次 +0.3"
+      "faceText": "前三颗等差递增；每次 +0.3",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C41",
@@ -1327,7 +1443,8 @@
       "shortText": "复制右边相邻那张卡牌的技能。",
       "details": "每关开始认定右边那张，本关不换；放最右边没有效果；两张卡共用成长值等当前数值；卖价、附魔各算各的；这张卡仍算百变模仿",
       "faceValue": "规则",
-      "faceText": "复制右边那张卡"
+      "faceText": "复制右边那张卡",
+      "diamondParameters": {}
     },
     {
       "id": "C42",
@@ -1349,7 +1466,10 @@
       "shortText": "得分×4；每次提交后有15%概率碎掉消失。",
       "details": "本次计分和提交后的效果结束才可能碎；百变模仿复制时，模仿卡也有 15% 概率碎掉",
       "faceValue": "得分 ×4",
-      "faceText": "每次提交后15%碎掉"
+      "faceText": "每次提交后15%碎掉",
+      "diamondParameters": {
+        "scoreMultiplier100": 550
+      }
     },
     {
       "id": "C43",
@@ -1372,7 +1492,10 @@
       "shortText": "主牌型与上一次提交相同时，提交后该牌型升1级。",
       "details": "散点也算，最高 12 级；本次按升级前计分；可跨关连续，买卡前的上次提交也算；百变模仿复制时各升 1 级",
       "faceValue": "升级",
-      "faceText": "连打同牌型：该牌型 +1 级"
+      "faceText": "连打同牌型：该牌型 +1 级",
+      "diamondParameters": {
+        "levelAddPerSource": 4
+      }
     },
     {
       "id": "C44",
@@ -1392,7 +1515,10 @@
       "shortText": "你每有1金币，基础分+2。",
       "details": "只看提交时持有的金币；本次提交的收支从下次起才算",
       "faceValue": "基础分 +2",
-      "faceText": "每有1金币"
+      "faceText": "每有1金币",
+      "diamondParameters": {
+        "baseAddPerFrozenGold": 8
+      }
     },
     {
       "id": "C45",
@@ -1419,7 +1545,10 @@
       "shortText": "当前颜色（红或蓝）的提交骰子，每颗计分×3。",
       "details": "拿到时随机红或蓝；每次提交后重抽，红蓝各半，也可能不变；百变模仿共用颜色，两张一起是每颗计分 ×9",
       "faceValue": "每颗 ×3",
-      "faceText": "当前颜色的骰，每次提交重抽"
+      "faceText": "当前颜色的骰，每次提交重抽",
+      "diamondParameters": {
+        "matchingDieContributionMultiplier": 9
+      }
     },
     {
       "id": "C46",
@@ -1439,7 +1568,10 @@
       "shortText": "每次提交加成+2。",
       "details": "",
       "faceValue": "加成 +2",
-      "faceText": "每次提交"
+      "faceText": "每次提交",
+      "diamondParameters": {
+        "additiveBonus100": 800
+      }
     },
     {
       "id": "C47",
@@ -1460,7 +1592,11 @@
       "shortText": "每持有1件卡牌：加成+0.6，得分×1.05。",
       "details": "自己、不占栏位的卡、本手失效的卡都算；7 张约 ×1.41，10 张约 ×1.63；百变模仿只算 1 张",
       "faceValue": "加成 +0.6 得分 ×1.05",
-      "faceText": "每持有1张卡牌"
+      "faceText": "每持有1张卡牌",
+      "diamondParameters": {
+        "additivePerController100": 90,
+        "multiplierPerController100": 107
+      }
     },
     {
       "id": "C48",
@@ -1480,7 +1616,10 @@
       "shortText": "提交栏每空1格，基础分+15。",
       "details": "空格数＝提交栏总格数减去本次提交颗数",
       "faceValue": "基础分 +15",
-      "faceText": "提交栏每空1格"
+      "faceText": "提交栏每空1格",
+      "diamondParameters": {
+        "baseAddPerEmptySubmitSlot": 60
+      }
     },
     {
       "id": "C49",
@@ -1501,7 +1640,10 @@
       "shortText": "每颗5点提交骰加成+1.5；没有5点时得分×0.5。",
       "details": "有 5 点时只拿加成，得分不减半",
       "faceValue": "加成 +1.5",
-      "faceText": "每颗5点；没有5点得分 ×0.5"
+      "faceText": "每颗5点；没有5点得分 ×0.5",
+      "diamondParameters": {
+        "additivePerFive100": 600
+      }
     },
     {
       "id": "C50",
@@ -1521,7 +1663,10 @@
       "shortText": "每次提交基础分+30。",
       "details": "",
       "faceValue": "基础分 +30",
-      "faceText": "每次提交"
+      "faceText": "每次提交",
+      "diamondParameters": {
+        "baseAdd": 120
+      }
     },
     {
       "id": "C51",
@@ -1546,7 +1691,10 @@
       "shortText": "加成从+1起，每家店首次卖出卡牌后+0.8。",
       "details": "每家店只算第 1 次卖卡；卡牌自毁不算卖出；百变模仿与这张卡共用加成",
       "faceValue": "加成 +1 ▲",
-      "faceText": "每家店首次卖卡 +0.8"
+      "faceText": "每家店首次卖卡 +0.8",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C52",
@@ -1568,7 +1716,10 @@
       "shortText": "每通过一关，这张卡的卖价+3。",
       "details": "初始卖价是买价的一半；每过一关只涨 1 次",
       "faceValue": "卖价 +3",
-      "faceText": "每过一关"
+      "faceText": "每过一关",
+      "diamondParameters": {
+        "sellPriceAddPerSuccessfulStageFinalize": 12
+      }
     },
     {
       "id": "C53",
@@ -1601,7 +1752,20 @@
       "shortText": "每次提交得分随机×0.5~×4。",
       "details": "九个等可能的结果；×0.5、×1.5、×4 各 1 份；×1、×2、×3 各 2 份；百变模仿与这张卡共用同一结果",
       "faceValue": "得分 ×0.5~4",
-      "faceText": "每次提交随机"
+      "faceText": "每次提交随机",
+      "diamondParameters": {
+        "factorUnits2": [
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          6,
+          6,
+          8
+        ]
+      }
     },
     {
       "id": "C54",
@@ -1623,7 +1787,10 @@
       "shortText": "主牌型相同，得分倍率+0.1；换牌型，长出的部分减半。",
       "details": "得分倍率从 ×1.25 起；散点也算，可跨关连续；本次按提交前的得分倍率计分",
       "faceValue": "得分 ×1.25 ▲",
-      "faceText": "连打同牌型 +0.1，换了减半"
+      "faceText": "连打同牌型 +0.1，换了减半",
+      "diamondParameters": {
+        "growthExcessMultiplier100": 150
+      }
     },
     {
       "id": "C55",
@@ -1645,7 +1812,10 @@
       "shortText": "基础分+12，每次提交后再+3。",
       "details": "",
       "faceValue": "基础分 +12 ▲",
-      "faceText": "每次提交 +3"
+      "faceText": "每次提交 +3",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C56",
@@ -1667,7 +1837,10 @@
       "shortText": "加成从+1起，每次提交里没有红骰就+0.4。",
       "details": "",
       "faceValue": "加成 +1 ▲",
-      "faceText": "提交里没有红骰 +0.4"
+      "faceText": "提交里没有红骰 +0.4",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C57",
@@ -1690,7 +1863,10 @@
       "shortText": "加成从+1起，每次提交红组达3颗以上就+0.8。",
       "details": "红组颗数包括场外红人、锦上添红增加的颗数",
       "faceValue": "加成 +1 ▲",
-      "faceText": "红组3颗以上 +0.8"
+      "faceText": "红组3颗以上 +0.8",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C58",
@@ -1712,7 +1888,10 @@
       "shortText": "得分倍率从×1.25起，每通过一关+0.15。",
       "details": "",
       "faceValue": "得分 ×1.25 ▲",
-      "faceText": "每过一关 +0.15"
+      "faceText": "每过一关 +0.15",
+      "diamondParameters": {
+        "growthExcessMultiplier100": 150
+      }
     },
     {
       "id": "C59",
@@ -1734,7 +1913,10 @@
       "shortText": "基础分+12；每关结算时每剩1次提交再+3。",
       "details": "",
       "faceValue": "基础分 +12 ▲",
-      "faceText": "结算时每剩1次提交 +3"
+      "faceText": "结算时每剩1次提交 +3",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C60",
@@ -1757,7 +1939,10 @@
       "shortText": "加成从+1起，每做1次骰面改造+0.5。",
       "details": "货架、自选、战利品与赠礼改造都算；卡牌改了永久骰的骰面时再 +0.3；一次改两面只算 1 次；卡牌改骰面每次提交或结算最多算 1 次；整颗变玻璃也算",
       "faceValue": "加成 +1 ▲",
-      "faceText": "每做1次骰面改造 +0.5"
+      "faceText": "每做1次骰面改造 +0.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C61",
@@ -1779,7 +1964,10 @@
       "shortText": "加成从+1起，牌型或颜色每升1级+0.5。",
       "details": "商店购买、指定升级、战利品升级都算；满级后没升就不算；牌型提升带来的升级也算",
       "faceValue": "加成 +1 ▲",
-      "faceText": "牌型或颜色每升1级 +0.5"
+      "faceText": "牌型或颜色每升1级 +0.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C62",
@@ -1801,7 +1989,10 @@
       "shortText": "基础分+12，每掷1次再+1。",
       "details": "遥控骰子掷的那一次也算",
       "faceValue": "基础分 +12 ▲",
-      "faceText": "每掷1次 +1"
+      "faceText": "每掷1次 +1",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C63",
@@ -1821,7 +2012,10 @@
       "shortText": "每有1颗永久骰，加成+0.5。",
       "details": "5 颗加成 +2.5，8 颗 +4；只数永久骰",
       "faceValue": "加成 +0.5",
-      "faceText": "每颗永久骰"
+      "faceText": "每颗永久骰",
+      "diamondParameters": {
+        "additivePerPermanentDie100": 200
+      }
     },
     {
       "id": "C64",
@@ -1842,7 +2036,10 @@
       "shortText": "第一颗提交的骰子再计2次。",
       "details": "",
       "faceValue": "再计 2 次",
-      "faceText": "第一颗"
+      "faceText": "第一颗",
+      "diamondParameters": {
+        "retriggers": 8
+      }
     },
     {
       "id": "C65",
@@ -1863,7 +2060,10 @@
       "shortText": "最后一颗提交的骰子再计3次。",
       "details": "",
       "faceValue": "再计 3 次",
-      "faceText": "最后一颗"
+      "faceText": "最后一颗",
+      "diamondParameters": {
+        "retriggers": 12
+      }
     },
     {
       "id": "C66",
@@ -1888,7 +2088,10 @@
       "shortText": "提交的1、2、3点骰子，每颗再计1次。",
       "details": "",
       "faceValue": "再计 1 次",
-      "faceText": "每颗1、2、3点"
+      "faceText": "每颗1、2、3点",
+      "diamondParameters": {
+        "retriggers": 4
+      }
     },
     {
       "id": "C67",
@@ -1913,7 +2116,10 @@
       "shortText": "提交的2、4、6点骰子，每颗再计1次。",
       "details": "",
       "faceValue": "再计 1 次",
-      "faceText": "每颗2、4、6点"
+      "faceText": "每颗2、4、6点",
+      "diamondParameters": {
+        "retriggers": 4
+      }
     },
     {
       "id": "C68",
@@ -1934,7 +2140,10 @@
       "shortText": "本关第一次和最后一次提交时，所有提交的骰子再计1次。",
       "details": "只剩 1 次提交机会时算最后一次；既是第一次又是最后一次时只算 1 次",
       "faceValue": "再计 1 次",
-      "faceText": "本关首次和末次提交：全部骰子"
+      "faceText": "本关首次和末次提交：全部骰子",
+      "diamondParameters": {
+        "retriggers": 4
+      }
     },
     {
       "id": "C69",
@@ -1955,7 +2164,10 @@
       "shortText": "红组3颗及以上时，最大红组的骰子各再计2次。",
       "details": "红组颗数包括场外红人、锦上添红增加的颗数",
       "faceValue": "再计 2 次",
-      "faceText": "红组3颗以上：最大红组"
+      "faceText": "红组3颗以上：最大红组",
+      "diamondParameters": {
+        "retriggers": 8
+      }
     },
     {
       "id": "C70",
@@ -1975,7 +2187,10 @@
       "shortText": "每颗留池骰，基础分+9。",
       "details": "留池骰是这手没交、还在骰池里的骰子",
       "faceValue": "基础分 +9",
-      "faceText": "每颗留池骰"
+      "faceText": "每颗留池骰",
+      "diamondParameters": {
+        "baseAddPerPoolDie": 36
+      }
     },
     {
       "id": "C71",
@@ -1997,7 +2212,11 @@
       "shortText": "每颗6点的留池骰，得分×1.5。",
       "details": "逐颗相乘，2 颗 6 点留池骰就是 ×2.25",
       "faceValue": "得分 ×1.5",
-      "faceText": "每颗6点的留池骰"
+      "faceText": "每颗6点的留池骰",
+      "diamondParameters": {
+        "stepNumerator": 33,
+        "stepDenominator": 20
+      }
     },
     {
       "id": "C72",
@@ -2017,7 +2236,10 @@
       "shortText": "留池骰点数之和×3，加到基础分。",
       "details": "",
       "faceValue": "基础分 +点数×3",
-      "faceText": "留池骰的点数之和"
+      "faceText": "留池骰的点数之和",
+      "diamondParameters": {
+        "poolPipSumMultiplier": 12
+      }
     },
     {
       "id": "C73",
@@ -2037,7 +2259,10 @@
       "shortText": "提交里有红骰时，留池的红骰也算进最大红组。",
       "details": "多张这类卡也只算一遍；红组倍率最多按 8 颗算",
       "faceValue": "规则",
-      "faceText": "留池红骰也算进红组"
+      "faceText": "留池红骰也算进红组",
+      "diamondParameters": {
+        "additivePerPoolRed100": 100
+      }
     },
     {
       "id": "C74",
@@ -2058,7 +2283,11 @@
       "shortText": "留池骰不少于提交的骰子时，加成+4，得分×1.5。",
       "details": "",
       "faceValue": "加成 +4 ×1.5",
-      "faceText": "留池骰不少于提交骰"
+      "faceText": "留池骰不少于提交骰",
+      "diamondParameters": {
+        "scoreMultiplier100": 175,
+        "additiveBonus100": 600
+      }
     },
     {
       "id": "C75",
@@ -2080,7 +2309,10 @@
       "shortText": "本手只掷1次就提交时，加成+7，每次满足后再+0.3。",
       "details": "本次按成长前的数值计分",
       "faceValue": "加成 +7 ▲",
-      "faceText": "只掷1次就提交；每次 +0.3"
+      "faceText": "只掷1次就提交；每次 +0.3",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C76",
@@ -2100,7 +2332,10 @@
       "shortText": "本手从第2次掷骰起，每掷1次基础分+15。",
       "details": "掷 2 次基础分 +15，掷 3 次 +30；额外掷的次数也算；再来三次、遥控骰子增加的次数也算",
       "faceValue": "基础分 +15",
-      "faceText": "第2次起每掷1次"
+      "faceText": "第2次起每掷1次",
+      "diamondParameters": {
+        "baseAddPerExtraRoll": 60
+      }
     },
     {
       "id": "C77",
@@ -2121,7 +2356,10 @@
       "shortText": "投掷次数用完后提交时，加成+4，每次满足后再+0.2。",
       "details": "本次按成长前的数值计分",
       "faceValue": "加成 +4 ▲",
-      "faceText": "投掷用完后提交；每次 +0.2"
+      "faceText": "投掷用完后提交；每次 +0.2",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C80",
@@ -2143,7 +2381,11 @@
       "shortText": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。",
       "details": "1 配 6、2 配 5、3 配 4；每颗只能配一对",
       "faceValue": "基础分 +30",
-      "faceText": "每对相加为7的骰；再计"
+      "faceText": "每对相加为7的骰；再计",
+      "diamondParameters": {
+        "baseAddPerPair": 120,
+        "retriggers": 4
+      }
     },
     {
       "id": "C81",
@@ -2164,7 +2406,10 @@
       "shortText": "提交的点数各不相同时，牌型倍率+5，每次满足后再+1。",
       "details": "只交 1 颗、不带对子的顺子也算；本次按成长前的数值计分",
       "faceValue": "牌型倍率 +5 ▲",
-      "faceText": "点数各不相同；每次 +1"
+      "faceText": "点数各不相同；每次 +1",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C82",
@@ -2187,7 +2432,10 @@
       "shortText": "提交含三条带一对时，得分×4。",
       "details": "一种点数3颗以上、另一种2颗以上",
       "faceValue": "得分 ×4",
-      "faceText": "三条带一对"
+      "faceText": "三条带一对",
+      "diamondParameters": {
+        "scoreMultiplier100": 550
+      }
     },
     {
       "id": "C83",
@@ -2208,7 +2456,10 @@
       "shortText": "有顺子时，牌型倍率+20，每次满足后再+1.5。",
       "details": "有简单顺子时，较短的顺子也算；本次按成长前的数值计分",
       "faceValue": "牌型倍率 +20 ▲",
-      "faceText": "有顺子；每次 +1.5"
+      "faceText": "有顺子；每次 +1.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C84",
@@ -2230,7 +2481,10 @@
       "shortText": "有点数恰好2颗时，牌型倍率+3，每次满足后再+0.5。",
       "details": "两对、葫芦也算；三条、四条不算；本次按成长前的数值计分",
       "faceValue": "牌型倍率 +3 ▲",
-      "faceText": "恰好2颗同点；每次 +0.5"
+      "faceText": "恰好2颗同点；每次 +0.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C85",
@@ -2252,7 +2506,10 @@
       "shortText": "有点数恰好3颗时，牌型倍率+4，每次满足后再+0.5。",
       "details": "葫芦、双三条也算；四条不算；本次按成长前的数值计分",
       "faceValue": "牌型倍率 +4 ▲",
-      "faceText": "恰好3颗同点；每次 +0.5"
+      "faceText": "恰好3颗同点；每次 +0.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C86",
@@ -2274,7 +2531,11 @@
       "shortText": "有两种点数各成对时得分×2，三种×4，四种×8。",
       "details": "每种点数要 2 颗以上；四条只算一种",
       "faceValue": "得分 ×2 起",
-      "faceText": "每多一种成对点数 ×2"
+      "faceText": "每多一种成对点数 ×2",
+      "diamondParameters": {
+        "stepNumerator": 23,
+        "stepDenominator": 10
+      }
     },
     {
       "id": "C87",
@@ -2296,7 +2557,11 @@
       "shortText": "同一点数超过3颗后，每多1颗得分×1.5。",
       "details": "4 颗 ×1.5，5 颗 ×2.25；6 颗约 ×3.38，8 颗约 ×7.59",
       "faceValue": "得分 ×1.5",
-      "faceText": "同点超过3颗后每多1颗"
+      "faceText": "同点超过3颗后每多1颗",
+      "diamondParameters": {
+        "stepNumerator": 33,
+        "stepDenominator": 20
+      }
     },
     {
       "id": "C88",
@@ -2317,7 +2582,10 @@
       "shortText": "提交4颗以上且点数各不相同时，加成+6。",
       "details": "",
       "faceValue": "加成 +6",
-      "faceText": "4颗以上且点数各不同"
+      "faceText": "4颗以上且点数各不同",
+      "diamondParameters": {
+        "additiveBonus100": 2400
+      }
     },
     {
       "id": "C89",
@@ -2338,7 +2606,11 @@
       "shortText": "每颗黄金面朝上的提交骰子，得分×1.3。",
       "details": "2 颗黄金面朝上，得分 ×1.69；每个黄金面自带的加成 +0.5 另算",
       "faceValue": "得分 ×1.3",
-      "faceText": "每颗朝上的黄金面"
+      "faceText": "每颗朝上的黄金面",
+      "diamondParameters": {
+        "stepNumerator": 139,
+        "stepDenominator": 100
+      }
     },
     {
       "id": "C91",
@@ -2359,7 +2631,10 @@
       "shortText": "提交3颗以上且点数一高一低交替时，加成+2.5。",
       "details": "6-2-5-1-4、2-6-1 都算；相邻两颗点数要不同；可以从高点或低点开始",
       "faceValue": "加成 +2.5",
-      "faceText": "3颗以上且高低交替"
+      "faceText": "3颗以上且高低交替",
+      "diamondParameters": {
+        "additiveBonus100": 1000
+      }
     },
     {
       "id": "C92",
@@ -2380,7 +2655,11 @@
       "shortText": "六个面同色的提交骰子，每颗计分+15并再计1次。",
       "details": "",
       "faceValue": "每颗 +15",
-      "faceText": "六面同色的骰；再计1次"
+      "faceText": "六面同色的骰；再计1次",
+      "diamondParameters": {
+        "perDieAdd": 60,
+        "retriggers": 4
+      }
     },
     {
       "id": "C93",
@@ -2400,7 +2679,10 @@
       "shortText": "六个面点数相同的提交骰子，每颗计分×3。",
       "details": "",
       "faceValue": "每颗 ×3",
-      "faceText": "六面同点的骰"
+      "faceText": "六面同点的骰",
+      "diamondParameters": {
+        "dieContributionMultiplier": 9
+      }
     },
     {
       "id": "C94",
@@ -2418,7 +2700,10 @@
       "shortText": "提交的骰子，每颗计分加上它对面那一面的点数。",
       "details": "对面取骰面上印的点数",
       "faceValue": "每颗 +对面点数",
-      "faceText": "提交的每颗骰"
+      "faceText": "提交的每颗骰",
+      "diamondParameters": {
+        "oppositePipMultiplier": 4
+      }
     },
     {
       "id": "C95",
@@ -2438,7 +2723,10 @@
       "shortText": "每关结算额外获得3金币。",
       "details": "",
       "faceValue": "金币 +3",
-      "faceText": "每关结算"
+      "faceText": "每关结算",
+      "diamondParameters": {
+        "goldPerStage": 12
+      }
     },
     {
       "id": "C96",
@@ -2458,7 +2746,10 @@
       "shortText": "每关利息上限+5金币。",
       "details": "每有 5 金币，结算收 1 金币利息；可计息的钱增加 25 金币；没买理财顾问时，单关利息上限从 5 升到 10",
       "faceValue": "利息上限 +5",
-      "faceText": "每关"
+      "faceText": "每关",
+      "diamondParameters": {
+        "interestPrincipalAdd": 100
+      }
     },
     {
       "id": "C97",
@@ -2480,7 +2771,10 @@
       "shortText": "一次提交得分达到本关目标一半时，+3金币。",
       "details": "每关最多 2 次；按高压、首领调整后的目标算；金币在计分后到账",
       "faceValue": "金币 +3",
-      "faceText": "一手打出半个目标"
+      "faceText": "一手打出半个目标",
+      "diamondParameters": {
+        "goldPerTrigger": 12
+      }
     },
     {
       "id": "C98",
@@ -2500,7 +2794,10 @@
       "shortText": "商店里卡牌与骰面改造的价格−1，最低1。",
       "details": "多张可叠加，最低 1 金币；本店买的卡离店前卖价不超过实付价",
       "faceValue": "价格 −1",
-      "faceText": "卡牌与骰面改造"
+      "faceText": "卡牌与骰面改造",
+      "diamondParameters": {
+        "priceDelta": -4
+      }
     },
     {
       "id": "C99",
@@ -2520,7 +2817,10 @@
       "shortText": "每关结算时，持有的每件卡牌卖价+1。",
       "details": "这张卡自己也涨价；卖价加成永久保留",
       "faceValue": "卖价 +1",
-      "faceText": "每关结算：每张卡"
+      "faceText": "每关结算：每张卡",
+      "diamondParameters": {
+        "saleBonusPerStage": 4
+      }
     },
     {
       "id": "C100",
@@ -2542,7 +2842,10 @@
       "shortText": "每家店第一次卖出卡牌，得分倍率+被卖卡基础价×0.04。",
       "details": "得分倍率从 ×1.25 起；按卖出卡的基础价算，附魔加价除外；每家店只算第 1 次；自毁、被摧毁、卖祭坛自己都不算",
       "faceValue": "得分 ×1.25 ▲",
-      "faceText": "每家店首次卖卡：+卡价×0.04"
+      "faceText": "每家店首次卖卡：+卡价×0.04",
+      "diamondParameters": {
+        "growthExcessMultiplier100": 150
+      }
     },
     {
       "id": "C101",
@@ -2563,7 +2866,10 @@
       "shortText": "得分×3；每关提交次数−1（最少1次）。",
       "details": "",
       "faceValue": "得分 ×3",
-      "faceText": "每关提交 −1 次"
+      "faceText": "每关提交 −1 次",
+      "diamondParameters": {
+        "scoreMultiplier100": 400
+      }
     },
     {
       "id": "C102",
@@ -2584,7 +2890,10 @@
       "shortText": "本关最后1次提交时，加成+9，每次满足后再+0.5。",
       "details": "提交前要只剩本关最后 1 次机会；本次按成长前的数值计分",
       "faceValue": "加成 +9 ▲",
-      "faceText": "本关最后1次提交；每次 +0.5"
+      "faceText": "本关最后1次提交；每次 +0.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C103",
@@ -2609,7 +2918,12 @@
       "shortText": "永久骰≤5颗时得分×1.5，≤4颗×3，≤3颗×5。",
       "details": "只数永久骰，三档只取一档",
       "faceValue": "得分 ×1.5～×5",
-      "faceText": "永久骰≤5/4/3颗"
+      "faceText": "永久骰≤5/4/3颗",
+      "diamondParameters": {
+        "scoreMultiplier100": 400,
+        "strictScoreMultiplier100": 700,
+        "looseScoreMultiplier100": 175
+      }
     },
     {
       "id": "C104",
@@ -2630,7 +2944,10 @@
       "shortText": "提交3颗以上且红蓝交替排列时，加成+7。",
       "details": "相邻两颗颜色都要不同",
       "faceValue": "加成 +7",
-      "faceText": "3颗以上且红蓝交替"
+      "faceText": "3颗以上且红蓝交替",
+      "diamondParameters": {
+        "additiveBonus100": 2800
+      }
     },
     {
       "id": "C105",
@@ -2650,7 +2967,10 @@
       "shortText": "红骰全部排在蓝骰左边时，加成+5。",
       "details": "至少各有 1 颗红骰、蓝骰",
       "faceValue": "加成 +5",
-      "faceText": "红骰全在蓝骰左边"
+      "faceText": "红骰全在蓝骰左边",
+      "diamondParameters": {
+        "additiveBonus100": 2000
+      }
     },
     {
       "id": "C106",
@@ -2672,7 +2992,11 @@
       "shortText": "提交3颗以上且点数左右对称时，加成+4，首尾各再计1次。",
       "details": "2-5-2 就算；从两头向中间看，每对点数都相同",
       "faceValue": "加成 +4",
-      "faceText": "3颗以上点数对称；首尾再计"
+      "faceText": "3颗以上点数对称；首尾再计",
+      "diamondParameters": {
+        "additiveBonus100": 1600,
+        "retriggers": 4
+      }
     },
     {
       "id": "C107",
@@ -2692,7 +3016,10 @@
       "shortText": "比左边那颗正好大1点的提交骰子，每颗计分+20。",
       "details": "",
       "faceValue": "每颗 +20",
-      "faceText": "比左边那颗正好大1点"
+      "faceText": "比左边那颗正好大1点",
+      "diamondParameters": {
+        "perDieAdd": 80
+      }
     },
     {
       "id": "C108",
@@ -2713,7 +3040,10 @@
       "shortText": "第一颗提交的骰子点数×6，加到基础分。",
       "details": "第一颗被封印也照加它的点数 ×6",
       "faceValue": "基础分 +点数×6",
-      "faceText": "第一颗"
+      "faceText": "第一颗",
+      "diamondParameters": {
+        "baseAddPerPip": 24
+      }
     },
     {
       "id": "C109",
@@ -2735,7 +3065,11 @@
       "shortText": "奇数颗时正中间那颗再计2次；偶数颗时中间两颗各再计1次。",
       "details": "只交 1 颗时这颗再计 2 次",
       "faceValue": "再计 2 次",
-      "faceText": "正中那颗（偶数颗：中间两颗）"
+      "faceText": "正中那颗（偶数颗：中间两颗）",
+      "diamondParameters": {
+        "retriggers": 8,
+        "evenRetriggers": 4
+      }
     },
     {
       "id": "C110",
@@ -2755,7 +3089,10 @@
       "shortText": "每关开始时，道具栏有空位则获得1个随机道具。",
       "details": "每种道具机会相同",
       "faceValue": "道具",
-      "faceText": "每关开始送1个随机道具"
+      "faceText": "每关开始送1个随机道具",
+      "diamondParameters": {
+        "itemsPerStage": 4
+      }
     },
     {
       "id": "C111",
@@ -2776,7 +3113,11 @@
       "shortText": "每家商店附赠一次道具三选一（免费，需要道具栏空位）。",
       "details": "",
       "faceValue": "道具",
-      "faceText": "每家店免费道具三选一"
+      "faceText": "每家店免费道具三选一",
+      "diamondParameters": {
+        "giftChoices": 4,
+        "giftPicks": 4
+      }
     },
     {
       "id": "C112",
@@ -2796,7 +3137,10 @@
       "shortText": "每关结算时，有空栏位就获得1张随机常见卡牌。",
       "details": "只给未持有的常见卡，卡上没有附魔；要有空栏位，且卡牌少于 10 张；新卡放在最右边",
       "faceValue": "卡牌",
-      "faceText": "结算时有空位：送1张常见卡"
+      "faceText": "结算时有空位：送1张常见卡",
+      "diamondParameters": {
+        "cardsPerStage": 4
+      }
     },
     {
       "id": "C113",
@@ -2817,7 +3161,11 @@
       "shortText": "每家商店附赠一次骰面改造三选一（免费）。",
       "details": "",
       "faceValue": "改骰",
-      "faceText": "每家店免费改造三选一"
+      "faceText": "每家店免费改造三选一",
+      "diamondParameters": {
+        "giftChoices": 4,
+        "giftPicks": 4
+      }
     },
     {
       "id": "C114",
@@ -2837,7 +3185,10 @@
       "shortText": "每通过一个首领关，随机1件无附魔的卡牌获得附魔。",
       "details": "从其他无附魔的卡里随机选，附魔也随机；解除首领减益照常生效；第 24 关通关直接结束，没有这次附魔",
       "faceValue": "附魔",
-      "faceText": "过首领关：随机1张卡获附魔"
+      "faceText": "过首领关：随机1张卡获附魔",
+      "diamondParameters": {
+        "enchantsPerBoss": 4
+      }
     },
     {
       "id": "C115",
@@ -2863,7 +3214,10 @@
       "shortText": "每关结算时，随机3个骰面各得一项随机改造。",
       "details": "只改永久骰，每面从可用改造里抽；改造为染红、染蓝、黄金、精雕；所有面都改不了才会落空",
       "faceValue": "改骰",
-      "faceText": "每关结算：随机3面改造"
+      "faceText": "每关结算：随机3面改造",
+      "diamondParameters": {
+        "passes": 4
+      }
     },
     {
       "id": "C116",
@@ -2883,7 +3237,10 @@
       "shortText": "每通过一个首领关，若永久骰未满，获得1颗随机新骰。",
       "details": "最多持有 8 颗永久骰",
       "faceValue": "骰子",
-      "faceText": "过首领关：送1颗随机骰"
+      "faceText": "过首领关：送1颗随机骰",
+      "diamondParameters": {
+        "dicePerBoss": 4
+      }
     },
     {
       "id": "C117",
@@ -2903,7 +3260,10 @@
       "shortText": "每次提交后，首尾两颗骰子朝上的面永久镀金。",
       "details": "只交 1 颗就只镀这颗；新镀金的面权重 +1",
       "faceValue": "改骰",
-      "faceText": "首尾两颗朝上面镀金"
+      "faceText": "首尾两颗朝上面镀金",
+      "diamondParameters": {
+        "allSubmittedDice": true
+      }
     },
     {
       "id": "C118",
@@ -2923,7 +3283,10 @@
       "shortText": "每次提交后，提交骰子的对面染成与朝上面同色。",
       "details": "对面永久改色，取朝上面的原色；浪潮等临时改色不影响它",
       "faceValue": "改骰",
-      "faceText": "对面染成朝上面的颜色"
+      "faceText": "对面染成朝上面的颜色",
+      "diamondParameters": {
+        "allFaces": true
+      }
     },
     {
       "id": "C119",
@@ -2944,7 +3307,10 @@
       "shortText": "每次提交后，首尾两颗各有两面变成朝上的点数。",
       "details": "按固定面序，选与朝上印刷点数不同的面；只剩 1 个能改就只改 1 个",
       "faceValue": "改骰",
-      "faceText": "首尾两颗：两面变成朝上点数"
+      "faceText": "首尾两颗：两面变成朝上点数",
+      "diamondParameters": {
+        "facesPerDie": 5
+      }
     },
     {
       "id": "C120",
@@ -2965,7 +3331,10 @@
       "shortText": "每关结算时，每颗永久骰最小的三个面各+1。",
       "details": "每颗永久骰分别选面，最高 6 点；同点按固定面序选",
       "faceValue": "改骰",
-      "faceText": "每关结算：最小三面各 +1"
+      "faceText": "每关结算：最小三面各 +1",
+      "diamondParameters": {
+        "passes": 4
+      }
     },
     {
       "id": "C121",
@@ -2986,7 +3355,10 @@
       "shortText": "每关结算时，每颗永久骰最大的三个面各−1。",
       "details": "每颗永久骰分别选面，最低 1 点；同点按固定面序选",
       "faceValue": "改骰",
-      "faceText": "每关结算：最大三面各 −1"
+      "faceText": "每关结算：最大三面各 −1",
+      "diamondParameters": {
+        "passes": 4
+      }
     },
     {
       "id": "C122",
@@ -3006,7 +3378,10 @@
       "shortText": "每次提交后，提交骰子朝上的面永久变成5点。",
       "details": "",
       "faceValue": "改骰",
-      "faceText": "提交骰朝上面变5点"
+      "faceText": "提交骰朝上面变5点",
+      "diamondParameters": {
+        "alsoOppositeFace": true
+      }
     },
     {
       "id": "C123",
@@ -3032,7 +3407,10 @@
       "shortText": "每次提交后只改朝上面：1→2，4、5→3，6→4",
       "details": "永久改点，2、3 点照旧；4→3、5→3、6→4",
       "faceValue": "改骰",
-      "faceText": "1→2，4、5→3，6→4"
+      "faceText": "1→2，4、5→3，6→4",
+      "diamondParameters": {
+        "alsoOppositeFace": true
+      }
     },
     {
       "id": "C124",
@@ -3052,7 +3430,11 @@
       "shortText": "每次提交后，提交骰子朝上的面权重+2。",
       "details": "权重最高 5，与配重共用这个上限",
       "faceValue": "改骰",
-      "faceText": "提交骰朝上面权重 +2"
+      "faceText": "提交骰朝上面权重 +2",
+      "diamondParameters": {
+        "weightToCap": true,
+        "perDieAddAtCap": 10
+      }
     },
     {
       "id": "C125",
@@ -3074,7 +3456,10 @@
       "shortText": "本关刷新本局最高单手得分，过关时得分倍率+0.2。",
       "details": "得分倍率从 ×1.25 起；每关最多涨 1 次；必须超过纪录，打平不算",
       "faceValue": "得分 ×1.25 ▲",
-      "faceText": "本关破单手纪录：过关 +0.2"
+      "faceText": "本关破单手纪录：过关 +0.2",
+      "diamondParameters": {
+        "growthExcessMultiplier100": 150
+      }
     },
     {
       "id": "C126",
@@ -3094,7 +3479,11 @@
       "shortText": "每次提交后，每颗留池骰朝上的面永久+2点。",
       "details": "最高升到 6 点",
       "faceValue": "改骰",
-      "faceText": "留池骰朝上面 +2 点"
+      "faceText": "留池骰朝上面 +2 点",
+      "diamondParameters": {
+        "pipToMax": true,
+        "baseAddPerPoolDie": 10
+      }
     },
     {
       "id": "C127",
@@ -3115,7 +3504,10 @@
       "shortText": "每次提交2颗以上时，第一颗朝上的面复制给最后一颗。",
       "details": "改的是最后一颗朝上的面；点数、颜色、纹理、黄金都永久照抄",
       "faceValue": "改骰",
-      "faceText": "第一颗朝上面复制给最后一颗"
+      "faceText": "第一颗朝上面复制给最后一颗",
+      "diamondParameters": {
+        "allOtherDice": true
+      }
     },
     {
       "id": "C129",
@@ -3137,7 +3529,10 @@
       "shortText": "加成从+1起，每通过一个首领关+2.5。",
       "details": "",
       "faceValue": "加成 +1 ▲",
-      "faceText": "每过首领关 +2.5"
+      "faceText": "每过首领关 +2.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C130",
@@ -3157,7 +3552,10 @@
       "shortText": "首领关里得分×3。",
       "details": "解除首领减益后仍然生效",
       "faceValue": "得分 ×3",
-      "faceText": "首领关"
+      "faceText": "首领关",
+      "diamondParameters": {
+        "scoreMultiplier100": 400
+      }
     },
     {
       "id": "C131",
@@ -3175,7 +3573,10 @@
       "shortText": "首领关开始时自毁，本关的首领减益解除。",
       "details": "有多张时只用掉最左边一张；自毁不算卖出",
       "faceValue": "首领",
-      "faceText": "首领关开始自毁，解除减益"
+      "faceText": "首领关开始自毁，解除减益",
+      "diamondParameters": {
+        "uses": 4
+      }
     },
     {
       "id": "C132",
@@ -3197,7 +3598,10 @@
       "shortText": "加成从+1起，每通过一次高压挑战+2.5。",
       "details": "",
       "faceValue": "加成 +1 ▲",
-      "faceText": "每过高压挑战 +2.5"
+      "faceText": "每过高压挑战 +2.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C133",
@@ -3218,7 +3622,11 @@
       "shortText": "通过首领关+4金币，通过高压挑战+2金币。",
       "details": "金币在过关结算时到账；白干也照发这笔钱",
       "faceValue": "金币 +4 / +2",
-      "faceText": "过首领关 / 过高压挑战"
+      "faceText": "过首领关 / 过高压挑战",
+      "diamondParameters": {
+        "goldPerBoss": 16,
+        "goldPerPressure": 8
+      }
     },
     {
       "id": "C134",
@@ -3240,7 +3648,10 @@
       "shortText": "加成从+1起，每使用1次道具+0.4。",
       "details": "钥匙串每用 1 次都算",
       "faceValue": "加成 +1 ▲",
-      "faceText": "每用1次道具 +0.4"
+      "faceText": "每用1次道具 +0.4",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C135",
@@ -3262,7 +3673,11 @@
       "shortText": "道具栏每有1个道具，基础分+25；每用1次道具再+5。",
       "details": "钥匙串不管剩几次都只算 1 个道具；钥匙串每用 1 次都算",
       "faceValue": "基础分 +25 ▲",
-      "faceText": "每有1个道具；用道具 +5"
+      "faceText": "每有1个道具；用道具 +5",
+      "diamondParameters": {
+        "baseAddPerItem": 100,
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C136",
@@ -3282,7 +3697,11 @@
       "shortText": "每关开始时获得1颗临时骰（本关结束消失）。",
       "details": "标准骰的 1、4 点红，其余蓝；本关最多 3 颗临时骰，所有骰子合计最多 10 颗",
       "faceValue": "骰子",
-      "faceText": "每关开始送1颗临时骰"
+      "faceText": "每关开始送1颗临时骰",
+      "diamondParameters": {
+        "dicePerStage": 4,
+        "temporaryDiceCap": 4
+      }
     },
     {
       "id": "C137",
@@ -3303,7 +3722,11 @@
       "shortText": "每颗明星点数的提交骰，加成+2并再计1次。",
       "details": "每关开始随机抽一个点数，印在卡面上；百变模仿与这张卡共用明星点数",
       "faceValue": "加成 +2",
-      "faceText": "每颗明星点数的骰；再计"
+      "faceText": "每颗明星点数的骰；再计",
+      "diamondParameters": {
+        "additivePerMatch100": 800,
+        "retriggers": 4
+      }
     },
     {
       "id": "C138",
@@ -3324,7 +3747,10 @@
       "shortText": "提交时有2金币以上：得分×2.5，之后扣2金币。",
       "details": "扣钱发生在本次计分后；有钱真好也按扣钱前的金币算",
       "faceValue": "得分 ×2.5",
-      "faceText": "每次提交花2金币"
+      "faceText": "每次提交花2金币",
+      "diamondParameters": {
+        "scoreMultiplier100": 325
+      }
     },
     {
       "id": "C139",
@@ -3345,7 +3771,10 @@
       "shortText": "每有10金币，加成+1。",
       "details": "按提交时持有的金币算；40 金币时加成 +4",
       "faceValue": "加成 +1",
-      "faceText": "每有10金币"
+      "faceText": "每有10金币",
+      "diamondParameters": {
+        "additivePerGoldStep100": 400
+      }
     },
     {
       "id": "C140",
@@ -3363,7 +3792,10 @@
       "shortText": "卖出卡牌时按全价回收（含附魔加价）。",
       "details": "本店买或领的卡离店前仍按半价回收；成长基金和聚宝盆的卖价加成另算",
       "faceValue": "商店",
-      "faceText": "卖卡按全价回收"
+      "faceText": "卖卡按全价回收",
+      "diamondParameters": {
+        "goldPerSale": 3
+      }
     },
     {
       "id": "C141",
@@ -3385,7 +3817,11 @@
       "shortText": "加成+4；每通过一关−1，降到0时这张卡消失。",
       "details": "通过 4 关后消失；自毁不算卖出",
       "faceValue": "加成 +4 ▼",
-      "faceText": "每过一关 −1，到0消失"
+      "faceText": "每过一关 −1，到0消失",
+      "diamondParameters": {
+        "initialAdditive100": 1600,
+        "decayPerClear100": 400
+      }
     },
     {
       "id": "C142",
@@ -3406,7 +3842,10 @@
       "shortText": "顺子成立时得分×2，顺子里的骰子各再计1次。",
       "details": "顺子每种点数只选最左一颗；有简单顺子时，较短的顺子也算",
       "faceValue": "得分 ×2",
-      "faceText": "有顺子；顺子骰各再计1次"
+      "faceText": "有顺子；顺子骰各再计1次",
+      "diamondParameters": {
+        "scoreMultiplier100": 250
+      }
     },
     {
       "id": "C143",
@@ -3427,7 +3866,10 @@
       "shortText": "某个点数恰好有2颗时，这2颗各再计2次。",
       "details": "可同时成多组；3 颗或更多同点不算一对",
       "faceValue": "再计 2 次",
-      "faceText": "恰好成对的两颗"
+      "faceText": "恰好成对的两颗",
+      "diamondParameters": {
+        "retriggers": 8
+      }
     },
     {
       "id": "C144",
@@ -3448,7 +3890,10 @@
       "shortText": "提交的点数全是偶数时，加成+4，每次满足后再+0.2。",
       "details": "本次按成长前的数值计分",
       "faceValue": "加成 +4 ▲",
-      "faceText": "点数全是偶数；每次 +0.2"
+      "faceText": "点数全是偶数；每次 +0.2",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C146",
@@ -3468,7 +3913,10 @@
       "shortText": "提交骰里有红组时，红组数量按多1颗计算。",
       "details": "多张也只加 1 颗；红组倍率最多按 8 颗算",
       "faceValue": "规则",
-      "faceText": "红组数量 +1"
+      "faceText": "红组数量 +1",
+      "diamondParameters": {
+        "redGroupBonus": 2
+      }
     },
     {
       "id": "C147",
@@ -3490,7 +3938,12 @@
       "shortText": "每颗留池骰加成+1.2，并让第一颗提交骰再计1次。",
       "details": "每次提交最多再计 3 次；加成仍按全部留池骰算",
       "faceValue": "加成 +1.2",
-      "faceText": "每颗留池骰；首颗再计"
+      "faceText": "每颗留池骰；首颗再计",
+      "diamondParameters": {
+        "additivePerPoolDie100": 480,
+        "retriggersPerPoolDie": 4,
+        "maxRetriggers": 12
+      }
     },
     {
       "id": "C148",
@@ -3512,7 +3965,11 @@
       "shortText": "提交时每剩1次投掷加成+1；每剩1次再成长+0.1。",
       "details": "例：剩 2 次时加成 +2，之后成长 +0.2；投掷用完时不触发",
       "faceValue": "加成 +1 ▲",
-      "faceText": "提交时每剩1次投掷"
+      "faceText": "提交时每剩1次投掷",
+      "diamondParameters": {
+        "additivePerUnusedRoll100": 400,
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C149",
@@ -3533,7 +3990,10 @@
       "shortText": "只提交1颗时，得分×3。",
       "details": "",
       "faceValue": "得分 ×3",
-      "faceText": "只提交1颗"
+      "faceText": "只提交1颗",
+      "diamondParameters": {
+        "scoreMultiplier100": 400
+      }
     },
     {
       "id": "C150",
@@ -3553,7 +4013,10 @@
       "shortText": "本关第2次提交加成+3，第3次+6，依此类推。",
       "details": "本关第 1 次提交没有这项加成",
       "faceValue": "加成 +3",
-      "faceText": "本关第2次提交起，每次再 +3"
+      "faceText": "本关第2次提交起，每次再 +3",
+      "diamondParameters": {
+        "additivePerPreviousSubmit100": 1200
+      }
     },
     {
       "id": "C151",
@@ -3567,14 +4030,18 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "additivePerEmptyOrdinarySlot100": 125,
-        "multiplierPerEmptyOrdinarySlot100": 125
+        "additivePerEmptyOrdinarySlot100": 150,
+        "multiplierPerEmptyOrdinarySlot100": 150
       },
-      "description": "每个空的卡牌栏位：加成+1.25，得分×1.25。不占栏位的卡不影响空位数；空 2 格得分约 ×1.56，空 4 格约 ×2.44。",
-      "shortText": "每个空的卡牌栏位：加成+1.25，得分×1.25。",
-      "details": "不占栏位的卡不影响空位数；空 2 格得分约 ×1.56，空 4 格约 ×2.44",
-      "faceValue": "加成 +1.25 得分 ×1.25",
-      "faceText": "每个空卡牌栏位"
+      "description": "每个空的卡牌栏位：加成+1.5，得分×1.5。不占栏位的卡不影响空位数。空 2 格得分 ×2.25，空 4 格约 ×5.06。",
+      "shortText": "每个空的卡牌栏位：加成+1.5，得分×1.5。",
+      "details": "不占栏位的卡不影响空位数；空 2 格得分 ×2.25，空 4 格约 ×5.06",
+      "faceValue": "加成 +1.5 得分 ×1.5",
+      "faceText": "每个空卡牌栏位",
+      "diamondParameters": {
+        "additivePerEmptyOrdinarySlot100": 225,
+        "multiplierPerEmptyOrdinarySlot100": 165
+      }
     },
     {
       "id": "C152",
@@ -3595,7 +4062,10 @@
       "shortText": "每有1张常见卡牌，加成+1.2。",
       "details": "本关失效的常见卡也算",
       "faceValue": "加成 +1.2",
-      "faceText": "每张常见卡牌"
+      "faceText": "每张常见卡牌",
+      "diamondParameters": {
+        "additivePerCommon100": 480
+      }
     },
     {
       "id": "C153",
@@ -3617,7 +4087,10 @@
       "shortText": "本关第一次提交时，加成+7，每次满足后再+0.5。",
       "details": "本次按成长前的数值计分",
       "faceValue": "加成 +7 ▲",
-      "faceText": "本关第1次提交；每次 +0.5"
+      "faceText": "本关第1次提交；每次 +0.5",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C154",
@@ -3637,7 +4110,10 @@
       "shortText": "每手一次，可以把一颗已锁定的骰子放回骰池。",
       "details": "放回时朝上的面照旧；还有投掷次数就可重掷；持有多张仍是每手共 1 次",
       "faceValue": "规则",
-      "faceText": "每手可撤回1颗已锁定骰"
+      "faceText": "每手可撤回1颗已锁定骰",
+      "diamondParameters": {
+        "freeUnlocksPerHand": 2
+      }
     },
     {
       "id": "C155",
@@ -3660,7 +4136,11 @@
       "shortText": "含四颗4点得分×2；再含两颗1点改为×4。",
       "details": "完整牌型需要 6 格提交栏；任意颜色都算，还能一起交其他骰子",
       "faceValue": "得分 ×2 / ×4",
-      "faceText": "四颗4点 / 再加两颗1点"
+      "faceText": "四颗4点 / 再加两颗1点",
+      "diamondParameters": {
+        "scoreMultiplier100": 250,
+        "enhancedScoreMultiplier100": 550
+      }
     },
     {
       "id": "C156",
@@ -3682,7 +4162,10 @@
       "shortText": "本关得分不到目标一半时，加成+7，每次满足后再+0.3。",
       "details": "只看提交前的本关得分；按高压、首领调整后的目标算；本次按成长前的数值计分",
       "faceValue": "加成 +7 ▲",
-      "faceText": "得分不到目标一半；每次 +0.3"
+      "faceText": "得分不到目标一半；每次 +0.3",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     },
     {
       "id": "C157",
@@ -3704,7 +4187,12 @@
       "shortText": "得分×2；永久骰每比5颗少1颗，再+1倍（最多×5）。",
       "details": "只数永久骰；5 颗及以上 ×2，4 颗 ×3；3 颗 ×4，2 颗及以下 ×5",
       "faceValue": "得分 ×2~×5",
-      "faceText": "永久骰每比5颗少1颗 +1 倍"
+      "faceText": "永久骰每比5颗少1颗 +1 倍",
+      "diamondParameters": {
+        "scoreMultiplier100": 250,
+        "perMissingDie100": 150,
+        "maxScoreMultiplier100": 700
+      }
     },
     {
       "id": "C158",
@@ -3718,13 +4206,17 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "echoMultiplier100": 112
+        "echoMultiplier100": 112,
+        "maxRepeatedScores": 20
       },
-      "description": "每重复计分1次，得分×1.12。同一颗再计 2 次就算 2 次。各次相乘，8 次约 ×2.48。每张表里如一给每颗提交骰多算 1 次。封印的骰子不算。",
+      "description": "每重复计分1次，得分×1.12。同一颗再计 2 次就算 2 次。各次相乘，8 次约 ×2.48。最多按 20 次计，约 ×9.6。每张表里如一给每颗提交骰多算 1 次。封印的骰子不算。",
       "shortText": "每重复计分1次，得分×1.12。",
-      "details": "同一颗再计 2 次就算 2 次；各次相乘，8 次约 ×2.48；每张表里如一给每颗提交骰多算 1 次；封印的骰子不算",
+      "details": "同一颗再计 2 次就算 2 次；各次相乘，8 次约 ×2.48；最多按 20 次计，约 ×9.6；每张表里如一给每颗提交骰多算 1 次；封印的骰子不算",
       "faceValue": "得分 ×1.12",
-      "faceText": "每重复计分1次"
+      "faceText": "每重复计分1次",
+      "diamondParameters": {
+        "echoMultiplier100": 115
+      }
     },
     {
       "id": "C159",
@@ -3745,7 +4237,11 @@
       "shortText": "有顺子时得分×1.5，顺子每多1个连续点数再+2。",
       "details": "5 连 ×1.5，6 连 ×3.5；有简单顺子时从更短的顺子算起；同名的这张卡只能持有一张",
       "faceValue": "得分 ×1.5 起",
-      "faceText": "有顺子；每多1个点数 +2"
+      "faceText": "有顺子；每多1个点数 +2",
+      "diamondParameters": {
+        "baseMultiplier100": 175,
+        "perExtraPip100": 300
+      }
     },
     {
       "id": "C160",
@@ -3765,7 +4261,10 @@
       "shortText": "每有1次再计，本手基础分+25。",
       "details": "任何卡牌的再计都算；封印的骰子不算；表里如一加的对面点数不算再计",
       "faceValue": "基础分 +25",
-      "faceText": "每次再计"
+      "faceText": "每次再计",
+      "diamondParameters": {
+        "baseAddPerRetrigger": 100
+      }
     },
     {
       "id": "C161",
@@ -3786,7 +4285,10 @@
       "shortText": "加成从+1起，每次提交里每有1张别的卡成长，+0.25。",
       "details": "只数本次提交里成长的卡；另一张水涨船高不算；卖卡、关卡结算、掷骰时的成长不算",
       "faceValue": "加成 +1 ▲",
-      "faceText": "别的卡每成长1次 +0.25"
+      "faceText": "别的卡每成长1次 +0.25",
+      "diamondParameters": {
+        "growthReadingMultiplier100": 400
+      }
     }
   ],
   "consumables": [
@@ -4948,6 +5450,15 @@
       "description": "3个道具，全部免费（受道具栏限制）。",
       "shortText": "3个道具，全部免费（受道具栏限制）。",
       "details": "3 种不同的道具"
+    },
+    {
+      "id": "L7",
+      "displayName": "钻石升级",
+      "weight": 15,
+      "picks": 1,
+      "description": "选1张一星卡牌升为钻石卡。唯一卡也可以选；没有一星卡牌时只能折现。",
+      "shortText": "选1张一星卡牌升为钻石卡。",
+      "details": "唯一卡也可以选；没有一星卡牌时只能折现"
     }
   ],
   "lootGoldValue": 5,
@@ -5037,7 +5548,11 @@
       "C155",
       "C157",
       "C158",
-      "C159"
+      "C159",
+      "C74",
+      "C82",
+      "C86",
+      "C149"
     ]
   },
   "generation": {
@@ -5295,5 +5810,885 @@
         "460000000"
       ]
     }
-  ]
+  ],
+  "diamondLoot": {
+    "kindId": "L7",
+    "firstCycle": 3,
+    "maxPerMainRun": 2,
+    "guaranteeFirstCycle": 4,
+    "guaranteeLastCycle": 7
+  },
+  "diamondRules": {
+    "mergeCopies": 3,
+    "priceMultiplier": 3
+  },
+  "startingSets": [
+    {
+      "id": "std",
+      "displayName": "标准骰组",
+      "shortText": "5颗标准骰。",
+      "dice": [
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ]
+      ],
+      "startControllerIds": [],
+      "colorLevels": {},
+      "rollsPerHandDelta": 0,
+      "initialControllerSlots": 5,
+      "maxOrdinaryControllerSlots": 7
+    },
+    {
+      "id": "red",
+      "displayName": "赤红骰组",
+      "shortText": "5颗骰子，1、2、4点是红面。",
+      "dice": [
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ]
+      ],
+      "startControllerIds": [],
+      "colorLevels": {},
+      "rollsPerHandDelta": 0,
+      "initialControllerSlots": 5,
+      "maxOrdinaryControllerSlots": 7
+    },
+    {
+      "id": "blue",
+      "displayName": "深蓝骰组",
+      "shortText": "5颗全蓝骰子；全蓝从2级起步。",
+      "dice": [
+        [
+          {
+            "pipValue": 1,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ]
+      ],
+      "startControllerIds": [],
+      "colorLevels": {
+        "all_blue": 2
+      },
+      "rollsPerHandDelta": 0,
+      "initialControllerSlots": 5,
+      "maxOrdinaryControllerSlots": 7
+    },
+    {
+      "id": "ladder",
+      "displayName": "阶梯骰组",
+      "shortText": "点数错开的阶梯骰；开局带顺水推舟。",
+      "dice": [
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          }
+        ],
+        [
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ]
+      ],
+      "startControllerIds": [
+        "C83"
+      ],
+      "colorLevels": {},
+      "rollsPerHandDelta": 0,
+      "initialControllerSlots": 5,
+      "maxOrdinaryControllerSlots": 7
+    },
+    {
+      "id": "elite",
+      "displayName": "精兵骰组",
+      "shortText": "只有4颗骰子；每手多投1次。",
+      "dice": [
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ]
+      ],
+      "startControllerIds": [],
+      "colorLevels": {},
+      "rollsPerHandDelta": 1,
+      "initialControllerSlots": 5,
+      "maxOrdinaryControllerSlots": 7
+    },
+    {
+      "id": "crowd",
+      "displayName": "人海骰组",
+      "shortText": "6颗骰子；卡牌栏位最多6个。",
+      "dice": [
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red"
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue"
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue"
+          }
+        ]
+      ],
+      "startControllerIds": [],
+      "colorLevels": {},
+      "rollsPerHandDelta": 0,
+      "initialControllerSlots": 5,
+      "maxOrdinaryControllerSlots": 6
+    }
+  ],
+  "endless": {
+    "growth100": 200,
+    "growthStep100": 110,
+    "normalRatio100": 40,
+    "pressureRatio100": 75,
+    "excludedModifierIds": [
+      "B31"
+    ],
+    "diamondLootGuaranteeEvery": 3,
+    "allEnchantmentsPerController": true
+  }
 }

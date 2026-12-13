@@ -12,7 +12,13 @@ from fractions import Fraction
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from tools import v115_golden as golden
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))  # v115_config imports its siblings by bare name
+import v113_config  # noqa: E402
+import v115_config  # noqa: E402
 
 NEW_FIELDS = {"retriggerEvents", "retriggerBaseAdd", "straightRunLength", "straightRequiredLength", "scatterMult100", "colorHandMult100"}
 
@@ -20,6 +26,20 @@ NEW_FIELDS = {"retriggerEvents", "retriggerBaseAdd", "straightRunLength", "strai
 class V115GoldenTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        # V1.1.6 (docs/specs/v116/TEST_CHANGES.md section 4, M1A): the active P0Config.json is p1.1.6 now. As
+        # tests/test_v113_golden.py does for p1.1.3, use the exact bytes the released p1.1.5 scorer saw (reproduced by
+        # tools/v115_config.py and checked against the golden file's own provenance); recorded paths stay the shipped ones.
+        original_path = golden.rel(golden.CONFIG)
+        released = v113_config.render(v115_config.build()[0]).encode("utf-8")
+        folder = Path(cls.enterClassContext(TemporaryDirectory()))
+        historical = folder / "P0Config.json"
+        historical.write_bytes(released)
+        expected = golden.load(golden.GOLDEN)["inputSha256"][original_path]
+        if golden.digest(historical) != expected:
+            raise ValueError("Reproduced V1.1.5 configuration differs from the released golden provenance")
+        rel = golden.rel
+        cls.enterClassContext(patch.object(golden, "CONFIG", historical))
+        cls.enterClassContext(patch.object(golden, "rel", lambda p: original_path if Path(p).resolve() == historical else rel(p)))
         cls.cfg = golden.load(golden.CONFIG)
         cls.built = golden.build_all(cls.cfg)
         cls.cases = cls.built["cases"]
