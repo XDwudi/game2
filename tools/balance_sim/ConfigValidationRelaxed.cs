@@ -24,6 +24,8 @@ namespace DiceCraft.Core
         public LootKindDefinition Loot(string id) => Required(lootKinds, d => d.id, id);
         // p1.1.5 (docs/specs/v115/RULES_DELTA.md 8): copied unchanged from the real file. The targets live in `difficulties`.
         public const string DefaultDifficultyId = "D1";
+        // p1.1.6 (RULES_DELTA 4): copied unchanged from the real file.
+        public const string DiamondLootKindId = "L7";
         public DifficultyDefinition Difficulty(string id) => Required(difficulties, d => d.id, string.IsNullOrEmpty(id) ? DefaultDifficultyId : id);
         public string StageNormalTarget(string difficultyId, int stageIndex) => Difficulty(difficultyId).normalTargets[stageIndex];
         public string StageRiskTarget(string difficultyId, int stageIndex)
@@ -40,6 +42,7 @@ namespace DiceCraft.Core
         public static string PrepareJsonForUnity(string json)
         {
             ValidateJson(json);
+            json = ConfigJsonContract.WrapStartingSetDice(json); // p1.1.6 (RULES_DELTA 9): copied from the real file
             return Regex.Replace(json, "(\"requiredCounts\"\\s*:\\s*\\{)([^{}]*)(\\})", m => m.Groups[1].Value + Regex.Replace(m.Groups[2].Value, "\"([23])\"(?=\\s*:)", x => "\"pip" + x.Groups[1].Value + "\"") + m.Groups[3].Value);
         }
         public void Validate()
