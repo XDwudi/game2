@@ -435,6 +435,10 @@ namespace DiceCraft.Tests
                 Assert.That(given.Length, Is.EqualTo(row.given), label); Assert.That(after.controllers.Count, Is.EqualTo(before.controllers.Count + row.given), label);
                 Assert.That(tickets.Select(t => t.range), Is.EqualTo(Enumerable.Range(0, row.given).Select(n => commons - heldCommons - n)), label + ": each card is drawn among the commons not held at its turn");
                 var granted = after.controllers.Skip(before.controllers.Count).ToArray();
+                // The same seed gives the same cards: each ticket picks among the commons not held, in id order, the cards just given left out.
+                var pool = cfg.controllers.Where(c => c.rarity == "common" && before.controllers.All(h => h.definitionId != c.id)).Select(c => c.id).OrderBy(x => x, StringComparer.Ordinal).ToList();
+                for (int n = 0; n < row.given; n++) { Assert.That(granted[n].definitionId, Is.EqualTo(pool[tickets[n].rawTicket]), label + " card " + n); pool.RemoveAt(tickets[n].rawTicket); }
+                Assert.That(result.receipt.randomResults.Count(r => r.stream == "effect"), Is.EqualTo(row.given), label + ": one ticket per card given and none besides");
                 Assert.That(granted.All(c => c.star == 1 && c.enchantmentId == "none" && cfg.Controller(c.definitionId).rarity == "common"), Is.True, label);
                 Assert.That(after.controllers.Select(c => c.definitionId).Distinct().Count(), Is.EqualTo(after.controllers.Select(c => c.definitionId).Count() - (row.cards.Count(c => c.StartsWith("C112", StringComparison.Ordinal)) - 1)), label + ": never a card that is held");
                 Assert.That(ControllerRules.OrdinaryUsed(after.controllers, cfg), Is.LessThanOrEqualTo(after.controllerSlots), label); Assert.That(after.controllers.Count, Is.LessThanOrEqualTo(cfg.maxControllerInstances), label);
@@ -541,7 +545,12 @@ namespace DiceCraft.Tests
                 var group = shop.groups.Single(g => g.groupId == "GIFT_" + card); var offers = shop.offers.Where(o => o.groupId == group.groupId).ToArray(); var tickets = Draws(opened, "Gift" + card);
                 Assert.That(offers.Length, Is.EqualTo(row.choices), label); Assert.That(group.picks, Is.EqualTo(row.picks), label); Assert.That(offers.Select(o => o.contentId).Distinct().Count(), Is.EqualTo(row.choices), label + ": different gifts");
                 Assert.That(tickets.Length, Is.EqualTo(row.choices), label); Assert.That(tickets.Select(x => x.range), Is.EqualTo(Enumerable.Range(0, row.choices).Select(n => tickets[0].range - n)), label + ": drawn without replacement");
-                if (card == "C111") Assert.That(tickets[0].range, Is.EqualTo(cfg.consumables.Length), label);
+                if (card == "C111")
+                {
+                    // The same seed gives the same gifts: each ticket picks among the items left, in id order.
+                    Assert.That(tickets[0].range, Is.EqualTo(cfg.consumables.Length), label); var left = cfg.consumables.Select(c => c.id).OrderBy(x => x, StringComparer.Ordinal).ToList();
+                    for (int n = 0; n < row.choices; n++) { Assert.That(offers[n].contentId, Is.EqualTo(left[tickets[n].rawTicket]), label + " gift " + n); left.RemoveAt(tickets[n].rawTicket); }
+                }
                 Assert.That(opened.receipt.randomResults.Skip(opened.receipt.randomResults.Count - row.choices).All(x => x.stream == "shop" && x.kind == "Gift" + card), Is.True, label + ": the gift tickets are the last of the shop");
                 Assert.That(offers.All(o => s.GetOfferPrice(o) == 0), Is.True, label);
                 // Everything the group allows can be taken, and nothing more.

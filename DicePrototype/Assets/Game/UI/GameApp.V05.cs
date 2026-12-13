@@ -161,8 +161,10 @@ namespace DiceCraft
             Canvas.ForceUpdateCanvases();
         }
 
-        private int[] FaceProbability(DieInstance die) => ProbabilityCalculator.BuildUnits(die.faces,false,false,Config,
-            ViewState==null?0:ViewSources.Count(c=>c.abilityId=="C34"),ViewState==null?0:ViewSources.Count(c=>c.abilityId=="C35"));
+        // v1.1.6 (DIAMOND_PARAMS C34 / C35): the points of every source at the star it reads (one star 25, diamond 100), as the
+        // session rolls; one-star sources give what the count of sources gave before.
+        private int[] FaceProbability(DieInstance die) => ProbabilityCalculator.BuildUnitsForBias(die.faces,false,false,Config,
+            ViewState==null?0:ProbabilityCalculator.NetBiasPoints(Config,ViewSources));
         private string EnchantShort(string id) => /* v1.1.1 (W7a): amounts from the configuration; the score enchantment adds to the bonus line, it no longer doubles */ id=="slotless"?"不占栏位":id=="base10"?"基础分 +"+Config.enchantRules.baseAdd:id=="mult2"?"加成 "+Bonus111(Config.enchantRules.scoreAdd100):id=="submit1"?"提交 +"+Config.enchantRules.submissionBonus:id=="roll1"?"投掷次数 +"+Config.enchantRules.rollBonus:"无附魔";
         private string EnchantLabel(string id) => id=="slotless"?"不占栏位：不占卡牌栏位（仍算在 "+Config.maxControllerInstances+" 张上限里）":id=="base10"?EnchantShort(id)+"：这张卡生效时基础分 +"+Config.enchantRules.baseAdd:id=="mult2"?EnchantShort(id)+"：这张卡生效时加成 "+Bonus111(Config.enchantRules.scoreAdd100):id=="submit1"?"每关提交 +"+Config.enchantRules.submissionBonus:id=="roll1"?"每手投掷次数 +"+Config.enchantRules.rollBonus:"无附魔";
         /// <summary>V1.1 (W13): an enchantment's badge by name through the theme lookup (UiKit.Template: the active style's own

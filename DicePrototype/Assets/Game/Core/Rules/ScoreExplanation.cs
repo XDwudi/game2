@@ -116,7 +116,10 @@ namespace DiceCraft.Core
             steps[steps.Count - 1].note = string.Join(",", sources.Where(s => ControllerRules.IsGrowthHandAdd(s.abilityId) && breakdown.triggeredSourceIds.Contains(s.emitterId)).Select(s => s.abilityId + ":" + ControllerRules.GrowthReading(cfg, s, growthHalf)));
             if (handBefore != breakdown.totalHandMult100) Step(steps, "boss_hand", new AbilitySource { abilityId = snapshot.modifierId }, "×", ref value, new ExactFraction(breakdown.totalHandMult100, handBefore));
             Step(steps, "red_group", null, "×", ref value, new ExactFraction(breakdown.redMult100, 100));
-            steps[steps.Count - 1].note = string.Join(",", new[] { breakdown.redPoolCount > 0 ? "C73:" + breakdown.redPoolCount : null, breakdown.redBonusCount > 0 ? "C146:" + breakdown.redBonusCount : null }.Where(x => x != null));
+            // v1.1.6 (RULES_DELTA 7-d): the extra dice of the red group are named by the card they come from: the one of a
+            // diamond C25 under C25, the rest (the largest bonus among the C146 sources) under C146.
+            int redFromC25 = Math.Min(breakdown.redBonusCount, sources.Where(s => s.abilityId == "C25" && s.star == 2).Select(s => ControllerRules.Parameters(cfg, s).redGroupBonus).DefaultIfEmpty(0).Max()), redFromC146 = breakdown.redBonusCount - redFromC25;
+            steps[steps.Count - 1].note = string.Join(",", new[] { breakdown.redPoolCount > 0 ? "C73:" + breakdown.redPoolCount : null, redFromC146 > 0 ? "C146:" + redFromC146 : null, redFromC25 > 0 ? "C25:" + redFromC25 : null }.Where(x => x != null));
             if (steps[steps.Count - 1].note == "") steps[steps.Count - 1].note = null;
             // v1.1.1: one "additive" line x(1 + A), shown even when A is 0, expandable into its entries.
             var additiveEntries = CheckedAdditiveEntries(snapshot, breakdown, cfg, sources, silence);

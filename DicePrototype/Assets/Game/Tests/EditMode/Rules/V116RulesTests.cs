@@ -216,6 +216,66 @@ namespace DiceCraft.Core.Tests
             Assert.That(score.enchantBaseCount, Is.Zero); Assert.That(score.enchantAdditiveCount, Is.Zero); Assert.That(score.baseTotal, Is.EqualTo("124")); Assert.That(score.score, Is.EqualTo("248"));
         }
 
+        // ---- RULES_DELTA 7-d: the red group note of the score explanation (M1B-2) ----
+
+        [Test]
+        public void V116_Explanation_TheRedGroupLineNamesADiamondC25ApartFromC146()
+        {
+            // Two red fours. C146 adds 1 (diamond 2, the largest of its sources); a diamond C25 adds 1 of its own (7-d).
+            Func<ControllerInstance[], string> note = cards =>
+            {
+                var snapshot = new SubmissionSnapshot { capacity = 5, ordinaryControllerSlots = 5, debug = true, equippedControllers = cards,
+                    dice = new[] { new SubmissionDie { dieId = "D001", faceId = "F04", currentPip = 4, currentColor = "red", permanentSixFaceSum = 21 }, new SubmissionDie { dieId = "D002", faceId = "F04", currentPip = 4, currentColor = "red", permanentSixFaceSum = 21 } } };
+                var score = ScoreCalculator.Evaluate(snapshot, cfg); var step = ScoreExplanation.Build(snapshot, score, cfg).global.Single(x => x.kind == "red_group");
+                return score.redBonusCount + "|" + (step.note ?? "");
+            };
+            Assert.That(note(new ControllerInstance[0]), Is.EqualTo("0|"));
+            Assert.That(note(new[] { Card("C146", 1) }), Is.EqualTo("1|C146:1"), "one star: as before");
+            Assert.That(note(new[] { Card("C146", 1), Card("C25", 2) }), Is.EqualTo("1|C146:1"), "a one-star C25 adds no die");
+            Assert.That(note(new[] { Card("C146", 1, 2) }), Is.EqualTo("2|C146:2"));
+            Assert.That(note(new[] { Card("C25", 1, 2) }), Is.EqualTo("1|C25:1"), "the die of a diamond C25 is not C146's");
+            Assert.That(note(new[] { Card("C146", 1), Card("C25", 2, 2) }), Is.EqualTo("2|C146:1,C25:1"));
+            Assert.That(note(new[] { Card("C146", 1, 2), Card("C146", 2), Card("C25", 3, 2), Card("C25", 4, 2) }), Is.EqualTo("3|C146:2,C25:1"), "neither card adds up over its copies");
+        }
+
+        // ---- RULES_DELTA 2.2, 2.5, 7-d: the session-side cards as pure functions (M1B-2) ----
+
+        [Test]
+        public void V116_SessionSide_EverySourceReadsTheAmountOfItsStarAMimicByItsChainAndADisabledCardNothing()
+        {
+            // One number per card: one star -> diamond (DIAMOND_PARAMS).
+            var amounts = new[] { "C05:3:12", "C52:3:12", "C95:3:12", "C96:25:100", "C97:3:12", "C98:-1:-4", "C99:1:4", "C110:1:4", "C112:1:4", "C114:1:4", "C115:1:4", "C116:1:4", "C120:1:4", "C121:1:4", "C131:1:4", "C133:4:16", "C136:1:4" };
+            foreach (string row in amounts)
+            {
+                string id = row.Split(':')[0]; int one = int.Parse(row.Split(':')[1]), two = int.Parse(row.Split(':')[2]);
+                Assert.That(ControllerRules.SessionAmount(cfg, new AbilitySource { abilityId = id, star = 1 }), Is.EqualTo(one), id); Assert.That(ControllerRules.SessionAmount(cfg, new AbilitySource { abilityId = id, star = 2 }), Is.EqualTo(two), id);
+                // 2.5-a: a one-star mimic left of the diamond reads one star; 2.5-b: a diamond mimic reads the diamond; 7-d: the sources add up.
+                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card("C41", 1), Card(id, 2, 2) }), id), Is.EqualTo(one + two), id);
+                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card("C41", 1, 2), Card(id, 2, 2) }), id), Is.EqualTo(two + two), id);
+                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card(id, 1, 2), Card(id, 2) }), id), Is.EqualTo(two + one), id);
+                // 2.4-d: a disabled diamond has no ability.
+                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card(id, 1, 2), Card(id, 2) }, null, new[] { "c1" }), id), Is.EqualTo(one), id);
+            }
+            Assert.Throws<ArgumentException>(() => ControllerRules.SessionAmount(cfg, new AbilitySource { abilityId = "C46", star = 2 }));
+            Assert.That(ControllerRules.BountyGold(cfg, new AbilitySource { abilityId = "C133", star = 2 }, true, true), Is.EqualTo(24)); Assert.That(ControllerRules.BountyGold(cfg, new AbilitySource { abilityId = "C133", star = 1 }, false, true), Is.EqualTo(2));
+            Assert.That(ControllerRules.BountyGold(cfg, new AbilitySource { abilityId = "C133", star = 2 }, false, false), Is.Zero);
+            // The limits: positive amounts stop at the room, a price change at one above nothing, no room given means no limit.
+            Assert.That(new[] { ControllerRules.GrantedWithin(4, 3), ControllerRules.GrantedWithin(4, 9), ControllerRules.GrantedWithin(4, 0), ControllerRules.GrantedWithin(-4, 2), ControllerRules.GrantedWithin(-4, 9), ControllerRules.GrantedWithin(4, -1) }, Is.EqualTo(new long[] { 3, 4, 0, -2, -4, 4 }));
+            // C136: the cap of four goes by the diamond card held, alive, whatever acts this hand; 10 dice in all.
+            Assert.That(ControllerRules.TemporaryDiceCap(cfg, new[] { Card("C136", 1) }), Is.EqualTo(3)); Assert.That(ControllerRules.TemporaryDiceCap(cfg, new[] { Card("C136", 1), Card("C136", 2, 2) }), Is.EqualTo(4));
+            Assert.That(ControllerRules.TemporaryDiceCap(cfg, new[] { Card("C41", 1, 2), Card("C46", 2, 2) }), Is.EqualTo(3)); var gone = Card("C136", 1, 2); gone.alive = false; Assert.That(ControllerRules.TemporaryDiceCap(cfg, new[] { gone }), Is.EqualTo(3));
+            Assert.That(new[] { ControllerRules.MercenaryRoom(cfg, 0, 5, 3), ControllerRules.MercenaryRoom(cfg, 3, 8, 4), ControllerRules.MercenaryRoom(cfg, 0, 9, 4), ControllerRules.MercenaryRoom(cfg, 4, 9, 4), ControllerRules.MercenaryRoom(cfg, 2, 10, 4) }, Is.EqualTo(new[] { 3, 1, 1, 0, 0 }));
+            // C131 goes by the star of the card itself.
+            Assert.That(ControllerRules.ScapegoatUses(cfg, 1), Is.EqualTo(1)); Assert.That(ControllerRules.ScapegoatUses(cfg, 2), Is.EqualTo(4));
+            Assert.DoesNotThrow(() => ControllerRules.ValidateEquipment(new[] { Scapegoat(2, 3) }, cfg)); Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Scapegoat(2, 4) }, cfg));
+            Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Scapegoat(1, 1) }, cfg)); Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Scapegoat(2, -1) }, cfg, true));
+            var other = Card("C46", 1, 2); other.state.scapegoatUses = 1; Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { other }, cfg, true));
+            // C140: nothing from a one-star source, nothing for a card of this shop.
+            var kings = ControllerRules.ResolveSources(new[] { Card("C140", 1, 2), Card("C140", 2), Card("C41", 3), Card("C140", 4, 2) });
+            Assert.That(ControllerRules.RecycleBonus(cfg, kings, false), Is.EqualTo(6), "two diamonds; the one-star copy and the one-star mimic of a diamond pay nothing"); Assert.That(ControllerRules.RecycleBonus(cfg, kings, true), Is.Zero);
+        }
+        private static ControllerInstance Scapegoat(int star, int uses) { var card = Card("C131", 1, star); card.state.scapegoatUses = uses; return card; }
+
         // ---- RULES_DELTA 2.6: prices ----
 
         [Test]
