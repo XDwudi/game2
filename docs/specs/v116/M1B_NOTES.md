@@ -148,7 +148,7 @@
 | 表现宿主 | `PresentationValidation.csproj`（同上） | 2,914 / 2,914 |
 | Python | `python -m unittest tests.test_v116_golden tests.test_v116_config` | 15 项全过。本段没有改 Python 文件；全套没有跑（约 47 分钟，任务书要求不跑） |
 | 样例对拍 | 规则宿主里的 `GOLD113-FN-GC-01…45`、`-MD-01…06`、`-GO-01…07`、`-FU-01…07`、`-SP-01…21` | 0 处不一致 |
-| Unity EditMode | `Unity.exe -batchmode -projectPath DicePrototype -executeMethod DiceCraft.Editor.V072BatchTests.RunEditMode` | 写本提交时批处理还在运行，结果见之后的提交 |
+| Unity EditMode | `Unity.exe -batchmode -projectPath DicePrototype -executeMethod DiceCraft.Editor.V072BatchTests.RunEditMode` | 提交 `5b6bc9edc` 的代码：9,124 项，9,122 通过，2 失败；报告 `evidence/v115/unity/nunit-20261213-120916.xml`（未入库）。两处失败都是 `PlayerVerificationBindingTests.VERIFY_RecoveryRoleReportBindsActualConfigWithoutReplayInitialization`（比对未入库的 p1.1.5 构建身份文件，M1A_NOTES §5，与本段无关）；没有新增失败。基线 9,034，+90（函数向量 65、规则测试 2、会话测试 23）。界面那一行改动随这次批处理编译通过 |
 
 变异检查（临时改代码、跑会话宿主、再改回，没有提交）：回心转意的次数改成各来源相加、临时骰上限恒为 4、回收大王卖自己也给 3 金币、无心插柳各遍共用一份“已选的面”——四处一起改，6 项失败（`V116DiamondSessionTests` 的回心转意两项、回收大王、无心插柳、雇佣兵，以及既有的 `FLOW_C12_TemporaryLimitIsSimultaneousNotHistorical`）。
 

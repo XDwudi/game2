@@ -201,4 +201,4 @@
 
 “三张一星”的对照（样例里标 R10 的向量）只在调试对局里才摆得出来，由规则宿主的函数向量比对；会话测试跑的是正式对局里摆得出的三种持有方式。
 
-各宿主（提交 `5b6bc9edc`，本机 .NET 10）：规则宿主 5,279 → 5,346，会话宿主 709 → 732，表现宿主 2,914 → 2,914，全部通过。Unity EditMode：写本提交时批处理还在运行，结果见之后的提交。Python：`tests.test_v116_golden`、`tests.test_v116_config` 15 项通过；本段没有改 Python 文件，全套没有跑。
+各宿主（提交 `5b6bc9edc`，本机 .NET 10）：规则宿主 5,279 → 5,346，会话宿主 709 → 732，表现宿主 2,914 → 2,914，全部通过。Unity EditMode：提交 `5b6bc9edc` 的代码，批处理 `V072BatchTests.RunEditMode`，报告 `evidence/v115/unity/nunit-20261213-120916.xml`（未入库）：9,124 项里 9,122 通过、2 失败，仍是 `PlayerVerificationBindingTests` 的那 2 项，没有新增失败（基线 9,034，+90）。Python：`tests.test_v116_golden`、`tests.test_v116_config` 15 项通过；本段没有改 Python 文件，全套没有跑。
