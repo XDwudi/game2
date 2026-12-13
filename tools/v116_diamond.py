@@ -3,8 +3,9 @@
 #   python tools/v116_diamond.py            writes docs/specs/v116/diamond_params.json and docs/specs/v116/DIAMOND_PARAMS.md
 #   python tools/v116_diamond.py --check    exits 1 when the two files on disk differ from what this script generates
 #
-# Input: the p1.1.5 one-star parameters in DicePrototype/Assets/Game/Data/P0Config.json (any later config with the same
-# controller ids works; the generator refuses a config whose card list differs). Decisions: DEV_PLAN.md 2.5 (CP0, 2026-12-12).
+# Input: the p1.1.5 one-star parameters as tools/v115_config.py reproduces them (so the result does not move when the active
+# game configuration becomes p1.1.6). Decisions: DEV_PLAN.md 2.5 (CP0, 2026-12-12). tools/v116_config.py puts the result into
+# the p1.1.6 configuration.
 # The numbers of the two one-star rule changes of this version (C158 cap, C151 values) are written here as well, because the
 # diamond values are derived from them.
 #
@@ -17,7 +18,6 @@ import hashlib, io, json, os, sys
 from fractions import Fraction
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-CONFIG = os.path.join(REPO, 'DicePrototype', 'Assets', 'Game', 'Data', 'P0Config.json')
 OUT_JSON = os.path.join(REPO, 'docs', 'specs', 'v116', 'diamond_params.json')
 OUT_MD = os.path.join(REPO, 'docs', 'specs', 'v116', 'DIAMOND_PARAMS.md')
 
@@ -242,7 +242,8 @@ def markdown(doc):
 
 
 def main():
-    raw = open(CONFIG, 'rb').read(); cfg = json.loads(raw.decode('utf-8'))
+    import v113_config, v115_config          # the p1.1.5 configuration as its generator reproduces it (not the active game file)
+    cfg, _ = v115_config.build(); raw = v113_config.render(cfg).encode('utf-8')
     doc = build(cfg); doc['baseConfigSha256'] = hashlib.sha256(raw).hexdigest()
     js = json.dumps(doc, ensure_ascii=False, indent=1) + '\n'; md = markdown(doc)
     if '--check' in sys.argv:
