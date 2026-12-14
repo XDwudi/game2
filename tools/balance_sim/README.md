@@ -3,8 +3,8 @@
 为平衡性方案提供数据的离线工具（v0.8 起用，现已升级到规则 p1.1.6）。它直接编译游戏的规则核心
 （`DicePrototype/Assets/Game/Core/Rules` 与 `Core/Session`），不修改游戏工程里的任何文件，也不被游戏加载。
 
-p1.1.6（卡牌星级、钻石卡、自动合成、首领奖励“钻石升级”）的改动写在下面“p1.1.6 的改动与测量”一节，p1.1.5 的在“p1.1.5 的改动与测量”一节，
-p1.1.1 的在“p1.1.1 的改动与测量”一节；更早版本的小节保留原文。凡有不一致，以版本最新的一节为准。起始骰组与无尽模式（`--start-set`、`--endless`）还没有做。
+p1.1.6（卡牌星级、钻石卡、自动合成、首领奖励“钻石升级”）的改动写在下面“p1.1.6 的改动与测量”一节，起始骰组（`--start-set`）在“p1.1.6 起始骰组（W5B）”一节，
+p1.1.5 的在“p1.1.5 的改动与测量”一节，p1.1.1 的在“p1.1.1 的改动与测量”一节；更早版本的小节保留原文。凡有不一致，以版本最新的一节为准。无尽模式（`--endless`）还没有做。
 
 ## 它做什么
 
@@ -44,6 +44,7 @@ dotnet $sim trace --seed 5000 --full --difficulty D2 --out artifacts/cache/v115/
 ```
 
 - 所有模式都接受 `--config <路径>`（模拟候选数值）、`--difficulty D1..D5`（p1.1.5，缺省 D1，未知档位报错退出）和 `--log <文件>`（把屏幕输出同时写成 UTF-8 文件）。
+  `run` 与 `trace` 另接受 `--start-set <骰组>`（p1.1.6 W5B，缺省 `std`；编号按配置的 `startingSets` 校验，不认识的报错退出；其他模式给了它也报错退出），见“p1.1.6 起始骰组（W5B）”。
   不要用 PowerShell 的 `>` 重定向来存日志（中文会变成乱码），也不要接 `Select-Object -First N`（进程会在写出 JSON 之前被杀掉）。
 - 一次 300 局的 `run` 在 8 线程下约 20–40 分钟；结果与线程数无关（每个种子自成一局）。
   p1.1.1 实测：20 局、4 线程用了约 3.5 分钟，平均每局 31.3 秒（最慢的一局 119 秒，时间几乎都花在商店估值上）；按此推算 300 局在 4 线程下约 40 分钟（推算，未实跑）。
@@ -102,6 +103,44 @@ python tools/balance_sim/calibrate.py solve   --fit run_p115_d3_300.json --base 
   （保守实力 ≥ 1.3 × 1.5 × 目标）；首领关沿用该种子记录下来的“带减益 ÷ 不带减益”比例。它不知道目标变了以后机器人会怎样改变购物。
   `solve` 按目标反推：给定通关率，让六个四关段的死亡数相等、首领关比同段其他关难 `--boss-gap`、任何一关不低于 `--min-clear`。
 - `make_candidate.py`、`fill_plan.py` 与 `report_tables.py` 是 v0.8 方案用的旧脚本，输入是 `baseline/` 里冻结的旧配置。
+
+## p1.1.6 起始骰组（W5B）
+
+工作包 W5B（`docs/specs/v116/briefs/W5B_SIM_SETS.md`）。规则依据：`docs/specs/v116/RULES_DELTA.md` §9、`docs/specs/v116/M2_NOTES.md` §7 与会话代码（`GameSession.CreateRun`、`SetRollsDelta`、O08 的可买条件）。
+做法、查过的读取点与已知局限在 `docs/specs/v116/W5B_NOTES.md`。会话本身已按骰组开局、算投掷预算、管栏位上限（模拟器编译的就是它），所以这里只补模拟器**自己算**的地方。
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/cache/v116/w5b | Out-Null
+dotnet build tools/balance_sim/BalanceSim.csproj -c Release -o artifacts/cache/v116/w5b/bin
+$sim = "artifacts/cache/v116/w5b/bin/BalanceSim.dll"
+# 一个骰组整局：std / red / blue / ladder / elite / crowd（缺省 std）
+dotnet $sim run --start-set elite --first 5000 --seeds 8 --threads 4 --difficulty D3 --out run_elite_D3.json --log run_elite_D3.log
+dotnet $sim trace --start-set ladder --seed 5000 --full --difficulty D3 --out trace_ladder_D3_5000.json
+dotnet $sim verify --n 400000 --out verify_w5b.json --log verify_w5b.log   # 随机状态本身覆盖六个骰组，不接受 --start-set
+```
+
+- **参数**：`--start-set <id>` 只给 `run`、`trace`（会经 NewRun 开局的命令；`--grant` 是 `run` 的开关，照样可以同时用）。不写时 NewRun 不带骰组（与 M2 之前的命令相同，会话开标准骰组），
+  写 `std` 时 NewRun 带 `std`；两者逐局相同（W5B-2）。开局后核对会话开出的骰组，不符就报错。`cards`、`scen`、`stack`、`combos`、`probe`、`diamond`、`verify` 给了它就报错退出：
+  前五个从手搭的标准状态出发，`diamond` 读的状态文件自带骰组，`verify` 自己抽骰组。
+- **模拟器自己算的预算**：`Build.From`（实力估计与规划用的每手投掷）、`CheckQuotes`（关前预告的对照）都把本局骰组的投掷（`Build.SetRollsDelta`，读 `RunState.startingSetId`，没有骰组即标准）
+  传给 `ControllerRules.RollBudget`，所以精兵骰组 +1、首领的固定投掷次数压过它、破咒符或替罪羊解除后还回来，都由规则核心的同一个函数决定；过路费首领的预留按本局骰组的基础投掷算。
+  宁缺毋滥（C157）仍按配置的 5 颗（规则细则 9.1-f）。栏位上限、O08 的上架与可买、开局骰子、颜色等级、开局卡全由会话决定，模拟器不另算。
+- **每手的自检**：会话每发一手（`HandReady`，还没掷），机器人拿自己的预算（`Build.rollsPerHand`）与会话给的投掷次数比，不同就计入 `rollMismatch`（与预告不一致、被拒命令一样，应为 0，非 0 时退出码 1）。
+- **输出**：`run` 的 JSON 顶层与 `summary` 有 `startSet`；顶层另有 `startingSet`（各局开局的骰子、卡、颜色等级、栏位，终局栏位与买栏位次数，每手发到的投掷次数按情形计数：
+  无投掷类减益且无道具投掷时按计入的投掷附魔数分、首领的固定次数、首领的增减、道具加的次数）与 `rollMismatches`；`logs[]` 每局有 `startSet`、`startDice`（每颗 F01–F06 的点数与颜色，如 `1r2b3b4r5b6b`）、
+  `startCards`、`startColorLevels`、`startSlots`、`finalSlots`、`slotPurchases`、`rollMismatch`，每关 `handRolls`（每手的 `rolls`、`enchants`、`bonus`、`mod`、`fixedRolls`、`rollsDelta`、`mine`）。
+  屏幕摘要多三行（开局、栏位、每手投掷）。`trace` 文件头与 NewRun 一步带 `startingSetId`，离线重放核对开出的骰组；`run --dump-states` 的文件带 `startSet`。
+  `calibrate.py summary` 显示每份 `run` 的骰组（Markdown 表的档位一栏在非标准骰组时写成 `D3 elite`），`predict` / `solve` 列出 `--base` 与 `--fit` 的骰组。
+- **`verify`**：每例属于六个骰组之一（骰组相关的抽取用单独的随机流，其余抽取照旧）：颜色等级从骰组的起始等级起抽（深蓝的全蓝 2–12），栏位从骰组的起点抽到上限（人海 5–6），剩余投掷抽到骰组的预算（精兵 0–4）。
+  一半的样例前几颗骰子换成骰组印好的骰子（`DiceFactory.CreateFromSet`），其中一半再把永久骰数设成骰组的颗数（精兵 4、人海 6，宁缺毋滥与精兵简政读它）、把骰组的开局卡（阶梯的 C83，一星、无附魔、成长 0）插进卡列。
+  覆盖表新增 `v116 set ` 开头的条目（每个骰组都登记，任何一条为 0 即判失败）：每个骰组“印好的骰子被提交”“全部印好的骰子都在”；赤红、深蓝、阶梯“提交了与标准骰不同的面”；阶梯“对面点数不是 7 减本面”；
+  深蓝“全蓝在起始等级 2 计分 / 高于起始等级 / 只用骰组的骰子”；阶梯“开局卡 C83 与骰组骰子一起触发”；精兵“剩 4 次投掷”、精兵与人海“宁缺毋滥 / 精兵简政读骰组的永久骰数”；人海“在栏位上限 6”“留白在栏位上限 6”。
+- `ConfigValidationRelaxed.cs` 补了 M2 加的五个骰组读取函数（照抄）与骰组的结构校验（照真实 `ValidateStartingSets`，不查显示文字）。`tests/test_v116_balance_sim.py` 钉住：真实校验文件里被编译代码用到的成员替身都有、
+  五个骰组函数逐字相同、模拟器里每一处 `RollBudget` 都传骰组的投掷、`totalRollsPerHand` / 配置的栏位 / `initialDiceCount` 只在规则允许的地方读。
+
+### W5B 的测量
+
+见 `docs/specs/v116/W5B_NOTES.md` §5（原始输出在 `artifacts/cache/v116/w5b/out/`，不入库）。
 
 ## p1.1.6 的改动与测量（W5A）
 

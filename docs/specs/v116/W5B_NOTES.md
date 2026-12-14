@@ -1,0 +1,120 @@
+# V1.1.6 W5B 说明：模拟器支持起始骰组（`--start-set`）
+
+任务书：[briefs/W5B_SIM_SETS.md](briefs/W5B_SIM_SETS.md)。规则依据：[RULES_DELTA.md](RULES_DELTA.md) §9、[M2_NOTES.md](M2_NOTES.md)（§7 是写给本包的清单）与会话代码
+（`Core/Session/GameSession.cs` 的 `CreateRun`、`SetRollsDelta`、`InitialRollBudget`，`GameSession.Shop.cs` 的 O08 可买条件，`GameSession.Submission.cs` 解除减益时的投掷差）。
+工具说明在 `tools/balance_sim/README.md` 的“p1.1.6 起始骰组（W5B）”一节。
+
+状态：草稿，验收运行进行中（§5 写完后更新本行）。
+
+## 1 输入版本
+
+- 分支 `codex/v1.1.6`，开工时 HEAD `913e6e73f`（任务书 `419566c34` 之后一个只改 STATE 的提交）。本包期间 `DicePrototype/**`、配置、规格都没有变动。
+- 配置 `DicePrototype/Assets/Game/Data/P0Config.json`（p1.1.6）。.NET SDK 10.0.403。构建与原始输出在 `artifacts/cache/v116/w5b/`（不入库）。
+
+## 2 提交
+
+| 提交 | 内容 |
+| --- | --- |
+| `8cd7118fc` | 只让模拟器重新通过编译：M2 在 `ConfigValidation.cs` 加了五个骰组读取函数，会话调用它们，而模拟器编译的是替身 `ConfigValidationRelaxed.cs`，开工时的模拟器在 M2 的 Core 上编译不过（8 处 CS1061）。照抄这五个成员。**这个提交就是 W5B-2 的“改动前的模拟器”**（与 W5A 的做法相同） |
+| `96c48f8f5` | `--start-set`；模拟器自己算的预算读本局骰组；每手自检；输出；`verify` 覆盖六个骰组；`calibrate.py` 显示骰组；`tests/test_v116_balance_sim.py` 的新测试 |
+| 之后的提交 | 替身里骰组的结构校验；README 与本文 |
+
+## 3 做法
+
+### 3.1 参数
+
+`run`、`trace` 接受 `--start-set <id>`。不写时 NewRun 不带骰组（会话开标准骰组，与 M2 之前的命令一样）；写了就带这个编号。编号必须是配置 `startingSets` 里的一个，否则打印认识的编号、退出码 2；
+其他模式（`verify`、`cards`、`scen`、`stack`、`combos`、`probe`、`diamond`）给了它也退出码 2：它们不经 NewRun 开局（前五个从手搭的标准状态出发，`diamond` 读的状态文件自带骰组，`verify` 自己抽骰组）。
+开局后核对会话开出的骰组与要求的一致。`--grant` 照常可以与它同时用（送卡加在骰组开局之后，会话按骰组的栏位校验状态）。
+
+### 3.2 模拟器自己算的预算
+
+模拟器不实现规则，只在三处自己调规则核心的预算函数、读配置的基础值；这三处都改成读本局骰组（`Build.SetRollsDelta(cfg, state)` = `cfg.StartingSet(state.startingSetId).rollsPerHandDelta`，
+与 `GameSession.SetRollsDelta` 相同，没有骰组的状态算标准骰组）：
+
+- `Fast.cs` `Build.From`：没有给定投掷次数时（商店估值、关前估值、`DisableRandomPerHand` 的平均、`diamond` 命令）`ControllerRules.RollBudget(..., setRollsDelta)`。
+- `Runner.cs` `CheckQuotes`：关前预告的对照也传骰组的投掷（会话的 `InitialRolls` 传了；不传的话精兵骰组的每个首领关都会记一次预告不一致）。
+- `Runner.cs` 过路费首领的金币预留：`过路费 × (基础投掷 − 1) × 提交次数`，基础投掷 = 3 + 骰组的投掷。
+
+所以“精兵 +1、首领的固定投掷次数压过它、破咒符 / 替罪羊解除后还回来”与会话由同一个函数决定：`RollBudget` 遇到 `RollsFixed` 直接返回固定值；
+减益解除后模拟器的 `StageCtx` 不再带减益，预算又是 3 + 附魔 + 骰组。关前带减益的预告（`session.InitialRolls`）本来就来自会话。
+
+### 3.3 每手自检与输出
+
+- 会话每发一手（`HandReady`，还没掷，还没用道具），机器人用 `Build.From(state, inStage)` 算自己的预算，与会话给的 `hand.rollsRemaining` 比；不同记入 `rollMismatch`（退出码 1）。
+  这一手同时记进 `StageLog.handRolls`（会话给的次数、会话计入的投掷附魔数、本关道具加的次数、在场的减益与它的固定次数 / 增减、机器人的预算）。
+- `run` 的输出见 README。W5B-3 的逐项核对（精兵每手、人海栏位、深蓝等级、阶梯开局卡、骰面）就读这些字段：`logs[].startDice / startCards / startColorLevels / startSlots / finalSlots / slotPurchases`、`stages[].handRolls`、`stages[].slots`。
+
+### 3.4 `verify`
+
+快速计分本身不认识骰组（规则核心的计分也不认识）：骰组只改变计分的输入。所以 `verify` 的做法是让随机状态里出现骰组会带来的输入，由原有的逐例对拍判定：
+
+- 每例先用单独的随机流（种子 9116）抽一个骰组，`RunState.startingSetId` 设成它（`Build.From` 因此按它算投掷）。原有的抽取一个不少、顺序不变，只有三处的范围按骰组：
+  颜色等级从骰组的起始等级抽到 12（深蓝的全蓝 2–12，其余 0–12 与原来相同）；栏位从骰组的起点抽到上限（人海 5–6，其余 5–7 与原来相同；原有的“六分之一为 0”保留）；
+  剩余投掷 0 到 3 + 骰组的投掷（精兵 0–4，其余 0–3 与原来相同）。
+- 一半的样例把前 min(骰子数, 骰组颗数) 颗骰子换成骰组印好的骰子（`DiceFactory.CreateFromSet`：骰组的点数与颜色、权重 1、无纹理、非黄金、非玻璃、永久）；其余骰子仍是原来的随机骰子（代表之后得到或改过的骰子）。
+  这些样例里再各有一半：永久骰数取骰组的颗数（精兵 4、人海 6；宁缺毋滥、精兵简政读它）；骰组的开局卡按骰组给的样子插进卡列任意位置（阶梯的 C83：一星、无附魔、成长 0），并让朝上面的引导照“持有 C83”处理。
+- 覆盖表新增 `v116 set ` 开头的条目（六个骰组每例都登记，所以没抽到的骰组也会显示为 0；任何一条为 0 即判失败）。条目是按配置推出来的，不写死骰组编号：
+  印好的骰子被提交、全部印好的骰子都在（六个骰组）；提交了与标准骰同一面不同的面（赤红、深蓝、阶梯）；对面点数之和不是 7（阶梯）；起始颜色等级上计分、高于起始等级计分、只用骰组骰子凑成的颜色（深蓝）；
+  开局卡与骰组骰子一起触发（阶梯）；剩余投掷等于骰组的预算（精兵 4）；宁缺毋滥与精兵简政读骰组的永久骰数（精兵、人海；人海 6 颗时精兵简政不给倍率，条目是“持有”）；在栏位上限、留白在栏位上限（人海 6）。
+
+### 3.5 替身校验
+
+`ConfigValidationRelaxed.cs` 照抄了五个骰组读取函数，`Validate()` 加了骰组的结构校验（照真实 `ValidateStartingSets`：六个编号按顺序、骰面合法、开局卡存在且不重复、颜色等级与栏位在一局的范围内、
+标准骰组等于 `diceDefinition` × `initialDiceCount`；不查显示文字的长度）。候选配置改的只是目标，不受影响。
+
+## 4 查过的读取点
+
+按任务书的范围查了 `tools/balance_sim/*.cs` 里所有读 `initialDiceCount`、`totalRollsPerHand`、`initialControllerSlots`、`maxOrdinaryControllerSlots`、颜色等级、`diceDefinition`、
+自己生成骰子（`DiceFactory.CreateStandard`）、调 `RollBudget` / `Capacity` / `SubmissionBudget` 的地方，以及新局命令。
+
+### 4.1 改了的
+
+| 位置 | 原来 | 现在 |
+| --- | --- | --- |
+| `Runner.cs` `PlayRun` 的 NewRun（任务书所说第 357 行） | 不带骰组 | 带 `--start-set`（不写时不带），开局后核对 |
+| `Fast.cs` `Build.From` 的 `RollBudget`（任务书所说第 497 行） | 不传 `setRollsDelta` | 传本局骰组的投掷 |
+| `Runner.cs` `CheckQuotes` 的 `RollBudget`（任务书所说第 711 行） | 同上 | 同上 |
+| `Runner.cs` 过路费预留（任务书所说第 1521 行） | `cfg.totalRollsPerHand - 1` | 加骰组的投掷 |
+| `Program.cs` `Verify` 的随机状态（任务书所说第 296 行一带） | 标准骰组的栏位范围、颜色等级 0–12、剩余投掷 0–3、只有随机骰子 | 见 §3.4 |
+| `Runner.cs` 实力缓存的键 | 不含骰组 | 含骰组编号（一局只有一个骰组，只是保险） |
+| `Program.cs` `Trace` | 文件头与 NewRun 一步只有难度 | 加 `startingSetId`，重放核对 |
+| `ConfigValidationRelaxed.cs` | 没有骰组函数与校验 | §3.5 |
+
+### 4.2 查过、不用改的
+
+| 位置 | 读的东西 | 为什么不改 |
+| --- | --- | --- |
+| `Fast.cs` `Params`：`initialDice = c.initialDiceCount`（宁缺毋滥 C157 的快速计分） | 配置的 5 颗 | 规则细则 9.1-f：宁缺毋滥仍与配置的 5 颗比较（精兵开局读少 1 颗，×3；人海开局 6 颗不缺，只有底倍率 ×2）。规则核心 `ScoreCalculator` 也读 `cfg.initialDiceCount`；`verify` 的“宁缺毋滥读骰组的永久骰数”条目对拍了这一点 |
+| `Program.cs` `Fresh()`（任务书所说第 90 行） | NewRun 不带骰组 | 只给分析模式（`cards`、`scen`、`stack`、`combos`、`probe`、`verify` 的基底）造起点状态；这些模式不接受 `--start-set`。`verify` 在它之上每例设骰组 |
+| `Runner.cs` `AtStageStart`：雇佣兵 C136 的临时骰 `DiceFactory.CreateStandard` | 标准骰 | 9.1-d：对局中新得到的骰子照现行规则生成，与骰组无关（会话也用 `CreateStandard`） |
+| `Program.cs` `Verify` 里骰组骰子之外的随机骰子、`scen` / `cards` / `stack` 的 `AddDice` 与 C136 场景、`Combos.cs` 的 `CreateStandard` 与 `ColorOfPip`（读 `diceDefinition`） | 标准骰 | 前者代表之后得到或改过的骰子（9.1-d）；后几处是手搭的标准场景，不开局 |
+| `ConfigValidationRelaxed.cs` `ValidateFaces(DiceFactory.CreateStandard(...))` | 标准骰 | 只校验 `diceDefinition` 的面 |
+| `Runner.cs` 商店里 O08（扩充栏位）的候选 | `s.controllerSlots`（状态）、`session.PurchaseError` | 不读配置的上限；会话按骰组上限决定上不上架、能不能买（9.1-g）。人海到 6 个栏位后货架上没有 O08 |
+| `Runner.cs` C112 的空栏位、`fits`（买卡后是否放得下）、`Fast.cs` 的空栏位（C151、C48）、`Program.cs` 场景的 `controllerSlots = 7` | 状态里的栏位数 | 读的是本局实际的栏位；场景是手搭的 |
+| 颜色等级（`Fast.cs` 的 `blueLv / redLv`、`Runner.cs` 的缓存键与 `Snap`、研习与升级的估值） | 状态里的等级；升级的上限 `cfg.maxColorLevel` | 没有任何地方假设起始等级；上限各骰组相同 |
+| `Runner.cs` 局中决策（`Select`、`Decide`、过路费的可负担次数） | `hand.rollsRemaining`（会话） | 会话给的就是骰组的预算 |
+| `Runner.cs` `Preview` 的首领预告上下文 | `session.InitialRolls`、`EffectiveCapacity`、`InitialSubmissions` | 会话的数，已含骰组 |
+| `Runner.cs` `HandStats.RollsPerHand` 的 3、`DicePerHand` 的 4 | 没有模拟手牌时的先验 | 商店统计总是先模拟 32 手（`hands > 0`），先验用不到 |
+| `Runner.cs` 道具与附魔的固定估值（I07“每手多 1 次”2.5、O11 的附魔期望） | 常数 | 不读基础投掷；实测的部分（带投掷附魔的卡的实力）经 `Build.From`，已含骰组 |
+| `Combos.cs` `r.rolls = b.rollsPerHand` | `Build.From` | 搭配试算从 `Fresh()` 的标准状态与规格出发，不开局 |
+| `Diamond.cs` | `Runner.MeasurePower` → `Build.From` | 读状态文件里的骰组（`run --dump-states` 写出的 `RunState` 带 `startingSetId`），不用改 |
+| `cfg.submissionsPerStage`、`cfg.initialSubmitCapacity`、`maxSubmitCapacity`、`maxPermanentDice` | — | 9.1-b：各骰组相同 |
+
+`tests/test_v116_balance_sim.py` 把这一节的结论钉成静态检查：模拟器里每一处 `RollBudget` 都传骰组的投掷；读 `totalRollsPerHand` 的行都加骰组的投掷；
+不读配置的 `initialControllerSlots` / `maxOrdinaryControllerSlots`（`verify` 拿骰组与配置比较的那一行除外）；`initialDiceCount` 只在宁缺毋滥与 `verify` 的覆盖条目里读。
+
+## 5 验收（本机，2026-12-14；原始输出在 `artifacts/cache/v116/w5b/out/`，比较与核对脚本在 `artifacts/cache/v116/w5b/`，都没有入库）
+
+运行中，结果写完后更新。
+
+## 6 规则核心、会话与规格的对照
+
+见 §5 之后的更新。
+
+## 7 已知局限与留给后面的事
+
+- 无尽（`--endless`）不在本包（M3）。
+- `trace --start-set` 写出的非标准骰组记录，发行包的回放器（`PlayerVerification` 经界面点“新局”）现在开不出来：界面还没有骰组选择（W7）。`tools/replay_v115.py` 读 NewRun 时也不看骰组。标准骰组的记录不受影响（NewRun 一步多了 `"startingSetId": null`，回放器忽略不认识的字段）。
+- 分析模式（`cards`、`scen`、`stack`、`combos`）没有按骰组扩展，只在标准状态上量。
+- 机器人没有按骰组调整打法（例如阶梯骰组不会刻意凑顺子、深蓝骰组不会刻意留蓝）；它照现有的估值对待骰组给的骰子与开局卡，开局卡可能被卖掉。骰组校准（W6 第 3 步）的结果受这一点影响。

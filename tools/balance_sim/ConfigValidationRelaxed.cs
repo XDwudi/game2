@@ -90,6 +90,21 @@ namespace DiceCraft.Core
                 Check(m.amount > 100 && difficulties.All(d => Enumerable.Range(0, stages.Length).Where(i => stages[i].stageKind == "boss").All(i => (ExactScoreMath.Parse(d.normalTargets[i]) * m.amount) % 200 == 0)), "TargetPercent must keep boss targets even integers: " + m.id);
             // p1.1.1 structure the simulator relies on: the unique multiplier list and the growth catch-up steps.
             Check(shop != null && shop.uniqueControllerIds != null && growthCatchupPerCycle != null && enchantRules != null && enchantRules.shopChanceByCyclePercent != null && enchantRules.shopChanceByCyclePercent.Length == 8, "p1.1.1 shop and growth fields.");
+            // p1.1.6 W5B (RULES_DELTA 9, 12-b): the starting sets, as the real ValidateStartingSets checks their structure (the
+            // display texts are not checked): the six sets in order, legal dice, known cards, levels and limits inside a run's,
+            // and the standard set equal to diceDefinition x initialDiceCount (what C157 and verify's "standard face" read).
+            Check(startingSets != null && startingSets.Select(s => s?.id).SequenceEqual(StartingSetIds), "Starting sets: the six ids in order.");
+            foreach (var s in startingSets)
+            {
+                Check(s.dice != null && s.dice.Length >= 1 && s.dice.Length <= maxPermanentDice && s.dice.All(d => d != null && d.faces != null && d.faces.Length == 6
+                    && d.faces.All(f => f != null && f.pipValue >= minPipValue && f.pipValue <= maxPipValue && (f.colorId == "red" || f.colorId == "blue"))), "Starting set dice: " + s.id);
+                Check(s.startControllerIds != null && s.startControllerIds.Distinct(StringComparer.Ordinal).Count() == s.startControllerIds.Length && s.startControllerIds.All(id => controllers.Any(c => c.id == id)), "Starting set cards: " + s.id);
+                Check(s.colorLevels != null && s.colorLevels.all_blue >= 0 && s.colorLevels.all_blue <= maxColorLevel && s.colorLevels.all_red >= 0 && s.colorLevels.all_red <= maxColorLevel, "Starting set colour levels: " + s.id);
+                Check(s.rollsPerHandDelta >= 0 && s.initialControllerSlots >= 1 && s.initialControllerSlots <= s.maxOrdinaryControllerSlots && s.maxOrdinaryControllerSlots <= maxOrdinaryControllerSlots && s.startControllerIds.Length <= s.initialControllerSlots, "Starting set limits: " + s.id);
+            }
+            var std = startingSets[0];
+            Check(std.dice.Length == initialDiceCount && std.dice.All(d => d.faces.Select(f => f.pipValue + ":" + f.colorId).SequenceEqual(diceDefinition.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.pipValue + ":" + f.colorId)))
+                && std.startControllerIds.Length == 0 && std.colorLevels.all_blue == 0 && std.colorLevels.all_red == 0 && std.rollsPerHandDelta == 0 && std.initialControllerSlots == initialControllerSlots && std.maxOrdinaryControllerSlots == maxOrdinaryControllerSlots, "The standard set must equal diceDefinition x initialDiceCount (RULES_DELTA 12-b).");
         }
         public string Opposite(string id)
         {
