@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using System.Text;
 using System.Threading;
@@ -33,6 +34,17 @@ namespace DiceCraft
     /// v1.1.5 (docs/specs/v115/RULES_DELTA.md 8.3): a second value, highestDifficultyCleared (0-5), the highest
     /// difficulty tier a formal run has cleared (reached RunWon); tier n + 1 can be chosen once tier n is cleared. It
     /// only ever rises, is not tied to a configuration version, and reads as 0 when missing.
+    ///
+    /// v1.1.6 (docs/specs/v116/RULES_DELTA.md 9.3): the record is kept per starting set. The file is "schema" 2 with a member
+    /// "sets": for each set id (GameConfig.StartingSetIds) {"highestDifficultyCleared": 0-5, "endless": {difficulty id: endless
+    /// stages cleared, only those played}}. The two older members stay: highestDifficultyCleared is the standard set's and is
+    /// written equal to sets.std, so an older game reads the standard set's record. Reading (9.3-e): a file without "schema",
+    /// or with "schema" 1, holds the standard set alone (its "sets" is not read); in a "schema" 2 file an unknown set id or
+    /// difficulty id is ignored, and a set whose entry is not sound (a value that is not a whole number in range, a member of
+    /// the wrong kind or given twice) has no record. A file that is not one sound object, whose own members are not sound,
+    /// whose "schema" is not 1 or 2 (a newer one included) or whose "sets" is not an object is damaged, read as above (the
+    /// backup when it is sound, else nothing: the standard set at tier 1), and replaced at the next formal note. Every value
+    /// only rises, and a write takes the higher of each value the file and memory hold, as before.
     /// </summary>
     public sealed class FormalRecordStore
     {
@@ -40,6 +52,11 @@ namespace DiceCraft
         public const string Field = "historicalHighestHandScore";
         public const string DifficultyField = "highestDifficultyCleared";
         public const int MaxDifficultyTier = 5;
+        /// <summary>v1.1.6 (RULES_DELTA 9.3-c): the file's format number, the per-set table and a set's endless table.</summary>
+        public const string SchemaField = "schema", SetsField = "sets", EndlessField = "endless";
+        /// <summary>v1.1.6: the format this version writes and the newest it reads.</summary>
+        public const int Schema = 2;
+        private static string[] SetIds => GameConfig.StartingSetIds;
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
         // v1.1.5 (independent review round 4, F09): a record file is read as strict UTF-8. Decoding with replacement turned a
         // broken byte inside a string member into U+FFFD, so a damaged file still read as one sound object.
@@ -62,8 +79,9 @@ namespace DiceCraft
         /// does not cost a parse on every note.
         /// </summary>
         public string HistoricalHighestHandScoreText => scoreText;
-        /// <summary>v1.1.5: the highest difficulty tier (1-5) a formal run has cleared; 0 before the first clear.</summary>
-        public int HighestDifficultyCleared { get; private set; }
+        /// <summary>v1.1.5: the highest difficulty tier (1-5) a formal run has cleared; 0 before the first clear.
+        /// v1.1.6 (RULES_DELTA 9.3-c): the standard set's; <see cref="HighestDifficultyClearedIn"/> gives any set's.</summary>
+        public int HighestDifficultyCleared => tiers[0];
         /// <summary>What the last load found wrong (for the log only), or null.</summary>
         public string LastLoadIssue { get; private set; }
         /// <summary>What the last failed write reported (for the log only), or null.</summary>
@@ -79,8 +97,11 @@ namespace DiceCraft
         /// or (review round 5 F11) a write was due while the file, or the backup standing in for it, could not be read.
         /// </summary>
         public bool PendingWrite { get; private set; }
-        /// <summary>v1.1.5: the tier the last note opened (a formal RunWon above every tier cleared before), else 0.</summary>
+        /// <summary>v1.1.5: the tier the last note opened (a formal RunWon above every tier cleared before), else 0.
+        /// v1.1.6: a tier of the noted run's starting set, named by <see cref="ClearedSetByLastNote"/>.</summary>
         public int ClearedByLastNote { get; private set; }
+        /// <summary>v1.1.6: the starting set whose tier the last note cleared (with <see cref="ClearedByLastNote"/>), else null.</summary>
+        public string ClearedSetByLastNote { get; private set; }
         /// <summary>
         /// v1.1.5 (review round 5): the file, or the backup standing in for a damaged or missing file, could not be read when
         /// last looked at (another program held it), so memory may hold less than the file. <see cref="Recheck"/> looks again.
@@ -89,6 +110,10 @@ namespace DiceCraft
         // The score as the canonical decimal it was read or noted as, and its value once parsed (v1.1.5, review round 5).
         private string scoreText = "0";
         private BigInteger? scoreValue;
+        // v1.1.6 (RULES_DELTA 9.3-c): per starting set (in GameConfig.StartingSetIds order, the standard set first) the highest
+        // tier cleared and, per difficulty tier, the endless stages cleared.
+        private readonly int[] tiers = new int[SetIds.Length];
+        private readonly int[,] endless = new int[SetIds.Length, MaxDifficultyTier];
 
         public FormalRecordStore(string path)
         {
@@ -106,7 +131,7 @@ namespace DiceCraft
         private void LoadNow()
         {
             LastLoadIssue = null; PendingWrite = false; ReadBlocked = false;
-            SetScore("0"); HighestDifficultyCleared = 0;
+            SetScore("0"); Array.Clear(tiers, 0, tiers.Length); Array.Clear(endless, 0, endless.Length);
             if (string.IsNullOrEmpty(RecordPath)) return;
             var main = Inspect(RecordPath, out string body, out string issue);
             if (main == FileKind.Sound) { Take(body); return; }
@@ -121,8 +146,8 @@ namespace DiceCraft
         }
         private void Take(string body)
         {
-            TryReadRecord(body, out string score, out int cleared, out _, out _, out _, out _);
-            SetScore(score); HighestDifficultyCleared = cleared;
+            if (!TryReadRecord(body, out var record)) return;
+            SetScore(record.score); Array.Copy(record.tiers, tiers, tiers.Length); Array.Copy(record.endless, endless, endless.Length);
         }
         private void SetScore(string canonical) { scoreText = canonical; scoreValue = null; }
 
@@ -152,21 +177,53 @@ namespace DiceCraft
         /// </summary>
         public bool NoteRun(RunState state, bool practice = false)
         {
-            ClearedByLastNote = 0;
+            ClearedByLastNote = 0; ClearedSetByLastNote = null;
             if (state == null || practice || state.isDebug || state.debugWorkspace) return false;
             // v1.1.5: a formal run that reached RunWon clears its difficulty tier (the higher record is kept).
-            int tier = state.phase == "RunWon" ? DifficultyTier(state.difficultyId) : 0;
-            bool cleared = tier > HighestDifficultyCleared;
-            if (cleared) { HighestDifficultyCleared = tier; ClearedByLastNote = tier; }
+            // v1.1.6 (RULES_DELTA 9.3-b): the tier of the run's own starting set (a run without one is a standard run, as
+            // NewRun makes it); a set this version does not know clears nothing, like an unknown difficulty.
+            int set = SetIndex(state.startingSetId);
+            int tier = state.phase == "RunWon" && set >= 0 ? DifficultyTier(state.difficultyId) : 0;
+            bool cleared = tier > (set >= 0 ? tiers[set] : MaxDifficultyTier);
+            if (cleared) { tiers[set] = tier; ClearedByLastNote = tier; ClearedSetByLastNote = SetIds[set]; }
             bool rose = Raise(state.highestHandScore, cleared);
             return rose || cleared;
+        }
+
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 9.3-c, 10.4-b): raises the endless record of a starting set at a difficulty to the endless stages
+        /// cleared, when that is more than it holds, and writes it like any other value (the flow that decides when a run's
+        /// endless count is noted, formal runs only, is work package M3). Returns true when it rose.
+        /// </summary>
+        public bool RaiseEndless(string setId, string difficultyId, int stagesCleared)
+        {
+            int set = SetIndex(setId), tier = DifficultyTier(difficultyId);
+            bool rose = set >= 0 && tier > 0 && stagesCleared > endless[set, tier - 1];
+            if (rose) endless[set, tier - 1] = stagesCleared;
+            Raise(null, rose);
+            return rose;
         }
 
         /// <summary>v1.1.5: the tier number of a difficulty id ("D1" -> 1 ... "D5" -> 5); 0 for anything else.</summary>
         public static int DifficultyTier(string difficultyId)
             => difficultyId != null && difficultyId.Length == 2 && difficultyId[0] == 'D' && difficultyId[1] >= '1' && difficultyId[1] <= (char)('0' + MaxDifficultyTier) ? difficultyId[1] - '0' : 0;
-        /// <summary>v1.1.5: tier 1 is always open; tier n once tier n - 1 has been cleared.</summary>
+        /// <summary>v1.1.5: tier 1 is always open; tier n once tier n - 1 has been cleared. v1.1.6: of the standard set.</summary>
         public bool IsDifficultyUnlocked(int tier) => tier >= 1 && tier <= MaxDifficultyTier && tier <= HighestDifficultyCleared + 1;
+
+        // ---- v1.1.6 (RULES_DELTA 9.3-a, 9.3-b, 9.3-d): what the new-run panel reads; it never works these out itself ----
+        /// <summary>The place of a set id in GameConfig.StartingSetIds; null or empty is the standard set; -1 for an unknown id.</summary>
+        public static int SetIndex(string setId) => string.IsNullOrEmpty(setId) ? 0 : Array.IndexOf(SetIds, setId);
+        /// <summary>The highest tier (1-5) a formal run of this set has cleared; 0 before its first clear or for an unknown set.</summary>
+        public int HighestDifficultyClearedIn(string setId) { int k = SetIndex(setId); return k < 0 ? 0 : tiers[k]; }
+        /// <summary>9.3-a: the standard set is always open; the other five once the standard set has cleared any tier.</summary>
+        public bool IsStartingSetUnlocked(string setId) { int k = SetIndex(setId); return k == 0 || (k > 0 && tiers[0] >= 1); }
+        /// <summary>9.3-b: the highest tier of this set that can be chosen (tier 1 once the set is open, then one above the set's
+        /// own highest clear, at most 5); 0 while the set is not open or for an unknown set.</summary>
+        public int HighestUnlockedTier(string setId) => IsStartingSetUnlocked(setId) ? Math.Min(MaxDifficultyTier, tiers[SetIndex(setId)] + 1) : 0;
+        /// <summary>9.3-a, 9.3-b: whether this tier of this set can be chosen.</summary>
+        public bool IsDifficultyUnlocked(string setId, int tier) => tier >= 1 && tier <= HighestUnlockedTier(setId);
+        /// <summary>10.4-b, A25: the endless stages a formal run of this set cleared at this difficulty (0: none recorded).</summary>
+        public int EndlessStagesCleared(string setId, string difficultyId) { int k = SetIndex(setId), t = DifficultyTier(difficultyId); return k < 0 || t == 0 ? 0 : endless[k, t - 1]; }
 
         /// <summary>Raises the record to this score when it is higher (a canonical decimal string). Returns true when it rose.</summary>
         public bool Raise(string score) => Raise(score, false);
@@ -201,7 +258,7 @@ namespace DiceCraft
                             return Holds(body);
                         case FileKind.Missing:
                             // An empty record needs no file, unless a backup is there to be written back.
-                            return scoreText == "0" && HighestDifficultyCleared == 0 && !File.Exists(RecordPath + ".backup");
+                            return scoreText == "0" && IsEmptyTable() && !File.Exists(RecordPath + ".backup");
                         case FileKind.Unreadable:
                             return true;
                         default:
@@ -210,16 +267,34 @@ namespace DiceCraft
                 }
             }
         }
-        /// <summary>Whether a sound record's text holds exactly the record in memory (compared as text, nothing parsed).</summary>
+        /// <summary>Whether a sound record's text holds exactly the record in memory (compared as text, nothing parsed).
+        /// v1.1.6: every value of every set as it reads (9.3-e).</summary>
         private bool Holds(string body)
-            => TryReadRecord(body, out string score, out int tier, out _, out _, out _, out _) && score == scoreText && tier == HighestDifficultyCleared;
-        /// <summary>Takes the higher of each value a sound record's text holds: a record never goes down.</summary>
+        {
+            if (!TryReadRecord(body, out var record) || record.score != scoreText) return false;
+            for (int k = 0; k < tiers.Length; k++) if (record.tiers[k] != tiers[k]) return false;
+            for (int k = 0; k < tiers.Length; k++) for (int t = 0; t < MaxDifficultyTier; t++) if (record.endless[k, t] != endless[k, t]) return false;
+            return true;
+        }
+        private bool IsEmptyTable()
+        {
+            foreach (int tier in tiers) if (tier != 0) return false;
+            foreach (int stages in endless) if (stages != 0) return false;
+            return true;
+        }
+        /// <summary>Takes the higher of each value a sound record's text holds: a record never goes down. v1.1.6: per set and
+        /// per endless entry; the last note's clear is not its own when the file already holds that set's tier.</summary>
         private void Merge(string body)
         {
-            if (!TryReadRecord(body, out string fileScore, out int fileTier, out _, out _, out _, out _)) return;
-            if (CompareScores(fileScore, scoreText) > 0) SetScore(fileScore);
-            if (fileTier >= ClearedByLastNote) ClearedByLastNote = 0;
-            if (fileTier > HighestDifficultyCleared) HighestDifficultyCleared = fileTier;
+            if (!TryReadRecord(body, out var record)) return;
+            if (CompareScores(record.score, scoreText) > 0) SetScore(record.score);
+            int cleared = SetIndex(ClearedSetByLastNote);
+            if (ClearedSetByLastNote != null && cleared >= 0 && record.tiers[cleared] >= ClearedByLastNote) { ClearedByLastNote = 0; ClearedSetByLastNote = null; }
+            for (int k = 0; k < tiers.Length; k++)
+            {
+                if (record.tiers[k] > tiers[k]) tiers[k] = record.tiers[k];
+                for (int t = 0; t < MaxDifficultyTier; t++) if (record.endless[k, t] > endless[k, t]) endless[k, t] = record.endless[k, t];
+            }
         }
 
         /// <summary>A canonical decimal: digits only, no sign, no leading zero except "0" itself.</summary>
@@ -244,12 +319,21 @@ namespace DiceCraft
         /// that is not an object, or a field that is not a canonical decimal, is damage.
         /// </summary>
         public static bool TryParseRecord(string text, out BigInteger value) => TryParseRecord(text, out value, out _);
-        /// <summary>v1.1.5: both values. A missing difficulty field is 0; anything but a whole number 0-5 is damage.</summary>
+        /// <summary>v1.1.5: both values. A missing difficulty field is 0; anything but a whole number 0-5 is damage.
+        /// v1.1.6: the standard set's tier as 9.3-e reads it (sets.std in a "schema" 2 file when its entry is sound).</summary>
         public static bool TryParseRecord(string text, out BigInteger value, out int cleared)
         {
-            value = BigInteger.Zero;
-            if (!TryReadRecord(Body(text), out string score, out cleared, out _, out _, out _, out _)) return false;
-            value = ParseCanonical(score); return true;
+            value = BigInteger.Zero; cleared = 0;
+            if (!TryReadRecord(Body(text), out var record)) return false;
+            value = ParseCanonical(record.score); cleared = record.tiers[0]; return true;
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 9.3-e): the tier of every starting set (GameConfig.StartingSetIds order) and the endless
+        /// stages of every set and difficulty (indexed by tier - 1) a record file's text holds; false when it is damaged.</summary>
+        public static bool TryParseSets(string text, out int[] setTiers, out int[,] endlessStages)
+        {
+            setTiers = new int[SetIds.Length]; endlessStages = new int[SetIds.Length, MaxDifficultyTier];
+            if (!TryReadRecord(Body(text), out var record)) return false;
+            setTiers = record.tiers; endlessStages = record.endless; return true;
         }
         /// <summary>
         /// v1.1.5 (independent review round 4, F09): the object's text without one opening byte-order mark and without JSON
@@ -269,48 +353,148 @@ namespace DiceCraft
         /// keep higher tiers open. A field given twice is damage too. The positions of the two values are returned so a
         /// write changes exactly those members. The score is returned as its canonical digits ("0" when the member is
         /// missing); no number is parsed here.
+        /// v1.1.6 (RULES_DELTA 9.3-c, 9.3-e): two more members of the object's own, each at most once: "schema" (missing is 1;
+        /// it must be the number 1 or 2, so a newer schema is damage too) and "sets" (read in a "schema" 2 file only, where it
+        /// must be an object; the entries are read by <see cref="ReadSets"/>). The standard set's tier is sets.std when that
+        /// entry is sound, else the top-level member.
         /// </summary>
-        private static bool TryReadRecord(string body, out string score, out int cleared, out int scoreAt, out int scoreLength, out int tierAt, out int tierLength)
+        private static bool TryReadRecord(string body, out RecordText record)
         {
-            score = "0"; cleared = 0;
-            if (!TryScanRecord(body, out scoreAt, out scoreLength, out tierAt, out tierLength)) return false;
-            if (scoreAt >= 0)
+            record = new RecordText();
+            var members = new List<Member>();
+            int end = 0;
+            if (!TryScanObject(body, ref end, members) || end != body.Length) return false;
+            foreach (var m in members)
+            {
+                // A key is compared by what it says, so an escaped spelling of a field name is that field (and a second one).
+                if (m.key == Field) { if (record.scoreAt >= 0) return false; record.scoreAt = m.at; record.scoreLength = m.length; }
+                else if (m.key == DifficultyField) { if (record.tierAt >= 0) return false; record.tierAt = m.at; record.tierLength = m.length; }
+                else if (m.key == SchemaField) { if (record.schemaAt >= 0) return false; record.schemaAt = m.at; record.schemaLength = m.length; }
+                else if (m.key == SetsField) { if (record.setsAt >= 0) return false; record.setsAt = m.at; record.setsLength = m.length; }
+            }
+            if (record.scoreAt >= 0)
             {
                 // A JSON string of canonical digits; an escape or any other value type is not a canonical decimal.
-                if (scoreLength < 3 || body[scoreAt] != '"' || !IsCanonical(body, scoreAt + 1, scoreLength - 2)) return false;
-                score = body.Substring(scoreAt + 1, scoreLength - 2);
+                if (record.scoreLength < 3 || body[record.scoreAt] != '"' || !IsCanonical(body, record.scoreAt + 1, record.scoreLength - 2)) return false;
+                record.score = body.Substring(record.scoreAt + 1, record.scoreLength - 2);
             }
-            if (tierAt < 0) return true;
-            char digit = body[tierAt];
-            if (tierLength != 1 || digit < '0' || digit > (char)('0' + MaxDifficultyTier)) { score = "0"; return false; }
-            cleared = digit - '0'; return true;
+            if (record.tierAt >= 0 && !TryTier(body, record.tierAt, record.tierLength, out record.tiers[0])) { record.score = "0"; return false; }
+            if (record.schemaAt >= 0)
+            {
+                // A whole number written as digits; 1 and 2 are the schemas this version reads. A newer one is not read.
+                if (!IsCanonical(body, record.schemaAt, record.schemaLength)) return false;
+                string schema = body.Substring(record.schemaAt, record.schemaLength);
+                if (schema != "1" && schema != "2") { record.newerSchema = schema != "0"; return false; }
+                record.schema = schema[0] - '0';
+            }
+            if (record.schema == 2 && record.setsAt >= 0)
+            {
+                if (body[record.setsAt] != '{') return false;
+                ReadSets(body, record);
+            }
+            return true;
         }
 
-        /// <summary>Scans one JSON object that fills the whole text; -1 for a field that is not one of its members.</summary>
-        private static bool TryScanRecord(string s, out int scoreAt, out int scoreLength, out int tierAt, out int tierLength)
+        /// <summary>What one read of a record's text found: the values, the schema and the place of each own member (-1: missing).</summary>
+        private sealed class RecordText
         {
-            scoreAt = tierAt = -1; scoreLength = tierLength = 0;
-            int i = 0;
-            if (s.Length == 0 || s[0] != '{') return false;
+            public string score = "0";
+            public int schema = 1;
+            public bool newerSchema;
+            public readonly int[] tiers = new int[SetIds.Length];
+            public readonly int[,] endless = new int[SetIds.Length, MaxDifficultyTier];
+            public int scoreAt = -1, scoreLength, tierAt = -1, tierLength, schemaAt = -1, schemaLength, setsAt = -1, setsLength;
+        }
+        private struct Member { public string key; public int at, length; }
+
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 9.3-e): the entries of "sets". An id that is not a starting set is ignored. A starting set given
+        /// once with a sound entry takes its values; given more than once, or with an entry that is not sound, it has no record
+        /// (the standard set then keeps the top-level tier). A sound entry is an object whose own "highestDifficultyCleared"
+        /// (0-5, missing 0) and "endless" (an object, missing empty) are given at most once each; an "endless" key that is not
+        /// D1-D5 is ignored, and a known one is given at most once with a whole number of stages 0 to 2^31 - 1. Other members of
+        /// an entry are ignored.
+        /// </summary>
+        private static void ReadSets(string body, RecordText record)
+        {
+            var sets = new List<Member>(); int i = record.setsAt;
+            TryScanObject(body, ref i, sets); // the whole text is one sound object, so this one is too
+            var count = new int[SetIds.Length];
+            foreach (var m in sets) { int k = Array.IndexOf(SetIds, m.key); if (k >= 0) count[k]++; }
+            foreach (var m in sets)
+            {
+                int k = Array.IndexOf(SetIds, m.key);
+                if (k < 0 || count[k] != 1 || !TryReadSet(body, m, out int tier, out int[] stages)) continue;
+                record.tiers[k] = tier;
+                for (int t = 0; t < MaxDifficultyTier; t++) record.endless[k, t] = stages[t];
+            }
+        }
+        private static bool TryReadSet(string body, Member entry, out int tier, out int[] stages)
+        {
+            tier = 0; stages = new int[MaxDifficultyTier];
+            if (body[entry.at] != '{') return false;
+            var members = new List<Member>(); int i = entry.at; TryScanObject(body, ref i, members);
+            bool tierSeen = false, endlessSeen = false;
+            foreach (var m in members)
+            {
+                if (m.key == DifficultyField) { if (tierSeen || !TryTier(body, m.at, m.length, out tier)) return false; tierSeen = true; }
+                else if (m.key == EndlessField)
+                {
+                    if (endlessSeen || body[m.at] != '{') return false; endlessSeen = true;
+                    var played = new List<Member>(); int j = m.at; TryScanObject(body, ref j, played);
+                    var seen = new bool[MaxDifficultyTier];
+                    foreach (var d in played)
+                    {
+                        int t = DifficultyTier(d.key); if (t == 0) continue;
+                        if (seen[t - 1] || !TryCount(body, d.at, d.length, out stages[t - 1])) return false;
+                        seen[t - 1] = true;
+                    }
+                }
+            }
+            return true;
+        }
+        /// <summary>A tier: the single digit 0-5.</summary>
+        private static bool TryTier(string s, int at, int length, out int tier)
+        {
+            tier = 0; char digit = s[at];
+            if (length != 1 || digit < '0' || digit > (char)('0' + MaxDifficultyTier)) return false;
+            tier = digit - '0'; return true;
+        }
+        /// <summary>A count of endless stages: a whole number written as digits, 0 to int.MaxValue.</summary>
+        private static bool TryCount(string s, int at, int length, out int count)
+        {
+            count = 0;
+            if (!IsCanonical(s, at, length) || length > 10) return false;
+            long value = long.Parse(s.Substring(at, length), NumberStyles.None, CultureInfo.InvariantCulture);
+            if (value > int.MaxValue) return false;
+            count = (int)value; return true;
+        }
+
+        /// <summary>
+        /// Scans one JSON object starting at s[i] and leaves i after its closing brace; the object's own members (key as it
+        /// reads, place and length of the value) are added to <paramref name="members"/>. False when it is not one sound object.
+        /// </summary>
+        private static bool TryScanObject(string s, ref int i, List<Member> members)
+        {
+            if (i >= s.Length || s[i] != '{') return false;
             i++; SkipSpace(s, ref i);
-            if (i < s.Length && s[i] == '}') return i + 1 == s.Length;
+            if (i < s.Length && s[i] == '}') { i++; return true; }
             while (true)
             {
                 int keyAt = i;
                 if (!SkipString(s, ref i)) return false;
-                // A key is compared by what it says, so an escaped spelling of a field name is that field (and a second one).
                 string key = Unescape(s.Substring(keyAt + 1, i - keyAt - 2));
                 SkipSpace(s, ref i);
                 if (i >= s.Length || s[i] != ':') return false;
                 i++; SkipSpace(s, ref i);
                 int valueAt = i;
                 if (!SkipValue(s, ref i)) return false;
-                if (key == Field) { if (scoreAt >= 0) return false; scoreAt = valueAt; scoreLength = i - valueAt; }
-                else if (key == DifficultyField) { if (tierAt >= 0) return false; tierAt = valueAt; tierLength = i - valueAt; }
+                members.Add(new Member { key = key, at = valueAt, length = i - valueAt });
                 SkipSpace(s, ref i);
                 if (i >= s.Length) return false;
                 if (s[i] == ',') { i++; SkipSpace(s, ref i); continue; }
-                return s[i] == '}' && i + 1 == s.Length;
+                if (s[i] != '}') return false;
+                i++; return true;
             }
         }
         /// <summary>The text of a string body that <see cref="SkipString"/> accepted, its escapes resolved.</summary>
@@ -450,8 +634,10 @@ namespace DiceCraft
                 byte[] bytes = File.ReadAllBytes(path);
                 if (bytes.LongLength > MaxFileBytes) { issue = "record file is too large: " + path; return FileKind.Damaged; }
                 string text = Body(StrictUtf8.GetString(bytes));
-                if (TryReadRecord(text, out _, out _, out _, out _, out _, out _)) { body = text; return FileKind.Sound; }
-                issue = "record file is damaged: " + path; return FileKind.Damaged;
+                if (TryReadRecord(text, out var record)) { body = text; return FileKind.Sound; }
+                // v1.1.6 (RULES_DELTA 9.3-e): a newer schema is read like damage (only the standard set's tier 1, or the backup)
+                // and replaced at the next write; it is named apart in the log.
+                issue = (record.newerSchema ? "record file has a schema newer than " + Schema + ": " : "record file is damaged: ") + path; return FileKind.Damaged;
             }
             catch (DecoderFallbackException) { issue = "record file is not UTF-8: " + path; return FileKind.Damaged; }
             catch (Exception e) when (e is FileNotFoundException || e is DirectoryNotFoundException) { return FileKind.Missing; }
@@ -459,25 +645,51 @@ namespace DiceCraft
             { issue = e.Message; return FileKind.Unreadable; }
         }
 
-        /// <summary>The file text with the field set: other fields of a sound existing file stay as they are.</summary>
+        /// <summary>The file text with the field set: other fields of a sound existing file stay as they are.
+        /// v1.1.6 (RULES_DELTA 9.3-c): the file is written as "schema" 2: the four own members "schema", the score, the top-level
+        /// tier (the standard set's, equal to sets.std) and "sets" (every starting set in order, each with its tier and the
+        /// endless stages of the difficulties it has played). Their values are replaced in place; the missing ones are added
+        /// at the front in that order. "sets" is written whole from memory, so an entry this version does not read is not kept.</summary>
         private string Compose(string existing)
         {
-            string field = "\"" + Field + "\":\"" + scoreText + "\"";
-            string tier = "\"" + DifficultyField + "\":" + HighestDifficultyCleared.ToString(CultureInfo.InvariantCulture);
-            if (existing != null && TryReadRecord(existing, out _, out _, out int scoreAt, out int scoreLength, out int tierAt, out int tierLength))
+            string schemaValue = Schema.ToString(CultureInfo.InvariantCulture), scoreValue = "\"" + scoreText + "\"";
+            string tierValue = HighestDifficultyCleared.ToString(CultureInfo.InvariantCulture), setsValue = SetsText();
+            if (existing != null && TryReadRecord(existing, out var record))
             {
                 // v1.1.5 (F07): the values of the object's own members are replaced in place, the later one first so the
-                // earlier position still holds; a missing member is added at the front as before.
+                // earlier positions still hold; a missing member is added at the front.
+                var own = new[] {
+                    (at: record.schemaAt, length: record.schemaLength, name: SchemaField, value: schemaValue),
+                    (at: record.scoreAt, length: record.scoreLength, name: Field, value: scoreValue),
+                    (at: record.tierAt, length: record.tierLength, name: DifficultyField, value: tierValue),
+                    (at: record.setsAt, length: record.setsLength, name: SetsField, value: setsValue) };
                 string text = existing;
-                string scoreValue = "\"" + scoreText + "\"";
-                string tierValue = HighestDifficultyCleared.ToString(CultureInfo.InvariantCulture);
-                if (scoreAt > tierAt) { text = Put(text, scoreAt, scoreLength, scoreValue); text = Put(text, tierAt, tierLength, tierValue); }
-                else { text = Put(text, tierAt, tierLength, tierValue); text = Put(text, scoreAt, scoreLength, scoreValue); }
-                if (scoreAt < 0) text = Insert(text, field);
-                if (tierAt < 0) text = Insert(text, tier);
+                foreach (var m in own.Where(m => m.at >= 0).OrderByDescending(m => m.at)) text = Put(text, m.at, m.length, m.value);
+                var missing = own.Where(m => m.at < 0).Select(m => "\"" + m.name + "\":" + m.value).ToArray();
+                if (missing.Length > 0) text = Insert(text, string.Join(",", missing));
                 return text + "\n";
             }
-            return "{\"schema\":1," + field + "," + tier + "}\n";
+            return "{\"" + SchemaField + "\":" + schemaValue + ",\"" + Field + "\":" + scoreValue + ",\"" + DifficultyField + "\":" + tierValue + ",\"" + SetsField + "\":" + setsValue + "}\n";
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 9.3-c): {"std":{"highestDifficultyCleared":3,"endless":{"D3":4}},"red":{...},...}: every
+        /// starting set in order; a difficulty whose endless count is 0 (not played) is not written.</summary>
+        private string SetsText()
+        {
+            var text = new StringBuilder("{");
+            for (int k = 0; k < SetIds.Length; k++)
+            {
+                if (k > 0) text.Append(',');
+                text.Append('"').Append(SetIds[k]).Append("\":{\"").Append(DifficultyField).Append("\":").Append(tiers[k].ToString(CultureInfo.InvariantCulture)).Append(",\"").Append(EndlessField).Append("\":{");
+                bool first = true;
+                for (int t = 0; t < MaxDifficultyTier; t++)
+                {
+                    if (endless[k, t] <= 0) continue;
+                    if (!first) text.Append(','); first = false;
+                    text.Append("\"D").Append((t + 1).ToString(CultureInfo.InvariantCulture)).Append("\":").Append(endless[k, t].ToString(CultureInfo.InvariantCulture));
+                }
+                text.Append("}}");
+            }
+            return text.Append('}').ToString();
         }
         private static string Put(string text, int at, int length, string value) => at < 0 ? text : text.Substring(0, at) + value + text.Substring(at + length);
         private static string Insert(string objectText, string member)

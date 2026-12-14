@@ -28,6 +28,10 @@ namespace DiceCraft.Presentation.Tests
         private static RunState Run(string difficulty, string phase = "RunWon", string highest = "100", bool isDebug = false, bool debugWorkspace = false)
             => new RunState { runId = "run", difficultyId = difficulty, phase = phase, highestHandScore = highest, isDebug = isDebug, debugWorkspace = debugWorkspace };
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
+        // v1.1.6 (docs/specs/v116/RULES_DELTA.md 9.3-c; TEST_CHANGES 4, M2): a write makes the file "schema" 2 with a "sets"
+        // member, every starting set with its tier and its endless table; here only the standard set has a tier.
+        private static string Sets(int stdTier) => "{\"std\":{\"highestDifficultyCleared\":" + stdTier + ",\"endless\":{}}"
+            + string.Concat(new[] { "red", "blue", "ladder", "elite", "crowd" }.Select(id => ",\"" + id + "\":{\"highestDifficultyCleared\":0,\"endless\":{}}")) + "}";
 
         [Test] public void V115_D02_ANewPlayerCanOnlyChooseTheFirstTier()
         {
@@ -91,7 +95,7 @@ namespace DiceCraft.Presentation.Tests
                 string text = File.ReadAllText(Record(folder), Encoding.UTF8);
                 Assert.That(FormalRecordStore.TryParseRecord(text, out var score, out int cleared), Is.True, text);
                 Assert.That(score, Is.EqualTo(new BigInteger(4321)), "the hand record is kept"); Assert.That(cleared, Is.EqualTo(1));
-                Assert.That(text, Does.Contain("\"schema\":1"), "other fields stay");
+                Assert.That(text, Does.Contain("\"schema\":2"), "the schema member is rewritten in place as 2 (v1.1.6, RULES_DELTA 9.3-c)");
             }
             finally { Remove(folder); }
         }
@@ -195,7 +199,7 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(spelled.LastLoadIssue, Is.Null); Assert.That(spelled.IsDifficultyUnlocked(5), Is.True);
                 Assert.That(spelled.NoteRun(Run("D5", highest: "80")), Is.True);
                 text = File.ReadAllText(Record(folder), Encoding.UTF8);
-                Assert.That(text, Is.EqualTo("{\"historicalHighestHand\\u0053core\":\"80\",\"highestDifficulty\\u0043leared\":5}\n"), "both values changed in place, no member added");
+                Assert.That(text, Is.EqualTo("{\"schema\":2,\"sets\":" + Sets(5) + ",\"historicalHighestHand\\u0053core\":\"80\",\"highestDifficulty\\u0043leared\":5}\n"), "both values changed in place; v1.1.6 adds schema and sets at the front (RULES_DELTA 9.3-c)");
             }
             finally { Remove(folder); }
         }
@@ -356,7 +360,7 @@ namespace DiceCraft.Presentation.Tests
                 var store = new FormalRecordStore(Record(folder));
                 Assert.That(store.NoteRun(Run("D1", highest: "0")), Is.False);
                 string text = File.ReadAllText(Record(folder), Encoding.UTF8);
-                Assert.That(text, Is.EqualTo("{\"keep\":\"me\",\"historicalHighestHandScore\":\"40\",\"highestDifficultyCleared\":3}\n"));
+                Assert.That(text, Is.EqualTo("{\"schema\":2,\"sets\":" + Sets(3) + ",\"keep\":\"me\",\"historicalHighestHandScore\":\"40\",\"highestDifficultyCleared\":3}\n"), "v1.1.6 adds schema and sets (RULES_DELTA 9.3-c)");
                 string huge = "{\"pad\":\"" + new string('x', (1 << 20) + 16) + "\",\"highestDifficultyCleared\":4}";
                 File.WriteAllText(Record(folder), huge, Utf8);
                 var big = new FormalRecordStore(Record(folder));
@@ -469,7 +473,7 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(store.NoteRun(Run("D5", highest: score)), Is.True);
                 Assert.That(store.LastWriteIssue, Is.Null);
                 Assert.That(new FileInfo(path).Length, Is.LessThanOrEqualTo(1 << 20));
-                Assert.That(File.ReadAllText(path, Encoding.UTF8), Is.EqualTo("{\"schema\":1,\"historicalHighestHandScore\":\"" + score + "\",\"highestDifficultyCleared\":5}\n"));
+                Assert.That(File.ReadAllText(path, Encoding.UTF8), Is.EqualTo("{\"schema\":2,\"historicalHighestHandScore\":\"" + score + "\",\"highestDifficultyCleared\":5,\"sets\":" + Sets(5) + "}\n"), "the record alone, v1.1.6 schema 2 (RULES_DELTA 9.3-c)");
                 var again = new FormalRecordStore(path);
                 Assert.That(again.LastLoadIssue, Is.Null); Assert.That(again.HighestDifficultyCleared, Is.EqualTo(5));
                 Assert.That(again.HistoricalHighestHandScore, Is.EqualTo(BigInteger.Parse(score)));
