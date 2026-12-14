@@ -637,13 +637,14 @@ namespace DiceCraft.Core
             // side uses the stage list only; the rolls of this hand already left the hand's card out. v1.1.3 (RULES_DELTA
             // 2): the submission bar of this hand left the hand's card out too.
             var with = ActiveRules(s); var withStage = StageBudgetRules(s); var bindings = s.stage.mimicBindings; string modifier = s.stage.modifierId;
-            int capacity = ControllerRules.Capacity(s.controllers, cfg, false, bindings, with), submissions = ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, withStage), rolls = ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, with);
+            int capacity = ControllerRules.Capacity(s.controllers, cfg, false, bindings, with), submissions = ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, withStage), rolls = ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, with, SetRollsDelta(s));
             s.stage.modifierNullified = true; s.stage.disabledControllerIds = Array.Empty<string>(); s.hand.disabledControllerIds = Array.Empty<string>();
             var without = ActiveRules(s);
             if (!(s.isDebug && s.debugCapacityOverride > 0))
                 s.stage.capacity = Math.Max(1, Math.Min(s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, s.stage.capacity + ControllerRules.Capacity(s.controllers, cfg, false, bindings, without) - capacity));
             s.stage.remainingSubmissions = Math.Max(1, checked(s.stage.remainingSubmissions + ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, without) - submissions));
-            s.hand.rollsRemaining = Math.Max(0, checked(s.hand.rollsRemaining + ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, without) - rolls));
+            // v1.1.6 (RULES_DELTA 9.2): the starting set's rolls count on both sides, so lifting RollsFixed gives them back.
+            s.hand.rollsRemaining = Math.Max(0, checked(s.hand.rollsRemaining + ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, without, SetRollsDelta(s)) - rolls));
             if (ControllerRules.ModifierHas(cfg, modifier, "TargetPercent"))
             {
                 // A normal run takes the target from the configuration again; a debug scene may carry a custom target, which is scaled back.

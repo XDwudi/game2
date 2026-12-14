@@ -11,10 +11,12 @@ namespace DiceCraft.Core
 {
     public sealed partial class GameSession
     {
-        public static GameSession CreateDebugWorkspace(GameConfig config, ISaveStore debugStore, RunState source = null)
+        /// <param name="startingSetId">v1.1.6 (RULES_DELTA 9): the starting set of a blank workspace (empty: the standard set);
+        /// a workspace copied from a run keeps that run's set. A scene can change it later (DebugScene.startingSetId).</param>
+        public static GameSession CreateDebugWorkspace(GameConfig config, ISaveStore debugStore, RunState source = null, string startingSetId = null)
         {
             var result = new GameSession(config, debugStore);
-            var snapshot = source == null ? result.CreateRun(new SessionCommand { commandId = "debug-blank", seed = 1 }) : source.Clone();
+            var snapshot = source == null ? result.CreateRun(new SessionCommand { commandId = "debug-blank", seed = 1, startingSetId = startingSetId }) : source.Clone();
             result.ValidateState(snapshot);
             snapshot.sourceRunId = source == null ? "blank" : source.runId;
             snapshot.runId = "DEBUG_" + Guid.NewGuid().ToString("N");
@@ -57,8 +59,12 @@ namespace DiceCraft.Core
                 && input.rollsRemaining >= -1 && input.rollsRemaining <= cfg.debug.maxEditableBudget
                 && input.submissionOrdinal >= 0 && input.submissionOrdinal <= cfg.debug.maxEditableBudget
                 && input.stageRollBonus >= 0 && input.stageRollBonus <= cfg.debug.maxEditableBudget, "调试预算输入必须为0至999，-1仅表示使用默认预算。");
+            // v1.1.6 (RULES_DELTA 9): the scene may name the run's starting set (empty keeps the workspace's); the slot purchases
+            // are counted against that set's slots.
+            Check(string.IsNullOrEmpty(input.startingSetId) || cfg.IsStartingSet(input.startingSetId), "调试场景的骰组无效。");
+            var sceneSet = cfg.StartingSet(string.IsNullOrEmpty(input.startingSetId) ? s.startingSetId : input.startingSetId);
             Check(input.rollsUsed >= 0 && input.rollsUsed <= cfg.debug.maxEditableBudget && input.warIncomeCount >= 0 && input.warIncomeCount <= cfg.Controller("C97").parameters.maxTriggersPerStage
-                && input.controllerSlotPurchases >= 0 && input.controllerSlotPurchases <= cfg.maxOrdinaryControllerSlots - cfg.initialControllerSlots, "调试场景的投掷次数、以战养战次数或栏位购买次数无效。");
+                && input.controllerSlotPurchases >= 0 && input.controllerSlotPurchases <= sceneSet.maxOrdinaryControllerSlots - sceneSet.initialControllerSlots, "调试场景的投掷次数、以战养战次数或栏位购买次数无效。");
             Check(input.randomOverrides.All(x => x != null), "调试随机覆盖不完整。");
             Check(string.IsNullOrEmpty(input.modifierId) || cfg.bossModifiers.Any(m => m.id == input.modifierId), "调试场景的首领减益无效。");
             Check(string.IsNullOrEmpty(input.difficultyId) || cfg.difficulties.Any(d => d.id == input.difficultyId), "调试场景的难度无效。");
@@ -69,6 +75,7 @@ namespace DiceCraft.Core
             var draft = input.Clone();
             s.isDebug = true; s.debugCapacityOverride = draft.capacityOverride;
             if (!string.IsNullOrEmpty(draft.difficultyId)) s.difficultyId = draft.difficultyId;
+            s.startingSetId = sceneSet.id;
             s.dice = draft.dice; s.controllers = draft.controllers; s.inventory = draft.inventory;
             // v1.1.1 section 8: an item given without a use count is as created (3 for a key ring, 1 otherwise); an
             // explicit count is kept and checked by ValidateState (1 to the configured uses).
@@ -84,7 +91,7 @@ namespace DiceCraft.Core
             s.highestHandScore = string.IsNullOrEmpty(draft.highestHandScore) ? "0" : draft.highestHandScore;
             s.highestClearRatioNumerator = string.IsNullOrEmpty(draft.highestClearRatioNumerator) ? "0" : draft.highestClearRatioNumerator;
             s.highestClearRatioDenominator = string.IsNullOrEmpty(draft.highestClearRatioDenominator) ? "1" : draft.highestClearRatioDenominator;
-            s.controllerSlotPurchases = draft.controllerSlotPurchases; s.controllerSlots = cfg.initialControllerSlots + draft.controllerSlotPurchases; s.failureReason = null; s.lastSubmission = null; s.lastStageSettlement = null; s.shop = null;
+            s.controllerSlotPurchases = draft.controllerSlotPurchases; s.controllerSlots = sceneSet.initialControllerSlots + draft.controllerSlotPurchases; s.failureReason = null; s.lastSubmission = null; s.lastStageSettlement = null; s.shop = null;
             s.nextDieSerial = Math.Max(s.nextDieSerial, checked(s.dice.Max(d => d.createdSerial) + 1));
             int maxController = s.controllers.Select(c => c.acquiredSerial).DefaultIfEmpty(0).Max();
             int maxItem = s.inventory.Select(i => ParseItemSerial(i.instanceId)).DefaultIfEmpty(0).Max();

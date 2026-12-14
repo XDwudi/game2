@@ -29,6 +29,9 @@ namespace DiceCraft.Core
         public string configVersion, sourceRunId, note, previousPrimaryHandId;
         // v1.1.5: the difficulty of the scene's run (empty keeps the workspace's).
         public string difficultyId;
+        // v1.1.6 (RULES_DELTA 9): the starting set of the scene's run (empty keeps the workspace's). The scene's own dice,
+        // cards and levels are applied as given; the set decides the rolls per hand and the card slots.
+        public string startingSetId;
         public bool isDebug, risk;
         public long gold, submissionOrdinalGlobal;
         public uint seed, diceRngState, shopRngState, effectRngState;
@@ -78,7 +81,7 @@ namespace DiceCraft.Core
         {
             if (s == null) throw new ArgumentNullException(nameof(s));
             return new DebugScene {
-                configVersion = s.configVersion, sourceRunId = s.sourceRunId ?? s.runId, isDebug = s.isDebug, difficultyId = s.difficultyId,
+                configVersion = s.configVersion, sourceRunId = s.sourceRunId ?? s.runId, isDebug = s.isDebug, difficultyId = s.difficultyId, startingSetId = s.startingSetId,
                 gold = s.gold, seed = s.seed, diceRngState = s.diceRngState, shopRngState = s.shopRngState, effectRngState = s.effectRngState,
                 stageIndex = s.stage.stageIndex, risk = s.stage.risk, target = s.stage.target, score = s.stage.score,
                 capacityOverride = s.debugCapacityOverride > 0 ? s.debugCapacityOverride : s.stage.capacity,

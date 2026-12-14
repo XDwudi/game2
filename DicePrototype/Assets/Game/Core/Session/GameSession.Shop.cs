@@ -605,7 +605,7 @@ namespace DiceCraft.Core
                 case "O05": return s.controllerOfferPurchases < cfg.shop.maxOfferExpansionPurchases && ControllerOfferCount(s) < cfg.shop.maxControllerOffers;
                 case "O06": return s.consumableOfferPurchases < cfg.shop.maxOfferExpansionPurchases && ConsumableOfferCount(s) < cfg.shop.maxConsumableOffers;
                 case "O07": return !s.freeFirstRefreshOwned;
-                case "O08": return s.controllerSlots < cfg.maxOrdinaryControllerSlots;
+                case "O08": return s.controllerSlots < SetMaxSlots(s); // v1.1.6 (RULES_DELTA 9.1-g): the run's starting set caps the slots
                 // v1.0: O09 rerolls the boss of the cycle that contains the next stage; O10 raises the interest cap; O11 enchants.
                 case "O09": { int next = s.stage.stageIndex + 1; return next < cfg.stages.Length && ModifierPool(next / 3 + 1, s.cycles.Select(c => c.modifierId)).Length > 0; }
                 case "O10": return s.interestCapPurchases < cfg.maxInterestPrincipalPurchases;

@@ -181,7 +181,7 @@ namespace DiceCraft.Core
                 // Between stages the next stage's numbers are quoted for the controllers that will survive the altars (C100).
         private static bool BeforeStage(RunState s) => s.phase == "StagePreview";
         public int EffectiveCapacity { get { lock (gate) return state == null ? cfg.initialSubmitCapacity : BeforeStage(state) ? PreviewCapacity(state) : InStage(state) ? state.stage.capacity : ShopCapacity(state); } }
-        public int InitialRolls { get { lock (gate) { if (state == null) return cfg.totalRollsPerHand; if (!BeforeStage(state)) return InitialRollBudget(state); var entering = Entering(state, out var rules); return ControllerRules.RollBudget(entering, cfg, 0, null, rules); } } }
+        public int InitialRolls { get { lock (gate) { if (state == null) return cfg.totalRollsPerHand; if (!BeforeStage(state)) return InitialRollBudget(state); var entering = Entering(state, out var rules); return ControllerRules.RollBudget(entering, cfg, 0, null, rules, SetRollsDelta(state)); } } }
         public int InitialSubmissions { get { lock (gate) { if (state == null) return cfg.submissionsPerStage; if (!BeforeStage(state)) return ControllerRules.SubmissionBudget(state.controllers.ToArray(), cfg, ActiveBindings(state), StageBudgetRules(state)); var entering = Entering(state, out var rules); return ControllerRules.SubmissionBudget(entering, cfg, null, rules); } } }
         private int PreviewCapacity(RunState s) { if (s.isDebug && s.debugCapacityOverride > 0) return s.debugCapacityOverride; var entering = Entering(s, out var rules); return ControllerRules.Capacity(entering, cfg, false, null, rules); }
 
@@ -349,22 +349,53 @@ namespace DiceCraft.Core
         public string[] LegalStudyHands() { lock (gate) return state == null ? Array.Empty<string>() : StudyIds(state).ToArray(); }
         public int GetStudyPrice(string handId) { lock (gate) { Check(state != null, "没有活动挑战。"); return HandPrice(state, handId, true); } }
 
+        /// <summary>v1.1.6 (RULES_DELTA 9.1-a): a starting set NewRun does not know.</summary>
+        public const string UnknownStartingSet = "骰组无效。";
+        /// <summary>v1.1.6 (RULES_DELTA 9): the starting set of a run (the standard set for a state without one).</summary>
+        private StartingSetDefinition RunSet(RunState s) => cfg.StartingSet(s == null ? null : s.startingSetId);
+        /// <summary>v1.1.6 (RULES_DELTA 9.2, elite): the rolls per hand the run's starting set adds to the budget.</summary>
+        private int SetRollsDelta(RunState s) => RunSet(s).rollsPerHandDelta;
+        /// <summary>v1.1.6 (RULES_DELTA 9.2, 9.1-g): the card slots the run starts with and can buy up to.</summary>
+        private int SetInitialSlots(RunState s) => RunSet(s).initialControllerSlots;
+        private int SetMaxSlots(RunState s) => RunSet(s).maxOrdinaryControllerSlots;
+
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 9.1, 9.2): a new run starts from its starting set (the standard set when the command names
+        /// none): the set's dice numbered D001 onwards in the set's order, the colour levels it raises, its card slots, and
+        /// the cards it gives, each through <see cref="GrantController"/> as one-star cards without enchantment, growth or
+        /// catch-up; a card whose state is drawn when it is gained (C45's colour) draws it from the effect stream as a shelf
+        /// purchase does. Then the cycle plan and the first stage, as before.
+        /// </summary>
         private RunState CreateRun(SessionCommand command)
         {
+            Check(cfg.IsStartingSet(command.startingSetId), UnknownStartingSet);
+            var set = cfg.StartingSet(command.startingSetId);
             var s = new RunState {
                 runId = "RUN_" + command.commandId, configVersion = cfg.configVersion, saveSchemaVersion = cfg.saveSchemaVersion,
                 phase = "StagePreview", gold = cfg.initialGold, seed = command.seed, baseSubmitCapacity = cfg.initialSubmitCapacity,
-                difficultyId = cfg.Difficulty(command.difficultyId).id,
-                controllerSlots = cfg.initialControllerSlots, consumableSlots = cfg.initialConsumableSlots,
-                nextDieSerial = cfg.initialDiceCount + 1, nextItemSerial = 1, nextOfferSerial = 1, nextHandSerial = 1,
+                difficultyId = cfg.Difficulty(command.difficultyId).id, startingSetId = set.id,
+                controllerSlots = set.initialControllerSlots, consumableSlots = cfg.initialConsumableSlots,
+                nextDieSerial = set.dice.Length + 1, nextItemSerial = 1, nextOfferSerial = 1, nextHandSerial = 1,
                 diceRngState = new GameRng(command.seed ^ cfg.rng.diceSeedXor).State,
                 stageRngState = new GameRng(command.seed ^ cfg.rng.stageSeedXor).State,
                 shopRngState = new GameRng(command.seed ^ cfg.rng.shopSeedXor).State,
                 effectRngState = new GameRng(command.seed ^ cfg.rng.effectSeedXor).State
             };
-            for (int i = 1; i <= cfg.initialDiceCount; i++) s.dice.Add(DiceFactory.CreateStandard(cfg, i));
+            for (int i = 1; i <= set.dice.Length; i++) s.dice.Add(DiceFactory.CreateFromSet(cfg, i, set.dice[i - 1]));
             foreach (var h in cfg.handDefinitions) s.handLevels.Add(new HandLevel { handId = h.id, level = 0 });
-            foreach (var c in cfg.colorDefinitions) s.colorLevels.Add(new HandLevel { handId = c.id, level = 0 });
+            foreach (var c in cfg.colorDefinitions) s.colorLevels.Add(new HandLevel { handId = c.id, level = cfg.StartingColorLevel(set, c.id) });
+            foreach (string id in set.startControllerIds ?? Array.Empty<string>())
+            {
+                int serial = s.nextItemSerial++;
+                var card = new ControllerInstance { instanceId = "ITEM_" + serial.ToString("D5"), acquiredSerial = serial, definitionId = id, enchantmentId = "none" };
+                if (card.definitionId == "C45")
+                {
+                    var effect = new GameRng(s.effectRngState); var trace = DrawRaw(s, effect, "effect", "C45Acquire", card.instanceId, 2);
+                    card.state.activeColor = trace.rawValue = trace.appliedValue = trace.rawTicket == 0 ? "red" : "blue";
+                    s.effectRngState = effect.State;
+                }
+                GrantController(s, card);
+            }
             BuildCyclePlan(s);
             PrepareStagePreview(s, 0);
             return s;
@@ -512,7 +543,7 @@ namespace DiceCraft.Core
 
         private int InitialRollBudget(RunState s)
         {
-            return ControllerRules.RollBudget(s.controllers, cfg, s.stage == null ? 0 : s.stage.stageRollBonus, ActiveBindings(s), ActiveRules(s));
+            return ControllerRules.RollBudget(s.controllers, cfg, s.stage == null ? 0 : s.stage.stageRollBonus, ActiveBindings(s), ActiveRules(s), SetRollsDelta(s)); // v1.1.6 (RULES_DELTA 9.2)
         }
 
         /// <param name="presetHandDisabled">A debug scene gives the per-hand list itself; applying a scene never draws.</param>

@@ -10,6 +10,9 @@ namespace DiceCraft.Core
         // v1.1.6 (RULES_DELTA 3-i, 2.6-d)
         public const string SameNameCopiesRejected = "正常挑战里同名的一星卡牌不能达到三张（三张会自动合成）。";
         public const string MergedSaleCapRejected = "本店合成的回收价上限记录无效。";
+        // v1.1.6 (RULES_DELTA 9, 12-c)
+        public const string StartingSetRejected = "存档的骰组无效。";
+        public const string StartingColorLevelRejected = "颜色等级低于骰组的起始等级。";
         /// <summary>Validates a detached stable snapshot. Loading never draws or replays an event.</summary>
         public void ValidateState(RunState s)
         {
@@ -21,7 +24,10 @@ namespace DiceCraft.Core
             Check(!s.isDebug || s.debugWorkspace, "调试存档必须属于独立工作区。");
             Check(s.debugWorkspace || (s.debugCapacityOverride == 0 && s.randomOverrides != null && s.randomOverrides.Count == 0), "普通存档不能包含实验覆盖。");
             Check(s.baseSubmitCapacity == cfg.initialSubmitCapacity, "基础提交容量无效。");
-            Check((s.controllerSlotPurchases >= 0 && s.controllerSlots == cfg.initialControllerSlots + s.controllerSlotPurchases && s.controllerSlots <= cfg.maxOrdinaryControllerSlots) || (s.isDebug && s.controllerSlots >= 1 && s.controllerSlots <= cfg.debug.maxControllerInstances), "卡牌栏位无效。");
+            // v1.1.6 (RULES_DELTA 9.1-a, 12-c): every run has a starting set the configuration knows; its slots start at the
+            // set's and never pass the set's cap (the crowd set: 5 up to 6). A debug workspace keeps its own slot limits.
+            Check(!string.IsNullOrEmpty(s.startingSetId) && cfg.IsStartingSet(s.startingSetId), StartingSetRejected);
+            Check((s.controllerSlotPurchases >= 0 && s.controllerSlots == SetInitialSlots(s) + s.controllerSlotPurchases && s.controllerSlots <= SetMaxSlots(s)) || (s.isDebug && s.controllerSlots >= 1 && s.controllerSlots <= cfg.debug.maxControllerInstances), "卡牌栏位无效。");
             Check(s.consumableSlots >= cfg.initialConsumableSlots && s.consumableSlots <= (s.isDebug ? cfg.debug.maxConsumableInventory : cfg.maxConsumableSlots)
                 && s.itemDiscount >= 0 && s.itemDiscount <= cfg.maxItemDiscount, "道具容量或折扣无效。");
             Check(s.controllerOfferPurchases >= 0 && s.controllerOfferPurchases <= cfg.shop.maxOfferExpansionPurchases
@@ -69,6 +75,9 @@ namespace DiceCraft.Core
             Check(s.colorLevels.Count == cfg.colorDefinitions.Length && s.colorLevels.All(x => x != null && cfg.colorDefinitions.Any(h => h.id == x.handId)
                 && x.level >= 0 && x.level <= (s.isDebug ? cfg.debug.maxColorLevel : cfg.maxColorLevel))
                 && s.colorLevels.Select(x => x.handId).Distinct().Count() == s.colorLevels.Count, "颜色等级无效。");
+            // v1.1.6 (RULES_DELTA 9.2): a colour level never falls, so a normal run holds at least what its set started it at
+            // (the blue set: all blue from level 2). A debug workspace sets levels as it likes.
+            Check(s.isDebug || s.colorLevels.All(x => x.level >= cfg.StartingColorLevel(RunSet(s), x.handId)), StartingColorLevelRejected);
             Check(string.IsNullOrEmpty(s.previousPrimaryHandId) || s.previousPrimaryHandId == "scatter" || cfg.handDefinitions.Any(h => h.id == s.previousPrimaryHandId), "上一主牌型无效。");
             Check(s.stage != null && s.stage.stageIndex >= 0 && s.stage.stageIndex < cfg.stages.Length && s.stage.stageId == cfg.stages[s.stage.stageIndex].stageId, "关卡身份无效。");
             Check(ExactScoreMath.Parse(s.stage.target) > 0 && ExactScoreMath.Parse(s.stage.score) >= 0 && s.stage.remainingSubmissions >= 0

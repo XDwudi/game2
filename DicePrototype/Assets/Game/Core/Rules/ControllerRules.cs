@@ -172,7 +172,9 @@ namespace DiceCraft.Core
             foreach (var s in ResolveSources(instances, bindings, rules.disabledIds)) if (s.abilityId == "C09" || s.abilityId == "C21" || s.abilityId == "C22") n = checked(n + Parameters(cfg, s).capacityDelta);
             return Math.Max(1, Math.Min(debug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, checked(n + rules.capacityDelta)));
         }
-        public static int RollBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, int stageBonus = 0, MimicBinding[] bindings = null, StageRules rules = null)
+        /// <param name="setRollsDelta">v1.1.6 (RULES_DELTA 9.2, elite): the starting set's rolls per hand. It joins the budget
+        /// the way the roll enchantment does, so a boss's fixed rolls (RollsFixed) still override it.</param>
+        public static int RollBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, int stageBonus = 0, MimicBinding[] bindings = null, StageRules rules = null, int setRollsDelta = 0)
         {
             // v1.0: boss modifiers change the base budget; item bonuses of the stage are added on top.
             // v1.1.3: C78 (再给一次, +1 roll per source) is retired; only the roll enchantment adds rolls.
@@ -180,7 +182,7 @@ namespace DiceCraft.Core
             if (rules.rollsFixed > 0) return checked(rules.rollsFixed + stageBonus);
             ResolveSources(all, bindings, rules.disabledIds); // validates the row as before
             int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.HasEnchantment("roll1") && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.rollBonus; // v1.1.6 (11-b): once per card
-            return checked(Math.Max(1, checked(cfg.totalRollsPerHand + enchants + rules.rollsDelta)) + stageBonus);
+            return checked(Math.Max(1, checked(cfg.totalRollsPerHand + enchants + setRollsDelta + rules.rollsDelta)) + stageBonus);
         }
         public static int SubmissionBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings = null, StageRules rules = null)
         {

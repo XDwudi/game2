@@ -19,6 +19,18 @@ namespace DiceCraft.Core
         /// <summary>v1.1.5 (RULES_DELTA 8): the difficulty a run uses when none is named (new players, old commands).</summary>
         public const string DefaultDifficultyId = "D1";
         public DifficultyDefinition Difficulty(string id) => Required(difficulties, d => d.id, string.IsNullOrEmpty(id) ? DefaultDifficultyId : id);
+        /// <summary>v1.1.6 (RULES_DELTA 9.1-a): the starting set a run uses when none is named (old commands, practice).</summary>
+        public const string StandardSetId = "std";
+        /// <summary>v1.1.6 (RULES_DELTA 9.2): the six starting sets in the order of the rules text; the configuration lists
+        /// exactly these, in this order. The formal record reads its per-set entries by these ids (9.3-c, 9.3-e).</summary>
+        public static readonly string[] StartingSetIds = { "std", "red", "blue", "ladder", "elite", "crowd" };
+        /// <summary>v1.1.6 (RULES_DELTA 9.1): a starting set by id; empty means the standard set.</summary>
+        public StartingSetDefinition StartingSet(string id) => Required(startingSets, s => s.id, string.IsNullOrEmpty(id) ? StandardSetId : id);
+        /// <summary>v1.1.6: whether a set id is one the configuration knows (empty counts as the standard set).</summary>
+        public bool IsStartingSet(string id) => string.IsNullOrEmpty(id) || (startingSets != null && startingSets.Any(s => s != null && s.id == id));
+        /// <summary>v1.1.6 (RULES_DELTA 9.2): the starting level of a colour in a set (0 for a colour the set does not raise).</summary>
+        public int StartingColorLevel(StartingSetDefinition set, string colorId)
+            => set == null || set.colorLevels == null ? 0 : colorId == "all_blue" ? set.colorLevels.all_blue : colorId == "all_red" ? set.colorLevels.all_red : 0;
         /// <summary>v1.1.5: the normal target of stage `stageIndex` (0-based) at `difficultyId`; the only source of targets.</summary>
         public string StageNormalTarget(string difficultyId, int stageIndex) => Difficulty(difficultyId).normalTargets[stageIndex];
         /// <summary>v1.1.5: the risk (pressure challenge) target = normal x 1.5, or null on a stage without a challenge.</summary>
@@ -298,10 +310,14 @@ namespace DiceCraft.Core
         }
         /// <summary>v1.1.6 (RULES_DELTA 9, 12-b): six starting sets in the order of the rules text; the standard set equals
         /// diceDefinition x initialDiceCount; every die has six legal faces; the options stay inside the limits of a run.
-        /// M1A only parses and validates them.</summary>
+        /// M2: a run is started from its set (GameSession.CreateRun). A set's face carries only its pip and colour; 9.1-c
+        /// gives every face weight 1, no texture, no gold and the die no glass, so the standard die of diceDefinition must be
+        /// exactly that for the standard set to start as diceDefinition did.</summary>
         private void ValidateStartingSets()
         {
-            string[] ids = { "std", "red", "blue", "ladder", "elite", "crowd" };
+            string[] ids = StartingSetIds;
+            Check(diceDefinition.faces.Select(f => f.faceId).SequenceEqual(Enumerable.Range(1, 6).Select(i => "F" + i.ToString("D2"))) && !diceDefinition.isGlass
+                && diceDefinition.faces.All(f => f.baseWeight == 1 && f.texture == "none" && !f.isGold), "The standard die must be what a starting set's die is (RULES_DELTA 9.1-c).");
             ValidateIds(startingSets, s => s.id, ids);
             Check(startingSets.Select(s => s.id).SequenceEqual(ids), "Starting set order.");
             foreach (var s in startingSets)

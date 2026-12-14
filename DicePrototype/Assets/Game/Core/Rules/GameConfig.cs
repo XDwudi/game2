@@ -108,7 +108,7 @@ namespace DiceCraft.Core
         public DifficultyDefinition[] difficulties;
         // v1.1.6 (docs/specs/v116/RULES_DELTA.md 12-a), written by tools/v116_config.py: the schedule of the loot kind
         // "diamond upgrade" (section 4), the merge and price numbers of diamond cards (2.6, 3), the six starting sets (9)
-        // and endless mode (10). M1A parses and validates startingSets and endless; nothing reads them yet.
+        // and endless mode (10). M1A parses and validates startingSets and endless; M2 starts runs from startingSets.
         public DiamondLootConfig diamondLoot;
         public DiamondRulesConfig diamondRules;
         public StartingSetDefinition[] startingSets;

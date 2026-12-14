@@ -456,5 +456,35 @@ namespace DiceCraft.Core
                 }).ToArray()
             };
         }
+
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 9.1-c): a permanent die of a starting set at the start of a run. The set gives the pip and
+        /// colour of F01..F06 in order; every face has weight 1, no texture and no gold, and the die is not glass. The serial
+        /// and id are made the way <see cref="CreateStandard"/> makes them, so the standard set gives the same dice.
+        /// </summary>
+        public static DieInstance CreateFromSet(GameConfig config, int serial, StartingSetDie die)
+        {
+            if (config == null) throw new ArgumentNullException(nameof(config));
+            if (die == null || die.faces == null || die.faces.Length != 6) throw new ArgumentException("A starting-set die has six faces.", nameof(die));
+            if (serial <= 0) throw new ArgumentOutOfRangeException(nameof(serial));
+            return new DieInstance
+            {
+                dieId = "D" + serial.ToString("D3", System.Globalization.CultureInfo.InvariantCulture),
+                createdSerial = serial,
+                lifetime = "permanent",
+                createdStageId = "",
+                isGlass = false,
+                dataRevision = 0,
+                faces = die.faces.Select((f, i) => new FaceState
+                {
+                    faceId = "F" + (i + 1).ToString("D2", System.Globalization.CultureInfo.InvariantCulture),
+                    permanentPip = f.pipValue,
+                    baseColor = f.colorId,
+                    baseWeight = 1,
+                    texture = "none",
+                    isGold = false
+                }).ToArray()
+            };
+        }
     }
 }
