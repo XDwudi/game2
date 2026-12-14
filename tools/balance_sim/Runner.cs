@@ -33,8 +33,13 @@ public sealed class DiamondLootLog { public int cycle, stage, options; public st
 /// <summary>p1.1.6: a diamond card held at the end of the run and how it became one ("merge" or "upgrade").</summary>
 public sealed class DiamondCardLog { public string id, instanceId, origin; }
 /// <summary>p1.1.6 run --dump-states: one won run as it entered the last stage (the session's full RunState, without its
-/// command receipts and last effects).</summary>
-public sealed class StateDump { public uint seed; public string difficulty, configVersion, configSha256; public RunState state; }
+/// command receipts and last effects). W5B: startSet = the run's starting set (the state carries it too).</summary>
+public sealed class StateDump { public uint seed; public string difficulty, startSet, configVersion, configSha256; public RunState state; }
+/// <summary>p1.1.6 W5B: the start of one hand as the session dealt it. rolls = the hand's rolls before its first roll;
+/// enchants = roll enchantments the session counted for it (rollBonusSourceIds); bonus = the stage's item rolls (I07);
+/// mod = the boss modifier in force ("" for none or lifted) and its fixedRolls / rollsDelta (0 when it has none);
+/// mine = the bot's own budget for that hand (Build.rollsPerHand), which must equal rolls.</summary>
+public sealed class HandRollLog { public int rolls, enchants, bonus, fixedRolls, rollsDelta, mine; public string mod; }
 /// <summary>p1.1.1 BX-10: one controller of the first shelf of a shop, as the bot found it.</summary>
 public sealed class ShelfSnap { public string id, enchant; public long price; public bool affordable, unique; }
 /// <summary>p1.1.1 BX-14: one die upgrade transaction. via = shelf / self (self-selected) / free (gift or loot).</summary>
@@ -91,6 +96,8 @@ public sealed class StageLog
     public List<string> duplicateBought = new List<string>(), duplicateLoot = new List<string>();
     /// <summary>p1.1.6: cards merged into a diamond in the shop after this stage.</summary>
     public List<string> merged = new List<string>();
+    /// <summary>p1.1.6 W5B: every hand of the stage as it was dealt (see HandRollLog).</summary>
+    public List<HandRollLog> handRolls = new List<HandRollLog>();
     public string[] controllers = Array.Empty<string>();
     /// <summary>--lab, boss stages only: for every modifier that could have been drawn for this cycle, the share of this
     /// build's power it takes away (0..1) with the controllers as they stand, and - for the modifiers that disable the
@@ -132,6 +139,14 @@ public sealed class RunLog
     /// the loot kinds of the run's eight cycles as planned at its start ("-" for the last cycle).</summary>
     public List<MergeLog> merges = new List<MergeLog>(); public List<DiamondLootLog> diamondLoot = new List<DiamondLootLog>();
     public List<DiamondCardLog> diamondsFinal = new List<DiamondCardLog>(); public List<string> lootPlan = new List<string>();
+    // ---- p1.1.6 W5B (docs/specs/v116/RULES_DELTA.md 9) ----
+    /// <summary>The run's starting set (the session's RunState.startingSetId); the run as NewRun left it: every die's faces
+    /// F01..F06 as pip + colour letter ("1r2b3b4r5b6b"), the cards held, the colour levels above 0, the card slots; at the
+    /// end, the card slots and how many were bought (O08).</summary>
+    public string startSet; public List<string> startDice = new List<string>(), startCards = new List<string>();
+    public Dictionary<string, int> startColorLevels = new Dictionary<string, int>(); public int startSlots, finalSlots, slotPurchases;
+    /// <summary>Hands whose rolls as dealt differ from the bot's own budget (Build.rollsPerHand). Expected 0.</summary>
+    public int rollMismatch; public string firstRollMismatch;
 }
 
 /// <summary>p1.1.2 W5b (UPDATE_PROPOSAL D6, v1.1.1 BALANCE_PLAN 8.2 method two): a strategy script for the bot. Core
@@ -232,6 +247,9 @@ public sealed class Runner
     public static string[] Grant = Array.Empty<string>();
     /// <summary>p1.1.5 --difficulty D1..D5: the difficulty every run is started with (NewRun's difficultyId).</summary>
     public static string Difficulty = GameConfig.DefaultDifficultyId;
+    /// <summary>p1.1.6 W5B --start-set (RULES_DELTA 9.1-a): the starting set NewRun names; null = the command names none, and
+    /// the session starts the standard set (as NewRun did before starting sets).</summary>
+    public static string StartSet;
     /// <summary>p1.1.6 control switch (run --no-diamond-pick): the bot never takes a card of the diamond upgrade (it cashes the
     /// loot out, as the simulator did before it knew the kind). With a configuration that never merges this gives runs
     /// without any diamond (the one-star regression of W5A).</summary>
@@ -300,6 +318,9 @@ public sealed class Runner
             // p1.1.5 (RULES_DELTA 8.3): NewRun carries the run's difficulty (a replay without it starts D1).
             if (recorded != null && command.kind == CommandKind.NewRun)
                 recorded[recorded.Count - 1]["difficultyId"] = command.difficultyId;
+            // p1.1.6 W5B (RULES_DELTA 9.1-a): and its starting set (null when it names none: the session starts std).
+            if (recorded != null && command.kind == CommandKind.NewRun)
+                recorded[recorded.Count - 1]["startingSetId"] = command.startingSetId;
         }
         return result;
     }
@@ -346,6 +367,8 @@ public sealed class Runner
                 if (terminal != null) foreach (var lv in terminal.handLevels.Concat(terminal.colorLevels)) if (lv.level > 0) log.finalLevels[lv.handId] = lv.level;
                 // p1.1.6: the diamonds held at the end and where each came from (a --grant or a debug edit would be "other").
                 if (terminal != null) log.diamondsFinal = terminal.controllers.Where(c => c.alive && c.star == 2).Select(c => new DiamondCardLog { id = c.definitionId, instanceId = c.instanceId, origin = diamondOrigin.TryGetValue(c.instanceId, out string how) ? how : "other" }).ToList();
+                // p1.1.6 W5B: the card slots at the end and the slots bought (O08), against the set's cap (RULES_DELTA 9.1-g).
+                if (terminal != null) { log.finalSlots = terminal.controllerSlots; log.slotPurchases = terminal.controllerSlotPurchases; }
             }
         }
     }
@@ -353,10 +376,19 @@ public sealed class Runner
     {
         session = new GameSession(cfg, new MemorySaveStore()); seq = 0; log = new RunLog { seed = seed, persona = PersonaScript?.id, difficulty = Difficulty }; persona = PersonaScript;
         strong.rng = new Rng(seed * 31UL + 7); cheap.rng = new Rng(seed * 17UL + 3); powerSeed = seed * 1000003UL;
-        diamondOrigin.Clear(); lastStageState = null;
-        Act(CommandKind.NewRun, c => { c.seed = seed; c.difficultyId = Difficulty; });
+        diamondOrigin.Clear(); lastStageState = null; dealtHand = null;
+        Act(CommandKind.NewRun, c => { c.seed = seed; c.difficultyId = Difficulty; c.startingSetId = StartSet; });
         log.lootPlan = session.State.cycles.Select(c => string.IsNullOrEmpty(c.lootKind) ? "-" : c.lootKind).ToList();   // p1.1.6: where the diamond upgrades (L7) stand
         if (session.State.difficultyId != Difficulty) throw new InvalidOperationException("The session started difficulty " + session.State.difficultyId + ", not " + Difficulty);
+        // p1.1.6 W5B: the set the session started, and the run as NewRun left it (before any --grant).
+        {
+            var st0 = session.State; string want = StartSet ?? GameConfig.StandardSetId;
+            if (st0.startingSetId != want) throw new InvalidOperationException("The session started starting set " + st0.startingSetId + ", not " + want);
+            log.startSet = st0.startingSetId; log.startSlots = st0.controllerSlots;
+            log.startDice = st0.dice.OrderBy(d => d.createdSerial).Select(d => string.Concat(d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.permanentPip + f.baseColor.Substring(0, 1)))).ToList();
+            log.startCards = st0.controllers.Where(c => c.alive).Select(c => c.definitionId + (c.star == 2 ? "*" : "") + (c.Enchantments().Length > 0 ? ":" + string.Join("+", c.Enchantments()) : "")).ToList();
+            foreach (var h in st0.colorLevels) if (h.level > 0) log.startColorLevels[h.handId] = h.level;
+        }
         if (Grant.Length > 0)
         {
             // Test switch (--grant): the run starts holding these items / cards, put into the freshly created state
@@ -382,6 +414,7 @@ public sealed class Runner
             {
                 case "StagePreview": { if (DumpDir != null && s.stage.stageIndex == cfg.stages.Length - 1 && lastStageState == null) lastStageState = s.Clone(); long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Preview(s); log.secPreview += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; break; }
                 case "HandReady":
+                    if (!s.hand.hasRolled && dealtHand != s.hand.handId) { dealtHand = s.hand.handId; NoteDealtHand(s); }
                     if (s.stage.qualified) Act(CommandKind.EndStage);
                     else { UseStageItems(s); Act(CommandKind.Roll); }
                     break;
@@ -407,7 +440,7 @@ public sealed class Runner
         if (DumpDir == null || lastStageState == null) return;
         lastStageState.processedReceipts.Clear(); lastStageState.lastEffects.Clear(); lastStageState.lastRandomResults.Clear();
         System.IO.File.WriteAllText(System.IO.Path.Combine(DumpDir, "state_" + seed + ".json"),
-            System.Text.Json.JsonSerializer.Serialize(new StateDump { seed = seed, difficulty = Difficulty, configVersion = cfg.configVersion, configSha256 = DumpConfigSha, state = lastStageState }, DumpJson));
+            System.Text.Json.JsonSerializer.Serialize(new StateDump { seed = seed, difficulty = Difficulty, startSet = lastStageState.startingSetId, configVersion = cfg.configVersion, configSha256 = DumpConfigSha, state = lastStageState }, DumpJson));
     }
     /// <summary>p1.1.6 `diamond` command: the bot's power estimate of a state (the machinery of PowerOfState without the
     /// cache and without mimic reordering) with `hands` simulated hands from `seed`, for the stage described by ctx.
@@ -513,6 +546,7 @@ public sealed class Runner
         }
         k.Append('|'); foreach (var h in st.handLevels) k.Append(h.level).Append(','); foreach (var h in st.colorLevels) k.Append(h.level).Append(',');
         k.Append('|').Append(st.gold).Append('|').Append(st.previousPrimaryHandId).Append('|').Append(st.controllerSlots).Append('|').Append(st.inventory.Count).Append('|').Append(ctx == null ? "" : ctx.Key);
+        k.Append('|').Append(st.startingSetId);   // p1.1.6 W5B: the set's rolls enter the budget (one set per run, so only a safeguard)
         return k.ToString();
     }
     /// <summary>Resolves a context for one particular build: a scapegoat (C131) lifts the modifier, and the modifier
@@ -708,12 +742,27 @@ public sealed class Runner
         var entering = s.controllers.ToList(); string mod = quoted.modifierId;
         if (entry.scapegoat && entry.scapegoatUsesLeft == 0) entering.Remove(entering.First(c => c.definitionId == "C131"));
         var rules = StageRules.For(cfg, mod, ControllerRules.DisabledBy(entering, cfg, mod));
-        int cap = ControllerRules.Capacity(entering, cfg, false, null, rules), rolls = ControllerRules.RollBudget(entering, cfg, 0, null, rules), subs = ControllerRules.SubmissionBudget(entering, cfg, null, rules);
+        // p1.1.6 W5B (RULES_DELTA 9.2): the rolls with the run's starting set, as GameSession.InitialRolls quotes them.
+        int cap = ControllerRules.Capacity(entering, cfg, false, null, rules), rolls = ControllerRules.RollBudget(entering, cfg, 0, null, rules, Build.SetRollsDelta(cfg, s)), subs = ControllerRules.SubmissionBudget(entering, cfg, null, rules);
         bool sameDisabled = new HashSet<string>(rules.disabledIds).SetEquals(quoted.disabled);
         // p1.1.3: altars no longer change the entering set, so every row is checked.
         if ((cap != quoted.capacity || rolls != quoted.rolls || subs != quoted.submissions || !sameDisabled) && log.quoteMismatch++ == 0)
             log.firstQuoteMismatch = $"stage {s.stage.stageIndex + 1} modifier {s.stage.modifierId}: session quotes capacity/rolls/submissions {quoted.capacity}/{quoted.rolls}/{quoted.submissions} disabled [{string.Join(",", quoted.disabled)}], rules give {cap}/{rolls}/{subs} [{string.Join(",", rules.disabledIds)}]";
     }
+
+    /// <summary>p1.1.6 W5B: the hand the session just dealt (HandReady, nothing rolled, nothing used yet). Its rolls must be
+    /// the budget the bot plans with (Build.From reads the run's starting set, RULES_DELTA 9.2); a difference is counted and
+    /// reported like a quote mismatch. The hand is also logged (StageLog.handRolls).</summary>
+    void NoteDealtHand(RunState s)
+    {
+        string mod = session.CurrentModifierId; var rules = StageRules.For(cfg, string.IsNullOrEmpty(mod) ? null : mod, Array.Empty<string>());
+        int mine = Build.From(s, P, true).rollsPerHand;
+        cur?.handRolls.Add(new HandRollLog { rolls = s.hand.rollsRemaining, enchants = s.hand.rollBonusSourceIds?.Length ?? 0, bonus = s.stage.stageRollBonus,
+            mod = mod ?? "", fixedRolls = rules.rollsFixed, rollsDelta = rules.rollsDelta, mine = mine });
+        if (mine != s.hand.rollsRemaining && log.rollMismatch++ == 0)
+            log.firstRollMismatch = $"stage {s.stage.stageIndex + 1} hand {s.hand.handId} set {s.startingSetId} modifier {mod}: the session dealt {s.hand.rollsRemaining} rolls, the bot plans with {mine}";
+    }
+    string dealtHand;
 
     /// <summary>Items used before the first roll of a stage.
     ///   I08  when the boss modifier costs at least a quarter of the build's power and the stage is not already safe
@@ -1517,8 +1566,8 @@ public sealed class Runner
             long cap = InterestCap(s);
             reserve = opt.weak || danger ? 0 : comfy ? cap : (long)(cap * (ratio - 1.1) / 1.4);
             // p1.1.2 B12 (its counter hint: keep gold for the boss): before a toll boss keep enough for every extra roll
-            // of the stage at the base budgets.
-            if (nextBoss && !opt.weak && P.Fx(bossMod).toll > 0) reserve = Math.Max(reserve, (long)P.Fx(bossMod).toll * (cfg.totalRollsPerHand - 1) * cfg.submissionsPerStage);
+            // of the stage at the base budgets. p1.1.6 W5B: the base rolls are the starting set's (elite 4, RULES_DELTA 9.2).
+            if (nextBoss && !opt.weak && P.Fx(bossMod).toll > 0) reserve = Math.Max(reserve, (long)P.Fx(bossMod).toll * (cfg.totalRollsPerHand + Build.SetRollsDelta(cfg, s) - 1) * cfg.submissionsPerStage);
             Observe(s, stats, danger, comfy);
             // Gains compare builds at their projected growth; the danger test above uses the build as it is today.
             basePow = bp.V;

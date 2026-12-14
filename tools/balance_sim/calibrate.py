@@ -43,6 +43,10 @@ and one mean hand / target per four-stage block, the highest real hand / target,
         --source keeps even (20 with the shipped 160% and 250%).
 
     ... predict | solve ... [--difficulty D3] [--write v115_d3_t1 [--source tools/balance_sim/candidates/x.json]]
+
+p1.1.6 W5B: a run also names its starting set (`run --start-set`, top-level `startSet`, also `summary.startSet`; runs
+written before W5B have none and show "-"). `summary` prints it, and predict / solve print the set of --base and of the
+--fit runs. Nothing else depends on it: the fit is "power / target -> clear", whatever the set.
 """
 import argparse
 import json
@@ -73,6 +77,17 @@ def median(values):
 def tier_of(run):
     """The difficulty a run was played at (p1.1.5 run JSON), None for older runs."""
     return run.get("difficulty") or run.get("summary", {}).get("difficulty")
+
+
+def set_of(run):
+    """The starting set a run was played with (p1.1.6 W5B run JSON), None for older runs."""
+    return run.get("startSet") or run.get("summary", {}).get("startSet")
+
+
+def tier_and_set(run):
+    """The tier, followed by the starting set when it is not the standard one ("D3", "D3 elite")."""
+    tier, start = tier_of(run) or "-", set_of(run)
+    return tier if start in (None, "std") else f"{tier} {start}"
 
 
 def stage_kinds(run):
@@ -126,7 +141,7 @@ def headline(run):
     return {
         "blocks": block_rows, "death_kinds": death_kinds, "seconds": run.get("v111", {}).get("secondsPerRun"),
         "errors": run.get("errors", 0), "rejected": (run.get("rejectedOptionalCommands", 0), run.get("rejectedShopCommands", 0), run.get("quoteMismatches", 0)),
-        "name": Path(run.get("configPath", "?")).stem, "tier": tier_of(run) or "-", "grant": ",".join(run.get("grant") or []),
+        "name": Path(run.get("configPath", "?")).stem, "tier": tier_of(run) or "-", "set": set_of(run) or "-", "tier_set": tier_and_set(run), "grant": ",".join(run.get("grant") or []),
         "runs": len(logs), "wins": run["wins"], "win": 100.0 * run["wins"] / len(logs),
         "share": share, "share_runs": share_runs,
         "power_last": median([s["powerRaw"] / s["targetBase"] for s in last]) if last and "powerRaw" in last[0] else (by_stage[n]["power"] if n in by_stage else float("nan")),
@@ -154,10 +169,10 @@ def summary(paths, md):
         valid = [(c, k + 1) for k, c in enumerate(r["clear"]) if not math.isnan(c)]
         low = min(valid) if valid else (float("nan"), 0)
         if md:
-            print(f"| {r['file']} | {r['tier']} | {r['win']:.1f} | {' / '.join(f'{s:.0f}' for s in r['share'])} | {fmt(r['by_kind']['normal'], 1)} / {fmt(r['by_kind']['pressure'], 1)} / {fmt(r['by_kind']['boss'], 1)} | {low[0]:.0f} (stage {low[1]}) | {fmt(r['risk_accept'])} | {fmt(r['power_last'], 2)} |")
+            print(f"| {r['file']} | {r['tier_set']} | {r['win']:.1f} | {' / '.join(f'{s:.0f}' for s in r['share'])} | {fmt(r['by_kind']['normal'], 1)} / {fmt(r['by_kind']['pressure'], 1)} / {fmt(r['by_kind']['boss'], 1)} | {low[0]:.0f} (stage {low[1]}) | {fmt(r['risk_accept'])} | {fmt(r['power_last'], 2)} |")
             continue
         n = len(r["targets"])
-        print(f"\n== {r['file']}  ({r['name']})  difficulty={r['tier']}" + (f"  grant={r['grant']}" if r["grant"] else "")
+        print(f"\n== {r['file']}  ({r['name']})  difficulty={r['tier']}  startSet={r['set']}" + (f"  grant={r['grant']}" if r["grant"] else "")
               + f"  runs={r['runs']} wins={r['wins']} ({r['win']:.1f}%)  planner self-check={r['self_check']}")
         print("targets: " + ",".join(str(t) for t in r["targets"]))
         print("step factors 2..%d: %s" % (n, " ".join(f"{r['targets'][i] / r['targets'][i - 1]:.2f}" for i in range(1, n))))
@@ -219,6 +234,8 @@ class Model:
         self.base = base
         self.tier = tier_of(base)
         self.fit_tiers = sorted({tier_of(r) or "-" for r in fit_runs})
+        self.set = set_of(base)
+        self.fit_sets = sorted({set_of(r) or "-" for r in fit_runs})
         self.kinds = stage_kinds(base)
         self.n = len(base["summary"]["targets"])
         self.fixed = [int(t) for t in base["summary"]["targets"]]
@@ -312,6 +329,7 @@ class Model:
         deaths = {k: out[k][0] * (1 - out[k][1]) for k in range(1, self.n + 1)}
         all_deaths = sum(deaths.values()) or 1
         print(f"difficulty {self.tier or '-'} (the --base run); fit runs at {', '.join(self.fit_tiers)}")
+        print(f"starting set {self.set or '-'} (the --base run); fit runs with {', '.join(self.fit_sets)}")
         print(f"logistic fit on all stages: z = {self.w[0]:.3f} + {self.w[1]:.3f} ln(mean/target) + {self.w[2]:.3f} ln(safe/target)")
         print("stage kind      target      step  reach%  clear%  power/target(median of reachers, no modifier)  pressure accepted%")
         prev = None

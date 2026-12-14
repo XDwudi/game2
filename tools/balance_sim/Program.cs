@@ -24,6 +24,9 @@ public static class Program
     static GameConfig cfg; static Params P; static ParallelOptions Par; static string ConfigSha = "";
     /// <summary>p1.1.5 --difficulty (default D1): the tier runs start with and analysis modes read targets from.</summary>
     static string Difficulty = GameConfig.DefaultDifficultyId;
+    /// <summary>p1.1.6 W5B --start-set (default std): the starting set of the runs of run / trace (Runner.StartSet is null
+    /// when the option is not given, so NewRun names no set and the session starts the standard one).</summary>
+    static string StartSet = GameConfig.StandardSetId;
     static string Target(int stageIndex) => cfg.StageNormalTarget(Difficulty, stageIndex);
     static string Arg(string[] a, string name, string def) { int i = Array.IndexOf(a, name); return i >= 0 && i + 1 < a.Length ? a[i + 1] : def; }
 
@@ -57,10 +60,21 @@ public static class Program
             Difficulty = Arg(args, "--difficulty", GameConfig.DefaultDifficultyId);
             if (!cfg.difficulties.Any(d => d.id == Difficulty)) { Console.WriteLine("--difficulty: unknown tier " + Difficulty + " (known: " + string.Join(", ", cfg.difficulties.Select(d => d.id)) + ")"); return 2; }
             Runner.Difficulty = Difficulty;
+            // p1.1.6 W5B (RULES_DELTA 9.1-a): --start-set <id> (default std) names the starting set every run starts with. Only
+            // the modes that start runs through NewRun take it (run, trace); an id the configuration does not list is refused.
+            if (args.Contains("--start-set"))
+            {
+                string setId = Arg(args, "--start-set", null);
+                if (setId == null || setId.StartsWith("--", StringComparison.Ordinal) || cfg.startingSets == null || !cfg.startingSets.Any(s => s != null && s.id == setId))
+                { Console.WriteLine("--start-set: unknown starting set " + (setId ?? "(missing)") + " (known: " + string.Join(", ", (cfg.startingSets ?? Array.Empty<StartingSetDefinition>()).Select(s => s.id)) + ")"); return 2; }
+                if (mode != "run" && mode != "trace") { Console.WriteLine("--start-set: only run and trace start runs; " + mode + " does not take a starting set"); return 2; }
+                Runner.StartSet = setId;
+            }
+            StartSet = Runner.StartSet ?? GameConfig.StandardSetId;
             // --grant: every id must exist (an item I.. or a card C..), so a typo cannot silently start runs without it.
             foreach (string gid in (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
                 if (!(gid.StartsWith("I", StringComparison.Ordinal) ? cfg.consumables.Any(x => x.id == gid) : cfg.controllers.Any(x => x.id == gid.TrimEnd('*')))) { Console.WriteLine("--grant: unknown item or card " + gid); return 2; }
-            Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + " difficulty=" + Difficulty + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
+            Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + " difficulty=" + Difficulty + (mode == "run" || mode == "trace" ? " startSet=" + StartSet : "") + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
             switch (mode)
             {
                 case "verify": return Verify(int.Parse(Arg(args, "--n", "200000")), Arg(args, "--out", null));
@@ -196,9 +210,19 @@ public static class Program
         var modSeen = cfg.bossModifiers.ToDictionary(m => m.id, m => 0); var modChanged = cfg.bossModifiers.ToDictionary(m => m.id, m => 0);
         var fxSeen = ModFx.ScoringEffects.ToDictionary(e => e, e => 0); var fxActive = ModFx.ScoringEffects.ToDictionary(e => e, e => 0);
         var h = new Sub(); int[] face = new int[12]; int[] pal = new int[4];
+        // p1.1.6 W5B (RULES_DELTA 9): every case belongs to one of the six starting sets, drawn (with everything else that is
+        // about the set) from a stream of its own, so the other draws stay what they were. The set bounds the colour levels
+        // from below (blue: all-blue from 2), the card slots (crowd: 5..6) and the rolls left (elite: up to 4); in half of the
+        // cases the first dice are the set's own dice as printed (DiceFactory.CreateFromSet), and then, half of the time, the
+        // permanent dice count is the set's (elite 4, crowd 6: what C157 and C103 read) and a set's starting card (ladder:
+        // C83, one star, no enchantment, growth 0) is in the row.
+        var setRnd = new Random(9116); var startSets = cfg.startingSets;
+        Func<StartingSetDie, string, string> printedFace = (die, faceId) => { var f = die.faces[int.Parse(faceId.Substring(1)) - 1]; return f.pipValue + f.colorId; };
+        var standardFace = cfg.diceDefinition.faces.ToDictionary(f => f.faceId, f => f.pipValue + f.colorId, StringComparer.Ordinal);
         for (int it = 0; it < n; it++)
         {
             var st = baseState.Clone(); st.controllers.Clear(); st.dice.Clear();
+            var set = startSets[setRnd.Next(startSets.Length)]; st.startingSetId = set.id; bool setDice = setRnd.Next(2) == 0;
             int serial = 1, shapeClass = it % 6;
             // Keep no-copy controls, force two/three real copies, mix them with mimics, and also sample with replacement.
             // The controlled classes remain randomized in definition, state, enchantment, position and context.
@@ -262,6 +286,11 @@ public static class Program
                 if (cfg.Controller(id).isCultivation) c.state.cultivationFacesChanged = rnd.Next(3) == 0 ? rnd.Next(0, 25) : 0;
                 st.controllers.Add(c);
             }
+            // p1.1.6 W5B: the set's starting cards as the set gives them (RULES_DELTA 9.1-e), anywhere in the row.
+            var startCards = new List<string>();
+            if (setDice && set.startControllerIds.Length > 0 && setRnd.Next(2) == 0)
+                foreach (string id in set.startControllerIds)
+                    if (st.controllers.Count < cfg.maxControllerInstances) { var c = Ctl(id, serial++); st.controllers.Insert(setRnd.Next(st.controllers.Count + 1), c); pick.Add(id); startCards.Add(c.instanceId); }
             // The shape the face-up sides are steered towards (see below). For a run (7) most dice keep all six pips,
             // otherwise five dice showing five consecutive pips would be too rare to cover the straight cards.
             // p1.1.1: shape 12 steers towards four 4s followed by two 1s (C155 and its stronger tier).
@@ -290,10 +319,15 @@ public static class Program
                 }
                 die.isGlass = rnd.Next(5) == 0; if (rnd.Next(6) == 0) die.lifetime = "stage_temporary"; st.dice.Add(die);
             }
+            // p1.1.6 W5B: the set's printed dice in front (D001.. as a run starts them; the other dice stay random).
+            int setDiceN = setDice ? Math.Min(m, set.dice.Length) : 0;
+            for (int d = 0; d < setDiceN; d++) st.dice[d] = DiceFactory.CreateFromSet(cfg, d + 1, set.dice[d]);
             foreach (var hl in st.handLevels) hl.level = rnd.Next(0, cfg.Hand(hl.handId).maxLevel + 1);     // 0..12
-            foreach (var hl in st.colorLevels) hl.level = rnd.Next(0, cfg.Color(hl.handId).maxLevel + 1);   // 0..12
+            // p1.1.6 W5B: a colour level never falls below the set's start (blue: all-blue 2..12); the others 0..12 as before.
+            foreach (var hl in st.colorLevels) hl.level = rnd.Next(cfg.StartingColorLevel(set, hl.handId), cfg.Color(hl.handId).maxLevel + 1);
             int purse = rnd.Next(10); st.gold = purse < 2 ? rnd.Next(0, 6) : purse < 8 ? rnd.Next(0, 60) : rnd.Next(60, 130);
-            st.controllerSlots = rnd.Next(6) == 0 ? 0 : cfg.initialControllerSlots + rnd.Next(cfg.maxOrdinaryControllerSlots - cfg.initialControllerSlots + 1);
+            // p1.1.6 W5B: the slots run from the set's start to its cap (crowd 5..6, the others 5..7); 0 one case in six as before.
+            st.controllerSlots = rnd.Next(6) == 0 ? 0 : set.initialControllerSlots + rnd.Next(set.maxOrdinaryControllerSlots - set.initialControllerSlots + 1);
             st.inventory.Clear(); if (rnd.Next(2) == 0) for (int q = rnd.Next(1, 4); q > 0; q--) { bool ring = rnd.Next(3) == 0; st.inventory.Add(new OwnedItem { instanceId = "I" + q, contentId = ring ? "I13" : "I06", usesRemaining = ring ? rnd.Next(1, 4) : 1 }); }
             // p1.1.1 C156: the frozen stage score and the effective target. A third of the cases start the stage, a
             // third sit anywhere below the target, a third sit on the half-target line (target / 2 - 1, exactly, + 1).
@@ -319,8 +353,10 @@ public static class Program
             if (shape == 13 && m >= runLen && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, runLen); cnt = rnd.Next(runLen, Math.Min(m, b.capacity) + 1); }
             if (shape == 14 && m >= 2 && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, Math.Min(m, 6)); cnt = rnd.Next(2, Math.Min(m, b.capacity) + 1); }
             if (shape == 15 && m >= groupDice && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, groupDice); cnt = rnd.Next(2) == 0 ? groupDice : rnd.Next(groupDice, Math.Min(m, b.capacity) + 1); }
-            int poolN = rnd.Next(0, Math.Min(5, m - cnt) + 1), rolls = rnd.Next(0, 4);
+            // p1.1.6 W5B: rolls left 0..3, and up to the set's larger budget (elite 0..4).
+            int poolN = rnd.Next(0, Math.Min(5, m - cnt) + 1), rolls = rnd.Next(0, 4 + set.rollsPerHandDelta);
             b.subsLeft = rnd.Next(1, 5); b.permDice = rnd.Next(0, 9); h.rolls = rolls; h.rollsUsed = rnd.Next(1, 7);
+            if (setDice && setRnd.Next(2) == 0) b.permDice = set.dice.Length;   // p1.1.6 W5B: the set's permanent dice at the start
             var order = Enumerable.Range(0, m).OrderBy(_ => rnd.Next()).ToArray();
             // Two thirds of the cases steer the face-up sides towards a shape so the hand-type and order cards trigger
             // often: one pip, pairs, triples, a run, a palindrome, all even, a +1 chain, exactly one pair; and
@@ -385,7 +421,7 @@ public static class Program
                 // p1.1.6: the repeated-scoring count C158 reads (before its cap).
                 && b.lastRepeated == real.repeatedScores;
             if (!ok && ++bad <= 8)
-                Console.WriteLine($"MISMATCH it={it} real={real.score} exact={exact:R} fast={fast:R} A {real.additiveTotal100}/{fastAdditive:R} prim {realPrim}/{fastPrim} E {real.retriggerEvents}/{b.lastRetrigEvents} L {real.straightRunLength}/{b.lastRun} Lreq {real.straightRequiredLength}/{b.lastReqLen} trig real=[{string.Join(",", real.triggeredControllerIds)}] fast=[{string.Join(",", fastTrig.OrderBy(x => x, StringComparer.Ordinal))}] rep {real.repeatedScores}/{b.lastRepeated} c53=[{string.Join(",", choices.Select(c => c.position + ":" + c.units2))}] ctl=[{string.Join(",", st.controllers.Select(c => c.definitionId + (c.star == 2 ? "*" : "") + ":" + (c.enchantmentId == "none" ? "none" : string.Join("+", c.Enchantments())) + (c.state.growth > 0 ? "+g" + c.state.growth : "") + (c.state.growthCatchup > 0 ? "+c" + c.state.growthCatchup : "") + (c.state.starPip > 0 ? "*" + c.state.starPip : "") + (disabled.Contains(c.instanceId) ? "!off" : "")))}] stage={stageBefore}/{stageTarget} pips=[{string.Join(",", sub.Select(d => d.currentPip + d.currentColor.Substring(0, 1) + (d.lifetime == "permanent" ? "" : "t") + (d.isGlass ? "g" : "") + "/o" + DieFacts.OppositePip(d, cfg) + "w" + DieFacts.Face(d).baseWeight))}] pool=[{string.Join(",", pool.Select(d => d.currentPip + d.currentColor.Substring(0, 1)))}] cap={b.capacity} rolls={rolls} used={h.rollsUsed} subsLeft={b.subsLeft} perm={b.permDice} mod={modifierId} kind={stageKind} ordinal={b.ordinal} wallet={st.gold} inv={st.inventory.Count} slots={st.controllerSlots} waves={b.redWave}/{b.blueWave} item={b.itemMult} usedHands=[{string.Join(",", usedHands)}]");
+                Console.WriteLine($"MISMATCH it={it} set={st.startingSetId} real={real.score} exact={exact:R} fast={fast:R} A {real.additiveTotal100}/{fastAdditive:R} prim {realPrim}/{fastPrim} E {real.retriggerEvents}/{b.lastRetrigEvents} L {real.straightRunLength}/{b.lastRun} Lreq {real.straightRequiredLength}/{b.lastReqLen} trig real=[{string.Join(",", real.triggeredControllerIds)}] fast=[{string.Join(",", fastTrig.OrderBy(x => x, StringComparer.Ordinal))}] rep {real.repeatedScores}/{b.lastRepeated} c53=[{string.Join(",", choices.Select(c => c.position + ":" + c.units2))}] ctl=[{string.Join(",", st.controllers.Select(c => c.definitionId + (c.star == 2 ? "*" : "") + ":" + (c.enchantmentId == "none" ? "none" : string.Join("+", c.Enchantments())) + (c.state.growth > 0 ? "+g" + c.state.growth : "") + (c.state.growthCatchup > 0 ? "+c" + c.state.growthCatchup : "") + (c.state.starPip > 0 ? "*" + c.state.starPip : "") + (disabled.Contains(c.instanceId) ? "!off" : "")))}] stage={stageBefore}/{stageTarget} pips=[{string.Join(",", sub.Select(d => d.currentPip + d.currentColor.Substring(0, 1) + (d.lifetime == "permanent" ? "" : "t") + (d.isGlass ? "g" : "") + "/o" + DieFacts.OppositePip(d, cfg) + "w" + DieFacts.Face(d).baseWeight))}] pool=[{string.Join(",", pool.Select(d => d.currentPip + d.currentColor.Substring(0, 1)))}] cap={b.capacity} rolls={rolls} used={h.rollsUsed} subsLeft={b.subsLeft} perm={b.permDice} mod={modifierId} kind={stageKind} ordinal={b.ordinal} wallet={st.gold} inv={st.inventory.Count} slots={st.controllerSlots} waves={b.redWave}/{b.blueWave} item={b.itemMult} usedHands=[{string.Join(",", usedHands)}]");
             // Coverage.
             var sources = ControllerRules.ResolveSources(snap.equippedControllers, null, snap.disabledControllerIds);
             foreach (var group in sources.Where(s => s.abilityId != null && s.emitterDefinitionId != "C41").GroupBy(s => s.abilityId))
@@ -643,6 +679,50 @@ public static class Program
                 mark("v116 C138 one-star and diamond sources triggered", f6("C138", 1) && f6("C138", 2));
                 mark("v116 C138 diamond: fewer sources triggered than held", dHeld("C138") && live.Count(s => s.abilityId == "C138") > real.multiplierFactors.Count(f => f.abilityId == "C138"));
                 mark("v116 C01 / C43 diamond in the after-score plan", (dT("C01") && real.afterScorePlan.earnedGold >= cfg.Controller("C01").ParametersFor(2).goldPerValidSubmission) || (dT("C43") && real.afterScorePlan.upgradeRequested >= cfg.Controller("C43").ParametersFor(2).levelAddPerSource));
+            }
+            // p1.1.6 W5B (RULES_DELTA 9): the starting sets. Every line "v116 set ..." must be exercised at least once (the lines
+            // are registered for every set the configuration lists, so a set that is never drawn shows up as a gap).
+            {
+                var setSub = Enumerable.Range(0, cnt).Where(i => order[i] < setDiceN).ToArray();   // submitted dice that are the set's printed dice
+                Func<string, bool> fac = id => real.multiplierFactors.Any(f => f.abilityId == id);
+                foreach (var s9 in startSets)
+                {
+                    bool on = s9 == set; string p = "v116 set " + s9.id + ": ";
+                    mark(p + "a case with its printed dice, one of them submitted", on && setSub.Length > 0);
+                    mark(p + "all " + s9.dice.Length + " printed dice in the case", on && setDiceN == s9.dice.Length);
+                    // red, blue, ladder: a face unlike the standard die's face with the same id (the 9.2 table)
+                    if (s9.dice.Any(d => d.faces.Select((f, k) => f.pipValue + f.colorId != standardFace["F0" + (k + 1)]).Any(x => x)))
+                        mark(p + "a submitted face unlike the standard die's", on && setSub.Any(i => printedFace(s9.dice[order[i]], sub[i].faceId) != standardFace[sub[i].faceId]));
+                    // ladder: dice whose opposite faces do not add up to 7 (F01 / F06 of 1-1-2-2-3-3 read 1 and 3)
+                    if (s9.dice.Any(d => Enumerable.Range(0, 6).Any(k => d.faces[k].pipValue + d.faces[5 - k].pipValue != cfg.minPipValue + cfg.maxPipValue)))
+                        mark(p + "a submitted die whose opposite pip is not 7 minus its pip", on && setSub.Any(i => DieFacts.OppositePip(sub[i], cfg) + sub[i].currentPip != cfg.minPipValue + cfg.maxPipValue));
+                    // blue: the colour level it starts at, and above it
+                    foreach (var hl in st.colorLevels.Select(x => x.handId).Distinct())
+                    {
+                        int from = cfg.StartingColorLevel(s9, hl); if (from == 0) continue;
+                        int lv = st.colorLevels.First(x => x.handId == hl).level;
+                        mark(p + hl + " scored at its starting level " + from, on && real.colorId == hl && real.colorHandMult100 > 0 && lv == from);
+                        mark(p + hl + " scored above its starting level", on && real.colorId == hl && real.colorHandMult100 > 0 && lv > from);
+                        mark(p + hl + " scored with the set's dice alone", on && real.colorId == hl && real.colorHandMult100 > 0 && setSub.Length == cnt);
+                    }
+                    // ladder: its starting card acting beside its dice
+                    foreach (string id in s9.startControllerIds) mark(p + "its starting card " + id + " triggered beside its dice", on && startCards.Count > 0 && setSub.Length > 0 && real.triggeredControllerIds.Contains(id));
+                    // elite: rolls left beyond the standard budget
+                    if (s9.rollsPerHandDelta > 0) mark(p + (cfg.totalRollsPerHand + s9.rollsPerHandDelta) + " rolls left (beyond the standard budget)", on && rolls == cfg.totalRollsPerHand + s9.rollsPerHandDelta);
+                    // elite, crowd: C157 reads the set's permanent dice against the configured 5 (9.1-f), C103 its tiers
+                    if (s9.dice.Length != cfg.initialDiceCount)
+                    {
+                        mark(p + "C157 with the set's " + s9.dice.Length + " permanent dice", on && b.permDice == s9.dice.Length && fac("C157"));
+                        // (C103 has no factor above looseMaxOwnedPermanentDice: crowd's 6 dice hold it without a factor)
+                        mark(p + "C103 held with the set's " + s9.dice.Length + " permanent dice", on && b.permDice == s9.dice.Length && live.Any(s => s.abilityId == "C103"));
+                    }
+                    // crowd: its slot cap (6), C151 reading the empty slots of it
+                    if (s9.maxOrdinaryControllerSlots != cfg.maxOrdinaryControllerSlots)
+                    {
+                        mark(p + "at its slot cap " + s9.maxOrdinaryControllerSlots, on && st.controllerSlots == s9.maxOrdinaryControllerSlots);
+                        mark(p + "C151 at its slot cap " + s9.maxOrdinaryControllerSlots, on && st.controllerSlots == s9.maxOrdinaryControllerSlots && fac("C151"));
+                    }
+                }
             }
             mark("red group bonus (C146)", real.redBonusCount > 0); mark("gold spent (C138)", real.afterScorePlan.goldSpent > 0);
             mark("C138: fewer sources triggered than held", sources.Count(s => s.abilityId == "C138") * cfg.Controller("C138").parameters.goldCost > real.afterScorePlan.goldSpent && sources.Any(s => s.abilityId == "C138"));
@@ -1232,9 +1312,9 @@ public static class Program
     {
         var runner = new Runner(cfg, P, new BotOptions()) { recorded = new List<Dictionary<string, object>>() };
         var log = runner.Play(seed);
-        if ((log.fail ?? "").StartsWith("ERROR") || log.shopRejected != 0 || log.rejected != 0 || log.mispredicted != 0 || log.quoteMismatch != 0)
+        if ((log.fail ?? "").StartsWith("ERROR") || log.shopRejected != 0 || log.rejected != 0 || log.mispredicted != 0 || log.quoteMismatch != 0 || log.rollMismatch != 0)
         {
-            Console.WriteLine($"seed {seed}: trace run failed diagnostics: {log.fail}; shopRejected={log.shopRejected}; optionalRejected={log.rejected}; scoreMismatches={log.mispredicted}; quoteMismatches={log.quoteMismatch}");
+            Console.WriteLine($"seed {seed}: trace run failed diagnostics: {log.fail}; shopRejected={log.shopRejected}; optionalRejected={log.rejected}; scoreMismatches={log.mispredicted}; quoteMismatches={log.quoteMismatch}; rollMismatches={log.rollMismatch}");
             return 1;
         }
         var all = runner.recorded; var head = full ? all : all.Take(steps + 1).ToList();
@@ -1289,8 +1369,10 @@ public static class Program
             }
         }
         if (replay.State.difficultyId != Difficulty) throw new InvalidOperationException("Trace replay started difficulty " + replay.State.difficultyId + ", not " + Difficulty);
-        Console.WriteLine($"trace replay: accepted={head.Count}, rejected=0, difficulty={replay.State.difficultyId}, initialLootDecisions={lootDecisions}, extraLootPicks={extraLootPicks}; full-run shopRejected={log.shopRejected}, scoreMismatches={log.mispredicted}");
-        var trace = new Dictionary<string, object> { ["seed"] = seed, ["configVersion"] = cfg.configVersion, ["difficultyId"] = Difficulty, ["policy"] = "balance_sim bot, legal commands only", ["steps"] = head };
+        // p1.1.6 W5B: the NewRun step carries the starting set (null = none named, the standard set); the replay must start it.
+        if (replay.State.startingSetId != StartSet) throw new InvalidOperationException("Trace replay started starting set " + replay.State.startingSetId + ", not " + StartSet);
+        Console.WriteLine($"trace replay: accepted={head.Count}, rejected=0, difficulty={replay.State.difficultyId}, startSet={replay.State.startingSetId}, initialLootDecisions={lootDecisions}, extraLootPicks={extraLootPicks}; full-run shopRejected={log.shopRejected}, scoreMismatches={log.mispredicted}, rollMismatches={log.rollMismatch}");
+        var trace = new Dictionary<string, object> { ["seed"] = seed, ["configVersion"] = cfg.configVersion, ["difficultyId"] = Difficulty, ["startingSetId"] = StartSet, ["policy"] = "balance_sim bot, legal commands only", ["steps"] = head };
         if (full)
         {
             if (replay.State?.phase != "RunWon" && replay.State?.phase != "RunFailed")
@@ -1322,7 +1404,7 @@ public static class Program
         });
         var ok = logs.Where(l => l.fail == null || !l.fail.StartsWith("ERROR")).ToArray();
         double winRate = 100.0 * ok.Count(l => l.won) / Math.Max(1, ok.Length);
-        Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length} wins={ok.Count(l => l.won)} ({winRate:F1}%) difficulty={Difficulty}{(Runner.Grant.Length > 0 ? " grant=" + string.Join(",", Runner.Grant) : "")} bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")}{(Runner.NoDiamondPick ? "+noDiamondPick" : "")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
+        Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length} wins={ok.Count(l => l.won)} ({winRate:F1}%) difficulty={Difficulty} startSet={StartSet}{(Runner.Grant.Length > 0 ? " grant=" + string.Join(",", Runner.Grant) : "")} bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")}{(Runner.NoDiamondPick ? "+noDiamondPick" : "")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
         if (Runner.PersonaScript != null)
         {
             // p1.1.2 W5b: formed = two core cards by stage 10; the clear rate of formed and not formed runs.
@@ -1338,6 +1420,9 @@ public static class Program
         Console.WriteLine($"optional commands refused by the session: {rejected}" + (rejected > 0 ? "; first: " + logs.First(l => l.rejected > 0).firstRejection : ""));
         Console.WriteLine($"shop commands refused by the session: {shopRejected}" + (shopRejected > 0 ? "; first: " + logs.First(l => l.shopRejected > 0).firstShopRejection : ""));
         Console.WriteLine($"stage previews whose quoted budgets differ from the rules: {quoteMismatch}" + (quoteMismatch > 0 ? "; first: " + logs.First(l => l.quoteMismatch > 0).firstQuoteMismatch : ""));
+        // p1.1.6 W5B: every hand as dealt against the bot's own roll budget (the starting set's rolls included).
+        int rollMismatch = logs.Sum(l => l.rollMismatch), handsDealt = ok.Sum(l => l.stages.Sum(st => st.handRolls.Count));
+        Console.WriteLine($"hands dealt with other rolls than the bot's budget: {rollMismatch} of {handsDealt}" + (rollMismatch > 0 ? "; first: " + logs.First(l => l.rollMismatch > 0).firstRollMismatch : ""));
         Console.WriteLine("slowest runs: " + string.Join(" ", ok.OrderByDescending(l => l.seconds).Take(5).Select(l => $"{l.seed}:{l.seconds:F0}s")) + $"  sum of run times={ok.Sum(l => l.seconds):F0}s (shop {ok.Sum(l => l.secShop):F0}s, stage select {ok.Sum(l => l.secPreview):F0}s, hands {ok.Sum(l => l.secHands):F0}s; {ok.Sum(l => (long)l.powerCalls)} power estimates took {ok.Sum(l => l.secPower):F0}s)");
         Console.WriteLine("power estimates by purpose: " + string.Join("  ", ok.SelectMany(l => l.powerSecondsBy.Keys).Distinct().OrderBy(k => k).Select(k => $"{k}: {ok.Sum(l => l.powerCallsBy.GetValueOrDefault(k))} calls {ok.Sum(l => l.powerSecondsBy.GetValueOrDefault(k)):F0}s")));
         Console.WriteLine("stage\tkind\ttarget\treach%\tclear%\tsubs\tscore/target(med,cleared)\tpower/target(med)\tgoldStart\tincome(reward+unused+interest+inStage+ctl)\tspent\tgoldLeave\tctrl\tslots\tdice\trisk%");
@@ -1585,16 +1670,46 @@ public static class Program
             + "; all runs: " + (v116.diamondOriginsAllRuns.Count == 0 ? "none" : string.Join(" ", v116.diamondOriginsAllRuns.Select(kv => kv.Key + ":" + kv.Value))));
         Console.WriteLine($"  win rate of runs with a merge {v116.winPctWithMerge:F1}%, without {v116.winPctWithoutMerge:F1}% (descriptive only)");
         if (Runner.DumpDir != null) Console.WriteLine($"state dumps: {Directory.GetFiles(Runner.DumpDir, "state_*.json").Length} files in {Runner.DumpDir}");
+        // p1.1.6 W5B (RULES_DELTA 9): what the starting set gave these runs. The start (dice, cards, colour levels, slots) of
+        // every run, as distinct values (one set per invocation, so one value each is expected); the slots at the end; the
+        // rolls every hand was dealt, by its case: no rolls modifier and no item rolls (keyed by the roll enchantments the
+        // session counted), a boss's fixed rolls, a boss's rolls delta, or item rolls (I07).
+        var allHands = ok.SelectMany(l => l.stages.SelectMany(st => st.handRolls)).ToArray();
+        Func<IEnumerable<HandRollLog>, Dictionary<string, int>> rollTally = hs => hs.GroupBy(h => h.rolls).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(), g => g.Count());
+        var sets = new
+        {
+            startSet = StartSet,
+            startSetsSeen = tally(ok.Select(l => l.startSet ?? "-")),
+            startDice = tally(ok.Select(l => string.Join(" ", l.startDice))),
+            startCards = tally(ok.Select(l => l.startCards.Count == 0 ? "-" : string.Join(" ", l.startCards))),
+            startColorLevels = tally(ok.Select(l => l.startColorLevels.Count == 0 ? "-" : string.Join(" ", l.startColorLevels.OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Key + ":" + kv.Value)))),
+            startSlots = tally(ok.Select(l => l.startSlots.ToString(CultureInfo.InvariantCulture))),
+            finalSlots = tally(ok.Select(l => l.finalSlots.ToString(CultureInfo.InvariantCulture))), maxSlotsEntered = ok.Length == 0 ? 0 : ok.Max(l => l.stages.Count == 0 ? l.startSlots : l.stages.Max(st => st.slots)),
+            slotPurchases = tally(ok.Select(l => l.slotPurchases.ToString(CultureInfo.InvariantCulture))),
+            handsDealt, rollMismatch,
+            handRollsPlainByEnchants = allHands.Where(h => h.fixedRolls == 0 && h.rollsDelta == 0 && h.bonus == 0).GroupBy(h => h.enchants).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(), g => rollTally(g)),
+            handRollsFixedByBoss = allHands.Where(h => h.fixedRolls > 0).GroupBy(h => h.mod + " fixed " + h.fixedRolls + " bonus " + h.bonus).OrderBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => rollTally(g)),
+            handRollsDeltaByBoss = allHands.Where(h => h.fixedRolls == 0 && h.rollsDelta != 0).GroupBy(h => h.mod + " delta " + h.rollsDelta + " enchants " + h.enchants + " bonus " + h.bonus).OrderBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => rollTally(g)),
+            handRollsWithItemRolls = allHands.Where(h => h.fixedRolls == 0 && h.rollsDelta == 0 && h.bonus > 0).GroupBy(h => "enchants " + h.enchants + " bonus " + h.bonus).OrderBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => rollTally(g))
+        };
+        Console.WriteLine($"p1.1.6 starting set {sets.startSet}: start dice " + string.Join(" | ", sets.startDice.Select(kv => kv.Key + " (" + kv.Value + " runs)")));
+        Console.WriteLine("  start cards " + string.Join(" | ", sets.startCards.Select(kv => kv.Key + " (" + kv.Value + ")")) + "; colour levels " + string.Join(" | ", sets.startColorLevels.Select(kv => kv.Key + " (" + kv.Value + ")"))
+            + "; slots at the start " + string.Join(" ", sets.startSlots.Select(kv => kv.Key + ":" + kv.Value)) + ", at the end " + string.Join(" ", sets.finalSlots.Select(kv => kv.Key + ":" + kv.Value)) + ", most entered " + sets.maxSlotsEntered
+            + "; slots bought per run " + string.Join(" ", sets.slotPurchases.Select(kv => kv.Key + ":" + kv.Value)));
+        Console.WriteLine("  rolls dealt per hand, no rolls modifier and no item rolls, by roll enchantments: " + string.Join("  ", sets.handRollsPlainByEnchants.Select(kv => kv.Key + " -> " + string.Join(",", kv.Value.Select(r => r.Key + "x" + r.Value))))
+            + "; fixed by a boss: " + (sets.handRollsFixedByBoss.Count == 0 ? "none" : string.Join("  ", sets.handRollsFixedByBoss.Select(kv => kv.Key + " -> " + string.Join(",", kv.Value.Select(r => r.Key + "x" + r.Value)))))
+            + "; a boss's delta: " + (sets.handRollsDeltaByBoss.Count == 0 ? "none" : string.Join("  ", sets.handRollsDeltaByBoss.Select(kv => kv.Key + " -> " + string.Join(",", kv.Value.Select(r => r.Key + "x" + r.Value)))))
+            + "; with item rolls: " + (sets.handRollsWithItemRolls.Count == 0 ? "none" : string.Join("  ", sets.handRollsWithItemRolls.Select(kv => kv.Key + " -> " + string.Join(",", kv.Value.Select(r => r.Key + "x" + r.Value))))));
         if (outPath != null)
         {
             var summary = new { winRatePct = winRate, deathsByStage = deathList.ToDictionary(g => g.Key.ToString(), g => g.Value), deathShareByBlockPct = blockShare, deathsByStageKind = deathsByKind,
                 lastStagePowerOverTargetMedian = lastRaw, lastStagePowerOverTargetWithModifierMedian = lastMod, clearPctByStage = clearByStage.Skip(1).ToArray(),
-                difficulty = Difficulty, targets = Enumerable.Range(0, cfg.stages.Length).Select(Target).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5 };
-            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, difficulty = Difficulty, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.NoDiamondPick ? "+noDiamondPick" : "") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
+                difficulty = Difficulty, startSet = StartSet, targets = Enumerable.Range(0, cfg.stages.Length).Select(Target).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5 };
+            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, difficulty = Difficulty, startSet = StartSet, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.NoDiamondPick ? "+noDiamondPick" : "") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
                 plannerSelfCheck = new { predicted, mispredicted }, rejectedOptionalCommands = rejected, rejectedShopCommands = shopRejected,
-                shopRejections = logs.SelectMany(l => l.shopRejections.Select(reason => new { l.seed, reason })).ToArray(), quoteMismatches = quoteMismatch, summary, stages = stageRows, stageKinds = kindRows, pressure, bossModifiers = bossRows, bossLab = labRows, loot = lootRows, duplicates,
-                gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, v116, logs }, Pretty));
+                shopRejections = logs.SelectMany(l => l.shopRejections.Select(reason => new { l.seed, reason })).ToArray(), quoteMismatches = quoteMismatch, rollMismatches = rollMismatch, summary, stages = stageRows, stageKinds = kindRows, pressure, bossModifiers = bossRows, bossLab = labRows, loot = lootRows, duplicates,
+                gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, v116, startingSet = sets, logs }, Pretty));
         }
-        return seeds == ok.Length && mispredicted == 0 && rejected == 0 && shopRejected == 0 && quoteMismatch == 0 ? 0 : 1;
+        return seeds == ok.Length && mispredicted == 0 && rejected == 0 && shopRejected == 0 && quoteMismatch == 0 && rollMismatch == 0 ? 0 : 1;
     }
 }

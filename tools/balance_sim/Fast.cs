@@ -423,6 +423,9 @@ public sealed class Build
     /// <summary>Face-growth cards are held, so equal-scoring submission orders are not equally good (see Planner.FinalEval).</summary>
     public bool growOrder, lowBuild;
 
+    /// <summary>p1.1.6 (RULES_DELTA 9.2): the rolls per hand the run's starting set adds (GameSession.SetRollsDelta).</summary>
+    public static int SetRollsDelta(GameConfig cfg, RunState s) => cfg.StartingSet(s == null ? null : s.startingSetId).rollsPerHandDelta;
+
     public static Build From(RunState s, Params P, bool inStage, bool large = false, bool small = false, StageCtx ctx = null)
     {
         var cfg = P.cfg; var b = new Build { P = P };
@@ -494,7 +497,9 @@ public sealed class Build
         if (started) { b.stageScore = double.Parse(s.stage.score); b.stageTarget = double.Parse(s.stage.target); }
         b.inventory = s.inventory.Count;
         b.capacity = ctx != null && ctx.capacity > 0 ? ctx.capacity : started ? s.stage.capacity : ControllerRules.Capacity(all, cfg, false, bindings, budgetRules);
-        b.rollsPerHand = ctx != null && ctx.rolls > 0 ? ctx.rolls : ControllerRules.RollBudget(all, cfg, started ? s.stage.stageRollBonus : 0, bindings, rules);
+        // p1.1.6 (RULES_DELTA 9.2, M2): the run's starting set joins the roll budget the way the session passes it (elite +1;
+        // a boss's fixed rolls still override it, and a lifted modifier gives it back). A state without a set is standard.
+        b.rollsPerHand = ctx != null && ctx.rolls > 0 ? ctx.rolls : ControllerRules.RollBudget(all, cfg, started ? s.stage.stageRollBonus : 0, bindings, rules, SetRollsDelta(cfg, s));
         b.submissions = ctx != null && ctx.submissions > 0 ? ctx.submissions : ControllerRules.SubmissionBudget(all, cfg, bindings, budgetRules);
         b.wallet = s.gold; b.ordinal = started ? s.stage.submissionOrdinal : 0;
         // Stage kind: the running stage, the stage being previewed, or (after settlement) the next one.

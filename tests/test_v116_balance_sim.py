@@ -1,9 +1,12 @@
-"""V1.1.6 W5A: static checks of the balance simulator's p1.1.6 support (tools/balance_sim).
+"""V1.1.6 W5A, W5B: static checks of the balance simulator's p1.1.6 support (tools/balance_sim).
 
 They do not run the simulator (that is `verify` / `run`, see tools/balance_sim/README.md). They pin the things a
 configuration change would otherwise only reveal when the simulator stops: every diamond parameter key of the shipped
 configuration is one the fast scorer says it knows, the simulator's stand-in for ConfigValidation.cs still offers what
 the rules core takes from the real file, and the target-candidate script accepts the p1.1.6 configuration.
+W5B (starting sets, RULES_DELTA 9): the stand-in carries every member of the real file that compiled code uses (the M2
+accessors were missing and the simulator stopped compiling), the simulator's own budgets read the run's starting set,
+and calibrate.py names the set of a run.
 """
 import json
 import re
@@ -75,6 +78,81 @@ class RelaxedValidationTests(unittest.TestCase):
         for member in ("DiamondLootKindId", "DefaultDifficultyId", "StageNormalTarget", "StageRiskTarget", "ModifierEffects", "PrepareJsonForUnity", "Opposite", "ValidateFaces"):
             self.assertIn(member, real)
             self.assertIn(member, relaxed, member + " is missing from ConfigValidationRelaxed.cs")
+
+    def test_every_member_of_the_real_file_that_compiled_code_uses_is_in_the_stand_in(self):
+        # W5B: M2 added StartingSet / IsStartingSet / StartingColorLevel to ConfigValidation.cs and the session called them;
+        # the simulator excludes that file, so it stopped compiling. Any member the compiled code names must be declared here.
+        declared = re.compile(r"^\s*(?:public|internal)\s+(?:static\s+|const\s+|readonly\s+|override\s+)*[\w\[\]<>,.]+\s+(\w+)\s*(?:\(|=)", re.M)
+        rules = ROOT / "DicePrototype" / "Assets" / "Game" / "Core"
+        real = (rules / "Rules" / "ConfigValidation.cs").read_text(encoding="utf-8-sig")
+        relaxed = (SIM / "ConfigValidationRelaxed.cs").read_text(encoding="utf-8-sig")
+        compiled = [p for p in list((rules / "Rules").glob("*.cs")) + list((rules / "Session").glob("*.cs")) + list(SIM.glob("*.cs"))
+                    if p.name not in ("ConfigValidation.cs", "ConfigValidationRelaxed.cs")]
+        text = "\n".join(p.read_text(encoding="utf-8-sig") for p in compiled)
+        members = set(declared.findall(real))
+        self.assertGreaterEqual(len(members), 20)
+        used = {m for m in members if re.search(r"\b" + m + r"\b", text)}
+        self.assertEqual(sorted(used - set(declared.findall(relaxed))), [], "declare these in ConfigValidationRelaxed.cs (copied unchanged)")
+
+    def test_the_starting_set_accessors_are_copied_unchanged(self):
+        real = (ROOT / "DicePrototype" / "Assets" / "Game" / "Core" / "Rules" / "ConfigValidation.cs").read_text(encoding="utf-8-sig")
+        relaxed = (SIM / "ConfigValidationRelaxed.cs").read_text(encoding="utf-8-sig")
+
+        def member(text, name):
+            match = re.search(r"public[^;{]*?\b" + name + r"\b[^;]*;", text, re.S)
+            self.assertIsNotNone(match, name)
+            return " ".join(match.group(0).split())
+
+        for name in ("StandardSetId", "StartingSetIds", "StartingSet", "IsStartingSet", "StartingColorLevel"):
+            self.assertEqual(member(relaxed, name), member(real, name), name)
+
+
+class StartingSetTests(unittest.TestCase):
+    """W5B (RULES_DELTA 9): where the simulator computes a budget itself, it reads the run's starting set."""
+
+    @staticmethod
+    def sources():
+        return {p.name: p.read_text(encoding="utf-8-sig") for p in SIM.glob("*.cs") if p.name != "ConfigValidationRelaxed.cs"}
+
+    def test_every_roll_budget_the_simulator_computes_passes_the_sets_rolls(self):
+        calls = []
+        for name, text in self.sources().items():
+            for line in text.splitlines():
+                for call in re.findall(r"ControllerRules\.RollBudget\((.*)", line):
+                    calls.append((name, call))
+        self.assertGreaterEqual(len(calls), 2)
+        self.assertEqual([c for c in calls if "SetRollsDelta" not in c[1]], [], "RollBudget without the starting set's rolls (setRollsDelta)")
+
+    def test_the_configured_base_budgets_and_slots_are_read_only_where_the_rules_say(self):
+        # totalRollsPerHand: only with the set's rolls added. initialControllerSlots / maxOrdinaryControllerSlots: the set's,
+        # never the configuration's. initialDiceCount: C157 keeps reading the configured 5 (RULES_DELTA 9.1-f); verify uses it
+        # to tell which sets have another dice count.
+        # verify's coverage lines (they mention `s9.`, the set being compared) name the configured values to tell sets apart.
+        allowed_dice = {("Fast.cs", "initialDice = c.initialDiceCount"), ("Program.cs", "s9.dice.Length != cfg.initialDiceCount")}
+        for name, text in self.sources().items():
+            for line in text.splitlines():
+                if "totalRollsPerHand" in line:
+                    self.assertRegex(line, r"SetRollsDelta|s9\.rollsPerHandDelta", f"{name}: {line.strip()}")
+                if "s9." not in line:
+                    self.assertNotRegex(line, r"cfg\.(initialControllerSlots|maxOrdinaryControllerSlots)\b", f"{name}: {line.strip()}")
+                if "initialDiceCount" in line:
+                    self.assertTrue(any(name == f and s in line for f, s in allowed_dice), f"{name}: a new read of initialDiceCount: {line.strip()}")
+
+    def test_new_runs_name_the_starting_set(self):
+        runner = self.sources()["Runner.cs"]
+        self.assertRegex(runner, r"CommandKind\.NewRun, c => \{[^}]*c\.startingSetId = StartSet;")
+        program = self.sources()["Program.cs"]
+        self.assertIn('"--start-set"', program)
+        self.assertIn("startSet = StartSet", program)
+
+    def test_calibrate_names_the_set_of_a_run(self):
+        import calibrate
+        self.assertEqual(calibrate.set_of({"startSet": "elite"}), "elite")
+        self.assertEqual(calibrate.set_of({"summary": {"startSet": "crowd"}}), "crowd")
+        self.assertIsNone(calibrate.set_of({"summary": {}}))
+        self.assertEqual(calibrate.tier_and_set({"difficulty": "D3", "startSet": "std"}), "D3")
+        self.assertEqual(calibrate.tier_and_set({"difficulty": "D3", "startSet": "ladder"}), "D3 ladder")
+        self.assertEqual(calibrate.tier_and_set({"difficulty": "D2"}), "D2")
 
 
 class MakeTargetsTests(unittest.TestCase):
