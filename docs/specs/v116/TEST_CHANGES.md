@@ -232,3 +232,15 @@
 | `Presentation/V116SetRecordTests`（新文件） | `schema` 2 的写出文本与读回；`schema` 1 与没有 `schema` 的旧文件（含不读的 `sets`）读作标准骰组；40 种损坏或异常文件各一例（整个文件损坏 14 种：不是 JSON、截断、空文件、schema 3、远大于 2、0、负数、字符串、小数、写两次、sets 不是对象、sets 是字符串、sets 写两次、顶层档位越界；逐骰组 26 种：不认识的骰组（两例，一例的项是坏的）、不认识的难度、档位越界、负数、小数、字符串、null 与 true、项不是对象、endless 不是对象、无尽值为负、小数、字符串、超过 2^31−1、骰组写两次、档位写两次、endless 写两次、难度写两次、转义的编号、项里的其他成员、项没有档位、sets.std 与顶层不同、sets.std 不健全、sets.std 缺失、schema 2 没有 sets、空 sets），都不崩溃、读法符合 9.3-e，损坏的在下一次正式记录时被覆盖、健全的写入后保留读到的每个骰组；损坏文件读健全备份的全部骰组（3 例）；缺失文件；两个存储同时记不同骰组不丢值；无尽记录只升不降；S05 解锁（标准骰组通关任一档后其余五组开放；各骰组的阶梯互不影响）；`sets.std` 与顶层 | 53 |
 
 各宿主（本机 .NET 10）：规则宿主 5,346 → 5,350，会话宿主 732 → 745（提交 `31ae0322f`），表现宿主 2,914 → 2,967（提交 `c9dbe16a2`），全部通过。Unity EditMode（提交 `c9dbe16a2` 的代码，批处理 `V072BatchTests.RunEditMode`，报告 `evidence/v115/unity/nunit-20261214-065840.xml`，未入库）：9,194 项里 9,192 通过、2 失败，仍是 `PlayerVerificationBindingTests` 的那 2 项，没有新增失败（基线 9,124，+70）。Python：`tests.test_v116_golden`、`tests.test_v116_config` 15 项通过，`tools/v116_config.py --check` 一致；本包没有改 Python 文件，全套没有跑。
+
+#### M2 验收时协调者的改动（2026-12-14）
+
+协调者在 `92584479d` 上复跑：规则宿主 5,350、会话宿主 745、表现宿主 2,967 全过，`tools/v116_config.py --check` 一致，`tests.test_v116_golden`、`tests.test_v116_config`、`tests.test_v116_balance_sim` 22 项通过。随后按规则细则 13.1 的 A29 改了正式记录的两处读法（R-04、R-08），改动的是本包新写的 `V116SetRecordTests` 里的断言：
+
+| 编号 | 用例 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| M2-05 | `V116_S03_EachDamagedOrUnusualFileReadsAsTheRulesSayAndNeverThrows(sets.std and the top level differ)`（顶层 4、`sets.std` 2） | 标准骰组读 2 | 读 4（取两者较大的） | A29（R-04） |
+| M2-06 | `V116_S03_SetsStdIsTheStandardSetsRecordAndTheTopLevelFollowsIt` | 顶层 4、`sets.std` 2 时读 2，4 档不开放 | 改名 `V116_S03_ATierAnOlderGameRaisedAtTheTopLevelIsKept`：读 4，5 档开放，`sets.std` 的无尽记录照读；通关 3 档什么都不写，通关 5 档后顶层与 `sets.std` 都写 5 | A29（R-04） |
+| M2-07 | 同一个参数化用例的“unknown set”“unknown set with a bad entry” | 写入后不保留不认识的骰组（注释“drops what it did not”） | 不认识的骰组成员照原文写在六个骰组之后（后一例把冒号前后加了空格，验证原样保留） | A29（R-08） |
+
+新增 1 个用例：同一参数化用例的“sets.std above the top level”（顶层 1、`sets.std` 3 读 3，无尽照读）。表现宿主 2,967 → 2,968，全部通过。变异检查：把两处改回原读法，表现宿主 4 项失败（M2-05、M2-06、M2-07 的两例），恢复后全过。规则宿主与会话宿主不编译 `FormalRecordStore`，没有重跑；Unity EditMode 没有重跑。

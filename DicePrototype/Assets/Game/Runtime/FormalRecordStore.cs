@@ -39,8 +39,10 @@ namespace DiceCraft
     /// "sets": for each set id (GameConfig.StartingSetIds) {"highestDifficultyCleared": 0-5, "endless": {difficulty id: endless
     /// stages cleared, only those played}}. The two older members stay: highestDifficultyCleared is the standard set's and is
     /// written equal to sets.std, so an older game reads the standard set's record. Reading (9.3-e): a file without "schema",
-    /// or with "schema" 1, holds the standard set alone (its "sets" is not read); in a "schema" 2 file an unknown set id or
-    /// difficulty id is ignored, and a set whose entry is not sound (a value that is not a whole number in range, a member of
+    /// or with "schema" 1, holds the standard set alone (its "sets" is not read); in a "schema" 2 file the standard set's tier
+    /// is the larger of sets.std and the top-level member (13.1 A29: an older game raises the top-level member alone), an
+    /// unknown set id or difficulty id is ignored (an unknown set's member is kept as written at the next write), and a set
+    /// whose entry is not sound (a value that is not a whole number in range, a member of
     /// the wrong kind or given twice) has no record. A file that is not one sound object, whose own members are not sound,
     /// whose "schema" is not 1 or 2 (a newer one included) or whose "sets" is not an object is damaged, read as above (the
     /// backup when it is sound, else nothing: the standard set at tier 1), and replaced at the next formal note. Every value
@@ -320,7 +322,8 @@ namespace DiceCraft
         /// </summary>
         public static bool TryParseRecord(string text, out BigInteger value) => TryParseRecord(text, out value, out _);
         /// <summary>v1.1.5: both values. A missing difficulty field is 0; anything but a whole number 0-5 is damage.
-        /// v1.1.6: the standard set's tier as 9.3-e reads it (sets.std in a "schema" 2 file when its entry is sound).</summary>
+        /// v1.1.6: the standard set's tier as 9.3-e reads it (in a "schema" 2 file, the larger of a sound sets.std and the
+        /// top-level member, 13.1 A29).</summary>
         public static bool TryParseRecord(string text, out BigInteger value, out int cleared)
         {
             value = BigInteger.Zero; cleared = 0;
@@ -355,8 +358,8 @@ namespace DiceCraft
         /// missing); no number is parsed here.
         /// v1.1.6 (RULES_DELTA 9.3-c, 9.3-e): two more members of the object's own, each at most once: "schema" (missing is 1;
         /// it must be the number 1 or 2, so a newer schema is damage too) and "sets" (read in a "schema" 2 file only, where it
-        /// must be an object; the entries are read by <see cref="ReadSets"/>). The standard set's tier is sets.std when that
-        /// entry is sound, else the top-level member.
+        /// must be an object; the entries are read by <see cref="ReadSets"/>). The standard set's tier is the larger of sets.std
+        /// (when that entry is sound) and the top-level member.
         /// </summary>
         private static bool TryReadRecord(string body, out RecordText record)
         {
@@ -404,16 +407,21 @@ namespace DiceCraft
             public readonly int[] tiers = new int[SetIds.Length];
             public readonly int[,] endless = new int[SetIds.Length, MaxDifficultyTier];
             public int scoreAt = -1, scoreLength, tierAt = -1, tierLength, schemaAt = -1, schemaLength, setsAt = -1, setsLength;
+            /// <summary>v1.1.6 (RULES_DELTA 13.1 A29, M2 reading R-08): the members of "sets" under ids this version does not
+            /// know, each as written (key, colon and value), in file order; a write keeps them.</summary>
+            public readonly List<string> otherSets = new List<string>();
         }
-        private struct Member { public string key; public int at, length; }
+        private struct Member { public string key; public int keyAt, at, length; }
 
         /// <summary>
-        /// v1.1.6 (RULES_DELTA 9.3-e): the entries of "sets". An id that is not a starting set is ignored. A starting set given
-        /// once with a sound entry takes its values; given more than once, or with an entry that is not sound, it has no record
-        /// (the standard set then keeps the top-level tier). A sound entry is an object whose own "highestDifficultyCleared"
-        /// (0-5, missing 0) and "endless" (an object, missing empty) are given at most once each; an "endless" key that is not
-        /// D1-D5 is ignored, and a known one is given at most once with a whole number of stages 0 to 2^31 - 1. Other members of
-        /// an entry are ignored.
+        /// v1.1.6 (RULES_DELTA 9.3-e): the entries of "sets". An id that is not a starting set is ignored (and kept as written
+        /// for the next write, reading A29 / R-08). A starting set given once with a sound entry takes its values; given more
+        /// than once, or with an entry that is not sound, it has no record (the standard set then keeps the top-level tier). A
+        /// sound entry is an object whose own "highestDifficultyCleared" (0-5, missing 0) and "endless" (an object, missing
+        /// empty) are given at most once each; an "endless" key that is not D1-D5 is ignored, and a known one is given at most
+        /// once with a whole number of stages 0 to 2^31 - 1. Other members of an entry are ignored.
+        /// Reading A29 / R-04: the standard set's tier is the larger of a sound sets.std and the top-level member. An older game
+        /// (V1.1.5) keeps "sets" as it is and raises the top-level member alone, so a tier it recorded is not lost here.
         /// </summary>
         private static void ReadSets(string body, RecordText record)
         {
@@ -424,8 +432,9 @@ namespace DiceCraft
             foreach (var m in sets)
             {
                 int k = Array.IndexOf(SetIds, m.key);
-                if (k < 0 || count[k] != 1 || !TryReadSet(body, m, out int tier, out int[] stages)) continue;
-                record.tiers[k] = tier;
+                if (k < 0) { record.otherSets.Add(body.Substring(m.keyAt, m.at + m.length - m.keyAt)); continue; }
+                if (count[k] != 1 || !TryReadSet(body, m, out int tier, out int[] stages)) continue;
+                record.tiers[k] = k == 0 ? Math.Max(record.tiers[0], tier) : tier; // SetIds[0] is the standard set
                 for (int t = 0; t < MaxDifficultyTier; t++) record.endless[k, t] = stages[t];
             }
         }
@@ -489,7 +498,7 @@ namespace DiceCraft
                 i++; SkipSpace(s, ref i);
                 int valueAt = i;
                 if (!SkipValue(s, ref i)) return false;
-                members.Add(new Member { key = key, at = valueAt, length = i - valueAt });
+                members.Add(new Member { key = key, keyAt = keyAt, at = valueAt, length = i - valueAt });
                 SkipSpace(s, ref i);
                 if (i >= s.Length) return false;
                 if (s[i] == ',') { i++; SkipSpace(s, ref i); continue; }
@@ -649,13 +658,16 @@ namespace DiceCraft
         /// v1.1.6 (RULES_DELTA 9.3-c): the file is written as "schema" 2: the four own members "schema", the score, the top-level
         /// tier (the standard set's, equal to sets.std) and "sets" (every starting set in order, each with its tier and the
         /// endless stages of the difficulties it has played). Their values are replaced in place; the missing ones are added
-        /// at the front in that order. "sets" is written whole from memory, so an entry this version does not read is not kept.</summary>
+        /// at the front in that order. "sets" is written from memory for every starting set; the members of a "schema" 2
+        /// file's "sets" under ids this version does not know follow them as they were written (reading A29 / R-08), so a set
+        /// a later version adds survives a write here. Other members of a known set's entry are not kept.</summary>
         private string Compose(string existing)
         {
             string schemaValue = Schema.ToString(CultureInfo.InvariantCulture), scoreValue = "\"" + scoreText + "\"";
-            string tierValue = HighestDifficultyCleared.ToString(CultureInfo.InvariantCulture), setsValue = SetsText();
+            string tierValue = HighestDifficultyCleared.ToString(CultureInfo.InvariantCulture), setsValue;
             if (existing != null && TryReadRecord(existing, out var record))
             {
+                setsValue = SetsText(record.otherSets);
                 // v1.1.5 (F07): the values of the object's own members are replaced in place, the later one first so the
                 // earlier positions still hold; a missing member is added at the front.
                 var own = new[] {
@@ -669,11 +681,13 @@ namespace DiceCraft
                 if (missing.Length > 0) text = Insert(text, string.Join(",", missing));
                 return text + "\n";
             }
+            setsValue = SetsText(null);
             return "{\"" + SchemaField + "\":" + schemaValue + ",\"" + Field + "\":" + scoreValue + ",\"" + DifficultyField + "\":" + tierValue + ",\"" + SetsField + "\":" + setsValue + "}\n";
         }
         /// <summary>v1.1.6 (RULES_DELTA 9.3-c): {"std":{"highestDifficultyCleared":3,"endless":{"D3":4}},"red":{...},...}: every
-        /// starting set in order; a difficulty whose endless count is 0 (not played) is not written.</summary>
-        private string SetsText()
+        /// starting set in order; a difficulty whose endless count is 0 (not played) is not written. <paramref name="others"/>:
+        /// members kept as written (reading A29 / R-08), after the starting sets.</summary>
+        private string SetsText(List<string> others)
         {
             var text = new StringBuilder("{");
             for (int k = 0; k < SetIds.Length; k++)
@@ -689,6 +703,7 @@ namespace DiceCraft
                 }
                 text.Append("}}");
             }
+            if (others != null) foreach (string member in others) text.Append(',').Append(member);
             return text.Append('}').ToString();
         }
         private static string Put(string text, int at, int length, string value) => at < 0 ? text : text.Substring(0, at) + value + text.Substring(at + length);
