@@ -27,6 +27,13 @@ namespace DiceCraft.Core
         // p1.1.6 (RULES_DELTA 4): copied unchanged from the real file.
         public const string DiamondLootKindId = "L7";
         public DifficultyDefinition Difficulty(string id) => Required(difficulties, d => d.id, string.IsNullOrEmpty(id) ? DefaultDifficultyId : id);
+        // p1.1.6 (RULES_DELTA 9, M2): the starting-set accessors the session calls, copied unchanged from the real file.
+        public const string StandardSetId = "std";
+        public static readonly string[] StartingSetIds = { "std", "red", "blue", "ladder", "elite", "crowd" };
+        public StartingSetDefinition StartingSet(string id) => Required(startingSets, s => s.id, string.IsNullOrEmpty(id) ? StandardSetId : id);
+        public bool IsStartingSet(string id) => string.IsNullOrEmpty(id) || (startingSets != null && startingSets.Any(s => s != null && s.id == id));
+        public int StartingColorLevel(StartingSetDefinition set, string colorId)
+            => set == null || set.colorLevels == null ? 0 : colorId == "all_blue" ? set.colorLevels.all_blue : colorId == "all_red" ? set.colorLevels.all_red : 0;
         public string StageNormalTarget(string difficultyId, int stageIndex) => Difficulty(difficultyId).normalTargets[stageIndex];
         public string StageRiskTarget(string difficultyId, int stageIndex)
             => stages[stageIndex].riskEnabled ? ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(StageNormalTarget(difficultyId, stageIndex)) * 3 / 2) : null;
