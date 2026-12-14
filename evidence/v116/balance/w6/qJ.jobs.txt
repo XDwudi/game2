@@ -1,0 +1,11 @@
+# W6 confirmation (B01), queue J (after queue G)
+c_D2_5300|binD|run --first 5300 --seeds 300 --threads 12 --difficulty D2 --config artifacts\cache\v116\w6\v116_r2.json
+c_D2_5600|binD|run --first 5600 --seeds 300 --threads 12 --difficulty D2 --config artifacts\cache\v116\w6\v116_r2.json
+c_D2_5900|binD|run --first 5900 --seeds 300 --threads 12 --difficulty D2 --config artifacts\cache\v116\w6\v116_r2.json
+c_D2_6200|binD|run --first 6200 --seeds 300 --threads 12 --difficulty D2 --config artifacts\cache\v116\w6\v116_r2.json
+c_D4_5300|binD|run --first 5300 --seeds 300 --threads 12 --difficulty D4 --config artifacts\cache\v116\w6\v116_r2.json
+c_D4_5600|binD|run --first 5600 --seeds 300 --threads 12 --difficulty D4 --config artifacts\cache\v116\w6\v116_r2.json
+c_D4_5900|binD|run --first 5900 --seeds 300 --threads 12 --difficulty D4 --config artifacts\cache\v116\w6\v116_r2.json
+c_D4_6200|binD|run --first 6200 --seeds 300 --threads 12 --difficulty D4 --config artifacts\cache\v116\w6\v116_r2.json
+c_D5_5900|binD|run --first 5900 --seeds 300 --threads 12 --difficulty D5 --config artifacts\cache\v116\w6\v116_r2.json
+c_D5_6200|binD|run --first 6200 --seeds 300 --threads 12 --difficulty D5 --config artifacts\cache\v116\w6\v116_r2.json

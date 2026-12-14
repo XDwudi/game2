@@ -1,0 +1,11 @@
+# W6 confirmation (B01), queue I: seeds 5300-6499 in chunks of 300 on the round-2 curves (5000-5299 already run)
+c_D3_5300|binD|run --first 5300 --seeds 300 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r2.json
+c_D3_5600|binD|run --first 5600 --seeds 300 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r2.json
+c_D3_5900|binD|run --first 5900 --seeds 300 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r2.json
+c_D3_6200|binD|run --first 6200 --seeds 300 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r2.json
+c_D1_5300|binD|run --first 5300 --seeds 300 --threads 12 --difficulty D1 --config artifacts\cache\v116\w6\v116_r2.json
+c_D1_5600|binD|run --first 5600 --seeds 300 --threads 12 --difficulty D1 --config artifacts\cache\v116\w6\v116_r2.json
+c_D1_5900|binD|run --first 5900 --seeds 300 --threads 12 --difficulty D1 --config artifacts\cache\v116\w6\v116_r2.json
+c_D1_6200|binD|run --first 6200 --seeds 300 --threads 12 --difficulty D1 --config artifacts\cache\v116\w6\v116_r2.json
+c_D5_5300|binD|run --first 5300 --seeds 300 --threads 12 --difficulty D5 --config artifacts\cache\v116\w6\v116_r2.json
+c_D5_5600|binD|run --first 5600 --seeds 300 --threads 12 --difficulty D5 --config artifacts\cache\v116\w6\v116_r2.json
