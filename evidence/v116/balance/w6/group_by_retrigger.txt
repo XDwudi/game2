@@ -1,0 +1,15 @@
+﻿base D3 (p1.1.5 curve)
+   both                     runs  16  won  16 (100%)  stage-24 score/target of winners: median 24.2
+   C158 only                runs   4  won   4 (100%)  stage-24 score/target of winners: median 9.1
+   retrigger diamond only   runs  44  won  34 (77%)  stage-24 score/target of winners: median 8.8
+   neither                  runs 236  won  94 (40%)  stage-24 score/target of winners: median 3.6
+r1 D3 (f 2.8)
+   both                     runs  14  won  12 (86%)  stage-24 score/target of winners: median 6.5
+   C158 only                runs   2  won   2 (100%)  stage-24 score/target of winners: median 5.2
+   retrigger diamond only   runs  37  won  23 (62%)  stage-24 score/target of winners: median 5.8
+   neither                  runs 247  won  35 (14%)  stage-24 score/target of winners: median 2.4
+r1 D4 (f 2.8)
+   both                     runs  10  won   9 (90%)  stage-24 score/target of winners: median 20.3
+   C158 only                runs   2  won   1 (50%)  stage-24 score/target of winners: median 5.6
+   retrigger diamond only   runs  32  won  18 (56%)  stage-24 score/target of winners: median 3.1
+   neither                  runs 256  won  26 (10%)  stage-24 score/target of winners: median 3.1
