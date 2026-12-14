@@ -202,3 +202,33 @@
 “三张一星”的对照（样例里标 R10 的向量）只在调试对局里才摆得出来，由规则宿主的函数向量比对；会话测试跑的是正式对局里摆得出的三种持有方式。
 
 各宿主（提交 `5b6bc9edc`，本机 .NET 10）：规则宿主 5,279 → 5,346，会话宿主 709 → 732，表现宿主 2,914 → 2,914，全部通过。Unity EditMode：提交 `5b6bc9edc` 的代码，批处理 `V072BatchTests.RunEditMode`，报告 `evidence/v115/unity/nunit-20261213-120916.xml`（未入库）：9,124 项里 9,122 通过、2 失败，仍是 `PlayerVerificationBindingTests` 的那 2 项，没有新增失败（基线 9,034，+90）。Python：`tests.test_v116_golden`、`tests.test_v116_config` 15 项通过；本段没有改 Python 文件，全套没有跑。
+
+### M2（2026-12-14，提交 `5a53a2cce` 起）
+
+做法与结论见 [M2_NOTES.md](M2_NOTES.md)。会话宿主与规则宿主原有的用例**一条没有改**，全部原样通过（包括 M1B-2 录制的三局一星对局）；改动的既有断言只有表现宿主里正式记录写出的确切文本 4 条，都因为文件升到 `schema` 2（规则细则 9.3-c）。没有删除用例，没有放宽阈值。
+
+| 编号 | 文件与用例 | 条数 | 旧 | 新 | 依据 |
+| --- | --- | ---: | --- | --- | --- |
+| M2-01 | `Presentation/V115DifficultyRecordTests` `V115_D03_AnOlderRecordFileKeepsItsHandRecordAndGainsTheTier` | 1 | 写入后的文本含 `"schema":1`（“其他字段保留”） | 含 `"schema":2`：`schema` 成为记录自己的成员，原位改写。分数与档位的两条断言不变 | 9.3-c |
+| M2-02 | 同上，`V115_D03_AnySoundObjectReadsAndAWriteChangesOnlyItsOwnTwoMembers` 的最后一条 | 1 | 键名转义的文件写入后为 `{"historicalHighestHand\u0053core":"80","highestDifficulty\u0043leared":5}\n`（“没有加成员”） | 开头多出 `"schema":2,"sets":{…}`（六个骰组，标准骰组 5 档），两个转义键的值仍原位改写；同一用例里“嵌套对象、字符串原样保留”“档位与分数原位改写”的四条断言不变 | 9.3-c |
+| M2-03 | 同上，`V115_D03_ARepairKeepsTheBackupsOtherMembersAndAHugeFileIsDamage` | 1 | 从备份修复后为 `{"keep":"me","historicalHighestHandScore":"40","highestDifficultyCleared":3}\n` | 开头多出 `"schema":2,"sets":{…}`（标准骰组 3 档），`keep` 仍保留 | 9.3-c |
+| M2-04 | 同上，`V115_D03_AWriteNeverMakesAFileTheNextLoadRejects`（两个用例共用一条断言） | 1 | 超过 1 MiB 时只写记录：`{"schema":1,"historicalHighestHandScore":"<分>","highestDifficultyCleared":5}\n` | `{"schema":2,"historicalHighestHandScore":"<分>","highestDifficultyCleared":5,"sets":{…}}\n`；“写出的文件不超过 1 MiB、下一次载入不拒绝、原文件成为备份”的断言不变 | 9.3-c |
+
+为写这 4 条断言，测试类加了一个辅助函数 `Sets(stdTier)`（六个骰组、只有标准骰组有档位时 `sets` 的文本）。`Runtime/Presentation/Validation~/PresentationValidation.csproj` 加了新测试文件 `V116SetRecordTests.cs` 的编译项。
+
+不是测试、但属于校验逻辑的改动：
+
+- `GameSession.ValidateState`：存档必须有配置认识的骰组编号；卡牌栏位 = 本局骰组的起点 + 购买次数，且不超过骰组的上限（原来是配置的 5 与 7；标准骰组相同）；正式对局的颜色等级不低于骰组的起始等级（标准骰组为 0，等于原来）。
+- `GameSession.ApplyDebugScene`：场景的栏位购买次数按场景骰组的起点与上限检查（原来按配置；标准骰组相同）。
+- `GameConfig.Validate`：标准骰子（`diceDefinition`）必须是 F01–F06 的顺序、每面权重 1、无纹理、非黄金、非玻璃（现在的配置就是这样）。
+- `FormalRecordStore` 的读法：`schema` 只认 1、2（没有为 1），其余按损坏；`schema` 2 的 `sets` 必须是对象；逐骰组的读法见 M2_NOTES §3。V1.1.5 的全部损坏用例（18 种结构损坏、12 种字节与空白、档位越界等）原样通过。
+
+新增测试：
+
+| 文件 | 内容 | 用例数 |
+| --- | --- | ---: |
+| `Session/V116StartingSetSessionTests`（新文件） | 标准骰组逐字节（录制，规则改动前录得）与写明 `std` 相同；S01 六个骰组逐颗逐面（规则正文与配置两边）、开局卡、颜色等级、投掷、栏位、其余开局与标准相同；不认识的骰组被拒；精兵（每手 4 次、带投掷附魔 5 次、首领“孤掷”2 次、破咒符解除后 4 次）；宁缺毋滥按 5 颗；人海（扩充栏位只能买 1 次、6 个栏位后不上架，标准仍是 2 次）；深蓝（全蓝 2 级起，计分读 2 级，研习从 2 级起价并升到 3）；阶梯（顺子触发顺水推舟并成长 1.5，照常卖出）；六个骰组开局与商店里的存档往返；非法状态被拒与调试豁免；调试工作区选骰组；S04 练习用标准骰组 | 13 |
+| `Rules/V116StartingSetRulesTests`（新文件） | 骰组骰子与标准骰子逐字段相同；骰组的查找；投掷预算（骰组、附魔、首领的增减与固定次数、沉默）；配置校验的新条款 | 4 |
+| `Presentation/V116SetRecordTests`（新文件） | `schema` 2 的写出文本与读回；`schema` 1 与没有 `schema` 的旧文件（含不读的 `sets`）读作标准骰组；40 种损坏或异常文件各一例（整个文件损坏 14 种：不是 JSON、截断、空文件、schema 3、远大于 2、0、负数、字符串、小数、写两次、sets 不是对象、sets 是字符串、sets 写两次、顶层档位越界；逐骰组 26 种：不认识的骰组（两例，一例的项是坏的）、不认识的难度、档位越界、负数、小数、字符串、null 与 true、项不是对象、endless 不是对象、无尽值为负、小数、字符串、超过 2^31−1、骰组写两次、档位写两次、endless 写两次、难度写两次、转义的编号、项里的其他成员、项没有档位、sets.std 与顶层不同、sets.std 不健全、sets.std 缺失、schema 2 没有 sets、空 sets），都不崩溃、读法符合 9.3-e，损坏的在下一次正式记录时被覆盖、健全的写入后保留读到的每个骰组；损坏文件读健全备份的全部骰组（3 例）；缺失文件；两个存储同时记不同骰组不丢值；无尽记录只升不降；S05 解锁（标准骰组通关任一档后其余五组开放；各骰组的阶梯互不影响）；`sets.std` 与顶层 | 53 |
+
+各宿主（本机 .NET 10）：规则宿主 5,346 → 5,350，会话宿主 732 → 745（提交 `31ae0322f`），表现宿主 2,914 → 2,967（提交 `c9dbe16a2`），全部通过。Unity EditMode 与 Python 的结果见 M2_NOTES §4、§5。
