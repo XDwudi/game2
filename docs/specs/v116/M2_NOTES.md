@@ -9,7 +9,7 @@
 | `5a53a2cce` | 先于任何规则改动：两局脚本对局（种子 31 一档、种子 32 五档，各 10 关 9 家店）与练习局的全部回执、每条命令后的完整状态与界面问到的数，在 `a2f8b1ef6` 的规则代码上录得三份摘要并钉住 |
 | `31ae0322f` | 新局带骰组；骰子、开局卡、颜色等级、投掷预算、栏位起点与上限；存档校验；调试工作区；配置校验加一条；会话与规则的新测试 |
 | `c9dbe16a2` | 正式记录 `schema` 2（`sets` 表、9.3-e 的读法）、解锁查询、无尽记录的读写；表现宿主的新测试；V1.1.5 的 4 条断言改为 `schema` 2 的文本 |
-| 之后一个提交 | 本文与 TEST_CHANGES §4（只有文档） |
+| `71f6d2dc9` 与之后一个提交 | 本文与 TEST_CHANGES §4（只有文档；后一个补 Unity 的结果） |
 
 ## 2 做法
 
@@ -64,11 +64,16 @@
 | M2-4 S03 | 表现宿主的 `V116SetRecordTests`（40 种损坏或异常文件各一例，另有备份、缺失、旧文件等） | 通过 |
 | M2-5 S05 | `V116_S05_TheOtherSetsOpenWhenTheStandardSetClearsAnyTier`、`V116_S05_EverySetClimbsItsOwnLadder` | 通过 |
 | M2-6 S04 | `V116_S04_PracticeStartsAStandardRun`（另：练习局的录制摘要不变） | 通过 |
-| M2-7 Unity EditMode | 见 §5 | 见 §5 |
+| M2-7 Unity EditMode | 见 §5 | 9,194 项，9,192 通过，2 失败（已知的 2 项） |
+
+变异检查（临时改代码、跑宿主、再用 `git checkout --` 改回，没有提交）：
+
+- 会话：骰组的投掷恒为 0、扩充栏位按配置的 7 个、去掉颜色等级下限的校验，三处一起改，会话宿主 5 项失败（S01、精兵、人海、存档拒绝、调试工作区）。
+- 正式记录：`schema` 大于 2 当作 2 读、同一骰组写两次时取后一项，两处一起改，表现宿主 4 项失败（schema 3、远大于 2、骰组写两次、读备份的 schema 3）。
 
 ## 5 Unity EditMode
 
-（运行结果填在这里。）
+`Unity.exe -batchmode -projectPath DicePrototype -executeMethod DiceCraft.Editor.V072BatchTests.RunEditMode`，提交 `c9dbe16a2` 的代码（之后只改了文档），报告 `evidence/v115/unity/nunit-20261214-065840.xml`（未入库）：9,194 项，9,192 通过，2 失败。两处失败都是 `PlayerVerificationBindingTests.VERIFY_RecoveryRoleReportBindsActualConfigWithoutReplayInitialization`（比对未入库的 p1.1.5 构建身份文件，M1A_NOTES §5，与本包无关）；没有新增失败。基线（M1B-2 的 9,124）+70：会话 13、规则 4、表现 53，全部通过。两个录制用例在 Unity 里也得到与 .NET 宿主相同的三份摘要（各约 10 秒）。运行后按惯例 `git checkout --` 了 `DicePrototype/Assets/Game/Fonts/DiceChineseFallback.asset`。PlayMode 没有跑（任务书要求）。
 
 ## 6 留给界面（W7）的事
 
