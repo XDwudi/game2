@@ -129,7 +129,7 @@ dotnet $sim verify --n 400000 --out verify_w5b.json --log verify_w5b.log   # 随
 - **输出**：`run` 的 JSON 顶层与 `summary` 有 `startSet`；顶层另有 `startingSet`（各局开局的骰子、卡、颜色等级、栏位，终局栏位与买栏位次数，每手发到的投掷次数按情形计数：
   无投掷类减益且无道具投掷时按计入的投掷附魔数分、首领的固定次数、首领的增减、道具加的次数）与 `rollMismatches`；`logs[]` 每局有 `startSet`、`startDice`（每颗 F01–F06 的点数与颜色，如 `1r2b3b4r5b6b`）、
   `startCards`、`startColorLevels`、`startSlots`、`finalSlots`、`slotPurchases`、`rollMismatch`，每关 `handRolls`（每手的 `rolls`、`enchants`、`bonus`、`mod`、`fixedRolls`、`rollsDelta`、`mine`）。
-  屏幕摘要多三行（开局、栏位、每手投掷）。`trace` 文件头与 NewRun 一步带 `startingSetId`，离线重放核对开出的骰组；`run --dump-states` 的文件带 `startSet`。
+  屏幕摘要多四行（每手自检、开局骰子、开局卡与颜色等级与栏位、每手投掷）。`trace` 文件头与 NewRun 一步带 `startingSetId`，离线重放核对开出的骰组；`run --dump-states` 的文件带 `startSet`。
   `calibrate.py summary` 显示每份 `run` 的骰组（Markdown 表的档位一栏在非标准骰组时写成 `D3 elite`），`predict` / `solve` 列出 `--base` 与 `--fit` 的骰组。
 - **`verify`**：每例属于六个骰组之一（骰组相关的抽取用单独的随机流，其余抽取照旧）：颜色等级从骰组的起始等级起抽（深蓝的全蓝 2–12），栏位从骰组的起点抽到上限（人海 5–6），剩余投掷抽到骰组的预算（精兵 0–4）。
   一半的样例前几颗骰子换成骰组印好的骰子（`DiceFactory.CreateFromSet`），其中一半再把永久骰数设成骰组的颗数（精兵 4、人海 6，宁缺毋滥与精兵简政读它）、把骰组的开局卡（阶梯的 C83，一星、无附魔、成长 0）插进卡列。
