@@ -1,0 +1,5 @@
+# W6 granted diamond starts, queue G (after queue E): D3 on the round-2 curve, seeds 5000-5199, paired with r2_D3's first 200 seeds
+g_C95|binD|run --first 5000 --seeds 200 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r2.json --grant C95*
+g_C01|binD|run --first 5000 --seeds 200 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r2.json --grant C01*
+g_C97|binD|run --first 5000 --seeds 200 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r2.json --grant C97*
+g_C46|binD|run --first 5000 --seeds 200 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r2.json --grant C46*

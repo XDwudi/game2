@@ -1,0 +1,2 @@
+# W6 round 2, queue F (after queue D): D3 at f 2.2 (round 1 was 2.8 -> 24.0%)
+r2_D3|binD|run --first 5000 --seeds 300 --threads 12 --difficulty D3 --config artifacts\cache\v116\w6\v116_r2.json

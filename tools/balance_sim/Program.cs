@@ -59,7 +59,7 @@ public static class Program
             Runner.Difficulty = Difficulty;
             // --grant: every id must exist (an item I.. or a card C..), so a typo cannot silently start runs without it.
             foreach (string gid in (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
-                if (!(gid.StartsWith("I", StringComparison.Ordinal) ? cfg.consumables.Any(x => x.id == gid) : cfg.controllers.Any(x => x.id == gid))) { Console.WriteLine("--grant: unknown item or card " + gid); return 2; }
+                if (!(gid.StartsWith("I", StringComparison.Ordinal) ? cfg.consumables.Any(x => x.id == gid) : cfg.controllers.Any(x => x.id == gid.TrimEnd('*')))) { Console.WriteLine("--grant: unknown item or card " + gid); return 2; }
             Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + " difficulty=" + Difficulty + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
             switch (mode)
             {

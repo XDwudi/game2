@@ -366,7 +366,12 @@ public sealed class Runner
             {
                 int serial = st.nextItemSerial++; string instanceId = "ITEM_" + serial.ToString("D5");
                 if (id.StartsWith("I", StringComparison.Ordinal)) st.inventory.Add(new OwnedItem { instanceId = instanceId, contentId = id, usesRemaining = Math.Max(1, cfg.Consumable(id).initialUses) });
-                else st.controllers.Add(new ControllerInstance { instanceId = instanceId, acquiredSerial = serial, definitionId = id, enchantmentId = "none", state = new ControllerDynamicState { activeColor = id == "C45" ? "blue" : null } });
+                else
+                {
+                    // p1.1.6 (W6): "C95*" grants the card as a diamond (star 2); without "*" it is a one-star card.
+                    bool diamond = id.EndsWith("*", StringComparison.Ordinal); string cid = diamond ? id.Substring(0, id.Length - 1) : id;
+                    st.controllers.Add(new ControllerInstance { instanceId = instanceId, acquiredSerial = serial, definitionId = cid, enchantmentId = "none", star = diamond ? 2 : 1, state = new ControllerDynamicState { activeColor = cid == "C45" ? "blue" : null } });
+                }
             }
             session = new GameSession(cfg, new MemorySaveStore(), st);
         }
