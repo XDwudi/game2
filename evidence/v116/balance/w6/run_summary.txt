@@ -4,5 +4,5 @@ cap12 wins 147/300 = 49.0% early 3.7% | held C158 21 (won 20) | winners with C15
 r1_D3 wins 72/300 = 24.0% early 3.7% | held C158 18 (won 15) | winners with C158 14, +diamond retrigger 12 | stage24 score/target median: those 6.5, rest 2.8 | deaths by block [6, 11, 45, 52, 54, 60]
 r1_D4 wins 54/300 = 18.0% early 3.7% | held C158 13 (won 10) | winners with C158 10, +diamond retrigger 9 | stage24 score/target median: those 20.3, rest 3.1 | deaths by block [4, 14, 51, 61, 73, 43]
 r1_D1 wins 145/300 = 48.3% early 2.7% | held C158 19 (won 17) | winners with C158 17, +diamond retrigger 12 | stage24 score/target median: those 23.0, rest 5.0 | deaths by block [4, 8, 24, 37, 47, 35]
-r1_D5 not finished
-r1_D2 not finished
+r1_D5 wins 13/300 = 4.3% early 19.7% | held C158 11 (won 4) | winners with C158 4, +diamond retrigger 4 | stage24 score/target median: those 21.1, rest 1.4 | deaths by block [25, 43, 78, 66, 52, 23]
+r1_D2 wins 123/300 = 41.0% early 3.7% | held C158 14 (won 13) | winners with C158 12, +diamond retrigger 8 | stage24 score/target median: those 12.4, rest 3.4 | deaths by block [6, 9, 35, 34, 46, 47]
