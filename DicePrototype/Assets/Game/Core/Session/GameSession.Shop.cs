@@ -522,14 +522,32 @@ namespace DiceCraft.Core
             return d;
         }
         private ShopGroup GroupOf(RunState s, ShopOffer offer) => string.IsNullOrEmpty(offer.groupId) ? null : s.shop.groups.FirstOrDefault(g => g.groupId == offer.groupId);
-        /// <summary>Gives a random enchantment to one random controller that has none. Returns false when there is no candidate.</summary>
+        /// <summary>Gives a random enchantment to one random controller that has none. Returns false when there is no candidate.
+        /// v1.1.6 (RULES_DELTA 11-d, A14): in endless mode the candidates are the cards that still miss an allowed kind and the
+        /// kind is drawn among the ones the chosen card misses, at the same weights and in the same order; it joins the end of
+        /// the card's list. A card without any enchantment draws exactly as on the main line.</summary>
         private bool EnchantRandomController(RunState s, GameRng rng, string sourceId, string excludedInstanceId)
         {
-            var candidates = s.controllers.Where(c => c.enchantmentId == "none" && c.instanceId != excludedInstanceId).ToArray(); if (candidates.Length == 0) return false;
+            bool many = ManyEnchantments(s);
+            var candidates = s.controllers.Where(c => (many ? ControllerRules.MissingEnchantments(cfg, c).Length > 0 : c.enchantmentId == "none") && c.instanceId != excludedInstanceId).ToArray(); if (candidates.Length == 0) return false;
             var trace = DrawRaw(s, rng, "effect", "EnchantTarget", sourceId, candidates.Length); var target = candidates[trace.rawTicket]; trace.rawValue = trace.appliedValue = target.instanceId;
-            target.enchantmentId = DrawControllerEnchantment(s, target.definitionId, "none", rng, "effect");
-            s.lastEffects.Add(new EffectRecord { kind = "ControllerEnchanted", sourceId = sourceId, detail = target.instanceId + ":" + target.enchantmentId });
+            string added;
+            if (!many) target.enchantmentId = added = DrawControllerEnchantment(s, target.definitionId, "none", rng, "effect");
+            else { added = DrawMissingEnchantment(s, target, rng); target.SetEnchantments(target.Enchantments().Concat(new[] { added }).ToArray()); }
+            s.lastEffects.Add(new EffectRecord { kind = "ControllerEnchanted", sourceId = sourceId, detail = target.instanceId + ":" + added });
             return true;
+        }
+        /// <summary>v1.1.6 (RULES_DELTA 11-d): a card may carry every allowed kind - from entering endless mode on.</summary>
+        private bool ManyEnchantments(RunState s) => s.endless && cfg.endless.allEnchantmentsPerController;
+        /// <summary>v1.1.6 (RULES_DELTA 11-d, A14): one effect-stream ticket over the table's weights of the kinds the card
+        /// misses, in the configured draw order (for a card without any, the same draw as <see cref="DrawControllerEnchantment"/>).</summary>
+        private string DrawMissingEnchantment(RunState s, ControllerInstance card, GameRng rng)
+        {
+            var pool = ControllerRules.MissingEnchantments(cfg, card); Check(pool.Length > 0, "没有可用附魔候选。");
+            var trace = DrawRaw(s, rng, "effect", "ControllerEnchantment", card.definitionId, pool.Sum(e => ControllerRules.EnchantWeight(cfg, card.definitionId, e)));
+            int draw = trace.rawTicket;
+            foreach (var enchant in pool) { draw -= ControllerRules.EnchantWeight(cfg, card.definitionId, enchant); if (draw < 0) { trace.rawValue = trace.appliedValue = enchant; return enchant; } }
+            throw new RuleViolation("附魔抽样未覆盖票值。");
         }
         public ShopGroup[] ShopGroups() { lock (gate) return state == null || state.shop == null ? Array.Empty<ShopGroup>() : state.shop.groups.Select(g => g.Clone()).ToArray(); }
 
@@ -629,7 +647,7 @@ namespace DiceCraft.Core
                     return ModifierPool(StageTable.CycleOf(next), s.cycles.Select(c => c.modifierId)).Length > 0;
                 }
                 case "O10": return s.interestCapPurchases < cfg.maxInterestPrincipalPurchases;
-                case "O11": return s.controllers.Any(c => c.enchantmentId == "none");
+                case "O11": return ManyEnchantments(s) ? s.controllers.Any(c => ControllerRules.MissingEnchantments(cfg, c).Length > 0) : s.controllers.Any(c => c.enchantmentId == "none"); // v1.1.6 (11-d)
                 default: return false;
             }
         }

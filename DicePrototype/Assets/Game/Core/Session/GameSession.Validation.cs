@@ -54,7 +54,8 @@ namespace DiceCraft.Core
             foreach (var c in s.controllers) ValidateDynamicState(c, false);
             // v1.1.6 (RULES_DELTA 11-c, 12-c): in a normal run a one-star card carries at most one enchantment and a diamond
             // at most as many as the copies that merge into one (3). Star levels and the list itself: ControllerRules.ValidateEquipment.
-            Check(s.isDebug || s.controllers.All(c => c.Enchantments().Length <= (c.star == 2 ? cfg.diamondRules.mergeCopies : 1)), "卡牌的附魔数量超过上限。");
+            // M3 (11-d): in endless mode every allowed kind (the kinds themselves are checked there too).
+            Check(s.isDebug || s.controllers.All(c => c.Enchantments().Length <= ControllerRules.MaxEnchantments(cfg, c, s.endless)), "卡牌的附魔数量超过上限。");
             Check(s.inventory.Count <= (s.isDebug ? cfg.debug.maxConsumableInventory : s.consumableSlots)
                 && s.inventory.All(x => x != null && cfg.consumables.Any(c => c.id == x.contentId)), "道具库存无效。");
             foreach (var item in s.inventory) { int serial = ParseItemSerial(item.instanceId); Check(serial > 0 && serial < s.nextItemSerial && item.instanceId == "ITEM_" + serial.ToString("D5"), "道具实例来源无效。"); }

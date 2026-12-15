@@ -465,6 +465,25 @@ namespace DiceCraft.Core
                 if (c.definitionId == "C45" && c.state.activeColor != "red" && c.state.activeColor != "blue") throw new ArgumentException("C45 requires persisted active color.");
             }
         }
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 11-d): the enchantments a card may carry, in the configured draw order: every kind with a
+        /// weight for it at the enchant table (a scoring card: slotless, base10, mult2, submit1, roll1; one of the 25 cards
+        /// that do not score: slotless, submit1, roll1).
+        /// </summary>
+        public static string[] AllowedEnchantments(GameConfig cfg, string controllerId)
+            => cfg.enchantRules.rawDrawOrder.Where(e => e != NoEnchantmentId && Weight(controllerId, e, cfg) > 0 && IsEnchantmentLegal(controllerId, e, cfg)).ToArray();
+        /// <summary>v1.1.6 (RULES_DELTA 11-d): the allowed kinds this card does not carry yet, in the configured draw order.</summary>
+        public static string[] MissingEnchantments(GameConfig cfg, ControllerInstance card)
+            => AllowedEnchantments(cfg, card.definitionId).Where(e => !card.HasEnchantment(e)).ToArray();
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 11-c, 11-d, 12-c): how many enchantments a card may carry in a normal run. On the main line one
+        /// on a one-star card and as many as merge into a diamond (3, 3-e) on a diamond; in endless mode every allowed kind.
+        /// </summary>
+        public static int MaxEnchantments(GameConfig cfg, ControllerInstance card, bool endless)
+            => endless && cfg.endless.allEnchantmentsPerController ? AllowedEnchantments(cfg, card.definitionId).Length : card.star == 2 ? cfg.diamondRules.mergeCopies : 1;
+        /// <summary>The weight of an enchantment for a card at the enchant table (0: the card cannot be given it).</summary>
+        public static int EnchantWeight(GameConfig cfg, string controllerId, string enchant) => Weight(controllerId, enchant, cfg);
+        private const string NoEnchantmentId = "none";
         private static int Weight(string controllerId, string enchant, GameConfig cfg)
         {
             if (!cfg.enchantRules.nonSubmitControllerIds.Contains(controllerId)) return cfg.Enchantment(enchant).weight;
