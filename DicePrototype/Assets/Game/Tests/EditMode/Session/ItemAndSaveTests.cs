@@ -180,7 +180,13 @@ namespace DiceCraft.Tests
             // (+2) and 天地大同 (+3, all pips equal), each with the +1.5 score enchantment: the bonus line goes from 1 + 8.5 to
             // 1 + 16.5 (x1.84), about 39 million a hand. The final stage under B39 (base adds halved: 28 instead of 36) still
             // makes about 30 million a hand against 48-50 million in two hands. Every other check of the flow is unchanged.
-            Equip(build,"C31","C87","C89","C155","C101","C46","C32");foreach(var c in build.controllers)c.enchantmentId=c.definitionId=="C101"?"base10":"mult2";
+            // p1.1.6 (W6 main-line curves, TEST_CHANGES W6-03): the first tier ends at 86 million and its stage-23 pressure
+            // target is 105 million, out of reach of the one-star build. The same seven cards are diamonds (star 2, legal in a
+            // normal run: merges and the diamond upgrade make them): one hand scores about 269 million and every stage is won
+            // by its first hand. Seed 1 now draws B17, B05, B25, B11, B30, B29, B19 and B39 (the cycle plans changed with L7);
+            // the closest stages are the final one under B39 (217 million, 2.52 times 86 million) and the stage-23 pressure
+            // target (2.57 times 105 million). The modifier list and the figures above are those of the older versions.
+            Equip(build,"C31","C87","C89","C155","C101","C46","C32");foreach(var c in build.controllers){c.enchantmentId=c.definitionId=="C101"?"base10":"mult2";c.star=2;}
             build.controllerSlotPurchases=cfg.maxOrdinaryControllerSlots-cfg.initialControllerSlots;Assert.That(build.controllerSlots,Is.EqualTo(cfg.maxOrdinaryControllerSlots));
             foreach(var h in build.handLevels)h.level=12;foreach(var h in build.colorLevels)h.level=12;
             Assert.That(build.isDebug,Is.False);var s=new GameSession(cfg,new MemorySaveStore(),build);

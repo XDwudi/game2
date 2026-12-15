@@ -191,13 +191,17 @@ namespace DiceCraft.Tests
         /// whole states and interface numbers they left on the rules code of commit a2f8b1ef6 (recorded by running this test
         /// there, before any rule code of M2 changed): the same dice, cards, levels, slots, budgets, every ticket of the four
         /// streams, every effect and price.
+        /// W6 (2026-12-14, TEST_CHANGES W6-05): the calibrated main-line curve changed the targets of the two normal runs, so
+        /// their digests were recorded again on commit 4f23fdb5a with the code unchanged (the practice run keeps its digest).
+        /// With the configuration of 2f9152a07 the same code still gives the digests recorded on a2f8b1ef6 (70eb5a08...,
+        /// bf863446...; checked that day).
         /// </summary>
         [Test] public void V116_TheStandardSetStartsAndPlaysExactlyAsBeforeStartingSets()
         {
             var runs = new[]
             {
-                new { name = "d1", log = RecordedRun(31, "D1", 9), digest = "70eb5a08f616771f2bdfb45e7b074daf07df7c1abdd00ae61349b479afdd44ef" },
-                new { name = "d5", log = RecordedRun(32, "D5", 9), digest = "bf863446217bf296654daa988004625d627f287a6020288097a3a70ace7a77ae" },
+                new { name = "d1", log = RecordedRun(31, "D1", 9), digest = "2436808ae718e15bec31eed4cb70cb6420bcf28ef2b8f86e8e39076f7a42e352" },
+                new { name = "d5", log = RecordedRun(32, "D5", 9), digest = "7e09e8cebf520a3fdc0b240fa773ba966be708e90dcb52ec300d3290073f8464" },
                 new { name = "practice", log = RecordedPractice(), digest = "ca5cdcf2222615d3ee95ad5ab044c2e7077c09aa2c62650a3c90ed269d146336" },
             };
             foreach (var run in runs) if (Sha(run.log) != run.digest) File.WriteAllText(Path.Combine(Path.GetTempPath(), "v116-m2-recorded-" + run.name + ".txt"), run.log);
@@ -213,8 +217,8 @@ namespace DiceCraft.Tests
         [Test] public void V116_NamingTheStandardSetStartsTheSameRunsAsNamingNone()
         {
             Action<SessionCommand> std = c => c.startingSetId = GameConfig.StandardSetId;
-            Assert.That(Sha(RecordedRun(31, "D1", 9, std)), Is.EqualTo("70eb5a08f616771f2bdfb45e7b074daf07df7c1abdd00ae61349b479afdd44ef"));
-            Assert.That(Sha(RecordedRun(32, "D5", 9, std)), Is.EqualTo("bf863446217bf296654daa988004625d627f287a6020288097a3a70ace7a77ae"));
+            Assert.That(Sha(RecordedRun(31, "D1", 9, std)), Is.EqualTo("2436808ae718e15bec31eed4cb70cb6420bcf28ef2b8f86e8e39076f7a42e352"));   // W6-05
+            Assert.That(Sha(RecordedRun(32, "D5", 9, std)), Is.EqualTo("7e09e8cebf520a3fdc0b240fa773ba966be708e90dcb52ec300d3290073f8464"));   // W6-05
             Assert.That(Sha(RecordedPractice(std)), Is.EqualTo("ca5cdcf2222615d3ee95ad5ab044c2e7077c09aa2c62650a3c90ed269d146336"));
             Assert.That(New().State.startingSetId, Is.EqualTo("std"), "a NewRun without a set is a standard run");
             Assert.That(NewSet("std").State.startingSetId, Is.EqualTo("std"));

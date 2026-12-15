@@ -244,3 +244,23 @@
 | M2-07 | 同一个参数化用例的“unknown set”“unknown set with a bad entry” | 写入后不保留不认识的骰组（注释“drops what it did not”） | 不认识的骰组成员照原文写在六个骰组之后（后一例把冒号前后加了空格，验证原样保留） | A29（R-08） |
 
 新增 1 个用例：同一参数化用例的“sets.std above the top level”（顶层 1、`sets.std` 3 读 3，无尽照读）。表现宿主 2,967 → 2,968，全部通过。变异检查：把两处改回原读法，表现宿主 4 项失败（M2-05、M2-06、M2-07 的两例），恢复后全过。规则宿主与会话宿主不编译 `FormalRecordStore`，没有重跑；Unity EditMode 没有重跑。
+### W6 主线曲线写进配置（2026-12-14，提交 `4f23fdb5a`，协调者）
+
+配置五档第 8 关起的目标变了（规则细则没有变，曲线是校准量）。无尽目标以各档第 24 关为 B(0)，所以黄金样例里 100 条 `endlessTargets` 的期望值随之重算（独立参考实现 `tools/v116_golden.py write`；C# 一侧这时还没有实现，属于 M3）。规则细则 10.2-e 的算例是在 B(0) = 1.16 亿（p1.1.5 的三档第 24 关）上写的，三档改到 2.6 亿后不能再用当前配置核对：
+
+| 编号 | 位置 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| W6-01 | `tools/v116_golden.py` 的用例生成：三档第 1–3 组的 `endlessTargets` 带“10.2-e例”标签并以算例为期望值；必需标签表里有“10.2-e例” | 用当前配置的三档 | 去掉这 3 条的算例期望值与标签（它们仍由参考实现按当前配置给出期望值）；算例改在抽查里用 `with_stage24` 固定 B(0) = 1.16 亿核对，九个目标的期望值不变 | 10.2-e（例子说明算法） |
+| W6-02 | `tests/test_v116_golden.py` 的 `test_10_2_e_nine_targets` | 读当前配置的三档 | 读 `with_stage24(cfg, "D3", 116000000)`，期望值不变 | 同上 |
+
+Python：`tests.test_v116_golden`、`tests.test_v116_config`、`tests.test_v116_balance_sim`、`tests.test_opening_dp` 42 项通过；`tools/v116_config.py --check` 一致；`tools/v116_golden.py check` 一致。
+
+三个宿主在 `4f23fdb5a` 的导出副本上（不受工作区里 M3 未提交改动的影响）：规则宿主 5,350 / 5,350、表现宿主 2,968 / 2,968；会话宿主 745 项里 4 项失败，都因为目标变了。同一份代码换回 `2f9152a07` 的配置跑会话宿主是 745 / 745，所以失败只来自配置。处理如下（代码不变，只改测试）：
+
+| 编号 | 用例 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| W6-03 | `ItemAndSaveTests.TwentyFourStageFlowSupportsEightRiskBranchesAndNoFinalShop` | 七张一星卡的固定构筑（每手约 3,900 万）；一档第 23 关高压目标 1.05 亿、第 24 关 8,600 万打不过 | 同样七张卡都设为钻石（`star = 2`，正式对局里合法），每手约 2.69 亿，24 关都是第一手过关；最紧的是第 24 关在 B39 下 2.52 倍、第 23 关高压 2.57 倍。流程上的断言一条不变 | W6 曲线（同 V1.1.3、V1.1.5 校准后加强构筑的先例 T-025） |
+| W6-04 | `V116DiamondSessionTests.V116_ARunWithoutDiamondsLeavesTheReceiptsAndStatesItLeftBeforeTheSessionSideDiamonds` 的三个摘要 | `af1fde7c…`、`e8a89547…`、`7dcdad00…`（M1B-2 之前的代码与旧曲线录得） | `91841f78…`、`7dc553f2…`、`80b1ac9d…`（`4f23fdb5a` 上用同一份代码重录） | W6 曲线；旧配置下仍得旧摘要 |
+| W6-05 | `V116StartingSetSessionTests` 的两个用例（M2 录下的一档、五档两局） | `70eb5a08…`、`bf863446…` | `2436808a…`、`7e09e8ce…`；练习局的摘要 `ca5cdcf2…` 不变 | 同上 |
+
+改后会话宿主 745 / 745（同一导出副本、新配置）。Unity EditMode 没有重跑（M3 正在串行使用 Unity 工程）。

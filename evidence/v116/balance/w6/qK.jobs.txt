@@ -1,0 +1,6 @@
+# W6 step 3 (starting sets, B05-B07), queue K: binE = 4f23fdb5a (W5B simulator), the final main-line curve (v116_r2 = P0Config), seeds 5000-5299
+s_red_D1|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D1 --start-set red --config artifacts\cache\v116\w6\v116_r2.json
+s_red_D3|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D3 --start-set red --config artifacts\cache\v116\w6\v116_r2.json
+s_blue_D1|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D1 --start-set blue --config artifacts\cache\v116\w6\v116_r2.json
+s_blue_D3|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D3 --start-set blue --config artifacts\cache\v116\w6\v116_r2.json
+s_ladder_D1|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D1 --start-set ladder --config artifacts\cache\v116\w6\v116_r2.json

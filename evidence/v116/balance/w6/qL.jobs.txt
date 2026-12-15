@@ -1,0 +1,6 @@
+# W6 step 3, queue L (same as K)
+s_ladder_D3|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D3 --start-set ladder --config artifacts\cache\v116\w6\v116_r2.json
+s_elite_D1|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D1 --start-set elite --config artifacts\cache\v116\w6\v116_r2.json
+s_elite_D3|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D3 --start-set elite --config artifacts\cache\v116\w6\v116_r2.json
+s_crowd_D1|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D1 --start-set crowd --config artifacts\cache\v116\w6\v116_r2.json
+s_crowd_D3|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D3 --start-set crowd --config artifacts\cache\v116\w6\v116_r2.json

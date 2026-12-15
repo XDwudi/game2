@@ -148,14 +148,17 @@ namespace DiceCraft.Tests
         /// 4fb4c2302 (the commit before M1B-2 touched the session): every ticket of the four streams in the same order
         /// with the same range, every effect record, every price, every state. The three digests were recorded by running
         /// this very test on that commit.
+        /// W6 (2026-12-14, TEST_CHANGES W6-04): the calibrated main-line curve changed the targets in these runs, so the
+        /// digests were recorded again on commit 4f23fdb5a with the code unchanged. With the configuration of 2f9152a07 the
+        /// same code still gives the digests recorded on 4fb4c2302 (af1fde7c..., e8a89547..., 7dcdad00...; checked that day).
         /// </summary>
         [Test] public void V116_ARunWithoutDiamondsLeavesTheReceiptsAndStatesItLeftBeforeTheSessionSideDiamonds()
         {
             var runs = new[]
             {
-                new { name = "hand", log = RecordedRun(11, 8, HandCards, new[] { "C131" }), digest = "af1fde7c91832a239dd946a99ac5d206b699abb314a1d640e1c1c3c188dc1c6d" },
-                new { name = "economy", log = RecordedRun(12, 8, EconomyCards, new[] { "C111", "C113", "C140" }), digest = "e8a89547258f776f4a16dc2fb3e4083b373a4f5d7c02673ce9ec582182787bc5" },
-                new { name = "settlement", log = RecordedRun(13, 8, SettlementCards, new[] { "C120", "C121" }), digest = "7dcdad009c52bdb799052ab4cea1b167e25bca39c05d3a8302b01e3b4548d217" },
+                new { name = "hand", log = RecordedRun(11, 8, HandCards, new[] { "C131" }), digest = "91841f78e1c18aa4cf91e46bc2cd5ee9465cfe8be7d72c8e03c6fae8dc88e789" },
+                new { name = "economy", log = RecordedRun(12, 8, EconomyCards, new[] { "C111", "C113", "C140" }), digest = "7dc553f2046cba3aa2f1edb0c7931c22ec956a1d49e2148f457eb6a7fc2dcbc0" },
+                new { name = "settlement", log = RecordedRun(13, 8, SettlementCards, new[] { "C120", "C121" }), digest = "80b1ac9d1ff13e46cf3044589758b3d58ec13fe04cb6475486048b837c79fd3c" },
             };
             foreach (var run in runs) if (Sha(run.log) != run.digest) File.WriteAllText(Path.Combine(Path.GetTempPath(), "v116-recorded-run-" + run.name + ".txt"), run.log);
             // The script really exercised the cards: each of these lines is in one of the runs.
