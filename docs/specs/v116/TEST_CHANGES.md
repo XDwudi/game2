@@ -264,3 +264,34 @@ Python：`tests.test_v116_golden`、`tests.test_v116_config`、`tests.test_v116_
 | W6-05 | `V116StartingSetSessionTests` 的两个用例（M2 录下的一档、五档两局） | `70eb5a08…`、`bf863446…` | `2436808a…`、`7e09e8ce…`；练习局的摘要 `ca5cdcf2…` 不变 | 同上 |
 
 改后会话宿主 745 / 745（同一导出副本、新配置）。Unity EditMode 没有重跑（M3 正在串行使用 Unity 工程）。
+
+### M3（2026-12-14，提交 `ad40667fc` 起）
+
+做法与结论见 [M3_NOTES.md](M3_NOTES.md)。本包**没有改任何既有断言的期望值**，没有删除用例，没有放宽阈值；既有的规则、会话、表现用例在每个提交上都原样通过（含 M1B-2、M2 与 W6 录下的摘要）。下表是被改动的既有测试代码与宿主：
+
+| 编号 | 文件与位置 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| M3-01 | `Rules/V113GoldenTests` `V113Golden.FunctionKinds` / `DeferredFunctionKinds` | `endlessTargets` 在“留给后续工作包”的名单里，对拍 16 类 | 移到对拍名单（17 类），留给后面的名单为空；两份名单合起来仍是文件的 17 类，`GoldenV113_FileIsTheP113SetWith2311UniqueCases` 原样通过 | 10.2；任务书 M3-1 |
+| M3-02 | 同上，`FunctionCompared` / `FunctionNotCompared` / `FunctionInputs`、`FunctionActual` 的新分支、`GoldenV113_RuleFunctionVectorsHaveUniqueIdsAndTheDocumentedFields` 的前缀表与下限表 | 16 类 | 加 `endlessTargets`：五个字段（`base`、`normalTarget`、`pressureTarget`、`pressureChallengeTarget`、`bossTarget`）全部比对，输入 `difficultyId`、`group`，前缀 `ET-`，下限 100（文件里的条数）。`RulesTests.GoldenJson_AllOriginalNullTokensAreAccountedFor` 没有改：这 100 条没有空值，改走“不允许空值”的一支，空值总数不变 | W4_NOTES §1 |
+| M3-03 | `Session/V116StartingSetSessionTests` 的 `AddedByM2`（M2 录制时不写的字段名） | `startingSetId` | 再加 M3 新增的字段名（`V116EndlessMainLineTests.AddedByM3`：对局的五个无尽字段、命令的 `endlessStage`）；两局一档、五档与练习局的摘要都不变 | 录制只比较改动前就有的字段（M2 的做法） |
+| M3-04 | `Session/V116EndlessMainLineTests`（本包第一个提交录下并钉住）的 `Dump` | 只在 `RunState` 上略去 M3 的字段 | 在任何类型上按名字略去（命令多了 `endlessStage`），`AddedByM3` 加 `endlessStage`；三份摘要不变 | 同上 |
+| M3-05 | `Core/Session/Validation~/Program.cs`（会话宿主） | 跑全部用例 | 可选的第二个参数：只跑名字含它的用例（工作中快速检查用；验收照旧不带它跑全部） | — |
+| M3-06 | `Runtime/Presentation/Validation~/PresentationValidation.csproj`（表现宿主） | — | 编译新测试文件 `V116EndlessRecordTests.cs` | — |
+
+不是测试、但属于校验逻辑的改动（主线上与原来等价）：
+
+- `GameSession.ValidateState`：阶段多了 `EndlessEnded`；关卡位置在进入无尽后可以越过第 24 关（`StageTable`）；通关状态之后的商店只在无尽中合法；结算后继多了 `EndlessEnded`；新的 `ValidateEndless`（无尽状态与进度、组计划的减益池、一轮不重复、奖励不与上一份同种、每段的保底、第 24 关奖励不与第 7 周期同种、止步关的位置；调试工作区只要求减益与奖励是已知的）；附魔数量上限按模式（`ControllerRules.MaxEnchantments`：主线一星 1、钻石 3，无尽里允许的全部）。
+- `ServiceLegal("O09")`、`ServiceLegal("O11")`：在无尽里分别按本轮未占用的减益、还缺附魔的卡判断。
+- `FormalRecordStore.NoteRun`：处在无尽中或无尽已结束的对局也算通过这一档；写入无尽最远关。
+
+新增测试：
+
+| 文件 | 内容 | 用例数 |
+| --- | --- | ---: |
+| `Rules/V113GoldenTests` 的函数向量 | `endlessTargets` ET-01 至 ET-100（五档 × 第 1–20 组，W6 曲线） | 100 |
+| `Rules/V116EndlessRulesTests`（新文件） | 入口按配置读主线；两位有效数字的取法（恰好一半进位、不小于 100）；10.2-e 的算例（B(0) = 1.16 亿）；五档 × 25 组与手工长除法的取整逐个相同 | 4 |
+| `Session/V116EndlessMainLineTests`（新文件，本包第一个提交） | 三局录制的摘要（M3-2） | 1 |
+| `Session/V116EndlessSessionTests`（新文件，含 `V116EndlessEnchantSessionTests.cs`） | E01 进入的条件与等待、E02 进入时的抽取次序与第 24 关之后的商店、第 24 关奖励不与第 7 周期同种（七种逐个）、E03 五档 × 21 组的目标、E04/E09 五个种子各 100 组的计划逐组核对、下一组计划在首领关结算时抽（含 C112/C114/C116/C129/C132 在无尽里照常）、贿赂首领在本轮里重抽与一轮最后一组不可买、破咒符与替罪羊、E06 两种止步、无尽中途存读、非法无尽状态与 10.4-c 的上限、调试接口；E05 附魔上限按模式、附魔台的对象与抽法（六种行与全满、主线对照）、点化、无尽里合成出 5 个附魔、5 个附魔各算一次 | 19 |
+| `Presentation/V116EndlessRecordTests`（新文件） | `EndlessStagesCleared` 的各种情形；无尽记录按骰组与难度只升不降并写进文件；无尽中的对局算通过这一档、练习与调试不写 | 3 |
+
+各宿主的通过数与 Unity EditMode 的结果见 M3_NOTES §4。

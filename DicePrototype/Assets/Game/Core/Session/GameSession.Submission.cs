@@ -439,7 +439,7 @@ namespace DiceCraft.Core
             s.hand = null; s.stage.stageRollBonus = 0;
             if (lastStage) s.stage.settlementContinuation = "RunWon";
             // v1.1.6 (RULES_DELTA 10.4-a): in endless mode a cleared stage that leaves no permanent die ends the run at the
-            // next stage, which cannot be played (reading T-xx in docs/specs/v116/M3_NOTES.md).
+            // next stage, which cannot be played (reading T-03 in docs/specs/v116/M3_NOTES.md).
             else if (PermanentCount(s) == 0 && slot.IsEndless) { s.stage.settlementContinuation = EndlessEndedPhase; EndEndless(s, slot.endlessStage + 1, "NoPermanentDice"); }
             else if (PermanentCount(s) == 0) { s.stage.settlementContinuation = "RunFailed"; s.failureReason = "NoPermanentDice"; }
             else
