@@ -79,19 +79,19 @@ namespace DiceCraft.Core
             // (the blue set: all blue from level 2). A debug workspace sets levels as it likes.
             Check(s.isDebug || s.colorLevels.All(x => x.level >= cfg.StartingColorLevel(RunSet(s), x.handId)), StartingColorLevelRejected);
             Check(string.IsNullOrEmpty(s.previousPrimaryHandId) || s.previousPrimaryHandId == "scatter" || cfg.handDefinitions.Any(h => h.id == s.previousPrimaryHandId), "上一主牌型无效。");
-            Check(s.stage != null && s.stage.stageIndex >= 0 && s.stage.stageIndex < cfg.stages.Length && s.stage.stageId == cfg.stages[s.stage.stageIndex].stageId, "关卡身份无效。");
+            Check(s.stage != null && StageTable.IsMain(cfg, s.stage.stageIndex) && s.stage.stageId == StageTable.At(cfg, s.stage.stageIndex).stageId, "关卡身份无效。");
             Check(ExactScoreMath.Parse(s.stage.target) > 0 && ExactScoreMath.Parse(s.stage.score) >= 0 && s.stage.remainingSubmissions >= 0
                 && s.stage.submissionOrdinal >= 0 && s.stage.stageRollBonus >= 0 && s.stage.warIncomeCount >= 0 && s.stage.warIncomeCount <= cfg.Controller("C97").parameters.maxTriggersPerStage && (s.isDebug || s.stage.warIncomeCount <= s.stage.submissionOrdinal) && s.stage.capacity >= 1 && s.stage.capacity <= (s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity), "关卡数值无效。");
             Check(s.stage.qualified == (ExactScoreMath.Compare(s.stage.score, s.stage.target) >= 0), "达标标记与累计分不一致。");
             Check(!s.stage.settled || (s.stage.qualified && s.stage.settlementId == s.runId + "/" + s.stage.stageId), "关卡结算身份无效。");
-            var stageDef = cfg.stages[s.stage.stageIndex];
+            var stageDef = Slot(s);
             Check(!s.stage.risk || stageDef.riskEnabled, "高压分支无效。");
-            Check(s.isDebug || (s.stage.target == StageTarget(s, stageDef, s.stage.risk)
+            Check(s.isDebug || (s.stage.target == StageTarget(s, stageDef.index, s.stage.risk)
                 && s.stage.reward == (s.stage.risk ? stageDef.riskReward : stageDef.normalReward)), "关卡目标或奖励与配置不符。");
             // v1.0 stage context
             Check((s.isDebug || (s.stage.stageKind ?? "") == stageDef.stageKind) && s.stage.disabledControllerIds != null && s.stage.primaryHandsUsed != null && s.stage.itemCapacityBonus >= 0, "关卡类型或首领状态缺失。");
             Check(string.IsNullOrEmpty(s.stage.modifierId) ? !s.stage.modifierNullified : cfg.bossModifiers.Any(m => m.id == s.stage.modifierId), "首领减益无效。");
-            Check(s.isDebug || (s.stage.modifierId ?? "") == (stageDef.stageKind == "boss" ? s.cycles[s.stage.stageIndex / 3].modifierId : ""), "首领减益与周期计划不符。");
+            Check(s.isDebug || (s.stage.modifierId ?? "") == (stageDef.IsBoss ? PlanOf(s, stageDef.index).modifierId : ""), "首领减益与周期计划不符。");
             Check(s.stage.disabledControllerIds.Distinct(StringComparer.Ordinal).Count() == s.stage.disabledControllerIds.Length && (s.stage.disabledControllerIds.Length == 0 || (s.stage.started && !s.stage.modifierNullified && !string.IsNullOrEmpty(s.stage.modifierId))), "失效卡牌名单无效。");
             // v1.1.2 (RULES_DELTA 7.1, ruling A09; review W3 L2): no modifier fills the stage list in a normal run.
             Check(s.isDebug || s.stage.disabledControllerIds.Length == 0, "关卡失效名单无效。");
@@ -119,9 +119,9 @@ namespace DiceCraft.Core
                     && r.unusedSubmissionReward == (r.rewardVoided ? 0 : checked((long)r.remainingSubmissions * cfg.goldPerUnusedSubmission))
                     && r.goldAfter == checked(r.goldBefore + r.baseReward + r.unusedSubmissionReward + r.interest + r.controllerIncome), "结算收益无效。");
             }
-            if (s.phase == "RunWon") Check(s.stage.stageIndex == cfg.stages.Length - 1, "非最终关不能胜利。");
+            if (s.phase == "RunWon") Check(stageDef.mainFinal, "非最终关不能胜利。");
             if (s.phase == "StageSettlement") Check(new[] { "Shop", "RunWon", "RunFailed" }.Contains(s.stage.settlementContinuation), "结算后继无效。");
-            if (s.phase == "Shop") { Check(s.stage.stageIndex < cfg.stages.Length - 1 && s.dice.Count > 0, "最终关或空骰组不能进入商店。"); ValidateShop(s, instances); }
+            if (s.phase == "Shop") { Check(!stageDef.mainFinal && s.dice.Count > 0, "最终关或空骰组不能进入商店。"); ValidateShop(s, instances); }
             Check(s.processedReceipts.All(x => x != null && x.command != null && !string.IsNullOrEmpty(x.commandId) && x.commandId == x.command.commandId
                 && x.actionSequence > 0 && x.actionSequence <= s.actionSequence && x.beforeSequence == x.actionSequence - 1 && x.effects != null && x.randomResults != null
                 && x.goldBefore >= 0 && x.goldAfter >= 0 && !string.IsNullOrEmpty(x.stateHash)), "命令回执无效。");
@@ -139,7 +139,7 @@ namespace DiceCraft.Core
         /// <summary>v1.0: the cycle plan must be complete, legal for each cycle and free of repeats; the service counters in range.</summary>
         private void ValidateCycles(RunState s)
         {
-            int cycles = cfg.stages.Length / 3;
+            int cycles = StageTable.MainCycleCount(cfg);
             Check(s.cycles != null && s.cycles.Count == cycles && s.cycles.All(c => c != null), "周期计划缺失。");
             for (int i = 0; i < cycles; i++)
             {
@@ -193,7 +193,7 @@ namespace DiceCraft.Core
         {
             if (c.state.growthCatchup == 0) return;
             int step = ControllerRules.IsGrowthAdditive(c.definitionId) ? cfg.growthCatchupPerCycle.additive : ControllerRules.IsGrowthMultiplier(c.definitionId) ? cfg.growthCatchupPerCycle.multiplier : ControllerRules.IsGrowthBase(c.definitionId) ? cfg.growthCatchupPerCycle.@base : 0;
-            int cycles = cfg.stages.Length / 3;
+            int cycles = StageTable.MainCycleCount(cfg); // a shop of endless mode takes cycle 8's catch-up (10.2-f), so this bound holds there too
             Check(step > 0 && c.state.growthCatchup % step == 0 && c.state.growthCatchup / step <= cycles - 1, "成长卡的起步补偿无效。");
         }
 

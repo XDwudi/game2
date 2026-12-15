@@ -54,7 +54,7 @@ namespace DiceCraft.Core
             Check(input.controllers.All(x => x != null) && input.inventory.All(x => x != null) && input.handLevels.All(x => x != null) && input.colorLevels.All(x => x != null), "调试场景存在空元素。");
             foreach (var die in input.dice) cfg.ValidateFaces(die.faces);
             Check(input.capacityOverride >= 1 && input.capacityOverride <= cfg.debug.maxSubmitCapacity, "调试提交容量必须为1至32。");
-            Check(input.gold >= 0 && input.gold <= cfg.debug.maxEditableWallet && input.submissionOrdinalGlobal >= 0 && input.stageIndex >= 0 && input.stageIndex < cfg.stages.Length, "调试钱包或关卡无效。");
+            Check(input.gold >= 0 && input.gold <= cfg.debug.maxEditableWallet && input.submissionOrdinalGlobal >= 0 && StageTable.IsMain(cfg, input.stageIndex), "调试钱包或关卡无效。");
             Check(input.remainingSubmissions >= -1 && input.remainingSubmissions <= cfg.debug.maxEditableBudget
                 && input.rollsRemaining >= -1 && input.rollsRemaining <= cfg.debug.maxEditableBudget
                 && input.submissionOrdinal >= 0 && input.submissionOrdinal <= cfg.debug.maxEditableBudget
@@ -97,7 +97,7 @@ namespace DiceCraft.Core
             int maxItem = s.inventory.Select(i => ParseItemSerial(i.instanceId)).DefaultIfEmpty(0).Max();
             s.nextItemSerial = Math.Max(s.nextItemSerial, checked(Math.Max(maxController, maxItem) + 1));
             Check(!s.inventory.Any(i => s.consumedItemIds.Contains(i.instanceId)), "已消耗的实例ID不能复用；请创建新实例。");
-            var stage = cfg.stages[draft.stageIndex];
+            var stage = StageTable.At(cfg, draft.stageIndex);
             s.stage = new StageState {
                 stageId = stage.stageId, stageIndex = draft.stageIndex, risk = draft.risk, target = draft.target, score = draft.score,
                 capacity = draft.capacityOverride, reward = draft.risk ? stage.riskReward : stage.normalReward,

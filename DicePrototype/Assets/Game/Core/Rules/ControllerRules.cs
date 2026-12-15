@@ -215,7 +215,7 @@ namespace DiceCraft.Core
         /// </summary>
         public static BossModifierDefinition[] WindowCandidates(GameConfig cfg, int cycle, IEnumerable<string> excluded)
         {
-            int cycles = cfg.stages.Length / 3; var omit = new HashSet<string>(excluded ?? Array.Empty<string>(), StringComparer.Ordinal);
+            int cycles = StageTable.MainCycleCount(cfg); var omit = new HashSet<string>(excluded ?? Array.Empty<string>(), StringComparer.Ordinal);
             if (cycle < 1 || cycle > cycles) throw new ArgumentOutOfRangeException(nameof(cycle));
             var unused = cfg.bossModifiers.Where(m => !omit.Contains(m.id) && (cycle == cycles ? m.minCycle == cycles : m.minCycle < cycles)).OrderBy(m => m.id, StringComparer.Ordinal).ToArray();
             if (cycle == cycles) return unused;

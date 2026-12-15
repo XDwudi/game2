@@ -188,7 +188,11 @@ namespace DiceCraft.Core
         // ---- v1.0 stage context ----
         private static bool InStage(RunState s) => s.stage != null && s.stage.started && !s.stage.settled;
         /// <summary>The kind of the current stage, always read from the configuration (debug scenes may jump stages).</summary>
-        private string StageKind(RunState s) => cfg.stages[s.stage.stageIndex].stageKind;
+        private string StageKind(RunState s) => Slot(s).stageKind;
+        /// <summary>v1.1.6 (M3): the current stage as the rules read it; every read of the stage table goes through <see cref="StageTable"/>.</summary>
+        private StageSlot Slot(RunState s) => StageTable.At(cfg, s.stage.stageIndex);
+        /// <summary>v1.1.6 (M3): the boss modifier and loot plan of the cycle that holds the stage at this place (null when not planned).</summary>
+        private static CyclePlan PlanOf(RunState s, int index) { int cycle = StageTable.CycleOf(index) - 1; return s.cycles != null && cycle < s.cycles.Count ? s.cycles[cycle] : null; }
         /// <summary>The stage carries a boss modifier that has not been nullified (whether or not the stage has started).</summary>
         private static bool ModifierPending(RunState s) => s.stage != null && !string.IsNullOrEmpty(s.stage.modifierId) && !s.stage.modifierNullified;
         /// <summary>The boss modifier in force right now: only between StartStage and the end of settlement.</summary>
@@ -224,11 +228,11 @@ namespace DiceCraft.Core
         /// <summary>The one place a boss modifier scales a target (TargetPercent); any other modifier leaves it as it is.</summary>
         private string ScaledTarget(string target, string modifierId)
             => ControllerRules.ModifierHas(cfg, modifierId, "TargetPercent") ? ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(target) * cfg.Modifier(modifierId).amount / 100) : target;
-        /// <summary>v1.1.5 (RULES_DELTA 8): the stage's target at the run's difficulty (risk = normal x 1.5), boss-scaled.</summary>
-        private string StageTarget(RunState s, StageDefinition def, bool risk)
+        /// <summary>v1.1.5 (RULES_DELTA 8): the stage's target at the run's difficulty (risk = normal x 1.5), boss-scaled.
+        /// v1.1.6 (M3): read through <see cref="StageTable"/> by the stage's place.</summary>
+        private string StageTarget(RunState s, int index, bool risk)
         {
-            int index = Array.IndexOf(cfg.stages, def); Check(index >= 0, "关卡无效。");
-            return ScaledTarget(risk ? cfg.StageRiskTarget(s.difficultyId, index) : cfg.StageNormalTarget(s.difficultyId, index), ModifierPending(s) ? s.stage.modifierId : null);
+            return ScaledTarget(risk ? StageTable.RiskTarget(cfg, s.difficultyId, index) : StageTable.NormalTarget(cfg, s.difficultyId, index), ModifierPending(s) ? s.stage.modifierId : null);
         }
         public string CurrentModifierId { get { lock (gate) return state == null ? null : ActiveModifierId(state); } }
 
@@ -261,7 +265,7 @@ namespace DiceCraft.Core
         /// <summary>v1.0: draws the whole cycle plan (boss modifier and loot kind per cycle) from the stage stream.</summary>
         private void BuildCyclePlan(RunState s)
         {
-            var rng = new GameRng(s.stageRngState); int cycles = cfg.stages.Length / 3; string previousLoot = null;
+            var rng = new GameRng(s.stageRngState); int cycles = StageTable.MainCycleCount(cfg); string previousLoot = null;
             // v1.1.6 (RULES_DELTA 4-b): the diamond upgrade is not drawn before its first cycle nor once the plan holds its
             // maximum; a kind that cannot come is left out of the candidates together with the previous cycle's kind.
             var diamond = cfg.diamondLoot; int diamonds = 0;
@@ -312,16 +316,17 @@ namespace DiceCraft.Core
             {
                 if (state == null || state.stage == null) return Array.Empty<CycleStageView>();
                 bool ahead = state.phase == "Shop" || state.phase == "StageSettlement" || state.phase == "RunWon";
-                int focus = Math.Min(cfg.stages.Length - 1, state.stage.stageIndex + (ahead && state.stage.settled ? 1 : 0)), first = focus / 3 * 3; var plan = state.cycles[focus / 3];
+                int focus = Math.Min(StageTable.FinalMainIndex(cfg), state.stage.stageIndex + (ahead && state.stage.settled ? 1 : 0)), first = focus / 3 * 3; var plan = PlanOf(state, focus);
                 return Enumerable.Range(first, 3).Select(i =>
                 {
-                    var def = cfg.stages[i]; bool boss = def.stageKind == "boss", own = i == state.stage.stageIndex;
+                    var slot = StageTable.At(cfg, i); bool boss = slot.IsBoss, own = i == state.stage.stageIndex;
+                    string normal = StageTable.NormalTarget(cfg, state.difficultyId, i);
                     return new CycleStageView
                     {
-                        stageIndex = i, stageKind = def.stageKind, normalTarget = cfg.StageNormalTarget(state.difficultyId, i), riskTarget = cfg.StageRiskTarget(state.difficultyId, i), normalReward = def.normalReward, riskReward = def.riskReward,
+                        stageIndex = i, stageKind = slot.stageKind, normalTarget = normal, riskTarget = StageTable.RiskTarget(cfg, state.difficultyId, i), normalReward = slot.normalReward, riskReward = slot.riskReward,
                         cleared = i < state.stage.stageIndex || (own && state.stage.settled), current = i == focus, risk = own && state.stage.risk,
                         modifierId = boss ? plan.modifierId : "", lootKind = boss ? plan.lootKind : "", modifierNullified = own && state.stage.modifierNullified,
-                        bossTarget = ScaledTarget(cfg.StageNormalTarget(state.difficultyId, i), boss ? plan.modifierId : null)
+                        bossTarget = ScaledTarget(normal, boss ? plan.modifierId : null)
                     };
                 }).ToArray();
             }
@@ -334,7 +339,7 @@ namespace DiceCraft.Core
                 if (state == null || !BeforeStage(state)) return null;
                 var entering = Entering(state, out var rules); var acting = ModifierPending(state) ? ControllerRules.AfterAltars(state.controllers).FirstOrDefault(c => c.definitionId == "C131") : null; bool goat = acting != null;
                 return new StageEntryView { scapegoat = goat, scapegoatUsesLeft = goat ? ScapegoatUsesLeftAfter(acting) : 0, modifierId = goat || !ModifierPending(state) ? "" : state.stage.modifierId, disabledControllerIds = rules.disabledIds,
-                    target = goat ? cfg.StageNormalTarget(state.difficultyId, state.stage.stageIndex) : state.stage.target };
+                    target = goat ? StageTable.NormalTarget(cfg, state.difficultyId, state.stage.stageIndex) : state.stage.target };
             }
         }
         /// <summary>The price of an offer: its quote now, or, once bought, what was paid (v1.1.5, independent review F08).</summary>
@@ -403,11 +408,11 @@ namespace DiceCraft.Core
 
         private void PrepareStagePreview(RunState s, int index)
         {
-            Check(index >= 0 && index < cfg.stages.Length, "没有下一关。");
-            var def = cfg.stages[index];
-            s.stage = new StageState { stageIndex = index, stageId = def.stageId, reward = def.normalReward, stageKind = def.stageKind,
-                modifierId = def.stageKind == "boss" ? s.cycles[index / 3].modifierId : "" };
-            s.stage.target = StageTarget(s, def, false); RefreshPreviewBudgets(s);
+            Check(StageTable.IsMain(cfg, index), "没有下一关。");
+            var slot = StageTable.At(cfg, index);
+            s.stage = new StageState { stageIndex = index, stageId = slot.stageId, reward = slot.normalReward, stageKind = slot.stageKind,
+                modifierId = slot.IsBoss ? PlanOf(s, index).modifierId : "" };
+            s.stage.target = StageTarget(s, index, false); RefreshPreviewBudgets(s);
             s.hand = null; s.shop = null; s.phase = "StagePreview";
         }
 
@@ -420,9 +425,9 @@ namespace DiceCraft.Core
         private void ChooseChallenge(RunState s, bool risk)
         {
             RequirePhase(s, "StagePreview");
-            var def = cfg.stages[s.stage.stageIndex];
-            Check(!risk || def.riskEnabled, "本关没有高压挑战。");
-            s.stage.risk = risk; s.stage.target = StageTarget(s, def, risk); s.stage.reward = risk ? def.riskReward : def.normalReward;
+            var slot = Slot(s);
+            Check(!risk || slot.riskEnabled, "本关没有高压挑战。");
+            s.stage.risk = risk; s.stage.target = StageTarget(s, slot.index, risk); s.stage.reward = risk ? slot.riskReward : slot.normalReward;
         }
 
         private void StartStage(RunState s)
@@ -453,7 +458,7 @@ namespace DiceCraft.Core
                     if (left == 0) { s.controllers.Remove(goat); s.randomOverrides.RemoveAll(o => o.sourceId == goat.instanceId); }
                     else goat.state.scapegoatUses++;
                     s.stage.modifierNullified = true;
-                    s.stage.target = StageTarget(s, cfg.stages[s.stage.stageIndex], s.stage.risk);
+                    s.stage.target = StageTarget(s, s.stage.stageIndex, s.stage.risk);
                     s.lastEffects.Add(new EffectRecord { kind = "ModifierNullified", sourceId = "C131", detail = goat.instanceId + ":" + s.stage.modifierId });
                     if (left > 0) s.lastEffects.Add(new EffectRecord { kind = ScapegoatKeptEffect, sourceId = "C131", detail = goat.instanceId, oldValue = goat.state.scapegoatUses, newValue = left });
                 }

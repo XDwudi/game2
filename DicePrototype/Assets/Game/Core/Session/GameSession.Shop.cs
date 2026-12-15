@@ -86,8 +86,10 @@ namespace DiceCraft.Core
         /// v1.1.1 section 9.1: the cycle of a shop is the cycle of the stage that comes next. After stage number j
         /// (1-based) it is min(8, floor(j / 3) + 1): the shop after stage 2 is cycle 1, the shop after stage 3 (and its
         /// boss loot) is cycle 2. It cannot change while the shop is open, so it is derived, not stored.
+        /// v1.1.6 (M3, RULES_DELTA 10.2-f): the cycle of the next stage through <see cref="StageTable"/>, at most the last
+        /// cycle of the main line, so a shop of endless mode takes the values of cycle 8.
         /// </summary>
-        private int ShopCycle(RunState s) => Math.Min(cfg.enchantRules.shopChanceByCyclePercent.Length, (s.stage.stageIndex + 1) / 3 + 1);
+        private int ShopCycle(RunState s) => Math.Min(cfg.enchantRules.shopChanceByCyclePercent.Length, StageTable.ConfigCycle(cfg, StageTable.CycleOf(s.stage.stageIndex + 1)));
         /// <summary>
         /// v1.1.1 section 5: the head start of a growth card offered in a shop of this cycle: (cycle - 1) steps of the
         /// card's growth kind (additive 0.5, base 6, multiplier 0.1 per cycle, in the unit of `growth`). 0 for any other card.
@@ -325,6 +327,14 @@ namespace DiceCraft.Core
             }
         }
 
+        /// <summary>v1.1.6 (M3): the loot kind of the shop that follows the current stage: after a boss stage the kind its
+        /// cycle plan names (none after the final cycle's boss); nothing after any other stage.</summary>
+        private string ShopLootKind(RunState s)
+        {
+            var slot = Slot(s); var plan = PlanOf(s, slot.index);
+            return slot.IsBoss && plan != null ? plan.lootKind : null;
+        }
+
         private void GenerateShop(RunState s)
         {
             Check(s.shop == null || !s.shop.generated, "本商店已经生成。");
@@ -344,8 +354,8 @@ namespace DiceCraft.Core
                 offer.die = die; offer.priceReasons = reasons.ToArray(); shop.offers.Add(offer);
             }
             // v1.0 gift groups, generated after everything else: boss loot first, then controller gifts left to right.
-            var stageDef = cfg.stages[s.stage.stageIndex];
-            if (stageDef.stageKind == "boss" && s.stage.stageIndex / 3 < s.cycles.Count && !string.IsNullOrEmpty(s.cycles[s.stage.stageIndex / 3].lootKind)) AddLoot(s, rng, s.cycles[s.stage.stageIndex / 3].lootKind);
+            string lootKind = ShopLootKind(s);
+            if (!string.IsNullOrEmpty(lootKind)) AddLoot(s, rng, lootKind);
             var gifts = Sources(s).Where(x => x.abilityId == "C111" || x.abilityId == "C113").ToArray();
             foreach (string ability in gifts.Select(x => x.abilityId).Distinct(StringComparer.Ordinal).ToArray())
             {
@@ -607,7 +617,7 @@ namespace DiceCraft.Core
                 case "O07": return !s.freeFirstRefreshOwned;
                 case "O08": return s.controllerSlots < SetMaxSlots(s); // v1.1.6 (RULES_DELTA 9.1-g): the run's starting set caps the slots
                 // v1.0: O09 rerolls the boss of the cycle that contains the next stage; O10 raises the interest cap; O11 enchants.
-                case "O09": { int next = s.stage.stageIndex + 1; return next < cfg.stages.Length && ModifierPool(next / 3 + 1, s.cycles.Select(c => c.modifierId)).Length > 0; }
+                case "O09": { int next = s.stage.stageIndex + 1; return StageTable.IsMain(cfg, next) && ModifierPool(StageTable.CycleOf(next), s.cycles.Select(c => c.modifierId)).Length > 0; }
                 case "O10": return s.interestCapPurchases < cfg.maxInterestPrincipalPurchases;
                 case "O11": return s.controllers.Any(c => c.enchantmentId == "none");
                 default: return false;
@@ -817,7 +827,7 @@ namespace DiceCraft.Core
                     else if (offer.contentId == "O04") { s.dice.RemoveAll(x => x.dieId == command.targetDieId); s.lastEffects.Add(new EffectRecord { kind = "DieRemoved", sourceId = "O04", dieId = command.targetDieId }); }
                     else if (offer.contentId == "O09")
                     {
-                        int cycle = (s.stage.stageIndex + 1) / 3; var stageRng = new GameRng(s.stageRngState); string before = s.cycles[cycle].modifierId;
+                        int cycle = StageTable.CycleOf(s.stage.stageIndex + 1) - 1; var stageRng = new GameRng(s.stageRngState); string before = s.cycles[cycle].modifierId;
                         s.cycles[cycle].modifierId = DrawModifier(s, stageRng, cycle + 1, s.cycles.Select(c => c.modifierId)); s.stageRngState = stageRng.State; s.bossRerolls++;
                         s.lastEffects.Add(new EffectRecord { kind = "BossRerolled", sourceId = "O09", detail = before + ":" + s.cycles[cycle].modifierId, newValue = cycle + 1 });
                     }

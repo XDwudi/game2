@@ -403,7 +403,7 @@ namespace DiceCraft.Core
             Grow(s, "C58", cfg.Controller("C58").parameters.growthEvent);
             Grow(s, "C59", checked((long)cfg.Controller("C59").parameters.growthEvent * s.stage.remainingSubmissions));
             // v1.0 stage-clear growth: C129 per boss stage, C132 per completed pressure challenge, C141 counts down and expires.
-            bool bossStage = StageKind(s) == "boss", lastStage = s.stage.stageIndex == cfg.stages.Length - 1;
+            var slot = Slot(s); bool bossStage = slot.IsBoss, lastStage = slot.mainFinal;
             if (bossStage) Grow(s, "C129", cfg.Controller("C129").parameters.growthEvent);
             if (s.stage.risk) Grow(s, "C132", cfg.Controller("C132").parameters.growthEvent);
             // v1.1.1 section 5.2: C125 grows once per cleared stage in which the run's highest single hand was beaten,
@@ -435,7 +435,7 @@ namespace DiceCraft.Core
                 s.lastEffects.Add(new EffectRecord { kind = "TemporaryDieExpired", dieId = d.dieId }); s.dice.Remove(d);
             }
             s.hand = null; s.stage.stageRollBonus = 0;
-            if (s.stage.stageIndex == cfg.stages.Length - 1) s.stage.settlementContinuation = "RunWon";
+            if (lastStage) s.stage.settlementContinuation = "RunWon";
             else if (PermanentCount(s) == 0) { s.stage.settlementContinuation = "RunFailed"; s.failureReason = "NoPermanentDice"; }
             else s.stage.settlementContinuation = "Shop";
             s.phase = "StageSettlement";
@@ -592,18 +592,18 @@ namespace DiceCraft.Core
             long principalCap = InterestPrincipalCap(s);
             // v1.1.2: NoReward (B04) was retired, so no reward is voided any more; the receipt field stays false.
             // v1.1.6 (RULES_DELTA 2.2-a): each C133 and C95 source pays the gold of the star it reads.
-            bool boss = StageKind(s) == "boss", voided = false;
+            var slot = Slot(s); bool boss = slot.IsBoss, voided = false;
             long bounty = checked(sources.Where(x => x.abilityId == "C133").Sum(x => (long)ControllerRules.BountyGold(cfg, x, boss, s.stage.risk)));
             long controllerIncome = checked(ControllerRules.SessionSum(cfg, sources, "C95") + bounty);
             long principal = Math.Min(s.gold, principalCap);
             int pigs = Sources(s).Count(x => x.abilityId == "C01");
             long interest = InterestOnPrincipal(principal, pigs);
             long unusedReward = voided ? 0 : checked(s.stage.remainingSubmissions * cfg.goldPerUnusedSubmission);
-            int baseReward = voided ? 0 : s.stage.reward; int cycle = s.stage.stageIndex / 3;
+            int baseReward = voided ? 0 : s.stage.reward; var plan = PlanOf(s, slot.index);
             return new StageSettlement {
                 settlementId = s.runId + "/" + s.stage.stageId, stageId = s.stage.stageId,
-                rewardVoided = voided, bountyIncome = bounty, stageKind = StageKind(s),
-                lootKind = boss && s.stage.stageIndex < cfg.stages.Length - 1 && cycle < s.cycles.Count ? s.cycles[cycle].lootKind ?? "" : "",
+                rewardVoided = voided, bountyIncome = bounty, stageKind = slot.stageKind,
+                lootKind = boss && !slot.mainFinal && plan != null ? plan.lootKind ?? "" : "",
                 goldBefore = s.gold, baseReward = baseReward, remainingSubmissions = s.stage.remainingSubmissions,
                 unusedSubmissionReward = unusedReward, interest = interest, interestPrincipal = principal,
                 interestPrincipalCap = principalCap, controllerIncome = controllerIncome,
@@ -648,7 +648,7 @@ namespace DiceCraft.Core
             if (ControllerRules.ModifierHas(cfg, modifier, "TargetPercent"))
             {
                 // A normal run takes the target from the configuration again; a debug scene may carry a custom target, which is scaled back.
-                s.stage.target = s.isDebug ? ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(s.stage.target) * 100 / cfg.Modifier(modifier).amount) : StageTarget(s, cfg.stages[s.stage.stageIndex], s.stage.risk);
+                s.stage.target = s.isDebug ? ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(s.stage.target) * 100 / cfg.Modifier(modifier).amount) : StageTarget(s, s.stage.stageIndex, s.stage.risk);
                 s.stage.qualified = s.stage.qualified || ExactScoreMath.Compare(s.stage.score, s.stage.target) >= 0;
             }
             s.stage.submissionBonusSourceIds = s.controllers.Where(c => c.HasEnchantment("submit1")).Select(c => c.instanceId).ToArray();
