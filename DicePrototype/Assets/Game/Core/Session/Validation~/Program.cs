@@ -20,6 +20,9 @@ public static class Program
             foreach(var values in arguments)
             {
                 string name=type.Name+"."+method.Name+(values.Length>0?"("+string.Join(",",values)+")":"");
+                // v1.1.6 M3: an optional second argument runs only the tests whose name contains it (a quick check while
+                // working; the acceptance runs always take every test).
+                if(args.Length>1&&!name.Contains(args[1]))continue;
                 try {
                     var instance=(SessionTestSupport)Activator.CreateInstance(type);instance.ReadConfig();method.Invoke(instance,values);
                     passed++;results.Add(new{name,result="Passed"});Console.WriteLine("PASS "+name);
