@@ -22,8 +22,10 @@ namespace DiceCraft.Tests
     {
         // ---- the standard set is unchanged: the recorded runs ----------------------------------------------------------
 
-        /// <summary>Fields M2 adds. The recording leaves them out so that the text stays comparable across M2.</summary>
-        private static readonly HashSet<string> AddedByM2 = new HashSet<string>(StringComparer.Ordinal) { "startingSetId" };
+        /// <summary>Fields M2 adds. The recording leaves them out so that the text stays comparable across M2. v1.1.6 M3: the
+        /// fields M3 adds (V116EndlessMainLineTests.AddedByM3: the run's endless state, DebugEndlessStage's number on a
+        /// command) are left out the same way, so the recordings stay comparable across M3 too.</summary>
+        private static readonly HashSet<string> AddedByM2 = new HashSet<string>(V116EndlessMainLineTests.AddedByM3.Concat(new[] { "startingSetId" }), StringComparer.Ordinal);
 
         /// <summary>Every public field of a value, in name order, the way <see cref="GameSession.StateHash"/> reads a state:
         /// the receipt chain of a state and the receipt's own state hash (which covers the fields M2 adds) are left out.</summary>

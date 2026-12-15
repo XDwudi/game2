@@ -24,8 +24,9 @@ namespace DiceCraft.Tests
     /// </summary>
     public sealed class V116EndlessMainLineTests : SessionTestSupport
     {
-        /// <summary>Fields M3 adds to the run state. The recording leaves them out so that the text stays comparable across M3.</summary>
-        public static readonly HashSet<string> AddedByM3 = new HashSet<string>(StringComparer.Ordinal) { "endless", "endlessGroups", "endlessEntryLoot", "endlessStoppedAt" };
+        /// <summary>Fields M3 adds (to the run state, and DebugEndlessStage's number to a command). The recording leaves them
+        /// out wherever they stand so that the text stays comparable across M3; no older field has any of these names.</summary>
+        public static readonly HashSet<string> AddedByM3 = new HashSet<string>(StringComparer.Ordinal) { "endless", "endlessStage", "endlessGroups", "endlessEntryLoot", "endlessStoppedAt" };
 
         /// <summary>Every public field of a value, in name order, the way <see cref="GameSession.StateHash"/> reads a state:
         /// the receipt chain of a state and the receipt's own state hash (which covers the fields M3 adds) are left out.</summary>
@@ -39,7 +40,7 @@ namespace DiceCraft.Tests
             o.Append('{');
             foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.Public).OrderBy(f => f.Name, StringComparer.Ordinal))
             {
-                if (type == typeof(RunState) && AddedByM3.Contains(field.Name)) continue;
+                if (AddedByM3.Contains(field.Name)) continue;
                 if (type == typeof(RunState) && field.Name == "processedReceipts") continue;
                 if (type == typeof(CommandReceipt) && field.Name == "stateHash") continue;
                 // A missing string or list reads as an empty one, so a value the engine's JSON reader fills differently

@@ -98,6 +98,9 @@ namespace DiceCraft.Core
             s.nextItemSerial = Math.Max(s.nextItemSerial, checked(Math.Max(maxController, maxItem) + 1));
             Check(!s.inventory.Any(i => s.consumedItemIds.Contains(i.instanceId)), "已消耗的实例ID不能复用；请创建新实例。");
             var stage = StageTable.At(cfg, draft.stageIndex);
+            // v1.1.6 (M3): a scene is a stage of the main line, so the workspace leaves endless mode; DebugEndlessStage enters
+            // it again and goes to an endless stage with the scene's cards and dice.
+            s.endless = false; s.endlessStage = 0; s.endlessGroups = new List<CyclePlan>(); s.endlessEntryLoot = ""; s.endlessStoppedAt = 0;
             s.stage = new StageState {
                 stageId = stage.stageId, stageIndex = draft.stageIndex, risk = draft.risk, target = draft.target, score = draft.score,
                 capacity = draft.capacityOverride, reward = draft.risk ? stage.riskReward : stage.normalReward,

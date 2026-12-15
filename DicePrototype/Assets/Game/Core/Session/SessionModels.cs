@@ -7,7 +7,10 @@ namespace DiceCraft.Core
     public enum CommandKind { NewRun, ChooseChallenge, StartStage, Roll, ConfirmLocks, Reorder, UseItem, Submit, Continue, Buy, Sell, Study, LeaveShop, EndStage, ReorderControllers, RefreshControllers, ApplyDebugScene,
         // v1.1.1 (appended, so the stored numbers of the older kinds do not move): the shared unlock entry of C154 and
         // I13, and the self-selected die upgrade of a shop.
-        UnlockDie, CustomDieUpgrade }
+        UnlockDie, CustomDieUpgrade,
+        // v1.1.6 (RULES_DELTA 10.1-b; appended): enter endless mode from the won state; and, in a debug workspace only, go to
+        // the stage preview of endless stage `endlessStage` (docs/specs/v116/briefs/M3_ENDLESS.md, the debug interface).
+        EnterEndless, DebugEndlessStage }
 
     [Serializable]
     public sealed class SessionCommand
@@ -31,6 +34,8 @@ namespace DiceCraft.Core
         public string[] controllerIds = Array.Empty<string>();
         public DebugScene debugScene;
         public int[] targetPips = Array.Empty<int>();
+        // v1.1.6 (M3): DebugEndlessStage's endless stage number (1-based); 0 for every other command.
+        public int endlessStage;
         public SessionCommand Clone() { var c = (SessionCommand)MemberwiseClone(); c.dieIds = dieIds == null ? null : (string[])dieIds.Clone(); c.controllerIds = controllerIds == null ? null : (string[])controllerIds.Clone(); c.targetPips = targetPips == null ? null : (int[])targetPips.Clone(); c.targetFaceIds = targetFaceIds == null ? null : (string[])targetFaceIds.Clone(); c.debugScene = debugScene == null ? null : debugScene.Clone(); return c; }
     }
 
@@ -263,6 +268,17 @@ namespace DiceCraft.Core
         // "final stage score / effective target" of a cleared stage as a reduced fraction. Canonical decimal strings;
         // a new run starts at 0 and 0/1. A debug workspace keeps its own values; the formal all-time record is not here.
         public string highestHandScore = "0", highestClearRatioNumerator = "0", highestClearRatioDenominator = "1";
+        // v1.1.6 (RULES_DELTA 10, 12-c): endless mode. `endless`: EnterEndless was accepted (it stays set to the end of the
+        // run). `endlessStage`: the endless number of the current stage (1 = the first stage after stage 24; 0 while the
+        // current stage is on the main line). `endlessGroups`: the plan of every endless group drawn so far, group c at
+        // c - 1 (its boss modifier and the loot kind after its boss). `endlessEntryLoot`: the kind of the loot that comes
+        // with entering (stage 24's, 10.1-b). `endlessStoppedAt`: N of "cleared - endless stopped at stage N" once the run
+        // has ended in endless mode, 0 before.
+        public bool endless;
+        public int endlessStage;
+        public List<CyclePlan> endlessGroups = new List<CyclePlan>();
+        public string endlessEntryLoot = "";
+        public int endlessStoppedAt;
         public List<DieInstance> dice = new List<DieInstance>();
         public List<ControllerInstance> controllers = new List<ControllerInstance>();
         public List<OwnedItem> inventory = new List<OwnedItem>();
@@ -284,6 +300,7 @@ namespace DiceCraft.Core
             var c = (RunState)MemberwiseClone();
             c.dice = dice.Select(x => x.Clone()).ToList();
             c.cycles = cycles.Select(x => x.Clone()).ToList();
+            c.endlessGroups = endlessGroups?.Select(x => x?.Clone()).ToList();
             c.controllers = controllers.Select(x => x.Clone()).ToList();
             c.inventory = inventory.Select(x => x.Clone()).ToList();
             c.handLevels = handLevels.Select(x => new HandLevel { handId = x.handId, level = x.level }).ToList();
@@ -297,6 +314,19 @@ namespace DiceCraft.Core
             c.lastSubmission = lastSubmission == null ? null : lastSubmission.Clone();
             c.lastStageSettlement = lastStageSettlement == null ? null : lastStageSettlement.Clone();
             return c;
+        }
+
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 10.4-b, A25): the endless stages this run has cleared: 0 before it entered endless mode; once
+        /// it has ended there, N - 1 for "stopped at stage N"; in between, the current endless stage when it is settled and
+        /// the one before it otherwise. The formal record keeps the largest such number per starting set and difficulty.
+        /// </summary>
+        public int EndlessStagesCleared()
+        {
+            if (!endless) return 0;
+            if (endlessStoppedAt > 0) return endlessStoppedAt - 1;
+            if (endlessStage <= 0 || stage == null) return 0;
+            return stage.settled ? endlessStage : endlessStage - 1;
         }
     }
 

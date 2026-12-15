@@ -19,7 +19,7 @@ namespace DiceCraft.Core
             Check(s != null && s.saveSchemaVersion == cfg.saveSchemaVersion && s.configVersion == cfg.configVersion, "存档版本不兼容，请开始新挑战。"); // v1.1: old-version saves are deleted, not kept
             Check(!string.IsNullOrEmpty(s.runId), "存档缺少挑战ID。");
             Check(!string.IsNullOrEmpty(s.difficultyId) && cfg.difficulties.Any(d => d.id == s.difficultyId), "存档的难度无效。"); // v1.1.5 (RULES_DELTA 8.3)
-            Check(new[] { "StagePreview", "HandReady", "Selecting", "StageSettlement", "Shop", "RunWon", "RunFailed" }.Contains(s.phase), "存档阶段无效。");
+            Check(new[] { "StagePreview", "HandReady", "Selecting", "StageSettlement", "Shop", "RunWon", "RunFailed", EndlessEndedPhase }.Contains(s.phase), "存档阶段无效。");
             Check(s.gold >= 0 && s.actionSequence >= 0 && s.submissionOrdinalGlobal >= 0, "存档金币或操作序号无效。");
             Check(!s.isDebug || s.debugWorkspace, "调试存档必须属于独立工作区。");
             Check(s.debugWorkspace || (s.debugCapacityOverride == 0 && s.randomOverrides != null && s.randomOverrides.Count == 0), "普通存档不能包含实验覆盖。");
@@ -79,7 +79,10 @@ namespace DiceCraft.Core
             // (the blue set: all blue from level 2). A debug workspace sets levels as it likes.
             Check(s.isDebug || s.colorLevels.All(x => x.level >= cfg.StartingColorLevel(RunSet(s), x.handId)), StartingColorLevelRejected);
             Check(string.IsNullOrEmpty(s.previousPrimaryHandId) || s.previousPrimaryHandId == "scatter" || cfg.handDefinitions.Any(h => h.id == s.previousPrimaryHandId), "上一主牌型无效。");
-            Check(s.stage != null && StageTable.IsMain(cfg, s.stage.stageIndex) && s.stage.stageId == StageTable.At(cfg, s.stage.stageIndex).stageId, "关卡身份无效。");
+            // v1.1.6 (RULES_DELTA 10.2): a stage past stage 24 only in a run that has entered endless mode.
+            Check(s.stage != null && (StageTable.IsMain(cfg, s.stage.stageIndex) || (s.endless && s.stage.stageIndex > StageTable.FinalMainIndex(cfg) && s.stage.stageIndex <= StageTable.MaxEndlessIndex(cfg)))
+                && s.stage.stageId == StageTable.At(cfg, s.stage.stageIndex).stageId, "关卡身份无效。");
+            ValidateEndless(s);
             Check(ExactScoreMath.Parse(s.stage.target) > 0 && ExactScoreMath.Parse(s.stage.score) >= 0 && s.stage.remainingSubmissions >= 0
                 && s.stage.submissionOrdinal >= 0 && s.stage.stageRollBonus >= 0 && s.stage.warIncomeCount >= 0 && s.stage.warIncomeCount <= cfg.Controller("C97").parameters.maxTriggersPerStage && (s.isDebug || s.stage.warIncomeCount <= s.stage.submissionOrdinal) && s.stage.capacity >= 1 && s.stage.capacity <= (s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity), "关卡数值无效。");
             Check(s.stage.qualified == (ExactScoreMath.Compare(s.stage.score, s.stage.target) >= 0), "达标标记与累计分不一致。");
@@ -120,8 +123,9 @@ namespace DiceCraft.Core
                     && r.goldAfter == checked(r.goldBefore + r.baseReward + r.unusedSubmissionReward + r.interest + r.controllerIncome), "结算收益无效。");
             }
             if (s.phase == "RunWon") Check(stageDef.mainFinal, "非最终关不能胜利。");
-            if (s.phase == "StageSettlement") Check(new[] { "Shop", "RunWon", "RunFailed" }.Contains(s.stage.settlementContinuation), "结算后继无效。");
-            if (s.phase == "Shop") { Check(!stageDef.mainFinal && s.dice.Count > 0, "最终关或空骰组不能进入商店。"); ValidateShop(s, instances); }
+            if (s.phase == "StageSettlement") Check(new[] { "Shop", "RunWon", "RunFailed", EndlessEndedPhase }.Contains(s.stage.settlementContinuation), "结算后继无效。");
+            // v1.1.6 (RULES_DELTA 10.1-b): after stage 24 there is a shop only in endless mode.
+            if (s.phase == "Shop") { Check((!stageDef.mainFinal || s.endless) && s.dice.Count > 0, "最终关或空骰组不能进入商店。"); ValidateShop(s, instances); }
             Check(s.processedReceipts.All(x => x != null && x.command != null && !string.IsNullOrEmpty(x.commandId) && x.commandId == x.command.commandId
                 && x.actionSequence > 0 && x.actionSequence <= s.actionSequence && x.beforeSequence == x.actionSequence - 1 && x.effects != null && x.randomResults != null
                 && x.goldBefore >= 0 && x.goldAfter >= 0 && !string.IsNullOrEmpty(x.stateHash)), "命令回执无效。");
@@ -151,6 +155,55 @@ namespace DiceCraft.Core
             }
             Check(s.isDebug || s.cycles.Select(c => c.modifierId).Distinct(StringComparer.Ordinal).Count() == cycles, "周期计划里的首领减益重复。");
             Check(s.bossRerolls >= 0 && s.enchantTablePurchases >= 0 && s.interestCapPurchases >= 0 && s.interestCapPurchases <= cfg.maxInterestPrincipalPurchases, "服务购买次数无效。");
+        }
+
+        // v1.1.6 (RULES_DELTA 10, 12-c)
+        public const string EndlessStateRejected = "无尽状态无效。";
+        public const string EndlessPlanRejected = "无尽组计划与减益池或奖励规则不符。";
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 10, 12-c): the endless state. A run that has not entered endless mode has none of it. One that
+        /// has is past stage 24's settlement (stage 24 itself only for the shop that comes with entering), its endless number
+        /// is the current stage's, it holds the plan of every group up to the current one (and the next one once the current
+        /// group's boss is settled and the run goes on), and it ends only as "stopped at stage N" for the stage that was not
+        /// cleared (or the one after a cleared stage that left no permanent die). In a normal run the plans keep the rules of
+        /// 10.3: modifiers from the pool, none twice within a round, a loot kind never the previous one's, a diamond upgrade
+        /// in every closed segment; the loot of entering is not cycle 7's kind. A debug workspace may plan any known modifier.
+        /// </summary>
+        private void ValidateEndless(RunState s)
+        {
+            Check(s.endlessGroups != null && s.endlessGroups.All(p => p != null) && s.endlessStage >= 0 && s.endlessStoppedAt >= 0, EndlessStateRejected);
+            int final = StageTable.FinalMainIndex(cfg);
+            if (!s.endless)
+            {
+                Check(s.endlessStage == 0 && s.endlessGroups.Count == 0 && string.IsNullOrEmpty(s.endlessEntryLoot) && s.endlessStoppedAt == 0 && s.phase != EndlessEndedPhase && s.stage.stageIndex <= final, EndlessStateRejected);
+                return;
+            }
+            var slot = Slot(s);
+            Check(s.stage.stageIndex >= final && s.phase != "RunWon" && s.phase != "RunFailed" && s.endlessStage == slot.endlessStage
+                && (slot.IsEndless || (s.stage.settled && s.phase == "Shop")), EndlessStateRejected);
+            Check(cfg.lootKinds.Any(k => k.id == s.endlessEntryLoot), EndlessStateRejected);
+            bool next = slot.IsEndless && slot.IsBoss && s.stage.settled && (s.phase == "Shop" || (s.phase == "StageSettlement" && s.stage.settlementContinuation == "Shop"));
+            Check(s.endlessGroups.Count == (slot.IsEndless ? slot.endlessGroup + (next ? 1 : 0) : 1), EndlessStateRejected);
+            // The end: only at the stage that was not cleared, or after a cleared one that left no permanent die.
+            bool stoppedHere = s.phase == EndlessEndedPhase && slot.IsEndless && !s.stage.settled && s.endlessStoppedAt == slot.endlessStage;
+            bool stoppedAfter = (s.phase == EndlessEndedPhase || (s.phase == "StageSettlement" && s.stage.settlementContinuation == EndlessEndedPhase))
+                && slot.IsEndless && s.stage.settled && s.endlessStoppedAt == slot.endlessStage + 1;
+            Check(s.endlessStoppedAt == 0 ? s.phase != EndlessEndedPhase && (!s.stage.settled || s.stage.settlementContinuation != EndlessEndedPhase) : stoppedHere || stoppedAfter, EndlessStateRejected);
+            var pool = StageTable.EndlessModifierPool(cfg);
+            for (int g = 1; g <= s.endlessGroups.Count; g++)
+            {
+                var plan = s.endlessGroups[g - 1];
+                Check(cfg.bossModifiers.Any(m => m.id == plan.modifierId) && cfg.lootKinds.Any(k => k.id == plan.lootKind), EndlessPlanRejected);
+                if (s.isDebug) continue;
+                string previous = g == 1 ? s.endlessEntryLoot : s.endlessGroups[g - 2].lootKind;
+                Check(pool.Any(m => m.id == plan.modifierId) && plan.lootKind != previous, EndlessPlanRejected);
+                Check(g % Math.Max(1, cfg.endless.diamondLootGuaranteeEvery) != 0 || Enumerable.Range(g - Math.Max(1, cfg.endless.diamondLootGuaranteeEvery) + 1, Math.Max(1, cfg.endless.diamondLootGuaranteeEvery)).Any(k => s.endlessGroups[k - 1].lootKind == cfg.diamondLoot.kindId), EndlessPlanRejected);
+            }
+            if (!s.isDebug)
+            {
+                Check(s.endlessGroups.Select((p, i) => i / pool.Length + ":" + p.modifierId).Distinct(StringComparer.Ordinal).Count() == s.endlessGroups.Count, EndlessPlanRejected);
+                Check(s.endlessEntryLoot != s.cycles[StageTable.MainCycleCount(cfg) - 2].lootKind, EndlessPlanRejected);
+            }
         }
 
         /// <summary>

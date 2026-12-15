@@ -328,10 +328,13 @@ namespace DiceCraft.Core
         }
 
         /// <summary>v1.1.6 (M3): the loot kind of the shop that follows the current stage: after a boss stage the kind its
-        /// cycle plan names (none after the final cycle's boss); nothing after any other stage.</summary>
+        /// cycle plan names (none after the final cycle's boss); nothing after any other stage. After stage 24 there is a shop
+        /// only in endless mode, with the loot drawn on entering (10.1-b); after an endless boss, its group's (10.3-c).</summary>
         private string ShopLootKind(RunState s)
         {
-            var slot = Slot(s); var plan = PlanOf(s, slot.index);
+            var slot = Slot(s);
+            if (slot.mainFinal) return s.endless ? s.endlessEntryLoot : null;
+            var plan = PlanOf(s, slot.index);
             return slot.IsBoss && plan != null ? plan.lootKind : null;
         }
 
@@ -617,7 +620,14 @@ namespace DiceCraft.Core
                 case "O07": return !s.freeFirstRefreshOwned;
                 case "O08": return s.controllerSlots < SetMaxSlots(s); // v1.1.6 (RULES_DELTA 9.1-g): the run's starting set caps the slots
                 // v1.0: O09 rerolls the boss of the cycle that contains the next stage; O10 raises the interest cap; O11 enchants.
-                case "O09": { int next = s.stage.stageIndex + 1; return StageTable.IsMain(cfg, next) && ModifierPool(StageTable.CycleOf(next), s.cycles.Select(c => c.modifierId)).Length > 0; }
+                case "O09":
+                {
+                    int next = s.stage.stageIndex + 1;
+                    // v1.1.6 (RULES_DELTA 10.3-c, A24): in endless mode it rerolls the next stage's group within its round and
+                    // cannot be bought when the round has nothing else left (its last group).
+                    if (!StageTable.IsMain(cfg, next)) return s.endless && next <= StageTable.MaxEndlessIndex(cfg) && EndlessBribeCandidates(s, next).Length > 0;
+                    return ModifierPool(StageTable.CycleOf(next), s.cycles.Select(c => c.modifierId)).Length > 0;
+                }
                 case "O10": return s.interestCapPurchases < cfg.maxInterestPrincipalPurchases;
                 case "O11": return s.controllers.Any(c => c.enchantmentId == "none");
                 default: return false;
@@ -825,6 +835,7 @@ namespace DiceCraft.Core
                     else if (offer.contentId == "O07") s.freeFirstRefreshOwned = true;
                     else if (offer.contentId == "O08") { s.controllerSlots++; s.controllerSlotPurchases++; s.lastEffects.Add(new EffectRecord { kind = "ControllerSlotAdded", sourceId = "O08", oldValue = s.controllerSlots - 1, newValue = s.controllerSlots }); }
                     else if (offer.contentId == "O04") { s.dice.RemoveAll(x => x.dieId == command.targetDieId); s.lastEffects.Add(new EffectRecord { kind = "DieRemoved", sourceId = "O04", dieId = command.targetDieId }); }
+                    else if (offer.contentId == "O09" && !StageTable.IsMain(cfg, s.stage.stageIndex + 1)) BribeEndlessBoss(s); // v1.1.6 (10.3-c)
                     else if (offer.contentId == "O09")
                     {
                         int cycle = StageTable.CycleOf(s.stage.stageIndex + 1) - 1; var stageRng = new GameRng(s.stageRngState); string before = s.cycles[cycle].modifierId;

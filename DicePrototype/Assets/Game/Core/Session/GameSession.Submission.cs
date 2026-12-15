@@ -89,6 +89,8 @@ namespace DiceCraft.Core
             {
                 // A qualified stage settles even when the last die just broke; the settlement then decides what follows.
                 if (s.stage.qualified) FinalizeStage(s);
+                // v1.1.6 (RULES_DELTA 10.4-a): a stage of endless mode that is not cleared ends the run there, not as a failure.
+                else if (s.endlessStage > 0) { s.phase = EndlessEndedPhase; EndEndless(s, s.endlessStage, s.stage.remainingSubmissions == 0 ? "SubmissionsExhausted" : "NoDice"); }
                 else { s.phase = "RunFailed"; s.failureReason = s.stage.remainingSubmissions == 0 ? "SubmissionsExhausted" : "NoDice"; }
             }
             else StartHand(s);
@@ -436,8 +438,16 @@ namespace DiceCraft.Core
             }
             s.hand = null; s.stage.stageRollBonus = 0;
             if (lastStage) s.stage.settlementContinuation = "RunWon";
+            // v1.1.6 (RULES_DELTA 10.4-a): in endless mode a cleared stage that leaves no permanent die ends the run at the
+            // next stage, which cannot be played (reading T-xx in docs/specs/v116/M3_NOTES.md).
+            else if (PermanentCount(s) == 0 && slot.IsEndless) { s.stage.settlementContinuation = EndlessEndedPhase; EndEndless(s, slot.endlessStage + 1, "NoPermanentDice"); }
             else if (PermanentCount(s) == 0) { s.stage.settlementContinuation = "RunFailed"; s.failureReason = "NoPermanentDice"; }
-            else s.stage.settlementContinuation = "Shop";
+            else
+            {
+                s.stage.settlementContinuation = "Shop";
+                // v1.1.6 (RULES_DELTA 10.3-c, A12): an endless boss's settlement plans the next group, so the shop before it shows its boss.
+                if (slot.IsEndless && bossStage) { var stageRng = new GameRng(s.stageRngState); PlanEndlessGroup(s, stageRng, slot.endlessGroup + 1); s.stageRngState = stageRng.State; }
+            }
             s.phase = "StageSettlement";
         }
 

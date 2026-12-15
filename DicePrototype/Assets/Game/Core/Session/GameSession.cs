@@ -67,7 +67,7 @@ namespace DiceCraft.Core
                     string scored = "0";
                     switch (command.kind)
                     {
-                        case CommandKind.NewRun: Check(state == null || state.phase == "RunWon" || state.phase == "RunFailed", "进行中的挑战不能直接覆盖。"); break;
+                        case CommandKind.NewRun: Check(state == null || state.phase == "RunWon" || state.phase == "RunFailed" || state.phase == EndlessEndedPhase, "进行中的挑战不能直接覆盖。"); break;
                         case CommandKind.ChooseChallenge: ChooseChallenge(candidate, command.risk); break;
                         case CommandKind.StartStage: StartStage(candidate); break;
                         case CommandKind.Roll: Roll(candidate, null, null); break;
@@ -88,6 +88,8 @@ namespace DiceCraft.Core
                         case CommandKind.ApplyDebugScene: ApplyDebugScene(candidate, command.debugScene); break;
                         case CommandKind.UnlockDie: UnlockDie(candidate, command.targetDieId); break;
                         case CommandKind.CustomDieUpgrade: CustomDieUpgrade(candidate, command); break;
+                        case CommandKind.EnterEndless: EnterEndless(candidate); break;
+                        case CommandKind.DebugEndlessStage: DebugEndlessStage(candidate, command.endlessStage); break;
                         default: throw new RuleViolation("未知命令。");
                     }
                     if (candidate.debugWorkspace) candidate.isDebug = true;
@@ -191,8 +193,14 @@ namespace DiceCraft.Core
         private string StageKind(RunState s) => Slot(s).stageKind;
         /// <summary>v1.1.6 (M3): the current stage as the rules read it; every read of the stage table goes through <see cref="StageTable"/>.</summary>
         private StageSlot Slot(RunState s) => StageTable.At(cfg, s.stage.stageIndex);
-        /// <summary>v1.1.6 (M3): the boss modifier and loot plan of the cycle that holds the stage at this place (null when not planned).</summary>
-        private static CyclePlan PlanOf(RunState s, int index) { int cycle = StageTable.CycleOf(index) - 1; return s.cycles != null && cycle < s.cycles.Count ? s.cycles[cycle] : null; }
+        /// <summary>v1.1.6 (M3): the boss modifier and loot plan of the cycle that holds the stage at this place: a main-line
+        /// cycle's plan, or an endless group's (10.3-c); null when it is not planned.</summary>
+        private CyclePlan PlanOf(RunState s, int index)
+        {
+            int cycle = StageTable.CycleOf(index) - 1, main = StageTable.MainCycleCount(cfg);
+            if (cycle < main) return s.cycles != null && cycle < s.cycles.Count ? s.cycles[cycle] : null;
+            int group = cycle - main; return s.endlessGroups != null && group < s.endlessGroups.Count ? s.endlessGroups[group] : null;
+        }
         /// <summary>The stage carries a boss modifier that has not been nullified (whether or not the stage has started).</summary>
         private static bool ModifierPending(RunState s) => s.stage != null && !string.IsNullOrEmpty(s.stage.modifierId) && !s.stage.modifierNullified;
         /// <summary>The boss modifier in force right now: only between StartStage and the end of settlement.</summary>
@@ -316,7 +324,10 @@ namespace DiceCraft.Core
             {
                 if (state == null || state.stage == null) return Array.Empty<CycleStageView>();
                 bool ahead = state.phase == "Shop" || state.phase == "StageSettlement" || state.phase == "RunWon";
-                int focus = Math.Min(StageTable.FinalMainIndex(cfg), state.stage.stageIndex + (ahead && state.stage.settled ? 1 : 0)), first = focus / 3 * 3; var plan = PlanOf(state, focus);
+                // v1.1.6 (M3): once the run is in endless mode the next stage may lie past stage 24 (an endless group's three
+                // stages, read through the same entry); before that the view stops at the main line's last cycle.
+                int next = state.stage.stageIndex + (ahead && state.stage.settled ? 1 : 0);
+                int focus = state.endless ? next : Math.Min(StageTable.FinalMainIndex(cfg), next), first = focus / 3 * 3; var plan = PlanOf(state, focus);
                 return Enumerable.Range(first, 3).Select(i =>
                 {
                     var slot = StageTable.At(cfg, i); bool boss = slot.IsBoss, own = i == state.stage.stageIndex;
@@ -408,10 +419,12 @@ namespace DiceCraft.Core
 
         private void PrepareStagePreview(RunState s, int index)
         {
-            Check(StageTable.IsMain(cfg, index), "没有下一关。");
+            // v1.1.6 (RULES_DELTA 10.2-a): past stage 24 only once the run has entered endless mode.
+            Check(StageTable.IsMain(cfg, index) || (s.endless && index > StageTable.FinalMainIndex(cfg) && index <= StageTable.MaxEndlessIndex(cfg)), "没有下一关。");
             var slot = StageTable.At(cfg, index);
             s.stage = new StageState { stageIndex = index, stageId = slot.stageId, reward = slot.normalReward, stageKind = slot.stageKind,
                 modifierId = slot.IsBoss ? PlanOf(s, index).modifierId : "" };
+            if (s.endless) s.endlessStage = slot.endlessStage;
             s.stage.target = StageTarget(s, index, false); RefreshPreviewBudgets(s);
             s.hand = null; s.shop = null; s.phase = "StagePreview";
         }

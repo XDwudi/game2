@@ -185,17 +185,24 @@ namespace DiceCraft
             // v1.1.6 (RULES_DELTA 9.3-b): the tier of the run's own starting set (a run without one is a standard run, as
             // NewRun makes it); a set this version does not know clears nothing, like an unknown difficulty.
             int set = SetIndex(state.startingSetId);
-            int tier = state.phase == "RunWon" && set >= 0 ? DifficultyTier(state.difficultyId) : 0;
+            // v1.1.6 (RULES_DELTA 10.1-a, M3): a run in endless mode, or one that ended there, has cleared its tier too (a note
+            // retried after a failed write may first see the run once it has entered endless mode).
+            int tier = (state.phase == "RunWon" || state.endless) && set >= 0 ? DifficultyTier(state.difficultyId) : 0;
             bool cleared = tier > (set >= 0 ? tiers[set] : MaxDifficultyTier);
             if (cleared) { tiers[set] = tier; ClearedByLastNote = tier; ClearedSetByLastNote = SetIds[set]; }
-            bool rose = Raise(state.highestHandScore, cleared);
-            return rose || cleared;
+            // v1.1.6 (RULES_DELTA 10.4-b, A25): the endless stages the run has cleared so far (RunState.EndlessStagesCleared:
+            // N - 1 once it stopped at stage N) raise this set's endless record at this difficulty, never lower it.
+            int stages = state.EndlessStagesCleared();
+            bool endlessRose = tier > 0 && stages > endless[set, tier - 1];
+            if (endlessRose) endless[set, tier - 1] = stages;
+            bool rose = Raise(state.highestHandScore, cleared || endlessRose);
+            return rose || cleared || endlessRose;
         }
 
         /// <summary>
         /// v1.1.6 (RULES_DELTA 9.3-c, 10.4-b): raises the endless record of a starting set at a difficulty to the endless stages
-        /// cleared, when that is more than it holds, and writes it like any other value (the flow that decides when a run's
-        /// endless count is noted, formal runs only, is work package M3). Returns true when it rose.
+        /// cleared, when that is more than it holds, and writes it like any other value. Returns true when it rose. (M3: a
+        /// formal run's count is taken by <see cref="NoteRun"/> from the run state on every note; this is the direct form.)
         /// </summary>
         public bool RaiseEndless(string setId, string difficultyId, int stagesCleared)
         {
