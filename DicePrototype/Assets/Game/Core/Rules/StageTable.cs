@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Numerics;
 
 namespace DiceCraft.Core
 {
@@ -65,5 +67,57 @@ namespace DiceCraft.Core
             if (!IsMain(cfg, index)) throw new ArgumentOutOfRangeException(nameof(index), "No stage " + (index + 1) + ".");
             return cfg.StageRiskTarget(difficultyId, index);
         }
+
+        // ---- v1.1.6 (RULES_DELTA 10.2): the targets of endless mode -------------------------------------------------------
+        /// <summary>The highest endless group the formula is worked out for (its numbers have about a million digits there).</summary>
+        public const int MaxEndlessGroup = 1000;
+        /// <summary>
+        /// 10.2-b to 10.2-d: the targets of endless group <paramref name="group"/> (1-based) at a difficulty. B(0) is the normal
+        /// target of the difficulty's last main-line stage; B(c) = B(0) x g^c x q^(c(c-1)/2) with g = growth100 / 100 and
+        /// q = growthStep100 / 100, kept as an exact fraction. The boss stage takes B(c), the normal stage B(c) x
+        /// normalRatio100 / 100, the pressure stage B(c) x pressureRatio100 / 100, each rounded on its own from the exact
+        /// value to two significant digits (<see cref="RoundTwoSignificant"/>); the pressure challenge is the rounded
+        /// pressure target x 1.5. No floating point is involved.
+        /// </summary>
+        public static EndlessGroupTargets EndlessTargets(GameConfig cfg, string difficultyId, int group)
+            => EndlessTargets(cfg, ExactScoreMath.Parse(cfg.StageNormalTarget(difficultyId, FinalMainIndex(cfg))), group);
+        /// <summary>The same with B(0) given (the worked example of 10.2-e names its own).</summary>
+        public static EndlessGroupTargets EndlessTargets(GameConfig cfg, BigInteger baseTarget, int group)
+        {
+            if (group < 1 || group > MaxEndlessGroup) throw new ArgumentOutOfRangeException(nameof(group));
+            if (baseTarget.Sign <= 0) throw new ArgumentOutOfRangeException(nameof(baseTarget));
+            var e = cfg.endless; int steps = checked(group * (group - 1) / 2);
+            BigInteger numerator = baseTarget * BigInteger.Pow(e.growth100, group) * BigInteger.Pow(e.growthStep100, steps), denominator = BigInteger.Pow(100, checked(group + steps));
+            var pressure = RoundTwoSignificant(numerator * e.pressureRatio100, denominator * 100);
+            return new EndlessGroupTargets
+            {
+                group = group, baseTarget = ExactScoreMath.SaveDecimal(baseTarget),
+                normalTarget = ExactScoreMath.SaveDecimal(RoundTwoSignificant(numerator * e.normalRatio100, denominator * 100)),
+                pressureTarget = ExactScoreMath.SaveDecimal(pressure),
+                pressureChallengeTarget = ExactScoreMath.SaveDecimal(pressure * 3 / 2),
+                bossTarget = ExactScoreMath.SaveDecimal(RoundTwoSignificant(numerator, denominator))
+            };
+        }
+        /// <summary>
+        /// 10.2-d: an exact non-negative fraction rounded to two significant digits, the third digit and everything after it
+        /// deciding (exactly half rounds up), and never below 100 - so every result is a multiple of 10.
+        /// </summary>
+        public static BigInteger RoundTwoSignificant(BigInteger numerator, BigInteger denominator)
+        {
+            if (numerator.Sign < 0 || denominator.Sign <= 0) throw new ArgumentOutOfRangeException(nameof(numerator));
+            var whole = BigInteger.Divide(numerator, denominator);
+            if (whole < 100) return 100; // two significant digits of anything below 100 stay below it
+            var unit = BigInteger.Pow(10, whole.ToString(CultureInfo.InvariantCulture).Length - 2);
+            var kept = BigInteger.DivRem(numerator, denominator * unit, out var rest);
+            if (rest * 2 >= denominator * unit) kept += 1;
+            return BigInteger.Max(100, kept * unit);
+        }
+    }
+
+    /// <summary>v1.1.6 (RULES_DELTA 10.2): the four targets of one endless group and the B(0) they grow from (exact decimals).</summary>
+    public sealed class EndlessGroupTargets
+    {
+        public int group;
+        public string baseTarget, normalTarget, pressureTarget, pressureChallengeTarget, bossTarget;
     }
 }

@@ -164,11 +164,12 @@ namespace DiceCraft.Core.Tests
             "handCapacity", "handUpgradeLegal", "altarGrowth", "specialDiePipRanks", "requiredStraightLength", // v1.1.5: + requiredStraightLength (RULES_DELTA 3.1)
             "sellPrice", "biasShift", // v1.1.6: the list and resale price of a card (RULES_DELTA 2.6) and the probability points of C34 / C35 (W4 reading G-16)
             "mergeResult", // v1.1.6 M1B-1: the automatic merge of three copies (RULES_DELTA 3-c to 3-e)
-            "freeUnlocksPerHand", "grantCount", "mercenaryDice", "giftOffer" }; // v1.1.6 M1B-2: the session-side diamond cards (RULES_DELTA 7-d, DIAMOND_PARAMS)
+            "freeUnlocksPerHand", "grantCount", "mercenaryDice", "giftOffer", // v1.1.6 M1B-2: the session-side diamond cards (RULES_DELTA 7-d, DIAMOND_PARAMS)
+            "endlessTargets" }; // v1.1.6 M3: the targets of an endless group (RULES_DELTA 10.2)
         /// <summary>v1.1.6: the function kinds of the p1.1.6 file that belong to later work packages and are not compared
-        /// here yet (docs/specs/v116/M1A_NOTES.md, M1B_NOTES.md): endless (M3). The session side of the diamond cards joined
-        /// the compared kinds with M1B-2.</summary>
-        public static readonly string[] DeferredFunctionKinds = { "endlessTargets" };
+        /// here yet (docs/specs/v116/M1A_NOTES.md, M1B_NOTES.md). The session side of the diamond cards joined the compared
+        /// kinds with M1B-2 and the endless targets with M3, so none is left.</summary>
+        public static readonly string[] DeferredFunctionKinds = Array.Empty<string>();
         private static V113GoldenCase[] cached, fresh116, everything; private static Dictionary<string, object> header; private static Dictionary<string, V113GoldenCase> byId;
         private static Dictionary<string, V113GoldenVector[]> functions; private static List<object> unlock, shelf;
 
@@ -576,6 +577,8 @@ namespace DiceCraft.Core.Tests
             ["grantCount"] = new[] { "perSource", "asked", "granted" },
             ["mercenaryDice"] = new[] { "temporaryDiceCap", "asked", "granted" },
             ["giftOffer"] = new[] { "choices", "picks" },
+            // p1.1.6 M3 (RULES_DELTA v116 10.2): every target of an endless group and the B(0) it grows from.
+            ["endlessTargets"] = new[] { "base", "normalTarget", "pressureTarget", "pressureChallengeTarget", "bossTarget" },
         };
         /// <summary>Fields the reference adds for explanation and the game has no counterpart for: how far the window
         /// test was widened (relaxDistance) and whether it fell back to every unused regular modifier (allRemaining).
@@ -601,6 +604,7 @@ namespace DiceCraft.Core.Tests
             ["grantCount"] = Array.Empty<string>(),
             ["mercenaryDice"] = Array.Empty<string>(),
             ["giftOffer"] = Array.Empty<string>(),
+            ["endlessTargets"] = Array.Empty<string>(),
         };
         public static readonly Dictionary<string, string[]> FunctionInputs = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
@@ -620,6 +624,7 @@ namespace DiceCraft.Core.Tests
             ["grantCount"] = new[] { "cardId", "stars", "room" },
             ["mercenaryDice"] = new[] { "stars", "temporaryDice", "activeDice" },
             ["giftOffer"] = new[] { "cardId", "stars", "room" },
+            ["endlessTargets"] = new[] { "difficultyId", "group" },
         };
         /// <summary>v1.1.6 M1B-2: the sources a vector names by star only: one real card of `cardId` per star, in row order.</summary>
         private static ControllerInstance[] StarRow(string cardId, object stars)
@@ -846,6 +851,15 @@ namespace DiceCraft.Core.Tests
                     long Mass(int[] units) => units.Skip(3).Sum(u => (long)u);
                     long moved = Mass(ProbabilityCalculator.BuildUnitsForBias(faces, false, false, cfg, net)) - Mass(ProbabilityCalculator.BuildUnitsForBias(faces, false, false, cfg, 0));
                     got["netPoints"] = S((long)net); got["shiftPoints"] = S((long)Math.Round(moved / (cfg.probabilityUnits / 100.0)));
+                    break;
+                }
+                case "endlessTargets":
+                {
+                    // RULES_DELTA v116 10.2-b to 10.2-d; StageTable.EndlessTargets, the one function the session (and later the
+                    // interface and the simulator) reads the targets of an endless group through.
+                    var t = StageTable.EndlessTargets(cfg, Str(i, "difficultyId"), Int(i, "group"));
+                    got["base"] = S(t.baseTarget); got["normalTarget"] = S(t.normalTarget); got["pressureTarget"] = S(t.pressureTarget);
+                    got["pressureChallengeTarget"] = S(t.pressureChallengeTarget); got["bossTarget"] = S(t.bossTarget);
                     break;
                 }
                 default: throw new ArgumentException("Unknown function kind " + vector.kind);
@@ -1244,12 +1258,14 @@ namespace DiceCraft.Core.Tests
             var prefixes = new Dictionary<string, string> { ["windowCandidates"] = "WC-", ["handDisableCandidates"] = "HD-", ["stageScoreAfter"] = "SS-", ["rollToll"] = "RT-",
                 ["handCapacity"] = "HC-", ["handUpgradeLegal"] = "HU-", ["altarGrowth"] = "AG-", ["specialDiePipRanks"] = "PR-", ["requiredStraightLength"] = "SL-",
                 ["sellPrice"] = "SP-", ["biasShift"] = "BS-", ["mergeResult"] = "MG-",
-                ["freeUnlocksPerHand"] = "FU-", ["grantCount"] = "GC-", ["mercenaryDice"] = "MD-", ["giftOffer"] = "GO-" }; // M1B-2
+                ["freeUnlocksPerHand"] = "FU-", ["grantCount"] = "GC-", ["mercenaryDice"] = "MD-", ["giftOffer"] = "GO-", // M1B-2
+                ["endlessTargets"] = "ET-" }; // M3
             // p1.1.6: the new kinds as delivered (21, 9 and 12 vectors); the older floors stay (the file has more of each).
             var floors = new Dictionary<string, int> { ["windowCandidates"] = 20, ["handDisableCandidates"] = 9, ["stageScoreAfter"] = 20, ["rollToll"] = 12,
                 ["handCapacity"] = 38, ["handUpgradeLegal"] = 46, ["altarGrowth"] = 17, ["specialDiePipRanks"] = 8, ["requiredStraightLength"] = 6,
                 ["sellPrice"] = 21, ["biasShift"] = 9, ["mergeResult"] = 12,
-                ["freeUnlocksPerHand"] = 7, ["grantCount"] = 45, ["mercenaryDice"] = 6, ["giftOffer"] = 7 }; // M1B-2: as delivered
+                ["freeUnlocksPerHand"] = 7, ["grantCount"] = 45, ["mercenaryDice"] = 6, ["giftOffer"] = 7, // M1B-2: as delivered
+                ["endlessTargets"] = 100 }; // M3: five tiers x the first 20 groups (E03)
             foreach (string kind in V113Golden.FunctionKinds)
             {
                 var vectors = V113Golden.Functions[kind];
