@@ -9,10 +9,10 @@
     "DicePrototype/Assets/Game/Data/GoldenScoresV115.json": "a2edfb055ec955d202627d74ac54ed50863d362dc799b713fd1af5a8662fee61",
     "tools/v116_config.py": "a88ba317c36edec85ba8a9acaca416d17c963fceb674fa1346ead828c7c7fab8",
     "tools/v116_diamond.py": "c8e092ea2b8bd8af1ffb92d30df143404620d7666536aee89331d58a0209c83c",
-    "docs/specs/v116/RULES_DELTA.md": "a66ea6f27e3abb76efe6f490c7ac3ff9b64f73df0facd2848ee3d283a79b3b39",
+    "docs/specs/v116/RULES_DELTA.md": "16c656a947dad96f4d197d197ccaa90257fc9dc15a5242e6f5ec1ca9b283cba8",
     "docs/specs/v116/DIAMOND_PARAMS.md": "232b10a85b7eff91ce79713302c763e95769c50e4a957d7ddcb0fe1bf52c2ce6",
     "docs/specs/v116/diamond_params.json": "63f897f888b34365103d43d378f04d2599347efd2b9889f684f070646bdfba96",
-    "docs/specs/v116/DEV_PLAN.md": "e09a360b954e4929648205d82a931c56244b995d4ef9a852813f04ec903cd5c7",
+    "docs/specs/v116/DEV_PLAN.md": "84b4fe01810b98002d967be5b824e693cb9d1a93eba8d8dcaaa26ba8069c8b84",
     "docs/specs/v116/W4_OPEN_READINGS.md": "3dd46f3960ccabc286aa6b0ba8daaf9fad8f5bd3e56fc6bccc4a0437fa21a39f",
     "docs/specs/v115/RULES_DELTA.md": "fd43504b7991930abafe07dd7e5aaf83d8b15237d96d84e388787ae1652083fa",
     "docs/specs/v115/UPDATE_PLAN.md": "becae5a24053938352f2d6072da1903b2266b8c501a2d9434390e9f9206de932",
@@ -28,7 +28,7 @@
     "tools/v116_config.py:build()": "955ca77b73500a54122f4b2db676b79090080f57a44e9428adfec58a8bb7377f"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV116.json",
-  "golden_sha256": "a2a536cf7353a298075479471a91ac4977b554927dc1cdb9c6ce0b5b31514c0b",
+  "golden_sha256": "3d1aa0fa1a54df4d8f84a0a927f2e093e6de2bab6541375941c351e0b24c4b21",
   "cases": 3175,
   "cases_by_source": {
     "new": 593,

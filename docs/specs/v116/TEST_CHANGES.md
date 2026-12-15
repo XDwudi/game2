@@ -295,3 +295,7 @@ Python：`tests.test_v116_golden`、`tests.test_v116_config`、`tests.test_v116_
 | `Presentation/V116EndlessRecordTests`（新文件） | `EndlessStagesCleared` 的各种情形；无尽记录按骰组与难度只升不降并写进文件；无尽中的对局算通过这一档、练习与调试不写 | 3 |
 
 各宿主的通过数与 Unity EditMode 的结果见 M3_NOTES §4。
+
+#### M3 验收时协调者的复跑（2026-12-14）
+
+协调者在 `2e394d401` 的导出副本上（工作区之外）复跑：规则宿主 5,454 / 5,454、会话宿主 764 / 764、表现宿主 2,971 / 2,971；`tools/v116_config.py --check`、`tools/v116_golden.py check` 一致；`tests.test_v116_golden`、`test_v116_config`、`test_v116_balance_sim`、`test_opening_dp` 42 项通过；从导出副本构建模拟器，`verify --n 100000` 0 差异、覆盖无缺口。核对过 M3 的测试改动里没有删去或改变任何断言与钉住的摘要。随后规则细则加了 A30、A31，黄金样例的文件头随之重生成，规则宿主在工作区复跑 5,454 / 5,454。没有复跑 Unity EditMode（M3 报告 9,321 项，只有已知的 2 项失败）。
