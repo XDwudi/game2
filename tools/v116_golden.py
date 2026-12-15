@@ -1631,6 +1631,15 @@ def endless_targets(cfg, difficulty_id, group):
             "bossTarget": str(boss)}
 
 
+def with_stage24(cfg, difficulty_id, target):
+    """A copy of cfg whose tier `difficulty_id` ends at `target` (for the worked example of §10.2-e, which is stated on a
+    fixed B(0) and must not move when calibration changes the tier's curve)."""
+    out = dict(cfg)
+    out["difficulties"] = [dict(d, normalTargets=d["normalTargets"][:-1] + [str(target)]) if d["id"] == difficulty_id else d
+                           for d in cfg["difficulties"]]
+    return out
+
+
 def held_sources(cfg, controllers, bindings, disabled):
     """Sources (with the star each reads, §2.5) of a card list given as [{instanceId, definitionId, star, alive}]."""
     alive = [c for c in controllers if c["alive"]]
@@ -2719,7 +2728,9 @@ V116_FUNCTION_TAGS = {
     "sellPrice": [f"{k}个附魔" for k in range(6)] + ["一星", "钻石", "回收大王一星", "回收大王钻石", "回收大王卖自己", "本店取得", "非本店取得",
                                                      "合成当店上限", "基金", "聚宝盆", "养成", "买进再卖出不赚"],
     "mergeResult": ["成长卡状态各异", "追赶与已成长分开取", "昙花一现", "附魔重复折现", "五种折现金额", "基金与卖价加成相加", "养成取最大", "其余取最左"],
-    "endlessTargets": [f"D{d}" for d in range(1, 6)] + ["10.2-e例"],
+    # W6 (2026-12-14): the "10.2-e例" cases left with the calibrated curve (D3 ends at 2.6 亿, the example is on 1.16 亿);
+    # the example is checked in the spot checks below on a fixed B(0).
+    "endlessTargets": [f"D{d}" for d in range(1, 6)],
     "freeUnlocksPerHand": ["没有", "一星", "钻石", "混持取最大", "两张一星不相加", "模仿", "失效"],
     "grantCount": [f"{c}:{s}" for c in GRANT_KEYS for s in ("一星", "钻石")]
                   + ["R10:C110:持平", "R10:C110:更强", "R10:C116:持平", "R10:C116:更强", "R10:C114:持平", "R10:C114:更强"],
@@ -2899,16 +2910,12 @@ def build_functions(cfg, content):
         {"starPip": 5}, "其余取最左")
     put("mergeResult", "少数派三张已成长相同（0.3、0.3、0.3）：取最左", {"cards": [mc(1, g=30), mc(2, g=30), mc(3, g=30)]}, {"growthFrom": "ctl_01"}, "成长卡状态各异")
 
-    # endlessTargets (§10.2): five tiers x the first 20 groups; 10.2-e: D3 (B(0) = 116,000,000) groups 1-3.
-    example = {1: ("93000000", "170000000", "230000000"), 2: ("200000000", "380000000", "510000000"), 3: ("490000000", "930000000", "1200000000")}
+    # endlessTargets (§10.2): five tiers x the first 20 groups, B(0) from the configuration. The 10.2-e worked example
+    # (B(0) = 116,000,000) is a spot check on a fixed B(0) since W6 moved the D3 curve (2026-12-14).
     for d in cfg["difficulties"]:
         for c in range(1, 21):
             want = {}
             tags = [d["id"]]
-            if d["id"] == "D3" and c in example:
-                n_, p_, b_ = example[c]
-                want = {"normalTarget": n_, "pressureTarget": p_, "bossTarget": b_, "pressureChallengeTarget": str(int(p_) * 3 // 2)}
-                tags.append("10.2-e例")
             put("endlessTargets", f"{d['id']} 无尽第 {c} 组：普通、高压（含 ×1.5 加码）、首领三关的目标", {"difficultyId": d["id"], "group": c}, want, tags)
 
     # freeUnlocksPerHand (7-d 回心转意): the largest of the effective sources (one star 1, diamond 2), copies do not add up.
@@ -3953,10 +3960,11 @@ def check_spec_examples(cfg):
         # 6.2-a / 6.2-b: +1.5 / ×1.5; diamond +2.25 / ×1.65.
         ("v116 6.2 留白数值", [card_params(cfg, "C151", s)[k] for s in (1, 2) for k in ("additivePerEmptyOrdinarySlot100", "multiplierPerEmptyOrdinarySlot100")],
          [150, 150, 225, 165]),
-        # 10.2-e: 三档 B(0) = 1.16 亿；第 1 组 9,300 万 / 1.7 亿 / 2.3 亿；第 2 组 2 亿 / 3.8 亿 / 5.1 亿；第 3 组 4.9 亿 / 9.3 亿 / 12 亿.
-        ("v116 10.2-e 三档前三组", [[int(endless_targets(cfg, "D3", c)[k]) for k in ("normalTarget", "pressureTarget", "bossTarget")] for c in (1, 2, 3)],
+        # 10.2-e: B(0) = 1.16 亿（p1.1.5 的三档第 24 关；W6 之后三档是 2.6 亿，例子固定在 1.16 亿上）；第 1 组 9,300 万 / 1.7 亿 / 2.3 亿；
+        # 第 2 组 2 亿 / 3.8 亿 / 5.1 亿；第 3 组 4.9 亿 / 9.3 亿 / 12 亿.
+        ("v116 10.2-e 例的前三组", [[int(endless_targets(with_stage24(cfg, "D3", 116000000), "D3", c)[k]) for k in ("normalTarget", "pressureTarget", "bossTarget")] for c in (1, 2, 3)],
          [[93000000, 170000000, 230000000], [200000000, 380000000, 510000000], [490000000, 930000000, 1200000000]]),
-        ("v116 10.2-e B(0)", endless_targets(cfg, "D3", 1)["base"], "116000000"),
+        ("v116 10.2-e 例的 B(0)", endless_targets(with_stage24(cfg, "D3", 116000000), "D3", 1)["base"], "116000000"),
         # 3-e: 折现 不占栏位 2、基础分 1、加成 2、提交 2、投掷 1.
         ("v116 3-e 五个折现金额", [{e["id"]: e["buyPremium"] for e in cfg["enchantments"]}[k] // cfg["controllerSellDivisor"]
                               for k in ("slotless", "base10", "mult2", "submit1", "roll1")], [2, 1, 2, 2, 1]),

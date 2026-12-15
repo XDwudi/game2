@@ -162,9 +162,12 @@ class V116GoldenTests(unittest.TestCase):
         self.assertEqual(Fraction(112, 100) ** 20, Fraction(int(f["numerator"]), int(f["denominator"])))
 
     def test_10_2_e_nine_targets(self):
+        # The worked example is stated on B(0) = 1.16 亿 (the p1.1.5 D3 stage 24); W6 moved the D3 curve to 2.6 亿, so the
+        # example is evaluated on a copy of the configuration that ends there (2026-12-14; the expected values are unchanged).
         want = {1: (93_000_000, 170_000_000, 230_000_000), 2: (200_000_000, 380_000_000, 510_000_000), 3: (490_000_000, 930_000_000, 1_200_000_000)}
+        example = golden.with_stage24(self.cfg, "D3", 116_000_000)
         for group, (normal, pressure, boss) in want.items():
-            got = golden.endless_targets(self.cfg, "D3", group)
+            got = golden.endless_targets(example, "D3", group)
             self.assertEqual((str(normal), str(pressure), str(boss)), (got["normalTarget"], got["pressureTarget"], got["bossTarget"]))
             self.assertEqual(str(pressure * 3 // 2), got["pressureChallengeTarget"])
 

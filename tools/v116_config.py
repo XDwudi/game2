@@ -11,7 +11,8 @@ Output: a CANDIDATE configuration. The game files (DicePrototype/Assets/Game/Dat
     python tools/v116_config.py --activate                  # write the game files
     python tools/v116_config.py --check                     # fail if the game files differ from this script
 
-Numbers are the CP0 initial values (DEV_PLAN 2.5); the calibration work package (W6) changes them here.
+Numbers are the CP0 initial values (DEV_PLAN 2.5); the calibration work package (W6) changes them here. W6 has set the
+main-line curves (CURVES); the starting-set and endless numbers are still the CP0 initial values.
 """
 import argparse
 import hashlib
@@ -76,6 +77,38 @@ def starting_sets(cfg):
     ]
 
 
+# W6 (docs/specs/v116/W6_CALIBRATION.md): the main-line targets of the five tiers. Stages 1-7 keep the p1.1.5 values; from
+# stage 8 on the cumulative factor over p1.1.5 grows geometrically to f at stage 24 (f = 1.8 / 2.2 / 2.2 / 2.8 / 4.0), two
+# significant digits, steps capped at x2.8 (artifacts/cache/v116/w6/make_ramp.py). Confirmed with 1,500 runs per tier on
+# 2026-12-14 (B01): 48.1 / 41.2 / 29.8 / 17.7 / 3.7%.
+CURVES = {
+    "D1": [120, 240, 400, 1000, 2400, 4000, 10000, 23000, 34000, 62000, 92000, 150000, 330000, 460000, 630000, 1400000,
+           2400000, 3100000, 7600000, 14000000, 16000000, 40000000, 70000000, 86000000],
+    "D2": [140, 280, 440, 1200, 2800, 4800, 12000, 24000, 36000, 69000, 100000, 180000, 360000, 510000, 700000, 1700000,
+           2900000, 3500000, 9400000, 17000000, 21000000, 58000000, 110000000, 140000000],
+    "D3": [150, 300, 480, 1300, 3000, 5200, 14000, 25000, 38000, 75000, 110000, 190000, 400000, 580000, 800000, 1800000,
+           3300000, 4300000, 12000000, 22000000, 29000000, 78000000, 190000000, 260000000],
+    "D4": [160, 320, 500, 1400, 3300, 5500, 14000, 27000, 41000, 83000, 130000, 220000, 530000, 830000, 1100000, 2800000,
+           5300000, 6800000, 19000000, 44000000, 65000000, 180000000, 370000000, 430000000],
+    "D5": [160, 420, 1100, 2800, 6000, 9400, 20000, 30000, 49000, 110000, 170000, 290000, 770000, 1200000, 1700000, 4200000,
+           9900000, 13000000, 36000000, 95000000, 190000000, 530000000, 1300000000, 1800000000],
+}
+UNCHANGED_STAGES = 7
+
+
+def apply_curves(data):
+    tiers = {d["id"]: d for d in data["difficulties"]}
+    if set(tiers) != set(CURVES):
+        raise ValueError("difficulty ids changed")
+    for tid, curve in CURVES.items():
+        old = [int(x) for x in tiers[tid]["normalTargets"]]
+        if len(curve) != len(old) or curve[:UNCHANGED_STAGES] != old[:UNCHANGED_STAGES]:
+            raise ValueError(f"{tid}: stages 1-{UNCHANGED_STAGES} must keep the p1.1.5 targets")
+        if any(b < a for a, b in zip(curve, curve[1:])) or any(new < was for new, was in zip(curve, old)):
+            raise ValueError(f"{tid}: the curve must rise and may not fall below p1.1.5")
+        tiers[tid]["normalTargets"] = [str(x) for x in curve]
+
+
 # RULES_DELTA 10: endless. B(c) = B(0) x g^c x q^(c(c-1)/2); stage targets = B(c) x ratio, two significant digits.
 ENDLESS = {"growth100": 200, "growthStep100": 110, "normalRatio100": 40, "pressureRatio100": 75,
            "excludedModifierIds": ["B31"], "diamondLootGuaranteeEvery": 3, "allEnchantmentsPerController": True}
@@ -130,6 +163,7 @@ def build():
     if any(m not in {b["id"] for b in data["bossModifiers"]} for m in ENDLESS["excludedModifierIds"]):
         raise ValueError("endless excludes an unknown modifier")
     data["endless"] = deepcopy(ENDLESS)
+    apply_curves(data)
     out = []
     for r in catalog["cards"]:
         if r["id"] in ONE_STAR_TEXT:
