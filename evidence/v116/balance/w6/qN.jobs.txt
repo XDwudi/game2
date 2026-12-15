@@ -1,0 +1,2 @@
+# W6 step 3 follow-up (B06), queue N: as queue M
+s_red2_D3|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D3 --start-set red --config artifacts\cache\v116\w6\v116_r2_red2.json

@@ -72,7 +72,15 @@ namespace DiceCraft.Core
         private static readonly string[] ConditionalGrowthIds = { "C08", "C14", "C18", "C28", "C40", "C75", "C77", "C102", "C144", "C148", "C153", "C156", "C161" };
         private static readonly string[] ItemBaseGrowthIds = { "C135" };
         private static readonly string[] ScoreMultiplierIds = { "C02", "C09", "C31", "C33", "C42", "C74", "C82", "C101", "C103", "C130", "C138", "C142", "C149", "C155", "C157" };
-        public void Validate()
+        public void Validate() => Validate(false);
+        /// <summary>
+        /// v1.1.6 (RULES_DELTA 13.1 A30): the control configuration of acceptance E07, for the replay test only. It is the
+        /// release configuration with the p1.1.5 unique list (the first 25 names), the diamond upgrade at weight 0 with no
+        /// guarantee window (0-0, 4-c); everything else is checked as for the release. The boomerang cap, the C151 values
+        /// and the targets of the control stay within what the release check accepts. <see cref="Validate()"/> refuses it.
+        /// </summary>
+        internal void ValidateE07Control() => Validate(true);
+        private void Validate(bool e07Control)
         {
             Check(configVersion == "p1.1.6" && saveSchemaVersion == 12, "Unsupported config/save version."); // v1.1.6 (RULES_DELTA 1)
             Check(unityMajorMinor == "6000.6" && blenderMajorMinor == "5.2", "Toolchain.");
@@ -136,7 +144,7 @@ namespace DiceCraft.Core
                 ValidatePlayerText(u.id, u.shortText, u.details);
                 Check(u.buyPrice >= 1 && u.target == (u.id == "U05" ? "Die" : "Face") && u.maxSelectableFaces == (u.id == "U05" ? 0 : u.id == "U11" ? 1 : 2), "Die upgrade.");
             }
-            ValidateEnchantments(); ValidateParameters(); ValidateDiamondParameters(); ValidateBosses();
+            ValidateEnchantments(); ValidateParameters(); ValidateDiamondParameters(); ValidateBosses(e07Control);
             ValidateIds(stages, s => s.stageId, Enumerable.Range(1, 24).Select(i => "STAGE_" + i.ToString("D2")).ToArray());
             foreach (var s in stages) Check(s.indexInChapter >= 1 && s.indexInChapter <= 3 && s.stageKind == new[] { "normal", "pressure", "boss" }[s.indexInChapter - 1] && s.riskEnabled == (s.stageKind == "pressure") && s.normalReward > 0 && s.shopAfterClear == (s.stageId != "STAGE_24") && (s.riskEnabled ? s.riskReward > s.normalReward : s.riskReward == 0), "Stage.");
             ValidateDifficulties(); ValidateStartingSets(); ValidateEndless();
@@ -144,7 +152,7 @@ namespace DiceCraft.Core
             Check(controllerOrder != null && controllerOrder.stageBindingsFrozen && controllerOrder.dragChangesOnlyOrder && controllerOrder.maxMimicResolveDepth == 32 && controllerOrder.onTargetLost == "no_base_effect_until_next_stage", "Controller binding.");
             Check(shop.initialControllerOffers == 4 && shop.maxControllerOffers == 6 && shop.serviceOffers == 2 && shop.initialConsumableOffers == 2 && shop.maxConsumableOffers == 5 && shop.upgradeOffers == 2 && shop.paidRefreshEnabled && shop.firstRefreshPrice == 3 && shop.refreshPriceStep == 2 && shop.refreshTarget == "controllers_only" && shop.freeRefreshConsumesFirstIndex && shop.maxOfferExpansionPurchases == 3, "Shop contracts.");
             Check(shop.selfStudyLimit == 2 && shop.selfStudyPremium == 1 && shop.upgradePricePerExistingLevel == 1 && shop.selfDieUpgradeLimit == 2 && shop.selfDieUpgradePremium == 1 && shop.firstControllerGuaranteeMaxBasePrice == 4, "v1.1.1 shop limits.");
-            Check(shop.uniqueControllerIds != null && shop.uniqueControllerIds.SequenceEqual(UniqueIds), "Unique multiplier cards.");
+            Check(shop.uniqueControllerIds != null && shop.uniqueControllerIds.SequenceEqual(e07Control ? UniqueIds.Take(25) : UniqueIds), "Unique multiplier cards.");
             Check(shop.discountCategories != null && new HashSet<string>(shop.discountCategories).SetEquals(new[] { "consumable", "service", "new_die" }) && shop.upgradePoolIncludes.SequenceEqual(new[] { "hand", "color" }), "Shop categories.");
             Check(generation != null && generation.newDieTemplateWeights != null && generation.newDieTemplateWeights.random > 0 && generation.newDieTemplateWeights.low > 0 && generation.newDieTemplateWeights.high > 0 && generation.newDieTemplateWeights.random + generation.newDieTemplateWeights.low + generation.newDieTemplateWeights.high == 100, "Generation.");
             ValidateRange(generation.pipRange); ValidateRange(generation.lowRange); ValidateRange(generation.highRange);
@@ -229,7 +237,7 @@ namespace DiceCraft.Core
             Check(p("C159").baseMultiplier100 > 100 && p("C159").perExtraPip100 > 0 && Controller("C159").trigger == "ScoreMultiply" && Controller("C159").rarity == "rare", "C159.");
             Check(p("C160").baseAddPerRetrigger > 0 && Controller("C160").trigger == "BaseAdd" && p("C161").growthStart > 0 && Controller("C161").trigger == "GrowthAdditive", "C160, C161.");
         }
-        private void ValidateBosses()
+        private void ValidateBosses(bool e07Control)
         {
             // v1.1.2 (RULES_DELTA 3.5, 7.2): B01-B40 minus the retired ids, each with a window and a counter hint.
             Check(removedBossModifierIds != null && removedBossModifierIds.SequenceEqual(RemovedModifierIds), "Retired boss modifier IDs.");
@@ -261,14 +269,17 @@ namespace DiceCraft.Core
             foreach (var k in lootKinds)
             {
                 ValidatePlayerText(k.id, k.shortText, k.details);
-                Check(!string.IsNullOrWhiteSpace(k.displayName) && !string.IsNullOrWhiteSpace(k.description) && k.weight > 0 && k.picks >= 1 && k.picks <= 3, "Loot kind: " + k.id);
+                bool controlNoDiamond = e07Control && k.id == DiamondLootKindId; // A30: the control has no diamond upgrade
+                Check(!string.IsNullOrWhiteSpace(k.displayName) && !string.IsNullOrWhiteSpace(k.description) && (controlNoDiamond ? k.weight == 0 : k.weight > 0) && k.picks >= 1 && k.picks <= 3, "Loot kind: " + k.id);
             }
             Check(lootGoldValue > 0 && lootHandLevels >= 1 && rng.stageSeedXor != rng.diceSeedXor && rng.stageSeedXor != rng.shopSeedXor && rng.stageSeedXor != rng.effectSeedXor && rng.stageSeedXor != 0, "Loot/stage stream.");
             Check(stages.Length % 3 == 0, "Stages must form complete cycles.");
             // v1.1.6 (RULES_DELTA 4-b, 4-c, 12-a): the diamond upgrade and its main-line schedule. The first cycle, the cap and
             // the guarantee window are numbers of the rules text; the draw needs another kind to exist beside it.
             Check(diamondLoot != null && diamondLoot.kindId == DiamondLootKindId && lootKinds.Any(k => k.id == diamondLoot.kindId && k.picks == 1) && lootKinds.Length >= 3, "Diamond loot kind.");
-            Check(diamondLoot.firstCycle == 3 && diamondLoot.maxPerMainRun == 2 && diamondLoot.guaranteeFirstCycle == 4 && diamondLoot.guaranteeLastCycle == 7 && diamondLoot.guaranteeLastCycle < cycles, "Diamond loot schedule.");
+            // 4-c: a window written 0-0 means no guarantee; only the E07 control is written so (A30).
+            bool window = e07Control ? diamondLoot.guaranteeFirstCycle == 0 && diamondLoot.guaranteeLastCycle == 0 : diamondLoot.guaranteeFirstCycle == 4 && diamondLoot.guaranteeLastCycle == 7 && diamondLoot.guaranteeLastCycle < cycles;
+            Check(diamondLoot.firstCycle == 3 && diamondLoot.maxPerMainRun == 2 && window, "Diamond loot schedule.");
             Check(diamondRules != null && diamondRules.mergeCopies == 3 && diamondRules.priceMultiplier == 3, "Diamond rules.");
         }
         /// <summary>v1.1.6 (RULES_DELTA 4): the loot kind "diamond upgrade".</summary>

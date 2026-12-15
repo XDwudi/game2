@@ -1,0 +1,3 @@
+# W6 step 3 follow-up (B06), queue M: binE (4f23fdb5a). red2 = v116_r2 with the red set's all_red level starting at 2 (experiment, not adopted); crowd D3 on 300 more seeds
+s_red2_D1|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D1 --start-set red --config artifacts\cache\v116\w6\v116_r2_red2.json
+s_crowd_D3_5300|binE|run --first 5300 --seeds 300 --threads 10 --difficulty D3 --start-set crowd --config artifacts\cache\v116\w6\v116_r2.json

@@ -1,0 +1,471 @@
+{
+ "std_D1": {
+  "runs": 300,
+  "wins": 145,
+  "winPct": 48.333333333333336,
+  "failBefore8Pct": 2.6666666666666665,
+  "failKinds": {
+   "pressure": 46,
+   "boss": 72,
+   "normal": 37
+  },
+  "mainLinesPct": {
+   "same-pip": 51.7,
+   "full_house": 20.7,
+   "scatter": 11.7,
+   "all_red": 6.2,
+   "straight": 5.5,
+   "pairs": 4.1
+  },
+  "winsHolding_elitePct": 29.7,
+  "winsHolding_crowdPct": 18.6,
+  "winsHolding_bluePct": 6.9,
+  "files": {
+   "file": "r1_D1",
+   "config": "v116_r1.json",
+   "configSha256": "d1165aa8faa0",
+   "startSet": null,
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": null
+  }
+ },
+ "red_D1": {
+  "runs": 300,
+  "wins": 162,
+  "winPct": 54.0,
+  "failBefore8Pct": 2.3333333333333335,
+  "failKinds": {
+   "boss": 70,
+   "pressure": 35,
+   "normal": 33
+  },
+  "mainLinesPct": {
+   "same-pip": 54.9,
+   "full_house": 22.8,
+   "scatter": 9.3,
+   "all_red": 5.6,
+   "pairs": 4.3,
+   "straight": 3.1
+  },
+  "winsHolding_elitePct": 24.1,
+  "winsHolding_crowdPct": 22.8,
+  "winsHolding_bluePct": 6.2,
+  "files": {
+   "file": "s_red_D1",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "red",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 5.6,
+  "B06_pointedStd": 6.2,
+  "B06": false,
+  "B07_cap60": true
+ },
+ "blue_D1": {
+  "runs": 300,
+  "wins": 144,
+  "winPct": 48.0,
+  "failBefore8Pct": 1.3333333333333333,
+  "failKinds": {
+   "boss": 65,
+   "normal": 41,
+   "pressure": 50
+  },
+  "mainLinesPct": {
+   "same-pip": 31.2,
+   "pairs": 18.1,
+   "scatter": 15.3,
+   "full_house": 13.2,
+   "all_blue": 11.1,
+   "straight": 11.1
+  },
+  "winsHolding_elitePct": 35.4,
+  "winsHolding_crowdPct": 19.4,
+  "winsHolding_bluePct": 71.5,
+  "files": {
+   "file": "s_blue_D1",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "blue",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 11.1,
+  "B06_pointedStd": 0,
+  "B06": true,
+  "B07_cap60": true
+ },
+ "ladder_D1": {
+  "runs": 300,
+  "wins": 139,
+  "winPct": 46.333333333333336,
+  "failBefore8Pct": 3.0,
+  "failKinds": {
+   "pressure": 61,
+   "boss": 63,
+   "normal": 37
+  },
+  "mainLinesPct": {
+   "straight": 41.7,
+   "same-pip": 33.1,
+   "full_house": 10.8,
+   "scatter": 9.4,
+   "pairs": 3.6,
+   "all_red": 1.4
+  },
+  "winsHolding_elitePct": 23.7,
+  "winsHolding_crowdPct": 16.5,
+  "winsHolding_bluePct": 10.8,
+  "startCard_C83": {
+   "heldAtEndAllPct": 38.0,
+   "heldAtEndWonPct": 30.9
+  },
+  "files": {
+   "file": "s_ladder_D1",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "ladder",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 51.1,
+  "B06_pointedStd": 17.2,
+  "B06": true,
+  "B06_straightPct": 41.7,
+  "B06_straight15": true,
+  "B07_cap60": true
+ },
+ "elite_D1": {
+  "runs": 300,
+  "wins": 164,
+  "winPct": 54.666666666666664,
+  "failBefore8Pct": 2.6666666666666665,
+  "failKinds": {
+   "normal": 30,
+   "boss": 67,
+   "pressure": 39
+  },
+  "mainLinesPct": {
+   "same-pip": 52.4,
+   "scatter": 20.7,
+   "full_house": 13.4,
+   "all_red": 5.5,
+   "pairs": 3.7,
+   "straight": 3.0,
+   "all_blue": 1.2
+  },
+  "winsHolding_elitePct": 37.8,
+  "winsHolding_crowdPct": 19.5,
+  "winsHolding_bluePct": 12.8,
+  "files": {
+   "file": "s_elite_D1",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "elite",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 37.8,
+  "B06_pointedStd": 29.7,
+  "B06": true,
+  "B07_cap60": true
+ },
+ "crowd_D1": {
+  "runs": 300,
+  "wins": 154,
+  "winPct": 51.333333333333336,
+  "failBefore8Pct": 1.3333333333333333,
+  "failKinds": {
+   "boss": 67,
+   "pressure": 44,
+   "normal": 35
+  },
+  "mainLinesPct": {
+   "same-pip": 60.4,
+   "full_house": 26.0,
+   "pairs": 4.5,
+   "scatter": 3.9,
+   "all_red": 3.2,
+   "straight": 1.9
+  },
+  "winsHolding_elitePct": 24.7,
+  "winsHolding_crowdPct": 23.4,
+  "winsHolding_bluePct": 7.1,
+  "files": {
+   "file": "s_crowd_D1",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "crowd",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 23.4,
+  "B06_pointedStd": 18.6,
+  "B06": true,
+  "B07_cap60": true
+ },
+ "std_D3": {
+  "runs": 300,
+  "wins": 93,
+  "winPct": 31.0,
+  "failBefore8Pct": 3.6666666666666665,
+  "failKinds": {
+   "boss": 86,
+   "pressure": 77,
+   "normal": 44
+  },
+  "mainLinesPct": {
+   "same-pip": 55.9,
+   "full_house": 15.1,
+   "scatter": 11.8,
+   "all_red": 7.5,
+   "pairs": 5.4,
+   "straight": 3.2,
+   "none": 1.1
+  },
+  "winsHolding_elitePct": 34.4,
+  "winsHolding_crowdPct": 31.2,
+  "winsHolding_bluePct": 11.8,
+  "files": {
+   "file": "r2_D3",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": null,
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": null
+  }
+ },
+ "red_D3": {
+  "runs": 300,
+  "wins": 88,
+  "winPct": 29.333333333333332,
+  "failBefore8Pct": 4.0,
+  "failKinds": {
+   "normal": 54,
+   "pressure": 66,
+   "boss": 92
+  },
+  "mainLinesPct": {
+   "same-pip": 60.2,
+   "scatter": 14.8,
+   "full_house": 9.1,
+   "pairs": 6.8,
+   "all_red": 6.8,
+   "straight": 2.3
+  },
+  "winsHolding_elitePct": 33.0,
+  "winsHolding_crowdPct": 19.3,
+  "winsHolding_bluePct": 4.5,
+  "files": {
+   "file": "s_red_D3",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "red",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 6.8,
+  "B06_pointedStd": 7.5,
+  "B06": false
+ },
+ "blue_D3": {
+  "runs": 300,
+  "wins": 85,
+  "winPct": 28.333333333333332,
+  "failBefore8Pct": 2.0,
+  "failKinds": {
+   "pressure": 75,
+   "boss": 98,
+   "normal": 42
+  },
+  "mainLinesPct": {
+   "same-pip": 27.1,
+   "scatter": 20.0,
+   "full_house": 18.8,
+   "pairs": 15.3,
+   "straight": 10.6,
+   "all_blue": 7.1,
+   "all_red": 1.2
+  },
+  "winsHolding_elitePct": 37.6,
+  "winsHolding_crowdPct": 30.6,
+  "winsHolding_bluePct": 72.9,
+  "files": {
+   "file": "s_blue_D3",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "blue",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 7.1,
+  "B06_pointedStd": 0,
+  "B06": true
+ },
+ "ladder_D3": {
+  "runs": 300,
+  "wins": 78,
+  "winPct": 26.0,
+  "failBefore8Pct": 6.333333333333333,
+  "failKinds": {
+   "boss": 98,
+   "pressure": 71,
+   "normal": 53
+  },
+  "mainLinesPct": {
+   "straight": 38.5,
+   "same-pip": 29.5,
+   "scatter": 9.0,
+   "full_house": 9.0,
+   "all_red": 7.7,
+   "pairs": 3.8,
+   "none": 1.3,
+   "all_blue": 1.3
+  },
+  "winsHolding_elitePct": 25.6,
+  "winsHolding_crowdPct": 19.2,
+  "winsHolding_bluePct": 9.0,
+  "startCard_C83": {
+   "heldAtEndAllPct": 37.0,
+   "heldAtEndWonPct": 28.2
+  },
+  "files": {
+   "file": "s_ladder_D3",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "ladder",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 47.5,
+  "B06_pointedStd": 15.0,
+  "B06": true,
+  "B06_straightPct": 38.5,
+  "B06_straight15": true
+ },
+ "elite_D3": {
+  "runs": 300,
+  "wins": 84,
+  "winPct": 28.0,
+  "failBefore8Pct": 10.333333333333334,
+  "failKinds": {
+   "boss": 92,
+   "pressure": 67,
+   "normal": 57
+  },
+  "mainLinesPct": {
+   "same-pip": 34.5,
+   "scatter": 33.3,
+   "full_house": 14.3,
+   "straight": 7.1,
+   "pairs": 7.1,
+   "all_blue": 2.4,
+   "all_red": 1.2
+  },
+  "winsHolding_elitePct": 44.0,
+  "winsHolding_crowdPct": 31.0,
+  "winsHolding_bluePct": 11.9,
+  "files": {
+   "file": "s_elite_D3",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "elite",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 44.0,
+  "B06_pointedStd": 34.4,
+  "B06": true
+ },
+ "crowd_D3": {
+  "runs": 300,
+  "wins": 99,
+  "winPct": 33.0,
+  "failBefore8Pct": 3.6666666666666665,
+  "failKinds": {
+   "pressure": 66,
+   "boss": 86,
+   "normal": 49
+  },
+  "mainLinesPct": {
+   "same-pip": 62.6,
+   "full_house": 17.2,
+   "all_red": 7.1,
+   "scatter": 6.1,
+   "pairs": 6.1,
+   "straight": 1.0
+  },
+  "winsHolding_elitePct": 27.3,
+  "winsHolding_crowdPct": 20.2,
+  "winsHolding_bluePct": 5.1,
+  "files": {
+   "file": "s_crowd_D3",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "crowd",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "B05_win": true,
+  "B05_early": true,
+  "B06_pointed": 20.2,
+  "B06_pointedStd": 31.2,
+  "B06": false
+ }
+}

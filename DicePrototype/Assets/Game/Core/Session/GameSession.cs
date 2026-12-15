@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
+// v1.1.6 (RULES_DELTA 13.1 A30): the E07 replay test builds a session on the control configuration.
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("DiceCraft.EditMode")]
+
 namespace DiceCraft.Core
 {
     /// <summary>Single writer for accepted gameplay state. Presentation never owns dice, money or RNG.</summary>
@@ -22,11 +25,15 @@ namespace DiceCraft.Core
         public bool HasPendingSave { get { lock (gate) return pendingSaveState != null; } }
         public bool Busy { get { lock (gate) return busy; } set { lock (gate) busy = value; } }
 
-        public GameSession(GameConfig config, ISaveStore saveStore, RunState restored = null)
+        public GameSession(GameConfig config, ISaveStore saveStore, RunState restored = null) : this(config, saveStore, restored, false) { }
+        /// <summary>v1.1.6 (RULES_DELTA 13.1 A30): a session on the control configuration of acceptance E07, for the replay
+        /// test only (the EditMode test assembly sees it). The game never builds one.</summary>
+        internal static GameSession ForE07Control(GameConfig control, ISaveStore saveStore) => new GameSession(control, saveStore, null, true);
+        private GameSession(GameConfig config, ISaveStore saveStore, RunState restored, bool e07Control)
         {
             cfg = config ?? throw new ArgumentNullException(nameof(config));
             store = saveStore ?? throw new ArgumentNullException(nameof(saveStore));
-            cfg.Validate();
+            if (e07Control) cfg.ValidateE07Control(); else cfg.Validate();
             if (restored != null) { ValidateState(restored); state = restored.Clone(); }
         }
 
@@ -293,10 +300,11 @@ namespace DiceCraft.Core
             }
             // v1.1.6 (RULES_DELTA 4-c): the guarantee, after every cycle is planned (the final modifier included). Without a
             // diamond upgrade in the guarantee window, one more ticket of the stage stream picks one of the window's cycles
-            // whose previous cycle is not a diamond upgrade (ascending) and that cycle becomes one.
+            // whose previous cycle is not a diamond upgrade (ascending) and that cycle becomes one. A window written 0-0 is no
+            // guarantee and draws nothing (only the control configuration of acceptance E07, RULES_DELTA 13.1 A30).
             Func<int, string> lootOf = cycle => s.cycles[cycle - 1].lootKind;
-            var window = Enumerable.Range(diamond.guaranteeFirstCycle, diamond.guaranteeLastCycle - diamond.guaranteeFirstCycle + 1).ToArray();
-            if (!window.Any(c => lootOf(c) == diamond.kindId))
+            var window = diamond.guaranteeFirstCycle == 0 ? new int[0] : Enumerable.Range(diamond.guaranteeFirstCycle, diamond.guaranteeLastCycle - diamond.guaranteeFirstCycle + 1).ToArray();
+            if (window.Length > 0 && !window.Any(c => lootOf(c) == diamond.kindId))
             {
                 var open = window.Where(c => c == 1 || lootOf(c - 1) != diamond.kindId).ToArray(); Check(open.Length > 0, "钻石升级的保底没有可用的周期。");
                 var trace = DrawRaw(s, rng, "stage", "DiamondLootGuarantee", "CYCLE_" + window[0] + "_" + window[window.Length - 1], open.Length); int picked = open[trace.rawTicket];

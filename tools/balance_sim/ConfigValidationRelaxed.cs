@@ -52,6 +52,8 @@ namespace DiceCraft.Core
             json = ConfigJsonContract.WrapStartingSetDice(json); // p1.1.6 (RULES_DELTA 9): copied from the real file
             return Regex.Replace(json, "(\"requiredCounts\"\\s*:\\s*\\{)([^{}]*)(\\})", m => m.Groups[1].Value + Regex.Replace(m.Groups[2].Value, "\"([23])\"(?=\\s*:)", x => "\"pip" + x.Groups[1].Value + "\"") + m.Groups[3].Value);
         }
+        // p1.1.6 (RULES_DELTA 13.1 A30): the session refers to it; only the E07 replay test of the game uses it.
+        internal void ValidateE07Control() => throw new NotSupportedException("The E07 control configuration is for the replay test only.");
         public void Validate()
         {
             // p1.1.5 (RULES_DELTA 2.3): 14 hand rows, scatter the last one (the fast scorer's hand indices rely on that order).

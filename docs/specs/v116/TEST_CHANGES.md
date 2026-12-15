@@ -299,3 +299,26 @@ Python：`tests.test_v116_golden`、`tests.test_v116_config`、`tests.test_v116_
 #### M3 验收时协调者的复跑（2026-12-14）
 
 协调者在 `2e394d401` 的导出副本上（工作区之外）复跑：规则宿主 5,454 / 5,454、会话宿主 764 / 764、表现宿主 2,971 / 2,971；`tools/v116_config.py --check`、`tools/v116_golden.py check` 一致；`tests.test_v116_golden`、`test_v116_config`、`test_v116_balance_sim`、`test_opening_dp` 42 项通过；从导出副本构建模拟器，`verify --n 100000` 0 差异、覆盖无缺口。核对过 M3 的测试改动里没有删去或改变任何断言与钉住的摘要。随后规则细则加了 A30、A31，黄金样例的文件头随之重生成，规则宿主在工作区复跑 5,454 / 5,454。没有复跑 Unity EditMode（M3 报告 9,321 项，只有已知的 2 项失败）。
+
+### E07 的对照回放（2026-12-15，协调者；规则细则 13.1 的 A30，用户 2026-12-15 批准）
+
+新增测试（会话宿主与 Unity EditMode 都编译）：
+
+| 文件 | 内容 | 用例数 |
+| --- | --- | ---: |
+| `Session/E07ControlReplay.cs`（新文件，不是测试类） | 逐条命令重放 24 关记录，每条命令后把整个状态写成规范文本再取 SHA-256（按字段名排序；去掉 p1.1.6 新加的字段、版本头与回执链；空字符串与空列表同 null）；严格的 JSON 读取。规范文本沿用 M3 诊断用的写法（M3_NOTES §8）。同一个文件也由 `tools/v116_e07_reference.py` 拿去和 p1.1.5 的发行代码（`ad76e25c7`）一起编译，算出参考数据，所以它不能用 NUnit，也只能用两版代码都有的东西 | — |
+| `Session/V116E07ControlReplayTests`（新文件） | 对照配置只能经测试入口载入（发布校验、公开的会话构造都拒绝它；测试入口拒绝发布配置；四项控制各自单独放进发布配置都被拒；对照里留着 L7 或保底窗口也被拒）；对照只收回列明的值（唯一名单是发布名单的前 25 张、留白 125 / 125、五档目标第 1–7 关与发布相同、其余不高于发布）；保底窗口 0–0 不抽（20 个种子，对照里计划没有 L7，发布配置的第 4–7 周期都有）；规范文本文件与参考数据记录的一致；两条 p1.1.5 记录在对照配置下逐条命令与参考相同（一档 361 条、三档 307 条，到第 24 关通关） | 6 |
+
+参考数据 `DicePrototype/Assets/Game/Data/E07ControlReplayV116.json`：`python tools/v116_e07_reference.py write` 用 `git archive` 取出 `ad76e25c7` 的规则与会话代码和它的配置，放到仓库外的临时目录，和上面的规范文本文件一起编译、重放两条记录，写下每条命令的散列、终局状态，以及对照要收回的 p1.1.5 值（唯一名单、留白两项、五档目标）；`check` 重做一遍并要求逐字节相同。工作区的规则代码不参与参考数据。
+
+不是测试、但属于校验逻辑与规则的改动：
+
+- 规则细则 4-c：保底周期写成 0–0 表示没有保底、不抽；发布配置不许这样写。`GameSession.BuildCyclePlan` 照此实现，发布配置（4–7）下行为不变。
+- `GameConfig.Validate()` 改为 `Validate(false)`；新增 `internal ValidateE07Control()`：唯一名单取前 25 张、L7 权重必须为 0、保底窗口必须为 0–0，其余与发布校验相同。`GameSession` 的公开构造照旧调 `Validate()`；新增 `internal static ForE07Control`。Core 程序集加了 `InternalsVisibleTo("DiceCraft.EditMode")`，只为这个测试。
+- 模拟器的配置替身 `ConfigValidationRelaxed.cs` 加了 `ValidateE07Control()`（直接抛出：模拟器不用对照配置），否则编译不过。
+
+协调者的检查：
+- 参考数据的 361 + 307 个散列与 M3 诊断目录里独立写的重放器在 p1.1.5 代码上的输出（`artifacts/cache/v116/m3/e07/out-p115-D*.txt`）逐条相同。
+- 变异：对照不收回五档目标时，两条记录分别在第 101 条、第 97 条命令（第 7 关后离店、第 8 关的预告）报不同。
+- 工作区：规则宿主 5,454 / 5,454、会话宿主 770 / 770（764 + 新增 6）、表现宿主 2,971 / 2,971；黄金样例（规则细则改了，文件头重生成）`write` 后 `check` 一致；`tools/v116_config.py --check` 一致；Python 42 项通过；模拟器重新构建，`verify --n 100000` 0 差异、覆盖无缺口。
+- 没有跑 Unity EditMode（新测试在 Unity 里读仓库根下的 `evidence/v115/balance/` 两条记录）。
