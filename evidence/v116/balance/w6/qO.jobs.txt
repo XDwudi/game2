@@ -1,0 +1,3 @@
+# W6 step 3 follow-up 2 (B06), queue O: binE (4f23fdb5a). red2 strength on 300 more D3 seeds (compare c_D3_5300); crowd with C147 at the start (experiment, not adopted)
+s_red2_D3_5300|binE|run --first 5300 --seeds 300 --threads 10 --difficulty D3 --start-set red --config artifacts\cache\v116\w6\v116_r2_red2.json
+s_crowdC147_D1|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D1 --start-set crowd --config artifacts\cache\v116\w6\v116_r2_crowdC147.json

@@ -108,4 +108,5 @@ def main():
         Path(sys.argv[1]).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-main()
+if __name__ == "__main__":  # b06_followup.py imports the helpers
+    main()

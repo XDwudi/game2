@@ -1,0 +1,941 @@
+{
+ "proRed": [
+  "C03",
+  "C146",
+  "C15",
+  "C24",
+  "C25",
+  "C26",
+  "C57",
+  "C69",
+  "C73"
+ ],
+ "red16": [
+  "C02",
+  "C03",
+  "C104",
+  "C105",
+  "C146",
+  "C15",
+  "C153",
+  "C18",
+  "C24",
+  "C25",
+  "C26",
+  "C45",
+  "C56",
+  "C57",
+  "C69",
+  "C73"
+ ],
+ "std_D1": {
+  "runs": 300,
+  "wins": 145,
+  "winPct": 48.3,
+  "failBefore8Pct": 2.7,
+  "files": {
+   "file": "r1_D1",
+   "config": "v116_r1.json",
+   "configSha256": "d1165aa8faa0",
+   "startSet": null,
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": null
+  },
+  "all_red": {
+   "lineTiesByOrderPct": 6.2,
+   "lineStrictPct": 6.2,
+   "meanFinalLevelWon": 2.11,
+   "meanLevelsGainedWon": 1.11,
+   "meanLevelsGainedAll": 1.04,
+   "runsGainingAtLeast1Pct": 38.7,
+   "wonRunsGainingAtLeast2Pct": 27.6
+  },
+  "all_blue": {
+   "lineTiesByOrderPct": 0.0,
+   "lineStrictPct": 0.0,
+   "meanFinalLevelWon": 1.25,
+   "meanLevelsGainedWon": 0.25,
+   "meanLevelsGainedAll": 0.27,
+   "runsGainingAtLeast1Pct": 15.0,
+   "wonRunsGainingAtLeast2Pct": 6.2
+  },
+  "proRed": {
+   "wins": 145,
+   "winsHolding": 69,
+   "winsHoldingPct": 47.6,
+   "perCardWonPct": {
+    "C03": 3.4,
+    "C146": 7.6,
+    "C15": 2.1,
+    "C24": 6.2,
+    "C25": 1.4,
+    "C26": 0.7,
+    "C57": 11.7,
+    "C69": 8.3,
+    "C73": 22.1
+   }
+  },
+  "red16": {
+   "wins": 145,
+   "winsHolding": 99,
+   "winsHoldingPct": 68.3,
+   "perCardWonPct": {
+    "C02": 5.5,
+    "C03": 3.4,
+    "C104": 2.8,
+    "C105": 0.7,
+    "C146": 7.6,
+    "C15": 2.1,
+    "C153": 0.0,
+    "C18": 12.4,
+    "C24": 6.2,
+    "C25": 1.4,
+    "C26": 0.7,
+    "C45": 12.4,
+    "C56": 3.4,
+    "C57": 11.7,
+    "C69": 8.3,
+    "C73": 22.1
+   }
+  },
+  "startColorLevels": [
+   "{}"
+  ]
+ },
+ "red_D1": {
+  "runs": 300,
+  "wins": 162,
+  "winPct": 54.0,
+  "failBefore8Pct": 2.3,
+  "files": {
+   "file": "s_red_D1",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "red",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "all_red": {
+   "lineTiesByOrderPct": 5.6,
+   "lineStrictPct": 5.6,
+   "meanFinalLevelWon": 2.33,
+   "meanLevelsGainedWon": 1.33,
+   "meanLevelsGainedAll": 1.19,
+   "runsGainingAtLeast1Pct": 43.7,
+   "wonRunsGainingAtLeast2Pct": 28.4
+  },
+  "all_blue": {
+   "lineTiesByOrderPct": 0.0,
+   "lineStrictPct": 0.0,
+   "meanFinalLevelWon": 1.12,
+   "meanLevelsGainedWon": 0.12,
+   "meanLevelsGainedAll": 0.17,
+   "runsGainingAtLeast1Pct": 11.0,
+   "wonRunsGainingAtLeast2Pct": 2.5
+  },
+  "proRed": {
+   "wins": 162,
+   "winsHolding": 81,
+   "winsHoldingPct": 50.0,
+   "perCardWonPct": {
+    "C03": 2.5,
+    "C146": 4.9,
+    "C15": 0.6,
+    "C24": 3.7,
+    "C25": 4.3,
+    "C26": 0.6,
+    "C57": 23.5,
+    "C69": 7.4,
+    "C73": 18.5
+   }
+  },
+  "red16": {
+   "wins": 162,
+   "winsHolding": 109,
+   "winsHoldingPct": 67.3,
+   "perCardWonPct": {
+    "C02": 3.1,
+    "C03": 2.5,
+    "C104": 0.0,
+    "C105": 1.9,
+    "C146": 4.9,
+    "C15": 0.6,
+    "C153": 0.0,
+    "C18": 5.6,
+    "C24": 3.7,
+    "C25": 4.3,
+    "C26": 0.6,
+    "C45": 14.8,
+    "C56": 0.0,
+    "C57": 23.5,
+    "C69": 7.4,
+    "C73": 18.5
+   }
+  },
+  "startColorLevels": [
+   "{}"
+  ],
+  "B05_win": true,
+  "B05_early": true,
+  "B07_cap60": true
+ },
+ "red2_D1": {
+  "runs": 300,
+  "wins": 164,
+  "winPct": 54.7,
+  "failBefore8Pct": 1.3,
+  "files": {
+   "file": "s_red2_D1",
+   "config": "v116_r2_red2.json",
+   "configSha256": "69ce539acd09",
+   "startSet": "red",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "all_red": {
+   "lineTiesByOrderPct": 9.1,
+   "lineStrictPct": 9.1,
+   "meanFinalLevelWon": 3.93,
+   "meanLevelsGainedWon": 1.93,
+   "meanLevelsGainedAll": 1.72,
+   "runsGainingAtLeast1Pct": 64.3,
+   "wonRunsGainingAtLeast2Pct": 47.6
+  },
+  "all_blue": {
+   "lineTiesByOrderPct": 0.0,
+   "lineStrictPct": 0.0,
+   "meanFinalLevelWon": 1.18,
+   "meanLevelsGainedWon": 0.18,
+   "meanLevelsGainedAll": 0.14,
+   "runsGainingAtLeast1Pct": 8.3,
+   "wonRunsGainingAtLeast2Pct": 6.7
+  },
+  "proRed": {
+   "wins": 164,
+   "winsHolding": 84,
+   "winsHoldingPct": 51.2,
+   "perCardWonPct": {
+    "C03": 3.7,
+    "C146": 8.5,
+    "C15": 0.6,
+    "C24": 4.9,
+    "C25": 1.2,
+    "C26": 4.9,
+    "C57": 19.5,
+    "C69": 6.1,
+    "C73": 22.0
+   }
+  },
+  "red16": {
+   "wins": 164,
+   "winsHolding": 106,
+   "winsHoldingPct": 64.6,
+   "perCardWonPct": {
+    "C02": 3.0,
+    "C03": 3.7,
+    "C104": 0.0,
+    "C105": 0.6,
+    "C146": 8.5,
+    "C15": 0.6,
+    "C153": 0.0,
+    "C18": 10.4,
+    "C24": 4.9,
+    "C25": 1.2,
+    "C26": 4.9,
+    "C45": 10.4,
+    "C56": 0.6,
+    "C57": 19.5,
+    "C69": 6.1,
+    "C73": 22.0
+   }
+  },
+  "startColorLevels": [
+   "{\"all_red\": 2}"
+  ],
+  "B05_win": true,
+  "B05_early": true,
+  "B07_cap60": true
+ },
+ "blue_D1": {
+  "runs": 300,
+  "wins": 144,
+  "winPct": 48.0,
+  "failBefore8Pct": 1.3,
+  "files": {
+   "file": "s_blue_D1",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "blue",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "all_red": {
+   "lineTiesByOrderPct": 0.0,
+   "lineStrictPct": 0.0,
+   "meanFinalLevelWon": 1.03,
+   "meanLevelsGainedWon": 0.03,
+   "meanLevelsGainedAll": 0.06,
+   "runsGainingAtLeast1Pct": 1.7,
+   "wonRunsGainingAtLeast2Pct": 0.7
+  },
+  "all_blue": {
+   "lineTiesByOrderPct": 11.1,
+   "lineStrictPct": 11.1,
+   "meanFinalLevelWon": 3.21,
+   "meanLevelsGainedWon": 1.21,
+   "meanLevelsGainedAll": 1.24,
+   "runsGainingAtLeast1Pct": 58.3,
+   "wonRunsGainingAtLeast2Pct": 31.9
+  },
+  "proRed": {
+   "wins": 144,
+   "winsHolding": 12,
+   "winsHoldingPct": 8.3,
+   "perCardWonPct": {
+    "C03": 2.8,
+    "C146": 0.7,
+    "C15": 0.7,
+    "C24": 1.4,
+    "C25": 0.0,
+    "C26": 2.1,
+    "C57": 0.7,
+    "C69": 0.7,
+    "C73": 0.7
+   }
+  },
+  "red16": {
+   "wins": 144,
+   "winsHolding": 85,
+   "winsHoldingPct": 59.0,
+   "perCardWonPct": {
+    "C02": 32.6,
+    "C03": 2.8,
+    "C104": 0.0,
+    "C105": 0.0,
+    "C146": 0.7,
+    "C15": 0.7,
+    "C153": 0.0,
+    "C18": 1.4,
+    "C24": 1.4,
+    "C25": 0.0,
+    "C26": 2.1,
+    "C45": 15.3,
+    "C56": 16.0,
+    "C57": 0.7,
+    "C69": 0.7,
+    "C73": 0.7
+   }
+  },
+  "startColorLevels": [
+   "{\"all_blue\": 2}"
+  ],
+  "B05_win": true,
+  "B05_early": true,
+  "B07_cap60": true
+ },
+ "red2_vs_red_D1_winZ": 0.16,
+ "red2_vs_std_D1_winZ": 1.55,
+ "red2_vs_std_D1_proRedZ": 0.64,
+ "std_D3": {
+  "runs": 300,
+  "wins": 93,
+  "winPct": 31.0,
+  "failBefore8Pct": 3.7,
+  "files": {
+   "file": "r2_D3",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": null,
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": null
+  },
+  "all_red": {
+   "lineTiesByOrderPct": 7.5,
+   "lineStrictPct": 7.5,
+   "meanFinalLevelWon": 2.16,
+   "meanLevelsGainedWon": 1.16,
+   "meanLevelsGainedAll": 0.94,
+   "runsGainingAtLeast1Pct": 33.7,
+   "wonRunsGainingAtLeast2Pct": 30.1
+  },
+  "all_blue": {
+   "lineTiesByOrderPct": 0.0,
+   "lineStrictPct": 0.0,
+   "meanFinalLevelWon": 1.27,
+   "meanLevelsGainedWon": 0.27,
+   "meanLevelsGainedAll": 0.24,
+   "runsGainingAtLeast1Pct": 14.0,
+   "wonRunsGainingAtLeast2Pct": 7.5
+  },
+  "proRed": {
+   "wins": 93,
+   "winsHolding": 44,
+   "winsHoldingPct": 47.3,
+   "perCardWonPct": {
+    "C03": 4.3,
+    "C146": 6.5,
+    "C15": 0.0,
+    "C24": 3.2,
+    "C25": 4.3,
+    "C26": 1.1,
+    "C57": 21.5,
+    "C69": 7.5,
+    "C73": 16.1
+   }
+  },
+  "red16": {
+   "wins": 93,
+   "winsHolding": 64,
+   "winsHoldingPct": 68.8,
+   "perCardWonPct": {
+    "C02": 9.7,
+    "C03": 4.3,
+    "C104": 1.1,
+    "C105": 0.0,
+    "C146": 6.5,
+    "C15": 0.0,
+    "C153": 0.0,
+    "C18": 6.5,
+    "C24": 3.2,
+    "C25": 4.3,
+    "C26": 1.1,
+    "C45": 14.0,
+    "C56": 4.3,
+    "C57": 21.5,
+    "C69": 7.5,
+    "C73": 16.1
+   }
+  },
+  "startColorLevels": [
+   "{}"
+  ]
+ },
+ "red_D3": {
+  "runs": 300,
+  "wins": 88,
+  "winPct": 29.3,
+  "failBefore8Pct": 4.0,
+  "files": {
+   "file": "s_red_D3",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "red",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "all_red": {
+   "lineTiesByOrderPct": 6.8,
+   "lineStrictPct": 6.8,
+   "meanFinalLevelWon": 2.41,
+   "meanLevelsGainedWon": 1.41,
+   "meanLevelsGainedAll": 1.1,
+   "runsGainingAtLeast1Pct": 42.0,
+   "wonRunsGainingAtLeast2Pct": 28.4
+  },
+  "all_blue": {
+   "lineTiesByOrderPct": 0.0,
+   "lineStrictPct": 0.0,
+   "meanFinalLevelWon": 1.15,
+   "meanLevelsGainedWon": 0.15,
+   "meanLevelsGainedAll": 0.13,
+   "runsGainingAtLeast1Pct": 8.7,
+   "wonRunsGainingAtLeast2Pct": 2.3
+  },
+  "proRed": {
+   "wins": 88,
+   "winsHolding": 48,
+   "winsHoldingPct": 54.5,
+   "perCardWonPct": {
+    "C03": 9.1,
+    "C146": 2.3,
+    "C15": 1.1,
+    "C24": 8.0,
+    "C25": 0.0,
+    "C26": 0.0,
+    "C57": 19.3,
+    "C69": 8.0,
+    "C73": 27.3
+   }
+  },
+  "red16": {
+   "wins": 88,
+   "winsHolding": 61,
+   "winsHoldingPct": 69.3,
+   "perCardWonPct": {
+    "C02": 1.1,
+    "C03": 9.1,
+    "C104": 2.3,
+    "C105": 0.0,
+    "C146": 2.3,
+    "C15": 1.1,
+    "C153": 0.0,
+    "C18": 8.0,
+    "C24": 8.0,
+    "C25": 0.0,
+    "C26": 0.0,
+    "C45": 13.6,
+    "C56": 1.1,
+    "C57": 19.3,
+    "C69": 8.0,
+    "C73": 27.3
+   }
+  },
+  "startColorLevels": [
+   "{}"
+  ],
+  "B05_win": true,
+  "B05_early": true
+ },
+ "red2_D3": {
+  "runs": 300,
+  "wins": 108,
+  "winPct": 36.0,
+  "failBefore8Pct": 4.3,
+  "files": {
+   "file": "s_red2_D3",
+   "config": "v116_r2_red2.json",
+   "configSha256": "69ce539acd09",
+   "startSet": "red",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "all_red": {
+   "lineTiesByOrderPct": 8.3,
+   "lineStrictPct": 8.3,
+   "meanFinalLevelWon": 3.94,
+   "meanLevelsGainedWon": 1.94,
+   "meanLevelsGainedAll": 1.59,
+   "runsGainingAtLeast1Pct": 58.0,
+   "wonRunsGainingAtLeast2Pct": 50.9
+  },
+  "all_blue": {
+   "lineTiesByOrderPct": 0.0,
+   "lineStrictPct": 0.0,
+   "meanFinalLevelWon": 1.16,
+   "meanLevelsGainedWon": 0.16,
+   "meanLevelsGainedAll": 0.13,
+   "runsGainingAtLeast1Pct": 9.7,
+   "wonRunsGainingAtLeast2Pct": 2.8
+  },
+  "proRed": {
+   "wins": 108,
+   "winsHolding": 63,
+   "winsHoldingPct": 58.3,
+   "perCardWonPct": {
+    "C03": 2.8,
+    "C146": 13.0,
+    "C15": 0.9,
+    "C24": 1.9,
+    "C25": 2.8,
+    "C26": 0.9,
+    "C57": 15.7,
+    "C69": 7.4,
+    "C73": 24.1
+   }
+  },
+  "red16": {
+   "wins": 108,
+   "winsHolding": 78,
+   "winsHoldingPct": 72.2,
+   "perCardWonPct": {
+    "C02": 0.9,
+    "C03": 2.8,
+    "C104": 0.0,
+    "C105": 0.0,
+    "C146": 13.0,
+    "C15": 0.9,
+    "C153": 0.0,
+    "C18": 10.2,
+    "C24": 1.9,
+    "C25": 2.8,
+    "C26": 0.9,
+    "C45": 16.7,
+    "C56": 2.8,
+    "C57": 15.7,
+    "C69": 7.4,
+    "C73": 24.1
+   }
+  },
+  "startColorLevels": [
+   "{\"all_red\": 2}"
+  ],
+  "B05_win": true,
+  "B05_early": true
+ },
+ "blue_D3": {
+  "runs": 300,
+  "wins": 85,
+  "winPct": 28.3,
+  "failBefore8Pct": 2.0,
+  "files": {
+   "file": "s_blue_D3",
+   "config": "v116_r2.json",
+   "configSha256": "955ca77b7350",
+   "startSet": "blue",
+   "mispredicted": 0,
+   "rejectedOptional": 0,
+   "rejectedShop": 0,
+   "quoteMismatches": 0,
+   "rollMismatches": 0
+  },
+  "all_red": {
+   "lineTiesByOrderPct": 1.2,
+   "lineStrictPct": 1.2,
+   "meanFinalLevelWon": 1.12,
+   "meanLevelsGainedWon": 0.12,
+   "meanLevelsGainedAll": 0.04,
+   "runsGainingAtLeast1Pct": 1.7,
+   "wonRunsGainingAtLeast2Pct": 2.4
+  },
+  "all_blue": {
+   "lineTiesByOrderPct": 7.1,
+   "lineStrictPct": 7.1,
+   "meanFinalLevelWon": 3.31,
+   "meanLevelsGainedWon": 1.31,
+   "meanLevelsGainedAll": 1.1,
+   "runsGainingAtLeast1Pct": 53.0,
+   "wonRunsGainingAtLeast2Pct": 41.2
+  },
+  "proRed": {
+   "wins": 85,
+   "winsHolding": 6,
+   "winsHoldingPct": 7.1,
+   "perCardWonPct": {
+    "C03": 1.2,
+    "C146": 1.2,
+    "C15": 1.2,
+    "C24": 0.0,
+    "C25": 0.0,
+    "C26": 0.0,
+    "C57": 3.5,
+    "C69": 1.2,
+    "C73": 1.2
+   }
+  },
+  "red16": {
+   "wins": 85,
+   "winsHolding": 50,
+   "winsHoldingPct": 58.8,
+   "perCardWonPct": {
+    "C02": 37.6,
+    "C03": 1.2,
+    "C104": 0.0,
+    "C105": 0.0,
+    "C146": 1.2,
+    "C15": 1.2,
+    "C153": 0.0,
+    "C18": 1.2,
+    "C24": 0.0,
+    "C25": 0.0,
+    "C26": 0.0,
+    "C45": 10.6,
+    "C56": 15.3,
+    "C57": 3.5,
+    "C69": 1.2,
+    "C73": 1.2
+   }
+  },
+  "startColorLevels": [
+   "{\"all_blue\": 2}"
+  ],
+  "B05_win": true,
+  "B05_early": true
+ },
+ "red2_vs_red_D3_winZ": 1.74,
+ "red2_vs_std_D3_winZ": 1.3,
+ "red2_vs_std_D3_proRedZ": 1.56,
+ "crowd_D3_600": {
+  "std": {
+   "runs": 600,
+   "wins": 176,
+   "winPct": 29.3,
+   "failBefore8Pct": 4.8,
+   "winsHolding": 48,
+   "winsHoldingPct": 27.3,
+   "perCardWonPct": {
+    "C147": 21.0,
+    "C70": 1.1,
+    "C71": 8.5
+   },
+   "files": [
+    {
+     "file": "r2_D3",
+     "config": "v116_r2.json",
+     "configSha256": "955ca77b7350",
+     "startSet": null,
+     "mispredicted": 0,
+     "rejectedOptional": 0,
+     "rejectedShop": 0,
+     "quoteMismatches": 0,
+     "rollMismatches": null
+    },
+    {
+     "file": "c_D3_5300",
+     "config": "v116_r2.json",
+     "configSha256": "955ca77b7350",
+     "startSet": null,
+     "mispredicted": 0,
+     "rejectedOptional": 0,
+     "rejectedShop": 0,
+     "quoteMismatches": 0,
+     "rollMismatches": null
+    }
+   ]
+  },
+  "crowd": {
+   "runs": 600,
+   "wins": 177,
+   "winPct": 29.5,
+   "failBefore8Pct": 3.7,
+   "winsHolding": 34,
+   "winsHoldingPct": 19.2,
+   "perCardWonPct": {
+    "C147": 15.8,
+    "C70": 0.0,
+    "C71": 5.1
+   },
+   "files": [
+    {
+     "file": "s_crowd_D3",
+     "config": "v116_r2.json",
+     "configSha256": "955ca77b7350",
+     "startSet": "crowd",
+     "mispredicted": 0,
+     "rejectedOptional": 0,
+     "rejectedShop": 0,
+     "quoteMismatches": 0,
+     "rollMismatches": 0
+    },
+    {
+     "file": "s_crowd_D3_5300",
+     "config": "v116_r2.json",
+     "configSha256": "955ca77b7350",
+     "startSet": "crowd",
+     "mispredicted": 0,
+     "rejectedOptional": 0,
+     "rejectedShop": 0,
+     "quoteMismatches": 0,
+     "rollMismatches": 0
+    }
+   ]
+  },
+  "std_5300": {
+   "runs": 300,
+   "wins": 83,
+   "winPct": 27.7,
+   "failBefore8Pct": 6.0,
+   "winsHolding": 19,
+   "winsHoldingPct": 22.9,
+   "perCardWonPct": {
+    "C147": 20.5,
+    "C70": 0.0,
+    "C71": 8.4
+   },
+   "files": [
+    {
+     "file": "c_D3_5300",
+     "config": "v116_r2.json",
+     "configSha256": "955ca77b7350",
+     "startSet": null,
+     "mispredicted": 0,
+     "rejectedOptional": 0,
+     "rejectedShop": 0,
+     "quoteMismatches": 0,
+     "rollMismatches": null
+    }
+   ]
+  },
+  "crowd_5300": {
+   "runs": 300,
+   "wins": 78,
+   "winPct": 26.0,
+   "failBefore8Pct": 3.7,
+   "winsHolding": 14,
+   "winsHoldingPct": 17.9,
+   "perCardWonPct": {
+    "C147": 12.8,
+    "C70": 0.0,
+    "C71": 5.1
+   },
+   "files": [
+    {
+     "file": "s_crowd_D3_5300",
+     "config": "v116_r2.json",
+     "configSha256": "955ca77b7350",
+     "startSet": "crowd",
+     "mispredicted": 0,
+     "rejectedOptional": 0,
+     "rejectedShop": 0,
+     "quoteMismatches": 0,
+     "rollMismatches": 0
+    }
+   ]
+  },
+  "holdingZ": -1.79,
+  "winZ": 0.06,
+  "B05_win": true,
+  "B05_early": true,
+  "B06": false
+ },
+ "std1500_D1": {
+  "runs": 1500,
+  "wins": 721,
+  "winPct": 48.1,
+  "failBefore8Pct": 2.5,
+  "all_red": {
+   "lineTiesByOrderPct": 6.2,
+   "lineStrictPct": 6.2,
+   "meanFinalLevelWon": 2.15,
+   "meanLevelsGainedWon": 1.15,
+   "meanLevelsGainedAll": 0.98,
+   "runsGainingAtLeast1Pct": 35.5,
+   "wonRunsGainingAtLeast2Pct": 26.8
+  },
+  "proRed": {
+   "wins": 721,
+   "winsHolding": 346,
+   "winsHoldingPct": 48.0,
+   "perCardWonPct": {
+    "C03": 4.0,
+    "C146": 9.7,
+    "C15": 1.1,
+    "C24": 5.7,
+    "C25": 2.4,
+    "C26": 1.0,
+    "C57": 17.2,
+    "C69": 6.0,
+    "C73": 16.2
+   }
+  },
+  "crowdCards": {
+   "wins": 721,
+   "winsHolding": 166,
+   "winsHoldingPct": 23.0,
+   "perCardWonPct": {
+    "C147": 16.8,
+    "C70": 0.4,
+    "C71": 7.1
+   }
+  },
+  "eliteCards": {
+   "wins": 721,
+   "winsHolding": 211,
+   "winsHoldingPct": 29.3,
+   "perCardWonPct": {
+    "C103": 1.9,
+    "C149": 4.2,
+    "C157": 25.0
+   }
+  },
+  "blueCards": {
+   "wins": 721,
+   "winsHolding": 71,
+   "winsHoldingPct": 9.8,
+   "perCardWonPct": {
+    "C02": 7.5,
+    "C92": 2.5
+   }
+  },
+  "mainLinesPct": {
+   "same-pip": 52.8,
+   "full_house": 22.3,
+   "scatter": 8.7,
+   "all_red": 6.2,
+   "pairs": 5.8,
+   "straight": 3.5,
+   "all_blue": 0.4,
+   "none": 0.1
+  }
+ },
+ "std1500_D3": {
+  "runs": 1500,
+  "wins": 447,
+  "winPct": 29.8,
+  "failBefore8Pct": 4.3,
+  "all_red": {
+   "lineTiesByOrderPct": 6.5,
+   "lineStrictPct": 6.5,
+   "meanFinalLevelWon": 2.06,
+   "meanLevelsGainedWon": 1.06,
+   "meanLevelsGainedAll": 0.89,
+   "runsGainingAtLeast1Pct": 32.1,
+   "wonRunsGainingAtLeast2Pct": 25.5
+  },
+  "proRed": {
+   "wins": 447,
+   "winsHolding": 209,
+   "winsHoldingPct": 46.8,
+   "perCardWonPct": {
+    "C03": 4.5,
+    "C146": 6.9,
+    "C15": 0.9,
+    "C24": 3.6,
+    "C25": 2.9,
+    "C26": 1.3,
+    "C57": 17.7,
+    "C69": 8.3,
+    "C73": 14.8
+   }
+  },
+  "crowdCards": {
+   "wins": 447,
+   "winsHolding": 105,
+   "winsHoldingPct": 23.5,
+   "perCardWonPct": {
+    "C147": 17.4,
+    "C70": 0.9,
+    "C71": 8.3
+   }
+  },
+  "eliteCards": {
+   "wins": 447,
+   "winsHolding": 129,
+   "winsHoldingPct": 28.9,
+   "perCardWonPct": {
+    "C103": 0.7,
+    "C149": 4.9,
+    "C157": 24.6
+   }
+  },
+  "blueCards": {
+   "wins": 447,
+   "winsHolding": 34,
+   "winsHoldingPct": 7.6,
+   "perCardWonPct": {
+    "C02": 7.2,
+    "C92": 0.7
+   }
+  },
+  "mainLinesPct": {
+   "same-pip": 55.3,
+   "full_house": 18.1,
+   "scatter": 9.4,
+   "pairs": 7.6,
+   "all_red": 6.5,
+   "straight": 2.2,
+   "none": 0.4,
+   "all_blue": 0.4
+  }
+ }
+}
