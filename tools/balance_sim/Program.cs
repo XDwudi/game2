@@ -1499,7 +1499,7 @@ public static class Program
         Runner.Endless = true; Runner.Prepared = w0.bot.prepared; Runner.Lab = w0.bot.lab; Runner.NoDiamondPick = w0.bot.noDiamondPick; Runner.Grant = w0.bot.grant ?? Array.Empty<string>();
         Runner.PersonaScript = w0.bot.persona == null ? null : Persona.Of(w0.bot.persona);
         Console.WriteLine($"endless: {files.Length} won states from {dir} (difficulty {w0.difficulty}, starting set {w0.startSet}); configuration {(sameBytes == files.Length ? "identical to" : "differs only in `endless` from")} the one they were saved under ({sameBytes} of {files.Length} byte-identical); group cap {Runner.EndlessMaxGroups}");
-        var logs = new RunLog[files.Length]; int done = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
+        var logs = new RunLog[files.Length]; int done = 0; var sw = System.Diagnostics.Stopwatch.StartNew(); Runner.EndlessProgress = files.Length <= 32;
         Parallel.For(0, files.Length, Par, i =>
         {
             try { logs[i] = new Runner(cfg, P, new BotOptions { weak = states[i].bot.weak }).PlayEndlessFrom(states[i]); }
@@ -1511,6 +1511,8 @@ public static class Program
         Console.WriteLine($"time={sw.Elapsed.TotalSeconds:F0}s");
         File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configShaWithoutEndless = ConfigShaWithoutEndless, configPath, statesDir = dir,
             savedConfigSha256 = states.Select(w => w.configSha256).Distinct().ToArray(), sameConfigBytes = sameBytes, difficulty = Difficulty, startSet = StartSet, states = files.Length,
+            // errors as run --endless counts them: an exception of the endless part, or the group cap reached.
+            errors = logs.Count(l => l.endless != null && (l.endless.error != null || l.endless.endlessCapped)),
             endlessMaxGroups = Runner.EndlessMaxGroups, endless = summary, logs }, Pretty));
         return failures == 0 ? 0 : 1;
     }
@@ -1637,7 +1639,7 @@ public static class Program
     static double Pct(int part, int whole) => whole == 0 ? 0 : 100.0 * part / whole;
     static int Runs(uint first, int seeds, string outPath, bool weak, string configPath)
     {
-        var logs = new RunLog[seeds]; int done = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
+        var logs = new RunLog[seeds]; int done = 0; var sw = System.Diagnostics.Stopwatch.StartNew(); Runner.EndlessProgress = seeds <= 32;
         Parallel.For(0, seeds, Par, i =>
         {
             try { logs[i] = new Runner(cfg, P, new BotOptions { weak = weak }).Play(first + (uint)i); }

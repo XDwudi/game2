@@ -14,7 +14,11 @@
 
 ## 2 提交
 
-（见 §7 之后补全）
+| 提交 | 内容 |
+| --- | --- |
+| `17c66b941` | `run --endless`、`--endless-max-groups`、`--dump-won`、`endless` 命令；`Runner.cs` / `Fast.cs` 的关卡读取改走 `StageTable`，无尽里的“还剩几关”；每关的目标与数值自检；B11；`verify` 的多附魔样例与 15 条覆盖；README；`tests/test_v116_balance_sim.py` 的无尽检查 |
+| `a74e116fc` | 无尽记录的字段改用任务书的名字（`endlessGroupsCleared` 等）并加 `powerOverTarget`、`diamondPicks`、`mergedCards`；替身照抄真实的 `ValidateEndless`；`b11check`；本文第一稿。**§7 的全部运行用这个提交的构建** |
+| 之后一个提交 | 32 局以内每组开始时打印一行进度、`endless` 命令输出顶层的 `errors`（只是输出）；README 与本文的测量结果 |
 
 ## 3 做法
 
@@ -132,7 +136,7 @@
     钻石卡的来历（只影响输出）、最后记下的一手、本次的开关（`--weak`、`--prepared`、`--lab`、`--no-diamond-pick`、`--persona`、`--grant`）与人格脚本是否仍生效。`powerSeed` 由种子算出。
     其余字段不用存：实力缓存与统计缓存在每家店开头清空（进入无尽后的第一件事就是开店），本店已付价格、贿赂估计、`hab` 等在每家店里重算；
   - `main`：主线的整局记录。商店估值读的“习惯”（每关提交次数、剩余提交、买卖与道具次数、高压接受率、破纪录率……）来自本局已打各关的记录，无尽里接着用，所以必须一起存；
-  - `configSha256`（配置文件字节）与 `configShaWithoutEndless`（§README：删掉顶层 `endless`、成员按序号排序、去空白后的 SHA-256）。
+  - `configSha256`（配置文件字节的 SHA-256）与 `configShaWithoutEndless`（`Program.ConfigHashWithoutEndless`：把配置 JSON 解析后删掉顶层 `endless`，各对象的成员按序号排序、去掉空白、数字照原文写，再取 SHA-256）。
 - **接着打**：`endless --states <目录>` 对每个文件重建会话（`new GameSession(cfg, …, state)`，经会话校验）、恢复机器人的内存，再走与 `run --endless` 完全相同的 `BeginEndless` 与对局循环。
   同一配置下逐局与 `run --endless` 相同（W5C-4，结果见 §7）。
 - **配置检查**：去掉 `endless` 后的散列与文件里的不同就整批拒绝（退出码 2）；相同而字节不同（只改了 `endless`）就接受并在屏幕上写明。一个目录只能是一个难度、一个骰组、一组开关；这些都从文件里取，命令行给了就拒绝。
@@ -142,12 +146,89 @@
   - 主线的整局记录随文件存下，`endless` 命令的输出里 `logs[]` 的主线部分是存时的样子（`seconds` 为 0）。
   - 只存通关局：没通关的局不进无尽，不需要。
 
-## 6.1 主线 → 无尽的估值时间线（给校准看数据用）
+时间线（看数据时用）：`RunWon` → 量 B11 的“通关状态” → `EnterEndless` → 进入时那家店（`entryShop`）→ 无尽第 1 关的预览（目标自检、记“实力 ÷ 目标”）→ ……→ 止步那一关的预览（B11 的“止步状态”）→ `EndlessEnded`（记止步时的卡与金币）。
 
-进入时那家店之前测 B11 的“通关状态”；每个无尽关的“实力 ÷ 目标”是进关时（买完东西之后）的估计；“止步状态”是止步那一关进关时的状态。
+## 7 验收（本机，2026-12-16；原始输出与核对脚本在 `artifacts/cache/v116/w5c/`，都没有入库）
 
-## 7 验收
+构建（都在 `artifacts/cache/v116/w5c/`，配置 SHA-256 `955ca77b…8bb7377f`）：
+
+| 构建 | 来源 | `BalanceSim.dll` SHA-256 |
+| --- | --- | --- |
+| `binBefore` | `adf0cdeef`（开工时，改动前的模拟器），`git archive` 到 `src_before/` 构建 | `62FD3131…80749311` |
+| `bin` | `a74e116fc`（本包第 2 个提交）。下表的全部运行都用它，经 `runq.ps1` 依次跑（每次 4 线程） | `45D1D9A0…C65F4975` |
+
+`a74e116fc` 之后的代码提交只加了两样输出：32 局以内每组开始时打印一行进度、`endless` 命令输出顶层的 `errors`（§2）；对局、计分、估值、状态文件都没有变。
+
+核对脚本（本包写的，不读模拟器的汇总，只读每局记录）：`compare_runs.py`（逐局比较两份输出，去掉耗时；`--drop-new` 再去掉本包新加的字段，`--main-only` 只比主线，`--endless-only` 只比无尽部分）、
+`check_endless.py`（逐局核对无尽记录：字段齐全、数之间互相一致、自检为 0、没有负数或非有限数；每个无尽关的普通目标与实际打的目标用 Python 按 10.2 精确分数重算；组计划按 10.3 核对）、`make_cfgs.py`（W5C-4 的两份配置）。
+
+| 编号 | 结果 |
+| --- | --- |
+| W5C-1 | **通过。** `verify --n 400000`（`bin`，约 3 分钟）：不一致 0，最大相对误差 9.40e-15；C53 期望 7 个构筑、1,071 个冻结结果 0 不一致；“coverage: OK”，缺口 0，退出码 0。`v116` 条目 192 条（W5B 的 177 条加本包 15 条），全部大于 0；本包的 15 条最少的是“沉默下带四五个”3,128、“不占栏位在第 3–5 位时留白或 C48 触发”8,113、“被禁用的卡带四五个”6,448，其余都在 10,000 以上（计分卡 4 个、5 个且触发各约 49,000）。全表最少的仍是 W5A 的“钻石状元插金花的加强档”17 |
+| W5C-2 | **通过。** 三档、种子 5000–5015、4 线程。`binBefore` 不带参数（`before_D3`）、`bin` 不带参数（`after_D3`）、`bin` 带 `--endless --dump-won`（`endless_D3`）三份：改动前 对 改动后（`--drop-new`）16 局 0 局不同；改动后不带 对 带 `--endless` 的主线部分（`--main-only`，含本包新字段）16 局 0 局不同；改动前 对 带 `--endless`（`--drop-new`）16 局 0 局不同。通关 4 / 4 / 4，规划自检 498 次预测 0 误判，被拒命令、预告不一致、每手投掷不一致都是 0 |
+| W5C-3 | **通过。** `run --endless --dump-won`，一档、三档各 16 局（种子 5000–5015，4 线程；一档 1,725 秒、三档 2,577 秒）：通关 9 / 4，**全部进入无尽并打到止步**（没有拒绝进入，没有打满上限），顶层 `errors` 0，退出码 0。无尽部分：被拒命令（可选与商店）0、预告不一致 0、每手投掷不一致 0（765 手）、计划自检 453 次预测 0 误判、目标自检 292 关 0 不一致（每关对照会话、`StageTable.EndlessTargets` 与模拟器自己的算法）、负数或非有限数 0。`check_endless.py`：两份都“OK”：字段齐全（任务书列的每一项），`endlessStoppedAt = endlessStagesCleared + 1`、`endlessGroupsCleared = endlessStagesCleared ÷ 3`、每个无尽关一条“实力 ÷ 目标”与一次目标自检、止步时的附魔数与终局构筑一致；**292 个无尽关的普通目标与实际打的目标全部等于 Python 按 10.2 精确分数重算的值**（任务书要的是前 3 组：三档 36 关、一档 81 关；其余各组也核了）；组计划合 10.3（池、一轮不重复、奖励不连续同种、每 3 组有钻石升级、首领关遇到的就是计划的减益） |
+| W5C-4 | （见下） |
+| W5C-5 | **通过。** 两处的附魔贡献在 W5C-3 的输出里（每局 `endless.b11`，汇总 `endless.b11`）：去掉全部附魔后的实力 ÷ 原实力，一档 9 局通关时中位 0.69（最低 0.35、最高 0.93）、止步时 0.45（0.28–0.71）；三档 4 局通关时 0.52（0.15–0.58）、止步时 0.41（0.33–0.47）。附魔贡献（1 − 比值）从通关到止步的增量中位一档 +0.10、三档 +0.17（个别局为负：通关时附魔已很重要、无尽里又加了别的来源）。**手算核对**（`b11check --states won_D3 --seed 5000`，构筑里没有 C53、C137）：同一批 256 手模拟手，每一手按手牌造 `SubmissionSnapshot` 交给规则核心 `ScoreCalculator.Evaluate` 重新计分，提交次数、投掷次数、容量问 `ControllerRules`：四个实力（通关 / 止步 × 原样 / 去掉附魔）与快速估计及记录里的数全部相同（每手最大相对差 2.9e-16，0 手不同），次数与容量全部相同（通关：提交 5 → 3、投掷 4 → 3；止步：提交 5 → 2、投掷 6 → 3）；比值 0.5249 与 0.3311 两边一致。冒烟时另在 5015 上用开发构建跑过一次，同样全部一致 |
+| W5C-6 | **通过。** `python -m unittest tests.test_v116_balance_sim tests.test_opening_dp tests.test_v116_config tests.test_v116_golden`：48 项全过（W5B 的 42 项加本包 6 项：`Runner.cs` / `Fast.cs` 不按下标读关卡表、`Program.cs` / `Combos.cs` 只在列明的地方读、无尽有会报错的组数上限、`endless` 命令按去掉 `endless` 的散列拒绝、替身的 `ValidateEndless` 与真实文件相同、`verify` 覆盖 2–5 个附魔）；`tools/balance_sim/test_v11_report_tables.py`：4 项全过。Python 全套没有跑（本包只改了 `tests/test_v116_balance_sim.py`）。README 的“p1.1.6 无尽模式（W5C）”一节与本文已写完 |
+
+## 7.1 给无尽校准（W6 的无尽部分）的命令
+
+```powershell
+# 1. 构建（自己的输出目录）
+dotnet build tools/balance_sim/BalanceSim.csproj -c Release -o artifacts/cache/v116/w6/binF
+$sim = "artifacts/cache/v116/w6/binF/BalanceSim.dll"
+# 2. 每档存一次通关局（主线与不带 --dump-won 时逐局相同；一档约 50%、三档约 30% 通关，要 >= 300 个通关局：一档约 600 个种子、三档约 1,000 个）
+dotnet $sim run --dump-won artifacts/cache/v116/w6/won_D1 --first 5000 --seeds 600 --threads 10 --difficulty D1 --out artifacts/cache/v116/w6/out/won_D1.json --log artifacts/cache/v116/w6/out/won_D1.log
+dotnet $sim run --dump-won artifacts/cache/v116/w6/won_D3 --first 5000 --seeds 1000 --threads 10 --difficulty D3 --out artifacts/cache/v116/w6/out/won_D3.json --log artifacts/cache/v116/w6/out/won_D3.log
+# 3. 每个无尽候选：只改 endless 一节的配置副本（其余不同会被整批拒绝），从存下的通关局接着打
+dotnet $sim endless --states artifacts/cache/v116/w6/won_D1 --config <候选>.json --threads 10 --out artifacts/cache/v116/w6/out/endless_<候选>_D1.json --log artifacts/cache/v116/w6/out/endless_<候选>_D1.log
+dotnet $sim endless --states artifacts/cache/v116/w6/won_D3 --config <候选>.json --threads 10 --out artifacts/cache/v116/w6/out/endless_<候选>_D3.json --log artifacts/cache/v116/w6/out/endless_<候选>_D3.log
+```
+
+- 读输出的 `endless`：B10 = `groupsCleared.median / p90 / max`、`group1PassPct`（还有 `byGroup`、`histogram`）；B11 = `b11.bareOverFullAtWin / AtStop`、`enchantShareGain`，`enchantmentsPerCardAtStop`；`capped` 与 `errors` 应为 0。
+- 改 `endless` 的副本可以照 `artifacts/cache/v116/w5c/make_cfgs.py` 的写法（`json.load` 后只改 `endless`，再 `json.dump`）。替身会按真实的 `ValidateEndless` 查结构（g > 1、q ≥ 1、0 < 普通比例 < 高压比例 < 1）。
+- 时间：按冒烟，每个通关局的无尽部分 2–30 分钟（打得越远越慢，§9），300 个通关局在 10 线程下约 1–2 小时一档一个候选。打满上限（缺省 30 组）的局按错误报告，若候选曲线太松会出现，可以用 `--endless-max-groups` 改上限（仍按错误报告）。
+- 也可以直接 `run --endless`（主线与无尽一起跑），结果与先存再接着打的相同（W5C-4），只是每个候选都要重跑主线。
 
 ## 8 规则核心、会话与规格的对照
 
+模拟器编译的就是会话，所以这里核对的是“会话打出来的无尽与规则细则 §10、§11 一致”，用三条彼此独立的路径：
+
+- **目标（10.2）**：每个无尽关的预览处，会话给的本关目标、周期面板上本组三关的普通 / 高压 / 高压挑战目标，与 `StageTable.EndlessTargets` 以及模拟器自己按 10.2-b–d 写的算法（`Runner.IndependentEndlessTargets`，不经 `StageTable`）对照，
+  首领的目标百分比减益另乘。W5C-3 之后又用 Python（`artifacts/cache/v116/w5c/check_endless.py`，精确分数）把每关记录下来的普通目标与实际打的目标（带减益、带高压挑战）再算一遍。三处全部一致（§7）。
+- **组计划（10.3）**：同一脚本核对每局的 `groupPlan`：减益都在去掉 B31 的池里、一轮之内不重复、奖励不与上一份同种（第 1 组对进入时那份）、每 3 组一段里都有钻石升级、每个无尽首领关实际遇到的减益就是计划里的。全部成立（§7）。
+- **多附魔（11-b、11-d）**：`verify` 的新条目（§3.5）逐例对拍 0 差异；无尽对局里止步时有带 2–3 个附魔的卡（§7），每手的计划自检（真实得分与机器人预测）0 处误判。
+
+**没有发现会话与规格不一致的地方。** 几处顺带确认的事：
+
+- 所有通关局 `EnterEndlessError()` 都为空（没有一局通关时没有永久骰）。
+- 无尽里的止步原因都是 `SubmissionsExhausted`；`NoDice`、`NoPermanentDice`（T-03）在冒烟里没有出现，所以止步在“过了关却没有永久骰”的下一关这条路径没有实测（会话测试覆盖了它）。
+- 无尽里机器人估的“实力 ÷ 目标”中位数很高（D3 的 77 个无尽关里多在 5–40），止步时却只有 1.2–7：实力是“每手均分 × 提交次数”，无尽的构筑得分分布很偏（倍率连乘），均值远高于常见的一手。
+  这是现有口径的性质，不是错误；B10 的校准看的是通过率，不是这个比值。
+
 ## 9 已知局限与留给后面的事
+
+**机器人**
+
+- “还剩几关”在无尽里固定为 6（§3.2）。它影响经济卡、成长卡、O08 / O10 的估值；换成 3 或 9 会怎样没有量过。真人玩家在无尽里大概更看重眼前（目标逐组翻倍），这个假设可能让机器人在无尽里多买了一点经济卡。
+- 附魔台与点化沿用固定启发式（§5），多附魔的价值只在附魔落下之后才被看见。机器人不会为了凑满附魔去刷附魔台。
+- 机器人不知道“本轮还剩哪些减益”，贿赂的判断与主线相同。
+
+**量的口径**
+
+- B11 的“去掉附魔”保留了全部卡（§3.8），所以不占栏位的“多带一张卡”的价值不在附魔贡献里。
+- 汇总的中位数沿用模拟器其余汇总的取法（排序后第 ⌊n/2⌋ 个，偶数个时是较大的那个），九成位取最近秩。几百局时两种中位数的差可以忽略，小样本（如冒烟的 4 局）会偏高。
+- 实力 ÷ 目标见 §8 的最后一条。
+
+**速度**
+
+- 无尽的关比主线慢得多：构筑到顶（8 颗骰、10 张卡）后每次实力估计约 0.1–0.26 秒，主线约 0.05 秒；冒烟里每个无尽关（含之前那家店）12–71 秒（4 线程、旁边两条队列各 10 线程时）。
+  一个打完 8 组的通关局无尽部分约 30 分钟。B10 要的“一档、三档各 ≥ 300 个通关局”按冒烟的速度估：每档每个候选曲线约 300 × 300–600 秒 ÷ 线程数。所以先用 `run --dump-won` 存一次通关局，之后每个候选只跑 `endless`。
+- 无尽对局越长，`RunState` 的命令回执越多（M3 §7 提过），`session.State` 每次克隆都更慢；`endless` 命令从去掉回执的状态出发，冒烟里同一局比 `run --endless` 快 7%。
+
+**没有做的**
+
+- `trace` 不支持 `--endless`（给了就报错退出）。方案 §9.6 的解压回放新路线“一局通关后进无尽打到失败”需要 `trace` 录 `EnterEndless`、重放器认 `EndlessEnded`，也需要界面能进入无尽（W7），留给 W9。
+- 分析命令（`cards`、`scen`、`stack`、`combos`、`diamond`）没有按无尽扩展：它们从手搭的主线状态或第 24 关的状态出发。
+- `calibrate.py` 不读无尽：无尽的量直接读输出 JSON 的 `endless` 汇总。
+- 无尽校准本身（不在本包）。

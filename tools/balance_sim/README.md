@@ -135,7 +135,8 @@ dotnet $sim b11check --states artifacts/cache/v116/w5c/won_D3 --seed 5003
   已有的 `--dump-states`（进入第 24 关时的状态，`diamond` 命令读）不变。
 - **`endless --states <目录> --out <文件> [--config] [--endless-max-groups] [--threads] [--limit N]`**：读目录里全部 `won_*.json`，各自从存下的状态发 `EnterEndless` 接着打，输出与 `run --endless` 的无尽部分同格式（顶层 `endless` 汇总、`logs[].endless`）。
   配置去掉 `endless` 后的散列与任何一个文件不同就整批拒绝（退出码 2）；一个目录只能是一个难度、一个骰组、同一组机器人开关（`--weak`、`--prepared`、`--lab`、`--persona`、`--no-diamond-pick`、`--grant`），这些都从文件里取，命令行给了就拒绝。
-  同一配置下每局的无尽结果与 `run --endless` 逐局相同（W5C-4）。
+  同一配置下每局的无尽结果与 `run --endless` 逐局相同（W5C-4）。输出顶层的 `errors` 与 `run` 的同义（无尽部分的异常加打满上限的局数），另有 `sameConfigBytes`（与存状态时字节相同的文件数）。
+  32 局以内的小批量（`run` 与 `endless` 都是）在每一组开始时打印一行（种子、组、已用秒数），长的无尽局能与卡住的局分开。
 - **`b11check --states <目录> --seed <种子>`**：见下面 B11。
 - **关卡读取**：`Runner.cs`、`Fast.cs` 不再按下标读 `cfg.stages`，也不再自己用 `stageIndex / 3` 算周期：关卡、类型、目标、高压目标、周期都走 `StageTable`（`At`、`NormalTarget`、`RiskTarget`、`CycleOf`、`EndlessModifierPool`），
   快速计分器的“这一关是不是首领关、目标多少”在无尽里读无尽关本身（主线上仍停在第 24 关，与改动前相同）。`Program.cs`、`Combos.cs` 里剩下的读法只在分析命令与主线汇总里（24 关）。逐处清单在 W5C_NOTES §3。
@@ -157,6 +158,16 @@ dotnet $sim b11check --states artifacts/cache/v116/w5c/won_D3 --seed 5003
 - **`verify`**：三分之一的样例是“无尽样例”：其中每张卡一半的概率带 2 到它允许的全部种类（计分卡 5 种、不计分的卡 3 种，`ControllerRules.AllowedEnchantments`）的附魔，次序随机；这部分抽取用单独的随机流（种子 9117），其余抽取不变。
   覆盖表新增 `v116 endless enchantments:` 开头的条目（任何一条为 0 即失败）：计分卡 2、3、4、5 个附魔且触发；不计分的卡 2、3 个；C34 / C35 带 2–3 个时触发；计分附魔在列表第 3–5 位；四五个附魔里两种计分附魔都在；
   触发的钻石带四五个；沉默下、没触发、被禁用的卡带四五个；模仿一张带四五个附魔的卡（不复制附魔，11-f）；不占栏位在列表第 3–5 位时留白或 C48 触发。快速计分器本来就按附魔列表读（`AbilitySource.HasEnchantment`，投掷、提交、不占栏位由 `ControllerRules` 按卡算），没有改。
+
+### W5C 的测量
+
+细节见 `docs/specs/v116/W5C_NOTES.md` §7（原始输出与核对脚本在 `artifacts/cache/v116/w5c/`，不入库）。这些只是冒烟的量（一档 9 个、三档 4 个通关局），不是校准数据。
+
+- `verify --n 400000`：不一致 0，最大相对误差 9.40e-15，覆盖缺口 0；15 条 `v116 endless enchantments:` 计数都在 3,000 以上（最少的是“沉默下带四五个”3,128）。
+- 主线不变：三档种子 5000–5015，改动前的模拟器、改动后不带 `--endless`、改动后带 `--endless` 三份的主线记录逐局相同（16 局）。
+- 无尽冒烟（种子 5000–5015）：一档 9 个、三档 4 个通关局全部进入无尽并打到止步，0 错误、0 打满上限、0 条被拒命令、计划自检 0 误判、目标自检 292 关 0 不一致、0 个负数或非有限数。
+  打完的组数：一档 4、5、5、8、8、8、8、9、9（中位 8），三档 3、4、7、8；第 1 组通过率两档都是 100%。止步时每张卡平均 1.1–1.4 个附魔（通关时 0.7–0.8），最多 5 个。
+  B11：去掉附魔的实力 ÷ 原实力，通关时中位 0.69（一档）/ 0.53（三档），止步时 0.45 / 0.41。
 
 ## p1.1.6 起始骰组（W5B）
 

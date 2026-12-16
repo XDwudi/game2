@@ -331,6 +331,9 @@ public sealed class Runner
     public const int EndlessStagesAhead = 6;
     /// <summary>p1.1.6 W5C (B11): simulated hands per power measure of EndlessLog.b11.</summary>
     public static int B11Hands = 256;
+    /// <summary>p1.1.6 W5C: a small batch (32 runs or fewer) prints a line as each endless group begins (a long endless run can
+    /// be told apart from one that does not end).</summary>
+    public static bool EndlessProgress;
     /// <summary>p1.1.6 W5C: once the run has entered endless mode, mainLog is the main-line record (frozen at RunWon) and `log`
     /// the endless part (EndlessLog.run); endlessPreview = the state as the latest endless stage was entered.</summary>
     RunLog mainLog; EndlessLog endlessLog; RunState endlessPreview; System.Diagnostics.Stopwatch clock; double mainSeconds;
@@ -583,6 +586,7 @@ public sealed class Runner
         }
         CheckEndlessTargets(s, slot);
         CheckEndlessNumbers(s, "entering");
+        if (EndlessProgress && slot.endlessStage % 3 == 1) Console.WriteLine($"  seed {mainLog.seed}: endless group {slot.endlessGroup} (endless stage {slot.endlessStage}), {clock.Elapsed.TotalSeconds - mainSeconds:F0}s into endless mode");
         return false;
     }
     /// <summary>EndlessEnded: the stage stopped at (or, when a cleared stage left no permanent die, the one after it, which is
