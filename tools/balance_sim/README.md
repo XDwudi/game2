@@ -127,7 +127,7 @@ dotnet $sim b11check --states artifacts/cache/v116/w5c/won_D3 --seed 5003
 ```
 
 - **参数**：`run --endless`：通关后先问 `GameSession.EnterEndlessError()`，可以进入就发 `EnterEndless`，之后照常打，到 `EndlessEnded` 结束。`--endless-max-groups <n>`（缺省 30，1–999，只能与 `--endless` 一起给，或给 `endless` 命令）：
-  打完第 n 组的对局在第 n + 1 组第 1 关的关卡预览处停下，记为错误（每局记录的 `endless.capped`、汇总的 `capped`，计入顶层 `errors`，退出码 1），不是悄悄截断。不带 `--endless` 时行为与改动前相同（W5C-2）。
+  打完第 n 组的对局在第 n + 1 组第 1 关的关卡预览处停下，记为错误（每局记录的 `endless.endlessCapped`、汇总的 `capped`，计入顶层 `errors`，退出码 1），不是悄悄截断。不带 `--endless` 时行为与改动前相同（W5C-2）。
   `--endless` 只给 `run`（`trace` 等给了就报错退出）。
 - **`run --dump-won <目录>`**（带不带 `--endless` 都可以）：每个通关局在 `RunWon`、发 `EnterEndless` 之前写一个 `won_<种子>.json`（`WonState`）：去掉命令回执、上一条命令的效果与随机记录的完整 `RunState`（没有规则读它们；命令编号由 `seq` 接着数），
   机器人在 `RunState` 之外、影响以后决定的内存（命令计数、两个规划器的随机流、钻石来历、最后记下的一手、本次的开关与人格脚本是否仍生效；见 W5C_NOTES §5），主线的整局记录（商店估计读的“习惯”来自它的各关记录），
@@ -144,8 +144,8 @@ dotnet $sim b11check --states artifacts/cache/v116/w5c/won_D3 --seed 5003
   附魔台（O11）、点化（C114）的估值沿用现有启发式（不按实力估值），理由见 W5C_NOTES §4。
 - **每关自检**：每个无尽关的预览处，会话给的本关目标（首领的目标百分比减益已乘上）与周期面板上本组三关的普通、高压、高压挑战目标，和 `StageTable.EndlessTargets` 以及模拟器自己按规则细则 10.2-b–d 写的算法（`Runner.IndependentEndlessTargets`，不经 `StageTable`）三方对照，
   不同就计入 `targetMismatch`；金币、得分为负，目标或实力估计不是有限正数，计入 `badNumbers`。两者与原有的计划自检、被拒命令、预告不一致、每手投掷自检一样应为 0，非 0 时退出码 1。
-- **输出**：每个通关局的 `logs[].endless`（`EndlessLog`）：`entered` / `refusal`、`stagesCleared`（`RunState.EndlessStagesCleared()`）、`groupsCleared`（其中的整组数）、`stoppedAt`（“止步第 N 关”的 N，打满上限时 0）、`stopReason`（会话的 `failureReason`，或 `capped`）、
-  `capped`、`error`、`entryLoot` 与 `groupPlan`（每组的“减益:奖励”）、`goldAtStop`、`enchantsAtStop` / `enchantsAtWin`（止步与通关时每张卡的附魔数）、`entryShop`（进入时那家店）、`run`（无尽部分的 `RunLog`：
+- **输出**：每个通关局的 `logs[].endless`（`EndlessLog`）：`entered` / `refusal`、`endlessStagesCleared`（`RunState.EndlessStagesCleared()`）、`endlessGroupsCleared`（其中的整组数）、`endlessStoppedAt`（“止步第 N 关”的 N，打满上限时 0）、`stopReason`（会话的 `failureReason`，或 `capped`）、
+  `endlessCapped`、`error`、`entryLoot` 与 `groupPlan`（每组的“减益:奖励”）、`powerOverTarget`（每个无尽关的实力 ÷ 目标）、`goldAtStop`、`enchantsAtStop` / `enchantsAtWin`（止步与通关时每张卡的附魔数）、`diamondPicks`（无尽里的钻石升级，`GOLD` 是折现）、`mergedCards`、`entryShop`（进入时那家店）、`run`（无尽部分的 `RunLog`：
   `stages` 的 `stage` 是位置 + 1，无尽第 1 关是 25，另有 `endlessStage`、`endlessGroup`；每关的 `power`、`target` 等与主线同义，“实力 ÷ 目标”= `power / target`；`merges`、`diamondLoot`、各项自检、终局的 `finalBuild`）、`b11`、`seconds`。
   `logs[]` 其余字段是主线到 `RunWon` 为止的记录（终局的卡、等级、钻石也是 `RunWon` 时的），与不带 `--endless` 时相同。顶层 `endless` 汇总：通关、进入、拒绝进入、错误、打满上限、实际打的局数；
   止步组数与关数的中位数、九成位（最近秩）、最大值与直方图；每组的到达数、通过数、通过率（`group1PassPct` 单列）；每个无尽关的到达、通过、实力 ÷ 目标的中位数；止步原因；止步与通关时每张卡附魔数的分布；止步时的金币；

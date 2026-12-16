@@ -38,21 +38,24 @@ public sealed class StateDump { public uint seed; public string difficulty, star
 
 /// <summary>p1.1.6 W5C (docs/specs/v116/RULES_DELTA.md 10, 11-d): what a won run did in endless mode (run --endless, or the
 /// `endless` command from a saved won state). entered = EnterEndless was accepted (refusal = GameSession.EnterEndlessError()
-/// when it was not); stagesCleared = RunState.EndlessStagesCleared() at the end, groupsCleared = whole groups of three among
-/// them; stoppedAt = N of "endless stopped at stage N" (RunState.endlessStoppedAt; 0 when capped), stopReason = the session's
-/// failureReason, or "capped" when the run reached the group cap (--endless-max-groups) and was stopped there - an error, never
-/// a silent truncation (DEV_PLAN 14). error = an exception of the endless part (the main line stands as it was at RunWon).
-/// entryLoot / groupPlan = the loot kind drawn on entering and every endless group's plan as "modifier:loot". goldAtStop and
-/// enchantsAtStop (enchantments per live card) describe the terminal state; enchantsAtWin the won state. entryShop = the shop
-/// that comes with entering (it follows stage 24); run = the endless part of the run as a RunLog: its stages (stage = place + 1,
-/// so endless stage 1 is 25), merges, diamond-upgrade decisions, self-checks and terminal build. targetChecks / targetMismatch:
-/// every endless stage preview compares the session's targets with StageTable.EndlessTargets and with the simulator's own
-/// reading of RULES_DELTA 10.2 (expected 0 mismatches). badNumbers: a negative gold or score, a target or estimate that is not
-/// a finite positive number (expected 0). b11 = the enchantment measures of DEV_PLAN 10 B11.</summary>
+/// when it was not); endlessStagesCleared = RunState.EndlessStagesCleared() at the end, endlessGroupsCleared = whole groups of
+/// three among them; endlessStoppedAt = N of "endless stopped at stage N" (RunState.endlessStoppedAt; 0 when capped),
+/// stopReason = the session's failureReason, or "capped" when the run reached the group cap (--endless-max-groups) and was
+/// stopped there (endlessCapped) - an error, never a silent truncation (DEV_PLAN 14). error = an exception of the endless part
+/// (the main line stands as it was at RunWon). entryLoot / groupPlan = the loot kind drawn on entering and every endless
+/// group's plan as "modifier:loot". powerOverTarget = per endless stage entered, the bot's estimate as it entered the stage
+/// over the target played (StageLog.power / target). goldAtStop and enchantsAtStop (enchantments per live card) describe the
+/// terminal state; enchantsAtWin the won state. diamondPicks / mergedCards = the diamond upgrades ("GOLD" for the cash-out)
+/// and the merges of the endless part. entryShop = the shop that comes with entering (it follows stage 24); run = the endless
+/// part as a RunLog: its stages (stage = place + 1, so endless stage 1 is 25), merges, diamond-upgrade decisions, self-checks
+/// and terminal build. targetChecks / targetMismatch: every endless stage preview compares the session's targets with
+/// StageTable.EndlessTargets and with the simulator's own reading of RULES_DELTA 10.2 (expected 0 mismatches). badNumbers: a
+/// negative gold or score, a target or estimate that is not a finite positive number (expected 0). b11 = DEV_PLAN 10 B11.</summary>
 public sealed class EndlessLog
 {
-    public bool entered, capped; public string refusal, error, stopReason, entryLoot; public int maxGroups, stagesCleared, groupsCleared, stoppedAt;
-    public List<string> groupPlan = new List<string>(); public long goldAtStop; public List<int> enchantsAtStop = new List<int>(), enchantsAtWin = new List<int>();
+    public bool entered, endlessCapped; public string refusal, error, stopReason, entryLoot; public int maxGroups, endlessStagesCleared, endlessGroupsCleared, endlessStoppedAt;
+    public List<string> groupPlan = new List<string>(); public List<double> powerOverTarget = new List<double>(); public long goldAtStop;
+    public List<int> enchantsAtStop = new List<int>(), enchantsAtWin = new List<int>(); public List<string> diamondPicks = new List<string>(), mergedCards = new List<string>();
     public StageLog entryShop; public RunLog run;
     public int targetChecks, targetMismatch, badNumbers; public string firstTargetMismatch, firstBadNumber;
     public B11Log b11; public double seconds;
@@ -316,7 +319,7 @@ public sealed class Runner
     RunState lastStageState;
     /// <summary>p1.1.6 W5C run --endless: a won run enters endless mode (EnterEndless) and plays on until it stops
     /// (EndlessEnded); at most EndlessMaxGroups groups (--endless-max-groups, default 30) - a run that clears them all is stopped
-    /// at the next stage and reported as an error (EndlessLog.capped), never truncated silently (DEV_PLAN 14).</summary>
+    /// at the next stage and reported as an error (EndlessLog.endlessCapped), never truncated silently (DEV_PLAN 14).</summary>
     public static bool Endless; public static int EndlessMaxGroups = 30;
     /// <summary>p1.1.6 W5C run --dump-won: folder for every won run at RunWon, before EnterEndless (won_&lt;seed&gt;.json, WonState);
     /// ConfigShaWithoutEndless is written into it (Program.ConfigHashWithoutEndless).</summary>
@@ -508,7 +511,7 @@ public sealed class Runner
             {
                 case "StagePreview":
                     {
-                        // p1.1.6 W5C: past the group cap the run stops here (an error, EndlessLog.capped).
+                        // p1.1.6 W5C: past the group cap the run stops here (an error, EndlessLog.endlessCapped).
                         if (mainLog != null && EndlessPreview(s)) return mainLog;
                         if (DumpDir != null && s.stage.stageIndex == StageTable.FinalMainIndex(cfg) && lastStageState == null) lastStageState = s.Clone();
                         long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Preview(s); log.secPreview += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds;
@@ -574,7 +577,7 @@ public sealed class Runner
         endlessPreview = s;
         if (slot.endlessGroup > EndlessMaxGroups)
         {
-            endlessLog.capped = true; endlessLog.stopReason = "capped";
+            endlessLog.endlessCapped = true; endlessLog.stopReason = "capped";
             log.reached = s.stage.stageIndex + 1; log.fail = "capped";
             FinishEndless(s); return true;
         }
@@ -587,15 +590,17 @@ public sealed class Runner
     void EndEndlessRun(RunState s)
     {
         if (!s.stage.settled) { cur.cleared = false; cur.score = D(s.stage.score); cur.subsUsed = s.stage.submissionOrdinal; }
-        endlessLog.stoppedAt = s.endlessStoppedAt; endlessLog.stopReason = s.failureReason;
+        endlessLog.endlessStoppedAt = s.endlessStoppedAt; endlessLog.stopReason = s.failureReason;
         log.reached = s.stage.stageIndex + 1; log.fail = s.failureReason; log.failStage = s.endlessStoppedAt; log.failKind = cur.kind;
         FinishEndless(s);
     }
     void FinishEndless(RunState s)
     {
-        endlessLog.stagesCleared = s.EndlessStagesCleared(); endlessLog.groupsCleared = endlessLog.stagesCleared / 3;
+        endlessLog.endlessStagesCleared = s.EndlessStagesCleared(); endlessLog.endlessGroupsCleared = endlessLog.endlessStagesCleared / 3;
         endlessLog.groupPlan = s.endlessGroups.Select(p => p.modifierId + ":" + p.lootKind).ToList();
         endlessLog.goldAtStop = s.gold; endlessLog.enchantsAtStop = EnchantCounts(s);
+        endlessLog.powerOverTarget = log.stages.Select(st => st.power / st.target).ToList();
+        endlessLog.diamondPicks = log.diamondLoot.Select(d => d.pick).ToList(); endlessLog.mergedCards = log.merges.Select(m => m.id).ToList();
         if (s.gold < 0) NoteBadNumber("gold " + s.gold + " at the stop");
         var at = endlessPreview ?? s; var (full, bare) = MeasureBare(at, at.stage.stageIndex);
         var b = endlessLog.b11; b.stopStage = at.stage.stageIndex + 1; b.stopEnchants = EnchantCounts(at).Sum(); b.stopPower = full; b.stopPowerBare = bare; b.stopRatio = full > 0 ? bare / full : double.NaN;
@@ -702,7 +707,7 @@ public sealed class Runner
         System.IO.File.WriteAllText(System.IO.Path.Combine(WonDir, "won_" + seed + ".json"), System.Text.Json.JsonSerializer.Serialize(file, Program.WonStateJson));
     }
     /// <summary>p1.1.6 W5C: the state the run stopped at (the preview of the stage it stopped at; null before the end).</summary>
-    public RunState EndlessStopState => endlessLog != null && (endlessLog.stoppedAt > 0 || endlessLog.capped) ? endlessPreview : null;
+    public RunState EndlessStopState => endlessLog != null && (endlessLog.endlessStoppedAt > 0 || endlessLog.endlessCapped) ? endlessPreview : null;
 
     /// <summary>p1.1.6 W5C (acceptance W5C-5): the power measure of MeasureBare done a second time with the rules core. The same
     /// simulated hands as Power() (the same planner, seeds and stage bookkeeping) are played, and every submission is scored

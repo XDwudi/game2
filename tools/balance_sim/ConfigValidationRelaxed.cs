@@ -107,6 +107,15 @@ namespace DiceCraft.Core
             var std = startingSets[0];
             Check(std.dice.Length == initialDiceCount && std.dice.All(d => d.faces.Select(f => f.pipValue + ":" + f.colorId).SequenceEqual(diceDefinition.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.pipValue + ":" + f.colorId)))
                 && std.startControllerIds.Length == 0 && std.colorLevels.all_blue == 0 && std.colorLevels.all_red == 0 && std.rollsPerHandDelta == 0 && std.initialControllerSlots == initialControllerSlots && std.maxOrdinaryControllerSlots == maxOrdinaryControllerSlots, "The standard set must equal diceDefinition x initialDiceCount (RULES_DELTA 12-b).");
+            // p1.1.6 W5C (RULES_DELTA 10, 12-a): the endless block as the real ValidateEndless checks it (its structure only; the
+            // values are free, the endless calibration changes them).
+            ValidateEndless();
+        }
+        // p1.1.6 W5C: copied unchanged from the real file.
+        private void ValidateEndless()
+        {
+            Check(endless != null && endless.growth100 > 100 && endless.growthStep100 >= 100 && endless.normalRatio100 > 0 && endless.normalRatio100 < endless.pressureRatio100 && endless.pressureRatio100 < 100 && endless.diamondLootGuaranteeEvery >= 1, "Endless numbers.");
+            Check(endless.excludedModifierIds != null && endless.excludedModifierIds.Distinct(StringComparer.Ordinal).Count() == endless.excludedModifierIds.Length && endless.excludedModifierIds.All(id => bossModifiers.Any(m => m.id == id)) && bossModifiers.Length > endless.excludedModifierIds.Length, "Endless modifier pool.");
         }
         public string Opposite(string id)
         {

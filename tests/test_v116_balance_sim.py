@@ -192,7 +192,7 @@ class EndlessTests(unittest.TestCase):
         self.assertIn("public static bool Endless; public static int EndlessMaxGroups = 30;", runner)
         self.assertIn('"--endless-max-groups"', program)
         # the cap stops the run as an error (EndlessLog.capped) and the invocation exits 1
-        self.assertRegex(runner, r"endlessLog\.capped = true")
+        self.assertRegex(runner, r"endlessLog\.endlessCapped = true")
         self.assertRegex(program, r"failures = errors \+ capped \+")
         self.assertIn("errors = seeds - ok.Length + endlessErrors", program)
         self.assertIn("EnterEndlessError()", runner)
@@ -202,6 +202,18 @@ class EndlessTests(unittest.TestCase):
         self.assertIn('case "endless": return EndlessFromStates(', program)
         self.assertIn('root.Remove("endless")', program)
         self.assertRegex(program, r"configShaWithoutEndless != ConfigShaWithoutEndless")
+
+    def test_the_stand_in_checks_the_endless_block_as_the_real_file_does(self):
+        real = (ROOT / "DicePrototype" / "Assets" / "Game" / "Core" / "Rules" / "ConfigValidation.cs").read_text(encoding="utf-8-sig")
+        relaxed = (SIM / "ConfigValidationRelaxed.cs").read_text(encoding="utf-8-sig")
+
+        def body(text):
+            match = re.search(r"private void ValidateEndless\(\)\s*\{(.*?)\n\s*\}", text, re.S)
+            self.assertIsNotNone(match)
+            return " ".join(match.group(1).split())
+
+        self.assertEqual(body(relaxed), body(real))
+        self.assertIn("ValidateEndless();", relaxed)
 
     def test_verify_covers_two_to_five_enchantments(self):
         program = self.sources()["Program.cs"]

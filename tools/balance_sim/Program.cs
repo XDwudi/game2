@@ -88,7 +88,7 @@ public static class Program
             // --grant: every id must exist (an item I.. or a card C..), so a typo cannot silently start runs without it.
             foreach (string gid in (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
                 if (!(gid.StartsWith("I", StringComparison.Ordinal) ? cfg.consumables.Any(x => x.id == gid) : cfg.controllers.Any(x => x.id == gid.TrimEnd('*')))) { Console.WriteLine("--grant: unknown item or card " + gid); return 2; }
-            Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + " difficulty=" + Difficulty + (mode == "run" || mode == "trace" ? " startSet=" + StartSet : "") + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
+            Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + (mode == "endless" || mode == "b11check" ? " withoutEndless=" + ConfigShaWithoutEndless + " difficulty=(the saved runs')" : " difficulty=" + Difficulty) + (mode == "run" || mode == "trace" ? " startSet=" + StartSet : "") + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
             switch (mode)
             {
                 case "verify": return Verify(int.Parse(Arg(args, "--n", "200000")), Arg(args, "--out", null));
@@ -1552,7 +1552,7 @@ public static class Program
         Console.WriteLine(bad == 0 ? "b11check: OK" : $"b11check: {bad} mismatches");
         return bad == 0 ? 0 : 1;
     }
-    static string EndlessLine(EndlessLog e) => e == null ? "-" : e.error != null ? "ERROR" : !e.entered ? "not entered (" + e.refusal + ")" : e.capped ? $"CAPPED after {e.groupsCleared} groups" : $"stopped at endless stage {e.stoppedAt} ({e.stopReason}), {e.groupsCleared} groups / {e.stagesCleared} stages cleared";
+    static string EndlessLine(EndlessLog e) => e == null ? "-" : e.error != null ? "ERROR" : !e.entered ? "not entered (" + e.refusal + ")" : e.endlessCapped ? $"CAPPED after {e.endlessGroupsCleared} groups" : $"stopped at endless stage {e.endlessStoppedAt} ({e.stopReason}), {e.endlessGroupsCleared} groups / {e.endlessStagesCleared} stages cleared";
     /// <summary>Nearest-rank quantile (the smallest value with at least q of the values at or below it); NaN when empty.</summary>
     static double Quantile(IEnumerable<double> xs, double q) { var a = xs.OrderBy(x => x).ToArray(); return a.Length == 0 ? double.NaN : a[Math.Max(0, Math.Min(a.Length - 1, (int)Math.Ceiling(q * a.Length) - 1))]; }
     /// <summary>
@@ -1567,18 +1567,18 @@ public static class Program
     {
         var won = logs.Where(l => l != null && l.endless != null).ToArray(); var all = won.Select(l => l.endless).ToArray();
         var played = all.Where(e => e.entered && e.error == null).ToArray(); var runs = played.Select(e => e.run).ToArray();
-        int errors = all.Count(e => e.error != null), capped = all.Count(e => e.capped), refused = all.Count(e => !e.entered && e.error == null);
+        int errors = all.Count(e => e.error != null), capped = all.Count(e => e.endlessCapped), refused = all.Count(e => !e.entered && e.error == null);
         int targetChecks = all.Sum(e => e.targetChecks), targetMismatch = all.Sum(e => e.targetMismatch), badNumbers = all.Sum(e => e.badNumbers);
         int predicted = runs.Sum(r => r.predicted), mispredicted = runs.Sum(r => r.mispredicted), rejected = runs.Sum(r => r.rejected), shopRejected = runs.Sum(r => r.shopRejected), quoteMismatch = runs.Sum(r => r.quoteMismatch), rollMismatch = runs.Sum(r => r.rollMismatch);
         int handsDealt = runs.Sum(r => r.stages.Sum(st => st.handRolls.Count));
         failures = errors + capped + targetMismatch + badNumbers + mispredicted + rejected + shopRejected + quoteMismatch + rollMismatch;
         Func<IEnumerable<int>, Dictionary<string, int>> hist = xs => xs.GroupBy(x => x).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(CultureInfo.InvariantCulture), g => g.Count());
         Func<IEnumerable<string>, Dictionary<string, int>> tally = ids => ids.GroupBy(x => x ?? "-").OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count());
-        var groups = played.Select(e => (double)e.groupsCleared).ToArray(); var stagesCl = played.Select(e => (double)e.stagesCleared).ToArray();
-        int maxGroup = played.Length == 0 ? 0 : played.Max(e => e.groupsCleared) + 1;
+        var groups = played.Select(e => (double)e.endlessGroupsCleared).ToArray(); var stagesCl = played.Select(e => (double)e.endlessStagesCleared).ToArray();
+        int maxGroup = played.Length == 0 ? 0 : played.Max(e => e.endlessGroupsCleared) + 1;
         var byGroup = Enumerable.Range(1, Math.Max(0, maxGroup)).Select(g =>
         {
-            int reached = played.Count(e => e.stagesCleared >= 3 * (g - 1) && !(e.capped && g > e.maxGroups)), passed = played.Count(e => e.stagesCleared >= 3 * g);
+            int reached = played.Count(e => e.endlessStagesCleared >= 3 * (g - 1) && !(e.endlessCapped && g > e.maxGroups)), passed = played.Count(e => e.endlessStagesCleared >= 3 * g);
             return new { group = g, reached, passed, passPct = Pct(passed, reached) };
         }).ToArray();
         var endlessStages = runs.SelectMany(r => r.stages).ToArray();
@@ -1596,8 +1596,8 @@ public static class Program
         {
             wonRuns = won.Length, entered = all.Count(e => e.entered), refused, refusals = tally(all.Where(e => !e.entered && e.error == null).Select(e => e.refusal)), errors, capped, played = played.Length, maxGroups = all.Length == 0 ? 0 : all[0].maxGroups,
             // B10: groups cleared (whole groups), stages cleared, where and why the runs stopped.
-            groupsCleared = new { median = Median(groups), p90 = Quantile(groups, 0.90), max = groups.Length == 0 ? double.NaN : groups.Max(), histogram = hist(played.Select(e => e.groupsCleared)) },
-            stagesCleared = new { median = Median(stagesCl), p90 = Quantile(stagesCl, 0.90), max = stagesCl.Length == 0 ? double.NaN : stagesCl.Max(), histogram = hist(played.Select(e => e.stagesCleared)) },
+            groupsCleared = new { median = Median(groups), p90 = Quantile(groups, 0.90), max = groups.Length == 0 ? double.NaN : groups.Max(), histogram = hist(played.Select(e => e.endlessGroupsCleared)) },
+            stagesCleared = new { median = Median(stagesCl), p90 = Quantile(stagesCl, 0.90), max = stagesCl.Length == 0 ? double.NaN : stagesCl.Max(), histogram = hist(played.Select(e => e.endlessStagesCleared)) },
             group1PassPct = byGroup.Length == 0 ? double.NaN : byGroup[0].passPct, byGroup, byStage,
             stopReasons = tally(played.Select(e => e.stopReason)), stoppedAtByKind = tally(runs.Select(r => r.failKind)),
             // B10: every card's enchantments and the gold at the stop (and the enchantments at the win, for comparison).
@@ -1650,7 +1650,7 @@ public static class Program
         double winRate = 100.0 * ok.Count(l => l.won) / Math.Max(1, ok.Length);
         // p1.1.6 W5C: an error of a run's endless part (an exception, or the group cap reached) is an error of the invocation; the
         // run's main line still counts in every main-line figure below (runs = the runs whose main line ran without an error).
-        int endlessErrors = ok.Count(l => l.endless != null && (l.endless.error != null || l.endless.capped));
+        int endlessErrors = ok.Count(l => l.endless != null && (l.endless.error != null || l.endless.endlessCapped));
         Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length + endlessErrors}{(Runner.Endless ? $" (main line {seeds - ok.Length}, endless {endlessErrors})" : "")} wins={ok.Count(l => l.won)} ({winRate:F1}%) difficulty={Difficulty} startSet={StartSet}{(Runner.Grant.Length > 0 ? " grant=" + string.Join(",", Runner.Grant) : "")} bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")}{(Runner.NoDiamondPick ? "+noDiamondPick" : "")}{(Runner.Endless ? " endless(max " + Runner.EndlessMaxGroups + " groups)" : "")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
         if (Runner.PersonaScript != null)
         {
