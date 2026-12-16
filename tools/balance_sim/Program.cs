@@ -22,6 +22,8 @@ using DiceCraft.Core;
 public static class Program
 {
     static GameConfig cfg; static Params P; static ParallelOptions Par; static string ConfigSha = "";
+    /// <summary>p1.1.6 W5C: SHA-256 of the configuration without its `endless` block (ConfigHashWithoutEndless).</summary>
+    static string ConfigShaWithoutEndless = "";
     /// <summary>p1.1.5 --difficulty (default D1): the tier runs start with and analysis modes read targets from.</summary>
     static string Difficulty = GameConfig.DefaultDifficultyId;
     /// <summary>p1.1.6 W5B --start-set (default std): the starting set of the runs of run / trace (Runner.StartSet is null
@@ -71,6 +73,18 @@ public static class Program
                 Runner.StartSet = setId;
             }
             StartSet = Runner.StartSet ?? GameConfig.StandardSetId;
+            // p1.1.6 W5C (RULES_DELTA 10): run --endless [--endless-max-groups N] plays every won run on in endless mode; run
+            // --dump-won <dir> saves every won run at RunWon for the `endless` command, which takes --endless-max-groups too.
+            if (args.Contains("--endless") && mode != "run") { Console.WriteLine("--endless: only run plays endless mode (the endless command continues saved won runs); " + mode + " does not take it"); return 2; }
+            if ((args.Contains("--endless-max-groups") || args.Contains("--dump-won")) && mode != "run" && mode != "endless") { Console.WriteLine("--endless-max-groups / --dump-won: only run and endless take them"); return 2; }
+            if (args.Contains("--endless-max-groups"))
+            {
+                if (!int.TryParse(Arg(args, "--endless-max-groups", ""), NumberStyles.None, CultureInfo.InvariantCulture, out int maxGroups) || maxGroups < 1 || maxGroups > StageTable.MaxEndlessGroup - 1)
+                { Console.WriteLine("--endless-max-groups: a whole number 1.." + (StageTable.MaxEndlessGroup - 1)); return 2; }
+                if (mode == "run" && !args.Contains("--endless")) { Console.WriteLine("--endless-max-groups needs --endless"); return 2; }
+                Runner.EndlessMaxGroups = maxGroups;
+            }
+            ConfigShaWithoutEndless = ConfigHashWithoutEndless(File.ReadAllText(path));
             // --grant: every id must exist (an item I.. or a card C..), so a typo cannot silently start runs without it.
             foreach (string gid in (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
                 if (!(gid.StartsWith("I", StringComparison.Ordinal) ? cfg.consumables.Any(x => x.id == gid) : cfg.controllers.Any(x => x.id == gid.TrimEnd('*')))) { Console.WriteLine("--grant: unknown item or card " + gid); return 2; }
@@ -86,11 +100,18 @@ public static class Program
                 // p1.1.6: per card of every dumped won-run state, the power with that card as a diamond / as three copies.
                 case "diamond": return Diamond.Run(args, cfg, P, Par);
                 case "trace": return Trace(uint.Parse(Arg(args, "--seed", "5000")), int.Parse(Arg(args, "--steps", "80")), Arg(args, "--out", "trace.json"), args.Contains("--full"));
+                // p1.1.6 W5C: the endless part of saved won runs (run --dump-won), under a configuration that may differ in `endless` only.
+                case "endless": return EndlessFromStates(Arg(args, "--states", null), Arg(args, "--out", null), path, args);
+                // p1.1.6 W5C (acceptance W5C-5): one saved won run's B11 measures done again with the rules core.
+                case "b11check": return B11Check(Arg(args, "--states", null), Arg(args, "--seed", null), path, args);
                 case "run":
                     // p1.1.6: --dump-states <dir> writes the state of every won run as it entered the last stage; --no-diamond-pick
                     // makes the bot cash every diamond upgrade out (the control of the one-star regression).
                     Runner.NoDiamondPick = args.Contains("--no-diamond-pick"); Runner.DumpDir = Arg(args, "--dump-states", null); Runner.DumpConfigSha = ConfigSha;
                     if (Runner.DumpDir != null) Directory.CreateDirectory(Runner.DumpDir);
+                    // p1.1.6 W5C: --endless, --dump-won <dir> (won_<seed>.json at RunWon, with or without --endless).
+                    Runner.Endless = args.Contains("--endless"); Runner.WonDir = Arg(args, "--dump-won", null); Runner.ConfigShaWithoutEndless = ConfigShaWithoutEndless;
+                    if (Runner.WonDir != null) Directory.CreateDirectory(Runner.WonDir);
                     Runner.Prepared = args.Contains("--prepared"); Runner.Lab = args.Contains("--lab"); Runner.PersonaScript = Arg(args, "--persona", null) is string pid ? Persona.Of(pid) : null; Runner.Grant = (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries); return Runs(uint.Parse(Arg(args, "--first", "1000")), int.Parse(Arg(args, "--seeds", "200")), Arg(args, "--out", null), args.Contains("--weak"), path);
                 default: Console.WriteLine("unknown mode"); return 2;
             }
@@ -217,6 +238,11 @@ public static class Program
         // permanent dice count is the set's (elite 4, crowd 6: what C157 and C103 read) and a set's starting card (ladder:
         // C83, one star, no enchantment, growth 0) is in the row.
         var setRnd = new Random(9116); var startSets = cfg.startingSets;
+        // p1.1.6 W5C (RULES_DELTA 11-d): endless mode lets a card carry every kind of enchantment it is allowed (a scoring card
+        // five, one of the cards that do not score three). One case in three is such a case: each of its cards, one time in two,
+        // gets two to all of its allowed kinds in a random order (replacing what was drawn for it). These draws come from a stream
+        // of their own, so every other draw of a case stays what it was.
+        var enchRnd = new Random(9117);
         Func<StartingSetDie, string, string> printedFace = (die, faceId) => { var f = die.faces[int.Parse(faceId.Substring(1)) - 1]; return f.pipValue + f.colorId; };
         var standardFace = cfg.diceDefinition.faces.ToDictionary(f => f.faceId, f => f.pipValue + f.colorId, StringComparer.Ordinal);
         for (int it = 0; it < n; it++)
@@ -286,6 +312,14 @@ public static class Program
                 if (cfg.Controller(id).isCultivation) c.state.cultivationFacesChanged = rnd.Next(3) == 0 ? rnd.Next(0, 25) : 0;
                 st.controllers.Add(c);
             }
+            if (enchRnd.Next(3) == 0)
+                foreach (var c in st.controllers)
+                {
+                    if (enchRnd.Next(2) != 0) continue;
+                    var allowed = ControllerRules.AllowedEnchantments(cfg, c.definitionId); if (allowed.Length < 2) continue;
+                    int k = enchRnd.Next(2, allowed.Length + 1);
+                    c.SetEnchantments(allowed.OrderBy(_ => enchRnd.Next()).Take(k).ToArray());
+                }
             // p1.1.6 W5B: the set's starting cards as the set gives them (RULES_DELTA 9.1-e), anywhere in the row.
             var startCards = new List<string>();
             if (setDice && set.startControllerIds.Length > 0 && setRnd.Next(2) == 0)
@@ -679,6 +713,20 @@ public static class Program
                 mark("v116 C138 one-star and diamond sources triggered", f6("C138", 1) && f6("C138", 2));
                 mark("v116 C138 diamond: fewer sources triggered than held", dHeld("C138") && live.Count(s => s.abilityId == "C138") > real.multiplierFactors.Count(f => f.abilityId == "C138"));
                 mark("v116 C01 / C43 diamond in the after-score plan", (dT("C01") && real.afterScorePlan.earnedGold >= cfg.Controller("C01").ParametersFor(2).goldPerValidSubmission) || (dT("C43") && real.afterScorePlan.upgradeRequested >= cfg.Controller("C43").ParametersFor(2).levelAddPerSource));
+                // p1.1.6 W5C (RULES_DELTA 11-b, 11-d, 11-f): two to five enchantments on one card, as endless mode allows them. A
+                // scoring card may carry all five kinds, a card that does not score (enchantRules.nonSubmitControllerIds) three.
+                var noScore = cfg.enchantRules.nonSubmitControllerIds; Func<AbilitySource, int> nE = s => s.enchantmentIds?.Length ?? 0;
+                for (int k = 2; k <= 5; k++) { int kk = k; mark("v116 endless enchantments: " + k + " on a triggered scoring card", !silence6 && live.Any(s => hitS(s) && nE(s) == kk && scoring(s) && !noScore.Contains(s.emitterDefinitionId))); }
+                for (int k = 2; k <= 3; k++) { int kk = k; mark("v116 endless enchantments: " + k + " on a card that does not score", st.controllers.Any(c => c.alive && noScore.Contains(c.definitionId) && c.definitionId != "C41" && c.Enchantments().Length == kk && !disabled.Contains(c.instanceId))); }
+                mark("v116 endless enchantments: C34 / C35 triggered with two or three (no scoring kind)", live.Any(s => hitS(s) && (s.abilityId == "C34" || s.abilityId == "C35") && s.emitterDefinitionId == s.abilityId && nE(s) >= 2));
+                mark("v116 endless enchantments: base10 or mult2 at place 3 to 5 of a triggered source", !silence6 && live.Any(s => hitS(s) && nE(s) >= 3 && s.enchantmentIds.Skip(2).Any(x => x == "base10" || x == "mult2")));
+                mark("v116 endless enchantments: both scoring kinds on a triggered source with four or five", !silence6 && live.Any(s => hitS(s) && nE(s) >= 4 && s.HasEnchantment("base10") && s.HasEnchantment("mult2")));
+                mark("v116 endless enchantments: four or five on a triggered diamond", !silence6 && dia.Any(s => hitS(s) && nE(s) >= 4 && scoring(s)));
+                mark("v116 endless enchantments: four or five under EnchantSilence", silence6 && live.Any(s => hitS(s) && nE(s) >= 4 && scoring(s)));
+                mark("v116 endless enchantments: four or five on a source that did not trigger", live.Any(s => !hitS(s) && nE(s) >= 4 && scoring(s)));
+                mark("v116 endless enchantments: four or five on a disabled card", st.controllers.Any(c => disabled.Contains(c.instanceId) && c.Enchantments().Length >= 4 && c.Enchantments().Any(x => x == "base10" || x == "mult2")));
+                mark("v116 endless enchantments: a triggered mimic of a card with four or five (copies none, 11-f)", mim.Any(s => hitS(s) && s.stateOwnerId != s.emitterId && byId[s.stateOwnerId].Enchantments().Length >= 4));
+                mark("v116 endless enchantments: slotless at place 3 to 5 with C151 / C48 triggered", st.controllers.Any(c => Array.IndexOf(c.Enchantments(), "slotless") >= 2) && live.Any(s => (s.abilityId == "C151" || s.abilityId == "C48") && hitS(s)));
             }
             // p1.1.6 W5B (RULES_DELTA 9): the starting sets. Every line "v116 set ..." must be exercised at least once (the lines
             // are registered for every set the configuration lists, so a set that is never drawn shows up as a gap).
@@ -1388,6 +1436,202 @@ public static class Program
         return 0;
     }
 
+    // ------------------------------------------------------------------ endless (p1.1.6 W5C)
+    /// <summary>p1.1.6 W5C: SHA-256 of the configuration text without its top-level `endless` block, in a canonical form (every
+    /// object's members in ordinal order, no white space, numbers as written), so that a copy whose only change is the `endless`
+    /// block - however it was written out - hashes the same and any other change does not.</summary>
+    public static string ConfigHashWithoutEndless(string json)
+    {
+        var root = System.Text.Json.Nodes.JsonNode.Parse(json.TrimStart('﻿')) as System.Text.Json.Nodes.JsonObject ?? throw new InvalidDataException("The configuration is not a JSON object.");
+        root.Remove("endless");
+        var text = new StringBuilder(); Canonical(root, text);
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString()))).ToLowerInvariant();
+    }
+    static void Canonical(System.Text.Json.Nodes.JsonNode node, StringBuilder text)
+    {
+        switch (node)
+        {
+            case null: text.Append("null"); break;
+            case System.Text.Json.Nodes.JsonObject o:
+                text.Append('{'); bool first = true;
+                foreach (var kv in o.OrderBy(kv => kv.Key, StringComparer.Ordinal)) { if (!first) text.Append(','); first = false; text.Append(JsonSerializer.Serialize(kv.Key)).Append(':'); Canonical(kv.Value, text); }
+                text.Append('}'); break;
+            case System.Text.Json.Nodes.JsonArray a:
+                text.Append('['); for (int i = 0; i < a.Count; i++) { if (i > 0) text.Append(','); Canonical(a[i], text); } text.Append(']'); break;
+            default: text.Append(node.ToJsonString()); break;
+        }
+    }
+    /// <summary>The won states of run --dump-won are read and written with these options (NaN and infinities kept as names).</summary>
+    static readonly JsonSerializerOptions WonJson = new JsonSerializerOptions { IncludeFields = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals };
+    public static JsonSerializerOptions WonStateJson => WonJson;
+
+    /// <summary>
+    /// p1.1.6 W5C `endless --states &lt;dir&gt; --out &lt;file&gt; [--config ...] [--endless-max-groups N] [--threads T] [--limit N]`: every
+    /// won_&lt;seed&gt;.json of the folder (run --dump-won) enters endless mode and plays on exactly as run --endless would have from
+    /// RunWon (the bot's memory is in the file), under the configuration given. Only the configuration's `endless` block may
+    /// differ from the one the states were saved under (ConfigHashWithoutEndless); any other difference refuses the whole
+    /// invocation (exit 2). The difficulty, the starting set and the bot's switches come from the files (one of each per folder);
+    /// giving them on the command line is refused. Output: the same `endless` summary and per-run records as run --endless.
+    /// </summary>
+    static int EndlessFromStates(string dir, string outPath, string configPath, string[] args)
+    {
+        if (dir == null || outPath == null) { Console.WriteLine("usage: endless --states <dir with won_<seed>.json> --out <x.json> [--config <cfg>] [--endless-max-groups 30] [--threads 4] [--limit N]"); return 2; }
+        if (!Directory.Exists(dir)) { Console.WriteLine("no such folder: " + dir); return 2; }
+        foreach (string flag in new[] { "--weak", "--prepared", "--lab", "--persona", "--no-diamond-pick", "--grant", "--dump-states", "--dump-won", "--first", "--seeds" })
+            if (args.Contains(flag)) { Console.WriteLine("endless: " + flag + " is taken from the saved runs, not from the command line"); return 2; }
+        var files = Directory.GetFiles(dir, "won_*.json").OrderBy(f => f, StringComparer.Ordinal).ToArray();
+        int limit = int.Parse(Arg(args, "--limit", "0"), CultureInfo.InvariantCulture); if (limit > 0) files = files.Take(limit).ToArray();
+        if (files.Length == 0) { Console.WriteLine("no won_*.json in " + dir); return 2; }
+        var states = files.Select(f => JsonSerializer.Deserialize<WonState>(File.ReadAllText(f), WonJson)).ToArray();
+        // The configuration: the same apart from `endless`, or refused.
+        var foreign = files.Where((f, i) => states[i].configShaWithoutEndless != ConfigShaWithoutEndless).ToArray();
+        if (foreign.Length > 0)
+        {
+            Console.WriteLine($"endless: refused - {foreign.Length} of {files.Length} states were saved under a configuration that differs from {configPath} outside its `endless` block (without endless: saved {states[Array.IndexOf(files, foreign[0])].configShaWithoutEndless}, given {ConfigShaWithoutEndless}); first: {Path.GetFileName(foreign[0])}");
+            return 2;
+        }
+        int sameBytes = states.Count(w => w.configSha256 == ConfigSha);
+        string Key(WonState w) => $"{w.difficulty}|{w.startSet}|{w.bot.weak}|{w.bot.prepared}|{w.bot.lab}|{w.bot.noDiamondPick}|{w.bot.persona}|{string.Join(",", w.bot.grant ?? Array.Empty<string>())}|{w.configVersion}";
+        if (states.Select(Key).Distinct().Count() != 1) { Console.WriteLine("endless: the folder mixes runs of several difficulties, starting sets or bot switches: " + string.Join("  ", states.Select(Key).Distinct())); return 2; }
+        var w0 = states[0];
+        if (args.Contains("--difficulty") && Difficulty != w0.difficulty) { Console.WriteLine($"endless: --difficulty {Difficulty}, but the states are {w0.difficulty}"); return 2; }
+        Difficulty = Runner.Difficulty = w0.difficulty; StartSet = w0.startSet; Runner.StartSet = w0.startSet;
+        Runner.Endless = true; Runner.Prepared = w0.bot.prepared; Runner.Lab = w0.bot.lab; Runner.NoDiamondPick = w0.bot.noDiamondPick; Runner.Grant = w0.bot.grant ?? Array.Empty<string>();
+        Runner.PersonaScript = w0.bot.persona == null ? null : Persona.Of(w0.bot.persona);
+        Console.WriteLine($"endless: {files.Length} won states from {dir} (difficulty {w0.difficulty}, starting set {w0.startSet}); configuration {(sameBytes == files.Length ? "identical to" : "differs only in `endless` from")} the one they were saved under ({sameBytes} of {files.Length} byte-identical); group cap {Runner.EndlessMaxGroups}");
+        var logs = new RunLog[files.Length]; int done = 0; var sw = System.Diagnostics.Stopwatch.StartNew();
+        Parallel.For(0, files.Length, Par, i =>
+        {
+            try { logs[i] = new Runner(cfg, P, new BotOptions { weak = states[i].bot.weak }).PlayEndlessFrom(states[i]); }
+            catch (Exception e) { Console.WriteLine(files[i] + " ERROR " + e.Message); logs[i] = states[i].main; logs[i].endless = new EndlessLog { maxGroups = Runner.EndlessMaxGroups, error = "ERROR:" + e.Message }; }
+            int d = Interlocked.Increment(ref done);
+            if (files.Length <= 32 || d % 20 == 0) Console.WriteLine($"  seed {logs[i].seed} done: {EndlessLine(logs[i].endless)}, {logs[i].endless?.seconds:F0}s");
+        });
+        var summary = EndlessSummary(logs, out int failures);
+        Console.WriteLine($"time={sw.Elapsed.TotalSeconds:F0}s");
+        File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configShaWithoutEndless = ConfigShaWithoutEndless, configPath, statesDir = dir,
+            savedConfigSha256 = states.Select(w => w.configSha256).Distinct().ToArray(), sameConfigBytes = sameBytes, difficulty = Difficulty, startSet = StartSet, states = files.Length,
+            endlessMaxGroups = Runner.EndlessMaxGroups, endless = summary, logs }, Pretty));
+        return failures == 0 ? 0 : 1;
+    }
+    /// <summary>
+    /// p1.1.6 W5C (acceptance W5C-5) `b11check --states &lt;dir&gt; --seed &lt;seed&gt;`: one saved won run (won_&lt;seed&gt;.json) plays its
+    /// endless part as the `endless` command does; then the four B11 powers (won and stop state, as they stand and without any
+    /// enchantment) are measured again: by the fast estimate (Runner.MeasurePower, the numbers in the run's b11 record) and by
+    /// the rules core (Runner.CoreCheck: the same simulated hands, every submission scored by ScoreCalculator.Evaluate, the
+    /// budgets by ControllerRules). Exit 0 when the two agree within 1e-9 for every hand and the budgets agree.
+    /// </summary>
+    static int B11Check(string dir, string seedText, string configPath, string[] args)
+    {
+        if (dir == null || seedText == null) { Console.WriteLine("usage: b11check --states <dir with won_<seed>.json> --seed <seed> [--config <cfg>]"); return 2; }
+        string file = Path.Combine(dir, "won_" + seedText + ".json"); if (!File.Exists(file)) { Console.WriteLine("no such file: " + file); return 2; }
+        var w = JsonSerializer.Deserialize<WonState>(File.ReadAllText(file), WonJson);
+        if (w.configShaWithoutEndless != ConfigShaWithoutEndless) { Console.WriteLine("b11check: refused - the state was saved under a configuration that differs outside `endless`"); return 2; }
+        Difficulty = Runner.Difficulty = w.difficulty; StartSet = Runner.StartSet = w.startSet; Runner.Endless = true; Runner.Prepared = w.bot.prepared; Runner.Lab = w.bot.lab; Runner.NoDiamondPick = w.bot.noDiamondPick;
+        Runner.Grant = w.bot.grant ?? Array.Empty<string>(); Runner.PersonaScript = w.bot.persona == null ? null : Persona.Of(w.bot.persona);
+        var won = JsonSerializer.Deserialize<WonState>(File.ReadAllText(file), WonJson).state;   // an untouched copy of the won state
+        var player = new Runner(cfg, P, new BotOptions { weak = w.bot.weak }); var log = player.PlayEndlessFrom(w);
+        var e = log.endless; if (e == null || e.b11 == null || !e.entered || e.error != null) { Console.WriteLine("b11check: the endless part did not run: " + (e?.error ?? e?.refusal ?? "-")); return 1; }
+        var stop = player.EndlessStopState; if (stop == null) { Console.WriteLine("b11check: no stop state"); return 1; }
+        Console.WriteLine($"b11check seed {w.seed} ({w.difficulty}): endless {EndlessLine(e)}; {Runner.B11Hands} hands, seed {Runner.B11Seed(w.seed):X}");
+        int bad = 0;
+        foreach (var (name, st, index, fastRecorded) in new[] { ("won", won, StageTable.IndexOfEndlessStage(cfg, 1), (e.b11.wonPower, e.b11.wonPowerBare)), ("stop", stop, stop.stage.stageIndex, (e.b11.stopPower, e.b11.stopPowerBare)) })
+        {
+            var ctx = Runner.B11Ctx(cfg, st, index); ulong seed = Runner.B11Seed(w.seed);
+            var full = new Runner(cfg, P, new BotOptions()).CoreCheck(st.Clone(), Runner.B11Hands, seed, ctx);
+            var bare = new Runner(cfg, P, new BotOptions()).CoreCheck(Runner.Bare(st), Runner.B11Hands, seed, ctx);
+            Console.WriteLine($"  {name} state, stage {index + 1} ({StageTable.At(cfg, index).stageKind}, target {ctx.target:R}); cards {string.Join(" ", st.controllers.Where(c => c.alive).Select(c => c.definitionId + (c.star == 2 ? "*" : "") + (c.Enchantments().Length > 0 ? ":" + string.Join("+", c.Enchantments()) : "")))}");
+            foreach (var (what, r, recorded) in new[] { ("as it stands", full, fastRecorded.Item1), ("no enchantment", bare, fastRecorded.Item2) })
+            {
+                bool okHands = r.differ == 0, okBudget = r.subs == r.coreSubs && r.rolls == r.coreRolls && r.cap == r.coreCap, okPower = Math.Abs(r.fast - r.core) <= 1e-9 * Math.Max(1, r.core), okRecorded = Math.Abs(r.fast - recorded) <= 1e-9 * Math.Max(1, recorded);
+                if (!(okHands && okBudget && okPower && okRecorded)) bad++;
+                Console.WriteLine($"    {what,-15} fast power {r.fast:R} (run's b11 record {recorded:R}), rules core {r.core:R}; hands {r.hands}, differing {r.differ}, max rel {r.maxRel:E2}; submissions {r.subs}/{r.coreSubs}, rolls {r.rolls}/{r.coreRolls}, capacity {r.cap}/{r.coreCap}{(okHands && okBudget && okPower && okRecorded ? "" : "  MISMATCH")}");
+            }
+            Console.WriteLine($"    no enchantment / as it stands: fast {bare.fast / full.fast:F4}, rules core {bare.core / full.core:F4}");
+        }
+        Console.WriteLine(bad == 0 ? "b11check: OK" : $"b11check: {bad} mismatches");
+        return bad == 0 ? 0 : 1;
+    }
+    static string EndlessLine(EndlessLog e) => e == null ? "-" : e.error != null ? "ERROR" : !e.entered ? "not entered (" + e.refusal + ")" : e.capped ? $"CAPPED after {e.groupsCleared} groups" : $"stopped at endless stage {e.stoppedAt} ({e.stopReason}), {e.groupsCleared} groups / {e.stagesCleared} stages cleared";
+    /// <summary>Nearest-rank quantile (the smallest value with at least q of the values at or below it); NaN when empty.</summary>
+    static double Quantile(IEnumerable<double> xs, double q) { var a = xs.OrderBy(x => x).ToArray(); return a.Length == 0 ? double.NaN : a[Math.Max(0, Math.Min(a.Length - 1, (int)Math.Ceiling(q * a.Length) - 1))]; }
+    /// <summary>
+    /// p1.1.6 W5C (DEV_PLAN 10 B10, B11): the endless part of the won runs among `logs` (those with an endless record). Played =
+    /// entered without an error (capped runs included, with the groups they cleared: a lower bound). Groups cleared = whole groups
+    /// among RunState.EndlessStagesCleared(). A group is reached by a played run that cleared every earlier group (a capped run
+    /// does not reach the group past the cap) and passed when its three stages are cleared. failures = errors + capped runs +
+    /// target mismatches + bad numbers + the self-checks of the endless part (mispredictions, refused commands, quote and roll
+    /// mismatches): every one of them makes the invocation exit 1.
+    /// </summary>
+    static object EndlessSummary(RunLog[] logs, out int failures)
+    {
+        var won = logs.Where(l => l != null && l.endless != null).ToArray(); var all = won.Select(l => l.endless).ToArray();
+        var played = all.Where(e => e.entered && e.error == null).ToArray(); var runs = played.Select(e => e.run).ToArray();
+        int errors = all.Count(e => e.error != null), capped = all.Count(e => e.capped), refused = all.Count(e => !e.entered && e.error == null);
+        int targetChecks = all.Sum(e => e.targetChecks), targetMismatch = all.Sum(e => e.targetMismatch), badNumbers = all.Sum(e => e.badNumbers);
+        int predicted = runs.Sum(r => r.predicted), mispredicted = runs.Sum(r => r.mispredicted), rejected = runs.Sum(r => r.rejected), shopRejected = runs.Sum(r => r.shopRejected), quoteMismatch = runs.Sum(r => r.quoteMismatch), rollMismatch = runs.Sum(r => r.rollMismatch);
+        int handsDealt = runs.Sum(r => r.stages.Sum(st => st.handRolls.Count));
+        failures = errors + capped + targetMismatch + badNumbers + mispredicted + rejected + shopRejected + quoteMismatch + rollMismatch;
+        Func<IEnumerable<int>, Dictionary<string, int>> hist = xs => xs.GroupBy(x => x).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(CultureInfo.InvariantCulture), g => g.Count());
+        Func<IEnumerable<string>, Dictionary<string, int>> tally = ids => ids.GroupBy(x => x ?? "-").OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count());
+        var groups = played.Select(e => (double)e.groupsCleared).ToArray(); var stagesCl = played.Select(e => (double)e.stagesCleared).ToArray();
+        int maxGroup = played.Length == 0 ? 0 : played.Max(e => e.groupsCleared) + 1;
+        var byGroup = Enumerable.Range(1, Math.Max(0, maxGroup)).Select(g =>
+        {
+            int reached = played.Count(e => e.stagesCleared >= 3 * (g - 1) && !(e.capped && g > e.maxGroups)), passed = played.Count(e => e.stagesCleared >= 3 * g);
+            return new { group = g, reached, passed, passPct = Pct(passed, reached) };
+        }).ToArray();
+        var endlessStages = runs.SelectMany(r => r.stages).ToArray();
+        var byStage = endlessStages.GroupBy(st => st.endlessStage).OrderBy(g => g.Key).Select(g => new
+        {
+            endlessStage = g.Key, group = g.First().endlessGroup, kind = g.First().kind, reached = g.Count(), cleared = g.Count(st => st.cleared), clearPct = Pct(g.Count(st => st.cleared), g.Count()),
+            powerOverTargetMedian = Median(g.Select(st => st.power / st.target)), safeOverTargetMedian = Median(g.Select(st => st.safe / st.target)), rawPowerOverTargetMedian = Median(g.Select(st => st.powerRaw / st.targetBase)),
+            targetMedian = Median(g.Select(st => st.target)), riskAcceptedPct = Pct(g.Count(st => st.risk), g.Count(st => st.riskOffered))
+        }).ToArray();
+        var stopCards = played.SelectMany(e => e.enchantsAtStop).ToArray(); var winCards = played.SelectMany(e => e.enchantsAtWin).ToArray();
+        var dl = runs.SelectMany(r => r.diamondLoot).ToArray(); var dlPicked = dl.Where(d => d.pick != "GOLD").ToArray(); var merges = runs.SelectMany(r => r.merges).ToArray();
+        var b11 = played.Where(e => e.b11 != null).Select(e => e.b11).ToArray();
+        Func<IEnumerable<double>, object> dist = xs => { var a = xs.Where(double.IsFinite).ToArray(); return new { n = a.Length, median = Median(a), p10 = Quantile(a, 0.10), p90 = Quantile(a, 0.90), min = a.Length == 0 ? double.NaN : a.Min(), max = a.Length == 0 ? double.NaN : a.Max() }; };
+        var summary = new
+        {
+            wonRuns = won.Length, entered = all.Count(e => e.entered), refused, refusals = tally(all.Where(e => !e.entered && e.error == null).Select(e => e.refusal)), errors, capped, played = played.Length, maxGroups = all.Length == 0 ? 0 : all[0].maxGroups,
+            // B10: groups cleared (whole groups), stages cleared, where and why the runs stopped.
+            groupsCleared = new { median = Median(groups), p90 = Quantile(groups, 0.90), max = groups.Length == 0 ? double.NaN : groups.Max(), histogram = hist(played.Select(e => e.groupsCleared)) },
+            stagesCleared = new { median = Median(stagesCl), p90 = Quantile(stagesCl, 0.90), max = stagesCl.Length == 0 ? double.NaN : stagesCl.Max(), histogram = hist(played.Select(e => e.stagesCleared)) },
+            group1PassPct = byGroup.Length == 0 ? double.NaN : byGroup[0].passPct, byGroup, byStage,
+            stopReasons = tally(played.Select(e => e.stopReason)), stoppedAtByKind = tally(runs.Select(r => r.failKind)),
+            // B10: every card's enchantments and the gold at the stop (and the enchantments at the win, for comparison).
+            enchantmentsPerCardAtStop = hist(stopCards), enchantmentsPerCardAtWin = hist(winCards), enchantmentsPerCardMeanAtStop = stopCards.Length == 0 ? double.NaN : stopCards.Average(), enchantmentsPerCardMeanAtWin = winCards.Length == 0 ? double.NaN : winCards.Average(),
+            goldAtStop = dist(played.Select(e => (double)e.goldAtStop)),
+            // Endless diamond upgrades (L7) and merges; the loot planned per group.
+            diamondLootDecisions = dl.Length, diamondLootGold = dl.Length - dlPicked.Length, diamondLootPicks = tally(dlPicked.Select(d => d.pick)), diamondLootByCycle = dl.GroupBy(d => d.cycle).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(CultureInfo.InvariantCulture), g => g.Count()),
+            entryLoot = tally(played.Select(e => e.entryLoot)), merges = merges.Length, mergedCards = tally(merges.Select(m => m.id)), diamondsAtStop = tally(runs.SelectMany(r => r.diamondsFinal).Select(d => d.origin)),
+            // B11: power without any enchantment / power, at the win and at the stop, and the change of the enchantments' share.
+            b11 = new { hands = Runner.B11Hands, bareOverFullAtWin = dist(b11.Select(b => b.wonRatio)), bareOverFullAtStop = dist(b11.Select(b => b.stopRatio)),
+                enchantShareAtWin = dist(b11.Select(b => 1 - b.wonRatio)), enchantShareAtStop = dist(b11.Select(b => 1 - b.stopRatio)), enchantShareGain = dist(b11.Select(b => b.wonRatio - b.stopRatio)),
+                enchantmentsAtWinPerRun = dist(b11.Select(b => (double)b.wonEnchants)), enchantmentsAtStopPerRun = dist(b11.Select(b => (double)b.stopEnchants)) },
+            // Self-checks of the endless part (all expected 0, except the counts of checks).
+            targetChecks, targetMismatch, firstTargetMismatch = all.Select(e => e.firstTargetMismatch).FirstOrDefault(x => x != null), badNumbers, firstBadNumber = all.Select(e => e.firstBadNumber).FirstOrDefault(x => x != null),
+            predicted, mispredicted, firstMisprediction = runs.Select(r => r.firstMisprediction).FirstOrDefault(x => x != null), rejected, firstRejection = runs.Select(r => r.firstRejection).FirstOrDefault(x => x != null),
+            shopRejected, firstShopRejection = runs.Select(r => r.firstShopRejection).FirstOrDefault(x => x != null), quoteMismatch, rollMismatch, handsDealt,
+            firstError = all.Select(e => e.error).FirstOrDefault(x => x != null),
+            secondsMean = played.Length == 0 ? 0 : played.Average(e => e.seconds), secondsMax = played.Length == 0 ? 0 : played.Max(e => e.seconds)
+        };
+        Console.WriteLine($"\np1.1.6 endless: won runs {summary.wonRuns}, entered {summary.entered}, refused {refused}, errors {errors}, capped {capped} (cap {summary.maxGroups} groups), played {played.Length}");
+        Console.WriteLine($"  groups cleared: median {summary.groupsCleared.median}, p90 {summary.groupsCleared.p90}, max {summary.groupsCleared.max}; histogram " + string.Join(" ", summary.groupsCleared.histogram.Select(kv => kv.Key + ":" + kv.Value))
+            + $"; stages cleared median {summary.stagesCleared.median}, max {summary.stagesCleared.max}");
+        Console.WriteLine("  by group (reached/passed pass%): " + string.Join("  ", byGroup.Select(g => $"{g.group}:{g.reached}/{g.passed} {g.passPct:F0}%")) + $"; group 1 pass {summary.group1PassPct:F1}%");
+        Console.WriteLine("  by endless stage (reached/cleared, median power/target): " + string.Join("  ", byStage.Select(st => $"{st.endlessStage}{st.kind[0]}:{st.reached}/{st.cleared} {st.powerOverTargetMedian:F2}")));
+        Console.WriteLine("  stop reasons: " + string.Join(" ", summary.stopReasons.Select(kv => kv.Key + ":" + kv.Value)) + "; stopped at stage kind: " + string.Join(" ", summary.stoppedAtByKind.Select(kv => kv.Key + ":" + kv.Value)));
+        Console.WriteLine($"  enchantments per card at the stop: " + string.Join(" ", summary.enchantmentsPerCardAtStop.Select(kv => kv.Key + ":" + kv.Value)) + $" (mean {summary.enchantmentsPerCardMeanAtStop:F2}); at the win: " + string.Join(" ", summary.enchantmentsPerCardAtWin.Select(kv => kv.Key + ":" + kv.Value)) + $" (mean {summary.enchantmentsPerCardMeanAtWin:F2})");
+        Console.WriteLine($"  endless diamond upgrades: {dl.Length} decisions ({dl.Length - dlPicked.Length} gold), picks " + string.Join(" ", summary.diamondLootPicks.Take(15).Select(kv => kv.Key + "x" + kv.Value)) + $"; merges {merges.Length}: " + string.Join(" ", summary.mergedCards.Take(15).Select(kv => kv.Key + "x" + kv.Value)));
+        Console.WriteLine($"  B11 (power without enchantments / power, median p10-p90): at the win {Median(b11.Select(b => b.wonRatio)):F3} {Quantile(b11.Select(b => b.wonRatio), 0.1):F3}-{Quantile(b11.Select(b => b.wonRatio), 0.9):F3}, at the stop {Median(b11.Select(b => b.stopRatio)):F3} {Quantile(b11.Select(b => b.stopRatio), 0.1):F3}-{Quantile(b11.Select(b => b.stopRatio), 0.9):F3}; share gain (win ratio - stop ratio) median {Median(b11.Select(b => b.wonRatio - b.stopRatio)):F3}");
+        Console.WriteLine($"  self-checks: targets {targetChecks} checked, {targetMismatch} mismatched" + (targetMismatch > 0 ? " (first: " + summary.firstTargetMismatch + ")" : "") + $"; bad numbers {badNumbers}" + (badNumbers > 0 ? " (first: " + summary.firstBadNumber + ")" : "")
+            + $"; predictions {predicted}, mispredicted {mispredicted}" + (mispredicted > 0 ? " (first: " + summary.firstMisprediction + ")" : "") + $"; refused optional {rejected}, shop {shopRejected}" + (shopRejected > 0 ? " (first: " + summary.firstShopRejection + ")" : "")
+            + $"; quote mismatches {quoteMismatch}; roll mismatches {rollMismatch} of {handsDealt} hands" + (errors > 0 ? "; first error: " + summary.firstError : ""));
+        return summary;
+    }
+
     // ------------------------------------------------------------------ runs
     static double Median(IEnumerable<double> xs) { var a = xs.OrderBy(x => x).ToArray(); return a.Length == 0 ? double.NaN : a[a.Length / 2]; }
     static double Pct(int part, int whole) => whole == 0 ? 0 : 100.0 * part / whole;
@@ -1400,11 +1644,14 @@ public static class Program
             catch (Exception e) { Console.WriteLine("seed " + (first + (uint)i) + " ERROR " + e.Message); logs[i] = new RunLog { seed = first + (uint)i, fail = "ERROR:" + e.Message }; }
             int d = Interlocked.Increment(ref done); if (d % 20 == 0) Console.WriteLine($"  {d}/{seeds} runs, {sw.Elapsed.TotalSeconds:F0}s");
             // A small batch (a smoke run) names every finished seed, so a run that does not end can be told apart.
-            if (seeds <= 32) Console.WriteLine($"  seed {first + (uint)i} done: {(logs[i].won ? "won" : "reached " + logs[i].reached)}, {logs[i].seconds:F0}s");
+            if (seeds <= 32) Console.WriteLine($"  seed {first + (uint)i} done: {(logs[i].won ? "won" : "reached " + logs[i].reached)}{(logs[i].endless != null ? "; endless " + EndlessLine(logs[i].endless) : "")}, {logs[i].seconds:F0}s{(logs[i].endless != null ? " + " + logs[i].endless.seconds.ToString("F0", CultureInfo.InvariantCulture) + "s" : "")}");
         });
         var ok = logs.Where(l => l.fail == null || !l.fail.StartsWith("ERROR")).ToArray();
         double winRate = 100.0 * ok.Count(l => l.won) / Math.Max(1, ok.Length);
-        Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length} wins={ok.Count(l => l.won)} ({winRate:F1}%) difficulty={Difficulty} startSet={StartSet}{(Runner.Grant.Length > 0 ? " grant=" + string.Join(",", Runner.Grant) : "")} bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")}{(Runner.NoDiamondPick ? "+noDiamondPick" : "")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
+        // p1.1.6 W5C: an error of a run's endless part (an exception, or the group cap reached) is an error of the invocation; the
+        // run's main line still counts in every main-line figure below (runs = the runs whose main line ran without an error).
+        int endlessErrors = ok.Count(l => l.endless != null && (l.endless.error != null || l.endless.capped));
+        Console.WriteLine($"\nruns={ok.Length} errors={seeds - ok.Length + endlessErrors}{(Runner.Endless ? $" (main line {seeds - ok.Length}, endless {endlessErrors})" : "")} wins={ok.Count(l => l.won)} ({winRate:F1}%) difficulty={Difficulty} startSet={StartSet}{(Runner.Grant.Length > 0 ? " grant=" + string.Join(",", Runner.Grant) : "")} bot={(weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner")}{(Runner.NoDiamondPick ? "+noDiamondPick" : "")}{(Runner.Endless ? " endless(max " + Runner.EndlessMaxGroups + " groups)" : "")} seeds={first}..{first + (uint)seeds - 1} time={sw.Elapsed.TotalSeconds:F0}s");
         if (Runner.PersonaScript != null)
         {
             // p1.1.2 W5b: formed = two core cards by stage 10; the clear rate of formed and not formed runs.
@@ -1670,6 +1917,9 @@ public static class Program
             + "; all runs: " + (v116.diamondOriginsAllRuns.Count == 0 ? "none" : string.Join(" ", v116.diamondOriginsAllRuns.Select(kv => kv.Key + ":" + kv.Value))));
         Console.WriteLine($"  win rate of runs with a merge {v116.winPctWithMerge:F1}%, without {v116.winPctWithoutMerge:F1}% (descriptive only)");
         if (Runner.DumpDir != null) Console.WriteLine($"state dumps: {Directory.GetFiles(Runner.DumpDir, "state_*.json").Length} files in {Runner.DumpDir}");
+        if (Runner.WonDir != null) Console.WriteLine($"won states (run --dump-won): {Directory.GetFiles(Runner.WonDir, "won_*.json").Length} files in {Runner.WonDir}");
+        // p1.1.6 W5C: the endless part of the won runs (B10, B11).
+        int endlessFailures = 0; object endless = Runner.Endless ? EndlessSummary(ok, out endlessFailures) : null;
         // p1.1.6 W5B (RULES_DELTA 9): what the starting set gave these runs. The start (dice, cards, colour levels, slots) of
         // every run, as distinct values (one set per invocation, so one value each is expected); the slots at the end; the
         // rolls every hand was dealt, by its case: no rolls modifier and no item rolls (keyed by the roll enchantments the
@@ -1705,11 +1955,11 @@ public static class Program
             var summary = new { winRatePct = winRate, deathsByStage = deathList.ToDictionary(g => g.Key.ToString(), g => g.Value), deathShareByBlockPct = blockShare, deathsByStageKind = deathsByKind,
                 lastStagePowerOverTargetMedian = lastRaw, lastStagePowerOverTargetWithModifierMedian = lastMod, clearPctByStage = clearByStage.Skip(1).ToArray(),
                 difficulty = Difficulty, startSet = StartSet, targets = Enumerable.Range(0, cfg.stages.Length).Select(Target).ToArray(), stageKinds = cfg.stages.Select(s => s.stageKind).ToArray(), riskTargetFactor = 1.5 };
-            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configPath, difficulty = Difficulty, startSet = StartSet, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.NoDiamondPick ? "+noDiamondPick" : "") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length, wins = ok.Count(l => l.won),
+            File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configShaWithoutEndless = ConfigShaWithoutEndless, configPath, difficulty = Difficulty, startSet = StartSet, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.NoDiamondPick ? "+noDiamondPick" : "") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length + endlessErrors, mainLineErrors = seeds - ok.Length, endlessErrors, endlessMaxGroups = Runner.Endless ? Runner.EndlessMaxGroups : 0, endless, wins = ok.Count(l => l.won),
                 plannerSelfCheck = new { predicted, mispredicted }, rejectedOptionalCommands = rejected, rejectedShopCommands = shopRejected,
                 shopRejections = logs.SelectMany(l => l.shopRejections.Select(reason => new { l.seed, reason })).ToArray(), quoteMismatches = quoteMismatch, rollMismatches = rollMismatch, summary, stages = stageRows, stageKinds = kindRows, pressure, bossModifiers = bossRows, bossLab = labRows, loot = lootRows, duplicates,
                 gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, v116, startingSet = sets, logs }, Pretty));
         }
-        return seeds == ok.Length && mispredicted == 0 && rejected == 0 && shopRejected == 0 && quoteMismatch == 0 && rollMismatch == 0 ? 0 : 1;
+        return seeds == ok.Length && mispredicted == 0 && rejected == 0 && shopRejected == 0 && quoteMismatch == 0 && rollMismatch == 0 && endlessFailures == 0 ? 0 : 1;
     }
 }

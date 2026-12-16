@@ -4,7 +4,7 @@
 （`DicePrototype/Assets/Game/Core/Rules` 与 `Core/Session`），不修改游戏工程里的任何文件，也不被游戏加载。
 
 p1.1.6（卡牌星级、钻石卡、自动合成、首领奖励“钻石升级”）的改动写在下面“p1.1.6 的改动与测量”一节，起始骰组（`--start-set`）在“p1.1.6 起始骰组（W5B）”一节，
-p1.1.5 的在“p1.1.5 的改动与测量”一节，p1.1.1 的在“p1.1.1 的改动与测量”一节；更早版本的小节保留原文。凡有不一致，以版本最新的一节为准。无尽模式（`--endless`）还没有做。
+p1.1.5 的在“p1.1.5 的改动与测量”一节，p1.1.1 的在“p1.1.1 的改动与测量”一节；更早版本的小节保留原文。凡有不一致，以版本最新的一节为准。无尽模式（`run --endless`、`run --dump-won`、`endless`、`b11check`）在“p1.1.6 无尽模式（W5C）”一节。
 
 ## 它做什么
 
@@ -15,6 +15,8 @@ p1.1.5 的在“p1.1.5 的改动与测量”一节，p1.1.1 的在“p1.1.1 的�
 | `scen` | 手工搭好的场景：骰面养成的终态、乘区四件套、裸装过关概率，以及 v1.0 各新流派的成型状态 |
 | `run` | 机器人通过真实的 `GameSession` 用合法命令打完整局，输出逐关到达率、通过率、金币收支、购买统计、死亡分布，以及 v1.0 的关卡类型、首领减益、战利品、高压挑战统计。p1.1.5：`--difficulty D1..D5` 选难度（缺省 D1） |
 | `diamond` | p1.1.6：读 `run --dump-states` 写出的通关局状态，对每张持有的卡给出“升成钻石”与“换成三张一星”的实力（见 p1.1.6 一节） |
+| `endless` | p1.1.6 W5C：读 `run --dump-won` 存下的通关局，各自进入无尽打到止步；配置只许 `endless` 一节不同（见“p1.1.6 无尽模式（W5C）”） |
+| `b11check` | p1.1.6 W5C：一个存下的通关局，把 B11 的四个实力（通关、止步 × 原样、去掉附魔）用规则核心逐手重算一遍，与快速估计对照 |
 | `trace` | 把机器人指定种子的一局命令录成 JSON。`--steps` 指定前缀长度，`--full` 录到胜利或失败，供打包后的游戏回放并截图。p1.1.5：同样接受 `--difficulty` |
 
 ## 运行
@@ -103,6 +105,58 @@ python tools/balance_sim/calibrate.py solve   --fit run_p115_d3_300.json --base 
   （保守实力 ≥ 1.3 × 1.5 × 目标）；首领关沿用该种子记录下来的“带减益 ÷ 不带减益”比例。它不知道目标变了以后机器人会怎样改变购物。
   `solve` 按目标反推：给定通关率，让六个四关段的死亡数相等、首领关比同段其他关难 `--boss-gap`、任何一关不低于 `--min-clear`。
 - `make_candidate.py`、`fill_plan.py` 与 `report_tables.py` 是 v0.8 方案用的旧脚本，输入是 `baseline/` 里冻结的旧配置。
+
+## p1.1.6 无尽模式（W5C）
+
+工作包 W5C（`docs/specs/v116/briefs/W5C_SIM_ENDLESS.md`）。规则依据：`docs/specs/v116/RULES_DELTA.md` §10、§11、`docs/specs/v116/M3_NOTES.md`（§6 是写给本包的清单）与会话代码
+（`Core/Rules/StageTable.cs`、`Core/Session/GameSession.Endless.cs`、`ControllerRules` 的多附魔）。做法、查过的读取点、机器人的无尽打法与已知局限在 `docs/specs/v116/W5C_NOTES.md`。
+进入无尽、组计划、目标、贿赂、止步、多附魔都由会话决定（模拟器编译的就是它），这里只补模拟器**自己算**、**自己假设只有 24 关**或**自己决定**的地方。
+
+```powershell
+New-Item -ItemType Directory -Force artifacts/cache/v116/w5c | Out-Null
+dotnet build tools/balance_sim/BalanceSim.csproj -c Release -o artifacts/cache/v116/w5c/bin
+$sim = "artifacts/cache/v116/w5c/bin/BalanceSim.dll"
+# 通关局进入无尽打到止步（组数上限缺省 30，打满上限按错误报告）；--dump-won 另把每个通关局在 RunWon、进入无尽之前存成 won_<种子>.json
+dotnet $sim run --endless --endless-max-groups 30 --dump-won artifacts/cache/v116/w5c/won_D3 --first 5000 --seeds 16 --threads 4 --difficulty D3 --out run_endless_D3.json --log run_endless_D3.log
+# 只存通关局、不进无尽（之后用 endless 命令换无尽参数反复接着打）
+dotnet $sim run --dump-won artifacts/cache/v116/w5c/won_D3 --first 5000 --seeds 300 --threads 4 --difficulty D3 --out run_D3.json --log run_D3.log
+# 从存下的通关局接着打无尽；--config 只许 endless 一节与存状态时不同，否则整批拒绝（退出码 2）
+dotnet $sim endless --states artifacts/cache/v116/w5c/won_D3 --config <只改了 endless 的候选配置> --threads 4 --out endless_D3.json --log endless_D3.log
+# B11 的手算核对：一个通关局的四个实力用规则核心逐手重算
+dotnet $sim b11check --states artifacts/cache/v116/w5c/won_D3 --seed 5003
+```
+
+- **参数**：`run --endless`：通关后先问 `GameSession.EnterEndlessError()`，可以进入就发 `EnterEndless`，之后照常打，到 `EndlessEnded` 结束。`--endless-max-groups <n>`（缺省 30，1–999，只能与 `--endless` 一起给，或给 `endless` 命令）：
+  打完第 n 组的对局在第 n + 1 组第 1 关的关卡预览处停下，记为错误（每局记录的 `endless.capped`、汇总的 `capped`，计入顶层 `errors`，退出码 1），不是悄悄截断。不带 `--endless` 时行为与改动前相同（W5C-2）。
+  `--endless` 只给 `run`（`trace` 等给了就报错退出）。
+- **`run --dump-won <目录>`**（带不带 `--endless` 都可以）：每个通关局在 `RunWon`、发 `EnterEndless` 之前写一个 `won_<种子>.json`（`WonState`）：去掉命令回执、上一条命令的效果与随机记录的完整 `RunState`（没有规则读它们；命令编号由 `seq` 接着数），
+  机器人在 `RunState` 之外、影响以后决定的内存（命令计数、两个规划器的随机流、钻石来历、最后记下的一手、本次的开关与人格脚本是否仍生效；见 W5C_NOTES §5），主线的整局记录（商店估计读的“习惯”来自它的各关记录），
+  配置文件的 SHA-256 与**去掉 `endless` 一节后的散列**（把 JSON 解析后删掉顶层 `endless`，各对象的成员按序号排序、去掉空白、数字照原文写，再取 SHA-256；所以只改了 `endless` 的副本不管怎么写出来散列都相同，改了别处就不同）。
+  已有的 `--dump-states`（进入第 24 关时的状态，`diamond` 命令读）不变。
+- **`endless --states <目录> --out <文件> [--config] [--endless-max-groups] [--threads] [--limit N]`**：读目录里全部 `won_*.json`，各自从存下的状态发 `EnterEndless` 接着打，输出与 `run --endless` 的无尽部分同格式（顶层 `endless` 汇总、`logs[].endless`）。
+  配置去掉 `endless` 后的散列与任何一个文件不同就整批拒绝（退出码 2）；一个目录只能是一个难度、一个骰组、同一组机器人开关（`--weak`、`--prepared`、`--lab`、`--persona`、`--no-diamond-pick`、`--grant`），这些都从文件里取，命令行给了就拒绝。
+  同一配置下每局的无尽结果与 `run --endless` 逐局相同（W5C-4）。
+- **`b11check --states <目录> --seed <种子>`**：见下面 B11。
+- **关卡读取**：`Runner.cs`、`Fast.cs` 不再按下标读 `cfg.stages`，也不再自己用 `stageIndex / 3` 算周期：关卡、类型、目标、高压目标、周期都走 `StageTable`（`At`、`NormalTarget`、`RiskTarget`、`CycleOf`、`EndlessModifierPool`），
+  快速计分器的“这一关是不是首领关、目标多少”在无尽里读无尽关本身（主线上仍停在第 24 关，与改动前相同）。`Program.cs`、`Combos.cs` 里剩下的读法只在分析命令与主线汇总里（24 关）。逐处清单在 W5C_NOTES §3。
+- **机器人的无尽打法**：沿用主线。会话决定贿赂首领（一轮最后一组既不上架也不能买）、附魔台与点化的对象（还缺被允许种类的卡）、首领奖励的种类（L7 的无尽权重与每 3 个首领的保底），机器人照常从货架与奖励里看到什么估什么。
+  无尽没有“最后一关”：估值里数“还剩几关、几家店、几个首领”的地方（经济卡、成长预估的视野、玻璃骰、扩充货架 O05、扩充栏位 O08、利息上限 O10）在无尽里把下一关之后第 6 关（`EndlessStagesAhead`，两组，与成长预估的视野 6 关相同）当作最后一关，与主线对第 24 关的处理相同。
+  附魔台（O11）、点化（C114）的估值沿用现有启发式（不按实力估值），理由见 W5C_NOTES §4。
+- **每关自检**：每个无尽关的预览处，会话给的本关目标（首领的目标百分比减益已乘上）与周期面板上本组三关的普通、高压、高压挑战目标，和 `StageTable.EndlessTargets` 以及模拟器自己按规则细则 10.2-b–d 写的算法（`Runner.IndependentEndlessTargets`，不经 `StageTable`）三方对照，
+  不同就计入 `targetMismatch`；金币、得分为负，目标或实力估计不是有限正数，计入 `badNumbers`。两者与原有的计划自检、被拒命令、预告不一致、每手投掷自检一样应为 0，非 0 时退出码 1。
+- **输出**：每个通关局的 `logs[].endless`（`EndlessLog`）：`entered` / `refusal`、`stagesCleared`（`RunState.EndlessStagesCleared()`）、`groupsCleared`（其中的整组数）、`stoppedAt`（“止步第 N 关”的 N，打满上限时 0）、`stopReason`（会话的 `failureReason`，或 `capped`）、
+  `capped`、`error`、`entryLoot` 与 `groupPlan`（每组的“减益:奖励”）、`goldAtStop`、`enchantsAtStop` / `enchantsAtWin`（止步与通关时每张卡的附魔数）、`entryShop`（进入时那家店）、`run`（无尽部分的 `RunLog`：
+  `stages` 的 `stage` 是位置 + 1，无尽第 1 关是 25，另有 `endlessStage`、`endlessGroup`；每关的 `power`、`target` 等与主线同义，“实力 ÷ 目标”= `power / target`；`merges`、`diamondLoot`、各项自检、终局的 `finalBuild`）、`b11`、`seconds`。
+  `logs[]` 其余字段是主线到 `RunWon` 为止的记录（终局的卡、等级、钻石也是 `RunWon` 时的），与不带 `--endless` 时相同。顶层 `endless` 汇总：通关、进入、拒绝进入、错误、打满上限、实际打的局数；
+  止步组数与关数的中位数、九成位（最近秩）、最大值与直方图；每组的到达数、通过数、通过率（`group1PassPct` 单列）；每个无尽关的到达、通过、实力 ÷ 目标的中位数；止步原因；止步与通关时每张卡附魔数的分布；止步时的金币；
+  无尽里的钻石升级与合成；B11；各项自检。屏幕日志有同样的摘要。“实力”沿用现有口径：机器人进关时的估计（每手均分 × 提交次数，带本关减益，不带成长预支）。
+- **B11**：每个通关局在通关状态（`RunWon`，按无尽第 1 关估）与止步状态（止步那一关的预览，按那一关估；打满上限时是上限之后第 1 关）各量一次“去掉全部卡牌附魔后的实力 ÷ 原实力”（`b11.wonRatio`、`stopRatio`；附魔贡献 = 1 − 比值）。
+  实力 = `Runner.MeasurePower`（256 手，每局一个种子，两种构筑同一批模拟手，不带首领减益，不预支成长），由另一个 `Runner` 量，不动机器人的状态。去掉附魔时卡全部保留（原来不占栏位的卡也留着，哪怕放不下）；
+  投掷、提交次数、容量由规则核心按去掉附魔后的卡重算（少了投掷附魔、提交附魔的次数），空栏位按 `max(0, 栏位 − 占用)`（留白、C48 因此可能读 0）。汇总给两处比值、附魔贡献及其差（`enchantShareGain` = 通关比值 − 止步比值，即无尽里附魔贡献的增量）的分布。
+  `b11check` 把一局的这四个实力再算一遍：同一批模拟手，每一手按手牌造 `SubmissionSnapshot` 交给 `ScoreCalculator.Evaluate` 计分，次数与容量问 `ControllerRules`，与快速估计及记录里的数逐项对照（构筑里有 C53、C137 时拒绝，换一局）。
+- **`verify`**：三分之一的样例是“无尽样例”：其中每张卡一半的概率带 2 到它允许的全部种类（计分卡 5 种、不计分的卡 3 种，`ControllerRules.AllowedEnchantments`）的附魔，次序随机；这部分抽取用单独的随机流（种子 9117），其余抽取不变。
+  覆盖表新增 `v116 endless enchantments:` 开头的条目（任何一条为 0 即失败）：计分卡 2、3、4、5 个附魔且触发；不计分的卡 2、3 个；C34 / C35 带 2–3 个时触发；计分附魔在列表第 3–5 位；四五个附魔里两种计分附魔都在；
+  触发的钻石带四五个；沉默下、没触发、被禁用的卡带四五个；模仿一张带四五个附魔的卡（不复制附魔，11-f）；不占栏位在列表第 3–5 位时留白或 C48 触发。快速计分器本来就按附魔列表读（`AbilitySource.HasEnchantment`，投掷、提交、不占栏位由 `ControllerRules` 按卡算），没有改。
 
 ## p1.1.6 起始骰组（W5B）
 

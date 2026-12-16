@@ -425,6 +425,15 @@ public sealed class Build
 
     /// <summary>p1.1.6 (RULES_DELTA 9.2): the rolls per hand the run's starting set adds (GameSession.SetRollsDelta).</summary>
     public static int SetRollsDelta(GameConfig cfg, RunState s) => cfg.StartingSet(s == null ? null : s.startingSetId).rollsPerHandDelta;
+    /// <summary>p1.1.6 W5C: the place of the stage a state is about (the running or previewed stage, or after its settlement the
+    /// next one). On the main line it stops at stage 24 (as before endless mode: a won run looks at its last stage); in endless
+    /// mode it is the endless stage itself, at most the last one the rules know (StageTable.MaxEndlessIndex).</summary>
+    public static int StageIndexAhead(GameConfig cfg, RunState s)
+    {
+        if (s.stage == null) return 0;
+        int index = s.stage.stageIndex + (s.stage.settled ? 1 : 0);
+        return Math.Min(s.endless ? StageTable.MaxEndlessIndex(cfg) : StageTable.FinalMainIndex(cfg), index);
+    }
 
     public static Build From(RunState s, Params P, bool inStage, bool large = false, bool small = false, StageCtx ctx = null)
     {
@@ -503,10 +512,12 @@ public sealed class Build
         b.submissions = ctx != null && ctx.submissions > 0 ? ctx.submissions : ControllerRules.SubmissionBudget(all, cfg, bindings, budgetRules);
         b.wallet = s.gold; b.ordinal = started ? s.stage.submissionOrdinal : 0;
         // Stage kind: the running stage, the stage being previewed, or (after settlement) the next one.
-        int stageIndex = s.stage == null ? 0 : Math.Min(cfg.stages.Length - 1, s.stage.stageIndex + (s.stage.settled ? 1 : 0));
-        b.boss = ctx != null ? ctx.boss : cfg.stages[stageIndex].stageKind == "boss";
+        // p1.1.6 W5C (RULES_DELTA 10.2): read through StageTable, so a run in endless mode reads its endless stage (past stage 24);
+        // a run that has not entered endless mode stops at the main line's last stage as before.
+        int stageIndex = StageIndexAhead(cfg, s);
+        b.boss = ctx != null ? ctx.boss : StageTable.At(cfg, stageIndex).IsBoss;
         // p1.1.5: the normal target of that stage at the run's difficulty (RULES_DELTA 8).
-        if (!started) { b.stageScore = 0; b.stageTarget = ctx != null && ctx.target > 0 ? ctx.target : double.Parse(cfg.StageNormalTarget(s.difficultyId, stageIndex), System.Globalization.CultureInfo.InvariantCulture); }
+        if (!started) { b.stageScore = 0; b.stageTarget = ctx != null && ctx.target > 0 ? ctx.target : double.Parse(StageTable.NormalTarget(cfg, s.difficultyId, stageIndex), System.Globalization.CultureInfo.InvariantCulture); }
         if (started)
         {
             foreach (string id in s.stage.primaryHandsUsed) b.usedHands |= 1 << P.hIndex[id];

@@ -155,6 +155,61 @@ class StartingSetTests(unittest.TestCase):
         self.assertEqual(calibrate.tier_and_set({"difficulty": "D2"}), "D2")
 
 
+class EndlessTests(unittest.TestCase):
+    """W5C (RULES_DELTA 10, 11-d): the simulator reads the stages of a run through StageTable, never the configured table
+    by index (endless stages lie past stage 24), and its endless mode has a group cap that is reported, not a silent cut."""
+
+    @staticmethod
+    def sources():
+        return {p.name: p.read_text(encoding="utf-8-sig") for p in SIM.glob("*.cs") if p.name != "ConfigValidationRelaxed.cs"}
+
+    def test_the_bot_and_the_fast_scorer_read_stages_through_the_stage_table(self):
+        # Runner.cs and Fast.cs drive and value real runs, endless ones included: no read of cfg.stages, no cycle
+        # computed by hand, and the configured targets only where B(0) of the endless formula is read (stage 24).
+        for name in ("Runner.cs", "Fast.cs"):
+            text = self.sources()[name]
+            self.assertNotRegex(text, r"cfg\.stages\b", name)
+            self.assertNotRegex(text, r"stageIndex\s*/\s*3", name)
+            for line in text.splitlines():
+                if re.search(r"\bcfg\.Stage(Normal|Risk)Target\(", line):
+                    self.assertIn("IndependentEndlessTargets", line, f"{name}: {line.strip()}")
+
+    def test_the_analysis_modes_that_still_read_the_table_are_the_known_ones(self):
+        # Program.cs / Combos.cs read cfg.stages only in the analysis modes and the main-line summary (24 stages by design).
+        allowed = {
+            "Program.cs": ("stageReached", "var stage = cfg.stages[si]", "clearByStage = new double[cfg.stages.Length + 1]", "for (int k = 1; k <= cfg.stages.Length; k++)",
+                           "kind = cfg.stages[k - 1].stageKind", "int blocks = (cfg.stages.Length + 3) / 4", "cfg.stages[Math.Max(1, l.reached) - 1].stageKind",
+                           "int lastStage = cfg.stages.Length", "targets = Enumerable.Range(0, cfg.stages.Length)"),
+            "Combos.cs": ("for (int i = 0; i < cfg.stages.Length; i++) if (r.stage >=", "Array.FindIndex(cfg.stages, x => x.stageId == parts[0])"),
+        }
+        for name, texts in allowed.items():
+            for line in self.sources()[name].splitlines():
+                if re.search(r"cfg\.stages\b", line):
+                    self.assertTrue(any(t in line for t in texts), f"{name}: a new read of cfg.stages: {line.strip()}")
+
+    def test_endless_mode_has_a_reported_group_cap(self):
+        runner, program = self.sources()["Runner.cs"], self.sources()["Program.cs"]
+        self.assertIn("public static bool Endless; public static int EndlessMaxGroups = 30;", runner)
+        self.assertIn('"--endless-max-groups"', program)
+        # the cap stops the run as an error (EndlessLog.capped) and the invocation exits 1
+        self.assertRegex(runner, r"endlessLog\.capped = true")
+        self.assertRegex(program, r"failures = errors \+ capped \+")
+        self.assertIn("errors = seeds - ok.Length + endlessErrors", program)
+        self.assertIn("EnterEndlessError()", runner)
+
+    def test_the_endless_command_refuses_a_configuration_changed_outside_endless(self):
+        program = self.sources()["Program.cs"]
+        self.assertIn('case "endless": return EndlessFromStates(', program)
+        self.assertIn('root.Remove("endless")', program)
+        self.assertRegex(program, r"configShaWithoutEndless != ConfigShaWithoutEndless")
+
+    def test_verify_covers_two_to_five_enchantments(self):
+        program = self.sources()["Program.cs"]
+        self.assertIn("var enchRnd = new Random(9117);", program)
+        self.assertIn('"v116 endless enchantments: " + k + " on a triggered scoring card"', program)
+        self.assertIn("for (int k = 2; k <= 5; k++)", program)
+
+
 class MakeTargetsTests(unittest.TestCase):
     def test_the_shipped_p116_configuration_is_a_valid_source(self):
         cfg = config()

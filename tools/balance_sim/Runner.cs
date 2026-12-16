@@ -35,6 +35,57 @@ public sealed class DiamondCardLog { public string id, instanceId, origin; }
 /// <summary>p1.1.6 run --dump-states: one won run as it entered the last stage (the session's full RunState, without its
 /// command receipts and last effects). W5B: startSet = the run's starting set (the state carries it too).</summary>
 public sealed class StateDump { public uint seed; public string difficulty, startSet, configVersion, configSha256; public RunState state; }
+
+/// <summary>p1.1.6 W5C (docs/specs/v116/RULES_DELTA.md 10, 11-d): what a won run did in endless mode (run --endless, or the
+/// `endless` command from a saved won state). entered = EnterEndless was accepted (refusal = GameSession.EnterEndlessError()
+/// when it was not); stagesCleared = RunState.EndlessStagesCleared() at the end, groupsCleared = whole groups of three among
+/// them; stoppedAt = N of "endless stopped at stage N" (RunState.endlessStoppedAt; 0 when capped), stopReason = the session's
+/// failureReason, or "capped" when the run reached the group cap (--endless-max-groups) and was stopped there - an error, never
+/// a silent truncation (DEV_PLAN 14). error = an exception of the endless part (the main line stands as it was at RunWon).
+/// entryLoot / groupPlan = the loot kind drawn on entering and every endless group's plan as "modifier:loot". goldAtStop and
+/// enchantsAtStop (enchantments per live card) describe the terminal state; enchantsAtWin the won state. entryShop = the shop
+/// that comes with entering (it follows stage 24); run = the endless part of the run as a RunLog: its stages (stage = place + 1,
+/// so endless stage 1 is 25), merges, diamond-upgrade decisions, self-checks and terminal build. targetChecks / targetMismatch:
+/// every endless stage preview compares the session's targets with StageTable.EndlessTargets and with the simulator's own
+/// reading of RULES_DELTA 10.2 (expected 0 mismatches). badNumbers: a negative gold or score, a target or estimate that is not
+/// a finite positive number (expected 0). b11 = the enchantment measures of DEV_PLAN 10 B11.</summary>
+public sealed class EndlessLog
+{
+    public bool entered, capped; public string refusal, error, stopReason, entryLoot; public int maxGroups, stagesCleared, groupsCleared, stoppedAt;
+    public List<string> groupPlan = new List<string>(); public long goldAtStop; public List<int> enchantsAtStop = new List<int>(), enchantsAtWin = new List<int>();
+    public StageLog entryShop; public RunLog run;
+    public int targetChecks, targetMismatch, badNumbers; public string firstTargetMismatch, firstBadNumber;
+    public B11Log b11; public double seconds;
+}
+/// <summary>p1.1.6 W5C (DEV_PLAN 10 B11): the bot's power (Runner.MeasurePower: mean hand x submissions, `hands` simulated hands,
+/// no boss modifier, no growth projection, one seed per run) of a state as it stands and with every enchantment of every card
+/// removed (all cards kept, also when the slotless ones would no longer fit; the roll and submission budgets and the empty slots
+/// are what the rules core computes for the bare cards). won = the won state (RunWon, before EnterEndless), valued for endless
+/// stage 1; stop = the state as the stage the run stopped at was entered (its preview; with the cap, the first stage past it),
+/// valued for that stage. ratio = bare / full; the enchantments' share of the power is 1 - ratio.</summary>
+public sealed class B11Log
+{
+    public int hands, wonStage, stopStage, wonEnchants, stopEnchants;
+    public double wonPower, wonPowerBare, wonRatio, stopPower, stopPowerBare, stopRatio;
+}
+/// <summary>p1.1.6 W5C `run --dump-won`: one won run at RunWon, before EnterEndless, with everything the bot needs to play its
+/// endless part exactly as `run --endless` does (the `endless` command): the state (command receipts, last effects and last
+/// random results left out - no rule reads them; seq keeps the command ids going), the bot's memory, and the main-line record
+/// (its stages feed the habits the shop estimates read). configSha256 = the bytes of the configuration; configShaWithoutEndless
+/// = the configuration without its `endless` block (Program.ConfigHashWithoutEndless): the `endless` command refuses a
+/// configuration whose second hash differs.</summary>
+public sealed class WonState
+{
+    public int format = 1; public uint seed; public string difficulty, startSet, configVersion, configSha256, configShaWithoutEndless;
+    public BotMemory bot; public RunLog main; public RunState state;
+}
+/// <summary>p1.1.6 W5C: the bot's state outside the RunState that its later decisions depend on (see Runner.Memory).</summary>
+public sealed class BotMemory
+{
+    public int seq; public ulong strongRng, strongRoll, cheapRng, cheapRoll; public string dealtHand;
+    public Dictionary<string, string> diamondOrigin = new Dictionary<string, string>();
+    public bool weak, prepared, lab, noDiamondPick, personaActive; public string persona; public string[] grant = Array.Empty<string>();
+}
 /// <summary>p1.1.6 W5B: the start of one hand as the session dealt it. rolls = the hand's rolls before its first roll;
 /// enchants = roll enchantments the session counted for it (rollBonusSourceIds); bonus = the stage's item rolls (I07);
 /// mod = the boss modifier in force ("" for none or lifted) and its fixedRolls / rollsDelta (0 when it has none);
@@ -98,6 +149,8 @@ public sealed class StageLog
     public List<string> merged = new List<string>();
     /// <summary>p1.1.6 W5B: every hand of the stage as it was dealt (see HandRollLog).</summary>
     public List<HandRollLog> handRolls = new List<HandRollLog>();
+    /// <summary>p1.1.6 W5C: the endless stage number and its group (StageTable.At; both 0 on the main line).</summary>
+    public int endlessStage, endlessGroup;
     public string[] controllers = Array.Empty<string>();
     /// <summary>--lab, boss stages only: for every modifier that could have been drawn for this cycle, the share of this
     /// build's power it takes away (0..1) with the controllers as they stand, and - for the modifiers that disable the
@@ -147,6 +200,10 @@ public sealed class RunLog
     public Dictionary<string, int> startColorLevels = new Dictionary<string, int>(); public int startSlots, finalSlots, slotPurchases;
     /// <summary>Hands whose rolls as dealt differ from the bot's own budget (Build.rollsPerHand). Expected 0.</summary>
     public int rollMismatch; public string firstRollMismatch;
+    // ---- p1.1.6 W5C (docs/specs/v116/RULES_DELTA.md 10) ----
+    /// <summary>run --endless / the `endless` command: the endless part of a won run (null otherwise). Everything above
+    /// describes the main line as it stood at RunWon (the terminal build, levels and copies included).</summary>
+    public EndlessLog endless;
 }
 
 /// <summary>p1.1.2 W5b (UPDATE_PROPOSAL D6, v1.1.1 BALANCE_PLAN 8.2 method two): a strategy script for the bot. Core
@@ -257,6 +314,23 @@ public sealed class Runner
     /// <summary>p1.1.6 run --dump-states: folder for the state of every won run as it entered the last stage (state_&lt;seed&gt;.json).</summary>
     public static string DumpDir, DumpConfigSha;
     RunState lastStageState;
+    /// <summary>p1.1.6 W5C run --endless: a won run enters endless mode (EnterEndless) and plays on until it stops
+    /// (EndlessEnded); at most EndlessMaxGroups groups (--endless-max-groups, default 30) - a run that clears them all is stopped
+    /// at the next stage and reported as an error (EndlessLog.capped), never truncated silently (DEV_PLAN 14).</summary>
+    public static bool Endless; public static int EndlessMaxGroups = 30;
+    /// <summary>p1.1.6 W5C run --dump-won: folder for every won run at RunWon, before EnterEndless (won_&lt;seed&gt;.json, WonState);
+    /// ConfigShaWithoutEndless is written into it (Program.ConfigHashWithoutEndless).</summary>
+    public static string WonDir, ConfigShaWithoutEndless;
+    /// <summary>p1.1.6 W5C: endless mode has no last stage. Where the bot's valuations count the stages, shops and bosses still
+    /// to come (economy cards, growth horizon, glass, O05 / O08 / O10), a run in endless mode treats the stage
+    /// EndlessStagesAhead places after the next one as if it were the last (no shop after it), exactly as the main line treats
+    /// stage 24. 6 = two groups, the growth horizon of the main line (GrowthHorizon).</summary>
+    public const int EndlessStagesAhead = 6;
+    /// <summary>p1.1.6 W5C (B11): simulated hands per power measure of EndlessLog.b11.</summary>
+    public static int B11Hands = 256;
+    /// <summary>p1.1.6 W5C: once the run has entered endless mode, mainLog is the main-line record (frozen at RunWon) and `log`
+    /// the endless part (EndlessLog.run); endlessPreview = the state as the latest endless stage was entered.</summary>
+    RunLog mainLog; EndlessLog endlessLog; RunState endlessPreview; System.Diagnostics.Stopwatch clock; double mainSeconds;
     /// <summary>How each diamond of this run came to be, by instance id.</summary>
     readonly Dictionary<string, string> diamondOrigin = new Dictionary<string, string>(StringComparer.Ordinal);
     public static readonly System.Text.Json.JsonSerializerOptions DumpJson = new System.Text.Json.JsonSerializerOptions { IncludeFields = true, WriteIndented = false, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -295,7 +369,8 @@ public sealed class Runner
             {
                 var offered = before.shop.offers.Where(o => o.groupId == "LOOT" && o.category == GameSession.DiamondUpgradeCategory).ToList();
                 bool gold = offer.category == "gold";
-                log.diamondLoot.Add(new DiamondLootLog { cycle = before.stage.stageIndex / 3 + 1, stage = stageNo, pick = gold ? "GOLD" : offer.contentId, instanceId = gold ? null : offer.targetInstanceId,
+                // p1.1.6 W5C: the cycle through StageTable (endless group c is cycle 8 + c; the shop that comes with entering follows stage 24, cycle 8).
+                log.diamondLoot.Add(new DiamondLootLog { cycle = StageTable.CycleOf(before.stage.stageIndex), stage = stageNo, pick = gold ? "GOLD" : offer.contentId, instanceId = gold ? null : offer.targetInstanceId,
                     unique = !gold && ControllerRules.IsUniqueController(offer.contentId, cfg), options = offered.Count, offered = offered.Select(o => o.contentId).ToList() });
                 if (!gold) diamondOrigin[offer.targetInstanceId] = "upgrade";
             }
@@ -345,12 +420,17 @@ public sealed class Runner
         cur.itemsUsed++; cur.items.Add(item.contentId); return true;
     }
 
-    public RunLog Play(uint seed)
+    public RunLog Play(uint seed) => Guarded(seed, () => PlayRun(seed));
+    /// <summary>The body of a run with the bookkeeping every run gets: an exception ends the run as "ERROR ..." (p1.1.6 W5C: an
+    /// exception in the endless part is the endless part's error, the main line stands as it was at RunWon), and the terminal
+    /// state is described in the current record.</summary>
+    RunLog Guarded(uint seed, Func<RunLog> body)
     {
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        try { return PlayRun(seed); }
+        clock = System.Diagnostics.Stopwatch.StartNew();
+        try { return body(); }
         catch (Exception e)
         {
+            if (mainLog != null) { endlessLog.error = "ERROR " + e; return mainLog; }
             log ??= new RunLog { seed = seed };
             log.fail = "ERROR " + e;
             log.reached = session?.State?.stage == null ? 0 : session.State.stage.stageIndex + 1;
@@ -358,19 +438,26 @@ public sealed class Runner
         }
         finally
         {
-            if (log != null)
+            if (log != null) { log.seconds = clock.Elapsed.TotalSeconds; NoteTerminal(log, session?.State); }
+            if (mainLog != null)
             {
-                log.seconds = clock.Elapsed.TotalSeconds;
-                var terminal = session?.State;
-                if (terminal != null) log.finalCopies = terminal.controllers.Where(c => c.alive).GroupBy(c => c.definitionId).ToDictionary(g => g.Key, g => g.Count());
-                if (terminal != null) try { log.finalBuild = Snap(terminal); } catch { }
-                if (terminal != null) foreach (var lv in terminal.handLevels.Concat(terminal.colorLevels)) if (lv.level > 0) log.finalLevels[lv.handId] = lv.level;
-                // p1.1.6: the diamonds held at the end and where each came from (a --grant or a debug edit would be "other").
-                if (terminal != null) log.diamondsFinal = terminal.controllers.Where(c => c.alive && c.star == 2).Select(c => new DiamondCardLog { id = c.definitionId, instanceId = c.instanceId, origin = diamondOrigin.TryGetValue(c.instanceId, out string how) ? how : "other" }).ToList();
-                // p1.1.6 W5B: the card slots at the end and the slots bought (O08), against the set's cap (RULES_DELTA 9.1-g).
-                if (terminal != null) { log.finalSlots = terminal.controllerSlots; log.slotPurchases = terminal.controllerSlotPurchases; }
+                endlessLog.seconds = clock.Elapsed.TotalSeconds - mainSeconds; if (endlessLog.run != null) endlessLog.run.seconds = endlessLog.seconds;
+                mainLog.seconds = mainSeconds;
             }
         }
+    }
+    /// <summary>The terminal state of a record: copies, build, levels, diamonds and slots (p1.1.6 W5C: also taken at RunWon for
+    /// the main line when the run goes on into endless mode; these are the same values the run would end with without it).</summary>
+    void NoteTerminal(RunLog target, RunState terminal)
+    {
+        if (terminal == null) return;
+        target.finalCopies = terminal.controllers.Where(c => c.alive).GroupBy(c => c.definitionId).ToDictionary(g => g.Key, g => g.Count());
+        try { target.finalBuild = Snap(terminal); } catch { }
+        foreach (var lv in terminal.handLevels.Concat(terminal.colorLevels)) if (lv.level > 0) target.finalLevels[lv.handId] = lv.level;
+        // p1.1.6: the diamonds held at the end and where each came from (a --grant or a debug edit would be "other").
+        target.diamondsFinal = terminal.controllers.Where(c => c.alive && c.star == 2).Select(c => new DiamondCardLog { id = c.definitionId, instanceId = c.instanceId, origin = diamondOrigin.TryGetValue(c.instanceId, out string how) ? how : "other" }).ToList();
+        // p1.1.6 W5B: the card slots at the end and the slots bought (O08), against the set's cap (RULES_DELTA 9.1-g).
+        target.finalSlots = terminal.controllerSlots; target.slotPurchases = terminal.controllerSlotPurchases;
     }
     RunLog PlayRun(uint seed)
     {
@@ -407,12 +494,27 @@ public sealed class Runner
             }
             session = new GameSession(cfg, new MemorySaveStore(), st);
         }
-        for (int guard = 0; guard < 8000; guard++)
+        return PlayLoop(seed);
+    }
+    RunLog PlayLoop(uint seed)
+    {
+        // p1.1.6 W5C: an endless run plays up to EndlessMaxGroups more groups (about 100 loop steps a stage; the main line needs
+        // a few hundred in all), so the guard grows with the cap.
+        int guardMax = 8000 + (Endless ? EndlessMaxGroups * 3 * 400 : 0);
+        for (int guard = 0; guard < guardMax; guard++)
         {
             var s = session.State;
             switch (s.phase)
             {
-                case "StagePreview": { if (DumpDir != null && s.stage.stageIndex == cfg.stages.Length - 1 && lastStageState == null) lastStageState = s.Clone(); long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Preview(s); log.secPreview += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; break; }
+                case "StagePreview":
+                    {
+                        // p1.1.6 W5C: past the group cap the run stops here (an error, EndlessLog.capped).
+                        if (mainLog != null && EndlessPreview(s)) return mainLog;
+                        if (DumpDir != null && s.stage.stageIndex == StageTable.FinalMainIndex(cfg) && lastStageState == null) lastStageState = s.Clone();
+                        long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Preview(s); log.secPreview += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds;
+                        if (mainLog != null) CheckEndlessNumbers(session.State, "preview");
+                        break;
+                    }
                 case "HandReady":
                     if (!s.hand.hasRolled && dealtHand != s.hand.handId) { dealtHand = s.hand.handId; NoteDealtHand(s); }
                     if (s.stage.qualified) Act(CommandKind.EndStage);
@@ -421,16 +523,256 @@ public sealed class Runner
                 case "Selecting": { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Select(s); log.secHands += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; break; }
                 case "StageSettlement": Settle(s); Act(CommandKind.Continue); break;
                 case "Shop": { long t0 = System.Diagnostics.Stopwatch.GetTimestamp(); Shop(); log.secShop += System.Diagnostics.Stopwatch.GetElapsedTime(t0).TotalSeconds; Act(CommandKind.LeaveShop); break; }
-                case "RunWon": log.won = true; log.reached = cfg.stages.Length; log.coreAtEnd = PersonaCore(s); WriteDump(seed); return log;
+                case "RunWon":
+                    if (mainLog != null) throw new Exception("RunWon after entering endless mode");
+                    log.won = true; log.reached = StageTable.MainStageCount(cfg); log.coreAtEnd = PersonaCore(s); WriteDump(seed);
+                    if (!Endless && WonDir == null) return log;
+                    // p1.1.6 W5C: the main line ends here; its terminal fields are the ones the run would end with without --endless.
+                    NoteTerminal(log, s);
+                    if (WonDir != null) WriteWon(seed, s);
+                    if (!Endless) return log;
+                    BeginEndless(s);
+                    if (!endlessLog.entered) return mainLog;
+                    break;
+                case GameSession.EndlessEndedPhase:
+                    if (mainLog == null) throw new Exception("Unexpected phase " + s.phase);
+                    EndEndlessRun(s); return mainLog;
                 case "RunFailed":
                     log.coreAtEnd = PersonaCore(s);
                     cur.cleared = false; cur.score = D(s.stage.score); cur.subsUsed = s.stage.submissionOrdinal;
-                    log.reached = s.stage.stageIndex + 1; log.fail = s.failureReason; log.failStage = log.reached; log.failKind = cfg.stages[s.stage.stageIndex].stageKind; return log;
+                    log.reached = s.stage.stageIndex + 1; log.fail = s.failureReason; log.failStage = log.reached; log.failKind = StageTable.At(cfg, s.stage.stageIndex).stageKind; return log;
                 default: throw new Exception("Unexpected phase " + s.phase);
             }
         }
         throw new Exception("Action loop");
     }
+
+    // ---------- p1.1.6 W5C: endless mode (docs/specs/v116/RULES_DELTA.md 10, 11-d) ----------
+    /// <summary>At RunWon: the main line is frozen (mainLog) and, when the session accepts it (EnterEndlessError() is null),
+    /// the run enters endless mode; from here `log` is the endless part (EndlessLog.run) and `cur` the shop that comes with
+    /// entering (EndlessLog.entryShop). The B11 measure of the won state is taken first, by a separate Runner, so nothing of
+    /// this bot (its planners, caches, seeds) moves.</summary>
+    void BeginEndless(RunState won)
+    {
+        mainLog = log; mainSeconds = clock.Elapsed.TotalSeconds;
+        endlessLog = mainLog.endless = new EndlessLog { maxGroups = EndlessMaxGroups, enchantsAtWin = EnchantCounts(won) };
+        var (full, bare) = MeasureBare(won, StageTable.IndexOfEndlessStage(cfg, 1));
+        endlessLog.b11 = new B11Log { hands = B11Hands, wonStage = StageTable.IndexOfEndlessStage(cfg, 1) + 1, wonEnchants = endlessLog.enchantsAtWin.Sum(), wonPower = full, wonPowerBare = bare, wonRatio = full > 0 ? bare / full : double.NaN };
+        string refusal = session.EnterEndlessError();
+        if (refusal != null) { endlessLog.refusal = refusal; return; }
+        log = endlessLog.run = new RunLog { seed = mainLog.seed, won = true, difficulty = mainLog.difficulty, persona = mainLog.persona, startSet = mainLog.startSet, formed = mainLog.formed, formedStage = mainLog.formedStage };
+        cur = endlessLog.entryShop = new StageLog { stage = won.stage.stageIndex + 1, kind = "endless-entry" };
+        Act(CommandKind.EnterEndless);
+        endlessLog.entered = true; endlessLog.entryLoot = session.State.endlessEntryLoot;
+    }
+    /// <summary>Every endless stage preview: the state is kept for B11; past the group cap the run stops (true); the targets are
+    /// checked (CheckEndlessTargets).</summary>
+    bool EndlessPreview(RunState s)
+    {
+        var slot = StageTable.At(cfg, s.stage.stageIndex);
+        if (!slot.IsEndless) throw new InvalidOperationException("A main-line stage preview after entering endless mode: " + s.stage.stageId);
+        endlessPreview = s;
+        if (slot.endlessGroup > EndlessMaxGroups)
+        {
+            endlessLog.capped = true; endlessLog.stopReason = "capped";
+            log.reached = s.stage.stageIndex + 1; log.fail = "capped";
+            FinishEndless(s); return true;
+        }
+        CheckEndlessTargets(s, slot);
+        CheckEndlessNumbers(s, "entering");
+        return false;
+    }
+    /// <summary>EndlessEnded: the stage stopped at (or, when a cleared stage left no permanent die, the one after it, which is
+    /// never previewed: RULES_DELTA M3 reading T-03).</summary>
+    void EndEndlessRun(RunState s)
+    {
+        if (!s.stage.settled) { cur.cleared = false; cur.score = D(s.stage.score); cur.subsUsed = s.stage.submissionOrdinal; }
+        endlessLog.stoppedAt = s.endlessStoppedAt; endlessLog.stopReason = s.failureReason;
+        log.reached = s.stage.stageIndex + 1; log.fail = s.failureReason; log.failStage = s.endlessStoppedAt; log.failKind = cur.kind;
+        FinishEndless(s);
+    }
+    void FinishEndless(RunState s)
+    {
+        endlessLog.stagesCleared = s.EndlessStagesCleared(); endlessLog.groupsCleared = endlessLog.stagesCleared / 3;
+        endlessLog.groupPlan = s.endlessGroups.Select(p => p.modifierId + ":" + p.lootKind).ToList();
+        endlessLog.goldAtStop = s.gold; endlessLog.enchantsAtStop = EnchantCounts(s);
+        if (s.gold < 0) NoteBadNumber("gold " + s.gold + " at the stop");
+        var at = endlessPreview ?? s; var (full, bare) = MeasureBare(at, at.stage.stageIndex);
+        var b = endlessLog.b11; b.stopStage = at.stage.stageIndex + 1; b.stopEnchants = EnchantCounts(at).Sum(); b.stopPower = full; b.stopPowerBare = bare; b.stopRatio = full > 0 ? bare / full : double.NaN;
+    }
+    static List<int> EnchantCounts(RunState s) => s.controllers.Where(c => c.alive).Select(c => c.Enchantments().Length).ToList();
+    /// <summary>B11: the stage a measure is for (no boss modifier, its normal target), the seed of a run's measures, and a copy of
+    /// a state with every card's enchantments removed (all cards kept).</summary>
+    public static StageCtx B11Ctx(GameConfig cfg, RunState st, int stageIndex)
+        => new StageCtx { boss = StageTable.At(cfg, stageIndex).IsBoss, disabled = Array.Empty<string>(), target = D(StageTable.NormalTarget(cfg, st.difficultyId, stageIndex)) };
+    public static ulong B11Seed(uint runSeed) => 0xB1100000UL + runSeed;
+    public static RunState Bare(RunState st) { var bare = st.Clone(); foreach (var c in bare.controllers) c.SetEnchantments(); return bare; }
+    /// <summary>B11: the power of a state as it stands and with every card's enchantments removed (see B11Log), for the stage
+    /// at `stageIndex` without a boss modifier. A separate Runner measures, with its own seed per run.</summary>
+    (double full, double bare) MeasureBare(RunState st, int stageIndex)
+    {
+        var meter = new Runner(cfg, P, new BotOptions { weak = opt.weak });
+        var ctx = B11Ctx(cfg, st, stageIndex); ulong seed = B11Seed(mainLog?.seed ?? log.seed);
+        double full = meter.MeasurePower(st.Clone(), B11Hands, seed, ctx).mean;
+        double bare = meter.MeasurePower(Bare(st), B11Hands, seed, ctx).mean;
+        if (!double.IsFinite(full) || full < 0 || !double.IsFinite(bare) || bare < 0) NoteBadNumber($"B11 power {full}/{bare} at stage {stageIndex + 1}");
+        return (full, bare);
+    }
+    /// <summary>The targets of an endless stage as the session quotes them at its preview, against StageTable.EndlessTargets and
+    /// against the simulator's own reading of RULES_DELTA 10.2-b..d (IndependentEndlessTargets): the stage's target (a boss's
+    /// TargetPercent modifier applied), and the normal, pressure and pressure-challenge targets of all three stages of its group
+    /// in the cycle panel. Every difference is counted (EndlessLog.targetMismatch) and makes the invocation exit 1.</summary>
+    void CheckEndlessTargets(RunState s, StageSlot slot)
+    {
+        var table = StageTable.EndlessTargets(cfg, s.difficultyId, slot.endlessGroup);
+        var own = IndependentEndlessTargets(cfg, ExactScoreMath.Parse(cfg.StageNormalTarget(s.difficultyId, StageTable.FinalMainIndex(cfg))), slot.endlessGroup);
+        var problems = new List<string>();
+        if (table.normalTarget != own[0] || table.pressureTarget != own[1] || table.bossTarget != own[2] || table.pressureChallengeTarget != own[3])
+            problems.Add($"StageTable {table.normalTarget}/{table.pressureTarget}/{table.bossTarget}/{table.pressureChallengeTarget}, own reading {string.Join("/", own)}");
+        string Of(StageSlot x) => x.IsBoss ? table.bossTarget : x.stageKind == "pressure" ? table.pressureTarget : table.normalTarget;
+        string expected = Of(slot), mod = s.stage.modifierId;
+        if (!string.IsNullOrEmpty(mod) && !s.stage.modifierNullified && ControllerRules.ModifierHas(cfg, mod, "TargetPercent")) expected = ExactScoreMath.SaveDecimal(ExactScoreMath.Parse(expected) * cfg.Modifier(mod).amount / 100);
+        if (s.stage.target != expected) problems.Add($"stage target {s.stage.target}, expected {expected} (modifier {mod})");
+        var view = session.CycleView();
+        if (view.Length != 3) problems.Add("cycle panel with " + view.Length + " stages");
+        foreach (var v in view)
+        {
+            var at = StageTable.At(cfg, v.stageIndex);
+            if (at.endlessGroup != slot.endlessGroup || v.normalTarget != Of(at) || v.riskTarget != (at.riskEnabled ? table.pressureChallengeTarget : null))
+                problems.Add($"panel stage {v.stageIndex + 1}: {v.normalTarget}/{v.riskTarget}, expected {Of(at)}/{(at.riskEnabled ? table.pressureChallengeTarget : "-")}");
+        }
+        endlessLog.targetChecks++;
+        if (problems.Count > 0 && endlessLog.targetMismatch++ == 0) endlessLog.firstTargetMismatch = $"endless stage {slot.endlessStage} (group {slot.endlessGroup}, {slot.stageKind}): " + string.Join("; ", problems);
+    }
+    /// <summary>The simulator's own reading of RULES_DELTA 10.2-b to 10.2-d, written without StageTable: B(c) = B(0) x g^c x
+    /// q^(c(c-1)/2) as an exact fraction (g = growth100 / 100, q = growthStep100 / 100); normal = B(c) x normalRatio100 / 100,
+    /// pressure = B(c) x pressureRatio100 / 100, boss = B(c), each to two significant digits with the third digit and the rest
+    /// rounding half up, never below 100; the pressure challenge = the rounded pressure target x 3 / 2.
+    /// Returns normal, pressure, boss, pressure challenge as decimal strings.</summary>
+    public static string[] IndependentEndlessTargets(GameConfig cfg, System.Numerics.BigInteger b0, int group)
+    {
+        var e = cfg.endless; var num = b0; var den = System.Numerics.BigInteger.One;
+        for (int k = 1; k <= group; k++)
+        {
+            // group k multiplies by g x q^(k - 1)
+            num *= e.growth100; den *= 100;
+            for (int j = 1; j < k; j++) { num *= e.growthStep100; den *= 100; }
+        }
+        System.Numerics.BigInteger Round(System.Numerics.BigInteger n, System.Numerics.BigInteger d)
+        {
+            var whole = System.Numerics.BigInteger.Divide(n, d); if (whole < 100) return 100;
+            var unit = System.Numerics.BigInteger.Pow(10, whole.ToString(CultureInfo.InvariantCulture).Length - 2);
+            var kept = System.Numerics.BigInteger.Divide(2 * n + d * unit, 2 * d * unit);   // half up
+            var r = kept * unit; return r < 100 ? 100 : r;
+        }
+        var normal = Round(num * e.normalRatio100, den * 100); var pressure = Round(num * e.pressureRatio100, den * 100); var boss = Round(num, den);
+        return new[] { normal.ToString(CultureInfo.InvariantCulture), pressure.ToString(CultureInfo.InvariantCulture), boss.ToString(CultureInfo.InvariantCulture), (pressure * 3 / 2).ToString(CultureInfo.InvariantCulture) };
+    }
+    /// <summary>No negative gold or score, no target or estimate that is not a finite positive number (B10 "没有溢出或负数").</summary>
+    void CheckEndlessNumbers(RunState s, string when)
+    {
+        if (s.gold < 0) NoteBadNumber($"{when} {s.stage.stageId}: gold {s.gold}");
+        double target = D(s.stage.target), score = D(s.stage.score);
+        if (!double.IsFinite(target) || target <= 0) NoteBadNumber($"{when} {s.stage.stageId}: target {s.stage.target}");
+        if (!double.IsFinite(score) || score < 0) NoteBadNumber($"{when} {s.stage.stageId}: score {s.stage.score}");
+        if (when == "preview" && cur != null && (!double.IsFinite(cur.power) || cur.power < 0 || !double.IsFinite(cur.safe) || cur.safe < 0)) NoteBadNumber($"{when} {s.stage.stageId}: estimate {cur.power}/{cur.safe}");
+        if (s.controllers.Any(c => c.state.growth < 0 || c.state.growthCatchup < 0)) NoteBadNumber($"{when} {s.stage.stageId}: a negative growth");
+    }
+    void NoteBadNumber(string what) { if (endlessLog.badNumbers++ == 0) endlessLog.firstBadNumber = what; }
+
+    /// <summary>p1.1.6 W5C: the bot's state outside the RunState that its later decisions depend on: the command counter (the
+    /// ids of its commands), its two planners' random streams (the hand decisions; the power estimates reseed theirs every call),
+    /// the diamond origins (output), the last hand noted, the switches of this invocation and whether the persona script is still
+    /// in force. The shop estimates also read the habits of the run so far: those come from the main-line record (WonState.main).
+    /// The power cache, the hand statistics cache and the shop bookkeeping are cleared at the start of every shop (the first
+    /// thing after EnterEndless), so they are not kept.</summary>
+    BotMemory Memory() => new BotMemory
+    {
+        seq = seq, strongRng = strong.rng.s, strongRoll = strong.rollRng.s, cheapRng = cheap.rng.s, cheapRoll = cheap.rollRng.s, dealtHand = dealtHand,
+        diamondOrigin = new Dictionary<string, string>(diamondOrigin), weak = opt.weak, prepared = Prepared, lab = Lab, noDiamondPick = NoDiamondPick,
+        persona = PersonaScript?.id, personaActive = persona != null, grant = Grant
+    };
+    /// <summary>p1.1.6 W5C run --dump-won: the won state (receipts, last effects and last random results left out: no rule reads
+    /// them and the command ids go on from seq), the bot's memory and the main-line record.</summary>
+    void WriteWon(uint seed, RunState won)
+    {
+        var st = won.Clone(); st.processedReceipts.Clear(); st.lastEffects.Clear(); st.lastRandomResults.Clear();
+        var file = new WonState { seed = seed, difficulty = Difficulty, startSet = st.startingSetId, configVersion = cfg.configVersion, configSha256 = DumpConfigSha, configShaWithoutEndless = ConfigShaWithoutEndless,
+            bot = Memory(), main = log, state = st };
+        System.IO.File.WriteAllText(System.IO.Path.Combine(WonDir, "won_" + seed + ".json"), System.Text.Json.JsonSerializer.Serialize(file, Program.WonStateJson));
+    }
+    /// <summary>p1.1.6 W5C: the state the run stopped at (the preview of the stage it stopped at; null before the end).</summary>
+    public RunState EndlessStopState => endlessLog != null && (endlessLog.stoppedAt > 0 || endlessLog.capped) ? endlessPreview : null;
+
+    /// <summary>p1.1.6 W5C (acceptance W5C-5): the power measure of MeasureBare done a second time with the rules core. The same
+    /// simulated hands as Power() (the same planner, seeds and stage bookkeeping) are played, and every submission is scored
+    /// again by ScoreCalculator.Evaluate on a SubmissionSnapshot built from the hand; the budgets are asked of ControllerRules.
+    /// Returns the fast estimate and the rules core's (mean hand x submissions) side by side. Builds with C53 or C137 (whose
+    /// planning value is an expectation or a draw the snapshot would have to freeze) and with a C45 without a colour are refused.</summary>
+    public (double fast, double core, int hands, int differ, double maxRel, int subs, int coreSubs, int rolls, int coreRolls, int cap, int coreCap) CoreCheck(RunState st, int hands, ulong seed, StageCtx ctx)
+    {
+        log ??= new RunLog(); opt.powerHands = Math.Min(hands, handBuf.Length); powerSeed = seed; evalCtx = ctx;
+        if (st.controllers.Any(c => c.alive && (c.definitionId == "C53" || c.definitionId == "C137" || (c.definitionId == "C45" && string.IsNullOrEmpty(c.state.activeColor)))))
+            throw new InvalidOperationException("CoreCheck: the build holds C53, C137 or an uncoloured C45; pick another state");
+        var fastPw = PowerOfStateUncached(st.Clone(), ctx, null, 0);
+        var ectx = Effective(st, ctx); var at = AtStageStart(st, ectx);
+        var b = Build.From(at, P, false, ctx: ectx);
+        var rules = StageRules.For(cfg, null, Array.Empty<string>()); var row = at.controllers.ToArray();
+        int coreSubs = ControllerRules.SubmissionBudget(row, cfg, null, rules), coreRolls = ControllerRules.RollBudget(row, cfg, 0, null, rules, Build.SetRollsDelta(cfg, at)), coreCap = ControllerRules.Capacity(row, cfg, false, null, rules);
+        var dice = at.dice.OrderBy(d => d.createdSerial).ToArray();
+        cheap.Set(b); cheap.needed = double.PositiveInfinity; cheap.rollRng = new Rng(seed); cheap.rng = new Rng(seed ^ 0xABCDEFUL);
+        int allDice = (1 << b.dice.Length) - 1, n = opt.powerHands, differ = 0; double coreSum = 0, maxRel = 0;
+        for (int h = 0; h < n; h++)
+        {
+            int position = h % b.submissions;
+            b.subsLeft = b.submissions - position; b.ordinal = position;
+            if (position == 0) { b.usedHands = 0; b.stageScore = 0; cheap.startAlive = allDice; }
+            int usedBefore = b.usedHands; double scoreBefore = b.stageScore;
+            double v = cheap.PlayHand(out int prim, out int nSub);
+            double core = 0;
+            if (nSub > 0)
+            {
+                var faces = cheap.LastFaces; var order = cheap.bestOrd.Take(cheap.bestN).ToArray(); int submitted = 0; foreach (int i in order) submitted |= 1 << i;
+                var sub = order.Select(i => { var d = dice[i]; var f = d.faces.First(x => x.faceId == "F0" + (faces[i] + 1));
+                    return new SubmissionDie { dieId = d.dieId, faceId = f.faceId, currentPip = f.permanentPip, currentColor = f.baseColor, permanentSixFaceSum = d.faces.Sum(x => x.permanentPip), isGlass = d.isGlass, isGold = f.isGold, lifetime = d.lifetime, permanentFacesCopy = d.faces.Select(x => x.Clone()).ToArray() }; }).ToArray();
+                var pool = Enumerable.Range(0, dice.Length).Where(i => (cheap.lastAlive >> i & 1) != 0 && (submitted >> i & 1) == 0).Select(i => { var d = dice[i]; var f = d.faces.First(x => x.faceId == "F0" + (faces[i] + 1));
+                    return new PoolDie { dieId = d.dieId, faceId = f.faceId, currentPip = f.permanentPip, currentColor = f.baseColor }; }).ToArray();
+                var snap = new SubmissionSnapshot
+                {
+                    runId = "b11", stageId = "B11", handId = "H" + h, configVersion = cfg.configVersion, capacity = coreCap, rollsRemaining = cheap.lastRollsLeft, submissionOrdinalBefore = position,
+                    redWave = false, wallet = at.gold, previousPrimaryHandId = b.prev == -2 ? null : b.prev == -1 ? "scatter" : P.hId[b.prev], equippedControllers = at.controllers.Select(c => c.Clone()).ToArray(),
+                    handLevels = at.handLevels.Select(x => x.Clone()).ToArray(), colorLevels = at.colorLevels.Select(x => x.Clone()).ToArray(), mimicBindings = null, dice = sub,
+                    resolvedRandomChoices = Array.Empty<RandomMultiplierChoice>(), rollsUsed = cheap.lastRollsUsed, submissionsRemainingBefore = b.submissions - position, permanentDiceCount = b.permDice, poolDice = pool,
+                    stageKind = ectx.boss ? "boss" : "normal", modifierId = "", disabledControllerIds = Array.Empty<string>(),
+                    stageHandsUsed = Enumerable.Range(0, Params.Hands).Where(i => (usedBefore >> i & 1) != 0).Select(i => P.hId[i]).ToArray(),
+                    inventoryCount = at.inventory.Count, ordinaryControllerSlots = at.controllerSlots, blueWave = false, scoreItemMultiplier = 0,
+                    stageScoreBefore = ((long)scoreBefore).ToString(CultureInfo.InvariantCulture), stageTarget = ((long)b.stageTarget).ToString(CultureInfo.InvariantCulture)
+                };
+                var real = ScoreCalculator.Evaluate(snap, cfg);
+                core = (double)System.Numerics.BigInteger.Parse(real.scoreNumerator) / (double)System.Numerics.BigInteger.Parse(real.scoreDenominator);
+                double rel = Math.Abs(v - core) / Math.Max(1.0, core); if (rel > maxRel) maxRel = rel; if (rel > 1e-9) differ++;
+            }
+            coreSum += core;
+            b.stageScore = b.stageScore + Math.Floor(v + 1e-6);
+            cheap.startAlive &= ~cheap.lastBroken;
+            if (prim >= 0) b.usedHands |= 1 << prim;
+        }
+        return (fastPw.mean, coreSum / n * coreSubs, n, differ, maxRel, b.submissions, coreSubs, b.rollsPerHand, coreRolls, b.capacity, coreCap);
+    }
+
+    /// <summary>p1.1.6 W5C `endless` command: the endless part of a saved won run, played exactly as run --endless plays it after
+    /// RunWon (the caller has checked the configuration and set the invocation's switches from the file).</summary>
+    public RunLog PlayEndlessFrom(WonState won) => Guarded(won.seed, () =>
+    {
+        session = new GameSession(cfg, new MemorySaveStore(), won.state);
+        log = won.main; log.endless = null; persona = won.bot.personaActive ? PersonaScript : null;
+        seq = won.bot.seq; strong.rng.s = won.bot.strongRng; strong.rollRng.s = won.bot.strongRoll; cheap.rng.s = won.bot.cheapRng; cheap.rollRng.s = won.bot.cheapRoll;
+        powerSeed = won.seed * 1000003UL; dealtHand = won.bot.dealtHand; lastStageState = null;
+        diamondOrigin.Clear(); foreach (var kv in won.bot.diamondOrigin ?? new Dictionary<string, string>()) diamondOrigin[kv.Key] = kv.Value;
+        var s = session.State; if (s.phase != "RunWon" || s.endless) throw new InvalidOperationException("Not a won state: " + s.phase);
+        BeginEndless(s);
+        return endlessLog.entered ? PlayLoop(won.seed) : mainLog;
+    });
 
     /// <summary>p1.1.6 run --dump-states: the state of a won run as it entered the last stage. The command receipts and the
     /// last effects are left out (size); the state stays valid without them (the `diamond` command loads every dump
@@ -655,15 +997,16 @@ public sealed class Runner
     {
         KeepAltarRight(); if (Prepared) PrepareForBoss();
         s = session.State;
-        int index = s.stage.stageIndex; var def = cfg.stages[index]; bool boss = def.stageKind == "boss";
+        // p1.1.6 W5C: the stage through StageTable (an endless stage reads the main line's last cycle and its group's targets).
+        int index = s.stage.stageIndex; var def = StageTable.At(cfg, index); bool boss = def.IsBoss;
         // p1.1.2 W5b: a line is formed with two core cards; without them by stage 10 the bot plays the general way.
         if (persona != null)
         {
             if (!log.formed && CoreHeld(s) >= 2) { log.formed = true; log.formedStage = index + 1; }
             if (!log.formed && index + 1 >= 10) persona = null;
         }
-        cur = new StageLog { stage = index + 1, kind = def.stageKind, goldStart = s.gold, dice = s.dice.Count, ctrl = s.controllers.Count, slots = s.controllerSlots, targetBase = D(cfg.StageNormalTarget(s.difficultyId, index)),
-            controllers = s.controllers.Select(c => c.definitionId + (c.enchantmentId == "none" ? "" : ":" + c.enchantmentId)).ToArray() };
+        cur = new StageLog { stage = index + 1, kind = def.stageKind, goldStart = s.gold, dice = s.dice.Count, ctrl = s.controllers.Count, slots = s.controllerSlots, targetBase = D(StageTable.NormalTarget(cfg, s.difficultyId, index)),
+            controllers = s.controllers.Select(c => c.definitionId + (c.enchantmentId == "none" ? "" : ":" + c.enchantmentId)).ToArray(), endlessStage = def.endlessStage, endlessGroup = def.endlessGroup };
         enteringControllerIds = s.controllers.Select(c => c.instanceId).ToHashSet();
         cur.build = Snap(s);
         foreach (var h in s.handLevels) if (h.level > 0) cur.handLevels[h.handId] = h.level;
@@ -696,7 +1039,7 @@ public sealed class Runner
         if (def.riskEnabled)
         {
             cur.riskOffered = true;
-            if (!opt.weak && pw.safe >= opt.riskFactor * D(cfg.StageRiskTarget(s.difficultyId, index))) { Act(CommandKind.ChooseChallenge, c => c.risk = true); cur.risk = true; }
+            if (!opt.weak && pw.safe >= opt.riskFactor * D(StageTable.RiskTarget(cfg, s.difficultyId, index))) { Act(CommandKind.ChooseChallenge, c => c.risk = true); cur.risk = true; }
         }
         Act(CommandKind.StartStage);
         cur.target = D(session.State.stage.target);
@@ -1017,7 +1360,8 @@ public sealed class Runner
     static double Blend(double sum, int n, double prior) => (sum + prior * 3) / (n + 3);
     void Observe(RunState s, HandStats stats, bool danger, bool comfy)
     {
-        var cleared = log.stages.Where(x => x.cleared).ToArray(); int n = cleared.Length;
+        // p1.1.6 W5C: in endless mode the run so far is the main line (mainLog) and the endless stages (log).
+        var cleared = (mainLog == null ? log.stages : mainLog.stages.Concat(log.stages)).Where(x => x.cleared).ToArray(); int n = cleared.Length;
         var pressure = cleared.Where(x => x.riskOffered).ToArray();
         hab = new Habits
         {
@@ -1036,9 +1380,15 @@ public sealed class Runner
         };
         hab.Rates(stats);
     }
-    int StagesOfKind(string kind, int from, int toExclusive) { int n = 0; for (int i = Math.Max(0, from); i < Math.Min(cfg.stages.Length, toExclusive); i++) if (cfg.stages[i].stageKind == kind) n++; return n; }
-    /// <summary>Boss stages still to clear that are followed by a shop (the final boss pays nothing afterwards).</summary>
-    int BossesAhead(int nextIndex) => StagesOfKind("boss", nextIndex, cfg.stages.Length - 1);
+    /// <summary>p1.1.6 W5C: one past the stage the valuations treat as the run's last, seen from the next stage: the end of the
+    /// main line (24 stages) there; in endless mode EndlessStagesAhead stages on (endless mode has no last stage).</summary>
+    int HorizonEnd(int nextIndex) => nextIndex > StageTable.FinalMainIndex(cfg) ? nextIndex + EndlessStagesAhead : StageTable.MainStageCount(cfg);
+    /// <summary>Stages still to play from the next one (p1.1.6 W5C: up to the horizon end in endless mode).</summary>
+    int StagesLeft(int nextIndex) => HorizonEnd(nextIndex) - nextIndex;
+    int StagesOfKind(string kind, int from, int toExclusive) { int n = 0, end = Math.Min(HorizonEnd(Math.Max(0, from)), toExclusive); for (int i = Math.Max(0, from); i < end; i++) if (StageTable.At(cfg, i).stageKind == kind) n++; return n; }
+    /// <summary>Boss stages still to clear that are followed by a shop (the final boss pays nothing afterwards; p1.1.6 W5C: in
+    /// endless mode the stage at the horizon end counts as that final stage).</summary>
+    int BossesAhead(int nextIndex) => StagesOfKind("boss", nextIndex, HorizonEnd(nextIndex) - 1);
 
     /// <summary>Growth cards start small, so the shop values every build at its projected state (p1.1.1: no cap):
     ///   grown' = grown + events per stage x event size x horizon,   horizon = min(stages still to play, 6; 2 if the next stage looks dangerous)
@@ -1047,7 +1397,7 @@ public sealed class Runner
     /// Face-growth cards: see ProjectFaces.</summary>
     void Project(RunState st, int nextIndex)
     {
-        double horizon = Math.Min(cfg.stages.Length - nextIndex, hab.danger ? 2 : GrowthHorizon);
+        double horizon = Math.Min(StagesLeft(nextIndex), hab.danger ? 2 : GrowthHorizon);
         projecting = st;
         // p1.1.5 (RULES_DELTA 6.1): the hand-add and conditional-additive growth cards grow on what the build plays (pair
         // kinds, straights, all different pips, rolls left ...). For a card the run already holds, the habits of the current
@@ -1131,7 +1481,7 @@ public sealed class Runner
             // p1.1.5 (RULES_DELTA 6.4): every item use, like C134 (a key ring use counts).
             case "C135": rate = step * hab.items; break;
             case "C125": rate = step * hab.record; break;
-            case "C129": rate = step * StagesOfKind("boss", nextIndex, Math.Min(cfg.stages.Length - 1, nextIndex + (int)horizon)) / Math.Max(1, horizon); break;
+            case "C129": rate = step * StagesOfKind("boss", nextIndex, Math.Min(HorizonEnd(nextIndex) - 1, nextIndex + (int)horizon)) / Math.Max(1, horizon); break;
             case "C132": rate = step * hab.risk * StagesOfKind("pressure", nextIndex, nextIndex + (int)horizon) / Math.Max(1, horizon); break;
             case "C134": rate = step * hab.items; break;
             default: rate = 0; break;
@@ -1321,7 +1671,7 @@ public sealed class Runner
     ///   C138 minus 3 gold per submission it will charge for</summary>
     double Bonus(string id, int nextIndex, RunState s)
     {
-        int remaining = cfg.stages.Length - nextIndex, shops = Math.Max(0, remaining - 1), bosses = BossesAhead(nextIndex); const double G = 0.04;
+        int remaining = StagesLeft(nextIndex), shops = Math.Max(0, remaining - 1), bosses = BossesAhead(nextIndex); const double G = 0.04;
         switch (id)
         {
             case "C01": return G * Math.Min(12, remaining) * 2.2 * 0.6;   // p0.8.0: income per submission only
@@ -1346,7 +1696,7 @@ public sealed class Runner
             case "C114": return 0.15 * bosses * 0.6;
             case "C115": return 0;   // p1.1.1: valued through ProjectFaces (one gold face and one +1 a stage)
             case "C116": return G * 4 * Math.Min(bosses, Math.Max(0, cfg.maxPermanentDice - s.dice.Count(d => d.lifetime == "permanent"))) * 0.6;
-            case "C133": { var p = cfg.Controller("C133").parameters; return G * (p.goldPerBoss * bosses + p.goldPerPressure * hab.risk * StagesOfKind("pressure", nextIndex, cfg.stages.Length)) * 0.6; }
+            case "C133": { var p = cfg.Controller("C133").parameters; return G * (p.goldPerBoss * bosses + p.goldPerPressure * hab.risk * StagesOfKind("pressure", nextIndex, HorizonEnd(nextIndex))) * 0.6; }
             case "C140": return G * hab.sells * 2 * Math.Min(10, remaining) * 0.6;
             // p1.1.1 C154: one free unlock a hand; valued like one key ring use a stage (a third of a 3-gold item).
             case "C154": return G * Math.Min(12, remaining) * 1.0 * 0.6;
@@ -1360,7 +1710,7 @@ public sealed class Runner
     /// change, so extra copies, mimics, capped rewards and while-held switches use the same path as first copies.</summary>
     double EconomyValue(RunState s, int nextIndex)
     {
-        double total = 0; int remaining = cfg.stages.Length - nextIndex, shops = Math.Max(0, remaining - 1), bosses = BossesAhead(nextIndex);
+        double total = 0; int remaining = StagesLeft(nextIndex), shops = Math.Max(0, remaining - 1), bosses = BossesAhead(nextIndex);
         foreach (var group in ControllerRules.ResolveSources(s.controllers).Where(x => x.abilityId != null).GroupBy(x => x.abilityId))
         {
             // p1.1.6: `count` is in one-star units. A diamond source of a card whose amount the session reads by star
@@ -1489,7 +1839,8 @@ public sealed class Runner
     {
         var s = session.State; if (s.phase != "Shop" && s.phase != "StagePreview") return;
         int index = s.phase == "Shop" ? s.stage.stageIndex + 1 : s.stage.stageIndex;
-        if (index >= cfg.stages.Length || cfg.stages[index].stageKind != "boss") return;
+        // p1.1.6 W5C: past stage 24 only in endless mode (its bosses are prepared for as well).
+        if ((s.endless ? index > StageTable.MaxEndlessIndex(cfg) : !StageTable.IsMain(cfg, index)) || !StageTable.At(cfg, index).IsBoss) return;
         string mod = session.CycleView().Where(v => v.stageKind == "boss").Select(v => v.modifierId).FirstOrDefault(); if (string.IsNullOrEmpty(mod)) return;
         string tag = powerTag; powerTag = "boss-order"; var order = BestOrderAgainst(s, mod); powerTag = tag;
         if (order != null) Act(CommandKind.ReorderControllers, c => c.controllerIds = order);
@@ -1499,10 +1850,11 @@ public sealed class Runner
     {
         // p1.1.2 (RULES_DELTA 2): every modifier whose window contains this cycle (the final pool in the last cycle).
         // No modifier disables by position any more, so there is no reordered variant (labOrdered stays empty).
-        int cycle = stageIndex / 3 + 1; bool final = cycle == cfg.stages.Length / 3; string tag = powerTag; powerTag = "lab";
+        // p1.1.6 W5C: through StageTable; an endless boss could draw any modifier of the endless pool (RULES_DELTA 10.3-a).
+        var slot = StageTable.At(cfg, stageIndex); int cycle = slot.cycle; bool final = slot.mainFinal; string tag = powerTag; powerTag = "lab";
         cur.lab = new Dictionary<string, double>(); cur.labOrdered = new Dictionary<string, double>();
-        foreach (var m in cfg.bossModifiers.Where(m => final ? m.IsFinal : !m.IsFinal && m.minCycle <= cycle && cycle <= m.maxCycle))
-            cur.lab[m.id] = BossLoss(s, m.id, true);
+        var pool = slot.IsEndless ? StageTable.EndlessModifierPool(cfg) : cfg.bossModifiers.Where(m => final ? m.IsFinal : !m.IsFinal && m.minCycle <= cycle && cycle <= m.maxCycle);
+        foreach (var m in pool) cur.lab[m.id] = BossLoss(s, m.id, true);
         powerTag = tag;
     }
 
@@ -1530,8 +1882,9 @@ public sealed class Runner
         powerCache.Clear(); statsCache.Clear(); paidThisShop.Clear();
         long goldIn = session.State.gold; int refreshes = 0; bool evaluated = false, countered = false; var cands = new List<Cand>();
         double basePow = 0, ratio = 0, theta = 0; long reserve = 0; bool danger = false; int nextIndex = session.State.stage.stageIndex + 1;
-        var nextDef = cfg.stages[nextIndex]; bool nextBoss = nextDef.stageKind == "boss";
-        double target = D(cfg.StageNormalTarget(session.State.difficultyId, nextIndex)), halfScore = target / Math.Max(1, cfg.Controller("C97").parameters.targetDivisor);
+        // p1.1.6 W5C: the next stage through StageTable (the shop that comes with entering endless mode is followed by endless stage 1).
+        var nextDef = StageTable.At(cfg, nextIndex); bool nextBoss = nextDef.IsBoss;
+        double target = D(StageTable.NormalTarget(cfg, session.State.difficultyId, nextIndex)), halfScore = target / Math.Max(1, cfg.Controller("C97").parameters.targetDivisor);
         shopHalfScore = halfScore;
         var seenOffers = new HashSet<string>(); var doneGroups = new HashSet<string>();
         {
@@ -1769,7 +2122,7 @@ public sealed class Runner
             var die = permanent.FirstOrDefault(d => !d.isGlass && session.IsUpgradeTargetLegal(u, d.dieId, null)); if (die == null || permanent.Length < 2) return (null, null, 0, false);
             var glass = s.Clone(); glass.dice.First(d => d.dieId == die.dieId).isGlass = true;
             var gone = s.Clone(); gone.dice.RemoveAll(d => d.dieId == die.dieId);
-            double horizon = Math.Min(cfg.stages.Length - nextIndex, hab.danger ? 2 : GrowthHorizon), n = Math.Max(1, horizon * hab.subs * Math.Min(1, hab.dice / Math.Max(1, s.dice.Count)));
+            double horizon = Math.Min(StagesLeft(nextIndex), hab.danger ? 2 : GrowthHorizon), n = Math.Max(1, horizon * hab.subs * Math.Min(1, hab.dice / Math.Max(1, s.dice.Count)));
             double keep = 1 - P.glassBreak, alive = (1 - Math.Pow(keep, n)) / (P.glassBreak * n);
             return (die.dieId, Array.Empty<string>(), alive * gain(glass) + (1 - alive) * gain(gone), false);
         }
@@ -1962,11 +2315,13 @@ public sealed class Runner
                     break;
                 case "service":
                     if (session.PurchaseError(offer.offerId) != null && s.gold >= price) break;
-                    if (offer.contentId == "O05" && nextIndex < 14) list.Add(new Cand { key = key, label = "O05", gain = 0.06 * price, price = price, buy = plainBuy });
+                    // O05 only while more than 10 stages remain (before stage 15 of the main line; p1.1.6 W5C: never in endless
+                    // mode, whose horizon is EndlessStagesAhead).
+                    if (offer.contentId == "O05" && StagesLeft(nextIndex) > 10) list.Add(new Cand { key = key, label = "O05", gain = 0.06 * price, price = price, buy = plainBuy });
                     // p0.9.0: one more ordinary slot once every slot is used and at least three stages remain. Valued like
                     // O05 at a fixed gain per gold (0.10, just above the "comfortable" threshold), so it is bought with
                     // gold the bot does not need for its interest reserve.
-                    if (offer.contentId == "O08" && ordinary >= s.controllerSlots && cfg.stages.Length - nextIndex >= 3 && s.controllers.Count < cfg.maxControllerInstances)
+                    if (offer.contentId == "O08" && ordinary >= s.controllerSlots && StagesLeft(nextIndex) >= 3 && s.controllers.Count < cfg.maxControllerInstances)
                         list.Add(new Cand { key = key, label = "O08", gain = 0.10 * price, price = price, reevaluate = true, buy = plainBuy });
                     // p1.0.0 O10: +10 interest principal = up to +2 gold per stage, valued like C96 (0.04 per gold, 60%).
                     // It only pays when the bot holds that much gold: counted in full when it is comfortable, otherwise
@@ -1975,7 +2330,7 @@ public sealed class Runner
                     {
                         double top = cfg.interestPrincipalStep / (double)cfg.interestDivisor, extra = Math.Max(0, Math.Min(top, (s.gold - price - InterestCap(s)) / (double)cfg.interestDivisor));
                         if (hab.comfy) extra = top;
-                        list.Add(new Cand { key = key, label = "O10", gain = 0.04 * Math.Min(10, cfg.stages.Length - nextIndex - 1) * extra * 0.6, price = price, reevaluate = true, buy = plainBuy });
+                        list.Add(new Cand { key = key, label = "O10", gain = 0.04 * Math.Min(10, StagesLeft(nextIndex) - 1) * extra * 0.6, price = price, reevaluate = true, buy = plainBuy });
                     }
                     // p1.0.0 O11: a random enchant on a random plain controller. Expected value from the enchant weights
                     // (mult2 8%, submit1 18%, roll1 18%, base10 20%, slotless 36%): 0.14, plus 0.11 for the freed slot
