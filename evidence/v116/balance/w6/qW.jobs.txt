@@ -1,0 +1,3 @@
+# W6 endless calibration step 2 (B10/B11), binF: endless --states on every saved won state (endless_scan2.py), cap 16 groups, 12 threads. Queue W.
+full_e400q100_D1|binF|endless --states artifacts\cache\v116\w6\won_D1 --config artifacts\cache\v116\w6\v116_r2_e400q100.json --threads 12 --endless-max-groups 16
+full_e350q100_D3|binF|endless --states artifacts\cache\v116\w6\won_D3 --config artifacts\cache\v116\w6\v116_r2_e350q100.json --threads 12 --endless-max-groups 16
