@@ -64,7 +64,8 @@ def main():
     print(f"  B05 (600) {out['red2_D3_600_B05']}, B05 (5300 only) {out['red2_D3_5300_B05']}, vs 1500 z: win {out['red2_D3_600_vs_1500_winZ']}, all_red line {out['red2_D3_600_vs_1500_lineZ']}")
 
     # 2. crowd with a starting card
-    for tier, runs in (("D1", (("crowdC147", "C147"),)), ("D3", (("crowdC147", "C147"), ("crowdC70", "C70")))):
+    # s_crowdC70_D1 came from queue Q (12-16 19:31 - 22:26), after the user's decision of 2026-12-17 was conditioned on it.
+    for tier, runs in (("D1", (("crowdC147", "C147"), ("crowdC70", "C70"))), ("D3", (("crowdC147", "C147"), ("crowdC70", "C70")))):
         print(f"== crowd {tier}")
         std_logs, _ = f.load_any(b.standard_file(tier), tier, b.SEEDS)
         base_logs, _ = f.load_any(f"s_crowd_{tier}", tier, b.SEEDS)

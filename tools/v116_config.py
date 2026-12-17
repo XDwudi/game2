@@ -74,7 +74,9 @@ def starting_sets(cfg):
             [die(p, RED_STD) for p in ([1, 1, 2, 2, 3, 3], [2, 2, 3, 3, 4, 4], [3, 3, 4, 4, 5, 5], [4, 4, 5, 5, 6, 6], STD)],
             startControllerIds=["C83"]),
         one("elite", "精兵骰组", "只有4颗骰子；每手多投1次。", [die(STD, RED_STD) for _ in range(4)], rollsPerHandDelta=1),
-        one("crowd", "人海骰组", "6颗骰子；卡牌栏位最多6个。", [die(STD, RED_STD) for _ in range(6)], maxOrdinaryControllerSlots=6),
+        # 板凳深度 C70 at the start: the user's decision of 2026-12-17 (DEV_PLAN 2.5 P14), applied after its D1 run met B05/B07.
+        one("crowd", "人海骰组", "6颗骰子；卡牌栏位最多6个；开局带板凳深度。", [die(STD, RED_STD) for _ in range(6)],
+            startControllerIds=["C70"], maxOrdinaryControllerSlots=6),
     ]
 
 

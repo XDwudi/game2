@@ -5,11 +5,11 @@
   "derived_from_production_code": false,
   "independence": "期望值只来自规格文本与配置数据（tools/v116_config.py 的 build()）；没有读取、搜索或运行 DicePrototype/Assets/Game/Core、UI、Runtime、Tests、Editor，tools/balance_sim/**，artifacts/cache/**，evidence/v116/balance/**，evidence/v116/w1/**，也没有读取 docs/specs/v116/TEST_CHANGES.md、docs/specs/v115/TEST_CHANGES.md 或这些路径的 git 历史。GoldenScoresV115.json 取输入；它的期望值只在生成之后用来核对一星零变化（§14-b），不进入本文件的任何期望值。",
   "input_sha256": {
-    "tools/v116_golden.py": "dc9ab4ae4190019bf51c566931b19d329d5779411b5bf74fa0fe5a1e0071da14",
+    "tools/v116_golden.py": "bed1c4f28f932a44f14e74456bfb4a77d05d9d18a52df8db4531442cc22ac360",
     "DicePrototype/Assets/Game/Data/GoldenScoresV115.json": "a2edfb055ec955d202627d74ac54ed50863d362dc799b713fd1af5a8662fee61",
-    "tools/v116_config.py": "621441449bc03c7fde846376e31238971c7fd7931141be1679ad7c3acb5e8fcb",
+    "tools/v116_config.py": "6427fe73114b40a71c7fb01790ddaa75cd3cec482bdceee9fbda3b3900867226",
     "tools/v116_diamond.py": "c8e092ea2b8bd8af1ffb92d30df143404620d7666536aee89331d58a0209c83c",
-    "docs/specs/v116/RULES_DELTA.md": "070dd9c35714d73813e05822542c0167d3e0aba134d667522ca8855d69881c6c",
+    "docs/specs/v116/RULES_DELTA.md": "c49e000679881c2d17c8d2f0d80c6ab9cf8ec2f34216dc589aacf1c6b10648e1",
     "docs/specs/v116/DIAMOND_PARAMS.md": "232b10a85b7eff91ce79713302c763e95769c50e4a957d7ddcb0fe1bf52c2ce6",
     "docs/specs/v116/diamond_params.json": "63f897f888b34365103d43d378f04d2599347efd2b9889f684f070646bdfba96",
     "docs/specs/v116/DEV_PLAN.md": "a8bf905d2e50705c59ad3ccc89247aff9aeb458c5a01937242b530e5a6089edc",
@@ -25,10 +25,10 @@
     "docs/specs/v09/RULES_SPEC.md": "a3d6b6219956efc9f4eac3fe2b40af759dad774296bcb90d8b609b928704f217",
     "docs/specs/v08/RULES_DELTA.md": "e2628fb3b944cb830c590957b4feda62a314e1452aafdef5b7bfd6ffc5cc281e",
     "docs/specs/P0_v0.6.md": "36118847044185925057ea33b342756c97498f044bb558a684c82902084245c8",
-    "tools/v116_config.py:build()": "e61478eaf7af8277e3209bb78d66ff97feddcfab3a9ce152a6471dcb6967d9cb"
+    "tools/v116_config.py:build()": "ab0cd9769144889b88e45e00517d6443e5945dcb975ffc808274ecd3fee7d881"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV116.json",
-  "golden_sha256": "2434f2463be27c8db7d6294b6ab9f47aae55adcadcf77bd635e0a8a7fe23fed1",
+  "golden_sha256": "a7b3dd547898bdadd3c306f17ad2dce433209a0b052f23cbb009dc884adf3f99",
   "cases": 3175,
   "cases_by_source": {
     "new": 593,

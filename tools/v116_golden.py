@@ -3697,9 +3697,9 @@ def v116_config_problems(cfg):
         for sid, dice_ in want.items():
             if sets[sid]["dice"] != dice_: problems.append(f"startingSets {sid} dice (§9.2)")
         if face(range(1, 7), {1, 4}) != std_die: problems.append("the standard die is not 1-6 with 1 and 4 red (§9.2)")
-        # red: all_red from level 2 since the user's decision of 2026-12-17 (§9.2, DEV_PLAN P14).
+        # red: all_red from level 2; crowd: 板凳深度 C70 at the start; both the user's decision of 2026-12-17 (§9.2, DEV_PLAN P14).
         extra = {"std": ([], {}, 0, 5, 7), "red": ([], {"all_red": 2}, 0, 5, 7), "blue": ([], {"all_blue": 2}, 0, 5, 7), "ladder": (["C83"], {}, 0, 5, 7),
-                 "elite": ([], {}, 1, 5, 7), "crowd": ([], {}, 0, 5, 6)}
+                 "elite": ([], {}, 1, 5, 7), "crowd": (["C70"], {}, 0, 5, 6)}
         for sid, (start, levels, rolls, slots, top) in extra.items():
             s = sets[sid]
             if (s["startControllerIds"], s["colorLevels"], s["rollsPerHandDelta"], s["initialControllerSlots"], s["maxOrdinaryControllerSlots"]) != (start, levels, rolls, slots, top):

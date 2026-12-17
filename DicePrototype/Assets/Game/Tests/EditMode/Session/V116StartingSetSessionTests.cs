@@ -279,8 +279,8 @@ namespace DiceCraft.Tests
                     Assert.That(d.faces.Select(f => f.baseColor), Is.EqualTo(set.dice[i].faces.Select(f => f.colorId)), at + " colours (configuration)");
                     Assert.That(d.faces.All(f => f.baseWeight == 1 && f.texture == "none" && !f.isGold && !f.cultivated), Is.True, at);
                 }
-                // Cards (9.1-e): only the ladder set gives one, C83.
-                Assert.That(st.controllers.Select(c => c.definitionId), Is.EqualTo(set.id == "ladder" ? new[] { "C83" } : new string[0]), why);
+                // Cards (9.1-e): the ladder set gives C83, the crowd set C70 (crowd's since the user's decision of 2026-12-17, DEV_PLAN P14).
+                Assert.That(st.controllers.Select(c => c.definitionId), Is.EqualTo(set.id == "ladder" ? new[] { "C83" } : set.id == "crowd" ? new[] { "C70" } : new string[0]), why);
                 Assert.That(st.controllers.Select(c => c.definitionId), Is.EqualTo(set.startControllerIds), why);
                 foreach (var c in st.controllers)
                 {

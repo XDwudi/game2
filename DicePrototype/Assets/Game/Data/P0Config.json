@@ -6516,7 +6516,7 @@
     {
       "id": "crowd",
       "displayName": "人海骰组",
-      "shortText": "6颗骰子；卡牌栏位最多6个。",
+      "shortText": "6颗骰子；卡牌栏位最多6个；开局带板凳深度。",
       "dice": [
         [
           {
@@ -6675,7 +6675,9 @@
           }
         ]
       ],
-      "startControllerIds": [],
+      "startControllerIds": [
+        "C70"
+      ],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
       "initialControllerSlots": 5,

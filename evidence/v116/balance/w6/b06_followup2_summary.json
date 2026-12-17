@@ -246,6 +246,42 @@
   "holdingOthersStd1500Pct": 7.5,
   "holdingOthersVs1500Z": 1.11
  },
+ "crowd_D1_crowdC70": {
+  "runs": 300,
+  "wins": 167,
+  "winPct": 55.7,
+  "failBefore8Pct": 0.3,
+  "holdingAny": {
+   "wins": 167,
+   "winsHolding": 43,
+   "winsHoldingPct": 25.7,
+   "perCardWonPct": {
+    "C147": 18.6,
+    "C70": 4.2,
+    "C71": 4.2
+   }
+  },
+  "holdingOthers": {
+   "wins": 167,
+   "winsHolding": 38,
+   "winsHoldingPct": 22.8,
+   "perCardWonPct": {
+    "C147": 18.6,
+    "C71": 4.2
+   }
+  },
+  "giftHeldAtEndAllPct": 9.0,
+  "giftHeldAtEndWonPct": 4.2,
+  "startCards": [
+   "C70"
+  ],
+  "B05_win": true,
+  "B05_early": true,
+  "B07_cap60": true,
+  "holdingAnyVs1500Z": 0.75,
+  "holdingOthersStd1500Pct": 22.7,
+  "holdingOthersVs1500Z": 0.0
+ },
  "crowd_D3_std": {
   "runs": 300,
   "wins": 93,
