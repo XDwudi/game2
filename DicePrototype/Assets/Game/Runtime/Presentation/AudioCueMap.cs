@@ -46,7 +46,8 @@ namespace DiceCraft.Presentation
                 case "SFX_SCORE_BURST": return tier < 3 ? null : def.AssetIds[Math.Min(2, tier - 3)];
                 case "SFX_DYE_COPY": return def.AssetIds[semanticVariant == "copy" || semanticVariant == "DieCopied" ? 1 : 0];
                 case "SFX_BREAK": return def.AssetIds[semanticVariant == "card" || semanticVariant == "ControllerDestroyed" ? 1 : 0];
-                case "SFX_RUN_END": return def.AssetIds[semanticVariant == "RunWon" || semanticVariant == "win" ? 0 : 1];
+                // v1.1.6 (W7a): a run that stopped in endless mode has cleared the main line ("通关 · 无尽止步"): the win sound.
+                case "SFX_RUN_END": return def.AssetIds[semanticVariant == "RunWon" || semanticVariant == "win" || semanticVariant == "EndlessEnded" ? 0 : 1];
                 default: return def.AssetIds[(int)((uint)variantIndex % def.AssetIds.Count)];
             }
         }

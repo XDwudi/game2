@@ -155,7 +155,7 @@ namespace DiceCraft
             UiKit.Text(p,"PreviewTitle","已应用场景 · 只读",1280,112,592,54,28,UiKit.Paper);
             var list=UiKit.Scroll(p,"DebugPreview",1280,180,592,608,900);float y=0;
             var s=Session.State;
-            Art07DetailSection(list,"Resources","状态",$"第 {s.stage.stageIndex+1} 关 · {s.phase}\n骰子 {s.dice.Count} / 32 · 控制器 {s.controllers.Count} / 32\n金币 {s.gold} · 投掷 {s.hand?.rollsRemaining??0} · 提交 {s.stage.remainingSubmissions}",ref y,560);
+            Art07DetailSection(list,"Resources","状态",$"{StageLabel116(s.stage.stageIndex)} · {s.phase}\n骰子 {s.dice.Count} / 32 · 控制器 {s.controllers.Count} / 32\n金币 {s.gold} · 投掷 {s.hand?.rollsRemaining??0} · 提交 {s.stage.remainingSubmissions}",ref y,560);
             var preview=Session.PreviewScoreRange();
             string score=preview==null?"尚无可提交的已锁骰。":preview.isRandom?"随机范围 "+Big(preview.minimum.score)+" — "+Big(preview.maximum.score):Big(preview.minimum.score);
             Art07DetailSection(list,"Score","预计得分",score,ref y,560);
@@ -367,8 +367,13 @@ namespace DiceCraft
             DebugField(p,"StageScore","本关累计分（任意精度非负整数）",debugDraft.score,750,y,700,v=>debugDraft.score=DebugScore(v));y+=100;
             DebugField(p,"RollsLeft","剩余投掷 0–999（-1自动）",debugDraft.rollsRemaining.ToString(),10,y,700,v=>debugDraft.rollsRemaining=DebugInt(v,-1,999));
             DebugField(p,"SubmitsLeft","剩余提交 0–999（-1自动）",debugDraft.remainingSubmissions.ToString(),750,y,700,v=>debugDraft.remainingSubmissions=DebugInt(v,-1,999));y+=100;
-            DebugField(p,"StageIndex","关卡 1–24",(debugDraft.stageIndex+1).ToString(),10,y,700,v=>debugDraft.stageIndex=DebugInt(v,1,24)-1);
+            // v1.1.6 (W7a, M3 T-08): a scene places a main-line stage only (applying it leaves endless mode); an endless stage is
+            // reached by the jump below, which keeps the cards and dice. While the workspace is at an endless stage the field
+            // names it and stays empty until a main-line stage is typed.
+            bool draftEndless=Slot116(debugDraft.stageIndex)?.IsEndless==true;int mainStages=StageTable.MainStageCount(Config);
+            DebugField(p,"StageIndex",draftEndless?"关卡 1–"+mainStages+"（场景只摆主线；现在是"+StageLabel116(debugDraft.stageIndex)+"）":"关卡 1–"+mainStages,draftEndless?"":(debugDraft.stageIndex+1).ToString(),10,y,700,v=>debugDraft.stageIndex=DebugInt(v,1,mainStages)-1);
             DebugField(p,"InventorySlots","道具持有槽 "+Config.initialConsumableSlots+"–"+Config.debug.maxConsumableInventory,debugDraft.consumableSlots.ToString(),750,y,700,v=>debugDraft.consumableSlots=DebugInt(v,Config.initialConsumableSlots,Config.debug.maxConsumableInventory));y+=100;
+            DrawDebugEndlessJump116(p,ref y);
             DebugField(p,"CtrlShopSlots","控制器货架扩容次数 0–3",debugDraft.controllerOfferPurchases.ToString(),10,y,700,v=>debugDraft.controllerOfferPurchases=DebugInt(v,0,3));
             DebugField(p,"ItemShopSlots","道具货架扩容次数 0–3",debugDraft.consumableOfferPurchases.ToString(),750,y,700,v=>debugDraft.consumableOfferPurchases=DebugInt(v,0,3));y+=100;
             DebugField(p,"ItemDiscount","道具折扣 0–3",debugDraft.itemDiscount.ToString(),10,y,700,v=>debugDraft.itemDiscount=DebugInt(v,0,3));

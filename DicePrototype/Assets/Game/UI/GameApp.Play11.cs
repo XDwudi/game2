@@ -45,7 +45,7 @@ namespace DiceCraft
         private bool FramePhase11=>PlayPhase11||ViewState?.phase=="StagePreview"||ViewState?.phase=="StageSettlement";
         /// <summary>Text drawn straight on the table felt (the trays are open frames): ink on a light felt, light text on a dark one.</summary>
         private static Color OnFelt11{get{var f=UiKit.Felt;return UiKit.OnFelt(.2126f*f.r+.7152f*f.g+.0722f*f.b>.5f?UiKit.Ink:UiKit.TextColor);}}
-        private string StageKind11=>ViewState==null?"normal":Config.stages[Mathf.Clamp(ViewState.stage.stageIndex,0,Config.stages.Length-1)].stageKind;
+        private string StageKind11=>ViewState==null?"normal":Slot116(ViewState.stage.stageIndex)?.stageKind??"normal"; // v1.1.6 (W7a): through StageTable by the stage's place (it was clamped to stage 24)
         private bool StageRisk11=>ViewState!=null&&(ViewState.phase=="StagePreview"?PreviewRisk07:ViewState.stage.risk);
         /// <summary>Boss cues apply while its modifier is in force; a scapegoat that lifted it returns the table to normal.</summary>
         private bool BossActive11=>StageKind11=="boss"&&ViewState.phase!="StagePreview"&&!string.IsNullOrEmpty(ViewState.stage.modifierId)&&!ViewState.stage.modifierNullified;
@@ -129,19 +129,19 @@ namespace DiceCraft
             float right=l.top.xMax-8,pauseX=right-108,handX=pauseX-12-108;bool debug=DebugUnlocked&&IsDebugWorkspace&&!CleanCapture11;
             float clusterLeft=debug?handX-12-148:handX;
             float goldW=176,goldX=clusterLeft-16-goldW;
-            int n=s.stage.stageIndex+1;
-            // Stage tag: number on a chip tinted by stage kind.
-            float tagW=160;
+            // Stage tag: number on a chip tinted by stage kind. v1.1.6 (W7a): "无尽第 N 关" on a wider chip, shrunk to it when long.
+            float tagW=Slot116(s.stage.stageIndex)?.IsEndless==true?232:160;
             var tag=Surface11(bar,"StageTag11",8,8,tagW,56,"ui_chip_formula",StageTint11);
-            var stage=NoWrap11(UiKit.Text(tag,"StageLabel11",$"第 {n} 关",0,2,tagW,48,28,UiKit.TextColor,TextAlignmentOptions.Center));
+            var stage=NoWrap11(UiKit.Text(tag,"StageLabel11",StageLabel116(s.stage.stageIndex),0,2,tagW,48,28,UiKit.TextColor,TextAlignmentOptions.Center));
             stage.fontStyle=FontStyles.Bold;UiKit.Role(stage,TextRole.StageNumber);stage.color=LabelOn11(tag);
+            float stageW=stage.GetPreferredValues(stage.text).x;if(stageW>tagW-16)stage.fontSize*=(tagW-16)/stageW;
             // Eight chapter points and, under them, the chapter caption with the stage kind. The caption's glyphs end above the
             // bar's drawn bottom frame (read from the bar's art: the default bar has an inner line 15 units up), and the points
-            // move up and shrink as far as the caption needs at the larger text sizes (W11b).
-            float dotsX=8+tagW+20;int chapters=Mathf.Max(1,Config.stages.Length/3),chapter=s.stage.stageIndex/3;
+            // move up and shrink as far as the caption needs at the larger text sizes (W11b). v1.1.6 (W7a): endless: the group's 3 stages.
+            float dotsX=8+tagW+20;int chapters=DiceCraft.Presentation.EndlessView116.ProgressPoints(Config,s.stage.stageIndex,out int chapter);
             string kindWord=StageKindLabel10(s.stage.stageIndex,StageRisk11);
             string kindColored=BossActive11||PressureActive11?"<color="+Hex11(CueOn11(bar,Color.Lerp(StageTint11,UiKit.TextColor,.25f)))+">"+kindWord+"</color>":kindWord;
-            var caption=NoWrap11(UiKit.Text(bar,"Chapter",$"第 {chapter+1} 章 · "+kindColored,dotsX,36,chapters*24+40,32,Body11(20),LabelOn11(bar,UiKit.Muted)));
+            var caption=NoWrap11(UiKit.Text(bar,"Chapter",CycleLabel116(s.stage.stageIndex)+" · "+kindColored,dotsX,36,Mathf.Max(chapters*24+40,PreferredWidth11(CycleLabel116(s.stage.stageIndex)+" · "+kindWord,Body11(20))+4),32,Body11(20),LabelOn11(bar,UiKit.Muted)));
             caption.richText=true;caption.ForceMeshUpdate();
             var frameInsets=FrameInsets11(bar.GetComponent<Image>());
             float glyphTop=-caption.textBounds.max.y,glyphBottom=-caption.textBounds.min.y;
@@ -333,7 +333,10 @@ namespace DiceCraft
                 name.fontStyle=FontStyles.Bold;UiKit.Role(name,TextRole.BossName);
                 var body=UiKit.Text(box,"BossModifierText",ShortText11(s.stage.modifierId),colX,40,colW,40,20,LabelOn11(card,lifted?PaperMuted071:UiKit.Ink));
                 body.lineSpacing=-14;body.enableAutoSizing=false;
-                string loot=s.stage.stageIndex/3<s.cycles.Count?s.cycles[s.stage.stageIndex/3].lootKind:null;
+                // v1.1.6 (W7a): the loot of this boss from the plan that holds the stage (a main-line cycle's or an endless
+                // group's, as the session's PlanOf reads it); it was read from the main-line plan by stageIndex / 3, which an
+                // endless stage overruns. Read from the state being drawn, as before.
+                string loot=PlanOf116(s,s.stage.stageIndex)?.lootKind;
                 // V1.1 (W20Z2): the reward line is a text line across the card like the title above it, so it starts at the
                 // title's indent (12 units into the content) instead of under the emblem's edge, and it keeps 2 units inside
                 // the innermost line the card draws, read from the drawn frame and the boss rings (StageCardInside11), on the
@@ -388,7 +391,7 @@ namespace DiceCraft
             var targetLabel=NoWrap11(UiKit.Text(card,"StageGoalLabel11","目标分数",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,PaperMuted071)));ty+=Line11(lineSize);
             var goal=NoWrap11(UiKit.Text(card,"StageGoal11",CompactScore(s.stage.target),14,ty,inner,Line11(goalSize),goalSize,LabelOn11(card,PressureActive11?UiKit.Pressure:UiKit.Ink)));
             goal.fontStyle=FontStyles.Bold;UiKit.Role(goal,TextRole.BigNumber);UiKit.FitNumberInk21(goal);ty+=Line11(goalSize);
-            int reward=s.stage.reward>0?s.stage.reward:StageRisk11?Config.stages[s.stage.stageIndex].riskReward:Config.stages[s.stage.stageIndex].normalReward;
+            int reward=s.stage.reward>0?s.stage.reward:StageReward116(s.stage.stageIndex,StageRisk11); // v1.1.6 (W7a): through StageTable
             var rewardLabel=NoWrap11(UiKit.Text(card,"StageReward11","过关奖励 +"+reward+" 金币",14,ty,inner,Line11(lineSize),lineSize,LabelOn11(card,UiKit.Ink)));ty+=Line11(lineSize);
             string note=kind=="pressure"?(StageRisk11?"目标 ×1.5，过关金币 +5":"普通挑战，目标不变"):"提交栏 "+s.stage.capacity+" 格 · 每手掷 "+Session.InitialRolls+" 次";
             var noteLabel=NoWrap11(UiKit.Text(card,"StageNote11",note,14,ty,inner,Line11(UiKit.ReadableSize114(19.5f)),UiKit.ReadableSize114(19.5f),LabelOn11(card,PaperMuted071)));
@@ -826,7 +829,7 @@ namespace DiceCraft
             NoWrap11(UiKit.Text(main,"GoalGapLabel11",GoalGapLabel112(bestHand),x,y,w,labelH,labelSize,LabelOn11(panel,UiKit.Muted)));
             var value=NoWrap11(UiKit.Text(main,"GoalGap11",CompactScore(gap.ToString()),x,y+labelH,w,gapH,gapSize,PressureActive11?CueOn11(panel,UiKit.Pressure):LabelOn11(panel,UiKit.TextColor)));
             value.fontStyle=FontStyles.Bold;
-            int reward=s.stage.reward>0?s.stage.reward:s.stage.risk?Config.stages[s.stage.stageIndex].riskReward:Config.stages[s.stage.stageIndex].normalReward;
+            int reward=s.stage.reward>0?s.stage.reward:StageReward116(s.stage.stageIndex,s.stage.risk); // v1.1.6 (W7a): through StageTable
             // v1.1.2 (RULES_DELTA 3.5): B04 NoReward was retired, so every stage quotes its rewards.
             string terms="过关 +"+reward+" 金币 · 每剩 1 次提交 +"+Config.goldPerUnusedSubmission;
             float noteY=y+labelH+gapH+2;

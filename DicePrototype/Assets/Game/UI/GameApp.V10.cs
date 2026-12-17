@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DiceCraft.Core;
+using DiceCraft.Presentation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,11 +32,9 @@ namespace DiceCraft
         private bool DisabledNext10(string instanceId)=>false;
         /// <summary>What an owned controller sells for, including the recycler (C140).</summary>
         private long OwnedSalePrice10(ControllerInstance c)=>Session.ControllerSalePriceIn(ViewState,c);
-        private string StageKindLabel10(int stageIndex,bool risk)
-        {
-            string kind=Config.stages[Mathf.Clamp(stageIndex,0,Config.stages.Length-1)].stageKind;
-            return kind=="boss"?"首领关":kind=="pressure"?(risk?"高压挑战":"高压关"):"普通关";
-        }
+        // v1.1.6 (W7a): the kind of the stage at its place, main line or endless, read through StageTable (it was clamped to
+        // stage 24, which an endless stage is not).
+        private string StageKindLabel10(int stageIndex,bool risk)=>EndlessView116.KindLabel(Config,stageIndex,risk);
         private string LootText10(string lootKind)=>string.IsNullOrEmpty(lootKind)?"终局首领 · 通关即胜利":NameOf(lootKind)+"："+Description(lootKind);
 
         // ---------------------------------------------------------------- sealed dice, must-fill, extra score factors
@@ -91,22 +90,34 @@ namespace DiceCraft
             float height = 84, headerH = 30, tickH = 32;
             var strip = Surface11(main, "ChapterStrip16", 32, 352, 1448, height, "ui_section_panel", UiKit.Section(UiKit.Panel));
             int stage = ViewState.stage.stageIndex;
-            for (int chapter = 0; chapter < Config.stages.Length / 3; chapter++)
+            // v1.1.6 (W7a): in endless mode the eight columns are endless groups around the current one (the group of the
+            // stage being previewed), titled "无尽第 c 组" and numbered with the endless stage numbers; the main line keeps
+            // its eight chapters. Positions are the run's places either way (group c holds places 24 + 3(c - 1) onwards).
+            var current = EndlessView116.Slot(Config, stage);
+            bool endless = current != null && current.IsEndless;
+            int columns = endless ? 8 : StageTable.MainCycleCount(Config), firstGroup = endless ? EndlessView116.FirstStripGroup(current.endlessGroup, columns) : 0;
+            for (int chapter = 0; chapter < columns; chapter++)
             {
                 float x = chapter * 181 + 8, tickY = 8 + headerH;
-                bool active = chapter == stage / 3;
+                int firstIndex = endless ? StageTable.IndexOfEndlessStage(Config, (firstGroup + chapter - 1) * 3 + 1) : chapter * 3;
+                bool active = stage >= firstIndex && stage < firstIndex + 3;
                 Color color = active ? CueOn11(strip, UiKit.Gold) : LabelOn11(strip, UiKit.Muted);
-                var title = UiKit.Text(strip, "StageChapter" + chapter, $"第 {chapter + 1} 章", x, 8, 165, headerH, 19.5f, color, TextAlignmentOptions.Center);
+                var title = UiKit.Text(strip, "StageChapter" + chapter, EndlessView116.CycleLabel(Config, firstIndex), x, 8, 165, headerH, 19.5f, color, TextAlignmentOptions.Center);
                 title.fontStyle = active ? FontStyles.Bold : FontStyles.Normal;
                 for (int within = 0; within < 3; within++)
                 {
-                    int index = chapter * 3 + within;
+                    int index = firstIndex + within;
                     Color fill = index == stage ? UiKit.Gold : index < stage ? Color.Lerp(UiKit.Felt, UiKit.Teal, .35f)
                         : within == 2 ? Color.Lerp(UiKit.Felt, UiKit.Danger, .28f) : UiKit.Felt;
-                    var tick = Surface11(strip, "StageTick" + index, x + within * 56, tickY, 48, tickH, "ui_frame_block", fill);
+                    // The tick names keep the column's place (0-23) so the main line's names stay as they were.
+                    int tickId = chapter * 3 + within; var slot = endless ? EndlessView116.Slot(Config, index) : null;
+                    var tick = Surface11(strip, "StageTick" + tickId, x + within * 56, tickY, 48, tickH, "ui_frame_block", fill);
                     tick.GetComponent<Image>().pixelsPerUnitMultiplier = 1.6f;
-                    NoWrap11(UiKit.Text(tick, "StageTickLabel" + index, index < stage ? "✓" : (index + 1).ToString(),
+                    var number = NoWrap11(UiKit.Text(tick, "StageTickLabel" + tickId, index < stage ? "✓" : (slot != null ? slot.endlessStage : index + 1).ToString(),
                         0, 0, 48, tickH, UiKit.ReadableSize114(19.5f, 19), LabelOn11(tick), TextAlignmentOptions.Center));
+                    // Endless stage numbers can have four digits: they shrink to the tick rather than run over it.
+                    float measured = number.GetPreferredValues(number.text).x;
+                    if (measured > 44) number.fontSize *= 44 / measured;
                 }
                 if (active) UiKit.Box(strip, "StageChapterRule" + chapter, x, tickY + tickH + 3, 165, 3, color);
             }
@@ -142,13 +153,16 @@ namespace DiceCraft
         private void StartStageButton16()
         {
             bool enabled = !IsBusy && !Session.HasPendingSave;
-            var button = UiKit.ActionButton(main, "StartStage", $"开始第 {ViewState.stage.stageIndex + 1} 关", 1496, 976, 392, 96, StartPreviewStage07, UiKit.Primary, enabled);
+            // v1.1.6 (W7a): "开始无尽第 N 关" in endless mode.
+            var button = UiKit.ActionButton(main, "StartStage", "开始" + EndlessView116.StageLabel(Config, ViewState.stage.stageIndex), 1496, 976, 392, 96, StartPreviewStage07, UiKit.Primary, enabled);
             var label = NoWrap11(button.transform.Find("Label").GetComponent<TextMeshProUGUI>());
             label.fontSize = 34;
             label.fontStyle = FontStyles.Bold;
             UiKit.Role(label, TextRole.PrimaryButton);
             label.color = LabelOn11((Image)button.targetGraphic, enabled ? (Color?)null : label.color, withIcon: enabled);
             float w = Mathf.Ceil(label.GetPreferredValues(label.text).x), arrow = 42;
+            // A long endless number shrinks the label so label and arrow stay inside the button (16 units of margin).
+            if (w + 10 + arrow > 392 - 16) { label.fontSize *= (392 - 16 - 10 - arrow) / w; w = Mathf.Ceil(label.GetPreferredValues(label.text).x); }
             float x = (392 - w - 10 - arrow) / 2;
             label.rectTransform.anchoredPosition = new Vector2(x, 0);
             label.rectTransform.sizeDelta = new Vector2(w + 2, 89);
@@ -170,7 +184,9 @@ namespace DiceCraft
                 if (v.current) UiKit.Ring(p, "CurrentCycleCard", -4, -4, StageWidth16 + 5, StageHeight16 + 4, UiKit.Gold);
                 var kind = v.stageKind == "boss" ? UiKit.Boss : v.stageKind == "pressure" ? UiKit.Pressure : UiKit.Teal;
                 UiKit.Box(p, "KindStrip", 24, 16, StageContent16, 4, kind);
-                var title = NoWrap11(UiKit.Text(p, "Title", $"第 {v.stageIndex + 1} 关", 24, 24, 280, 58, 30, LabelOn11(p, UiKit.Ink)));
+                var title = NoWrap11(UiKit.Text(p, "Title", EndlessView116.StageLabel(Config, v.stageIndex), 24, 24, 280, 58, 30, LabelOn11(p, UiKit.Ink))); // v1.1.6 (W7a): "无尽第 N 关" in endless mode
+                float titleW = title.GetPreferredValues(title.text).x;
+                if (titleW > 278) title.fontSize *= 278 / titleW; // a long endless number stays in its box, left of the kind seal
                 title.fontStyle = FontStyles.Bold;
                 UiKit.Role(title, TextRole.StageNumber);
                 float sealH = 44;
@@ -344,11 +360,13 @@ namespace DiceCraft
             if (IsBusy) return;
             var view = Session.CycleView();
             if (view.Length == 0) return;
-            var p = Art07Modal("关卡情报 · 第 " + (view[0].stageIndex / 3 + 1) + " 章", 150, 170, 1620, 740);
+            // v1.1.6 (W7a): "关卡情报 · 无尽第 c 组" for an endless group, whose boss is planned when the group before it ends (10.3-c).
+            bool endless = EndlessView116.Slot(Config, view[0].stageIndex)?.IsEndless == true;
+            var p = Art07Modal("关卡情报 · " + EndlessView116.CycleLabel(Config, view[0].stageIndex), 150, 170, 1620, 740);
             DrawCycleCards10(p, 86, 96, false);
             // v1.1.2 (RULES_DELTA 3.5, 8): no modifier disables cards by their place, so the dialog no longer asks for a new
             // card order; the boss card above says how to prepare ("应对：…").
-            string hint = "章初确定首领减益。可提前调构筑，或用破咒符、替罪羊解除";
+            string hint = endless ? "上一组首领关结算时确定本组首领减益。可提前调构筑，或用破咒符、替罪羊解除" : "章初确定首领减益。可提前调构筑，或用破咒符、替罪羊解除";
             UiKit.Text(p, "CycleHint", hint, 86, 560, 1448, 64, 20, LabelOn11(p, UiKit.Muted));
             var close = UiKit.ActionButton(p, "CloseCycle", "知道了", 660, 644, 300, 64, CloseModal, UiKit.Paper);
             close.transform.Find("Label").GetComponent<TextMeshProUGUI>().color = LabelOn11((Image)close.targetGraphic);
@@ -417,7 +435,8 @@ namespace DiceCraft
                 // p1.1.1: every draw of 无心插柳 lands (no "missed" record), and nothing turns a die to glass at stage start.
                 case "RandomUpgrade":return "无心插柳："+DieFaceName11(e.dieId,e.faceId)+" 获得 "+NameOf(e.detail);
                 case "LootGold":return "战利品折现：+"+e.newValue+" 金币";
-                case "BossRerolled":return "贿赂首领：第 "+e.newValue+" 章的减益改为 "+NameOf((e.detail??"").Split(':').LastOrDefault());
+                // v1.1.6 (W7a, M3 T-07): in endless mode newValue is the run's cycle 8 + c, named "无尽第 c 组".
+                case "BossRerolled":return "贿赂首领："+EndlessView116.RunCycleLabel(Config,e.newValue)+"的减益改为 "+NameOf((e.detail??"").Split(':').LastOrDefault());
                 case "InterestCapRaised":
                     return long.TryParse(e.detail,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out long maximum)
                         ? "理财顾问：利息上限提高到每关 +"+PlayerNumberFormat.Gold(maximum)
@@ -441,7 +460,14 @@ namespace DiceCraft
                 // p1.1.1: 抛光匠 left this group (it grows with the run's best hand now); 无心插柳 rewrites at settlement.
                 new[]{"骰面养成","点金手、表里同色、潜移默化、见五成群、二三其德、灌铅、养精蓄锐、移花接木在提交计分后永久改写骰面；拔苗助长、大事化小、无心插柳在每关结算时改写。"},
             };
-            if(ViewState?.cycles!=null&&ViewState.stage!=null)
+            // v1.1.6 (W7a): in endless mode the boss of the group of the next stage, as the cycle panel shows it (the session's
+            // CycleView reads the group's plan); the main line keeps its chapter plan below.
+            if(ViewState?.endless==true&&ViewState.stage!=null)
+            {
+                var boss=Session.CycleView().FirstOrDefault(v=>v.stageKind=="boss"&&!string.IsNullOrEmpty(v.modifierId));
+                if(boss!=null)rows.Add(new[]{"本组首领 · "+NameOf(boss.modifierId),WithBossHint112(ShortText11(boss.modifierId)+"　"+(string.IsNullOrEmpty(boss.lootKind)?"终局首领 · 通关即胜利":"战利品："+NameOf(boss.lootKind)+"："+ShortText11(boss.lootKind)),boss.modifierId)});
+            }
+            else if(ViewState?.cycles!=null&&ViewState.stage!=null)
             {
                 int cycle=Math.Min(ViewState.cycles.Count-1,(ViewState.stage.stageIndex+(ViewState.stage.settled?1:0))/3);
                 // v1.1.2 (W7 U1): the boss of this chapter with its hint on a line of its own.

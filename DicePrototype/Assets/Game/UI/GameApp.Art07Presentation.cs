@@ -68,7 +68,8 @@ namespace DiceCraft
             // v1.1.1 (W7b, RULES_DELTA 12.1): a formal run's highest hand feeds the all-time record once it is saved.
             NoteFormalRecord111(after);
             ArmSettlementReveal07(presentationBefore07,after);
-            if((after.phase=="RunWon"||after.phase=="RunFailed")&&presentationBefore07?.phase!=after.phase)terminalCuePending07=after.phase;
+            // v1.1.6 (W7a): a run that stops in endless mode ends with the run-end cue too (its win variant, AudioCueMap).
+            if(EndlessView116.IsRunOver(after.phase)&&presentationBefore07?.phase!=after.phase)terminalCuePending07=after.phase;
             AdvanceGuide07(cmd.kind);
             if(TryPresentLockedDice07(cmd,result)){LogCommand(cmd,result);return;}
             if(cmd.kind==CommandKind.Submit)
@@ -277,7 +278,8 @@ namespace DiceCraft
                 case "TemporaryDieExpired":return "本关临时骰已到期";
                 case "hand_roll_bonus":return "附魔：掷骰 +"+e.Operand+" · 本手可掷 "+e.AfterValue;
                 case "qualified":return "本关目标已达成";
-                case "run_result":return e.AfterValue=="RunWon"?"24 关全部通过":"这一局结束了";
+                // v1.1.6 (W7a): the stopped run's title ("通关 · 无尽止步第 N 关").
+                case "run_result":return e.AfterValue=="RunWon"?"24 关全部通过":e.AfterValue==GameSession.EndlessEndedPhase?EndlessView116.StoppedTitle(lastPresentationAfter07?.endlessStoppedAt??0):"这一局结束了";
                 default:
                     var committed=e.CopyCommittedEffect();
                     return committed==null?"状态已更新":EffectText(committed,lastPresentationAfter07?.lastSubmission?.snapshot);

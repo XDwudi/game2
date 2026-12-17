@@ -84,7 +84,8 @@ namespace DiceCraft.Presentation
                 if (!(before?.stage?.qualified ?? false) && (after.stage?.qualified ?? false))
                     Add(PresentationPhase.TargetState, "qualified", beforeValue: "false", afterValue: "true", audio: "SFX_QUALIFIED");
                 // A Run result is shown only once the actual Continue command has entered that result phase.
-                if ((after.phase == "RunWon" || after.phase == "RunFailed") && before?.phase != after.phase)
+                // v1.1.6 (W7a): and the run's stop in endless mode (GameSession.EndlessEndedPhase).
+                if ((after.phase == "RunWon" || after.phase == "RunFailed" || after.phase == GameSession.EndlessEndedPhase) && before?.phase != after.phase)
                     Add(PresentationPhase.TargetState, "run_result", beforeValue: before?.phase, afterValue: after.phase, audio: "SFX_RUN_END");
                 return new PresentationReceipt(receipt.commandId, after.runId, snap?.handId ?? before?.hand?.handId,
                     score?.score ?? receipt.score ?? "0", multiplier, before?.stage?.score ?? "0", after.stage?.score ?? "0", after.stage?.target ?? "0",

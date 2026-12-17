@@ -198,7 +198,7 @@ namespace DiceCraft
             if(qualifiedLayer07!=null)
             {
                 if(qualifiedLayerAlpha07==null){qualifiedLayerAlpha07=UiKit.Component<CanvasGroup>(qualifiedLayer07.gameObject);qualifiedLayerAlpha07.blocksRaycasts=false;qualifiedLayerAlpha07.interactable=false;}
-                qualifiedLayerAlpha07.alpha=!IsPresenting07&&(ViewState?.phase=="RunWon"||ViewState?.phase=="RunFailed")?0:1;
+                qualifiedLayerAlpha07.alpha=!IsPresenting07&&DiceCraft.Presentation.EndlessView116.IsRunOver(ViewState?.phase)?0:1; // v1.1.6 (W7a): and EndlessEnded
             }
             if(qualifiedStamp07==null||main==null)return;
             // The pool retains inactive Box and Rect versions of the same role label.

@@ -33,7 +33,7 @@ namespace DiceCraft
         }
         private void DrawNavigation07()
         {
-            if(ViewState.phase=="RunWon"||ViewState.phase=="RunFailed")return;
+            if(EndlessView116.IsRunOver(ViewState.phase))return; // v1.1.6 (W7a): EndlessEnded is a result page too
             float x=40,w=288;
             if(FramePhase11)
             {

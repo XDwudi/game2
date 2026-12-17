@@ -144,7 +144,7 @@ namespace DiceCraft
                 slots.giftsLabel=loot!=null?"首领战利品（还可领 "+Math.Max(0,loot.picks-loot.picked)+" 件）":"商店赠礼";
                 float w=ShopLabelWidth14(slots.giftsLabel,ShopActionFont14())+32;slots.gifts=new Rect(right-w,y,w,h);right=slots.gifts.x-10;
             }
-            float cycle=44+8+ShopLabelWidth14("查看本章",ShopActionFont14())+28;slots.cycle=new Rect(right-cycle,y,cycle,h);right=slots.cycle.x-16;
+            float cycle=44+8+ShopLabelWidth14(ShopCycleLabel116,ShopActionFont14())+28;slots.cycle=new Rect(right-cycle,y,cycle,h);right=slots.cycle.x-16;
             // The amount is bold at 34 units (31.5 with enlarged text), a key number of the screen (SHOP_LAYOUT 3).
             float money=ShopLabelWidth14(PlayerNumberFormat.Gold(ViewState.gold),ShopMoneySize14)*1.12f+6;
             float gold=40+money+ShopLabelWidth14("金币",20)+6;slots.gold=new Rect(right-gold,l.top.y+6,gold,60);right=slots.gold.x-12;
@@ -158,17 +158,19 @@ namespace DiceCraft
             var l=S14;var s=ViewState;
             var bar=Surface11(main,"Stats07",l.top.x,l.top.y,l.top.width,l.top.height,"ui_topbar",UiKit.Panel);
             var frame=FrameInsets11(bar.GetComponent<Image>());var slots=ShopTopRight14(l);
-            int next=s.stage.stageIndex+1;bool last=next>=Config.stages.Length;
+            // v1.1.6 (W7a): the stage the shop leads to, read through StageTable: past stage 24 once the run is in endless mode
+            // (the shop that entering opens leads to endless stage 1), so endless mode has no "last stage".
+            int next=s.stage.stageIndex+1;var nextSlot=DiceCraft.Presentation.EndlessView116.NextStage(Config,s);bool last=nextSlot==null;
             float lineH=Line11(26),titleY=frame.w+Mathf.Max(0,(l.top.height-frame.w-frame.y-lineH)*.5f);
-            var title=FitLine13(bar,"ShopTitle",LootPage15&&!lootFromShop15?"首领战利品":last?"商店":"商店 · 第 "+(next+1)+" 关前",frame.x+16,titleY,360,26,LabelOn11(bar,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,true,role:TextRole.ScreenTitle);
+            var title=FitLine13(bar,"ShopTitle",LootPage15&&!lootFromShop15?"首领战利品":last?"商店":"商店 · "+StageLabel116(next)+"前",frame.x+16,titleY,360,26,LabelOn11(bar,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,true,role:TextRole.ScreenTitle);
             title.ForceMeshUpdate();float centreX=frame.x+16+title.textBounds.size.x+40,centreRight=slots.cash.x-l.top.x-8;
             // The next stage: kind and target; a boss stage leads its kind with the boss mark.
-            string kind=last?"":Config.stages[next].stageKind;string text;
+            string kind=last?"":nextSlot.stageKind;string text;
             if(last)text="最后一关已完成";
             else
             {
                 string word=kind=="boss"?"首领":kind=="pressure"?"高压":"普通";
-                text="下一关：第 "+(next+1)+" 关 · "+word+" · 目标 "+CompactScore(ShopNextTarget11(next))+(kind=="pressure"?" 起":"");
+                text="下一关："+StageLabel116(next)+" · "+word+" · 目标 "+CompactScore(ShopNextTarget11(next))+(kind=="pressure"?" 起":"");
             }
             float markW=kind=="boss"?30:0,width=Mathf.Max(60,centreRight-centreX-markW);
             var centre=FitLine13(bar,"NextStage14",text,centreX+markW,0,width,20,LabelOn11(bar,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,false);
@@ -180,9 +182,11 @@ namespace DiceCraft
             }
             float centreH=centre.rectTransform.rect.height;
             centre.rectTransform.anchoredPosition=new Vector2(centreX+markW,-(frame.w+Mathf.Max(0,(l.top.height-frame.w-frame.y-centreH)*.5f)));
-            if(kind=="boss")
+            // v1.1.6 (W7a): the boss of the next stage from the plan that holds it (an endless group's in endless mode).
+            string nextBoss=kind=="boss"?PlanOf116(s,next)?.modifierId:null;
+            if(!string.IsNullOrEmpty(nextBoss))
             {
-                BossEmblem15(bar,"BossMark14",s.cycles[next/3].modifierId,centreX,(l.top.height-24)*.5f,22,false);
+                BossEmblem15(bar,"BossMark14",nextBoss,centreX,(l.top.height-24)*.5f,22,false);
             }
             // Gold: the coin, the amount and 金币, as on the play screen's top bar.
             var g=slots.gold;float gx=g.x-l.top.x;
@@ -215,7 +219,8 @@ namespace DiceCraft
             var hover=HitArea073(main,"MoneyHover14",slots.gold.x,slots.gold.y,slots.gold.width,slots.gold.height,null);
             Art07AttachTooltip(hover,"shop-gold","金币",ShopInterestText07(),"",null,"");
             // 查看本章: three dots for the chapter's stages (filled: cleared) lead its label.
-            var cycle=ShopButton14(main,"ViewCycle","查看本章",slots.cycle.x,slots.cycle.y,slots.cycle.width,slots.cycle.height,ShowCycle10,free);
+            // v1.1.6 (W7a): "查看本组" when the next stage is an endless group's (the dots below count places, so they hold for groups too).
+            var cycle=ShopButton14(main,"ViewCycle",ShopCycleLabel116,slots.cycle.x,slots.cycle.y,slots.cycle.width,slots.cycle.height,ShowCycle10,free);
             var cycleLabel=cycle.transform.Find("Label").GetComponent<TextMeshProUGUI>();
             int stage=ViewState.stage.stageIndex+1,first=stage/3*3;
             for(int i=0;i<3;i++)

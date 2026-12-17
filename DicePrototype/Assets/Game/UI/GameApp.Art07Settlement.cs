@@ -67,8 +67,10 @@ namespace DiceCraft
             bool animate = armedSettlement07 == identity && shownSettlements07.Add(identity);
             if (armedSettlement07 == identity) armedSettlement07 = null;
             if (detailsIdentity15 != identity) { detailsIdentity15 = identity; showSettlementDetails15 = false; }
-            bool boss = Config.stages[ViewState.stage.stageIndex].stageKind == "boss";
-            bool exhausted = ViewState.failureReason == "NoPermanentDice" && ViewState.stage.settlementContinuation == "RunFailed";
+            // v1.1.6 (W7a): the kind through StageTable (an endless stage lies past stage 24); a cleared endless stage that leaves
+            // no permanent die stops the run at the next one (M3 T-03), shown like the main line's run out of dice.
+            bool boss = Slot116(ViewState.stage.stageIndex)?.IsBoss == true;
+            bool exhausted = ViewState.failureReason == "NoPermanentDice" && (ViewState.stage.settlementContinuation == "RunFailed" || ViewState.stage.settlementContinuation == GameSession.EndlessEndedPhase);
             bool finalBoss = boss && ViewState.stage.settlementContinuation == "RunWon";
             float leftW = 816;
             var scrim = UiKit.Box(main,"SettlementScrim07",0,92,1920,988,new Color(0,0,0,.35f),true);
@@ -78,8 +80,9 @@ namespace DiceCraft
             var p = UiKit.PaperFrame(main,"Rewards",bounds.x,bounds.y,bounds.width,bounds.height,UiKit.Paper,UiKit.Ink,true);
             SettlementSkipTarget07(p);
             Color ink = LabelOn11(p,UiKit.Ink), muted = LabelOn11(p,PaperMuted071);
-            var title = UiKit.Text(p,"Cleared","第 "+(ViewState.stage.stageIndex+1)+" 关完成",32,24,560,64,42,ink);
+            var title = UiKit.Text(p,"Cleared",StageLabel116(ViewState.stage.stageIndex)+"完成",32,24,560,64,42,ink); // v1.1.6 (W7a): "无尽第 N 关完成"
             title.fontStyle = FontStyles.Bold; UiKit.Role(title,TextRole.ScreenTitle);
+            float clearedW = title.GetPreferredValues(title.text).x; if (clearedW > 556) title.fontSize *= 556 / clearedW; // a long endless number stays on one line in its box
             var kind = Surface11(p,"SettleKind15",668,32,180,48,"ui_chip_formula",boss?UiKit.Boss:r.risk?UiKit.Pressure:UiKit.PanelLight);
             TabLabel11(kind,"Label",StageKindLabel10(ViewState.stage.stageIndex,r.risk),22,LabelOn11(kind));
             NoWrap11(UiKit.Text(p,"FinalStageScore","本关得分 "+CompactScore(r.score)+"（目标 "+CompactScore(r.target)+"）",32,92,leftW,40,24,ink));

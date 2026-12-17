@@ -102,9 +102,10 @@ namespace DiceCraft
         {
             UiKit.Clear(content);float y=0;const float width=526;
             AddNewRunText07(content,"SeedError",error,ref y,width,UiKit.Danger);
-            string rules=$"共 {Config.stages.Length} 关（{(Config.stages.Length+2)/3} 章）。进度会自动保存。";
+            // v1.1.6 (W7a): the main line's size through StageTable; the save's stage by its name ("无尽第 N 关" in endless mode).
+            string rules=$"共 {StageTable.MainStageCount(Config)} 关（{StageTable.MainCycleCount(Config)} 章）。进度会自动保存。";
             string summary=ViewState==null?rules:
-                $"开始会覆盖第 {ViewState.stage.stageIndex+1} 关的存档（{PlayerNumberFormat.Gold(ViewState.gold)} 金币）。关闭可保留";
+                $"开始会覆盖{StageLabel116(ViewState.stage.stageIndex)}的存档（{PlayerNumberFormat.Gold(ViewState.gold)} 金币）。关闭可保留";
             AddNewRunText07(content,"Overwrite",summary,ref y,width,UiKit.Ink);
             if(ViewState!=null)AddNewRunText07(content,"RulesSummary",rules,ref y,width,UiKit.Ink);
             content.sizeDelta=new Vector2(content.sizeDelta.x,Mathf.Max(244,y));

@@ -106,7 +106,8 @@ namespace DiceCraft
         private string unlockRun115; private int unlockTier115;
         /// <summary>" · 已解锁 二档" on the result page of the run whose clear opened that tier (none after the last tier).</summary>
         private string UnlockNotice115(RunState state)
-            => state != null && state.phase == "RunWon" && state.runId == unlockRun115 && unlockTier115 >= 2 && unlockTier115 <= Config.difficulties.Length
+            // v1.1.6 (W7a): also on the page of that run once it stopped in endless mode (it is a clear of its tier).
+            => state != null && (state.phase == "RunWon" || state.phase == GameSession.EndlessEndedPhase) && state.runId == unlockRun115 && unlockTier115 >= 2 && unlockTier115 <= Config.difficulties.Length
                 ? " · 已解锁 " + Config.difficulties[unlockTier115 - 1].displayName : "";
         /// <summary>The display name of the run's difficulty ("一档"), or empty without a run.</summary>
         public string RunDifficultyName115(RunState state)

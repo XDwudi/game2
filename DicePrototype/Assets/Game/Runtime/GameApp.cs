@@ -95,7 +95,7 @@ namespace DiceCraft
                 case "StagePreview": StagePreview();break;
                 case "Shop": Shop();break;
                 case "StageSettlement": Settlement();break;
-                case "RunWon": case "RunFailed": RunEnd();break;
+                case "RunWon": case "RunFailed": case GameSession.EndlessEndedPhase: RunEnd();break; // v1.1.6 (W7a): the stopped endless run
                 default: Gameplay();break;
             }
             DrawNavigation07();

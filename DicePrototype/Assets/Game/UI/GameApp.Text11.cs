@@ -123,7 +123,8 @@ namespace DiceCraft
         private string ShopNextTarget11(int next)
         {
             var view=Session.CycleView().FirstOrDefault(v=>v.stageIndex==next);
-            if(view==null)return Config.StageNormalTarget(ViewState?.difficultyId,next);
+            // v1.1.6 (W7a): the fallback reads the target by the stage's place through StageTable (an endless stage has no row).
+            if(view==null)return StageTable.NormalTarget(Config,ViewState?.difficultyId,next);
             return view.stageKind=="boss"?BossTarget10(view,view.modifierNullified):view.normalTarget;
         }
 

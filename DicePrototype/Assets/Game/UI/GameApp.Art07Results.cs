@@ -24,7 +24,7 @@ namespace DiceCraft
         {
             if(ViewState==null||inMenu||modal)return;
             SyncRunClock07();
-            if(ViewState.phase=="RunWon"||ViewState.phase=="RunFailed")return;
+            if(DiceCraft.Presentation.EndlessView116.IsRunOver(ViewState.phase))return; // v1.1.6 (W7a): the clock stops in EndlessEnded too
             runSeconds07+=Time.unscaledDeltaTime;clockSaveElapsed07+=Time.unscaledDeltaTime;
             if(clockSaveElapsed07>=30)SaveRunClock07();
         }
@@ -59,12 +59,16 @@ namespace DiceCraft
         {
             SyncRunClock07(); SaveRunClock07();
             bool won = ViewState.phase == "RunWon";
+            // v1.1.6 (W7a): a run that stopped in endless mode ("通关 · 无尽止步第 N 关"): the failure page's reason and place,
+            // the won page's stamp and reveal, one more statistic and the record line.
+            bool stopped = ViewState.phase == GameSession.EndlessEndedPhase;
             float top = 160, height = 760;
             var paper = UiKit.PaperFrame(main, "RunResult", 64, top, 1368, height, UiKit.Paper);
             Color ink = LabelOn11(paper, UiKit.Ink), muted = LabelOn11(paper, PaperMuted071);
-            var title = NoWrap11(UiKit.Text(paper, "EndTitle", won ? "24 关全部通过" : "这一局结束了",
+            var title = NoWrap11(UiKit.Text(paper, "EndTitle", won ? "24 关全部通过" : stopped ? DiceCraft.Presentation.EndlessView116.StoppedTitle(ViewState.endlessStoppedAt) : "这一局结束了",
                 40, 32, 860, 90, 58, ink));
             title.fontStyle = FontStyles.Bold; UiKit.Role(title, TextRole.ScreenTitle);
+            if (stopped) { float titleW = title.GetPreferredValues(title.text).x; if (titleW > 856) title.fontSize *= 856 / titleW; }
             TextMeshProUGUI message;
             if (won)
             {
@@ -86,11 +90,19 @@ namespace DiceCraft
                 var delta = BigInteger.Max(0, ExactScoreMath.Parse(ViewState.stage.target) - ExactScoreMath.Parse(ViewState.stage.score));
                 // v1.1.2 (RULES_DELTA 4.6): under 独木桥 the stage score was the best single hand.
                 bool bestHand = !ViewState.stage.modifierNullified && ControllerRules.ModifierHas(Config, ViewState.stage.modifierId, "BestHandOnly");
-                message = UiKit.Text(paper, "EndMessage", reason + (bestHand ? "\n最高的一手离本关目标还差 " : "\n距离本关目标还差 ") + CompactScore(delta.ToString()) + " 分。",
-                    276, 136, 1052, 96, 26, ink);
-                int index = ViewState.stage.stageIndex;
-                UiKit.Text(paper, "EndWhere15", $"第 {index + 1} 关 · 第 {Config.stages[index].chapter} 章 · {StageKindLabel10(index, ViewState.stage.risk)}",
-                    40, 236, 1288, 36, 22, muted);
+                string second = bestHand ? "\n最高的一手离本关目标还差 " + CompactScore(delta.ToString()) + " 分。" : "\n距离本关目标还差 " + CompactScore(delta.ToString()) + " 分。";
+                // v1.1.6 (W7a, M3 T-03): stopped after clearing a stage without a permanent die left: the next stage could not start.
+                if (stopped && noPermanent) second = "\n" + StageLabel116(ViewState.stage.stageIndex) + "已通过，没有永久骰开始下一关。";
+                // The stopped page keeps the stamp's corner free (the message ends at 1096).
+                message = UiKit.Text(paper, "EndMessage", reason + second, 276, 136, stopped ? 820 : 1052, 96, 26, ink);
+                if (stopped) DrawEndlessStopLines116(paper, 236, ink, muted);
+                else
+                {
+                    // v1.1.6 (W7a): place, chapter and kind through StageTable (was Config.stages[index].chapter).
+                    int index = ViewState.stage.stageIndex;
+                    UiKit.Text(paper, "EndWhere15", StageLabel116(index) + " · " + CycleLabel116(index) + " · " + StageKindLabel10(index, ViewState.stage.risk),
+                        40, 236, 1288, 36, 22, muted);
+                }
             }
             var values = ResultStatisticRows07();
             // v1.1.1 (W7b, RULES_DELTA 13 row 4): five cells. 本局最高单手 is the run's own record (RunState), and
@@ -98,6 +110,13 @@ namespace DiceCraft
             string[] names = {"EndTotalScore","EndMaximumScore","EndClearRatio111","EndMaximumMultiplier","EndDuration"};
             string[] labels = {"总得分","本局最高单手","最高过关倍数","最高倍率","用时"};
             string[] shown = {values[0],values[1],values[5],values[2],values[3]};
+            // v1.1.6 (W7a): the stopped page adds the endless stages the run cleared (RunState.EndlessStagesCleared).
+            if (stopped)
+            {
+                names = names.Concat(new[]{"EndEndlessCleared116"}).ToArray();
+                labels = labels.Concat(new[]{DiceCraft.Presentation.EndlessView116.ClearedCaption}).ToArray();
+                shown = shown.Concat(new[]{ViewState.EndlessStagesCleared().ToString(System.Globalization.CultureInfo.InvariantCulture)}).ToArray();
+            }
             var groups = new RectTransform[names.Length+2];
             float statsY = won ? 236 : 300;
             int perRow = names.Length; float cellGap = 12;
@@ -128,19 +147,21 @@ namespace DiceCraft
             ResultDice15(top, height, won);
             var reveal = UiKit.Component<Art07ScreenReveal>(main.gameObject);
             string key = ViewState.runId + ":" + ViewState.phase + ":" + ViewState.processedReceipts.LastOrDefault()?.commandId;
-            if (won)
+            // v1.1.6 (W7a): a run that stopped in endless mode is a clear: it keeps the won page's stamp and reveal ("无尽止步").
+            if (won || stopped)
             {
                 foreach(var t in new[]{title,message}) { var g=t.GetComponent<CanvasGroup>(); if(g!=null)g.alpha=1; }
                 reveal.BindAfterStamp(key, groups);
                 var stamp = UiKit.Rect(paper, "RunVictorySeal07", 1112, 62, 216, 100);
                 UiKit.Outline(stamp, "PrintedSeal", 0, 0, 216, 100, UiKit.Gold, 3);
                 UiKit.Outline(stamp, "InnerSeal", 7, 7, 202, 86, UiKit.Gold, UiKit.Hairline115); // v1.1.5 (review round 6): drawn at 720p too
-                UiKit.Text(stamp, "SealLabel", "全关完成", 12, 18, 192, 64, 24, ink, TextAlignmentOptions.Center);
+                UiKit.Text(stamp, "SealLabel", stopped ? "无尽止步" : "全关完成", 12, 18, 192, 64, 24, ink, TextAlignmentOptions.Center);
                 reveal.BindStamp(key, stamp);
                 var skip = SolidButton11(paper, "SkipResultReveal", "显示全部", 1068, by, 260, bh, CompleteRunResult07, true, 23);
                 reveal.ShowWhilePlaying15(skip.gameObject);
             }
             else reveal.Bind(key, .12f, new[]{title.rectTransform,message.rectTransform}.Concat(groups).ToArray());
+            if (won) DrawEndlessOffer116(); // v1.1.6 (W7a): "进入无尽" under the page (not in practice)
         }
 
         private RectTransform ResultBuild15(RectTransform paper, float y)

@@ -48,7 +48,9 @@ namespace DiceCraft
             chapterTones18 ??= LoadChapterTones18();
             if (!chapterTones18.TryGetValue(theme.Id, out var recipe)) return page;
             var tones = recipe.colors;
-            int chapter = Config.stages[ViewState.stage.stageIndex].chapter - 1;
+            // v1.1.6 (W7a): the chapter of the stage row the table reads for this place (an endless stage reads the last
+            // chapter's row, so endless mode keeps chapter 8's tone, as it keeps its other per-cycle values, RULES_DELTA 10.2-f).
+            int chapter = (Slot116(ViewState.stage.stageIndex)?.definition?.chapter ?? 0) - 1;
             if (chapter < 0 || chapter >= tones.Length) return page;
             if (chapter > 0)
             {
