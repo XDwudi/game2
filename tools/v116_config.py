@@ -67,7 +67,8 @@ def starting_sets(cfg):
 
     return [
         one("std", "标准骰组", "5颗标准骰。", [die(STD, RED_STD) for _ in range(5)]),
-        one("red", "赤红骰组", "5颗骰子，1、2、4点是红面。", [die(STD, {1, 2, 4}) for _ in range(5)]),
+        # all_red from level 2: the user's decision of 2026-12-17 (DEV_PLAN 2.5 P14, W6_CALIBRATION step 3 follow-ups).
+        one("red", "赤红骰组", "5颗骰子，1、2、4点是红面；全红从2级起步。", [die(STD, {1, 2, 4}) for _ in range(5)], colorLevels={"all_red": 2}),
         one("blue", "深蓝骰组", "5颗全蓝骰子；全蓝从2级起步。", [die(STD, "none") for _ in range(5)], colorLevels={"all_blue": 2}),
         one("ladder", "阶梯骰组", "点数错开的阶梯骰；开局带顺水推舟。",
             [die(p, RED_STD) for p in ([1, 1, 2, 2, 3, 3], [2, 2, 3, 3, 4, 4], [3, 3, 4, 4, 5, 5], [4, 4, 5, 5, 6, 6], STD)],

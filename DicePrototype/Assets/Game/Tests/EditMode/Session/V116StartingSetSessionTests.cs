@@ -289,9 +289,9 @@ namespace DiceCraft.Tests
                 }
                 Assert.That(st.controllers.Select(c => c.instanceId), Is.EqualTo(st.controllers.Select((c, i) => "ITEM_" + (i + 1).ToString("D5"))), why);
                 Assert.That(st.nextItemSerial, Is.EqualTo(st.controllers.Count + 1), why);
-                // Colour levels: blue starts all blue at 2 (9.2).
+                // Colour levels: blue starts all blue at 2, red all red at 2 (9.2; red's since the user's decision of 2026-12-17, DEV_PLAN P14).
                 Assert.That(st.colorLevels.Single(l => l.handId == "all_blue").level, Is.EqualTo(set.id == "blue" ? 2 : 0), why);
-                Assert.That(st.colorLevels.Single(l => l.handId == "all_red").level, Is.Zero, why);
+                Assert.That(st.colorLevels.Single(l => l.handId == "all_red").level, Is.EqualTo(set.id == "red" ? 2 : 0), why);
                 Assert.That(st.colorLevels.Select(l => l.level), Is.EqualTo(cfg.colorDefinitions.Select(c => cfg.StartingColorLevel(set, c.id))), why);
                 // Rolls (elite +1), submissions, bar, slots (crowd 5 up to 6).
                 Assert.That(s.InitialRolls, Is.EqualTo(set.id == "elite" ? 4 : 3), why); Assert.That(s.InitialRolls, Is.EqualTo(cfg.totalRollsPerHand + set.rollsPerHandDelta), why);

@@ -5968,7 +5968,7 @@
     {
       "id": "red",
       "displayName": "赤红骰组",
-      "shortText": "5颗骰子，1、2、4点是红面。",
+      "shortText": "5颗骰子，1、2、4点是红面；全红从2级起步。",
       "dice": [
         [
           {
@@ -6102,7 +6102,9 @@
         ]
       ],
       "startControllerIds": [],
-      "colorLevels": {},
+      "colorLevels": {
+        "all_red": 2
+      },
       "rollsPerHandDelta": 0,
       "initialControllerSlots": 5,
       "maxOrdinaryControllerSlots": 7
