@@ -1,0 +1,2 @@
+# W6 step 3 follow-up 3 (B06), queue Q: binE (4f23fdb5a). crowd with C70 at the start, D1 (B05/B07 check for option C; experiment, not adopted)
+s_crowdC70_D1|binE|run --first 5000 --seeds 300 --threads 10 --difficulty D1 --start-set crowd --config artifacts\cache\v116\w6\v116_r2_crowdC70.json

@@ -1,0 +1,2 @@
+# W6 endless calibration, step 1, queue R: binF (W5C, 58b399bee). Won states for B10/B11, D1 seeds 5000-5699 (about 330 wins)
+won_D1|binF|run --dump-won artifacts\cache\v116\w6\won_D1 --first 5000 --seeds 700 --threads 10 --difficulty D1 --config artifacts\cache\v116\w6\v116_r2.json
