@@ -114,3 +114,13 @@ powershell -File tools/unity_windowed_tests.ps1 -GameView 1920x1080 -Filter "<�
 
 - 本包：`PLAY_W7A_`（四个；`PLAY_W7A_1_…` 同时写出 W7A-7 的截图）。
 - 受影响的既有用例（结束画面、结算、商店、预览、顶栏、调试面板、主菜单）：`PLAY_V15_SE,PLAY_ART07_Result,PLAY_ART07_RESULTROWS,PLAY_V115_D06,PLAY_V115_F18,PLAY_W20X_02,PLAY_V10_,PLAY_V16_Stage,PLAY_V21_FW18,PLAY_V18_,PLAY_V14_SH,PLAY_ART073_Shop,PLAY_V11_TEXT_,PLAY_ART07_SETTLE,PLAY_V09_SettlementLists,PLAY_V112_U1,PLAY_V112_U4,PLAY_V11_W11,PLAY_V11_AX,PLAY_ART071_MenuTable,PLAY_ART07_DebugPassword,PLAY_ART07_TX_`。
+
+## 8 协调者复核（2026-12-17，提交 `ac8cd91c0`）
+
+结论：**代码复核通过，PlayMode 未运行，本包停在 VERIFYING**。W7A-1、W7A-2 与 W7A-3 的 PlayMode 部分、W7A-5 的调试面板部分、W7A-6 的 PlayMode、W7A-7 的截图，等模拟队列 V、W 结束后再跑；跑完之前不算完成。
+
+- **范围**：28 个文件，都在任务书的可写路径里（`UI/**`、`Runtime/**` 不含 `Verification`、两个测试目录、本文、TEST_CHANGES §4）。没有动 `Core/**`、配置、生成器与规格文档。
+- **读过的改动**：`EndlessView116.cs`、`GameApp.Endless116.cs`，以及结束画面、结算、顶栏、选关页、商店、手册、调试面板、主菜单、新局面板、音效、回执适配的每一处差异。关卡名、类型、过关金币、下一关、首领计划都经 `StageTable` 按位置读；能否进入只问 `EnterEndlessError()`；“新纪录”只在记得进入时的记录且现在更高时才标；止步画面的位置行按 `endlessStoppedAt` 读组与类型。没有发现与任务书或会话接口不符的地方。
+- **用例**：EditMode 6 项的断言是实的（与会话状态、`CycleView()`、组计划逐项比，含第 31 组和表外一格）；PlayMode 4 项逐画面断言文字与“看得见”（在框里、在窗口里、不与结果纸和骰子栏重叠），没有空断言或跳过。
+- **我重跑的**（同一提交）：规则宿主 5,454 / 5,454，会话宿主 770 / 770，表现宿主 2,977 / 2,977；`tools/v116_golden.py check`、`tools/v116_config.py --check` 一致；术语检查只有 HEAD 上就有的 `GameApp.V05.cs` 一条（这个文件与豁免表本包都没动）。Unity EditMode 用的是子代理的运行（9,333 项，只有已知的 2 项失败），我没有重跑。
+- **§4 的读法全部采纳**：U-01（场景仍只摆主线，另设跳关栏，与 M3 T-08 一致；任务书“不再限 1–24”由跳关栏满足）、U-02、U-03、U-04、U-05、U-06、U-07、U-08、U-09、U-10。文字与“进入无尽”一块的位置、止步画面的写法在 CP1 由用户定。
