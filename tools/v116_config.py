@@ -1,7 +1,8 @@
 """Build the p1.1.6 configuration and card-copy catalog (docs/specs/v116/RULES_DELTA.md, DIAMOND_PARAMS.md).
 
 Input:  the p1.1.5 configuration and catalog as tools/v115_config.py reproduces them (checked against the shipped
-        SHA-256 below) and the diamond parameters of tools/v116_diamond.py.
+        SHA-256 below), the diamond parameters of tools/v116_diamond.py and the diamond card text of
+        tools/v116_diamond_text.py (the catalog's "diamond" objects, W2T).
 Output: a CANDIDATE configuration. The game files (DicePrototype/Assets/Game/Data/P0Config.json and the catalog) are
         only written with --activate, which belongs to the work package that teaches the rules core to read p1.1.6
         (the configuration contract of p1.1.5 refuses the new fields).
@@ -24,6 +25,7 @@ import v113_config
 import v114_config
 import v115_config
 import v116_diamond
+import v116_diamond_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = v115_config.CONFIG
@@ -171,10 +173,20 @@ def build():
     for r in catalog["cards"]:
         if r["id"] in ONE_STAR_TEXT:
             t = ONE_STAR_TEXT[r["id"]]
-            out.append({"id": r["id"], "faceValue": t["faceValue"], "faceText": t["faceText"], "effect": t["effect"],
-                        "tips": t["tips"], "more": t["more"]})
+            row = {"id": r["id"], "faceValue": t["faceValue"], "faceText": t["faceText"], "effect": t["effect"],
+                   "tips": t["tips"], "more": t["more"]}
         else:
-            out.append(r)
+            row = dict(r)
+        # W2T: each card's diamond text (tools/v116_diamond_text.py) beside the unchanged one-star fields. menuOnly (the
+        # main-menu cover, always a one-star face) has none.
+        diamond = v116_diamond_text.DIAMOND.get(r["id"])
+        if diamond is None:
+            raise ValueError(f"{r['id']}: no diamond text")
+        v116_diamond_text.check(r["id"], row, diamond)
+        row["diamond"] = deepcopy(diamond)
+        out.append(row)
+    if len(v116_diamond_text.DIAMOND) != len(out):
+        raise ValueError("diamond text for cards that are not in the catalog")
     return data, {"cards": out, "menuOnly": catalog["menuOnly"]}
 
 
