@@ -1,0 +1,5 @@
+# W6 endless calibration scan 1 (B10/B11), binF: endless --states on 60-state subsets (endless_scan1.py), cap 16 groups. Candidates change only endless (g x100, q x100). Queue U.
+end_e250q135_D1|binF|endless --states artifacts\cache\v116\w6\won_D1_s60 --config artifacts\cache\v116\w6\v116_r2_e250q135.json --threads 10 --endless-max-groups 16
+end_e250q135_D3|binF|endless --states artifacts\cache\v116\w6\won_D3_s60 --config artifacts\cache\v116\w6\v116_r2_e250q135.json --threads 10 --endless-max-groups 16
+end_e400q100_D1|binF|endless --states artifacts\cache\v116\w6\won_D1_s60 --config artifacts\cache\v116\w6\v116_r2_e400q100.json --threads 10 --endless-max-groups 16
+end_e400q100_D3|binF|endless --states artifacts\cache\v116\w6\won_D3_s60 --config artifacts\cache\v116\w6\v116_r2_e400q100.json --threads 10 --endless-max-groups 16
