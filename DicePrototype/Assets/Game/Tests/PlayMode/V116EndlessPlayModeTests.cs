@@ -70,6 +70,15 @@ namespace DiceCraft.Tests
             var q = Qualified116(app.Session.State).State; SaveNormal116(q); app.ReturnNormalWorkspace(); yield return null;
             Assert.That((app.Session.State.phase, app.Session.State.stage.qualified, app.Session.State.isDebug), Is.EqualTo(("HandReady", true, false)));
         }
+        /// <summary>After "开始…关": the command's visuals and a boss stage's entrance (the stage card slides in) have finished.</summary>
+        private IEnumerator StageStarted116()
+        {
+            yield return WaitForIdle(); app.SkipVisual();
+            double limit = Time.realtimeSinceStartupAsDouble + 4;
+            while (app.BossEntryPlaying15 && Time.realtimeSinceStartupAsDouble < limit) yield return null;
+            Assert.That(app.BossEntryPlaying15, Is.False, "the boss entrance finished");
+            Canvas.ForceUpdateCanvases(); yield return null;
+        }
         /// <summary>The boss loot is cashed out (the shop's own command) and the shop page opened.</summary>
         private IEnumerator ResolveLoot116()
         {
@@ -288,7 +297,7 @@ namespace DiceCraft.Tests
                 Click("LeaveShop"); yield return WaitForIdle(); yield return Art073Settle(.2f);
                 AssertPreview116(n);
                 if (n == 3) yield return Shot116("endless-stage-preview");
-                Click("StartStage"); yield return WaitForIdle(); app.SkipVisual(); yield return null;
+                Click("StartStage"); yield return StageStarted116();
                 AssertPlay116(n);
                 yield return QualifyInPlace116();
                 AssertPlay116(n);
@@ -305,7 +314,7 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.State.endlessGroups.Count, Is.EqualTo(3), "group 3 was planned when group 2's boss was settled");
             Click("LeaveShop"); yield return WaitForIdle(); yield return Art073Settle(.2f);
             AssertPreview116(8);
-            Click("StartStage"); yield return WaitForIdle(); app.SkipVisual(); yield return null;
+            Click("StartStage"); yield return StageStarted116();
             yield return StopBySubmissions116();
             Assert.That(app.EndlessEntryRecordKnown116(runId), Is.True);
             AssertStopped116(8, 7, RecordLine116(7), true);
@@ -330,7 +339,7 @@ namespace DiceCraft.Tests
             AssertEndlessOffer116(true, null);
             Click("EnterEndless116"); yield return WaitForIdle(); yield return ResolveLoot116();
             Click("LeaveShop"); yield return WaitForIdle(); AssertPreview116(1);
-            Click("StartStage"); yield return WaitForIdle(); app.SkipVisual(); yield return null;
+            Click("StartStage"); yield return StageStarted116();
             yield return StopBySubmissions116();
             AssertStopped116(1, 0, RecordLine116(99), false);
 
@@ -340,7 +349,7 @@ namespace DiceCraft.Tests
             Click("EnterEndless116"); yield return WaitForIdle(); yield return ResolveLoot116();
             string runId = app.Session.State.runId; Assert.That(app.EndlessEntryRecordKnown116(runId), Is.True);
             Click("LeaveShop"); yield return WaitForIdle();
-            Click("StartStage"); yield return WaitForIdle(); app.SkipVisual(); yield return null;
+            Click("StartStage"); yield return StageStarted116();
             yield return QualifyInPlace116();
             Click("EndStage"); yield return WaitForIdle(); if (app.SettlementRevealPlaying07) Click("SkipSettlementReveal07");
             Click("SettlementContinue"); yield return WaitForIdle(); yield return ResolveLoot116();
@@ -348,7 +357,7 @@ namespace DiceCraft.Tests
             Assert.That(app.EndlessEntryRecordKnown116(runId), Is.False, "a restart forgets the record at entering");
             AssertShop116(2);
             Click("LeaveShop"); yield return WaitForIdle(); AssertPreview116(2);
-            Click("StartStage"); yield return WaitForIdle(); app.SkipVisual(); yield return null;
+            Click("StartStage"); yield return StageStarted116();
             yield return StopBySubmissions116();
             AssertStopped116(2, 1, RecordLine116(1, "D2"), false);
         }
