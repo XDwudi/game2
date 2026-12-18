@@ -373,3 +373,13 @@ Python：`tests.test_v116_golden`、`tests.test_v116_config`、`tests.test_v116_
 黄金样例的 `endlessTargets` 100 条由独立参考实现按新配置重新生成（算法不变）；按配置算目标的用例（`V116EndlessRulesTests` 等）不用改。
 
 工作区：规则宿主 5,454 / 5,454（改 E-05 之后重跑）、会话宿主 770 / 770、表现宿主 2,977 / 2,977；黄金样例 `write` 后 `check` 一致；配置检查一致；Python `tests.test_v116_config`、`test_v116_golden`、`test_v116_diamond_text`、`test_v115_config` 31 项通过。没有跑 Unity EditMode（E-01、E-05 两条 C# 断言只在规则宿主里跑过）。
+### PlayMode 用的 p1.1.5 轨迹换成 p1.1.6 的（2026-12-18，协调者；W7a 跑受影响用例时发现）
+
+p1.1.6 激活后，三个既有 PlayMode 用例第一条断言就失败：它们重放 `evidence/v115/balance/trace_p115_D1_5000.json`，并断言轨迹的配置版本等于当前配置（p1.1.5 ≠ p1.1.6）。做法同 V1.1.5 的 T-038：用模拟器 `binF`（W5C 之后构建；规则核心与模拟器自那以后没有改动）在现行游戏配置上重录同一局（一档种子 5000，322 步，通关，0 条被拒、0 处计分或掷骰不符），存为 `evidence/v116/balance/trace_p116_D1_5000.json`。前三关的命令种类与 p1.1.5 的轨迹逐项相同。
+
+| 编号 | 文件与位置 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| P-01 | `PlayMode/V115DifficultyPlayModeTests.PLAY_V115_D06_AFormalFirstTierWinOpensTheSecondTierAndSaysSo` | 读 p1.1.5 轨迹；最后一手提交后直接进结算 | 读 p1.1.6 轨迹；这局最后一关达标时还剩提交次数，轨迹里机器人接着发了“结束本关”，用例在界面上同样点“结束本关”（先断言此时已达标）。其余断言不变（通关、解锁二档、记录） | 配置版本断言不变；轨迹换成当前配置下录的 |
+| P-02 | `PlayMode/V15SettlementPlayModeTests` 的 `NormalReceiptPath15`（`PLAY_V15_SE14_NormalMenu…`、`PLAY_V15_SE15_OrdinaryReceipt…`） | 读 p1.1.5 轨迹 | 读 p1.1.6 轨迹 | 同上 |
+
+运行：这两个文件里的六个用例（`PLAY_V115_D06_`、`PLAY_V15_SE14_`、`PLAY_V15_SE15_`）1080p 6 / 6（`nunit-20261218-113049.xml`），720p 6 / 6（`nunit-20261218-113247.xml`）；报告在 `evidence/v115/unity/`，未入库。

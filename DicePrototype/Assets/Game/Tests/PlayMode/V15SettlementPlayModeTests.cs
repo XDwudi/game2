@@ -49,7 +49,9 @@ namespace DiceCraft.Tests
             // p1.1.5 (TEST_CHANGES T-038): the p1.1.4 trace no longer fits the p1.1.5 rules; the recorded run is the
             // simulator's seed-5000 D1 run on the final p1.1.5 curves (W6), the same file PLAY_V115_D06 replays. Its first
             // three stages use only commands this path sends (Buy, ChooseChallenge, the hand commands).
-            var path=Path.Combine(Application.dataPath,"..","..","evidence","v115","balance","trace_p115_D1_5000.json");
+            // p1.1.6 (TEST_CHANGES P-02): the same seed-5000 D1 run recorded on the p1.1.6 configuration; its first three
+            // stages send the same kinds of command as the p1.1.5 trace did.
+            var path=Path.Combine(Application.dataPath,"..","..","evidence","v116","balance","trace_p116_D1_5000.json");
             var trace=JsonUtility.FromJson<ReceiptTrace15>(File.ReadAllText(path));
             Assert.That(trace.configVersion,Is.EqualTo(app.Config.configVersion));
             Assert.That(trace.steps[0].kind,Is.EqualTo("NewRun"));

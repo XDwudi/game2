@@ -140,7 +140,8 @@ namespace DiceCraft.Tests
         // the menu shows it and the next dialog offers D2.
         [UnityTest, Timeout(900000)] public IEnumerator PLAY_V115_D06_AFormalFirstTierWinOpensTheSecondTierAndSaysSo()
         {
-            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v115", "balance", "trace_p115_D1_5000.json"));
+            // p1.1.6 (TEST_CHANGES P-01): the same seed-5000 D1 run recorded by the simulator on the p1.1.6 configuration.
+            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "balance", "trace_p116_D1_5000.json"));
             var trace = JsonUtility.FromJson<Trace115>(File.ReadAllText(path));
             Assert.That((trace.configVersion, trace.difficultyId, trace.terminalPhase), Is.EqualTo((app.Config.configVersion, "D1", "RunWon")));
             WriteDifficultyRecord115(0);
@@ -168,6 +169,13 @@ namespace DiceCraft.Tests
             Assert.That(Button("Submit").interactable, Is.True, "phase " + app.Session.State.phase);
             Assert.That(app.DifficultyUnlocked115("D2"), Is.False, "nothing opens before the win");
             Click("Submit"); app.SkipVisual(); yield return null;
+            // p1.1.6 (TEST_CHANGES P-01): the p1.1.6 run reached the last target with submissions left and ended the stage
+            // itself (the trace's EndStage step); the p1.1.5 run had used its last submission. The player does the same here.
+            if (trace.steps[last + 1].kind == "EndStage")
+            {
+                Assert.That((app.Session.State.phase, app.Session.State.stage.qualified), Is.EqualTo(("HandReady", true)), "the last target is met");
+                Click("EndStage"); app.SkipVisual(); yield return null;
+            }
             if (app.Session.State.phase == "StageSettlement") { Click("SettlementContinue"); app.SkipVisual(); yield return null; }
             Assert.That(app.Session.State.phase, Is.EqualTo("RunWon"));
             if (HasActive("SkipResultReveal")) Click("SkipResultReveal");
