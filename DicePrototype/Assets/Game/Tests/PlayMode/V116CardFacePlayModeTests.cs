@@ -175,9 +175,39 @@ namespace DiceCraft.Tests
             double limit = Time.realtimeSinceStartupAsDouble + 4;
             while ((HasActive("Toast") || HasActive("ToastSecond")) && Time.realtimeSinceStartupAsDouble < limit) yield return null;
         }
-        private IEnumerator ShotW7c116(string name, bool waitToasts = true)
+        /// <summary>
+        /// Waits (at most 4 s) until the screen has settled for a review picture, then asserts it, so that a picture taken
+        /// in the middle of a fade fails instead of passing silently: the copy a closed dialog fades out with
+        /// (ModalFadeTail07) is gone; the modal layer holds no dialog, or, when a dialog is the picture's subject, exactly one
+        /// whose entrance has finished; an open hover has finished its entrance; a passing notice is waited for when asked.
+        /// </summary>
+        private IEnumerator Settle116(bool waitToasts, bool dialog)
         {
-            if (waitToasts) yield return WaitToasts116();
+            var layer = app.canvas.transform.Find("ModalLayer");
+            bool TailOn() { var t = app.canvas.transform.Find("ModalFadeTail07"); return t != null && t.gameObject.activeInHierarchy; }
+            Transform[] Open(string name) => layer.Cast<Transform>().Where(t => t.name == name && t.gameObject.activeInHierarchy).ToArray();
+            bool Entering(Transform panel) { var m = panel.GetComponent<Art07PanelMotion>(); return m != null && (m.IsPlaying || m.Alpha < .999f); }
+            bool Toast() => waitToasts && (HasActive("Toast") || HasActive("ToastSecond"));
+            bool Settled()
+            {
+                var dialogs = Open("Dialog");
+                return !TailOn() && !Toast() && !Open("ContentTooltip").Any(Entering) && (dialog ? dialogs.Length == 1 && !Entering(dialogs[0]) : dialogs.Length == 0);
+            }
+            double limit = Time.realtimeSinceStartupAsDouble + 4;
+            while (!Settled() && Time.realtimeSinceStartupAsDouble < limit) yield return null;
+            Assert.That(TailOn(), Is.False, "a closed dialog is still fading out (ModalFadeTail07) over the picture");
+            var open = Open("Dialog");
+            if (dialog)
+            {
+                Assert.That(open.Length, Is.EqualTo(1), "exactly the dialog the picture shows");
+                Assert.That(Entering(open[0]), Is.False, "the dialog is still fading in");
+            }
+            else Assert.That(open.Length, Is.Zero, "no dialog over the screen");
+            Assert.That(Open("ContentTooltip").Any(Entering), Is.False, "the hover is still fading in");
+        }
+        private IEnumerator ShotW7c116(string name, bool waitToasts = true, bool dialog = false)
+        {
+            yield return Settle116(waitToasts, dialog);
             Canvas.ForceUpdateCanvases(); yield return new WaitForEndOfFrame();
             var texture = ScreenCapture.CaptureScreenshotAsTexture();
             try { Directory.CreateDirectory(W7cShots116); File.WriteAllBytes(Path.Combine(W7cShots116, name + "-" + Screen.width + "x" + Screen.height + ".png"), texture.EncodeToPNG()); }
@@ -235,6 +265,7 @@ namespace DiceCraft.Tests
                         Assert.That(state, Is.EqualTo(catalog["C47"].diamond.faceValue), size + ": the diamond C47's values");
                         Assert.That(cards[2].Find("State").GetComponent<TextMeshProUGUI>().text + " " + cards[2].Find("State1").GetComponent<TextMeshProUGUI>().text, Is.EqualTo(catalog["C47"].faceValue));
                     }
+                    yield return Settle116(false, false);
                     yield return new WaitForEndOfFrame();
                     var shot = ScreenCapture.CaptureScreenshotAsTexture();
                     try
@@ -343,6 +374,7 @@ namespace DiceCraft.Tests
                     yield return null; Canvas.ForceUpdateCanvases();
                     for (int r = 0; r < rows.Count; r++) for (int i = 0; i < variants.Length; i++)
                         CheckCardMarks116(rows[r][i], variants[i], r == 0 ? GameApp.CardSize13.Shop : GameApp.CardSize13.Table, theme + "/" + (r == 0 ? "Shop" : "Table") + "/" + i, errors);
+                    yield return Settle116(false, false);
                     yield return new WaitForEndOfFrame();
                     var shot = ScreenCapture.CaptureScreenshotAsTexture();
                     int band = Mathf.Max(4, Mathf.RoundToInt(10f * Screen.height / 1080));
@@ -529,7 +561,7 @@ namespace DiceCraft.Tests
                 // The review picture: the dialog fully in, its list scrolled to the end where the enchantments are.
                 yield return new WaitForSecondsRealtime(.5f);
                 FindActive<RectTransform>("ControllerDetail").GetComponent<ScrollRect>().verticalNormalizedPosition = 0;
-                yield return ShotW7c116("details-diamond-three-enchantments");
+                yield return ShotW7c116("details-diamond-three-enchantments", true, true);
                 W11Invoke("CloseModal"); yield return null;
             }
             // The details of a held pair and of the unique one-star card.
@@ -652,9 +684,9 @@ namespace DiceCraft.Tests
                 }
                 scroll.verticalNormalizedPosition = 1; Canvas.ForceUpdateCanvases(); yield return null;
             }
-            yield return ShotW7c116("handbook-stars");
+            yield return ShotW7c116("handbook-stars", true, true);
             scroll.verticalNormalizedPosition = 0; Canvas.ForceUpdateCanvases(); yield return null;
-            yield return ShotW7c116("handbook-stars-end", false);
+            yield return ShotW7c116("handbook-stars-end", false, true);
             Click("HandbookHands"); yield return null;
             Assert.That(HasActive("Stars116Title0"), Is.False); Assert.That(HasActive("HandbookRow_pair"), Is.True);
         }
