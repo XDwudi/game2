@@ -85,7 +85,7 @@ namespace DiceCraft
         }
         private void PresentAcquiredEnchant071(RunState before,RunState after)
         {
-            foreach(var card in after.controllers.Where(c=>c.enchantmentId=="slotless"&&!before.controllers.Any(p=>p.instanceId==c.instanceId)))
+            foreach(var card in after.controllers.Where(c=>c.HasEnchantment("slotless")&&!before.controllers.Any(p=>p.instanceId==c.instanceId)))
             {
                 var target=FindTransactionRect07("Controller_"+card.instanceId);if(target==null)continue;
                 EnchantCue071("slotless",card.instanceId,EnchantBounds071(target),Vector2.zero,Vector2.zero,target);

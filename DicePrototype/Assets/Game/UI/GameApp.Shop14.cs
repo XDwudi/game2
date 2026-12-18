@@ -681,7 +681,7 @@ namespace DiceCraft
         }
         /// <summary>A tile's hover: its enchantment and its sale price; a card bought in this shop and capped at the price
         /// paid says so (C98, RULES_DELTA 1.1 item 9).</summary>
-        private string BuildTileTip14(ControllerInstance item)=>EnchantLabel(item.enchantmentId)+"\n"+SaleText14(item);
+        private string BuildTileTip14(ControllerInstance item)=>(item.Enchantments().Length==0?EnchantLabel("none"):string.Join("\n",item.Enchantments().Select(EnchantLabel)))+"\n"+SaleText14(item); // v1.1.6 (W7c): every enchantment
         /// <summary>卖价 N 金币, or 卖价 1（本店买入，不超过买价 1，离店后恢复） while the same-shop cap holds.</summary>
         private string SaleText14(ControllerInstance item, bool forDetails=false)
         {

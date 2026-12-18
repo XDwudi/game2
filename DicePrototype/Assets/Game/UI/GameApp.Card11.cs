@@ -236,10 +236,12 @@ namespace DiceCraft
         /// <summary>The enchantment badge (badge_enchant_*), dimmed with a disabled card; a pooled badge is reset otherwise.</summary>
         private void CardEnchant13(Transform card,CardFace13 face,float x,float y,float size)
         {
-            EnchantBadge(card,face.enchantment,x,y,size);
+            // v1.1.6 (W7c): the first enchantment of the face's list (an instance's own); several are drawn by EnchantBadges116.
+            var ids=FaceEnchantments116(face);
+            EnchantBadge(card,ids.Length>0?ids[0]:face.enchantment,x,y,size);
             var image=card.Find("EnchantFrame/Badge")?.GetComponent<Image>();if(image!=null)image.color=face.disabled?DimFace13:Color.white;
         }
-        private static bool Enchanted13(CardFace13 card)=>!string.IsNullOrEmpty(card.enchantment)&&card.enchantment!="none";
+        private static bool Enchanted13(CardFace13 card)=>FaceEnchantments116(card).Length>0;
         private static float OrdinalSize114(int ordinal, float designSize)
         {
             float unitPerPixel = UiKit.ReadableSize114(1, 1);
@@ -288,7 +290,8 @@ namespace DiceCraft
             var inner=new Rect(edge.x,edge.w,Mathf.Max(1,w-edge.x-edge.z),Mathf.Max(1,h-edge.w-edge.y));
             string title=goods&&!string.IsNullOrEmpty(card.label)?card.label:NameOf(card.contentId);
             string text=card.text??ShortText11(card.contentId);
-            var sample = goods ? null : CardText114(card.contentId);
+            // v1.1.6 (W7c): a diamond prints the catalog's diamond words and has the diamond layer over its frame.
+            var sample = goods ? null : CardCopy116(card.contentId, FaceStar116(card));
             if (sample != null)
             {
                 if (card.instance != null)
@@ -300,6 +303,7 @@ namespace DiceCraft
                     card.disabled |= current.disabled;
                     if (card.disabled) face.color = DimFace13;
                 }
+                if (FaceStar116(card) == 2) DiamondFrame116(t, w, h, edge, card.disabled);
                 if (tile) DrawTile114(t, card, inner, rarity, tint, title);
                 else if (compact) DrawCompact114(t, card, inner, rarity, tint, title, sample);
                 else DrawTall114(t, card, inner, size, rarity, tint, title, sample);

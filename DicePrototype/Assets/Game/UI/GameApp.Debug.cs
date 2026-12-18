@@ -265,7 +265,7 @@ namespace DiceCraft
             float y=48;
             for(int i=0;i<debugDraft.controllers.Count;i++)
             {
-                var c=debugDraft.controllers[i];UiKit.Button(p,"DebugOwned"+c.instanceId,NameOf(c.definitionId)+" · "+EnchantShort(c.enchantmentId),(i%3)*485,y+(i/3)*62,465,50,()=>{debugSelectedController=c.instanceId;DraftChanged();},true,debugSelectedController==c.instanceId);
+                var c=debugDraft.controllers[i];UiKit.Button(p,"DebugOwned"+c.instanceId,NameOf(c.definitionId)+(c.star==2?" · 钻石":"")+" · "+EnchantsShort116(c),(i%3)*485,y+(i/3)*62,465,50,()=>{debugSelectedController=c.instanceId;DraftChanged();},true,debugSelectedController==c.instanceId); // v1.1.6 (W7c): the star and every enchantment
             }
             y+=Math.Max(1,(debugDraft.controllers.Count+2)/3)*62+18;
             var selected=debugDraft.controllers.FirstOrDefault(c=>c.instanceId==debugSelectedController);
@@ -282,7 +282,7 @@ namespace DiceCraft
                 DebugField(p,"Fund","本实例基金累积（3的倍数）",selected.state.fundAccrual.ToString(),710,y,740,v=>{long n=DebugLong(v,0,long.MaxValue-1);if(n%3!=0)throw new FormatException();selected.state.fundAccrual=n;},selected.definitionId=="C52"||selected.definitionId=="C41");y+=100;
                 // p0.9.0: growth counter of the growth cards. p1.1.1: the grown part only (the card adds its start and
                 // catch-up): hundredths on bonus and multiplier cards (40 = +0.4), points on base cards.
-                DebugField(p,"Growth","已长出的成长值（加成卡、得分卡每 1 为 0.01；基础分卡为分数）"+(ControllerRules.HasGrowth(selected.definitionId)?" · 现为 "+GrowthShown111(selected.definitionId,ControllerRules.GrowthValue(Config,selected.definitionId,selected.state)):""),selected.state.growth.ToString(CultureInfo.InvariantCulture),10,y,1300,v=>{selected.state.growth=DebugLong(v,0,1000000);},ControllerRules.HasGrowth(selected.definitionId));y+=100;
+                DebugField(p,"Growth","已长出的成长值（加成卡、得分卡每 1 为 0.01；基础分卡为分数）"+(ControllerRules.HasGrowth(selected.definitionId)?" · 现为 "+CardValue111(selected.definitionId,selected.state,false,selected.star):""),selected.state.growth.ToString(CultureInfo.InvariantCulture),10,y,1300,v=>{selected.state.growth=DebugLong(v,0,1000000);},ControllerRules.HasGrowth(selected.definitionId));y+=100;
                 UiKit.Button(p,"ActiveColor","当前颜色："+(selected.state.activeColor??"不适用"),10,y,450,48,()=>{selected.state.activeColor=selected.state.activeColor=="red"?"blue":"red";DraftChanged();},selected.definitionId=="C45");
                 bool canUseC05=false;try{canUseC05=ControllerRules.ResolveSources(debugDraft.controllers,debugDraft.mimicBindings).Any(s=>s.emitterId==selected.instanceId&&s.abilityId=="C05");}catch(ArgumentException){}
                 UiKit.Button(p,"C05Used","再来三次已用："+debugDraft.c05UsedEmitterIds.Contains(selected.instanceId),490,y,450,48,()=>{if(!debugDraft.c05UsedEmitterIds.Remove(selected.instanceId))debugDraft.c05UsedEmitterIds.Add(selected.instanceId);DraftChanged();},canUseC05);y+=62;

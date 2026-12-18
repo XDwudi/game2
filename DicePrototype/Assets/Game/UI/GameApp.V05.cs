@@ -10,7 +10,7 @@ namespace DiceCraft
 {
     public sealed partial class GameApp
     {
-        private bool handbookColors,handbookRules09;
+        private bool handbookColors,handbookRules09,handbookStars116;
         private string[][] HandbookRules09 => new string[][]
         {
             // v1.1 (text proposal 5 #6): the order ScoreCalculator applies. v1.1.1 (W7a): hand x red group x (1 + all bonuses) x cards x item x boss.
@@ -54,16 +54,19 @@ namespace DiceCraft
             UiKit.Button(p,"Tutorial","练习模式",688,12,352,60,()=>{CloseModal();BeginTutorial();});
             UiKit.Button(p,"ReviewGuide","重新查看引导",1056,12,336,60,ShowGuide07);
             // p0.9.0: a third page explains growth, retriggers, pool dice, hand multiplier adds and slots.
+            // v1.1.6 (W7c): a fourth tab, "星级与合成"; the four tabs share the 1456-unit row.
             void Tab(string id,string caption,float x,Action choose,bool selected)
             {
-                var button=UiKit.FlatButton(p,id,caption,x,76,476,60,choose,true,selected);
+                var button=UiKit.FlatButton(p,id,caption,x,76,352,60,choose,true,selected);
                 if(selected)
                     button.transform.Find("Label").GetComponent<TextMeshProUGUI>().color=CueOn11((UnityEngine.UI.Image)button.targetGraphic,UiKit.Gold);
             }
-            Tab("HandbookHands","牌型",24,()=>{handbookColors=false;handbookRules09=false;ShowHandbook();},!handbookColors&&!handbookRules09);
-            Tab("HandbookColors","颜色与红组",514,()=>{handbookColors=true;handbookRules09=false;ShowHandbook();},handbookColors&&!handbookRules09);
-            Tab("HandbookRules09","进阶规则",1004,()=>{handbookRules09=true;ShowHandbook();},handbookRules09);
+            Tab("HandbookHands","牌型",24,()=>{handbookColors=false;handbookRules09=false;handbookStars116=false;ShowHandbook();},!handbookColors&&!handbookRules09&&!handbookStars116);
+            Tab("HandbookColors","颜色与红组",392,()=>{handbookColors=true;handbookRules09=false;handbookStars116=false;ShowHandbook();},handbookColors&&!handbookRules09&&!handbookStars116);
+            Tab("HandbookRules09","进阶规则",760,()=>{handbookRules09=true;handbookStars116=false;ShowHandbook();},handbookRules09&&!handbookStars116);
+            Tab("HandbookStars116",DiceCraft.Presentation.CardFaceView116.HandbookTab,1128,()=>{handbookStars116=true;ShowHandbook();},handbookStars116);
             var paper=UiKit.PaperFrame(p,"HandbookPaper",16,140,1472,732,UiKit.Paper);
+            if(handbookStars116){DrawHandbookStars116(p,paper);Canvas.ForceUpdateCanvases();return;}
             if(handbookRules09){DrawHandbookRules09(p,paper);Canvas.ForceUpdateCanvases();return;}
             var preview=Session?.PreviewScoreRange()?.minimum;
             if(!handbookColors)
@@ -174,11 +177,11 @@ namespace DiceCraft
             =>UiKit.Template("badge_enchant_"+id)
               ??enchantIcons?.FirstOrDefault(s=>s!=null&&s.name=="badge_enchant_"+id)
               ??enchantIcons?.FirstOrDefault(s=>s!=null&&s.name=="Enchant_"+id);
-        private void EnchantBadge(Transform parent,string id,float x,float y,float size)
+        private void EnchantBadge(Transform parent,string id,float x,float y,float size,string name="EnchantFrame")
         {
             if(string.IsNullOrEmpty(id)||id=="none")return;
             var sprite=EnchantSprite(id);
-            var box=UiKit.Rect(parent,"EnchantFrame",x-2,y-2,size+4,size+4);
+            var box=UiKit.Rect(parent,name,x-2,y-2,size+4,size+4);
             if(sprite!=null){var image=UiKit.Component<UnityEngine.UI.Image>(UiKit.Rect(box,"Badge",2,2,size,size).gameObject);image.sprite=sprite;image.raycastTarget=false;image.preserveAspect=true;}
             else UiKit.Text(box,"Symbol",id=="slotless"?"−":id=="base10"?"+"+Config.enchantRules.baseAdd:id=="mult2"?Bonus111(Config.enchantRules.scoreAdd100):"+1",0,0,size+4,size+4,16,UiKit.Ink,TextAlignmentOptions.Center);
         }
@@ -205,16 +208,19 @@ namespace DiceCraft
             Icon(card,item.definitionId,20,70,144);
             // v1.1 (W09): the position printed on the card ("第 2 张"), never its instance id.
             UiKit.Text(card,"Identity",CardPosition11(ViewState.controllers,item.instanceId)??"",8,222,168,40,18,UiKit.Ink,TextAlignmentOptions.Center);
-            EnchantBadge(card,item.enchantmentId,132,10,40);
+            // v1.1.6 (W7c): every enchantment in the order gained (this page is the fallback when the card has no catalog entry).
+            var enchants=item.Enchantments();
+            for(int i=0;i<enchants.Length;i++)EnchantBadge(card,enchants[i],132-i*44,10,40,i==0?"EnchantFrame":"EnchantFrame"+i);
             var source=ViewSources.FirstOrDefault(x=>x.emitterId==item.instanceId);
             var list=PaperDetailScroll071(p,"ControllerDetail",232,104,704,500);float y=0;
             var def=Config.Controller(item.definitionId);
             string rules=ShortText11(item.definitionId);
             if(!string.IsNullOrWhiteSpace(def.details) && def.details!=rules)rules+="\n"+def.details;
             Art07DetailSection(list,"Skill","效果",rules,ref y,672,true);
-            Art07DetailSection(list,"Enchantment","附魔",EnchantLabel(item.enchantmentId),ref y,672,true);
-            if((item.enchantmentId=="base10"||item.enchantmentId=="mult2")&&(source?.abilityId==null||!Config.Controller(source.abilityId).scoreEnchantEligible))
-                Art07DetailSection(list,"NoScoreTrigger","附魔不会触发","这张卡不参与计分，所以“"+EnchantShort(item.enchantmentId)+"”附魔不会触发。",ref y,672,true);
+            Art07DetailSection(list,"Enchantment","附魔",enchants.Length==0?EnchantLabel("none"):string.Join("\n",enchants.Select(EnchantLabel)),ref y,672,true);
+            var scoring=enchants.Where(e=>e=="base10"||e=="mult2").ToArray();
+            if(scoring.Length>0&&(source?.abilityId==null||!Config.Controller(source.abilityId).scoreEnchantEligible))
+                Art07DetailSection(list,"NoScoreTrigger","附魔不会触发","这张卡不参与计分，所以“"+string.Join("”“",scoring.Select(EnchantShort))+"”附魔不会触发。",ref y,672,true);
             string current=ControllerStateLabel(item,true);
             if(source?.abilityId=="C53")
             {
@@ -256,7 +262,7 @@ namespace DiceCraft
             var p=Art07Modal("卖出 "+NameOf(item.definitionId)+"？",600,332,720,416);
             long price=Session.GetControllerSalePrice(item.instanceId);
             var list=UiKit.Scroll(p,"SaleDetails",24,90,672,214,214);
-            var text=UiKit.Text(list,"Loss","卖价 "+price+" 金币"+(string.IsNullOrEmpty(item.enchantmentId)||item.enchantmentId=="none"?"":"\n附魔一起失去："+EnchantShort(item.enchantmentId))+"\n改造过的骰面保留。",0,0,640,200,25,UiKit.Paper);
+            var text=UiKit.Text(list,"Loss","卖价 "+price+" 金币"+(item.Enchantments().Length==0?"":"\n附魔一起失去："+EnchantsShort116(item))+"\n改造过的骰面保留。",0,0,640,200,25,UiKit.Paper);
             list.sizeDelta=new Vector2(list.sizeDelta.x,FitHeight(text,200));
             UiKit.Button(p,"CancelSale","取消",24,326,312,64,()=>ShowController(item,true));
             UiKit.Button(p,"ConfirmSale","卖出 +"+price+" 金币",360,326,336,64,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Sell,itemInstanceId=item.instanceId});});

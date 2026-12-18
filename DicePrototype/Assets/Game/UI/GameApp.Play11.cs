@@ -288,7 +288,7 @@ namespace DiceCraft
             CardValue13(state,out face.value,out face.valueWarning);
             var b=DrawCard13(main,"Controller_"+item.instanceId,x,y,w,h,face,mode==CardMode11.Full?CardSize13.Table:CardSize13.Compact,()=>ShowController(item,false),!IsBusy);
             AttachControllerDrag(b,item);
-            string info=Art07Rarity(item.definitionId)+(string.IsNullOrEmpty(item.enchantmentId)||item.enchantmentId=="none"?"":" · "+EnchantShort(item.enchantmentId))+(string.IsNullOrEmpty(face.value)?"":" · "+state.Replace("→ ","→"));
+            string info=Art07Rarity(item.definitionId)+(item.Enchantments().Length==0?"":" · "+EnchantsShort116(item))+(string.IsNullOrEmpty(face.value)?"":" · "+state.Replace("→ ","→")); // v1.1.6 (W7c): every enchantment
             // v1.1.2 (W7 U2): the hover says what a card disabled for this hand means.
             if(DisabledThisHand112(item.instanceId))info+="\n"+HandDisabledHover112;
             Art07AttachTooltip(b,item.instanceId,NameOf(item.definitionId),PlayerRules11(item.definitionId),info,()=>ShowController(item,false));

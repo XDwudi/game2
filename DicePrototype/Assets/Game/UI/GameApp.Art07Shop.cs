@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using DiceCraft.Core;
+using DiceCraft.Presentation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -101,9 +102,10 @@ namespace DiceCraft
                 default:
                     // v1.1.1 (W7a): the value the card starts from when bought - the configured start plus this
                     // offer's catch-up (RULES_DELTA 5); 昙花一现 its full bonus; 客串明星 has no star before a stage.
-                    string value=CardValue111(item.definitionId,item.state??new ControllerDynamicState(),false);
+                    // v1.1.6 (W7c): at the card's star (offers are one star; a loot or detail view of a held diamond reads two).
+                    string value=CardValue111(item.definitionId,item.state??new ControllerDynamicState(),false,item.star);
                     if(value!=null&&ControllerRules.HasGrowth(item.definitionId))
-                        return forDetails?"买入时 "+value+(item.state!=null&&item.state.growthCatchup>0?"（含起步补偿 "+GrowthStep111(item.definitionId,item.state.growthCatchup)+"）":""):"当前 "+value;
+                        return forDetails?"买入时 "+value+(item.state!=null&&item.state.growthCatchup>0?"（含起步补偿 "+(item.star==2?CardFaceView116.GrowthGain(Config,item.definitionId,2,new ControllerDynamicState{growthCatchup=item.state.growthCatchup},false):GrowthStep111(item.definitionId,item.state.growthCatchup))+"）":""):"当前 "+value;
                     if(value!=null)return CurrentValue111(value);
                     if(forDetails&&IsCultivation111(item.definitionId))return "养成卡：最左边的一张养成卡不占卡牌栏位；每改写 "+Config.cultivationFacesPerSaleBonus+" 个骰面卖价 +1（最多 +"+Config.cultivationMaxSaleBonus+"）";
                     return forDetails?"":"技能详情";

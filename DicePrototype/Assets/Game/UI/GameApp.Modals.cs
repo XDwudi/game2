@@ -477,8 +477,12 @@ namespace DiceCraft
         private string GrowthValue09(string abilityId,long growth,string instanceId=null,SubmissionSnapshot snapshot=null)
             => GrowthShown111(abilityId,instanceId,growth,snapshot?.equippedControllers);
         /// <summary>昙花一现 after `cleared` stages: what is left of its bonus.</summary>
-        private string EphemeralLeft111(long cleared)
-        {var p=Config.Controller("C141").parameters;return "加成 "+Bonus111(Math.Max(0,p.initialAdditive100-cleared*p.decayPerClear100));}
+        private string EphemeralLeft111(long cleared,int star=1)
+        {
+            // v1.1.6 (W7c): a diamond reads the rules' diamond reading (TryGrowthReading, RULES_DELTA 2.3-c).
+            if(star==2)return DiceCraft.Presentation.CardFaceView116.GrowthReading(Config,"C141",2,new ControllerDynamicState{growth=cleared},false);
+            var p=Config.Controller("C141").parameters;return "加成 "+Bonus111(Math.Max(0,p.initialAdditive100-cleared*p.decayPerClear100));
+        }
         private string EffectText(EffectRecord e,SubmissionSnapshot snapshot)
         {
             string added=EffectText10(e);if(added!=null)return added;
@@ -509,7 +513,7 @@ namespace DiceCraft
                     return previous.HasValue?"成长基金卖价 +"+(e.newValue-previous.Value):"成长基金：卖价累计增加 "+e.newValue;
                 // v0.9
                 // v1.1.1 (W7a): growth in the card's own unit; 昙花一现 counts cleared stages in the same record.
-                case "ControllerGrown":return e.sourceId=="C141"?"昙花一现：已过 "+e.newValue+" 关，"+EphemeralLeft111(e.oldValue)+" → "+Bonus111(Math.Max(0,Config.Controller("C141").parameters.initialAdditive100-e.newValue*Config.Controller("C141").parameters.decayPerClear100)):NameOf(e.sourceId)+"：成长 "+GrowthValue09(e.sourceId,e.oldValue,e.detail,snapshot)+" → "+GrowthValue09(e.sourceId,e.newValue,e.detail,snapshot);
+                case "ControllerGrown":return e.sourceId=="C141"?"昙花一现：已过 "+e.newValue+" 关，"+EphemeralLeft111(e.oldValue,StarOf116(e.detail,snapshot?.equippedControllers))+" → "+EphemeralLeft111(e.newValue,StarOf116(e.detail,snapshot?.equippedControllers)).Substring(3):NameOf(e.sourceId)+"：成长 "+GrowthValue09(e.sourceId,e.oldValue,e.detail,snapshot)+" → "+GrowthValue09(e.sourceId,e.newValue,e.detail,snapshot);
                 case "ControllerGrowthHalved":return NameOf(e.sourceId)+"：牌型换了，长出的部分减半，"+GrowthValue09(e.sourceId,e.oldValue,e.detail,snapshot)+" → "+GrowthValue09(e.sourceId,e.newValue,e.detail,snapshot);
                 case "TurnoverGrown":return NameOf("C51")+"：卖出卡牌，"+GrowthValue09("C51",e.oldValue,e.detail,snapshot)+" → "+GrowthValue09("C51",e.newValue,e.detail,snapshot);
                 case "ControllerSacrificed":return "祭坛：摧毁右侧的"+NameOf((e.detail??"").Split(':').LastOrDefault())+"，成长到 "+GrowthValue09("C100",e.newValue,(e.detail??"").Split(':')[0],snapshot);

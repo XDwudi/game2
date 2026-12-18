@@ -140,7 +140,7 @@ namespace DiceCraft
             if(source?.abilityId=="C45")return source.state.activeColor=="red"?"当前红":"当前蓝";
             if(source?.abilityId=="C53")return "随机倍率";
             // v1.1.1 (W7a): "当前 加成 +1.5" / "当前 得分 ×1.25" / "当前 基础分 +15" / "本关明星点数 4".
-            string growth=CurrentValue111(GrowthText09(source?.abilityId,source?.state));
+            string growth=CurrentValue111(GrowthText09(source?.abilityId,source?.state,source?.star??1)); // v1.1.6 (W7c): at the source's star
             if(growth!=null)return growth;
             if(item.definitionId=="C52")return "售价 "+OwnedSalePrice10(item);
             if(source?.abilityId=="C05")return ViewState.hand?.c05UsedEmitterIds.Contains(item.instanceId)==true?"本手已用":"本手可用";

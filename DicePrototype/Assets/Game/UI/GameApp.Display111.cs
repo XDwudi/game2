@@ -35,6 +35,8 @@ namespace DiceCraft
         {
             if(!ControllerRules.HasGrowth(abilityId))return growth.ToString();
             var card=(cards??Enumerable.Empty<ControllerInstance>()).Concat(ViewState?.controllers??Enumerable.Empty<ControllerInstance>()).FirstOrDefault(c=>c!=null&&c.instanceId==instanceId);
+            // v1.1.6 (W7c): a diamond's growth line reads the rules' diamond reading of that counter.
+            if(card?.star==2)return CardFaceView116.GrowthReading(Config,abilityId,2,new ControllerDynamicState{growth=growth,growthCatchup=card.state?.growthCatchup??0},false);
             return GrowthShown111(abilityId,checked(Config.Controller(abilityId).parameters.growthStart+(card?.state?.growthCatchup??0)+growth));
         }
         /// <summary>True while the boss effect that reads growth at half is in force (RULES_DELTA 5.1).</summary>
@@ -46,11 +48,13 @@ namespace DiceCraft
         /// (start + catch-up + growth, the growth at half under the boss effect), 昙花一现, 收藏家, 客串明星 and 绝地反击.
         /// `state` is the state the ability reads (a mimic passes its target's); `held` is false for a shop offer.
         /// </summary>
-        private string CardValue111(string abilityId,ControllerDynamicState state,bool held)
+        private string CardValue111(string abilityId,ControllerDynamicState state,bool held,int star=1)
         {
             if(abilityId==null||state==null)return null;
+            // v1.1.6 (W7c): a source read at the diamond star shows the rules' diamond reading (CardFaceView116).
+            if(star==2&&(ControllerRules.HasGrowth(abilityId)||abilityId=="C141"))return CardFaceView116.GrowthReading(Config,abilityId,2,state,held&&GrowthHalved111);
             if(ControllerRules.HasGrowth(abilityId))return GrowthShown111(abilityId,ControllerRules.GrowthValue(Config,abilityId,state,held&&GrowthHalved111));
-            var p=Config.Controller(abilityId).parameters;
+            var p=Config.Controller(abilityId).ParametersFor(star);
             switch(abilityId)
             {
                 case "C141":return "加成 "+Bonus111(Math.Max(0,p.initialAdditive100-state.growth*p.decayPerClear100));
@@ -154,7 +158,7 @@ namespace DiceCraft
             bool free=ControllerRules.FreeCultivationInstanceId(ViewState.controllers,Config)==c.instanceId;
             int faces=c.state?.cultivationFacesChanged??0,per=Config.cultivationFacesPerSaleBonus,cap=Config.cultivationMaxSaleBonus;
             int bonus=Math.Min(cap,faces/Math.Max(1,per));
-            return "养成卡"+(free?" · 最左边的一张养成卡，不占卡牌栏位":c.enchantmentId==ControllerRules.SlotlessEnchantmentId?"":" · 占 1 个卡牌栏位（只有最左边的一张养成卡不占）")
+            return "养成卡"+(free?" · 最左边的一张养成卡，不占卡牌栏位":c.HasEnchantment(ControllerRules.SlotlessEnchantmentId)?"":" · 占 1 个卡牌栏位（只有最左边的一张养成卡不占）")
                 +"\n已改写 "+faces+" 个骰面 · 卖价 +"+bonus+"（每改写 "+per+" 个面卖价 +1，最多 +"+cap+"）";
         }
     }

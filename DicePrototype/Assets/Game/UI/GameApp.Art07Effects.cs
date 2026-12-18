@@ -573,7 +573,7 @@ namespace DiceCraft
         private string EquippedSummary114(ControllerInstance card, RunState after)
         {
             string state = AcquiredCardState11(card, after);
-            string enchant = string.IsNullOrEmpty(card.enchantmentId) || card.enchantmentId == "none" ? null : EnchantShort(card.enchantmentId);
+            string enchant = card.Enchantments().Length == 0 ? null : EnchantsShort116(card); // v1.1.6 (W7c): every enchantment
             string notes = string.Join(" · ", new[] { state, enchant }.Where(t => !string.IsNullOrWhiteSpace(t)));
             return "已装备 " + NameOf(card.definitionId) + (notes.Length == 0 ? "" : "（" + notes + "）");
         }

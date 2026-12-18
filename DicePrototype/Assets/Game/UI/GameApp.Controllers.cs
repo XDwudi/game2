@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DiceCraft.Core;
+using DiceCraft.Presentation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -22,7 +23,7 @@ namespace DiceCraft
         private AbilitySource[] ViewSources => controllerSourceCache??(controllerSourceCache=ControllerRules.ResolveSources(ViewState.controllers,ViewBindings,ViewDisabled10));
         /// <summary>v0.9: the current value of a held card whose value changes, or null for other abilities. v1.1.1 (W7a):
         /// in the card's own words - "加成 +1.5", "得分 ×1.25", "基础分 +15", "本关明星点数 4" (CardValue111).</summary>
-        private string GrowthText09(string abilityId,ControllerDynamicState state)=>CardValue111(abilityId,state,true);
+        private string GrowthText09(string abilityId,ControllerDynamicState state,int star=1)=>CardValue111(abilityId,state,true,star);
         /// <summary>v0.9 C100: before a stage starts, the controllers the altars will destroy when it does.</summary>
         private System.Collections.Generic.HashSet<string> AltarVictims09()
         {
@@ -59,12 +60,13 @@ namespace DiceCraft
             }
             if(source?.abilityId=="C45")text+=(text.Length>0?" · ":"")+(source.state.activeColor=="red"?"当前红":"当前蓝");
             // v1.1.1: 人员流动 is an ordinary growth card now; every changing value reads in the card's own words.
-            string growth=CurrentValue111(GrowthText09(source?.abilityId,source?.state));
+            // v1.1.6 (W7c): at the star the source reads (a one-star mimic of a diamond reads one star, RULES_DELTA 2.5).
+            string growth=CurrentValue111(GrowthText09(source?.abilityId,source?.state,source?.star??1));
             if(growth!=null)text+=(text.Length>0?" · ":"")+growth;
             if(detail&&growth!=null&&ControllerRules.HasGrowth(source.abilityId))
             {
                 long catchup=source.state.growthCatchup;
-                if(catchup>0)text+="（含买入时的起步补偿 "+GrowthStep111(source.abilityId,catchup)+"）";
+                if(catchup>0)text+="（含买入时的起步补偿 "+(source.star==2?CardFaceView116.GrowthGain(Config,source.abilityId,2,new ControllerDynamicState{growthCatchup=catchup},false):GrowthStep111(source.abilityId,catchup))+"）";
                 if(GrowthHalved111&&source.state.growth>0)text+="\n首领减益：本关长出的部分只算一半";
             }
             // v1.1.1 section 6: the cultivation tag, the free slot and the faces rewritten; the real resale price beside them.
@@ -363,7 +365,7 @@ namespace DiceCraft
             for(int i=0;i<ViewState.controllers.Count;i++)
             {
                 var c=ViewState.controllers[i];float x=(i%3)*490,y=(i/3)*175;
-                var b=UiKit.Button(list,"OrderCard"+c.instanceId,NameOf(c.definitionId)+" · "+EnchantShort(c.enchantmentId)+"\n"+ControllerStateLabel(c),x,y,470,105,()=>ShowController(c,ViewState.phase=="Shop"));
+                var b=UiKit.Button(list,"OrderCard"+c.instanceId,NameOf(c.definitionId)+(c.star==2?" · "+CardFaceView116.DiamondWord:"")+" · "+EnchantsShort116(c)+"\n"+ControllerStateLabel(c),x,y,470,105,()=>ShowController(c,ViewState.phase=="Shop"));
                 var label = b.GetComponentInChildren<TextMeshProUGUI>();
                 label.fontSize = 21;
                 label.rectTransform.offsetMin += new Vector2(54, 0);
