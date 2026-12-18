@@ -12,12 +12,13 @@ namespace DiceCraft
     // v1.1.6 work package W7c (docs/specs/v116/briefs/W7C_CARD_FACE.md): the card face tells one star, diamond and unique apart
     // and shows every enchantment of a card. A diamond draws the catalog's diamond words (CardText114.json "diamond", W2T)
     // and an extra layer over the card's own frame: a gold line between two ink hairlines along the frame band, a small
-    // diamond at each corner and a larger diamond mark (the star mark) at the top-left corner. Fixed geometry in the theme's
-    // palette (gold, ink, paper); no texture, no change to the 153 illustrations. A unique card (one star or diamond) has a
-    // small "唯一" tag at a fixed place of each size: Shop and Table right of the rarity gem above the name, Compact above the
-    // left of the picture block, Tile (about 100 units square, too narrow for two characters at the 16-pixel floor) the
-    // first character in a seal at the picture's lower left. A one-star card keeps its look. Nothing here works out a rule:
-    // the star, the enchantments and "unique" are the instance's and the rules' (CardFaceView116). Texts are W7c drafts.
+    // diamond at three corners and a larger diamond mark (the star mark) at the top-left corner. Fixed geometry in the
+    // theme's palette (gold, ink, paper); no texture, no change to the 153 illustrations. A unique card (one star or
+    // diamond) has a small "唯一" tag at a fixed place of each size: Shop and Table right of the rarity gem above the name,
+    // Compact on the top edge of the picture block at its right end. A Tile (about 100 units square) draws no tag: at the
+    // 16-pixel floor even one character covers the centre of its picture at 720p (W7C_NOTES, reading C-02). A one-star card
+    // keeps its look. Nothing here works out a rule: the star, the enchantments and "unique" are the instance's and the
+    // rules' (CardFaceView116). Texts are W7c drafts.
     public sealed partial class GameApp
     {
         private readonly Dictionary<string, CardCopy114> diamondCopies116 = new Dictionary<string, CardCopy114>(StringComparer.Ordinal);
@@ -111,27 +112,39 @@ namespace DiceCraft
         /// </summary>
         private void DiamondFrame116(Transform card, float w, float h, Vector4 edge, bool disabled)
         {
-            float hair = UiKit.Hairline115, line = Mathf.Max(2f, 2f * hair);
-            float band = Mathf.Max(line + 2 * hair, Mathf.Min(Mathf.Min(edge.x, edge.z), Mathf.Min(edge.y, edge.w)));
+            float hair = UiKit.Hairline115, line = Mathf.Max(2f, 2f * hair), band = FrameBand116(edge, line);
             float inset = Mathf.Max(hair, band * .5f - line * .5f);
             float fw = w - 2 * inset, fh = h - 2 * inset;
-            Color gold = disabled ? Dim13(UiKit.Gold) : UiKit.Gold, ink = UiKit.Ink, paper = disabled ? Dim13(UiKit.Paper) : UiKit.Paper;
+            Color gold = disabled ? Dim13(UiKit.Gold) : UiKit.Gold, ink = UiKit.Ink;
             var root = UiKit.Rect(card, "DiamondFrame116", inset, inset, fw, fh);
             UiKit.Outline(root, "InkOuter", -hair, -hair, fw + 2 * hair, fh + 2 * hair, ink, hair);
             UiKit.Outline(root, "Gold", 0, 0, fw, fh, gold, line);
             UiKit.Outline(root, "InkInner", line, line, fw - 2 * line, fh - 2 * line, ink, hair);
-            float corner = Mathf.Clamp(band * 1.1f, 8, 13), c = line * .5f;
-            var points = new[] { new Vector2(fw - c, c), new Vector2(c, fh - c), new Vector2(fw - c, fh - c) };
+            // The three other corners: a small diamond each, whole inside the card (a tile's thin band takes a band-sized one).
+            float corner = band < 9 ? Mathf.Max(5, band) : Mathf.Clamp(band * 1.1f, 8, 13), off = corner * .5f + 2 * hair - inset;
+            var points = new[] { new Vector2(fw - off, off), new Vector2(off, fh - off), new Vector2(fw - off, fh - off) };
             for (int i = 0; i < points.Length; i++)
             {
                 Diamond116(root, "CornerInk" + i, points[i], corner + 2 * hair, ink);
                 Diamond116(root, "Corner" + i, points[i], corner, gold);
             }
-            // The star mark: the corner the brief calls "角上 … 一个钻石形标记".
-            float mark = Mathf.Clamp(band * 1.6f, 13, 18);
-            Diamond116(root, "StarMarkInk116", new Vector2(c, c), mark + 2 * hair, ink);
-            Diamond116(root, "StarMark116", new Vector2(c, c), mark, gold);
-            Diamond116(root, "StarMarkCore116", new Vector2(c, c), mark * .42f, paper);
+        }
+        /// <summary>The band the diamond layer follows: the thinnest side of the face's drawn frame.</summary>
+        private static float FrameBand116(Vector4 edge, float line)
+            => Mathf.Max(line + 2 * UiKit.Hairline115, Mathf.Min(Mathf.Min(edge.x, edge.z), Mathf.Min(edge.y, edge.w)));
+        /// <summary>
+        /// The star mark (the brief's "角上 … 一个钻石形标记"): a gold diamond with an ink rim and a paper core on the card's
+        /// top-left corner, drawn after the content so that nothing paints over it, whole inside the card. A tile's thin frame
+        /// takes a band-sized mark, which keeps the ordinal disc clear.
+        /// </summary>
+        private void DiamondMark116(Transform card, Vector4 edge, bool disabled)
+        {
+            float hair = UiKit.Hairline115, band = FrameBand116(edge, Mathf.Max(2f, 2f * hair));
+            float mark = band < 9 ? Mathf.Max(5, band) : Mathf.Clamp(band * 1.6f, 12, 18), centre = mark * .5f + 2 * hair;
+            var root = UiKit.Rect(card, "DiamondMark116", 0, 0, 2 * centre, 2 * centre);
+            Diamond116(root, "StarMarkInk116", new Vector2(centre, centre), mark + 2 * hair, UiKit.Ink);
+            Diamond116(root, "StarMark116", new Vector2(centre, centre), mark, disabled ? Dim13(UiKit.Gold) : UiKit.Gold);
+            Diamond116(root, "StarMarkCore116", new Vector2(centre, centre), mark * .42f, disabled ? Dim13(UiKit.Paper) : UiKit.Paper);
         }
         /// <summary>A diamond (a square turned 45 degrees) whose corners are <paramref name="across"/> apart, centred on a
         /// point (x right, y down from the parent's top-left).</summary>
@@ -172,7 +185,7 @@ namespace DiceCraft
         private Rect UniqueTag116(Transform card, bool seal, Func<Vector2, Vector2> place)
         {
             string word = seal ? CardFaceView116.UniqueWord.Substring(0, 1) : CardFaceView116.UniqueWord;
-            float size = UiKit.ReadableSize114(19.5f, 16), pad = 3, hair = UiKit.Hairline115;
+            float size = UiKit.ReadableSize114(19.5f, 16), pad = 2, hair = UiKit.Hairline115;
             var chip = UiKit.Box(card, "UniqueTag116", 0, 0, 10, 10, UiKit.Ink);
             var chipImage = chip.GetComponent<Image>(); chipImage.sprite = null; chipImage.type = Image.Type.Simple; chipImage.raycastTarget = false;
             var label = NoWrap11(UiKit.Text(card, "UniqueTagLabel116", word, 0, 0, size * word.Length + 8, Mathf.Ceil(size * 1.46f) + 2, size, LabelOn11(chipImage, UiKit.Paper), TextAlignmentOptions.TopLeft));

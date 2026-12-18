@@ -197,6 +197,14 @@ namespace DiceCraft
             // Half the gem straddles the ring. It gets its own vertical band before the title.
             RarityGem13(t, rarity, tint, content.center.x, inner.y + 2, 20);
             y = Mathf.Max(y, inner.y + 13);
+            // v1.1.6 (W7c): "唯一" right of the rarity gem, on the ring's top edge and above the name row; only when the band
+            // above the row is lower than the tag does the row move down (by what the tag needs).
+            if (FaceUnique116(card))
+            {
+                float row = y;
+                var tag = UniqueTag116(t, false, s => new Vector2(Mathf.Min(content.center.x + 13, content.xMax - s.x), Mathf.Max(1, Mathf.Min(inner.y + 2 - s.y * .5f, row - 1 - s.y))));
+                y = Mathf.Max(y, tag.yMax + 1);
+            }
             bool hasOrdinal = size == CardSize13.Table && card.ordinal > 0;
             // v1.1.6 (W7c): one enchantment keeps its badge at the end of the name row; two or more take a row of their own.
             var enchants = FaceEnchantments116(card);
@@ -207,7 +215,6 @@ namespace DiceCraft
             if (hasOrdinal && right > 0)
                 FitEnchantedTableTitle114(t, name, content, x, w);
             CenterCardLine114(name, y, 30);
-            float nameRow = y;
             y += 30;
             if (enchants.Length > 1) y += EnchantRow116(t, card, enchants, x, y, w);
 
@@ -274,10 +281,6 @@ namespace DiceCraft
             body.rectTransform.anchoredPosition = new Vector2(textX, -(y + 2));
             body.rectTransform.sizeDelta = new Vector2(textWidth, textH);
             if (priceH > 0) PriceButton13(t, card, x, content.yMax - 3 - priceH, w, priceH);
-            // v1.1.6 (W7c): "唯一" right of the rarity gem, in the band above the name row.
-            if (FaceUnique116(card))
-                UniqueTag116(t, false, s => new Vector2(Mathf.Min(content.center.x + 13, content.xMax - s.x),
-                    Mathf.Max(1, Mathf.Min(inner.y + 2 - s.y * .5f, nameRow - s.y - 1))));
         }
 
         private static float FitTableCaptionHeight114(TextMeshProUGUI body, float width, float height, float room)
@@ -352,8 +355,9 @@ namespace DiceCraft
             var picture = RarityRing13(t, "RarityFrame13", artBox, tint);
             CardArt13(t, card, picture.x + 1, picture.y + 1, Mathf.Min(picture.width, picture.height) - 2, true);
             RarityGem13(t, rarity, tint, artBox.center.x, artBox.yMax, 16);
-            // v1.1.6 (W7c): "唯一" on the top edge of the picture block, at its left; the name column starts right of the block.
-            if (FaceUnique116(card)) UniqueTag116(t, false, s => new Vector2(artBox.x, Mathf.Max(1, artBox.y - s.y * .5f)));
+            // v1.1.6 (W7c): "唯一" on the top edge of the picture block, at its right end (the star mark keeps the card's
+            // top-left corner); the name column starts right of the block.
+            if (FaceUnique116(card)) UniqueTag116(t, false, s => new Vector2(Mathf.Max(artBox.x, artBox.xMax - s.x), Mathf.Max(1, artBox.y - s.y * .5f)));
             float x = artBox.xMax + 7, w = inner.xMax - x - 3, y = inner.y + 2;
             // v1.1.6 (W7c): two or more enchantments stand in a column at the right edge; the name, values and text end before it.
             var enchants = FaceEnchantments116(card);
@@ -603,13 +607,9 @@ namespace DiceCraft
             RarityGem13(t, rarity, tint, gemX, area.y + 5, 14);
             if (disc > 0) OrdinalDisc13(t, card.ordinal, x, ordinalTop, disc);
             if (enchants.Length == 1) CardEnchant13(t, card, x + w - 20, enchantY, 20);
-            // v1.1.6 (W7c): two or more enchantments, a column at the right edge; the unique seal at the picture's lower left.
+            // v1.1.6 (W7c): two or more enchantments, a column at the right edge. A tile draws no "唯一" tag: at the 16-pixel
+            // floor even one character covers the centre of a 720p tile's picture (W7C_NOTES, reading C-02).
             if (enchants.Length > 1) TileEnchants116(t, card, enchants, x, w, top, strip ? stripY : area.yMax, frameArea, name);
-            if (FaceUnique116(card))
-            {
-                float artX = picture.center.x - art * .5f, artY = picture.y + 1;
-                UniqueTag116(t, true, s => new Vector2(artX + 1, Mathf.Max(artY, artY + art - s.y - 1)));
-            }
             if (!strip) return;
             float stripX = frameArea.x, stripWidth = frameArea.width;
             var numberInk = TileInk114(BadgeTint114(dynamicValue, card.valueWarning), out var bandInk);

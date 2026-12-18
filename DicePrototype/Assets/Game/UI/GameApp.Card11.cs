@@ -303,10 +303,12 @@ namespace DiceCraft
                     card.disabled |= current.disabled;
                     if (card.disabled) face.color = DimFace13;
                 }
-                if (FaceStar116(card) == 2) DiamondFrame116(t, w, h, edge, card.disabled);
+                bool diamond = FaceStar116(card) == 2;
+                if (diamond) DiamondFrame116(t, w, h, edge, card.disabled);
                 if (tile) DrawTile114(t, card, inner, rarity, tint, title);
                 else if (compact) DrawCompact114(t, card, inner, rarity, tint, title, sample);
                 else DrawTall114(t, card, inner, size, rarity, tint, title, sample);
+                if (diamond) DiamondMark116(t, edge, card.disabled);
             }
             else if(tile)DrawTile13(t,card,inner,rarity,tint,title);
             else if(compact)DrawCompactCard13(t,card,inner,w,h,rarity,tint,title,text,goods);
