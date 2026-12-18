@@ -51,7 +51,7 @@ W7 的四包界面都已验收。方案 §9.5 的 W8 分两段：CP1 之前只�
 
 ## 不在范围内
 
-- 另外五套风格的 L7 与无尽图（CP1 之后）。`PLAY_V23_ThemedLootInReceiptAndPicker`（五套风格）在那之前仍会失败，不要改它的期望。
+- 另外五套风格的 L7 与无尽图（CP1 之后）。`PLAY_V23_ThemedLootInReceiptAndPicker`（五套风格）在那之前仍会失败，不要改它的期望。`PLAY_W22I_04_ThemeArtLoadTimeAndTextureMemory`、`PLAY_W22I_05_SwitchingStylesReleasesThePreviousStylesArt` 同样断言战利品恰好 L1–L6（12-18 的 PlayMode 全量里失败）：查清它们要的是默认风格还是六套风格的 L7；默认风格有了 L7 就能过的，按 `PLAY_V17` 的规矩改为 L1–L7 并登记；要六套风格才能过的，留到推广时，写明原因。
 - `Core/**`、配置、生成器、卡面目录、规格文档、`ArtSource/StyleKit/**`（锚点与 kit 的改动由用户决定）。
 - 钻石卡框、重复卡提醒等固定几何件（W7 已用代码画，观感在 CP1 定）。
 

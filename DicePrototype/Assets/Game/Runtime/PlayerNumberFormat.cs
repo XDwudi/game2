@@ -45,7 +45,12 @@ namespace DiceCraft
         private static readonly BigInteger ScientificFrom = BigInteger.Pow(10, ScientificExponent);
 
         public static string Integer(BigInteger value, int fullDigits = FullDigits) => Ratio(value, BigInteger.One, fullDigits);
-        public static string Gold(long value) => Integer(value);
+        /// <summary>
+        /// Gold keeps every digit (the V1.1 wallet design, PLAY_ART07_ShopWalletExactDigits…): Q12 names targets, scores, the
+        /// score breakdown and the high-score readouts, not gold, which stays far below 1 亿 in play. Coordinator's ruling of
+        /// 2026-12-18 on W7d (W7D_NOTES, coordinator review); CP1 may change it.
+        /// </summary>
+        public static string Gold(long value) => Integer(value, Unlimited);
 
         /// <summary>numerator/denominator as player text (Q12): see the class summary.</summary>
         public static string Ratio(BigInteger numerator, BigInteger denominator, int fullDigits = FullDigits)
