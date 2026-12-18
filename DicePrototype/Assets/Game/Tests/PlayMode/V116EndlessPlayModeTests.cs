@@ -128,6 +128,9 @@ namespace DiceCraft.Tests
         private string W7aShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "ui", "w7a"));
         private IEnumerator Shot116(string name)
         {
+            // A passing notice ("已读取存档…") fades after about two seconds; the review picture waits for it.
+            double limit = Time.realtimeSinceStartupAsDouble + 4;
+            while ((HasActive("Toast") || HasActive("ToastSecond")) && Time.realtimeSinceStartupAsDouble < limit) yield return null;
             Canvas.ForceUpdateCanvases(); yield return new WaitForEndOfFrame();
             var texture = ScreenCapture.CaptureScreenshotAsTexture();
             try { Directory.CreateDirectory(W7aShots116); File.WriteAllBytes(Path.Combine(W7aShots116, name + "-" + Screen.width + "x" + Screen.height + ".png"), texture.EncodeToPNG()); }

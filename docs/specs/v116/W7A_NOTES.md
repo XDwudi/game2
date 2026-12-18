@@ -7,7 +7,8 @@
 | 提交 | 内容 |
 | --- | --- |
 | `e1d73b498` | 显示入口 `EndlessView116`、界面的全部改动（§3）、通关画面的无尽一块、止步画面、调试工作区的跳关；EditMode 6 项、PlayMode 4 项（PlayMode 未运行）；本文与 TEST_CHANGES §4 |
-| 之后的提交 | PlayMode 用例在开始关卡后等首领入场演出结束（还没跑过）；本节 |
+| `ac8cd91c0` | PlayMode 用例在开始关卡后等首领入场演出结束；本节 |
+| 之后的提交 | PlayMode 的实际运行结果（§5.2、§5.3）与 W7A-7 的截图；截图前等提示条消失 |
 
 ## 2 做法
 
@@ -77,24 +78,47 @@ M3_NOTES 的行号是 M3 时的；下表的“处理”栏写现在的做法。
 | U-09 | 止步画面位置行的组写法 | 照任务书写“第 c 组”（别处写“无尽第 c 组”） | — |
 | U-10 | 难度解锁提示 | 止步画面也显示（这一局通关时解锁的） | — |
 
-## 5 验收（本机，2026-12-17）
+## 5 验收
 
-模拟队列 V、W 在跑（`artifacts/cache/v116/w6/qV.status.txt`、`qW.status.txt` 最后一行是 10:35 的 START，两个 `BalanceSim.dll` 进程），按任务书**没有跑 PlayMode**。日志在 `artifacts/cache/v116/w7a/`（不入库）。
+### 5.1 2026-12-17（提交 `e1d73b498`、`ac8cd91c0`；模拟队列在跑，没有跑 PlayMode）
 
 | 编号 | 命令或用例 | 结果 |
 | --- | --- | --- |
-| W7A-1 | PlayMode `PLAY_W7A_1_AFormalRunEntersEndlessClearsSevenStagesAndStopsAtTheEighth` | **未运行**（模拟队列在跑）；已在 Unity 里编译并被发现 |
-| W7A-2 | EditMode `V116EndlessViewTests.W7A_TheWonPageAsksOnlyTheSessionWhetherToOfferEndlessMode`；PlayMode `PLAY_W7A_2_…` 与 `PLAY_W7A_1_…` 的通关画面部分 | EditMode 通过（Unity 与表现宿主）；PlayMode **未运行** |
-| W7A-3 | EditMode `…W7A_TheStoppedPageNamesWhereTheRunStoppedAndWhetherItRaisedTheRecord`；PlayMode `PLAY_W7A_1_…`（有新纪录）、`PLAY_W7A_3_…`（没有、应用重启后不标） | EditMode 通过；PlayMode **未运行** |
-| W7A-4 | §3 的清单；EditMode `…W7A_StagesAndCyclesAreNamedByTheirPlace…`、`…TheShopLeadsToTheNextStage…`、`…TheProgressPointsAndTheGroupStrip…`（每类：关卡名、周期名、类型、商店下一关、章节点、结束阶段） | 清单完成；用例通过 |
-| W7A-5 | EditMode `…W7A_DebugJumpsToEndlessStagesNameWhatTheSessionHolds`（第 1、6、92 关，一手之中被拒）；PlayMode `PLAY_W7A_5_…`（经调试面板） | EditMode 通过；PlayMode **未运行** |
-| W7A-6 | 表现宿主 `dotnet run --project DicePrototype/Assets/Game/Runtime/Presentation/Validation~/PresentationValidation.csproj -c Release -- artifacts/cache/v116/w7a/presentation-host-2.json` | 2,977 / 2,977（2,971 + 本包 6） |
-| W7A-6 | 规则宿主 `…/Core/Rules/Validation~/RulesNUnitValidation.csproj` → `rules-host.json` | 5,454 / 5,454 |
-| W7A-6 | 会话宿主 `…/Core/Session/Validation~/SessionValidation.csproj` → `session-host.json` | 770 / 770 |
-| W7A-6 | 无头编译与发现 `Unity.exe -batchmode -projectPath DicePrototype -executeMethod DiceCraft.Editor.V072BatchTests.Discover`（`unity-discover-1.log`） | 编译通过，`V072_DISCOVERY_WRITTEN`；四个 PlayMode 新用例与六个 EditMode 新用例在发现清单里 |
-| W7A-6 | EditMode 全量 `-executeMethod DiceCraft.Editor.V072BatchTests.RunEditMode`（`unity-editmode-1.log`，报告 `evidence/v115/unity/nunit-20261217-165211.xml`，未入库） | 9,333 项：9,331 通过，2 失败，都是已知的 `PlayerVerificationBindingTests.VERIFY_RecoveryRoleReportBindsActualConfigWithoutReplayInitialization`；本包 6 项通过。运行前后都 `git checkout --` 了 `Fonts/DiceChineseFallback.asset` |
-| W7A-6 | PlayMode：本包新用例与受影响的既有用例（1080p、720p） | **未运行**（模拟队列在跑）。要跑的筛选见 §7 |
-| W7A-7 | 截图（由 `PLAY_W7A_1_…` 写到 `evidence/v116/ui/w7a/`） | **未生成**（同上） |
+| W7A-2、-3、-4、-5 | EditMode `V116EndlessViewTests` 6 项（通关一块的三种状态；止步画面与“新纪录”的有、无、不知道；关卡名、周期名、类型、商店下一关、章节点；调试工作区跳到无尽第 1、6、92 关，一手之中被拒） | 通过（Unity 与表现宿主） |
+| W7A-4 | §3 的清单 | 完成 |
+| W7A-6 | 表现宿主（`artifacts/cache/v116/w7a/presentation-host-2.json`） | 2,977 / 2,977（2,971 + 本包 6） |
+| W7A-6 | 规则宿主（`rules-host.json`）、会话宿主（`session-host.json`） | 5,454 / 5,454、770 / 770 |
+| W7A-6 | 无头编译与发现 `-executeMethod DiceCraft.Editor.V072BatchTests.Discover`（`unity-discover-1.log`、`-2.log`） | 编译通过，`V072_DISCOVERY_WRITTEN` |
+| W7A-6 | EditMode 全量 `-executeMethod DiceCraft.Editor.V072BatchTests.RunEditMode`（`unity-editmode-1.log`，报告 `evidence/v115/unity/nunit-20261217-165211.xml`，未入库） | 9,333 项：9,331 通过，2 失败，都是已知的 `PlayerVerificationBindingTests.VERIFY_RecoveryRoleReportBindsActualConfigWithoutReplayInitialization`；本包 6 项通过 |
+
+### 5.2 2026-12-18（HEAD `8b8f21b5e`：W2T 的卡面数据、无尽曲线 g = 4、q = 1 已在；队列 V、W 都是 `QUEUE DONE`，没有 `BalanceSim` 进程）
+
+PlayMode 都用 `powershell -File tools/unity_windowed_tests.ps1 -GameView <尺寸> -Filter <片段> -Log artifacts/cache/v116/w7a/<日志>`，报告在 `evidence/v115/unity/`（未入库）。每次 Unity 运行前后都 `git checkout --` 了 `Fonts/DiceChineseFallback.asset`。
+
+| 编号 | 运行 | 结果 |
+| --- | --- | --- |
+| W7A-1、-2、-3、-5 | `PLAY_W7A_`，1920x1080，第一次（`playmode-1080-w7a-1.log`，`nunit-20261218-104352.xml`） | 4 / 4 通过，第一次运行就过；测试没有为定位或等待改过 |
+| 同上 | `PLAY_W7A_`，1280x720（`playmode-720-w7a-2.log`，`nunit-20261218-104702.xml`） | 4 / 4 通过 |
+| 同上 | `PLAY_W7A_`，1920x1080，改了截图的等待之后重跑（`playmode-1080-w7a-2.log`，`nunit-20261218-104835.xml`） | 4 / 4 通过 |
+| W7A-6 | §7 的受影响既有用例，1920x1080（`playmode-1080-affected-1.log`，`nunit-20261218-110608.xml`） | 104 项：101 通过，3 失败（见下） |
+| W7A-6 | 同上，1280x720（`playmode-720-affected-1.log`，`nunit-20261218-112139.xml`） | 104 项：101 通过，同样 3 失败 |
+| W7A-7 | `PLAY_W7A_1_…` 写的截图，`evidence/v116/ui/w7a/` 下 10 张（五个画面 × 两种尺寸） | 我逐张看过：没有被遮住的内容，字都在框里。见 §5.3 |
+
+**3 个失败的既有用例，都不是本包引起的**。它们是 `PLAY_V115_D06_AFormalFirstTierWinOpensTheSecondTierAndSaysSo`（`V115DifficultyPlayModeTests.cs:145`）、`PLAY_V15_SE14_NormalMenuContinuesLiveOrdinaryAndBossReceipts(100)` 与 `PLAY_V15_SE15_OrdinaryReceiptBlocksSecondPointerAtSamePosition`（都在 `V15SettlementPlayModeTests.cs:54`，`NormalReceiptPath15` 的第一条断言）。失败的都是读入 `evidence/v115/balance/trace_p115_D1_5000.json` 后的第一条断言：记录的 `configVersion` 是 `p1.1.5`，游戏配置是 `p1.1.6`（“Expected p1.1.6 But was p1.1.5”）。这条断言在任何界面代码运行之前就失败；本包没有动这两个文件，也没有动这条记录与配置。p1.1.6 的配置激活以后它们就会这样失败（PlayMode 自那以后没跑过）。按方案 §10 E07，发布配置下的记录由 W9 重录。断言没有改。
+
+**测试的改动**（只动了本包的新文件 `V116EndlessPlayModeTests.cs`，没有动任何断言）：截图函数 `Shot116` 在拍照前最多等 4 秒，直到提示条（`Toast`、`ToastSecond`）消失。第一次 1080p 运行的通关画面截图里，从主菜单“继续”带出的“已读取存档，继续上次的进度。”提示条正好压在骰子栏下沿。这条提示条的位置是既有的结果页候选位置（1408, 928 − 高），不是无尽一块挤出来的（它离无尽一块的上沿还有 4 个单位的间隙）。
+
+### 5.3 截图检查（W7A-7）
+
+| 画面 | 1920x1080 | 1280x720 |
+| --- | --- | --- |
+| 通关画面的无尽一块（`won-endless-offer-*.png`） | 结果纸与骰子栏不变；下方一块：标题、三行说明、“进入无尽”都在块内，没有被遮住 | 同；第三行离块的下沿约 6 个像素，仍在块内 |
+| 无尽选关页（`endless-stage-preview-*.png`，无尽第 3 关） | 顶栏“无尽第 3 关”“无尽第 1 组 · 首领关”与三个点；章节条无尽第 1–8 组；三张卡：1.4 亿、高压 2.6 亿 / 3.9 亿、首领 3.4 亿（打回原形，战利品牌型精研）；“开始无尽第 3 关” | 同，字都在框里 |
+| 无尽结算（`endless-settlement-*.png`） | “无尽第 3 关完成”“首领关”、击败的首领与战利品、“选择战利品” | 同 |
+| 无尽商店（`endless-shop-*.png`） | “商店 · 无尽第 4 关前”“下一关：无尽第 4 关 · 普通 · 目标 550,000,000”“查看本组” | 同 |
+| 止步画面（`endless-stopped-*.png`） | “通关 · 无尽止步第 8 关”、未达标与差 4,099,999,936 分、“无尽第 8 关 · 第 3 组 · 高压关”、记录行与“新纪录”、六个统计格（打过的无尽关数 7）、印章“无尽止步” | 同；“本局最高单手”的数缩小后在格内 |
+
+截图里的得分、倍率与“用时 未记录”来自测试的打法（编辑状态过关），不是界面问题。720p 商店里“遥控骰子”只有标题、没有说明，是既有的商店布局，与本包无关（1080p 有说明），留给 W7b 看。
 
 另：`tools/v11_glossary_check.py --report-only` 本包没有新增条目（见 §6）。
 
@@ -104,7 +128,6 @@ M3_NOTES 的行号是 M3 时的；下表的“处理”栏写现在的做法。
 - 断行词表没有补“无尽”等新词（W8）。
 - 术语检查（`tools/v11_glossary_check.py --report-only`）：本包没有新增条目；报告里剩下的 `GameApp.V05.cs` 一条是 HEAD 上就有的（豁免表的行号过期，不在本包可写范围）。
 - 卡面、商店、战利品、新局面板、大数写法等属于 W7b–W7d。
-- PlayMode 没有跑：新画面的“看得见”（不被遮住、字在框里）目前只有代码与 EditMode 层面的保证；四个新 PlayMode 用例里的定位与等待是照既有用例写的，第一次运行可能还要修测试本身（不改断言的期望）。
 
 ## 7 队列结束后要跑的 PlayMode（每个都跑 1920x1080 与 1280x720）
 
