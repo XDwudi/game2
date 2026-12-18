@@ -12,7 +12,9 @@ namespace DiceCraft.Tests
         public IEnumerator PLAY_V114_N1_L5RankTextAtStageReceiptAndRewardMatchesGeneratedDice()
         {
             string expected = app.Config.Loot("L5").details;
-            Assert.That(app.Config.configVersion, Is.EqualTo("p1.1.5")); // v1.1.5: the L5 text is unchanged (TEST_CHANGES T-020)
+            // v1.1.5: the L5 text is unchanged (TEST_CHANGES T-020). p1.1.6 (v116 TEST_CHANGES P-03): the L5 definition is
+            // field for field the p1.1.5 one (checked against ad76e25c7), so the pin moves to the new version.
+            Assert.That(app.Config.configVersion, Is.EqualTo("p1.1.6"));
             Assert.That(expected, Does.Contain("你永久骰面出现最多、第二多、第三多的点数"));
             Assert.That(expected, Does.Contain("并列时大点数优先，种类不够就沿用最后一名"));
             Assert.That(expected, Does.Contain("永久骰已满 8 颗时，领新骰要换掉一颗"));

@@ -399,3 +399,12 @@ p1.1.6 激活后，三个既有 PlayMode 用例第一条断言就失败：它们
 | --- | --- | ---: |
 | `EditMode/Presentation/V116CardFaceViewTests`（新文件，表现宿主也跑） | 153 张卡都有目录的钻石文字；附魔按获得顺序（0、1、3、5 个）；悬停与详情的四种情形（合成提示只给持有的一对一星非唯一卡）；35 张成长与倒计时卡的钻石版逐张、三种状态 × 是否减半，文字等于规则的钻石读数（用例里按十进制另算），且是一星读数的 4 倍或 1 + 1.5 ×（g − 1）；“已成长”与三位小数的写法；手册新页四段 | 6 |
 | `PlayMode/V116CardFacePlayModeTests`（新文件） | 四种尺寸 × 七种卡（一星、钻石、唯一、多附魔）看得见与框线像素差；六套风格；对局卡牌列、商店货架与我的构筑；153 张钻石卡面的文字；悬停与详情的四种情形；三张钻石成长卡四处读数一致；5 个附魔；手册新页 | 8 |
+### PLAY_V114_N1 的版本断言（2026-12-18，协调者；W7c 跑受影响用例时发现）
+
+| 编号 | 文件与位置 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| P-03 | `PlayMode/V114LootTextPlayModeTests.PLAY_V114_N1_L5RankTextAtStageReceiptAndRewardMatchesGeneratedDice` 第一条断言 | 配置版本是 `p1.1.5`（V1.1.5 的 T-020：确认 L5 文字没变） | `p1.1.6` | p1.1.6 的 L5 定义与 p1.1.5（`ad76e25c7`）逐字段相同，用意仍成立；其余断言不变 |
+
+运行：1080p 1 / 1（`nunit-20261218-144845.xml`），720p 1 / 1（`-144954.xml`）。
+
+仍然失败、期望不改的既有 PlayMode 用例（与 W7a、W7c 无关）：`PLAY_V17_DefaultLootIllustrationsInReceiptAndPicker` 与 `PLAY_V23_ThemedLootInReceiptAndPicker`（五套风格）断言战利品种类恰好 L1–L6，L7 还没有插画（W8）；`PLAY_V24_SC16_SE04_*`（六套风格，720p）新局面板五档“终关目标”出框（W7d）。
