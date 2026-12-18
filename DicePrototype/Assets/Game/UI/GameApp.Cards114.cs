@@ -685,10 +685,13 @@ namespace DiceCraft
                 y += FitHeight(label, 1) + 3;
             }
 
-            // Every enchantment in the order gained, right to left from the top-right corner keeps the first one leftmost.
+            // Every enchantment in the order gained: one or two beside the title at the top-right corner (the first one
+            // leftmost); three or more in a row of their own under the title, which keeps the whole width.
             var enchants = CardFaceView116.Enchantments(item);
-            EnchantBadges116(sheet, face, enchants, width - 44 - (enchants.Length - 1) * 30, 13, 26, 4, false);
-            Row("Name", NameOf(copy.id) + " · " + Art07Rarity(copy.id) + (star == 2 ? " · " + CardFaceView116.DiamondWord : ""), 25, true, 50 + Mathf.Max(0, enchants.Length - 1) * 30);
+            bool badgeRow = enchants.Length > 2;
+            if (!badgeRow) EnchantBadges116(sheet, face, enchants, width - 44 - (enchants.Length - 1) * 30, 13, 26, 4, false);
+            Row("Name", NameOf(copy.id) + " · " + Art07Rarity(copy.id) + (star == 2 ? " · " + CardFaceView116.DiamondWord : ""), 25, true, badgeRow ? pad : 50 + Mathf.Max(0, enchants.Length - 1) * 30);
+            if (badgeRow) { EnchantBadges116(sheet, face, enchants, pad, y + 2, 26, 4, false); y += 32; }
             var badges = BadgeLines114(copy, DynamicValue114(face));
             float badgeX = pad;
             // The 18-physical-pixel value font becomes 27 design units at 720p.

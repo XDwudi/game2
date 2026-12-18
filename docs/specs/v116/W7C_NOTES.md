@@ -7,8 +7,9 @@
 | 提交 | 内容 |
 | --- | --- |
 | `c9d7f802c` | 显示入口 `CardFaceView116`、卡面（钻石层、“唯一”标签、多附魔徽记、钻石文字）、悬停与详情、手册新页、读 `enchantmentId` 的各处；EditMode 6 项 |
-| `77b1e1955` | PlayMode 用例；第一次窗口运行后改的排布：星标画在内容之后且整块在卡内，四角整块在卡内；Shop/Table 的标签放在名字行之上（放不下时名字行下移），Compact 的标签移到图块右端，Tile 不画标签（§4 的 C-02） |
-| 之后的提交 | 截图前等提示条与弹窗动画；153 张钻石卡面的用例；本文与 TEST_CHANGES §4 |
+| `77b1e1955` | PlayMode 用例；第一次窗口运行后改的排布：星标画在内容之后且整块在卡内，四角整块在卡内；Tile 不画标签（§4 的 C-02） |
+| `70105e50f` | 受影响用例跑出来之后改的：“唯一”标签移进稀有度框（Shop/Table 在插画右下角，Compact 骑在图块顶边右端），字印在标签自己的小块上；720p 的 Table 卡上，徽记行从序号圆右边开始；`PLAY_V114_CARD04` 的悬停行表（TEST_CHANGES W7C-02）；截图前等提示条与弹窗动画；153 张钻石卡面的用例 |
+| 之后的提交 | 悬停里 3 个以上附魔的徽记放到标题下一行（720p 时标题“钻石”被折开）；本文、TEST_CHANGES §4 与截图 |
 
 ## 2 做法
 
@@ -23,7 +24,7 @@
   - **卡面文字**：钻石的大字、小字、悬停与详情读目录 `diamond` 的原文（`CardCopy116`）；一星仍是现有做法（目录的一星字段由配置覆盖）。成长卡等会变的值照现有做法盖住大字，但读钻石读数。
   - **“唯一”标签**：墨色小块、金色细边，字印在小块上（小块的子物体），取底色上最易读的颜色，字号是 16 像素下限（`ReadableSize114(19.5, 16)`）。都在稀有度框里面：Shop/Table 在插画右下角、靠纸面右边（纸面够宽时在插画旁边，不够宽时压住插画的右下角，数值行从它下面开始）；Compact 骑在图块顶边、靠图块右端（一半在图块上方；整块放进插画时在 720p 盖住插画三分之一以上；宝石在图块底边，星标在卡的左上角）；Tile 不画（§4 的 C-02）。第一稿把 Shop/Table 的标签放在宝石右边、骑在框顶边上，受影响用例里两类检查不过（Compact 的字直接印在插画上；战利品里没选中而变淡的卡，字在稀有度框里面的纸外），改成现在的位置，字也改成印在标签自己的小块上。
   - **多附魔徽记**（按获得顺序）：1 个时位置不变；2 个以上时，Shop/Table 在名字下面单独一行居中（每个至多 24 单位，插画随之变小）；Compact 在卡的右边一列（名字、数值、短句的宽度让出这一列）；Tile 在右边一列，取“贴着图框右边的空白、到名字为止”和“压在图块右边、到数值条为止”里徽记较大的一种。
-- **悬停**（`ShowCardHover114`）：标题后加“ · 钻石”；徽记一排（第一个在最左）；钻石读数与“已成长”；一星卡在细则之后加“钻石效果预览 · 三张同名自动合成”（唯一卡只写“钻石效果预览”）和目录 `diamond.effect`；唯一卡写唯一一行；持有的一对写“再有 1 张自动合成钻石”；每个附魔一行。
+- **悬停**（`ShowCardHover114`）：标题后加“ · 钻石”；徽记按获得顺序一排（1–2 个在标题右边，3 个以上在标题下面单独一行，免得标题折行）；钻石读数与“已成长”；一星卡在细则之后加“钻石效果预览 · 三张同名自动合成”（唯一卡只写“钻石效果预览”）和目录 `diamond.effect`；唯一卡写唯一一行；持有的一对写“再有 1 张自动合成钻石”；每个附魔一行。
 - **详情**（`CardDetails114`）：钻石的效果一节标题是“效果 · 钻石”，效果与细则读 `diamond`；唯一卡多一节“唯一卡”；一星卡多一节钻石效果预览；持有的一对在“当前”里写“再有 1 张自动合成钻石”；“附魔”一节每个附魔一行，计分附魔在不计分的卡上照旧加一句。
 - **成长的效果记录**（`ControllerGrown` 等的“成长 X → Y”、昙花一现的“已过 n 关”）：钻石卡按钻石读数写。
 - **手册**：第四个标签页“星级与合成”（`HandbookStars116`），四段：星级与自动合成、唯一卡、起始骰组（六组，读配置的 `displayName` 与 `shortText`）、无尽模式（与通关画面的三行同一份 `EndlessView116.OfferRules`）。四个标签页平分原来的一行。
@@ -80,11 +81,33 @@
 
 ## 6 验收
 
-（运行结果见下一节的表，运行之后填写。）
+PlayMode 都用 `powershell -File tools/unity_windowed_tests.ps1 -GameView <尺寸> -Filter <片段> -Log artifacts/cache/v116/w7c/<日志>`，报告在 `evidence/v115/unity/`（未入库）。每次 Unity 运行前后都 `git checkout --` 了 `Fonts/DiceChineseFallback.asset`；规则宿主之后 `git checkout --` 了 `evidence/v05/rules/nunit-managed-report.json`。受影响用例与 EditMode 全量跑在提交 `70105e50f` 上；之后只改了悬停里 3 个以上附魔的徽记位置，本包 8 个用例与悬停有关的 `PLAY_V114_CARD03`、`CARD04` 在最终代码上两档重跑（见表）。
+
+| 编号 | 方法与运行 | 结果 |
+| --- | --- | --- |
+| W7C-1 | PlayMode `PLAY_W7C_1_EverySize…`（四种尺寸 × 七种卡：钻石层与星标只在钻石上、标签只在唯一卡上〔Tile 除外，C-02〕、每个记号在卡内且不压任何字、数值块、序号、宝石、价格按钮；钻石短句是目录的；框带像素差）、`PLAY_W7C_1_SixStyles…`（六套风格的 Shop、Table）、`PLAY_W7C_1_ThePlayRowAndTheShop…`（对局卡牌列、商店货架、我的构筑）、`PLAY_W7C_1_All153…`（153 张钻石 × 三种尺寸的文字） | 1080p 与 720p 都通过（最终代码：`nunit-20261218-144059.xml`、`-144239.xml`；受影响用例那一轮 `-135148.xml`、`-141846.xml`）。框带（卡边 10 像素宽的一圈，720p 7 像素）里一星与钻石颜色差超过 15% 的像素：默认风格四种尺寸 1080p 35–37%、720p 45–51%；六套风格 1080p 21–41%、720p 26–56%（判据 ≥ 10%；两张钻石之间的对照 0–1.5%） |
+| W7C-2 | EditMode `W7C_2_EveryEnchantmentInTheOrderGained`；PlayMode 上面的四种尺寸（1、3、5 个附魔）与 `PLAY_W7C_2_FiveEnchantmentsAreAllSeenInOrder`（对局里 5 个附魔，徽记顺序、互不遮挡、不压字；悬停 5 行、详情 5 行）；§3 的清单 | 通过；清单完成 |
+| W7C-3 | EditMode `W7C_3_TheHoverAndDetailWordsOfTheFourCases`；PlayMode `PLAY_W7C_3_HoverAndDetails…`（一对一星深蓝、一星唯一连庄、三个附魔的钻石少数派：悬停各行、详情各节、详情里的卡） | 通过 |
+| W7C-4 | EditMode `W7C_4_U03_EachGrowthCardsDiamondPrintsTheRulesDiamondReading`（35 张 × 3 种状态 × 是否减半，210 组）、`W7C_4_TheGrownPartOfADiamond…`；PlayMode `PLAY_W7C_4_ThreeGrowthDiamonds…`（深蓝、积少成多、连庄：卡面、悬停、详情、逐步明细四处与规则读数相同） | 通过；三位小数在计分明细里的写法见 C-03 |
+| W7C-5 | EditMode `W7C_5_TheHandbookPageHasItsFourSections`；PlayMode `PLAY_W7C_5_TheHandbookHasTheStarsPage`（第四个标签页、四段文字、每段滚到看得见的位置后在纸内） | 通过 |
+| W7C-6 | 规则宿主、会话宿主、表现宿主（提交 `77b1e1955` 的工作区；之后改的只有 `UI/**` 与 PlayMode 测试，宿主不编译它们） | 5,454 / 5,454、770 / 770、2,983 / 2,983（表现宿主 2,977 + 本包 6） |
+| W7C-6 | 无头编译与发现（`unity-discover-1.log`） | 编译通过，`V072_DISCOVERY_WRITTEN` |
+| W7C-6 | Unity EditMode 全量 `-executeMethod DiceCraft.Editor.V072BatchTests.RunEditMode`（提交 `70105e50f`，`unity-editmode-1.log`，报告 `nunit-20261218-143800.xml`） | 9,339 项：9,337 通过，2 失败，都是已知的 `PlayerVerificationBindingTests.VERIFY_RecoveryRoleReportBindsActualConfigWithoutReplayInitialization` 两个参数；本包 6 项通过（9,333 + 6） |
+| W7C-6 | PlayMode：本包 8 个与受影响的既有用例（过滤片段在 `artifacts/cache/v116/w7c/affected-filter.txt`：卡面、模板画廊、卡面上下文与悬停、详情、手册各页、商店货架与我的构筑、战利品、结算、分辨率巡检、六套风格的界面巡检等），1920x1080 | 178 项：171 通过，7 失败，都不是本包引起的（下面） |
+| 同上 | 同一组，1280x720 | 178 项：165 通过，13 失败：同样 7 项，另 6 项 `PLAY_V24_SC16_SE04_*`（下面） |
+| 同上 | 最终代码（悬停徽记行改动之后）：`PLAY_W7C_`、`PLAY_V114_CARD03`、`PLAY_V114_CARD04`，1920x1080 与 1280x720（`nunit-20261218-144059.xml`、`-144239.xml`） | 两档都是 11 / 11 |
+| W7C-7 | `evidence/v116/ui/w7c/`，每张都有 1920x1080 与 1280x720 两份：`card-faces-shop-*`、`card-faces-table-*`（一星、钻石成长卡、唯一卡、钻石唯一卡、3 与 5 个附魔）、`diamond-growth-play-*`（对局里的钻石成长卡与钻石唯一卡）、`five-enchantments-*`、`hover-diamond-preview-*`、`details-diamond-three-enchantments-*`、`handbook-stars-*` 与 `handbook-stars-end-*`、`play-row-*`、`shop-*`；`six-themes-diamond-1920x1080.png`（六套风格并排；720p 也写了一份） | 我逐张看过：记号都在卡内，没有压字；悬停与详情完整 |
+| 术语 | `python tools/v11_glossary_check.py --report-only` | 违规 1 处，仍是 HEAD 上就有的 `GameApp.V05.cs` 版本页那一条（行号随本包的增行从 271 移到 277）；没有新增 |
+
+**不是本包引起的 PlayMode 失败**（断言没有改）：
+
+- `PLAY_V114_N1_L5RankTextAtStageReceiptAndRewardMatchesGeneratedDice`：第一条断言 `configVersion == "p1.1.5"`（M1A_NOTES §6 已列）。
+- `PLAY_V17_DefaultLootIllustrationsInReceiptAndPicker`、`PLAY_V23_ThemedLootInReceiptAndPicker`（五套风格）：第一条断言配置的战利品种类是 L1–L6，现在多了 L7（M1A 加的“钻石升级”，插画在 W8）。
+- 720p 的 `PLAY_V24_SC16_SE04_*`（六套风格）：新局面板难度五档卡片的“终关目标”最后一个字的墨迹超出它的文字框（`GameApp.Difficulty115.cs` 第 94 行；W6 把第五档终关目标提高之后数字变长）。本包没有动新局面板与这个文件；这是 W7d（新局面板、大数写法）的范围。1080p 通过。
 
 ## 7 给 W7b、W7d 的提醒
 
-- W7b：货架卡、奖励卡上已有“唯一”标签与钻石层（经 `DrawCard13`）；重复卡提醒的边框要避开 Shop 卡顶边的“唯一”标签与左上角的星标位置（钻石不会出现在货架上，但战利品的钻石升级候选是持有的卡）。悬停里一星卡已经多了“钻石效果预览”两行，W7b 的“购买即合成”预览加在悬停里时注意总高度（720p 一星唯一卡的悬停最高）。
+- W7b：货架卡、奖励卡上已有“唯一”标签与钻石层（经 `DrawCard13`）；重复卡提醒的角标要避开 Shop 卡插画右下角的“唯一”标签、左上角的星标与边框中线上的金线（钻石不会出现在货架上，但战利品的钻石升级候选是持有的卡）。新角标同样要在稀有度框里面：战利品里没选中而变淡的卡（透明度 0.35），既有的字形检查会把框外的字判为“在纸外”。悬停里一星卡已经多了“钻石效果预览”两行，W7b 的“购买即合成”预览加在悬停里时注意总高度（720p 一星唯一卡的悬停最高）。
 - W7b：`ControllerPurchaseText` 的“已有 n 张同名卡牌；买下后共 n+1 张，每张各自生效”没有改（任务书归 W7b）。
 - W7d：调试工作区设星级时，附魔编辑也要能改列表（§3 `Debug.cs` 275–276）。计分明细与得分条的三位小数见 C-03。
 - W8：钻石层只用了调色板的 `gold`；swiss 的 `gold` 是红色，与稀有卡的红框接近；另外五套风格的最终观感在 W8 定。

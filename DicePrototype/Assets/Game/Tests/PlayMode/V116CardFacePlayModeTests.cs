@@ -443,6 +443,11 @@ namespace DiceCraft.Tests
         {
             var window = new Rect(0, 0, Screen.width, Screen.height); var box = V06ScreenRect(sheet);
             Assert.That(Inside115(box, window), Is.True, scope + ": the hover is inside the window " + box);
+            var title = Active116(sheet, "Name").GetComponent<TextMeshProUGUI>(); title.ForceMeshUpdate();
+            Assert.That(title.textInfo.lineCount, Is.EqualTo(1), scope + ": the title stays on one line (" + title.text + ")");
+            var badges = Enumerable.Range(0, 5).Select(i => Active116(sheet, (i == 0 ? "EnchantFrame" : "EnchantFrame" + i) + "/Badge")).Where(b => b != null).Select(b => V06ScreenRect((RectTransform)b)).ToList();
+            foreach (var label in sheet.GetComponentsInChildren<TextMeshProUGUI>(false))
+                Assert.That(W11bGlyphRects(label).Any(g => badges.Any(r => W13Overlap(g, r))), Is.False, scope + ": a badge covers " + label.name);
             foreach (var label in sheet.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrWhiteSpace(t.text)))
             {
                 VisibleText115(label, scope + " " + label.name);
