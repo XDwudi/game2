@@ -67,9 +67,10 @@ namespace DiceCraft.Tests
                         Assert.That(exact.controllerMultiplierNumerator,Is.EqualTo("1853020188851841"));
                         // v1.1 (W09, TX-01): no fraction or "e" notation. Sixteen integer digits exceed the chip's six, so the
                         // chip reads "约 ×1.85×10¹⁵" (superscript markup); "控制器" is "卡牌" (D2).
+                        // v1.1.6 (W7d, DEV_PLAN Q12; TEST_CHANGES W7D-06): units before 10^20, four significant digits: "约 ×1,853 万亿".
                         // V1.1 (W11): the chip's name ("卡牌") and value are two labels of the chip.
                         Assert.That(Button("Factor4").transform.Find("Name").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("卡牌"));
-                        Assert.That(Button("Factor4").transform.Find("Label").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("约 ×1.85×10<sup>15</sup>"));
+                        Assert.That(Button("Factor4").transform.Find("Label").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("约 ×1,853 万亿"));
                         Click("Factor4");yield return new WaitForSecondsRealtime(.2f);
                         Click("FullScoreDetails");yield return new WaitForSecondsRealtime(.2f);
                         var formula=FindActive<TextMeshProUGUI>("Formula");

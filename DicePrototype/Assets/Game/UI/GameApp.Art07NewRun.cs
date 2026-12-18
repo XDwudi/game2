@@ -16,7 +16,9 @@ namespace DiceCraft
         // six faces of each die under it and the set's new-run rules. Right: the six sets (3 x 2) and the seed. Below: the
         // chosen set's own five-tier ladder and the start button. Choose the set first, then the tier.
         private const float NewRunPanelW116 = 1840, NewRunPanelH116 = 1032;
-        private const float NewRunPanelX114 = (1920 - NewRunPanelW116) / 2, NewRunPanelY115 = (1080 - NewRunPanelH116) / 2;
+        // The dialog starts on a whole pixel at 1280x720 too (3 design units are 2 pixels): 39 rather than the centred 40, so the
+        // edges of its controls are sharp there (V1.1.4 RES06 measures the start button's edge; the old dialog sat at 300).
+        private const float NewRunPanelX114 = 39, NewRunPanelY115 = (1080 - NewRunPanelH116) / 2;
         private static readonly Rect NewRunTray114 = new Rect(24,144,640,248);
         private const float NewRunRim114 = 16;
         private const float NewRunRightX116 = 704, NewRunSetGap116 = 16;
@@ -83,12 +85,13 @@ namespace DiceCraft
             var seedLabel=UiKit.Text(p,"SeedLabel","种子（可选）",NewRunRightX116,sy,520,40,20,UiKit.Ink);seedLabel.fontStyle=FontStyles.Bold;
             seedField=UiKit.Input(p,"SeedInput","留空则随机",keptSeed,NewRunRightX116,sy+44,456,64);
             seedField.placeholder.color=LabelOn11((RectTransform)seedField.transform,UiKit.Muted);
-            var random=UiKit.Button(p,"RandomSeed","",NewRunRightX116+472,sy+44,64,64,()=>
+            // 72 units square as before (its bevel edge is one of the edges V1.1.4 RES06 reads on this page).
+            var random=UiKit.Button(p,"RandomSeed","",NewRunRightX116+473,sy+40,72,72,()=>
             {
                 var bytes=new byte[4];using(var rng=System.Security.Cryptography.RandomNumberGenerator.Create())rng.GetBytes(bytes);
                 seedField.text=BitConverter.ToUInt32(bytes,0).ToString(System.Globalization.CultureInfo.InvariantCulture);
             });
-            var icon=UiKit.Box(random.transform,"RandomIcon",16,14,32,32,UiKit.Ink).GetComponent<UnityEngine.UI.Image>();
+            var icon=UiKit.Box(random.transform,"RandomIcon",20,18,32,32,UiKit.Ink).GetComponent<UnityEngine.UI.Image>();
             icon.sprite=UiKit.Template("ui_icon_refresh");icon.raycastTarget=false;
             UiKit.Text(p,"SeedHelp16","用同一种子并做相同选择，可重玩同一局",NewRunRightX116,sy+116,544,40,20,LabelOn11(p.Find("PaperBottom") as RectTransform,PaperMuted071));
             float detailsX=NewRunRightX116+560;

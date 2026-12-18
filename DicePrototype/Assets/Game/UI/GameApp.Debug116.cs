@@ -24,10 +24,11 @@ namespace DiceCraft
             var list=selected.Enchantments();
             UiKit.Text(p,"DebugEnchantList116","附魔（按获得顺序）："+(list.Length==0?EnchantShort("none"):string.Join(" → ",list.Select((e,i)=>(i+1)+". "+EnchantShort(e)))),10,y,1430,40,23,UiKit.TextColor);y+=48;
             // "只留" a single enchantment (the former row, by the same names) and "none" for none.
+            UiKit.Text(p,"DebugEnchantOnlyTitle116","只留",10,y,200,48,23,UiKit.Muted);
             for(int i=0;i<DebugEnchantments.Length;i++)
             {
                 string enchant=DebugEnchantments[i];bool only=enchant=="none"?list.Length==0:list.Length==1&&list[0]==enchant;
-                UiKit.Button(p,"DebugEnchant"+enchant,EnchantShort(enchant),i*242,y,226,48,()=>{selected.SetEnchantments(enchant=="none"?Array.Empty<string>():new[]{enchant});DraftChanged();},true,only);
+                UiKit.Button(p,"DebugEnchant"+enchant,EnchantShort(enchant),220+i*242,y,226,48,()=>{selected.SetEnchantments(enchant=="none"?Array.Empty<string>():new[]{enchant});DraftChanged();},true,only);
             }
             y+=60;
             // Appended at the end of the list, whatever is on it already: the session says what a card may carry.
