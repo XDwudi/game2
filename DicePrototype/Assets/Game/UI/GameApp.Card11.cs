@@ -607,15 +607,31 @@ namespace DiceCraft
                 {
                     // TMP's ascent and descent include space outside the painted digits. Measure the
                     // full two lines at their final font size before deciding if they fit the card.
+                    // v1.1.6 (W7b): a text that needs three lines at the body floor (遥控骰子 and 红色浪潮 at 720p, where the column
+                    // beside the picture holds nine characters) is set in three whole-word lines when they fit the room too.
                     body.lineSpacing=-28;
-                    float needed=Mathf.Ceil(body.GetPreferredValues(body.text,textW,0).y)+2;
-                    body.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,needed);
-                    if(GlyphBox11(body,out var painted)&&body.textInfo.lineCount<=2&&
-                        painted.width<=textW&&painted.height<=room-2)
+                    for(int lines=2;lines<=3&&!fits;lines++)
                     {
-                        float bodyTop=textTop+(room-painted.height)*.5f-painted.yMin;
-                        body.rectTransform.anchoredPosition=new Vector2(bodyX-painted.xMin,-bodyTop);
-                        fits=true;
+                        float top=textTop,space=room;
+                        if(lines==3)
+                        {
+                            string three=WrapLines21(body,text,textW,3);if(three==null||three.Split('\n').Length<3)break;body.text=three;
+                            // Three lines may start just under the name's painted glyphs (its line box is taller than its ink).
+                            if(GlyphBox11(nameLabel,out var nameInk)){float inkBottom=-nameLabel.rectTransform.anchoredPosition.y+nameInk.yMax+3;if(inkBottom<top){space+=top-inkBottom;top=inkBottom;}}
+                        }
+                        foreach(float spacing in lines==3?new[]{-28f,-32f,-36f}:new[]{-28f})
+                        {
+                            body.lineSpacing=spacing;
+                            float needed=Mathf.Ceil(body.GetPreferredValues(body.text,textW,0).y)+2;
+                            body.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,needed);
+                            if(GlyphBox11(body,out var painted)&&body.textInfo.lineCount<=lines&&
+                                painted.width<=textW&&painted.height<=space-2)
+                            {
+                                float bodyTop=top+(space-painted.height)*.5f-painted.yMin;
+                                body.rectTransform.anchoredPosition=new Vector2(bodyX-painted.xMin,-bodyTop);
+                                fits=true;break;
+                            }
+                        }
                     }
                 }
                 // The second pass of an upgrade row (no category line) steps the change down to the body floor.

@@ -209,11 +209,17 @@ namespace DiceCraft
             transactionMotion07.TrackReveal(target, flyEnd, Mathf.Max(.05f, flashEnd - flyEnd));
             return true;
         }
-        /// <summary>The caption over the build row while the copies merge: "三张 少数派 合成钻石 少数派" ("少数派 升为钻石").</summary>
+        /// <summary>The caption while the copies merge: "三张 少数派 合成钻石 少数派" ("少数派 升为钻石"), in the build row right of its
+        /// last card when the row has the room before the items, otherwise just above the card that stays.</summary>
         private RectTransform MergeCaption116(RectTransform root, string text, Rect to)
         {
             float size = UiKit.ReadableSize114(22, 16), w = Mathf.Min(1400, Mathf.Ceil(PreferredWidth11(text, size)) + 40), h = Mathf.Ceil(size * 1.46f) + 20;
             float x = Mathf.Clamp(to.center.x - w * .5f, 24, 1896 - w), y = Mathf.Max(24, to.y - h - 12);
+            float rowEnd = to.xMax;
+            foreach (var c in ViewState.controllers) { var tile = FindTransactionRect07("Controller_" + c.instanceId); if (tile != null) rowEnd = Mathf.Max(rowEnd, DesignRect116(tile).xMax); }
+            var items = FindTransactionRect07("OwnedItemsTitle");
+            float limit = items != null ? DesignRect116(items).xMin - 16 : S14.build.xMax - 16;
+            if (rowEnd + 16 + w <= limit) { x = rowEnd + 16; y = to.center.y - h * .5f; }
             var panel = UiKit.Frame(root, "MergeCaption116", x, y, w, h, UiKit.Paper, UiKit.Gold);
             var label = NoWrap11(UiKit.Text(panel, "MergeCaptionText116", text, 0, 0, w, h, size, LabelOn11(panel, UiKit.Ink), TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
