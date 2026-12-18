@@ -56,12 +56,13 @@ namespace DiceCraft.Core.Tests
             Assert.That(Exact(StageTable.RoundTwoSignificant(BigInteger.Parse("35000000000000000000001"), 2)), Is.EqualTo("18000000000000000000000"));
         }
 
-        /// <summary>10.2-e (the worked example, B(0) = 116,000,000, the p1.1.5 stage 24 of D3): groups 1 to 3 are 93M / 170M /
-        /// 230M, 200M / 380M / 510M and 490M / 930M / 1.2G; the pressure challenge is the pressure target x 1.5.</summary>
+        /// <summary>10.2-e (the worked example, B(0) = 116,000,000, the p1.1.5 stage 24 of D3), with the calibrated g = 4, q = 1
+        /// (W6, 2026-12-18; TEST_CHANGES E-05): groups 1 to 3 are 190M / 350M / 460M, 740M / 1.4G / 1.9G and 3G / 5.6G / 7.4G;
+        /// the pressure challenge is the pressure target x 1.5.</summary>
         [Test]
         public void V116_Endless_TheWorkedExampleOf10_2e()
         {
-            var expected = new[] { new[] { "93000000", "170000000", "230000000" }, new[] { "200000000", "380000000", "510000000" }, new[] { "490000000", "930000000", "1200000000" } };
+            var expected = new[] { new[] { "190000000", "350000000", "460000000" }, new[] { "740000000", "1400000000", "1900000000" }, new[] { "3000000000", "5600000000", "7400000000" } };
             for (int c = 1; c <= 3; c++)
             {
                 var t = StageTable.EndlessTargets(cfg, new BigInteger(116000000), c);

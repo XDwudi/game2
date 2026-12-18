@@ -6685,8 +6685,8 @@
     }
   ],
   "endless": {
-    "growth100": 200,
-    "growthStep100": 110,
+    "growth100": 400,
+    "growthStep100": 100,
     "normalRatio100": 40,
     "pressureRatio100": 75,
     "excludedModifierIds": [

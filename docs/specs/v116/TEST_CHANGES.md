@@ -359,3 +359,17 @@ Python：`tests.test_v116_golden`、`tests.test_v116_config`、`tests.test_v116_
 | --- | --- | ---: |
 | `EditMode/Presentation/V116EndlessViewTests`（新文件，表现宿主也跑） | 主线与无尽的关卡名、周期名、类型（无尽第 1、2、3、7 关，第 31 组，第 1000 组，表外不抛异常）；商店通向的下一关；顶栏的点与章节条的组窗口；通关画面一块的三种状态只看 `EnterEndlessError()`；止步画面的标题、位置、记录行与“新纪录”的有、无、不知道三种；调试工作区跳到无尽第 1、6、92 关后名字与会话的状态、周期面板、组计划、目标一致，一手之中被拒 | 6 |
 | `PlayMode/V116EndlessPlayModeTests`（新文件） | W7A-1：正式对局从通关画面进入无尽、打过第 1–7 关（经过两个首领与奖励、中间的商店）、第 8 关止步，逐画面核对并截图；W7A-2：拒绝时按钮不可用并写原因、练习没有这一块；W7A-3：没有新纪录、应用重启后不标；W7A-5：调试面板跳到无尽第 1、6、92 关 | 4 |
+
+### 无尽曲线写进配置（2026-12-18，协调者；W6 校准记录第 4 步）
+
+| 编号 | 文件与位置 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| E-01 | `EditMode/Rules/V116RulesTests` 钉住配置值的一条（`cfg.endless.growth100`、`growthStep100`） | 200、110（CP0 初值） | 400、100 | 规则细则 10.2-b：g、q 是校准量，W6 定为 g = 4、q = 1 |
+| E-02 | `tools/v116_golden.py` 的 `check_config` 无尽一节 | 200、110 | 400、100 | 同上 |
+| E-03 | `tools/v116_golden.py` 的文字例子抽查“v116 10.2-e 例的前三组”（B(0) 固定 1.16 亿） | 9,300 万 / 1.7 亿 / 2.3 亿；2 亿 / 3.8 亿 / 5.1 亿；4.9 亿 / 9.3 亿 / 12 亿 | 1.9 亿 / 3.5 亿 / 4.6 亿；7.4 亿 / 14 亿 / 19 亿；30 亿 / 56 亿 / 74 亿 | 规则细则 10.2-e 的例子随 g、q 改写（同一算法，手算核对过） |
+| E-04 | `tests/test_v116_golden.py` 的 `test_10_2_e_nine_targets` | 同 E-03 的旧值 | 同 E-03 的新值 | 同 E-03 |
+| E-05 | `EditMode/Rules/V116EndlessRulesTests.V116_Endless_TheWorkedExampleOf10_2e` | 同 E-03 的旧值 | 同 E-03 的新值 | 同 E-03 |
+
+黄金样例的 `endlessTargets` 100 条由独立参考实现按新配置重新生成（算法不变）；按配置算目标的用例（`V116EndlessRulesTests` 等）不用改。
+
+工作区：规则宿主 5,454 / 5,454（改 E-05 之后重跑）、会话宿主 770 / 770、表现宿主 2,977 / 2,977；黄金样例 `write` 后 `check` 一致；配置检查一致；Python `tests.test_v116_config`、`test_v116_golden`、`test_v116_diamond_text`、`test_v115_config` 31 项通过。没有跑 Unity EditMode（E-01、E-05 两条 C# 断言只在规则宿主里跑过）。

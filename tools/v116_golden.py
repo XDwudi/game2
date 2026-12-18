@@ -3705,7 +3705,8 @@ def v116_config_problems(cfg):
             if (s["startControllerIds"], s["colorLevels"], s["rollsPerHandDelta"], s["initialControllerSlots"], s["maxOrdinaryControllerSlots"]) != (start, levels, rolls, slots, top):
                 problems.append(f"startingSets {sid} options (§9.2)")
     # §10.2, §10.3, §11-d: the endless fields.
-    if cfg.get("endless") != {"growth100": 200, "growthStep100": 110, "normalRatio100": 40, "pressureRatio100": 75, "excludedModifierIds": ["B31"],
+    # g = 4, q = 1: the W6 calibration of 2026-12-18 (§10.2-b; the initial value was g = 2, q = 1.1).
+    if cfg.get("endless") != {"growth100": 400, "growthStep100": 100, "normalRatio100": 40, "pressureRatio100": 75, "excludedModifierIds": ["B31"],
                               "diamondLootGuaranteeEvery": 3, "allEnchantmentsPerController": True}:
         problems.append(f"endless {cfg.get('endless')} (§10.2-b, 10.2-c, 10.3-a, 10.3-e, 11-d)")
     return problems
@@ -3961,10 +3962,11 @@ def check_spec_examples(cfg):
         # 6.2-a / 6.2-b: +1.5 / ×1.5; diamond +2.25 / ×1.65.
         ("v116 6.2 留白数值", [card_params(cfg, "C151", s)[k] for s in (1, 2) for k in ("additivePerEmptyOrdinarySlot100", "multiplierPerEmptyOrdinarySlot100")],
          [150, 150, 225, 165]),
-        # 10.2-e: B(0) = 1.16 亿（p1.1.5 的三档第 24 关；W6 之后三档是 2.6 亿，例子固定在 1.16 亿上）；第 1 组 9,300 万 / 1.7 亿 / 2.3 亿；
-        # 第 2 组 2 亿 / 3.8 亿 / 5.1 亿；第 3 组 4.9 亿 / 9.3 亿 / 12 亿.
+        # 10.2-e: B(0) = 1.16 亿（p1.1.5 的三档第 24 关；W6 之后三档是 2.6 亿，例子固定在 1.16 亿上）；g = 4、q = 1（W6，2026-12-18）：
+        # 第 1 组 1.9 亿 / 3.5 亿 / 4.6 亿；第 2 组 7.4 亿 / 14 亿 / 19 亿；第 3 组 30 亿 / 56 亿 / 74 亿.
+        # (With the initial g = 2, q = 1.1 it read 9,300 万 / 1.7 亿 / 2.3 亿; 2 亿 / 3.8 亿 / 5.1 亿; 4.9 亿 / 9.3 亿 / 12 亿.)
         ("v116 10.2-e 例的前三组", [[int(endless_targets(with_stage24(cfg, "D3", 116000000), "D3", c)[k]) for k in ("normalTarget", "pressureTarget", "bossTarget")] for c in (1, 2, 3)],
-         [[93000000, 170000000, 230000000], [200000000, 380000000, 510000000], [490000000, 930000000, 1200000000]]),
+         [[190000000, 350000000, 460000000], [740000000, 1400000000, 1900000000], [3000000000, 5600000000, 7400000000]]),
         ("v116 10.2-e 例的 B(0)", endless_targets(with_stage24(cfg, "D3", 116000000), "D3", 1)["base"], "116000000"),
         # 3-e: 折现 不占栏位 2、基础分 1、加成 2、提交 2、投掷 1.
         ("v116 3-e 五个折现金额", [{e["id"]: e["buyPremium"] for e in cfg["enchantments"]}[k] // cfg["controllerSellDivisor"]

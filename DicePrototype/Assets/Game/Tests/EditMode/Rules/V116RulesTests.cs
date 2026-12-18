@@ -59,7 +59,8 @@ namespace DiceCraft.Core.Tests
             Assert.That(cfg.startingSets[3].dice[0].faces.Select(f => f.pipValue), Is.EqualTo(new[] { 1, 1, 2, 2, 3, 3 })); Assert.That(cfg.startingSets[3].startControllerIds, Is.EqualTo(new[] { "C83" }));
             Assert.That(cfg.startingSets[1].dice[0].faces.Select(f => f.colorId), Is.EqualTo(new[] { "red", "red", "blue", "red", "blue", "blue" }));
             Assert.That(cfg.startingSets[2].colorLevels.all_blue, Is.EqualTo(2)); Assert.That(cfg.startingSets[4].rollsPerHandDelta, Is.EqualTo(1)); Assert.That(cfg.startingSets[5].maxOrdinaryControllerSlots, Is.EqualTo(6));
-            Assert.That(cfg.endless.growth100, Is.EqualTo(200)); Assert.That(cfg.endless.growthStep100, Is.EqualTo(110)); Assert.That(cfg.endless.excludedModifierIds, Is.EqualTo(new[] { "B31" }));
+            // g = 4, q = 1: W6 calibration of 2026-12-18 (TEST_CHANGES E-01; the CP0 initial value was 200 / 110).
+            Assert.That(cfg.endless.growth100, Is.EqualTo(400)); Assert.That(cfg.endless.growthStep100, Is.EqualTo(100)); Assert.That(cfg.endless.excludedModifierIds, Is.EqualTo(new[] { "B31" }));
         }
 
         [Test]

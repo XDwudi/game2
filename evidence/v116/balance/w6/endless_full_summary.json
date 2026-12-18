@@ -1,0 +1,615 @@
+[
+ {
+  "file": "full_e400q100_D1.json",
+  "difficulty": "D1",
+  "config": "v116_r2_e400q100.json",
+  "configSha256": "9c039d4cb6ea",
+  "endlessCfg": null,
+  "runs": 327,
+  "entered": 327,
+  "errors": [],
+  "capped": [],
+  "groupsCleared": {
+   "median": 3,
+   "p90": 7,
+   "max": 11,
+   "histogram": {
+    "0": 37,
+    "1": 57,
+    "2": 55,
+    "3": 36,
+    "4": 38,
+    "5": 29,
+    "6": 28,
+    "7": 24,
+    "8": 16,
+    "9": 5,
+    "10": 1,
+    "11": 1
+   }
+  },
+  "group1PassPct": 88.7,
+  "byGroup": [
+   {
+    "group": 1,
+    "reached": 327,
+    "passed": 290,
+    "passPct": 88.7
+   },
+   {
+    "group": 2,
+    "reached": 290,
+    "passed": 233,
+    "passPct": 80.3
+   },
+   {
+    "group": 3,
+    "reached": 233,
+    "passed": 178,
+    "passPct": 76.4
+   },
+   {
+    "group": 4,
+    "reached": 178,
+    "passed": 142,
+    "passPct": 79.8
+   },
+   {
+    "group": 5,
+    "reached": 142,
+    "passed": 104,
+    "passPct": 73.2
+   },
+   {
+    "group": 6,
+    "reached": 104,
+    "passed": 75,
+    "passPct": 72.1
+   },
+   {
+    "group": 7,
+    "reached": 75,
+    "passed": 47,
+    "passPct": 62.7
+   },
+   {
+    "group": 8,
+    "reached": 47,
+    "passed": 23,
+    "passPct": 48.9
+   },
+   {
+    "group": 9,
+    "reached": 23,
+    "passed": 7,
+    "passPct": 30.4
+   },
+   {
+    "group": 10,
+    "reached": 7,
+    "passed": 2,
+    "passPct": 28.6
+   },
+   {
+    "group": 11,
+    "reached": 2,
+    "passed": 1,
+    "passPct": 50.0
+   },
+   {
+    "group": 12,
+    "reached": 1,
+    "passed": 0,
+    "passPct": 0.0
+   }
+  ],
+  "B10": {
+   "median3pm1": true,
+   "p90le8": true,
+   "maxle15": true,
+   "group1ge60": true,
+   "noErrorsNoCap": true
+  },
+  "b11": {
+   "enchantShareAtWinMedian": 0.513,
+   "enchantShareAtStopMedian": 0.56,
+   "shareGainMedian": 0.031,
+   "enchantsPerCardAtStop": {
+    "0": 584,
+    "1": 2101,
+    "2": 429,
+    "3": 90,
+    "4": 12,
+    "5": 2
+   },
+   "enchantsPerCardAtWin": {
+    "0": 611,
+    "1": 2588,
+    "2": 40,
+    "3": 11
+   }
+  },
+  "simulatorSummary": {
+   "groupsCleared": {
+    "median": 3,
+    "p90": 7,
+    "max": 11,
+    "histogram": {
+     "0": 37,
+     "1": 57,
+     "2": 55,
+     "3": 36,
+     "4": 38,
+     "5": 29,
+     "6": 28,
+     "7": 24,
+     "8": 16,
+     "9": 5,
+     "10": 1,
+     "11": 1
+    }
+   },
+   "group1PassPct": 88.68501529051987,
+   "errors": 0,
+   "capped": 0
+  },
+  "tag": "full_e400q100_D1"
+ },
+ {
+  "file": "full_e400q100_D3.json",
+  "difficulty": "D3",
+  "config": "v116_r2_e400q100.json",
+  "configSha256": "9c039d4cb6ea",
+  "endlessCfg": null,
+  "runs": 324,
+  "entered": 324,
+  "errors": [],
+  "capped": [],
+  "groupsCleared": {
+   "median": 2.0,
+   "p90": 5,
+   "max": 9,
+   "histogram": {
+    "0": 68,
+    "1": 81,
+    "2": 54,
+    "3": 32,
+    "4": 39,
+    "5": 23,
+    "6": 10,
+    "7": 11,
+    "8": 4,
+    "9": 2
+   }
+  },
+  "group1PassPct": 79.0,
+  "byGroup": [
+   {
+    "group": 1,
+    "reached": 324,
+    "passed": 256,
+    "passPct": 79.0
+   },
+   {
+    "group": 2,
+    "reached": 256,
+    "passed": 175,
+    "passPct": 68.4
+   },
+   {
+    "group": 3,
+    "reached": 175,
+    "passed": 121,
+    "passPct": 69.1
+   },
+   {
+    "group": 4,
+    "reached": 121,
+    "passed": 89,
+    "passPct": 73.6
+   },
+   {
+    "group": 5,
+    "reached": 89,
+    "passed": 50,
+    "passPct": 56.2
+   },
+   {
+    "group": 6,
+    "reached": 50,
+    "passed": 27,
+    "passPct": 54.0
+   },
+   {
+    "group": 7,
+    "reached": 27,
+    "passed": 17,
+    "passPct": 63.0
+   },
+   {
+    "group": 8,
+    "reached": 17,
+    "passed": 6,
+    "passPct": 35.3
+   },
+   {
+    "group": 9,
+    "reached": 6,
+    "passed": 2,
+    "passPct": 33.3
+   },
+   {
+    "group": 10,
+    "reached": 2,
+    "passed": 0,
+    "passPct": 0.0
+   }
+  ],
+  "B10": {
+   "median3pm1": true,
+   "p90le8": true,
+   "maxle15": true,
+   "group1ge60": true,
+   "noErrorsNoCap": true
+  },
+  "b11": {
+   "enchantShareAtWinMedian": 0.514,
+   "enchantShareAtStopMedian": 0.546,
+   "shareGainMedian": 0.015,
+   "enchantsPerCardAtStop": {
+    "0": 627,
+    "1": 2097,
+    "2": 402,
+    "3": 60,
+    "4": 9
+   },
+   "enchantsPerCardAtWin": {
+    "0": 616,
+    "1": 2538,
+    "2": 57,
+    "3": 13
+   }
+  },
+  "simulatorSummary": {
+   "groupsCleared": {
+    "median": 2,
+    "p90": 5,
+    "max": 9,
+    "histogram": {
+     "0": 68,
+     "1": 81,
+     "2": 54,
+     "3": 32,
+     "4": 39,
+     "5": 23,
+     "6": 10,
+     "7": 11,
+     "8": 4,
+     "9": 2
+    }
+   },
+   "group1PassPct": 79.01234567901234,
+   "errors": 0,
+   "capped": 0
+  },
+  "tag": "full_e400q100_D3"
+ },
+ {
+  "file": "full_e350q100_D1.json",
+  "difficulty": "D1",
+  "config": "v116_r2_e350q100.json",
+  "configSha256": "7b9d8f2705a2",
+  "endlessCfg": null,
+  "runs": 327,
+  "entered": 327,
+  "errors": [],
+  "capped": [],
+  "groupsCleared": {
+   "median": 4,
+   "p90": 9,
+   "max": 13,
+   "histogram": {
+    "0": 31,
+    "1": 56,
+    "2": 42,
+    "3": 30,
+    "4": 32,
+    "5": 31,
+    "6": 17,
+    "7": 30,
+    "8": 24,
+    "9": 19,
+    "10": 7,
+    "11": 5,
+    "13": 3
+   }
+  },
+  "group1PassPct": 90.5,
+  "byGroup": [
+   {
+    "group": 1,
+    "reached": 327,
+    "passed": 296,
+    "passPct": 90.5
+   },
+   {
+    "group": 2,
+    "reached": 296,
+    "passed": 240,
+    "passPct": 81.1
+   },
+   {
+    "group": 3,
+    "reached": 240,
+    "passed": 198,
+    "passPct": 82.5
+   },
+   {
+    "group": 4,
+    "reached": 198,
+    "passed": 168,
+    "passPct": 84.8
+   },
+   {
+    "group": 5,
+    "reached": 168,
+    "passed": 136,
+    "passPct": 81.0
+   },
+   {
+    "group": 6,
+    "reached": 136,
+    "passed": 105,
+    "passPct": 77.2
+   },
+   {
+    "group": 7,
+    "reached": 105,
+    "passed": 88,
+    "passPct": 83.8
+   },
+   {
+    "group": 8,
+    "reached": 88,
+    "passed": 58,
+    "passPct": 65.9
+   },
+   {
+    "group": 9,
+    "reached": 58,
+    "passed": 34,
+    "passPct": 58.6
+   },
+   {
+    "group": 10,
+    "reached": 34,
+    "passed": 15,
+    "passPct": 44.1
+   },
+   {
+    "group": 11,
+    "reached": 15,
+    "passed": 8,
+    "passPct": 53.3
+   },
+   {
+    "group": 12,
+    "reached": 8,
+    "passed": 3,
+    "passPct": 37.5
+   },
+   {
+    "group": 13,
+    "reached": 3,
+    "passed": 3,
+    "passPct": 100.0
+   },
+   {
+    "group": 14,
+    "reached": 3,
+    "passed": 0,
+    "passPct": 0.0
+   }
+  ],
+  "B10": {
+   "median3pm1": true,
+   "p90le8": false,
+   "maxle15": true,
+   "group1ge60": true,
+   "noErrorsNoCap": true
+  },
+  "b11": {
+   "enchantShareAtWinMedian": 0.513,
+   "enchantShareAtStopMedian": 0.565,
+   "shareGainMedian": 0.045,
+   "enchantsPerCardAtStop": {
+    "0": 558,
+    "1": 2043,
+    "2": 484,
+    "3": 119,
+    "4": 20,
+    "5": 2
+   },
+   "enchantsPerCardAtWin": {
+    "0": 611,
+    "1": 2588,
+    "2": 40,
+    "3": 11
+   }
+  },
+  "simulatorSummary": {
+   "groupsCleared": {
+    "median": 4,
+    "p90": 9,
+    "max": 13,
+    "histogram": {
+     "0": 31,
+     "1": 56,
+     "2": 42,
+     "3": 30,
+     "4": 32,
+     "5": 31,
+     "6": 17,
+     "7": 30,
+     "8": 24,
+     "9": 19,
+     "10": 7,
+     "11": 5,
+     "13": 3
+    }
+   },
+   "group1PassPct": 90.51987767584097,
+   "errors": 0,
+   "capped": 0
+  },
+  "tag": "full_e350q100_D1"
+ },
+ {
+  "file": "full_e350q100_D3.json",
+  "difficulty": "D3",
+  "config": "v116_r2_e350q100.json",
+  "configSha256": "7b9d8f2705a2",
+  "endlessCfg": null,
+  "runs": 324,
+  "entered": 324,
+  "errors": [],
+  "capped": [],
+  "groupsCleared": {
+   "median": 2.0,
+   "p90": 6,
+   "max": 10,
+   "histogram": {
+    "0": 64,
+    "1": 66,
+    "2": 50,
+    "3": 29,
+    "4": 34,
+    "5": 33,
+    "6": 17,
+    "7": 14,
+    "8": 11,
+    "9": 4,
+    "10": 2
+   }
+  },
+  "group1PassPct": 80.2,
+  "byGroup": [
+   {
+    "group": 1,
+    "reached": 324,
+    "passed": 260,
+    "passPct": 80.2
+   },
+   {
+    "group": 2,
+    "reached": 260,
+    "passed": 194,
+    "passPct": 74.6
+   },
+   {
+    "group": 3,
+    "reached": 194,
+    "passed": 144,
+    "passPct": 74.2
+   },
+   {
+    "group": 4,
+    "reached": 144,
+    "passed": 115,
+    "passPct": 79.9
+   },
+   {
+    "group": 5,
+    "reached": 115,
+    "passed": 81,
+    "passPct": 70.4
+   },
+   {
+    "group": 6,
+    "reached": 81,
+    "passed": 48,
+    "passPct": 59.3
+   },
+   {
+    "group": 7,
+    "reached": 48,
+    "passed": 31,
+    "passPct": 64.6
+   },
+   {
+    "group": 8,
+    "reached": 31,
+    "passed": 17,
+    "passPct": 54.8
+   },
+   {
+    "group": 9,
+    "reached": 17,
+    "passed": 6,
+    "passPct": 35.3
+   },
+   {
+    "group": 10,
+    "reached": 6,
+    "passed": 2,
+    "passPct": 33.3
+   },
+   {
+    "group": 11,
+    "reached": 2,
+    "passed": 0,
+    "passPct": 0.0
+   }
+  ],
+  "B10": {
+   "median3pm1": true,
+   "p90le8": true,
+   "maxle15": true,
+   "group1ge60": true,
+   "noErrorsNoCap": true
+  },
+  "b11": {
+   "enchantShareAtWinMedian": 0.514,
+   "enchantShareAtStopMedian": 0.565,
+   "shareGainMedian": 0.029,
+   "enchantsPerCardAtStop": {
+    "0": 624,
+    "1": 2040,
+    "2": 433,
+    "3": 76,
+    "4": 10,
+    "5": 3
+   },
+   "enchantsPerCardAtWin": {
+    "0": 616,
+    "1": 2538,
+    "2": 57,
+    "3": 13
+   }
+  },
+  "simulatorSummary": {
+   "groupsCleared": {
+    "median": 2,
+    "p90": 6,
+    "max": 10,
+    "histogram": {
+     "0": 64,
+     "1": 66,
+     "2": 50,
+     "3": 29,
+     "4": 34,
+     "5": 33,
+     "6": 17,
+     "7": 14,
+     "8": 11,
+     "9": 4,
+     "10": 2
+    }
+   },
+   "group1PassPct": 80.24691358024691,
+   "errors": 0,
+   "capped": 0
+  },
+  "tag": "full_e350q100_D3"
+ }
+]

@@ -115,7 +115,9 @@ def apply_curves(data):
 
 
 # RULES_DELTA 10: endless. B(c) = B(0) x g^c x q^(c(c-1)/2); stage targets = B(c) x ratio, two significant digits.
-ENDLESS = {"growth100": 200, "growthStep100": 110, "normalRatio100": 40, "pressureRatio100": 75,
+# g = 4, q = 1 (x4 a group): W6 calibration step 4 (2026-12-18), the only full-run candidate inside B10 in both tiers
+# (the CP0 initial value was g = 2, q = 1.1).
+ENDLESS = {"growth100": 400, "growthStep100": 100, "normalRatio100": 40, "pressureRatio100": 75,
            "excludedModifierIds": ["B31"], "diamondLootGuaranteeEvery": 3, "allEnchantmentsPerController": True}
 
 
