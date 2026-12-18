@@ -74,22 +74,26 @@ namespace DiceCraft
         }
         /// <summary>
         /// The reminder border along the card's edge, over the outer band of its own frame: held one-star copies a static
-        /// teal outline; a card that merges a thicker gold border with light running round it (ReminderShimmer116, unscaled
-        /// time, so every presentation speed shows it; still under reduced motion). Drawn last, it takes no clicks.
+        /// teal outline; a card that merges a thicker gold band between two ink hairlines with light running round it
+        /// (ReminderShimmer116, unscaled time, so every presentation speed shows it; still under reduced motion). Drawn last,
+        /// it takes no clicks.
         /// </summary>
         private void ReminderBorder116(Transform card, CardFace13 face, float w, float h)
         {
             var level = face.reminderLevel;
             if (level != ReminderLevel116.Held && level != ReminderLevel116.Merge) return;
             bool merge = level == ReminderLevel116.Merge;
-            float line = Mathf.Max(merge ? 5f : 3f, (merge ? 3f : 2f) * UiKit.Hairline115);
+            float line = Mathf.Max(merge ? 5f : 3f, (merge ? 3f : 2f) * UiKit.Hairline115), hair = UiKit.Hairline115;
             var root = UiKit.Rect(card, "ReminderBorder116", 0, 0, w, h);
-            UiKit.Outline(root, "Edge", 0, 0, w, h, merge ? UiKit.Gold : UiKit.Teal, line);
-            if (!merge) return;
-            var light = UiKit.Rect(root, "ReminderShimmer116", 0, 0, w, h);
+            if (!merge) { UiKit.Outline(root, "Edge", 0, 0, w, h, UiKit.Teal, line); return; }
+            // The merge's gold band runs between two ink hairlines, so it stands out on a gold card frame too (deco, sancai).
+            UiKit.Outline(root, "InkOuter", 0, 0, w, h, UiKit.Ink, hair);
+            UiKit.Outline(root, "Edge", hair, hair, w - 2 * hair, h - 2 * hair, UiKit.Gold, line);
+            UiKit.Outline(root, "InkInner", hair + line, hair + line, w - 2 * (hair + line), h - 2 * (hair + line), UiKit.Ink, hair);
+            var light = UiKit.Rect(root, "ReminderShimmer116", hair, hair, w - 2 * hair, h - 2 * hair);
             var bars = new RectTransform[4];
             for (int i = 0; i < 4; i++) bars[i] = UiKit.Box(light, "Light" + i, 0, 0, 1, 1, Alpha14(UiKit.Paper, .9f));
-            UiKit.Component<ReminderShimmer116>(light.gameObject).Configure(bars, w, h, line, reduced || UiKit.ReducedMotion);
+            UiKit.Component<ReminderShimmer116>(light.gameObject).Configure(bars, w - 2 * hair, h - 2 * hair, line, reduced || UiKit.ReducedMotion);
         }
 
         // ---------------------------------------------------------------- the merge and the diamond upgrade as they happen

@@ -433,6 +433,36 @@ namespace DiceCraft.Tests
             }
         }
 
+        /// <summary>
+        /// W7B-4 (U02) for the longest words: the merge preview of the two cards that are not unique with the longest effect,
+        /// rules and diamond effect, and of the growth card with the longest (its preview has every line: a repeated
+        /// enchantment turned into gold, the growth reading, the cards after), stays whole inside the window.
+        /// </summary>
+        [UnityTest, Timeout(300000)] public IEnumerator PLAY_W7B_4_TheLongestMergeHoversStayInTheWindow()
+        {
+            AssertWindow116();
+            var catalog = JsonUtility.FromJson<CardFaceView116.Catalog>(Resources.Load<TextAsset>("Data/CardText114").text).cards;
+            Func<CardFaceView116.CatalogCard, int> length = c => (c.effect + string.Concat(c.tips) + c.diamond.effect).Length;
+            var plain = catalog.Where(c => !app.Config.shop.uniqueControllerIds.Contains(c.id));
+            var ids = plain.OrderByDescending(length).Take(2).Concat(plain.Where(c => ControllerRules.HasGrowth(c.id)).OrderByDescending(length).Take(1)).Select(c => c.id).Distinct().ToArray();
+            foreach (string id in ids)
+            {
+                string[] shelf = null;
+                var s = W7bEdit116(W7bShop116(), x => { W7bHold116(x, id + ":slotless", id); shelf = W7bShelf116(x, id + ":slotless"); x.gold = 200; });
+                yield return W7bOpen116(s);
+                var view = app.Session.DuplicateCardViewOf(shelf[0]); Assert.That(view.wouldMerge, Is.True, id);
+                yield return WaitToasts116();
+                var tip = Offer116(shelf[0]).GetComponent<Art07HoverTip>(); tip.show(); Canvas.ForceUpdateCanvases();
+                var sheet = FindActive<RectTransform>("ContentTooltip");
+                Assert.That(Row116(sheet, "MergeCashOut116"), Does.StartWith("重复的附魔折成"), id);
+                Assert.That(Row116(sheet, "MergeCount116"), Does.StartWith("买下后：共 2 → 1 张"), id);
+                if (ControllerRules.HasGrowth(id)) Assert.That(Row116(sheet, "MergeGrowth116"), Does.StartWith("成长值取三张中最高的一份"), id);
+                TestContext.WriteLine(id + ": hover " + V06ScreenRect(sheet) + " in a " + Screen.width + "x" + Screen.height + " window");
+                AssertHoverSeen116(sheet, "merge hover " + id);
+                tip.hide(); Canvas.ForceUpdateCanvases();
+            }
+        }
+
         // ---- W7B-5 (R05): the diamond upgrade's picker ----------------------------------------------------------------------
         /// <summary>
         /// W7B-5: nine one-star cards (连庄, a unique card, among them) and a diamond: nine candidates in rows, before and after
