@@ -383,3 +383,19 @@ p1.1.6 激活后，三个既有 PlayMode 用例第一条断言就失败：它们
 | P-02 | `PlayMode/V15SettlementPlayModeTests` 的 `NormalReceiptPath15`（`PLAY_V15_SE14_NormalMenu…`、`PLAY_V15_SE15_OrdinaryReceipt…`） | 读 p1.1.5 轨迹 | 读 p1.1.6 轨迹 | 同上 |
 
 运行：这两个文件里的六个用例（`PLAY_V115_D06_`、`PLAY_V15_SE14_`、`PLAY_V15_SE15_`）1080p 6 / 6（`nunit-20261218-113049.xml`），720p 6 / 6（`nunit-20261218-113247.xml`）；报告在 `evidence/v115/unity/`，未入库。
+
+### W7c 卡面与说明（2026-12-18，提交见 [W7C_NOTES.md](W7C_NOTES.md) §1）
+
+改了一条既有断言（悬停的行表，规格要求的新行），没有删除用例，没有放宽阈值。另改了表现宿主的工程文件：
+
+| 编号 | 文件与位置 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| W7C-01 | `Runtime/Presentation/Validation~/PresentationValidation.csproj`（表现宿主） | — | 编译新文件 `CardFaceView116.cs`、它用到的 `Runtime/PlayerNumberFormat.cs` 与新测试 `V116CardFaceViewTests.cs` | — |
+| W7C-02 | `PlayMode/V114CardContextPlayModeTests.ReadCardTip114`（`PLAY_V114_CARD04_RealPlayShelfOwnedAndL1CardTooltipsAgree` 的悬停行表；C47 控制欲是一星唯一卡） | 名字、两个数值、效果、两条细则之后直接是“这一手”/卖价/“点击看全部” | 两条细则之后多三行：`Unique116`“唯一 · 不能重复持有，不能合成；可由首领奖励“钻石升级”升为钻石”、`DiamondPreviewTitle116`“钻石效果预览”、`DiamondPreview116`（目录里 C47 的 `diamond.effect`）；其余行、顺序、行距、墨迹与对比度的检查不变 | W7c 任务书“悬停与详情”：一星唯一卡写唯一一行并显示钻石效果预览 |
+
+新增测试：
+
+| 文件 | 内容 | 用例数 |
+| --- | --- | ---: |
+| `EditMode/Presentation/V116CardFaceViewTests`（新文件，表现宿主也跑） | 153 张卡都有目录的钻石文字；附魔按获得顺序（0、1、3、5 个）；悬停与详情的四种情形（合成提示只给持有的一对一星非唯一卡）；35 张成长与倒计时卡的钻石版逐张、三种状态 × 是否减半，文字等于规则的钻石读数（用例里按十进制另算），且是一星读数的 4 倍或 1 + 1.5 ×（g − 1）；“已成长”与三位小数的写法；手册新页四段 | 6 |
+| `PlayMode/V116CardFacePlayModeTests`（新文件） | 四种尺寸 × 七种卡（一星、钻石、唯一、多附魔）看得见与框线像素差；六套风格；对局卡牌列、商店货架与我的构筑；153 张钻石卡面的文字；悬停与详情的四种情形；三张钻石成长卡四处读数一致；5 个附魔；手册新页 | 8 |

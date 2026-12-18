@@ -120,6 +120,10 @@ namespace DiceCraft.Tests
             Row("State1","得分 "+values[1]);
             Row("Description",copy.effect);
             for(int i=0;i<copy.tips.Length;i++)Row("Tip114_"+i,copy.tips[i]);
+            // v1.1.6 (W7c; TEST_CHANGES W7C-02): C47 is a unique one-star card: its unique line and its diamond preview.
+            Row("Unique116","唯一 · 不能重复持有，不能合成；可由首领奖励“钻石升级”升为钻石");
+            Row("DiamondPreviewTitle116","钻石效果预览");
+            Row("DiamondPreview116",JsonUtility.FromJson<DiceCraft.Presentation.CardFaceView116.Catalog>(Resources.Load<TextAsset>("Data/CardText114").text).cards.Single(c=>c.id==copy.id).diamond.effect);
             if(hand!=null)Row("ThisHand114",hand);
             if(sale!=null)Row("Sale114",sale);
             Row("More","点击看全部");

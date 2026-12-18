@@ -14,8 +14,8 @@ namespace DiceCraft
     // and an extra layer over the card's own frame: a gold line between two ink hairlines along the frame band, a small
     // diamond at three corners and a larger diamond mark (the star mark) at the top-left corner. Fixed geometry in the
     // theme's palette (gold, ink, paper); no texture, no change to the 153 illustrations. A unique card (one star or
-    // diamond) has a small "唯一" tag at a fixed place of each size: Shop and Table right of the rarity gem above the name,
-    // Compact on the top edge of the picture block at its right end. A Tile (about 100 units square) draws no tag: at the
+    // diamond) has a small "唯一" tag at a fixed place of each size, inside the rarity frame: Shop and Table at the picture's
+    // lower right against the paper's right edge, Compact on the picture block's top edge at its right end. A Tile (about 100 units square) draws no tag: at the
     // 16-pixel floor even one character covers the centre of its picture at 720p (W7C_NOTES, reading C-02). A one-star card
     // keeps its look. Nothing here works out a rule: the star, the enchantments and "unique" are the instance's and the
     // rules' (CardFaceView116). Texts are W7c drafts.
@@ -188,7 +188,8 @@ namespace DiceCraft
             float size = UiKit.ReadableSize114(19.5f, 16), pad = 2, hair = UiKit.Hairline115;
             var chip = UiKit.Box(card, "UniqueTag116", 0, 0, 10, 10, UiKit.Ink);
             var chipImage = chip.GetComponent<Image>(); chipImage.sprite = null; chipImage.type = Image.Type.Simple; chipImage.raycastTarget = false;
-            var label = NoWrap11(UiKit.Text(card, "UniqueTagLabel116", word, 0, 0, size * word.Length + 8, Mathf.Ceil(size * 1.46f) + 2, size, LabelOn11(chipImage, UiKit.Paper), TextAlignmentOptions.TopLeft));
+            // The word is printed on its own chip (a child of it), like a value on its badge.
+            var label = NoWrap11(UiKit.Text(chip, "UniqueTagLabel116", word, 0, 0, size * word.Length + 8, Mathf.Ceil(size * 1.46f) + 2, size, LabelOn11(chipImage, UiKit.Paper), TextAlignmentOptions.TopLeft));
             label.fontStyle = FontStyles.Bold;
             if (!GlyphBox11(label, out var ink)) ink = new Rect(0, 0, size * word.Length, size);
             float w = Mathf.Ceil(ink.width + 2 * pad + 2 * hair), h = Mathf.Ceil(ink.height + 2 * pad + 2 * hair);
@@ -196,9 +197,9 @@ namespace DiceCraft
             var at = place(new Vector2(w, h));
             chip.anchoredPosition = new Vector2(at.x, -at.y); chip.sizeDelta = new Vector2(w, h);
             UiKit.Outline(chip, "Edge", 0, 0, w, h, UiKit.Gold, hair);
-            // The label stays the last sibling: the chip, then its edge, then the word.
+            // The label stays the last child: the chip, its edge, then the word.
             label.transform.SetAsLastSibling();
-            label.rectTransform.anchoredPosition = new Vector2(at.x + (w - ink.width) * .5f - ink.xMin, -(at.y + (h - ink.height) * .5f - ink.yMin));
+            label.rectTransform.anchoredPosition = new Vector2((w - ink.width) * .5f - ink.xMin, -((h - ink.height) * .5f - ink.yMin));
             return new Rect(at.x, at.y, w, h);
         }
     }

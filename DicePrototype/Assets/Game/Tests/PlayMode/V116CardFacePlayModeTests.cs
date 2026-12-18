@@ -115,7 +115,7 @@ namespace DiceCraft.Tests
                 else
                 {
                     const string word = "唯一";
-                    var label = Active116(card, "UniqueTagLabel116")?.GetComponent<TextMeshProUGUI>();
+                    var label = Active116(card, "UniqueTag116/UniqueTagLabel116")?.GetComponent<TextMeshProUGUI>();
                     if (label == null || label.text != word) errors.Add(scope + ": the tag says '" + label?.text + "', expected '" + word + "'");
                     var r = V06ScreenRect((RectTransform)tag); Clear(r, "the unique tag"); marks.Add(("UniqueTag116", r));
                     var art = card.GetComponentsInChildren<RectTransform>(false).FirstOrDefault(t => t.name.StartsWith("Icon_", StringComparison.Ordinal));
@@ -648,6 +648,8 @@ namespace DiceCraft.Tests
                 scroll.verticalNormalizedPosition = 1; Canvas.ForceUpdateCanvases(); yield return null;
             }
             yield return ShotW7c116("handbook-stars");
+            scroll.verticalNormalizedPosition = 0; Canvas.ForceUpdateCanvases(); yield return null;
+            yield return ShotW7c116("handbook-stars-end", false);
             Click("HandbookHands"); yield return null;
             Assert.That(HasActive("Stars116Title0"), Is.False); Assert.That(HasActive("HandbookRow_pair"), Is.True);
         }
