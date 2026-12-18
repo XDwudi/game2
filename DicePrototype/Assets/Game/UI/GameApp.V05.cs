@@ -188,15 +188,20 @@ namespace DiceCraft
         private string ControllerPurchaseText(ShopOffer offer)
         {
             // v1.1 (G3): the new copy is added to what you hold; nothing is replaced or traded in.
-            int owned=ViewState.controllers.Count(c=>c.definitionId==offer.contentId);
+            // v1.1.6 (W7b, RULES_DELTA 3-f, 8): the held copies and a merge are the session's (DuplicateCardView): a card that
+            // merges says the cards and slots after the merge ("买下后：共 6 → 5 张，空出 1 个栏位"); any other card is added.
+            bool gift=!string.IsNullOrEmpty(offer.groupId);
+            var duplicate=DuplicateOf116(offer.offerId);var merge=MergeLines116(offer);
             var final=ViewState.controllers.Select(c=>c.Clone()).ToList();
             final.Add(offer.controller);
             // V1.1 W14 (UI_REWRITES Shop.cs:132, D2): "买下后：卡牌栏位 0 → 1 / 5 · 共 1/10 张" and the price as a sum.
             int basis=Config.Controller(offer.contentId).buyPrice,price=Session.GetOfferPrice(offer);
             long enchant=offer.controller==null||offer.controller.enchantmentId=="none"?0:ControllerRules.EnchantPrice(offer.controller.enchantmentId,Config),cut=basis+enchant-price;
-            return $"卡牌栏位 {ControllerRules.OrdinaryUsed(ViewState.controllers,Config)} → {ControllerRules.OrdinaryUsed(final,Config)} / {ViewState.controllerSlots} · 共 {final.Count}/{Config.maxControllerInstances} 张\n"+
+            string held=DiceCraft.Presentation.ShopLootView116.HeldLine(duplicate,gift);
+            return (merge!=null?merge.count+$"（卡牌栏位 {merge.slotsBefore} → {merge.slotsAfter} / {ViewState.controllerSlots}）\n":
+                $"卡牌栏位 {ControllerRules.OrdinaryUsed(ViewState.controllers,Config)} → {ControllerRules.OrdinaryUsed(final,Config)} / {ViewState.controllerSlots} · 共 {final.Count}/{Config.maxControllerInstances} 张\n")+
                 (enchant>0||cut>0?$"价格 {price} = {basis}"+(enchant>0?$" + 附魔 {enchant}":"")+(cut>0?$" − 砍价 {cut}":""):$"价格 {price}")+
-                (owned>0?$"\n已有 {owned} 张同名卡牌；买下后共 {owned+1} 张，每张各自生效。":"");
+                (held==null?"":"\n"+held);
         }
         private void ShowController(ControllerInstance item,bool selling)
         {
@@ -238,7 +243,7 @@ namespace DiceCraft
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
             if(selling)
             {
-                UiKit.Button(p,"SellController","卖出 +"+Session.GetControllerSalePrice(item.instanceId)+" 金币",24,628,912,64,()=>Art07ConfirmControllerSale(item));
+                UiKit.Button(p,"SellController",DiceCraft.Presentation.ShopLootView116.SellButton(Session.GetControllerSalePrice(item.instanceId),Session.GetControllerSaleBonus(item.instanceId)),24,628,912,64,()=>Art07ConfirmControllerSale(item)); // v1.1.6 (W7b): with a diamond 回收大王's gold
                 UiKit.Outline(p,"SellOutline",24,628,912,64,UiKit.Red,2);
             }
             else if(!CanReorderControllers)UiKit.Text(p,"HeldRule","卖卡请到商店，调序也可在选关页进行",24,628,912,64,24,UiKit.Muted);
@@ -260,12 +265,12 @@ namespace DiceCraft
         private void Art07ConfirmControllerSale(ControllerInstance item)
         {
             var p=Art07Modal("卖出 "+NameOf(item.definitionId)+"？",600,332,720,416);
-            long price=Session.GetControllerSalePrice(item.instanceId);
+            long price=Session.GetControllerSalePrice(item.instanceId),bonus=Session.GetControllerSaleBonus(item.instanceId); // v1.1.6 (W7b): a diamond 回收大王's gold on top
             var list=UiKit.Scroll(p,"SaleDetails",24,90,672,214,214);
-            var text=UiKit.Text(list,"Loss","卖价 "+price+" 金币"+(item.Enchantments().Length==0?"":"\n附魔一起失去："+EnchantsShort116(item))+"\n改造过的骰面保留。",0,0,640,200,25,UiKit.Paper);
+            var text=UiKit.Text(list,"Loss","卖价 "+price+" 金币"+DiceCraft.Presentation.ShopLootView116.SaleBonusNote(bonus,NameOf("C140"))+(item.Enchantments().Length==0?"":"\n附魔一起失去："+EnchantsShort116(item))+"\n改造过的骰面保留。",0,0,640,200,25,UiKit.Paper);
             list.sizeDelta=new Vector2(list.sizeDelta.x,FitHeight(text,200));
             UiKit.Button(p,"CancelSale","取消",24,326,312,64,()=>ShowController(item,true));
-            UiKit.Button(p,"ConfirmSale","卖出 +"+price+" 金币",360,326,336,64,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Sell,itemInstanceId=item.instanceId});});
+            UiKit.Button(p,"ConfirmSale",DiceCraft.Presentation.ShopLootView116.SellButton(price,bonus),360,326,336,64,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Sell,itemInstanceId=item.instanceId});});
             UiKit.Outline(p,"ConfirmOutline",360,326,336,64,UiKit.Red,2);
         }
         [Serializable]private sealed class BuildIdentity{public string sourceCommit=null,goldenCaseSetSha256=null,releaseVersion=null,artVersion=null;}

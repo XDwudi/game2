@@ -390,7 +390,7 @@ namespace DiceCraft
             if(cmd.kind==CommandKind.Buy)LastTransactionSummary07=PurchasedDieSummary07(cmd,before,after);
             if(cmd.kind==CommandKind.CustomDieUpgrade)LastTransactionSummary07=CustomUpgradeSummary111(cmd,before,after);
             // v1.1.1 (W7b, RULES_DELTA 8): one line for the die that came back and one for the key ring's use.
-            if(cmd.kind==CommandKind.UnlockDie)LastTransactionSummary07=UnlockSummary111(result.receipt);
+            if(cmd.kind==CommandKind.UnlockDie)LastTransactionSummary07=UnlockSummary111(result.receipt,after);
             if(cmd.kind==CommandKind.UseItem)
             {
                 string id=before.inventory.FirstOrDefault(i=>i.instanceId==cmd.itemInstanceId)?.contentId;
@@ -463,6 +463,7 @@ namespace DiceCraft
         private void PrepareTransactionVisual07(SessionCommand cmd)
         {
             PrepareStageCardExit07(cmd);
+            RememberMergeSources116(cmd); // v1.1.6 (W7b): where the copies of a merge fly from
             if(cmd==null||Session==null||Session.Busy||Session.HasPendingSave||cmd.kind!=CommandKind.Buy&&cmd.kind!=CommandKind.RefreshControllers)return;
             EnsureTransactionMotion07();DiscardPreparedTransactionVisual07();
             var before=presentationBefore07;if(before?.phase!="Shop")return;
@@ -498,6 +499,7 @@ namespace DiceCraft
             if(cmd.kind!=CommandKind.Buy&&cmd.kind!=CommandKind.RefreshControllers&&cmd.kind!=CommandKind.CustomDieUpgrade)return false;
             EnsureTransactionMotion07();
             LastTransactionSummary07=cmd.kind==CommandKind.CustomDieUpgrade?CustomUpgradeSummary111(cmd,before,after):CommittedTransactionSummary07(cmd,before,after);
+            QueueMergeNotice116(cmd,result,after); // v1.1.6 (W7b): a merge or a diamond upgrade leaves its receipt as a notice
             var offerBefore=before.shop?.offers.FirstOrDefault(o=>o.offerId==cmd.offerId);
             bool claim=LootPage15&&!string.IsNullOrEmpty(offerBefore?.groupId);
             // Keep a newly awarded die visible even when it starts the next debug-inventory page.
@@ -523,6 +525,8 @@ namespace DiceCraft
             // v1.1.1 (W7b): a self-selected upgrade plays the same face change as a shelf upgrade; it has no offer.
             if(cmd.kind==CommandKind.CustomDieUpgrade)bought=new ShopOffer{offerId="",contentId=cmd.upgradeId,category="die_upgrade",groupId=""};
             if(bought==null){CompleteTransactionVisual07();return true;}
+            // v1.1.6 (W7b): a purchase or claim that merged three copies, or a diamond upgrade, plays the change into a diamond.
+            if(BeginMergeTransaction116(cmd,result,before,after))return true;
             if(bought.category=="die_upgrade")
             {
                 BeginUpgradeTransaction07(cmd,bought,before,after);return true;
@@ -583,6 +587,8 @@ namespace DiceCraft
             if(cmd.kind==CommandKind.RefreshControllers)return "已刷新卡牌（−"+PlayerNumberFormat.Gold(before.gold-after.gold)+" 金币）";
             var offer=before.shop?.offers.FirstOrDefault(o=>o.offerId==cmd.offerId);if(offer==null)return LastTransactionSummary07;
             if(offer.groupId=="LOOT"&&offer.category=="gold")return "战利品折现：+"+(after.gold-before.gold)+" 金币";
+            // v1.1.6 (W7b): "三张 少数派 合成钻石 少数派 · 留下的附魔：… · 折现的附魔：…", "少数派 升为钻石" (the receipt's effects).
+            string merged=MergeSummary116(after);if(merged!=null)return merged;
             if(offer.category=="die_upgrade")return PurchasedDieSummary07(cmd,before,after);
             if(offer.contentId=="O05"||offer.contentId=="O06")
             {

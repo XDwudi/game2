@@ -84,8 +84,9 @@ namespace DiceCraft
                 var funds=receipt.effects.Where(e=>e.kind=="FundAccrued").Select(e=>
                 {
                     var card=ViewState.controllers.FirstOrDefault(c=>c.instanceId==e.detail);
-                    // FundAccrued is one +3 event per emitter, including a copied fund. Its newValue is cumulative.
-                    return CardLabel11(e.detail)+"卖价 +3"+(card==null?"（卖出时才得到）":"（现价 "+PlayerNumberFormat.Gold(Session.ControllerSalePriceIn(ViewState,card))+"，卖出时才得到）");
+                    // FundAccrued is one event per emitter, including a copied fund. Its newValue is cumulative. v1.1.6 (W7b, RULES_DELTA
+                    // 2.3-e): the step is the emitter's source at the star it reads (one star +3, diamond +12).
+                    return CardLabel11(e.detail)+"卖价 +"+DiceCraft.Presentation.ShopLootView116.FundStep(Config,ViewSources,e.detail)+(card==null?"（卖出时才得到）":"（现价 "+PlayerNumberFormat.Gold(Session.ControllerSalePriceIn(ViewState,card))+"，卖出时才得到）");
                 }).ToArray();
                 if(funds.Length>0)Line("FundGrowth",string.Join("\n",funds));
                 int expired=receipt.effects.Count(e=>e.kind=="TemporaryDieExpired");

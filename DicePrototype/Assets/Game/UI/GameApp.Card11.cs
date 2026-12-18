@@ -57,6 +57,10 @@ namespace DiceCraft
             public Action<Transform,Rect> picture;
             // W14 E3: the drawn size of a tile's name when a row of tiles shares one (0: the tile's own fit).
             public float namePx;
+            // v1.1.6 (W7b): the duplicate-card reminder of a card on offer (the session's DuplicateCardView): its tag, drawn in
+            // a row under the name (Shop and Table sizes), and its case, which picks the tag's colour and the border.
+            public string reminderTag;
+            public DiceCraft.Presentation.ReminderLevel116 reminderLevel;
         }
 
         /// <summary>The compact icon of a content id (CARD_TEMPLATE §7). V1.1 (W22i): a style that has its own art never

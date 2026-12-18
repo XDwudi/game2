@@ -187,16 +187,28 @@ namespace DiceCraft
         }
         /// <summary>How the key ring is used, for its details (it has no 使用 command of its own).</summary>
         private string KeyRingUsage111(OwnedItem item)
-            =>"点一颗已锁定的骰子，再按“撤回”，它就回到骰池（可以重掷，也可以再锁定）。每次用掉 1 次，还剩 "+item.usesRemaining+" 次，用完才消失。持有"+NameOf("C154")+"时先用它每手 1 次的免费撤回。";
+            =>"点一颗已锁定的骰子，再按“撤回”，它就回到骰池（可以重掷，也可以再锁定）。每次用掉 1 次，还剩 "+item.usesRemaining+" 次，用完才消失。"+DiceCraft.Presentation.ShopLootView116.KeyRingFreeNote(Config,NameOf("C154"),FreeUnlocksPerHand116); // v1.1.6 (W7b): a diamond 回心转意 has 2 a hand
+        /// <summary>v1.1.6 (W7b, RULES_DELTA 7-d): the free unlocks a hand has with the cards held: the session's quote in a hand,
+        /// otherwise the rules' allowance of the current sources (0 without 回心转意).</summary>
+        private int FreeUnlocksPerHand116
+        {
+            get
+            {
+                var quote=ViewState?.hand==null?null:Session.UnlockQuoteIn(ViewState);
+                return quote!=null&&quote.freeUnlocksPerHand>0?quote.freeUnlocksPerHand:ViewState==null?0:ControllerRules.FreeUnlocksPerHand(Config,ViewSources);
+            }
+        }
         /// <summary>The records of an accepted UnlockDie in words, one line each: the die that came back and its source,
         /// then the key ring's uses before and after (no such record for the free unlock).</summary>
-        private string UnlockSummary111(CommandReceipt receipt)
+        private string UnlockSummary111(CommandReceipt receipt,RunState after=null)
         {
             if(receipt?.effects==null)return "";
             var lines=new List<string>();
+            // v1.1.6 (W7b, RULES_DELTA 7-d): a diamond 回心转意 has a second free unlock in the hand (UnlockView.freeUnlocksLeft).
+            int freeLeft=after?.hand==null?0:Session.UnlockQuoteIn(after).freeUnlocksLeft;
             foreach(var e in receipt.effects)
             {
-                if(e.kind=="DieUnlocked")lines.Add("已撤回"+DieName11(e.dieId)+"（"+(e.sourceId=="C154"?NameOf("C154")+"，本手的免费次数已用":NameOf("I13"))+"）");
+                if(e.kind=="DieUnlocked")lines.Add("已撤回"+DieName11(e.dieId)+"（"+(e.sourceId=="C154"?NameOf("C154")+"，"+DiceCraft.Presentation.ShopLootView116.FreeUnlockUsed(freeLeft):NameOf("I13"))+"）");
                 else if(e.kind=="ItemUsed"&&e.sourceId=="I13")lines.Add(e.newValue<=0?NameOf("I13")+"用完了，道具栏空出 1 格":NameOf("I13")+"还剩 "+e.newValue+" 次");
             }
             return string.Join(" · ",lines);

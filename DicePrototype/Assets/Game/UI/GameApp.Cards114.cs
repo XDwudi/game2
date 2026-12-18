@@ -211,6 +211,9 @@ namespace DiceCraft
             y += 30;
             // At 720p the ordinal disc is taller than the name row: the badge row then starts right of it.
             if (enchants.Length > 1) y += hasOrdinal && y < discBottom + 1 ? EnchantRow116(t, card, enchants, x + left, y, w - left) : EnchantRow116(t, card, enchants, x, y, w);
+            // v1.1.6 (W7b): a card on offer whose copies are held has its reminder tag in a row of its own under the name, inside
+            // the rarity frame; the picture below gives way (as for the row of enchantments). Other cards are drawn as before.
+            if (!string.IsNullOrEmpty(card.reminderTag)) y += ReminderTag116(t, card, x, y, w);
 
             bool shop = size == CardSize13.Shop;
             float priceH = shop && card.price >= 0 ? PriceButtonHeight13(card, w) : 0;
@@ -720,7 +723,19 @@ namespace DiceCraft
             // v1.1.6 (W7c): two held one-star copies, the unique line, a one-star card's diamond preview.
             if (held) Row("MergeHint116", CardFaceView116.MergeHint(Config, ViewState.controllers, item), 19.5f, true);
             if (unique) Row("Unique116", CardFaceView116.UniqueNote(Config, star));
-            if (star == 1)
+            // v1.1.6 (W7b): a card on offer that merges when it is taken previews that merge instead (the session's MergePreview):
+            // the diamond's effect, its enchantments, the gold of the repeats, the growth it takes and the cards after it.
+            var merge = held ? null : MergeLines116(ViewState.shop?.offers.FirstOrDefault(o => o.offerId == owner));
+            if (merge != null)
+            {
+                Row("MergePreviewTitle116", merge.heading, 19.5f, true);
+                Row("MergeEffect116", merge.effect);
+                Row("MergeEnchantments116", merge.enchantments);
+                Row("MergeCashOut116", merge.cashOut);
+                Row("MergeGrowth116", merge.growth);
+                Row("MergeCount116", merge.count);
+            }
+            else if (star == 1)
             {
                 Row("DiamondPreviewTitle116", CardFaceView116.PreviewHeading(Config, unique), 19.5f, true);
                 Row("DiamondPreview116", CardCopy116(item.definitionId, 2).effect);
@@ -772,7 +787,10 @@ namespace DiceCraft
             Section("Skill", star == 2 ? "效果 · " + CardFaceView116.DiamondWord : "效果", copy.effect);
             Section("Rules114", "细则", string.Join("\n", copy.tips.Concat(copy.more)));
             if (unique) Section("Unique116", CardFaceView116.UniqueWord + "卡", CardFaceView116.UniqueNote(Config, star));
-            if (star == 1) Section("DiamondPreview116", CardFaceView116.PreviewHeading(Config, unique), CardCopy116(item.definitionId, 2).effect);
+            // v1.1.6 (W7b): an offer that merges when it is taken shows that merge (the session's MergePreview) in place of the preview.
+            var merge = held ? null : MergeLines116(offer);
+            if (merge != null) Section("MergePreview116", merge.heading, string.Join("\n", merge.All.Skip(1)));
+            else if (star == 1) Section("DiamondPreview116", CardFaceView116.PreviewHeading(Config, unique), CardCopy116(item.definitionId, 2).effect);
             string current = held ? ControllerStateLabel(item, true) : Art07OfferState(item, forDetails: true);
             if (held) current = string.Join("\n", new[] { current, CardFaceView116.MergeHint(Config, ViewState.controllers, item) }.Where(v => !string.IsNullOrWhiteSpace(v)));
             if (held && item.definitionId == "C41")

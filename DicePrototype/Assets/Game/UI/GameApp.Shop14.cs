@@ -270,9 +270,10 @@ namespace DiceCraft
             // 在售 4/6 between the title and the refresh button.
             float capX=titleRight+16;
             var onSale = offers.Where(o => !o.sold).ToArray();
-            bool needsSale = onSale.Length > 0 && onSale.All(o =>
-                ViewState.controllers.Count >= Config.maxControllerInstances ||
-                ControllerRules.OrdinaryUsed(ViewState.controllers.Concat(new[] { o.controller }).ToArray(), Config) > ViewState.controllerSlots);
+            // v1.1.6 (W7b, RULES_DELTA 3-f): the session says which cards do not fit; a card that merges at once always fits. The
+            // hint asks for a sale when a card on sale does not fit and none on sale can be bought now.
+            var refusals = onSale.Select(o => Session.PurchaseError(o.offerId)).ToArray();
+            bool needsSale = refusals.Any(e => e == RowFull116) && refusals.All(e => e != null);
             string capacityHint = "在售 " + onSale.Length + "/" + capacity + (needsSale ? " · 先卖出一张再买" : "");
             FitLine13(shelf,"ShelfCapacity071",capacityHint,capX,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,rx-capX-12),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
             int slots=Math.Max(offers.Length,capacity);
@@ -300,7 +301,9 @@ namespace DiceCraft
             var c=offer.controller;string value=ShopCardValue14(c,out bool warning);
             var face=new CardFace13{contentId=offer.contentId,instance=c,enchantment=c?.enchantmentId??"none",value=value,valueWarning=warning,disabled=offer.sold,sold=offer.sold,
                 price=Session.GetOfferNetPrice(offer),availability=offer.sold?null:ShopAvailability14(offer),buy=()=>Art07BuyOffer(offer),buttonName="Buy_"+offer.offerId};
+            ReminderFace116(face,offer,false); // v1.1.6 (W7b): the duplicate-card reminder (the session's DuplicateCardView)
             var card=DrawCard13(main,"Offer_"+offer.offerId,x,y,w,h,face,CardSize13.Shop,()=>{if(!IsBusy)InspectOffer(offer);},!IsBusy);
+            ReminderBorder116(card.transform,face,w,h);
             Art07AttachTooltip(card,offer.offerId,NameOf(offer.contentId),PlayerRules11(offer.contentId),(EnchantLabel(c?.enchantmentId??"none")+"\n"+Art07OfferState(c,forDetails:true)).TrimEnd(),()=>InspectOffer(offer));
         }
 
@@ -317,10 +320,13 @@ namespace DiceCraft
             if(cost>ViewState.gold)return "还差 "+(cost-ViewState.gold);
             if(offer.category=="controller")
             {
-                // v1.1 (G3): the copy is added to what you hold; nothing is replaced (RULES_DELTA 1.1 item 5).
-                var final=ViewState.controllers.Concat(new[]{offer.controller}).ToArray();
-                if(final.Length>Config.maxControllerInstances)return "卡牌已满 "+Config.maxControllerInstances+" 张";
-                if(ControllerRules.OrdinaryUsed(final,Config)>ViewState.controllerSlots)return "卡牌栏位已满";
+                // v1.1.6 (W7b, RULES_DELTA 3-f): whether a card fits is the session's answer (PurchaseError): a card that merges
+                // at once leaves the row a card shorter, so it can be bought with the slots or the ten cards full. The session's
+                // one message for a card that does not fit is worded as before, by the held count.
+                string refused=Session.PurchaseError(offer.offerId);
+                if(refused==null)return "";
+                if(refused==RowFull116)return ViewState.controllers.Count>=Config.maxControllerInstances?"卡牌已满 "+Config.maxControllerInstances+" 张":"卡牌栏位已满";
+                return gift?"暂不能领":"暂不能买";
             }
             if(offer.category=="consumable"&&ViewState.inventory.Count>=ViewState.consumableSlots)return "道具栏已满";
             if(offer.category=="die_upgrade")
@@ -697,6 +703,8 @@ namespace DiceCraft
                 price="卖价 "+sale+" = 基础 "+(sale-fund-bonus)+" + 成长 "+fund+" + 聚宝盆 "+bonus+"（卖出时才得到）";
             }
             else price="卖价 "+sale+" 金币";
+            // v1.1.6 (W7b, RULES_DELTA 2.6-e): a diamond 回收大王 pays its gold on top of the price (the session's GetControllerSaleBonus).
+            price+=DiceCraft.Presentation.ShopLootView116.SaleBonusNote(Session.GetControllerSaleBonus(item.instanceId),NameOf("C140"));
             return forDetails ? price+"。卖掉后卡和附魔消失。改过的骰面保留。" : price;
         }
 

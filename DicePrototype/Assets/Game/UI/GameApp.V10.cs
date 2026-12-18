@@ -135,7 +135,7 @@ namespace DiceCraft
             if (doomed.Length > 0) Add("开始本关时祭坛会摧毁：" + doomed + "。把祭坛放到最右边可以避免。", UiKit.Danger);
             // v1.1.2 (RULES_DELTA 3.5, 8): no boss modifier disables cards by their place, so the order cannot avoid one and
             // the old "调整顺序也许能避开" line is gone.
-            if (entry != null && entry.scapegoat) Add("替罪羊会在本关开始时自毁，解除首领减益。", UiKit.Teal);
+            if (entry != null && entry.scapegoat) Add(ShopLootView116.ScapegoatNote(entry.scapegoatUsesLeft, false), UiKit.Teal); // v1.1.6 (W7b): a diamond keeps uses
             var label = UiKit.Text(paper, "ControllerOrderWarning", string.Join("\n", lines), 20, 12, width, maxHeight, UiKit.ReadableSize114(19.5f), LabelOn11(paper, UiKit.Ink));
             float textH = Mathf.Ceil(label.GetPreferredValues(label.text, width, 0).y) + 2;
             float panelH = Mathf.Clamp(textH + 24, 58, maxHeight);
@@ -336,7 +336,7 @@ namespace DiceCraft
                 y = StageParagraph16(p, "ModifierText", ShortText11(v.modifierId), y, size, ink);
                 StageTooltip16(p, "Modifier", v.modifierId, top, y - top, inDialog);
                 if (hint.Length > 0) y = StageParagraph16(p, "ModifierHint", hint, y + 2, size, muted);
-                if (goat) y = StageParagraph16(p, "ModifierLift", "替罪羊会在本关开始时解除这个减益", y + 2, size, CueOn11(p, UiKit.Teal));
+                if (goat) y = StageParagraph16(p, "ModifierLift", ShopLootView116.ScapegoatNote(entry.scapegoatUsesLeft, true), y + 2, size, CueOn11(p, UiKit.Teal)); // v1.1.6 (W7b)
                 UiKit.Box(p, "LootRule", 24, y + 4, StageContent16, UiKit.Hairline115, Color.Lerp(UiKit.Ink, UiKit.Paper, .65f));
                 top = y + 10;
                 y = StageParagraph16(p, "Loot", loot, top, size, ink);
@@ -412,6 +412,8 @@ namespace DiceCraft
             switch(e.kind)
             {
                 case "ModifierNullified":return NameOf(e.sourceId)+"：首领减益已解除";
+                // v1.1.6 (W7b, M1B_NOTES 8): a diamond 回收大王's gold on a sale; a diamond 替罪羊 that keeps uses.
+                case GameSession.RecycleBonusEffect:case GameSession.ScapegoatKeptEffect:return ShopLootView116.EffectWords(e,NameOf);
                 // v1.1.2 (RULES_DELTA 7.3): the stage-wide record is kept for the debug entry only; a formal run disables
                 // cards per hand and pays the toll per roll. GoldLost, GoldTaxed and HandDowngraded are no longer made.
                 case "ControllerDisabled":return "首领减益："+NameOfInstance10(e.detail)+" 本关失效";

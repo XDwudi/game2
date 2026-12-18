@@ -123,20 +123,22 @@ namespace DiceCraft
                 290, 22, LabelOn11(panel.Find("HeaderStrip") as RectTransform), TextAlignmentOptions.MidlineRight, false);
             var cards = new List<RectTransform>();
             const float width = 220;
-            // v1.1.6 M1A placeholder (W7 draws the real panel): the diamond upgrade may list up to ten owned cards, so the
-            // gap shrinks (the cards overlap) to keep every candidate on the panel. Three choices keep the old gap of 48.
-            float gap = choices.Length <= 5 ? 48 : (area.width - 64 - choices.Length * width) / (choices.Length - 1);
+            // v1.1.6 (W7b): the diamond upgrade lists its candidates in rows, before and after side by side, on pages
+            // (DrawDiamondUpgrade116); its cash-out moves to the panel's foot. The other kinds keep their cards.
+            bool diamond = group.kind == GameConfig.DiamondLootKindId;
+            float gap = 48;
             float height = 348, left = (area.width - choices.Length * width - (choices.Length-1)*gap)*.5f;
             var names = group.kind == "L5" ? DieTitles14(choices.Select(o=>o.die).ToArray()) : null;
-            for(int i=0;i<choices.Length;i++)
+            if(diamond)DrawDiamondUpgrade116(panel, group, choices, area, cards);
+            else for(int i=0;i<choices.Length;i++)
                 cards.Add(DrawLootCard15(panel, choices[i], group, names == null ? default : names[i], left+i*(width+gap), 200-area.y, width, height));
-            if(choices.Length==0)
+            if(choices.Length==0&&!diamond)
                 UiKit.Text(panel,"LootOnlyCash15","这一组没有能领的东西，只能折现。",64,190,area.width-128,90,24,LabelOn11(panel),TextAlignmentOptions.Center);
             if(!lootFromShop15 && !group.closed && group.picked==0)
             {
                 var cash = ViewState.shop.offers.First(o=>o.groupId==group.groupId && o.category=="gold");
-                float y = 600-area.y, w = 240;
-                var button = ShopButton14(panel,"LootCashOut15","折现",340-area.x,y,w,60,()=>Art07BuyOffer(cash),!IsBusy&&!Session.HasPendingSave);
+                float y = diamond ? DiamondCashY116(area) : 600-area.y, w = 240, cashX = diamond ? 24 : 340-area.x;
+                var button = ShopButton14(panel,"LootCashOut15","折现",cashX,y,w,60,()=>Art07BuyOffer(cash),!IsBusy&&!Session.HasPendingSave);
                 var label = button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
                 float labelW = label.GetPreferredValues("折现").x, priceW = ShopLabelWidth14(Config.lootGoldValue.ToString(),UiKit.ReadableSize114(22,19));
                 float x = (w-labelW-8-26-4-priceW)*.5f;
@@ -147,7 +149,7 @@ namespace DiceCraft
                 coin.sprite=UiKit.Template("ui_icon_coin");coin.preserveAspect=true;
                 UiKit.Text(button.transform,"Price",Config.lootGoldValue.ToString(),x+labelW+38,0,priceW,60,UiKit.ReadableSize114(22,19),LabelOn11((Image)button.targetGraphic,UiKit.Gold),TextAlignmentOptions.MidlineLeft);
                 var caption=UiKit.Text(panel,"LootCashNote15","不领，换 "+Config.lootGoldValue+" 金币（领过就不能换）",
-                    340-area.x+w+24,y,800,60,20,LabelOn11(panel),TextAlignmentOptions.MidlineLeft);
+                    cashX+w+24,y,diamond?560:800,60,20,LabelOn11(panel),TextAlignmentOptions.MidlineLeft);
                 caption.text=BalancedLines11(caption,caption.text,caption.rectTransform.rect.width);
             }
             if(!group.closed && choices.Any(o=>!o.sold && ShopAvailability14(o).Contains("满") && o.category!="new_die"))
@@ -224,7 +226,8 @@ namespace DiceCraft
         private RectTransform DrawLootCard15(RectTransform panel,ShopOffer o,ShopGroup group,DieName14 dieName,float x,float y,float w,float h)
         {
             bool unselected=group.closed&&!o.sold;
-            // v1.1.6 M1A placeholder (W7 draws the real card): a diamond-upgrade candidate is shown as the owned card it would upgrade.
+            // v1.1.6: a diamond-upgrade candidate drawn as a card shows the owned card it would upgrade (the loot page draws them in
+            // rows since W7b, DrawDiamondUpgrade116; this stays for any other caller).
             bool upgrade=o.category==GameSession.DiamondUpgradeCategory;
             var owned=upgrade?ViewState.controllers.FirstOrDefault(c=>c.instanceId==o.targetInstanceId):null;
             var card=new CardFace13{contentId=o.contentId,category=upgrade?"controller":o.category,instance=upgrade?owned:o.controller,enchantment=(upgrade?owned:o.controller)?.enchantmentId??"none",
@@ -253,8 +256,10 @@ namespace DiceCraft
                     :"直接升级：Lv."+level+" → Lv."+next+"\n"+(color?ColorUpgrade111(o.contentId,level,next-level):"倍率 ×"+Factor(basis+step*level)+" → ×"+Factor(basis+step*next));
                 card.picture=(t,r)=>HandPattern14(t,o.contentId,color,r);
             }
+            ReminderFace116(card,o,group.closed); // v1.1.6 (W7b): the duplicate-card reminder ("选择即合成钻石")
             var b=DrawCard13(panel,(o.category=="controller"?"Offer_":"Product_")+o.offerId,x,y,w,h,card,
                 CardSize13.Shop,()=>{if(!IsBusy)InspectOffer(o);},!IsBusy&&!unselected);
+            ReminderBorder116(b.transform,card,w,h);
             if(!unselected)Art07AttachTooltip(b,o.offerId,card.label??NameOf(o.contentId),card.text??PlayerRules11(o.contentId,hover:true),
                 o.sold?"已领取":string.IsNullOrEmpty(card.availability)?"免费":card.availability,()=>InspectOffer(o));
             var groupAlpha=UiKit.Component<CanvasGroup>(b.gameObject);

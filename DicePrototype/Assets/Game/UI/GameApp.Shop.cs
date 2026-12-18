@@ -92,7 +92,7 @@ namespace DiceCraft
             switch(item.contentId)
             {
                 case "I01":return !h.hasRolled||h.orderedLockedIds.Count==0?"需要先掷骰并锁定至少 1 颗骰子。":h.redWave?"本手已经生效。":h.blueWave?"本手已经用了蓝色浪潮。":null;
-                case "I02":return s.phase!="HandReady"?"本手第一次掷骰前才能用。":s.dice.Count>=(s.isDebug?Config.debug.maxDice:Config.maxActiveDice)||(!s.isDebug&&s.dice.Count(d=>d.lifetime=="stage_temporary")>=Config.maxTemporaryDice)?s.isDebug?$"骰子已到上限（总数最多 {Config.debug.maxDice} 颗）。":$"骰子已到上限（临时骰最多 {Config.maxTemporaryDice} 颗，总数最多 {Config.maxActiveDice} 颗）。":null;
+                case "I02":return s.phase!="HandReady"?"本手第一次掷骰前才能用。":DiceCraft.Presentation.ShopLootView116.TemporaryDiceFull(Config,s); // v1.1.6 (W7b): the temporary cap is 4 with a diamond 雇佣兵 (ControllerRules.TemporaryDiceCap)
                 case "I03":return h.rollsRemaining<=0?"需要至少一次剩余投掷。":s.dice.Count(d=>!h.orderedLockedIds.Contains(d.dieId))<2?"需要骰池里有 2 颗骰子。":null;
                 case "I04":return h.largeBuff?"本手已经生效。":h.rollsRemaining<=0||!s.dice.Any(d=>!h.orderedLockedIds.Contains(d.dieId)&&d.faces.Any(f=>f.permanentPip==6))?"需要骰池里有带 6 点面的骰子，且本手还能掷。":null;
                 case "I05":return h.smallBuff?"本手已经生效。":h.rollsRemaining<=0||!s.dice.Any(d=>!h.orderedLockedIds.Contains(d.dieId)&&d.faces.Any(f=>f.permanentPip==1))?"需要骰池里有带 1 点面的骰子，且本手还能掷。":null;
