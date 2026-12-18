@@ -131,25 +131,12 @@ namespace DiceCraft.Presentation
         /// <summary>A bonus in hundredths with its sign: 1040 -> "+10.4".</summary>
         public static string Bonus(long amount100) => "+" + PlayerNumberFormat.Ratio(amount100, 100);
         /// <summary>A multiplier with up to three decimals when it is exact there ("×1.375"; the diamond growth multipliers are
-        /// exact in thousandths); otherwise the usual two-decimal text of PlayerNumberFormat.</summary>
-        public static string Times(BigInteger numerator, BigInteger denominator)
-        {
-            string value = Decimal3(numerator, denominator);
-            if (value.StartsWith("≈", StringComparison.Ordinal)) return "≈×" + value.Substring(1);
-            if (value.StartsWith("约 ", StringComparison.Ordinal)) return "约 ×" + value.Substring(2);
-            return "×" + value;
-        }
+        /// exact in thousandths); otherwise the usual two-decimal text. v1.1.6 (W7d, Q12): the rule lives in
+        /// PlayerNumberFormat, so the score details and every other multiplier write it the same way.</summary>
+        public static string Times(BigInteger numerator, BigInteger denominator) => PlayerNumberFormat.Times(numerator, denominator);
         /// <summary>A ratio with a third decimal only when it is exact in thousandths and not in hundredths ("1.375");
-        /// every other value as PlayerNumberFormat.Ratio writes it.</summary>
-        public static string Decimal3(BigInteger numerator, BigInteger denominator)
-        {
-            if (denominator.IsZero) return "—";
-            if (denominator.Sign < 0) { numerator = -numerator; denominator = -denominator; }
-            var thousandths = BigInteger.DivRem(BigInteger.Abs(numerator) * 1000, denominator, out var remainder);
-            if (!remainder.IsZero || (thousandths % 10).IsZero || thousandths >= BigInteger.Pow(10, 15)) return PlayerNumberFormat.Ratio(numerator, denominator);
-            var whole = BigInteger.DivRem(thousandths, 1000, out var fraction);
-            return (numerator.Sign < 0 ? "−" : "") + whole.ToString("N0", CultureInfo.InvariantCulture) + "." + ((int)fraction).ToString("000", CultureInfo.InvariantCulture);
-        }
+        /// every other value as PlayerNumberFormat.Ratio writes it. v1.1.6 (W7d): PlayerNumberFormat.Ratio itself.</summary>
+        public static string Decimal3(BigInteger numerator, BigInteger denominator) => PlayerNumberFormat.Ratio(numerator, denominator);
 
         // ---------------------------------------------------------------- the handbook page "星级与合成"
         /// <summary>

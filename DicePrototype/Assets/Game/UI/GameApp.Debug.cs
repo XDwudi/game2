@@ -155,7 +155,7 @@ namespace DiceCraft
             UiKit.Text(p,"PreviewTitle","已应用场景 · 只读",1280,112,592,54,28,UiKit.Paper);
             var list=UiKit.Scroll(p,"DebugPreview",1280,180,592,608,900);float y=0;
             var s=Session.State;
-            Art07DetailSection(list,"Resources","状态",$"{StageLabel116(s.stage.stageIndex)} · {s.phase}\n骰子 {s.dice.Count} / 32 · 控制器 {s.controllers.Count} / 32\n金币 {s.gold} · 投掷 {s.hand?.rollsRemaining??0} · 提交 {s.stage.remainingSubmissions}",ref y,560);
+            Art07DetailSection(list,"Resources","状态",$"{StageLabel116(s.stage.stageIndex)} · {s.phase} · {Config.StartingSet(s.startingSetId).displayName}\n骰子 {s.dice.Count} / 32 · 控制器 {s.controllers.Count} / 32\n金币 {s.gold} · 投掷 {s.hand?.rollsRemaining??0} · 提交 {s.stage.remainingSubmissions}",ref y,560);
             var preview=Session.PreviewScoreRange();
             string score=preview==null?"尚无可提交的已锁骰。":preview.isRandom?"随机范围 "+Big(preview.minimum.score)+" — "+Big(preview.maximum.score):Big(preview.minimum.score);
             Art07DetailSection(list,"Score","预计得分",score,ref y,560);
@@ -272,8 +272,8 @@ namespace DiceCraft
             if(selected!=null)
             {
                 UiKit.Text(p,"SelectedController",selected.instanceId+" · "+Description(selected.definitionId),10,y,1450,80,24);y+=85;
-                for(int i=0;i<DebugEnchantments.Length;i++){string enchant=DebugEnchantments[i];UiKit.Button(p,"DebugEnchant"+enchant,EnchantShort(enchant),i*242,y,226,48,()=>{selected.enchantmentId=enchant;DraftChanged();},true,selected.enchantmentId==enchant);}y+=60;
-                if(!ControllerRules.IsEnchantmentLegal(selected.definitionId,selected.enchantmentId,Config))UiKit.Text(p,"DebugEnchantWarning","此附魔只允许调试构造；非提交能力不会触发计分附魔。",10,y,1430,35,21,UiKit.Gold);y+=40;
+                // v1.1.6 (W7d): the star and the whole enchantment list (W7C_NOTES 3: this edited the first one only).
+                DrawDebugStarAndEnchantments116(p,selected,ref y);
                 int index=debugDraft.controllers.IndexOf(selected);
                 UiKit.Button(p,"DebugControllerLeft","← 前移",10,y,280,48,()=>{debugDraft.controllers.RemoveAt(index);debugDraft.controllers.Insert(index-1,selected);debugDraft.mimicBindings=null;DraftChanged();},index>0);
                 UiKit.Button(p,"DebugControllerRight","后移 →",310,y,280,48,()=>{debugDraft.controllers.RemoveAt(index);debugDraft.controllers.Insert(index+1,selected);debugDraft.mimicBindings=null;DraftChanged();},index<debugDraft.controllers.Count-1);
@@ -374,6 +374,7 @@ namespace DiceCraft
             DebugField(p,"StageIndex",draftEndless?"关卡 1–"+mainStages+"（场景只摆主线；现在是"+StageLabel116(debugDraft.stageIndex)+"）":"关卡 1–"+mainStages,draftEndless?"":(debugDraft.stageIndex+1).ToString(),10,y,700,v=>debugDraft.stageIndex=DebugInt(v,1,mainStages)-1);
             DebugField(p,"InventorySlots","道具持有槽 "+Config.initialConsumableSlots+"–"+Config.debug.maxConsumableInventory,debugDraft.consumableSlots.ToString(),750,y,700,v=>debugDraft.consumableSlots=DebugInt(v,Config.initialConsumableSlots,Config.debug.maxConsumableInventory));y+=100;
             DrawDebugEndlessJump116(p,ref y);
+            DrawDebugStartingSet116(p,ref y); // v1.1.6 (W7d): a new debug run of any starting set
             DebugField(p,"CtrlShopSlots","控制器货架扩容次数 0–3",debugDraft.controllerOfferPurchases.ToString(),10,y,700,v=>debugDraft.controllerOfferPurchases=DebugInt(v,0,3));
             DebugField(p,"ItemShopSlots","道具货架扩容次数 0–3",debugDraft.consumableOfferPurchases.ToString(),750,y,700,v=>debugDraft.consumableOfferPurchases=DebugInt(v,0,3));y+=100;
             DebugField(p,"ItemDiscount","道具折扣 0–3",debugDraft.itemDiscount.ToString(),10,y,700,v=>debugDraft.itemDiscount=DebugInt(v,0,3));

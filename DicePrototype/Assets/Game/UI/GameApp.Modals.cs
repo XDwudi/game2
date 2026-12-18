@@ -392,7 +392,7 @@ namespace DiceCraft
             float diceHeight=trace.dice.Sum(d=>86+d.steps.Length*34);
             float globalHeight=58+trace.global.Length*46;
             var list=UiKit.Scroll(p,"ScoreDetail",40,110,1500,560,Math.Max(620,110+diceHeight+globalHeight+280));
-            var formula=UiKit.Text(list,"Formula",ScoreFormula07(b),12,6,1440,80,29,UiKit.Gold);
+            var formula=UiKit.Text(list,"Formula",ScoreFormula07(b),12,6,1440,80,29,UiKit.Gold);FitExact116(formula,ScoreFormula07(b,true)); // v1.1.6 (W7d, Q12)
             float cursor=6+FitHeight(formula,80)+20;
             for(int i=0;i<snapshot.dice.Length;i++)
             {
@@ -403,14 +403,14 @@ namespace DiceCraft
                 cursor+=FitHeight(dieLine,70)+2;
                 for(int j=0;j<trace.dice[i].steps.Length;j++)
                 {
-                    var line=UiKit.Text(list,"DieStep"+i+"_"+j,ScoreStepText(trace.dice[i].steps[j],snapshot,b),40,cursor,1410,33,23,UiKit.Muted);cursor+=FitHeight(line,33)+4;
+                    var line=UiKit.Text(list,"DieStep"+i+"_"+j,ScoreStepText(trace.dice[i].steps[j],snapshot,b),40,cursor,1410,33,23,UiKit.Muted);FitExact116(line,ScoreStepText(trace.dice[i].steps[j],snapshot,b,true));cursor+=FitHeight(line,33)+4;
                 }
                 cursor+=14;
             }
             var globalTitle=UiKit.Text(list,"GlobalTitle","整手计算",12,cursor,1440,48,28,UiKit.Gold);cursor+=FitHeight(globalTitle,48)+10;
             for(int i=0;i<trace.global.Length;i++)
             {
-                var line=UiKit.Text(list,"GlobalStep"+i,ScoreStepText(trace.global[i],snapshot,b),12,cursor,1440,43,25);cursor+=FitHeight(line,43)+5;
+                var line=UiKit.Text(list,"GlobalStep"+i,ScoreStepText(trace.global[i],snapshot,b),12,cursor,1440,43,25);FitExact116(line,ScoreStepText(trace.global[i],snapshot,b,true));cursor+=FitHeight(line,43)+5;
                 // v1.1.1 (RULES_DELTA 13): the bonus line opened into its sources.
                 if(trace.global[i].kind!="additive"||trace.global[i].entries==null)continue;
                 for(int j=0;j<trace.global[i].entries.Length;j++)
@@ -465,11 +465,11 @@ namespace DiceCraft
             }
             return label;
         }
-        private string ScoreStepText(ScoreStep step,SubmissionSnapshot snapshot=null,ScoreBreakdown breakdown=null)
+        private string ScoreStepText(ScoreStep step,SubmissionSnapshot snapshot=null,ScoreBreakdown breakdown=null,bool compact=false)
         {
-            string label=ScoreStepSource07(step,snapshot,breakdown),before=ScoreValue07(step.before),after=ScoreValue07(step.after);
+            string label=ScoreStepSource07(step,snapshot,breakdown),before=ScoreValue07(step.before,compact),after=ScoreValue07(step.after,compact);
             // v1.1.2 (W7 U8): the halved operand of BaseAddHalf / MultiplierHalf is marked right after the value.
-            string operand=ScoreValue07(step.operand)+(HalvedStep112(step,snapshot)?HalvedMark112:"");
+            string operand=ScoreValue07(step.operand,compact)+(HalvedStep112(step,snapshot)?HalvedMark112:"");
             return step.operation=="floor"?$"{label}：{before} → {after}":$"{label}：{before} {step.operation} {operand} → {after}";
         }
         /// <summary>v0.9: a recorded growth counter shown the way the card uses it. v1.1.1 (W7a): the record holds the

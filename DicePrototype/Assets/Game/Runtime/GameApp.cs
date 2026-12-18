@@ -116,7 +116,10 @@ namespace DiceCraft
         /// <summary>Starts a new formal run at the first difficulty (the entry point tests and older callers use).</summary>
         public void StartNew(string seedText)=>StartNew(seedText,GameConfig.DefaultDifficultyId);
         /// <summary>v1.1.5 (RULES_DELTA 8): starts a new formal run at the chosen difficulty; the dialog only offers open tiers.</summary>
-        public void StartNew(string seedText,string difficultyId)
+        public void StartNew(string seedText,string difficultyId)=>StartNew(seedText,difficultyId,null);
+        /// <summary>v1.1.6 (RULES_DELTA 9.1-a, W7d): starts a new formal run with the chosen starting set and difficulty; the
+        /// command carries both, and both are remembered for the next dialog. The dialog only offers open sets and tiers.</summary>
+        public void StartNew(string seedText,string difficultyId,string startingSetId)
         {
             if(!StartupReady07)return;
             if(Session!=null&&Session.HasPendingSave){SaveFailure();return;}
@@ -125,8 +128,10 @@ namespace DiceCraft
             else if(!GameRng.TryParseSeed(seedText,out seed)){notice=SeedError16; Refresh();return;}
             UiKit.Release(main);UiKit.Release(overlay);
             if(string.IsNullOrEmpty(difficultyId)||!Config.difficulties.Any(d=>d.id==difficultyId))difficultyId=GameConfig.DefaultDifficultyId;
-            RememberNewRunDifficulty115(difficultyId);
-            tutorial=false; Session=new GameSession(Config,saves);inMenu=false;notice=""; Send(new SessionCommand{kind=CommandKind.NewRun,seed=seed,difficultyId=difficultyId});
+            // An older caller without a set starts a standard run (the command without a set, as before W7d).
+            if(!string.IsNullOrEmpty(startingSetId)&&!Config.IsStartingSet(startingSetId))startingSetId=GameConfig.StandardSetId;
+            RememberNewRunDifficulty115(difficultyId);RememberNewRunSet116(string.IsNullOrEmpty(startingSetId)?GameConfig.StandardSetId:startingSetId);
+            tutorial=false; Session=new GameSession(Config,saves);inMenu=false;notice=""; Send(new SessionCommand{kind=CommandKind.NewRun,seed=seed,difficultyId=difficultyId,startingSetId=startingSetId});
         }
         public CommandResult Send(SessionCommand cmd)
         {

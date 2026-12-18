@@ -20,7 +20,7 @@ namespace DiceCraft
             new[]{"留池骰","本手投出后没有锁进提交栏的骰子。它们不计分，但板凳深度、厚积薄发、幕后推手、空城计和场外红人会读取它们的数量、点数和颜色。骰子比提交栏多时，留什么在池里也是一种选择。"},
             new[]{"牌型倍率加值","全红、全蓝和 2233、散兵游勇、顺水推舟、成双成对、三足鼎立把数值直接加在牌型倍率上，之后仍会被红组、加成和卡牌的得分倍率继续放大。"},
             new[]{"投掷次数","一锤定音要求只投 1 次就提交；越挫越勇从第 2 次投掷起每次加分；孤注一掷要求把投掷次数用完；熟能生巧每投 1 次成长一点。"},
-            new[]{"栏位",$"卡牌栏位开局 {Config.initialControllerSlots} 个，商店服务“扩充栏位”最多加到 {Config.maxOrdinaryControllerSlots} 个。带“不占栏位”附魔的卡牌不占栏位，排在最左边的一张养成卡也不占；所有卡牌合计最多 {Config.maxControllerInstances} 张。"},
+            new[]{"栏位",$"卡牌栏位开局 {Config.StartingSet(ViewState?.startingSetId).initialControllerSlots} 个，商店服务“扩充栏位”最多加到 {Config.StartingSet(ViewState?.startingSetId).maxOrdinaryControllerSlots} 个。带“不占栏位”附魔的卡牌不占栏位，排在最左边的一张养成卡也不占；所有卡牌合计最多 {Config.maxControllerInstances} 张。"},
             // v1.1.3 (RULES_DELTA 6.2): the altar no longer destroys a neighbour; it grows from the shop's first card sale.
             new[]{"祭坛","每家店第一次卖出卡牌时成长，按被卖卡的基础价计算（不含附魔加价）；卖掉祭坛本身不算。祭坛不会摧毁任何卡牌。"}
         };

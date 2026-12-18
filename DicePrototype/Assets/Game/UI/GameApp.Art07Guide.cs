@@ -55,7 +55,7 @@ namespace DiceCraft
             if(shop)guideStep07=4;else if(guideStep07==4)return;
             // V1.1 (W11): the steps use the play screen's button words (掷骰 / 锁定 / 提交) and the glossary (选中, not 待选).
             string[] title={"1 / 5  掷骰","2 / 5  选中","3 / 5  锁定","4 / 5  提交","5 / 5  商店"};
-            string[] body={"掷骰开始这一手，初始可掷 "+Config.totalRollsPerHand+" 次","点骰子选中，再点取消","锁定后进入提交栏。撤回需要卡牌或道具","提交已锁定的骰子计分。得分明细里可看各项加成","买骰子可加入或替换，提交栏不变"};
+            string[] body={"掷骰开始这一手，初始可掷 "+Session.InitialRolls+" 次",/* v1.1.6 (W7d, M2_NOTES 6): the run's budget (精兵骰组 4) */"点骰子选中，再点取消","锁定后进入提交栏。撤回需要卡牌或道具","提交已锁定的骰子计分。得分明细里可看各项加成","买骰子可加入或替换，提交栏不变"};
             RectTransform target=GuideElement07(shop?"DiceCounter":guideStep07==0?"Roll":guideStep07==1?
                 "Die_"+visibleDice.FirstOrDefault():guideStep07==2?"Confirm":"Submit");
             if(target==null)return;

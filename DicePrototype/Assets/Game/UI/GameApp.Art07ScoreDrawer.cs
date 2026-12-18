@@ -31,6 +31,7 @@ namespace DiceCraft
             var list=UiKit.Scroll(p,"ScoreDrawerTable",24,96,w-48,h-184,h-184);
             float contentWidth=list.rect.width-16,cursor=6,viewportHeight=h-184,lastCompleteRow=0;
             var formula=UiKit.Text(list,"Formula",ScoreFormula07(b),8,cursor,contentWidth,80,29,UiKit.Gold);
+            FitExact116(formula,ScoreFormula07(b,true)); // v1.1.6 (W7d, Q12): every digit while each number fits one line
             formula.textWrappingMode=TextWrappingModes.Normal;cursor+=FitHeight(formula,80)+20;
             const float gap=16;float sourceWidth=(contentWidth-gap*2)*.28f,calculationWidth=(contentWidth-gap*2)*.43f;
             float resultWidth=contentWidth-gap*2-sourceWidth-calculationWidth;
@@ -40,7 +41,7 @@ namespace DiceCraft
             UiKit.Text(list,"CalculationColumnTitle","计算式",8+calculationX,cursor,calculationWidth,headingHeight,24,UiKit.Paper);
             UiKit.Text(list,"ResultColumnTitle","结果",8+resultX,cursor,resultWidth,headingHeight,24,UiKit.Paper);
             cursor+=headingHeight+8;
-            void Row(string id,string source,string calculation,string result,float font,Color sourceColor)
+            void Row(string id,string source,string calculation,string result,float font,Color sourceColor,string calculationCompact=null,string resultCompact=null)
             {
                 font=UiKit.ReadableSize114(font,19);
                 var row=UiKit.Rect(list,"ScoreRow_"+id,8,cursor,contentWidth,1);
@@ -48,6 +49,8 @@ namespace DiceCraft
                 var c=UiKit.Text(row,"Calculation",calculation,calculationX,0,calculationWidth,48,font,UiKit.Muted);
                 var r=UiKit.Text(row,"Result",result,resultX,0,resultWidth,48,font,UiKit.Gold);
                 foreach(var cell in new[]{a,c,r}){cell.textWrappingMode=TextWrappingModes.Normal;cell.overflowMode=TextOverflowModes.Overflow;cell.enableAutoSizing=false;}
+                // v1.1.6 (W7d, Q12): a column keeps every digit while each number fits it on one line, else the Q12 text.
+                FitExact116(c,calculationCompact);FitExact116(r,resultCompact);
                 float height=Math.Max(FitHeight(a,48),Math.Max(FitHeight(c,48),FitHeight(r,48)))+12;
                 row.sizeDelta=new Vector2(contentWidth,height);
                 UiKit.Box(row,"Rule",0,height-2,contentWidth,UiKit.Hairline115,UiKit.PanelLight);
@@ -63,13 +66,13 @@ namespace DiceCraft
                     ScoreContribution16(b,i),25,UiKit.Paper);
                 for(int j=0;j<trace.dice[i].steps.Length;j++)
                 {
-                    var step=trace.dice[i].steps[j];Row("Die"+i+"Step"+j,ScoreStepSource07(step,snapshot,b),ScoreStepCalculation07(step,snapshot),ScoreValue07(step.after),23,UiKit.Paper);
+                    var step=trace.dice[i].steps[j];Row("Die"+i+"Step"+j,ScoreStepSource07(step,snapshot,b),ScoreStepCalculation07(step,snapshot),ScoreValue07(step.after),23,UiKit.Paper,ScoreStepCalculation07(step,snapshot,true),ScoreValue07(step.after,true));
                 }
             }
             var title=UiKit.Text(list,"DrawerGlobalTitle","整手计算",8,cursor,contentWidth,48,28,UiKit.Gold);cursor+=FitHeight(title,48)+10;
             for(int i=0;i<trace.global.Length;i++)
             {
-                var step=trace.global[i];Row("Global"+i,ScoreStepSource07(step,snapshot,b),ScoreStepCalculation07(step,snapshot),ScoreValue07(step.after),25,UiKit.Paper);
+                var step=trace.global[i];Row("Global"+i,ScoreStepSource07(step,snapshot,b),ScoreStepCalculation07(step,snapshot),ScoreValue07(step.after),25,UiKit.Paper,ScoreStepCalculation07(step,snapshot,true),ScoreValue07(step.after,true));
                 // v1.1.1 (RULES_DELTA 13): the bonus line is opened into its entries - every source and its amount, with
                 // the running total A on the right; the line itself stays "×1" when there is no bonus.
                 if(step.kind!="additive"||step.entries==null)continue;
@@ -128,17 +131,19 @@ namespace DiceCraft
             if(historical&&HasCommittedPresentationDetails07(snapshot.handId))UiKit.Button(p,"ReceiptEffectsDetails","计分记录",24+3*(bw+12),by,bw,64,ShowCommittedPresentationDetails07,!IsBusy);
         }
         // W16b: only exact identity factors are omitted. The copied and visible formula use the same frozen score.
-        private string ScoreFormula07(ScoreBreakdown b)
+        private string ScoreFormula07(ScoreBreakdown b,bool compact=false)
         {
             // v1.1.1 (W7a): the factors are ScoreFactors111's (base, hand, red group, the bonus line 1 + A, cards, item,
             // boss), so what is written multiplies to the score before the floor.
+            // v1.1.6 (W7d, Q12): compact is the Q12 text, for a box in which a number with every digit does not fit one line.
+            int digits=compact?PlayerNumberFormat.FullDigits:PlayerNumberFormat.Unlimited;
             var formula = new System.Text.StringBuilder();
             foreach (var f in DiceCraft.Presentation.ScoreFactors111.List(b, true))
             {
-                if (f.Key == "base") { formula.Append("基础 ").Append(Big(b.baseTotal)); continue; }
-                formula.Append(" × ").Append(FactorLabel111(f)).Append(" ").Append(PlayerNumberFormat.Ratio(f.Numerator, f.Denominator, PlayerNumberFormat.Unlimited));
+                if (f.Key == "base") { formula.Append("基础 ").Append(PlayerNumberFormat.Exact(b.baseTotal??"0",digits)); continue; }
+                formula.Append(" × ").Append(FactorLabel111(f)).Append(" ").Append(PlayerNumberFormat.Ratio(f.Numerator, f.Denominator, digits));
             }
-            return formula.Append("\n= ").Append(Big(b.score)).Append("（最后去掉小数）").ToString();
+            return formula.Append("\n= ").Append(PlayerNumberFormat.Exact(b.score??"0",digits)).Append("（最后去掉小数）").ToString();
         }
 
         private static string DiceLayers16(FaceState face,int rolled,string rolledColor,int? scored,string scoredColor)
@@ -164,8 +169,9 @@ namespace DiceCraft
             =>score.sealedDice!=null && index<score.sealedDice.Length && score.sealedDice[index]
                 ?"被封印：计 0":"这颗骰子计 "+score.pipContributions[index]+" 分";
         /// <summary>An exact step value as a decimal with every digit kept (no abbreviation and no markup in the breakdown).</summary>
-        private static string ScoreValue07(string exact)=>PlayerNumberFormat.Exact(exact,PlayerNumberFormat.Unlimited);
+        // v1.1.6 (W7d, Q12): compact is the Q12 text, used where the exact number does not fit its box.
+        private static string ScoreValue07(string exact,bool compact=false)=>PlayerNumberFormat.Exact(exact,compact?PlayerNumberFormat.FullDigits:PlayerNumberFormat.Unlimited);
         /// <summary>The calculation column of a step; v1.1.2 (W7 U8): "（减半）" after an operand BaseAddHalf or MultiplierHalf halved.</summary>
-        private static string ScoreStepCalculation07(ScoreStep step,SubmissionSnapshot snapshot=null)=>step.operation=="floor"?ScoreValue07(step.before)+" → 去掉小数":ScoreValue07(step.before)+" "+step.operation+" "+ScoreValue07(step.operand)+(HalvedStep112(step,snapshot)?HalvedMark112:"");
+        private static string ScoreStepCalculation07(ScoreStep step,SubmissionSnapshot snapshot=null,bool compact=false)=>step.operation=="floor"?ScoreValue07(step.before,compact)+" → 去掉小数":ScoreValue07(step.before,compact)+" "+step.operation+" "+ScoreValue07(step.operand,compact)+(HalvedStep112(step,snapshot)?HalvedMark112:"");
     }
 }

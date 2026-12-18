@@ -44,11 +44,18 @@ namespace DiceCraft
         {
             if(state==null||Session==null||Session.HasPendingSave)return;
             var store=FormalRecords111;
-            int clearedBefore=store.HighestDifficultyCleared;
+            // v1.1.6 (W7d, M2_NOTES 6): compared within the run's own starting set (ClearedSetByLastNote names it); the other
+            // sets open with the standard set's first clear (RULES_DELTA 9.3-a).
+            string set=string.IsNullOrEmpty(state.startingSetId)?GameConfig.StandardSetId:state.startingSetId;
+            int clearedBefore=store.HighestDifficultyClearedIn(set);bool setsBefore=store.IsStartingSetUnlocked(GameConfig.StartingSetIds.Last());
             store.NoteRun(state,tutorial);
             // v1.1.5: remember which run opened a tier, so its result page can say so. ClearedByLastNote is this run's own
             // clear: a write also takes a higher record found in the file, which is not this run's doing.
-            if(store.ClearedByLastNote>clearedBefore){unlockRun115=state.runId;unlockTier115=store.ClearedByLastNote+1;}
+            if(store.ClearedByLastNote>clearedBefore&&store.ClearedSetByLastNote==set)
+            {
+                unlockRun115=state.runId;unlockTier115=store.ClearedByLastNote;unlockSet116=set;
+                unlockSets116=set==GameConfig.StandardSetId&&!setsBefore&&store.IsStartingSetUnlocked(GameConfig.StartingSetIds.Last());
+            }
             if(store.LastWriteIssue!=null)Debug.LogWarning("历史记录没能写入，下次操作时重试："+store.LastWriteIssue);
             // v1.1.5 (review round 6): written, but without the record's lock; another copy of the game is not kept out.
             if(store.LastLockIssue!=null)Debug.LogWarning("历史记录的锁文件打不开，这次没有加锁就写入了："+store.LastLockIssue);
@@ -66,8 +73,9 @@ namespace DiceCraft
             var best=FormalRecords111.HistoricalHighestHandScore;
             string text="历史最高单手 "+(best.IsZero?"暂无记录":CompactScore(best.ToString()));
             // v1.1.5 (UPDATE_PLAN 5.5): the highest cleared difficulty on the same line.
-            int cleared=FormalRecords111.HighestDifficultyCleared;
-            if(cleared>0)text+=" · 最高通关 "+(Config.difficulties.Length>=cleared?Config.difficulties[cleared-1].displayName:cleared.ToString());
+            // v1.1.6 (W7d, M2_NOTES 6): of the saved run's starting set, else of the set the next new run preselects; a set
+            // other than the standard one is named (" · 最高通关 一档（赤红骰组）").
+            text+=DiceCraft.Presentation.NewRunView116.MenuCleared(Config,FormalRecords111,ViewState?.startingSetId??DefaultNewRunSet116);
             var label=FitLine13(panel,"MenuRecord111",text,48,y,520,UiKit.ReadableSize114(22,20),LabelOn11(panel,UiKit.Ink),TextAlignmentOptions.Center,true);
             label.raycastTarget=false;
         }

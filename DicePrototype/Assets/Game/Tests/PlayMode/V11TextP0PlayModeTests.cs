@@ -37,10 +37,12 @@ namespace DiceCraft.Tests
             Assert.That(PlayerNumberFormat.Gold(1000010),Is.EqualTo("1,000,010"));
             Assert.That(PlayerNumberFormat.Exact("38961/10"),Is.EqualTo("3,896.1"));
             // Up to fifteen digits in full; longer as "约 1.23×10^n" (DEV_PLAN 4.1 item 10), the exponent as a superscript.
-            Assert.That(PlayerNumberFormat.Integer(BigInteger.Parse("999999999999999")),Is.EqualTo("999,999,999,999,999"));
-            Assert.That(PlayerNumberFormat.Integer(BigInteger.Pow(10,15)),Is.EqualTo("约 1×10<sup>15</sup>"));
-            Assert.That(PlayerNumberFormat.Integer(BigInteger.Parse("12345678901234567890")),Is.EqualTo("约 1.23×10<sup>19</sup>"));
-            Assert.That(PlayerNumberFormat.Times(BigInteger.Parse("4294967296"),1,6),Is.EqualTo("约 ×4.29×10<sup>9</sup>"));
+            // v1.1.6 (W7d, DEV_PLAN Q12; TEST_CHANGES W7D-02..05): from 1 亿 four significant digits with 亿 / 万亿 / 亿亿,
+            // "约" when rounded; "约 m×10^n" from 10^20 only.
+            Assert.That(PlayerNumberFormat.Integer(BigInteger.Parse("999999999999999")),Is.EqualTo("约 1,000 万亿"));
+            Assert.That(PlayerNumberFormat.Integer(BigInteger.Pow(10,15)),Is.EqualTo("1,000 万亿"));
+            Assert.That(PlayerNumberFormat.Integer(BigInteger.Parse("12345678901234567890")),Is.EqualTo("约 1,235 亿亿"));
+            Assert.That(PlayerNumberFormat.Times(BigInteger.Parse("4294967296"),1,6),Is.EqualTo("约 ×42.95 亿"));
             Assert.That(PlayerNumberFormat.Integer(BigInteger.Parse("12345678901234567890"),PlayerNumberFormat.Unlimited),Is.EqualTo("12,345,678,901,234,567,890"));
             // Probabilities: one decimal.
             Assert.That(PlayerNumberFormat.Percent(166667,10000),Is.EqualTo("16.7%"));

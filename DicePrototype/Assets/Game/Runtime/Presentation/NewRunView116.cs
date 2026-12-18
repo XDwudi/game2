@@ -1,0 +1,166 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using DiceCraft.Core;
+
+namespace DiceCraft.Presentation
+{
+    /// <summary>
+    /// v1.1.6 work package W7d (docs/specs/v116/briefs/W7D_NEWRUN_NUMBERS_DEBUG.md; DEV_PLAN 5, Q8, Q9; RULES_DELTA 9.3;
+    /// M2_NOTES 6): what the new-run panel says about the starting sets and their own difficulty ladders. The interface works
+    /// none of it out: whether a set and a tier are open and what was cleared come from the formal record
+    /// (<see cref="FormalRecordStore.IsStartingSetUnlocked"/>, <see cref="FormalRecordStore.HighestUnlockedTier"/>,
+    /// <see cref="FormalRecordStore.IsDifficultyUnlocked(string, int)"/>, <see cref="FormalRecordStore.HighestDifficultyClearedIn"/>,
+    /// <see cref="FormalRecordStore.EndlessStagesCleared"/>); a set's dice, start cards, roll budget and card slots come from
+    /// the session itself (a NewRun of that set on a memory store, <see cref="Preview"/>). Names and one-line texts are the
+    /// configuration's (<c>displayName</c>, <c>shortText</c>; CP1 names the sets). Texts here are W7d drafts; CP1 decides.
+    /// Pure logic (no Unity objects): the .NET presentation host compiles it too.
+    /// </summary>
+    public static class NewRunView116
+    {
+        public const string SelectedMark = "✓ 已选择";
+        public const string OpenWord = "可选";
+        public const string ClosedWord = "未开放";
+        public const string ClearedWord = "已通关";
+        public const string NoEndless = "无尽最远 —";
+
+        /// <summary>One starting set as its cell in the panel shows it.</summary>
+        public sealed class SetView
+        {
+            public string id, name, text;
+            public bool unlocked;
+            /// <summary>The highest tier that can be chosen (0 while the set is closed) and the highest cleared (0: none).</summary>
+            public int highestUnlockedTier, highestCleared;
+            /// <summary>"✓ 已选择", "可选" or "未开放".</summary>
+            public string state;
+            /// <summary>The record line of an open set ("最高通关 一档 · 已开到 二档") or how a closed one opens.</summary>
+            public string record;
+            /// <summary>"开局卡：顺水推舟" (empty when the set gives no card).</summary>
+            public string startCards;
+        }
+
+        /// <summary>One tier of a set's own ladder as its card shows it.</summary>
+        public sealed class TierView
+        {
+            public string id, name, text, finalTarget;
+            public int tier;
+            public bool unlocked, cleared;
+            /// <summary>"已通关", "可选", "通关一档后解锁", "骰组未开放" (the panel writes "✓ 已选择" over the chosen one).</summary>
+            public string state;
+            /// <summary>The endless stages a formal run of this set cleared at this tier (0: none recorded).</summary>
+            public int endless;
+            public string endlessText;
+        }
+
+        /// <summary>The rules of a set's new run, read from the session that starts it.</summary>
+        public sealed class StartView
+        {
+            public string setId;
+            public DieInstance[] dice;
+            public ControllerInstance[] startCards;
+            public int rolls, submissions, slots, maxSlots;
+            public long gold;
+            /// <summary>"初始 5 颗骰子".</summary>
+            public string DiceLine => "初始 " + dice.Length.ToString(CultureInfo.InvariantCulture) + " 颗骰子";
+        }
+
+        public static string TierName(GameConfig cfg, int tier)
+            => tier >= 1 && tier <= cfg.difficulties.Length ? cfg.difficulties[tier - 1].displayName : tier.ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>The six sets in the configuration's order (the standard set first), as the panel's cells show them.</summary>
+        public static SetView[] Sets(GameConfig cfg, FormalRecordStore records, string selectedSetId)
+            => cfg.startingSets.Where(s => s != null).Select(s => Set(cfg, records, s.id, selectedSetId)).ToArray();
+
+        public static SetView Set(GameConfig cfg, FormalRecordStore records, string setId, string selectedSetId)
+        {
+            var set = cfg.StartingSet(setId);
+            bool open = records.IsStartingSetUnlocked(set.id);
+            int top = records.HighestUnlockedTier(set.id), cleared = records.HighestDifficultyClearedIn(set.id);
+            string standard = cfg.StartingSet(GameConfig.StandardSetId).displayName;
+            string record = !open ? standard + "通关任一档后开放"
+                : cleared > 0 ? "最高通关 " + TierName(cfg, cleared) + " · 已开到 " + TierName(cfg, top)
+                : "已开到 " + TierName(cfg, top);
+            var cards = (set.startControllerIds ?? Array.Empty<string>()).Select(id => cfg.Controller(id).displayName).ToArray();
+            return new SetView
+            {
+                id = set.id, name = set.displayName, text = set.shortText, unlocked = open, highestUnlockedTier = top, highestCleared = cleared,
+                state = open && set.id == (string.IsNullOrEmpty(selectedSetId) ? GameConfig.StandardSetId : selectedSetId) ? SelectedMark : open ? OpenWord : ClosedWord,
+                record = record, startCards = cards.Length == 0 ? "" : "开局卡：" + string.Join("、", cards),
+            };
+        }
+
+        /// <summary>The five tiers of one set's ladder (RULES_DELTA 9.3-b: tier 1 once the set is open, tier n + 1 after tier n).</summary>
+        public static TierView[] Ladder(GameConfig cfg, FormalRecordStore records, string setId)
+        {
+            var set = cfg.StartingSet(setId);
+            bool open = records.IsStartingSetUnlocked(set.id);
+            int cleared = records.HighestDifficultyClearedIn(set.id);
+            var views = new List<TierView>();
+            foreach (var d in cfg.difficulties)
+            {
+                int tier = FormalRecordStore.DifficultyTier(d.id);
+                bool unlocked = records.IsDifficultyUnlocked(set.id, tier);
+                int endless = records.EndlessStagesCleared(set.id, d.id);
+                string state = open && tier <= cleared ? ClearedWord : unlocked ? OpenWord
+                    : !open ? "骰组未开放" : "通关" + TierName(cfg, tier - 1) + "后解锁";
+                views.Add(new TierView
+                {
+                    id = d.id, name = d.displayName, text = d.shortText, tier = tier, unlocked = unlocked, cleared = open && tier <= cleared, state = state,
+                    finalTarget = "终关目标 " + PlayerNumberFormat.Exact(d.normalTargets[d.normalTargets.Length - 1]),
+                    endless = endless, endlessText = endless > 0 ? "无尽最远 打过 " + endless.ToString(CultureInfo.InvariantCulture) + " 关" : NoEndless,
+                });
+            }
+            return views.ToArray();
+        }
+
+        /// <summary>
+        /// The session's own new run of a set (seed 1, tier 1, a memory store): its dice, start cards, roll and submission
+        /// budget before the first stage, gold and card slots. The faces of the starting dice do not depend on the seed.
+        /// </summary>
+        public static StartView Preview(GameConfig cfg, string setId)
+        {
+            var session = new GameSession(cfg, new MemorySaveStore());
+            var result = session.Execute(new SessionCommand { kind = CommandKind.NewRun, commandId = "w7d-preview-" + setId, expectedActionSequence = 0, seed = 1, difficultyId = GameConfig.DefaultDifficultyId, startingSetId = setId });
+            if (!result.accepted) throw new ArgumentException(result.error);
+            var s = session.State;
+            return new StartView
+            {
+                setId = s.startingSetId, dice = s.dice.Select(d => d.Clone()).ToArray(), startCards = s.controllers.Select(c => c.Clone()).ToArray(),
+                rolls = session.InitialRolls, submissions = session.InitialSubmissions, gold = s.gold, slots = s.controllerSlots,
+                maxSlots = cfg.StartingSet(s.startingSetId).maxOrdinaryControllerSlots,
+            };
+        }
+
+        /// <summary>The rules lines under the tray: rolls, submissions and gold of the set's new run, and its card slots.</summary>
+        public static string RulesText(StartView start)
+            => "每手最多掷 " + start.rolls.ToString(CultureInfo.InvariantCulture) + " 次\n每关 " + start.submissions.ToString(CultureInfo.InvariantCulture)
+                + " 次提交\n起始金币 " + start.gold.ToString(CultureInfo.InvariantCulture) + "\n卡牌栏位开局 " + start.slots.ToString(CultureInfo.InvariantCulture)
+                + " 个，最多 " + start.maxSlots.ToString(CultureInfo.InvariantCulture) + " 个";
+
+        /// <summary>
+        /// The menu's "最高通关" part for a set: " · 最高通关 一档" for the standard set as before, " · 最高通关 一档（赤红骰组）"
+        /// for another; empty before the set's first clear.
+        /// </summary>
+        public static string MenuCleared(GameConfig cfg, FormalRecordStore records, string setId)
+        {
+            var set = cfg.StartingSet(setId);
+            int cleared = records.HighestDifficultyClearedIn(set.id);
+            if (cleared <= 0) return "";
+            return " · 最高通关 " + TierName(cfg, cleared) + (set.id == GameConfig.StandardSetId ? "" : "（" + set.displayName + "）");
+        }
+
+        /// <summary>
+        /// The result page's unlock notice after the note that cleared a tier of a set: " · 已解锁 二档" for the standard set
+        /// as before (and " · 其余骰组已开放" after its first clear, 9.3-a), " · 已解锁 赤红骰组 二档" for another set; empty
+        /// after the last tier.
+        /// </summary>
+        public static string UnlockNotice(GameConfig cfg, string setId, int clearedTier, bool otherSetsOpened)
+        {
+            var set = cfg.StartingSet(setId);
+            string notice = clearedTier >= 1 && clearedTier < cfg.difficulties.Length
+                ? " · 已解锁 " + (set.id == GameConfig.StandardSetId ? "" : set.displayName + " ") + TierName(cfg, clearedTier + 1) : "";
+            return notice + (otherSetsOpened ? " · 其余骰组已开放" : "");
+        }
+    }
+}
