@@ -13,6 +13,10 @@ namespace DiceCraft.Presentation
     /// </summary>
     public static class PresentationReceiptAdapter
     {
+        // §2.5-e: units2 is the one-star ticket. Only a legacy draw without a position has one value for everyone.
+        internal static int DrawUnits2(GameConfig config, AbilitySource source, RandomMultiplierChoice draw)
+            => draw.position < 0 ? draw.units2 : ControllerRules.Parameters(config, source).factorUnits2[draw.position];
+
         public static PresentationReceipt BuildCommitted(CommandResult result, RunState before, RunState after, GameConfig config)
         {
             if (result == null || !result.accepted || result.pendingSave || result.noChange || result.duplicate || result.receipt == null)
@@ -138,10 +142,15 @@ namespace DiceCraft.Presentation
                     {
                         var owners = sources.Where(s => s.abilityId == step.sourceId && Hit(s)).ToArray();
                         if (owners.Length == 0) throw new ArgumentException("Base contribution has no frozen source.");
-                        var total = ExactFraction.Parse(step.operand); var each = new ExactFraction(total.Numerator, total.Denominator * owners.Length);
                         var current = ExactFraction.Parse(step.before);
+                        int divisor = ControllerRules.ModifierHas(cfg, snap.modifierId, "BaseAddHalf") ? 2 : 1;
+                        BigInteger remainder = 0;
                         foreach (var source in owners)
                         {
+                            // These five steps are rounded once per ability. Carry an odd half to the next
+                            // source in card order so each prefix agrees with the frozen whole-hand arithmetic.
+                            var amount = BaseAmount(source) + remainder;
+                            var each = new ExactFraction(BigInteger.DivRem(amount, divisor, out remainder), 1);
                             var next = current + each;
                             Add(PresentationPhase.BaseAndStructure, step.kind, source, beforeValue: current.ToString(), operand: each.ToString(), afterValue: next.ToString(), operation: "+", chain: each.Numerator != 0, scoring: true);
                             current = next;
@@ -158,11 +167,27 @@ namespace DiceCraft.Presentation
                 }
                 foreach (var choice in snap.resolvedRandomChoices ?? Array.Empty<RandomMultiplierChoice>())
                 {
-                    var owner = sources.FirstOrDefault(s => s.emitterId == choice.ownerInstanceId);
+                    var owner = sources.FirstOrDefault(s => s.emitterId == choice.ownerInstanceId && s.abilityId == "C53");
+                    if (owner == null) continue; // A disabled card has no draw to reveal.
                     var linked = sources.Where(s => s.abilityId == "C53" && s.stateOwnerId == choice.ownerInstanceId).Select(s => s.emitterId).ToArray();
                     var random = receipt.randomResults.FirstOrDefault(r => r.kind == "C53" && r.sourceId == choice.ownerInstanceId);
-                    Add(PresentationPhase.ControllerAndEnchant, "random_reveal", owner, operand: new ExactFraction(choice.units2, 2).ToString(), afterValue: new ExactFraction(choice.units2, 2).ToString(),
+                    var draw = new ExactFraction(DrawUnits2(cfg, owner, choice), 2).ToString();
+                    Add(PresentationPhase.ControllerAndEnchant, "random_reveal", owner, operand: draw, afterValue: draw,
                         detail: random?.overridden == true ? "调试指定分支" : "已提交随机结果", sourceEmitters: linked);
+                }
+            }
+
+            private BigInteger BaseAmount(AbilitySource source)
+            {
+                var p = ControllerRules.Parameters(cfg, source);
+                switch (source.abilityId)
+                {
+                    case "C27": return (BigInteger)score.pairKinds * p.baseAddPerDistinctPairedPip;
+                    case "C44": return (BigInteger)snap.wallet * p.baseAddPerFrozenGold;
+                    case "C48": return (BigInteger)(snap.capacity - snap.dice.Length) * p.baseAddPerEmptySubmitSlot;
+                    case "C50": return p.baseAdd;
+                    case "C160": return (BigInteger)score.retriggerEvents * p.baseAddPerRetrigger;
+                    default: throw new ArgumentException("Unrecognized aggregate base contribution.");
                 }
             }
 

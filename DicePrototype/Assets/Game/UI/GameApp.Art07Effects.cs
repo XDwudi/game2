@@ -124,6 +124,18 @@ namespace DiceCraft
             if(focus!=null&&!reduced&&effectOptions07.Speed==PresentationSpeed.Normal&&controllerRects.TryGetValue(focus,out var card)&&punchedEmitters07.Add(focus))
                 cardTails07.Add(new CardTail07{Card=card,StartedMs=presentationPlayer07.Clock.ElapsedMilliseconds});
         }
+        // One wheel per real owner. Its linked sources can score different factors from the same ticket.
+        private PresentationEvent[] RevealFactors116(PresentationEvent reveal)
+            =>receipt07.Events.Where(f=>f.EffectFamily=="controller"&&f.AbilityId=="C53"&&f.StateOwnerId==reveal.StateOwnerId).ToArray();
+
+        private string RevealText116(PresentationEvent reveal,bool identifyOwner=false)
+        {
+            var factors=RevealFactors116(reveal);
+            string name=identifyOwner?SourceName07(reveal.StateOwnerId):NameOf("C53");
+            if(factors.Select(f=>f.Operand).Distinct().Count()<2)return name+" "+PlayerNumberFormat.Times(reveal.AfterValue);
+            return name+" "+string.Join("、",factors.Select(f=>SourceName07(f.EmitterId)+" "+PlayerNumberFormat.Times(f.Operand)));
+        }
+
         private void BeginBeatEffects07(PresentationBeat beat)
         {
             ReturnLibraryEffects07(false);EffectLayerOrder07();effectReceipt07=receipt07.GameReceiptId;effectOnClock07=true;effectDuration07=Math.Max(.001f,beat.DurationMs/1000f);
@@ -146,21 +158,23 @@ namespace DiceCraft
                 // V1.1 (W11, B1): the wheel turns on the card that owns the draw; the old fixed point is now inside the card row.
                 Vector2 wheel=PlayPhase11?(TryCardBounds07(e.StateOwnerId,out var owner)?new Vector2(owner.center.x-65,owner.center.y-55):new Vector2(L11.cards.xMax-140,L11.cards.yMax-120)):new Vector2(700,290);
                 var v=Effect07("fx_random_reveal",e.StateOwnerId,wheel,new Vector2(130,110),PlayerNumberFormat.Times(e.AfterValue));
-                string[] values={"1/2","1","2","3","4","5","6","7","8"};int slice=Array.IndexOf(values,e.AfterValue);
+                var choice=lastPresentationAfter07?.lastSubmission?.snapshot?.resolvedRandomChoices?.FirstOrDefault(q=>q.ownerInstanceId==e.StateOwnerId);
+                int slice=choice?.position??-1;
+                if(slice<0&&choice!=null)slice=Array.IndexOf(Config.Controller("C53").parameters.factorUnits2,choice.units2);
                 if(v!=null){if(slice>=0)v.SetRevealSlice(slice);v.ConfigureCommittedReveal(effectOptions07.Speed==PresentationSpeed.Fast||effectOptions07.ReducedMotion,effectDuration07);}
                 if(e.SourceEmitterIds.Count>1)
                 {
                     int count=e.SourceEmitterIds.Count;
-                    var draw=ExactFraction.Parse(e.AfterValue);
-                    var product=PlayerNumberFormat.Times(System.Numerics.BigInteger.Pow(draw.Numerator,count),System.Numerics.BigInteger.Pow(draw.Denominator,count));
-                    ShowEffectSummary07(NameOf("C53")+"抽中 "+PlayerNumberFormat.Times(e.AfterValue)+"（"+count+" 张共用，合计 "+product+"）",true);
+                    var combined=RevealFactors116(e).Aggregate(new ExactFraction(1,1),(value,f)=>value*ExactFraction.Parse(f.Operand));
+                    string product=PlayerNumberFormat.Times(combined.Numerator,combined.Denominator);
+                    ShowEffectSummary07(RevealText116(e)+"（"+count+" 张共用，合计 "+product+"）",true);
                 }
                 if(EffectGroup07("links"))foreach(string id in e.SourceEmitterIds.Where(id=>id!=e.StateOwnerId))Link07(e.StateOwnerId,id,e.EventId);
             }
             else if(reveals.Length>1)
             {
                 // Multiple real owners are one static list, never multiple competing wheels.
-                ShowEffectSummary07("错乱乘积结果："+string.Join(" · ",reveals.Select(e=>SourceName07(e.StateOwnerId)+" "+PlayerNumberFormat.Times(e.AfterValue))),true);
+                ShowEffectSummary07("错乱乘积结果："+string.Join(" · ",reveals.Select(e=>RevealText116(e,true))),true);
                 if(EffectGroup07("links"))foreach(var e in reveals)foreach(string id in e.SourceEmitterIds.Where(id=>id!=e.StateOwnerId))Link07(e.StateOwnerId,id,e.EventId);
             }
             if(beat.Phase==PresentationPhase.PostScore)PresentPostEffects07(beat);

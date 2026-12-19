@@ -226,14 +226,7 @@ namespace DiceCraft
             var scoring=enchants.Where(e=>e=="base10"||e=="mult2").ToArray();
             if(scoring.Length>0&&(source?.abilityId==null||!Config.Controller(source.abilityId).scoreEnchantEligible))
                 Art07DetailSection(list,"NoScoreTrigger","附魔不会触发","这张卡不参与计分，所以“"+string.Join("”“",scoring.Select(EnchantShort))+"”附魔不会触发。",ref y,672,true);
-            string current=ControllerStateLabel(item,true);
-            if(source?.abilityId=="C53")
-            {
-                if(item.definitionId!="C53")current+="\n"+Config.Controller("C53").details;
-                var last=ViewState.lastSubmission;
-                var draw=last?.snapshot?.resolvedRandomChoices?.FirstOrDefault(q=>q.ownerInstanceId==source.stateOwnerId);
-                if(draw!=null)current+="\n上一手抽到 "+PlayerNumberFormat.Times(draw.units2,2)+"（下一次重新抽）";
-            }
+            string current=RandomDetail116(source,ControllerStateLabel(item,true));
             if(!string.IsNullOrWhiteSpace(current))Art07DetailSection(list,"Current","当前状态",current.Trim(),ref y,672,true);
             var preview=Session.PreviewScoreRange();
             string trigger=preview==null?"锁定骰子后显示是否生效":preview.isRandom?"含随机结果，提交后才知道":preview.minimum.triggeredSourceIds.Contains(item.instanceId)?"会生效":"不会生效";

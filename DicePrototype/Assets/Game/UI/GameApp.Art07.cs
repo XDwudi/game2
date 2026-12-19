@@ -245,12 +245,32 @@ namespace DiceCraft
             =>PlayerNumberFormat.Ratio(ExactScoreMath.Parse(numerator),ExactScoreMath.Parse(denominator),9);
         // A multiplier chip has room for "×" plus about ten digit widths at 150% text: six integer digits and two decimals.
         private const int ChipDigits07=6;
+        private RandomMultiplierChoice RandomOverride116(string owner,string value)
+        {
+            int units=int.Parse(value,System.Globalization.CultureInfo.InvariantCulture);
+            return new RandomMultiplierChoice{ownerInstanceId=owner,units2=units,
+                position=Array.IndexOf(Config.Controller("C53").parameters.factorUnits2,units)};
+        }
+
+        private string RandomDrawLabel116(AbilitySource[] sources,RandomMultiplierChoice draw,string separator)
+        {
+            var owner=sources.Single(s=>s.emitterId==draw.ownerInstanceId);
+            int units=PresentationReceiptAdapter.DrawUnits2(Config,owner,draw);
+            string value=PlayerNumberFormat.Times(units,2);
+            var copy=sources.FirstOrDefault(s=>s.stateOwnerId==draw.ownerInstanceId&&s.star!=owner.star);
+            if(copy==null)return value;
+            int other=PresentationReceiptAdapter.DrawUnits2(Config,copy,draw);
+            return other==units?value:"钻石 "+value+separator+"一星 "+PlayerNumberFormat.Times(other,2);
+        }
+
         private void ShowRandomPreview07()
         {
             var preview=Session.PreviewScoreRange();var snapshot=Session.PreviewSnapshot();
             if(preview==null||snapshot==null)return;
-            var factors=preview.minimum.multiplierFactors.Where(f=>f.abilityId=="C53").ToArray();
-            string[] owners=factors.Select(f=>f.stateOwnerId).Distinct(StringComparer.Ordinal).ToArray();
+            var sources=ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot),snapshot.mimicBindings,snapshot.disabledControllerIds)
+                .Where(s=>s.abilityId=="C53").ToArray();
+            string[] owners=sources.Select(s=>s.stateOwnerId).Distinct(StringComparer.Ordinal).ToArray();
+            var tickets=Config.Controller("C53").parameters.factorUnits2;
             var p=Art07Modal("错乱乘积 · 可能的结果",496,400,1280,520);
             var list=UiKit.Scroll(p,"RandomBranches",24,96,1232,336,336);float y=0;
             string range=preview.isRandom?"随机结果范围 "+CompactScore(preview.minimum.score)+" — "+CompactScore(preview.maximum.score):"仅下一次调试覆盖 · 预计 "+CompactScore(preview.minimum.score);
@@ -259,23 +279,26 @@ namespace DiceCraft
             var cards=snapshot.equippedControllers;
             foreach(string owner in owners)
             {
-                var emitters=factors.Where(f=>f.stateOwnerId==owner).Select(f=>f.emitterId).ToArray();
-                string sharing=emitters.Length>1?"，模仿它的卡用同一个结果。":"。";
+                var linked=sources.Where(s=>s.stateOwnerId==owner).ToArray();
+                bool mixed=linked.Any(s=>s.star!=linked[0].star);
+                string sharing=mixed?"。模仿与原卡共用同一格，各按技能星级取倍率。":linked.Length>1?"，模仿它的卡用同一个结果。":"。";
                 var forced=ViewState.isDebug&&ViewState.debugWorkspace?ViewState.randomOverrides.FirstOrDefault(o=>o.kind=="C53"&&o.sourceId==owner):null;
-                Art07DetailSection(list,"RandomOwner"+owner,NameOf("C53")+"（"+CardPosition11(cards,owner)+"）","提交时才抽取倍率"+sharing+(forced==null?"":"\n仅下一次覆盖："+PlayerNumberFormat.Times(int.Parse(forced.value),2)),ref y,1200);
+                string note=forced==null?"":"\n仅下一次覆盖："+RandomDrawLabel116(linked,RandomOverride116(owner,forced.value),"，");
+                Art07DetailSection(list,"RandomOwner"+owner,NameOf("C53")+"（"+CardPosition11(cards,owner)+"）","提交时才抽取倍率"+sharing+note,ref y,1200);
             }
             if(owners.Length==1&&preview.isRandom)
             {
-                string owner=owners[0];int index=0;
-                foreach(int q in Config.Controller("C53").parameters.factorUnits2)
+                for(int index=0;index<tickets.Length;index++)
                 {
-                    var branch=snapshot.Clone();branch.resolvedRandomChoices=new[]{new RandomMultiplierChoice{ownerInstanceId=owner,units2=q}};
+                    var draw=new RandomMultiplierChoice{ownerInstanceId=owners[0],position=index,units2=tickets[index]};
+                    var branch=snapshot.Clone();branch.resolvedRandomChoices=new[]{draw};
                     var evaluated=ScoreCalculator.Preview(branch,Config);var exact=evaluated.minimum;
-                    float rowHeight=80;
-                    UiKit.Text(list,"RandomFactor"+index,PlayerNumberFormat.Times(q,2),0,y,240,rowHeight-8,26,UiKit.Paper);
+                    string label=RandomDrawLabel116(sources,draw,"\n");
+                    float rowHeight=label.Contains("\n")?104:80;
+                    UiKit.Text(list,"RandomFactor"+index,label,0,y,240,rowHeight-8,26,UiKit.Paper);
                     var score=UiKit.Text(list,"RandomScore"+index,CompactScore(exact.score),256,y,656,rowHeight-8,26,UiKit.Gold);score.overflowMode=TextOverflowModes.Ellipsis;
                     UiKit.Button(list,"RandomBranch"+index,"查看明细",944,y,240,64,()=>ShowBreakdown(branch,exact));
-                    y+=rowHeight;index++;
+                    y+=rowHeight;
                 }
             }
             else if(owners.Length>1)Art07DetailSection(list,"RandomMultiple","多张"+NameOf("C53"),"每张各抽一次倍率，这里只列出总分范围。",ref y,1200);

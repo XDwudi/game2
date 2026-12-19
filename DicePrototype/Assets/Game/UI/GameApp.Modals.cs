@@ -419,7 +419,7 @@ namespace DiceCraft
                     var sub=UiKit.Text(list,"GlobalStep"+i+"Bonus"+j,BonusSource111(entry,snapshot)+"：加成 "+Bonus111(entry.amount100),40,cursor,1410,33,23,UiKit.Muted);cursor+=FitHeight(sub,33)+4;
                 }
             }
-            string triggered=b.triggeredControllerIds.Length==0?"没有卡牌生效":string.Join(" · ",b.triggeredControllerIds.Select(NameOf));
+            string triggered=TriggeredCards116(b);
             var footer=UiKit.Text(list,"Triggered",triggered+"\n复制、染色等永久效果在计分后才发生，不影响这一手的分数。"+(effects.Length>0?(historical?"\n\n计分后发生了：\n":"\n\n提交后会发生：\n")+effects:""),12,cursor+12,1440,260,25,UiKit.Teal);
             list.sizeDelta=new Vector2(list.sizeDelta.x,Math.Max(620,cursor+FitHeight(footer,260)+36));
             UiKit.Button(p,"ScoreDrawerBack","返回",40,700,500,60,()=>ShowBreakdown(snapshot,b));
@@ -435,12 +435,32 @@ namespace DiceCraft
             float height=Math.Max(minimum,label.GetPreferredValues(label.text,label.rectTransform.rect.width,float.PositiveInfinity).y+4);
             label.rectTransform.sizeDelta=new Vector2(label.rectTransform.sizeDelta.x,height);return height;
         }
+        // RULES_DELTA 6.1-c: both readers use the same frozen counts. Zero has no multiplier step.
+        private string TriggeredCards116(ScoreBreakdown b)
+            =>b.triggeredControllerIds.Length==0?"没有卡牌生效":string.Join(" · ",b.triggeredControllerIds.Select(id=>
+                NameOf(id)+(id=="C158"&&b.repeatedScoresCounted==0?BoomerangCount116(b):"")));
+        private static string BoomerangCount116(ScoreBreakdown b)
+            =>b.repeatedScores>b.repeatedScoresCounted
+                ?$"（重复计分 {b.repeatedScores} 次，按 {b.repeatedScoresCounted} 次计）"
+                :$"（计入 {b.repeatedScoresCounted} 次）";
+        // The source can be a copy. Read the star that scored, never the current equipment or the rounded operand.
+        private string BoomerangPower116(ScoreBreakdown b,string emitterId)
+        {
+            var source=b.sourceStars?.FirstOrDefault(s=>s.emitterId==emitterId&&s.abilityId=="C158");
+            if(source==null||b.repeatedScoresCounted==0)return null;
+            return " ×"+Factor(Config.Controller("C158").ParametersFor(source.star).echoMultiplier100)+"^"+b.repeatedScoresCounted;
+        }
         private string ScoreStepSource07(ScoreStep step,SubmissionSnapshot snapshot=null,ScoreBreakdown breakdown=null)
         {
             // v1.1.1: "additive" is the one bonus line x(1 + A); the colour and the gold faces are entries of it.
             string label=step.sourceId!=null?NameOf(step.sourceId):step.kind=="glass"?"玻璃":step.kind=="unused_rolls"?"剩余掷骰奖励":step.kind=="hand"?"牌型倍率":step.kind=="additive"?(step.entries==null||step.entries.Length==0?"加成（没有加成）":"加成（共 "+step.entries.Length+" 项）"):step.kind=="red_group"?"红组倍率":step.kind=="floor"?"去掉小数":"加分";
             if(step.kind=="enchantment_base")label+=" · 附魔";
             if(step.kind=="retrigger")label+=" · 再计一次";
+            if(step.kind=="controller"&&step.sourceId=="C158"&&breakdown!=null)
+            {
+                if(!HalvedStep112(step,snapshot))label+=BoomerangPower116(breakdown,step.emitterId);
+                label+=BoomerangCount116(breakdown);
+            }
             // p1.0.0: boss modifier and item steps.
             if(step.kind=="sealed")label+=" · 封印";
             if(step.kind=="boss_hand")label+=" · 牌型倍率";

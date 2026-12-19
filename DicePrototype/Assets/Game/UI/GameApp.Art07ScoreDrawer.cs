@@ -106,7 +106,7 @@ namespace DiceCraft
                     Row("Global"+i+"Bonus"+j,"　"+BonusSource111(entry,snapshot),"加成 "+PlayerNumberFormat.Ratio(before,100)+" + "+PlayerNumberFormat.Ratio(entry.amount100,100),"加成 "+PlayerNumberFormat.Ratio(running,100),23,UiKit.Muted);
                 }
             }
-            string triggered=b.triggeredControllerIds.Length==0?"没有卡牌生效":string.Join(" · ",b.triggeredControllerIds.Select(NameOf));
+            string triggered=TriggeredCards116(b);
             var footer=UiKit.Text(list,"Triggered",triggered+"\n复制、染色等永久效果在计分后才发生，不影响这一手的分数。"+(effects.Length>0?(historical?"\n\n计分后发生了：\n":"\n\n提交后会发生：\n")+effects:""),8,cursor+12,contentWidth,260,25,UiKit.Teal);
             list.sizeDelta=new Vector2(list.sizeDelta.x,cursor+FitHeight(footer,260)+36);
             if(lastCompleteRow>=viewportHeight*.6f && list.sizeDelta.y>viewportHeight)

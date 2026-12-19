@@ -430,16 +430,27 @@ namespace DiceCraft
             float y=560;
             AbilitySource[] sources;
             try{sources=ControllerRules.ResolveSources(debugDraft.controllers,debugDraft.mimicBindings);}catch(ArgumentException){UiKit.Text(p,"InvalidBinding","复制绑定存在环或非法目标；应用前需修正。",10,y,1430,65,24,UiKit.Red);return;}
-            foreach(var source in sources.Where(s=>s.abilityId=="C53"||s.abilityId=="C45").GroupBy(s=>s.stateOwnerId).Select(g=>g.First()))
-            {string kind=source.abilityId,id=source.stateOwnerId;DrawBranchButton(p,kind,id,kind=="C53"?new[]{"2","4","6","8","10","12","14","16","1"}:new[]{"red","blue"},y);y+=64;}
+            // Overrides use distinct one-star values. Keep the existing integer choices first.
+            var tickets=Config.Controller("C53").parameters.factorUnits2.Distinct().OrderBy(v=>v%2)
+                .Select(v=>v.ToString(CultureInfo.InvariantCulture)).ToArray();
+            foreach(var group in sources.Where(s=>s.abilityId=="C53"||s.abilityId=="C45").GroupBy(s=>s.stateOwnerId))
+            {
+                string kind=group.First().abilityId;
+                DrawBranchButton(p,kind,group.Key,kind=="C53"?tickets:new[]{"red","blue"},y,group.ToArray());y+=64;
+            }
             foreach(var source in sources.Where(s=>s.abilityId=="C42")){DrawBranchButton(p,"C42",source.emitterId,new[]{"break","keep"},y);y+=64;}
             foreach(var die in debugDraft.dice.Where(d=>d.isGlass)){DrawBranchButton(p,"Glass",die.dieId,new[]{"break","keep"},y);y+=64;}
             UiKit.Text(p,"OverrideCount","指定分支 "+debugDraft.randomOverrides.Count+" 项；查看预览不会消耗随机数。",10,y+5,1430,60,24,UiKit.Gold);
         }
-        private void DrawBranchButton(Transform p,string kind,string id,string[] options,float y)
+        private void DrawBranchButton(Transform p,string kind,string id,string[] options,float y,AbilitySource[] linked=null)
         {
             var old=debugDraft.randomOverrides.FirstOrDefault(x=>x.kind==kind&&x.sourceId==id);string value=old?.value;
-            string text=kind=="C53"&&value!=null?"×"+(int.Parse(value)/2m).ToString("0.#"):value??"随机";
+            string text=value??"随机";
+            if(kind=="C53"&&value!=null)
+            {
+                var draw=RandomOverride116(id,value);
+                text="第 "+(draw.position+1)+" 格 · "+RandomDrawLabel116(linked,draw,"，");
+            }
             UiKit.Button(p,"Branch"+kind+id,kind+" / "+id+" ："+text+" >",10,y,1440,50,()=>{debugDraft.randomOverrides.RemoveAll(x=>x.kind==kind&&x.sourceId==id);int index=Array.IndexOf(options,value);if(index+1<options.Length)debugDraft.randomOverrides.Add(new DebugRandomOverride{kind=kind,sourceId=id,value=options[index+1]});DraftChanged();});
         }
         private int NextDebugItemSerial()

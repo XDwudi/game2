@@ -783,6 +783,25 @@ namespace DiceCraft
             return true;
         }
 
+        private string RandomDetail116(AbilitySource source, string current)
+        {
+            if (source?.abilityId != "C53") return current;
+            if (source.emitterDefinitionId == "C41")
+            {
+                var copy = CardCopy116("C53", source.star);
+                if (copy != null) current += "\n" + string.Join("，", copy.tips);
+            }
+            // A card may have changed star or moved since the last hand. Read that hand's frozen source.
+            var snapshot = ViewState.lastSubmission?.snapshot;
+            var draw = snapshot?.resolvedRandomChoices?.FirstOrDefault(q => q.ownerInstanceId == source.stateOwnerId);
+            if (draw == null) return current;
+            var previous = ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot), snapshot.mimicBindings, snapshot.disabledControllerIds)
+                .FirstOrDefault(s => s.emitterId == source.emitterId && s.abilityId == "C53" && s.stateOwnerId == source.stateOwnerId);
+            if (previous == null) return current;
+            int units = PresentationReceiptAdapter.DrawUnits2(Config, previous, draw);
+            return (string.IsNullOrEmpty(current) ? "" : current + "\n") + "上一手抽到 " + PlayerNumberFormat.Times(units, 2) + "（下一次重新抽）";
+        }
+
         private bool CardDetails114(ControllerInstance item, ShopOffer offer, bool selling)
         {
             if (item == null) return false;
@@ -816,17 +835,8 @@ namespace DiceCraft
             else if (star == 1) Section("DiamondPreview116", CardFaceView116.PreviewHeading(Config, unique), CardCopy116(item.definitionId, 2).effect);
             string current = held ? ControllerStateLabel(item, true) : Art07OfferState(item, forDetails: true);
             if (held) current = string.Join("\n", new[] { current, CardFaceView116.MergeHint(Config, ViewState.controllers, item) }.Where(v => !string.IsNullOrWhiteSpace(v)));
-            if (held && item.definitionId == "C41")
-            {
-                var source = ViewSources.FirstOrDefault(s => s.emitterId == item.instanceId);
-                if (source?.abilityId == "C53")
-                {
-                    current += "\n" + Config.Controller("C53").details;
-                    var last = ViewState.lastSubmission?.snapshot?.resolvedRandomChoices?
-                        .FirstOrDefault(q => q.ownerInstanceId == source.stateOwnerId);
-                    if (last != null) current += "\n上一手抽到 " + PlayerNumberFormat.Times(last.units2, 2) + "（下一次重新抽）";
-                }
-            }
+            if (held && (item.definitionId == "C41" || item.definitionId == "C53"))
+                current = RandomDetail116(ViewSources.FirstOrDefault(s => s.emitterId == item.instanceId), current);
             var growth = GrowthNote114(item, held);
             if (growth != null) current = string.IsNullOrWhiteSpace(current) ? growth : current + "\n" + growth;
             if (held && PlayPhase11) current = string.Join("\n", new[] { current, HandNote114(item) }.Where(v => !string.IsNullOrEmpty(v)));

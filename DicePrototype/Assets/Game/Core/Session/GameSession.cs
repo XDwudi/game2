@@ -331,9 +331,10 @@ namespace DiceCraft.Core
             lock (gate)
             {
                 if (state == null || state.stage == null) return Array.Empty<CycleStageView>();
-                bool ahead = state.phase == "Shop" || state.phase == "StageSettlement" || state.phase == "RunWon";
-                // v1.1.6 (M3): once the run is in endless mode the next stage may lie past stage 24 (an endless group's three
-                // stages, read through the same entry); before that the view stops at the main line's last cycle.
+                // T-03, T-06: only a continuing endless settlement plans the next group after a boss.
+                // A terminal settlement stays on the cleared stage, just as it will after Continue.
+                bool ahead = state.phase == "Shop" || state.phase == "RunWon"
+                    || (state.phase == "StageSettlement" && (!state.endless || state.stage.settlementContinuation == "Shop"));
                 int next = state.stage.stageIndex + (ahead && state.stage.settled ? 1 : 0);
                 int focus = state.endless ? next : Math.Min(StageTable.FinalMainIndex(cfg), next), first = focus / 3 * 3; var plan = PlanOf(state, focus);
                 return Enumerable.Range(first, 3).Select(i =>

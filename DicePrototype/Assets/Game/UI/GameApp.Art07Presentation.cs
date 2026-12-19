@@ -200,23 +200,6 @@ namespace DiceCraft
                 if(receipt07.ComboTier>0&&(art07Prefabs==null||art07Prefabs.Length==0))UiKit.Outline(effects07,"ComboRing",l.chips.x-6,l.chips.y-6,l.chips.width+12,l.chips.height+12,UiKit.Gold,2+receipt07.ComboTier);
             }
         }
-        /// <summary>v1.1.3: "×1.1^n" when an exact operand is (11/10)^n, n ≥ 1; null otherwise (a halved factor under
-        /// MultiplierHalf keeps its decimal).</summary>
-        public static string BoomerangTimes113(string operand)
-        {
-            int slash=operand==null?-1:operand.IndexOf('/');if(slash<=0)return null;
-            var num=ExactScoreMath.Parse(operand.Substring(0,slash));var den=ExactScoreMath.Parse(operand.Substring(slash+1));
-            if(den.Sign<=0||num<=den)return null;
-            System.Numerics.BigInteger a=11,b=10;
-            for(int n=1;n<=512;n++)
-            {
-                var left=a*den;var right=b*num;
-                if(left==right)return "×1.1^"+n;
-                if(left>right)return null;
-                a*=11;b*=10;
-            }
-            return null;
-        }
         private static long ParseLong09(string value)=>long.TryParse(value,System.Globalization.NumberStyles.Integer,System.Globalization.CultureInfo.InvariantCulture,out long parsed)?parsed:0;
         /// <summary>v1.1 (W09): the committed total multiplier as a decimal with its sign ("×140.4").</summary>
         private string ReceiptMultiplier07(int fullDigits=PlayerNumberFormat.FullDigits)
@@ -229,8 +212,13 @@ namespace DiceCraft
                 case "committed":return "提交";
                 case "die_pips":name="点数";break;
                 case "contribution":case "controller_die":case "controller_base":case "controller":
-                    // v1.1.3 (RULES_DELTA 10): 回旋镖 reads ×1.1^n (n repeated scores), not a long decimal.
-                    if(e.EffectFamily=="controller"&&e.AbilityId=="C158"&&BoomerangTimes113(e.Operand) is string power)return NameOf("C158")+" "+power;
+                    if(e.EffectFamily=="controller"&&e.AbilityId=="C158"&&lastPresentationAfter07?.lastSubmission?.breakdown is ScoreBreakdown b)
+                    {
+                        // MultiplierHalf halves the excess of the whole factor once. Keep its committed value.
+                        bool halved=ControllerRules.ModifierHas(Config,lastPresentationAfter07.lastSubmission.snapshot.modifierId,"MultiplierHalf");
+                        string power=halved?null:BoomerangPower116(b,e.EmitterId);
+                        return NameOf("C158")+(power??" "+OperationText07(e.Operation,e.Operand))+(halved?HalvedMark112:"")+BoomerangCount116(b);
+                    }
                     name=e.AbilityId==null?"卡牌":NameOf(e.AbilityId);break;
                 case "retrigger":name=(e.AbilityId==null?"卡牌":NameOf(e.AbilityId))+" 再计一次";break;
                 // p1.0.0 boss, item and face-growth events
@@ -260,7 +248,7 @@ namespace DiceCraft
                 case "enchantment_additive":return "附魔 加成 +"+DisplayFraction07(e.Operand);
                 case "effective_pip":name="点数算作";break;case "effective_color":name="颜色算作";break;
                 case "red_group_key":return "红色1点按红色4点分组";case "red_group_merge":return "所有红骰算作一组";case "short_straight":return "简化顺子成立";
-                case "random_reveal":return "错乱乘积 "+PlayerNumberFormat.Times(e.AfterValue);
+                case "random_reveal":return RevealText116(e);
                 case "final_score":return "本手得分 "+CompactScore(e.AfterValue);
                 case "SubmissionIncome":return "提交得 +"+e.AfterValue+" 金币";
                 case "stage_income":return "本关结算 +"+e.Operand+" 金币";

@@ -363,7 +363,55 @@ namespace DiceCraft.Tests
             });
             s = Qualified(s); Do(s, CommandKind.EndStage);
             Assert.That((s.State.phase, s.State.stage.settlementContinuation, s.State.endlessStoppedAt, s.State.EndlessStagesCleared()), Is.EqualTo(("StageSettlement", GameSession.EndlessEndedPhase, 2, 1)));
+            Assert.That(s.CycleView().Single(v => v.current).stageIndex, Is.EqualTo(24), "a terminal settlement stays on the cleared stage");
             Do(s, CommandKind.Continue); Assert.That((s.State.phase, s.State.failureReason), Is.EqualTo((GameSession.EndlessEndedPhase, "NoPermanentDice")));
+        }
+
+        /// <summary>E06 (T-03, T-06, T-11): submitting the last glass die on the first endless boss settles the stage.
+        /// The handbook can read the cycle during settlement, after a reload and after Continue. Only a shop leads to group 2.</summary>
+        [TestCase(54, true)]  // glass ticket 14
+        [TestCase(53, false)] // glass ticket 15
+        public void V116_E06_BossSettlementShowsOnlyThePlannedGroup(int seed, bool breaks)
+        {
+            var s = Endless((uint)seed); Leave(s); s = Clear(s); Leave(s); s = Clear(s); Leave(s);
+            s = Normal(s, x => { x.dice = x.dice.Take(1).ToList(); x.dice[0].isGlass = true; });
+            Do(s, CommandKind.StartStage); s = Qualified(s); s = Normal(s, x => x.stage.remainingSubmissions = 1);
+            Do(s, CommandKind.Roll); Lock(s, s.State.dice.Single().dieId);
+            var before = s.State;
+            Assert.That((before.endlessStage, before.stage.stageKind, before.endlessGroups.Count), Is.EqualTo((3, "boss", 1)));
+            Assert.That(s.CycleView().Single(v => v.current).stageIndex, Is.EqualTo(26));
+
+            var receipt = Do(s, CommandKind.Submit).receipt;
+            var settled = s.State; string continuation = breaks ? GameSession.EndlessEndedPhase : "Shop";
+            Assert.That(receipt.randomResults.Single(r => r.kind == "Glass").rawTicket, Is.EqualTo(breaks ? 14 : 15));
+            Assert.That(receipt.effects.Any(e => e.kind == "DieBroken"), Is.EqualTo(breaks));
+            Assert.That((settled.phase, settled.stage.settlementContinuation, settled.endlessStoppedAt, settled.EndlessStagesCleared()),
+                Is.EqualTo(("StageSettlement", continuation, breaks ? 4 : 0, 3)));
+            Assert.That(settled.endlessGroups.Count, Is.EqualTo(breaks ? 1 : 2));
+            Assert.That(receipt.randomResults.Any(r => r.stream == "stage"), Is.EqualTo(!breaks));
+            if (breaks) Assert.That(settled.stageRngState, Is.EqualTo(before.stageRngState));
+
+            void CheckCycle(GameSession session)
+            {
+                string hash = GameSession.StateHash(session.State);
+                var view = session.CycleView();
+                Assert.That(view.Select(v => v.stageIndex), Is.EqualTo(breaks ? new[] { 24, 25, 26 } : new[] { 27, 28, 29 }));
+                Assert.That(view.Single(v => v.current).stageIndex, Is.EqualTo(breaks ? 26 : 27));
+                Assert.That(view.All(v => v.cleared == breaks), Is.True);
+                var plan = settled.endlessGroups.Last();
+                Assert.That((view[2].modifierId, view[2].lootKind), Is.EqualTo((plan.modifierId, plan.lootKind)));
+                Assert.That(GameSession.StateHash(session.State), Is.EqualTo(hash), "reading the cycle changes no state or random stream");
+            }
+            CheckCycle(s);
+            using (var store = new Store(cfg))
+            {
+                store.Save(settled); s = new GameSession(cfg, new MemorySaveStore(), store.Load());
+            }
+            Assert.That(GameSession.StateHash(s.State), Is.EqualTo(GameSession.StateHash(settled)));
+            CheckCycle(s);
+            Do(s, CommandKind.Continue);
+            Assert.That(s.State.phase, Is.EqualTo(continuation));
+            CheckCycle(s);
         }
 
         // ---- M3-8: saves, illegal states, limits, the debug interface (10.4-c, 12-c) --------------------------------------
