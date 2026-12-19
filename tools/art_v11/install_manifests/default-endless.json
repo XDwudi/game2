@@ -1,0 +1,17 @@
+{
+  "style": "default",
+  "endless": [
+    {
+      "id": "endless",
+      "asset": "DicePrototype/Assets/Art/Art11/Endless/illustration_endless.png",
+      "revision": "r01",
+      "sha256": "af12b3fd83895c0a9f6a6cd1964f691c64ce8f17441a2b28fb11f9fd6160849f",
+      "bytes": 1446164,
+      "size": [
+        1254,
+        1254
+      ],
+      "record": "ArtSource/Art11/default/endless/r01/record.json"
+    }
+  ]
+}

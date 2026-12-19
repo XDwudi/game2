@@ -1,0 +1,119 @@
+{
+  "schema": "artgen-record-1",
+  "toolVersion": "artgen-1.2",
+  "jobId": "V116-DEFAULT-ENDLESS",
+  "jobPath": "ArtSource/Art11/default/endless/job.json",
+  "jobSha256": "8db1bd2e2ec002e675292649dbe2a8f87084a9803069c0aa22db18f97bf96a6b",
+  "category": "illustration",
+  "revision": "r01",
+  "mode": "new",
+  "transparentRequired": true,
+  "content": null,
+  "styleKit": {
+    "path": "ArtSource/StyleKit/style_kit.json",
+    "sha256": "5f00f52efd6b81276d5458aa5997eb55ff037113031a6089c6ebd11714ce0021",
+    "kitVersion": "style-kit-1.1",
+    "status": "PROPOSED: anchors picked by AI from the shipped v0.71 illustration set; awaiting user confirmation (docs/art/STYLE_GUIDE.md section 7)"
+  },
+  "references": [
+    {
+      "index": 1,
+      "path": "ArtSource/StyleKit/plates/illustration_plate_style-kit-1.png",
+      "sha256": "a653982f60b065b968c92551074e45e8666952b9a5fe38a4a91e661a55a5581c",
+      "role": "STYLE PLATE: eight finished illustrations from this game on a plain ivory backdrop. Copy their rendering exactly (outline weight, flat planes, halftone, colour roles, viewpoint, lighting). Do not copy their subjects, their layout or the backdrop."
+    }
+  ],
+  "prompt": {
+    "imagePromptPath": "ArtSource/Art11/default/endless/r01/prompt.txt",
+    "imagePromptFileSha256": "40067667c47bc3f324e80c8a080c6ae128fc07c1fe99c117d950de42f4325698",
+    "agentRequestPath": "ArtSource/Art11/default/endless/r01/codex-request.txt",
+    "agentRequestFileSha256": "0906cee37bc999ec38612f42a777911e3127b5e67949b0439f625e0f89af344d"
+  },
+  "codex": {
+    "command": [
+      "C:\\Users\\f\\AppData\\Local\\OpenAI\\Codex\\bin\\034f5d60a335ec94\\codex.exe"
+    ],
+    "version": "codex-cli 0.179.0-alpha.5.1",
+    "exitCode": 0,
+    "threadId": "01a28b82-69f1-7cf1-8167-b4bfe2ea8134",
+    "sessionLog": "C:\\Users\\f\\.codex\\sessions\\2026\\12\\18\\rollout-2026-12-18T18-35-09-01a28b82-69f1-7cf1-8167-b4bfe2ea8134.jsonl",
+    "agentModel": "gpt-6.3-astra",
+    "usage": {
+      "input_tokens": 33558,
+      "cached_input_tokens": 26760,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 773,
+      "reasoning_output_tokens": 49
+    },
+    "durationSeconds": 76.0,
+    "quotaUsedPercentFirst": 29.0,
+    "quotaUsedPercentLast": 29.0
+  },
+  "imageTool": {
+    "name": "image_gen.imagegen (Codex built-in)",
+    "modelSnapshot": "not exposed by the tool; OpenAI documents the built-in tool as gpt-image-2",
+    "generations": [
+      {
+        "id": "exec-278768ab-e600-4e7c-8aee-aad935633dd7",
+        "kind": "image_gen.generation",
+        "status": "completed",
+        "failure": null,
+        "revisedPrompt": "Create ONE standalone card-theme illustration. Subject: a short spiral stone staircase winding down into a round open shaft whose bottom is out of sight, the shaft edged by a low ring of stone blocks, a single die resting on the top step at the rim as if about to go down, two short curved motion strokes following the stairs downward. The steps turn out of view inside the shaft so the descent reads as going on without end. The die is an opaque ivory die with dark ink pips, no red or blue pips. Item-specific restrictions: no door, gate, ladder or arrow; no landscape, grass or ground beyond the stone ring; no light rays, glow or flames inside the shaft; no figures; no signs, marks, numbers or lettering on the stones.\nStyle: Match the STYLE PLATE (reference image 1) exactly. High-resolution limited-colour screen-print illustration: bold, even dark petrol-ink outlines; broad flat colour planes; one hard-edged shadow plane per form; fine halftone dots only inside shaded planes; small crisp ivory highlights; light from the upper left. Objects are chunky, simplified and slightly toy-like, seen in three-quarter view from slightly above. Ceramic dice are rounded warm-ivory cubes with dark ink pips unless the subject asks for red or blue pips.\nColour roles: Warm ivory #F4E8CB for lit surfaces and dark petrol #173E40 for shadow planes, bases and dark parts carry most of the picture; ink #162629 for outlines and pips. Accents only, each on a few small areas: coral red #EC655D, cyan blue #55B6D9, amber gold #F3BA58 (amber only for coins, brass, rewards or a single highlight). No other hues, no gradients, no glow.\nComposition: One cohesive subject group of at most three objects, centred on a square canvas; the subject spans roughly 70 to 95 percent of the canvas width without touching the edges, with even transparent margin on every side; the silhouette must stay readable at 64 pixels. Two or three short action strokes or a small spark near the upper left of the subject are allowed when they express the effect (usually cyan; coral or ink when the subject is red or dark).\nOutput: True transparent alpha background with no backdrop of any colour. A single finished illustration, not a sheet of variants.\nAvoid: text, letters, numbers, labels, prices, card frames, UI elements, paper or coloured backdrop, ground scenery, checkerboard, a drop-shadow slab under the object, photorealism, 3D-render look, soft airbrush gradients, pixel art, neon glow, grunge, torn or burnt paper, human characters, expressive faces.",
+        "transparentBackground": true,
+        "inputImages": [
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\plates\\illustration_plate_style-kit-1.png",
+            "sha256": "a653982f60b065b968c92551074e45e8666952b9a5fe38a4a91e661a55a5581c"
+          }
+        ],
+        "savedPath": "C:\\Users\\f\\.codex\\generated_images\\01a28b82-69f1-7cf1-8167-b4bfe2ea8134\\exec-278768ab-e600-4e7c-8aee-aad935633dd7.png",
+        "generationId": "d498fcac-f844-4905-8386-686e9a7bd1e0"
+      }
+    ],
+    "runChecks": {
+      "imageCallCount": 1,
+      "generationCount": 1,
+      "callReferencedImagePaths": [
+        "E:/agent_workspace/gpt/game2/ArtSource/StyleKit/plates/illustration_plate_style-kit-1.png"
+      ],
+      "modelInputImages": [
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\plates\\illustration_plate_style-kit-1.png",
+          "sha256": "a653982f60b065b968c92551074e45e8666952b9a5fe38a4a91e661a55a5581c"
+        }
+      ],
+      "transparentRequested": true,
+      "callPromptExact": true,
+      "revisedPromptExact": true
+    }
+  },
+  "output": {
+    "sourcePath": "C:\\Users\\f\\.codex\\generated_images\\01a28b82-69f1-7cf1-8167-b4bfe2ea8134\\exec-278768ab-e600-4e7c-8aee-aad935633dd7.png",
+    "archivedPath": "ArtSource/Art11/default/endless/r01/original.png",
+    "sha256": "af12b3fd83895c0a9f6a6cd1964f691c64ce8f17441a2b28fb11f9fd6160849f",
+    "copiedByteIdentical": true,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "transparentShare": 0.4592,
+    "alphaBounds": [
+      100,
+      93,
+      1154,
+      1188
+    ],
+    "subjectWidthShare": 0.8405,
+    "subjectHeightShare": 0.8732,
+    "subjectAreaShare": 0.5342
+  },
+  "runValid": true,
+  "runProblems": [],
+  "status": "CANDIDATE: review pending",
+  "recordedUtc": "2026-12-18T23:36:25.539725+00:00"
+}

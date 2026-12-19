@@ -66,6 +66,14 @@
       "cues": ["Three distinguishable outlines and a soft bag silhouette, unlike L5's single die in a rigid box.", "Keep the potion neutral in color so it does not name a specific item."],
       "avoid": ["no red or blue potion", "no coins", "no letters or runes on the scroll or charm"],
       "function": "三种各不相同的道具，最多领取三件，数量仍受道具栏限制。"
+    },
+    "L7": {
+      "name": "钻石升级",
+      "mainObject": "one upright blank card with a cut diamond being set into it by tweezers",
+      "subject": "a single blank card standing upright, one large cut diamond held in a small claw setting at the middle of the card face, a pair of jeweller's tweezers still touching the diamond from the upper right as if it has just been set, two short spark strokes beside the diamond",
+      "cues": ["Exactly one card silhouette, never a fan of cards, so it reads apart from L1 and L2 at small size.", "The gem is a classic cut-diamond outline with a flat top and a pointed bottom and a few straight facet lines, large enough to read at 96 pixels.", "Only the small claw setting carries a reward-gold accent; the card face stays blank apart from the diamond."],
+      "avoid": ["no star shape anywhere and no star-shaped gem", "no second card", "no ring, necklace, crown or jewellery display case", "no hammer or anvil", "no arrows or chevrons", "no marks, symbols or lettering on the card"],
+      "function": "选1张一星卡牌升为钻石卡。一张卡上正被镶进一颗切割钻石，表示把一张卡升为钻石；单张卡与 L1、L2 的三张卡扇区分，不画星标与数字。"
     }
   }
 }

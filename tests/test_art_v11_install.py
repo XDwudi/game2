@@ -173,7 +173,10 @@ class InstalledArtTests(unittest.TestCase):
             manifest = json.loads((MANIFESTS / f"{style}-loot.json").read_bytes())
             self.assertEqual(manifest["style"], style)
             entries = manifest["loot"]
-            self.assertCountEqual((e["id"] for e in entries), [f"L{i}" for i in range(1,7)])
+            # p1.1.6 (RULES_DELTA v116 4-a; TEST_CHANGES W8A-02): the default style has the seventh reward L7 since W8a;
+            # the five other styles get theirs after CP1.
+            kinds = 8 if style == "default" else 7
+            self.assertCountEqual((e["id"] for e in entries), [f"L{i}" for i in range(1,kinds)])
             for entry in entries:
                 folder = ART / style / "loot" / entry["id"]
                 revision = entry["revision"]
@@ -192,7 +195,7 @@ class InstalledArtTests(unittest.TestCase):
                 self.assertEqual(record["output"]["sha256"],entry["sha256"])
                 self.assertNotIn(entry["sha256"],seen_hashes,style+"/"+entry["id"])
                 seen_hashes.add(entry["sha256"])
-        self.assertEqual(len(seen_hashes),36)
+        self.assertEqual(len(seen_hashes),37)  # p1.1.6 W8a: 36 + the default L7 (TEST_CHANGES W8A-02)
 
     def test_tool_check_passes_on_the_repository(self):
         result = subprocess.run([sys.executable, "-B", str(TOOL), "--check"], cwd=ROOT, capture_output=True, text=True,

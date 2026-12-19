@@ -46,7 +46,9 @@ namespace DiceCraft.Tests
             string report=Path.Combine(dir,"reward-render.txt");
             try
             {
-                Assert.That(app.Config.lootKinds.Select(k=>k.id),Is.EquivalentTo(Enumerable.Range(1,6).Select(n=>"L"+n)));
+                // p1.1.6 (RULES_DELTA v116 4-a; v116 TEST_CHANGES W8A-05): seven reward kinds, L7 "钻石升级" with its W8a picture.
+                // The five other styles (PLAY_V23) need their own L7 pictures, drawn after CP1.
+                Assert.That(app.Config.lootKinds.Select(k=>k.id),Is.EquivalentTo(Enumerable.Range(1,7).Select(n=>"L"+n)));
                 foreach(var kind in app.Config.lootKinds)
                 {
                     var fixture=BeforeBossLoot15(kind.id);

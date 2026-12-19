@@ -98,13 +98,20 @@ namespace DiceCraft.Presentation.Tests
             TestContext.WriteLine("W22i: RGBA32 fallback after scaling: "+uncompressed.Count+": "+string.Join(", ",uncompressed));
         }
 
+        /// <summary>p1.1.6 (RULES_DELTA v116 4-a; v116 TEST_CHANGES W8A-04): the default style draws seven rewards (L7 since W8a);
+        /// the five other styles draw six until their L7 pictures come after CP1.</summary>
+        private const int DefaultLoot=7,StyleLoot=6;
+
         [Test] public void V114_DefaultContentUsesTheSameSamplingAtEveryResolution()
         {
             var cards=Pngs("Assets/Art/Art071/Illustrations");
             var loot=Pngs("Assets/Art/Art11/Loot");
             Assert.That(cards.Length,Is.EqualTo(Content));
-            Assert.That(loot.Length,Is.EqualTo(6));
-            foreach(string asset in cards.Concat(loot))
+            Assert.That(loot.Length,Is.EqualTo(DefaultLoot));
+            // V1.1.6 W8a: the won page's endless-entry picture is sampled like the default illustrations.
+            var endless=Pngs("Assets/Art/Art11/Endless");
+            Assert.That(endless.Select(Path.GetFileName),Is.EqualTo(new[]{"illustration_endless.png"}));
+            foreach(string asset in cards.Concat(loot).Concat(endless))
             {
                 var importer=(TextureImporter)AssetImporter.GetAtPath(asset);
                 Assert.That(importer,Is.Not.Null,asset);
@@ -126,7 +133,7 @@ namespace DiceCraft.Presentation.Tests
                 var pictures=style=="default"
                     ? Pngs("Assets/Art/Art071/Illustrations").Concat(Pngs("Assets/Art/Art11/Loot")).ToArray()
                     : Pngs("Assets/Resources/Themes/"+style+"/Art").Where(p=>Path.GetFileName(p).StartsWith("illustration_")).ToArray();
-                Assert.That(pictures.Length,Is.EqualTo(Content+6),style);
+                Assert.That(pictures.Length,Is.EqualTo(Content+(style=="default"?DefaultLoot:StyleLoot)),style);
                 long bytes=0,runtime=0;int compressed=0;
                 foreach(string asset in pictures)
                 {

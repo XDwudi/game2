@@ -40,10 +40,27 @@ namespace DiceCraft
         public bool EndlessEntryRecordKnown116(string runId)=>runId!=null&&endlessEntryRecord116.ContainsKey(runId);
         /// <summary>The design rectangle of the endless block under the won page's paper (x, y, w, h).</summary>
         public static readonly Rect EndlessOfferRect116=new Rect(64,932,1824,136);
+        /// <summary>V1.1.6 W8a: the default style's endless-entry picture (Assets/Art/Art11/Endless, bound in the Bootstrap scene
+        /// like the loot pictures; tools/art_v11/install_art.py --endless).</summary>
+        public Sprite endlessIllustration116;
+        /// <summary>W8a: the picture's square in the endless block (design units, inside the block) and the gap before the text.</summary>
+        public const float EndlessPictureSize116=112,EndlessPictureGap116=16;
+
+        /// <summary>The style's own endless-entry picture (Resources/Themes/&lt;style&gt;/Art/illustration_endless, after CP1), else
+        /// the default's; a style that draws the default's is logged like a missing loot picture.</summary>
+        private Sprite EndlessPictureSprite116()
+        {
+            const string name="illustration_endless";
+            var themed=ThemeRegistry.Current?.ContentArt(name);
+            if(themed!=null)return themed;
+            if(endlessIllustration116==null||ThemeId11!=GameTheme.DefaultId)RecordMissingArt15(name,endlessIllustration116==null?"placeholder":"default");
+            return endlessIllustration116;
+        }
 
         /// <summary>
-        /// The block under the won page: title, the three lines and "进入无尽". Hidden in practice and outside the won state; a
-        /// refused button says the session's reason. The other buttons stay on the page: not entering is "结束挑战".
+        /// The block under the won page: the endless-entry picture (W8a) on the left, then the title and the three lines, and
+        /// "进入无尽". Hidden in practice and outside the won state; a refused button says the session's reason. The other
+        /// buttons stay on the page: not entering is "结束挑战". Without a picture the text starts at the block's padding.
         /// </summary>
         private void DrawEndlessOffer116()
         {
@@ -51,13 +68,22 @@ namespace DiceCraft
             if(offer==EndlessView116.Offer.Hidden)return;
             var r=EndlessOfferRect116;
             var panel=Surface11(main,"EndlessOffer116",r.x,r.y,r.width,r.height,"ui_section_panel",UiKit.Section(UiKit.Panel));
-            const float pad=24,buttonW=376,buttonH=80;float textW=r.width-pad*3-buttonW;
-            var heading=NoWrap11(UiKit.Text(panel,"EndlessOfferTitle116",EndlessView116.OfferTitle,pad,6,textW,36,24,LabelOn11(panel,UiKit.Gold)));
+            const float pad=24,buttonW=376,buttonH=80;
+            var sprite=EndlessPictureSprite116();
+            float textX=pad;
+            if(sprite!=null)
+            {
+                var picture=UiKit.Box(panel,"EndlessOfferPicture116",pad,(r.height-EndlessPictureSize116)*.5f,EndlessPictureSize116,EndlessPictureSize116,Color.white).GetComponent<Image>();
+                picture.sprite=sprite;picture.type=Image.Type.Simple;picture.preserveAspect=true;picture.raycastTarget=false;
+                textX=pad+EndlessPictureSize116+EndlessPictureGap116;
+            }
+            float textW=r.width-textX-pad*2-buttonW;
+            var heading=NoWrap11(UiKit.Text(panel,"EndlessOfferTitle116",EndlessView116.OfferTitle,textX,6,textW,36,24,LabelOn11(panel,UiKit.Gold)));
             heading.fontStyle=FontStyles.Bold;UiKit.Role(heading,TextRole.SectionTitle);
             float size=Body11(20),line=31;
             for(int i=0;i<EndlessView116.OfferRules.Length;i++)
             {
-                var rule=NoWrap11(UiKit.Text(panel,"EndlessOfferRule116_"+(i+1),(i+1)+". "+EndlessView116.OfferRules[i],pad,42+i*line,textW,line,size,LabelOn11(panel,UiKit.TextColor),TextAlignmentOptions.MidlineLeft));
+                var rule=NoWrap11(UiKit.Text(panel,"EndlessOfferRule116_"+(i+1),(i+1)+". "+EndlessView116.OfferRules[i],textX,42+i*line,textW,line,size,LabelOn11(panel,UiKit.TextColor),TextAlignmentOptions.MidlineLeft));
                 float w=rule.GetPreferredValues(rule.text).x;if(w>textW)rule.fontSize*=textW/w;
             }
             bool open=offer==EndlessView116.Offer.Open;

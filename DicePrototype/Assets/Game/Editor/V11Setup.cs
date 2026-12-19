@@ -79,8 +79,12 @@ namespace DiceCraft.Editor
                 V22iArtSetup.DefaultEmblemsRoot+"/emblem_"+family+".png")).ToArray();
             if(app.defaultBossEmblems15.Any(sprite=>sprite==null))
                 throw new InvalidOperationException("The default style must bind all seven W15 boss emblems.");
-            app.lootIllustrations15=Enumerable.Range(1,6).Select(n=>AssetDatabase.LoadAssetAtPath<Sprite>(
+            // V1.1.6 (W8a): seven reward kinds (L7 "钻石升级") and the won page's endless-entry picture.
+            app.lootIllustrations15=Enumerable.Range(1,7).Select(n=>AssetDatabase.LoadAssetAtPath<Sprite>(
                 "Assets/Art/Art11/Loot/illustration_L"+n+".png")).ToArray();
+            app.endlessIllustration116=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Art11/Endless/illustration_endless.png");
+            if(app.lootIllustrations15.Any(sprite=>sprite==null)||app.endlessIllustration116==null)
+                throw new InvalidOperationException("The default style must bind the seven reward pictures and the endless-entry picture.");
             var existing=app.art07Templates.Where(s=>s!=null).ToList();
             var known=new HashSet<string>(existing.Select(s=>s.name),StringComparer.OrdinalIgnoreCase);
             int added=0;

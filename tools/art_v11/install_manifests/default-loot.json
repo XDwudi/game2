@@ -72,6 +72,18 @@
         1254
       ],
       "record": "ArtSource/Art11/default/loot/L6/r01/record.json"
+    },
+    {
+      "id": "L7",
+      "asset": "DicePrototype/Assets/Art/Art11/Loot/illustration_L7.png",
+      "revision": "r03",
+      "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49",
+      "bytes": 858867,
+      "size": [
+        1254,
+        1254
+      ],
+      "record": "ArtSource/Art11/default/loot/L7/r03/record.json"
     }
   ]
 }

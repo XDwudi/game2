@@ -54,6 +54,15 @@ DEFAULT = "default"
 FAMILIES = ("seal", "constraint", "multiplier", "cards", "economy", "target", "final")
 CONTENT_LISTS = ("controllers", "consumables", "services", "diceUpgrades")
 LOOT_IDS = tuple("L" + str(index) for index in range(1, 7))
+# p1.1.6 (W8a, RULES_DELTA v116 4-a): the seventh reward "钻石升级" (L7). The default style has its picture; the five other
+# styles draw theirs after CP1, so --loot installs L1-L7 for the default style and L1-L6 for the others until then.
+ALL_LOOT_IDS = LOOT_IDS + ("L7",)
+STYLE_LOOT_IDS = {DEFAULT: ALL_LOOT_IDS}
+
+
+def loot_ids(style):
+    """The reward kinds whose pictures a style installs (--loot)."""
+    return STYLE_LOOT_IDS.get(style, LOOT_IDS)
 # Content ids removed from P0Config whose ArtSource folders stay as history (subjects.json notes say why).
 RETIRED_IDS = {"C90": "p1.1.1", "C128": "p1.1.1", "C145": "p1.1.1", "C78": "p1.1.3", "C79": "p1.1.3", "U07": "p1.1.3"}
 # p1.1.3 (docs/specs/v113/RULES_DELTA.md 6.1; proposal D5, accepted 2026-11-30): the two new cards reuse the art of the
@@ -260,8 +269,8 @@ def install(paths, styles, check=False, log=print):
             written += 1
         if target.is_dir():
             for old in sorted(target.glob("*.png")):
-                if old.name in {f"illustration_{key}.png" for key in LOOT_IDS}:
-                    continue  # W17 owns these six names in each theme's shared Art directory.
+                if old.name in {f"illustration_{key}.png" for key in ALL_LOOT_IDS} | {ENDLESS_FILE}:
+                    continue  # W17 (and W8a's L7 and endless picture) own these names in each theme's Art directory.
                 if (old.name.startswith("illustration_") or old.name.startswith("emblem_")) and old.name not in wanted:
                     if check:
                         differences.append(f"{paths.rel(old)}: not in the plan")
@@ -326,7 +335,7 @@ def reviewed_rollout(paths):
 
 
 def install_loot(paths, styles, check=False, log=print):
-    """Validate all six records per requested style before installing a single file."""
+    """Validate every reward record of each requested style (loot_ids) before installing a single file."""
     from PIL import Image
 
     pins = reviewed_rollout(paths)
@@ -334,7 +343,7 @@ def install_loot(paths, styles, check=False, log=print):
     for style in styles:
         target = paths.game / "Art/Art11/Loot" if style == DEFAULT else paths.target(style)
         entries = []
-        for key in LOOT_IDS:
+        for key in loot_ids(style):
             folder = paths.art / style / "loot" / key
             pin = pins.get((style,key))
             item = choose(paths, folder, {"jobPath": paths.rel(folder/"job.json"), "contentId": key},
@@ -369,8 +378,52 @@ def install_loot(paths, styles, check=False, log=print):
             temp_path.replace(target)
         finally:
             temp_path.unlink(missing_ok=True)
-    log(f"LOOT styles={','.join(styles)} illustrations={len(styles)*len(LOOT_IDS)} differences={differences}")
+    log(f"LOOT styles={','.join(styles)} illustrations={sum(len(loot_ids(s)) for s in styles)} differences={differences}")
     return int(check and differences>0)
+
+
+ENDLESS_FILE = "illustration_endless.png"
+
+
+def install_endless(paths, check=False, log=print):
+    """p1.1.6 (W8a): the default style's endless-entry picture, drawn on the left of the won page's endless block
+    (GameApp.Endless116). The latest valid run under ArtSource/Art11/default/endless/ is checked like a reward picture
+    (record, revision, archived path, job path, SHA-256, a 1254-square transparent RGBA) and copied byte for byte to
+    Assets/Art/Art11/Endless/, where the Bootstrap scene binds it (GameApp.endlessIllustration116) as the loot pictures are
+    bound. The five other styles draw theirs after CP1 (Resources/Themes/<style>/Art/illustration_endless.png, read first
+    through ThemeRegistry like their loot pictures)."""
+    from PIL import Image
+
+    folder = paths.art / DEFAULT / "endless"
+    item = choose(paths, folder, {"jobPath": paths.rel(folder / "job.json")})
+    with Image.open(item["source"]) as image:
+        if image.mode != "RGBA" or image.size != (1254, 1254) or image.getchannel("A").getextrema() != (0, 255):
+            raise InstallError(f"{paths.rel(item['source'])}: expected a 1254-square transparent RGBA illustration")
+    destination = paths.game / "Art/Art11/Endless" / ENDLESS_FILE
+    entry = {"id": "endless", "asset": paths.rel(destination), **{k: v for k, v in item.items() if k != "source"}}
+    data = (json.dumps({"style": DEFAULT, "endless": [entry]}, indent=2) + "\n").encode("utf8")
+    planned = [(destination, item["source"].read_bytes(), item["sha256"]),
+               (paths.manifests / f"{DEFAULT}-endless.json", data, hashlib.sha256(data).hexdigest())]
+    differences = 0
+    for target, payload, digest in planned:
+        if target.is_file() and sha256(target) == digest:
+            continue
+        differences += 1
+        if check:
+            log("DIFFERS " + paths.rel(target))
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False, suffix=".tmp") as temp:
+            temp.write(payload)
+        temp_path = Path(temp.name)
+        try:
+            if sha256(temp_path) != digest:
+                raise InstallError(f"Copy verification failed for {paths.rel(target)}")
+            temp_path.replace(target)
+        finally:
+            temp_path.unlink(missing_ok=True)
+    log(f"ENDLESS style={DEFAULT} revision={item['revision']} differences={differences}")
+    return int(check and differences > 0)
 
 
 BATCH_REMOVABLE = re.compile(r"^DicePrototype/Assets/(?:Art/Art071/Illustrations/illustration_|"
@@ -477,8 +530,9 @@ def main(argv=None):
     parser.add_argument("--styles", default=",".join(STYLES + (DEFAULT,)),
                         help="comma list of styles (default: the five styles and default, whose emblems only are installed)")
     parser.add_argument("--check", action="store_true", help="verify the installed files and manifests; write nothing")
-    parser.add_argument("--loot", action="store_true", help="install six reward illustrations per style, using approved W23 revisions wherever a rollout receipt exists")
+    parser.add_argument("--loot", action="store_true", help="install the reward illustrations of each style (L1-L7 default, L1-L6 the others until CP1), using approved W23 revisions wherever a rollout receipt exists")
     parser.add_argument("--batch", help="install one production batch manifest (e.g. install_manifests/w8-install.json)")
+    parser.add_argument("--endless", action="store_true", help="install the default style's endless-entry picture (V1.1.6 W8a)")
     args = parser.parse_args(argv)
     styles = [s.strip() for s in args.styles.split(",") if s.strip()]
     unknown = sorted(set(styles) - set(STYLES + (DEFAULT,)))
@@ -487,6 +541,8 @@ def main(argv=None):
     try:
         if args.batch:
             return install_batch(Paths(), args.batch, check=args.check)
+        if args.endless:
+            return install_endless(Paths(), check=args.check)
         return (install_loot if args.loot else install)(Paths(), styles, check=args.check)
     except InstallError as error:
         print(f"REFUSED {error}")

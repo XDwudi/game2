@@ -156,6 +156,16 @@ namespace DiceCraft.Tests
             if (!open) { var why = Child116("EndlessOffer116", "EndlessOfferReason116"); Assert.That(why.text, Is.EqualTo(reason)); texts.Add(why); }
             else Assert.That(HasActive("EndlessOfferReason116"), Is.False);
             foreach (var t in texts) { Visible116(t, t.name); Assert.That(Inside115(ScreenRect115(t.rectTransform), area), Is.True, t.name + " inside the block"); }
+            // V1.1.6 W8a: the endless-entry picture on the block's left (the block keeps its rectangle), drawn whole and opaque,
+            // and every text and the button to its right, clear of it.
+            var picture = FindActive<UnityEngine.UI.Image>("EndlessOfferPicture116"); var picRect = ScreenRect115(picture.rectTransform);
+            Assert.That(picture.sprite, Is.Not.Null.And.SameAs(app.endlessIllustration116), "the default style's endless-entry picture");
+            Assert.That(picture.preserveAspect && picture.canvasRenderer.GetInheritedAlpha() > .99f, Is.True, "drawn whole and opaque");
+            Assert.That(Inside115(picRect, area), Is.True, "the picture is inside the block: " + picRect + " in " + area);
+            Assert.That(Mathf.Min(picRect.width, picRect.height), Is.GreaterThanOrEqualTo(GameApp.EndlessPictureSize116 * Screen.height / 1080f - 1), "the picture keeps its size");
+            foreach (var t in texts) Assert.That(ScreenRect115(t.rectTransform).Overlaps(picRect), Is.False, t.name + " is clear of the picture");
+            Assert.That(ScreenRect115((RectTransform)button.transform).Overlaps(picRect), Is.False, "the button is clear of the picture");
+            Assert.That(picRect.xMax, Is.LessThanOrEqualTo(ScreenRect115(texts[0].rectTransform).xMin + .5f), "the title starts right of the picture");
             // The page keeps its own buttons: not entering is "结束挑战".
             foreach (string b in new[] { "Again", "EndBreakdown", "ReturnMenu" }) Assert.That(HasActive(b), Is.True, b);
         }
