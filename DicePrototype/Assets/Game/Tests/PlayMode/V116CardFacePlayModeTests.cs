@@ -482,6 +482,53 @@ namespace DiceCraft.Tests
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
+        /// <summary>W6 D3 seed 6098 won with these seven slotless cards among ten. Exercise selling the other three
+        /// in a normal shop fixture. All seven empty slots and the seven remaining cards must still be readable.</summary>
+        [UnityTest, Timeout(300000)] public IEnumerator PLAY_W7C_1_SevenSlotlessCardsLeaveSevenEmptySlotsAndRoomForTheDiamond()
+        {
+            AssertWindow116();
+            var s = W7bEdit116(W7bShop116(), x =>
+            {
+                W7bHold116(x, "C55:slotless", "C08*:slotless", "C21:slotless", "C87:slotless",
+                    "C157:slotless", "C31:slotless", "C44:slotless", "C14", "C57", "C06");
+                W7bShelf116(x, "C10", "C46", "C56", "C13");
+            });
+            foreach (var c in s.State.controllers.Skip(7).ToArray())
+                Core116(s, CommandKind.Sell, cmd => cmd.itemInstanceId = c.instanceId);
+            Assert.That((s.State.controllers.Count, s.State.controllerSlots, ControllerRules.OrdinaryUsed(s.State.controllers, app.Config)), Is.EqualTo((7, 7, 0)));
+            yield return W7bOpen116(s);
+            Click("LeaveShop"); yield return WaitForIdle(); yield return Art073Settle(.3f);
+            Click("StartStage"); yield return StageStarted116();
+            var errors = new List<string>();
+            yield return InEveryStyle116("seven slotless", scope =>
+            {
+                var boxes = new List<Rect>();
+                foreach (var c in app.Session.State.controllers)
+                {
+                    var card = FindActive<RectTransform>("Controller_" + c.instanceId);
+                    boxes.Add(V06ScreenRect(card));
+                    CheckCardMarks116(card, c, GameApp.CardSize13.Compact, scope + "/" + c.definitionId, errors);
+                    var label = card.Find("Name").GetComponent<TextMeshProUGUI>();
+                    Assert.That(label.text, Is.EqualTo(app.Config.Controller(c.definitionId).displayName));
+                    Assert.That(label.characterHorizontalScale, Is.GreaterThan(.5f), scope + " compressed " + label.text);
+                }
+                for (int i = 0; i < 7; i++)
+                {
+                    var slot = FindActive<RectTransform>("ControllerEmpty" + i); boxes.Add(V06ScreenRect(slot));
+                    Assert.That(slot.Find("PlusDisc16/Plus").GetComponent<TextMeshProUGUI>().text, Is.EqualTo("+"));
+                }
+                Assert.That(boxes, Has.Count.EqualTo(14));
+                for (int i = 0; i < boxes.Count; i++)
+                {
+                    Assert.That(Inside115(boxes[i], new Rect(0, 0, Screen.width, Screen.height)), Is.True, scope + "/" + i);
+                    for (int j = i + 1; j < boxes.Count; j++)
+                        Assert.That(W13Overlap(boxes[i], boxes[j]), Is.False, scope + " overlap " + i + "/" + j);
+                }
+            });
+            yield return ShotW7c116("seven-slotless");
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+
         // ---- W7C-3: hover and details ---------------------------------------------------------------------------------
         private RectTransform Hover116(string instanceId)
         {

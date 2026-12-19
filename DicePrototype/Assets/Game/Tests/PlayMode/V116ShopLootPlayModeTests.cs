@@ -327,8 +327,8 @@ namespace DiceCraft.Tests
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
-        /// <summary>U04: a normal shop forbids duplicate definitions in a single batch. The same controller can appear
-        /// in the reward and on the shelf. Claiming it turns the shelf copy into a merge; selling rewinds both states.
+        /// <summary>U04: use a synthetic cross-group duplicate (the save validator accepts this, though the random
+        /// shop excludes it). Claiming it turns the shelf copy into a merge; selling rewinds both states.
         /// K6 checks the very same offer in each state, with all ordinary slots open throughout.</summary>
         [UnityTest, Timeout(300000)] public IEnumerator PLAY_W7B_1_ClaimAndSaleUpdateTheSameOfferWithoutShrinkingItsArtAt720p()
         {

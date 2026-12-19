@@ -20,7 +20,7 @@ namespace DiceCraft
         private bool Spacious071 => (ViewState!=null)&&ViewState.controllers.Count<=5&&!ViewSources.Any(s=>s.abilityId=="C53"||s.abilityId=="C49");
         private void InitializeArtPreferences07()
         {
-            if (PlayerPrefs.HasKey("art07.textScale"))
+            if (!Verification.Art073CaptureTour.IsReleasePlayer116 && PlayerPrefs.HasKey("art07.textScale"))
             {
                 PlayerPrefs.DeleteKey("art07.textScale");
                 PlayerPrefs.Save();

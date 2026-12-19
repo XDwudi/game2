@@ -67,6 +67,8 @@ namespace DiceCraft.Tests
                 var firstSkin = FindActive<RectTransform>("MenuCardBack0").GetComponent<Image>().sprite;
                 Assert.That(firstSkin,Is.SameAs(UiKit.Template("ui_card_controller")));
                 var tour = host.AddComponent<Art073CaptureTour>();
+                var lastSet = PlayerPrefs.GetString(GameApp.StartingSetPref116, "<absent>");
+                var lastTier = PlayerPrefs.GetString(GameApp.DifficultyPref115, "<absent>");
                 yield return tour.CaptureReleaseNavigationSmoke(app,ReleasePrefix26,root);
                 var evidence = JsonUtility.FromJson<ReleaseSmokeEvidence26>(File.ReadAllText(Path.Combine(root,"smoke.json")));
                 Assert.That(evidence.schema,Is.EqualTo("v11-editor-navigation-smoke-1"));
@@ -77,6 +79,9 @@ namespace DiceCraft.Tests
                 Assert.That((evidence.screenWidth,evidence.screenHeight),Is.EqualTo((Screen.width,Screen.height)));
                 Assert.That(firstSkin,Is.Not.SameAs(UiKit.Template("ui_card_controller")));
                 var state=app.Session.State;
+                Assert.That(PlayerPrefs.GetString(GameApp.StartingSetPref116, "<absent>"), Is.EqualTo(lastSet));
+                Assert.That(PlayerPrefs.GetString(GameApp.DifficultyPref115, "<absent>"), Is.EqualTo(lastTier));
+                Assert.That(PlayerPrefs.HasKey("art07.runSeconds." + state.runId), Is.False, "the replay must not persist a clock");
                 var core=CoreReplay26();
                 Assert.That((state.seed,state.phase,app.Session.ActionSequence),Is.EqualTo((5000u,core.phase,9L)));
                 Assert.That((state.lastSubmission.snapshot.handId,state.lastSubmission.breakdown.score),Is.EqualTo((core.lastSubmission.snapshot.handId,core.lastSubmission.breakdown.score)));

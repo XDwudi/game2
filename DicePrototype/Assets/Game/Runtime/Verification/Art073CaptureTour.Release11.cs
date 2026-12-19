@@ -243,17 +243,7 @@ namespace DiceCraft.Verification
             if(app.SelectedNewRunDifficulty115!=tier){ClickRelease(app,"Difficulty_"+tier);yield return Settle(app);}
             yield return CaptureReleaseControl(app,"new-run","StartNew");
             RequireReleaseSnapshot(app,menuState,"new-run before confirmation");
-            // The isolated save does not cover PlayerPrefs. Restore the player's remembered choices
-            // in the very same frame, even if a button callback fails.
-            string[] keys={GameApp.DifficultyPref115,GameApp.StartingSetPref116};
-            var previous=keys.Select(key=>PlayerPrefs.HasKey(key)?PlayerPrefs.GetString(key):null).ToArray();
-            try { ClickRelease(app,"StartNew"); }
-            finally
-            {
-                for(int n=0;n<keys.Length;n++)
-                    if(previous[n]==null)PlayerPrefs.DeleteKey(keys[n]);else PlayerPrefs.SetString(keys[n],previous[n]);
-                PlayerPrefs.Save();
-            }
+            ClickRelease(app,"StartNew");
             yield return Settle(app);
             if(app.ViewState?.phase!="StagePreview"||app.ViewState.seed!=trace.seed||app.ViewState.difficultyId!=tier||app.ViewState.startingSetId!=set)
                 throw new InvalidOperationException("New run does not match the recorded seed, tier, set or opening.");
@@ -723,10 +713,14 @@ namespace DiceCraft
 {
     public sealed partial class GameApp
     {
+        // The tour has its own GameApp and saves. Keep ephemeral selection and elapsed time
+        // out of the user's preferences, including on a failed command or abrupt process exit.
+        private bool releaseReplay116;
         // Use the ordinary scoring timeline in this opt-in Windows verification process,
         // including when the user's saved preference is Instant. Do not write preferences.
         internal void UseNormalReleaseCaptureSpeed11()
         {
+            releaseReplay116=true;
             instant07=false;
             fast=false;
             reduced=false;

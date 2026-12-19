@@ -18,7 +18,7 @@ namespace DiceCraft
         {
             SaveRunClock07();
             runClockId07=Session.State.runId;runSeconds07=0;runClockKnown07=true;
-            PlayerPrefs.SetFloat("art07.runSeconds."+runClockId07,0);PlayerPrefs.Save();
+            if(!releaseReplay116){PlayerPrefs.SetFloat("art07.runSeconds."+runClockId07,0);PlayerPrefs.Save();}
         }
         private void TickRunClock07()
         {
@@ -36,7 +36,7 @@ namespace DiceCraft
             runSeconds07=PlayerPrefs.GetFloat("art07.runSeconds."+runClockId07,0);
         }
         private void SaveRunClock07()
-        {if(runClockKnown07&&runClockId07!=null){PlayerPrefs.SetFloat("art07.runSeconds."+runClockId07,runSeconds07);PlayerPrefs.Save();}clockSaveElapsed07=0;}
+        {if(!releaseReplay116&&runClockKnown07&&runClockId07!=null){PlayerPrefs.SetFloat("art07.runSeconds."+runClockId07,runSeconds07);PlayerPrefs.Save();}clockSaveElapsed07=0;}
         private string[] ResultStatisticRows07()
         {
             BigInteger total=0,max=0,multN=0,multD=1;

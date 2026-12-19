@@ -44,6 +44,9 @@ namespace DiceCraft.Verification
         private readonly Report report=new Report();
         private readonly HashSet<string> seen=new HashSet<string>(StringComparer.Ordinal);
 
+        // Set only for the opt-in standalone verification process, before GameApp.Awake.
+        internal static bool IsReleasePlayer116 { get; private set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
         {
@@ -58,6 +61,7 @@ namespace DiceCraft.Verification
             int release=Array.IndexOf(args,"--v11-replay-theme");
             if(release>=0)
             {
+                IsReleasePlayer116=true;
                 // The verification launcher chooses the window size independently of normal player preferences.
                 GameApp.SuppressStartupDisplay=true;
                 tour.releaseTheme=release+1<args.Length?args[release+1]:"";

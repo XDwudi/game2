@@ -130,7 +130,11 @@ namespace DiceCraft
             if(string.IsNullOrEmpty(difficultyId)||!Config.difficulties.Any(d=>d.id==difficultyId))difficultyId=GameConfig.DefaultDifficultyId;
             // An older caller without a set starts a standard run (the command without a set, as before W7d).
             if(!string.IsNullOrEmpty(startingSetId)&&!Config.IsStartingSet(startingSetId))startingSetId=GameConfig.StandardSetId;
-            RememberNewRunDifficulty115(difficultyId);RememberNewRunSet116(string.IsNullOrEmpty(startingSetId)?GameConfig.StandardSetId:startingSetId);
+            if(!releaseReplay116)
+            {
+                RememberNewRunDifficulty115(difficultyId);
+                RememberNewRunSet116(string.IsNullOrEmpty(startingSetId)?GameConfig.StandardSetId:startingSetId);
+            }
             tutorial=false; Session=new GameSession(Config,saves);inMenu=false;notice=""; Send(new SessionCommand{kind=CommandKind.NewRun,seed=seed,difficultyId=difficultyId,startingSetId=startingSetId});
         }
         public CommandResult Send(SessionCommand cmd)

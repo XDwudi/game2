@@ -246,11 +246,18 @@ namespace DiceCraft
         private void DrawCards11()
         {
             var s=ViewState;var l=L11;int count=s.controllers.Count;
-            bool mini=count>7;
+            const float strip=56,gap=12;
+            int empty=count>7?0:Math.Max(0,s.controllerSlots-ControllerRules.OrdinaryUsed(s.controllers,Config));
+            float cardW=count==0?0:Mathf.Min(216,(l.cards.width-empty*(strip+gap)-gap*(count-1))/count);
+            // CP1 K3: seven slotless cards and seven empty slots can leave just 129 units per card. Below the
+            // original full-size width, use the existing two-row layout for a diamond's name and tag. Keep every
+            // empty slot visible after the last card; there are at most two cards in that row in this case.
+            bool mini=count>7 || (count>=6 && cardW<180 && s.controllers.Any(c=>c.star==2));
             if(mini)
             {
                 int shown=count>10?9:count;float cw=(l.cards.width-4*12)/5,ch=(l.cards.height-10)/2;
                 for(int i=0;i<shown;i++)DrawTableCard11(s.controllers[i],l.cards.x+i%5*(cw+12),l.cards.y+i/5*(ch+10),cw,ch,CardMode11.Mini);
+                if(empty>0) DrawEmptySlots116(l.cards.x+(count-5)*(cw+gap),l.cards.y+ch+10,l.cards.xMax,ch,empty);
                 if(count>10)
                 {
                     var all=UiKit.Button(main,"AllControllerStates","全部 "+count+" 张卡牌 >",l.cards.x+4*(cw+12),l.cards.y+ch+10,cw,ch,ShowControllerOrder);
@@ -258,17 +265,18 @@ namespace DiceCraft
                 }
                 return;
             }
-            int empty=Math.Max(0,s.controllerSlots-ControllerRules.OrdinaryUsed(s.controllers,Config));
-            const float strip=56,gap=12;
-            float cap=216;
-            float cardW=count==0?0:Mathf.Min(cap,(l.cards.width-empty*(strip+gap)-gap*(count-1))/count);
             float x=l.cards.x;
             for(int i=0;i<count;i++){DrawTableCard11(s.controllers[i],x,l.cards.y,cardW,l.cards.height,CardMode11.Full);x+=cardW+gap;}
-            for(int i=0;i<empty&&x+strip<=l.cards.xMax+.5f;i++)
+            DrawEmptySlots116(x,l.cards.y,l.cards.xMax,l.cards.height,empty);
+        }
+        private void DrawEmptySlots116(float x,float y,float right,float height,int empty)
+        {
+            const float strip=56,gap=12;
+            for(int i=0;i<empty&&x+strip<=right+.5f;i++)
             {
-                var slot=Surface11(main,"ControllerEmpty"+i,x,l.cards.y+8,strip,l.cards.height-16,"ui_slot_inventory",Color.white);
+                var slot=Surface11(main,"ControllerEmpty"+i,x,y+8,strip,height-16,"ui_slot_inventory",Color.white);
                 const float diameter = 40;
-                var dot = UiKit.Box(slot, "PlusDisc16", (strip - diameter) / 2, (l.cards.height - 16 - diameter) / 2, diameter, diameter, UiKit.Panel).GetComponent<Image>();
+                var dot = UiKit.Box(slot, "PlusDisc16", (strip - diameter) / 2, (height - 16 - diameter) / 2, diameter, diameter, UiKit.Panel).GetComponent<Image>();
                 dot.sprite = UiKit.Template("ui_pip_dot");
                 dot.preserveAspect = true;
                 NoWrap11(UiKit.Text(dot.transform, "Plus", "+", 0, 0, diameter, diameter, UiKit.ReadableSize114(26, 27), LabelOn11(dot, UiKit.Muted), TextAlignmentOptions.Center));

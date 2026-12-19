@@ -19,8 +19,15 @@
 | CP1-UI-04 | `V116CardFacePlayModeTests` 新增钻石签的可见、位置、非交互、无覆盖与层级断言。153 张钻石 × 三种尺寸沿用字形检查并增加全部标记检查。六主题样例覆盖五附魔与最长卡名。五附魔对局、悬停、详情逐主题核对。 | K3、K4、U01。 |
 | CP1-UI-05 | 保留三张定值例，另加 `PLAY_W7C_4_EveryGrowthDiamondReadsTheSameInFourPlaces`。七手各五张钻石，35 张成长和倒计时卡每张都必须触发，核对卡面、悬停、详情、逐步明细。囤积居奇按一件道具，见好就收按实际剩余投掷次数换算。 | U03。 |
 | CP1-UI-06 | W7a、b、c、d 画面改存 `evidence/v116/postcp1/ui/`，原 CP1 审阅截图保留。增加小卡两种尺寸、720p 货架六主题截图。 | 隔离修改前后证据。 |
-| CP1-UI-07 | `V116ShopLootPlayModeTests` 让战利品四种重复状态也逐主题测边框差异。新增 `PLAY_W7B_1_ClaimAndSaleUpdateTheSameOfferWithoutShrinkingItsArtAt720p`，从战利品领取第二张，核对货架同名商品变成第三张，再连续卖两次。逐主题比较同一商品在三个状态下的插画尺寸和角标位置。 | K6、U04。正常同一批次不出重复定义，战利品与货架可以有同名卡。 |
+| CP1-UI-07 | `V116ShopLootPlayModeTests` 让战利品四种重复状态也逐主题测边框差异。新增 `PLAY_W7B_1_ClaimAndSaleUpdateTheSameOfferWithoutShrinkingItsArtAt720p`，从战利品领取第二张，核对货架同名商品变成第三张，再连续卖两次。逐主题比较同一商品在三个状态下的插画尺寸和角标位置。 | K6、U04。测试刻意把同名卡放在两个组。存档校验按组排重，允许这一夹具。随机商店按 `AddLoot`、`AppendControllers` 排除跨组同名，实际游玩中可以卖出已持有的同名卡。 |
 | CP1-UI-08 | `PLAY_W7B_4_TheMergeEndsTheSameAtEverySpeed` 扩到六套风格 × 标准、快速、减少动态、即时、跳过。标准速度逐主题核对购买前悬停、演出和回执，所有状态与屏幕摘要须相同。 | U02。 |
+| CP1-UI-09 | `PLAY_W7C_1_SevenSlotlessCardsLeaveSevenEmptySlotsAndRoomForTheDiamond` 从十张卡的商店夹具开始，真实售出三张普通卡。进入下一关后核对每套风格的七张卡和七个空位，检查字形、标签、间距与卡名缩放。 | K3、U01，含免槽钻石的极端布局。 |
+
+### 免槽边界
+
+标准骰组可用 O08 从 5 栏扩至 7 栏。每张独立卡都可获得 `slotless`，实例数上限为 10。按 `ControllerRules.OrdinaryUsed`，七张免槽卡占 0 栏。W6 保留的 `artifacts/cache/v116/w6/won_D3/won_6098.json` 有七栏十张，其中七张免槽，分别为 C55、钻石 C08、C21、C87、C157、C31、C44。另有 D3 的 5945、5906 两局各含八张免槽卡。用例沿用 6098 的七个定义和星级，另三张及商店由测试构造，并未回放种子 6098 的整局。
+
+七张卡与七个空位并排时，卡宽只有 (1448−7×68−6×12)/7 ≈ 129 单位，减去边框、序号和钻石签后几乎没有卡名空间。调整限于含钻石的六至七张牌且按原布局卡宽不足 180 单位的情形。沿用已有紧凑两行，空位全部接在第二行末尾。卡名、标记与读数留在卡面，完整效果可从悬停和详情读取。
 
 ## 验证记录
 
