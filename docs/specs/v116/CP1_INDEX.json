@@ -1,0 +1,398 @@
+{
+  "schema": "v116-cp1-review-1",
+  "signedAt": "2026-12-19",
+  "sourceCommit": "c74948d1d1d139c37d73dbe2941eec65d7e8501a",
+  "signedSource": "c74948d1d1d139c37d73dbe2941eec65d7e8501a",
+  "decision": "CP1_DECISION.md",
+  "issues": [],
+  "files": [
+    {
+      "asset": "docs/specs/v116/CP1_REVIEW.md",
+      "sha256": "be1d8ea1decb3cfa2f0500a2cb46254bd329ea92680a22969f96841aea23a5f9"
+    },
+    {
+      "asset": "docs/specs/v116/DIAMOND_TEXT.md",
+      "sha256": "2a2fae098a5d4e8a7fabadfa8ca59aa95c3fadf5a6f102b9e792f0a59023ac11"
+    },
+    {
+      "asset": "ArtSource/Art11/default/loot/L7/r03/original.png",
+      "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49"
+    },
+    {
+      "asset": "ArtSource/Art11/default/endless/r01/original.png",
+      "sha256": "af12b3fd83895c0a9f6a6cd1964f691c64ce8f17441a2b28fb11f9fd6160849f"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/endless-settlement-1280x720.png",
+      "sha256": "921c91ce5379863508e7ff7e6d2acf634dae8bffd0b482f8ea0d5fe354943164"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/endless-settlement-1920x1080.png",
+      "sha256": "fcd0be7cb5f2cd2e40f4e1c41a424ca9def752cac92f9a3b97a22482ae168b09"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/endless-shop-1280x720.png",
+      "sha256": "b3cc350753650f88c37db9d41ec8c98131a4f25398b4bc6a4509143e5ae91ddc"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/endless-shop-1920x1080.png",
+      "sha256": "5947364bf35b4ccc2e3a2fac7257a2f6979f1f0d8f87b967b69fdb111f7f5023"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/endless-stage-preview-1280x720.png",
+      "sha256": "f664a4071929057a0d86b8062928b7357c356a229a965a767d33c42d46b9449c"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/endless-stage-preview-1920x1080.png",
+      "sha256": "44b9ec2dad32be54f44b1902a61f983010ad7231b89b5cd244492224a543b17f"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/endless-stopped-1280x720.png",
+      "sha256": "cdc7e93471319661f3c6c06b91f2e066e96b571095ee32c6dea165bd49b9b1c0"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/endless-stopped-1920x1080.png",
+      "sha256": "3f877301c3c5ef99ab06b4c180df3ef85f45ba2716bb36e033df3c1eff36bcf4"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/won-endless-offer-1280x720.png",
+      "sha256": "3e14e1b6da6a86179e3141dee9fa1403f16a972c01915dbaa3edb3cc38f9b1c6"
+    },
+    {
+      "asset": "evidence/v116/ui/w7a/won-endless-offer-1920x1080.png",
+      "sha256": "8b021848e67a892ff8612934c4552fa60fcb3eaa668fc6edd7515018ff26f3a9"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/diamond-upgrade-picker-1280x720.png",
+      "sha256": "0ef53483fde1162ca01505e7f9e640d7ddb9c849914a34ff02b8079622d84383"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/diamond-upgrade-picker-1920x1080.png",
+      "sha256": "37dca0138e7e9966e2a6c994d48a0b7a8bb1f05043f6d657190e1c5b2b674606"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/merge-end-1280x720.png",
+      "sha256": "ba027f7eaea88aa04005f712ca53d18e20e2716c742f850c6b0a09fdcd590f1f"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/merge-end-1920x1080.png",
+      "sha256": "4359632d2b91136c473162566513188e1f3078df06c252773e73b927e5f9b494"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/merge-hover-1280x720.png",
+      "sha256": "5f28feb8198c0588dbe126f7886f62a08bc4b771f47a516f23a5518f3bf03fea"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/merge-hover-1920x1080.png",
+      "sha256": "feadab7a1fee4a3900aef8adbadba0e7be7fc1b20c7b56798a9b44b5169e4959"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/merge-mid-1280x720.png",
+      "sha256": "67cfde576cbe1c519a417141259a824b95b1b0de038b752a3ce25a5ec07746d6"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/merge-mid-1920x1080.png",
+      "sha256": "b181b7ee87af4d478503dbe076ae684a82eb0726966ce20cdfcb8b0b18fa528b"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/reminders-loot-1280x720.png",
+      "sha256": "ee97b8c16e194b830cdd50dadb8c824000a1708f4933bf6c211451cf0e11b3e7"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/reminders-loot-1920x1080.png",
+      "sha256": "5222e50ab50caa9a99cfa4e92ed2dd7009f7d06b33903666300f2fb675351c5c"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/reminders-shelf-1280x720.png",
+      "sha256": "292dcb14256440b34982fb0b8655cf5e5d4642d1cd5795d2ebfaf9d172b58408"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/reminders-shelf-1920x1080.png",
+      "sha256": "a748a116b80af8e074b293aa4dbdf0725ce5e56a4de043cfb807da730908d8e2"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/shop-goods-1280x720.png",
+      "sha256": "557268ee14c36677ea9782be65a4062af5d1a06e51b4058f2f0bcdea7fa62b8c"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/shop-goods-1920x1080.png",
+      "sha256": "cab0f61acff47b4d63078f6a0ac569083b9d01b7523789ba7e0a146a9f6a1128"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/styles/reminders-comic-1920x1080.png",
+      "sha256": "c561a715242afd1a74f0c3b87bf067d61d6cc09389a8cbfdaf63eaab974dd653"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/styles/reminders-deco-1920x1080.png",
+      "sha256": "762a4b00246d48110c4e7940ed1f88c2ceef1af04159c724aff8c702947914c4"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/styles/reminders-default-1280x720.png",
+      "sha256": "146cb42ed5ece361904364b57b0f265f75c146347f7c22beb9a7aef059c05f87"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/styles/reminders-default-1920x1080.png",
+      "sha256": "4bf5b47554c2e0cb9a9faf3afd05cc1ab0ef10ac9d60fffed88f135edc534853"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/styles/reminders-glass-1920x1080.png",
+      "sha256": "ed367983e96654b0269d5564a7080cf9b9ca6b84848ab4b0e884395b1d2b6d6f"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/styles/reminders-sancai-1920x1080.png",
+      "sha256": "6c500012db9c2d412213686c57365c30dce6171d05cdb8f954a3d7bd126bd10e"
+    },
+    {
+      "asset": "evidence/v116/ui/w7b/styles/reminders-swiss-1920x1080.png",
+      "sha256": "459080e33c1e236ab82eb51d54f793e7410122cd59c68d2d0dabd58a20318306"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/card-faces-shop-1280x720.png",
+      "sha256": "0d94e723f364a2785c3e173a7097341915ffac5a1b27d31f8566274354ac7734"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/card-faces-shop-1920x1080.png",
+      "sha256": "691614428a1e833b0c5df0145611df658141fcad087381adb94f33557bc153da"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/card-faces-table-1280x720.png",
+      "sha256": "e4290c1dee54b5a774a98f4f55b1bd35fe542554dd05458b7905d09351124be9"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/card-faces-table-1920x1080.png",
+      "sha256": "847b7e365eb1ce35ebe92302ad8f620e651b204aa85f29051651ec2fa9ba2300"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/details-diamond-three-enchantments-1280x720.png",
+      "sha256": "008d47cbba920be54752ff60523307a8996a0cd4cd5701ed17561ea0c129ad6b"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/details-diamond-three-enchantments-1920x1080.png",
+      "sha256": "a9e49c95e5a28449e868ee026559fa00b4a7547e4af7cc6deba109208b8e062e"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/diamond-growth-play-1280x720.png",
+      "sha256": "91ef8821b537460b957c25e4c93accc95d72fb4e6423b190d5dc142f15eb5043"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/diamond-growth-play-1920x1080.png",
+      "sha256": "eeedae32ec79f95d2183d320955aceba3e0f96d9f143bab842fe12567223461c"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/five-enchantments-1280x720.png",
+      "sha256": "3be074d103767bd7722bbdfe2f34a3006595251b9bdbc1ac65925f0ecfcebd30"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/five-enchantments-1920x1080.png",
+      "sha256": "92444aebaa74e7a1c53830f5654a91524ad0516e97c104d8ef1f0084b62e0501"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/handbook-stars-1280x720.png",
+      "sha256": "16d1bf672db1a629a9a908998ffe6d979beb3827da073bf013540e2edc3e902b"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/handbook-stars-1920x1080.png",
+      "sha256": "9f9562c90238fc5193c6637bd0d24bccb2e65e32ee65ad53e2411d5a97facf4f"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/handbook-stars-end-1280x720.png",
+      "sha256": "63e047d0d7b49219e62538e73166c08f2dd6985a1cfc6a53cad1b1c5c30062c6"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/handbook-stars-end-1920x1080.png",
+      "sha256": "53f077da21e9d705d438899409be9ce20c154e6a36ddad866c9206d53966cf76"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/hover-diamond-preview-1280x720.png",
+      "sha256": "ee377439b9d4034a7f7293e357763d5c411f456e33279914abf0785dc3e0300b"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/hover-diamond-preview-1920x1080.png",
+      "sha256": "c19b4d9fb922fe73122c9b72486f24eb83f558b91f6c72bab01d823af047a417"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/play-row-1280x720.png",
+      "sha256": "627cf5b93ee445f935c2647769339753ea5e0c6a5e7c4a672faf2f2337b9d688"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/play-row-1920x1080.png",
+      "sha256": "a8b2009f515c38b1c7c496d1f7cd112848f551f524db2a4297a0e0b183c7f5b9"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/shop-1280x720.png",
+      "sha256": "089169160078e620fa730b93cc6b8356ef6e77b1b6cc390bde32e1a67c18760d"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/shop-1920x1080.png",
+      "sha256": "1ab2c1518cd496333c78b8c316eb99dea481b1548fac7e3a951a0b825145c05b"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/six-themes-diamond-1280x720.png",
+      "sha256": "4343a16f168886ececb2d42aae9810a515881c59a6eadd0a3306ea7096b2d10b"
+    },
+    {
+      "asset": "evidence/v116/ui/w7c/six-themes-diamond-1920x1080.png",
+      "sha256": "c41cf36ba34b41d26ab0b082b90a5e0e624a5192ecad7dca2f98e9de4db144ee"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/debug-star-enchantments-1280x720.png",
+      "sha256": "be3a191d0cec6b9fd57343f21a8af652100bcb89fba0d8f820cf7b2a0a08a9df"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/debug-star-enchantments-1920x1080.png",
+      "sha256": "5f29cec0dead4ff18cc719226b7020f3438d42f46ea15c8d9c64fb415ac130a1"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/endless-g31-preview-1280x720.png",
+      "sha256": "816f4f14e6d68297cafb6eb151a1a9b56de4ad4c07063caf462b2b3e07ffc8e9"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/endless-g31-preview-1920x1080.png",
+      "sha256": "c55943d668e82f25c15c800921d97510f6c42513656e8bd75b0058e1dc9df44a"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/endless-g31-stopped-1280x720.png",
+      "sha256": "6de3bc207d6265daacba930fc208dca841cd315dd0e205db59b4de8fc9f11fd9"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/endless-g31-stopped-1920x1080.png",
+      "sha256": "a19d2fabfb2d333ec179775f23d282d750d7741ab6b39837e9e5988d133fb639"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/newrun-ladder-set-1280x720.png",
+      "sha256": "943d54b9c33a6be6aa0665e137021287620a85a01e810106466057fd29716158"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/newrun-ladder-set-1920x1080.png",
+      "sha256": "380a9bb3b3eb7d88ed3779ae951a1679335def614f2254fadf70dd119a3e6470"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/newrun-locked-1280x720.png",
+      "sha256": "7403dde4e4974f433a710e4ac5f70dd3baf2dbea6748a72f28117ae4faec8a34"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/newrun-locked-1920x1080.png",
+      "sha256": "ba6f776e975f669f84df476263380c22c549eabefa9e1f43f881e5ff89351fe6"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/newrun-sets-1280x720.png",
+      "sha256": "ead93db5c510ac59f65ef17e798f343124af3e87256196c4c6be103f27a4e4c5"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/newrun-sets-1920x1080.png",
+      "sha256": "78baa3c712fe29fb7eb1ff00a8b54c4f736c9b98e451ec94c7132ffb2863566a"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/q12-samples-1280x720.png",
+      "sha256": "7dd7e405c137913910f1be6de0da9d14706bbec9d9856efb6ab0c1f12607d328"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/q12-samples-1920x1080.png",
+      "sha256": "11da2995166d5b7dfeeff5793cef80f14424d5be26ca3d800ae97fa21f40e08d"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/score-drawer-1e20-1280x720.png",
+      "sha256": "8cddd569fb3b817603108162ce66665326ff52860f1f7ecdc334065114ebffda"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/score-drawer-1e20-1920x1080.png",
+      "sha256": "cf6cc8ddb4dde1d90f54d73b6b0319c3287a212162ac34b60afe8fe56ef64232"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/score-drawer-1e20-rows-1280x720.png",
+      "sha256": "3f501e1dd09989eb7f421b064e4ae15b60b078ed60b7224df684de6d826b9e8c"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/score-drawer-1e20-rows-1920x1080.png",
+      "sha256": "c64e1d83ca288c97619183e33d9dcb5a5734aa15c648ce823b9660ea59ce2f96"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-comic-1280x720.png",
+      "sha256": "1a17094bce14a3d90d57daa87178dfc8127a402627f22cc8e0c058a85bef7717"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-comic-1920x1080.png",
+      "sha256": "b83a12bbdb37786df55571f0e861ec7ec626428ef899e5408e858a7f6769d7f9"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-deco-1280x720.png",
+      "sha256": "0edf8e73dcda83b6cf431c3a51589f8bd32b59d283e52c8c2dd038a2640ed48c"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-deco-1920x1080.png",
+      "sha256": "440f4cbe115caca756346b5c0d808ac34ba88f70cfa9ca88a9713875e017d721"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-default-1280x720.png",
+      "sha256": "7f665826182718591b5238acfd7aeba4879322f501b4fb77521b92ff61916641"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-default-1920x1080.png",
+      "sha256": "cb88517f19ece7a66f68dd54a72ac083402940025cbbeb2c8a770b6e9c63a380"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-glass-1280x720.png",
+      "sha256": "2673e3b22c02ff43dad85e6f21a0049a03b9153568addd43e1cdb09a0f8f2f57"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-glass-1920x1080.png",
+      "sha256": "7e5edd3c5f232703c280cf0ed006b7c010d56956afb2b53de9819b855076774d"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-sancai-1280x720.png",
+      "sha256": "1df5446fe2e7f9ac07c6dce300d81cf25d6c255c110b1ed73489c24f45171516"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-sancai-1920x1080.png",
+      "sha256": "83b3c02c9b5cb47f19d9b4248bfbe7f13df1e5218e78b138674d4433026fa5da"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-swiss-1280x720.png",
+      "sha256": "b0810c59a4082eb057cf192fc48b8bcfb8f6eee597f566dd657c81c98047401b"
+    },
+    {
+      "asset": "evidence/v116/ui/w7d/styles/newrun-swiss-1920x1080.png",
+      "sha256": "3d728e2b815583da9c802c78e68eed5ce562bc9a988b971147477cf0d6f8b793"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/l7-picker-1280x720.png",
+      "sha256": "baae0f9830e9f729b649225620e389a5a367ab544563c3d903ee5aa867198ff9"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/l7-picker-1920x1080.png",
+      "sha256": "f4accf0257f321621fce1400738fb6c12a83880d005ee5207d290a733ca20ef6"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/l7-receipt-1280x720.png",
+      "sha256": "d84b57d0009fb05da26e6c753f797b152ce099b5bc4891fb04f646d41145a321"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/l7-receipt-1920x1080.png",
+      "sha256": "cd097bac275090cd05c23eeef8e3eb28f471ce63da51a8f353f55167e67f8d2c"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/l7-stage-card-1280x720.png",
+      "sha256": "7a37d921fa28016c0b33d2f246624dda4459c72fd636a01736859eca969d8d8f"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/l7-stage-card-1920x1080.png",
+      "sha256": "136882edc2a96c4fa5a1bdc43bad7e266ab55dd798b98a6ab7863548b44bcad4"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/newrun-sets-1280x720.png",
+      "sha256": "8b6fe2f4d266203bb14292afff0aabc3bd3d481edde7c77a43345807cfc4dba2"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/newrun-sets-1920x1080.png",
+      "sha256": "b1a558b1e9b48c93be5c2525311bbe1d764803c53bd4704367a065547132bb8a"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/won-endless-offer-1280x720.png",
+      "sha256": "06feafc66af5a48621b646d460a24353dd63992207463dc8ddbd12d5d514013a"
+    },
+    {
+      "asset": "evidence/v116/ui/w8a/won-endless-offer-1920x1080.png",
+      "sha256": "46081dd02ff11ab40381d934f79aedf8577dada933512079213975865fc08af8"
+    }
+  ]
+}
