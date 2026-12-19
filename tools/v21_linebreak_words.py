@@ -14,14 +14,29 @@ WORDS = ROOT / "DicePrototype/Assets/Resources/Data/LineBreakWords.json"
 CONFIG = ROOT / "DicePrototype/Assets/Game/Data/P0Config.json"
 SAMPLE = ROOT / "DicePrototype/Assets" / CARD_CATALOG
 MATRIX = ROOT / "DicePrototype/Assets/Game/Tests/EditMode/V21WrapMatrix.cs"
+ENDLESS = ROOT / "DicePrototype/Assets/Game/Runtime/Presentation/EndlessView116.cs"
 CATEGORIES = ("controllers", "consumables", "services", "diceUpgrades", "bossModifiers", "lootKinds")
 
 
-def corpus(config_path=CONFIG, sample_path=SAMPLE, matrix_path=MATRIX):
+def endless_rules(path=ENDLESS):
+    """p1.1.6 (W8a): the three endless-mode lines (EndlessView116.OfferRules), which the handbook page wraps."""
+    source = path.read_text(encoding="utf-8-sig")
+    block = source.split("OfferRules =", 1)[1].split("};", 1)[0]
+    rules = re.findall(r'"([^"\n]+)"', block)
+    if len(rules) != 3:
+        raise ValueError(f"Expected the three endless-mode lines in {path}, found {len(rules)}")
+    return rules
+
+
+def corpus(config_path=CONFIG, sample_path=SAMPLE, matrix_path=MATRIX, endless_path=ENDLESS):
     config = json.loads(config_path.read_text(encoding="utf-8"))
     texts = [row["shortText"] for category in CATEGORIES for row in config[category]]
     # p1.1.5: the new-run dialog wraps each difficulty description with the same lexicon (GameApp.Difficulty115).
     texts.extend(row["shortText"] for row in config.get("difficulties", []))
+    # p1.1.6 (W8a): the new-run panel and the handbook wrap each starting set's text (GameApp.NewRunSets116), and the
+    # handbook wraps the endless-mode lines.
+    texts.extend(row["shortText"] for row in config.get("startingSets", []))
+    texts.extend(endless_rules(endless_path))
     # The EditMode matrix uses the same strings for the selected face, prompts, notes and prices.
     matrix = matrix_path.read_text(encoding="utf-8")
     samples = matrix.split("string[] FaceLines = {", 1)[1].split("};", 1)[0]

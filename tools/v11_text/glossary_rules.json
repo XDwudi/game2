@@ -61,6 +61,10 @@
     "stages": [
       "normalTarget",
       "riskTarget"
+    ],
+    "startingSets": [
+      "displayName",
+      "shortText"
     ]
   },
   "configFieldsRationale": "检查玩家界面字段、六类配置旧 description、卡面角标与短句、首领提示。搜索排除规则参数与内部 ID。服务 priceRule 与关卡目标分字符串也纳入。",

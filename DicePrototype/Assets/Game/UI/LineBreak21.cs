@@ -16,8 +16,16 @@ namespace DiceCraft
         private const string Close = "，。；：、！？）”》】」’…,.!?;:)]}";
         private const string Operators = "+-−×÷→~≤≥≈=";
         private const string Numeral = @"(?:Lv\.\s*|[+\-−×÷≤≥≈~=]\s*)?[0-9]+(?:[.,][0-9]+)*%?";
+        // V1.1.6 W8a: the Q12 units of large numbers (亿, 万亿, 亿亿, and 万 in the 100-万 comparison) and the endless group (组)
+        // stay with their number like the other units.
+        private const string Units = @"(?:金币|亿亿|万亿|亿|万|[点颗张件次格关级层个面手种倍家项组%])";
         private static readonly Regex Numbers = new Regex(@"(?:第\s*)?" + Numeral + @"(?:\s*[~\-−→]\s*" + Numeral
-            + @")*(?:\s*(?:金币|[点颗张件次格关级层个面手种倍家项%]))?", RegexOptions.CultureInvariant);
+            + @")*(?:\s*" + Units + ")?", RegexOptions.CultureInvariant);
+        // V1.1.6 W8a: a list of numbers of one unit ("1、2、4点", "第1、3、5、7格", "第 2、4 颗") is one unit too: the red set's
+        // text broke after "1、2、" (W7D_NOTES). Lists without a unit after them (arrows, pairs, "1、2、3、4、6 之一") keep
+        // their breaks after the commas.
+        private static readonly Regex NumberLists = new Regex(@"(?<![0-9.,])(?:第\s*)?[0-9]+(?:\s*、\s*[0-9]+)+\s*" + Units,
+            RegexOptions.CultureInvariant);
         private static readonly Regex ChineseMeasures = new Regex(@"第?[一二三四五六七八九十两几]+(?:金币|选[一二三四五六七八九十两]+|[点个颗张件次格关级层面手种倍家项对条])", RegexOptions.CultureInvariant);
         private static readonly Regex Parentheses = new Regex(@"（[^（），；\n]{1,8}）", RegexOptions.CultureInvariant);
         // V1.1.2 W7 (U11, review L1): words that never split, not even when a height cap would allow a word break; the
@@ -54,6 +62,8 @@ namespace DiceCraft
                     cuts[match.Index] |= Boundary.Style;
                 if (end < text.Length && text[end] == '起') cuts[end] |= Boundary.Style;
             }
+            foreach (Match match in NumberLists.Matches(text))
+                Protect(cuts, match.Index, match.Index + match.Length, Boundary.Forbidden);
             foreach (Match match in ChineseMeasures.Matches(text))
             {
                 int end = match.Index + match.Length;

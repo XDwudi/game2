@@ -81,7 +81,9 @@ class ConfigScanTests(unittest.TestCase):
         expected["controllers"].extend(["faceValue", "faceText"])
         expected["bossModifiers"].append("hint")
         expected.update(redRewards=["title"], enchantments=["displayName"], handDefinitions=["displayName"],
-                        colorDefinitions=["displayName"], stages=["normalTarget", "riskTarget"])
+                        colorDefinitions=["displayName"], stages=["normalTarget", "riskTarget"],
+                        # p1.1.6 (W8a; TEST_CHANGES W8A-03): the starting sets' names and texts are player text.
+                        startingSets=["displayName", "shortText"])
         self.assertEqual(DATA["configFields"], expected)
         fixture = {category: [{"id": "C01", "stageId": "STAGE_01", "count": 0, "description": "控制器",
                                "rarity": "普通", "trigger": "控制器", "title": "控制器", "priceRule": "控制器",
