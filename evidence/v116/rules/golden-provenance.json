@@ -9,7 +9,7 @@
     "DicePrototype/Assets/Game/Data/GoldenScoresV115.json": "a2edfb055ec955d202627d74ac54ed50863d362dc799b713fd1af5a8662fee61",
     "tools/v116_config.py": "b8b09876dfffcdde31bd256fa04b7ed55908dac4bac21a1b74b7434ceaa8a1a6",
     "tools/v116_diamond.py": "c8e092ea2b8bd8af1ffb92d30df143404620d7666536aee89331d58a0209c83c",
-    "docs/specs/v116/RULES_DELTA.md": "475d11fd31967da36d5d37e67b74a70c33e23173e770fd53b73c72a298dba974",
+    "docs/specs/v116/RULES_DELTA.md": "6beb1897d8883aaffc5db74356ec3c870e68f09c37a6642965b9d58cf7408bf8",
     "docs/specs/v116/DIAMOND_PARAMS.md": "232b10a85b7eff91ce79713302c763e95769c50e4a957d7ddcb0fe1bf52c2ce6",
     "docs/specs/v116/diamond_params.json": "63f897f888b34365103d43d378f04d2599347efd2b9889f684f070646bdfba96",
     "docs/specs/v116/DEV_PLAN.md": "089d49cef8c136a5178d1dbb6611b880846bf1274b04c3bc7d1170e9381a3652",
@@ -28,7 +28,7 @@
     "tools/v116_config.py:build()": "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76"
   },
   "golden": "DicePrototype/Assets/Game/Data/GoldenScoresV116.json",
-  "golden_sha256": "f939402b45c307e25e5cc629adc4cd715f4f4b0825c5e2f964308349442ed06e",
+  "golden_sha256": "0c578a98733e227b09f9b22f75b6006a039f1222557eae21980b2f9d9ac134e3",
   "cases": 3175,
   "cases_by_source": {
     "new": 593,
