@@ -1,0 +1,15 @@
+# Preserve signed inputs and release evidence across platforms.
+balance/w9_*.json -text
+review/final.md -text
+review/approvals.json -text
+review/matrices-*.json -text
+unity/build-gate.json -text
+unity/build-macos-* -text
+unity/build-windows-* -text
+unity/discovery-*.json -text
+unity/nunit-* -text
+unity/pdb-*.json -text
+hosts/*/* -text
+packages/DicePrototype-p1.1.6-*.zip.json -text
+replays/final/index.json -text
+delivery/github-release-p1.1.6-rc.1.json -text

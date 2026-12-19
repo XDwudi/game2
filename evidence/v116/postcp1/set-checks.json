@@ -1,0 +1,147 @@
+[
+  {
+    "diagnosticOnly": true,
+    "source": "ef9394250f1828db67cf26d1dd256d72d9eb72d3",
+    "buildGuid": "4c175617f7464dc8a885d68626b4e525",
+    "run": "elite",
+    "tour": {
+      "path": "artifacts/cache/v116/postcp1/route-03/tour.json",
+      "sha256": "2c3f7e2a0cfd6b94c81d955f98345a64a85de828cbe185cc97b53115e82823db"
+    },
+    "trace": {
+      "path": "evidence/v116/balance/w9_D1_elite_5000_through-three.json",
+      "sha256": "659e8b2fa4e7b1543787f7cb21efd082891a8b6017650076ce6e2517d91ea452"
+    },
+    "outcome": {
+      "clearedTierBefore": 1,
+      "clearedTierAfter": 1,
+      "setTierBefore": 0,
+      "setTierAfter": 0,
+      "endlessStoppedAt": 0,
+      "endlessRecord": 0,
+      "difficultyId": "D1",
+      "startingSetId": "elite",
+      "route": "through-three",
+      "milestones": []
+    },
+    "steps": 56,
+    "textFields": 1782,
+    "frames": 30
+  },
+  {
+    "diagnosticOnly": true,
+    "source": "ef9394250f1828db67cf26d1dd256d72d9eb72d3",
+    "buildGuid": "4c175617f7464dc8a885d68626b4e525",
+    "run": "red",
+    "tour": {
+      "path": "artifacts/cache/v116/postcp1/route-04/tour.json",
+      "sha256": "dbfd4bf052ca9c74b64450283f95dfb337ac7b439144bc6c7168a5c6dd7a00c9"
+    },
+    "trace": {
+      "path": "evidence/v116/balance/w9_D1_red_5000_through-three.json",
+      "sha256": "9878904319b51c348dab30ab2d13c9939b0a16d8f1acf9b6db21db2b7d680cbc"
+    },
+    "outcome": {
+      "clearedTierBefore": 1,
+      "clearedTierAfter": 1,
+      "setTierBefore": 0,
+      "setTierAfter": 0,
+      "endlessStoppedAt": 0,
+      "endlessRecord": 0,
+      "difficultyId": "D1",
+      "startingSetId": "red",
+      "route": "through-three",
+      "milestones": []
+    },
+    "steps": 34,
+    "textFields": 1785,
+    "frames": 30
+  },
+  {
+    "diagnosticOnly": true,
+    "source": "ef9394250f1828db67cf26d1dd256d72d9eb72d3",
+    "buildGuid": "4c175617f7464dc8a885d68626b4e525",
+    "run": "ladder",
+    "tour": {
+      "path": "artifacts/cache/v116/postcp1/route-05/tour.json",
+      "sha256": "575289d7cc77257eaddaab05be1a5b1f16093356edd1d4c9e5bd6894f6ffb3fc"
+    },
+    "trace": {
+      "path": "evidence/v116/balance/w9_D1_ladder_5000_through-three.json",
+      "sha256": "984b91fa4ebe5bf7725c077ed5408728cf95a06d0195e861cd0e122a343c6c2d"
+    },
+    "outcome": {
+      "clearedTierBefore": 1,
+      "clearedTierAfter": 1,
+      "setTierBefore": 0,
+      "setTierAfter": 0,
+      "endlessStoppedAt": 0,
+      "endlessRecord": 0,
+      "difficultyId": "D1",
+      "startingSetId": "ladder",
+      "route": "through-three",
+      "milestones": []
+    },
+    "steps": 31,
+    "textFields": 1861,
+    "frames": 30
+  },
+  {
+    "diagnosticOnly": true,
+    "source": "ef9394250f1828db67cf26d1dd256d72d9eb72d3",
+    "buildGuid": "4c175617f7464dc8a885d68626b4e525",
+    "run": "blue",
+    "tour": {
+      "path": "artifacts/cache/v116/postcp1/route-06/tour.json",
+      "sha256": "7370c6c59ee97679008952ced23460cb650526916ab082466ad494e9bf2d0100"
+    },
+    "trace": {
+      "path": "evidence/v116/balance/w9_D1_blue_5000_through-three.json",
+      "sha256": "d4ce4e8cc7efbcad50f32a68d9bc7fc77ffacd71967d791d23089039e8b48ab6"
+    },
+    "outcome": {
+      "clearedTierBefore": 1,
+      "clearedTierAfter": 1,
+      "setTierBefore": 0,
+      "setTierAfter": 0,
+      "endlessStoppedAt": 0,
+      "endlessRecord": 0,
+      "difficultyId": "D1",
+      "startingSetId": "blue",
+      "route": "through-three",
+      "milestones": []
+    },
+    "steps": 39,
+    "textFields": 1767,
+    "frames": 30
+  },
+  {
+    "diagnosticOnly": true,
+    "source": "ef9394250f1828db67cf26d1dd256d72d9eb72d3",
+    "buildGuid": "4c175617f7464dc8a885d68626b4e525",
+    "run": "crowd",
+    "tour": {
+      "path": "artifacts/cache/v116/postcp1/route-07/tour.json",
+      "sha256": "83f0383215d63bcba46557d5540a2ac78e16c046e5276d99b784d7e8e3d6a986"
+    },
+    "trace": {
+      "path": "evidence/v116/balance/w9_D1_crowd_5000_through-three.json",
+      "sha256": "5cabee2800e17380157dee36a631326bec5982b65f918ed2aa90715f5ae1ca35"
+    },
+    "outcome": {
+      "clearedTierBefore": 1,
+      "clearedTierAfter": 1,
+      "setTierBefore": 0,
+      "setTierAfter": 0,
+      "endlessStoppedAt": 0,
+      "endlessRecord": 0,
+      "difficultyId": "D1",
+      "startingSetId": "crowd",
+      "route": "through-three",
+      "milestones": []
+    },
+    "steps": 33,
+    "textFields": 1835,
+    "frames": 30
+  }
+]

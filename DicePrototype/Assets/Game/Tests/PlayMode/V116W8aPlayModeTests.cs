@@ -152,6 +152,16 @@ namespace DiceCraft.Tests
         }
 
         // ---- W8A-2: the won page's endless block -----------------------------------------------------------------------
+        private void AssertEndlessRuleInset116(TextMeshProUGUI rule)
+        {
+            var panel = ScreenRect115(FindActive<RectTransform>("EndlessOffer116"));
+            var row = ScreenRect115(rule.rectTransform);
+            float scale = panel.height / GameApp.EndlessOfferRect116.height;
+            Assert.That(row.yMin - panel.yMin, Is.GreaterThanOrEqualTo(12 * scale - .5f),
+                app.ThemeId11 + " " + rule.name + " must stay above the bottom frame");
+            Assert.That(rule.fontSize * rule.rectTransform.TransformVector(Vector3.up).magnitude, Is.GreaterThanOrEqualTo(13 - .01f));
+        }
+
         [UnityTest, Timeout(300000)] public IEnumerator PLAY_W8A_2_TheWonPagesEndlessBlockShowsItsPicture()
         {
             AssertWindow116();
@@ -171,6 +181,7 @@ namespace DiceCraft.Tests
             foreach (int i in new[] { 1, 2, 3 })
             {
                 var rule = Child116("EndlessOffer116", "EndlessOfferRule116_" + i); rule.ForceMeshUpdate();
+                AssertEndlessRuleInset116(rule);
                 Assert.That(rule.isTextTruncated || rule.isTextOverflowing, Is.False, rule.name + " is not cut");
                 float px = rule.fontSize * rule.rectTransform.TransformVector(Vector3.up).magnitude;
                 Assert.That(px, Is.GreaterThanOrEqualTo(13 - .01f), rule.name + " is at least 13 px");
@@ -197,6 +208,7 @@ namespace DiceCraft.Tests
             {
                 var rule = Child116("EndlessOffer116", "EndlessOfferRule116_" + i);
                 Visible116(rule, rule.name);
+                AssertEndlessRuleInset116(rule);
                 Assert.That(rect.Overlaps(ScreenRect115(rule.rectTransform)), Is.False);
             }
             yield return PictureSeen116(entry, theme + " endless entry", 1000);
