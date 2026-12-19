@@ -1,0 +1,17 @@
+{
+  "style": "deco",
+  "endless": [
+    {
+      "id": "endless",
+      "asset": "DicePrototype/Assets/Resources/Themes/deco/Art/illustration_endless.png",
+      "revision": "r01",
+      "sha256": "df7ff74897695460ee1bb0710b10bd7bdd0f858534f9f2af31b9a712898d6f97",
+      "bytes": 1787799,
+      "size": [
+        1254,
+        1254
+      ],
+      "record": "ArtSource/Art11/deco/endless/r01/record.json"
+    }
+  ]
+}

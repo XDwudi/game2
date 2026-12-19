@@ -72,6 +72,18 @@
         1254
       ],
       "record": "ArtSource/Art11/swiss/loot/L6/r01/record.json"
+    },
+    {
+      "id": "L7",
+      "asset": "DicePrototype/Assets/Resources/Themes/swiss/Art/illustration_L7.png",
+      "revision": "r01",
+      "sha256": "14f5943a06fc5c1e0683794048920ce6c2d24dde0949264fd69575ccc2a3c6ef",
+      "bytes": 757380,
+      "size": [
+        1254,
+        1254
+      ],
+      "record": "ArtSource/Art11/swiss/loot/L7/r01/record.json"
     }
   ]
 }

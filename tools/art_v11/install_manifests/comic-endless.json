@@ -1,0 +1,17 @@
+{
+  "style": "comic",
+  "endless": [
+    {
+      "id": "endless",
+      "asset": "DicePrototype/Assets/Resources/Themes/comic/Art/illustration_endless.png",
+      "revision": "r01",
+      "sha256": "6459b0cd22542e630dca8b6eaa7fcb1c73278727670f0af2ea6ecc751dc7da7e",
+      "bytes": 1668621,
+      "size": [
+        1254,
+        1254
+      ],
+      "record": "ArtSource/Art11/comic/endless/r01/record.json"
+    }
+  ]
+}

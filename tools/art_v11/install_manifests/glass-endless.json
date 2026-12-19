@@ -1,0 +1,17 @@
+{
+  "style": "glass",
+  "endless": [
+    {
+      "id": "endless",
+      "asset": "DicePrototype/Assets/Resources/Themes/glass/Art/illustration_endless.png",
+      "revision": "r01",
+      "sha256": "6bdcf38460d50c4c84a18fd4c6396ffbdf43332ab51258c29e92dd0fd0dbc33d",
+      "bytes": 1974721,
+      "size": [
+        1254,
+        1254
+      ],
+      "record": "ArtSource/Art11/glass/endless/r01/record.json"
+    }
+  ]
+}

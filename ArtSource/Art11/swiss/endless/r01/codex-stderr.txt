@@ -1,0 +1,16 @@
+2026-12-19T17:31:50.642270Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-12-19T17:31:50.642335Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+2026-12-19T17:31:50.643946Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+2026-12-19T17:31:52.940348Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-12-19T17:31:52.940383Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+2026-12-19T17:31:52.960390Z  WARN codex_otel::auth_storage: credential storage file fallback completed credential_kind="mcp" store_mode="auto" selected_store="secrets" actual_store="file" operation="load" secure_outcome="not_found" outcome="not_found" fallback_reason="secure_entry_missing" secure_error="none" storage_phase="policy" originator="codex_desktop"
+2026-12-19T17:31:52.961123Z  WARN codex_otel::auth_storage: credential storage file fallback completed credential_kind="mcp" store_mode="auto" selected_store="secrets" actual_store="file" operation="load" secure_outcome="not_found" outcome="not_found" fallback_reason="secure_entry_missing" secure_error="none" storage_phase="policy" originator="codex_desktop"
+2026-12-19T17:31:58.803955Z  WARN codex_mcp_startup: MCP server unavailable server_name="unreal-mcp" reason="startup still pending; omitted from this turn"
+2026-12-19T17:32:22.961716Z  WARN codex_exec_server::client::http_client::route_aware_http_client: http/request send failed http_method="POST" error_is_timeout=true error_is_connect=false error=error sending request
+2026-12-19T17:32:22.961766Z  WARN codex_rmcp_client::http_client_adapter: streamable HTTP post_message failed endpoint_scheme="http" endpoint_host="127.0.0.1" endpoint_path="/mcp" endpoint_has_query=false mcp_method="initialize" mcp_request_id="0" has_session_id=false has_authorization_header=false
+2026-12-19T17:32:22.961803Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when Client(HandshakeHttpRequest(HttpRequest("http/request failed: error sending request for url (http://127.0.0.1:8000/mcp)")))
+2026-12-19T17:33:10.202880Z  WARN codex_mcp::rmcp_client: failed to initialize MCP client during shutdown: MCP startup failed: timed out handshaking with MCP server after 29.9999997s: deadline has elapsed

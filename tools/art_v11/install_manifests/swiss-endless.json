@@ -1,0 +1,17 @@
+{
+  "style": "swiss",
+  "endless": [
+    {
+      "id": "endless",
+      "asset": "DicePrototype/Assets/Resources/Themes/swiss/Art/illustration_endless.png",
+      "revision": "r01",
+      "sha256": "013fa79e8d3f3e820df336776c117f95710f954aa753ca26fc1038446a64c557",
+      "bytes": 1086975,
+      "size": [
+        1254,
+        1254
+      ],
+      "record": "ArtSource/Art11/swiss/endless/r01/record.json"
+    }
+  ]
+}

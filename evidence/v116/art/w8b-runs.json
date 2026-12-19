@@ -1,0 +1,175 @@
+[
+  {
+    "job": "ArtSource/Art11/swiss/loot/L7/job.json",
+    "revision": "r01",
+    "originalSha256": "14f5943a06fc5c1e0683794048920ce6c2d24dde0949264fd69575ccc2a3c6ef",
+    "recordSha256": "4500aa9158f55e862f5b267854b2449fcb8f24b290e88e0a4284d094c7e40da9",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.dark",
+      "role.other",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare"
+    ]
+  },
+  {
+    "job": "ArtSource/Art11/swiss/endless/job.json",
+    "revision": "r01",
+    "originalSha256": "013fa79e8d3f3e820df336776c117f95710f954aa753ca26fc1038446a64c557",
+    "recordSha256": "40722a095f6bea77b21e44986b226d8cd8edccec98a4000890cda11c178d7b9b",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.dark",
+      "role.other",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare"
+    ]
+  },
+  {
+    "job": "ArtSource/Art11/sancai/loot/L7/job.json",
+    "revision": "r01",
+    "originalSha256": "40f5c3f7e13e576edc52a2dc8d89ed34cd9b25ca0f04622cc7c41c6e6d3d2f32",
+    "recordSha256": "42dac36debf88436d5b6a8e9520657c9ca98c0b957dc30da485ddeac41bc60f7",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.coral",
+      "role.other",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare"
+    ]
+  },
+  {
+    "job": "ArtSource/Art11/sancai/endless/job.json",
+    "revision": "r01",
+    "originalSha256": "be3ae1ebd93fcad4458479e8e1c25b788d52a18008bdcce9427cbac507b2fcbb",
+    "recordSha256": "fe8387fbf5e25578d455dbcdeb42cbc4f05da978411f982c6cf1f6f4213d3b0c",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.dark",
+      "role.coral",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare",
+      "lightFringeShare"
+    ]
+  },
+  {
+    "job": "ArtSource/Art11/comic/loot/L7/job.json",
+    "revision": "r01",
+    "originalSha256": "fe929273bc1e56fa5e1df483fbc5c6eaf123a67666892b491dd621d8d54021ef",
+    "recordSha256": "ec8c51b8f6b463bda7461e0320fcf96d0e126ef03495df6754e2615ad39fe1c4",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.ivory",
+      "role.other",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare"
+    ]
+  },
+  {
+    "job": "ArtSource/Art11/comic/endless/job.json",
+    "revision": "r01",
+    "originalSha256": "6459b0cd22542e630dca8b6eaa7fcb1c73278727670f0af2ea6ecc751dc7da7e",
+    "recordSha256": "c00a141508d83327fc4c623317428d1e0a8b150ffd017583208b141590253873",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.dark",
+      "role.ivory",
+      "role.other",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare"
+    ]
+  },
+  {
+    "job": "ArtSource/Art11/deco/loot/L7/job.json",
+    "revision": "r01",
+    "originalSha256": "76948091c101abc96b33c556043137be12b8eb32801c3466bd490006cb3e3762",
+    "recordSha256": "b025ac06ce3580df4f0ad515bf665ce8d56b9c32fa8cc955673363874b475754",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.dark",
+      "role.ivory",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare"
+    ]
+  },
+  {
+    "job": "ArtSource/Art11/deco/endless/job.json",
+    "revision": "r01",
+    "originalSha256": "df7ff74897695460ee1bb0710b10bd7bdd0f858534f9f2af31b9a712898d6f97",
+    "recordSha256": "ccdd690f15dac7537221c2b8fe364934a4ada4ab80032644180c18d5db8dabe7",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.dark",
+      "role.ivory",
+      "role.amber",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare",
+      "lightFringeShare"
+    ]
+  },
+  {
+    "job": "ArtSource/Art11/glass/loot/L7/job.json",
+    "revision": "r01",
+    "originalSha256": "9654e70d5ca4143c93ff98d51073229c179a2080f985f943b6d6a3c759467bf6",
+    "recordSha256": "42cff08a8ac458ec188c433bdedaa790feccbb4d8401d970caa75c25bb51aa9b",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.ivory",
+      "role.other",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare"
+    ]
+  },
+  {
+    "job": "ArtSource/Art11/glass/endless/job.json",
+    "revision": "r01",
+    "originalSha256": "6bdcf38460d50c4c84a18fd4c6396ffbdf43332ab51258c29e92dd0fd0dbc33d",
+    "recordSha256": "a1160bcc8256bd0ea661094e56e627628248e826c35077f6a6a78c476380f7e5",
+    "recheck": {
+      "originalMatchesRecord": true,
+      "promptMatchesRecord": true
+    },
+    "lookFlags": [
+      "role.dark",
+      "transparentShare",
+      "subjectWidthShare",
+      "subjectHeightShare"
+    ]
+  }
+]

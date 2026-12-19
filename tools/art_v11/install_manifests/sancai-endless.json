@@ -1,0 +1,17 @@
+{
+  "style": "sancai",
+  "endless": [
+    {
+      "id": "endless",
+      "asset": "DicePrototype/Assets/Resources/Themes/sancai/Art/illustration_endless.png",
+      "revision": "r01",
+      "sha256": "be3ae1ebd93fcad4458479e8e1c25b788d52a18008bdcce9427cbac507b2fcbb",
+      "bytes": 1949169,
+      "size": [
+        1254,
+        1254
+      ],
+      "record": "ArtSource/Art11/sancai/endless/r01/record.json"
+    }
+  ]
+}

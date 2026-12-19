@@ -1,0 +1,141 @@
+{
+  "schema": "artgen-record-1",
+  "toolVersion": "artgen-1.2",
+  "jobId": "V11-SANCAI-L7",
+  "jobPath": "ArtSource/Art11/sancai/loot/L7/job.json",
+  "jobSha256": "4acf924f04db5f36608dde1fd2b11a1da4fba9bc656f22b7bf5f76758731833d",
+  "category": "illustration",
+  "revision": "r01",
+  "mode": "new",
+  "transparentRequired": true,
+  "content": {
+    "contentId": "L7",
+    "list": "lootKinds",
+    "displayName": "钻石升级",
+    "configDescription": "选1张一星卡牌升为钻石卡。唯一卡也可以选；没有一星卡牌时只能折现。",
+    "configPath": "DicePrototype/Assets/Game/Data/P0Config.json",
+    "configSha256": "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76"
+  },
+  "styleKit": {
+    "path": "ArtSource/StyleKit/themes/sancai/style_kit.json",
+    "sha256": "a782bc0be1c2f8142d635e93c7b897fc619a4813b177edaf145c715cd02fe8c6",
+    "kitVersion": "theme-sancai-0.2",
+    "status": "PROPOSED (2026-11-17): anchors are crops of the four card illustrations on the user-chosen 唐三彩陶坊 concept page (ArtSource/StyleKit/themes/sancai/concepts/card.png); awaiting the user's review at checkpoint 3 with the first representative redraws."
+  },
+  "references": [
+    {
+      "index": 1,
+      "path": "ArtSource/StyleKit/themes/sancai/plates/illustration_plate_theme-sancai-0.1.png",
+      "sha256": "ec2beddf08039e823a15f011bc62f147c80b668c2944577ff286a0e061184e43",
+      "role": "STYLE PLATE: four card illustrations in the Tang sancai glazed-pottery style of this game, cropped from concept art and still standing on their cream crackle-glaze card backdrop. Copy their rendering exactly (sculpted glazed ceramic forms, glossy lead glaze with fine crackle, glaze pooling and runs, amber, green and cream glazes with cobalt and iron red, warm umber shadows). Do not copy their subjects, their layout, the crackle-glaze backdrop or the frame ornaments. The pip colours of the dice on the plate are not a style rule: pips follow the subject."
+    },
+    {
+      "index": 2,
+      "path": "DicePrototype/Assets/Art/Art11/Loot/illustration_L7.png",
+      "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49",
+      "role": "SUBJECT REFERENCE ONLY. Keep the same objects, count, functional symbols and arrangement. Neutral dice must have dark pips, and neutral faces stay opaque. Use only reference 1 for style, material, shading and colour treatment."
+    }
+  ],
+  "prompt": {
+    "imagePromptPath": "ArtSource/Art11/sancai/loot/L7/r01/prompt.txt",
+    "imagePromptFileSha256": "e3edb5d158f85a30b0ee588e3d5e25ad1cf35336538f9dc78d0c72bb67a9bf04",
+    "agentRequestPath": "ArtSource/Art11/sancai/loot/L7/r01/codex-request.txt",
+    "agentRequestFileSha256": "859f381f57dab1887031294646ee737f37f759db61c10e2f33ebbab41dbf3f34"
+  },
+  "codex": {
+    "command": [
+      "C:\\Users\\f\\AppData\\Local\\OpenAI\\Codex\\bin\\6345be12207e4cb0\\codex.EXE"
+    ],
+    "version": "codex-cli 0.179.0-alpha.5.1",
+    "exitCode": 0,
+    "threadId": "01a28f56-2ca4-70a2-a187-8c04f14cdfa4",
+    "sessionLog": "C:\\Users\\f\\.codex\\sessions\\2026\\12\\19\\rollout-2026-12-19T12-25-19-01a28f56-2ca4-70a2-a187-8c04f14cdfa4.jsonl",
+    "agentModel": "gpt-6.3-astra",
+    "usage": {
+      "input_tokens": 33605,
+      "cached_input_tokens": 26646,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1048,
+      "reasoning_output_tokens": 59
+    },
+    "durationSeconds": 103.2,
+    "quotaUsedPercentFirst": 58.0,
+    "quotaUsedPercentLast": 58.0
+  },
+  "imageTool": {
+    "name": "image_gen.imagegen (Codex built-in)",
+    "modelSnapshot": "not exposed by the tool; OpenAI documents the built-in tool as gpt-image-2",
+    "generations": [
+      {
+        "id": "exec-116ba207-88e6-49b9-88d6-d9c424af8d55",
+        "kind": "image_gen.generation",
+        "status": "completed",
+        "failure": null,
+        "revisedPrompt": "Create ONE standalone card-theme illustration. Subject: a single blank card standing upright, one large cut diamond held in a small claw setting at the middle of the card face, a pair of jeweller's tweezers still touching the diamond from the upper right as if it has just been set, two short spark strokes beside the diamond. Exactly one card silhouette, never a fan of cards, so it reads apart from L1 and L2 at small size. The gem is a classic cut-diamond outline with a flat top and a pointed bottom and a few straight facet lines, large enough to read at 96 pixels. Only the small claw setting carries a reward-gold accent; the card face stays blank apart from the diamond. Give each category a distinct silhouette at 96 pixels, including beside a boss emblem. Use no typography, numbers, actual card artwork, labels, price, card frame or interface overlays. Any die is an opaque ivory die with dark ink pips, no red or blue pips and no gold or glass faces. The item is a reward; gold is reserved for the specified prize accent, not a die face or a universal rarity color. Item-specific restrictions: no star shape anywhere and no star-shaped gem; no second card; no ring, necklace, crown or jewellery display case; no hammer or anvil; no arrows or chevrons; no marks, symbols or lettering on the card.\nStyle: Match the STYLE PLATE (reference image 1) exactly: Tang-dynasty sancai glazed pottery. Every object is a sculpted, slightly chunky glazed ceramic piece in soft relief: thick glossy lead glaze with fine crackle (crazing) lines, softly rounded edges, glaze that pools in hollows and runs in a few drips, small bright specular highlights on the glaze, warm unglazed umber clay in the deepest shadows. Colour comes from the three sancai glazes (amber ochre, copper green and cream) with cobalt blue as the rare fourth glaze. Dice are cream-glazed cubes with crackle and deep, glossy dark umber pips; cobalt or iron-red pips only when the subject names blue or red pips. Three-quarter view from slightly above; light from the upper left.\nColour roles: Cream glaze #F0D7AA for lit surfaces and dice bodies, with #FBF0DC only for the brightest glaze highlights; amber ochre #D98E2B for gold, brass, coins, flames and warm accents; copper green #557A2C for leaves, rims and secondary areas; cobalt blue #2C4E9A for blue pips, water and blue objects; iron red #B5481E for red pips and red objects; umber #5A3614 for thin outlines, neutral pips and the deepest shadows. No other hues, no neon, no glow.\nComposition: One cohesive subject group of at most three objects, centred on a square canvas; the subject spans roughly 70 to 95 percent of the canvas width without touching the edges, with even transparent margin on every side; the silhouette must stay readable at 64 pixels. Two or three short glazed relief strokes are allowed when they express the effect. The card frame of the game draws its own backdrop, so the illustration has no background field at all.\nOutput: True transparent alpha background with no backdrop of any colour and no background shapes. A single finished illustration, not a sheet of variants.\nAvoid: text, letters, numbers, labels, prices, card frames, UI elements, a background tile, plaque or field, cloud-scroll frame ornaments, paper or coloured backdrop, ground scenery, checkerboard, photorealism, plastic 3D-render look, chrome, flat vector shapes without glaze, pixel art, neon glow, grunge, human characters, expressive faces.",
+        "transparentBackground": true,
+        "inputImages": [
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\themes\\sancai\\plates\\illustration_plate_theme-sancai-0.1.png",
+            "sha256": "ec2beddf08039e823a15f011bc62f147c80b668c2944577ff286a0e061184e43"
+          },
+          {
+            "path": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Art\\Art11\\Loot\\illustration_L7.png",
+            "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49"
+          }
+        ],
+        "savedPath": "C:\\Users\\f\\.codex\\generated_images\\01a28f56-2ca4-70a2-a187-8c04f14cdfa4\\exec-116ba207-88e6-49b9-88d6-d9c424af8d55.png",
+        "generationId": "0d43dff2-3184-49d9-9aa8-410c4041e5d3"
+      }
+    ],
+    "runChecks": {
+      "imageCallCount": 1,
+      "generationCount": 1,
+      "callReferencedImagePaths": [
+        "E:/agent_workspace/gpt/game2/ArtSource/StyleKit/themes/sancai/plates/illustration_plate_theme-sancai-0.1.png",
+        "E:/agent_workspace/gpt/game2/DicePrototype/Assets/Art/Art11/Loot/illustration_L7.png"
+      ],
+      "modelInputImages": [
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\ArtSource\\StyleKit\\themes\\sancai\\plates\\illustration_plate_theme-sancai-0.1.png",
+          "sha256": "ec2beddf08039e823a15f011bc62f147c80b668c2944577ff286a0e061184e43"
+        },
+        {
+          "path": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Art\\Art11\\Loot\\illustration_L7.png",
+          "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49"
+        }
+      ],
+      "transparentRequested": true,
+      "callPromptExact": true,
+      "revisedPromptExact": true
+    }
+  },
+  "output": {
+    "sourcePath": "C:\\Users\\f\\.codex\\generated_images\\01a28f56-2ca4-70a2-a187-8c04f14cdfa4\\exec-116ba207-88e6-49b9-88d6-d9c424af8d55.png",
+    "archivedPath": "ArtSource/Art11/sancai/loot/L7/r01/original.png",
+    "sha256": "40f5c3f7e13e576edc52a2dc8d89ed34cd9b25ca0f04622cc7c41c6e6d3d2f32",
+    "copiedByteIdentical": true,
+    "dimensions": [
+      1254,
+      1254
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "transparentShare": 0.5684,
+    "alphaBounds": [
+      252,
+      80,
+      1124,
+      1175
+    ],
+    "subjectWidthShare": 0.6954,
+    "subjectHeightShare": 0.8732,
+    "subjectAreaShare": 0.4099
+  },
+  "runValid": true,
+  "runProblems": [],
+  "status": "CANDIDATE: review pending",
+  "recordedUtc": "2026-12-19T17:27:02.304002+00:00"
+}
