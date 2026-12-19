@@ -147,14 +147,28 @@ namespace DiceCraft.Tests
                 Number116Seen(Label116("Target"), "/ " + PlayerNumberFormat.Exact(scene.target), scope + " top bar target", errors);
                 Number116Seen(Label116("FinalScore"), PlayerNumberFormat.Exact(preview.score), scope + " score bar total", errors);
             });
-            W11Invoke("ShowBreakdown", app.Session.PreviewSnapshot(), preview); yield return Art073Settle(.3f);
-            yield return InEveryStyle116("drawer", scope => CheckExactView116(scope, "ScoreDrawerTable", preview.score, errors));
-            yield return ShotW7d116("score-drawer-1e20", true);
-            var drawer = FindActive<RectTransform>("ScoreDrawerTable").GetComponent<ScrollRect>(); drawer.StopMovement(); drawer.verticalNormalizedPosition = .08f; yield return null;
-            yield return ShotW7d116("score-drawer-1e20-rows", true);
-            Click("FullScoreDetails"); yield return Art073Settle(.3f);
-            CheckExactView116("details", "ScoreDetail", preview.score, errors);
-            W11Invoke("CloseModal"); yield return null;
+            // Theme changes refresh the underlying screen. Reopen the dialog to exercise that theme's own fonts.
+            string old = app.ThemeId11;
+            try
+            {
+                foreach (string theme in ScreenThemes24)
+                {
+                    app.ApplyTheme11(theme); yield return null;
+                    Assert.That(app.ThemeId11, Is.EqualTo(theme));
+                    W11Invoke("ShowBreakdown", app.Session.PreviewSnapshot(), preview); yield return Art073Settle(.3f);
+                    CheckExactView116("drawer " + theme, "ScoreDrawerTable", preview.score, errors);
+                    if (theme == GameTheme.DefaultId)
+                    {
+                        yield return ShotW7d116("score-drawer-1e20", true);
+                        var drawer = FindActive<RectTransform>("ScoreDrawerTable").GetComponent<ScrollRect>(); drawer.StopMovement(); drawer.verticalNormalizedPosition = .08f; yield return null;
+                        yield return ShotW7d116("score-drawer-1e20-rows", true);
+                    }
+                    Click("FullScoreDetails"); yield return Art073Settle(.3f);
+                    CheckExactView116("details " + theme, "ScoreDetail", preview.score, errors);
+                    W11Invoke("CloseModal"); yield return null;
+                }
+            }
+            finally { app.ApplyTheme11(old); }
             var submitted = app.Send(new SessionCommand { kind = CommandKind.Submit }); Assert.That(submitted.accepted, Is.True, submitted.error); app.SkipVisual(); yield return WaitForIdle();
             yield return InEveryStyle116("after the hand", scope => Number116Seen(Label116("StageScore"), PlayerNumberFormat.Exact(app.Session.State.stage.score), scope + " stage score", errors));
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
@@ -186,7 +200,7 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>
-        /// W7D-7: the CP1 sample of the two thresholds side by side (default from 1 亿; the alternative from 100 万), drawn on a
+        /// W7D-7: the CP1 sample of the two thresholds side by side (previously 1 亿; default from 100 万), drawn on a
         /// sheet over the game at the run's window size: every sample seen and written by PlayerNumberFormat.
         /// </summary>
         [UnityTest, Timeout(300000)] public IEnumerator PLAY_W7D_7_TheQ12SampleSheetComparesTheTwoThresholds()
@@ -201,15 +215,16 @@ namespace DiceCraft.Tests
                 UiKit.Box(sheet, "Backdrop", 0, 0, 1920, 1080, UiKit.Paper);
                 float size = UiKit.ReadableSize114(24, 16), line = Mathf.Ceil(size * 1.46f) + 4;
                 UiKit.Text(sheet, "Title", "大数写法样例（Q12）· CP1 对照", 80, 24, 1200, 56, 32, UiKit.Ink).fontStyle = FontStyles.Bold;
-                var heads = new[] { ("HeadValue", "精确值", 80f, 620f), ("HeadDefault", "从 1 亿起（默认）", 720f, 520f), ("HeadWan", "从 100 万起（对照）", 1260f, 560f) };
+                var heads = new[] { ("HeadValue", "精确值", 80f, 620f), ("HeadOld", "从 1 亿起（对照）", 720f, 520f), ("HeadWan", "从 100 万起（默认）", 1260f, 560f) };
                 foreach (var h in heads) UiKit.Text(sheet, h.Item1, h.Item2, h.Item3, 92, h.Item4, line, size, UiKit.Ink).fontStyle = FontStyles.Bold;
                 var labels = new List<(TextMeshProUGUI label, string expected)>();
                 for (int i = 0; i < values.Length; i++)
                 {
                     var n = BigInteger.Parse(values[i]); float y = 92 + line * (i + 1) + 4;
-                    string exact = PlayerNumberFormat.Integer(n, PlayerNumberFormat.Unlimited), byDefault = PlayerNumberFormat.Integer(n), byWan = PlayerNumberFormat.Ratio(n, 1, PlayerNumberFormat.FullDigits, PlayerNumberFormat.WanUnitThreshold);
+                    string exact = PlayerNumberFormat.Integer(n, PlayerNumberFormat.Unlimited), old = PlayerNumberFormat.Ratio(n, 1, PlayerNumberFormat.FullDigits, 100000000), byWan = PlayerNumberFormat.Integer(n);
+                    if (values[i] == "86000000") Assert.That((old, byWan), Is.EqualTo(("86,000,000", "8,600 万")));
                     labels.Add((NoWrapSample116(UiKit.Text(sheet, "Value" + i, exact, 80, y, 620, line, size, UiKit.Ink)), exact));
-                    labels.Add((NoWrapSample116(UiKit.Text(sheet, "Default" + i, byDefault, 720, y, 520, line, size, UiKit.Ink)), byDefault));
+                    labels.Add((NoWrapSample116(UiKit.Text(sheet, "Old" + i, old, 720, y, 520, line, size, UiKit.Ink)), old));
                     labels.Add((NoWrapSample116(UiKit.Text(sheet, "Wan" + i, byWan, 1260, y, 560, line, size, UiKit.Ink)), byWan));
                 }
                 float my = 92 + line * (values.Length + 1) + 16;

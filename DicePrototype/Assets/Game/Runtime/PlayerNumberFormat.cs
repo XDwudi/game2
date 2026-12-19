@@ -9,8 +9,8 @@ namespace DiceCraft
     /// Ratios show at most two decimals with trailing zeros removed, and "≈" when the decimal is rounded.
     /// Integer parts use thousands separators from four digits. Display only: rule values and saves keep their exact
     /// reduced fractions.
-    /// v1.1.6 (W7d, DEV_PLAN Q12, user 2026-12-11): large numbers are written with the Chinese units 亿 (10^8), 万亿 (10^12)
-    /// and 亿亿 (10^16): an integer part below <see cref="UnitThreshold"/> is written in full as before ("86,000,000"); from
+    /// v1.1.6 (W7d, CP1 K1): large numbers are written with the Chinese units 万 (10^4), 亿 (10^8), 万亿 (10^12)
+    /// and 亿亿 (10^16): an integer part below <see cref="UnitThreshold"/> is written in full as before ("999,999"); from
     /// it on the number takes at most four significant digits with trailing zeros removed and the largest unit it reaches
     /// ("7.4 亿", "19 亿", "4,100 亿", "3.6 万亿"), with "约 " in front when that rounded it ("约 41 亿"). From 10^20 on it
     /// is "约 m×10^n" as before (three significant digits, the exponent as a TextMeshProUGUI superscript). A ratio that is
@@ -28,12 +28,9 @@ namespace DiceCraft
         /// <summary>Never abbreviate: exact breakdown views, where every digit stays readable and no markup is allowed.</summary>
         public const int Unlimited = int.MaxValue;
         /// <summary>
-        /// Q12: the first integer part written with a unit (default 1 亿 = 10^8). CP1 compares this with
-        /// <see cref="WanUnitThreshold"/> (from 100 万 with 万: "180 万", "8,600 万"); switching is this one constant.
+        /// CP1 K1: the first integer part written with a unit (100 万, e.g. "180 万", "8,600 万").
         /// </summary>
-        public const long UnitThreshold = 100_000_000;
-        /// <summary>The CP1 alternative threshold: from 1,000,000 the numbers are written with 万.</summary>
-        public const long WanUnitThreshold = 1_000_000;
+        public const long UnitThreshold = 1_000_000;
         /// <summary>From 10^ScientificExponent on the text is "约 m×10^n".</summary>
         public const int ScientificExponent = 20;
         /// <summary>The significant digits of a number written with a unit.</summary>
@@ -47,8 +44,7 @@ namespace DiceCraft
         public static string Integer(BigInteger value, int fullDigits = FullDigits) => Ratio(value, BigInteger.One, fullDigits);
         /// <summary>
         /// Gold keeps every digit (the V1.1 wallet design, PLAY_ART07_ShopWalletExactDigits…): Q12 names targets, scores, the
-        /// score breakdown and the high-score readouts, not gold, which stays far below 1 亿 in play. Coordinator's ruling of
-        /// 2026-12-18 on W7d (W7D_NOTES, coordinator review); CP1 may change it.
+        /// score breakdown and the high-score readouts. CP1 K2 confirms the wallet always displays the full amount.
         /// </summary>
         public static string Gold(long value) => Integer(value, Unlimited);
 

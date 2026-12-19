@@ -22,7 +22,7 @@ namespace DiceCraft.Tests
     /// the state (validated by a new session) and continued from the main menu. Every new mark is checked for being seen
     /// (drawn, inside its card and its rarity frame, clear of every printed glyph and every chip), every word against the
     /// session (DuplicateCardView, PurchaseError, the receipt) and the merge on screen against the merge the session made.
-    /// Review pictures for CP1 go to evidence/v116/ui/w7b/; each is taken on a settled screen and the test asserts that.
+    /// Review pictures after CP1 go to evidence/v116/postcp1/ui/w7b/; each is taken on a settled screen and the test asserts that.
     /// </summary>
     public sealed partial class GameplayPlayModeTests
     {
@@ -110,7 +110,7 @@ namespace DiceCraft.Tests
             app.ApplyTheme11(GameTheme.DefaultId);
             yield return Art073Settle(.3f);
         }
-        private string W7bShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "ui", "w7b"));
+        private string W7bShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "postcp1", "ui", "w7b"));
         private IEnumerator ShotW7b116(string name, bool waitToasts = true, bool dialog = false)
         {
             yield return Settle116(waitToasts, dialog);
@@ -268,7 +268,26 @@ namespace DiceCraft.Tests
             Assert.That(app.LootPage15, Is.True);
             var errors = new List<string>();
             var cases = new[] { (loot[0], ReminderLevel116.Merge, "选择即合成钻石"), (loot[1], ReminderLevel116.Held, "已有 1 张"), (loot[2], ReminderLevel116.DiamondOnly, "已有钻石"), (loot[3], ReminderLevel116.None, (string)null) };
-            foreach (var c in cases) CheckReminder116(Offer116(c.Item1), c.Item2, c.Item3, "loot " + c.Item1, errors);
+            string prior = app.ThemeId11;
+            try
+            {
+                foreach (string theme in MaterialThemes114)
+                {
+                    app.ApplyTheme11(theme); Assert.That(app.ThemeId11, Is.EqualTo(theme)); yield return Art073Settle(.3f);
+                    foreach (var c in cases) CheckReminder116(Offer116(c.Item1), c.Item2, c.Item3, theme + " loot " + c.Item1, errors);
+                    yield return Settle116(true, false); yield return new WaitForEndOfFrame();
+                    var shot = ScreenCapture.CaptureScreenshotAsTexture();
+                    try
+                    {
+                        int band = Mathf.Max(3, Mathf.RoundToInt(5f * Screen.height / 1080));
+                        float difference = BandDifference116(shot, V06ScreenRect(Offer116(loot[0])), V06ScreenRect(Offer116(loot[1])), band);
+                        TestContext.WriteLine(theme + ": held vs merge loot " + difference.ToString("P1", CultureInfo.InvariantCulture));
+                        if (difference < .2f) errors.Add(theme + ": loot borders differ by " + difference.ToString("P1", CultureInfo.InvariantCulture));
+                    }
+                    finally { UnityEngine.Object.Destroy(shot); }
+                }
+            }
+            finally { app.ApplyTheme11(prior); }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
             yield return ShotW7b116("reminders-loot");
             Click("Buy_" + loot[3]); yield return WaitForIdle(); app.SkipVisual(); yield return null; Canvas.ForceUpdateCanvases();
@@ -299,12 +318,67 @@ namespace DiceCraft.Tests
                         float levels = BandDifference116(shot, V06ScreenRect(Offer116(shelf[1])), V06ScreenRect(Offer116(shelf[2])), band);
                         TestContext.WriteLine(theme + ": held vs merge border band " + levels.ToString("P1", CultureInfo.InvariantCulture));
                         if (levels < .2f) errors.Add(theme + ": the two borders differ in only " + levels.ToString("P1", CultureInfo.InvariantCulture));
-                        if (theme == "default" || Screen.height == 1080) File.WriteAllBytes(Path.Combine(Directory.CreateDirectory(Path.Combine(W7bShots116, "styles")).FullName, "reminders-" + theme + "-" + Screen.width + "x" + Screen.height + ".png"), shot.EncodeToPNG());
+                        File.WriteAllBytes(Path.Combine(Directory.CreateDirectory(Path.Combine(W7bShots116, "styles")).FullName, "reminders-" + theme + "-" + Screen.width + "x" + Screen.height + ".png"), shot.EncodeToPNG());
                     }
                     finally { UnityEngine.Object.Destroy(shot); }
                 }
             }
             finally { app.ApplyTheme11(prior); }
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+
+        /// <summary>U04: a normal shop forbids duplicate definitions in a single batch. The same controller can appear
+        /// in the reward and on the shelf. Claiming it turns the shelf copy into a merge; selling rewinds both states.
+        /// K6 checks the very same offer in each state, with all ordinary slots open throughout.</summary>
+        [UnityTest, Timeout(300000)] public IEnumerator PLAY_W7B_1_ClaimAndSaleUpdateTheSameOfferWithoutShrinkingItsArtAt720p()
+        {
+            AssertWindow116();
+            string[] shelf = null, reward = null;
+            var s = W7bEdit116(W7bShop116(), x =>
+            {
+                W7bHold116(x, "C10");
+                shelf = W7bShelf116(x, "C10", "C56", "C46", "C13");
+                reward = W7bLoot116(x, "L2", "C10", "C57", "C06");
+                x.gold = 200;
+            });
+            yield return W7bOpen116(s);
+            var errors = new List<string>();
+            CheckReminder116(Offer116(reward[0]), ReminderLevel116.Held, "已有 1 张", "before claim", errors);
+            Click("Buy_" + reward[0]); yield return WaitForIdle(); app.SkipVisual(); yield return null;
+            Click("LootEnterShop15"); yield return Art073Settle(.3f);
+            var art = new Dictionary<string, float>();
+            for (int copies = 2; copies >= 0; copies--)
+            {
+                if (copies < 2)
+                {
+                    string id = app.Session.State.controllers.Last(c => c.definitionId == "C10").instanceId;
+                    var sale = app.Send(new SessionCommand { kind = CommandKind.Sell, itemInstanceId = id });
+                    Assert.That(sale.accepted, Is.True, sale.error);
+                    app.SkipVisual(); yield return null; Canvas.ForceUpdateCanvases();
+                }
+                Assert.That(app.Session.State.controllers.Count(c => c.definitionId == "C10"), Is.EqualTo(copies));
+                var level = copies == 2 ? ReminderLevel116.Merge : copies == 1 ? ReminderLevel116.Held : ReminderLevel116.None;
+                string text = copies == 2 ? "购买即合成钻石" : copies == 1 ? "已有 1 张" : null;
+                CheckReminder116(Offer116(shelf[0]), level, text, "immediate redraw " + copies, errors);
+                yield return InEveryStyle116("after claim/sale " + copies, scope =>
+                {
+                    var card = Offer116(shelf[0]);
+                    CheckReminder116(card, level, text, scope, errors);
+                    var picture = (RectTransform)Active116(card, "Icon_C10");
+                    Assert.That(picture, Is.Not.Null, scope);
+                    if (copies == 2) art[app.ThemeId11] = picture.rect.height;
+                    else if (Screen.height == 720)
+                        Assert.That(picture.rect.height, Is.EqualTo(art[app.ThemeId11]).Within(.01f), scope + " unchanged picture");
+                    if (copies == 0) return;
+                    var sticker = (RectTransform)Active116(card, "ReminderTag116");
+                    var imageBox = V06ScreenRect(picture); var stickerBox = V06ScreenRect(sticker);
+                    Assert.That(stickerBox.Contains(imageBox.center), Is.False, scope + " picture centre is visible");
+                    if (Screen.height == 1080)
+                        Assert.That(stickerBox.yMin, Is.GreaterThanOrEqualTo(imageBox.yMax - 1), scope + " dedicated row");
+                    else Assert.That(stickerBox.yMax, Is.GreaterThanOrEqualTo(imageBox.yMax - 1), scope + " upper edge");
+                });
+            }
+            Assert.That(art.Keys, Is.EquivalentTo(MaterialThemes114));
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
@@ -361,12 +435,26 @@ namespace DiceCraft.Tests
         {
             AssertWindow116();
             string hash = null, screen = null;
+            foreach (string theme in MaterialThemes114)
             foreach (string mode in new[] { "Normal", "Fast", "Reduced", "Instant", "Skip" })
             {
                 string[] shelf = null;
                 var s = W7bEdit116(W7bShop116(), x => { W7bHold116(x, "C46:base10", "C10", "C46:mult2", "C13"); shelf = W7bShelf116(x, "C46:base10", "C56"); x.gold = 200; });
                 yield return W7bOpen116(s);
+                app.ApplyTheme11(theme); yield return Art073Settle(.3f);
                 FinalOptions07(mode == "Reduced" || mode == "Skip" ? "Normal" : mode, mode == "Reduced"); yield return Art073Settle(.2f);
+                Assert.That(app.ThemeId11, Is.EqualTo(theme));
+                TestContext.WriteLine("U02 " + theme + " / " + mode);
+                if (mode == "Normal")
+                {
+                    var tip = Offer116(shelf[0]).GetComponent<Art07HoverTip>(); tip.show(); Canvas.ForceUpdateCanvases();
+                    var sheet = FindActive<RectTransform>("ContentTooltip");
+                    Assert.That(Row116(sheet, "MergePreviewTitle116"), Is.EqualTo("购买即合成钻石"));
+                    Assert.That(Row116(sheet, "MergeCashOut116"), Does.StartWith("重复的附魔折成"));
+                    AssertHoverSeen116(sheet, theme + " merge preview");
+                    tip.hide(); Canvas.ForceUpdateCanvases();
+                }
+                string suffix = theme == GameTheme.DefaultId ? "" : "-" + theme;
                 var view = app.Session.DuplicateCardViewOf(shelf[0]); Assert.That(view.wouldMerge, Is.True, mode);
                 var lines = ShopLootView116.Preview(app.Config, app.Session.State.controllers, view, "", e => e, false);
                 var before = app.Session.State; string kept = before.controllers[0].instanceId, other = before.controllers[2].instanceId;
@@ -402,7 +490,7 @@ namespace DiceCraft.Tests
                         Assert.That(keptStandIn.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1).Within(.01f));
                         yield return new WaitForEndOfFrame();
                         var mid = ScreenCapture.CaptureScreenshotAsTexture();
-                        try { Directory.CreateDirectory(W7bShots116); File.WriteAllBytes(Path.Combine(W7bShots116, "merge-mid-" + Screen.width + "x" + Screen.height + ".png"), mid.EncodeToPNG()); }
+                        try { Directory.CreateDirectory(W7bShots116); File.WriteAllBytes(Path.Combine(W7bShots116, "merge-mid" + suffix + "-" + Screen.width + "x" + Screen.height + ".png"), mid.EncodeToPNG()); }
                         finally { UnityEngine.Object.Destroy(mid); }
                         motion.Tick(.25f, false); Canvas.ForceUpdateCanvases();
                         Assert.That(Vector2.Distance(V06ScreenRect(fly1).center, to.center), Is.LessThan(3), "the copies meet at the kept tile");
@@ -428,9 +516,10 @@ namespace DiceCraft.Tests
                 if (mode == "Normal")
                 {
                     var toast = FindActive<RectTransform>("Toast").GetComponent<CanvasGroup>(); Assert.That(toast.alpha, Is.EqualTo(1).Within(.001f), "the notice is fully in, not fading");
-                    yield return ShotW7b116("merge-end", false);
+                    yield return ShotW7b116("merge-end" + suffix, false);
                 }
             }
+            app.ApplyTheme11(GameTheme.DefaultId);
         }
 
         /// <summary>

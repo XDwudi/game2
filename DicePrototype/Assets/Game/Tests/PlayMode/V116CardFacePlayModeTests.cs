@@ -22,7 +22,7 @@ namespace DiceCraft.Tests
     /// mark is checked for being seen: drawn, inside its card, clear of every printed glyph, value chip, ordinal disc and
     /// rarity gem, badges clear of each other and in the order of Enchantments(); the diamond layer differs from the
     /// one-star frame in measured pixels. Texts are checked against the configuration, the card-copy catalog's diamond
-    /// object and the rules' readings. Screenshots for CP1 go to evidence/v116/ui/w7c/.
+    /// object and the rules' readings. Screenshots after CP1 go to evidence/v116/postcp1/ui/w7c/.
     /// </summary>
     public sealed partial class GameplayPlayModeTests
     {
@@ -80,7 +80,7 @@ namespace DiceCraft.Tests
             {
                 if (string.IsNullOrWhiteSpace(label.text)) continue;
                 var rects = W13GlyphCheck(label, scope, order, errors);
-                if (label.name != "UniqueTagLabel116") glyphs.AddRange(rects);
+                if (label.name != "UniqueTagLabel116" && label.name != "DiamondTagLabel116") glyphs.AddRange(rects);
             }
             var solid = card.GetComponentsInChildren<RectTransform>(false)
                 .Where(t => t.name.StartsWith("ValueBadge13", StringComparison.Ordinal) || t.name == "TileValue114" || t.name == "OrdinalDisc11" || t.name == "RarityGem13" || t.name == "PriceButton13" || t.name.StartsWith("Buy_", StringComparison.Ordinal))
@@ -107,6 +107,25 @@ namespace DiceCraft.Tests
                 }
             }
             else if (frame != null || Active116(card, "DiamondMark116") != null) errors.Add(scope + ": a one-star card has the diamond layer");
+            var diamondTag = Active116(card, "DiamondTag116");
+            if (c.star == 2 && size != GameApp.CardSize13.Tile)
+            {
+                var label = Active116(card, "DiamondTag116/DiamondTagLabel116")?.GetComponent<TextMeshProUGUI>();
+                if (diamondTag == null || label == null || label.text != "钻石") errors.Add(scope + ": missing diamond word");
+                else
+                {
+                    var bounds = V06ScreenRect((RectTransform)diamondTag);
+                    Clear(bounds, "diamond tag"); marks.Add(("DiamondTag116", bounds));
+                    var title = Active116(card, "Name").GetComponent<TextMeshProUGUI>();
+                    var titleBox = V06ScreenRect(title.rectTransform);
+                    if (Mathf.Abs(titleBox.center.y - bounds.center.y) > 1 || bounds.xMin < titleBox.xMax - 1)
+                        errors.Add(scope + ": diamond tag is not beside the name");
+                    if (W11bGlyphRects(label).Any(g => !Inside115(g, bounds))) errors.Add(scope + ": diamond word outside its tag");
+                    if (label.fontSize < UiKit.ReadableSize114(19.5f, 16) - .01f) errors.Add(scope + ": small diamond word");
+                    if (diamondTag.GetComponentsInChildren<Graphic>(false).Any(g => g.raycastTarget)) errors.Add(scope + ": diamond tag takes clicks");
+                }
+            }
+            else if (diamondTag != null) errors.Add(scope + ": a one-star card or a tile shows the diamond word");
             var tag = Active116(card, "UniqueTag116");
             // A tile draws no tag (W7C_NOTES, reading C-02); every other size does.
             if (app.Config.shop.uniqueControllerIds.Contains(c.definitionId) && size != GameApp.CardSize13.Tile)
@@ -147,7 +166,7 @@ namespace DiceCraft.Tests
                 if (row ? badges[i].xMin <= badges[i - 1].xMax - 1 : badges[i].yMax >= badges[i - 1].yMin + 1) errors.Add(scope + ": badge " + i + " is out of order");
             }
             for (int i = 0; i < marks.Count; i++) for (int j = i + 1; j < marks.Count; j++)
-                if (marks[i].Item1 == "UniqueTag116" || marks[j].Item1 == "UniqueTag116") if (W13Overlap(marks[i].Item2, marks[j].Item2)) errors.Add(scope + ": " + marks[i].Item1 + " overlaps " + marks[j].Item1);
+                if (marks[i].Item1.EndsWith("Tag116", StringComparison.Ordinal) || marks[j].Item1.EndsWith("Tag116", StringComparison.Ordinal)) if (W13Overlap(marks[i].Item2, marks[j].Item2)) errors.Add(scope + ": " + marks[i].Item1 + " overlaps " + marks[j].Item1);
         }
 
         /// <summary>The share of the pixels of two equal screen rects, in a band <paramref name="band"/> pixels wide along their
@@ -167,7 +186,7 @@ namespace DiceCraft.Tests
             return n == 0 ? 0 : differ / (float)n;
         }
 
-        private string W7cShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "ui", "w7c"));
+        private string W7cShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "postcp1", "ui", "w7c"));
         /// <summary>A passing notice ("已应用…") fades after about two seconds; review pictures wait for it. A hover is shown
         /// only after this wait (its own pointer check would otherwise close it while the picture waits).</summary>
         private IEnumerator WaitToasts116()
@@ -277,7 +296,7 @@ namespace DiceCraft.Tests
                         float same = BandDifference116(shot, V06ScreenRect(cards[1]), V06ScreenRect(cards[4]), band);
                         TestContext.WriteLine(size + ": control, two diamonds differ in " + (same * 100).ToString("F1", CultureInfo.InvariantCulture) + "% of the band");
                         Directory.CreateDirectory(W7cShots116);
-                        if (size == GameApp.CardSize13.Shop || size == GameApp.CardSize13.Table) File.WriteAllBytes(Path.Combine(W7cShots116, "card-faces-" + size.ToString().ToLowerInvariant() + "-" + Screen.width + "x" + Screen.height + ".png"), shot.EncodeToPNG());
+                        File.WriteAllBytes(Path.Combine(W7cShots116, "card-faces-" + size.ToString().ToLowerInvariant() + "-" + Screen.width + "x" + Screen.height + ".png"), shot.EncodeToPNG());
                     }
                     finally { UnityEngine.Object.Destroy(shot); }
                 }
@@ -316,8 +335,7 @@ namespace DiceCraft.Tests
                         var card = DrawFace116(view, "Diamond_" + definition.id, 40, 40, mode, Face116(c, mode == GameApp.CardSize13.Shop ? 0 : 3, mode == GameApp.CardSize13.Shop ? 5 : -1));
                         Canvas.ForceUpdateCanvases();
                         string scope = definition.id + "/" + mode;
-                        var order = app.canvas.GetComponentsInChildren<Graphic>(false);
-                        foreach (var label in card.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrWhiteSpace(t.text))) W13GlyphCheck(label, scope, order, errors);
+                        CheckCardMarks116(card, c, mode, scope, errors);
                         var body = Active116(card, "ShortText11")?.GetComponent<TextMeshProUGUI>();
                         if (mode != GameApp.CardSize13.Compact && body == null) errors.Add(scope + ": no short text");
                         if (body != null && body.text.Replace("\n", "") != copy.diamond.faceText) errors.Add(scope + ": short text '" + body.text + "' is not the diamond's '" + copy.diamond.faceText + "'");
@@ -364,12 +382,13 @@ namespace DiceCraft.Tests
                     UiKit.Release(sheet);
                     UiKit.Box(sheet, "Backdrop", 0, 0, 1920, 1080, UiKit.Background);
                     UiKit.Text(sheet, "ThemeName", theme, 50, 86, 600, 40, 26, UiKit.TextColor);
-                    var variants = new[] { Card116("C56", 1, 9101), Card116("C56", 2, 9102), Card116("C47", 1, 9103, "mult2"), Card116("C54", 2, 9104, "base10", "mult2", "roll1") };
+                    var variants = new[] { Card116("C56", 1, 9101), Card116("C56", 2, 9102), Card116("C47", 1, 9103, "mult2"),
+                        Card116("C54", 2, 9104, "base10", "mult2", "roll1", "submit1", "slotless"), Card116("C155", 2, 9105, "roll1") };
                     var rows = new List<RectTransform[]>();
                     foreach (var size in new[] { GameApp.CardSize13.Shop, GameApp.CardSize13.Table })
                     {
                         float y = size == GameApp.CardSize13.Shop ? 130 : 500;
-                        rows.Add(variants.Select((c, i) => DrawFace116(sheet, "W7cTheme" + size + i, 60 + i * 300, y, size, Face116(c, size == GameApp.CardSize13.Shop ? 0 : i + 1, size == GameApp.CardSize13.Shop ? 5 : -1))).ToArray());
+                        rows.Add(variants.Select((c, i) => DrawFace116(sheet, "W7cTheme" + size + i, 60 + i * 244, y, size, Face116(c, size == GameApp.CardSize13.Shop ? 0 : i + 1, size == GameApp.CardSize13.Shop ? 5 : -1))).ToArray());
                     }
                     yield return null; Canvas.ForceUpdateCanvases();
                     for (int r = 0; r < rows.Count; r++) for (int i = 0; i < variants.Length; i++)
@@ -629,6 +648,116 @@ namespace DiceCraft.Tests
             W11Invoke("CloseModal"); yield return null;
         }
 
+        /// <summary>DEV_PLAN U03: every growth or countdown card at two stars must trigger. Exercise the real
+        /// play row, tooltip and details, then open the full step list of the same hand. One held item for C135,
+        /// two unused rolls for C148; the score must include the whole contribution of each rather than the per-item
+        /// or per-roll value alone. The four multipliers include the exact third decimal.</summary>
+        [UnityTest, Timeout(600000)] public IEnumerator PLAY_W7C_4_EveryGrowthDiamondReadsTheSameInFourPlaces()
+        {
+            AssertWindow116();
+            // Each group fits a single row and meets all five cards' trigger conditions at once.
+            string[][] hands =
+            {
+                new[] { "C08", "C11", "C18", "C28", "C84" }, // two pairs and an empty slot, two red and two blue
+                new[] { "C40", "C75", "C81", "C83", "C153" }, // straight on the first roll
+                new[] { "C14", "C77", "C85", "C102", "C156" }, // odds, a triple, last submission, no rolls
+                new[] { "C135", "C141", "C144", "C148", "C161" }, // even, an item, two rolls left
+                new[] { "C51", "C54", "C55", "C56", "C57" },
+                new[] { "C58", "C59", "C60", "C61", "C62" },
+                new[] { "C100", "C125", "C129", "C132", "C134" }
+            };
+            var cfg = app.Config;
+            Assert.That(hands.SelectMany(h => h), Is.EquivalentTo(cfg.controllers.Where(c => ControllerRules.HasGrowthCounter(c.id)).Select(c => c.id)));
+            int checkedCards = 0;
+            for (int h = 0; h < hands.Length; h++)
+            {
+                var ids = hands[h];
+                var pips = h == 0 ? new[] { 2, 2, 3, 3, 5 } : h == 1 ? new[] { 1, 2, 3, 4, 5 }
+                    : h == 2 ? new[] { 3, 3, 3, 1, 5 } : new[] { 2, 4, 6, 2, 4 };
+                FxScene07(scene =>
+                {
+                    FxControllers07(scene, ids);
+                    foreach (var c in scene.controllers)
+                    {
+                        c.star = 2;
+                        c.state.growth = c.definitionId == "C141" ? 1 : 10;
+                    }
+                    for (int d = 0; d < pips.Length; d++)
+                    {
+                        var face = scene.dice[d].faces.Single(f => f.permanentPip == pips[d]);
+                        face.baseColor = d < 2 ? "red" : "blue";
+                        var die = scene.currentResults[d];
+                        die.currentPip = pips[d]; die.currentFaceId = face.faceId; die.currentColor = face.baseColor;
+                    }
+                    if (h == 0) { scene.orderedLockedIds.RemoveAt(4); scene.currentResults[4].isLocked = false; }
+                    scene.rollsUsed = h == 2 ? cfg.totalRollsPerHand : 1;
+                    if (h == 2)
+                    {
+                        scene.rollsRemaining = 0; scene.remainingSubmissions = 1;
+                        scene.submissionOrdinal = cfg.submissionsPerStage - 1;
+                    }
+                    if (h == 3) scene.inventory.Add(new OwnedItem { instanceId = "ITEM_" + (scene.controllers.Last().acquiredSerial + 1).ToString("D5"), contentId = "I06" });
+                });
+                if (HasActive("RunDebugScene")) Click("RunDebugScene");
+                yield return W11Settle();
+                var snapshot = app.Session.PreviewSnapshot();
+                var score = app.Session.PreviewScoreRange().minimum;
+                var held = app.Session.State.controllers;
+                Assert.That(held.Select(c => c.definitionId), Is.EqualTo(ids));
+                var readings = new List<string>();
+                foreach (var c in held)
+                {
+                    string id = c.definitionId;
+                    Assert.That(c.star, Is.EqualTo(2), id);
+                    Assert.That(score.triggeredSourceIds, Does.Contain(c.instanceId), id + " did not trigger");
+                    string reading = CardFaceView116.GrowthReading(cfg, id, c.star, c.state, false);
+                    Assert.That(reading, Is.Not.Null.And.Not.Empty, id);
+                    readings.Add(reading);
+                    var card = FindActive<RectTransform>("Controller_" + c.instanceId);
+                    VisibleGrowthText114(card, "State", reading);
+                    var hover = Hover116(c.instanceId);
+                    Assert.That(Row116(hover, "State"), Is.EqualTo(reading), id + " hover");
+                    HideHover116(c.instanceId);
+                    Click("Controller_" + c.instanceId); yield return null;
+                    Assert.That(FindActive<TextMeshProUGUI>("CurrentBody").text, Does.Contain(reading), id + " detail");
+                    W11Invoke("CloseModal"); yield return null;
+                }
+                W11Invoke("ShowBreakdown", snapshot, score); yield return null;
+                Click("FullScoreDetails"); yield return null; Canvas.ForceUpdateCanvases();
+                var lines = app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false)
+                    .Where(t => t.name.StartsWith("GlobalStep", StringComparison.Ordinal)).Select(t => t.text).ToArray();
+                for (int i = 0; i < held.Count; i++)
+                {
+                    var c = held[i]; string id = c.definitionId, value = readings[i];
+                    string name = cfg.Controller(id).displayName, prefix = name + "（第 " + (i + 1) + " 张）：";
+                    string amount = value.Substring(value.IndexOf(' ') + 2);
+                    if (ControllerRules.IsGrowthHandAdd(id))
+                        Assert.That(lines.Any(s => s.StartsWith("牌型倍率", StringComparison.Ordinal) && s.Contains(name + " +" + amount)), Is.True, id + ": " + string.Join("\n", lines));
+                    else if (ControllerRules.IsGrowthBase(id) || ControllerRules.IsGrowthPerItemBase(id) || ControllerRules.IsGrowthMultiplier(id))
+                    {
+                        if (id == "C135") Assert.That(snapshot.inventoryCount, Is.EqualTo(1));
+                        string op = ControllerRules.IsGrowthMultiplier(id) ? " × " : " + ";
+                        Assert.That(lines.Any(s => s.StartsWith(prefix, StringComparison.Ordinal) && s.Contains(op + amount + " → ")), Is.True, id + ": " + string.Join("\n", lines));
+                    }
+                    else
+                    {
+                        if (id == "C148")
+                        {
+                            var p = cfg.Controller(id).ParametersFor(2);
+                            Assert.That(snapshot.rollsRemaining, Is.EqualTo(2));
+                            Assert.That(ControllerRules.TryGrowthReading(cfg, id, c.star, c.state, false, out var growth), Is.True);
+                            Assert.That(value, Is.EqualTo("每剩1次投掷 +" + Dec116(p.additivePerUnusedRoll100 / 100m) + "，另 +" + Dec116(growth / 100m)));
+                            value = "加成 +" + Dec116((snapshot.rollsRemaining * p.additivePerUnusedRoll100 + growth) / 100m);
+                        }
+                        Assert.That(lines, Has.Some.EqualTo(prefix + value), id + ": " + string.Join("\n", lines));
+                    }
+                    checkedCards++;
+                }
+                W11Invoke("CloseModal"); yield return null;
+            }
+            Assert.That(checkedCards, Is.EqualTo(35));
+        }
+
         // ---- W7C-2: five enchantments on the real play row and its details ---------------------------------------------
         /// <summary>W7C-2: a diamond with five enchantments in the play row shows five badges in the order gained, all seen;
         /// its hover and details list the five. Writes "five-enchantments".</summary>
@@ -640,20 +769,30 @@ namespace DiceCraft.Tests
             Scene116(Card116("C08", 2, 1, five), Card116("C54", 2, 2, five.Reverse().ToArray()), Card116("C56", 1, 3, "roll1"));
             yield return W11Settle();
             var errors = new List<string>();
-            foreach (var c in app.Session.State.controllers) CheckCardMarks116(FindActive<RectTransform>("Controller_" + c.instanceId), c, GameApp.CardSize13.Table, "five/" + c.definitionId, errors);
-            Assert.That(errors, Is.Empty, string.Join("\n", errors));
             var first = app.Session.State.controllers[0];
             Assert.That(first.Enchantments(), Is.EqualTo(five));
             yield return WaitToasts116();
-            var sheet = Hover116(first.instanceId);
-            Assert.That(Enumerable.Range(0, 5).Select(i => Row116(sheet, i == 0 ? "Enchantment114" : "Enchantment114_" + i)).All(t => !string.IsNullOrEmpty(t)), Is.True);
-            AssertHoverSeen116(sheet, "five enchantments");
-            yield return new WaitForSecondsRealtime(.25f);
-            yield return ShotW7c116("five-enchantments", false);
-            HideHover116(first.instanceId);
-            Click("Controller_" + first.instanceId); yield return null;
-            Assert.That(FindActive<TextMeshProUGUI>("EnchantmentBody").text.Split('\n'), Has.Length.EqualTo(5));
-            W11Invoke("CloseModal"); yield return null;
+            try
+            {
+                foreach (string theme in MaterialThemes114)
+                {
+                    app.ApplyTheme11(theme); yield return W11Settle();
+                    Assert.That(app.ThemeId11, Is.EqualTo(theme));
+                    foreach (var c in app.Session.State.controllers) CheckCardMarks116(FindActive<RectTransform>("Controller_" + c.instanceId), c, GameApp.CardSize13.Table, theme + "/five/" + c.definitionId, errors);
+                    var sheet = Hover116(first.instanceId);
+                    Assert.That(Enumerable.Range(0, 5).Select(i => Row116(sheet, i == 0 ? "Enchantment114" : "Enchantment114_" + i)).All(t => !string.IsNullOrEmpty(t)), Is.True);
+                    AssertHoverSeen116(sheet, theme + " five enchantments");
+                    yield return new WaitForSecondsRealtime(.25f);
+                    yield return ShotW7c116(theme == "default" ? "five-enchantments" : "five-enchantments-" + theme, false);
+                    HideHover116(first.instanceId);
+                    Click("Controller_" + first.instanceId); yield return Art073Settle(.3f);
+                    Assert.That(FindActive<TextMeshProUGUI>("EnchantmentBody").text.Split('\n'), Has.Length.EqualTo(5));
+                    CheckCardMarks116(FindActive<RectTransform>("DetailCard"), first, GameApp.CardSize13.Shop, theme + "/five/detail", errors);
+                    W11Invoke("CloseModal"); yield return null;
+                }
+            }
+            finally { app.ApplyTheme11(GameTheme.DefaultId); }
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
         // ---- W7C-5: the handbook page --------------------------------------------------------------------------------

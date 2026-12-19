@@ -200,22 +200,25 @@ namespace DiceCraft
             bool hasOrdinal = size == CardSize13.Table && card.ordinal > 0;
             // v1.1.6 (W7c): one enchantment keeps its badge at the end of the name row; two or more take a row of their own.
             var enchants = FaceEnchantments116(card);
-            float left = hasOrdinal ? OrdinalSize114(card.ordinal, 24) + 2 : 0, right = enchants.Length == 1 ? 32 : 0;
+            bool diamond = FaceStar116(card) == 2;
+            float left = hasOrdinal ? OrdinalSize114(card.ordinal, 24) + 2 : 0, right = !diamond && enchants.Length == 1 ? 32 : 0;
             if (hasOrdinal) OrdinalDisc13(t, card.ordinal, x, y + 1, left - 2);
             if (right > 0) CardEnchant13(t, card, x + w - 30, y + 1, 28);
             var name = FitLine13(t, "Name", title, x + left, y, w - left - right, 22, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, role: TextRole.CardName);
             if (hasOrdinal && right > 0)
                 FitEnchantedTableTitle114(t, name, content, x, w);
             CenterCardLine114(name, y, 30);
+            if (diamond) DiamondTitle116(t, name, y);
             float discBottom = hasOrdinal ? y + 1 + left - 2 : 0;
             y += 30;
             // At 720p the ordinal disc is taller than the name row: the badge row then starts right of it.
             if (enchants.Length > 1) y += hasOrdinal && y < discBottom + 1 ? EnchantRow116(t, card, enchants, x + left, y, w - left) : EnchantRow116(t, card, enchants, x, y, w);
-            // v1.1.6 (W7b): a card on offer whose copies are held has its reminder tag in a row of its own under the name, inside
-            // the rarity frame; the picture below gives way (as for the row of enchantments). Other cards are drawn as before.
-            if (!string.IsNullOrEmpty(card.reminderTag)) y += ReminderTag116(t, card, x, y, w);
-
             bool shop = size == CardSize13.Shop;
+            // CP1 K6: when the physical text floor grows beyond the design size, use a sticker. The shelf picture
+            // gets exactly the same space as an unmarked copy. At 1080p and on loot cards the separate row stays.
+            bool reminder = !string.IsNullOrEmpty(card.reminderTag);
+            bool sticker = reminder && shop && !card.claim && UiKit.ReadableSize114(19.5f, 16) > 19.5f;
+            if (reminder && !sticker) y += ReminderTag116(t, card, x, y, w);
             float priceH = shop && card.price >= 0 ? PriceButtonHeight13(card, w) : 0;
             float bottom = content.yMax - (priceH > 0 ? priceH + 6 : 2);
             var lines = BadgeLines114(copy, DynamicValue114(card));
@@ -268,10 +271,25 @@ namespace DiceCraft
             // Caller sizes include debug and gallery repros. Separate the rows even when an atypical slot is short.
             art = Mathf.Max(1, art);
             float artY = y + Mathf.Max(0, (bottom - y - art - lines.Length * 34 - textH - 4) * .5f);
-            CardArt13(t, card, x + (w - art) * .5f, artY, art, false);
+            float artX = x + (w - art) * .5f;
+            if (sticker) artX = x + (w - art) * .85f;
+            CardArt13(t, card, artX, artY, art, false);
+            if (sticker)
+            {
+                // Keep the upper-left label off the centre of a short illustration by using the spare paper to its left.
+                // A full-height picture leaves the top third free for a wide seven-character merge label.
+                // On a short one, cap the chip at its left margin plus part of that third.
+                float limit = art >= UiKit.ReadableSize114(19.5f, 16) * 3.5f ? w * .92f :
+                    Mathf.Min(w, Mathf.Max(w * .65f, artX - x + art * .36f));
+                CardTag116(t, "Reminder", card.reminderTag, ReminderFill116(card), UiKit.Ink,
+                    s => new Vector2(x, Mathf.Max(y, artY - s.y * .5f)), limit);
+            }
+            // A single diamond enchantment sits on the left of the picture, clear of the longer name + tag row,
+            // of the ordinal disc above it and of the unique label in the opposite corner.
+            if (diamond && enchants.Length == 1) CardEnchant13(t, card, x, Mathf.Max(artY, discBottom + 1), 28);
             // v1.1.6 (W7c): "唯一" at the picture's lower right, against the paper's right edge inside the rarity frame: beside
             // the picture where the paper is wide enough, over its corner otherwise; the value row starts below it.
-            if (FaceUnique116(card)) UniqueTag116(t, false, s => new Vector2(x + w - s.x, Mathf.Max(artY, artY + art - s.y)));
+            if (FaceUnique116(card)) UniqueTag116(t, s => new Vector2(x + w - s.x, Mathf.Max(artY, artY + art - s.y)));
             y = artY + art + 2;
             for (int i = 0; i < lines.Length; ++i)
             {
@@ -358,7 +376,7 @@ namespace DiceCraft
             // v1.1.6 (W7c): "唯一" on the top edge of the picture block at its right end, half above it (inside the picture it
             // would cover over a third of a 720p picture); the gem keeps the foot of the block, the star mark the card's
             // top-left corner, and the name column starts right of the block.
-            if (FaceUnique116(card)) UniqueTag116(t, false, s => new Vector2(Mathf.Max(artBox.x, artBox.xMax - s.x), Mathf.Max(1, artBox.y - s.y * .5f)));
+            if (FaceUnique116(card)) UniqueTag116(t, s => new Vector2(Mathf.Max(artBox.x, artBox.xMax - s.x), Mathf.Max(1, artBox.y - s.y * .5f)));
             float x = artBox.xMax + 7, w = inner.xMax - x - 3, y = inner.y + 2;
             // v1.1.6 (W7c): two or more enchantments stand in a column at the right edge; the name, values and text end before it.
             var enchants = FaceEnchantments116(card);
@@ -380,7 +398,8 @@ namespace DiceCraft
             float nameEnd = enlarged && enchant > 0 ? enchantX - 2 : x + w - enchant;
             var name = FitLine13(t, "Name", title, nameX, y, nameEnd - nameX, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft, true);
             CenterCardLine114(name, y, 30);
-            if (GlyphBox11(name, out var lettering) && (lettering.xMin < 0 || lettering.xMax > nameEnd - nameX))
+            if (FaceStar116(card) == 2) DiamondTitle116(t, name, y);
+            else if (GlyphBox11(name, out var lettering) && (lettering.xMin < 0 || lettering.xMax > nameEnd - nameX))
             {
                 // Use all of the paper between the number and the enchantment. Keep
                 // complete names and their vertical strokes when a theme has a heavier frame.
@@ -430,8 +449,12 @@ namespace DiceCraft
                     float chipLeft = chip.anchoredPosition.x, chipRight = chipLeft + chip.rect.width;
                     bool OverChip(float left, float right) => left < chipRight + 1 && right > chipLeft - 1;
                     float above = inner.y;
-                    if (OverChip(nameX + titleInk.xMin, nameX + titleInk.xMax))
+                    float titleX = name.rectTransform.anchoredPosition.x;
+                    if (OverChip(titleX + titleInk.xMin, titleX + titleInk.xMax))
                         above = Mathf.Max(above, -name.rectTransform.anchoredPosition.y + titleInk.yMax);
+                    var tag = t.Find("DiamondTag116") as RectTransform;
+                    if (tag != null && OverChip(tag.anchoredPosition.x, tag.anchoredPosition.x + tag.rect.width))
+                        above = Mathf.Max(above, -tag.anchoredPosition.y + tag.rect.height);
                     if (disc > 0 && OverChip(discX, discX + disc)) above = Mathf.Max(above, discY + disc);
                     if (enchant > 0 && OverChip(enchantX, enchantX + 22))
                     {

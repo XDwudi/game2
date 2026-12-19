@@ -20,11 +20,11 @@ namespace DiceCraft.Tests
     /// (1920x1080 or 1280x720) and in the six styles. Every state on screen is checked against the formal record and the
     /// session (NewRunView116 asks them; these tests ask them again), and every text and control for being seen: drawn, not
     /// cut, every glyph shown, its ink in its box, its box in its cell, the cells apart, at least 13 px and 40 px targets.
-    /// Screenshots go to evidence/v116/ui/w7d/.
+    /// Screenshots go to evidence/v116/postcp1/ui/w7d/.
     /// </summary>
     public sealed partial class GameplayPlayModeTests
     {
-        private string W7dShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "ui", "w7d"));
+        private string W7dShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "postcp1", "ui", "w7d"));
         /// <summary>A review picture of the settled screen (no fading dialog, notice or hover: Settle116 asserts it).</summary>
         private IEnumerator ShotW7d116(string name, bool dialog)
         {
@@ -228,7 +228,16 @@ namespace DiceCraft.Tests
                     CheckNewRun116(theme + " new player", "std", errors);
                     WriteRecords116(s => { s.NoteRun(Won116("std", "D2")); s.NoteRun(Won116("crowd", "D1")); s.RaiseEndless("crowd", "D1", 12); });
                     yield return OpenNewRun116();
+                    foreach (string id in new[] { "red", "blue", "ladder", "std" })
+                    {
+                        Click("StartingSet_" + id); yield return Art073Settle(.3f);
+                        Assert.That(app.SelectedNewRunSet116, Is.EqualTo(id), theme);
+                        CheckNewRun116(theme + " " + id, id, errors);
+                    }
+                    Click("Difficulty_D3"); yield return null;
+                    Assert.That(app.SelectedNewRunDifficulty115, Is.EqualTo("D3"), theme);
                     Click("StartingSet_crowd"); yield return Art073Settle(.3f);
+                    Assert.That(app.SelectedNewRunDifficulty115, Is.EqualTo("D1"), theme + ": D3 is locked on crowd");
                     CheckNewRun116(theme + " crowd", "crowd", errors);
                     Click("StartingSet_elite"); yield return Art073Settle(.3f);
                     CheckNewRun116(theme + " elite", "elite", errors);

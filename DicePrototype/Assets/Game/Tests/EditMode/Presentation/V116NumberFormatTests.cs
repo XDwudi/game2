@@ -5,8 +5,8 @@ namespace DiceCraft.Presentation.Tests
 {
     /// <summary>
     /// v1.1.6 work package W7d (docs/specs/v116/briefs/W7D_NEWRUN_NUMBERS_DEBUG.md; acceptance W7D-4, DEV_PLAN Q12 and E08):
-    /// the one entry that writes numbers as player text. Below 1 亿 every digit as before; from 1 亿 four significant digits
-    /// with 亿 / 万亿 / 亿亿 and "约" when that rounded; from 10^20 "约 m×10^n"; a ratio exact in thousandths and not in
+    /// the one entry that writes numbers as player text. Below 100 万 every digit as before; from 100 万 four significant digits
+    /// with 万 / 亿 / 万亿 / 亿亿 and "约" when that rounded; from 10^20 "约 m×10^n"; a ratio exact in thousandths and not in
     /// hundredths keeps its third decimal. The expected texts are written out by hand: 9, 13, 17 and 21 digits, exact and
     /// rounded, negatives, the carry into the next unit, multipliers, narrow callers, the exact views and the CP1 threshold
     /// from 100 万. Pure logic; runs in the .NET presentation host as well.
@@ -16,14 +16,16 @@ namespace DiceCraft.Presentation.Tests
         private static BigInteger N(string digits) => BigInteger.Parse(digits);
         private static string I(string digits) => PlayerNumberFormat.Integer(N(digits));
 
-        [Test] public void W7D_4_BelowOneYiEveryDigitIsWrittenAsBefore()
+        [Test] public void W7D_4_BelowOneMillionEveryDigitIsWrittenAsBefore()
         {
             Assert.That(I("0"), Is.EqualTo("0"));
             Assert.That(I("999"), Is.EqualTo("999"));
             Assert.That(I("1000"), Is.EqualTo("1,000"));
-            Assert.That(I("86000000"), Is.EqualTo("86,000,000"), "stage 24 of the first tier");
-            Assert.That(I("99999999"), Is.EqualTo("99,999,999"), "eight digits: the last number written in full");
+            Assert.That(I("999999"), Is.EqualTo("999,999"), "the last number written in full");
+            Assert.That(I("86000000"), Is.EqualTo("8,600 万"), "stage 24 of the first tier");
+            Assert.That(I("99999999"), Is.EqualTo("约 1 亿"), "four significant digits carry into 亿");
             Assert.That(PlayerNumberFormat.Gold(1000010), Is.EqualTo("1,000,010"));
+            Assert.That(PlayerNumberFormat.Gold(99999999), Is.EqualTo("99,999,999"));
             Assert.That(PlayerNumberFormat.Ratio(38961, 10), Is.EqualTo("3,896.1"));
             Assert.That(PlayerNumberFormat.Ratio(1, 3), Is.EqualTo("≈0.33"));
             Assert.That(PlayerNumberFormat.Ratio(243, 32), Is.EqualTo("≈7.59"), "7.59375 is not exact in thousandths");
@@ -75,7 +77,7 @@ namespace DiceCraft.Presentation.Tests
 
         [Test] public void W7D_4_NegativesKeepTheMarkFirst()
         {
-            Assert.That(I("-86000000"), Is.EqualTo("−86,000,000"));
+            Assert.That(I("-86000000"), Is.EqualTo("−8,600 万"));
             Assert.That(I("-4100000000"), Is.EqualTo("−41 亿"));
             Assert.That(I("-4100123456"), Is.EqualTo("约 −41 亿"));
             Assert.That(I("-123456789012345678901"), Is.EqualTo("约 −1.23×10<sup>20</sup>"));
@@ -119,7 +121,7 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(PlayerNumberFormat.Times(N("4294967296"), 1, 6), Is.EqualTo("约 ×42.95 亿"), "was 约 ×4.29×10^9");
             // Nine digits: the default threshold comes first.
             Assert.That(PlayerNumberFormat.Integer(N("123456789"), 9), Is.EqualTo("约 1.235 亿"));
-            Assert.That(PlayerNumberFormat.Integer(N("99999999"), 9), Is.EqualTo("99,999,999"));
+            Assert.That(PlayerNumberFormat.Integer(N("99999999"), 9), Is.EqualTo("约 1 亿"));
         }
 
         [Test] public void W7D_4_ExactViewsKeepEveryDigit()
@@ -130,10 +132,10 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(PlayerNumberFormat.Ratio(N("10000000000"), 3, PlayerNumberFormat.Unlimited), Is.EqualTo("≈3,333,333,333.33"));
         }
 
-        /// <summary>CP1 compares the default (from 1 亿) with the threshold from 100 万 (Q12 sample, W7D_NOTES).</summary>
+        /// <summary>CP1 K1 selected the threshold from 100 万; the original threshold remains an explicit comparison.</summary>
         [Test] public void W7D_4_TheCp1ThresholdFromOneMillionUsesWan()
         {
-            string W(string digits) => PlayerNumberFormat.Ratio(N(digits), 1, PlayerNumberFormat.FullDigits, PlayerNumberFormat.WanUnitThreshold);
+            string W(string digits) => PlayerNumberFormat.Ratio(N(digits), 1, PlayerNumberFormat.FullDigits, 1000000);
             Assert.That(W("999999"), Is.EqualTo("999,999"));
             Assert.That(W("1000000"), Is.EqualTo("100 万"));
             Assert.That(W("1800000"), Is.EqualTo("180 万"));
@@ -141,8 +143,13 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(W("12345678"), Is.EqualTo("约 1,235 万"));
             Assert.That(W("140000000"), Is.EqualTo("1.4 亿"));
             Assert.That(W("4100123456"), Is.EqualTo("约 41 亿"));
-            Assert.That((PlayerNumberFormat.UnitThreshold, PlayerNumberFormat.WanUnitThreshold), Is.EqualTo((100000000L, 1000000L)));
-            Assert.That(PlayerNumberFormat.Integer(1800000), Is.EqualTo("1,800,000"), "the default threshold writes it in full");
+            Assert.That(PlayerNumberFormat.UnitThreshold, Is.EqualTo(1000000L));
+            Assert.That(PlayerNumberFormat.Integer(1800000), Is.EqualTo("180 万"));
+            Assert.That(PlayerNumberFormat.Ratio(1800000, 1, PlayerNumberFormat.FullDigits, 100000000), Is.EqualTo("1,800,000"));
+            Assert.That(PlayerNumberFormat.Ratio(N("999999996"), 1000), Is.EqualTo("999,999.996"), "thousandths stay exact");
+            Assert.That(PlayerNumberFormat.Ratio(N("9999999999"), 10000), Is.EqualTo("约 100 万"));
+            Assert.That(I("99994999"), Is.EqualTo("约 9,999 万"));
+            Assert.That(I("99995000"), Is.EqualTo("约 1 亿"));
         }
     }
 }

@@ -46,6 +46,14 @@ namespace DiceCraft
         }
 
         // ---------------------------------------------------------------- the tag and the border
+        // Swiss uses the same grey for Teal and Muted. Use ink for Held there, retaining grey for DiamondOnly.
+        private Color HeldAccent116 => ThemeId11 == "swiss" ? UiKit.Ink : UiKit.Teal;
+        private Color ReminderFill116(CardFace13 card)
+        {
+            Color fill = card.reminderLevel == ReminderLevel116.Merge ? UiKit.Gold :
+                card.reminderLevel == ReminderLevel116.Held ? HeldAccent116 : UiKit.Muted;
+            return card.disabled ? Dim13(fill) : fill;
+        }
         /// <summary>
         /// The reminder tag in a row of its own under the name, inside the rarity frame (Shop and Table sizes; the picture
         /// below takes the rest): a chip in the case's colour (teal for held copies, gold for a merge, the muted tone for a
@@ -54,8 +62,7 @@ namespace DiceCraft
         private float ReminderTag116(Transform t, CardFace13 card, float x, float y, float w)
         {
             float size = UiKit.ReadableSize114(19.5f, 16), h = Mathf.Ceil(size * 1.3f) + 6;
-            Color fill = card.reminderLevel == ReminderLevel116.Merge ? UiKit.Gold : card.reminderLevel == ReminderLevel116.Held ? UiKit.Teal : UiKit.Muted;
-            if (card.disabled) fill = Dim13(fill);
+            Color fill = ReminderFill116(card);
             float chipW = Mathf.Min(w, Mathf.Ceil(PreferredWidth11(card.reminderTag, size)) + 20);
             var chip = Surface11(t, "ReminderTag116", x + (w - chipW) * .5f, y + 1, chipW, h, "ui_chip_label", fill);
             var image = chip.GetComponent<Image>();
@@ -85,7 +92,14 @@ namespace DiceCraft
             bool merge = level == ReminderLevel116.Merge;
             float line = Mathf.Max(merge ? 5f : 3f, (merge ? 3f : 2f) * UiKit.Hairline115), hair = UiKit.Hairline115;
             var root = UiKit.Rect(card, "ReminderBorder116", 0, 0, w, h);
-            if (!merge) { UiKit.Outline(root, "Edge", 0, 0, w, h, UiKit.Teal, line); return; }
+            if (!merge)
+            {
+                UiKit.Outline(root, "Edge", 0, 0, w, h, HeldAccent116, line);
+                if (ThemeId11 == "swiss" || ThemeId11 == "deco")
+                    UiKit.Outline(root, "Contrast", line, line, w - 2 * line, h - 2 * line,
+                        ThemeId11 == "swiss" ? UiKit.Paper : UiKit.Ink, hair);
+                return;
+            }
             // The merge's gold band runs between two ink hairlines, so it stands out on a gold card frame too (deco, sancai).
             UiKit.Outline(root, "InkOuter", 0, 0, w, h, UiKit.Ink, hair);
             UiKit.Outline(root, "Edge", hair, hair, w - 2 * hair, h - 2 * hair, UiKit.Gold, line);

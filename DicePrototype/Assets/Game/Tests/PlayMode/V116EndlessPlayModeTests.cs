@@ -19,7 +19,7 @@ namespace DiceCraft.Tests
     /// through the main menu's "继续对局", enters endless mode by the won page's button, plays endless stages 1-7 (two
     /// bosses, their loot, the shops between, the third group's boss in its preview) and stops at stage 8 by real
     /// submissions. Every screen is checked against the session (stage, group, kind, target, boss) and for being visible
-    /// (drawn, not cut, every glyph shown, in its box and in the window). Screenshots go to evidence/v116/ui/w7a/.
+    /// (drawn, not cut, every glyph shown, in its box and in the window). Screenshots go to evidence/v116/postcp1/ui/w7a/.
     /// </summary>
     public sealed partial class GameplayPlayModeTests
     {
@@ -125,7 +125,7 @@ namespace DiceCraft.Tests
         private TextMeshProUGUI Child116(string parent, string child)
             => FindActive<Transform>(parent).GetComponentsInChildren<TextMeshProUGUI>(false).Single(t => t.name == child && t.gameObject.activeInHierarchy);
         private static string Flat116(string text) => (text ?? "").Replace("\n", "").Replace(" ", "");
-        private string W7aShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "ui", "w7a"));
+        private string W7aShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "postcp1", "ui", "w7a"));
         private IEnumerator Shot116(string name)
         {
             // A passing notice ("已读取存档…") fades after about two seconds; the review picture waits for it.

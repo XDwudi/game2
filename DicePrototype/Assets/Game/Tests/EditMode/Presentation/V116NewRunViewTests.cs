@@ -96,7 +96,7 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(red[i].finalTarget, Is.EqualTo("终关目标 " + PlayerNumberFormat.Exact(d.normalTargets[d.normalTargets.Length - 1])), d.id);
                 Assert.That((red[i].name, red[i].text), Is.EqualTo((d.displayName, d.shortText)));
             }
-            Assert.That(red.Select(t => t.finalTarget.Substring("终关目标 ".Length)), Is.EqualTo(new[] { "86,000,000", "1.4 亿", "2.6 亿", "4.3 亿", "18 亿" }), "the p1.1.6 curve");
+            Assert.That(red.Select(t => t.finalTarget.Substring("终关目标 ".Length)), Is.EqualTo(new[] { "8,600 万", "1.4 亿", "2.6 亿", "4.3 亿", "18 亿" }), "the p1.1.6 curve");
         }
 
         /// <summary>W7D-1 (S01 seen from the panel): a set's dice, start cards, rolls, slots are the session's new run of it,

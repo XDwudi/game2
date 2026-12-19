@@ -18,7 +18,7 @@ namespace DiceCraft
     // lower right against the paper's right edge, Compact on the picture block's top edge at its right end. A Tile (about 100 units square) draws no tag: at the
     // 16-pixel floor even one character covers the centre of its picture at 720p (W7C_NOTES, reading C-02). A one-star card
     // keeps its look. Nothing here works out a rule: the star, the enchantments and "unique" are the instance's and the
-    // rules' (CardFaceView116). Texts are W7c drafts.
+    // rules' (CardFaceView116). CP1 K3 adds a diamond tag beside the name on the same sizes as the unique tag.
     public sealed partial class GameApp
     {
         private readonly Dictionary<string, CardCopy114> diamondCopies116 = new Dictionary<string, CardCopy114>(StringComparer.Ordinal);
@@ -112,14 +112,17 @@ namespace DiceCraft
         /// </summary>
         private void DiamondFrame116(Transform card, float w, float h, Vector4 edge, bool disabled)
         {
+            // On Swiss and Deco the gold accent is also the native frame colour. Give the contrast keyline another
+            // physical pixel on those frames without moving the corner marks or consuming the card's writing area.
             float hair = UiKit.Hairline115, line = Mathf.Max(2f, 2f * hair), band = FrameBand116(edge, line);
             float inset = Mathf.Max(hair, band * .5f - line * .5f);
+            float rim = ThemeId11 == "swiss" || ThemeId11 == "deco" ? Mathf.Min(2 * hair, inset) : hair;
             float fw = w - 2 * inset, fh = h - 2 * inset;
             Color gold = disabled ? Dim13(UiKit.Gold) : UiKit.Gold, ink = UiKit.Ink;
             var root = UiKit.Rect(card, "DiamondFrame116", inset, inset, fw, fh);
-            UiKit.Outline(root, "InkOuter", -hair, -hair, fw + 2 * hair, fh + 2 * hair, ink, hair);
+            UiKit.Outline(root, "InkOuter", -rim, -rim, fw + 2 * rim, fh + 2 * rim, ink, rim);
             UiKit.Outline(root, "Gold", 0, 0, fw, fh, gold, line);
-            UiKit.Outline(root, "InkInner", line, line, fw - 2 * line, fh - 2 * line, ink, hair);
+            UiKit.Outline(root, "InkInner", line, line, fw - 2 * line, fh - 2 * line, ink, rim);
             // The three other corners: a small diamond each, whole inside the card (a tile's thin band takes a band-sized one).
             float corner = band < 9 ? Mathf.Max(5, band) : Mathf.Clamp(band * 1.1f, 8, 13), off = corner * .5f + 2 * hair - inset;
             var points = new[] { new Vector2(fw - off, off), new Vector2(off, fh - off), new Vector2(fw - off, fh - off) };
@@ -176,31 +179,58 @@ namespace DiceCraft
             list.sizeDelta = new Vector2(list.sizeDelta.x, Mathf.Max(bottom - top, y + 8));
         }
 
-        // ---------------------------------------------------------------- the unique tag
+        // ---------------------------------------------------------------- card tags
         /// <summary>
-        /// The "唯一" tag (a tile's seal shows "唯"): an ink chip with a gold hairline and the word in the colour its fill
-        /// reads best in, at the 16-pixel floor (ReadableSize114). <paramref name="place"/> gets the chip's size and returns
-        /// its top-left; the word's ink is centred on the chip. Returns the chip in card units.
+        /// A two-colour tag measured on its printed glyphs at the 16-pixel floor. The ink chip marks a unique card,
+        /// the inverse chip marks a diamond. Tiles keep the corner marks only (CP1 K3, K4).
         /// </summary>
-        private Rect UniqueTag116(Transform card, bool seal, Func<Vector2, Vector2> place)
+        private static Rect CardTag116(Transform card, string kind, string word, Color fill, Color edge,
+            Func<Vector2, Vector2> place, float maxWidth = float.PositiveInfinity)
         {
-            string word = seal ? CardFaceView116.UniqueWord.Substring(0, 1) : CardFaceView116.UniqueWord;
-            float size = UiKit.ReadableSize114(19.5f, 16), pad = 2, hair = UiKit.Hairline115;
-            var chip = UiKit.Box(card, "UniqueTag116", 0, 0, 10, 10, UiKit.Ink);
+            float size = UiKit.ReadableSize114(19.5f, 16), pad = kind == "Diamond" ? 1 : 2, hair = UiKit.Hairline115;
+            var chip = UiKit.Box(card, kind + "Tag116", 0, 0, 10, 10, fill);
             var chipImage = chip.GetComponent<Image>(); chipImage.sprite = null; chipImage.type = Image.Type.Simple; chipImage.raycastTarget = false;
             // The word is printed on its own chip (a child of it), like a value on its badge.
-            var label = NoWrap11(UiKit.Text(chip, "UniqueTagLabel116", word, 0, 0, size * word.Length + 8, Mathf.Ceil(size * 1.46f) + 2, size, LabelOn11(chipImage, UiKit.Paper), TextAlignmentOptions.TopLeft));
+            var label = NoWrap11(UiKit.Text(chip, kind + "TagLabel116", word, 0, 0, size * word.Length + 8, Mathf.Ceil(size * 1.46f) + 2, size, LabelOn11(chipImage, fill == UiKit.Ink ? UiKit.Paper : UiKit.Ink), TextAlignmentOptions.TopLeft));
             label.fontStyle = FontStyles.Bold;
             if (!GlyphBox11(label, out var ink)) ink = new Rect(0, 0, size * word.Length, size);
+            float space = maxWidth - 2 * pad - 2 * hair;
+            if (ink.width > space)
+            {
+                label.characterHorizontalScale = (space - 1) / ink.width;
+                GlyphBox11(label, out ink);
+            }
             float w = Mathf.Ceil(ink.width + 2 * pad + 2 * hair), h = Mathf.Ceil(ink.height + 2 * pad + 2 * hair);
-            if (seal) w = h = Mathf.Max(w, h);
             var at = place(new Vector2(w, h));
             chip.anchoredPosition = new Vector2(at.x, -at.y); chip.sizeDelta = new Vector2(w, h);
-            UiKit.Outline(chip, "Edge", 0, 0, w, h, UiKit.Gold, hair);
+            UiKit.Outline(chip, "Edge", 0, 0, w, h, edge, hair);
             // The label stays the last child: the chip, its edge, then the word.
             label.transform.SetAsLastSibling();
             label.rectTransform.anchoredPosition = new Vector2((w - ink.width) * .5f - ink.xMin, -((h - ink.height) * .5f - ink.yMin));
             return new Rect(at.x, at.y, w, h);
+        }
+        private static Rect UniqueTag116(Transform card, Func<Vector2, Vector2> place)
+            => CardTag116(card, "Unique", CardFaceView116.UniqueWord, UiKit.Ink, UiKit.Gold, place);
+
+        /// <summary>CP1 K3: centre name and chip as a pair. Keep the original type height even when the ordinal and
+        /// a long title have to share the row in a 720p window. The chip never competes with the picture or values.</summary>
+        private static void DiamondTitle116(Transform card, TextMeshProUGUI title, float y)
+        {
+            var rect = title.rectTransform;
+            float x = rect.anchoredPosition.x, width = rect.rect.width, gap = 3;
+            title.alignment = TextAlignmentOptions.MidlineGeoAligned;
+            if (!GlyphBox11(title, out var ink)) return;
+            float printed = ink.width;
+            CardTag116(card, "Diamond", CardFaceView116.DiamondWord, UiKit.Gold, UiKit.Ink, tag =>
+            {
+                float room = Mathf.Max(1, width - tag.x - gap);
+                float nameW = Mathf.Min(printed + 2, room);
+                if (printed > nameW - 1) title.characterHorizontalScale = Mathf.Max(1, nameW - 2) / printed;
+                float start = x + (room - nameW) * .5f;
+                rect.sizeDelta = new Vector2(nameW, rect.sizeDelta.y);
+                rect.anchoredPosition = new Vector2(start, rect.anchoredPosition.y);
+                return new Vector2(start + nameW + gap, y + (30 - tag.y) * .5f);
+            });
         }
     }
 }
