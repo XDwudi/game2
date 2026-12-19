@@ -81,11 +81,12 @@ namespace DiceCraft
             var heading=NoWrap11(UiKit.Text(panel,"EndlessOfferTitle116",EndlessView116.OfferTitle,textX,6,textW,36,24,LabelOn11(panel,UiKit.Gold)));
             heading.fontStyle=FontStyles.Bold;UiKit.Role(heading,TextRole.SectionTitle);
             // Leave the themed frame clear even on the last rule (comic and art deco have a thick inner stroke).
-            const float rulesTop=42, bottomInset=13;
-            float size=Body11(20),line=(r.height-rulesTop-bottomInset)/EndlessView116.OfferRules.Length;
+            // Keep TMP's full 31-unit line box for Chinese ascenders/descenders. Move only the row centres.
+            const float rulesTop=40, bottomInset=13, line=31;
+            float size=Body11(20),step=(r.height-rulesTop-bottomInset-line)/(EndlessView116.OfferRules.Length-1);
             for(int i=0;i<EndlessView116.OfferRules.Length;i++)
             {
-                var rule=NoWrap11(UiKit.Text(panel,"EndlessOfferRule116_"+(i+1),(i+1)+". "+EndlessView116.OfferRules[i],textX,rulesTop+i*line,textW,line,size,LabelOn11(panel,UiKit.TextColor),TextAlignmentOptions.MidlineLeft));
+                var rule=NoWrap11(UiKit.Text(panel,"EndlessOfferRule116_"+(i+1),(i+1)+". "+EndlessView116.OfferRules[i],textX,rulesTop+i*step,textW,line,size,LabelOn11(panel,UiKit.TextColor),TextAlignmentOptions.MidlineLeft));
                 float w=rule.GetPreferredValues(rule.text).x;if(w>textW)rule.fontSize*=textW/w;
             }
             bool open=offer==EndlessView116.Offer.Open;

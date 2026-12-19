@@ -156,6 +156,7 @@ namespace DiceCraft.Tests
         {
             var panel = ScreenRect115(FindActive<RectTransform>("EndlessOffer116"));
             var row = ScreenRect115(rule.rectTransform);
+            Assert.That(rule.isTextTruncated || rule.isTextOverflowing, Is.False, app.ThemeId11 + " " + rule.name + " must fit");
             float scale = panel.height / GameApp.EndlessOfferRect116.height;
             Assert.That(row.yMin - panel.yMin, Is.GreaterThanOrEqualTo(12 * scale - .5f),
                 app.ThemeId11 + " " + rule.name + " must stay above the bottom frame");
