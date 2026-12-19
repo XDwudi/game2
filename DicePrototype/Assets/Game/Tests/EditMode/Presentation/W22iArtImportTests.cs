@@ -80,27 +80,26 @@ namespace DiceCraft.Presentation.Tests
             foreach(string style in Styles)
             {
                 var pngs=Pngs("Assets/Resources/Themes/"+style+"/Art");
-                var lootNames=Enumerable.Range(1,6).Select(n=>"illustration_L"+n).ToArray();
+                var lootNames=Enumerable.Range(1,StyleLoot).Select(n=>"illustration_L"+n).ToArray();
                 var pictures=pngs.Select(Path.GetFileNameWithoutExtension).Where(n=>n.StartsWith("illustration_")).ToArray();
-                Assert.That(pictures.Where(n=>n.StartsWith("illustration_L")), Is.EquivalentTo(lootNames), style+": six reward categories");
-                var cards=pictures.Except(lootNames).ToArray();
+                Assert.That(pictures.Where(n=>n.StartsWith("illustration_L")), Is.EquivalentTo(lootNames), style+": seven reward categories");
+                Assert.That(pictures,Does.Contain("illustration_endless"),style+": endless entry");
+                var cards=pictures.Except(lootNames).Where(n=>n!="illustration_endless").ToArray();
                 Assert.That(cards.Length,Is.EqualTo(Content),style+": card illustrations");
                 Assert.That(cards,Is.EquivalentTo(Pngs(Icons+"/"+style).Select(p=>"illustration_"+Path.GetFileNameWithoutExtension(p).Substring("icon_".Length))),style+": every card icon has a matching card illustration");
                 Assert.That(pngs.Where(p=>Path.GetFileName(p).StartsWith("emblem_")).Select(Path.GetFileNameWithoutExtension),
                     Is.EquivalentTo(Families.Select(f=>"emblem_"+f)),style+": emblems");
-                Assert.That(pngs.Length,Is.EqualTo(Content+7+6),style+": nothing else");
+                Assert.That(pngs.Length,Is.EqualTo(Content+Families.Length+StyleLoot+1),style+": nothing else");
                 foreach(string asset in pngs){AssertArtImport(asset,Path.GetFileName(asset).StartsWith("illustration_")?reference:emblem);checkedFiles++;}
             }
             var emblems=Pngs(DefaultEmblems);
             Assert.That(emblems.Select(Path.GetFileNameWithoutExtension),Is.EquivalentTo(Families.Select(f=>"emblem_"+f)),"the default style's emblems");
             foreach(string asset in emblems){AssertArtImport(asset,emblem);checkedFiles++;}
-            Assert.That(checkedFiles,Is.EqualTo(5*(Content+7+6)+7));
+            Assert.That(checkedFiles,Is.EqualTo(5*(Content+7+7+1)+7));
             TestContext.WriteLine("W22i: RGBA32 fallback after scaling: "+uncompressed.Count+": "+string.Join(", ",uncompressed));
         }
 
-        /// <summary>p1.1.6 (RULES_DELTA v116 4-a; v116 TEST_CHANGES W8A-04): the default style draws seven rewards (L7 since W8a);
-        /// the five other styles draw six until their L7 pictures come after CP1.</summary>
-        private const int DefaultLoot=7,StyleLoot=6;
+        private const int DefaultLoot=7,StyleLoot=7;
 
         [Test] public void V114_DefaultContentUsesTheSameSamplingAtEveryResolution()
         {
@@ -131,9 +130,9 @@ namespace DiceCraft.Presentation.Tests
             foreach(string style in new[]{"default"}.Concat(Styles))
             {
                 var pictures=style=="default"
-                    ? Pngs("Assets/Art/Art071/Illustrations").Concat(Pngs("Assets/Art/Art11/Loot")).ToArray()
+                    ? Pngs("Assets/Art/Art071/Illustrations").Concat(Pngs("Assets/Art/Art11/Loot")).Concat(Pngs("Assets/Art/Art11/Endless")).ToArray()
                     : Pngs("Assets/Resources/Themes/"+style+"/Art").Where(p=>Path.GetFileName(p).StartsWith("illustration_")).ToArray();
-                Assert.That(pictures.Length,Is.EqualTo(Content+(style=="default"?DefaultLoot:StyleLoot)),style);
+                Assert.That(pictures.Length,Is.EqualTo(Content+(style=="default"?DefaultLoot:StyleLoot)+1),style);
                 long bytes=0,runtime=0;int compressed=0;
                 foreach(string asset in pictures)
                 {

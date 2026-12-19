@@ -1,0 +1,12 @@
+{
+  "jobId": "V11-SWISS-L7",
+  "category": "illustration",
+  "contentId": "L7",
+  "subject": "a single blank card standing upright, one large cut diamond held in a small claw setting at the middle of the card face, a pair of jeweller's tweezers still touching the diamond from the upper right as if it has just been set, two short spark strokes beside the diamond. Exactly one card silhouette, never a fan of cards, so it reads apart from L1 and L2 at small size. The gem is a classic cut-diamond outline with a flat top and a pointed bottom and a few straight facet lines, large enough to read at 96 pixels. Only the small claw setting carries a reward-gold accent; the card face stays blank apart from the diamond. Give each category a distinct silhouette at 96 pixels, including beside a boss emblem. Use no typography, numbers, actual card artwork, labels, price, card frame or interface overlays. Any die is an opaque ivory die with dark ink pips, no red or blue pips and no gold or glass faces. The item is a reward; gold is reserved for the specified prize accent, not a die face or a universal rarity color. Item-specific restrictions: no star shape anywhere and no star-shaped gem; no second card; no ring, necklace, crown or jewellery display case; no hammer or anvil; no arrows or chevrons; no marks, symbols or lettering on the card.",
+  "extraReferences": [
+    {
+      "path": "DicePrototype/Assets/Art/Art11/Loot/illustration_L7.png",
+      "role": "SUBJECT REFERENCE ONLY. Keep the same objects, count, functional symbols and arrangement. Neutral dice must have dark pips, and neutral faces stay opaque. Use only reference 1 for style, material, shading and colour treatment."
+    }
+  ]
+}

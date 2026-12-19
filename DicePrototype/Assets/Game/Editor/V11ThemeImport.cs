@@ -58,7 +58,7 @@ namespace DiceCraft.Editor
         }
 
         private static readonly Regex IllustrationPath = new Regex(
-            @"^Assets/(?:Art/Art071/Illustrations/illustration_[ciou][0-9]+|Art/Art11/Loot/illustration_L[0-9]+|Resources/Themes/(?:swiss|sancai|comic|deco|glass)/Art/illustration_[CIOUL][0-9]+)\.png$",
+            @"^Assets/(?:Art/Art071/Illustrations/illustration_[ciou][0-9]+|Art/Art11/Loot/illustration_L[0-9]+|Art/Art11/Endless/illustration_endless|Resources/Themes/(?:swiss|sancai|comic|deco|glass)/Art/illustration_(?:[CIOUL][0-9]+|endless))\.png$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         internal static bool IsContentIllustration(string path) => IllustrationPath.IsMatch(path);

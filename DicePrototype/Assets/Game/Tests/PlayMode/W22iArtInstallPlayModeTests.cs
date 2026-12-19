@@ -328,10 +328,11 @@ namespace DiceCraft.Tests
                 var loaded=new HashSet<Texture2D>();
                 foreach(string id in ids)loaded.Add(swiss.ContentArt("illustration_"+id).texture);
                 var loot=app.Config.lootKinds.Select(k=>k.id).ToArray();
-                Assert.That(loot,Is.EquivalentTo(Enumerable.Range(1,6).Select(n=>"L"+n)));
+                Assert.That(loot,Is.EquivalentTo(Enumerable.Range(1,7).Select(n=>"L"+n)));
                 foreach(string id in loot)loaded.Add(swiss.ContentArt("illustration_"+id).texture);
+                loaded.Add(swiss.ContentArt("illustration_endless").texture);
                 foreach(string family in Families22i)loaded.Add(swiss.ContentArt("emblem_"+family).texture);
-                Assert.That(loaded.Count,Is.EqualTo(ids.Length+loot.Length+Families22i.Length),"every picture is its own texture");
+                Assert.That(loaded.Count,Is.EqualTo(ids.Length+loot.Length+Families22i.Length+1),"every picture is its own texture");
                 int Resident()=>Resources.FindObjectsOfTypeAll<Texture2D>().Count(t=>loaded.Contains(t));
                 Assert.That(Resident(),Is.EqualTo(loaded.Count),"loaded");
                 app.HideCardGallery13();
@@ -404,12 +405,13 @@ namespace DiceCraft.Tests
                         var style=ThemeRegistry.Current;clock.Restart();int found=0;
                         foreach(string id in ids)if(style.ContentArt("illustration_"+id)!=null)found++;
                         var loot=app.Config.lootKinds.Select(k=>k.id).ToArray();
-                        Assert.That(loot,Is.EquivalentTo(Enumerable.Range(1,6).Select(n=>"L"+n)));
+                        Assert.That(loot,Is.EquivalentTo(Enumerable.Range(1,7).Select(n=>"L"+n)));
                         foreach(string id in loot)if(style.ContentArt("illustration_"+id)!=null)found++;
+                        if(style.ContentArt("illustration_endless")!=null)found++;
                         foreach(string family in Families22i)if(style.ContentArt("emblem_"+family)!=null)found++;
                         double all=clock.Elapsed.TotalMilliseconds;
                         var full=Textures22();
-                        Assert.That(found,Is.EqualTo(ids.Length+loot.Length+Families22i.Length),theme+": all card illustrations, loot illustrations, and emblems");
+                        Assert.That(found,Is.EqualTo(ids.Length+loot.Length+Families22i.Length+1),theme+": cards, loot, endless entry and emblems");
                         report.Add(theme+" pass "+pass+": ApplyTheme11 "+switched.ToString("0.0",CultureInfo.InvariantCulture)+" ms, drawn "+drawn.ToString("0.0",CultureInfo.InvariantCulture)+" ms; on the shop the style's art adds "+
                             (shown["art"].count-before["art"].count)+" textures "+Mb22(shown["art"].data-before["art"].data)+" data / "+Mb22(shown["art"].runtime-before["art"].runtime)+" runtime (all textures "+Mb22(shown["all"].runtime-before["all"].runtime)+" runtime); "+
                             "the whole set ("+found+") asked in "+all.ToString("0.0",CultureInfo.InvariantCulture)+" ms, then style art loaded "+full["art"].count+" textures "+Mb22(full["art"].data)+" data / "+Mb22(full["art"].runtime)+" runtime; all textures "+Mb22(full["all"].runtime)+" runtime");

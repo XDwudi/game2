@@ -86,10 +86,10 @@ class DefaultArtW8aTests(unittest.TestCase):
     def test_default_reward_and_endless_pictures_are_the_installed_valid_runs(self):
         self.assertEqual(self.install.loot_ids("default"), tuple("L" + str(i) for i in range(1, 8)))
         for style in self.install.STYLES:
-            self.assertEqual(self.install.loot_ids(style), tuple("L" + str(i) for i in range(1, 7)), style)
+            self.assertEqual(self.install.loot_ids(style), tuple("L" + str(i) for i in range(1, 8)), style)
         paths = self.install.Paths()
         for check in (lambda log: self.install.install_loot(paths, ["default"], check=True, log=log),
-                      lambda log: self.install.install_endless(paths, check=True, log=log)):
+                      lambda log: self.install.install_endless(paths, check=True, log=log, styles=["default"])):
             lines = []
             self.assertEqual(check(lines.append), 0, "\n".join(lines))
         manifest = json.loads((ROOT / "tools/art_v11/install_manifests/default-endless.json").read_bytes())
@@ -104,6 +104,33 @@ class DefaultArtW8aTests(unittest.TestCase):
         record = json.loads((ROOT / l7["record"]).read_bytes())
         self.assertIs(record["runValid"], True)
         self.assertEqual((record["content"]["contentId"], record["content"]["displayName"]), ("L7", "钻石升级"))
+
+    def test_rollout_uses_each_styles_own_plate_and_signed_subject(self):
+        paths = self.install.Paths()
+        seen = set()
+        for kind, key, source in (("loot", "L7", "Loot/illustration_L7.png"),
+                                  ("endless", "endless", "Endless/illustration_endless.png")):
+            reference = ROOT / "DicePrototype/Assets/Art/Art11" / source
+            for style in self.install.STYLES:
+                with self.subTest(style=style, key=key):
+                    kit = artgen.load_kit(ROOT, Path(f"ArtSource/StyleKit/themes/{style}/style_kit.json"))
+                    plate = kit["categories"]["illustration"]["plate"]
+                    manifest = json.loads((paths.manifests / f"{style}-{kind}.json").read_bytes())
+                    self.assertEqual(manifest["style"], style)
+                    entry, = [i for i in manifest[kind] if i["id"] == key]
+                    record = json.loads((ROOT / entry["record"]).read_bytes())
+                    self.assertIs(record["runValid"], True)
+                    self.assertEqual([r["sha256"] for r in record["references"]][:2],
+                                     [plate["sha256"], self.install.sha256(reference)])
+                    target = paths.target(style) / f"illustration_{key}.png"
+                    self.assertEqual(entry["asset"], paths.rel(target))
+                    self.assertEqual(entry["sha256"], self.install.sha256(target))
+                    self.assertEqual(record["output"]["sha256"], entry["sha256"])
+                    self.assertNotIn(entry["sha256"], seen)
+                    seen.add(entry["sha256"])
+        self.assertEqual(len(seen), 10)
+        for check in (self.install.install_loot, self.install.install_endless):
+            self.assertEqual(check(paths, styles=self.install.STYLES, check=True), 0)
 
 
 if __name__ == "__main__":

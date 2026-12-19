@@ -1,0 +1,152 @@
+[
+  {
+    "job": "ArtSource/Art11/swiss/loot/L7/job.json",
+    "version": "theme-swiss-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/swiss/plates/illustration_plate_theme-swiss-0.1.png",
+        "sha256": "caeeec53f0c6b51f217366913ea21cb4f6b0d8e66caaf0fdf61273b19c2f05c8"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Loot/illustration_L7.png",
+        "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49"
+      }
+    ],
+    "promptSha256": "72e264a2a0c09a190f30f647c5b3058a735cecc94a623b6f73bfade7972b580c"
+  },
+  {
+    "job": "ArtSource/Art11/swiss/endless/job.json",
+    "version": "theme-swiss-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/swiss/plates/illustration_plate_theme-swiss-0.1.png",
+        "sha256": "caeeec53f0c6b51f217366913ea21cb4f6b0d8e66caaf0fdf61273b19c2f05c8"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Endless/illustration_endless.png",
+        "sha256": "af12b3fd83895c0a9f6a6cd1964f691c64ce8f17441a2b28fb11f9fd6160849f"
+      }
+    ],
+    "promptSha256": "0e920a2f5b459d2a3eca918fabaabbc3abac2e16ee75aab80b68a43f6b99b9a2"
+  },
+  {
+    "job": "ArtSource/Art11/sancai/loot/L7/job.json",
+    "version": "theme-sancai-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/sancai/plates/illustration_plate_theme-sancai-0.1.png",
+        "sha256": "ec2beddf08039e823a15f011bc62f147c80b668c2944577ff286a0e061184e43"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Loot/illustration_L7.png",
+        "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49"
+      }
+    ],
+    "promptSha256": "005e3d2894e4cc3317dd872362eb4bc0061c1fb7e5c9ba97a70faaa0298cdb9b"
+  },
+  {
+    "job": "ArtSource/Art11/sancai/endless/job.json",
+    "version": "theme-sancai-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/sancai/plates/illustration_plate_theme-sancai-0.1.png",
+        "sha256": "ec2beddf08039e823a15f011bc62f147c80b668c2944577ff286a0e061184e43"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Endless/illustration_endless.png",
+        "sha256": "af12b3fd83895c0a9f6a6cd1964f691c64ce8f17441a2b28fb11f9fd6160849f"
+      }
+    ],
+    "promptSha256": "3e3f39ad82610bcc8fa55dd9c6ce1c44c6b6758e47a0551deb06afeb61bb17d8"
+  },
+  {
+    "job": "ArtSource/Art11/comic/loot/L7/job.json",
+    "version": "theme-comic-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/comic/plates/illustration_plate_theme-comic-0.1.png",
+        "sha256": "3545188ce80f808f5547bc4c93fc4302af6e9b5d65c06fdffe144df809577a6e"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Loot/illustration_L7.png",
+        "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49"
+      }
+    ],
+    "promptSha256": "3a287907b4af04e1c048451f1e1435b608d8466a61a8eff6d8b6148e3fb15a81"
+  },
+  {
+    "job": "ArtSource/Art11/comic/endless/job.json",
+    "version": "theme-comic-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/comic/plates/illustration_plate_theme-comic-0.1.png",
+        "sha256": "3545188ce80f808f5547bc4c93fc4302af6e9b5d65c06fdffe144df809577a6e"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Endless/illustration_endless.png",
+        "sha256": "af12b3fd83895c0a9f6a6cd1964f691c64ce8f17441a2b28fb11f9fd6160849f"
+      }
+    ],
+    "promptSha256": "65b45678ca3bcd466afdb87665256dbb9a4a560677d8dd437e784a7ad65b986b"
+  },
+  {
+    "job": "ArtSource/Art11/deco/loot/L7/job.json",
+    "version": "theme-deco-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/deco/plates/illustration_plate_theme-deco-0.1.png",
+        "sha256": "5e2b3a906a7364dd69389bdfeecd187c2772cd7958274920f9af9f2dbd8078af"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Loot/illustration_L7.png",
+        "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49"
+      }
+    ],
+    "promptSha256": "3ac1ba28ead96ac8361921cd093975f19ddab5f3276d74c4786b758df5e21f1c"
+  },
+  {
+    "job": "ArtSource/Art11/deco/endless/job.json",
+    "version": "theme-deco-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/deco/plates/illustration_plate_theme-deco-0.1.png",
+        "sha256": "5e2b3a906a7364dd69389bdfeecd187c2772cd7958274920f9af9f2dbd8078af"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Endless/illustration_endless.png",
+        "sha256": "af12b3fd83895c0a9f6a6cd1964f691c64ce8f17441a2b28fb11f9fd6160849f"
+      }
+    ],
+    "promptSha256": "b739ca3928f6ee0db10167fcaabcfb47c610d74abfeda5be24b0fc29df47a954"
+  },
+  {
+    "job": "ArtSource/Art11/glass/loot/L7/job.json",
+    "version": "theme-glass-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/glass/plates/illustration_plate_theme-glass-0.1.png",
+        "sha256": "a72dce3225eefbb5c807544adfb22c9b1af615265fea9de1dcb83a85fec1b1bf"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Loot/illustration_L7.png",
+        "sha256": "2e3b38d376d73bfc9748ed38011dfb55ee2f124fbd62529c9ec5486e611d5f49"
+      }
+    ],
+    "promptSha256": "3b97b8e5b442f6522cd3d24ecac3aa9ece57cbb0430329ce78a78c0d729b2193"
+  },
+  {
+    "job": "ArtSource/Art11/glass/endless/job.json",
+    "version": "theme-glass-0.2",
+    "references": [
+      {
+        "path": "ArtSource/StyleKit/themes/glass/plates/illustration_plate_theme-glass-0.1.png",
+        "sha256": "a72dce3225eefbb5c807544adfb22c9b1af615265fea9de1dcb83a85fec1b1bf"
+      },
+      {
+        "path": "DicePrototype/Assets/Art/Art11/Endless/illustration_endless.png",
+        "sha256": "af12b3fd83895c0a9f6a6cd1964f691c64ce8f17441a2b28fb11f9fd6160849f"
+      }
+    ],
+    "promptSha256": "20bb3e8552a525d9d40af631ae52820e9950d2c17284da1f463a07ae10515689"
+  }
+]

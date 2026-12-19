@@ -23,11 +23,11 @@ namespace DiceCraft.Tests
     /// Each picture is seen: the right sprite, inside its owner and the window, opaque, and it adds stable pixels to the frame
     /// (captured with it, without it, with it again). Before every screenshot nothing is fading or playing over the screen:
     /// no dialog fading in or out, no notice, no hover, no settlement, loot, transaction, boss or stage-card motion.
-    /// Screenshots go to evidence/v116/ui/w8a/.
+    /// Keep the signed CP1 pictures separate from subsequent release evidence.
     /// </summary>
     public sealed partial class GameplayPlayModeTests
     {
-        private string W8aShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "ui", "w8a"));
+        private string W8aShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "postcp1", "ui", "w8a"));
 
         /// <summary>Waits until no motion plays, then Settle116 (no fading dialog, notice or hover), and asserts both.</summary>
         private IEnumerator SettleW8a116(bool dialog = false)
@@ -176,6 +176,42 @@ namespace DiceCraft.Tests
                 Assert.That(px, Is.GreaterThanOrEqualTo(13 - .01f), rule.name + " is at least 13 px");
             }
             yield return ShotW8a116("won-endless-offer");
+        }
+
+        [UnityTest, Timeout(300000)] public IEnumerator PLAY_W8B_ThemedEndlessAndDiamondPictures([ValueSource(nameof(Styles22i))] string theme)
+        {
+            AssertWindow116();
+            yield return ContinueFormal116(FormalWon116(11681));
+            app.ApplyTheme11(theme); RefreshLayout11(); yield return Art073Settle(.3f);
+            if (HasActive("SkipResultReveal")) Click("SkipResultReveal");
+            yield return SettleW8a116();
+            Assert.That(app.ThemeId11, Is.EqualTo(theme));
+            var entry = FindActive<Image>("EndlessOfferPicture116");
+            var own = Resources.Load<Sprite>("Themes/" + theme + "/Art/illustration_endless");
+            Assert.That(own, Is.Not.Null.And.Not.SameAs(app.endlessIllustration116), theme);
+            Assert.That(entry.sprite, Is.SameAs(own), theme);
+            Assert.That(entry.preserveAspect, Is.True);
+            var rect = ScreenRect115(entry.rectTransform);
+            Assert.That(Inside115(rect, ScreenRect115(FindActive<RectTransform>("EndlessOffer116")), 1), Is.True);
+            for (int i = 1; i <= 3; i++)
+            {
+                var rule = Child116("EndlessOffer116", "EndlessOfferRule116_" + i);
+                Visible116(rule, rule.name);
+                Assert.That(rect.Overlaps(ScreenRect115(rule.rectTransform)), Is.False);
+            }
+            yield return PictureSeen116(entry, theme + " endless entry", 1000);
+            yield return ShotW8a116(theme + "-endless");
+
+            yield return LoadBoundaryFixture(BeforeL7Loot116()); ResumeBoundaryFixture(); FinalOptions07("Instant", false);
+            app.ApplyTheme11(theme); RefreshLayout11(); yield return Art073Settle(.3f);
+            yield return SettleW8a116();
+            Click("SettlementContinue"); yield return WaitForIdle(); yield return SettleW8a116();
+            Assert.That(app.LootPage15, Is.True);
+            var diamond = FindActive<Image>("LootPicture15");
+            Assert.That(diamond.sprite, Is.Not.Null.And.SameAs(Resources.Load<Sprite>("Themes/" + theme + "/Art/illustration_L7")));
+            Assert.That(app.lootIllustrations15.Contains(diamond.sprite), Is.False, "the picker must not reuse the default artwork");
+            yield return PictureSeen116(diamond, theme + " diamond upgrade", 2000);
+            yield return ShotW8a116(theme + "-diamond");
         }
 
         // ---- W8A-3: the red set's text on the new-run panel ------------------------------------------------------------

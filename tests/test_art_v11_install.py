@@ -155,7 +155,8 @@ class InstalledArtTests(unittest.TestCase):
                 if style != "default":
                     cards = {f"illustration_{key}.png" for key in self.ids}
                     self.assertEqual(len(cards), 187)  # p1.1.5: C159-C161 added (was 184; v115 T-045)
-                    self.assertEqual(installed, listed | {f"illustration_L{i}.png" for i in range(1, 7)})
+                    self.assertEqual(installed, listed | {f"illustration_L{i}.png" for i in range(1, 8)}
+                                     | {"illustration_endless.png"})
                     self.assertEqual(cards, {e["file"] for e in data["illustrations"]})
                 else:
                     self.assertEqual(installed, listed)
@@ -167,16 +168,13 @@ class InstalledArtTests(unittest.TestCase):
                     source = ROOT / entry["record"].rsplit("/", 1)[0] / "original.png"
                     self.assertEqual((target / entry["file"]).read_bytes(), source.read_bytes())
 
-    def test_every_style_has_six_independently_recorded_reward_sprites(self):
+    def test_every_style_has_seven_independently_recorded_reward_sprites(self):
         seen_hashes = set()
         for style in (*STYLES, "default"):
             manifest = json.loads((MANIFESTS / f"{style}-loot.json").read_bytes())
             self.assertEqual(manifest["style"], style)
             entries = manifest["loot"]
-            # p1.1.6 (RULES_DELTA v116 4-a; TEST_CHANGES W8A-02): the default style has the seventh reward L7 since W8a;
-            # the five other styles get theirs after CP1.
-            kinds = 8 if style == "default" else 7
-            self.assertCountEqual((e["id"] for e in entries), [f"L{i}" for i in range(1,kinds)])
+            self.assertCountEqual((e["id"] for e in entries), [f"L{i}" for i in range(1, 8)])
             for entry in entries:
                 folder = ART / style / "loot" / entry["id"]
                 revision = entry["revision"]
@@ -195,7 +193,7 @@ class InstalledArtTests(unittest.TestCase):
                 self.assertEqual(record["output"]["sha256"],entry["sha256"])
                 self.assertNotIn(entry["sha256"],seen_hashes,style+"/"+entry["id"])
                 seen_hashes.add(entry["sha256"])
-        self.assertEqual(len(seen_hashes),37)  # p1.1.6 W8a: 36 + the default L7 (TEST_CHANGES W8A-02)
+        self.assertEqual(len(seen_hashes), 42)
 
     def test_tool_check_passes_on_the_repository(self):
         result = subprocess.run([sys.executable, "-B", str(TOOL), "--check"], cwd=ROOT, capture_output=True, text=True,
@@ -292,6 +290,10 @@ class ApprovedLootCliTests(unittest.TestCase):
                 with Image.new("RGBA",(1254,1254)) as image:
                     image.putpixel((0,0),(int(key[1:]),120,30,255))
                     self.revision(key,"r01",image,row)
+        # W23 approval remains limited to L1-L6 + menu. L7 is a separate V1.1.6 addition.
+        with Image.new("RGBA", (1254, 1254)) as image:
+            image.putpixel((0, 0), (7, 120, 30, 255))
+            self.revision("L7", "r01", image)
         self.receipt.write_text(json.dumps(self.data),encoding="utf8")
 
     def revision(self,key,name,image,row=None):

@@ -1,0 +1,11 @@
+{
+  "jobId": "V116-GLASS-ENDLESS",
+  "category": "illustration",
+  "subject": "a short spiral stone staircase winding down into a round open shaft whose bottom is out of sight, the shaft edged by a low ring of stone blocks, a single die resting on the top step at the rim as if about to go down, two short curved motion strokes following the stairs downward. The steps turn out of view inside the shaft so the descent reads as going on without end. The die is an opaque ivory die with dark ink pips, no red or blue pips. Item-specific restrictions: no door, gate, ladder or arrow; no landscape, grass or ground beyond the stone ring; no light rays, glow or flames inside the shaft; no figures; no signs, marks, numbers or lettering on the stones.",
+  "extraReferences": [
+    {
+      "path": "DicePrototype/Assets/Art/Art11/Endless/illustration_endless.png",
+      "role": "SUBJECT REFERENCE ONLY. Keep the same objects, count, functional symbols and arrangement. Neutral dice must have dark pips, and neutral faces stay opaque. Use only reference 1 for style, material, shading and colour treatment."
+    }
+  ]
+}
