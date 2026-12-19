@@ -458,3 +458,33 @@ p1.1.6 激活后，三个既有 PlayMode 用例第一条断言就失败：它们
 | P-04 | `PlayMode/V26ReleaseNavigationSmokePlayModeTests` 的 `ReleasePrefix26` 与 `rulesVersion` 断言 | `configVersion` 与断言都是 `p1.1.5` | `p1.1.6` | 九条命令就是 p1.1.6 一档种子 5000 轨迹（`evidence/v116/balance/trace_p116_D1_5000.json`）的前九条，逐条相同；期望的手牌与得分仍由 `CoreReplay26` 现场重放 |
 
 运行：1080p 1 / 1（`nunit-20261218-203312.xml`），720p 1 / 1（`-203446.xml`）。
+
+### W8a 默认风格的 L7 与无尽入口插画、字表与断行（2026-12-19，提交见 [W8A_NOTES.md](W8A_NOTES.md) §1）
+
+改动的既有断言都是“战利品恰好 L1–L6”与“术语字段的类别”这两类被钉住的事实，依据规则细则 §4-a（L7 进奖励表）与任务书（术语规则读骰组名）；没有删除用例，没有放宽阈值。字表重生成后没有钉着字数或散列的断言（标题字表 685 → 692 字、粗体字表 1,095 → 1,109 字，没有断言要改）。
+
+| 编号 | 文件与位置 | 条数 | 旧 | 新 | 依据 |
+| --- | --- | ---: | --- | --- | --- |
+| W8A-01 | `tests/test_v11_loot_jobs.py` 的 `ART_PENDING` | 1 | `{"L7"}`（L7 没有主体与 job，测试跳过它） | `set()`：L7 与 L1–L6 一样核对主体表、job、提示词与固定段 | §4-a；任务书“去掉 `ART_PENDING` 的 L7” |
+| W8A-02 | `tests/test_art_v11_install.py::test_every_style_has_six_independently_recorded_reward_sprites` | 2 | 每套风格的清单恰好 L1–L6；六套共 36 个不同的散列 | 默认风格 L1–L7、另外五套 L1–L6；共 37 个。其余逐项核对（记录、`runValid`、`jobPath`、修订号、存档路径、源与游戏内文件的散列）不变，L7 一样逐项核对 | §4-a；五套风格的 L7 在 CP1 之后 |
+| W8A-03 | `tests/test_v11_glossary_check.py::test_config_scan_reads_exactly_player_facing_fields` | 1 | `configFields` 的类别里没有 `startingSets` | 加 `startingSets: [displayName, shortText]`（用例本意是“不许意外多出字段”，这次是任务书要求的） | 任务书“术语检查的规则读到骰组名” |
+| W8A-04 | `EditMode/Presentation/W22iArtImportTests`：`V114_DefaultContentUsesTheSameSamplingAtEveryResolution`、`V114_MeasureAllSixIllustrationSets` | 2 | 默认风格的奖励图 6 张；每套风格的插画 187 + 6 | 默认风格 7 张（五套仍 6 张）；默认 187 + 7、五套 187 + 6。前一个用例另外核对无尽入口图（目录里只有它，取样设置与默认插画相同） | §4-a |
+| W8A-05 | `PlayMode/V15LootPlayModeTests.LootPictures17`（`PLAY_V17_DefaultLootIllustrationsInReceiptAndPicker` 与 `PLAY_V23_ThemedLootInReceiptAndPicker` 共用） | 1 | 配置的奖励种类恰好 L1–L6 | L1–L7；之后对每一种照旧逐项核对（结算卡与选卡页的图是这套风格自己的、看得见、有稳定的像素）。`PLAY_V23`（五套风格）因此不再停在种类数上，而是停在“这套风格没有 L7 的图”上，期望没有改，仍等推广 | §4-a；任务书“`PLAY_V17` 改为 L1–L7” |
+
+没有改、仍然失败的（期望不改）：`PLAY_V23_ThemedLootInReceiptAndPicker`（五套风格）、`PLAY_W22I_04_ThemeArtLoadTimeAndTextureMemory`、`PLAY_W22I_05_SwitchingStylesReleasesThePreviousStylesArt`。后两个只在五套风格（`Styles22i`，不含默认）上逐个要 `ContentArt("illustration_" + 每种奖励)`，并断言奖励种类恰好 L1–L6：默认风格有了 L7 也过不了，要五套风格都有 L7 的图才过，所以留到推广时一起改（按 `PLAY_V17` 的规矩改为 L1–L7）。
+
+加了断言、没有改既有断言的：
+
+| 编号 | 文件与位置 | 加了什么 |
+| --- | --- | --- |
+| W8A-06 | `PlayMode/V116EndlessPlayModeTests.AssertEndlessOffer116`（`PLAY_W7A_1`、`_2`、`_3` 调用它） | 无尽入口图：是默认风格绑定的那张、不透明、在块内、保持大小；每段字与按钮都不压图；标题从图的右边开始 |
+
+新增测试：
+
+| 文件 | 内容 | 用例数 |
+| --- | --- | ---: |
+| `tests/test_v11_loot_jobs.py` 的 `DefaultArtW8aTests` | 无尽入口的 job 只带锁定的样板图、没有内容编号与编辑；默认风格的奖励种类 L1–L7、五套 L1–L6；`--loot --styles default` 与 `--endless` 的检查通过；清单里两张图的记录有效、散列一致、L7 的记录指向配置的“钻石升级” | 2 |
+| `EditMode/Presentation/V116LineBreakTests`（新文件，只在 Unity 里跑；断行器不在表现宿主里） | 赤红骰组说明的“1、2、4点”与每个骰组说明里的词表词在任何宽度、行数下都不拆开；“第1、3、5、7格”等带单位的数字列举；“3.4 亿”“1,235 万亿”“1,235 亿亿”“1,235 万”“1.4亿”“第3组”不在数与单位之间断开；新词“无尽”“止步”“钻石”“板凳深度”；不带单位的列举（“1 配 6、2 配 5、3 配 4”“1、2、3、4、6 之一”）仍能在顿号后断开 | 17 |
+| `PlayMode/V116W8aPlayModeTests`（新文件） | W8A-1：首领关卡卡的战利品行写“战利品 · 钻石升级：…”且看得见；结算的战利品卡与选卡页画 L7 的图（是绑定的那张、不是“钻”框、在卡内、名字不压图、有稳定的像素），选卡页的候选就是三张一星卡（含唯一卡）且不压左侧的奖励栏。W8A-2：通关画面的无尽一块（W7a 的矩形不变）画入口图、三行规则不截断不小于 13 像素、图有稳定的像素。W8A-3：新局面板六个骰组的说明就是配置的文字、TMP 画的行就是断行器的行、赤红的“1、2、4点”在同一行。每张截图前断言没有淡入淡出的弹窗、提示条、悬停与演出层 | 3 |
+
+运行结果见 W8A_NOTES §6。
