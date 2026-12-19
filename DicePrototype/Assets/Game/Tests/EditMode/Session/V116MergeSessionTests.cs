@@ -402,6 +402,73 @@ namespace DiceCraft.Tests
             Assert.That(kept.State.shop, Is.Null); Assert.That(kept.GetControllerSalePrice(kept.State.controllers[0].instanceId), Is.EqualTo(4));
         }
 
+        // A32 (2026-12-19): a repeated-enchantment refund does not use up the diamond's same-shop resale cap.
+        [Test] public void V116_R13_A32_TheRefundDoesNotReduceTheThreePartResaleCap()
+        {
+            string offer = null;
+            var s = NormalShop(x =>
+            {
+                Equip(x, "C10", "C10", "C98"); x.controllers[2].star = 2;
+                x.controllers[0].enchantmentId = x.controllers[1].enchantmentId = "base10";
+                offer = Offer(x, "C10", "base10");
+            });
+            var before = s.State; string kept = before.controllers[0].instanceId;
+            long parts = before.controllers.Take(2).Sum(c => s.GetControllerSalePrice(c.instanceId));
+            Assert.That(parts, Is.EqualTo(4));
+            Assert.That(s.GetOfferPrice(before.shop.offers.Single(o => o.offerId == offer)), Is.EqualTo(1));
+            Assert.That(s.DuplicateCardViewOf(offer).mergePreview.cashOutGold, Is.EqualTo(2));
+            var buy = Do(s, CommandKind.Buy, c => c.offerId = offer);
+            Assert.That(Effects(buy, GameSession.MergeCashEffect).Select(e => e.newValue), Is.EqualTo(new long[] { 1, 1 }));
+            Assert.That(s.State.gold, Is.EqualTo(before.gold - 1 + 2));
+            Assert.That(s.State.shop.mergedSaleCaps.Single().paid, Is.EqualTo(5), "two copies at 2 and one at 1");
+            AssertReloads(s);
+            Assert.That(s.GetControllerSalePrice(kept), Is.EqualTo(5));
+            Do(s, CommandKind.Sell, c => c.itemInstanceId = kept);
+            Assert.That(s.State.gold - before.gold, Is.EqualTo(parts + 2)); AssertReloads(s);
+        }
+
+        [Test] public void V116_R13_A32_FullRefundMayExceedAllThreePaidPrices()
+        {
+            string offer = null;
+            var s = NormalShop(x =>
+            {
+                Equip(x, "C98", "C98"); x.controllers.ForEach(c => c.star = 2);
+                offer = Offer(x, "C10", "slotless");
+            });
+            long initialGold = s.State.gold;
+            // Pay for real refreshes, then control only the matching shelf offer of each new batch.
+            foreach (int refresh in new[] { 3, 5 })
+            {
+                Assert.That(s.GetOfferPrice(s.State.shop.offers.Single(o => o.offerId == offer)), Is.EqualTo(1));
+                Do(s, CommandKind.Buy, c => c.offerId = offer);
+                Assert.That(s.GetRefreshPrice(), Is.EqualTo(refresh));
+                Do(s, CommandKind.RefreshControllers);
+                s = Then(s, x => offer = Offer(x, "C10", "slotless"));
+            }
+            var before = s.State;
+            Assert.That(before.gold, Is.EqualTo(initialGold - 2 - 8));
+            Assert.That(before.controllers.Skip(2).Sum(c => s.GetControllerSalePrice(c.instanceId)), Is.EqualTo(2));
+            Assert.That(s.GetOfferPrice(before.shop.offers.Single(o => o.offerId == offer)), Is.EqualTo(1));
+            var preview = s.DuplicateCardViewOf(offer).mergePreview;
+            Assert.That(preview.cashOutGold, Is.EqualTo(4));
+            Assert.That(preview.cashOut.Select(p => p.gold), Is.EqualTo(new long[] { 2, 2 }));
+            var result = Do(s, CommandKind.Buy, c => c.offerId = offer);
+            Assert.That(Effects(result, GameSession.MergeCashEffect).Select(e => e.newValue), Is.EqualTo(new long[] { 2, 2 }));
+            Assert.That(s.State.gold, Is.EqualTo(before.gold - 1 + 4));
+            string kept = before.controllers[2].instanceId;
+            Assert.That(s.State.shop.mergedSaleCaps.Single().paid, Is.EqualTo(3));
+            Assert.That(s.GetControllerSalePrice(kept), Is.EqualTo(1), "the kept card's paid price also applies");
+            AssertReloads(s);
+            var saved = s.State;
+            Do(s, CommandKind.Sell, c => c.itemInstanceId = kept);
+            Assert.That(s.State.gold - before.gold, Is.EqualTo(4));
+            Assert.That(s.State.gold - initialGold, Is.EqualTo(-6), "all three purchases and both refreshes");
+            AssertReloads(s);
+            var leave = new GameSession(cfg, new MemorySaveStore(), saved);
+            Do(leave, CommandKind.LeaveShop);
+            Assert.That(leave.GetControllerSalePrice(kept), Is.EqualTo(7), "after leaving, (3 x 3 + 5) / 2");
+        }
+
         [Test] public void V116_WithARecycleKingThePartsCountAtTheirOwnRates()
         {
             // The reference vector SP-17. A diamond C140 acts: the two copies held resell at full price (3 each), the copy
