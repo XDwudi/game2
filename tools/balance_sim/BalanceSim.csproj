@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
+    <Compile Include="../../DicePrototype/Assets/Game/Runtime/Verification/ReplayState116.cs" />
     <!-- The game's real rules core, compiled as-is. Only the value-pinning Validate() is replaced so that
          candidate configs can be simulated; see ConfigValidationRelaxed.cs. -->
     <Compile Include="../../DicePrototype/Assets/Game/Core/Rules/*.cs" Exclude="../../DicePrototype/Assets/Game/Core/Rules/ConfigValidation.cs" />

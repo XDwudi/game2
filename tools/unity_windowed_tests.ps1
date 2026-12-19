@@ -15,7 +15,7 @@ Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 Add-Type -Namespace '' -Name UnityDialog -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);'
 $arguments = @('-projectPath', $Project, '-executeMethod', $Method, '-v072GameView', $GameView, '-logFile', $Log)
 if ($Filter) { $arguments += @('-v072TestFilter', $Filter) }
-$process = Start-Process -FilePath $Unity -ArgumentList $arguments -PassThru
+$process = Start-Process -FilePath $Unity -ArgumentList $arguments -PassThru -WindowStyle Hidden
 $deadline = (Get-Date).AddMinutes(4); $clicked = $false
 $byName = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Ignore Warning')
 while (-not $process.HasExited -and -not $clicked -and (Get-Date) -lt $deadline) {
@@ -24,6 +24,7 @@ while (-not $process.HasExited -and -not $clicked -and (Get-Date) -lt $deadline)
         $byProcess = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $process.Id)
         $windows = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, $byProcess)
         foreach ($window in $windows) {
+            if ($window.Current.Name -ne 'Administrator Privileges Detected') { continue }
             $button = $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $byName)
             if ($button) {
                 # The dialog's buttons are plain Win32 controls that do not expose InvokePattern; BM_CLICK presses them.

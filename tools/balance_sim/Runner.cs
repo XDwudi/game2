@@ -293,6 +293,7 @@ public sealed class Runner
     ulong powerSeed; string powerTag = "preview";
     /// <summary>When set, every accepted command is recorded in the format the in-game capture tour replays.</summary>
     public List<Dictionary<string, object>> recorded;
+    public bool recordReleaseHashes, stopAtFourthPreview;
 
     /// <summary>--prepared: before a boss whose modifier disables the leftmost controllers, move the controllers the build
     /// misses least to the left (a player who reads the stage intel). --lab: record the controlled modifier comparison.</summary>
@@ -402,6 +403,8 @@ public sealed class Runner
             // p1.1.6 W5B (RULES_DELTA 9.1-a): and its starting set (null when it names none: the session starts std).
             if (recorded != null && command.kind == CommandKind.NewRun)
                 recorded[recorded.Count - 1]["startingSetId"] = command.startingSetId;
+            if (recordReleaseHashes)
+                recorded[recorded.Count - 1]["stateHash"] = DiceCraft.Verification.ReplayState116.Hash(session);
         }
         return result;
     }
@@ -514,6 +517,7 @@ public sealed class Runner
             {
                 case "StagePreview":
                     {
+                        if (stopAtFourthPreview && s.stage.stageIndex == 3) return log;
                         // p1.1.6 W5C: past the group cap the run stops here (an error, EndlessLog.endlessCapped).
                         if (mainLog != null && EndlessPreview(s)) return mainLog;
                         if (DumpDir != null && s.stage.stageIndex == StageTable.FinalMainIndex(cfg) && lastStageState == null) lastStageState = s.Clone();

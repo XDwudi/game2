@@ -1,0 +1,2527 @@
+{
+  "baselineCommit": "ad76e25c7f65a6156e31ab942a97bfde000feb8d",
+  "beforeSha256": "3f9df7c1842c2140c9869ee7290f5ed03fca8772122b2e67d9ac3ce48bbe3650",
+  "afterSha256": "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76",
+  "changes": [
+    {
+      "path": "/configVersion",
+      "before": "p1.1.5",
+      "after": "p1.1.6"
+    },
+    {
+      "path": "/controllers/0/diamondParameters",
+      "after": {
+        "goldPerValidSubmission": 4
+      }
+    },
+    {
+      "path": "/controllers/1/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/2/diamondParameters",
+      "after": {
+        "retriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/3/diamondParameters",
+      "after": {
+        "rollGrant": 12
+      }
+    },
+    {
+      "path": "/controllers/4/diamondParameters",
+      "after": {
+        "baseAddPerDistinctPip": 48
+      }
+    },
+    {
+      "path": "/controllers/5/diamondParameters",
+      "after": {}
+    },
+    {
+      "path": "/controllers/6/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/7/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 325
+      }
+    },
+    {
+      "path": "/controllers/8/diamondParameters",
+      "after": {
+        "perDieAdd": 60
+      }
+    },
+    {
+      "path": "/controllers/9/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/10/diamondParameters",
+      "after": {
+        "oddPerDieAdd": 20
+      }
+    },
+    {
+      "path": "/controllers/11/diamondParameters",
+      "after": {
+        "oddPerDieAdd": 32
+      }
+    },
+    {
+      "path": "/controllers/12/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/13/diamondParameters",
+      "after": {}
+    },
+    {
+      "path": "/controllers/14/diamondParameters",
+      "after": {
+        "perDieAdd": 36
+      }
+    },
+    {
+      "path": "/controllers/15/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/16/diamondParameters",
+      "after": {
+        "minOneAdd100": 1000,
+        "minTwoAdd100": 600
+      }
+    },
+    {
+      "path": "/controllers/17/diamondParameters",
+      "after": {
+        "perDieAdd": 120,
+        "retriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/18/diamondParameters",
+      "after": {
+        "capacityDelta": 4,
+        "perDieAdd": 5
+      }
+    },
+    {
+      "path": "/controllers/19/diamondParameters",
+      "after": {
+        "capacityDelta": 8,
+        "perDieAdd": 10
+      }
+    },
+    {
+      "path": "/controllers/20/diamondParameters",
+      "after": {
+        "perDieAdd": 40
+      }
+    },
+    {
+      "path": "/controllers/21/diamondParameters",
+      "after": {
+        "redGroupBonus": 1
+      }
+    },
+    {
+      "path": "/controllers/22/diamondParameters",
+      "after": {
+        "maxRequiredDice": 2
+      }
+    },
+    {
+      "path": "/controllers/23/diamondParameters",
+      "after": {
+        "baseAddPerDistinctPairedPip": 80
+      }
+    },
+    {
+      "path": "/controllers/24/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/25/diamondParameters",
+      "after": {
+        "lengthReductionPerSource": 3,
+        "additiveBonus100": 300
+      }
+    },
+    {
+      "path": "/controllers/26/diamondParameters",
+      "after": {
+        "additiveBonus100": 1000
+      }
+    },
+    {
+      "path": "/controllers/27/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/28/diamondParameters",
+      "after": {
+        "additiveBonus100": 1200
+      }
+    },
+    {
+      "path": "/controllers/29/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/30/diamondParameters",
+      "after": {
+        "probabilityPointsPerSource": 100,
+        "perDieAdd": 20
+      }
+    },
+    {
+      "path": "/controllers/31/diamondParameters",
+      "after": {
+        "probabilityPointsPerSource": 100,
+        "perDieAdd": 20
+      }
+    },
+    {
+      "path": "/controllers/32/diamondParameters",
+      "after": {
+        "delta": 3,
+        "allSubmittedDice": true
+      }
+    },
+    {
+      "path": "/controllers/33/diamondParameters",
+      "after": {
+        "delta": -3,
+        "allSubmittedDice": true
+      }
+    },
+    {
+      "path": "/controllers/34/diamondParameters",
+      "after": {
+        "allSubmittedDice": true
+      }
+    },
+    {
+      "path": "/controllers/35/diamondParameters",
+      "after": {
+        "perDieAdd": 36
+      }
+    },
+    {
+      "path": "/controllers/36/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/37/diamondParameters",
+      "after": {}
+    },
+    {
+      "path": "/controllers/38/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 550
+      }
+    },
+    {
+      "path": "/controllers/39/diamondParameters",
+      "after": {
+        "levelAddPerSource": 4
+      }
+    },
+    {
+      "path": "/controllers/40/diamondParameters",
+      "after": {
+        "baseAddPerFrozenGold": 8
+      }
+    },
+    {
+      "path": "/controllers/41/diamondParameters",
+      "after": {
+        "matchingDieContributionMultiplier": 9
+      }
+    },
+    {
+      "path": "/controllers/42/diamondParameters",
+      "after": {
+        "additiveBonus100": 800
+      }
+    },
+    {
+      "path": "/controllers/43/diamondParameters",
+      "after": {
+        "additivePerController100": 90,
+        "multiplierPerController100": 107
+      }
+    },
+    {
+      "path": "/controllers/44/diamondParameters",
+      "after": {
+        "baseAddPerEmptySubmitSlot": 60
+      }
+    },
+    {
+      "path": "/controllers/45/diamondParameters",
+      "after": {
+        "additivePerFive100": 600
+      }
+    },
+    {
+      "path": "/controllers/46/diamondParameters",
+      "after": {
+        "baseAdd": 120
+      }
+    },
+    {
+      "path": "/controllers/47/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/48/diamondParameters",
+      "after": {
+        "sellPriceAddPerSuccessfulStageFinalize": 12
+      }
+    },
+    {
+      "path": "/controllers/49/diamondParameters",
+      "after": {
+        "factorUnits2": [
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          6,
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "path": "/controllers/50/diamondParameters",
+      "after": {
+        "growthExcessMultiplier100": 150
+      }
+    },
+    {
+      "path": "/controllers/51/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/52/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/53/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/54/diamondParameters",
+      "after": {
+        "growthExcessMultiplier100": 150
+      }
+    },
+    {
+      "path": "/controllers/55/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/56/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/57/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/58/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/59/diamondParameters",
+      "after": {
+        "additivePerPermanentDie100": 200
+      }
+    },
+    {
+      "path": "/controllers/60/diamondParameters",
+      "after": {
+        "retriggers": 8
+      }
+    },
+    {
+      "path": "/controllers/61/diamondParameters",
+      "after": {
+        "retriggers": 12
+      }
+    },
+    {
+      "path": "/controllers/62/diamondParameters",
+      "after": {
+        "retriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/63/diamondParameters",
+      "after": {
+        "retriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/64/diamondParameters",
+      "after": {
+        "retriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/65/diamondParameters",
+      "after": {
+        "retriggers": 8
+      }
+    },
+    {
+      "path": "/controllers/66/diamondParameters",
+      "after": {
+        "baseAddPerPoolDie": 36
+      }
+    },
+    {
+      "path": "/controllers/67/diamondParameters",
+      "after": {
+        "stepNumerator": 33,
+        "stepDenominator": 20
+      }
+    },
+    {
+      "path": "/controllers/68/diamondParameters",
+      "after": {
+        "poolPipSumMultiplier": 12
+      }
+    },
+    {
+      "path": "/controllers/69/diamondParameters",
+      "after": {
+        "additivePerPoolRed100": 100
+      }
+    },
+    {
+      "path": "/controllers/70/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 175,
+        "additiveBonus100": 600
+      }
+    },
+    {
+      "path": "/controllers/71/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/72/diamondParameters",
+      "after": {
+        "baseAddPerExtraRoll": 60
+      }
+    },
+    {
+      "path": "/controllers/73/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/74/diamondParameters",
+      "after": {
+        "baseAddPerPair": 120,
+        "retriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/75/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/76/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 550
+      }
+    },
+    {
+      "path": "/controllers/77/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/78/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/79/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/80/diamondParameters",
+      "after": {
+        "stepNumerator": 23,
+        "stepDenominator": 10
+      }
+    },
+    {
+      "path": "/controllers/81/diamondParameters",
+      "after": {
+        "stepNumerator": 33,
+        "stepDenominator": 20
+      }
+    },
+    {
+      "path": "/controllers/82/diamondParameters",
+      "after": {
+        "additiveBonus100": 2400
+      }
+    },
+    {
+      "path": "/controllers/83/diamondParameters",
+      "after": {
+        "stepNumerator": 139,
+        "stepDenominator": 100
+      }
+    },
+    {
+      "path": "/controllers/84/diamondParameters",
+      "after": {
+        "additiveBonus100": 1000
+      }
+    },
+    {
+      "path": "/controllers/85/diamondParameters",
+      "after": {
+        "perDieAdd": 60,
+        "retriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/86/diamondParameters",
+      "after": {
+        "dieContributionMultiplier": 9
+      }
+    },
+    {
+      "path": "/controllers/87/diamondParameters",
+      "after": {
+        "oppositePipMultiplier": 4
+      }
+    },
+    {
+      "path": "/controllers/88/diamondParameters",
+      "after": {
+        "goldPerStage": 12
+      }
+    },
+    {
+      "path": "/controllers/89/diamondParameters",
+      "after": {
+        "interestPrincipalAdd": 100
+      }
+    },
+    {
+      "path": "/controllers/90/diamondParameters",
+      "after": {
+        "goldPerTrigger": 12
+      }
+    },
+    {
+      "path": "/controllers/91/diamondParameters",
+      "after": {
+        "priceDelta": -4
+      }
+    },
+    {
+      "path": "/controllers/92/diamondParameters",
+      "after": {
+        "saleBonusPerStage": 4
+      }
+    },
+    {
+      "path": "/controllers/93/diamondParameters",
+      "after": {
+        "growthExcessMultiplier100": 150
+      }
+    },
+    {
+      "path": "/controllers/94/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/95/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/96/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 400,
+        "strictScoreMultiplier100": 700,
+        "looseScoreMultiplier100": 175
+      }
+    },
+    {
+      "path": "/controllers/97/diamondParameters",
+      "after": {
+        "additiveBonus100": 2800
+      }
+    },
+    {
+      "path": "/controllers/98/diamondParameters",
+      "after": {
+        "additiveBonus100": 2000
+      }
+    },
+    {
+      "path": "/controllers/99/diamondParameters",
+      "after": {
+        "additiveBonus100": 1600,
+        "retriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/100/diamondParameters",
+      "after": {
+        "perDieAdd": 80
+      }
+    },
+    {
+      "path": "/controllers/101/diamondParameters",
+      "after": {
+        "baseAddPerPip": 24
+      }
+    },
+    {
+      "path": "/controllers/102/diamondParameters",
+      "after": {
+        "retriggers": 8,
+        "evenRetriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/103/diamondParameters",
+      "after": {
+        "itemsPerStage": 4
+      }
+    },
+    {
+      "path": "/controllers/104/diamondParameters",
+      "after": {
+        "giftChoices": 4,
+        "giftPicks": 4
+      }
+    },
+    {
+      "path": "/controllers/105/diamondParameters",
+      "after": {
+        "cardsPerStage": 4
+      }
+    },
+    {
+      "path": "/controllers/106/diamondParameters",
+      "after": {
+        "giftChoices": 4,
+        "giftPicks": 4
+      }
+    },
+    {
+      "path": "/controllers/107/diamondParameters",
+      "after": {
+        "enchantsPerBoss": 4
+      }
+    },
+    {
+      "path": "/controllers/108/diamondParameters",
+      "after": {
+        "passes": 4
+      }
+    },
+    {
+      "path": "/controllers/109/diamondParameters",
+      "after": {
+        "dicePerBoss": 4
+      }
+    },
+    {
+      "path": "/controllers/110/diamondParameters",
+      "after": {
+        "allSubmittedDice": true
+      }
+    },
+    {
+      "path": "/controllers/111/diamondParameters",
+      "after": {
+        "allFaces": true
+      }
+    },
+    {
+      "path": "/controllers/112/diamondParameters",
+      "after": {
+        "facesPerDie": 5
+      }
+    },
+    {
+      "path": "/controllers/113/diamondParameters",
+      "after": {
+        "passes": 4
+      }
+    },
+    {
+      "path": "/controllers/114/diamondParameters",
+      "after": {
+        "passes": 4
+      }
+    },
+    {
+      "path": "/controllers/115/diamondParameters",
+      "after": {
+        "alsoOppositeFace": true
+      }
+    },
+    {
+      "path": "/controllers/116/diamondParameters",
+      "after": {
+        "alsoOppositeFace": true
+      }
+    },
+    {
+      "path": "/controllers/117/diamondParameters",
+      "after": {
+        "weightToCap": true,
+        "perDieAddAtCap": 10
+      }
+    },
+    {
+      "path": "/controllers/118/diamondParameters",
+      "after": {
+        "growthExcessMultiplier100": 150
+      }
+    },
+    {
+      "path": "/controllers/119/diamondParameters",
+      "after": {
+        "pipToMax": true,
+        "baseAddPerPoolDie": 10
+      }
+    },
+    {
+      "path": "/controllers/120/diamondParameters",
+      "after": {
+        "allOtherDice": true
+      }
+    },
+    {
+      "path": "/controllers/121/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/122/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/123/diamondParameters",
+      "after": {
+        "uses": 4
+      }
+    },
+    {
+      "path": "/controllers/124/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/125/diamondParameters",
+      "after": {
+        "goldPerBoss": 16,
+        "goldPerPressure": 8
+      }
+    },
+    {
+      "path": "/controllers/126/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/127/diamondParameters",
+      "after": {
+        "baseAddPerItem": 100,
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/128/diamondParameters",
+      "after": {
+        "dicePerStage": 4,
+        "temporaryDiceCap": 4
+      }
+    },
+    {
+      "path": "/controllers/129/diamondParameters",
+      "after": {
+        "additivePerMatch100": 800,
+        "retriggers": 4
+      }
+    },
+    {
+      "path": "/controllers/130/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 325
+      }
+    },
+    {
+      "path": "/controllers/131/diamondParameters",
+      "after": {
+        "additivePerGoldStep100": 400
+      }
+    },
+    {
+      "path": "/controllers/132/diamondParameters",
+      "after": {
+        "goldPerSale": 3
+      }
+    },
+    {
+      "path": "/controllers/133/diamondParameters",
+      "after": {
+        "initialAdditive100": 1600,
+        "decayPerClear100": 400
+      }
+    },
+    {
+      "path": "/controllers/134/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 250
+      }
+    },
+    {
+      "path": "/controllers/135/diamondParameters",
+      "after": {
+        "retriggers": 8
+      }
+    },
+    {
+      "path": "/controllers/136/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/137/diamondParameters",
+      "after": {
+        "redGroupBonus": 2
+      }
+    },
+    {
+      "path": "/controllers/138/diamondParameters",
+      "after": {
+        "additivePerPoolDie100": 480,
+        "retriggersPerPoolDie": 4,
+        "maxRetriggers": 12
+      }
+    },
+    {
+      "path": "/controllers/139/diamondParameters",
+      "after": {
+        "additivePerUnusedRoll100": 400,
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/140/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/141/diamondParameters",
+      "after": {
+        "additivePerPreviousSubmit100": 1200
+      }
+    },
+    {
+      "path": "/controllers/142/description",
+      "before": "每个空的卡牌栏位：加成+1.25，得分×1.25。不占栏位的卡不影响空位数；空 2 格得分约 ×1.56，空 4 格约 ×2.44。",
+      "after": "每个空的卡牌栏位：加成+1.5，得分×1.5。不占栏位的卡不影响空位数。空 2 格得分 ×2.25，空 4 格约 ×5.06。"
+    },
+    {
+      "path": "/controllers/142/details",
+      "before": "不占栏位的卡不影响空位数；空 2 格得分约 ×1.56，空 4 格约 ×2.44",
+      "after": "不占栏位的卡不影响空位数；空 2 格得分 ×2.25，空 4 格约 ×5.06"
+    },
+    {
+      "path": "/controllers/142/diamondParameters",
+      "after": {
+        "additivePerEmptyOrdinarySlot100": 225,
+        "multiplierPerEmptyOrdinarySlot100": 165
+      }
+    },
+    {
+      "path": "/controllers/142/faceValue",
+      "before": "加成 +1.25 得分 ×1.25",
+      "after": "加成 +1.5 得分 ×1.5"
+    },
+    {
+      "path": "/controllers/142/parameters/additivePerEmptyOrdinarySlot100",
+      "before": 125,
+      "after": 150
+    },
+    {
+      "path": "/controllers/142/parameters/multiplierPerEmptyOrdinarySlot100",
+      "before": 125,
+      "after": 150
+    },
+    {
+      "path": "/controllers/142/shortText",
+      "before": "每个空的卡牌栏位：加成+1.25，得分×1.25。",
+      "after": "每个空的卡牌栏位：加成+1.5，得分×1.5。"
+    },
+    {
+      "path": "/controllers/143/diamondParameters",
+      "after": {
+        "additivePerCommon100": 480
+      }
+    },
+    {
+      "path": "/controllers/144/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/145/diamondParameters",
+      "after": {
+        "freeUnlocksPerHand": 2
+      }
+    },
+    {
+      "path": "/controllers/146/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 250,
+        "enhancedScoreMultiplier100": 550
+      }
+    },
+    {
+      "path": "/controllers/147/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/controllers/148/diamondParameters",
+      "after": {
+        "scoreMultiplier100": 250,
+        "perMissingDie100": 150,
+        "maxScoreMultiplier100": 700
+      }
+    },
+    {
+      "path": "/controllers/149/description",
+      "before": "每重复计分1次，得分×1.12。同一颗再计 2 次就算 2 次。各次相乘，8 次约 ×2.48。每张表里如一给每颗提交骰多算 1 次。封印的骰子不算。",
+      "after": "每重复计分1次，得分×1.12。同一颗再计 2 次就算 2 次。各次相乘，8 次约 ×2.48。最多按 20 次计，约 ×9.6。每张表里如一给每颗提交骰多算 1 次。封印的骰子不算。"
+    },
+    {
+      "path": "/controllers/149/details",
+      "before": "同一颗再计 2 次就算 2 次；各次相乘，8 次约 ×2.48；每张表里如一给每颗提交骰多算 1 次；封印的骰子不算",
+      "after": "同一颗再计 2 次就算 2 次；各次相乘，8 次约 ×2.48；最多按 20 次计，约 ×9.6；每张表里如一给每颗提交骰多算 1 次；封印的骰子不算"
+    },
+    {
+      "path": "/controllers/149/diamondParameters",
+      "after": {
+        "echoMultiplier100": 115
+      }
+    },
+    {
+      "path": "/controllers/149/parameters/maxRepeatedScores",
+      "after": 20
+    },
+    {
+      "path": "/controllers/150/diamondParameters",
+      "after": {
+        "baseMultiplier100": 175,
+        "perExtraPip100": 300
+      }
+    },
+    {
+      "path": "/controllers/151/diamondParameters",
+      "after": {
+        "baseAddPerRetrigger": 100
+      }
+    },
+    {
+      "path": "/controllers/152/diamondParameters",
+      "after": {
+        "growthReadingMultiplier100": 400
+      }
+    },
+    {
+      "path": "/diamondLoot",
+      "after": {
+        "kindId": "L7",
+        "firstCycle": 3,
+        "maxPerMainRun": 2,
+        "guaranteeFirstCycle": 4,
+        "guaranteeLastCycle": 7
+      }
+    },
+    {
+      "path": "/diamondRules",
+      "after": {
+        "mergeCopies": 3,
+        "priceMultiplier": 3
+      }
+    },
+    {
+      "path": "/difficulties/0/normalTargets/7",
+      "before": "22000",
+      "after": "23000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/8",
+      "before": "32000",
+      "after": "34000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/9",
+      "before": "56000",
+      "after": "62000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/10",
+      "before": "80000",
+      "after": "92000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/11",
+      "before": "130000",
+      "after": "150000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/12",
+      "before": "270000",
+      "after": "330000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/13",
+      "before": "360000",
+      "after": "460000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/14",
+      "before": "480000",
+      "after": "630000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/15",
+      "before": "1000000",
+      "after": "1400000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/16",
+      "before": "1700000",
+      "after": "2400000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/17",
+      "before": "2100000",
+      "after": "3100000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/18",
+      "before": "5000000",
+      "after": "7600000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/19",
+      "before": "8700000",
+      "after": "14000000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/20",
+      "before": "10000000",
+      "after": "16000000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/21",
+      "before": "24000000",
+      "after": "40000000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/22",
+      "before": "40000000",
+      "after": "70000000"
+    },
+    {
+      "path": "/difficulties/0/normalTargets/23",
+      "before": "48000000",
+      "after": "86000000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/7",
+      "before": "23000",
+      "after": "24000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/8",
+      "before": "33000",
+      "after": "36000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/9",
+      "before": "60000",
+      "after": "69000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/10",
+      "before": "86000",
+      "after": "100000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/11",
+      "before": "140000",
+      "after": "180000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/12",
+      "before": "270000",
+      "after": "360000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/13",
+      "before": "370000",
+      "after": "510000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/14",
+      "before": "480000",
+      "after": "700000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/15",
+      "before": "1100000",
+      "after": "1700000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/16",
+      "before": "1800000",
+      "after": "2900000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/17",
+      "before": "2100000",
+      "after": "3500000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/18",
+      "before": "5400000",
+      "after": "9400000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/19",
+      "before": "9400000",
+      "after": "17000000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/20",
+      "before": "11000000",
+      "after": "21000000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/21",
+      "before": "29000000",
+      "after": "58000000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/22",
+      "before": "54000000",
+      "after": "110000000"
+    },
+    {
+      "path": "/difficulties/1/normalTargets/23",
+      "before": "65000000",
+      "after": "140000000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/7",
+      "before": "24000",
+      "after": "25000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/8",
+      "before": "35000",
+      "after": "38000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/9",
+      "before": "65000",
+      "after": "75000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/10",
+      "before": "94000",
+      "after": "110000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/11",
+      "before": "150000",
+      "after": "190000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/12",
+      "before": "300000",
+      "after": "400000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/13",
+      "before": "420000",
+      "after": "580000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/14",
+      "before": "550000",
+      "after": "800000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/15",
+      "before": "1200000",
+      "after": "1800000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/16",
+      "before": "2100000",
+      "after": "3300000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/17",
+      "before": "2600000",
+      "after": "4300000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/18",
+      "before": "6600000",
+      "after": "12000000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/19",
+      "before": "12000000",
+      "after": "22000000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/20",
+      "before": "15000000",
+      "after": "29000000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/21",
+      "before": "39000000",
+      "after": "78000000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/22",
+      "before": "90000000",
+      "after": "190000000"
+    },
+    {
+      "path": "/difficulties/2/normalTargets/23",
+      "before": "116000000",
+      "after": "260000000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/7",
+      "before": "25000",
+      "after": "27000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/8",
+      "before": "36000",
+      "after": "41000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/9",
+      "before": "69000",
+      "after": "83000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/10",
+      "before": "100000",
+      "after": "130000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/11",
+      "before": "160000",
+      "after": "220000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/12",
+      "before": "370000",
+      "after": "530000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/13",
+      "before": "540000",
+      "after": "830000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/14",
+      "before": "690000",
+      "after": "1100000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/15",
+      "before": "1600000",
+      "after": "2800000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/16",
+      "before": "2900000",
+      "after": "5300000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/17",
+      "before": "3500000",
+      "after": "6800000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/18",
+      "before": "9800000",
+      "after": "19000000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/19",
+      "before": "20000000",
+      "after": "44000000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/20",
+      "before": "28000000",
+      "after": "65000000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/21",
+      "before": "72000000",
+      "after": "180000000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/22",
+      "before": "140000000",
+      "after": "370000000"
+    },
+    {
+      "path": "/difficulties/3/normalTargets/23",
+      "before": "155000000",
+      "after": "430000000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/7",
+      "before": "28000",
+      "after": "30000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/8",
+      "before": "42000",
+      "after": "49000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/9",
+      "before": "83000",
+      "after": "110000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/10",
+      "before": "120000",
+      "after": "170000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/11",
+      "before": "190000",
+      "after": "290000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/12",
+      "before": "470000",
+      "after": "770000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/13",
+      "before": "690000",
+      "after": "1200000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/14",
+      "before": "870000",
+      "after": "1700000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/15",
+      "before": "2000000",
+      "after": "4200000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/16",
+      "before": "4400000",
+      "after": "9900000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/17",
+      "before": "5300000",
+      "after": "13000000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/18",
+      "before": "14000000",
+      "after": "36000000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/19",
+      "before": "33000000",
+      "after": "95000000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/20",
+      "before": "60000000",
+      "after": "190000000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/21",
+      "before": "160000000",
+      "after": "530000000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/22",
+      "before": "350000000",
+      "after": "1300000000"
+    },
+    {
+      "path": "/difficulties/4/normalTargets/23",
+      "before": "460000000",
+      "after": "1800000000"
+    },
+    {
+      "path": "/endless",
+      "after": {
+        "growth100": 400,
+        "growthStep100": 100,
+        "normalRatio100": 40,
+        "pressureRatio100": 75,
+        "excludedModifierIds": [
+          "B31"
+        ],
+        "diamondLootGuaranteeEvery": 3,
+        "allEnchantmentsPerController": true
+      }
+    },
+    {
+      "path": "/lootKinds",
+      "before": [
+        {
+          "id": "L1",
+          "displayName": "稀有卡牌",
+          "weight": 30,
+          "picks": 1,
+          "description": "3张稀有卡牌，免费选1张。",
+          "shortText": "3张稀有卡牌，免费选1张。",
+          "details": "卡上没有附魔；需要空的卡牌栏位；可能是你已有的卡；不会和货架上的卡同名"
+        },
+        {
+          "id": "L2",
+          "displayName": "附魔卡牌",
+          "weight": 20,
+          "picks": 1,
+          "description": "3张带附魔的卡牌，免费选1张。",
+          "shortText": "3张带附魔的卡牌，免费选1张。",
+          "details": "每张候选卡都有附魔；需要空的卡牌栏位；可能是你已有的卡；不会和货架上的卡同名"
+        },
+        {
+          "id": "L3",
+          "displayName": "牌型精研",
+          "weight": 20,
+          "picks": 1,
+          "description": "3个牌型或颜色，选1个直接+2级。",
+          "shortText": "3个牌型或颜色，选1个直接+2级。",
+          "details": "最多升到 12 级"
+        },
+        {
+          "id": "L4",
+          "displayName": "骰面工坊",
+          "weight": 10,
+          "picks": 3,
+          "description": "3项骰面改造，全部免费。",
+          "shortText": "3项骰面改造，全部免费。",
+          "details": ""
+        },
+        {
+          "id": "L5",
+          "displayName": "特制骰子",
+          "weight": 10,
+          "picks": 2,
+          "description": "3颗强力骰子，免费选至多2颗；永久骰满了可以替换。",
+          "shortText": "3颗强力骰子，免费选至多2颗。",
+          "details": "同点骰依次取你永久骰面出现最多、第二多、第三多的点数。并列时大点数优先，种类不够就沿用最后一名。永久骰已满 8 颗时，领新骰要换掉一颗。精铸同点两面金，朱红同点全红，琉璃同点玻璃。鎏金六面全金，不占同点骰的名次。"
+        },
+        {
+          "id": "L6",
+          "displayName": "道具补给",
+          "weight": 10,
+          "picks": 3,
+          "description": "3个道具，全部免费（受道具栏限制）。",
+          "shortText": "3个道具，全部免费（受道具栏限制）。",
+          "details": "3 种不同的道具"
+        }
+      ],
+      "after": [
+        {
+          "id": "L1",
+          "displayName": "稀有卡牌",
+          "weight": 30,
+          "picks": 1,
+          "description": "3张稀有卡牌，免费选1张。",
+          "shortText": "3张稀有卡牌，免费选1张。",
+          "details": "卡上没有附魔；需要空的卡牌栏位；可能是你已有的卡；不会和货架上的卡同名"
+        },
+        {
+          "id": "L2",
+          "displayName": "附魔卡牌",
+          "weight": 20,
+          "picks": 1,
+          "description": "3张带附魔的卡牌，免费选1张。",
+          "shortText": "3张带附魔的卡牌，免费选1张。",
+          "details": "每张候选卡都有附魔；需要空的卡牌栏位；可能是你已有的卡；不会和货架上的卡同名"
+        },
+        {
+          "id": "L3",
+          "displayName": "牌型精研",
+          "weight": 20,
+          "picks": 1,
+          "description": "3个牌型或颜色，选1个直接+2级。",
+          "shortText": "3个牌型或颜色，选1个直接+2级。",
+          "details": "最多升到 12 级"
+        },
+        {
+          "id": "L4",
+          "displayName": "骰面工坊",
+          "weight": 10,
+          "picks": 3,
+          "description": "3项骰面改造，全部免费。",
+          "shortText": "3项骰面改造，全部免费。",
+          "details": ""
+        },
+        {
+          "id": "L5",
+          "displayName": "特制骰子",
+          "weight": 10,
+          "picks": 2,
+          "description": "3颗强力骰子，免费选至多2颗；永久骰满了可以替换。",
+          "shortText": "3颗强力骰子，免费选至多2颗。",
+          "details": "同点骰依次取你永久骰面出现最多、第二多、第三多的点数。并列时大点数优先，种类不够就沿用最后一名。永久骰已满 8 颗时，领新骰要换掉一颗。精铸同点两面金，朱红同点全红，琉璃同点玻璃。鎏金六面全金，不占同点骰的名次。"
+        },
+        {
+          "id": "L6",
+          "displayName": "道具补给",
+          "weight": 10,
+          "picks": 3,
+          "description": "3个道具，全部免费（受道具栏限制）。",
+          "shortText": "3个道具，全部免费（受道具栏限制）。",
+          "details": "3 种不同的道具"
+        },
+        {
+          "id": "L7",
+          "displayName": "钻石升级",
+          "weight": 15,
+          "picks": 1,
+          "description": "选1张一星卡牌升为钻石卡。唯一卡也可以选；没有一星卡牌时只能折现。",
+          "shortText": "选1张一星卡牌升为钻石卡。",
+          "details": "唯一卡也可以选；没有一星卡牌时只能折现"
+        }
+      ]
+    },
+    {
+      "path": "/saveSchemaVersion",
+      "before": 11,
+      "after": 12
+    },
+    {
+      "path": "/shop/uniqueControllerIds",
+      "before": [
+        "C02",
+        "C09",
+        "C31",
+        "C33",
+        "C41",
+        "C42",
+        "C47",
+        "C53",
+        "C54",
+        "C58",
+        "C71",
+        "C87",
+        "C89",
+        "C100",
+        "C101",
+        "C103",
+        "C125",
+        "C130",
+        "C138",
+        "C142",
+        "C151",
+        "C155",
+        "C157",
+        "C158",
+        "C159"
+      ],
+      "after": [
+        "C02",
+        "C09",
+        "C31",
+        "C33",
+        "C41",
+        "C42",
+        "C47",
+        "C53",
+        "C54",
+        "C58",
+        "C71",
+        "C87",
+        "C89",
+        "C100",
+        "C101",
+        "C103",
+        "C125",
+        "C130",
+        "C138",
+        "C142",
+        "C151",
+        "C155",
+        "C157",
+        "C158",
+        "C159",
+        "C74",
+        "C82",
+        "C86",
+        "C149"
+      ]
+    },
+    {
+      "path": "/startingSets",
+      "after": [
+        {
+          "id": "std",
+          "displayName": "标准骰组",
+          "shortText": "5颗标准骰。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "red",
+          "displayName": "赤红骰组",
+          "shortText": "5颗骰子，1、2、4点是红面；全红从2级起步。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {
+            "all_red": 2
+          },
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "blue",
+          "displayName": "深蓝骰组",
+          "shortText": "5颗全蓝骰子；全蓝从2级起步。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {
+            "all_blue": 2
+          },
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "ladder",
+          "displayName": "阶梯骰组",
+          "shortText": "点数错开的阶梯骰；开局带顺水推舟。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              }
+            ],
+            [
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [
+            "C83"
+          ],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "elite",
+          "displayName": "精兵骰组",
+          "shortText": "只有4颗骰子；每手多投1次。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 1,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "crowd",
+          "displayName": "人海骰组",
+          "shortText": "6颗骰子；卡牌栏位最多6个；开局带板凳深度。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [
+            "C70"
+          ],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 6
+        }
+      ]
+    }
+  ]
+}

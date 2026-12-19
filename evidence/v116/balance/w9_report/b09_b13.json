@@ -1,0 +1,278 @@
+{
+  "inputSha256": {
+    "evidence/v116/balance/w6/b01_summary.json": "d66e7b39c27248bc77a052624cbebd33fb826a2cea19d268524ffcabbfc1df01",
+    "evidence/v115/balance/w6_d3stats.py": "6237a5dfd13275dfdeed20e0f4318a44a41830fb587015281c0bf9af3a05be54",
+    "artifacts/cache/v116/w6/v116_r2.json": "955ca77b73500a54122f4b2db676b79090080f57a44e9428adfec58a8bb7377f",
+    "DicePrototype/Assets/Game/Data/P0Config.json": "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76",
+    "evidence/v116/balance/w9_report/b09_b13.py": "dde743190a362f587af306aa697d6231f4dcb75f40ca54c746a133f2315d2027",
+    "artifacts/cache/v116/w6/out/r2_D3.json": "38190cee3ec4a3e0263d75fd677ab8ca96a898b9370da8f9626e2fcf862298fe",
+    "artifacts/cache/v116/w6/out/c_D3_5300.json": "6c2a431fff4345a8de3bd352bb3c2dd12fd2eefda6811726f7d11f449c4b604b",
+    "artifacts/cache/v116/w6/out/c_D3_5600.json": "f0f2cfcf4d102bc4418cb9c4d169ff8e4a4d3df27d6a556a43cc0150cc766759",
+    "artifacts/cache/v116/w6/out/c_D3_5900.json": "f752b358aef6cf2e7b0d54e947ae4b2be8a62cee5058fbd06e98dc35b92fc540",
+    "artifacts/cache/v116/w6/out/c_D3_6200.json": "5b331e954a2ef55773f94a7c0367e1f731191271039260ee46b6c2cc693abbfd"
+  },
+  "B09": {
+    "all": {
+      "runs": 1500,
+      "runsWithMerge": 277,
+      "mergeRunPct": 18.467,
+      "cashOuts": 1,
+      "acquired": {
+        "total": 1453,
+        "mergeShelf": 312,
+        "mergeLoot": 5,
+        "upgrades": 1136,
+        "mergePct": 21.817,
+        "upgradePct": 78.183
+      },
+      "terminal": {
+        "total": 1224,
+        "mergeShelf": 285,
+        "mergeLoot": 3,
+        "upgrades": 936,
+        "mergePct": 23.529,
+        "upgradePct": 76.471
+      }
+    },
+    "wins": {
+      "runs": 447,
+      "runsWithMerge": 171,
+      "mergeRunPct": 38.255,
+      "cashOuts": 0,
+      "acquired": {
+        "total": 771,
+        "mergeShelf": 196,
+        "mergeLoot": 4,
+        "upgrades": 571,
+        "mergePct": 25.94,
+        "upgradePct": 74.06
+      },
+      "terminal": {
+        "total": 601,
+        "mergeShelf": 177,
+        "mergeLoot": 2,
+        "upgrades": 422,
+        "mergePct": 29.784,
+        "upgradePct": 70.216
+      }
+    }
+  },
+  "B13": {
+    "D3_5000_5299": {
+      "wins": 93,
+      "count": 7,
+      "atMost20": true,
+      "cards": [
+        {
+          "id": "C05",
+          "name": "再来三次",
+          "bought": 2,
+          "shops": 225,
+          "shelfOffers": 229,
+          "wonHolding": 0,
+          "boughtPct": 0.889,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C15",
+          "name": "红色扩散",
+          "bought": 11,
+          "shops": 259,
+          "shelfOffers": 261,
+          "wonHolding": 0,
+          "boughtPct": 4.247,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C88",
+          "name": "杂牌军",
+          "bought": 5,
+          "shops": 234,
+          "shelfOffers": 235,
+          "wonHolding": 0,
+          "boughtPct": 2.137,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C102",
+          "name": "背水一战",
+          "bought": 8,
+          "shops": 177,
+          "shelfOffers": 178,
+          "wonHolding": 0,
+          "boughtPct": 4.52,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C112",
+          "name": "滥竽充数",
+          "bought": 3,
+          "shops": 262,
+          "shelfOffers": 264,
+          "wonHolding": 0,
+          "boughtPct": 1.145,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C142",
+          "name": "一条龙",
+          "bought": 1,
+          "shops": 81,
+          "shelfOffers": 81,
+          "wonHolding": 0,
+          "boughtPct": 1.235,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C155",
+          "name": "状元插金花",
+          "bought": 5,
+          "shops": 182,
+          "shelfOffers": 183,
+          "wonHolding": 0,
+          "boughtPct": 2.747,
+          "wonHoldingPct": 0.0
+        }
+      ],
+      "countingEveryShelfOfferInstead": [
+        "C05",
+        "C15",
+        "C88",
+        "C102",
+        "C112",
+        "C142",
+        "C155"
+      ]
+    },
+    "D3_5000_6499": {
+      "wins": 447,
+      "count": 11,
+      "atMost20": true,
+      "cards": [
+        {
+          "id": "C05",
+          "name": "再来三次",
+          "bought": 30,
+          "shops": 1218,
+          "shelfOffers": 1241,
+          "wonHolding": 0,
+          "boughtPct": 2.463,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C15",
+          "name": "红色扩散",
+          "bought": 57,
+          "shops": 1263,
+          "shelfOffers": 1275,
+          "wonHolding": 4,
+          "boughtPct": 4.513,
+          "wonHoldingPct": 0.895
+        },
+        {
+          "id": "C29",
+          "name": "简单顺子",
+          "bought": 39,
+          "shops": 1205,
+          "shelfOffers": 1227,
+          "wonHolding": 4,
+          "boughtPct": 3.237,
+          "wonHoldingPct": 0.895
+        },
+        {
+          "id": "C83",
+          "name": "顺水推舟",
+          "bought": 17,
+          "shops": 931,
+          "shelfOffers": 938,
+          "wonHolding": 1,
+          "boughtPct": 1.826,
+          "wonHoldingPct": 0.224
+        },
+        {
+          "id": "C88",
+          "name": "杂牌军",
+          "bought": 35,
+          "shops": 1174,
+          "shelfOffers": 1185,
+          "wonHolding": 0,
+          "boughtPct": 2.981,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C92",
+          "name": "纯色主义",
+          "bought": 29,
+          "shops": 1239,
+          "shelfOffers": 1259,
+          "wonHolding": 3,
+          "boughtPct": 2.341,
+          "wonHoldingPct": 0.671
+        },
+        {
+          "id": "C102",
+          "name": "背水一战",
+          "bought": 40,
+          "shops": 893,
+          "shelfOffers": 902,
+          "wonHolding": 0,
+          "boughtPct": 4.479,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C103",
+          "name": "精兵简政",
+          "bought": 22,
+          "shops": 848,
+          "shelfOffers": 859,
+          "wonHolding": 3,
+          "boughtPct": 2.594,
+          "wonHoldingPct": 0.671
+        },
+        {
+          "id": "C112",
+          "name": "滥竽充数",
+          "bought": 17,
+          "shops": 1310,
+          "shelfOffers": 1320,
+          "wonHolding": 0,
+          "boughtPct": 1.298,
+          "wonHoldingPct": 0.0
+        },
+        {
+          "id": "C142",
+          "name": "一条龙",
+          "bought": 10,
+          "shops": 425,
+          "shelfOffers": 426,
+          "wonHolding": 2,
+          "boughtPct": 2.353,
+          "wonHoldingPct": 0.447
+        },
+        {
+          "id": "C159",
+          "name": "步步高升",
+          "bought": 10,
+          "shops": 438,
+          "shelfOffers": 440,
+          "wonHolding": 3,
+          "boughtPct": 2.283,
+          "wonHoldingPct": 0.671
+        }
+      ],
+      "countingEveryShelfOfferInstead": [
+        "C05",
+        "C15",
+        "C29",
+        "C83",
+        "C88",
+        "C92",
+        "C102",
+        "C103",
+        "C112",
+        "C142",
+        "C159"
+      ]
+    }
+  }
+}

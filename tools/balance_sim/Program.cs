@@ -75,7 +75,13 @@ public static class Program
             StartSet = Runner.StartSet ?? GameConfig.StandardSetId;
             // p1.1.6 W5C (RULES_DELTA 10): run --endless [--endless-max-groups N] plays every won run on in endless mode; run
             // --dump-won <dir> saves every won run at RunWon for the `endless` command, which takes --endless-max-groups too.
-            if (args.Contains("--endless") && mode != "run") { Console.WriteLine("--endless: only run plays endless mode (the endless command continues saved won runs); " + mode + " does not take it"); return 2; }
+            bool releaseTrace = mode == "trace" && args.Contains("--w9") && args.Contains("--full");
+            if ((args.Contains("--w9") || args.Contains("--through-three")) && !releaseTrace)
+            { Console.WriteLine("W9: use trace --w9 --full [--through-three | --endless]"); return 2; }
+            if (args.Contains("--endless") && mode != "run" && !releaseTrace)
+            { Console.WriteLine("--endless requires run or trace --w9 --full"); return 2; }
+            if (releaseTrace && args.Contains("--through-three") && args.Contains("--endless"))
+            { Console.WriteLine("W9: choose one of --through-three or --endless"); return 2; }
             if ((args.Contains("--endless-max-groups") || args.Contains("--dump-won")) && mode != "run" && mode != "endless") { Console.WriteLine("--endless-max-groups / --dump-won: only run and endless take them"); return 2; }
             if (args.Contains("--endless-max-groups"))
             {
@@ -99,7 +105,10 @@ public static class Program
                 case "combos": return Combos.Run(args, cfg, P, Par, ConfigSha, Difficulty);
                 // p1.1.6: per card of every dumped won-run state, the power with that card as a diamond / as three copies.
                 case "diamond": return Diamond.Run(args, cfg, P, Par);
-                case "trace": return Trace(uint.Parse(Arg(args, "--seed", "5000")), int.Parse(Arg(args, "--steps", "80")), Arg(args, "--out", "trace.json"), args.Contains("--full"));
+                case "trace":
+                    Runner.Endless = args.Contains("--endless");
+                    return Trace(uint.Parse(Arg(args, "--seed", "5000")), int.Parse(Arg(args, "--steps", "80")),
+                        Arg(args, "--out", "trace.json"), args.Contains("--full"), releaseTrace, args.Contains("--through-three"));
                 // p1.1.6 W5C: the endless part of saved won runs (run --dump-won), under a configuration that may differ in `endless` only.
                 case "endless": return EndlessFromStates(Arg(args, "--states", null), Arg(args, "--out", null), path, args);
                 // p1.1.6 W5C (acceptance W5C-5): one saved won run's B11 measures done again with the rules core.
@@ -1356,10 +1365,19 @@ public static class Program
 
     // ------------------------------------------------------------------ trace
     /// <summary>Records a prefix for the historical tour, or all commands through the terminal phase for release verification.</summary>
-    static int Trace(uint seed, int steps, string outPath, bool full)
+    static int Trace(uint seed, int steps, string outPath, bool full, bool releaseTrace, bool throughThree)
     {
-        var runner = new Runner(cfg, P, new BotOptions()) { recorded = new List<Dictionary<string, object>>() };
+        var runner = new Runner(cfg, P, new BotOptions()) { recorded = new List<Dictionary<string, object>>(),
+            recordReleaseHashes = releaseTrace, stopAtFourthPreview = throughThree };
         var log = runner.Play(seed);
+        if (Runner.Endless)
+        {
+            var e = log.endless;
+            if (e?.run == null || !e.entered || e.endlessCapped || e.error != null || e.endlessStoppedAt < 1 ||
+                e.targetMismatch != 0 || e.badNumbers != 0 || e.run.shopRejected != 0 || e.run.rejected != 0 ||
+                e.run.mispredicted != 0 || e.run.quoteMismatch != 0 || e.run.rollMismatch != 0)
+                throw new InvalidOperationException($"Endless replay did not finish cleanly: {e?.error ?? e?.refusal ?? log.fail}");
+        }
         if ((log.fail ?? "").StartsWith("ERROR") || log.shopRejected != 0 || log.rejected != 0 || log.mispredicted != 0 || log.quoteMismatch != 0 || log.rollMismatch != 0)
         {
             Console.WriteLine($"seed {seed}: trace run failed diagnostics: {log.fail}; shopRejected={log.shopRejected}; optionalRejected={log.rejected}; scoreMismatches={log.mispredicted}; quoteMismatches={log.quoteMismatch}; rollMismatches={log.rollMismatch}");
@@ -1388,13 +1406,22 @@ public static class Program
             }
             var result = replay.Execute(command);
             if (!result.accepted) throw new InvalidOperationException($"Trace replay rejected step {i} {command.kind}: {result.error}");
+            if (releaseTrace)
+            {
+                // The runner uses b1, b2, ...; this fresh replay uses trace-0, trace-1, ... .
+                // Compare the normalized runner snapshot to the independent replay's unmodified receipt hash.
+                if (result.receipt == null || (string)head[i]["stateHash"] != result.receipt.stateHash)
+                    throw new InvalidOperationException($"W9 state differs at step {i} {command.kind}");
+                head[i]["phase"] = result.receipt.phase;
+                head[i]["stage"] = replay.State.stage.stageIndex + 1;
+            }
             if (full && i > 0)
             {
                 var reached = replay.State;
                 if (command.kind == CommandKind.Submit && visited.Add("play-scoring")) captureLabels.Add("play-scoring");
                 string label = reached.phase + "-" + reached.stage.stageKind;
                 if (visited.Add(label)) captureLabels.Add(label);
-                if (cfg.configVersion == "p1.1.4" && label == "Shop-normal" && !replay.IsLootPending && visited.Add("study114"))
+                if ((cfg.configVersion == "p1.1.4" || releaseTrace) && label == "Shop-normal" && !replay.IsLootPending && visited.Add("study114"))
                 {
                     captureLabels.Add("study114");
                     captureLabels.Add("custom-upgrade114");
@@ -1414,6 +1441,16 @@ public static class Program
                     }
                 }
                 if (replay.IsLootPending && visited.Add("loot")) captureLabels.Add("loot");
+                if (releaseTrace && command.kind == CommandKind.Buy)
+                {
+                    string purchase = DiceCraft.Verification.ReplayState116.Purchase(cfg, state, command.offerId, reached);
+                    if (purchase.Length > 0)
+                    {
+                        head[i]["purchase"] = purchase;
+                        if (visited.Add(purchase)) captureLabels.Add(purchase);
+                    }
+                }
+                if (releaseTrace && command.kind == CommandKind.EnterEndless) captureLabels.Add("endless-entry");
             }
         }
         if (replay.State.difficultyId != Difficulty) throw new InvalidOperationException("Trace replay started difficulty " + replay.State.difficultyId + ", not " + Difficulty);
@@ -1423,7 +1460,16 @@ public static class Program
         var trace = new Dictionary<string, object> { ["seed"] = seed, ["configVersion"] = cfg.configVersion, ["difficultyId"] = Difficulty, ["startingSetId"] = StartSet, ["policy"] = "balance_sim bot, legal commands only", ["steps"] = head };
         if (full)
         {
-            if (replay.State?.phase != "RunWon" && replay.State?.phase != "RunFailed")
+            if (releaseTrace)
+            {
+                trace["configSha256"] = ConfigSha;
+                trace["route"] = throughThree ? "through-three" : Runner.Endless ? "endless" : "main";
+                trace["endlessStoppedAt"] = replay.State.endlessStoppedAt;
+                Console.WriteLine("W9 captures: " + string.Join(", ", captureLabels));
+            }
+            if (throughThree ? replay.State.phase != "StagePreview" || replay.State.stage.stageIndex != 3 :
+                Runner.Endless ? replay.State.phase != GameSession.EndlessEndedPhase :
+                replay.State?.phase != "RunWon" && replay.State?.phase != "RunFailed")
                 throw new InvalidOperationException("Full trace did not reach a terminal phase");
             trace["terminalPhase"] = replay.State.phase;
             captureLabels.Add("final-" + replay.State.phase);

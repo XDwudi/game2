@@ -18,7 +18,7 @@ namespace DiceCraft.Verification
     /// </summary>
     public sealed partial class Art073CaptureTour:MonoBehaviour
     {
-        [Serializable]private sealed class Trace{public string configVersion=null,terminalPhase=null;public uint seed=0;public Step[] steps=null;}
+        [Serializable]private sealed class Trace{public string configVersion=null,terminalPhase=null,route=null;public uint seed=0;public Step[] steps=null;}
         [Serializable]private sealed class Step
         {
             public string kind=null,offerId=null,itemInstanceId=null,targetDieId=null,targetFaceId=null,handId=null;
@@ -27,7 +27,10 @@ namespace DiceCraft.Verification
             // that a trace with the new commands (UnlockDie and CustomDieUpgrade are kinds like any other) replays as recorded.
             public string upgradeId=null;public string[] targetFaceIds=null;
             // v1.1.5: the tier of a NewRun step (absent or empty = the first tier, as the session reads it).
-            public string difficultyId=null;
+            public string difficultyId=null,startingSetId=null;
+            // W9: bound to the Core command at this position. Historical, non-release tours omit these.
+            public string stateHash=null,phase=null,purchase=null;
+            public int stage=0;
         }
         [Serializable]private sealed class Report
         {

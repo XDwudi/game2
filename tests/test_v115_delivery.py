@@ -1,4 +1,5 @@
 import json
+import subprocess
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -65,7 +66,9 @@ class Version115DeliveryTests(unittest.TestCase):
         self.assertEqual(package.delivery.ART_VERSION, "art1.1.5")
         self.assertEqual(package.delivery.GOLDEN.rsplit("/", 1)[1], "GoldenScoresV115.json")
         self.assertEqual(len(set(package.PLAYER_THEMES)), 6)
-        native = (package.ROOT / "DicePrototype/Assets/Game/Editor/PrototypeBuild.cs").read_text(encoding="utf-8-sig")
+        # V1.1.6 W9: keep checking the native gate that shipped with the V1.1.5 tools.
+        native = subprocess.check_output(["git", "show", "ad76e25c7:DicePrototype/Assets/Game/Editor/PrototypeBuild.cs"],
+                                         cwd=package.ROOT).decode("utf-8-sig")
         for required in ('ReleaseVersion="p1.1.5"', "Builds/v115/Windows", "Builds/v115/macOS", "evidence/v115/unity/",
                          "v115-build-gate-1", "v115-player-build-1", "GoldenScoresV115.json", "identity.saveSchemaVersion!=11"):
             self.assertIn(required, native)

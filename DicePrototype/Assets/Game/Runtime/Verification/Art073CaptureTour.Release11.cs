@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
 using DiceCraft.Core;
@@ -21,6 +22,10 @@ namespace DiceCraft.Verification
                 playerDataPath,traceSha256,terminalPhase,unityVersion,artVersion,rulesVersion;
             // v1.1.5: the tier the run was started on (picked on the new-run dialog) and the formal record around the run.
             public string difficultyId="";public int clearedTierBefore=-1,clearedTierAfter=-1;
+            public string startingSetId="",route="";
+            public int setTierBefore=-1,setTierAfter=-1,endlessStoppedAt,endlessRecord;
+            public List<string> stateHashes=new List<string>();
+            public List<string> milestones=new List<string>();
             public bool isEditor;
             public int screenWidth,screenHeight,stepsSent,traceSteps,logErrors,finalStage;
             public string titleAtlasFormat="";
@@ -159,8 +164,11 @@ namespace DiceCraft.Verification
                 measured.traceSha256=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
             var trace=JsonUtility.FromJson<Trace>(File.ReadAllText(tracePath));
             if(trace?.steps==null||trace.steps.Length<2||trace.steps[0].kind!="NewRun"||trace.steps[0].seed!=trace.seed||
-                (trace.terminalPhase!="RunWon"&&trace.terminalPhase!="RunFailed"))
-                throw new InvalidDataException("Expected a full trace from NewRun through RunWon or RunFailed.");
+                !(trace.route=="main"&&(trace.terminalPhase=="RunWon"||trace.terminalPhase=="RunFailed")||
+                  trace.route=="endless"&&trace.terminalPhase==GameSession.EndlessEndedPhase||
+                  trace.route=="through-three"&&trace.terminalPhase=="StagePreview"))
+                throw new InvalidDataException("Expected a validated W9 main, endless, or third-stage replay.");
+            measured.route=trace.route;
             GameApp app=null;
             float deadline=Time.realtimeSinceStartup+90;
             while((app=FindAnyObjectByType<GameApp>())==null||!app.StartupReady07)
@@ -177,6 +185,14 @@ namespace DiceCraft.Verification
             measured.terminalPhase=app.ViewState.phase;
             measured.finalStage=app.ViewState.stage.stageIndex+1;
             measured.clearedTierAfter=app.HighestDifficultyCleared115;
+            var record=new FormalRecordStore(app.FormalRecordLocation111);
+            measured.setTierAfter=record.HighestDifficultyClearedIn(measured.startingSetId);
+            measured.endlessStoppedAt=app.ViewState.endlessStoppedAt;
+            measured.endlessRecord=record.EndlessStagesCleared(measured.startingSetId,measured.difficultyId);
+            if(record.LastLoadIssue!=null||record.ReadBlocked||record.HighestDifficultyCleared!=measured.clearedTierAfter||
+               record.HistoricalHighestHandScoreText!=app.ViewState.highestHandScore||
+               measured.endlessRecord!=app.ViewState.EndlessStagesCleared())
+                throw new InvalidDataException("Formal record differs from the completed release replay.");
             if(measured.terminalPhase!=trace.terminalPhase)throw new InvalidDataException("Terminal replay phase differs from validated trace.");
             yield return CaptureRelease(app,"final-"+measured.terminalPhase);
         }
@@ -212,6 +228,10 @@ namespace DiceCraft.Verification
             }
             ClickRelease(app,"NewRun");
             yield return Settle(app);
+            string set=string.IsNullOrEmpty(trace.steps[0].startingSetId)?GameConfig.StandardSetId:trace.steps[0].startingSetId;
+            measured.startingSetId=set;
+            measured.setTierBefore=new FormalRecordStore(app.FormalRecordLocation111).HighestDifficultyClearedIn(set);
+            if(app.SelectedNewRunSet116!=set){ClickRelease(app,"StartingSet_"+set);yield return Settle(app);}
             var seed=ReleaseNode<TMPro.TMP_InputField>(app,"SeedInput");
             seed.Select();
             seed.text=trace.seed.ToString(CultureInfo.InvariantCulture);
@@ -220,24 +240,44 @@ namespace DiceCraft.Verification
             // button there, so ClickRelease refuses it (the replay tool seeds the isolated record for a higher tier).
             string tier=string.IsNullOrEmpty(trace.steps[0].difficultyId)?"D1":trace.steps[0].difficultyId;
             measured.difficultyId=tier;measured.clearedTierBefore=app.HighestDifficultyCleared115;
-            if(app.DefaultNewRunDifficulty115!=tier){ClickRelease(app,"Difficulty_"+tier);yield return Settle(app);}
+            if(app.SelectedNewRunDifficulty115!=tier){ClickRelease(app,"Difficulty_"+tier);yield return Settle(app);}
             yield return CaptureReleaseControl(app,"new-run","StartNew");
             RequireReleaseSnapshot(app,menuState,"new-run before confirmation");
-            ClickRelease(app,"StartNew");
+            // The isolated save does not cover PlayerPrefs. Restore the player's remembered choices
+            // in the very same frame, even if a button callback fails.
+            string[] keys={GameApp.DifficultyPref115,GameApp.StartingSetPref116};
+            var previous=keys.Select(key=>PlayerPrefs.HasKey(key)?PlayerPrefs.GetString(key):null).ToArray();
+            try { ClickRelease(app,"StartNew"); }
+            finally
+            {
+                for(int n=0;n<keys.Length;n++)
+                    if(previous[n]==null)PlayerPrefs.DeleteKey(keys[n]);else PlayerPrefs.SetString(keys[n],previous[n]);
+                PlayerPrefs.Save();
+            }
             yield return Settle(app);
-            if(app.ViewState?.phase!="StagePreview"||app.ViewState.seed!=trace.seed||app.ViewState.difficultyId!=tier)
-                throw new InvalidOperationException("New run does not match the recorded seed, tier or opening.");
+            if(app.ViewState?.phase!="StagePreview"||app.ViewState.seed!=trace.seed||app.ViewState.difficultyId!=tier||app.ViewState.startingSetId!=set)
+                throw new InvalidOperationException("New run does not match the recorded seed, tier, set or opening.");
+            VerifyReleaseStep116(app,trace.steps[0],measured,0);
             yield return CaptureRelease(app,"stage-preview");
             for(int i=1;i<trace.steps.Length;i++)
             {
                 var step=trace.steps[i];
                 var kind=(CommandKind)Enum.Parse(typeof(CommandKind),step.kind);
-                if(kind==CommandKind.NewRun||kind==CommandKind.ApplyDebugScene)
+                if(kind==CommandKind.NewRun||kind==CommandKind.ApplyDebugScene||kind==CommandKind.DebugEndlessStage)
                     throw new InvalidDataException("Unexpected command in release replay: "+kind);
                 // v1.1.5 (independent review round 6, F18): a player cannot go on while a stage receipt or the loot is still
                 // revealing (the continue button only comes at its end), so the replay waits for it as well. It sent the last
                 // Continue during the final boss receipt, which left that receipt's button on the result page.
                 yield return WaitForReveals115(app,"step "+i);
+                if(app.LootPage15&&!app.Session.IsLootPending&&
+                   !(kind==CommandKind.Buy&&app.ViewState.shop.offers.Any(o=>o.offerId==step.offerId&&o.groupId=="LOOT")))
+                {
+                    var beforeShop=ReleaseSnapshot(app);
+                    ClickRelease(app,"LootEnterShop15");
+                    yield return Settle(app);
+                    if(app.LootPage15)throw new InvalidOperationException("The resolved reward page did not return to the shop.");
+                    RequireReleaseSnapshot(app,beforeShop,"return from loot");
+                }
                 if(kind==CommandKind.ConfirmLocks)
                 {
                     foreach(string id in step.dieIds??Array.Empty<string>())
@@ -251,23 +291,39 @@ namespace DiceCraft.Verification
                             throw new InvalidOperationException("Pending dice changed before the recorded ConfirmLocks.");
                     }
                 }
-                var result=app.Send(new SessionCommand{kind=kind,seed=step.seed,risk=step.risk,offerId=step.offerId,
-                    itemInstanceId=step.itemInstanceId,targetDieId=step.targetDieId,targetFaceId=step.targetFaceId,
-                    handId=step.handId,dieIds=step.dieIds??Array.Empty<string>(),targetPips=step.targetPips??Array.Empty<int>(),
-                    controllerIds=step.controllerIds??Array.Empty<string>(),
-                    upgradeId=step.upgradeId,targetFaceIds=step.targetFaceIds??Array.Empty<string>()});
-                if(!result.accepted)throw new InvalidOperationException("Rejected "+kind+" at "+i+": "+result.error);
+                var beforeBuy=kind==CommandKind.Buy?app.Session.State:null;
+                if(kind==CommandKind.EnterEndless)
+                    ClickRelease(app,"EnterEndless116");
+                else if(kind==CommandKind.Buy&&!string.IsNullOrEmpty(step.purchase))
+                {
+                    string buy="Buy_"+step.offerId;
+                    if(step.purchase=="diamond-upgrade")
+                    {
+                        for(int page=0;page<beforeBuy.controllers.Count&&
+                            !app.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(false).Any(b=>b.name==buy);page++)
+                        {
+                            ClickRelease(app,"DiamondNext116");
+                            yield return Settle(app);
+                        }
+                    }
+                    ClickRelease(app,buy);
+                }
+                else
+                {
+                    var result=app.Send(ReleaseCommand116(step,kind));
+                    if(!result.accepted)throw new InvalidOperationException("Rejected "+kind+" at "+i+": "+result.error);
+                }
                 measured.stepsSent=i;
                 if(kind==CommandKind.Submit&&seen.Add("play-scoring"))
                 {
                     yield return CaptureReleaseScoring(app,app.Session.State.lastSubmission?.snapshot?.handId,measured.isEditor);
                 }
-                yield return Settle(app);
-                if(app.IsBusy||app.table.IsRolling)throw new TimeoutException("Presentation still busy at step "+i);
+                yield return SettleReleaseStep116(app,i);
+                VerifyReleaseStep116(app,step,measured,i);
                 string phase=app.ViewState.phase;
                 if(seen.Add(phase+"/"+app.ViewState.stage.stageKind))
                     yield return CaptureRelease(app,phase+"-"+app.ViewState.stage.stageKind);
-                if((trace.configVersion=="p1.1.4"||trace.configVersion=="p1.1.5")&&phase=="Shop"&&app.ViewState.stage.stageKind=="normal"
+                if((trace.configVersion=="p1.1.4"||trace.configVersion=="p1.1.5"||trace.configVersion=="p1.1.6")&&phase=="Shop"&&app.ViewState.stage.stageKind=="normal"
                     &&!app.Session.IsLootPending&&seen.Add("study114"))
                 {
                     var beforeShop=ReleaseSnapshot(app);
@@ -338,10 +394,102 @@ namespace DiceCraft.Verification
                     if(!app.LootPage15)throw new InvalidOperationException("Loot is pending without its visible picker.");
                     yield return CaptureRelease(app,"loot");
                 }
+                if(kind==CommandKind.Buy)
+                {
+                    string purchase=ReplayState116.Purchase(app.Config,beforeBuy,step.offerId,app.Session.State);
+                    if(purchase!=(step.purchase??""))throw new InvalidOperationException("Different purchase outcome at step "+i);
+                    if(purchase.Length>0)
+                    {
+                        measured.milestones.Add(i.ToString(CultureInfo.InvariantCulture)+":"+purchase);
+                        if(seen.Add(purchase))yield return CaptureRelease(app,purchase);
+                    }
+                }
+                if(kind==CommandKind.EnterEndless)
+                {
+                    if(phase!="Shop"||!app.ViewState.endless||!app.LootPage15||!app.Session.IsLootPending)
+                        throw new InvalidOperationException("No last-boss shop and pending loot on entering endless.");
+                    measured.milestones.Add(i.ToString(CultureInfo.InvariantCulture)+":endless-entry");
+                    yield return CaptureRelease(app,"endless-entry");
+                }
             }
         }
 
+        private static SessionCommand ReleaseCommand116(Step step,CommandKind kind)
+        {
+            return new SessionCommand
+            {
+                kind=kind,seed=step.seed,risk=step.risk,offerId=step.offerId,
+                difficultyId=step.difficultyId,startingSetId=step.startingSetId,
+                itemInstanceId=step.itemInstanceId,targetDieId=step.targetDieId,targetFaceId=step.targetFaceId,
+                handId=step.handId,dieIds=step.dieIds??Array.Empty<string>(),targetPips=step.targetPips??Array.Empty<int>(),
+                controllerIds=step.controllerIds??Array.Empty<string>(),
+                upgradeId=step.upgradeId,targetFaceIds=step.targetFaceIds??Array.Empty<string>()
+            };
+        }
+
+        private static void VerifyReleaseStep116(GameApp app,Step step,ReleaseReplayReport measured,int index)
+        {
+            if(measured.isEditor&&string.IsNullOrEmpty(step.stateHash))return; // V26 historical nine-command UI smoke.
+            string actual=ReplayState116.Hash(app.Session);
+            if(app.Session.ActionSequence!=index+1||app.ViewState.actionSequence!=index+1||app.Session.HasPendingSave||
+               step.phase!=app.ViewState.phase||step.stage!=app.ViewState.stage.stageIndex+1||actual!=step.stateHash)
+                throw new InvalidDataException($"W9 step {index} {step.kind} differs. Expected {step.phase}/{step.stage} {step.stateHash}, got {app.ViewState.phase}/{app.ViewState.stage.stageIndex+1} {actual}.");
+            measured.stateHashes.Add(actual);
+        }
+
+        // For repeated commands wait for actual motion and a rendered frame rather than a fixed delay.
+        // Retain the full entrance delay before the first capture of each page and before UI-only visits.
+        private IEnumerator SettleReleaseStep116(GameApp app,int index)
+        {
+            double deadline=Time.realtimeSinceStartupAsDouble+30;
+            yield return null;
+            var entrance=app.canvas.GetComponentInChildren<Art07ShopEntrance>(false);
+            bool Active()=>app.IsBusy||app.table.IsRolling||app.PresentationPlaying07||app.LockVisualPlaying07||
+                app.TransactionVisualPlaying07||app.BossEntryPlaying15||app.StageCardExitPlaying07||
+                app.SettlementRevealPlaying07||app.LootRevealPlaying15||GameApp.PagePointerGuard15||
+                (entrance!=null&&entrance.isActiveAndEnabled&&entrance.IsPlaying);
+            while(Active()&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            if(Active())throw new TimeoutException("Presentation still busy at step "+index);
+            if(!seen.Contains(app.ViewState.phase+"/"+app.ViewState.stage.stageKind))yield return Settle(app);
+            yield return new WaitForEndOfFrame();
+            yield return null;
+        }
+
 #if UNITY_EDITOR
+        // Run the exact trace decoder, command builder and hash normalizer in EditMode before building.
+        // This checks the Unity/Core boundary only. It cannot replace the packaged UI replay.
+        public static int VerifyCoreTrace116(GameConfig cfg,string json,string endpoint,int stage)
+        {
+            var trace=JsonUtility.FromJson<Trace>(json);
+            var session=new GameSession(cfg,new MemorySaveStore());
+            if(trace.configVersion!=cfg.configVersion||trace.terminalPhase!=endpoint)
+                throw new InvalidDataException("Trace version or endpoint differs.");
+            for(int i=0;i<trace.steps.Length;i++)
+            {
+                var step=trace.steps[i];
+                var kind=(CommandKind)Enum.Parse(typeof(CommandKind),step.kind);
+                var command=ReleaseCommand116(step,kind);
+                command.expectedActionSequence=i;
+                command.commandId=Guid.NewGuid().ToString("N");
+                if(kind==CommandKind.ConfirmLocks)
+                    foreach(var id in command.dieIds)
+                        if(!session.TogglePending(id))throw new InvalidDataException("Illegal pending die at step "+i);
+                var before=kind==CommandKind.Buy?session.State:null;
+                var result=session.Execute(command);
+                if(!result.accepted||result.noChange||result.duplicate||result.pendingSave)
+                    throw new InvalidDataException($"Rejected {i} {kind}: {result.error}");
+                var after=session.State;
+                string hash=ReplayState116.Hash(session);
+                if(after.phase!=step.phase||after.stage.stageIndex+1!=step.stage||hash!=step.stateHash)
+                    throw new InvalidDataException($"W9 step {i} {kind} differs: expected {step.phase}/{step.stage} {step.stateHash}, got {after.phase}/{after.stage.stageIndex+1} {hash}.");
+                if(kind==CommandKind.Buy&&ReplayState116.Purchase(cfg,before,command.offerId,after)!=(step.purchase??""))
+                    throw new InvalidDataException("Purchase differs at step "+i);
+            }
+            if(session.State.phase!=endpoint||session.State.stage.stageIndex+1!=stage)
+                throw new InvalidDataException("Wrong terminal checkpoint.");
+            return checked((int)session.ActionSequence);
+        }
+
         // The PlayMode test creates an inactive component so MonoBehaviour.Start cannot launch
         // a tour or quit Unity. It invokes the very same renderer, pointers, command loop and exporter.
         public IEnumerator CaptureReleaseNavigationSmoke(GameApp app,string traceJson,string dest)
@@ -545,7 +693,7 @@ namespace DiceCraft.Verification
         {
             if(app.ThemeId11!=releaseTheme)throw new InvalidOperationException("Theme changed before "+label);
             // These page-specific entrances keep animating after the scoring session is idle.
-            var result=app.ViewState?.phase=="RunWon"||app.ViewState?.phase=="RunFailed"
+            var result=app.ViewState?.phase=="RunWon"||app.ViewState?.phase=="RunFailed"||app.ViewState?.phase==GameSession.EndlessEndedPhase
                 ?app.canvas.GetComponentInChildren<Art07ScreenReveal>(false):null;
             bool Revealing()=>app.SettlementRevealPlaying07||app.LootRevealPlaying15||(result!=null&&result.IsPlaying);
             double deadline=Time.realtimeSinceStartupAsDouble+10;
