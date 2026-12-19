@@ -38,6 +38,16 @@ STARTING_SETS = ("std", "red", "blue", "ladder", "elite", "crowd")
 PURCHASES = ("merge-full", "diamond-upgrade")
 BALANCE = Path("evidence/v116/balance")
 DIFF = BALANCE / "w9_config_diff.json"
+RELEASE_TRACES = tuple(BALANCE / name for name in (
+    "w9_D1_std_5000_main.json",
+    "w9_D3_std_5000_main.json",
+    "w9_D1_std_5347_endless.json",
+    "w9_D1_red_5000_through-three.json",
+    "w9_D1_blue_5000_through-three.json",
+    "w9_D1_ladder_5000_through-three.json",
+    "w9_D1_elite_5000_through-three.json",
+    "w9_D1_crowd_5000_through-three.json",
+))
 BASE = "ad76e25c7f65a6156e31ab942a97bfde000feb8d"
 BASE_SHA256 = "3f9df7c1842c2140c9869ee7290f5ed03fca8772122b2e67d9ac3ce48bbe3650"
 
@@ -76,6 +86,14 @@ def ref(root, path):
 
 
 SCORE_FRACTION = r"[≈−-]?\s*\d[\d,]*\s*[/／]\s*\d[\d,]*"
+# GameApp.Play11.FixedAction114 can compress the separator on the reroll label.
+# Only a whole action caption or the binding field itself can carry the user's K.
+ACTION_KEYS = {
+    "Screen/Roll/Label": re.compile(r"(?:掷骰|重掷(?: · |·)剩 [0-9]+) \[K\]"),
+    "Screen/Confirm/Label": re.compile(r"锁定(?: [1-9][0-9]* 颗)? \[K\]"),
+    "Screen/Submit/Label": re.compile(r"提交(?: [1-9][0-9]* 颗)? \[K\]"),
+}
+BIND_KEY = re.compile(r"ModalLayer/Dialog/SettingsPage2/Viewport/Content/Bind(?:Roll|Lock|Submit|Clear|Handbook)/Label")
 
 
 def player_text_patterns(root):
@@ -157,10 +175,9 @@ def check_frame_text(root, tour, names, theme):
                     (re.search(r"(?:^|/)(?:Multiplier|(?:Random)?Factor\d+|Formula|ReceiptFactors)(?:/|$)", path)
                      or parent in multiplier_rows and component in ("Value", "Amount"))):
                 raise ValueError(f"score fraction in player text: {theme}/{image} {path}: {value}")
-            # K is also a legal user-bound key on the roll button and the binding controls.
-            if re.search(r"(?:^|/)Roll/(?:[^/]+/)?Label$", path):
-                value = value.replace("[K]", "")
-            elif re.search(r"(?:^|/)Bind(?:Roll|Lock|Submit|Clear|Handbook)/(?:[^/]+/)?Label$", path) and value == "K":
+            if path in ACTION_KEYS and ACTION_KEYS[path].fullmatch(value):
+                value = value.removesuffix(" [K]")
+            elif value == "K" and BIND_KEY.fullmatch(path):
                 value = ""
             for rule, pattern in checks:
                 if pattern.search(value):
@@ -340,6 +357,17 @@ def check_outcomes(tour, trace):
     return expected
 
 
+def check_player_log(log, theme):
+    text = log.read_text(encoding="utf-8-sig", errors="replace")
+    if not text.strip() or ERROR_LINE.search(text):
+        raise ValueError("Empty player log or Unity exception: " + theme)
+    if "表现降级为最终结果" in text:
+        raise ValueError("Presentation fallback in Player.log for " + theme)
+    for marker in ("W15_MISSING_ART ", "V11 missing theme title font: "):
+        if marker in text:
+            raise ValueError("Missing release art or title font in Player.log for " + theme + ": " + marker.strip())
+
+
 def check_run(root, theme, directory, proof, trace_path, trace, data_path):
     # The release capture entry point writes its replay report as tour.json.
     raw = directory / "tour.json"
@@ -374,12 +402,7 @@ def check_run(root, theme, directory, proof, trace_path, trace, data_path):
         raise ValueError("Unexpected theme-specific title atlas: " + theme)
     else:
         title_atlas["RuntimeBytesStatus"] = "noTitleAtlas"
-    text = log.read_text(encoding="utf-8-sig", errors="replace")
-    if not text.strip() or ERROR_LINE.search(text):
-        raise ValueError("Empty player log or Unity exception: " + theme)
-    for marker in ("W15_MISSING_ART ", "V11 missing theme title font: "):
-        if marker in text:
-            raise ValueError("Missing release art or title font in Player.log for " + theme + ": " + marker.strip())
+    check_player_log(log, theme)
     names = tour["images"]
     if names != [f"{i:02d}-{label}.png" for i, label in enumerate(trace["captureLabels"])]:
         raise ValueError("Windows screenshots differ from phases reached by the Core replay: " + theme)
@@ -417,6 +440,18 @@ def check_run(root, theme, directory, proof, trace_path, trace, data_path):
             "terminalPhase": tour["terminalPhase"], "titleAtlas": title_atlas, **outcomes}
 
 
+def frozen_inputs(root, commit):
+    """Read the exact trace and E07 bytes tracked at the player build's source commit."""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("Expected a full frozen source commit for Q03")
+    files = []
+    for path in (*RELEASE_TRACES, DIFF):
+        name = path.as_posix()
+        raw = subprocess.check_output(["git", "show", commit + ":" + name], cwd=root)
+        files.append({"path": name, "sha256": hashlib.sha256(raw).hexdigest()})
+    return files
+
+
 def verify_index(root, index_path, proof, *, required_wins=()):
     index = pack.delivery.read_json(index_path)
     groups = index.get("traces")
@@ -426,6 +461,10 @@ def verify_index(root, index_path, proof, *, required_wins=()):
             or index.get("configDiff") != ref(root, root / DIFF)
             or not isinstance(groups, list) or not groups):
         raise ValueError("Incomplete or stale Windows replay index")
+    if required_wins:
+        recorded = [group["trace"] for group in groups] + [index["configDiff"]]
+        if recorded != frozen_inputs(root, index["sourceCommit"]):
+            raise ValueError("Release replay index must bind the eight frozen traces and E07 configuration diff in order")
     inputs = []
     for group in groups:
         trace_path = pack.contained(root, group["trace"]["path"])
@@ -509,6 +548,8 @@ def collect(root, trace_paths, out, timeout, *, required_wins=(), resume=None):
             or proof["identity"] != pack.verify_gate(root, gate, build)
             or proof["buildReport"] != ref(root, pack.contained(root, proof["buildReport"]["path"]))):
         raise ValueError("Windows replay input differs from the gated package")
+    if required_wins and trace_refs + [ref(root, root / DIFF)] != frozen_inputs(root, proof["identity"]["sourceCommit"]):
+        raise ValueError("Release replay inputs differ from the frozen player source")
     if out.exists():
         index_path = out / "index.json"
         groups = pack.delivery.read_json(index_path).get("traces", []) if index_path.is_file() else []
@@ -611,9 +652,7 @@ def main():
     if not args.out:
         parser.error("--out required for Player replays")
     if args.release:
-        paths = [pack.ROOT / BALANCE / name for name in (
-            "w9_D1_std_5000_main.json", "w9_D3_std_5000_main.json", "w9_D1_std_5347_endless.json",
-            *(f"w9_D1_{key}_5000_through-three.json" for key in STARTING_SETS[1:]))]
+        paths = [pack.ROOT / path for path in RELEASE_TRACES]
     else:
         paths = [pack.contained(pack.ROOT, path) for path in args.trace]
     print(json.dumps(collect(pack.ROOT, paths, pack.contained(pack.ROOT, args.out), args.timeout,

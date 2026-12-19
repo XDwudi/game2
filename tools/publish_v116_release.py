@@ -44,6 +44,7 @@ RELEASE_TOOLS = (
 )
 CP1_DOCS = tuple("docs/specs/v116/" + name for name in
                 ("CP1_REVIEW.md", "CP1_INDEX.json", "CP1_DECISION.md", "DIAMOND_TEXT.md"))
+REPLAY_INPUTS = tuple(path.as_posix() for path in (*replay.RELEASE_TRACES, replay.DIFF))
 
 
 def git(root, *args):
@@ -83,8 +84,9 @@ def plan_release(root, notes_path=NOTES, replays_path="evidence/v116/replays/fin
     frozen = gate["sourceCommit"]
     subprocess.run(["git", "merge-base", "--is-ancestor", frozen, target], cwd=root, check=True)
     paths = pack.delivery.SCOPES
-    if subprocess.run(["git", "diff", "--quiet", frozen, target, "--", *paths, *RELEASE_TOOLS, *CP1_DOCS], cwd=root).returncode:
-        raise ValueError("Buildable sources or release checks changed after freeze")
+    frozen_files = [*RELEASE_TOOLS, *CP1_DOCS, *REPLAY_INPUTS]
+    if subprocess.run(["git", "diff", "--quiet", frozen, target, "--", *paths, *frozen_files], cwd=root).returncode:
+        raise ValueError("Buildable sources, release checks or replay inputs changed after freeze")
     if git(root, "status", "--porcelain", "--", *paths):
         raise ValueError("Buildable sources have local changes")
     tag = subprocess.run(["git", "rev-parse", "--verify", f"refs/tags/{TAG}^{{commit}}"], cwd=root,
@@ -94,7 +96,7 @@ def plan_release(root, notes_path=NOTES, replays_path="evidence/v116/replays/fin
     review = pack.contained(root, review_path)
     if not review.read_text(encoding="utf-8-sig").strip():
         raise ValueError("The V1.1.6 independent review is empty")
-    release_files = [*RELEASE_TOOLS, *CP1_DOCS, pack.README, notes.relative_to(root).as_posix()]
+    release_files = [*frozen_files, pack.README, notes.relative_to(root).as_posix()]
     review_name = review.relative_to(root).as_posix()
     if git(root, "ls-files", "--", review_name):
         release_files.append(review_name)
@@ -236,7 +238,8 @@ def execute(root, plan, notes, server):
         release = server.json(API + "/releases", "POST", {**settings, "draft": True})
     release_id = int(release["id"])
     if (release.get("tag_name") != TAG or release.get("name") != TITLE or release.get("body") != notes
-            or release.get("prerelease") is not True or (remote_tag is None and release.get("target_commitish") != plan["target"])):
+            or release.get("prerelease") is not True
+            or ((release["draft"] or remote_tag is None) and release.get("target_commitish") != plan["target"])):
         raise ValueError("Existing release differs from the prepared release plan")
     expected = {a["name"]: a for a in plan["assets"]}
     existing = {a["name"]: a for a in release["assets"]}
@@ -255,9 +258,14 @@ def execute(root, plan, notes, server):
     if release["draft"]:
         ready = server.json(url)
         if (ready.get("draft") is not True or ready.get("prerelease") is not True or ready.get("tag_name") != TAG
+                or ready.get("id") != release_id or ready.get("target_commitish") != plan["target"]
                 or ready.get("name") != TITLE or ready.get("body") != notes
                 or sorted((a["name"], a["id"], a["size"]) for a in ready["assets"]) != verified_inventory):
             raise ValueError("Draft changed before publication")
+        # Uploads and full readbacks can take minutes. Revalidate the branch and the tag, including
+        # creation or removal of the tag, before making this draft visible.
+        if remote_refs(root, plan) != remote_tag:
+            raise ValueError("Remote release tag changed before publication")
         server.json(url, "PATCH", {"draft": False, "prerelease": True})
     final = server.json(url)
     if (final.get("draft") is not False or final.get("prerelease") is not True or final.get("tag_name") != TAG

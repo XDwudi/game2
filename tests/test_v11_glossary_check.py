@@ -15,6 +15,13 @@ DATA = checker.load_rules()
 
 
 class GlossaryRuleTests(unittest.TestCase):
+    def test_project_player_text_matches_glossary_and_every_exception_is_current(self):
+        report = checker.scan()
+        for key in ("configStrings", "catalogStrings", "csharpStrings"):
+            self.assertGreater(report[key], 0, key)
+        self.assertEqual(report["violations"], [])
+        self.assertEqual(report["staleAllowlist"], [])
+
     def test_rules_have_reviewable_sources_and_rationales(self):
         self.assertEqual({rule["category"] for rule in DATA["rules"]},
                          {"核心概念", "用户决定", "计分用语", "写法", "开发信息"})

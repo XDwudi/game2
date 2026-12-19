@@ -11,7 +11,7 @@ import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 from tools import package_v116 as pack
 from tools import v11_build_report as native
@@ -451,9 +451,14 @@ class Publication116Tests(unittest.TestCase):
                                                 "enchantments": [{"id": "none"}]})
         for name in publish.CP1_DOCS:
             write(self.root, name, (pack.ROOT / name).read_bytes())
+        for name in publish.REPLAY_INPUTS:
+            write(self.root, name, (pack.ROOT / name).read_bytes())
         self.git("init", "-q", "-b", "codex/v1.1.6")
+        # publish.plan_release invokes Git directly. Match the real repository's binary-stable
+        # checkout in this disposable fixture too, including its mixture of LF and CRLF JSON.
+        self.git("config", "--local", "core.autocrlf", "false")
         self.git("remote", "add", "origin", publish.previous.REMOTE)
-        self.git("add", "DicePrototype", "docs", "tools", "evidence/v116/review/final.md")
+        self.git("add", "DicePrototype", "docs", "tools", "evidence/v116/review/final.md", *publish.REPLAY_INPUTS)
         self.git("commit", "--quiet", "-m", "Synthetic fixture only")
         commit = publish.git(self.root, "rev-parse", "HEAD")
         gate = fixture_gate(self.root, commit)
@@ -496,6 +501,36 @@ class Publication116Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing replay route"):
             publish.plan_release(self.root, self.notes)
         self.assertEqual(self.replay_check.call_args.kwargs["required_wins"], ("D1", "D3"))
+
+    def test_all_nine_replay_inputs_are_bound_to_target_and_frozen_source(self):
+        self.assertEqual(len(set(publish.REPLAY_INPUTS)), 9)
+        self.assertEqual(publish.REPLAY_INPUTS[-1], "evidence/v116/balance/w9_config_diff.json")
+        for name in publish.REPLAY_INPUTS:
+            path = self.root / name
+            original = path.read_bytes()
+            path.write_bytes(original + b" ")
+            with self.subTest(local=name), self.assertRaisesRegex(ValueError, "release target commit"):
+                publish.plan_release(self.root, self.notes)
+            path.write_bytes(original)
+        # Neither a changed replay nor an edited diff can be legitimized by committing it after the build.
+        for name in (publish.REPLAY_INPUTS[0], publish.REPLAY_INPUTS[-1]):
+            path = self.root / name
+            original = path.read_bytes()
+            path.write_bytes(original + b" ")
+            self.git("commit", "-am", "Changed fixture replay input")
+            with self.subTest(committed=name), self.assertRaisesRegex(ValueError, "changed after freeze"):
+                publish.plan_release(self.root, self.notes)
+            path.write_bytes(original)
+            self.git("commit", "-am", "Restore fixture replay input")
+        self.replay_check.assert_not_called()
+
+    def test_untracked_replay_is_not_a_release_input_even_if_bytes_match(self):
+        name = publish.REPLAY_INPUTS[1]
+        self.git("rm", "--cached", "--", name)
+        self.assertTrue((self.root / name).is_file())
+        with self.assertRaisesRegex(ValueError, "release target commit"):
+            publish.plan_release(self.root, self.notes)
+        self.replay_check.assert_not_called()
 
     def git(self, *args):
         subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
@@ -581,7 +616,6 @@ class Publication116Tests(unittest.TestCase):
             publish.plan_release(self.root, self.notes, review_path=local.relative_to(self.root))
 
     def test_draft_retry_reuses_verified_assets_before_publishing(self):
-        from unittest.mock import Mock
         plan, notes = publish.plan_release(self.root, self.notes)
         first, second = plan["assets"]
         asset = lambda a, i: {"name": a["name"], "size": a["bytes"], "id": i, "state": "uploaded"}
@@ -595,8 +629,9 @@ class Publication116Tests(unittest.TestCase):
         server.upload.return_value = two
         server.check_download.side_effect = lambda info, expected: expected["sha256"]
         server.json.side_effect = [ready, final, final]
-        with patch.object(publish, "remote_refs", side_effect=[None, plan["target"]]):
+        with patch.object(publish, "remote_refs", side_effect=[None, None, plan["target"]]) as refs:
             result = publish.execute(self.root, plan, notes, server)
+        self.assertEqual(refs.call_count, 3)
         self.assertEqual(result["target"], plan["target"])
         self.assertEqual(server.upload.call_count, 1)
         self.assertEqual(server.check_download.call_count, 2)
@@ -606,3 +641,46 @@ class Publication116Tests(unittest.TestCase):
         with patch.object(publish, "remote_refs", return_value=None), self.assertRaisesRegex(ValueError, "corrupt"):
             publish.execute(self.root, plan, notes, server)
         server.json.assert_not_called()
+
+
+class DraftTarget116Tests(unittest.TestCase):
+    def setUp(self):
+        self.target = "a" * 40
+        self.other = "b" * 40
+        self.plan = {"branch": "codex/v1.1.6", "target": self.target,
+                     "assets": [{"name": "fixture.zip", "bytes": 10, "sha256": "c" * 64}]}
+        self.draft = {"id": 9, "tag_name": publish.TAG, "target_commitish": self.target,
+                      "name": publish.TITLE, "body": "notes", "prerelease": True, "draft": True,
+                      "assets": [{"name": "fixture.zip", "size": 10, "id": 1, "state": "uploaded"}]}
+        self.branch = f"{self.target}\trefs/heads/{self.plan['branch']}\n"
+        self.tag = f"{self.target}\trefs/tags/{publish.TAG}\n"
+
+    def check_rejected(self, initial_refs, latest_refs, latest_draft, error):
+        server = Mock()
+        server.find_release.return_value = self.draft
+        server.check_download.return_value = self.plan["assets"][0]["sha256"]
+        server.json.return_value = latest_draft
+        with patch.object(publish, "git", side_effect=[initial_refs, latest_refs]), self.assertRaisesRegex(ValueError, error):
+            publish.execute(pack.ROOT, self.plan, "notes", server)
+        server.check_download.assert_called_once()
+        # Only the last GET is allowed. A post-publication failure would already have sent PATCH.
+        self.assertEqual(server.json.call_args_list, [call(publish.API + "/releases/9")])
+
+    def test_draft_target_must_still_match_after_download_even_with_an_existing_tag(self):
+        for refs in (self.branch, self.branch + self.tag):
+            for changed in (dict(self.draft, target_commitish=self.other), dict(self.draft, id=99),
+                            {k: v for k, v in self.draft.items() if k != "target_commitish"}):
+                with self.subTest(refs=refs, changed=changed):
+                    self.check_rejected(refs, refs, changed, "Draft changed")
+
+    def test_branch_and_tag_must_still_match_after_download(self):
+        for initial, latest, error in (
+            (self.branch, "", "remote branch"),
+            (self.branch, self.branch.replace(self.target, self.other), "remote branch"),
+            (self.branch, self.branch + self.tag.replace(self.target, self.other), "different commit"),
+            (self.branch + self.tag, self.branch + self.tag + f"{self.other}\trefs/tags/{publish.TAG}^{{}}\n", "different commit"),
+            (self.branch, self.branch + self.tag, "tag changed"),
+            (self.branch + self.tag, self.branch, "tag changed"),
+        ):
+            with self.subTest(initial=initial, latest=latest):
+                self.check_rejected(initial, latest, self.draft, error)

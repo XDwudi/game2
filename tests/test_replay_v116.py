@@ -79,6 +79,30 @@ class TraceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "same run"):
             replay.require_routes(split, ("D1", "D3"))
 
+    def test_release_index_requires_frozen_paths_order_and_hashes_but_diagnostics_allow_a_subset(self):
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.root, text=True).strip()
+        expected = [replay.ref(self.root, path) for path in self.paths + [self.root / replay.DIFF]]
+        self.assertEqual(replay.frozen_inputs(self.root, commit), expected)
+        proof = dict(sha256="a"*64, identity=dict(sourceCommit=commit), buildGuid="b"*32, members=1)
+        index = dict(schema="v116-replay-index-1", windowsPackageSha256=proof["sha256"],
+                     sourceCommit=commit, buildGuid=proof["buildGuid"], verifiedExtractedFiles=1,
+                     configDiff=expected[-1])
+        groups = [dict(trace=item) for item in expected[:-1]]
+        first = groups[0]["trace"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "index.json"
+            for rows in (groups[:-1], groups + groups[:1], groups[::-1],
+                         [dict(trace=dict(first, path="another.json")), *groups[1:]],
+                         [dict(trace=dict(first, sha256="0"*64)), *groups[1:]]):
+                path.write_text(json.dumps(dict(index, traces=rows)), "utf-8")
+                with self.assertRaisesRegex(ValueError, "eight frozen traces"):
+                    replay.verify_index(self.root, path, proof, required_wins=("D1", "D3"))
+            # A single diagnostic trace may reach the normal run-evidence check without consulting Git.
+            path.write_text(json.dumps(dict(index, traces=[dict(groups[0], difficultyId="D1", runs=[])])), "utf-8")
+            with patch.object(replay, "frozen_inputs", side_effect=AssertionError("diagnostic input")):
+                with self.assertRaisesRegex(ValueError, "theme group"):
+                    replay.verify_index(self.root, path, proof)
+
     def test_stale_difficulty_set_or_truncated_opening_is_not_an_opening(self):
         for key, value in [("startingSetId", "std"), ("difficultyId", "D3"),
                            ("finalStage", 3), ("route", "main"), ("terminalPhase", "RunWon")]:
@@ -144,6 +168,40 @@ class TraceTests(unittest.TestCase):
         self.assertTrue(patterns["internal phase"].search("EndlessEnded"))
         self.assertTrue(replay.SCORE_STEP.fullmatch("加成：10 × 1.375 → 13.75"))
         self.assertFalse(replay.SCORE_STEP.fullmatch("加成：10 × 11/8 → 13.75"))
+
+    def test_k_binding_is_only_exempt_in_the_corresponding_complete_button_label(self):
+        def check(path, text):
+            image = "00-HandReady-normal.png"
+            tour = {"textFrames": [{"image": image, "fields": [{"path": path, "text": text}]}]}
+            return replay.check_frame_text(self.root, tour, [image], "default")
+
+        settings = "ModalLayer/Dialog/SettingsPage2/Viewport/Content/BindRoll/Label"
+        for name, text in (("Roll", "掷骰 [K]"), ("Roll", "重掷 · 剩 0 [K]"), ("Roll", "重掷·剩 2 [K]"),
+                           ("Confirm", "锁定 [K]"), ("Confirm", "锁定 3 颗 [K]"),
+                           ("Submit", "提交 [K]"), ("Submit", "提交 10 颗 [K]")):
+            self.assertEqual(check("Screen/" + name + "/Label", text), 1)
+        self.assertEqual(check(settings, "K"), 1)
+        for path, text in (("Screen/Title", "K"), ("Screen/Help", "锁定 [K]"),
+                           ("Screen/Roll/Label", "容量 K"), ("Screen/Roll/Label", "正文 [K]"),
+                           ("Screen/Confirm/Label", "提交 [K]"), ("Screen/Submit/Label", "提交 [K] K"),
+                           ("Screen/Submit/Label", "提交 [K] [K]"), ("Screen/Lock/Label", "锁定 [K]"),
+                           ("Screen/Roll/Detail/Label", "掷骰 [K]"), ("Other/Screen/Roll/Label", "掷骰 [K]"),
+                           ("Screen/BindRoll/Label", "K"), (settings, "快捷键 K")):
+            with self.subTest(path=path, text=text), self.assertRaisesRegex(ValueError, "dev-variable"):
+                check(path, text)
+
+    def test_log_rejects_presentation_fallback_even_without_an_exception(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Player.log"
+            path.write_text("Initialize engine\nClean exit", encoding="utf-8-sig")
+            replay.check_player_log(path, "swiss")
+            for line, error in (("UnityEngine.Debug:LogWarning 表现降级为最终结果：回执异常", "Presentation fallback"),
+                                ("W15_MISSING_ART glass/illustration_L7 default", "Missing release art"),
+                                ("V11 missing theme title font: glass", "Missing release art"),
+                                ("System.InvalidOperationException: failed", "Unity exception")):
+                path.write_text("Initialize engine\n" + line + "\nClean exit", encoding="utf-8-sig")
+                with self.subTest(line=line), self.assertRaisesRegex(ValueError, error):
+                    replay.check_player_log(path, "swiss")
 
     def test_resume_rehashes_original_archive_and_extracted_tree_including_unlisted_files(self):
         with tempfile.TemporaryDirectory() as folder:

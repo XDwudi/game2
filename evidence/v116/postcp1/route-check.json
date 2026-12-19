@@ -1,0 +1,35 @@
+{
+  "scope": "diagnostic Windows Player only; not release ZIP or Q03",
+  "sourceCommit": "ef9394250f1828db67cf26d1dd256d72d9eb72d3",
+  "configuration": "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76",
+  "buildGuid": "4c175617f7464dc8a885d68626b4e525",
+  "unity": "6000.6.7f1",
+  "theme": "default",
+  "evidence": "artifacts/cache/v116/postcp1/route-02",
+  "tourSha256": "71fff6d274d93607db97ef7f806b9432d6af98c64586759bfad77c0a8c2a0e93",
+  "matchedStateHashes": 519,
+  "textFields": 2079,
+  "nonuniformFrames": 35,
+  "milestones": [
+    "140:merge-full",
+    "198:diamond-upgrade",
+    "373:endless-entry"
+  ],
+  "outcome": {
+    "clearedTierBefore": 0,
+    "clearedTierAfter": 1,
+    "setTierBefore": 0,
+    "setTierAfter": 1,
+    "endlessStoppedAt": 3,
+    "endlessRecord": 2,
+    "difficultyId": "D1",
+    "startingSetId": "std",
+    "route": "endless",
+    "milestones": [
+      "140:merge-full",
+      "198:diamond-upgrade",
+      "373:endless-entry"
+    ]
+  },
+  "logErrors": 0
+}
