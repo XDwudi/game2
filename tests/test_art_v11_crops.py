@@ -36,6 +36,7 @@ for _style in ("swiss", "sancai", "comic", "deco", "glass"):
     THEMES[_style] = {"source": f"DicePrototype/Assets/Resources/Themes/{_style}/Art",
                       "table": ROOT / f"DicePrototype/Assets/Resources/IconCrops/{_style}.json", "count": 187}
 STYLES = [theme for theme in THEMES if theme != "default"]
+LOOT_IDS = {f"L{i}" for i in range(1, 8)}
 CONTENT_LISTS = ("controllers", "consumables", "services", "diceUpgrades")
 TOP_KEYS = ["schema", "theme", "source", "generatedBy", "imageSize", "units", "crops"]
 REQUIRED = {"x", "y", "size", "confidence", "method"}
@@ -58,7 +59,7 @@ def file_ids(folder):
     found = {}
     for path in folder.glob("*.png"):
         match = re.match(r"^illustration_([a-z]+\d+)\.png$", path.name, re.IGNORECASE)
-        if match and match.group(1).upper() not in {"L1", "L2", "L3", "L4", "L5", "L6"}:
+        if match and match.group(1).upper() not in LOOT_IDS:
             found[match.group(1).upper()] = path
     return found
 
@@ -152,6 +153,17 @@ class CropTableTests(unittest.TestCase):
                     self.assertEqual(set(fields), {"x", "y", "size", "confidence"}, cid)
                     for key, literal in fields.items():
                         self.assertRegex(literal, FOUR, f"{cid}.{key}")
+
+    def test_reward_pictures_are_complete_and_separate_from_compact_icons(self):
+        config = json.loads(CONFIG.read_text(encoding="utf-8"))
+        self.assertCountEqual([row["id"] for row in config["lootKinds"]], LOOT_IDS)
+        for theme in STYLES:
+            with self.subTest(theme=theme):
+                folder = ROOT / THEMES[theme]["source"]
+                rewards = [p.stem.split("_", 1)[1].upper() for p in folder.glob("illustration_*.png")
+                           if re.fullmatch(r"illustration_L\d+", p.stem, re.IGNORECASE)]
+                self.assertCountEqual(rewards, LOOT_IDS)
+                self.assertTrue(LOOT_IDS.isdisjoint(self.tables[theme]["crops"]))
 
     def test_ids_match_illustrations_and_config(self):
         default = set(self.tables["default"]["crops"])
