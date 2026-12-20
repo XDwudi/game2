@@ -343,7 +343,9 @@ namespace DiceCraft
             string word = offer.sold ? "已升级" : unselected ? "未选" : string.IsNullOrEmpty(reason) ? "升为钻石" : reason;
             ShopButton14(row, "Buy_" + offer.offerId, word, w - 12 - DiamondButton116, (h - 60) * .5f, DiamondButton116, 60, () => Art07BuyOffer(offer), can);
             var alpha = UiKit.Component<CanvasGroup>(row.gameObject);
-            alpha.alpha = unselected ? .35f : 1f; alpha.interactable = !unselected; alpha.blocksRaycasts = !unselected;
+            // The unchosen comparisons remain on screen with live numbers. Keep the value
+            // strips readable against the rarity rings while making the selected row stand out.
+            alpha.alpha = unselected ? .65f : 1f; alpha.interactable = !unselected; alpha.blocksRaycasts = !unselected;
             return row;
         }
         private void DiamondColumnText116(RectTransform row, string id, string heading, string effect, float x, float width, float h, Color ink, Color muted)
