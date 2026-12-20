@@ -1,6 +1,6 @@
 # 人工主导的 AI 游戏开发框架
 
-**骰子构筑 V1.1.6 试玩候选版**。拿到第三张同名一星卡时自动合成钻石卡。标准骰组通关后解锁另外五组，打过第 24 关还可进入无尽模式。**从 V1.1.5 升级需要开新局。** 旧版进行中的对局会清除，请先在旧版打完或备份存档。正式通关记录归入标准骰组。
+**骰子构筑 V1.1.6 试玩候选版已发布。** 拿到第三张同名一星卡时自动合成钻石卡。标准骰组通关后解锁另外五组，打过第 24 关还可进入无尽模式。**从 V1.1.5 升级需要开新局。** 旧版进行中的对局会清除，请先在旧版打完或备份存档。正式通关记录归入标准骰组。
 
 [Windows x64 · 446.25 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-win-x64.zip) · [macOS Universal · 484.75 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-macos-universal.zip) · [预发行页](https://github.com/XDwudi/game2/releases/tag/p1.1.6-rc.1) · [安装、存档和校验值](docs/specs/v116/RELEASE_NOTES.md)
 
@@ -12,7 +12,7 @@
 
 ## 当前原型
 
-当前候选标签为 `p1.1.6-rc.1`，源码冻结在 `fb4260def`。自动化测试、六套主题各 11 档窗口、Windows 解压包 13 局回放及独立复核均通过。Mac 包含 Intel 和 Apple 芯片两种架构，使用临时签名，尚未在真机验证启动、Gatekeeper 和 Metal 画面。CP2 等待用户试玩。[独立报告](evidence/v116/review/final.md) · [实测与构建](docs/specs/v116/POST_CP1.md) · [V1.1.5](https://github.com/XDwudi/game2/releases/tag/p1.1.5-rc.1) · [V1.1.4](https://github.com/XDwudi/game2/releases/tag/p1.1.4-rc.1)
+当前候选标签为 `p1.1.6-rc.1`，源码冻结在 `fb4260def`。自动化测试、六套主题各 11 档窗口、Windows 解压包 13 局回放及独立复核均通过。Mac 包含 Intel 和 Apple 芯片两种架构，使用临时签名，尚未在真机验证启动、Gatekeeper 和 Metal 画面。两包在预发行后已再次完整回下载校验。CP2 等待用户试玩。[下载验证](evidence/v116/delivery/verified-p1.1.6-rc.1.json) · [独立报告](evidence/v116/review/final.md) · [实测与构建](docs/specs/v116/POST_CP1.md) · [V1.1.5](https://github.com/XDwudi/game2/releases/tag/p1.1.5-rc.1) · [V1.1.4](https://github.com/XDwudi/game2/releases/tag/p1.1.4-rc.1)
 
 ### V1.1 历史候选版
 

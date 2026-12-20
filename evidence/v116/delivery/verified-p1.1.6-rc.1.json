@@ -1,0 +1,25 @@
+{
+  "tag": "p1.1.6-rc.1",
+  "commit": "fc8c471b0f37635d8a60faafab8164af33099dbf",
+  "releaseId": 489890298,
+  "prerelease": true,
+  "draft": false,
+  "publishedAt": "2026-12-20T11:22:30Z",
+  "verifiedAt": "2026-12-20T11:55:25.772765+00:00",
+  "assets": [
+    {
+      "name": "DicePrototype-p1.1.6-macos-universal.zip",
+      "id": 910138574,
+      "url": "https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-macos-universal.zip",
+      "bytes": 508297206,
+      "downloadSHA256": "208606c530c9e521c4f3af50c79f8e5a0bbad5b07d814dc53a658a6d92154a92"
+    },
+    {
+      "name": "DicePrototype-p1.1.6-win-x64.zip",
+      "id": 910007012,
+      "url": "https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-win-x64.zip",
+      "bytes": 467924596,
+      "downloadSHA256": "79770d4c435e84c4a0bec9bdf4a9cf623a29a54610711a952d4930fd1466943f"
+    }
+  ]
+}
