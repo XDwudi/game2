@@ -1,0 +1,2228 @@
+{
+  "schema": "v116-replay-index-1",
+  "windowsPackageSha256": "27eaa36992dac8b4ec5ccaa9bdb86aa6e8e420d29ea7fc551de9a046a4b628dc",
+  "sourceCommit": "d58c75d3436feed8dd47b68a9724d085b58abca8",
+  "buildGuid": "de5b3e82125943ae945479a334b5a7e1",
+  "playerDataPath": "E:/agent_workspace/gpt/game2/artifacts/cache/v116/v116-extracted-i2_5l125/DicePrototype-p1.1.6/DicePrototype_Data",
+  "verifiedExtractedFiles": 313,
+  "traces": [
+    {
+      "trace": {
+        "path": "evidence/v116/balance/w9_D1_std_5000_main.json",
+        "sha256": "436ab240fee2436facb854fe6bc7c297f250abbcb8f0f600a6cbfc1851d75ff4"
+      },
+      "difficultyId": "D1",
+      "runs": [
+        {
+          "theme": "default",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-01/default/tour.json",
+            "sha256": "708e36abf82fa3e8ed12711fdc5a07e10e8eef94a137c20cb2fe97f5dad793d9"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-01/default/Player.log",
+            "sha256": "3eec913495396e08b86f543af79ad2419bbb1926a88db95ae63ef4c1b61d7c9d"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/00-menu.png",
+              "sha256": "a24cd0ee64193bb9f400dac4acf96b8f915e3223086c99863989315ceb772511"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/01-handbook.png",
+              "sha256": "89da40e729c27cdfdaf021292ea32da8081b24702ded34b5352c78289a67f5db"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/02-settings.png",
+              "sha256": "a9cbf83beac52388c0982262351543b253fa87dd7bd8fed68c9348b1c671ada2"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/03-new-run.png",
+              "sha256": "9990aa45bd1f06d015bae52b979b671f3fb5f7067764a879125622188ab653d5"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/04-stage-preview.png",
+              "sha256": "15304af3b15d986c93a783d08f750529ee7cbdfda08ab9d032d56737acd6a983"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/05-HandReady-normal.png",
+              "sha256": "4b0892537fbbc72d1e854a195f9d1862d32b1dbb92fc433592ebd879bec3654f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/06-pause.png",
+              "sha256": "22f9ed9f4bf22bf18bd1f003431ec8787b9b64e06abc90ff5701040291878505"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/07-Selecting-normal.png",
+              "sha256": "5ea46b2c644ae487e9a5d63ab189a656f8d69aac28dfc341eeba7735a623335d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/08-play-pending.png",
+              "sha256": "476c4b5a72544be41b2d781b114f77026125ce4701fb2d5864ea67a81afdf0fd"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/09-play-locked.png",
+              "sha256": "cfbdf3b4c6b4f314c606a547a0ff38aaf2ae539d9fbda9df8fe8c4b9b4350217"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/10-play-scoring.png",
+              "sha256": "059ce7d1c51fbabcbca7747b06072e2cb150d39b64b331bf55489150870a4200"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/11-score-details.png",
+              "sha256": "ee17ea49bfdc441f10888c0a3778c41148e51d561a2c7b103977155727d35ed9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/12-score-steps.png",
+              "sha256": "031acab0528b6599bb5ac688613524655eba16be20d6c8e0c65fd03d95cbc5ba"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/13-StageSettlement-normal.png",
+              "sha256": "149a1e69fb42328e18228700e0f6dd190bfe322936ec372f8fd3c7707f5d2c07"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/14-Shop-normal.png",
+              "sha256": "0a7b589aac89952bd2ae48656bf2343e2c3ba08482d593c5483c5d3aeb7643b6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/15-study114.png",
+              "sha256": "2515c195a3a68f835edea1f80303db1e9998530d2afa2a7e0d695fff827eb794"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/16-custom-upgrade114.png",
+              "sha256": "aa209dcd0d5a8fdb95a04115b5ac2f7c74847a32baa348532c8eda2a9270390e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/17-StagePreview-pressure.png",
+              "sha256": "2e397dc6375fa5810de634b172d9469d208cd0942dc3f584e72ad023605f74e6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/18-HandReady-pressure.png",
+              "sha256": "500431530d877d1e8bc9e3996db4a8fab7d341e070832c93f2306b6aa7a52e80"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/19-Selecting-pressure.png",
+              "sha256": "605ca99a3a325793aa21104f8271b34f2b064c06768c9543013a400dc675cd37"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/20-StageSettlement-pressure.png",
+              "sha256": "8244c44273f8b51b275428fa8633e22c818dd121a8bde894830547c2d5ae2de3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/21-Shop-pressure.png",
+              "sha256": "8088299348fdffed738c6550eed1a4f5cbbb1da9fd36a60b9bf1e0d9503744b9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/22-StagePreview-boss.png",
+              "sha256": "2338ae222105ac8298bc48e274a5528d23bd906029968b21c6a83b21ae50ed5b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/23-HandReady-boss.png",
+              "sha256": "a7df79032e0d6908a5779d74aa5a584278d525fdd322ef87619b03ae79322d0e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/24-Selecting-boss.png",
+              "sha256": "d035c1de69ec6aca853d87628a6b266f8a775f3731cae3f1026e5304be4eeaa5"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/25-StageSettlement-boss.png",
+              "sha256": "f1f4849281012de9ceb66c096170b0cb3c0bdb11ccb09afaee5ca71c88207841"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/26-Shop-boss.png",
+              "sha256": "0d845daebe90574855e4f2bcd68a4897f8027666c3463590b15aafb63b761dbc"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/27-loot.png",
+              "sha256": "94904b8110f75758ca36b5f2620fd7a689f73bf3fc7d4b7ac8a26afeed23e943"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/28-StagePreview-normal.png",
+              "sha256": "0904014167080bd172b2e3957ad63ab7818648ae497da934fafb4914f0b4a98c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/29-diamond-upgrade.png",
+              "sha256": "c7c45b77e186a55dc2abf7867f77ac14b7d6fd3b0d7cf55ba7620ce7cc87fad9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/30-RunWon-boss.png",
+              "sha256": "af11c695b26d6d909df4b4c7205daaa544c08184cd88a02b32a929c5cf6b2ccf"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/default/31-final-RunWon.png",
+              "sha256": "08321e7214b0153da3d141802261532bd8ce259ecae03b2e4b49862b2ed14220"
+            }
+          ],
+          "textFieldCount": 1871,
+          "steps": 321,
+          "terminalPhase": "RunWon",
+          "titleAtlas": {
+            "Format": "",
+            "Readable": false,
+            "Width": 0,
+            "Height": 0,
+            "MipCount": 0,
+            "TextureBytes": 0,
+            "RuntimeBytes": 0,
+            "RuntimeBytesStatus": "noTitleAtlas"
+          },
+          "clearedTierBefore": 0,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 1,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "std",
+          "route": "main",
+          "milestones": [
+            "126:diamond-upgrade",
+            "285:diamond-upgrade"
+          ]
+        },
+        {
+          "theme": "swiss",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-01/swiss/tour.json",
+            "sha256": "52f750305df0256ed64a7cc4c4e6747606e10901c143c78186e7ed8188504828"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-01/swiss/Player.log",
+            "sha256": "ddd8eb3c76ef84eed4c9f52a76cfcd484832fd6a67e02fa65d42542762f52172"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/00-menu.png",
+              "sha256": "5db6193ddce7520a2d9624de5b59b3f306eb85ea4160e68154c382ffbac74537"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/01-handbook.png",
+              "sha256": "092032310e062cce97fbae57920b8880abe29f6a9f0018865bc7e50068b4ea36"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/02-settings.png",
+              "sha256": "aa5c772239b4e999c8a97c107dc58eaeb489616cc3310459669861fa6228154b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/03-new-run.png",
+              "sha256": "b552641af369593256c83864a31cce0f2908ed2a675f1f4ccd65930c985dba99"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/04-stage-preview.png",
+              "sha256": "658ec91e040def7a88d39c75abde46464d22f16c2b8403cbb8eeca37d39cd4c5"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/05-HandReady-normal.png",
+              "sha256": "dd4008f06df9c78c7514080b96615d455278e1126a5868d90c7eca8e587eb936"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/06-pause.png",
+              "sha256": "ac6487ca8d430d9a252501d2f65edc6d161396de4c5c9ac42e0907c3e5a14356"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/07-Selecting-normal.png",
+              "sha256": "12af736ccc68f585589c5f7f032ad54968c8e6c142760f52ade24e9f89eee390"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/08-play-pending.png",
+              "sha256": "270c4135f9b83168fb685f7d4ac4ab295319dbfa056acd2f8171c6eff6a02266"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/09-play-locked.png",
+              "sha256": "085cf27f58fcee345ecfab4f2ad8b121d0cd2269df20c9de497de5e23f7ae145"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/10-play-scoring.png",
+              "sha256": "71dc69ce2773f0106c75e5eba7b62e658a70f63a78240e2beeeb082c0c6981c0"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/11-score-details.png",
+              "sha256": "3ae1714e56d73ed1c70720e7dbdedf283b0dfa940c8adae8a336977fa7c6f13f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/12-score-steps.png",
+              "sha256": "accff8f57dd6bd5a7015f96046cb26085ecaf06bfef0c84a1019073544d32617"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/13-StageSettlement-normal.png",
+              "sha256": "3e76250be27d149f7e97a4764887c3435ab395828e9bfb515d604f0fb14e772a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/14-Shop-normal.png",
+              "sha256": "4990055040ee08491a62b15e81a6d4ce20950577ba3246c204123e0190a4f1a2"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/15-study114.png",
+              "sha256": "fc55040ee93f6b76a7a6d08e80c5d6f0631ec6b5b100d724d6242ada468acd42"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/16-custom-upgrade114.png",
+              "sha256": "567366d6aa550f747ffa4db10d41907985b430a55dd91aa8fed3652b7b57a4e3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/17-StagePreview-pressure.png",
+              "sha256": "38d01fc2ccc5edf8e436731a8e373b0742d2e6eff5a0095e80c87bbaa489214d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/18-HandReady-pressure.png",
+              "sha256": "074943d8767b041da966ecdf2033ca3ecf268c7eded37ae50fcaa53a5d7a5c62"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/19-Selecting-pressure.png",
+              "sha256": "a3f972a8a38031542cb850b99ba8b6ef9ceabf915a5438c8f45448628b2b16e6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/20-StageSettlement-pressure.png",
+              "sha256": "8bcafb5395a249a8cb702ce1cef3a492c5175f30a97d7c63e952f902b6385ea8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/21-Shop-pressure.png",
+              "sha256": "74f882c565b745c0d72d47955b0db5f7937592a69801e953850301dedfdba6cc"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/22-StagePreview-boss.png",
+              "sha256": "964b8d3117d5544bd7936ccaeb2c2bbbdb208dc15aaf918b8dd06ca558ecbf24"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/23-HandReady-boss.png",
+              "sha256": "d68e5642993393ce7367feca9587a3e5f4c6b426b95ab702bf26e23e6665523b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/24-Selecting-boss.png",
+              "sha256": "c9053e99a2b79b567f795e23f27cc7e955651185b0e93f9386c5e61846fe80b7"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/25-StageSettlement-boss.png",
+              "sha256": "b286872505827ed02b8c4399f594c8eb3e858d8b9e674a9b14af2fae8b1d6f89"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/26-Shop-boss.png",
+              "sha256": "7b84799c038b6ff84e85d4d367c57ce2e0088c14d4d1d158f7d2f36dc624f2ec"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/27-loot.png",
+              "sha256": "ca8be8105154086c832ec92232bb438563e2bab5b2ef862fd9b0414bf17b8570"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/28-StagePreview-normal.png",
+              "sha256": "1b1060299a55bf7f69dbce340e0043ea24fd930e532e9d535fdb4cad6cfa56e4"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/29-diamond-upgrade.png",
+              "sha256": "923e39c591c86f7f9e2245515b2e07a2825fe1bb102cfb19cbf77ca0a88d4a87"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/30-RunWon-boss.png",
+              "sha256": "119f4620e7bb43e590a8cba1773c6873f694d6070a26a381e52339a23c7dbf65"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/swiss/31-final-RunWon.png",
+              "sha256": "9570135f24ccab20797b8381ac4516a63dadec39345c61feb57a7edcac846af5"
+            }
+          ],
+          "textFieldCount": 1872,
+          "steps": 321,
+          "terminalPhase": "RunWon",
+          "titleAtlas": {
+            "Format": "",
+            "Readable": false,
+            "Width": 0,
+            "Height": 0,
+            "MipCount": 0,
+            "TextureBytes": 0,
+            "RuntimeBytes": 0,
+            "RuntimeBytesStatus": "noTitleAtlas"
+          },
+          "clearedTierBefore": 0,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 1,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "std",
+          "route": "main",
+          "milestones": [
+            "126:diamond-upgrade",
+            "285:diamond-upgrade"
+          ]
+        },
+        {
+          "theme": "sancai",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-01/sancai/tour.json",
+            "sha256": "a293632a90ec5a5e65f570df01750d0bcc8b3b10a370701f0987b2768b13e9ad"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-01/sancai/Player.log",
+            "sha256": "a4cabfbcac25203f13d07b07287c29430991004e2a80971d3de4123db0a0ec28"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/00-menu.png",
+              "sha256": "662764273e37e40f64314928a16c883ce47fae97dc1158f623f7e264afd659b9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/01-handbook.png",
+              "sha256": "f64d1d43b197573eb238991e3e05e057d7e9448eb78e776bb989be01cd8ec01d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/02-settings.png",
+              "sha256": "4112cc0a33690767caa7d5d06507425c9569c01805adc7182191050dd8f16c5f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/03-new-run.png",
+              "sha256": "f04ffc8e3d872725d76a788f28e22f793b20a50a88372bcf7a0d05a97ff92b6b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/04-stage-preview.png",
+              "sha256": "2bbd525022b0c72935747f9baf05fb8aa79335bbe7f9c613fba674a4dec0e1fa"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/05-HandReady-normal.png",
+              "sha256": "73b2eaad0ecd7bb3931dad31fb79d8d90b29ee0b539d7580e576d5ac8dc5b262"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/06-pause.png",
+              "sha256": "ca7cc4919fabea003f30684080e7c87f7b779bfb50c30bd29971e0276651c902"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/07-Selecting-normal.png",
+              "sha256": "9cc52f88e9233124c1aa77c34a01a204f9d931c56c0e37251aef568fb2d4147e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/08-play-pending.png",
+              "sha256": "14eaf7e2f28cc02a84edf2c9c9a323e8a595262319cd29d721d3b2f38bc3036e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/09-play-locked.png",
+              "sha256": "df4954f8f4b4defc94e24daf4373d27b1f8cf2092f10bb9fbf1daa7779e8a40c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/10-play-scoring.png",
+              "sha256": "a636263f171758c64a670f66b83646242f6aec969e9e1e042b7f6d0096bc43c3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/11-score-details.png",
+              "sha256": "15cd5608ad9bd8ec47112149b5c1c1d386453e4c1b07aa2d9438591a5958428d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/12-score-steps.png",
+              "sha256": "0063ecf30d43bb96b3fcc98033715a55f539aba4b82da90aba95a5e5aff4bc5e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/13-StageSettlement-normal.png",
+              "sha256": "94f98ed385c0ae2df55a8489d2d8830b1bfda24298ebaf519d1510df0a491ae5"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/14-Shop-normal.png",
+              "sha256": "0f71b911819bfbf2fa50928e85e31024a7108e192fe73c0378c5a2c571322b46"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/15-study114.png",
+              "sha256": "61490f40708290aa9051de0f26b5abc08e67ddecb66e3e3535cbd98d97abaf38"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/16-custom-upgrade114.png",
+              "sha256": "1c68723b796f21b0ae77aaa7b6862846178d67570eefd3108aed89ed6513725c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/17-StagePreview-pressure.png",
+              "sha256": "d449497ae15099b84d98d4bb1cf7b3d8e288cf125aff3cf4e3d7a5f1d4a7c22e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/18-HandReady-pressure.png",
+              "sha256": "e9be213578a0030241ebdb245e34388e48ace5702e8099d06885899e1c68023e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/19-Selecting-pressure.png",
+              "sha256": "c7cc2802129e1ac2a804ea4b9b7b6226fa6ed74b1a327a30867198939387c0a6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/20-StageSettlement-pressure.png",
+              "sha256": "9548b725c1d3d31b22181e36e9e334e91e6501a69f112de71ee0a89a9443c76c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/21-Shop-pressure.png",
+              "sha256": "b70204b8866ec975e7fef7ed04e9e610c8413043d18e26181ad01eda62619a41"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/22-StagePreview-boss.png",
+              "sha256": "e62443ffb3fd71dbe5baef2cf220df4bf2dbba8d29498bffa0db16fc57ecda90"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/23-HandReady-boss.png",
+              "sha256": "6c3218aac6720da38809492200227a2eb154420fbb1f0ab0d369cc583fabcd52"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/24-Selecting-boss.png",
+              "sha256": "7ef81229fd3982fcf0b3d06ecf14fd883ad0dbe4865a0c4845b3d6b0117e0f0d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/25-StageSettlement-boss.png",
+              "sha256": "16915eac679097fd3f2005c8e0b817835704218a050e7bdfb02a2c9c0be47b9b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/26-Shop-boss.png",
+              "sha256": "256637bfd38d2f4c4d2dfd197e6ee6ee13bac02e82f2a0b7eadec5e16fbb7e87"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/27-loot.png",
+              "sha256": "e6313f1a7f4359555a3bd71dfa24b5ab09b94b75036b6b02468853da28bfcf0b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/28-StagePreview-normal.png",
+              "sha256": "b9e15492943db26a8ab65bf8f07fcc0bcda984e020b86f13855c443f92612a96"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/29-diamond-upgrade.png",
+              "sha256": "23c8c1bbbee741608540b75c3e10c1e478c537da7ec973e8e7068f5485de1fbf"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/30-RunWon-boss.png",
+              "sha256": "64e42b66780e97c770535db17dad1205c925c3d38a1369da0159921a9e299e68"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/sancai/31-final-RunWon.png",
+              "sha256": "81b81bd8d79f01f1653ae3e3ca46f2211feffdcbf6fe49991117ce724600c4df"
+            }
+          ],
+          "textFieldCount": 1871,
+          "steps": 321,
+          "terminalPhase": "RunWon",
+          "titleAtlas": {
+            "Format": "54",
+            "Readable": false,
+            "Width": 2048,
+            "Height": 2048,
+            "MipCount": 1,
+            "TextureBytes": 4194304,
+            "RuntimeBytes": 4194752,
+            "RuntimeBytesStatus": "reported"
+          },
+          "clearedTierBefore": 0,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 1,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "std",
+          "route": "main",
+          "milestones": [
+            "126:diamond-upgrade",
+            "285:diamond-upgrade"
+          ]
+        },
+        {
+          "theme": "comic",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-01/comic/tour.json",
+            "sha256": "9fb62e32c6487431904893cea79b9ee296c049fea6a2be86fd909f22b41f7f65"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-01/comic/Player.log",
+            "sha256": "21291a5c0aa145521f03554b9d4af1f7936ece00e6a6f09157d50eee57ddf5df"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/00-menu.png",
+              "sha256": "b04bd64825567ae69492baa20d3209623151838a4438afbb3f6855b2a1be3787"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/01-handbook.png",
+              "sha256": "8a7d0db864f01a7a81887a572fc09889e3e1e5fd886ec122783ec24ea38d180e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/02-settings.png",
+              "sha256": "bb9226d4af546fa17a5df570e74238b4de391310d149d9b38e355c62ad842b2f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/03-new-run.png",
+              "sha256": "ea621d0b6b858fd5bc6c118ecdd159cfa6129e669999dff29982b78d2adb9d83"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/04-stage-preview.png",
+              "sha256": "81f7e0b6c8b7aaddbf6b2cc3bd3d1a5992cd5ae45d35b914126fa39bf7f3ffd9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/05-HandReady-normal.png",
+              "sha256": "f8f484086c73ab736f1736b52920cc750bf4798c895857822eb8441b9e0bad0f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/06-pause.png",
+              "sha256": "41daa3b02e5110698eeae0c7c6cc9f2f9186859c2f9de45677a36849f9a90f9e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/07-Selecting-normal.png",
+              "sha256": "ad6ad8988cd3c8aa98ba1f9c8a529aaf116d4963cd7fd7a48a2612ce56172f00"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/08-play-pending.png",
+              "sha256": "f5840a7492b22e7270f9bfb6c12e22bcb6809560d70c4072a3c72b35cff3aca4"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/09-play-locked.png",
+              "sha256": "7fc295a7ac9d4401e018822e003628a2a866109a8e54fccaa671f506b95e3cc9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/10-play-scoring.png",
+              "sha256": "7688450ca13e67aa020c94be50086fb720d1bc7b5a79a1e4da853410fdf97850"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/11-score-details.png",
+              "sha256": "184111e549faf2b3a272d415246cb891b270339bb199ef3fd12400f80f8839ac"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/12-score-steps.png",
+              "sha256": "057a6be7424f43f85525c3afd668482e52d1a438752b77e151355e5e3bf264d3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/13-StageSettlement-normal.png",
+              "sha256": "963be237665e548187396d0c48a98aafdd31eb35966f6c1afda119fce3384589"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/14-Shop-normal.png",
+              "sha256": "c1f71f61e6c366d1837125e0a0575eed14d0cffbfff34c61c407ae6b0d0ddbb3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/15-study114.png",
+              "sha256": "234ccb7d4345dc503c624a470a9457860cc95406ce0f281e0fafe20479e4fe0e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/16-custom-upgrade114.png",
+              "sha256": "88159e3e58bdf672076f904448c4b45646d2cf5075075a7a2db14a0d78f50a01"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/17-StagePreview-pressure.png",
+              "sha256": "aeae9be2b8dfd4363fe063311c7381c7998df02bbe8f76dc64a8e3111d30b614"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/18-HandReady-pressure.png",
+              "sha256": "e0c9059d47415bf792113790e999099aca2537f666226b29947c2af4052cdf45"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/19-Selecting-pressure.png",
+              "sha256": "6f28414d4250a9325743fd41cc17d7cb228cc693ac5e5b82be774e918389498d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/20-StageSettlement-pressure.png",
+              "sha256": "2bebbc49c5bff79b55fdb90780f5ad0377b5691f6119c9f011664917fb6d9458"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/21-Shop-pressure.png",
+              "sha256": "ca8219211bc45065f46bc7cd63273580a82b9c962da792ea4ac02e1ea4a7623e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/22-StagePreview-boss.png",
+              "sha256": "da0531df7ddd0d298f271b94ed000dc2b69346dad590b1a12cf2797bbbc765c1"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/23-HandReady-boss.png",
+              "sha256": "ff9ab17e07762d42f68f61dab69efda3e020a54d193c8c6bb52ce3c5353e4ccb"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/24-Selecting-boss.png",
+              "sha256": "1472a745211eaa6bb811f5b37fe50debe59946a78f0a1c8b778a3a4dbe3c5fed"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/25-StageSettlement-boss.png",
+              "sha256": "c2a07cb71eaa35d8520269d070fc2304c5b35e3ede74ba581458ed1fccb71737"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/26-Shop-boss.png",
+              "sha256": "1deabcab14ad78895bb7c25757a42a2c3eac7727ac8227d84f53d44acf01d514"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/27-loot.png",
+              "sha256": "8ea6700201b309e54a12c99fda2af3592013f26b667087540858ad6a5c3a8999"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/28-StagePreview-normal.png",
+              "sha256": "48e60194a14daf032669260455b407e51eeafe304f8f323b389cf006ea18dda1"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/29-diamond-upgrade.png",
+              "sha256": "c38295f1a27adddc1f01313515d4c144b7c1ed59193657f4737103fbd2ce1633"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/30-RunWon-boss.png",
+              "sha256": "ce4a691cf821ced16dff887f8ffe937f355269a4ebcec4e104ba6bdfab3fe443"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/comic/31-final-RunWon.png",
+              "sha256": "4d228989cb8efb18964a0498274ddbcce3a6786934ff2271a9cb381252c2f4fc"
+            }
+          ],
+          "textFieldCount": 1869,
+          "steps": 321,
+          "terminalPhase": "RunWon",
+          "titleAtlas": {
+            "Format": "54",
+            "Readable": false,
+            "Width": 2048,
+            "Height": 2048,
+            "MipCount": 1,
+            "TextureBytes": 4194304,
+            "RuntimeBytes": 4194752,
+            "RuntimeBytesStatus": "reported"
+          },
+          "clearedTierBefore": 0,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 1,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "std",
+          "route": "main",
+          "milestones": [
+            "126:diamond-upgrade",
+            "285:diamond-upgrade"
+          ]
+        },
+        {
+          "theme": "deco",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-01/deco/tour.json",
+            "sha256": "96683dad6b02c1c68ae6a289485898b10de18b676ee2a42d44be06bfc9f7c485"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-01/deco/Player.log",
+            "sha256": "66b6f3ed5ef1b25942fab2e0056198f4080b81e453d37606e638d0810c49780f"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/00-menu.png",
+              "sha256": "be2fa70c0bca78564aab93fa4a6d0cb058474e808dbf28bb63e1297524a625ba"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/01-handbook.png",
+              "sha256": "5f2608a6293a36e08bc98b10f998dc6bfea3400aa2f0511022b399ed12412aec"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/02-settings.png",
+              "sha256": "27f523f65a9c58b8d995ba70d4074b8225d965e9687cc510a8e8f8bd286b6b71"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/03-new-run.png",
+              "sha256": "bb1a9cfc85adba497dd458250ad5f2c912ad0e7877b69aeaafda897c146f68bf"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/04-stage-preview.png",
+              "sha256": "c8b85f1209402fe9f016e88758805913baff91ef072311c096d76f9b1cdab5e6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/05-HandReady-normal.png",
+              "sha256": "698fd2e2b270f5aa6fe6ae2f41d5d95cb569a3d02d7ed9021a26e77d6ea1a655"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/06-pause.png",
+              "sha256": "bbaf5d8c76b5a715a872b801c8089e4c28c6865a39c4823a2cfcd3a7687715fb"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/07-Selecting-normal.png",
+              "sha256": "8ac69765b8058a63e121dce0a021e599310725f8325582f5ff8e034e336cee69"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/08-play-pending.png",
+              "sha256": "6f55f7b0d5c6874a07569bb40214897394709b589b94b4c84cd008bc20e8f9fd"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/09-play-locked.png",
+              "sha256": "7c158e410793b565b67e14b3a1fbb5530eec34aa75b10b4972f04254fe7d735c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/10-play-scoring.png",
+              "sha256": "4e2f5af3b4739cfcdeb1ff6de631544790a26f4a690539a5de72b15d7c51ebb7"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/11-score-details.png",
+              "sha256": "c15928da2c283e81a15634d5e5f07f4f0f38187a792ba0970de7dc80962ee3ce"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/12-score-steps.png",
+              "sha256": "01a5920961302c291bfc6dfdfaeccd76822a863fe49989c4b4051a687bb669d4"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/13-StageSettlement-normal.png",
+              "sha256": "2a4d1e3e533307bf9258965e51127fa3936637411ce53a70abb755a64115e285"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/14-Shop-normal.png",
+              "sha256": "c3ea28ce96ed5a8cb55c65470ffb13b753c654503d82bc9b08b2582c8887b83c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/15-study114.png",
+              "sha256": "2f460d93122403fe407fb1d95e79fa067a8812938bd57f0864ef127cc5ec43a9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/16-custom-upgrade114.png",
+              "sha256": "63ed4a45ae7b5c48a2d1ac4e6a33b43f178980cfc9cbf4d453174490bd8e35db"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/17-StagePreview-pressure.png",
+              "sha256": "6b76e5c7c4925a027843eb839cbce267837c64806236f043fc3a4b1e39266d19"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/18-HandReady-pressure.png",
+              "sha256": "7a6ea9f31670463ea615d4ed51386c3ec57ff75c8713897c9c4a1f745d7bf177"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/19-Selecting-pressure.png",
+              "sha256": "cf5aafebeffdc0ceecb5a2629a210cb00b42f5cb95fdc69a3d853b6a0f7a8543"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/20-StageSettlement-pressure.png",
+              "sha256": "e0f176a855bc1d739577707ee9ce0472597c335d82e70d3f565992c88e34f1a4"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/21-Shop-pressure.png",
+              "sha256": "59d2a742a37ff8a9ea49060f94342d3a68b78136b1b6f4c8799dc82107a85158"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/22-StagePreview-boss.png",
+              "sha256": "8bf2ec1e08eedba916d528ce74fa30916fe9febf13136e54f149034532f02114"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/23-HandReady-boss.png",
+              "sha256": "21f236c4dfd194ec8d30be5617f9fc65a17046a251ab989cb4ec813b19c55e56"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/24-Selecting-boss.png",
+              "sha256": "93d3724b70a7ee5b6b02b65289105e4b38e04031fab449440c74ae6ac9044b75"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/25-StageSettlement-boss.png",
+              "sha256": "c98695cd67f8ad813e21625647b5b16cce984540e636f6c2a4c03b5633caff74"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/26-Shop-boss.png",
+              "sha256": "975c7824b206ecf00106c53609947ca6c7f98a4dc84c2317404e39dff37e4367"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/27-loot.png",
+              "sha256": "c5eb550f22894b836e822f0b378861e74fbd5b0c0db49828dc4174187d2c1af9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/28-StagePreview-normal.png",
+              "sha256": "05219e82e5abefb5f72ed3674ffde09cf1167549fbe8f98314695d03e9ce4c2a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/29-diamond-upgrade.png",
+              "sha256": "8bfd98f5c422116fb2435c196c30fb6c7e36363341ba0ce4d14aa272593a3538"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/30-RunWon-boss.png",
+              "sha256": "ffd51d47e74cad3b37f5d77f9ce8cd35a6ccd7135907fa475529b4d0b1009fd6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/deco/31-final-RunWon.png",
+              "sha256": "90fa67b1e02d68103491764b31128ad47d999e8866af643c902d1ffca538d44d"
+            }
+          ],
+          "textFieldCount": 1869,
+          "steps": 321,
+          "terminalPhase": "RunWon",
+          "titleAtlas": {
+            "Format": "54",
+            "Readable": false,
+            "Width": 2048,
+            "Height": 2048,
+            "MipCount": 1,
+            "TextureBytes": 4194304,
+            "RuntimeBytes": 4194752,
+            "RuntimeBytesStatus": "reported"
+          },
+          "clearedTierBefore": 0,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 1,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "std",
+          "route": "main",
+          "milestones": [
+            "126:diamond-upgrade",
+            "285:diamond-upgrade"
+          ]
+        },
+        {
+          "theme": "glass",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-01/glass/tour.json",
+            "sha256": "adc5230dc45e520081da1e2ab1681f1c02efe2d2f874b5be80cb1eddb55e52ad"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-01/glass/Player.log",
+            "sha256": "6937384287ef07bb1a4f3910ac8a72f47b934fa8e9e7ccf7a906f869955c1f65"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/00-menu.png",
+              "sha256": "c0d98f47494eb3f9f6fc357d6852f2c8beb424cedce3dbab68ee559cc5b5f332"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/01-handbook.png",
+              "sha256": "069461688284d73c4916b346ed1e1e4b5b785d6821ce29b7c70c1dd732ce82f4"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/02-settings.png",
+              "sha256": "094f19349000726ba4ed039f0e5e9244e78f9c8a0885d55fcf3a36cf78ca3a74"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/03-new-run.png",
+              "sha256": "5081f260cc3e12f589bf15e1a9ac0c25a850747dea6131e4cbfcd859e60a40c2"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/04-stage-preview.png",
+              "sha256": "9de49ab5ff716dab8926637662de35db9f390a816f9a08c71528800c2f47b54a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/05-HandReady-normal.png",
+              "sha256": "eddba09fa0fd43412db47b4dcae336875ce8ae373b593a757b82df82f160bc53"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/06-pause.png",
+              "sha256": "c88e07ca9ffc7cd31a276c7c03cf578d3d8bf143551f30af8fc205d45fd8838e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/07-Selecting-normal.png",
+              "sha256": "af79fc2656f693d5caae7c95ec251a85d04c37db41c9220bb6993daedca39622"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/08-play-pending.png",
+              "sha256": "b2ade2ff174014b7ac5518b77e5696e17f3963ba527f5df1b438eae795f19359"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/09-play-locked.png",
+              "sha256": "5bd9640d6a43a1f8139898dafe11d15ceba49d98542f766683ecadacce6c0aa8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/10-play-scoring.png",
+              "sha256": "8ac66eefe2b1ee65aec6f15f3c327bd4f8583793c749cd8d78f368a01370ea6e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/11-score-details.png",
+              "sha256": "6ae0940a3e668477992be15285a6a3307cef92460c5bf4252429d1e354387cd9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/12-score-steps.png",
+              "sha256": "1497d40b082dd1e21396f56a079f76563da8d017e6ec343508686354cd5f2c17"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/13-StageSettlement-normal.png",
+              "sha256": "d2070af89a152ca9eb043bdcdeb1af82686a3b63af2eac290e416e8cc8d92fac"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/14-Shop-normal.png",
+              "sha256": "7bd3323801469b5b76e3cd952dc1ea4f4c4ec19498777e8871cb8210993fdc6e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/15-study114.png",
+              "sha256": "634819993a34982879e284def1558d87c7e28f0d4c0004103eece1725e9aee09"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/16-custom-upgrade114.png",
+              "sha256": "1baf3aff3243e3e816efcc1869e101caacd8455303616634b94a393fb94f3d7f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/17-StagePreview-pressure.png",
+              "sha256": "1c252ac8ee4efb1d83ed7da9500a514757c2bd1db666e55445b3cc8bf552d2e6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/18-HandReady-pressure.png",
+              "sha256": "3e8b496b00149ee87e79159007670cc589db8c07c07c9c27bcb3864dc8d43c75"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/19-Selecting-pressure.png",
+              "sha256": "7763b066c388d9bb58ac5f80e1b8ac5f3088f2b3003f400e9c4ce3a3b46c369b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/20-StageSettlement-pressure.png",
+              "sha256": "c212c4ac2108c39b8feca485cf3254751eb76c691ee4efa413cc46031cb04ba9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/21-Shop-pressure.png",
+              "sha256": "649c5cc347443168f836c58528178647871cc66c10c787eb468060f3aa0cded8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/22-StagePreview-boss.png",
+              "sha256": "18bacef0de8d8c9d64e36937becb39cbbf81175b53ebb88d27cea1113d398da8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/23-HandReady-boss.png",
+              "sha256": "90e92bf767db884627065babde5b28d69638fd34e92315dba241dcaa08ba6297"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/24-Selecting-boss.png",
+              "sha256": "3bf3c3f84a95c151334080fd8174538b9c5b44815669504738103fdc19af96db"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/25-StageSettlement-boss.png",
+              "sha256": "6821d09507c798795574fa92d6f971b8a26871a1ee93906d1296f8180d776470"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/26-Shop-boss.png",
+              "sha256": "2c5bef001897dd3b76c29212931438ef063dcf0501f2ce2345b84c26df78f8a6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/27-loot.png",
+              "sha256": "0d1a18ba9c42e5cf500333de5045e4877fa3659a1a8eb3ca332415f81d51f911"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/28-StagePreview-normal.png",
+              "sha256": "4f03581cae46f33f75fa5590149c702be8c15134e700aae0b1fef5a86476db9e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/29-diamond-upgrade.png",
+              "sha256": "2b588bfbd404690fd2f1c6d0f9da41ed95b271c379b197aef0c0c8c754755487"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/30-RunWon-boss.png",
+              "sha256": "d13409f114b46eef9f637c28ba0f180c59ac67ce2289f67239f30f97c08fd042"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-01/glass/31-final-RunWon.png",
+              "sha256": "6ef2950ba869037a394812d54070f234782b963dd2ae70b15dccff3f30abcdc4"
+            }
+          ],
+          "textFieldCount": 1869,
+          "steps": 321,
+          "terminalPhase": "RunWon",
+          "titleAtlas": {
+            "Format": "54",
+            "Readable": false,
+            "Width": 2048,
+            "Height": 2048,
+            "MipCount": 1,
+            "TextureBytes": 4194304,
+            "RuntimeBytes": 4194752,
+            "RuntimeBytesStatus": "reported"
+          },
+          "clearedTierBefore": 0,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 1,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "std",
+          "route": "main",
+          "milestones": [
+            "126:diamond-upgrade",
+            "285:diamond-upgrade"
+          ]
+        }
+      ]
+    },
+    {
+      "trace": {
+        "path": "evidence/v116/balance/w9_D3_std_5000_main.json",
+        "sha256": "eb96013458f0815322e5fa067c8473d1e0993a12a31cc314184142302fdd5549"
+      },
+      "difficultyId": "D3",
+      "runs": [
+        {
+          "theme": "default",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-02/default/tour.json",
+            "sha256": "50035cb387712b683e7e45e44507904f4f1de279c8f1865740125cebf406527e"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-02/default/Player.log",
+            "sha256": "5683f806f48c6893a394424268a2d60993653718497ea428ea5fc9b8e269a0a6"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/00-menu.png",
+              "sha256": "29860f3112a45b053905c02d5b86aa24861fd1b6dde098228445e0e6c732f30a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/01-handbook.png",
+              "sha256": "d4e4b3473649e006586d0080a8708cf44b79d19592bcd52cff1cba81c77d57b4"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/02-settings.png",
+              "sha256": "709072a961f00de20b3ce5fe89f5c6f54a899afab91aa102de3d587cf00095e6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/03-new-run.png",
+              "sha256": "f4e253002329b1dd37848e50e390e868a9a888fe7e64999832ed23b731b266a9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/04-stage-preview.png",
+              "sha256": "34e779651406393d2112e8858403a2c2f6950d7a63dcc032693b391d41640171"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/05-HandReady-normal.png",
+              "sha256": "82169528e7cfe64c16ca066b948b98e47d9684eda1d6a4382053382b434c9558"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/06-pause.png",
+              "sha256": "c301a0f9cc2d44070e7fbd5243aa2b1f1752bca350162eb1939d4200a3f540a3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/07-Selecting-normal.png",
+              "sha256": "1ca73ceb338788da115497b2d1bac4d6fab72d980fefcec27ad11c9055ac5a2e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/08-play-pending.png",
+              "sha256": "c95820ee57a131ed481a32c4f93e4d9bff07922f35842124cc6f85c2ec693ba3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/09-play-locked.png",
+              "sha256": "d75836b2172f165b95ea27c7b8d4e0e9ac63aba102a975b263e5c8089e64db1b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/10-play-scoring.png",
+              "sha256": "2c01ce6c4b48cf8cdb0e5709b71c1d67831b57b50e3d17db8021642f4def102d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/11-score-details.png",
+              "sha256": "755eb118fe3d3e3cd1cc0c7e8812f774f977a93ad636a2be1197bfe3ab2ae64a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/12-score-steps.png",
+              "sha256": "5812efefb78de742345bc98bc4dded3b1d99f83d5b91a33e3e2a3d6ca77ad574"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/13-StageSettlement-normal.png",
+              "sha256": "d83cee6afe32d76f593e0183ae02e7c8bbf947049526d560a903f0c43fc32942"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/14-Shop-normal.png",
+              "sha256": "d09cb180b8fac14d82510c353609dd5b1ee7ba54711fd3f83493339b0763ef07"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/15-study114.png",
+              "sha256": "07b97c8fa6d223dad77c332a6c06a197cb1388e8014d6346af663148ad624a5f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/16-custom-upgrade114.png",
+              "sha256": "02ecd823418152878e5c9b14d80af278759c7df8361641af768a2d0231419096"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/17-StagePreview-pressure.png",
+              "sha256": "cc34d1ada65ec19424f7462a8e0302b830c8cdfe54337ec772c7dfbe7e606836"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/18-HandReady-pressure.png",
+              "sha256": "fb2015420dfebbc6c62750f42cf6235520cf1040020dfa83a99717142eb2a3ba"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/19-Selecting-pressure.png",
+              "sha256": "b7b39ed7bfe2bd3f251c2ef9347f78555d74d8d9930b41edc462aa81f6fb5362"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/20-StageSettlement-pressure.png",
+              "sha256": "754b9d901ecd7b50836b32f0396afc52bea965bf1a911f1821e4d2b59bc001ec"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/21-Shop-pressure.png",
+              "sha256": "078a73f6291882f7ab4534ccaea262054274f7d05eb87c518adc3a3a6c733f37"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/22-StagePreview-boss.png",
+              "sha256": "50094dd243de603ed3a273158bc5c6e6ca565c7ecca89a9646067a99a587682a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/23-HandReady-boss.png",
+              "sha256": "14090017fc95ddd07f8092298170c8b97035ea25a157acc70120ebecc6e69eda"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/24-Selecting-boss.png",
+              "sha256": "2626ec6890be3379dd62d4f7f050687526ee0dab17db433c018d764a9b041a50"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/25-StageSettlement-boss.png",
+              "sha256": "59ecdb032f1a6c4819795fd76e75dedbd72a7802e29b5c2a2d87514c39c76949"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/26-Shop-boss.png",
+              "sha256": "6ab0cf86fdcf72a4f382c63166cc2ca6bd54f7e0f6cdd7eb41bfd7d20fbf596a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/27-loot.png",
+              "sha256": "8338232428e956f9e0f69f7b013bcfccbabc85b1f5289366a3d04d02a2d751b5"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/28-StagePreview-normal.png",
+              "sha256": "0b2f7a715cbeb636462ba8eac504c0bfe6ab5ae6fa867ce5b5c0ae0f9e2a8bf7"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/29-diamond-upgrade.png",
+              "sha256": "2f11c3f976ede722133c6402f142b8a047c57ea49027955cd8454ce35dc8f3cf"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/30-RunWon-boss.png",
+              "sha256": "da6f49dddda23cde1a9e276bc8b34adb8f1772a464ba57d5ceca0fb0018e0d05"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-02/default/31-final-RunWon.png",
+              "sha256": "95730b5fe2e01599326f974d07661e3f22c4b59b2b3f73428003294be6a509d8"
+            }
+          ],
+          "textFieldCount": 1874,
+          "steps": 434,
+          "terminalPhase": "RunWon",
+          "titleAtlas": {
+            "Format": "",
+            "Readable": false,
+            "Width": 0,
+            "Height": 0,
+            "MipCount": 0,
+            "TextureBytes": 0,
+            "RuntimeBytes": 0,
+            "RuntimeBytesStatus": "noTitleAtlas"
+          },
+          "clearedTierBefore": 2,
+          "clearedTierAfter": 3,
+          "setTierBefore": 2,
+          "setTierAfter": 3,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D3",
+          "startingSetId": "std",
+          "route": "main",
+          "milestones": [
+            "131:diamond-upgrade",
+            "347:diamond-upgrade"
+          ]
+        }
+      ]
+    },
+    {
+      "trace": {
+        "path": "evidence/v116/balance/w9_D1_std_5347_endless.json",
+        "sha256": "d9362e20495568428eefd0df8ac5a339d75d4b7e1fc8ff66fad08e40da8c8595"
+      },
+      "difficultyId": "D1",
+      "runs": [
+        {
+          "theme": "default",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-03/default/tour.json",
+            "sha256": "a0176bbf43137ae4805a9e9510ff548165ffec400b43945224d102c2fe682f92"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-03/default/Player.log",
+            "sha256": "2c3b8110eac86ee286357a1aa47307fe2d52c4b648fda5eaae6bd4a6469c1c00"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/00-menu.png",
+              "sha256": "d8a07fb3b0ffd2bf36aee93c9cbe078c75f9737fa54cd0a02471df70e3dfac8b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/01-handbook.png",
+              "sha256": "31bb0d890340da08838308925da0b7bb97adc33d67216cc9330b6de72f2da91c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/02-settings.png",
+              "sha256": "560512604cf6e66b199a047311928dc8ef1349c45a98c6b4e2a49591cba14a73"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/03-new-run.png",
+              "sha256": "dd9cd3f9c2553765fcdf66a475c4c0ae7c59b059bf259de9ada2a58a3290cc04"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/04-stage-preview.png",
+              "sha256": "04811075a97345ef36829f3743bec4e9f653ab2f0aee17c5cd19b04a6ae6043b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/05-HandReady-normal.png",
+              "sha256": "3789392457ab57a7bf27ff1be37a4f2f8a8f1898b435d11fb64f71b660058603"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/06-pause.png",
+              "sha256": "56bf95dee7ee1da2dcae3f80c2f336d0bb9d2700b37be72dbef07fa156f14e83"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/07-Selecting-normal.png",
+              "sha256": "ce62c7960d8bc76afbc190e6118edaee44ef290618139b7b0788eef188bd1d6a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/08-play-pending.png",
+              "sha256": "21c83326005dbd2a42328a81981a5f6ce782cd491720b454e7962e05b3c29773"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/09-play-locked.png",
+              "sha256": "8f59d2dc5274cab13d693ec5fa70561c582d0691562a6f70d245a2ecf3704a55"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/10-play-scoring.png",
+              "sha256": "ee0f8822961ce10f90527e2069e135351cfa7752a10868cb754e004c430d6b7e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/11-score-details.png",
+              "sha256": "e818626707e588fb107021395bb8434a420524ddf7f9c38971fcab2183e2b477"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/12-score-steps.png",
+              "sha256": "675f71d1184fd88d777c30c674f7995b5531b4a3ae229a0c79812045db943f96"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/13-StageSettlement-normal.png",
+              "sha256": "539cec1cf4574f07e56a00ccba304036080636b5b4c687f5e2b1af3106a1df8d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/14-Shop-normal.png",
+              "sha256": "e63876563f92a8ba661159c936a7d38adcc50aa3a12f768cad8a382fddfaf827"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/15-study114.png",
+              "sha256": "818089fdef0e5415e3369049c731fa37fb7352e75b616e7e8c2afa2c91215d00"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/16-custom-upgrade114.png",
+              "sha256": "d80dd01fd347b386f37a57f2257d1fcba5ab075a79aeda5e4b4c39ad87d718fd"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/17-StagePreview-pressure.png",
+              "sha256": "d424178ea51b96e41cf6ef7344c3106149a032ccfa15b9b9912c18e3f195151b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/18-HandReady-pressure.png",
+              "sha256": "c13ef8fd89361a639d3438081747fa8c0daeed11e1ed51fbd0cc5b5236788258"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/19-Selecting-pressure.png",
+              "sha256": "1d49de5d0a77a7247356d944cff3630894b094fd5e320845227edeec12250581"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/20-StageSettlement-pressure.png",
+              "sha256": "0ee69aaf62daaca375550ff6d30445a44845d521ef812c612a879163996af8bb"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/21-Shop-pressure.png",
+              "sha256": "a49a153a071101c29f0b6f63061fe87839f9c8f4dda285ea7906dd8fa005d3d0"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/22-StagePreview-boss.png",
+              "sha256": "2957e51a44baed94df79b9a620759dc23380aa0364ed7f983f0672a40c3bece1"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/23-HandReady-boss.png",
+              "sha256": "910ddfc925f56899c2a8b82cd924a0d6156c911bf7901921dd5544e123da3912"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/24-Selecting-boss.png",
+              "sha256": "bccbad6b9d5eb4a8d9857ea7070023ac96118859f1f534725a34d2ffab91058b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/25-StageSettlement-boss.png",
+              "sha256": "d1a897b1d0b766cae8753ba20fea25919dd6eff16285b7a2dc1d06541ad669ce"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/26-Shop-boss.png",
+              "sha256": "f0a3512bfbeaa78126486704d8206e1e374669fa9b3548d32a4daa08fb6bb104"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/27-loot.png",
+              "sha256": "502212f65f6aa3a881826635df8e7a8a4fd9d6fd123f8b2457a18551f9df7c4b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/28-StagePreview-normal.png",
+              "sha256": "f227e11b566fa6e50028ae399867e6535dea6b32e96c579b1c8dcd3cae685844"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/29-merge-full.png",
+              "sha256": "5df7c68bfd1dc1633df4434838c3102664c3495852821cccc113deada5d83dac"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/30-diamond-upgrade.png",
+              "sha256": "349327f500e3fc33e3a5ec129917762ae491ad375b66976a7056ac44c0e2769d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/31-RunWon-boss.png",
+              "sha256": "91016f632dc1bdf976c79b01ba8a0f590adaa1abc05acd54818e6c83dcd8490c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/32-endless-entry.png",
+              "sha256": "807ad862754d2c7c4924f463cdb99ee54cc8802722ce001c98bd9586ac69454b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/33-EndlessEnded-boss.png",
+              "sha256": "37bd0082ebbbe4a4dd26f42af6e2eacadc56581179b362f04dc0cffb4cf2637c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-03/default/34-final-EndlessEnded.png",
+              "sha256": "88664e615b984cafd764e6f104654ff037f3a80e165a0baebbf289019aa2e6c0"
+            }
+          ],
+          "textFieldCount": 2095,
+          "steps": 518,
+          "terminalPhase": "EndlessEnded",
+          "titleAtlas": {
+            "Format": "",
+            "Readable": false,
+            "Width": 0,
+            "Height": 0,
+            "MipCount": 0,
+            "TextureBytes": 0,
+            "RuntimeBytes": 0,
+            "RuntimeBytesStatus": "noTitleAtlas"
+          },
+          "clearedTierBefore": 0,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 1,
+          "endlessStoppedAt": 3,
+          "endlessRecord": 2,
+          "difficultyId": "D1",
+          "startingSetId": "std",
+          "route": "endless",
+          "milestones": [
+            "140:merge-full",
+            "198:diamond-upgrade",
+            "373:endless-entry"
+          ]
+        }
+      ]
+    },
+    {
+      "trace": {
+        "path": "evidence/v116/balance/w9_D1_red_5000_through-three.json",
+        "sha256": "9878904319b51c348dab30ab2d13c9939b0a16d8f1acf9b6db21db2b7d680cbc"
+      },
+      "difficultyId": "D1",
+      "runs": [
+        {
+          "theme": "default",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-04/default/tour.json",
+            "sha256": "2772fcf95775e6016694279cac33a0db78f387640395bc51d423bd2021f7a636"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-04/default/Player.log",
+            "sha256": "48a191bcd4442d6e631cf03f698d5252fea59530a27d7b542365cc08a632d3ad"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/00-menu.png",
+              "sha256": "f274c8cd958468b21632a13137deb2367582a2a3ec4e16cf0da8478fcda1839e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/01-handbook.png",
+              "sha256": "39ad2bac679856a18d93068b016b24e377821fa3cafe08bb816fb89a1564a978"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/02-settings.png",
+              "sha256": "c161ce4176272c42718c26b2d0d124469ce366dfaf35a0c822a0cc61b36e72e3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/03-new-run.png",
+              "sha256": "72f004d4a7ce87830ffa3937a16f52b27bacd060800395cb4d9dd63c48117610"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/04-stage-preview.png",
+              "sha256": "6d5734e2ba8d319237b5a9bc298f7b84ec61c1f34f17f53b324e1828d49e395b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/05-HandReady-normal.png",
+              "sha256": "81238b39ed685c01201a6a8a5479f1875c9a4cc40f0612815bb7d6b3acad0f6f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/06-pause.png",
+              "sha256": "718e078232bafcfaafa81faf646b06f53f22bba99e26a6cfa9718106400c9c82"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/07-Selecting-normal.png",
+              "sha256": "05b0a5dbe55c52859bfe004f713d2503fd93eff832f680bbbb58cba7b67ae0b7"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/08-play-pending.png",
+              "sha256": "5d896ef9cae507cc0e96e62ca2785f25ce8637d3e2272b1c72720014db79ec26"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/09-play-locked.png",
+              "sha256": "8c50c3aaac221fe745440ef380745b6b272ad77f0870db6448e5249eea864d59"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/10-play-scoring.png",
+              "sha256": "eb95e2f9d2d94f418c230bda2c1d3eb68d0f1447ebb783ab2c1ca180cde10149"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/11-score-details.png",
+              "sha256": "5821b6eafcae9355b5da53528da0ac1f6bcb28542b1b94a736a66c7e7b439515"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/12-score-steps.png",
+              "sha256": "68c6c446c28e51f7a36290b05208dd4aeed6b56afc372451e9689da7b34700a7"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/13-StageSettlement-normal.png",
+              "sha256": "6bec973a88b45e140a053827103246149f428dafdf6d87e7918cee0284876518"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/14-Shop-normal.png",
+              "sha256": "1a236a33ef156b81df84b3d39ffc2ed1b9bd8750c252c1f589bb9132d9896afe"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/15-study114.png",
+              "sha256": "5c6720d1337dad84bc1690d2a540e0a11547f6e316f636e92fce2429ab45a8f9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/16-custom-upgrade114.png",
+              "sha256": "25fa91833c6175e8086be2fce511c7ceffd1b9fe2c2ebec308f4196f65572105"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/17-StagePreview-pressure.png",
+              "sha256": "f39075af6fa3c9708a8b24d68cfca35ecee3d4260333d38442ed198725fe38b8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/18-HandReady-pressure.png",
+              "sha256": "91cd577b48f88c08448eafc51495749736d11b3dd0f85735a0a33348bdc2ba08"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/19-Selecting-pressure.png",
+              "sha256": "4189fddec28bfc51e43129d625668fd275760078b637e557bfa792e6aa1aadce"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/20-StageSettlement-pressure.png",
+              "sha256": "b7bed44f000bfaf4e70942091fa312a2faac433f4d452aa4b07c5a2584883aa6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/21-Shop-pressure.png",
+              "sha256": "a81cf95526926952716bfc1714743a1c71b72416aa62b24d88595ce4ae3ef802"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/22-StagePreview-boss.png",
+              "sha256": "5c1f0f1265163588796b05ad9ba56733c0099c4512587eaaed121031540cb86f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/23-HandReady-boss.png",
+              "sha256": "2f65b1519c26fab2fc115f6cb5bd268a3f14feda066a06e05f5b413a309f74b1"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/24-Selecting-boss.png",
+              "sha256": "b29464a394b279ef599f28463772c86d47a6f6602b58220f35dfd248f4308da3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/25-StageSettlement-boss.png",
+              "sha256": "4a0940ccd9874d8364c25d3ca77ca2945ef0e5fa26ac8fbf4666a63ad7be1d38"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/26-Shop-boss.png",
+              "sha256": "c49d0f3d96b667f2809113f9f7ddb650f3157412a68b122e7b2520a559337680"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/27-loot.png",
+              "sha256": "7b197c3fae6c0724e765958217fba7740ff87b000e81d531ee1b278759c84310"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/28-StagePreview-normal.png",
+              "sha256": "9749d50a473dc488710a7a76f2314db6c4e213cafdae2df39de55dde9aba030e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-04/default/29-final-StagePreview.png",
+              "sha256": "ed122803827f87be950a1bb3b358b510b1e195527a20c7cc07b76dca433a16be"
+            }
+          ],
+          "textFieldCount": 1804,
+          "steps": 33,
+          "terminalPhase": "StagePreview",
+          "titleAtlas": {
+            "Format": "",
+            "Readable": false,
+            "Width": 0,
+            "Height": 0,
+            "MipCount": 0,
+            "TextureBytes": 0,
+            "RuntimeBytes": 0,
+            "RuntimeBytesStatus": "noTitleAtlas"
+          },
+          "clearedTierBefore": 1,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 0,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "red",
+          "route": "through-three",
+          "milestones": []
+        }
+      ]
+    },
+    {
+      "trace": {
+        "path": "evidence/v116/balance/w9_D1_blue_5000_through-three.json",
+        "sha256": "d4ce4e8cc7efbcad50f32a68d9bc7fc77ffacd71967d791d23089039e8b48ab6"
+      },
+      "difficultyId": "D1",
+      "runs": [
+        {
+          "theme": "default",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-05/default/tour.json",
+            "sha256": "b9af5a502ded8f6760e69f3b7701f6f53a8c5ab6bbe3f192c0d165d4a74de8c0"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-05/default/Player.log",
+            "sha256": "72547cd8ce489dd5d0386f111d8ea43dc914adb37f540d7c46995aa9eab83383"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/00-menu.png",
+              "sha256": "066468f4657295820b66f074160dbaaad56079e0710052e55a2b9e44d460b407"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/01-handbook.png",
+              "sha256": "61176b3e465a003bafba9a2ce3c65a0bab08c4b6aad42561070ec563424998f5"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/02-settings.png",
+              "sha256": "23c909f7949a57c22ab3598f8cd33cf32ccf020c8a5b507fa5adac1d7b8a0757"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/03-new-run.png",
+              "sha256": "1999b180c9712a6a7c5c9164304de23dddae9bfd612d8b963c9be2444abc5487"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/04-stage-preview.png",
+              "sha256": "a6ef5cb08e9316b7e87bd960ff78e963785ba723e23a9ba7c850a489d13ce131"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/05-HandReady-normal.png",
+              "sha256": "948f85d3ea1ee371ac4a6210ce7d723da9c32041261f44434d082639b039bf49"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/06-pause.png",
+              "sha256": "7512c7f276a18aa16607d62ea3ff55dd3f7b92d52a900765a14cc0c2d7cfdd0a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/07-Selecting-normal.png",
+              "sha256": "e2a628881ca2c5c9e2865a5e725d007de01a7d34115173931d92e60fabd47f78"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/08-play-pending.png",
+              "sha256": "065d62b782b3e6693b3da55020a4b8e28c62d381046c7bdc802a2e256add5d85"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/09-play-locked.png",
+              "sha256": "ead1333fae2ebd7fcd69465a87479bb6ef82850b53d0934e871a6cc313588497"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/10-play-scoring.png",
+              "sha256": "dcfdf17b85fb2d05a9ecfa50b2dab9da246f72f476ff239cf68e4c4922452ea4"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/11-score-details.png",
+              "sha256": "4ce56de6d5837cb818a1c555b42937bf6eb890cc68ba7a35e684d7bdfb0e4cde"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/12-score-steps.png",
+              "sha256": "6f35e3a9c04712def239c38d33f6fe1e2813fc44f5204b7ca7f0792b8a8840ef"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/13-StageSettlement-normal.png",
+              "sha256": "76a6576694cbf8034a76aa0e267ae6bdab9a7f3ae20579dbc184e7ebb1699bb8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/14-Shop-normal.png",
+              "sha256": "8d61cd3a89c684f41a045fc543ca8ba534240f69577e58bedf677438743f784b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/15-study114.png",
+              "sha256": "6c6750d47a1bd3125c26e9f047b170e9c0dbbf6d9f87da0254f2cd8d423dd97b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/16-custom-upgrade114.png",
+              "sha256": "57263484460670feef72a72f9419d0def5287ac3cd7b40674de211045ef6d25e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/17-StagePreview-pressure.png",
+              "sha256": "684c86c0c022bcd23277d5d9d873f0117705164d6608fa864d21a718e6e3b81f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/18-HandReady-pressure.png",
+              "sha256": "80e2618684cd1e8891c08eb2ad690efe6dfd67c0a42767e06a3aa922167afd10"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/19-Selecting-pressure.png",
+              "sha256": "dabef329b7e94b3609d22b5251afea744782d548c51672ecf1d4e95c2a91e4c8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/20-StageSettlement-pressure.png",
+              "sha256": "f40c2a5dde46df37cbd1b376a121597b8e1299a6f52ff0a768c87eb00fb2051b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/21-Shop-pressure.png",
+              "sha256": "895af3c0d664cb47d16b213a7f16fe209bb34b6668ed4491011bce4e8f4ae2ed"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/22-StagePreview-boss.png",
+              "sha256": "703867899853c8befacccbc80e42981ab3e6c62b9a3c489999d0a319ec9c2942"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/23-HandReady-boss.png",
+              "sha256": "b04657d900ad59b8503ed290fe161c92ef2f54ab7ea1b9f940384973a0de93ae"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/24-Selecting-boss.png",
+              "sha256": "1c6516bb623ce7fe53375bd38814618567a2752c415b3cd99a6504e02066e8b8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/25-StageSettlement-boss.png",
+              "sha256": "7364fd19dbfc29c5805ac2fcc07657128d92c317d92fcdc1d1dc443884f9eb48"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/26-Shop-boss.png",
+              "sha256": "7f605be639fcb825f8aedd988d2ae975b67c0a2203e1e235b42abaf1701365e8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/27-loot.png",
+              "sha256": "b6dfc1f8bddb94e01715e4ce14401bd01907f4e287083813eabd0e783399cb0d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/28-StagePreview-normal.png",
+              "sha256": "506c185544eacffc0e404c4d1c1d88f9b95ea8ae337cce78d7d5e94f2e56466b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-05/default/29-final-StagePreview.png",
+              "sha256": "02144a6a791610d1b12ab6403caee63cba4c8b4a2f88244bd8dca7735450dc51"
+            }
+          ],
+          "textFieldCount": 1786,
+          "steps": 38,
+          "terminalPhase": "StagePreview",
+          "titleAtlas": {
+            "Format": "",
+            "Readable": false,
+            "Width": 0,
+            "Height": 0,
+            "MipCount": 0,
+            "TextureBytes": 0,
+            "RuntimeBytes": 0,
+            "RuntimeBytesStatus": "noTitleAtlas"
+          },
+          "clearedTierBefore": 1,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 0,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "blue",
+          "route": "through-three",
+          "milestones": []
+        }
+      ]
+    },
+    {
+      "trace": {
+        "path": "evidence/v116/balance/w9_D1_ladder_5000_through-three.json",
+        "sha256": "984b91fa4ebe5bf7725c077ed5408728cf95a06d0195e861cd0e122a343c6c2d"
+      },
+      "difficultyId": "D1",
+      "runs": [
+        {
+          "theme": "default",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-06/default/tour.json",
+            "sha256": "f8a6379b1dc4d0da0793b58c0d310fcfc5283b9ba2125b57005bf2ee596c4bca"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-06/default/Player.log",
+            "sha256": "704c25b19d3caff71a285c8abfb73b6e7b1b11e470b02b93449cf73ad966b159"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/00-menu.png",
+              "sha256": "e34c7398c8198b925b25aa247e28ed094627425b01256549cc353592bd3f5b77"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/01-handbook.png",
+              "sha256": "2a08aeeb57b4bf28236684c1018ae80c13b84bf013a4a18d966e8a947912b243"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/02-settings.png",
+              "sha256": "5efb64e6734134e0dc8ebee2911537c6dea1612fa971b6d53b7c3b73d1547880"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/03-new-run.png",
+              "sha256": "c7260f9251a3202db1d41a31fcee8afd5dc693b3cb80d3b805a263296e434ad3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/04-stage-preview.png",
+              "sha256": "dc848e9c1c026d4f39ace0bcf2566c724089f1ca86c9cfc2780f2746168ee8ef"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/05-HandReady-normal.png",
+              "sha256": "046be3af48585db6299f2bed4c32588eb2ee9f8675258b639948b501331c2cc6"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/06-pause.png",
+              "sha256": "2a870511013e3365f0bc558ccf1f78c8a4f83344d83825a130c17d94640eaaf5"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/07-Selecting-normal.png",
+              "sha256": "cd3f9ed4f9d26e51e161ae57c0f0241c949b14d1e46706ccd9d27c4d1e0f52fd"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/08-play-pending.png",
+              "sha256": "d1bf4d5324c10975176a5cde073e801ac993f7eeafe610f700be0097a04a5988"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/09-play-locked.png",
+              "sha256": "213d13b5fe6e07dbaf50d6ddbb1e45f70a5553f7f329b84c8b9b72709629c837"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/10-play-scoring.png",
+              "sha256": "b2fd43fbacdcb6a9afb4d041ffe3c51535cb802f128cf224509e63e2474fde72"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/11-score-details.png",
+              "sha256": "456432be44acbcdf295bfc5b9f47d5f51bcd970ed83543785dfaa525accdb59c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/12-score-steps.png",
+              "sha256": "1680c6f3effa43d2931624488cbc785947ea4cfd0e676301ad706ff8ad90d024"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/13-StageSettlement-normal.png",
+              "sha256": "db990681359be756f25e3b585627ee036f95397ce8223b04e798a77effed093b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/14-Shop-normal.png",
+              "sha256": "6612e1e06830d5ae6b916a3d801bb99d113d571427fe4a851b022411a64540ca"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/15-study114.png",
+              "sha256": "3dc03ab6f97b0579b0634c193acb1992b2d0ac40480a792f1a366e695a16dee2"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/16-custom-upgrade114.png",
+              "sha256": "74a470e505e716662d4f3c8c527917ea3df1d9e761398a4cb55fc3f271b00c29"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/17-StagePreview-pressure.png",
+              "sha256": "61f6dfe5e0ca33ef6941e1e306c4fb58734505e1b53633066c2002aa83ad9a0d"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/18-HandReady-pressure.png",
+              "sha256": "2a37432e4460ab46d13a5adf11fdfee2a962d8e8622beb6f49a14ede3b17edd2"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/19-Selecting-pressure.png",
+              "sha256": "835c3c31ef3573bed6cfa3aba5392ed0885987f91e2e67cec87f66a1b4b66ef3"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/20-StageSettlement-pressure.png",
+              "sha256": "182a83cbeb7439b24ff8a52b47c52138eacfc0071c30ac487f09abd25b74cd77"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/21-Shop-pressure.png",
+              "sha256": "126c8f7aafef1e3cb28eba06202351b78322c3764332c04d2ab2643f6dde4f03"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/22-StagePreview-boss.png",
+              "sha256": "6ed5a11e894299fb96ae13315f5d9682cd81fbd292c2a91a39993a619d47aece"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/23-HandReady-boss.png",
+              "sha256": "e726e968c88d4317cae21e0b886cb15c7016be864b846b48eb3a57af1d966107"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/24-Selecting-boss.png",
+              "sha256": "42e95453ec4dc2283e3b55fbc081258edd63b6b47d0b1816720e651a44532e53"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/25-StageSettlement-boss.png",
+              "sha256": "9aa08219fe9fbf5778d575cc720c5bb2b0cdc4ff74903228841edd44a527fb4c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/26-Shop-boss.png",
+              "sha256": "56450f1212ee67e83c95d663ace6854f46b22e34dd27287eb0e48c02151aa7e2"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/27-loot.png",
+              "sha256": "1b83530724c19b61bd3428e716b452104510daaaf87a1310711e84d99c7a3832"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/28-StagePreview-normal.png",
+              "sha256": "567f28ccabc516749118ed388d90ed55999a09617fa7f70f992769f2a4eee576"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-06/default/29-final-StagePreview.png",
+              "sha256": "00961a984222f0c49db17005da6ab22e4ed3e25115857d29439ae2553c870ba5"
+            }
+          ],
+          "textFieldCount": 1880,
+          "steps": 30,
+          "terminalPhase": "StagePreview",
+          "titleAtlas": {
+            "Format": "",
+            "Readable": false,
+            "Width": 0,
+            "Height": 0,
+            "MipCount": 0,
+            "TextureBytes": 0,
+            "RuntimeBytes": 0,
+            "RuntimeBytesStatus": "noTitleAtlas"
+          },
+          "clearedTierBefore": 1,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 0,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "ladder",
+          "route": "through-three",
+          "milestones": []
+        }
+      ]
+    },
+    {
+      "trace": {
+        "path": "evidence/v116/balance/w9_D1_elite_5000_through-three.json",
+        "sha256": "659e8b2fa4e7b1543787f7cb21efd082891a8b6017650076ce6e2517d91ea452"
+      },
+      "difficultyId": "D1",
+      "runs": [
+        {
+          "theme": "default",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-07/default/tour.json",
+            "sha256": "cfaa897b119b8555952bb8bb13e00244d460da4d4e58a84759453c062317b179"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-07/default/Player.log",
+            "sha256": "fc616dc0707c83791c116140f497e7355ea4ffcc91107aac777f0e7b061d9fe9"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/00-menu.png",
+              "sha256": "69c0ed7bc6c41cf2891225c771645d6162ed72942c148e98d4410b671c28be18"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/01-handbook.png",
+              "sha256": "e1d58db370f33b38975282797c478b9923360e04e74243eaf88ca4a02ef0d48e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/02-settings.png",
+              "sha256": "2c0a3fde54746d8344f1f456a19c50ac610c71828c3f7b90f47e313b88a8c8de"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/03-new-run.png",
+              "sha256": "d21d18fd59091ebf66229e2812a6e7e28c359a44865c824cd93ef396fea23002"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/04-stage-preview.png",
+              "sha256": "7117a865f7e393a34241cb210f6763e86b82885b9870add9ea68f5bd998e9f3e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/05-HandReady-normal.png",
+              "sha256": "10679beabc049a676d49fbb4c6553e479dbbf443590b19a93fff3a06de47bfea"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/06-pause.png",
+              "sha256": "fe5191230d3d28ecd297f956a0afd54b338fa59ab75349952316faa915774798"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/07-Selecting-normal.png",
+              "sha256": "3ab159427bb099dff905f2ddaa60849f933853e7336f3d637fbd3d87305cbfaf"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/08-play-pending.png",
+              "sha256": "b9a1e69f91ebbb2057c89bc6f5c4231a2995acfac09a1ee57a2bc47e9db0b0e0"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/09-play-locked.png",
+              "sha256": "8457e5225de03d10a1c17d536fb50ff940c35027bd93463ba76b41c419d1262c"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/10-play-scoring.png",
+              "sha256": "ad48637cb424497539c93f244b5fa65a162196bc2b9bac0e8e5f43eb1d4ec2da"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/11-score-details.png",
+              "sha256": "ee6b811ddfb1feab9914a28c77daadfc898f575e28768842f268d183b1281cdf"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/12-score-steps.png",
+              "sha256": "54e036ae0a96ef707c88df4483f36802e6f34adc05a92f901f9d1077aca4ba8b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/13-StageSettlement-normal.png",
+              "sha256": "a2843524d6d57928aa9b181c2bed0b289cadcf5e0ade048c7f1bc597aeb516d1"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/14-Shop-normal.png",
+              "sha256": "30220b7526fb3e456a76227c4accf0513b4b79b835aa1477a36295c6822ab257"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/15-study114.png",
+              "sha256": "1bd25cdcaf43b1f33bb128cf6dd6b911d945193b67e2fdbdd89430fac3eb3b8b"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/16-custom-upgrade114.png",
+              "sha256": "5b65671e90e45922515cf5cfd2be317eb15a0facbb0cddacaf7301381c9dcede"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/17-StagePreview-pressure.png",
+              "sha256": "da169a1922a742e89a7e163363f44896c0afa0875f8aedd21887784be762ec3f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/18-HandReady-pressure.png",
+              "sha256": "d94b95c6ab63e0a068fbaf8ffa110d219da764ab3f524b9984b8378d72da78b8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/19-Selecting-pressure.png",
+              "sha256": "547d5e697a479298094cef73b841efb6b638086e5240260a53b09de452aaf011"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/20-StageSettlement-pressure.png",
+              "sha256": "e057d8cf39954b85fc45f25e1ccc8a1df947390598e569daf2838cf0417c2658"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/21-Shop-pressure.png",
+              "sha256": "f71894f8be5ecff378b3aa0d7c2ed46c89a7f057451e985282e19c4b34889aa7"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/22-StagePreview-boss.png",
+              "sha256": "2303caac80bcafaa749c8a36bf9a724fb4d9bfad90b9af7982c8ce6ba6fe0ed0"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/23-HandReady-boss.png",
+              "sha256": "43ad2fae3ea0f5525e90cfba1db1a2bb80c58599cf24140a5cf39d3e46eb0765"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/24-Selecting-boss.png",
+              "sha256": "122d40f2cb2593c2a94736e693323b61e895341fda3e9523de2e6e74a1f457cc"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/25-StageSettlement-boss.png",
+              "sha256": "936c4453eb930253b0de18860d9901529edc3a769af40b361bb5a72dfb4b98c2"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/26-Shop-boss.png",
+              "sha256": "5d72acf60e7ee54c56a1885a2ada77f95a64e3862937a15128ee699f126dcd54"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/27-loot.png",
+              "sha256": "6205864bbab6669750e61546c960693535c8f76e4a87fd455bb60950afd8db08"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/28-StagePreview-normal.png",
+              "sha256": "c1a66dd492448863ac9d23b3d311a5aa55a1244a497c7fe3cf9c10878bdf8303"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-07/default/29-final-StagePreview.png",
+              "sha256": "486376c68fc791b5a582e7528f89b7c65dac99b21f26afbaf64b7b7589a4539f"
+            }
+          ],
+          "textFieldCount": 1801,
+          "steps": 55,
+          "terminalPhase": "StagePreview",
+          "titleAtlas": {
+            "Format": "",
+            "Readable": false,
+            "Width": 0,
+            "Height": 0,
+            "MipCount": 0,
+            "TextureBytes": 0,
+            "RuntimeBytes": 0,
+            "RuntimeBytesStatus": "noTitleAtlas"
+          },
+          "clearedTierBefore": 1,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 0,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "elite",
+          "route": "through-three",
+          "milestones": []
+        }
+      ]
+    },
+    {
+      "trace": {
+        "path": "evidence/v116/balance/w9_D1_crowd_5000_through-three.json",
+        "sha256": "5cabee2800e17380157dee36a631326bec5982b65f918ed2aa90715f5ae1ca35"
+      },
+      "difficultyId": "D1",
+      "runs": [
+        {
+          "theme": "default",
+          "exitCode": 0,
+          "report": {
+            "path": "evidence/v116/replays/final/trace-08/default/tour.json",
+            "sha256": "948f5f20a2a3c3b21460b28eaab0e1280390f729cdbbfe9e46822fabf47d184e"
+          },
+          "playerLog": {
+            "path": "evidence/v116/replays/final/trace-08/default/Player.log",
+            "sha256": "6b0ac1a11e95905b978213ac159b93ed2fa5c9334ae2bc2905a469b6d19d13ec"
+          },
+          "images": [
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/00-menu.png",
+              "sha256": "be3b6a4b49a3ae89245939ab4916676ff073cc2c4803a43adfaebb5000c94bae"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/01-handbook.png",
+              "sha256": "aa257b345af5478586e6bea3fbd8be194ee1c9a857d1d046feff210eae42c49e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/02-settings.png",
+              "sha256": "7fcc46868c3b19a0e8e13b057bc2667f216467b15d946a0e36fe30e896998cc8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/03-new-run.png",
+              "sha256": "5c94dc1e561ea0d136186bc9935322cb8a939e36753f3b80c0ae65c1fb3a775f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/04-stage-preview.png",
+              "sha256": "7007fc1afcf239f0370d7f253773f57f482d217724341a9915741d721de0423e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/05-HandReady-normal.png",
+              "sha256": "772b31e37d1c3da9d81e40e2e6e53e576c05317710e6ab8a6b9b57ac4a3aa8de"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/06-pause.png",
+              "sha256": "995a4b185c9966c6800695b47d9f4011a0c3b0be2a58350852e4208f5919a401"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/07-Selecting-normal.png",
+              "sha256": "990114778535211707b62ca901167344c22fa31c9183ec84b8b9608fd5592f67"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/08-play-pending.png",
+              "sha256": "f931eb41d5832fa6a4c553adcd7e98180753a5120bb86026307d78483e3b0d9f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/09-play-locked.png",
+              "sha256": "e00a4b167e501b669c494d89e5182798219ee392de58be493ae641278846324a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/10-play-scoring.png",
+              "sha256": "c5a3578fb94402611b2c15e154731b7359ed3fdb0d834a76578b33160b910c56"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/11-score-details.png",
+              "sha256": "e1020198abf168e014c946c6f2655900e895c08178f10851b06a4fc58406ef7a"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/12-score-steps.png",
+              "sha256": "b53a949e1429f56501a07e95562853a85aabfd83a779c89c890b2883f2943fe9"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/13-StageSettlement-normal.png",
+              "sha256": "09a7e0661a30ebceff49ff9f45dde5fb21a7aeeabed2b6751cf49bc521492faf"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/14-Shop-normal.png",
+              "sha256": "b4d21a00e94229129ba5f259776862cd4c18de3563b7f7aa312e074be3709bc4"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/15-study114.png",
+              "sha256": "efc4e3988186a2ddc8ec4698acf9690d52e700d1c520d067e98322d973a37443"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/16-custom-upgrade114.png",
+              "sha256": "f0396aab7927dedc9060b1cb0adf838ff5fa243bb0e9940f087d3c26ab004274"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/17-StagePreview-pressure.png",
+              "sha256": "a92debf08a9eba5fc65cd094bb58cfded55168c91909c5636d1ed936bd05c48e"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/18-HandReady-pressure.png",
+              "sha256": "d12253b8ec5b3e28a0bd19ce2940ab7464a02a66b812ad316fdfb338144b84da"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/19-Selecting-pressure.png",
+              "sha256": "1c81820e32518b59e64d3c30d81fe77e799fe5c2cd6a61f944d7ea75a6e9e774"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/20-StageSettlement-pressure.png",
+              "sha256": "2a5021998c263a442963f09a0d1e38a36bfd2fc99d3834620a92037ef44654af"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/21-Shop-pressure.png",
+              "sha256": "e51f39d1f77e790a01c4156f604f6a1302c176c88ceac30f76d172ca7ab494e7"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/22-StagePreview-boss.png",
+              "sha256": "668ceaa83a02a60562088a8416e0d2246693b753423f227a375b2478ec29b8f8"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/23-HandReady-boss.png",
+              "sha256": "c7b7fc85235b43755a0c612382be43037772cd2345ff59182a8ee81643e74769"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/24-Selecting-boss.png",
+              "sha256": "8eb6d29205c6724a365f585ae57fb3bdc10987de7abe6e7e8c496fb7f8acf435"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/25-StageSettlement-boss.png",
+              "sha256": "e08a0f8f4cae01bc743c2bc795dc2cf59f554d058f251e2767c5e6b1760bd795"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/26-Shop-boss.png",
+              "sha256": "124229245772e0a4544ad913ee7679fc9118f0544c09732cca1e42bb6155d777"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/27-loot.png",
+              "sha256": "f8bc08126452968829f331618f2176aad8ea6c9bc561333dbe4fb083afa1351f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/28-StagePreview-normal.png",
+              "sha256": "18da21c9bdaf8888a244ae9694dc0cd212bd995985e1d55d66fae2f841da4e7f"
+            },
+            {
+              "path": "evidence/v116/replays/final/trace-08/default/29-final-StagePreview.png",
+              "sha256": "633c25e1ce6d056b078056bfab508d215a7a46b8fbf5f45190fafc4363cb7615"
+            }
+          ],
+          "textFieldCount": 1853,
+          "steps": 32,
+          "terminalPhase": "StagePreview",
+          "titleAtlas": {
+            "Format": "",
+            "Readable": false,
+            "Width": 0,
+            "Height": 0,
+            "MipCount": 0,
+            "TextureBytes": 0,
+            "RuntimeBytes": 0,
+            "RuntimeBytesStatus": "noTitleAtlas"
+          },
+          "clearedTierBefore": 1,
+          "clearedTierAfter": 1,
+          "setTierBefore": 0,
+          "setTierAfter": 0,
+          "endlessStoppedAt": 0,
+          "endlessRecord": 0,
+          "difficultyId": "D1",
+          "startingSetId": "crowd",
+          "route": "through-three",
+          "milestones": []
+        }
+      ]
+    }
+  ],
+  "configDiff": {
+    "path": "evidence/v116/balance/w9_config_diff.json",
+    "sha256": "24725345506409827eec4eff838d4017846f113ab869b603ffecf2966119f2e6"
+  }
+}

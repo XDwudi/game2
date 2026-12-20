@@ -1,0 +1,46 @@
+{
+  "version": "p1.1.6",
+  "cp1": {
+    "status": "approved",
+    "authority": "user",
+    "at": "2026-12-19",
+    "decision": {
+      "path": "docs/specs/v116/CP1_DECISION.md",
+      "sha256": "1b800ec91604cfb6e1aa9ff57dc585c818ff4f5a133c535261caaf9995ed3a8a"
+    },
+    "reviewPack": {
+      "path": "docs/specs/v116/CP1_REVIEW.md",
+      "sha256": "be1d8ea1decb3cfa2f0500a2cb46254bd329ea92680a22969f96841aea23a5f9"
+    },
+    "evidenceIndex": {
+      "path": "docs/specs/v116/CP1_INDEX.json",
+      "sha256": "1809fbc76b604bcc512a1475bc293a14394541af4208a48fb17afa0868131e21"
+    }
+  },
+  "independentReview": {
+    "reviewer": "q04_release_review",
+    "at": "2026-12-20",
+    "implementers": [
+      "Claude (coordination and implementation before CP1)",
+      "Opus / W0 to W7 implementation agents",
+      "Codex pre-CP1 implementation agents",
+      "Codex root (post-CP1 integration, W8 and W9)",
+      "cp1_ui",
+      "w9_delivery",
+      "w9_replay",
+      "random_review_fix",
+      "boomerang_fix",
+      "endless_fix",
+      "l7_regression"
+    ],
+    "independent": true,
+    "readOnly": true,
+    "sourceCommit": "fb4260def3a0b770e9d7886948624810c2baba8a",
+    "specification": "passed",
+    "productionQuality": "passed",
+    "report": {
+      "path": "evidence/v116/review/final.md",
+      "sha256": "430af4c883b26dc772ac4dfb8b9cb467b7a9b30dd7a5b73542638c85522aa8c5"
+    }
+  }
+}

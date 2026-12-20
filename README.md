@@ -1,8 +1,10 @@
 # 人工主导的 AI 游戏开发框架
 
-**骰子构筑 V1.1.4 试玩候选版已发布。** 六套主题沿用各自的插画，150 张卡重排了卡面、悬停说明和详情，对局增加固定操作按钮，商店可以预览升级效果。**从 V1.1.3 升级需要开新局。** [下载 Windows x64 · 440.29 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.4-rc.1/DicePrototype-p1.1.4-win-x64.zip) · [下载 macOS Universal · 478.80 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.4-rc.1/DicePrototype-p1.1.4-macos-universal.zip) · [发行说明](https://github.com/XDwudi/game2/releases/tag/p1.1.4-rc.1)
+**骰子构筑 V1.1.6 试玩候选版**。拿到第三张同名一星卡时自动合成钻石卡。标准骰组通关后解锁另外五组，打过第 24 关还可进入无尽模式。**从 V1.1.5 升级需要开新局。** 旧版进行中的对局会清除，请先在旧版打完或备份存档。正式通关记录归入标准骰组。
 
-这套框架由人决定游戏创意与体验，AI 在明确的任务、专业工具和验收要求下制作。当前原型使用 Unity 6000.6.7f1，配置版本为 `p1.1.4`，存档结构为 10。玩家可从主菜单或暂停菜单切换六套主题。桌面目标为 Windows x64 和 macOS Universal，移动端待验证。[当前状态](docs/STATE.md) · [版本开发记录](docs/tasks/P0-V114.md)
+[Windows x64 · 446.25 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-win-x64.zip) · [macOS Universal · 484.75 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-macos-universal.zip) · [预发行页](https://github.com/XDwudi/game2/releases/tag/p1.1.6-rc.1) · [安装、存档和校验值](docs/specs/v116/RELEASE_NOTES.md)
+
+这套框架由人决定游戏创意与体验，AI 在明确的任务、专业工具和验收要求下制作。当前原型使用 Unity 6000.6.7f1，配置版本为 `p1.1.6`，存档结构为 12。玩家可从主菜单或暂停菜单切换六套主题。桌面目标为 Windows x64 和 macOS Universal，移动端待验证。[当前状态](docs/STATE.md) · [版本开发记录](docs/tasks/P0-V116.md)
 
 核心约定：按阶段验证风险，先做可玩的原型，再做达到目标品质的代表性片段，最后扩大生产。AI 交付必须有可检查的成果与证据；质量不由工作时长、token 数或 agent 数量决定。
 
@@ -10,7 +12,7 @@
 
 ## 当前原型
 
-当前候选标签为 `p1.1.4-rc.1`，游戏源码冻结于 `529cc34b`。独立复核通过了规格符合性与制作质量两项。Windows 解压包已跑完六主题、186 张实图的回放。macOS 包含 Intel 和 Apple 芯片两种架构，采用临时签名，真机启动和 Metal 画面待验证。两份远端下载均已逐字节核对 SHA-256，CP2 等待用户试玩。[独立报告](evidence/v114/review/final.md) · [远端下载收据](evidence/v114/delivery/github-release-p1.1.4-rc.1.json) · [安装与存档说明](docs/RELEASE_NOTES_V114_RC1.md)
+当前候选标签为 `p1.1.6-rc.1`，源码冻结在 `fb4260def`。自动化测试、六套主题各 11 档窗口、Windows 解压包 13 局回放及独立复核均通过。Mac 包含 Intel 和 Apple 芯片两种架构，使用临时签名，尚未在真机验证启动、Gatekeeper 和 Metal 画面。CP2 等待用户试玩。[独立报告](evidence/v116/review/final.md) · [实测与构建](docs/specs/v116/POST_CP1.md) · [V1.1.5](https://github.com/XDwudi/game2/releases/tag/p1.1.5-rc.1) · [V1.1.4](https://github.com/XDwudi/game2/releases/tag/p1.1.4-rc.1)
 
 ### V1.1 历史候选版
 

@@ -1,0 +1,3391 @@
+{
+  "utc": "2026-12-20T00:47:32.4650189Z",
+  "reviewerRanUnity": false,
+  "directory": "E:\\agent_workspace\\gpt\\game2\\DicePrototype/Library/ScriptAssemblies",
+  "mismatches": 0,
+  "assemblies": [
+    {
+      "name": "DiceCraft.Core",
+      "mvid": "9f6fafaa-11f0-48ae-bc7c-e02ecbdb41e3",
+      "dllSha256": "40abe03ff5749f6277dfaa9bb5fe7c3586bfdedad4be10bb21fb4c313497afd3",
+      "pdbSha256": "e02043d3492a2152354edcf16e7022a33f6c564db14618e212b1cf0871a354b0",
+      "dllLastWriteUtc": "2026-12-19T18:12:27.4953089Z",
+      "pdbMatchesDll": true,
+      "projectDocuments": 20
+    },
+    {
+      "name": "DiceCraft.Runtime",
+      "mvid": "63f19c05-8254-4736-a120-a6a0a4a44990",
+      "dllSha256": "d0c978b640b54fe0371f2b9bf0c8b6c072f201953ebad62c2f802cb8a28bdded",
+      "pdbSha256": "9d1c72f24b669912b12cead589a5705a0cee034d4db8a31ef1af80e1e39755ff",
+      "dllLastWriteUtc": "2026-12-19T18:28:22.788099Z",
+      "pdbMatchesDll": true,
+      "projectDocuments": 150
+    },
+    {
+      "name": "DiceCraft.EditMode",
+      "mvid": "af89b574-2e2c-41f3-b78a-ed2fc96f5014",
+      "dllSha256": "1da93a89e52664aa37009873b970074afc65d58035a8a2ee161890a51bb12463",
+      "pdbSha256": "a54a1f48e0370242979dab3911199de0d91259c22a5a7d81d2fbfc1a3176d738",
+      "dllLastWriteUtc": "2026-12-19T19:42:06.0263465Z",
+      "pdbMatchesDll": true,
+      "projectDocuments": 80
+    },
+    {
+      "name": "DiceCraft.PlayModeTests",
+      "mvid": "19911cd0-de1d-4616-8a87-c1e738f1ed0a",
+      "dllSha256": "2bafc518f8801c55384b4f197fddcf4ac0064741eac7184e6fa77eac8c0caad8",
+      "pdbSha256": "623f1c844e7b8c2b1bc2729f1e4c424c813a05987be85b66ee8785b107855d0c",
+      "dllLastWriteUtc": "2026-12-19T18:28:32.5680398Z",
+      "pdbMatchesDll": true,
+      "projectDocuments": 144
+    },
+    {
+      "name": "DiceCraft.Editor",
+      "mvid": "fbff9e29-a7d1-4d8f-95d2-341717bbb8cc",
+      "dllSha256": "0548ba76b4d5c66825f612a4732f07560becb00de5504d6625dde52dae69fbc1",
+      "pdbSha256": "62b76e37f3fce835d07410977f75fe6fbdb8d23ec042b7d5cd9927b10b160cdf",
+      "dllLastWriteUtc": "2026-12-19T18:12:32.7566961Z",
+      "pdbMatchesDll": true,
+      "projectDocuments": 23
+    }
+  ],
+  "documents": [
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\ConfigJsonContract.cs",
+      "expectedChecksum": "dabc351aef90e6a2f031807538b0a8e8558d06e0b81bc52523460797f1892158",
+      "currentChecksum": "dabc351aef90e6a2f031807538b0a8e8558d06e0b81bc52523460797f1892158",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T06:05:40.7655016Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\ConfigValidation.cs",
+      "expectedChecksum": "b2434781e0a03a6042eb4a46d3bd20395488453683337cd60420e81576487d08",
+      "currentChecksum": "b2434781e0a03a6042eb4a46d3bd20395488453683337cd60420e81576487d08",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T12:57:01.4348208Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\ControllerRules.cs",
+      "expectedChecksum": "af01313a91bd74cad07220c42cdbf7732091f401f65e2053131dc6dbc3fc051b",
+      "currentChecksum": "af01313a91bd74cad07220c42cdbf7732091f401f65e2053131dc6dbc3fc051b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T01:15:07.6216641Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\ExactScoreMath.cs",
+      "expectedChecksum": "342ea99852654767dbf9bafb83d192ed5acdd1e3e9ec22e5085cc4d503571dc5",
+      "currentChecksum": "342ea99852654767dbf9bafb83d192ed5acdd1e3e9ec22e5085cc4d503571dc5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-25T19:20:47.9322835Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\GameConfig.cs",
+      "expectedChecksum": "3ee384672170c44cebf51c72e336a6b0f7b0cb5364e7685d72506e758e224d9a",
+      "currentChecksum": "3ee384672170c44cebf51c72e336a6b0f7b0cb5364e7685d72506e758e224d9a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-14T06:10:40.1092432Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\GameRng.cs",
+      "expectedChecksum": "41614b1946d1c4d7b31b4a20957ef285b1bafa5a6ef7e250d05f8c79ae38e042",
+      "currentChecksum": "41614b1946d1c4d7b31b4a20957ef285b1bafa5a6ef7e250d05f8c79ae38e042",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-28T20:38:44.1183845Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\HandbookRules.cs",
+      "expectedChecksum": "221cd56b728dcd41e8207783ed17f651b28d02c04400f0d609e3485e005f7d35",
+      "currentChecksum": "221cd56b728dcd41e8207783ed17f651b28d02c04400f0d609e3485e005f7d35",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:14:44.1921132Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\Models.cs",
+      "expectedChecksum": "614403e73b9bef4c493b427a907b61b488fac0b79c5a8b82cf2dc403659c1e4c",
+      "currentChecksum": "614403e73b9bef4c493b427a907b61b488fac0b79c5a8b82cf2dc403659c1e4c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-14T06:10:40.244366Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\ProbabilityCalculator.cs",
+      "expectedChecksum": "cb442f7c6742a8a9b20364833be17e5f5505ed88e37090518ff49cafe952fda1",
+      "currentChecksum": "cb442f7c6742a8a9b20364833be17e5f5505ed88e37090518ff49cafe952fda1",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T06:26:59.8047485Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\ScoreCalculator.cs",
+      "expectedChecksum": "3d7e72096a5f845f07367da19e74cea2ae4e961dbfae251a9424323f185dccea",
+      "currentChecksum": "3d7e72096a5f845f07367da19e74cea2ae4e961dbfae251a9424323f185dccea",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T06:31:10.0562107Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\ScoreExplanation.cs",
+      "expectedChecksum": "3ba1e05b33b1348bb665a8aa508d7e21c66e735f315b6eaeed73ef637d9c9c82",
+      "currentChecksum": "3ba1e05b33b1348bb665a8aa508d7e21c66e735f315b6eaeed73ef637d9c9c82",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T11:50:56.0623439Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Rules\\StageTable.cs",
+      "expectedChecksum": "12203650d0b0ff22c9cfd23f83c1934fff7d220266b568bf64af5cd74fd32f4f",
+      "currentChecksum": "12203650d0b0ff22c9cfd23f83c1934fff7d220266b568bf64af5cd74fd32f4f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T00:58:01.2149103Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Session\\DebugScene.cs",
+      "expectedChecksum": "5656dbbf5a1a8afdaaa835f9f8c9c85e5e42fe62c6c6195769f664b01f746d4f",
+      "currentChecksum": "5656dbbf5a1a8afdaaa835f9f8c9c85e5e42fe62c6c6195769f664b01f746d4f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-14T06:10:58.8110116Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Session\\GameSession.Debug.cs",
+      "expectedChecksum": "e0da251b9785205d5159c21a1aefe674f1075b6148ee5ce6a679f8999e7dbaca",
+      "currentChecksum": "e0da251b9785205d5159c21a1aefe674f1075b6148ee5ce6a679f8999e7dbaca",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T00:59:46.1032435Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Session\\GameSession.Endless.cs",
+      "expectedChecksum": "7761122b14eec7d11b5afda94b9a2a3d3669c608451c0a2a5bcde9deea853de7",
+      "currentChecksum": "7761122b14eec7d11b5afda94b9a2a3d3669c608451c0a2a5bcde9deea853de7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T00:58:33.9272931Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Session\\GameSession.Shop.cs",
+      "expectedChecksum": "b9a0cacf87664e8f31398811b8c8a12ee3219de4c000b2ec208db79952ca1226",
+      "currentChecksum": "b9a0cacf87664e8f31398811b8c8a12ee3219de4c000b2ec208db79952ca1226",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T01:15:28.6301436Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Session\\GameSession.Submission.cs",
+      "expectedChecksum": "840b9caf854c67e1914f04ea4ae7e01cd54ff1b58167d86e48cc85a4b878277c",
+      "currentChecksum": "840b9caf854c67e1914f04ea4ae7e01cd54ff1b58167d86e48cc85a4b878277c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T01:51:05.21257Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Session\\GameSession.Validation.cs",
+      "expectedChecksum": "a654c72a7097c851d6cfac72654e64867b46f68123f56b343f422f909eec6b63",
+      "currentChecksum": "a654c72a7097c851d6cfac72654e64867b46f68123f56b343f422f909eec6b63",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T01:15:28.7102167Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Session\\GameSession.cs",
+      "expectedChecksum": "f74011c8ad96f3b4ac8442f8a5168a42a9e4f1670b6108f94f625a83008c6c51",
+      "currentChecksum": "f74011c8ad96f3b4ac8442f8a5168a42a9e4f1670b6108f94f625a83008c6c51",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:05:57.014852Z"
+    },
+    {
+      "assembly": "DiceCraft.Core",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Core\\Session\\SessionModels.cs",
+      "expectedChecksum": "d3f984dbcd755d9141e39f256f6b189b288375277ec66048f86907c775234993",
+      "currentChecksum": "d3f984dbcd755d9141e39f256f6b189b288375277ec66048f86907c775234993",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T00:55:40.2069726Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Art07StartupLoad.cs",
+      "expectedChecksum": "d8bfaa9e2a09fbac3b6817cb0257646e5851b81984fe3a228065cef472190ab6",
+      "currentChecksum": "d8bfaa9e2a09fbac3b6817cb0257646e5851b81984fe3a228065cef472190ab6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T07:15:27.54201Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\AtomicSaveStore.cs",
+      "expectedChecksum": "758de01e56529d5a607d8b575856350b83c5c9d86c724f7e28f0e68e509b30e3",
+      "currentChecksum": "758de01e56529d5a607d8b575856350b83c5c9d86c724f7e28f0e68e509b30e3",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T19:21:16.0654861Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\DiceTable.Appearance114.cs",
+      "expectedChecksum": "33036f2f5f69b506868e41f544c6a406beb482638c6a92334e3ec77bb35c2cbf",
+      "currentChecksum": "33036f2f5f69b506868e41f544c6a406beb482638c6a92334e3ec77bb35c2cbf",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:56:42.3831208Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\DiceTable.Break111.cs",
+      "expectedChecksum": "1a4142a1a153231c82d8c803494950360f44fb0cbbdb482aa5ccd1bbfaeb22bb",
+      "currentChecksum": "1a4142a1a153231c82d8c803494950360f44fb0cbbdb482aa5ccd1bbfaeb22bb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T09:08:04.7514352Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\DiceTable.Interaction07.cs",
+      "expectedChecksum": "8eb5a3c6eea18ac058f120ce443ae19e1c5fc749d4bff4dbc9761a68bae41588",
+      "currentChecksum": "8eb5a3c6eea18ac058f120ce443ae19e1c5fc749d4bff4dbc9761a68bae41588",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:56:42.4268603Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\DiceTable.Mesh114.cs",
+      "expectedChecksum": "60d57c0deb0662e0a7da5a64bdce122a78e0dbacd7898ae692eb928b8e8214ec",
+      "currentChecksum": "60d57c0deb0662e0a7da5a64bdce122a78e0dbacd7898ae692eb928b8e8214ec",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:49:38.5237477Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\DiceTable.Style073.cs",
+      "expectedChecksum": "c75df9b2b55d728d0864b815bde9902e360d9e66f093f4cce884f22717810a3d",
+      "currentChecksum": "c75df9b2b55d728d0864b815bde9902e360d9e66f093f4cce884f22717810a3d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-12T17:47:58.7737155Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\DiceTable.Temporary071.cs",
+      "expectedChecksum": "fb6518c7194baa5435ec387c79da6d1e40233f45b3cd36bdea05269a143b92a5",
+      "currentChecksum": "fb6518c7194baa5435ec387c79da6d1e40233f45b3cd36bdea05269a143b92a5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:56:42.4819101Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\DiceTable.cs",
+      "expectedChecksum": "31b989a4240e39f896e8658ad09a873fa28c357ce435d8a58d690a4df8b8c16b",
+      "currentChecksum": "31b989a4240e39f896e8658ad09a873fa28c357ce435d8a58d690a4df8b8c16b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:56:42.5249491Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\DisplaySettings.cs",
+      "expectedChecksum": "046badeb3cbf4589dd4ef47e3194972681f3adff3551c78dd3b84636541c477b",
+      "currentChecksum": "046badeb3cbf4589dd4ef47e3194972681f3adff3551c78dd3b84636541c477b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:31:44.9685998Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\FormalRecordStore.cs",
+      "expectedChecksum": "86bd09b233c4c6fe6cd41b99b456858fd50d9a8143791b4ac230e0a9c60cb02e",
+      "currentChecksum": "86bd09b233c4c6fe6cd41b99b456858fd50d9a8143791b4ac230e0a9c60cb02e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T01:00:00.2094538Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\FramePacer.cs",
+      "expectedChecksum": "74970d291d1b3cbde7cb4f421da6decedae912a6f8c1f29003712b524a8ecba0",
+      "currentChecksum": "74970d291d1b3cbde7cb4f421da6decedae912a6f8c1f29003712b524a8ecba0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-29T02:40:14.8651709Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\GameApp.cs",
+      "expectedChecksum": "978d870d603900a26f5380e90aed925c34056cc1e51b87abcee95ab31eaa1aa6",
+      "currentChecksum": "978d870d603900a26f5380e90aed925c34056cc1e51b87abcee95ab31eaa1aa6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:26:33.2229678Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\PlayerNumberFormat.cs",
+      "expectedChecksum": "89d3f776bde97d2e47c29f800226e9f3e7e7c99a308e07ca1be26cf196ce59fb",
+      "currentChecksum": "89d3f776bde97d2e47c29f800226e9f3e7e7c99a308e07ca1be26cf196ce59fb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:06:28.2767818Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\Art071ComboEdgeAccents.cs",
+      "expectedChecksum": "99ce57ac3a4e16c8c6226d3a4fa917bd678e439b8f014845f5335e912427fb92",
+      "currentChecksum": "99ce57ac3a4e16c8c6226d3a4fa917bd678e439b8f014845f5335e912427fb92",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-18T02:33:55.1374197Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\Art071EnchantCue.cs",
+      "expectedChecksum": "a386b0df1f7953f0aeca0948b9f343d0f3fe2420a933ed944cd19d5fc5d6e676",
+      "currentChecksum": "a386b0df1f7953f0aeca0948b9f343d0f3fe2420a933ed944cd19d5fc5d6e676",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-18T02:33:29.7512819Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\Art07FaceTransition.cs",
+      "expectedChecksum": "b9182a72b1b0781993643abcf5688ea3aecdacbbcb690e7e98c801f06e10ceb4",
+      "currentChecksum": "b9182a72b1b0781993643abcf5688ea3aecdacbbcb690e7e98c801f06e10ceb4",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T04:49:59.099364Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\Art07PrefabView.cs",
+      "expectedChecksum": "7f41892d80e35ded3905e7573486d2d5329092973d5261edb9ec5a06a915ce7a",
+      "currentChecksum": "7f41892d80e35ded3905e7573486d2d5329092973d5261edb9ec5a06a915ce7a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-09T04:07:11.4207452Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\Art07QualifiedStamp.cs",
+      "expectedChecksum": "71e71feee3c0729d3ab2d6f06128f12875d7bd82de7f3388d8d079fba9b50e33",
+      "currentChecksum": "71e71feee3c0729d3ab2d6f06128f12875d7bd82de7f3388d8d079fba9b50e33",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-11T19:48:40.7391997Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\Art07ScoreBurstLayout.cs",
+      "expectedChecksum": "99a57093037ea46773a8a7a566dc55690cbd93795eba974a91e4c62bbc9f97b5",
+      "currentChecksum": "99a57093037ea46773a8a7a566dc55690cbd93795eba974a91e4c62bbc9f97b5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-18T02:34:12.034153Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\Art07TransactionMotion.cs",
+      "expectedChecksum": "eb4a25aeb16162c827bbd1e3b60b4638dfe8db06427060514d7dbbba3e0d9741",
+      "currentChecksum": "eb4a25aeb16162c827bbd1e3b60b4638dfe8db06427060514d7dbbba3e0d9741",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-23T09:18:20.1378851Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\Art07UpgradeSurface.cs",
+      "expectedChecksum": "fda8f3e1ab6b072f647be2e8a310cd79c6000b0a5f5070a50eeb49be59c22e73",
+      "currentChecksum": "fda8f3e1ab6b072f647be2e8a310cd79c6000b0a5f5070a50eeb49be59c22e73",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T04:07:59.0044185Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\AudioCueMap.cs",
+      "expectedChecksum": "480be06eabb68ab79827a72011ceddfc653daef2502b2ff0d6b8b991d1f31f85",
+      "currentChecksum": "480be06eabb68ab79827a72011ceddfc653daef2502b2ff0d6b8b991d1f31f85",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-17T15:57:24.1938055Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\CardFaceView116.cs",
+      "expectedChecksum": "1da8fbfa4b5fef34074ebbaaa7dde70696dca0b20ffe5340f50e26aa1d8aeec0",
+      "currentChecksum": "1da8fbfa4b5fef34074ebbaaa7dde70696dca0b20ffe5340f50e26aa1d8aeec0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T17:50:57.4577599Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\EndlessView116.cs",
+      "expectedChecksum": "df0d9c7a7fcb4201bee4378437047e902f1cd16108565674e2666ec74e8bc2c0",
+      "currentChecksum": "df0d9c7a7fcb4201bee4378437047e902f1cd16108565674e2666ec74e8bc2c0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-17T16:16:32.3916416Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\HighScore073.cs",
+      "expectedChecksum": "b7e9ad0b1d5fc85dcc0cf398099a915a918c8e1001e5363e5e62eb303e249d5a",
+      "currentChecksum": "b7e9ad0b1d5fc85dcc0cf398099a915a918c8e1001e5363e5e62eb303e249d5a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T09:02:37.6325566Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\NewRunView116.cs",
+      "expectedChecksum": "cbfc0f3a2bdf6304b9ea5d420d4192717a4662ea77418ea5c2ba59623b294e28",
+      "currentChecksum": "cbfc0f3a2bdf6304b9ea5d420d4192717a4662ea77418ea5c2ba59623b294e28",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T18:03:19.8864882Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\PresentationAudio.cs",
+      "expectedChecksum": "6380371957b8178aaaff9aa2851c077e60860c795a916dcd928be4857a371fcd",
+      "currentChecksum": "6380371957b8178aaaff9aa2851c077e60860c795a916dcd928be4857a371fcd",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T17:30:28.6866505Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\PresentationEffectBudget.cs",
+      "expectedChecksum": "0d23e5314762d2ea66efaf0e88e15c71acaef3942049f5336c242016d8ad17c0",
+      "currentChecksum": "0d23e5314762d2ea66efaf0e88e15c71acaef3942049f5336c242016d8ad17c0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T16:50:24.5997598Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\PresentationModels.cs",
+      "expectedChecksum": "57ad7e133e3154bcf7729aaeecd852dad98a8479f179b404270a95e425f7d480",
+      "currentChecksum": "57ad7e133e3154bcf7729aaeecd852dad98a8479f179b404270a95e425f7d480",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T09:02:37.7501796Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\PresentationReceiptAdapter.cs",
+      "expectedChecksum": "7a4ec1490218f5ed8bae015a8928d3b5b3a85c7956fa2a3222bfcb65c033c096",
+      "currentChecksum": "7a4ec1490218f5ed8bae015a8928d3b5b3a85c7956fa2a3222bfcb65c033c096",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:06:17.8202492Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\PresentationSequence.cs",
+      "expectedChecksum": "4c5fa2304a759601fd0df1a1e23771e970d21d3d89ce0c778831cc6ab3aecc04",
+      "currentChecksum": "4c5fa2304a759601fd0df1a1e23771e970d21d3d89ce0c778831cc6ab3aecc04",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T09:11:37.8617668Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\RunRecords111.cs",
+      "expectedChecksum": "0e21e949a34ceae377aa5df973fc67bc1c9229ffdbec971ea2473a5976d1866c",
+      "currentChecksum": "0e21e949a34ceae377aa5df973fc67bc1c9229ffdbec971ea2473a5976d1866c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T08:56:20.4132574Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\ScoreFactors111.cs",
+      "expectedChecksum": "4e48eeb3833a698dcae27b7ad2373ce06aa4985687f9cd010e150fbeac69b0c3",
+      "currentChecksum": "4e48eeb3833a698dcae27b7ad2373ce06aa4985687f9cd010e150fbeac69b0c3",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T04:45:57.9722017Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Presentation\\ShopLootView116.cs",
+      "expectedChecksum": "092e9138a2435eacf6d8fbf0d65d64d87b05d1ec04fbf3508dab3b55dc4c47ce",
+      "currentChecksum": "092e9138a2435eacf6d8fbf0d65d64d87b05d1ec04fbf3508dab3b55dc4c47ce",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:14:08.2821831Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art071LabRecording.cs",
+      "expectedChecksum": "ccd750fae605329a5441d01e2d69283a6e9c0ebf24c350812af78ce5e16aee8e",
+      "currentChecksum": "ccd750fae605329a5441d01e2d69283a6e9c0ebf24c350812af78ce5e16aee8e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-08T18:36:29.9258705Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art071StyleLab.cs",
+      "expectedChecksum": "4db6d6ab6980364ba9641db0e283b8e16c61c26414f06d48d6e9dc159ff98814",
+      "currentChecksum": "4db6d6ab6980364ba9641db0e283b8e16c61c26414f06d48d6e9dc159ff98814",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-08T18:24:14.0442159Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art072CaptureTour.cs",
+      "expectedChecksum": "e36161d19a1512250e785530e3e34f4df5ece4cf818b8fcec1e8fe697b6164d4",
+      "currentChecksum": "e36161d19a1512250e785530e3e34f4df5ece4cf818b8fcec1e8fe697b6164d4",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-11T15:02:21.4806538Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art073CaptureTour.Release11.cs",
+      "expectedChecksum": "f8aa2bb0e27bc739ee90a55f21f305548941d695cb80a9bdf74de2cf8db3e588",
+      "currentChecksum": "f8aa2bb0e27bc739ee90a55f21f305548941d695cb80a9bdf74de2cf8db3e588",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:26:32.7323389Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art073CaptureTour.cs",
+      "expectedChecksum": "a164c6ad3a3290fdc6216faa20f79b8ecd0842af33f1e94ed44d946a611041c8",
+      "currentChecksum": "a164c6ad3a3290fdc6216faa20f79b8ecd0842af33f1e94ed44d946a611041c8",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:26:31.7071202Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art07AudioDiagnostic.cs",
+      "expectedChecksum": "fa8ba953ed04961aae410767ada34f8ee2e893b36337f2bc44dac0c5daee026f",
+      "currentChecksum": "fa8ba953ed04961aae410767ada34f8ee2e893b36337f2bc44dac0c5daee026f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T17:34:02.4333723Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art07Fixtures.cs",
+      "expectedChecksum": "502ac4db0771a6554491c5276b4fa67fc09b06effff0ff2633c375d47769017d",
+      "currentChecksum": "502ac4db0771a6554491c5276b4fa67fc09b06effff0ff2633c375d47769017d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:05:44.2236734Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art07ResourceDiagnostic.cs",
+      "expectedChecksum": "c84abddc15595b9e443adda455039c2abdc2168b971c8b6cd4df29ceec563d73",
+      "currentChecksum": "c84abddc15595b9e443adda455039c2abdc2168b971c8b6cd4df29ceec563d73",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1583669Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art07ScreenRecorder.cs",
+      "expectedChecksum": "85df46ed8a230ec046b53a6804a86c012f48a04f5e7f84805acb7467a47abce2",
+      "currentChecksum": "85df46ed8a230ec046b53a6804a86c012f48a04f5e7f84805acb7467a47abce2",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1583669Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art07VisualRecorder.Transactions.cs",
+      "expectedChecksum": "d95ea2fe400669b7e838f5db68ee7776a4da663671d5e4f188d730e7123f7435",
+      "currentChecksum": "d95ea2fe400669b7e838f5db68ee7776a4da663671d5e4f188d730e7123f7435",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T08:10:21.3623706Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\Art07VisualRecorder.cs",
+      "expectedChecksum": "6c79414852ebaa0c34a5240f3b5558d2b072e554512d7ccfdda0e1a15242ab4c",
+      "currentChecksum": "6c79414852ebaa0c34a5240f3b5558d2b072e554512d7ccfdda0e1a15242ab4c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-16T18:57:28.8408709Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\FramePacingExperiment.cs",
+      "expectedChecksum": "92a86d48dfab91252c1790a0212c242c93219f4a0a6cc9e11ffca4c627964524",
+      "currentChecksum": "92a86d48dfab91252c1790a0212c242c93219f4a0a6cc9e11ffca4c627964524",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-02T01:57:32.6837004Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\PlayerVerification.V06.cs",
+      "expectedChecksum": "86856740892df2fcdabe2f8fa53e185caf2bd0e3ddf3867ba74d9a237ba0082f",
+      "currentChecksum": "86856740892df2fcdabe2f8fa53e185caf2bd0e3ddf3867ba74d9a237ba0082f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:37:02.2862652Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\PlayerVerification.cs",
+      "expectedChecksum": "4e9d03c67a89a727add4ddcdda5da02d1063355e67b494a5daa1d7e73b0ae7a8",
+      "currentChecksum": "4e9d03c67a89a727add4ddcdda5da02d1063355e67b494a5daa1d7e73b0ae7a8",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1593643Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Runtime\\Verification\\ReplayState116.cs",
+      "expectedChecksum": "8b01135acaf296247ae1209d4e54c0ffb7f45ee5a333d61140327b13fb8b7438",
+      "currentChecksum": "8b01135acaf296247ae1209d4e54c0ffb7f45ee5a333d61140327b13fb8b7438",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:06:34.512902Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art071TemporaryClock.cs",
+      "expectedChecksum": "eb1391ea133693cafc34e261dd4706870ec0fb226c94973b3def269232654791",
+      "currentChecksum": "eb1391ea133693cafc34e261dd4706870ec0fb226c94973b3def269232654791",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-09T04:01:33.1524023Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art072IdleFloat.cs",
+      "expectedChecksum": "5d1173fc0218dcb6a9876c9bbe441aeb5471d9d655a356f725595c191354d222",
+      "currentChecksum": "5d1173fc0218dcb6a9876c9bbe441aeb5471d9d655a356f725595c191354d222",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-11T15:03:00.8203799Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art072Motion.cs",
+      "expectedChecksum": "4aa81072f79635fad33cd3284db5324e9916f09697fddc8f0dd32ff089cc711f",
+      "currentChecksum": "4aa81072f79635fad33cd3284db5324e9916f09697fddc8f0dd32ff089cc711f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-12T00:35:15.067394Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art073DiceLayer.cs",
+      "expectedChecksum": "f21c5e71e9a71c35279bb217550afe73e7ae812e208b5ce3f5a19ff0c96d982c",
+      "currentChecksum": "f21c5e71e9a71c35279bb217550afe73e7ae812e208b5ce3f5a19ff0c96d982c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T23:25:15.500434Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art073DieView.cs",
+      "expectedChecksum": "8736339b5be26ad3922e417ede03c29b6cc7470831aa40968da95e70424f7853",
+      "currentChecksum": "8736339b5be26ad3922e417ede03c29b6cc7470831aa40968da95e70424f7853",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T21:26:18.6726708Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07ButtonMotion.cs",
+      "expectedChecksum": "652d5e24b5283e5d0a182d71eb2d8bebb0139748a54cb6e1ea40e1e653de6d8c",
+      "currentChecksum": "652d5e24b5283e5d0a182d71eb2d8bebb0139748a54cb6e1ea40e1e653de6d8c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-04T07:30:48.635807Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07DieHover.cs",
+      "expectedChecksum": "7457ccf9e4b841d90b001211ecc8cac176cd5cce0257878fc2b6aed682952625",
+      "currentChecksum": "7457ccf9e4b841d90b001211ecc8cac176cd5cce0257878fc2b6aed682952625",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T06:30:51.0385886Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07HollowCheck.cs",
+      "expectedChecksum": "ccb3a0a1f27f243a368e4fdf3a184c2303f3b1e349d9c3beffd99da5ed23eeab",
+      "currentChecksum": "ccb3a0a1f27f243a368e4fdf3a184c2303f3b1e349d9c3beffd99da5ed23eeab",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T04:24:05.7706992Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07MenuReveal.cs",
+      "expectedChecksum": "70c773784d421a72b8dc8b1646e37bc5ca0a083f7a2967673f25119f7ed588e5",
+      "currentChecksum": "70c773784d421a72b8dc8b1646e37bc5ca0a083f7a2967673f25119f7ed588e5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T05:40:50.1691887Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07PanelMotion.cs",
+      "expectedChecksum": "da1bdd0e6ab6d85f7ebe28fe94620663fbfb30c2b705acaab4496f1a099715ea",
+      "currentChecksum": "da1bdd0e6ab6d85f7ebe28fe94620663fbfb30c2b705acaab4496f1a099715ea",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-02T01:31:22.9536261Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07PoolLabelFollower.cs",
+      "expectedChecksum": "2f6ddce192a3216e1138a52a27a0019752cf432d8e8b0db217402e93e7956f41",
+      "currentChecksum": "2f6ddce192a3216e1138a52a27a0019752cf432d8e8b0db217402e93e7956f41",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T07:12:21.2336906Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07RollButtonDots.cs",
+      "expectedChecksum": "c0efb550a24215183168082c7545c435ad904ae27b12f982d97e7e036d6a1cf6",
+      "currentChecksum": "c0efb550a24215183168082c7545c435ad904ae27b12f982d97e7e036d6a1cf6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T06:30:51.7856164Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07ScoreDrawerMotion.cs",
+      "expectedChecksum": "180387923b2a1bfea929c1b56be4e72ac64eac996ed7f5eebe51e500a4fb5723",
+      "currentChecksum": "180387923b2a1bfea929c1b56be4e72ac64eac996ed7f5eebe51e500a4fb5723",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T06:10:33.6223737Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07ScreenReveal.cs",
+      "expectedChecksum": "79464d6fc09834738c17dbef4f097cb0be5ed0d34a8bf98e6b82a2153c460148",
+      "currentChecksum": "79464d6fc09834738c17dbef4f097cb0be5ed0d34a8bf98e6b82a2153c460148",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T08:58:45.2811606Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07ScrollIndicator.cs",
+      "expectedChecksum": "d724947e3b37907084b056921547371c6cf271213132b694aa015cf72c4adf38",
+      "currentChecksum": "d724947e3b37907084b056921547371c6cf271213132b694aa015cf72c4adf38",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T18:14:41.7515377Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07SettlementBackdrop.cs",
+      "expectedChecksum": "258aa88002f0777730351e7487e7f26899a6691bd4d2b6a7ab2115313e57165e",
+      "currentChecksum": "258aa88002f0777730351e7487e7f26899a6691bd4d2b6a7ab2115313e57165e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T17:07:07.6350536Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07SettlementReveal.cs",
+      "expectedChecksum": "e624bdd1a742bea335368ea485d11a14c9bcc9afc43bb512f97203293105c578",
+      "currentChecksum": "e624bdd1a742bea335368ea485d11a14c9bcc9afc43bb512f97203293105c578",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-11T19:50:31.3461118Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07ShopEntrance.cs",
+      "expectedChecksum": "5451a1b17ddd3a6f172d14dffc4d0843e432012e18c22ed039fe59732d8d3ebd",
+      "currentChecksum": "5451a1b17ddd3a6f172d14dffc4d0843e432012e18c22ed039fe59732d8d3ebd",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-12T18:32:15.5500914Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Art07StageCardsMotion.cs",
+      "expectedChecksum": "86bf28ed3a7276197afafb9bd7497c068a32bd467543175e2588bbe9c1335032",
+      "currentChecksum": "86bf28ed3a7276197afafb9bd7497c068a32bd467543175e2588bbe9c1335032",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T06:25:05.07746Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\DefaultSlices114.cs",
+      "expectedChecksum": "387d91d48226eebc9c2b4687519420276655c60ec33096b4c1b7d26b9bc06e9c",
+      "currentChecksum": "387d91d48226eebc9c2b4687519420276655c60ec33096b4c1b7d26b9bc06e9c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T23:50:15.9900335Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07.cs",
+      "expectedChecksum": "52b0407f0bc8afbb867b0ef56f19b2f65474cfe84e81059a2ae662a24dedbe6c",
+      "currentChecksum": "52b0407f0bc8afbb867b0ef56f19b2f65474cfe84e81059a2ae662a24dedbe6c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:09:31.0598675Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art071Enchants.cs",
+      "expectedChecksum": "afa5ff4608268256c4e5eb8cb4b77b587ca6e31aa0e5a65dc22ded5adf07796d",
+      "currentChecksum": "afa5ff4608268256c4e5eb8cb4b77b587ca6e31aa0e5a65dc22ded5adf07796d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T11:56:46.5003464Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art071FontMaterials.cs",
+      "expectedChecksum": "7d2060082863960c554e139ee756a5db77262940bd4a10c81149a91c07ae460c",
+      "currentChecksum": "7d2060082863960c554e139ee756a5db77262940bd4a10c81149a91c07ae460c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T16:13:10.6020642Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art071Screens.cs",
+      "expectedChecksum": "e6318e0cf86b97def53446b00cd97ac6b659410b276410f60bbcdabfa46b8280",
+      "currentChecksum": "e6318e0cf86b97def53446b00cd97ac6b659410b276410f60bbcdabfa46b8280",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-17T15:57:00.626435Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art071TemporaryDice.cs",
+      "expectedChecksum": "c4fb0f397ace22edf44a1c399896d979ffc91f987ac3fbc2b5fc010d66ab4b5d",
+      "currentChecksum": "c4fb0f397ace22edf44a1c399896d979ffc91f987ac3fbc2b5fc010d66ab4b5d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:37:02.3366263Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art072Score.cs",
+      "expectedChecksum": "15d35eed3388365d3a3aef62bb327336b33d12d5a4467ba54313a9a5d2f02586",
+      "currentChecksum": "15d35eed3388365d3a3aef62bb327336b33d12d5a4467ba54313a9a5d2f02586",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.172222Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art073Dice.cs",
+      "expectedChecksum": "22e56288e3ed5624cf9f795147ef929b54439b0ce973831b023690f4fe47c040",
+      "currentChecksum": "22e56288e3ed5624cf9f795147ef929b54439b0ce973831b023690f4fe47c040",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T21:26:18.6726708Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art073DiceLibrary.cs",
+      "expectedChecksum": "79850e87bd8af9d149ba75dcf966f50e6983d6d05440d6cae0083abcff697a43",
+      "currentChecksum": "79850e87bd8af9d149ba75dcf966f50e6983d6d05440d6cae0083abcff697a43",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:54:05.7531269Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art073HighScore.cs",
+      "expectedChecksum": "0b6d65abd9e2aba081cf1cb1fc0dc8c5cffa8ac0cd609cd9dea4bbe926955ebe",
+      "currentChecksum": "0b6d65abd9e2aba081cf1cb1fc0dc8c5cffa8ac0cd609cd9dea4bbe926955ebe",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T09:02:51.9690236Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art073Shop.cs",
+      "expectedChecksum": "01c3b0393955f2c078bfbdb73231824aedf87e02792fc274cfef1d32180ed610",
+      "currentChecksum": "01c3b0393955f2c078bfbdb73231824aedf87e02792fc274cfef1d32180ed610",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T17:06:35.5635498Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art073StyleLegend.cs",
+      "expectedChecksum": "8d8beef42e85045f62fcd24ded4f9ce1b2587bd98e71ce99aeb52652036f5e7a",
+      "currentChecksum": "8d8beef42e85045f62fcd24ded4f9ce1b2587bd98e71ce99aeb52652036f5e7a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:54:05.7371122Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07DiceAffordances.cs",
+      "expectedChecksum": "270e0d590e670810797f4e8981d8e57fb9fd3e2b65facc14cd8ce8dea6dbfe5e",
+      "currentChecksum": "270e0d590e670810797f4e8981d8e57fb9fd3e2b65facc14cd8ce8dea6dbfe5e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1732197Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07DiceInteraction.cs",
+      "expectedChecksum": "065197cf7bbfe37c818ba38cf375fdbe3a414215f199643049a76540b20ede97",
+      "currentChecksum": "065197cf7bbfe37c818ba38cf375fdbe3a414215f199643049a76540b20ede97",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:31:44.9952181Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Effects.cs",
+      "expectedChecksum": "c2720e78101809d4a1c3ac7ec89f743a2e3acd763dd03b8c9a82571edecd07b5",
+      "currentChecksum": "c2720e78101809d4a1c3ac7ec89f743a2e3acd763dd03b8c9a82571edecd07b5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:07:23.64793Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Guide.cs",
+      "expectedChecksum": "5f0dcb30a7f438cb4f79776cc085635fee216cbcfc9ba41f2520f921cddfabfb",
+      "currentChecksum": "5f0dcb30a7f438cb4f79776cc085635fee216cbcfc9ba41f2520f921cddfabfb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T18:05:34.7957395Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07GuideDock.cs",
+      "expectedChecksum": "f06cdb3c9df873f57fe4b8394033036a324c69d51004d707d492cf3f974f3bc6",
+      "currentChecksum": "f06cdb3c9df873f57fe4b8394033036a324c69d51004d707d492cf3f974f3bc6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1732197Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Interactions.cs",
+      "expectedChecksum": "5d313015d35ca0b3ca877f607eec83c0e6542e34bc78363749dc166392c036d9",
+      "currentChecksum": "5d313015d35ca0b3ca877f607eec83c0e6542e34bc78363749dc166392c036d9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1732197Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07LegacySave.cs",
+      "expectedChecksum": "d69c828a16f9de633be34714b6e153a5b5005d1249be3affc84bc18a24e74c77",
+      "currentChecksum": "d69c828a16f9de633be34714b6e153a5b5005d1249be3affc84bc18a24e74c77",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T16:45:40.4010964Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Loading.cs",
+      "expectedChecksum": "36706605496c8e4124e45ab7b99221f93adaed06d4e3af1427ff1c98c9f0cbc9",
+      "currentChecksum": "36706605496c8e4124e45ab7b99221f93adaed06d4e3af1427ff1c98c9f0cbc9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T08:57:02.4266759Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07NewRun.cs",
+      "expectedChecksum": "15bc47f39000ff29a171fa778358e3f097fa27be67e50a0a855ba15208196f95",
+      "currentChecksum": "15bc47f39000ff29a171fa778358e3f097fa27be67e50a0a855ba15208196f95",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T19:56:44.2271648Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07PostEffects.cs",
+      "expectedChecksum": "c5cf5b48c8b967db2104903bc9c12ab45a93943469490d7897a7856b7dab6d70",
+      "currentChecksum": "c5cf5b48c8b967db2104903bc9c12ab45a93943469490d7897a7856b7dab6d70",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-17T15:57:10.5425088Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Presentation.cs",
+      "expectedChecksum": "35168788a923b1840ab9db7385a8046fac2f8e883bcf2687377197cd92eae8ef",
+      "currentChecksum": "35168788a923b1840ab9db7385a8046fac2f8e883bcf2687377197cd92eae8ef",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:11:04.1956485Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Results.cs",
+      "expectedChecksum": "19948c60650ad5a4c54a1269c2079951056af2638f92e1534b88499016e7d5ad",
+      "currentChecksum": "19948c60650ad5a4c54a1269c2079951056af2638f92e1534b88499016e7d5ad",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:26:33.7426743Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07ScoreDrawer.cs",
+      "expectedChecksum": "26f14dee23250d3c766499094786af783b7614afd891c4c4225682bf7e990444",
+      "currentChecksum": "26f14dee23250d3c766499094786af783b7614afd891c4c4225682bf7e990444",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:11:03.280285Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Settings.cs",
+      "expectedChecksum": "5560e04235dffddd49260d15921db6aec18fa5d6608d9c4526312f85c7b13ca5",
+      "currentChecksum": "5560e04235dffddd49260d15921db6aec18fa5d6608d9c4526312f85c7b13ca5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:39:12.9035398Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Settlement.cs",
+      "expectedChecksum": "e2373412fe8924807b9f68b81ed12a9bcef85a11b90b913174797686104886a6",
+      "currentChecksum": "e2373412fe8924807b9f68b81ed12a9bcef85a11b90b913174797686104886a6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-17T15:56:38.2065051Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07SettlementBackdrop.cs",
+      "expectedChecksum": "9fcf50ac16d0c45d235f2a0f6e3761ae005fa61a64fbba1f9c9a00ab07aed52d",
+      "currentChecksum": "9fcf50ac16d0c45d235f2a0f6e3761ae005fa61a64fbba1f9c9a00ab07aed52d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-23T10:11:07.022414Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Shop.cs",
+      "expectedChecksum": "587f862969c6ab6e026fa218af4661cc22ed835d33ad6439b9aeadc481b4dc68",
+      "currentChecksum": "587f862969c6ab6e026fa218af4661cc22ed835d33ad6439b9aeadc481b4dc68",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T11:56:19.0368482Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07StableResult.cs",
+      "expectedChecksum": "975d93552f49a70b19c93509300ced28bb3089443b9687a2b18779578625d8b0",
+      "currentChecksum": "975d93552f49a70b19c93509300ced28bb3089443b9687a2b18779578625d8b0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1752215Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07StageMotion.cs",
+      "expectedChecksum": "aae601f001810981b6aa0601b3c166cf532186d660d44e3f19feda787401604c",
+      "currentChecksum": "aae601f001810981b6aa0601b3c166cf532186d660d44e3f19feda787401604c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-23T09:45:08.210741Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07StatusDetails.cs",
+      "expectedChecksum": "e32837a96815f8b917315ee3aa932b5e18a7b23b6a011383b3b57b54d0a927c8",
+      "currentChecksum": "e32837a96815f8b917315ee3aa932b5e18a7b23b6a011383b3b57b54d0a927c8",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1752215Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07Toasts.cs",
+      "expectedChecksum": "ad10677e65f63f8606d060f722c09a3842487178f03ee4d51155e44cb70e0930",
+      "currentChecksum": "ad10677e65f63f8606d060f722c09a3842487178f03ee4d51155e44cb70e0930",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:54:05.1025854Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Art07UpgradePreview.cs",
+      "expectedChecksum": "bfaa1d59df365bf5f472215ee63265eec5459e8211c51b451e28c73cc9242563",
+      "currentChecksum": "bfaa1d59df365bf5f472215ee63265eec5459e8211c51b451e28c73cc9242563",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T04:07:59.6233088Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Boss112.cs",
+      "expectedChecksum": "e5a8f47e73b63fee4f21f00b52cc1c374a35d0099e2322a4319de060232fda60",
+      "currentChecksum": "e5a8f47e73b63fee4f21f00b52cc1c374a35d0099e2322a4319de060232fda60",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T07:30:40.7808026Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.BossEmblem15.cs",
+      "expectedChecksum": "6fe600bf06b1085d54bbf20f73814976bc3361d7f7c6442d0f05b6526aa45852",
+      "currentChecksum": "6fe600bf06b1085d54bbf20f73814976bc3361d7f7c6442d0f05b6526aa45852",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-28T20:09:37.3491442Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Card11.cs",
+      "expectedChecksum": "cb9051b70c3985f880a20a4514d38e6b392ce9b80ca15c56c5858e3876ce9c56",
+      "currentChecksum": "cb9051b70c3985f880a20a4514d38e6b392ce9b80ca15c56c5858e3876ce9c56",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:48:16.3769702Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Card116.cs",
+      "expectedChecksum": "adc40fc5f5d93b4f1abde3153a09a6f07a4bb1a55b708b12836999309659dbc6",
+      "currentChecksum": "adc40fc5f5d93b4f1abde3153a09a6f07a4bb1a55b708b12836999309659dbc6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:08:44.3875534Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Card11Gallery.cs",
+      "expectedChecksum": "0d84c4c8a29cc3117d6ab0e396617b93a9789caace152799704dcede64026fd6",
+      "currentChecksum": "0d84c4c8a29cc3117d6ab0e396617b93a9789caace152799704dcede64026fd6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T18:35:00.6608688Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Cards114.cs",
+      "expectedChecksum": "89d4279e499abc6e23de6969b92b2e0a6d8c15b5b35e750735cb7a6805d164c9",
+      "currentChecksum": "89d4279e499abc6e23de6969b92b2e0a6d8c15b5b35e750735cb7a6805d164c9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:07:06.2176172Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.ChapterTables18.cs",
+      "expectedChecksum": "2ab7b89e2c094a212641cff629ad04c8f1665fe5ca722b966d4848838110b7eb",
+      "currentChecksum": "2ab7b89e2c094a212641cff629ad04c8f1665fe5ca722b966d4848838110b7eb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-17T15:56:44.6280931Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Controllers.cs",
+      "expectedChecksum": "b7d8df128efb7786456de6c07d18645e6aa4f2a952838606d4fbcff5ae91d5d0",
+      "currentChecksum": "b7d8df128efb7786456de6c07d18645e6aa4f2a952838606d4fbcff5ae91d5d0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T11:56:00.148445Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Debug.cs",
+      "expectedChecksum": "a6dd9a2ee1a28a0c2da5247b58afd750f5b9e2407567107b51b3551aa87b663e",
+      "currentChecksum": "a6dd9a2ee1a28a0c2da5247b58afd750f5b9e2407567107b51b3551aa87b663e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:09:31.5181406Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Debug116.cs",
+      "expectedChecksum": "1a03a62eda588710f488a9c14694ec3dbf0adbef87e003f3b2974b2ac5b03d74",
+      "currentChecksum": "1a03a62eda588710f488a9c14694ec3dbf0adbef87e003f3b2974b2ac5b03d74",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T19:49:01.2020174Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Difficulty115.cs",
+      "expectedChecksum": "6cfa5f966a3bf88afbc26a72e93109b1025442aa278a81eca73602033160b101",
+      "currentChecksum": "6cfa5f966a3bf88afbc26a72e93109b1025442aa278a81eca73602033160b101",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T18:26:58.3790751Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Display.cs",
+      "expectedChecksum": "83aa1a3c38567aa51bf4575a0291ebeac78043ca944b3ea472cd32ed945b3b8f",
+      "currentChecksum": "83aa1a3c38567aa51bf4575a0291ebeac78043ca944b3ea472cd32ed945b3b8f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:09:09.0583204Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Display111.cs",
+      "expectedChecksum": "6dc5961bafa183317519110ec38a157657694ea7d629265e9130bdf032554461",
+      "currentChecksum": "6dc5961bafa183317519110ec38a157657694ea7d629265e9130bdf032554461",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:21:37.0153328Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Endless116.cs",
+      "expectedChecksum": "3d358d0b0c4ec21ae012653f17ca1e0417345eacc836d99e0160679e5d576e35",
+      "currentChecksum": "3d358d0b0c4ec21ae012653f17ca1e0417345eacc836d99e0160679e5d576e35",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:26:50.4006701Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Glass111.cs",
+      "expectedChecksum": "58dc521cdd1dc88a7d16b88e09dd9a972c3ee842d30d3f00398afae967bff679",
+      "currentChecksum": "58dc521cdd1dc88a7d16b88e09dd9a972c3ee842d30d3f00398afae967bff679",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T09:08:04.8014814Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Interact111.cs",
+      "expectedChecksum": "2001c81823446a01f40ca72f5cb8c598033480d513a8048977040e221f51f352",
+      "currentChecksum": "2001c81823446a01f40ca72f5cb8c598033480d513a8048977040e221f51f352",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:21:31.1634333Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Loot15.cs",
+      "expectedChecksum": "9aae5e465891723118210e31c8176a83b9630ae2066ce2f34c81839ba91ceb45",
+      "currentChecksum": "9aae5e465891723118210e31c8176a83b9630ae2066ce2f34c81839ba91ceb45",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:20:51.7474738Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.LootReveal15.cs",
+      "expectedChecksum": "438541bb66ed49b00c8ebbf0b439469d1b2c04c5d51b0cc69b0c03d905c7f17a",
+      "currentChecksum": "438541bb66ed49b00c8ebbf0b439469d1b2c04c5d51b0cc69b0c03d905c7f17a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1762223Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.MenuTray17.cs",
+      "expectedChecksum": "0420659b58c54c6c6317b0277985e43cfdbf6cfec0353268e5163a3bc47a2baa",
+      "currentChecksum": "0420659b58c54c6c6317b0277985e43cfdbf6cfec0353268e5163a3bc47a2baa",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:56:42.7118124Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Modals.cs",
+      "expectedChecksum": "5773d33b4dd5f7cb836ce065eb0b6d170b352b68d8de553f94f42d5e78b2531c",
+      "currentChecksum": "5773d33b4dd5f7cb836ce065eb0b6d170b352b68d8de553f94f42d5e78b2531c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:11:03.7460205Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.NewRunSets116.cs",
+      "expectedChecksum": "cb06cb85706048fa281ad0831fec2bc70f234dafefdd98d9d395378c3935bdce",
+      "currentChecksum": "cb06cb85706048fa281ad0831fec2bc70f234dafefdd98d9d395378c3935bdce",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T18:00:05.2125004Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Numbers116.cs",
+      "expectedChecksum": "926f1637b9fb333ff44261a3f83473f6956c8d2763ea875deb1a92437d32d862",
+      "currentChecksum": "926f1637b9fb333ff44261a3f83473f6956c8d2763ea875deb1a92437d32d862",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T17:54:23.3076238Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Pickers114.cs",
+      "expectedChecksum": "e18d628fb9030bf4ded8f5e004b8bc3c20daa84a11dc4fbf2b831c3278faba07",
+      "currentChecksum": "e18d628fb9030bf4ded8f5e004b8bc3c20daa84a11dc4fbf2b831c3278faba07",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-04T13:23:04.27163Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Play11.cs",
+      "expectedChecksum": "10808ed0f88e98a185be0eee36cf7a389b7c5c0c3860d5b78d7b9e05915d303a",
+      "currentChecksum": "10808ed0f88e98a185be0eee36cf7a389b7c5c0c3860d5b78d7b9e05915d303a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:24:55.2060773Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Play11Contrast.cs",
+      "expectedChecksum": "97cf12ead2d341c81551ce607c058b37b559a6856c9fa689931cc0de8e3f45f9",
+      "currentChecksum": "97cf12ead2d341c81551ce607c058b37b559a6856c9fa689931cc0de8e3f45f9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-23T11:28:18.4470559Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Play11Score.cs",
+      "expectedChecksum": "88d7205eeaea78b991c6e352774fae23ad505d2a0039be15d6b764aba1ecce25",
+      "currentChecksum": "88d7205eeaea78b991c6e352774fae23ad505d2a0039be15d6b764aba1ecce25",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:13:39.2191177Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Records111.cs",
+      "expectedChecksum": "ef59e46be9775dc6e7fc4d8c13d2fe8e41375299faab93009b5a2a167f801a24",
+      "currentChecksum": "ef59e46be9775dc6e7fc4d8c13d2fe8e41375299faab93009b5a2a167f801a24",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T18:00:23.3398718Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Screens16.cs",
+      "expectedChecksum": "44f9b15614b251fd6d5d7b57691d13f8cebf01c03fa8ad69b9e6d0fdda4661e6",
+      "currentChecksum": "44f9b15614b251fd6d5d7b57691d13f8cebf01c03fa8ad69b9e6d0fdda4661e6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:53:26.8475241Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.SettlementReceipt15.cs",
+      "expectedChecksum": "d0a002fa24847ba34984d3562826369be7428f695e0750e0791f1c7f8f130fa7",
+      "currentChecksum": "d0a002fa24847ba34984d3562826369be7428f695e0750e0791f1c7f8f130fa7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:21:53.8514819Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Shop.cs",
+      "expectedChecksum": "71c945f52b6b964158d28e9dc6fe2b9b87171042f4a3cf5a42c40d64985546b3",
+      "currentChecksum": "71c945f52b6b964158d28e9dc6fe2b9b87171042f4a3cf5a42c40d64985546b3",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:21:41.8783861Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Shop14.cs",
+      "expectedChecksum": "3045210db0c697943b8c166255054899e32646be05958ced72e636a73689bc98",
+      "currentChecksum": "3045210db0c697943b8c166255054899e32646be05958ced72e636a73689bc98",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:20:04.0811466Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.ShopFacePick14.cs",
+      "expectedChecksum": "5823929d274608608532315cf0023b7db4ff9f9b94316e0f29f4bb167efbe91a",
+      "currentChecksum": "5823929d274608608532315cf0023b7db4ff9f9b94316e0f29f4bb167efbe91a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T17:13:22.5827145Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.ShopLoot116.cs",
+      "expectedChecksum": "31a78c6eafa2ed939c2db2ed358d408298b2be128e17edfbef354793c9685d02",
+      "currentChecksum": "31a78c6eafa2ed939c2db2ed358d408298b2be128e17edfbef354793c9685d02",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:09:16.6535325Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Text11.cs",
+      "expectedChecksum": "dbfc24159843021492cbfa069afbbe48829459e56b35badfe764bf9ece9a0e15",
+      "currentChecksum": "dbfc24159843021492cbfa069afbbe48829459e56b35badfe764bf9ece9a0e15",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-17T15:56:15.1995373Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Theme11.cs",
+      "expectedChecksum": "ee41d181a5e91db18727bf1c6072546054130c04593d80c7630faca649ce535a",
+      "currentChecksum": "ee41d181a5e91db18727bf1c6072546054130c04593d80c7630faca649ce535a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T12:31:54.9226712Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.V05.cs",
+      "expectedChecksum": "8098dfd7f30bc7d6a7457fc9f6724511240fdade111ae70a5f5c2f62d33e0530",
+      "currentChecksum": "8098dfd7f30bc7d6a7457fc9f6724511240fdade111ae70a5f5c2f62d33e0530",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:07:06.7110496Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.V10.cs",
+      "expectedChecksum": "738fe5817888266a47682e5bd5803aa19fee3dadb720e5c9e50a877131565fa0",
+      "currentChecksum": "738fe5817888266a47682e5bd5803aa19fee3dadb720e5c9e50a877131565fa0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:21:54.029888Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\GameApp.Wrap21.cs",
+      "expectedChecksum": "26ea4974e3e8b06062316dd3fedb81687947df3584bf72e7c531a956774e8923",
+      "currentChecksum": "26ea4974e3e8b06062316dd3fedb81687947df3584bf72e7c531a956774e8923",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T18:49:35.3458107Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\LineBreak21.cs",
+      "expectedChecksum": "bed9da645f8ac6ef964f5967efade359a335b94cc7f28ccd5651d298d1b495a9",
+      "currentChecksum": "bed9da645f8ac6ef964f5967efade359a335b94cc7f28ccd5651d298d1b495a9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T23:40:35.3513032Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\PageButton15.cs",
+      "expectedChecksum": "be0edc0699b472bda90d392d61b337fddf7588c8f2551778f9cb9c7d4cd82905",
+      "currentChecksum": "be0edc0699b472bda90d392d61b337fddf7588c8f2551778f9cb9c7d4cd82905",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:31:45.0052272Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\PixelFrame114.cs",
+      "expectedChecksum": "c1cdc74482bc24e6773596ee003fe33b4ea9aa727c57a582d23979e1b523924f",
+      "currentChecksum": "c1cdc74482bc24e6773596ee003fe33b4ea9aa727c57a582d23979e1b523924f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T17:14:17.6485524Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Play11Badge.cs",
+      "expectedChecksum": "21228a57ddec80b6953e20ddeca852f713aa6e9c31154a3aa2c452726a2558c9",
+      "currentChecksum": "21228a57ddec80b6953e20ddeca852f713aa6e9c31154a3aa2c452726a2558c9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-16T21:04:08.2406064Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\SettlementRewardTerms15.cs",
+      "expectedChecksum": "63e85b837dda09fcc835708c8c756162681b49dff1bf105a970005c87dd6ced9",
+      "currentChecksum": "63e85b837dda09fcc835708c8c756162681b49dff1bf105a970005c87dd6ced9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-24T00:55:43.1102465Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Theme\\GameTheme.cs",
+      "expectedChecksum": "c22e51080a53ebf121adbfac1fd3e330f3c07c52292def2de39a9174a6e5952f",
+      "currentChecksum": "c22e51080a53ebf121adbfac1fd3e330f3c07c52292def2de39a9174a6e5952f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T15:43:34.4427722Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\Theme\\ThemePalette.cs",
+      "expectedChecksum": "7710d7623aafaa3b617905b4a110bca7307953315daeeca9c1a55fb1e4388b44",
+      "currentChecksum": "7710d7623aafaa3b617905b4a110bca7307953315daeeca9c1a55fb1e4388b44",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-18T06:26:45.0522957Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\UiElementPool.cs",
+      "expectedChecksum": "3c536f3e6dc7eea26f4fc80cac8b50a04b4aa7d5acd0517013aed0e94905d37d",
+      "currentChecksum": "3c536f3e6dc7eea26f4fc80cac8b50a04b4aa7d5acd0517013aed0e94905d37d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T17:47:01.6554546Z"
+    },
+    {
+      "assembly": "DiceCraft.Runtime",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\UI\\UiKit.cs",
+      "expectedChecksum": "24b53069652fc43b8fb58f289f67f87516d7207e0a720a83ededf7660034f23b",
+      "currentChecksum": "24b53069652fc43b8fb58f289f67f87516d7207e0a720a83ededf7660034f23b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-11T19:50:31.3471128Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Persistence\\AtomicSaveMetadata07Tests.cs",
+      "expectedChecksum": "1c732bcc26cc9651cbe08db5f77d95bd4e44e3a7a1cd679821f1036cf5cf78ae",
+      "currentChecksum": "1c732bcc26cc9651cbe08db5f77d95bd4e44e3a7a1cd679821f1036cf5cf78ae",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T17:27:09.8789802Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Persistence\\AtomicSaveStoreTests.cs",
+      "expectedChecksum": "d4188cd2545eaa202f8a53cf7d22cad5887b0a64590ff2a6eac73bf75e46402f",
+      "currentChecksum": "d4188cd2545eaa202f8a53cf7d22cad5887b0a64590ff2a6eac73bf75e46402f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T17:27:09.1968901Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Persistence\\DisplaySettingsTests.cs",
+      "expectedChecksum": "8d4c85bdc7255994af5cf6edf7fd5e1efa95367cd152324e54aadcf3f54b7755",
+      "currentChecksum": "8d4c85bdc7255994af5cf6edf7fd5e1efa95367cd152324e54aadcf3f54b7755",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T12:22:51.3236109Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Persistence\\FramePacerTests.cs",
+      "expectedChecksum": "0d95554631b9eb321bcb7475658ae5f4ffb9e71b82106ed78122332ab833d127",
+      "currentChecksum": "0d95554631b9eb321bcb7475658ae5f4ffb9e71b82106ed78122332ab833d127",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T12:15:57.1047999Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Persistence\\V06ShopPersistenceTests.cs",
+      "expectedChecksum": "8d70b99a4f9095949cebb1f5d58bb022fa13f5fbe8ca78b0891af025eca45eef",
+      "currentChecksum": "8d70b99a4f9095949cebb1f5d58bb022fa13f5fbe8ca78b0891af025eca45eef",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T15:28:45.6235311Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Persistence\\V09PersistenceTests.cs",
+      "expectedChecksum": "28f43bab3bf325d55d30198ce179c80cb9e7cd2edce6ab8906841b3ee8498c27",
+      "currentChecksum": "28f43bab3bf325d55d30198ce179c80cb9e7cd2edce6ab8906841b3ee8498c27",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-30T22:01:53.2120259Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Persistence\\V10PersistenceTests.cs",
+      "expectedChecksum": "4c69648b92ee770975fe99e22717938218ed3cc49f80e8fa6f6f1be79df98858",
+      "currentChecksum": "4c69648b92ee770975fe99e22717938218ed3cc49f80e8fa6f6f1be79df98858",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-28T20:16:05.1977596Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\PlayerVerificationBindingTests.cs",
+      "expectedChecksum": "6cbcef7ee18f9b509c3fd371297955f543ba6020709ab3ce6f1803cac49238d3",
+      "currentChecksum": "6cbcef7ee18f9b509c3fd371297955f543ba6020709ab3ce6f1803cac49238d3",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-02T00:32:24.8434684Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\PlayerVerificationDisplayContractTests.cs",
+      "expectedChecksum": "0aa03af0a9ff0d9fca49ee8455512876c1d8e480cc7726781bc38287dc945767",
+      "currentChecksum": "0aa03af0a9ff0d9fca49ee8455512876c1d8e480cc7726781bc38287dc945767",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-02T00:34:26.7821697Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\Art071BudgetReceiptTests.cs",
+      "expectedChecksum": "2dbd2ba49bbd59e8b7fdf50d1c9203060320ab35cfa1435676c1abd59c521d80",
+      "currentChecksum": "2dbd2ba49bbd59e8b7fdf50d1c9203060320ab35cfa1435676c1abd59c521d80",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-09T03:53:08.808033Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\HighScore073Tests.cs",
+      "expectedChecksum": "227371710731736d123348485cc0d95729350ee4846183d4de92723a7e54ee32",
+      "currentChecksum": "227371710731736d123348485cc0d95729350ee4846183d4de92723a7e54ee32",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T09:03:50.5258893Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\PresentationTests.cs",
+      "expectedChecksum": "b6485afe552d846694ad329cc4e3a8141a46b4b62b7e6dde8e0a08e50894e6e8",
+      "currentChecksum": "b6485afe552d846694ad329cc4e3a8141a46b4b62b7e6dde8e0a08e50894e6e8",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T06:12:16.3346098Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\ShopDieTitleTests.cs",
+      "expectedChecksum": "8a2189a595569ba236d376a153e5f02599b916019bbb1f02e532e1b7a5dc997d",
+      "currentChecksum": "8a2189a595569ba236d376a153e5f02599b916019bbb1f02e532e1b7a5dc997d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-17T16:45:31.8434116Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\ShopPaletteSourceTests.cs",
+      "expectedChecksum": "0e553a05f4764ed5a7aa7aafd09211f8278d69301da166ba4ddce5a9b0a577a0",
+      "currentChecksum": "0e553a05f4764ed5a7aa7aafd09211f8278d69301da166ba4ddce5a9b0a577a0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-17T16:45:53.9666797Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\ThemeInterfaceW20XTests.cs",
+      "expectedChecksum": "a6071d77774f5651cd4cfabe1950500a057aef78f5aa3d058fc8d5f0b51a1625",
+      "currentChecksum": "a6071d77774f5651cd4cfabe1950500a057aef78f5aa3d058fc8d5f0b51a1625",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-17T23:45:19.7314782Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\ThemeInterfaceW20YTests.cs",
+      "expectedChecksum": "4b7d8964ce22afa1224c982122697925d8623303b0a28a1df1abe3ed99268402",
+      "currentChecksum": "4b7d8964ce22afa1224c982122697925d8623303b0a28a1df1abe3ed99268402",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-18T06:24:09.1446566Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\ThemeTableImportW20XbTests.cs",
+      "expectedChecksum": "4575d49be60e50dc89c873e776459f0e81f9372a82e2a325f9bdbfd9f9298905",
+      "currentChecksum": "4575d49be60e50dc89c873e776459f0e81f9372a82e2a325f9bdbfd9f9298905",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-18T02:19:06.590261Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V111DisplayTests.cs",
+      "expectedChecksum": "20794a773e153cb2f64d3649d85feb7c0b8dfd91211cb18ca3a9c5cea75e5903",
+      "currentChecksum": "20794a773e153cb2f64d3649d85feb7c0b8dfd91211cb18ca3a9c5cea75e5903",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-30T21:27:14.4751375Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V111RecordsTests.cs",
+      "expectedChecksum": "f9dfcb8010fb49abadcc879400eb9a2d8149e78763078a404ee82036222225b2",
+      "currentChecksum": "f9dfcb8010fb49abadcc879400eb9a2d8149e78763078a404ee82036222225b2",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T08:58:45.3470834Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V115DifficultyRecordTests.cs",
+      "expectedChecksum": "cc9526fb111a164db838d4684e3944458d3875c202dfc6aad42e90bffbd4a35c",
+      "currentChecksum": "cc9526fb111a164db838d4684e3944458d3875c202dfc6aad42e90bffbd4a35c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-14T06:27:51.9626887Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V116CardFaceViewTests.cs",
+      "expectedChecksum": "25da028b828f6d520d983067a106a68b16a3198cb6628baf23a91467068d213d",
+      "currentChecksum": "25da028b828f6d520d983067a106a68b16a3198cb6628baf23a91467068d213d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T11:59:36.5705113Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V116EndlessRecordTests.cs",
+      "expectedChecksum": "5c0f559d770b7371a3c4d882e16d42e7203a5fd776cab8b8cbb1b02f2d53ef0a",
+      "currentChecksum": "5c0f559d770b7371a3c4d882e16d42e7203a5fd776cab8b8cbb1b02f2d53ef0a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T01:07:10.8093708Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V116EndlessViewTests.cs",
+      "expectedChecksum": "280e43b2b6124fd521d7162e55fd4b0a50a88efc329c4575351a40ecc48f9dd2",
+      "currentChecksum": "280e43b2b6124fd521d7162e55fd4b0a50a88efc329c4575351a40ecc48f9dd2",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-17T16:16:32.4660926Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V116LineBreakTests.cs",
+      "expectedChecksum": "a2816d55b755606537e64262f23ae834552446407ef5b8a1e8aaadca7b4e888d",
+      "currentChecksum": "a2816d55b755606537e64262f23ae834552446407ef5b8a1e8aaadca7b4e888d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T23:43:49.070507Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V116NewRunViewTests.cs",
+      "expectedChecksum": "d9a97afc9496ba63907196a8d762a5b5f8e00ffb9f5f5a4ada02f2e2bd5e3eaa",
+      "currentChecksum": "d9a97afc9496ba63907196a8d762a5b5f8e00ffb9f5f5a4ada02f2e2bd5e3eaa",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:06:29.2048445Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V116NumberFormatTests.cs",
+      "expectedChecksum": "0e4cc1acb68994a278624f562c55a28b44235cd341208b369469891da7723ddf",
+      "currentChecksum": "0e4cc1acb68994a278624f562c55a28b44235cd341208b369469891da7723ddf",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:06:28.7379516Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V116RandomReceiptTests.cs",
+      "expectedChecksum": "50b9a3ce9729b4b607ce1ebab7de76aa4f3a4d2a1ad384ceaaf86bdd80d5bb3a",
+      "currentChecksum": "50b9a3ce9729b4b607ce1ebab7de76aa4f3a4d2a1ad384ceaaf86bdd80d5bb3a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:08:31.8615651Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V116SetRecordTests.cs",
+      "expectedChecksum": "73b14398b411de9dc29346698b56035e267e7d5bbfb8ed9cf5cbb3eee932b9da",
+      "currentChecksum": "73b14398b411de9dc29346698b56035e267e7d5bbfb8ed9cf5cbb3eee932b9da",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-14T07:09:35.736354Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\V116ShopLootViewTests.cs",
+      "expectedChecksum": "18fe37dedb09fd364d1b7f6fbae10986462a212452c7e845ef10f4b72e9b74f4",
+      "currentChecksum": "18fe37dedb09fd364d1b7f6fbae10986462a212452c7e845ef10f4b72e9b74f4",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T15:26:24.9060207Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\W17SettlementMaskImportTests.cs",
+      "expectedChecksum": "f2093650efc01d982bd98d054193e66a4855076a1198edb105b0aeb0eabdf1cd",
+      "currentChecksum": "f2093650efc01d982bd98d054193e66a4855076a1198edb105b0aeb0eabdf1cd",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:37:56.266719Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Presentation\\W22iArtImportTests.cs",
+      "expectedChecksum": "a407cd65efc1341d85ac2e7a51d831967d07c28f5bc116517b5d566cc8966459",
+      "currentChecksum": "a407cd65efc1341d85ac2e7a51d831967d07c28f5bc116517b5d566cc8966459",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:10:15.7235391Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\ControllerScoreTests.cs",
+      "expectedChecksum": "a792a389ba529c4b67bd9de8d476e88cfb6ca145d31d8b7a86fa9ecab7cde3c1",
+      "currentChecksum": "a792a389ba529c4b67bd9de8d476e88cfb6ca145d31d8b7a86fa9ecab7cde3c1",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:50:16.0397914Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\RulesTests.cs",
+      "expectedChecksum": "2a8640d7dd6f02d5fa7a9b04e3772e51bb2b9d0bffd49edd513b3430f6ea5763",
+      "currentChecksum": "2a8640d7dd6f02d5fa7a9b04e3772e51bb2b9d0bffd49edd513b3430f6ea5763",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T11:31:40.2058551Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\ScoreExplanationTests.cs",
+      "expectedChecksum": "aa12bb785fe3c66735b28b07b9e21bb46e340f4d47f93c28217510deadd547a9",
+      "currentChecksum": "aa12bb785fe3c66735b28b07b9e21bb46e340f4d47f93c28217510deadd547a9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:53:00.7382107Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V05RulesTests.cs",
+      "expectedChecksum": "3ee60249806b7ecdcdbbb68c900b4536b24f1b25cb7632cba1f11e09d2be02cd",
+      "currentChecksum": "3ee60249806b7ecdcdbbb68c900b4536b24f1b25cb7632cba1f11e09d2be02cd",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:53:00.7382107Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V06SourceBoundaryTests.cs",
+      "expectedChecksum": "342e04a625fd41e54128bd86a7c7c20f891c8f7745b8b716134791cd0032630b",
+      "currentChecksum": "342e04a625fd41e54128bd86a7c7c20f891c8f7745b8b716134791cd0032630b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:53:52.341346Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V09GoldenTests.cs",
+      "expectedChecksum": "e4a22f8ca4651812c345c9f55b8afe5ae61d81e11a72f4bdc750a9260447e744",
+      "currentChecksum": "e4a22f8ca4651812c345c9f55b8afe5ae61d81e11a72f4bdc750a9260447e744",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T06:07:36.5066693Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V10GoldenTests.cs",
+      "expectedChecksum": "a77cb24a10c88aa626e6ea263d50a82fd9a45d6bec39232af1d4acc1391787d0",
+      "currentChecksum": "a77cb24a10c88aa626e6ea263d50a82fd9a45d6bec39232af1d4acc1391787d0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T06:10:09.8052085Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V111ScoringTests.cs",
+      "expectedChecksum": "211bc58025d624b1d2e19abf17b797acdfb3aede6593a4664e4c56109d2edbf8",
+      "currentChecksum": "211bc58025d624b1d2e19abf17b797acdfb3aede6593a4664e4c56109d2edbf8",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T06:15:43.359341Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V112BossModifierTests.cs",
+      "expectedChecksum": "9a94da19f906d38775afdcf390399f1ad4f73b05603ba63a7c1d22c501e3dd46",
+      "currentChecksum": "9a94da19f906d38775afdcf390399f1ad4f73b05603ba63a7c1d22c501e3dd46",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T06:12:23.8797543Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V113GoldenTests.cs",
+      "expectedChecksum": "40b071c22fa54162e97c28311523fce1ade267a2a706a39988b6967817d09a4c",
+      "currentChecksum": "40b071c22fa54162e97c28311523fce1ade267a2a706a39988b6967817d09a4c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T00:51:08.6821515Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V115BoundaryTests.cs",
+      "expectedChecksum": "c43376af4a2d5d2d2aedc4365d025b7d1d82612a0f7a6e4600514ce8d31926df",
+      "currentChecksum": "c43376af4a2d5d2d2aedc4365d025b7d1d82612a0f7a6e4600514ce8d31926df",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-08T08:36:49.8463852Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V115ConfigTests.cs",
+      "expectedChecksum": "aba82a3af08305da5be8a241628bc10f3e920d29e84cf0e58256b835cf7772c5",
+      "currentChecksum": "aba82a3af08305da5be8a241628bc10f3e920d29e84cf0e58256b835cf7772c5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T07:05:21.8084076Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V116EndlessRulesTests.cs",
+      "expectedChecksum": "54cad671f1a2d4ee50736b728bcb0c14661f33991e6bae8ed33616efd7f1686b",
+      "currentChecksum": "54cad671f1a2d4ee50736b728bcb0c14661f33991e6bae8ed33616efd7f1686b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T10:37:08.4762356Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V116RulesTests.cs",
+      "expectedChecksum": "810ab81f9e46eb0b2add33a23beffe6e7650c49972e793ec1cb934308006eec1",
+      "currentChecksum": "810ab81f9e46eb0b2add33a23beffe6e7650c49972e793ec1cb934308006eec1",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T10:34:35.7558221Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V116StartingSetRulesTests.cs",
+      "expectedChecksum": "f5311184bc7234888c89580fd74f383c0ac2192e0cc5a7e3a5b723dec091f1fc",
+      "currentChecksum": "f5311184bc7234888c89580fd74f383c0ac2192e0cc5a7e3a5b723dec091f1fc",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-14T06:16:53.0319029Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Rules\\V11GoldenTests.cs",
+      "expectedChecksum": "3e28f6fa16a822591f5740458119516237a9eee29c9a5f9479d56214b09313fe",
+      "currentChecksum": "3e28f6fa16a822591f5740458119516237a9eee29c9a5f9479d56214b09313fe",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-12T03:51:35.30657Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\E07ControlReplay.cs",
+      "expectedChecksum": "e30c8e137335ecaaa8e81591b8f52ee8cfd27476295fe426a7092b4ce10113bd",
+      "currentChecksum": "e30c8e137335ecaaa8e81591b8f52ee8cfd27476295fe426a7092b4ce10113bd",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T12:57:58.5099109Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\FlowTests.cs",
+      "expectedChecksum": "5d370b3e9183063de148575e0aca41d7d6965deec535a74bf7d171231959dec9",
+      "currentChecksum": "5d370b3e9183063de148575e0aca41d7d6965deec535a74bf7d171231959dec9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-25T22:56:16.368539Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\ItemAndSaveTests.cs",
+      "expectedChecksum": "77e3eb9d6bc658da1120f6cbbd502ed8f0cdd580aabb36de4d82b5a0328173bb",
+      "currentChecksum": "77e3eb9d6bc658da1120f6cbbd502ed8f0cdd580aabb36de4d82b5a0328173bb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T00:45:31.4910848Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\SessionTestSupport.cs",
+      "expectedChecksum": "f501c9f30a938e53e6797ddc9e32561b8d3d1af1132aaf1fff986263e04d51bb",
+      "currentChecksum": "f501c9f30a938e53e6797ddc9e32561b8d3d1af1132aaf1fff986263e04d51bb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T00:56:09.3275473Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\ShopTests.cs",
+      "expectedChecksum": "fb14f999068d02385a9529f45bf6c483ea8bacbe0db40e6187b2a22c7ea8ed21",
+      "currentChecksum": "fb14f999068d02385a9529f45bf6c483ea8bacbe0db40e6187b2a22c7ea8ed21",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-30T20:47:48.8321659Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V05SessionTests.cs",
+      "expectedChecksum": "f4a757b73df1c7d52eb9d18f06943cfd53e587d602b77e10d11779c574e962e2",
+      "currentChecksum": "f4a757b73df1c7d52eb9d18f06943cfd53e587d602b77e10d11779c574e962e2",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-12T03:51:35.3075713Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V06SessionTests.cs",
+      "expectedChecksum": "ef9676d90565edc987526abe96c166a23437fd011d73754c504df9932f31317a",
+      "currentChecksum": "ef9676d90565edc987526abe96c166a23437fd011d73754c504df9932f31317a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T06:12:23.880269Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V06ShopCanonicalTests.cs",
+      "expectedChecksum": "3c0dedcfd4908eb04834cc4fceaa1188afd0c7018696a388e24e9e030bc6cf59",
+      "currentChecksum": "3c0dedcfd4908eb04834cc4fceaa1188afd0c7018696a388e24e9e030bc6cf59",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T15:40:50.8729899Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V08BalanceTests.cs",
+      "expectedChecksum": "207a32ee95ec2483b99a9d6743b739b1ca0ea5d73fc375320253673138366a67",
+      "currentChecksum": "207a32ee95ec2483b99a9d6743b739b1ca0ea5d73fc375320253673138366a67",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:24:34.9401619Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V09SessionTests.cs",
+      "expectedChecksum": "c0c2cb5e2b27841cafbd7fe9f940093b3e2f2db570c491694bf25bc706a6ae2f",
+      "currentChecksum": "c0c2cb5e2b27841cafbd7fe9f940093b3e2f2db570c491694bf25bc706a6ae2f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:30:49.2949177Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V10SessionTests.cs",
+      "expectedChecksum": "d4670ef89b8c1e2c4dac14127ded965dcea67a9581bc34354c4c462229a439d5",
+      "currentChecksum": "d4670ef89b8c1e2c4dac14127ded965dcea67a9581bc34354c4c462229a439d5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:31:13.1876264Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V111ShopTests.cs",
+      "expectedChecksum": "591b5a389cee1eee8bcf7149e1b3ba255637e35ff404cc3a3fd7848dedf3c1d7",
+      "currentChecksum": "591b5a389cee1eee8bcf7149e1b3ba255637e35ff404cc3a3fd7848dedf3c1d7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T06:40:34.2756205Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V111StageTests.cs",
+      "expectedChecksum": "fd55de32265efe6a7a4082d2fe72df22ed94f8291d6ba6d47f35e5959993ef09",
+      "currentChecksum": "fd55de32265efe6a7a4082d2fe72df22ed94f8291d6ba6d47f35e5959993ef09",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:29:31.3474445Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V112GoldenUnlockTests.cs",
+      "expectedChecksum": "28fbc0c2f433269baebc0c7b5bdfe62d7feffcd1e2f6d34db29fdb599bc96d96",
+      "currentChecksum": "28fbc0c2f433269baebc0c7b5bdfe62d7feffcd1e2f6d34db29fdb599bc96d96",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:21:17.7363396Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V112SessionTests.cs",
+      "expectedChecksum": "6e5d210732b3280add3834cf50415d98c8e93a2e754d2e80225b75c79a73d55f",
+      "currentChecksum": "6e5d210732b3280add3834cf50415d98c8e93a2e754d2e80225b75c79a73d55f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T06:12:54.4987318Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V113SessionTests.cs",
+      "expectedChecksum": "3346c437048a7722b5b7a3b79ca65163caea02075c2dbb78d792b4bfb02b87cb",
+      "currentChecksum": "3346c437048a7722b5b7a3b79ca65163caea02075c2dbb78d792b4bfb02b87cb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:30:02.0654756Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V115ChainEventSessionTests.cs",
+      "expectedChecksum": "a5cbb71a53d9c7d93c46aea9aaeb3841c04a8e657336a924e314650f1248d390",
+      "currentChecksum": "a5cbb71a53d9c7d93c46aea9aaeb3841c04a8e657336a924e314650f1248d390",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-08T08:38:21.33951Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V115ShopPriceSessionTests.cs",
+      "expectedChecksum": "72d0e2928687c3dee9cfcc537ec45c2dab24d00561361c520b912de311b9a2a7",
+      "currentChecksum": "72d0e2928687c3dee9cfcc537ec45c2dab24d00561361c520b912de311b9a2a7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-12T03:51:35.3085717Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V116DiamondSessionTests.cs",
+      "expectedChecksum": "01b5df16fa9b3ab5b1f1ae863e8e16cf6f4ae1c3d5e90f89538da246b915cf85",
+      "currentChecksum": "01b5df16fa9b3ab5b1f1ae863e8e16cf6f4ae1c3d5e90f89538da246b915cf85",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T00:45:31.5752264Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V116E07ControlReplayTests.cs",
+      "expectedChecksum": "f4dcc8b2fa6060caed436a1fe2c9609d63ca071d84d49ddf589faf2764e61eaf",
+      "currentChecksum": "f4dcc8b2fa6060caed436a1fe2c9609d63ca071d84d49ddf589faf2764e61eaf",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T13:01:34.0888555Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V116EndlessEnchantSessionTests.cs",
+      "expectedChecksum": "5e6fb673ccc02a1cfd06863b39028aed6b853355b66f527b47355acf479da66b",
+      "currentChecksum": "5e6fb673ccc02a1cfd06863b39028aed6b853355b66f527b47355acf479da66b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T01:09:51.612014Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V116EndlessMainLineTests.cs",
+      "expectedChecksum": "b5c0edad727520884d3bb56bddb2bef52ec97673ebfc921d4083aa613ea14d50",
+      "currentChecksum": "b5c0edad727520884d3bb56bddb2bef52ec97673ebfc921d4083aa613ea14d50",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-15T00:55:47.2271938Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V116EndlessSessionTests.cs",
+      "expectedChecksum": "5215564d90e569c64c935ec982e78234a218c92c393cdfef1705a54295b56e4f",
+      "currentChecksum": "5215564d90e569c64c935ec982e78234a218c92c393cdfef1705a54295b56e4f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:05:29.6979713Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V116MergeSessionTests.cs",
+      "expectedChecksum": "db8fac42559df7cb89918c71e21a53847c69dc92df70c539ecb09f65f534f0b5",
+      "currentChecksum": "db8fac42559df7cb89918c71e21a53847c69dc92df70c539ecb09f65f534f0b5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T19:41:10.1178543Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V116ReleaseTraceTests.cs",
+      "expectedChecksum": "f4b09dcb46414d08cac1d5842480a29784e4920bb42fb56edf645145c0a3047f",
+      "currentChecksum": "f4b09dcb46414d08cac1d5842480a29784e4920bb42fb56edf645145c0a3047f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:18:22.8695296Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V116SessionTests.cs",
+      "expectedChecksum": "af8a612d3324d5c2497816700a92669d9943547fcf9d86b86122730f89242835",
+      "currentChecksum": "af8a612d3324d5c2497816700a92669d9943547fcf9d86b86122730f89242835",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T06:41:30.773763Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\Session\\V116StartingSetSessionTests.cs",
+      "expectedChecksum": "c001b87d67596a0f85761d6c764bdd81f9e1dfcd31454099eeae69a98ef1b7fe",
+      "currentChecksum": "c001b87d67596a0f85761d6c764bdd81f9e1dfcd31454099eeae69a98ef1b7fe",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-17T10:41:05.4930249Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\V15ReceiptTermsTests.cs",
+      "expectedChecksum": "472a29779120897be08e914fd0f699c546a346a89e56d91905b94938eef98575",
+      "currentChecksum": "472a29779120897be08e914fd0f699c546a346a89e56d91905b94938eef98575",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T17:07:07.6360544Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\V16PaletteSourceTests.cs",
+      "expectedChecksum": "0d004c58274be502dd59aa321639b694773946504c11d53efb411747286a685d",
+      "currentChecksum": "0d004c58274be502dd59aa321639b694773946504c11d53efb411747286a685d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-23T11:28:18.4439446Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\V21ThemeFontsTests.cs",
+      "expectedChecksum": "3c28d38b0b91f8ccbee495bef1233fa4fcf6cfb11d60e8ae28418c4cd05d56b0",
+      "currentChecksum": "3c28d38b0b91f8ccbee495bef1233fa4fcf6cfb11d60e8ae28418c4cd05d56b0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T16:16:07.1229407Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\V21TitleFontAssetTests.cs",
+      "expectedChecksum": "bebb649f5c3e4b9758beb9fc75b591f64ee4ec458ca6572264ea19b90590e866",
+      "currentChecksum": "bebb649f5c3e4b9758beb9fc75b591f64ee4ec458ca6572264ea19b90590e866",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-04T07:30:48.6132222Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\V21WrapMatrix.cs",
+      "expectedChecksum": "0c26d3d743783e59aaf7707566e5e335817666f9b7dfebc3ded3ab335f904029",
+      "currentChecksum": "0c26d3d743783e59aaf7707566e5e335817666f9b7dfebc3ded3ab335f904029",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:54:04.5169142Z"
+    },
+    {
+      "assembly": "DiceCraft.EditMode",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\EditMode\\V21WrapTests.cs",
+      "expectedChecksum": "6c3fc53f2e17f1ed4e9ee7a0d7fba85e50f40fbcc4bab75d6428496a1af8168d",
+      "currentChecksum": "6c3fc53f2e17f1ed4e9ee7a0d7fba85e50f40fbcc4bab75d6428496a1af8168d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-13T09:37:06.1285926Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art071ComboEdgesPlayModeTests.cs",
+      "expectedChecksum": "5fd9fc78d83bb3ce81be5bff9901699444dba0288ab16bba2507e059402b18e1",
+      "currentChecksum": "5fd9fc78d83bb3ce81be5bff9901699444dba0288ab16bba2507e059402b18e1",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:20:08.8805256Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art071EnchantCuePlayModeTests.cs",
+      "expectedChecksum": "e5cca491fd2a0f4a619a9c25e9c6c53823a391c58fe908617969e25819ef50dd",
+      "currentChecksum": "e5cca491fd2a0f4a619a9c25e9c6c53823a391c58fe908617969e25819ef50dd",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-09T03:07:50.3340435Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art071EnchantIntegrationPlayModeTests.cs",
+      "expectedChecksum": "68bb1ef81ad84f3b872300a44148a23b3d2bf33460e3ed10be09da7de4d1ed9c",
+      "currentChecksum": "68bb1ef81ad84f3b872300a44148a23b3d2bf33460e3ed10be09da7de4d1ed9c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T05:05:47.2366661Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art071FullArtPlayModeTests.cs",
+      "expectedChecksum": "7bcf7384a007355967a4856cc304eedd56aa7389047fae87ef079a671ea82213",
+      "currentChecksum": "7bcf7384a007355967a4856cc304eedd56aa7389047fae87ef079a671ea82213",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T16:00:33.8248275Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art071MenuTablePlayModeTests.cs",
+      "expectedChecksum": "121e07d455e1657b211657885485905458c6b2f8d68f77686ed13551e6f59ea0",
+      "currentChecksum": "121e07d455e1657b211657885485905458c6b2f8d68f77686ed13551e6f59ea0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T15:37:02.4932755Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art071StylePlayModeTests.cs",
+      "expectedChecksum": "ad09de543c31ea904a0ede259e5d8b8c031f6ed34b0e367568044bc1570e82f0",
+      "currentChecksum": "ad09de543c31ea904a0ede259e5d8b8c031f6ed34b0e367568044bc1570e82f0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T14:11:05.3850846Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art071TemporaryDicePlayModeTests.cs",
+      "expectedChecksum": "3da14f470cbd7a7b6c8a49ec2c086ef4cc0722c0e95e520caf09ecaaa4fa8527",
+      "currentChecksum": "3da14f470cbd7a7b6c8a49ec2c086ef4cc0722c0e95e520caf09ecaaa4fa8527",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:31:44.9755083Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art073PlayModeTests.cs",
+      "expectedChecksum": "becacff44076ddf658194d755eb2dd0092da78f3411add5041cf3fd945dbadd0",
+      "currentChecksum": "becacff44076ddf658194d755eb2dd0092da78f3411add5041cf3fd945dbadd0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:06:14.2062768Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07AssetLibraryPlayModeTests.cs",
+      "expectedChecksum": "578d5baecef141e5b7488d0cc89c01f17a4d05c1320493f4fdc53fcc5cbd7698",
+      "currentChecksum": "578d5baecef141e5b7488d0cc89c01f17a4d05c1320493f4fdc53fcc5cbd7698",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T17:44:05.0972024Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07BreakdownLayoutPlayModeTests.cs",
+      "expectedChecksum": "eda5f441c794905192fdbb6da84792d0e8c3ab4c70983d30ee61a35c684a296f",
+      "currentChecksum": "eda5f441c794905192fdbb6da84792d0e8c3ab4c70983d30ee61a35c684a296f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1603653Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07CardReadabilityPlayModeTests.cs",
+      "expectedChecksum": "e419874cf25fcf58a99a0c13d2c67ebfe687e0196f5d8c5afd29dc9d3e51d653",
+      "currentChecksum": "e419874cf25fcf58a99a0c13d2c67ebfe687e0196f5d8c5afd29dc9d3e51d653",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T19:04:30.7814868Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07DiceAffordanceModalPlayModeTests.cs",
+      "expectedChecksum": "ac21bef4bfc464fa97542fae33cebe4bc8a1a6c7b6a5c56b9823616630597d2f",
+      "currentChecksum": "ac21bef4bfc464fa97542fae33cebe4bc8a1a6c7b6a5c56b9823616630597d2f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1603653Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07DiceAffordancePlayModeTests.cs",
+      "expectedChecksum": "30eba9217b9038921d6b38b1a632295805f94ae5527a6ccb6a05dea0c0eec399",
+      "currentChecksum": "30eba9217b9038921d6b38b1a632295805f94ae5527a6ccb6a05dea0c0eec399",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1613661Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07DiceDetailsPlayModeTests.cs",
+      "expectedChecksum": "9d5f1c8029a22fdabb0147ae7dcdf2f3292dad3a63085fecef286058c3f6c90a",
+      "currentChecksum": "9d5f1c8029a22fdabb0147ae7dcdf2f3292dad3a63085fecef286058c3f6c90a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T23:33:15.4667876Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07DiceInteractionPlayModeTests.cs",
+      "expectedChecksum": "b34771f833f2872e55c3755d96a2f09b77cd7b9e266d2e516fedfad888755505",
+      "currentChecksum": "b34771f833f2872e55c3755d96a2f09b77cd7b9e266d2e516fedfad888755505",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T15:40:27.6234679Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07DiceLabelsPlayModeTests.cs",
+      "expectedChecksum": "a84ef85d7bd9acf6c2c2dc19aa266943607a43edb29c8d9d4fd154d724c5f2f0",
+      "currentChecksum": "a84ef85d7bd9acf6c2c2dc19aa266943607a43edb29c8d9d4fd154d724c5f2f0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1619143Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07DiceSaveRetryPlayModeTests.cs",
+      "expectedChecksum": "6f632a62b1b09d1f33c50d57e70021a86f289b0c2d4df6961c812c38fadba008",
+      "currentChecksum": "6f632a62b1b09d1f33c50d57e70021a86f289b0c2d4df6961c812c38fadba008",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:37:02.2992775Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07EdgeScreensPlayModeTests.cs",
+      "expectedChecksum": "3dc509c77bc63da47b696cc92dbb4820b75625067c8bdd26abd6eee29e6cf59a",
+      "currentChecksum": "3dc509c77bc63da47b696cc92dbb4820b75625067c8bdd26abd6eee29e6cf59a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:38:03.42857Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07ExtraCapturePlayModeTests.cs",
+      "expectedChecksum": "e8c7848246f41ddb1b0b731706beb7880537335a6187479a62a28c109312828f",
+      "currentChecksum": "e8c7848246f41ddb1b0b731706beb7880537335a6187479a62a28c109312828f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1619143Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07FinalResultPlayModeTests.cs",
+      "expectedChecksum": "c2935ae6d6997e41b3a699d0e64d1254444cce5da7d62a81e4a6fbfa8f3d32f4",
+      "currentChecksum": "c2935ae6d6997e41b3a699d0e64d1254444cce5da7d62a81e4a6fbfa8f3d32f4",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:06:01.0993448Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07FxIntegrationPlayModeTests.cs",
+      "expectedChecksum": "c96682a1665837252a02f3f7df64bd835f50500a88327dd0e6015535db3ee689",
+      "currentChecksum": "c96682a1665837252a02f3f7df64bd835f50500a88327dd0e6015535db3ee689",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T19:11:34.2349981Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07GuideLayoutPlayModeTests.cs",
+      "expectedChecksum": "2f316be147e27a5d93212a44eff9f8d051070f8abbf1dea50a0e763080a5c1b6",
+      "currentChecksum": "2f316be147e27a5d93212a44eff9f8d051070f8abbf1dea50a0e763080a5c1b6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:54:05.3096843Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07InformationPlayModeTests.cs",
+      "expectedChecksum": "3d2de8ea4f57a9b6025922989b428b4c136c65734577be8109aa8a1b4f7a8681",
+      "currentChecksum": "3d2de8ea4f57a9b6025922989b428b4c136c65734577be8109aa8a1b4f7a8681",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:16:35.5703603Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07InteractionPlayModeTests.cs",
+      "expectedChecksum": "28587c1c45f97243c03e57047ecbbf133bcf6f6b33e2be9d7a52743d4a65c98c",
+      "currentChecksum": "28587c1c45f97243c03e57047ecbbf133bcf6f6b33e2be9d7a52743d4a65c98c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:40:28.3837868Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07LegacyUiNavigationPlayModeTests.cs",
+      "expectedChecksum": "1791d1afa5a2da70fa32af9dab1ace541ee77e5e9e4102385a11341d842aff94",
+      "currentChecksum": "1791d1afa5a2da70fa32af9dab1ace541ee77e5e9e4102385a11341d842aff94",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T02:40:20.9626473Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07LoadingThreadSpikePlayModeTests.cs",
+      "expectedChecksum": "0b0dc9f1d9c9bc6cdc91d98ec77376b26afd8a91e9ab2017d6e61f93b2018811",
+      "currentChecksum": "0b0dc9f1d9c9bc6cdc91d98ec77376b26afd8a91e9ab2017d6e61f93b2018811",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T16:45:40.4060999Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07LoadingUiPlayModeTests.cs",
+      "expectedChecksum": "28a483c32d6e501bba61e0328425cb0050eba830dab62dcced9adb9d68444b78",
+      "currentChecksum": "28a483c32d6e501bba61e0328425cb0050eba830dab62dcced9adb9d68444b78",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.162431Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07PanelGlyphPlayModeTests.cs",
+      "expectedChecksum": "077cadb542812a5584ba7a4179c051eb3288749adf01fc4a87bc6426b1da11f4",
+      "currentChecksum": "077cadb542812a5584ba7a4179c051eb3288749adf01fc4a87bc6426b1da11f4",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-02T01:30:18.2064088Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07PanelsAndHintsPlayModeTests.cs",
+      "expectedChecksum": "39aeb69459026c9786704e810f4bdcd2ce4d9771bec1ed7fccd25c935d773954",
+      "currentChecksum": "39aeb69459026c9786704e810f4bdcd2ce4d9771bec1ed7fccd25c935d773954",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T13:53:18.3654632Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07PostEffectsPlayModeTests.cs",
+      "expectedChecksum": "5695207e9445734739ce61d3569072decce2621e81e61509a2d070576ba395bc",
+      "currentChecksum": "5695207e9445734739ce61d3569072decce2621e81e61509a2d070576ba395bc",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:54:05.1613762Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07PostReworkPlayModeTests.cs",
+      "expectedChecksum": "4e98d4c0bdf2e27b3277f857760cd90f67c273a3ca6f74b91bc256cbb105fc7f",
+      "currentChecksum": "4e98d4c0bdf2e27b3277f857760cd90f67c273a3ca6f74b91bc256cbb105fc7f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1629452Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07QualifiedLayoutPlayModeTests.cs",
+      "expectedChecksum": "457d286ab6f810284fc5e1e61d6ced38b5fd5040471d3b33438ed53efa8e5310",
+      "currentChecksum": "457d286ab6f810284fc5e1e61d6ced38b5fd5040471d3b33438ed53efa8e5310",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1634672Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07RemoteScrollPlayModeTests.cs",
+      "expectedChecksum": "b6d6814d1498748f4b43bb6562a3cc59e6d5dba554b97d12968c7798049433e1",
+      "currentChecksum": "b6d6814d1498748f4b43bb6562a3cc59e6d5dba554b97d12968c7798049433e1",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1634672Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07ResourceDiagnosticPlayModeTests.cs",
+      "expectedChecksum": "d16515d35c866681d6e51b4d281c61e9b3de50e2e6e7709fd62f27886d3f0a8a",
+      "currentChecksum": "d16515d35c866681d6e51b4d281c61e9b3de50e2e6e7709fd62f27886d3f0a8a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1639873Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07ResultRowsPlayModeTests.cs",
+      "expectedChecksum": "6256596a8fecc8cd2fc0f83b1337a336480a7b9eff9e066f3d4c6340aabdcd0a",
+      "currentChecksum": "6256596a8fecc8cd2fc0f83b1337a336480a7b9eff9e066f3d4c6340aabdcd0a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:31:44.9775584Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07ScoreDrawerPlayModeTests.cs",
+      "expectedChecksum": "71d4e47fe5a9be95da882371699d8efc963dc97290dd2d71408827d7cf78f006",
+      "currentChecksum": "71d4e47fe5a9be95da882371699d8efc963dc97290dd2d71408827d7cf78f006",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T15:37:02.4937861Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07ScoreLabelsPlayModeTests.cs",
+      "expectedChecksum": "6c91f4891df220b82ccf58d61c91da12abde5f734b083831bc0594865fcdae7e",
+      "currentChecksum": "6c91f4891df220b82ccf58d61c91da12abde5f734b083831bc0594865fcdae7e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T19:09:21.0057553Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07SettlementBackdropPlayModeTests.cs",
+      "expectedChecksum": "c0be10eca7def10cc1eba997215cebc0781b4df49bd20db5cc5109b3164fd5cc",
+      "currentChecksum": "c0be10eca7def10cc1eba997215cebc0781b4df49bd20db5cc5109b3164fd5cc",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:37:02.3051926Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07SettlementLegacyPlayModeTests.cs",
+      "expectedChecksum": "1ad85f0aa818de7314649172433975106270b9da3a19ec4d9b19645514413101",
+      "currentChecksum": "1ad85f0aa818de7314649172433975106270b9da3a19ec4d9b19645514413101",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1650114Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07SettlementRetryPlayModeTests.cs",
+      "expectedChecksum": "5609fb63c47cb1527a6ecfcf8a8af9a6a2ff6b2726b874fc85ce5382cf78c804",
+      "currentChecksum": "5609fb63c47cb1527a6ecfcf8a8af9a6a2ff6b2726b874fc85ce5382cf78c804",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T06:52:24.8042864Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07ShopEntrancePlayModeTests.cs",
+      "expectedChecksum": "d556ebb122b0a00b7f9b7c8b76e08f7a11c91311b9df5f86faa0eb4bf845ec67",
+      "currentChecksum": "d556ebb122b0a00b7f9b7c8b76e08f7a11c91311b9df5f86faa0eb4bf845ec67",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T17:06:35.5625487Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07ShopInterestPlayModeTests.cs",
+      "expectedChecksum": "f7d0f88a3bb59582c6e48e448563589adbe5dd450f19f4c3d3b6fe50d2a7956e",
+      "currentChecksum": "f7d0f88a3bb59582c6e48e448563589adbe5dd450f19f4c3d3b6fe50d2a7956e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1650114Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07StageMotionPlayModeTests.cs",
+      "expectedChecksum": "48ef9635988d6cfbe7e981e6f6b0a8b84bc1df20193d386cc3cc69dbb2598363",
+      "currentChecksum": "48ef9635988d6cfbe7e981e6f6b0a8b84bc1df20193d386cc3cc69dbb2598363",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:37:02.3061934Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07StatusRecoveryPlayModeTests.cs",
+      "expectedChecksum": "515535e63899f3cf65990c492312828709e68fa654a9fe82d3454b623ac619c7",
+      "currentChecksum": "515535e63899f3cf65990c492312828709e68fa654a9fe82d3454b623ac619c7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T15:37:02.4937861Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07ToastPlayModeTests.cs",
+      "expectedChecksum": "8e92316c8a9610ce759665cc53cfd85850d648602cbf2467acd47c1652c352bc",
+      "currentChecksum": "8e92316c8a9610ce759665cc53cfd85850d648602cbf2467acd47c1652c352bc",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1655323Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07TransactionGlyphPlayModeTests.cs",
+      "expectedChecksum": "4168d5e8c1d6c583e09ad141239daa1048cd7cea54b3804b4ad7ea99f24be039",
+      "currentChecksum": "4168d5e8c1d6c583e09ad141239daa1048cd7cea54b3804b4ad7ea99f24be039",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T03:59:27.4256919Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07TransactionPlayModeTests.cs",
+      "expectedChecksum": "36ec572c73b0ef2883b80e37f07d8887704c9d3f49abda327537efef77a55b67",
+      "currentChecksum": "36ec572c73b0ef2883b80e37f07d8887704c9d3f49abda327537efef77a55b67",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-30T21:08:46.0066772Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07UpgradeVisualPlayModeTests.cs",
+      "expectedChecksum": "64fe4f76ae9a25ca4b2a58239d3a25f2947e1ca8be9dfc2e2bc8ede93911f737",
+      "currentChecksum": "64fe4f76ae9a25ca4b2a58239d3a25f2947e1ca8be9dfc2e2bc8ede93911f737",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1655323Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Art07WalletPlayModeTests.cs",
+      "expectedChecksum": "25fd5813fedc84a7caae8e6fec1e1266b738ce236067a3d22704faf19569d1a7",
+      "currentChecksum": "25fd5813fedc84a7caae8e6fec1e1266b738ce236067a3d22704faf19569d1a7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1655323Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\FailureAndInputPlayModeTests.cs",
+      "expectedChecksum": "4cfe662226de8eb841a579e5192efaa0a52d805c531e1fd54cb99c4f4c8247f2",
+      "currentChecksum": "4cfe662226de8eb841a579e5192efaa0a52d805c531e1fd54cb99c4f4c8247f2",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T04:03:47.0076818Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\GameplayPlayModeTests.cs",
+      "expectedChecksum": "bf994a3779f5372afd283c2d3dff2968bca6a855ef93b46fab9b97563678c714",
+      "currentChecksum": "bf994a3779f5372afd283c2d3dff2968bca6a855ef93b46fab9b97563678c714",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T18:08:04.1771731Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Presentation07\\Art07FixturePlayModeTests.cs",
+      "expectedChecksum": "c51c034b88b154a3424e10312557fed2bd8da713726c5536601013117250f8eb",
+      "currentChecksum": "c51c034b88b154a3424e10312557fed2bd8da713726c5536601013117250f8eb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:06:00.9377584Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Presentation07\\DiceArt07PlayModeTests.cs",
+      "expectedChecksum": "e9fd7fd616e22d0d7f88c42a34a22c2504f3a8bf958b803686380df8c2e230ab",
+      "currentChecksum": "e9fd7fd616e22d0d7f88c42a34a22c2504f3a8bf958b803686380df8c2e230ab",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-08T18:27:31.9272164Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\Presentation07\\PresentationAudioPlayModeTests.cs",
+      "expectedChecksum": "457e6c90b29dceaa20436eee8f72b4f54f0140fbae3cf300964e4d2b18173ca1",
+      "currentChecksum": "457e6c90b29dceaa20436eee8f72b4f54f0140fbae3cf300964e4d2b18173ca1",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T17:43:18.2740171Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\ShopBoundaryPlayModeTests.cs",
+      "expectedChecksum": "63c27cc9bc48007eba2fa454adf3eb32ba94291272390cbc9d5573c9f0cecadb",
+      "currentChecksum": "63c27cc9bc48007eba2fa454adf3eb32ba94291272390cbc9d5573c9f0cecadb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T17:13:22.5807129Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\SubmissionHistoryPlayModeTests.cs",
+      "expectedChecksum": "a25b45d4dddd0425850a0e127bb1d518753ca0f5dd13689b2384dc204aba8915",
+      "currentChecksum": "a25b45d4dddd0425850a0e127bb1d518753ca0f5dd13689b2384dc204aba8915",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T20:05:02.943025Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\UiBoundaryPlayModeTests.cs",
+      "expectedChecksum": "b46a6f850ec80e90ee61b50b79236b8d201c0e717a72b65f45ddbb888e8d1fcd",
+      "currentChecksum": "b46a6f850ec80e90ee61b50b79236b8d201c0e717a72b65f45ddbb888e8d1fcd",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-26T19:54:04.7517454Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\UiPoolingPlayModeTests.cs",
+      "expectedChecksum": "0cb0b32aec15182aa95eba2082f1046e7eed9146b86a90657b8f53d97acd1455",
+      "currentChecksum": "0cb0b32aec15182aa95eba2082f1046e7eed9146b86a90657b8f53d97acd1455",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-17T17:42:21.9207712Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V05InterfacePlayModeTests.cs",
+      "expectedChecksum": "6b9f87a0ad82b06f17c944fd8bd3a4bc2d9098bdbd35f91540ed3dea5fa028d6",
+      "currentChecksum": "6b9f87a0ad82b06f17c944fd8bd3a4bc2d9098bdbd35f91540ed3dea5fa028d6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:08:56.7853652Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V06RuntimePlayModeTests.cs",
+      "expectedChecksum": "7c8a0047f7a901622ea615deaa672eabbf114f3fc093718f9d4761f6ed106ab7",
+      "currentChecksum": "7c8a0047f7a901622ea615deaa672eabbf114f3fc093718f9d4761f6ed106ab7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T13:53:18.3646081Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V06TargetSelectionPlayModeTests.cs",
+      "expectedChecksum": "44eb19205e41c44e7ce6ceed61d32b79d424e0965c66ebffab983b37cd5fde21",
+      "currentChecksum": "44eb19205e41c44e7ce6ceed61d32b79d424e0965c66ebffab983b37cd5fde21",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-23T12:36:50.6421895Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V09PlayModeTests.cs",
+      "expectedChecksum": "863aba4febbf96eb6d149c06e3fb47ed4d082b13d4f45798028d99cef0e44a00",
+      "currentChecksum": "863aba4febbf96eb6d149c06e3fb47ed4d082b13d4f45798028d99cef0e44a00",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T04:05:18.2846402Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V10PlayModeTests.cs",
+      "expectedChecksum": "68387471d857c56e4ef50be2077bb49a748c76c09c07e122441901db1954da69",
+      "currentChecksum": "68387471d857c56e4ef50be2077bb49a748c76c09c07e122441901db1954da69",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-12T03:51:35.3085717Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V111InteractionsPlayModeTests.cs",
+      "expectedChecksum": "73cec334f9a584adbd469f359372dcf9bce3cae0b0a408be0c02fef0bb6a60e7",
+      "currentChecksum": "73cec334f9a584adbd469f359372dcf9bce3cae0b0a408be0c02fef0bb6a60e7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T15:39:15.3507962Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V112BossPlayModeTests.cs",
+      "expectedChecksum": "5b7526284e1de12fd3133b91d73206944005b3bcd1ec321725aae4a648d9a574",
+      "currentChecksum": "5b7526284e1de12fd3133b91d73206944005b3bcd1ec321725aae4a648d9a574",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:17:29.3631181Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114ActionsAndDragPlayModeTests.cs",
+      "expectedChecksum": "0d06dcbd3631e7bdebf0839039e1290a056abef2a939f6e9bf76101063b28867",
+      "currentChecksum": "0d06dcbd3631e7bdebf0839039e1290a056abef2a939f6e9bf76101063b28867",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-11T00:56:30.6402028Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114CardContextPlayModeTests.cs",
+      "expectedChecksum": "2f1fbbf223b8ceb6a5b9ddc412a134dca59362f72237110bc8f3877230df19a6",
+      "currentChecksum": "2f1fbbf223b8ceb6a5b9ddc412a134dca59362f72237110bc8f3877230df19a6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T12:58:02.6139622Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114CardPlayModeTests.cs",
+      "expectedChecksum": "a8e941349d67022abe9afd41bf337b74f67707f61c9caf1e3ee6139118539c7e",
+      "currentChecksum": "a8e941349d67022abe9afd41bf337b74f67707f61c9caf1e3ee6139118539c7e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T07:47:58.795842Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114ContourWidthTrialTests.cs",
+      "expectedChecksum": "2c551a242ccd01520c6796e89b1cf7ac64b4b6e9504940e2df82595e90f26695",
+      "currentChecksum": "2c551a242ccd01520c6796e89b1cf7ac64b4b6e9504940e2df82595e90f26695",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T03:16:18.8304153Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114Cp1PairPlayModeTests.cs",
+      "expectedChecksum": "12dd7fb2276671e0913bd78c05377c6897b8595e04cd709cb3f07bd135e93663",
+      "currentChecksum": "12dd7fb2276671e0913bd78c05377c6897b8595e04cd709cb3f07bd135e93663",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:17:44.872545Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114DiceAaEvidencePlayModeTests.cs",
+      "expectedChecksum": "e4fa116fcbc3c886865d0628db330d347f2b4383f19ee9a49242a18a7a063382",
+      "currentChecksum": "e4fa116fcbc3c886865d0628db330d347f2b4383f19ee9a49242a18a7a063382",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:46:19.888114Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114DiceBenchmarkPlayModeTests.cs",
+      "expectedChecksum": "b1b77d17c3c0d19f5ac144052847caf87a5a2b8a3af39d0201bf28fd5f05b6ee",
+      "currentChecksum": "b1b77d17c3c0d19f5ac144052847caf87a5a2b8a3af39d0201bf28fd5f05b6ee",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:46:19.888114Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114DiceCapturePlayModeTests.cs",
+      "expectedChecksum": "f5393865b82609638000377a5366f2c8e4fe7ae6f236564c319ef8e2aa08bfbe",
+      "currentChecksum": "f5393865b82609638000377a5366f2c8e4fe7ae6f236564c319ef8e2aa08bfbe",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:05:11.2836619Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114DiceDetailsPlayModeTests.cs",
+      "expectedChecksum": "f219b80caab52e54f92ce67ad8d07c964479765ed68d383c078293755442456d",
+      "currentChecksum": "f219b80caab52e54f92ce67ad8d07c964479765ed68d383c078293755442456d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:31:44.9817012Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114DiceGeometryWindowTests.cs",
+      "expectedChecksum": "bdde72476930c2230dcc647449170fd59d3138ee95aeb93c10bfd84d0a16b809",
+      "currentChecksum": "bdde72476930c2230dcc647449170fd59d3138ee95aeb93c10bfd84d0a16b809",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T18:49:08.098295Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114DiceMaterialPlayModeTests.cs",
+      "expectedChecksum": "9880ef4a71433ad575b04e0d934a2195277748bea828eb446176628f43ad0c96",
+      "currentChecksum": "9880ef4a71433ad575b04e0d934a2195277748bea828eb446176628f43ad0c96",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T12:20:06.091494Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114DicePlayModeTests.cs",
+      "expectedChecksum": "122571c6a1ed8083b05374d71e98999ad7603a5fb5bc0f300266457c115608a0",
+      "currentChecksum": "122571c6a1ed8083b05374d71e98999ad7603a5fb5bc0f300266457c115608a0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T12:32:24.0274991Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114ForegroundEdgePlayModeTests.cs",
+      "expectedChecksum": "62b91079bcbbb1196dca22b3e8c64f8d3a001a7a8750d1af49809365301566fa",
+      "currentChecksum": "62b91079bcbbb1196dca22b3e8c64f8d3a001a7a8750d1af49809365301566fa",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T03:46:12.0763493Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114GlyphAttributionPlayModeTests.cs",
+      "expectedChecksum": "318623f569f2b93584b72dd6c04de237bd1e9e91bfcb13cbce67e67845fd5168",
+      "currentChecksum": "318623f569f2b93584b72dd6c04de237bd1e9e91bfcb13cbce67e67845fd5168",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T12:03:19.6866219Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114GrowthJourneyPlayModeTests.cs",
+      "expectedChecksum": "082f57ee76a2f1d2eb6e7bebb07ed6252118291cb274f921879e3eadd417e435",
+      "currentChecksum": "082f57ee76a2f1d2eb6e7bebb07ed6252118291cb274f921879e3eadd417e435",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T07:35:01.8633393Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114InteractionCapturePlayModeTests.cs",
+      "expectedChecksum": "8ddd915731cd17ebd8a83373e83ad1c463d43578de54a00c5dfb9071eb7d075b",
+      "currentChecksum": "8ddd915731cd17ebd8a83373e83ad1c463d43578de54a00c5dfb9071eb7d075b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:09:03.9979795Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114LootTextPlayModeTests.cs",
+      "expectedChecksum": "c242d86c9b4a27a16464350acdd02c279dfde88fb74f76bb8dc4a659bab1a490",
+      "currentChecksum": "c242d86c9b4a27a16464350acdd02c279dfde88fb74f76bb8dc4a659bab1a490",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T14:47:50.5881769Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114MenuDicePlayModeTests.cs",
+      "expectedChecksum": "a2b3941ec4519b0bb94e8359723f4558407a85942e94d5274ef1f6b6b0a3a8e4",
+      "currentChecksum": "a2b3941ec4519b0bb94e8359723f4558407a85942e94d5274ef1f6b6b0a3a8e4",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T12:17:09.9476226Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114MenuInkPlayModeTests.cs",
+      "expectedChecksum": "7d0bf6d23599110e44d154b8ae2bd16108eb020653eaa88b964882263e445440",
+      "currentChecksum": "7d0bf6d23599110e44d154b8ae2bd16108eb020653eaa88b964882263e445440",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T15:37:02.4947819Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114ResolutionPlayModeTests.cs",
+      "expectedChecksum": "0832c86e1530f731bbdf230cca67952ec956a08e90e9b2fa6f16897ff2034323",
+      "currentChecksum": "0832c86e1530f731bbdf230cca67952ec956a08e90e9b2fa6f16897ff2034323",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T13:15:16.5216341Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114ShopPlayModeTests.cs",
+      "expectedChecksum": "3021b1bc609f8c2a61b66ce6ac01afb82b22c4530882ac14de7a4eef785a3bff",
+      "currentChecksum": "3021b1bc609f8c2a61b66ce6ac01afb82b22c4530882ac14de7a4eef785a3bff",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:20:50.8749493Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114ThemeFaceCachePlayModeTests.cs",
+      "expectedChecksum": "cffc80013f1cb350048960f99b1cf759ee1944d2f90514502f72fa08acfdaa10",
+      "currentChecksum": "cffc80013f1cb350048960f99b1cf759ee1944d2f90514502f72fa08acfdaa10",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:26:10.239769Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V114ThemeRolloutPlayModeTests.cs",
+      "expectedChecksum": "493f0fc7f3a4e4680826398e69e035fc1b881f06e5d02a3a05511008dc1bab43",
+      "currentChecksum": "493f0fc7f3a4e4680826398e69e035fc1b881f06e5d02a3a05511008dc1bab43",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T12:16:43.3420288Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V115DifficultyPlayModeTests.cs",
+      "expectedChecksum": "327d1e495017e9ab5f13987b9a8f0d2da825114b5e7075f15ef1d7c14141eda5",
+      "currentChecksum": "327d1e495017e9ab5f13987b9a8f0d2da825114b5e7075f15ef1d7c14141eda5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T11:29:08.4982566Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V115GrowthEventsPlayModeTests.cs",
+      "expectedChecksum": "4710124c2a25fadebc9a740e061ea82d8a8c579e4f3ca665f29cb3fe0d0f2910",
+      "currentChecksum": "4710124c2a25fadebc9a740e061ea82d8a8c579e4f3ca665f29cb3fe0d0f2910",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-08T08:45:46.2158542Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V115ReviewCapturePlayModeTests.cs",
+      "expectedChecksum": "54d6bdc04a38a664e730c9fd9355ca713f362b40b0f0181c8d04ed13c0112223",
+      "currentChecksum": "54d6bdc04a38a664e730c9fd9355ca713f362b40b0f0181c8d04ed13c0112223",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-10T06:50:04.0133676Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V115ReviewRound6PlayModeTests.cs",
+      "expectedChecksum": "b61220f5e8a66f64d0a2a8346aa86e565313a3655142f4796ba27d5b6079cb54",
+      "currentChecksum": "b61220f5e8a66f64d0a2a8346aa86e565313a3655142f4796ba27d5b6079cb54",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-12T03:51:35.3095841Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V115ScorePlayModeTests.cs",
+      "expectedChecksum": "6091aeed848e6db168054814aca66daeb623bf65389d0ad004ce1e37deb8d06e",
+      "currentChecksum": "6091aeed848e6db168054814aca66daeb623bf65389d0ad004ce1e37deb8d06e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T07:40:27.0340983Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V116BoomerangPlayModeTests.cs",
+      "expectedChecksum": "610fca4b272cf98dd8ee12e9335e4b2b8fce7790639dd2dd6eb5d7f1ffe6bbe8",
+      "currentChecksum": "610fca4b272cf98dd8ee12e9335e4b2b8fce7790639dd2dd6eb5d7f1ffe6bbe8",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:11:04.6425182Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V116CardFacePlayModeTests.cs",
+      "expectedChecksum": "c4740e21f313ec4f2d973baadd57ae16a34452dbf032b4846ae5b616a0cb1bc7",
+      "currentChecksum": "c4740e21f313ec4f2d973baadd57ae16a34452dbf032b4846ae5b616a0cb1bc7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:25:17.5344834Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V116EndlessPlayModeTests.cs",
+      "expectedChecksum": "805232e24d8f81f1f9306dbb8eed6f7fb4e4b3ed7ac6153ac0537319fb52492a",
+      "currentChecksum": "805232e24d8f81f1f9306dbb8eed6f7fb4e4b3ed7ac6153ac0537319fb52492a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:06:39.6875992Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V116NewRunPlayModeTests.cs",
+      "expectedChecksum": "6a4e8d8dc64b55d3e6726a21ff652eacc3fe37a7b87fe379511034db5eabe8b9",
+      "currentChecksum": "6a4e8d8dc64b55d3e6726a21ff652eacc3fe37a7b87fe379511034db5eabe8b9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:14:33.9694908Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V116NumbersDebugPlayModeTests.cs",
+      "expectedChecksum": "817f66a2d5b292f5b48ed7864dd8aa66260406f22359a5fa8f3adaa3a42c41c9",
+      "currentChecksum": "817f66a2d5b292f5b48ed7864dd8aa66260406f22359a5fa8f3adaa3a42c41c9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:14:34.4384916Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V116RandomReadoutPlayModeTests.cs",
+      "expectedChecksum": "e0d69c0b132fab50e56a8b19ea9023b760698e72bb6fc53eed53ed72dbf78efc",
+      "currentChecksum": "e0d69c0b132fab50e56a8b19ea9023b760698e72bb6fc53eed53ed72dbf78efc",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:10:39.0403103Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V116ShopLootPlayModeTests.cs",
+      "expectedChecksum": "29dc9f962964ebdb1357ea32ec1f9f7e5c53db9781e5b6cdf1223c4bf2c0b5c8",
+      "currentChecksum": "29dc9f962964ebdb1357ea32ec1f9f7e5c53db9781e5b6cdf1223c4bf2c0b5c8",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:25:18.0068473Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V116W8aPlayModeTests.cs",
+      "expectedChecksum": "1c01b3c0d766b862ac8120b536bf56603337cfc4391accc883a04635cce118af",
+      "currentChecksum": "1c01b3c0d766b862ac8120b536bf56603337cfc4391accc883a04635cce118af",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T18:26:50.8549914Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V11PlayScreenAxPlayModeTests.cs",
+      "expectedChecksum": "982a06b102963ae72e46c24af9a889c10cedf83ccd520e4ef59990b5198125b9",
+      "currentChecksum": "982a06b102963ae72e46c24af9a889c10cedf83ccd520e4ef59990b5198125b9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:31:44.9902135Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V11PlayScreenPlayModeTests.cs",
+      "expectedChecksum": "8b5a0d5f50edd90a7e7ce23748a70d0e71616d1c69109039be378f3403b16ff4",
+      "currentChecksum": "8b5a0d5f50edd90a7e7ce23748a70d0e71616d1c69109039be378f3403b16ff4",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1665627Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V11PlayScreenW11bPlayModeTests.cs",
+      "expectedChecksum": "c8783d961620eda132ccbcbde9b7b7a8bc1bd486631195f7b5434bfff88df911",
+      "currentChecksum": "c8783d961620eda132ccbcbde9b7b7a8bc1bd486631195f7b5434bfff88df911",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:54:04.4118158Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V11PlayScreenW11cPlayModeTests.cs",
+      "expectedChecksum": "f47d00cf58ab9c7a2a0db4ca51a4a9ff0849a5e9f61e860755ebc02829e907fe",
+      "currentChecksum": "f47d00cf58ab9c7a2a0db4ca51a4a9ff0849a5e9f61e860755ebc02829e907fe",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1670759Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V11TextP0PlayModeTests.cs",
+      "expectedChecksum": "37eff9a95a7094faaf066690965c18b93db8bc5c2f40de27a25a594653676825",
+      "currentChecksum": "37eff9a95a7094faaf066690965c18b93db8bc5c2f40de27a25a594653676825",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T18:22:52.1701954Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V11ThemePlayModeTests.cs",
+      "expectedChecksum": "4b4cf50d2c52f9e3e7d8a2f817990f74904fa6ad642d382786d25466fd537aa7",
+      "currentChecksum": "4b4cf50d2c52f9e3e7d8a2f817990f74904fa6ad642d382786d25466fd537aa7",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T23:50:15.9648573Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V13CardTemplatePlayModeTests.cs",
+      "expectedChecksum": "e8f6c9f89df21ed166fa2cbd88f01c585794a9f057fa58439051d4d21f1275ea",
+      "currentChecksum": "e8f6c9f89df21ed166fa2cbd88f01c585794a9f057fa58439051d4d21f1275ea",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T16:10:44.3861449Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V14ShopPlayModeTests.cs",
+      "expectedChecksum": "527a2d0d50b11b25964e580fc9089c10af1deca689312fd5a5c31e61a8d9e298",
+      "currentChecksum": "527a2d0d50b11b25964e580fc9089c10af1deca689312fd5a5c31e61a8d9e298",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:40:28.3847881Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V15LootCoveragePlayModeTests.cs",
+      "expectedChecksum": "d6a117f0b49032eb5bdf20d204ca1cad6cc7f3dffd87f9a28f9c92fd378b1f4e",
+      "currentChecksum": "d6a117f0b49032eb5bdf20d204ca1cad6cc7f3dffd87f9a28f9c92fd378b1f4e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-10T00:27:50.0371524Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V15LootPlayModeTests.cs",
+      "expectedChecksum": "fb845a0311ac626c6221fbb3354ff27dc1614aa6ad0b6f1d17ea658b89d07bfb",
+      "currentChecksum": "fb845a0311ac626c6221fbb3354ff27dc1614aa6ad0b6f1d17ea658b89d07bfb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T23:43:57.6179686Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V15ResultsAndEntryPlayModeTests.cs",
+      "expectedChecksum": "6627976c49cee290d6aae2144f2b6db186b667c0036e4e7ffe0aeb62963f1a67",
+      "currentChecksum": "6627976c49cee290d6aae2144f2b6db186b667c0036e4e7ffe0aeb62963f1a67",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1681056Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V15SettlementPlayModeTests.cs",
+      "expectedChecksum": "10f7084a285994a3a1315b72460b06f69b6333431ba73819cba8834a1c0fc0ce",
+      "currentChecksum": "10f7084a285994a3a1315b72460b06f69b6333431ba73819cba8834a1c0fc0ce",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T11:26:05.7161433Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V16AccessibilityMetricsPlayModeTests.cs",
+      "expectedChecksum": "25108c39cf40dbc627fb78ab0be7fa325b091e2907e3c0b5e314724fab8e7e2f",
+      "currentChecksum": "25108c39cf40dbc627fb78ab0be7fa325b091e2907e3c0b5e314724fab8e7e2f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1686179Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V16DisplayAndThemeInputPlayModeTests.cs",
+      "expectedChecksum": "0f50a78840de6b5bb75ce4d75c34e38ec8cfb0a1f6a497bb6abaa19dae9770c0",
+      "currentChecksum": "0f50a78840de6b5bb75ce4d75c34e38ec8cfb0a1f6a497bb6abaa19dae9770c0",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1686179Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V16GuideAndModalPlayModeTests.cs",
+      "expectedChecksum": "a279bf7bf36b184b4255e7e59f3be5f4194fe5d3de7d58122cece641d79ec612",
+      "currentChecksum": "a279bf7bf36b184b4255e7e59f3be5f4194fe5d3de7d58122cece641d79ec612",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:19:38.5121651Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V16MenuSettingsPlayModeTests.cs",
+      "expectedChecksum": "75bd6a3d24d285d7d33b20cb06426da8811f52592b52985f01846e0cfd6d43f6",
+      "currentChecksum": "75bd6a3d24d285d7d33b20cb06426da8811f52592b52985f01846e0cfd6d43f6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:54:04.6872145Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V16StagesPlayModeTests.cs",
+      "expectedChecksum": "735100fee9a456804199df8a9c1919494db458c585f7c9f0b3175aa489ef380d",
+      "currentChecksum": "735100fee9a456804199df8a9c1919494db458c585f7c9f0b3175aa489ef380d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T13:53:18.3654632Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V16bPopupMatrixPlayModeTests.cs",
+      "expectedChecksum": "17aaebd9bcefcb0d2faa6224ce134eb852a15543a1dac894a7eb61378a1d0cfe",
+      "currentChecksum": "17aaebd9bcefcb0d2faa6224ce134eb852a15543a1dac894a7eb61378a1d0cfe",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.169131Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V17MenuTrayPlayModeTests.cs",
+      "expectedChecksum": "ede9106d3c6b81c14cd544b2c45ff0ecb971c48748aeabc62528294dcf37cc1a",
+      "currentChecksum": "ede9106d3c6b81c14cd544b2c45ff0ecb971c48748aeabc62528294dcf37cc1a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-12T03:51:35.3101008Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V17SubmitIconPlayModeTests.cs",
+      "expectedChecksum": "1e49c540ac27db74b3878406119e8470a6f56fda870a5429a7e3669a1656dd94",
+      "currentChecksum": "1e49c540ac27db74b3878406119e8470a6f56fda870a5429a7e3669a1656dd94",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1696464Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V18ChapterRolloutPlayModeTests.cs",
+      "expectedChecksum": "607da30188e21e852e310d41afd019ac0f1c8473d4decb2c3f05e021e896ce7c",
+      "currentChecksum": "607da30188e21e852e310d41afd019ac0f1c8473d4decb2c3f05e021e896ce7c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:40:28.3847881Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V18ChapterTablesPlayModeTests.cs",
+      "expectedChecksum": "654d8e9bfd89585811af9c21eae7405b355b3a0b458ace4c53e0963b7e176a8b",
+      "currentChecksum": "654d8e9bfd89585811af9c21eae7405b355b3a0b458ace4c53e0963b7e176a8b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-06T05:40:28.3847881Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V21CardWrapPlayModeTests.cs",
+      "expectedChecksum": "1891526bc2c51eed1e4dd02f8214cf258df00a25e525061e5b9e851cd67ed1bb",
+      "currentChecksum": "1891526bc2c51eed1e4dd02f8214cf258df00a25e525061e5b9e851cd67ed1bb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T13:53:18.3659682Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V21TitleFontPlayModeTests.cs",
+      "expectedChecksum": "40091850031bb6c53e1b46c9bc5e52155e46d3952c1aea416adf5da2fbc0d13c",
+      "currentChecksum": "40091850031bb6c53e1b46c9bc5e52155e46d3952c1aea416adf5da2fbc0d13c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-03T08:00:58.2285717Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V24AppendixPlayModeTests.cs",
+      "expectedChecksum": "32c950bec53210affc0a80a739a84cad2235351deb8a86888ff59f3b8cd5933c",
+      "currentChecksum": "32c950bec53210affc0a80a739a84cad2235351deb8a86888ff59f3b8cd5933c",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:02:43.6528883Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V24ContentTextPlayModeTests.cs",
+      "expectedChecksum": "b1843a13e12c2d5801c6e40207d534e5473d94af390ca521d57a751a36ce1d7b",
+      "currentChecksum": "b1843a13e12c2d5801c6e40207d534e5473d94af390ca521d57a751a36ce1d7b",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-07T11:19:51.0960525Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V24ScreenWalkPlayModeTests.cs",
+      "expectedChecksum": "bd2e0b46d4675b3f288f743165bf541c73828587a6bdd7e56cd2cf924d021420",
+      "currentChecksum": "bd2e0b46d4675b3f288f743165bf541c73828587a6bdd7e56cd2cf924d021420",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-03T19:54:18.9285606Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V25HistoricalEnchantmentPlayModeTests.cs",
+      "expectedChecksum": "1cc81ab47c80ca56b14068c7306a7f5d03e52747b911f7c8e875cc5f5a4e5429",
+      "currentChecksum": "1cc81ab47c80ca56b14068c7306a7f5d03e52747b911f7c8e875cc5f5a4e5429",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T17:46:34.6727021Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\V26ReleaseNavigationSmokePlayModeTests.cs",
+      "expectedChecksum": "808ab65c222530891de36a77c90b7818d4b1e52cded2ea74830ac9558501dc52",
+      "currentChecksum": "808ab65c222530891de36a77c90b7818d4b1e52cded2ea74830ac9558501dc52",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:26:34.2367216Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20XIdentityCapturePlayModeTests.cs",
+      "expectedChecksum": "e752461a9fdee8a3ca475a073a5184aef80ae39611bdf31b4f7a3018e413ecfd",
+      "currentChecksum": "e752461a9fdee8a3ca475a073a5184aef80ae39611bdf31b4f7a3018e413ecfd",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-17T23:32:40.020345Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20XPointerIsolationPlayModeTests.cs",
+      "expectedChecksum": "708ea818318614c932714d993d5bcc2b8e345eb20af7e516ac1e8727c567b7e9",
+      "currentChecksum": "708ea818318614c932714d993d5bcc2b8e345eb20af7e516ac1e8727c567b7e9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1712001Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20XTableTextPlayModeTests.cs",
+      "expectedChecksum": "fe4200aa484f1f3705c81c095d9861de3ce590aa7cca531718ec14ab620ee530",
+      "currentChecksum": "fe4200aa484f1f3705c81c095d9861de3ce590aa7cca531718ec14ab620ee530",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T17:47:47.220603Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20XThemeInterfacePlayModeTests.cs",
+      "expectedChecksum": "3661796da32821a5348aea7ada0b815a74d21c8f1230821727d35b5768e40314",
+      "currentChecksum": "3661796da32821a5348aea7ada0b815a74d21c8f1230821727d35b5768e40314",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T17:07:07.7315295Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20XbEffectColoursPlayModeTests.cs",
+      "expectedChecksum": "76b2d311d63b868ef9109f2f988744b7073ea139d50dba0c950c14bb43d8e055",
+      "currentChecksum": "76b2d311d63b868ef9109f2f988744b7073ea139d50dba0c950c14bb43d8e055",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-18T02:35:37.1539457Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20XbReviewCapturePlayModeTests.cs",
+      "expectedChecksum": "2585ca9764491e23e94372294c9a2ff4c2d5b8d25018edf67eac79ae77d121b3",
+      "currentChecksum": "2585ca9764491e23e94372294c9a2ff4c2d5b8d25018edf67eac79ae77d121b3",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1717135Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20XbTablePicturePlayModeTests.cs",
+      "expectedChecksum": "6d6cf87ce39574810a13a8d5d5d7a147233543c0eb3f275f7f5e40f6b3880589",
+      "currentChecksum": "6d6cf87ce39574810a13a8d5d5d7a147233543c0eb3f275f7f5e40f6b3880589",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T16:27:56.6249047Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20Y2DisabledLabelPlayModeTests.cs",
+      "expectedChecksum": "e9ab9df7a0ed439e8be0a9aaf5447318d26f903c2bbe8db2aa0d7a3cfbf6c859",
+      "currentChecksum": "e9ab9df7a0ed439e8be0a9aaf5447318d26f903c2bbe8db2aa0d7a3cfbf6c859",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-18T09:22:02.2549749Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20YButtonSecondaryPlayModeTests.cs",
+      "expectedChecksum": "30a4acb3b684376192c4f36ac5e5967e0abcc9b1673c02be2ccd23def60cdd66",
+      "currentChecksum": "30a4acb3b684376192c4f36ac5e5967e0abcc9b1673c02be2ccd23def60cdd66",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-18T06:32:03.2005767Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W20Z2TemplateAndFramePlayModeTests.cs",
+      "expectedChecksum": "1c91e9d7da3ace74405666bd1a6fc97fe288619d42b3184f902f262989e736fc",
+      "currentChecksum": "1c91e9d7da3ace74405666bd1a6fc97fe288619d42b3184f902f262989e736fc",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T17:13:22.5817136Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W22iArtInstallPlayModeTests.cs",
+      "expectedChecksum": "8e594b8a9b46adc87a56c1be9c99a85a377b9bf6e75fabe7b0a88dadd4ad53cb",
+      "currentChecksum": "8e594b8a9b46adc87a56c1be9c99a85a377b9bf6e75fabe7b0a88dadd4ad53cb",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:10:16.2587129Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W25BossEmblemPlayModeTests.cs",
+      "expectedChecksum": "63dd82a3f3b56a07778ffa6f087971a870645da09d4028c6590d14dbc3bcc552",
+      "currentChecksum": "63dd82a3f3b56a07778ffa6f087971a870645da09d4028c6590d14dbc3bcc552",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T18:35:20.4874823Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W9aReviewCapturePlayModeTests.cs",
+      "expectedChecksum": "6dd9aa546b0df8de81561aaa64cdba97b624306661efa58681bb2401b995b936",
+      "currentChecksum": "6dd9aa546b0df8de81561aaa64cdba97b624306661efa58681bb2401b995b936",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.172222Z"
+    },
+    {
+      "assembly": "DiceCraft.PlayModeTests",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Tests\\PlayMode\\W9bLayoutPlayModeTests.cs",
+      "expectedChecksum": "2d5512e19f604c9cedd54999b77e63e96fce962d8c8dce65419190387ab281bf",
+      "currentChecksum": "2d5512e19f604c9cedd54999b77e63e96fce962d8c8dce65419190387ab281bf",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:31:44.9932165Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\Art07AssetLibrary.cs",
+      "expectedChecksum": "464f98c19f331747d30a9caee46e43387ca49445716fab572e55652b85f3b513",
+      "currentChecksum": "464f98c19f331747d30a9caee46e43387ca49445716fab572e55652b85f3b513",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1578583Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\Art07AudioSetup.cs",
+      "expectedChecksum": "db1989c4f3ff6a4e57b7f27bb7c3449987feb0e27f927cc5d6f7c2cc3387cf15",
+      "currentChecksum": "db1989c4f3ff6a4e57b7f27bb7c3449987feb0e27f927cc5d6f7c2cc3387cf15",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T04:37:17.450862Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\ProjectSetup.cs",
+      "expectedChecksum": "085e44072e757398c0131165f3bdef76dd58bcdca444bd0204787ddff98cd1e8",
+      "currentChecksum": "085e44072e757398c0131165f3bdef76dd58bcdca444bd0204787ddff98cd1e8",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-30T05:03:53.4605612Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\PrototypeBuild.cs",
+      "expectedChecksum": "1d3b9c688172083369738aab9008f0e9a53092ccd657b4da7a9ec9db5f580c1f",
+      "currentChecksum": "1d3b9c688172083369738aab9008f0e9a53092ccd657b4da7a9ec9db5f580c1f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:05:26.0929845Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\TestEvidence.cs",
+      "expectedChecksum": "906841b79c1ecc957994d87cbefc6463bcee67e1aacd36a038622515853e7ade",
+      "currentChecksum": "906841b79c1ecc957994d87cbefc6463bcee67e1aacd36a038622515853e7ade",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:05:26.0929845Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V05Setup.cs",
+      "expectedChecksum": "bb775f98f0033ece31d2710781f4c7ef66f21e4d6afa8a3f1e52a53a8e748d06",
+      "currentChecksum": "bb775f98f0033ece31d2710781f4c7ef66f21e4d6afa8a3f1e52a53a8e748d06",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-30T05:18:02.8714387Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V06Setup.cs",
+      "expectedChecksum": "777a7dfcebe118ecc06beffc270f967582c7996023dfce13656f95641ffc0aca",
+      "currentChecksum": "777a7dfcebe118ecc06beffc270f967582c7996023dfce13656f95641ffc0aca",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-10-31T12:52:31.0399625Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V071FontSetup.cs",
+      "expectedChecksum": "ac428b893351612b7eb0f00c244fdb602a9f75c0fd23682a97db7f63ab6071e5",
+      "currentChecksum": "ac428b893351612b7eb0f00c244fdb602a9f75c0fd23682a97db7f63ab6071e5",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-22T16:13:28.4891765Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V071FullSetup.cs",
+      "expectedChecksum": "537bf6054279374fa4a88a39035a7136d548f3a278aa69b25fd12b57d8c24b58",
+      "currentChecksum": "537bf6054279374fa4a88a39035a7136d548f3a278aa69b25fd12b57d8c24b58",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T17:36:40.1583669Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V071Setup.cs",
+      "expectedChecksum": "de900a09e00846b9c4b97d54f56d8859319ac83b79764d9bd2192155564b329e",
+      "currentChecksum": "de900a09e00846b9c4b97d54f56d8859319ac83b79764d9bd2192155564b329e",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-10T08:09:04.3109541Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V071TableSetup.cs",
+      "expectedChecksum": "28af5cc39eb6de52e82537f8d6df3d64ca67991afdb4e0886b6e767b8aff4d0a",
+      "currentChecksum": "28af5cc39eb6de52e82537f8d6df3d64ca67991afdb4e0886b6e767b8aff4d0a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-10T08:09:03.1088949Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V072BatchTests.cs",
+      "expectedChecksum": "0e7144526d3d2feeed5cd24b9200dc985c21abd45b5eb4f0afaa26460dcc2548",
+      "currentChecksum": "0e7144526d3d2feeed5cd24b9200dc985c21abd45b5eb4f0afaa26460dcc2548",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:05:26.0929845Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V072DevBuild.cs",
+      "expectedChecksum": "96beedd5a8ac337b4570acd7e5b57e3983cb574b19a48f8fb49b713d0d0b27fe",
+      "currentChecksum": "96beedd5a8ac337b4570acd7e5b57e3983cb574b19a48f8fb49b713d0d0b27fe",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:22:11.588264Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V072Setup.cs",
+      "expectedChecksum": "6470acd2237b1f1ff151252493f6599b85b0ba121294cdb7a40d774c5a2b9b55",
+      "currentChecksum": "6470acd2237b1f1ff151252493f6599b85b0ba121294cdb7a40d774c5a2b9b55",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-11T15:05:45.9576283Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V073Setup.cs",
+      "expectedChecksum": "67a1222660559826d43808faa1208ff430ec9cb1f6bb1db81ece44c7a55869ed",
+      "currentChecksum": "67a1222660559826d43808faa1208ff430ec9cb1f6bb1db81ece44c7a55869ed",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-12T17:47:58.7707122Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V07Setup.cs",
+      "expectedChecksum": "308d7b00bf2ce349353945568c5acce444abe034dbc2675badc71dd7c5abe32a",
+      "currentChecksum": "308d7b00bf2ce349353945568c5acce444abe034dbc2675badc71dd7c5abe32a",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-01T04:10:45.0805828Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V09Setup.cs",
+      "expectedChecksum": "fae62c02b59c6e671b1f4d1192925ba56edfaf3e4a50047d9fb09b8757f882f9",
+      "currentChecksum": "fae62c02b59c6e671b1f4d1192925ba56edfaf3e4a50047d9fb09b8757f882f9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T10:51:42.9159297Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V114Setup.cs",
+      "expectedChecksum": "83db8cbd9273860e219ee389206b95aab15250e86958eefd6250ce941260d91f",
+      "currentChecksum": "83db8cbd9273860e219ee389206b95aab15250e86958eefd6250ce941260d91f",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-01T22:31:44.966598Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V11Setup.cs",
+      "expectedChecksum": "fefb41f107fa180d26e25602b611c0c9b24a3092a6fe1a1148123d80838c71b9",
+      "currentChecksum": "fefb41f107fa180d26e25602b611c0c9b24a3092a6fe1a1148123d80838c71b9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-18T23:38:27.8219984Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V11ThemeImport.cs",
+      "expectedChecksum": "85dbc1330d1a7d51bd4e1ee44b965fb3ee5b2a0af1a831a5cdb050db7fb82f84",
+      "currentChecksum": "85dbc1330d1a7d51bd4e1ee44b965fb3ee5b2a0af1a831a5cdb050db7fb82f84",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-19T17:08:26.6210308Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V13CardSetup.cs",
+      "expectedChecksum": "d6cf04d94f20e39250b864fe289ebadfd802721e5059629ddb68916212201e5d",
+      "currentChecksum": "d6cf04d94f20e39250b864fe289ebadfd802721e5059629ddb68916212201e5d",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-11-17T10:43:02.0295578Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V21TitleFontSetup.cs",
+      "expectedChecksum": "e091e3a820f7de3b10e8085557dc8b24c6b727f26bde745eaf2ed5daa66128d9",
+      "currentChecksum": "e091e3a820f7de3b10e8085557dc8b24c6b727f26bde745eaf2ed5daa66128d9",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-04T07:30:48.6082175Z"
+    },
+    {
+      "assembly": "DiceCraft.Editor",
+      "source": "E:\\agent_workspace\\gpt\\game2\\DicePrototype\\Assets\\Game\\Editor\\V22iArtSetup.cs",
+      "expectedChecksum": "4644f9dc98a29e745a79ee0ff4991e67888d1547baa410a789fe4844e503fce6",
+      "currentChecksum": "4644f9dc98a29e745a79ee0ff4991e67888d1547baa410a789fe4844e503fce6",
+      "matches": true,
+      "sourceLastWriteUtc": "2026-12-02T11:01:20.5718155Z"
+    }
+  ]
+}

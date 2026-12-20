@@ -1,10 +1,10 @@
 # 当前项目状态
 
-## V1.1.6 开发中（2026-12-12 开工）
+## V1.1.6 预发行复核（2026-12-20）
 
-**2026-12-19 用户已确认 [CP1 全部建议](specs/v116/CP1_DECISION.md)，进入 W9 验证。** 分支 `codex/v1.1.6`。已完成 CP1 界面调整、十张主题插画的[源图复核](specs/v116/W8B_ART_REVIEW.md)与导入。计分来源、回旋镖次数、无尽止步手册和入口文字修正已集成。上一轮 `c48f3513c` 全量 EditMode 9,407/9,407，六主题无尽入口专项两档各 7/7，三个 .NET 宿主全过。五个主题因 L7 被旧测试误列为紧凑图标而失败。修正后基线 `ef7028bc2`，日志 `artifacts/cache/v116/postcp1/ef7028bc2-f2/`。协调者独占 Unity 工程。仍须完成门禁、双平台出包、解压回放、独立复核和预发行。详见[后续制作与验证](specs/v116/POST_CP1.md)。
+**用户已确认 [CP1 全部建议](specs/v116/CP1_DECISION.md)。** 分支 `codex/v1.1.6`，Unity 6000.6.7f1，冻结 `fb4260def3a0b770e9d7886948624810c2baba8a`。已完成 CP1 界面调整、十张主题插画的[源图复核](specs/v116/W8B_ART_REVIEW.md)与导入。计分来源、回旋镖次数、无尽止步手册和入口文字修正已集成。按[首轮复核](../evidence/v116/review/round1-d58c75d34.md)修复 L7 领取后左右列星标、读数和交互，补齐回旋镖跨卡次数说明。Q01 全量 EditMode 9,409、两档 PlayMode 各 617、三个 .NET 宿主 9,252、Python 875 项均通过。Q02 六套主题 × 11 档窗口均通过。[构建门禁](../evidence/v116/unity/build-gate.json)已核实，同源 Windows x64、macOS Universal 已打包。[Q03 Windows 解压包回放](../evidence/v116/replays/final/index.json)13/13 通过，核对 3,079 个状态节点（13 个开局及其后的 3,066 条命令）和 409 张图。已释放 Unity 写锁。详见[后续制作与验证](specs/v116/POST_CP1.md)及[版本说明](specs/v116/RELEASE_NOTES.md)。
 
-**[A32](specs/v116/W9_SHOP.md) 已由用户裁定**。2026-12-19 确认保留足额折现和独立回售上限，接受折扣合成再卖出获利。规则与 R13 同步更新，增加两条交易回归。旧候选 f2 已停止，重新冻结并完整验证。CP2 体验与 Mac 真机尚未验证。
+**[A32](specs/v116/W9_SHOP.md) 已由用户裁定**。2026-12-19 确认保留足额折现和独立回售上限，接受折扣合成再卖出获利。规则与 R13 同步更新，新增两条交易回归均通过。CP2 体验与 Mac 真机尚未验证。[Q04 第二轮独立复核](../evidence/v116/review/final.md)规格符合性与制作质量均通过。Q05 待 GitHub 回下载核验。
 
 主线五档[各模拟 1,500 局](../evidence/v116/balance/w6/b01_summary.json)，通关率均在目标范围内。无尽目标已定为逐组 ×4。[三档合成和冷门卡补证](../evidence/v116/balance/w9_report/README.md)已完成。下文为签署前各阶段记录。
 

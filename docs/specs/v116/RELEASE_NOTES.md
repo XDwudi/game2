@@ -31,9 +31,18 @@
 
 ## 安装
 
+本次沿用试玩构建设置，画面右下角可能显示 `Development Build`。
+
 - Windows x64 请完整解压后运行 `DicePrototype.exe`，保留同目录的游戏数据和 DLL。
 - macOS Universal 请完整解压并保留整个 `DicePrototype.app`。面向 Intel 和 Apple 芯片，由 Windows 交叉构建，使用临时签名，未经 Developer ID 签名或公证。Mac 真机启动和 Metal 画面尚未验证。
 
 请优先使用单个游戏进程。旧版记录文件的并发写入问题仍可能影响同时运行的两局，尤其是 macOS。手工修改过的存档可能出现不准确的购买价格记录。
 
 试玩反馈请附骰组、难度、关卡、画面风格、分辨率，以及“版本与构建”中的技术信息。特别想知道赤红与人海是否让你尝试了不同的构筑，和你在无尽里走了多远。
+
+## 下载校验
+
+| 文件 | 大小 | SHA-256 |
+| --- | ---: | --- |
+| `DicePrototype-p1.1.6-win-x64.zip` | 446.25 MiB | `79770d4c435e84c4a0bec9bdf4a9cf623a29a54610711a952d4930fd1466943f` |
+| `DicePrototype-p1.1.6-macos-universal.zip` | 484.75 MiB | `208606c530c9e521c4f3af50c79f8e5a0bbad5b07d814dc53a658a6d92154a92` |

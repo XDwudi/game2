@@ -22,7 +22,7 @@
 - 诊断版 `ef9394250` 的 Windows 构建成功，0 错误、14 警告。第一次隐藏 Player 窗口导致全黑，不能采信画面。第二次正常窗口[重跑](../../../evidence/v116/postcp1/route-check.json)，默认风格种子 5347 共 519 步状态散列相符，35 张非纯色图，2,079 个文字字段。满栏购买并合成、钻石升级、进入无尽、第三关止步均经过。这是诊断证据，不能替代 Q03。保留本机 `artifacts/cache/v116/postcp1/route-01` 和 `route-02`。
 - 预检日志在 `artifacts/cache/v116/postcp1/`。720p 首次编译出现 Sprite 与 string 类型错误，修复后通过 14 项。定向 EditMode 29 项通过。更换构建身份后、安装插画前的全量 EditMode `nunit-20261219-174834.xml` 9,387/9,389，仅五套风格的图片数量和 L7 清单失败。安装后 `nunit-20261219-175027.xml` 导入、绑定及断行 24/24，Python 素材复测 7/7。首轮 Python 全套在开发期间启动，保留失败，不用作冻结证据。
 - 首次完整候选 `daa6837d6866bb4ab52a701d344c8c2a51b9dff5`，构建身份、Unity 发现与测试运行日志在 `artifacts/cache/v116/postcp1/daa6837d6-f1/`。保持旧版本代码及无关工作区文件不变。
-- 该轮 EditMode [实跑](../../../evidence/v116/unity/nunit-20261219-180955.xml) 9,389/9,389，无跳过。首次 Python 全套共 864 项，有两个素材用例报告 6 个失败，均发生在安装前。保留 `python-01.log`、安装后 `python-arts-02.log`。五个非标准骰组的[Windows 诊断](../../../evidence/v116/postcp1/set-checks.json)从新局走到第 4 关，193 条命令和 150 张图。最终仍需从发行包重放。
+- 该轮 EditMode 实跑 9,389/9,389，无跳过，本机报告 `nunit-20261219-180955.xml`。首次 Python 全套共 864 项，有两个素材用例报告 6 个失败，均发生在安装前。保留 `python-01.log`、安装后 `python-arts-02.log`。五个非标准骰组的[Windows 诊断](../../../evidence/v116/postcp1/set-checks.json)从新局走到第 4 关，193 条命令和 150 张图。最终仍需从发行包重放。
 
 ## 2026-12-19 边界场景复核
 
@@ -36,3 +36,62 @@ VERIFYING → REWORK。只读预审发现以下问题。协调者串行使用编
 - 行框第一版 `99b7dabea` 在默认主题报 TMP 溢出，720p 专项 6/7，报告 `nunit-20261219-182600.xml`。恢复完整的 31 单位行框，中心间距改为 26，六套均增加溢出检查。`c48f3513c` 720p 与 1080p 复测各 7/7（182957、183128），复看漫画和黑金截图，字与边框有间距。此前登记[商店 A32](W9_SHOP.md)，重算黄金样例仅顶层输入散列变化，3,175 条样例与函数对拍期望不变。
 - `c48f3513c` 全量 EditMode 9,407/9,407（184856），7,803 份文件、5 个程序集一致。三个 .NET 宿主分别 5,454、772、3,024 项全过。Python 874 项中 `test_ids_match_illustrations_and_config` 的五个主题子例把 L7 当作紧凑图标。保留 `evidence/v116/hosts/c48f3513c-check3/` 的原日志，按[测试变更](TEST_CHANGES.md) W9-W8-2 修正后重跑。
 - `ef7028bc2` f2 完成发现和 EditMode 运行（9,407/9,407）后因提交 A32 而触发 HEAD 变更保护，未沿用作交付证据。2026-12-19 用户明确选择保留独立折现与回收上限，`fd598c21` 记入规则与 R13。原游戏交易逻辑无改动。重新生成并逐项核对黄金文件，除 `inputSha256` 外无变化。加入两项 A32 受控交易，另起全量验证。
+
+## W9 首轮冻结与测试（未发布）
+
+以下直到第二轮的记录均指 `d58c75d34`。原始 [Q04 报告](../../../evidence/v116/review/round1-d58c75d34.md)保留签署时的路径。归档后旧门禁、回放索引和两张复现图在[第一轮证据](../../../evidence/v116/review/round1-d58c75d34/)。旧包、打包收据、回放原件、UI 截图、发现清单与原说明在本机 `artifacts/cache/v116/postcp1/d58c75d34-f3/first-candidate/`。其中旧回放路径前缀 `evidence/v116/replays/final/` 对应归档内的 `replays/`，其它同名交付路径供后续轮次使用。
+
+Windows 工作站，Unity 6000.6.7f1，Mono，冻结源码 `d58c75d3436feed8dd47b68a9724d085b58abca8`。完整运行记录在本机 `artifacts/cache/v116/postcp1/d58c75d34-f3/`。使用[交付链](W9_DELIVERY.md)的项目命令。Unity 技能所用专项说明为 `unity-cli.md`、`build-run-test.md`、`integration-advanced.md`、`common-workflows.md` 和 `editors-install.md`。工具版本按项目锁定，结果以原生报告和已加载程序集为准。
+
+| 检查 | 执行与证据 |
+| --- | --- |
+| Q01 Unity | 重新发现后 EditMode 9,409/9,409，PlayMode 1920×1080 与 1280×720 分别 615/615。失败、跳过、未定都为零。三个 XML 的 UTC 后缀为 20261219-195822、211617、223202。起止快照各 7,803 个文件和 5 个程序集，逐项核对。 |
+| Q01 宿主 | [.NET 规则 5,454、会话 774、表现 3,024，Python 875](../../../evidence/v116/hosts/d58c75d34-f3/hosts.json)，完整集合均通过。 |
+| Q02 | [六主题索引](../../../evidence/v116/review/matrices-d58c75d34-f3.json)。逐套 11 档窗口，每档 15 页，共 990 页。每套 57 个原有菜单与桌面背景放大采样按原图与实际帧核对，六套最终均 PASS，无完整性错误、未决项或剩余发现。原件位于本机 `artifacts/cache/v114/resolution/after/freeze-d58c75d34-v116-<主题>-f3/`。 |
+| 构建前 | [门禁](../../../evidence/v116/review/round1-d58c75d34/build-gate.json)绑定 11,624 份文件，含 PDB、宿主与实际窗口记录。Unity 构建前后均核对相同门禁。 |
+
+两次完整 PlayMode 均在测试结束、写完 XML 和绑定后，额外序列化了第二页动态字形纹理。旧的单页缓存保护按预期拒绝恢复。另对两个文件逐项比对，核实动态字库已启用多页，第二页是唯一新增对象，纹理属性与第一页一致，除了新对象的名称和引用编号，仅追加图集引用、当前页码和动态字形。原材质和其余设置完全相同。720p 的新对象编号为负，序列化顺序不同，按对象编号复核。保留退出副本和各次独立核对结果（本机 f3 目录的 `1080.json`、`720.json`、`editor-exit-font-*.asset`）。两个快照中字体均为原散列 `ad4bd727b9dbbb1cdbe302c41404c2682632a2d93f0c83e7eeaa18ecfa4cffc0`，恢复后工作区与提交一致。交付脚本、门禁和测试证据均未改动。
+
+## 出包与运行边界
+
+- 旧 Windows x64 构建 `de5b3e82125943ae945479a334b5a7e1`，313 个压缩包成员，467,924,378 字节。旧 macOS Universal 构建 `59c857c703b24b6d84174e86523ab541`，315 个成员，508,297,010 字节。各含 54 张门禁要求的菜单、战利品、无尽图像及 7 份许可材料。
+- 两份[原生报告的警告](../../../evidence/v116/review/warnings-d58c75d34.json)分别 9 和 89，错误均为 0。共同项为 7 条过时 API、1 个未使用的字段和 1 条已弃用的编译指令。Mac 另有 Intel 支持弃用提示、75 条 Unity 着色器警告和 4 条既有 `DiceCraft/Art114/Body` 着色器警告。后者提示 uv、Face 与 Glint 可能未初始化，核对 [源码](../../../DicePrototype/Assets/Game/Runtime/Shaders/Dice114Body.shader) 中 Face 每个分支都写出 uv，Glint 每个分支均返回，着色器相对基线无改动。此处仍保留 Metal 运行风险。
+- Mac 的 6 份通用二进制和临时签名、增加许可后的资源封印已做静态校验。未在 Mac 硬件启动、未验证 Gatekeeper 或 Metal，未签 Developer ID 或公证。CP2 由用户试玩，V1.1.5 的 F19–F21 保留在原独立分支。
+
+## Q03 Windows 实机
+
+[首轮回放索引](../../../evidence/v116/review/round1-d58c75d34/index.json)绑定 Windows ZIP 与构建 GUID。重新解压核对 313 个文件后启动 13 个独立进程，保留正常演出速度。每个进程均以 0 退出。逐步核实 3,079 个状态节点（含 13 个新局）、409 张实机图、24,314 个文本字段及每局日志。原始文件在本机归档 `replays/` 内的 `trace-01` 至 `trace-08` 下。另存 154 张 PlayMode 对照图。
+
+| 轨迹 | 实际终点 |
+| --- | --- |
+| 种子 5000 标准一档 × 六套画面、标准三档默认画面 | 七局均 24 关通关，复核各自解锁记录 |
+| 种子 5347 标准一档 | 第 140 步满栏买入第三张合成钻石，第 198 步领取钻石升级，第 373 步进入无尽。第 3 关止步，重新读档记录已通过 2 关 |
+| 种子 5000 赤红、深蓝、阶梯、精兵、人海各一档 | 五局均打过首领，处理商店后到达第 4 关预览 |
+
+上述检查使用项目既有的试玩构建配置，Windows 画面右下角有 `Development Build` 标记。实机复看满栏合成后的卡列及止步页，显示的计数、记录与轨迹相符。
+
+## Q04 首轮返工
+
+REVIEW → REWORK。未参与开发的 q04_independent 核查代码、运行和实图，判定规格符合性、制作质量均有缺陷。L7 领取后[左列一星文字配上了钻石图框](../../../evidence/v116/review/round1-d58c75d34/30-diamond-upgrade.png)。实际结算正确。第一轮未发布，完整报告只更名保存。
+
+- `4f21ef1fd` 在领取后保留不同标识的一星比较副本，成长值按一星读取，真实持有的钻石卡移至右列，只有持有侧绑定悬停和详情，清除池化按钮旧绑定。钻石和一星回旋镖共用已签的表里如一跨卡说明，各自的倍率与 8 次示例保持不同。签署材料、计算、存档、平衡数据未改动。
+- 720p 定向首跑 6/7，`nunit-20261220-015326.xml`。领取后的两行未选卡按 35% 不透明度绘制，数值条未达到字形检查识别实底的门槛，文字落在稀有度环边缘。`2c438fc28` 把这些行的不透明度提高到 65%，保留禁用与“未选”，检查和阈值不变。
+- 两档复测各 7/7，`nunit-20261220-015643.xml` 与 `nunit-20261220-015823.xml`。领取第二张带基础分附魔的深蓝后，[左侧 +1.4、右侧 +5.6](../../../evidence/v116/postcp1/ui/w7b/diamond-upgrade-claimed-1280x720.png)，另一张同名牌仍为 +1.8。按钮、悬停、详情、回执与两列星标均核对。重新冻结 `2c438fc2848776efcc0cef980042ded8d691f606`。日志目录 `artifacts/cache/v116/postcp1/2c438fc28-f5/`。
+- 该版 EditMode 9,409/9,409，1080p 616/617。V24 全文矩阵发现一星 C158 细则新增的“（钻石 4 次）”。[测试变更 A17 对照](TEST_CHANGES.md)保留一星逐字原文，独立断言跨卡后缀，整段连同其余文字逐字核对。
+
+## W9 第二轮冻结与验证
+
+提交 `fb4260def3a0b770e9d7886948624810c2baba8a`，本机 `artifacts/cache/v116/postcp1/fb4260def-f6/`。2026-12-19 至 20，前次报告不作为通过依据。复测包含 V24 全文矩阵、两星级回旋镖和真实领取 L7。720p、1080p 各 8/8，随后按发现清单无筛选完整运行。
+
+| 检查 | 结果 |
+| --- | --- |
+| Q01 Unity | [EditMode 9,409/9,409](../../../evidence/v116/unity/nunit-20261220-035501.xml)、[1080p 617/617](../../../evidence/v116/unity/nunit-20261220-051311.xml)、[720p 617/617](../../../evidence/v116/unity/nunit-20261220-062808.xml)。逐名相符、无跳过。每次起止均核对 7,803 个源文件与五个程序集，退出后按前述双页缓存方法独立验证后还原字体。 |
+| Q01 宿主 | [.NET 规则 5,454、会话 774、表现 3,024，Python 875](../../../evidence/v116/hosts/fb4260def-f6/hosts.json)，全部通过。 |
+| Q02 | [六套各 11 档](../../../evidence/v116/review/matrices-fb4260def-f6.json)均通过，990 页。每套按实图复核原始采样记录。另有 [PlayMode 对照图](../../../evidence/v116/postcp1/ui/)供复核。 |
+| 构建 | [程序集审计](../../../evidence/v116/unity/pdb-fb4260def-f6.json)和[门禁](../../../evidence/v116/unity/build-gate.json)通过，绑定 11,772 项。相对第一轮增加的 148 项是测试自动生成的临时场景及元数据。 |
+| Windows x64 | [打包收据](../../../evidence/v116/packages/DicePrototype-p1.1.6-win-x64.zip.json)对应 `463262265d9043fa8afaec2d9bd4b7c3`，467,924,596 字节，313 项。 |
+| macOS Universal | [打包收据](../../../evidence/v116/packages/DicePrototype-p1.1.6-macos-universal.zip.json)对应 `6e8cdf69335542c7a8b81cd080cff580`，508,297,206 字节，315 项。6 份双架构二进制，资源封印和临时签名静态校验。未做真机启动、公证或 Metal 实测。 |
+
+两包均有 54 张指定主题图和 7 份字体许可材料。两个原生报告错误均为 0，[构建警告](../../../evidence/v116/review/warnings-fb4260def.json)为 9、89，类别与第一轮相同。[发行说明和校验值](RELEASE_NOTES.md)已使用第二轮产物。
+
+[第二轮解压回放](../../../evidence/v116/replays/final/index.json)共 13 局，逐一核实 3,079 个状态节点（13 个开局及其后的 3,066 条命令）、409 张截图、24,088 个文本字段。七局主线通关，五组打进第 4 关预览。种子 5347 第 140 步[满栏合成](../../../evidence/v116/replays/final/trace-03/default/29-merge-full.png)，第 198 步[钻石升级](../../../evidence/v116/replays/final/trace-03/default/30-diamond-upgrade.png)，第 373 步[进入无尽](../../../evidence/v116/replays/final/trace-03/default/32-endless-entry.png)，[第 3 关止步](../../../evidence/v116/replays/final/trace-03/default/34-final-EndlessEnded.png)且记录已打过 2 关。复查[一档观众席](../../../evidence/v116/replays/final/trace-01/default/29-diamond-upgrade.png)和 66 大顺的两行图框，左列均为一星，钻石四角只画在右列。原始 Player.log、存档、窗口测量与其余图像留在本机。
