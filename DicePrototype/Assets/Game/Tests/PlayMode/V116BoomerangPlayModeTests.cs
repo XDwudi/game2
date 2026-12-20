@@ -40,6 +40,23 @@ namespace DiceCraft.Tests
             return row;
         }
 
+        [UnityTest] public IEnumerator PLAY_V116_R11_OppositePipCountBelongsToTheOtherCardsStar()
+        {
+            StartRun("116112");
+            foreach (int star in new[] { 1, 2 })
+            {
+                BoomerangScene116(20, star);
+                var card = app.Session.State.controllers.Single(c => c.definitionId == "C158");
+                Click("Controller_" + card.instanceId); yield return W11Settle();
+                var rules = FindActive<TextMeshProUGUI>("Rules114Body");
+                Assert.That(rules.text, Does.Contain("每张表里如一给每颗提交骰多算 1 次（钻石 4 次）"));
+                Assert.That(rules.text, Does.Contain(star == 1 ? "8 次约 ×2.48" : "8 次约 ×3.06"));
+                Assert.That(FindActive<TextMeshProUGUI>("SkillBody").text, Does.Contain(star == 1 ? "×1.12" : "×1.15"));
+                V112ScrollTo(rules.rectTransform); VisibleText115(rules, "C158 and diamond C94");
+                Click("CloseDialog"); yield return null;
+            }
+        }
+
         [UnityTest] public IEnumerator PLAY_V116_R11_PreviewShowsActualAndCountedScoresForBothStars()
         {
             StartRun("116111");

@@ -304,10 +304,30 @@ namespace DiceCraft
             var row = Surface11(panel, "Product_" + offer.offerId, x, y, w, h, "ui_frame_block", UiKit.Paper);
             Color ink = LabelOn11(row, UiKit.Ink), muted = LabelOn11(row, PaperMuted071);
             float tileY = (h - DiamondTileH116) * .5f, cx = 12;
-            var beforeFace = new CardFace13 { contentId = card.definitionId, instance = card, enchantment = card.enchantmentId };
-            var beforeTile = DrawCard13(row, "DiamondBefore116", cx, tileY, DiamondTileW116, DiamondTileH116, beforeFace, CardSize13.Tile,
-                () => { if (!IsBusy && owned != null) ShowController(owned, false); }, !IsBusy && owned != null);
-            if (owned != null) Art07AttachTooltip(beforeTile, owned.instanceId, NameOf(owned.definitionId), ShortText11(owned.definitionId), "", () => ShowController(owned, false));
+            // L7 changes only the star. Give the comparison copy its own id so that DrawCard13
+            // cannot resolve its growth from the live source. Inspect only the currently held side.
+            void DrawComparison(string name, int star, float left)
+            {
+                bool held = owned != null && owned.star == star;
+                var shown = card;
+                if (!held)
+                {
+                    shown = card.Clone();
+                    shown.star = star;
+                    shown.instanceId = (star == 1 ? "one-star-preview-" : "diamond-preview-") + card.instanceId;
+                }
+                var face = new CardFace13 { contentId = shown.definitionId, instance = shown, enchantment = shown.enchantmentId };
+                Action inspect = held ? () => { if (!IsBusy) ShowController(owned, false); } : (Action)null;
+                var tile = DrawCard13(row, name, left, tileY, DiamondTileW116, DiamondTileH116, face, CardSize13.Tile, inspect, held && !IsBusy);
+                if (held) Art07AttachTooltip(tile, owned.instanceId, NameOf(owned.definitionId), ShortText11(owned.definitionId), "", inspect);
+                else if (tile.TryGetComponent<Art07HoverTip>(out var stale))
+                {
+                    // Buttons are pooled. A row can switch which side has the live tooltip.
+                    stale.show = null;
+                    stale.hide = null;
+                }
+            }
+            DrawComparison("DiamondBefore116", 1, cx);
             cx += DiamondTileW116 + 12;
             bool unique = CardFaceView116.IsUnique(Config, card.definitionId);
             DiamondColumnText116(row, "Before", ShopLootView116.BeforeHeading + (unique ? " · " + CardFaceView116.UniqueWord : ""), CardCopy116(card.definitionId, 1)?.effect, cx, column, h, ink, muted);
@@ -315,9 +335,7 @@ namespace DiceCraft
             var arrow = UiKit.Box(row, "DiamondArrow116", cx, (h - DiamondArrow116) * .5f, DiamondArrow116, DiamondArrow116, muted).GetComponent<Image>();
             arrow.sprite = UiKit.Template("ui_icon_arrow"); arrow.preserveAspect = true; arrow.raycastTarget = false;
             cx += DiamondArrow116 + 8;
-            var diamond = card.Clone(); diamond.star = 2; diamond.instanceId = "diamond-preview-" + card.instanceId;
-            var afterFace = new CardFace13 { contentId = diamond.definitionId, instance = diamond, enchantment = diamond.enchantmentId };
-            DrawCard13(row, "DiamondAfter116", cx, tileY, DiamondTileW116, DiamondTileH116, afterFace, CardSize13.Tile, null, false);
+            DrawComparison("DiamondAfter116", 2, cx);
             cx += DiamondTileW116 + 12;
             DiamondColumnText116(row, "After", ShopLootView116.AfterHeading, CardCopy116(card.definitionId, 2)?.effect, cx, column, h, ink, muted);
             string reason = offer.sold ? null : ShopAvailability14(offer);

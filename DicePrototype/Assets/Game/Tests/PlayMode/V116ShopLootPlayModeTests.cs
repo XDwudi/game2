@@ -615,6 +615,96 @@ namespace DiceCraft.Tests
             Assert.That(Button("LootCashOut15").interactable, Is.True);
         }
 
+        /// <summary>W9 Q04, RULES_DELTA 2.3 and 4-d: the claimed L7 row still compares the original one-star
+        /// reading with the diamond. Only the tile representing the held card opens its hover and details.</summary>
+        [UnityTest, Timeout(300000)] public IEnumerator PLAY_W9_L7_ClaimKeepsTheOneStarComparisonAndMovesInspectionToTheDiamond()
+        {
+            AssertWindow116();
+            var s = W7bEdit116(W7bShop116(), x =>
+            {
+                // Choose the second 深蓝. A lookup by definition alone would bind the other copy.
+                W7bHold116(x, "C56", "C56:base10", "C55");
+                x.controllers[0].state.growth = 80;
+                x.controllers[1].state.growth = 40;
+                x.controllers[2].state.growth = 9;
+                W7bDiamondLoot116(x);
+            });
+            yield return W7bOpen116(s);
+            var original = app.Session.State;
+            var target = original.controllers[1];
+            string OfferId(ControllerInstance c) => original.shop.offers.Single(o => o.category == GameSession.DiamondUpgradeCategory && o.targetInstanceId == c.instanceId).offerId;
+            var copy = JsonUtility.FromJson<CardFaceView116.Catalog>(Resources.Load<TextAsset>("Data/CardText114").text).cards.Single(c => c.id == "C56");
+            // C56 starts at +1, C55 at +12. The same accumulated growth is read at four times its one-star value.
+            var numbers = new[] { (one: "+1.8", two: "+7.2"), (one: "+1.4", two: "+5.6"), (one: "+21", two: "+84") };
+
+            IEnumerator CheckComparison(bool claimed)
+            {
+                Assert.That(app.LootPage15, Is.True);
+                var errors = new List<string>();
+                var state = app.Session.State;
+                Assert.That(state.controllers.Select(c => c.instanceId), Is.EqualTo(original.controllers.Select(c => c.instanceId)));
+                for (int i = 0; i < original.controllers.Count; i++)
+                {
+                    var one = original.controllers[i];
+                    var two = one.Clone(); two.star = 2;
+                    bool selected = claimed && one.instanceId == target.instanceId;
+                    var held = state.controllers[i];
+                    Assert.That(held.star, Is.EqualTo(selected ? 2 : 1), one.instanceId);
+                    Assert.That(held.state.growth, Is.EqualTo(one.state.growth), one.instanceId);
+                    Assert.That(held.Enchantments(), Is.EqualTo(one.Enchantments()), one.instanceId);
+                    var row = FindActive<RectTransform>("Product_" + OfferId(one));
+                    var before = (RectTransform)Active116(row, "DiamondBefore116");
+                    var after = (RectTransform)Active116(row, "DiamondAfter116");
+                    Assert.That(before, Is.Not.Null, row.name); Assert.That(after, Is.Not.Null, row.name);
+                    CheckCardMarks116(before, one, GameApp.CardSize13.Tile, row.name + " before", errors);
+                    CheckCardMarks116(after, two, GameApp.CardSize13.Tile, row.name + " after", errors);
+                    Assert.That(Row116(before, "State"), Is.EqualTo(numbers[i].one), row.name + " one star");
+                    Assert.That(Row116(after, "State"), Is.EqualTo(numbers[i].two), row.name + " diamond");
+                    var buy = Button("Buy_" + OfferId(one));
+                    Assert.That(buy.IsInteractable(), Is.EqualTo(!claimed), row.name);
+                    Assert.That(Row116((RectTransform)buy.transform, "Label"), Is.EqualTo(selected ? "已升级" : claimed ? "未选" : "升为钻石"));
+                    if (claimed && !selected) Assert.That(row.GetComponent<CanvasGroup>().blocksRaycasts, Is.False, row.name);
+                }
+                Assert.That(errors, Is.Empty, string.Join("\n", errors));
+                var chosen = FindActive<RectTransform>("Product_" + OfferId(target));
+                Assert.That(Row116(chosen, "DiamondBeforeTitle116"), Is.EqualTo("升级前 · 一星"));
+                Assert.That(Row116(chosen, "DiamondAfterTitle116"), Is.EqualTo("升级后 · 钻石"));
+                Assert.That(Row116(chosen, "DiamondBeforeEffect116")?.Replace("\n", ""), Is.EqualTo(copy.effect));
+                Assert.That(Row116(chosen, "DiamondAfterEffect116")?.Replace("\n", ""), Is.EqualTo(copy.diamond.effect));
+                var preview = Active116(chosen, claimed ? "DiamondBefore116" : "DiamondAfter116");
+                var live = Active116(chosen, claimed ? "DiamondAfter116" : "DiamondBefore116");
+                Assert.That(preview.GetComponent<UnityEngine.UI.Button>().IsInteractable(), Is.False, preview.name);
+                var stale = preview.GetComponent<Art07HoverTip>();
+                Assert.That(stale == null || !stale.isActiveAndEnabled || stale.show == null, Is.True, preview.name + " retained a hover for the held card");
+                var inspect = live.GetComponent<UnityEngine.UI.Button>();
+                Assert.That(inspect.IsInteractable(), Is.True, live.name);
+                var tip = live.GetComponent<Art07HoverTip>();
+                Assert.That(tip != null && tip.isActiveAndEnabled && tip.show != null, Is.True, live.name);
+                string reading = "加成 " + (claimed ? numbers[1].two : numbers[1].one);
+                tip.show(); Canvas.ForceUpdateCanvases();
+                var hover = FindActive<RectTransform>("ContentTooltip");
+                Assert.That(Row116(hover, "State"), Is.EqualTo(reading));
+                Assert.That(Row116(hover, "Description"), Is.EqualTo(claimed ? copy.diamond.effect : copy.effect));
+                tip.hide();
+                inspect.onClick.Invoke(); yield return null; Canvas.ForceUpdateCanvases();
+                Assert.That(Text10("SkillTitle"), Is.EqualTo(claimed ? "效果 · 钻石" : "效果"));
+                Assert.That(Text10("CurrentBody"), Does.Contain("当前 " + reading));
+                W11Invoke("CloseModal"); yield return Settle116(true, false);
+            }
+
+            yield return CheckComparison(false);
+            Click("Buy_" + OfferId(target)); yield return WaitForIdle(); yield return Settle116(true, false);
+            var receipt = app.Session.State;
+            Assert.That(receipt.gold, Is.EqualTo(original.gold));
+            Assert.That(receipt.shop.groups.Single(g => g.groupId == "LOOT").closed, Is.True);
+            Assert.That(receipt.shop.offers.Single(o => o.offerId == OfferId(target)).sold, Is.True);
+            var upgrade = receipt.lastEffects.Single(e => e.kind == "ControllerDiamondUpgraded");
+            Assert.That((upgrade.sourceId, upgrade.detail, upgrade.oldValue, upgrade.newValue), Is.EqualTo(("C56", target.instanceId, 1L, 2L)));
+            Assert.That(app.LastTransactionSummary07, Is.EqualTo("深蓝 升为钻石"));
+            yield return CheckComparison(true);
+            yield return ShotW7b116("diamond-upgrade-claimed");
+        }
+
         // ---- W7B-6: the displays that were one-star only, on screen -------------------------------------------------------------
         /// <summary>W7B-6 on screen: a sale with a diamond 回收大王 says and pays its 3 gold; a diamond 替罪羊's stage preview says
         /// the uses it keeps; the fund's settlement line says +12 for a diamond.</summary>

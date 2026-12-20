@@ -827,7 +827,10 @@ namespace DiceCraft
                 if (!string.IsNullOrWhiteSpace(text)) Art07DetailSection(list, id, title, text, ref y, 624, true);
             }
             Section("Skill", star == 2 ? "效果 · " + CardFaceView116.DiamondWord : "效果", copy.effect);
-            Section("Rules114", "细则", string.Join("\n", copy.tips.Concat(copy.more)));
+            // A17: the extra count belongs to C94's star. Use the signed cross-card note for
+            // both boomerangs while keeping C158's own multiplier and cap examples at its star.
+            var notes = item.definitionId == "C158" ? CardCopy116("C158", 2).more : copy.more;
+            Section("Rules114", "细则", string.Join("\n", copy.tips.Concat(notes)));
             if (unique) Section("Unique116", CardFaceView116.UniqueWord + "卡", CardFaceView116.UniqueNote(Config, star));
             // v1.1.6 (W7b): an offer that merges when it is taken shows that merge (the session's MergePreview) in place of the preview.
             var merge = held ? null : MergeLines116(offer);
