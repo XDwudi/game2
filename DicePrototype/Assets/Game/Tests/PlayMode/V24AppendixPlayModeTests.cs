@@ -188,7 +188,16 @@ namespace DiceCraft.Tests
                             .cards.Single(c => c.id == def.id);
                         var dialog = FindActive<RectTransform>("Dialog");
                         ReadAppendix(run, def.id, "effect", dialog, "SkillBody", copy.effect);
-                        ReadAppendix(run, def.id, "details", dialog, "Rules114Body", string.Join("\n", copy.tips.Concat(copy.more)), true);
+                        // A17: the number of extra scores depends on C94, even in a one-star C158 offer.
+                        // Require the original text and the exact signed parenthesis; keep every other line intact.
+                        var more = copy.more;
+                        if (def.id == "C158")
+                        {
+                            Assert.That(more[0], Is.EqualTo("每张表里如一给每颗提交骰多算 1 次"));
+                            more = more.ToArray();
+                            more[0] += "（钻石 4 次）";
+                        }
+                        ReadAppendix(run, def.id, "details", dialog, "Rules114Body", string.Join("\n", copy.tips.Concat(more)), true);
                         Click("CloseDialog");
                     }
                 }
