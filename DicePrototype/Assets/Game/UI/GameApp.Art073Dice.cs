@@ -47,7 +47,7 @@ namespace DiceCraft
             var rect = UiKit.Rect(parent, name, x, y, w, h);
             var view = UiKit.Component<Art073DieView>(rect.gameObject);
             var owner = DiceOwner114(inModal);
-            view.Bind(owner, slot, die, size, owner.FaceToCamera073(restFace, -27f, 33f),
+            view.Bind(owner, slot, die, size, owner.FaceToCamera073(die, restFace, -27f, 33f),
                 () => inModal ? modal : !inMenu && !CoveredByGuide073(rect), clip, true, spin);
             view.clicked = click; view.faceClicked = faceClick; view.turned = null;
             return view;

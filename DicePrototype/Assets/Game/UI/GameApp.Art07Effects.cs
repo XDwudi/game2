@@ -26,7 +26,7 @@ namespace DiceCraft
         private int sourceMarkCount07,offscreenLinks07;
         private sealed class CardTail07 { public RectTransform Card; public double StartedMs; }
         private sealed class PermanentStamp07 { public TextMeshProUGUI Stamp,Prefix; }
-        private struct DiePose07 { public Vector3 Position,Scale; public Quaternion Rotation; }
+        private struct DiePose07 { public Vector3 Position,Scale; public Quaternion Rotation; public bool Octahedral; }
         public int ActiveArtEffects07=>activeEffects07.Count;
         public int CreatedArtEffects07=>effectPools07.Values.Sum(p=>p.CreatedCount);
         public int ActiveCardPunches07=>cardTails07.Count;
@@ -341,10 +341,12 @@ namespace DiceCraft
             foreach(var e in receipt.effects.Where(e=>e.kind=="DieBroken"))
             {
                 var source=table.GetFaceOrientation(e.dieId);
-                if(source!=null)poses[e.dieId]=new DiePose07{Position=source.position,Rotation=source.rotation,Scale=source.lossyScale};
+                if(source!=null)poses[e.dieId]=DiePose117(e.dieId,source);
             }
             return poses;
         }
+        /// <summary>Where a die stands now and which solid it is (its outline is drawn from both).</summary>
+        private DiePose07 DiePose117(string id,Transform source)=>new DiePose07{Position=source.position,Rotation=source.rotation,Scale=source.lossyScale,Octahedral=table.DrawnShape117(id)?.Octahedral==true};
         private void PresentRollEffects07(CommandReceipt committed,Dictionary<string,DiePose07> poses,float rollDuration)
         {
             ReturnLibraryEffects07(true);EffectLayerOrder07();effectReceipt07=committed.commandId;effectOnClock07=false;effectElapsed07=0;

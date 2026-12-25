@@ -44,11 +44,13 @@ namespace DiceCraft
         /// <summary>
         /// Pose that turns one physical face toward the viewer, tilted so two neighbours stay readable.
         /// </summary>
-        public Quaternion FaceToCamera073(int face, float pitch = -17f, float yaw = 21f)
+        public Quaternion FaceToCamera073(int face, float pitch = -17f, float yaw = 21f) => FaceToCamera117(DieShape117.Six, face, pitch, yaw);
+        /// <summary>The same for a die of any kind: a printed numeral stands upright.</summary>
+        public Quaternion FaceToCamera073(DiceCraft.Core.DieInstance die, int face, float pitch = -17f, float yaw = 21f) => FaceToCamera117(ShapeOf117(die), face, pitch, yaw);
+        private Quaternion FaceToCamera117(DieShape117 shape, int face, float pitch, float yaw)
         {
-            if (face < 0 || face > 5) throw new ArgumentOutOfRangeException(nameof(face));
-            var faceFrame = Quaternion.FromToRotation(Vector3.forward, Normals[face]);
-            return viewCamera.transform.rotation * Quaternion.Euler(pitch, yaw, 0) * Quaternion.Euler(0, 180, 0) * Quaternion.Inverse(faceFrame);
+            if (face < 0 || face >= shape.FaceCount) throw new ArgumentOutOfRangeException(nameof(face));
+            return viewCamera.transform.rotation * Quaternion.Euler(pitch, yaw, 0) * Quaternion.Euler(0, 180, 0) * Quaternion.Inverse(shape.FaceFrame(face));
         }
 
         /// <summary>Face of the large dice-sheet preview under a screen point.</summary>
@@ -64,9 +66,9 @@ namespace DiceCraft
         {
             if (viewCamera == null || !visuals.TryGetValue(id, out Visual v) || v.pivot == null) return -1;
             Vector3 toward = -viewCamera.transform.forward; int best = -1; float bestDot = float.NegativeInfinity;
-            for (int f = 0; f < 6; f++)
+            for (int f = 0; f < v.shape.FaceCount; f++)
             {
-                float dot = Vector3.Dot(v.pivot.TransformDirection(Normals[f]), toward);
+                float dot = Vector3.Dot(v.pivot.TransformDirection(v.shape.Normals[f]), toward);
                 if (dot > bestDot) { bestDot = dot; best = f; }
             }
             return best;
@@ -78,6 +80,7 @@ namespace DiceCraft
             if (viewCamera == null || !visuals.TryGetValue(id, out Visual v) || v.pivot == null || !v.root.activeInHierarchy) return false;
             Ray ray = viewCamera.ScreenPointToRay(screenPoint);
             Vector3 origin = v.pivot.InverseTransformPoint(ray.origin), direction = v.pivot.InverseTransformVector(ray.direction);
+            if (v.shape.Octahedral) return PickFace117(v.shape, origin, direction, out face);
             float enter = float.NegativeInfinity, exit = float.PositiveInfinity; int axis = -1; float sign = 0;
             for (int a = 0; a < 3; a++)
             {

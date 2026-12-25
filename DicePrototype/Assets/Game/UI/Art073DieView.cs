@@ -51,11 +51,11 @@ namespace DiceCraft
             var hit = UiKit.Component<UnityEngine.UI.Image>(gameObject); hit.sprite = null; hit.color = Color.clear; hit.raycastTarget = true;
         }
 
-        /// <summary>Turns the die so a physical face (0..5) looks at the viewer.</summary>
+        /// <summary>Turns the die so a physical face (0 to 5, or 0 to 7) looks at the viewer.</summary>
         public void TurnToFace(int face, bool instant = false)
         {
             if (table == null) return;
-            turnTo = table.FaceToCamera073(face); userTurned = true;
+            turnTo = table.FaceToCamera073(die, face); userTurned = true;
             if (instant || UiKit.ReducedMotion) { rotation = turnTo; turnElapsed = -1; }
             else { turnFrom = rotation; turnElapsed = 0; }
         }
@@ -126,12 +126,7 @@ namespace DiceCraft
             clicked?.Invoke();
         }
         // The visual is posed in LateUpdate; during a drag report the face from the pending rotation.
-        private int FacingFaceAfter()
-        {
-            Vector3 toward = -table.viewCamera.transform.forward; int best = 0; float bestDot = float.NegativeInfinity;
-            for (int f = 0; f < 6; f++) { float dot = Vector3.Dot(rotation * DiceTable.Normals[f], toward); if (dot > bestDot) { bestDot = dot; best = f; } }
-            return best;
-        }
+        private int FacingFaceAfter() => table.FacingFace117(die, rotation);
         /// <summary>The face that will point at the viewer once the current pose is drawn.</summary>
         public int PendingFacingFace => table == null || table.viewCamera == null ? -1 : FacingFaceAfter();
         private void OnDisable() { dragging = false; HideOwn(); }
