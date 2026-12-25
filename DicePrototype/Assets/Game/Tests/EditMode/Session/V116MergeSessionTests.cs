@@ -41,10 +41,10 @@ namespace DiceCraft.Tests
         private GameSession NormalShop(Action<RunState> edit, int stageIndex = 0) => Edit(Shop(), x =>
         {
             MoveShop(x, stageIndex); x.gold = 200; edit(x);
-            x.controllerSlots = cfg.initialControllerSlots + x.controllerSlotPurchases; x.isDebug = false;
+            x.controllerSlots = cfg.initialControllerSlots + x.controllerSlotPurchases; x.isDebug = false; LastReceiptLeavesTheGold(x); // T-101
         });
         /// <summary>The same run, still normal, after a further edit (a new offer on the shelf).</summary>
-        private GameSession Then(GameSession s, Action<RunState> edit) => Edit(s, x => { edit(x); x.isDebug = false; });
+        private GameSession Then(GameSession s, Action<RunState> edit) => EditNormal(s, edit);
         /// <summary>A shelf offer of the card as a shop of this cycle makes it.</summary>
         private string Offer(RunState x, string id, string enchant = "none")
         {
@@ -366,7 +366,7 @@ namespace DiceCraft.Tests
 
         [Test] public void V116_TheSaveKeepsTheResaleCapOfTheMergeAndRefusesABrokenOne()
         {
-            string offer = null; var store = new MemorySaveStore(); var s = Edit(Shop(), x => { x.gold = 200; Equip(x, "C10", "C46", "C46"); x.controllerSlots = cfg.initialControllerSlots; x.isDebug = false; offer = Offer(x, "C46"); }, store);
+            string offer = null; var store = new MemorySaveStore(); var s = EditNormal(Shop(), x => { x.gold = 200; Equip(x, "C10", "C46", "C46"); x.controllerSlots = cfg.initialControllerSlots; offer = Offer(x, "C46"); }, store); // T-101
             Do(s, CommandKind.Buy, c => c.offerId = offer); string diamond = s.State.controllers[1].instanceId, other = s.State.controllers[0].instanceId;
             Assert.That(store.Saved.shop.mergedSaleCaps.Single().instanceId, Is.EqualTo(diamond)); Assert.That(store.Saved.shop.mergedSaleCaps.Single().paid, Is.EqualTo(6));
             var reloaded = new GameSession(cfg, new MemorySaveStore(), store.Saved);

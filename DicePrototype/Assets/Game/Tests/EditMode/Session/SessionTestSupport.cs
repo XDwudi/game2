@@ -50,6 +50,11 @@ namespace DiceCraft.Tests
                 if(face != null) result.currentColor = face.baseColor;
             } return new GameSession(cfg, store ?? new MemorySaveStore(), snapshot);
         }
+        /// <summary>T-101 (V1.1.5 review round 7, F20): the gold of a normal run runs on from each receipt to the next and to the
+        /// wallet, so a fixture that gives a normal run gold by an edit makes the last receipt leave what the run then holds.</summary>
+        protected static void LastReceiptLeavesTheGold(RunState s) { if (s.processedReceipts.Count > 0) s.processedReceipts[s.processedReceipts.Count - 1].goldAfter = s.gold; }
+        /// <summary>The run after an edit, as a normal run (not a debug workspace).</summary>
+        protected GameSession EditNormal(GameSession s, Action<RunState> edit, ISaveStore store = null) => Edit(s, x => { long gold = x.gold; edit(x); x.isDebug = false; if (x.gold != gold) LastReceiptLeavesTheGold(x); }, store);
         protected void Equip(RunState s, params string[] ids)
         {
             s.controllers.Clear();

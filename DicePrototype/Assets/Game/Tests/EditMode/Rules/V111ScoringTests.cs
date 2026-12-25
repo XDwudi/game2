@@ -833,7 +833,8 @@ namespace DiceCraft.Core.Tests
         {
             // RULES_DELTA 5 and 9: p1.1.5, schema 11. Three new cards give 150 + 3 controllers and 184 + 3 items.
             // p1.1.6 (RULES_DELTA v116 1): p1.1.6, schema 12; the cards and the content count stay.
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.6")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(12));
+            // p1.1.7 (RULES_DELTA v117 1; T-103): p1.1.7, schema 13; the cards and the content count stay.
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.7")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(13));
             Assert.That(cfg.controllers.Length, Is.EqualTo(153)); Assert.That(cfg.consumables.Length, Is.EqualTo(13)); Assert.That(cfg.activeContentCount, Is.EqualTo(187));
             Assert.That(cfg.maxHandLevel, Is.EqualTo(12)); Assert.That(cfg.maxColorLevel, Is.EqualTo(12)); Assert.That(cfg.goldAdd100, Is.EqualTo(50));
             // The removed cards are not valid instances; the new ones are.

@@ -34,7 +34,7 @@ namespace DiceCraft.Presentation.Tests
         {
             var store = Store();
             var sets = NewRunView116.Sets(cfg, store, "std");
-            Assert.That(sets.Select(s => s.id), Is.EqualTo(GameConfig.StartingSetIds), "the configuration's six sets in order");
+            Assert.That(sets.Select(s => s.id), Is.EqualTo(GameConfig.StartingSetIds), "the configuration's seven sets in order");
             Assert.That(sets.Select(s => s.name), Is.EqualTo(cfg.startingSets.Select(s => s.displayName)));
             Assert.That(sets.Select(s => s.text), Is.EqualTo(cfg.startingSets.Select(s => s.shortText)));
             Assert.That((sets[0].unlocked, sets[0].state, sets[0].record, sets[0].highestUnlockedTier), Is.EqualTo((true, NewRunView116.SelectedMark, "已开到 " + Tier(1), 1)));
@@ -51,7 +51,7 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(NewRunView116.MenuCleared(cfg, store, "std"), Is.Empty);
         }
 
-        /// <summary>W7D-3 (9.3-a, 9.3-b): a standard first-tier win opens the other five; each then climbs its own ladder.</summary>
+        /// <summary>W7D-3 (9.3-a, 9.3-b): a standard first-tier win opens the others; each then climbs its own ladder.</summary>
         [Test] public void W7D_3_EverySetClimbsItsOwnLadderOnceTheStandardSetClearsATier()
         {
             var store = Store();
@@ -67,13 +67,13 @@ namespace DiceCraft.Presentation.Tests
             // A red second-tier clear is not possible before its first; a red first-tier win opens red's second tier only.
             Assert.That(store.NoteRun(Won("red", "D1")), Is.True);
             Assert.That(NewRunView116.Ladder(cfg, store, "red").Select(t => t.unlocked), Is.EqualTo(new[] { true, true, false, false, false }));
-            Assert.That(NewRunView116.Ladder(cfg, store, "blue").Select(t => t.unlocked), Is.EqualTo(new[] { true, false, false, false, false }));
+            Assert.That(NewRunView116.Ladder(cfg, store, "pairs").Select(t => t.unlocked), Is.EqualTo(new[] { true, false, false, false, false }));
             Assert.That(NewRunView116.Ladder(cfg, store, "std").Select(t => t.unlocked), Is.EqualTo(new[] { true, true, false, false, false }));
             Assert.That(NewRunView116.Set(cfg, store, "red", "std").record, Is.EqualTo("最高通关 " + Tier(1) + " · 已开到 " + Tier(2)));
             // The menu and the unlock notice by the run's own set.
             Assert.That(NewRunView116.MenuCleared(cfg, store, "std"), Is.EqualTo(" · 最高通关 " + Tier(1)));
             Assert.That(NewRunView116.MenuCleared(cfg, store, "red"), Is.EqualTo(" · 最高通关 " + Tier(1) + "（" + Set("red") + "）"));
-            Assert.That(NewRunView116.MenuCleared(cfg, store, "blue"), Is.Empty);
+            Assert.That(NewRunView116.MenuCleared(cfg, store, "pairs"), Is.Empty);
             Assert.That(NewRunView116.UnlockNotice(cfg, "std", 1, true), Is.EqualTo(" · 已解锁 " + Tier(2) + " · 其余骰组已开放"));
             Assert.That(NewRunView116.UnlockNotice(cfg, "red", 1, false), Is.EqualTo(" · 已解锁 " + Set("red") + " " + Tier(2)));
             Assert.That(NewRunView116.UnlockNotice(cfg, "std", 5, false), Is.Empty, "nothing opens after the last tier");
@@ -109,12 +109,17 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(start.setId, Is.EqualTo(set.id));
                 Assert.That(start.dice.Length, Is.EqualTo(set.dice.Length), set.id);
                 for (int i = 0; i < set.dice.Length; i++)
-                    for (int f = 0; f < 6; f++)
+                {
+                    // v1.1.7 (RULES_DELTA v117 4, 4-c; T-104): eight faces E01..E08 in the eight-sided set, the gold 6 of the golden set.
+                    bool oct = set.id == "oct"; Assert.That(start.dice[i].faces.Length, Is.EqualTo(oct ? 8 : 6), set.id);
+                    for (int f = 0; f < start.dice[i].faces.Length; f++)
                     {
                         var face = start.dice[i].faces[f];
                         Assert.That((face.faceId, face.permanentPip, face.baseColor, face.isGold, start.dice[i].isGlass),
-                            Is.EqualTo(("F0" + (f + 1), set.dice[i].faces[f].pipValue, set.dice[i].faces[f].colorId, false, false)), set.id + " die " + i + " face " + f);
+                            Is.EqualTo(((oct ? "E0" : "F0") + (f + 1), set.dice[i].faces[f].pipValue, set.dice[i].faces[f].colorId, set.id == "gold" && f == 5, false)), set.id + " die " + i + " face " + f);
                     }
+                }
+                Assert.That(start.trait?.definitionId ?? "", Is.EqualTo(set.traitControllerId), set.id);
                 Assert.That(start.startCards.Select(c => c.definitionId), Is.EqualTo(set.startControllerIds ?? Array.Empty<string>()), set.id);
                 Assert.That(start.startCards.All(c => c.star == 1 && c.Enchantments().Length == 0), Is.True, set.id);
                 Assert.That(start.rolls, Is.EqualTo(cfg.totalRollsPerHand + set.rollsPerHandDelta), set.id);
@@ -124,11 +129,15 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(NewRunView116.RulesText(start), Is.EqualTo("每手最多掷 " + start.rolls + " 次\n每关 " + start.submissions + " 次提交\n起始金币 " + start.gold
                     + "\n卡牌栏位开局 " + set.initialControllerSlots + " 个，最多 " + set.maxOrdinaryControllerSlots + " 个"));
             }
-            Assert.That(NewRunView116.Preview(cfg, "elite").rolls, Is.EqualTo(4), "精兵: one roll more");
-            Assert.That(NewRunView116.Preview(cfg, "crowd").maxSlots, Is.EqualTo(6), "人海: six slots at most");
-            Assert.That(NewRunView116.Set(cfg, Store(), "ladder", "std").startCards, Is.EqualTo("开局卡：" + cfg.Controller("C83").displayName));
-            Assert.That(NewRunView116.Set(cfg, Store(), "crowd", "std").startCards, Is.EqualTo("开局卡：" + cfg.Controller("C70").displayName));
-            Assert.That(NewRunView116.Set(cfg, Store(), "red", "std").startCards, Is.Empty);
+            // v1.1.7 (RULES_DELTA v117 4-d; T-104): no set gives a card or a roll any more; what the panel says of one that does is
+            // tried on a set changed here.
+            Assert.That(cfg.startingSets.Select(s => NewRunView116.Preview(cfg, s.id).rolls), Is.All.EqualTo(3));
+            Assert.That(NewRunView116.Preview(cfg, "elite").maxSlots, Is.EqualTo(6), "精兵: six slots at most"); Assert.That(NewRunView116.Preview(cfg, "elite").DiceLine, Is.EqualTo("初始 3 颗骰子"));
+            Assert.That(cfg.startingSets.All(s => NewRunView116.Set(cfg, Store(), s.id, "std").startCards == ""), Is.True);
+            cfg.StartingSet("pairs").rollsPerHandDelta = 1; cfg.StartingSet("pairs").startControllerIds = new[] { "C83", "C70" };
+            Assert.That(NewRunView116.Preview(cfg, "pairs").rolls, Is.EqualTo(4), "one roll more");
+            Assert.That(NewRunView116.Preview(cfg, "pairs").startCards.Select(c => c.definitionId), Is.EqualTo(new[] { "C83", "C70" }));
+            Assert.That(NewRunView116.Set(cfg, Store(), "pairs", "std").startCards, Is.EqualTo("开局卡：" + cfg.Controller("C83").displayName + "、" + cfg.Controller("C70").displayName));
         }
     }
 }

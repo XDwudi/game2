@@ -1,8 +1,9 @@
 # 平衡模拟器（balance_sim）
 
-为平衡性方案提供数据的离线工具（v0.8 起用，现已升级到规则 p1.1.6）。它直接编译游戏的规则核心
+为平衡性方案提供数据的离线工具（v0.8 起用，现已升级到规则 p1.1.7）。它直接编译游戏的规则核心
 （`DicePrototype/Assets/Game/Core/Rules` 与 `Core/Session`），不修改游戏工程里的任何文件，也不被游戏加载。
 
+p1.1.7（八面骰、特性、七套骰组、红组与特性统计）的改动写在下面“p1.1.7 的改动与测量”一节。
 p1.1.6（卡牌星级、钻石卡、自动合成、首领奖励“钻石升级”）的改动写在下面“p1.1.6 的改动与测量”一节，起始骰组（`--start-set`）在“p1.1.6 起始骰组（W5B）”一节，
 p1.1.5 的在“p1.1.5 的改动与测量”一节，p1.1.1 的在“p1.1.1 的改动与测量”一节；更早版本的小节保留原文。凡有不一致，以版本最新的一节为准。无尽模式（`run --endless`、`run --dump-won`、`endless`、`b11check`）在“p1.1.6 无尽模式（W5C）”一节。
 
@@ -105,6 +106,70 @@ python tools/balance_sim/calibrate.py solve   --fit run_p115_d3_300.json --base 
   （保守实力 ≥ 1.3 × 1.5 × 目标）；首领关沿用该种子记录下来的“带减益 ÷ 不带减益”比例。它不知道目标变了以后机器人会怎样改变购物。
   `solve` 按目标反推：给定通关率，让六个四关段的死亡数相等、首领关比同段其他关难 `--boss-gap`、任何一关不低于 `--min-clear`。
 - `make_candidate.py`、`fill_plan.py` 与 `report_tables.py` 是 v0.8 方案用的旧脚本，输入是 `baseline/` 里冻结的旧配置。
+
+## p1.1.7 的改动与测量
+
+规则依据 `docs/specs/v117/RULES_DELTA.md`。规则核心照旧直接编译，骰子种类的读法（`Core/Rules/DieKinds.cs`）两边用同一份。
+
+### 骰组与命令
+
+`--start-set` 现在认 `std / red / elite / ladder / pairs / gold / oct`（`blue`、`crowd` 已从规则里拿掉）。下文 W5B 一节里 `blue`、`crowd` 和旧 `elite`、`ladder` 的数字只属于 p1.1.6。
+
+```powershell
+$sim = "artifacts/cache/v117/r1/bin_sim/BalanceSim.dll"
+dotnet $sim verify --n 400000 --out artifacts/cache/v117/r1/verify.json --log artifacts/cache/v117/r1/verify.log
+dotnet $sim run --first 5000 --seeds 300 --threads 8 --difficulty D1 --start-set oct --out artifacts/cache/v117/r1/run_oct.json --log artifacts/cache/v117/r1/run_oct.log
+```
+
+### 快速计分
+
+- 一颗骰子有几个面就存几个面（`FDie.pip.Length` 是 6 或 8），`FDie.maxPip` 是它的最高点。面序号换面编号只走 `FDie.FaceId` / `FaceAt`。
+- “乾坤颠倒”每颗按自己的种类翻：六面骰 7−x，八面骰 9−x。
+- 特性是全场第一个来源（`Build.Sources`、`Build.From`），不占栏位，也不会被首领减益关掉；空栏位、同名卡、普通卡张数都看不见它。
+- C137 的客串点数在规划里从 1 抽到持有骰子的最高点（`Build.StarRange`）。
+
+### `verify` 新增的覆盖
+
+八面骰与特性从自己的随机流里抽（种子 9118）。五例里两例可能带八面骰，`oct` 的样例总带；牌型目标点数上移 0–2，让顺子、同点能到 7 和 8。特性一半取所属骰组的，四分之一取六种之一，四分之一没有；C81、C83 带 0–200 的成长。所有 `v117 …` 覆盖行都必须至少出现一次，否则算缺口、退出码 1。
+
+### 机器人
+
+- 加点封顶、八面骰报价、改面卡的投影都按每颗骰子的种类算；铁匠铺里卖的八面骰照实际面估值。
+- 会成长的特性（C81、C83）像持有的同名卡一样预估成长。
+- 机器人仍不用道具 I03、I04、I05（以前也不用），所以“改到 7、8 点”“偏向最大点”没有整局数据。
+
+### `run` 的新输出（RULES_DELTA 8-b、8-c）
+
+顶层 `v117`，分通关局、失败局两份：
+
+| 字段 | 意思 |
+| --- | --- |
+| `redLedRuns` / `redLedPct` | 以红组为主的局：红组参与的提交超过一半 |
+| `redHandsPct` / `redHandShareMedianPct` | 红组参与的提交占比（合计、每局中位） |
+| `redScoreShareMedianPct` | 得分里由红组倍率带来的份额：每手 得分 ×（1 − 1 ÷ 红组倍率），再按局求和。只作参考 |
+| `goldFaces*` / `permanentDice*` / `eightSidedDice*` | 终局永久骰上的黄金面、永久骰颗数、其中的八面骰 |
+| `traitGrowth*` / `traitGrowthByStageMedian` | 终局的特性成长值；每关进入时的中位数 |
+
+“红组参与”的读法：这一手的红组倍率大于 ×1，或触发了只给红组骰子计分的 C24、C69。规则写的“红组基础分”在内核里没有同名的项，这是待确认的读法（`docs/specs/v117/R1_NOTES.md`）。
+
+每局日志新增 `trait`、`finalTraitGrowth`、`finalGoldFaces`、`finalPermanentDice`、`finalEightSidedDice`；每关新增 `traitGrowth`、`eightSidedDice`、`hands`、`redHands`、`handScore`、`redScore`。`startDice` 里黄金面多一个 `g`。
+
+### 新旧规则逐步对照（`compare116/`）
+
+证明标准骰组的对局与 p1.1.6 逐步相同（RULES_DELTA 9，R-1）。分两个程序：
+
+1. `record/` 编译一份旧提交的内核和旧模拟器，让旧机器人打完整局，把每条命令和之后的状态哈希写成一行一局。
+2. `replay/` 编译本检出的内核，重放同一串命令，逐步比哈希。哈希由 `P116Recordings.StateHash` 算：只去掉版本号、存档结构号和空特性。
+
+```powershell
+$c = "$PWD/artifacts/cache/v117/r1"   # 旧提交的文件先用 git archive cba211f97 导出到 $c/old/tree
+dotnet build tools/balance_sim/compare116/record/Record.csproj -c Release -o $c/bin_record "-p:OldRoot=$c/old/tree" "-p:BaseIntermediateOutputPath=$c/obj_record/"
+dotnet build tools/balance_sim/compare116/replay/Replay.csproj -c Release -o $c/bin_replay "-p:BaseIntermediateOutputPath=$c/obj_replay/"
+# 参数：旧配置 输出 首个种子 每档局数 无尽局数 线程
+dotnet $c/bin_record/Record.dll $c/old/tree/DicePrototype/Assets/Game/Data/P0Config.json $c/r1_games.jsonl 710000 45 30 8
+# 参数：新配置 对局文件 线程；退出码 0 = 全部相同，1 = 有差异，2 = 没有对局
+dotnet $c/bin_replay/Replay.dll DicePrototype/Assets/Game/Data/P0Config.json $c/r1_games.jsonl 8
+```
 
 ## p1.1.6 无尽模式（W5C）
 

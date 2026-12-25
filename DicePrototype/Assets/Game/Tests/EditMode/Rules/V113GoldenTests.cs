@@ -154,6 +154,9 @@ namespace DiceCraft.Core.Tests
     public static class V113Golden
     {
         public const string FileName = "GoldenScoresV116.json", Schema = "v116-golden-1", ConfigVersion = "p1.1.6"; // v1.1.6 W4 (tools/v116_golden.py)
+        /// <summary>v1.1.7 (RULES_DELTA 9 R-3; TEST_CHANGES T-102): the p1.1.6 file is not written again: the rules of p1.1.7
+        /// give every one of its cases the same numbers. The file keeps its own version; this is the version it is run on.</summary>
+        public const string RulesVersion = "p1.1.7";
         /// <summary>The p1.1.5 golden file whose 2,582 inputs the p1.1.6 file carries (ids unchanged).</summary>
         public const string V115File = "DicePrototype/Assets/Game/Data/GoldenScoresV115.json", V115FileName = "GoldenScoresV115.json";
         /// <summary>The p1.1.2 golden file whose inputs are carried (it stays in the game data, where W4 read it).</summary>
@@ -297,6 +300,9 @@ namespace DiceCraft.Core.Tests
         // an object -> explicit bindings with a null value kept as "no target"; a synthetic die without six-face data
         // (faces [], faceId "") gets face id F01, no face copy and a six-face sum of 21, and reads colour and gold from
         // dice[].color / .gold. randomChoices[].ticket (the reference's own ticket number) is not passed on.
+        // v1.1.7 (docs/specs/v117/RULES_DELTA.md 2.1, 3; V117ReferenceTests): faces[].faceId E01-E08 is an eight-sided die, and
+        // so is a synthetic die (faces []) with faceId "E01", whose sum is 36; the optional input.trait is null or
+        // { "definitionId": "C83", "growth": 450 }.
         public static SubmissionSnapshot Snapshot(V113GoldenCase example, GameConfig cfg)
         {
             var input = example.input;
@@ -315,6 +321,7 @@ namespace DiceCraft.Core.Tests
                 disabledControllerIds = Strings(input["disabledControllerIds"]), stageHandsUsed = Strings(input["stageHandsUsed"]),
                 stageScoreBefore = Str(input, "stageScoreBefore"), stageTarget = Str(input, "stageTarget"),
                 mimicBindings = bindings,
+                trait = input.TryGetValue("trait", out object rawTrait) && rawTrait != null ? new TraitState { definitionId = Str(Obj(rawTrait), "definitionId"), state = new ControllerDynamicState { growth = Num(Obj(rawTrait), "growth") } } : null,
                 handLevels = List(input["handLevels"]).Select(Obj).Select(h => new HandLevel { handId = Str(h, "handId"), level = Int(h, "level") }).ToArray(),
                 colorLevels = List(input["colorLevels"]).Select(Obj).Select(h => new HandLevel { handId = Str(h, "handId"), level = Int(h, "level") }).ToArray(),
                 // v1.1.6 (W4 reading G-03): the optional inputs of the p1.1.6 file. randomChoices[].position is the position
@@ -339,7 +346,10 @@ namespace DiceCraft.Core.Tests
                     var faces = List(d["faces"]).Select(Obj).Select(f => new FaceState { faceId = Str(f, "faceId"), permanentPip = Int(f, "pip"), baseColor = Str(f, "color"), texture = Str(f, "texture"), isGold = Flag(f, "gold"), baseWeight = Str(f, "faceId") == Str(d, "faceId") ? upWeight : 1 }).ToArray();
                     if (faces.Length == 0 && upWeight != 1) throw new InvalidDataException(example.id + ": upFaceWeight on a die without six-face data.");
                     if (faces.Length == 0)
-                        return new SubmissionDie { dieId = Str(d, "dieId"), faceId = "F01", currentPip = Int(d, "pip"), currentColor = Str(d, "color"), isGold = Flag(d, "gold"), isGlass = Flag(d, "glass"), permanentSixFaceSum = 21, lifetime = Str(d, "lifetime") };
+                    {
+                        bool eight = Str(d, "faceId") == "E01";
+                        return new SubmissionDie { dieId = Str(d, "dieId"), faceId = eight ? "E01" : "F01", currentPip = Int(d, "pip"), currentColor = Str(d, "color"), isGold = Flag(d, "gold"), isGlass = Flag(d, "glass"), permanentSixFaceSum = eight ? 36 : 21, lifetime = Str(d, "lifetime") };
+                    }
                     var up = faces.Single(f => f.faceId == Str(d, "faceId"));
                     return new SubmissionDie { dieId = Str(d, "dieId"), faceId = Str(d, "faceId"), currentPip = Int(d, "pip"), currentColor = up.baseColor, isGold = up.isGold, isGlass = Flag(d, "glass"),
                         permanentSixFaceSum = faces.Sum(f => f.permanentPip), permanentFacesCopy = faces, lifetime = Str(d, "lifetime") };
@@ -951,7 +961,7 @@ namespace DiceCraft.Core.Tests
             var header = V113Golden.Header; var cases = V113Golden.Cases;
             Assert.That(V113Golden.Str(header, "schema"), Is.EqualTo(V113Golden.Schema));
             Assert.That(V113Golden.Str(header, "configVersion"), Is.EqualTo(V113Golden.ConfigVersion));
-            Assert.That(config.configVersion, Is.EqualTo(V113Golden.ConfigVersion));
+            Assert.That(config.configVersion, Is.EqualTo(V113Golden.RulesVersion)); // T-102
             Assert.That(cases.Length, Is.GreaterThanOrEqualTo(NewFloor + CarriedTotal));
             // p1.1.6 (W4 G-01; TEST_CHANGES M1A): the file holds the 2,582 carried p1.1.5 inputs (`cases` here, read as the
             // p1.1.5 file wrote them) and the new p1.1.6 cases; caseCount and casesBySource count both by their p1.1.6 labels.

@@ -15,7 +15,7 @@ namespace DiceCraft.Core
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
             var all = ControllerRules.Resolve(snapshot);
-            string[] owners = ControllerRules.ResolveSources(all, snapshot.mimicBindings, snapshot.disabledControllerIds).Where(s => s.abilityId == "C53").Select(s => s.stateOwnerId).Distinct(StringComparer.Ordinal).ToArray();
+            string[] owners = ControllerRules.ResolveSources(all, snapshot.mimicBindings, snapshot.disabledControllerIds, snapshot.trait).Where(s => s.abilityId == "C53").Select(s => s.stateOwnerId).Distinct(StringComparer.Ordinal).ToArray();
             var choices = snapshot.resolvedRandomChoices ?? Array.Empty<RandomMultiplierChoice>();
             var unknown = owners.Where(id => !choices.Any(c => c.ownerInstanceId == id)).ToArray();
             var lo = snapshot.Clone(); var hi = snapshot.Clone();
@@ -29,7 +29,7 @@ namespace DiceCraft.Core
         public static ScoreBreakdown Evaluate(SubmissionSnapshot s, GameConfig cfg)
         {
             Validate(s, cfg);
-            var instances = ControllerRules.Resolve(s); var sources = ControllerRules.ResolveSources(instances, s.mimicBindings, s.disabledControllerIds);
+            var instances = ControllerRules.Resolve(s); var sources = ControllerRules.ResolveSources(instances, s.mimicBindings, s.disabledControllerIds, s.trait); // v1.1.7: the trait is the first source
             // v1.0 boss modifier: scoring effects read from the frozen modifier id (empty when none or nullified).
             var modifier = string.IsNullOrEmpty(s.modifierId) ? null : cfg.Modifier(s.modifierId);
             Func<string, bool> fx = e => modifier != null && modifier.effects.Contains(e);
@@ -44,8 +44,9 @@ namespace DiceCraft.Core
             var colorLevels = (zeroLevels ? Array.Empty<HandLevel>() : s.colorLevels ?? Array.Empty<HandLevel>()).ToDictionary(h => h.handId, h => Math.Max(0, h.level - levelsDown), StringComparer.Ordinal);
             // v1.1.2 (RULES_DELTA 4.8): PipFlip turns every face-up pip x of the submitted and the pool dice into 7 - x
             // before any other effective-pip change; the faces themselves and printed-pip readers are untouched.
-            bool flip = fx("PipFlip"); int flipSum = cfg.minPipValue + cfg.maxPipValue;
-            var pips = s.dice.Select(d => flip ? flipSum - d.currentPip : d.currentPip).ToArray(); var colors = s.dice.Select(d => d.currentColor).ToArray();
+            // v1.1.7 (RULES_DELTA 2.4-a): each die by its own kind, 7 - x on a d6 and 9 - x on a d8.
+            bool flip = fx("PipFlip");
+            var pips = s.dice.Select(d => flip ? Flipped(cfg, d.faceId, d.currentPip) : d.currentPip).ToArray(); var colors = s.dice.Select(d => d.currentColor).ToArray();
             bool changedOdd = has("C12") && pips.Any(p => p % 2 == 1);
             if (has("C12")) for (int i = 0; i < pips.Length; i++) if (pips[i] % 2 == 1) pips[i] += cfg.Controller("C12").parameters.oddToEvenAdd;
             if (has("C03")) colors[cfg.Controller("C03").parameters.index] = "red";
@@ -81,7 +82,7 @@ namespace DiceCraft.Core
             // read from the same frozen scoring colours.
             int[] spreadDiamond = Enumerable.Range(0, n).Where(i => colors[i] == "blue" && ((i > 0 && colors[i - 1] == "red") || (i < n - 1 && colors[i + 1] == "red"))).ToArray();
             // v0.9 frozen context: pool dice, pairs summing to pairSum, and the red group (needed by trigger predicates).
-            var pool = (s.poolDice ?? Array.Empty<PoolDie>()).Select(d => flip ? new PoolDie { dieId = d.dieId, faceId = d.faceId, currentPip = flipSum - d.currentPip, currentColor = d.currentColor } : d).ToArray();
+            var pool = (s.poolDice ?? Array.Empty<PoolDie>()).Select(d => flip ? new PoolDie { dieId = d.dieId, faceId = d.faceId, currentPip = Flipped(cfg, d.faceId, d.currentPip), currentColor = d.currentColor } : d).ToArray();
             int pairSum = cfg.Controller("C80").parameters.pairSum, sumPairs = 0;
             for (int a = 1; a * 2 <= pairSum; a++) sumPairs += a * 2 == pairSum ? Count(counts, a) / 2 : Math.Min(Count(counts, a), Count(counts, pairSum - a));
             bool merge = has("C25"), map = has("C24");
@@ -402,37 +403,41 @@ namespace DiceCraft.Core
             // no ability at all, so it plans no state change either. delta is in the unit of the card.
             var disabledNow = new HashSet<string>(s.disabledControllerIds ?? Array.Empty<string>(), StringComparer.Ordinal);
             var growthChanges = new List<GrowthChange>();
-            foreach (var c in instances.Where(x => x.alive && !disabledNow.Contains(x.instanceId)))
+            // v1.1.7 (RULES_DELTA 3-e): the trait grows by the rules of its card, under its own owner id, before the cards.
+            Action<string, string> planGrowth = (instanceId, definitionId) =>
             {
-                int growthEvent = ControllerRules.HasGrowth(c.definitionId) ? cfg.Controller(c.definitionId).parameters.growthEvent : 0;
-                switch (c.definitionId)
+                int growthEvent = ControllerRules.HasGrowth(definitionId) ? cfg.Controller(definitionId).parameters.growthEvent : 0;
+                switch (definitionId)
                 {
                     // v1.1.1 C54: same primary hand as the previous valid submission grows it; another hand halves what
                     // it has grown; the very first submission of a run has nothing to compare with and plans nothing.
                     case "C54":
                         if (string.IsNullOrEmpty(s.previousPrimaryHandId)) break;
-                        growthChanges.Add(primary == s.previousPrimaryHandId ? new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C54", delta = growthEvent } : new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C54", halve = true }); break;
-                    case "C55": growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C55", delta = growthEvent }); break;
-                    case "C56": if (redN == 0) growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C56", delta = growthEvent }); break;
-                    case "C57": if (redCount >= cfg.Controller("C57").parameters.minRedGroup) growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C57", delta = growthEvent }); break;
+                        growthChanges.Add(primary == s.previousPrimaryHandId ? new GrowthChange { ownerInstanceId = instanceId, abilityId = "C54", delta = growthEvent } : new GrowthChange { ownerInstanceId = instanceId, abilityId = "C54", halve = true }); break;
+                    case "C55": growthChanges.Add(new GrowthChange { ownerInstanceId = instanceId, abilityId = "C55", delta = growthEvent }); break;
+                    case "C56": if (redN == 0) growthChanges.Add(new GrowthChange { ownerInstanceId = instanceId, abilityId = "C56", delta = growthEvent }); break;
+                    case "C57": if (redCount >= cfg.Controller("C57").parameters.minRedGroup) growthChanges.Add(new GrowthChange { ownerInstanceId = instanceId, abilityId = "C57", delta = growthEvent }); break;
                     // v1.1.5 (RULES_DELTA 6.2): the hand and conditional growth cards grow when their own source triggered; C148 by
                     // rolls left x event. C161 follows its own rule below; C135 grows on item use in the session.
                     case "C161": break;
                     default:
-                        if ((ControllerRules.IsGrowthHandAdd(c.definitionId) || ControllerRules.IsGrowthConditionalAdditive(c.definitionId)) && triggered.Any(t => t.emitterId == c.instanceId && t.abilityId == c.definitionId))
-                            growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = c.definitionId, delta = c.definitionId == "C148" ? checked((long)s.rollsRemaining * growthEvent) : growthEvent });
+                        if ((ControllerRules.IsGrowthHandAdd(definitionId) || ControllerRules.IsGrowthConditionalAdditive(definitionId)) && triggered.Any(t => t.emitterId == instanceId && t.abilityId == definitionId))
+                            growthChanges.Add(new GrowthChange { ownerInstanceId = instanceId, abilityId = definitionId, delta = definitionId == "C148" ? checked((long)s.rollsRemaining * growthEvent) : growthEvent });
                         break;
                 }
-            }
+            };
+            if (ControllerRules.HasTrait(s.trait)) planGrowth(ControllerRules.TraitSourceId, s.trait.definitionId);
+            foreach (var c in instances.Where(x => x.alive && !disabledNow.Contains(x.instanceId))) planGrowth(c.instanceId, c.definitionId);
             // v1.1.5 (RULES_DELTA 6.5): every real, effective C161 grows by growthEvent x the number of OTHER card instances this plan
-            // grows (positive delta; C54's halving and another C161 do not count).
-            int grownOthers = growthChanges.Count(g => !g.halve && g.delta > 0);
+            // grows (positive delta; C54's halving and another C161 do not count; v1.1.7 3-b: nor does the trait, which is no card).
+            int grownOthers = growthChanges.Count(g => !g.halve && g.delta > 0 && g.ownerInstanceId != ControllerRules.TraitSourceId);
             if (grownOthers > 0)
             {
                 foreach (var c in instances.Where(x => x.alive && !disabledNow.Contains(x.instanceId) && x.definitionId == "C161"))
                     growthChanges.Add(new GrowthChange { ownerInstanceId = c.instanceId, abilityId = "C161", delta = checked((long)cfg.Controller("C161").parameters.growthEvent * grownOthers) });
                 // The plan stays in card order (one entry per real instance), C161's entries included.
                 var position = instances.Select((x, i) => new { x.instanceId, i }).ToDictionary(x => x.instanceId, x => x.i, StringComparer.Ordinal);
+                position[ControllerRules.TraitSourceId] = -1;
                 growthChanges = growthChanges.OrderBy(g => position[g.ownerInstanceId]).ToList();
             }
             // v1.0 factors outside the controller chain: the item multiplier (I09) and the boss half-score effects.
@@ -464,7 +469,7 @@ namespace DiceCraft.Core
                         foreach (int i in firstAndLast)
                         {
                             var die = s.dice[i]; var face = DieFacts.Face(die); if (face == null) continue;
-                            foreach (var other in die.permanentFacesCopy.Where(f => f.faceId != die.faceId && f.permanentPip != face.permanentPip).OrderBy(f => f.faceId, StringComparer.Ordinal).Take(p.facesPerDie)) change(die.dieId, other.faceId, "pipSet", face.permanentPip, null);
+                            foreach (var other in die.permanentFacesCopy.Where(f => f.faceId != die.faceId && f.permanentPip != face.permanentPip).OrderBy(f => f.faceId, StringComparer.Ordinal).Take(cfg.OtherFacesRewritten(p.facesPerDie, die.permanentFacesCopy.Length))) change(die.dieId, other.faceId, "pipSet", face.permanentPip, null);
                         }
                         break;
                     case "C122": foreach (var die in s.dice) if (DieFacts.Face(die) != null) { change(die.dieId, die.faceId, "pipSet", p.pip, null); if (p.alsoOppositeFace) change(die.dieId, cfg.Opposite(die.faceId), "pipSet", p.pip, null); } break;
@@ -482,17 +487,19 @@ namespace DiceCraft.Core
                             }
                         }
                         break;
-                    // A diamond C124 sets the weight to the cap (kind weightSet); a diamond C126 sets the pip to the maximum.
+                    // A diamond C124 sets the weight to the cap (kind weightSet); a diamond C126 sets the pip to the maximum of the
+                    // die it lies on (v1.1.7 RULES_DELTA 2.2-a: 6 or 8).
                     case "C124": foreach (var die in s.dice) if (DieFacts.Face(die) != null) { if (p.weightToCap) change(die.dieId, die.faceId, "weightSet", cfg.maxFaceWeight, null); else change(die.dieId, die.faceId, "weightDelta", p.delta, null); } break;
-                    case "C126": foreach (var d in pool) { if (p.pipToMax) change(d.dieId, d.faceId, "pipSet", cfg.maxPipValue, null); else change(d.dieId, d.faceId, "pipDelta", p.delta, null); } break;
+                    case "C126": foreach (var d in pool) { if (p.pipToMax) change(d.dieId, d.faceId, "pipSet", cfg.MaxPipOfFace(d.faceId), null); else change(d.dieId, d.faceId, "pipDelta", p.delta, null); } break;
                     case "C127":
                         {
                             var source = DieFacts.Face(s.dice[p.sourceIndex]); if (source == null) break;
                             // One star: the last die; diamond: every other submitted die, in submission order.
+                            // v1.1.7 (RULES_DELTA 2.2-b): a pip the target's kind does not have becomes the highest it has (7, 8 -> 6 on a d6).
                             foreach (int i in p.allOtherDice ? everyDie.Where(x => x != p.sourceIndex).ToArray() : new[] { n - 1 })
                             {
                                 var target = s.dice[i]; if (DieFacts.Face(target) == null) continue;
-                                change(target.dieId, target.faceId, "pipSet", source.permanentPip, null); change(target.dieId, target.faceId, "color", 0, source.baseColor);
+                                change(target.dieId, target.faceId, "pipSet", Math.Min(source.permanentPip, cfg.MaxPipOfFace(target.faceId)), null); change(target.dieId, target.faceId, "color", 0, source.baseColor);
                                 change(target.dieId, target.faceId, "texture", 0, source.texture); change(target.dieId, target.faceId, "gold", source.isGold ? 1 : 0, null);
                             }
                             break;
@@ -604,6 +611,8 @@ namespace DiceCraft.Core
                 score = ExactScoreMath.SaveDecimal(numerator / denominator)
             };
         }
+        /// <summary>v1.1.7 (RULES_DELTA 2.4-a): the pip B40 turns x into on the die this face belongs to: 7 - x or 9 - x.</summary>
+        internal static int Flipped(GameConfig cfg, string faceId, int pip) => cfg.minPipValue + cfg.MaxPipOfFace(faceId) - pip;
         private static int Count(IReadOnlyDictionary<int, int> counts, int pip) => counts.TryGetValue(pip, out int n) ? n : 0;
         /// <summary>v1.1.3 (RULES_DELTA 6.2): the dice that form the straight, ascending by submission index. The run is the
         /// longest stretch of consecutive distinct effective pips of at least `requiredLength` (on a tie the one with the
@@ -645,8 +654,7 @@ namespace DiceCraft.Core
             if (s == null || cfg == null) throw new ArgumentNullException();
             if (s.capacity < 1 || s.capacity > (s.debug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity) || s.dice == null || s.dice.Length < 1 || s.dice.Length > s.capacity || s.rollsRemaining < 0 || s.submissionOrdinalBefore < 0 || s.wallet < 0) throw new ArgumentException("Invalid frozen submission.");
             if (!string.IsNullOrEmpty(s.configVersion) && s.configVersion != cfg.configVersion) throw new ArgumentException("Config mismatch.");
-            if (s.dice.Any(d => d == null || string.IsNullOrEmpty(d.dieId) || string.IsNullOrEmpty(d.faceId) || d.currentPip < 1 || d.currentPip > 6 || (d.currentColor != "red" && d.currentColor != "blue") || d.permanentSixFaceSum < 6 || d.permanentSixFaceSum > 36) || s.dice.Select(d => d.dieId).Distinct(StringComparer.Ordinal).Count() != s.dice.Length) throw new ArgumentException("Invalid frozen dice.");
-            foreach (var die in s.dice) cfg.Opposite(die.faceId);
+            if (s.dice.Any(d => d == null || string.IsNullOrEmpty(d.dieId) || string.IsNullOrEmpty(d.faceId) || !FrozenDieLegal(d, cfg) || (d.currentColor != "red" && d.currentColor != "blue")) || s.dice.Select(d => d.dieId).Distinct(StringComparer.Ordinal).Count() != s.dice.Length) throw new ArgumentException("Invalid frozen dice.");
             ControllerRules.ValidateInstances(ControllerRules.Resolve(s), cfg, s.debug, false);
             ValidateLevels(s.handLevels, id => cfg.Hand(id).maxLevel, s.debug ? cfg.debug.maxHandLevel : 0);
             ValidateLevels(s.colorLevels, id => cfg.Color(id).maxLevel, s.debug ? cfg.debug.maxColorLevel : 0);
@@ -660,7 +668,7 @@ namespace DiceCraft.Core
             if (!string.IsNullOrEmpty(s.stageScoreBefore)) ExactScoreMath.Parse(s.stageScoreBefore);
             if (!string.IsNullOrEmpty(s.stageTarget) && ExactScoreMath.Parse(s.stageTarget) <= 0) throw new ArgumentException("Invalid frozen stage target.");
             var pool = s.poolDice ?? Array.Empty<PoolDie>();
-            if (pool.Length > (s.debug ? cfg.debug.maxDice : cfg.maxActiveDice) || pool.Any(d => d == null || string.IsNullOrEmpty(d.dieId) || d.currentPip < 1 || d.currentPip > 6 || (d.currentColor != "red" && d.currentColor != "blue"))
+            if (pool.Length > (s.debug ? cfg.debug.maxDice : cfg.maxActiveDice) || pool.Any(d => d == null || string.IsNullOrEmpty(d.dieId) || d.currentPip < 1 || d.currentPip > cfg.MaxPipOfFace(d.faceId) || (d.currentColor != "red" && d.currentColor != "blue"))
                 || pool.Select(d => d.dieId).Concat(s.dice.Select(d => d.dieId)).Distinct(StringComparer.Ordinal).Count() != pool.Length + s.dice.Length) throw new ArgumentException("Invalid frozen pool dice.");
             if (!string.IsNullOrEmpty(s.modifierId)) cfg.Modifier(s.modifierId);
             if (!string.IsNullOrEmpty(s.stageKind) && s.stageKind != "normal" && s.stageKind != "pressure" && s.stageKind != "boss") throw new ArgumentException("Invalid stage kind.");
@@ -671,17 +679,24 @@ namespace DiceCraft.Core
             var owners = ControllerRules.Resolve(s).Where(c => c.alive && c.definitionId == "C53").Select(c => c.instanceId).ToArray();
             if (choices.Any(c => !owners.Contains(c.ownerInstanceId))) throw new ArgumentException("Random choice owner is not a live C53.");
         }
+        /// <summary>v1.1.7 (RULES_DELTA 2.1): the face id names the kind; the pip shown and the sum of all faces fit that kind.</summary>
+        private static bool FrozenDieLegal(SubmissionDie d, GameConfig cfg)
+        {
+            var kind = cfg.KindOfFace(d.faceId);
+            return d.currentPip >= 1 && d.currentPip <= kind.maxPip && d.permanentSixFaceSum >= kind.faceCount && d.permanentSixFaceSum <= kind.faceCount * kind.maxPip;
+        }
         private static void ValidateLevels(HandLevel[] entries, Func<string, int> max, int debugMax)
         {
             var levels = entries ?? Array.Empty<HandLevel>(); if (levels.Any(h => h == null) || levels.Select(h => h.handId).Distinct(StringComparer.Ordinal).Count() != levels.Length) throw new ArgumentException("Duplicate/null levels.");
             foreach (var h in levels) { int bound = max(h.handId); if (h.level < 0 || h.level > (debugMax > 0 ? debugMax : bound)) throw new ArgumentException("Level out of range."); }
         }
     }
-    /// <summary>v0.9: facts about a submitted die derived from its frozen six faces. A snapshot without the face copy never qualifies.</summary>
+    /// <summary>v0.9: facts about a submitted die derived from its frozen faces (v1.1.7: six F faces or eight E faces, all of
+    /// them of the kind of the face that is up). A snapshot without the face copy never qualifies.</summary>
     public static class DieFacts
     {
-        private static bool Complete(SubmissionDie d) => d.permanentFacesCopy != null && d.permanentFacesCopy.Length == 6 && d.permanentFacesCopy.All(f => f != null);
-        /// <summary>v1.0: the frozen physical face that is up, or null when the snapshot carries no six-face copy.</summary>
+        private static bool Complete(SubmissionDie d) => d.permanentFacesCopy != null && d.permanentFacesCopy.Length == (d.faceId != null && d.faceId.StartsWith("E", StringComparison.Ordinal) ? 8 : 6) && d.permanentFacesCopy.All(f => f != null);
+        /// <summary>v1.0: the frozen physical face that is up, or null when the snapshot carries no copy of all faces.</summary>
         public static FaceState Face(SubmissionDie d) => Complete(d) ? d.permanentFacesCopy.FirstOrDefault(f => f.faceId == d.faceId) : null;
         public static string Texture(SubmissionDie d) => Complete(d) ? d.permanentFacesCopy.FirstOrDefault(f => f.faceId == d.faceId)?.texture ?? "none" : "none";
         public static bool MonoColor(SubmissionDie d) => Complete(d) && d.permanentFacesCopy.All(f => f.baseColor == d.permanentFacesCopy[0].baseColor);

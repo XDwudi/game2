@@ -20,7 +20,7 @@ namespace DiceCraft.Core
             result.ValidateState(snapshot);
             snapshot.sourceRunId = source == null ? "blank" : source.runId;
             snapshot.runId = "DEBUG_" + Guid.NewGuid().ToString("N");
-            snapshot.debugWorkspace = true;
+            snapshot.debugWorkspace = true; result.DropTrait(snapshot); // v1.1.7 (docs/specs/v117/RULES_DELTA.md 3-g): a workspace has no trait
             snapshot.actionSequence = 0; snapshot.processedReceipts.Clear(); snapshot.lastEffects.Clear(); snapshot.lastRandomResults.Clear();
             snapshot.lastSubmission = null;
             if (snapshot.stage.settled)
@@ -107,7 +107,7 @@ namespace DiceCraft.Core
                 stageKind = stage.stageKind, modifierId = draft.modifierId ?? "", itemCapacityBonus = draft.itemCapacityBonus,
                 primaryHandsUsed = (draft.primaryHandsUsed ?? new List<string>()).Distinct(StringComparer.Ordinal).ToList(),
                 disabledControllerIds = ControllerRules.DisabledBy(s.controllers, cfg, draft.modifierId),
-                remainingSubmissions = draft.remainingSubmissions < 0 ? ControllerRules.SubmissionBudget(s.controllers, cfg, null, StageRules.For(cfg, draft.modifierId, ControllerRules.DisabledBy(s.controllers, cfg, draft.modifierId))) : draft.remainingSubmissions,
+                remainingSubmissions = draft.remainingSubmissions < 0 ? ControllerRules.SubmissionBudget(s.controllers, cfg, null, StageRules.For(cfg, draft.modifierId, ControllerRules.DisabledBy(s.controllers, cfg, draft.modifierId)), s.trait) : draft.remainingSubmissions,
                 submissionOrdinal = draft.submissionOrdinal, stageRollBonus = draft.stageRollBonus, warIncomeCount = draft.warIncomeCount, started = true,
                 controllerOrderSnapshot = s.controllers.Select(c => c.instanceId).ToArray(),
                 mimicBindings = draft.mimicBindings ?? ControllerRules.FreezeBindings(s.controllers.ToArray()),
@@ -115,7 +115,7 @@ namespace DiceCraft.Core
                 submissionBonusSourceIds = s.controllers.Where(c => c.HasEnchantment("submit1")).Select(c => c.instanceId).ToArray(),
                 qualified = ExactScoreMath.Compare(draft.score, draft.target) >= 0,
                 // v1.1.1: a scene builds a stage in progress, so it may say that the record was already beaten in it.
-                // Star pips come with the scene's controllers as given (1-6, or 0 = no value); applying a scene never draws.
+                // Star pips come with the scene's controllers as given (1-8, or 0 = no value); applying a scene never draws.
                 handRecordBroken = draft.handRecordBroken
             };
             ValidateBindings(s);
@@ -225,7 +225,8 @@ namespace DiceCraft.Core
                 && d.faces != null && d.faces.Length == 0 && !d.isGlass && d.dataRevision == 0;
         }
 
-        private static void AppendCanonical(StringBuilder output, object value)
+        /// <summary>The canonical text of a value (internal: the tests compare it with the recordings of an older version).</summary>
+        internal static void AppendCanonical(StringBuilder output, object value)
         {
             if (value == null) { output.Append("null;"); return; }
             if (value is string) { string s = (string)value; output.Append(s.Length).Append(':').Append(s).Append(';'); return; }
@@ -249,6 +250,8 @@ namespace DiceCraft.Core
                     if (field.Name == "hand" && fieldValue is HandState hand && string.IsNullOrEmpty(hand.handId)) fieldValue = null;
                     if (field.Name == "lastStageSettlement" && fieldValue is StageSettlement settlement && string.IsNullOrEmpty(settlement.settlementId)) fieldValue = null;
                 }
+                // v1.1.7 (RULES_DELTA 7-a): the same for a trait, in the run and in a frozen submission.
+                if (fieldValue is TraitState trait && string.IsNullOrEmpty(trait.definitionId)) fieldValue = null;
                 if (value is ShopOffer offer)
                 {
                     if (field.Name == "controller" && offer.category != "controller" && EmptyOfferController(fieldValue as ControllerInstance)) fieldValue = null;

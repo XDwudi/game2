@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using DiceCraft.Core;
+
+namespace DiceCraft.Tests
+{
+    /// <summary>
+    /// v1.1.7 R1 (docs/specs/v117/RULES_DELTA.md 1-d, acceptance R-1): what the recordings of p1.1.6 need to be compared with
+    /// the rules of p1.1.7. A run without a trait and without an eight-sided die is the run p1.1.6 played; its state differs in
+    /// exactly three things, and only these are taken back here: the version ("p1.1.7" reads "p1.1.6"), the save structure
+    /// (13 reads 12) and the new field `trait`, which must be null (a trait that is there stays in the text and the
+    /// comparison fails). Adding anything here weakens the proof: record why in R1_TEST_CHANGES.md.
+    /// </summary>
+    public static class P116Recordings
+    {
+        public const string OldVersion = "p1.1.6", NewVersion = "p1.1.7";
+        public const int OldSchema = 12, NewSchema = 13;
+
+        /// <summary>The field is the one p1.1.7 added and holds nothing.</summary>
+        public static bool Added(FieldInfo field, object fieldValue) => field.Name == "trait" && fieldValue == null;
+        /// <summary>The value the recording holds for this field.</summary>
+        public static object AsRecorded(FieldInfo field, object fieldValue)
+        {
+            if (field.Name == "configVersion" && Equals(fieldValue, NewVersion)) return OldVersion;
+            if (field.Name == "saveSchemaVersion" && Equals(fieldValue, NewSchema)) return OldSchema;
+            return fieldValue;
+        }
+
+        /// <summary>The state hash p1.1.6 gave this state (GameSession.StateHash of the p1.1.6 rules code). A set that stands in
+        /// for a set of p1.1.6 (<see cref="PutSet"/>) is read under its old id.</summary>
+        public static string StateHash(RunState state, string setId = null)
+        {
+            if (state.configVersion != NewVersion || state.saveSchemaVersion != NewSchema) throw new InvalidOperationException("Not a p1.1.7 state.");
+            state.configVersion = OldVersion; state.saveSchemaVersion = OldSchema; if (setId != null) state.startingSetId = setId;
+            // The frozen submission names the version too.
+            if (state.lastSubmission != null && state.lastSubmission.snapshot.configVersion == NewVersion) state.lastSubmission.snapshot.configVersion = OldVersion;
+            var text = new StringBuilder(); GameSession.AppendCanonical(text, state);
+            return Sha256(text.ToString().Replace("trait=null;", ""));
+        }
+        public static string Sha256(string text)
+        {
+            using (var sha = SHA256.Create())
+                return string.Concat(sha.ComputeHash(Encoding.UTF8.GetBytes(text)).Select(b => b.ToString("x2", CultureInfo.InvariantCulture)));
+        }
+
+        /// <summary>One command of a trace file (the simulator's `trace` format).</summary>
+        public static SessionCommand Command(Dictionary<string, object> step, string commandId, long sequence) => new SessionCommand
+        {
+            kind = (CommandKind)Enum.Parse(typeof(CommandKind), Text(step, "kind")), commandId = commandId, expectedActionSequence = sequence,
+            seed = checked((uint)(long)step["seed"]), risk = (bool)step["risk"], offerId = Text(step, "offerId"), itemInstanceId = Text(step, "itemInstanceId"),
+            targetDieId = Text(step, "targetDieId"), targetFaceId = Text(step, "targetFaceId"), handId = Text(step, "handId"), upgradeId = Text(step, "upgradeId"),
+            targetFaceIds = Texts(step, "targetFaceIds"), dieIds = Texts(step, "dieIds"), controllerIds = Texts(step, "controllerIds"), difficultyId = Text(step, "difficultyId"),
+            startingSetId = Text(step, "startingSetId"), targetPips = ((List<object>)step["targetPips"]).Select(x => checked((int)(long)x)).ToArray(),
+        };
+        public static string Text(Dictionary<string, object> step, string key) => step.TryGetValue(key, out var v) ? v as string : null;
+        private static string[] Texts(Dictionary<string, object> step, string key) => step.TryGetValue(key, out var v) && v is List<object> list ? list.Select(x => (string)x).ToArray() : new string[0];
+
+        // ---- the starting sets p1.1.6 had ----
+
+        private static StartingSetDie Die(int[] pips, params int[] red) => new StartingSetDie { faces = pips.Select(p => new StartingSetFace { pipValue = p, colorId = red.Contains(p) ? "red" : "blue" }).ToArray() };
+        private static readonly int[] Std = { 1, 2, 3, 4, 5, 6 };
+        private static readonly Dictionary<string, string> StandIn = new Dictionary<string, string> { ["std"] = "std", ["red"] = "red", ["ladder"] = "ladder", ["elite"] = "elite", ["blue"] = "pairs", ["crowd"] = "gold" };
+        /// <summary>
+        /// Writes a starting set of p1.1.6 (docs/specs/v116/RULES_DELTA.md 9.2) into this configuration object and gives the id
+        /// it now has. RULES_DELTA v117 4-d, 4-e takes the colour levels, the given cards, the extra roll and the sets `blue`
+        /// and `crowd` out of the release; the code still allows a set to have each of them, so what p1.1.6 tested about them
+        /// is still tested, on these. `blue` and `crowd` stand under the ids of two new sets.
+        /// </summary>
+        public static string PutSet(GameConfig cfg, string old)
+        {
+            var s = cfg.StartingSet(StandIn[old]); if (old == "std") return s.id;
+            s.traitControllerId = ""; s.shopD8Percent = 0; s.startControllerIds = Array.Empty<string>(); s.rollsPerHandDelta = 0;
+            s.colorLevels = new StartingSetColorLevels(); s.initialControllerSlots = 5; s.maxOrdinaryControllerSlots = 7;
+            switch (old)
+            {
+                case "red": s.dice = Repeat(Die(Std, 1, 2, 4), 5); s.colorLevels.all_red = 2; break;
+                case "blue": s.dice = Repeat(Die(Std), 5); s.colorLevels.all_blue = 2; break;
+                case "ladder": s.dice = new[] { Die(new[] { 1, 1, 2, 2, 3, 3 }, 1, 4), Die(new[] { 2, 2, 3, 3, 4, 4 }, 1, 4), Die(new[] { 3, 3, 4, 4, 5, 5 }, 1, 4), Die(new[] { 4, 4, 5, 5, 6, 6 }, 1, 4), Die(Std, 1, 4) }; s.startControllerIds = new[] { "C83" }; break;
+                case "elite": s.dice = Repeat(Die(Std, 1, 4), 4); s.rollsPerHandDelta = 1; break;
+                case "crowd": s.dice = Repeat(Die(Std, 1, 4), 6); s.startControllerIds = new[] { "C70" }; s.maxOrdinaryControllerSlots = 6; break;
+            }
+            return s.id;
+        }
+        private static StartingSetDie[] Repeat(StartingSetDie die, int count) => Enumerable.Repeat(die, count).ToArray();
+    }
+}

@@ -1,16 +1,14 @@
 """Build the V1.1.7 configuration and card-copy catalog (docs/specs/v117/DEV_PLAN.md).
 
 Input:  the p1.1.6 configuration and catalog as tools/v116_config.py reproduces them (checked against the SHA-256 of the
-        files that shipped in p1.1.6-rc.1 below) and the text table of tools/v117_text.py.
+        files that shipped in p1.1.6-rc.1 below), the rules of tools/v117_rules.py (dice kinds, starting sets, C34 and
+        the sentences of RULES_DELTA 5; configVersion p1.1.7, save structure 13) and the text table of tools/v117_text.py.
 Output: P0Config.json and CardText114.json. They are never edited by hand.
 
     python tools/v117_config.py --out X [--catalog-out Y]   # write a candidate configuration (and catalog)
     python tools/v117_config.py --diff-rules                # every non-text path that differs from p1.1.6
     python tools/v117_config.py --activate                  # write the game files
     python tools/v117_config.py --check                     # fail if the game files differ from this script
-
-Package S1 changes text only: configVersion and saveSchemaVersion stay p1.1.6 / 12. The rules package raises them and puts
-its changes in apply_rules (below).
 """
 import argparse
 import hashlib
@@ -22,6 +20,7 @@ import v113_config
 import v114_config
 import v115_config
 import v116_config
+import v117_rules
 import v117_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,8 +40,8 @@ def baseline():
 
 
 def apply_rules(data, catalog):
-    """The rules changes of this version. None yet: the rules package writes tools/v117_rules.py and calls it here,
-    together with the new configVersion and saveSchemaVersion."""
+    """The rules changes of this version, configVersion and saveSchemaVersion included (docs/specs/v117/RULES_DELTA.md)."""
+    v117_rules.apply(data, catalog)
 
 
 def build():

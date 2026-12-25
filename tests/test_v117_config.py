@@ -1,5 +1,6 @@
-"""Contracts of tools/v117_config.py: the active game files, text-only changes in package S1, and the five new names
-(docs/specs/v117/DEV_PLAN.md 3; docs/specs/v117/briefs/S1_SHOP_LAYOUT.md S1-5, S1-6).
+"""Contracts of tools/v117_config.py: the active game files, the list of every difference from p1.1.6 that is not text, and
+the five new names (docs/specs/v117/RULES_DELTA.md 1, 2, 4, 5, 6; docs/specs/v117/DEV_PLAN.md 3;
+docs/specs/v117/briefs/S1_SHOP_LAYOUT.md S1-5, S1-6).
 
 Since V1.1.7 this file binds the active P0Config.json and CardText114.json; tests/test_v116_config.py keeps the p1.1.6
 generator bound to the files that shipped as p1.1.6.
@@ -21,8 +22,44 @@ ASSETS = ROOT / "DicePrototype/Assets"
 RECORDS = {"asset_map.json"}
 # The four names nothing else uses. 增加提交 is also the card C21, so it has a test of its own.
 RETIRED = ["道具增加", "扩充栏位", "增加道具", "增加控制"]
+# Whose sentences changed, and where it is asked for: RULES_DELTA 5 (the rules) and the five shop names (S1).
+RULES_TEXT = {"C07", "C12", "C26", "C34", "C35", "C36", "C38", "C80", "C92", "C93", "C120", "C123", "C126", "C127", "C137",
+              "I03", "I04", "I05", "U01", "U02", "U08", "B16", "B40", "L5"}
+SHOP_TEXT = {"O01", "O05", "O06", "O08", "I06", "B27", "B33"}
+# The catalog also has the diamond text of C118 and C119; the configuration has none.
+CATALOG_TEXT = {c for c in RULES_TEXT if c[0] == "C"} | {"C118", "C119"}
+D6 = {"id": "d6", "faceIdPrefix": "F", "faceCount": 6, "maxPip": 6, "redPips": [1, 4], "pipRange": [1, 6], "lowRange": [1, 3], "highRange": [4, 6],
+      "highSumThreshold": 24, "smallSumThreshold": 13, "maxRepeatThreshold": 3, "sameColorThreshold": 5}
+D8 = {"id": "d8", "faceIdPrefix": "E", "faceCount": 8, "maxPip": 8, "redPips": [1, 4, 7], "pipRange": [1, 8], "lowRange": [1, 4], "highRange": [5, 8],
+      "highSumThreshold": 40, "smallSumThreshold": 22, "maxRepeatThreshold": 3, "sameColorThreshold": 6}
+
+
+def set_facts(s):
+    """One starting set without its texts; a die is written as pip + colour letter per face, a gold face with a g."""
+    facts = {k: v for k, v in s.items() if k not in ("id", "displayName", "shortText", "dice")}
+    assert all(set(f) <= {"pipValue", "colorId", "isGold"} for d in s["dice"] for f in d)
+    return {**facts, "dice": [" ".join(f"{f['pipValue']}{f['colorId'][0]}{'g' if f.get('isGold') else ''}" for f in d) for d in s["dice"]]}
+
+
+def one_set(dice, trait=None, slots=5, cap=7, d8=0, cards=(), colors=None, rolls=0):
+    """trait=None is a p1.1.6 set, which had neither a trait nor a d8 share."""
+    facts = dict(dice=dice, startControllerIds=list(cards), colorLevels=colors or {}, rollsPerHandDelta=rolls, initialControllerSlots=slots, maxOrdinaryControllerSlots=cap)
+    return facts if trait is None else dict(facts, traitControllerId=trait, shopD8Percent=d8)
+
+
+PLAIN, RED = "1r 2b 3b 4r 5b 6b", "1r 2r 3b 4r 5b 6b"
+SETS_116 = {
+    "std": one_set([PLAIN] * 5), "red": one_set([RED] * 5, colors={"all_red": 2}), "blue": one_set(["1b 2b 3b 4b 5b 6b"] * 5, colors={"all_blue": 2}),
+    "ladder": one_set(["1r 1r 2b 2b 3b 3b", "2b 2b 3b 3b 4r 4r", "3b 3b 4r 4r 5b 5b", "4r 4r 5b 5b 6b 6b", PLAIN], cards=["C83"]),
+    "elite": one_set([PLAIN] * 4, rolls=1), "crowd": one_set([PLAIN] * 6, cap=6, cards=["C70"])}
+SETS_117 = {  # RULES_DELTA 4
+    "std": one_set([PLAIN] * 5, ""), "red": one_set([RED] * 5, "C25", 4, 6), "elite": one_set([PLAIN] * 3, "C103", 4, 6),
+    "ladder": one_set(["1r 1r 1r 2b 2b 2b", "2b 2b 2b 3b 3b 3b", "3b 3b 3b 4r 4r 4r", "4r 4r 4r 5b 5b 5b", "5b 5b 5b 6b 6b 6b"], "C83"),
+    "pairs": one_set([PLAIN] * 5, "C86"), "gold": one_set(["1r 2b 3b 4r 5b 6bg"] * 5, "C89", 4, 6),
+    "oct": one_set(["1r 2b 3b 4r 5b 6b 7r 8b"] * 5, "C81", 4, 6, 50)}
 # S2 (docs/specs/v117/briefs/S2_FIXES.md F2, F4): the entries of the configuration whose text changed, and the cards.
 LATER_START = {"C51", "C54", "C55", "C56", "C57", "C58", "C59", "C60", "C61", "C62", "C100", "C125", "C129", "C132", "C134"}
+START_IN_A_ROW = {"C54", "C100", "C125"}   # the row 得分倍率从 ×… 起 is there already
 S2_CARDS = LATER_START | {"C11", "C12", "C47", "C84", "C85", "C99", "C110", "C114", "C133", "C135"}
 S2_ENTRIES = S2_CARDS | {"B12", "B25", "B35", "B37", "L6", "O11"}
 # Cards whose first sentence in the catalog was another wording than the one the card prints (text proposal 2.4 #5).
@@ -62,20 +99,49 @@ class V117ConfigTests(unittest.TestCase):
         self.assertEqual(v113_config.render(self.cfg).encode("utf-8"), build.CONFIG.read_bytes())
         self.assertEqual(v113_config.render(self.catalog).encode("utf-8"), build.CATALOG.read_bytes())
 
-    def test_only_text_differs_from_the_shipped_p116_configuration(self):
-        # S2 F3: the titles of three and four red fours change places; rule_diff counts a title as data, the factors stay.
-        # The rules package adds its own list of rule changes here.
-        self.assertEqual([(("redRewards", 3, "title"), "榜眼", "探花"), (("redRewards", 4, "title"), "探花", "榜眼")],
-                         [(tuple(p), a, b) for p, a, b in build.rule_changes(self.old, self.cfg)])
-        self.assertEqual(("p1.1.6", 12), (self.cfg["configVersion"], self.cfg["saveSchemaVersion"]))
+    def test_every_difference_from_the_shipped_p116_configuration_that_is_not_text(self):
+        # Was: test_only_text_differs_from_the_shipped_p116_configuration (package S1). Package R1 brings the rules of
+        # RULES_DELTA; here is each of them, and nothing else may differ. Anything new has to be added by hand.
+        changes = {path: (a, b) for path, a, b in build.rule_changes(self.old, self.cfg)}
+        missing = build.v114_config.MISSING
+        self.assertEqual({
+            ("configVersion",): ("p1.1.6", "p1.1.7"),                                          # 1-a
+            ("saveSchemaVersion",): (12, 13),                                                  # 1-a
+            ("dieKinds",): (missing, [D6, D8]),                                                # 2.1, 2.5-c, 2.5-d, 6-a
+            ("controllers", "C34", "parameters", "targetPips"): ([4, 5, 6], [4, 5, 6, 7, 8]),  # 2.3-e
+            # S2 F3: the titles of three and four red fours change places; rule_diff counts a title as data, the factors stay.
+            ("redRewards", 3, "title"): ("榜眼", "探花"),
+            ("redRewards", 4, "title"): ("探花", "榜眼"),
+        }, {path: change for path, change in changes.items() if path[0] != "startingSets"})
+        # 4, 6-c: the starting sets, whole and in order, before and after.
+        for cfg, expected in ((self.old, SETS_116), (self.cfg, SETS_117)):
+            self.assertEqual(list(expected), [s["id"] for s in cfg["startingSets"]])
+            for s in cfg["startingSets"]:
+                with self.subTest(version=cfg["configVersion"], set=s["id"]):
+                    self.assertEqual(expected[s["id"]], set_facts(s))
+        self.assertTrue(all("isGold" in f for s in self.cfg["startingSets"] for d in s["dice"] for f in d))
+        # The numbers p1.1.6 already had for a six-sided die are the ones of d6 (6-a).
+        for key in ("pipRange", "lowRange", "highRange", "highSumThreshold", "smallSumThreshold", "maxRepeatThreshold", "sameColorThreshold"):
+            self.assertEqual(self.old["generation"][key], D6[key], key)
+
+    def test_only_the_named_cards_changed_in_the_catalog(self):
+        old, new = ({r["id"]: r for r in c["cards"]} for c in (self.old_catalog, self.catalog))
+        self.assertEqual(list(old), list(new))
+        self.assertEqual(CATALOG_TEXT | S2_CARDS | TWO_WORDINGS, {k for k in new if new[k] != old[k]})
+        self.assertEqual({k: v for k, v in self.old_catalog.items() if k != "cards"}, {k: v for k, v in self.catalog.items() if k != "cards"})
+        # Sentences only: the same fields everywhere, except the detail rows RULES_DELTA 5 adds, the row S2 F2 adds to the cards
+        # that start higher in a later chapter (three of them name the start in a row they already have) and the one it takes from C133.
+        longer = {k for k in new if any(len(new[k][f]) != len(old[k][f]) or len(new[k]["diamond"][f]) != len(old[k]["diamond"][f]) for f in ("tips", "more"))}
+        self.assertEqual({"C07", "C12", "C80", "C126", "C127"} | {"C133"} | LATER_START - START_IN_A_ROW, longer)
 
     def test_the_five_new_names_and_nothing_else_changed(self):
-        expected = {"O01": ("扩充道具栏", "道具栏多 1 格（最多 5 格）。"), "O08": ("扩充卡牌栏", "卡牌栏位多 1 个（最多 7 个）。"),
+        expected = {"O01": ("扩充道具栏", "道具栏多 1 格（最多 5 格）。"), "O08": ("扩充卡牌栏", "卡牌栏位多 1 个（每局最多买 2 次）。"),
                     "O06": ("道具多摆一件", "每家店多摆 1 件道具（最多 5 件）。"), "O05": ("卡牌多摆一张", "每家店多摆 1 张卡牌（最多 6 张）。"),
                     "I06": ("加赛一手", "本关多提交 1 次。")}
         entries = lambda cfg: {e["id"]: e for g in ("controllers", "consumables", "services", "diceUpgrades", "lootKinds", "bossModifiers") for e in cfg[g]}
         old, new = entries(self.old), entries(self.cfg)
-        self.assertEqual(set(expected) | {"B27", "B33"} | S2_ENTRIES, {k for k in new if new[k] != old[k]})
+        self.assertEqual(set(expected) | {"B27", "B33"}, SHOP_TEXT)
+        self.assertEqual(SHOP_TEXT | RULES_TEXT | S2_ENTRIES, {k for k in new if new[k] != old[k]})   # RULES_TEXT: package R1
         for cid, (name, first) in expected.items():
             with self.subTest(entry=cid):
                 self.assertEqual((name, first), (new[cid]["displayName"], new[cid]["shortText"]))
@@ -83,6 +149,8 @@ class V117ConfigTests(unittest.TestCase):
                 self.assertEqual(first + "".join(r + "。" for r in new[cid]["details"].split("；")), new[cid]["description"])
         self.assertEqual("增加提交", new["C21"]["displayName"])
         self.assertEqual({"用加赛一手补次数"}, {new["B27"]["hint"], new["B33"]["hint"]})
+        # O08 names no slot count, because the sets start with and stop at different ones; what it says holds for every set.
+        self.assertEqual({2}, {x["maxOrdinaryControllerSlots"] - x["initialControllerSlots"] for x in self.cfg["startingSets"]})
 
     # ---- S2 F2-F4: text that did not match the rules, one wording per card, 张 and 件 ----
 
@@ -103,7 +171,7 @@ class V117ConfigTests(unittest.TestCase):
                         self.assertNotIn(line, text["effect"])
             if row != old[row["id"]]:
                 changed.add(row["id"])
-        self.assertEqual(S2_CARDS | TWO_WORDINGS, changed)
+        self.assertEqual(S2_CARDS | TWO_WORDINGS | CATALOG_TEXT, changed)
 
     def test_the_first_sentences_that_changed_fit_the_limit(self):
         entries = lambda cfg: {e["id"]: e for g in ("controllers", "consumables", "services", "lootKinds", "bossModifiers") for e in cfg[g]}
@@ -121,8 +189,8 @@ class V117ConfigTests(unittest.TestCase):
                 self.assertIn("（不占栏位除外）", boss[bid][field], (bid, field))
         self.assertIn("长出的部分减半", boss["B35"]["shortText"])
         self.assertIn(f"每次付{boss['B12']['amount']}金币，不够就不能重掷", boss["B12"]["shortText"])
-        # B40 belongs to the rules package.
-        self.assertEqual({b["id"]: b for b in self.old["bossModifiers"]}["B40"], boss["B40"])
+        # B40 belongs to the rules package (RULES_DELTA 5): the chances of C34 and C35 look at the printed pips, their points do not.
+        self.assertIn("大数致胜、小数出奇的掷骰机会看原点数", boss["B40"]["details"])
 
     def test_growth_cards_with_a_catch_up_say_that_a_later_copy_starts_higher(self):
         source = (ASSETS / "Game/Core/Rules/ControllerRules.cs").read_text(encoding="utf-8")

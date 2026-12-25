@@ -29,7 +29,9 @@ namespace DiceCraft.Tests
         public static readonly HashSet<string> AddedByM3 = new HashSet<string>(StringComparer.Ordinal) { "endless", "endlessStage", "endlessGroups", "endlessEntryLoot", "endlessStoppedAt" };
 
         /// <summary>Every public field of a value, in name order, the way <see cref="GameSession.StateHash"/> reads a state:
-        /// the receipt chain of a state and the receipt's own state hash (which covers the fields M3 adds) are left out.</summary>
+        /// the receipt chain of a state and the receipt's own state hash (which covers the fields M3 adds) are left out.
+        /// v1.1.7 (T-106): the version, the save structure and an absent trait are read as p1.1.6 recorded them
+        /// (<see cref="P116Recordings"/>); nothing else.</summary>
         public static void Dump(StringBuilder o, object value)
         {
             if (value == null) { o.Append("null;"); return; }
@@ -45,7 +47,7 @@ namespace DiceCraft.Tests
                 if (type == typeof(CommandReceipt) && field.Name == "stateHash") continue;
                 // A missing string or list reads as an empty one, so a value the engine's JSON reader fills differently
                 // from the .NET host's cannot make the text differ between the two.
-                object fieldValue = field.GetValue(value);
+                object fieldValue = P116Recordings.AsRecorded(field, field.GetValue(value)); if (P116Recordings.Added(field, fieldValue)) continue;
                 if (fieldValue == null && field.FieldType == typeof(string)) fieldValue = "";
                 else if (fieldValue == null && field.FieldType != typeof(string) && typeof(IEnumerable).IsAssignableFrom(field.FieldType)) fieldValue = Array.Empty<object>();
                 o.Append(field.Name).Append('='); Dump(o, fieldValue);
@@ -83,7 +85,7 @@ namespace DiceCraft.Tests
         {
             var result = Try(s, kind, configure); Record(log, label, result, s); return result;
         }
-        private GameSession Normal(GameSession s, Action<RunState> edit) => Edit(s, x => { edit(x); x.isDebug = false; });
+        private GameSession Normal(GameSession s, Action<RunState> edit) => EditNormal(s, edit);
 
         private void TryBuy(GameSession s, StringBuilder log, ShopOffer offer)
         {

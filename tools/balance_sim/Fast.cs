@@ -26,6 +26,9 @@
 // star; C158 counts at most maxRepeatedScores; a card's enchantments are a list, each kind once per triggered source;
 // the diamond-only effects (C07 / C15 / C26 triggers, per-die adds of C12 / C21 / C22 / C124, C29 +3.00, C73 per pool
 // red, C94 x4, C126 base per pool die, C146 / C25 red-group bonus) follow ScoreCalculator and ScoreExplanation.DescribeDie.
+// p1.1.7 (docs/specs/v117/RULES_DELTA.md 2, 3): a die has the faces of its kind (six or eight, FDie.pip.Length), so pips run
+// from 1 to 8 (the pip tables were 9 long already) and PipFlip reads 1 + the die's own highest pip - pip. The trait of the
+// run is one more source, before every card (Build.Sources); it is no card, so alive / commons / emptySlots do not see it.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,11 +56,18 @@ public struct HitSet
 public sealed class FDie
 {
     public string id;
-    public int[] pip = new int[6], opp = new int[6]; public bool[] red = new bool[6], gold = new bool[6], tex = new bool[6];
+    /// <summary>One entry per face, in face-id order; p1.1.7: six or eight of them.</summary>
+    public readonly int[] pip, opp; public readonly bool[] red, gold, tex;
     /// <summary>p1.1.6 (C124 diamond): the face already has the top weight.</summary>
-    public bool[] capW = new bool[6];
-    public double[] cdf = new double[6];
-    public bool glass, temp, monoColor, monoPip; public int six;
+    public readonly bool[] capW;
+    public readonly double[] cdf;
+    /// <summary>six: the sum of all printed faces; maxPip: the highest pip of the die's kind (6 or 8).</summary>
+    public bool glass, temp, monoColor, monoPip; public int six, maxPip;
+    public FDie(int faces) { pip = new int[faces]; opp = new int[faces]; red = new bool[faces]; gold = new bool[faces]; tex = new bool[faces]; capW = new bool[faces]; cdf = new double[faces]; }
+    /// <summary>p1.1.7: the id of face `index` (0-based, face-id order) of a die: F01.. or E01...</summary>
+    public static string FaceId(DieInstance d, int index) => d.faces[0].faceId.Substring(0, 1) + "0" + (index + 1);
+    /// <summary>p1.1.7: that face itself.</summary>
+    public static FaceState FaceAt(DieInstance d, int index) { string id = FaceId(d, index); return d.faces.First(f => f.faceId == id); }
 }
 
 /// <summary>One frozen submission in the fast model's terms: the ordered submitted dice plus the hand context.</summary>
@@ -375,6 +385,8 @@ public sealed class Build
     /// <summary>C137 sources whose star pip is not drawn yet because the build is valued outside its stage: the
     /// power estimate draws one per simulated stage (Runner.Power); Score itself reads star137 as it stands.</summary>
     public bool[] starOpen = Array.Empty<bool>();
+    /// <summary>p1.1.7 (RULES_DELTA 2.4, C137): the star pip is drawn from 1 to the highest pip of the kinds of dice held.</summary>
+    public int StarRange => dice.Length == 0 ? P.cfg.maxPipValue : dice.Max(d => d.maxPip);
     public int[] present = Array.Empty<int>();
     /// <summary>prev: the previous valid submission's primary hand (C43): a hand index, -1 = scatter, -2 = none yet.</summary>
     public int alive, capacity, ordinal, rollsPerHand, submissions, prev = -2;
@@ -435,6 +447,9 @@ public sealed class Build
         return Math.Min(s.endless ? StageTable.MaxEndlessIndex(cfg) : StageTable.FinalMainIndex(cfg), index);
     }
 
+    /// <summary>p1.1.7: the effective abilities of a state outside a stage: its trait first, then its cards.</summary>
+    public static AbilitySource[] Sources(RunState s, IEnumerable<string> disabled = null) => ControllerRules.ResolveSources(s.controllers.ToArray(), null, disabled, s.trait);
+
     public static Build From(RunState s, Params P, bool inStage, bool large = false, bool small = false, StageCtx ctx = null)
     {
         var cfg = P.cfg; var b = new Build { P = P };
@@ -450,7 +465,7 @@ public sealed class Build
             ? stageDisabled.Concat(s.hand.disabledControllerIds.Where(id => !stageDisabled.Contains(id))).ToArray() : stageDisabled;
         var rules = StageRules.For(cfg, modifierId, disabled); var budgetRules = StageRules.For(cfg, modifierId, stageDisabled);
         b.fx = P.Fx(modifierId);
-        var sources = ControllerRules.ResolveSources(all, bindings, disabled);
+        var sources = ControllerRules.ResolveSources(all, bindings, disabled, s.trait);   // p1.1.7: the trait first, never disabled
         var activeSources = sources.Where(s => s.abilityId != null).ToArray();
         if (activeSources.Length > 64) throw new NotSupportedException("Fast scorer supports at most 64 active controller sources.");
         b.sourceIds = activeSources.Select(s => s.emitterId).ToArray();
@@ -505,11 +520,11 @@ public sealed class Build
         b.emptySlots = Math.Max(0, s.controllerSlots - ControllerRules.OrdinaryUsed(all, cfg));
         if (started) { b.stageScore = double.Parse(s.stage.score); b.stageTarget = double.Parse(s.stage.target); }
         b.inventory = s.inventory.Count;
-        b.capacity = ctx != null && ctx.capacity > 0 ? ctx.capacity : started ? s.stage.capacity : ControllerRules.Capacity(all, cfg, false, bindings, budgetRules);
+        b.capacity = ctx != null && ctx.capacity > 0 ? ctx.capacity : started ? s.stage.capacity : ControllerRules.Capacity(all, cfg, false, bindings, budgetRules, s.trait);
         // p1.1.6 (RULES_DELTA 9.2, M2): the run's starting set joins the roll budget the way the session passes it (elite +1;
         // a boss's fixed rolls still override it, and a lifted modifier gives it back). A state without a set is standard.
-        b.rollsPerHand = ctx != null && ctx.rolls > 0 ? ctx.rolls : ControllerRules.RollBudget(all, cfg, started ? s.stage.stageRollBonus : 0, bindings, rules, SetRollsDelta(cfg, s));
-        b.submissions = ctx != null && ctx.submissions > 0 ? ctx.submissions : ControllerRules.SubmissionBudget(all, cfg, bindings, budgetRules);
+        b.rollsPerHand = ctx != null && ctx.rolls > 0 ? ctx.rolls : ControllerRules.RollBudget(all, cfg, started ? s.stage.stageRollBonus : 0, bindings, rules, SetRollsDelta(cfg, s), s.trait);
+        b.submissions = ctx != null && ctx.submissions > 0 ? ctx.submissions : ControllerRules.SubmissionBudget(all, cfg, bindings, budgetRules, s.trait);
         b.wallet = s.gold; b.ordinal = started ? s.stage.submissionOrdinal : 0;
         // Stage kind: the running stage, the stage being previewed, or (after settlement) the next one.
         // p1.1.6 W5C (RULES_DELTA 10.2): read through StageTable, so a run in endless mode reads its endless stage (past stage 24);
@@ -534,9 +549,9 @@ public sealed class Build
         int bias34(int a) => (b.cnt[a] - b.cnt2[a]) * cfg.Controller("C" + a).ParametersFor(1).probabilityPointsPerSource + b.cnt2[a] * cfg.Controller("C" + a).ParametersFor(2).probabilityPointsPerSource;
         int netBias = bias34(34) - bias34(35);
         b.dice = s.dice.OrderBy(d => d.createdSerial).Select(d => MakeDie(d, cfg, large, small, netBias)).ToArray();
-        // p1.1.2 PipFlip (RULES_DELTA 4.8): every face reads 7 - its pip, for the submission and the pool alike. The
-        // printed facts (opposite pip, six-face sum, mono-pip, the probability units) stay as printed.
-        if (b.fx.pipFlip) foreach (var d in b.dice) for (int k = 0; k < 6; k++) d.pip[k] = cfg.minPipValue + cfg.maxPipValue - d.pip[k];
+        // p1.1.2 PipFlip (RULES_DELTA 4.8): every face reads 7 - its pip (p1.1.7: 9 - its pip on an eight-sided die), for the
+        // submission and the pool alike. The printed facts (opposite pip, face sum, mono-pip, the probability units) stay.
+        if (b.fx.pipFlip) foreach (var d in b.dice) for (int k = 0; k < d.pip.Length; k++) d.pip[k] = cfg.minPipValue + d.maxPip - d.pip[k];
         return b;
     }
 
@@ -558,16 +573,16 @@ public sealed class Build
         var faces = d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).ToArray();
         // Real probability units: face weights (p1.0.0, up to 5), textures, item buffs and the C34 / C35 shift.
         var units = ProbabilityCalculator.BuildUnitsForBias(faces, large, small, cfg, netBiasPoints);
-        var f = new FDie { id = d.dieId, glass = d.isGlass, temp = d.lifetime != "permanent", six = faces.Sum(x => x.permanentPip) };
+        var f = new FDie(faces.Length) { id = d.dieId, glass = d.isGlass, temp = d.lifetime != "permanent", six = faces.Sum(x => x.permanentPip), maxPip = cfg.MaxPip(d) };
         f.monoColor = faces.All(x => x.baseColor == faces[0].baseColor); f.monoPip = faces.All(x => x.permanentPip == faces[0].permanentPip);
         double acc = 0;
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < faces.Length; i++)
         {
             f.pip[i] = faces[i].permanentPip; f.red[i] = faces[i].baseColor == "red"; f.gold[i] = faces[i].isGold; acc += units[i] / (double)cfg.probabilityUnits; f.cdf[i] = acc;
             f.capW[i] = faces[i].baseWeight >= cfg.maxFaceWeight;
             f.tex[i] = !string.IsNullOrEmpty(faces[i].texture) && faces[i].texture != "none"; string oppId = cfg.Opposite(faces[i].faceId); f.opp[i] = faces.First(x => x.faceId == oppId).permanentPip;
         }
-        f.cdf[5] = 1.0000001;
+        f.cdf[faces.Length - 1] = 1.0000001;
         return f;
     }
 
@@ -1137,10 +1152,11 @@ public sealed class Planner
                 if (redDie >= 0 && redDie != hi && redDie != top) TryFirst(n, redDie, face, ref best);
             }
         }
-        // C40 wants the first three dice in a rising arithmetic run; there are only six such value triples.
+        // C40 wants the first three dice in a rising arithmetic run; there are only six such value triples on six-sided dice
+        // (p1.1.7: twelve with the pips up to 8; a triple no die shows is skipped below).
         if (cnt[40] > 0)
-            for (int v1 = 1; v1 <= 4; v1++)
-                for (int d = 1; v1 + 2 * d <= 6; d++)
+            for (int v1 = 1; v1 <= 6; v1++)
+                for (int d = 1; v1 + 2 * d <= 8; d++)
                 {
                     int r1 = -1, b1 = -1, c2 = -1, c3 = -1;
                     for (int k = 0; k < n; k++)
@@ -1345,7 +1361,7 @@ public sealed class Planner
     double Preference(int[] order, int n, int[] face)
     {
         int f = order[0], l = order[n - 1]; var df = dice[f]; var dl = dice[l]; int pf = df.pip[face[f]], pl = dl.pip[face[l]]; double dir = b.lowBuild ? -1 : 1, s = 0;
-        if (b.cnt[119] > 0 && !df.temp) { int same = 0; for (int k = 0; k < 6; k++) if (df.pip[k] == pf) same++; if (same < 6) s += 100 * (dir * pf + 3 * same); }
+        if (b.cnt[119] > 0 && !df.temp) { int same = 0; for (int k = 0; k < df.pip.Length; k++) if (df.pip[k] == pf) same++; if (same < df.pip.Length) s += 100 * (dir * pf + 3 * same); }
         if (b.cnt[117] > 0 && !dl.temp && !dl.gold[face[l]]) s += 10 * (6 + pl);
         if (b.cnt[127] > 0 && n >= P.p127min && !dl.temp) s += 20 * dir * (pf + (df.gold[face[f]] ? 3 : 0) - pl - (dl.gold[face[l]] ? 3 : 0));
         return s;
@@ -1451,7 +1467,7 @@ public sealed class Planner
             if ((v & 1) == 1) odd |= 1 << i;
         }
         int g1 = 0, g2 = 0, g3 = 0;
-        for (int v = 6; v >= 1; v--)
+        for (int v = 8; v >= 1; v--)
         {
             int g = grp[v]; if (g == 0) continue;
             buf[n++] = Trim(g, room); if ((g & blue) != 0 && (g & redm) != 0) { buf[n++] = Trim(g & blue, room); buf[n++] = Trim(g & redm, room); }

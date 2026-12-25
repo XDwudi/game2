@@ -101,11 +101,78 @@ namespace DiceCraft.Tests
             }
         }
 
+        /// <summary>
+        /// Review round 7 (F17 left "未完成": no frozen pixels of the handbook's dividers): every visible line whose name starts
+        /// with <paramref name="prefix"/> (inside the screen and inside its scroll view) is drawn in the frame actually rendered:
+        /// on a pixel row it covers, at least 80% of its columns are nearer the line's colour than the page a few pixels away.
+        /// At least one such line must be visible. Only lines whose parent's name starts with <paramref name="parentPrefix"/> count,
+        /// when it is given (a "Divider" of the page under the dialog is not the handbook's). The frame is saved as f17-&lt;where&gt;.png.
+        /// </summary>
+        private IEnumerator CheckLinePixels115(string where, List<string> failures, string prefix, string parentPrefix = null)
+        {
+            Canvas.ForceUpdateCanvases();
+            yield return new WaitForEndOfFrame();
+            var shot = ScreenCapture.CaptureScreenshotAsTexture();
+            try
+            {
+                Assert.That((shot.width, shot.height), Is.EqualTo((Screen.width, Screen.height)));
+                bool Visible(RectTransform line, Rect box)
+                {
+                    if (box.xMin < 0 || box.yMin < 3 || box.xMax > shot.width || box.yMax > shot.height - 3) return false;
+                    var scroll = line.GetComponentInParent<ScrollRect>();
+                    if (scroll == null) return true;
+                    Rect view = V06ScreenRect(scroll.viewport != null ? scroll.viewport : (RectTransform)scroll.transform);
+                    return box.xMin >= view.xMin && box.xMax <= view.xMax && box.yMin >= view.yMin && box.yMax <= view.yMax;
+                }
+                int[] Span(float from, float to)
+                {
+                    var lines = new List<int>();
+                    for (int p = Mathf.CeilToInt(from - .5f - .01f); p + .5f < to + .01f; p++) lines.Add(p);
+                    return lines.ToArray();
+                }
+                int seen = 0;
+                foreach (var line in app.canvas.GetComponentsInChildren<RectTransform>(false)
+                    .Where(r => r.gameObject.activeInHierarchy && r.name.StartsWith(prefix, StringComparison.Ordinal) && r.GetComponent<Image>() is Image image && image.color.a > 0
+                        && (parentPrefix == null || r.parent != null && r.parent.name.StartsWith(parentPrefix, StringComparison.Ordinal))))
+                {
+                    Rect box = V06ScreenRect(line);
+                    if (!Visible(line, box)) continue;
+                    seen++;
+                    float lineLuma = Luma115(line.GetComponent<Image>().color);
+                    int[] columns = Span(box.xMin + 2, box.xMax - 2), rows = Span(box.yMin, box.yMax);
+                    string at = where + " " + line.name + " " + box;
+                    if (rows.Length == 0 || columns.Length == 0) { failures.Add(at + ": covers no pixel"); continue; }
+                    // The page beside the line: of the pixels three rows above and below, the one less like the line.
+                    bool Drawn(int x, int y)
+                    {
+                        float here = Mathf.Abs(Luma115(shot.GetPixel(x, y)) - lineLuma);
+                        float page = Mathf.Max(Mathf.Abs(Luma115(shot.GetPixel(x, y + 3)) - lineLuma), Mathf.Abs(Luma115(shot.GetPixel(x, y - 3)) - lineLuma));
+                        return here + .02f < page;
+                    }
+                    if (!rows.Any(y => columns.Count(x => Drawn(x, y)) >= .8f * columns.Length))
+                        failures.Add(at + ": not drawn (line luma " + lineLuma.ToString("F2") + "; row " + rows[0] + " at the middle "
+                            + Luma115(shot.GetPixel(columns[columns.Length / 2], rows[0])).ToString("F2") + ")");
+                }
+                if (seen == 0) failures.Add(where + ": no " + prefix + " line is visible");
+                System.IO.File.WriteAllBytes(System.IO.Path.Combine(Capture115Folder, "f17-" + where + ".png"), shot.EncodeToPNG());
+            }
+            finally { UObj.Destroy(shot); }
+        }
+
         [UnityTest, Timeout(600000)] public IEnumerator PLAY_V115_F17_EverySmallPipTileDrawsItsFourEdges()
         {
             var failures = new List<string>();
             Click("NewRun"); yield return Art073Settle(.2f);
             HairlinesDrawn115("new-run dialog", failures, "StartRulesRule", "Lip");
+            Click("CloseDialog"); yield return Art073Settle(.2f);
+            // Review round 7: the handbook's colour and rules pages, whose dividers had no frozen pixels.
+            Click("MenuHandbook"); yield return Art073Settle(.3f);
+            Click("HandbookColors"); yield return Art073Settle(.3f);
+            HairlinesDrawn115("handbook colours", failures, "Divider");
+            yield return CheckLinePixels115("handbook-colors", failures, "Divider", "HandbookRow_");
+            Click("HandbookRules09"); yield return Art073Settle(.3f);
+            HairlinesDrawn115("handbook rules", failures, "Rule09Divider0");
+            yield return CheckLinePixels115("handbook-rules", failures, "Rule09Divider");
             Click("CloseDialog"); yield return Art073Settle(.2f);
             StartRun("115601");
             // The 牌型精研 loot with scatter, 全蓝 and pair (round 6 saw the scatter and pair edges missing at 720p).

@@ -44,7 +44,7 @@ namespace DiceCraft.Tests
                 if (type == typeof(CommandReceipt) && field.Name == "stateHash") continue;
                 // A missing string or list reads as an empty one, so a value the engine's JSON reader fills differently
                 // from the .NET host's cannot make the text differ between the two.
-                object fieldValue = field.GetValue(value);
+                object fieldValue = P116Recordings.AsRecorded(field, field.GetValue(value)); if (P116Recordings.Added(field, fieldValue)) continue; // T-106
                 if (fieldValue == null && field.FieldType == typeof(string)) fieldValue = "";
                 else if (fieldValue == null && field.FieldType != typeof(string) && typeof(IEnumerable).IsAssignableFrom(field.FieldType)) fieldValue = Array.Empty<object>();
                 o.Append(field.Name).Append('='); Dump(o, fieldValue);
@@ -74,7 +74,7 @@ namespace DiceCraft.Tests
         {
             var result = Try(s, kind, configure); Record(log, label, result, s); return result;
         }
-        private GameSession Normal(GameSession s, Action<RunState> edit) => Edit(s, x => { edit(x); x.isDebug = false; });
+        private GameSession Normal(GameSession s, Action<RunState> edit) => EditNormal(s, edit);
 
         private void TryBuy(GameSession s, StringBuilder log, ShopOffer offer)
         {
@@ -227,24 +227,29 @@ namespace DiceCraft.Tests
         }
 
         // ---- RULES_DELTA 9.1, 9.2 (S01): the start of every set -----------------------------------------------------------
+        // v1.1.7 (T-104; docs/specs/v117/RULES_DELTA.md 4): the release has seven sets; none gives a card, a colour level or a
+        // roll, and `blue` and `crowd` are gone. The S01 test below reads the new table. The tests of what a set may bring keep
+        // every assertion and run on the sets p1.1.6 had, written over sets of the release (P116Recordings.PutSet).
 
+        /// <summary>A set of p1.1.6 in this test's configuration; gives the id it stands under.</summary>
+        private string Old(string set) => P116Recordings.PutSet(cfg, set);
         private GameSession NewSet(string set, uint seed = 1, string difficulty = null)
         {
             var s = new GameSession(cfg, new MemorySaveStore()); Do(s, CommandKind.NewRun, c => { c.seed = seed; c.startingSetId = set; c.difficultyId = difficulty; }); return s;
         }
         private static readonly int[] Std = { 1, 2, 3, 4, 5, 6 };
         private static (int[] pips, string[] colors) Die(int[] pips, params int[] red) => (pips, pips.Select(p => red.Contains(p) ? "red" : "blue").ToArray());
-        /// <summary>The dice of each set as RULES_DELTA 9.2 writes them (F01..F06 in order), independent of the configuration.</summary>
+        /// <summary>The dice of each set as RULES_DELTA v117 4 writes them (F01..F06 or E01..E08 in order), independent of the configuration.</summary>
         private static (int[] pips, string[] colors)[] RuleTextDice(string set)
         {
             switch (set)
             {
                 case "std": return Enumerable.Repeat(Die(Std, 1, 4), 5).ToArray();
                 case "red": return Enumerable.Repeat(Die(Std, 1, 2, 4), 5).ToArray();
-                case "blue": return Enumerable.Repeat(Die(Std), 5).ToArray();
-                case "ladder": return new[] { Die(new[] { 1, 1, 2, 2, 3, 3 }, 1, 4), Die(new[] { 2, 2, 3, 3, 4, 4 }, 1, 4), Die(new[] { 3, 3, 4, 4, 5, 5 }, 1, 4), Die(new[] { 4, 4, 5, 5, 6, 6 }, 1, 4), Die(Std, 1, 4) };
-                case "elite": return Enumerable.Repeat(Die(Std, 1, 4), 4).ToArray();
-                case "crowd": return Enumerable.Repeat(Die(Std, 1, 4), 6).ToArray();
+                case "elite": return Enumerable.Repeat(Die(Std, 1, 4), 3).ToArray();
+                case "ladder": return new[] { Die(new[] { 1, 1, 1, 2, 2, 2 }, 1, 4), Die(new[] { 2, 2, 2, 3, 3, 3 }, 1, 4), Die(new[] { 3, 3, 3, 4, 4, 4 }, 1, 4), Die(new[] { 4, 4, 4, 5, 5, 5 }, 1, 4), Die(new[] { 5, 5, 5, 6, 6, 6 }, 1, 4) };
+                case "pairs": case "gold": return Enumerable.Repeat(Die(Std, 1, 4), 5).ToArray();
+                case "oct": return Enumerable.Repeat(Die(new[] { 1, 2, 3, 4, 5, 6, 7, 8 }, 1, 4, 7), 5).ToArray();
                 default: throw new ArgumentException(set);
             }
         }
@@ -255,6 +260,8 @@ namespace DiceCraft.Tests
         /// order), the cards it gives (one star, no enchantment, no growth or catch-up, through the one entry that gives a card),
         /// its colour levels, rolls per hand, card slots and slot cap; the submission bar stays 5; nothing else of the start
         /// differs from the standard set (gold, items, hand levels, the cycle plan of the same seed).
+        /// v1.1.7 (RULES_DELTA v117 4, T-104): the seven sets: no cards, no levels, three rolls everywhere, the slots of the table,
+        /// the gold 6 of the golden set at weight 1 (4-c), E01..E08 for the eight-sided set, and the trait of each set.
         /// </summary>
         [Test] public void V116_S01_EverySetStartsWithItsDiceCardsLevelsRollsAndSlots()
         {
@@ -272,32 +279,25 @@ namespace DiceCraft.Tests
                     var d = st.dice[i]; string at = why + " die " + (i + 1);
                     Assert.That(d.dieId, Is.EqualTo("D" + (i + 1).ToString("D3")), at); Assert.That(d.createdSerial, Is.EqualTo(i + 1), at);
                     Assert.That(d.lifetime, Is.EqualTo("permanent"), at); Assert.That(d.isGlass, Is.False, at); Assert.That(d.createdStageId, Is.EqualTo(""), at); Assert.That(d.dataRevision, Is.Zero, at);
-                    Assert.That(d.faces.Select(f => f.faceId), Is.EqualTo(new[] { "F01", "F02", "F03", "F04", "F05", "F06" }), at);
+                    Assert.That(d.faces.Select(f => f.faceId), Is.EqualTo(set.id == "oct" ? new[] { "E01", "E02", "E03", "E04", "E05", "E06", "E07", "E08" } : new[] { "F01", "F02", "F03", "F04", "F05", "F06" }), at);
                     Assert.That(d.faces.Select(f => f.permanentPip), Is.EqualTo(text[i].pips), at + " pips (rules text)");
                     Assert.That(d.faces.Select(f => f.baseColor), Is.EqualTo(text[i].colors), at + " colours (rules text)");
                     Assert.That(d.faces.Select(f => f.permanentPip), Is.EqualTo(set.dice[i].faces.Select(f => f.pipValue)), at + " pips (configuration)");
                     Assert.That(d.faces.Select(f => f.baseColor), Is.EqualTo(set.dice[i].faces.Select(f => f.colorId)), at + " colours (configuration)");
-                    Assert.That(d.faces.All(f => f.baseWeight == 1 && f.texture == "none" && !f.isGold && !f.cultivated), Is.True, at);
+                    Assert.That(d.faces.All(f => f.baseWeight == 1 && f.texture == "none" && f.isGold == (set.id == "gold" && f.permanentPip == 6) && !f.cultivated), Is.True, at);
                 }
-                // Cards (9.1-e): the ladder set gives C83, the crowd set C70 (crowd's since the user's decision of 2026-12-17, DEV_PLAN P14).
-                Assert.That(st.controllers.Select(c => c.definitionId), Is.EqualTo(set.id == "ladder" ? new[] { "C83" } : set.id == "crowd" ? new[] { "C70" } : new string[0]), why);
-                Assert.That(st.controllers.Select(c => c.definitionId), Is.EqualTo(set.startControllerIds), why);
-                foreach (var c in st.controllers)
-                {
-                    Assert.That(c.star, Is.EqualTo(1), why); Assert.That(c.Enchantments(), Is.Empty, why); Assert.That(c.alive, Is.True, why);
-                    Assert.That(c.state.growth, Is.Zero, why); Assert.That(c.state.growthCatchup, Is.Zero, why); Assert.That(c.state.saleBonus, Is.Zero, why); Assert.That(c.state.fundAccrual, Is.Zero, why);
-                }
-                Assert.That(st.controllers.Select(c => c.instanceId), Is.EqualTo(st.controllers.Select((c, i) => "ITEM_" + (i + 1).ToString("D5"))), why);
-                Assert.That(st.nextItemSerial, Is.EqualTo(st.controllers.Count + 1), why);
-                // Colour levels: blue starts all blue at 2, red all red at 2 (9.2; red's since the user's decision of 2026-12-17, DEV_PLAN P14).
-                Assert.That(st.colorLevels.Single(l => l.handId == "all_blue").level, Is.EqualTo(set.id == "blue" ? 2 : 0), why);
-                Assert.That(st.colorLevels.Single(l => l.handId == "all_red").level, Is.EqualTo(set.id == "red" ? 2 : 0), why);
+                // No set gives a card or a colour level or a roll (v117 4-d).
+                Assert.That(st.controllers, Is.Empty, why); Assert.That(set.startControllerIds, Is.Empty, why); Assert.That(st.nextItemSerial, Is.EqualTo(1), why);
+                Assert.That(st.colorLevels.All(l => l.level == 0), Is.True, why);
                 Assert.That(st.colorLevels.Select(l => l.level), Is.EqualTo(cfg.colorDefinitions.Select(c => cfg.StartingColorLevel(set, c.id))), why);
-                // Rolls (elite +1), submissions, bar, slots (crowd 5 up to 6).
-                Assert.That(s.InitialRolls, Is.EqualTo(set.id == "elite" ? 4 : 3), why); Assert.That(s.InitialRolls, Is.EqualTo(cfg.totalRollsPerHand + set.rollsPerHandDelta), why);
+                Assert.That(s.InitialRolls, Is.EqualTo(3), why); Assert.That(s.InitialRolls, Is.EqualTo(cfg.totalRollsPerHand + set.rollsPerHandDelta), why);
                 Assert.That(s.InitialSubmissions, Is.EqualTo(cfg.submissionsPerStage), why); Assert.That(s.EffectiveCapacity, Is.EqualTo(5), why);
-                Assert.That(st.controllerSlots, Is.EqualTo(5), why); Assert.That(st.controllerSlots, Is.EqualTo(set.initialControllerSlots), why); Assert.That(st.controllerSlotPurchases, Is.Zero, why);
-                Assert.That(set.maxOrdinaryControllerSlots, Is.EqualTo(set.id == "crowd" ? 6 : 7), why);
+                bool small = new[] { "red", "elite", "gold", "oct" }.Contains(set.id);
+                Assert.That(st.controllerSlots, Is.EqualTo(small ? 4 : 5), why); Assert.That(st.controllerSlots, Is.EqualTo(set.initialControllerSlots), why); Assert.That(st.controllerSlotPurchases, Is.Zero, why);
+                Assert.That(set.maxOrdinaryControllerSlots, Is.EqualTo(small ? 6 : 7), why);
+                // The trait (v117 3, 4): the card of the table, no growth, no catch-up; the standard set has none.
+                string trait = new Dictionary<string, string> { ["std"] = null, ["red"] = "C25", ["elite"] = "C103", ["ladder"] = "C83", ["pairs"] = "C86", ["gold"] = "C89", ["oct"] = "C81" }[set.id];
+                Assert.That(st.trait?.definitionId, Is.EqualTo(trait), why); if (trait != null) { Assert.That(st.trait.state.growth, Is.Zero, why); Assert.That(st.trait.state.growthCatchup, Is.Zero, why); }
                 // The rest of the start is the standard set's.
                 Assert.That(st.gold, Is.EqualTo(std.gold), why); Assert.That(st.inventory, Is.Empty, why); Assert.That(st.consumableSlots, Is.EqualTo(std.consumableSlots), why);
                 Assert.That(st.handLevels.Select(h => h.handId + ":" + h.level), Is.EqualTo(std.handLevels.Select(h => h.handId + ":" + h.level)), why);
@@ -315,13 +315,13 @@ namespace DiceCraft.Tests
         [Test] public void V116_ANewRunWithAnUnknownSetIsRefusedAndASetGoesWithAnyDifficulty()
         {
             var s = new GameSession(cfg, new MemorySaveStore());
-            foreach (string bad in new[] { "purple", "STD", "std ", "D1" })
+            foreach (string bad in new[] { "purple", "STD", "std ", "D1", "blue", "crowd" }) // T-104: the two sets p1.1.7 took away are unknown now
             {
                 var c = Command(s, CommandKind.NewRun); c.seed = 3; c.startingSetId = bad;
                 var r = s.Execute(c); Assert.That(r.accepted, Is.False, bad); Assert.That(r.error, Is.EqualTo(GameSession.UnknownStartingSet), bad); Assert.That(s.State, Is.Null, bad);
             }
-            var hard = NewSet("crowd", 3, "D5").State;
-            Assert.That(hard.startingSetId, Is.EqualTo("crowd")); Assert.That(hard.difficultyId, Is.EqualTo("D5")); Assert.That(hard.stage.target, Is.EqualTo(cfg.StageNormalTarget("D5", 0)));
+            var hard = NewSet("oct", 3, "D5").State;
+            Assert.That(hard.startingSetId, Is.EqualTo("oct")); Assert.That(hard.difficultyId, Is.EqualTo("D5")); Assert.That(hard.stage.target, Is.EqualTo(cfg.StageNormalTarget("D5", 0)));
         }
 
         // ---- M2-3: what the sets do in play ---------------------------------------------------------------------------
@@ -360,7 +360,7 @@ namespace DiceCraft.Tests
         /// </summary>
         [Test] public void V116_TheEliteSetRollsOnceMoreEveryHandUnderTheBossesRulesForRolls()
         {
-            var elite = NewSet("elite"); Assert.That(elite.InitialRolls, Is.EqualTo(4));
+            Old("elite"); var elite = NewSet("elite"); Assert.That(elite.InitialRolls, Is.EqualTo(4));
             Do(elite, CommandKind.StartStage); Assert.That(elite.State.hand.rollsRemaining, Is.EqualTo(4));
             int rolled = 0; while (elite.State.hand.rollsRemaining > 0) { Do(elite, CommandKind.Roll); rolled++; }
             Assert.That(rolled, Is.EqualTo(4)); Assert.That(elite.Execute(Command(elite, CommandKind.Roll)).accepted, Is.False, "no fifth roll");
@@ -386,12 +386,13 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>RULES_DELTA 9.1-f: the fewer-dice card C157 still compares with the configuration's five dice, so an elite run
-        /// (4 dice) reads one die short (x3) and a crowd run (6 dice) none (x2).</summary>
+        /// (4 dice) reads one die short (x3) and a crowd run (6 dice) none (x2). v1.1.7 (RULES_DELTA v117 4-i, T-104): the release's
+        /// elite set has 3 dice and reads two short (x4).</summary>
         [Test] public void V116_FewerIsBetterStillCountsFromFiveDiceInEverySet()
         {
-            foreach (var row in new[] { new { set = "elite", factor = "3/1" }, new { set = "std", factor = "2/1" }, new { set = "crowd", factor = "2/1" } })
+            foreach (var row in new[] { new { set = "elite", old = false, factor = "4/1" }, new { set = "oct", old = false, factor = "2/1" }, new { set = "elite", old = true, factor = "3/1" }, new { set = "std", old = true, factor = "2/1" }, new { set = "crowd", old = true, factor = "2/1" } })
             {
-                var s = Normal(NewSet(row.set), x => Equip(x, "C157")); Do(s, CommandKind.StartStage); Do(s, CommandKind.Roll);
+                var s = Normal(NewSet(row.old ? Old(row.set) : row.set), x => Equip(x, "C157")); Do(s, CommandKind.StartStage); Do(s, CommandKind.Roll);
                 foreach (string id in s.State.hand.currentResults.Select(r => r.dieId).Take(2)) Assert.That(s.TogglePending(id), Is.True);
                 Do(s, CommandKind.ConfirmLocks);
                 var preview = s.PreviewScore(); Assert.That(preview, Is.Not.Null, row.set);
@@ -407,9 +408,10 @@ namespace DiceCraft.Tests
         /// </summary>
         [Test] public void V116_TheCrowdSetBuysTheExtraSlotOnceAndKeepsAFiveDieBar()
         {
+            string crowd = Old("crowd");
             foreach (var row in new[] { new { set = "crowd", cap = 6 }, new { set = "std", cap = 7 } })
             {
-                string offer = null; var s = Normal(ShopOf(row.set), x => offer = PutOffer(x, "service", "O08"));
+                string offer = null; var s = Normal(ShopOf(row.set == "crowd" ? crowd : row.set), x => offer = PutOffer(x, "service", "O08"));
                 Assert.That(s.State.dice.Count, Is.EqualTo(row.set == "crowd" ? 6 : 5)); Assert.That(s.EffectiveCapacity, Is.EqualTo(5), row.set);
                 for (int slots = 6; slots <= row.cap; slots++)
                 {
@@ -426,25 +428,31 @@ namespace DiceCraft.Tests
             for (uint seed = 1; seed <= 40; seed++)
                 foreach (int slots in new[] { 5, 6 })
                 {
-                    var shop = FirstShop(NewSet("crowd"), x => { x.controllerSlots = slots; x.controllerSlotPurchases = slots - 5; x.shopRngState = new GameRng(seed).State; });
+                    var shop = FirstShop(NewSet(crowd), x => { x.controllerSlots = slots; x.controllerSlotPurchases = slots - 5; x.shopRngState = new GameRng(seed).State; });
                     var services = shop.State.shop.offers.Where(o => o.category == "service").Select(o => o.contentId).ToArray();
                     if (slots == 6) Assert.That(services, Has.None.EqualTo("O08"), "seed " + seed);
                     else if (services.Contains("O08")) offeredAtFive++;
                 }
             Assert.That(offeredAtFive, Is.GreaterThan(0), "the slot service does appear while a crowd run can still buy a slot");
+            // T-104 (RULES_DELTA v117 4): a set of the release that starts at 4 buys two slots, up to 6.
+            {
+                string offer = null; var s = Normal(ShopOf("elite"), x => offer = PutOffer(x, "service", "O08")); Assert.That(s.State.controllerSlots, Is.EqualTo(4));
+                foreach (int slots in new[] { 5, 6 }) { Do(s, CommandKind.Buy, c => c.offerId = offer); Assert.That(s.State.controllerSlots, Is.EqualTo(slots)); s = Normal(s, x => offer = PutOffer(x, "service", "O08")); }
+                Assert.That(s.PurchaseError(offer), Is.EqualTo(GameSession.ServiceUnavailable), "elite at its cap");
+            }
         }
 
         /// <summary>M2-3, RULES_DELTA 9.2 (blue): all blue starts at level 2 and studies on from there (price and level); a
         /// submission of blue dice reads level 2.</summary>
         [Test] public void V116_TheBlueSetStartsAllBlueAtLevelTwo()
         {
-            var s = NewSet("blue"); Assert.That(s.State.colorLevels.Single(l => l.handId == "all_blue").level, Is.EqualTo(2));
+            string blue = Old("blue"); var s = NewSet(blue); Assert.That(s.State.colorLevels.Single(l => l.handId == "all_blue").level, Is.EqualTo(2));
             Do(s, CommandKind.StartStage); Do(s, CommandKind.Roll);
             foreach (string id in s.State.hand.currentResults.Select(r => r.dieId)) Assert.That(s.TogglePending(id), Is.True);
             Do(s, CommandKind.ConfirmLocks);
             var preview = s.PreviewScore(); Assert.That(preview.colorId, Is.EqualTo("all_blue"));
             Assert.That(preview.colorHandMult100, Is.EqualTo(HandEvaluator.ColorAdd100(cfg.Color("all_blue"), 2)), "level 2 of all blue");
-            var shop = ShopOf("blue");
+            var shop = ShopOf(blue);
             int price = shop.GetHandUpgradePrice("all_blue", true);
             Assert.That(price, Is.EqualTo(cfg.Color("all_blue").baseUpgradePrice + cfg.shop.upgradePricePerExistingLevel * 2 + cfg.shop.selfStudyPremium), "the price counts the two levels");
             Do(shop, CommandKind.Study, c => c.handId = "all_blue");
@@ -458,7 +466,7 @@ namespace DiceCraft.Tests
         /// </summary>
         [Test] public void V116_TheLadderSetsCardGrowsOnAStraightAndSells()
         {
-            var s = NewSet("ladder"); Do(s, CommandKind.StartStage); Do(s, CommandKind.Roll);
+            Old("ladder"); var s = NewSet("ladder"); Do(s, CommandKind.StartStage); Do(s, CommandKind.Roll);
             var card = s.State.controllers.Single(); Assert.That(card.definitionId, Is.EqualTo("C83"));
             s = Normal(s, x =>
             {
@@ -505,24 +513,25 @@ namespace DiceCraft.Tests
         /// </summary>
         [Test] public void V116_ASaveOutsideItsSetIsRefusedAndADebugWorkspaceKeepsItsExemptions()
         {
+            string crowd = Old("crowd"), blue = Old("blue");
             Func<string, Action<RunState>, RunState> state = (set, edit) => { var x = NewSet(set).State; edit(x); return x; };
             AssertRejected(state("std", x => x.startingSetId = null), GameSession.StartingSetRejected, "no set");
             AssertRejected(state("std", x => x.startingSetId = ""), GameSession.StartingSetRejected, "an empty set");
             AssertRejected(state("std", x => x.startingSetId = "purple"), GameSession.StartingSetRejected, "an unknown set");
-            AssertRejected(state("crowd", x => { x.controllerSlots = 7; x.controllerSlotPurchases = 2; }), "卡牌栏位无效。", "crowd past its cap");
-            AssertRejected(state("crowd", x => { x.controllerSlots = 7; x.controllerSlotPurchases = 1; }), "卡牌栏位无效。", "crowd slots that do not add up");
-            Assert.That(new GameSession(cfg, new MemorySaveStore(), state("crowd", x => { x.controllerSlots = 6; x.controllerSlotPurchases = 1; })).State.controllerSlots, Is.EqualTo(6));
+            AssertRejected(state(crowd, x => { x.controllerSlots = 7; x.controllerSlotPurchases = 2; }), "卡牌栏位无效。", "crowd past its cap");
+            AssertRejected(state(crowd, x => { x.controllerSlots = 7; x.controllerSlotPurchases = 1; }), "卡牌栏位无效。", "crowd slots that do not add up");
+            Assert.That(new GameSession(cfg, new MemorySaveStore(), state(crowd, x => { x.controllerSlots = 6; x.controllerSlotPurchases = 1; })).State.controllerSlots, Is.EqualTo(6));
             Assert.That(new GameSession(cfg, new MemorySaveStore(), state("std", x => { x.controllerSlots = 7; x.controllerSlotPurchases = 2; })).State.controllerSlots, Is.EqualTo(7));
-            AssertRejected(state("blue", x => x.colorLevels.Single(l => l.handId == "all_blue").level = 1), GameSession.StartingColorLevelRejected, "blue below its start");
+            AssertRejected(state(blue, x => x.colorLevels.Single(l => l.handId == "all_blue").level = 1), GameSession.StartingColorLevelRejected, "blue below its start");
             Assert.That(new GameSession(cfg, new MemorySaveStore(), state("std", x => x.colorLevels.Single(l => l.handId == "all_blue").level = 0)).State.startingSetId, Is.EqualTo("std"));
             // Changing the set of a saved run changes what its state must be: a blue save read as a standard one is fine (levels
             // only rise), a standard save read as blue is not.
-            Assert.That(new GameSession(cfg, new MemorySaveStore(), state("blue", x => x.startingSetId = "std")).State.startingSetId, Is.EqualTo("std"));
-            AssertRejected(state("std", x => x.startingSetId = "blue"), GameSession.StartingColorLevelRejected, "a standard run read as blue");
+            Assert.That(new GameSession(cfg, new MemorySaveStore(), state(blue, x => x.startingSetId = "std")).State.startingSetId, Is.EqualTo("std"));
+            AssertRejected(state("std", x => x.startingSetId = blue), GameSession.StartingColorLevelRejected, "a standard run read as blue");
             // Debug workspaces: slots up to the debug limit and any colour level, as before; the set must still be known.
-            var debug = state("crowd", x => { x.isDebug = true; x.debugWorkspace = true; x.controllerSlots = 9; });
+            var debug = state(crowd, x => { x.isDebug = true; x.debugWorkspace = true; x.controllerSlots = 9; });
             Assert.That(new GameSession(cfg, new MemorySaveStore(), debug).State.controllerSlots, Is.EqualTo(9));
-            var debugBlue = state("blue", x => { x.isDebug = true; x.debugWorkspace = true; x.colorLevels.Single(l => l.handId == "all_blue").level = 0; });
+            var debugBlue = state(blue, x => { x.isDebug = true; x.debugWorkspace = true; x.colorLevels.Single(l => l.handId == "all_blue").level = 0; });
             Assert.That(new GameSession(cfg, new MemorySaveStore(), debugBlue).State.colorLevels.Single(l => l.handId == "all_blue").level, Is.Zero);
             AssertRejected(state("std", x => { x.isDebug = true; x.debugWorkspace = true; x.startingSetId = "purple"; }), GameSession.StartingSetRejected, "a debug run with an unknown set");
         }
@@ -536,21 +545,22 @@ namespace DiceCraft.Tests
         /// </summary>
         [Test] public void V116_TheDebugWorkspaceChoosesASetThroughTheSession()
         {
+            string blue = Old("blue"), crowd = Old("crowd"); Old("elite");
             Assert.That(GameSession.CreateDebugWorkspace(cfg, new MemorySaveStore()).State.startingSetId, Is.EqualTo("std"), "a blank workspace is a standard run");
             Assert.That(GameSession.CreateDebugWorkspace(cfg, new MemorySaveStore(), NewSet("ladder").State).State.startingSetId, Is.EqualTo("ladder"), "a copy keeps the run's set");
             var ended = GameSession.CreateDebugWorkspace(cfg, new MemorySaveStore(), NewSet("red").State);
             ended = Edit(ended, x => { x.phase = "RunFailed"; x.failureReason = "test"; });
-            Do(ended, CommandKind.NewRun, c => { c.seed = 6; c.startingSetId = "blue"; });
-            Assert.That(ended.State.startingSetId, Is.EqualTo("blue")); Assert.That(ended.State.isDebug && ended.State.debugWorkspace, Is.True, "a NewRun in a workspace stays a debug run");
+            Do(ended, CommandKind.NewRun, c => { c.seed = 6; c.startingSetId = blue; });
+            Assert.That(ended.State.startingSetId, Is.EqualTo(blue)); Assert.That(ended.State.isDebug && ended.State.debugWorkspace, Is.True, "a NewRun in a workspace stays a debug run");
             var ws = GameSession.CreateDebugWorkspace(cfg, new MemorySaveStore(), null, "elite");
             Assert.That(ws.State.startingSetId, Is.EqualTo("elite")); Assert.That(ws.State.debugWorkspace, Is.True); Assert.That(ws.State.dice.Count, Is.EqualTo(4));
             Assert.That(ws.InitialRolls, Is.EqualTo(4));
             var scene = ws.ExportDebugScene(); Assert.That(scene.startingSetId, Is.EqualTo("elite"));
             scene.startingSetId = ""; Do(ws, CommandKind.ApplyDebugScene, c => c.debugScene = scene);
             Assert.That(ws.State.startingSetId, Is.EqualTo("elite"), "an empty set keeps the workspace's"); Assert.That(ws.State.hand.rollsRemaining, Is.EqualTo(4));
-            scene = ws.ExportDebugScene(); scene.startingSetId = "crowd"; scene.controllerSlotPurchases = 1; scene.rollsRemaining = -1; // -1: the new hand's own budget
+            scene = ws.ExportDebugScene(); scene.startingSetId = crowd; scene.controllerSlotPurchases = 1; scene.rollsRemaining = -1; // -1: the new hand's own budget
             Do(ws, CommandKind.ApplyDebugScene, c => c.debugScene = scene);
-            Assert.That(ws.State.startingSetId, Is.EqualTo("crowd")); Assert.That(ws.State.controllerSlots, Is.EqualTo(6)); Assert.That(ws.State.hand.rollsRemaining, Is.EqualTo(3));
+            Assert.That(ws.State.startingSetId, Is.EqualTo(crowd)); Assert.That(ws.State.controllerSlots, Is.EqualTo(6)); Assert.That(ws.State.hand.rollsRemaining, Is.EqualTo(3));
             scene = ws.ExportDebugScene(); scene.controllerSlotPurchases = 2;
             var refused = Command(ws, CommandKind.ApplyDebugScene); refused.debugScene = scene; Assert.That(ws.Execute(refused).accepted, Is.False, "the crowd set buys one slot at most");
             scene = ws.ExportDebugScene(); scene.startingSetId = "purple";

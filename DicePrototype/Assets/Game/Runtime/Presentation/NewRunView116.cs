@@ -36,8 +36,13 @@ namespace DiceCraft.Presentation
             public string state;
             /// <summary>The record line of an open set ("最高通关 一档 · 已开到 二档") or how a closed one opens.</summary>
             public string record;
-            /// <summary>"开局卡：顺水推舟" (empty when the set gives no card).</summary>
+            /// <summary>"开局卡：顺水推舟" (empty when the set gives no card; no set of p1.1.7 does).</summary>
             public string startCards;
+            /// <summary>v1.1.7 (RULES_DELTA v117 3, 4): the card whose one-star ability the set brings as its trait, and "特性·红运当头";
+            /// both empty for a set without one.</summary>
+            public string traitId, trait;
+            /// <summary>"栏位 4，最多 6".</summary>
+            public string slots;
         }
 
         /// <summary>One tier of a set's own ladder as its card shows it.</summary>
@@ -59,6 +64,8 @@ namespace DiceCraft.Presentation
             public string setId;
             public DieInstance[] dice;
             public ControllerInstance[] startCards;
+            /// <summary>v1.1.7: the trait the run starts with (null: none).</summary>
+            public TraitState trait;
             public int rolls, submissions, slots, maxSlots;
             public long gold;
             /// <summary>"初始 5 颗骰子".</summary>
@@ -68,7 +75,15 @@ namespace DiceCraft.Presentation
         public static string TierName(GameConfig cfg, int tier)
             => tier >= 1 && tier <= cfg.difficulties.Length ? cfg.difficulties[tier - 1].displayName : tier.ToString(CultureInfo.InvariantCulture);
 
-        /// <summary>The six sets in the configuration's order (the standard set first), as the panel's cells show them.</summary>
+        /// <summary>
+        /// v1.1.7 (RULES_DELTA v117 4-h): the set a remembered id (the player's preference) stands for: itself while the
+        /// configuration knows it and it is open, else the standard set. A set an older version had ("blue", "crowd") reads as
+        /// the standard set.
+        /// </summary>
+        public static string RememberedSet(GameConfig cfg, FormalRecordStore records, string remembered)
+            => !string.IsNullOrEmpty(remembered) && cfg.IsStartingSet(remembered) && records.IsStartingSetUnlocked(remembered) ? remembered : GameConfig.StandardSetId;
+
+        /// <summary>The sets in the configuration's order (the standard set first; seven since p1.1.7), as the panel's cells show them.</summary>
         public static SetView[] Sets(GameConfig cfg, FormalRecordStore records, string selectedSetId)
             => cfg.startingSets.Where(s => s != null).Select(s => Set(cfg, records, s.id, selectedSetId)).ToArray();
 
@@ -87,6 +102,8 @@ namespace DiceCraft.Presentation
                 id = set.id, name = set.displayName, text = set.shortText, unlocked = open, highestUnlockedTier = top, highestCleared = cleared,
                 state = open && set.id == (string.IsNullOrEmpty(selectedSetId) ? GameConfig.StandardSetId : selectedSetId) ? SelectedMark : open ? OpenWord : ClosedWord,
                 record = record, startCards = cards.Length == 0 ? "" : "开局卡：" + string.Join("、", cards),
+                traitId = set.traitControllerId ?? "", trait = string.IsNullOrEmpty(set.traitControllerId) ? "" : TraitView117.Name(cfg, set.traitControllerId),
+                slots = "栏位 " + set.initialControllerSlots.ToString(CultureInfo.InvariantCulture) + "，最多 " + set.maxOrdinaryControllerSlots.ToString(CultureInfo.InvariantCulture),
             };
         }
 
@@ -126,7 +143,7 @@ namespace DiceCraft.Presentation
             var s = session.State;
             return new StartView
             {
-                setId = s.startingSetId, dice = s.dice.Select(d => d.Clone()).ToArray(), startCards = s.controllers.Select(c => c.Clone()).ToArray(),
+                setId = s.startingSetId, dice = s.dice.Select(d => d.Clone()).ToArray(), startCards = s.controllers.Select(c => c.Clone()).ToArray(), trait = s.trait?.Clone(),
                 rolls = session.InitialRolls, submissions = session.InitialSubmissions, gold = s.gold, slots = s.controllerSlots,
                 maxSlots = cfg.StartingSet(s.startingSetId).maxOrdinaryControllerSlots,
             };

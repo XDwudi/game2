@@ -12,7 +12,8 @@ namespace DiceCraft.Core
         // Reduced nonnegative rational strings, never rounded display doubles.
         public string before, operand, after;
         // v0.9: who changed this step without owning it, as "C84:150,C85:300" (hand multiplier adds, units of 0.01)
-        // or "C73:2" (pool dice merged into the red group). Display only.
+        // or "C73:2" (pool dice merged into the red group). Display only. v1.1.7 (RULES_DELTA 3-h): a third part names a source
+        // that is not a card: "C83:2000:TRAIT" is the trait's add.
         public string note;
         // v1.1.1: only on the "additive" step: the bonuses that add up to A, in order, so the line can be expanded.
         public AdditiveEntry[] entries;
@@ -32,7 +33,7 @@ namespace DiceCraft.Core
             }
             // v1.1.6 (RULES_DELTA 7-d, A26 / G-13): the die C12 moved from odd to even is the one whose pip was odd after the
             // boss's PipFlip and before C12 added to it.
-            int beforeOddRule = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "PipFlip") ? cfg.minPipValue + cfg.maxPipValue - die.currentPip : die.currentPip;
+            int beforeOddRule = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "PipFlip") ? ScoreCalculator.Flipped(cfg, die.faceId, die.currentPip) : die.currentPip;
             foreach (var source in sources)
             {
                 // v1.1.6 (RULES_DELTA 2.2-a): each source reads the parameters of its own star.
@@ -71,7 +72,7 @@ namespace DiceCraft.Core
         public static ScoreTrace Build(SubmissionSnapshot snapshot, ScoreBreakdown breakdown, GameConfig cfg)
         {
             if (snapshot == null || breakdown == null || cfg == null) throw new ArgumentNullException();
-            var sources = ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot), snapshot.mimicBindings, snapshot.disabledControllerIds);
+            var sources = ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot), snapshot.mimicBindings, snapshot.disabledControllerIds, snapshot.trait);
             bool baseHalf = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "BaseAddHalf"); var sealedDice = breakdown.sealedDice ?? Array.Empty<bool>();
             bool multiplierHalf = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "MultiplierHalf");
             if (sealedDice.Length != 0 && sealedDice.Length != snapshot.dice.Length) throw new ArgumentException("Frozen seal mismatch.");
@@ -113,7 +114,7 @@ namespace DiceCraft.Core
             // v1.1.5 (RULES_DELTA 2.1, 4.1): the card adds to H are the growth values of C11, C81, C83, C84 and C85 (display only;
             // the colour and scatter terms are breakdown.colorHandMult100 and scatterMult100).
             bool growthHalf = ControllerRules.ModifierHas(cfg, snapshot.modifierId, "GrowthHalf");
-            steps[steps.Count - 1].note = string.Join(",", sources.Where(s => ControllerRules.IsGrowthHandAdd(s.abilityId) && breakdown.triggeredSourceIds.Contains(s.emitterId)).Select(s => s.abilityId + ":" + ControllerRules.GrowthReading(cfg, s, growthHalf)));
+            steps[steps.Count - 1].note = string.Join(",", sources.Where(s => ControllerRules.IsGrowthHandAdd(s.abilityId) && breakdown.triggeredSourceIds.Contains(s.emitterId)).Select(s => s.abilityId + ":" + ControllerRules.GrowthReading(cfg, s, growthHalf) + (s.emitterId == ControllerRules.TraitSourceId ? ":" + ControllerRules.TraitSourceId : "")));
             if (handBefore != breakdown.totalHandMult100) Step(steps, "boss_hand", new AbilitySource { abilityId = snapshot.modifierId }, "×", ref value, new ExactFraction(breakdown.totalHandMult100, handBefore));
             Step(steps, "red_group", null, "×", ref value, new ExactFraction(breakdown.redMult100, 100));
             // v1.1.6 (RULES_DELTA 7-d): the extra dice of the red group are named by the card they come from: the one of a

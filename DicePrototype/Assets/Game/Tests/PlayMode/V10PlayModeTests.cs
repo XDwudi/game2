@@ -237,7 +237,7 @@ namespace DiceCraft.Tests
             s.stage.target=app.Config.StageNormalTarget(s.difficultyId,index);s.stage.reward=def.normalReward;
             s.stage.modifierId=def.stageKind=="boss"?s.cycles[index/3].modifierId:"";
             Assert.That(s.stage.modifierId,Is.EqualTo(modifier),context);
-            AllRedFours10(s);Equip09(s,cards);s.gold=40;
+            AllRedFours10(s);Equip09(s,cards);s.gold=40;s.processedReceipts.Last().goldAfter=s.gold; // p1.1.5 (T-049): the last receipt leaves the gold the run holds
             string item=dispel?BoundaryItem(s,"I08"):null;
             new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(s);
             PlayerPrefs.SetInt("art07.instant",1);

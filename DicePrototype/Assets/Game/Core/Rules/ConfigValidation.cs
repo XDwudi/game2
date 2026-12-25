@@ -21,9 +21,10 @@ namespace DiceCraft.Core
         public DifficultyDefinition Difficulty(string id) => Required(difficulties, d => d.id, string.IsNullOrEmpty(id) ? DefaultDifficultyId : id);
         /// <summary>v1.1.6 (RULES_DELTA 9.1-a): the starting set a run uses when none is named (old commands, practice).</summary>
         public const string StandardSetId = "std";
-        /// <summary>v1.1.6 (RULES_DELTA 9.2): the six starting sets in the order of the rules text; the configuration lists
-        /// exactly these, in this order. The formal record reads its per-set entries by these ids (9.3-c, 9.3-e).</summary>
-        public static readonly string[] StartingSetIds = { "std", "red", "blue", "ladder", "elite", "crowd" };
+        /// <summary>v1.1.7 (RULES_DELTA 4, 4-a): the seven starting sets in the order of the rules text; the configuration lists
+        /// exactly these, in this order. The formal record reads its per-set entries by these ids (v116 9.3-c, 9.3-e); the
+        /// entries of `blue` and `crowd` are kept as unknown sets (4-e).</summary>
+        public static readonly string[] StartingSetIds = { "std", "red", "elite", "ladder", "pairs", "gold", "oct" };
         /// <summary>v1.1.6 (RULES_DELTA 9.1): a starting set by id; empty means the standard set.</summary>
         public StartingSetDefinition StartingSet(string id) => Required(startingSets, s => s.id, string.IsNullOrEmpty(id) ? StandardSetId : id);
         /// <summary>v1.1.6: whether a set id is one the configuration knows (empty counts as the standard set).</summary>
@@ -82,7 +83,7 @@ namespace DiceCraft.Core
         internal void ValidateE07Control() => Validate(true);
         private void Validate(bool e07Control)
         {
-            Check(configVersion == "p1.1.6" && saveSchemaVersion == 12, "Unsupported config/save version."); // v1.1.6 (RULES_DELTA 1)
+            Check(configVersion == "p1.1.7" && saveSchemaVersion == 13, "Unsupported config/save version."); // v1.1.7 (RULES_DELTA 1-a)
             Check(unityMajorMinor == "6000.6" && blenderMajorMinor == "5.2", "Toolchain.");
             Check(initialDiceCount == 5 && initialGold == 0 && maxPermanentDice == 8 && maxTemporaryDice == 3 && maxActiveDice == 10, "Initial/dice limits.");
             Check(initialSubmitCapacity == 5 && maxSubmitCapacity == 8 && !purchasedDiceChangeCapacity, "Independent submit capacity.");
@@ -99,8 +100,8 @@ namespace DiceCraft.Core
             Check(growthCatchupPerCycle != null && growthCatchupPerCycle.additive == 50 && growthCatchupPerCycle.@base == 6 && growthCatchupPerCycle.multiplier == 10, "Growth catch-up.");
             Check(cultivationFacesPerSaleBonus == 4 && cultivationMaxSaleBonus == 6, "Cultivation resale.");
             Check(diceDefinition != null && diceDefinition.id == "standard_d6" && diceDefinition.faces != null && diceDefinition.faces.Length == 6 && diceDefinition.faces.All(f => f != null), "Standard die.");
+            ValidateDieKinds();
             ValidateFaces(DiceFactory.CreateStandard(this, 1).faces);
-            Check(faceOpposites != null, "Opposites missing."); for (int i = 1; i <= 6; i++) { string id = "F" + i.ToString("D2"); Check(Opposite(id) != id && Opposite(Opposite(id)) == id, "Opposites."); }
             ValidateIds(redRewards, r => r.count.ToString(), Enumerable.Range(0, 9).Select(i => i.ToString()).ToArray());
             Check(redRewards.OrderBy(r => r.count).Select(r => r.factor100).SequenceEqual(new[] { 100, 100, 100, 200, 300, 450, 600, 800, 1100 }), "Red rewards.");
             string[] hands = { "pair", "two_pair", "trips", "full_house", "three_pair", "quads", "two_trips", "five_kind", "four_pair", "six_kind", "seven_kind", "eight_kind", "straight", "scatter" };
@@ -180,6 +181,8 @@ namespace DiceCraft.Core
             foreach (string id in ScoreMultiplierIds) Check(p(id).scoreMultiplier100 > 100, id + " multiplier.");
             Check(p("C11").minPairKinds == 2 && p("C86").minPairKinds == 2 && p("C86").stepNumerator > p("C86").stepDenominator && p("C86").stepDenominator > 0, "v1.1.5 pair-kind cards.");
             Check(p("C03").index == 0 && p("C12").oddToEvenAdd == 1 && p("C09").capacityDelta == -1 && p("C21").capacityDelta == 1 && p("C22").capacityDelta == 2, "Effective/structural parameters.");
+            // v1.1.7 (RULES_DELTA 2.3-e): C34 aims at 4 and above on either kind of die, C35 at 1 to 3.
+            Check(p("C34").targetPips != null && p("C34").targetPips.SequenceEqual(new[] { 4, 5, 6, 7, 8 }) && p("C35").targetPips != null && p("C35").targetPips.SequenceEqual(new[] { 1, 2, 3 }), "Probability target pips.");
             Check(p("C34").probabilityPointsPerSource == 25 && p("C35").probabilityPointsPerSource == 25 && p("C34").perDieAdd > 0 && p("C35").perDieAdd > 0, "Probability source points.");
             Check(p("C45").matchingDieContributionMultiplier == 3 && Controller("C52").buyPrice == 4 && p("C52").sellPriceAddPerSuccessfulStageFinalize == 3 && p("C51").maxGrowthPerShop >= 0, "Dynamic sources.");
             Check(p("C53").factorUnits2 != null && p("C53").factorUnits2.SequenceEqual(new[] { 1, 2, 2, 3, 4, 4, 6, 6, 8 }), "C53 outcome table.");
@@ -319,30 +322,58 @@ namespace DiceCraft.Core
             Check(d("C45").matchingDieContributionMultiplier > Controller("C45").parameters.matchingDieContributionMultiplier && d("C93").dieContributionMultiplier > Controller("C93").parameters.dieContributionMultiplier, "C45 / C93 diamond.");
             Check(d("C154").freeUnlocksPerHand == 2 && d("C131").uses >= 1 && d("C136").temporaryDiceCap >= maxTemporaryDice && d("C140").goldPerSale > 0 && d("C112").cardsPerStage >= 1 && d("C115").passes >= 1 && d("C120").passes >= 1 && d("C121").passes >= 1, "Session-side diamond parameters.");
         }
-        /// <summary>v1.1.6 (RULES_DELTA 9, 12-b): six starting sets in the order of the rules text; the standard set equals
-        /// diceDefinition x initialDiceCount; every die has six legal faces; the options stay inside the limits of a run.
-        /// M2: a run is started from its set (GameSession.CreateRun). A set's face carries only its pip and colour; 9.1-c
-        /// gives every face weight 1, no texture, no gold and the die no glass, so the standard die of diceDefinition must be
-        /// exactly that for the standard set to start as diceDefinition did.</summary>
+        /// <summary>v1.1.7 (RULES_DELTA 2.1, 2.5-c, 6-a): two kinds of dice, d6 then d8. The d6 repeats what diceDefinition,
+        /// maxPipValue, faceOpposites and generation already say, so the two can never drift apart.</summary>
+        private void ValidateDieKinds()
+        {
+            Check(dieKinds != null && dieKinds.Length == 2 && dieKinds.All(k => k != null) && dieKinds.Select(k => k.id).SequenceEqual(new[] { SixSidedKindId, EightSidedKindId }), "Die kinds.");
+            foreach (var k in dieKinds)
+            {
+                Check(k.faceCount == k.maxPip && k.redPips != null && k.pipRange != null && k.lowRange != null && k.highRange != null && k.pipRange.SequenceEqual(new[] { minPipValue, k.maxPip })
+                    && k.lowRange.SequenceEqual(new[] { 1, k.maxPip / 2 }) && k.highRange.SequenceEqual(new[] { k.maxPip / 2 + 1, k.maxPip }), "Die kind ranges: " + k.id);
+                Check(k.smallSumThreshold >= k.faceCount && k.smallSumThreshold < k.highSumThreshold && k.highSumThreshold <= k.faceCount * k.maxPip && k.maxRepeatThreshold >= 2 && k.maxRepeatThreshold <= k.faceCount && k.sameColorThreshold > k.faceCount / 2 && k.sameColorThreshold <= k.faceCount, "Die kind price thresholds: " + k.id);
+            }
+            var six = dieKinds[0]; var eight = dieKinds[1]; var g = generation;
+            Check(diceDefinition.faces.Select(f => f.faceId).SequenceEqual(Enumerable.Range(1, six.faceCount).Select(six.FaceId)), "The faces of the standard die are F01 to F06 in order.");
+            Check(six.faceIdPrefix == "F" && six.faceCount == 6 && six.maxPip == maxPipValue && six.redPips.SequenceEqual(diceDefinition.faces.Where(f => f.colorId == "red").Select(f => f.pipValue)) && diceDefinition.faces.Select(f => f.pipValue).SequenceEqual(Enumerable.Range(1, 6)), "d6 must equal diceDefinition (RULES_DELTA 6-a).");
+            Check(g != null && six.pipRange.SequenceEqual(g.pipRange) && six.lowRange.SequenceEqual(g.lowRange) && six.highRange.SequenceEqual(g.highRange) && six.highSumThreshold == g.highSumThreshold && six.smallSumThreshold == g.smallSumThreshold && six.maxRepeatThreshold == g.maxRepeatThreshold && six.sameColorThreshold == g.sameColorThreshold, "d6 must equal generation (RULES_DELTA 6-a).");
+            Check(faceOpposites != null && Opposite("F01") == faceOpposites.F01 && Opposite("F02") == faceOpposites.F02 && Opposite("F03") == faceOpposites.F03 && Opposite("F04") == faceOpposites.F04 && Opposite("F05") == faceOpposites.F05 && Opposite("F06") == faceOpposites.F06, "Opposites.");
+            Check(eight.faceIdPrefix == "E" && eight.faceCount == 8 && eight.redPips.SequenceEqual(new[] { 1, 4, 7 }), "d8 (RULES_DELTA 2.1).");
+        }
+        /// <summary>
+        /// v1.1.7 (RULES_DELTA 4, 6-d): seven starting sets in the order of the rules text. The standard set equals
+        /// diceDefinition x initialDiceCount, has no trait, 5 to 7 slots and no d8 in the shop; the slots of the others only
+        /// have to lie in range (they are calibrated). Every die has the faces of one kind. A run is started from its set
+        /// (GameSession.CreateRun): every face has weight 1 and no texture and the die no glass (v116 9.1-c), so the standard
+        /// die of diceDefinition must be exactly that for the standard set to start as diceDefinition did.
+        /// </summary>
         private void ValidateStartingSets()
         {
             string[] ids = StartingSetIds;
-            Check(diceDefinition.faces.Select(f => f.faceId).SequenceEqual(Enumerable.Range(1, 6).Select(i => "F" + i.ToString("D2"))) && !diceDefinition.isGlass
-                && diceDefinition.faces.All(f => f.baseWeight == 1 && f.texture == "none" && !f.isGold), "The standard die must be what a starting set's die is (RULES_DELTA 9.1-c).");
+            Check(!diceDefinition.isGlass && diceDefinition.faces.All(f => f.baseWeight == 1 && f.texture == "none" && !f.isGold), "The standard die must be what a starting set's die is (v116 RULES_DELTA 9.1-c).");
             ValidateIds(startingSets, s => s.id, ids);
             Check(startingSets.Select(s => s.id).SequenceEqual(ids), "Starting set order.");
             foreach (var s in startingSets)
             {
                 Check(!string.IsNullOrWhiteSpace(s.displayName) && !string.IsNullOrWhiteSpace(s.shortText) && TextLength(s.shortText) <= 28, "Starting set text: " + s.id);
-                Check(s.dice != null && s.dice.Length >= 1 && s.dice.Length <= maxPermanentDice && s.dice.All(d => d != null && d.faces != null && d.faces.Length == 6
-                    && d.faces.All(f => f != null && f.pipValue >= minPipValue && f.pipValue <= maxPipValue && (f.colorId == "red" || f.colorId == "blue"))), "Starting set dice: " + s.id);
+                Check(s.dice != null && s.dice.Length >= 1 && s.dice.Length <= maxPermanentDice, "Starting set dice: " + s.id);
+                foreach (var d in s.dice)
+                {
+                    var kind = d == null || d.faces == null ? null : dieKinds.FirstOrDefault(k => k.faceCount == d.faces.Length);
+                    Check(kind != null && d.faces.All(f => f != null && f.pipValue >= 1 && f.pipValue <= kind.maxPip), "Starting set dice: " + s.id);
+                    ValidateFaces(DiceFactory.CreateFromSet(this, 1, d).faces);
+                }
                 Check(s.startControllerIds != null && s.startControllerIds.Distinct(StringComparer.Ordinal).Count() == s.startControllerIds.Length && s.startControllerIds.All(id => controllers.Any(c => c.id == id)), "Starting set cards: " + s.id);
                 Check(s.colorLevels != null && s.colorLevels.all_blue >= 0 && s.colorLevels.all_blue <= maxColorLevel && s.colorLevels.all_red >= 0 && s.colorLevels.all_red <= maxColorLevel, "Starting set colour levels: " + s.id);
                 Check(s.rollsPerHandDelta >= 0 && s.initialControllerSlots >= 1 && s.initialControllerSlots <= s.maxOrdinaryControllerSlots && s.maxOrdinaryControllerSlots <= maxOrdinaryControllerSlots && s.startControllerIds.Length <= s.initialControllerSlots, "Starting set limits: " + s.id);
+                // 3-d: a card of the trait's name never enters the run, so a set cannot start with one.
+                Check(s.traitControllerId != null && (s.traitControllerId == "" || (controllers.Any(c => c.id == s.traitControllerId) && ControllerRules.CanBeTrait(this, s.traitControllerId) && !s.startControllerIds.Contains(s.traitControllerId))), "Starting set trait: " + s.id);
+                Check(s.shopD8Percent >= 0 && s.shopD8Percent <= 100, "Starting set d8 share: " + s.id);
             }
             var std = startingSets[0];
-            Check(std.dice.Length == initialDiceCount && std.dice.All(d => d.faces.Select(f => f.pipValue + ":" + f.colorId).SequenceEqual(diceDefinition.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.pipValue + ":" + f.colorId)))
-                && std.startControllerIds.Length == 0 && std.colorLevels.all_blue == 0 && std.colorLevels.all_red == 0 && std.rollsPerHandDelta == 0 && std.initialControllerSlots == initialControllerSlots && std.maxOrdinaryControllerSlots == maxOrdinaryControllerSlots, "The standard set must equal diceDefinition x initialDiceCount (RULES_DELTA 12-b).");
+            Check(std.dice.Length == initialDiceCount && std.dice.All(d => d.faces.Select(f => f.pipValue + ":" + f.colorId + ":" + f.isGold).SequenceEqual(diceDefinition.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.pipValue + ":" + f.colorId + ":" + f.isGold)))
+                && std.startControllerIds.Length == 0 && std.colorLevels.all_blue == 0 && std.colorLevels.all_red == 0 && std.rollsPerHandDelta == 0 && std.initialControllerSlots == initialControllerSlots && std.maxOrdinaryControllerSlots == maxOrdinaryControllerSlots
+                && std.traitControllerId == "" && std.shopD8Percent == 0, "The standard set must equal diceDefinition x initialDiceCount, without a trait or d8 (RULES_DELTA 6-d).");
         }
         /// <summary>v1.1.6 (RULES_DELTA 10, 12-a): the endless numbers. M1A only parses and validates them.</summary>
         private void ValidateEndless()
@@ -390,14 +421,11 @@ namespace DiceCraft.Core
             return characters;
         }
         private void ValidateRange(int[] r) => Check(r != null && r.Length == 2 && r[0] >= minPipValue && r[1] <= maxPipValue && r[0] <= r[1], "Pip range.");
-        public string Opposite(string id)
-        {
-            switch (id) { case "F01": return faceOpposites.F01; case "F02": return faceOpposites.F02; case "F03": return faceOpposites.F03; case "F04": return faceOpposites.F04; case "F05": return faceOpposites.F05; case "F06": return faceOpposites.F06; default: throw new ArgumentException("Unknown face ID: " + id); }
-        }
+        /// <summary>v1.1.7: the faces are one complete kind and every value is legal for it (pips 1 to the kind's maximum).</summary>
         public void ValidateFaces(FaceState[] faces)
         {
-            ValidateIds(faces, f => f.faceId, Enumerable.Range(1, 6).Select(i => "F" + i.ToString("D2")).ToArray());
-            foreach (var f in faces) Check(f.permanentPip >= minPipValue && f.permanentPip <= maxPipValue && (f.baseColor == "red" || f.baseColor == "blue") && f.baseWeight > 0 && (f.texture == "none" || f.texture == "smooth" || f.texture == "rough"), "Invalid face: " + f.faceId);
+            int max = KindOf(faces).maxPip;
+            foreach (var f in faces) Check(f.permanentPip >= minPipValue && f.permanentPip <= max && (f.baseColor == "red" || f.baseColor == "blue") && f.baseWeight > 0 && (f.texture == "none" || f.texture == "smooth" || f.texture == "rough"), "Invalid face: " + f.faceId);
         }
         private static string[] Ids(string p, int n) => Enumerable.Range(1, n).Select(i => p + i.ToString("D2")).ToArray();
         private static void ValidateIds<T>(T[] entries, Func<T, string> key, string[] ids) where T : class

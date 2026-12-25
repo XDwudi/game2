@@ -978,8 +978,10 @@ namespace DiceCraft.Tests
         [Test] public void V111_ANewRunIsTheCurrentSchemaAndOlderSavesAreRefused()
         {
             // p1.1.5 RULES_DELTA 9: schema 11 (T-005). p1.1.6 (RULES_DELTA v116 1, 12-d): schema 12; a p1.1.5 save is refused.
-            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(12)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.6")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(12));
-            AssertRejected(s, x => x.saveSchemaVersion = 11, "the p1.1.5 structure"); AssertRejected(s, x => x.saveSchemaVersion = 13, "a newer structure");
+            // p1.1.7 (RULES_DELTA v117 1; T-103): schema 13; a p1.1.6 save is refused too.
+            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(13)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.7")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(13));
+            AssertRejected(s, x => x.saveSchemaVersion = 11, "the p1.1.5 structure"); AssertRejected(s, x => x.saveSchemaVersion = 14, "a newer structure");
+            AssertRejected(s, x => x.saveSchemaVersion = 12, "the p1.1.6 structure"); AssertRejected(s, x => x.configVersion = "p1.1.6", "the p1.1.6 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 12; x.configVersion = "p1.1.6"; }, "a p1.1.6 save");
             AssertRejected(s, x => x.configVersion = "p1.1.5", "the p1.1.5 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 11; x.configVersion = "p1.1.5"; }, "a p1.1.5 save");
             AssertRejected(s, x => x.difficultyId = "D9", "an unknown difficulty"); AssertRejected(s, x => x.difficultyId = null, "no difficulty");
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
@@ -1000,7 +1002,8 @@ namespace DiceCraft.Tests
 
         [Test] public void V111_AShopWithAUsedSelfSelectedUpgradeSurvivesAReload()
         {
-            var s = Edit(Shop(), x => { x.gold = 100; AddItem(x, "I13"); Key(x).usesRemaining = 2; x.isDebug = false; }); Assert.That(s.State.isDebug, Is.False);
+            // p1.1.5 (T-049): a normal run's last receipt leaves the gold the run holds.
+            var s = Edit(Shop(), x => { x.gold = 100; x.processedReceipts.Last().goldAfter = x.gold; AddItem(x, "I13"); Key(x).usesRemaining = 2; x.isDebug = false; }); Assert.That(s.State.isDebug, Is.False);
             var command = Command(s, CommandKind.CustomDieUpgrade); command.upgradeId = "U06"; command.targetDieId = "D001"; command.targetFaceIds = A("F02", "F05"); Assert.That(s.Execute(command).accepted, Is.True);
             var saved = s.State; Assert.That(saved.shop.selfDieUpgradeUsed, Is.EqualTo(1));
             var reloaded = new GameSession(cfg, new MemorySaveStore(), saved);

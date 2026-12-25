@@ -97,7 +97,7 @@ namespace DiceCraft.Core.Tests
             var slice = Slice(); var historical = HistoricalScoringCards();
             Assert.That(V113Golden.Str(V113Golden.Header, "schema"), Is.EqualTo(V113Golden.Schema));
             Assert.That(V113Golden.Str(V113Golden.Header, "configVersion"), Is.EqualTo(V113Golden.ConfigVersion));
-            Assert.That(config.configVersion, Is.EqualTo(V113Golden.ConfigVersion));
+            Assert.That(config.configVersion, Is.EqualTo(V113Golden.RulesVersion)); // T-102
             // All 455 p1.1.0 inputs of the p1.1.1 file are carried: none of them uses a modifier retired by p1.1.2.
             Assert.That(slice.Length, Is.GreaterThanOrEqualTo(455));
             Assert.That(slice.Select(c => c.originId).Distinct().Count(), Is.EqualTo(slice.Length), "Golden case IDs must be unique.");
@@ -156,6 +156,53 @@ namespace DiceCraft.Core.Tests
                 Assert.That(slice.Any(c => HasCopiesCase(c, card, 2, false, "two_miss")), Is.True,
                     card + " needs a natural condition miss for both copies, without disabling either instance.");
             }
+        }
+
+        // Independent review round 7, F21 (evidence/v115/review/round7-ad76e25c.md; TEST_CHANGES T-015): for the cards whose
+        // old two-copy miss triggers under p1.1.5, a one-copy p1.1.5 natural miss stood in for it, so nothing checked any more
+        // that a second enabled copy whose condition fails does not trigger either. A card is covered by a golden case with two
+        // or more enabled copies none of which triggers, in the reference and in the game (C29: N056; C66: its old two-copy
+        // miss). Otherwise its p1.1.5 natural misses are scored again with a second, enabled copy of the card added to the row:
+        // neither copy triggers, and the score is the one the independent reference computed for the case with one copy (a
+        // copy that does not trigger adds nothing). (Doubling does not suit C29, whose copies each shorten the straight it
+        // needs, so two copies of N052's card trigger; its reference case N056 covers it.)
+        [Test]
+        public void GoldenV11_TwoCopiesOfACardWhoseMissComesFromP115BothMissNaturally()
+        {
+            Assert.That(V113Golden.MissFromP115, Is.Not.Empty);
+            int fromReference = 0, fromDoubling = 0;
+            foreach (string card in V113Golden.MissFromP115)
+            {
+                bool covered = V113Golden.Cases.Any(c =>
+                {
+                    int copies = V113Golden.List(c.input["controllers"]).Select(V113Golden.Obj).Count(x => V113Golden.Str(x, "definitionId") == card);
+                    return copies >= 2 && V113Golden.AllInstances(c, card, copies, false, false, Score(c));
+                });
+                if (covered) { fromReference++; continue; }
+                var misses = V113Golden.TaggedP115(card, "miss").Where(c => V113Golden.AllInstances(c, card, 1, false, false, Score(c))).ToArray();
+                Assert.That(misses, Is.Not.Empty, card + " needs a natural p1.1.5 miss with nothing disabled.");
+                int doubled = 0;
+                foreach (var example in misses)
+                {
+                    var snapshot = V113Golden.Snapshot(example, config);
+                    // A mimic in the row would copy the added card as well.
+                    if (snapshot.equippedControllers.Any(c => c.definitionId == "C41")) continue;
+                    var first = snapshot.equippedControllers.Single(c => c.definitionId == card);
+                    var second = first.Clone();
+                    second.instanceId = first.instanceId + "_second"; second.acquiredSerial = snapshot.equippedControllers.Max(c => c.acquiredSerial) + 1;
+                    snapshot.equippedControllers = snapshot.equippedControllers.Concat(new[] { second }).ToArray();
+                    // Two copies of a unique card are only in a debug run.
+                    if (ControllerRules.IsUniqueController(card, config)) snapshot.debug = true;
+                    var actual = ScoreCalculator.Evaluate(snapshot, config);
+                    Assert.That(actual.triggeredSourceIds, Has.None.EqualTo(first.instanceId).And.None.EqualTo(second.instanceId), example.id + ": neither copy of " + card + " triggers");
+                    Assert.That(actual.score, Is.EqualTo(V113Golden.Str(example.expected, "score")), example.id + ": two copies of " + card + " that miss add nothing");
+                    doubled++;
+                }
+                Assert.That(doubled, Is.Positive, card + " needs a natural miss of two enabled copies.");
+                fromDoubling++;
+            }
+            // Round 7 found two cards covered by the reference (C29, C66) and six without (C20, C36, C37, C67, C68, C103).
+            Assert.That((fromReference, fromDoubling), Is.EqualTo((2, 6)), "the cards covered each way");
         }
 
         [Test]

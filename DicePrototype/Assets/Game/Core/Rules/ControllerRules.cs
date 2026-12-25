@@ -18,12 +18,38 @@ namespace DiceCraft.Core
             return all.Select((c, i) => new { c, i }).Where(x => x.c.alive && x.c.definitionId == "C41")
                 .Select(x => new MimicBinding { sourceInstanceId = x.c.instanceId, targetInstanceId = x.i + 1 < all.Length ? all[x.i + 1].instanceId : null }).ToArray();
         }
+        /// <summary>v1.1.7 (RULES_DELTA 3-c): the id under which the trait takes part as a source and as the owner of its growth.
+        /// No card instance ever has it.</summary>
+        public const string TraitSourceId = "TRAIT";
+        /// <summary>v1.1.7: a run without a trait has null, or after JsonUtility an object without a definition.</summary>
+        public static bool HasTrait(TraitState trait) => trait != null && !string.IsNullOrEmpty(trait.definitionId);
+        /// <summary>v1.1.7 (RULES_DELTA 7-a): a trait stores growth and nothing else, and grows only when a scored submission
+        /// plans it. A card that keeps another state of its own (the mimic, C42, C45, C52, C53, C131, C137, C141) or grows at
+        /// other moments (C51, C58 to C62, C100, C125, C129, C132, C134, C135, C161) would silently do less than its text says,
+        /// a cultivation card pays its owner in resale value, and C54 halves its growth, which 7-c (a whole number of steps)
+        /// does not allow; the configuration check refuses them all as traits.</summary>
+        public static bool CanBeTrait(GameConfig cfg, string id) => IsActiveDefinition(id) && Array.IndexOf(OwnStateIds, id) < 0 && (!HasGrowth(id) || GrowsWhenScored(id)) && !cfg.Controller(id).isCultivation;
+        private static readonly string[] OwnStateIds = { "C41", "C42", "C45", "C52", "C53", "C131", "C137", "C141" };
+        /// <summary>The growth cards whose growth the after-score plan of their own submission carries, in whole steps.</summary>
+        private static bool GrowsWhenScored(string id) => id != "C161" && (id == "C55" || id == "C56" || id == "C57" || IsGrowthHandAdd(id) || IsGrowthConditionalAdditive(id));
+        /// <summary>The p1.1.6 form without a trait. Only the interface (UI/**), the runtime verification and older tests still
+        /// call it; delete it once the interface package passes the trait (docs/specs/v117/R1_NOTES.md lists the calls).
+        /// Nothing in Core/ or Runtime/Presentation/ may use it.</summary>
         public static AbilitySource[] ResolveSources(IEnumerable<ControllerInstance> instances, MimicBinding[] bindings = null, IEnumerable<string> disabledIds = null)
+        {
+            if (instances == null) throw new ArgumentNullException(nameof(instances));
+            return ResolveSources(instances.ToArray(), bindings, disabledIds, null);
+        }
+        /// <summary>
+        /// The effective abilities in order: the trait first (v1.1.7 RULES_DELTA 3-c: left of every card, one star, no
+        /// enchantment, never disabled), then one entry per live card. `trait` has no default so that every caller decides.
+        /// </summary>
+        public static AbilitySource[] ResolveSources(ControllerInstance[] instances, MimicBinding[] bindings, IEnumerable<string> disabledIds, TraitState trait)
         {
             // v1.0: a controller disabled for the stage has no ability and cannot be copied; it still occupies its place.
             var disabled = new HashSet<string>(disabledIds ?? Array.Empty<string>(), StringComparer.Ordinal);
             if (instances == null) throw new ArgumentNullException(nameof(instances));
-            var all = instances.ToArray();
+            var all = instances;
             if (all.Any(c => c == null || string.IsNullOrEmpty(c.instanceId)) || all.Select(c => c.instanceId).Distinct(StringComparer.Ordinal).Count() != all.Length) throw new ArgumentException("Invalid controller instance IDs.");
             if (all.Any(c => !IsActiveDefinition(c.definitionId))) throw new ArgumentException("Unknown or retired controller definition.");
             var lookup = all.ToDictionary(c => c.instanceId, StringComparer.Ordinal);
@@ -31,6 +57,11 @@ namespace DiceCraft.Core
             if (frozen.Any(b => b == null || string.IsNullOrEmpty(b.sourceInstanceId)) || frozen.Select(b => b.sourceInstanceId).Distinct(StringComparer.Ordinal).Count() != frozen.Length) throw new ArgumentException("Invalid mimic bindings.");
             var map = frozen.ToDictionary(b => b.sourceInstanceId, b => b.targetInstanceId, StringComparer.Ordinal);
             var sources = new List<AbilitySource>();
+            if (HasTrait(trait))
+            {
+                if (!IsActiveDefinition(trait.definitionId) || trait.state == null || lookup.ContainsKey(TraitSourceId)) throw new ArgumentException("Invalid trait.");
+                sources.Add(new AbilitySource { emitterId = TraitSourceId, emitterDefinitionId = trait.definitionId, abilityId = trait.definitionId, stateOwnerId = TraitSourceId, state = trait.state.Clone(), enchantmentId = "none", orderIndex = -1, star = 1 });
+            }
             for (int i = 0; i < all.Length; i++)
             {
                 var emitter = all[i]; if (!emitter.alive) continue;
@@ -138,9 +169,9 @@ namespace DiceCraft.Core
         /// <summary>v1.1.3 (RULES_DELTA 2): the submission bar of one hand. <paramref name="beforeItems"/> is
         /// <see cref="Capacity"/> under the modifier in force and every card disabled for the stage or the hand; the stage's
         /// capacity items (扩容符) are added on top and the sum is clamped to the cap of the run (the debug cap in a debug run).</summary>
-        public static int HandCapacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings, string modifierId, IEnumerable<string> disabledIds, int itemCapacityBonus, bool debug, out int beforeItems)
+        public static int HandCapacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings, string modifierId, IEnumerable<string> disabledIds, int itemCapacityBonus, bool debug, out int beforeItems, TraitState trait = null)
         {
-            beforeItems = Capacity(instances, cfg, false, bindings, StageRules.For(cfg, modifierId, disabledIds));
+            beforeItems = Capacity(instances, cfg, false, bindings, StageRules.For(cfg, modifierId, disabledIds), trait);
             return Math.Max(1, Math.Min(debug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, checked(beforeItems + itemCapacityBonus)));
         }
         /// <summary>v1.1.3 (RULES_DELTA 3): whether a hand or colour can be upgraded (shelf, study, loot). The submission bar
@@ -159,35 +190,38 @@ namespace DiceCraft.Core
         public static long AltarGrowthStep(GameConfig cfg, string soldDefinitionId, int soldStar = 1)
             => soldDefinitionId == "C100" ? 0 : checked((long)cfg.Controller(soldDefinitionId).buyPrice * (soldStar == 2 ? cfg.diamondRules.priceMultiplier : 1) * cfg.Controller("C100").parameters.growthEvent);
         /// <summary>v1.1.3 (RULES_DELTA 7): the pips of the permanent dice's printed faces, most frequent first and the higher
-        /// pip on a tie; pips that do not occur are not listed; without permanent dice the ranking is the highest pip alone.</summary>
+        /// pip on a tie; pips that do not occur are not listed; without permanent dice the ranking is the highest pip alone
+        /// (a run always holds one, so that case is only reached by a direct call; it keeps the pip of the standard die).</summary>
         public static int[] SpecialDiePipRanks(GameConfig cfg, IEnumerable<IEnumerable<int>> permanentDiceFaces)
         {
             var ranks = permanentDiceFaces.SelectMany(d => d).GroupBy(p => p).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key).Select(g => g.Key).ToArray();
             return ranks.Length > 0 ? ranks : new[] { cfg.maxPipValue };
         }
-        public static int Capacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, bool debug = false, MimicBinding[] bindings = null, StageRules rules = null)
+        /// <param name="trait">v1.1.7 (RULES_DELTA 3-c): the trait of the run counts like a card; here and in the two budgets
+        /// below it may be left out by callers that show a row of cards only.</param>
+        public static int Capacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, bool debug = false, MimicBinding[] bindings = null, StageRules rules = null, TraitState trait = null)
         {
             rules = rules ?? StageRules.None; int n = cfg.initialSubmitCapacity;
             // v1.1.6 (RULES_DELTA 2.2-a, A7): each source adds the capacity delta of the star it reads; the sum is clamped once.
-            foreach (var s in ResolveSources(instances, bindings, rules.disabledIds)) if (s.abilityId == "C09" || s.abilityId == "C21" || s.abilityId == "C22") n = checked(n + Parameters(cfg, s).capacityDelta);
+            foreach (var s in ResolveSources(instances.ToArray(), bindings, rules.disabledIds, trait)) if (s.abilityId == "C09" || s.abilityId == "C21" || s.abilityId == "C22") n = checked(n + Parameters(cfg, s).capacityDelta);
             return Math.Max(1, Math.Min(debug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, checked(n + rules.capacityDelta)));
         }
         /// <param name="setRollsDelta">v1.1.6 (RULES_DELTA 9.2, elite): the starting set's rolls per hand. It joins the budget
         /// the way the roll enchantment does, so a boss's fixed rolls (RollsFixed) still override it.</param>
-        public static int RollBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, int stageBonus = 0, MimicBinding[] bindings = null, StageRules rules = null, int setRollsDelta = 0)
+        public static int RollBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, int stageBonus = 0, MimicBinding[] bindings = null, StageRules rules = null, int setRollsDelta = 0, TraitState trait = null)
         {
             // v1.0: boss modifiers change the base budget; item bonuses of the stage are added on top.
             // v1.1.3: C78 (再给一次, +1 roll per source) is retired; only the roll enchantment adds rolls.
             rules = rules ?? StageRules.None; var all = instances.ToArray();
             if (rules.rollsFixed > 0) return checked(rules.rollsFixed + stageBonus);
-            ResolveSources(all, bindings, rules.disabledIds); // validates the row as before
+            ResolveSources(all, bindings, rules.disabledIds, trait); // validates the row as before
             int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.HasEnchantment("roll1") && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.rollBonus; // v1.1.6 (11-b): once per card
             return checked(Math.Max(1, checked(cfg.totalRollsPerHand + enchants + setRollsDelta + rules.rollsDelta)) + stageBonus);
         }
-        public static int SubmissionBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings = null, StageRules rules = null)
+        public static int SubmissionBudget(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings = null, StageRules rules = null, TraitState trait = null)
         {
             // v0.9: C101 removes submissions per source; a stage always keeps at least one. v1.1.3: C79 is retired.
-            rules = rules ?? StageRules.None; var all = instances.ToArray(); var sources = ResolveSources(all, bindings, rules.disabledIds);
+            rules = rules ?? StageRules.None; var all = instances.ToArray(); var sources = ResolveSources(all, bindings, rules.disabledIds, trait);
             int delta = SourceSum(cfg, sources, "C101", p => p.submissionsDelta);
             int enchants = rules.silence ? 0 : all.Count(c => c.alive && c.HasEnchantment("submit1") && !rules.disabledIds.Contains(c.instanceId)) * cfg.enchantRules.submissionBonus; // v1.1.6 (11-b): once per card
             return Math.Max(1, checked(cfg.submissionsPerStage + enchants + delta + rules.submissionsDelta));
@@ -435,6 +469,12 @@ namespace DiceCraft.Core
             if (!HasGrowth(definitionId) || IsGrowthMultiplier(definitionId)) return false;
             reading = GrowthReading(cfg, new AbilitySource { abilityId = definitionId, star = star, state = state }, halved); return true;
         }
+        /// <summary>v1.1.7 (RULES_DELTA 3-e): what the trait's growth reads now, by the same function as a one-star card's; false
+        /// without a trait or for one that does not grow.</summary>
+        public static bool TryTraitReading(GameConfig cfg, TraitState trait, bool halved, out long reading)
+        {
+            reading = 0; return HasTrait(trait) && TryGrowthReading(cfg, trait.definitionId, 1, trait.state, halved, out reading);
+        }
         public static int EnchantPrice(string enchantmentId, GameConfig cfg) => cfg.Enchantment(enchantmentId).buyPremium;
         public static bool IsEnchantmentLegal(string controllerId, string enchantmentId, GameConfig cfg)
             => cfg.controllers.Any(c => c.id == controllerId) && cfg.enchantments.Any(e => e.id == enchantmentId) && (!cfg.enchantRules.nonSubmitControllerIds.Contains(controllerId) || (enchantmentId != "base10" && enchantmentId != "mult2"));
@@ -457,7 +497,7 @@ namespace DiceCraft.Core
                     || extras.Distinct(StringComparer.Ordinal).Count() != extras.Length)) throw new ArgumentException("Illegal controller enchantment list.");
                 if (c.state == null || c.state.fundAccrual < 0 || c.state.fundAccrual % 3 != 0 || c.state.turnoverUnits2 < 3 || c.state.growth < 0 || c.state.saleBonus < 0 || (c.definitionId == "C141" && c.state.growth >= cfg.Controller("C141").parameters.expireGrowth)) throw new ArgumentException("Invalid controller state.");
                 // v1.1.1: catch-up belongs to growth cards, the star pip to C137, the rewrite count to cultivation cards.
-                if (c.state.growthCatchup < 0 || (c.state.growthCatchup != 0 && !HasGrowth(c.definitionId)) || c.state.starPip < 0 || c.state.starPip > cfg.maxPipValue || (c.state.starPip != 0 && c.definitionId != "C137")
+                if (c.state.growthCatchup < 0 || (c.state.growthCatchup != 0 && !HasGrowth(c.definitionId)) || c.state.starPip < 0 || c.state.starPip > cfg.HighestPip || (c.state.starPip != 0 && c.definitionId != "C137")
                     || c.state.cultivationFacesChanged < 0 || c.state.cultivationFacesChanged > cfg.cultivationFacesPerSaleBonus * cfg.cultivationMaxSaleBonus || (c.state.cultivationFacesChanged != 0 && !cfg.Controller(c.definitionId).isCultivation)) throw new ArgumentException("Invalid v1.1.1 controller state.");
                 // v1.1.6 (RULES_DELTA 12-c): the used count belongs to a scapegoat that still stands, so it is below the uses of its star.
                 if (c.state.scapegoatUses < 0 || (c.state.scapegoatUses != 0 && (c.definitionId != "C131" || c.state.scapegoatUses >= ScapegoatUses(cfg, c.star)))) throw new ArgumentException("Invalid scapegoat use count.");

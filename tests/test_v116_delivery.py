@@ -43,16 +43,20 @@ class Version116DeliveryTests(unittest.TestCase):
     def test_frozen_inputs_and_wrong_save_schema(self):
         delivery = package.delivery
         # V1.1.7 (package S1; docs/specs/v117/TEST_CHANGES.md): the game files moved on to tools/v117_config.py, so the audit
-        # runs on the files of the commit that shipped as p1.1.6-rc.1.
+        # runs on the files of the commit that shipped as p1.1.6-rc.1. Package R1 (R1_TEST_CHANGES.md, T-110): the live
+        # configuration is p1.1.7 with save schema 13 and must be refused; the wrong schema is written into the shipped one.
         shipped = subprocess.check_output(["git", "archive", "--format=zip", "fc8c471b0f37635d8a60faafab8164af33099dbf", "tools",
                                            "docs/specs", "DicePrototype/Assets/Game/Data", "DicePrototype/Assets/Resources/Data",
                                            "evidence/v116/rules", delivery.GOLDEN], cwd=package.ROOT)
         with tempfile.TemporaryDirectory() as directory:
             zipfile.ZipFile(io.BytesIO(shipped)).extractall(directory)
             evidence.check_content(Path(directory), delivery.CONFIG, delivery.GOLDEN)
+            config = evidence.load(Path(directory, delivery.CONFIG))
+        self.assertEqual(("p1.1.6", 12), (config["configVersion"], config["saveSchemaVersion"]))
+        with self.assertRaisesRegex(ValueError, "V1.1.6 requires all 153 card text records and save schema 12"):
+            evidence.check_content(package.ROOT, delivery.CONFIG, delivery.GOLDEN)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = evidence.load(package.ROOT / delivery.CONFIG)
             config["saveSchemaVersion"] = 11
             (root / "config.json").write_text(json.dumps(config), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "save schema 12"):

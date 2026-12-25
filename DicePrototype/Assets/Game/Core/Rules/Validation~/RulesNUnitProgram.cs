@@ -22,6 +22,8 @@ internal static class RulesNUnitProgram
 {
     public static int Main(string[] args)
     {
+        // v1.1.7 (docs/specs/v117/R1_NOTES.md): --score input.json output.json scores a file of the independent reference.
+        if(args.Length>0&&args[0]=="--score")return DiceCraft.Core.Tests.V117Reference.RunFile(args[1],args[2],DiceCraft.Core.Tests.V113Golden.ReadConfig(),Console.Out);
         var results=new List<object>();int passed=0,failed=0;
         foreach(var type in Assembly.GetExecutingAssembly().GetTypes().Where(t=>t.Namespace=="DiceCraft.Core.Tests" && t.GetMethods().Any(m=>m.GetCustomAttribute<SetUpAttribute>()!=null)).OrderBy(t=>t.Name))
         foreach(var method in type.GetMethods().Where(m=>m.GetCustomAttribute<TestAttribute>()!=null||m.GetCustomAttributes<TestCaseAttribute>().Any()||m.GetCustomAttributes<TestCaseSourceAttribute>().Any()).OrderBy(m=>m.Name))

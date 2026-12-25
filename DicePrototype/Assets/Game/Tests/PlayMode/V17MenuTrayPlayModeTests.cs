@@ -27,6 +27,7 @@ namespace DiceCraft.Tests
             var fixture=ShopAfterStage10(1);
             fixture.isDebug=false;
             fixture.debugWorkspace=false;
+            fixture.processedReceipts.Last().goldAfter=fixture.gold; // p1.1.5 (T-049): the last receipt leaves the gold the run holds
             var session=new GameSession(app.Config,new MemorySaveStore(),fixture);
             CoreShopStep(session,CommandKind.LeaveShop);
             CoreShopStep(session,CommandKind.StartStage);

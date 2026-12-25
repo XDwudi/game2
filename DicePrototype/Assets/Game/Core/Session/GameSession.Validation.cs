@@ -49,6 +49,7 @@ namespace DiceCraft.Core
                 Check((d.lifetime == "permanent" || d.lifetime == "stage_temporary") && d.dataRevision >= 0, "骰子寿命或版本无效。"); cfg.ValidateFaces(d.faces);
                 Check(s.isDebug || d.faces.All(f => f.baseWeight <= cfg.maxFaceWeight), "骰面权重超过上限。");
             }
+            ValidateTrait(s); // v1.1.7 (docs/specs/v117/RULES_DELTA.md 7-c)
             ControllerRules.ValidateEquipment(s.controllers, cfg, s.isDebug, s.controllerSlots);
             Check(s.controllers.All(c => c.alive && c.acquiredSerial > 0 && c.acquiredSerial < s.nextItemSerial && c.instanceId == "ITEM_" + c.acquiredSerial.ToString("D5")), "卡牌实例身份无效。");
             foreach (var c in s.controllers) ValidateDynamicState(c, false);
@@ -133,12 +134,13 @@ namespace DiceCraft.Core
             foreach (var r in s.processedReceipts) {
                 ExactScoreMath.Parse(r.score); ValidateRandomRecords(r.randomResults);
                 if (r.command.kind == CommandKind.Submit) { Check(r.submission != null && r.submission.snapshot != null && r.submission.breakdown != null
-                    && r.score == r.submission.breakdown.score && r.goldBefore == r.submission.snapshot.wallet, "提交回执缺少完整计分计划或冻结钱包不一致。"); ValidateSubmissionHistory(r.submission, s.runId); }
+                    && r.score == r.submission.breakdown.score && r.goldBefore == r.submission.snapshot.wallet, "提交回执缺少完整计分计划或冻结钱包不一致。"); ValidateSubmissionHistory(r.submission, s); }
             }
             Check(s.processedReceipts.Select(x => x.commandId).Distinct().Count() == s.processedReceipts.Count, "命令回执重复。");
             for (int i = 1; i < s.processedReceipts.Count; i++) Check(s.processedReceipts[i].actionSequence > s.processedReceipts[i - 1].actionSequence, "回执序号无序。");
+            ValidateGoldChain(s);
             ValidateRandomRecords(s.lastRandomResults); ValidateRandomOverrides(s);
-            if (s.lastSubmission != null) ValidateSubmissionHistory(s.lastSubmission, s.runId);
+            if (s.lastSubmission != null) ValidateSubmissionHistory(s.lastSubmission, s);
         }
 
         /// <summary>v1.0: the cycle plan must be complete, legal for each cycle and free of repeats; the service counters in range.</summary>
@@ -232,10 +234,11 @@ namespace DiceCraft.Core
                 Check(s.stage.stageIndex > 0 || s.stage.settled || ratioN == 0, "第一关结算前不能有过关倍数。");
             }
             // Star pips: 0 outside a stage for every card; in a stage in progress every real C137 of a normal run has
-            // drawn one (a debug scene may leave it at 0 = no value this stage).
+            // drawn one (a debug scene may leave it at 0 = no value this stage). v1.1.7 (RULES_DELTA 7-c): 1 to 8 - the dice
+            // that set the range may have left since the draw.
             bool inStage = InStage(s);
             foreach (var c in s.controllers)
-                Check(c.definitionId != "C137" ? c.state.starPip == 0 : inStage ? (s.isDebug ? c.state.starPip >= 0 : c.state.starPip >= cfg.minPipValue) && c.state.starPip <= cfg.maxPipValue : c.state.starPip == 0, "客串明星的本关点数无效。");
+                Check(c.definitionId != "C137" ? c.state.starPip == 0 : inStage ? (s.isDebug ? c.state.starPip >= 0 : c.state.starPip >= cfg.minPipValue) && c.state.starPip <= cfg.HighestPip : c.state.starPip == 0, "客串明星的本关点数无效。");
             // Cultivation marks: cards only mark faces of permanent dice. (A count cannot be tied to the marks that exist
             // now: marked faces leave with a removed or broken die, and one face can be rewritten many times.)
             Check(s.isDebug || s.dice.Where(d => d.lifetime == "stage_temporary").All(d => d.faces.All(f => !f.cultivated)), "临时骰不能带养成标记。");
@@ -316,8 +319,8 @@ namespace DiceCraft.Core
             Check(s.hand.currentResults.All(r => r.isLocked == s.hand.orderedLockedIds.Contains(r.dieId)), "锁定标志不一致。");
             foreach (var r in s.hand.currentResults.Where(x => x.hasRolled))
             {
-                var face = FindDie(s, r.dieId).faces.FirstOrDefault(f => f.faceId == r.currentFaceId);
-                Check(r.currentPip >= cfg.minPipValue && r.currentPip <= cfg.maxPipValue && face != null && r.currentColor == face.baseColor, "当前物理面或覆盖值无效。");
+                var die = FindDie(s, r.dieId); var face = die.faces.FirstOrDefault(f => f.faceId == r.currentFaceId);
+                Check(r.currentPip >= cfg.minPipValue && r.currentPip <= cfg.MaxPip(die) && face != null && r.currentColor == face.baseColor, "当前物理面或覆盖值无效。");
             }
             Check(s.phase != "HandReady" || (!s.hand.hasRolled && s.hand.orderedLockedIds.Count == 0 && s.hand.currentResults.All(r => !r.hasRolled)), "首掷前状态不一致。");
             Check(s.phase != "Selecting" || (s.hand.hasRolled && s.hand.currentResults.All(r => r.hasRolled)), "选择阶段缺少投掷结果。");
@@ -399,6 +402,7 @@ namespace DiceCraft.Core
                     ValidateDynamicState(c, true); ValidateOfferCatchup(s, c);
                 }
                 if (o.category == "new_die") { cfg.ValidateFaces(o.die.faces); Check(o.basePrice == QuoteNewDie(o.die), "新骰报价不匹配。"); }
+                ValidateOfferForSet(s, o); // v1.1.7 (RULES_DELTA 7-c)
             }
             ValidatePaidPrices(s);
             // v1.1.6 (RULES_DELTA 4-d): while the diamond upgrade is unclaimed its candidates are exactly the live one-star
@@ -420,6 +424,22 @@ namespace DiceCraft.Core
             { var offers = shop.offers.Where(o => o.category == category).ToArray(); Check(offers.Select(o => (o.groupId ?? "") + "/" + o.contentId).Distinct().Count() == offers.Length, "同批商品定义重复。"); }
             var cards = shop.offers.Where(o => o.category == "controller").Select(o => o.controller).ToArray();
             Check(cards.Select(c => c.instanceId).Distinct().Count() == cards.Length && shop.offers.Where(o => o.category == "controller" && !o.sold).All(o => !instances.Contains(o.controller.instanceId)), "商品实例与装备身份冲突。");
+        }
+
+        /// <summary>
+        /// v1.1.5 (independent review round 7, F20): the gold runs on from one command to the next. Every command's receipt
+        /// keeps the gold the run held before it and after it, and a run keeps all its receipts from its NewRun on, so in a run
+        /// each receipt starts with what the one before left, and the last leaves what the run holds now. A purchase edited
+        /// together with its own receipt (a lower price, the gold kept) passes the checks of that receipt alone but no longer
+        /// joins the next one, or the wallet. A debug workspace starts without the receipts of the run it copies and may set
+        /// any amount of gold, so only the receipts' own checks apply there.
+        /// </summary>
+        private static void ValidateGoldChain(RunState s)
+        {
+            if (s.debugWorkspace || s.processedReceipts.Count == 0) return;
+            const string broken = "命令回执的金币前后不接。";
+            for (int i = 1; i < s.processedReceipts.Count; i++) Check(s.processedReceipts[i].goldBefore == s.processedReceipts[i - 1].goldAfter, broken);
+            Check(s.processedReceipts[s.processedReceipts.Count - 1].goldAfter == s.gold, broken);
         }
 
         /// <summary>
@@ -479,12 +499,14 @@ namespace DiceCraft.Core
                 && r.range > 0 && r.rawTicket >= 0 && r.rawTicket < r.range && r.rawValue != null && r.appliedValue != null), "随机回执无效。");
         }
 
-        private void ValidateSubmissionHistory(SubmissionRecord record, string runId)
+        private void ValidateSubmissionHistory(SubmissionRecord record, RunState s)
         {
-            Check(record.snapshot != null && record.breakdown != null && record.snapshot.runId == runId && record.snapshot.configVersion == cfg.configVersion, "提交历史身份无效。");
+            Check(record.snapshot != null && record.breakdown != null && record.snapshot.runId == s.runId && record.snapshot.configVersion == cfg.configVersion, "提交历史身份无效。");
             Check(record.snapshot.handLevels != null && record.snapshot.handLevels.Length == cfg.handDefinitions.Length
                 && record.snapshot.colorLevels != null && record.snapshot.colorLevels.Length == cfg.colorDefinitions.Length
                 && record.snapshot.equippedControllers != null && record.snapshot.mimicBindings != null && record.snapshot.resolvedRandomChoices != null, "提交历史必须保留完整等级和来源快照。");
+            // v1.1.7 (RULES_DELTA 7-b): the trait is the run's for the whole run, so every frozen submission names the same one.
+            Check(ControllerRules.HasTrait(record.snapshot.trait) ? IsTrait(s, record.snapshot.trait.definitionId) && record.snapshot.trait.state != null : !ControllerRules.HasTrait(s.trait), TraitRejected);
             Check(record.snapshot.dice != null && record.snapshot.dice.All(d => d != null), "提交历史骰面缺失。");
             foreach (var die in record.snapshot.dice)
             {

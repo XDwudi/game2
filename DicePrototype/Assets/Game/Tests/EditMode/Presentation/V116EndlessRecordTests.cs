@@ -78,17 +78,17 @@ namespace DiceCraft.Presentation.Tests
             try
             {
                 string path = Record(folder); var store = new FormalRecordStore(path);
-                Assert.That(store.NoteRun(Endless("blue", "D2", 4, false, stoppedAt: 4), practice: true), Is.False);
-                Assert.That(store.NoteRun(Endless("blue", "D2", 4, false, stoppedAt: 4, isDebug: true, debugWorkspace: true)), Is.False);
-                Assert.That(store.NoteRun(Endless("blue", "D2", 4, false, stoppedAt: 4, debugWorkspace: true)), Is.False);
+                Assert.That(store.NoteRun(Endless("pairs", "D2", 4, false, stoppedAt: 4), practice: true), Is.False);
+                Assert.That(store.NoteRun(Endless("pairs", "D2", 4, false, stoppedAt: 4, isDebug: true, debugWorkspace: true)), Is.False);
+                Assert.That(store.NoteRun(Endless("pairs", "D2", 4, false, stoppedAt: 4, debugWorkspace: true)), Is.False);
                 Assert.That(File.Exists(path), Is.False, "nothing written");
-                Assert.That(store.NoteRun(new RunState { runId = "run", startingSetId = "blue", difficultyId = "D2", phase = "RunFailed", highestHandScore = "0", stage = new StageState() }), Is.False);
-                Assert.That(store.HighestDifficultyClearedIn("blue"), Is.Zero);
-                Assert.That(store.NoteRun(Endless("blue", "D2", 4, false, stoppedAt: 4)), Is.True, "first seen after it stopped");
-                Assert.That(store.HighestDifficultyClearedIn("blue"), Is.EqualTo(2)); Assert.That(store.ClearedByLastNote, Is.EqualTo(2)); Assert.That(store.ClearedSetByLastNote, Is.EqualTo("blue"));
-                Assert.That(store.EndlessStagesCleared("blue", "D2"), Is.EqualTo(3));
+                Assert.That(store.NoteRun(new RunState { runId = "run", startingSetId = "pairs", difficultyId = "D2", phase = "RunFailed", highestHandScore = "0", stage = new StageState() }), Is.False);
+                Assert.That(store.HighestDifficultyClearedIn("pairs"), Is.Zero);
+                Assert.That(store.NoteRun(Endless("pairs", "D2", 4, false, stoppedAt: 4)), Is.True, "first seen after it stopped");
+                Assert.That(store.HighestDifficultyClearedIn("pairs"), Is.EqualTo(2)); Assert.That(store.ClearedByLastNote, Is.EqualTo(2)); Assert.That(store.ClearedSetByLastNote, Is.EqualTo("pairs"));
+                Assert.That(store.EndlessStagesCleared("pairs", "D2"), Is.EqualTo(3));
                 Assert.That(store.NoteRun(Endless("purple", "D2", 9, true)), Is.False, "an unknown set records nothing");
-                Assert.That(store.NoteRun(Endless("blue", "D9", 9, true)), Is.False, "nor an unknown difficulty");
+                Assert.That(store.NoteRun(Endless("pairs", "D9", 9, true)), Is.False, "nor an unknown difficulty");
             }
             finally { Remove(folder); }
         }

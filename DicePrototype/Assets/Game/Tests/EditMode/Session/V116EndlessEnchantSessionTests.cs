@@ -61,7 +61,7 @@ namespace DiceCraft.Tests
         /// </summary>
         [Test] public void V116_E05_TheEnchantTableInEndlessTakesACardMissingAKindAndOneOfItsMissingKinds()
         {
-            var e = Endless(93); Do(e, CommandKind.Buy, c => c.offerId = LootGold(e).offerId);
+            var e = Normal(Endless(93), x => x.gold = 999); Do(e, CommandKind.Buy, c => c.offerId = LootGold(e).offerId);
             var rows = new (string name, Func<RunState, List<ControllerInstance>> row)[]
             {
                 ("one card left", x => new List<ControllerInstance> { Card(x, "C06", AllFive), Card(x, "C05", "slotless", "submit1", "roll1"), Card(x, "C07") }),
@@ -73,7 +73,7 @@ namespace DiceCraft.Tests
             };
             foreach (var (name, row) in rows)
             {
-                string offer = null; var s = Normal(e, x => { x.gold = 999; x.controllers = row(x); offer = PutOffer(x, "service", "O11", cfg.Service("O11").baseBuyPrice); });
+                string offer = null; var s = Normal(e, x => { x.controllers = row(x); offer = PutOffer(x, "service", "O11", cfg.Service("O11").baseBuyPrice); });
                 var before = s.State.controllers.Select(c => c.Clone()).ToArray();
                 var receipt = Do(s, CommandKind.Buy, c => c.offerId = offer).receipt; var after = s.State.controllers;
                 var draws = receipt.randomResults.Where(r => r.stream == "effect").ToArray();
@@ -89,7 +89,7 @@ namespace DiceCraft.Tests
                 if (name == "not scoring, missing only roll1") Assert.That(kind, Is.EqualTo("roll1"));
                 if (name == "without any") Assert.That(draws[1].range, Is.EqualTo(AllFive.Sum(k => Weight("C07", k))), "the main line's draw for a card without any");
             }
-            string full = null; var none = Normal(e, x => { x.gold = 999; x.controllers = new List<ControllerInstance> { Card(x, "C06", AllFive), Card(x, "C05", "slotless", "submit1", "roll1") }; full = PutOffer(x, "service", "O11", cfg.Service("O11").baseBuyPrice); });
+            string full = null; var none = Normal(e, x => { x.controllers = new List<ControllerInstance> { Card(x, "C06", AllFive), Card(x, "C05", "slotless", "submit1", "roll1") }; full = PutOffer(x, "service", "O11", cfg.Service("O11").baseBuyPrice); });
             Assert.That(Try(none, CommandKind.Buy, c => c.offerId = full).error, Is.EqualTo(GameSession.ServiceUnavailable), "every card full");
             // The main line: a card with an enchantment is no candidate, so a row of such cards cannot use the table.
             var main = Start(94); Do(main, CommandKind.StartStage); main = Qualified(main); Do(main, CommandKind.EndStage); Do(main, CommandKind.Continue);
@@ -116,11 +116,11 @@ namespace DiceCraft.Tests
         /// diamond that keeps all five.</summary>
         [Test] public void V116_E05_AMergeInEndlessKeepsEveryDifferentKind()
         {
-            var s = Endless(96); Do(s, CommandKind.Buy, c => c.offerId = LootGold(s).offerId);
+            var s = Normal(Endless(96), x => x.gold = 999); Do(s, CommandKind.Buy, c => c.offerId = LootGold(s).offerId);
             string offer = null;
             s = Normal(s, x =>
             {
-                x.gold = 999; x.controllers = new List<ControllerInstance> { Card(x, "C06", "slotless", "base10"), Card(x, "C06", "mult2", "submit1") };
+                x.controllers = new List<ControllerInstance> { Card(x, "C06", "slotless", "base10"), Card(x, "C06", "mult2", "submit1") };
                 offer = PutOffer(x, "controller", "C06"); x.shop.offers.Single(o => o.offerId == offer).controller.enchantmentId = "roll1";
             });
             Do(s, CommandKind.Buy, c => c.offerId = offer);

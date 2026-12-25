@@ -1,8 +1,9 @@
 """W2T: the diamond card text in the card-copy catalog (docs/specs/v116/briefs/W2T_DIAMOND_TEXT.md section 4; acceptance
 W2T-1 to W2T-4 and W2T-7).
 
-The checks read the active catalog (DicePrototype/Assets/Resources/Data/CardText114.json) and recompute every number from
-the active configuration: each card's diamondParameters over its one-star parameters (what the rules core reads through
+The checks read the p1.1.6 catalog (since V1.1.7 from its generator, whose bytes tests/test_v116_config.py pins; the active
+files are p1.1.7's, and tests/test_v117_rules.py runs the same checks on them) and recompute every number from the
+configuration of the same version: each card's diamondParameters over its one-star parameters (what the rules core reads through
 ControllerDefinition.ParametersFor(2)) and the growth readings of RULES_DELTA 2.3. They do not take numbers from
 tools/v116_diamond_text.py or from DIAMOND_TABLE.md.
 
@@ -20,9 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import v113_config  # noqa: E402
 import v116_config  # noqa: E402
-import v117_config  # noqa: E402
 import v116_diamond  # noqa: E402
 import v116_diamond_text as text  # noqa: E402
 
@@ -126,15 +125,15 @@ X_EXPECT = {
     "C94": [("faceValue", "对面点数×{oppositePipMultiplier}", "has"), ("effect", "点数的{oppositePipMultiplier}倍", "has"),
             ("tips", "每颗算 {oppositePipMultiplier} 次", "has")],
     "C98": [("faceValue", "价格 −{cut}", "both"), ("effect", "价格−{cut}", "both")],
-    "C110": [("faceText", "送{itemsPerStage}件", "both"), ("effect", "获得{itemsPerStage}件", "both")],
-    "C111": [("faceText", "道具{giftPicks}件全拿", "has"), ("effect", "附赠{giftChoices}件道具，可以全拿", "has"),
+    "C110": [("faceText", "送{itemsPerStage}个", "both"), ("effect", "送{itemsPerStage}个", "both")],
+    "C111": [("faceText", "道具{giftPicks}个全拿", "has"), ("effect", "道具{giftChoices}个全拿", "has"),
              ("faceText", "{choices}选{picks}", "gone"), ("effect", "{choices}选{picks}", "gone")],
     "C112": [("faceText", "至多{cardsPerStage}张", "has"), ("effect", "至多{cardsPerStage}张", "has"), ("tips", "少于 {maxControllerInstances} 张", "has")],
     "C113": [("faceText", "改造{giftPicks}项全拿", "has"), ("effect", "附赠{giftChoices}项", "has"),
              ("faceText", "{choices}选{picks}", "gone"), ("effect", "{choices}选{picks}", "gone")],
-    "C114": [("faceText", "随机{enchantsPerBoss}张", "both"), ("effect", "随机{enchantsPerBoss}张", "both")],
+    "C114": [("faceText", "随机{enchantsPerBoss}张", "both"), ("effect", "随机{enchantsPerBoss}件", "both")],
     "C115": [("faceText", "随机{facesPerStage}面改造，做{passes}遍", "has"), ("effect", "连做{passes}遍", "has")],
-    "C116": [("faceText", "送{dicePerBoss}颗", "both"), ("effect", "获得{dicePerBoss}颗", "both"), ("effect", "未满{maxPermanentDice}颗", "has")],
+    "C116": [("faceText", "送{dicePerBoss}颗", "both"), ("effect", "送{dicePerBoss}颗", "both"), ("effect", "未满{maxPermanentDice}颗", "has")],
     "C117": [("effect", "所有提交骰朝上的面永久镀金", "has")],
     "C118": [("effect", "六个面都染成", "has")],
     "C119": [("faceText", "{faces}面变成朝上点数", "both")],
@@ -157,11 +156,22 @@ ONE_STAR_CONSTANTS = {"C146": {"redGroupBonus": 1}}
 
 
 class DiamondTextTests(unittest.TestCase):
+    # What tests/test_v117_rules.py replaces to run these checks on the active p1.1.7 files.
+    x_expect = X_EXPECT
+    long_effect = text.LONG_EFFECT
+
+    @classmethod
+    def files(cls):
+        """(configuration, catalog) under test."""
+        return v116_config.build()
+
+    def check_source(self):
+        for cid, row in self.rows.items():
+            self.assertEqual(text.DIAMOND[cid], row["diamond"], cid)
+
     @classmethod
     def setUpClass(cls):
-        cls.cfg, cls.built = v116_config.build()
-        cls.active = json.loads(v116_config.CATALOG.read_text(encoding="utf-8"))
-        cls.config = json.loads(v116_config.CONFIG.read_text(encoding="utf-8"))
+        cls.config, cls.active = cls.files()
         base, _ = v116_config.baseline()
         cls.classes = {cid: rec["cls"] for cid, rec in v116_diamond.build(base)["cards"].items()}
         cls.cards = {c["id"]: c for c in cls.config["controllers"]}
@@ -170,12 +180,7 @@ class DiamondTextTests(unittest.TestCase):
     # ---- W2T-1: every card, complete, from the generator ----
 
     def test_every_card_has_diamond_text_written_by_the_generator(self):
-        # V1.1.7 (packages S1, S2; docs/specs/v117/TEST_CHANGES.md): tools/v117_config.py writes the active configuration and
-        # catalog; the diamond text it starts from is still the one of tools/v116_diamond_text.py.
-        config, catalog = v117_config.build()
-        self.assertEqual(v113_config.render(catalog).encode("utf-8"), v116_config.CATALOG.read_bytes())
-        self.assertEqual(v113_config.render(config).encode("utf-8"), v116_config.CONFIG.read_bytes())
-        shipped = {r["id"]: r["diamond"] for r in self.built["cards"]}
+        self.check_source()
         self.assertEqual(153, len(self.rows))
         self.assertEqual(list(self.cards), list(self.rows))
         self.assertEqual(set(self.rows), set(text.DIAMOND))
@@ -193,7 +198,6 @@ class DiamondTextTests(unittest.TestCase):
                     self.assertIsInstance(dia[f], list)
                     self.assertTrue(all(isinstance(s, str) and s for s in dia[f]))
                 self.assertNotEqual({f: row[f] for f in FIELDS}, dia)
-                self.assertEqual(text.DIAMOND[cid], shipped[cid])
                 self.assertFalse([s for s in text.strings(dia) if "唯一" in s])
 
     def test_the_generator_refuses_rows_the_catalog_cannot_carry(self):
@@ -222,8 +226,8 @@ class DiamondTextTests(unittest.TestCase):
                 if abs(len(dia["effect"]) - len(row["effect"])) > 8:
                     long[cid] = len(dia["effect"]) - len(row["effect"])
         # Every first sentence more than 8 characters longer than the one-star one is listed, with an alternative that is not.
-        self.assertEqual(set(text.LONG_EFFECT), set(long))
-        for cid, alternative in text.LONG_EFFECT.items():
+        self.assertEqual(set(self.long_effect), set(long))
+        for cid, alternative in self.long_effect.items():
             self.assertLessEqual(abs(len(alternative) - len(self.rows[cid]["effect"])), 8, cid)
             self.assertEqual(self.rows[cid]["effect"].endswith("。"), alternative.endswith("。"), cid)
 
@@ -387,10 +391,10 @@ class DiamondTextTests(unittest.TestCase):
 
     def test_class_x_numbers_and_scopes(self):
         x = {cid for cid, cls in self.classes.items() if cls == "X"}
-        self.assertEqual(x, set(X_EXPECT))
+        self.assertEqual(x, set(self.x_expect))
         limits = {k: self.config[k] for k in ("maxSubmitCapacity", "maxPermanentDice", "maxControllerInstances", "maxFaceWeight",
                                               "maxPipValue", "maxActiveDice", "minStraightLength", "maxTemporaryDice")}
-        for cid, spec in X_EXPECT.items():
+        for cid, spec in self.x_expect.items():
             card = self.cards[cid]
             row, dia = self.rows[cid], self.rows[cid]["diamond"]
             with self.subTest(card=cid):

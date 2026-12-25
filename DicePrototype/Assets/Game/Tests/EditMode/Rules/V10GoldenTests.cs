@@ -62,7 +62,7 @@ namespace DiceCraft.Core.Tests
         public void GoldenV10_FileCoversEveryNewScoringControllerAndEveryScoringModifierEffect()
         {
             var slice = V113Golden.Carried(Prefix);
-            Assert.That(V113Golden.Str(V113Golden.Header, "schema"), Is.EqualTo(V113Golden.Schema)); Assert.That(V113Golden.Str(V113Golden.Header, "configVersion"), Is.EqualTo(config.configVersion));
+            Assert.That(V113Golden.Str(V113Golden.Header, "schema"), Is.EqualTo(V113Golden.Schema)); Assert.That(V113Golden.Str(V113Golden.Header, "configVersion"), Is.EqualTo(V113Golden.ConfigVersion)); Assert.That(config.configVersion, Is.EqualTo(V113Golden.RulesVersion)); // T-102
             Assert.That(slice.Length, Is.GreaterThanOrEqualTo(413), "the p1.0.0 inputs carried into p1.1.3 (445 in p1.1.1 less 29 with a retired modifier, less P180, P190 and P203 that hold C78 or C79)"); Assert.That(slice.Select(c => c.originId).Distinct().Count(), Is.EqualTo(slice.Length));
             Assert.That(slice.All(c => c.v111Id == Prefix + c.originId && c.originFile.Contains("GoldenScoresV10")), Is.True);
             var present = new Dictionary<string, int>(); var triggered = new Dictionary<string, int>(); var missed = new Dictionary<string, int>(); var modifiers = new HashSet<string>();

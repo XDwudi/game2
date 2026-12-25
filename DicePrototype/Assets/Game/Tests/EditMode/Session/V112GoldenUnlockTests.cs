@@ -317,7 +317,7 @@ namespace DiceCraft.Tests
 
         /// <summary>Strict reader for the golden file (the same rules as DiceCraft.Core.Tests.V112Json, which the session
         /// host does not compile): objects, arrays, strings, integers, booleans and null; no fractions, no duplicate keys.</summary>
-        private static class Json
+        internal static class Json // v1.1.7: V117GoldenFunctionTests reads its file with it too
         {
             public static object Parse(string text)
             {

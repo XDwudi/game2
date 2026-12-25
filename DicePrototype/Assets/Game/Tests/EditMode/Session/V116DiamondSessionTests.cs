@@ -18,7 +18,7 @@ namespace DiceCraft.Tests
     /// </summary>
     public sealed class V116DiamondSessionTests : SessionTestSupport
     {
-        private GameSession Normal(GameSession s, Action<RunState> edit) => Edit(s, x => { edit(x); x.isDebug = false; });
+        private GameSession Normal(GameSession s, Action<RunState> edit) => EditNormal(s, edit);
         private CommandResult Try(GameSession s, CommandKind kind, Action<SessionCommand> configure = null) { var c = Command(s, kind); configure?.Invoke(c); return s.Execute(c); }
 
         // ---- one-star behaviour is unchanged: the recorded run -------------------------------------------------------
@@ -203,7 +203,7 @@ namespace DiceCraft.Tests
         private GameSession NormalShop(Action<RunState> edit, int stageIndex = 0) => Edit(Shop(), x =>
         {
             MoveShop(x, stageIndex); x.gold = 200; edit(x);
-            x.controllerSlots = cfg.initialControllerSlots + x.controllerSlotPurchases; x.isDebug = false;
+            x.controllerSlots = cfg.initialControllerSlots + x.controllerSlotPurchases; x.isDebug = false; LastReceiptLeavesTheGold(x); // T-101
         });
         /// <summary>Plans this boss modifier for a cycle (0-based); a cycle that had it takes the one it replaces.</summary>
         private static void PlanBoss(RunState x, int cycle, string modifierId)
