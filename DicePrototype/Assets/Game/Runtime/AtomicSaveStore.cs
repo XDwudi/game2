@@ -25,12 +25,15 @@ namespace DiceCraft
             public int Schema { get; }
             public string ConfigVersion { get; }
             public bool IsLegacyPreserved { get; }
-            internal IncompatibleSaveInfo(int schema,string version,bool preserved)
-            { Schema=schema;ConfigVersion=version;IsLegacyPreserved=preserved; }
+            /// <summary>V1.1.7 (S2, F8): the run in that save had already ended, so nothing was cut short.</summary>
+            public bool RunOver { get; }
+            internal IncompatibleSaveInfo(int schema,string version,bool preserved,bool runOver)
+            { Schema=schema;ConfigVersion=version;IsLegacyPreserved=preserved;RunOver=runOver; }
         }
         /// <summary>
-        /// v1.1 (docs/specs/v11/DEV_PLAN.md 4.5): always null. A save written by another version is deleted on Load
-        /// instead of being reported; the property is kept only so that existing callers still compile.
+        /// V1.1.7 (S2, F8, decision D8): the run of another version that the last Load deleted, when this slot has no save of
+        /// this version. The main menu then says once that it cannot be continued. Null in every other case. The file itself is
+        /// still deleted without a copy (docs/specs/v11/DEV_PLAN.md 4.5); from v1.1 to v1.1.6 this was always null.
         /// </summary>
         public IncompatibleSaveInfo LastIncompatibleSave { get; private set; }
         /// <summary>
@@ -100,7 +103,7 @@ namespace DiceCraft
         public RunState Load()
         {
             LastLoadNotice = null;LastIncompatibleSave=null;
-            DeleteOtherVersionSaves();
+            var removed=DeleteOtherVersionSaves();
             Exception first = null; bool current = false;
             foreach (string candidate in new[] { SavePath, SavePath + ".backup" })
             {
@@ -114,7 +117,7 @@ namespace DiceCraft
                 }
                 if (first == null) first = error;
             }
-            if (!current) return null; // no save of this version: nothing to restore and nothing to report
+            if (!current) { LastIncompatibleSave=removed;return null; } // no save of this version: nothing to restore
             LastLoadNotice = first == null ? "没有可恢复的存档" : first.Message;
             return null;
         }
@@ -122,14 +125,21 @@ namespace DiceCraft
         /// v1.1 (DEV_PLAN 4.5): the active save and the backup are deleted when another version wrote them (the envelope
         /// declares a different save schema or configuration version), together with every legacy copy that earlier
         /// versions left next to this slot. Nothing of this version is ever deleted here: a damaged file of this version
-        /// keeps the existing backup fallback, notice and quarantine. No notice is raised for a deleted old save.
+        /// keeps the existing backup fallback, notice and quarantine. LastLoadNotice never mentions a deleted old save.
         /// Deleting is best effort; a file that cannot be deleted now is retried by the next Load.
+        /// V1.1.7 (S2, F8): returns what the deleted run was (the active save, else the backup), or null.
         /// </summary>
-        private void DeleteOtherVersionSaves()
+        private IncompatibleSaveInfo DeleteOtherVersionSaves()
         {
-            var deleted = new System.Collections.Generic.List<string>();
+            var deleted = new System.Collections.Generic.List<string>();IncompatibleSaveInfo run=null;
             foreach (string candidate in new[] { SavePath, SavePath + ".backup" })
-                if (File.Exists(candidate) && IsOtherVersion(candidate) && TryDelete(candidate)) deleted.Add(candidate);
+            {
+                if (!File.Exists(candidate) || !IsOtherVersion(candidate)) continue;
+                var info = DescribeOtherVersion(candidate);
+                if (!TryDelete(candidate)) continue;
+                deleted.Add(candidate);
+                if (run == null) run = info;
+            }
             string folder = Path.GetDirectoryName(SavePath), prefix = Path.GetFileName(SavePath) + ".legacy-schema";
             string[] legacy = Array.Empty<string>();
             try { if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder)) legacy = Directory.GetFiles(folder, prefix + "*"); }
@@ -139,6 +149,16 @@ namespace DiceCraft
                 if (TryDelete(file)) deleted.Add(file);
             // Report normalised absolute paths: SavePath may mix '/' and '\' while the folder listing uses '\'.
             LastDeletedSaveFiles = deleted.Select(Path.GetFullPath).ToArray();
+            return run;
+        }
+        [Serializable] private sealed class RunPhase { public string phase; }
+        /// <summary>The version of another version's save and whether its run had ended. Nothing else of it is read, and a payload
+        /// that cannot be read counts as a run that had not ended.</summary>
+        private static IncompatibleSaveInfo DescribeOtherVersion(string path)
+        {
+            var e = JsonUtility.FromJson<Envelope>(File.ReadAllText(path, Encoding.UTF8));string phase=null;
+            try { phase = JsonUtility.FromJson<RunPhase>(e.payload ?? "")?.phase; } catch (Exception) { }
+            return new IncompatibleSaveInfo(e.schema, e.config, false, DiceCraft.Presentation.EndlessView116.IsRunOver(phase));
         }
         private static bool TryDelete(string file)
         {

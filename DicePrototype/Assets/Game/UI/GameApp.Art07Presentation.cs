@@ -56,7 +56,7 @@ namespace DiceCraft
         }
         private void PresentCommitted(SessionCommand cmd,CommandResult result)
         {
-            if(cmd.kind==CommandKind.NewRun)inMenu=false;
+            if(cmd.kind==CommandKind.NewRun){inMenu=false;versionNotice117=false;}
             if(tutorial)tutorialStep++;
             notice="";
             // v1.1.1 (W7b): any accepted command ends the selection of a locked die for 撤回.

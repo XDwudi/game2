@@ -101,7 +101,8 @@ namespace DiceCraft
             }
             string saved=hasSave?$"{StageLabel116(ViewState.stage.stageIndex)} · {PlayerNumberFormat.Gold(ViewState.gold)} 金币":"暂无存档 · 开始你的第一局"; // v1.1.6 (W7a): "无尽第 N 关" in endless mode
             if(hasSave&&ViewState.debugWorkspace)saved+=(IsPracticeRun11?"\n练习模式 · 种子 ":"\n调试对局 · 种子 ")+ViewState.seed;
-            UiKit.Text(p,"SavedSeed",saved,48,236,520,96,UiKit.ReadableSize114(23,20),LabelOn11(p,UiKit.Ink),TextAlignmentOptions.Center).fontStyle=FontStyles.Bold;
+            if(versionNotice117&&!hasSave)DrawVersionNotice117(p); // V1.1.7 (S2, F8): in the place of "暂无存档 · 开始你的第一局"
+            else UiKit.Text(p,"SavedSeed",saved,48,236,520,96,UiKit.ReadableSize114(23,20),LabelOn11(p,UiKit.Ink),TextAlignmentOptions.Center).fontStyle=FontStyles.Bold;
             float first=hasSave?442:342;
             UiKit.Button(p,"MenuHandbook","牌型手册",36,first,544,80,ShowMenuHandbook07);
             UiKit.Button(p,"MenuSettings","设置",36,first+100,544,80,ShowSettings07);

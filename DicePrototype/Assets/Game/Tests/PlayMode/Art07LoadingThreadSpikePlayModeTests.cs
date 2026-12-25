@@ -77,11 +77,11 @@ namespace DiceCraft.Tests
                 else
                 {
                     // v1.1 (DEV_PLAN 4.5, W03 + W09): the worker-owned Atomic load deletes an incompatible active save and
-                    // its backup, keeps no archive copy, reports no old-save metadata and leaves no notice for the menu.
-                    // (Previously: both were archived as *.legacy-schema* copies and described by LastIncompatibleSave.)
-                    Assert.That(result.canonicalState,Is.Null);Assert.That(result.incompatibleSchema,Is.Zero);
-                    Assert.That(result.incompatibleVersion,Is.Null.Or.Empty);Assert.That(result.legacyPreserved,Is.False);
-                    Assert.That(result.notice,Is.Null.Or.Empty,"No reminder text reaches the menu.");
+                    // its backup, keeps no archive copy and leaves no load notice.
+                    // V1.1.7 (S2, F8, decision D8): it says which version it removed, for the menu's one-time notice.
+                    Assert.That(result.canonicalState,Is.Null);Assert.That(result.incompatibleSchema,Is.GreaterThan(0));
+                    Assert.That(result.incompatibleVersion,Is.Not.Null.And.Not.Empty);Assert.That(result.legacyPreserved,Is.False);
+                    Assert.That(result.notice,Is.Null.Or.Empty,"No load notice: that page is for damaged saves.");
                     Assert.That(result.legacyFiles,Is.Empty,"No archived copy of an incompatible save is kept.");
                     Assert.That(File.Exists(legacy)||File.Exists(legacy+".backup"),Is.False,"The incompatible active save and backup are deleted.");
                 }

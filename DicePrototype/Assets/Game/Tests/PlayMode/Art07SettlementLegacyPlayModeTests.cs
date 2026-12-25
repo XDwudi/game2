@@ -112,6 +112,8 @@ namespace DiceCraft.Tests
         // still applies is kept here: nothing is loaded from the old file, the run starts only after the seed dialog is
         // confirmed, cancelling that dialog writes nothing, and the menu text renders completely at every text scale.
         // The deletion itself is implemented by AtomicSaveStore (W03); this test checks it end to end.
+        // V1.1.7 (S2, F8, decision D8): one closable line on the menu's paper says that the run was removed; there is still no
+        // page, no toast and no copy. The menu without a save is checked after that line is closed.
         [UnityTest] public IEnumerator PLAY_V11_OLDSAVE_IncompatibleSaveIsRemovedWithoutReminderAndMenuShowsNoSave()
         {
             string file=app.SaveLocation;byte[] old=System.Text.Encoding.UTF8.GetBytes("{\"schema\":3,\"config\":\"p0.5.0\",\"payload\":\"{}\",\"sha256\":\"legacy-fixture\"}");
@@ -121,7 +123,8 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.State,Is.Null,"Nothing is restored from an incompatible save.");
             Assert.That(HasActive("Dialog")||HasActive("LoadIssueDetails07")||HasActive("LegacyNewRun07"),Is.False,"No old-save reminder or explanation.");
             string notice=(string)typeof(GameApp).GetProperty("notice",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(app);
-            Assert.That(notice,Is.Null.Or.Empty,"No old-save notice on the menu.");
+            Assert.That(notice,Is.Null.Or.Empty,"No toast about the old save.");
+            Assert.That(HasActive("VersionNotice117"),Is.True);Click("DismissVersionNotice117");Assert.That(HasActive("VersionNotice117"),Is.False);
             Assert.That(File.Exists(file)||File.Exists(file+".backup")||File.Exists(archive),Is.False,"The incompatible active save, its backup and the earlier archive copy are deleted at startup.");
             Assert.That(Directory.GetFiles(saveDirectory,"*.legacy-schema*"),Is.Empty);
             Assert.That(HasActive("ContinueRun"),Is.False);Assert.That(InformationButton07("NewRun"),Is.EqualTo("开始新的一局"));

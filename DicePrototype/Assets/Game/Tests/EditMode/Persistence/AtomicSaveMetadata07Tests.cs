@@ -25,15 +25,28 @@ namespace DiceCraft.Tests
 
         // v1.1 rewrite (docs/specs/v11/RULES_DELTA.md): no old-version metadata is reported any more and nothing is
         // preserved; both old files are deleted and later saves of this version work as usual.
+        // V1.1.7 (S2, F8, decision D8): that Load now says which run it removed, so the menu can mention it once; the next
+        // Load says nothing, and LastLoadNotice (the page of a damaged save) still never does.
         [Test] public void SAVE_V11_OldVersionFilesAreDeletedAndNeitherMetadataNorNoticeIsReported()
         {
             var store=new AtomicSaveStore(path,config);store.Save(state);store.Save(state);
             Version(path,2,"p0.4.0");Version(path+".backup",3,"p0.5.0");
-            Assert.That(store.Load(),Is.Null);Assert.That(store.LastIncompatibleSave,Is.Null);Assert.That(store.LastLoadNotice,Is.Null);
+            Assert.That(store.Load(),Is.Null);Assert.That(store.LastLoadNotice,Is.Null);
+            Assert.That(store.LastIncompatibleSave.Schema,Is.EqualTo(2));Assert.That(store.LastIncompatibleSave.ConfigVersion,Is.EqualTo("p0.4.0"));
+            Assert.That(store.LastIncompatibleSave.RunOver,Is.False);Assert.That(store.LastIncompatibleSave.IsLegacyPreserved,Is.False);
             Assert.That(File.Exists(path),Is.False);Assert.That(File.Exists(path+".backup"),Is.False);Assert.That(store.LastDeletedSaveFiles.Length,Is.EqualTo(2));
             Assert.That(Directory.GetFiles(folder,"*.legacy-schema*-*"),Is.Empty);
             store.Load();Assert.That(store.LastIncompatibleSave,Is.Null);Assert.That(store.LastDeletedSaveFiles,Is.Empty);
             store.Save(state);store.Save(state);Assert.That(store.Load(),Is.Not.Null);Assert.That(store.LastIncompatibleSave,Is.Null);Assert.That(store.LastLoadNotice,Is.Null);
+        }
+        /// <summary>V1.1.7 (S2, F8): only a run that was cut short is worth a word; an ended one is told apart by its phase.</summary>
+        [TestCase("Selecting",false)][TestCase("Shop",false)][TestCase("RunWon",true)][TestCase("RunFailed",true)][TestCase("EndlessEnded",true)]
+        public void S2_F8_TheRemovedRunSaysWhetherItHadEnded(string phase,bool over)
+        {
+            var store=new AtomicSaveStore(path,config);store.Save(state);
+            var e=JsonUtility.FromJson<Envelope>(File.ReadAllText(path));e.config="p1.1.5";e.payload="{\"phase\":\""+phase+"\"}";File.WriteAllText(path,JsonUtility.ToJson(e));
+            Assert.That(store.Load(),Is.Null);Assert.That(store.LastIncompatibleSave.RunOver,Is.EqualTo(over));Assert.That(store.LastIncompatibleSave.ConfigVersion,Is.EqualTo("p1.1.5"));
+            Assert.That(store.Load(),Is.Null);Assert.That(store.LastIncompatibleSave,Is.Null,"The file is gone, so nothing says it twice.");
         }
         [Test] public void SAVE_ART07_SuccessfulBackupNeverCarriesRejectedActiveVersionIntoUi()
         {
