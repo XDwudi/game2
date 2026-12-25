@@ -183,7 +183,7 @@ namespace DiceCraft
         private void DrawTopScore11(RectTransform bar,float x,float w)
         {
             var s=ViewState;
-            var frame=UiKit.Inset(bar,"StageScoreFrame",x,6,w,60);topScoreFrame11=frame;
+            var frame=UiKit.Inset(bar,"StageScoreFrame",x,6,w,60);topScoreFrame11=frame;PixelFrame114.Attach(frame.GetComponent<Image>()); // S2 (F9): its short sides
             string shown=DisplayedStageScore11();
             // Right-aligned in its reserved width: while a total rolls in, the digits grow toward the left and stay next to "/".
             topScore11=NoWrap11(UiKit.Text(frame,"StageScore",CompactScore(shown),14,0,w*.5f,48,34,LabelOn11(frame,s.stage.qualified?UiKit.Gold:UiKit.TextColor),TextAlignmentOptions.MidlineRight));
@@ -623,9 +623,9 @@ namespace DiceCraft
             for(int i=0;i<slots;i++)
             {
                 float px=x+i*(size+gap),py=y+34;
-                if(i>=s.inventory.Count){UiKit.Ring(main,"ItemEmpty"+i,px,py,size,size,UiKit.PanelLight);continue;}
+                if(i>=s.inventory.Count){PixelFrame114.Attach(UiKit.Ring(main,"ItemEmpty"+i,px,py,size,size,UiKit.PanelLight).GetComponent<Image>());continue;} // S2 (F9): no smear in the middle of its sides
                 var item=s.inventory[i];var b=UiKit.Button(main,"Item_"+item.instanceId,"",px,py,size,size,()=>ShowOwned(item,false),!IsBusy);
-                UiKit.CardSurface(b,true);((Image)b.targetGraphic).sprite=UiKit.Template("ui_card_item");
+                ItemCell117(b);
                 Icon(b.transform,item.contentId,6,5,size-12);
                 ItemUses111(b.transform,item,size,Mathf.Min(10,gap-1),6); // v1.1.1 (W7b): the key ring shows its 1 to 3 uses; W9b: off the icon, over the slot's corner (12 units to 查看骰子)
                 Art07AttachTooltip(b,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),Art07ItemUnavailable(item)??"可使用 · 点击查看完整说明",()=>ShowOwned(item,false));

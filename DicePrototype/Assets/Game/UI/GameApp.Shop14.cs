@@ -500,11 +500,18 @@ namespace DiceCraft
                 if(i>=ViewState.inventory.Count){Surface11(panel,"OwnedItemEmpty"+i,ix,itemY,BuildItemSize14,BuildItemSize14,"ui_slot_inventory",UiKit.PanelLight);continue;}
                 var item=ViewState.inventory[i];
                 var button=UiKit.Button(panel,"ShopItem_"+item.instanceId,"",ix,itemY,BuildItemSize14,BuildItemSize14,()=>ShowOwned(item,true),!IsBusy);
-                UiKit.CardSurface(button,true);((Image)button.targetGraphic).sprite=UiKit.Template("ui_card_item");
+                ItemCell117(button);
                 Icon(button.transform,item.contentId,8,6,BuildItemSize14-16);
                 ItemUses111(button.transform,item,BuildItemSize14,5,12); // v1.1.1 (W7b): the key ring's uses left; W9b: over the slot's corner (6 units to the next slot, 22 to the row's foot)
                 Art07AttachTooltip(button,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),"出售获得 1 金币",()=>ShowOwned(item,true));
             }
+        }
+        /// <summary>S2 (F9): the surface of an item in a small cell (60 units here, 64 on the play screen): the item frame at half
+        /// its full thickness, like the shelf's goods, so the picture stands inside it.</summary>
+        private static void ItemCell117(UnityEngine.UI.Button cell)
+        {
+            UiKit.CardSurface(cell,true);
+            var face=(Image)cell.targetGraphic;face.sprite=UiKit.Template("ui_card_item");face.pixelsPerUnitMultiplier=2;
         }
         /// <summary>S2 (F5): a left-aligned line that was given all the room to its right takes only what it uses, so the rest of
         /// the panel counts as free (the first-run guide looks for free room by these rectangles).</summary>

@@ -68,6 +68,7 @@ class V117ConfigTests(unittest.TestCase):
         self.assertEqual([(("redRewards", 3, "title"), "榜眼", "探花"), (("redRewards", 4, "title"), "探花", "榜眼")],
                          [(tuple(p), a, b) for p, a, b in build.rule_changes(self.old, self.cfg)])
         self.assertEqual(("p1.1.6", 12), (self.cfg["configVersion"], self.cfg["saveSchemaVersion"]))
+
     def test_the_five_new_names_and_nothing_else_changed(self):
         expected = {"O01": ("扩充道具栏", "道具栏多 1 格（最多 5 格）。"), "O08": ("扩充卡牌栏", "卡牌栏位多 1 个（最多 7 个）。"),
                     "O06": ("道具多摆一件", "每家店多摆 1 件道具（最多 5 件）。"), "O05": ("卡牌多摆一张", "每家店多摆 1 张卡牌（最多 6 张）。"),

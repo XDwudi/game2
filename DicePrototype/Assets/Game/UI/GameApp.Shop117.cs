@@ -181,6 +181,8 @@ namespace DiceCraft
                     {
                         string wrapped=text.IndexOf('\n')<0&&maxLines>1?WrapMeasured21(label,text,area.width,2,size,true)??WrapLines21(label,text,area.width,maxLines):WrapLines21(label,text,area.width,maxLines);
                         if(wrapped==null)continue;
+                        // S2 (F9): a line that starts with a full-width bracket looks indented; words without a bracket go first.
+                        if(wrapped.IndexOf("\n（",StringComparison.Ordinal)>=0&&said.Any(words=>words.IndexOf('（')<0))continue;
                         label.text=wrapped;
                         for(int step=open;step<close;step++)
                         {
