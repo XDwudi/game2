@@ -349,7 +349,7 @@ namespace DiceCraft.Tests
         /// <summary>N1B B4: on the three pages that end a run (won, failed, stopped in endless mode) the build row starts with the
         /// trait card, with ten cards and with none; it opens its details. A standard run's row is as it was: its cards from the left
         /// edge, and nothing of a trait. (A2B: the eight-sided set too, and the dice beside the build on every page.)</summary>
-        [UnityTest, Timeout(1200000)] public IEnumerator PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait()
+        [UnityTest, Timeout(900000)] public IEnumerator PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait()
         {
             PlayerPrefs.SetInt("reduced", 1); var errors = new List<string>();
             string[] ten = { "C46", "C10", "C13", "C08", "C06", "C12", "C20:slotless", "C21:slotless", "C57:slotless", "C56:slotless" };
