@@ -678,11 +678,19 @@ namespace DiceCraft
                     ((RectTransform)bf.transform).anchoredPosition=Vector2.zero;((RectTransform)bf.transform).sizeDelta=new Vector2(tile,tile);
                     t=(RectTransform)b.transform;
                 }
-                else t=FaceTile117(row,prefix+f.faceId,fx,fy,tile);
-                FacePips117(t,f,tile);
+                else t=FaceTile117(row,f,prefix+f.faceId,fx,fy,tile);
+                FaceMarks117(t,f,tile);bool cut=EightSidedFace117(f);
                 // v1.1.1 (W7b): a face the upgrade cannot change is dimmed; with two faces chosen both are ringed.
-                if(legal!=null&&!legal.Contains(f.faceId)){var dim=UiKit.Box(t,"Unavailable14",0,0,tile,tile,Alpha14(UiKit.Shadow,.45f)).GetComponent<Image>();dim.raycastTarget=false;}
-                if(f.faceId==selected||alsoSelected!=null&&alsoSelected.Contains(f.faceId))UiKit.Ring(t,"Selected14",-5,-5,tile+10,tile+10,UiKit.Gold);
+                if(legal!=null&&!legal.Contains(f.faceId))
+                {
+                    if(cut)OctagonFace117.Face(UiKit.Rect(t,"Unavailable14",0,0,tile,tile),Alpha14(UiKit.Shadow,.45f),Color.clear,0);
+                    else UiKit.Box(t,"Unavailable14",0,0,tile,tile,Alpha14(UiKit.Shadow,.45f)).GetComponent<Image>().raycastTarget=false;
+                }
+                if(f.faceId==selected||alsoSelected!=null&&alsoSelected.Contains(f.faceId))
+                {
+                    if(cut)OctagonFace117.Ring(UiKit.Rect(t,"Selected14",-5,-5,tile+10,tile+10),UiKit.Gold,3,tile);
+                    else UiKit.Ring(t,"Selected14",-5,-5,tile+10,tile+10,UiKit.Gold);
+                }
                 string texture=f.texture=="smooth"?"光滑":f.texture=="rough"?"粗糙":"";
                 if(texture.Length>0)NoWrap11(UiKit.Text(row,"Texture14_"+f.faceId,texture,fx-gap*.5f,fy+tile,tile+gap,Line11(16),Body11(16),caption,TextAlignmentOptions.Center));
             }

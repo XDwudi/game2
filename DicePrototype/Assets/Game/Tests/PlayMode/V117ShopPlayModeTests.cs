@@ -203,8 +203,7 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_V117_S1_EightFacesTakeTwoRows()
         {
             yield return W14Load(W14ShopFixture(false));
-            var six=app.Session.State.dice[0];var eight=JsonUtility.FromJson<DieInstance>(JsonUtility.ToJson(six));
-            eight.faces=Enumerable.Range(0,8).Select(i=>{var f=JsonUtility.FromJson<FaceState>(JsonUtility.ToJson(six.faces[i%6]));f.faceId="F0"+(i+1);return f;}).ToArray();
+            var six=app.Session.State.dice[0];var eight=EightSidedDie117(); // N1-D: a real one (E01..E08); it was a d6 with invented ids F07 and F08
             var panel=UiKit.Rect(W14Main,"EightFaces117",0,0,400,300);
             var strip=typeof(GameApp).GetMethod("FaceStrip14",BindingFlags.Instance|BindingFlags.NonPublic);var block=typeof(GameApp).GetMethod("FaceGrid117",BindingFlags.Instance|BindingFlags.NonPublic);
             foreach(var (die,count) in new[]{(six,6),(eight,8)})

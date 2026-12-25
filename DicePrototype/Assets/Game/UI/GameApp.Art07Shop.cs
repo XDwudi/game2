@@ -229,6 +229,13 @@ namespace DiceCraft
             // would consume the corner-pip space at handbook's 30px size.
             // v0.72: tiles with room for it read as small dice (rounded body, round pips);
             // the handbook's tiny examples keep the plain square face.
+            if(value>Config.maxPipValue)
+            {
+                // N1-D: a pip only an eight-sided die can show is a numeral on that die's cut tile.
+                var cut=UiKit.Rect(parent,name,x,y,size,size);
+                FaceNumeral117(cut,OctagonFace117.Face(cut,UiKit.Paper,UiKit.Ink,UiKit.Hairline115),new FaceState{permanentPip=value,baseColor=color==UiKit.Red?"red":"blue"},size);
+                return cut;
+            }
             bool shaped=size>=36;var block=shaped?UiKit.Template("ui_frame_block"):null;var round=shaped?UiKit.Template("ui_pip_dot"):null;
             // v1.1.5 (independent review round 6, F17): a plain tile's edge is one screen pixel at least. One design pixel is
             // two thirds of a pixel in a 1280x720 window, where the bottom or right edge of a small example often drew nothing.
