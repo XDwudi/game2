@@ -105,6 +105,7 @@
 - **规则文字变了**：`PLAY_V24_TX06_DiceShopAndRewardDetails…`、`PLAY_V24_TX06_ShopOffersAndOwnedDetails…`。
 - **看得见的缺陷**：`PLAY_V117_S1_EveryGoodKeepsItsWords` 只在 720p 失败。U08 精雕的句子加上八面骰上限后变长，货架上放不下，于是一个字都不显示。给 `ShelfWords117` 加一条短句就能修，等定稿。
 - **和规则包无关**：`PLAY_V15_SE_EscapeFreezesAndEachEnterAdvancesExactlyOneStep`。它在同一帧里布置场景、提交、结束本关，这一帧超过 0.74 秒，结算动画就已经放完，后面的回车多走一步。S2 之前的 `66138aca4` 上单独跑也失败；机器空闲、前面有别的用例热身时通过。
+
 ## 字体
 
 标题字表现在缺“摆”“赛”（S1 已知），粗体字表缺“想”“赛”；“想”是本包新带来的，`DiceChineseBold` 里已经有这个字，画面正常。粗体字表里“干”“芦”“葫”不再用到。`tests/test_v21_title_chars.py` 仍因此失败，等文字定下来统一重新生成。
