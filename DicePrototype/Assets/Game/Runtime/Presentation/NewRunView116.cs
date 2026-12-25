@@ -45,7 +45,7 @@ namespace DiceCraft.Presentation
             public string traitId, trait;
             /// <summary>"栏位 4，最多 6".</summary>
             public string slots;
-            /// <summary>v1.1.7 (N1-C): "特性 红运当头" or "没有特性"; "代价 卡牌栏位开局 4 个，最多 6 个" or "没有代价".</summary>
+            /// <summary>v1.1.7 (N1-C): "特性 红运当头" or "没有特性"; "代价 少 1 个卡牌栏位" or "没有代价".</summary>
             public string traitLine, costLine;
             /// <summary>v1.1.7 (N1-C): the starting dice as the cell draws them (<see cref="TellingFaces"/>).</summary>
             public FaceState[][] faces;
@@ -128,14 +128,17 @@ namespace DiceCraft.Presentation
             ["elite"] = "永久骰越多，倍率越低", ["ladder"] = "很难凑同点", ["pairs"] = "凑不出两组对子就没有加成", ["oct"] = "同点更难凑",
         };
         /// <summary>
-        /// The cost of a set: its card slots where the start or the limit is not the standard set's (the numbers are the
-        /// configuration's), then its own cost; "没有代价" with neither.
+        /// The cost of a set: its card slots where the start or the limit is not the standard set's, then its own cost; "没有代价"
+        /// with neither. As many fewer at the start as at the limit is one number, "少 1 个卡牌栏位" (N1B B1); any other
+        /// difference names both. The numbers are the configuration's.
         /// </summary>
         public static string Cost(GameConfig cfg, string setId)
         {
             StartingSetDefinition set = cfg.StartingSet(setId), std = cfg.StartingSet(GameConfig.StandardSetId);
             string own = OwnCosts.TryGetValue(set.id, out var text) ? text : "";
-            if (set.initialControllerSlots == std.initialControllerSlots && set.maxOrdinaryControllerSlots == std.maxOrdinaryControllerSlots) return own.Length == 0 ? NoCost : own;
+            int fewer = std.initialControllerSlots - set.initialControllerSlots, limit = std.maxOrdinaryControllerSlots - set.maxOrdinaryControllerSlots;
+            if (fewer == 0 && limit == 0) return own.Length == 0 ? NoCost : own;
+            if (fewer == limit && fewer > 0) return "少 " + fewer.ToString(CultureInfo.InvariantCulture) + " 个卡牌栏位" + (own.Length == 0 ? "" : "；" + own);
             string slots = "栏位开局 " + set.initialControllerSlots.ToString(CultureInfo.InvariantCulture) + " 个，最多 " + set.maxOrdinaryControllerSlots.ToString(CultureInfo.InvariantCulture) + " 个";
             return own.Length == 0 ? "卡牌" + slots : slots + "；" + own;
         }

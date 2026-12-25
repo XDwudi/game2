@@ -73,8 +73,8 @@ namespace DiceCraft
             float ty = 5 + nameH + 2 + facesH + 4;
             var trait = NoWrap11(UiKit.Text(cell, "SetTrait117", v.traitLine, inset, ty, inner, line, small, ink, TextAlignmentOptions.TopLeft)); trait.fontStyle = FontStyles.Bold;
             ty += Mathf.Ceil(small * 1.4f);
-            var cost = UiKit.Text(cell, "SetCost117", "", inset, ty, inner, line, small, ink, TextAlignmentOptions.TopLeft); cost.lineSpacing = -14;
-            cost.text = PreferredWidth11(v.costLine, small) <= inner ? v.costLine : WrapParagraph21(cost, v.costLine, inner);
+            var cost = NoWrap11(UiKit.Text(cell, "SetCost117", "", inset, ty, inner, line, small, ink, TextAlignmentOptions.TopLeft)); cost.lineSpacing = -14;
+            cost.text = CostLines117(cost, v.costLine, inner); Condense117(cost, inner);
             cost.rectTransform.sizeDelta = new Vector2(inner, Mathf.Ceil(cost.GetPreferredValues(cost.text, inner, Mathf.Infinity).y) + 2);
             float foot = UiKit.ReadableSize114(16, 13.2f), footLine = Line11(foot);
             var record = NoWrap11(UiKit.Text(cell, "SetRecord", v.record, inset, h - footLine - 5, inner, footLine, foot, ink, TextAlignmentOptions.MidlineLeft)); Condense117(record, inner);

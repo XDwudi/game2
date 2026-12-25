@@ -131,6 +131,7 @@ namespace DiceCraft.Tests
                 // v1.1.7 (N1-C): its dice by their telling faces, its trait and its cost in place of the one-line text.
                 if (Text("SetTrait117") != NewRunView116.TraitLine(app.Config, id)) errors.Add(scope + ": " + id + " trait " + Text("SetTrait117"));
                 if ((Text("SetCost117") ?? "").Replace("\n", "") != NewRunView116.CostLine(app.Config, id)) errors.Add(scope + ": " + id + " cost " + Text("SetCost117"));
+                CheckCostLines117(cell, scope + ": " + id, errors);
                 var telling = NewRunView116.Set(app.Config, records, id, set).faces; var row = cell.Find("SetFaces117") as RectTransform;
                 if (telling.Length != expected.dice.Length || row == null || !row.gameObject.activeInHierarchy || !Inside115(ScreenRect115(row), cellRect)) errors.Add(scope + ": " + id + " has no row of its dice");
                 else for (int d = 0; d < telling.Length; d++) for (int f = 0; f < telling[d].Length; f++)
@@ -196,6 +197,17 @@ namespace DiceCraft.Tests
                 var r = ScreenRect115((RectTransform)control.transform);
                 if (r.width < 39.99f || r.height < 39.99f) errors.Add(scope + ": control " + control.name + " is " + r.size + " px");
             }
+        }
+
+        /// <summary>v1.1.7 (N1B B1): the cost of a cell takes two lines at most, broken at its semicolon when it has one, and its
+        /// letters end at least 8 units above those of the record line.</summary>
+        private void CheckCostLines117(RectTransform cell, string what, List<string> errors)
+        {
+            var cost = cell.Find("SetCost117").GetComponent<TextMeshProUGUI>(); cost.ForceMeshUpdate(); int lines = cost.textInfo.lineCount;
+            if (lines > 2) errors.Add(what + " cost takes " + lines + " lines: " + cost.text.Replace("\n", " / "));
+            if (lines > 1 && cost.text.Contains("；") && !cost.text.Contains("；\n")) errors.Add(what + " cost is not broken at its semicolon: " + cost.text.Replace("\n", " / "));
+            float gap = (W11bGlyphRects(cost).Min(g => g.yMin) - W11bGlyphRects(cell.Find("SetRecord").GetComponent<TextMeshProUGUI>()).Max(g => g.yMax)) / app.canvas.scaleFactor;
+            if (gap < 8) errors.Add(what + " cost ends " + gap.ToString("F1") + " units above the record line");
         }
 
         /// <summary>A face drawn flat: the pips of a six-sided die in the face's colour, or the numeral of an eight-sided one.</summary>

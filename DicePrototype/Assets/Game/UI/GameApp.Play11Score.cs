@@ -72,7 +72,7 @@ namespace DiceCraft
             }
             else if(stable)
             {
-                mode=Formula11Mode.Stable;b=s.lastSubmission?.breakdown;caption="上一手"+(receipt07.ChainCount>0?" · 生效 "+receipt07.ChainCount+" 张":"");total=CompactScore(receipt07.ScoreDecimal);
+                mode=Formula11Mode.Stable;b=s.lastSubmission?.breakdown;caption="上一手"+(receipt07.ChainCount>0?" · "+ActedCount117(receipt07.ChainCount):"");total=CompactScore(receipt07.ScoreDecimal);
             }
             else if(recovered)
             {

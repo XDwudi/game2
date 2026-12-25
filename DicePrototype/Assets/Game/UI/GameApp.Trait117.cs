@@ -35,10 +35,14 @@ namespace DiceCraft
             foreach (string id in ids) yield return NameOf(id) + (id == "C158" && b.repeatedScoresCounted == 0 ? BoomerangCount116(b) : "");
         }
 
+        /// <summary>How many sources acted in the last hand: "生效 3 张", or "生效 3 项" in a run with a trait, which the rules count
+        /// among them and which is no card (N1B B3).</summary>
+        private string ActedCount117(int count) => "生效 " + count + (HasTrait117 ? " 项" : " 张");
+
         // ---------------------------------------------------------------- the trait card (N1-B)
         /// <summary>What a trait is, in one line: the first line of its hover and of its details.</summary>
         public const string TraitRule117 = "整局有效，不占栏位，不能出售";
-        /// <summary>The trait card's object on the play, preview, shop and loot pages.</summary>
+        /// <summary>The trait card's object on the play, preview, shop, loot and result pages.</summary>
         public const string TraitCardName117 = "TraitCard117";
         private bool HasTrait117 => ControllerRules.HasTrait(ViewState?.trait);
         /// <summary>The plate and the line round it: the shop's service plaque (S1), not a card's paper and rarity frame.</summary>

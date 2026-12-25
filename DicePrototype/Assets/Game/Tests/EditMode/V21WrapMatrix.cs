@@ -152,7 +152,7 @@ namespace DiceCraft.Tests
                     string sentence = text.TrimEnd('。');
                     if (id.StartsWith("I", StringComparison.Ordinal))
                     {
-                        yield return Shelf("cell", frame.itemCell - 3, font, 4, text);   // the tall cell of a row of three
+                        yield return Shelf("cell", frame.itemCell + 1, font, 2, words);   // the tall cell of a row of three (N1B B2: the same words)
                         yield return Shelf("words", frame.itemCell, font, 2, words);
                     }
                     else if (id.StartsWith("O", StringComparison.Ordinal))

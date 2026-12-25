@@ -204,8 +204,8 @@ namespace DiceCraft
         /// <summary>The good's short sentence as the shelf prints it: the configured text without its closing full stop.</summary>
         private string ShelfSentence117(string id)=>ShortText11(id).TrimEnd('。');
         /// <summary>
-        /// What a square item cell says, and what a plaque and a face bar say where the configured sentence is too long for them
-        /// (two lines of seven or eight characters at 720p). The hover and the details keep the full rules. Numbers here are
+        /// What an item cell and a face bar say, and what a plaque says where the configured sentence is too long for it (two
+        /// lines of seven or eight characters at 720p). The hover and the details keep the full rules. Numbers here are
         /// checked against the configuration by V117ShopZoneTests.
         /// </summary>
         public static readonly IReadOnlyDictionary<string,string> ShelfWords117=new Dictionary<string,string>(StringComparer.Ordinal)
@@ -232,6 +232,7 @@ namespace DiceCraft
             {"U05","玻璃骰：计分 ×3\n提交后 15% 碎掉"},
             {"U06","这一面镀金：\n提交时加成 +0.5"},
             {"U08","这一面点数 +1\n上限 6，八面骰 8"}, // N1-E 1: the configured sentence is too long for a bar
+            {"U09","这一面点数 −1\n下限 1"}, // N1B B5: as U08
             {"U10","这一面权重 +1，\n更容易掷出"},
             {"U11","点数和颜色\n复制到对面"},
         };
@@ -240,8 +241,8 @@ namespace DiceCraft
             yield return ShelfSentence117(id);
             if(ShelfWords117.TryGetValue(id,out string words))yield return words;
         }
-        /// <summary>A small item cell and a face bar have two short lines: the shelf's own words, the same in every style and
-        /// window size.</summary>
+        /// <summary>An item cell, small or tall, and a face bar have two short lines: the shelf's own words, the same in every
+        /// style and window size.</summary>
         private IEnumerable<string> CellTexts117(string id)
         {
             if(ShelfWords117.TryGetValue(id,out string words))yield return words;
@@ -372,7 +373,8 @@ namespace DiceCraft
             {
                 var name=FitLine13(t,"Name",NameOf(id),inner.x,0,inner.width,22,ink,TextAlignmentOptions.Center,true,role:TextRole.CardName); // S2: a tall cell is a card, its name takes the card names' font (glass)
                 float nameH=GlyphBox11(name,out var nameInk)?nameInk.height:name.rectTransform.rect.height;const float gap=9,least=64,most=132;
-                float textH=ShelfText117(t,new[]{ShortText11(id)}.Concat(ShelfTexts117(id)),new Rect(inner.x+4,0,inner.width-8,foot-top-least-nameH-2*gap),4,quiet,TextAlignmentOptions.Top);
+                // N1B B2: the shelf's own words here too, the same in both window sizes; seven characters need the small cell's width.
+                float textH=ShelfText117(t,CellTexts117(id),new Rect(inner.x+2,0,inner.width-4,foot-top-least-nameH-2*gap),2,quiet,TextAlignmentOptions.Top);
                 float art=Mathf.Clamp(foot-top-nameH-textH-2*gap,least,Mathf.Min(most,inner.width-16)),y=top+Mathf.Max(0,(foot-top-art-nameH-textH-2*gap)*.5f);
                 CardArt13(t,card,inner.center.x-art*.5f,y,art,false);y+=art+gap;
                 y=InkFrom117(name,y)+gap;
