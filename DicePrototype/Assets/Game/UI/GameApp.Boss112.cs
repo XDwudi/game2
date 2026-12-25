@@ -196,9 +196,10 @@ namespace DiceCraft
 
         // ---------------------------------------------------------------- U9: pips read upside down
         private bool PipFlip112=>ViewFx112("PipFlip");
-        private int FlippedPip112(int pip)=>Config.minPipValue+Config.maxPipValue-pip;
-        /// <summary>"按 x 计" for a thrown die while PipFlip is in force (x = 7 - its face-up pip), null otherwise.</summary>
-        private string FlipTag112(DieHandState result)=>PipFlip112&&result!=null&&result.hasRolled?"按 "+FlippedPip112(result.currentPip)+" 计":null;
+        // V1.1.7 (A2): 7 - pip on a six-sided die, 9 - pip on an eight-sided one.
+        private int FlippedPip112(DieHandState result)=>Config.minPipValue+Config.MaxPipOfFace(result.currentFaceId)-result.currentPip;
+        /// <summary>"按 x 计" for a thrown die while PipFlip is in force, null otherwise.</summary>
+        private string FlipTag112(DieHandState result)=>PipFlip112&&result!=null&&result.hasRolled?"按 "+FlippedPip112(result)+" 计":null;
         /// <summary>A one-line tag chip whose text is a child named "Text", as wide as the text and the chip's drawn frame
         /// need (at most <paramref name="maxW"/>); the caller places it.</summary>
         private RectTransform TagChip112(string name,string text,float h,float size,Color tint,float maxW,out float w)

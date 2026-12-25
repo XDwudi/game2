@@ -20,7 +20,7 @@ namespace DiceCraft
             {
                 var renderer=orientation.Find("Face_"+faceId).GetComponent<MeshRenderer>();var committed=renderer.GetComponent<MeshFilter>().sharedMesh;
                 var color=after.faces[DiceTable.FaceIndex(faceId)].baseColor=="red"?UiKit.Red:UiKit.Blue;
-                upgradeSurface07.BeginFaceFlip(renderer,previous,committed,color,UiKit.Paper,UiKit.Violet,table.viewCamera.transform.up,table.viewCamera.transform.right);
+                upgradeSurface07.BeginFaceFlip(renderer,previous,committed,color,UiKit.Paper,UiKit.Violet,table.viewCamera.transform.up,table.viewCamera.transform.right,table.DrawnShape117("$die-preview").Octahedral);
             }
         }
     }

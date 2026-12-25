@@ -62,7 +62,7 @@ namespace DiceCraft
                 var die=snapshot.dice[i];var face=die.permanentFacesCopy.Single(f=>f.faceId==die.faceId);
                 // v1.1 (W09): "骰子 1 的第 3 面" instead of D001 / F03; colours without the R/B letters.
                 Row("Die"+i,(i+1)+". "+DieFaceName11(die.dieId,die.faceId),
-                    DiceLayers16(face,die.currentPip,die.currentColor,b.effectivePips[i],b.effectiveColors[i])+"\n六面合计 "+die.permanentSixFaceSum,
+                    DiceLayers16(face,die.currentPip,die.currentColor,b.effectivePips[i],b.effectiveColors[i])+"\n"+SidesWord117(die.permanentFacesCopy.Length)+"合计 "+die.permanentSixFaceSum,
                     ScoreContribution16(b,i),25,UiKit.Paper);
                 for(int j=0;j<trace.dice[i].steps.Length;j++)
                 {

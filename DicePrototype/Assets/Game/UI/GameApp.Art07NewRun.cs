@@ -81,8 +81,6 @@ namespace DiceCraft
             var setTitle=NoWrap11(UiKit.Text(p,"NewRunSetTitle117",chosen.name,24,96,240,44,28,UiKit.Ink,TextAlignmentOptions.MidlineLeft));setTitle.fontStyle=FontStyles.Bold;
             float setX=24+(GlyphBox11(setTitle,out var setInk)?setInk.xMax:240)+16,setSize=UiKit.ReadableSize114(18,LabelEm115);
             var setText=NoWrap11(UiKit.Text(p,"NewRunSetText117",chosen.text,setX,100,664-setX,40,setSize,UiKit.Ink,TextAlignmentOptions.MidlineLeft));Condense117(setText,664-setX);
-            bool flatTray=start.dice.Any(d=>Config.KindOf(d.faces).id==GameConfig.EightSidedKindId);
-            if(flatTray)DrawFlatTray117(p,chosen.faces);
             DrawNewRunFaces116(p,start.dice);
             ReceiptRule071(p,"StartRulesRule",24,484,640);
             DrawStartWords117(p,start,24,494,640);
@@ -114,7 +112,7 @@ namespace DiceCraft
             var revealGroup=UiKit.Component<CanvasGroup>(reveal.gameObject);
             revealGroup.ignoreParentGroups=true;revealGroup.blocksRaycasts=false;revealGroup.interactable=false;
             if(!fresh)revealGroup.alpha=0;
-            StartCoroutine(NewRunPreview07(p,p.GetComponent<Art07PanelMotion>(),revealGroup,flatTray?Array.Empty<DieInstance>():start.dice,generation));
+            StartCoroutine(NewRunPreview07(p,p.GetComponent<Art07PanelMotion>(),revealGroup,start.dice,chosen.faces,generation));
         }
 
         /// <summary>
@@ -143,12 +141,15 @@ namespace DiceCraft
             }
         }
 
-        private IEnumerator NewRunPreview07(RectTransform panel,Art07PanelMotion motion,CanvasGroup reveal,DieInstance[] dice,int generation)
+        private IEnumerator NewRunPreview07(RectTransform panel,Art07PanelMotion motion,CanvasGroup reveal,DieInstance[] dice,FaceState[][] telling,int generation)
         {
             var tray=NewRunTray114;
-            float pitch=(tray.width-2*NewRunRim114)/Mathf.Max(1,dice.Length);
+            float pitch=(tray.width-2*NewRunRim114)/dice.Length;
             float targetHeight=.60f*(tray.height-2*NewRunRim114);
-            var rotations=new[]{Quaternion.Euler(0,-12,0),Quaternion.Euler(0,16,0),Quaternion.Euler(0,-6,0),Quaternion.Euler(0,12,0),Quaternion.Euler(0,-16,0)};
+            var yaws=new float[]{-12,16,-6,12,-16};
+            // V1.1.7 (A2): an eight-sided die lies with the face its set's cell shows for it on top, the numeral upright.
+            int Top(int i)=>Mathf.Max(0,Array.FindIndex(dice[i].faces,f=>i<telling.Length&&f.faceId==telling[i][0].faceId));
+            Quaternion Pose(int i)=>table.ShapeOf117(dice[i]).Octahedral?table.RestingPose117(dice[i],Top(i),yaws[i%yaws.Length]):Quaternion.Euler(0,yaws[i%yaws.Length],0);
             // v1.1.6 (W7d): a set with fewer dice than the one shown before leaves no die of the old set in the tray.
             for(int i=dice.Length;i<Config.debug.maxDice;i++)table.HideStaticPreview073("new-run-"+i);
             var priorMatrix=Matrix4x4.zero;float priorOffset=float.NaN;
@@ -158,13 +159,13 @@ namespace DiceCraft
                 panel.anchoredPosition=new Vector2(NewRunPanelX114,-NewRunPanelY115-offset);if(reveal.alpha>0||motion.Alpha<1)reveal.alpha=1-motion.Alpha;
                 var matrix=panel.localToWorldMatrix;
                 var first=table.GetFaceOrientation("$static-preview:new-run-0");
-                if(offset!=priorOffset||matrix!=priorMatrix||dice.Length>0&&(first==null||!first.gameObject.activeInHierarchy))
+                if(offset!=priorOffset||matrix!=priorMatrix||first==null||!first.gameObject.activeInHierarchy)
                 {
                     for(int i=0;i<dice.Length;i++)
                     {
                         var center=new Vector2(tray.x+NewRunRim114+pitch*(i+.5f),tray.center.y+(i%2==0?-6:6));
                         Vector3 local=table.designRoot.InverseTransformPoint(panel.TransformPoint(new Vector3(center.x,-center.y,0)));
-                        PlaceNewRunDie07("new-run-"+i,dice[i],new Vector2(local.x,-local.y),rotations[i%rotations.Length],pitch-12,targetHeight);
+                        PlaceNewRunDie07("new-run-"+i,dice[i],new Vector2(local.x,-local.y),Pose(i),pitch-12,targetHeight);
                     }
                     priorOffset=offset;priorMatrix=matrix;
                 }
@@ -183,7 +184,12 @@ namespace DiceCraft
                 Transform pivot=table.GetFaceOrientation("$static-preview:"+slot);
                 var low=new Vector2(float.PositiveInfinity,float.PositiveInfinity);
                 var high=new Vector2(float.NegativeInfinity,float.NegativeInfinity);
-                foreach(var mesh in pivot.GetComponentsInChildren<MeshFilter>(false))
+                if(table.TryOctahedronScreenBounds117("$static-preview:"+slot,out var near,out var far))
+                {
+                    // The box around an eight-sided body is far larger than the body itself.
+                    near=ScreenToDesign(near);far=ScreenToDesign(far);low=Vector2.Min(near,far);high=Vector2.Max(near,far);
+                }
+                else foreach(var mesh in pivot.GetComponentsInChildren<MeshFilter>(false))
                 {
                     if(mesh.sharedMesh==null)continue;Bounds b=mesh.sharedMesh.bounds;
                     for(int corner=0;corner<8;corner++)

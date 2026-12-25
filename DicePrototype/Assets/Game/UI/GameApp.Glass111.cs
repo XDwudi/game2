@@ -42,7 +42,7 @@ namespace DiceCraft
             foreach(var e in here)
             {
                 string id=e.TargetDieIds[0];var source=table.GetFaceOrientation(id);
-                if(source!=null&&source.gameObject.activeInHierarchy&&!shatteredDice111.Contains(id))poses[id]=new DiePose07{Position=source.position,Rotation=source.rotation,Scale=source.lossyScale};
+                if(source!=null&&source.gameObject.activeInHierarchy&&!shatteredDice111.Contains(id))poses[id]=DiePose117(id,source);
             }
             if(!instant07&&EffectGroup07("risk"))
             {

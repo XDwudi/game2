@@ -436,7 +436,7 @@ namespace DiceCraft
                 float x=ShopPad14+(i%4)*(cell+gap),y=top+(i/4)*(cell+6);
                 var slot=Surface11(panel,"OwnedDieCell"+i,x,y,cell,cell,"ui_slot_inventory",UiKit.PanelLight);
                 var view=DieView073(panel,"OwnedDie_"+id,"owned-"+id,die,x,y,cell,cell,.74f,false,false,()=>{if(!IsBusy&&!modal&&facePick14==null)ShowDie(id);});
-                string label="第 "+position+" 颗 · "+DieTitle14(die,Config.generation).title;
+                string label="第 "+position+" 颗 · "+DieTitle117(die).title;
                 DieTip14(view.gameObject,"owned-"+id,label,die,new[]{"点数和 "+die.faces.Sum(f=>f.permanentPip)},picking?"":"点击查看这颗骰子");
                 if(picking)FacePickTarget14(panel,die,x,y,cell);
             }
@@ -646,12 +646,18 @@ namespace DiceCraft
                 if(modal||IsControllerDragging||IsBusy)return;
                 var rect=(RectTransform)target.transform;var corners=new Vector3[4];rect.GetWorldCorners(corners);
                 Vector2 at=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
-                const float w=420;float tile=48,lineH=Line11(19),faces=FaceStripHeight117(die,tile),h=16+Line11(22)+8+faces+8+lines.Length*lineH+(string.IsNullOrEmpty(more)?0:lineH)+16;
-                float x=Mathf.Clamp(at.x+12,24,1920-24-w),y=Mathf.Clamp(at.y+10,24,1080-24-h);
-                art07TooltipOwner=owner;art07Tooltip=UiKit.Frame(overlay,"ContentTooltip",x,y,w,h,UiKit.Paper,UiKit.Ink);
-                Color ink=LabelOn11(art07Tooltip,UiKit.Ink);
-                float ty=16;
-                FitLine13(art07Tooltip,"Name",title,16,ty,w-32,22,ink,TextAlignmentOptions.MidlineLeft,true);ty+=Line11(22)+8;
+                const float w=420;float tile=48,lineH=Line11(19),faces=FaceStripHeight117(die,tile),ty=16;Color ink=default;
+                // V1.1.7 A2B: a name that does not fit one line at the smallest size takes two (an eight-sided die names its kind).
+                for(int rows=1;rows<=2;rows++)
+                {
+                    float px=rows==1?22:UiKit.ReadableSize114(22,16),titleH=rows*Line11(px),h=16+titleH+8+faces+8+lines.Length*lineH+(string.IsNullOrEmpty(more)?0:lineH)+16;
+                    float x=Mathf.Clamp(at.x+12,24,1920-24-w),y=Mathf.Clamp(at.y+10,24,1080-24-h);
+                    art07TooltipOwner=owner;art07Tooltip=UiKit.Frame(overlay,"ContentTooltip",x,y,w,h,UiKit.Paper,UiKit.Ink);
+                    ink=LabelOn11(art07Tooltip,UiKit.Ink);ty=16+titleH+8;
+                    if(rows==1){if(FitsLine13(FitLine13(art07Tooltip,"Name",title,16,16,w-32,22,ink,TextAlignmentOptions.MidlineLeft,true)))break;continue;}
+                    var name=UiKit.Text(art07Tooltip,"Name",title,16,16,w-32,titleH,px,ink,TextAlignmentOptions.MidlineLeft);
+                    name.fontStyle=FontStyles.Bold;name.text=WrapLines21(name,title,w-36,2)??title;
+                }
                 FaceStrip14(art07Tooltip,die,16,ty,tile,ink);ty+=faces+8;
                 for(int i=0;i<lines.Length;i++){FitLine13(art07Tooltip,"Line"+i,lines[i],16,ty,w-32,19,ink,TextAlignmentOptions.MidlineLeft,false);ty+=lineH;}
                 if(!string.IsNullOrEmpty(more))FitLine13(art07Tooltip,"More",more,16,ty,w-32,18,ink,TextAlignmentOptions.MidlineLeft,false);
@@ -664,10 +670,14 @@ namespace DiceCraft
         /// V1.1.7 S1: a die with more takes two rows (FacesPerRow117), <see cref="FaceStripHeight117"/> high. Returns the
         /// strip.</summary>
         private RectTransform FaceStrip14(Transform parent,DieInstance die,float x,float y,float tile,Color caption,Action<string> pick=null,string selected=null,string prefix="FaceTile14_",float gap=8,
-            ICollection<string> alsoSelected=null,ICollection<string> legal=null)
+            ICollection<string> alsoSelected=null,ICollection<string> legal=null)=>FaceStripRows117(parent,die,x,y,tile,caption,pick,selected,prefix,gap,alsoSelected,legal,0);
+        /// <summary>V1.1.7 (A2): the strip with a row length of the caller's own, for one with the room for it (the dice page);
+        /// 0 is the usual length.</summary>
+        private RectTransform FaceStripRows117(Transform parent,DieInstance die,float x,float y,float tile,Color caption,Action<string> pick,string selected,string prefix,float gap,
+            ICollection<string> alsoSelected,ICollection<string> legal,int perRow)
         {
-            int perRow=FacesPerRow117(die.faces.Length,false);float pitch=tile+Line11(16);
-            var row=UiKit.Rect(parent,"FaceStrip14",x,y,FaceStripWidth117(die,tile,gap),FaceStripHeight117(die,tile));
+            bool ownRow=perRow>0;if(!ownRow)perRow=FacesPerRow117(die.faces.Length,false);float pitch=tile+Line11(16);
+            var row=UiKit.Rect(parent,"FaceStrip14",x,y,ownRow?perRow*tile+(perRow-1)*gap:FaceStripWidth117(die,tile,gap),ownRow?(die.faces.Length+perRow-1)/perRow*pitch:FaceStripHeight117(die,tile));
             for(int i=0;i<die.faces.Length;i++)
             {
                 var f=die.faces[i];float fx=(i%perRow)*(tile+gap),fy=(i/perRow)*pitch;

@@ -159,3 +159,25 @@
 | PlayMode：`V117TraitPlayModeTests.cs` `SetHold117` | 夹具里的普通卡都占栏位 | 超过这套骰组栏位上限的卡标成不占栏位。候选栏位进配置以后夹具仍然合法。断言没有改 | B1 的候选栏位 |
 
 新增的用例：`PLAY_V117_N1_TheCostsFitWithTheCandidateSlots`（`V117NewRunPlayModeTests.cs`）、`PLAY_V117_N1_TallItemCellsSayTheShelfsWords`（`V117ShopPlayModeTests.cs`）、`PLAY_V117_N1_TheResultRowCountsItemsInARunWithATrait` 和 `PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait`（`V117TraitPlayModeTests.cs`）。这四项先在改之前的界面上跑过（720p，`nunit-20261225-184727.xml`），四项都不过；其中高格子那项是因为“削点”还没有短句，报错停下，没有查到道具。
+
+## A2 八面骰显示
+
+依据：[briefs/A2_D8_VIEW.md](briefs/A2_D8_VIEW.md)。没有删用例，没有放宽阈值。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `Tests/PlayMode/V11PlayScreenW11bPlayModeTests.cs` `W11bHints` | 大数多来用过以后的提示“本手更容易掷出 6 点” | “本手更容易掷出最大点数” | R1_NOTES 第 7 节“6 点”的说法；与配置里这个道具的短说明同一种说法。八面骰的最大点数是 8 |
+| `Tests/PlayMode/V116NewRunPlayModeTests.cs` `CheckNewRun116` | 有八面骰的骰组：立体骰子 0 颗，骰盘里有同样多的平面骰面 | 每套骰组都一样：立体骰子数等于骰子数；八面骰整颗在骰盘里面 | N1 任务书 N1-D：平面骰盘是占位，由 A2 换掉 |
+| `Tests/PlayMode/V117TraitPlayModeTests.cs` `TraitHands117`（三个用例用到） | 只有五套骰组，注明八面骰组等 A2 | 加上八面骰组：1、3、5、7、8 触发，7、7、1、3、5 不触发 | N1-2：“八面除外由 A2 验” |
+
+新增的用例：`Tests/EditMode/Presentation/V117D8GeometryTests.cs`、`Tests/PlayMode/V117D8BaselinePlayModeTests.cs`、`Tests/PlayMode/V117D8ViewPlayModeTests.cs`、`Tests/PlayMode/V117D8PicturesPlayModeTests.cs`。
+
+### A2B 小修
+
+依据：[briefs/A2B_POLISH.md](briefs/A2B_POLISH.md) 的 B1–B4。没有删用例，没有放宽断言，没有改旧的期望值；下面这一项是加查。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `Tests/PlayMode/V117TraitPlayModeTests.cs` `PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait` | 标准、阶梯、黄金三套；只查构筑一行 | 加上八面骰组，胜利、失败、无尽止步都查。四套都加查右边的骰子（`CheckResultDice117`）：标题和颗数、种类、朝向玩家的是掷出的那一面、那一面画的点数、互相不重叠；八面骰再查数字是正的、轮廓在自己的格子里 | 协调者合并 N1B 之后的要求 |
+
+新增的用例：`Tests/PlayMode/V117D8PolishPlayModeTests.cs` 四项（`PLAY_V117_A2B_1` 到 `_4`），`Tests/EditMode/Presentation/V117D8GeometryTests.cs` 的 `V117_A2B_TheEdgeOnGlassIsTwiceAsWideAndTheHolesStayOpen`。`V117D8PicturesPlayModeTests.cs` 的走查从默认一套加到六套风格。

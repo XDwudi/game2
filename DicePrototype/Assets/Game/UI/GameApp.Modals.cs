@@ -202,7 +202,7 @@ namespace DiceCraft
                 var button=UiKit.Button(targets,"Target_"+id,"",0,i*104,296,96,()=>DrawDiceSheet07(id,offer,null,scroll.verticalNormalizedPosition),true,id==selectedDie);
                 // v0.73: the list shows the real die (drag turns it, a click picks it), not one flat face.
                 DieView073(button.transform,"DieThumbnail","sheet-"+id,d,6,4,84,82,.56f,true,false,()=>DrawDiceSheet07(id,offer,null,scroll.verticalNormalizedPosition),null,scroll.viewport);
-                UiKit.Text(button.transform,"Identity",DieName11(id),98,6,186,40,21,UiKit.Ink);
+                UiKit.Text(button.transform,"Identity",DieName11(id)+(EightSided117(d)?" · 八面骰":""),98,6,194,40,21,UiKit.Ink);
                 UiKit.Text(button.transform,"Lifetime",(d.lifetime=="permanent"?"永久":"临时（本关）")+(d.isGlass?" · 玻璃":""),98,48,186,40,UiKit.ReadableSize114(18),id==selectedDie?UiKit.Ink:PaperMuted071);
             }
             scroll.verticalNormalizedPosition=scrollPosition;
@@ -216,7 +216,7 @@ namespace DiceCraft
             var current=ViewState.hand?.currentResults.FirstOrDefault(r=>r.dieId==die.dieId);
             bool rolled=current!=null&&current.hasRolled;
             var before=offer==null?Session.ProbabilityUnits(die.dieId):FaceProbability(die);
-            var afterDie=die.Clone();
+            var afterDie=die.Clone();int highest=Config.MaxPip(die);
             if(offer!=null&&whole&&offer.contentId=="U05")afterDie.isGlass=true;
             var afterFace=afterDie.faces.FirstOrDefault(f=>f.faceId==selectedFace);
             if(offer!=null&&afterFace!=null)
@@ -226,7 +226,7 @@ namespace DiceCraft
                     case "U01":afterFace.texture="smooth";break;case "U02":afterFace.texture="rough";break;
                     case "U03":afterFace.baseColor="red";break;case "U04":afterFace.baseColor="blue";break;case "U06":afterFace.isGold=true;afterFace.baseWeight=Math.Min(Config.maxFaceWeight,afterFace.baseWeight+Config.gildedFaceWeightDelta);break; // p1.1.1: a newly gilded face gains weight
                     // p1.0.0: carve, plane, weight and mirror are deterministic, so they can be previewed.
-                    case "U08":afterFace.permanentPip=Math.Min(Config.maxPipValue,afterFace.permanentPip+1);break;case "U09":afterFace.permanentPip=Math.Max(Config.minPipValue,afterFace.permanentPip-1);break;
+                    case "U08":afterFace.permanentPip=Math.Min(highest,afterFace.permanentPip+1);break;case "U09":afterFace.permanentPip=Math.Max(Config.minPipValue,afterFace.permanentPip-1);break;
                     case "U10":afterFace.baseWeight=Math.Min(Config.maxFaceWeight,afterFace.baseWeight+1);break;
                     case "U11":{var opposite=afterDie.faces.First(f=>f.faceId==Config.Opposite(afterFace.faceId));opposite.permanentPip=afterFace.permanentPip;opposite.baseColor=afterFace.baseColor;break;}
                     // U07 has no deterministic candidate: never consume RNG in an inspection screen.
@@ -253,7 +253,7 @@ namespace DiceCraft
             var chosen=die.faces.FirstOrDefault(f=>f.faceId==selectedFace);
             if(offer!=null)
             {
-                string change=offer.contentId=="U07"&&chosen!=null?"改造后这一面随机变成 "+string.Join("、",Enumerable.Range(Config.minPipValue,Config.maxPipValue-Config.minPipValue+1).Where(n=>n!=chosen.permanentPip))+" 之一（颜色、纹理、黄金不变）。":
+                string change=offer.contentId=="U07"&&chosen!=null?"改造后这一面随机变成 "+string.Join("、",Enumerable.Range(Config.minPipValue,highest-Config.minPipValue+1).Where(n=>n!=chosen.permanentPip))+" 之一（颜色、纹理、黄金不变）。":
                     whole?offer.contentId=="O04"?"删除这颗骰子（连同改造），提交栏格数不变。至少要留 1 颗。":"整颗变成玻璃骰（计分 ×"+Config.glassContributionMultiplier+"）。"+GlassRiskText111+"；留在骰池里不会碎。":
                     afterFace==null?"请在右边选一个面。":offer.contentId=="U11"?"对面（"+FaceName11(Config.Opposite(chosen.faceId))+"）现在："+FaceSummary07(die.faces.First(f=>f.faceId==Config.Opposite(chosen.faceId)))+"\n改造后："+FaceSummary07(afterDie.faces.First(f=>f.faceId==Config.Opposite(chosen.faceId))):"当前："+FaceSummary07(chosen)+"\n改造后："+FaceSummary07(afterFace);
                 Art07DetailSection(layers,"PurchasePreview","改造预览",change,ref ly,424);
@@ -264,7 +264,7 @@ namespace DiceCraft
             {
                 var odds=new List<string>{"骰面权重"};
                 if(die.faces.Any(f=>f.texture=="smooth"||f.texture=="rough"))odds.Add("骰面纹理");
-                if(ViewState.hand?.largeBuff==true&&die.faces.Any(f=>f.permanentPip==Config.maxPipValue))odds.Add(NameOf("I04"));
+                if(ViewState.hand?.largeBuff==true&&die.faces.Any(f=>f.permanentPip==highest))odds.Add(NameOf("I04"));
                 if(ViewState.hand?.smallBuff==true&&die.faces.Any(f=>f.permanentPip==Config.minPipValue))odds.Add(NameOf("I05"));
                 int bias=ViewSources.Count(c=>c.abilityId=="C34")-ViewSources.Count(c=>c.abilityId=="C35");
                 if(bias!=0)
@@ -278,7 +278,7 @@ namespace DiceCraft
                 if(scoring)
                 {
                     // v1.1.2 (RULES_DELTA 4.8, W7 U9): PipFlip turns the face-up pip over before any card changes it.
-                    bool flip=ControllerRules.ModifierHas(Config,snapshot.modifierId,"PipFlip");int read=flip?FlippedPip112(current.currentPip):current.currentPip;
+                    bool flip=ControllerRules.ModifierHas(Config,snapshot.modifierId,"PipFlip");int read=flip?FlippedPip112(current):current.currentPip;
                     if(flip)valueSources.Add(NameOf(snapshot.modifierId)+"：按 "+read+" 计（骰面不变）");
                     if(score.effectivePips[at]!=read&&ViewSources.Any(source=>source.abilityId=="C12"))valueSources.Add(NameOf("C12")+"："+ShortText11("C12"));
                     string intermediate=current.currentColor;
@@ -295,7 +295,7 @@ namespace DiceCraft
                 if(valueSources.Count>0)Art07DetailSection(layers,"ValueSources","这次被改动",string.Join("\n",valueSources),ref ly,424);
             }
             layers.sizeDelta=new Vector2(layers.sizeDelta.x,ly+12);
-            UiKit.Button(p,"ProbabilityGroups",faceProbabilityExpanded07?"按点数合并显示":"按六个面分别显示",848,504,600,60,()=>{faceProbabilityExpanded07=!faceProbabilityExpanded07;DrawDiceSheet07(die.dieId,offer,selectedFace,scroll.verticalNormalizedPosition);});
+            UiKit.Button(p,"ProbabilityGroups",ProbabilityGroupLabel117(die),848,504,600,60,()=>{faceProbabilityExpanded07=!faceProbabilityExpanded07;DrawDiceSheet07(die.dieId,offer,selectedFace,scroll.verticalNormalizedPosition);});
             DrawProbability07(p,die,afterDie,before,after,offer!=null&&selectedFace!=null&&offer.contentId!="U07");
             if(offer==null)UiKit.Button(p,"DoneDiceDetail","关闭",848,800,600,64,CloseModal);
             else
@@ -324,11 +324,11 @@ namespace DiceCraft
             attributes.sizeDelta=new Vector2(attributes.sizeDelta.x,y+16);
             BeginSheetDie073(die,"candidate|"+offer.offerId,new Vector2(804,408),FaceProbability(die));
             DrawFaceChips073(p,die,null,null,null,false);DrawProbability07(p,die,die,FaceProbability(die),FaceProbability(die),false);
-            UiKit.Button(p,"ProbabilityGroups",faceProbabilityExpanded07?"按点数合并显示":"按六个面分别显示",848,504,600,60,()=>{faceProbabilityExpanded07=!faceProbabilityExpanded07;ShowNewDieOffer07(offer);});
+            UiKit.Button(p,"ProbabilityGroups",ProbabilityGroupLabel117(die),848,504,600,60,()=>{faceProbabilityExpanded07=!faceProbabilityExpanded07;ShowNewDieOffer07(offer);});
             table.ShowPreview(die,sheetCenter073,sheetRotation073,2.15f);
             var hit=UiKit.Component<DiePointer>(UiKit.Box(p,"RotatePreview",368,112,456,400,Color.clear,true).gameObject);
             hit.clicked=null;hit.dragStart=null;hit.dragEnd=null;hit.dragged=DragSheetDie073;
-            var notice=UiKit.Text(p,"CandidateNotice","拖动旋转查看六个面",368,528,456,208,23,UiKit.Muted);
+            var notice=UiKit.Text(p,"CandidateNotice","拖动旋转查看"+CountWords14[die.faces.Length]+"个面",368,528,456,208,23,UiKit.Muted);
             if(!gift)
             {
                 // Keep the gesture hint at its original coordinates. Normal shop candidates additionally
@@ -357,28 +357,30 @@ namespace DiceCraft
         // v1.1 (W09): the colour name only; the English initials R/B are gone (colour-assist symbols stay on the dice).
         private static string ColorName07(string color)=>color=="red"?"红":"蓝";
         private static string FaceSummary07(FaceState f)=>f.permanentPip+" 点 · "+ColorName07(f.baseColor)+" · "+(f.texture=="smooth"?"光滑":f.texture=="rough"?"粗糙":"无纹理")+(f.isGold?" · 黄金面":"")+(f.baseWeight>1?" · 权重 "+f.baseWeight:"")+(f.cultivated?" · 被养成卡改写过":""); // p1.1.1 (RULES_DELTA 6): the faces a cultivation card really rewrote are marked
+        private string ProbabilityGroupLabel117(DieInstance die)=>faceProbabilityExpanded07?"按点数合并显示":"按"+CountWords14[die.faces.Length]+"个面分别显示";
         private void DrawProbability07(Transform parent,DieInstance die,DieInstance afterDie,int[] before,int[] after,bool comparison)
         {
-            // Six single-line rows stay fully visible at either probability grouping.
-            const float rowHeight = 32;
-            var list=UiKit.Scroll(parent,"FaceProbabilities",848,576,600,200,6*rowHeight);int row=0;
+            // Six single-line rows stay fully visible at either probability grouping; the eight of an eight-sided die stand in
+            // two columns of four, so they do too (V1.1.7 A2).
+            bool columns=die.faces.Length>6;float rowHeight=columns?46:32,width=columns?268:568,nameW=columns?76:120;
+            var list=UiKit.Scroll(parent,"FaceProbabilities",848,576,600,200,(columns?4:6)*rowHeight);int row=0;
             Action<string,int,int> entry=(label,oldUnits,newUnits)=>
             {
-                float y=row++*rowHeight;
-                var name=UiKit.Text(list,"ProbabilityLabel"+row,label,0,y,120,rowHeight,UiKit.ReadableSize114(19),UiKit.Paper);
+                float x=columns?row/4*(width+32):0,y=(columns?row%4:row)*rowHeight;row++;
+                var name=UiKit.Text(list,"ProbabilityLabel"+row,label,x,y,nameW,rowHeight,UiKit.ReadableSize114(19),UiKit.Paper);
                 // v1.1 (W09, text proposal 3): probabilities with one decimal, the same precision everywhere.
                 string value=PlayerNumberFormat.Percent(oldUnits,10000)+(comparison?" → "+PlayerNumberFormat.Percent(newUnits,10000):"");
-                var number=UiKit.Text(list,"ProbabilityValue"+row,value,124,y,444,rowHeight,UiKit.ReadableSize114(19,19),UiKit.Paper,TextAlignmentOptions.TopRight);
+                var number=UiKit.Text(list,"ProbabilityValue"+row,value,x+nameW+4,y,width-nameW-4,rowHeight,UiKit.ReadableSize114(19,19),UiKit.Paper,TextAlignmentOptions.TopRight);
                 // Centre the actual ink above the track so a fractional pixel cannot
                 // put the bar through the decimal point or the bottom of a digit.
                 CenterLabelInk24(name,y+1,y+26);
                 CenterLabelInk24(number,y+1,y+26);
-                UiKit.Box(list,"EmptyBar"+row,0,y+27,568,4,UiKit.Ink);
-                UiKit.Box(list,"ProbabilityBar"+row,0,y+27,568f*newUnits/Config.probabilityUnits,4,UiKit.Teal);
+                UiKit.Box(list,"EmptyBar"+row,x,y+27,width,4,UiKit.Ink);
+                UiKit.Box(list,"ProbabilityBar"+row,x,y+27,width*newUnits/Config.probabilityUnits,4,UiKit.Teal);
             };
             if(faceProbabilityExpanded07)for(int i=0;i<die.faces.Length;i++)entry(FaceName11(die.faces[i].faceId),before[i],after[i]);
-            else for(int n=1;n<=6;n++)entry(n+" 点",die.faces.Select((f,i)=>f.permanentPip==n?before[i]:0).Sum(),afterDie.faces.Select((f,i)=>f.permanentPip==n?after[i]:0).Sum());
-            list.sizeDelta=new Vector2(list.sizeDelta.x,row*rowHeight);
+            else for(int n=1;n<=Config.MaxPip(die);n++)entry(n+" 点",die.faces.Select((f,i)=>f.permanentPip==n?before[i]:0).Sum(),afterDie.faces.Select((f,i)=>f.permanentPip==n?after[i]:0).Sum());
+            list.sizeDelta=new Vector2(list.sizeDelta.x,(columns?4:row)*rowHeight);
         }
         private void ShowBreakdownComplete07(SubmissionSnapshot snapshot,ScoreBreakdown b)
         {
@@ -398,7 +400,7 @@ namespace DiceCraft
             {
                 var d=snapshot.dice[i];var f=d.permanentFacesCopy.First(x=>x.faceId==d.faceId);
                 // v1.1 (W09): "骰子 1 的第 3 面" instead of D001/F03; colours without the R/B letters.
-                var dieLine=UiKit.Text(list,"DieLine"+i,$"{i+1}. {DieFaceName11(d.dieId,d.faceId)}  {DiceLayers16(f,d.currentPip,d.currentColor,b.effectivePips[i],b.effectiveColors[i])}\n六面合计 {d.permanentSixFaceSum}  ·  {ScoreContribution16(b,i)}",12,cursor,1440,70,25);
+                var dieLine=UiKit.Text(list,"DieLine"+i,$"{i+1}. {DieFaceName11(d.dieId,d.faceId)}  {DiceLayers16(f,d.currentPip,d.currentColor,b.effectivePips[i],b.effectiveColors[i])}\n{SidesWord117(d.permanentFacesCopy.Length)}合计 {d.permanentSixFaceSum}  ·  {ScoreContribution16(b,i)}",12,cursor,1440,70,25);
                 // Both source lines use the current font's real preferred height, including accessibility scaling.
                 cursor+=FitHeight(dieLine,70)+2;
                 for(int j=0;j<trace.dice[i].steps.Length;j++)
@@ -502,6 +504,12 @@ namespace DiceCraft
             if(star==2)return DiceCraft.Presentation.CardFaceView116.GrowthReading(Config,"C141",2,new ControllerDynamicState{growth=cleared},false);
             var p=Config.Controller("C141").parameters;return "加成 "+Bonus111(Math.Max(0,p.initialAdditive100-cleared*p.decayPerClear100));
         }
+        /// <summary>"六面" or "八面" for a die in the record of a hand; "每面" when a copy has made it the other kind since.</summary>
+        private string SidesOf117(string dieId,SubmissionDie[] frozen)
+        {
+            int then=frozen?.FirstOrDefault(d=>d.dieId==dieId)?.permanentFacesCopy?.Length??0,now=ViewState?.dice.FirstOrDefault(d=>d.dieId==dieId)?.faces.Length??0;
+            return then>0&&now>0&&then!=now?"每面":SidesWord117(then>0?then:now);
+        }
         private string EffectText(EffectRecord e,SubmissionSnapshot snapshot)
         {
             string added=EffectText10(e);if(added!=null)return added;
@@ -516,10 +524,10 @@ namespace DiceCraft
                         : CardLabel11(parts[0]);
                     return NameOf(e.sourceId)+"："+target+" 获得附魔 "+EnchantShort(parts.LastOrDefault());
                 }
-                case "DieCopied":return NameOf(e.sourceId)+"："+DieName11(e.otherDieId)+" 的六面复制到"+DieName11(e.dieId);
+                case "DieCopied":return NameOf(e.sourceId)+"："+DieName11(e.otherDieId)+" 的"+SidesOf117(e.otherDieId,snapshot?.dice)+"复制到"+DieName11(e.dieId);
                 case "FaceDyed":return NameOf(e.sourceId)+"："+DieFaceName11(e.dieId,e.faceId)+(e.sourceId=="C38"?"永久染蓝":"永久染红");
                 case "FaceValueChanged":return "骰面点数："+DieFaceName11(e.dieId,e.faceId)+" "+e.oldValue+" → "+e.newValue;
-                case "DieDyed":return "永久染色："+DieName11(e.dieId)+" 六面全部染红";
+                case "DieDyed":return "永久染色："+DieName11(e.dieId)+" "+SidesOf117(e.dieId,snapshot?.dice)+"全部染红";
                 case "DieBroken":return DieName11(e.dieId)+" 是玻璃骰，提交后碎裂，已移出骰组";
                 case "TemporaryDieExpired":return DieName11(e.dieId)+" 临时骰已在关卡结束时移除";
                 case "ExtraRolls":return NameOf(e.sourceId)+"：增加 "+e.newValue+" 次掷骰";
@@ -568,16 +576,16 @@ namespace DiceCraft
                 var unlocked=ViewState.dice.Where(d=>ViewState.hand==null||!ViewState.hand.orderedLockedIds.Contains(d.dieId)).ToArray();
                 Action<string> choose=id=>
                 {
-                    if(chosen.Contains(id)){chosen.Remove(id);pips.Remove(id);}else if(chosen.Count<2){chosen.Add(id);pips[id]=6;}
+                    if(chosen.Contains(id)){chosen.Remove(id);pips.Remove(id);}else if(chosen.Count<2){chosen.Add(id);pips[id]=Config.MaxPip(unlocked.First(d=>d.dieId==id));}
                     draw();
                 };
                 // The overlay admits only unlocked target hot zones; gameplay actions beneath remain blocked.
                 foreach(var d in unlocked)
                 {
                     if(!dieCenters.TryGetValue(d.dieId,out var center))continue;string id=d.dieId;
-                    var hot=UiKit.Box(overlay,"RemoteBoard"+id,center.x-56,center.y-56,112,112,Color.clear,true);
+                    var around=PoolDieFrame117(center,poolDieScale117);var hot=UiKit.Box(overlay,"RemoteBoard"+id,around.x,around.y,around.width,around.height,Color.clear,true);
                     var button=UiKit.Component<UnityEngine.UI.Button>(hot.gameObject);button.enabled=true;button.interactable=true;button.targetGraphic=hot.GetComponent<UnityEngine.UI.Image>();button.onClick.RemoveAllListeners();button.onClick.AddListener(()=>choose(id));
-                    UiKit.Outline(hot,"TargetEdge",0,0,112,112,chosen.Contains(id)?UiKit.Gold:UiKit.Paper,chosen.Contains(id)?4:2);
+                    UiKit.Outline(hot,"TargetEdge",0,0,around.width,around.height,chosen.Contains(id)?UiKit.Gold:UiKit.Paper,chosen.Contains(id)?4:2);
                 }
                 var p=UiKit.Frame(overlay,"Dialog",496,496,1280,400,UiKit.Panel,UiKit.Paper,true);
                 var fill=(RectTransform)p.Find("Fill");
@@ -601,10 +609,13 @@ namespace DiceCraft
                 {
                     float x=24+slot*624;string id=slot<chosen.Count?chosen[slot]:null;
                     UiKit.Text(p,id==null?"EmptyRemoteSlot"+slot:"Chosen"+id,"第 "+(slot+1)+" 颗："+(id==null?"请选择":DieName11(id)),x,208,600,36,20,LabelOn11(fill,id==null?UiKit.Muted:UiKit.Gold));
-                    for(int n=1;n<=6;n++)
+                    // An eight-sided die can be told to show 1 to 8 (V1.1.7 A2): its eight buttons share the same row. The empty
+                    // place shows as many as the largest die in the pool.
+                    int highest=id==null?unlocked.Max(d=>Config.MaxPip(d)):Config.MaxPip(unlocked.First(d=>d.dieId==id));float pipPitch=highest>6?75:96,pipW=highest>6?69:88;
+                    for(int n=1;n<=highest;n++)
                     {
                         int pip=n;bool odd=ViewSources.Any(source=>source.abilityId=="C12")&&pip%2==1;
-                        var button=UiKit.Button(p,id==null?"EmptyRemotePip"+slot+"_"+n:"RemotePip"+id+"_"+n,pip+(odd?"→"+(pip+1):""),x+(n-1)*96,248,88,64,()=>{if(id==null)return;targetScrollPosition=scroll.verticalNormalizedPosition;pips[id]=pip;draw();},id!=null,id!=null&&pips[id]==pip);
+                        var button=UiKit.Button(p,id==null?"EmptyRemotePip"+slot+"_"+n:"RemotePip"+id+"_"+n,pip+(odd?"→"+(pip+1):""),x+(n-1)*pipPitch,248,pipW,64,()=>{if(id==null)return;targetScrollPosition=scroll.verticalNormalizedPosition;pips[id]=pip;draw();},id!=null,id!=null&&pips[id]==pip);
                         var label=NoWrap11(button.transform.Find("Label").GetComponent<TextMeshProUGUI>());
                     }
                 }

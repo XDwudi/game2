@@ -52,20 +52,6 @@ namespace DiceCraft
             }
         }
 
-        /// <summary>
-        /// The tray of a set with eight-sided dice: their telling faces, drawn flat and large. It stands in for the 3D dice until
-        /// the table can draw an eight-sided die (package A2 replaces it; registered in docs/specs/v117/N1_NOTES.md).
-        /// </summary>
-        private void DrawFlatTray117(RectTransform dialog, FaceState[][] dice)
-        {
-            var tray = NewRunTray114; float pitch = (tray.width - 2 * NewRunRim114) / dice.Length, tile = Mathf.Floor(Mathf.Min(pitch - 16, .55f * tray.height));
-            for (int i = 0; i < dice.Length; i++)
-            {
-                float x = Mathf.Round(tray.x + NewRunRim114 + pitch * (i + .5f) - tile * .5f), y = Mathf.Round(tray.center.y - tile * .5f);
-                FaceMarks117(FaceTile117(dialog, dice[i][0], "NewRunFlatDie117_" + i, x, y, tile), dice[i][0], tile);
-            }
-        }
-
         /// <summary>The chosen set's words from y down: its trait and what that does, its cost, and the rules of its new run.</summary>
         private void DrawStartWords117(RectTransform dialog, NewRunView116.StartView start, float x, float y, float width)
         {

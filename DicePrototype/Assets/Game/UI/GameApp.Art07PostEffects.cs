@@ -49,12 +49,16 @@ namespace DiceCraft
         }
         private static bool IsPermanentEvent07(PresentationEvent e)=>e.EffectFamily=="DieCopied"||e.EffectFamily=="DieDyed"||e.EffectFamily=="FaceDyed"||e.EffectFamily=="FaceValueChanged";
         private static Color[] FaceColors07(DieInstance die)=>die.faces.Select(f=>f.baseColor=="red"?UiKit.Red:UiKit.Blue).ToArray();
+        private static string[] FaceIds117(DieInstance die)=>die.faces.Select(f=>f.faceId).ToArray();
+        /// <summary>V1.1.7 (A2): a copy may turn a die into the other kind; its faces then have no counterpart to change from.</summary>
+        private bool SameKind117(DieInstance a,DieInstance b)=>Config.KindOf(a.faces).id==Config.KindOf(b.faces).id;
         private static bool FaceLooksDifferent07(FaceState a,FaceState b)=>a.permanentPip!=b.permanentPip||a.baseColor!=b.baseColor||a.texture!=b.texture||a.isGold!=b.isGold;
         private bool BeginPermanentTarget07(string id,IEnumerable<PresentationEvent> events,Vector2 center)
         {
             var before=lastPresentationBefore07?.dice.FirstOrDefault(d=>d.dieId==id);
             if(before==null||!permanentVisualAfter07.TryGetValue(id,out var after))return false;
             var prior=lastPresentationBefore07.hand.currentResults.FirstOrDefault(d=>d.dieId==id);if(prior==null)return false;
+            if(!SameKind117(before,after))return BeginChangedKind117(id,prior,before,after,center);
             var display=prior.Clone();display.remoteOverride=false;int current=DiceTable.FaceIndex(display.currentFaceId);
             display.currentPip=before.faces[current].permanentPip;display.currentColor=before.faces[current].baseColor;
             table.Display(before,display,center,.82f);
@@ -62,12 +66,12 @@ namespace DiceCraft
             // once, so the face transition starts on the die where it stands (a layout move ending during the transition
             // would show the physical face again under it).
             if(PlayPhase11)table.FinishLayoutTransitions();
-            var oldImages=Art07FaceTransition.Capture(table.GetFaceOrientation(id),id,FaceColors07(before));
+            var oldImages=Art07FaceTransition.Capture(table.GetFaceOrientation(id),id,FaceIds117(before),FaceColors07(before));
             display.currentPip=after.faces[current].permanentPip;display.currentColor=after.faces[current].baseColor;
             table.Display(after,display,center,.82f);
-            var newImages=Art07FaceTransition.Capture(table.GetFaceOrientation(id),id,FaceColors07(after));
+            var newImages=Art07FaceTransition.Capture(table.GetFaceOrientation(id),id,FaceIds117(after),FaceColors07(after));
             bool changed=false,copy=events.Any(e=>e.EffectFamily=="DieCopied");
-            for(int i=0;i<6;i++)if(FaceLooksDifferent07(before.faces[i],after.faces[i]))
+            for(int i=0;i<before.faces.Length;i++)if(FaceLooksDifferent07(before.faces[i],after.faces[i]))
             {
                 EnsurePermanentTransition07();var a=before.faces[i];var b=after.faces[i];bool colorOnly=a.permanentPip==b.permanentPip&&a.isGold==b.isGold&&a.texture==b.texture;
                 float seconds=effectOptions07.ReducedMotion?.08f:effectOptions07.Speed==PresentationSpeed.Fast?.14f:copy?.42f:colorOnly?.22f:.32f;
@@ -78,10 +82,41 @@ namespace DiceCraft
                 EnsurePermanentTransition07();float seconds=effectOptions07.ReducedMotion?.08f:effectOptions07.Speed==PresentationSpeed.Fast?.14f:.42f;
                 permanentTransition07.AddBody(table.GetFaceOrientation(id).Find("Body").GetComponent<MeshRenderer>(),before.isGlass?1:0,after.isGlass?1:0,seconds);changed=true;
             }
+            LabelPermanentChange07(id,before.faces[current],after.faces[current],after,center,changed);
+            if(!changed)
+            {
+                unchangedPermanentTargets07.Add(id);float size=110;
+                UiKit.Box(effectLabels07,"PermanentNoChange_"+id,center.x-size*.4f,center.y+size*.55f,size*.8f,2,UiKit.Gold);
+            }
+            if(copy&&changed)LinkCopiedDie117(id,center);
+            return changed;
+        }
+        /// <summary>V1.1.7 (A2): the copied die is of the other kind: its model changes at once to the copy, lying on the face it
+        /// now shows (the face the source die shows), and the label tells the two faces.</summary>
+        private bool BeginChangedKind117(string id,DieHandState prior,DieInstance before,DieInstance after,Vector2 center)
+        {
+            var source=lastPresentationBefore07.hand.orderedLockedIds.Select(x=>lastPresentationBefore07.hand.currentResults.FirstOrDefault(r=>r.dieId==x)).FirstOrDefault(r=>r!=null&&r.dieId!=id&&after.faces.Any(f=>f.faceId==r.currentFaceId));
+            string shown=lastPresentationAfter07?.hand?.currentResults?.FirstOrDefault(r=>r.dieId==id&&r.hasRolled&&after.faces.Any(f=>f.faceId==r.currentFaceId))?.currentFaceId??source?.currentFaceId??after.faces[0].faceId;
+            var now=after.faces.First(f=>f.faceId==shown);
+            var display=prior.Clone();display.remoteOverride=false;display.currentFaceId=now.faceId;display.currentPip=now.permanentPip;display.currentColor=now.baseColor;
+            table.Display(after,display,center,.82f);if(PlayPhase11)table.FinishLayoutTransitions();
+            LabelPermanentChange07(id,before.faces.First(f=>f.faceId==prior.currentFaceId),now,after,center,true);
+            LinkCopiedDie117(id,center);
+            return true;
+        }
+        private void LinkCopiedDie117(string id,Vector2 center)
+        {
+            if(EffectReserve07("permanent",EffectPoolKind.SourceLine,1)<=0)return;
+            string source=lastPresentationBefore07.hand.orderedLockedIds.FirstOrDefault();
+            if(source==null||!dieCenters.TryGetValue(source,out var from))return;
+            var link=Effect07("fx_copy_link","six_faces/"+id,Vector2.zero,new Vector2(192,192));
+            if(link!=null){link.SetPolyline(new[]{new Vector2(from.x,-from.y+64),new Vector2(from.x,-from.y+80),new Vector2(center.x,-center.y+80),new Vector2(center.x,-center.y+64)});effectLocalDurations07[link]=effectOptions07.ReducedMotion?.12f:effectOptions07.Speed==PresentationSpeed.Fast?.14f:.42f;}
+        }
+        private void LabelPermanentChange07(string id,FaceState a,FaceState b,DieInstance after,Vector2 center,bool changed)
+        {
             var label=main.Find("DieState"+id)?.GetComponent<TextMeshProUGUI>();
             if(label!=null)
             {
-                var a=before.faces[current];var b=after.faces[current];
                 string pip=a.permanentPip==b.permanentPip?b.permanentPip.ToString():a.permanentPip+"→"+b.permanentPip;
                 string color=a.baseColor==b.baseColor?ColorText07(b.baseColor):ColorText07(a.baseColor)+"→"+ColorText07(b.baseColor);
                 label.text=changed?"永久\n"+pip+"\n"+color:"永久\n"+pip+"\n未变";
@@ -110,21 +145,6 @@ namespace DiceCraft
                 if(PlayPhase11){var old=label.transform.Find("TemporaryClock071");if(old!=null)old.gameObject.SetActive(false);}
                 else DrawTemporaryClock071(label,after,true);
             }
-            if(!changed)
-            {
-                unchangedPermanentTargets07.Add(id);float size=110;
-                UiKit.Box(effectLabels07,"PermanentNoChange_"+id,center.x-size*.4f,center.y+size*.55f,size*.8f,2,UiKit.Gold);
-            }
-            if(copy&&changed&&EffectReserve07("permanent",EffectPoolKind.SourceLine,1)>0)
-            {
-                string source=lastPresentationBefore07.hand.orderedLockedIds.FirstOrDefault();
-                if(source!=null&&dieCenters.TryGetValue(source,out var from))
-                {
-                    var link=Effect07("fx_copy_link","six_faces/"+id,Vector2.zero,new Vector2(192,192));
-                    if(link!=null){link.SetPolyline(new[]{new Vector2(from.x,-from.y+64),new Vector2(from.x,-from.y+80),new Vector2(center.x,-center.y+80),new Vector2(center.x,-center.y+64)});effectLocalDurations07[link]=effectOptions07.ReducedMotion?.12f:effectOptions07.Speed==PresentationSpeed.Fast?.14f:.42f;}
-                }
-            }
-            return changed;
         }
         private void MarkPermanentSources07(IEnumerable<PresentationEvent> events)
         {
@@ -134,9 +154,9 @@ namespace DiceCraft
         private void BeginUpgradeFaces07(DieInstance before,DieInstance after,Vector2 center,Quaternion rotation,bool reducedMotion)
         {
             EnsurePermanentTransition07();permanentTransition07.Finish();
-            table.ShowPreview(before,center,rotation,2);var a=Art07FaceTransition.Capture(table.GetFaceOrientation("$die-preview"),"$die-preview",FaceColors07(before));
-            table.ShowPreview(after,center,rotation,2);var b=Art07FaceTransition.Capture(table.GetFaceOrientation("$die-preview"),"$die-preview",FaceColors07(after));
-            for(int i=0;i<6;i++)if(FaceLooksDifferent07(before.faces[i],after.faces[i]))
+            table.ShowPreview(before,center,rotation,2);var a=Art07FaceTransition.Capture(table.GetFaceOrientation("$die-preview"),"$die-preview",FaceIds117(before),FaceColors07(before));
+            table.ShowPreview(after,center,rotation,2);var b=Art07FaceTransition.Capture(table.GetFaceOrientation("$die-preview"),"$die-preview",FaceIds117(after),FaceColors07(after));
+            for(int i=0;i<before.faces.Length;i++)if(FaceLooksDifferent07(before.faces[i],after.faces[i]))
             {
                 bool colorOnly=before.faces[i].permanentPip==after.faces[i].permanentPip&&before.faces[i].texture==after.faces[i].texture&&before.faces[i].isGold==after.faces[i].isGold;
                 permanentTransition07.Add(a[i],b[i],reducedMotion?.08f:.24f,reducedMotion?0:.06f,colorOnly&&!reducedMotion,before.faces[i].permanentPip!=after.faces[i].permanentPip&&!reducedMotion,before.faces[i].permanentPip!=after.faces[i].permanentPip);
@@ -152,7 +172,12 @@ namespace DiceCraft
         {
             {
                 Vector2 low=Vector2.positiveInfinity,high=Vector2.negativeInfinity;
-                for(int i=0;i<8;i++)
+                if(pose.Octahedral)
+                {
+                    DiceTable.OctahedronScreenBounds117(table.viewCamera,pose.Position,pose.Rotation,pose.Scale.x,out var a,out var b);
+                    a=ScreenToDesign(a);b=ScreenToDesign(b);low=Vector2.Min(a,b);high=Vector2.Max(a,b);
+                }
+                else for(int i=0;i<8;i++)
                 {
                     Vector3 corner=new Vector3((i&1)==0?-.5f:.5f,(i&2)==0?-.5f:.5f,(i&4)==0?-.5f:.5f);
                     Vector3 point=pose.Position+pose.Rotation*Vector3.Scale(corner,pose.Scale);Vector3 screen=table.viewCamera.WorldToScreenPoint(point);

@@ -21,7 +21,7 @@ namespace DiceCraft
         private int[] sheetUnits073;
         private TextMeshProUGUI sheetFacing073;
         private int sheetFacingShown073=-2;
-        /// <summary>Physical face (0..5) of the large dice-sheet die that currently looks at the player, or -1.</summary>
+        /// <summary>Physical face (0 to 5, or 0 to 7) of the large dice-sheet die that currently looks at the player, or -1.</summary>
         public int SheetFacingFace073=>sheetDie073==null?-1:FacingOf073(sheetRotation073);
         public bool SheetTurning073=>sheetTurn073>=0;
         public Quaternion SheetRotation073=>sheetRotation073;
@@ -29,19 +29,14 @@ namespace DiceCraft
         private void BeginSheetDie073(DieInstance die,string key,Vector2 center,int[] probabilityUnits)
         {
             // Redrawing the same die (choosing a face, toggling the table) keeps the pose the player left.
-            if(sheetKey073!=key){sheetRotation073=SheetRest073;sheetTurn073=-1;}
+            if(sheetKey073!=key){sheetRotation073=table.ShapeOf117(die).Octahedral?table.FaceToCamera073(die,0):SheetRest073;sheetTurn073=-1;}
             sheetDie073=die;sheetKey073=key;sheetCenter073=center;sheetUnits073=probabilityUnits;sheetFacingShown073=-2;
         }
         private void EndSheetDie073(){sheetDie073=null;sheetKey073=null;sheetTurn073=-1;sheetFacing073=null;}
-        private int FacingOf073(Quaternion rotation)
-        {
-            Vector3 toward=-table.viewCamera.transform.forward;int best=0;float bestDot=float.NegativeInfinity;
-            for(int f=0;f<6;f++){float dot=Vector3.Dot(rotation*DiceTable.Normals[f],toward);if(dot>bestDot){bestDot=dot;best=f;}}
-            return best;
-        }
+        private int FacingOf073(Quaternion rotation)=>table.FacingFace117(sheetDie073,rotation);
         private void TurnSheetToFace073(string faceId)
         {
-            sheetTurnTo073=table.FaceToCamera073(DiceTable.FaceIndex(faceId));
+            sheetTurnTo073=table.FaceToCamera073(sheetDie073,DiceTable.FaceIndex(faceId));
             if(reduced||UiKit.ReducedMotion||instant07){sheetRotation073=sheetTurnTo073;sheetTurn073=-1;}
             else{sheetTurnFrom073=sheetRotation073;sheetTurn073=0;}
         }
@@ -75,7 +70,7 @@ namespace DiceCraft
             scroll.verticalNormalizedPosition=1;
         }
         /// <summary>
-        /// Six "face" buttons in place of the flat face net. A press turns the real die to that face and,
+        /// One button per face in place of the flat face net. A press turns the real die to that face and,
         /// where a face can be chosen, chooses it. <paramref name="readOnly"/> is whole-die targeting.
         /// </summary>
         private void DrawFaceChips073(Transform parent,DieInstance die,string currentFace,string selectedFace,Action<string> select,bool readOnly)
@@ -92,15 +87,17 @@ namespace DiceCraft
                 }
             }
             // Use the same actual face data, pip shapes, gold rims and texture captions as the shop.
-            var row=FaceStrip14(parent,die,876,154,64,UiKit.Muted,readOnly?null:(Action<string>)FaceClicked,selectedFace,"Face_",32);
+            // V1.1.7 (A2): eight faces stand in the same row, a little smaller and closer.
+            bool eight=die.faces.Length>6;float tile073=eight?56:64;
+            var row=FaceStripRows117(parent,die,eight?854:876,154,tile073,UiKit.Muted,readOnly?null:(Action<string>)FaceClicked,selectedFace,"Face_",eight?20:32,null,null,die.faces.Length);
             if(!string.IsNullOrEmpty(currentFace))
             {
                 var tile=row.Find("Face_"+currentFace);
                 if(tile!=null)
                 {
-                    var back=UiKit.Box(tile,"CurrentFaceBack",49,2,14,14,UiKit.Ink).GetComponent<UnityEngine.UI.Image>();
+                    var back=UiKit.Box(tile,"CurrentFaceBack",tile073-15,2,14,14,UiKit.Ink).GetComponent<UnityEngine.UI.Image>();
                     back.sprite=UiKit.Template("ui_pip_dot");
-                    var dot=UiKit.Box(tile,"CurrentFace",52,5,8,8,UiKit.Paper).GetComponent<UnityEngine.UI.Image>();
+                    var dot=UiKit.Box(tile,"CurrentFace",tile073-12,5,8,8,UiKit.Paper).GetComponent<UnityEngine.UI.Image>();
                     dot.sprite=back.sprite;
                 }
             }
@@ -109,10 +106,13 @@ namespace DiceCraft
             var content=UiKit.Scroll(parent,"FacingSummary073",864,252,576,insetHeight-8,insetHeight-8);
             sheetFacing073=UiKit.Text(content,"FacingFace073","",4,0,550,insetHeight-8,22,UiKit.TextColor);sheetFacing073.lineSpacing=6;
             sheetFacingShown073=-2;UpdateSheetFacing073();
-            UiKit.Text(parent,"FacingHint073","相对的面：1 和 6、2 和 5、3 和 4",848,386,600,40,UiKit.ReadableSize114(19.5f),UiKit.Muted);
+            int sides=die.faces.Length;
+            UiKit.Text(parent,"FacingHint073",(EightSided117(die)?"八面骰 · ":"")+"相对的面："+string.Join("、",Enumerable.Range(1,sides/2).Select(n=>n+" 和 "+(sides+1-n))),848,386,600,40,UiKit.ReadableSize114(19.5f),UiKit.Muted);
             var legend=UiKit.FlatButton(parent,"StyleLegend073","骰子样式说明",1248,432,200,60,ShowDiceStyleLegend073,!IsBusy);
             NoWrap11(legend.transform.Find("Label").GetComponent<TextMeshProUGUI>());
         }
+        /// <summary>V1.1.7 (A2): whether a die is eight-sided. The rules answer.</summary>
+        private bool EightSided117(DieInstance die)=>Config.KindOf(die.faces).id==GameConfig.EightSidedKindId;
         /// <summary>Stage screen: opens the dice library on the first die. Sixth cell of the item grid.</summary>
         private void DrawViewDiceButton073(float x,float y,float size)
         {
@@ -127,7 +127,7 @@ namespace DiceCraft
             var label=button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
             label.text="查看骰子";label.fontSize=15;label.textWrappingMode=TextWrappingModes.NoWrap;
             label.rectTransform.anchoredPosition=new Vector2(2,-(size-36));label.rectTransform.sizeDelta=new Vector2(size-4,26);
-            Art07AttachTooltip(button,"view-dice","查看骰子","查看你每颗骰子的六个面。","",null);
+            Art07AttachTooltip(button,"view-dice","查看骰子","查看你每颗骰子的每一面。","",null);
         }
     }
 }

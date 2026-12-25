@@ -82,22 +82,14 @@ namespace DiceCraft.Tests
             var records = new FormalRecordStore(app.FormalRecordLocation111);
             var start = NewRunView116.Preview(app.Config, set);
             // The tray: the set's dice, and nothing of another set.
-            // v1.1.7 (N1-D, N1-C): eight-sided dice are flat faces in the tray until the table can draw them (package A2).
-            bool flat = start.dice.Any(d => app.Config.KindOf(d.faces).id == GameConfig.EightSidedKindId); var trayRect = ScreenRect115(FindActive<RectTransform>("DiceTrayFrame"));
-            if (app.table.ActiveVisualCount != (flat ? 0 : start.dice.Length)) errors.Add(scope + ": the tray draws " + app.table.ActiveVisualCount + " dice, the set has " + start.dice.Length);
+            // v1.1.7 (A2): eight-sided dice as well, each inside the tray.
+            var trayRect = ScreenRect115(FindActive<RectTransform>("DiceTrayFrame"));
+            if (app.table.ActiveVisualCount != start.dice.Length) errors.Add(scope + ": the tray draws " + app.table.ActiveVisualCount + " dice, the set has " + start.dice.Length);
             for (int i = 0; i < start.dice.Length; i++)
             {
-                if (flat)
-                {
-                    var stand = dialog.Find("NewRunFlatDie117_" + i);
-                    if (stand == null || !stand.gameObject.activeInHierarchy || !Inside115(ScreenRect115((RectTransform)stand), trayRect, 0)) errors.Add(scope + ": die " + i + " is not in the tray");
-                }
-                else
-                {
-                    var pose = app.table.GetFaceOrientation("$static-preview:new-run-" + i);
-                    if (pose == null || !pose.gameObject.activeInHierarchy) errors.Add(scope + ": die " + i + " is not in the tray");
-                    if (dialog.Find("NewRunFlatDie117_" + i) is Transform left && left.gameObject.activeInHierarchy) errors.Add(scope + ": a flat die of another set is left in the tray");
-                }
+                var pose = app.table.GetFaceOrientation("$static-preview:new-run-" + i);
+                if (pose == null || !pose.gameObject.activeInHierarchy) errors.Add(scope + ": die " + i + " is not in the tray");
+                else if (app.table.TryOctahedronScreenBounds117("$static-preview:new-run-" + i, out var low, out var high) && !Inside115(Rect.MinMaxRect(low.x, low.y, high.x, high.y), trayRect, 0)) errors.Add(scope + ": die " + i + " leaves the tray");
                 var grid = dialog.Find("NewRunFaces116_" + i);
                 if (grid == null || !grid.gameObject.activeInHierarchy) { errors.Add(scope + ": no faces under die " + i); continue; }
                 var gridRect = ScreenRect115((RectTransform)grid);

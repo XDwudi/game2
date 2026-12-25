@@ -465,6 +465,38 @@ namespace DiceCraft.Editor
             }
             throw new InvalidDataException("Unterminated art property " + name);
         }
+
+        /// <summary>
+        /// V1.1.7 (A2): imports the eight-sided die (body and numerals, the FBX files as A1 delivered them) with the settings
+        /// of the six-sided body, and writes the asset the table reads. Run again after the files change.
+        /// </summary>
+        public static void ImportEightSidedDie117()
+        {
+            if (EditorApplication.isPlaying) throw new InvalidOperationException("Stop Play mode before importing the die.");
+            const string root = "Assets/Art/Art117", asset = root + "/Resources/" + DieModel117.ResourceName + ".asset";
+            AssetDatabase.Refresh();
+            MeshFilter[] Import(string file, bool readable)
+            {
+                string path = root + "/Dice/" + file;
+                if (!(AssetImporter.GetAtPath(path) is ModelImporter importer)) throw new FileNotFoundException("Copy the delivered model first.", path);
+                importer.globalScale = 1; importer.useFileScale = true; importer.bakeAxisConversion = true;
+                importer.importCameras = false; importer.importLights = false; importer.addCollider = false; importer.importAnimation = false;
+                importer.importNormals = ModelImporterNormals.Import; importer.importTangents = ModelImporterTangents.None;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None; importer.isReadable = readable;
+                importer.SaveAndReimport();
+                return Load<GameObject>(path).GetComponentsInChildren<MeshFilter>(true);
+            }
+            // The table builds the coloured faces from the numerals, so those meshes stay readable.
+            var body = Import("dice_body_d8_v117.fbx", false).Single().sharedMesh;
+            var parts = Import("dice_numerals_v117.fbx", true);
+            var numerals = Enumerable.Range(1, 8).Select(n => parts.Single(p => p.name == "Numeral_" + n).sharedMesh).ToArray();
+            Directory.CreateDirectory(root + "/Resources");
+            var model = AssetDatabase.LoadAssetAtPath<DieModel117>(asset);
+            if (model == null) { model = ScriptableObject.CreateInstance<DieModel117>(); AssetDatabase.CreateAsset(model, asset); }
+            model.body = body; model.numerals = numerals;
+            EditorUtility.SetDirty(model); AssetDatabase.SaveAssets();
+            Debug.Log("V117_D8_IMPORTED body=" + body.vertexCount + " " + body.bounds + " numerals=" + string.Join(",", numerals.Select(m => m.vertexCount)));
+        }
     }
     public sealed class Art07AtlasPrebuild : IPreprocessBuildWithReport
     {

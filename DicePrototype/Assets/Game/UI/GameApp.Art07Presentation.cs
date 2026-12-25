@@ -123,7 +123,7 @@ namespace DiceCraft
         public bool HasCommittedPresentationDetails07(string handId)=>receipt07!=null&&receipt07.HandId==handId;
         // v1.1 (W09): target dice are named ("骰子 3"), never shown by their ids.
         public string[] CommittedPresentationDetails07=>receipt07==null?Array.Empty<string>():receipt07.Events.Select(e=>EventText07(e)+PermanentFaceDetails07(e)+(e.SourceEmitterIds.Count>0?" · 来源："+string.Join("、",e.SourceEmitterIds.Select(SourceName07)):"")+(e.TargetDieIds.Count>0?" · 骰子："+string.Join("、",e.TargetDieIds.Select(DieName11)):"")).Concat(new[]{BudgetGrantSummary07(lastPresentationBefore07,lastPresentationAfter07)}.Where(x=>!string.IsNullOrEmpty(x))).ToArray();
-        private static string PermanentFaceDetails07(PresentationEvent e)
+        private string PermanentFaceDetails07(PresentationEvent e)
         {
             if(e.EffectFamily=="FaceDyed"||e.EffectFamily=="FaceValueChanged")
                 return e.TargetFaceIds.Count==1 ? " · "+FaceName11(e.TargetFaceIds[0]) : "";
@@ -139,15 +139,18 @@ namespace DiceCraft
                 return byId;
             }
             var before=Faces(e.BeforeValue);var after=Faces(e.AfterValue);
-            if(before?.Count!=6 || after?.Count!=6)return "";
-            var lines=new string[6];
+            if(before==null || after==null || before.Count==0 || after.Count==0)return "";
+            var was=Config.KindOfFace(before.Keys.First());var kind=Config.KindOfFace(after.Keys.First());
+            if(before.Count!=was.faceCount || after.Count!=kind.faceCount)return "";
+            // V1.1.7 (A2): a copy that changes the kind replaces every face; there is no old face beside a new one.
+            bool changed=was.id!=kind.id;var lines=new string[kind.faceCount];
             for(int i=0;i<lines.Length;i++)
             {
-                string id="F0"+(i+1);
-                if(!before.TryGetValue(id,out string oldFace) || !after.TryGetValue(id,out string newFace))return "";
-                lines[i]=FaceName11(id)+" "+oldFace+" → "+newFace;
+                string id=kind.FaceId(i+1),oldFace=null;
+                if(!changed && !before.TryGetValue(id,out oldFace) || !after.TryGetValue(id,out string newFace))return "";
+                lines[i]=FaceName11(id)+" "+(changed?"":oldFace+" → ")+newFace;
             }
-            return " · "+string.Join("；",lines);
+            return " · "+(changed?SidesWord117(was.faceCount)+"骰变成"+SidesWord117(kind.faceCount)+"骰：":"")+string.Join("；",lines);
         }
         public string FrozenPresentationAfterHash07=>lastPresentationAfter07==null?null:GameSession.StateHash(lastPresentationAfter07);
         public void ShowCommittedPresentationDetails07()

@@ -39,6 +39,7 @@ namespace DiceCraft
         public void CopyDiceBindings114(DiceTable target)
         {
             target.printedAppearance114 = printedAppearance114;
+            target.Rules117 = Rules117;
             if (originalAppearance114 != null) originalAppearance114.Apply(target);
             else
             {
@@ -53,14 +54,16 @@ namespace DiceCraft
             if (themeInitialized114 && theme == drawnTheme114) return;
             if (themeInitialized114)
             {
-                for (int i = 0; i < faceMeshes.Length; i++)
-                {
-                    if (faceMeshes[i] != null) Destroy(faceMeshes[i]);
-                    faceMeshes[i] = null;
-                }
+                foreach (var meshes in new[] { faceMeshes, numeralMeshes117 })
+                    for (int i = 0; i < meshes.Length; i++)
+                    {
+                        if (meshes[i] != null) Destroy(meshes[i]);
+                        meshes[i] = null;
+                    }
                 cachedMeshCount = 0;
                 foreach (var visual in visuals.Values) InvalidateFaces114(visual);
                 foreach (var visual in spareVisuals) InvalidateFaces114(visual);
+                foreach (var visual in spareOctahedra117) InvalidateFaces114(visual);
             }
             drawnTheme114 = theme;
             themeInitialized114 = true;
@@ -76,7 +79,7 @@ namespace DiceCraft
 
         private static void InvalidateFaces114(Visual visual)
         {
-            for (int i = 0; i < 6; i++) { visual.faceKeys[i] = -1; visual.faceColors[i] = -1; }
+            for (int i = 0; i < visual.faceKeys.Length; i++) { visual.faceKeys[i] = -1; visual.faceColors[i] = -1; }
         }
 
         private void UpdatePrintClock114()
@@ -109,13 +112,14 @@ namespace DiceCraft
             block.SetFloat(Temporary114, temporary ? 1 : 0);
             if (printed114)
             {
-                for (int i = 0; i < 6; i++)
+                for (int i = 0; i < visual.finishFlags114.Length; i++)
                 {
                     var face = die.faces[i];
                     visual.finishFlags114[i] = (face.isGold ? 4 : 0) +
                         (face.texture == "smooth" ? 1 : face.texture == "rough" ? 2 : 0);
                 }
-                block.SetFloatArray(Finishes114, visual.finishFlags114);
+                block.SetFloat(Octahedron117, visual.shape.Octahedral ? 1 : 0);
+                block.SetFloatArray(visual.shape.Octahedral ? Finishes117 : Finishes114, visual.finishFlags114);
                 block.SetColor(Gold114, UiKit.Gold);
                 var profile = ThemeDice114;
                 if (profile != null)

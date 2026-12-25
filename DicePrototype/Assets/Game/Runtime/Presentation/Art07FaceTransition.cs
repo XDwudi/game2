@@ -55,21 +55,22 @@ namespace DiceCraft.Presentation
             }
             all.Add(p);return p;
         }
-        public static FaceImage[] Capture(Transform orientation,string dieId,Color[] actualColors)
+        /// <summary>The faces of a die as drawn now, in the order of <paramref name="faceIds"/> (one colour each).</summary>
+        public static FaceImage[] Capture(Transform orientation,string dieId,string[] faceIds,Color[] actualColors)
         {
             if(orientation==null)return Array.Empty<FaceImage>();
-            var result=new FaceImage[6];
-            for(int i=0;i<6;i++)
+            var result=new FaceImage[faceIds.Length];
+            for(int i=0;i<result.Length;i++)
             {
-                var face=orientation.Find("Face_F"+(i+1).ToString("00"));var renderer=face.GetComponent<MeshRenderer>();
-                result[i]=new FaceImage{Id=dieId+"/F"+(i+1).ToString("00"),Mesh=face.GetComponent<MeshFilter>().sharedMesh,Renderer=renderer,Visible=renderer.enabled,Color=actualColors[i]};
+                var face=orientation.Find("Face_"+faceIds[i]);var renderer=face.GetComponent<MeshRenderer>();
+                result[i]=new FaceImage{Id=dieId+"/"+faceIds[i],Mesh=face.GetComponent<MeshFilter>().sharedMesh,Renderer=renderer,Visible=renderer.enabled,Color=actualColors[i]};
             }
             return result;
         }
         public void Add(FaceImage previous,FaceImage next,float seconds,float delay,bool wipe,bool shrink,bool exclusivePips=false)
         {
             Initialize();if(next?.Renderer==null||previous?.Mesh==null||next.Mesh==null)return;
-            if(active.Count>=192)throw new InvalidOperationException("Permanent transition exceeds 32 dice × six physical faces.");
+            if(active.Count>=32*DieShape117.MostFaces)throw new InvalidOperationException("Permanent transition exceeds 32 dice × "+DieShape117.MostFaces+" physical faces.");
             Pair p=null;
             while(spare.Count>0&&p==null){var candidate=spare.Pop();if(HasViews(candidate))p=candidate;else Discard(candidate);}
             if(p==null)p=Create();p.physical=next.Renderer;p.physicalEnabled=next.Visible;

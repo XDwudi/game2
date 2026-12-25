@@ -18,6 +18,7 @@ Shader "DiceCraft/Art114/Body"
         _Reflection114("Ordinary face highlight",Float)=.045
         _Feather114("Highlight edge softness",Float)=0
         _CenterLight114("Milky face centre",Float)=0
+        _Octahedron117("Eight-sided body",Float)=0
     }
     SubShader
     {
@@ -30,6 +31,7 @@ Shader "DiceCraft/Art114/Body"
         half _Glass, _GlassOpacity, _ShadowCoverage071, _Temporary114;
         float _ShadeMode114, _Highlight114, _DotPitch114, _DotStrength114, _Reflection114, _Feather114, _CenterLight114;
         float _FaceFlags114[6];
+        float _Octahedron117, _FaceFlags117[8];
         CBUFFER_END
         float _DiceScale114, _GoldPhase114;
         struct Attributes { float4 positionOS:POSITION; float3 normalOS:NORMAL; };
@@ -50,6 +52,16 @@ Shader "DiceCraft/Art114/Body"
             if(a.z>=a.x) { uv=float2(p.z>0?p.x:-p.x,p.y); return p.z>0?1:4; }
             uv=float2(p.x>0?-p.z:p.z,p.y); return p.x>0?2:3;
         }
+        // V1.1.7: the eight faces E01-E08 of a rounded octahedron, one in each octant, in the frame of what is printed on them
+        // (uv.y to the top of the numeral, which is the corner on the body's Y axis; uv.x as in Face: +X is the numeral's left).
+        int Face117(float3 p, out float2 uv)
+        {
+            float3 s=float3(p.x<0?-1:1,p.y<0?-1:1,p.z<0?-1:1);
+            uv=float2(dot(p,float3(s.y*s.z,0,-s.x*s.y))*.70710678,dot(p,float3(-s.x,2*s.y,-s.z))*.40824829);
+            return (p.x<0?2:0)+(p.y<0?1:0)+(p.z<0?4:0);
+        }
+        // Distance from the middle of the triangular face toward its nearest edge (the flat part ends at .29).
+        float Triangle117(float2 uv) { return max(-uv.y,.8660254*abs(uv.x)+.5*uv.y); }
         float Grain(float3 p)
         {
             p=frac(p*.1031);
@@ -73,13 +85,26 @@ Shader "DiceCraft/Art114/Body"
             half3 n=normalize(v.normal), eye=normalize(GetWorldSpaceViewDir(v.world));
             Light key=GetMainLight();
             half l=saturate(dot(n,key.direction)), fresnel=pow(1-saturate(dot(n,eye)),2.4);
-            float2 uv; int face=Face(v.local,uv);
-            float flags=_FaceFlags114[face]; bool gold=flags>=4;
+            float2 uv, glintUv; float flags, edge;
+            if(_Octahedron117>.5)
+            {
+                flags=_FaceFlags117[Face117(v.local,uv)];
+                edge=Triangle117(uv)-.262;
+                // The highlight lies along the upper right edge, clear of the numeral.
+                glintUv=float2(.5*uv.x+.8660254*uv.y,-.8660254*uv.x+.5*uv.y)+float2(-.19,.265)-float2(.02,.235);
+            }
+            else
+            {
+                flags=_FaceFlags114[Face(v.local,uv)];
+                edge=max(abs(uv.x),abs(uv.y))-.36;
+                glintUv=uv;
+            }
+            bool gold=flags>=4;
             float finish=flags-(gold?4:0); bool smoothFace=finish==1, rough=finish==2;
             float diagonal=saturate(.5 + (uv.y-uv.x)*.63);
-            half window=Glint(uv,_Highlight114,_Feather114);
+            half window=Glint(glintUv,_Highlight114,_Feather114);
             // The rules always read as glaze or glass, also on matt/no-glint Swiss ceramic.
-            half finishWindow=(smoothFace || _Glass>0) ? Glint(uv,1,0) : window;
+            half finishWindow=(smoothFace || _Glass>0) ? Glint(glintUv,1,0) : window;
             if(gold)
             {
                 half3 metal=lerp(_GoldShade114.rgb,_Gold114.rgb,smoothstep(.06,.49,diagonal));
@@ -94,7 +119,7 @@ Shader "DiceCraft/Art114/Body"
                 float brush=sin(uv.y*1050+uv.x*24);
                 brush*=saturate(1-fwidth(uv.y)*190);
                 metal*=.985+.015*brush;
-                float borderDistance=abs(max(abs(uv.x),abs(uv.y))-.36);
+                float borderDistance=abs(edge);
                 metal=lerp(metal,_GoldShade114.rgb,.57*(1-smoothstep(.002,.006+fwidth(borderDistance),borderDistance)));
                 half sweep=_GoldPhase114>=0?1-smoothstep(.015,.09,abs(diagonal-lerp(-.1,1.1,_GoldPhase114))):0;
                 half3 coating=metal*(.88+.12*l);

@@ -40,13 +40,13 @@ namespace DiceCraft
             public MeshRenderer body;
             public MeshFilter outlineFilter;
             public MeshRenderer outlineRenderer;
-            public readonly MeshFilter[] faces = new MeshFilter[6];
-            public readonly MeshRenderer[] faceRenderers = new MeshRenderer[6];
+            public readonly DieShape117 shape;
+            public readonly MeshFilter[] faces;
+            public readonly MeshRenderer[] faceRenderers;
             public bool hovered114;
-            public readonly float[] finishFlags114 = new float[6];
-            public readonly int[] faceKeys = { -1, -1, -1, -1, -1, -1 };
-            public readonly int[] faceColors = { -1, -1, -1, -1, -1, -1 };
-            public readonly bool[] faceStyled = new bool[6];
+            public readonly float[] finishFlags114;
+            public readonly int[] faceKeys, faceColors;
+            public readonly bool[] faceStyled;
             public Quaternion target, previousOrientation, compensation;
             public Vector3 resting, previousCenter, initialOffset;
             public Vector3 layoutFrom, layoutScaleFrom, layoutScaleTo;
@@ -54,6 +54,13 @@ namespace DiceCraft
             public float layoutElapsed,layoutDuration;
             public bool rolling, hasDisplayed, layoutMoving, locked, lockPunch, pending07, lockTrack07;
             public int displayFrame, clipIndex;
+            public Visual(DieShape117 shape)
+            {
+                this.shape = shape; int n = shape.FaceCount;
+                faces = new MeshFilter[n]; faceRenderers = new MeshRenderer[n]; finishFlags114 = new float[n];
+                faceKeys = new int[n]; faceColors = new int[n]; faceStyled = new bool[n];
+                InvalidateFaces114(this);
+            }
         }
         private sealed class MotionClip
         {
@@ -108,7 +115,7 @@ namespace DiceCraft
         public float LayoutDuration { get; set; } = LayoutTransitionSeconds;
         public bool Paused { get; set; }
         public int CachedFaceMeshCount => cachedMeshCount;
-        public int PooledVisualCount => spareVisuals.Count;
+        public int PooledVisualCount => spareVisuals.Count + spareOctahedra117.Count;
         public int ImportedRollClipCount
         {
             get
@@ -120,7 +127,8 @@ namespace DiceCraft
             }
         }
         public static readonly Vector3[] Normals = { Vector3.up, Vector3.forward, Vector3.right, Vector3.left, Vector3.back, Vector3.down };
-        public static int FaceIndex(string id) { return string.IsNullOrEmpty(id) ? 0 : Mathf.Clamp(int.Parse(id.Substring(1))-1,0,5); }
+        /// <summary>The place of a face among its die's faces, from the number in its id.</summary>
+        public static int FaceIndex(string id) { return string.IsNullOrEmpty(id) ? 0 : Mathf.Clamp(int.Parse(id.Substring(1))-1,0,DieShape117.MostFaces-1); }
         public void Hide() { foreach(var v in visuals.Values) v.root.SetActive(false); }
 
         /// <summary>The actual transform that owns the visible physical faces, including during a roll.</summary>
@@ -175,11 +183,15 @@ namespace DiceCraft
                 faceProperties = new MaterialPropertyBlock();
                 baseColorId = Shader.PropertyToID("_BaseColor");
             }
-            if(!visuals.TryGetValue(id,out Visual v))
+            // V1.1.7 (A2): a die that became the other kind (骰子复制) changes its model here, in one step.
+            var shape = ShapeOf117(d); bool hovered = false;
+            if(visuals.TryGetValue(id,out Visual v) && v.shape != shape) { hovered = v.hovered114; Retire117(id, v); v = null; }
+            if(v == null)
             {
-                v = spareVisuals.Count > 0 ? spareVisuals.Pop() : CreateVisual();
+                var spares = SparesOf117(shape);
+                v = spares.Count > 0 ? spares.Pop() : CreateVisual(shape);
                 v.root.name = id;
-                v.hasDisplayed = false; v.hovered114 = false;
+                v.hasDisplayed = false; v.hovered114 = hovered;
                 v.layoutMoving = false; v.locked = v.pending07 = v.lockTrack07 = false;
                 v.rollPivot.localPosition = Vector3.zero;
                 v.rollPivot.localRotation = Quaternion.identity;
@@ -200,13 +212,13 @@ namespace DiceCraft
             // V1.1 (W11, B4): before the first throw of a hand a die rests on a face and turn of its own (stable per die id)
             // instead of every die showing face 1. Presentation only; the shown face is that face's permanent pip.
             int rest=current;float yaw=restingYaw;
-            if(RestVariety11&&hand!=null&&!hand.hasRolled&&!hand.isLocked&&!preview&&!dragged){uint h=RestHash11(id);rest=(int)(h%6);yaw=6+(h/6%27);}
-            v.target=previewRotation ?? Quaternion.AngleAxis(yaw,Vector3.up)*Quaternion.FromToRotation(Normals[rest],Vector3.up);
+            if(RestVariety11&&hand!=null&&!hand.hasRolled&&!hand.isLocked&&!preview&&!dragged){uint h=RestHash11(id),n=(uint)shape.FaceCount;rest=(int)(h%n);yaw=6+(h/n%27);}
+            v.target=previewRotation ?? RestingPose117(shape,rest,yaw);
             // Intersect at the final centre height; raising the die afterwards would shift its screen hit.
             // A held preview rotates in place on its bounding sphere, while a resting die touches the felt.
             bool held = preview && (id == PreviewId || !castShadows);
             float bevel = printed114 ? .14f : .10f;
-            float support = held ? .87f * size + .02f : SupportHeight114(v.target, size, bevel) + .004f;
+            float support = held ? .87f * size + .02f : SupportHeight117(shape, v.target, size, bevel) + .004f;
             var plane = new Plane(Vector3.up, Vector3.up * (FeltHeight114 + support));
             Vector2 screen=designRoot!=null?RectTransformUtility.WorldToScreenPoint(null,designRoot.TransformPoint(new Vector3(uiCenter.x,-uiCenter.y,0))):new Vector2(uiCenter.x/1920f*Screen.width,(1-uiCenter.y/1080f)*Screen.height);
             Ray ray=viewCamera.ScreenPointToRay(screen);
@@ -242,32 +254,36 @@ namespace DiceCraft
                 v.rollPivot.localScale = Vector3.one;
                 if (!v.layoutMoving) v.pivot.localRotation=v.target;
             }
-            v.bodyFilter.sharedMesh=bodyMesh;
-            v.outlineFilter.sharedMesh=bodyMesh;v.outlineRenderer.sharedMaterial=outlineMaterial;v.outlineRenderer.enabled=outlineMaterial!=null;
+            var body = shape.Octahedral ? DieModel117.Eight.body : bodyMesh;
+            v.bodyFilter.sharedMesh=body;
+            v.outlineFilter.sharedMesh=body;v.outlineRenderer.sharedMaterial=outlineMaterial;v.outlineRenderer.enabled=outlineMaterial!=null;
             Material material=d.isGlass ? glassMaterial : bodyMaterial;
             if (v.body.sharedMaterial != material) v.body.sharedMaterial=material;
             ApplyTemporaryShadow071(v,d,held);
-            for(int f=0;f<6;f++)
+            var meshes = shape.Octahedral ? numeralMeshes117 : faceMeshes;
+            for(int f=0;f<shape.FaceCount;f++)
             {
                 var state=d.faces[f]; int pip=hand!=null && hand.hasRolled && f==current ? hand.currentPip : state.permanentPip;
-                if (pip < 1 || pip > 6) throw new ArgumentOutOfRangeException(nameof(pip));
+                if (pip < 1 || pip > shape.HighestPrint) throw new ArgumentOutOfRangeException(nameof(pip));
                 int texture = state.texture == "smooth" ? 1 : state.texture == "rough" ? 2 : 0;
                 int marks = printed114 ? Mathf.Clamp(state.baseWeight-1, 0, 4) : 0;
-                int key = (pip-1) * 6 + (state.isGold ? 3 : 0) + texture + marks*36;
+                int key = (pip-1) * 6 + (state.isGold ? 3 : 0) + texture + marks*6*shape.HighestPrint;
+                bool wideLip = shape.Octahedral && d.isGlass && !state.isGold; if (wideLip) key += meshes.Length / 2;
                 if (v.faceKeys[f] != key || v.faces[f].sharedMesh == null)
                 {
-                    if (faceMeshes[key] == null)
+                    if (meshes[key] == null)
                     {
-                        if (printed114) faceMeshes[key] = MakeFace114(pip, state.isGold, marks);
+                        if (shape.Octahedral) meshes[key] = MakeNumeral117(pip, state.isGold, marks, wideLip);
+                        else if (printed114) meshes[key] = MakeFace114(pip, state.isGold, marks);
                         else
                         {
-                            faceMeshes[key] = MakeFace(pip,state.isGold,state.texture);
-                            AddFinish073(faceMeshes[key],state.isGold,state.texture);
+                            meshes[key] = MakeFace(pip,state.isGold,state.texture);
+                            AddFinish073(meshes[key],state.isGold,state.texture);
                         }
-                        faceMeshes[key].name = "Pips_" + pip + "_" + (state.isGold ? "Gold_" : "Plain_") + texture + (printed114 ? "_114" : "");
+                        meshes[key].name = "Pips_" + pip + "_" + (state.isGold ? "Gold_" : "Plain_") + texture + (wideLip ? "_117Glass" : shape.Octahedral ? "_117" : printed114 ? "_114" : "");
                         cachedMeshCount++;
                     }
-                    v.faces[f].sharedMesh=faceMeshes[key];
+                    v.faces[f].sharedMesh=meshes[key];
                     v.faceKeys[f]=key;
                 }
                 int color = state.baseColor == "red" ? 0 : 1;
@@ -291,9 +307,9 @@ namespace DiceCraft
             return v;
         }
 
-        private Visual CreateVisual()
+        private Visual CreateVisual(DieShape117 shape)
         {
-            var v=new Visual();
+            var v=new Visual(shape);
             v.root=new GameObject("DiceRoot");v.root.transform.SetParent(transform,false);
             v.rollPivot=new GameObject("RollPivot").transform;v.rollPivot.SetParent(v.root.transform,false);
             v.pivot=new GameObject("FaceOrientation").transform;v.pivot.SetParent(v.rollPivot,false);
@@ -301,10 +317,10 @@ namespace DiceCraft
             v.bodyFilter=body.GetComponent<MeshFilter>();v.body=body.GetComponent<MeshRenderer>();
             var outline=new GameObject("InkContour",typeof(MeshFilter),typeof(MeshRenderer));outline.transform.SetParent(v.pivot,false);
             v.outlineFilter=outline.GetComponent<MeshFilter>();v.outlineRenderer=outline.GetComponent<MeshRenderer>();v.outlineRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-            for(int f=0;f<6;f++)
+            for(int f=0;f<shape.FaceCount;f++)
             {
-                var face=new GameObject("Face_F"+(f+1).ToString("00"),typeof(MeshFilter),typeof(MeshRenderer));face.transform.SetParent(v.pivot,false);
-                face.transform.localPosition=Normals[f]*.502f;face.transform.localRotation=Quaternion.FromToRotation(Vector3.forward,Normals[f]);
+                var face=new GameObject(shape.FaceObjectName(f),typeof(MeshFilter),typeof(MeshRenderer));face.transform.SetParent(v.pivot,false);
+                face.transform.localPosition=shape.Normals[f]*DieShape117.FaceDistance;face.transform.localRotation=shape.FaceFrame(f);
                 v.faces[f]=face.GetComponent<MeshFilter>();v.faceRenderers[f]=face.GetComponent<MeshRenderer>();
             }
             ApplyLayer073(v);
@@ -395,6 +411,7 @@ namespace DiceCraft
                 v.rollPivot.localRotation=rotation*Quaternion.Slerp(v.compensation,Quaternion.identity,alignment);
                 v.rollPivot.localPosition=position+Vector3.up*baseLift+Vector3.Lerp(v.initialOffset,Vector3.zero,Mathf.SmoothStep(0,1,Mathf.Clamp01(t*9)));
                 v.rollPivot.localScale=Vector3.one;
+                if(v.shape.Octahedral)KeepAboveFelt117(v);
                 UpdateFaceVisibility(v);
             }
             if(t>=1) FinishRoll();
@@ -404,7 +421,8 @@ namespace DiceCraft
         {
             if(viewCamera==null||visual.pivot==null)return;
             Vector3 towardCamera=viewCamera.orthographic?-viewCamera.transform.forward:(viewCamera.transform.position-visual.pivot.position).normalized;
-            for(int f=0;f<6;f++)visual.faceRenderers[f].enabled=Vector3.Dot(visual.pivot.TransformDirection(Normals[f]),towardCamera)>.001f;
+            var normals=visual.shape.Normals;
+            for(int f=0;f<normals.Length;f++)visual.faceRenderers[f].enabled=Vector3.Dot(visual.pivot.TransformDirection(normals[f]),towardCamera)>.001f;
         }
 
         private void EnsureMotionClips()
@@ -460,12 +478,7 @@ namespace DiceCraft
             // Reusing by dieId during that pass preserves the previous pose for animations.
             unusedIds.Clear();
             foreach(var pair in visuals) if(!pair.Value.root.activeSelf) unusedIds.Add(pair.Key);
-            for(int i=0;i<unusedIds.Count;i++)
-            {
-                Visual v=visuals[unusedIds[i]];visuals.Remove(unusedIds[i]);
-                v.hasDisplayed=false;v.rolling=false;v.layoutMoving=false;v.root.name="PooledDie";
-                if(spareVisuals.Count<33) spareVisuals.Push(v);else Destroy(v.root);
-            }
+            for(int i=0;i<unusedIds.Count;i++)Retire117(unusedIds[i],visuals[unusedIds[i]]);
         }
         private static Mesh MakeFace(int pip,bool gold,string texture)
         {
@@ -527,7 +540,7 @@ namespace DiceCraft
         void OnDisable() { FinishRoll(); }
         void OnDestroy()
         {
-            for(int i=0;i<faceMeshes.Length;i++) if(faceMeshes[i]!=null) Destroy(faceMeshes[i]);
+            foreach(var meshes in new[]{faceMeshes,numeralMeshes117}) foreach(var mesh in meshes) if(mesh!=null) Destroy(mesh);
             if(sampleRoot!=null) Destroy(sampleRoot);
         }
     }

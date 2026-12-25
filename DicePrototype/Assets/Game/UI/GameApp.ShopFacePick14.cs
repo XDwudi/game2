@@ -19,7 +19,20 @@ namespace DiceCraft
         /// identical candidates.</summary>
         public struct DieName14 { public string title,subtitle; public bool same; }
         private static readonly string[] ColourWords14={"全蓝","蓝五面","蓝面多","红蓝各半","红面多","红五面","全红"};
-        private static readonly string[] CountWords14={"","一","两","三","四","五","六"};
+        private static readonly string[] ColourWords117={"全蓝","蓝七面","蓝面多","蓝面多","红蓝各半","红面多","红面多","红七面","全红"};
+        private static readonly string[] CountWords14={"","一","两","三","四","五","六","七","八"};
+        /// <summary>V1.1.7 (A2): "六面" or "八面", by the number of faces.</summary>
+        private static string SidesWord117(int faces)=>faces==8?"八面":"六面";
+        /// <summary>The thresholds of 大点, 小点 and the repeat: the price thresholds of the die's own kind.</summary>
+        private GenerationConfig Marks117(DieInstance die)
+        {
+            var kind=Config.KindOf(die.faces);
+            return new GenerationConfig{highSumThreshold=kind.highSumThreshold,smallSumThreshold=kind.smallSumThreshold,maxRepeatThreshold=kind.maxRepeatThreshold};
+        }
+        /// <summary>A die's name where it stands by itself (the face pick, the hovers): V1.1.7 A2B, an eight-sided die says its
+        /// kind first. The cards of the shelf and the loot keep the short name beside their cut-cornered tiles.</summary>
+        private DieName14 DieTitle117(DieInstance die){var name=DieTitle14(die,Marks117(die));name.title=KindWord117(die)+name.title;return name;}
+        private string KindWord117(DieInstance die)=>EightSided117(die)?"八面骰 · ":"";
         /// <summary>The words of a die in priority order: special (玻璃, 金面 N), colour (by the number of red faces), size
         /// (大点 / 小点, the new-die price thresholds), repeat (三个 6: the largest group of equal pips, the higher pip on a
         /// tie, from the price's repeat threshold).</summary>
@@ -29,11 +42,11 @@ namespace DiceCraft
             if(die==null||die.faces==null)return words;
             if(die.isGlass)words.Add("玻璃");
             int gold=die.faces.Count(f=>f.isGold);if(gold>0)words.Add("金面 "+gold);
-            int red=Mathf.Clamp(die.faces.Count(f=>f.baseColor=="red"),0,6);words.Add(ColourWords14[red]);
+            int red=die.faces.Count(f=>f.baseColor=="red");words.Add((die.faces.Length==8?ColourWords117:ColourWords14)[red]);
             int sum=die.faces.Sum(f=>f.permanentPip);
             if(sum>=g.highSumThreshold)words.Add("大点");else if(sum<=g.smallSumThreshold)words.Add("小点");
             var top=die.faces.GroupBy(f=>f.permanentPip).OrderByDescending(x=>x.Count()).ThenByDescending(x=>x.Key).First();
-            if(top.Count()>=g.maxRepeatThreshold){repeat=CountWords14[Mathf.Clamp(top.Count(),0,6)]+"个 "+top.Key.ToString(CultureInfo.InvariantCulture);words.Add(repeat);}
+            if(top.Count()>=g.maxRepeatThreshold){repeat=CountWords14[Mathf.Clamp(top.Count(),0,8)]+"个 "+top.Key.ToString(CultureInfo.InvariantCulture);words.Add(repeat);}
             return words;
         }
         /// <summary>One die's name on its own: the first two words, and 点数和 N.</summary>
@@ -47,15 +60,16 @@ namespace DiceCraft
         private static string PipList14(DieInstance die,string colour)=>string.Join(" ",die.faces.Where(f=>f.baseColor==colour).Select(f=>f.permanentPip).OrderByDescending(p=>p).Select(p=>p.ToString(CultureInfo.InvariantCulture)));
         /// <summary>
         /// The names of the dice on sale together (SHOP_LAYOUT 5.1): when two share a title, each adds its next unused word
-        /// (the repeat, then "和 N"); dice with the same six faces are equal and the second is tagged 同款; otherwise each
+        /// (the repeat, then "和 N"); dice with the same faces are equal and the second is tagged 同款; otherwise each
         /// adds its red faces' sum ("红 12"), and if they still share it their subtitles list the pips by colour.
         /// </summary>
-        public static DieName14[] DieTitles14(DieInstance[] dice,GenerationConfig g)
+        public static DieName14[] DieTitles14(DieInstance[] dice,GenerationConfig g)=>DieTitles14(dice,_=>g);
+        private static DieName14[] DieTitles14(DieInstance[] dice,Func<DieInstance,GenerationConfig> marks)
         {
             var names=new DieName14[dice.Length];var titles=new List<string>[dice.Length];var extra=new List<string>[dice.Length];
             for(int i=0;i<dice.Length;i++)
             {
-                var words=DieWords14(dice[i],g,out string repeat);titles[i]=words.Take(2).ToList();
+                var words=DieWords14(dice[i],marks(dice[i]),out string repeat);titles[i]=words.Take(2).ToList();
                 int sum=dice[i].faces.Sum(f=>f.permanentPip);
                 extra[i]=new List<string>();if(repeat!=null)extra[i].Add(repeat);extra[i].Add("和 "+sum.ToString(CultureInfo.InvariantCulture));
                 names[i]=new DieName14{subtitle="点数和 "+sum.ToString(CultureInfo.InvariantCulture)};
@@ -72,7 +86,7 @@ namespace DiceCraft
                 foreach(int i in different)
                 {
                     int red=dice[i].faces.Count(f=>f.baseColor=="red");
-                    if(red>0&&red<6)titles[i].Add("红 "+dice[i].faces.Where(f=>f.baseColor=="red").Sum(f=>f.permanentPip).ToString(CultureInfo.InvariantCulture));
+                    if(red>0&&red<dice[i].faces.Length)titles[i].Add("红 "+dice[i].faces.Where(f=>f.baseColor=="red").Sum(f=>f.permanentPip).ToString(CultureInfo.InvariantCulture));
                 }
             }
             foreach(var tie in Ties())
@@ -89,7 +103,7 @@ namespace DiceCraft
             for(int i=0;i<dice.Length;i++)names[i].title=Title(i);
             return names;
         }
-        private DieName14[] DieTitles14(DieInstance[] dice)=>DieTitles14(dice,Config.generation);
+        private DieName14[] DieTitles14(DieInstance[] dice)=>DieTitles14(dice,Marks117);
 
         // ================================================================ face pick on the table (SHOP_LAYOUT 7)
         // v1.1.1 (W7b, RULES_DELTA 7.1 and 9.2): a per-face upgrade takes one or two faces of the same die (the limit is
@@ -214,7 +228,7 @@ namespace DiceCraft
         private string OwnedDieLabel14(string dieId)
         {
             var dice=ViewState.dice.OrderBy(d=>d.createdSerial).ToList();int at=dice.FindIndex(d=>d.dieId==dieId);
-            return at<0?"骰子":"第 "+(at+1)+" 颗 · "+DieTitle14(dice[at],Config.generation).title;
+            return at<0?"骰子":"第 "+(at+1)+" 颗 · "+DieTitle117(dice[at]).title;
         }
         /// <summary>Why the chosen target cannot be bought (SHOP_LAYOUT 7.2, last column), or null.</summary>
         private string FacePickReason14(ShopOffer offer,FacePick14 pick)
@@ -260,7 +274,7 @@ namespace DiceCraft
                 case "U04":return "这一面已经是蓝色，换一个面";
                 case "U05":return "这颗已经是玻璃骰，换一颗";
                 case "U06":return "这一面已经镀金，换一个面";
-                case "U08":return "这一面已经是 "+Config.maxPipValue+" 点，换一个面";
+                case "U08":return "这一面已经是 "+Config.MaxPip(die)+" 点，换一个面";
                 case "U09":return "这一面已经是 "+Config.minPipValue+" 点，换一个面";
                 case "U10":return "这一面的权重已到上限 "+Config.maxFaceWeight+"，换一个面";
                 case "U11":return "对面已经和这一面相同，换一个面";
@@ -291,7 +305,7 @@ namespace DiceCraft
             if(offer.category=="new_die")
             {
                 // v1.1.3 (RULES_DELTA 4): the chosen die leaves (no refund, not a sale) and the new one joins.
-                change=OwnedDieLabel14(die.dieId)+" → "+DieTitle14(offer.die,Config.generation).title;
+                change=OwnedDieLabel14(die.dieId)+" → "+DieTitle117(offer.die).title;
                 note="换下的骰子连同它的改造一起移除，不退金币；骰子仍是 "+ViewState.dice.Count(d=>d.lifetime=="permanent")+" 颗";return;
             }
             // v1.1.1 (W7b, RULES_DELTA 7.1): two faces show both changes, one line each in face order; the notes that
@@ -331,9 +345,9 @@ namespace DiceCraft
                 // p1.1.1 (RULES_DELTA 7.2): a gold face adds to the bonus line and a newly gilded face gains weight.
                 case "U06":changed.isGold=true;changed.baseWeight=Math.Min(Config.maxFaceWeight,changed.baseWeight+Config.gildedFaceWeightDelta);note=GoldFaceText111+"；"+GildWeightText111(face);break;
                 case "U07":
-                    change=FaceText14(face)+" → 随机变成 "+string.Join("、",Enumerable.Range(Config.minPipValue,Config.maxPipValue-Config.minPipValue+1).Where(n=>n!=face.permanentPip))+" 之一";
+                    change=FaceText14(face)+" → 随机变成 "+string.Join("、",Enumerable.Range(Config.minPipValue,Config.MaxPip(die)-Config.minPipValue+1).Where(n=>n!=face.permanentPip))+" 之一";
                     note="颜色、纹理、黄金不变；买下时才抽";return;
-                case "U08":changed.permanentPip=Math.Min(Config.maxPipValue,changed.permanentPip+1);break;
+                case "U08":changed.permanentPip=Math.Min(Config.MaxPip(die),changed.permanentPip+1);break;
                 case "U09":changed.permanentPip=Math.Max(Config.minPipValue,changed.permanentPip-1);break;
                 case "U10":changed.baseWeight=Math.Min(Config.maxFaceWeight,changed.baseWeight+1);note="更容易掷出这一面";break;
                 case "U11":
@@ -348,7 +362,7 @@ namespace DiceCraft
         }
 
         /// <summary>The face-pick panel in place of 买骰子 and 改骰面: the good, a prompt, the chosen die (real, turnable, turning to
-        /// the chosen face) with its six faces, the change and the price, and the buttons.</summary>
+        /// the chosen face) with its faces, the change and the price, and the buttons.</summary>
         private void FacePickPanel14(ShopLayout14 l)
         {
             var offer=FacePickOffer14;var pick=facePick14;if(offer==null)return;
@@ -375,7 +389,7 @@ namespace DiceCraft
             if(step=="S1")
             {
                 // v1.1.3 (RULES_DELTA 4): a new die names itself; the die chosen below leaves for it.
-                Line("FacePickShort14",newDie?"新骰子："+DieTitle14(offer.die,Config.generation).title:ShortText11(offer.contentId),20,ink,false);
+                Line("FacePickShort14",newDie?"新骰子："+DieTitle117(offer.die).title:ShortText11(offer.contentId),20,ink,false);
                 string prompt=offer.contentId=="U05"?"选一颗骰子，整颗变成玻璃骰":offer.contentId=="O04"?"选一颗要删除的骰子":newDie?"选一颗要被替换的骰子":"在我的骰子里选一颗";
                 Line("FacePickPrompt14",prompt,20,ink,true);
             }
@@ -392,8 +406,9 @@ namespace DiceCraft
                 if (step == "S2")
                 {
                     // V1.1.7 S1: two rows of face buttons (a die with more than six faces) take the height from the big die.
-                    float size = FaceRows117(die.faces.Length, false) > 1 ? 112 : 192;
-                    DieView073(panel, "FacePickDie14", "facepick-"+die.dieId, die, x+(w-size)*.5f, y, size, size, 1.32f, faceClick: choose);
+                    // It is drawn as tall as the place it has (V1.1.7 A2: an eight-sided die of size 1 stands 124 units high).
+                    bool rows = FaceRows117(die.faces.Length, false) > 1; float size = rows ? 136 : 192;
+                    DieView073(panel, "FacePickDie14", "facepick-"+die.dieId, die, x+(w-size)*.5f, y, size, size, rows ? 1.08f : 1.32f, faceClick: choose);
                     y += size+4;
                 }
                 else
@@ -424,6 +439,8 @@ namespace DiceCraft
                 {
                     FacePickChange14(offer,pick,out string change,out string note);
                     string reason=FacePickReason14(offer,pick);
+                    // V1.1.7 A2B: with 八面骰 in it, an exchange too long for one line has the old die on one and the new on the next.
+                    if(newDie&&(EightSided117(die)||EightSided117(offer.die))&&PreferredWidth11(change,20)>w)change=change.Replace(" → ","\n→ ");
                     Line("PurchasePreviewBody",change,20,ink,true);
                     if(reason!=null)Line("PurchaseUnavailable",reason,20,ink,false);
                     else if(note!=null)Line("FacePickNote14",note,20,ink,false);

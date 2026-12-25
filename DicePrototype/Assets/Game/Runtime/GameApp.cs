@@ -59,6 +59,7 @@ namespace DiceCraft
             InitializePresentation07();
             main=UiKit.Rect(canvas.transform,"Screen",0,0,1920,1080); overlay=UiKit.Rect(canvas.transform,"ModalLayer",0,0,1920,1080);
             InitializeDisplay();
+            table.Rules117=Config; // V1.1.7 (A2): the table asks the rules which kind a die is
             InitializeUiDice073();
             table.RestVariety11=true; // V1.1 (W11, B4): unthrown dice rest on varied faces
 
