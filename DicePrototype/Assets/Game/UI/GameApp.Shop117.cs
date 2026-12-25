@@ -118,7 +118,7 @@ namespace DiceCraft
             var slot=UiKit.Rect(panel,name,x,y,w,h);Color ink=LabelOn11(panel,UiKit.Muted);
             UiKit.Component<DashedFrame117>(slot.gameObject).Configure(Alpha14(ink,.55f),2);
             if(note==null)return;
-            var label=FitLine13(slot,"ClosedNote117",note,8,0,w-16,18,ink,TextAlignmentOptions.Center,false);
+            var label=FitLine13(slot,"ClosedNote117",note,8,0,w-16,20,ink,TextAlignmentOptions.Center,false);
             CenterLabelInk24(label,0,h);
         }
 
