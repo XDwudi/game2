@@ -300,6 +300,9 @@ namespace DiceCraft.Core.Tests
         // an object -> explicit bindings with a null value kept as "no target"; a synthetic die without six-face data
         // (faces [], faceId "") gets face id F01, no face copy and a six-face sum of 21, and reads colour and gold from
         // dice[].color / .gold. randomChoices[].ticket (the reference's own ticket number) is not passed on.
+        // v1.1.7 (docs/specs/v117/RULES_DELTA.md 2.1, 3; V117ReferenceTests): faces[].faceId E01-E08 is an eight-sided die, and
+        // so is a synthetic die (faces []) with faceId "E01", whose sum is 36; the optional input.trait is null or
+        // { "definitionId": "C83", "growth": 450 }.
         public static SubmissionSnapshot Snapshot(V113GoldenCase example, GameConfig cfg)
         {
             var input = example.input;
@@ -318,6 +321,7 @@ namespace DiceCraft.Core.Tests
                 disabledControllerIds = Strings(input["disabledControllerIds"]), stageHandsUsed = Strings(input["stageHandsUsed"]),
                 stageScoreBefore = Str(input, "stageScoreBefore"), stageTarget = Str(input, "stageTarget"),
                 mimicBindings = bindings,
+                trait = input.TryGetValue("trait", out object rawTrait) && rawTrait != null ? new TraitState { definitionId = Str(Obj(rawTrait), "definitionId"), state = new ControllerDynamicState { growth = Num(Obj(rawTrait), "growth") } } : null,
                 handLevels = List(input["handLevels"]).Select(Obj).Select(h => new HandLevel { handId = Str(h, "handId"), level = Int(h, "level") }).ToArray(),
                 colorLevels = List(input["colorLevels"]).Select(Obj).Select(h => new HandLevel { handId = Str(h, "handId"), level = Int(h, "level") }).ToArray(),
                 // v1.1.6 (W4 reading G-03): the optional inputs of the p1.1.6 file. randomChoices[].position is the position
@@ -342,7 +346,10 @@ namespace DiceCraft.Core.Tests
                     var faces = List(d["faces"]).Select(Obj).Select(f => new FaceState { faceId = Str(f, "faceId"), permanentPip = Int(f, "pip"), baseColor = Str(f, "color"), texture = Str(f, "texture"), isGold = Flag(f, "gold"), baseWeight = Str(f, "faceId") == Str(d, "faceId") ? upWeight : 1 }).ToArray();
                     if (faces.Length == 0 && upWeight != 1) throw new InvalidDataException(example.id + ": upFaceWeight on a die without six-face data.");
                     if (faces.Length == 0)
-                        return new SubmissionDie { dieId = Str(d, "dieId"), faceId = "F01", currentPip = Int(d, "pip"), currentColor = Str(d, "color"), isGold = Flag(d, "gold"), isGlass = Flag(d, "glass"), permanentSixFaceSum = 21, lifetime = Str(d, "lifetime") };
+                    {
+                        bool eight = Str(d, "faceId") == "E01";
+                        return new SubmissionDie { dieId = Str(d, "dieId"), faceId = eight ? "E01" : "F01", currentPip = Int(d, "pip"), currentColor = Str(d, "color"), isGold = Flag(d, "gold"), isGlass = Flag(d, "glass"), permanentSixFaceSum = eight ? 36 : 21, lifetime = Str(d, "lifetime") };
+                    }
                     var up = faces.Single(f => f.faceId == Str(d, "faceId"));
                     return new SubmissionDie { dieId = Str(d, "dieId"), faceId = Str(d, "faceId"), currentPip = Int(d, "pip"), currentColor = up.baseColor, isGold = up.isGold, isGlass = Flag(d, "glass"),
                         permanentSixFaceSum = faces.Sum(f => f.permanentPip), permanentFacesCopy = faces, lifetime = Str(d, "lifetime") };

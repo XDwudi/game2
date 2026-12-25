@@ -47,3 +47,11 @@ T-107 要注意：以前调用的 `Art073CaptureTour.VerifyCoreTrace116` 现在�
 | `Session/P116Recordings.cs` | 不是测试，是上面 T-104、T-106、T-107 共用的还原办法 |
 | `Presentation/V117TraitViewTests.cs` | 特性的名字和读数、七套骰组的格子、失效的偏好读成标准、回执里特性单独成来源（六套各一例触发、五套一例不触发） |
 | `Presentation/V116SetRecordTests.cs` 里加一条 | p1.1.6 记录里的 `blue`、`crowd` 不读、原文保留 |
+| `Rules/V117Hand.cs` | 不是测试：一行写一手（`E7r` 是八面骰 7 点面朝上、红），只搭提交快照，不算分 |
+| `Rules/V117ScoreTests.cs` | 第 2.4 节的表逐行（每行至少两例，含 7、8）；两种骰子混着交 41 例；特性触发、不触发、与同类卡和 C41、C47、C151、C152、C161 并存、成长减半与倍率减半；一条测试数每类的例数，不够就失败；C119 一星与钻石、C118、C126、C127 的改面计划；C161 数不到特性 |
+| `Rules/V117DieKindTests.cs` | 种类、对面、点数上限；概率向量（标准、纹理、不等权重、I04、I05、C34、C35、两种偏向同时）；两种骰子与七套骰组的配置，以及配置检查的拒绝；预算与图鉴读特性 |
+| `Rules/V117ReferenceTests.cs` | 给独立参考的对拍入口：读 `cases` 与 `functions.probability`，写出全部计分字段；用 `GoldenScoresV116.json` 的全部样例核对写出的字段一个不少 |
+| `Session/V117DiceSessionTests.cs` | 精雕、C36、C37、C115、C120、C121、C126、C127、C123、C119 在两种骰子上；C07 两个方向（钻石、临时骰、养成计数、本手记录）；C07 之后同一手的其他改面；I03、I04；明星点数；商店与 C116 的骰子逐次抽签；报价；L5；临时骰 |
+| `Session/V117TraitSessionTests.cs` | 六个特性第一手就计分；C81、C83 跨关成长；成长减半时的读数；带进无尽；货架、刷新、L1、L2、C112 不出同名卡（按抽签范围核对）；B25 抽不到；工作台没有特性；读档校验正反例；七套骰组存档往返 |
+
+`V113GoldenTests.cs` 的 `V113Golden.Snapshot` 能多读两样东西：输入里可选的 `trait`，和面编号 `E01` 的合成骰。原有样例和断言没有动。
