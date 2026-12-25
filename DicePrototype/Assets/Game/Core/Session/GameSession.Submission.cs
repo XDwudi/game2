@@ -713,72 +713,101 @@ namespace DiceCraft.Core
 
         /// <summary>v1.1.7 (RULES_DELTA 2.3-c, 5-b): I04 without a die in the pool that has a face with its kind's highest pip.</summary>
         public const string NoHighestFace = "需要骰池里有带最大点数面的骰子（六面骰 6 点，八面骰 8 点），且本手还能掷。";
+        private const string RemoteNeedsTwoDice = "请选 2 颗骰池里的骰子并各选一个点数。";
+
+        // ---- v1.1.7: what an item needs, in one place for the command and for the interface ----
+        /// <summary>Why no item, or not this one, can be used at this moment: the phase, the inventory, the boss that forbids items.</summary>
+        private string ItemGate(RunState s, string itemInstanceId, out OwnedItem item)
+        {
+            item = null;
+            if (s == null) return NoRunYet;
+            if (s.hand == null || !InStage(s) || (s.phase != "HandReady" && s.phase != "Selecting")) return WrongPhase;
+            item = s.inventory.FirstOrDefault(x => x.instanceId == itemInstanceId);
+            if (item == null) return "道具不存在或已使用。";
+            return Fx(s, "NoItems") && item.contentId != "I08" ? ItemsForbidden : null;
+        }
+        /// <summary>What this kind of item needs beyond ItemGate, or null when nothing is missing. The dice and pips asked of I03
+        /// belong to the command and are checked there; here it needs a roll that Roll accepts and two dice in the pool.</summary>
+        private string ItemNeeds(RunState s, string contentId)
+        {
+            var h = s.hand; bool locked = s.phase == "Selecting" && h.hasRolled && h.orderedLockedIds.Count > 0;
+            switch (contentId)
+            {
+                case "I01": return !locked ? "红色浪潮需要先锁定至少 1 颗骰子。" : h.redWave ? "本手红色浪潮已经生效。" : h.blueWave ? "本手蓝色浪潮已经生效，不能再用红色浪潮。" : null;
+                case "I02":
+                    if (s.phase != "HandReady") return "临时骰子在本手第一次掷骰前才能用。";
+                    // v1.1.6 (DIAMOND_PARAMS C136): while a diamond C136 is held the temporary cap is its temporaryDiceCap (4).
+                    if (s.dice.Count < (s.isDebug ? cfg.debug.maxDice : cfg.maxActiveDice) && (s.isDebug || s.dice.Count(x => x.lifetime == "stage_temporary") < TemporaryDiceCap(s))) return null;
+                    return s.isDebug ? $"骰子已到上限（总数最多 {cfg.debug.maxDice} 颗）。" : $"骰子已到上限（临时骰最多 {TemporaryDiceCap(s)} 颗，总数最多 {cfg.maxActiveDice} 颗）。";
+                case "I03": return s.dice.Count(x => !h.orderedLockedIds.Contains(x.dieId)) < 2 ? RemoteNeedsTwoDice : RollRefusal(s);
+                case "I04": // v1.1.7 (2.3-c): the kind's highest pip
+                    return h.largeBuff ? "本手大数多来已经生效。" : h.rollsRemaining > 0 && s.dice.Any(x => !h.orderedLockedIds.Contains(x.dieId) && x.faces.Any(f => f.permanentPip == cfg.MaxPip(x))) ? null : NoHighestFace;
+                case "I05": // v1.1: named the card C37 by mistake (text proposal §5 error 1)
+                    return h.smallBuff ? "本手小数多来已经生效。" : h.rollsRemaining > 0 && s.dice.Any(x => !h.orderedLockedIds.Contains(x.dieId) && x.faces.Any(f => f.permanentPip == cfg.minPipValue)) ? null : "需要骰池里有带 1 点面的骰子，且本手还能掷。";
+                case "I06": case "I07": return null;
+                case "I08": return s.phase == "HandReady" && s.stage.submissionOrdinal == 0 && h.rollsUsed == 0 && ActiveModifierId(s) != null ? null : "破咒符只能在首领关第一次掷骰前、减益仍生效时使用。";
+                case "I09": return h.doubleScore ? "本手灵光一闪已经生效。" : null;
+                case "I10": return !locked ? "蓝色浪潮需要先锁定至少 1 颗骰子。" : h.blueWave ? "本手蓝色浪潮已经生效。" : h.redWave ? "本手红色浪潮已经生效，不能再用蓝色浪潮。" : null;
+                case "I11": return !locked ? "点金笔需要先锁定至少 1 颗骰子。" : FirstLockedFace(s, out _).isGold ? "第 1 颗锁定骰子朝上的面已经是黄金面。" : null;
+                case "I12":
+                    int most = s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity;
+                    return s.stage.capacity < most ? null : $"提交栏已经是最多的 {most} 格。";
+                case "I13": { var unlock = QuoteUnlock(s, null); return unlock.available ? null : unlock.error; } // spent by UnlockDie, not by UseItem
+                default: return "未知道具。";
+            }
+        }
+        private FaceState FirstLockedFace(RunState s, out DieInstance die)
+        {
+            die = FindDie(s, s.hand.orderedLockedIds[0]); string id = die.dieId; var result = s.hand.currentResults.First(x => x.dieId == id);
+            return die.faces.First(f => f.faceId == result.currentFaceId);
+        }
+        private string ItemRefusal(RunState s, string itemInstanceId) => ItemGate(s, itemInstanceId, out var item) ?? ItemNeeds(s, item.contentId);
+        /// <summary>
+        /// For the interface: why this item cannot be used now, in the words of the refused command, or null when it can. Nothing
+        /// is changed and nothing is drawn. A key ring (I13) is used by unlocking a die, so it answers for UnlockDie. Like the
+        /// command, every item is refused while dice are selected but not yet locked.
+        /// </summary>
+        public string ItemUseError(string itemInstanceId) { lock (gate) return state != null && pending.Count > 0 ? LockPendingFirst : ItemRefusal(state, itemInstanceId); }
+        /// <summary>The same for a detached view of the state, which has no selection.</summary>
+        public string ItemUseErrorIn(RunState view, string itemInstanceId) { lock (gate) return ItemRefusal(view, itemInstanceId); }
+
         private void UseItem(RunState s, SessionCommand command)
         {
-            RequirePhase(s, "HandReady", "Selecting");
-            var item = s.inventory.FirstOrDefault(x => x.instanceId == command.itemInstanceId);
-            Check(item != null, "道具不存在或已使用。");
-            Check(!Fx(s, "NoItems") || item.contentId == "I08", ItemsForbidden);
+            string refused = ItemGate(s, command.itemInstanceId, out var item); Check(refused == null, refused);
             // v1.1.1 section 8: a key ring has no effect of its own; it is spent by the UnlockDie command.
             Check(item.contentId != "I13", KeyRingUsesUnlock);
+            if (item.contentId == "I03")
+            {
+                Check(command.dieIds != null && command.targetPips != null && command.dieIds.Length == 2 && command.targetPips.Length == 2
+                    && command.dieIds.Distinct().Count() == 2, RemoteNeedsTwoDice);
+                // v1.1.7 (RULES_DELTA 2.3-d): each pip within the kind of the die it is asked of (1-6, or 1-8 on an eight-sided die).
+                for (int i = 0; i < command.dieIds.Length; i++)
+                {
+                    var asked = s.dice.FirstOrDefault(x => x.dieId == command.dieIds[i]); int highest = asked == null ? cfg.maxPipValue : cfg.MaxPip(asked);
+                    Check(command.targetPips[i] >= cfg.minPipValue && command.targetPips[i] <= highest, $"目标点数必须为1至{highest}。");
+                }
+                Check(command.dieIds.All(id => s.dice.Any(x => x.dieId == id) && !s.hand.orderedLockedIds.Contains(id)), RemoteNeedsTwoDice);
+            }
+            refused = ItemNeeds(s, item.contentId); Check(refused == null, refused);
             switch (item.contentId)
             {
-                case "I01":
-                    Check(s.phase == "Selecting" && s.hand.hasRolled && s.hand.orderedLockedIds.Count > 0, "红色浪潮需要先锁定至少 1 颗骰子。");
-                    Check(!s.hand.redWave, "本手红色浪潮已经生效。"); Check(!s.hand.blueWave, "本手蓝色浪潮已经生效，不能再用红色浪潮。"); s.hand.redWave = true;
-                    break;
+                case "I01": s.hand.redWave = true; break;
                 case "I02":
-                    Check(s.phase == "HandReady", "临时骰子在本手第一次掷骰前才能用。");
-                    // v1.1.6 (DIAMOND_PARAMS C136): while a diamond C136 is held the temporary cap is its temporaryDiceCap (4).
-                    Check(s.dice.Count < (s.isDebug ? cfg.debug.maxDice : cfg.maxActiveDice) && (s.isDebug || s.dice.Count(x => x.lifetime == "stage_temporary") < TemporaryDiceCap(s)), s.isDebug?$"骰子已到上限（总数最多 {cfg.debug.maxDice} 颗）。":$"骰子已到上限（临时骰最多 {TemporaryDiceCap(s)} 颗，总数最多 {cfg.maxActiveDice} 颗）。");
                     var d = DiceFactory.CreateStandard(cfg, s.nextDieSerial++, "stage_temporary", s.stage.stageId);
                     s.dice.Add(d); s.hand.currentResults.Add(new DieHandState { dieId = d.dieId });
                     s.lastEffects.Add(new EffectRecord { kind = "DieAdded", sourceId = "I02", dieId = d.dieId });
                     break;
-                case "I03":
-                    Check(command.dieIds != null && command.targetPips != null && command.dieIds.Length == 2 && command.targetPips.Length == 2
-                        && command.dieIds.Distinct().Count() == 2, "请选 2 颗骰池里的骰子并各选一个点数。");
-                    // v1.1.7 (RULES_DELTA 2.3-d): each pip within the kind of the die it is asked of (1-6, or 1-8 on an eight-sided die).
-                    for (int i = 0; i < command.dieIds.Length; i++)
-                    {
-                        var asked = s.dice.FirstOrDefault(x => x.dieId == command.dieIds[i]); int highest = asked == null ? cfg.maxPipValue : cfg.MaxPip(asked);
-                        Check(command.targetPips[i] >= cfg.minPipValue && command.targetPips[i] <= highest, $"目标点数必须为1至{highest}。");
-                    }
-                    Check(command.dieIds.All(id => s.dice.Any(x => x.dieId == id) && !s.hand.orderedLockedIds.Contains(id)), "请选 2 颗骰池里的骰子并各选一个点数。");
-                    Roll(s, command.dieIds, command.targetPips);
-                    break;
-                case "I04":
-                    Check(!s.hand.largeBuff, "本手大数多来已经生效。");
-                    Check(s.hand.rollsRemaining > 0 && s.dice.Any(x => !s.hand.orderedLockedIds.Contains(x.dieId) && x.faces.Any(f => f.permanentPip == cfg.MaxPip(x))), NoHighestFace); s.hand.largeBuff = true; // v1.1.7 (2.3-c): the kind's highest pip
-                    break;
-                case "I05":
-                    Check(!s.hand.smallBuff, "本手小数多来已经生效。"); // v1.1: named the card C37 by mistake (text proposal §5 error 1)
-                    Check(s.hand.rollsRemaining > 0 && s.dice.Any(x => !s.hand.orderedLockedIds.Contains(x.dieId) && x.faces.Any(f => f.permanentPip == cfg.minPipValue)), "需要骰池里有带 1 点面的骰子，且本手还能掷。"); s.hand.smallBuff = true;
-                    break;
+                case "I03": Roll(s, command.dieIds, command.targetPips); break;
+                case "I04": s.hand.largeBuff = true; break;
+                case "I05": s.hand.smallBuff = true; break;
                 case "I06": s.stage.remainingSubmissions = checked(s.stage.remainingSubmissions + 1); break;
                 case "I07": s.stage.stageRollBonus = checked(s.stage.stageRollBonus + 1); s.hand.rollsRemaining = checked(s.hand.rollsRemaining + 1); break;
                 // v1.0
-                case "I08":
-                    Check(s.phase == "HandReady" && s.stage.submissionOrdinal == 0 && s.hand.rollsUsed == 0 && ActiveModifierId(s) != null, "破咒符只能在首领关第一次掷骰前、减益仍生效时使用。");
-                    NullifyModifier(s, "I08");
-                    break;
-                case "I09": Check(!s.hand.doubleScore, "本手灵光一闪已经生效。"); s.hand.doubleScore = true; break;
-                case "I10":
-                    Check(s.phase == "Selecting" && s.hand.hasRolled && s.hand.orderedLockedIds.Count > 0, "蓝色浪潮需要先锁定至少 1 颗骰子。");
-                    Check(!s.hand.blueWave, "本手蓝色浪潮已经生效。"); Check(!s.hand.redWave, "本手红色浪潮已经生效，不能再用蓝色浪潮。"); s.hand.blueWave = true;
-                    break;
-                case "I11":
-                    {
-                        Check(s.phase == "Selecting" && s.hand.hasRolled && s.hand.orderedLockedIds.Count > 0, "点金笔需要先锁定至少 1 颗骰子。");
-                        var die = FindDie(s, s.hand.orderedLockedIds[0]); var result = s.hand.currentResults.First(x => x.dieId == die.dieId);
-                        var face = die.faces.First(f => f.faceId == result.currentFaceId); Check(!face.isGold, "第 1 颗锁定骰子朝上的面已经是黄金面。");
-                        GildFace(s, die, face, "I11"); // v1.1.1 section 7.2: the shared gilding entry, weight +1 up to the cap
-                        break;
-                    }
-                case "I12":
-                    Check(s.stage.capacity < (s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity), $"提交栏已经是最多的 {(s.isDebug?cfg.debug.maxSubmitCapacity:cfg.maxSubmitCapacity)} 格。");
-                    s.stage.capacity++; s.stage.itemCapacityBonus++;
-                    break;
+                case "I08": NullifyModifier(s, "I08"); break;
+                case "I09": s.hand.doubleScore = true; break;
+                case "I10": s.hand.blueWave = true; break;
+                case "I11": { var face = FirstLockedFace(s, out var die); GildFace(s, die, face, "I11"); break; } // v1.1.1 section 7.2: the shared gilding entry, weight +1 up to the cap
+                case "I12": s.stage.capacity++; s.stage.itemCapacityBonus++; break;
                 default: throw new RuleViolation("未知道具。");
             }
             SpendItemUse(s, item);

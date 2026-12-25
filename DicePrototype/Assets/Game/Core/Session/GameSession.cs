@@ -22,6 +22,7 @@ namespace DiceCraft.Core
         public RunState State { get { lock (gate) return state == null ? null : state.Clone(); } }
         public long ActionSequence { get { lock (gate) return state == null ? 0 : state.actionSequence; } }
         public string[] PendingIds { get { lock (gate) return pending.ToArray(); } }
+        private const string NoRunYet = "请先新建挑战。", LockPendingFirst = "先锁定选中的骰子，或取消选择。", WrongPhase = "当前阶段不能执行此操作。";
         public bool HasPendingSave { get { lock (gate) return pendingSaveState != null; } }
         public bool Busy { get { lock (gate) return busy; } set { lock (gate) busy = value; } }
 
@@ -64,8 +65,8 @@ namespace DiceCraft.Core
                 if (command.expectedActionSequence != sequence) return Reject("操作序号已过期，请刷新后再试。");
                 try
                 {
-                    Check(command.kind == CommandKind.NewRun || state != null, "请先新建挑战。");
-                    Check(command.kind == CommandKind.ConfirmLocks || command.kind == CommandKind.ApplyDebugScene || pending.Count == 0, "先锁定选中的骰子，或取消选择。");
+                    Check(command.kind == CommandKind.NewRun || state != null, NoRunYet);
+                    Check(command.kind == CommandKind.ConfirmLocks || command.kind == CommandKind.ApplyDebugScene || pending.Count == 0, LockPendingFirst);
                     var candidate = command.kind == CommandKind.NewRun ? CreateRun(command) : state.Clone();
                     if (command.kind == CommandKind.NewRun && state != null && state.debugWorkspace)
                     { candidate.debugWorkspace = true; candidate.isDebug = true; candidate.sourceRunId = state.sourceRunId; DropTrait(candidate); } // v1.1.7 (3-g)
@@ -641,7 +642,7 @@ namespace DiceCraft.Core
         private UnlockView QuoteUnlock(RunState s, string targetDieId)
         {
             var view = new UnlockView();
-            if (s == null || s.hand == null || !InStage(s) || (s.phase != "HandReady" && s.phase != "Selecting")) { view.error = "当前阶段不能执行此操作。"; return view; }
+            if (s == null || s.hand == null || !InStage(s) || (s.phase != "HandReady" && s.phase != "Selecting")) { view.error = WrongPhase; return view; }
             var keys = s.inventory.Where(i => i.contentId == "I13" && i.usesRemaining > 0).ToArray();
             // v1.1.6 (RULES_DELTA 7-d): the hand has the largest allowance among the effective C154 sources (one star 1,
             // diamond 2; never added up). The source named is the leftmost one whose own allowance is not used up yet.
@@ -671,7 +672,7 @@ namespace DiceCraft.Core
             lock (gate)
             {
                 var view = QuoteUnlock(state, targetDieId);
-                if (view.available && pending.Count > 0) { view.available = false; view.error = "先锁定选中的骰子，或取消选择。"; }
+                if (view.available && pending.Count > 0) { view.available = false; view.error = LockPendingFirst; }
                 return view;
             }
         }
@@ -719,15 +720,20 @@ namespace DiceCraft.Core
             s.hand.orderedLockedIds = order.ToList();
         }
 
+        /// <summary>Why the next roll of this hand is refused, or null. Read by Roll and, before it is used, by I03.</summary>
+        private string RollRefusal(RunState s)
+        {
+            if (s.hand.rollsRemaining <= 0) return "本手不能再掷了。";
+            if (s.dice.All(x => s.hand.orderedLockedIds.Contains(x.dieId))) return "骰子都锁定了，没有可掷的骰子。";
+            int toll = RollToll(s); return s.gold >= toll ? null : string.Format(TollRefused, toll);
+        }
         private void Roll(RunState s, string[] remoteIds, int[] remotePips)
         {
             RequirePhase(s, "HandReady", "Selecting");
-            Check(s.hand.rollsRemaining > 0, "本手不能再掷了。");
+            string refused = RollRefusal(s); Check(refused == null, refused);
             var unlocked = s.dice.Where(x => !s.hand.orderedLockedIds.Contains(x.dieId)).OrderBy(x => x.createdSerial).ToArray();
-            Check(unlocked.Length > 0, "骰子都锁定了，没有可掷的骰子。");
             // v1.1.2 (RULES_DELTA 4.2): every roll after the first of a hand costs the toll first; without it, nothing happens.
             int toll = RollToll(s);
-            Check(s.gold >= toll, string.Format(TollRefused, toll));
             if (toll > 0)
             {
                 long before = s.gold; s.gold = checked(before - toll);
@@ -790,7 +796,7 @@ namespace DiceCraft.Core
         /// <summary>A card of this definition is held (the trait is not a card: <see cref="IsTrait"/>).</summary>
         private static bool Has(RunState s, string id) { return s.controllers.Any(x => x.contentId == id); }
         private static DieInstance FindDie(RunState s, string id) { var d = s.dice.FirstOrDefault(x => x.dieId == id); Check(d != null, "目标骰子不存在。"); return d; }
-        private static void RequirePhase(RunState s, params string[] phases) { Check(phases.Contains(s.phase), "当前阶段不能执行此操作。"); }
+        private static void RequirePhase(RunState s, params string[] phases) { Check(phases.Contains(s.phase), WrongPhase); }
         private static void Check(bool condition, string message) { if (!condition) throw new RuleViolation(message); }
         private static CommandResult Reject(string error) { return new CommandResult { error = error }; }
         private sealed class RuleViolation : Exception { public RuleViolation(string message) : base(message) { } }
