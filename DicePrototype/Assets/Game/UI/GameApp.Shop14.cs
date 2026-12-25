@@ -470,9 +470,11 @@ namespace DiceCraft
             foreach(var caption in captions.Append(itemsTitle))
                 if(GlyphBox11(caption,out var ink))
                     tileY=Mathf.Max(tileY,Mathf.Ceil(-caption.rectTransform.anchoredPosition.y+ink.yMax+2));
-            int shown=cards.Count>10?9:cards.Count;
+            // V1.1.7 N1-B: the trait has the first place of the row; the captions count cards only.
+            int lead=HasTrait117?1:0,cells=cards.Count+lead,shown=cells>10?9-lead:cards.Count;
             // V1.1 (W22i, W20Z2 finding): the row keeps 2 units inside the panel's drawn frame (BuildTileRow14).
-            var row=BuildTileRow14(panel,l.build.height,tileY,l.tileH);float tileX=row.x,tileH=row.y;
+            var row=BuildTileRow14(panel,l.build.height,tileY,l.tileH);float rowX=row.x,tileH=row.y,tileX=rowX+lead*(BuildTileWidth14+4);
+            if(lead>0)DrawTraitCard117(panel,rowX,tileY,BuildTileWidth14,tileH,CardSize13.Tile);
             // One name size along the row (E3): the longest name decides.
             var tiles=TileRow13(shown,(i,px)=>
             {
@@ -491,8 +493,8 @@ namespace DiceCraft
                 AttachControllerDrag(tile,item);
                 Art07AttachTooltip(tile,item.instanceId,NameOf(item.definitionId),ShortText11(item.definitionId),BuildTileTip14(item),()=>ShowController(item,true));
             }
-            if(cards.Count>10)ShopButton14(panel,"AllControllers14","全部 "+cards.Count+" 张",tileX+9*(BuildTileWidth14+4),tileY+(tileH-60)*.5f,BuildTileWidth14,60,ShowControllerOrder,!IsBusy,null,18);
-            if(cards.Count==0)HugText117(FitLine13(panel,"NoOwned",LootPage15?"领到的卡牌放在这里":"买下的卡牌放在这里",ShopPad14+8,tileY+(l.tileH-Line11(20))*.5f,Mathf.Max(40,itemsX-ShopPad14-24),20,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false));
+            if(cells>10)ShopButton14(panel,"AllControllers14","全部 "+cards.Count+" 张",rowX+9*(BuildTileWidth14+4),tileY+(tileH-60)*.5f,BuildTileWidth14,60,ShowControllerOrder,!IsBusy,null,18);
+            if(cards.Count==0)HugText117(FitLine13(panel,"NoOwned",LootPage15?"领到的卡牌放在这里":"买下的卡牌放在这里",ShopPad14+8+tileX-rowX,tileY+(l.tileH-Line11(20))*.5f,Mathf.Max(40,itemsX-ShopPad14-24-(tileX-rowX)),20,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false));
             int itemSlots=Math.Min(5,Math.Max(ViewState.consumableSlots,ViewState.inventory.Count));float itemY=tileY+(tileH-BuildItemSize14)*.5f;
             for(int i=0;i<itemSlots;i++)
             {

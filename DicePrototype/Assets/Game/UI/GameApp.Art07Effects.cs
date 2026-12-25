@@ -94,6 +94,9 @@ namespace DiceCraft
         }
         private string SourceName07(string id)
         {
+            // V1.1.7 N1-A: the trait has a name of its own and no place in the row ("特性·精兵简政").
+            string trait=TraitView117.IsTrait(id)?(lastPresentationBefore07??ViewState)?.trait?.definitionId:null;
+            if(!string.IsNullOrEmpty(trait))return SourceName117(id,trait);
             var list=lastPresentationBefore07?.controllers;int i=list==null?-1:list.FindIndex(c=>c.instanceId==id);
             // v1.1 (W09): an unlisted source is described, never shown by its instance id.
             if(i<0){var owned=lastPresentationAfter07?.controllers.FirstOrDefault(c=>c.instanceId==id);return owned==null?"来源未记录":NameOf(owned.definitionId);}

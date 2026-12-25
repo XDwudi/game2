@@ -527,7 +527,7 @@ public static class Combos
             {
                 // ControllerRules.Capacity with another base: base + the capacity deltas of the held sources, clamped the same way.
                 int cap = capBase;
-                foreach (var s in ControllerRules.ResolveSources(st.controllers)) if (s.abilityId == "C09" || s.abilityId == "C21" || s.abilityId == "C22") cap += cfg.Controller(s.abilityId).parameters.capacityDelta;
+                foreach (var s in ControllerRules.ResolveSources(st.controllers.ToArray(), null, null, st.trait)) if (s.abilityId == "C09" || s.abilityId == "C21" || s.abilityId == "C22") cap += cfg.Controller(s.abilityId).parameters.capacityDelta;
                 ctx.capacity = Math.Max(1, Math.Min(cfg.maxSubmitCapacity, cap));
             }
             if (subFinal > 0) ctx.submissions = subFinal;

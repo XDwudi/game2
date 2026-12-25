@@ -32,14 +32,6 @@ namespace DiceCraft.Core
         private static readonly string[] OwnStateIds = { "C41", "C42", "C45", "C52", "C53", "C131", "C137", "C141" };
         /// <summary>The growth cards whose growth the after-score plan of their own submission carries, in whole steps.</summary>
         private static bool GrowsWhenScored(string id) => id != "C161" && (id == "C55" || id == "C56" || id == "C57" || IsGrowthHandAdd(id) || IsGrowthConditionalAdditive(id));
-        /// <summary>The p1.1.6 form without a trait. Only the interface (UI/**), the runtime verification and older tests still
-        /// call it; delete it once the interface package passes the trait (docs/specs/v117/R1_NOTES.md lists the calls).
-        /// Nothing in Core/ or Runtime/Presentation/ may use it.</summary>
-        public static AbilitySource[] ResolveSources(IEnumerable<ControllerInstance> instances, MimicBinding[] bindings = null, IEnumerable<string> disabledIds = null)
-        {
-            if (instances == null) throw new ArgumentNullException(nameof(instances));
-            return ResolveSources(instances.ToArray(), bindings, disabledIds, null);
-        }
         /// <summary>
         /// The effective abilities in order: the trait first (v1.1.7 RULES_DELTA 3-c: left of every card, one star, no
         /// enchantment, never disabled), then one entry per live card. `trait` has no default so that every caller decides.

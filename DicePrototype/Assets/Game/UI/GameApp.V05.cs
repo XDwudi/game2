@@ -47,7 +47,7 @@ namespace DiceCraft
             int capacity=s==null?Config.initialSubmitCapacity:s.stage.started&&s.phase!="Shop"?s.stage.capacity:Session.EffectiveCapacity;
             var allRows=HandbookRules.Build(Config,s?.handLevels??new System.Collections.Generic.List<HandLevel>(),s?.colorLevels??new System.Collections.Generic.List<HandLevel>(),
                 s?.controllers??new System.Collections.Generic.List<ControllerInstance>(),capacity,s?.dice.Count(d=>d.lifetime=="permanent")??Config.initialDiceCount,
-                s?.dice.Count??Config.initialDiceCount,s==null?null:ViewBindings,s?.isDebug??false);
+                s?.dice.Count??Config.initialDiceCount,s==null?null:ViewBindings,s?.isDebug??false,s?.trait,HighestPip117);
             var rows=allRows.Where(r=>r.category==(handbookColors?"color":"hand"))
                 .OrderByDescending(r=>r.handId=="scatter"?-1:r.category=="color"?0:Config.Hand(r.handId).structuralPriority).ToArray();
             var p=Art07Modal("牌型手册",208,96,1504,888,"handbook16");

@@ -260,7 +260,7 @@ namespace DiceCraft.Tests
             int oldCapacity = app.Session.EffectiveCapacity;
             int newCapacity = app.Session.CapacityForOrder(order.Select(c => c.instanceId).ToArray());
             Assert.That(oldCapacity, Is.Not.EqualTo(newCapacity));
-            var copied = ControllerRules.ResolveSources(order).Single(s => s.emitterId == cards[0].instanceId);
+            var copied = ControllerRules.ResolveSources(order, null, null, null).Single(s => s.emitterId == cards[0].instanceId);
             var paper = FindActive<RectTransform>("DragConsequence114");
             var label = paper.GetComponentInChildren<TMPro.TextMeshProUGUI>();
             var message = label.text;
@@ -361,7 +361,7 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.ActionSequence,Is.EqualTo(sequence),stage+" preview issued a command");
             int capacity = app.Session.CapacityForOrder(expected);
             string Mimic(System.Collections.Generic.List<ControllerInstance> order) =>
-                ControllerRules.ResolveSources(order).Single(s=>s.emitterDefinitionId=="C41").abilityId;
+                ControllerRules.ResolveSources(order.ToArray(), null, null, null).Single(s=>s.emitterDefinitionId=="C41").abilityId;
             if (changed)
             {
                 Assert.That(capacity,Is.Not.EqualTo(app.Session.EffectiveCapacity));

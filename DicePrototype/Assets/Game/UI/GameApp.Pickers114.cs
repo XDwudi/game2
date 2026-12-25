@@ -80,7 +80,7 @@ namespace DiceCraft
             }
             selected = selected ?? ids.FirstOrDefault(id => Session.GetStudyPrice(id) <= ViewState.gold) ?? ids[0];
             var rows = HandbookRules.Build(Config, ViewState.handLevels, ViewState.colorLevels, ViewState.controllers,
-                Session.EffectiveCapacity, ViewState.dice.Count(d=>d.lifetime=="permanent"), ViewState.dice.Count, ViewBindings, ViewState.isDebug)
+                Session.EffectiveCapacity, ViewState.dice.Count(d=>d.lifetime=="permanent"), ViewState.dice.Count, ViewBindings, ViewState.isDebug, ViewState.trait, HighestPip117)
                 .ToDictionary(row => row.handId);
             int handCount = ids.Count(id => rows[id].category != "color");
             int handRows = Mathf.CeilToInt(handCount/3f);

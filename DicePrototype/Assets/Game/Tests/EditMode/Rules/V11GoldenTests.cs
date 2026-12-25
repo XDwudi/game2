@@ -78,7 +78,7 @@ namespace DiceCraft.Core.Tests
             {
                 var snapshot = V113Golden.Snapshot(example, config);
                 var triggered = new HashSet<string>(V113Golden.Strings(example.expected["triggeredSourceIds"]), StringComparer.Ordinal);
-                foreach (var source in ControllerRules.ResolveSources(snapshot.equippedControllers, snapshot.mimicBindings, snapshot.disabledControllerIds))
+                foreach (var source in ControllerRules.ResolveSources(snapshot.equippedControllers, snapshot.mimicBindings, snapshot.disabledControllerIds, snapshot.trait))
                 {
                     if (!triggered.Contains(source.emitterId)) continue;
                     Assert.That(source.abilityId, Is.Not.Null, example.id + " triggers a source without an ability: " + source.emitterId);

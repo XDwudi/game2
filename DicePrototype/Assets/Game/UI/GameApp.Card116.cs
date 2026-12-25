@@ -43,7 +43,7 @@ namespace DiceCraft
         private static int FaceStar116(CardFace13 card) => card?.instance != null && card.instance.star == 2 ? 2 : 1;
         /// <summary>A card (not goods) whose definition is on the unique list (config shop.uniqueControllerIds).</summary>
         private bool FaceUnique116(CardFace13 card)
-            => card != null && card.category == "controller" && CardFaceView116.IsUnique(Config, card.contentId);
+            => card != null && !card.trait && card.category == "controller" && CardFaceView116.IsUnique(Config, card.contentId);
         /// <summary>The enchantments a face shows, in the order gained: its instance's list, or the single enchantment a face
         /// without an instance names (galleries and test sheets).</summary>
         private static string[] FaceEnchantments116(CardFace13 card)
@@ -191,8 +191,9 @@ namespace DiceCraft
             var chip = UiKit.Box(card, kind + "Tag116", 0, 0, 10, 10, fill);
             var chipImage = chip.GetComponent<Image>(); chipImage.sprite = null; chipImage.type = Image.Type.Simple; chipImage.raycastTarget = false;
             // The word is printed on its own chip (a child of it), like a value on its badge.
-            var label = NoWrap11(UiKit.Text(chip, kind + "TagLabel116", word, 0, 0, size * word.Length + 8, Mathf.Ceil(size * 1.46f) + 2, size, LabelOn11(chipImage, fill == UiKit.Ink ? UiKit.Paper : UiKit.Ink), TextAlignmentOptions.TopLeft));
+            var label = NoWrap11(UiKit.Text(chip, kind + "TagLabel116", word, 0, 0, size * word.Length + 8, word.Split('\n').Length * Mathf.Ceil(size * 1.46f) + 2, size, LabelOn11(chipImage, fill == UiKit.Ink ? UiKit.Paper : UiKit.Ink), TextAlignmentOptions.TopLeft));
             label.fontStyle = FontStyles.Bold;
+            label.lineSpacing = word.IndexOf('\n') < 0 ? 0 : -34; // V1.1.7 N1-B: the trait's tag on a tile stands upright
             if (!GlyphBox11(label, out var ink)) ink = new Rect(0, 0, size * word.Length, size);
             float space = maxWidth - 2 * pad - 2 * hair;
             if (ink.width > space)

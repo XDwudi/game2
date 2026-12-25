@@ -776,7 +776,7 @@ namespace DiceCraft.Verification
             // terminal owner disappeared after StartStage. Frozen bindings may not rebind.
             var chain = CreateBrokenMimicChainState(app.Config);
             InstallDebugWorkspace(chain, "debug-chain-save"); app.ShowControllerOrder(); yield return null;
-            Require(ControllerRules.ResolveSources(app.Session.State.controllers, app.Session.State.stage.mimicBindings).All(s => s.abilityId == null), "Destroyed terminal owner rebound in a long mimic chain.");
+            Require(ControllerRules.ResolveSources(app.Session.State.controllers.ToArray(), app.Session.State.stage.mimicBindings, null, app.Session.State.trait).All(s => s.abilityId == null), "Destroyed terminal owner rebound in a long mimic chain.");
             string firstLabel = ActiveControl<Button>("OrderCardITEM_00001").GetComponentInChildren<TextMeshProUGUI>().text;
             string lastLabel = ActiveControl<Button>("OrderCardITEM_00014").GetComponentInChildren<TextMeshProUGUI>().text;
             Require(firstLabel.Contains("右边的卡不能复制") && lastLabel.Contains("复制对象已损坏"), "Long-chain invalid/destroyed hints are missing from actual cards.");

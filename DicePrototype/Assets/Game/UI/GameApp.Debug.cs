@@ -285,7 +285,7 @@ namespace DiceCraft
                 // catch-up): hundredths on bonus and multiplier cards (40 = +0.4), points on base cards.
                 DebugField(p,"Growth","已长出的成长值（加成卡、得分卡每 1 为 0.01；基础分卡为分数）"+(ControllerRules.HasGrowth(selected.definitionId)?" · 现为 "+CardValue111(selected.definitionId,selected.state,false,selected.star):""),selected.state.growth.ToString(CultureInfo.InvariantCulture),10,y,1300,v=>{selected.state.growth=DebugLong(v,0,1000000);},ControllerRules.HasGrowth(selected.definitionId));y+=100;
                 UiKit.Button(p,"ActiveColor","当前颜色："+(selected.state.activeColor??"不适用"),10,y,450,48,()=>{selected.state.activeColor=selected.state.activeColor=="red"?"blue":"red";DraftChanged();},selected.definitionId=="C45");
-                bool canUseC05=false;try{canUseC05=ControllerRules.ResolveSources(debugDraft.controllers,debugDraft.mimicBindings).Any(s=>s.emitterId==selected.instanceId&&s.abilityId=="C05");}catch(ArgumentException){}
+                bool canUseC05=false;try{canUseC05=ControllerRules.ResolveSources(debugDraft.controllers.ToArray(), debugDraft.mimicBindings, null, null).Any(s=>s.emitterId==selected.instanceId&&s.abilityId=="C05");}catch(ArgumentException){}
                 UiKit.Button(p,"C05Used","再来三次已用："+debugDraft.c05UsedEmitterIds.Contains(selected.instanceId),490,y,450,48,()=>{if(!debugDraft.c05UsedEmitterIds.Remove(selected.instanceId))debugDraft.c05UsedEmitterIds.Add(selected.instanceId);DraftChanged();},canUseC05);y+=62;
                 if(selected.definitionId=="C41")
                 {
@@ -433,7 +433,7 @@ namespace DiceCraft
             UiKit.Text(p,"BranchesHelp","下一次随机分支：指定后仍消耗正常抽样，使用一次即清除；原票值与覆盖值写入回执。\nC53 绑定真实状态 owner；C42 绑定实际效果 emitter；未指定则正常随机。",10,450,1430,100,24,UiKit.Muted);
             float y=560;
             AbilitySource[] sources;
-            try{sources=ControllerRules.ResolveSources(debugDraft.controllers,debugDraft.mimicBindings);}catch(ArgumentException){UiKit.Text(p,"InvalidBinding","复制绑定存在环或非法目标；应用前需修正。",10,y,1430,65,24,UiKit.Red);return;}
+            try{sources=ControllerRules.ResolveSources(debugDraft.controllers.ToArray(), debugDraft.mimicBindings, null, null);}catch(ArgumentException){UiKit.Text(p,"InvalidBinding","复制绑定存在环或非法目标；应用前需修正。",10,y,1430,65,24,UiKit.Red);return;}
             // Overrides use distinct one-star values. Keep the existing integer choices first.
             var tickets=Config.Controller("C53").parameters.factorUnits2.Distinct().OrderBy(v=>v%2)
                 .Select(v=>v.ToString(CultureInfo.InvariantCulture)).ToArray();

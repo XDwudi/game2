@@ -326,7 +326,7 @@ namespace DiceCraft
         private int[] HandNumbers117(string id)
         {
             var row=HandbookRules.Build(Config,ViewState.handLevels,ViewState.colorLevels,ViewState.controllers,Session.EffectiveCapacity,
-                ViewState.dice.Count(d=>d.lifetime=="permanent"),ViewState.dice.Count,ViewBindings,ViewState.isDebug).FirstOrDefault(x=>x.handId==id);
+                ViewState.dice.Count(d=>d.lifetime=="permanent"),ViewState.dice.Count,ViewBindings,ViewState.isDebug,ViewState.trait,HighestPip117).FirstOrDefault(x=>x.handId==id);
             return ExampleNumbers117(row?.example);
         }
         /// <summary>The pips named in a handbook example, up to the highest a die of any kind can show (N1-D).</summary>
