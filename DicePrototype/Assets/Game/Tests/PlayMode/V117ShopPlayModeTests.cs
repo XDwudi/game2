@@ -87,10 +87,12 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>S1-2: every item, service, face upgrade and hand the shelf can hold prints its name and words whole, in the
-        /// small cells and bars of the full shop, bought and unbought.</summary>
+        /// small cells and bars of the full shop, bought and unbought, and no line ends inside a word of the lexicon. The width
+        /// each text got is written down: V21WrapMatrix (FW-11) measures the shelf's words at these widths.</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_V117_S1_EveryGoodKeepsItsWords()
         {
             var failures=new List<string>();var lines=new List<string>();
+            var lexicon=JsonUtility.FromJson<Lexicon117>(Resources.Load<TextAsset>("Data/LineBreakWords").text).words;Assert.That(lexicon,Is.Not.Empty);
             yield return WithShopStyles117(Run);
             File.WriteAllLines(Path.Combine(ShopOutput117,"words.txt"),new[]{"PROBLEMS "+failures.Count}.Concat(failures).Concat(new[]{""}).Concat(lines));
             Assert.That(failures,Is.Empty,string.Join("\n",failures.Take(40)));
@@ -120,11 +122,24 @@ namespace DiceCraft.Tests
                         {
                             var good=FindActive<RectTransform>("Product_"+offer.offerId);var text=good.Find("ShortText11")?.GetComponent<TextMeshProUGUI>();
                             if(text==null||!text.gameObject.activeInHierarchy){failures.Add(scope+": "+offer.contentId+" shows no words");continue;}
-                            lines.Add(scope+" "+offer.contentId+" "+good.Find("Name").GetComponent<TextMeshProUGUI>().text.Replace("\n","/")+": "+text.text.Replace("\n","/")+" ("+text.lineSpacing+")");
+                            lines.Add(scope+" "+offer.contentId+" "+good.Find("Name").GetComponent<TextMeshProUGUI>().text.Replace("\n","/")+": "+text.text.Replace("\n","/")+" ("+text.lineSpacing+") w="+text.rectTransform.sizeDelta.x.ToString("0.##",System.Globalization.CultureInfo.InvariantCulture));
+                            foreach(string word in SplitWords117(text.text,lexicon))failures.Add(scope+": "+offer.contentId+" splits "+word+": "+text.text.Replace("\n"," / "));
                         }
                         yield return ShopShot117("words-"+scope);
                     }
                 }
+            }
+        }
+
+        [Serializable] private sealed class Lexicon117{public string[] words;}
+        private static IEnumerable<string> SplitWords117(string wrapped,string[] lexicon)
+        {
+            string text=wrapped.Replace("\n","");int pos=0;
+            foreach(string line in wrapped.Split('\n'))
+            {
+                pos+=line.Length;if(pos>=text.Length)yield break;
+                foreach(string word in lexicon)for(int k=Math.Max(0,pos-word.Length+1);k<pos;k++)
+                    if(k+word.Length>pos&&k+word.Length<=text.Length&&string.CompareOrdinal(text,k,word,0,word.Length)==0)yield return word;
             }
         }
 

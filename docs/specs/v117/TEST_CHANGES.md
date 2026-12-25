@@ -12,6 +12,8 @@
 | --- | --- | --- | --- |
 | `tests/test_v116_config.py` `test_active_files_are_the_generator_output` | p1.1.6 生成器的输出 = 正在用的两份配置 | 改名 `test_generator_still_reproduces_the_shipped_p116_files`：p1.1.6 生成器的输出 = p1.1.6 发行配置的 SHA-256（`c964283a…`、`53034832…`）。正在用的两份改由 `tests/test_v117_config.py` 核对 | S1 改名第 1 条（新生成器 `v117_config.py`） |
 | `tests/test_v116_diamond_text.py` `test_every_card_has_diamond_text_written_by_the_generator` | 正在用的配置 = `v116_config` 的输出 | 正在用的配置 = `v117_config` 的输出；钻石文字目录那一半不变 | 同上 |
+| `tests/test_replay_v116.py`（2 项） | p1.1.6 的回放记录和 E07 差异表 = 正在用的配置 | = p1.1.6-rc.1 发行提交 `fc8c471b0` 里的配置（用 `git show` 取）。比的内容没有变 | S1 改名第 1 条。做法照 V1.1.6 冻结 V1.1.5 时的先例 |
+| `tests/test_v116_delivery.py` `test_frozen_inputs_and_wrong_save_schema` | 发行审核在当前目录上跑 | 在 `fc8c471b0` 的文件上跑（用 `git archive` 取到临时目录），审核脚本和条件都没有变 | 同上 |
 | `Tests/PlayMode/V24ContentTextPlayModeTests.cs` `SlotShort24` | “道具栏位+1（最多5个）。” | “道具栏多 1 格（最多 5 格）。” | S1 改名 O01 |
 | 同上，O01 的名字 | “道具增加” | “扩充道具栏” | S1 改名 O01 |
 | 同上，购买后的摘要 | “已购买 道具增加（−2 金币）” | “已购买 扩充道具栏（−2 金币）” | S1 改名 O01 |
@@ -23,6 +25,7 @@
 | 文件 | 旧值 | 新值 | 依据 |
 | --- | --- | --- | --- |
 | `Tests/EditMode/Presentation/ShopPaletteSourceTests.cs` `ShopFiles` | 扫描 5 个商店源文件 | 扫描 7 个，加上 `GameApp.Shop117.cs`、`DashedFrame117.cs` | S1 布局、做法 1、验收 S1-3 |
+| `Tests/EditMode/V21WrapMatrix.cs`（`FW11` 用的“goods”场景） | 按旧货架一行三件的宽度（145–160）量道具、服务、改造的短句，两行放不下就算“不显示”，不报错 | 按新分区的真实宽度量：道具方格 166–178、服务铭牌 236–240、改造横条 193.5–201（取自 `PLAY_V117_S1_EveryGoodKeepsItsWords` 的实测）。货架短句也一起量；没有更短说法的整句和货架短句放不下都算失败。不许拆词的规则和例外名单没有变 | S1 布局、验收 S1-2。旧的那一行已经没有了；改名后的 O05、O06 在旧宽度下会把“卡牌”“道具”拆成两行 |
 | `Tests/PlayMode/Art073PlayModeTests.cs` 分区表 | 道具、牌型与同色升级、服务都在 `ShopProducts`；新骰子与改造都在 `DiceCounter` | 道具 `ShopItems`；牌型与同色升级 `ShopHands`；服务 `ShopServices`；新骰子 `DiceCounter`；改造 `FaceCounter` | S1 布局 |
 | 同上，商品是否画出 | 不在当前页的商品允许不画，只要页数大于 1 | 每件商品都必须画出来 | S1 布局（各区一页放得下） |
 | 同上，货架最大时 | 100 % 字号全画；放大字号每页 6 件，点 `ProductsNext14` 看其余 | 全画，并且五个区的页数都是 1 | 同上 |

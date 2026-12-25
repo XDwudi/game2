@@ -301,14 +301,17 @@ namespace DiceCraft
             float nameH=GlyphBox11(name,out var nameInk)?nameInk.height:name.rectTransform.rect.height;
             if(words.color)
             {
+                // On one line, or in two at its " · ": "牌型倍率 +2" never splits (U11).
                 CenterLabelInk24(name,tileY,bottom);float room=inner.yMax-2-bottom-4;
-                float h=ShelfText117(t,new[]{words.line},new Rect(x,bottom+4,w,room),2,LabelOn11(face,PaperMuted071),TextAlignmentOptions.TopLeft);
+                string line=PreferredWidth11(words.line,UiKit.ReadableSize114(Body11(18)))<=w?words.line:words.line.Replace(" · ","\n");
+                float h=ShelfText117(t,new[]{line},new Rect(x,bottom+4,w,room),2,LabelOn11(face,PaperMuted071),TextAlignmentOptions.TopLeft);
                 if(h>0)InkFrom117(t.Find("ShortText11").GetComponent<TextMeshProUGUI>(),bottom+4+(room-h)*.4f);
             }
             else
             {
-                // One line: a long change ("Lv.10 ×23 → ×24.5" at 720p) is set a little narrower rather than broken or cut.
-                float size=UiKit.ReadableSize114(Body11(18));
+                // One line: a long change ("Lv.10 ×23 → ×24.5" at 720p) is set a little narrower rather than broken or cut. It is
+                // digits and signs only, whose ink is lower than a Chinese letter's: 18 px of em for 13 px of ink (RES02).
+                float size=UiKit.ReadableSize114(Body11(18),18);
                 var text=NoWrap11(UiKit.Text(t,"ShortText11",words.line,x,0,w,Line11(size),size,LabelOn11(face,PaperMuted071),TextAlignmentOptions.MidlineLeft));
                 text.characterHorizontalScale=Mathf.Clamp(w/Mathf.Max(1,PreferredWidth11(words.line,size)+2),.8f,1);
                 float textH=GlyphBox11(text,out var textInk)?textInk.height:0,gap=Mathf.Clamp((inner.yMax-bottom-nameH-textH)/3f,2,9);

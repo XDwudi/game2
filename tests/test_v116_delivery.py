@@ -1,9 +1,12 @@
+import io
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import zipfile
 
 from tools import package_v116 as package
 from tools import publish_v116_release as publish
@@ -39,7 +42,14 @@ class Version116DeliveryTests(unittest.TestCase):
 
     def test_frozen_inputs_and_wrong_save_schema(self):
         delivery = package.delivery
-        evidence.check_content(package.ROOT, delivery.CONFIG, delivery.GOLDEN)
+        # V1.1.7 (package S1; docs/specs/v117/TEST_CHANGES.md): the game files moved on to tools/v117_config.py, so the audit
+        # runs on the files of the commit that shipped as p1.1.6-rc.1.
+        shipped = subprocess.check_output(["git", "archive", "--format=zip", "fc8c471b0f37635d8a60faafab8164af33099dbf", "tools",
+                                           "docs/specs", "DicePrototype/Assets/Game/Data", "DicePrototype/Assets/Resources/Data",
+                                           "evidence/v116/rules", delivery.GOLDEN], cwd=package.ROOT)
+        with tempfile.TemporaryDirectory() as directory:
+            zipfile.ZipFile(io.BytesIO(shipped)).extractall(directory)
+            evidence.check_content(Path(directory), delivery.CONFIG, delivery.GOLDEN)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = evidence.load(package.ROOT / delivery.CONFIG)
