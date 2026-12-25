@@ -664,9 +664,12 @@ namespace DiceCraft
         /// V1.1.7 S1: a die with more takes two rows (FacesPerRow117), <see cref="FaceStripHeight117"/> high. Returns the
         /// strip.</summary>
         private RectTransform FaceStrip14(Transform parent,DieInstance die,float x,float y,float tile,Color caption,Action<string> pick=null,string selected=null,string prefix="FaceTile14_",float gap=8,
-            ICollection<string> alsoSelected=null,ICollection<string> legal=null,int perRow=0)
+            ICollection<string> alsoSelected=null,ICollection<string> legal=null)=>FaceStripRows117(parent,die,x,y,tile,caption,pick,selected,prefix,gap,alsoSelected,legal,0);
+        /// <summary>V1.1.7 (A2): the strip with a row length of the caller's own, for one with the room for it (the dice page);
+        /// 0 is the usual length.</summary>
+        private RectTransform FaceStripRows117(Transform parent,DieInstance die,float x,float y,float tile,Color caption,Action<string> pick,string selected,string prefix,float gap,
+            ICollection<string> alsoSelected,ICollection<string> legal,int perRow)
         {
-            // A caller with the room for it names its own row length (the dice page, V1.1.7 A2).
             bool ownRow=perRow>0;if(!ownRow)perRow=FacesPerRow117(die.faces.Length,false);float pitch=tile+Line11(16);
             var row=UiKit.Rect(parent,"FaceStrip14",x,y,ownRow?perRow*tile+(perRow-1)*gap:FaceStripWidth117(die,tile,gap),ownRow?(die.faces.Length+perRow-1)/perRow*pitch:FaceStripHeight117(die,tile));
             for(int i=0;i<die.faces.Length;i++)

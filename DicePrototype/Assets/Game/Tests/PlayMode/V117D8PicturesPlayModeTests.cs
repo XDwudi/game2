@@ -112,6 +112,10 @@ namespace DiceCraft.Tests
                     var held=app.Session.State.dice.OrderBy(d=>d.createdSerial).ToArray();var eight=held.First(d=>d.faces.Length==8);
                     Click("Buy_pick-gold");yield return Art073Settle(.45f);yield return Shot("14-facepick-s1");
                     Click("Target_"+eight.dieId);yield return Art073Settle(.45f);yield return Shot("15-facepick-s2");
+                    // The big die stays inside its place, under the title bar and over its name.
+                    var place=ScreenRect115(FindActive<RectTransform>("FacePickDie14"));var ui=app.UiDice073;
+                    Assert.That(ui.TryOctahedronScreenBounds117("$static-preview:facepick-"+eight.dieId,out var dieLow,out var dieHigh),Is.True);
+                    Assert.That(dieLow.x>=place.xMin&&dieLow.y>=place.yMin&&dieHigh.x<=place.xMax&&dieHigh.y<=place.yMax,Is.True,"die "+dieLow+dieHigh+" in "+place);
                     Click("Face_E03");yield return Art073Settle(.45f);yield return Shot("16-facepick-s3");Click("CancelFacePick14");yield return null;
                     Click("Buy_pick-carve");Click("Target_"+eight.dieId);Click("Face_E07");yield return Art073Settle(.45f);yield return Shot("17-facepick-carve-7");
                     Click("ConfirmPurchase");yield return WaitForIdle();yield return Art073Settle(.4f);
@@ -137,7 +141,8 @@ namespace DiceCraft.Tests
         {
             StartRun("72005");Click("StartStage");yield return null;string dir=A2Folder("d8");string savedTheme=app.ThemeId11;
             // finish, face up: red 1, blue 8 and red 7 of a standard eight-sided die; the six-sided die beside it shows its 1, 6 and 3.
-            var rows=new[]{(0,0),(0,7),(1,2),(2,3),(3,6),(4,7),(5,5),(6,4)};
+            // The weighted die shows its 4, which carries the most weight marks.
+            var rows=new[]{(0,0),(0,7),(1,2),(2,3),(3,6),(4,7),(5,5),(6,3)};
             try
             {
                 foreach(string theme in A2Styles117)

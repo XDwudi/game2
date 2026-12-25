@@ -89,7 +89,7 @@ namespace DiceCraft
             // Use the same actual face data, pip shapes, gold rims and texture captions as the shop.
             // V1.1.7 (A2): eight faces stand in the same row, a little smaller and closer.
             bool eight=die.faces.Length>6;float tile073=eight?56:64;
-            var row=FaceStrip14(parent,die,eight?854:876,154,tile073,UiKit.Muted,readOnly?null:(Action<string>)FaceClicked,selectedFace,"Face_",eight?20:32,perRow:die.faces.Length);
+            var row=FaceStripRows117(parent,die,eight?854:876,154,tile073,UiKit.Muted,readOnly?null:(Action<string>)FaceClicked,selectedFace,"Face_",eight?20:32,null,null,die.faces.Length);
             if(!string.IsNullOrEmpty(currentFace))
             {
                 var tile=row.Find("Face_"+currentFace);

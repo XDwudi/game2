@@ -403,8 +403,9 @@ namespace DiceCraft
                 if (step == "S2")
                 {
                     // V1.1.7 S1: two rows of face buttons (a die with more than six faces) take the height from the big die.
-                    float size = FaceRows117(die.faces.Length, false) > 1 ? 112 : 192;
-                    DieView073(panel, "FacePickDie14", "facepick-"+die.dieId, die, x+(w-size)*.5f, y, size, size, 1.32f, faceClick: choose);
+                    // It is drawn as tall as the place it has (V1.1.7 A2: an eight-sided die of size 1 stands 124 units high).
+                    bool rows = FaceRows117(die.faces.Length, false) > 1; float size = rows ? 136 : 192;
+                    DieView073(panel, "FacePickDie14", "facepick-"+die.dieId, die, x+(w-size)*.5f, y, size, size, rows ? 1.08f : 1.32f, faceClick: choose);
                     y += size+4;
                 }
                 else
