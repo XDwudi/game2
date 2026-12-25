@@ -327,8 +327,10 @@ namespace DiceCraft
         {
             var row=HandbookRules.Build(Config,ViewState.handLevels,ViewState.colorLevels,ViewState.controllers,Session.EffectiveCapacity,
                 ViewState.dice.Count(d=>d.lifetime=="permanent"),ViewState.dice.Count,ViewBindings,ViewState.isDebug).FirstOrDefault(x=>x.handId==id);
-            return (row?.example??"").Where(char.IsDigit).Select(ch=>ch-'0').Where(n=>n>=1&&n<=6).ToArray();
+            return ExampleNumbers117(row?.example);
         }
+        /// <summary>The pips named in a handbook example, up to the highest a die of any kind can show (N1-D).</summary>
+        private int[] ExampleNumbers117(string example)=>(example??"").Where(char.IsDigit).Select(ch=>ch-'0').Where(n=>n>=1&&n<=Config.HighestPip).ToArray();
         private static Color HandPip117(string id,bool color)=>color?id=="all_red"?UiKit.Red:UiKit.Blue:UiKit.Ink;
         /// <summary>A hand's example in one row of tiles, at most <paramref name="size"/> units each; returns their size.</summary>
         private float HandTiles117(Transform good,string id,bool color,float x,float y,float size,float width)
@@ -525,20 +527,64 @@ namespace DiceCraft
             {
                 // Too small for the drawn block: a plain square with a hair of ink around it (paper on a paper card has no
                 // edge of its own), as the small rules examples have (Art07PipTile).
-                var plain=UiKit.Box(block,"FaceTile14_"+die.faces[i].faceId,(i%perRow)*(tile+gap),(i/perRow)*(tile+gap),tile,tile,Alpha14(ink,.6f));
+                float x=(i%perRow)*(tile+gap),y=(i/perRow)*(tile+gap);
+                if(EightSidedFace117(die.faces[i])){var cut=UiKit.Rect(block,"FaceTile14_"+die.faces[i].faceId,x,y,tile,tile);FaceNumeral117(cut,OctagonFace117.Face(cut,UiKit.Paper,FaceLine117,UiKit.Hairline115),die.faces[i],tile);continue;}
+                var plain=UiKit.Box(block,"FaceTile14_"+die.faces[i].faceId,x,y,tile,tile,Alpha14(ink,.6f));
                 plain.GetComponent<Image>().sprite=null;float edge=UiKit.Hairline115;
                 UiKit.Box(plain,"FacePaper117",edge,edge,tile-2*edge,tile-2*edge,UiKit.Paper).GetComponent<Image>().sprite=null;
                 FacePips117(plain,die.faces[i],tile);
             }
         }
-        private static RectTransform FaceTile117(Transform parent,string name,float x,float y,float tile)
+        private RectTransform FaceTile117(Transform parent,FaceState f,string name,float x,float y,float tile)
         {
+            if(EightSidedFace117(f)){var cut=UiKit.Rect(parent,name,x,y,tile,tile);OctagonFace117.Face(cut,UiKit.Paper,FaceLine117,UiKit.Hairline115);return cut;}
             var plain=UiKit.Box(parent,name,x,y,tile,tile,UiKit.Paper);var image=plain.GetComponent<Image>();
             image.sprite=UiKit.Template("ui_frame_block");image.type=image.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
             return plain;
         }
+        /// <summary>N1-D: whether a face belongs to an eight-sided die. The rules answer by the kind of the face.</summary>
+        private bool EightSidedFace117(FaceState f)=>Config.KindOfFace(f.faceId).id==GameConfig.EightSidedKindId;
+        /// <summary>The line along the edge of an eight-sided die's flat face: it shows the cut corners on paper too.</summary>
+        private static Color FaceLine117=>Color.Lerp(UiKit.Paper,UiKit.Ink,.62f);
+        /// <summary>One face drawn flat on a tile that is already there: the pips of a six-sided die (FacePips117), or the cut
+        /// square and the numeral of an eight-sided one (N1-D), which hides the square surface of a button.</summary>
+        private void FaceMarks117(RectTransform t,FaceState f,float tile)
+        {
+            if(!EightSidedFace117(f)){FacePips117(t,f,tile);return;}
+            var face=t.GetComponent<OctagonFace117>();
+            if(face==null)
+            {
+                var cut=UiKit.Rect(t,"Octagon117",0,0,tile,tile);face=OctagonFace117.Face(cut,UiKit.Paper,FaceLine117,UiKit.Hairline115);
+                var button=t.GetComponent<UnityEngine.UI.Button>();
+                if(button!=null){button.targetGraphic.gameObject.SetActive(false);button.targetGraphic=face;}
+            }
+            FaceNumeral117(t,face,f,tile);
+        }
+        /// <summary>
+        /// The numeral of an eight-sided die's face, 1 to 8, in the face's colour as far as that reads on paper, its ink
+        /// centred on the tile. With colour assist it stands on a pale mark, round on red and a diamond on blue, as the pips
+        /// of a six-sided die are. A gold face has its rim along the cut corners.
+        /// </summary>
+        private void FaceNumeral117(RectTransform t,OctagonFace117 face,FaceState f,float tile)
+        {
+            bool red=f.baseColor=="red";Color pip=red?UiKit.Red:UiKit.Blue,fill=RenderedFill11(face);
+            if(f.isGold)GoldRim117(t,tile);
+            if(colorAssist07)
+            {
+                float size=red?tile*.80f:tile*.62f;var mark=UiKit.Box(t,"NumeralShape117",(tile-size)*.5f,(tile-size)*.5f,size,size,Alpha14(pip,.18f));
+                var image=mark.GetComponent<Image>();image.raycastTarget=false;image.sprite=red?UiKit.Template("ui_pip_dot"):null;
+                if(!red){mark.localRotation=Quaternion.Euler(0,0,45);mark.anchoredPosition=new Vector2(tile*.5f-size*.70711f,-tile*.5f);}
+                fill=Color.Lerp(fill.linear,pip.linear,.18f).gamma;
+            }
+            for(int i=0;i<12&&Contrast11(pip,fill)<MinContrast11;i++)pip=Color.Lerp(pip,Color.black,.06f);
+            float em=Mathf.Min(tile*.98f,UiKit.ReadableSize114(tile*.76f,18));
+            var label=NoWrap11(UiKit.Text(t,"FaceNumeral117",f.permanentPip.ToString(CultureInfo.InvariantCulture),0,0,tile,tile,em,pip,TextAlignmentOptions.Center));
+            label.fontStyle=FontStyles.Bold;
+            if(GlyphBox11(label,out var ink))label.rectTransform.anchoredPosition=new Vector2(tile*.5f-ink.center.x,ink.center.y-tile*.5f);
+        }
+        private static void GoldRim117(RectTransform t,float tile)=>OctagonFace117.Ring(UiKit.Rect(t,"GoldRim14",-3,-3,tile+6,tile+6),UiKit.Gold,3,tile);
         /// <summary>The pips of one face in its colour (with colour assist, blue pips are diamonds) and the rim of a gold
-        /// face. The one place that draws a face flat; the eight-sided die's numerals go here.</summary>
+        /// face, for a six-sided die. FaceMarks117 is the one place that chooses between pips and a numeral.</summary>
         private void FacePips117(RectTransform t,FaceState f,float tile)
         {
             Color pip=f.baseColor=="red"?UiKit.Red:UiKit.Blue;bool diamond=colorAssist07&&f.baseColor!="red";

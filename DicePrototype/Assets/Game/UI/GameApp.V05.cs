@@ -84,7 +84,7 @@ namespace DiceCraft
                     UiKit.Text(row.transform,"Name",r.displayName,12,8,350,42,24,UiKit.Ink);
                     string levelText=r.maxLevel==0?"不能升级":"Lv."+r.level+" / "+r.maxLevel;
                     UiKit.Text(row.transform,"Level",levelText,390,8,306,42,20,PaperMuted071,TextAlignmentOptions.TopRight);
-                    var numbers=r.example.Where(char.IsDigit).Select(c=>c-'0').Where(n=>n>=1&&n<=6).ToArray();
+                    var numbers=ExampleNumbers117(r.example);
                     if (chosen)
                     {
                         var chip=Surface11(row.transform,"ScoringHand",214,8,168,42,"ui_chip_label",UiKit.Gold);

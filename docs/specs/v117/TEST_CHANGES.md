@@ -85,3 +85,15 @@
 | `Tests/EditMode/Rules/V117DieKindTests.cs` `V117_BudgetsAndTheHandbookReadTheTrait` | “……凑不成四对” | “……凑不成四对子” | 手册的原因句改用牌型表的名字。同时把“不算两个三条”改成“不算双三条”，没有用例写死它 |
 
 新增的用例：`Tests/EditMode/Presentation/V117FixesTests.cs`、`Tests/PlayMode/V117FixesPlayModeTests.cs`（F7 的两项是合并规则包以后加的）、`AtomicSaveMetadata07Tests.S2_F8_TheRemovedRunSaysWhetherItHadEnded`，以及 `tests/test_v117_config.py` 里 S2 那一段的 7 项。
+
+## N1 特性的界面、新局面板、S2 留下的小事
+
+依据：[briefs/N1_NEWRUN_TRAIT.md](briefs/N1_NEWRUN_TRAIT.md)（下面写作“N1-A”……“N1-E 第 n 条”）。
+
+### N1-D 八面骰的平面骰面
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `Tests/PlayMode/V117ShopPlayModeTests.cs` `PLAY_V117_S1_EightFacesTakeTwoRows` | 夹具拿一颗六面骰，多加两个编号 F07、F08 的面，当作八面骰 | 夹具用规则层的 `DiceFactory.CreateFromSet` 造一颗真正的八面骰（E01–E08）。断言没有改 | N1-D：骰子是哪一种向规则层问。规则层不认识 F07、F08，会报错 |
+
+新增的用例：`Tests/PlayMode/V117FlatFacePlayModeTests.cs`。
