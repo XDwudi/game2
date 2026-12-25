@@ -50,7 +50,7 @@ namespace DiceCraft
             score.rectTransform.pivot=new Vector2(1,.5f);score.rectTransform.anchoredPosition=new Vector2(width-30,-44);
             // v1.1 (W09): decimal total multiplier; "连锁 N" is now "生效 N 张" (DEV_PLAN 4.1 item 4).
             string multiplier="总倍率 "+ReceiptMultiplier07();
-            string chain=receipt07.ChainCount==0?"":" · 生效 "+receipt07.ChainCount+" 张";
+            string chain=receipt07.ChainCount==0?"":" · "+ActedCount117(receipt07.ChainCount);
             // p1.1.1: 千年老二 without a five halves the hand (it no longer zeroes it); the half is named beside the total.
             string zeroReason=receipt07.Events.Any(e=>e.AbilityId=="C49"&&e.IsScoring&&e.EffectFamily=="controller"&&e.Operand=="1/2")?" · 千年老二：没有 5 点，得分减半":"";
             var post=receipt07.Events.Where(e=>e.Phase==PresentationPhase.PostScore).ToArray();

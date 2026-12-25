@@ -131,6 +131,42 @@ namespace DiceCraft.Tests
             }
         }
 
+        /// <summary>N1B B2, B5: a tall item cell (three positions or fewer) says the shelf's own words of all thirteen items, the same
+        /// at both window sizes, in two lines at most and none of one or two characters; the hover keeps the full rules. The two
+        /// face upgrades that add and take a point say theirs in two lines too.</summary>
+        [UnityTest,Timeout(600000)] public IEnumerator PLAY_V117_N1_TallItemCellsSayTheShelfsWords()
+        {
+            var failures=new List<string>();var items=app.Config.consumables.Select(c=>c.id).ToArray();const int per=3;Assert.That(items.Length,Is.EqualTo(13));
+            for(int page=0;page*per<items.Length;page++)
+            {
+                var fixture=W14ShopFixture(false);fixture.shop.offers.RemoveAll(o=>o.category=="consumable"||o.category=="die_upgrade");
+                fixture.consumableOfferPurchases=per-app.Config.shop.initialConsumableOffers;
+                for(int i=0;i<per;i++){string id=items[(page*per+i)%items.Length];AddBoundaryOffer(fixture,"n1b-"+id,"consumable",id);}
+                foreach(string id in new[]{"U08","U09"})AddBoundaryOffer(fixture,"n1b-"+id,"die_upgrade",id);
+                yield return W14Load(fixture);yield return NoToast117();yield return Art073Settle(.2f);
+                string scope="tall"+page;CheckZones117(scope,failures);W14CheckTexts(scope,failures);yield return TraitShot117("tall-items-"+page);
+                foreach(var offer in app.Session.State.shop.offers.Where(o=>o.offerId.StartsWith("n1b-",StringComparison.Ordinal)))
+                {
+                    string id=offer.contentId,words=GameApp.ShelfWords117[id];var good=FindActive<RectTransform>("Product_"+offer.offerId);var text=good.Find("ShortText11")?.GetComponent<TextMeshProUGUI>();
+                    if(text==null||!text.gameObject.activeInHierarchy){failures.Add(scope+": "+id+" shows no words");continue;}
+                    text.ForceMeshUpdate();
+                    if(text.text!=words||text.textInfo.lineCount!=words.Split('\n').Length||text.textInfo.lineCount>2)failures.Add(scope+": "+id+" says "+text.text.Replace("\n"," / ")+" in "+text.textInfo.lineCount+" lines, expected "+words.Replace("\n"," / "));
+                    if(text.text.Split('\n').Any(line=>line.Count(ch=>!char.IsWhiteSpace(ch))<3))failures.Add(scope+": "+id+" has a line of one or two characters: "+text.text.Replace("\n"," / "));
+                    if(offer.category!="consumable")continue;
+                    if(good.sizeDelta.y<250)failures.Add(scope+": "+id+" is not in a tall cell but in one of "+good.sizeDelta);
+                    // The hover: the configured sentence, whole.
+                    var inspect=good.Find("Inspect").gameObject;var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){position=V06ScreenRect((RectTransform)inspect.transform).center};
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(inspect,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerEnterHandler);
+                    double limit=Time.unscaledTimeAsDouble+2;while(!HasActive("ContentTooltip")&&Time.unscaledTimeAsDouble<limit)yield return null;yield return null;
+                    string rules=Flat116(string.Join("",Texts117(FindActive<RectTransform>("ContentTooltip")))),full=Flat116(app.Config.Consumable(id).shortText);
+                    if(!rules.Contains(full))failures.Add(scope+": the hover of "+id+" reads "+rules+", without "+full);
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(inspect,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerExitHandler);
+                    limit=Time.unscaledTimeAsDouble+2;while(HasActive("ContentTooltip")&&Time.unscaledTimeAsDouble<limit)yield return null;
+                }
+            }
+            Assert.That(failures,Is.Empty,string.Join("\n",failures));
+        }
+
         [Serializable] private sealed class Lexicon117{public string[] words;}
         private static IEnumerable<string> SplitWords117(string wrapped,string[] lexicon)
         {

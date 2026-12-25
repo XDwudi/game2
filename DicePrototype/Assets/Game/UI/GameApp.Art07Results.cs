@@ -170,13 +170,16 @@ namespace DiceCraft
             var build = UiKit.Rect(paper, "EndBuild", 40, y, 1288, titleH + tileH);
             var title = UiKit.Text(build, "Heading", "构筑", 0, 0, 1288, titleH, 22, LabelOn11(paper,UiKit.Ink));
             title.fontStyle = FontStyles.Bold; UiKit.Role(title,TextRole.SectionTitle);
+            // V1.1.7 N1B B4: the trait has the first place, as in the shop's build row; the cards keep their numbers.
+            float lead = HasTrait117 ? 104 : 0;
+            if (lead > 0) DrawTraitCard117(build,0,titleH,100,tileH,CardSize13.Tile);
             var held = ViewState.controllers;
-            if (held.Count == 0) UiKit.Text(build,"Empty","没有卡牌",0,titleH,1288,tileH,21,LabelOn11(paper,PaperMuted071));
+            if (held.Count == 0) UiKit.Text(build,"Empty","没有卡牌",lead > 0 ? lead + 12 : 0,titleH,lead > 0 ? 1276 - lead : 1288,tileH,21,LabelOn11(paper,PaperMuted071),lead > 0 ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.TopLeft);
             else TileRow13(held.Count,(i,px) =>
             {
                 var c = held[i];
                 var face = new CardFace13{contentId=c.definitionId,instance=c,enchantment=c.enchantmentId,ordinal=i+1,namePx=px};
-                return DrawCard13(build,"Controller_"+c.instanceId,104*i,titleH,100,tileH,face,CardSize13.Tile,()=>ShowController(c,false),true);
+                return DrawCard13(build,"Controller_"+c.instanceId,lead+104*i,titleH,100,tileH,face,CardSize13.Tile,()=>ShowController(c,false),true);
             });
             return build;
         }

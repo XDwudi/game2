@@ -146,6 +146,20 @@
 
 新增的用例：`PLAY_V117_N1_TheItemsTitleNamesTheCharmThatWorks`。
 
+### N1B 验收后的小修
+
+依据：[briefs/N1B_POLISH.md](briefs/N1B_POLISH.md) 的 B1–B5。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| EditMode：`Presentation/V117TraitViewTests.cs` `V117_ASetsCostFollowsTheConfiguredSlots` | 栏位和标准骰组不同，就写“栏位开局 X 个，最多 Y 个” | 起始和上限少得一样多时写“少 N 个卡牌栏位”，N 从配置算；别的情况照旧。另外逐字核对候选栏位下七套的代价，再查只差起始、只差上限、少得不一样多、比标准多、完全一样五种情况 | B1 |
+| EditMode：`Presentation/V117ShopZoneTests.cs` `S1_ShelfWordsCarryTheNumbersOfTheConfiguration` | 短句里的数字在规则里找得到 | 加查：带 +、−、× 的数字，规则里也要带同样的符号；`U08`、`U09` 必须有短句 | B5 |
+| EditMode：`V21WrapMatrix.cs` 的 `cell` 一行 | 高格子量配置里的长句，最多四行 | 量货架短句，最多两行；宽度跟着界面加了 4 个单位 | B2 |
+| PlayMode：`V116NewRunPlayModeTests.cs` `CheckNewRun116` | 不查代价的行数 | 加查：代价最多两行；有分号又占两行时必须断在分号后面；离最下面那行的字至少 8 个单位 | B1 |
+| PlayMode：`V117TraitPlayModeTests.cs` `SetHold117` | 夹具里的普通卡都占栏位 | 超过这套骰组栏位上限的卡标成不占栏位。候选栏位进配置以后夹具仍然合法。断言没有改 | B1 的候选栏位 |
+
+新增的用例：`PLAY_V117_N1_TheCostsFitWithTheCandidateSlots`（`V117NewRunPlayModeTests.cs`）、`PLAY_V117_N1_TallItemCellsSayTheShelfsWords`（`V117ShopPlayModeTests.cs`）、`PLAY_V117_N1_TheResultRowCountsItemsInARunWithATrait` 和 `PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait`（`V117TraitPlayModeTests.cs`）。这四项先在改之前的界面上跑过（720p，`nunit-20261225-184727.xml`），四项都不过；其中高格子那项是因为“削点”还没有短句，报错停下，没有查到道具。
+
 ## A2 八面骰显示
 
 依据：[briefs/A2_D8_VIEW.md](briefs/A2_D8_VIEW.md)。没有删用例，没有放宽阈值。

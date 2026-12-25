@@ -317,7 +317,7 @@ namespace DiceCraft
             receiptNumberOrigin07=receiptNumber07.rectTransform.anchoredPosition;
             // v1.1 (W09): a decimal total multiplier; "连锁 N" is now "生效 N 张" (DEV_PLAN 4.1 item 4).
             string multiplier="总倍率 "+ReceiptMultiplier07();
-            string chain=receipt07.ChainCount==0?"":"  ·  生效 "+receipt07.ChainCount+" 张";
+            string chain=receipt07.ChainCount==0?"":"  ·  "+ActedCount117(receipt07.ChainCount);
             string details=beat07==null?"提交":beat07.Phase==PresentationPhase.PostScore?PostSummary07(beat07):string.Join("  ·  ",beat07.Events.Take(3).Select(EventText07));
             if(beat07!=null&&!final){var sources=beat07.Events.Where(e=>e.IsScoring).SelectMany(e=>e.SourceEmitterIds).Distinct().ToArray();if(sources.Length>0)details+=" · 来源 "+string.Join("、",sources.Select(SourceName07));}
             if(beat07?.Phase==PresentationPhase.TargetState)details=BudgetGrantSummary07(lastPresentationBefore07,lastPresentationAfter07);

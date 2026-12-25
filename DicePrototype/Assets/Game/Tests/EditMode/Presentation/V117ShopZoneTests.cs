@@ -54,7 +54,10 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(pair.Value.Split('\n').Length, Is.LessThanOrEqualTo(2), pair.Key);
                 var known = Regex.Matches(rules, @"\d+(\.\d+)?").Cast<Match>().Select(m => m.Value).ToArray();
                 foreach (Match number in Regex.Matches(pair.Value, @"\d+(\.\d+)?")) Assert.That(known, Does.Contain(number.Value), pair.Key + " says " + number.Value + "; the rules: " + rules);
+                // N1B B5: a number with a sign has it in the rules too (U08 adds what U09 takes away).
+                foreach (Match signed in Regex.Matches(pair.Value, @"[+−×]\d+(\.\d+)?")) Assert.That(rules.Replace(" ", ""), Does.Contain(signed.Value), pair.Key + " says " + signed.Value + "; the rules: " + rules);
             }
+            foreach (string id in new[] { "U08", "U09" }) Assert.That(GameApp.ShelfWords117.ContainsKey(id), Is.True, id + " is told by the shelf's own words");
         }
 
         [TestCase(6, false, 6, 1)]

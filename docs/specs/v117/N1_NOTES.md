@@ -1,6 +1,6 @@
 # N1 实施记录：特性的界面、新局面板、S2 留下的小事
 
-依据：[briefs/N1_NEWRUN_TRAIT.md](briefs/N1_NEWRUN_TRAIT.md)。测试改动见 [TEST_CHANGES.md](TEST_CHANGES.md) 的 N1 一节。截图在 `evidence/v117/ui/n1/`。这一轮只做了默认风格。
+依据：[briefs/N1_NEWRUN_TRAIT.md](briefs/N1_NEWRUN_TRAIT.md)，验收后的小修见 [briefs/N1B_POLISH.md](briefs/N1B_POLISH.md)。测试改动见 [TEST_CHANGES.md](TEST_CHANGES.md) 的 N1 一节。截图在 `evidence/v117/ui/n1/`。这一轮只做了默认风格。
 
 ## N1-D 八面骰的平面骰面
 
@@ -29,7 +29,7 @@
 
 - 左边标题旁留了骰组的一句话说明（配置里的 `shortText`），格子里不再写。任务书的五行里没有它，但八面那句“商店里的新骰子有一半是八面骰”别处看不到。
 - “最能说明它的一面”由 `NewRunView116.TellingFaces` 从骰子和特性推出来，不看骰组编号：只有两种点数的骰子画两面，有金面的画金面，八面骰画 1、3、5、7、8，特性是三三得九的画 2、2、5、5、1，其余画 1、2、3……
-- 代价由 `NewRunView116.Cost` 拼：栏位和标准骰组不同才写栏位段，数字从配置读。自带的代价按骰组编号查一张四行的表。
+- 代价由 `NewRunView116.Cost` 拼：栏位和标准骰组不同才写栏位段，数字从配置读。写法在 N1B 改过，见下面。自带的代价按骰组编号查一张四行的表。
 - 没开放的骰组，骰面和开放的一样清楚，只有格子变暗、字变淡：骰面也变淡的话，八面骰的数字对比度不到 4.5。
 - “更多选项”用的是凸起的按钮，和随机种子的按钮一样。原先平涂的样子在 720p 量不到按钮边（`V114_RES01`）。
 - 种子收进“更多选项”。填了种子就收不起来，换骰组也不会丢。填错时那句说明换成原来的错误提示。
@@ -93,12 +93,41 @@
 - 新局面板：`newrun-locked`（新玩家），七套各一张，`newrun-more-open`、`newrun-seed-error`、`newrun-saved-run`。
 - N1-E：`e1-u08-words`、`e2-items-one-die-selected`、`e3-items-title-charm`、`e3-items-title-rolled`、`f5-guide-play-default`、`f5-guide-4`。
 
+## N1B 验收后的五处小修
+
+| 条 | 做了什么 |
+| --- | --- |
+| B1 代价 | 起始和上限比标准骰组少得一样多时写“少 N 个卡牌栏位”，别的情况写两个数字。格子里一行放得下就一行，放不下在分号后面换行。720p 时“凑不出两组对子就没有加成”比格子宽一点，字横向压到约 95% |
+| B2 高格子 | 13 件道具都用货架短句，两行。720p 时“本手提交的骰子”这样的七个字差一点放不下，文字区加宽了 4 个单位 |
+| B3 单位 | 三处都走 `ActedCount117`。玩家看到的是 `Play11Score` 那一处；另外两处只有旧的结算面板会用到，没有带特性的用例 |
+| B4 结算页 | 特性牌在“构筑”最左边，用的是 `DrawTraitCard117` 的小牌样式，卡牌整体右移一格，编号不变。“没有卡牌”写在它右边，和牌上下居中 |
+| B5 削点 | “这一面点数 −1 / 下限 1”，两个数字和减号都从配置里的规则核对 |
+
+检查在提交前的工作区上跑，跑完以后代码和测试没有再改。XML 在 `evidence/v116/unity/`，不入库。
+
+| 检查 | 结果 | 文件 |
+| --- | --- | --- |
+| 表现宿主 | 3,033 项全部通过 | `artifacts/cache/v117/n1/dotnet/presentation-n1b.json` |
+| EditMode：`V116NewRunViewTests`、`V117TraitViewTests`、`V117ShopZoneTests`、`V117FixesTests`、`V21Wrap…` | 50 项全部通过 | `nunit-20261225-185909.xml` |
+| PlayMode 1280x720 受影响的用例 | 186 项，通过 183，失败 3 | `nunit-20261225-193540.xml` |
+| PlayMode 1920x1080 同一批 | 186 项，通过 183，失败 3 | `nunit-20261225-201305.xml` |
+| Python `test_v21*` | 9 项，1 项失败，1 项出错，和上一轮是同样两项 | 没有存档 |
+
+- 两档没过的是同样三项：`PLAY_V115_D06_AFormalFirstTierWin…`、`PLAY_V15_SE14_NormalMenuContinues…(100)`、`PLAY_V15_SE15_OrdinaryReceiptBlocks…`。都读 p1.1.6 的发布记录，等发布时重录。
+- PlayMode 的筛选：`PLAY_V117_`、`W7A_`、`W7D_`、`W8A_3`、`V115_D0`、`V115_U03`、`V114_CARD`、`V115_CARD`、`V114_PICK`、`V114_RES0`、`V114_MENU`、`V14_`、`V114_SH07`、`V13_`、`V16_`、`V15_SE`、`ART07_FINAL`、`ART07_RESULT`、`ART073`、`V21_FW`、`V24_SC16_SE04`、`V24_TX06`、`V24_CONTENT`、`EdgeScreens`。
+- 标准骰组的六张结算页和一张结算条，和改之前的界面逐像素比过：每张最多 6 个像素不同，都只差 1 级（满级 255），看不出来。
+- 没有跑：PlayMode 全量、EditMode 全量、规则和对局宿主、Python 其余用例。这一轮没有动 `Core/`、`tools/` 和配置。
+
+截图加了这些，两档都有：`newrun-candidate-locked` 和 `newrun-candidate-<骰组>`（候选栏位），`tall-items-0` 到 `-4`（13 件道具的高格子，右边是精雕和削点），`result-row-std`、`result-row-pairs`（结算条），`result-ladder-{won,failed,stopped}-ten`、`result-gold-{won,failed,stopped}-empty`（三种结算页）。原有的新局面板和商店图也换成了新的。
+
+候选栏位写进配置时，`V117TraitViewTests` 的 `V117_EverySetsCellNamesItsTraitAndItsSlots` 要跟着改：它把七套现在的栏位逐字写在期望里。
+
+八面骰组的结算页没有查，它开不了局，等 A2。
+
 ## 没做的事和要协调者看的
 
 - 另外五套风格没有铺。新局面板和特性牌的颜色都取自风格的色板，六套风格的自动检查见上，图没有逐张看过。
 - 任务书 N1-4 写“三种字号”。字号设置在 V1.1 已经取消（启动时删掉 `art07.textScale`），只有一种。
-- 结算条上的“生效 N 张”把特性也算一张。规则层的计数就是这样，没有改。
-- 栏位数在左边会出现两次：代价那行一次，“卡牌栏位开局……”那行一次。任务书两处都要求写。
-- “全部 N 张”的排序面板和结算页的“构筑”里没有特性牌。任务书只要求对局页和商店页。
+- “全部 N 张”的排序面板里没有特性牌（协调者定：它不能排）。结算页的“查看构筑”打开的也是这个面板。
 - `FaceName11` 把八面骰的面读成“骰面”，不是具体的面。它在 R1_NOTES 第 7 节写死六面的名单里，留给 A2。
 - 特性牌演出时，角标会短暂盖住名字最后一个字。卡牌也是这样。

@@ -23,6 +23,16 @@ namespace DiceCraft
             if (places > width) { label.characterHorizontalScale = Mathf.Max(.8f, (width - 1) / places); label.ForceMeshUpdate(); }
         }
 
+        /// <summary>A set's cost in its cell (N1B B1): on one line, or in two, broken at the semicolon and nowhere else, as long as
+        /// Condense117 can make both fit; whole-word lines for a sentence that has no such break.</summary>
+        private static string CostLines117(TextMeshProUGUI label, string line, float width)
+        {
+            float size = label.fontSize; if (PreferredWidth11(line, size) <= width) return line;
+            int cut = line.IndexOf('；') + 1;
+            if (cut > 0 && cut < line.Length && Mathf.Max(PreferredWidth11(line.Substring(0, cut), size), PreferredWidth11(line.Substring(cut), size)) * .8f < width - 1) return line.Insert(cut, "\n");
+            return WrapParagraph21(label, line, width);
+        }
+
         /// <summary>
         /// The dice of a set in its cell, one place each, five places to the cell's width: the most telling face, or both values
         /// one above the other for a die that has only two. A closed set's are as strong as an open one's (its

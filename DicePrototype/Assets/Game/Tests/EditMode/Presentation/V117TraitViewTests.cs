@@ -14,6 +14,16 @@ namespace DiceCraft.Presentation.Tests
     /// </summary>
     public sealed class V117TraitViewTests
     {
+        /// <summary>The card slots the calibration of 2026-12-25 is confirming (briefs/N1B_POLISH.md, B1), put into a configuration in
+        /// memory only.</summary>
+        private static class CandidateSlots117
+        {
+            public static void Apply(GameConfig cfg)
+            {
+                foreach (var (id, start, limit) in new[] { ("std", 5, 7), ("red", 3, 5), ("elite", 3, 5), ("ladder", 4, 6), ("pairs", 4, 6), ("gold", 3, 5), ("oct", 3, 5) })
+                { var set = cfg.StartingSet(id); set.initialControllerSlots = start; set.maxOrdinaryControllerSlots = limit; }
+            }
+        }
         private GameConfig cfg;
         private string folder;
         private int commands;
@@ -75,15 +85,17 @@ namespace DiceCraft.Presentation.Tests
             foreach (var set in cfg.startingSets) Assert.That(NewRunView116.Preview(cfg, set.id).trait?.definitionId ?? "", Is.EqualTo(set.traitControllerId), set.id);
         }
 
-        /// <summary>N1-C: what each set costs. The slots part is there where the start or the limit is not the standard set's, with the
-        /// configuration's numbers, whatever they are; the set's own part follows it.</summary>
+        /// <summary>N1-C, N1B B1: what each set costs. The slots part is there where the start or the limit is not the standard set's,
+        /// with the configuration's numbers, whatever they are: as many fewer at both is one number, anything else names both; the
+        /// set's own part follows it.</summary>
         [Test] public void V117_ASetsCostFollowsTheConfiguredSlots()
         {
             string Slots(string id) { var s = cfg.StartingSet(id); return "栏位开局 " + s.initialControllerSlots + " 个，最多 " + s.maxOrdinaryControllerSlots + " 个"; }
             void Check(string id, string own)
             {
                 StartingSetDefinition set = cfg.StartingSet(id), std = cfg.StartingSet("std"); bool other = set.initialControllerSlots != std.initialControllerSlots || set.maxOrdinaryControllerSlots != std.maxOrdinaryControllerSlots;
-                string cost = other ? own == "" ? "卡牌" + Slots(id) : Slots(id) + "；" + own : own == "" ? "没有代价" : own;
+                int fewer = std.initialControllerSlots - set.initialControllerSlots; bool even = fewer > 0 && fewer == std.maxOrdinaryControllerSlots - set.maxOrdinaryControllerSlots;
+                string cost = even ? "少 " + fewer + " 个卡牌栏位" + (own == "" ? "" : "；" + own) : other ? own == "" ? "卡牌" + Slots(id) : Slots(id) + "；" + own : own == "" ? "没有代价" : own;
                 Assert.That(NewRunView116.Cost(cfg, id), Is.EqualTo(cost), id); Assert.That(NewRunView116.CostLine(cfg, id), Is.EqualTo(cost == "没有代价" ? cost : "代价 " + cost), id);
                 Assert.That(NewRunView116.Set(cfg, Store(), id, "std").costLine, Is.EqualTo(NewRunView116.CostLine(cfg, id)), id);
             }
@@ -92,11 +104,15 @@ namespace DiceCraft.Presentation.Tests
                 Check("std", ""); Check("red", ""); Check("gold", ""); Check("elite", "永久骰越多，倍率越低"); Check("ladder", "很难凑同点"); Check("pairs", "凑不出两组对子就没有加成"); Check("oct", "同点更难凑");
             }
             All(); Assert.That(NewRunView116.Cost(cfg, "std"), Is.EqualTo("没有代价"));
-            // Other numbers (the calibration may still move them): only the start, only the limit, both, and none.
-            var ladder = cfg.StartingSet("ladder"); var oct = cfg.StartingSet("oct"); var red = cfg.StartingSet("red"); var standard = cfg.StartingSet("std");
-            ladder.initialControllerSlots = standard.initialControllerSlots - 1; oct.maxOrdinaryControllerSlots = standard.maxOrdinaryControllerSlots - 1; oct.initialControllerSlots = standard.initialControllerSlots;
-            red.initialControllerSlots = standard.initialControllerSlots; red.maxOrdinaryControllerSlots = standard.maxOrdinaryControllerSlots; All();
+            // The calibration's candidates (N1B B1), in the words a player reads.
+            CandidateSlots117.Apply(cfg); All();
+            Assert.That(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }.Select(id => NewRunView116.CostLine(cfg, id)), Is.EqualTo(new[] { "没有代价", "代价 少 2 个卡牌栏位", "代价 少 2 个卡牌栏位；永久骰越多，倍率越低",
+                "代价 少 1 个卡牌栏位；很难凑同点", "代价 少 1 个卡牌栏位；凑不出两组对子就没有加成", "代价 少 2 个卡牌栏位", "代价 少 2 个卡牌栏位；同点更难凑" }));
+            // Other numbers: only the start, only the limit, fewer at both but not as many, more than the standard set at both, and none.
+            var standard = cfg.StartingSet("std"); void Set(string id, int start, int limit) { var s = cfg.StartingSet(id); s.initialControllerSlots = standard.initialControllerSlots + start; s.maxOrdinaryControllerSlots = standard.maxOrdinaryControllerSlots + limit; }
+            Set("ladder", -1, 0); Set("oct", 0, -1); Set("elite", -2, -1); Set("gold", 1, 1); Set("red", 0, 0); All();
             Assert.That(NewRunView116.Cost(cfg, "red"), Is.EqualTo("没有代价")); Assert.That(NewRunView116.Cost(cfg, "ladder"), Is.EqualTo(Slots("ladder") + "；很难凑同点"));
+            Assert.That(NewRunView116.Cost(cfg, "elite"), Is.EqualTo(Slots("elite") + "；永久骰越多，倍率越低")); Assert.That(NewRunView116.Cost(cfg, "gold"), Is.EqualTo("卡牌" + Slots("gold")));
         }
 
         /// <summary>N1-C: the trait's line and the faces by which a cell shows a set's dice.</summary>

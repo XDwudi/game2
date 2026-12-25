@@ -49,7 +49,9 @@ namespace DiceCraft.Tests
         /// <summary>These cards held (W7bHold116's notation) in the slots of the run's own set, all of them bought.</summary>
         private void SetHold117(RunState x, params string[] cards)
         {
-            W7bHold116(x, cards); var set = app.Config.startingSets.Single(q => q.id == x.startingSetId);
+            // As many as the set has slots for keep theirs, whatever the configuration gives it; the rest take none.
+            var set = app.Config.startingSets.Single(q => q.id == x.startingSetId); int taken = 0;
+            W7bHold116(x, cards.Select(c => c.Contains(":") || ++taken <= set.maxOrdinaryControllerSlots ? c : c + ":slotless").ToArray());
             x.controllerSlotPurchases = set.maxOrdinaryControllerSlots - set.initialControllerSlots; x.controllerSlots = set.maxOrdinaryControllerSlots;
         }
         /// <summary>The first hand of a set's run with every die thrown and as many as the submission takes locked, on the given
@@ -303,6 +305,84 @@ namespace DiceCraft.Tests
                     Assert.That(texts.Any(t => t.Contains("钻石") || t.Contains("唯一") || t.Contains("附魔") || t.Contains("售价")), Is.False, all);
                     yield return TraitShot117("details-" + scope); Click("CloseDialog"); yield return Art073Settle(.2f);
                 }
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+        /// <summary>N1B B3: the row of the last hand counts what acted: "项" in a run with a trait, which is one of them, and "张" in
+        /// one without, as before.</summary>
+        [UnityTest, Timeout(300000)] public IEnumerator PLAY_V117_N1_TheResultRowCountsItemsInARunWithATrait()
+        {
+            PlayerPrefs.SetInt("reduced", 1); var errors = new List<string>(); var counts = new Dictionary<string, int>();
+            foreach (string set in new[] { GameConfig.StandardSetId, "pairs" })
+            {
+                yield return ContinueFormal116(TraitHand117(set, new[] { 2, 2, 3, 3, 5 }, null, "C53")); app.SkipVisual(); yield return null;
+                Click("Submit"); app.SkipVisual(); yield return Art073Settle(.5f); yield return NoToast117();
+                var caption = FindActive<TextMeshProUGUI>("FormulaCaptionText11"); var said = System.Text.RegularExpressions.Regex.Match(caption.text, "^上一手 · 生效 ([1-9][0-9]*) (张|项)$");
+                Assert.That(said.Success, Is.True, set + ": " + caption.text); Assert.That(said.Groups[2].Value, Is.EqualTo(set == GameConfig.StandardSetId ? "张" : "项"), set + ": " + caption.text);
+                counts[set] = int.Parse(said.Groups[1].Value); W13GlyphCheck(caption, set, app.canvas.GetComponentsInChildren<Graphic>(false), errors); yield return TraitShot117("result-row-" + set);
+            }
+            Assert.That(counts["pairs"], Is.EqualTo(counts[GameConfig.StandardSetId] + 1), "the same hand and card, and the trait"); Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+
+        /// <summary>Real hands of one die each until the run is over (its target is far beyond them).</summary>
+        private GameSession PlayedOut117(GameSession s)
+        {
+            for (int guard = 0; guard < 60 && (s.State.phase == "HandReady" || s.State.phase == "Selecting"); guard++)
+            {
+                if (s.State.hand.orderedLockedIds.Count == 0)
+                {
+                    if (!s.State.hand.currentResults.Any(r => r.hasRolled && !r.isLocked)) Core116(s, CommandKind.Roll);
+                    Assert.That(s.TogglePending(s.State.hand.currentResults.First(r => r.hasRolled && !r.isLocked).dieId), Is.True); Core116(s, CommandKind.ConfirmLocks);
+                }
+                Core116(s, CommandKind.Submit);
+            }
+            return s;
+        }
+        /// <summary>A formal run of a set that is over: won after stage 24, failed at stage 11, or stopped at endless stage 1.</summary>
+        private RunState Over117(string set, string kind, string[] cards)
+        {
+            if (kind == "failed") return PlayedOut117(SetAt117(set, "Play", 10, cards)).State;
+            var s = SetAt117(set, "Play", 23, cards); s = Qualified116(s.State); Core116(s, CommandKind.EndStage); Core116(s, CommandKind.Continue); if (kind == "won") return s.State;
+            Core116(s, CommandKind.EnterEndless); if (s.IsLootPending) { string loot = LootGold116(s.State); Core116(s, CommandKind.Buy, c => c.offerId = loot); }
+            Core116(s, CommandKind.LeaveShop); Core116(s, CommandKind.StartStage); return PlayedOut117(s).State;
+        }
+
+        /// <summary>N1B B4: on the three pages that end a run (won, failed, stopped in endless mode) the build row starts with the
+        /// trait card, with ten cards and with none; it opens its details. A standard run's row is as it was: its cards from the left
+        /// edge, and nothing of a trait.</summary>
+        [UnityTest, Timeout(900000)] public IEnumerator PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait()
+        {
+            PlayerPrefs.SetInt("reduced", 1); var errors = new List<string>();
+            string[] ten = { "C46", "C10", "C13", "C08", "C06", "C12", "C20:slotless", "C21:slotless", "C57:slotless", "C56:slotless" };
+            foreach (string set in new[] { GameConfig.StandardSetId, "ladder", "gold" })
+                foreach (var (kind, phase) in new[] { ("won", "RunWon"), ("failed", "RunFailed"), ("stopped", GameSession.EndlessEndedPhase) })
+                    foreach (var cards in new[] { ten, new string[0] })
+                    {
+                        string scope = "result-" + set + "-" + kind + (cards.Length == 0 ? "-empty" : "-ten"); bool has = set != GameConfig.StandardSetId;
+                        yield return ContinueFormal116(Over117(set, kind, cards)); app.SkipVisual(); yield return Art073Settle(.6f); yield return NoToast117(); yield return Art073Settle(.2f);
+                        Assert.That((app.Session.State.phase, app.Session.State.controllers.Count), Is.EqualTo((phase, cards.Length)), scope);
+                        yield return TraitShot117(scope);
+                        var build = FindActive<RectTransform>("EndBuild"); var row = V06ScreenRect(build); var paper = V06ScreenRect(FindActive<RectTransform>("RunResult")); float unit = app.canvas.scaleFactor;
+                        var tiles = build.GetComponentsInChildren<Button>(false).Select(b => (RectTransform)b.transform).ToArray(); var boxes = tiles.Select(V06ScreenRect).ToArray();
+                        if (tiles.Length != cards.Length + (has ? 1 : 0)) errors.Add(scope + ": " + tiles.Length + " tiles for " + cards.Length + " cards");
+                        for (int i = 0; i < boxes.Length; i++)
+                        {
+                            if (!Inside115(boxes[i], row) || !Inside115(boxes[i], paper)) errors.Add(scope + ": " + tiles[i].name + " " + boxes[i] + " leaves the row " + row);
+                            for (int j = i + 1; j < boxes.Length; j++) if (W13Overlap(boxes[i], boxes[j])) errors.Add(scope + ": " + tiles[i].name + " overlaps " + tiles[j].name);
+                        }
+                        var order = app.canvas.GetComponentsInChildren<Graphic>(false); foreach (var text in build.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrWhiteSpace(t.text))) W13GlyphCheck(text, scope, order, errors);
+                        var held = HeldCards117(); for (int i = 0; i < held.Length; i++) if (Mathf.Abs(V06ScreenRect(held[i]).xMin - row.xMin - ((has ? 104 : 0) + 104 * i) * unit) > 1) errors.Add(scope + ": card " + (i + 1) + " starts at " + V06ScreenRect(held[i]).xMin);
+                        var empty = build.GetComponentsInChildren<TextMeshProUGUI>(false).SingleOrDefault(t => t.name == "Empty"); if ((empty != null) != (cards.Length == 0) || empty != null && empty.text != "没有卡牌") errors.Add(scope + ": the line of a run without cards is " + empty?.text);
+                        if (!has)
+                        {
+                            Assert.That(app.canvas.GetComponentsInChildren<Transform>(false).Any(t => t.name.IndexOf("Trait", StringComparison.Ordinal) >= 0), Is.False, scope);
+                            if (empty != null && Mathf.Abs(V06ScreenRect(empty.rectTransform).xMin - row.xMin) > 1) errors.Add(scope + ": the line moved"); continue;
+                        }
+                        CheckTraitCard117(scope, errors); if (TraitCards117().Length != 1) continue; var card = V06ScreenRect(TraitCards117().Single());
+                        if (Mathf.Abs(card.xMin - row.xMin) > 1) errors.Add(scope + ": the trait card is not at the left end"); if (empty != null && W11bGlyphRects(empty).Min(g => g.xMin) < card.xMax + 4 * unit) errors.Add(scope + ": the line does not stand right of the trait card");
+                        Click(GameApp.TraitCardName117); yield return Art073Settle(.3f); string definition = app.Session.State.trait.definitionId;
+                        var texts = Texts117(FindActive<RectTransform>("Dialog")); Assert.That(texts, Does.Contain(TraitView117.Name(app.Config, definition)), scope); Assert.That(texts, Does.Contain(GameApp.TraitRule117), scope); Assert.That(texts, Does.Contain(CardEffect117(definition)), scope);
+                        Assert.That(HasActive("SellController") || HasActive("HeldRule"), Is.False, scope); Click("CloseDialog"); yield return Art073Settle(.2f);
+                    }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
         private string CardEffect117(string id)
