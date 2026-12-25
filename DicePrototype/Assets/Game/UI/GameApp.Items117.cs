@@ -50,9 +50,18 @@ namespace DiceCraft
         /// a boss stage whose modifier is in force), unless the hint was closed in this stage.</summary>
         private OwnedItem CharmToPoint117()
         {
-            if(!PlayPhase11||PlayerPrefs.GetString(CharmHintPref117,"")==CharmStage117)return null;
-            foreach(var item in ViewState.inventory)if(item.contentId==Charm117)return ItemRefusal117(item)==null?item:null;
+            if(!PlayPhase11)return null;
+            foreach(var item in ViewState.inventory)
+                if(item.contentId==Charm117)return ItemRefusal117(item)==null&&CharmHintClosed117!=CharmStage117?item:null;
             return null;
+        }
+        /// <summary>The stage whose hint was closed last, read from the preferences once: a read takes about 3 ms here, and the
+        /// items are drawn on every refresh.</summary>
+        private string CharmHintClosed117=>charmHintClosed117??(charmHintClosed117=PlayerPrefs.GetString(CharmHintPref117,""));
+        private string charmHintClosed117;
+        private void CloseCharmHint117()
+        {
+            charmHintClosed117=CharmStage117;PlayerPrefs.SetString(CharmHintPref117,charmHintClosed117);PlayerPrefs.Save();Refresh();
         }
         /// <summary>A small paper at the right end of the score strip, next to the items. Before the first roll of a stage the strip
         /// holds one centred line, and no die rests there.</summary>
@@ -67,7 +76,7 @@ namespace DiceCraft
             text.rectTransform.sizeDelta=new Vector2(textW,h-6);
             paper.anchoredPosition=new Vector2(l.tray.xMax-4-w,-(l.chips.y-8));paper.sizeDelta=new Vector2(w,h);
             Icon(paper,Charm117,pad,(h-6-icon)*.5f,icon);
-            UiKit.ActionButton(paper,"DismissCharmHint117","×",w-pad-close,(h-6-close)*.5f,close,close,()=>{PlayerPrefs.SetString(CharmHintPref117,CharmStage117);PlayerPrefs.Save();Refresh();},UiKit.Paper);
+            UiKit.ActionButton(paper,"DismissCharmHint117","×",w-pad-close,(h-6-close)*.5f,close,close,CloseCharmHint117,UiKit.Paper);
         }
     }
 }
