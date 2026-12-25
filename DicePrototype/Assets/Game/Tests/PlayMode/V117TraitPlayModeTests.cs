@@ -348,19 +348,19 @@ namespace DiceCraft.Tests
 
         /// <summary>N1B B4: on the three pages that end a run (won, failed, stopped in endless mode) the build row starts with the
         /// trait card, with ten cards and with none; it opens its details. A standard run's row is as it was: its cards from the left
-        /// edge, and nothing of a trait.</summary>
-        [UnityTest, Timeout(900000)] public IEnumerator PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait()
+        /// edge, and nothing of a trait. (A2B: the eight-sided set too, and the dice beside the build on every page.)</summary>
+        [UnityTest, Timeout(1200000)] public IEnumerator PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait()
         {
             PlayerPrefs.SetInt("reduced", 1); var errors = new List<string>();
             string[] ten = { "C46", "C10", "C13", "C08", "C06", "C12", "C20:slotless", "C21:slotless", "C57:slotless", "C56:slotless" };
-            foreach (string set in new[] { GameConfig.StandardSetId, "ladder", "gold" })
+            foreach (string set in new[] { GameConfig.StandardSetId, "ladder", "gold", "oct" })
                 foreach (var (kind, phase) in new[] { ("won", "RunWon"), ("failed", "RunFailed"), ("stopped", GameSession.EndlessEndedPhase) })
                     foreach (var cards in new[] { ten, new string[0] })
                     {
                         string scope = "result-" + set + "-" + kind + (cards.Length == 0 ? "-empty" : "-ten"); bool has = set != GameConfig.StandardSetId;
                         yield return ContinueFormal116(Over117(set, kind, cards)); app.SkipVisual(); yield return Art073Settle(.6f); yield return NoToast117(); yield return Art073Settle(.2f);
                         Assert.That((app.Session.State.phase, app.Session.State.controllers.Count), Is.EqualTo((phase, cards.Length)), scope);
-                        yield return TraitShot117(scope);
+                        yield return TraitShot117(scope); CheckResultDice117(scope, set == "oct" ? 8 : 6, errors);
                         var build = FindActive<RectTransform>("EndBuild"); var row = V06ScreenRect(build); var paper = V06ScreenRect(FindActive<RectTransform>("RunResult")); float unit = app.canvas.scaleFactor;
                         var tiles = build.GetComponentsInChildren<Button>(false).Select(b => (RectTransform)b.transform).ToArray(); var boxes = tiles.Select(V06ScreenRect).ToArray();
                         if (tiles.Length != cards.Length + (has ? 1 : 0)) errors.Add(scope + ": " + tiles.Length + " tiles for " + cards.Length + " cards");
@@ -384,6 +384,30 @@ namespace DiceCraft.Tests
                         Assert.That(HasActive("SellController") || HasActive("HeldRule"), Is.False, scope); Click("CloseDialog"); yield return Art073Settle(.2f);
                     }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+        /// <summary>The dice on the right of a results page: all dice of a won run, else those of the last hand. Each is drawn as the
+        /// kind it is, turned with the face it lay on to the viewer (the number and colour that were scored; its first face when the
+        /// last hand did not hold it), inside its place.</summary>
+        private void CheckResultDice117(string scope, int sides, List<string> errors)
+        {
+            var state = app.Session.State; bool won = state.phase == "RunWon"; var hand = state.lastSubmission?.snapshot?.dice; var table = app.UiDice073; var camera = table.viewCamera;
+            Assert.That(FindActive<TextMeshProUGUI>("LastDiceTitle").text, Is.EqualTo(won ? "你的骰子 · " + state.dice.Count + " 颗" : "最后一手的提交骰"), scope);
+            int count = won ? state.dice.Count : hand?.Length ?? 0; Assert.That(count, Is.GreaterThan(0), scope); var boxes = new List<Rect>();
+            for (int i = 0; i < Math.Min(10, count); i++)
+            {
+                var last = won ? hand?.FirstOrDefault(d => d.dieId == state.dice[i].dieId) : hand[i]; var faces = won ? state.dice[i].faces : last.permanentFacesCopy;
+                string face = last != null ? last.faceId : faces[0].faceId; int index = DiceTable.FaceIndex(face); var state0 = faces.First(f => f.faceId == face); int pip = won ? state0.permanentPip : last.currentPip;
+                string key = "result-" + (won ? state.dice[i].dieId : "$result" + i), id = "$static-preview:" + key, what = scope + " die " + (i + 1);
+                var place = ScreenRect115(FindActive<RectTransform>("ResultDie15_" + i)); boxes.Add(place); var shape = table.DrawnShape117(id);
+                if (faces.Length != sides) errors.Add(what + ": " + faces.Length + " faces"); if (shape == null) { errors.Add(what + ": not drawn"); continue; }
+                if (shape.KindId != app.Config.KindOf(faces).id) errors.Add(what + ": drawn as " + shape.KindId);
+                if (table.FacingFace073(key) != index) errors.Add(what + ": shows face " + (table.FacingFace073(key) + 1) + ", lay on " + face);
+                var drawn = table.GetFaceOrientation(id).Find("Face_" + face); string mesh = drawn == null ? "none" : drawn.GetComponent<MeshFilter>().sharedMesh.name; if (!mesh.StartsWith("Pips_" + pip + "_", StringComparison.Ordinal)) errors.Add(what + ": " + face + " shows " + mesh + " for " + pip);
+                if (sides != 8 || drawn == null) continue;
+                A2FaceUpright(camera, drawn, 15, what);
+                if (!table.TryOctahedronScreenBounds117(id, out var low, out var high)) errors.Add(what + ": no outline"); else if (low.x < place.xMin - 1 || low.y < place.yMin - 1 || high.x > place.xMax + 1 || high.y > place.yMax + 1) errors.Add(what + ": " + low + " to " + high + " leaves its place " + place);
+            }
+            for (int i = 0; i < boxes.Count; i++) for (int j = i + 1; j < boxes.Count; j++) if (W13Overlap(boxes[i], boxes[j])) errors.Add(scope + ": dice " + (i + 1) + " and " + (j + 1) + " overlap");
         }
         private string CardEffect117(string id)
         {
