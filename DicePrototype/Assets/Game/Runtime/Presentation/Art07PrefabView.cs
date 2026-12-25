@@ -14,6 +14,8 @@ namespace DiceCraft.Presentation
         public bool isEffect, autoTick = true, deactivateWhenFinished = true;
         public float defaultDuration = .26f;
         public RectTransform visualRoot;
+        /// <summary>V1.1.7 (S2, F1): the part of its time in which the outcome wheel comes to rest; it fades from .7 on.</summary>
+        public const float RevealStop117 = .5f;
         public CanvasGroup group;
         public TMP_Text title, value, detail;
         public TMP_Text compactTitle, compactValue;
@@ -201,7 +203,7 @@ namespace DiceCraft.Presentation
                     Vector3 position = Vector3.Lerp(origin, target, eased) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 16;
                     if (visualRoot != null) visualRoot.anchoredPosition3D = position; else r.localPosition = position;
                 }
-                else if (motion == Motion.Reveal && icon != null) icon.rectTransform.localRotation = Quaternion.Euler(0, 0, revealAngle + (committedRevealFadeOnly?0:360 * (1 - eased)));
+                else if (motion == Motion.Reveal && icon != null) icon.rectTransform.localRotation = Quaternion.Euler(0, 0, revealAngle + (committedRevealFadeOnly?0:360 * Mathf.Pow(1 - Mathf.Clamp01(t / RevealStop117), 3)));
                 if (motion == Motion.Shatter || motion == Motion.Burst)
                     for (int i = 0; i < particles.Length; i++)
                     {

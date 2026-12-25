@@ -156,12 +156,13 @@ namespace DiceCraft
             {
                 var e=reveals[0];
                 // V1.1 (W11, B1): the wheel turns on the card that owns the draw; the old fixed point is now inside the card row.
-                Vector2 wheel=PlayPhase11?(TryCardBounds07(e.StateOwnerId,out var owner)?new Vector2(owner.center.x-65,owner.center.y-55):new Vector2(L11.cards.xMax-140,L11.cards.yMax-120)):new Vector2(700,290);
-                var v=Effect07("fx_random_reveal",e.StateOwnerId,wheel,new Vector2(130,110),PlayerNumberFormat.Times(e.AfterValue));
+                // V1.1.7 (S2, F1): one scale for both axes, large enough to read, and the disc centred on that card.
+                Vector2 centre=TryCardBounds07(e.StateOwnerId,out var owner)?owner.center:new Vector2(L11.cards.xMax,L11.cards.center.y);
+                var v=Effect07("fx_random_reveal",e.StateOwnerId,WheelPoint117(centre,L11.cards),Vector2.one*192*WheelScale117,PlayerNumberFormat.Times(e.AfterValue));
                 var choice=lastPresentationAfter07?.lastSubmission?.snapshot?.resolvedRandomChoices?.FirstOrDefault(q=>q.ownerInstanceId==e.StateOwnerId);
                 int slice=choice?.position??-1;
                 if(slice<0&&choice!=null)slice=Array.IndexOf(Config.Controller("C53").parameters.factorUnits2,choice.units2);
-                if(v!=null){if(slice>=0)v.SetRevealSlice(slice);v.ConfigureCommittedReveal(effectOptions07.Speed==PresentationSpeed.Fast||effectOptions07.ReducedMotion,effectDuration07);}
+                if(v!=null){if(slice>=0)v.SetRevealSlice(slice);v.ConfigureCommittedReveal(effectOptions07.Speed==PresentationSpeed.Fast||effectOptions07.ReducedMotion,effectDuration07);DressWheel117(v,WheelUnits117(e.StateOwnerId));}
                 if(e.SourceEmitterIds.Count>1)
                 {
                     int count=e.SourceEmitterIds.Count;
