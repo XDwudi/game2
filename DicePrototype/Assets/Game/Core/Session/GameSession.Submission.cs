@@ -713,7 +713,7 @@ namespace DiceCraft.Core
 
         /// <summary>v1.1.7 (RULES_DELTA 2.3-c, 5-b): I04 without a die in the pool that has a face with its kind's highest pip.</summary>
         public const string NoHighestFace = "需要骰池里有带最大点数面的骰子（六面骰 6 点，八面骰 8 点），且本手还能掷。";
-        private const string RemoteNeedsTwoDice = "请选 2 颗骰池里的骰子并各选一个点数。";
+        private const string RemoteTargetsInvalid = "请选 2 颗骰池里的骰子并各选一个点数。", RemotePoolTooSmall = "骰池里至少要有 2 颗没锁定的骰子。";
 
         // ---- v1.1.7: what an item needs, in one place for the command and for the interface ----
         /// <summary>Why no item, or not this one, can be used at this moment: the phase, the inventory, the boss that forbids items.</summary>
@@ -739,7 +739,7 @@ namespace DiceCraft.Core
                     // v1.1.6 (DIAMOND_PARAMS C136): while a diamond C136 is held the temporary cap is its temporaryDiceCap (4).
                     if (s.dice.Count < (s.isDebug ? cfg.debug.maxDice : cfg.maxActiveDice) && (s.isDebug || s.dice.Count(x => x.lifetime == "stage_temporary") < TemporaryDiceCap(s))) return null;
                     return s.isDebug ? $"骰子已到上限（总数最多 {cfg.debug.maxDice} 颗）。" : $"骰子已到上限（临时骰最多 {TemporaryDiceCap(s)} 颗，总数最多 {cfg.maxActiveDice} 颗）。";
-                case "I03": return s.dice.Count(x => !h.orderedLockedIds.Contains(x.dieId)) < 2 ? RemoteNeedsTwoDice : RollRefusal(s);
+                case "I03": return RemotePoolRefusal(s) ?? RollRefusal(s);
                 case "I04": // v1.1.7 (2.3-c): the kind's highest pip
                     return h.largeBuff ? "本手大数多来已经生效。" : h.rollsRemaining > 0 && s.dice.Any(x => !h.orderedLockedIds.Contains(x.dieId) && x.faces.Any(f => f.permanentPip == cfg.MaxPip(x))) ? null : NoHighestFace;
                 case "I05": // v1.1: named the card C37 by mistake (text proposal §5 error 1)
@@ -756,6 +756,9 @@ namespace DiceCraft.Core
                 default: return "未知道具。";
             }
         }
+        /// <summary>I03 needs two dice in the pool. The command asks this before it looks at the targets, so that no choice of
+        /// targets hides the reason.</summary>
+        private static string RemotePoolRefusal(RunState s) => s.dice.Count(x => !s.hand.orderedLockedIds.Contains(x.dieId)) < 2 ? RemotePoolTooSmall : null;
         private FaceState FirstLockedFace(RunState s, out DieInstance die)
         {
             die = FindDie(s, s.hand.orderedLockedIds[0]); string id = die.dieId; var result = s.hand.currentResults.First(x => x.dieId == id);
@@ -778,15 +781,16 @@ namespace DiceCraft.Core
             Check(item.contentId != "I13", KeyRingUsesUnlock);
             if (item.contentId == "I03")
             {
+                refused = RemotePoolRefusal(s); Check(refused == null, refused);
                 Check(command.dieIds != null && command.targetPips != null && command.dieIds.Length == 2 && command.targetPips.Length == 2
-                    && command.dieIds.Distinct().Count() == 2, RemoteNeedsTwoDice);
+                    && command.dieIds.Distinct().Count() == 2, RemoteTargetsInvalid);
                 // v1.1.7 (RULES_DELTA 2.3-d): each pip within the kind of the die it is asked of (1-6, or 1-8 on an eight-sided die).
                 for (int i = 0; i < command.dieIds.Length; i++)
                 {
                     var asked = s.dice.FirstOrDefault(x => x.dieId == command.dieIds[i]); int highest = asked == null ? cfg.maxPipValue : cfg.MaxPip(asked);
                     Check(command.targetPips[i] >= cfg.minPipValue && command.targetPips[i] <= highest, $"目标点数必须为1至{highest}。");
                 }
-                Check(command.dieIds.All(id => s.dice.Any(x => x.dieId == id) && !s.hand.orderedLockedIds.Contains(id)), RemoteNeedsTwoDice);
+                Check(command.dieIds.All(id => s.dice.Any(x => x.dieId == id) && !s.hand.orderedLockedIds.Contains(id)), RemoteTargetsInvalid);
             }
             refused = ItemNeeds(s, item.contentId); Check(refused == null, refused);
             switch (item.contentId)

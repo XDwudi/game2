@@ -13,7 +13,7 @@ namespace DiceCraft.Tests
     /// </summary>
     public sealed class V117ItemUseTests : SessionTestSupport
     {
-        private const string WrongPhase = "当前阶段不能执行此操作。", Missing = "道具不存在或已使用。", TwoDice = "请选 2 颗骰池里的骰子并各选一个点数。", NoRoll = "本手不能再掷了。";
+        private const string WrongPhase = "当前阶段不能执行此操作。", Missing = "道具不存在或已使用。", TwoDice = "请选 2 颗骰池里的骰子并各选一个点数。", NoRoll = "本手不能再掷了。", SmallPool = "骰池里至少要有 2 颗没锁定的骰子。";
         private static readonly string[] Items = Enumerable.Range(1, 13).Select(i => "I" + i.ToString("00")).ToArray();
 
         private sealed class CountingStore : ISaveStore { public int Saves; public void Save(RunState snapshot) { Saves++; } }
@@ -106,7 +106,8 @@ namespace DiceCraft.Tests
         [TestCase("I03", "first roll", null)]
         [TestCase("I03", "two locked", null)]
         [TestCase("I03", "boss rolled", null)]
-        [TestCase("I03", "four locked", TwoDice)]
+        [TestCase("I03", "four locked", SmallPool)]
+        [TestCase("I03", "all locked", SmallPool)]
         [TestCase("I03", "no roll left", NoRoll)]
         [TestCase("I03", "toll short", "首领减益“过路费”：金币不足 {toll}，不能再投。")]
         [TestCase("I04", "first roll", null)]
@@ -234,6 +235,10 @@ namespace DiceCraft.Tests
             string Refused(string[] dice, params int[] pips) { var c = Command(s, CommandKind.UseItem); c.itemInstanceId = id; c.dieIds = dice; c.targetPips = pips; return s.Execute(c).error; }
             Assert.That(Refused(null), Is.EqualTo(TwoDice)); Assert.That(Refused(new[] { pool[0], pool[0] }, 1, 1), Is.EqualTo(TwoDice)); Assert.That(Refused(new[] { "D001", pool[0] }, 1, 1), Is.EqualTo(TwoDice), "a locked die");
             Assert.That(Refused(new[] { pool[0], pool[1] }, 1, 7), Is.EqualTo("目标点数必须为1至6。")); Assert.That(Refused(new[] { pool[0], pool[1] }, 1, 6), Is.EqualTo(NoRoll)); Assert.That(s.ItemUseError(id), Is.EqualTo(NoRoll));
+            // Fewer than two dice in the pool is said first, whatever the targets are.
+            s = Situation("four locked"); id = Held(s, "I03"); string left = s.State.dice[4].dieId;
+            foreach (string[] dice in new[] { null, new[] { left, left }, new[] { "D001", left }, new[] { "D001", "D002" } }) Assert.That(Refused(dice, 1, 9), Is.EqualTo(SmallPool));
+            Assert.That(s.ItemUseError(id), Is.EqualTo(SmallPool)); Assert.That(s.State.inventory.Count, Is.EqualTo(Items.Length));
         }
     }
 }
