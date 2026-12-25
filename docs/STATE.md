@@ -8,10 +8,11 @@
 | --- | --- | --- |
 | 规则细则 | [RULES_DELTA](specs/v117/RULES_DELTA.md)：两种骰子、特性、七套骰组、存档结构 13。第 10 节标“请过目”的两条读法 CP1 时给用户看 | 已写 |
 | S1 | [商店六区与五个改名](specs/v117/briefs/S1_SHOP_LAYOUT.md)，提交 `aef7ad8cb`–`f45fa7b74`，[做法记录](specs/v117/S1_NOTES.md) | 已交付，验收中：协调者看过代码和 11 张截图、复跑生成器两项检查一致、逐条核对了 23 句货架短句；在 `f45fa7b74` 上复跑三个 .NET 宿主 5454 / 774 / 3024 全过。商店 PlayMode 整组复跑（`E:/agent_workspace/gpt/wt-v117-verify`，2026-12-25）：1080p 201 项过 185、败 16；720p 201 项过 187、败 14。两档共有的 14 项（`FOURTEEN` 六风格、`V114_PICK` 七项、`SE04_Default_LootDieNames`）是链接检出读不到 `.git/HEAD`，没有跑到画面检查就停了；1080p 另 2 项（`SE04_Default`、`SE04_Comic`）读到了别的风格，720p 通过，很可能是同时开着的另一个编辑器改了共用偏好，未证实。这 16 项还没有我方的通过记录，由 S2 收尾时在主目录两档补跑，补齐才算验收。已知未过：标题字体缺“摆”“赛”（全部文字定稿后统一重做），`PlayerVerificationBindingTests` 2 项（发行时更新配置哈希） |
-| R1 | [规则代码](specs/v117/briefs/R1_RULES_CORE.md)，工作区 `E:/agent_workspace/gpt/wt-v117-rules`，分支 `codex/v1.1.7-rules`，只用 .NET 宿主。V1.1.5 的三处复核修正（`e5d3210a2`）已摘到这个分支，还没有独立复核 | 进行中（Opus 子代理），已通知合并 S1 |
+| R1 | [规则代码](specs/v117/briefs/R1_RULES_CORE.md)，工作区 `E:/agent_workspace/gpt/wt-v117-rules`，分支 `codex/v1.1.7-rules`，含 V1.1.5 第 7 轮的三处修正 F19–F21（`f6cfbedd1`）。做法与数字见该分支的 `docs/specs/v117/R1_NOTES.md` | 已交付，协调者读过全部规则代码改动。[独立复核](specs/v117/R1_REVIEW.md)（`19cf482e3`）：制作质量通过；规格符合性一处缺陷 V1-01，是规则文档把移花接木写成“权重照抄”，代码正确，文档已改；V1-02（手工改过的存档才会遇到）登记不改，V1-03 注释已改。主线（S1 和 S2 到 `3397d5a3c`）已合进规则分支 `59e71d7c2`，五条待定读法已答复并写进规则文档；合并后三个 .NET 宿主 5654 / 873 / 3031 全过，Python 全套还在跑。**还没有**：独立参考对拍（R-2）、Unity 里的 EditMode 与 PlayMode、macOS 文件锁。规则分支等 S2 收尾后再合回主线 |
 | A1 | [八面骰模型与数字](specs/v117/briefs/A1_D8_MODEL.md)，只写源文件与缓存目录 | 暂停：第一次 Codex 运行 90 秒后被外部结束，原因不明，没有产物；等用户决定是否重跑 |
 | S2 | [存量问题修正](specs/v117/briefs/S2_FIXES.md) F1–F9，主目录，独占 Unity 工程 | 进行中（Opus 子代理） |
-| 之后 | 独立计分参考与对拍、八面骰画面、骰组校准、新局面板、CP1、复核与发布 | 未开始 |
+| G1 | [独立计分参考与样例](specs/v117/briefs/G1_GOLDEN.md)，工作区 `E:/agent_workspace/gpt/wt-v117-golden`，里面特意没有游戏代码 | 进行中（Opus 子代理） |
+| 之后 | [界面接上特性、新局面板](specs/v117/briefs/N1_NEWRUN_TRAIT.md)（任务书已写，等 S2 和规则分支合并）、[八面骰画面](specs/v117/briefs/A2_D8_VIEW.md)、骰组校准、CP1、复核与发布 | 未开始 |
 
 ## V1.1.6 试玩候选版已发布（2026-12-20）
 

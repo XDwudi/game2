@@ -6,10 +6,14 @@
 
 写 `tools/v117_golden.py`，照 [RULES_DELTA.md](../RULES_DELTA.md) 用 Python 独立算出八面骰与特性的计分、概率、成长、改点和报价，生成样例文件，供规则内核逐字段对拍（验收 R-2、R-3）。
 
+## 工作目录
+
+`E:\agent_workspace\gpt\wt-v117-golden`（分支 `codex/v1.1.7-golden`）。这里只放了文档、`tools/`、`tests/` 和数据文件，**特意没有放游戏代码、模拟器和规则包的实施说明**，所以 `git status` 会列出大量“已删除”，这是正常的，不要恢复它们。只在这个目录里读写。
+
 ## 能读什么
 
-- 可以读：`docs/specs/**` 里的规则文档、`docs/design/**`、配置 `P0Config.json`、`tools/v0*_golden.py` 到 `tools/v116_golden.py`、它们生成的样例文件（了解格式）。
-- **不许读**：`DicePrototype/Assets/Game/Core/**`、`Runtime/**`、`UI/**` 的 C#，`tools/balance_sim/**`，`docs/specs/v117/R1_NOTES.md`，以及 R1 分支上的任何代码。读了就要在报告里写明，样例作废重做。
+- 可以读：`docs/specs/**` 里的规则文档、配置 `P0Config.json`、文字目录 `CardText114.json`、`tools/v08_golden.py` 到 `tools/v116_golden.py`、它们生成的样例文件（了解格式）。
+- **不许读**：`DicePrototype/Assets/Game/Core/**`、`Runtime/**`、`UI/**` 的 C#，`tools/balance_sim/**`，`docs/specs/v117/` 里的 `R1_NOTES.md`、`R1_TEST_CHANGES.md`、`R1_REVIEW.md`，以及别的工作区。本机其他目录里有这些文件，不要去打开。读了就要在报告里写明，样例作废重做。
 - 规则文档没写清的地方，记成“待定”交回来，不要猜，也不要去代码里找答案。
 
 ## 要做的事
@@ -21,8 +25,19 @@
    - 特制骰子的点数名次取到 7、8 与取到 6 的情形；
    - 明星点数范围在只有六面骰、混有一颗八面骰时的差别；
    - 随机 300 例：随机的骰子种类、点数、卡组、特性、首领减益，固定种子。
-3. 输出 `DicePrototype/Assets/Game/Data/GoldenScores.v117.json`（计分）与同目录的函数向量文件，格式沿用上一版，只加需要的字段：骰子的面编号本身就说明种类；特性写 `trait`（卡牌编号与成长值）。
+3. 输出 `DicePrototype/Assets/Game/Data/GoldenScoresV117.json`，格式照“对拍格式”一节。
 4. `tests/test_v117_golden.py`：参考实现自己的检查（公式手算例、对称性、旧样例不变、文件能逐字节重建）。
+
+## 对拍格式
+
+规则内核有一个命令行入口，会逐字段比对你写的期望值。它认的格式：
+
+- 沿用 `GoldenScoresV116.json` 的 `cases` 格式，`configVersion` 写 `p1.1.7`。
+- `dice[].faces[].faceId` 写 `E01`–`E08` 就是八面骰。`faces` 留空的简写骰，`faceId` 写 `E01` 表示八面（全部面之和按 36），写 `F01` 表示六面（按 21）。
+- `input.trait`：`null`，或 `{"definitionId": "C83", "growth": 450}`。成长值的单位和同名卡牌的成长值相同。
+- `functions.probability`：输入 `faces`（带 `weight`）、`largeBuff`、`smallBuff`、`c34Stars`、`c35Stars`，输出每面的 `units`。
+
+报价、改点、复制、特制骰子、明星点数、成长这几类，命令行入口不认识。写到另一个文件 `GoldenFunctionsV117.json`：每条有编号、对应的规则编号、输入、期望输出，字段名自己定，在文件头写清含义，由协调者接到会话测试里。
 
 ## 验收
 
@@ -37,6 +52,6 @@
 
 ## 可写路径
 
-`tools/v117_golden.py`、`tests/test_v117_golden.py`、`DicePrototype/Assets/Game/Data/GoldenScores.v117*.json`、`docs/specs/v117/G1_NOTES.md`。提交信息末尾加一行 `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`，不要推送。
+`tools/v117_golden.py`、`tests/test_v117_golden.py`、`DicePrototype/Assets/Game/Data/GoldenScoresV117.json`、`GoldenFunctionsV117.json`（同目录）、`docs/specs/v117/G1_NOTES.md`。**不要提交，不要推送**：这个目录缺了大量文件，提交容易误删，由协调者提交。
 
-环境：Windows PowerShell 5.1；Python 是 `E:\anaconda3\python.exe`，先设 `$env:PYTHONIOENCODING='utf-8'`；git 不在 PATH，先把 `C:\Users\f\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\git\cmd` 加到 `$env:Path` 前面。不需要 Unity 和 dotnet。
+环境：Windows PowerShell 5.1；Python 是 `E:\anaconda3\python.exe`，先设 `$env:PYTHONIOENCODING='utf-8'`。不需要 git、Unity 和 dotnet。超过两分钟的命令放后台跑。
