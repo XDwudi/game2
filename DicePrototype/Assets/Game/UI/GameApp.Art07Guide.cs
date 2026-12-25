@@ -141,16 +141,19 @@ namespace DiceCraft
             // Leave the paper’s printed bottom border clear at both heights.
             float textWidth=w-close-40;
             var heading=UiKit.Text(paper,"GuideTitle",title,16,1,textWidth,46,21,LabelOn11(paper,UiKit.Ink));
-            if(GlyphBox11(heading,out var titleInk))
-            {
-                var at=heading.rectTransform.anchoredPosition;
-                float topFrame=FrameInsets11(paper.GetComponent<Image>()).w;
-                float inset=Mathf.Max(-at.y,topFrame+2-titleInk.yMin);
-                heading.rectTransform.anchoredPosition=new Vector2(at.x,-inset);
-            }
             var description=UiKit.Text(paper,"GuideBody",body,16,47,textWidth,h-56,20,LabelOn11(paper,UiKit.Ink));
             description.textWrappingMode=TextWrappingModes.Normal;description.overflowMode=TextOverflowModes.Overflow;
             description.text=WrapParagraph21(description,body,textWidth); // S2 (F5): whole words at the ends of the lines
+            // V1.1.7 (N1-E 4): the title over two lines of text stands as far from the paper's upper edge as from its lower one. With
+            // one line the title keeps that place.
+            if(GlyphBox11(heading,out var titleInk)&&GlyphBox11(description,out var bodyInk))
+            {
+                const float between=14;var frame=FrameInsets11(paper.GetComponent<Image>());
+                float words=bodyInk.height+Mathf.Max(0,2-description.textInfo.lineCount)*description.textInfo.lineInfo[0].lineHeight;
+                float top=frame.w+Mathf.Max(2,(h-frame.w-frame.y-titleInk.height-between-words)*.5f);
+                heading.rectTransform.anchoredPosition=new Vector2(16,-(top-titleInk.yMin));
+                description.rectTransform.anchoredPosition=new Vector2(16,-(top+titleInk.height+between-bodyInk.yMin));
+            }
             UiKit.ActionButton(paper,"DismissGuide","×",w-close-8,6,close,close,DismissGuide07,UiKit.Paper);
             AnimateGuide07(paper,shop);
         }

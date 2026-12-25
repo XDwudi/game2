@@ -131,3 +131,17 @@
 播放器自检和录像（`Runtime/Verification/` 四个文件）也先按“更多选项”再填种子。
 
 新增的用例：`Tests/PlayMode/V117NewRunPlayModeTests.cs`（2 项），`Tests/EditMode/Presentation/V117TraitViewTests.cs` 里的 `V117_ASetsCostFollowsTheConfiguredSlots`、`V117_ASetsCellShowsItsTraitAndItsTellingFaces`。
+
+### N1-E 七件小事
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `V117FixesPlayModeTests.cs` `ItemsAnswer117`、`PLAY_V117_S2_F7_ItemsShowWhatTheSessionAnswers` | 选中一颗没锁定的骰子时，每件道具都压暗、加锁，都写“先锁定选中的骰子，或取消选择。” | 规则本来就不让用的，照旧压暗加锁，写它自己的原因；只是因为有选中才不能用的，不压暗、不画锁、没有金边，写“先锁定……” | N1-E 第 2 条 |
+| 同上 `GuideStep117` | 不查留白 | 加查：标题离纸的上沿至少 10 个单位；正文两行时，上下留白相差不超过 6 个单位。留白从每套风格纸张的边框里面算起 | N1-E 第 4 条 |
+| `V114LootTextPlayModeTests.cs` `PLAY_V114_N1_L5RankText…` | 配置版本必须是 p1.1.6 | 不写死版本，夹具造的状态用现行配置的版本；多查一句“点数是 7、8 时做成八面骰” | N1-E 第 5 条；RULES_DELTA v117 2.5-e |
+| `V24ContentTextPlayModeTests.cs` `SmoothRules24`（两个用例用到） | “其余五面各 ×1.04；标准骰对面约 13.3%……” | “其余各面 ×1.04；标准六面骰对面约 13.3%……” | N1-E 第 6 条：配置里的新句子 |
+| `V15SettlementPlayModeTests.cs` `PLAY_V15_SE_EscapeFreezes…` | 布置、提交、结束本关之后立刻开始按键 | 布置完先把界面停两帧，长的那一帧不计入结算动画，再开始按键。断言一个字没改 | N1-E 第 7 条 |
+
+读发布记录文件的三项没有动，等发布时重录：`PLAY_V115_D06_AFormalFirstTierWin…`、`PLAY_V15_SE14_NormalMenuContinues…(100)`、`PLAY_V15_SE15_OrdinaryReceiptBlocks…`，都读 `evidence/v116/balance/trace_p116_D1_5000.json`，那份文件写着 p1.1.6。
+
+新增的用例：`PLAY_V117_N1_TheItemsTitleNamesTheCharmThatWorks`。

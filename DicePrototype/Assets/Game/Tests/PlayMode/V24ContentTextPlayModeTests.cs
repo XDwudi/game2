@@ -26,7 +26,7 @@ namespace DiceCraft.Tests
         private const string SlotShort24 = "道具栏多 1 格（最多 5 格）。";
         private const string SlotRules24 = "开局 2 格；道具打折有效，最低 1 金币";
         private const string SmoothShort24 = "这一面变光滑：它的对面更难掷出。";
-        private const string SmoothRules24 = "对面的机会 ×0.8，其余五面各 ×1.04；标准骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价";
+        private const string SmoothRules24 = "对面的机会 ×0.8，其余各面 ×1.04；标准六面骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价"; // p1.1.7 (RULES_DELTA v117; N1-E 6): a die may have eight faces
 
         [UnityTest] public IEnumerator PLAY_V24_TX06_ShopOffersAndOwnedDetailsDisplayApprovedContent()
         {

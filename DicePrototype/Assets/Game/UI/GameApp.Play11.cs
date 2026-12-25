@@ -622,21 +622,21 @@ namespace DiceCraft
             bool noItems=ControllerRules.ModifierHas(Config,Session.CurrentModifierId,"NoItems")&&InStageView10;
             // One line tall at the current size (the body size at 125/150 %), above the item row at y + 34.
             float titleSize=Body11(20);
-            NoWrap11(UiKit.Text(main,"ItemsTitle","道具 "+s.inventory.Count+" / "+s.consumableSlots+(noItems?" · 本关禁用":""),x,y,w,Line11(titleSize),titleSize,LabelOn11(main.Find("Resources11") as RectTransform,noItems?Color.Lerp(UiKit.Muted,UiKit.Boss,.6f):UiKit.Muted)));
+            NoWrap11(UiKit.Text(main,"ItemsTitle","道具 "+s.inventory.Count+" / "+s.consumableSlots+(noItems?ItemsForbiddenTitle117():""),x,y,w,Line11(titleSize),titleSize,LabelOn11(main.Find("Resources11") as RectTransform,noItems?Color.Lerp(UiKit.Muted,UiKit.Boss,.6f):UiKit.Muted)));
             float size=64,gap=Mathf.Min(12,(w-5*size)/4);
             for(int i=0;i<slots;i++)
             {
                 float px=x+i*(size+gap),py=y+34;
                 if(i>=s.inventory.Count){PixelFrame114.Attach(UiKit.Ring(main,"ItemEmpty"+i,px,py,size,size,UiKit.PanelLight).GetComponent<Image>());continue;} // S2 (F9): no smear in the middle of its sides
-                var item=s.inventory[i];string refused=ItemRefusal117(item); // S2 (F7): lit when it can be used now, dimmed when the rules refuse it, both by the session's answer
+                var item=s.inventory[i];string refused=ItemRefusal117(item,out bool selection); // S2 (F7): lit when it can be used now, dimmed when the rules refuse it, both by the session's answer; N1-E 2: a selection only puts the lit edge out
                 if(refused==null)ItemReady117(item,px,py,size);
                 var b=UiKit.Button(main,"Item_"+item.instanceId,"",px,py,size,size,()=>ShowOwned(item,false),!IsBusy);
                 ItemCell117(b);
                 Icon(b.transform,item.contentId,6,5,size-12);
-                if(refused!=null&&refused!=ItemWait117)DimItem117(b);
+                if(refused!=null&&refused!=ItemWait117&&!selection)DimItem117(b);
                 ItemUses111(b.transform,item,size,Mathf.Min(10,gap-1),6); // v1.1.1 (W7b): the key ring shows its 1 to 3 uses; W9b: off the icon, over the slot's corner (12 units to 查看骰子)
                 Art07AttachTooltip(b,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),refused??"可使用 · 点击查看完整说明",()=>ShowOwned(item,false));
-                if(refused!=null)
+                if(refused!=null&&!selection)
                 {
                     var mark=UiKit.Frame(b.transform,"UnavailableLock",size-26,0,26,28,UiKit.Background,UiKit.PanelLight);
                     var symbol=UiKit.Box(mark,"Lock",3,3,20,22,Color.white).GetComponent<Image>();symbol.sprite=UiKit.Template("ui_icon_lock");symbol.raycastTarget=false;
