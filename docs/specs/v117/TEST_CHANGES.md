@@ -171,3 +171,13 @@
 | `Tests/PlayMode/V117TraitPlayModeTests.cs` `TraitHands117`（三个用例用到） | 只有五套骰组，注明八面骰组等 A2 | 加上八面骰组：1、3、5、7、8 触发，7、7、1、3、5 不触发 | N1-2：“八面除外由 A2 验” |
 
 新增的用例：`Tests/EditMode/Presentation/V117D8GeometryTests.cs`、`Tests/PlayMode/V117D8BaselinePlayModeTests.cs`、`Tests/PlayMode/V117D8ViewPlayModeTests.cs`、`Tests/PlayMode/V117D8PicturesPlayModeTests.cs`。
+
+### A2B 小修
+
+依据：[briefs/A2B_POLISH.md](briefs/A2B_POLISH.md) 的 B1–B4。没有删用例，没有放宽断言，没有改旧的期望值；下面这一项是加查。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `Tests/PlayMode/V117TraitPlayModeTests.cs` `PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait` | 标准、阶梯、黄金三套；只查构筑一行 | 加上八面骰组，胜利、失败、无尽止步都查。四套都加查右边的骰子（`CheckResultDice117`）：标题和颗数、种类、朝向玩家的是掷出的那一面、那一面画的点数、互相不重叠；八面骰再查数字是正的、轮廓在自己的格子里 | 协调者合并 N1B 之后的要求 |
+
+新增的用例：`Tests/PlayMode/V117D8PolishPlayModeTests.cs` 四项（`PLAY_V117_A2B_1` 到 `_4`），`Tests/EditMode/Presentation/V117D8GeometryTests.cs` 的 `V117_A2B_TheEdgeOnGlassIsTwiceAsWideAndTheHolesStayOpen`。`V117D8PicturesPlayModeTests.cs` 的走查从默认一套加到六套风格。
