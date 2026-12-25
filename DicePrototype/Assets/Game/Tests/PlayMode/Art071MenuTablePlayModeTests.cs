@@ -56,7 +56,7 @@ namespace DiceCraft.Tests
         private IEnumerator MenuTableNewRun071()
         {
             yield return MenuTablePress071("NewRun");
-            FindActive<TMP_InputField>("SeedInput").text = "20261110";
+            SeedField117().text = "20261110";
             yield return MenuTablePress071("StartNew", true);
             Assert.That(app.Session.State.seed, Is.EqualTo(20261110u));
             Assert.That(app.Session.State.debugWorkspace, Is.False);
@@ -74,9 +74,9 @@ namespace DiceCraft.Tests
                 yield return MenuTablePress071(entry);
                 if (entry == "NewRun")
                 {
-                    FindActive<TMP_InputField>("SeedInput").text = "123";
+                    SeedField117().text = "123";
                     yield return MenuTablePress071("RandomSeed");
-                    Assert.That(FindActive<TMP_InputField>("SeedInput").text, Is.Not.Empty);
+                    Assert.That(SeedField117().text, Is.Not.Empty);
                 }
                 if (entry == "BuildVersion")
                 {

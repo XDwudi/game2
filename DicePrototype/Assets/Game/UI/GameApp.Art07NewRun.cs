@@ -13,15 +13,15 @@ namespace DiceCraft
     {
         private int newRunPreviewGeneration07;
         // v1.1.6 (W7d, DEV_PLAN 5, 9.4): the dialog spans the window. Left: the chosen starting set's dice in the tray, the
-        // six faces of each die under it and the set's new-run rules. Right: the six sets (3 x 2) and the seed. Below: the
-        // chosen set's own five-tier ladder and the start button. Choose the set first, then the tier.
+        // faces of each die under it and the set's words. Right: the seven sets (4 + 3). Below: the chosen set's own five-tier
+        // ladder, "更多选项" (the seed) and the start button. Choose the set first, then the tier. V1.1.7 N1-C: GameApp.NewRun117.cs.
         private const float NewRunPanelW116 = 1840, NewRunPanelH116 = 1032;
         // The dialog starts on a whole pixel at 1280x720 too (3 design units are 2 pixels): 39 rather than the centred 40, so the
         // edges of its controls are sharp there (V1.1.4 RES06 measures the start button's edge; the old dialog sat at 300).
         private const float NewRunPanelX114 = 39, NewRunPanelY115 = (1080 - NewRunPanelH116) / 2;
         private static readonly Rect NewRunTray114 = new Rect(24,144,640,248);
         private const float NewRunRim114 = 16;
-        private const float NewRunRightX116 = 704, NewRunSetGap116 = 16;
+        private const float NewRunRightX116 = 704, NewRunSetGap116 = 12, NewRunBottomY117 = NewRunPanelH116 - 80;
         private readonly Dictionary<string,NewRunView116.StartView> newRunStarts116 = new Dictionary<string,NewRunView116.StartView>();
 
         /// <summary>The session's own new run of a set (dice, start cards, budgets, slots), asked once per set.</summary>
@@ -37,7 +37,8 @@ namespace DiceCraft
             bool fresh=PrepareModalMotion07("new-run07");
             ShowMenuTray17(false);
             // A redraw after choosing a set keeps the seed typed so far.
-            string keptSeed=!fresh&&seedField!=null?seedField.text:"";
+            string keptSeed=!fresh?NewRunSeed117:"";
+            if(fresh)newRunMore117=false;
             int generation=++newRunPreviewGeneration07;
             modal=true;diceSheet07=true;UiKit.Clear(overlay);table.Hide();main.gameObject.SetActive(false);
             const float W=NewRunPanelW116,H=NewRunPanelH116;
@@ -74,40 +75,27 @@ namespace DiceCraft
             ReceiptRule071(p,"HeadingRule",24,92,W-48);
             var close=UiKit.FlatButton(p,"CloseDialog","×",W-88,12,64,64,CloseModal);
             close.GetComponentInChildren<TextMeshProUGUI>().color=UiKit.Ink;
-            // v1.1.6 (W7d, M2_NOTES 6): the dice, rolls, submissions, gold and card slots of the chosen set's new run, as the
-            // session makes it (they were the configuration's standard values).
-            UiKit.Text(p,"InitialDiceLabel",start.DiceLine,24,96,640,48,20,UiKit.Ink);
+            // V1.1.7 N1-C: the chosen set's name and its one line, its dice in the tray and every face of each under it, then its
+            // trait, its cost and the rules of its new run, as the session makes it (v1.1.6, M2_NOTES 6).
+            var chosen=NewRunView116.Set(Config,FormalRecords111,setId,setId);
+            var setTitle=NoWrap11(UiKit.Text(p,"NewRunSetTitle117",chosen.name,24,96,240,44,28,UiKit.Ink,TextAlignmentOptions.MidlineLeft));setTitle.fontStyle=FontStyles.Bold;
+            float setX=24+(GlyphBox11(setTitle,out var setInk)?setInk.xMax:240)+16,setSize=UiKit.ReadableSize114(18,LabelEm115);
+            var setText=NoWrap11(UiKit.Text(p,"NewRunSetText117",chosen.text,setX,100,664-setX,40,setSize,UiKit.Ink,TextAlignmentOptions.MidlineLeft));Condense117(setText,664-setX);
+            bool flatTray=start.dice.Any(d=>Config.KindOf(d.faces).id==GameConfig.EightSidedKindId);
+            if(flatTray)DrawFlatTray117(p,chosen.faces);
             DrawNewRunFaces116(p,start.dice);
             ReceiptRule071(p,"StartRulesRule",24,484,640);
-            UiKit.Text(p,"StartRules",NewRunView116.RulesText(start),24,494,640,150,24,UiKit.Ink);
-            float setsBottom=DrawStartingSets116(p,NewRunRightX116,96,W-24-NewRunRightX116,setId);
-            float sy=setsBottom+16,rightW=W-24-NewRunRightX116;
-            var seedLabel=UiKit.Text(p,"SeedLabel","种子（可选）",NewRunRightX116,sy,520,40,20,UiKit.Ink);seedLabel.fontStyle=FontStyles.Bold;
-            seedField=UiKit.Input(p,"SeedInput","留空则随机",keptSeed,NewRunRightX116,sy+44,456,64);
-            seedField.placeholder.color=LabelOn11((RectTransform)seedField.transform,UiKit.Muted);
-            // 72 units square as before (its bevel edge is one of the edges V1.1.4 RES06 reads on this page).
-            var random=UiKit.Button(p,"RandomSeed","",NewRunRightX116+473,sy+40,72,72,()=>
-            {
-                var bytes=new byte[4];using(var rng=System.Security.Cryptography.RandomNumberGenerator.Create())rng.GetBytes(bytes);
-                seedField.text=BitConverter.ToUInt32(bytes,0).ToString(System.Globalization.CultureInfo.InvariantCulture);
-            });
-            var icon=UiKit.Box(random.transform,"RandomIcon",20,18,32,32,UiKit.Ink).GetComponent<UnityEngine.UI.Image>();
-            icon.sprite=UiKit.Template("ui_icon_refresh");icon.raycastTarget=false;
-            UiKit.Text(p,"SeedHelp16","用同一种子并做相同选择，可重玩同一局",NewRunRightX116,sy+116,544,40,20,LabelOn11(p.Find("PaperBottom") as RectTransform,PaperMuted071));
-            float detailsX=NewRunRightX116+560;
-            var details=UiKit.Scroll(p,"NewRunDetails",detailsX,sy,NewRunRightX116+rightW-detailsX,156,156);
-            FillNewRunDetails07(details,"");
-            float ry=Mathf.Max(sy+164,656);
+            DrawStartWords117(p,start,24,494,640);
+            DrawStartingSets116(p,NewRunRightX116,94,W-24-NewRunRightX116,setId);
+            const float ry=656;
             ReceiptRule071(p,"DifficultyRule115",24,ry,W-48);
             DrawDifficultyRow115(p,24,ry+8);
-            var startButton=Primary16(p,"StartNew",ViewState==null?"开始":"放弃当前进度并开始",W-24-544,H-80,544,64,()=>
+            DrawNewRunNotices117(p,ry+8+40+DifficultyCardHeight116+6);
+            DrawMoreOptions117(p,keptSeed,NewRunBottomY117);
+            var startButton=Primary16(p,"StartNew",ViewState==null?"开始":"放弃当前进度并开始",W-24-544,NewRunBottomY117,544,64,()=>
             {
-                string value=seedField.text;uint parsed;
-                if(!string.IsNullOrWhiteSpace(value)&&!GameRng.TryParseSeed(value,out parsed))
-                {
-                    FillNewRunDetails07(details,SeedError16);
-                    seedField.ActivateInputField();return;
-                }
+                string value=NewRunSeed117;uint parsed;
+                if(!string.IsNullOrWhiteSpace(value)&&!GameRng.TryParseSeed(value,out parsed)){ShowSeedError117(p,NewRunBottomY117);return;}
                 if(Session?.HasPendingSave==true){SaveFailure();return;}
                 // The panel offers open sets and tiers only; the record decides (a set or tier that closed meanwhile falls back).
                 string set=SelectedNewRunSet116;
@@ -126,61 +114,39 @@ namespace DiceCraft
             var revealGroup=UiKit.Component<CanvasGroup>(reveal.gameObject);
             revealGroup.ignoreParentGroups=true;revealGroup.blocksRaycasts=false;revealGroup.interactable=false;
             if(!fresh)revealGroup.alpha=0;
-            StartCoroutine(NewRunPreview07(p,p.GetComponent<Art07PanelMotion>(),revealGroup,start.dice,generation));
+            StartCoroutine(NewRunPreview07(p,p.GetComponent<Art07PanelMotion>(),revealGroup,flatTray?Array.Empty<DieInstance>():start.dice,generation));
         }
 
         /// <summary>
-        /// v1.1.6 (W7d): the six faces of every die of the chosen set, under the die in the tray: faces 1-3 above and 4-6 below
-        /// (the shop's face tiles: pips in the face colour, a gold rim on gold faces, the texture written under a tile).
+        /// v1.1.6 (W7d): every face of every die of the chosen set, under the die in the tray, in two rows: faces 1-3 above and
+        /// 4-6 below (the shop's face tiles: pips in the face colour, a gold rim on gold faces, the texture written under a tile).
+        /// V1.1.7 N1-C: four and four for an eight-sided die.
         /// </summary>
         private void DrawNewRunFaces116(RectTransform dialog,DieInstance[] dice)
         {
             var tray=NewRunTray114;float pitch=(tray.width-2*NewRunRim114)/dice.Length;
-            const float gap=4;float tile=Mathf.Min(34,Mathf.Floor((pitch-12-2*gap)/3));
-            float w=3*tile+2*gap,h=2*tile+gap;
+            const float gap=4;
             for(int i=0;i<dice.Length;i++)
             {
+                int perRow=Mathf.CeilToInt(dice[i].faces.Length/2f);bool cut=Config.KindOf(dice[i].faces).id==GameConfig.EightSidedKindId;
+                float tile=Mathf.Min(34,Mathf.Floor((pitch-12-(perRow-1)*gap)/perRow)),w=perRow*tile+(perRow-1)*gap,h=2*tile+gap;
                 float cx=tray.x+NewRunRim114+pitch*(i+.5f);
-                var grid=UiKit.Rect(dialog,"NewRunFaces116_"+i,cx-w*.5f,tray.yMax+8,w,h);
-                // A darker plate under the paper-coloured tiles so each face reads as a square on the paper.
-                var plate=UiKit.Box(grid,"FacePlate116",-3,-3,w+6,h+6,Color.Lerp(UiKit.Paper,UiKit.Ink,.22f));plate.GetComponent<UnityEngine.UI.Image>().raycastTarget=false;
+                var grid=UiKit.Rect(dialog,"NewRunFaces116_"+i,cx-w*.5f,tray.yMax+8+(72-h)*.5f,w,h);
+                // A darker plate under the paper-coloured tiles so each face reads as a square on the paper; a cut face has its own line.
+                if(!cut){var plate=UiKit.Box(grid,"FacePlate116",-3,-3,w+6,h+6,Color.Lerp(UiKit.Paper,UiKit.Ink,.22f));plate.GetComponent<UnityEngine.UI.Image>().raycastTarget=false;}
                 for(int r=0;r<2;r++)
                 {
-                    var half=new DieInstance{dieId=dice[i].dieId,faces=dice[i].faces.Skip(3*r).Take(3).ToArray()};
+                    var half=new DieInstance{dieId=dice[i].dieId,faces=dice[i].faces.Skip(perRow*r).Take(perRow).ToArray()};
                     var row=UiKit.Rect(grid,"Faces"+r,0,r*(tile+gap),w,tile);
                     FaceStrip14(row,half,0,0,tile,LabelOn11(dialog.Find("PaperBottom") as RectTransform,PaperMuted071),null,null,"Face116_",gap);
                 }
             }
         }
 
-        private void FillNewRunDetails07(RectTransform content,string error)
-        {
-            UiKit.Clear(content);float y=0;float width=content.sizeDelta.x>0?content.sizeDelta.x:526;
-            AddNewRunText07(content,"SeedError",error,ref y,width,UiKit.Danger);
-            // v1.1.6 (W7a): the main line's size through StageTable; the save's stage by its name ("无尽第 N 关" in endless mode).
-            string rules=$"共 {StageTable.MainStageCount(Config)} 关（{StageTable.MainCycleCount(Config)} 章）。进度会自动保存。";
-            string summary=ViewState==null?rules:
-                $"开始会覆盖{StageLabel116(ViewState.stage.stageIndex)}的存档（{PlayerNumberFormat.Gold(ViewState.gold)} 金币）。关闭可保留";
-            AddNewRunText07(content,"Overwrite",summary,ref y,width,UiKit.Ink);
-            if(ViewState!=null)AddNewRunText07(content,"RulesSummary",rules,ref y,width,UiKit.Ink);
-            var scroll=content.GetComponentInParent<UnityEngine.UI.ScrollRect>();
-            content.sizeDelta=new Vector2(content.sizeDelta.x,Mathf.Max(scroll.viewport.rect.height,y));
-            scroll.StopMovement();
-            scroll.verticalNormalizedPosition=1;content.anchoredPosition=Vector2.zero;
-        }
-
-        private static void AddNewRunText07(RectTransform parent,string id,string value,ref float y,float width,Color color)
-        {
-            var text=UiKit.Text(parent,id,value,0,y,width,64,20,color);
-            if(string.IsNullOrEmpty(value)){text.gameObject.SetActive(false);return;}
-            float height=Mathf.Ceil(text.GetPreferredValues(value,width,Mathf.Infinity).y)+8;
-            text.rectTransform.sizeDelta=new Vector2(width,height);y+=height+12;
-        }
-
         private IEnumerator NewRunPreview07(RectTransform panel,Art07PanelMotion motion,CanvasGroup reveal,DieInstance[] dice,int generation)
         {
             var tray=NewRunTray114;
-            float pitch=(tray.width-2*NewRunRim114)/dice.Length;
+            float pitch=(tray.width-2*NewRunRim114)/Mathf.Max(1,dice.Length);
             float targetHeight=.60f*(tray.height-2*NewRunRim114);
             var rotations=new[]{Quaternion.Euler(0,-12,0),Quaternion.Euler(0,16,0),Quaternion.Euler(0,-6,0),Quaternion.Euler(0,12,0),Quaternion.Euler(0,-16,0)};
             // v1.1.6 (W7d): a set with fewer dice than the one shown before leaves no die of the old set in the tray.
@@ -192,7 +158,7 @@ namespace DiceCraft
                 panel.anchoredPosition=new Vector2(NewRunPanelX114,-NewRunPanelY115-offset);if(reveal.alpha>0||motion.Alpha<1)reveal.alpha=1-motion.Alpha;
                 var matrix=panel.localToWorldMatrix;
                 var first=table.GetFaceOrientation("$static-preview:new-run-0");
-                if(offset!=priorOffset||matrix!=priorMatrix||first==null||!first.gameObject.activeInHierarchy)
+                if(offset!=priorOffset||matrix!=priorMatrix||dice.Length>0&&(first==null||!first.gameObject.activeInHierarchy))
                 {
                     for(int i=0;i<dice.Length;i++)
                     {

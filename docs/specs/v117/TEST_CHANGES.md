@@ -111,3 +111,23 @@
 ### N1-B 特性牌
 
 没有改旧期望。在 `Tests/PlayMode/V117TraitPlayModeTests.cs` 里加了 5 项：`…TheTraitCardStandsLeftOfTheCardsAndTakesNoSlot`、`…TheTraitCardIsNotDraggedSoldOrChosen`、`…TheTraitsHoverAndDetailsReadAsItsCardAtOneStar`、`…TheTraitCardActsAsTheLeftmostCard`、`…TheHalvingBossesChangeTheTraitLikeACard`。
+
+### N1-C 新局面板
+
+依据都是任务书的 N1-C 一节。表里没有写“断言改了”的，断言照旧。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| PlayMode：`GameplayPlayModeTests.cs`（`StartRun`）、`Art071MenuTablePlayModeTests.cs`、`Art07InformationPlayModeTests.cs`、`Art07SettlementLegacyPlayModeTests.cs`、`FailureAndInputPlayModeTests.cs`、`UiBoundaryPlayModeTests.cs`、`UiPoolingPlayModeTests.cs`、`V114MenuInkPlayModeTests.cs`、`V115DifficultyPlayModeTests.cs`、`V17MenuTrayPlayModeTests.cs`、`V116NewRunPlayModeTests.cs` | 打开新局面板后直接找种子输入框 | 用 `SeedField117()` 找：输入框没露出来时先按“更多选项” | 种子收进“更多选项”，默认收起 |
+| `V114DiceDetailsPlayModeTests.cs` `PLAY_V114_A12…` | 点得到的控件：种子、随机、关闭、开始 | 先按“更多选项”，同样这四个，再加“更多选项”本身 | 同上 |
+| `V16MenuSettingsPlayModeTests.cs` `PLAY_V16_MenuNewRunAndSettings…` | 标题旁写“初始 5 颗骰子”；种子说明直接看得见 | 标题是骰组名，旁边是它的一句话；种子和说明先看不见，按“更多选项”后看得见，说明原句不变 | 左边标题写骰组名；种子默认收起 |
+| `V116NewRunPlayModeTests.cs` `CheckNewRun116` | 左边写“初始 N 颗骰子”；格子里有一句话说明和“开局卡：……” | 左边写骰组名和一句话、“特性 ……”和它的卡在一星时的说明、“代价 ……”；格子里是每颗骰子最能说明问题的面、特性、代价。面逐个核对点数、颜色、金边，八面骰核对数字和字号 | 格子的五行内容；左边的内容 |
+| 同上 | 骰盘里的立体骰子数等于骰子数 | 有八面骰的骰组：立体骰子 0 颗，骰盘里有同样多的平面骰面；别的骰组照旧，并且没有剩下的平面骰面 | N1-D：立体骰盘还不会画八面骰，先画平面（A2 换掉） |
+| 同上 | 只查每段字自己 | 加查：同一格里、同一个弹窗里的字互不重叠，格子里的字不压骰面。八面骰的数字不按“点阵面”查，按“数字面”查 | N1-4 |
+| `V116NewRunPlayModeTests.cs` 三个用例 | 用“人海”“深蓝”做例子（有开局卡） | 用“黄金”“成双”做例子：开局带特性，没有开局卡，栏位数从配置读，每颗骰子有一个金 6 | p1.1.7 没有深蓝和人海了（RULES_DELTA v117 第 4 节） |
+| `V116W8aPlayModeTests.cs` `PLAY_W8A_3_…` | 每个格子里都有一句话说明，“1、2、4点”不拆行 | 逐个选中骰组，看左边标题旁的那一句：一行放完，赤红那句含“1、2、4点” | 一句话说明从格子移到左边标题旁 |
+| EditMode：`Presentation/V116NewRunViewTests.cs`（`RulesText`） | 投掷、提交、金币、栏位四行 | 投掷、提交、金币一行，栏位一行 | 左边要放下特性和代价 |
+
+播放器自检和录像（`Runtime/Verification/` 四个文件）也先按“更多选项”再填种子。
+
+新增的用例：`Tests/PlayMode/V117NewRunPlayModeTests.cs`（2 项），`Tests/EditMode/Presentation/V117TraitViewTests.cs` 里的 `V117_ASetsCostFollowsTheConfiguredSlots`、`V117_ASetsCellShowsItsTraitAndItsTellingFaces`。

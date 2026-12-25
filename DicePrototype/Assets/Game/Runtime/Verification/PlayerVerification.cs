@@ -437,6 +437,7 @@ namespace DiceCraft.Verification
                 if (kind == CommandKind.NewRun)
                 {
                     yield return PressTargetReady("NewRun");
+                    yield return PressTargetReady("MoreOptions117"); // v1.1.7 (N1-C): the seed is behind it
                     Input("SeedInput", step.seed.ToString(CultureInfo.InvariantCulture));
                     yield return PressTargetReady("StartNew");
                 }

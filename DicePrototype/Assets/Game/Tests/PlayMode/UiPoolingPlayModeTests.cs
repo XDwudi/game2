@@ -58,7 +58,7 @@ namespace DiceCraft.Tests
                 Assert.That(staleSliderCalls, Is.Zero, "Old slider callbacks must be removed before rebuilding.");
                 slider.onValueChanged.AddListener(_ => staleSliderCalls++);
                 Click("SettingsDone"); Click("Pause"); Click("MainMenu"); Click("NewRun");
-                var seed = FindActive<TMP_InputField>("SeedInput");
+                var seed = SeedField117();
                 if (input == null) input = seed;
                 else Assert.That(seed, Is.SameAs(input));
                 Assert.That(seed.text, Is.Empty, "Reopening the seed input must reset the old typed value.");

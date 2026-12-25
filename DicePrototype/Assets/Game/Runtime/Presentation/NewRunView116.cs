@@ -24,6 +24,8 @@ namespace DiceCraft.Presentation
         public const string ClosedWord = "未开放";
         public const string ClearedWord = "已通关";
         public const string NoEndless = "无尽最远 —";
+        /// <summary>v1.1.7 (N1-C): what stands in place of a trait and of a cost where the set has none.</summary>
+        public const string NoTrait = "没有特性", NoCost = "没有代价";
 
         /// <summary>One starting set as its cell in the panel shows it.</summary>
         public sealed class SetView
@@ -43,6 +45,10 @@ namespace DiceCraft.Presentation
             public string traitId, trait;
             /// <summary>"栏位 4，最多 6".</summary>
             public string slots;
+            /// <summary>v1.1.7 (N1-C): "特性 红运当头" or "没有特性"; "代价 卡牌栏位开局 4 个，最多 6 个" or "没有代价".</summary>
+            public string traitLine, costLine;
+            /// <summary>v1.1.7 (N1-C): the starting dice as the cell draws them (<see cref="TellingFaces"/>).</summary>
+            public FaceState[][] faces;
         }
 
         /// <summary>One tier of a set's own ladder as its card shows it.</summary>
@@ -104,7 +110,56 @@ namespace DiceCraft.Presentation
                 record = record, startCards = cards.Length == 0 ? "" : "开局卡：" + string.Join("、", cards),
                 traitId = set.traitControllerId ?? "", trait = string.IsNullOrEmpty(set.traitControllerId) ? "" : TraitView117.Name(cfg, set.traitControllerId),
                 slots = "栏位 " + set.initialControllerSlots.ToString(CultureInfo.InvariantCulture) + "，最多 " + set.maxOrdinaryControllerSlots.ToString(CultureInfo.InvariantCulture),
+                traitLine = TraitLine(cfg, set.id), costLine = CostLine(cfg, set.id),
+                faces = TellingFaces(cfg, set.dice.Select((d, i) => DiceFactory.CreateFromSet(cfg, i + 1, d)).ToArray(), set.traitControllerId),
             };
+        }
+
+        // ---- v1.1.7 (N1-C): a set's trait, its cost and its dice in one line each --------------------------------------
+        /// <summary>"特性 红运当头", or "没有特性".</summary>
+        public static string TraitLine(GameConfig cfg, string setId)
+        {
+            string trait = cfg.StartingSet(setId).traitControllerId;
+            return string.IsNullOrEmpty(trait) ? NoTrait : TraitView117.Word + " " + cfg.Controller(trait).displayName;
+        }
+        /// <summary>What a set costs besides its slots: what its dice or its trait make harder.</summary>
+        private static readonly Dictionary<string, string> OwnCosts = new Dictionary<string, string>
+        {
+            ["elite"] = "永久骰越多，倍率越低", ["ladder"] = "很难凑同点", ["pairs"] = "凑不出两组对子就没有加成", ["oct"] = "同点更难凑",
+        };
+        /// <summary>
+        /// The cost of a set: its card slots where the start or the limit is not the standard set's (the numbers are the
+        /// configuration's), then its own cost; "没有代价" with neither.
+        /// </summary>
+        public static string Cost(GameConfig cfg, string setId)
+        {
+            StartingSetDefinition set = cfg.StartingSet(setId), std = cfg.StartingSet(GameConfig.StandardSetId);
+            string own = OwnCosts.TryGetValue(set.id, out var text) ? text : "";
+            if (set.initialControllerSlots == std.initialControllerSlots && set.maxOrdinaryControllerSlots == std.maxOrdinaryControllerSlots) return own.Length == 0 ? NoCost : own;
+            string slots = "栏位开局 " + set.initialControllerSlots.ToString(CultureInfo.InvariantCulture) + " 个，最多 " + set.maxOrdinaryControllerSlots.ToString(CultureInfo.InvariantCulture) + " 个";
+            return own.Length == 0 ? "卡牌" + slots : slots + "；" + own;
+        }
+        /// <summary>"代价 很难凑同点", or "没有代价".</summary>
+        public static string CostLine(GameConfig cfg, string setId) { string cost = Cost(cfg, setId); return cost == NoCost ? cost : "代价 " + cost; }
+
+        /// <summary>
+        /// The face, or the two faces, of each starting die that tell most about the set, in the dice's order: both values of a
+        /// die that has only two (阶梯), its gold face (黄金), for eight-sided dice values up to 7 and 8, for the trait that
+        /// asks for pairs two of one value, two of another and a single, and otherwise 1, 2, 3 ... in the die's own colours.
+        /// Read from the dice and the trait, never from the set's id.
+        /// </summary>
+        public static FaceState[][] TellingFaces(GameConfig cfg, DieInstance[] dice, string traitId)
+        {
+            int[] eight = { 1, 3, 5, 7, 8 }, pairs = { 2, 2, 5, 5, 1 };
+            return dice.Select((die, i) =>
+            {
+                var values = die.faces.GroupBy(f => f.permanentPip).Select(g => g.First()).OrderBy(f => f.permanentPip).ToArray();
+                if (values.Length <= 2) return values;
+                var gold = die.faces.FirstOrDefault(f => f.isGold); if (gold != null) return new[] { gold };
+                bool octagon = cfg.KindOf(die.faces).id == GameConfig.EightSidedKindId;
+                int wanted = octagon ? eight[i % eight.Length] : traitId == "C86" ? pairs[i % pairs.Length] : i + 1;
+                return new[] { values.FirstOrDefault(f => f.permanentPip == wanted) ?? values[i % values.Length] };
+            }).ToArray();
         }
 
         /// <summary>The five tiers of one set's ladder (RULES_DELTA 9.3-b: tier 1 once the set is open, tier n + 1 after tier n).</summary>
@@ -149,10 +204,11 @@ namespace DiceCraft.Presentation
             };
         }
 
-        /// <summary>The rules lines under the tray: rolls, submissions and gold of the set's new run, and its card slots.</summary>
+        /// <summary>The rules lines under the tray: rolls, submissions and gold of the set's new run, and its card slots (v1.1.7,
+        /// N1-C: two lines, under the trait's and the cost's).</summary>
         public static string RulesText(StartView start)
-            => "每手最多掷 " + start.rolls.ToString(CultureInfo.InvariantCulture) + " 次\n每关 " + start.submissions.ToString(CultureInfo.InvariantCulture)
-                + " 次提交\n起始金币 " + start.gold.ToString(CultureInfo.InvariantCulture) + "\n卡牌栏位开局 " + start.slots.ToString(CultureInfo.InvariantCulture)
+            => "每手最多掷 " + start.rolls.ToString(CultureInfo.InvariantCulture) + " 次 · 每关 " + start.submissions.ToString(CultureInfo.InvariantCulture)
+                + " 次提交 · 起始金币 " + start.gold.ToString(CultureInfo.InvariantCulture) + "\n卡牌栏位开局 " + start.slots.ToString(CultureInfo.InvariantCulture)
                 + " 个，最多 " + start.maxSlots.ToString(CultureInfo.InvariantCulture) + " 个";
 
         /// <summary>

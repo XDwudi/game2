@@ -238,16 +238,16 @@ namespace DiceCraft.Tests
             Assert.That(app.SelectedNewRunSet116, Is.EqualTo("red"));
             CheckNewRun116("red", "red", errors);
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
+            // v1.1.7 (N1-C): the text of the chosen set stands beside its name, all of it on one line, "1、2、4点" of the red set too.
             foreach (var set in app.Config.startingSets)
             {
-                var text = FindActive<RectTransform>("StartingSet_" + set.id).Find("SetText").GetComponent<TextMeshProUGUI>();
-                Assert.That(text.text.Replace("\n", ""), Is.EqualTo(set.shortText), set.id);
-                // Every line TMP draws is one of the breaker's lines (no further break inside a line).
-                text.ForceMeshUpdate();
-                Assert.That(text.textInfo.lineCount, Is.EqualTo(text.text.Split('\n').Length), set.id + " draws the breaker's lines: " + text.text);
-                if (set.id == "red")
-                    Assert.That(text.text.Split('\n').Any(line => line.Contains("1、2、4点")), Is.True, "the red set keeps \"1、2、4点\" on one line: " + text.text.Replace("\n", " / "));
+                Click("StartingSet_" + set.id); yield return Art073Settle(.2f);
+                var text = FindActive<TextMeshProUGUI>("NewRunSetText117");
+                Assert.That(text.text, Is.EqualTo(set.shortText), set.id);
+                text.ForceMeshUpdate(); Assert.That(text.textInfo.lineCount, Is.EqualTo(1), set.id + " on one line: " + text.text);
+                if (set.id == "red") Assert.That(text.text, Does.Contain("1、2、4点"));
             }
+            Click("StartingSet_red"); yield return Art073Settle(.3f);
             yield return ShotW8a116("newrun-sets", true);
         }
     }

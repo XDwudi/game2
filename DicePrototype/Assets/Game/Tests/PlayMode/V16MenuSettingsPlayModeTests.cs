@@ -1,3 +1,4 @@
+using DiceCraft.Core;
 using System.Collections;
 using System.IO;
 using System.Linq;
@@ -21,7 +22,10 @@ namespace DiceCraft.Tests
             Assert.That(((RectTransform)newRun.transform).anchoredPosition,Is.EqualTo(new Vector2(36,-148)));
             Click("NewRun");
             Assert.That(InformationText07("DialogTitle"),Is.EqualTo("新的一局"));
-            Assert.That(InformationText07("InitialDiceLabel"),Is.EqualTo("初始 "+app.Config.initialDiceCount+" 颗骰子"));
+            // v1.1.7 (N1-C): the chosen set's name and its one line in place of the number of dice; the seed behind "更多选项".
+            var std=app.Config.StartingSet(GameConfig.StandardSetId);
+            Assert.That((InformationText07("NewRunSetTitle117"),InformationText07("NewRunSetText117")),Is.EqualTo((std.displayName,std.shortText)));
+            Assert.That(HasActive("SeedInput")||HasActive("SeedHelp16"),Is.False);SeedField117();
             Assert.That(InformationText07("SeedHelp16"),Is.EqualTo("用同一种子并做相同选择，可重玩同一局"));
             Assert.That(InformationButton07("StartNew"),Is.EqualTo("开始"));
             Click("CloseDialog");Click("MenuSettings");Click("SettingsTab1");

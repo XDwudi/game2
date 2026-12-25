@@ -43,7 +43,8 @@ namespace DiceCraft.Tests
                 Assert.That(box.height / innerHeight, Is.InRange(.53f, .65f), "projected height / inner tray height, die " + i);
                 previousRight = box.xMax + 6 * scale;
             }
-            foreach (var key in new[] {"SeedInput", "RandomSeed", "CloseDialog", "StartNew"})
+            SeedField117(); yield return null; yield return null; // v1.1.7 (N1-C): the seed is behind "更多选项"
+            foreach (var key in new[] {"SeedInput", "RandomSeed", "MoreOptions117", "CloseDialog", "StartNew"})
             {
                 var control = FindActive<RectTransform>(key);
                 Assert.That(ExtraHit07(control.gameObject, ExtraBounds07(control).center), Is.True, key);

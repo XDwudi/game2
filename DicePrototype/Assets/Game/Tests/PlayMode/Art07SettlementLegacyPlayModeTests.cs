@@ -136,9 +136,9 @@ namespace DiceCraft.Tests
                 AssertSettlementInk07(Button("NewRun").GetComponentInChildren<TextMeshProUGUI>(),V06ScreenRect((RectTransform)Button("NewRun").transform));
                 yield return app.StartCoroutine(CaptureEdge07("old-save-removed-menu-font"+font));
             }
-            Click("NewRun");FindActive<TMP_InputField>("SeedInput").text="123";Click("CloseDialog");
+            Click("NewRun");SeedField117().text="123";Click("CloseDialog");
             Assert.That(app.Session.State,Is.Null);Assert.That(File.Exists(file),Is.False,"Cancelling the seed dialog writes nothing.");
-            Click("NewRun");FindActive<TMP_InputField>("SeedInput").text="123";Click("StartNew");
+            Click("NewRun");SeedField117().text="123";Click("StartNew");
             Assert.That(app.Session.State,Is.Not.Null);Assert.That(app.Session.State.seed,Is.EqualTo(123u));Assert.That(File.Exists(file),Is.True);
         }
     }

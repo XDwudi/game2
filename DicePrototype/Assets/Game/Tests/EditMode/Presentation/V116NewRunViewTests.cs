@@ -126,7 +126,7 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That((start.submissions, start.gold), Is.EqualTo((cfg.submissionsPerStage, (long)cfg.initialGold)), set.id);
                 Assert.That((start.slots, start.maxSlots), Is.EqualTo((set.initialControllerSlots, set.maxOrdinaryControllerSlots)), set.id);
                 Assert.That(start.DiceLine, Is.EqualTo("初始 " + set.dice.Length + " 颗骰子"));
-                Assert.That(NewRunView116.RulesText(start), Is.EqualTo("每手最多掷 " + start.rolls + " 次\n每关 " + start.submissions + " 次提交\n起始金币 " + start.gold
+                Assert.That(NewRunView116.RulesText(start), Is.EqualTo("每手最多掷 " + start.rolls + " 次 · 每关 " + start.submissions + " 次提交 · 起始金币 " + start.gold
                     + "\n卡牌栏位开局 " + set.initialControllerSlots + " 个，最多 " + set.maxOrdinaryControllerSlots + " 个"));
             }
             // v1.1.7 (RULES_DELTA v117 4-d; T-104): no set gives a card or a roll any more; what the panel says of one that does is

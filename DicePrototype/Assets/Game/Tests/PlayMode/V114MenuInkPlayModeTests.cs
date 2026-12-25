@@ -65,7 +65,7 @@ namespace DiceCraft.Tests
                     if(saved)
                     {
                         yield return MenuPress17("NewRun");
-                        FindActive<TMP_InputField>("SeedInput").text="20261110";
+                        SeedField117().text="20261110";
                         yield return MenuPress17("StartNew");
                         yield return MenuPress17("Pause");
                         yield return MenuPress17("MainMenu");

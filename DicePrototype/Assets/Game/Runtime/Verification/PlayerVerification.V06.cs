@@ -264,7 +264,7 @@ namespace DiceCraft.Verification
             Require(ActiveControl<Button>("NewRun").IsInteractable(),"New Run must be available on the empty menu.");
             Require(app.contentIcons!=null&&app.contentIcons.Length==app.Config.activeContentCount&&app.contentIcons.All(s=>s!=null),"The built v0.7 content icon set is incomplete.");
             Require(app.enchantIcons!=null&&new[]{"slotless","base10","mult2","submit1","roll1"}.All(id=>app.enchantIcons.Any(s=>s!=null&&s.name=="badge_enchant_"+id)),"The five production v0.7 enchant badges are not bound.");
-            yield return PressTargetReady("NewRun");Input("SeedInput","707");yield return PressTargetReady("CloseDialog");
+            yield return PressTargetReady("NewRun");yield return PressTargetReady("MoreOptions117");Input("SeedInput","707");yield return PressTargetReady("CloseDialog");
             Require(JsonUtility.ToJson(app.Session.State)==original&&!File.Exists(normalSave),"Cancelling the seed dialog created or saved a run.");
             yield return PressTargetReady("MenuHandbook");RequirePanelRect07(208,96,1504,888);
             Require(app.canvas.GetComponentsInChildren<Transform>(false).Count(t=>t.name.StartsWith("HandbookRow_",StringComparison.Ordinal))==14,"Menu handbook must expose all 14 true hand rows.");

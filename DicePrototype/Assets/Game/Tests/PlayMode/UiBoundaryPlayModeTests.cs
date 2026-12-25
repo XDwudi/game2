@@ -113,7 +113,7 @@ namespace DiceCraft.Tests
             {
                 string beforeSeedInput = StateJson();byte[] debugDiskBefore=File.ReadAllBytes(Path.Combine(saveDirectory,"debug-run.json"));
                 yield return LegacyClick07("NewRun");
-                var seed = FindActive<TMP_InputField>("SeedInput");
+                var seed = SeedField117();
                 EventSystem.current.SetSelectedGameObject(seed.gameObject); seed.ActivateInputField();
                 yield return null;
                 Assert.That(seed.isFocused, Is.True);
