@@ -276,7 +276,7 @@ namespace DiceCraft
             var refusals = onSale.Select(o => Session.PurchaseError(o.offerId)).ToArray();
             bool needsSale = refusals.Any(e => e == RowFull116) && refusals.All(e => e != null);
             string capacityHint = "在售 " + onSale.Length + "/" + capacity + (needsSale ? " · 先卖出一张再买" : "");
-            FitLine13(shelf,"ShelfCapacity071",capacityHint,capX,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,rx-capX-12),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
+            HugText117(FitLine13(shelf,"ShelfCapacity071",capacityHint,capX,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,rx-capX-12),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false));
             int slots=Math.Max(offers.Length,capacity);
             float w=ShopCardWidth14,gap=(l.cards.width-2*ShopPad14-6*w)/5f,y=l.cards.y+ShopHead14;
             for(int i=0;i<slots;i++)
@@ -465,6 +465,7 @@ namespace DiceCraft
             var itemsTitle=FitLine13(panel,"OwnedItemsTitle","道具 "+ViewState.inventory.Count+(ViewState.debugWorkspace&&!CleanCapture11?"":"/"+ViewState.consumableSlots),itemsX,captionY,5*BuildItemSize14+24,captionSize,LabelOn11(panel,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,false);
             var captions=new[]{head,cap,order};
             KeepRowInsideFrame14(panel,captions,itemsTitle);
+            HugText117(cap);HugText117(order);
             float tileY=4+l.captionH+2;
             foreach(var caption in captions.Append(itemsTitle))
                 if(GlyphBox11(caption,out var ink))
@@ -491,7 +492,7 @@ namespace DiceCraft
                 Art07AttachTooltip(tile,item.instanceId,NameOf(item.definitionId),ShortText11(item.definitionId),BuildTileTip14(item),()=>ShowController(item,true));
             }
             if(cards.Count>10)ShopButton14(panel,"AllControllers14","全部 "+cards.Count+" 张",tileX+9*(BuildTileWidth14+4),tileY+(tileH-60)*.5f,BuildTileWidth14,60,ShowControllerOrder,!IsBusy,null,18);
-            if(cards.Count==0)FitLine13(panel,"NoOwned",LootPage15?"领到的卡牌放在这里":"买下的卡牌放在这里",ShopPad14+8,tileY+(l.tileH-Line11(20))*.5f,Mathf.Max(40,itemsX-ShopPad14-24),20,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
+            if(cards.Count==0)HugText117(FitLine13(panel,"NoOwned",LootPage15?"领到的卡牌放在这里":"买下的卡牌放在这里",ShopPad14+8,tileY+(l.tileH-Line11(20))*.5f,Mathf.Max(40,itemsX-ShopPad14-24),20,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false));
             int itemSlots=Math.Min(5,Math.Max(ViewState.consumableSlots,ViewState.inventory.Count));float itemY=tileY+(tileH-BuildItemSize14)*.5f;
             for(int i=0;i<itemSlots;i++)
             {
@@ -499,11 +500,26 @@ namespace DiceCraft
                 if(i>=ViewState.inventory.Count){Surface11(panel,"OwnedItemEmpty"+i,ix,itemY,BuildItemSize14,BuildItemSize14,"ui_slot_inventory",UiKit.PanelLight);continue;}
                 var item=ViewState.inventory[i];
                 var button=UiKit.Button(panel,"ShopItem_"+item.instanceId,"",ix,itemY,BuildItemSize14,BuildItemSize14,()=>ShowOwned(item,true),!IsBusy);
-                UiKit.CardSurface(button,true);((Image)button.targetGraphic).sprite=UiKit.Template("ui_card_item");
+                ItemCell117(button);
                 Icon(button.transform,item.contentId,8,6,BuildItemSize14-16);
                 ItemUses111(button.transform,item,BuildItemSize14,5,12); // v1.1.1 (W7b): the key ring's uses left; W9b: over the slot's corner (6 units to the next slot, 22 to the row's foot)
                 Art07AttachTooltip(button,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),"出售获得 1 金币",()=>ShowOwned(item,true));
             }
+        }
+        /// <summary>S2 (F9): the surface of an item in a small cell (60 units here, 64 on the play screen): the item frame at half
+        /// its full thickness, like the shelf's goods, so the picture stands inside it.</summary>
+        private static void ItemCell117(UnityEngine.UI.Button cell)
+        {
+            UiKit.CardSurface(cell,true);
+            var face=(Image)cell.targetGraphic;face.sprite=UiKit.Template("ui_card_item");face.pixelsPerUnitMultiplier=2;
+        }
+        /// <summary>S2 (F5): a left-aligned line that was given all the room to its right takes only what it uses, so the rest of
+        /// the panel counts as free (the first-run guide looks for free room by these rectangles).</summary>
+        private static void HugText117(TextMeshProUGUI label)
+        {
+            if(!GlyphBox11(label,out var ink))return;
+            float used=Mathf.Ceil(Mathf.Max(ink.xMax,label.GetPreferredValues(label.text).x))+2;var rect=label.rectTransform;
+            if(used<rect.sizeDelta.x)rect.sizeDelta=new Vector2(used,rect.sizeDelta.y);
         }
         /// <summary>
         /// V1.1 (W20Z2): a row of labels drawn at fixed offsets keeps 2 units inside the drawn frame of its panel

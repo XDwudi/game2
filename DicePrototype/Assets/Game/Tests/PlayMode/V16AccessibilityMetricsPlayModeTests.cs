@@ -21,7 +21,7 @@ namespace DiceCraft.Tests
             "settings-0","settings-1","settings-2","settings-themes","settings-display","settings-confirm",
             "select-common","select-pressure","select-boss-disabled","select-boss-goat","select-busy","select-save-pending",
             "chapter-intel","pause","save-failure","load-recovery","notice-full","dice-styles",
-            "guide-1","guide-2","guide-3","guide-4","guide-5","hint-0","hint-1","hint-2"
+            "guide-1","guide-2","guide-3","guide-4","hint-0","hint-1","hint-2"
         };
 
         private readonly Dictionary<string,(Rect rect,string frame)> hits16 = new Dictionary<string,(Rect,string)>();
@@ -51,7 +51,9 @@ namespace DiceCraft.Tests
                         ExecuteEvents.Execute(area.gameObject,pointer,ExecuteEvents.pointerEnterHandler);
                         yield return new WaitForSecondsRealtime(.42f);
                         var tip=FindActive<RectTransform>("ContentTooltip");
-                        var text=tip.Find("State").GetComponent<TextMeshProUGUI>();
+                        // V1.1.7 (S2, F2): a boss without further rules says its sentence once, as the description.
+                        bool once=content.Item1=="ModifierDetails16"&&string.IsNullOrEmpty(app.Config.Modifier(boss.modifierId).details);
+                        var text=tip.Find(once?"Description":"State").GetComponent<TextMeshProUGUI>();
                         Assert.That(text.text,Is.EqualTo(content.Item2));
                         text.ForceMeshUpdate();
                         var printed=text.textInfo.characterInfo.Take(text.textInfo.characterCount).Where(c=>c.isVisible).ToArray();

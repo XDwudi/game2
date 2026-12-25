@@ -767,8 +767,8 @@ namespace DiceCraft.Core
         private string ItemRefusal(RunState s, string itemInstanceId) => ItemGate(s, itemInstanceId, out var item) ?? ItemNeeds(s, item.contentId);
         /// <summary>
         /// For the interface: why this item cannot be used now, in the words of the refused command, or null when it can. Nothing
-        /// is changed and nothing is drawn. A key ring (I13) is used by unlocking a die, so it answers for UnlockDie. Like the
-        /// command, every item is refused while dice are selected but not yet locked.
+        /// is changed and nothing is drawn. A key ring (I13) is used by unlocking a die, so it answers for UnlockDie: the same
+        /// yes or no, but before the first roll it says what is missing where the command only names the phase. Like the command, every item is refused while dice are selected but not yet locked.
         /// </summary>
         public string ItemUseError(string itemInstanceId) { lock (gate) return state != null && pending.Count > 0 ? LockPendingFirst : ItemRefusal(state, itemInstanceId); }
         /// <summary>The same for a detached view of the state, which has no selection.</summary>

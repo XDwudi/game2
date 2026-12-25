@@ -157,7 +157,7 @@ namespace DiceCraft
             UiKit.Button(p,"MainMenu","保存并返回主菜单",820,625,720,60,ReturnMenu);
             UiKit.Button(p,"DisplaySettings","显示与分辨率",40,380,720,58,ShowDisplaySettings);
             UiKit.Button(p,"PauseHandbook","牌型与颜色手册 [H]",820,380,720,58,ShowHandbook,ViewState!=null&&!Session.HasPendingSave);
-            DebugAccess(p);
+            if(DebugAccess117.Available)DebugAccess(p);
             UiKit.Text(p,"SavePath","存档："+saves.SavePath,40,690,1500,60,18,UiKit.Muted);
         }
         private void ShowDie(string id)
@@ -585,7 +585,7 @@ namespace DiceCraft
                 UiKit.Role(UiKit.Text(p,"DialogTitle","遥控骰子 · 选 2 颗骰池里的骰子",24,8,1136,48,27,LabelOn11(fill,UiKit.Paper)),TextRole.ScreenTitle);
                 UiKit.Button(p,"CloseDialog","×",1196,8,60,60,CloseModal);
                 FadeModal07(p,fresh);
-                UiKit.Text(p,"RemoteRule","会用掉这个道具和 1 次掷骰：选中的 2 颗掷出你指定的点数，其余照常掷。\n玻璃骰仍可能碎，碎了不退。",24,59,1232,72,19.5f,LabelOn11(fill,UiKit.Muted));
+                UiKit.Text(p,"RemoteRule","会用掉这件道具和 1 次掷骰：选中的 2 颗掷出你指定的点数，其余照常掷。",24,59,1232,72,19.5f,LabelOn11(fill,UiKit.Muted));
                 // The single visible row must align after every wheel tick and at both ends.
                 // Keep an 8-reference-pixel inter-row gap; do not count a trailing gap as content.
                 const float targetHeight=64,targetPitch=72;

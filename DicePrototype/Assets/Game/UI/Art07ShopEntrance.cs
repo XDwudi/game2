@@ -62,6 +62,15 @@ namespace DiceCraft
                 t.group.alpha=ease;t.root.anchoredPosition=t.origin+Vector2.down*(t.card&&!reduced?CardRise*(1-ease):0);
             }
         }
+        /// <summary>V1.1.7 (S2, F5): how far <paramref name="rect"/> still is from its resting place while the shelf comes in
+        /// (UI units, y up). What is placed next to a card, like the guide's arrow, is placed for the card at rest.</summary>
+        public Vector2 ToRest117(RectTransform rect)
+        {
+            if(!IsPlaying||rect==null)return Vector2.zero;
+            Vector2 rest=Vector2.zero; // a good stands in a zone that is a track of its own
+            foreach(var t in tracks)if(t.root!=null&&rect.IsChildOf(t.root))rest+=t.origin-t.root.anchoredPosition;
+            return rest;
+        }
         public void Complete()
         {
             IsPlaying=false;Elapsed=Duration;

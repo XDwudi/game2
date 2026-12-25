@@ -57,6 +57,7 @@ OTHERS = ("其余五面", "其余各面")
 CARD_EDITS = {
     "C07": dict(one=[("六面的点数、颜色", "所有面的点数、颜色")], one_more=["六面骰和八面骰之间也能复制"],
                 diamond=[("六面的点数、颜色", "所有面的点数、颜色")], diamond_more=["六面骰和八面骰之间也能复制"]),
+    "C12": dict(one=[], one_tips=["八面骰的 7 点按 8 点算"], diamond=[], diamond_more=["八面骰的 7 点按 8 点算"]),
     "C26": dict(one=[("六面全染红", "所有面染红"), ("六个面永久染红", "所有面永久染红")],
                 diamond=[("六面全染红", "所有面染红"), ("六个面永久染红", "所有面永久染红")]),
     "C34": dict(one=[("掷出4~6点", "掷出4点以上"), ("交出的4~6点", "交出的4点以上")],
@@ -74,14 +75,14 @@ CARD_EDITS = {
                  description=("各+1，上限6。", "各+1，六面骰上限6，八面骰上限8。")),
     "C123": dict(one=[("4→3、5→3、6→4", "4→3、5→3、6→4，八面骰 7→5、8→6")], diamond=[("4→3、5→3、6→4", "4→3、5→3、6→4，八面骰 7→5、8→6")],
                  description=("5→3，6→4，其余不变。", "5→3，6→4，八面骰 7→5，8→6，其余不变。")),
-    "C126": dict(one=[UP_TO], diamond=[("朝上面变6点，每颗+10", "朝上面变最大点，每颗+10"), ("朝上面永久变6点；", "朝上面永久变6点（八面骰8点）；")],
+    "C126": dict(one=[UP_TO], diamond=[("朝上面变6点，每颗+10", "朝上面变最大点，每颗+10"), ("朝上面永久变6点；", "朝上面永久变最大点；")], diamond_tips=["六面骰最大 6 点，八面骰最大 8 点"],
                  description=("最高 6 点。", SIX_OR_EIGHT + "。")),
     "C127": dict(one=[], one_tips=["写到六面骰上最高 6 点"], diamond=[], diamond_tips=["写到六面骰上最高 6 点"],
                  description=("复制给最后一颗朝上的面。", "复制给最后一颗朝上的面；写到六面骰上最高 6 点。")),
     "C137": dict(one=[("随机抽一个点数，", "随机抽一个点数（有八面骰时是1～8），")], diamond=[("随机抽一个点数，", "随机抽一个点数（有八面骰时是1～8），")]),
 }
 # Cards whose own long description does not mention what changed.
-KEEPS_DESCRIPTION = {"C07", "C38"}
+KEEPS_DESCRIPTION = {"C07", "C12", "C38"}
 
 I03_DETAILS = "选 2 颗，各指定 1～6 点（八面骰 1～8 点）；消耗 1 次投掷，所有未锁骰都要掷；颜色等取实际掷出的面，玻璃骰仍可能碎，碎了不退"
 I04_SHORT = "本手接下来掷骰时，更容易掷出最大点数的面。"
@@ -96,6 +97,7 @@ CONTENT_EDITS = [
     ("consumables", "I04", "details", "须有未锁骰带 6 点面，且还可重掷；6 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与小数多来同用", I04_DETAILS),
     ("consumables", "I04", "description", "本手接下来掷骰时，更容易掷出6点面。须有未锁骰带 6 点面，且还可重掷；6 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与小数多来同用。",
      I04_SHORT + I04_DETAILS + "。"),
+    *[("consumables", "I05", field, "标准骰约 23.1%", "标准六面骰约 23.1%") for field in ("description", "details")],
     *[(group, uid, field, old, new) for group, uid in (("diceUpgrades", "U01"), ("diceUpgrades", "U02")) for field in ("description", "details")
       for old, new in (("其余五面各", "其余各面"), ("标准骰对面", "标准六面骰对面"))],
     ("diceUpgrades", "U08", "shortText", "这一面点数+1，上限6。", "这一面点数+1，六面骰上限6，八面骰上限8。"),

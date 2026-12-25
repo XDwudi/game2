@@ -50,3 +50,29 @@
 | `Tests/PlayMode/W20XThemeInterfacePlayModeTests.cs` | 沿用风格标题色的取样点在 `DiceCounter` 标题条 (380, 30) | 取样点在 `ShopHands` 标题条 (330, 30)；期望的颜色不变 | 做法 1（骰子两区标题偏绿，牌型升级沿用原来的标题条） |
 
 新增的用例：`Tests/EditMode/Presentation/V117ShopZoneTests.cs`、`Tests/PlayMode/V117ShopPlayModeTests.cs`、`tests/test_v117_config.py`。
+
+## S2 存量问题修正
+
+依据：[briefs/S2_FIXES.md](briefs/S2_FIXES.md)（下面写作“F1”……“F9”）。没有删用例，没有放宽阈值。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `tests/test_v117_config.py` `test_only_text_differs_from_the_shipped_p116_configuration` | 与 p1.1.6 相比没有数据变化；`CardText114.json` 与 p1.1.6 完全相同 | 只有两处：3 颗红的标题“榜眼”→“探花”，4 颗红的“探花”→“榜眼”。目录改由下面新增的用例逐张核对 | F3、F2 |
+| 同上，`test_the_five_new_names_and_nothing_else_changed` | 改过的条目 = 五个新名字和 B27、B33 | 再加本包改的 25 张卡和 B12、B25、B35、B37、L6、O11 | F2、F4 |
+| `tests/test_v116_diamond_text.py` `X_EXPECT` 的 C110、C111、C114、C116 | “送 N 个”“道具 N 个全拿”“随机 N 件”（附魔卡牌）“送 N 颗” | “送 N 件”“获得 N 件”“附赠 N 件道具，可以全拿”“随机 N 张”“获得 N 颗”；数字仍从配置算 | F4；C111、C116 是 F2（一张卡一种说法） |
+| 同上，`test_every_card_has_diamond_text_written_by_the_generator` | 正在用的目录 = p1.1.6 生成器的输出 | 正在用的目录 = `v117_config` 的输出；p1.1.6 的钻石文字仍与 p1.1.6 生成器核对 | F2、F4 |
+| `Tests/PlayMode/V114Cp1PairPlayModeTests.cs` `FourteenApproved114` | C05、C07、C73、C97、C110、C111、C116、C138、C146 的浮窗第一句是另一种说法 | 与卡面同一句（配置的 `shortText`） | F2“C97 等” |
+| `Resources/Data/LineBreakWords.json`（`V21WrapTests`、`V116LineBreakTests`、`tests/test_v21_linebreak_words.py` 的词表） | “每件” | “每张”。改之前查过：界面写死的文字和道具说明里都没有“每件” | F4，协调者同意 |
+| `Tests/PlayMode/Art07GuideLayoutPlayModeTests.cs` | 对局里四步“n / 5”，依次指向 `Roll`、`Die_D001`、`Confirm`、`Submit` | 对局里三步“n / 4”，依次指向 `StageScoreFrame`、`Die_D001`、`Submit`。避让检查没有变 | F5 |
+| 同上，商店 | “5 / 5”，指向 `DiceCounter` | “4 / 4”，指向货架上的一张卡 | F5、F9 |
+| 同上，正文 | “掷骰开始这一手，初始可掷 N 次”，指向 `Roll` | 含“还能提交 N 手”，指向 `StageScoreFrame`；N 从会话读 | F5 |
+| `Tests/PlayMode/Art07EdgeScreensPlayModeTests.cs` | 掷骰 → 2/5，选中 → 3/5，锁定 → 4/5，商店 5/5 | 掷骰 → 2/4，选中仍是 2/4，锁定 → 3/4，商店 4/4 | F5 |
+| `Tests/PlayMode/V11TextP0PlayModeTests.cs`（手册练习） | “1 / 5” | “1 / 4” | F5 |
+| `Tests/PlayMode/V24ScreenWalkPlayModeTests.cs`、`V16AccessibilityMetricsPlayModeTests.cs` | 画面名单有 `guide-1` 到 `guide-5` | `guide-1` 到 `guide-4` | F5 |
+| `Tests/PlayMode/V16AccessibilityMetricsPlayModeTests.cs`（`PLAY_V16_BossHover…`） | 首领悬停说明的那句话总在 `State` 里 | 没有细则的首领，那句话只出现一次，在 `Description` 里；有细则的仍在 `State`。字号和逐字清晰度的断言没有动 | F2 |
+| `Tests/PlayMode/V117ShopPlayModeTests.cs` `PLAY_V117_S1_GuidePointsAtTheDiceToBuy` | 箭头离 `DiceCounter` 最近 | 箭头离 `ControllerShelf` 最近，并指着其中一张卡。方法名没有改 | F5、F9 |
+| `Tests/EditMode/Persistence/AtomicSaveMetadata07Tests.cs`、`AtomicSaveStoreTests.cs`（共 4 处） | 删掉旧版本存档后 `LastIncompatibleSave` 是 null | 写着被删那一局的版本。`LastLoadNotice` 仍是 null，文件仍全部删除，再读一次就回到 null | F8（D8） |
+| `Tests/PlayMode/Art07LoadingThreadSpikePlayModeTests.cs` | 读旧版本存档后结构号是 0、版本是空 | 结构号大于 0、版本不为空；说明仍为空 | F8 |
+| `Tests/PlayMode/Art07SettlementLegacyPlayModeTests.cs` `PLAY_V11_OLDSAVE_…` | 主菜单上什么提示都没有 | 有一条可以关掉的 `VersionNotice117`；关掉以后与原来一样。仍没有浮动提示、没有说明页、没有备份 | F8 |
+
+新增的用例：`Tests/EditMode/Presentation/V117FixesTests.cs`、`Tests/PlayMode/V117FixesPlayModeTests.cs`、`AtomicSaveMetadata07Tests.S2_F8_TheRemovedRunSaysWhetherItHadEnded`，以及 `tests/test_v117_config.py` 里 S2 那一段的 7 项。

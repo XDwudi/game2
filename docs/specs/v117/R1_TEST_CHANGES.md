@@ -53,7 +53,7 @@ T-107 要注意：以前调用的 `Art073CaptureTour.VerifyCoreTrace116` 现在�
 | `Rules/V117ReferenceTests.cs` | 给独立参考的对拍入口：读 `cases` 与 `functions.probability`，写出全部计分字段；用 `GoldenScoresV116.json` 的全部样例核对写出的字段一个不少 |
 | `Session/V117DiceSessionTests.cs` | 精雕、C36、C37、C115、C120、C121、C126、C127、C123、C119 在两种骰子上；C07 两个方向（钻石、临时骰、养成计数、本手记录）；C07 之后同一手的其他改面；I03、I04；明星点数；商店与 C116 的骰子逐次抽签；报价；L5；临时骰 |
 | `Session/V117TraitSessionTests.cs` | 六个特性第一手就计分；C81、C83 跨关成长；成长减半时的读数；带进无尽；货架、刷新、L1、L2、C112 不出同名卡（按抽签范围核对）；B25 抽不到；工作台没有特性；读档校验正反例；七套骰组存档往返 |
-| `Session/V117ItemUseTests.cs` | “这件道具现在能不能用”的查询：13 件道具各有能用和不能用的例子，原因与命令拒绝时的文字相同；17 种局面 × 13 件，查询说能用时命令必须成功，说不能用时命令必须用同一句话拒绝（I03 给合法目标，I13 用撤回命令核对）；I03 骰池不足 2 颗时先说这一条，给错目标时的旧句子不变；查询前后状态序列化后逐字相同、没有写存档 |
+| `Session/V117ItemUseTests.cs` | “这件道具现在能不能用”的查询：13 件道具各有能用和不能用的例子，原因与命令拒绝时的文字相同；17 种局面 × 13 件，查询说能用时命令必须成功，说不能用时命令必须用同一句话拒绝（I03 给合法目标；I13 用撤回命令核对，只比能不能用，不比文字：还没掷骰时查询说“掷骰后才能撤回已锁定的骰子。”，命令说“当前阶段不能执行此操作。”，独立复核 V1-03）；I03 骰池不足 2 颗时先说这一条，给错目标时的旧句子不变；查询前后状态序列化后逐字相同、没有写存档 |
 
 `V113GoldenTests.cs` 的 `V113Golden.Snapshot` 能多读两样东西：输入里可选的 `trait`，和面编号 `E01` 的合成骰。原有样例和断言没有动。
 
@@ -70,5 +70,6 @@ T-107 要注意：以前调用的 `Art073CaptureTour.VerifyCoreTrace116` 现在�
 | T-111 | `test_v116_balance_sim` | 配置 `p1.1.6`；`Opposite` 在模拟器的替身文件里；目标候选脚本认两个版本 | 配置 `p1.1.7`；`Opposite` 在两边共用的 `DieKinds.cs`；脚本认三个版本。新增四条：预算与来源都带特性、不手拼六面编号、`verify` 覆盖八面骰与六个特性、`run` 输出 8-b 与 8-c | 2.1、3、8 |
 | T-112 | `test_v117_config` `test_only_text_differs_from_the_shipped_p116_configuration`（S1 写的） | 与 p1.1.6 没有任何非文字差异，版本 `p1.1.6`、结构 12；钻石文字目录一字不差 | 换成两条。`test_every_difference_from_the_shipped_p116_configuration_that_is_not_text`：非文字差异逐项写死，只有版本 `p1.1.7`、结构 13、`dieKinds` 两种骰子、C34 的 `targetPips`、`startingSets`；骰组新旧两份清单逐面写死。`test_only_the_named_cards_changed_in_the_catalog`：文字目录只许写死的 16 张卡有改动，只有 C07、C80、C127 多了说明行 | 1-a、2.1、2.3-e、2.5、4、5、6 |
 | T-112 | 同一文件 `test_the_five_new_names_and_nothing_else_changed` | 名字或文字有变的条目 = 五个改名加 B27、B33 | = 上面 7 条加规则包改字的 22 条，两份清单都写死 | 5 |
+| T-113 | 合并 S2 与五条待定答复（协调者，2026-12-25）：`test_v117_config`、`test_v117_rules`；`test_v116_diamond_text` 取 R1 的版本 | R1 与 S2 各自的变动清单；B40 与 p1.1.6 相同；O08“最多 7 个”；C126 钻石在长句名单里 | 变动清单取两边的并集，仍逐项写死；B40 核对新句子；O08 改新句，另核对七套骰组都正好能加 2 个栏位；C126 改短后离开长句名单；S2 对 C110、C111、C114、C116 的期望移到 `DiamondText117Tests` | RULES_DELTA 5、2.2-c；S2_FIXES F2–F4 |
 
 新增 `test_v117_rules.py`：七套骰组的名字和短句按规则文档写死；卡牌、骰子、道具、首领的句子写的数与规则数字一致；没有不分种类的句子还写着“6 点”“六个面”；改过的句子不超长；底稿不对时生成器报错；钻石文字的全部检查对正在用的文件再跑一遍。

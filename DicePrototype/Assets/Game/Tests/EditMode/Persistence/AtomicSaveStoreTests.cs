@@ -46,7 +46,8 @@ namespace DiceCraft.Tests
         {
             var store=PrepareTwoVersions();
             foreach(var file in new[]{path,path+".backup"}) SetVersion(file,2,"p0.4.0");
-            Assert.That(store.Load(),Is.Null);Assert.That(store.LastLoadNotice,Is.Null);Assert.That(store.LastIncompatibleSave,Is.Null);
+            // V1.1.7 (S2, F8): what was removed is reported apart from the notices (LastLoadNotice stays null).
+            Assert.That(store.Load(),Is.Null);Assert.That(store.LastLoadNotice,Is.Null);Assert.That(store.LastIncompatibleSave.ConfigVersion,Is.EqualTo("p0.4.0"));
             Assert.That(File.Exists(path),Is.False);Assert.That(File.Exists(path+".backup"),Is.False);
             Assert.That(store.LastDeletedSaveFiles,Is.EquivalentTo(Full(path,path+".backup")));
             Assert.That(Directory.GetFiles(directory,"*.legacy-schema*"),Is.Empty);Assert.That(Directory.GetFiles(directory,"*.rejected-*"),Is.Empty);
@@ -64,7 +65,7 @@ namespace DiceCraft.Tests
             foreach(var file in legacy) File.WriteAllText(file,"{\"schema\":5,\"config\":\"p0.9.0\"}");
             string quarantine=path+".rejected-"+Guid.NewGuid().ToString("N"),other=Path.Combine(directory,"debug-run.json.legacy-schema5-0000000000000000"),settings=Path.Combine(directory,"settings.json");
             foreach(var file in new[]{quarantine,other,settings}) File.WriteAllText(file,"keep");
-            Assert.That(store.Load(),Is.Null);Assert.That(store.LastLoadNotice,Is.Null);Assert.That(store.LastIncompatibleSave,Is.Null);
+            Assert.That(store.Load(),Is.Null);Assert.That(store.LastLoadNotice,Is.Null);Assert.That(store.LastIncompatibleSave.ConfigVersion,Is.EqualTo("p0.9.0"));
             foreach(var file in new[]{path,path+".backup"}.Concat(legacy)) Assert.That(File.Exists(file),Is.False,file);
             Assert.That(store.LastDeletedSaveFiles,Is.EquivalentTo(Full(new[]{path,path+".backup"}.Concat(legacy).ToArray())));
             foreach(var file in new[]{quarantine,other,settings}) Assert.That(File.ReadAllText(file),Is.EqualTo("keep"),"not a save of this slot written by another version: "+file);
@@ -191,7 +192,8 @@ namespace DiceCraft.Tests
             {
                 // v1.1 rewrite (docs/specs/v11/RULES_DELTA.md): a declared schema other than the current one is another
                 // version's save, not damage of this version: both files are deleted and nothing is reported.
-                Assert.That(store.LastLoadNotice, Is.Null); Assert.That(store.LastIncompatibleSave, Is.Null);
+                // V1.1.7 (S2, F8): "nothing" is LastLoadNotice; LastIncompatibleSave now names the removed run.
+                Assert.That(store.LastLoadNotice, Is.Null); Assert.That(store.LastIncompatibleSave, Is.Not.Null);
                 Assert.That(File.Exists(path), Is.False); Assert.That(File.Exists(path + ".backup"), Is.False);
                 Assert.That(Directory.GetFiles(directory, "*.legacy-schema*"), Is.Empty);
                 return;

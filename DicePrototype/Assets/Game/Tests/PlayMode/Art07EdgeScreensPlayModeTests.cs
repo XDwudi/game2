@@ -221,23 +221,24 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_ART07_FirstRunGuideFollowsRealActionsAndShopWithoutMutatingRules()
         {
             PlayerPrefs.SetInt("art07.guideSeen",0);yield return LoadBootstrap();StartRun("70783");Click("StartStage");
-            Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("1 / 5"));
+            Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("1 / 4"));
             yield return CaptureEdge07("S19-guide-roll");
-            Click("Roll");app.SkipVisual();Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("2 / 5"));
-            ClickDie("D001");Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("3 / 5"));
-            Click("Confirm");yield return WaitForIdle();Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("4 / 5"));
+            // V1.1.7 (S2, F5): choosing a die belongs to the step of keeping it; the step moves on with the lock.
+            Click("Roll");app.SkipVisual();Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("2 / 4"));
+            ClickDie("D001");Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("2 / 4"));
+            Click("Confirm");yield return WaitForIdle();Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("3 / 4"));
             yield return CaptureEdge07("S19-guide-submit");
             string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);Click("DismissGuide");
             Assert.That(HasActive("FirstRunGuide"),Is.False);Assert.That(PlayerPrefs.GetInt("art07.guideSeen"),Is.EqualTo(1));
             Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
-            // The fifth step runs on a genuine shop reached from a normal, explicitly marked test fixture.
+            // The last step runs on a genuine shop reached from a normal, explicitly marked test fixture.
             var fixture=NewBoundaryFixture("art07-guide-shop");fixture.isDebug=false;fixture.debugWorkspace=false;
             // A legal upgraded-dice fixture; retain the real stage target/reward, then earn the score.
             foreach(var die in fixture.dice)foreach(var face in die.faces){face.permanentPip=6;face.baseColor="blue";}
             new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(fixture);
             PlayerPrefs.SetInt("art07.guideSeen",0);yield return LoadBootstrap();Click("ContinueRun");Click("StartStage");Click("Roll");app.SkipVisual();
             foreach(var die in app.Session.State.dice)ClickDie(die.dieId);Click("Confirm");yield return WaitForIdle();Click("Submit");app.SkipVisual();Assert.That(app.Session.CanEndStage,Is.True);Click("EndStage");Click("SettlementContinue");
-            Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("5 / 5"));
+            Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("4 / 4"));
             yield return CaptureEdge07("S19-guide-shop");
         }
     }

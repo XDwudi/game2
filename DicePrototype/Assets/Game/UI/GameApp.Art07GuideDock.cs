@@ -11,8 +11,8 @@ namespace DiceCraft
         {
             if(shop)
             {
-                // V1.1 W14 (SHOP_LAYOUT 2): the paper rests on the dice of 我的骰子, under its title and below 买骰子 (with
-                // 改骰面 between them), which the guide points at. No price, purchase target or leave-shop button is covered; the interface dice
+                // V1.1 W14 (SHOP_LAYOUT 2): with no free spot in 我的构筑 (a guide reopened late in a run) the paper rests on the
+                // dice of 我的骰子, under its title. No price, purchase target or leave-shop button is covered; the interface dice
                 // under the paper step aside while it is open (CoveredByGuide073), as on the v0.73 owned-dice strip.
                 var o=S14.owned;
                 return new Rect(o.x+(o.width-400)*.5f,o.y+ShopHead14+Mathf.Max(0,(o.height-ShopHead14-ShopFoot14-GuideHeight16)*.5f),400,GuideHeight16);

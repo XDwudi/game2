@@ -64,6 +64,8 @@ namespace DiceCraft
                 // v1.1.1 (W7b, RULES_DELTA 12.1): a restored formal save catches the all-time record up with its own best hand.
                 NoteFormalRecord111(Session.State);
                 RestoreResultView07();ApplyArtPreferences07();InitializeGuide07();
+                // V1.1.7 (S2, F8): the run of another version was removed; the main menu says so once.
+                versionNotice117=issue==null&&saves.LastIncompatibleSave?.RunOver==false;
                 StartupReady07=true;Refresh();
                 if(issue!=null)ShowLoadIssue07(issue,backup);
                 return;

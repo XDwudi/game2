@@ -22,7 +22,7 @@ namespace DiceCraft.Tests
             "handbook-hands","handbook-colours","handbook-rules","settings-0","settings-1","settings-2",
             "settings-themes","settings-display","select-common","select-pressure","select-boss-disabled",
             "select-boss-goat","chapter-intel","pause","save-failure","load-recovery","dice-styles",
-            "guide-1","guide-2","guide-3","guide-4","guide-5","hint-0","hint-1","hint-2",
+            "guide-1","guide-2","guide-3","guide-4","hint-0","hint-1","hint-2",
             "shop-common","shop-full","shop-offer-details","shop-handbook","facepick-s1","facepick-s2","facepick-s3",
             "receipt","receipt-details","loot-L1","loot-L2","loot-L3","loot-L4","loot-L5","loot-L6",
             "loot-L4-s2","loot-full-dice-replace","loot-full-slots","shop-claim","result-win","result-win-page2","result-submissions","result-temporary","result-no-dice"
@@ -253,7 +253,7 @@ namespace DiceCraft.Tests
                 case "settings-0": case "settings-1": case "settings-2": case "settings-themes":
                 case "handbook-hands": case "handbook-colours": case "handbook-rules": case "shop-handbook":
                 case "chapter-intel": case "dice-styles": case "version": case "quit": case "load-recovery":
-                case "guide-1": case "guide-2": case "guide-3": case "guide-4": case "guide-5":
+                case "guide-1": case "guide-2": case "guide-3": case "guide-4":
                 case "hint-0": case "hint-1": case "hint-2":
                     expected=""; break;
                 default: return null;
@@ -566,15 +566,14 @@ namespace DiceCraft.Tests
             string path=Path.Combine(saveDirectory,"active-run.json");
             new AtomicSaveStore(path,app.Config,SaveSlotPolicy.Normal).Save(fixture);
             yield return LoadBootstrap();Click("ContinueRun");Click("StartStage");
-            for(int i=1;i<=5;i++)
+            for(int i=1;i<=4;i++) // V1.1.7 (S2, F5): four steps
             {
                 yield return new WaitForSecondsRealtime(.25f);
-                Assert.That(InformationText07("GuideTitle"),Does.StartWith(i+" / 5"));
+                Assert.That(InformationText07("GuideTitle"),Does.StartWith(i+" / 4"));
                 yield return visit("guide-"+i,FindActive<RectTransform>("FirstRunGuide"));
                 if(i==1){Click("Roll");app.SkipVisual();}
-                if(i==2)foreach(var die in app.Session.State.dice)ClickDie(die.dieId);
-                if(i==3){Click("Confirm");yield return WaitForIdle();}
-                if(i==4){Click("Submit");app.SkipVisual();Assert.That(app.Session.CanEndStage);Click("EndStage");Click("SettlementContinue");}
+                if(i==2){foreach(var die in app.Session.State.dice)ClickDie(die.dieId);Click("Confirm");yield return WaitForIdle();}
+                if(i==3){Click("Submit");app.SkipVisual();Assert.That(app.Session.CanEndStage);Click("EndStage");Click("SettlementContinue");}
             }
             Click("DismissGuide");
             for(int kind=0;kind<3;kind++)

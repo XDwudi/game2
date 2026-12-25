@@ -48,6 +48,9 @@ class V117RulesTextTests(unittest.TestCase):
         self.assertIn("六面骰和八面骰之间也能复制", words("C07"))
         self.assertIn("4点以上", words("C34"))
         self.assertIn("1～8", words("C137"))
+        for diamond in (False, True):   # 2.4: C12 on a seven
+            self.assertIn("八面骰的 7 点按 8 点算", words("C12", diamond))
+        self.assertIn("八面骰最大 8 点", words("C126", True))
         # 2.2-d: the diamond of C119 rewrites every other face of the die, whatever its kind.
         self.assertIn("其余各面", words("C119", True))
         for cid in rows:
@@ -81,9 +84,15 @@ class DiamondText117Tests(diamond_text.DiamondTextTests):
     x_expect = {**diamond_text.X_EXPECT,
                 "C118": [("effect", "所有面都染成", "has")],
                 # one star: two faces; the diamond: every other face of the die (five or seven), so no number
-                "C119": [("faceText", "其余各面变成朝上点数", "has"), ("effect", "其余各面都变成朝上的点数", "has"), ("faceText", "{faces}面变成朝上点数", "gone")]}
-    # C126's diamond sentence names both highest pips (RULES_DELTA 5); the alternative is the length p1.1.6 allowed.
-    long_effect = {**diamond_text.text.LONG_EFFECT, "C126": "每次提交后，留池骰朝上面永久变最大点；每颗基础分+10。"}
+                "C119": [("faceText", "其余各面变成朝上点数", "has"), ("effect", "其余各面都变成朝上的点数", "has"), ("faceText", "{faces}面变成朝上点数", "gone")],
+                # the highest pip of the die's own kind, 6 or 8, so no number
+                "C126": [("effect", "永久变最大点", "has"), ("effect", "基础分+{baseAddPerPoolDie}", "has"), ("faceText", "每颗+{baseAddPerPoolDie}", "has")],
+                # S2 F2, F4: one first sentence per card, 张 for cards and 件 for items
+                "C110": [("faceText", "送{itemsPerStage}件", "both"), ("effect", "获得{itemsPerStage}件", "both")],
+                "C111": [("faceText", "道具{giftPicks}件全拿", "has"), ("effect", "附赠{giftChoices}件道具，可以全拿", "has"),
+                         ("faceText", "{choices}选{picks}", "gone"), ("effect", "{choices}选{picks}", "gone")],
+                "C114": [("faceText", "随机{enchantsPerBoss}张", "both"), ("effect", "随机{enchantsPerBoss}张", "both")],
+                "C116": [("faceText", "送{dicePerBoss}颗", "both"), ("effect", "获得{dicePerBoss}颗", "both"), ("effect", "未满{maxPermanentDice}颗", "has")]}
     test_the_generator_refuses_rows_the_catalog_cannot_carry = None   # about tools/v116_diamond_text.py alone
     test_cp1_table_is_current = None                                   # the V1.1.6 CP1 document
 
