@@ -7,7 +7,7 @@
 | 包 | 内容 | 状态 |
 | --- | --- | --- |
 | 规则细则 | [RULES_DELTA](specs/v117/RULES_DELTA.md)：两种骰子、特性、七套骰组、存档结构 13。第 10 节标“请过目”的两条读法 CP1 时给用户看 | 已写 |
-| S1 | [商店六区与五个改名](specs/v117/briefs/S1_SHOP_LAYOUT.md)，提交 `aef7ad8cb`–`f45fa7b74`，[做法记录](specs/v117/S1_NOTES.md) | 已交付，验收中：协调者看过代码和 11 张截图、复跑生成器两项检查一致、逐条核对了 23 句货架短句；商店用例 1080p 与 720p 整组重跑正在 `E:/agent_workspace/gpt/wt-v117-verify` 进行。已知未过：标题字体缺“摆”“赛”（全部文字定稿后统一重做），`PlayerVerificationBindingTests` 2 项（发行时更新配置哈希） |
+| S1 | [商店六区与五个改名](specs/v117/briefs/S1_SHOP_LAYOUT.md)，提交 `aef7ad8cb`–`f45fa7b74`，[做法记录](specs/v117/S1_NOTES.md) | 已交付，验收中：协调者看过代码和 11 张截图、复跑生成器两项检查一致、逐条核对了 23 句货架短句；在 `f45fa7b74` 上复跑三个 .NET 宿主 5454 / 774 / 3024 全过。商店 PlayMode 整组复跑（`E:/agent_workspace/gpt/wt-v117-verify`，2026-12-25）：1080p 201 项过 185、败 16；720p 201 项过 187、败 14。两档共有的 14 项（`FOURTEEN` 六风格、`V114_PICK` 七项、`SE04_Default_LootDieNames`）是链接检出读不到 `.git/HEAD`，没有跑到画面检查就停了；1080p 另 2 项（`SE04_Default`、`SE04_Comic`）读到了别的风格，720p 通过，很可能是同时开着的另一个编辑器改了共用偏好，未证实。这 16 项还没有我方的通过记录，由 S2 收尾时在主目录两档补跑，补齐才算验收。已知未过：标题字体缺“摆”“赛”（全部文字定稿后统一重做），`PlayerVerificationBindingTests` 2 项（发行时更新配置哈希） |
 | R1 | [规则代码](specs/v117/briefs/R1_RULES_CORE.md)，工作区 `E:/agent_workspace/gpt/wt-v117-rules`，分支 `codex/v1.1.7-rules`，只用 .NET 宿主。V1.1.5 的三处复核修正（`e5d3210a2`）已摘到这个分支，还没有独立复核 | 进行中（Opus 子代理），已通知合并 S1 |
 | A1 | [八面骰模型与数字](specs/v117/briefs/A1_D8_MODEL.md)，只写源文件与缓存目录 | 暂停：第一次 Codex 运行 90 秒后被外部结束，原因不明，没有产物；等用户决定是否重跑 |
 | S2 | [存量问题修正](specs/v117/briefs/S2_FIXES.md) F1–F9，主目录，独占 Unity 工程 | 进行中（Opus 子代理） |
