@@ -76,5 +76,6 @@
 | `Tests/PlayMode/Art07SettlementLegacyPlayModeTests.cs` `PLAY_V11_OLDSAVE_…` | 主菜单上什么提示都没有 | 有一条可以关掉的 `VersionNotice117`；关掉以后与原来一样。仍没有浮动提示、没有说明页、没有备份 | F8 |
 | `Tests/PlayMode/Art07LoadingUiPlayModeTests.cs` `PLAY_ART07_LOADING_UI_FastActiveBackup…` | 读到旧结构的存档后，主菜单直接写“暂无存档” | 先有一条可以关掉的 `VersionNotice117`，关掉以后写“暂无存档”。文件仍全部删除、没有说明页、没有备份 | F8 |
 | `Tests/PlayMode/V24ContentTextPlayModeTests.cs` `PLAY_V24_TX06_…` | 人员流动（C51）的细则没有“越靠后的章买到，起步越高” | 细则里有这一句，与配置相同 | F2（成长卡） |
+| `Tests/PlayMode/V116ShopLootPlayModeTests.cs` 的夹具 `W7bEdit116`（`V116CardFacePlayModeTests` 也用） | 改正式对局的金币时只写 `x.gold` | 金币变了，最后一条回执的 `goldAfter` 跟着改成钱包里的数。断言没有改 | [R1_TEST_CHANGES.md](R1_TEST_CHANGES.md) T-101 |
 
-新增的用例：`Tests/EditMode/Presentation/V117FixesTests.cs`、`Tests/PlayMode/V117FixesPlayModeTests.cs`、`AtomicSaveMetadata07Tests.S2_F8_TheRemovedRunSaysWhetherItHadEnded`，以及 `tests/test_v117_config.py` 里 S2 那一段的 7 项。
+新增的用例：`Tests/EditMode/Presentation/V117FixesTests.cs`、`Tests/PlayMode/V117FixesPlayModeTests.cs`（F7 的两项是合并规则包以后加的）、`AtomicSaveMetadata07Tests.S2_F8_TheRemovedRunSaysWhetherItHadEnded`，以及 `tests/test_v117_config.py` 里 S2 那一段的 7 项。

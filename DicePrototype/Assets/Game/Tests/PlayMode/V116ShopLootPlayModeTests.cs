@@ -39,7 +39,14 @@ namespace DiceCraft.Tests
             Assert.That((s.State.phase, s.State.isDebug), Is.EqualTo(("Shop", false)));
             return s;
         }
-        private GameSession W7bEdit116(GameSession s, Action<RunState> edit) { var x = s.State; edit(x); Assert.That(x.isDebug, Is.False); return new GameSession(app.Config, new MemorySaveStore(), x); }
+        /// <summary>The formal run after an edit. The gold of a formal run runs on from its last receipt (docs/specs/v117/R1_TEST_CHANGES.md
+        /// T-101), so an edit that changes it makes that receipt leave what the run then holds.</summary>
+        private GameSession W7bEdit116(GameSession s, Action<RunState> edit)
+        {
+            var x = s.State; long gold = x.gold; edit(x); Assert.That(x.isDebug, Is.False);
+            if (x.gold != gold && x.processedReceipts.Count > 0) x.processedReceipts[x.processedReceipts.Count - 1].goldAfter = x.gold;
+            return new GameSession(app.Config, new MemorySaveStore(), x);
+        }
         /// <summary>The cards held: "C46" one star, "C46*" a diamond, "C46:slotless" with an enchantment; the slots follow.</summary>
         private void W7bHold116(RunState x, params string[] cards)
         {
