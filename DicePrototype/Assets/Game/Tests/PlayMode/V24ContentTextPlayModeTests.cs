@@ -19,7 +19,7 @@ namespace DiceCraft.Tests
         // p1.1.1 (W9a): C51 (a bonus card now) and U01 (two faces at one price) carry the p1.1.1 wording of tools/v111_config.py.
         private const string StaffShort24 = "加成从+1起，每家店首次卖出卡牌后+0.8。";
         // p1.1.3: the altar no longer destroys cards, so the note stops naming it (TEST_CHANGES T-UI-15).
-        private const string StaffRules24 = "每家店只算第 1 次卖卡；卡牌自毁不算卖出；百变模仿与这张卡共用加成";
+        private const string StaffRules24 = "每家店只算第 1 次卖卡；卡牌自毁不算卖出；越靠后的章买到，起步越高；百变模仿与这张卡共用加成"; // V1.1.7 (S2, F2): the growth cards say so
         private const string BlueShort24 = "提交的骰子里没有红骰时，得分×3。";
         private const string WaveShort24 = "本手提交时，提交的骰子全部按红色计算。";
         private const string WaveRules24 = "先锁定骰子再用，之后重掷仍有效；只改本手计分颜色，骰面保留原色；每手限 1 次，红蓝浪潮只能选一种";

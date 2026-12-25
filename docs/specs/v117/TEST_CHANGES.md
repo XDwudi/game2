@@ -74,5 +74,7 @@
 | `Tests/EditMode/Persistence/AtomicSaveMetadata07Tests.cs`、`AtomicSaveStoreTests.cs`（共 4 处） | 删掉旧版本存档后 `LastIncompatibleSave` 是 null | 写着被删那一局的版本。`LastLoadNotice` 仍是 null，文件仍全部删除，再读一次就回到 null | F8（D8） |
 | `Tests/PlayMode/Art07LoadingThreadSpikePlayModeTests.cs` | 读旧版本存档后结构号是 0、版本是空 | 结构号大于 0、版本不为空；说明仍为空 | F8 |
 | `Tests/PlayMode/Art07SettlementLegacyPlayModeTests.cs` `PLAY_V11_OLDSAVE_…` | 主菜单上什么提示都没有 | 有一条可以关掉的 `VersionNotice117`；关掉以后与原来一样。仍没有浮动提示、没有说明页、没有备份 | F8 |
+| `Tests/PlayMode/Art07LoadingUiPlayModeTests.cs` `PLAY_ART07_LOADING_UI_FastActiveBackup…` | 读到旧结构的存档后，主菜单直接写“暂无存档” | 先有一条可以关掉的 `VersionNotice117`，关掉以后写“暂无存档”。文件仍全部删除、没有说明页、没有备份 | F8 |
+| `Tests/PlayMode/V24ContentTextPlayModeTests.cs` `PLAY_V24_TX06_…` | 人员流动（C51）的细则没有“越靠后的章买到，起步越高” | 细则里有这一句，与配置相同 | F2（成长卡） |
 
 新增的用例：`Tests/EditMode/Presentation/V117FixesTests.cs`、`Tests/PlayMode/V117FixesPlayModeTests.cs`、`AtomicSaveMetadata07Tests.S2_F8_TheRemovedRunSaysWhetherItHadEnded`，以及 `tests/test_v117_config.py` 里 S2 那一段的 7 项。

@@ -125,6 +125,8 @@ namespace DiceCraft.Tests
                 Assert.That(HasActive("LoadIssueDetails07"),Is.False,"An incompatible save leaves no reminder.");
                 Assert.That(File.Exists(file)||File.Exists(file+".backup"),Is.False,"The incompatible active save and backup are deleted.");
                 Assert.That(Directory.GetFiles(saveDirectory,"active-run.json*.legacy-schema*"),Is.Empty,"No archived copy is kept.");
+                // V1.1.7 (S2, F8, decision D8): the menu says once that the older version's run was removed; closed, it is the no-save menu.
+                Assert.That(HasActive("VersionNotice117"),Is.True);Click("DismissVersionNotice117");Assert.That(HasActive("VersionNotice117"),Is.False);
                 Assert.That(InformationText07("SavedSeed"),Is.EqualTo("暂无存档 · 开始你的第一局"));
                 yield return app.StartCoroutine(LoadingScreen07("legacy-removed-no-save"));
                 // A worker read failure still keeps the storage policy: a current-version save and its backup stay untouched

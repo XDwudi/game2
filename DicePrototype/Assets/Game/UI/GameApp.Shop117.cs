@@ -494,7 +494,7 @@ namespace DiceCraft
             const float buttonW=136;card.priceWidth=buttonW;float buttonH=Mathf.Min(PriceButtonHeight13(card,buttonW),inner.height),bx=inner.xMax-buttonW-2;
             float art=Mathf.Min(76,inner.height-8);
             CardArt13(t,card,inner.x+6,inner.center.y-art*.5f,art,false);
-            float x=inner.x+6+art+10,w=bx-8-x;
+            float x=inner.x+6+art+6,w=bx-8-x; // S2: with 10 a four-word name left one pixel beside the settings window
             var name=FitLine13(t,"Name",NameOf(id),x,0,w,21,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.MidlineLeft,true);
             float nameH=GlyphBox11(name,out var nameInk)?nameInk.height:name.rectTransform.rect.height;const float gap=7;
             float textH=ShelfText117(t,CellTexts117(id),new Rect(x,0,w,inner.height-4-nameH-gap),3,LabelOn11(face,PaperMuted071),TextAlignmentOptions.TopLeft);
