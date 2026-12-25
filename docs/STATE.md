@@ -1,5 +1,9 @@
 # 当前项目状态
 
+## V1.1.7 开发中（2026-12-24 开工）
+
+用户 2026-12-24 提出 V1.1.7：骰组要更大地影响构筑并加入八面骰、商店重新分区、反思现存问题。[改动方案](specs/v117/DEV_PLAN.md)已写好，含商店示意图和两轮骰组试算（22 种写法加标准对照，一档各 24 局，只作筛选）。**用户 2026-12-24 确认 D1–D8 全部按建议**，原话“先写规则细则，同时做商店和修正”。分支 `codex/v1.1.7`，从 `cba211f97` 建立。现阶段：规则细则由 Claude 写，商店重排和不碰计分的修正由 Opus 子代理做、Claude 验收。中途停两次等用户：CP1 看画面，CP2 试玩。
+
 ## V1.1.6 试玩候选版已发布（2026-12-20）
 
 **[GitHub 预发行 p1.1.6-rc.1](https://github.com/XDwudi/game2/releases/tag/p1.1.6-rc.1)** 已上线，标签固定在 `fc8c471b0f37635d8a60faafab8164af33099dbf`。[Windows x64](https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-win-x64.zip) 与 [macOS Universal](https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-macos-universal.zip) 已分别在草稿和预发行后完整回下载，两次均与本地大小和 SHA-256 一致。[发布收据](../evidence/v116/delivery/github-release-p1.1.6-rc.1.json) · [发布后复验](../evidence/v116/delivery/verified-p1.1.6-rc.1.json)。本次只推版本分支。工程、资产、发布工具均无写锁。
@@ -9,6 +13,8 @@
 **用户已确认 [CP1 全部建议](specs/v116/CP1_DECISION.md)。** 分支 `codex/v1.1.6`，Unity 6000.6.7f1，冻结 `fb4260def3a0b770e9d7886948624810c2baba8a`。已完成 CP1 界面调整、十张主题插画的[源图复核](specs/v116/W8B_ART_REVIEW.md)与导入。计分来源、回旋镖次数、无尽止步手册和入口文字修正已集成。按[首轮复核](../evidence/v116/review/round1-d58c75d34.md)修复 L7 领取后左右列星标、读数和交互，补齐回旋镖跨卡次数说明。Q01 全量 EditMode 9,409、两档 PlayMode 各 617、三个 .NET 宿主 9,252、Python 875 项均通过。Q02 六套主题 × 11 档窗口均通过。[构建门禁](../evidence/v116/unity/build-gate.json)已核实，同源 Windows x64、macOS Universal 已打包。[Q03 Windows 解压包回放](../evidence/v116/replays/final/index.json)13/13 通过，核对 3,079 个状态节点（13 个开局及其后的 3,066 条命令）和 409 张图。已释放 Unity 写锁。详见[后续制作与验证](specs/v116/POST_CP1.md)及[版本说明](specs/v116/RELEASE_NOTES.md)。
 
 **[A32](specs/v116/W9_SHOP.md) 已由用户裁定**。2026-12-19 确认保留足额折现和独立回售上限，接受折扣合成再卖出获利。规则与 R13 同步更新，新增两条交易回归均通过。CP2 体验与 Mac 真机尚未验证。[Q04 第二轮独立复核](../evidence/v116/review/final.md)规格符合性与制作质量均通过。Q05 已通过，工程交付完毕，整版保持 REVIEW。下一步 CP2 由用户试玩，关注赤红与人海的构筑倾向（B06 尚未证实）、无尽手感和六套风格。Mac 交叉构建使用临时签名，未公证，启动、Gatekeeper 与 Metal 待真机验证。
+
+**2026-12-24 复查与[已知问题](specs/v116/KNOWN_ISSUES.md)**。Claude 复查了 `c74948d1d` 之后的开发，没有发现规则、计分或存档错误。重跑三个 .NET 宿主 5,454 / 774 / 3,024、Python 875 项、EditMode 9,409 项和 V1.1.6 相关的 720p PlayMode 53 项，全过。两档 PlayMode 全量和发行包启动没有重跑。发现一处显示缺陷（KI-01，错乱乘积的转盘停错格，计分正确）。用户决定等 CP2 试玩后和其他反馈一起修，不重新出包。下一步仍是用户的 CP2 试玩，反馈登记到同一页。
 
 主线五档[各模拟 1,500 局](../evidence/v116/balance/w6/b01_summary.json)，通关率均在目标范围内。无尽目标已定为逐组 ×4。[三档合成和冷门卡补证](../evidence/v116/balance/w9_report/README.md)已完成。下文为签署前各阶段记录。
 
