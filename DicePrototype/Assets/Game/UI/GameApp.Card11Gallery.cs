@@ -24,7 +24,7 @@ namespace DiceCraft
             "280×117（对局两行卡）· 每种稀有度两行：前四种、后四种角标组合 · 末行：四类商品",
             "280×244（放大文字、五张以内）· 行：常见、进阶、稀有 · 列：前六种角标组合",
             "280×117 两行卡 · (a) 待修图与临界 · (b) 最相近的图标对",
-            "W14 · E2 货品行（商店“升级与服务”与“骰子与骰面”的行高）各种价格状态 · E3 我的构筑图块（三种稀有度，序号、附魔）",
+            "W14 · E2 货品行（V1.1.6 商店的行高，留作模板检查）各种价格状态 · E3 我的构筑图块（三种稀有度，序号、附魔）",
         };
         /// <summary>The W13a review rows (coordinator, 2026-11-17): ids still flagged for an edited icon, then the borderline ones.</summary>
         public static readonly string[] IconReviewFlagged13={"C33","C34","C107","C110","C111","C88","C103","C113","C126","C127","C130","C131"};
@@ -185,15 +185,15 @@ namespace DiceCraft
                 DrawCard13(root,"GalleryCompactTall13_"+r+"_"+v,x0+v*(w+gapX),top+r*(h+gapY),w,h,GalleryVariant13(ids[r][(16+v)%ids[r].Length],r,v,v+1),CardSize13.Compact,null,true);
         }
         /// <summary>
-        /// W14 (CARD_TEMPLATE E2, E3): goods rows with their price button at the shop's row sizes (升级与服务: 452 wide, three
-        /// rows at 100 %, two with enlarged text; 骰子与骰面: 448 wide) in every price state, and the tiles of 我的构筑 (100 wide)
-        /// in the three rarities with ordinal and enchantment.
+        /// W14 (CARD_TEMPLATE E2, E3): goods rows with their price button in every price state, and the tiles of 我的构筑 (100
+        /// wide) in the three rarities with ordinal and enchantment. V1.1.7 S1: the shop draws bars, cells and plaques instead
+        /// (GameApp.Shop117.cs); the rows keep the sizes they had there (452 × 103 and 448 × 121) as a check of the template.
         /// </summary>
         private void GalleryRowsAndTiles14(Transform root,RectTransform backdrop,float top)
         {
             var l=S14;var items=Config.consumables.Select(c=>c.id).ToArray();var services=Config.services.Select(s=>s.id).ToArray();
-            GoodsGrid14(l,9,out _,out _,out float rowH,out float colW);
-            float diceH=DiceRowHeight14(l),x0=(1920-(2*colW+448+2*24))*.5f;
+            const float rowH=103,colW=452,diceH=121,goodsPriceW=180,dicePriceW=150;
+            float x0=(1920-(2*colW+448+2*24))*.5f;
             var level=ViewState.handLevels.First(h=>h.handId=="pair").level;var pair=Config.Hand("pair");
             var rows=new List<CardFace13>
             {
@@ -204,7 +204,7 @@ namespace DiceCraft
                 new CardFace13{contentId="pair",category="hand_upgrade",price=3,text="Lv."+level+" → Lv."+(level+1)+" · ×"+Factor(pair.baseMult100+pair.incrementPerLevel100*level)+" → ×"+Factor(pair.baseMult100+pair.incrementPerLevel100*(level+1)),picture=(t,r)=>HandPattern14(t,"pair",false,r)},
                 new CardFace13{contentId=services.First(id=>id!=LongestGood13(services)&&id!="O04"),category="service",price=6,sold=true,disabled=true},
             };
-            for(int i=0;i<rows.Count;i++){rows[i].priceWidth=GoodsPriceW14;DrawCard13(root,"GalleryGoodsRow14_"+i,x0+(i%2)*(colW+24),top+(i/2)*(rowH+8),colW,rowH,rows[i],CardSize13.Compact,null,true);}
+            for(int i=0;i<rows.Count;i++){rows[i].priceWidth=goodsPriceW;DrawCard13(root,"GalleryGoodsRow14_"+i,x0+(i%2)*(colW+24),top+(i/2)*(rowH+8),colW,rowH,rows[i],CardSize13.Compact,null,true);}
             var dieArt=UiKit.Template("ui_icon_roll");var sample=DiceFactory.CreateStandard(Config,1);
             var dice=new List<CardFace13>
             {
@@ -214,7 +214,7 @@ namespace DiceCraft
                 new CardFace13{contentId="U05",category="die_upgrade",price=2,availability="没有可改的骰子"},
             };
             float dx=x0+2*(colW+24);
-            for(int i=0;i<dice.Count;i++){dice[i].priceWidth=DicePriceWidth14;DrawCard13(root,"GalleryGoodsDie14_"+i,dx,top+i*(diceH+8),448,diceH,dice[i],CardSize13.Compact,null,true);}
+            for(int i=0;i<dice.Count;i++){dice[i].priceWidth=dicePriceW;DrawCard13(root,"GalleryGoodsDie14_"+i,dx,top+i*(diceH+8),448,diceH,dice[i],CardSize13.Compact,null,true);}
             float tilesTop=top+Mathf.Max(3*(rowH+8),4*(diceH+8))+8,tileH=l.tileH;
             var ids=GalleryCards13();var tiles=new List<KeyValuePair<string,CardFace13>>();
             for(int r=0;r<3;r++)foreach(int v in new[]{0,1,3})

@@ -10,19 +10,24 @@ namespace DiceCraft.Tests
         {
             public string theme;
             public float shopSides, shopTop, shopBottom, tableSides, tableTop, tableBottom, ring;
-            public Frame(string theme, float shopSides, float shopTop, float shopBottom, float tableSides, float tableTop, float tableBottom, float ring)
+            // V1.1.7 S1 (docs/specs/v117/TEST_CHANGES.md): the width of the words in the shop's item cell, service plaque and face
+            // bar, as PLAY_V117_S1_EveryGoodKeepsItsWords measures them on the drawn shelf (words.txt).
+            public float itemCell, servicePlaque, faceBar;
+            public Frame(string theme, float shopSides, float shopTop, float shopBottom, float tableSides, float tableTop, float tableBottom, float ring,
+                float itemCell, float servicePlaque, float faceBar)
             {
                 this.theme = theme; this.shopSides = shopSides; this.shopTop = shopTop; this.shopBottom = shopBottom;
                 this.tableSides = tableSides; this.tableTop = tableTop; this.tableBottom = tableBottom; this.ring = ring;
+                this.itemCell = itemCell; this.servicePlaque = servicePlaque; this.faceBar = faceBar;
             }
         }
         public static readonly Frame[] Themes = {
-            new Frame("default", 29.5f, 13.5f, 17f, 24.5f, 11f, 14.5f, 6f),
-            new Frame("swiss", 10f, 5f, 5f, 10f, 5f, 5f, 9f),
-            new Frame("sancai", 21f, 10.5f, 12.5f, 25f, 12.5f, 14.5f, 5.5f),
-            new Frame("comic", 16f, 5.5f, 10.5f, 16f, 5.5f, 10.5f, 5f),
-            new Frame("deco", 18f, 9f, 9f, 18f, 9f, 9f, 4.5f),
-            new Frame("glass", 18f, 9f, 9f, 18f, 9f, 9f, 5f)
+            new Frame("default", 29.5f, 13.5f, 17f, 24.5f, 11f, 14.5f, 6f, 170.5f, 240f, 193.75f),
+            new Frame("swiss", 10f, 5f, 5f, 10f, 5f, 5f, 9f, 178f, 240f, 201f),
+            new Frame("sancai", 21f, 10.5f, 12.5f, 25f, 12.5f, 14.5f, 5.5f, 170.5f, 240f, 193.5f),
+            new Frame("comic", 16f, 5.5f, 10.5f, 16f, 5.5f, 10.5f, 5f, 169f, 236f, 194f),
+            new Frame("deco", 18f, 9f, 9f, 18f, 9f, 9f, 4.5f, 174.5f, 239f, 196f),
+            new Frame("glass", 18f, 9f, 9f, 18f, 9f, 9f, 5f, 174f, 240f, 197f)
         };
 
         // Templates with actual runtime substitutions from GameApp.ShopFacePick14. Includes each S1 prompt,
@@ -140,11 +145,34 @@ namespace DiceCraft.Tests
                 }
                 if (!controller)
                 {
-                    // Goods row may omit a short text that does not fit; verify those displayed at the two-line cap.
-                    float rowWidth = (1404 - 2 * 12 - 2 * 12) / 3f;
-                    float width = rowWidth - frame.tableSides - 8 - (scale == 1 ? 180 : 184) - 8 - 76 - 10;
-                    yield return Result("goods" + Percent(scale), width, Math.Max(19.5f, 18 * scale), 2);
+                    // V1.1.7 S1: the shop's zones (GameApp.ShelfText117) replaced the three-column goods row. A sentence too long for
+                    // its place gives way to the shelf's own words; those, and a sentence without such words, must have a layout.
+                    GameApp.ShelfWords117.TryGetValue(id, out string words);
+                    float font = Math.Max(19.5f, 18 * scale);
+                    string sentence = text.TrimEnd('。');
+                    if (id.StartsWith("I", StringComparison.Ordinal))
+                    {
+                        yield return Shelf("cell", frame.itemCell - 3, font, 4, text);   // the tall cell of a row of three
+                        yield return Shelf("words", frame.itemCell, font, 2, words);
+                    }
+                    else if (id.StartsWith("O", StringComparison.Ordinal))
+                    {
+                        yield return Shelf(words == null ? "plaque" : "goods-plaque", frame.servicePlaque, font, 2, sentence);
+                        if (words != null) yield return Shelf("words", frame.servicePlaque, font, 2, words);
+                    }
+                    else yield return Shelf("bar", frame.faceBar, font, 3, words ?? sentence);
                 }
+            }
+
+            // The order GameApp.ShelfText117 tries: two balanced lines, then as many as there are; authored breaks stay.
+            Row Shelf(string name, float width, float font, int cap, string value)
+            {
+                string scenario = (name.StartsWith("goods", StringComparison.Ordinal) ? "" : "shelf-") + name + "100";
+                Row row = default;
+                if (value.IndexOf('\n') < 0) row = Result(scenario, width, font, 2, value, true);
+                if (row.lines == null) row = Result(scenario, width, font, cap, value);
+                row.text = value.Replace("\n", "");
+                return row;
             }
 
             Row Tall(bool shop, float outerWidth, float scale, bool twoPrices)

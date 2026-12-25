@@ -54,6 +54,9 @@ namespace DiceCraft
             /// a new die with the dice full says 替换.</summary>
             public string buyWord;
             public float priceWidth;
+            /// <summary>V1.1.7 S1: how narrow the price button's word may be set (its horizontal scale) before the button takes a
+            /// second row; a button one row high never does. 1: the word is never narrowed.</summary>
+            public float wordScaleMin=1;
             public Action<Transform,Rect> picture;
             // W14 E3: the drawn size of a tile's name when a row of tiles shares one (0: the tile's own fit).
             public float namePx;
@@ -389,8 +392,9 @@ namespace DiceCraft
                 float artX=(w-art)*.5f;
                 if(card.rewardDie!=null)
                 {
-                    float stripWidth=Mathf.Min(content.width,174),tile=(stripWidth-10)/6;
-                    float stripH=tile+Line11(16)+2;
+                    int faces=FacesPerRow117(card.rewardDie.faces.Length,false);
+                    float stripWidth=Mathf.Min(content.width,174),tile=(stripWidth-2*(faces-1))/faces;
+                    float stripH=FaceStripHeight117(card.rewardDie,tile)+2;
                     art=Mathf.Max(floorArt,art-stripH);
                     artX=(w-art)*.5f;
                     FaceStrip14(t,card.rewardDie,(w-stripWidth)*.5f,artTop+art+2,tile,LabelOn11(face,UiKit.Ink),gap:2);
@@ -705,7 +709,8 @@ namespace DiceCraft
         private float PriceRowWidth13(CardFace13 card,float font)=>Coin13+CoinGap13+PreferredWidth11(PriceText073(card.price),UiKit.ReadableSize114(22,19))+4+WordGap13+PreferredWidth11(PriceWord13(card),font);
         /// <summary>One row when coin, price and word fit (the word stepping down to the 19.5-unit floor); otherwise two rows:
         /// coin and price, then the word.</summary>
-        private bool PriceTwoRows13(CardFace13 card,float width)=>PriceRowWidth13(card,UiKit.ReadableSize114(19.5f))>width-16;
+        private bool PriceTwoRows13(CardFace13 card,float width)
+            =>PriceRowWidth13(card,UiKit.ReadableSize114(19.5f))-(1-card.wordScaleMin)*PreferredWidth11(PriceWord13(card),UiKit.ReadableSize114(19.5f))>width-16;
         private float PriceRowHeight13=>Mathf.Max(Coin13,Mathf.Ceil(UiKit.ReadableSize114(22,19)*1.3f))+4;
         /// <summary>V1.1 W14 (SHOP_LAYOUT 12.4, E1): a price button is at least 60 units high, drawn and hit alike, the play
         /// screen's rule (40 px at 720p).</summary>
@@ -742,7 +747,7 @@ namespace DiceCraft
             var face=(Image)button.targetGraphic;var root=button.transform;
             root.Find("Label")?.gameObject.SetActive(false);
             string word=PriceWord13(card),price=PriceText073(card.price);
-            bool twoRows=PriceTwoRows13(card,w);
+            bool twoRows=PriceTwoRows13(card,w)&&(card.wordScaleMin>=1||h>PriceButtonMin14);
             float wordFont=UiKit.ReadableSize114(20),wordFloor=UiKit.ReadableSize114(19.5f);
             if(twoRows)wordFont=PriceReasonFont13(card,w);
             else while(wordFont>wordFloor&&PriceRowWidth13(card,wordFont)>w-16)wordFont=Mathf.Max(wordFloor,wordFont-.5f);
@@ -757,11 +762,12 @@ namespace DiceCraft
             }
             if(!twoRows)
             {
-                float start=(w-(Coin13+CoinGap13+priceW+WordGap13+wordW))*.5f;
+                float lead=Coin13+CoinGap13+priceW+WordGap13,narrow=card.wordScaleMin<1?Mathf.Min(1,(w-16-lead)/Mathf.Max(1,wordW)):1;wordW*=narrow;
+                float start=(w-(lead+wordW))*.5f;
                 Coin(start,(h-Coin13)*.5f);
                 NoWrap11(UiKit.Text(root,"Price",price,start+Coin13+CoinGap13,0,priceW,h,UiKit.ReadableSize114(22,19),priceColor,TextAlignmentOptions.MidlineLeft)).fontStyle=FontStyles.Bold;
                 var caption=NoWrap11(UiKit.Text(root,"PriceWord13",word,start+Coin13+CoinGap13+priceW+WordGap13,0,wordW+2,h,wordFont,wordColor,TextAlignmentOptions.MidlineLeft));
-                caption.characterHorizontalScale=1;
+                caption.characterHorizontalScale=narrow;
                 return;
             }
             // Two rows inside the face's drawn frame: coin and price, then the reason.

@@ -347,7 +347,7 @@ namespace DiceCraft
             change=FaceText14(face)+" → "+FaceText14(changed);
         }
 
-        /// <summary>The face-pick panel in place of 骰子与骰面: the good, a prompt, the chosen die (real, turnable, turning to
+        /// <summary>The face-pick panel in place of 买骰子 and 改骰面: the good, a prompt, the chosen die (real, turnable, turning to
         /// the chosen face) with its six faces, the change and the price, and the buttons.</summary>
         private void FacePickPanel14(ShopLayout14 l)
         {
@@ -391,7 +391,8 @@ namespace DiceCraft
                 });
                 if (step == "S2")
                 {
-                    const float size = 192;
+                    // V1.1.7 S1: two rows of face buttons (a die with more than six faces) take the height from the big die.
+                    float size = FaceRows117(die.faces.Length, false) > 1 ? 112 : 192;
                     DieView073(panel, "FacePickDie14", "facepick-"+die.dieId, die, x+(w-size)*.5f, y, size, size, 1.32f, faceClick: choose);
                     y += size+4;
                 }
@@ -409,15 +410,15 @@ namespace DiceCraft
                 if(step=="S2") Line("FacePickPrompt14",pick.adding?"再选 1 面，同价":"选要改的面",20,ink,true);
                 if(!pick.whole&&step=="S2")
                 {
-                    // Six face buttons, 60 units each (40 px at 720p, the touch rule), texture under the tile. S2 only: in S3 the
+                    // The face buttons, 60 units each (40 px at 720p, the touch rule), texture under the tile. S2 only: in S3 the
                     // big die is turned to the chosen face (a click on another of its faces, or 换一面, changes it), which leaves
                     // the change, its note and the price room with enlarged text.
-                    const float tile=60;float gap=Mathf.Min(10,(w-6*tile)/5f);
+                    const float tile=60;int perRow=FacesPerRow117(die.faces.Length,false);float gap=Mathf.Min(10,(w-perRow*tile)/Mathf.Max(1,perRow-1));
                     // v1.1.1 (W7b): the faces the session will not accept for this upgrade are dimmed (they can still be
                     // clicked: S3 then says why and keeps 确认 off); every chosen face is ringed.
-                    FaceStrip14(panel,die,x+(w-(6*tile+5*gap))*.5f,y,tile,muted,FacePickChooseFace14,pick.faceId,"Face_",gap,pick.faces,
+                    FaceStrip14(panel,die,x+(w-FaceStripWidth117(die,tile,gap))*.5f,y,tile,muted,FacePickChooseFace14,pick.faceId,"Face_",gap,pick.faces,
                         offer.category=="die_upgrade"?Session.LegalUpgradeFaces(offer.contentId,die.dieId):null);
-                    y+=tile+Line11(16)+8;
+                    y+=FaceStripHeight117(die,tile)+8;
                 }
                 if(step=="S3")
                 {

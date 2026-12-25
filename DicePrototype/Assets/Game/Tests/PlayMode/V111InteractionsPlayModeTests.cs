@@ -133,8 +133,8 @@ namespace DiceCraft.Tests
             yield return LoadBoundaryFixture(fixture);ResumeBoundaryFixture();
             var die=app.Session.State.dice.OrderBy(d=>d.createdSerial).First();string id=die.dieId;
             Assert.That(app.Session.CustomDieUpgradesRemaining,Is.EqualTo(2));
-            Assert.That(Button("CustomUpgrade111").interactable,Is.True);Assert.That(W7bButtonText("CustomUpgrade111"),Is.EqualTo("自选改造 · 还剩 2 次"));
-            Assert.That(HasActive("Study"),Is.True,"It stands beside the hand study entry.");
+            Assert.That(Button("CustomUpgrade111").interactable,Is.True);Assert.That(W7bButtonText("CustomUpgrade111"),Is.EqualTo("自选改造 · 剩 2"));
+            Assert.That(HasActive("Study"),Is.True,"The hand study entry is on the page too.");
             Click("CustomUpgrade111");
             var options=app.Session.CustomDieUpgradeOptions();Assert.That(options.Length,Is.EqualTo(10)); // p1.1.3: U07 retired
             foreach(var option in options)
@@ -161,7 +161,7 @@ namespace DiceCraft.Tests
             Assert.That(W7bLastReceipt.effects.Any(e=>e.kind=="CustomDieUpgraded"),Is.True);
             Assert.That(after.dice.Single(d=>d.dieId==id).faces.Where(f=>faces.Contains(f.faceId)).All(f=>f.baseColor=="red"),Is.True);
             Assert.That(after.gold,Is.EqualTo(gold-price));Assert.That(after.shop.selfDieUpgradeUsed,Is.EqualTo(1));
-            Assert.That(W7bButtonText("CustomUpgrade111"),Is.EqualTo("自选改造 · 还剩 1 次"),"The entry shows what is left after a purchase.");
+            Assert.That(W7bButtonText("CustomUpgrade111"),Is.EqualTo("自选改造 · 剩 1"),"The entry shows what is left after a purchase.");
             // Second purchase: a whole-die upgrade takes no face.
             Click("CustomUpgrade111");Click("CustomBuyU05");Click("CustomConfirm114");
             Click("Target_"+id);Assert.That(app.FacePickStep14,Is.EqualTo("S3"));Assert.That(HasActive("AddFace14"),Is.False);

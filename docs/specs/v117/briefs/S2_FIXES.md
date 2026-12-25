@@ -4,7 +4,7 @@
 
 用户 2026-12-24 批准了 [DEV_PLAN.md](../DEV_PLAN.md) §4.1 全部 10 条和 §5 的 D8。本包做其中的第 3、4、5、6、7、8、10 条和 D8。第 1、2 条（平衡）和第 9 条（V1.1.5 的三处修正）不归本包。
 
-前提：S1（商店重排与改名）已经合入。你在主目录 `E:/agent_workspace/gpt/game2`、分支 `codex/v1.1.7` 上工作，是这个 Unity 工程此时唯一的写入者。规则代码由另一个代理在别的工作区做，**不要改 `Core/**`**。
+前提：S1（商店重排与改名）已经合入（`f45fa7b74`），协调者看过代码和截图。你在主目录 `E:/agent_workspace/gpt/game2`、分支 `codex/v1.1.7` 上工作，是这个 Unity 工程此时唯一的写入者。规则代码由另一个代理在别的工作区做，**不要改 `Core/**`**。
 
 ## 先读
 
@@ -81,18 +81,27 @@
 - 只提示一次，关掉或开新局后不再出现。没有旧对局时不出现。正式记录不受影响。
 - 当前版本的存档损坏走原来的说明页，不混用。
 
+### F9 S1 留下的小问题
+
+- **道具格糊影**：商店底部“我的构筑”右边的道具格（`GameApp.Shop14.cs` 的 `ShopItem_*`，60 单位见方），六套风格都有一道十字形的糊影盖在图标上，V1.1.6 就有。先查清原因再修，图标要清楚、边框完整；同一做法若还用在别处（对局里的道具格、卡牌小格），一起看。修前修后各一张截图。
+- **货架短句**：`GameApp.ShelfWords117` 的 23 句协调者已逐条对过规则，数字和意思没错，可以留。F2、F4 改到同一件商品的配置文字时，这里要跟着改；全角括号开头的那一行看着像缩进，能不换行在括号前就不换。
+- **引导第 4 步**：“买第一张卡”指向 `ControllerShelf`。现在的箭头很小，提示纸会盖住卡牌的空位，按 F5 的避让要求处理。
+- **旧名**：`docs/GAME_CONTENT_REFERENCE.md` 第 370–389 行一带和 `docs/GAME_OVERVIEW.md` 第 97 行，改成五个新名字；C21“增加提交”不改名。两份文档的其他内容不动。`asset_map.json` 里若只是图片的说明文字，保持不动，在报告里写明。
+
+不归本包：标题字体缺“摆”“赛”（`tests/test_v21_title_chars.py` 现在因此失败），以及 `PlayerVerificationBindingTests` 的两项失败（发行时才更新的配置哈希）。等全部文字定下来由协调者统一处理；本包又带来新缺字时列出来。
+
 ## 可写路径
 
-`DicePrototype/Assets/Game/UI/**`；`DicePrototype/Assets/Game/Runtime/**`（`Runtime/Presentation/PresentationReceiptAdapter.cs`、`Runtime/Presentation/NewRunView116.cs`、`Runtime/FormalRecordStore.cs` 除外，规则包在改）；`DicePrototype/Assets/Game/Editor/**`（仅 F6）；相关预制体与构建配置；`DicePrototype/Assets/Game/Data/P0Config.json` 与 `CardText114.json`（只由生成器写）；`tools/v117_text.py`；`DicePrototype/Assets/Game/Tests/**`；`tests/**` 里受影响的检查；`docs/specs/v117/S2_NOTES.md`、`docs/specs/v117/TEST_CHANGES.md`；`evidence/v117/ui/s2/**`。
+`DicePrototype/Assets/Game/UI/**`；`DicePrototype/Assets/Game/Runtime/**`（`Runtime/Presentation/PresentationReceiptAdapter.cs`、`Runtime/Presentation/NewRunView116.cs`、`Runtime/FormalRecordStore.cs` 除外，规则包在改）；`DicePrototype/Assets/Game/Editor/**`（仅 F6）；相关预制体与构建配置；`DicePrototype/Assets/Game/Data/P0Config.json` 与 `CardText114.json`（只由生成器写）；`tools/v117_text.py`；`DicePrototype/Assets/Game/Tests/**`；`tests/**` 里受影响的检查；`docs/specs/v117/S2_NOTES.md`、`docs/specs/v117/TEST_CHANGES.md`；`docs/GAME_CONTENT_REFERENCE.md`、`docs/GAME_OVERVIEW.md`（仅 F9 列出的旧名）；`evidence/v117/ui/s2/**`。
 
 ## 验收
 
 | 编号 | 条件 | 证据 |
 | --- | --- | --- |
-| S2-1 | F1–F8 每条都有对应的测试；引导、转盘、道具、提示各有默认风格 1080p 与 720p 截图 | 测试名、截图路径 |
+| S2-1 | F1–F9 每条都有对应的测试；引导、转盘、道具、提示各有默认风格 1080p 与 720p 截图 | 测试名、截图路径 |
 | S2-2 | 转盘在六套风格下都看得清 | 六张截图和对比度数字 |
 | S2-3 | 规则没有变：`v117_config.py --diff-rules` 只有红组标题这类文字 | 命令输出 |
-| S2-4 | EditMode、PlayMode、三个 .NET 宿主、受影响的 Python 测试全部通过 | 总数、通过数；发现数为 0 算失败 |
+| S2-4 | EditMode、PlayMode 全量（1080p；720p 跑受影响的用例）、三个 .NET 宿主、Python 全量通过；只允许 F9 末尾写明的已知失败 | 总数、通过数；发现数为 0 算失败 |
 | S2-5 | 改过期望的旧测试逐条登记 | `TEST_CHANGES.md` |
 
 不许删失败的测试，不许放宽阈值。没跑的写“未运行”和原因。
@@ -100,6 +109,7 @@
 ## 环境与规矩
 
 - Unity 6000.6.7f1 批处理的命令和路径见 `docs/specs/v117/S1_NOTES.md`；首次导入后台跑。`-projectPath` 指向 game3 的 Unity 进程、Codex、Blender、Unity Hub 都不是你的，不要停。
+- 协调者同时在 `E:/agent_workspace/gpt/wt-v117-verify` 开着另一个 Unity 跑验收，`-projectPath` 指向它的进程不是你的。
 - 不要在本机运行打包好的游戏，不要写 `%USERPROFILE%\AppData\LocalLow\XDwudi`。
 - Windows PowerShell 5.1；Python 是 `E:\anaconda3\python.exe`；git 不在 PATH，先把 `C:\Users\f\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\git\cmd` 加到 `$env:Path` 前面。
 - 分段提交，只加自己的路径，提交信息末尾加一行 `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`。不要推送。不要动工作区里别人的未提交文件。

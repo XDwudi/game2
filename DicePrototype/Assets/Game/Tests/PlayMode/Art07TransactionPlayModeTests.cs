@@ -111,7 +111,7 @@ namespace DiceCraft.Tests
             yield return TransactionShop07(s=>true);
             FinalOptions07("Normal",reduced);Canvas.ForceUpdateCanvases();var oldGlyphs=TransactionReadableGlyphs07();
             var before=app.Session.State;string other=JsonUtility.ToJson(new TransactionOfferList07{offers=before.shop.offers.Where(o=>o.category!="controller").ToArray()});
-            var products=TransactionRect07("ShopProducts");var productScale=products.localScale;var productPosition=products.localPosition;
+            var products=GameApp.GoodsZones117.Select(TransactionRect07).ToArray();var productScale=products.Select(r=>r.localScale).ToArray();var productPosition=products.Select(r=>r.localPosition).ToArray();
             var result=app.Send(new SessionCommand{kind=CommandKind.RefreshControllers});Assert.That(result.accepted,Is.True,result.error);
             Assert.That(app.TransactionVisualKind07,Is.EqualTo("controller_refresh"));Assert.That(app.TransactionVisualDuration07,Is.EqualTo(reduced?.12f:.28f).Within(.0001f));Assert.That(app.Session.Busy,Is.True);
             AssertTransactionTicketClear07(oldGlyphs,reduced);
@@ -123,7 +123,7 @@ namespace DiceCraft.Tests
             Assert.That(app.TransactionVisualElapsed07,Is.EqualTo(paused));Click("CloseDialog");
             yield return TransactionAt07(reduced?.12f*.12f/.28f:.12f);
             foreach(var offer in next.shop.offers.Where(o=>o.category=="controller"))Assert.That(TransactionRect07("Offer_"+offer.offerId).GetComponent<CanvasGroup>().alpha,Is.GreaterThan(0));
-            Assert.That(products.localScale,Is.EqualTo(productScale));Assert.That(products.localPosition,Is.EqualTo(productPosition));
+            CollectionAssert.AreEqual(productScale,products.Select(r=>r.localScale));CollectionAssert.AreEqual(productPosition,products.Select(r=>r.localPosition));
             Assert.That(JsonUtility.ToJson(new TransactionOfferList07{offers=app.Session.State.shop.offers.Where(o=>o.category!="controller").ToArray()}),Is.EqualTo(other));
             yield return TransactionDone07();Assert.That(app.TransactionSnapshotGraphicCount07,Is.Zero);Assert.That(GameSession.StateHash(app.Session.State),Is.EqualTo(hash));CollectionAssert.AreEqual(save,File.ReadAllBytes(app.SaveLocation));
             }
@@ -178,14 +178,16 @@ namespace DiceCraft.Tests
                 var before=app.Session.State;var offer=before.shop.offers.Single(o=>o.contentId==upgrade);var die=before.dice.First(d=>d.lifetime=="permanent");string face=upgrade=="U05"?null:die.faces.First(f=>app.Session.IsUpgradeTargetLegal(upgrade,die.dieId,f.faceId)).faceId;
                 var result=app.Send(new SessionCommand{kind=CommandKind.Buy,offerId=offer.offerId,targetDieId=die.dieId,targetFaceId=face});Assert.That(result.accepted,Is.True,result.error);
                 Assert.That(app.TransactionVisualKind07,Is.EqualTo("die_upgrade"));Assert.That(app.TransactionVisualDuration07,Is.EqualTo(upgrade=="U05"?.42f:.36f).Within(.0001f));
-                Assert.That(TransactionRect07("ShopProducts").GetComponent<CanvasGroup>().alpha,Is.Zero);
+                // V1.1.7 (S1): the receipt lies over three zones where one section was.
+                string[] under={"ShopHands","ShopItems","ShopServices"};
+                foreach(string zone in under)Assert.That(TransactionRect07(zone).GetComponent<CanvasGroup>().alpha,Is.Zero,zone);
                 string hash=GameSession.StateHash(app.Session.State);byte[] save=File.ReadAllBytes(app.SaveLocation);var after=app.Session.State.dice.Single(d=>d.dieId==die.dieId);
                 if(face!=null)foreach(var original in die.faces.Where(f=>f.faceId!=face))Assert.That(JsonUtility.ToJson(after.faces.Single(f=>f.faceId==original.faceId)),Is.EqualTo(JsonUtility.ToJson(original)));
                 yield return TransactionAt07(.22f);
                 var preview=app.table.GetFaceOrientation("$die-preview");Assert.That(preview.gameObject.activeInHierarchy,Is.True);
                 if(face!=null)Assert.That(preview.Find("Face_"+face).GetComponent<MeshFilter>().sharedMesh.name,Does.StartWith("Pips_"+after.faces.Single(f=>f.faceId==face).permanentPip+"_"));
                 else {var props=new MaterialPropertyBlock();preview.Find("Body").GetComponent<MeshRenderer>().GetPropertyBlock(props);Assert.That(props.GetFloat("_Glass"),Is.GreaterThan(0).And.LessThanOrEqualTo(1));}
-                yield return TransactionDone07();Assert.That(preview.gameObject.activeInHierarchy,Is.False);Assert.That(TransactionRect07("ShopProducts").GetComponent<CanvasGroup>().alpha,Is.EqualTo(1));
+                yield return TransactionDone07();Assert.That(preview.gameObject.activeInHierarchy,Is.False);foreach(string zone in under)Assert.That(TransactionRect07(zone).GetComponent<CanvasGroup>().alpha,Is.EqualTo(1),zone);
                 Assert.That(GameSession.StateHash(app.Session.State),Is.EqualTo(hash));CollectionAssert.AreEqual(save,File.ReadAllBytes(app.SaveLocation));
             }
         }

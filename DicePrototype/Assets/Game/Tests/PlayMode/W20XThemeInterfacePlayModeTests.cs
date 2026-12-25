@@ -269,7 +269,7 @@ namespace DiceCraft.Tests
                         new TintPoint20X{name="ControllerShelf (section)",target=()=>FindActive<Image>("ControllerShelf"),key=()=>UiKit.Section(UiKit.Panel),local=()=>new Vector2(1100,300)},
                         new TintPoint20X{name="ControllerShelf/HeaderStrip (caption)",target=()=>FindActive<RectTransform>("ControllerShelf").Find("HeaderStrip").GetComponent<Image>(),key=()=>UiKit.Caption(UiKit.PanelLight),local=()=>new Vector2(800,30)},
                         new TintPoint20X{name="Build14 (section)",target=()=>FindActive<Image>("Build14"),key=()=>UiKit.Section(UiKit.Panel),local=()=>new Vector2(800,90)},
-                        new TintPoint20X{name="DiceCounter/HeaderStrip (caption)",target=()=>FindActive<RectTransform>("DiceCounter").Find("HeaderStrip").GetComponent<Image>(),key=()=>UiKit.Caption(UiKit.PanelLight),local=()=>new Vector2(380,30)},
+                        new TintPoint20X{name="ShopHands/HeaderStrip (caption)",target=()=>FindActive<RectTransform>("ShopHands").Find("HeaderStrip").GetComponent<Image>(),key=()=>UiKit.Caption(UiKit.PanelLight),local=()=>new Vector2(330,30)},
                     },report,failures);
                 // The fallbacks in the shipped styles that set none of the keys: today's values, read at draw time.
                 foreach(string theme in new[]{"default","swiss","sancai"})

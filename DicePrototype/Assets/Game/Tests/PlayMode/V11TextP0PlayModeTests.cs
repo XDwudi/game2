@@ -104,7 +104,7 @@ namespace DiceCraft.Tests
             var fixture=ShopBoundaryFixture();fixture.shop.offers.Clear();
             yield return LoadBoundaryFixture(fixture);ResumeBoundaryFixture();
             int limit=app.Config.shop.selfStudyLimit;Assert.That(limit,Is.GreaterThan(1),"The shipped configuration allows several self-upgrades per shop.");
-            Assert.That(Button("Study").GetComponentInChildren<TextMeshProUGUI>().text,Is.EqualTo("指定升级 · 加价 "+app.Config.shop.selfStudyPremium));
+            Assert.That(Button("Study").GetComponentInChildren<TextMeshProUGUI>().text,Is.EqualTo("指定升级 · 自己选牌型 · 加价 "+app.Config.shop.selfStudyPremium));
             Click("Study");
             Assert.That(FindActive<TextMeshProUGUI>("DialogTitle").text,Is.EqualTo("指定升级 · 本店还剩 "+limit+" 次"));
             Click("StudyBuypair");Click("StudyConfirm114");yield return WaitForIdle();

@@ -12,6 +12,10 @@ from unittest.mock import patch
 
 from tools import replay_v116 as replay
 
+# V1.1.7 (package S1; docs/specs/v117/TEST_CHANGES.md): the game files moved on to tools/v117_config.py. The recorded traces
+# and the E07 difference list belong to the configuration that shipped, so they are compared with that commit's file.
+SHIPPED = "fc8c471b0f37635d8a60faafab8164af33099dbf"  # p1.1.6-rc.1
+
 
 class TraceTests(unittest.TestCase):
     @classmethod
@@ -22,9 +26,7 @@ class TraceTests(unittest.TestCase):
             "w9_D1_std_5000_main.json", "w9_D3_std_5000_main.json", "w9_D1_std_5347_endless.json",
             *(f"w9_D1_{key}_5000_through-three.json" for key in replay.STARTING_SETS[1:]))]
         cls.traces = [replay.validated_trace(p) for p in cls.paths]
-        # V1.1.7 (docs/specs/v117/R1_TEST_CHANGES.md, T-110): the active configuration is p1.1.7. The V1.1.6 inputs are
-        # checked against the configuration that shipped with them (the same bytes in p1.1.6-rc.1 and at this commit).
-        cls.shipped = subprocess.check_output(["git", "show", "cba211f97:" + replay.pack.delivery.CONFIG], cwd=cls.root)
+        cls.config = subprocess.check_output(["git", "show", SHIPPED + ":" + replay.pack.delivery.CONFIG], cwd=cls.root)
 
     def assert_invalid(self, trace):
         with tempfile.TemporaryDirectory() as folder:
@@ -37,12 +39,13 @@ class TraceTests(unittest.TestCase):
         before = json.loads(subprocess.check_output(
             ["git", "show", replay.BASE + ":" + replay.pack.delivery.CONFIG], cwd=self.root))
         diff = replay.pack.delivery.read_json(self.root / replay.DIFF)
-        git_dir = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=self.root, text=True).strip()
-        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"GIT_DIR": git_dir}):
-            path = Path(folder, replay.pack.delivery.CONFIG)
-            path.parent.mkdir(parents=True)
-            path.write_bytes(self.shipped)
-            self.assertEqual(diff, replay.config_diff(Path(folder)))
+        with tempfile.TemporaryDirectory() as folder:
+            shipped = Path(folder, replay.pack.delivery.CONFIG)
+            shipped.parent.mkdir(parents=True)
+            shipped.write_bytes(self.config)
+            git = subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=self.root, text=True).strip()
+            with patch.dict(os.environ, GIT_DIR=git):
+                self.assertEqual(diff, replay.config_diff(Path(folder)))
         self.assertEqual(len(diff["changes"]), 255)
         for row in diff["changes"]:
             parts = row["path"].split("/")[1:]
@@ -58,12 +61,13 @@ class TraceTests(unittest.TestCase):
                 current[key] = row["after"]
             else:
                 del current[key]
-        self.assertEqual(before, json.loads(self.shipped))
+        self.assertEqual(before, json.loads(self.config))
 
-    def test_release_inputs_match_the_shipped_config_and_cover_all_paths(self):
+    def test_release_inputs_match_current_config_and_cover_all_paths(self):
         traces = self.traces
         replay.require_routes(traces, ("D1", "D3"))
-        self.assertEqual({t["configSha256"] for t in traces}, {hashlib.sha256(self.shipped).hexdigest()})
+        self.assertEqual({t["configSha256"] for t in traces},
+                         {hashlib.sha256(self.config).hexdigest()})
         self.assertEqual([len(t["steps"]) for t in traces], [322, 435, 519, 34, 39, 31, 56, 33])
         self.assertEqual(replay.milestones(traces[2]), ["140:merge-full", "198:diamond-upgrade", "373:endless-entry"])
         self.assertEqual(traces[2]["endlessStoppedAt"], 3)

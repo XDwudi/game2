@@ -42,7 +42,7 @@ namespace DiceCraft
             if(die.faces.Any(f=>f.isGold))extras.Add("黄金 "+die.faces.Count(f=>f.isGold));
             if(die.faces.Any(f=>f.texture=="smooth"))extras.Add("光滑 "+die.faces.Count(f=>f.texture=="smooth"));
             if(die.faces.Any(f=>f.texture=="rough"))extras.Add("粗糙 "+die.faces.Count(f=>f.texture=="rough"));
-            return "六面和 "+sum+" · 红 "+red+" 蓝 "+(6-red)+(extras.Count>0?"\n"+string.Join(" · ",extras):"");
+            return (die.faces.Length==6?"六面和 ":"点数和 ")+sum+" · 红 "+red+" 蓝 "+(die.faces.Length-red)+(extras.Count>0?"\n"+string.Join(" · ",extras):"");
         }
         private void SoldVeil073(Transform card,float w,float h)
         {

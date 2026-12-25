@@ -165,7 +165,7 @@ namespace DiceCraft.Tests
                 Assert.That(shop.shop.offers.Count(o => string.IsNullOrEmpty(o.groupId) && (o.category == "hand_upgrade" || o.category == "consumable" || o.category == "service")), Is.EqualTo(6), "a shop's six goods");
                 yield return W14Load(shop);
                 var red = app.Config.Color("all_red");
-                string scatterRow = "Lv.0 → Lv.1 · ×" + PlayerNumberFormat.Ratio(scatter.baseMult100, 100) + " → ×" + PlayerNumberFormat.Ratio(scatter.baseMult100 + scatter.incrementPerLevel100, 100);
+                string scatterRow = "Lv.0 ×" + PlayerNumberFormat.Ratio(scatter.baseMult100, 100) + " → ×" + PlayerNumberFormat.Ratio(scatter.baseMult100 + scatter.incrementPerLevel100, 100);
                 string redRow = "1 级 · 牌型倍率 +" + PlayerNumberFormat.Ratio(red.baseAdd100 + red.addPerLevel100, 100);
                 foreach (string theme in AllStyles9a)
                 {

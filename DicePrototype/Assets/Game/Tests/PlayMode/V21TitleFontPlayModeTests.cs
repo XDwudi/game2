@@ -169,7 +169,8 @@ namespace DiceCraft.Tests
             {
                 case "DialogTitle": case "ShopTitle": case "EndTitle": return TextRole.ScreenTitle;
                 case "Cleared" when p == "Rewards": return TextRole.ScreenTitle;
-                case "StageCardTitle11": case "ControllerShelfTitle": case "ProductsTitle14":
+                case "StageCardTitle11": case "ControllerShelfTitle": case "HandsTitle117":
+                case "ItemsTitle117": case "ServicesTitle117": case "FacesTitle117":
                 case "DiceCounterTitle": case "OwnedDiceTitle14": case "FacePickTitle14":
                 case "LastDiceTitle": return TextRole.SectionTitle;
                 case "Heading" when p == "EndBuild": return TextRole.SectionTitle;

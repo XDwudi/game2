@@ -1,11 +1,7 @@
-"""Contracts of tools/v117_rules.py: the rules half of the active p1.1.7 files (docs/specs/v117/RULES_DELTA.md 2, 4, 5, 6).
-
-The expected values are written out from the rules text, not taken from the generator. The game files must be exactly what
-the generator writes: tools/v117_config.py when it is there (it adds the shop's texts), else the p1.1.6 baseline plus the
-rules (work package R1 before the merge).
+"""Contracts of tools/v117_rules.py: the sentences of the active p1.1.7 files (docs/specs/v117/RULES_DELTA.md 5) and what the
+module refuses. tests/test_v117_config.py binds the files to the generator and lists every rule change (dice kinds, sets).
 """
 import copy
-import importlib.util
 import json
 import sys
 import unittest
@@ -15,84 +11,29 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import test_v116_diamond_text as diamond_text  # noqa: E402
-import v113_config  # noqa: E402
 import v116_config  # noqa: E402
+import v117_config  # noqa: E402
 import v117_rules as rules  # noqa: E402
-
-
-def generated():
-    """(configuration, catalog) as the generator of the checkout builds them."""
-    if importlib.util.find_spec("v117_config"):
-        import v117_config
-        return v117_config.build()[:2]
-    data, catalog = copy.deepcopy(v116_config.build())
-    result = rules.apply(data, catalog)
-    return result if result else (data, catalog)
 
 
 def active():
     return tuple(json.loads(p.read_text(encoding="utf-8")) for p in (v116_config.CONFIG, v116_config.CATALOG))
 
 
-def faces(die):
-    return " ".join(f"{f['pipValue']}{f['colorId'][0]}{'g' if f['isGold'] else ''}" for f in die)
-
-
-class V117RulesConfigTests(unittest.TestCase):
+class V117RulesTextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.cfg, cls.catalog = active()
         cls.old, cls.old_catalog = v116_config.build()
 
-    def test_active_files_are_the_generator_output(self):
-        cfg, catalog = generated()
-        self.assertEqual(v113_config.render(cfg).encode("utf-8"), v116_config.CONFIG.read_bytes())
-        self.assertEqual(v113_config.render(catalog).encode("utf-8"), v116_config.CATALOG.read_bytes())
-        self.assertEqual(("p1.1.7", 13), (cfg["configVersion"], cfg["saveSchemaVersion"]))
-
-    def test_the_two_kinds_of_dice(self):
-        # 2.1, 2.5-c, 2.5-d. The six-sided numbers are the ones p1.1.6 has in diceDefinition and generation.
-        six, eight = self.cfg["dieKinds"]
-        self.assertEqual(("d6", "F", 6, 6, [1, 4]), tuple(six[k] for k in ("id", "faceIdPrefix", "faceCount", "maxPip", "redPips")))
-        self.assertEqual(("d8", "E", 8, 8, [1, 4, 7]), tuple(eight[k] for k in ("id", "faceIdPrefix", "faceCount", "maxPip", "redPips")))
-        self.assertEqual(([1, 8], [1, 4], [5, 8], 40, 22, 3, 6), tuple(eight[k] for k in ("pipRange", "lowRange", "highRange", "highSumThreshold", "smallSumThreshold", "maxRepeatThreshold", "sameColorThreshold")))
-        g = self.old["generation"]
-        for key in ("pipRange", "lowRange", "highRange", "highSumThreshold", "smallSumThreshold", "maxRepeatThreshold", "sameColorThreshold"):
-            self.assertEqual(g[key], six[key], key)
-            self.assertEqual(g[key], self.cfg["generation"][key], key)
-
-    def test_the_seven_starting_sets(self):
-        # RULES_DELTA 4: id, trait, slots at the start and at most, dice, percentage of eight-sided dice in the shop.
-        plain, eight = "1r 2b 3b 4r 5b 6b", "1r 2b 3b 4r 5b 6b 7r 8b"
-        expected = [
-            ("std", "", 5, 7, [plain] * 5, 0), ("red", "C25", 4, 6, ["1r 2r 3b 4r 5b 6b"] * 5, 0), ("elite", "C103", 4, 6, [plain] * 3, 0),
-            ("ladder", "C83", 5, 7, ["1r 1r 1r 2b 2b 2b", "2b 2b 2b 3b 3b 3b", "3b 3b 3b 4r 4r 4r", "4r 4r 4r 5b 5b 5b", "5b 5b 5b 6b 6b 6b"], 0),
-            ("pairs", "C86", 5, 7, [plain] * 5, 0), ("gold", "C89", 4, 6, ["1r 2b 3b 4r 5b 6bg"] * 5, 0), ("oct", "C81", 4, 6, [eight] * 5, 50)]
-        got = [(s["id"], s["traitControllerId"], s["initialControllerSlots"], s["maxOrdinaryControllerSlots"], [faces(d) for d in s["dice"]], s["shopD8Percent"]) for s in self.cfg["startingSets"]]
-        self.assertEqual(expected, got)
+    def test_the_sentences_of_the_seven_sets(self):
+        # RULES_DELTA 4 and 5-c, in the order of 4-a.
+        self.assertEqual([
+            ("std", "标准骰组", "5颗标准骰。"), ("red", "赤红骰组", "5颗骰子，1、2、4点是红面。"), ("elite", "精兵骰组", "只有3颗标准骰。"),
+            ("ladder", "阶梯骰组", "5颗骰子，每颗只有两个相邻点数。"), ("pairs", "成双骰组", "5颗标准骰。"), ("gold", "黄金骰组", "5颗标准骰，6点都是黄金面。"),
+            ("oct", "八面骰组", "5颗八面骰，点数1～8；商店里的新骰子有一半是八面骰。")], [(s["id"], s["displayName"], s["shortText"]) for s in self.cfg["startingSets"]])
         for s in self.cfg["startingSets"]:
-            with self.subTest(set=s["id"]):
-                self.assertEqual(([], {}, 0), (s["startControllerIds"], s["colorLevels"], s["rollsPerHandDelta"]))
-                self.assertLessEqual(len(s["shortText"]), 28)
-
-    def test_every_rule_number_outside_the_delta_is_p116s(self):
-        # Everything but the version, the kinds of dice, the sets, C34's target pips and player text stays what it was.
-        new, old = copy.deepcopy(self.cfg), copy.deepcopy(self.old)
-        cards = {c["id"]: c for c in new["controllers"]}
-        self.assertEqual([4, 5, 6, 7, 8], cards["C34"]["parameters"]["targetPips"])
-        self.assertEqual([1, 2, 3], cards["C35"]["parameters"]["targetPips"])
-        cards["C34"]["parameters"]["targetPips"] = [4, 5, 6]
-        text_keys = {"faceText", "faceValue", "shortText", "details", "description", "displayName", "summary"}
-
-        def strip(value):
-            if isinstance(value, dict):
-                return {k: strip(v) for k, v in value.items() if k not in text_keys}
-            return [strip(v) for v in value] if isinstance(value, list) else value
-
-        for data in (new, old):
-            for key in ("configVersion", "saveSchemaVersion", "startingSets", "dieKinds"):
-                data.pop(key, None)
-        self.assertEqual(strip(old), strip(new))
+            self.assertLessEqual(len(s["shortText"]), 28)
 
     def test_texts_name_what_the_rules_name(self):
         rows = {r["id"]: r for r in self.catalog["cards"]}
@@ -152,7 +93,7 @@ class DiamondText117Tests(diamond_text.DiamondTextTests):
 
     def check_source(self):
         # The diamond text of a card the rules table does not name is the p1.1.6 text, unless a later package changed it.
-        built = {r["id"]: r["diamond"] for r in generated()[1]["cards"]}
+        built = {r["id"]: r["diamond"] for r in v117_config.build()[1]["cards"]}
         for cid, row in self.rows.items():
             self.assertEqual(built[cid], row["diamond"], cid)
 

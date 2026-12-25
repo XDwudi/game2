@@ -276,7 +276,7 @@ namespace DiceCraft.Tests
                 foreach(var offer in upgrades.Concat(new[]{"I08","O04","O08"}.Select(id=>app.Session.State.shop.offers.Single(o=>o.contentId==id))))
                 {
                     string id=offer.contentId;
-                    string path="HUD/Screen/ShopProducts/Product_"+offer.offerId+"/ShortText11";
+                    string path="HUD/Screen/"+GameApp.ShopZoneOf117(offer.category)+"/Product_"+offer.offerId+"/ShortText11";
                     var label=frame.textAttribution.SingleOrDefault(t=>t.path==path);
                     if(label==null||label.truncated||label.characters.Count==0||label.characters.Any(c=>c.inkPixels==0))
                         frame.issues.Add("RES02 missing or incomplete shop description "+id+" "+path);

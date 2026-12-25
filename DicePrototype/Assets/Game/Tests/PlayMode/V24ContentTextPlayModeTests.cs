@@ -23,7 +23,7 @@ namespace DiceCraft.Tests
         private const string BlueShort24 = "提交的骰子里没有红骰时，得分×3。";
         private const string WaveShort24 = "本手提交时，提交的骰子全部按红色计算。";
         private const string WaveRules24 = "先锁定骰子再用，之后重掷仍有效；只改本手计分颜色，骰面保留原色；每手限 1 次，红蓝浪潮只能选一种";
-        private const string SlotShort24 = "道具栏位+1（最多5个）。";
+        private const string SlotShort24 = "道具栏多 1 格（最多 5 格）。";
         private const string SlotRules24 = "开局 2 格；道具打折有效，最低 1 金币";
         private const string SmoothShort24 = "这一面变光滑：它的对面更难掷出。";
         private const string SmoothRules24 = "对面的机会 ×0.8，其余五面各 ×1.04；标准骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价";
@@ -42,7 +42,7 @@ namespace DiceCraft.Tests
                 (id:"C51", category:"controller", name:"人员流动", price:4, brief:StaffShort24, rules:StaffRules24),
                 (id:"C02", category:"controller", name:"蓝色疯狂", price:7, brief:BlueShort24, rules:""),
                 (id:"I01", category:"consumable", name:"红色浪潮", price:1, brief:WaveShort24, rules:WaveRules24), // p1.1.1: 1 gold (was 2)
-                (id:"O01", category:"service", name:"道具增加", price:2, brief:SlotShort24, rules:SlotRules24),
+                (id:"O01", category:"service", name:"扩充道具栏", price:2, brief:SlotShort24, rules:SlotRules24),
                 (id:"U01", category:"die_upgrade", name:"光滑骰面", price:1, brief:SmoothShort24, rules:SmoothRules24)
             };
             foreach (var sample in cases) AddBoundaryOffer(fixture, sample.id, sample.category, sample.id);
@@ -103,7 +103,7 @@ namespace DiceCraft.Tests
             yield return PageToOffer14("O01");
             yield return BuyBoundaryOffer("O01");
             Assert.That(app.Session.State.gold, Is.EqualTo(198));
-            Assert.That(app.LastTransactionSummary07, Is.EqualTo("已购买 道具增加（−2 金币）"));
+            Assert.That(app.LastTransactionSummary07, Is.EqualTo("已购买 扩充道具栏（−2 金币）"));
         }
 
         [UnityTest] public IEnumerator PLAY_V114_TEXT03_ConsumableHoverShowsThreeRulesAndClickShowsTheInteraction()

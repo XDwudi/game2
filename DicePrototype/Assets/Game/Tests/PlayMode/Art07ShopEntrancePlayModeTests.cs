@@ -69,7 +69,7 @@ namespace DiceCraft.Tests
                 Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));Assert.That(app.Session.ActionSequence,Is.EqualTo(before+1));
                 Assert.That(app.Session.State.processedReceipts.Last().command.kind,Is.EqualTo(CommandKind.Continue));
                 var motion=ShopEntranceMotion07();Assert.That(motion,Is.Not.Null);Assert.That(motion.IsPlaying,Is.True);
-                // V1.1 (W14): one group per card (6) and one per goods section (升级与服务, 骰子与骰面): 8 groups, so the stagger
+                // V1.1 (W14): one group per card (6) and two for the goods: 8 groups, so the stagger
                 // ends at 7 x 30 ms + 180 ms = 0.39 s (v0.73: 6 + 5 sections = 11 groups, 0.48 s); the 0.52 s budget is unchanged.
                 Assert.That(motion.CardGroupCount,Is.EqualTo(8));Assert.That(motion.Duration,Is.EqualTo(reduce?.12f:.39f).Within(.0001));Assert.That(motion.Duration,Is.LessThanOrEqualTo(.52f));
                 var offers=app.Session.State.shop.offers.Where(o=>o.category=="controller").ToArray();Assert.That(offers.Length,Is.EqualTo(6));
@@ -112,11 +112,12 @@ namespace DiceCraft.Tests
             // first-visit entrance without replaying it and must leave reused roots at their laid-out positions.
             yield return app.StartCoroutine(ShopEntranceFrame07());app.Refresh();
             Assert.That(motion.EnterSequence,Is.EqualTo(enters));Assert.That(motion.IsPlaying,Is.False);AssertInteractionCheckpoint07(state,disk,seq);
-            // V1.1 (W14, SHOP_LAYOUT 2): 下一关 at x 1432, 升级与服务 (ShopProducts) at (16, 523).
+            // V1.1.7 (S1): 下一关 at x 1432, 牌型升级 (ShopHands) at (16, 523), 道具 (ShopItems) at (428, 523).
             Assert.That(ShopEntranceRoot07("LeaveShop").anchoredPosition.x,Is.EqualTo(1432).Within(.01),"Old animated roots must not overwrite a reused root's layout.");
             yield return app.StartCoroutine(ShopEntranceFrame07());app.Refresh();
             Assert.That(motion.EnterSequence,Is.EqualTo(enters));Assert.That(motion.IsPlaying,Is.False);AssertInteractionCheckpoint07(state,disk,seq);
-            Assert.That(ShopEntranceRoot07("ShopProducts").anchoredPosition,Is.EqualTo(new Vector2(16,-523)));
+            Assert.That(ShopEntranceRoot07("ShopHands").anchoredPosition,Is.EqualTo(new Vector2(16,-523)));
+            Assert.That(ShopEntranceRoot07("ShopItems").anchoredPosition,Is.EqualTo(new Vector2(428,-523)));
             seq=app.Session.ActionSequence;identity=app.Session.State.shop.generationId;
             yield return new WaitForSecondsRealtime(.31f);yield return app.StartCoroutine(ShopEntranceFrame07());ShopEntrancePointer07("RefreshControllers");
             Assert.That(app.Session.ActionSequence,Is.EqualTo(seq+1));Assert.That(app.Session.State.processedReceipts.Last().command.kind,Is.EqualTo(CommandKind.RefreshControllers));
