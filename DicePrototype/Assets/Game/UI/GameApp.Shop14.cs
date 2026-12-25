@@ -282,7 +282,7 @@ namespace DiceCraft
             {
                 float x=l.cards.x+ShopPad14+i*(w+gap);
                 if(i<offers.Length){ShopCard14(offers[i],x,y,w,l.cardH);continue;}
-                // A new slot without a candidate (after 增加控制): a slot surface the card's size with one line.
+                // A new slot without a candidate (after 卡牌多摆一张): a slot surface the card's size with one line.
                 var empty=Surface11(main,"EmptyControllerOffer"+i,x,y,w,l.cardH,"ui_slot_inventory",UiKit.PanelLight);
                 var e=UiKit.Text(empty,"Empty","暂时没有可上架的卡牌",24,l.cardH*.5f-40,w-48,80,Body11(18),LabelOn11(empty,UiKit.Muted),TextAlignmentOptions.Center);
                 e.textWrappingMode=TextWrappingModes.Normal;

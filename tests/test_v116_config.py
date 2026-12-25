@@ -1,8 +1,9 @@
-"""Contracts of tools/v116_config.py: the active p1.1.6 files (docs/specs/v116/RULES_DELTA.md 1, 4, 5, 6, 9, 10, 12).
+"""Contracts of tools/v116_config.py: the p1.1.6 files (docs/specs/v116/RULES_DELTA.md 1, 4, 5, 6, 9, 10, 12).
 
-Since V1.1.6 (work package M1A) this file binds the active P0Config.json and CardText114.json; tests/test_v115_config.py
-keeps the p1.1.5 generator bound to the configuration that shipped as p1.1.5.
+Since V1.1.7 (docs/specs/v117/TEST_CHANGES.md) tests/test_v117_config.py binds the active P0Config.json and
+CardText114.json; this file keeps the p1.1.6 generator bound to the two files that shipped as p1.1.6.
 """
+import hashlib
 import sys
 import unittest
 from pathlib import Path
@@ -10,6 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import v113_config
 import v116_config as build
+import v117_config
 
 
 class V116ConfigTests(unittest.TestCase):
@@ -18,9 +20,14 @@ class V116ConfigTests(unittest.TestCase):
         cls.old, _ = build.baseline()
         cls.cfg, cls.catalog = build.build()
 
-    def test_active_files_are_the_generator_output(self):
-        self.assertEqual(v113_config.render(self.cfg).encode("utf-8"), build.CONFIG.read_bytes())
-        self.assertEqual(v113_config.render(self.catalog).encode("utf-8"), build.CATALOG.read_bytes())
+    def test_generator_still_reproduces_the_shipped_p116_files(self):
+        # V1.1.7 (package S1; docs/specs/v117/TEST_CHANGES.md): the game files moved on to tools/v117_config.py, so the
+        # p1.1.6 generator is compared with the SHA-256 of the files that shipped, no longer with the active files.
+        # Was: test_active_files_are_the_generator_output.
+        sha = lambda data: hashlib.sha256(v113_config.render(data).encode("utf-8")).hexdigest()
+        self.assertEqual("c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76", sha(self.cfg))
+        self.assertEqual("53034832060e354a0a9999851a920eb172b3a58d65395be5fde3246949e524ad", sha(self.catalog))
+        self.assertEqual((sha(self.cfg), sha(self.catalog)), (v117_config.BASE_SHA, v117_config.BASE_CATALOG_SHA))
         self.assertEqual(("p1.1.6", 12), (self.cfg["configVersion"], self.cfg["saveSchemaVersion"]))
 
     def test_p116_facts_of_the_rules_text(self):

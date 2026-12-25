@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import v113_config  # noqa: E402
 import v116_config  # noqa: E402
+import v117_config  # noqa: E402
 import v116_diamond  # noqa: E402
 import v116_diamond_text as text  # noqa: E402
 
@@ -170,7 +171,8 @@ class DiamondTextTests(unittest.TestCase):
 
     def test_every_card_has_diamond_text_written_by_the_generator(self):
         self.assertEqual(v113_config.render(self.built).encode("utf-8"), v116_config.CATALOG.read_bytes())
-        self.assertEqual(v113_config.render(self.cfg).encode("utf-8"), v116_config.CONFIG.read_bytes())
+        # V1.1.7 (package S1; docs/specs/v117/TEST_CHANGES.md): the active configuration is written by tools/v117_config.py.
+        self.assertEqual(v113_config.render(v117_config.build()[0]).encode("utf-8"), v116_config.CONFIG.read_bytes())
         self.assertEqual(153, len(self.rows))
         self.assertEqual(list(self.cards), list(self.rows))
         self.assertEqual(set(self.rows), set(text.DIAMOND))
