@@ -108,7 +108,7 @@ namespace DiceCraft
                     var emitter=cards?.FirstOrDefault(c=>c.instanceId==e.emitterId);
                     return (emitter==null?"卡牌":NameOf(emitter.definitionId))+" · 附魔"+(at==null?"":"（"+at+"）");
                 }
-                default:return NameOf(e.abilityId)+where;
+                default:return SourceName117(e.emitterId,e.abilityId)+where;
             }
         }
         /// <summary>The bonus line in words: "加成 ×4.5 = 1 + 黄金面 0.5 + 大数致胜 3 + …" (no colour since v1.1.5); "加成 ×1（没有加成）" when A is 0.</summary>

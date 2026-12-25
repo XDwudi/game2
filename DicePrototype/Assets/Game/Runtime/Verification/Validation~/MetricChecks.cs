@@ -131,7 +131,7 @@ internal static class MetricChecks
         var chainState = (RunState)chainFactory.Invoke(null, new object[] { cfg });
         var chainSession = new GameSession(cfg, new MemorySaveStore(), chainState);
         Check(chainState.controllers.Count == 14 && chainState.stage.mimicBindings.Length == 14
-            && ControllerRules.ResolveSources(chainSession.State.controllers, chainSession.State.stage.mimicBindings).All(s => s.abilityId == null), "actual_broken_chain_fixture_preserves_14_frozen_bindings");
+            && ControllerRules.ResolveSources(chainSession.State.controllers.ToArray(), chainSession.State.stage.mimicBindings, null, chainSession.State.trait).All(s => s.abilityId == null), "actual_broken_chain_fixture_preserves_14_frozen_bindings");
         var validateFlags = type.GetMethod("ValidateDeferredDisplayArgs", BindingFlags.NonPublic | BindingFlags.Static);
         bool FlagsAccepted(params string[] flags)
         {

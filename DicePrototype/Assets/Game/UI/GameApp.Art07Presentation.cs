@@ -219,8 +219,8 @@ namespace DiceCraft
                         string power=halved?null:BoomerangPower116(b,e.EmitterId);
                         return NameOf("C158")+(power??" "+OperationText07(e.Operation,e.Operand))+(halved?HalvedMark112:"")+BoomerangCount116(b);
                     }
-                    name=e.AbilityId==null?"卡牌":NameOf(e.AbilityId);break;
-                case "retrigger":name=(e.AbilityId==null?"卡牌":NameOf(e.AbilityId))+" 再计一次";break;
+                    name=e.AbilityId==null?"卡牌":SourceName117(e.EmitterId,e.AbilityId);break;
+                case "retrigger":name=(e.AbilityId==null?"卡牌":SourceName117(e.EmitterId,e.AbilityId))+" 再计一次";break;
                 // p1.0.0 boss, item and face-growth events
                 case "sealed":return "首领减益 · 这颗骰子被封印";
                 case "boss_hand":name="首领减益 · 牌型";break;case "boss":name="首领减益";break;case "item":name="灵光一闪";break;
@@ -229,8 +229,8 @@ namespace DiceCraft
                 // v1.1.2 (RULES_DELTA 7.3): GoldTaxed (B03) and HandDowngraded (the old B24) are no longer recorded.
                 // v0.9 growth and economy events
                 // v1.1.1 (W7a): growth in the card's own unit (start + catch-up + grown part); 连庄 halves on a new hand.
-                case "ControllerGrown":return e.AbilityId=="C141"?"昙花一现 "+EphemeralLeft111(ParseLong09(e.AfterValue)):e.AbilityId==null?"成长":NameOf(e.AbilityId)+" "+GrowthValue09(e.AbilityId,ParseLong09(e.BeforeValue),e.StateOwnerId??e.EmitterId)+" → "+GrowthValue09(e.AbilityId,ParseLong09(e.AfterValue),e.StateOwnerId??e.EmitterId);
-                case "ControllerGrowthHalved":return e.AbilityId==null?"成长减半":NameOf(e.AbilityId)+" 换了牌型，成长减半 → "+GrowthValue09(e.AbilityId,ParseLong09(e.AfterValue),e.StateOwnerId??e.EmitterId);
+                case "ControllerGrown":return e.AbilityId=="C141"?"昙花一现 "+EphemeralLeft111(ParseLong09(e.AfterValue)):e.AbilityId==null?"成长":SourceName117(e.StateOwnerId??e.EmitterId,e.AbilityId)+" "+GrowthValue09(e.AbilityId,ParseLong09(e.BeforeValue),e.StateOwnerId??e.EmitterId)+" → "+GrowthValue09(e.AbilityId,ParseLong09(e.AfterValue),e.StateOwnerId??e.EmitterId);
+                case "ControllerGrowthHalved":return e.AbilityId==null?"成长减半":SourceName117(e.StateOwnerId??e.EmitterId,e.AbilityId)+" 换了牌型，成长减半 → "+GrowthValue09(e.AbilityId,ParseLong09(e.AfterValue),e.StateOwnerId??e.EmitterId);
                 case "ControllerSacrificed":return "祭坛吞下右边的卡牌 → "+GrowthValue09("C100",ParseLong09(e.AfterValue),e.StateOwnerId??e.EmitterId);
                 case "FaceCultivated":return "养成卡改写骰面";
                 case "WarIncome":return "以战养战 +"+e.AfterValue+" 金币";
@@ -244,7 +244,7 @@ namespace DiceCraft
                 case "additive":name="加成";break;
                 case "color":return (string.IsNullOrEmpty(e.Detail)?"颜色":NameOf(e.Detail))+" 加成 +"+DisplayFraction07(e.Operand);
                 case "gold":return "黄金面 加成 +"+DisplayFraction07(e.Operand);
-                case "controller_additive":return (e.AbilityId==null?"卡牌":NameOf(e.AbilityId))+" 加成 +"+DisplayFraction07(e.Operand);
+                case "controller_additive":return (e.AbilityId==null?"卡牌":SourceName117(e.EmitterId,e.AbilityId))+" 加成 +"+DisplayFraction07(e.Operand);
                 case "enchantment_additive":return "附魔 加成 +"+DisplayFraction07(e.Operand);
                 case "effective_pip":name="点数算作";break;case "effective_color":name="颜色算作";break;
                 case "red_group_key":return "红色1点按红色4点分组";case "red_group_merge":return "所有红骰算作一组";case "short_straight":return "简化顺子成立";

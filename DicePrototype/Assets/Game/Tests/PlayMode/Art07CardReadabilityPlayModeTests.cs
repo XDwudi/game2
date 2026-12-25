@@ -205,7 +205,7 @@ namespace DiceCraft.Tests
         }
         private string CardExpectedFooter07(ControllerInstance item,bool offer)
         {
-            var sources=ControllerRules.ResolveSources(app.Session.State.controllers,app.Session.State.stage.started&&app.Session.State.phase!="Shop"?app.Session.State.stage.mimicBindings:null);
+            var sources=ControllerRules.ResolveSources(app.Session.State.controllers.ToArray(), app.Session.State.stage.started&&app.Session.State.phase!="Shop"?app.Session.State.stage.mimicBindings:null, null, app.Session.State.trait);
             var source=sources.FirstOrDefault(s=>s.emitterId==item.instanceId);
             if(offer)
             {

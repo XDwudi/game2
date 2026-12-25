@@ -97,7 +97,7 @@ namespace DiceCraft.Tests
             string owner=s.State.controllers[1].instanceId; var rng=new GameRng(s.State.effectRngState);rng.NextIndex(100);rng.NextIndex(100);
             Do(s,CommandKind.Submit);Assert.That(s.State.controllers.Any(c=>c.instanceId==owner),Is.False);Assert.That(s.State.effectRngState,Is.EqualTo(rng.State));
             Assert.That(s.State.stage.mimicBindings.Single().targetInstanceId,Is.EqualTo(owner));
-            Assert.That(ControllerRules.ResolveSources(s.State.controllers,s.State.stage.mimicBindings)[0].abilityId,Is.Null);
+            Assert.That(ControllerRules.ResolveSources(s.State.controllers.ToArray(), s.State.stage.mimicBindings, null, s.State.trait)[0].abilityId,Is.Null);
             s=new GameSession(cfg,new MemorySaveStore(),s.State);Assert.That(s.State.stage.capacity,Is.EqualTo(5));
         }
 

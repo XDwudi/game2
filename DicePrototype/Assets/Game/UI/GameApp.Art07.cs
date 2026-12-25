@@ -267,7 +267,7 @@ namespace DiceCraft
         {
             var preview=Session.PreviewScoreRange();var snapshot=Session.PreviewSnapshot();
             if(preview==null||snapshot==null)return;
-            var sources=ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot),snapshot.mimicBindings,snapshot.disabledControllerIds)
+            var sources=ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot), snapshot.mimicBindings, snapshot.disabledControllerIds, snapshot.trait)
                 .Where(s=>s.abilityId=="C53").ToArray();
             string[] owners=sources.Select(s=>s.stateOwnerId).Distinct(StringComparer.Ordinal).ToArray();
             var tickets=Config.Controller("C53").parameters.factorUnits2;

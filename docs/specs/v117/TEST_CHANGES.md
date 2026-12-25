@@ -97,3 +97,13 @@
 | `Tests/PlayMode/V117ShopPlayModeTests.cs` `PLAY_V117_S1_EightFacesTakeTwoRows` | 夹具拿一颗六面骰，多加两个编号 F07、F08 的面，当作八面骰 | 夹具用规则层的 `DiceFactory.CreateFromSet` 造一颗真正的八面骰（E01–E08）。断言没有改 | N1-D：骰子是哪一种向规则层问。规则层不认识 F07、F08，会报错 |
 
 新增的用例：`Tests/PlayMode/V117FlatFacePlayModeTests.cs`。
+
+### N1-A 接上规则
+
+只改调用写法，没有改任何断言。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| EditMode：`Presentation/V116ShopLootViewTests.cs`，`Rules/{V06SourceBoundaryTests,V09GoldenTests,V113GoldenTests,V116RulesTests,V11GoldenTests}.cs`，`Session/V06SessionTests.cs`；PlayMode：`Art07CardReadabilityPlayModeTests.cs`、`Art07ShopInterestPlayModeTests.cs`、`Art07WalletPlayModeTests.cs`、`V114ActionsAndDragPlayModeTests.cs` | 调用三参数的 `ControllerRules.ResolveSources` | 调用四参数的版本，特性传 null 或那一局的 `trait`；`V114ActionsAndDrag` 有一处把 `List` 传进去，改成 `ToArray()` | N1-A：旧重载已删 |
+
+新增的用例：`Tests/PlayMode/V117TraitPlayModeTests.cs`。

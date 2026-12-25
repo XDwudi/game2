@@ -40,7 +40,7 @@ namespace DiceCraft.Tests
                     // v1.1 (W09, text proposal 3): every digit, with thousands separators from four digits.
                     string amount=gold.ToString("N0",System.Globalization.CultureInfo.InvariantCulture);
                     var panel=FindActive<RectTransform>("Stats07");var money=FindActive<TextMeshProUGUI>("Money");
-                    long sources=ControllerRules.ResolveSources(app.Session.State.controllers).Count(s=>s.abilityId=="C01");
+                    long sources=ControllerRules.ResolveSources(app.Session.State.controllers.ToArray(), null, null, app.Session.State.trait).Count(s=>s.abilityId=="C01");
                     Assert.That(sources,Is.EqualTo(2),"This wallet fixture retains real C01 and C41 interest contributions.");
                     // V1.1 (W14, SHOP_LAYOUT 3): the wallet is the gold readout of the top bar (coin, amount, 金币); the 骰子构筑
                     // wordmark is gone and the interest is the readout's hover, in the player's words (UI_REWRITES Art07Shop.cs:34).

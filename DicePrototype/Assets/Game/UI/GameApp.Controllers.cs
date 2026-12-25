@@ -20,7 +20,7 @@ namespace DiceCraft
         private bool CanReorderControllers => ViewState!=null&&(ViewState.phase=="Shop"||ViewState.phase=="StagePreview")&&!IsBusy&&!Session.HasPendingSave;
         private MimicBinding[] ViewBindings => ViewState.stage.started&&ViewState.phase!="Shop"&&ViewState.phase!="StagePreview"?ViewState.stage.mimicBindings:null;
         private AbilitySource[] controllerSourceCache;
-        private AbilitySource[] ViewSources => controllerSourceCache??(controllerSourceCache=ControllerRules.ResolveSources(ViewState.controllers,ViewBindings,ViewDisabled10));
+        private AbilitySource[] ViewSources => controllerSourceCache??(controllerSourceCache=ControllerRules.ResolveSources(ViewState.controllers.ToArray(), ViewBindings, ViewDisabled10, ViewState.trait));
         /// <summary>v0.9: the current value of a held card whose value changes, or null for other abilities. v1.1.1 (W7a):
         /// in the card's own words - "加成 +1.5", "得分 ×1.25", "基础分 +15", "本关明星点数 4" (CardValue111).</summary>
         private string GrowthText09(string abilityId,ControllerDynamicState state,int star=1)=>CardValue111(abilityId,state,true,star);
@@ -270,8 +270,8 @@ namespace DiceCraft
             var changes = new List<string>();
             int capacity = Session.CapacityForOrder(ids);
             if (capacity != Session.EffectiveCapacity) changes.Add("提交栏 " + Session.EffectiveCapacity + " → " + capacity + " 格");
-            var original = ControllerRules.ResolveSources(ViewState.controllers);
-            foreach (var mimic in ControllerRules.ResolveSources(cards).Where(s => s.emitterDefinitionId == "C41"))
+            var original = ControllerRules.ResolveSources(ViewState.controllers.ToArray(), null, null, ViewState.trait);
+            foreach (var mimic in ControllerRules.ResolveSources(cards.ToArray(), null, null, ViewState.trait).Where(s => s.emitterDefinitionId == "C41"))
             {
                 var prior = original.FirstOrDefault(s => s.emitterId == mimic.emitterId);
                 if (prior?.stateOwnerId != mimic.stateOwnerId || prior?.abilityId != mimic.abilityId)

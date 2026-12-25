@@ -302,7 +302,7 @@ namespace DiceCraft.Presentation.Tests
             var s = Edit(FormalShop(), x => Hold(x, "C52*", "C52", "C41", "C52*"));
             var before = s.State.controllers.ToDictionary(c => c.instanceId, c => c.state.fundAccrual);
             Do(s, CommandKind.LeaveShop); Do(s, CommandKind.StartStage); var result = Clear(ref s); var after = s.State;
-            var sources = ControllerRules.ResolveSources(after.controllers, after.stage.mimicBindings);
+            var sources = ControllerRules.ResolveSources(after.controllers.ToArray(), after.stage.mimicBindings, null, after.trait);
             var funds = result.receipt.effects.Where(e => e.kind == "FundAccrued").ToArray(); Assert.That(funds.Length, Is.EqualTo(4));
             foreach (var e in funds) Assert.That(ShopLootView116.FundStep(cfg, sources, e.detail), Is.EqualTo(e.newValue - before[e.detail]), e.detail);
             Assert.That(funds.Select(e => ShopLootView116.FundStep(cfg, sources, e.detail)), Is.EqualTo(new long[] { 12, 3, 3, 12 }));

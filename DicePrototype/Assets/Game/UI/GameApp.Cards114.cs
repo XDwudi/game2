@@ -795,7 +795,7 @@ namespace DiceCraft
             var snapshot = ViewState.lastSubmission?.snapshot;
             var draw = snapshot?.resolvedRandomChoices?.FirstOrDefault(q => q.ownerInstanceId == source.stateOwnerId);
             if (draw == null) return current;
-            var previous = ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot), snapshot.mimicBindings, snapshot.disabledControllerIds)
+            var previous = ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot), snapshot.mimicBindings, snapshot.disabledControllerIds, snapshot.trait)
                 .FirstOrDefault(s => s.emitterId == source.emitterId && s.abilityId == "C53" && s.stateOwnerId == source.stateOwnerId);
             if (previous == null) return current;
             int units = PresentationReceiptAdapter.DrawUnits2(Config, previous, draw);

@@ -437,8 +437,7 @@ namespace DiceCraft
         }
         // RULES_DELTA 6.1-c: both readers use the same frozen counts. Zero has no multiplier step.
         private string TriggeredCards116(ScoreBreakdown b)
-            =>b.triggeredControllerIds.Length==0?"没有卡牌生效":string.Join(" · ",b.triggeredControllerIds.Select(id=>
-                NameOf(id)+(id=="C158"&&b.repeatedScoresCounted==0?BoomerangCount116(b):"")));
+            =>b.triggeredControllerIds.Length==0?"没有卡牌生效":string.Join(" · ",TriggeredNames117(b)); // V1.1.7 N1-A: the trait by its own name
         private static string BoomerangCount116(ScoreBreakdown b)
             =>b.repeatedScores>b.repeatedScoresCounted
                 ?$"（重复计分 {b.repeatedScores} 次，按 {b.repeatedScoresCounted} 次计）"
@@ -453,7 +452,7 @@ namespace DiceCraft
         private string ScoreStepSource07(ScoreStep step,SubmissionSnapshot snapshot=null,ScoreBreakdown breakdown=null)
         {
             // v1.1.1: "additive" is the one bonus line x(1 + A); the colour and the gold faces are entries of it.
-            string label=step.sourceId!=null?NameOf(step.sourceId):step.kind=="glass"?"玻璃":step.kind=="unused_rolls"?"剩余掷骰奖励":step.kind=="hand"?"牌型倍率":step.kind=="additive"?(step.entries==null||step.entries.Length==0?"加成（没有加成）":"加成（共 "+step.entries.Length+" 项）"):step.kind=="red_group"?"红组倍率":step.kind=="floor"?"去掉小数":"加分";
+            string label=step.sourceId!=null?SourceName117(step.emitterId,step.sourceId):step.kind=="glass"?"玻璃":step.kind=="unused_rolls"?"剩余掷骰奖励":step.kind=="hand"?"牌型倍率":step.kind=="additive"?(step.entries==null||step.entries.Length==0?"加成（没有加成）":"加成（共 "+step.entries.Length+" 项）"):step.kind=="red_group"?"红组倍率":step.kind=="floor"?"去掉小数":"加分";
             if(step.kind=="enchantment_base")label+=" · 附魔";
             if(step.kind=="retrigger")label+=" · 再计一次";
             if(step.kind=="controller"&&step.sourceId=="C158"&&breakdown!=null)
@@ -468,7 +467,7 @@ namespace DiceCraft
             // p0.9.0: name the cards that changed a shared step ("C84:150" = +1.5 on the hand multiplier, "C73:2" = two pool dice).
             // v1.1.2 (RULES_DELTA 7.3): a note that is the frozen modifier id marks a halved step instead (U8, ScoreStepText).
             if(!string.IsNullOrEmpty(step.note)&&!HalvedStep112(step,snapshot))
-                label+="（含 "+string.Join("、",step.note.Split(',').Select(part=>{var kv=part.Split(':');return NameOf(kv[0])+(step.kind=="hand"?" +"+Factor(int.Parse(kv[1])):" +"+kv[1]+" 颗");}))+"）";
+                label+="（含 "+string.Join("、",step.note.Split(',').Select(part=>{var kv=part.Split(':');return DiceCraft.Presentation.TraitView117.NoteName(Config,part)+(step.kind=="hand"?" +"+Factor(int.Parse(kv[1])):" +"+kv[1]+" 颗");}))+"）";
             // v1.1.5 (RULES_DELTA 2.1): the colour term is part of the hand step now; name it with its value.
             if(step.kind=="hand"&&breakdown!=null&&breakdown.colorHandMult100>0)
                 label+="（含 "+(string.IsNullOrEmpty(breakdown.colorId)?"全红、全蓝":NameOf(breakdown.colorId))+" +"+Factor(breakdown.colorHandMult100)+"）";
@@ -533,8 +532,8 @@ namespace DiceCraft
                     return previous.HasValue?"成长基金卖价 +"+(e.newValue-previous.Value):"成长基金：卖价累计增加 "+e.newValue;
                 // v0.9
                 // v1.1.1 (W7a): growth in the card's own unit; 昙花一现 counts cleared stages in the same record.
-                case "ControllerGrown":return e.sourceId=="C141"?"昙花一现：已过 "+e.newValue+" 关，"+EphemeralLeft111(e.oldValue,StarOf116(e.detail,snapshot?.equippedControllers))+" → "+EphemeralLeft111(e.newValue,StarOf116(e.detail,snapshot?.equippedControllers)).Substring(3):NameOf(e.sourceId)+"：成长 "+GrowthValue09(e.sourceId,e.oldValue,e.detail,snapshot)+" → "+GrowthValue09(e.sourceId,e.newValue,e.detail,snapshot);
-                case "ControllerGrowthHalved":return NameOf(e.sourceId)+"：牌型换了，长出的部分减半，"+GrowthValue09(e.sourceId,e.oldValue,e.detail,snapshot)+" → "+GrowthValue09(e.sourceId,e.newValue,e.detail,snapshot);
+                case "ControllerGrown":return e.sourceId=="C141"?"昙花一现：已过 "+e.newValue+" 关，"+EphemeralLeft111(e.oldValue,StarOf116(e.detail,snapshot?.equippedControllers))+" → "+EphemeralLeft111(e.newValue,StarOf116(e.detail,snapshot?.equippedControllers)).Substring(3):SourceName117(e.detail,e.sourceId)+"：成长 "+GrowthValue09(e.sourceId,e.oldValue,e.detail,snapshot)+" → "+GrowthValue09(e.sourceId,e.newValue,e.detail,snapshot);
+                case "ControllerGrowthHalved":return SourceName117(e.detail,e.sourceId)+"：牌型换了，长出的部分减半，"+GrowthValue09(e.sourceId,e.oldValue,e.detail,snapshot)+" → "+GrowthValue09(e.sourceId,e.newValue,e.detail,snapshot);
                 case "TurnoverGrown":return NameOf("C51")+"：卖出卡牌，"+GrowthValue09("C51",e.oldValue,e.detail,snapshot)+" → "+GrowthValue09("C51",e.newValue,e.detail,snapshot);
                 case "ControllerSacrificed":return "祭坛：摧毁右侧的"+NameOf((e.detail??"").Split(':').LastOrDefault())+"，成长到 "+GrowthValue09("C100",e.newValue,(e.detail??"").Split(':')[0],snapshot);
                 // v1.1.3 (RULES_DELTA 6.2): the altar grows from the shop's first card sale instead of destroying a card.

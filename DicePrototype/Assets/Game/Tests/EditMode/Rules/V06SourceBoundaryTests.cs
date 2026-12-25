@@ -17,21 +17,21 @@ namespace DiceCraft.Core.Tests
         public void FrozenMimicChainReadsFinalOwnerAndNeverRetargetsLostTarget()
         {
             var a = Card("C41", 1); var b = Card("C41", 2); var target = Card("C51", 3); target.state.turnoverUnits2 = 7; var later = Card("C46", 4);
-            var cards = new[] { a, b, target, later }; var bindings = ControllerRules.FreezeBindings(cards); var sources = ControllerRules.ResolveSources(cards, bindings);
+            var cards = new[] { a, b, target, later }; var bindings = ControllerRules.FreezeBindings(cards); var sources = ControllerRules.ResolveSources(cards, bindings, null, null);
             CollectionAssert.AreEqual(new[] { "C51", "C51", "C51", "C46" }, sources.Select(s => s.abilityId));
             CollectionAssert.AreEqual(new[] { "c3", "c3", "c3", "c4" }, sources.Select(s => s.stateOwnerId));
             sources[0].state.turnoverUnits2 = 99; Assert.That(target.state.turnoverUnits2, Is.EqualTo(7));
-            var lost = new[] { a, b, later }; var after = ControllerRules.ResolveSources(lost, bindings); Assert.That(after[0].abilityId, Is.Null); Assert.That(after[1].abilityId, Is.Null);
-            Assert.That(ControllerRules.ResolveSources(lost)[0].abilityId, Is.EqualTo("C46"), "Only an explicit new preview may bind current adjacency.");
+            var lost = new[] { a, b, later }; var after = ControllerRules.ResolveSources(lost, bindings, null, null); Assert.That(after[0].abilityId, Is.Null); Assert.That(after[1].abilityId, Is.Null);
+            Assert.That(ControllerRules.ResolveSources(lost, null, null, null)[0].abilityId, Is.EqualTo("C46"), "Only an explicit new preview may bind current adjacency.");
         }
         [Test]
         public void CyclesDuplicateBindingsAndDuplicateInstanceIdsReject()
         {
             var a = Card("C41", 1); var b = Card("C41", 2); var cycle = new[] { new MimicBinding { sourceInstanceId = "c1", targetInstanceId = "c2" }, new MimicBinding { sourceInstanceId = "c2", targetInstanceId = "c1" } };
-            Assert.Throws<ArgumentException>(() => ControllerRules.ResolveSources(new[] { a, b }, cycle));
-            Assert.Throws<ArgumentException>(() => ControllerRules.ResolveSources(new[] { a, b }, new[] { cycle[0], cycle[0] }));
-            Assert.Throws<ArgumentException>(() => ControllerRules.ResolveSources(new[] { a, a.Clone() }));
-            Assert.Throws<ArgumentException>(() => ControllerRules.ResolveSources(new[] { Card("C04", 1) }));
+            Assert.Throws<ArgumentException>(() => ControllerRules.ResolveSources(new[] { a, b }, cycle, null, null));
+            Assert.Throws<ArgumentException>(() => ControllerRules.ResolveSources(new[] { a, b }, new[] { cycle[0], cycle[0] }, null, null));
+            Assert.Throws<ArgumentException>(() => ControllerRules.ResolveSources(new[] { a, a.Clone() }, null, null, null));
+            Assert.Throws<ArgumentException>(() => ControllerRules.ResolveSources(new[] { Card("C04", 1) }, null, null, null));
         }
         [Test]
         public void CopiedC45SharesColorButAppliesEachSourceAndPlansOwnerOnce()

@@ -14,7 +14,7 @@ namespace DiceCraft.Tests
         private IEnumerator InterestCheck07(int sources,string id)
         {
             long rate=1L+sources*app.Config.Controller("C01").parameters.extraInterestPerTen;
-            Assert.That(ControllerRules.ResolveSources(app.Session.State.controllers).Count(s=>s.abilityId=="C01"),Is.EqualTo(sources));
+            Assert.That(ControllerRules.ResolveSources(app.Session.State.controllers.ToArray(), null, null, app.Session.State.trait).Count(s=>s.abilityId=="C01"),Is.EqualTo(sources));
             // V1.1 (W14, SHOP_LAYOUT 3, UI_REWRITES Art07Shop.cs:34): the interest is the gold's hover in the top bar, in the
             // player's words: the rate and the most a stage pays (the principal cap / 5 x the rate).
             string expected="利息：每 "+app.Config.interestDivisor+" 金币 +"+rate+"，每关最多 +"+app.Config.maxInterestPrincipal/app.Config.interestDivisor*rate;

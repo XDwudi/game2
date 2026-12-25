@@ -132,7 +132,7 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V116_Sources_ACardReadsItsOwnStarAndAMimicChainReadsOneStarUnlessEveryMimicIsADiamond()
         {
-            Func<ControllerInstance[], int[]> stars = row => ControllerRules.ResolveSources(row).Select(s => s.star).ToArray();
+            Func<ControllerInstance[], int[]> stars = row => ControllerRules.ResolveSources(row, null, null, null).Select(s => s.star).ToArray();
             Assert.That(stars(new[] { Card("C46", 1), Card("C46", 2, 2) }), Is.EqualTo(new[] { 1, 2 }));
             // 2.5-a: a one-star mimic copies the one-star ability, whatever the target is. 2.5-b: a diamond mimic copies the target's star.
             Assert.That(stars(new[] { Card("C41", 1), Card("C46", 2, 2) }), Is.EqualTo(new[] { 1, 2 }));
@@ -144,13 +144,13 @@ namespace DiceCraft.Core.Tests
             Assert.That(stars(new[] { Card("C41", 1), Card("C41", 2, 2), Card("C46", 3, 2) }), Is.EqualTo(new[] { 1, 2, 2 }));
             // A source without an ability (a mimic with nothing to its right, a disabled card) reads no star; 2.5-d: a mimic copies no enchantment.
             var row2 = new[] { Card("C46", 1, 2, "base10", "mult2"), Card("C41", 2, 2, "roll1") };
-            var sources = ControllerRules.ResolveSources(row2, new[] { new MimicBinding { sourceInstanceId = "c2", targetInstanceId = "c1" } });
+            var sources = ControllerRules.ResolveSources(row2, new[] { new MimicBinding { sourceInstanceId = "c2", targetInstanceId = "c1" } }, null, null);
             Assert.That(sources.Select(s => s.abilityId + ":" + s.star + ":" + string.Join("+", s.enchantmentIds)), Is.EqualTo(new[] { "C46:2:base10+mult2", "C46:2:roll1" }));
-            Assert.That(ControllerRules.ResolveSources(row2).Select(s => (s.abilityId ?? "-") + ":" + s.star), Is.EqualTo(new[] { "C46:2", "-:0" }));
-            Assert.That(ControllerRules.ResolveSources(row2, null, new[] { "c1" }).Select(s => (s.abilityId ?? "-") + ":" + s.star), Is.EqualTo(new[] { "-:0", "-:0" }));
+            Assert.That(ControllerRules.ResolveSources(row2, null, null, null).Select(s => (s.abilityId ?? "-") + ":" + s.star), Is.EqualTo(new[] { "C46:2", "-:0" }));
+            Assert.That(ControllerRules.ResolveSources(row2, null, new[] { "c1" }, null).Select(s => (s.abilityId ?? "-") + ":" + s.star), Is.EqualTo(new[] { "-:0", "-:0" }));
             // The one place a source reads its parameters.
             Assert.That(ControllerRules.Parameters(cfg, sources[0]).additiveBonus100, Is.EqualTo(800));
-            Assert.That(ControllerRules.Parameters(cfg, ControllerRules.ResolveSources(new[] { Card("C41", 1), Card("C46", 2, 2) })[0]).additiveBonus100, Is.EqualTo(200));
+            Assert.That(ControllerRules.Parameters(cfg, ControllerRules.ResolveSources(new[] { Card("C41", 1), Card("C46", 2, 2) }, null, null, null)[0]).additiveBonus100, Is.EqualTo(200));
         }
 
         // ---- RULES_DELTA 2.3, 2.4-a: growth readings ----
@@ -159,21 +159,21 @@ namespace DiceCraft.Core.Tests
         public void V116_Growth_ADiamondReadsFourTimesTheOneStarValueAndAUniqueMultiplierOnePointFiveTimesItsExcess()
         {
             // 2.3-b example: C08 starts at +2.0; grown 0.6 -> one star +2.6, diamond +10.4. The state is the one-star one.
-            var c08 = Card("C08", 1, 2); c08.state.growth = 60; var source = ControllerRules.ResolveSources(new[] { c08 })[0];
+            var c08 = Card("C08", 1, 2); c08.state.growth = 60; var source = ControllerRules.ResolveSources(new[] { c08 }, null, null, null)[0];
             Assert.That(cfg.Controller("C08").parameters.growthStart, Is.EqualTo(200)); Assert.That(ControllerRules.GrowthValue(cfg, "C08", c08.state), Is.EqualTo(260));
             Assert.That(ControllerRules.GrowthReading(cfg, source), Is.EqualTo(1040));
             // 2.4-a: GrowthHalf halves the grown part first (61 -> 30), then the diamond reads four times: 4 x (200 + 30) = 920, not (1040 + ...) / 2.
-            c08.state.growth = 61; source = ControllerRules.ResolveSources(new[] { c08 })[0];
+            c08.state.growth = 61; source = ControllerRules.ResolveSources(new[] { c08 }, null, null, null)[0];
             Assert.That(ControllerRules.GrowthReading(cfg, source, true), Is.EqualTo(920)); Assert.That(ControllerRules.GrowthReading(cfg, source), Is.EqualTo(1044));
-            c08.star = 1; Assert.That(ControllerRules.GrowthReading(cfg, ControllerRules.ResolveSources(new[] { c08 })[0], true), Is.EqualTo(230));
+            c08.star = 1; Assert.That(ControllerRules.GrowthReading(cfg, ControllerRules.ResolveSources(new[] { c08 }, null, null, null)[0], true), Is.EqualTo(230));
             // 2.3-d example: a unique growth multiplier at g = 160 reads x1.9 = (3 x 160 - 100) / 200 as a diamond.
             var c54 = Card("C54", 1, 2); c54.state.growth = 160 - cfg.Controller("C54").parameters.growthStart;
-            ControllerRules.GrowthMultiplier(cfg, ControllerRules.ResolveSources(new[] { c54 })[0], false, out BigInteger n, out BigInteger d);
+            ControllerRules.GrowthMultiplier(cfg, ControllerRules.ResolveSources(new[] { c54 }, null, null, null)[0], false, out BigInteger n, out BigInteger d);
             Assert.That(n * 10 == d * 19, Is.True, n + "/" + d); Assert.That(n * 200 == d * (3 * 160 - 100), Is.True);
-            c54.star = 1; ControllerRules.GrowthMultiplier(cfg, ControllerRules.ResolveSources(new[] { c54 })[0], false, out n, out d); Assert.That(n * 100 == d * 160, Is.True);
+            c54.star = 1; ControllerRules.GrowthMultiplier(cfg, ControllerRules.ResolveSources(new[] { c54 }, null, null, null)[0], false, out n, out d); Assert.That(n * 100 == d * 160, Is.True);
             // An odd grown part under GrowthHalf: g = start + floor(grown / 2), exact afterwards (no second rounding).
             c54.star = 2; c54.state.growth = 15; long g = cfg.Controller("C54").parameters.growthStart + 7;
-            ControllerRules.GrowthMultiplier(cfg, ControllerRules.ResolveSources(new[] { c54 })[0], true, out n, out d); Assert.That(n * 200 == d * (3 * g - 100), Is.True);
+            ControllerRules.GrowthMultiplier(cfg, ControllerRules.ResolveSources(new[] { c54 }, null, null, null)[0], true, out n, out d); Assert.That(n * 200 == d * (3 * g - 100), Is.True);
         }
 
         // ---- RULES_DELTA 11-a, 11-b: the enchantment list ----
@@ -253,11 +253,11 @@ namespace DiceCraft.Core.Tests
                 string id = row.Split(':')[0]; int one = int.Parse(row.Split(':')[1]), two = int.Parse(row.Split(':')[2]);
                 Assert.That(ControllerRules.SessionAmount(cfg, new AbilitySource { abilityId = id, star = 1 }), Is.EqualTo(one), id); Assert.That(ControllerRules.SessionAmount(cfg, new AbilitySource { abilityId = id, star = 2 }), Is.EqualTo(two), id);
                 // 2.5-a: a one-star mimic left of the diamond reads one star; 2.5-b: a diamond mimic reads the diamond; 7-d: the sources add up.
-                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card("C41", 1), Card(id, 2, 2) }), id), Is.EqualTo(one + two), id);
-                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card("C41", 1, 2), Card(id, 2, 2) }), id), Is.EqualTo(two + two), id);
-                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card(id, 1, 2), Card(id, 2) }), id), Is.EqualTo(two + one), id);
+                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card("C41", 1), Card(id, 2, 2) }, null, null, null), id), Is.EqualTo(one + two), id);
+                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card("C41", 1, 2), Card(id, 2, 2) }, null, null, null), id), Is.EqualTo(two + two), id);
+                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card(id, 1, 2), Card(id, 2) }, null, null, null), id), Is.EqualTo(two + one), id);
                 // 2.4-d: a disabled diamond has no ability.
-                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card(id, 1, 2), Card(id, 2) }, null, new[] { "c1" }), id), Is.EqualTo(one), id);
+                Assert.That(ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(new[] { Card(id, 1, 2), Card(id, 2) }, null, new[] { "c1" }, null), id), Is.EqualTo(one), id);
             }
             Assert.Throws<ArgumentException>(() => ControllerRules.SessionAmount(cfg, new AbilitySource { abilityId = "C46", star = 2 }));
             Assert.That(ControllerRules.BountyGold(cfg, new AbilitySource { abilityId = "C133", star = 2 }, true, true), Is.EqualTo(24)); Assert.That(ControllerRules.BountyGold(cfg, new AbilitySource { abilityId = "C133", star = 1 }, false, true), Is.EqualTo(2));
@@ -274,7 +274,7 @@ namespace DiceCraft.Core.Tests
             Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Scapegoat(1, 1) }, cfg)); Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { Scapegoat(2, -1) }, cfg, true));
             var other = Card("C46", 1, 2); other.state.scapegoatUses = 1; Assert.Throws<ArgumentException>(() => ControllerRules.ValidateEquipment(new[] { other }, cfg, true));
             // C140: nothing from a one-star source, nothing for a card of this shop.
-            var kings = ControllerRules.ResolveSources(new[] { Card("C140", 1, 2), Card("C140", 2), Card("C41", 3), Card("C140", 4, 2) });
+            var kings = ControllerRules.ResolveSources(new[] { Card("C140", 1, 2), Card("C140", 2), Card("C41", 3), Card("C140", 4, 2) }, null, null, null);
             Assert.That(ControllerRules.RecycleBonus(cfg, kings, false), Is.EqualTo(6), "two diamonds; the one-star copy and the one-star mimic of a diamond pay nothing"); Assert.That(ControllerRules.RecycleBonus(cfg, kings, true), Is.Zero);
         }
         private static ControllerInstance Scapegoat(int star, int uses) { var card = Card("C131", 1, star); card.state.scapegoatUses = uses; return card; }

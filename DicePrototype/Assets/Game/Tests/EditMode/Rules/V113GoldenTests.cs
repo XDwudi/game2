@@ -774,7 +774,7 @@ namespace DiceCraft.Core.Tests
                     // card pays the goldPerSale of the star it reads (only a diamond has it) unless the card was acquired in
                     // the open shop. A diamond merged there keeps the record of the kept card (3-k), which the vector gives
                     // as acquiredThisShop.
-                    got["extraGold"] = S(ControllerRules.RecycleBonus(cfg, ControllerRules.ResolveSources(StarRow("C140", i["otherRecycleKingStars"])), fresh));
+                    got["extraGold"] = S(ControllerRules.RecycleBonus(cfg, ControllerRules.ResolveSources(StarRow("C140", i["otherRecycleKingStars"]), null, null, null), fresh));
                     break;
                 }
                 case "freeUnlocksPerHand":
@@ -783,7 +783,7 @@ namespace DiceCraft.Core.Tests
                     // C154 sources (a mimic reads the star of 2.5, a card disabled for the hand has no ability).
                     var controllers = List(i["controllers"]).Select(Obj).Select((c, n) => new ControllerInstance { instanceId = Str(c, "instanceId"), definitionId = Str(c, "definitionId"), alive = Flag(c, "alive"), star = Int(c, "star"), acquiredSerial = n + 1 }).ToArray();
                     var bindings = Obj(i["bindings"]).Select(b => new MimicBinding { sourceInstanceId = b.Key, targetInstanceId = (string)b.Value }).ToArray();
-                    var sources = ControllerRules.ResolveSources(controllers, bindings.Length == 0 ? null : bindings, Strings(i["disabledIds"]));
+                    var sources = ControllerRules.ResolveSources(controllers, bindings.Length == 0 ? null : bindings, Strings(i["disabledIds"]), null);
                     got["freeUnlocks"] = S((long)ControllerRules.FreeUnlocksPerHand(cfg, sources));
                     got["sourceIds"] = Seq(sources.Where(x => x.abilityId == "C154").Select(x => x.emitterId));
                     break;
@@ -794,7 +794,7 @@ namespace DiceCraft.Core.Tests
                     // (ControllerRules.SessionAmount, the one function the session reads these cards through) and the
                     // sources add up. `room` is what the session's own limit leaves (free item slots for C110, permanent
                     // dice below the cap for C116, cards that can be enchanted for C114, the price above 1 for C98).
-                    var sources = ControllerRules.ResolveSources(StarRow(Str(i, "cardId"), i["stars"]));
+                    var sources = ControllerRules.ResolveSources(StarRow(Str(i, "cardId"), i["stars"]), null, null, null);
                     var each = sources.Select(x => (long)ControllerRules.SessionAmount(cfg, x)).ToArray(); long asked = ControllerRules.SessionSum(cfg, sources, Str(i, "cardId"));
                     got["perSource"] = Seq(each.Select(n => (object)n)); got["asked"] = S(asked);
                     got["granted"] = S(ControllerRules.GrantedWithin(asked, i["room"] == null ? -1 : Num(i, "room")));
@@ -804,7 +804,7 @@ namespace DiceCraft.Core.Tests
                 {
                     // DIAMOND_PARAMS C136; GameSession.ApplyStageStartControllers: the sources act left to right, each adding
                     // its dice while the temporary cap (3, or 4 while a diamond C136 is held) and the 10 dice in all have room.
-                    var row = StarRow("C136", i["stars"]); var sources = ControllerRules.ResolveSources(row);
+                    var row = StarRow("C136", i["stars"]); var sources = ControllerRules.ResolveSources(row, null, null, null);
                     int cap = ControllerRules.TemporaryDiceCap(cfg, row), temporary = Int(i, "temporaryDice"), active = Int(i, "activeDice"); long granted = 0;
                     foreach (var source in sources)
                     {
@@ -820,7 +820,7 @@ namespace DiceCraft.Core.Tests
                     // giftChoices among the sources, the picks their giftPicks together and never more than the candidates.
                     // `room` is the free item slots: a gift item needs one when it is claimed (ValidatePurchase), so no
                     // more than that many can be taken.
-                    ControllerRules.GiftOffer(cfg, ControllerRules.ResolveSources(StarRow(Str(i, "cardId"), i["stars"])), Str(i, "cardId"), out int choices, out int picks);
+                    ControllerRules.GiftOffer(cfg, ControllerRules.ResolveSources(StarRow(Str(i, "cardId"), i["stars"]), null, null, null), Str(i, "cardId"), out int choices, out int picks);
                     got["choices"] = S((long)choices); got["picks"] = S(i["room"] == null ? picks : ControllerRules.GrantedWithin(picks, Num(i, "room")));
                     break;
                 }

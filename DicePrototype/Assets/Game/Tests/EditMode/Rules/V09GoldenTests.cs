@@ -38,7 +38,7 @@ namespace DiceCraft.Core.Tests
                 var snapshot = V113Golden.Snapshot(example, cfg); var actual = ScoreCalculator.Evaluate(snapshot, cfg);
                 CollectionAssert.AreEqual(V113Golden.Strings(example.expected["triggeredSourceIds"]), actual.triggeredSourceIds, example.id + " triggeredSourceIds");
                 if (modifiers != null && !string.IsNullOrEmpty(snapshot.modifierId)) modifiers.Add(snapshot.modifierId);
-                var sources = ControllerRules.ResolveSources(snapshot.equippedControllers, snapshot.mimicBindings, snapshot.disabledControllerIds);
+                var sources = ControllerRules.ResolveSources(snapshot.equippedControllers, snapshot.mimicBindings, snapshot.disabledControllerIds, snapshot.trait);
                 foreach (var source in sources.Where(s => s.abilityId != null))
                 {
                     present[source.abilityId] = present.TryGetValue(source.abilityId, out int n) ? n + 1 : 1;
