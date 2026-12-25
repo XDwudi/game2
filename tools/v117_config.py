@@ -49,7 +49,7 @@ def build():
     cfg, old_catalog = baseline()
     data, catalog = deepcopy(cfg), deepcopy(old_catalog)
     apply_rules(data, catalog)
-    v117_text.apply(data)
+    v117_text.apply(data, catalog)
     return data, catalog
 
 

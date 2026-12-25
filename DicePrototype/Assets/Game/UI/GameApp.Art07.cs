@@ -98,7 +98,7 @@ namespace DiceCraft
             }
             if(count>10)
             {
-                var all=UiKit.Button(main,"AllControllerStates","全部 "+count+" 件 >",x+4*(cw+gap),y+ch+rowGap,cw,ch,ShowControllerOrder);
+                var all=UiKit.Button(main,"AllControllerStates","全部 "+count+" 张 >",x+4*(cw+gap),y+ch+rowGap,cw,ch,ShowControllerOrder);
                 var label=all.GetComponentInChildren<TextMeshProUGUI>();label.fontSize=22;label.textWrappingMode=TextWrappingModes.NoWrap;
             }
         }

@@ -126,15 +126,15 @@ X_EXPECT = {
     "C94": [("faceValue", "对面点数×{oppositePipMultiplier}", "has"), ("effect", "点数的{oppositePipMultiplier}倍", "has"),
             ("tips", "每颗算 {oppositePipMultiplier} 次", "has")],
     "C98": [("faceValue", "价格 −{cut}", "both"), ("effect", "价格−{cut}", "both")],
-    "C110": [("faceText", "送{itemsPerStage}个", "both"), ("effect", "送{itemsPerStage}个", "both")],
-    "C111": [("faceText", "道具{giftPicks}个全拿", "has"), ("effect", "道具{giftChoices}个全拿", "has"),
+    "C110": [("faceText", "送{itemsPerStage}件", "both"), ("effect", "获得{itemsPerStage}件", "both")],
+    "C111": [("faceText", "道具{giftPicks}件全拿", "has"), ("effect", "附赠{giftChoices}件道具，可以全拿", "has"),
              ("faceText", "{choices}选{picks}", "gone"), ("effect", "{choices}选{picks}", "gone")],
     "C112": [("faceText", "至多{cardsPerStage}张", "has"), ("effect", "至多{cardsPerStage}张", "has"), ("tips", "少于 {maxControllerInstances} 张", "has")],
     "C113": [("faceText", "改造{giftPicks}项全拿", "has"), ("effect", "附赠{giftChoices}项", "has"),
              ("faceText", "{choices}选{picks}", "gone"), ("effect", "{choices}选{picks}", "gone")],
-    "C114": [("faceText", "随机{enchantsPerBoss}张", "both"), ("effect", "随机{enchantsPerBoss}件", "both")],
+    "C114": [("faceText", "随机{enchantsPerBoss}张", "both"), ("effect", "随机{enchantsPerBoss}张", "both")],
     "C115": [("faceText", "随机{facesPerStage}面改造，做{passes}遍", "has"), ("effect", "连做{passes}遍", "has")],
-    "C116": [("faceText", "送{dicePerBoss}颗", "both"), ("effect", "送{dicePerBoss}颗", "both"), ("effect", "未满{maxPermanentDice}颗", "has")],
+    "C116": [("faceText", "送{dicePerBoss}颗", "both"), ("effect", "获得{dicePerBoss}颗", "both"), ("effect", "未满{maxPermanentDice}颗", "has")],
     "C117": [("effect", "所有提交骰朝上的面永久镀金", "has")],
     "C118": [("effect", "六个面都染成", "has")],
     "C119": [("faceText", "{faces}面变成朝上点数", "both")],
@@ -170,9 +170,12 @@ class DiamondTextTests(unittest.TestCase):
     # ---- W2T-1: every card, complete, from the generator ----
 
     def test_every_card_has_diamond_text_written_by_the_generator(self):
-        self.assertEqual(v113_config.render(self.built).encode("utf-8"), v116_config.CATALOG.read_bytes())
-        # V1.1.7 (package S1; docs/specs/v117/TEST_CHANGES.md): the active configuration is written by tools/v117_config.py.
-        self.assertEqual(v113_config.render(v117_config.build()[0]).encode("utf-8"), v116_config.CONFIG.read_bytes())
+        # V1.1.7 (packages S1, S2; docs/specs/v117/TEST_CHANGES.md): tools/v117_config.py writes the active configuration and
+        # catalog; the diamond text it starts from is still the one of tools/v116_diamond_text.py.
+        config, catalog = v117_config.build()
+        self.assertEqual(v113_config.render(catalog).encode("utf-8"), v116_config.CATALOG.read_bytes())
+        self.assertEqual(v113_config.render(config).encode("utf-8"), v116_config.CONFIG.read_bytes())
+        shipped = {r["id"]: r["diamond"] for r in self.built["cards"]}
         self.assertEqual(153, len(self.rows))
         self.assertEqual(list(self.cards), list(self.rows))
         self.assertEqual(set(self.rows), set(text.DIAMOND))
@@ -190,7 +193,7 @@ class DiamondTextTests(unittest.TestCase):
                     self.assertIsInstance(dia[f], list)
                     self.assertTrue(all(isinstance(s, str) and s for s in dia[f]))
                 self.assertNotEqual({f: row[f] for f in FIELDS}, dia)
-                self.assertEqual(text.DIAMOND[cid], dia)
+                self.assertEqual(text.DIAMOND[cid], shipped[cid])
                 self.assertFalse([s for s in text.strings(dia) if "唯一" in s])
 
     def test_the_generator_refuses_rows_the_catalog_cannot_carry(self):

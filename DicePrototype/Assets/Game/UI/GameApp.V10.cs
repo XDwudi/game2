@@ -352,7 +352,9 @@ namespace DiceCraft
             var hit = UiKit.Box(p, role + "Details16", 24, y, StageContent16, h, Color.clear, true);
             // The loot text includes the current duplicate policy; boss cues keep their existing rule fallback.
             string extra = role == "Loot" ? Config.Loot(id).details : Details11(id);
-            Art07AttachTooltip(hit, "stage-" + id, NameOf(id), extra, ShortText11(id), null, "", inDialog);
+            // V1.1.7 (S2, F2): a boss without extra rules has the short sentence as its whole text; it is said once.
+            string brief = ShortText11(id);
+            Art07AttachTooltip(hit, "stage-" + id, NameOf(id), extra, extra == brief ? "" : brief, null, "", inDialog);
         }
 
         private void ShowCycle10()

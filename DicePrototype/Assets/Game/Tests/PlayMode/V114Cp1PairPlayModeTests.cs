@@ -252,23 +252,25 @@ namespace DiceCraft.Tests
         // The signed first sentence is deliberately independent of runtime CardText114.
         private static readonly string[][] FourteenApproved114 =
         {
-            new[]{"C05", "再来三次", "每手1次：投掷次数用完且只剩1～2颗没锁，投掷次数+3"},
-            new[]{"C07", "骰子复制", "本关第1次提交正好2颗且点数不同，第2颗复制第1颗"},
+            new[]{"C05", "再来三次", "投掷次数用完时，若只剩1~2颗没锁定，投掷次数+3。"},
+            new[]{"C07", "骰子复制", "本关首次提交2颗不同点数时，第2颗变成第1颗的复制品。"},
             // p1.1.5 (TEST_CHANGES T-032): C36, C37, C40, C84 and C85 changed their rules (RULES_DELTA 4.1, 4.3, 4.6); their
             // first sentences are the p1.1.5 ones of docs/specs/v115/CARD_TEXT.md (首句, draft until CP1). The other nine are
             // unchanged p1.1.4 sentences.
+            // V1.1.7 (S2, F2): those nine now read like the card itself: one card, one first sentence (the shortText of the
+            // configuration). Until then the hover worded the same rule in another way (text proposal 2.4 #5).
             new[]{"C36", "不断成长", "提交至少2颗时，前三颗朝上的面永久+1点。"},
             new[]{"C37", "缩小射线", "提交至少2颗时，前三颗朝上的面永久−1点。"},
             new[]{"C40", "不断增加", "前三颗等差递增时，加成+4.5，每次满足后再+0.3。"},
-            new[]{"C73", "场外红人", "提交里有红骰，留池红骰才算进最大红组"},
+            new[]{"C73", "场外红人", "提交里有红骰时，留池的红骰也算进最大红组。"},
             new[]{"C84", "成双成对", "有点数恰好2颗时，牌型倍率+3，每次满足后再+0.5。"},
             new[]{"C85", "三足鼎立", "有点数恰好3颗时，牌型倍率+4，每次满足后再+0.5。"},
-            new[]{"C97", "以战养战", "一手打到本关目标的一半，+3金币，每关限2次"},
-            new[]{"C110", "百宝袋", "每关开始时，道具栏有空位就送1个随机道具"},
-            new[]{"C111", "杂货郎", "每家店免费道具三选一，需要空的道具栏位"},
-            new[]{"C116", "招兵买马", "过首领关，永久骰未满8颗就送1颗随机骰"},
-            new[]{"C138", "一掷千金", "提交时至少有2金币，才花2金币让得分×2.5"},
-            new[]{"C146", "锦上添红", "提交里有红组，红组颗数才按多1颗算"},
+            new[]{"C97", "以战养战", "一次提交得分达到本关目标一半时，+3金币。"},
+            new[]{"C110", "百宝袋", "每关开始时，道具栏有空位则获得1件随机道具。"},
+            new[]{"C111", "杂货郎", "每家商店附赠一次道具三选一（免费，需要道具栏空位）。"},
+            new[]{"C116", "招兵买马", "每通过一个首领关，若永久骰未满，获得1颗随机新骰。"},
+            new[]{"C138", "一掷千金", "提交时有2金币以上：得分×2.5，之后扣2金币。"},
+            new[]{"C146", "锦上添红", "提交骰里有红组时，红组数量按多1颗计算。"},
         };
 
         [Serializable] private sealed class FourteenCardImage114
