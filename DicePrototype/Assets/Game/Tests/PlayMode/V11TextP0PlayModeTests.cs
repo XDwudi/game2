@@ -143,7 +143,7 @@ namespace DiceCraft.Tests
             Assert.That(FindActive<RectTransform>("Stats07").Find("Edition").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("练习模式"));
             Assert.That(HasActive("DebugMark"),Is.False,"No debug marker in practice.");
             Click("StartStage");
-            Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("1 / 5"),"The first-run guide behaves as in an ordinary run.");
+            Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("1 / 4"),"The first-run guide behaves as in an ordinary run.");
             Click("DismissGuide");
             Click("Roll");app.SkipVisual();yield return WaitForIdle();
             foreach(var die in app.Session.State.dice)ClickDie(die.dieId);

@@ -70,7 +70,7 @@ namespace DiceCraft
             ArmSettlementReveal07(presentationBefore07,after);
             // v1.1.6 (W7a): a run that stops in endless mode ends with the run-end cue too (its win variant, AudioCueMap).
             if(EndlessView116.IsRunOver(after.phase)&&presentationBefore07?.phase!=after.phase)terminalCuePending07=after.phase;
-            AdvanceGuide07(cmd.kind);
+            AdvanceGuide07(cmd.kind,BoughtShelfCard117(cmd));
             if(TryPresentLockedDice07(cmd,result)){LogCommand(cmd,result);return;}
             if(cmd.kind==CommandKind.Submit)
             {

@@ -38,11 +38,11 @@ namespace DiceCraft.Tests
             {
                 PlayerPrefs.SetInt("art07.guideSeen",0);
                 yield return LoadBootstrap();StartRun("70783");Click("StartStage");
-                for(int step=0;step<4;step++)
+                for(int step=0;step<3;step++) // V1.1.7 (S2, F5): three steps on the table, the fourth in the shop
                 {
                     yield return new WaitForSecondsRealtime(.25f);
-                    Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith((step+1)+" / 5"));
-                    GuideCheckLayout07(step==0?"Roll":step==1?"Die_D001":step==2?"Confirm":"Submit");
+                    Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith((step+1)+" / 4"));
+                    GuideCheckLayout07(step==0?"StageScoreFrame":step==1?"Die_D001":"Submit");
                     var motion=FindActive<Art07PanelMotion>("FirstRunGuide");
                     Assert.That(motion.Duration,Is.EqualTo(.12f).Within(.001));Assert.That(motion.ExitDuration,Is.EqualTo(.08f).Within(.001));
                     int sequence=motion.EnterSequence;string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
@@ -52,8 +52,7 @@ namespace DiceCraft.Tests
                     Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
                     yield return CaptureEdge07("S19-guide-repaired-"+(step+1)+"-font"+font);
                     if(step==0){Click("Roll");app.SkipVisual();}
-                    else if(step==1)ClickDie("D001");
-                    else if(step==2){Click("Confirm");yield return WaitForIdle();}
+                    else if(step==1){ClickDie("D001");Click("Confirm");yield return WaitForIdle();}
                 }
                 string closeState=StateJson();byte[] closeDisk=File.ReadAllBytes(app.SaveLocation);
                 Click("DismissGuide");Assert.That(HasActive("FirstRunGuide"),Is.False);Assert.That(HasActive("GuideArrow"),Is.False);
@@ -79,9 +78,9 @@ namespace DiceCraft.Tests
                 foreach(var die in app.Session.State.dice)ClickDie(die.dieId);
                 Click("Confirm");yield return WaitForIdle();Click("Submit");app.SkipVisual();Assert.That(app.Session.CanEndStage,Is.True);
                 Click("EndStage");Click("SettlementContinue");yield return new WaitForSecondsRealtime(.25f);
-                Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("5 / 5"));
-                string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);// v0.73: step 5 points at the dice counter section (the old dice-cabinet tab is gone).
-                GuideCheckLayout07("DiceCounter");
+                Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("4 / 4"));
+                string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);// V1.1.7 (S2, F5): the last step points at a card of the shelf (until p1.1.6: the dice counter).
+                GuideCheckLayout07(GuideCard117());
                 yield return CaptureEdge07("S19-guide-repaired-shop-font"+font);
                 Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
             }
@@ -108,8 +107,8 @@ namespace DiceCraft.Tests
                 string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
                 var originalPositions=app.canvas.GetComponentsInChildren<RectTransform>(false).Where(r=>r.name.StartsWith("Controller_")||r.name.StartsWith("Item_")||r.name.StartsWith("ItemEmpty")||r.name=="ItemsTitle").ToDictionary(r=>r.name,r=>r.anchoredPosition);
                 Click("Handbook");Click("ReviewGuide");yield return new WaitForSecondsRealtime(.25f);
-                Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text,Is.EqualTo("掷骰开始这一手，初始可掷 "+app.Config.totalRollsPerHand+" 次"));
-                GuideCheckLayout07("Roll");
+                Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text,Does.Contain("还能提交 "+app.Session.State.stage.remainingSubmissions+" 手"));
+                GuideCheckLayout07("StageScoreFrame");
                 var liveCards=app.Session.State.controllers.Select(item=>(RectTransform)Button("Controller_"+item.instanceId).transform).ToArray();
                 for(int i=0;i<liveCards.Length;i++)
                 {
