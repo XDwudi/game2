@@ -1,8 +1,9 @@
 """W2T: the diamond card text in the card-copy catalog (docs/specs/v116/briefs/W2T_DIAMOND_TEXT.md section 4; acceptance
 W2T-1 to W2T-4 and W2T-7).
 
-The checks read the active catalog (DicePrototype/Assets/Resources/Data/CardText114.json) and recompute every number from
-the active configuration: each card's diamondParameters over its one-star parameters (what the rules core reads through
+The checks read the p1.1.6 catalog (since V1.1.7 from its generator, whose bytes tests/test_v116_config.py pins; the active
+files are p1.1.7's, and tests/test_v117_rules.py runs the same checks on them) and recompute every number from the
+configuration of the same version: each card's diamondParameters over its one-star parameters (what the rules core reads through
 ControllerDefinition.ParametersFor(2)) and the growth readings of RULES_DELTA 2.3. They do not take numbers from
 tools/v116_diamond_text.py or from DIAMOND_TABLE.md.
 
@@ -20,7 +21,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import v113_config  # noqa: E402
 import v116_config  # noqa: E402
 import v116_diamond  # noqa: E402
 import v116_diamond_text as text  # noqa: E402
@@ -156,11 +156,22 @@ ONE_STAR_CONSTANTS = {"C146": {"redGroupBonus": 1}}
 
 
 class DiamondTextTests(unittest.TestCase):
+    # What tests/test_v117_rules.py replaces to run these checks on the active p1.1.7 files.
+    x_expect = X_EXPECT
+    long_effect = text.LONG_EFFECT
+
+    @classmethod
+    def files(cls):
+        """(configuration, catalog) under test."""
+        return v116_config.build()
+
+    def check_source(self):
+        for cid, row in self.rows.items():
+            self.assertEqual(text.DIAMOND[cid], row["diamond"], cid)
+
     @classmethod
     def setUpClass(cls):
-        cls.cfg, cls.built = v116_config.build()
-        cls.active = json.loads(v116_config.CATALOG.read_text(encoding="utf-8"))
-        cls.config = json.loads(v116_config.CONFIG.read_text(encoding="utf-8"))
+        cls.config, cls.active = cls.files()
         base, _ = v116_config.baseline()
         cls.classes = {cid: rec["cls"] for cid, rec in v116_diamond.build(base)["cards"].items()}
         cls.cards = {c["id"]: c for c in cls.config["controllers"]}
@@ -169,8 +180,7 @@ class DiamondTextTests(unittest.TestCase):
     # ---- W2T-1: every card, complete, from the generator ----
 
     def test_every_card_has_diamond_text_written_by_the_generator(self):
-        self.assertEqual(v113_config.render(self.built).encode("utf-8"), v116_config.CATALOG.read_bytes())
-        self.assertEqual(v113_config.render(self.cfg).encode("utf-8"), v116_config.CONFIG.read_bytes())
+        self.check_source()
         self.assertEqual(153, len(self.rows))
         self.assertEqual(list(self.cards), list(self.rows))
         self.assertEqual(set(self.rows), set(text.DIAMOND))
@@ -188,7 +198,6 @@ class DiamondTextTests(unittest.TestCase):
                     self.assertIsInstance(dia[f], list)
                     self.assertTrue(all(isinstance(s, str) and s for s in dia[f]))
                 self.assertNotEqual({f: row[f] for f in FIELDS}, dia)
-                self.assertEqual(text.DIAMOND[cid], dia)
                 self.assertFalse([s for s in text.strings(dia) if "唯一" in s])
 
     def test_the_generator_refuses_rows_the_catalog_cannot_carry(self):
@@ -217,8 +226,8 @@ class DiamondTextTests(unittest.TestCase):
                 if abs(len(dia["effect"]) - len(row["effect"])) > 8:
                     long[cid] = len(dia["effect"]) - len(row["effect"])
         # Every first sentence more than 8 characters longer than the one-star one is listed, with an alternative that is not.
-        self.assertEqual(set(text.LONG_EFFECT), set(long))
-        for cid, alternative in text.LONG_EFFECT.items():
+        self.assertEqual(set(self.long_effect), set(long))
+        for cid, alternative in self.long_effect.items():
             self.assertLessEqual(abs(len(alternative) - len(self.rows[cid]["effect"])), 8, cid)
             self.assertEqual(self.rows[cid]["effect"].endswith("。"), alternative.endswith("。"), cid)
 
@@ -382,10 +391,10 @@ class DiamondTextTests(unittest.TestCase):
 
     def test_class_x_numbers_and_scopes(self):
         x = {cid for cid, cls in self.classes.items() if cls == "X"}
-        self.assertEqual(x, set(X_EXPECT))
+        self.assertEqual(x, set(self.x_expect))
         limits = {k: self.config[k] for k in ("maxSubmitCapacity", "maxPermanentDice", "maxControllerInstances", "maxFaceWeight",
                                               "maxPipValue", "maxActiveDice", "minStraightLength", "maxTemporaryDice")}
-        for cid, spec in X_EXPECT.items():
+        for cid, spec in self.x_expect.items():
             card = self.cards[cid]
             row, dia = self.rows[cid], self.rows[cid]["diamond"]
             with self.subTest(card=cid):

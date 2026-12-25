@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -37,12 +38,17 @@ class Version116DeliveryTests(unittest.TestCase):
             self.assertIn("evidence/v116/unity", script)
             self.assertNotIn("evidence/v115/unity", script)
 
-    def test_frozen_inputs_and_wrong_save_schema(self):
+    def test_content_check_refuses_the_tree_once_the_config_moved_on_and_a_wrong_save_schema(self):
+        # V1.1.7 (docs/specs/v117/R1_TEST_CHANGES.md, T-110): the live configuration is p1.1.7 with save schema 13, so the
+        # V1.1.6 release check, which accepts p1.1.6 and schema 12 only, must refuse this tree. The second half still edits
+        # the configuration that shipped. Was: test_frozen_inputs_and_wrong_save_schema.
         delivery = package.delivery
-        evidence.check_content(package.ROOT, delivery.CONFIG, delivery.GOLDEN)
+        with self.assertRaisesRegex(ValueError, "V1.1.6 requires all 153 card text records and save schema 12"):
+            evidence.check_content(package.ROOT, delivery.CONFIG, delivery.GOLDEN)
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = evidence.load(package.ROOT / delivery.CONFIG)
+            config = json.loads(subprocess.check_output(["git", "show", "cba211f97:" + delivery.CONFIG], cwd=package.ROOT))
+            self.assertEqual(("p1.1.6", 12), (config["configVersion"], config["saveSchemaVersion"]))
             config["saveSchemaVersion"] = 11
             (root / "config.json").write_text(json.dumps(config), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "save schema 12"):

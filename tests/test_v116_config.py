@@ -1,8 +1,10 @@
-"""Contracts of tools/v116_config.py: the active p1.1.6 files (docs/specs/v116/RULES_DELTA.md 1, 4, 5, 6, 9, 10, 12).
+"""Contracts of tools/v116_config.py: the p1.1.6 files (docs/specs/v116/RULES_DELTA.md 1, 4, 5, 6, 9, 10, 12).
 
-Since V1.1.6 (work package M1A) this file binds the active P0Config.json and CardText114.json; tests/test_v115_config.py
-keeps the p1.1.5 generator bound to the configuration that shipped as p1.1.5.
+Since V1.1.7 (docs/specs/v117/R1_TEST_CHANGES.md, T-109) the active files are p1.1.7's and tests/test_v117_rules.py binds
+them; this file keeps the p1.1.6 generator bound to the configuration and the catalog that shipped as p1.1.6.
+tests/test_v115_config.py does the same for p1.1.5.
 """
+import hashlib
 import sys
 import unittest
 from pathlib import Path
@@ -11,6 +13,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import v113_config
 import v116_config as build
 
+# The files of p1.1.6-rc.1 (the same bytes at cba211f97, the base of V1.1.7).
+SHIPPED_CONFIG = "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76"
+SHIPPED_CATALOG = "53034832060e354a0a9999851a920eb172b3a58d65395be5fde3246949e524ad"
+
 
 class V116ConfigTests(unittest.TestCase):
     @classmethod
@@ -18,9 +24,10 @@ class V116ConfigTests(unittest.TestCase):
         cls.old, _ = build.baseline()
         cls.cfg, cls.catalog = build.build()
 
-    def test_active_files_are_the_generator_output(self):
-        self.assertEqual(v113_config.render(self.cfg).encode("utf-8"), build.CONFIG.read_bytes())
-        self.assertEqual(v113_config.render(self.catalog).encode("utf-8"), build.CATALOG.read_bytes())
+    def test_generator_still_reproduces_the_shipped_p116_files(self):
+        # Was: test_active_files_are_the_generator_output (p1.1.7 took over the active files; it is built on these bytes).
+        self.assertEqual(SHIPPED_CONFIG, hashlib.sha256(v113_config.render(self.cfg).encode("utf-8")).hexdigest())
+        self.assertEqual(SHIPPED_CATALOG, hashlib.sha256(v113_config.render(self.catalog).encode("utf-8")).hexdigest())
         self.assertEqual(("p1.1.6", 12), (self.cfg["configVersion"], self.cfg["saveSchemaVersion"]))
 
     def test_p116_facts_of_the_rules_text(self):
