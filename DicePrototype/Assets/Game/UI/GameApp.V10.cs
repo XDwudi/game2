@@ -390,24 +390,6 @@ namespace DiceCraft
                 default:return "";
             }
         }
-        private string ItemUnavailable10(OwnedItem item)
-        {
-            var s=ViewState;var h=s.hand;bool locked=h.hasRolled&&h.orderedLockedIds.Count>0;
-            if(item.contentId!="I08"&&ControllerRules.ModifierHas(Config,Session.CurrentModifierId,"NoItems"))return "首领减益“徒手”：本关不能使用道具。";
-            switch(item.contentId)
-            {
-                case "I08":return Session.CurrentModifierId==null?"只能在首领关、减益仍生效时使用。":s.phase!="HandReady"||s.stage.submissionOrdinal!=0||h.rollsUsed!=0?"本关第一次掷骰前才能用。":null;
-                case "I09":return h.doubleScore?"本手已经生效。":null;
-                case "I10":return !locked?"需要先掷骰并锁定至少 1 颗骰子。":h.blueWave?"本手已经生效。":h.redWave?"本手已经用了红色浪潮。":null;
-                case "I11":
-                    if(!locked)return "需要先掷骰并锁定至少 1 颗骰子。";
-                    var first=h.currentResults.First(r=>r.dieId==h.orderedLockedIds[0]);
-                    return s.dice.First(d=>d.dieId==first.dieId).faces.First(f=>f.faceId==first.currentFaceId).isGold?"第 1 颗锁定骰子朝上的面已经是黄金面。":null;
-                case "I12":return s.stage.capacity>=(s.isDebug?Config.debug.maxSubmitCapacity:Config.maxSubmitCapacity)?$"提交栏已经是最多的 {(s.isDebug?Config.debug.maxSubmitCapacity:Config.maxSubmitCapacity)} 格。":null;
-                case "I13":return !locked?"需要先掷骰并锁定至少 1 颗骰子。":KeyRingState111(); // v1.1.1 (W7b): the session's unlock quote
-                default:return null;
-            }
-        }
         /// <summary>Effect records added by p1.0.0. Returns null for anything older.</summary>
         private string EffectText10(EffectRecord e)
         {

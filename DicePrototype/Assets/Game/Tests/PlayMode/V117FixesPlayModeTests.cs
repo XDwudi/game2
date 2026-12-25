@@ -371,6 +371,268 @@ namespace DiceCraft.Tests
             finally { DebugAccess117.AsPlayerPackage = false; }
         }
 
+        // ================================================================== F7: items
+        /// <summary>A play-screen scene with these items (at most the slots a run can have).</summary>
+        private DebugScene ItemScene117(string[] items, int locked, bool rolled, string modifier = "", int stageIndex = 3)
+        {
+            var scene = W11Scene(new[] { "C39" }, new[] { 1, 2, 3, 4, 6 }, "bbrbb", locked, rolled, stageIndex, modifier, items: 0);
+            int serial = app.Session.State.nextItemSerial + 1;
+            scene.consumableSlots = app.Config.maxConsumableSlots;
+            foreach (string id in items) scene.inventory.Add(new OwnedItem { instanceId = "ITEM_" + (serial++).ToString("D5"), contentId = id, usesRemaining = app.Config.Consumable(id).initialUses });
+            return scene;
+        }
+
+        /// <summary>Every item on the screen against the session: ring, brightness, lock and slash, the hover's last line, the dialog's
+        /// state and its button. Returns the answers by content id.</summary>
+        private Dictionary<string, string> ItemsAnswer117(string scope)
+        {
+            var answers = new Dictionary<string, string>();
+            Canvas.ForceUpdateCanvases();
+            foreach (var item in app.Session.State.inventory)
+            {
+                string at = scope + " " + item.contentId, refused = app.Session.ItemUseError(item.instanceId), name = "Item_" + item.instanceId;
+                answers[item.contentId] = refused;
+                var cell = Button(name);
+                bool On(string mark) => cell.transform.Find(mark) is Transform t && t.gameObject.activeInHierarchy;
+                Assert.That(HasActive("ItemReady117_" + item.instanceId), Is.EqualTo(refused == null), at + ": the ring of a usable item");
+                Assert.That(On("UnavailableLock"), Is.EqualTo(refused != null), at + ": the lock");
+                Assert.That(On("NoItemsSlash11"), Is.EqualTo(refused == GameSession.ItemsForbidden), at + ": the slash of 徒手");
+                var picture = cell.transform.Find("Icon_" + item.contentId).GetComponent<UnityEngine.UI.Image>().color;
+                Assert.That(picture.maxColorComponent, refused == null ? Is.InRange(.999f, 1f) : Is.InRange(.3f, .5f), at + ": the brightness");
+                Assert.That(picture.a, Is.EqualTo(1f).Within(.001f), at);
+
+                var hover = cell.GetComponent<Art07HoverTip>(); hover.show();
+                Assert.That(FindActive<RectTransform>("ContentTooltip").Find("State").GetComponent<TextMeshProUGUI>().text, Is.EqualTo(refused ?? "可使用 · 点击查看完整说明"), at + ": the hover");
+                hover.hide();
+
+                Click(name);
+                string state = FindActive<TextMeshProUGUI>("UseStateBody").text;
+                if (refused == null) Assert.That(state, Does.StartWith("现在可以使用"), at + ": the dialog"); else Assert.That(state, Is.EqualTo(refused), at + ": the dialog");
+                Assert.That(Button("Use").interactable, Is.EqualTo(refused == null), at + ": the dialog's button");
+                Assert.That(W7bButtonText("Use") == "当前不能使用", Is.EqualTo(refused != null), at);
+                Click("CloseDialog");
+            }
+            return answers;
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator PLAY_V117_S2_F7_ItemsShowWhatTheSessionAnswers()
+        {
+            StartRun("117010");
+            string[] first = { "I01", "I02", "I04", "I06", "I08" }, second = { "I13", "I11", "I10", "I03", "I12" };
+
+            W11Apply(ItemScene117(first, 0, false)); yield return W11Settle();
+            var answers = ItemsAnswer117("before the first roll");
+            Assert.That((answers["I01"] != null, answers["I02"], answers["I04"], answers["I06"], answers["I08"] != null), Is.EqualTo((true, (string)null, (string)null, (string)null, true)));
+
+            W11Apply(ItemScene117(first, 0, true)); yield return W11Settle();
+            answers = ItemsAnswer117("rolled");
+            Assert.That((answers["I01"] != null, answers["I02"] != null, answers["I06"]), Is.EqualTo((true, true, (string)null)));
+
+            // A selected die that is not locked yet refuses every item, in one sentence.
+            ClickDie(app.Session.State.dice[0].dieId);
+            answers = ItemsAnswer117("one die selected");
+            Assert.That(answers.Values.Distinct().Count(), Is.EqualTo(1));
+            Assert.That(answers["I06"], Is.Not.Null);
+            ClickDie(app.Session.State.dice[0].dieId);
+            Assert.That(ItemsAnswer117("nothing selected again")["I06"], Is.Null);
+
+            W11Apply(ItemScene117(first, 2, true)); yield return W11Settle();
+            answers = ItemsAnswer117("two dice locked");
+            Assert.That((answers["I01"], answers["I02"] != null, answers["I04"], answers["I06"]), Is.EqualTo(((string)null, true, (string)null, (string)null)));
+
+            // While the interface is busy an item waits: its lock, without the dimming of a refusal.
+            app.Session.Busy = true; app.Refresh(); Canvas.ForceUpdateCanvases();
+            try
+            {
+                foreach (var item in app.Session.State.inventory)
+                {
+                    var cell = Button("Item_" + item.instanceId);
+                    Assert.That((cell.interactable, HasActive("ItemReady117_" + item.instanceId), cell.transform.Find("UnavailableLock").gameObject.activeInHierarchy), Is.EqualTo((false, false, true)), item.contentId);
+                    Assert.That(cell.transform.Find("Icon_" + item.contentId).GetComponent<UnityEngine.UI.Image>().color, Is.EqualTo(Color.white), item.contentId);
+                }
+            }
+            finally { app.Session.Busy = false; app.Refresh(); }
+
+            // Used: the second one of a kind says that this hand has it already.
+            W11Apply(ItemScene117(new[] { "I04", "I04" }, 2, true)); yield return W11Settle();
+            Click("Item_" + app.Session.State.inventory[0].instanceId); Click("Use"); yield return WaitForIdle(); yield return W11Settle();
+            Assert.That(app.Session.State.inventory.Count, Is.EqualTo(1));
+            Assert.That(ItemsAnswer117("used once")["I04"], Is.Not.Null);
+
+            W11Apply(ItemScene117(second, 0, true)); yield return W11Settle();
+            answers = ItemsAnswer117("rolled, the other items");
+            Assert.That((answers["I13"] != null, answers["I11"] != null, answers["I10"] != null, answers["I03"]), Is.EqualTo((true, true, true, (string)null)));
+            W11Apply(ItemScene117(second, 2, true)); yield return W11Settle();
+            answers = ItemsAnswer117("locked, the other items");
+            Assert.That((answers["I13"], answers["I11"], answers["I10"], answers["I03"]), Is.EqualTo(((string)null, (string)null, (string)null, (string)null)));
+
+            // 徒手 refuses every item but 破咒符.
+            W11Apply(ItemScene117(first, 0, false, "B02", 8)); yield return StageStarted116(); yield return W11Settle();
+            answers = ItemsAnswer117("徒手");
+            Assert.That(answers.Where(a => a.Value == GameSession.ItemsForbidden).Select(a => a.Key), Is.EquivalentTo(first.Where(i => i != "I08")));
+            Assert.That(answers["I08"], Is.Null);
+
+            // Pictures: two usable, three refused, in the six styles; one hover on a refused item.
+            W11Apply(ItemScene117(new[] { "I01", "I02", "I06", "I08", "I13" }, 2, true)); yield return W11Settle();
+            yield return WithShopStyles117(() => Pictures());
+            var refusedCell = Button("Item_" + app.Session.State.inventory[1].instanceId).GetComponent<Art07HoverTip>();
+            refusedCell.show(); yield return new WaitForSecondsRealtime(.2f);
+            yield return FixShot117("f7-item-hover-default");
+            refusedCell.hide();
+            Click("Item_" + app.Session.State.inventory[1].instanceId); yield return new WaitForSecondsRealtime(.3f);
+            yield return FixShot117("f7-item-dialog-default");
+            Click("CloseDialog");
+
+            IEnumerator Pictures()
+            {
+                foreach (string theme in ScreenThemes24)
+                {
+                    app.ApplyTheme11(theme); RefreshLayout11();
+                    yield return Art073Settle(.3f);
+                    ItemsAnswer117(theme);
+                    yield return new WaitForSecondsRealtime(.3f);
+                    yield return FixShot117("f7-items-" + theme);
+                    foreach (var item in app.Session.State.inventory.Where(i => app.Session.ItemUseError(i.instanceId) == null)) LitEdge117(theme, item.instanceId);
+                }
+            }
+        }
+
+        /// <summary>The lit edge as it was drawn: along the middle 60 % of the top, left and bottom sides of the cell the row of pixels
+        /// between the cell and the edge's outer side is one unbroken line that stands out from the panel (3:1, a graphic's contrast).</summary>
+        private void LitEdge117(string scope, string instance)
+        {
+            var picture = new Texture2D(2, 2);
+            try
+            {
+                picture.LoadImage(File.ReadAllBytes(Path.Combine(FixOutput117, "f7-items-" + scope + ".png")));
+                Rect edge = V06ScreenRect(FindActive<RectTransform>("ItemReady117_" + instance)), cell = V06ScreenRect((RectTransform)Button("Item_" + instance).transform);
+                float Light(Color c) { float L(float v) => v <= .04045f ? v / 12.92f : Mathf.Pow((v + .055f) / 1.055f, 2.4f); return .2126f * L(c.r) + .7152f * L(c.g) + .0722f * L(c.b); }
+                float Contrast(Color a, Color b) { float x = Light(a), y = Light(b); return (Mathf.Max(x, y) + .05f) / (Mathf.Min(x, y) + .05f); }
+                Color At(float x, float y) => picture.GetPixel(Mathf.FloorToInt(x), Mathf.FloorToInt(y));
+                // Outside: the panel's own surface above the row of cells, clear of the title.
+                Color panel = At(edge.center.x, edge.yMax + 3 * app.canvas.scaleFactor);
+                float midTop = (edge.yMax + cell.yMax) * .5f, midBottom = (edge.yMin + cell.yMin) * .5f, midLeft = (edge.xMin + cell.xMin) * .5f, worst = float.MaxValue;
+                for (float k = .2f; k <= .8f; k += .01f)
+                {
+                    float x = Mathf.Lerp(cell.xMin, cell.xMax, k), y = Mathf.Lerp(cell.yMin, cell.yMax, k);
+                    worst = Mathf.Min(worst, Contrast(At(x, midTop), panel), Contrast(At(midLeft, y), panel));
+                    worst = Mathf.Min(worst, Contrast(At(x, midBottom), panel));
+                }
+                TestContext.WriteLine("V117_ITEM_EDGE " + scope + " " + instance + " " + worst.ToString("0.00", CultureInfo.InvariantCulture));
+                Assert.That(worst, Is.GreaterThanOrEqualTo(3f), scope + " " + instance + ": the lit edge is one line that stands out from its panel");
+            }
+            finally { UnityEngine.Object.Destroy(picture); }
+        }
+        /// <summary>A formal run at this boss stage, with or without a 破咒符, entered from the main menu. The run's id is the same each
+        /// time, as it is for two stages of one run.</summary>
+        private IEnumerator CharmRun117(int stageIndex, bool charm = true)
+        {
+            var session = new GameSession(app.Config, new MemorySaveStore());
+            var created = session.Execute(new SessionCommand { kind = CommandKind.NewRun, commandId = "s2-charm", seed = 117011 });
+            Assert.That(created.accepted, Is.True, created.error);
+            var s = session.State; var def = app.Config.stages[stageIndex];
+            Assert.That(def.stageKind, Is.EqualTo("boss"));
+            s.stage.stageIndex = stageIndex; s.stage.stageId = def.stageId; s.stage.stageKind = def.stageKind;
+            s.stage.target = app.Config.StageNormalTarget(s.difficultyId, stageIndex); s.stage.reward = def.normalReward;
+            s.stage.modifierId = s.cycles[stageIndex / 3].modifierId;
+            if (charm) BoundaryItem(s, "I08");
+            BoundaryItem(s, "I06");
+            new AtomicSaveStore(app.SaveLocation, app.Config, SaveSlotPolicy.Normal).Save(s);
+            yield return LoadBootstrap();
+            Click("ContinueRun");
+            Assert.That(app.Session.State.isDebug, Is.False);
+            Assert.That(HasActive("CharmHint117"), Is.False, "not before the stage has started");
+            Click("StartStage");
+            yield return StageStarted116(); yield return W11Settle();
+        }
+
+        private bool CharmPointed117()
+        {
+            var charm = app.Session.State.inventory.FirstOrDefault(i => i.contentId == "I08");
+            bool hint = HasActive("CharmHint117"), ring = charm != null && HasActive("ItemReady117_" + charm.instanceId) && FindActive<RectTransform>("ItemReady117_" + charm.instanceId).GetComponentsInChildren<Art072Pulse>().Any(p => p.enabled);
+            Assert.That(ring, Is.EqualTo(hint), "the hint and the pulse of the charm's ring go together");
+            return hint;
+        }
+
+        private void CharmHintKeepsClear117(string scope)
+        {
+            Canvas.ForceUpdateCanvases();
+            var paper = FindActive<RectTransform>("CharmHint117"); var box = V06ScreenRect(paper);
+            var words = FindActive<TextMeshProUGUI>("CharmHintText117"); words.ForceMeshUpdate();
+            Assert.That(words.text, Is.EqualTo("现在可以解除本关首领的减益"), scope);
+            Assert.That(words.textInfo.lineCount, Is.EqualTo(1), scope);
+            Rect close = V06ScreenRect((RectTransform)Button("DismissCharmHint117").transform), icon = V06ScreenRect((RectTransform)paper.Find("Icon_I08"));
+            foreach (var glyph in W11bGlyphRects(words))
+                Assert.That(glyph.Overlaps(close) || glyph.Overlaps(icon) || glyph.xMin < box.xMin || glyph.xMax > box.xMax || glyph.yMin < box.yMin || glyph.yMax > box.yMax, Is.False, scope + ": the sentence is whole");
+            foreach (var other in W14Main.GetComponentsInChildren<UnityEngine.UI.Button>(false).Where(b => !b.transform.IsChildOf(paper)))
+                Assert.That(box.Overlaps(V06ScreenRect((RectTransform)other.transform)), Is.False, scope + ": the paper covers " + other.name);
+            foreach (var die in app.Session.State.dice)
+                Assert.That(box.Overlaps(V06ScreenRect(FindActive<RectTransform>("Die_" + die.dieId))), Is.False, scope + ": the paper covers " + die.dieId);
+            foreach (var label in W14Main.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !t.transform.IsChildOf(paper) && !string.IsNullOrWhiteSpace(t.text)))
+                foreach (var glyph in W11bGlyphRects(label)) Assert.That(box.Overlaps(glyph), Is.False, scope + ": the paper covers words of " + label.name);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator PLAY_V117_S2_F7_TheCharmIsPointedOutOnceInABossStage()
+        {
+            bool had = PlayerPrefs.HasKey(GameApp.CharmHintPref117); string kept = PlayerPrefs.GetString(GameApp.CharmHintPref117, "");
+            PlayerPrefs.DeleteKey(GameApp.CharmHintPref117);
+            try
+            {
+                yield return CharmRun117(2);
+                Assert.That(CharmPointed117(), Is.True);
+                Assert.That(FindActive<RectTransform>("ItemReady117_" + app.Session.State.inventory.First(i => i.contentId == "I06").instanceId).GetComponentsInChildren<Art072Pulse>().Any(p => p.enabled), Is.False, "only the charm's ring pulses");
+                CharmHintKeepsClear117("default");
+                yield return WithShopStyles117(() => Pictures());
+
+                // Closed: gone for this stage, also after the game was closed and continued; the charm stays usable.
+                Click("DismissCharmHint117");
+                Assert.That(CharmPointed117(), Is.False);
+                app.Refresh();
+                Assert.That(CharmPointed117(), Is.False);
+                Assert.That(ItemsAnswer117("closed")["I08"], Is.Null);
+                yield return LoadBootstrap(); Click("ContinueRun"); yield return W11Settle();
+                Assert.That(app.Session.State.phase, Is.EqualTo("HandReady"));
+                Assert.That(CharmPointed117(), Is.False, "the same stage after a reload");
+
+                // The next boss stage of the same run says it again; the roll ends it.
+                yield return CharmRun117(5);
+                Assert.That(CharmPointed117(), Is.True, "the next boss stage");
+                Click("Roll"); app.SkipVisual(); yield return WaitForIdle(); yield return W11Settle();
+                Assert.That(CharmPointed117(), Is.False, "after the first roll");
+                Assert.That(app.Session.ItemUseError(app.Session.State.inventory.First(i => i.contentId == "I08").instanceId), Is.Not.Null);
+
+                // Using the charm ends it as well.
+                yield return CharmRun117(8);
+                Assert.That(CharmPointed117(), Is.True);
+                Click("Item_" + app.Session.State.inventory.First(i => i.contentId == "I08").instanceId); Click("Use"); yield return WaitForIdle(); yield return W11Settle();
+                Assert.That(app.Session.State.stage.modifierNullified, Is.True);
+                Assert.That(HasActive("CharmHint117"), Is.False);
+
+                // Without a charm, and with one in a stage that has no boss, nothing is said.
+                yield return CharmRun117(5, false);
+                Assert.That(HasActive("CharmHint117"), Is.False, "no charm");
+                W11Apply(ItemScene117(new[] { "I08", "I06" }, 0, false)); yield return W11Settle();
+                Assert.That(HasActive("CharmHint117"), Is.False, "an ordinary stage");
+            }
+            finally
+            {
+                if (had) PlayerPrefs.SetString(GameApp.CharmHintPref117, kept); else PlayerPrefs.DeleteKey(GameApp.CharmHintPref117);
+                PlayerPrefs.Save();
+            }
+
+            IEnumerator Pictures()
+            {
+                foreach (string theme in ScreenThemes24)
+                {
+                    app.ApplyTheme11(theme); RefreshLayout11();
+                    yield return Art073Settle(.3f);
+                    CharmHintKeepsClear117(theme);
+                    yield return FixShot117("f7-charm-" + theme);
+                }
+            }
+        }
         // ================================================================== F8: a run of an older version
         private void OldVersionSave117(string payload)
             => File.WriteAllText(app.SaveLocation, "{\"schema\":11,\"config\":\"p1.1.5\",\"payload\":\"" + payload.Replace("\"", "\\\"") + "\",\"sha256\":\"older-version\"}");

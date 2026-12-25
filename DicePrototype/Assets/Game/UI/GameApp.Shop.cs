@@ -66,7 +66,7 @@ namespace DiceCraft
             // locked die; the 撤回 button there sends UnlockDie, and the rules pick the source. Whether it can be used
             // now is the session's unlock quote.
             bool keyRing=item.contentId=="I13";
-            string reason=selling?null:Art07ItemUnavailable(item);
+            string reason=selling?null:ItemRefusal117(item);
             if(keyRing&&!selling)Art07DetailSection(list,"Usage111","用法",KeyRingUsage111(item),ref y,672,true);
             Art07DetailSection(list,"UseState",selling?"出售结果":"当前状态",selling?"卖出得 1 金币。":reason??(Config.Consumable(item.contentId).initialUses>1?"现在可以使用（还剩 "+item.usesRemaining+" 次，用完才消失）。":"现在可以使用（用后消失）。"),ref y,672,true); // p1.1.1 (W7a): the key ring has several uses
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
@@ -81,23 +81,6 @@ namespace DiceCraft
                 else if(item.contentId=="I03")RemoteTargets(item);
                 else{CloseModal();Send(new SessionCommand{kind=CommandKind.UseItem,itemInstanceId=item.instanceId});}
             },UiKit.Paper,reason==null);
-        }
-        private string Art07ItemUnavailable(OwnedItem item)
-        {
-            if(IsBusy||Session.HasPendingSave)return "等待当前操作完成。";
-            if(Session.PendingIds.Length>0)return "先锁定或取消选中的骰子。";
-            var s=ViewState;var h=s.hand;
-            if(s.phase!="HandReady"&&s.phase!="Selecting")return "此道具只能在关内使用。";
-            if(item.contentId!="I08"&&ControllerRules.ModifierHas(Config,Session.CurrentModifierId,"NoItems"))return "首领减益“徒手”：本关不能使用道具。";
-            switch(item.contentId)
-            {
-                case "I01":return !h.hasRolled||h.orderedLockedIds.Count==0?"需要先掷骰并锁定至少 1 颗骰子。":h.redWave?"本手已经生效。":h.blueWave?"本手已经用了蓝色浪潮。":null;
-                case "I02":return s.phase!="HandReady"?"本手第一次掷骰前才能用。":DiceCraft.Presentation.ShopLootView116.TemporaryDiceFull(Config,s); // v1.1.6 (W7b): the temporary cap is 4 with a diamond 雇佣兵 (ControllerRules.TemporaryDiceCap)
-                case "I03":return h.rollsRemaining<=0?"需要至少一次剩余投掷。":s.dice.Count(d=>!h.orderedLockedIds.Contains(d.dieId))<2?"需要骰池里有 2 颗骰子。":null;
-                case "I04":return h.largeBuff?"本手已经生效。":h.rollsRemaining<=0||!s.dice.Any(d=>!h.orderedLockedIds.Contains(d.dieId)&&d.faces.Any(f=>f.permanentPip==6))?"需要骰池里有带 6 点面的骰子，且本手还能掷。":null;
-                case "I05":return h.smallBuff?"本手已经生效。":h.rollsRemaining<=0||!s.dice.Any(d=>!h.orderedLockedIds.Contains(d.dieId)&&d.faces.Any(f=>f.permanentPip==1))?"需要骰池里有带 1 点面的骰子，且本手还能掷。":null;
-                default:return ItemUnavailable10(item);
-            }
         }
         private const string UnavailableShopReason16="这件商品暂时不能购买。";
 

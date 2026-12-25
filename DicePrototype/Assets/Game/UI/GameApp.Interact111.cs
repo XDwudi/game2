@@ -178,13 +178,6 @@ namespace DiceCraft
             // The label keeps a whole line's height, centred on the box: the digit's ink sits inside the box.
             NoWrap11(UiKit.Text(mark,"Count",count,0,(h-line)*.5f,w,line,font,LabelOn11(mark,UiKit.Paper),TextAlignmentOptions.Center)).raycastTarget=false;
         }
-        /// <summary>Why no locked die can be taken back right now (the key ring's state line and its lock mark), or null
-        /// when the session would accept an unlock. With a free unlock left the rules use that first.</summary>
-        private string KeyRingState111()
-        {
-            var view=UnlockQuote111(null);
-            return view.available?null:UnlockReason111(view);
-        }
         /// <summary>How the key ring is used, for its details (it has no 使用 command of its own).</summary>
         private string KeyRingUsage111(OwnedItem item)
             =>"点一颗已锁定的骰子，再按“撤回”，它就回到骰池（可以重掷，也可以再锁定）。每次用掉 1 次，还剩 "+item.usesRemaining+" 次，用完才消失。"+DiceCraft.Presentation.ShopLootView116.KeyRingFreeNote(Config,NameOf("C154"),FreeUnlocksPerHand116); // v1.1.6 (W7b): a diamond 回心转意 has 2 a hand

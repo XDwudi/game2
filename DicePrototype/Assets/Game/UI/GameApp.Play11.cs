@@ -238,7 +238,7 @@ namespace DiceCraft
         private void Gameplay11()
         {
             var s=ViewState;
-            DrawCards11();DrawStageCard11();DrawTray11();DrawResources11();DrawSubmit11();ScorePanel();DrawSettle11();DrawActions11();
+            DrawCards11();DrawStageCard11();DrawTray11();DrawResources11();DrawSubmit11();ScorePanel();DrawSettle11();DrawActions11();DrawCharmHint117();
         }
 
         // ---------------------------------------------------------------- cards (Cards11)
@@ -624,17 +624,20 @@ namespace DiceCraft
             {
                 float px=x+i*(size+gap),py=y+34;
                 if(i>=s.inventory.Count){PixelFrame114.Attach(UiKit.Ring(main,"ItemEmpty"+i,px,py,size,size,UiKit.PanelLight).GetComponent<Image>());continue;} // S2 (F9): no smear in the middle of its sides
-                var item=s.inventory[i];var b=UiKit.Button(main,"Item_"+item.instanceId,"",px,py,size,size,()=>ShowOwned(item,false),!IsBusy);
+                var item=s.inventory[i];string refused=ItemRefusal117(item); // S2 (F7): lit when it can be used now, dimmed when the rules refuse it, both by the session's answer
+                if(refused==null)ItemReady117(item,px,py,size);
+                var b=UiKit.Button(main,"Item_"+item.instanceId,"",px,py,size,size,()=>ShowOwned(item,false),!IsBusy);
                 ItemCell117(b);
                 Icon(b.transform,item.contentId,6,5,size-12);
+                if(refused!=null&&refused!=ItemWait117)DimItem117(b);
                 ItemUses111(b.transform,item,size,Mathf.Min(10,gap-1),6); // v1.1.1 (W7b): the key ring shows its 1 to 3 uses; W9b: off the icon, over the slot's corner (12 units to 查看骰子)
-                Art07AttachTooltip(b,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),Art07ItemUnavailable(item)??"可使用 · 点击查看完整说明",()=>ShowOwned(item,false));
-                if(Art07ItemUnavailable(item)!=null)
+                Art07AttachTooltip(b,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),refused??"可使用 · 点击查看完整说明",()=>ShowOwned(item,false));
+                if(refused!=null)
                 {
                     var mark=UiKit.Frame(b.transform,"UnavailableLock",size-26,0,26,28,UiKit.Background,UiKit.PanelLight);
                     var symbol=UiKit.Box(mark,"Lock",3,3,20,22,Color.white).GetComponent<Image>();symbol.sprite=UiKit.Template("ui_icon_lock");symbol.raycastTarget=false;
                 }
-                if(noItems)
+                if(refused==GameSession.ItemsForbidden)
                 {
                     var slash=UiKit.Box(b.transform,"NoItemsSlash11",-4,size*.5f-2,size*1.3f,4,UiKit.Boss);slash.pivot=new Vector2(.5f,.5f);slash.anchoredPosition=new Vector2(size*.5f,-size*.5f);slash.localRotation=Quaternion.Euler(0,0,45);
                 }
