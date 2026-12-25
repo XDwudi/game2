@@ -42,7 +42,7 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V116_Config_IsP116WithSevenLootKindsTwentyNineUniqueCardsAndDiamondParametersOnEveryCard()
         {
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.6")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(12));
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.7")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(13)); // T-103
             Assert.That(cfg.lootKinds.Select(k => k.id), Is.EqualTo(new[] { "L1", "L2", "L3", "L4", "L5", "L6", "L7" }));
             // 4-a: the six older kinds keep their weights (100 together); the diamond upgrade weighs 15 and takes one pick.
             Assert.That(cfg.lootKinds.Where(k => k.id != "L7").Sum(k => k.weight), Is.EqualTo(100)); Assert.That(cfg.Loot("L7").weight, Is.EqualTo(15)); Assert.That(cfg.Loot("L7").picks, Is.EqualTo(1));
@@ -53,12 +53,13 @@ namespace DiceCraft.Core.Tests
             // 6.1, 6.2: the two one-star changes of this version.
             Assert.That(cfg.Controller("C158").parameters.maxRepeatedScores, Is.EqualTo(20)); Assert.That(cfg.Controller("C158").parameters.echoMultiplier100, Is.EqualTo(112));
             Assert.That(cfg.Controller("C151").parameters.additivePerEmptyOrdinarySlot100, Is.EqualTo(150)); Assert.That(cfg.Controller("C151").parameters.multiplierPerEmptyOrdinarySlot100, Is.EqualTo(150));
-            // 9, 10: parsed and validated only in M1A.
-            Assert.That(cfg.startingSets.Select(s => s.id), Is.EqualTo(new[] { "std", "red", "blue", "ladder", "elite", "crowd" }));
-            Assert.That(cfg.startingSets.Select(s => s.dice.Length), Is.EqualTo(new[] { 5, 5, 5, 5, 4, 6 })); Assert.That(cfg.startingSets.All(s => s.dice.All(d => d.faces.Length == 6)), Is.True);
-            Assert.That(cfg.startingSets[3].dice[0].faces.Select(f => f.pipValue), Is.EqualTo(new[] { 1, 1, 2, 2, 3, 3 })); Assert.That(cfg.startingSets[3].startControllerIds, Is.EqualTo(new[] { "C83" }));
+            // T-104 (RULES_DELTA v117 4): seven starting sets; no set gives a card, a colour level or a roll any more.
+            Assert.That(cfg.startingSets.Select(s => s.id), Is.EqualTo(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }));
+            Assert.That(cfg.startingSets.Select(s => s.dice.Length), Is.EqualTo(new[] { 5, 5, 3, 5, 5, 5, 5 })); Assert.That(cfg.startingSets.All(s => s.dice.All(d => d.faces.Length == (s.id == "oct" ? 8 : 6))), Is.True);
+            Assert.That(cfg.startingSets[3].dice[0].faces.Select(f => f.pipValue), Is.EqualTo(new[] { 1, 1, 1, 2, 2, 2 })); Assert.That(cfg.startingSets.All(s => s.startControllerIds.Length == 0), Is.True);
             Assert.That(cfg.startingSets[1].dice[0].faces.Select(f => f.colorId), Is.EqualTo(new[] { "red", "red", "blue", "red", "blue", "blue" }));
-            Assert.That(cfg.startingSets[2].colorLevels.all_blue, Is.EqualTo(2)); Assert.That(cfg.startingSets[4].rollsPerHandDelta, Is.EqualTo(1)); Assert.That(cfg.startingSets[5].maxOrdinaryControllerSlots, Is.EqualTo(6));
+            Assert.That(cfg.startingSets.All(s => s.colorLevels.all_blue == 0 && s.colorLevels.all_red == 0 && s.rollsPerHandDelta == 0), Is.True);
+            Assert.That(cfg.startingSets.Select(s => s.initialControllerSlots + "/" + s.maxOrdinaryControllerSlots), Is.EqualTo(new[] { "5/7", "4/6", "4/6", "5/7", "5/7", "4/6", "4/6" }));
             // g = 4, q = 1: W6 calibration of 2026-12-18 (TEST_CHANGES E-01; the CP0 initial value was 200 / 110).
             Assert.That(cfg.endless.growth100, Is.EqualTo(400)); Assert.That(cfg.endless.growthStep100, Is.EqualTo(100)); Assert.That(cfg.endless.excludedModifierIds, Is.EqualTo(new[] { "B31" }));
         }
@@ -98,13 +99,14 @@ namespace DiceCraft.Core.Tests
             Assert.Throws<ArgumentException>(() => GameConfig.ValidateJson(Swap(raw, "\"pipValue\": 1,\n            \"colorId\": \"red\"", "\"pipValue\": 1")), "a face without a colour");
             // A die of a starting set is a bare array of faces in the file and an object with `faces` after the preparation.
             Assert.That(raw, Does.Not.Contain("\"faces\":[{")); Assert.That(GameConfig.PrepareJsonForUnity(raw), Does.Contain("{\"faces\":["));
-            Assert.That(Read().startingSets.Sum(s => s.dice.Length), Is.EqualTo(30));
+            Assert.That(Read().startingSets.Sum(s => s.dice.Length), Is.EqualTo(33)); // T-104
         }
 
         [Test]
         public void V116_Config_TheCheckRefusesEachBrokenP116Fact()
         {
             Rejects(c => c.configVersion = "p1.1.5", "Unsupported config/save version."); Rejects(c => c.saveSchemaVersion = 11, "Unsupported config/save version.");
+            Rejects(c => c.configVersion = "p1.1.6", "Unsupported config/save version."); Rejects(c => c.saveSchemaVersion = 12, "Unsupported config/save version."); // T-103
             Rejects(c => c.shop.uniqueControllerIds = c.shop.uniqueControllerIds.Take(25).ToArray(), "Unique multiplier cards.");
             Rejects(c => c.lootKinds = c.lootKinds.Take(6).ToArray(), "Missing/wrong entry count.");
             Rejects(c => c.diamondLoot.firstCycle = 2, "Diamond loot schedule."); Rejects(c => c.diamondLoot.maxPerMainRun = 3, "Diamond loot schedule.");
@@ -121,7 +123,7 @@ namespace DiceCraft.Core.Tests
             Rejects(c => c.startingSets[0].dice = c.startingSets[0].dice.Take(4).ToArray(), "The standard set must equal diceDefinition x initialDiceCount");
             Rejects(c => c.startingSets[1].dice[0].faces = c.startingSets[1].dice[0].faces.Take(5).ToArray(), "Starting set dice: red");
             Rejects(c => c.startingSets[1].dice[0].faces[0].pipValue = 7, "Starting set dice: red"); Rejects(c => c.startingSets[3].startControllerIds = new[] { "C999" }, "Starting set cards: ladder");
-            Rejects(c => c.startingSets[5].maxOrdinaryControllerSlots = 8, "Starting set limits: crowd");
+            Rejects(c => c.startingSets[5].maxOrdinaryControllerSlots = 8, "Starting set limits: gold"); // T-104
             Rejects(c => c.endless.growth100 = 100, "Endless numbers."); Rejects(c => c.endless.normalRatio100 = 80, "Endless numbers."); Rejects(c => c.endless.excludedModifierIds = new[] { "B99" }, "Endless modifier pool.");
         }
 

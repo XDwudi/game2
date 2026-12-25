@@ -131,6 +131,24 @@ namespace DiceCraft.Tests
                 "E07ControlReplay.cs changed after the reference was written: run tools/v116_e07_reference.py write and review the change");
         }
 
+        /// <summary>v1.1.7 (T-106): E07ControlReplay.Run with one thing taken out of the text: the field `trait` p1.1.7 added,
+        /// while it holds nothing. The canonicaliser and the reference are not touched (the reference pins the hash of the
+        /// canonicaliser), so this is written here.</summary>
+        private static List<E07ControlReplay.Step> Run(GameSession session, string traceJson)
+        {
+            var steps = new List<E07ControlReplay.Step>(); int n = 0;
+            foreach (var raw in List(Obj(E07ControlReplay.Json.Parse(traceJson))["steps"]))
+            {
+                n++; var c = P116Recordings.Command(Obj(raw), "e07_" + n, session.State == null ? 0 : session.State.actionSequence);
+                if (c.kind == CommandKind.ConfirmLocks) foreach (var id in c.dieIds) session.TogglePending(id);
+                var r = session.Execute(c); string outcome = r.accepted ? "ok" : "no:" + r.error;
+                string text = n + " " + c.kind + " " + outcome + "\n " + E07ControlReplay.StateText(session.State).Replace("trait=null;", "") + "\n";
+                steps.Add(new E07ControlReplay.Step { index = n, kind = c.kind.ToString(), outcome = outcome, hash = P116Recordings.Sha256(text) });
+                if (!r.accepted) break;
+            }
+            return steps;
+        }
+
         [TestCase(0)]
         [TestCase(1)]
         public void P115TraceReplaysUnderTheControl(int index)
@@ -142,7 +160,7 @@ namespace DiceCraft.Tests
             Assert.That(expected.Count, Is.EqualTo((long)trace["stepCount"]));
 
             var session = GameSession.ForE07Control(Control(), new MemorySaveStore());
-            var actual = E07ControlReplay.Run(session, text);
+            var actual = Run(session, text);
             int same = 0;
             while (same < Math.Min(actual.Count, expected.Count) && actual[same].kind == (string)expected[same]["kind"] && actual[same].outcome == (string)expected[same]["outcome"] && actual[same].hash == (string)expected[same]["hash"]) same++;
             if (same < expected.Count)

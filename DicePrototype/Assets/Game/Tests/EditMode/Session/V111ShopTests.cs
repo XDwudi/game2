@@ -978,8 +978,10 @@ namespace DiceCraft.Tests
         [Test] public void V111_ANewRunIsTheCurrentSchemaAndOlderSavesAreRefused()
         {
             // p1.1.5 RULES_DELTA 9: schema 11 (T-005). p1.1.6 (RULES_DELTA v116 1, 12-d): schema 12; a p1.1.5 save is refused.
-            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(12)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.6")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(12));
-            AssertRejected(s, x => x.saveSchemaVersion = 11, "the p1.1.5 structure"); AssertRejected(s, x => x.saveSchemaVersion = 13, "a newer structure");
+            // p1.1.7 (RULES_DELTA v117 1; T-103): schema 13; a p1.1.6 save is refused too.
+            var s = New(); Assert.That(s.State.saveSchemaVersion, Is.EqualTo(13)); Assert.That(s.State.configVersion, Is.EqualTo("p1.1.7")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(13));
+            AssertRejected(s, x => x.saveSchemaVersion = 11, "the p1.1.5 structure"); AssertRejected(s, x => x.saveSchemaVersion = 14, "a newer structure");
+            AssertRejected(s, x => x.saveSchemaVersion = 12, "the p1.1.6 structure"); AssertRejected(s, x => x.configVersion = "p1.1.6", "the p1.1.6 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 12; x.configVersion = "p1.1.6"; }, "a p1.1.6 save");
             AssertRejected(s, x => x.configVersion = "p1.1.5", "the p1.1.5 rules"); AssertRejected(s, x => { x.saveSchemaVersion = 11; x.configVersion = "p1.1.5"; }, "a p1.1.5 save");
             AssertRejected(s, x => x.difficultyId = "D9", "an unknown difficulty"); AssertRejected(s, x => x.difficultyId = null, "no difficulty");
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);

@@ -30,8 +30,9 @@ namespace DiceCraft.Presentation.Tests
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
         // v1.1.6 (docs/specs/v116/RULES_DELTA.md 9.3-c; TEST_CHANGES 4, M2): a write makes the file "schema" 2 with a "sets"
         // member, every starting set with its tier and its endless table; here only the standard set has a tier.
+        // v1.1.7 (docs/specs/v117/RULES_DELTA.md 4; T-108): the seven sets.
         private static string Sets(int stdTier) => "{\"std\":{\"highestDifficultyCleared\":" + stdTier + ",\"endless\":{}}"
-            + string.Concat(new[] { "red", "blue", "ladder", "elite", "crowd" }.Select(id => ",\"" + id + "\":{\"highestDifficultyCleared\":0,\"endless\":{}}")) + "}";
+            + string.Concat(new[] { "red", "elite", "ladder", "pairs", "gold", "oct" }.Select(id => ",\"" + id + "\":{\"highestDifficultyCleared\":0,\"endless\":{}}")) + "}";
 
         [Test] public void V115_D02_ANewPlayerCanOnlyChooseTheFirstTier()
         {

@@ -23,7 +23,7 @@ namespace DiceCraft.Core
         /// <summary>Section 9.1: in these first shop cycles the low-price guarantee card carries no enchantment and draws no ticket.</summary>
         private const int GuaranteeWithoutEnchantmentCycles = 2;
 
-        private int ShopCapacity(RunState s) { return s.isDebug && s.debugCapacityOverride > 0 ? s.debugCapacityOverride : ControllerRules.Capacity(s.controllers, cfg, false, ActiveBindings(s), StageBudgetRules(s)); }
+        private int ShopCapacity(RunState s) { return s.isDebug && s.debugCapacityOverride > 0 ? s.debugCapacityOverride : ControllerRules.Capacity(s.controllers, cfg, false, ActiveBindings(s), StageBudgetRules(s), s.trait); }
         private int PermanentCount(RunState s) { return s.dice.Count(x => x.lifetime == "permanent"); }
         private int Level(RunState s, string id) { return s.handLevels.Concat(s.colorLevels).First(x => x.handId == id).level; }
         private IEnumerable<string> StudyIds(RunState s) { return cfg.handDefinitions.Select(h => h.id).Concat(cfg.colorDefinitions.Select(h => h.id)).Where(id => IsHandLegal(s, id)); }
@@ -255,11 +255,12 @@ namespace DiceCraft.Core
         /// same-name controller offers (sampling without replacement across the shelf and the gift groups).
         /// v1.1.1 section 9.3: the other one drops a unique multiplier card while a copy of it is held (whatever its
         /// price, enchantment or disabled state). It applies to the first shelf, a refresh, an added shelf slot, L1 and L2.
+        /// v1.1.7 (docs/specs/v117/RULES_DELTA.md 3-d): nor is the card of the run's trait ever a candidate, in the same places.
         /// </summary>
         private ControllerDefinition[] ControllerCandidates(RunState s, IEnumerable<string> excluded = null)
         {
             var omit = new HashSet<string>(excluded ?? Array.Empty<string>(), StringComparer.Ordinal);
-            return cfg.controllers.Where(x => !omit.Contains(x.id) && !ControllerRules.OwnsUniqueController(s.controllers, x.id, cfg)).OrderBy(x => x.id, StringComparer.Ordinal).ToArray();
+            return cfg.controllers.Where(x => !omit.Contains(x.id) && !IsTrait(s, x.id) && !ControllerRules.OwnsUniqueController(s.controllers, x.id, cfg)).OrderBy(x => x.id, StringComparer.Ordinal).ToArray();
         }
 
         /// <summary>
@@ -398,17 +399,17 @@ namespace DiceCraft.Core
         {
             var def = cfg.Loot(kind); var group = NewGroup(s, "LOOT", kind, def.picks); const int choices = 3;
             // v1.1: controller loot may repeat an owned definition; it still never repeats a controller on the shelf.
-            // v1.1.1 section 9.3: L1 and L2 never offer a unique multiplier card that is held.
+            // v1.1.1 section 9.3: L1 and L2 never offer a unique multiplier card that is held. v1.1.7 (3-d): nor the trait's card.
             var shelf = new HashSet<string>(s.shop.offers.Where(o => o.category == "controller").Select(o => o.contentId), StringComparer.Ordinal);
             switch (kind)
             {
                 case "L1":
-                    foreach (string id in PickUniform(s, rng, cfg.controllers.Where(c => c.rarity == "rare" && !shelf.Contains(c.id) && !ControllerRules.OwnsUniqueController(s.controllers, c.id, cfg)).Select(c => c.id), choices, "LootController"))
+                    foreach (string id in PickUniform(s, rng, cfg.controllers.Where(c => c.rarity == "rare" && !shelf.Contains(c.id) && !IsTrait(s, c.id) && !ControllerRules.OwnsUniqueController(s.controllers, c.id, cfg)).Select(c => c.id), choices, "LootController"))
                         AddLootController(s, group, id, "none");
                     break;
                 case "L2":
                     {
-                        var pool = cfg.controllers.Where(c => !shelf.Contains(c.id) && !ControllerRules.OwnsUniqueController(s.controllers, c.id, cfg)).OrderBy(c => c.id, StringComparer.Ordinal).ToList();
+                        var pool = cfg.controllers.Where(c => !shelf.Contains(c.id) && !IsTrait(s, c.id) && !ControllerRules.OwnsUniqueController(s.controllers, c.id, cfg)).OrderBy(c => c.id, StringComparer.Ordinal).ToList();
                         for (int i = 0; i < choices && pool.Count > 0; i++)
                         {
                             var trace = DrawRaw(s, rng, "shop", "LootController", s.shop.generationId, pool.Sum(c => c.offerWeight)); int draw = trace.rawTicket; var picked = pool[0];
@@ -493,7 +494,9 @@ namespace DiceCraft.Core
         }
         /// <summary>v1.1.3 (RULES_DELTA 7) special dice templates: 0 精铸骰 (one pip, faces coloured at random, two random
         /// gilded faces), 1 朱红骰 (one pip, all red), 2 鎏金骰 (the standard die, all six faces gilded), 3 琉璃骰 (one pip,
-        /// faces coloured at random, glass). Gilding adds the gilding weight, as U06 does.</summary>
+        /// faces coloured at random, glass). Gilding adds the gilding weight, as U06 does.
+        /// v1.1.7 (docs/specs/v117/RULES_DELTA.md 2.5-e): a one-pip die of 7 or 8 is made eight-sided, one of 1 to 6 stays
+        /// six-sided; its colours and gilded faces are drawn over the faces it has. The gilded die is always the standard d6.</summary>
         private const int SpecialDieTemplates = 4, SpecialCast = 0, SpecialRed = 1, SpecialGilded = 2, SpecialGlass = 3;
         /// <summary>v1.1.3 (RULES_DELTA 7): the printed pips of all permanent faces ranked by count, then by pip, highest
         /// first; a pip that appears on no face never ranks. The k-th one-pip die of a loot group takes rank k.</summary>
@@ -504,6 +507,7 @@ namespace DiceCraft.Core
         private DieInstance GenerateSpecialDie(RunState s, GameRng rng, int template, int pip)
         {
             var d = DiceFactory.CreateStandard(cfg, 1); d.dieId = ""; d.createdSerial = 0; d.isGlass = false;
+            if (pip > cfg.maxPipValue) d.faces = DiceFactory.StandardFaces(cfg.DieKind(GameConfig.EightSidedKindId));
             var faces = d.faces.OrderBy(x => x.faceId, StringComparer.Ordinal).ToArray();
             foreach (var f in faces) { f.texture = "none"; f.isGold = false; f.baseWeight = 1; }
             if (template == SpecialGilded) { foreach (var f in faces) Gild(f); return d; }
@@ -514,7 +518,7 @@ namespace DiceCraft.Core
             }
             if (template == SpecialCast)
             {
-                int first = DrawRaw(s, rng, "shop", "SpecialGold", "L5", 6).rawTicket, second = DrawRaw(s, rng, "shop", "SpecialGold", "L5", 5).rawTicket;
+                int first = DrawRaw(s, rng, "shop", "SpecialGold", "L5", faces.Length).rawTicket, second = DrawRaw(s, rng, "shop", "SpecialGold", "L5", faces.Length - 1).rawTicket;
                 if (second >= first) second++;
                 Gild(faces[first]); Gild(faces[second]);
             }
@@ -595,13 +599,27 @@ namespace DiceCraft.Core
             }
         }
 
+        /// <summary>
+        /// A random new die (the shop's added die, C116). v1.1.7 (docs/specs/v117/RULES_DELTA.md 2.5-a to 2.5-c): the template
+        /// first; then, only in a run whose set sells eight-sided dice, one ticket 1-100 for the kind (at most shopD8Percent:
+        /// eight-sided), so every other run draws exactly what it always did; then pip and colour face by face in face id order,
+        /// the pip from the template's range of the kind.
+        /// </summary>
         private DieInstance GenerateDie(RunState s, GameRng rng, string stream = "shop")
         {
             var weights = cfg.generation.newDieTemplateWeights;
             int selection = DrawRaw(s, rng, stream, "DieTemplate", "O03", weights.random + weights.low + weights.high).rawTicket;
-            int[] range = selection < weights.random ? cfg.generation.pipRange
-                : selection < weights.random + weights.low ? cfg.generation.lowRange : cfg.generation.highRange;
+            var kind = cfg.DieKind(GameConfig.SixSidedKindId); int percent = RunSet(s).shopD8Percent;
+            if (percent > 0)
+            {
+                var trace = DrawRaw(s, rng, stream, "DieKind", "O03", 100);
+                if (trace.rawTicket + 1 <= percent) kind = cfg.DieKind(GameConfig.EightSidedKindId);
+                trace.rawValue = trace.appliedValue = kind.id;
+            }
+            int[] range = selection < weights.random ? kind.pipRange
+                : selection < weights.random + weights.low ? kind.lowRange : kind.highRange;
             var d = DiceFactory.CreateStandard(cfg, 1); d.dieId = ""; d.createdSerial = 0;
+            if (kind.id != GameConfig.SixSidedKindId) d.faces = DiceFactory.StandardFaces(kind);
             foreach (var f in d.faces.OrderBy(x => x.faceId, StringComparer.Ordinal))
             {
                 f.permanentPip = range[0] + DrawRaw(s, rng, stream, "DiePip", f.faceId, range[1] - range[0] + 1).rawTicket;
@@ -611,16 +629,18 @@ namespace DiceCraft.Core
             d.isGlass = false; return d;
         }
 
+        /// <summary>The base price of a new die. v1.1.7 (RULES_DELTA 2.5-d): the thresholds are those of the die's kind; the four
+        /// premiums, the base price and the maximum are the same for both.</summary>
         public int QuoteNewDie(DieInstance die, List<string> reasons = null)
         {
-            int price = cfg.generation.newDieBasePrice;
+            var kind = cfg.KindOf(die.faces); int price = cfg.generation.newDieBasePrice;
             if (reasons != null) reasons.Add("基础 " + price);
             int sum = die.faces.Sum(f => f.permanentPip);
-            if (sum >= cfg.generation.highSumThreshold) { price += cfg.generation.highSumPremium; if (reasons != null) reasons.Add("高点数 +" + cfg.generation.highSumPremium); }
-            if (sum <= cfg.generation.smallSumThreshold) { price += cfg.generation.smallSumPremium; if (reasons != null) reasons.Add("小点数 +" + cfg.generation.smallSumPremium); }
-            if (die.faces.GroupBy(f => f.permanentPip).Max(g => g.Count()) >= cfg.generation.maxRepeatThreshold)
+            if (sum >= kind.highSumThreshold) { price += cfg.generation.highSumPremium; if (reasons != null) reasons.Add("高点数 +" + cfg.generation.highSumPremium); }
+            if (sum <= kind.smallSumThreshold) { price += cfg.generation.smallSumPremium; if (reasons != null) reasons.Add("小点数 +" + cfg.generation.smallSumPremium); }
+            if (die.faces.GroupBy(f => f.permanentPip).Max(g => g.Count()) >= kind.maxRepeatThreshold)
             { price += cfg.generation.maxRepeatPremium; if (reasons != null) reasons.Add("重复点数 +" + cfg.generation.maxRepeatPremium); }
-            if (die.faces.GroupBy(f => f.baseColor).Max(g => g.Count()) >= cfg.generation.sameColorThreshold)
+            if (die.faces.GroupBy(f => f.baseColor).Max(g => g.Count()) >= kind.sameColorThreshold)
             { price += cfg.generation.sameColorPremium; if (reasons != null) reasons.Add("颜色集中 +" + cfg.generation.sameColorPremium); }
             return Math.Min(cfg.generation.maxNewDieBasePrice, price);
         }
@@ -666,7 +686,7 @@ namespace DiceCraft.Core
                 case "U06": return !face.isGold;
                 // v1.1.3 (RULES_DELTA 5): U07 is retired and never a legal upgrade.
                 // v1.0
-                case "U08": return face.permanentPip < cfg.maxPipValue;
+                case "U08": return face.permanentPip < cfg.MaxPip(die); // v1.1.7 (2.2-a): 6 or 8, by the die's kind
                 case "U09": return face.permanentPip > cfg.minPipValue;
                 case "U10": return face.baseWeight < cfg.maxFaceWeight;
                 case "U11": { var opposite = die.faces.First(f => f.faceId == cfg.Opposite(face.faceId)); return opposite.permanentPip != face.permanentPip || opposite.baseColor != face.baseColor; }

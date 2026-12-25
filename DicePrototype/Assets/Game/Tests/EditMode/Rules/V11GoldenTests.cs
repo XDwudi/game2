@@ -97,7 +97,7 @@ namespace DiceCraft.Core.Tests
             var slice = Slice(); var historical = HistoricalScoringCards();
             Assert.That(V113Golden.Str(V113Golden.Header, "schema"), Is.EqualTo(V113Golden.Schema));
             Assert.That(V113Golden.Str(V113Golden.Header, "configVersion"), Is.EqualTo(V113Golden.ConfigVersion));
-            Assert.That(config.configVersion, Is.EqualTo(V113Golden.ConfigVersion));
+            Assert.That(config.configVersion, Is.EqualTo(V113Golden.RulesVersion)); // T-102
             // All 455 p1.1.0 inputs of the p1.1.1 file are carried: none of them uses a modifier retired by p1.1.2.
             Assert.That(slice.Length, Is.GreaterThanOrEqualTo(455));
             Assert.That(slice.Select(c => c.originId).Distinct().Count(), Is.EqualTo(slice.Length), "Golden case IDs must be unique.");

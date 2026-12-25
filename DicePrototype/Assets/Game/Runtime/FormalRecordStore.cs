@@ -53,6 +53,10 @@ namespace DiceCraft
     /// whose "schema" is not 1 or 2 (a newer one included) or whose "sets" is not an object is damaged, read as above (the
     /// backup when it is sound, else nothing: the standard set at tier 1), and replaced at the next formal note. Every value
     /// only rises, and a write takes the higher of each value the file and memory hold, as before.
+    ///
+    /// v1.1.7 (docs/specs/v117/RULES_DELTA.md 4-e, 4-f): the seven sets of that version. red, elite and ladder keep their ids
+    /// and so their records; pairs, gold and oct start without one. blue and crowd are ids this version does not know, so
+    /// their members are kept as written, after the starting sets, and nothing shows them.
     /// </summary>
     public sealed class FormalRecordStore
     {
@@ -230,7 +234,7 @@ namespace DiceCraft
         public static int SetIndex(string setId) => string.IsNullOrEmpty(setId) ? 0 : Array.IndexOf(SetIds, setId);
         /// <summary>The highest tier (1-5) a formal run of this set has cleared; 0 before its first clear or for an unknown set.</summary>
         public int HighestDifficultyClearedIn(string setId) { int k = SetIndex(setId); return k < 0 ? 0 : tiers[k]; }
-        /// <summary>9.3-a: the standard set is always open; the other five once the standard set has cleared any tier.</summary>
+        /// <summary>9.3-a: the standard set is always open; the others (six since p1.1.7) once the standard set has cleared any tier.</summary>
         public bool IsStartingSetUnlocked(string setId) { int k = SetIndex(setId); return k == 0 || (k > 0 && tiers[0] >= 1); }
         /// <summary>9.3-b: the highest tier of this set that can be chosen (tier 1 once the set is open, then one above the set's
         /// own highest clear, at most 5); 0 while the set is not open or for an unknown set.</summary>

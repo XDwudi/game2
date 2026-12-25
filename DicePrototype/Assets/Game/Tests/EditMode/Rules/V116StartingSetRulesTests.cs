@@ -35,8 +35,8 @@ namespace DiceCraft.Core.Tests
                     Is.EqualTo(b.faces.Select(f => f.faceId + ":" + f.permanentPip + ":" + f.baseColor + ":" + f.baseWeight + ":" + f.texture + ":" + f.isGold + ":" + f.cultivated)));
             }
             var ladder = DiceFactory.CreateFromSet(cfg, 3, cfg.StartingSet("ladder").dice[2]);
-            Assert.That(ladder.dieId, Is.EqualTo("D003")); Assert.That(ladder.faces.Select(f => f.permanentPip), Is.EqualTo(new[] { 3, 3, 4, 4, 5, 5 }));
-            Assert.That(ladder.faces.Select(f => f.baseColor), Is.EqualTo(new[] { "blue", "blue", "red", "red", "blue", "blue" }));
+            Assert.That(ladder.dieId, Is.EqualTo("D003")); Assert.That(ladder.faces.Select(f => f.permanentPip), Is.EqualTo(new[] { 3, 3, 3, 4, 4, 4 })); // T-104 (RULES_DELTA v117 4-b)
+            Assert.That(ladder.faces.Select(f => f.baseColor), Is.EqualTo(new[] { "blue", "blue", "blue", "red", "red", "red" }));
             Assert.Throws<ArgumentException>(() => DiceFactory.CreateFromSet(cfg, 1, new StartingSetDie { faces = new StartingSetFace[5] }));
             Assert.Throws<ArgumentOutOfRangeException>(() => DiceFactory.CreateFromSet(cfg, 0, std.dice[0]));
         }
@@ -45,13 +45,16 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V116_Sets_TheLookupsReadTheSetsOfTheConfiguration()
         {
-            Assert.That(GameConfig.StartingSetIds, Is.EqualTo(new[] { "std", "red", "blue", "ladder", "elite", "crowd" }));
+            Assert.That(GameConfig.StartingSetIds, Is.EqualTo(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" })); // T-104
             Assert.That(cfg.startingSets.Select(s => s.id), Is.EqualTo(GameConfig.StartingSetIds));
             foreach (string id in GameConfig.StartingSetIds) { Assert.That(cfg.IsStartingSet(id), Is.True, id); Assert.That(cfg.StartingSet(id).id, Is.EqualTo(id)); }
             Assert.That(cfg.IsStartingSet(null), Is.True, "no set is the standard set"); Assert.That(cfg.IsStartingSet(""), Is.True);
-            foreach (string id in new[] { "purple", "STD", " std", "D1" }) { Assert.That(cfg.IsStartingSet(id), Is.False, id); Assert.Throws<ArgumentException>(() => cfg.StartingSet(id), id); }
-            Assert.That(cfg.StartingColorLevel(cfg.StartingSet("blue"), "all_blue"), Is.EqualTo(2)); Assert.That(cfg.StartingColorLevel(cfg.StartingSet("blue"), "all_red"), Is.Zero);
-            Assert.That(cfg.StartingColorLevel(cfg.StartingSet("std"), "all_blue"), Is.Zero); Assert.That(cfg.StartingColorLevel(null, "all_blue"), Is.Zero); Assert.That(cfg.StartingColorLevel(cfg.StartingSet("blue"), "pair"), Is.Zero);
+            foreach (string id in new[] { "purple", "STD", " std", "D1", "blue", "crowd" }) { Assert.That(cfg.IsStartingSet(id), Is.False, id); Assert.Throws<ArgumentException>(() => cfg.StartingSet(id), id); }
+            // T-104 (RULES_DELTA v117 4-d): no set of p1.1.7 raises a colour; the lookup still reads a set that does.
+            foreach (var set in cfg.startingSets) foreach (string color in new[] { "all_blue", "all_red" }) Assert.That(cfg.StartingColorLevel(set, color), Is.Zero, set.id);
+            cfg.StartingSet("pairs").colorLevels.all_blue = 2;
+            Assert.That(cfg.StartingColorLevel(cfg.StartingSet("pairs"), "all_blue"), Is.EqualTo(2)); Assert.That(cfg.StartingColorLevel(cfg.StartingSet("pairs"), "all_red"), Is.Zero);
+            Assert.That(cfg.StartingColorLevel(cfg.StartingSet("std"), "all_blue"), Is.Zero); Assert.That(cfg.StartingColorLevel(null, "all_blue"), Is.Zero); Assert.That(cfg.StartingColorLevel(cfg.StartingSet("pairs"), "pair"), Is.Zero);
         }
 
         /// <summary>9.2 (elite): the set's rolls join the budget like the roll enchantment: added to the base, under a boss's

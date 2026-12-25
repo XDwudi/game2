@@ -53,9 +53,10 @@ namespace DiceCraft.Core
                     weights[i] *= factor;
                 }
             }
+            int highest = config.KindOf(faces).maxPip; // v1.1.7 (RULES_DELTA 2.3-c): the 6 of a d6, the 8 of a d8
             for (int i = 0; i < faces.Length; i++)
             {
-                if (largeBuff) weights[i] *= faces[i].permanentPip == config.maxPipValue ? config.temporaryPipBiasWeight100 : 100;
+                if (largeBuff) weights[i] *= faces[i].permanentPip == highest ? config.temporaryPipBiasWeight100 : 100;
                 if (smallBuff) weights[i] *= faces[i].permanentPip == config.minPipValue ? config.temporaryPipBiasWeight100 : 100;
             }
             BigInteger total = weights.Aggregate(BigInteger.Zero, (sum, value) => sum + value);

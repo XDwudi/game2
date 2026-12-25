@@ -52,7 +52,7 @@ namespace DiceCraft.Core
         public int itemCapacityBonus, interestCapPurchases;
         // v1.1.1: the records of the debug run itself (never the formal all-time record) and whether a submission of
         // the scene's stage already beat the highest hand. Empty strings mean the defaults 0 and 0/1. The star pip of
-        // a C137 (0 = no value this stage, or 1-6), the growth and catch-up of growth cards, the rewrite count of
+        // a C137 (0 = no value this stage, or 1-8), the growth and catch-up of growth cards, the rewrite count of
         // cultivation cards and the cultivated mark of a face travel inside `controllers` and `dice`.
         public string highestHandScore = "0", highestClearRatioNumerator = "0", highestClearRatioDenominator = "1";
         public bool handRecordBroken;

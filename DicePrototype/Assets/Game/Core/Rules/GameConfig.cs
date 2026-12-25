@@ -113,6 +113,9 @@ namespace DiceCraft.Core
         public DiamondRulesConfig diamondRules;
         public StartingSetDefinition[] startingSets;
         public EndlessConfig endless;
+        // v1.1.7 (docs/specs/v117/RULES_DELTA.md 2, 6-a), written by tools/v117_rules.py: the two kinds of dice, d6 then d8.
+        // A die has no kind field: its face ids decide (GameConfig.KindOf in DieKinds.cs). maxPipValue is d6's maximum only.
+        public DieKindDefinition[] dieKinds;
         public int maxControllerSlots => maxControllerInstances;
         public int controllerSellPrice => baseControllerSellPrice;
     }
@@ -137,8 +140,30 @@ namespace DiceCraft.Core
         public int priceMultiplier;
     }
 
-    /// <summary>v1.1.6 (RULES_DELTA 9): a starting set. `dice` lists every die as its six faces F01..F06 in order. In the
-    /// configuration file a die is a bare array of faces; <see cref="GameConfig.PrepareJsonForUnity"/> wraps each one in
+    /// <summary>v1.1.7 (RULES_DELTA 2, 6-a): a kind of die. Face k has the id faceIdPrefix + k (two digits); the opposite of face
+    /// k is face faceCount + 1 - k. redPips are the red faces of a standard die; the ranges belong to the random, low and
+    /// high template of a new die and the thresholds to its price (2.5-c, 2.5-d).</summary>
+    [Serializable]
+    public sealed class DieKindDefinition
+    {
+        public string id;
+        public string faceIdPrefix;
+        public int faceCount;
+        public int maxPip;
+        public int[] redPips;
+        public int[] pipRange;
+        public int[] lowRange;
+        public int[] highRange;
+        public int highSumThreshold;
+        public int smallSumThreshold;
+        public int maxRepeatThreshold;
+        public int sameColorThreshold;
+        /// <summary>The id of face k (1-based).</summary>
+        public string FaceId(int k) => faceIdPrefix + k.ToString("D2", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>v1.1.6 (RULES_DELTA 9): a starting set. `dice` lists every die as its faces in id order (v1.1.7: six faces
+    /// F01..F06 or eight faces E01..E08). In the configuration file a die is a bare array of faces; <see cref="GameConfig.PrepareJsonForUnity"/> wraps each one in
     /// an object so that JsonUtility (which has no nested arrays) can read it.</summary>
     [Serializable]
     public sealed class StartingSetDefinition
@@ -152,6 +177,10 @@ namespace DiceCraft.Core
         public int rollsPerHandDelta;
         public int initialControllerSlots;
         public int maxOrdinaryControllerSlots;
+        // v1.1.7 (RULES_DELTA 3, 4, 6-c): the card whose one-star ability is the trait of the run ("" for none), and the
+        // percentage of d8 among the random new dice of the run (shop and C116; 0 = d6 only, no extra draw).
+        public string traitControllerId;
+        public int shopD8Percent;
     }
 
     [Serializable]
@@ -165,6 +194,7 @@ namespace DiceCraft.Core
     {
         public int pipValue;
         public string colorId;
+        public bool isGold; // v1.1.7 (RULES_DELTA 4-c): a face that is gold from the start, at weight 1
     }
 
     /// <summary>The starting level of each colour (a colour that is not written starts at 0).</summary>

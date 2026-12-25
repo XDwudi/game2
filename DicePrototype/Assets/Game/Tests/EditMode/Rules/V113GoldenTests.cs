@@ -154,6 +154,9 @@ namespace DiceCraft.Core.Tests
     public static class V113Golden
     {
         public const string FileName = "GoldenScoresV116.json", Schema = "v116-golden-1", ConfigVersion = "p1.1.6"; // v1.1.6 W4 (tools/v116_golden.py)
+        /// <summary>v1.1.7 (RULES_DELTA 9 R-3; TEST_CHANGES T-102): the p1.1.6 file is not written again: the rules of p1.1.7
+        /// give every one of its cases the same numbers. The file keeps its own version; this is the version it is run on.</summary>
+        public const string RulesVersion = "p1.1.7";
         /// <summary>The p1.1.5 golden file whose 2,582 inputs the p1.1.6 file carries (ids unchanged).</summary>
         public const string V115File = "DicePrototype/Assets/Game/Data/GoldenScoresV115.json", V115FileName = "GoldenScoresV115.json";
         /// <summary>The p1.1.2 golden file whose inputs are carried (it stays in the game data, where W4 read it).</summary>
@@ -951,7 +954,7 @@ namespace DiceCraft.Core.Tests
             var header = V113Golden.Header; var cases = V113Golden.Cases;
             Assert.That(V113Golden.Str(header, "schema"), Is.EqualTo(V113Golden.Schema));
             Assert.That(V113Golden.Str(header, "configVersion"), Is.EqualTo(V113Golden.ConfigVersion));
-            Assert.That(config.configVersion, Is.EqualTo(V113Golden.ConfigVersion));
+            Assert.That(config.configVersion, Is.EqualTo(V113Golden.RulesVersion)); // T-102
             Assert.That(cases.Length, Is.GreaterThanOrEqualTo(NewFloor + CarriedTotal));
             // p1.1.6 (W4 G-01; TEST_CHANGES M1A): the file holds the 2,582 carried p1.1.5 inputs (`cases` here, read as the
             // p1.1.5 file wrote them) and the new p1.1.6 cases; caseCount and casesBySource count both by their p1.1.6 labels.

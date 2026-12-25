@@ -264,6 +264,11 @@ namespace DiceCraft.Core
         // v1.1.6 (RULES_DELTA 9.1-a, 12-c): the starting set of the run, fixed at NewRun. Its dice, cards and colour levels
         // are given at the start; its rolls per hand and card slots are read through it for the whole run.
         public string startingSetId;
+        // v1.1.7 (docs/specs/v117/RULES_DELTA.md 3, 7-a): the trait the starting set brings, fixed at NewRun (its growth is the
+        // only thing that changes). Null when the set has none, and always in a practice run or a debug workspace. It is not a
+        // card: no rule that counts, picks or limits cards sees it. JsonUtility gives a missing one back as an object without a
+        // definition; ControllerRules.HasTrait reads both the same way.
+        public TraitState trait;
         // v1.1.1 sections 5.2 and 13: the highest score of a single submission of this run, and the highest
         // "final stage score / effective target" of a cleared stage as a reduced fraction. Canonical decimal strings;
         // a new run starts at 0 and 0/1. A debug workspace keeps its own values; the formal all-time record is not here.
@@ -301,7 +306,7 @@ namespace DiceCraft.Core
             c.dice = dice.Select(x => x.Clone()).ToList();
             c.cycles = cycles.Select(x => x.Clone()).ToList();
             c.endlessGroups = endlessGroups?.Select(x => x?.Clone()).ToList();
-            c.controllers = controllers.Select(x => x.Clone()).ToList();
+            c.controllers = controllers.Select(x => x.Clone()).ToList(); c.trait = trait?.Clone();
             c.inventory = inventory.Select(x => x.Clone()).ToList();
             c.handLevels = handLevels.Select(x => new HandLevel { handId = x.handId, level = x.level }).ToList();
             c.colorLevels = colorLevels.Select(x => x.Clone()).ToList();
@@ -346,6 +351,20 @@ namespace DiceCraft.Core
         public int scapegoatUsesLeft;
         public string modifierId, target;
         public string[] disabledControllerIds = Array.Empty<string>();
+    }
+
+    /// <summary>v1.1.7 (RULES_DELTA 3, 3-h): the trait of a run for the interface. It has no price, no place and no enchantment.</summary>
+    public sealed class TraitView
+    {
+        /// <summary>The card whose one-star ability it is, and the id its entries carry in a score breakdown and in the
+        /// "ControllerGrown" effects (<see cref="ControllerRules.TraitSourceId"/>).</summary>
+        public string definitionId, sourceId;
+        /// <summary>What it has grown so far, in the unit of the card.</summary>
+        public long growth;
+        /// <summary>The trait of a growth card reads this now (start value + growth), by the function that reads a held card;
+        /// `reading` is what the next submission uses (halved while GrowthHalf is in force), `fullReading` without that modifier.</summary>
+        public bool hasReading;
+        public long reading, fullReading;
     }
 
     /// <summary>v1.1.1 section 8: what UnlockDie would do right now, for the interface. Nothing is changed or drawn.</summary>

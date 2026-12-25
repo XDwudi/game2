@@ -26,7 +26,9 @@ namespace DiceCraft.Presentation.Tests
         private static void Remove(string folder) { try { Directory.Delete(folder, true); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         private static string Record(string folder) => Path.Combine(folder, FormalRecordStore.FileName);
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
-        private static readonly string[] Ids = { "std", "red", "blue", "ladder", "elite", "crowd" };
+        // v1.1.7 (docs/specs/v117/RULES_DELTA.md 4; T-108): the seven sets. Where these tests used "blue" and "crowd" as sets of
+        // the game they now use "pairs" and "oct" (the last one); that "blue" and "crowd" are kept as written is tested below.
+        private static readonly string[] Ids = { "std", "red", "elite", "ladder", "pairs", "gold", "oct" };
         private static RunState Run(string set, string difficulty, string phase = "RunWon", string highest = "100", bool isDebug = false, bool debugWorkspace = false)
             => new RunState { runId = "run", startingSetId = set, difficultyId = difficulty, phase = phase, highestHandScore = highest, isDebug = isDebug, debugWorkspace = debugWorkspace };
         private static string Tiers(FormalRecordStore store) => string.Join(",", Ids.Select(id => id + ":" + store.HighestDifficultyClearedIn(id)));
@@ -46,24 +48,25 @@ namespace DiceCraft.Presentation.Tests
                 var store = new FormalRecordStore(Record(folder));
                 Assert.That(store.NoteRun(Run("std", "D2", highest: "700")), Is.True);
                 Assert.That(store.NoteRun(Run("red", "D1")), Is.True);
-                Assert.That(store.NoteRun(Run("crowd", "D3")), Is.True);
-                Assert.That(store.RaiseEndless("blue", "D3", 4), Is.True); Assert.That(store.RaiseEndless("std", "D2", 1), Is.True);
+                Assert.That(store.NoteRun(Run("oct", "D3")), Is.True);
+                Assert.That(store.RaiseEndless("pairs", "D3", 4), Is.True); Assert.That(store.RaiseEndless("std", "D2", 1), Is.True);
                 string text = File.ReadAllText(Record(folder), Encoding.UTF8);
                 Assert.That(text, Is.EqualTo("{\"schema\":2,\"historicalHighestHandScore\":\"700\",\"highestDifficultyCleared\":2,\"sets\":{"
                     + "\"std\":{\"highestDifficultyCleared\":2,\"endless\":{\"D2\":1}},\"red\":{\"highestDifficultyCleared\":1,\"endless\":{}},"
-                    + "\"blue\":{\"highestDifficultyCleared\":0,\"endless\":{\"D3\":4}},\"ladder\":{\"highestDifficultyCleared\":0,\"endless\":{}},"
-                    + "\"elite\":{\"highestDifficultyCleared\":0,\"endless\":{}},\"crowd\":{\"highestDifficultyCleared\":3,\"endless\":{}}}}\n"));
+                    + "\"elite\":{\"highestDifficultyCleared\":0,\"endless\":{}},\"ladder\":{\"highestDifficultyCleared\":0,\"endless\":{}},"
+                    + "\"pairs\":{\"highestDifficultyCleared\":0,\"endless\":{\"D3\":4}},\"gold\":{\"highestDifficultyCleared\":0,\"endless\":{}},"
+                    + "\"oct\":{\"highestDifficultyCleared\":3,\"endless\":{}}}}\n"));
                 var again = new FormalRecordStore(Record(folder));
                 Assert.That(again.LastLoadIssue, Is.Null); Assert.That(again.PendingWrite, Is.False);
-                Assert.That(Tiers(again), Is.EqualTo(Expect("std:2,red:1,crowd:3"))); Assert.That(Endless(again), Is.EqualTo("std/D2=1,blue/D3=4"));
+                Assert.That(Tiers(again), Is.EqualTo(Expect("std:2,red:1,oct:3"))); Assert.That(Endless(again), Is.EqualTo("std/D2=1,pairs/D3=4"));
                 Assert.That(again.HighestDifficultyCleared, Is.EqualTo(2)); Assert.That(again.HistoricalHighestHandScoreText, Is.EqualTo("700"));
                 // What an older game reads: the two members, the standard set's tier.
                 Assert.That(FormalRecordStore.TryParseRecord(text, out var score, out int tier), Is.True); Assert.That((score, tier), Is.EqualTo((new BigInteger(700), 2)));
                 Assert.That(FormalRecordStore.TryParseSets(text, out var tiers, out var endless), Is.True);
-                Assert.That(tiers, Is.EqualTo(new[] { 2, 1, 0, 0, 0, 3 })); Assert.That(endless[2, 2], Is.EqualTo(4)); Assert.That(endless[0, 1], Is.EqualTo(1));
+                Assert.That(tiers, Is.EqualTo(new[] { 2, 1, 0, 0, 0, 0, 3 })); Assert.That(endless[4, 2], Is.EqualTo(4)); Assert.That(endless[0, 1], Is.EqualTo(1));
                 // Nothing rises: nothing is written.
                 byte[] before = File.ReadAllBytes(Record(folder));
-                Assert.That(again.NoteRun(Run("red", "D1", highest: "1")), Is.False); Assert.That(again.RaiseEndless("blue", "D3", 4), Is.False); Assert.That(again.RaiseEndless("blue", "D3", 3), Is.False);
+                Assert.That(again.NoteRun(Run("red", "D1", highest: "1")), Is.False); Assert.That(again.RaiseEndless("pairs", "D3", 4), Is.False); Assert.That(again.RaiseEndless("pairs", "D3", 3), Is.False);
                 CollectionAssert.AreEqual(before, File.ReadAllBytes(Record(folder)));
             }
             finally { Remove(folder); }
@@ -124,18 +127,18 @@ namespace DiceCraft.Presentation.Tests
             ["unknown set with a bad entry"] = new Case { text = Sets(StdTwo + ",\"purple\" : [\"x\"],\"Red\":7,\"red\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,red:1",
                 kept = new[] { "\"purple\" : [\"x\"]", "\"Red\":7" } },
             ["unknown difficulty"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":{\"D9\":3,\"D0\":-1,\"X\":\"y\",\"D2\":4}}"), tiers = "std:2,red:2", endless = "red/D2=4" },
-            ["tier above 5"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":6},\"blue\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,blue:1" },
-            ["tier negative"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":-1},\"blue\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,blue:1" },
-            ["tier with a fraction"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":1.5},\"blue\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,blue:1" },
-            ["tier as text"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":\"2\"},\"blue\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,blue:1" },
-            ["tier null or true"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":null},\"ladder\":{\"highestDifficultyCleared\":true},\"blue\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,blue:1" },
-            ["entry not an object"] = new Case { text = Sets(StdTwo + ",\"red\":3,\"elite\":[1],\"blue\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,blue:1" },
-            ["endless not an object"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":[1]},\"blue\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,blue:1" },
-            ["endless count negative"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":{\"D3\":-1}},\"blue\":{\"highestDifficultyCleared\":1,\"endless\":{\"D1\":2}}"), tiers = "std:2,blue:1", endless = "blue/D1=2" },
+            ["tier above 5"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":6},\"pairs\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,pairs:1" },
+            ["tier negative"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":-1},\"pairs\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,pairs:1" },
+            ["tier with a fraction"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":1.5},\"pairs\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,pairs:1" },
+            ["tier as text"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":\"2\"},\"pairs\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,pairs:1" },
+            ["tier null or true"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":null},\"ladder\":{\"highestDifficultyCleared\":true},\"pairs\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,pairs:1" },
+            ["entry not an object"] = new Case { text = Sets(StdTwo + ",\"red\":3,\"elite\":[1],\"pairs\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,pairs:1" },
+            ["endless not an object"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":[1]},\"pairs\":{\"highestDifficultyCleared\":1}"), tiers = "std:2,pairs:1" },
+            ["endless count negative"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":{\"D3\":-1}},\"pairs\":{\"highestDifficultyCleared\":1,\"endless\":{\"D1\":2}}"), tiers = "std:2,pairs:1", endless = "pairs/D1=2" },
             ["endless count with a fraction"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":{\"D3\":2.5}}"), tiers = "std:2" },
             ["endless count as text"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":{\"D3\":\"4\"}}"), tiers = "std:2" },
-            ["endless count too large"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":{\"D3\":2147483648}},\"blue\":{\"highestDifficultyCleared\":1,\"endless\":{\"D5\":2147483647}}"), tiers = "std:2,blue:1", endless = "blue/D5=2147483647" },
-            ["set given twice"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2},\"blue\":{\"highestDifficultyCleared\":1},\"red\":{\"highestDifficultyCleared\":3}"), tiers = "std:2,blue:1" },
+            ["endless count too large"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":{\"D3\":2147483648}},\"pairs\":{\"highestDifficultyCleared\":1,\"endless\":{\"D5\":2147483647}}"), tiers = "std:2,pairs:1", endless = "pairs/D5=2147483647" },
+            ["set given twice"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2},\"pairs\":{\"highestDifficultyCleared\":1},\"red\":{\"highestDifficultyCleared\":3}"), tiers = "std:2,pairs:1" },
             ["tier given twice in an entry"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"highestDifficultyCleared\":2}"), tiers = "std:2" },
             ["endless given twice in an entry"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":{},\"endless\":{}}"), tiers = "std:2" },
             ["difficulty given twice"] = new Case { text = Sets(StdTwo + ",\"red\":{\"highestDifficultyCleared\":2,\"endless\":{\"D3\":1,\"D3\":2}}"), tiers = "std:2" },
@@ -204,11 +207,49 @@ namespace DiceCraft.Presentation.Tests
                     string written = File.ReadAllText(path, Encoding.UTF8);
                     // An unknown set's member is written again as it was, after the starting sets (13.1 A29, R-08).
                     foreach (string member in c.kept) Assert.That(written, Does.Contain(member), "kept: " + member);
-                    if (c.kept.Length > 0) Assert.That(written, Does.Contain("\"crowd\":{\"highestDifficultyCleared\":0,\"endless\":{}}," + c.kept[0]), "after the starting sets, in file order");
+                    if (c.kept.Length > 0) Assert.That(written, Does.Contain("\"oct\":{\"highestDifficultyCleared\":0,\"endless\":{}}," + c.kept[0]), "after the starting sets, in file order");
                     Assert.That(written.Split(new[] { "\"sets\":" }, StringSplitOptions.None).Length, Is.EqualTo(2), "one sets member");
                     Assert.That(FormalRecordStore.TryParseRecord(written.Replace("\"sets\":", "\"old\":"), out _, out int top), Is.True); Assert.That(top, Is.EqualTo(again.HighestDifficultyCleared), "the top level equals sets.std");
                     Assert.That(written, Does.StartWith("{\"schema\":2,").Or.Contain(",\"schema\":2,"));
                 }
+            }
+            finally { Remove(folder); }
+        }
+
+        /// <summary>
+        /// v1.1.7 (docs/specs/v117/RULES_DELTA.md 4-e, 4-f): the record p1.1.6 wrote. red, elite and ladder keep their tiers and
+        /// endless counts; blue and crowd are ids this version does not know: nothing reads them (no tier, not open, a note or
+        /// a raise under them records nothing), a load writes nothing, and every write keeps both members exactly as p1.1.6
+        /// wrote them, after the starting sets in file order - also over a second write and through a new store.
+        /// </summary>
+        [Test] public void V117_TheRecordsOfTheRemovedSetsAreKeptAsWrittenAndNotRead()
+        {
+            const string blue = "\"blue\":{\"highestDifficultyCleared\":4,\"endless\":{\"D1\":12,\"D4\":2}}", crowd = "\"crowd\":{\"highestDifficultyCleared\":1,\"endless\":{}}";
+            string p116 = "{\"schema\":2,\"historicalHighestHandScore\":\"900\",\"highestDifficultyCleared\":2,\"sets\":{\"std\":{\"highestDifficultyCleared\":2,\"endless\":{\"D2\":3}},"
+                + "\"red\":{\"highestDifficultyCleared\":3,\"endless\":{\"D3\":5}}," + blue + ",\"ladder\":{\"highestDifficultyCleared\":1,\"endless\":{}},\"elite\":{\"highestDifficultyCleared\":5,\"endless\":{\"D5\":1}}," + crowd + "}}\n";
+            string folder = NewFolder();
+            try
+            {
+                string path = Record(folder); File.WriteAllText(path, p116, Utf8);
+                var store = new FormalRecordStore(path);
+                Assert.That(store.LastLoadIssue, Is.Null); Assert.That(store.PendingWrite, Is.False);
+                Assert.That(Tiers(store), Is.EqualTo(Expect("std:2,red:3,elite:5,ladder:1")), "the kept ids keep their records; the three new sets have none");
+                Assert.That(Endless(store), Is.EqualTo("std/D2=3,red/D3=5,elite/D5=1"));
+                foreach (string id in new[] { "pairs", "gold", "oct" }) Assert.That((store.IsStartingSetUnlocked(id), store.HighestUnlockedTier(id)), Is.EqualTo((true, 1)), id);
+                foreach (string id in new[] { "blue", "crowd" })
+                {
+                    Assert.That((store.HighestDifficultyClearedIn(id), store.IsStartingSetUnlocked(id), store.HighestUnlockedTier(id), store.EndlessStagesCleared(id, "D1")), Is.EqualTo((0, false, 0, 0)), id);
+                    Assert.That(store.RaiseEndless(id, "D1", 99), Is.False, id); Assert.That(store.NoteRun(Run(id, "D5", highest: "1")), Is.False, id);
+                }
+                Assert.That(File.ReadAllText(path, Encoding.UTF8), Is.EqualTo(p116), "loading and refused notes write nothing");
+                Assert.That(store.NoteRun(Run("oct", "D1")), Is.True); Assert.That(store.NoteRun(Run("std", "D3")), Is.True);
+                string expected = "{\"schema\":2,\"historicalHighestHandScore\":\"900\",\"highestDifficultyCleared\":3,\"sets\":{\"std\":{\"highestDifficultyCleared\":3,\"endless\":{\"D2\":3}},"
+                    + "\"red\":{\"highestDifficultyCleared\":3,\"endless\":{\"D3\":5}},\"elite\":{\"highestDifficultyCleared\":5,\"endless\":{\"D5\":1}},\"ladder\":{\"highestDifficultyCleared\":1,\"endless\":{}},"
+                    + "\"pairs\":{\"highestDifficultyCleared\":0,\"endless\":{}},\"gold\":{\"highestDifficultyCleared\":0,\"endless\":{}},\"oct\":{\"highestDifficultyCleared\":1,\"endless\":{}}," + blue + "," + crowd + "}}\n";
+                Assert.That(File.ReadAllText(path, Encoding.UTF8), Is.EqualTo(expected));
+                var again = new FormalRecordStore(path); Assert.That(again.LastLoadIssue, Is.Null); Assert.That(Tiers(again), Is.EqualTo(Expect("std:3,red:3,elite:5,ladder:1,oct:1")));
+                Assert.That(again.RaiseEndless("gold", "D1", 2), Is.True); string text = File.ReadAllText(path, Encoding.UTF8);
+                Assert.That(text, Does.Contain(blue + "," + crowd)); Assert.That(text.Split(new[] { "\"blue\"" }, StringSplitOptions.None).Length, Is.EqualTo(2), "once");
             }
             finally { Remove(folder); }
         }
@@ -268,18 +309,18 @@ namespace DiceCraft.Presentation.Tests
                 {
                     foreach (string file in new[] { path, path + ".backup" }) if (File.Exists(file)) File.Delete(file);
                     File.WriteAllText(path, Sets(StdTwo), Utf8);
-                    var red = new FormalRecordStore(path); var blue = new FormalRecordStore(path);
+                    var red = new FormalRecordStore(path); var pairs = new FormalRecordStore(path);
                     Exception failure = null;
                     using (var start = new System.Threading.ManualResetEventSlim(false))
                     {
                         var first = new System.Threading.Thread(() => { try { start.Wait(); red.NoteRun(Run("red", "D3")); } catch (Exception e) { failure = e; } });
-                        var second = new System.Threading.Thread(() => { try { start.Wait(); blue.RaiseEndless("blue", "D2", 6); blue.NoteRun(Run("blue", "D1")); } catch (Exception e) { failure = e; } });
+                        var second = new System.Threading.Thread(() => { try { start.Wait(); pairs.RaiseEndless("pairs", "D2", 6); pairs.NoteRun(Run("pairs", "D1")); } catch (Exception e) { failure = e; } });
                         first.Start(); second.Start(); start.Set();
                         Assert.That(first.Join(20000) && second.Join(20000), Is.True, "round " + round);
                     }
                     Assert.That(failure, Is.Null, "round " + round);
                     var reread = new FormalRecordStore(path);
-                    Assert.That(Tiers(reread), Is.EqualTo(Expect("std:2,red:3,blue:1")), "round " + round); Assert.That(Endless(reread), Is.EqualTo("blue/D2=6"), "round " + round);
+                    Assert.That(Tiers(reread), Is.EqualTo(Expect("std:2,red:3,pairs:1")), "round " + round); Assert.That(Endless(reread), Is.EqualTo("pairs/D2=6"), "round " + round);
                 }
             }
             finally { Remove(folder); }
@@ -307,7 +348,7 @@ namespace DiceCraft.Presentation.Tests
         // ---- S05: unlocking (9.3-a, 9.3-b) ------------------------------------------------------------------------------
 
         /// <summary>S05, 9.3-a: until the standard set clears a tier, only the standard set is open (at tier 1); clearing any tier
-        /// of it opens all five others at tier 1. Practice, debug runs and runs that did not reach RunWon open nothing.</summary>
+        /// of it opens all the others at tier 1. Practice, debug runs and runs that did not reach RunWon open nothing.</summary>
         [Test] public void V116_S05_TheOtherSetsOpenWhenTheStandardSetClearsAnyTier()
         {
             string folder = NewFolder();
@@ -328,7 +369,7 @@ namespace DiceCraft.Presentation.Tests
                 store.NoteRun(Run("std", "D1", phase: "RunFailed")); store.NoteRun(Run("std", "D1", phase: "Shop"));
                 Assert.That(store.NoteRun(Run("purple", "D1", highest: "0")), Is.False, "an unknown set clears nothing");
                 Assert.That(Ids.Skip(1).Any(store.IsStartingSetUnlocked), Is.False);
-                // A formal clear of the standard set at any tier: all five open, each at tier 1.
+                // A formal clear of the standard set at any tier: all the others open, each at tier 1.
                 Assert.That(store.NoteRun(Run("std", "D1")), Is.True);
                 Assert.That(store.ClearedByLastNote, Is.EqualTo(1)); Assert.That(store.ClearedSetByLastNote, Is.EqualTo("std"));
                 foreach (string id in Ids.Skip(1))
@@ -362,14 +403,14 @@ namespace DiceCraft.Presentation.Tests
                 Assert.That(store.NoteRun(Run("red", "D1")), Is.True, "the record takes the clear");
                 Assert.That(store.ClearedSetByLastNote, Is.EqualTo("red"));
                 Assert.That(store.IsStartingSetUnlocked("red"), Is.False, "a set other than the standard one opens nothing, itself included");
-                Assert.That(store.IsStartingSetUnlocked("blue"), Is.False); Assert.That(store.HighestUnlockedTier("std"), Is.EqualTo(1));
+                Assert.That(store.IsStartingSetUnlocked("pairs"), Is.False); Assert.That(store.HighestUnlockedTier("std"), Is.EqualTo(1));
                 store.NoteRun(Run("std", "D2"));
                 Assert.That(store.HighestUnlockedTier("std"), Is.EqualTo(3));
                 Assert.That(store.HighestUnlockedTier("red"), Is.EqualTo(2), "red's own clear of tier 1 counts once red is open");
-                Assert.That(store.HighestUnlockedTier("blue"), Is.EqualTo(1)); Assert.That(store.HighestUnlockedTier("crowd"), Is.EqualTo(1));
+                Assert.That(store.HighestUnlockedTier("pairs"), Is.EqualTo(1)); Assert.That(store.HighestUnlockedTier("oct"), Is.EqualTo(1));
                 // Climbing red changes neither the standard set nor any other set.
                 store.NoteRun(Run("red", "D2")); store.NoteRun(Run("red", "D3"));
-                Assert.That(store.HighestUnlockedTier("red"), Is.EqualTo(4)); Assert.That(store.HighestUnlockedTier("std"), Is.EqualTo(3)); Assert.That(store.HighestUnlockedTier("blue"), Is.EqualTo(1));
+                Assert.That(store.HighestUnlockedTier("red"), Is.EqualTo(4)); Assert.That(store.HighestUnlockedTier("std"), Is.EqualTo(3)); Assert.That(store.HighestUnlockedTier("pairs"), Is.EqualTo(1));
                 Assert.That(store.HighestDifficultyCleared, Is.EqualTo(2), "the top-level (standard) record is the standard set's");
                 // A lower clear never lowers a set; the top of a ladder is tier 5.
                 Assert.That(store.NoteRun(Run("red", "D1", highest: "1")), Is.False); Assert.That(store.HighestDifficultyClearedIn("red"), Is.EqualTo(3));
@@ -378,8 +419,8 @@ namespace DiceCraft.Presentation.Tests
                 // A run without a set (an older caller) is a standard run.
                 Assert.That(store.NoteRun(Run(null, "D3")), Is.True); Assert.That(store.HighestDifficultyClearedIn("std"), Is.EqualTo(3)); Assert.That(store.ClearedSetByLastNote, Is.EqualTo("std"));
                 var again = new FormalRecordStore(Record(folder));
-                Assert.That(Ids.Select(again.HighestUnlockedTier), Is.EqualTo(new[] { 4, 4, 1, 1, 5, 1 }));
-                Assert.That(Ids.Select(again.HighestDifficultyClearedIn), Is.EqualTo(new[] { 3, 3, 0, 0, 5, 0 }));
+                Assert.That(Ids.Select(again.HighestUnlockedTier), Is.EqualTo(new[] { 4, 4, 5, 1, 1, 1, 1 }));
+                Assert.That(Ids.Select(again.HighestDifficultyClearedIn), Is.EqualTo(new[] { 3, 3, 5, 0, 0, 0, 0 }));
             }
             finally { Remove(folder); }
         }

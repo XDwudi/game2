@@ -68,7 +68,7 @@ namespace DiceCraft.Core
                     Check(command.kind == CommandKind.ConfirmLocks || command.kind == CommandKind.ApplyDebugScene || pending.Count == 0, "先锁定选中的骰子，或取消选择。");
                     var candidate = command.kind == CommandKind.NewRun ? CreateRun(command) : state.Clone();
                     if (command.kind == CommandKind.NewRun && state != null && state.debugWorkspace)
-                    { candidate.debugWorkspace = true; candidate.isDebug = true; candidate.sourceRunId = state.sourceRunId; }
+                    { candidate.debugWorkspace = true; candidate.isDebug = true; candidate.sourceRunId = state.sourceRunId; DropTrait(candidate); } // v1.1.7 (3-g)
                     long goldBefore = state == null || command.kind == CommandKind.NewRun ? candidate.gold : state.gold;
                     candidate.lastEffects.Clear(); candidate.lastRandomResults.Clear();
                     string scored = "0";
@@ -190,9 +190,9 @@ namespace DiceCraft.Core
                 // Between stages the next stage's numbers are quoted for the controllers that will survive the altars (C100).
         private static bool BeforeStage(RunState s) => s.phase == "StagePreview";
         public int EffectiveCapacity { get { lock (gate) return state == null ? cfg.initialSubmitCapacity : BeforeStage(state) ? PreviewCapacity(state) : InStage(state) ? state.stage.capacity : ShopCapacity(state); } }
-        public int InitialRolls { get { lock (gate) { if (state == null) return cfg.totalRollsPerHand; if (!BeforeStage(state)) return InitialRollBudget(state); var entering = Entering(state, out var rules); return ControllerRules.RollBudget(entering, cfg, 0, null, rules, SetRollsDelta(state)); } } }
-        public int InitialSubmissions { get { lock (gate) { if (state == null) return cfg.submissionsPerStage; if (!BeforeStage(state)) return ControllerRules.SubmissionBudget(state.controllers.ToArray(), cfg, ActiveBindings(state), StageBudgetRules(state)); var entering = Entering(state, out var rules); return ControllerRules.SubmissionBudget(entering, cfg, null, rules); } } }
-        private int PreviewCapacity(RunState s) { if (s.isDebug && s.debugCapacityOverride > 0) return s.debugCapacityOverride; var entering = Entering(s, out var rules); return ControllerRules.Capacity(entering, cfg, false, null, rules); }
+        public int InitialRolls { get { lock (gate) { if (state == null) return cfg.totalRollsPerHand; if (!BeforeStage(state)) return InitialRollBudget(state); var entering = Entering(state, out var rules); return ControllerRules.RollBudget(entering, cfg, 0, null, rules, SetRollsDelta(state), state.trait); } } }
+        public int InitialSubmissions { get { lock (gate) { if (state == null) return cfg.submissionsPerStage; if (!BeforeStage(state)) return ControllerRules.SubmissionBudget(state.controllers.ToArray(), cfg, ActiveBindings(state), StageBudgetRules(state), state.trait); var entering = Entering(state, out var rules); return ControllerRules.SubmissionBudget(entering, cfg, null, rules, state.trait); } } }
+        private int PreviewCapacity(RunState s) { if (s.isDebug && s.debugCapacityOverride > 0) return s.debugCapacityOverride; var entering = Entering(s, out var rules); return ControllerRules.Capacity(entering, cfg, false, null, rules, s.trait); }
 
         // ---- v1.0 stage context ----
         private static bool InStage(RunState s) => s.stage != null && s.stage.started && !s.stage.settled;
@@ -390,6 +390,7 @@ namespace DiceCraft.Core
         /// the cards it gives, each through <see cref="GrantController"/> as one-star cards without enchantment, growth or
         /// catch-up; a card whose state is drawn when it is gained (C45's colour) draws it from the effect stream as a shelf
         /// purchase does. Then the cycle plan and the first stage, as before.
+        /// v1.1.7 (docs/specs/v117/RULES_DELTA.md 3, 4): the set may also bring a trait, which draws nothing.
         /// </summary>
         private RunState CreateRun(SessionCommand command)
         {
@@ -398,7 +399,7 @@ namespace DiceCraft.Core
             var s = new RunState {
                 runId = "RUN_" + command.commandId, configVersion = cfg.configVersion, saveSchemaVersion = cfg.saveSchemaVersion,
                 phase = "StagePreview", gold = cfg.initialGold, seed = command.seed, baseSubmitCapacity = cfg.initialSubmitCapacity,
-                difficultyId = cfg.Difficulty(command.difficultyId).id, startingSetId = set.id,
+                difficultyId = cfg.Difficulty(command.difficultyId).id, startingSetId = set.id, trait = NewTrait(set),
                 controllerSlots = set.initialControllerSlots, consumableSlots = cfg.initialConsumableSlots,
                 nextDieSerial = set.dice.Length + 1, nextItemSerial = 1, nextOfferSerial = 1, nextHandSerial = 1,
                 diceRngState = new GameRng(command.seed ^ cfg.rng.diceSeedXor).State,
@@ -441,7 +442,7 @@ namespace DiceCraft.Core
         private void RefreshPreviewBudgets(RunState s)
         {
             var entering = Entering(s, out var rules);
-            s.stage.capacity = PreviewCapacity(s); s.stage.remainingSubmissions = ControllerRules.SubmissionBudget(entering, cfg, null, rules);
+            s.stage.capacity = PreviewCapacity(s); s.stage.remainingSubmissions = ControllerRules.SubmissionBudget(entering, cfg, null, rules, s.trait);
         }
 
         private void ChooseChallenge(RunState s, bool risk)
@@ -497,7 +498,7 @@ namespace DiceCraft.Core
             var rules = ActiveRules(s);
             s.stage.submissionBonusSourceIds = rules.silence ? Array.Empty<string>() : s.controllers.Where(c => c.HasEnchantment("submit1") && !rules.disabledIds.Contains(c.instanceId)).Select(c => c.instanceId).ToArray();
             s.stage.capacity = ShopCapacity(s);
-            s.stage.remainingSubmissions = ControllerRules.SubmissionBudget(s.controllers, cfg, s.stage.mimicBindings, rules);
+            s.stage.remainingSubmissions = ControllerRules.SubmissionBudget(s.controllers, cfg, s.stage.mimicBindings, rules, s.trait);
             StartHand(s);
         }
 
@@ -511,6 +512,8 @@ namespace DiceCraft.Core
         /// stream (NextIndex(6) + 1). A C137 disabled for the stage draws and stores it too, so lifting the modifier
         /// needs no draw; a mimic never draws and reads the value of the card it copies. Loading, quotes, the interface
         /// and previews never draw. C128 was removed in p1.1.1.
+        /// v1.1.7 (RULES_DELTA 2.4-b): the range goes up to the highest pip among the kinds of the dice held at that moment:
+        /// 1-6 with six-sided dice only, as before, and 1-8 as soon as one eight-sided die is held.
         /// </summary>
         private void ApplyStageStartControllers(RunState s)
         {
@@ -520,7 +523,7 @@ namespace DiceCraft.Core
                 if (source.emitterDefinitionId == "C137")
                 {
                     var card = s.controllers.First(c => c.instanceId == source.emitterId);
-                    var trace = DrawRaw(s, rng, "effect", "C137Star", card.instanceId, cfg.maxPipValue - cfg.minPipValue + 1);
+                    var trace = DrawRaw(s, rng, "effect", "C137Star", card.instanceId, HighestPipHeld(s) - cfg.minPipValue + 1);
                     card.state.starPip = cfg.minPipValue + trace.rawTicket; trace.rawValue = trace.appliedValue = card.state.starPip.ToString(System.Globalization.CultureInfo.InvariantCulture);
                     s.lastEffects.Add(new EffectRecord { kind = "StarPipDrawn", sourceId = "C137", detail = card.instanceId, newValue = card.state.starPip });
                 }
@@ -565,12 +568,12 @@ namespace DiceCraft.Core
         private int HandCapacity(RunState s)
         {
             if (s.isDebug && s.debugCapacityOverride > 0) return s.stage.capacity;
-            return ControllerRules.HandCapacity(s.controllers, cfg, s.stage.mimicBindings, ActiveModifierId(s), ActiveDisabled(s), s.stage.itemCapacityBonus, s.isDebug, out _);
+            return ControllerRules.HandCapacity(s.controllers, cfg, s.stage.mimicBindings, ActiveModifierId(s), ActiveDisabled(s), s.stage.itemCapacityBonus, s.isDebug, out _, s.trait);
         }
 
         private int InitialRollBudget(RunState s)
         {
-            return ControllerRules.RollBudget(s.controllers, cfg, s.stage == null ? 0 : s.stage.stageRollBonus, ActiveBindings(s), ActiveRules(s), SetRollsDelta(s)); // v1.1.6 (RULES_DELTA 9.2)
+            return ControllerRules.RollBudget(s.controllers, cfg, s.stage == null ? 0 : s.stage.stageRollBonus, ActiveBindings(s), ActiveRules(s), SetRollsDelta(s), s.trait); // v1.1.6 (RULES_DELTA 9.2)
         }
 
         /// <param name="presetHandDisabled">A debug scene gives the per-hand list itself; applying a scene never draws.</param>
@@ -783,7 +786,8 @@ namespace DiceCraft.Core
             }
         }
         private static MimicBinding[] ActiveBindings(RunState s) { return s.stage != null && s.stage.started && !s.stage.settled ? s.stage.mimicBindings : null; }
-        private static AbilitySource[] Sources(RunState s) { return ControllerRules.ResolveSources(s.controllers.ToArray(), ActiveBindings(s), ActiveDisabled(s)); }
+        private static AbilitySource[] Sources(RunState s) { return ControllerRules.ResolveSources(s.controllers.ToArray(), ActiveBindings(s), ActiveDisabled(s), s.trait); }
+        /// <summary>A card of this definition is held (the trait is not a card: <see cref="IsTrait"/>).</summary>
         private static bool Has(RunState s, string id) { return s.controllers.Any(x => x.contentId == id); }
         private static DieInstance FindDie(RunState s, string id) { var d = s.dice.FirstOrDefault(x => x.dieId == id); Check(d != null, "目标骰子不存在。"); return d; }
         private static void RequirePhase(RunState s, params string[] phases) { Check(phases.Contains(s.phase), "当前阶段不能执行此操作。"); }

@@ -18,3 +18,32 @@
 没有改任何断言的期望值。改后：会话宿主 775/775，表现宿主 3,025/3,025。
 
 PlayMode 夹具不在本包可写范围，也没有运行：`V116ShopLootPlayModeTests` 的 `W7bEdit116` 用同样的写法给正式对局 50 或 200 金币，预计会遇到同一条拒绝，集成时要照 T-101 补。
+
+## 2 跟着规则改的既有断言
+
+先跑再改：会话层改完、旧测试没动时，规则宿主败 11 条、会话宿主败 19 条、表现宿主败 24 条，全部落在下表里，没有别的失败。黄金样例文件、`E07ControlReplayV116.json`、`evidence/v116/balance/w9_*.json`、旧录制摘要一个字节都没有改。
+
+| 编号 | 测试 | 改前 | 改后 | 依据 |
+| --- | --- | --- | --- | --- |
+| T-102 | `V09GoldenTests`、`V10GoldenTests`、`V11GoldenTests`、`V113GoldenTests` 的文件头检查 | 样例文件头的配置版本 = 配置里的版本 | 样例文件头仍须是 `p1.1.6`（新写死，不再跟着配置走），配置须是 `p1.1.7`（`V113Golden.RulesVersion`） | 1-a；9 的 R-3（样例不重写，逐例相同） |
+| T-103 | `V111ScoringTests`、`V112BossModifierTests`、`V116RulesTests`、`V06SessionTests`、`V111ShopTests`、`V116SessionTests` | 配置 `p1.1.6`、存档结构 12 | `p1.1.7`、13；“不认识的版本”里加上 `p1.1.6` 的配置和存档、结构 12 | 1-a、1-b |
+| T-104 | `V116RulesTests`：骰组清单、骰数、颜色等级、送卡、栏位、投掷次数、骰子总数、越界报错的骰组名 | 六套，骰数 5,5,5,5,4,6，合计 30；阶梯送 C83、人海送 C70，红蓝两套颜色等级 +2，精兵多投一次；报错用 `crowd` | 七套，骰数 5,5,3,5,5,5,5，合计 33；都不送卡、不加等级、不多投；报错用 `gold` | 4、4-a 到 4-d |
+| T-104 | `V116StartingSetRulesTests`：清单、阶梯第 3 颗、颜色等级 | 旧清单；第 3 颗 3,3,4,4,5,5；红组等级按 `red` 读 | 新清单；第 3 颗 3,3,3,4,4,4；颜色等级的读法改在测试里现配的骰组上验 | 4、4-b、4-d |
+| T-104 | `V116StartingSetSessionTests` S01（每套开局的样子） | 六套旧表 | 七套新表，另外核对特性、黄金面、八面编号 | 4 |
+| T-104 | 同一文件里“骰组能带什么”的各条（送卡入账、颜色等级、多投一次、栏位上限、C157 等） | 跑在 `blue`、`crowd` 和旧的 `ladder`、`elite` 上 | 断言不变，跑在同一份旧骰组上：`P116Recordings.PutSet` 把 p1.1.6 的骰组写进测试配置。这些字段还在配置里，只是正式的七套不用 | 4-d（正式不用）；机制没有删 |
+| T-104 | 同一文件的未知骰组、C157、买栏位 | — | `blue`、`crowd` 加进未知骰组；C157 加 `elite`（3 颗，4 点/1 点）和 `oct` 两例；加 `elite` 从 4 买到 6 | 4-e、4-i、4 |
+| T-104 | `V116NewRunViewTests` 的骰面、投掷次数、送卡 | 每颗 6 面、编号 F0x、都不是黄金；精兵投 4 次；人海最多 6 栏；阶梯、人海写“开局卡” | `oct` 8 面、编号 E0x；`gold` 的 6 点面是黄金；每套投 3 次、都没有开局卡；“开局卡：…”和多投一次改在测试配置上验 | 4、4-c、4-d |
+| T-105 | `V111StageTests` 两处明星点数越界 | 7 被拒 | 9 被拒 | 7-c（明星点数 1–8） |
+| T-106 | `V116EndlessMainLineTests`、`V116StartingSetSessionTests` 的状态全文、`V116E07ControlReplayTests` | 直接比全文 | 比之前把三处还原成当时的写法：版本号、结构号、为空的 `trait` 不写。`trait` 不为空时不略去，会比出不同。所有旧摘要原样通过 | 1-a、1-b、3（新增字段）；9 的 R-1 |
+| T-107 | `V116ReleaseTraceTests` | 只在 Unity 里跑，要求记录的版本等于当前版本 | 三份标准骰组记录在 .NET 宿主里逐步重放（322、435、519 步），每步比状态哈希、阶段和关；五份别的骰组记录跑在 `PutSet` 写回的旧骰组上，同样逐步比 | 1-d；9 的 R-1 |
+| T-108 | `V115DifficultyRecordTests`、`V116SetRecordTests`、`V116EndlessRecordTests`、`V116CardFaceViewTests`、`V116NewRunViewTests` | 六套；`blue`、`crowd` 当作已知骰组 | 七套；测“已知骰组”的地方 `blue` 换成 `pairs`、`crowd` 换成 `oct`，记录文件全文按新顺序；六套换成七套 | 4、4-f、4-g |
+
+T-107 要注意：以前调用的 `Art073CaptureTour.VerifyCoreTrace116` 现在没有 EditMode 测试调用。它只认当前版本的记录，等 p1.1.7 的发布记录录好后再接回去。
+
+## 3 新增的测试
+
+| 文件 | 内容 |
+| --- | --- |
+| `Session/P116Recordings.cs` | 不是测试，是上面 T-104、T-106、T-107 共用的还原办法 |
+| `Presentation/V117TraitViewTests.cs` | 特性的名字和读数、七套骰组的格子、失效的偏好读成标准、回执里特性单独成来源（六套各一例触发、五套一例不触发） |
+| `Presentation/V116SetRecordTests.cs` 里加一条 | p1.1.6 记录里的 `blue`、`crowd` 不读、原文保留 |

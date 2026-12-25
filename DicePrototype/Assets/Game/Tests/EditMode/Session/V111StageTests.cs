@@ -905,7 +905,7 @@ namespace DiceCraft.Tests
             AssertRejected(s, x => x.highestClearRatioDenominator = "0", "zero denominator");
             AssertRejected(s, x => x.highestClearRatioNumerator = "3", "stage 1 is not settled yet: no clear ratio can exist");
             AssertRejected(s, x => Card(x, "C137").state.starPip = 0, "a real C137 of a stage in progress has drawn its star");
-            AssertRejected(s, x => Card(x, "C137").state.starPip = 7, "above 6");
+            AssertRejected(s, x => Card(x, "C137").state.starPip = 9, "above 8"); // T-105 (RULES_DELTA v117 7-c): 1-8
             AssertRejected(s, x => Card(x, "C13").state.starPip = 3, "only C137 has a star pip");
             AssertRejected(s, x => Card(x, "C122").state.cultivationFacesChanged = 25, "above the cap");
             AssertRejected(s, x => Card(x, "C13").state.cultivationFacesChanged = 1, "not a cultivation card");
@@ -971,7 +971,7 @@ namespace DiceCraft.Tests
             var s = Start(new[] { "C137", "C13" }); var before = s.State;
             Func<Action<DebugScene>, CommandResult> apply = edit => { var scene = s.ExportDebugScene(); edit(scene); return s.Execute(new SessionCommand { commandId = Guid.NewGuid().ToString("N"), expectedActionSequence = s.State.actionSequence, kind = CommandKind.ApplyDebugScene, debugScene = scene }); };
             Assert.That(apply(x => x.handRecordBroken = true).accepted, Is.False, "a record flag needs a record above 0");
-            Assert.That(apply(x => x.controllers[0].state.starPip = 7).accepted, Is.False);
+            Assert.That(apply(x => x.controllers[0].state.starPip = 9).accepted, Is.False); // T-105 (RULES_DELTA v117 7-c): 1-8
             Assert.That(apply(x => x.controllers[1].state.starPip = 2).accepted, Is.False, "not a C137");
             Assert.That(apply(x => { x.highestClearRatioNumerator = "4"; x.highestClearRatioDenominator = "2"; }).accepted, Is.False, "not reduced");
             Assert.That(apply(x => x.highestHandScore = "-1").accepted, Is.False);

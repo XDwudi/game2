@@ -52,7 +52,7 @@ namespace DiceCraft.Core.Tests
         public void GoldenV09_FileCoversEveryScoringNewControllerBothTriggeredAndPresent()
         {
             var slice = V113Golden.Carried(Prefix);
-            Assert.That(V113Golden.Str(V113Golden.Header, "schema"), Is.EqualTo(V113Golden.Schema)); Assert.That(V113Golden.Str(V113Golden.Header, "configVersion"), Is.EqualTo(config.configVersion));
+            Assert.That(V113Golden.Str(V113Golden.Header, "schema"), Is.EqualTo(V113Golden.Schema)); Assert.That(V113Golden.Str(V113Golden.Header, "configVersion"), Is.EqualTo(V113Golden.ConfigVersion)); Assert.That(config.configVersion, Is.EqualTo(V113Golden.RulesVersion)); // T-102
             // The 257 p0.9.0 inputs of the p1.1.1 file less the five that hold C78 or C79 (retired in p1.1.3: N124, N231, N232,
             // N234, N236; evidence/v113/rules/golden-provenance.json).
             Assert.That(slice.Length, Is.GreaterThanOrEqualTo(252), "the p0.9.0 inputs carried into p1.1.3"); Assert.That(slice.Select(c => c.originId).Distinct().Count(), Is.EqualTo(slice.Length));

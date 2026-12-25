@@ -197,7 +197,7 @@ namespace DiceCraft.Presentation.Tests
         }
 
         // ---------------------------------------------------------------- W7C-5: the handbook page
-        /// <summary>W7C-5: the page "星级与合成" has its four sections; the starting sets are the six configured names and texts;
+        /// <summary>W7C-5: the page "星级与合成" has its four sections; the starting sets are the seven configured names and texts;
         /// the endless lines are the won page's three (W7a).</summary>
         [Test] public void W7C_5_TheHandbookPageHasItsFourSections()
         {
@@ -205,7 +205,7 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(page.Select(r => r[0]), Is.EqualTo(new[] { "星级与自动合成", "唯一卡", "起始骰组", "无尽模式" }));
             Assert.That(page[0][1], Does.Contain("凑满三张").And.Contain("钻石卡").And.Contain("不再合成"));
             Assert.That(page[1][1], Does.Contain("整手乘法卡").And.Contain("不能重复持有").And.Contain("“钻石升级”"));
-            Assert.That(cfg.startingSets, Has.Length.EqualTo(6));
+            Assert.That(cfg.startingSets, Has.Length.EqualTo(7)); // v1.1.7 (RULES_DELTA v117 4; T-108)
             foreach (var set in cfg.startingSets) Assert.That(page[2][1], Does.Contain(set.displayName + "：" + set.shortText), set.id);
             for (int i = 0; i < EndlessView116.OfferRules.Length; i++) Assert.That(page[3][1], Does.Contain((i + 1) + ". " + EndlessView116.OfferRules[i]));
             Assert.That(page.SelectMany(r => r).Any(t => t.Contains("调试") || t.Contains("周期") || t.Contains("槽")), Is.False, "no developer or retired word");

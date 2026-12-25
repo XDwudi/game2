@@ -60,6 +60,18 @@ namespace DiceCraft.Core
         public int scapegoatUses;
         public ControllerDynamicState Clone() => (ControllerDynamicState)MemberwiseClone();
     }
+    /// <summary>
+    /// v1.1.7 (docs/specs/v117/RULES_DELTA.md 3, 7-a): the trait a starting set brings: the one-star ability of a card that is
+    /// not a card. Of the state only `growth` is used. Null stands for "no trait"; JsonUtility cannot store a null object and
+    /// gives back one without a definition, which every reader treats the same (<see cref="ControllerRules.HasTrait"/>).
+    /// </summary>
+    [Serializable]
+    public sealed class TraitState
+    {
+        public string definitionId;
+        public ControllerDynamicState state = new ControllerDynamicState();
+        public TraitState Clone() { var copy = (TraitState)MemberwiseClone(); copy.state = state?.Clone(); return copy; }
+    }
     /// <summary>v1.1.6 (RULES_DELTA 3-e): a repeated enchantment that a merge turned into gold: which one, on which of
     /// the three cards it stood, and the gold (its premium divided by the resale divisor, rounded down).</summary>
     [Serializable]
@@ -165,6 +177,7 @@ namespace DiceCraft.Core
     public sealed class SubmissionDie
     {
         public string dieId, faceId;
+        // v1.1.7 (RULES_DELTA 2.1): permanentSixFaceSum keeps its name and means the sum of ALL printed faces of the die.
         public int currentPip, permanentSixFaceSum;
         public string currentColor;
         public bool isGold, isGlass;
@@ -223,6 +236,9 @@ namespace DiceCraft.Core
         // v1.1.1 frozen context: the stage score before this submission and the effective stage target, as decimal
         // strings. Null or empty means 0 and 1; a snapshot with an effective C156 source must state both.
         public string stageScoreBefore, stageTarget;
+        // v1.1.7 (RULES_DELTA 7-b): the trait of the run as it was when the hand was submitted (null: none). It is a source of
+        // its own, before every card; the card list above never holds it.
+        public TraitState trait;
         public SubmissionSnapshot Clone()
         {
             var result = (SubmissionSnapshot)MemberwiseClone();
@@ -236,6 +252,7 @@ namespace DiceCraft.Core
             result.poolDice = (poolDice ?? Array.Empty<PoolDie>()).Select(d => d.Clone()).ToArray();
             result.disabledControllerIds = (string[])(disabledControllerIds ?? Array.Empty<string>()).Clone();
             result.stageHandsUsed = (string[])(stageHandsUsed ?? Array.Empty<string>()).Clone();
+            result.trait = trait?.Clone();
             return result;
         }
     }
@@ -398,7 +415,8 @@ namespace DiceCraft.Core
         public RetriggerEntry Clone() => (RetriggerEntry)MemberwiseClone();
     }
     /// <summary>v0.9: growth applied to a real controller instance after this submission is scored.
-    /// v1.1.1: delta is in the unit of the card (hundredths, or whole points for base growth cards).</summary>
+    /// v1.1.1: delta is in the unit of the card (hundredths, or whole points for base growth cards).
+    /// v1.1.7 (RULES_DELTA 3-e): ownerInstanceId is ControllerRules.TraitSourceId for the trait's own growth.</summary>
     [Serializable]
     public sealed class GrowthChange
     {
@@ -459,13 +477,16 @@ namespace DiceCraft.Core
 
         /// <summary>
         /// v1.1.6 (RULES_DELTA 9.1-c): a permanent die of a starting set at the start of a run. The set gives the pip and
-        /// colour of F01..F06 in order; every face has weight 1, no texture and no gold, and the die is not glass. The serial
+        /// colour of the faces in id order; every face has weight 1 and no texture, and the die is not glass. The serial
         /// and id are made the way <see cref="CreateStandard"/> makes them, so the standard set gives the same dice.
+        /// v1.1.7 (RULES_DELTA 2.1, 4-c): the number of faces decides the kind (F01..F06 or E01..E08), and a face may start
+        /// gold; such a face keeps weight 1 (gilding adds its weight only when a run gilds a face).
         /// </summary>
         public static DieInstance CreateFromSet(GameConfig config, int serial, StartingSetDie die)
         {
             if (config == null) throw new ArgumentNullException(nameof(config));
-            if (die == null || die.faces == null || die.faces.Length != 6) throw new ArgumentException("A starting-set die has six faces.", nameof(die));
+            var kind = die == null || die.faces == null ? null : config.dieKinds.FirstOrDefault(k => k.faceCount == die.faces.Length);
+            if (kind == null) throw new ArgumentException("A starting-set die has the faces of one kind of die.", nameof(die));
             if (serial <= 0) throw new ArgumentOutOfRangeException(nameof(serial));
             return new DieInstance
             {
@@ -477,14 +498,18 @@ namespace DiceCraft.Core
                 dataRevision = 0,
                 faces = die.faces.Select((f, i) => new FaceState
                 {
-                    faceId = "F" + (i + 1).ToString("D2", System.Globalization.CultureInfo.InvariantCulture),
+                    faceId = kind.FaceId(i + 1),
                     permanentPip = f.pipValue,
                     baseColor = f.colorId,
                     baseWeight = 1,
                     texture = "none",
-                    isGold = false
+                    isGold = f.isGold
                 }).ToArray()
             };
         }
+
+        /// <summary>v1.1.7 (RULES_DELTA 2.1): the standard faces of a kind: face k shows k, red where the kind says so.</summary>
+        public static FaceState[] StandardFaces(DieKindDefinition kind)
+            => Enumerable.Range(1, kind.faceCount).Select(k => new FaceState { faceId = kind.FaceId(k), permanentPip = k, baseColor = kind.redPips.Contains(k) ? "red" : "blue", baseWeight = 1, texture = "none", isGold = false }).ToArray();
     }
 }

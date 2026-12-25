@@ -1,6 +1,6 @@
 {
-  "configVersion": "p1.1.6",
-  "saveSchemaVersion": 12,
+  "configVersion": "p1.1.7",
+  "saveSchemaVersion": 13,
   "unityMajorMinor": "6000.6",
   "blenderMajorMinor": "5.2",
   "removedControllerIds": [
@@ -622,7 +622,7 @@
       },
       "description": "本关第 1 次提交正好 2 颗且点数不同，整颗复制给第 2 颗，永久生效。",
       "shortText": "本关首次提交2颗不同点数时，第2颗变成第1颗的复制品。",
-      "details": "只看本关第 1 次提交，须正好 2 颗、点数不同；六面的点数、颜色、纹理、黄金和权重全部照抄；玻璃也照抄，改造永久保留；第 2 颗原是临时骰，复制后仍是临时骰",
+      "details": "只看本关第 1 次提交，须正好 2 颗、点数不同；所有面的点数、颜色、纹理、黄金和权重全部照抄；玻璃也照抄，改造永久保留；第 2 颗原是临时骰，复制后仍是临时骰；六面骰和八面骰之间也能复制",
       "faceValue": "改骰",
       "faceText": "首次只交2颗：第2颗变第1颗",
       "diamondParameters": {}
@@ -1039,11 +1039,11 @@
         "requiredDice": 1,
         "allPhysicalFacesColor": "red"
       },
-      "description": "只提交1颗时，提交后它的六个面永久染红。",
-      "shortText": "只提交1颗时，提交后它的六个面永久染红。",
+      "description": "只提交1颗时，提交后它的所有面永久染红。",
+      "shortText": "只提交1颗时，提交后它的所有面永久染红。",
       "details": "",
       "faceValue": "改骰",
-      "faceText": "只交1颗：六面全染红",
+      "faceText": "只交1颗：所有面染红",
       "diamondParameters": {
         "maxRequiredDice": 2
       }
@@ -1235,16 +1235,18 @@
         "targetPips": [
           4,
           5,
-          6
+          6,
+          7,
+          8
         ],
         "probabilityPointsPerSource": 25,
         "perDieAdd": 5
       },
-      "description": "掷出4~6点的总概率+25%，交出的4~6点每颗+5分。按骰面上印的点数算概率。从 1～3 点各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与小数出奇按张数抵消。",
-      "shortText": "掷出4~6点的总概率+25%，交出的4~6点每颗+5分。",
+      "description": "掷出4点以上的总概率+25%，交出的4点以上每颗+5分。按骰面上印的点数算概率。从 1～3 点各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与小数出奇按张数抵消。",
+      "shortText": "掷出4点以上的总概率+25%，交出的4点以上每颗+5分。",
       "details": "按骰面上印的点数算概率；从 1～3 点各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与小数出奇按张数抵消",
       "faceValue": "概率 +25%",
-      "faceText": "更容易掷出4~6点",
+      "faceText": "更容易掷出4点以上",
       "diamondParameters": {
         "probabilityPointsPerSource": 100,
         "perDieAdd": 20
@@ -1270,9 +1272,9 @@
         "probabilityPointsPerSource": 25,
         "perDieAdd": 5
       },
-      "description": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。按骰面上印的点数算概率。从 4～6 点各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与大数致胜按张数抵消。",
+      "description": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。按骰面上印的点数算概率。从 4 点以上各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与大数致胜按张数抵消。",
       "shortText": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。",
-      "details": "按骰面上印的点数算概率；从 4～6 点各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与大数致胜按张数抵消",
+      "details": "按骰面上印的点数算概率；从 4 点以上各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与大数致胜按张数抵消",
       "faceValue": "概率 +25%",
       "faceText": "更容易掷出1~3点",
       "diamondParameters": {
@@ -1301,9 +1303,9 @@
         ],
         "delta": 1
       },
-      "description": "提交至少2颗时，前三颗朝上的面永久+1点。最高升到 6 点。",
+      "description": "提交至少2颗时，前三颗朝上的面永久+1点。最高升到 6 点（八面骰 8 点）。",
       "shortText": "提交至少2颗时，前三颗朝上的面永久+1点。",
-      "details": "最高升到 6 点",
+      "details": "最高升到 6 点（八面骰 8 点）",
       "faceValue": "改骰",
       "faceText": "交2颗以上：前三面 +1",
       "diamondParameters": {
@@ -1359,7 +1361,7 @@
       },
       "description": "每次提交后，首尾两颗朝上的面永久染蓝。只交 1 颗就只染这颗。",
       "shortText": "每次提交后，第一颗和最后一颗朝上的面永久染蓝。",
-      "details": "只交 1 颗就只染这颗；其余五面保留原色",
+      "details": "只交 1 颗就只染这颗；其余各面保留原色",
       "faceValue": "改骰",
       "faceText": "首尾两颗朝上面染蓝",
       "diamondParameters": {
@@ -2377,9 +2379,9 @@
         "baseAddPerPair": 30,
         "retriggers": 1
       },
-      "description": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。1 配 6、2 配 5、3 配 4。每颗只能配一对。",
+      "description": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。1 配 6、2 配 5、3 配 4。每颗只能配一对。7、8 点没有配对。",
       "shortText": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。",
-      "details": "1 配 6、2 配 5、3 配 4；每颗只能配一对",
+      "details": "1 配 6、2 配 5、3 配 4；每颗只能配一对；7、8 点没有配对",
       "faceValue": "基础分 +30",
       "faceText": "每对相加为7的骰；再计",
       "diamondParameters": {
@@ -2651,11 +2653,11 @@
         "perDieAdd": 15,
         "retriggers": 1
       },
-      "description": "六个面同色的提交骰子，每颗计分+15并再计1次。",
-      "shortText": "六个面同色的提交骰子，每颗计分+15并再计1次。",
+      "description": "所有面同色的提交骰子，每颗计分+15并再计1次。",
+      "shortText": "所有面同色的提交骰子，每颗计分+15并再计1次。",
       "details": "",
       "faceValue": "每颗 +15",
-      "faceText": "六面同色的骰；再计1次",
+      "faceText": "所有面同色的骰；再计1次",
       "diamondParameters": {
         "perDieAdd": 60,
         "retriggers": 4
@@ -2675,11 +2677,11 @@
       "parameters": {
         "dieContributionMultiplier": 3
       },
-      "description": "六个面点数相同的提交骰子，每颗计分×3。",
-      "shortText": "六个面点数相同的提交骰子，每颗计分×3。",
+      "description": "所有面点数相同的提交骰子，每颗计分×3。",
+      "shortText": "所有面点数相同的提交骰子，每颗计分×3。",
       "details": "",
       "faceValue": "每颗 ×3",
-      "faceText": "六面同点的骰",
+      "faceText": "所有面同点的骰",
       "diamondParameters": {
         "dieContributionMultiplier": 9
       }
@@ -3327,9 +3329,9 @@
         "delta": 1,
         "facesPerDie": 3
       },
-      "description": "每关结算时，每颗永久骰点数最小的三个面各+1，上限6。",
+      "description": "每关结算时，每颗永久骰点数最小的三个面各+1，六面骰上限6，八面骰上限8。",
       "shortText": "每关结算时，每颗永久骰最小的三个面各+1。",
-      "details": "每颗永久骰分别选面，最高 6 点；同点按固定面序选",
+      "details": "每颗永久骰分别选面，最高 6 点（八面骰 8 点）；同点按固定面序选",
       "faceValue": "改骰",
       "faceText": "每关结算：最小三面各 +1",
       "diamondParameters": {
@@ -3403,9 +3405,9 @@
         "highPipDelta": -2,
         "highPipFloor": 3
       },
-      "description": "每次提交后，朝上面永久改点。1→2，4→3，5→3，6→4，其余不变。",
+      "description": "每次提交后，朝上面永久改点。1→2，4→3，5→3，6→4，八面骰 7→5，8→6，其余不变。",
       "shortText": "每次提交后只改朝上面：1→2，4、5→3，6→4",
-      "details": "永久改点，2、3 点照旧；4→3、5→3、6→4",
+      "details": "永久改点，2、3 点照旧；4→3、5→3、6→4，八面骰 7→5、8→6",
       "faceValue": "改骰",
       "faceText": "1→2，4、5→3，6→4",
       "diamondParameters": {
@@ -3475,9 +3477,9 @@
       "parameters": {
         "delta": 2
       },
-      "description": "每次提交后，留池骰朝上的面永久 +2 点，最高 6 点。",
+      "description": "每次提交后，留池骰朝上的面永久 +2 点，最高 6 点（八面骰 8 点）。",
       "shortText": "每次提交后，每颗留池骰朝上的面永久+2点。",
-      "details": "最高升到 6 点",
+      "details": "最高升到 6 点（八面骰 8 点）",
       "faceValue": "改骰",
       "faceText": "留池骰朝上面 +2 点",
       "diamondParameters": {
@@ -3500,9 +3502,9 @@
         "minDice": 2,
         "sourceIndex": 0
       },
-      "description": "至少提交 2 颗，第一颗朝上的面把点数、颜色、纹理、黄金永久复制给最后一颗朝上的面。",
+      "description": "至少提交 2 颗，第一颗朝上的面把点数、颜色、纹理、黄金永久复制给最后一颗朝上的面；写到六面骰上最高 6 点。",
       "shortText": "每次提交2颗以上时，第一颗朝上的面复制给最后一颗。",
-      "details": "改的是最后一颗朝上的面；点数、颜色、纹理、黄金都永久照抄",
+      "details": "改的是最后一颗朝上的面；点数、颜色、纹理、黄金都永久照抄；写到六面骰上最高 6 点",
       "faceValue": "改骰",
       "faceText": "第一颗朝上面复制给最后一颗",
       "diamondParameters": {
@@ -3718,9 +3720,9 @@
         "additivePerMatch100": 200,
         "retriggers": 1
       },
-      "description": "每颗明星点数的提交骰，加成+2并再计1次。每关开始随机抽一个点数，印在卡面上。百变模仿与这张卡共用明星点数。",
+      "description": "每颗明星点数的提交骰，加成+2并再计1次。每关开始随机抽一个点数（有八面骰时是1～8），印在卡面上。百变模仿与这张卡共用明星点数。",
       "shortText": "每颗明星点数的提交骰，加成+2并再计1次。",
-      "details": "每关开始随机抽一个点数，印在卡面上；百变模仿与这张卡共用明星点数",
+      "details": "每关开始随机抽一个点数（有八面骰时是1～8），印在卡面上；百变模仿与这张卡共用明星点数",
       "faceValue": "加成 +2",
       "faceText": "每颗明星点数的骰；再计",
       "diamondParameters": {
@@ -4324,9 +4326,9 @@
       "window": "HandReadyOrSelecting",
       "lifetime": "ThisRoll",
       "initialUses": 1,
-      "description": "恰好2颗不同未锁骰指定任意1至6点；同时消耗道具和1次普通投掷，全部未锁骰照常掷。",
+      "description": "恰好2颗不同未锁骰指定任意1至6点（八面骰1至8点）；同时消耗道具和1次普通投掷，全部未锁骰照常掷。",
       "shortText": "选2颗没锁定的骰子各指定点数，然后掷一次。",
-      "details": "选 2 颗，各指定 1～6 点，消耗 1 次投掷；所有未锁骰都要掷，颜色等取实际掷出的面；玻璃骰仍可能碎，碎了不退"
+      "details": "选 2 颗，各指定 1～6 点（八面骰 1～8 点）；消耗 1 次投掷，所有未锁骰都要掷；颜色等取实际掷出的面，玻璃骰仍可能碎，碎了不退"
     },
     {
       "id": "I04",
@@ -4336,9 +4338,9 @@
       "window": "HandReadyOrSelecting",
       "lifetime": "ThisHand",
       "initialUses": 1,
-      "description": "本手接下来掷骰时，更容易掷出6点面。须有未锁骰带 6 点面，且还可重掷；6 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与小数多来同用。",
-      "shortText": "本手接下来掷骰时，更容易掷出6点面。",
-      "details": "须有未锁骰带 6 点面，且还可重掷；6 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与小数多来同用"
+      "description": "本手接下来掷骰时，更容易掷出最大点数的面。六面骰看 6 点面，八面骰看 8 点面，机会 ×1.5；须有未锁骰带这样的面，且还可重掷；每手限 1 次，可与小数多来同用；标准六面骰约 23.1%。",
+      "shortText": "本手接下来掷骰时，更容易掷出最大点数的面。",
+      "details": "六面骰看 6 点面，八面骰看 8 点面，机会 ×1.5；须有未锁骰带这样的面，且还可重掷；每手限 1 次，可与小数多来同用；标准六面骰约 23.1%"
     },
     {
       "id": "I05",
@@ -4557,9 +4559,9 @@
       "buyPrice": 1,
       "target": "Face",
       "maxSelectableFaces": 2,
-      "description": "这一面变光滑：它的对面更难掷出。对面的机会 ×0.8，其余五面各 ×1.04；标准骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价。",
+      "description": "这一面变光滑：它的对面更难掷出。对面的机会 ×0.8，其余各面 ×1.04；标准六面骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价。",
       "shortText": "这一面变光滑：它的对面更难掷出。",
-      "details": "对面的机会 ×0.8，其余五面各 ×1.04；标准骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价"
+      "details": "对面的机会 ×0.8，其余各面 ×1.04；标准六面骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价"
     },
     {
       "id": "U02",
@@ -4567,9 +4569,9 @@
       "buyPrice": 1,
       "target": "Face",
       "maxSelectableFaces": 2,
-      "description": "这一面变粗糙：它的对面更容易掷出。对面的机会 ×1.2，其余五面各 ×0.96；标准骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价。",
+      "description": "这一面变粗糙：它的对面更容易掷出。对面的机会 ×1.2，其余各面 ×0.96；标准六面骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价。",
       "shortText": "这一面变粗糙：它的对面更容易掷出。",
-      "details": "对面的机会 ×1.2，其余五面各 ×0.96；标准骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价"
+      "details": "对面的机会 ×1.2，其余各面 ×0.96；标准六面骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价"
     },
     {
       "id": "U03",
@@ -4617,8 +4619,8 @@
       "buyPrice": 2,
       "target": "Face",
       "maxSelectableFaces": 2,
-      "description": "这一面点数+1，上限6。同一颗骰子改 1 面或 2 面同价。",
-      "shortText": "这一面点数+1，上限6。",
+      "description": "这一面点数+1，六面骰上限6，八面骰上限8。同一颗骰子改 1 面或 2 面同价。",
+      "shortText": "这一面点数+1，六面骰上限6，八面骰上限8。",
       "details": "同一颗骰子改 1 面或 2 面同价"
     },
     {
@@ -5034,8 +5036,8 @@
       ],
       "amount": 0,
       "filter": "",
-      "description": "4~6点的提交骰子被封印（不计分，仍算牌型）。",
-      "shortText": "4~6点的提交骰子被封印（不计分，仍算牌型）。",
+      "description": "4点以上的提交骰子被封印（不计分，仍算牌型）。",
+      "shortText": "4点以上的提交骰子被封印（不计分，仍算牌型）。",
       "details": "",
       "hint": "多交 1～3 点的骰子"
     },
@@ -5390,9 +5392,9 @@
       ],
       "amount": 0,
       "filter": "",
-      "description": "本关骰子的有效点数按7减朝上点数计算（1↔6、2↔5、3↔4）。",
+      "description": "本关六面骰的有效点数按7减朝上点数计算（1↔6、2↔5、3↔4），八面骰按9减（1↔8、2↔7、3↔6、4↔5）。",
       "shortText": "有效点数颠倒：1↔6、2↔5、3↔4。",
-      "details": "只在本关计分时把点数颠倒；牌型、卡牌点数条件也看颠倒后的点数；表里如一、始终如一、大数致胜、小数出奇看原点数",
+      "details": "只在本关计分时把点数颠倒；八面骰 1↔8、2↔7、3↔6、4↔5；牌型、卡牌点数条件也看颠倒后的点数；表里如一、始终如一仍看原点数；大数致胜、小数出奇的掷骰机会看原点数",
       "hint": "奇偶、大点小点互换，选骰时倒过来看"
     }
   ],
@@ -5440,7 +5442,7 @@
       "picks": 2,
       "description": "3颗强力骰子，免费选至多2颗；永久骰满了可以替换。",
       "shortText": "3颗强力骰子，免费选至多2颗。",
-      "details": "同点骰依次取你永久骰面出现最多、第二多、第三多的点数。并列时大点数优先，种类不够就沿用最后一名。永久骰已满 8 颗时，领新骰要换掉一颗。精铸同点两面金，朱红同点全红，琉璃同点玻璃。鎏金六面全金，不占同点骰的名次。"
+      "details": "同点骰依次取你永久骰面出现最多、第二多、第三多的点数。并列时大点数优先，种类不够就沿用最后一名。点数是 7、8 时做成八面骰。永久骰已满 8 颗时，领新骰要换掉一颗。精铸同点两面金，朱红同点全红，琉璃同点玻璃。鎏金六面全金，不占同点骰的名次。"
     },
     {
       "id": "L6",
@@ -5831,131 +5833,161 @@
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ]
       ],
@@ -5963,725 +5995,1039 @@
       "colorLevels": {},
       "rollsPerHandDelta": 0,
       "initialControllerSlots": 5,
-      "maxOrdinaryControllerSlots": 7
+      "maxOrdinaryControllerSlots": 7,
+      "traitControllerId": "",
+      "shopD8Percent": 0
     },
     {
       "id": "red",
       "displayName": "赤红骰组",
-      "shortText": "5颗骰子，1、2、4点是红面；全红从2级起步。",
+      "shortText": "5颗骰子，1、2、4点是红面。",
       "dice": [
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ]
       ],
       "startControllerIds": [],
-      "colorLevels": {
-        "all_red": 2
-      },
-      "rollsPerHandDelta": 0,
-      "initialControllerSlots": 5,
-      "maxOrdinaryControllerSlots": 7
-    },
-    {
-      "id": "blue",
-      "displayName": "深蓝骰组",
-      "shortText": "5颗全蓝骰子；全蓝从2级起步。",
-      "dice": [
-        [
-          {
-            "pipValue": 1,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
-          }
-        ],
-        [
-          {
-            "pipValue": 1,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
-          }
-        ],
-        [
-          {
-            "pipValue": 1,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
-          }
-        ],
-        [
-          {
-            "pipValue": 1,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
-          }
-        ],
-        [
-          {
-            "pipValue": 1,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
-          }
-        ]
-      ],
-      "startControllerIds": [],
-      "colorLevels": {
-        "all_blue": 2
-      },
-      "rollsPerHandDelta": 0,
-      "initialControllerSlots": 5,
-      "maxOrdinaryControllerSlots": 7
-    },
-    {
-      "id": "ladder",
-      "displayName": "阶梯骰组",
-      "shortText": "点数错开的阶梯骰；开局带顺水推舟。",
-      "dice": [
-        [
-          {
-            "pipValue": 1,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 1,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          }
-        ],
-        [
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red"
-          }
-        ],
-        [
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          }
-        ],
-        [
-          {
-            "pipValue": 4,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
-          }
-        ],
-        [
-          {
-            "pipValue": 1,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
-          }
-        ]
-      ],
-      "startControllerIds": [
-        "C83"
-      ],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 5,
-      "maxOrdinaryControllerSlots": 7
+      "initialControllerSlots": 4,
+      "maxOrdinaryControllerSlots": 6,
+      "traitControllerId": "C25",
+      "shopD8Percent": 0
     },
     {
       "id": "elite",
       "displayName": "精兵骰组",
-      "shortText": "只有4颗骰子；每手多投1次。",
+      "shortText": "只有3颗标准骰。",
       "dice": [
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
-          }
-        ],
-        [
-          {
-            "pipValue": 1,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           }
         ]
       ],
       "startControllerIds": [],
       "colorLevels": {},
-      "rollsPerHandDelta": 1,
-      "initialControllerSlots": 5,
-      "maxOrdinaryControllerSlots": 7
+      "rollsPerHandDelta": 0,
+      "initialControllerSlots": 4,
+      "maxOrdinaryControllerSlots": 6,
+      "traitControllerId": "C103",
+      "shopD8Percent": 0
     },
     {
-      "id": "crowd",
-      "displayName": "人海骰组",
-      "shortText": "6颗骰子；卡牌栏位最多6个；开局带板凳深度。",
+      "id": "ladder",
+      "displayName": "阶梯骰组",
+      "shortText": "5颗骰子，每颗只有两个相邻点数。",
       "dice": [
         [
           {
             "pipValue": 1,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
-            "pipValue": 3,
-            "colorId": "blue"
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
           },
           {
-            "pipValue": 4,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
-            "pipValue": 1,
-            "colorId": "red"
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 2,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
-            "pipValue": 4,
-            "colorId": "red"
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
           },
           {
-            "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
-            "pipValue": 1,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 3,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
           },
           {
-            "pipValue": 5,
-            "colorId": "blue"
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
           },
           {
-            "pipValue": 6,
-            "colorId": "blue"
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
           }
         ],
         [
           {
-            "pipValue": 1,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 4,
-            "colorId": "red"
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
-            "pipValue": 6,
-            "colorId": "blue"
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
           }
         ],
         [
           {
-            "pipValue": 1,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red"
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 6,
-            "colorId": "blue"
-          }
-        ],
-        [
-          {
-            "pipValue": 1,
-            "colorId": "red"
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue"
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 5,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
           },
           {
             "pipValue": 6,
-            "colorId": "blue"
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
           }
         ]
       ],
-      "startControllerIds": [
-        "C70"
-      ],
+      "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
       "initialControllerSlots": 5,
-      "maxOrdinaryControllerSlots": 6
+      "maxOrdinaryControllerSlots": 7,
+      "traitControllerId": "C83",
+      "shopD8Percent": 0
+    },
+    {
+      "id": "pairs",
+      "displayName": "成双骰组",
+      "shortText": "5颗标准骰。",
+      "dice": [
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ]
+      ],
+      "startControllerIds": [],
+      "colorLevels": {},
+      "rollsPerHandDelta": 0,
+      "initialControllerSlots": 5,
+      "maxOrdinaryControllerSlots": 7,
+      "traitControllerId": "C86",
+      "shopD8Percent": 0
+    },
+    {
+      "id": "gold",
+      "displayName": "黄金骰组",
+      "shortText": "5颗标准骰，6点都是黄金面。",
+      "dice": [
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": true
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": true
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": true
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": true
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": true
+          }
+        ]
+      ],
+      "startControllerIds": [],
+      "colorLevels": {},
+      "rollsPerHandDelta": 0,
+      "initialControllerSlots": 4,
+      "maxOrdinaryControllerSlots": 6,
+      "traitControllerId": "C89",
+      "shopD8Percent": 0
+    },
+    {
+      "id": "oct",
+      "displayName": "八面骰组",
+      "shortText": "5颗八面骰，点数1～8；商店里的新骰子有一半是八面骰。",
+      "dice": [
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 7,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 8,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 7,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 8,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 7,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 8,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 7,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 8,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 1,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 7,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 8,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ]
+      ],
+      "startControllerIds": [],
+      "colorLevels": {},
+      "rollsPerHandDelta": 0,
+      "initialControllerSlots": 4,
+      "maxOrdinaryControllerSlots": 6,
+      "traitControllerId": "C81",
+      "shopD8Percent": 50
     }
   ],
   "endless": {
@@ -6694,5 +7040,60 @@
     ],
     "diamondLootGuaranteeEvery": 3,
     "allEnchantmentsPerController": true
-  }
+  },
+  "dieKinds": [
+    {
+      "id": "d6",
+      "faceIdPrefix": "F",
+      "faceCount": 6,
+      "maxPip": 6,
+      "redPips": [
+        1,
+        4
+      ],
+      "pipRange": [
+        1,
+        6
+      ],
+      "lowRange": [
+        1,
+        3
+      ],
+      "highRange": [
+        4,
+        6
+      ],
+      "highSumThreshold": 24,
+      "smallSumThreshold": 13,
+      "maxRepeatThreshold": 3,
+      "sameColorThreshold": 5
+    },
+    {
+      "id": "d8",
+      "faceIdPrefix": "E",
+      "faceCount": 8,
+      "maxPip": 8,
+      "redPips": [
+        1,
+        4,
+        7
+      ],
+      "pipRange": [
+        1,
+        8
+      ],
+      "lowRange": [
+        1,
+        4
+      ],
+      "highRange": [
+        5,
+        8
+      ],
+      "highSumThreshold": 40,
+      "smallSumThreshold": 22,
+      "maxRepeatThreshold": 3,
+      "sameColorThreshold": 6
+    }
+  ]
 }
