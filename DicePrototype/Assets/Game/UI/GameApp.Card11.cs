@@ -396,14 +396,12 @@ namespace DiceCraft
                 float artX=(w-art)*.5f;
                 if(card.rewardDie!=null)
                 {
-                    int faces=FacesPerRow117(card.rewardDie.faces.Length,false);bool block=FaceRows117(card.rewardDie.faces.Length,false)>1;
-                    float stripWidth=Mathf.Min(content.width,174),tile=(stripWidth-2*(faces-1))/faces;
-                    // Eight faces are a close block of two rows (V1.1.7 A2): as strips they left the die 40 units and no line of text.
-                    float stripH=block?64:FaceStripHeight117(card.rewardDie,tile)+2;
+                    // All the faces as the close block of two rows the shelf has (V1.1.7 A2; a six-sided die since A2B: the row of
+                    // paper tiles it had showed no edge between the faces on this paper card).
+                    const float stripH=64;float stripWidth=Mathf.Min(content.width,174);
                     art=Mathf.Max(floorArt,art-stripH);
                     artX=(w-art)*.5f;
-                    if(block)FaceGrid117(t,card.rewardDie,new Rect((w-stripWidth)*.5f,artTop+art+2,stripWidth,stripH-4),LabelOn11(face,UiKit.Ink));
-                    else FaceStrip14(t,card.rewardDie,(w-stripWidth)*.5f,artTop+art+2,tile,LabelOn11(face,UiKit.Ink),gap:2);
+                    FaceGrid117(t,card.rewardDie,new Rect((w-stripWidth)*.5f,artTop+art+2,stripWidth,stripH-4),LabelOn11(face,UiKit.Ink));
                     artTop+=stripH;
                     card.picture(t,new Rect(artX,artTop-stripH,art,art));
                 }

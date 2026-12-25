@@ -472,7 +472,7 @@ namespace DiceCraft
             PriceButton13(t,card,inner.x,by,inner.width,PriceButtonMin14);
             var dieRect=(RectTransform)view.transform;float left=dieRect.anchoredPosition.x+dieRect.sizeDelta.x+2;
             var inspect=GoodsInspect117(t,offer,new Rect(left,0,r.width-left,by-2),null,null);
-            foreach(var target in new[]{inspect.gameObject,view.gameObject})DieTip14(target,"die-"+offer.offerId,title.title,offer.die,NewDieTipLines14(offer),"点击查看这颗骰子");
+            foreach(var target in new[]{inspect.gameObject,view.gameObject})DieTip14(target,"die-"+offer.offerId,KindWord117(offer.die)+title.title,offer.die,NewDieTipLines14(offer),"点击查看这颗骰子");
         }
 
         // ---------------------------------------------------------------- 改骰面
@@ -530,10 +530,11 @@ namespace DiceCraft
                 // edge of its own), as the small rules examples have (Art07PipTile).
                 float x=(i%perRow)*(tile+gap),y=(i/perRow)*(tile+gap);
                 if(EightSidedFace117(die.faces[i])){var cut=UiKit.Rect(block,"FaceTile14_"+die.faces[i].faceId,x,y,tile,tile);FaceNumeral117(cut,OctagonFace117.Face(cut,UiKit.Paper,FaceLine117,UiKit.Hairline115),die.faces[i],tile);continue;}
-                var plain=UiKit.Box(block,"FaceTile14_"+die.faces[i].faceId,x,y,tile,tile,Alpha14(ink,.6f));
-                plain.GetComponent<Image>().sprite=null;float edge=UiKit.Hairline115;
+                // The rim of a gold face is its edge (V1.1.7 A2B: around these tiles the drawn ring is all corners and hides the edge).
+                bool gold=die.faces[i].isGold;var plain=UiKit.Box(block,"FaceTile14_"+die.faces[i].faceId,x,y,tile,tile,gold?UiKit.Gold:Alpha14(ink,.6f));
+                plain.GetComponent<Image>().sprite=null;float edge=gold?3:UiKit.Hairline115;
                 UiKit.Box(plain,"FacePaper117",edge,edge,tile-2*edge,tile-2*edge,UiKit.Paper).GetComponent<Image>().sprite=null;
-                FacePips117(plain,die.faces[i],tile);
+                FacePips117(plain,die.faces[i],tile,ring:false);
             }
         }
         private RectTransform FaceTile117(Transform parent,FaceState f,string name,float x,float y,float tile)
@@ -586,7 +587,7 @@ namespace DiceCraft
         private static void GoldRim117(RectTransform t,float tile)=>OctagonFace117.Ring(UiKit.Rect(t,"GoldRim14",-3,-3,tile+6,tile+6),UiKit.Gold,3,tile);
         /// <summary>The pips of one face in its colour (with colour assist, blue pips are diamonds) and the rim of a gold
         /// face, for a six-sided die. FaceMarks117 is the one place that chooses between pips and a numeral.</summary>
-        private void FacePips117(RectTransform t,FaceState f,float tile)
+        private void FacePips117(RectTransform t,FaceState f,float tile,bool ring=true)
         {
             Color pip=f.baseColor=="red"?UiKit.Red:UiKit.Blue;bool diamond=colorAssist07&&f.baseColor!="red";
             float dot=Mathf.Max(5,tile*.17f);
@@ -602,7 +603,7 @@ namespace DiceCraft
             if(v>=2){Pip(.28f,.28f);Pip(.72f,.72f);}
             if(v>=4){Pip(.28f,.72f);Pip(.72f,.28f);}
             if(v==6){Pip(.28f,.5f);Pip(.72f,.5f);}
-            if(f.isGold)UiKit.Ring(t,"GoldRim14",-3,-3,tile+6,tile+6,UiKit.Gold);
+            if(f.isGold&&ring)UiKit.Ring(t,"GoldRim14",-3,-3,tile+6,tile+6,UiKit.Gold);
         }
     }
 }

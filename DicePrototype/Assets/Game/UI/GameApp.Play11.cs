@@ -524,8 +524,12 @@ namespace DiceCraft
                 TabLabel11(tag,"PoolPageIndex",(poolPage+1)+" / "+((dice.Count+9)/10),16,LabelOn11(tag,UiKit.Muted));
             }
         }
+        /// <summary>The frame around a die of the pool as large as it is drawn: 已选, and the targets of 遥控骰子 (V1.1.7 A2B).</summary>
+        private static Rect PoolDieFrame117(Vector2 center,float scale)=>new Rect(center.x-scale*53-10,center.y-scale*65-14,scale*106+20,scale*130+22);
+        private float poolDieScale117=1;
         private void DrawPoolDie11(DieInstance die,DieHandState result,Vector2 center,int index,float scale,float cellW)
         {
+            poolDieScale117=scale;
             bool selected=Session.PendingIds.Contains(die.dieId);
             // Orthographic camera 60 degrees down: the body projects about 101 x 127 design units per unit of scale at the
             // 18-degree turn, up to 139 x 136 for a resting die turned by up to 32 degrees (B4), plus the 6-unit pending lift.
@@ -540,7 +544,7 @@ namespace DiceCraft
             float halfW=scale*53,halfH=scale*65;
             if(selected)
             {
-                var ring=UiKit.Ring(main,"PendingRing"+id,center.x-halfW-10,center.y-halfH-14,halfW*2+20,halfH*2+22,UiKit.Gold);
+                var around=PoolDieFrame117(center,scale);var ring=UiKit.Ring(main,"PendingRing"+id,around.x,around.y,around.width,around.height,UiKit.Gold);
                 UiKit.Component<Art072Pulse>(ring.gameObject).Configure(UiKit.Gold);
                 int order=Array.IndexOf(Session.PendingIds,id);
                 if(order>=Math.Max(0,ViewState.stage.capacity-ViewState.hand.orderedLockedIds.Count))

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using DiceCraft.Core;
 using DiceCraft.Presentation;
@@ -14,8 +15,19 @@ namespace DiceCraft.Tests
     /// eight-sided die. Pictures go to artifacts/cache/v117/a2/d8; the ones handed over are copied to evidence/v117/ui/a2.</summary>
     public sealed partial class GameplayPlayModeTests
     {
-        // The default style first (the brief's order); the other five follow after the pictures were looked at.
-        private static readonly string[] A2Styles117={GameTheme.DefaultId};
+        /// <summary>The text of a hover over a die, shown at once.</summary>
+        private void A2Hover(string holder)
+        {
+            var view=holder.StartsWith("Product_",StringComparison.Ordinal)?FindActive<RectTransform>(holder).GetComponentInChildren<Art073DieView>().transform:FindActive<Transform>(holder);
+            view.GetComponent<Art07HoverTip>().show();
+        }
+        /// <summary>Ten glass dice at the size of a hand of ten: the eight numbers of an eight-sided die, then two six-sided ones.</summary>
+        private DebugScene A2GlassScene()
+        {
+            var scene=W11Scene(W11Cards3,new[]{6,6,5,3,1,4,2,6,5,4},"bbrbrbbrbr",0,true,items:3,capacity:8);
+            for(int i=0;i<10;i++){if(i<8)A2MakeEight(scene,i,i+1);foreach(var f in scene.dice[i].faces){f.isGold=false;f.texture="none";}scene.dice[i].isGlass=true;}
+            return scene;
+        }
 
         /// <summary>A debug run of the eight-sided set in the shop after a stage: half of its new dice are eight-sided. Of the dice
         /// held, every second one is six-sided. loot: the reward of the boss (L5: special dice) instead of the plain shop.</summary>
@@ -63,22 +75,29 @@ namespace DiceCraft.Tests
             scene.dice[8].lifetime="permanent";return scene;
         }
 
-        [UnityTest,Timeout(900000)] public IEnumerator PLAY_V117_A2_3_BothKindsOnEveryScreen()
+        [UnityTest,Timeout(1800000)] public IEnumerator PLAY_V117_A2_3_BothKindsOnEveryScreen()
         {
             Assert.That(Screen.width==1920&&Screen.height==1080||Screen.width==1280&&Screen.height==720,Is.True,"Capture at actual 1920x1080 or 1280x720.");
             string dir=A2Folder("d8");string savedTheme=app.ThemeId11;GameApp.CleanCapture11=true;
             try
             {
-                foreach(string theme in A2Styles117)
+                foreach(string theme in MaterialThemes114)
                 {
+                    // The default style shows every screen; the other five the new-run panel, a hand, the shop and the face pick.
+                    bool all=theme==GameTheme.DefaultId;
                     IEnumerator Shot(string name){yield return A2Shot(dir,theme+"-"+name);}
+                    // Every style starts at the main menu of a game never played.
+                    foreach(string file in Directory.GetFiles(saveDirectory,"*",SearchOption.AllDirectories))File.Delete(file);yield return LoadBootstrap();
                     app.ApplyTheme11(theme);
                     WriteRecords116(s=>s.NoteRun(Won116("std","D1")));yield return OpenNewRun116();
                     Click("StartingSet_oct");yield return Art073Settle(.5f);yield return Shot("01-new-run");Click("CloseDialog");yield return null;
                     StartRun("72005");Click("StartStage");yield return null;
                     W11Apply(A2MixedScene(false,0));yield return W11Settle();yield return Shot("02-unthrown");
                     var mixed=A2MixedScene(true,3);W11Apply(mixed);app.Session.TogglePending(mixed.dice[6].dieId);app.Refresh();yield return W11Settle();yield return Shot("03-play");
-                    Click("Clear");
+                    Click("Clear");W11Apply(A2GlassScene());yield return W11Settle();yield return Shot("24-play-glass");
+                    if(all)
+                    {
+                    W11Apply(mixed);yield return W11Settle();
                     // My dice: the eight-sided die, one of its faces chosen, a gold one, and a six-sided one in the same list.
                     Click("ViewDice");yield return Art073Settle(.45f);yield return Shot("04-dice-page");
                     Assert.That(FindActive<TMPro.TextMeshProUGUI>("FacingHint073").text,Is.EqualTo("八面骰 · 相对的面：1 和 8、2 和 7、3 和 6、4 和 5"));
@@ -92,6 +111,9 @@ namespace DiceCraft.Tests
                     five.inventory.Add(new OwnedItem{instanceId="ITEM_"+(app.Session.State.nextItemSerial+20).ToString("D5"),contentId="I03"});
                     W11Apply(five);yield return W11Settle();yield return Shot("08-play-five");
                     OpenRemoteItem();yield return null;Click("RemoteDie"+five.dice[0].dieId);yield return Art073Settle(.4f);yield return Shot("09-remote");Click("CloseDialog");yield return null;
+                    // The same item over a hand of six- and eight-sided dice.
+                    var ten=A2MixedScene(true,0);ten.inventory.Add(new OwnedItem{instanceId="ITEM_"+(app.Session.State.nextItemSerial+20).ToString("D5"),contentId="I03"});ten.inventory.RemoveAll(o=>o.contentId!="I03");
+                    W11Apply(ten);yield return W11Settle();OpenRemoteItem();yield return null;Click("RemoteDie"+ten.dice[0].dieId);Click("RemoteDie"+ten.dice[1].dieId);yield return Art073Settle(.4f);yield return Shot("25-remote-ten");Click("CloseDialog");yield return null;
                     // 骰子复制 turns a six-sided die into an eight-sided one after the score.
                     var copy=FxScene07(s=>{FxControllers07(s,"C07");s.submissionOrdinal=0;s.orderedLockedIds=s.orderedLockedIds.Take(2).ToList();for(int i=0;i<s.currentResults.Count;i++)s.currentResults[i].isLocked=i<2;A2MakeEight(s,0,8);});
                     if(HasActive("RunDebugScene"))Click("RunDebugScene");FinalOptions07("Normal",false);app.Refresh();yield return W11Settle();yield return Shot("10-copy-before");
@@ -104,12 +126,16 @@ namespace DiceCraft.Tests
                     if(app.Session.State.phase!="StageSettlement"){var end=app.Send(new SessionCommand{kind=CommandKind.EndStage});Assert.That(end.accepted,Is.True,end.error);app.SkipVisual();yield return W11Settle();}
                     Click("SettlementContinue");yield return WaitForIdle();yield return Art073Settle(.6f);if(HasActive("SkipResultReveal"))Click("SkipResultReveal");yield return Art073Settle(.3f);
                     Assert.That(app.Session.State.phase,Is.EqualTo("RunWon"));yield return Shot("12-run-won");
+                    }
                     // The shop of the eight-sided set, both kinds for sale and held; the face pick; a new die for an old one.
                     var shop=A2MixedShop(null,BothKinds117);AddBoundaryOffer(shop,"pick-gold","die_upgrade","U06");AddBoundaryOffer(shop,"pick-carve","die_upgrade","U08");
                     shop.shop.offers.RemoveAll(o=>o.category=="die_upgrade"&&!o.offerId.StartsWith("pick-",StringComparison.Ordinal));
                     yield return W14Load(shop);if(app.ThemeId11!=theme){app.ApplyTheme11(theme);yield return Art073Settle(.45f);}
                     yield return Shot("13-shop");
                     var held=app.Session.State.dice.OrderBy(d=>d.createdSerial).ToArray();var eight=held.First(d=>d.faces.Length==8);
+                    A2Hover("OwnedDie_"+eight.dieId);yield return Art073Settle(.3f);yield return Shot("26-tip-owned");FindActive<Transform>("OwnedDie_"+eight.dieId).GetComponent<Art07HoverTip>().hide();
+                    string selling="Product_"+app.Session.State.shop.offers.First(o=>o.category=="new_die"&&o.die.faces.Length==8).offerId;
+                    A2Hover(selling);yield return Art073Settle(.3f);yield return Shot("27-tip-offer");FindActive<RectTransform>(selling).GetComponentInChildren<Art073DieView>().GetComponent<Art07HoverTip>().hide();
                     Click("Buy_pick-gold");yield return Art073Settle(.45f);yield return Shot("14-facepick-s1");
                     Click("Target_"+eight.dieId);yield return Art073Settle(.45f);yield return Shot("15-facepick-s2");
                     // The big die stays inside its place, under the title bar and over its name.
@@ -126,9 +152,16 @@ namespace DiceCraft.Tests
                         Click("Buy_"+offer.offerId);Assert.That(app.FacePickStep14,Is.EqualTo("S1"));if(sides==8){yield return Art073Settle(.45f);yield return Shot("19-replace-s1");}
                         Click("Target_"+old.dieId);yield return Art073Settle(.45f);yield return Shot(sides==8?"20-replace-six-by-eight":"21-replace-eight-by-six");Click("CancelFacePick14");yield return null;
                     }
+                    // My dice all of glass, one of them with three gold faces: the longest name there is, on both sides of the arrow.
+                    var glassy=A2LongNamesShop();
+                    yield return W14Load(glassy);if(app.ThemeId11!=theme){app.ApplyTheme11(theme);yield return Art073Settle(.45f);}
+                    yield return Shot("28-shop-glass");
+                    Click("Buy_"+glassy.shop.offers.First(o=>o.category=="new_die"&&o.die.faces.Length==8).offerId);yield return Art073Settle(.45f);yield return Shot("29-replace-long-s1");
+                    Click("Target_"+glassy.dice[5].dieId);yield return Art073Settle(.45f);yield return Shot("29-replace-long-s3");Click("CancelFacePick14");yield return null;
                     yield return W14Load(A2MixedShop("L5",BothKinds117));if(app.ThemeId11!=theme){app.ApplyTheme11(theme);yield return Art073Settle(.45f);}
                     Assert.That(app.LootPage15,Is.True);yield return Shot("22-loot");
                     // The editor of the debug workspace has a column for every face.
+                    if(!all)continue;
                     app.ShowDebugPanel();Click("DebugTab1");yield return Art073Settle(.3f);yield return Shot("23-debug-dice");
                 }
             }
@@ -145,7 +178,7 @@ namespace DiceCraft.Tests
             var rows=new[]{(0,0),(0,7),(1,2),(2,3),(3,6),(4,7),(5,5),(6,3)};
             try
             {
-                foreach(string theme in A2Styles117)
+                foreach(string theme in MaterialThemes114)
                 {
                     app.ApplyTheme11(theme);yield return Art073Settle(.3f);
                     foreach(bool large in new[]{true,false})

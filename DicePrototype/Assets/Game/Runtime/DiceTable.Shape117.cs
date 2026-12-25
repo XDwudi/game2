@@ -13,7 +13,8 @@ namespace DiceCraft
         public GameConfig Rules117 { get; set; }
 
         private const int HighestNumeral117 = 8;
-        private readonly Mesh[] numeralMeshes117 = new Mesh[HighestNumeral117 * 2 * 3 * 5];
+        // The second half holds the numerals of glass dice (a wider lip, V1.1.7 A2B).
+        private readonly Mesh[] numeralMeshes117 = new Mesh[HighestNumeral117 * 2 * 3 * 5 * 2];
         private readonly Stack<Visual> spareOctahedra117 = new Stack<Visual>(33);
         private static readonly int Octahedron117 = Shader.PropertyToID("_Octahedron117");
         private static readonly int Finishes117 = Shader.PropertyToID("_FaceFlags117");
@@ -103,8 +104,10 @@ namespace DiceCraft
         /// <summary>
         /// One face of an eight-sided die: the modelled numeral in the enamel of the pips (the well takes the face's red or
         /// blue; the lip is paper, or ink on a gold face), and the small triangles of a weighted face in the lower right corner.
+        /// On blue glass a blue numeral is read by its lip, so glass has it twice as wide (A2B); a gold face on glass is as on
+        /// any other die.
         /// </summary>
-        private static Mesh MakeNumeral117(int number, bool gold, int weightMarks)
+        private static Mesh MakeNumeral117(int number, bool gold, int weightMarks, bool glass)
         {
             var source = DieModel117.Eight.numerals[number - 1];
             var vertices = new List<Vector3>(); source.GetVertices(vertices);
@@ -112,11 +115,12 @@ namespace DiceCraft
             var colors = new List<Color>(); source.GetColors(colors);
             var indices = new List<int>(source.GetTriangles(0));
             Color lip = gold ? LipInk117() : UiKit.Paper, well = new Color(.68f, .68f, .68f);
+            if (glass && !gold) WidenLip117(vertices, colors, indices, LipWidth117);
             for (int i = 0; i < vertices.Count; i++)
             {
                 vertices[i] = DieModel117.NumeralTurn * vertices[i];
                 normals[i] = DieModel117.NumeralTurn * normals[i];
-                colors[i] = colors[i].r > .84f ? lip : well;
+                colors[i] = IsLip117(colors[i]) ? lip : well;
             }
             for (int i = 0; i < weightMarks; i++)
             {
@@ -129,6 +133,40 @@ namespace DiceCraft
             mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetColors(colors);
             mesh.SetTriangles(indices, 0); mesh.RecalculateBounds();
             return mesh;
+        }
+        private static bool IsLip117(Color modelled) => modelled.r > .84f;
+        /// <summary>The width of the modelled lip, on a die of size 1.</summary>
+        private const float LipWidth117 = .008f;
+        /// <summary>
+        /// Moves the free rim of a numeral's lip outward: onto the face around it, and into the holes of the 4, the 6 and the 8.
+        /// The lip is a flat ring; its inner edge lies on the wall of the stroke and stays, and so does the stroke.
+        /// </summary>
+        private static void WidenLip117(List<Vector3> vertices, List<Color> colors, List<int> indices, float by)
+        {
+            int n = vertices.Count; var rim = new bool[n]; var first = new Vector2[n]; var second = new Vector2[n];
+            for (int i = 0; i < n; i++)
+            {
+                rim[i] = IsLip117(colors[i]);
+                for (int k = 0; k < n && rim[i]; k++)
+                    if (!IsLip117(colors[k]) && ((Vector2)(vertices[k] - vertices[i])).sqrMagnitude < 1e-8f) rim[i] = false;
+            }
+            for (int t = 0; t < indices.Count; t += 3)
+                for (int e = 0; e < 3; e++)
+                {
+                    // A triangle with two corners on the rim has a piece of the rim for its side; away from its third corner is out.
+                    int a = indices[t + e], b = indices[t + (e + 1) % 3], c = indices[t + (e + 2) % 3];
+                    if (!rim[a] || !rim[b]) continue;
+                    Vector2 along = vertices[b] - vertices[a]; var away = new Vector2(along.y, -along.x).normalized;
+                    if (Vector2.Dot(away, vertices[c] - vertices[a]) > 0) away = -away;
+                    foreach (int i in new[] { a, b }) if (first[i] == Vector2.zero) first[i] = away; else second[i] = away;
+                }
+            for (int i = 0; i < n; i++)
+            {
+                if (!rim[i] || first[i] == Vector2.zero) continue;
+                // Around a corner the lip keeps its width along both sides, up to half as much again at a sharp one (as modelled).
+                Vector2 other = second[i] == Vector2.zero ? first[i] : second[i], push = (first[i] + other) / Mathf.Max(.2f, 1 + Vector2.Dot(first[i], other));
+                vertices[i] += (Vector3)(Vector2.ClampMagnitude(push, 1.5f) * by);
+            }
         }
         // The lip on gold: the same ink, read the same way, as around the pips of a gold face (MakeFace114).
         private static Color LipInk117() => ThemeRegistry.Current != null && !ThemeRegistry.Current.IsDefault

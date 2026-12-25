@@ -583,9 +583,9 @@ namespace DiceCraft
                 foreach(var d in unlocked)
                 {
                     if(!dieCenters.TryGetValue(d.dieId,out var center))continue;string id=d.dieId;
-                    var hot=UiKit.Box(overlay,"RemoteBoard"+id,center.x-56,center.y-56,112,112,Color.clear,true);
+                    var around=PoolDieFrame117(center,poolDieScale117);var hot=UiKit.Box(overlay,"RemoteBoard"+id,around.x,around.y,around.width,around.height,Color.clear,true);
                     var button=UiKit.Component<UnityEngine.UI.Button>(hot.gameObject);button.enabled=true;button.interactable=true;button.targetGraphic=hot.GetComponent<UnityEngine.UI.Image>();button.onClick.RemoveAllListeners();button.onClick.AddListener(()=>choose(id));
-                    UiKit.Outline(hot,"TargetEdge",0,0,112,112,chosen.Contains(id)?UiKit.Gold:UiKit.Paper,chosen.Contains(id)?4:2);
+                    UiKit.Outline(hot,"TargetEdge",0,0,around.width,around.height,chosen.Contains(id)?UiKit.Gold:UiKit.Paper,chosen.Contains(id)?4:2);
                 }
                 var p=UiKit.Frame(overlay,"Dialog",496,496,1280,400,UiKit.Panel,UiKit.Paper,true);
                 var fill=(RectTransform)p.Find("Fill");

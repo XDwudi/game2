@@ -646,12 +646,18 @@ namespace DiceCraft
                 if(modal||IsControllerDragging||IsBusy)return;
                 var rect=(RectTransform)target.transform;var corners=new Vector3[4];rect.GetWorldCorners(corners);
                 Vector2 at=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
-                const float w=420;float tile=48,lineH=Line11(19),faces=FaceStripHeight117(die,tile),h=16+Line11(22)+8+faces+8+lines.Length*lineH+(string.IsNullOrEmpty(more)?0:lineH)+16;
-                float x=Mathf.Clamp(at.x+12,24,1920-24-w),y=Mathf.Clamp(at.y+10,24,1080-24-h);
-                art07TooltipOwner=owner;art07Tooltip=UiKit.Frame(overlay,"ContentTooltip",x,y,w,h,UiKit.Paper,UiKit.Ink);
-                Color ink=LabelOn11(art07Tooltip,UiKit.Ink);
-                float ty=16;
-                FitLine13(art07Tooltip,"Name",title,16,ty,w-32,22,ink,TextAlignmentOptions.MidlineLeft,true);ty+=Line11(22)+8;
+                const float w=420;float tile=48,lineH=Line11(19),faces=FaceStripHeight117(die,tile),ty=16;Color ink=default;
+                // V1.1.7 A2B: a name that does not fit one line at the smallest size takes two (an eight-sided die names its kind).
+                for(int rows=1;rows<=2;rows++)
+                {
+                    float px=rows==1?22:UiKit.ReadableSize114(22,16),titleH=rows*Line11(px),h=16+titleH+8+faces+8+lines.Length*lineH+(string.IsNullOrEmpty(more)?0:lineH)+16;
+                    float x=Mathf.Clamp(at.x+12,24,1920-24-w),y=Mathf.Clamp(at.y+10,24,1080-24-h);
+                    art07TooltipOwner=owner;art07Tooltip=UiKit.Frame(overlay,"ContentTooltip",x,y,w,h,UiKit.Paper,UiKit.Ink);
+                    ink=LabelOn11(art07Tooltip,UiKit.Ink);ty=16+titleH+8;
+                    if(rows==1){if(FitsLine13(FitLine13(art07Tooltip,"Name",title,16,16,w-32,22,ink,TextAlignmentOptions.MidlineLeft,true)))break;continue;}
+                    var name=UiKit.Text(art07Tooltip,"Name",title,16,16,w-32,titleH,px,ink,TextAlignmentOptions.MidlineLeft);
+                    name.fontStyle=FontStyles.Bold;name.text=WrapLines21(name,title,w-36,2)??title;
+                }
                 FaceStrip14(art07Tooltip,die,16,ty,tile,ink);ty+=faces+8;
                 for(int i=0;i<lines.Length;i++){FitLine13(art07Tooltip,"Line"+i,lines[i],16,ty,w-32,19,ink,TextAlignmentOptions.MidlineLeft,false);ty+=lineH;}
                 if(!string.IsNullOrEmpty(more))FitLine13(art07Tooltip,"More",more,16,ty,w-32,18,ink,TextAlignmentOptions.MidlineLeft,false);

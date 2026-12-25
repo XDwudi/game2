@@ -29,7 +29,10 @@ namespace DiceCraft
             var kind=Config.KindOf(die.faces);
             return new GenerationConfig{highSumThreshold=kind.highSumThreshold,smallSumThreshold=kind.smallSumThreshold,maxRepeatThreshold=kind.maxRepeatThreshold};
         }
-        private DieName14 DieTitle117(DieInstance die)=>DieTitle14(die,Marks117(die));
+        /// <summary>A die's name where it stands by itself (the face pick, the hovers): V1.1.7 A2B, an eight-sided die says its
+        /// kind first. The cards of the shelf and the loot keep the short name beside their cut-cornered tiles.</summary>
+        private DieName14 DieTitle117(DieInstance die){var name=DieTitle14(die,Marks117(die));name.title=KindWord117(die)+name.title;return name;}
+        private string KindWord117(DieInstance die)=>EightSided117(die)?"八面骰 · ":"";
         /// <summary>The words of a die in priority order: special (玻璃, 金面 N), colour (by the number of red faces), size
         /// (大点 / 小点, the new-die price thresholds), repeat (三个 6: the largest group of equal pips, the higher pip on a
         /// tie, from the price's repeat threshold).</summary>
@@ -436,6 +439,8 @@ namespace DiceCraft
                 {
                     FacePickChange14(offer,pick,out string change,out string note);
                     string reason=FacePickReason14(offer,pick);
+                    // V1.1.7 A2B: with 八面骰 in it, an exchange too long for one line has the old die on one and the new on the next.
+                    if(newDie&&(EightSided117(die)||EightSided117(offer.die))&&PreferredWidth11(change,20)>w)change=change.Replace(" → ","\n→ ");
                     Line("PurchasePreviewBody",change,20,ink,true);
                     if(reason!=null)Line("PurchaseUnavailable",reason,20,ink,false);
                     else if(note!=null)Line("FacePickNote14",note,20,ink,false);

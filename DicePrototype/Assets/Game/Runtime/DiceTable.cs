@@ -268,18 +268,19 @@ namespace DiceCraft
                 int texture = state.texture == "smooth" ? 1 : state.texture == "rough" ? 2 : 0;
                 int marks = printed114 ? Mathf.Clamp(state.baseWeight-1, 0, 4) : 0;
                 int key = (pip-1) * 6 + (state.isGold ? 3 : 0) + texture + marks*6*shape.HighestPrint;
+                bool wideLip = shape.Octahedral && d.isGlass && !state.isGold; if (wideLip) key += meshes.Length / 2;
                 if (v.faceKeys[f] != key || v.faces[f].sharedMesh == null)
                 {
                     if (meshes[key] == null)
                     {
-                        if (shape.Octahedral) meshes[key] = MakeNumeral117(pip, state.isGold, marks);
+                        if (shape.Octahedral) meshes[key] = MakeNumeral117(pip, state.isGold, marks, wideLip);
                         else if (printed114) meshes[key] = MakeFace114(pip, state.isGold, marks);
                         else
                         {
                             meshes[key] = MakeFace(pip,state.isGold,state.texture);
                             AddFinish073(meshes[key],state.isGold,state.texture);
                         }
-                        meshes[key].name = "Pips_" + pip + "_" + (state.isGold ? "Gold_" : "Plain_") + texture + (shape.Octahedral ? "_117" : printed114 ? "_114" : "");
+                        meshes[key].name = "Pips_" + pip + "_" + (state.isGold ? "Gold_" : "Plain_") + texture + (wideLip ? "_117Glass" : shape.Octahedral ? "_117" : printed114 ? "_114" : "");
                         cachedMeshCount++;
                     }
                     v.faces[f].sharedMesh=meshes[key];
