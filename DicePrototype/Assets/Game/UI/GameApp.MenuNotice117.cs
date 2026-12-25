@@ -16,7 +16,7 @@ namespace DiceCraft
             const float w=544,h=86,close=60;
             var paper=UiKit.Frame(menu,"VersionNotice117",36,246,w,h,UiKit.Paper,UiKit.Ink);
             float textW=w-20-close-24;
-            var text=UiKit.Text(paper,"VersionNoticeText117",VersionNoticeText117,20,0,textW,h-6,UiKit.ReadableSize114(23,20),LabelOn11(paper,UiKit.Ink),TextAlignmentOptions.MidlineLeft);
+            var text=UiKit.Text(paper,"VersionNoticeText117",VersionNoticeText117,20,0,textW,h-6,UiKit.ReadableSize114(23,17),LabelOn11(paper,UiKit.Ink),TextAlignmentOptions.MidlineLeft);
             text.fontStyle=FontStyles.Bold;text.text=WrapParagraph21(text,VersionNoticeText117,textW-8);
             UiKit.ActionButton(paper,"DismissVersionNotice117","×",w-close-12,(h-6-close)*.5f,close,close,()=>{versionNotice117=false;Refresh();},UiKit.Paper);
         }

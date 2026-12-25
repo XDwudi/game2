@@ -69,6 +69,7 @@
 | `Tests/PlayMode/Art07EdgeScreensPlayModeTests.cs` | 掷骰 → 2/5，选中 → 3/5，锁定 → 4/5，商店 5/5 | 掷骰 → 2/4，选中仍是 2/4，锁定 → 3/4，商店 4/4 | F5 |
 | `Tests/PlayMode/V11TextP0PlayModeTests.cs`（手册练习） | “1 / 5” | “1 / 4” | F5 |
 | `Tests/PlayMode/V24ScreenWalkPlayModeTests.cs`、`V16AccessibilityMetricsPlayModeTests.cs` | 画面名单有 `guide-1` 到 `guide-5` | `guide-1` 到 `guide-4` | F5 |
+| `Tests/PlayMode/V16AccessibilityMetricsPlayModeTests.cs`（`PLAY_V16_BossHover…`） | 首领悬停说明的那句话总在 `State` 里 | 没有细则的首领，那句话只出现一次，在 `Description` 里；有细则的仍在 `State`。字号和逐字清晰度的断言没有动 | F2 |
 | `Tests/PlayMode/V117ShopPlayModeTests.cs` `PLAY_V117_S1_GuidePointsAtTheDiceToBuy` | 箭头离 `DiceCounter` 最近 | 箭头离 `ControllerShelf` 最近，并指着其中一张卡。方法名没有改 | F5、F9 |
 | `Tests/EditMode/Persistence/AtomicSaveMetadata07Tests.cs`、`AtomicSaveStoreTests.cs`（共 4 处） | 删掉旧版本存档后 `LastIncompatibleSave` 是 null | 写着被删那一局的版本。`LastLoadNotice` 仍是 null，文件仍全部删除，再读一次就回到 null | F8（D8） |
 | `Tests/PlayMode/Art07LoadingThreadSpikePlayModeTests.cs` | 读旧版本存档后结构号是 0、版本是空 | 结构号大于 0、版本不为空；说明仍为空 | F8 |
