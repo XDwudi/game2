@@ -78,4 +78,10 @@
 | `Tests/PlayMode/V24ContentTextPlayModeTests.cs` `PLAY_V24_TX06_…` | 人员流动（C51）的细则没有“越靠后的章买到，起步越高” | 细则里有这一句，与配置相同 | F2（成长卡） |
 | `Tests/PlayMode/V116ShopLootPlayModeTests.cs` 的夹具 `W7bEdit116`（`V116CardFacePlayModeTests` 也用） | 改正式对局的金币时只写 `x.gold` | 金币变了，最后一条回执的 `goldAfter` 跟着改成钱包里的数。断言没有改 | [R1_TEST_CHANGES.md](R1_TEST_CHANGES.md) T-101 |
 
+集成时协调者改的（依据 [S2_NOTES.md](S2_NOTES.md) 的 F4 清单，牌型名字以配置的 `displayName` 为准）：
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `Tests/EditMode/Rules/V117DieKindTests.cs` `V117_BudgetsAndTheHandbookReadTheTrait` | “……凑不成四对” | “……凑不成四对子” | 手册的原因句改用牌型表的名字。同时把“不算两个三条”改成“不算双三条”，没有用例写死它 |
+
 新增的用例：`Tests/EditMode/Presentation/V117FixesTests.cs`、`Tests/PlayMode/V117FixesPlayModeTests.cs`（F7 的两项是合并规则包以后加的）、`AtomicSaveMetadata07Tests.S2_F8_TheRemovedRunSaysWhetherItHadEnded`，以及 `tests/test_v117_config.py` 里 S2 那一段的 7 项。

@@ -37,7 +37,7 @@ namespace DiceCraft.Core
                 int level = upgrades.TryGetValue(h.id, out int saved) ? saved : 0, min = MinimumDice(h.id, owned, cfg, bindings, trait), max = debug ? cfg.debug.maxHandLevel : h.maxLevel;
                 bool form = capacity >= min && activeDiceCount >= min; string reason = capacity < min ? "提交栏至少要 " + min + " 格" : activeDiceCount < min ? "至少要有 " + min + " 颗骰子" : "骰子和提交栏都够，能不能凑出看掷骰";
                 if (h.id == "straight" && sources.Any(s => s.abilityId == "C12")) { form = false; reason = "有“不要奇数”时只会出现 " + evens + "，凑不成顺子"; }
-                if (h.id == "four_pair" && evenKinds < 4 && sources.Any(s => s.abilityId == "C12")) { form = false; reason = "有“不要奇数”时只会出现 " + evens + "，凑不成四对"; }
+                if (h.id == "four_pair" && evenKinds < 4 && sources.Any(s => s.abilityId == "C12")) { form = false; reason = "有“不要奇数”时只会出现 " + evens + "，凑不成四对子"; }
                 bool eligible = level < max && capacity >= min && permanentDiceCount >= h.requirePermanentDice;
                 rows.Add(new HandbookRow { handId = h.id, category = "hand", displayName = h.displayName, level = level, maxLevel = max, baseMult100 = h.baseMult100, incrementPerLevel100 = h.incrementPerLevel100, currentMult100 = HandEvaluator.Multiplier100(h, level, max), minimumDice = min, canForm = form, formReason = reason, upgradeEligible = eligible, upgradeReason = level >= max ? "已达最高等级" : capacity < min ? "提交栏不足" : permanentDiceCount < h.requirePermanentDice ? "永久骰不足；临时骰不计" : "可以升级", condition = Condition(h.id, min), example = Example(h.id, min), stackingRule = h.id == "straight" ? "与同点家族最高倍率相加；颜色也计入牌型倍率" : h.id == "scatter" ? "只在没有其他牌型时计入；颜色、红组和卡牌仍可生效" : "同点家族只取当前强化后最高倍率；结构主牌型按结构优先级" });
             }
@@ -51,7 +51,7 @@ namespace DiceCraft.Core
         }
         private static string Condition(string id, int minimum)
         {
-            switch (id) { case "scatter": return "没有凑成任何牌型时"; case "two_pair": return "两种点数各 2 颗（4 颗相同不算两对）"; case "three_pair": return "三种点数各 2 颗"; case "four_pair": return "四种点数各 2 颗"; case "two_trips": return "两种点数各 3 颗（6 颗相同不算两个三条）"; case "full_house": return "一种点数 3 颗以上，另一种 2 颗以上"; case "straight": return minimum + " 个连续点数（6 和 1 不相连）"; default: return "同一点数至少 " + minimum + " 颗"; }
+            switch (id) { case "scatter": return "没有凑成任何牌型时"; case "two_pair": return "两种点数各 2 颗（4 颗相同不算两对）"; case "three_pair": return "三种点数各 2 颗"; case "four_pair": return "四种点数各 2 颗"; case "two_trips": return "两种点数各 3 颗（6 颗相同不算双三条）"; case "full_house": return "一种点数 3 颗以上，另一种 2 颗以上"; case "straight": return minimum + " 个连续点数（6 和 1 不相连）"; default: return "同一点数至少 " + minimum + " 颗"; }
         }
         private static string Example(string id, int minimum)
         {

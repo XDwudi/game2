@@ -195,7 +195,7 @@ namespace DiceCraft.Core.Tests
             Assert.That(HandbookRules.MinimumDice("straight", none, cfg, null, V117Hand.Trait("C29")), Is.EqualTo(4)); Assert.That(HandbookRules.MinimumDice("straight", none, cfg), Is.EqualTo(5));
             var levels = cfg.handDefinitions.Select(h => new HandLevel { handId = h.id }).ToArray(); var colors = cfg.colorDefinitions.Select(h => new HandLevel { handId = h.id }).ToArray();
             Func<int, string, HandbookRow> row = (highest, hand) => HandbookRules.Build(cfg, levels, colors, V117Hand.Cards("C12"), 8, 8, 8, highestPip: highest).Single(x => x.handId == hand);
-            Assert.That((row(6, "four_pair").canForm, row(6, "four_pair").formReason), Is.EqualTo((false, "有“不要奇数”时只会出现 2、4、6，凑不成四对"))); Assert.That(row(8, "four_pair").canForm, Is.True);
+            Assert.That((row(6, "four_pair").canForm, row(6, "four_pair").formReason), Is.EqualTo((false, "有“不要奇数”时只会出现 2、4、6，凑不成四对子"))); Assert.That(row(8, "four_pair").canForm, Is.True);
             Assert.That((row(8, "straight").canForm, row(8, "straight").formReason), Is.EqualTo((false, "有“不要奇数”时只会出现 2、4、6、8，凑不成顺子")));
         }
     }

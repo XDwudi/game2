@@ -84,7 +84,8 @@ CARD_EDITS = {
 # Cards whose own long description does not mention what changed.
 KEEPS_DESCRIPTION = {"C07", "C12", "C38"}
 
-I03_DETAILS = "选 2 颗，各指定 1～6 点（八面骰 1～8 点）；消耗 1 次投掷，所有未锁骰都要掷；颜色等取实际掷出的面，玻璃骰仍可能碎，碎了不退"
+# A roll never breaks a glass die (only a submission does), so the old last clause is gone.
+I03_DETAILS = "选 2 颗，各指定 1～6 点（八面骰 1～8 点）；消耗 1 次投掷，所有未锁骰都要掷；颜色等取实际掷出的面"
 I04_SHORT = "本手接下来掷骰时，更容易掷出最大点数的面。"
 I04_DETAILS = "六面骰看 6 点面，八面骰看 8 点面，机会 ×1.5；须有未锁骰带这样的面，且还可重掷；每手限 1 次，可与小数多来同用；标准六面骰约 23.1%"
 B40_DETAILS = ("只在本关计分时把点数颠倒；八面骰 1↔8、2↔7、3↔6、4↔5；牌型、卡牌点数条件也看颠倒后的点数；"
