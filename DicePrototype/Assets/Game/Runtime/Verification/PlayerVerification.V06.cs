@@ -224,15 +224,16 @@ namespace DiceCraft.Verification
             while (CanPage(next) && Panel().Find(child) == null) yield return PressTargetReady(next);
             Require(Panel().Find(child) != null, "Missing " + child + " on the pages of " + section);
         }
+        /// <summary>V1.1.7 S1: the page buttons of each goods zone (prefix + Prev14 / Next14).</summary>
+        private static readonly Dictionary<string, string> ShopPager117 = new Dictionary<string, string>
+            { ["ShopHands"] = "Hands", ["ShopItems"] = "Items", ["ShopServices"] = "Services", ["DiceCounter"] = "Counter", ["FaceCounter"] = "Faces" };
         private IEnumerator OpenShopOffer07(ShopOffer offer)
         {
             if (offer.category == "controller") yield return PressTargetReady("Offer_" + offer.offerId);
             else
             {
-                bool dice = offer.category == "new_die" || offer.category == "die_upgrade";
-                string row = "Product_" + offer.offerId;
-                yield return FindShopPage14(dice ? "DiceCounter" : "ShopProducts", row,
-                    dice ? "CounterPrev14" : "ProductsPrev14", dice ? "CounterNext14" : "ProductsNext14");
+                string zone = GameApp.ShopZoneOf117(offer.category), row = "Product_" + offer.offerId;
+                yield return FindShopPage14(zone, row, ShopPager117[zone] + "Prev14", ShopPager117[zone] + "Next14");
                 yield return PressTargetReady("Inspect", row);
             }
         }
@@ -317,11 +318,10 @@ namespace DiceCraft.Verification
             while (entrance.IsPlaying && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
             Require(!entrance.IsPlaying, "Shop entrance did not settle in three seconds.");
             var positions = cards.ToDictionary(o => o.offerId, o => ActiveControl<RectTransform>("Offer_" + o.offerId).anchoredPosition);
-            foreach (bool dice in new[] { false, true })
+            foreach (string panel in GameApp.GoodsZones117)
             {
-                string panel = dice ? "DiceCounter" : "ShopProducts", next = dice ? "CounterNext14" : "ProductsNext14";
-                string previous = dice ? "CounterPrev14" : "ProductsPrev14";
-                var expected = regular.Where(o => o.category != "controller" && (o.category == "new_die" || o.category == "die_upgrade") == dice)
+                string next = ShopPager117[panel] + "Next14", previous = ShopPager117[panel] + "Prev14";
+                var expected = regular.Where(o => GameApp.ShopZoneOf117(o.category) == panel)
                     .Select(o => "Product_" + o.offerId).ToArray();
                 var seen = new HashSet<string>();
                 bool CanPage(string name) => ActiveControl<RectTransform>(panel).Find(name)?.GetComponent<Button>().IsInteractable() == true;

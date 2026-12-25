@@ -50,13 +50,17 @@ namespace DiceCraft.Tests
                 IEnumerator Observe(string stage, bool pickerOpen)
                 {
                     yield return W11Settle();
-                    var shelf = W14Main.Find("ShopProducts");
+                    var shelf = W14Main.Find("ShopHands");
                     var title = shelf.Find("Product_OFFER_00007/Name").GetComponent<TextMeshProUGUI>();
-                    var heading = shelf.Find("ProductsTitle14").GetComponent<TextMeshProUGUI>();
+                    var heading = shelf.Find("HandsTitle117").GetComponent<TextMeshProUGUI>();
+                    // V1.1.7 (S1): in the narrow 牌型升级 zone the name ends left of the paper and stays whole; the line under it is
+                    // the one the paper's edge would cut, so that line is the one that must be hidden whole.
+                    var detail = shelf.Find("Product_OFFER_00007/ShortText11").GetComponent<TextMeshProUGUI>();
+                    Assert.That(detail.text, Does.StartWith("Lv.").And.Contain(" → ×"));
                     Assert.That(title.text, Is.EqualTo("三条带一对"));
-                    Assert.That(heading.text, Is.EqualTo("升级与服务"));
+                    Assert.That(heading.text, Is.EqualTo("牌型升级"));
                     var frame = new ResolutionFrame114 { page=stage, theme=app.ThemeId11, width=Screen.width, height=Screen.height };
-                    var capture = IsolateText114(new[]{title,heading}, app.canvas.transform, frame, folder);
+                    var capture = IsolateText114(new[]{title,heading,detail}, app.canvas.transform, frame, folder);
 #if UNITY_EDITOR
                     // A visible selector cell can also paint across the hidden title's ROI.
                     // Preserve every live card's current pose for the three attribution frames.
@@ -77,18 +81,18 @@ namespace DiceCraft.Tests
 #endif
                     File.WriteAllText(Path.Combine(folder,stage+".json"), JsonUtility.ToJson(frame,true));
                     Assert.That(frame.issues, Is.Empty, stage+" "+string.Join("; ",frame.issues));
-                    foreach (var label in new[]{title,heading})
+                    foreach (var label in new[]{title,heading,detail})
                     {
                         var own = frame.textAttribution.Single(t => t.path == ScenePath114(label.transform));
                         Assert.That(own.changedWhileRestored, Is.Zero, stage+" "+own.path);
                         Assert.That(own.truncated, Is.False, stage+" "+own.path);
-                        Assert.That(own.characters.Count, Is.EqualTo(label.text.Length));
-                        if (label==title && pickerOpen)
-                            Assert.That(own.characters.All(c=>c.inkPixels==0), Is.True, stage+" has a cut-off background name");
+                        Assert.That(own.characters.Count, Is.EqualTo(label.text.Count(c=>!char.IsWhiteSpace(c))));
+                        if (label==detail && pickerOpen)
+                            Assert.That(own.characters.All(c=>c.inkPixels==0), Is.True, stage+" has a cut-off background line");
                         else
                         {
                             Assert.That(own.characters.All(c=>c.inkPixels>0), Is.True, stage+" lost "+own.path);
-                            Assert.That(frame.glyphs.Single(t=>t.path==own.path).inkHeight, Is.GreaterThanOrEqualTo(13), stage);
+                            if(label!=detail)Assert.That(frame.glyphs.Single(t=>t.path==own.path).inkHeight, Is.GreaterThanOrEqualTo(13), stage);
                         }
                     }
                 }
@@ -266,8 +270,8 @@ namespace DiceCraft.Tests
                     string field=seeded ? "ShortText11" : "Name";
                     TextMeshProUGUI[] Labels()
                     {
-                        var title=W14Main.Find("ShopProducts/ProductsTitle14").GetComponent<TextMeshProUGUI>();
-                        Assert.That(title.text,Is.EqualTo("升级与服务"));
+                        var title=W14Main.Find("ShopHands/HandsTitle117").GetComponent<TextMeshProUGUI>();
+                        Assert.That(title.text,Is.EqualTo("牌型升级"));
                         var controls=new List<TextMeshProUGUI>{title};
                         foreach(string id in new[]{"ControllerCapacity07", "OwnedControllersTitle", "OwnedItemsTitle"})
                             controls.Add(W14Main.Find("Build14/"+id).GetComponent<TextMeshProUGUI>());
@@ -307,8 +311,10 @@ namespace DiceCraft.Tests
                         }
                         if(nativeSwissPose && entry=="CustomUpgrade111")
                         {
-                            marginal=W14Main.Find("ShopProducts/Product_OFFER_00006/Category13").GetComponent<TextMeshProUGUI>();
-                            Assert.That(marginal.text,Is.EqualTo("道具"));
+                            // V1.1.7 (S1): the good nearest the paper's left edge is the first bar of 牌型升级 (it was the first item's
+                            // category label); its name is held at the same measured tilt.
+                            marginal=W14Main.Find("ShopHands").Cast<Transform>().First(g=>g.gameObject.activeSelf&&g.name.StartsWith("Product_",StringComparison.Ordinal)).Find("Name").GetComponent<TextMeshProUGUI>();
+                            Assert.That(app.Config.handDefinitions.Select(h=>h.displayName).Concat(app.Config.colorDefinitions.Select(c=>c.displayName)),Does.Contain(marginal.text));
                             float deadline=Time.realtimeSinceStartup+2*Art07ButtonMotion.IdleSwayPeriod072+1;
                             while((angleBefore=Angle(marginal))<.580f || angleBefore>.589f)
                             {
@@ -452,8 +458,8 @@ namespace DiceCraft.Tests
                             }
                             else if(!SameInk(seen[0],seen[1]) && !exteriorOnly)
                                 failures.Add(key+" lost intact background ink "+path+" "+label.text);
-                            if(label.name=="ProductsTitle14" && !actual.All(c=>c.inkPixels>0))failures.Add(key+" lost the five-letter heading");
-                            if(label==marginal && !actual.All(c=>c.inkPixels>0))failures.Add(key+" lost complete naturally tilted 道具");
+                            if(label.name=="HandsTitle117" && !actual.All(c=>c.inkPixels>0))failures.Add(key+" lost the four-letter heading");
+                            if(label==marginal && !actual.All(c=>c.inkPixels>0))failures.Add(key+" lost the complete naturally tilted "+label.text);
                         }
                         File.WriteAllLines(Path.Combine(folder,key+"-edge.tsv"),edgeRows);
                         File.WriteAllLines(Path.Combine(folder,key+"-exterior.tsv"),exterior);

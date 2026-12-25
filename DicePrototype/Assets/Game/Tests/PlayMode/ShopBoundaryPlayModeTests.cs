@@ -361,7 +361,9 @@ namespace DiceCraft.Tests
             // it can be pressed, otherwise why not (v0.73: the button always said 购买 and a separate line gave the reason).
             string word = PriceWord14(id); bool can = Button("Buy_" + id).interactable;
             Assert.That(word, Is.Not.Empty, id);
-            Assert.That(word == "购买", Is.EqualTo(can), id + " reads '" + word + "' with interactable " + can);
+            // V1.1.7 (S1): each zone has its own verb.
+            string verb = priced.category == "hand_upgrade" || priced.category == "color_upgrade" ? "升级" : priced.category == "die_upgrade" ? "改造" : "购买";
+            Assert.That(word == verb, Is.EqualTo(can), id + " reads '" + word + "' with interactable " + can);
         }
         private string DialogLabel(string name) => FindActive<Transform>("Dialog").GetComponentsInChildren<TextMeshProUGUI>().Single(t => t.name == name).text;
         private string FaceLabel(string faceId, string name) => FindActive<Transform>("Face_" + faceId).GetComponentsInChildren<TextMeshProUGUI>().Single(t => t.name == name).text;

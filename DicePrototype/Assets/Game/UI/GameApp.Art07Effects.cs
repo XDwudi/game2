@@ -738,7 +738,9 @@ namespace DiceCraft
             cleanupTransactionView07=()=>{upgradeSurface07?.Finish();permanentTransition07?.Finish();if(body!=null)body.SetPropertyBlock(bodyOriginal);if(target!=null){target.GetPropertyBlock(props);props.SetColor("_BaseColor",newFace.baseColor=="red"?UiKit.Red:UiKit.Blue);target.SetPropertyBlock(props);}table.HidePreview();};
             bool claim=LootPage15&&!string.IsNullOrEmpty(bought.groupId);
             transactionMotion07.Begin("die_upgrade",seconds,0,false,fast,reduced,CompleteTransactionVisual07,tick,halfFast:claim);
-            transactionMotion07.HideUntilFinished(FindTransactionRect07("ShopProducts"));transactionMotion07.TrackReveal(result,.18f,.18f);
+            // V1.1.7 S1: the receipt lies over the three zones of the lower left (one section before).
+            foreach(string zone in new[]{HandsZone117,ItemsZone117,ServicesZone117})transactionMotion07.HideUntilFinished(FindTransactionRect07(zone));
+            transactionMotion07.TrackReveal(result,.18f,.18f);
         }
         private static string UpgradeFaceDescription07(DieInstance die,FaceState face,bool whole)
         {return (whole?"骰体："+(die.isGlass?"玻璃":"陶瓷")+"\n":"")+FaceName11(face.faceId)+"  "+face.permanentPip+" 点"+ColorText07(face.baseColor)+"\n"+TextureText07(face.texture)+" · "+(face.isGold?"黄金面":"普通面")+"\n权重 "+face.baseWeight;}

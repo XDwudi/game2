@@ -108,20 +108,20 @@ namespace DiceCraft.Tests
         {
             foreach(string gone in new[]{"Tab0","Tab1","Tab2","Tab3","Tab4","ActiveShopTab","ShopOwnedItems"})Assert.That(HasActive(gone),Is.False,scope+": "+gone);
             Rect screen=Screen.safeArea;var offers=app.Session.State.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)).ToArray();
-            // V1.1 (W14, SHOP_LAYOUT 2): four sections instead of six. Hand upgrades, items and services share 升级与服务
-            // (ShopProducts); new dice and face upgrades share 骰子与骰面 (DiceCounter); 我的构筑 (Build14) holds the cards and
-            // items owned, 我的骰子 (OwnedStrip) the dice.
-            var sections=new Dictionary<string,string>{{"controller","ControllerShelf"},{"new_die","DiceCounter"},{"consumable","ShopProducts"},
-                {"hand_upgrade","ShopProducts"},{"color_upgrade","ShopProducts"},{"die_upgrade","DiceCounter"},{"service","ShopProducts"}};
+            // V1.1.7 (S1): every kind of good has a zone of its own again: 牌型升级 (ShopHands), 道具 (ShopItems), 商店服务
+            // (ShopServices), 买骰子 (DiceCounter) and 改骰面 (FaceCounter). 我的构筑 (Build14) holds the cards and items owned,
+            // 我的骰子 (OwnedStrip) the dice.
+            var sections=new Dictionary<string,string>{{"controller","ControllerShelf"},{"new_die","DiceCounter"},{"consumable","ShopItems"},
+                {"hand_upgrade","ShopHands"},{"color_upgrade","ShopHands"},{"die_upgrade","FaceCounter"},{"service","ShopServices"}};
             foreach(string section in sections.Values.Distinct().Concat(new[]{"OwnedStrip","Build14","Stats07"}))
                 Assert.That(Art073Inside(V06ScreenRect(FindActive<RectTransform>(section)),screen),Is.True,scope+": "+section+" leaves the screen");
-            Assert.That(app.canvas.GetComponentsInChildren<UnityEngine.UI.ScrollRect>(false).Any(s=>s.gameObject.activeInHierarchy),Is.False,scope+": no section scrolls (W14 pages 升级与服务 with enlarged text instead).");
-            var cards=new List<KeyValuePair<string,Rect>>();int hidden=0;
+            Assert.That(app.canvas.GetComponentsInChildren<UnityEngine.UI.ScrollRect>(false).Any(s=>s.gameObject.activeInHierarchy),Is.False,scope+": no section scrolls.");
+            var cards=new List<KeyValuePair<string,Rect>>();
             foreach(var offer in offers)
             {
                 string name=(offer.category=="controller"?"Offer_":"Product_")+offer.offerId;
-                // With enlarged text 升级与服务 shows six goods a page (Q3 A); a good on another page is not drawn now.
-                if(!HasActive(name)){Assert.That(sections[offer.category],Is.EqualTo("ShopProducts"),scope+": "+name+" is missing");hidden++;continue;}
+                // V1.1.7 (S1): no zone pages in an ordinary shop, so every good is drawn.
+                Assert.That(HasActive(name),Is.True,scope+": "+name+" is missing");
                 var card=FindActive<RectTransform>(name);Rect bounds=V06ScreenRect(card);
                 long cost=app.Session.GetOfferNetPrice(offer);
                 // V1.1 (W14, CARD_TEMPLATE §5): the price is on the price button (Buy_), no longer on a separate price chip.
@@ -132,7 +132,6 @@ namespace DiceCraft.Tests
                 Assert.That(Art073Inside(bounds,V06ScreenRect(FindActive<RectTransform>(sections[offer.category]))),Is.True,scope+": "+name+" leaves its section");
                 cards.Add(new KeyValuePair<string,Rect>(name,bounds));
             }
-            if(hidden>0)Assert.That(app.GoodsPageCount14,Is.GreaterThan(1),scope+": goods that are not drawn must be on another page");
             cards.Add(new KeyValuePair<string,Rect>("RefreshControllers",V06ScreenRect((RectTransform)Button("RefreshControllers").transform)));
             cards.Add(new KeyValuePair<string,Rect>("LeaveShop",V06ScreenRect((RectTransform)Button("LeaveShop").transform)));
             cards.Add(new KeyValuePair<string,Rect>("OwnedStrip",V06ScreenRect(FindActive<RectTransform>("OwnedStrip"))));
@@ -226,17 +225,12 @@ namespace DiceCraft.Tests
                 int rows=1;for(int i=1;i<tops.Length;i++)if(tops[i]-tops[i-1]>60)rows++;
                 Assert.That(tops.Length,Is.EqualTo(6));Assert.That(rows,Is.EqualTo(1),"controller card tops: "+string.Join(", ",tops));
                 TestContext.WriteLine("controller card tops at font "+font+": "+string.Join(", ",tops));
-                // V1.1 (W14, Q3 A): five consumables no longer scroll: at 100 % every good of 升级与服务 is on the page, with
-                // enlarged text six a page and the rest one page on (v0.73: "more than three consumables scroll").
+                // V1.1.7 (S1): five consumables and the other goods are all on the page, each zone on its only page
+                // (v0.73: "more than three consumables scroll").
                 var goods=app.Session.State.shop.offers.Where(o=>o.category=="consumable"||o.category=="service"||o.category=="hand_upgrade"||o.category=="color_upgrade").ToArray();
                 int drawn=goods.Count(o=>HasActive("Product_"+o.offerId));
-                Assert.That(drawn,Is.EqualTo(font>100?Math.Min(6,goods.Length):goods.Length),"goods of 升级与服务 on the first page");
-                if(font>100&&goods.Length>6)
-                {
-                    Click("ProductsNext14");yield return null;
-                    Assert.That(goods.Count(o=>HasActive("Product_"+o.offerId)),Is.EqualTo(goods.Length-6),"the rest on the second page");
-                    Art073CheckShopPage("maximum font "+font+" page 2");Click("ProductsPrev14");yield return null;
-                }
+                Assert.That(drawn,Is.EqualTo(goods.Length),"goods drawn");
+                foreach(string zone in GameApp.GoodsZones117)Assert.That(app.ShopZonePageCount117(zone),Is.EqualTo(1),zone);
                 foreach(var text in FindActive<RectTransform>("Stats07").GetComponentsInChildren<TextMeshProUGUI>(false))
                     Assert.That(Art073Inside(V06ScreenRect(text.rectTransform),V06ScreenRect(FindActive<RectTransform>("Stats07")),3),Is.True,"font "+font+": "+text.name+" leaves the status panel");
             }

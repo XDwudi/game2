@@ -251,11 +251,12 @@ namespace DiceCraft.Tests
             Assert.That(FindActive<TextMeshProUGUI>("PurchasePreviewBody").text,Does.Contain(" → "+(smooth.permanentPip+1)+" 点"));
             yield return ExtraCapture07("plus-one-upgrade","S13","U08 shows the face one pip higher; newly smooth permanent face visible; no RNG draw.");yield return ExtraPurchaseText07("plus-one-upgrade-readable");yield return ExtraPress07("CancelFacePick14");
             Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
-            yield return ExtraPress07("Buy_extra-U05");yield return ExtraPress07("Target_D001");yield return ExtraCapture07("whole-die-upgrade-preview","S13","Whole-die target has no chosen physical face.");yield return ExtraPurchaseText07("glass-risk-readable");
+            // V1.1.7 (S1): 改骰面 shows two goods a page and this fixture has three (a real shop has two).
+            yield return PageToOffer14("extra-U05");yield return ExtraPress07("Buy_extra-U05");yield return ExtraPress07("Target_D001");yield return ExtraCapture07("whole-die-upgrade-preview","S13","Whole-die target has no chosen physical face.");yield return ExtraPurchaseText07("glass-risk-readable");
             yield return ExtraPress07("ConfirmPurchase",true);Assert.That(app.Session.State.dice.Single(d=>d.dieId=="D001").isGlass,Is.True);Assert.That(string.IsNullOrEmpty(app.Session.State.processedReceipts.Last().command.targetFaceId),Is.True);
-            yield return ExtraPress07("Buy_extra-U08");yield return ExtraPress07("Target_D001");yield return ExtraPress07("Face_F02");yield return ExtraCapture07("glass-with-smooth-face","S13","Actual committed glass body with the prior permanent smooth face.");yield return ExtraPress07("CancelFacePick14");
+            yield return PageToOffer14("extra-U08");yield return ExtraPress07("Buy_extra-U08");yield return ExtraPress07("Target_D001");yield return ExtraPress07("Face_F02");yield return ExtraCapture07("glass-with-smooth-face","S13","Actual committed glass body with the prior permanent smooth face.");yield return ExtraPress07("CancelFacePick14");
             fixture=app.Session.State;fixture.shop.offers.RemoveAll(o=>o.contentId=="U01");AddBoundaryOffer(fixture,"extra-duplicate","die_upgrade","U01");yield return ExtraLoadFixture07(fixture,"duplicate-upgrade");
-            yield return ExtraPress07("Buy_extra-duplicate");yield return ExtraPress07("Target_D001");yield return ExtraPress07("Face_F02");
+            yield return PageToOffer14("extra-duplicate");yield return ExtraPress07("Buy_extra-duplicate");yield return ExtraPress07("Target_D001");yield return ExtraPress07("Face_F02");
             Assert.That(Button("ConfirmPurchase").interactable,Is.False);Assert.That(FindActive<TextMeshProUGUI>("PurchaseUnavailable").text,Is.EqualTo("这一面已经是光滑的，换一个面"));
             yield return ExtraCapture07("upgrade-already-owned","S13","Core rejects duplicate attribute; price/target retained and no transaction.");yield return ExtraPress07("CancelFacePick14");ExtraFinish07();
         }

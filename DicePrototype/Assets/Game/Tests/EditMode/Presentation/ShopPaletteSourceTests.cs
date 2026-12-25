@@ -14,7 +14,8 @@ namespace DiceCraft.Presentation.Tests
     /// </summary>
     public sealed class ShopPaletteSourceTests
     {
-        private static readonly string[] ShopFiles = { "GameApp.Shop14.cs", "GameApp.ShopFacePick14.cs", "GameApp.Art073Shop.cs", "GameApp.Art07Shop.cs", "GameApp.Shop.cs" };
+        private static readonly string[] ShopFiles = { "GameApp.Shop14.cs", "GameApp.ShopFacePick14.cs", "GameApp.Art073Shop.cs", "GameApp.Art07Shop.cs", "GameApp.Shop.cs",
+            "GameApp.Shop117.cs", "DashedFrame117.cs" }; // V1.1.7 S1: the goods zones
 
         [Test] public void SH09_ShopFilesUseOnlyThePalette()
         {

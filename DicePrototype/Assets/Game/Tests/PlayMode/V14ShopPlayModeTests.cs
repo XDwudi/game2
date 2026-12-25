@@ -127,40 +127,40 @@ namespace DiceCraft.Tests
             finally{UnityEngine.Object.Destroy(texture);}
         }
         private RectTransform W14Main=>(RectTransform)typeof(GameApp).GetField("main",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(app);
-        /// <summary>The section rectangles recorded in SHOP_LAYOUT 2 (design units: x, y, w, h).</summary>
-        private static Dictionary<string,Rect> W14Expected(bool large)=>large?new Dictionary<string,Rect>
+        /// <summary>The section rectangles (design units: x, y, w, h). V1.1.7 (S1): 升级与服务 is 牌型升级, 道具 and 商店服务;
+        /// 骰子与骰面 is 买骰子 and 改骰面. The other sections are as SHOP_LAYOUT 2 records them.</summary>
+        private static Dictionary<string,Rect> W14Expected()=>new Dictionary<string,Rect>
         {
-            {"Stats07",new Rect(16,12,1888,72)},{"ControllerShelf",new Rect(16,92,1404,439)},{"ShopProducts",new Rect(16,539,1404,356)},{"Build14",new Rect(16,903,1404,169)},
-            {"DiceCounter",new Rect(1432,92,472,603)},{"OwnedStrip",new Rect(1432,703,472,289)},{"LeaveShop",new Rect(1432,1000,472,72)}
-        }:new Dictionary<string,Rect>
-        {
-            {"Stats07",new Rect(16,12,1888,72)},{"ControllerShelf",new Rect(16,92,1404,423)},{"ShopProducts",new Rect(16,523,1404,396)},{"Build14",new Rect(16,927,1404,145)},
-            {"DiceCounter",new Rect(1432,92,472,579)},{"OwnedStrip",new Rect(1432,679,472,289)},{"LeaveShop",new Rect(1432,976,472,96)}
+            {"Stats07",new Rect(16,12,1888,72)},{"ControllerShelf",new Rect(16,92,1404,423)},{"ShopHands",new Rect(16,523,404,396)},{"ShopItems",new Rect(428,523,616,396)},
+            {"ShopServices",new Rect(1052,523,368,396)},{"Build14",new Rect(16,927,1404,145)},{"DiceCounter",new Rect(1432,92,472,254)},{"FaceCounter",new Rect(1432,354,472,317)},
+            {"OwnedStrip",new Rect(1432,679,472,289)},{"LeaveShop",new Rect(1432,976,472,96)}
         };
+        /// <summary>The band over 我的骰子 that the face pick and the loot page's information take whole.</summary>
+        private static readonly Rect W14DiceBand=new Rect(1432,92,472,579);
         private static Rect W14Design(RectTransform r)=>new Rect(r.anchoredPosition.x,-r.anchoredPosition.y,r.sizeDelta.x,r.sizeDelta.y);
         /// <summary>What a good's price button says: 购买, 已购买 or why it cannot be bought (CARD_TEMPLATE §5).</summary>
         private string PriceWord14(string offerId)=>Button("Buy_"+offerId).transform.Find("PriceWord13").GetComponent<TextMeshProUGUI>().text;
-        /// <summary>Q3 A: a good on another page of its section (升级与服务 with enlarged text or more than nine goods; 骰子与骰面
-        /// with more than four rows, a debug workspace only) is reached with that section's real page buttons: back to the
-        /// first page, then forward until the good shows.</summary>
+        /// <summary>The page buttons of each goods zone (prefix + Prev14 / Next14).</summary>
+        private static readonly Dictionary<string,string> ShopPager117=new Dictionary<string,string>{{"ShopHands","Hands"},{"ShopItems","Items"},{"ShopServices","Services"},{"DiceCounter","Counter"},{"FaceCounter","Faces"}};
+        /// <summary>Q3 A: a good on another page of its zone (more goods than the zone holds, a debug workspace only) is reached
+        /// with that zone's real page buttons: back to the first page, then forward until the good shows.</summary>
         private IEnumerator PageToOffer14(string offerId)
         {
             var offer=app.Session.State.shop.offers.SingleOrDefault(o=>o.offerId==offerId);
             if(offer==null||offer.category=="controller"||!string.IsNullOrEmpty(offer.groupId))yield break;
-            bool counter=offer.category=="new_die"||offer.category=="die_upgrade";
-            string next=counter?"CounterNext14":"ProductsNext14",prev=counter?"CounterPrev14":"ProductsPrev14",row="Product_"+offerId;
+            string pager=ShopPager117[GameApp.ShopZoneOf117(offer.category)],next=pager+"Next14",prev=pager+"Prev14",row="Product_"+offerId;
             for(int clicks=0;!HasActive(row)&&HasActive(prev)&&Button(prev).interactable&&clicks<16;clicks++){yield return VisibleTargetClick(prev);yield return null;}
             for(int clicks=0;!HasActive(row)&&HasActive(next)&&Button(next).interactable&&clicks<16;clicks++){yield return VisibleTargetClick(next);yield return null;}
         }
 
         /// <summary>SH-01: sections at their rectangles, inside the screen, not overlapping; goods inside their sections; no
-        /// scroll view; at 100 % every good shows, with enlarged text 升级与服务 pages by six. SH-04: exactly one primary-coloured
+        /// scroll view; every good shows in the zone of its kind (V1.1.7 S1-1) and no zone pages. SH-04: exactly one primary-coloured
         /// button (下一关) and no price button in that colour. SH-06: every button and die at least 40 px at 720p (60 units).</summary>
         private void W14CheckLayout(string scope,List<string> failures)
         {
             Canvas.ForceUpdateCanvases();var main=W14Main;
             Rect screen=new Rect(0,0,1920,1080);
-            foreach(var pair in W14Expected(false))
+            foreach(var pair in W14Expected())
             {
                 var r=main.Find(pair.Key) as RectTransform;
                 if(r==null||!r.gameObject.activeInHierarchy){failures.Add(scope+": no "+pair.Key);continue;}
@@ -169,7 +169,7 @@ namespace DiceCraft.Tests
                     failures.Add(scope+": "+pair.Key+" at "+at+" instead of "+pair.Value+" (SHOP_LAYOUT 2)");
                 if(at.xMin<-.5f||at.yMin<-.5f||at.xMax>screen.xMax+.5f||at.yMax>screen.yMax+.5f)failures.Add(scope+": "+pair.Key+" leaves the screen");
             }
-            var names=W14Expected(false).Keys.ToArray();
+            var names=W14Expected().Keys.ToArray();
             for(int a=0;a<names.Length;a++)for(int b=a+1;b<names.Length;b++)
             {
                 var ra=main.Find(names[a]) as RectTransform;var rb=main.Find(names[b]) as RectTransform;if(ra==null||rb==null)continue;
@@ -185,16 +185,18 @@ namespace DiceCraft.Tests
                 if(!Art073Inside(V06ScreenRect(card),shelf))failures.Add(scope+": Offer_"+o.offerId+" leaves 卡牌");
                 if(card.Find("Buy_"+o.offerId)==null)failures.Add(scope+": Offer_"+o.offerId+" has no price button");
             }
-            var goods=s.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&(o.category=="hand_upgrade"||o.category=="color_upgrade"||o.category=="consumable"||o.category=="service")).ToArray();
-            var products=(RectTransform)main.Find("ShopProducts");
-            int shown=products.Cast<Transform>().Count(t=>t.gameObject.activeSelf&&t.name.StartsWith("Product_",StringComparison.Ordinal));
-            int expected=goods.Length;
-            if(shown!=expected)failures.Add(scope+": 升级与服务 shows "+shown+" goods, expected "+expected);
-            bool paging=main.GetComponentsInChildren<RectTransform>(false).Any(r=>r.name=="ProductsNext14");
-            if(paging!=false)failures.Add(scope+": paging "+(paging?"shown":"missing")+" for "+goods.Length+" goods at "+"100"+" %");
-            foreach(Transform row in products)if(row.gameObject.activeSelf&&row.name.StartsWith("Product_",StringComparison.Ordinal)&&!Art073Inside(V06ScreenRect((RectTransform)row),V06ScreenRect(products)))failures.Add(scope+": "+row.name+" leaves 升级与服务");
-            var counter=(RectTransform)main.Find("DiceCounter");
-            foreach(Transform row in counter)if(row.gameObject.activeSelf&&row.name.StartsWith("Product_",StringComparison.Ordinal)&&!Art073Inside(V06ScreenRect((RectTransform)row),V06ScreenRect(counter)))failures.Add(scope+": "+row.name+" leaves 骰子与骰面");
+            foreach(string zone in GameApp.GoodsZones117)
+            {
+                var goods=s.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&GameApp.ShopZoneOf117(o.category)==zone).Select(o=>"Product_"+o.offerId).OrderBy(n=>n,StringComparer.Ordinal).ToArray();
+                var panel=(RectTransform)main.Find(zone);
+                var rows=panel.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.name.StartsWith("Product_",StringComparison.Ordinal)).ToArray();
+                var drawn=rows.Select(t=>t.name).OrderBy(n=>n,StringComparer.Ordinal).ToArray();
+                if(!drawn.SequenceEqual(goods))failures.Add(scope+": "+zone+" shows "+string.Join(",",drawn)+", expected "+string.Join(",",goods));
+                if(panel.Find(ShopPager117[zone]+"Next14")?.gameObject.activeSelf==true)failures.Add(scope+": "+zone+" pages for "+goods.Length+" goods");
+                foreach(var row in rows)if(!Art073Inside(V06ScreenRect((RectTransform)row),V06ScreenRect(panel)))failures.Add(scope+": "+row.name+" leaves "+zone);
+                for(int a=0;a<rows.Length;a++)for(int b=a+1;b<rows.Length;b++)
+                    if(Art073Overlap(V06ScreenRect((RectTransform)rows[a]),V06ScreenRect((RectTransform)rows[b])))failures.Add(scope+": "+rows[a].name+" overlaps "+rows[b].name);
+            }
             // SH-04 (CT-03, AX-02).
             var primary=main.GetComponentsInChildren<UnityEngine.UI.Button>(false).Where(b=>b.gameObject.activeInHierarchy&&b.targetGraphic!=null&&W11PrimaryColoured(b.targetGraphic.color)).Select(b=>b.name).ToArray();
             bool leave=Button("LeaveShop").interactable;
@@ -250,14 +252,6 @@ namespace DiceCraft.Tests
                             W14CheckLayout(scope,failures);W14CheckTexts(scope,failures);
                             yield return W14Shot("shop-"+scope);
                             yield return W11bContrastPass(scope,contrast,contrastFailures,W14Main);
-                            if(full&&HasActive("ProductsNext14"))
-                            {
-                                // Q3 A: the second page of 升级与服务.
-                                Click("ProductsNext14");yield return null;Assert.That(app.GoodsPage14,Is.EqualTo(1));
-                                W14CheckLayout(scope+"-page2",failures);W14CheckTexts(scope+"-page2",failures);
-                                yield return W14Shot("shop-"+scope+"-page2");
-                                Click("ProductsPrev14");yield return null;
-                            }
                             report.Add(scope+": "+(failures.Count-before)+" problems");
                         }
                         RefreshLayout11();
@@ -410,8 +404,9 @@ namespace DiceCraft.Tests
                             Assert.That(t.fontSize,Is.GreaterThanOrEqualTo(floor-.001f),t.name);
                             labels.Add(t);
                         }
-                        Label("Category13","新骰子 · "+subtitles[i],UiKit.ReadableSize114(15));
-                        Label("Name",names[i].title,UiKit.ReadableSize114(19.5f),true);
+                        // V1.1.7 (S1): a die card is headed by the pip sum (or the faces of two dice that would read alike);
+                        // the long title is in the hover and the purchase page.
+                        Label("Name",subtitles[i],UiKit.ReadableSize114(19.5f),true);
                         Label("Buy_"+o.offerId+"/Price",quote.ToString(CultureInfo.InvariantCulture),UiKit.ReadableSize114(22,19));
                         Label("Buy_"+o.offerId+"/PriceWord13","购买",UiKit.ReadableSize114(19.5f));
                     }

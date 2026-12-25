@@ -197,10 +197,11 @@ namespace DiceCraft.Verification
             yield return Capture("stage-settlement","S09","Real settlement after debug target met by Submit; not normal balance evidence.");yield return Press("SettlementContinue",true);
             state=app.Session.State;
             if(state.phase!="Shop"||state.shop.offers.Count(o=>o.category=="controller")!=6||state.shop.offers.Count(o=>o.category=="consumable")!=5)throw new InvalidOperationException("Expanded shop did not generate six/five quotes.");
-            // W14 presents the five former shop sections together. Inspect every one and record each real product page.
-            foreach(string id in new[]{"ControllerShelf","ShopProducts","DiceCounter","Build14","OwnedStrip"})Find<RectTransform>(id);
+            // V1.1.7 S1 gives every kind of good its own zone. Inspect every section and record each real product page.
+            foreach(string id in new[]{"ControllerShelf","ShopHands","ShopItems","ShopServices","DiceCounter","FaceCounter","Build14","OwnedStrip"})Find<RectTransform>(id);
             yield return Capture("shop-overview","S10","Actual expanded shop with the card shelf, upgrades, dice, build and owned dice.");
-            foreach(var pages in new[]{("ProductsNext14","ProductsPrev14","products"),("CounterNext14","CounterPrev14","dice")})
+            foreach(var pages in new[]{("HandsNext14","HandsPrev14","hands"),("ItemsNext14","ItemsPrev14","items"),("ServicesNext14","ServicesPrev14","services"),
+                ("CounterNext14","CounterPrev14","dice"),("FacesNext14","FacesPrev14","faces")})
             {
                 int page=1;
                 while(TryFind<Button>(pages.Item1)?.IsInteractable()==true)

@@ -15,3 +15,35 @@
 | `Tests/PlayMode/V24ContentTextPlayModeTests.cs` `SlotShort24` | “道具栏位+1（最多5个）。” | “道具栏多 1 格（最多 5 格）。” | S1 改名 O01 |
 | 同上，O01 的名字 | “道具增加” | “扩充道具栏” | S1 改名 O01 |
 | 同上，购买后的摘要 | “已购买 道具增加（−2 金币）” | “已购买 扩充道具栏（−2 金币）” | S1 改名 O01 |
+
+### S1.2 布局
+
+“S1 布局”指交接包的分区表，“做法 n”指交接包“做法要求”第 n 条。没有放宽任何阈值；去掉的断言只有“一页放不下就翻到第二页”的旧分支，因为正常商店的每一区现在都只有一页，换成了更严的“每件商品都画出来、每区只有一页”。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `Tests/EditMode/Presentation/ShopPaletteSourceTests.cs` `ShopFiles` | 扫描 5 个商店源文件 | 扫描 7 个，加上 `GameApp.Shop117.cs`、`DashedFrame117.cs` | S1 布局、做法 1、验收 S1-3 |
+| `Tests/PlayMode/Art073PlayModeTests.cs` 分区表 | 道具、牌型与同色升级、服务都在 `ShopProducts`；新骰子与改造都在 `DiceCounter` | 道具 `ShopItems`；牌型与同色升级 `ShopHands`；服务 `ShopServices`；新骰子 `DiceCounter`；改造 `FaceCounter` | S1 布局 |
+| 同上，商品是否画出 | 不在当前页的商品允许不画，只要页数大于 1 | 每件商品都必须画出来 | S1 布局（各区一页放得下） |
+| 同上，货架最大时 | 100 % 字号全画；放大字号每页 6 件，点 `ProductsNext14` 看其余 | 全画，并且五个区的页数都是 1 | 同上 |
+| `Tests/PlayMode/Art07ShopEntrancePlayModeTests.cs` | 入场后 `ShopProducts` 停在 (16, −523) | `ShopHands` 停在 (16, −523)，`ShopItems` 停在 (428, −523)。组数 8 与时长不变 | S1 布局、做法 10 |
+| `Tests/PlayMode/Art07TransactionPlayModeTests.cs`（刷新） | 刷新时 `ShopProducts` 的位置和缩放不变 | 五个商品区的位置和缩放都不变 | S1 布局 |
+| 同上（购买收据） | 收据盖住时 `ShopProducts` 透明，结束后恢复 | `ShopHands`、`ShopItems`、`ShopServices` 三区都透明，结束后都恢复 | S1 布局 |
+| `Tests/PlayMode/V111InteractionsPlayModeTests.cs`（2 处） | “自选改造 · 还剩 2 次”“……还剩 1 次” | “自选改造 · 剩 2”“……剩 1” | S1 布局“自选改造 · 剩 N” |
+| `Tests/PlayMode/V114GlyphAttributionPlayModeTests.cs` | 商品文字的路径在 `ShopProducts` 下 | 路径按商品种类取分区 | S1 布局 |
+| `Tests/PlayMode/V114ShopPlayModeTests.cs`（标题） | `ShopProducts/ProductsTitle14` = “升级与服务”，五个字都有墨 | `ShopHands/HandsTitle117` = “牌型升级”，四个字都有墨 | S1 布局 |
+| 同上（纸边的字，只在瑞士风格 1600×900 跑） | 离纸边最近的是第一件道具的类别字“道具”，倾斜时每个字都有墨 | 离纸边最近的是第一条牌型升级的名字，倾斜时每个字都有墨 | S1 布局（那个位置现在是牌型升级区，方格上不再写类别） |
+| 同上（选牌型面板盖住货架，瑞士风格） | 面板开着时，货架上“三条带一对”这个名字会被纸边切到，所以必须整个隐藏 | 名字现在整个在纸外（墨迹到 145 像素，纸从 160 像素开始），必须完整画出；会被切到的是它下面那行“Lv.0 ×6 → ×9.5”，改为要求这一行整个隐藏、关掉面板后完整画出 | S1 布局（名字移到了 404 宽的分区里） |
+| `Tests/PlayMode/ShopBoundaryPlayModeTests.cs` `AssertBoundaryCardPrice` | 能买时按钮一律写“购买” | 牌型与同色升级写“升级”，改造写“改造”，其余写“购买”；仍要求“写着动词”与“能按”同时成立 | 做法 3 |
+| `Tests/PlayMode/Art07ExtraCapturePlayModeTests.cs` S13 | 直接按第三件改造的购买按钮 | 先用改骰面的翻页按钮翻到那一件。这个用例摆了 3 件改造，正常商店只有 2 件；断言没有变 | S1 布局“2 项改造”、做法 7 |
+| `Tests/PlayMode/V115ReviewCapturePlayModeTests.cs` | 散牌升级行“Lv.0 → Lv.1 · ×a → ×b” | “Lv.0 ×a → ×b”；倍率仍从配置算 | S1 布局“`Lv.1 ×5 → ×6.5`” |
+| `Tests/PlayMode/V11TextP0PlayModeTests.cs` | “指定升级 · 加价 1” | “指定升级 · 自己选牌型 · 加价 1”；加价仍从配置读 | S1 布局“下面一整条指定升级”，示意图 |
+| `Tests/PlayMode/V14ShopPlayModeTests.cs` `W14Expected` | `ShopProducts` 16,523,1404,396；`DiceCounter` 1432,92,472,579；另有一套放大字号的矩形 | `ShopHands` 16,523,404,396；`ShopItems` 428,523,616,396；`ShopServices` 1052,523,368,396；`DiceCounter` 1432,92,472,254；`FaceCounter` 1432,354,472,317。放大字号那一套本来就没有用例在用，删掉 | S1 布局；317 见 S1_NOTES |
+| 同上，商品归属 | 核对 `ShopProducts` 里的件数、商品不出框 | 每个区画出的商品名单 = 该种类的全部商品，不出框、两两不重叠、不翻页 | 验收 S1-1、S1-2 |
+| 同上，第二页分支 | 摆满且有 `ProductsNext14` 时拍第二页 | 删除：正常商店没有第二页。翻页改由 `PLAY_V117_S1_MoreGoodsThanAZoneHoldsPage` 检查 | 做法 7 |
+| 同上，SH-07 新骰子卡 | 类别字“新骰子 · 点数和 N”，名字是骰子的长标题 | 名字是“点数和 N”，没有类别字；长标题仍在悬停和购买页 | S1 布局“点数和 N” |
+| `Tests/PlayMode/V15LootCoveragePlayModeTests.cs` | 战利品页的说明区 = `DiceCounter` 的矩形 | 同一个矩形 1432,92,472,579，改用常量 `W14DiceBand` | S1 布局（`DiceCounter` 变矮了，战利品页不变，做法 8） |
+| `Tests/PlayMode/V21TitleFontPlayModeTests.cs` | 标题名单含 `ProductsTitle14` | 换成 `HandsTitle117`，加 `ItemsTitle117`、`ServicesTitle117`、`FacesTitle117` | S1 布局 |
+| `Tests/PlayMode/W20XThemeInterfacePlayModeTests.cs` | 沿用风格标题色的取样点在 `DiceCounter` 标题条 (380, 30) | 取样点在 `ShopHands` 标题条 (330, 30)；期望的颜色不变 | 做法 1（骰子两区标题偏绿，牌型升级沿用原来的标题条） |
+
+新增的用例：`Tests/EditMode/Presentation/V117ShopZoneTests.cs`、`Tests/PlayMode/V117ShopPlayModeTests.cs`、`tests/test_v117_config.py`。

@@ -27,8 +27,8 @@ namespace DiceCraft
             =>string.Join("\n",faceIds.Select(id=>die.faces.FirstOrDefault(f=>f.faceId==id)).Where(f=>f!=null)
                 .Select(f=>FaceName11(f.faceId)+"  "+f.permanentPip+" 点"+ColorText07(f.baseColor)+"\n"+TextureText07(f.texture)+" · "+(f.isGold?"黄金面":"普通面")+" · 权重 "+f.baseWeight));
         // ---------------------------------------------------------------- the self-selected die upgrade (9.2)
-        /// <summary>The entry's label, in the style of 指定升级: what is left of this shop's allowance.</summary>
-        private static string CustomUpgradeEntryText111(int left)=>left<=0?"本店自选改造已用完":"自选改造 · 还剩 "+left+" 次";
+        /// <summary>The entry's label in the header of 改骰面: what is left of this shop's allowance.</summary>
+        private static string CustomUpgradeEntryText111(int left)=>left<=0?"本店自选改造已用完":"自选改造 · 剩 "+left;
         /// <summary>Why a row of the self-selected list cannot be bought, in the player's words (the session's reason).</summary>
         private string CustomUpgradeReason111(DieUpgradeOption option)
         {

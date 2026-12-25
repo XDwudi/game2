@@ -328,10 +328,10 @@ namespace DiceCraft.Tests
             string state=StateJson();
             var disk=File.ReadAllBytes(app.SaveLocation);
             bool picking=app.FacePickActive14;
-            var layout=W14Expected(false);
+            var layout=W14Expected();
             var expected=new Dictionary<string,Rect>{
                 {"Stats07",layout["Stats07"]},{"LootChoices15",new Rect(16,92,1404,827)},
-                {picking?"FacePick14":"LootInfo15",layout["DiceCounter"]},{"OwnedStrip",layout["OwnedStrip"]},
+                {picking?"FacePick14":"LootInfo15",W14DiceBand},{"OwnedStrip",layout["OwnedStrip"]},
                 {"Build14",layout["Build14"]},{"LootEnterShop15",layout["LeaveShop"]}
             };
             var bounds=new List<Rect>();

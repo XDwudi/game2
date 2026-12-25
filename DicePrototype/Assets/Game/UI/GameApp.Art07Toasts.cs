@@ -182,13 +182,15 @@ namespace DiceCraft
             if(inMenu){yield return new Vector2(120,1000-height);yield return new Vector2(616,1000-height);yield break;}
             if(ViewState?.phase=="Shop")
             {
-                // V1.1 W14 (SHOP_LAYOUT 2): the free middle of the 卡牌 and 升级与服务 header strips. The notice's foot keeps the
-                // blocker gap (4) above the cards and goods under the strip, plus one unit for the 720p canvas scale's rounding;
-                // with enlarged text it reaches up over the gap above the section, clear of the cards above. The strip middles
-                // come first, then every 40 units along both strips, so two notices still find room when a label fills a middle.
-                var l=S14;var strips=new[]{l.cards,l.goods};
-                foreach(var r in strips)foreach(float dx in new[]{300f,620f})yield return new Vector2(r.x+dx,r.y+ShopHead14-5-height);
-                foreach(var r in strips)for(float x=r.x+160;x+480<=r.xMax-120;x+=40)yield return new Vector2(x,r.y+ShopHead14-5-height);
+                // V1.1 W14 (SHOP_LAYOUT 2): the free middle of the 卡牌 header strip. The notice's foot keeps the blocker gap (4)
+                // above the cards under the strip, plus one unit for the 720p canvas scale's rounding; with enlarged text it
+                // reaches up over the gap above the section. V1.1.7 S1: of the lower zones only 道具 has a strip a notice fits;
+                // it takes that strip's right end, over the note beside the title, which gives way (ToastSecondaryLabel07).
+                // Then every 40 units along the 卡牌 strip, so two notices still find room when a label fills its middle.
+                Rect cards=ShopZoneRect117(CardsZone117),items=ShopZoneRect117(ItemsZone117);float dy=ShopHead14-5-height;
+                foreach(float dx in new[]{300f,620f})yield return new Vector2(cards.x+dx,cards.y+dy);
+                yield return new Vector2(items.xMax-ShopPad14-480,items.y+dy);
+                for(float x=cards.x+160;x+480<=cards.xMax-120;x+=40)yield return new Vector2(x,cards.y+dy);
                 yield break;
             }
             if(FramePhase11)
@@ -223,7 +225,7 @@ namespace DiceCraft
         }
         // V1.1 (W11): the next-step hint and the slot numbers of the submission rail may yield to a notice while it shows.
         private static bool ToastSecondaryLabel07(string name)=>name.StartsWith("EmptySlot",StringComparison.Ordinal)||name=="LockRule"||name=="ShopHint"||name=="DebugStatus"||name=="OwnedLabel"||name=="OwnedItemsTitle"||name=="OwnedDiceMore"||
-            name=="ActionReason"||name.StartsWith("SlotIndex",StringComparison.Ordinal);
+            name=="ActionReason"||name=="ItemsNote117"||name.StartsWith("SlotIndex",StringComparison.Ordinal);
         private Rect ToastClip07(Rect rect,Transform target)
         {
             Rect Intersect(Rect a,Rect b)

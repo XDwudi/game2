@@ -11,8 +11,9 @@ namespace DiceCraft
 {
     // V1.1 task W14 (docs/specs/v11/SHOP_LAYOUT.md, art proposal A3): the shop page. Presentation only: every purchase,
     // refresh, sale, reorder and claim goes through the same session commands as before; no rule or price is computed here.
-    // Four sections and a top bar: 卡牌 (ControllerShelf), 升级与服务 (ShopProducts), 我的构筑 (Build14), 骰子与骰面
-    // (DiceCounter) over 我的骰子 (OwnedStrip), and 下一关, the screen's only primary button. Section roots and buttons keep
+    // Sections under the top bar: 卡牌 (ControllerShelf), the five goods zones of V1.1.7 (GameApp.Shop117.cs: ShopHands,
+    // ShopItems, ShopServices, DiceCounter, FaceCounter), 我的构筑 (Build14), 我的骰子 (OwnedStrip), and 下一关, the screen's
+    // only primary button. Section roots and buttons keep
     // the v0.73 names that tests, tours and the transaction visuals find (Offer_, Buy_, Product_ with Inspect, ShopItem_,
     // Controller_, OwnedDie_, LeaveShop, RefreshControllers, Study, ViewCycle, ViewGifts, Pause, Handbook).
     // Colours come from the active style's palette only (SHOP_LAYOUT 10; checked by the source scan of SH-09).
@@ -21,7 +22,9 @@ namespace DiceCraft
         // ---------------------------------------------------------------- layout (SHOP_LAYOUT 2)
         private const float ShopTop14=92,ShopBottom14=1072,ShopGap14=8,ShopHead14=68,ShopFoot14=7,ShopPad14=12,ShopRowGap14=6;
         private struct ShopLayout14 { public Rect top,cards,goods,build,dice,owned,leave; public float cardH,tileH,captionH,ownedHead; }
-        /// <summary>The section rectangles of SHOP_LAYOUT 2.</summary>
+        /// <summary>The section rectangles of SHOP_LAYOUT 2. V1.1.7 S1: <c>goods</c> and <c>dice</c> are the bands that hold the
+        /// goods zones side by side and one over the other (ShopZoneRect117); the face pick and the loot page take the whole
+        /// <c>dice</c> band.</summary>
         private ShopLayout14 S14
         {
             get
@@ -41,29 +44,27 @@ namespace DiceCraft
         }
         /// <summary>A palette colour at a given opacity (the only colour constructor the shop files use, SH-09).</summary>
         private static Color Alpha14(Color c,float a)=>new Color(c.r,c.g,c.b,a);
-        private int goodsPage14,ownedDicePage14,counterPage14;
+        private int ownedDicePage14;
         private string goodsPageShop14;
-        public int GoodsPage14=>goodsPage14;
-        // The 472-wide right column leaves its rows' names and "新骰子 · 点数和 N" room only with a narrower price button
-        // (a long reason takes two rows there; SHOP_LAYOUT 2).
-        private const float GoodsPriceWidth14=180,DicePriceWidth14=150;
-        private float GoodsPriceW14=>GoodsPriceWidth14;
 
         private void Shop14()
         {
             var l=S14;
             // A new shop starts on the first page of its goods.
-            if(goodsPageShop14!=ViewState.shop.generationId){goodsPageShop14=ViewState.shop.generationId;goodsPage14=0;ownedDicePage14=0;counterPage14=0;facePick14=null;}
+            if(goodsPageShop14!=ViewState.shop.generationId){goodsPageShop14=ViewState.shop.generationId;zonePages117.Clear();ownedDicePage14=0;facePick14=null;}
             if(facePick14!=null&&!FacePickStillValid14())facePick14=null;
             ShopTopButtons14(l);
             if(LootPage15){DrawLootPage15(l);return;}
             ShopCards14(l);
-            ShopGoods14(l);
+            ShopHands117();
+            ShopItems117();
+            ShopServices117();
             ShopBuild14(l);
             ShopLeave14(l);
             if(facePick14==null)
             {
-                ShopDiceCounter14(l);
+                ShopNewDice117();
+                ShopFaces117();
                 ShopOwnedDice14(l,false);
             }
             else
@@ -81,8 +82,8 @@ namespace DiceCraft
         /// <summary>One section style (SHOP_LAYOUT 10): the section panel times the theme's section tint (Panel when it sets
         /// none), a header strip times its caption tint (PanelLight when it sets none; W20X, THEME_SPEC §2), the title in the
         /// readable text colour on that strip. Returns the panel; <paramref name="titleRight"/> is where the title ends
-        /// (section units).</summary>
-        private RectTransform Section14(Transform parent,string name,string titleName,string title,Rect r,out float titleRight,bool strip=true,float titleMax=320)
+        /// (section units). V1.1.7 S1: <paramref name="tint"/> replaces the caption tint of a goods zone's strip.</summary>
+        private RectTransform Section14(Transform parent,string name,string titleName,string title,Rect r,out float titleRight,bool strip=true,float titleMax=320,Color? tint=null)
         {
             var panel=Surface11(parent,name,r.x,r.y,r.width,r.height,"ui_section_panel",UiKit.Section(UiKit.Panel));
             var f=FrameInsets11(panel.GetComponent<Image>());
@@ -92,7 +93,7 @@ namespace DiceCraft
             var on=panel;
             if(strip)
             {
-                on=Surface11(panel,"HeaderStrip",f.x,f.w,r.width-f.x-f.z,ShopHead14-f.w-2,"ui_section_header",UiKit.Caption(UiKit.PanelLight));
+                on=Surface11(panel,"HeaderStrip",f.x,f.w,r.width-f.x-f.z,ShopHead14-f.w-2,"ui_section_header",tint??UiKit.Caption(UiKit.PanelLight));
             }
             float lineH=Line11(22),top=strip?f.w+(ShopHead14-f.w-2-lineH)*.5f:f.w+4;
             var label=FitLine13(panel,titleName,title,f.x+14,top,Mathf.Min(titleMax,r.width-f.x-f.z-28),22,LabelOn11(on,UiKit.TextColor),TextAlignmentOptions.MidlineLeft,true,role:TextRole.SectionTitle);
@@ -287,6 +288,9 @@ namespace DiceCraft
                 var e=UiKit.Text(empty,"Empty","暂时没有可上架的卡牌",24,l.cardH*.5f-40,w-48,80,Body11(18),LabelOn11(empty,UiKit.Muted),TextAlignmentOptions.Center);
                 e.textWrappingMode=TextWrappingModes.Normal;
             }
+            // V1.1.7 S1: the positions the shelf can still be widened by (卡牌多摆一张) are dashed; the first says so.
+            for(int i=slots;i<Config.shop.maxControllerOffers;i++)
+                ClosedSlot117(shelf,"ClosedCardSlot117_"+i,ShopPad14+i*(w+gap),ShopHead14,w,l.cardH,i==slots?"货架还能加宽":null);
         }
         /// <summary>The value badge of a card on the shelf: the number of its offer state (CARD_TEMPLATE §4); traits and
         /// placeholders ("技能详情", "随机倍率", "模拟右邻", "购入定色") have none.</summary>
@@ -351,90 +355,7 @@ namespace DiceCraft
             return NewDieLimit16(offer,error)??(gift?"暂不能领":"暂不能买");
         }
 
-        // ---------------------------------------------------------------- 升级与服务 (SHOP_LAYOUT 2, Q3)
-        private ShopOffer[] ShopGoodsOffers14()=>ViewState.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&(o.category=="hand_upgrade"||o.category=="color_upgrade")).
-            Concat(ViewState.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&o.category=="consumable")).
-            Concat(ViewState.shop.offers.Where(o=>string.IsNullOrEmpty(o.groupId)&&o.category=="service")).ToArray();
-        /// <summary>Three columns and up to three rows of goods per page.</summary>
-        private void GoodsGrid14(ShopLayout14 l,int count,out int rows,out int perPage,out float rowH,out float colW)
-        {
-            perPage=9;
-            rows=Mathf.Clamp(Mathf.CeilToInt(count/3f),1,3);
-            float area=l.goods.height-ShopHead14-ShopFoot14;
-            rowH=Mathf.Floor(Mathf.Min(150,(area-(rows-1)*ShopRowGap14)/rows));
-            colW=(l.goods.width-2*ShopPad14-2*12)/3f;
-        }
-        public int GoodsPageCount14=>Mathf.Max(1,Mathf.CeilToInt(ShopGoodsOffers14().Length/9f));
-        private void ShopGoods14(ShopLayout14 l)
-        {
-            var offers=ShopGoodsOffers14();
-            var panel=Section14(main,"ShopProducts","ProductsTitle14","升级与服务",l.goods,out float titleRight);
-            var strip=panel.Find("HeaderStrip") as RectTransform;
-            GoodsGrid14(l,offers.Length,out int rows,out int perPage,out float rowH,out float colW);
-            int pages=Mathf.Max(1,Mathf.CeilToInt(offers.Length/(float)perPage));goodsPage14=Mathf.Clamp(goodsPage14,0,pages-1);
-            // Header, right to left: the page buttons (enlarged text, more than six goods), then 指定升级.
-            float right=l.goods.width-ShopPad14;
-            if(pages>1)
-            {
-                ShopButton14(panel,"ProductsNext14","›",right-60,4,60,60,()=>{goodsPage14=Math.Min(pages-1,goodsPage14+1);Refresh();},goodsPage14<pages-1,null,26);right-=60+8;
-                string pageText="第 "+(goodsPage14+1)+"/"+pages+" 页";float pw=ShopLabelWidth14(pageText,18);
-                FitLine13(panel,"ProductsPage14",pageText,right-pw,(ShopHead14-Line11(18))*.5f,pw,18,LabelOn11(strip,UiKit.TextColor),TextAlignmentOptions.Center,false);right-=pw+8;
-                ShopButton14(panel,"ProductsPrev14","‹",right-60,4,60,60,()=>{goodsPage14=Math.Max(0,goodsPage14-1);Refresh();},goodsPage14>0,null,26);right-=60+12;
-            }
-            int studyLeft=Config.shop.selfStudyLimit-ViewState.shop.selfStudyUsed;
-            // v1.1 (W09): named like the dialog it opens ("指定升级"); the surcharge comes from the configuration.
-            string study=studyLeft<=0?"本店指定升级已用完":ViewState.shop.selfStudyUsed==0?"指定升级 · 加价 "+Config.shop.selfStudyPremium:"指定升级 · 还剩 "+studyLeft+" 次";
-            float sw=ShopLabelWidth14(study,ShopActionFont14())+32;
-            ShopButton14(panel,"Study",study,right-sw,4,sw,60,ShowStudy,studyLeft>0&&!IsBusy&&!Session.IsLootPending);right-=sw+12;
-            // v1.1.1 (W7b, RULES_DELTA 9.2): the self-selected die upgrade stands beside 指定升级 in the same style; what is
-            // left of the shop's allowance is the session's answer.
-            int customLeft=Session.CustomDieUpgradesRemainingIn(ViewState);
-            string custom=CustomUpgradeEntryText111(customLeft);float cw=ShopLabelWidth14(custom,ShopActionFont14())+32;
-            ShopButton14(panel,"CustomUpgrade111",custom,right-cw,4,cw,60,ShowCustomUpgrades111,customLeft>0&&!IsBusy&&!Session.IsLootPending);right-=cw+12;
-            // The empty kinds are named in the header (SHOP_LAYOUT 9).
-            var empties=new List<string>();
-            if(!offers.Any(o=>o.category=="hand_upgrade"||o.category=="color_upgrade"))empties.Add("本店没有可升级的牌型");
-            if(!offers.Any(o=>o.category=="consumable"))empties.Add("本店暂无道具");
-            if(!offers.Any(o=>o.category=="service"))empties.Add("暂无服务");
-            if(empties.Count>0)FitLine13(panel,"ProductsEmpty14",string.Join("，",empties),titleRight+16,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,right-titleRight-28),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
-            var shown=offers.Skip(goodsPage14*perPage).Take(perPage).ToArray();
-            for(int i=0;i<shown.Length;i++)GoodsRow14(panel,shown[i],ShopPad14+(i%3)*(colW+12),ShopHead14+(i/3)*(rowH+ShopRowGap14),colW,rowH,GoodsPriceW14);
-        }
-        /// <summary>One priced compact row (CARD_TEMPLATE E2) with an Inspect hit area over its texts (the v0.73 name).</summary>
-        private UnityEngine.UI.Button GoodsRow14(Transform parent,ShopOffer offer,float x,float y,float w,float h,float priceW)
-        {
-            bool hand=offer.category=="hand_upgrade"||offer.category=="color_upgrade";
-            var face=new CardFace13{contentId=offer.contentId,category=offer.category,price=Session.GetOfferNetPrice(offer),sold=offer.sold,disabled=offer.sold,
-                availability=offer.sold?null:ShopAvailability14(offer),buy=()=>Art07BuyOffer(offer),buttonName="Buy_"+offer.offerId,priceWidth=priceW};
-            string tip=PlayerRules11(offer.contentId,hover:true);
-            if(hand)
-            {
-                bool color=Config.colorDefinitions.Any(d=>d.id==offer.contentId);
-                int level=(color?ViewState.colorLevels:ViewState.handLevels).First(v=>v.handId==offer.contentId).level;
-                int basis=color?0:Config.Hand(offer.contentId).baseMult100,step=color?0:Config.Hand(offer.contentId).incrementPerLevel100;
-                // UI_REWRITES Art073Shop.cs:277: "Lv.0 → Lv.1" and the multiplier change on one line (the short text).
-                // v1.1.1 (W7a): a colour changes its add instead; since v1.1.5 a hand-multiplier add ("牌型倍率 +1 → +2").
-                string change="Lv."+level+" → Lv."+(level+1)+" · "+(color?ColorUpgrade111(offer.contentId,level):"×"+Factor(basis+step*level)+" → ×"+Factor(basis+step*(level+1)));
-                // v1.1.2 (W7 U11, review L1): the colour's change did not fit the row's two lines (全蓝 vanished in two styles at
-                // 100 %, 全红 at 150 %), so its row says what it buys, "1 级 · 牌型倍率 +2" (v1.1.5); the hover keeps the full change.
-                face.text=color?ColorUpgradeRow112(offer.contentId,level):change;
-                // v1.1.5 (independent review F06): a bought row stays on the shelf; the level has already risen, so it says
-                // where the hand or colour stands now ("当前 Lv.1 · ×3", "当前 1 级 · 牌型倍率 +2") instead of the next level.
-                if(offer.sold)change=face.text=color?"当前 "+level+" 级 · "+ColorBonus111(offer.contentId,level):"当前 Lv."+level+" · ×"+Factor(basis+step*level);
-                face.picture=(t,r)=>HandPattern14(t,offer.contentId,color,r);tip=change+"\n"+tip;
-                // v1.1.3 (RULES_DELTA 3, 10): the offer stays while the bar changes; a hand that cannot be played now says
-                // so on its row and why in its hover, and can still be bought.
-                string notNow=HandNotPlayableText113(offer.contentId);
-                if(notNow!=null){face.categoryText="现在打不出";tip=notNow+"\n"+tip;}
-            }
-            if(offer.category=="die_upgrade"||offer.contentId=="O04")face.buy=()=>BeginFacePick14(offer);
-            var row=DrawCard13(parent,"Product_"+offer.offerId,x,y,w,h,face,CardSize13.Compact,()=>{if(!IsBusy)InspectOffer(offer);},!IsBusy);
-            var price=row.transform.Find("Buy_"+offer.offerId) as RectTransform;
-            float left=hand?0:4,inspectW=(price!=null?price.anchoredPosition.x:w)-4-left;
-            var inspect=HitArea073(row.transform,"Inspect",left,0,Mathf.Max(1,inspectW),h,()=>{if(!IsBusy)InspectOffer(offer);});
-            Art07AttachTooltip(inspect,offer.offerId,NameOf(offer.contentId),tip,face.availability??"",()=>InspectOffer(offer));
-            return row;
-        }
+        // ---------------------------------------------------------------- goods (the zones are in GameApp.Shop117.cs)
         /// <summary>v1.1.3 (RULES_DELTA 10): why a hand cannot be played with the current bar or dice ("现在打不出：…"), or
         /// null when it can (colours always can).</summary>
         private string HandNotPlayableText113(string handId)
@@ -449,54 +370,16 @@ namespace DiceCraft
         private void HandPattern14(Transform card,string id,bool color,Rect r)
         {
             var box=UiKit.Rect(card,"Icon_"+id,r.x,r.y,r.width,r.height);
-            var row=HandbookRules.Build(Config,ViewState.handLevels,ViewState.colorLevels,ViewState.controllers,Session.EffectiveCapacity,
-                ViewState.dice.Count(d=>d.lifetime=="permanent"),ViewState.dice.Count,ViewBindings,ViewState.isDebug).FirstOrDefault(x=>x.handId==id);
-            int[] numbers=(row?.example??"").Where(char.IsDigit).Select(ch=>ch-'0').Where(n=>n>=1&&n<=6).ToArray();
+            int[] numbers=HandNumbers117(id);
             if(numbers.Length==0)return;
             int perRow=numbers.Length>4?(numbers.Length+1)/2:numbers.Length,lines=(numbers.Length+perRow-1)/perRow;
             float gap=3,tile=Mathf.Floor(Mathf.Min((r.width-(perRow-1)*gap)/perRow,(r.height-(lines-1)*gap)/lines));
             float x0=(r.width-(perRow*tile+(perRow-1)*gap))*.5f,y0=(r.height-(lines*tile+(lines-1)*gap))*.5f;
-            Color pip=color?(id=="all_red"?UiKit.Red:UiKit.Blue):UiKit.Ink;
+            Color pip=HandPip117(id,color);
             for(int i=0;i<numbers.Length;i++)Art07PipTile(box,"HandTile14_"+i,numbers[i],pip,x0+(i%perRow)*(tile+gap),y0+(i/perRow)*(tile+gap),tile);
         }
 
-        // ---------------------------------------------------------------- 骰子与骰面 (SHOP_LAYOUT 2, 5)
-        private float DiceRowHeight14(ShopLayout14 l)=>Mathf.Floor((l.dice.height-ShopHead14-ShopFoot14-3*ShopRowGap14)/4);
-        private void ShopDiceCounter14(ShopLayout14 l)
-        {
-            var panel=Section14(main,"DiceCounter","DiceCounterTitle","骰子与骰面",l.dice,out float titleRight);
-            var strip=panel.Find("HeaderStrip") as RectTransform;
-            var dice=ViewState.shop.offers.Where(o=>o.category=="new_die"&&string.IsNullOrEmpty(o.groupId)).ToArray();
-            var faces=ViewState.shop.offers.Where(o=>o.category=="die_upgrade"&&string.IsNullOrEmpty(o.groupId)).ToArray();
-            float rowH=DiceRowHeight14(l),w=l.dice.width-2*ShopPad14,y=ShopHead14;
-            var titles=DieTitles14(dice.Select(o=>o.die).ToArray());
-            if(dice.Length==0&&ViewState.dice.Count(d=>d.lifetime=="permanent")>=Config.maxPermanentDice)
-            {
-                // Dice full: one line in place of the dice rows (SHOP_LAYOUT 9).
-                var none=FitLine13(panel,"NoDiceOffers","骰子已满 "+Config.maxPermanentDice+" 颗，本店不出售骰子",ShopPad14+8,y+8,w-16,18,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
-                y+=none.rectTransform.rect.height+16;
-            }
-            // Normal play has at most four rows (two new dice, two upgrades). A debug workspace with more pages by the rows
-            // that fit (Q3 A: pages, never a scroll view), its page buttons in the header strip as in 升级与服务.
-            var rows=dice.Select((o,i)=>new KeyValuePair<ShopOffer,int>(o,i)).Concat(faces.Select(o=>new KeyValuePair<ShopOffer,int>(o,-1))).ToArray();
-            int perPage=Mathf.Max(1,Mathf.FloorToInt((l.dice.height-ShopFoot14-y+ShopRowGap14)/(rowH+ShopRowGap14)));
-            int pages=Mathf.Max(1,Mathf.CeilToInt(rows.Length/(float)perPage));counterPage14=Mathf.Clamp(counterPage14,0,pages-1);
-            if(pages>1)
-            {
-                float right=l.dice.width-ShopPad14;
-                ShopButton14(panel,"CounterNext14","›",right-60,4,60,60,()=>{counterPage14=Math.Min(pages-1,counterPage14+1);Refresh();},counterPage14<pages-1,null,26);right-=60+8;
-                string pageText="第 "+(counterPage14+1)+"/"+pages+" 页";float pw=ShopLabelWidth14(pageText,18);
-                FitLine13(panel,"CounterPage14",pageText,right-pw,(ShopHead14-Line11(18))*.5f,pw,18,LabelOn11(strip,UiKit.TextColor),TextAlignmentOptions.Center,false);right-=pw+8;
-                ShopButton14(panel,"CounterPrev14","‹",right-60,4,60,60,()=>{counterPage14=Math.Max(0,counterPage14-1);Refresh();},counterPage14>0,null,26);
-            }
-            foreach(var row in rows.Skip(counterPage14*perPage).Take(perPage))
-            {
-                if(row.Value>=0)NewDieRow14(panel,row.Key,titles[row.Value],ShopPad14,y,w,rowH);
-                else GoodsRow14(panel,row.Key,ShopPad14,y,w,rowH,DicePriceWidth14);
-                y+=rowH+ShopRowGap14;
-            }
-            if(faces.Length==0&&counterPage14==pages-1)FitLine13(panel,"NoUpgrades","本店暂无改造",ShopPad14+8,y+8,w-16,18,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
-        }
+        // ---------------------------------------------------------------- new dice (SHOP_LAYOUT 5; the cards are in GameApp.Shop117.cs)
         // Real dice draw at their supplied scale and cell centre. The transparent cell also owns click and drag.
         private Art073DieView OfferDiePreview14(Transform parent,Rect art,ShopOffer offer)
         {
@@ -506,30 +389,6 @@ namespace DiceCraft
                 ()=>{if(!IsBusy)InspectOffer(offer);});
         }
 
-        private void NewDieRow14(Transform parent,ShopOffer offer,DieName14 title,float x,float y,float w,float h)
-        {
-            var face=new CardFace13{contentId="new_die",category="new_die",label=title.title,categoryText=title.subtitle,price=Session.GetOfferNetPrice(offer),sold=offer.sold,disabled=offer.sold,
-                availability=offer.sold?null:ShopAvailability14(offer),buy=()=>Art07BuyOffer(offer),buttonName="Buy_"+offer.offerId,priceWidth=DicePriceWidth14,text="",
-                buyWord=NewDieReplaces113(offer)?"替换":null};
-            Art073DieView view=null;
-            // The block holds the real die (drag turns it, a click opens the candidate's details); its hit area is the whole
-            // block over the frame band, at least 60 units (SH-06).
-            face.picture=(t,r)=>view=OfferDiePreview14(t,r,offer);
-            var row=DrawCard13(parent,"Product_"+offer.offerId,x,y,w,h,face,CardSize13.Compact,()=>{if(!IsBusy)InspectOffer(offer);},!IsBusy);
-            if(title.same)
-            {
-                // "同款": the second of two identical candidates (SHOP_LAYOUT 5.1).
-                var name=row.transform.Find("Name").GetComponent<TextMeshProUGUI>();name.ForceMeshUpdate();
-                var nameRect=name.rectTransform;float tagX=nameRect.anchoredPosition.x+name.textBounds.size.x+8;
-                var tag=Surface11(row.transform,"SameTag14",tagX,-nameRect.anchoredPosition.y+2,ShopLabelWidth14("同款",16)+14,Mathf.Max(24,nameRect.rect.height-4),"ui_chip_label",UiKit.PanelLight);
-                var box=ChipText11(tag);NoWrap11(UiKit.Text(tag,"SameTagText14","同款",box.x,box.y,box.width,box.height,Body11(16),LabelOn11(tag,UiKit.TextColor),TextAlignmentOptions.Center));
-            }
-            var price=row.transform.Find("Buy_"+offer.offerId) as RectTransform;
-            float left=view!=null?((RectTransform)view.transform).anchoredPosition.x+((RectTransform)view.transform).rect.width+4:4;
-            var inspect=HitArea073(row.transform,"Inspect",left,0,Mathf.Max(1,(price!=null?price.anchoredPosition.x:w)-4-left),h,()=>{if(!IsBusy)InspectOffer(offer);});
-            DieTip14(inspect.gameObject,"die-"+offer.offerId,title.title,offer.die,NewDieTipLines14(offer),"点击查看这颗骰子");
-            if(view!=null)DieTip14(view.gameObject,"die-"+offer.offerId,title.title,offer.die,NewDieTipLines14(offer),"点击查看这颗骰子");
-        }
         /// <summary>价格 5 = 基础 3 + 点数大 1 + 颜色集中 1 (the offer's price reasons), and the dice count after buying.</summary>
         private string[] NewDieTipLines14(ShopOffer offer)
         {
@@ -740,24 +599,26 @@ namespace DiceCraft
         // ---------------------------------------------------------------- entrance (S10, v0.73 timing)
         private void BindShopEntrance14()
         {
-            var shelf=new[]{"Stats07","ControllerShelf","ShopProducts","Build14","DiceCounter","OwnedStrip","FacePick14","LeaveShop"}.Where(n=>!cameFromLoot15||n!="Stats07"&&n!="Build14"&&n!="OwnedStrip").Select(n=>main.Find(n) as RectTransform).Where(r=>r!=null&&r.gameObject.activeInHierarchy).ToList();
+            var shelf=new[]{"Stats07","ControllerShelf",HandsZone117,ItemsZone117,ServicesZone117,"Build14",DiceZone117,FacesZone117,"OwnedStrip","FacePick14","LeaveShop"}.Where(n=>!cameFromLoot15||n!="Stats07"&&n!="Build14"&&n!="OwnedStrip").Select(n=>main.Find(n) as RectTransform).Where(r=>r!=null&&r.gameObject.activeInHierarchy).ToList();
             var cards=new List<RectTransform[]>();
             var controllers=ViewState.shop.offers.Where(o=>o.category=="controller"&&string.IsNullOrEmpty(o.groupId)).ToArray();
             foreach(var offer in controllers)cards.Add(new[]{main.Find("Offer_"+offer.offerId) as RectTransform});
             int capacity=Config.shop.initialControllerOffers+ViewState.controllerOfferPurchases;
             for(int i=controllers.Length;i<capacity;i++)cards.Add(new[]{main.Find("EmptyControllerOffer"+i) as RectTransform});
-            // One group per goods section keeps the whole first entrance inside its 0.52 s budget however many goods there are.
-            foreach(string sectionName in new[]{"ShopProducts","DiceCounter"})
+            // Two groups for all the goods keep the whole first entrance inside its 0.52 s budget however many there are. V1.1.7
+            // S1: with five zones the groups go by columns of the page, left to right: first the hand upgrades and the new dice
+            // (the top right), then the items, the services and the face upgrades.
+            foreach(var zones in new[]{new[]{HandsZone117,DiceZone117},new[]{ItemsZone117,ServicesZone117,FacesZone117}})
             {
-                var section=main.Find(sectionName);if(section==null)continue;
-                var group=section.Cast<Transform>().OfType<RectTransform>().Where(r=>r.gameObject.activeSelf&&r.name.StartsWith("Product_",StringComparison.Ordinal)).ToArray();
+                var group=zones.Select(zone=>main.Find(zone)).Where(section=>section!=null&&section.gameObject.activeSelf).SelectMany(section=>section.Cast<Transform>()).OfType<RectTransform>()
+                    .Where(r=>r.gameObject.activeSelf&&r.name.StartsWith("Product_",StringComparison.Ordinal)).ToArray();
                 if(group.Length>0)cards.Add(group);
             }
             UiKit.Component<Art07ShopEntrance>(main.gameObject).Bind(ViewState.shop.generationId,reduced,instant07,()=>modal||inMenu,shelf.ToArray(),cards.Where(g=>g.All(r=>r!=null)).ToArray());
         }
 
         // ---------------------------------------------------------------- dice tooltips (SHOP_LAYOUT 5.3)
-        /// <summary>A hover over a die: its title, the six faces as pip tiles in their colours (gold faces with a gold rim,
+        /// <summary>A hover over a die: its title, its faces as pip tiles in their colours (gold faces with a gold rim,
         /// no face numbers), and a few lines.</summary>
         private void DieTip14(GameObject target,string owner,string title,DieInstance die,string[] lines,string more)
         {
@@ -767,60 +628,51 @@ namespace DiceCraft
                 if(modal||IsControllerDragging||IsBusy)return;
                 var rect=(RectTransform)target.transform;var corners=new Vector3[4];rect.GetWorldCorners(corners);
                 Vector2 at=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
-                const float w=420;float tile=48,lineH=Line11(19),h=16+Line11(22)+8+tile+Line11(16)+8+lines.Length*lineH+(string.IsNullOrEmpty(more)?0:lineH)+16;
+                const float w=420;float tile=48,lineH=Line11(19),faces=FaceStripHeight117(die,tile),h=16+Line11(22)+8+faces+8+lines.Length*lineH+(string.IsNullOrEmpty(more)?0:lineH)+16;
                 float x=Mathf.Clamp(at.x+12,24,1920-24-w),y=Mathf.Clamp(at.y+10,24,1080-24-h);
                 art07TooltipOwner=owner;art07Tooltip=UiKit.Frame(overlay,"ContentTooltip",x,y,w,h,UiKit.Paper,UiKit.Ink);
                 Color ink=LabelOn11(art07Tooltip,UiKit.Ink);
                 float ty=16;
                 FitLine13(art07Tooltip,"Name",title,16,ty,w-32,22,ink,TextAlignmentOptions.MidlineLeft,true);ty+=Line11(22)+8;
-                FaceStrip14(art07Tooltip,die,16,ty,tile,ink);ty+=tile+Line11(16)+8;
+                FaceStrip14(art07Tooltip,die,16,ty,tile,ink);ty+=faces+8;
                 for(int i=0;i<lines.Length;i++){FitLine13(art07Tooltip,"Line"+i,lines[i],16,ty,w-32,19,ink,TextAlignmentOptions.MidlineLeft,false);ty+=lineH;}
                 if(!string.IsNullOrEmpty(more))FitLine13(art07Tooltip,"More",more,16,ty,w-32,18,ink,TextAlignmentOptions.MidlineLeft,false);
                 UiKit.Component<Art07PanelMotion>(art07Tooltip.gameObject).Enter(.08f,.06f,true,reduced);
             };
             hover.hide=()=>{if(art07TooltipOwner==owner&&art07Tooltip!=null){art07Tooltip.gameObject.SetActive(false);art07TooltipOwner=null;}};
         }
-        /// <summary>The six faces of a die in a row: pip tiles coloured like the faces (with colour assist, blue pips are
-        /// diamonds), a gold rim on gold faces, the texture written under a tile (光滑 / 粗糙). Returns the tiles' row.</summary>
+        /// <summary>The faces of a die as a strip of pip tiles coloured like the faces (with colour assist, blue pips are
+        /// diamonds), a gold rim on gold faces, the texture written under a tile (光滑 / 粗糙). Up to six faces stand in one row;
+        /// V1.1.7 S1: a die with more takes two rows (FacesPerRow117), <see cref="FaceStripHeight117"/> high. Returns the
+        /// strip.</summary>
         private RectTransform FaceStrip14(Transform parent,DieInstance die,float x,float y,float tile,Color caption,Action<string> pick=null,string selected=null,string prefix="FaceTile14_",float gap=8,
             ICollection<string> alsoSelected=null,ICollection<string> legal=null)
         {
-            var row=UiKit.Rect(parent,"FaceStrip14",x,y,6*tile+5*gap,tile+Line11(16));
-            for(int i=0;i<die.faces.Length&&i<6;i++)
+            int perRow=FacesPerRow117(die.faces.Length,false);float pitch=tile+Line11(16);
+            var row=UiKit.Rect(parent,"FaceStrip14",x,y,FaceStripWidth117(die,tile,gap),FaceStripHeight117(die,tile));
+            for(int i=0;i<die.faces.Length;i++)
             {
-                var f=die.faces[i];float fx=i*(tile+gap);
+                var f=die.faces[i];float fx=(i%perRow)*(tile+gap),fy=(i/perRow)*pitch;
                 RectTransform t;
                 if(pick!=null)
                 {
-                    string id=f.faceId;var b=UiKit.Button(row,prefix+f.faceId,"",fx,0,tile,tile,()=>pick(id),true);
+                    string id=f.faceId;var b=UiKit.Button(row,prefix+f.faceId,"",fx,fy,tile,tile,()=>pick(id),true);
                     var bf=(Image)b.targetGraphic;bf.sprite=UiKit.Template("ui_frame_block");bf.type=bf.sprite!=null?Image.Type.Sliced:Image.Type.Simple;bf.color=UiKit.Paper;
                     b.transform.Find("Step")?.gameObject.SetActive(false);b.transform.Find("Lip")?.gameObject.SetActive(false);b.transform.Find("Label")?.gameObject.SetActive(false);
                     ((RectTransform)bf.transform).anchoredPosition=Vector2.zero;((RectTransform)bf.transform).sizeDelta=new Vector2(tile,tile);
                     t=(RectTransform)b.transform;
                 }
-                else{var plain=UiKit.Box(row,prefix+f.faceId,fx,0,tile,tile,UiKit.Paper);var pi=plain.GetComponent<Image>();pi.sprite=UiKit.Template("ui_frame_block");pi.type=pi.sprite!=null?Image.Type.Sliced:Image.Type.Simple;t=plain;}
-                Color pip=f.baseColor=="red"?UiKit.Red:UiKit.Blue;bool diamond=colorAssist07&&f.baseColor!="red";
-                float dot=Mathf.Max(5,tile*.17f);
-                void Pip(float px,float py)
-                {
-                    var p=UiKit.Box(t,"Pip"+px.ToString("0.00",CultureInfo.InvariantCulture)+"_"+py.ToString("0.00",CultureInfo.InvariantCulture),tile*px-dot*.5f,tile*py-dot*.5f,dot,dot,pip);
-                    var image=p.GetComponent<Image>();image.raycastTarget=false;
-                    if(diamond){image.sprite=null;p.localRotation=Quaternion.Euler(0,0,45);p.sizeDelta=new Vector2(dot*.8f,dot*.8f);}
-                    else image.sprite=UiKit.Template("ui_pip_dot");
-                }
-                int v=f.permanentPip;
-                if(v%2==1)Pip(.5f,.5f);
-                if(v>=2){Pip(.28f,.28f);Pip(.72f,.72f);}
-                if(v>=4){Pip(.28f,.72f);Pip(.72f,.28f);}
-                if(v==6){Pip(.28f,.5f);Pip(.72f,.5f);}
-                if(f.isGold)UiKit.Ring(t,"GoldRim14",-3,-3,tile+6,tile+6,UiKit.Gold);
+                else t=FaceTile117(row,prefix+f.faceId,fx,fy,tile);
+                FacePips117(t,f,tile);
                 // v1.1.1 (W7b): a face the upgrade cannot change is dimmed; with two faces chosen both are ringed.
                 if(legal!=null&&!legal.Contains(f.faceId)){var dim=UiKit.Box(t,"Unavailable14",0,0,tile,tile,Alpha14(UiKit.Shadow,.45f)).GetComponent<Image>();dim.raycastTarget=false;}
                 if(f.faceId==selected||alsoSelected!=null&&alsoSelected.Contains(f.faceId))UiKit.Ring(t,"Selected14",-5,-5,tile+10,tile+10,UiKit.Gold);
                 string texture=f.texture=="smooth"?"光滑":f.texture=="rough"?"粗糙":"";
-                if(texture.Length>0)NoWrap11(UiKit.Text(row,"Texture14_"+f.faceId,texture,fx-gap*.5f,tile,tile+gap,Line11(16),Body11(16),caption,TextAlignmentOptions.Center));
+                if(texture.Length>0)NoWrap11(UiKit.Text(row,"Texture14_"+f.faceId,texture,fx-gap*.5f,fy+tile,tile+gap,Line11(16),Body11(16),caption,TextAlignmentOptions.Center));
             }
             return row;
         }
+        private static float FaceStripWidth117(DieInstance die,float tile,float gap){int n=FacesPerRow117(die.faces.Length,false);return n*tile+(n-1)*gap;}
+        private static float FaceStripHeight117(DieInstance die,float tile)=>FaceRows117(die.faces.Length,false)*(tile+Line11(16));
     }
 }
