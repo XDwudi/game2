@@ -309,7 +309,7 @@ namespace DiceCraft
                 if(e.EffectFamily=="ControllerDestroyed")parts.Add(count+" 张卡牌自毁");
                 else if(e.EffectFamily=="ActiveColorChanged")parts.Add("下一手加成色："+string.Join("/",group.Select(x=>(x.AfterValue=="red"?"红":"蓝")).Distinct()));
                 else if(e.EffectFamily=="FaceValueChanged")parts.Add(count+" 个骰面点数永久改变");
-                else if(e.EffectFamily=="DieCopied")parts.Add(count+" 颗骰子被复制了六面");
+                else if(e.EffectFamily=="DieCopied")parts.Add(count+" 颗骰子被复制了"+SidesOfCopy117(e));
                 else if(e.EffectFamily=="DieDyed"||e.EffectFamily=="FaceDyed")parts.Add(count+" 处骰面永久染色");
                 else if(e.EffectFamily=="HandGrown")parts.Add(count+" 个牌型升级");
                 else if(e.EffectFamily=="FundAccrued")parts.Add("成长基金卖价上涨");
@@ -320,6 +320,8 @@ namespace DiceCraft
             }
             return parts;
         }
+        /// <summary>V1.1.7 (A2): a copied die has as many faces as its source, which is written after the change.</summary>
+        private static string SidesOfCopy117(PresentationEvent e)=>SidesWord117((e.AfterValue??"").Split(';').Length);
         // v1.1 (W09, text proposal section 3): every exact rule value reads as a decimal ("39/10" -> "3.9", "1/3" -> "≈0.33").
         // Values that are not numbers (colours, lists) pass through unchanged.
         private static string DisplayFraction07(string exact)=>PlayerNumberFormat.Exact(exact);
@@ -411,7 +413,7 @@ namespace DiceCraft
             if(cmd.kind==CommandKind.UseItem)
             {
                 string id=before.inventory.FirstOrDefault(i=>i.instanceId==cmd.itemInstanceId)?.contentId;
-                LastTransactionSummary07=id=="I06"?"本关提交次数 +"+(after.stage.remainingSubmissions-before.stage.remainingSubmissions):id=="I07"?"本手可掷次数 +"+(after.hand.rollsRemaining-before.hand.rollsRemaining):id=="I04"?"本手更容易掷出 6 点":id=="I05"?"本手更容易掷出 1 点":id=="I01"?"下一次提交全部算红色（骰面不变）":id=="I02"?"获得 "+(after.dice.Count-before.dice.Count)+" 颗临时骰（仅本关）":id=="I03"?"已按指定点数掷骰":ItemSummary10(id,before,after);
+                LastTransactionSummary07=id=="I06"?"本关提交次数 +"+(after.stage.remainingSubmissions-before.stage.remainingSubmissions):id=="I07"?"本手可掷次数 +"+(after.hand.rollsRemaining-before.hand.rollsRemaining):id=="I04"?"本手更容易掷出最大点数":id=="I05"?"本手更容易掷出 1 点":id=="I01"?"下一次提交全部算红色（骰面不变）":id=="I02"?"获得 "+(after.dice.Count-before.dice.Count)+" 颗临时骰（仅本关）":id=="I03"?"已按指定点数掷骰":ItemSummary10(id,before,after);
             }
             if(BeginCommittedTransactionVisual07(cmd,result,before,after))
             {
@@ -448,7 +450,7 @@ namespace DiceCraft
                 string id=before.inventory.FirstOrDefault(i=>i.instanceId==cmd.itemInstanceId)?.contentId;
                 // V1.1 (W11): an item that acts on the dice shows its mark at the top of the dice tray; the old points are inside the stage card.
                 var l=L11;bool play=PlayPhase11;
-                if(id=="I04"||id=="I05")Effect07("fx_probability_change",result.receipt.commandId,play?new Vector2(l.dice.center.x-90,l.dice.y+4):new Vector2(1668,288),new Vector2(180,92),id=="I04"?"6 点更易出":"1 点更易出");
+                if(id=="I04"||id=="I05")Effect07("fx_probability_change",result.receipt.commandId,play?new Vector2(l.dice.center.x-90,l.dice.y+4):new Vector2(1668,288),new Vector2(180,92),id=="I04"?"最大点更易出":"1 点更易出");
                 else if(id=="I01")Effect07("fx_face_change",result.receipt.commandId,play?new Vector2(l.dice.center.x-48,l.dice.y+2):new Vector2(1752,284),new Vector2(96,96));
             }
             if(!string.IsNullOrEmpty(LastTransactionSummary07))ShowEffectSummary07(LastTransactionSummary07,true,ShowLastTransactionDetails07);
@@ -700,7 +702,7 @@ namespace DiceCraft
             // v1.1.1 (W7b, RULES_DELTA 7.1): a per-face upgrade may carry two faces. The die turns to the first one (face id
             // order, the order they were applied in); the texts name both and describe each in two lines.
             string[] faceIds=CommandFaces111(cmd);
-            bool whole=bought.contentId=="U05",special=whole||bought.contentId=="U07";float seconds=whole?.42f:.36f;string faceId=whole?"F02":faceIds.FirstOrDefault();
+            bool whole=bought.contentId=="U05",special=whole||bought.contentId=="U07";float seconds=whole?.42f:.36f;string faceId=whole?oldDie.faces[1].faceId:faceIds.FirstOrDefault();
             if(faceId==null||!oldDie.faces.Any(f=>f.faceId==faceId)||!newDie.faces.Any(f=>f.faceId==faceId)){CompleteTransactionVisual07();return;}
             var oldFace=oldDie.faces.First(f=>f.faceId==faceId);var newFace=newDie.faces.First(f=>f.faceId==faceId);
             bool two=!whole&&faceIds.Length>1;string faceNames=whole?"":string.Join("、",faceIds.Select(FaceName11));
@@ -717,8 +719,8 @@ namespace DiceCraft
             UiKit.Text(p,"TargetFace",whole?"整骰玻璃材质":faceNames+" · 永久面",504,354,450,48,23,UiKit.Gold,TextAlignmentOptions.Center);
             var focus=UiKit.Rect(p,"TargetOutline",566,70,304,260);UiKit.Outline(focus,"Line",0,0,304,260,UiKit.Gold,3);var focusGroup=UiKit.Component<CanvasGroup>(focus.gameObject);
             var wipe=UiKit.Box(p,"MaterialWipe",568,72,300,3,UiKit.Gold);
-            Vector2 center=new Vector2(392+718,512+202);Quaternion rotation=Quaternion.AngleAxis(18,-table.viewCamera.transform.forward)*Quaternion.FromToRotation(DiceTable.Normals[DiceTable.FaceIndex(faceId)],-table.viewCamera.transform.forward);
-            if(whole)rotation=Quaternion.AngleAxis(-22,table.viewCamera.transform.right)*Quaternion.AngleAxis(28,table.viewCamera.transform.up)*Quaternion.FromToRotation(DiceTable.Normals[DiceTable.FaceIndex(faceId)],-table.viewCamera.transform.forward);
+            Vector2 center=new Vector2(392+718,512+202);Quaternion rotation=Quaternion.AngleAxis(18,-table.viewCamera.transform.forward)*table.FaceStraightToCamera117(oldDie,DiceTable.FaceIndex(faceId));
+            if(whole)rotation=Quaternion.AngleAxis(-22,table.viewCamera.transform.right)*Quaternion.AngleAxis(28,table.viewCamera.transform.up)*table.FaceStraightToCamera117(oldDie,DiceTable.FaceIndex(faceId));
             MeshRenderer body=null,target=null;var bodyOriginal=new MaterialPropertyBlock();var props=new MaterialPropertyBlock();bool captured=false;
             if(special)BeginSpecialUpgradePreview07(oldDie,newDie,faceId,whole,center,rotation);
             else BeginUpgradeFaces07(oldDie,newDie,center,rotation,reduced);

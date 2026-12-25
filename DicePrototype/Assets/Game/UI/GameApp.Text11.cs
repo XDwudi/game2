@@ -17,10 +17,10 @@ namespace DiceCraft
             int number=SerialOf11(dieId,'D');
             return number>0?"骰子 "+number.ToString(CultureInfo.InvariantCulture):"骰子";
         }
-        /// <summary>"F02" becomes "第 2 面".</summary>
+        /// <summary>"F02" becomes "第 2 面"; the faces of an eight-sided die are numbered the same way.</summary>
         public static string FaceName11(string faceId)
         {
-            int number=SerialOf11(faceId,'F');
+            int number=string.IsNullOrEmpty(faceId)?0:SerialOf11(faceId,faceId[0]);
             return number>0?"第 "+number.ToString(CultureInfo.InvariantCulture)+" 面":"骰面";
         }
         /// <summary>"骰子 3 的第 2 面".</summary>

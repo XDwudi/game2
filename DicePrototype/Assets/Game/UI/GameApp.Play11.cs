@@ -487,7 +487,7 @@ namespace DiceCraft
             {
                 var rest=h.currentResults.Where(r=>r.hasRolled&&!r.isLocked).ToArray();
                 // v1.1.2 (RULES_DELTA 4.8): under PipFlip the pool cards read the flipped pips, so the summary does too.
-                bool flip=PipFlip112;int Pip(DieHandState r)=>flip?FlippedPip112(r.currentPip):r.currentPip;
+                bool flip=PipFlip112;int Pip(DieHandState r)=>flip?FlippedPip112(r):r.currentPip;
                 string summaryText="留在骰池："+rest.Length+" 颗 · 点数和 "+rest.Sum(Pip)+" · 红 "+rest.Count(r=>r.currentColor=="red")+" 颗 · 6 点 "+rest.Count(r=>Pip(r)==6)+" 颗";
                 // The pool summary is a tab on the rim like the title tab (W20Xb: caption, Panel when the theme sets none).
                 float sw=500;var chip=Surface11(main,"PoolSummaryTab11",l.tray.xMax-24-sw,l.tray.y-14,sw,34,"ui_chip_formula",UiKit.Caption(UiKit.Panel));
@@ -650,7 +650,7 @@ namespace DiceCraft
             var button=SolidButton11(main,"ViewDice","查看骰子",x,y,w,h,()=>{var first=ViewState.dice.OrderBy(d=>d.createdSerial).FirstOrDefault();if(first!=null)ShowDie(first.dieId);},any&&!IsBusy,22);
             var icon=UiKit.Box(button.transform,"ViewDiceIcon",16,(h-40)*.5f,40,40,any&&!IsBusy?Color.white:new Color(1,1,1,.5f)).GetComponent<Image>();
             icon.sprite=UiKit.Template("ui_icon_dice_view");icon.raycastTarget=false;icon.preserveAspect=true;icon.gameObject.SetActive(icon.sprite!=null);
-            Art07AttachTooltip(button,"view-dice","查看骰子","查看你每颗骰子的六个面。","",null);
+            Art07AttachTooltip(button,"view-dice","查看骰子","查看你每颗骰子的每一面。","",null);
         }
 
         // ---------------------------------------------------------------- submission tray (Submit11)

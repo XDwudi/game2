@@ -45,8 +45,13 @@ namespace DiceCraft
         /// Pose that turns one physical face toward the viewer, tilted so two neighbours stay readable.
         /// </summary>
         public Quaternion FaceToCamera073(int face, float pitch = -17f, float yaw = 21f) => FaceToCamera117(DieShape117.Six, face, pitch, yaw);
-        /// <summary>The same for a die of any kind: a printed numeral stands upright.</summary>
-        public Quaternion FaceToCamera073(DiceCraft.Core.DieInstance die, int face, float pitch = -17f, float yaw = 21f) => FaceToCamera117(ShapeOf117(die), face, pitch, yaw);
+        /// <summary>The same for a die of any kind. The angles are those of a six-sided die; an eight-sided one has its own
+        /// (<see cref="DieShape117.ViewerPitch"/>): its numeral stands upright and its neighbours stay behind the chosen face.</summary>
+        public Quaternion FaceToCamera073(DiceCraft.Core.DieInstance die, int face, float pitch = -17f, float yaw = 21f)
+        {
+            var shape = ShapeOf117(die);
+            return shape.Octahedral ? FaceToCamera117(shape, face, DieShape117.ViewerPitch, DieShape117.ViewerYaw) : FaceToCamera117(shape, face, pitch, yaw);
+        }
         private Quaternion FaceToCamera117(DieShape117 shape, int face, float pitch, float yaw)
         {
             if (face < 0 || face >= shape.FaceCount) throw new ArgumentOutOfRangeException(nameof(face));

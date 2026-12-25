@@ -410,6 +410,7 @@ namespace DiceCraft
                 v.rollPivot.localRotation=rotation*Quaternion.Slerp(v.compensation,Quaternion.identity,alignment);
                 v.rollPivot.localPosition=position+Vector3.up*baseLift+Vector3.Lerp(v.initialOffset,Vector3.zero,Mathf.SmoothStep(0,1,Mathf.Clamp01(t*9)));
                 v.rollPivot.localScale=Vector3.one;
+                if(v.shape.Octahedral)KeepAboveFelt117(v);
                 UpdateFaceVisibility(v);
             }
             if(t>=1) FinishRoll();

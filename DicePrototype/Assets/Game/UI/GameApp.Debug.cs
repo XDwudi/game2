@@ -327,25 +327,28 @@ namespace DiceCraft
             var d=debugDraft.dice.FirstOrDefault(x=>x.dieId==debugSelectedDie)??debugDraft.dice[0];
             UiKit.Button(p,"DebugGlass","玻璃："+d.isGlass,10,y,460,48,()=>{d.isGlass=!d.isGlass;DraftChanged();});
             UiKit.Button(p,"DebugLifetime",d.lifetime=="permanent"?"永久骰":"本关临时骰",500,y,460,48,()=>{d.lifetime=d.lifetime=="permanent"?"stage_temporary":"permanent";DraftChanged();});
-            UiKit.Button(p,"DebugStandard","本骰恢复标准",990,y,460,48,()=>{var replacement=DiceFactory.CreateStandard(Config,d.createdSerial,d.lifetime,d.createdStageId);debugDraft.dice[debugDraft.dice.IndexOf(d)]=replacement;DraftChanged();});y+=70;
-            UiKit.Text(p,"FaceEditorHint","永久六面：点击点数/颜色/纹理/镀金切换。批量操作不改变其他维度。",10,y,1430,40,23,UiKit.Muted);y+=50;
-            for(int i=0;i<6;i++)
+            // V1.1.7 (A2): a die stays the kind it is; the editor shows as many faces and pips as it has.
+            var kind=Config.KindOf(d.faces);int sides=kind.faceCount;float facePitch=sides>6?183:244,faceW=sides>6?169:222;
+            UiKit.Button(p,"DebugStandard","本骰恢复标准",990,y,460,48,()=>{var replacement=DiceFactory.CreateStandard(Config,d.createdSerial,d.lifetime,d.createdStageId);if(sides>6)replacement.faces=DiceFactory.StandardFaces(kind);debugDraft.dice[debugDraft.dice.IndexOf(d)]=replacement;DraftChanged();});y+=70;
+            UiKit.Text(p,"FaceEditorHint","永久"+SidesWord117(sides)+"：点击点数/颜色/纹理/镀金切换。批量操作不改变其他维度。",10,y,1430,40,23,UiKit.Muted);y+=50;
+            for(int i=0;i<sides;i++)
             {
-                var f=d.faces[i];float x=i*244;UiKit.Text(p,"DebugFaceLabel"+i,f.faceId,x+10,y,225,34,23,UiKit.Muted);
-                UiKit.Button(p,"DebugPip"+i,"点数 "+f.permanentPip,x+10,y+40,222,48,()=>{f.permanentPip=f.permanentPip%6+1;DraftChanged();});
-                UiKit.Button(p,"DebugColor"+i,f.baseColor=="red"?"红 R":"蓝 B",x+10,y+98,222,48,()=>{f.baseColor=f.baseColor=="red"?"blue":"red";DraftChanged();});
-                UiKit.Button(p,"DebugTexture"+i,f.texture=="none"?"无纹理":f.texture=="smooth"?"光滑":"粗糙",x+10,y+156,222,48,()=>{f.texture=f.texture=="none"?"smooth":f.texture=="smooth"?"rough":"none";DraftChanged();});
-                UiKit.Button(p,"DebugGold"+i,"镀金 "+f.isGold,x+10,y+214,222,48,()=>{f.isGold=!f.isGold;DraftChanged();});
+                var f=d.faces[i];float x=i*facePitch;UiKit.Text(p,"DebugFaceLabel"+i,f.faceId,x+10,y,faceW,34,23,UiKit.Muted);
+                UiKit.Button(p,"DebugPip"+i,"点数 "+f.permanentPip,x+10,y+40,faceW,48,()=>{f.permanentPip=f.permanentPip%kind.maxPip+1;DraftChanged();});
+                UiKit.Button(p,"DebugColor"+i,f.baseColor=="red"?"红 R":"蓝 B",x+10,y+98,faceW,48,()=>{f.baseColor=f.baseColor=="red"?"blue":"red";DraftChanged();});
+                UiKit.Button(p,"DebugTexture"+i,f.texture=="none"?"无纹理":f.texture=="smooth"?"光滑":"粗糙",x+10,y+156,faceW,48,()=>{f.texture=f.texture=="none"?"smooth":f.texture=="smooth"?"rough":"none";DraftChanged();});
+                UiKit.Button(p,"DebugGold"+i,"镀金 "+f.isGold,x+10,y+214,faceW,48,()=>{f.isGold=!f.isGold;DraftChanged();});
             }
             y+=283;
-            for(int i=1;i<=6;i++){int pip=i;UiKit.Button(p,"BatchPip"+i,"全部面 = "+i,(i-1)*244+10,y,222,48,()=>{foreach(var die in debugDraft.dice)foreach(var f in die.faces)f.permanentPip=pip;DraftChanged();});}y+=63;
+            int batch=debugDraft.dice.Max(die=>Config.MaxPip(die));float batchPitch=batch>6?183:244,batchW=batch>6?169:222;
+            for(int i=1;i<=batch;i++){int pip=i;UiKit.Button(p,"BatchPip"+i,"全部面 = "+i,(i-1)*batchPitch+10,y,batchW,48,()=>{foreach(var die in debugDraft.dice)foreach(var f in die.faces)f.permanentPip=Math.Min(pip,Config.MaxPip(die));DraftChanged();});}y+=63;
             UiKit.Button(p,"AllRed","全部骰面染红",10,y,460,48,()=>{foreach(var die in debugDraft.dice)foreach(var f in die.faces)f.baseColor="red";DraftChanged();});
             UiKit.Button(p,"AllBlue","全部骰面染蓝",500,y,460,48,()=>{foreach(var die in debugDraft.dice)foreach(var f in die.faces)f.baseColor="blue";DraftChanged();});
             UiKit.Button(p,"FreshHand","新手空结果（清除锁定）",990,y,460,48,()=>{debugDraft.currentResults=null;debugDraft.orderedLockedIds.Clear();debugDraft.c05UsedEmitterIds.Clear();DraftChanged();});y+=72;
             UiKit.Text(p,"CurrentResultTitle","本次结果与有序提交（独立于永久面）",10,y,1430,42,27,UiKit.Teal);y+=54;
             var r=debugDraft.currentResults?.FirstOrDefault(x=>x.dieId==d.dieId);
-            UiKit.Button(p,"CurrentFace","当前面："+(r?.currentFaceId??"未投"),10,y,460,48,()=>{EnsureDebugResults();var q=debugDraft.currentResults.First(x=>x.dieId==d.dieId);int index=Array.FindIndex(d.faces,f=>f.faceId==q.currentFaceId);var f=d.faces[(index+1)%6];q.currentFaceId=f.faceId;q.currentPip=f.permanentPip;q.currentColor=f.baseColor;q.remoteOverride=false;q.hasRolled=true;DraftChanged();});
-            UiKit.Button(p,"CurrentPip","本次点数："+(r?.currentPip.ToString()??"未投"),500,y,460,48,()=>{EnsureDebugResults();var q=debugDraft.currentResults.First(x=>x.dieId==d.dieId);q.currentPip=q.currentPip%6+1;q.remoteOverride=true;q.hasRolled=true;DraftChanged();});
+            UiKit.Button(p,"CurrentFace","当前面："+(r?.currentFaceId??"未投"),10,y,460,48,()=>{EnsureDebugResults();var q=debugDraft.currentResults.First(x=>x.dieId==d.dieId);int index=Array.FindIndex(d.faces,f=>f.faceId==q.currentFaceId);var f=d.faces[(index+1)%sides];q.currentFaceId=f.faceId;q.currentPip=f.permanentPip;q.currentColor=f.baseColor;q.remoteOverride=false;q.hasRolled=true;DraftChanged();});
+            UiKit.Button(p,"CurrentPip","本次点数："+(r?.currentPip.ToString()??"未投"),500,y,460,48,()=>{EnsureDebugResults();var q=debugDraft.currentResults.First(x=>x.dieId==d.dieId);q.currentPip=q.currentPip%kind.maxPip+1;q.remoteOverride=true;q.hasRolled=true;DraftChanged();});
             UiKit.Button(p,"CurrentColor","当前物理面颜色："+(r?.currentColor??"未投"),990,y,460,48,()=>{EnsureDebugResults();var q=debugDraft.currentResults.First(x=>x.dieId==d.dieId);var face=d.faces.First(f=>f.faceId==q.currentFaceId);face.baseColor=face.baseColor=="red"?"blue":"red";q.currentColor=face.baseColor;q.hasRolled=true;DraftChanged();});y+=64;
             int locked=debugDraft.orderedLockedIds.IndexOf(d.dieId);
             UiKit.Button(p,"DebugLock",locked>=0?"移出提交":"加入有序提交",10,y,460,48,()=>{EnsureDebugResults();if(!debugDraft.orderedLockedIds.Remove(d.dieId))debugDraft.orderedLockedIds.Add(d.dieId);foreach(var q in debugDraft.currentResults)q.isLocked=debugDraft.orderedLockedIds.Contains(q.dieId);DraftChanged();});

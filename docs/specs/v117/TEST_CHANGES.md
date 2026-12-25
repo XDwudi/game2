@@ -97,3 +97,13 @@
 | `Tests/PlayMode/V117ShopPlayModeTests.cs` `PLAY_V117_S1_EightFacesTakeTwoRows` | 夹具拿一颗六面骰，多加两个编号 F07、F08 的面，当作八面骰 | 夹具用规则层的 `DiceFactory.CreateFromSet` 造一颗真正的八面骰（E01–E08）。断言没有改 | N1-D：骰子是哪一种向规则层问。规则层不认识 F07、F08，会报错 |
 
 新增的用例：`Tests/PlayMode/V117FlatFacePlayModeTests.cs`。
+
+## A2 八面骰显示
+
+依据：[briefs/A2_D8_VIEW.md](briefs/A2_D8_VIEW.md)。没有删用例，没有放宽阈值。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `Tests/PlayMode/V11PlayScreenW11bPlayModeTests.cs` `W11bHints` | 大数多来用过以后的提示“本手更容易掷出 6 点” | “本手更容易掷出最大点数” | R1_NOTES 第 7 节“6 点”的说法；与配置里这个道具的短说明同一种说法。八面骰的最大点数是 8 |
+
+新增的用例：`Tests/EditMode/Presentation/V117D8GeometryTests.cs`、`Tests/PlayMode/V117D8BaselinePlayModeTests.cs`、`Tests/PlayMode/V117D8ViewPlayModeTests.cs`、`Tests/PlayMode/V117D8PicturesPlayModeTests.cs`。

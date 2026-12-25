@@ -130,23 +130,25 @@ namespace DiceCraft
         }
 
         /// <summary>
-        /// v1.1.6 (W7d): the six faces of every die of the chosen set, under the die in the tray: faces 1-3 above and 4-6 below
+        /// v1.1.6 (W7d): the faces of every die of the chosen set, under the die in the tray, in two rows (1-3 above and 4-6
+        /// below; V1.1.7 A2: 1-4 and 5-8 of an eight-sided die)
         /// (the shop's face tiles: pips in the face colour, a gold rim on gold faces, the texture written under a tile).
         /// </summary>
         private void DrawNewRunFaces116(RectTransform dialog,DieInstance[] dice)
         {
             var tray=NewRunTray114;float pitch=(tray.width-2*NewRunRim114)/dice.Length;
-            const float gap=4;float tile=Mathf.Min(34,Mathf.Floor((pitch-12-2*gap)/3));
-            float w=3*tile+2*gap,h=2*tile+gap;
+            const float gap=4;
             for(int i=0;i<dice.Length;i++)
             {
+                int perRow=(dice[i].faces.Length+1)/2;float tile=Mathf.Min(34,Mathf.Floor((pitch-12-(perRow-1)*gap)/perRow));
+                float w=perRow*tile+(perRow-1)*gap,h=2*tile+gap;
                 float cx=tray.x+NewRunRim114+pitch*(i+.5f);
                 var grid=UiKit.Rect(dialog,"NewRunFaces116_"+i,cx-w*.5f,tray.yMax+8,w,h);
                 // A darker plate under the paper-coloured tiles so each face reads as a square on the paper.
                 var plate=UiKit.Box(grid,"FacePlate116",-3,-3,w+6,h+6,Color.Lerp(UiKit.Paper,UiKit.Ink,.22f));plate.GetComponent<UnityEngine.UI.Image>().raycastTarget=false;
                 for(int r=0;r<2;r++)
                 {
-                    var half=new DieInstance{dieId=dice[i].dieId,faces=dice[i].faces.Skip(3*r).Take(3).ToArray()};
+                    var half=new DieInstance{dieId=dice[i].dieId,faces=dice[i].faces.Skip(perRow*r).Take(perRow).ToArray()};
                     var row=UiKit.Rect(grid,"Faces"+r,0,r*(tile+gap),w,tile);
                     FaceStrip14(row,half,0,0,tile,LabelOn11(dialog.Find("PaperBottom") as RectTransform,PaperMuted071),null,null,"Face116_",gap);
                 }
@@ -182,7 +184,9 @@ namespace DiceCraft
             var tray=NewRunTray114;
             float pitch=(tray.width-2*NewRunRim114)/dice.Length;
             float targetHeight=.60f*(tray.height-2*NewRunRim114);
-            var rotations=new[]{Quaternion.Euler(0,-12,0),Quaternion.Euler(0,16,0),Quaternion.Euler(0,-6,0),Quaternion.Euler(0,12,0),Quaternion.Euler(0,-16,0)};
+            var yaws=new float[]{-12,16,-6,12,-16};
+            // An eight-sided die lies on a face with its numeral upright: the highest first, so the tray shows how far they go.
+            Quaternion Pose(int i)=>table.ShapeOf117(dice[i]).Octahedral?table.RestingPose117(dice[i],dice[i].faces.Length-1-i%dice[i].faces.Length,yaws[i%yaws.Length]):Quaternion.Euler(0,yaws[i%yaws.Length],0);
             // v1.1.6 (W7d): a set with fewer dice than the one shown before leaves no die of the old set in the tray.
             for(int i=dice.Length;i<Config.debug.maxDice;i++)table.HideStaticPreview073("new-run-"+i);
             var priorMatrix=Matrix4x4.zero;float priorOffset=float.NaN;
@@ -198,7 +202,7 @@ namespace DiceCraft
                     {
                         var center=new Vector2(tray.x+NewRunRim114+pitch*(i+.5f),tray.center.y+(i%2==0?-6:6));
                         Vector3 local=table.designRoot.InverseTransformPoint(panel.TransformPoint(new Vector3(center.x,-center.y,0)));
-                        PlaceNewRunDie07("new-run-"+i,dice[i],new Vector2(local.x,-local.y),rotations[i%rotations.Length],pitch-12,targetHeight);
+                        PlaceNewRunDie07("new-run-"+i,dice[i],new Vector2(local.x,-local.y),Pose(i),pitch-12,targetHeight);
                     }
                     priorOffset=offset;priorMatrix=matrix;
                 }
@@ -217,7 +221,12 @@ namespace DiceCraft
                 Transform pivot=table.GetFaceOrientation("$static-preview:"+slot);
                 var low=new Vector2(float.PositiveInfinity,float.PositiveInfinity);
                 var high=new Vector2(float.NegativeInfinity,float.NegativeInfinity);
-                foreach(var mesh in pivot.GetComponentsInChildren<MeshFilter>(false))
+                if(table.TryOctahedronScreenBounds117("$static-preview:"+slot,out var near,out var far))
+                {
+                    // The box around an eight-sided body is far larger than the body itself.
+                    near=ScreenToDesign(near);far=ScreenToDesign(far);low=Vector2.Min(near,far);high=Vector2.Max(near,far);
+                }
+                else foreach(var mesh in pivot.GetComponentsInChildren<MeshFilter>(false))
                 {
                     if(mesh.sharedMesh==null)continue;Bounds b=mesh.sharedMesh.bounds;
                     for(int corner=0;corner<8;corner++)

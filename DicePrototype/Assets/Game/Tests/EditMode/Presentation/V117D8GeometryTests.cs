@@ -17,7 +17,7 @@ namespace DiceCraft.Tests.EditMode.Presentation
     public sealed class V117D8GeometryTests
     {
         [Serializable] private sealed class FaceMap { public Entry[] faces; }
-        [Serializable] private sealed class Entry { public string id; public float[] unityNormal, unityUp; }
+        [Serializable] private sealed class Entry { public string faceId; public float[] unityNormal, unityUp; }
         private static GameConfig Config()
         {
             string path = Path.Combine(Application.dataPath, "Game", "Data", "P0Config.json");
@@ -33,11 +33,11 @@ namespace DiceCraft.Tests.EditMode.Presentation
             Assert.That(map.faces.Length, Is.EqualTo(8)); Assert.That(shape.FaceCount, Is.EqualTo(kind.faceCount));
             for (int k = 1; k <= 8; k++)
             {
-                var entry = map.faces.Single(f => f.id == kind.FaceId(k)); int i = DiceTable.FaceIndex(entry.id);
-                Assert.That(i, Is.EqualTo(k - 1)); Assert.That(shape.FaceObjectName(i), Is.EqualTo("Face_" + entry.id));
-                Assert.That(Vector3.Distance(shape.Normals[i], V(entry.unityNormal)), Is.LessThan(1e-4f), entry.id + " normal");
-                Assert.That(Vector3.Distance(shape.Ups[i], V(entry.unityUp)), Is.LessThan(1e-4f), entry.id + " up");
-                Assert.That(Mathf.Abs(Vector3.Dot(shape.Normals[i], shape.Ups[i])), Is.LessThan(1e-5f), entry.id + " up lies in the face");
+                var entry = map.faces.Single(f => f.faceId == kind.FaceId(k)); int i = DiceTable.FaceIndex(entry.faceId);
+                Assert.That(i, Is.EqualTo(k - 1)); Assert.That(shape.FaceObjectName(i), Is.EqualTo("Face_" + entry.faceId));
+                Assert.That(Vector3.Distance(shape.Normals[i], V(entry.unityNormal)), Is.LessThan(1e-4f), entry.faceId + " normal");
+                Assert.That(Vector3.Distance(shape.Ups[i], V(entry.unityUp)), Is.LessThan(1e-4f), entry.faceId + " up");
+                Assert.That(Mathf.Abs(Vector3.Dot(shape.Normals[i], shape.Ups[i])), Is.LessThan(1e-5f), entry.faceId + " up lies in the face");
             }
         }
 

@@ -56,6 +56,15 @@ namespace DiceCraft
             ? size * DieShape117.OctahedronReach(Quaternion.Inverse(rotation) * Vector3.up)
             : SupportHeight114(rotation, size, bevel);
 
+        /// <summary>The roll clips lift a die as far as the corners of a cube need. The corners of an octahedron reach a little
+        /// further out: when one swings under the die, it rolls over that corner instead of through the felt.</summary>
+        private void KeepAboveFelt117(Visual v)
+        {
+            float reach = v.pivot.lossyScale.x * DieShape117.OctahedronReach(Quaternion.Inverse(v.pivot.rotation) * Vector3.up);
+            float sunk = FeltHeight114 + reach - v.pivot.position.y;
+            if (sunk > 0) v.rollPivot.position += Vector3.up * sunk;
+        }
+
         /// <summary>The screen rectangle of an eight-sided body in this pose, exact (the outline of the rounded solid, not of a
         /// box around it).</summary>
         public static void OctahedronScreenBounds117(Camera camera, Vector3 centre, Quaternion rotation, float size, out Vector2 low, out Vector2 high)

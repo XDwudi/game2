@@ -17,6 +17,10 @@ namespace DiceCraft
         // an octahedron whose corners lie 0.710141 out on the axes, grown by that radius.
         public const float OctahedronBevel = .09f, OctahedronCore = .7101408f;
         private const float S = .57735027f, A = .40824829f, B = .81649658f;
+        /// <summary>How a face of the octahedron is turned to the viewer. Its faces are 70.5 degrees apart, not 90, so at the
+        /// angles of a cube (-27, 33) a neighbour, its numeral lying on its side, would look at the viewer more directly than the
+        /// chosen face. Tilted back to the light instead, as a die lies on the table: chosen face .89, the next one .60.</summary>
+        public const float ViewerPitch = 20f, ViewerYaw = 18f;
 
         public readonly string KindId;
         /// <summary>Outward normals of the faces in face id order.</summary>

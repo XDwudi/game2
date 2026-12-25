@@ -436,7 +436,7 @@ namespace DiceCraft
                 float x=ShopPad14+(i%4)*(cell+gap),y=top+(i/4)*(cell+6);
                 var slot=Surface11(panel,"OwnedDieCell"+i,x,y,cell,cell,"ui_slot_inventory",UiKit.PanelLight);
                 var view=DieView073(panel,"OwnedDie_"+id,"owned-"+id,die,x,y,cell,cell,.74f,false,false,()=>{if(!IsBusy&&!modal&&facePick14==null)ShowDie(id);});
-                string label="第 "+position+" 颗 · "+DieTitle14(die,Config.generation).title;
+                string label="第 "+position+" 颗 · "+DieTitle117(die).title;
                 DieTip14(view.gameObject,"owned-"+id,label,die,new[]{"点数和 "+die.faces.Sum(f=>f.permanentPip)},picking?"":"点击查看这颗骰子");
                 if(picking)FacePickTarget14(panel,die,x,y,cell);
             }
@@ -662,10 +662,11 @@ namespace DiceCraft
         /// V1.1.7 S1: a die with more takes two rows (FacesPerRow117), <see cref="FaceStripHeight117"/> high. Returns the
         /// strip.</summary>
         private RectTransform FaceStrip14(Transform parent,DieInstance die,float x,float y,float tile,Color caption,Action<string> pick=null,string selected=null,string prefix="FaceTile14_",float gap=8,
-            ICollection<string> alsoSelected=null,ICollection<string> legal=null)
+            ICollection<string> alsoSelected=null,ICollection<string> legal=null,int perRow=0)
         {
-            int perRow=FacesPerRow117(die.faces.Length,false);float pitch=tile+Line11(16);
-            var row=UiKit.Rect(parent,"FaceStrip14",x,y,FaceStripWidth117(die,tile,gap),FaceStripHeight117(die,tile));
+            // A caller with the room for it names its own row length (the dice page, V1.1.7 A2).
+            bool ownRow=perRow>0;if(!ownRow)perRow=FacesPerRow117(die.faces.Length,false);float pitch=tile+Line11(16);
+            var row=UiKit.Rect(parent,"FaceStrip14",x,y,ownRow?perRow*tile+(perRow-1)*gap:FaceStripWidth117(die,tile,gap),ownRow?(die.faces.Length+perRow-1)/perRow*pitch:FaceStripHeight117(die,tile));
             for(int i=0;i<die.faces.Length;i++)
             {
                 var f=die.faces[i];float fx=(i%perRow)*(tile+gap),fy=(i/perRow)*pitch;

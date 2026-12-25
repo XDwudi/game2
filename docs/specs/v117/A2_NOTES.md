@@ -74,6 +74,8 @@
 
 ### 2.5 查过，不改
 
+- `UI/GameApp.Debug.cs` 323“全部恢复标准六面”：它确实把每颗骰子换成标准六面骰。想要八面骰，用调试台“新建空白组合试验”里的八面骰组。
+
 - `UI/GameApp.Art07.cs` 220：计分条的 6 格是六个计分项，不是骰面。
 - `UI/GameApp.Card11Gallery.cs` 111、119、184：美术走查页的假数据，玩家看不到。
 - `Runtime/Presentation/Art07PrefabView.cs` 127–132、`Editor/Art07AssetLibrary.cs` 209–215、353–368：v0.7 的 `dice_view` 预制体，游戏里没有用到，只有 `Art07AssetLibraryPlayModeTests` 用。

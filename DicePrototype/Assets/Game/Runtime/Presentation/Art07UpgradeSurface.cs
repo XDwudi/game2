@@ -32,14 +32,14 @@ namespace DiceCraft.Presentation
             IsGlassTransition=true;IsActive=true;SetProgress(0,false);
         }
 
-        public void BeginFaceFlip(MeshRenderer physical,Mesh previous,Mesh committed,Color pipColor,Color paper,Color violet,Vector3 screenUp,Vector3 screenRight)
+        public void BeginFaceFlip(MeshRenderer physical,Mesh previous,Mesh committed,Color pipColor,Color paper,Color violet,Vector3 screenUp,Vector3 screenRight,bool triangularFace=false)
         {
             Finish();if(physical==null||previous==null||committed==null)throw new ArgumentNullException(nameof(physical));
             EnsureViews();targetFace=physical.transform;
             // The opaque cover hides only the pip protection square. Gold/texture markers
             // remain on the original face outside it; the other five faces never move.
-            BuildPatch(beforePatch,previous,paper,false);BuildPatch(afterPatch,committed,paper,true);
-            BuildCover(coverMesh,paper);BuildQuestion(questionMesh,violet);
+            BuildPatch(beforePatch,previous,paper,false,triangularFace);BuildPatch(afterPatch,committed,paper,true,triangularFace);
+            BuildCover(coverMesh,paper,triangularFace);BuildQuestion(questionMesh,violet);
             foreach(var r in new[]{cover,turning,question})
             {
                 r.transform.SetParent(targetFace,false);r.transform.localRotation=Quaternion.identity;r.transform.localScale=Vector3.one;
@@ -100,15 +100,27 @@ namespace DiceCraft.Presentation
         }
         private static void Fill(Mesh mesh,List<Vector3> v,List<int> t,List<Color> c)
         {mesh.Clear();mesh.SetVertices(v);mesh.SetTriangles(t,0);mesh.SetColors(c);mesh.RecalculateNormals();mesh.RecalculateBounds();}
-        private static void BuildCover(Mesh mesh,Color paper)
-        {var v=new List<Vector3>();var t=new List<int>();var c=new List<Color>();Quad(v,t,c,-.315f,-.315f,.63f,.63f,0,paper);Fill(mesh,v,t,c);}
-        private static void BuildPatch(Mesh mesh,Mesh source,Color paper,bool reverse)
+        // V1.1.7 (A2): on an eight-sided die the patch is a triangle around the numeral, above the weight marks at the foot of
+        // the face; its edges lie this far from the middle.
+        private const float TrianglePatch=.226f;
+        private static void Blank(List<Vector3> v,List<int> t,List<Color> c,Color paper,bool triangle)
         {
-            var v=new List<Vector3>();var t=new List<int>();var c=new List<Color>();Quad(v,t,c,-.315f,-.315f,.63f,.63f,0,paper);
+            if(!triangle){Quad(v,t,c,-.315f,-.315f,.63f,.63f,0,paper);return;}
+            float half=TrianglePatch*1.7320508f;v.Add(new Vector3(-half,-TrianglePatch,0));v.Add(new Vector3(half,-TrianglePatch,0));v.Add(new Vector3(0,2*TrianglePatch,0));
+            for(int i=0;i<3;i++){t.Add(i);c.Add(paper);}
+        }
+        private static bool OnPatch(Vector3 p,bool triangle)=>triangle
+            ?Mathf.Max(-p.y,.8660254f*Mathf.Abs(p.x)+.5f*p.y)<TrianglePatch
+            :Mathf.Abs(p.x)<.31f&&Mathf.Abs(p.y)<.31f;
+        private static void BuildCover(Mesh mesh,Color paper,bool triangle)
+        {var v=new List<Vector3>();var t=new List<int>();var c=new List<Color>();Blank(v,t,c,paper,triangle);Fill(mesh,v,t,c);}
+        private static void BuildPatch(Mesh mesh,Mesh source,Color paper,bool reverse,bool triangle)
+        {
+            var v=new List<Vector3>();var t=new List<int>();var c=new List<Color>();Blank(v,t,c,paper,triangle);
             var sv=source.vertices;var sc=source.colors;var st=source.triangles;
             for(int i=0;i<st.Length;i+=3)
             {
-                bool inside=true;for(int k=0;k<3;k++){var p=sv[st[i+k]];inside&=Mathf.Abs(p.x)<.31f&&Mathf.Abs(p.y)<.31f;}
+                bool inside=true;for(int k=0;k<3;k++)inside&=OnPatch(sv[st[i+k]],triangle);
                 if(!inside)continue;
                 for(int k=0;k<3;k++){int s=st[i+k];t.Add(v.Count);v.Add(sv[s]+Vector3.forward*.002f);c.Add(sc.Length==sv.Length?sc[s]:Color.white);}
             }
