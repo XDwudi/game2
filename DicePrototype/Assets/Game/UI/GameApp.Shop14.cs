@@ -276,7 +276,11 @@ namespace DiceCraft
             var refusals = onSale.Select(o => Session.PurchaseError(o.offerId)).ToArray();
             bool needsSale = refusals.Any(e => e == RowFull116) && refusals.All(e => e != null);
             string capacityHint = "在售 " + onSale.Length + "/" + capacity + (needsSale ? " · 先卖出一张再买" : "");
-            HugText117(FitLine13(shelf,"ShelfCapacity071",capacityHint,capX,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,rx-capX-12),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false));
+            var onShelf=FitLine13(shelf,"ShelfCapacity071",capacityHint,capX,(ShopHead14-Line11(18))*.5f,Mathf.Max(40,rx-capX-12),18,LabelOn11(strip,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false);
+            HugText117(onShelf);
+            // N1C: centred on what the strip shows, as the notes of the other zones are (ZoneNote117), not on the panel's head.
+            var stripFrame=FrameInsets11(strip.GetComponent<Image>());
+            CenterLabelInk24(onShelf,-strip.anchoredPosition.y+stripFrame.w,-strip.anchoredPosition.y+strip.sizeDelta.y-stripFrame.y);
             int slots=Math.Max(offers.Length,capacity);
             float w=ShopCardWidth14,gap=(l.cards.width-2*ShopPad14-6*w)/5f,y=l.cards.y+ShopHead14;
             for(int i=0;i<slots;i++)
@@ -288,9 +292,15 @@ namespace DiceCraft
                 var e=UiKit.Text(empty,"Empty","暂时没有可上架的卡牌",24,l.cardH*.5f-40,w-48,80,Body11(18),LabelOn11(empty,UiKit.Muted),TextAlignmentOptions.Center);
                 e.textWrappingMode=TextWrappingModes.Normal;
             }
-            // V1.1.7 S1: the positions the shelf can still be widened by (卡牌多摆一张) are dashed; the first says so.
+            // V1.1.7 S1: the positions the shelf can still be widened by (卡牌多摆一张) are dashed; the first says so. N1C: a card
+            // covers the shelf's keyline where a style's frame is thick, an outline would cross it: it ends 2 units inside.
+            var shelfFrame=FrameInsets11(shelf.GetComponent<Image>());const float keyline=2,clearance=2;
+            float right=l.cards.width-shelfFrame.z-keyline-clearance,foot=l.cards.height-shelfFrame.y-keyline-clearance;
             for(int i=slots;i<Config.shop.maxControllerOffers;i++)
-                ClosedSlot117(shelf,"ClosedCardSlot117_"+i,ShopPad14+i*(w+gap),ShopHead14,w,l.cardH,i==slots?"货架还能加宽":null);
+            {
+                float x=ShopPad14+i*(w+gap);
+                ClosedSlot117(shelf,"ClosedCardSlot117_"+i,x,ShopHead14,Mathf.Min(w,right-x),Mathf.Min(l.cardH,foot-ShopHead14),i==slots?"货架还能加宽":null);
+            }
         }
         /// <summary>The value badge of a card on the shelf: the number of its offer state (CARD_TEMPLATE §4); traits and
         /// placeholders ("技能详情", "随机倍率", "模拟右邻", "购入定色") have none.</summary>

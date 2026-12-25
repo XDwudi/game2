@@ -526,18 +526,21 @@ namespace DiceCraft
             int count=die.faces.Length,perRow=FacesPerRow117(count,true),rows=FaceRows117(count,true);const float gap=4;
             float tile=Mathf.Min(40,FaceBlockTile117(count,area.width,area.height,gap)),w=perRow*tile+(perRow-1)*gap,h=rows*tile+(rows-1)*gap;
             var block=UiKit.Rect(parent,"FaceStrip14",area.x+(area.width-w)*.5f,area.y+(area.height-h)*.5f,w,h);
-            for(int i=0;i<count;i++)
-            {
-                // Too small for the drawn block: a plain square with a hair of ink around it (paper on a paper card has no
-                // edge of its own), as the small rules examples have (Art07PipTile).
-                float x=(i%perRow)*(tile+gap),y=(i/perRow)*(tile+gap);
-                if(EightSidedFace117(die.faces[i])){var cut=UiKit.Rect(block,"FaceTile14_"+die.faces[i].faceId,x,y,tile,tile);FaceNumeral117(cut,OctagonFace117.Face(cut,UiKit.Paper,FaceLine117,UiKit.Hairline115),die.faces[i],tile);continue;}
-                // The rim of a gold face is its edge (V1.1.7 A2B: around these tiles the drawn ring is all corners and hides the edge).
-                bool gold=die.faces[i].isGold;var plain=UiKit.Box(block,"FaceTile14_"+die.faces[i].faceId,x,y,tile,tile,gold?UiKit.Gold:Alpha14(ink,.6f));
-                plain.GetComponent<Image>().sprite=null;float edge=gold?3:UiKit.Hairline115;
-                UiKit.Box(plain,"FacePaper117",edge,edge,tile-2*edge,tile-2*edge,UiKit.Paper).GetComponent<Image>().sprite=null;
-                FacePips117(plain,die.faces[i],tile,ring:false);
-            }
+            for(int i=0;i<count;i++)SmallFace117(block,die.faces[i],"FaceTile14_"+die.faces[i].faceId,(i%perRow)*(tile+gap),(i/perRow)*(tile+gap),tile,ink);
+        }
+        /// <summary>One face as a small tile, the same on a shelf card, a loot card and the new-run panel (N1C C1): for a six-sided
+        /// die a plain square with a hair of <paramref name="ink"/> around it, or 3 units of gold when the face is gold; the cut
+        /// square with a numeral for an eight-sided one.</summary>
+        private void SmallFace117(Transform parent,FaceState f,string name,float x,float y,float tile,Color ink)
+        {
+            if(EightSidedFace117(f)){var cut=UiKit.Rect(parent,name,x,y,tile,tile);FaceNumeral117(cut,OctagonFace117.Face(cut,UiKit.Paper,FaceLine117,UiKit.Hairline115),f,tile);return;}
+            // Too small for the drawn block: a plain square with a hair of ink around it (paper on a paper card has no
+            // edge of its own), as the small rules examples have (Art07PipTile).
+            // The rim of a gold face is its edge (V1.1.7 A2B: around these tiles the drawn ring is all corners and hides the edge).
+            var plain=UiKit.Box(parent,name,x,y,tile,tile,f.isGold?UiKit.Gold:Alpha14(ink,.6f));
+            plain.GetComponent<Image>().sprite=null;float edge=f.isGold?3:UiKit.Hairline115;
+            UiKit.Box(plain,"FacePaper117",edge,edge,tile-2*edge,tile-2*edge,UiKit.Paper).GetComponent<Image>().sprite=null;
+            FacePips117(plain,f,tile,ring:false);
         }
         private RectTransform FaceTile117(Transform parent,FaceState f,string name,float x,float y,float tile)
         {
@@ -597,7 +600,9 @@ namespace DiceCraft
             {
                 var p=UiKit.Box(t,"Pip"+px.ToString("0.00",CultureInfo.InvariantCulture)+"_"+py.ToString("0.00",CultureInfo.InvariantCulture),tile*px-dot*.5f,tile*py-dot*.5f,dot,dot,pip);
                 var image=p.GetComponent<Image>();image.raycastTarget=false;
-                if(diamond){image.sprite=null;p.localRotation=Quaternion.Euler(0,0,45);p.sizeDelta=new Vector2(dot*.8f,dot*.8f);}
+                // N1C: a box turns about its top left, so its place is set for the diamond's middle to be the pip's (it stood half a
+                // pip too high beside the round ones).
+                if(diamond){float side=dot*.8f;image.sprite=null;p.localRotation=Quaternion.Euler(0,0,45);p.sizeDelta=new Vector2(side,side);p.anchoredPosition=new Vector2(tile*px-side*.70711f,-tile*py);}
                 else image.sprite=UiKit.Template("ui_pip_dot");
             }
             int v=f.permanentPip;
