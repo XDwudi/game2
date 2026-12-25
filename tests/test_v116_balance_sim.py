@@ -1,4 +1,4 @@
-"""V1.1.6 W5A, W5B: static checks of the balance simulator's p1.1.6 support (tools/balance_sim).
+"""V1.1.6 W5A, W5B: static checks of the balance simulator's p1.1.6 support (tools/balance_sim); p1.1.7 since V1.1.7.
 
 They do not run the simulator (that is `verify` / `run`, see tools/balance_sim/README.md). They pin the things a
 configuration change would otherwise only reveal when the simulator stops: every diamond parameter key of the shipped
@@ -7,6 +7,8 @@ the rules core takes from the real file, and the target-candidate script accepts
 W5B (starting sets, RULES_DELTA 9): the stand-in carries every member of the real file that compiled code uses (the M2
 accessors were missing and the simulator stopped compiling), the simulator's own budgets read the run's starting set,
 and calibrate.py names the set of a run.
+V1.1.7 (docs/specs/v117/RULES_DELTA.md 2, 3, 8; R1_TEST_CHANGES.md T-111): the same budgets also take the run's trait, no
+code of the simulator builds a six-sided face id by hand, and verify covers eight-sided dice and the six traits.
 """
 import json
 import re
@@ -35,7 +37,7 @@ def known_diamond_keys():
 class DiamondKeyTests(unittest.TestCase):
     def test_every_diamond_key_of_the_configuration_is_known_to_the_fast_scorer(self):
         cfg = config()
-        self.assertEqual(cfg["configVersion"], "p1.1.6")
+        self.assertEqual(cfg["configVersion"], "p1.1.7")
         used = {}
         for card in cfg["controllers"]:
             for key in (card.get("diamondParameters") or {}):
@@ -75,7 +77,7 @@ class RelaxedValidationTests(unittest.TestCase):
         self.assertIn("ConfigJsonContract.WrapStartingSetDice(json)", relaxed)
         real = (ROOT / "DicePrototype" / "Assets" / "Game" / "Core" / "Rules" / "ConfigValidation.cs").read_text(encoding="utf-8-sig")
         # Public members of the real file that the stand-in must carry too (the core or the simulator calls them).
-        for member in ("DiamondLootKindId", "DefaultDifficultyId", "StageNormalTarget", "StageRiskTarget", "ModifierEffects", "PrepareJsonForUnity", "Opposite", "ValidateFaces"):
+        for member in ("DiamondLootKindId", "DefaultDifficultyId", "StageNormalTarget", "StageRiskTarget", "ModifierEffects", "PrepareJsonForUnity", "ValidateFaces"):
             self.assertIn(member, real)
             self.assertIn(member, relaxed, member + " is missing from ConfigValidationRelaxed.cs")
 
@@ -122,6 +124,45 @@ class StartingSetTests(unittest.TestCase):
                     calls.append((name, call))
         self.assertGreaterEqual(len(calls), 2)
         self.assertEqual([c for c in calls if "SetRollsDelta" not in c[1]], [], "RollBudget without the starting set's rolls (setRollsDelta)")
+
+    def test_every_budget_and_source_list_of_a_state_passes_the_trait(self):
+        # p1.1.7 (RULES_DELTA 3): the trait is an ability source, so a budget or a source list computed without it is wrong
+        # for six of the seven sets. The trait is an optional last argument, so a forgotten one would compile.
+        calls = []
+        for name, text in self.sources().items():
+            for line in text.splitlines():
+                for m in re.finditer(r"ControllerRules\.(RollBudget|SubmissionBudget|Capacity|ResolveSources)\(", line):
+                    depth, end = 1, m.end()
+                    while depth and end < len(line):
+                        depth += {"(": 1, ")": -1}.get(line[end], 0)
+                        end += 1
+                    calls.append((name, line[m.start():end]))
+        self.assertGreaterEqual(len(calls), 12)
+        # Combos.cs only builds six-sided hands without a trait (Fresh() starts the standard set).
+        self.assertEqual([c for c in calls if "trait" not in c[1] and c[0] != "Combos.cs"], [])
+
+    def test_no_face_id_is_put_together_for_six_sides_only(self):
+        for name, text in self.sources().items():
+            for line in text.splitlines():
+                self.assertNotIn('"F0" +', line, f"{name}: use FDie.FaceId / FaceAt: {line.strip()}")
+                if "maxPipValue" in line and name in ("Fast.cs", "Runner.cs"):
+                    self.assertIn("StarRange", line, f"{name}: use cfg.MaxPip of the die: {line.strip()}")
+
+    def test_verify_covers_eight_sided_dice_and_every_trait(self):
+        program = self.sources()["Program.cs"]
+        self.assertIn('kv.Key.StartsWith("v117 ", StringComparison.Ordinal)', program)
+        for text in ('"v117 d8: a straight that ends at 8"', '"v117 d8: C12 turns a 7 into an 8"', '"v117 d8: PipFlip reads 9 minus the pip"',
+                     '"v117 trait " + id + ": triggered"', '"v117 trait " + id + ": held, not triggered"', '"v117 trait: triggered while cards are disabled"'):
+            self.assertIn(text, program)
+
+    def test_a_run_reports_the_red_group_and_the_trait(self):
+        # RULES_DELTA 8-b, 8-c.
+        program, runner = self.sources()["Program.cs"], self.sources()["Runner.cs"]
+        for name in ("redLedPct", "goldFacesMedian", "permanentDiceMedian", "traitGrowthMedian", "traitGrowthByStageMedian"):
+            self.assertIn(name + " = ", program)
+        self.assertIn("startingSet = sets, v117, logs", program)
+        for field in ("public string trait", "finalTraitGrowth", "public long traitGrowth"):
+            self.assertIn(field, runner)
 
     def test_the_configured_base_budgets_and_slots_are_read_only_where_the_rules_say(self):
         # totalRollsPerHand: only with the set's rolls added. initialControllerSlots / maxOrdinaryControllerSlots: the set's,
@@ -223,7 +264,7 @@ class EndlessTests(unittest.TestCase):
 
 
 class MakeTargetsTests(unittest.TestCase):
-    def test_the_shipped_p116_configuration_is_a_valid_source(self):
+    def test_the_active_configuration_is_a_valid_source(self):
         cfg = config()
         tier = next(d for d in cfg["difficulties"] if d["id"] == "D3")
         same = make_targets.build("D3", [int(x) for x in tier["normalTargets"]], 1)
@@ -246,7 +287,7 @@ class MakeTargetsTests(unittest.TestCase):
         self.assertTrue(all("diamondParameters" in c for c in out["controllers"]))
 
     def test_an_older_version_than_p115_is_refused(self):
-        self.assertEqual(make_targets.ACCEPTED_VERSIONS, ("p1.1.5", "p1.1.6"))
+        self.assertEqual(make_targets.ACCEPTED_VERSIONS, ("p1.1.5", "p1.1.6", "p1.1.7"))
 
 
 if __name__ == "__main__":

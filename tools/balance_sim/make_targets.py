@@ -1,4 +1,4 @@
-"""Build a stage-target candidate for ONE difficulty tier (rules p1.1.5 / p1.1.6, docs/specs/v115/RULES_DELTA.md 8).
+"""Build a stage-target candidate for ONE difficulty tier (rules p1.1.5 to p1.1.7, docs/specs/v115/RULES_DELTA.md 8).
 
 p1.1.5 keeps the 24 normal targets of each tier in `difficulties[i].normalTargets` (D1..D5); the stages carry no
 targets any more and a pressure stage's challenge target is normal x 3/2 by rule. This script copies a p1.1.5
@@ -23,10 +23,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "DicePrototype" / "Assets" / "Game" / "Data" / "P0Config.json"
-# p1.1.6 keeps the p1.1.5 target layout (docs/specs/v116/RULES_DELTA.md 1), so both versions are accepted as a source;
-# the simulator itself only loads the version its rules core is built for (p1.1.6 now).
-EXPECTED_VERSION = "p1.1.6"
-ACCEPTED_VERSIONS = ("p1.1.5", "p1.1.6")
+# p1.1.6 and p1.1.7 keep the p1.1.5 target layout (docs/specs/v116/RULES_DELTA.md 1; p1.1.7 changes no target), so all
+# three are accepted as a source; the simulator itself only loads the version its rules core is built for (p1.1.7 now).
+EXPECTED_VERSION = "p1.1.7"
+ACCEPTED_VERSIONS = ("p1.1.5", "p1.1.6", "p1.1.7")
 TIERS = ("D1", "D2", "D3", "D4", "D5")
 RISK_NUM, RISK_DEN = 3, 2
 STEP_MIN, STEP_MAX = 110, 280   # percent of the previous stage

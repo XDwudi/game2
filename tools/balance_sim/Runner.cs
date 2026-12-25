@@ -154,6 +154,12 @@ public sealed class StageLog
     public List<HandRollLog> handRolls = new List<HandRollLog>();
     /// <summary>p1.1.6 W5C: the endless stage number and its group (StageTable.At; both 0 on the main line).</summary>
     public int endlessStage, endlessGroup;
+    /// <summary>p1.1.7 (docs/specs/v117/RULES_DELTA.md 8-c): what the trait of the run had grown to as the stage was entered (0
+    /// for a trait that does not grow, and without one); the eight-sided dice among the permanent dice then.</summary>
+    public long traitGrowth; public int eightSidedDice;
+    /// <summary>p1.1.7 (8-b): the submissions of the stage; the ones the red group took part in (see RedHand); the sum of their
+    /// scores and of the part of it that the red-group factor made: score x (1 - 1 / factor).</summary>
+    public int hands, redHands; public double handScore, redScore;
     public string[] controllers = Array.Empty<string>();
     /// <summary>--lab, boss stages only: for every modifier that could have been drawn for this cycle, the share of this
     /// build's power it takes away (0..1) with the controllers as they stand, and - for the modifiers that disable the
@@ -197,7 +203,7 @@ public sealed class RunLog
     public List<DiamondCardLog> diamondsFinal = new List<DiamondCardLog>(); public List<string> lootPlan = new List<string>();
     // ---- p1.1.6 W5B (docs/specs/v116/RULES_DELTA.md 9) ----
     /// <summary>The run's starting set (the session's RunState.startingSetId); the run as NewRun left it: every die's faces
-    /// F01..F06 as pip + colour letter ("1r2b3b4r5b6b"), the cards held, the colour levels above 0, the card slots; at the
+    /// in id order as pip + colour letter ("1r2b3b4r5b6b"; p1.1.7: + "g" for a gold face, eight faces for a d8), the cards held, the colour levels above 0, the card slots; at the
     /// end, the card slots and how many were bought (O08).</summary>
     public string startSet; public List<string> startDice = new List<string>(), startCards = new List<string>();
     public Dictionary<string, int> startColorLevels = new Dictionary<string, int>(); public int startSlots, finalSlots, slotPurchases;
@@ -207,6 +213,15 @@ public sealed class RunLog
     /// <summary>run --endless / the `endless` command: the endless part of a won run (null otherwise). Everything above
     /// describes the main line as it stood at RunWon (the terminal build, levels and copies included).</summary>
     public EndlessLog endless;
+    // ---- p1.1.7 (docs/specs/v117/RULES_DELTA.md 8-b, 8-c) ----
+    /// <summary>The trait of the run ("" = none) and, at the end of the main line, what it had grown to, the gold faces on
+    /// permanent dice, the permanent dice and the eight-sided ones among them.</summary>
+    public string trait = ""; public long finalTraitGrowth; public int finalGoldFaces, finalPermanentDice, finalEightSidedDice;
+    /// <summary>Submissions of the main line and the ones the red group took part in; the share of the points scored that the
+    /// red-group factor made. redLed = more than half of the submissions had the red group in them.</summary>
+    public int Hands => stages.Sum(s => s.hands); public int RedHands => stages.Sum(s => s.redHands);
+    public double RedScoreShare { get { double all = stages.Sum(s => s.handScore); return all <= 0 ? 0 : stages.Sum(s => s.redScore) / all; } }
+    public bool RedLed => 2 * RedHands > Hands;
 }
 
 /// <summary>p1.1.2 W5b (UPDATE_PROPOSAL D6, v1.1.1 BALANCE_PLAN 8.2 method two): a strategy script for the bot. Core
@@ -467,7 +482,17 @@ public sealed class Runner
         target.diamondsFinal = terminal.controllers.Where(c => c.alive && c.star == 2).Select(c => new DiamondCardLog { id = c.definitionId, instanceId = c.instanceId, origin = diamondOrigin.TryGetValue(c.instanceId, out string how) ? how : "other" }).ToList();
         // p1.1.6 W5B: the card slots at the end and the slots bought (O08), against the set's cap (RULES_DELTA 9.1-g).
         target.finalSlots = terminal.controllerSlots; target.slotPurchases = terminal.controllerSlotPurchases;
+        // p1.1.7 (8-b): the trait's growth, gold faces and permanent dice at the end.
+        var permanent = terminal.dice.Where(d => d.lifetime == "permanent").ToArray();
+        target.finalPermanentDice = permanent.Length; target.finalGoldFaces = permanent.Sum(d => d.faces.Count(f => f.isGold)); target.finalEightSidedDice = permanent.Count(EightSided);
+        target.finalTraitGrowth = TraitGrowth(terminal);
     }
+    static long TraitGrowth(RunState s) => ControllerRules.HasTrait(s.trait) ? s.trait.state.growth : 0;
+    bool EightSided(DieInstance d) => cfg.KindOf(d.faces).id == GameConfig.EightSidedKindId;
+    /// <summary>p1.1.7 (RULES_DELTA 8-b): did the red group take part in this submission? The rule names its base score and its
+    /// factor. The factor took part when it is above x1. The core has no base score of the red group by that name, so this
+    /// reads the two cards that score for the dice of the red group alone: C24 (a base add per die) and C69 (retriggers).</summary>
+    static bool RedHand(ScoreBreakdown b) => b.redMult100 > 100 || b.triggeredControllerIds.Contains("C24") || b.triggeredControllerIds.Contains("C69");
     RunLog PlayRun(uint seed)
     {
         session = new GameSession(cfg, new MemorySaveStore()); seq = 0; log = new RunLog { seed = seed, persona = PersonaScript?.id, difficulty = Difficulty }; persona = PersonaScript;
@@ -480,8 +505,10 @@ public sealed class Runner
         {
             var st0 = session.State; string want = StartSet ?? GameConfig.StandardSetId;
             if (st0.startingSetId != want) throw new InvalidOperationException("The session started starting set " + st0.startingSetId + ", not " + want);
-            log.startSet = st0.startingSetId; log.startSlots = st0.controllerSlots;
-            log.startDice = st0.dice.OrderBy(d => d.createdSerial).Select(d => string.Concat(d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.permanentPip + f.baseColor.Substring(0, 1)))).ToList();
+            log.startSet = st0.startingSetId; log.startSlots = st0.controllerSlots; log.trait = ControllerRules.HasTrait(st0.trait) ? st0.trait.definitionId : "";
+            // p1.1.7 (RULES_DELTA 4): the session gives exactly the trait the set names.
+            if (log.trait != (cfg.startingSets.First(x => x.id == want).traitControllerId ?? "")) throw new InvalidOperationException("The session started trait '" + log.trait + "' with the set " + want);
+            log.startDice = st0.dice.OrderBy(d => d.createdSerial).Select(d => string.Concat(d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.permanentPip + f.baseColor.Substring(0, 1) + (f.isGold ? "g" : "")))).ToList();
             log.startCards = st0.controllers.Where(c => c.alive).Select(c => c.definitionId + (c.star == 2 ? "*" : "") + (c.Enchantments().Length > 0 ? ":" + string.Join("+", c.Enchantments()) : "")).ToList();
             foreach (var h in st0.colorLevels) if (h.level > 0) log.startColorLevels[h.handId] = h.level;
         }
@@ -570,7 +597,7 @@ public sealed class Runner
         endlessLog.b11 = new B11Log { hands = B11Hands, wonStage = StageTable.IndexOfEndlessStage(cfg, 1) + 1, wonEnchants = endlessLog.enchantsAtWin.Sum(), wonPower = full, wonPowerBare = bare, wonRatio = full > 0 ? bare / full : double.NaN };
         string refusal = session.EnterEndlessError();
         if (refusal != null) { endlessLog.refusal = refusal; return; }
-        log = endlessLog.run = new RunLog { seed = mainLog.seed, won = true, difficulty = mainLog.difficulty, persona = mainLog.persona, startSet = mainLog.startSet, formed = mainLog.formed, formedStage = mainLog.formedStage };
+        log = endlessLog.run = new RunLog { seed = mainLog.seed, won = true, difficulty = mainLog.difficulty, persona = mainLog.persona, startSet = mainLog.startSet, trait = mainLog.trait, formed = mainLog.formed, formedStage = mainLog.formedStage };
         cur = endlessLog.entryShop = new StageLog { stage = won.stage.stageIndex + 1, kind = "endless-entry" };
         Act(CommandKind.EnterEndless);
         endlessLog.entered = true; endlessLog.entryLoot = session.State.endlessEntryLoot;
@@ -731,7 +758,7 @@ public sealed class Runner
         var ectx = Effective(st, ctx); var at = AtStageStart(st, ectx);
         var b = Build.From(at, P, false, ctx: ectx);
         var rules = StageRules.For(cfg, null, Array.Empty<string>()); var row = at.controllers.ToArray();
-        int coreSubs = ControllerRules.SubmissionBudget(row, cfg, null, rules), coreRolls = ControllerRules.RollBudget(row, cfg, 0, null, rules, Build.SetRollsDelta(cfg, at)), coreCap = ControllerRules.Capacity(row, cfg, false, null, rules);
+        int coreSubs = ControllerRules.SubmissionBudget(row, cfg, null, rules, at.trait), coreRolls = ControllerRules.RollBudget(row, cfg, 0, null, rules, Build.SetRollsDelta(cfg, at), at.trait), coreCap = ControllerRules.Capacity(row, cfg, false, null, rules, at.trait);
         var dice = at.dice.OrderBy(d => d.createdSerial).ToArray();
         cheap.Set(b); cheap.needed = double.PositiveInfinity; cheap.rollRng = new Rng(seed); cheap.rng = new Rng(seed ^ 0xABCDEFUL);
         int allDice = (1 << b.dice.Length) - 1, n = opt.powerHands, differ = 0; double coreSum = 0, maxRel = 0;
@@ -746,9 +773,9 @@ public sealed class Runner
             if (nSub > 0)
             {
                 var faces = cheap.LastFaces; var order = cheap.bestOrd.Take(cheap.bestN).ToArray(); int submitted = 0; foreach (int i in order) submitted |= 1 << i;
-                var sub = order.Select(i => { var d = dice[i]; var f = d.faces.First(x => x.faceId == "F0" + (faces[i] + 1));
+                var sub = order.Select(i => { var d = dice[i]; var f = FDie.FaceAt(d, faces[i]);
                     return new SubmissionDie { dieId = d.dieId, faceId = f.faceId, currentPip = f.permanentPip, currentColor = f.baseColor, permanentSixFaceSum = d.faces.Sum(x => x.permanentPip), isGlass = d.isGlass, isGold = f.isGold, lifetime = d.lifetime, permanentFacesCopy = d.faces.Select(x => x.Clone()).ToArray() }; }).ToArray();
-                var pool = Enumerable.Range(0, dice.Length).Where(i => (cheap.lastAlive >> i & 1) != 0 && (submitted >> i & 1) == 0).Select(i => { var d = dice[i]; var f = d.faces.First(x => x.faceId == "F0" + (faces[i] + 1));
+                var pool = Enumerable.Range(0, dice.Length).Where(i => (cheap.lastAlive >> i & 1) != 0 && (submitted >> i & 1) == 0).Select(i => { var d = dice[i]; var f = FDie.FaceAt(d, faces[i]);
                     return new PoolDie { dieId = d.dieId, faceId = f.faceId, currentPip = f.permanentPip, currentColor = f.baseColor }; }).ToArray();
                 var snap = new SubmissionSnapshot
                 {
@@ -759,7 +786,8 @@ public sealed class Runner
                     stageKind = ectx.boss ? "boss" : "normal", modifierId = "", disabledControllerIds = Array.Empty<string>(),
                     stageHandsUsed = Enumerable.Range(0, Params.Hands).Where(i => (usedBefore >> i & 1) != 0).Select(i => P.hId[i]).ToArray(),
                     inventoryCount = at.inventory.Count, ordinaryControllerSlots = at.controllerSlots, blueWave = false, scoreItemMultiplier = 0,
-                    stageScoreBefore = ((long)scoreBefore).ToString(CultureInfo.InvariantCulture), stageTarget = ((long)b.stageTarget).ToString(CultureInfo.InvariantCulture)
+                    stageScoreBefore = ((long)scoreBefore).ToString(CultureInfo.InvariantCulture), stageTarget = ((long)b.stageTarget).ToString(CultureInfo.InvariantCulture),
+                    trait = at.trait?.Clone()   // p1.1.7
                 };
                 var real = ScoreCalculator.Evaluate(snap, cfg);
                 core = (double)System.Numerics.BigInteger.Parse(real.scoreNumerator) / (double)System.Numerics.BigInteger.Parse(real.scoreDenominator);
@@ -840,7 +868,7 @@ public sealed class Runner
                 // A new simulated stage: no hand used yet, nothing scored (C156), every die back (glass), and a fresh
                 // star pip for every C137 whose pip is not known yet (a card valued outside its stage).
                 b.usedHands = 0; b.stageScore = 0; cheap.startAlive = allDice; walletLeft = b.wallet;
-                for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = (byte)(1 + starRng.NextInt(6));
+                for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = (byte)(1 + starRng.NextInt(b.StarRange));
             }
             if (toll > 0) b.rollCap = 1 + (int)Math.Min(64, walletLeft / toll);
             double v = handBuf[h] = cheap.PlayHand(out int prim, out int nSub); sum += v;
@@ -901,6 +929,7 @@ public sealed class Runner
         }
         k.Append('|'); foreach (var h in st.handLevels) k.Append(h.level).Append(','); foreach (var h in st.colorLevels) k.Append(h.level).Append(',');
         k.Append('|').Append(st.gold).Append('|').Append(st.previousPrimaryHandId).Append('|').Append(st.controllerSlots).Append('|').Append(st.inventory.Count).Append('|').Append(ctx == null ? "" : ctx.Key);
+        if (ControllerRules.HasTrait(st.trait)) k.Append('|').Append(st.trait.definitionId).Append(st.trait.state.growth);   // p1.1.7: its growth is projected too
         k.Append('|').Append(st.startingSetId);   // p1.1.6 W5B: the set's rolls enter the budget (one set per run, so only a safeguard)
         return k.ToString();
     }
@@ -918,7 +947,7 @@ public sealed class Runner
     RunState AtStageStart(RunState st, StageCtx ctx)
     {
         if (!st.controllers.Any(c => c.definitionId == "C136")) return st;
-        var sources = ControllerRules.ResolveSources(st.controllers, null, ctx == null ? null : ctx.disabled);
+        var sources = Build.Sources(st, ctx == null ? null : ctx.disabled);
         // p1.1.6 (DIAMOND_PARAMS C136): each source brings the dice of its star; a live diamond C136 raises the temporary cap.
         int temps = (int)ControllerRules.SessionSum(cfg, sources, "C136"), tempCap = ControllerRules.TemporaryDiceCap(cfg, st.controllers);
         if (temps == 0) return st;
@@ -1026,6 +1055,7 @@ public sealed class Runner
         foreach (var h in s.colorLevels) if (h.level > 0) cur.colorLevels[h.handId] = h.level;
         var permanent = s.dice.Where(d => d.lifetime == "permanent").ToArray();
         cur.permanentDice = permanent.Length; cur.glassDice = permanent.Count(d => d.isGlass); cur.goldFaces = permanent.Sum(d => d.faces.Count(f => f.isGold));
+        cur.eightSidedDice = permanent.Count(EightSided); cur.traitGrowth = TraitGrowth(s);   // p1.1.7
         log.stages.Add(cur);
         evalCtx = new StageCtx { boss = boss, disabled = Array.Empty<string>(), target = cur.targetBase };
         var raw = PowerOfState(s); cur.powerRaw = raw.mean; cur.safeRaw = raw.safe; var pw = raw;
@@ -1099,7 +1129,7 @@ public sealed class Runner
         if (entry.scapegoat && entry.scapegoatUsesLeft == 0) entering.Remove(entering.First(c => c.definitionId == "C131"));
         var rules = StageRules.For(cfg, mod, ControllerRules.DisabledBy(entering, cfg, mod));
         // p1.1.6 W5B (RULES_DELTA 9.2): the rolls with the run's starting set, as GameSession.InitialRolls quotes them.
-        int cap = ControllerRules.Capacity(entering, cfg, false, null, rules), rolls = ControllerRules.RollBudget(entering, cfg, 0, null, rules, Build.SetRollsDelta(cfg, s)), subs = ControllerRules.SubmissionBudget(entering, cfg, null, rules);
+        int cap = ControllerRules.Capacity(entering, cfg, false, null, rules, s.trait), rolls = ControllerRules.RollBudget(entering, cfg, 0, null, rules, Build.SetRollsDelta(cfg, s), s.trait), subs = ControllerRules.SubmissionBudget(entering, cfg, null, rules, s.trait);
         bool sameDisabled = new HashSet<string>(rules.disabledIds).SetEquals(quoted.disabled);
         // p1.1.3: altars no longer change the entering set, so every row is checked.
         if ((cap != quoted.capacity || rolls != quoted.rolls || subs != quoted.submissions || !sameDisabled) && log.quoteMismatch++ == 0)
@@ -1202,12 +1232,18 @@ public sealed class Runner
         var receipt = Act(CommandKind.Submit).receipt; double real = D(receipt.score);
         if (real > cur.bestHand) cur.bestHand = real; if (real > log.highestHand) log.highestHand = real;
         cur.glassBroken += receipt.effects.Count(e => e.kind == "DieBroken");
+        {
+            // p1.1.7 (8-b): the red group's part in the hand, from the real breakdown.
+            var parts = session.State.lastSubmission.breakdown; cur.hands++; cur.handScore += real;
+            if (RedHand(parts)) cur.redHands++;
+            if (parts.redMult100 > 100) cur.redScore += real * (1 - 100.0 / parts.redMult100);
+        }
         // Self-check: the planner's value for the submission it chose must be the score the real session awards.
         if (b.cnt[53] == 0)
         {
             log.predicted++;
             if (Math.Abs(Math.Floor(expected + 1e-6) - real) > 1e-9 * real + 0.5 && log.mispredicted++ == 0)
-                log.firstMisprediction = $"stage {s.stage.stageIndex + 1} modifier={session.State.stage.modifierId} planner={expected:R} session={real:R} controllers=[{string.Join(",", s.controllers.Select(c => c.definitionId))}]";
+                log.firstMisprediction = $"stage {s.stage.stageIndex + 1} modifier={session.State.stage.modifierId} planner={expected:R} session={real:R} trait={log.trait} controllers=[{string.Join(",", s.controllers.Select(c => c.definitionId))}]";
         }
     }
     /// <summary>p1.1.1 section 8: take one locked die back (UnlockDie) when that is clearly worth more than going on
@@ -1451,8 +1487,11 @@ public sealed class Runner
             if (!ControllerRules.HasGrowth(id)) continue;
             c.state.growth = (long)Math.Round(Math.Max(c.state.growth, ProjectedGrowth(id, c.state.growth, nextIndex, horizon)));
         }
+        // p1.1.7 (RULES_DELTA 3-d): a trait that grows (C81, C83) grows like the same card held, at the rate of the current build.
+        if (TraitGrows(st)) { var g = st.trait.state; g.growth = (long)Math.Round(Math.Max(g.growth, ProjectedGrowth(st.trait.definitionId, g.growth, nextIndex, horizon))); }
         ProjectFaces(st, horizon);
     }
+    static bool TraitGrows(RunState st) => ControllerRules.HasTrait(st.trait) && ControllerRules.HasGrowth(st.trait.definitionId);
     /// <summary>Stages a growth card is projected over when the next stage does not look dangerous (p1.1.1: no cap on
     /// the value itself, so the horizon is the only brake).</summary>
     public const double GrowthHorizon = 6;
@@ -1554,7 +1593,7 @@ public sealed class Runner
     double FaceChangeOccasionsPerStage(RunState st)
     {
         if (st == null) return 0;
-        var held = new HashSet<string>(ControllerRules.ResolveSources(st.controllers).Where(x => x.abilityId != null).Select(x => x.abilityId), StringComparer.Ordinal);
+        var held = new HashSet<string>(Build.Sources(st).Where(x => x.abilityId != null).Select(x => x.abilityId), StringComparer.Ordinal);
         double miss = 1;
         foreach (string id in held) if (SubmissionFaceChangers.TryGetValue(id, out double p)) miss *= 1 - (id == "C07" ? p / Math.Max(1, hab.subs) : p);
         return hab.subs * (1 - miss) + (held.Contains("C115") || held.Contains("C120") || held.Contains("C121") ? 1 : 0);
@@ -1572,7 +1611,7 @@ public sealed class Runner
     ///   C118  when at least 60% of the submitted dice share a colour: mixed opposite pairs take that colour, 0.5 N D pairs at most
     ///   C119  2 N faces take the die's highest pip (lowest for small-pip builds), one die after another
     ///   C122  0.6 N D faces become 5 outright, the face farthest from 5 first, dice in turn
-    ///   C123  0.6 N D faces: a 1 gains 1, a 4-6 loses 2 but not below 3
+    ///   C123  0.6 N D faces: a 1 gains 1, a 4-8 loses 2 but not below 3
     ///   C124  0.8 N D steps of +2 weight on each die's most valuable face, up to the weight cap
     ///   C126  0.8 N x pool dice per submission steps of +2 on the lowest faces
     ///   C127  0.5 N copies of the best face onto the worst face of another die (a new gold face gains weight)
@@ -1581,10 +1620,11 @@ public sealed class Runner
     void ProjectFaces(RunState st, double horizon)
     {
         if (!st.controllers.Any(c => FaceGrowers.Contains(c.definitionId))) return;
-        var sources = ControllerRules.ResolveSources(st.controllers);
+        var sources = Build.Sources(st);
         Func<string, int> count = id => sources.Count(x => x.abilityId == id);
         var dice = st.dice.Where(d => d.lifetime == "permanent").OrderBy(d => d.createdSerial).ToList(); if (dice.Count == 0) return;
         Func<DieInstance, FaceState[]> ordered = d => d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).ToArray();
+        Func<FaceState, int> top = f => cfg.MaxPipOfFace(f.faceId);   // p1.1.7 (RULES_DELTA 2.2-a): 6 or 8, by the die
         int stages = Math.Max(0, (int)Math.Round(horizon)); double subs = horizon * hab.subs;
         bool low = st.controllers.Any(c => c.definitionId == "C10" || c.definitionId == "C17" || c.definitionId == "C66");
         int k120 = count("C120"), k121 = count("C121"), per120 = cfg.Controller("C120").parameters.facesPerDie, per121 = cfg.Controller("C121").parameters.facesPerDie;
@@ -1592,7 +1632,7 @@ public sealed class Runner
         for (int t = 0; t < stages && k120 + k121 > 0; t++)
         {
             // Exact: every stage each source raises the three lowest faces that can still rise (lowers the three highest).
-            for (int k = 0; k < k120; k++) foreach (var d in dice) foreach (var f in ordered(d).Where(x => x.permanentPip < cfg.maxPipValue).OrderBy(x => x.permanentPip).Take(per120).ToArray()) f.permanentPip++;
+            for (int k = 0; k < k120; k++) foreach (var d in dice) foreach (var f in ordered(d).Where(x => x.permanentPip < top(x)).OrderBy(x => x.permanentPip).Take(per120).ToArray()) f.permanentPip++;
             for (int k = 0; k < k121; k++) foreach (var d in dice) foreach (var f in ordered(d).Where(x => x.permanentPip > cfg.minPipValue).OrderByDescending(x => x.permanentPip).Take(per121).ToArray()) f.permanentPip--;
         }
         Func<double, int> steps = x => (int)Math.Round(Math.Max(0, x));
@@ -1600,7 +1640,7 @@ public sealed class Runner
         for (int t = 0, n = stages * count("C115"); t < n; t++)
         {
             var g = ordered(dice[t % dice.Count]).Where(x => !x.isGold).OrderByDescending(x => x.permanentPip).FirstOrDefault(); if (g != null) gild(g);
-            var up = ordered(dice[t % dice.Count]).Where(x => x.permanentPip < cfg.maxPipValue).OrderBy(x => x.permanentPip).FirstOrDefault(); if (up != null && !low) up.permanentPip++;
+            var up = ordered(dice[t % dice.Count]).Where(x => x.permanentPip < top(x)).OrderBy(x => x.permanentPip).FirstOrDefault(); if (up != null && !low) up.permanentPip++;
         }
         // C117 gilds the up faces of the first and the last submitted die (two faces a submission, fewer once many are gold).
         for (int t = 0, n = steps(subs * 1.2) * Math.Min(1, count("C117")); t < n; t++)
@@ -1626,25 +1666,25 @@ public sealed class Runner
         // C122 (p1.1.1): the up face of every submitted die becomes 5 outright; 0.6 N D faces, dice in turn.
         for (int t = 0, n = k122 == 0 ? 0 : steps(subs * hab.dice * 0.6); t < n; t++)
         { var f = ordered(dice[t % dice.Count]).Where(x => x.permanentPip != target).OrderByDescending(x => Math.Abs(x.permanentPip - target)).FirstOrDefault(); if (f != null) f.permanentPip = target; }
-        // C123 (p1.1.1): an up face showing 1 gains lowPipDelta, one showing 4-6 loses 2 but not below highPipFloor.
+        // C123 (p1.1.1): an up face showing 1 gains lowPipDelta, one showing 4 or more loses 2 but not below highPipFloor.
         var q123 = cfg.Controller("C123").parameters; int[] band = q123.pips;
         for (int t = 0, n = k123 == 0 ? 0 : steps(subs * hab.dice * 0.6); t < n; t++)
         {
             var f = ordered(dice[t % dice.Count]).Where(x => x.permanentPip < band[0] || x.permanentPip > band[1]).OrderByDescending(x => x.permanentPip < band[0] ? band[0] - x.permanentPip : x.permanentPip - band[1]).FirstOrDefault(); if (f == null) continue;
-            f.permanentPip = f.permanentPip < band[0] ? Math.Min(cfg.maxPipValue, f.permanentPip + q123.lowPipDelta * k123) : Math.Max(q123.highPipFloor, f.permanentPip + q123.highPipDelta * k123);
+            f.permanentPip = f.permanentPip < band[0] ? Math.Min(top(f), f.permanentPip + q123.lowPipDelta * k123) : Math.Max(q123.highPipFloor, f.permanentPip + q123.highPipDelta * k123);
         }
         int d124 = cfg.Controller("C124").parameters.delta, d126 = cfg.Controller("C126").parameters.delta;
         for (int t = 0, n = steps(subs * hab.dice * 0.8) * count("C124"); t < n; t++)
         { var f = ordered(dice[t % dice.Count]).Where(x => x.baseWeight < cfg.maxFaceWeight).OrderByDescending(x => (low ? 7 - x.permanentPip : x.permanentPip) + (x.isGold ? 3 : 0)).FirstOrDefault(); if (f != null) f.baseWeight = Math.Min(cfg.maxFaceWeight, f.baseWeight + d124); }
         for (int t = 0, n = steps(subs * hab.pool * 0.8) * count("C126"); t < n; t++)
-        { var f = ordered(dice[t % dice.Count]).Where(x => x.permanentPip < cfg.maxPipValue).OrderBy(x => x.permanentPip).FirstOrDefault(); if (f != null) f.permanentPip = Math.Min(cfg.maxPipValue, f.permanentPip + d126); }
+        { var f = ordered(dice[t % dice.Count]).Where(x => x.permanentPip < top(x)).OrderBy(x => x.permanentPip).FirstOrDefault(); if (f != null) f.permanentPip = Math.Min(top(f), f.permanentPip + d126); }
         // C127 (p1.1.1): every hand of at least two dice copies the first die's up face onto the last die's; 0.5 N copies.
         for (int t = 0, n = steps(subs * 0.5) * Math.Min(1, count("C127")); t < n && dice.Count > 1; t++)
         {
             var all = dice.SelectMany(d => d.faces.Select(f => (d, f))).ToArray();
             var best = all.OrderByDescending(x => (low ? 7 - x.f.permanentPip : x.f.permanentPip) + (x.f.isGold ? 3 : 0)).First();
             var worst = all.Where(x => x.d != best.d).OrderBy(x => (low ? 7 - x.f.permanentPip : x.f.permanentPip) + (x.f.isGold ? 3 : 0)).First();
-            worst.f.permanentPip = best.f.permanentPip; worst.f.baseColor = best.f.baseColor; worst.f.texture = best.f.texture; if (best.f.isGold) gild(worst.f); else worst.f.isGold = false;
+            worst.f.permanentPip = Math.Min(top(worst.f), best.f.permanentPip); worst.f.baseColor = best.f.baseColor; worst.f.texture = best.f.texture; if (best.f.isGold) gild(worst.f); else worst.f.isGold = false;
         }
     }
 
@@ -1658,7 +1698,7 @@ public sealed class Runner
             case "I07": return 2.5;                                          // one more roll per hand for a stage
             case "I11": return 2.5;                                          // a permanent gold face
             case "I02": return s.dice.Count < cfg.maxActiveDice ? 2 : 0;    // a temporary die
-            case "I12": return s.dice.Count(d => d.lifetime == "permanent") > ControllerRules.Capacity(s.controllers, cfg) ? 2 : 0.5;
+            case "I12": return s.dice.Count(d => d.lifetime == "permanent") > ControllerRules.Capacity(s.controllers, cfg, trait: s.trait) ? 2 : 0.5;
             case "I08": return bossLoss >= 0.25 ? 4 : 1;                    // lifts the coming boss modifier
             case "I10": case "I01": return 1;                               // waves: used only when they add 25%
             case "I13": return s.inventory.Any(x => x.contentId == "I13") ? 0.5 : 2;   // key ring: three unlocks (see Select)
@@ -1724,7 +1764,7 @@ public sealed class Runner
     double EconomyValue(RunState s, int nextIndex)
     {
         double total = 0; int remaining = StagesLeft(nextIndex), shops = Math.Max(0, remaining - 1), bosses = BossesAhead(nextIndex);
-        foreach (var group in ControllerRules.ResolveSources(s.controllers).Where(x => x.abilityId != null).GroupBy(x => x.abilityId))
+        foreach (var group in Build.Sources(s).Where(x => x.abilityId != null).GroupBy(x => x.abilityId))
         {
             // p1.1.6: `count` is in one-star units. A diamond source of a card whose amount the session reads by star
             // counts as its amount over the one-star amount (EconomyUnits: four for the A-class economy cards), so a
@@ -1757,7 +1797,7 @@ public sealed class Runner
         return total;
     }
     /// <summary>Principal that still earns interest: base cap, +25 per C96 source, +10 per O10 bought.</summary>
-    long InterestCap(RunState s) => cfg.maxInterestPrincipal + ControllerRules.SessionSum(cfg, ControllerRules.ResolveSources(s.controllers), "C96") + (long)cfg.interestPrincipalStep * s.interestCapPurchases;
+    long InterestCap(RunState s) => cfg.maxInterestPrincipal + ControllerRules.SessionSum(cfg, Build.Sources(s), "C96") + (long)cfg.interestPrincipalStep * s.interestCapPurchases;
     /// <summary>p1.1.6: what one source of an economy card counts for in EconomyValue, in one-star copies: 1 for a one-star
     /// source; for a diamond source the amount the session reads at star 2 over the one-star amount (C01 gold per
     /// submission, C43 levels, and the cards of ControllerRules.SessionAmount: C05, C52, C95, C96, C97, C98, C99, C110,
@@ -1937,7 +1977,7 @@ public sealed class Runner
             Observe(s, stats, danger, comfy);
             // Gains compare builds at their projected growth; the danger test above uses the build as it is today.
             basePow = bp.V;
-            if (s.controllers.Any(c => Projectable(c.definitionId))) { var proj = s.Clone(); Project(proj, nextIndex); basePow = BestMimicPower(proj).V; }
+            if (TraitGrows(s) || s.controllers.Any(c => Projectable(c.definitionId))) { var proj = s.Clone(); Project(proj, nextIndex); basePow = BestMimicPower(proj).V; }
             // Free things first: boss loot and controller gifts change what is worth buying.
             powerTag = "gifts";
             if (TakeGift(s, basePow, stats, nextIndex, danger, doneGroups)) { evaluated = false; continue; }
@@ -2074,7 +2114,7 @@ public sealed class Runner
     /// <summary>Faces a die upgrade is tried on. Trying every face of every die costs too many estimates, so each
     /// upgrade has a short list (the measured power gain then picks among them):
     ///   U03 / U04 / U06  every legal face of the oldest die that has one (as before)
-    ///   U08 +1 pip       on the oldest die with a legal face: its lowest face and its highest face below 6
+    ///   U08 +1 pip       on the oldest die with a legal face: its lowest face and its highest face below its kind's cap (6 or 8)
     ///   U09 -1 pip       on the oldest die with a legal face: its highest face and its lowest face above 1
     ///   U10 weight +1    on the oldest die with a legal face: its most valuable face (pip x gold) and a face of its most common pip
     ///   U11 mirror       on the oldest die with a legal face: the highest and the lowest face whose opposite differs</summary>
@@ -2110,7 +2150,7 @@ public sealed class Runner
             case "U03": f.baseColor = "red"; break; case "U04": f.baseColor = "blue"; break;
             // p1.1.1 section 7.2: a face that turns gold gains weight (up to the cap).
             case "U06": if (!f.isGold) { f.isGold = true; f.baseWeight = Math.Min(cfg.maxFaceWeight, f.baseWeight + cfg.gildedFaceWeightDelta); } break;
-            case "U08": f.permanentPip = Math.Min(cfg.maxPipValue, f.permanentPip + 1); break; case "U09": f.permanentPip = Math.Max(cfg.minPipValue, f.permanentPip - 1); break;
+            case "U08": f.permanentPip = Math.Min(cfg.MaxPip(die), f.permanentPip + 1); break; case "U09": f.permanentPip = Math.Max(cfg.minPipValue, f.permanentPip - 1); break;
             case "U10": f.baseWeight = Math.Min(cfg.maxFaceWeight, f.baseWeight + 1); break;
             case "U11": { var o = die.faces.First(x => x.faceId == cfg.Opposite(faceId)); o.permanentPip = f.permanentPip; o.baseColor = f.baseColor; break; }
         }
@@ -2154,7 +2194,7 @@ public sealed class Runner
                 if (rise > bestRise) { bestRise = rise; bd = die.dieId; bf = pick.Select(f => f.faceId).OrderBy(x => x, StringComparer.Ordinal).ToArray(); }
             }
             if (bd == null) return (null, null, 0, false);
-            double q = Math.Min(1, hab.dice / Math.Max(1, s.dice.Count)), k89 = ControllerRules.ResolveSources(s.controllers).Count(x => x.abilityId == "C89");
+            double q = Math.Min(1, hab.dice / Math.Max(1, s.dice.Count)), k89 = Build.Sources(s).Count(x => x.abilityId == "C89");
             double g = Math.Log(1 + q * bestRise * P.goldAdd / (100 + stats.MeanAdditive)) + k89 * q * bestRise * Math.Log(P.p89step);
             return (bd, bf, g, true);
         }

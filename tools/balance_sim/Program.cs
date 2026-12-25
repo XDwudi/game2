@@ -144,6 +144,8 @@ public static class Program
         public override void Write(Utf8JsonWriter writer, double value, JsonSerializerOptions options) { if (double.IsFinite(value)) writer.WriteNumberValue(value); else writer.WriteNullValue(); }
     }
     static readonly JsonSerializerOptions Pretty = new JsonSerializerOptions { IncludeFields = true, WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, Converters = { new FiniteDouble() } };
+    static readonly JsonSerializerOptions Compact = new JsonSerializerOptions(Pretty) { WriteIndented = false };
+    static Dictionary<string, int> Histogram(IEnumerable<long> values) => values.GroupBy(x => x).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(CultureInfo.InvariantCulture), g => g.Count());
     static int Num(string controllerId) => int.Parse(controllerId.Substring(1));
     static string Generation(int a) => a < 54 ? "p0.6" : a < 104 ? "p0.9" : a < 154 ? "p1.0" : a < 159 ? "p1.1.1" : "p1.1.5";
 
@@ -240,20 +242,29 @@ public static class Program
         var modSeen = cfg.bossModifiers.ToDictionary(m => m.id, m => 0); var modChanged = cfg.bossModifiers.ToDictionary(m => m.id, m => 0);
         var fxSeen = ModFx.ScoringEffects.ToDictionary(e => e, e => 0); var fxActive = ModFx.ScoringEffects.ToDictionary(e => e, e => 0);
         var h = new Sub(); int[] face = new int[12]; int[] pal = new int[4];
-        // p1.1.6 W5B (RULES_DELTA 9): every case belongs to one of the six starting sets, drawn (with everything else that is
-        // about the set) from a stream of its own, so the other draws stay what they were. The set bounds the colour levels
-        // from below (blue: all-blue from 2), the card slots (crowd: 5..6) and the rolls left (elite: up to 4); in half of the
-        // cases the first dice are the set's own dice as printed (DiceFactory.CreateFromSet), and then, half of the time, the
-        // permanent dice count is the set's (elite 4, crowd 6: what C157 and C103 read) and a set's starting card (ladder:
-        // C83, one star, no enchantment, growth 0) is in the row.
+        // p1.1.6 W5B (RULES_DELTA 9), p1.1.7 (docs/specs/v117/RULES_DELTA.md 4): every case belongs to one of the seven starting
+        // sets, drawn (with everything else that is about the set) from a stream of its own, so the other draws stay what they
+        // were. The set bounds the colour levels from below, the card slots (red, elite, gold, oct: 4..6) and the rolls left,
+        // where it names any; in half of the cases the first dice are the set's own dice as printed (DiceFactory.CreateFromSet),
+        // and then, half of the time, the permanent dice count is the set's (elite 3: what C157 and C103 read) and a set's
+        // starting card (no set of p1.1.7 has one) is in the row.
         var setRnd = new Random(9116); var startSets = cfg.startingSets;
         // p1.1.6 W5C (RULES_DELTA 11-d): endless mode lets a card carry every kind of enchantment it is allowed (a scoring card
         // five, one of the cards that do not score three). One case in three is such a case: each of its cards, one time in two,
         // gets two to all of its allowed kinds in a random order (replacing what was drawn for it). These draws come from a stream
         // of their own, so every other draw of a case stays what it was.
         var enchRnd = new Random(9117);
-        Func<StartingSetDie, string, string> printedFace = (die, faceId) => { var f = die.faces[int.Parse(faceId.Substring(1)) - 1]; return f.pipValue + f.colorId; };
-        var standardFace = cfg.diceDefinition.faces.ToDictionary(f => f.faceId, f => f.pipValue + f.colorId, StringComparer.Ordinal);
+        // p1.1.7 (docs/specs/v117/RULES_DELTA.md 2, 3): eight-sided dice and the trait, again from a stream of their own.
+        // Dice: two cases in five may hold eight-sided dice; there each die that is not a printed die of the set becomes a random
+        // one (all of them, or every other one on average), and the pips the shapes steer to move up by 0..2, so that runs,
+        // groups and so on reach 7 and 8. The set `oct` prints eight-sided dice, so its cases always count as such.
+        // Trait: the trait of the case's set (two cases in four), any of the six (one in four) or none; C81 and C83 with a
+        // grown part of 0..200. The same card may be in the row too, which a run cannot have but the calculator can score.
+        var rnd17 = new Random(9118); var traitIds = startSets.Select(s => s.traitControllerId).Where(id => !string.IsNullOrEmpty(id)).Distinct().ToArray(); var eightKind = cfg.DieKind(GameConfig.EightSidedKindId);
+        Func<StartingSetFace, string> faceText = f => f.pipValue + f.colorId + (f.isGold ? "g" : "");
+        Func<StartingSetDie, string, string> printedFace = (die, faceId) => faceText(die.faces[int.Parse(faceId.Substring(1)) - 1]);
+        var standardFace = cfg.dieKinds.SelectMany(DiceFactory.StandardFaces).ToDictionary(f => f.faceId, f => f.permanentPip + f.baseColor + (f.isGold ? "g" : ""), StringComparer.Ordinal);
+        Func<StartingSetDie, DieKindDefinition> kindOfPrinted = d => cfg.dieKinds.First(k => k.faceCount == d.faces.Length);
         for (int it = 0; it < n; it++)
         {
             var st = baseState.Clone(); st.controllers.Clear(); st.dice.Clear();
@@ -365,11 +376,35 @@ public static class Program
             // p1.1.6 W5B: the set's printed dice in front (D001.. as a run starts them; the other dice stay random).
             int setDiceN = setDice ? Math.Min(m, set.dice.Length) : 0;
             for (int d = 0; d < setDiceN; d++) st.dice[d] = DiceFactory.CreateFromSet(cfg, d + 1, set.dice[d]);
+            // p1.1.7: eight-sided dice behind them. Most keep the pips 1..8 when the case steers to a shape, like the d6 above.
+            bool eights = set.shopD8Percent > 0 || rnd17.Next(5) < 2, allEights = rnd17.Next(3) == 0; int pipShift = 0;
+            if (eights)
+            {
+                for (int d = setDiceN; d < m; d++)
+                {
+                    if (!allEights && rnd17.Next(2) == 0) continue;
+                    var die = st.dice[d]; die.faces = DiceFactory.StandardFaces(eightKind);
+                    bool low = rnd17.Next(4) == 0, monoPip = rnd17.Next(6) == 0, monoColor = rnd17.Next(5) == 0, weighted = rnd17.Next(4) == 0, full = shape >= 1 && rnd17.Next(4) != 0; int onePip = rnd17.Next(1, 9); string oneColor = rnd17.Next(2) == 0 ? "red" : "blue";
+                    foreach (var f in die.faces)
+                    {
+                        if (!full) f.permanentPip = monoPip ? onePip : low ? rnd17.Next(1, 3) : rnd17.Next(1, 9);
+                        f.baseColor = monoColor ? oneColor : rnd17.Next(2) == 0 ? "red" : "blue";
+                        f.isGold = rnd17.Next(5) == 0; f.texture = textures[rnd17.Next(textures.Length)]; if (weighted) f.baseWeight = rnd17.Next(1, cfg.maxFaceWeight + 1);
+                    }
+                }
+                pipShift = shape == 12 || shape == 14 ? 0 : shape == 9 ? 2 * rnd17.Next(2) : rnd17.Next(3);   // four 4s and two 1s, pairs of 7: unchanged; all even stays even
+                foreach (var c in st.controllers) if (c.definitionId == "C137" && rnd17.Next(2) == 0) c.state.starPip = rnd17.Next(1, cfg.HighestPip + 1);
+            }
+            {
+                int how = rnd17.Next(4); string trait = how == 0 ? "" : how == 3 ? traitIds[rnd17.Next(traitIds.Length)] : set.traitControllerId;
+                st.trait = trait.Length == 0 ? null : new TraitState { definitionId = trait };
+                if (st.trait != null && ControllerRules.HasGrowth(trait)) st.trait.state.growth = rnd17.Next(4) == 0 ? 0 : rnd17.Next(0, 201);
+            }
             foreach (var hl in st.handLevels) hl.level = rnd.Next(0, cfg.Hand(hl.handId).maxLevel + 1);     // 0..12
-            // p1.1.6 W5B: a colour level never falls below the set's start (blue: all-blue 2..12); the others 0..12 as before.
+            // p1.1.6 W5B: a colour level never falls below the set's start (p1.1.7: every set starts at 0, so 0..12).
             foreach (var hl in st.colorLevels) hl.level = rnd.Next(cfg.StartingColorLevel(set, hl.handId), cfg.Color(hl.handId).maxLevel + 1);
             int purse = rnd.Next(10); st.gold = purse < 2 ? rnd.Next(0, 6) : purse < 8 ? rnd.Next(0, 60) : rnd.Next(60, 130);
-            // p1.1.6 W5B: the slots run from the set's start to its cap (crowd 5..6, the others 5..7); 0 one case in six as before.
+            // p1.1.6 W5B: the slots run from the set's start to its cap (p1.1.7: red, elite, gold, oct 4..6, the others 5..7); 0 one case in six as before.
             st.controllerSlots = rnd.Next(6) == 0 ? 0 : set.initialControllerSlots + rnd.Next(set.maxOrdinaryControllerSlots - set.initialControllerSlots + 1);
             st.inventory.Clear(); if (rnd.Next(2) == 0) for (int q = rnd.Next(1, 4); q > 0; q--) { bool ring = rnd.Next(3) == 0; st.inventory.Add(new OwnedItem { instanceId = "I" + q, contentId = ring ? "I13" : "I06", usesRemaining = ring ? rnd.Next(1, 4) : 1 }); }
             // p1.1.1 C156: the frozen stage score and the effective target. A third of the cases start the stage, a
@@ -396,7 +431,7 @@ public static class Program
             if (shape == 13 && m >= runLen && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, runLen); cnt = rnd.Next(runLen, Math.Min(m, b.capacity) + 1); }
             if (shape == 14 && m >= 2 && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, Math.Min(m, 6)); cnt = rnd.Next(2, Math.Min(m, b.capacity) + 1); }
             if (shape == 15 && m >= groupDice && rnd.Next(4) != 0) { b.capacity = Math.Max(b.capacity, groupDice); cnt = rnd.Next(2) == 0 ? groupDice : rnd.Next(groupDice, Math.Min(m, b.capacity) + 1); }
-            // p1.1.6 W5B: rolls left 0..3, and up to the set's larger budget (elite 0..4).
+            // p1.1.6 W5B: rolls left 0..3, and up to the set's larger budget (no set of p1.1.7 has one).
             int poolN = rnd.Next(0, Math.Min(5, m - cnt) + 1), rolls = rnd.Next(0, 4 + set.rollsPerHandDelta);
             b.subsLeft = rnd.Next(1, 5); b.permDice = rnd.Next(0, 9); h.rolls = rolls; h.rollsUsed = rnd.Next(1, 7);
             if (setDice && setRnd.Next(2) == 0) b.permDice = set.dice.Length;   // p1.1.6 W5B: the set's permanent dice at the start
@@ -408,23 +443,24 @@ public static class Program
             for (int q = 0; q < 4; q++) pal[q] = rnd.Next(1, 7);
             for (int rank = 0; rank < m; rank++)
             {
-                int di = order[rank]; face[di] = rnd.Next(6);
+                int di = order[rank]; face[di] = rnd.Next(6); if (b.dice[di].pip.Length == 8) face[di] = rnd17.Next(8);
                 int want = shape == 4 ? start : shape == 5 ? (start + rank / 2 - 1) % 6 + 1 : shape == 6 ? (start + rank / 3 - 1) % 6 + 1 : shape == 7 ? runStart + rank % 5
                     : shape == 8 ? (rank < cnt ? pal[Math.Min(rank, cnt - 1 - rank) % 4] : 0) : shape == 9 ? 2 * rnd.Next(1, 4) : shape == 10 ? Math.Min(6, start + rank) : shape == 11 ? (rank < 2 ? start : start % 6 + 1 + rank % 2) : shape == 12 ? (rank < 4 ? 4 : rank < 6 ? 1 : 0)
                     : shape == 13 ? runBase + rank % runLen : shape == 14 ? SumPairWant(rank, start) : shape == 15 ? GroupWant(rank, groups, start) : 0;
                 if (want > 6) want = 6;
+                if (want > 0) want = Math.Min(cfg.HighestPip, want + pipShift);   // p1.1.7
                 int wantRed = colourShape == 5 ? (((rank & 1) == 0) == firstRed ? 1 : 0) : colourShape == 6 ? (rank < redLead ? 1 : 0) : colourShape == 7 ? (firstRed ? 1 : 0) : -1;
                 if (want == 0 && wantRed < 0) continue;
                 var fd = b.dice[di];
-                var match = Enumerable.Range(0, 6).Where(x => (want == 0 || fd.pip[x] == want) && (wantRed < 0 || fd.red[x] == (wantRed == 1))).ToArray();
-                if (match.Length == 0 && want != 0) match = Enumerable.Range(0, 6).Where(x => fd.pip[x] == want).ToArray();
-                if (match.Length == 0 && wantRed >= 0) match = Enumerable.Range(0, 6).Where(x => fd.red[x] == (wantRed == 1)).ToArray();
+                var match = Enumerable.Range(0, fd.pip.Length).Where(x => (want == 0 || fd.pip[x] == want) && (wantRed < 0 || fd.red[x] == (wantRed == 1))).ToArray();
+                if (match.Length == 0 && want != 0) match = Enumerable.Range(0, fd.pip.Length).Where(x => fd.pip[x] == want).ToArray();
+                if (match.Length == 0 && wantRed >= 0) match = Enumerable.Range(0, fd.pip.Length).Where(x => fd.red[x] == (wantRed == 1)).ToArray();
                 if (match.Length > 0) face[di] = match[rnd.Next(match.Length)];
             }
             var sub = new SubmissionDie[cnt]; var pool = new PoolDie[poolN]; int poolMask = 0; h.n = cnt;
             for (int i = 0; i < cnt + poolN; i++)
             {
-                int di = order[i]; var d = st.dice[di]; var f = d.faces.First(x => x.faceId == "F0" + (face[di] + 1));
+                int di = order[i]; var d = st.dice[di]; var f = FDie.FaceAt(d, face[di]);
                 if (i < cnt)
                 {
                     sub[i] = new SubmissionDie { dieId = d.dieId, faceId = f.faceId, currentPip = f.permanentPip, currentColor = f.baseColor, permanentSixFaceSum = d.faces.Sum(x => x.permanentPip), isGlass = d.isGlass, isGold = f.isGold, lifetime = d.lifetime, permanentFacesCopy = d.faces.Select(x => x.Clone()).ToArray() };
@@ -447,7 +483,8 @@ public static class Program
                 rollsUsed = h.rollsUsed, submissionsRemainingBefore = b.subsLeft, permanentDiceCount = b.permDice, poolDice = pool,
                 stageKind = stageKind, modifierId = modifierId ?? "", disabledControllerIds = disabled.ToArray(), stageHandsUsed = usedHands.ToArray(),
                 inventoryCount = st.inventory.Count, ordinaryControllerSlots = st.controllerSlots, blueWave = b.blueWave, scoreItemMultiplier = b.itemMult == 2 ? 2 : 0,
-                stageScoreBefore = stageBefore.ToString(CultureInfo.InvariantCulture), stageTarget = stageTarget.ToString(CultureInfo.InvariantCulture)
+                stageScoreBefore = stageBefore.ToString(CultureInfo.InvariantCulture), stageTarget = stageTarget.ToString(CultureInfo.InvariantCulture),
+                trait = st.trait?.Clone()
             };
             var real = ScoreCalculator.Evaluate(snap, cfg);
             double truth = (double)BigInteger.Parse(real.score), exact = (double)BigInteger.Parse(real.scoreNumerator) / (double)BigInteger.Parse(real.scoreDenominator);
@@ -464,10 +501,11 @@ public static class Program
                 // p1.1.6: the repeated-scoring count C158 reads (before its cap).
                 && b.lastRepeated == real.repeatedScores;
             if (!ok && ++bad <= 8)
-                Console.WriteLine($"MISMATCH it={it} set={st.startingSetId} real={real.score} exact={exact:R} fast={fast:R} A {real.additiveTotal100}/{fastAdditive:R} prim {realPrim}/{fastPrim} E {real.retriggerEvents}/{b.lastRetrigEvents} L {real.straightRunLength}/{b.lastRun} Lreq {real.straightRequiredLength}/{b.lastReqLen} trig real=[{string.Join(",", real.triggeredControllerIds)}] fast=[{string.Join(",", fastTrig.OrderBy(x => x, StringComparer.Ordinal))}] rep {real.repeatedScores}/{b.lastRepeated} c53=[{string.Join(",", choices.Select(c => c.position + ":" + c.units2))}] ctl=[{string.Join(",", st.controllers.Select(c => c.definitionId + (c.star == 2 ? "*" : "") + ":" + (c.enchantmentId == "none" ? "none" : string.Join("+", c.Enchantments())) + (c.state.growth > 0 ? "+g" + c.state.growth : "") + (c.state.growthCatchup > 0 ? "+c" + c.state.growthCatchup : "") + (c.state.starPip > 0 ? "*" + c.state.starPip : "") + (disabled.Contains(c.instanceId) ? "!off" : "")))}] stage={stageBefore}/{stageTarget} pips=[{string.Join(",", sub.Select(d => d.currentPip + d.currentColor.Substring(0, 1) + (d.lifetime == "permanent" ? "" : "t") + (d.isGlass ? "g" : "") + "/o" + DieFacts.OppositePip(d, cfg) + "w" + DieFacts.Face(d).baseWeight))}] pool=[{string.Join(",", pool.Select(d => d.currentPip + d.currentColor.Substring(0, 1)))}] cap={b.capacity} rolls={rolls} used={h.rollsUsed} subsLeft={b.subsLeft} perm={b.permDice} mod={modifierId} kind={stageKind} ordinal={b.ordinal} wallet={st.gold} inv={st.inventory.Count} slots={st.controllerSlots} waves={b.redWave}/{b.blueWave} item={b.itemMult} usedHands=[{string.Join(",", usedHands)}]");
+                Console.WriteLine($"MISMATCH it={it} set={st.startingSetId} trait={(st.trait == null ? "-" : st.trait.definitionId + "+g" + st.trait.state.growth)} dice=[{string.Join(",", sub.Select(d => d.faceId))}] real={real.score} exact={exact:R} fast={fast:R} A {real.additiveTotal100}/{fastAdditive:R} prim {realPrim}/{fastPrim} E {real.retriggerEvents}/{b.lastRetrigEvents} L {real.straightRunLength}/{b.lastRun} Lreq {real.straightRequiredLength}/{b.lastReqLen} trig real=[{string.Join(",", real.triggeredControllerIds)}] fast=[{string.Join(",", fastTrig.OrderBy(x => x, StringComparer.Ordinal))}] rep {real.repeatedScores}/{b.lastRepeated} c53=[{string.Join(",", choices.Select(c => c.position + ":" + c.units2))}] ctl=[{string.Join(",", st.controllers.Select(c => c.definitionId + (c.star == 2 ? "*" : "") + ":" + (c.enchantmentId == "none" ? "none" : string.Join("+", c.Enchantments())) + (c.state.growth > 0 ? "+g" + c.state.growth : "") + (c.state.growthCatchup > 0 ? "+c" + c.state.growthCatchup : "") + (c.state.starPip > 0 ? "*" + c.state.starPip : "") + (disabled.Contains(c.instanceId) ? "!off" : "")))}] stage={stageBefore}/{stageTarget} pips=[{string.Join(",", sub.Select(d => d.currentPip + d.currentColor.Substring(0, 1) + (d.lifetime == "permanent" ? "" : "t") + (d.isGlass ? "g" : "") + "/o" + DieFacts.OppositePip(d, cfg) + "w" + DieFacts.Face(d).baseWeight))}] pool=[{string.Join(",", pool.Select(d => d.currentPip + d.currentColor.Substring(0, 1)))}] cap={b.capacity} rolls={rolls} used={h.rollsUsed} subsLeft={b.subsLeft} perm={b.permDice} mod={modifierId} kind={stageKind} ordinal={b.ordinal} wallet={st.gold} inv={st.inventory.Count} slots={st.controllerSlots} waves={b.redWave}/{b.blueWave} item={b.itemMult} usedHands=[{string.Join(",", usedHands)}]");
             // Coverage.
-            var sources = ControllerRules.ResolveSources(snap.equippedControllers, null, snap.disabledControllerIds);
-            foreach (var group in sources.Where(s => s.abilityId != null && s.emitterDefinitionId != "C41").GroupBy(s => s.abilityId))
+            var sources = ControllerRules.ResolveSources(snap.equippedControllers, null, snap.disabledControllerIds, snap.trait);
+            var traitSource = sources.FirstOrDefault(s => s.emitterId == ControllerRules.TraitSourceId);
+            foreach (var group in sources.Where(s => s.abilityId != null && s.emitterDefinitionId != "C41" && s != traitSource).GroupBy(s => s.abilityId))
             {
                 if (group.Count() < 2) continue;
                 duplicatePresent[Num(group.Key)]++;
@@ -747,13 +785,13 @@ public static class Program
                     bool on = s9 == set; string p = "v116 set " + s9.id + ": ";
                     mark(p + "a case with its printed dice, one of them submitted", on && setSub.Length > 0);
                     mark(p + "all " + s9.dice.Length + " printed dice in the case", on && setDiceN == s9.dice.Length);
-                    // red, blue, ladder: a face unlike the standard die's face with the same id (the 9.2 table)
-                    if (s9.dice.Any(d => d.faces.Select((f, k) => f.pipValue + f.colorId != standardFace["F0" + (k + 1)]).Any(x => x)))
+                    // red, ladder, gold: a face unlike the standard die's face with the same id
+                    if (s9.dice.Any(d => d.faces.Select((f, k) => faceText(f) != standardFace[kindOfPrinted(d).FaceId(k + 1)]).Any(x => x)))
                         mark(p + "a submitted face unlike the standard die's", on && setSub.Any(i => printedFace(s9.dice[order[i]], sub[i].faceId) != standardFace[sub[i].faceId]));
-                    // ladder: dice whose opposite faces do not add up to 7 (F01 / F06 of 1-1-2-2-3-3 read 1 and 3)
-                    if (s9.dice.Any(d => Enumerable.Range(0, 6).Any(k => d.faces[k].pipValue + d.faces[5 - k].pipValue != cfg.minPipValue + cfg.maxPipValue)))
-                        mark(p + "a submitted die whose opposite pip is not 7 minus its pip", on && setSub.Any(i => DieFacts.OppositePip(sub[i], cfg) + sub[i].currentPip != cfg.minPipValue + cfg.maxPipValue));
-                    // blue: the colour level it starts at, and above it
+                    // ladder: dice whose opposite faces do not add up to 7 (F01 / F06 of 1-1-1-2-2-2 read 1 and 2)
+                    if (s9.dice.Any(d => Enumerable.Range(0, d.faces.Length).Any(k => d.faces[k].pipValue + d.faces[d.faces.Length - 1 - k].pipValue != cfg.minPipValue + kindOfPrinted(d).maxPip)))
+                        mark(p + "a submitted die whose opposite pip is not 7 minus its pip", on && setSub.Any(i => DieFacts.OppositePip(sub[i], cfg) + sub[i].currentPip != cfg.minPipValue + cfg.MaxPipOfFace(sub[i].faceId)));
+                    // a set with a starting colour level (none in p1.1.7): that level, and above it
                     foreach (var hl in st.colorLevels.Select(x => x.handId).Distinct())
                     {
                         int from = cfg.StartingColorLevel(s9, hl); if (from == 0) continue;
@@ -762,24 +800,60 @@ public static class Program
                         mark(p + hl + " scored above its starting level", on && real.colorId == hl && real.colorHandMult100 > 0 && lv > from);
                         mark(p + hl + " scored with the set's dice alone", on && real.colorId == hl && real.colorHandMult100 > 0 && setSub.Length == cnt);
                     }
-                    // ladder: its starting card acting beside its dice
+                    // a set with a starting card (none in p1.1.7): it acting beside the set's dice
                     foreach (string id in s9.startControllerIds) mark(p + "its starting card " + id + " triggered beside its dice", on && startCards.Count > 0 && setSub.Length > 0 && real.triggeredControllerIds.Contains(id));
-                    // elite: rolls left beyond the standard budget
+                    // a set with more rolls (none in p1.1.7): rolls left beyond the standard budget
                     if (s9.rollsPerHandDelta > 0) mark(p + (cfg.totalRollsPerHand + s9.rollsPerHandDelta) + " rolls left (beyond the standard budget)", on && rolls == cfg.totalRollsPerHand + s9.rollsPerHandDelta);
-                    // elite, crowd: C157 reads the set's permanent dice against the configured 5 (9.1-f), C103 its tiers
+                    // elite (3): C157 reads the set's permanent dice against the configured 5 (9.1-f), C103 its tiers
                     if (s9.dice.Length != cfg.initialDiceCount)
                     {
                         mark(p + "C157 with the set's " + s9.dice.Length + " permanent dice", on && b.permDice == s9.dice.Length && fac("C157"));
-                        // (C103 has no factor above looseMaxOwnedPermanentDice: crowd's 6 dice hold it without a factor)
                         mark(p + "C103 held with the set's " + s9.dice.Length + " permanent dice", on && b.permDice == s9.dice.Length && live.Any(s => s.abilityId == "C103"));
                     }
-                    // crowd: its slot cap (6), C151 reading the empty slots of it
+                    // red, elite, gold, oct: the slot cap (6), C151 reading the empty slots of it
                     if (s9.maxOrdinaryControllerSlots != cfg.maxOrdinaryControllerSlots)
                     {
                         mark(p + "at its slot cap " + s9.maxOrdinaryControllerSlots, on && st.controllerSlots == s9.maxOrdinaryControllerSlots);
                         mark(p + "C151 at its slot cap " + s9.maxOrdinaryControllerSlots, on && st.controllerSlots == s9.maxOrdinaryControllerSlots && fac("C151"));
                     }
                 }
+            }
+            // p1.1.7 (docs/specs/v117/RULES_DELTA.md 2, 3): every line "v117 ..." must be exercised at least once.
+            {
+                bool flip7 = ControllerRules.ModifierHas(cfg, modifierId, "PipFlip"), mult7 = ControllerRules.ModifierHas(cfg, modifierId, "MultiplierHalf");
+                bool[] is8 = sub.Select(d => cfg.MaxPipOfFace(d.faceId) == 8).ToArray(); int[] eff = real.effectivePips; var shown = new HashSet<int>(eff);
+                Func<int, bool> runEndsAt = top => real.straightRunLength >= real.straightRequiredLength && !shown.Contains(top + 1) && Enumerable.Range(top - real.straightRequiredLength + 1, real.straightRequiredLength).All(shown.Contains);
+                Func<string, bool> t7 = id => real.triggeredControllerIds.Contains(id);
+                mark("v117 d8: an eight-sided die submitted", is8.Any(x => x)); mark("v117 d8: both kinds in one submission", is8.Any(x => x) && is8.Any(x => !x));
+                mark("v117 d8: only eight-sided dice, three or more", is8.All(x => x) && cnt >= 3); mark("v117 d8: an eight-sided die in the pool", pool.Any(d => cfg.MaxPipOfFace(d.faceId) == 8));
+                mark("v117 d8: a 7 submitted", eff.Contains(7)); mark("v117 d8: an 8 submitted", eff.Contains(8));
+                mark("v117 d8: a straight that ends at 7", runEndsAt(7)); mark("v117 d8: a straight that ends at 8", runEndsAt(8));
+                mark("v117 d8: a run of seven or eight pips", real.straightRunLength >= 7);
+                mark("v117 d8: a group of three or more 7s or 8s", eff.Count(v => v == 7) >= 3 || eff.Count(v => v == 8) >= 3);
+                mark("v117 d8: a red group of 7s with a factor", real.redValue == 7 && real.redCount >= 2 && real.redMult100 > 100);
+                mark("v117 d8: C12 turns a 7 into an 8", !flip7 && t7("C12") && sub.Where((d, i) => d.currentPip == 7 && eff[i] == 8).Any());
+                mark("v117 d8: PipFlip reads 9 minus the pip", flip7 && !t7("C12") && sub.Where((d, i) => is8[i] && eff[i] == 9 - d.currentPip).Any());
+                mark("v117 d8: PipFlip on both kinds in one submission", flip7 && is8.Any(x => x) && is8.Any(x => !x));
+                mark("v117 d8: C137 star pip 7 or 8 matched", live.Any(s => s.abilityId == "C137" && s.state.starPip >= 7 && real.triggeredSourceIds.Contains(s.emitterId)));
+                mark("v117 d8: C34 with a 7 or an 8", t7("C34") && eff.Any(v => v >= 7)); mark("v117 d8: C40 with a 7 or an 8 among the first three dice", t7("C40") && eff.Take(3).Any(v => v >= 7));
+                mark("v117 d8: C94 on an eight-sided die (its opposite face)", t7("C94") && is8.Any(x => x)); mark("v117 d8: C91 / C142 / C159 with a 7 or an 8", (t7("C91") || t7("C142") || t7("C159")) && eff.Any(v => v >= 7));
+                bool traitHit = traitSource != null && real.triggeredSourceIds.Contains(ControllerRules.TraitSourceId);
+                foreach (string id in traitIds)
+                {
+                    mark("v117 trait " + id + ": triggered", traitHit && traitSource.abilityId == id);
+                    mark("v117 trait " + id + ": held, not triggered", traitSource != null && !traitHit && traitSource.abilityId == id);
+                    mark("v117 trait " + id + ": triggered beside the same card", traitHit && traitSource.abilityId == id && live.Any(s => s != traitSource && s.abilityId == id && real.triggeredSourceIds.Contains(s.emitterId)));
+                    if (!ControllerRules.HasGrowth(id)) continue;
+                    mark("v117 trait " + id + ": triggered with a grown part", traitHit && traitSource.abilityId == id && traitSource.state.growth > 0);
+                    mark("v117 trait " + id + ": its grown part halved (GrowthHalf)", traitHit && traitSource.abilityId == id && traitSource.state.growth > 1 && ControllerRules.ModifierHas(cfg, modifierId, "GrowthHalf"));
+                }
+                foreach (string id in new[] { "C86", "C89", "C103" }) mark("v117 trait " + id + ": its factor halved (MultiplierHalf)", mult7 && real.multiplierFactors.Any(f => f.emitterId == ControllerRules.TraitSourceId && f.abilityId == id));
+                mark("v117 trait: the first source of all", traitSource != null && sources[0] == traitSource && sources.Length > 1);
+                mark("v117 trait: triggered in a build without a card", traitHit && st.controllers.Count == 0);
+                mark("v117 trait: triggered while cards are disabled", traitHit && disabled.Count > 0);
+                mark("v117 trait: triggered beside a C41 at the left end", traitHit && st.controllers.Count > 1 && st.controllers[0].definitionId == "C41");
+                mark("v117 trait: beside C48 / C151 with empty slots (takes no slot)", traitHit && (t7("C48") || t7("C151")));
+                mark("v117 trait: triggered beside C161", traitHit && t7("C161")); mark("v117 trait: with eight-sided dice", traitHit && is8.Any(x => x));
             }
             mark("red group bonus (C146)", real.redBonusCount > 0); mark("gold spent (C138)", real.afterScorePlan.goldSpent > 0);
             mark("C138: fewer sources triggered than held", sources.Count(s => s.abilityId == "C138") * cfg.Controller("C138").parameters.goldCost > real.afterScorePlan.goldSpent && sources.Any(s => s.abilityId == "C138"));
@@ -871,7 +945,7 @@ public static class Program
         if (duplicateBuilds == 0 || twoCopyBuilds == 0 || threeCopyBuilds == 0 || duplicateCopiedByMimicBuilds == 0) gaps.Add("duplicate build classes");
         if (feature.GetValueOrDefault("two C53 owners with different frozen draws") == 0 || feature.GetValueOrDefault("C53 owner copied by a mimic") == 0) gaps.Add("independent and mimicked C53 draws");
         // p1.1.1: every new state and zone listed under "v111 ..." must have been exercised at least once.
-        foreach (var kv in feature) if ((kv.Key.StartsWith("v111 ", StringComparison.Ordinal) || kv.Key.StartsWith("v115 ", StringComparison.Ordinal) || kv.Key.StartsWith("v116 ", StringComparison.Ordinal)) && kv.Value == 0) gaps.Add(kv.Key);
+        foreach (var kv in feature) if ((kv.Key.StartsWith("v111 ", StringComparison.Ordinal) || kv.Key.StartsWith("v115 ", StringComparison.Ordinal) || kv.Key.StartsWith("v116 ", StringComparison.Ordinal) || kv.Key.StartsWith("v117 ", StringComparison.Ordinal)) && kv.Value == 0) gaps.Add(kv.Key);
         for (int g141 = 0; g141 < cfg.Controller("C141").parameters.expireGrowth; g141++) if (feature.GetValueOrDefault("v111 C141 with " + g141 + " stages survived") == 0) gaps.Add("C141 countdown " + g141);
         Console.WriteLine(gaps.Count == 0 ? "\ncoverage: OK, every scoring controller, scoring boss modifier and scoring effect was present and took effect at least once" : "\ncoverage: GAPS " + string.Join(",", gaps));
         if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, cases = n, mismatches = bad, maxRelativeError = maxRel,
@@ -900,7 +974,7 @@ public static class Program
                 // p1.1.1, as in Runner.Power: a new simulated stage starts with nothing scored (C156), every die
                 // back (glass) and a fresh star pip for every C137 that has none.
                 b.usedHands = 0; b.stageScore = 0; pl.startAlive = allDice;
-                for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = (byte)(1 + starRng.NextInt(6));
+                for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = (byte)(1 + starRng.NextInt(b.StarRange));
             }
             v[h] = pl.PlayHand(out int prim, out int nSub); if (prim >= 0) { s.prim[prim]++; b.usedHands |= 1 << prim; } else if (nSub > 0) s.prim[P.SCATTER]++;
             b.stageScore += Math.Floor(v[h] + 1e-6); pl.startAlive &= ~pl.lastBroken;
@@ -929,13 +1003,13 @@ public static class Program
         var pl = new Planner { rollRng = new Rng(seed), rng = new Rng(seed ^ 0x99UL), steer = true };
         for (int stage = 0; stage < stages; stage++)
         {
-            int subs = ControllerRules.SubmissionBudget(st.controllers, cfg);
+            int subs = ControllerRules.SubmissionBudget(st.controllers, cfg, trait: st.trait);
             for (int k = 0; k < subs; k++)
             {
                 var b = Build.From(st, P, false); b.ordinal = k; b.subsLeft = subs - k; pl.Set(b);
                 pl.PlayHand(out _, out int nSub); if (nSub == 0) continue;
                 var dice = st.dice.OrderBy(d => d.createdSerial).ToArray(); int[] face = pl.LastFaces; var chosen = pl.bestOrd.Take(pl.bestN).ToArray();
-                Func<int, FaceState> up = i => dice[i].faces.First(f => f.faceId == "F0" + (face[i] + 1));
+                Func<int, FaceState> up = i => FDie.FaceAt(dice[i], face[i]);
                 var snap = new SubmissionSnapshot
                 {
                     runId = "e", stageId = "STAGE_01", handId = "H", configVersion = cfg.configVersion, capacity = b.capacity, rollsRemaining = pl.lastRollsLeft, submissionOrdinalBefore = k,
@@ -943,7 +1017,7 @@ public static class Program
                     handLevels = st.handLevels.Select(x => x.Clone()).ToArray(), colorLevels = st.colorLevels.Select(x => x.Clone()).ToArray(), mimicBindings = null,
                     resolvedRandomChoices = st.controllers.Where(c => c.definitionId == "C53").Select(c => new RandomMultiplierChoice { ownerInstanceId = c.instanceId, units2 = P.c53units[0] }).ToArray(),
                     rollsUsed = pl.lastRollsUsed, submissionsRemainingBefore = subs - k, permanentDiceCount = b.permDice, stageKind = "normal", inventoryCount = st.inventory.Count, ordinaryControllerSlots = st.controllerSlots,
-                    stageScoreBefore = "0", stageTarget = Target(0),
+                    stageScoreBefore = "0", stageTarget = Target(0), trait = st.trait?.Clone(),
                     dice = chosen.Select(i => new SubmissionDie { dieId = dice[i].dieId, faceId = up(i).faceId, currentPip = up(i).permanentPip, currentColor = up(i).baseColor, permanentSixFaceSum = dice[i].faces.Sum(f => f.permanentPip), isGlass = dice[i].isGlass, isGold = up(i).isGold, lifetime = dice[i].lifetime, permanentFacesCopy = dice[i].faces.Select(f => f.Clone()).ToArray() }).ToArray(),
                     poolDice = Enumerable.Range(0, dice.Length).Where(i => (pl.lastAlive >> i & 1) != 0 && !chosen.Contains(i)).Select(i => new PoolDie { dieId = dice[i].dieId, faceId = up(i).faceId, currentPip = up(i).permanentPip, currentColor = up(i).baseColor }).ToArray()
                 };
@@ -951,7 +1025,7 @@ public static class Program
                 Func<string, DieInstance> die = id => st.dice.First(d => d.dieId == id);
                 if (plan.copyFirstToSecond) { var target = die(snap.dice[1].dieId); target.faces = snap.dice[0].permanentFacesCopy.Select(f => f.Clone()).ToArray(); target.isGlass = snap.dice[0].isGlass; }
                 if (plan.dyeAllFacesRed) foreach (var f in die(snap.dice[0].dieId).faces) f.baseColor = "red";
-                foreach (int index in plan.growthIndices) { var f = die(snap.dice[index].dieId).faces.First(x => x.faceId == snap.dice[index].faceId); f.permanentPip = Math.Max(cfg.minPipValue, Math.Min(cfg.maxPipValue, f.permanentPip + plan.growthNetDelta)); }
+                foreach (int index in plan.growthIndices) { var f = die(snap.dice[index].dieId).faces.First(x => x.faceId == snap.dice[index].faceId); f.permanentPip = Math.Max(cfg.minPipValue, Math.Min(cfg.MaxPipOfFace(f.faceId), f.permanentPip + plan.growthNetDelta)); }
                 foreach (int index in plan.redSpreadIndices) die(snap.dice[index].dieId).faces.First(x => x.faceId == snap.dice[index].faceId).baseColor = "red";
                 foreach (int index in plan.blueSpreadIndices) die(snap.dice[index].dieId).faces.First(x => x.faceId == snap.dice[index].faceId).baseColor = "blue";
                 foreach (var change in plan.faceChanges)
@@ -962,9 +1036,9 @@ public static class Program
                         // p1.1.1: C123 lowers a face by 2 but only while it is above highPipFloor, and not below it.
                         case "pipDelta":
                             if (change.sourceId == "C123" && change.amount < 0) { int floor = cfg.Controller("C123").parameters.highPipFloor; if (f.permanentPip > floor) f.permanentPip = Math.Max(floor, f.permanentPip + change.amount); }
-                            else f.permanentPip = Math.Max(cfg.minPipValue, Math.Min(cfg.maxPipValue, f.permanentPip + change.amount));
+                            else f.permanentPip = Math.Max(cfg.minPipValue, Math.Min(cfg.MaxPipOfFace(f.faceId), f.permanentPip + change.amount));
                             break;
-                        case "pipSet": f.permanentPip = change.amount; break;
+                        case "pipSet": f.permanentPip = Math.Min(cfg.MaxPipOfFace(f.faceId), change.amount); break;   // p1.1.7: C127 stops at the die's highest pip
                         case "color": f.baseColor = change.text; break;
                         // p1.1.1 section 7.2: a face that turns gold gains weight, up to the cap.
                         case "gold": if (change.amount != 0 && !f.isGold) f.baseWeight = Math.Min(cfg.maxFaceWeight, f.baseWeight + cfg.gildedFaceWeightDelta); f.isGold = change.amount != 0; break;
@@ -974,14 +1048,14 @@ public static class Program
                 }
                 st.previousPrimaryHandId = plan.nextPreviousPrimary;
             }
-            var sources = ControllerRules.ResolveSources(st.controllers);
+            var sources = Build.Sources(st);
             foreach (string id in new[] { "C120", "C121" })
                 for (int q = sources.Count(x => x.abilityId == id); q > 0; q--)
                     foreach (var d in st.dice.Where(d => d.lifetime == "permanent").OrderBy(d => d.createdSerial))
                     {
                         // p1.1.1: the three lowest faces that can still rise (the three highest that can still fall), ties by face id.
                         var ordered = d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).ToArray(); int per = cfg.Controller(id).parameters.facesPerDie;
-                        var picked = id == "C120" ? ordered.Where(x => x.permanentPip < cfg.maxPipValue).OrderBy(x => x.permanentPip).Take(per).ToArray() : ordered.Where(x => x.permanentPip > cfg.minPipValue).OrderByDescending(x => x.permanentPip).Take(per).ToArray();
+                        var picked = id == "C120" ? ordered.Where(x => x.permanentPip < cfg.MaxPipOfFace(x.faceId)).OrderBy(x => x.permanentPip).Take(per).ToArray() : ordered.Where(x => x.permanentPip > cfg.minPipValue).OrderByDescending(x => x.permanentPip).Take(per).ToArray();
                         foreach (var f in picked) f.permanentPip += cfg.Controller(id).parameters.delta;
                     }
         }
@@ -1998,6 +2072,29 @@ public static class Program
             + "; fixed by a boss: " + (sets.handRollsFixedByBoss.Count == 0 ? "none" : string.Join("  ", sets.handRollsFixedByBoss.Select(kv => kv.Key + " -> " + string.Join(",", kv.Value.Select(r => r.Key + "x" + r.Value)))))
             + "; a boss's delta: " + (sets.handRollsDeltaByBoss.Count == 0 ? "none" : string.Join("  ", sets.handRollsDeltaByBoss.Select(kv => kv.Key + " -> " + string.Join(",", kv.Value.Select(r => r.Key + "x" + r.Value)))))
             + "; with item rolls: " + (sets.handRollsWithItemRolls.Count == 0 ? "none" : string.Join("  ", sets.handRollsWithItemRolls.Select(kv => kv.Key + " -> " + string.Join(",", kv.Value.Select(r => r.Key + "x" + r.Value))))));
+        // ---- p1.1.7 (docs/specs/v117/RULES_DELTA.md 8-b, 8-c): the red group, gold faces, permanent dice and the trait ----
+        object Group117(RunLog[] at)
+        {
+            var hands = at.Sum(l => l.Hands);
+            return new
+            {
+                runs = at.Length,
+                // redLed: more than half of the run's submissions had the red group in them (its factor above x1, or C24 / C69).
+                redLedRuns = at.Count(l => l.RedLed), redLedPct = Pct(at.Count(l => l.RedLed), at.Length), redHandsPct = Pct(at.Sum(l => l.RedHands), hands),
+                redHandShareMedianPct = Median(at.Select(l => 100.0 * l.RedHands / Math.Max(1, l.Hands))), redScoreShareMedianPct = Median(at.Select(l => 100 * l.RedScoreShare)),
+                goldFacesMedian = Median(at.Select(l => (double)l.finalGoldFaces)), goldFacesMean = at.Length == 0 ? 0 : at.Average(l => (double)l.finalGoldFaces), goldFacesHistogram = Histogram(at.Select(l => (long)l.finalGoldFaces)),
+                permanentDiceMedian = Median(at.Select(l => (double)l.finalPermanentDice)), permanentDiceMean = at.Length == 0 ? 0 : at.Average(l => (double)l.finalPermanentDice), permanentDiceHistogram = Histogram(at.Select(l => (long)l.finalPermanentDice)),
+                eightSidedDiceMean = at.Length == 0 ? 0 : at.Average(l => (double)l.finalEightSidedDice), eightSidedDiceHistogram = Histogram(at.Select(l => (long)l.finalEightSidedDice)),
+                traitGrowthMedian = Median(at.Select(l => (double)l.finalTraitGrowth)), traitGrowthP10 = Quantile(at.Select(l => (double)l.finalTraitGrowth), 0.1), traitGrowthP90 = Quantile(at.Select(l => (double)l.finalTraitGrowth), 0.9)
+            };
+        }
+        var v117 = new
+        {
+            traitsSeen = tally(ok.Select(l => l.trait.Length == 0 ? "-" : l.trait)), wonRuns = Group117(wonRuns), lostRuns = Group117(ok.Where(l => !l.won).ToArray()),
+            traitGrowthByStageMedian = Enumerable.Range(1, lastStage).Select(k => Median(all.Where(s => s.stage == k).Select(s => (double)s.traitGrowth))).ToArray()
+        };
+        Console.WriteLine("p1.1.7 won runs / lost runs (red-led: the red group took part in more than half of the submissions; trait " + string.Join(" ", v117.traitsSeen.Select(kv => kv.Key + ":" + kv.Value)) + "):");
+        Console.WriteLine("  won  " + JsonSerializer.Serialize(v117.wonRuns, Compact)); Console.WriteLine("  lost " + JsonSerializer.Serialize(v117.lostRuns, Compact));
         if (outPath != null)
         {
             var summary = new { winRatePct = winRate, deathsByStage = deathList.ToDictionary(g => g.Key.ToString(), g => g.Value), deathShareByBlockPct = blockShare, deathsByStageKind = deathsByKind,
@@ -2006,7 +2103,7 @@ public static class Program
             File.WriteAllText(outPath, JsonSerializer.Serialize(new { config = cfg.configVersion, configSha256 = ConfigSha, configShaWithoutEndless = ConfigShaWithoutEndless, configPath, difficulty = Difficulty, startSet = StartSet, grant = Runner.Grant, bot = (weak ? "weak" : Runner.Prepared ? "planner+prepared" : "planner") + (Runner.NoDiamondPick ? "+noDiamondPick" : "") + (Runner.PersonaScript == null ? "" : "+persona:" + Runner.PersonaScript.id), firstSeed = first, seeds, runs = ok.Length, errors = seeds - ok.Length + endlessErrors, mainLineErrors = seeds - ok.Length, endlessErrors, endlessMaxGroups = Runner.Endless ? Runner.EndlessMaxGroups : 0, endless, wins = ok.Count(l => l.won),
                 plannerSelfCheck = new { predicted, mispredicted }, rejectedOptionalCommands = rejected, rejectedShopCommands = shopRejected,
                 shopRejections = logs.SelectMany(l => l.shopRejections.Select(reason => new { l.seed, reason })).ToArray(), quoteMismatches = quoteMismatch, rollMismatches = rollMismatch, summary, stages = stageRows, stageKinds = kindRows, pressure, bossModifiers = bossRows, bossLab = labRows, loot = lootRows, duplicates,
-                gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, v116, startingSet = sets, logs }, Pretty));
+                gifts = giftPicks.ToDictionary(g => g.Key, g => g.Count()), itemsUsedPerRun = itemUse.ToDictionary(g => g.Key, g => g.Count() / (double)ok.Length), items = itemRows, cards = cardRows, winningBuilds = winRows, neverBought, v111, v116, startingSet = sets, v117, logs }, Pretty));
         }
         return seeds == ok.Length && mispredicted == 0 && rejected == 0 && shopRejected == 0 && quoteMismatch == 0 && rollMismatch == 0 && endlessFailures == 0 ? 0 : 1;
     }
