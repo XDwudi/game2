@@ -17,7 +17,7 @@ namespace DiceCraft.Tests
     public sealed partial class V116EndlessSessionTests : SessionTestSupport
     {
         // ---- helpers: a normal run played by edits (the scoring is not what these tests are about) ----------------------
-        private GameSession Normal(GameSession s, Action<RunState> edit) => Edit(s, x => { edit(x); x.isDebug = false; });
+        private GameSession Normal(GameSession s, Action<RunState> edit) => EditNormal(s, edit);
         /// <summary>The stage in progress reaches its target by an edit of the normal run (the records follow, as a hand would).</summary>
         private GameSession Qualified(GameSession s) => s.State.isDebug
             ? Edit(s, x => { x.stage.score = x.stage.target; x.stage.qualified = true; })
@@ -282,8 +282,8 @@ namespace DiceCraft.Tests
         /// round (its last group) it is not offered and cannot be bought.</summary>
         [Test] public void V116_E04_ABribeRedrawsWithinTheRoundAndCannotBeBoughtForTheRoundsLastGroup()
         {
-            var s = Endless(31); Do(s, CommandKind.Buy, c => c.offerId = LootGold(s).offerId);
-            string offer = null; s = Normal(s, x => { x.gold = 500; offer = PutOffer(x, "service", "O09", cfg.Service("O09").baseBuyPrice); });
+            var s = Normal(Endless(31), x => x.gold = 500); Do(s, CommandKind.Buy, c => c.offerId = LootGold(s).offerId); // T-101: the gold is given before the claim, whose receipt then adds up
+            string offer = null; s = Normal(s, x => { offer = PutOffer(x, "service", "O09", cfg.Service("O09").baseBuyPrice); });
             string before = s.State.endlessGroups[0].modifierId; uint stage = s.State.stageRngState;
             var receipt = Do(s, CommandKind.Buy, c => c.offerId = offer).receipt; var st = s.State;
             var draw = receipt.randomResults.Single(r => r.stream == "stage");

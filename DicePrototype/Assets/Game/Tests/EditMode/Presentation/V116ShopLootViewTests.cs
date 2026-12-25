@@ -38,7 +38,7 @@ namespace DiceCraft.Presentation.Tests
             var r = Try(s, kind, configure); Assert.That(r.accepted, Is.True, kind + ": " + r.error); return r;
         }
         /// <summary>A new session over an edited copy of the state; the constructor validates it as a save.</summary>
-        private GameSession Edit(GameSession s, Action<RunState> edit) { var x = s.State; edit(x); Assert.That(x.isDebug, Is.False); return new GameSession(cfg, new MemorySaveStore(), x); }
+        private GameSession Edit(GameSession s, Action<RunState> edit) { var x = s.State; long gold = x.gold; edit(x); Assert.That(x.isDebug, Is.False); if (x.gold != gold) x.processedReceipts.Last().goldAfter = x.gold; /* T-101: the last receipt leaves the gold the run holds */ return new GameSession(cfg, new MemorySaveStore(), x); }
         /// <summary>The stage in progress reaches its target by an edit, then it is ended (the receipt of EndStage).</summary>
         private CommandResult Clear(ref GameSession s)
         {

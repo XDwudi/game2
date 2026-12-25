@@ -83,7 +83,7 @@ namespace DiceCraft.Tests
         {
             var result = Try(s, kind, configure); Record(log, label, result, s); return result;
         }
-        private GameSession Normal(GameSession s, Action<RunState> edit) => Edit(s, x => { edit(x); x.isDebug = false; });
+        private GameSession Normal(GameSession s, Action<RunState> edit) => EditNormal(s, edit);
 
         private void TryBuy(GameSession s, StringBuilder log, ShopOffer offer)
         {
