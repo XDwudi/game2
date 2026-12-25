@@ -367,7 +367,7 @@ namespace DiceCraft
             Color ink=LabelOn11(face,UiKit.Ink),quiet=LabelOn11(face,PaperMuted071);float by=inner.yMax-PriceButtonMin14,top=inner.y+1,foot=by-3;
             if(tall)
             {
-                var name=FitLine13(t,"Name",NameOf(id),inner.x,0,inner.width,22,ink,TextAlignmentOptions.Center,true);
+                var name=FitLine13(t,"Name",NameOf(id),inner.x,0,inner.width,22,ink,TextAlignmentOptions.Center,true,role:TextRole.CardName); // S2: a tall cell is a card, its name takes the card names' font (glass)
                 float nameH=GlyphBox11(name,out var nameInk)?nameInk.height:name.rectTransform.rect.height;const float gap=9,least=64,most=132;
                 float textH=ShelfText117(t,new[]{ShortText11(id)}.Concat(ShelfTexts117(id)),new Rect(inner.x+4,0,inner.width-8,foot-top-least-nameH-2*gap),4,quiet,TextAlignmentOptions.Top);
                 float art=Mathf.Clamp(foot-top-nameH-textH-2*gap,least,Mathf.Min(most,inner.width-16)),y=top+Mathf.Max(0,(foot-top-art-nameH-textH-2*gap)*.5f);
