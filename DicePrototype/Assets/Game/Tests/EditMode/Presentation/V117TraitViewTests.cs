@@ -75,6 +75,42 @@ namespace DiceCraft.Presentation.Tests
             foreach (var set in cfg.startingSets) Assert.That(NewRunView116.Preview(cfg, set.id).trait?.definitionId ?? "", Is.EqualTo(set.traitControllerId), set.id);
         }
 
+        /// <summary>N1-C: what each set costs. The slots part is there where the start or the limit is not the standard set's, with the
+        /// configuration's numbers, whatever they are; the set's own part follows it.</summary>
+        [Test] public void V117_ASetsCostFollowsTheConfiguredSlots()
+        {
+            string Slots(string id) { var s = cfg.StartingSet(id); return "栏位开局 " + s.initialControllerSlots + " 个，最多 " + s.maxOrdinaryControllerSlots + " 个"; }
+            void Check(string id, string own)
+            {
+                StartingSetDefinition set = cfg.StartingSet(id), std = cfg.StartingSet("std"); bool other = set.initialControllerSlots != std.initialControllerSlots || set.maxOrdinaryControllerSlots != std.maxOrdinaryControllerSlots;
+                string cost = other ? own == "" ? "卡牌" + Slots(id) : Slots(id) + "；" + own : own == "" ? "没有代价" : own;
+                Assert.That(NewRunView116.Cost(cfg, id), Is.EqualTo(cost), id); Assert.That(NewRunView116.CostLine(cfg, id), Is.EqualTo(cost == "没有代价" ? cost : "代价 " + cost), id);
+                Assert.That(NewRunView116.Set(cfg, Store(), id, "std").costLine, Is.EqualTo(NewRunView116.CostLine(cfg, id)), id);
+            }
+            void All()
+            {
+                Check("std", ""); Check("red", ""); Check("gold", ""); Check("elite", "永久骰越多，倍率越低"); Check("ladder", "很难凑同点"); Check("pairs", "凑不出两组对子就没有加成"); Check("oct", "同点更难凑");
+            }
+            All(); Assert.That(NewRunView116.Cost(cfg, "std"), Is.EqualTo("没有代价"));
+            // Other numbers (the calibration may still move them): only the start, only the limit, both, and none.
+            var ladder = cfg.StartingSet("ladder"); var oct = cfg.StartingSet("oct"); var red = cfg.StartingSet("red"); var standard = cfg.StartingSet("std");
+            ladder.initialControllerSlots = standard.initialControllerSlots - 1; oct.maxOrdinaryControllerSlots = standard.maxOrdinaryControllerSlots - 1; oct.initialControllerSlots = standard.initialControllerSlots;
+            red.initialControllerSlots = standard.initialControllerSlots; red.maxOrdinaryControllerSlots = standard.maxOrdinaryControllerSlots; All();
+            Assert.That(NewRunView116.Cost(cfg, "red"), Is.EqualTo("没有代价")); Assert.That(NewRunView116.Cost(cfg, "ladder"), Is.EqualTo(Slots("ladder") + "；很难凑同点"));
+        }
+
+        /// <summary>N1-C: the trait's line and the faces by which a cell shows a set's dice.</summary>
+        [Test] public void V117_ASetsCellShowsItsTraitAndItsTellingFaces()
+        {
+            foreach (var set in cfg.startingSets) Assert.That(NewRunView116.TraitLine(cfg, set.id), Is.EqualTo(set.traitControllerId == "" ? "没有特性" : "特性 " + cfg.Controller(set.traitControllerId).displayName), set.id);
+            var sets = NewRunView116.Sets(cfg, Store(), "std").ToDictionary(s => s.id, s => s.faces); string Pips(string id) => string.Join(" ", sets[id].Select(die => string.Join("+", die.Select(f => f.permanentPip))));
+            foreach (var set in cfg.startingSets) Assert.That(sets[set.id].Length, Is.EqualTo(set.dice.Length), set.id + ": as many as its dice");
+            Assert.That(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }.Select(Pips), Is.EqualTo(new[] { "1 2 3 4 5", "1 2 3 4 5", "1 2 3", "1+2 2+3 3+4 4+5 5+6", "2 2 5 5 1", "6 6 6 6 6", "1 3 5 7 8" }));
+            Assert.That(sets["red"].Select(d => d[0].baseColor == "red"), Is.EqualTo(new[] { true, true, false, true, false })); Assert.That(sets["std"].Select(d => d[0].baseColor == "red"), Is.EqualTo(new[] { true, false, false, true, false }), "the standard die has a red 1 and a red 4");
+            Assert.That(sets.ToDictionary(s => s.Key, s => s.Value.SelectMany(d => d).Any(f => f.isGold)).Where(s => s.Value).Select(s => s.Key), Is.EqualTo(new[] { "gold" })); Assert.That(sets["gold"].All(d => d[0].isGold), Is.True);
+            foreach (var set in sets) Assert.That(set.Value.SelectMany(d => d).All(f => cfg.KindOfFace(f.faceId).id == GameConfig.EightSidedKindId), Is.EqualTo(set.Key == "oct"), set.Key);
+        }
+
         /// <summary>4-h: a remembered set the configuration no longer has (blue, crowd), an unknown one, none, or one that is not
         /// open reads as the standard set.</summary>
         [Test] public void V117_ARememberedSetThatIsGoneReadsAsTheStandardSet()

@@ -1,3 +1,4 @@
+using System.Linq;
 using DiceCraft.Core;
 using TMPro;
 using UnityEngine;
@@ -17,12 +18,20 @@ namespace DiceCraft
         private const float ItemDim117=.45f;
 
         /// <summary>Why this item cannot be used now, or null when it can. A drawn view that is not the live state (the frozen
-        /// table behind the settlement) is asked about itself; a selection belongs to the live state only.</summary>
-        private string ItemRefusal117(OwnedItem item)
+        /// table behind the settlement) is asked about itself; a selection belongs to the live state only. N1-E 2: what the rules
+        /// say of the item itself comes first; <paramref name="selection"/> is true when only the dice that are selected and not
+        /// locked yet stand in the way.</summary>
+        private string ItemRefusal117(OwnedItem item,out bool selection)
         {
-            if(IsBusy||Session.HasPendingSave)return ItemWait117;
-            return Session.PendingIds.Length>0?Session.ItemUseError(item.instanceId):Session.ItemUseErrorIn(ViewState,item.instanceId);
+            selection=false;if(IsBusy||Session.HasPendingSave)return ItemWait117;
+            string refused=Session.ItemUseErrorIn(ViewState,item.instanceId);
+            if(refused!=null||Session.PendingIds.Length==0)return refused;
+            selection=true;return Session.ItemUseError(item.instanceId);
         }
+        private string ItemRefusal117(OwnedItem item)=>ItemRefusal117(item,out _);
+        /// <summary>N1-E 3: what the title of the items says of a stage that forbids them: 破咒符 while one that is held would be
+        /// accepted now, else that they are forbidden. Asked of the rules alone, so it does not change while the interface is busy.</summary>
+        private string ItemsForbiddenTitle117()=>ViewState.inventory.Any(i=>i.contentId==Charm117&&Session.ItemUseErrorIn(ViewState,i.instanceId)==null)?" · 只能用"+NameOf(Charm117):" · 本关禁用";
         /// <summary>The lit edge of a usable item: plain gold behind its cell, 4 units larger on every side (two neighbours stay 4
         /// units apart) with the corners notched. It takes no sprite of the style: around a cell of 64 units the open ring broke into
         /// dashes, and the comic style's block has a black edge of its own.</summary>

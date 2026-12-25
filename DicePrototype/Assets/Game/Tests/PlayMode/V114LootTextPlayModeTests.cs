@@ -13,8 +13,9 @@ namespace DiceCraft.Tests
         {
             string expected = app.Config.Loot("L5").details;
             // v1.1.5: the L5 text is unchanged (TEST_CHANGES T-020). p1.1.6 (v116 TEST_CHANGES P-03): the L5 definition is
-            // field for field the p1.1.5 one (checked against ad76e25c7), so the pin moves to the new version.
-            Assert.That(app.Config.configVersion, Is.EqualTo("p1.1.6"));
+            // field for field the p1.1.5 one (checked against ad76e25c7). p1.1.7 (RULES_DELTA v117 2.5-e): one sentence joined it,
+            // pinned below. N1-E 5: no version is pinned any more; the states of this test carry the configuration's own.
+            Assert.That(expected, Does.Contain("点数是 7、8 时做成八面骰"));
             Assert.That(expected, Does.Contain("你永久骰面出现最多、第二多、第三多的点数"));
             Assert.That(expected, Does.Contain("并列时大点数优先，种类不够就沿用最后一名"));
             Assert.That(expected, Does.Contain("永久骰已满 8 颗时，领新骰要换掉一颗"));
@@ -22,7 +23,7 @@ namespace DiceCraft.Tests
             var audit = new AppendixRun();
             var stage = NewBoundaryFixture("w114-l5-stage");
             stage.cycles[0].modifierId = "B11";
-            stage.cycles[0].lootKind = "L5";
+            stage.cycles[0].lootKind = "L5"; Assert.That(stage.configVersion, Is.EqualTo(app.Config.configVersion));
             yield return LoadBoundaryFixture(stage);
             ResumeBoundaryFixture();
             app.ApplyTheme11(GameTheme.DefaultId);

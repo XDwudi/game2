@@ -23,7 +23,7 @@ namespace DiceCraft.Tests
             // without changing permissions or touching the user's normal save directory.
             Directory.CreateDirectory(app.SaveLocation);
             Click("NewRun");
-            FindActive<TMP_InputField>("SeedInput").text = "707";
+            SeedField117().text = "707";
             Click("StartNew");
             var pending = app.Session;
             Assert.That(pending.HasPendingSave, Is.True);

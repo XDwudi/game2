@@ -20,13 +20,12 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         /// <summary>A hand of every set with a trait that triggers it and one that does not (the face of each die, from 1); the
-        /// elite set's trait counts the permanent dice, so every hand of three triggers it. "oct" is left out until A2 draws an
-        /// eight-sided die on the table (the page cannot open before): its words are checked by V117TraitViewTests.</summary>
+        /// elite set's trait counts the permanent dice, so every hand of three triggers it.</summary>
         private static readonly (string set, int[] hit, int[] miss)[] TraitHands117 =
         {
             ("red", new[] { 1, 2, 4, 4, 5 }, new[] { 3, 3, 5, 6, 6 }), ("elite", new[] { 2, 3, 5 }, null),
             ("ladder", new[] { 1, 1, 1, 1, 1 }, new[] { 1, 1, 4, 4, 4 }), ("pairs", new[] { 2, 2, 3, 3, 5 }, new[] { 2, 2, 3, 4, 5 }),
-            ("gold", new[] { 6, 2, 3, 3, 5 }, new[] { 5, 2, 3, 3, 5 }),
+            ("gold", new[] { 6, 2, 3, 3, 5 }, new[] { 5, 2, 3, 3, 5 }), ("oct", new[] { 1, 3, 5, 7, 8 }, new[] { 7, 7, 1, 3, 5 }),
         };
 
         /// <summary>A formal standard run with these cards: in the shop after stage 1, at the next stage's preview, or in that stage.</summary>

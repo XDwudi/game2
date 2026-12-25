@@ -8,8 +8,9 @@ using UnityEngine.UI;
 namespace DiceCraft
 {
     // v1.1.6 work package W7d (DEV_PLAN 5, 9.4, Q8, Q9; RULES_DELTA 9.3; M2_NOTES 6): the starting sets on the new-run panel.
-    // Six cells (3 x 2): the set's name, whether it is chosen, open or closed, its record (the highest tier open and cleared)
-    // or how it opens, its one-line text and the card it starts with. A closed set can be seen and not chosen. Choosing a set
+    // V1.1.7 N1-C: seven cells (4 + 3): the set's name and whether it is chosen, open or closed, its dice by their most telling
+    // faces, its trait, its cost, and its record (the highest tier open and cleared) or how it opens. A closed set can be seen
+    // and not chosen; the chosen one's text (the configuration's shortText) stands beside its name at the left. Choosing a set
     // shows its dice and their faces in the tray and its own ladder below; the last choice is remembered like the tier.
     // Every state comes from the formal record through NewRunView116; the dice and the rules come from the session.
     public sealed partial class GameApp
@@ -34,25 +35,19 @@ namespace DiceCraft
             PlayerPrefs.SetString(StartingSetPref116, setId); PlayerPrefs.Save();
         }
 
-        /// <summary>The height of a set cell: the name line, the record, two lines of text and the start card at the readable size.</summary>
-        private static float StartingSetCellHeight116 => Mathf.Ceil(12 + 38 + 4 * Line11(UiKit.ReadableSize114(17, LabelEm115)));
-
-        /// <summary>The label and the six set cells from (x, y) across the given width; returns the bottom of the grid.</summary>
-        private float DrawStartingSets116(RectTransform dialog, float x, float y, float width, string selectedSetId)
+        /// <summary>The label and the seven set cells from (x, y) across the given width, down to the ladder's rule.</summary>
+        private void DrawStartingSets116(RectTransform dialog, float x, float y, float width, string selectedSetId)
         {
-            var label = UiKit.Text(dialog, "StartingSetLabel116", "骰组 · 先选骰组，再选难度", x, y, width, 36, 20, UiKit.Ink, TextAlignmentOptions.MidlineLeft); label.fontStyle = FontStyles.Bold;
+            var label = UiKit.Text(dialog, "StartingSetLabel116", "骰组 · 先选骰组，再选难度", x, y, width, 34, 20, UiKit.Ink, TextAlignmentOptions.MidlineLeft); label.fontStyle = FontStyles.Bold;
             var sets = NewRunView116.Sets(Config, FormalRecords111, selectedSetId);
-            const int columns = 3; const float gap = 12;
-            float cellW = (width - (columns - 1) * NewRunSetGap116) / columns, cellH = StartingSetCellHeight116, top = y + 44;
+            int columns = Mathf.CeilToInt(sets.Length / 2f); float top = y + 36, cellW = (width - (columns - 1) * NewRunSetGap116) / columns, cellH = (648 - top - NewRunSetGap116) * .5f;
             for (int i = 0; i < sets.Length; i++)
-                StartingSetCell116(dialog, sets[i], x + (i % columns) * (cellW + NewRunSetGap116), top + (i / columns) * (cellH + gap), cellW, cellH);
-            int rows = (sets.Length + columns - 1) / columns;
-            return top + rows * cellH + (rows - 1) * gap;
+                StartingSetCell116(dialog, sets[i], x + (i % columns) * (cellW + NewRunSetGap116), top + (i / columns) * (cellH + NewRunSetGap116), cellW, cellH);
         }
 
         private void StartingSetCell116(RectTransform dialog, NewRunView116.SetView v, float x, float y, float w, float h)
         {
-            const float inset = 14, nameH = 38;
+            const float inset = 14, nameH = 38, facesH = 56;
             bool selected = v.state == NewRunView116.SelectedMark;
             Color fill = selected ? Color.Lerp(UiKit.Paper, UiKit.Gold, .45f) : v.unlocked ? Color.Lerp(UiKit.Paper, UiKit.Ink, .12f) : Color.Lerp(UiKit.Paper, UiKit.Ink, .30f);
             RectTransform cell; Image face;
@@ -70,16 +65,19 @@ namespace DiceCraft
             }
             // A closed set reads muted, but every label still meets 4.5:1 (as the locked tiers).
             Color ink = v.unlocked ? LabelOn11(face) : CueOn11(face, Color.Lerp(LabelOn11(face), fill, .35f));
-            float small = UiKit.ReadableSize114(17, LabelEm115), line = Line11(small), inner = w - 2 * inset;
-            var name = NoWrap11(UiKit.Text(cell, "SetName", v.name, inset, 4, inner - 130, nameH, 24, ink, TextAlignmentOptions.MidlineLeft));
+            float small = UiKit.ReadableSize114(18, LabelEm115), line = Line11(small), inner = w - 2 * inset;
+            var name = NoWrap11(UiKit.Text(cell, "SetName", v.name, inset, 5, inner - 104, nameH, 24, ink, TextAlignmentOptions.MidlineLeft));
             name.fontStyle = FontStyles.Bold;
-            var state = NoWrap11(UiKit.Text(cell, "SetState", v.state, w - inset - 130, 4, 130, nameH, small, ink, TextAlignmentOptions.MidlineRight));
-            state.enableAutoSizing = true; state.fontSizeMin = UiKit.ReadableSize114(14, LabelEm115); state.fontSizeMax = small;
-            float ty = 4 + nameH;
-            NoWrap11(UiKit.Text(cell, "SetRecord", v.record, inset, ty, inner, line, small, ink, TextAlignmentOptions.MidlineLeft)); ty += line;
-            var text = UiKit.Text(cell, "SetText", v.text, inset, ty, inner, 2 * line, small, ink, TextAlignmentOptions.TopLeft);
-            text.text = WrapParagraph21(text, v.text, inner); ty += 2 * line;
-            if (v.startCards.Length > 0) NoWrap11(UiKit.Text(cell, "SetCards", v.startCards, inset, ty, inner, line, small, ink, TextAlignmentOptions.MidlineLeft));
+            var state = NoWrap11(UiKit.Text(cell, "SetState", v.state, w - inset - 104, 5, 104, nameH, small, ink, TextAlignmentOptions.MidlineRight));
+            DrawSetFaces117(cell, v.faces, inset, 5 + nameH + 2, inner, facesH);
+            float ty = 5 + nameH + 2 + facesH + 4;
+            var trait = NoWrap11(UiKit.Text(cell, "SetTrait117", v.traitLine, inset, ty, inner, line, small, ink, TextAlignmentOptions.TopLeft)); trait.fontStyle = FontStyles.Bold;
+            ty += Mathf.Ceil(small * 1.4f);
+            var cost = UiKit.Text(cell, "SetCost117", "", inset, ty, inner, line, small, ink, TextAlignmentOptions.TopLeft); cost.lineSpacing = -14;
+            cost.text = PreferredWidth11(v.costLine, small) <= inner ? v.costLine : WrapParagraph21(cost, v.costLine, inner);
+            cost.rectTransform.sizeDelta = new Vector2(inner, Mathf.Ceil(cost.GetPreferredValues(cost.text, inner, Mathf.Infinity).y) + 2);
+            float foot = UiKit.ReadableSize114(16, 13.2f), footLine = Line11(foot);
+            var record = NoWrap11(UiKit.Text(cell, "SetRecord", v.record, inset, h - footLine - 5, inner, footLine, foot, ink, TextAlignmentOptions.MidlineLeft)); Condense117(record, inner);
             if (!v.unlocked) foreach (var graphic in cell.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
         }
 

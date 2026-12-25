@@ -137,7 +137,7 @@ namespace DiceCraft.Verification
             yield return Press("MenuSettings");yield return Press("SettingsTab2");
             yield return Press("SettingsDone");yield return Capture("menu-empty","S01","Fresh ordinary menu; no previous run.");
             yield return Press("NewRun");yield return Capture("new-run-seed","S02","Actual seed dialog; no run created yet.");
-            yield return Press("RandomSeed");
+            yield return Press("MoreOptions117");yield return Press("RandomSeed"); // v1.1.7 (N1-C): the seed is behind "更多选项"
             if(!GameRng.TryParseSeed(Find<TMP_InputField>("SeedInput").text,out _))throw new InvalidOperationException("Random seed control did not fill a valid uint seed.");
             yield return Capture("new-run-random-seed","S02","Actual random-seed UI; ordinary state and save unchanged.");
             var seed=Find<TMP_InputField>("SeedInput");seed.text=report.requested.seed.ToString();seed.DeactivateInputField();EventSystem.current.SetSelectedGameObject(null);

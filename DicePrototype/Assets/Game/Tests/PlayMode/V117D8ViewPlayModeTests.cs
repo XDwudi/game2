@@ -269,7 +269,14 @@ namespace DiceCraft.Tests
             WriteRecords116(s=>s.NoteRun(Won116("std","D1")));yield return OpenNewRun116();
             Click("StartingSet_oct");yield return Art073Settle(.4f);
             Assert.That(Enumerable.Range(0,5).All(i=>app.table.DrawnShape117("$static-preview:new-run-"+i)?.KindId=="d8"),Is.True,"the tray shows the set's dice");
-            FindActive<TMP_InputField>("SeedInput").text=seed.ToString();Click("StartNew");yield return WaitForIdle();
+            // On top of each: the face the set's cell shows for it (NewRunView116), with its number.
+            var telling=NewRunView116.Set(app.Config,new FormalRecordStore(app.FormalRecordLocation111),"oct","oct").faces;Assert.That(telling.Length,Is.EqualTo(5));
+            for(int i=0;i<5;i++)
+            {
+                var top=app.table.GetFaceOrientation("$static-preview:new-run-"+i).Cast<Transform>().Where(t=>t.name.StartsWith("Face_",StringComparison.Ordinal)).OrderByDescending(t=>t.forward.y).First();
+                Assert.That(top.name,Is.EqualTo("Face_"+telling[i][0].faceId));Assert.That(top.GetComponent<MeshFilter>().sharedMesh.name,Does.StartWith("Pips_"+telling[i][0].permanentPip+"_"));
+            }
+            SeedField117().text=seed.ToString();Click("StartNew");yield return WaitForIdle();
             Assert.That((app.Session.State.startingSetId,app.Session.State.isDebug),Is.EqualTo(("oct",false)));
             Click("StartStage");yield return WaitForIdle();int hands=0;
             while(BigScore117(app.Session.State.stage.score)<BigScore117(app.Session.State.stage.target)&&hands<6)

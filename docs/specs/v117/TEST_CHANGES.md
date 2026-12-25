@@ -112,6 +112,40 @@
 
 没有改旧期望。在 `Tests/PlayMode/V117TraitPlayModeTests.cs` 里加了 5 项：`…TheTraitCardStandsLeftOfTheCardsAndTakesNoSlot`、`…TheTraitCardIsNotDraggedSoldOrChosen`、`…TheTraitsHoverAndDetailsReadAsItsCardAtOneStar`、`…TheTraitCardActsAsTheLeftmostCard`、`…TheHalvingBossesChangeTheTraitLikeACard`。
 
+### N1-C 新局面板
+
+依据都是任务书的 N1-C 一节。表里没有写“断言改了”的，断言照旧。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| PlayMode：`GameplayPlayModeTests.cs`（`StartRun`）、`Art071MenuTablePlayModeTests.cs`、`Art07InformationPlayModeTests.cs`、`Art07SettlementLegacyPlayModeTests.cs`、`FailureAndInputPlayModeTests.cs`、`UiBoundaryPlayModeTests.cs`、`UiPoolingPlayModeTests.cs`、`V114MenuInkPlayModeTests.cs`、`V115DifficultyPlayModeTests.cs`、`V17MenuTrayPlayModeTests.cs`、`V116NewRunPlayModeTests.cs` | 打开新局面板后直接找种子输入框 | 用 `SeedField117()` 找：输入框没露出来时先按“更多选项” | 种子收进“更多选项”，默认收起 |
+| `V114DiceDetailsPlayModeTests.cs` `PLAY_V114_A12…` | 点得到的控件：种子、随机、关闭、开始 | 先按“更多选项”，同样这四个，再加“更多选项”本身 | 同上 |
+| `V16MenuSettingsPlayModeTests.cs` `PLAY_V16_MenuNewRunAndSettings…` | 标题旁写“初始 5 颗骰子”；种子说明直接看得见 | 标题是骰组名，旁边是它的一句话；种子和说明先看不见，按“更多选项”后看得见，说明原句不变 | 左边标题写骰组名；种子默认收起 |
+| `V116NewRunPlayModeTests.cs` `CheckNewRun116` | 左边写“初始 N 颗骰子”；格子里有一句话说明和“开局卡：……” | 左边写骰组名和一句话、“特性 ……”和它的卡在一星时的说明、“代价 ……”；格子里是每颗骰子最能说明问题的面、特性、代价。面逐个核对点数、颜色、金边，八面骰核对数字和字号 | 格子的五行内容；左边的内容 |
+| 同上 | 骰盘里的立体骰子数等于骰子数 | 有八面骰的骰组：立体骰子 0 颗，骰盘里有同样多的平面骰面；别的骰组照旧，并且没有剩下的平面骰面 | N1-D：立体骰盘还不会画八面骰，先画平面（A2 换掉） |
+| 同上 | 只查每段字自己 | 加查：同一格里、同一个弹窗里的字互不重叠，格子里的字不压骰面。八面骰的数字不按“点阵面”查，按“数字面”查 | N1-4 |
+| `V116NewRunPlayModeTests.cs` 三个用例 | 用“人海”“深蓝”做例子（有开局卡） | 用“黄金”“成双”做例子：开局带特性，没有开局卡，栏位数从配置读，每颗骰子有一个金 6 | p1.1.7 没有深蓝和人海了（RULES_DELTA v117 第 4 节） |
+| `V116W8aPlayModeTests.cs` `PLAY_W8A_3_…` | 每个格子里都有一句话说明，“1、2、4点”不拆行 | 逐个选中骰组，看左边标题旁的那一句：一行放完，赤红那句含“1、2、4点” | 一句话说明从格子移到左边标题旁 |
+| EditMode：`Presentation/V116NewRunViewTests.cs`（`RulesText`） | 投掷、提交、金币、栏位四行 | 投掷、提交、金币一行，栏位一行 | 左边要放下特性和代价 |
+
+播放器自检和录像（`Runtime/Verification/` 四个文件）也先按“更多选项”再填种子。
+
+新增的用例：`Tests/PlayMode/V117NewRunPlayModeTests.cs`（2 项），`Tests/EditMode/Presentation/V117TraitViewTests.cs` 里的 `V117_ASetsCostFollowsTheConfiguredSlots`、`V117_ASetsCellShowsItsTraitAndItsTellingFaces`。
+
+### N1-E 七件小事
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| `V117FixesPlayModeTests.cs` `ItemsAnswer117`、`PLAY_V117_S2_F7_ItemsShowWhatTheSessionAnswers` | 选中一颗没锁定的骰子时，每件道具都压暗、加锁，都写“先锁定选中的骰子，或取消选择。” | 规则本来就不让用的，照旧压暗加锁，写它自己的原因；只是因为有选中才不能用的，不压暗、不画锁、没有金边，写“先锁定……” | N1-E 第 2 条 |
+| 同上 `GuideStep117` | 不查留白 | 加查：标题离纸的上沿至少 10 个单位；正文两行时，上下留白相差不超过 6 个单位。留白从每套风格纸张的边框里面算起 | N1-E 第 4 条 |
+| `V114LootTextPlayModeTests.cs` `PLAY_V114_N1_L5RankText…` | 配置版本必须是 p1.1.6 | 不写死版本，夹具造的状态用现行配置的版本；多查一句“点数是 7、8 时做成八面骰” | N1-E 第 5 条；RULES_DELTA v117 2.5-e |
+| `V24ContentTextPlayModeTests.cs` `SmoothRules24`（两个用例用到） | “其余五面各 ×1.04；标准骰对面约 13.3%……” | “其余各面 ×1.04；标准六面骰对面约 13.3%……” | N1-E 第 6 条：配置里的新句子 |
+| `V15SettlementPlayModeTests.cs` `PLAY_V15_SE_EscapeFreezes…` | 布置、提交、结束本关之后立刻开始按键 | 布置完先把界面停两帧，长的那一帧不计入结算动画，再开始按键。断言一个字没改 | N1-E 第 7 条 |
+
+读发布记录文件的三项没有动，等发布时重录：`PLAY_V115_D06_AFormalFirstTierWin…`、`PLAY_V15_SE14_NormalMenuContinues…(100)`、`PLAY_V15_SE15_OrdinaryReceiptBlocks…`，都读 `evidence/v116/balance/trace_p116_D1_5000.json`，那份文件写着 p1.1.6。
+
+新增的用例：`PLAY_V117_N1_TheItemsTitleNamesTheCharmThatWorks`。
+
 ## A2 八面骰显示
 
 依据：[briefs/A2_D8_VIEW.md](briefs/A2_D8_VIEW.md)。没有删用例，没有放宽阈值。
@@ -119,5 +153,7 @@
 | 文件 | 旧值 | 新值 | 依据 |
 | --- | --- | --- | --- |
 | `Tests/PlayMode/V11PlayScreenW11bPlayModeTests.cs` `W11bHints` | 大数多来用过以后的提示“本手更容易掷出 6 点” | “本手更容易掷出最大点数” | R1_NOTES 第 7 节“6 点”的说法；与配置里这个道具的短说明同一种说法。八面骰的最大点数是 8 |
+| `Tests/PlayMode/V116NewRunPlayModeTests.cs` `CheckNewRun116` | 有八面骰的骰组：立体骰子 0 颗，骰盘里有同样多的平面骰面 | 每套骰组都一样：立体骰子数等于骰子数；八面骰整颗在骰盘里面 | N1 任务书 N1-D：平面骰盘是占位，由 A2 换掉 |
+| `Tests/PlayMode/V117TraitPlayModeTests.cs` `TraitHands117`（三个用例用到） | 只有五套骰组，注明八面骰组等 A2 | 加上八面骰组：1、3、5、7、8 触发，7、7、1、3、5 不触发 | N1-2：“八面除外由 A2 验” |
 
 新增的用例：`Tests/EditMode/Presentation/V117D8GeometryTests.cs`、`Tests/PlayMode/V117D8BaselinePlayModeTests.cs`、`Tests/PlayMode/V117D8ViewPlayModeTests.cs`、`Tests/PlayMode/V117D8PicturesPlayModeTests.cs`。

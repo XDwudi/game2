@@ -180,6 +180,13 @@ namespace DiceCraft.Tests
             Assert.That(body.textInfo.lineCount, Is.InRange(1, 2), body.text);
             foreach (string words in says) Assert.That(body.text.Replace("\n", ""), Does.Contain(words));
             GuideCheckLayout07(target);
+            // V1.1.7 (N1-E 4): the title keeps off the paper's upper edge, and over two lines the margins above and below are the same.
+            // Inside each style's own frame: the pixels of its paper picture that are rim or shadow, at the top and at the bottom.
+            var paper = FindActive<RectTransform>("FirstRunGuide"); var sheet = V06ScreenRect(paper); float unit = app.canvas.scaleFactor;
+            var picture = paper.GetComponent<UnityEngine.UI.Image>(); float ppu = picture.pixelsPerUnit * picture.pixelsPerUnitMultiplier; int high, low;
+            switch (app.ThemeId11) { case "swiss": high = low = 10; break; case "sancai": high = 19; low = 21; break; case "comic": high = 11; low = 21; break; case "deco": high = low = 21; break; case "glass": high = low = 8; break; default: high = 4; low = 17; break; }
+            float above = (sheet.yMax - W11bGlyphRects(FindActive<TextMeshProUGUI>("GuideTitle")).Max(g => g.yMax)) / unit - high / ppu, below = (W11bGlyphRects(body).Min(g => g.yMin) - sheet.yMin) / unit - low / ppu;
+            Assert.That(above, Is.GreaterThanOrEqualTo(10), "the title is off the paper's edge"); if (body.textInfo.lineCount == 2) Assert.That(above, Is.EqualTo(below).Within(6), "even margins");
         }
 
         /// <summary>The card of the shelf the arrow stands on: its tip is over that card's upper edge.</summary>
@@ -383,22 +390,23 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>Every item on the screen against the session: ring, brightness, lock and slash, the hover's last line, the dialog's
-        /// state and its button. Returns the answers by content id.</summary>
+        /// state and its button. Returns the answers by content id. V1.1.7 (N1-E 2): what the rules say of the item itself comes
+        /// first; an item that only waits for the selection has no ring, and neither the lock nor the dimming.</summary>
         private Dictionary<string, string> ItemsAnswer117(string scope)
         {
             var answers = new Dictionary<string, string>();
             Canvas.ForceUpdateCanvases();
             foreach (var item in app.Session.State.inventory)
             {
-                string at = scope + " " + item.contentId, refused = app.Session.ItemUseError(item.instanceId), name = "Item_" + item.instanceId;
+                string at = scope + " " + item.contentId, own = app.Session.ItemUseErrorIn(app.Session.State, item.instanceId), refused = own ?? app.Session.ItemUseError(item.instanceId), name = "Item_" + item.instanceId;
                 answers[item.contentId] = refused;
                 var cell = Button(name);
                 bool On(string mark) => cell.transform.Find(mark) is Transform t && t.gameObject.activeInHierarchy;
                 Assert.That(HasActive("ItemReady117_" + item.instanceId), Is.EqualTo(refused == null), at + ": the ring of a usable item");
-                Assert.That(On("UnavailableLock"), Is.EqualTo(refused != null), at + ": the lock");
+                Assert.That(On("UnavailableLock"), Is.EqualTo(own != null), at + ": the lock");
                 Assert.That(On("NoItemsSlash11"), Is.EqualTo(refused == GameSession.ItemsForbidden), at + ": the slash of 徒手");
                 var picture = cell.transform.Find("Icon_" + item.contentId).GetComponent<UnityEngine.UI.Image>().color;
-                Assert.That(picture.maxColorComponent, refused == null ? Is.InRange(.999f, 1f) : Is.InRange(.3f, .5f), at + ": the brightness");
+                Assert.That(picture.maxColorComponent, own == null ? Is.InRange(.999f, 1f) : Is.InRange(.3f, .5f), at + ": the brightness");
                 Assert.That(picture.a, Is.EqualTo(1f).Within(.001f), at);
 
                 var hover = cell.GetComponent<Art07HoverTip>(); hover.show();
@@ -429,11 +437,13 @@ namespace DiceCraft.Tests
             answers = ItemsAnswer117("rolled");
             Assert.That((answers["I01"] != null, answers["I02"] != null, answers["I06"]), Is.EqualTo((true, true, (string)null)));
 
-            // A selected die that is not locked yet refuses every item, in one sentence.
+            // A selected die that is not locked yet refuses every item. V1.1.7 (N1-E 2): the ones the rules refuse anyway keep their
+            // own reason; the others say to lock or clear the selection, and only their ring is gone.
+            var unselected = answers;
             ClickDie(app.Session.State.dice[0].dieId);
             answers = ItemsAnswer117("one die selected");
-            Assert.That(answers.Values.Distinct().Count(), Is.EqualTo(1));
-            Assert.That(answers["I06"], Is.Not.Null);
+            foreach (var pair in unselected) Assert.That(answers[pair.Key], Is.EqualTo(pair.Value ?? "先锁定选中的骰子，或取消选择。"), pair.Key);
+            Assert.That(answers["I06"], Is.EqualTo("先锁定选中的骰子，或取消选择。")); yield return Art073Settle(.3f); yield return FixShot117("e2-items-one-die-selected");
             ClickDie(app.Session.State.dice[0].dieId);
             Assert.That(ItemsAnswer117("nothing selected again")["I06"], Is.Null);
 
@@ -496,6 +506,24 @@ namespace DiceCraft.Tests
                     foreach (var item in app.Session.State.inventory.Where(i => app.Session.ItemUseError(i.instanceId) == null)) LitEdge117(theme, item.instanceId);
                 }
             }
+        }
+
+        /// <summary>V1.1.7 (N1-E 3): under 徒手 the title of the items names 破咒符 while the one that is held can be used, and says that
+        /// they are forbidden from the first roll on and without one; the charm used, the stage has no modifier and the title no note.</summary>
+        [UnityTest, Timeout(300000)] public IEnumerator PLAY_V117_N1_TheItemsTitleNamesTheCharmThatWorks()
+        {
+            StartRun("117012"); string Title() { var t = FindActive<TextMeshProUGUI>("ItemsTitle"); t.ForceMeshUpdate(); Assert.That(t.textInfo.lineCount, Is.EqualTo(1), t.text);
+                var panel = V06ScreenRect(FindActive<RectTransform>("Resources11")); foreach (var g in W11bGlyphRects(t)) Assert.That(g.xMin >= panel.xMin && g.xMax <= panel.xMax, Is.True, t.text + " leaves the panel"); return t.text; }
+            string count = " / " + app.Config.maxConsumableSlots, charm = app.Config.Consumable("I08").displayName;
+            foreach (bool use in new[] { false, true })
+            {
+                W11Apply(ItemScene117(new[] { "I08", "I06", "I01", "I02", "I04" }, 0, false, "B02", 8)); yield return StageStarted116(); yield return W11Settle();
+                Assert.That(Title(), Is.EqualTo("道具 5" + count + " · 只能用" + charm)); if (!use) yield return FixShot117("e3-items-title-charm");
+                if (use) { Click("Item_" + app.Session.State.inventory.First(i => i.contentId == "I08").instanceId); Click("Use"); yield return WaitForIdle(); yield return W11Settle(); Assert.That(app.Session.State.stage.modifierNullified, Is.True); Assert.That(Title(), Is.EqualTo("道具 4" + count)); }
+                else { Click("Roll"); app.SkipVisual(); yield return WaitForIdle(); yield return W11Settle(); Assert.That(Title(), Is.EqualTo("道具 5" + count + " · 本关禁用")); yield return FixShot117("e3-items-title-rolled"); }
+            }
+            W11Apply(ItemScene117(new[] { "I06" }, 0, false, "B02", 8)); yield return StageStarted116(); yield return W11Settle(); Assert.That(Title(), Is.EqualTo("道具 1" + count + " · 本关禁用"), "no charm");
+            W11Apply(ItemScene117(new[] { "I08" }, 0, false)); yield return W11Settle(); Assert.That(Title(), Is.EqualTo("道具 1" + count), "no boss");
         }
 
         /// <summary>The lit edge as it was drawn: along the middle 60 % of the top, left and bottom sides of the cell the row of pixels

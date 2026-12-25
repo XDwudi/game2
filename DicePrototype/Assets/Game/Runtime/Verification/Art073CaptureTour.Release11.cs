@@ -232,6 +232,7 @@ namespace DiceCraft.Verification
             measured.startingSetId=set;
             measured.setTierBefore=new FormalRecordStore(app.FormalRecordLocation111).HighestDifficultyClearedIn(set);
             if(app.SelectedNewRunSet116!=set){ClickRelease(app,"StartingSet_"+set);yield return Settle(app);}
+            ClickRelease(app,"MoreOptions117");yield return Settle(app); // v1.1.7 (N1-C): the seed is behind it
             var seed=ReleaseNode<TMPro.TMP_InputField>(app,"SeedInput");
             seed.Select();
             seed.text=trace.seed.ToString(CultureInfo.InvariantCulture);

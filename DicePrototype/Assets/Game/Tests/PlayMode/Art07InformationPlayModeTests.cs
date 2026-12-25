@@ -43,7 +43,7 @@ namespace DiceCraft.Tests
 
         [UnityTest] public IEnumerator PLAY_ART07_InvalidSeedKeepsDialogAndInputUntilCorrected()
         {
-            Click("NewRun");var input=FindActive<TMP_InputField>("SeedInput");
+            Click("NewRun");var input=SeedField117();
             foreach(string invalid in new[]{"not-a-seed","4294967296","-1"})
             {
                 input.text=invalid;Click("StartNew");yield return null;

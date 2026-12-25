@@ -101,7 +101,7 @@ namespace DiceCraft.Tests
             Assert.That(record.text, Does.EndWith(" · 最高通关 " + first)); VisibleText115(record, "menu record");
             Click("NewRun"); yield return null;
             Click("Difficulty_D2"); yield return null;
-            FindActive<TMP_InputField>("SeedInput").text = "11506";
+            SeedField117().text = "11506";
             Click("StartNew"); yield return null; yield return null;
             Assert.That((app.Session.State.difficultyId, app.Session.State.phase), Is.EqualTo(("D2", "StagePreview")));
             // The preview prints the goal on the stage card and in its paragraph: every copy names the tier.
@@ -146,7 +146,7 @@ namespace DiceCraft.Tests
             Assert.That((trace.configVersion, trace.difficultyId, trace.terminalPhase), Is.EqualTo((app.Config.configVersion, "D1", "RunWon")));
             WriteDifficultyRecord115(0);
             Click("NewRun"); yield return null;
-            FindActive<TMP_InputField>("SeedInput").text = trace.seed.ToString();
+            SeedField117().text = trace.seed.ToString();
             Click("StartNew"); yield return null;
             Assert.That((app.Session.State.difficultyId, app.Session.State.isDebug, app.Session.State.seed), Is.EqualTo(("D1", false, trace.seed)));
             int last = Array.FindLastIndex(trace.steps, s => s.kind == "Submit");

@@ -285,6 +285,9 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_V15_SE_EscapeFreezesAndEachEnterAdvancesExactlyOneStep()
         {
             StartRun("11503");PrepareRealSettlement07(100);
+            // V1.1.7 (N1-E 7): the frame that lays the scene, submits and ends the stage is long on a busy machine, and its time counted
+            // for the receipt, which had played before the first key. The interface stands still until that frame is over.
+            app.enabled=false;yield return null;yield return null;app.enabled=true;
             var clock=app.GetComponent<Art07SettlementReveal>();long settled=app.Session.ActionSequence;
             byte[] bytes=File.ReadAllBytes(app.SaveLocation);
             using(var keys=new RoutedKeyboard())

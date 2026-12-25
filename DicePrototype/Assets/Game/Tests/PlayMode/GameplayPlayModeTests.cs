@@ -409,7 +409,7 @@ namespace DiceCraft.Tests
         private void StartRun(string seed)
         {
             Click("NewRun");
-            FindActive<TMP_InputField>("SeedInput").text = seed;
+            SeedField117().text = seed;
             Click("StartNew");
             Assert.That(app.Session.State, Is.Not.Null);
             Assert.That(app.Session.State.seed, Is.EqualTo(uint.Parse(seed)));
