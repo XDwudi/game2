@@ -20,10 +20,10 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         /// <summary>A hand of every set with a trait that triggers it and one that does not (the face of each die, from 1); the
-        /// elite set's trait counts the permanent dice, so every hand of three triggers it.</summary>
+        /// elite set's trait counts the permanent dice: its own three trigger it, and with three more bought it does not.</summary>
         private static readonly (string set, int[] hit, int[] miss)[] TraitHands117 =
         {
-            ("red", new[] { 1, 2, 4, 4, 5 }, new[] { 3, 3, 5, 6, 6 }), ("elite", new[] { 2, 3, 5 }, null),
+            ("red", new[] { 1, 2, 4, 4, 5 }, new[] { 3, 3, 5, 6, 6 }), ("elite", new[] { 2, 3, 5 }, new[] { 2, 3, 5, 5, 6, 1 }),
             ("ladder", new[] { 1, 1, 1, 1, 1 }, new[] { 1, 1, 4, 4, 4 }), ("pairs", new[] { 2, 2, 3, 3, 5 }, new[] { 2, 2, 3, 4, 5 }),
             ("gold", new[] { 6, 2, 3, 3, 5 }, new[] { 5, 2, 3, 3, 5 }), ("oct", new[] { 1, 3, 5, 7, 8 }, new[] { 7, 7, 1, 3, 5 }),
         };
@@ -52,13 +52,15 @@ namespace DiceCraft.Tests
             W7bHold116(x, cards); var set = app.Config.startingSets.Single(q => q.id == x.startingSetId);
             x.controllerSlotPurchases = set.maxOrdinaryControllerSlots - set.initialControllerSlots; x.controllerSlots = set.maxOrdinaryControllerSlots;
         }
-        /// <summary>The first hand of a set's run with every die thrown and locked on the given faces.</summary>
+        /// <summary>The first hand of a set's run with every die thrown and as many as the submission takes locked, on the given
+        /// faces; more faces than the set has dice add standard dice to it.</summary>
         private RunState TraitHand117(string set, int[] faces, Action<RunState> edit = null, params string[] cards)
         {
-            var s = SetRun117(set); Core116(s, CommandKind.StartStage); Core116(s, CommandKind.Roll);
+            var s = SetRun117(set); if (faces.Length > s.State.dice.Count) s = W7bEdit116(s, x => { while (x.dice.Count < faces.Length) x.dice.Add(DiceFactory.CreateStandard(app.Config, x.nextDieSerial++)); });
+            Core116(s, CommandKind.StartStage); Core116(s, CommandKind.Roll);
             return Locked117(s, faces, x => { if (cards.Length > 0) SetHold117(x, cards); edit?.Invoke(x); }).State;
         }
-        /// <summary>The hand in progress with every die thrown and locked on the given faces (from 1).</summary>
+        /// <summary>The hand in progress with every die thrown on the given faces (from 1) and as many as the submission takes locked.</summary>
         private GameSession Locked117(GameSession s, int[] faces, Action<RunState> edit = null)
             => W7bEdit116(s, x =>
             {
@@ -66,9 +68,9 @@ namespace DiceCraft.Tests
                 x.hand.currentResults.Clear(); x.hand.orderedLockedIds.Clear(); x.phase = "Selecting";
                 for (int i = 0; i < x.dice.Count; i++)
                 {
-                    var face = x.dice[i].faces[faces[i] - 1];
-                    x.hand.currentResults.Add(new DieHandState { dieId = x.dice[i].dieId, currentFaceId = face.faceId, currentPip = face.permanentPip, currentColor = face.baseColor, hasRolled = true, isLocked = true });
-                    x.hand.orderedLockedIds.Add(x.dice[i].dieId);
+                    var face = x.dice[i].faces[faces[i] - 1]; bool locked = i < x.stage.capacity;
+                    x.hand.currentResults.Add(new DieHandState { dieId = x.dice[i].dieId, currentFaceId = face.faceId, currentPip = face.permanentPip, currentColor = face.baseColor, hasRolled = true, isLocked = locked });
+                    if (locked) x.hand.orderedLockedIds.Add(x.dice[i].dieId);
                 }
                 edit?.Invoke(x);
             });
