@@ -96,6 +96,15 @@
 - **琉璃风格的道具名**（跑 `PLAY_V24_SC16_SE04_Glass` 时发现，S1 带来的）：道具高方格的名字没有用卡牌名的标题字体，与旁边的卡牌不一致。`ItemCell117` 里补上 `TextRole.CardName`，只影响琉璃。
 - **旧名**：两份文档已改成五个新名字。`asset_map.json` 第 465、497、505 行只是图片的说明文字，没有动。
 
+## 规则包合入后还失败的 PlayMode 用例
+
+1080p 全量在 `75daa2dff` 上跑过一次，634 项里失败 20 项；720p 跑的是受影响的 100 项，失败 10 项。都没有改测试。
+
+- **夹具里写着 p1.1.6**：`PLAY_V114_N1_L5RankText…`、`PLAY_V115_D06_AFormalFirstTierWin…`、`PLAY_V15_SE14_NormalMenuContinues…(100)`、`PLAY_V15_SE15_OrdinaryReceiptBlocks…`、`PLAY_V26_ReleaseNavigationSmoke…`。
+- **新局面板还是旧样子，放不下七套骰组，也没有深蓝和人海了**（N1 的事）：`PLAY_V115_D05_TheDifficultyRowFits…`、`PLAY_W7D_1_SixStyles…`、`PLAY_W7D_1_TheNewRunPanel…`、`PLAY_W7D_2_…`、`PLAY_W7D_3_…`、`PLAY_W8A_3_TheRedSetsText…`、`PLAY_V24_SC16_SE04_` 六个风格（只有新局面板两张图报错），以及只在 720p 失败的 `PLAY_V114_RES01…WindowInspection`。
+- **规则文字变了**：`PLAY_V24_TX06_DiceShopAndRewardDetails…`、`PLAY_V24_TX06_ShopOffersAndOwnedDetails…`。
+- **看得见的缺陷**：`PLAY_V117_S1_EveryGoodKeepsItsWords` 只在 720p 失败。U08 精雕的句子加上八面骰上限后变长，货架上放不下，于是一个字都不显示。给 `ShelfWords117` 加一条短句就能修，等定稿。
+- **和规则包无关**：`PLAY_V15_SE_EscapeFreezesAndEachEnterAdvancesExactlyOneStep`。它在同一帧里布置场景、提交、结束本关，这一帧超过 0.74 秒，结算动画就已经放完，后面的回车多走一步。S2 之前的 `66138aca4` 上单独跑也失败；机器空闲、前面有别的用例热身时通过。
 ## 字体
 
 标题字表现在缺“摆”“赛”（S1 已知），粗体字表缺“想”“赛”；“想”是本包新带来的，`DiceChineseBold` 里已经有这个字，画面正常。粗体字表里“干”“芦”“葫”不再用到。`tests/test_v21_title_chars.py` 仍因此失败，等文字定下来统一重新生成。
