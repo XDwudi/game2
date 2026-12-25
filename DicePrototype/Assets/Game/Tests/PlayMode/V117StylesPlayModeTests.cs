@@ -315,7 +315,7 @@ namespace DiceCraft.Tests
         {
             var errors = new List<string>(); var readings = new List<Reading117>(); yield return WithShopStyles117(Run);
             foreach (string theme in ScreenThemes24)
-                foreach (string label in new[] { "ItemsNote117", "ServicesNote117", "HandsNote117", "DiceNote117", "ServiceTag117", "ShortText11", "Name" })
+                foreach (string label in new[] { "ShelfCapacity071", "ItemsNote117", "ServicesNote117", "HandsNote117", "DiceNote117", "ServiceTag117", "ShortText11", "Name" })
                     if (!readings.Any(r => r.scope.StartsWith(theme + " ", StringComparison.Ordinal) && r.name == label)) errors.Add(theme + ": no " + label + " was measured");
             Finish117("contrast-shop.txt", readings, errors);
             IEnumerator Run()
@@ -326,7 +326,7 @@ namespace DiceCraft.Tests
                     foreach (string theme in ScreenThemes24)
                     {
                         yield return InStyle117(theme); yield return NoToast117(); Transform Zone(string name) => W14Main.Find(name);
-                        var notes = GameApp.GoodsZones117.Select(Zone).SelectMany(z => z.Cast<Transform>()).Where(t => t.gameObject.activeSelf && t.name.EndsWith("Note117", StringComparison.Ordinal)).Select(t => t.GetComponent<TextMeshProUGUI>());
+                        var notes = GameApp.GoodsZones117.Select(Zone).SelectMany(z => z.Cast<Transform>()).Where(t => t.gameObject.activeSelf && t.name.EndsWith("Note117", StringComparison.Ordinal)).Append(Zone("ControllerShelf").Find("ShelfCapacity071")).Select(t => t.GetComponent<TextMeshProUGUI>());
                         var plaques = Zone("ShopServices").Cast<Transform>().Where(t => t.gameObject.activeSelf && t.name.StartsWith("Product_", StringComparison.Ordinal)).SelectMany(t => t.GetComponentsInChildren<TextMeshProUGUI>(false)).Where(t => t.name == "Name" || t.name == "ShortText11" || t.name == "ServiceTag117");
                         yield return Measure117(theme + (full ? " full" : " early"), notes.Concat(plaques).ToArray(), readings);
                         yield return StyleShot117(theme + "-words-" + (full ? "full" : "early"));
