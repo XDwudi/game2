@@ -74,6 +74,21 @@ namespace DiceCraft.Tests
             typeof(DiceTable).GetField("elapsed",hidden).SetValue(app.table,seconds-Time.unscaledDeltaTime);
             typeof(DiceTable).GetMethod("Update",hidden).Invoke(app.table,null);
         }
+        private static readonly float[] A2RollTimes={.06f,.25f,.43f,.62f,.79f};
+        /// <summary>The next frame on which A2RollAt puts the roll at exactly those times. It takes the frame's length off and
+        /// Update adds it again; for some lengths (most over 0.12 s) the sum is one rounding step away, and at 60 ms two of these
+        /// dice lie in one another with their tops level, where one step decides which of them a pixel shows.</summary>
+        private static IEnumerator A2ExactFrame()
+        {
+            bool Exact()
+            {
+                float frame=Time.unscaledDeltaTime;
+                foreach(float at in A2RollTimes){float start=(float)(at-frame);if((float)(start+frame)!=at)return false;}
+                return true;
+            }
+            int waited=0;while(!Exact()&&waited<2000){waited++;yield return null;}
+            Assert.That(Exact(),Is.True,"a frame that gives the roll times exactly");
+        }
 
         [UnityTest] public IEnumerator PLAY_V117_A2_1_SixSidedWalk()
         {
@@ -118,7 +133,7 @@ namespace DiceCraft.Tests
                     app.table.FinishRoll();app.table.FinishLayoutTransitions();A2TableShot(dir,theme+"-20-table-rest");
                     app.table.Hide();
                     for(int i=0;i<24;i++)app.table.ShowStaticPreview07("A2P"+i,dice[i],A2Cell(i),Quaternion.Euler(20+i*37,25+i*53,15+i*71),1.25f);
-                    A2TableShot(dir,theme+"-21-table-tilted");app.table.HidePreview();yield return null;
+                    A2TableShot(dir,theme+"-21-table-tilted");app.table.HidePreview();yield return null;yield return A2ExactFrame();
                     bool still=app.table.ReducedMotion,stillUi=UiKit.ReducedMotion;
                     try
                     {
@@ -127,7 +142,7 @@ namespace DiceCraft.Tests
                         for(int i=0;i<24;i++)app.table.Display(dice[i],A2Hand(dice[i],i%6),A2Cell(i),1.1f);
                         for(int i=0;i<24;i++)app.table.Display(dice[i],A2Hand(dice[i],(i+1+i/6)%6),A2Cell((i+3)%24),1.1f);
                         app.table.BeginRoll(.9f);
-                        foreach(int ms in new[]{60,250,430,620,790}){A2RollAt(ms/1000f);A2TableShot(dir,theme+"-22-table-roll-"+ms.ToString("000"));}
+                        foreach(float at in A2RollTimes){A2RollAt(at);A2TableShot(dir,theme+"-22-table-roll-"+Mathf.RoundToInt(at*1000).ToString("000"));}
                         app.table.FinishRoll();A2TableShot(dir,theme+"-23-table-rolled");
                     }
                     finally{app.table.ReducedMotion=still;UiKit.ReducedMotion=stillUi;}
