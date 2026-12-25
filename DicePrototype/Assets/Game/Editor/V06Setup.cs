@@ -101,7 +101,7 @@ namespace DiceCraft.Editor
             // Verified against the installed 6000.6.7f1 modules: Windows x64=0;
             // MacOSArchitecture x64=0, ARM64=1, x64ARM64=2.
             architecture.intValue=platformName=="macOS"?2:0;
-            var development=settings.FindPropertyRelative("m_Development");if(development==null)throw new InvalidOperationException("Development option missing.");development.boolValue=true;
+            var development=settings.FindPropertyRelative("m_Development");if(development==null)throw new InvalidOperationException("Development option missing.");development.boolValue=false; // V1.1.7 (S2, F6): a delivery is not a Development build
             var compression=settings.FindPropertyRelative("m_CompressionType");if(compression!=null)
             {
                 var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("UnityEditor.Compression")).FirstOrDefault(t=>t!=null);

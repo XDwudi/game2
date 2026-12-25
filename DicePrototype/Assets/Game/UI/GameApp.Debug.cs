@@ -46,6 +46,7 @@ namespace DiceCraft
 
         public bool UnlockDebug(string password)
         {
+            if(!DebugAccess117.Available)return false; // V1.1.7 (S2, F6)
             if(!string.Equals(password,"XD is god",StringComparison.Ordinal))return false;
             DebugUnlocked=true;return true;
         }

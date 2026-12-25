@@ -157,7 +157,7 @@ namespace DiceCraft
             UiKit.Button(p,"MainMenu","保存并返回主菜单",820,625,720,60,ReturnMenu);
             UiKit.Button(p,"DisplaySettings","显示与分辨率",40,380,720,58,ShowDisplaySettings);
             UiKit.Button(p,"PauseHandbook","牌型与颜色手册 [H]",820,380,720,58,ShowHandbook,ViewState!=null&&!Session.HasPendingSave);
-            DebugAccess(p);
+            if(DebugAccess117.Available)DebugAccess(p);
             UiKit.Text(p,"SavePath","存档："+saves.SavePath,40,690,1500,60,18,UiKit.Muted);
         }
         private void ShowDie(string id)

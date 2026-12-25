@@ -137,14 +137,14 @@ namespace DiceCraft
         /// </summary>
         public void RevealDebugAccess11()
         {
-            if(debugAccessRevealed11)return;
+            if(debugAccessRevealed11||!DebugAccess117.Available)return; // V1.1.7 (S2, F6): not in the packages for players
             debugAccessRevealed11=true;
             if(SettingsPageOpen11){rebindingAction07=null;settingsNotice07="";settingsTab07=2;ShowSettings07();}
         }
-        private bool DebugAccessVisible11=>debugAccessRevealed11||DebugUnlocked;
+        private bool DebugAccessVisible11=>DebugAccess117.Available&&(debugAccessRevealed11||DebugUnlocked);
         private bool DebugRevealChord11(Keyboard keyboard)
         {
-            if(keyboard==null||debugAccessRevealed11||!SettingsPageOpen11||!keyboard.dKey.wasPressedThisFrame)return false;
+            if(!DebugAccess117.Available||keyboard==null||debugAccessRevealed11||!SettingsPageOpen11||!keyboard.dKey.wasPressedThisFrame)return false;
             bool ctrl=keyboard.leftCtrlKey.isPressed||keyboard.rightCtrlKey.isPressed,shift=keyboard.leftShiftKey.isPressed||keyboard.rightShiftKey.isPressed;
             if(!ctrl||!shift)return false;
             RevealDebugAccess11();return true;
