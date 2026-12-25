@@ -192,17 +192,19 @@ namespace DiceCraft
         private void DrawTall114(Transform t, CardFace13 card, Rect inner, CardSize13 size, string rarity, Color tint, string title, CardCopy114 copy)
         {
             var frame = (Image)t.GetComponent<Button>().targetGraphic;
-            var content = RarityRing13(t, "RarityFrame13", inner, tint);
+            var content = card.trait ? inner : RarityRing13(t, "RarityFrame13", inner, tint);
             float x = content.x + 3, w = content.width - 6, y = content.y + 3;
             // Half the gem straddles the ring. It gets its own vertical band before the title.
             RarityGem13(t, rarity, tint, content.center.x, inner.y + 2, 20);
-            y = Mathf.Max(y, inner.y + 13);
+            if (!card.trait) y = Mathf.Max(y, inner.y + 13);
             bool hasOrdinal = size == CardSize13.Table && card.ordinal > 0;
             // v1.1.6 (W7c): one enchantment keeps its badge at the end of the name row; two or more take a row of their own.
             var enchants = FaceEnchantments116(card);
             bool diamond = FaceStar116(card) == 2;
             float left = hasOrdinal ? OrdinalSize114(card.ordinal, 24) + 2 : 0, right = !diamond && enchants.Length == 1 ? 32 : 0;
             if (hasOrdinal) OrdinalDisc13(t, card.ordinal, x, y + 1, left - 2);
+            // V1.1.7 N1-B: the trait's tag stands where a card of the row has its number.
+            if (card.trait) left = TraitTag117(t, false, s => new Vector2(x, y + (30 - s.y) * .5f)).width + 4;
             if (right > 0) CardEnchant13(t, card, x + w - 30, y + 1, 28);
             var name = FitLine13(t, "Name", title, x + left, y, w - left - right, 22, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, role: TextRole.CardName);
             if (hasOrdinal && right > 0)
@@ -370,8 +372,10 @@ namespace DiceCraft
             var frame = (Image)t.GetComponent<Button>().targetGraphic;
             float block = Mathf.Min(76, inner.height - 10);
             var artBox = new Rect(inner.x + 3, inner.center.y - block * .5f, block, block);
-            var picture = RarityRing13(t, "RarityFrame13", artBox, tint);
+            var picture = card.trait ? new Rect(artBox.x + 1, artBox.y + 1, block - 2, block - 2) : RarityRing13(t, "RarityFrame13", artBox, tint);
             CardArt13(t, card, picture.x + 1, picture.y + 1, Mathf.Min(picture.width, picture.height) - 2, true);
+            // V1.1.7 N1-B: the trait's tag on the top edge of the picture at its left end, half above it.
+            if (card.trait) TraitTag117(t, false, s => new Vector2(artBox.x, Mathf.Max(2, artBox.y - s.y * .5f)));
             RarityGem13(t, rarity, tint, artBox.center.x, artBox.yMax, 16);
             // v1.1.6 (W7c): "唯一" on the top edge of the picture block at its right end, half above it (inside the picture it
             // would cover over a third of a 720p picture); the gem keeps the foot of the block, the star mark the card's
@@ -689,7 +693,10 @@ namespace DiceCraft
         private bool ShowCardHover114(Component anchor, string owner)
         {
             if (ViewState == null) return false;
-            var item = ViewState.controllers.FirstOrDefault(c => c.instanceId == owner);
+            // V1.1.7 N1-B: the trait reads as its card at one star does, under its own name and first line, without the rows of a
+            // card that can be merged, turned into a diamond or sold.
+            bool trait = TraitView117.IsTrait(owner);
+            var item = trait ? TraitItem117() : ViewState.controllers.FirstOrDefault(c => c.instanceId == owner);
             bool held = item != null;
             if (!held) item = ViewState.shop?.offers.FirstOrDefault(o => o.offerId == owner)?.controller;
             if (item == null) return false;
@@ -697,8 +704,8 @@ namespace DiceCraft
             int star = item.star == 2 ? 2 : 1;
             var copy = CardCopy116(item.definitionId, star);
             if (copy == null) return false;
-            bool unique = CardFaceView116.IsUnique(Config, item.definitionId);
-            var face = InstanceFace114(item, held);
+            bool unique = !trait && CardFaceView116.IsUnique(Config, item.definitionId);
+            var face = trait ? TraitFace117() : InstanceFace114(item, held);
             const float width = 420, pad = 16;
             art07TooltipOwner = owner;
             var sheet = art07Tooltip = UiKit.Frame(overlay, "ContentTooltip", 0, 0, width, 1, UiKit.Paper, UiKit.Ink);
@@ -716,7 +723,8 @@ namespace DiceCraft
             var enchants = CardFaceView116.Enchantments(item);
             bool badgeRow = enchants.Length > 2;
             if (!badgeRow) EnchantBadges116(sheet, face, enchants, width - 44 - (enchants.Length - 1) * 30, 13, 26, 4, false);
-            Row("Name", NameOf(copy.id) + " · " + Art07Rarity(copy.id) + (star == 2 ? " · " + CardFaceView116.DiamondWord : ""), 25, true, badgeRow ? pad : 50 + Mathf.Max(0, enchants.Length - 1) * 30);
+            if (trait) { Row("Name", TraitView117.Name(Config, copy.id), 25, true); Row("TraitRule117", TraitRule117); }
+            else Row("Name", NameOf(copy.id) + " · " + Art07Rarity(copy.id) + (star == 2 ? " · " + CardFaceView116.DiamondWord : ""), 25, true, badgeRow ? pad : 50 + Mathf.Max(0, enchants.Length - 1) * 30);
             if (badgeRow) { EnchantBadges116(sheet, face, enchants, pad, y + 2, 26, 4, false); y += 32; }
             var badges = BadgeLines114(copy, DynamicValue114(face));
             float badgeX = pad;
@@ -744,7 +752,7 @@ namespace DiceCraft
             Row("Description", copy.effect, UiKit.ReadableSize114(20, 16));
             for (int i = 0; i < copy.tips.Length; ++i) Row("Tip114_" + i, copy.tips[i]);
             // v1.1.6 (W7c): two held one-star copies, the unique line, a one-star card's diamond preview.
-            if (held) Row("MergeHint116", CardFaceView116.MergeHint(Config, ViewState.controllers, item), 19.5f, true);
+            if (held && !trait) Row("MergeHint116", CardFaceView116.MergeHint(Config, ViewState.controllers, item), 19.5f, true);
             if (unique) Row("Unique116", CardFaceView116.UniqueNote(Config, star));
             // v1.1.6 (W7b): a card on offer that merges when it is taken previews that merge instead (the session's MergePreview):
             // the diamond's effect, its enchantments, the gold of the repeats, the growth it takes and the cards after it.
@@ -758,14 +766,14 @@ namespace DiceCraft
                 Row("MergeGrowth116", merge.growth);
                 Row("MergeCount116", merge.count);
             }
-            else if (star == 1)
+            else if (star == 1 && !trait)
             {
                 Row("DiamondPreviewTitle116", CardFaceView116.PreviewHeading(Config, unique), 19.5f, true);
                 Row("DiamondPreview116", CardCopy116(item.definitionId, 2).effect);
             }
             if (held) Row("ThisHand114", HandNote114(item));
             for (int i = 0; i < enchants.Length; i++) Row(i == 0 ? "Enchantment114" : "Enchantment114_" + i, EnchantLabel(enchants[i]));
-            if (held && ViewState.phase == "Shop") Row("Sale114", SaleText14(item));
+            if (held && !trait && ViewState.phase == "Shop") Row("Sale114", SaleText14(item));
             if (copy.more.Length > 0) Row("More", "点击看全部");
             var corners = new Vector3[4];
             ((RectTransform)anchor.transform).GetWorldCorners(corners);
@@ -809,13 +817,14 @@ namespace DiceCraft
             int star = item.star == 2 ? 2 : 1;
             var copy = CardCopy116(item.definitionId, star);
             if (copy == null) return false;
-            bool unique = CardFaceView116.IsUnique(Config, item.definitionId);
+            bool trait = TraitView117.IsTrait(item.instanceId); // V1.1.7 N1-B
+            bool unique = !trait && CardFaceView116.IsUnique(Config, item.definitionId);
             bool held = offer == null;
-            var face = InstanceFace114(item, held);
-            var panel = Art07Modal(NameOf(copy.id), 480, 180, 960, 720);
+            var face = trait ? TraitFace117() : InstanceFace114(item, held);
+            var panel = Art07Modal(trait ? TraitView117.Name(Config, copy.id) : NameOf(copy.id), 480, 180, 960, 720);
             DrawCard13(panel, "DetailCard", 24, 108, 220, 348, face, CardSize13.Shop, null, false);
-            string position = held ? CardPosition11(ViewState.controllers, item.instanceId) : null;
-            string rarity = Art07Rarity(item.definitionId);
+            string position = held && !trait ? CardPosition11(ViewState.controllers, item.instanceId) : null;
+            string rarity = trait ? "整局有效" : Art07Rarity(item.definitionId);
             var identity = UiKit.Text(panel, "DetailIdentity114", position == null ? rarity : position + " · " + rarity,
                 24, 468, 220, 56, UiKit.ReadableSize114(22, 18), LabelOn11(panel, UiKit.Ink), TextAlignmentOptions.Center);
             NoWrap11(identity);
@@ -826,6 +835,7 @@ namespace DiceCraft
             {
                 if (!string.IsNullOrWhiteSpace(text)) Art07DetailSection(list, id, title, text, ref y, 624, true);
             }
+            if (trait) Section("TraitRule117", TraitView117.Word, TraitRule117);
             Section("Skill", star == 2 ? "效果 · " + CardFaceView116.DiamondWord : "效果", copy.effect);
             // A17: the extra count belongs to C94's star. Use the signed cross-card note for
             // both boomerangs while keeping C158's own multiplier and cap examples at its star.
@@ -835,15 +845,16 @@ namespace DiceCraft
             // v1.1.6 (W7b): an offer that merges when it is taken shows that merge (the session's MergePreview) in place of the preview.
             var merge = held ? null : MergeLines116(offer);
             if (merge != null) Section("MergePreview116", merge.heading, string.Join("\n", merge.All.Skip(1)));
-            else if (star == 1) Section("DiamondPreview116", CardFaceView116.PreviewHeading(Config, unique), CardCopy116(item.definitionId, 2).effect);
+            else if (star == 1 && !trait) Section("DiamondPreview116", CardFaceView116.PreviewHeading(Config, unique), CardCopy116(item.definitionId, 2).effect);
             string current = held ? ControllerStateLabel(item, true) : Art07OfferState(item, forDetails: true);
-            if (held) current = string.Join("\n", new[] { current, CardFaceView116.MergeHint(Config, ViewState.controllers, item) }.Where(v => !string.IsNullOrWhiteSpace(v)));
+            if (held && !trait) current = string.Join("\n", new[] { current, CardFaceView116.MergeHint(Config, ViewState.controllers, item) }.Where(v => !string.IsNullOrWhiteSpace(v)));
             if (held && (item.definitionId == "C41" || item.definitionId == "C53"))
                 current = RandomDetail116(ViewSources.FirstOrDefault(s => s.emitterId == item.instanceId), current);
             var growth = GrowthNote114(item, held);
             if (growth != null) current = string.IsNullOrWhiteSpace(current) ? growth : current + "\n" + growth;
             if (held && PlayPhase11) current = string.Join("\n", new[] { current, HandNote114(item) }.Where(v => !string.IsNullOrEmpty(v)));
             Section("Current", "当前", current);
+            if (trait) { list.sizeDelta = new Vector2(list.sizeDelta.x, y + 16); return true; }
             // v1.1.6 (W7c): every enchantment, one line each in the order gained ("无附魔" without any).
             var enchants = CardFaceView116.Enchantments(item);
             string enchant = enchants.Length == 0 ? EnchantLabel("none") : string.Join("\n", enchants.Select(EnchantLabel));

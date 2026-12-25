@@ -41,6 +41,8 @@ namespace DiceCraft
         {
             public string contentId,category="controller",enchantment="none",value,label,text;
             public bool valueWarning,disabled,sold,menuCover;
+            /// <summary>V1.1.7 N1-B: the run's trait, not a card: a plate and a tag instead of paper, rarity and a number.</summary>
+            public bool trait;
             public ControllerInstance instance;
             public int ordinal;
             public long price=-1;
@@ -295,6 +297,7 @@ namespace DiceCraft
             Color tint=RarityTint13(rarity);if(card.disabled)tint=Dim13(tint);
             var edge=FrameInsets11(face);
             var inner=new Rect(edge.x,edge.w,Mathf.Max(1,w-edge.x-edge.z),Mathf.Max(1,h-edge.w-edge.y));
+            if(card.trait){rarity=null;inner=TraitPaper117(b,w,h,tile);}
             string title=goods&&!string.IsNullOrEmpty(card.label)?card.label:NameOf(card.contentId);
             string text=card.text??ShortText11(card.contentId);
             // v1.1.6 (W7c): a diamond prints the catalog's diamond words and has the diamond layer over its frame.
@@ -312,7 +315,8 @@ namespace DiceCraft
                 }
                 bool diamond = FaceStar116(card) == 2;
                 if (diamond) DiamondFrame116(t, w, h, edge, card.disabled);
-                if (tile) DrawTile114(t, card, inner, rarity, tint, title);
+                if (tile && card.trait) DrawTraitTile117(t, card, inner, title);
+                else if (tile) DrawTile114(t, card, inner, rarity, tint, title);
                 else if (compact) DrawCompact114(t, card, inner, rarity, tint, title, sample);
                 else DrawTall114(t, card, inner, size, rarity, tint, title, sample);
                 if (diamond) DiamondMark116(t, edge, card.disabled);

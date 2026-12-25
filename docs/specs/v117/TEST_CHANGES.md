@@ -107,3 +107,7 @@
 | EditMode：`Presentation/V116ShopLootViewTests.cs`，`Rules/{V06SourceBoundaryTests,V09GoldenTests,V113GoldenTests,V116RulesTests,V11GoldenTests}.cs`，`Session/V06SessionTests.cs`；PlayMode：`Art07CardReadabilityPlayModeTests.cs`、`Art07ShopInterestPlayModeTests.cs`、`Art07WalletPlayModeTests.cs`、`V114ActionsAndDragPlayModeTests.cs` | 调用三参数的 `ControllerRules.ResolveSources` | 调用四参数的版本，特性传 null 或那一局的 `trait`；`V114ActionsAndDrag` 有一处把 `List` 传进去，改成 `ToArray()` | N1-A：旧重载已删 |
 
 新增的用例：`Tests/PlayMode/V117TraitPlayModeTests.cs`。
+
+### N1-B 特性牌
+
+没有改旧期望。在 `Tests/PlayMode/V117TraitPlayModeTests.cs` 里加了 5 项：`…TheTraitCardStandsLeftOfTheCardsAndTakesNoSlot`、`…TheTraitCardIsNotDraggedSoldOrChosen`、`…TheTraitsHoverAndDetailsReadAsItsCardAtOneStar`、`…TheTraitCardActsAsTheLeftmostCard`、`…TheHalvingBossesChangeTheTraitLikeACard`。

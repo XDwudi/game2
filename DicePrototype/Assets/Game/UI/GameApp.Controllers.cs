@@ -201,6 +201,8 @@ namespace DiceCraft
                 target = boundary > sourceSlot114 ? boundary - 1 : boundary;
                 break;
             }
+            // V1.1.7 N1-B: over the trait, or the gap right of it, a card goes before the first card; nothing goes before the trait.
+            if (target < 0 && TryCardBounds07(ControllerRules.TraitSourceId, out var trait) && point.y >= trait.yMin && point.y <= trait.yMax && point.x >= trait.xMin && point.x <= dragSlots114[0].bounds.xMin) target = 0;
             SetControllerVacancy114(target);
             if (consequence114 != null && consequence114.gameObject.activeSelf) PositionDragConsequence114();
         }

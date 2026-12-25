@@ -245,20 +245,23 @@ namespace DiceCraft
         private enum CardMode11{Full,Text,Mini}
         private void DrawCards11()
         {
-            var s=ViewState;var l=L11;int count=s.controllers.Count;
+            // V1.1.7 N1-B: the trait has the first cell of the row; it is no card, so the counts and the slots leave it out.
+            var s=ViewState;var l=L11;int count=s.controllers.Count,lead=HasTrait117?1:0,cells=count+lead;
             const float strip=56,gap=12;
             int empty=count>7?0:Math.Max(0,s.controllerSlots-ControllerRules.OrdinaryUsed(s.controllers,Config));
-            float cardW=count==0?0:Mathf.Min(216,(l.cards.width-empty*(strip+gap)-gap*(count-1))/count);
+            float cardW=cells==0?0:Mathf.Min(216,(l.cards.width-empty*(strip+gap)-gap*(cells-1))/cells);
             // CP1 K3: seven slotless cards and seven empty slots can leave just 129 units per card. Below the
             // original full-size width, use the existing two-row layout for a diamond's name and tag. Keep every
             // empty slot visible after the last card; there are at most two cards in that row in this case.
-            bool mini=count>7 || (count>=6 && cardW<180 && s.controllers.Any(c=>c.star==2));
+            // The trait's name and tag need the same width.
+            bool mini=cells>7 || (cells>=6 && cardW<180 && (lead>0 || s.controllers.Any(c=>c.star==2)));
             if(mini)
             {
-                int shown=count>10?9:count;float cw=(l.cards.width-4*12)/5,ch=(l.cards.height-10)/2;
-                for(int i=0;i<shown;i++)DrawTableCard11(s.controllers[i],l.cards.x+i%5*(cw+12),l.cards.y+i/5*(ch+10),cw,ch,CardMode11.Mini);
-                if(empty>0) DrawEmptySlots116(l.cards.x+(count-5)*(cw+gap),l.cards.y+ch+10,l.cards.xMax,ch,empty);
-                if(count>10)
+                int shown=cells>10?9:cells;float cw=(l.cards.width-4*12)/5,ch=(l.cards.height-10)/2;
+                if(lead>0)DrawTraitCard117(main,l.cards.x,l.cards.y,cw,ch,CardSize13.Compact);
+                for(int i=lead;i<shown;i++)DrawTableCard11(s.controllers[i-lead],l.cards.x+i%5*(cw+12),l.cards.y+i/5*(ch+10),cw,ch,CardMode11.Mini);
+                if(empty>0) DrawEmptySlots116(l.cards.x+(cells-5)*(cw+gap),l.cards.y+ch+10,l.cards.xMax,ch,empty);
+                if(cells>10)
                 {
                     var all=UiKit.Button(main,"AllControllerStates","全部 "+count+" 张卡牌 >",l.cards.x+4*(cw+12),l.cards.y+ch+10,cw,ch,ShowControllerOrder);
                     var label=all.GetComponentInChildren<TextMeshProUGUI>();label.fontSize=22;label.textWrappingMode=TextWrappingModes.NoWrap;
@@ -266,6 +269,7 @@ namespace DiceCraft
                 return;
             }
             float x=l.cards.x;
+            if(lead>0){DrawTraitCard117(main,x,l.cards.y,cardW,l.cards.height,CardSize13.Table);x+=cardW+gap;}
             for(int i=0;i<count;i++){DrawTableCard11(s.controllers[i],x,l.cards.y,cardW,l.cards.height,CardMode11.Full);x+=cardW+gap;}
             DrawEmptySlots116(x,l.cards.y,l.cards.xMax,l.cards.height,empty);
         }
