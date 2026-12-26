@@ -1,0 +1,36 @@
+scope	label	text	ink	fill	ratio	worst5%	glyphs
+swiss before	TraitTagLabel116	特性	#000000	#E80D16	4.50	4.50	4.50
+swiss before	Name	三三得九	#FCF1E0	#220000	17.60	17.60	17.30
+swiss before	ShortText11	每多一种 / 成对点数 ×2	#FCF1E0	#220000	17.60	17.60	14.66
+swiss before	State	得分 ×2 起	#FCF1E0	#CF0B11	5.07	5.07	5.07
+sancai before	TraitTagLabel116	特性	#3A2211	#EBA540	7.05	7.05	7.03
+sancai before	Name	三三得九	#F8ECD2	#533516	9.49	9.49	9.38
+sancai before	ShortText11	每多一种 / 成对点数 ×2	#F8ECD2	#533516	9.49	9.49	7.88
+sancai before	State	得分 ×2 起	#3A2211	#E49631	6.14	6.14	6.13
+comic before	TraitTagLabel116	特性	#0A080A	#FBDC0D	14.59	14.59	14.20
+comic before	Name	三三得九	#FFF8E4	#2A260D	14.33	14.33	14.33
+comic before	ShortText11	每多一种 / 成对点数 ×2	#FFF8E4	#2A260D	14.33	14.33	11.87
+comic before	State	得分 ×2 起	#0A080A	#F5D009	13.22	13.22	12.87
+deco before	TraitTagLabel116	特性	#18130E	#E2B05A	9.30	9.30	9.17
+deco before	Name	三三得九	#F7E9CC	#352A16	11.70	11.70	11.59
+deco before	ShortText11	每多一种 / 成对点数 ×2	#F7E9CC	#352A16	11.70	11.70	9.70
+deco before	State	得分 ×2 起	#18130E	#D89D43	7.75	7.67	7.64
+glass before	TraitTagLabel116	特性	#1B1720	#F0BE53	10.25	10.25	10.27
+glass before	Name	三三得九	#F7EFDF	#382E26	11.57	11.57	11.04
+glass before	ShortText11	每多一种 / 成对点数 ×2	#F7EFDF	#382E26	11.57	11.57	9.54
+glass before	State	得分 ×2 起	#1B1720	#E3A63D	8.23	8.23	8.24
+swiss ten	TraitTagLabel116	特性	#000000	#E80D16	4.50	4.50	4.50
+swiss ten	Name	顺水推舟	#FCF1E0	#220000	17.60	17.60	17.60
+swiss ten	State	牌型倍率 +24.5	#000000	#EA5F51	6.25	6.25	6.25
+sancai ten	TraitTagLabel116	特性	#3A2211	#EBA540	7.05	7.05	7.03
+sancai ten	Name	顺水推舟	#F8ECD2	#533516	9.49	9.49	9.49
+sancai ten	State	牌型倍率 +24.5	#3A2211	#E87661	5.08	5.08	5.06
+comic ten	TraitTagLabel116	特性	#0A080A	#FBDC0D	14.59	14.59	14.20
+comic ten	Name	顺水推舟	#FFF8E4	#2A260D	14.33	14.33	14.33
+comic ten	State	牌型倍率 +24.5	#0A080A	#E65F4E	5.81	5.81	5.66
+deco ten	TraitTagLabel116	特性	#18130E	#E2B05A	9.30	9.30	9.17
+deco ten	Name	顺水推舟	#F7E9CC	#352A16	11.70	11.70	11.70
+deco ten	State	牌型倍率 +24.5	#18130E	#E25945	5.05	5.05	4.98
+glass ten	TraitTagLabel116	特性	#1B1720	#F0BE53	10.25	10.25	10.27
+glass ten	Name	顺水推舟	#F7EFDF	#382E26	11.57	11.57	11.57
+glass ten	State	牌型倍率 +24.5	#1B1720	#E16551	5.19	5.19	5.21

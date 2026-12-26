@@ -160,6 +160,27 @@
 
 新增的用例：`PLAY_V117_N1_TheCostsFitWithTheCandidateSlots`（`V117NewRunPlayModeTests.cs`）、`PLAY_V117_N1_TallItemCellsSayTheShelfsWords`（`V117ShopPlayModeTests.cs`）、`PLAY_V117_N1_TheResultRowCountsItemsInARunWithATrait` 和 `PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait`（`V117TraitPlayModeTests.cs`）。这四项先在改之前的界面上跑过（720p，`nunit-20261225-184727.xml`），四项都不过；其中高格子那项是因为“削点”还没有短句，报错停下，没有查到道具。
 
+### N1C 另外五套风格和小骰面
+
+依据：[briefs/N1C_STYLES.md](briefs/N1C_STYLES.md) 的 C1–C3。没有删用例，没有放宽阈值。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| PlayMode：`V116NewRunPlayModeTests.cs` `CheckFlatFace117`（新局面板的用例都用到） | 六面骰的金面上有金圈图 `GoldRim14`，普通面上没有 | 六面骰的面有自己的边：金面是 3 个单位的金色，普通面是一条看得见的细边，中间是没有贴图的纸色；任何面上都不许有 `GoldRim14`。加查：点的中心和面的中心相差不超过 0.6 像素。点数、颜色和八面骰的检查没有改 | C1：“金面是 3 单位宽的金边，不再套拉伸的金圈” |
+
+新增的用例，都在 `V117StylesPlayModeTests.cs`：
+
+- `PLAY_V117_N1C_TheNewRunPanelInSixStyles`
+- `PLAY_V117_N1C_ASmallFaceLooksTheSameOnThePanelAndOnTheShelf`
+- `PLAY_V117_N1C_ThePlayPageWithATraitInFiveStyles`
+- `PLAY_V117_N1C_TheShopAndTheResultsWithATraitInFiveStyles`
+- `PLAY_V117_N1C_TheShelfKeepsInsideItsFrameInSixStyles`
+- `PLAY_V117_N1C_TheShopsQuietWordsReadInSixStyles`
+
+对局那项拍“结算后”时，只放过一条：“×2”角标盖住特性名字的最后一个字。任务书写明这是已知的，不用改。
+
+在改之前的界面上跑过（720p）：`TheNewRunPanel…`、`TheShelf…` 不过，报的正是旧画法和越界（`nunit-20261225-223152.xml`）；`ASmallFace…` 在同一次里是空引用报错停下的，因为旧画法没有 `FacePaper117`，之后把用例改成报“没有边”，没有再到旧界面上跑；`TheShopAndTheResults…` 因为漫画和装饰的标签盖字不过（`nunit-20261225-221724.xml`）。`TheShopsQuietWords…` 在旧颜色上就通过，它是守着不退步的。
+
 ## A2 八面骰显示
 
 依据：[briefs/A2_D8_VIEW.md](briefs/A2_D8_VIEW.md)。没有删用例，没有放宽阈值。
