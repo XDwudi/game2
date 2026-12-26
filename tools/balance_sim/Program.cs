@@ -69,13 +69,14 @@ public static class Program
                 string setId = Arg(args, "--start-set", null);
                 if (setId == null || setId.StartsWith("--", StringComparison.Ordinal) || cfg.startingSets == null || !cfg.startingSets.Any(s => s != null && s.id == setId))
                 { Console.WriteLine("--start-set: unknown starting set " + (setId ?? "(missing)") + " (known: " + string.Join(", ", (cfg.startingSets ?? Array.Empty<StartingSetDefinition>()).Select(s => s.id)) + ")"); return 2; }
-                if (mode != "run" && mode != "trace") { Console.WriteLine("--start-set: only run and trace start runs; " + mode + " does not take a starting set"); return 2; }
+                if (mode != "run" && mode != "trace" && mode != "seeds") { Console.WriteLine("--start-set: only run, trace and seeds start runs; " + mode + " does not take a starting set"); return 2; }
                 Runner.StartSet = setId;
             }
             StartSet = Runner.StartSet ?? GameConfig.StandardSetId;
             // p1.1.6 W5C (RULES_DELTA 10): run --endless [--endless-max-groups N] plays every won run on in endless mode; run
             // --dump-won <dir> saves every won run at RunWon for the `endless` command, which takes --endless-max-groups too.
-            bool releaseTrace = mode == "trace" && args.Contains("--w9") && args.Contains("--full");
+            // p1.1.7 P1: `seeds` plays the same runs as trace --w9 --full and says which of them a release route can use.
+            bool releaseTrace = mode == "seeds" || mode == "trace" && args.Contains("--w9") && args.Contains("--full");
             if ((args.Contains("--w9") || args.Contains("--through-three")) && !releaseTrace)
             { Console.WriteLine("W9: use trace --w9 --full [--through-three | --endless]"); return 2; }
             if (args.Contains("--endless") && mode != "run" && !releaseTrace)
@@ -94,7 +95,7 @@ public static class Program
             // --grant: every id must exist (an item I.. or a card C..), so a typo cannot silently start runs without it.
             foreach (string gid in (Arg(args, "--grant", "") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
                 if (!(gid.StartsWith("I", StringComparison.Ordinal) ? cfg.consumables.Any(x => x.id == gid) : cfg.controllers.Any(x => x.id == gid.TrimEnd('*')))) { Console.WriteLine("--grant: unknown item or card " + gid); return 2; }
-            Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + (mode == "endless" || mode == "b11check" ? " withoutEndless=" + ConfigShaWithoutEndless + " difficulty=(the saved runs')" : " difficulty=" + Difficulty) + (mode == "run" || mode == "trace" ? " startSet=" + StartSet : "") + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
+            Console.WriteLine("config=" + path + " sha256=" + ConfigSha + " version=" + cfg.configVersion + (mode == "endless" || mode == "b11check" ? " withoutEndless=" + ConfigShaWithoutEndless + " difficulty=(the saved runs')" : " difficulty=" + Difficulty) + (mode == "run" || mode == "trace" || mode == "seeds" ? " startSet=" + StartSet : "") + " threads=" + Par.MaxDegreeOfParallelism + " args=" + string.Join(" ", args));
             switch (mode)
             {
                 case "verify": return Verify(int.Parse(Arg(args, "--n", "200000")), Arg(args, "--out", null));
@@ -109,6 +110,11 @@ public static class Program
                     Runner.Endless = args.Contains("--endless");
                     return Trace(uint.Parse(Arg(args, "--seed", "5000")), int.Parse(Arg(args, "--steps", "80")),
                         Arg(args, "--out", "trace.json"), args.Contains("--full"), releaseTrace, args.Contains("--through-three"));
+                // p1.1.7 P1: the lowest seed whose run meets every condition of a release route (tools/v117_record_traces.py).
+                case "seeds":
+                    Runner.Endless = args.Contains("--endless");
+                    return Seeds(uint.Parse(Arg(args, "--first", "5000")), int.Parse(Arg(args, "--count", "1")), Arg(args, "--need", ""),
+                        args.Contains("--through-three"), Arg(args, "--out", null));
                 // p1.1.6 W5C: the endless part of saved won runs (run --dump-won), under a configuration that may differ in `endless` only.
                 case "endless": return EndlessFromStates(Arg(args, "--states", null), Arg(args, "--out", null), path, args);
                 // p1.1.6 W5C (acceptance W5C-5): one saved won run's B11 measures done again with the rules core.
@@ -1441,9 +1447,88 @@ public static class Program
     /// <summary>Records a prefix for the historical tour, or all commands through the terminal phase for release verification.</summary>
     static int Trace(uint seed, int steps, string outPath, bool full, bool releaseTrace, bool throughThree)
     {
+        int code = BuildTrace(seed, steps, full, releaseTrace, throughThree, Console.Out, out var trace, out var log);
+        if (code != 0) return code;
+        var head = (List<Dictionary<string, object>>)trace["steps"];
+        File.WriteAllText(outPath, JsonSerializer.Serialize(trace,
+            new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        Console.WriteLine($"seed {seed}: wrote {head.Count} steps ({string.Join(",", head.GroupBy(s => (string)s["kind"]).Select(g => g.Key + "=" + g.Count()))}); run reached stage {log.reached}, won={log.won}");
+        return 0;
+    }
+
+    /// <summary>p1.1.7 P1: conditions of a release route besides the purchases of ReplayState116 and the marks of ReplayState117:
+    /// the run won its main line; the first three stages use only commands the settlement tests of PlayMode send (no targets,
+    /// items, sales or upgrades), with stages 1 and 3 ended by the player and not by the last submission.</summary>
+    const string NeedWon = "won", NeedPlainOpening = "plain-opening";
+    static readonly HashSet<string> PlainOpeningKinds = new HashSet<string>(StringComparer.Ordinal) { "NewRun", "StartStage", "ChooseChallenge", "Roll", "ConfirmLocks", "Reorder", "Submit", "EndStage", "Continue", "Buy", "LeaveShop" };
+    static readonly string[] KnownNeeds = { NeedWon, NeedPlainOpening, "merge-full", "diamond-upgrade", "d8-bought", "face-upgraded", "d8-face-upgraded", "d8-rolled-7", "d8-rolled-8", "d8-scored-7", "d8-scored-8" };
+
+    static bool PlainOpening(List<Dictionary<string, object>> steps)
+    {
+        int Settled(int stage) => steps.FindIndex(s => (int)s["stage"] == stage && (string)s["phase"] == "StageSettlement");
+        int first = Settled(1), third = Settled(3);
+        return first > 0 && third > 0 && (string)steps[first]["kind"] == "EndStage" && (string)steps[third]["kind"] == "EndStage"
+            && steps.Take(third + 1).All(s => PlainOpeningKinds.Contains((string)s["kind"]) && s["targetDieId"] == null && s["targetFaceId"] == null
+                && s["handId"] == null && ((int[])s["targetPips"]).Length == 0 && ((string[])s["targetFaceIds"]).Length == 0);
+    }
+
+    /// <summary>p1.1.7 P1 `seeds --difficulty .. --start-set .. [--through-three | --endless] --need a,b --first N --count M --out file`:
+    /// plays the seeds in ascending order, `--threads` of them at a time, and reports for each what its run has and what it
+    /// lacks. It stops at the end of the first batch with a usable seed and names the lowest one, so the answer does not depend
+    /// on the number of threads or on timing. Exit code 0 with a seed, 5 without one.</summary>
+    static int Seeds(uint first, int count, string needs, bool throughThree, string outPath)
+    {
+        var need = needs.Split(',', StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
+        foreach (string n in need) if (!KnownNeeds.Contains(n)) { Console.WriteLine("--need: unknown condition " + n + " (known: " + string.Join(", ", KnownNeeds) + ")"); return 2; }
+        if (count < 1) { Console.WriteLine("--count: at least one seed"); return 2; }
+        var tried = new List<Dictionary<string, object>>(); uint? found = null;
+        for (int done = 0; done < count && found == null; done += Par.MaxDegreeOfParallelism)
+        {
+            int size = Math.Min(Par.MaxDegreeOfParallelism, count - done); var rows = new Dictionary<string, object>[size]; int offset = done;
+            Parallel.For(0, size, Par, i => rows[i] = SeedRow(first + (uint)(offset + i), need, throughThree));
+            tried.AddRange(rows);
+            foreach (var row in rows)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(row, Compact));
+                if (found == null && (bool)row["ok"]) found = (uint)row["seed"];
+            }
+        }
+        var report = new Dictionary<string, object> { ["configVersion"] = cfg.configVersion, ["configSha256"] = ConfigSha, ["difficultyId"] = Difficulty, ["startingSetId"] = StartSet,
+            ["route"] = throughThree ? "through-three" : Runner.Endless ? "endless" : "main", ["need"] = need, ["first"] = first, ["seed"] = found, ["tried"] = tried };
+        if (outPath != null) File.WriteAllText(outPath, JsonSerializer.Serialize(report, Pretty));
+        Console.WriteLine(found == null ? $"seeds: none of {tried.Count} from {first} meets {string.Join(",", need)}" : $"seeds: {found} is the lowest usable seed from {first}");
+        return found == null ? 5 : 0;
+    }
+
+    static Dictionary<string, object> SeedRow(uint seed, string[] need, bool throughThree)
+    {
+        var row = new Dictionary<string, object> { ["seed"] = seed, ["ok"] = false }; var say = new StringWriter();
+        try
+        {
+            int code = BuildTrace(seed, 0, true, true, throughThree, say, out var trace, out var log);
+            if (code != 0) { row["error"] = say.ToString().Trim(); return row; }
+            var steps = (List<Dictionary<string, object>>)trace["steps"];
+            var has = new HashSet<string>(steps.Where(s => s.ContainsKey("purchase")).Select(s => (string)s["purchase"]), StringComparer.Ordinal);
+            has.UnionWith(steps.Where(s => s.ContainsKey("marks")).SelectMany(s => (string[])s["marks"]));
+            if (log.won) has.Add(NeedWon);
+            if (PlainOpening(steps)) has.Add(NeedPlainOpening);
+            var missing = need.Where(n => !has.Contains(n)).ToArray();
+            row["terminalPhase"] = trace["terminalPhase"]; row["finalStage"] = trace["finalStage"]; row["endlessStoppedAt"] = trace["endlessStoppedAt"]; row["steps"] = steps.Count;
+            row["has"] = has.OrderBy(x => x, StringComparer.Ordinal).ToArray(); row["missing"] = missing; row["ok"] = missing.Length == 0;
+        }
+        // A run the recorder refuses (it died before the checkpoint, or the endless part did not end) is a seed not to use.
+        catch (InvalidOperationException e) { row["error"] = e.Message; }
+        return row;
+    }
+
+    /// <summary>The run of a seed played by the bot and then replayed, command by command, on a fresh session. 0 = `trace` holds the
+    /// recording; any other value is Trace's exit code.</summary>
+    static int BuildTrace(uint seed, int steps, bool full, bool releaseTrace, bool throughThree, TextWriter say, out Dictionary<string, object> trace, out RunLog log)
+    {
+        trace = null;
         var runner = new Runner(cfg, P, new BotOptions()) { recorded = new List<Dictionary<string, object>>(),
             recordReleaseHashes = releaseTrace, stopAtFourthPreview = throughThree };
-        var log = runner.Play(seed);
+        log = runner.Play(seed);
         if (Runner.Endless)
         {
             var e = log.endless;
@@ -1454,13 +1539,14 @@ public static class Program
         }
         if ((log.fail ?? "").StartsWith("ERROR") || log.shopRejected != 0 || log.rejected != 0 || log.mispredicted != 0 || log.quoteMismatch != 0 || log.rollMismatch != 0)
         {
-            Console.WriteLine($"seed {seed}: trace run failed diagnostics: {log.fail}; shopRejected={log.shopRejected}; optionalRejected={log.rejected}; scoreMismatches={log.mispredicted}; quoteMismatches={log.quoteMismatch}; rollMismatches={log.rollMismatch}");
+            say.WriteLine($"seed {seed}: trace run failed diagnostics: {log.fail}; shopRejected={log.shopRejected}; optionalRejected={log.rejected}; scoreMismatches={log.mispredicted}; quoteMismatches={log.quoteMismatch}; rollMismatches={log.rollMismatch}");
             return 1;
         }
         var all = runner.recorded; var head = full ? all : all.Take(steps + 1).ToList();
-        if (!full && head.Count <= steps) { Console.WriteLine($"seed {seed}: run ended after {all.Count - 1} commands, fewer than {steps}"); return 3; }
-        if (!full && head.Any(s => (string)s["kind"] == "ReorderControllers")) { Console.WriteLine($"seed {seed}: opening uses ReorderControllers, pick another seed"); return 4; }
+        if (!full && head.Count <= steps) { say.WriteLine($"seed {seed}: run ended after {all.Count - 1} commands, fewer than {steps}"); return 3; }
+        if (!full && head.Any(s => (string)s["kind"] == "ReorderControllers")) { say.WriteLine($"seed {seed}: opening uses ReorderControllers, pick another seed"); return 4; }
         var replay = new GameSession(cfg, new MemorySaveStore()); int lootDecisions = 0, extraLootPicks = 0;
+        DiceCraft.Verification.ReplayStart117 start = null;
         // Fixed menu routes precede NewRun. Command-dependent overlays are inserted at the
         // actual boundary and do not add commands to the recording.
         var captureLabels = new List<string> { "menu", "handbook", "settings", "new-run", "stage-preview" };
@@ -1488,6 +1574,13 @@ public static class Program
                     throw new InvalidOperationException($"W9 state differs at step {i} {command.kind}");
                 head[i]["phase"] = result.receipt.phase;
                 head[i]["stage"] = replay.State.stage.stageIndex + 1;
+                // p1.1.7 P1: how the run started, and the steps that showed the eight-sided dice at work.
+                if (i == 0) start = DiceCraft.Verification.ReplayState117.Start(cfg, replay.State);
+                else
+                {
+                    var marks = DiceCraft.Verification.ReplayState117.Marks(cfg, state, command, replay.State);
+                    if (marks.Length > 0) head[i]["marks"] = marks;
+                }
             }
             if (full && i > 0)
             {
@@ -1530,8 +1623,8 @@ public static class Program
         if (replay.State.difficultyId != Difficulty) throw new InvalidOperationException("Trace replay started difficulty " + replay.State.difficultyId + ", not " + Difficulty);
         // p1.1.6 W5B: the NewRun step carries the starting set (null = none named, the standard set); the replay must start it.
         if (replay.State.startingSetId != StartSet) throw new InvalidOperationException("Trace replay started starting set " + replay.State.startingSetId + ", not " + StartSet);
-        Console.WriteLine($"trace replay: accepted={head.Count}, rejected=0, difficulty={replay.State.difficultyId}, startSet={replay.State.startingSetId}, initialLootDecisions={lootDecisions}, extraLootPicks={extraLootPicks}; full-run shopRejected={log.shopRejected}, scoreMismatches={log.mispredicted}, rollMismatches={log.rollMismatch}");
-        var trace = new Dictionary<string, object> { ["seed"] = seed, ["configVersion"] = cfg.configVersion, ["difficultyId"] = Difficulty, ["startingSetId"] = StartSet, ["policy"] = "balance_sim bot, legal commands only", ["steps"] = head };
+        say.WriteLine($"trace replay: accepted={head.Count}, rejected=0, difficulty={replay.State.difficultyId}, startSet={replay.State.startingSetId}, initialLootDecisions={lootDecisions}, extraLootPicks={extraLootPicks}; full-run shopRejected={log.shopRejected}, scoreMismatches={log.mispredicted}, rollMismatches={log.rollMismatch}");
+        trace = new Dictionary<string, object> { ["seed"] = seed, ["configVersion"] = cfg.configVersion, ["difficultyId"] = Difficulty, ["startingSetId"] = StartSet, ["policy"] = "balance_sim bot, legal commands only", ["steps"] = head };
         if (full)
         {
             if (releaseTrace)
@@ -1539,7 +1632,9 @@ public static class Program
                 trace["configSha256"] = ConfigSha;
                 trace["route"] = throughThree ? "through-three" : Runner.Endless ? "endless" : "main";
                 trace["endlessStoppedAt"] = replay.State.endlessStoppedAt;
-                Console.WriteLine("W9 captures: " + string.Join(", ", captureLabels));
+                trace["startDiceKinds"] = start.startDiceKinds; trace["startTraitId"] = start.startTraitId;
+                trace["startSlots"] = start.startSlots; trace["startSlotsUsed"] = start.startSlotsUsed; trace["startCards"] = start.startCards;
+                say.WriteLine("W9 captures: " + string.Join(", ", captureLabels));
             }
             if (throughThree ? replay.State.phase != "StagePreview" || replay.State.stage.stageIndex != 3 :
                 Runner.Endless ? replay.State.phase != GameSession.EndlessEndedPhase :
@@ -1550,9 +1645,6 @@ public static class Program
             trace["captureLabels"] = captureLabels;
             trace["finalStage"] = replay.State.stage.stageIndex + 1;
         }
-        File.WriteAllText(outPath, JsonSerializer.Serialize(trace,
-            new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
-        Console.WriteLine($"seed {seed}: wrote {head.Count} steps ({string.Join(",", head.GroupBy(s => (string)s["kind"]).Select(g => g.Key + "=" + g.Count()))}); run reached stage {log.reached}, won={log.won}");
         return 0;
     }
 

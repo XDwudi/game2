@@ -26,6 +26,12 @@ namespace DiceCraft.Verification
             public int setTierBefore=-1,setTierAfter=-1,endlessStoppedAt,endlessRecord;
             public List<string> stateHashes=new List<string>();
             public List<string> milestones=new List<string>();
+            // v1.1.7: the start of the run as the session holds it (ReplayState117.Start), the trait as the new-run dialog, the
+            // play page and the first shop print it (empty without a trait), the card slots taken then, and every mark as "step:mark".
+            public string[] startDiceKinds=Array.Empty<string>();
+            public string startTraitId="",newRunTrait="",traitCard="",shopCapacity="";
+            public int startSlots=-1,startSlotsUsed=-1,startCards=-1,shopSlotsUsed=-1,shopSlots=-1;
+            public List<string> marks=new List<string>();
             public bool isEditor;
             public int screenWidth,screenHeight,stepsSent,traceSteps,logErrors,finalStage;
             public string titleAtlasFormat="";
@@ -242,6 +248,13 @@ namespace DiceCraft.Verification
             string tier=string.IsNullOrEmpty(trace.steps[0].difficultyId)?"D1":trace.steps[0].difficultyId;
             measured.difficultyId=tier;measured.clearedTierBefore=app.HighestDifficultyCleared115;
             if(app.SelectedNewRunDifficulty115!=tier){ClickRelease(app,"Difficulty_"+tier);yield return Settle(app);}
+            string traitId=app.Config.StartingSet(set).traitControllerId??"";
+            if(traitId.Length>0)
+            {
+                measured.newRunTrait=ReleaseNode<TextMeshProUGUI>(app,"StartTrait117").GetParsedText();
+                if(!measured.newRunTrait.Contains(app.Config.Controller(traitId).displayName))
+                    throw new InvalidOperationException("The new-run dialog does not name the trait of the set: "+measured.newRunTrait);
+            }
             yield return CaptureReleaseControl(app,"new-run","StartNew");
             RequireReleaseSnapshot(app,menuState,"new-run before confirmation");
             ClickRelease(app,"StartNew");
@@ -249,6 +262,11 @@ namespace DiceCraft.Verification
             if(app.ViewState?.phase!="StagePreview"||app.ViewState.seed!=trace.seed||app.ViewState.difficultyId!=tier||app.ViewState.startingSetId!=set)
                 throw new InvalidOperationException("New run does not match the recorded seed, tier, set or opening.");
             VerifyReleaseStep116(app,trace.steps[0],measured,0);
+            var start=ReplayState117.Start(app.Config,app.Session.State);
+            VerifyStart117(trace,start);
+            measured.startDiceKinds=start.startDiceKinds;measured.startTraitId=start.startTraitId;
+            measured.startSlots=start.startSlots;measured.startSlotsUsed=start.startSlotsUsed;measured.startCards=start.startCards;
+            if(start.startTraitId!=traitId)throw new InvalidOperationException("The run does not hold the trait of its set.");
             yield return CaptureRelease(app,"stage-preview");
             for(int i=1;i<trace.steps.Length;i++)
             {
@@ -282,7 +300,7 @@ namespace DiceCraft.Verification
                             throw new InvalidOperationException("Pending dice changed before the recorded ConfirmLocks.");
                     }
                 }
-                var beforeBuy=kind==CommandKind.Buy?app.Session.State:null;
+                var beforeBuy=kind==CommandKind.Buy||kind==CommandKind.CustomDieUpgrade?app.Session.State:null;
                 if(kind==CommandKind.EnterEndless)
                     ClickRelease(app,"EnterEndless116");
                 else if(kind==CommandKind.Buy&&!string.IsNullOrEmpty(step.purchase))
@@ -311,10 +329,23 @@ namespace DiceCraft.Verification
                 }
                 yield return SettleReleaseStep116(app,i);
                 VerifyReleaseStep116(app,step,measured,i);
+                var marks=ReplayState117.Marks(app.Config,beforeBuy,ReleaseCommand116(step,kind),app.Session.State);
+                VerifyMarks117(trace,step,marks,i);
+                foreach(string mark in marks)measured.marks.Add(i.ToString(CultureInfo.InvariantCulture)+":"+mark);
                 string phase=app.ViewState.phase;
+                if(phase=="HandReady"&&app.ViewState.stage.stageKind=="normal"&&seen.Add("trait-card117"))
+                    measured.traitCard=TraitCardShown117(app,traitId);
+                if(phase=="Shop"&&app.ViewState.stage.stageKind=="normal"&&!app.LootPage15&&seen.Add("capacity117"))
+                {
+                    if(TraitCardShown117(app,traitId)!=measured.traitCard)throw new InvalidOperationException("The shop shows another trait than the play page.");
+                    measured.shopCapacity=ReleaseNode<TextMeshProUGUI>(app,"ControllerCapacity07").GetParsedText();
+                    measured.shopSlotsUsed=ControllerRules.OrdinaryUsed(app.ViewState.controllers,app.Config);measured.shopSlots=app.ViewState.controllerSlots;
+                    if(!measured.shopCapacity.Contains(measured.shopSlotsUsed+"/"+measured.shopSlots))
+                        throw new InvalidOperationException("The shop counts other card slots than the rules: "+measured.shopCapacity);
+                }
                 if(seen.Add(phase+"/"+app.ViewState.stage.stageKind))
                     yield return CaptureRelease(app,phase+"-"+app.ViewState.stage.stageKind);
-                if((trace.configVersion=="p1.1.4"||trace.configVersion=="p1.1.5"||trace.configVersion=="p1.1.6")&&phase=="Shop"&&app.ViewState.stage.stageKind=="normal"
+                if((trace.configVersion=="p1.1.4"||trace.configVersion=="p1.1.5"||trace.configVersion=="p1.1.6"||trace.configVersion=="p1.1.7")&&phase=="Shop"&&app.ViewState.stage.stageKind=="normal"
                     &&!app.Session.IsLootPending&&seen.Add("study114"))
                 {
                     var beforeShop=ReleaseSnapshot(app);
@@ -405,6 +436,33 @@ namespace DiceCraft.Verification
             }
         }
 
+        /// <summary>v1.1.7: a trace that says how its run started must start the same way here.</summary>
+        private static void VerifyStart117(Trace trace,ReplayStart117 start)
+        {
+            if(trace.startDiceKinds==null||trace.startDiceKinds.Length==0)return; // V26 smoke prefix.
+            var recorded=new ReplayStart117{startDiceKinds=trace.startDiceKinds,startTraitId=trace.startTraitId,startSlots=trace.startSlots,
+                startSlotsUsed=trace.startSlotsUsed,startCards=trace.startCards};
+            if(!recorded.Same(start))throw new InvalidDataException("The run starts differently. Expected "+recorded+", got "+start+".");
+        }
+
+        private static void VerifyMarks117(Trace trace,Step step,string[] marks,int index)
+        {
+            if(trace.startDiceKinds==null||trace.startDiceKinds.Length==0)return;
+            if(!marks.SequenceEqual(step.marks??Array.Empty<string>()))
+                throw new InvalidDataException($"Eight-sided dice at step {index} {step.kind}: expected [{string.Join(",",step.marks??Array.Empty<string>())}], got [{string.Join(",",marks)}].");
+        }
+
+        /// <summary>v1.1.7: the name on the trait card of the page, which is there exactly when the set has a trait.</summary>
+        private static string TraitCardShown117(GameApp app,string traitId)
+        {
+            var cards=app.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(false).Where(b=>b.name==GameApp.TraitCardName117).ToArray();
+            if(cards.Length!=(traitId.Length>0?1:0))throw new InvalidOperationException("Trait cards on the page: "+cards.Length+", set trait '"+traitId+"'.");
+            if(cards.Length==0)return "";
+            string name=cards[0].GetComponentsInChildren<TextMeshProUGUI>(false).Single(t=>t.name=="Name").GetParsedText();
+            if(name.Replace("\n","")!=app.Config.Controller(traitId).displayName)throw new InvalidOperationException("The trait card reads "+name+".");
+            return name.Replace("\n","");
+        }
+
         private static SessionCommand ReleaseCommand116(Step step,CommandKind kind)
         {
             return new SessionCommand
@@ -449,12 +507,14 @@ namespace DiceCraft.Verification
 #if UNITY_EDITOR
         // Run the exact trace decoder, command builder and hash normalizer in EditMode before building.
         // This checks the Unity/Core boundary only. It cannot replace the packaged UI replay.
-        public static int VerifyCoreTrace116(GameConfig cfg,string json,string endpoint,int stage)
+        // v1.1.7: it was VerifyCoreTrace116; it reads the traces of the running configuration and checks their start and marks too.
+        public static int VerifyCoreTrace117(GameConfig cfg,string json,string endpoint,int stage)
         {
             var trace=JsonUtility.FromJson<Trace>(json);
             var session=new GameSession(cfg,new MemorySaveStore());
             if(trace.configVersion!=cfg.configVersion||trace.terminalPhase!=endpoint)
                 throw new InvalidDataException("Trace version or endpoint differs.");
+            if(trace.startDiceKinds==null||trace.startDiceKinds.Length==0)throw new InvalidDataException("The trace does not say how its run started.");
             for(int i=0;i<trace.steps.Length;i++)
             {
                 var step=trace.steps[i];
@@ -465,7 +525,7 @@ namespace DiceCraft.Verification
                 if(kind==CommandKind.ConfirmLocks)
                     foreach(var id in command.dieIds)
                         if(!session.TogglePending(id))throw new InvalidDataException("Illegal pending die at step "+i);
-                var before=kind==CommandKind.Buy?session.State:null;
+                var before=kind==CommandKind.Buy||kind==CommandKind.CustomDieUpgrade?session.State:null;
                 var result=session.Execute(command);
                 if(!result.accepted||result.noChange||result.duplicate||result.pendingSave)
                     throw new InvalidDataException($"Rejected {i} {kind}: {result.error}");
@@ -475,6 +535,8 @@ namespace DiceCraft.Verification
                     throw new InvalidDataException($"W9 step {i} {kind} differs: expected {step.phase}/{step.stage} {step.stateHash}, got {after.phase}/{after.stage.stageIndex+1} {hash}.");
                 if(kind==CommandKind.Buy&&ReplayState116.Purchase(cfg,before,command.offerId,after)!=(step.purchase??""))
                     throw new InvalidDataException("Purchase differs at step "+i);
+                if(i==0)VerifyStart117(trace,ReplayState117.Start(cfg,after));
+                else VerifyMarks117(trace,step,ReplayState117.Marks(cfg,before,command,after),i);
             }
             if(session.State.phase!=endpoint||session.State.stage.stageIndex+1!=stage)
                 throw new InvalidDataException("Wrong terminal checkpoint.");

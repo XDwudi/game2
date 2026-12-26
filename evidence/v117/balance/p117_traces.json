@@ -1,0 +1,182 @@
+{
+  "schema": "v117-release-traces-1",
+  "configVersion": "p1.1.7",
+  "configSha256": "a8a2566b326367317704c264866ca214bb64f316972daf37a3691eca3de53491",
+  "tool": "tools/v117_record_traces.py",
+  "routes": [
+    {
+      "route": "D1_std_main",
+      "file": "p117_D1_std_main.json",
+      "sha256": "0a8e35839fd3e69b34dd2a26f58021f43d730a82cdb1893209f386a5fbb223bd",
+      "seed": 5000,
+      "firstSeed": 5000,
+      "need": [
+        "won",
+        "plain-opening"
+      ],
+      "steps": 322,
+      "terminalPhase": "RunWon",
+      "finalStage": 24,
+      "endlessStoppedAt": 0,
+      "milestones": [
+        "126:diamond-upgrade",
+        "285:diamond-upgrade"
+      ],
+      "marks": {
+        "face-upgraded": 7
+      }
+    },
+    {
+      "route": "D3_std_main",
+      "file": "p117_D3_std_main.json",
+      "sha256": "820144b552042d7c557241f4bb653679e6e7947865bd52708928b9ef684bf291",
+      "seed": 5000,
+      "firstSeed": 5000,
+      "need": [
+        "won"
+      ],
+      "steps": 435,
+      "terminalPhase": "RunWon",
+      "finalStage": 24,
+      "endlessStoppedAt": 0,
+      "milestones": [
+        "131:diamond-upgrade",
+        "347:diamond-upgrade"
+      ],
+      "marks": {
+        "face-upgraded": 8
+      }
+    },
+    {
+      "route": "D1_std_endless",
+      "file": "p117_D1_std_endless.json",
+      "sha256": "263a2d397a412e3a2cd1ba81ea6ae66944397bac2c9db7b2e8e2ae28e5cac66b",
+      "seed": 5347,
+      "firstSeed": 5347,
+      "need": [
+        "won",
+        "merge-full",
+        "diamond-upgrade"
+      ],
+      "steps": 519,
+      "terminalPhase": "EndlessEnded",
+      "finalStage": 27,
+      "endlessStoppedAt": 3,
+      "milestones": [
+        "140:merge-full",
+        "198:diamond-upgrade",
+        "373:endless-entry"
+      ],
+      "marks": {
+        "face-upgraded": 31
+      }
+    },
+    {
+      "route": "D1_oct_main",
+      "file": "p117_D1_oct_main.json",
+      "sha256": "31f67d067f6c9bb379484a99436195d4c94946d12707f1b4431dda8a7d9645bc",
+      "seed": 5000,
+      "firstSeed": 5000,
+      "need": [
+        "won",
+        "d8-bought",
+        "d8-face-upgraded",
+        "d8-rolled-7",
+        "d8-rolled-8",
+        "d8-scored-7",
+        "d8-scored-8"
+      ],
+      "steps": 276,
+      "terminalPhase": "RunWon",
+      "finalStage": 24,
+      "endlessStoppedAt": 0,
+      "milestones": [
+        "96:diamond-upgrade",
+        "240:diamond-upgrade"
+      ],
+      "marks": {
+        "d8-bought": 2,
+        "face-upgraded": 2,
+        "d8-face-upgraded": 2,
+        "d8-rolled-7": 11,
+        "d8-rolled-8": 17,
+        "d8-scored-7": 4,
+        "d8-scored-8": 4
+      }
+    },
+    {
+      "route": "D1_red_through-three",
+      "file": "p117_D1_red_through-three.json",
+      "sha256": "ed76a746bc2e1f4e2e6c8fb99d755a346532b5aa9504060cb17123f265f08d31",
+      "seed": 5000,
+      "firstSeed": 5000,
+      "need": [],
+      "steps": 44,
+      "terminalPhase": "StagePreview",
+      "finalStage": 4,
+      "endlessStoppedAt": 0,
+      "milestones": [],
+      "marks": {
+        "face-upgraded": 3
+      }
+    },
+    {
+      "route": "D1_elite_through-three",
+      "file": "p117_D1_elite_through-three.json",
+      "sha256": "287c3635426c54e4922c33d33117337521d9ecc84650f542be4c012482b20efc",
+      "seed": 5000,
+      "firstSeed": 5000,
+      "need": [],
+      "steps": 38,
+      "terminalPhase": "StagePreview",
+      "finalStage": 4,
+      "endlessStoppedAt": 0,
+      "milestones": [],
+      "marks": {}
+    },
+    {
+      "route": "D1_ladder_through-three",
+      "file": "p117_D1_ladder_through-three.json",
+      "sha256": "eb48cbcd5808744357773d249ea28f7cc5e8e804e270f4e0b7419886731cec96",
+      "seed": 5000,
+      "firstSeed": 5000,
+      "need": [],
+      "steps": 47,
+      "terminalPhase": "StagePreview",
+      "finalStage": 4,
+      "endlessStoppedAt": 0,
+      "milestones": [],
+      "marks": {
+        "face-upgraded": 1
+      }
+    },
+    {
+      "route": "D1_pairs_through-three",
+      "file": "p117_D1_pairs_through-three.json",
+      "sha256": "8f5f7a5f5fcc1881f95180bd32356227f2215f7e070757d0f5b55c90359f66d7",
+      "seed": 5000,
+      "firstSeed": 5000,
+      "need": [],
+      "steps": 36,
+      "terminalPhase": "StagePreview",
+      "finalStage": 4,
+      "endlessStoppedAt": 0,
+      "milestones": [],
+      "marks": {}
+    },
+    {
+      "route": "D1_gold_through-three",
+      "file": "p117_D1_gold_through-three.json",
+      "sha256": "d7aa33a732c31b0140be5010931c238f1eba0aabfa32c72fd1ad73dec7d769e2",
+      "seed": 5000,
+      "firstSeed": 5000,
+      "need": [],
+      "steps": 35,
+      "terminalPhase": "StagePreview",
+      "finalStage": 4,
+      "endlessStoppedAt": 0,
+      "milestones": [],
+      "marks": {}
+    }
+  ]
+}

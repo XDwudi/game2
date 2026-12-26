@@ -18,7 +18,12 @@ namespace DiceCraft.Verification
     /// </summary>
     public sealed partial class Art073CaptureTour:MonoBehaviour
     {
-        [Serializable]private sealed class Trace{public string configVersion=null,terminalPhase=null,route=null;public uint seed=0;public Step[] steps=null;}
+        [Serializable]private sealed class Trace
+        {
+            public string configVersion=null,terminalPhase=null,route=null;public uint seed=0;public Step[] steps=null;
+            // v1.1.7: how the recorded run started (ReplayState117.Start). A trace without startDiceKinds states nothing.
+            public string[] startDiceKinds=null;public string startTraitId=null;public int startSlots=-1,startSlotsUsed=-1,startCards=-1;
+        }
         [Serializable]private sealed class Step
         {
             public string kind=null,offerId=null,itemInstanceId=null,targetDieId=null,targetFaceId=null,handId=null;
@@ -31,6 +36,8 @@ namespace DiceCraft.Verification
             // W9: bound to the Core command at this position. Historical, non-release tours omit these.
             public string stateHash=null,phase=null,purchase=null;
             public int stage=0;
+            // v1.1.7: what the step showed of the eight-sided dice (ReplayState117.Marks); absent when nothing.
+            public string[] marks=null;
         }
         [Serializable]private sealed class Report
         {

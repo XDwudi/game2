@@ -1,0 +1,2821 @@
+{
+  "baselineCommit": "fc8c471b0f37635d8a60faafab8164af33099dbf",
+  "beforeSha256": "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76",
+  "afterSha256": "a8a2566b326367317704c264866ca214bb64f316972daf37a3691eca3de53491",
+  "changes": [
+    {
+      "path": "/bossModifiers/6/details",
+      "before": "第 1 掷免费，同手重掷每次 2 金币；道具、附魔、再来三次给的额外投掷也要付费；遥控骰子也算一次投掷",
+      "after": "第 1 掷免费；道具、附魔、再来三次给的额外投掷也要付费；遥控骰子也算一次投掷"
+    },
+    {
+      "path": "/bossModifiers/6/shortText",
+      "before": "每手第2次掷骰起，每次付2金币。",
+      "after": "每手第2次掷骰起，每次付2金币，不够就不能重掷。"
+    },
+    {
+      "path": "/bossModifiers/8/description",
+      "before": "4~6点的提交骰子被封印（不计分，仍算牌型）。",
+      "after": "4点以上的提交骰子被封印（不计分，仍算牌型）。"
+    },
+    {
+      "path": "/bossModifiers/8/shortText",
+      "before": "4~6点的提交骰子被封印（不计分，仍算牌型）。",
+      "after": "4点以上的提交骰子被封印（不计分，仍算牌型）。"
+    },
+    {
+      "path": "/bossModifiers/15/description",
+      "before": "每一手开始时，随机1件卡牌本手失效。",
+      "after": "每一手开始时，随机1张卡牌本手失效。"
+    },
+    {
+      "path": "/bossModifiers/15/shortText",
+      "before": "每手随机1件卡牌本手失效。",
+      "after": "每手随机1张卡牌本手失效。"
+    },
+    {
+      "path": "/bossModifiers/17/hint",
+      "before": "用增加提交补次数",
+      "after": "用加赛一手补次数"
+    },
+    {
+      "path": "/bossModifiers/23/hint",
+      "before": "用增加提交补次数",
+      "after": "用加赛一手补次数"
+    },
+    {
+      "path": "/bossModifiers/25/details",
+      "before": "成长卡从起步值往上长的部分减半；成长继续积累，实际等级也保留",
+      "after": "起步值不减；成长继续积累，实际等级也保留"
+    },
+    {
+      "path": "/bossModifiers/25/shortText",
+      "before": "成长值减半，牌型、颜色按低3级计算。",
+      "after": "成长卡长出的部分减半，牌型、颜色按低3级计算。"
+    },
+    {
+      "path": "/bossModifiers/27/description",
+      "before": "附魔全部失效，点数最大的一颗提交骰子被封印。",
+      "after": "卡牌的附魔本关失效（不占栏位除外），点数最大的一颗提交骰子被封印。"
+    },
+    {
+      "path": "/bossModifiers/27/details",
+      "before": "不占栏位附魔仍然有效；同点只封最左边一颗，被封印仍算牌型",
+      "after": "同点只封最左边一颗，被封印仍算牌型"
+    },
+    {
+      "path": "/bossModifiers/27/shortText",
+      "before": "附魔全部失效，点数最大的一颗提交骰子被封印。",
+      "after": "卡牌的附魔失效（不占栏位除外），点数最大的提交骰被封印。"
+    },
+    {
+      "path": "/bossModifiers/30/description",
+      "before": "本关骰子的有效点数按7减朝上点数计算（1↔6、2↔5、3↔4）。",
+      "after": "本关六面骰的有效点数按7减朝上点数计算（1↔6、2↔5、3↔4），八面骰按9减（1↔8、2↔7、3↔6、4↔5）。"
+    },
+    {
+      "path": "/bossModifiers/30/details",
+      "before": "只在本关计分时把点数颠倒；牌型、卡牌点数条件也看颠倒后的点数；表里如一、始终如一、大数致胜、小数出奇看原点数",
+      "after": "只在本关计分时把点数颠倒；八面骰 1↔8、2↔7、3↔6、4↔5；牌型、卡牌点数条件也看颠倒后的点数；表里如一、始终如一仍看原点数；大数致胜、小数出奇的掷骰机会看原点数"
+    },
+    {
+      "path": "/configVersion",
+      "before": "p1.1.6",
+      "after": "p1.1.7"
+    },
+    {
+      "path": "/consumables/2/description",
+      "before": "恰好2颗不同未锁骰指定任意1至6点；同时消耗道具和1次普通投掷，全部未锁骰照常掷。",
+      "after": "恰好2颗不同未锁骰指定任意1至6点（八面骰1至8点）；同时消耗道具和1次普通投掷，全部未锁骰照常掷。"
+    },
+    {
+      "path": "/consumables/2/details",
+      "before": "选 2 颗，各指定 1～6 点，消耗 1 次投掷；所有未锁骰都要掷，颜色等取实际掷出的面；玻璃骰仍可能碎，碎了不退",
+      "after": "选 2 颗，各指定 1～6 点（八面骰 1～8 点）；消耗 1 次投掷，所有未锁骰都要掷；颜色等取实际掷出的面"
+    },
+    {
+      "path": "/consumables/3/description",
+      "before": "本手接下来掷骰时，更容易掷出6点面。须有未锁骰带 6 点面，且还可重掷；6 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与小数多来同用。",
+      "after": "本手接下来掷骰时，更容易掷出最大点数的面。六面骰看 6 点面，八面骰看 8 点面，机会 ×1.5；须有未锁骰带这样的面，且还可重掷；每手限 1 次，可与小数多来同用；标准六面骰约 23.1%。"
+    },
+    {
+      "path": "/consumables/3/details",
+      "before": "须有未锁骰带 6 点面，且还可重掷；6 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与小数多来同用",
+      "after": "六面骰看 6 点面，八面骰看 8 点面，机会 ×1.5；须有未锁骰带这样的面，且还可重掷；每手限 1 次，可与小数多来同用；标准六面骰约 23.1%"
+    },
+    {
+      "path": "/consumables/3/shortText",
+      "before": "本手接下来掷骰时，更容易掷出6点面。",
+      "after": "本手接下来掷骰时，更容易掷出最大点数的面。"
+    },
+    {
+      "path": "/consumables/4/description",
+      "before": "本手接下来掷骰时，更容易掷出1点面。须有未锁骰带 1 点面；1 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与大数多来同用。",
+      "after": "本手接下来掷骰时，更容易掷出1点面。须有未锁骰带 1 点面；1 点面的机会 ×1.5，标准六面骰约 23.1%；每手限 1 次，可与大数多来同用。"
+    },
+    {
+      "path": "/consumables/4/details",
+      "before": "须有未锁骰带 1 点面；1 点面的机会 ×1.5，标准骰约 23.1%；每手限 1 次，可与大数多来同用",
+      "after": "须有未锁骰带 1 点面；1 点面的机会 ×1.5，标准六面骰约 23.1%；每手限 1 次，可与大数多来同用"
+    },
+    {
+      "path": "/consumables/5/description",
+      "before": "本关剩余提交次数+1；结束本关时尚未使用的次数正常计入奖励。",
+      "after": "本关多提交 1 次。结算时，剩余提交次数照常换金币。"
+    },
+    {
+      "path": "/consumables/5/displayName",
+      "before": "增加提交",
+      "after": "加赛一手"
+    },
+    {
+      "path": "/consumables/5/shortText",
+      "before": "本关提交次数+1。",
+      "after": "本关多提交 1 次。"
+    },
+    {
+      "path": "/controllers/5/details",
+      "before": "只看本关第 1 次提交，须正好 2 颗、点数不同；六面的点数、颜色、纹理、黄金和权重全部照抄；玻璃也照抄，改造永久保留；第 2 颗原是临时骰，复制后仍是临时骰",
+      "after": "只看本关第 1 次提交，须正好 2 颗、点数不同；所有面的点数、颜色、纹理、黄金和权重全部照抄；玻璃也照抄，改造永久保留；第 2 颗原是临时骰，复制后仍是临时骰；六面骰和八面骰之间也能复制"
+    },
+    {
+      "path": "/controllers/9/description",
+      "before": "有两种点数各2颗以上时，牌型倍率+4，每次满足后再+1。两对、葫芦、三对都算。本次按成长前的数值计分。",
+      "after": "有两种点数各2颗以上时，牌型倍率+4，每次满足后再+1。两对、三条带一对、三对子都算。本次按成长前的数值计分。"
+    },
+    {
+      "path": "/controllers/9/details",
+      "before": "两对、葫芦、三对都算；本次按成长前的数值计分",
+      "after": "两对、三条带一对、三对子都算；本次按成长前的数值计分"
+    },
+    {
+      "path": "/controllers/10/details",
+      "before": "牌型与卡牌条件都看改后的点数；只影响本次提交，骰面和留池骰照旧；百变模仿复制后仍只加 1 点",
+      "after": "计分、牌型、卡牌条件都看改后的点数；只影响本次提交，骰面和留池骰照旧；八面骰的 7 点按 8 点算；百变模仿复制后仍只加 1 点"
+    },
+    {
+      "path": "/controllers/22/description",
+      "before": "只提交1颗时，提交后它的六个面永久染红。",
+      "after": "只提交1颗时，提交后它的所有面永久染红。"
+    },
+    {
+      "path": "/controllers/22/faceText",
+      "before": "只交1颗：六面全染红",
+      "after": "只交1颗：所有面染红"
+    },
+    {
+      "path": "/controllers/22/shortText",
+      "before": "只提交1颗时，提交后它的六个面永久染红。",
+      "after": "只提交1颗时，提交后它的所有面永久染红。"
+    },
+    {
+      "path": "/controllers/30/description",
+      "before": "掷出4~6点的总概率+25%，交出的4~6点每颗+5分。按骰面上印的点数算概率。从 1～3 点各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与小数出奇按张数抵消。",
+      "after": "掷出4点以上的总概率+25%，交出的4点以上每颗+5分。按骰面上印的点数算概率。从 1～3 点各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与小数出奇按张数抵消。"
+    },
+    {
+      "path": "/controllers/30/faceText",
+      "before": "更容易掷出4~6点",
+      "after": "更容易掷出4点以上"
+    },
+    {
+      "path": "/controllers/30/parameters/targetPips",
+      "before": [
+        4,
+        5,
+        6
+      ],
+      "after": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "path": "/controllers/30/shortText",
+      "before": "掷出4~6点的总概率+25%，交出的4~6点每颗+5分。",
+      "after": "掷出4点以上的总概率+25%，交出的4点以上每颗+5分。"
+    },
+    {
+      "path": "/controllers/31/description",
+      "before": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。按骰面上印的点数算概率。从 4～6 点各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与大数致胜按张数抵消。",
+      "after": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。按骰面上印的点数算概率。从 4 点以上各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与大数致胜按张数抵消。"
+    },
+    {
+      "path": "/controllers/31/details",
+      "before": "按骰面上印的点数算概率；从 4～6 点各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与大数致胜按张数抵消",
+      "after": "按骰面上印的点数算概率；从 4 点以上各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与大数致胜按张数抵消"
+    },
+    {
+      "path": "/controllers/32/description",
+      "before": "提交至少2颗时，前三颗朝上的面永久+1点。最高升到 6 点。",
+      "after": "提交至少2颗时，前三颗朝上的面永久+1点。最高升到 6 点（八面骰 8 点）。"
+    },
+    {
+      "path": "/controllers/32/details",
+      "before": "最高升到 6 点",
+      "after": "最高升到 6 点（八面骰 8 点）"
+    },
+    {
+      "path": "/controllers/34/details",
+      "before": "只交 1 颗就只染这颗；其余五面保留原色",
+      "after": "只交 1 颗就只染这颗；其余各面保留原色"
+    },
+    {
+      "path": "/controllers/43/description",
+      "before": "每持有1件卡牌：加成+0.6，得分×1.05。自己、不占栏位的卡、本手失效的卡都算；7 张约 ×1.41，10 张约 ×1.63；百变模仿只算 1 张。",
+      "after": "每持有1张卡牌：加成+0.6，得分×1.05。自己、不占栏位的卡、本手失效的卡都算；7 张约 ×1.41，10 张约 ×1.63；百变模仿只算 1 张。"
+    },
+    {
+      "path": "/controllers/43/shortText",
+      "before": "每持有1件卡牌：加成+0.6，得分×1.05。",
+      "after": "每持有1张卡牌：加成+0.6，得分×1.05。"
+    },
+    {
+      "path": "/controllers/47/description",
+      "before": "加成从+1起。每家商店第一次真实卖出一件卡牌后，仍持有的真实人员流动各+0.8，同一家商店之后的卖出不再成长；自毁不是卖出。",
+      "after": "加成从+1起。每家商店第一次真实卖出一张卡牌后，仍持有的真实人员流动各+0.8，同一家商店之后的卖出不再成长；自毁不是卖出。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/47/details",
+      "before": "每家店只算第 1 次卖卡；卡牌自毁不算卖出；百变模仿与这张卡共用加成",
+      "after": "每家店只算第 1 次卖卡；卡牌自毁不算卖出；越靠后的章买到，起步越高；百变模仿与这张卡共用加成"
+    },
+    {
+      "path": "/controllers/50/description",
+      "before": "得分倍率从 ×1.25 起。连续打出相同主牌型，提交后 +0.1。换牌型时长出的部分减半，散点也算。",
+      "after": "得分倍率从 ×1.25 起。连续打出相同主牌型，提交后 +0.1。换牌型时长出的部分减半，散点也算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/50/details",
+      "before": "得分倍率从 ×1.25 起；散点也算，可跨关连续；本次按提交前的得分倍率计分",
+      "after": "得分倍率从 ×1.25 起，越靠后的章买到起步越高；散点也算，可跨关连续；本次按提交前的得分倍率计分"
+    },
+    {
+      "path": "/controllers/51/description",
+      "before": "基础分从 +12 起。每次提交后再 +3。",
+      "after": "基础分从 +12 起。每次提交后再 +3。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/51/details",
+      "before": "",
+      "after": "越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/52/description",
+      "before": "加成从+1起，每次提交里没有红骰就+0.4。",
+      "after": "加成从+1起，每次提交里没有红骰就+0.4。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/52/details",
+      "before": "",
+      "after": "越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/53/description",
+      "before": "加成从+1起，每次提交红组达3颗以上就+0.8。",
+      "after": "加成从+1起，每次提交红组达3颗以上就+0.8。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/53/details",
+      "before": "红组颗数包括场外红人、锦上添红增加的颗数",
+      "after": "红组颗数包括场外红人、锦上添红增加的颗数；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/54/description",
+      "before": "得分倍率从×1.25起，每通过一关+0.15。",
+      "after": "得分倍率从×1.25起，每通过一关+0.15。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/54/details",
+      "before": "",
+      "after": "越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/55/description",
+      "before": "整手基础分加上本卡的成长值，从+12起。每关结算时，每剩1次提交机会成长值+3。",
+      "after": "整手基础分加上本卡的成长值，从+12起。每关结算时，每剩1次提交机会成长值+3。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/55/details",
+      "before": "",
+      "after": "越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/56/description",
+      "before": "加成从+1起，每做1次骰面改造+0.5。货架、自选、战利品与赠礼改造都算。卡牌改了永久骰的骰面时再 +0.3。一次改两面只算 1 次。卡牌改骰面每次提交或结算最多算 1 次。整颗变玻璃也算。",
+      "after": "加成从+1起，每做1次骰面改造+0.5。货架、自选、战利品与赠礼改造都算。卡牌改了永久骰的骰面时再 +0.3。一次改两面只算 1 次。卡牌改骰面每次提交或结算最多算 1 次。整颗变玻璃也算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/56/details",
+      "before": "货架、自选、战利品与赠礼改造都算；卡牌改了永久骰的骰面时再 +0.3；一次改两面只算 1 次；卡牌改骰面每次提交或结算最多算 1 次；整颗变玻璃也算",
+      "after": "货架、自选、战利品与赠礼改造都算；卡牌改了永久骰的骰面时再 +0.3；一次改两面只算 1 次；卡牌改骰面每次提交或结算最多算 1 次；整颗变玻璃也算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/57/description",
+      "before": "加成从+1起，牌型或颜色每升1级+0.5。商店购买、指定升级、战利品升级都算；满级后没升就不算；牌型提升带来的升级也算。",
+      "after": "加成从+1起，牌型或颜色每升1级+0.5。商店购买、指定升级、战利品升级都算；满级后没升就不算；牌型提升带来的升级也算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/57/details",
+      "before": "商店购买、指定升级、战利品升级都算；满级后没升就不算；牌型提升带来的升级也算",
+      "after": "商店购买、指定升级、战利品升级都算；满级后没升就不算；越靠后的章买到，起步越高；牌型提升带来的升级也算"
+    },
+    {
+      "path": "/controllers/58/description",
+      "before": "基础分+12，每掷1次再+1。遥控骰子掷的那一次也算。",
+      "after": "基础分+12，每掷1次再+1。遥控骰子掷的那一次也算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/58/details",
+      "before": "遥控骰子掷的那一次也算",
+      "after": "遥控骰子掷的那一次也算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/74/description",
+      "before": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。1 配 6、2 配 5、3 配 4。每颗只能配一对。",
+      "after": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。1 配 6、2 配 5、3 配 4。每颗只能配一对。7、8 点没有配对。"
+    },
+    {
+      "path": "/controllers/74/details",
+      "before": "1 配 6、2 配 5、3 配 4；每颗只能配一对",
+      "after": "1 配 6、2 配 5、3 配 4；每颗只能配一对；7、8 点没有配对"
+    },
+    {
+      "path": "/controllers/78/description",
+      "before": "有点数恰好2颗时，牌型倍率+3，每次满足后再+0.5。两对、葫芦也算；三条、四条不算。本次按成长前的数值计分。",
+      "after": "有点数恰好2颗时，牌型倍率+3，每次满足后再+0.5。两对、三条带一对也算；三条、四条不算。本次按成长前的数值计分。"
+    },
+    {
+      "path": "/controllers/78/details",
+      "before": "两对、葫芦也算；三条、四条不算；本次按成长前的数值计分",
+      "after": "两对、三条带一对也算；三条、四条不算；本次按成长前的数值计分"
+    },
+    {
+      "path": "/controllers/79/description",
+      "before": "有点数恰好3颗时，牌型倍率+4，每次满足后再+0.5。葫芦、双三条也算；四条不算。本次按成长前的数值计分。",
+      "after": "有点数恰好3颗时，牌型倍率+4，每次满足后再+0.5。三条带一对、双三条也算；四条不算。本次按成长前的数值计分。"
+    },
+    {
+      "path": "/controllers/79/details",
+      "before": "葫芦、双三条也算；四条不算；本次按成长前的数值计分",
+      "after": "三条带一对、双三条也算；四条不算；本次按成长前的数值计分"
+    },
+    {
+      "path": "/controllers/85/description",
+      "before": "六个面同色的提交骰子，每颗计分+15并再计1次。",
+      "after": "所有面同色的提交骰子，每颗计分+15并再计1次。"
+    },
+    {
+      "path": "/controllers/85/faceText",
+      "before": "六面同色的骰；再计1次",
+      "after": "所有面同色的骰；再计1次"
+    },
+    {
+      "path": "/controllers/85/shortText",
+      "before": "六个面同色的提交骰子，每颗计分+15并再计1次。",
+      "after": "所有面同色的提交骰子，每颗计分+15并再计1次。"
+    },
+    {
+      "path": "/controllers/86/description",
+      "before": "六个面点数相同的提交骰子，每颗计分×3。",
+      "after": "所有面点数相同的提交骰子，每颗计分×3。"
+    },
+    {
+      "path": "/controllers/86/faceText",
+      "before": "六面同点的骰",
+      "after": "所有面同点的骰"
+    },
+    {
+      "path": "/controllers/86/shortText",
+      "before": "六个面点数相同的提交骰子，每颗计分×3。",
+      "after": "所有面点数相同的提交骰子，每颗计分×3。"
+    },
+    {
+      "path": "/controllers/92/description",
+      "before": "每关结算时，持有的每件卡牌卖价+1。",
+      "after": "每关结算时，持有的每张卡牌卖价+1。"
+    },
+    {
+      "path": "/controllers/92/shortText",
+      "before": "每关结算时，持有的每件卡牌卖价+1。",
+      "after": "每关结算时，持有的每张卡牌卖价+1。"
+    },
+    {
+      "path": "/controllers/93/description",
+      "before": "每家店第一次卖出卡牌，得分倍率+被卖卡基础价×0.04。得分倍率从 ×1.25 起；按卖出卡的基础价算，附魔加价除外；每家店只算第 1 次；自毁、被摧毁、卖祭坛自己都不算。",
+      "after": "每家店第一次卖出卡牌，得分倍率+被卖卡基础价×0.04。得分倍率从 ×1.25 起；按卖出卡的基础价算，附魔加价除外；每家店只算第 1 次；自毁、被摧毁、卖祭坛自己都不算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/93/details",
+      "before": "得分倍率从 ×1.25 起；按卖出卡的基础价算，附魔加价除外；每家店只算第 1 次；自毁、被摧毁、卖祭坛自己都不算",
+      "after": "得分倍率从 ×1.25 起，越靠后的章买到起步越高；按卖出卡的基础价算，附魔加价除外；每家店只算第 1 次；自毁、被摧毁、卖祭坛自己都不算"
+    },
+    {
+      "path": "/controllers/103/description",
+      "before": "每关开始时，道具栏有空位则获得1个随机道具。",
+      "after": "每关开始时，道具栏有空位则获得1件随机道具。"
+    },
+    {
+      "path": "/controllers/103/faceText",
+      "before": "每关开始送1个随机道具",
+      "after": "每关开始送1件随机道具"
+    },
+    {
+      "path": "/controllers/103/shortText",
+      "before": "每关开始时，道具栏有空位则获得1个随机道具。",
+      "after": "每关开始时，道具栏有空位则获得1件随机道具。"
+    },
+    {
+      "path": "/controllers/107/shortText",
+      "before": "每通过一个首领关，随机1件无附魔的卡牌获得附魔。",
+      "after": "每通过一个首领关，随机1张无附魔的卡牌获得附魔。"
+    },
+    {
+      "path": "/controllers/113/description",
+      "before": "每关结算时，每颗永久骰点数最小的三个面各+1，上限6。",
+      "after": "每关结算时，每颗永久骰点数最小的三个面各+1，六面骰上限6，八面骰上限8。"
+    },
+    {
+      "path": "/controllers/113/details",
+      "before": "每颗永久骰分别选面，最高 6 点；同点按固定面序选",
+      "after": "每颗永久骰分别选面，最高 6 点（八面骰 8 点）；同点按固定面序选"
+    },
+    {
+      "path": "/controllers/116/description",
+      "before": "每次提交后，朝上面永久改点。1→2，4→3，5→3，6→4，其余不变。",
+      "after": "每次提交后，朝上面永久改点。1→2，4→3，5→3，6→4，八面骰 7→5，8→6，其余不变。"
+    },
+    {
+      "path": "/controllers/116/details",
+      "before": "永久改点，2、3 点照旧；4→3、5→3、6→4",
+      "after": "永久改点，2、3 点照旧；4→3、5→3、6→4，八面骰 7→5、8→6"
+    },
+    {
+      "path": "/controllers/118/description",
+      "before": "本关刷新本局最高单手得分，过关时得分倍率+0.2。得分倍率从 ×1.25 起；每关最多涨 1 次；必须超过纪录，打平不算。",
+      "after": "本关刷新本局最高单手得分，过关时得分倍率+0.2。得分倍率从 ×1.25 起；每关最多涨 1 次；必须超过纪录，打平不算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/118/details",
+      "before": "得分倍率从 ×1.25 起；每关最多涨 1 次；必须超过纪录，打平不算",
+      "after": "得分倍率从 ×1.25 起，越靠后的章买到起步越高；每关最多涨 1 次；必须超过纪录，打平不算"
+    },
+    {
+      "path": "/controllers/119/description",
+      "before": "每次提交后，留池骰朝上的面永久 +2 点，最高 6 点。",
+      "after": "每次提交后，留池骰朝上的面永久 +2 点，最高 6 点（八面骰 8 点）。"
+    },
+    {
+      "path": "/controllers/119/details",
+      "before": "最高升到 6 点",
+      "after": "最高升到 6 点（八面骰 8 点）"
+    },
+    {
+      "path": "/controllers/120/description",
+      "before": "至少提交 2 颗，第一颗朝上的面把点数、颜色、纹理、黄金永久复制给最后一颗朝上的面。",
+      "after": "至少提交 2 颗，第一颗朝上的面把点数、颜色、纹理、黄金永久复制给最后一颗朝上的面；写到六面骰上最高 6 点。"
+    },
+    {
+      "path": "/controllers/120/details",
+      "before": "改的是最后一颗朝上的面；点数、颜色、纹理、黄金都永久照抄",
+      "after": "改的是最后一颗朝上的面；点数、颜色、纹理、黄金都永久照抄；写到六面骰上最高 6 点"
+    },
+    {
+      "path": "/controllers/121/description",
+      "before": "加成从+1起。每通过一个首领关+2.5。",
+      "after": "加成从+1起。每通过一个首领关+2.5。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/121/details",
+      "before": "",
+      "after": "越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/124/description",
+      "before": "加成从+1起。每完成一次高压挑战+2.5。",
+      "after": "加成从+1起。每完成一次高压挑战+2.5。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/124/details",
+      "before": "",
+      "after": "越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/125/details",
+      "before": "金币在过关结算时到账；白干也照发这笔钱",
+      "after": "金币在过关结算时到账"
+    },
+    {
+      "path": "/controllers/126/description",
+      "before": "加成从+1起。每使用1次道具+0.4。",
+      "after": "加成从+1起。每使用1次道具+0.4。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/126/details",
+      "before": "钥匙串每用 1 次都算",
+      "after": "钥匙串每用 1 次都算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/127/description",
+      "before": "道具栏每有1个道具，基础分+25；每用1次道具再+5。钥匙串不管剩几次都只算 1 个道具。钥匙串每用 1 次都算。",
+      "after": "道具栏每有1件道具，基础分+25；每用1次道具再+5。钥匙串不管剩几次都只算 1 件道具。钥匙串每用 1 次都算。"
+    },
+    {
+      "path": "/controllers/127/details",
+      "before": "钥匙串不管剩几次都只算 1 个道具；钥匙串每用 1 次都算",
+      "after": "钥匙串不管剩几次都只算 1 件道具；钥匙串每用 1 次都算"
+    },
+    {
+      "path": "/controllers/127/faceText",
+      "before": "每有1个道具；用道具 +5",
+      "after": "每有1件道具；用道具 +5"
+    },
+    {
+      "path": "/controllers/127/shortText",
+      "before": "道具栏每有1个道具，基础分+25；每用1次道具再+5。",
+      "after": "道具栏每有1件道具，基础分+25；每用1次道具再+5。"
+    },
+    {
+      "path": "/controllers/129/description",
+      "before": "每颗明星点数的提交骰，加成+2并再计1次。每关开始随机抽一个点数，印在卡面上。百变模仿与这张卡共用明星点数。",
+      "after": "每颗明星点数的提交骰，加成+2并再计1次。每关开始随机抽一个点数（有八面骰时是1～8），印在卡面上。百变模仿与这张卡共用明星点数。"
+    },
+    {
+      "path": "/controllers/129/details",
+      "before": "每关开始随机抽一个点数，印在卡面上；百变模仿与这张卡共用明星点数",
+      "after": "每关开始随机抽一个点数（有八面骰时是1～8），印在卡面上；百变模仿与这张卡共用明星点数"
+    },
+    {
+      "path": "/diceUpgrades/0/description",
+      "before": "这一面变光滑：它的对面更难掷出。对面的机会 ×0.8，其余五面各 ×1.04；标准骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价。",
+      "after": "这一面变光滑：它的对面更难掷出。对面的机会 ×0.8，其余各面 ×1.04；标准六面骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价。"
+    },
+    {
+      "path": "/diceUpgrades/0/details",
+      "before": "对面的机会 ×0.8，其余五面各 ×1.04；标准骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价",
+      "after": "对面的机会 ×0.8，其余各面 ×1.04；标准六面骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "path": "/diceUpgrades/1/description",
+      "before": "这一面变粗糙：它的对面更容易掷出。对面的机会 ×1.2，其余五面各 ×0.96；标准骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价。",
+      "after": "这一面变粗糙：它的对面更容易掷出。对面的机会 ×1.2，其余各面 ×0.96；标准六面骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价。"
+    },
+    {
+      "path": "/diceUpgrades/1/details",
+      "before": "对面的机会 ×1.2，其余五面各 ×0.96；标准骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价",
+      "after": "对面的机会 ×1.2，其余各面 ×0.96；标准六面骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价"
+    },
+    {
+      "path": "/diceUpgrades/6/description",
+      "before": "这一面点数+1，上限6。同一颗骰子改 1 面或 2 面同价。",
+      "after": "这一面点数+1，六面骰上限6，八面骰上限8。同一颗骰子改 1 面或 2 面同价。"
+    },
+    {
+      "path": "/diceUpgrades/6/shortText",
+      "before": "这一面点数+1，上限6。",
+      "after": "这一面点数+1，六面骰上限6，八面骰上限8。"
+    },
+    {
+      "path": "/dieKinds",
+      "after": [
+        {
+          "id": "d6",
+          "faceIdPrefix": "F",
+          "faceCount": 6,
+          "maxPip": 6,
+          "redPips": [
+            1,
+            4
+          ],
+          "pipRange": [
+            1,
+            6
+          ],
+          "lowRange": [
+            1,
+            3
+          ],
+          "highRange": [
+            4,
+            6
+          ],
+          "highSumThreshold": 24,
+          "smallSumThreshold": 13,
+          "maxRepeatThreshold": 3,
+          "sameColorThreshold": 5
+        },
+        {
+          "id": "d8",
+          "faceIdPrefix": "E",
+          "faceCount": 8,
+          "maxPip": 8,
+          "redPips": [
+            1,
+            4,
+            7
+          ],
+          "pipRange": [
+            1,
+            8
+          ],
+          "lowRange": [
+            1,
+            4
+          ],
+          "highRange": [
+            5,
+            8
+          ],
+          "highSumThreshold": 40,
+          "smallSumThreshold": 22,
+          "maxRepeatThreshold": 3,
+          "sameColorThreshold": 6
+        }
+      ]
+    },
+    {
+      "path": "/lootKinds/4/details",
+      "before": "同点骰依次取你永久骰面出现最多、第二多、第三多的点数。并列时大点数优先，种类不够就沿用最后一名。永久骰已满 8 颗时，领新骰要换掉一颗。精铸同点两面金，朱红同点全红，琉璃同点玻璃。鎏金六面全金，不占同点骰的名次。",
+      "after": "同点骰依次取你永久骰面出现最多、第二多、第三多的点数。并列时大点数优先，种类不够就沿用最后一名。点数是 7、8 时做成八面骰。永久骰已满 8 颗时，领新骰要换掉一颗。精铸同点两面金，朱红同点全红，琉璃同点玻璃。鎏金六面全金，不占同点骰的名次。"
+    },
+    {
+      "path": "/lootKinds/5/description",
+      "before": "3个道具，全部免费（受道具栏限制）。",
+      "after": "3件道具，全部免费（受道具栏限制）。"
+    },
+    {
+      "path": "/lootKinds/5/shortText",
+      "before": "3个道具，全部免费（受道具栏限制）。",
+      "after": "3件道具，全部免费（受道具栏限制）。"
+    },
+    {
+      "path": "/redRewards/3/title",
+      "before": "榜眼",
+      "after": "探花"
+    },
+    {
+      "path": "/redRewards/4/title",
+      "before": "探花",
+      "after": "榜眼"
+    },
+    {
+      "path": "/saveSchemaVersion",
+      "before": 12,
+      "after": 13
+    },
+    {
+      "path": "/services/0/description",
+      "before": "道具栏位+1（最多5个）。开局 2 格；道具打折有效，最低 1 金币。",
+      "after": "道具栏多 1 格（最多 5 格）。开局 2 格。道具打折有效，最低 1 金币。"
+    },
+    {
+      "path": "/services/0/displayName",
+      "before": "道具增加",
+      "after": "扩充道具栏"
+    },
+    {
+      "path": "/services/0/shortText",
+      "before": "道具栏位+1（最多5个）。",
+      "after": "道具栏多 1 格（最多 5 格）。"
+    },
+    {
+      "path": "/services/4/description",
+      "before": "卡牌货架从 4 格起，每次加 1 格，最多 6 格。本店只补新增的一格。",
+      "after": "每家店多摆 1 张卡牌（最多 6 张）。开局每店 4 张。本店立刻多 1 张，已卖出的位置不补货。"
+    },
+    {
+      "path": "/services/4/details",
+      "before": "货架开局 4 格；本店立刻多 1 件新商品，已卖出的位置不补货",
+      "after": "开局每店 4 张；本店立刻多 1 张，已卖出的位置不补货"
+    },
+    {
+      "path": "/services/4/displayName",
+      "before": "增加控制",
+      "after": "卡牌多摆一张"
+    },
+    {
+      "path": "/services/4/shortText",
+      "before": "卡牌货架永久+1格（最多6格）。",
+      "after": "每家店多摆 1 张卡牌（最多 6 张）。"
+    },
+    {
+      "path": "/services/5/description",
+      "before": "道具货架永久+1格（最多5格）。货架开局 2 格；本店立刻多 1 件新商品；随身道具栏位照旧。",
+      "after": "每家店多摆 1 件道具（最多 5 件）。开局每店 2 件。本店立刻多 1 件。随身道具栏照旧。"
+    },
+    {
+      "path": "/services/5/details",
+      "before": "货架开局 2 格；本店立刻多 1 件新商品；随身道具栏位照旧",
+      "after": "开局每店 2 件；本店立刻多 1 件；随身道具栏照旧"
+    },
+    {
+      "path": "/services/5/displayName",
+      "before": "增加道具",
+      "after": "道具多摆一件"
+    },
+    {
+      "path": "/services/5/shortText",
+      "before": "道具货架永久+1格（最多5格）。",
+      "after": "每家店多摆 1 件道具（最多 5 件）。"
+    },
+    {
+      "path": "/services/7/description",
+      "before": "普通卡牌栏位从 5 个起，每次加 1 个，最多 7 个。打折后最低 1 金币。不占栏位的卡另算，卡牌总数最多 10 张。",
+      "after": "卡牌栏位多 1 个（每局最多买 2 次）。开局有几个看骰组，不占栏位的卡另算。所有卡牌合计最多 10 张。道具打折有效，最低 1 金币。"
+    },
+    {
+      "path": "/services/7/details",
+      "before": "开局 5 格，不占栏位的卡另算；所有卡牌合计最多 10 张；道具打折有效，最低 1 金币",
+      "after": "开局有几个看骰组，不占栏位的卡另算；所有卡牌合计最多 10 张；道具打折有效，最低 1 金币"
+    },
+    {
+      "path": "/services/7/displayName",
+      "before": "扩充栏位",
+      "after": "扩充卡牌栏"
+    },
+    {
+      "path": "/services/7/shortText",
+      "before": "卡牌栏位永久+1（最多7个）。",
+      "after": "卡牌栏位多 1 个（每局最多买 2 次）。"
+    },
+    {
+      "path": "/services/10/shortText",
+      "before": "随机1件无附魔的卡牌获得随机附魔。",
+      "after": "随机1张无附魔的卡牌获得随机附魔。"
+    },
+    {
+      "path": "/startingSets",
+      "before": [
+        {
+          "id": "std",
+          "displayName": "标准骰组",
+          "shortText": "5颗标准骰。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "red",
+          "displayName": "赤红骰组",
+          "shortText": "5颗骰子，1、2、4点是红面；全红从2级起步。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {
+            "all_red": 2
+          },
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "blue",
+          "displayName": "深蓝骰组",
+          "shortText": "5颗全蓝骰子；全蓝从2级起步。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {
+            "all_blue": 2
+          },
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "ladder",
+          "displayName": "阶梯骰组",
+          "shortText": "点数错开的阶梯骰；开局带顺水推舟。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              }
+            ],
+            [
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [
+            "C83"
+          ],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "elite",
+          "displayName": "精兵骰组",
+          "shortText": "只有4颗骰子；每手多投1次。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 1,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7
+        },
+        {
+          "id": "crowd",
+          "displayName": "人海骰组",
+          "shortText": "6颗骰子；卡牌栏位最多6个；开局带板凳深度。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red"
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue"
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue"
+              }
+            ]
+          ],
+          "startControllerIds": [
+            "C70"
+          ],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 6
+        }
+      ],
+      "after": [
+        {
+          "id": "std",
+          "displayName": "标准骰组",
+          "shortText": "5颗标准骰。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7,
+          "traitControllerId": "",
+          "shopD8Percent": 0
+        },
+        {
+          "id": "red",
+          "displayName": "赤红骰组",
+          "shortText": "5颗骰子，1、2、4点是红面。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 4,
+          "maxOrdinaryControllerSlots": 6,
+          "traitControllerId": "C25",
+          "shopD8Percent": 0
+        },
+        {
+          "id": "elite",
+          "displayName": "精兵骰组",
+          "shortText": "只有3颗标准骰。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 4,
+          "maxOrdinaryControllerSlots": 6,
+          "traitControllerId": "C103",
+          "shopD8Percent": 0
+        },
+        {
+          "id": "ladder",
+          "displayName": "阶梯骰组",
+          "shortText": "5颗骰子，每颗只有两个相邻点数。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7,
+          "traitControllerId": "C83",
+          "shopD8Percent": 0
+        },
+        {
+          "id": "pairs",
+          "displayName": "成双骰组",
+          "shortText": "5颗标准骰。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 5,
+          "maxOrdinaryControllerSlots": 7,
+          "traitControllerId": "C86",
+          "shopD8Percent": 0
+        },
+        {
+          "id": "gold",
+          "displayName": "黄金骰组",
+          "shortText": "5颗标准骰，6点都是黄金面。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": true
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": true
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": true
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": true
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": true
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 4,
+          "maxOrdinaryControllerSlots": 6,
+          "traitControllerId": "C89",
+          "shopD8Percent": 0
+        },
+        {
+          "id": "oct",
+          "displayName": "八面骰组",
+          "shortText": "5颗八面骰，点数1～8；商店里的新骰子有一半是八面骰。",
+          "dice": [
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 7,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 8,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 7,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 8,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 7,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 8,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 7,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 8,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ],
+            [
+              {
+                "pipValue": 1,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 2,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 3,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 4,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 5,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 6,
+                "colorId": "blue",
+                "isGold": false
+              },
+              {
+                "pipValue": 7,
+                "colorId": "red",
+                "isGold": false
+              },
+              {
+                "pipValue": 8,
+                "colorId": "blue",
+                "isGold": false
+              }
+            ]
+          ],
+          "startControllerIds": [],
+          "colorLevels": {},
+          "rollsPerHandDelta": 0,
+          "initialControllerSlots": 4,
+          "maxOrdinaryControllerSlots": 6,
+          "traitControllerId": "C81",
+          "shopD8Percent": 50
+        }
+      ]
+    }
+  ]
+}

@@ -19,6 +19,7 @@ p1.1.5 的在“p1.1.5 的改动与测量”一节，p1.1.1 的在“p1.1.1 的�
 | `endless` | p1.1.6 W5C：读 `run --dump-won` 存下的通关局，各自进入无尽打到止步；配置只许 `endless` 一节不同（见“p1.1.6 无尽模式（W5C）”） |
 | `b11check` | p1.1.6 W5C：一个存下的通关局，把 B11 的四个实力（通关、止步 × 原样、去掉附魔）用规则核心逐手重算一遍，与快速估计对照 |
 | `trace` | 把机器人指定种子的一局命令录成 JSON。`--steps` 指定前缀长度，`--full` 录到胜利或失败，供打包后的游戏回放并截图。p1.1.5：同样接受 `--difficulty` |
+| `seeds` | p1.1.7：从一个起始种子往上找，给出满足条件的最小种子（见“发行回放记录”） |
 
 ## 运行
 
@@ -153,6 +154,19 @@ dotnet $sim run --first 5000 --seeds 300 --threads 8 --difficulty D1 --start-set
 “红组参与”的读法：这一手的红组倍率大于 ×1，或触发了只给红组骰子计分的 C24、C69。规则写的“红组基础分”在内核里没有同名的项，这是待确认的读法（`docs/specs/v117/R1_NOTES.md`）。
 
 每局日志新增 `trait`、`finalTraitGrowth`、`finalGoldFaces`、`finalPermanentDice`、`finalEightSidedDice`；每关新增 `traitGrowth`、`eightSidedDice`、`hands`、`redHands`、`handScore`、`redScore`。`startDice` 里黄金面多一个 `g`。
+
+### 发行回放记录（`seeds`、`trace --w9`）
+
+打包后的游戏要回放九局。`tools/v117_record_traces.py record` 编译模拟器、选种子、录两遍、核对并写入 `evidence/v117/balance/`，平时只用它。单独查种子：
+
+```powershell
+dotnet $sim seeds --difficulty D1 --start-set oct --need won,d8-bought,d8-face-upgraded,d8-rolled-7,d8-rolled-8,d8-scored-7,d8-scored-8 --first 5000 --count 64 --threads 8 --out artifacts/cache/v117/seeds_oct.json
+```
+
+- 路线和 `trace` 一样写：默认打完主线，`--through-three` 打到第 4 关预览，`--endless` 通关后打到止步。
+- 结果是满足条件的最小种子，与线程数无关。退出码 0 = 找到，5 = `--count` 个种子里没有。写错条件名会列出认识的名字并退出 2。
+- 条件名：`won` 通关；`merge-full`、`diamond-upgrade` 是记录里 `purchase` 的两种结果；`d8-…`、`face-upgraded` 是步骤上的 `marks`；`plain-opening` 是前三关只有普通命令，第 1、3 关由玩家结束。
+- `trace --w9 --full` 的文件头写开局的骰子种类、特性、栏位和占用数，步骤上写 `marks`。判断用的代码是 `Runtime/Verification/ReplayState117.cs`，游戏里的回放编译的是同一份。
 
 ### 新旧规则逐步对照（`compare116/`）
 
