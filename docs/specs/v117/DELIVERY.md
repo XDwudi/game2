@@ -217,7 +217,7 @@ python tools/replay_v117.py --release --out evidence/v117/replays/final
 
 ## 10. 独立复核和审批记录
 
-由没有参与开发的会话只读复核冻结提交，报告写到 `evidence/v117/review/final.md`，分别给出规格符合性和制作质量的结论。有缺陷就修，从第 2 步重来。
+由没有参与开发的会话只读复核冻结提交，报告写到 `evidence/v117/review/final.md`，写明冻结提交的完整 40 位散列，并各用单独一行给出结论：`规格符合性：通过`、`制作质量：通过`（或“有缺陷”“未完成”）。工具会查这三处，写着别的提交或没有通过的报告签不了。有缺陷就修，从第 2 步重来。
 
 ```powershell
 python tools/v117_delivery.py approvals-template --review evidence/v117/review/final.md
@@ -226,7 +226,7 @@ python tools/v117_delivery.py approvals-template --review evidence/v117/review/f
 它打印一份 `approvals.json` 的骨架，引用和散列已经填好，结论全部留空。协调者照事实填写，存成 `evidence/v117/review/approvals.json`：
 
 - `cp1`：`status` 填 `approved`，`authority` 填 `user`，`at` 填日期，`quote` 填用户的原话。日期和原话必须能在 `docs/STATE.md` 的 CP1 一行里找到，所以那一行不要改写。
-- `independentReview`：复核者、实现者、`independent`、`readOnly`、两项结论。工具要求两项都是 `passed`，复核者不在实现者名单里。
+- `independentReview`：复核者、实现者、`independent`、`readOnly`、`sourceCommit`（照报告里写的提交抄，不是照门禁抄）、两项结论。工具要求两项都是 `passed`，复核者不在实现者名单里。
 
 然后：
 

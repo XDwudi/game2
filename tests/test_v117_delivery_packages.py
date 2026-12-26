@@ -308,6 +308,10 @@ class Package117Tests(unittest.TestCase):
 class Publication117Tests(unittest.TestCase):
     REVIEW = "evidence/v117/review/final.md"
 
+    @staticmethod
+    def report(commit, title="Independent review fixture"):
+        return f"{title}\n{commit}\n规格符合性：通过\n制作质量：通过\n".encode("utf-8")
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -315,7 +319,6 @@ class Publication117Tests(unittest.TestCase):
         mock_resolution_matrix(self)
         _, _, _, assets = fixture_project(self.root)
         write(self.root, publish.NOTES, "发布说明".encode("utf-8"))
-        write(self.root, self.REVIEW, b"Independent review fixture")
         for name in publish.RELEASE_TOOLS:
             write(self.root, name, b"fixture tool source")
         for name in publish.REPLAY_INPUTS:
@@ -326,9 +329,10 @@ class Publication117Tests(unittest.TestCase):
         self.git("init", "-q", "-b", publish.BRANCH)
         self.git("config", "--local", "core.autocrlf", "false")
         self.git("remote", "add", "origin", publish.previous.REMOTE)
-        self.git("add", "DicePrototype", "docs", "tools", self.REVIEW, evidence.CP1_PAGE, *publish.REPLAY_INPUTS)
+        self.git("add", "DicePrototype", "docs", "tools", evidence.CP1_PAGE, *publish.REPLAY_INPUTS)
         self.git("commit", "--quiet", "-m", "Synthetic fixture only")
-        commit = publish.git(self.root, "rev-parse", "HEAD")
+        commit = self.frozen = publish.git(self.root, "rev-parse", "HEAD")
+        write(self.root, self.REVIEW, self.report(commit))
         gate = fixture_gate(self.root, commit)
         self.approvals = {
             "version": pack.VERSION,
@@ -338,7 +342,7 @@ class Publication117Tests(unittest.TestCase):
             "independentReview": {"reviewer": "Reviewer", "implementers": ["Author"], "independent": True, "readOnly": True, "sourceCommit": commit,
                                   "specification": "passed", "productionQuality": "passed", "report": evidence.ref(self.root, self.root / self.REVIEW)}}
         write(self.root, publish.APPROVALS, self.approvals)
-        self.git("add", publish.APPROVALS)
+        self.git("add", publish.APPROVALS, self.REVIEW)
         self.git("commit", "--quiet", "-m", "Bind synthetic approvals")
         self.natives = {}
         for platform in pack.TARGET:
@@ -442,7 +446,7 @@ class Publication117Tests(unittest.TestCase):
         self.refuse("release target commit")
 
     def test_records_outside_git_are_bound_by_hash_in_the_notes(self):
-        review = write(self.root, "evidence/v117/review/local.md", b"Local review")
+        review = write(self.root, "evidence/v117/review/local.md", self.report(self.frozen, "Local review"))
         self.refuse("V117 independent review SHA-256", review_path="evidence/v117/review/local.md")
         value = {**self.approvals, "independentReview": {**self.approvals["independentReview"], "report": evidence.ref(self.root, review)}}
         approvals = write(self.root, "evidence/v117/review/local.json", value)

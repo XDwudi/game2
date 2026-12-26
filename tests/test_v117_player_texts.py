@@ -19,10 +19,10 @@ class PlayerTextTests(unittest.TestCase):
         cls.config = texts.evidence.load(ROOT / texts.CONFIG)
         cls.pages = {path: texts.read(ROOT, path) for path in (texts.GUIDE, texts.NOTES)}
 
-    def test_everything_but_the_slots_is_right_now_and_all_is_right_after_write(self):
+    def test_both_texts_are_right_and_write_changes_nothing(self):
         for path, page in self.pages.items():
-            open_slots = [p for p in texts.problems(path, page, self.config) if "card slots" not in p and "no 待定稿" not in p]
-            self.assertEqual([], open_slots, path)
+            self.assertEqual([], texts.problems(path, page, self.config), path)
+            self.assertEqual(page, texts.fill(path, page, self.config), path)
             self.assertEqual([], texts.problems(path, texts.fill(path, page, self.config), self.config))
 
     def test_write_follows_a_changed_configuration_and_check_finds_every_difference(self):

@@ -105,6 +105,8 @@ CONTENT_EDITS = [
     ("diceUpgrades", "U08", "description", "这一面点数+1，上限6。", "这一面点数+1，六面骰上限6，八面骰上限8。"),
     ("bossModifiers", "B16", "shortText", "4~6点的提交骰子", "4点以上的提交骰子"),
     ("bossModifiers", "B16", "description", "4~6点的提交骰子", "4点以上的提交骰子"),
+    # The sentence that always stands on the boss card named the six-sided pairs only (review Q2-2).
+    ("bossModifiers", "B40", "shortText", "1↔6、2↔5、3↔4。", "六面骰 1↔6，八面骰 1↔8，依此类推。"),
     ("bossModifiers", "B40", "details", "只在本关计分时把点数颠倒；牌型、卡牌点数条件也看颠倒后的点数；表里如一、始终如一、大数致胜、小数出奇看原点数", B40_DETAILS),
     ("bossModifiers", "B40", "description", "本关骰子的有效点数按7减朝上点数计算（1↔6、2↔5、3↔4）。",
      "本关六面骰的有效点数按7减朝上点数计算（1↔6、2↔5、3↔4），八面骰按9减（1↔8、2↔7、3↔6、4↔5）。"),

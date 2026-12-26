@@ -652,7 +652,7 @@
       "stage": 4
     }
   ],
-  "configSha256": "556713e35acf5a871a2a8ab946c8e952d785a5e17ef73e0f166b66236b8d8246",
+  "configSha256": "1e5a2c9693a3e3bbe3ca81853de1ceca1cde788ac3b5cbbb1c5baea22225b809",
   "route": "through-three",
   "endlessStoppedAt": 0,
   "startDiceKinds": [

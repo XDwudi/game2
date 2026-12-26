@@ -734,7 +734,7 @@ namespace DiceCraft.Tests
 
         // ================================================================== F9: item cells
         /// <summary>The slices of a small framed cell read the master at one scale (a coarser middle was the blurred cross over
-        /// the icon), and the picture stands inside the frame.</summary>
+        /// the icon).</summary>
         [UnityTest, Timeout(600000)]
         public IEnumerator PLAY_V117_S2_F9_ItemCellsAreSharpInSixStyles()
         {

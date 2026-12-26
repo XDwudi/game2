@@ -23,7 +23,7 @@
 
 新增用例在 `Tests/PlayMode/V117ReviewPlayModeTests.cs`；改了期望值的旧用例登记在 [TEST_CHANGES](TEST_CHANGES.md)。
 
-改后的结果（2026-12-26）：表现宿主 3,033 项全过；EditMode 受影响的 379 项全过；PlayMode 受影响的 1080p 15 项（`nunit-20261226-105016.xml`）、720p 15 项（`nunit-20261226-105339.xml`）全过。截图：[满五件的道具区](../../../evidence/v117/ui/q1/q1-items-5-1080.png)、[从存档重画的结算底图](../../../evidence/v117/ui/q1/q1-saved-settlement-1080.png)。手册页也看过，图没有留下；栏位定下来后代价那几句会变，到时重拍。
+改后的结果（2026-12-26）：表现宿主 3,033 项全过；EditMode 受影响的 379 项全过；PlayMode 受影响的 1080p 15 项（`nunit-20261226-105016.xml`）、720p 15 项（`nunit-20261226-105339.xml`）全过。截图：[满五件的道具区](../../../evidence/v117/ui/q1/q1-items-5-1080.png)、[从存档重画的结算底图](../../../evidence/v117/ui/q1/q1-saved-settlement-1080.png)。手册页也看过，当时没有留图；栏位定稿后重拍了[起始骰组一页](../../../evidence/v117/ui/q2/q2-handbook-sets-1080.png)。
 
 ## 复核没有覆盖的
 

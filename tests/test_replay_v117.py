@@ -358,6 +358,13 @@ class PlayerReportTests(Recorded):
 
 
 class ResumeTests(Recorded):
+    def test_every_script_that_judges_a_run_is_part_of_the_input(self):
+        real, now = replay.pack.delivery.sha, replay.driver_digests()
+        self.assertEqual(set(replay.DRIVERS), set(now))
+        for name in replay.DRIVERS:
+            with self.subTest(name=name), patch.object(replay.pack.delivery, "sha", side_effect=lambda path: "0" * 64 if path.name == name else real(path)):
+                self.assertNotEqual(now, replay.driver_digests())
+
     def test_the_archive_and_every_extracted_file_are_read_again(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder).resolve()

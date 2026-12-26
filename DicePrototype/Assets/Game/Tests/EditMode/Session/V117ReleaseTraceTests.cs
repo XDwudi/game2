@@ -78,7 +78,7 @@ namespace DiceCraft.Tests
             var endless = All("D1_std_endless", "purchase"); Assert.That(endless, Does.Contain("merge-full").And.Contain("diamond-upgrade"));
             Assert.That(Steps("D1_std_endless").Count(s => (string)s["kind"] == "EnterEndless"), Is.EqualTo(1));
             var oct = All("D1_oct_main", "marks");
-            foreach (string mark in new[] { "d8-bought", "face-upgraded", "d8-rolled-7", "d8-rolled-8", "d8-scored-7", "d8-scored-8" }) Assert.That(oct, Does.Contain(mark));
+            foreach (string mark in new[] { "d8-bought", "d8-face-upgraded", "d8-rolled-7", "d8-rolled-8", "d8-scored-7", "d8-scored-8" }) Assert.That(oct, Does.Contain(mark));
         }
 
         private static IEnumerable<Dictionary<string, object>> Steps(string key) => ((List<object>)Read("p117_" + key + ".json")["steps"]).Cast<Dictionary<string, object>>();

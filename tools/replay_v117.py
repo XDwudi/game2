@@ -528,6 +528,16 @@ def verified_package(root):
     return proof
 
 
+DRIVERS = ("replay_v116.py", "replay_v117.py", "package_v116.py", "package_v117.py", "v116_delivery.py", "v117_delivery.py",
+           "v116_release_evidence.py", "v117_release_evidence.py")
+
+
+def driver_digests():
+    """This script and those that judge a run for it: a run is resumed only by the same ones."""
+    here = Path(__file__).resolve().parent
+    return {name: pack.delivery.sha(here / name) for name in DRIVERS}
+
+
 def collect(root, trace_paths, out, timeout, *, release=False, resume=None):
     config = pack.delivery.read_json(root / pack.delivery.CONFIG)
     traces = [validated_trace(path, config) for path in trace_paths]
@@ -552,7 +562,7 @@ def collect(root, trace_paths, out, timeout, *, release=False, resume=None):
     archive = root / "Releases" / pack.VERSION / WINDOWS
     identity = {"windowsPackageSha256": proof["sha256"], "buildGuid": proof["buildGuid"],
                 "sourceCommit": proof["identity"]["sourceCommit"], "traces": trace_refs,
-                "configDiff": ref(root, root / DIFF), "driverSha256": pack.delivery.sha(Path(__file__))}
+                "configDiff": ref(root, root / DIFF), "driverSha256": driver_digests()}
     prior = {}
     if resume is not None:
         if resume.parent != out.parent or not resume.name.startswith(out.name + ".attempt-"):

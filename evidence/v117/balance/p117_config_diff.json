@@ -1,7 +1,7 @@
 {
   "baselineCommit": "fc8c471b0f37635d8a60faafab8164af33099dbf",
   "beforeSha256": "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76",
-  "afterSha256": "556713e35acf5a871a2a8ab946c8e952d785a5e17ef73e0f166b66236b8d8246",
+  "afterSha256": "1e5a2c9693a3e3bbe3ca81853de1ceca1cde788ac3b5cbbb1c5baea22225b809",
   "changes": [
     {
       "path": "/bossModifiers/6/details",
@@ -77,6 +77,11 @@
       "path": "/bossModifiers/30/details",
       "before": "只在本关计分时把点数颠倒；牌型、卡牌点数条件也看颠倒后的点数；表里如一、始终如一、大数致胜、小数出奇看原点数",
       "after": "只在本关计分时把点数颠倒；八面骰 1↔8、2↔7、3↔6、4↔5；牌型、卡牌点数条件也看颠倒后的点数；表里如一、始终如一仍看原点数；大数致胜、小数出奇的掷骰机会看原点数"
+    },
+    {
+      "path": "/bossModifiers/30/shortText",
+      "before": "有效点数颠倒：1↔6、2↔5、3↔4。",
+      "after": "有效点数颠倒：六面骰 1↔6，八面骰 1↔8，依此类推。"
     },
     {
       "path": "/configVersion",

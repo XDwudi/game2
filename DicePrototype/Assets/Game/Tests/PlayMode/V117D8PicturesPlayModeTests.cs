@@ -168,8 +168,23 @@ namespace DiceCraft.Tests
             finally{GameApp.CleanCapture11=false;app.ApplyTheme11(savedTheme);}
         }
 
+        /// <summary>Each die is drawn as a solid of its own kind, on the screen, around the place it was given, and clear of the others.</summary>
+        private void A2EveryDieIsWhole(List<(DieInstance die,Vector2 at)> drawn,string scope)
+        {
+            var bodies=new List<Rect>();float unit=Screen.width/1920f;
+            foreach(var (die,at) in drawn)
+            {
+                string what=scope+": "+die.dieId;Assert.That(app.table.DrawnShape117(die.dieId)?.KindId,Is.EqualTo(die.faces.Length==8?"d8":"d6"),what);
+                Rect body=A2BodyRect(die);var place=new Vector2(at.x*unit,Screen.height-at.y*unit);
+                Assert.That(body.xMin>=0&&body.yMin>=0&&body.xMax<=Screen.width&&body.yMax<=Screen.height,Is.True,what+" on the screen: "+body);
+                Assert.That(Mathf.Min(body.width,body.height),Is.GreaterThan(40*unit),what+": "+body);Assert.That(body.Contains(place),Is.True,what+": "+body+" around "+place);
+                foreach(var other in bodies)Assert.That(body.Overlaps(other),Is.False,what+": "+body+" and "+other);bodies.Add(body);
+            }
+            Assert.That(bodies,Has.Count.EqualTo(16),scope);
+        }
         /// <summary>A2-4: the finishes of the eight-sided die beside those of the six-sided one, large and at the size of a hand of
-        /// ten. In a row: plain red, plain blue, gold, smooth, rough, glass, temporary, weighted.</summary>
+        /// ten. In a row: plain red, plain blue, gold, smooth, rough, glass, temporary, weighted. The pictures are for the eye; asserted
+        /// is that every die of the row is drawn as the solid it is, whole on the screen, at its place and apart from its neighbours.</summary>
         [UnityTest,Timeout(300000)] public IEnumerator PLAY_V117_A2_4_FinishesOfAnEightSidedDie()
         {
             StartRun("72005");Click("StartStage");yield return null;string dir=A2Folder("d8");string savedTheme=app.ThemeId11;
@@ -183,15 +198,16 @@ namespace DiceCraft.Tests
                     app.ApplyTheme11(theme);yield return Art073Settle(.3f);
                     foreach(bool large in new[]{true,false})
                     {
-                        app.table.Hide();
+                        app.table.Hide();var drawn=new List<(DieInstance die,Vector2 at)>();
                         for(int i=0;i<rows.Length;i++)
                             foreach(bool eight in new[]{true,false})
                             {
                                 var die=eight?A2Eight(i+1,"A2F8"+i):DiceFactory.CreateStandard(app.Config,i+1);if(!eight)die.dieId="A2F6"+i;A2Finish(die,rows[i].Item1);
                                 var at=large?new Vector2(150+i*231,eight?330:700):new Vector2(480+i*136,eight?470:610);
-                                app.table.Display(die,A2Hand(die,eight?rows[i].Item2:Math.Min(5,rows[i].Item2)),at,large?1.9f:.95f);
+                                app.table.Display(die,A2Hand(die,eight?rows[i].Item2:Math.Min(5,rows[i].Item2)),at,large?1.9f:.95f);drawn.Add((die,at));
                             }
-                        app.table.FinishRoll();app.table.FinishLayoutTransitions();A2TableShot(dir,theme+(large?"-30-finishes-large":"-31-finishes-actual"));
+                        app.table.FinishRoll();app.table.FinishLayoutTransitions();A2EveryDieIsWhole(drawn,theme+(large?" large":" actual size"));
+                        A2TableShot(dir,theme+(large?"-30-finishes-large":"-31-finishes-actual"));
                     }
                     app.table.Hide();
                     // Held in the hand: gold, smooth, glass and weighted dice turned, as on the dice page.

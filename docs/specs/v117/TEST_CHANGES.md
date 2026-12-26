@@ -257,3 +257,17 @@
 | EditMode：`Presentation/V117TraitViewTests.cs` `V117_ASetsCostFollowsTheConfiguredSlots` | 临时套上校准中的候选栏位 | 直接读正式配置。八面的代价是“栏位 3 个，最多 4 个；同点更难凑”。起始和上限减得不一样多时，这句原来写“栏位开局 3 个，最多 4 个”，720p 的格子里一行放不下、断在逗号上，所以缩短 |
 | PlayMode：`V117NewRunPlayModeTests.cs` `PLAY_V117_N1_TheCostsFitWithTheCandidateSlots` | 同上 | 直接读正式配置，改名 `PLAY_V117_N1_TheCostsFitWithTheCalibratedSlots`；加查八面的代价句 |
 | PlayMode：`V117StylesPlayModeTests.cs` `PLAY_V117_N1C_TheNewRunPanelInSixStyles` | 同上；看标准、精兵、阶梯、黄金四套 | 直接读正式配置；加上八面（代价句最长） |
+
+### 第二轮复核的修正（协调者，2026-12-26）
+
+依据：[Q2_REVIEW.md](Q2_REVIEW.md)。没有删用例，没有放宽断言。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| EditMode：`Session/V117ReleaseTraceTests.cs` `EveryRouteShowsWhatItIsRecordedFor` | 八面主线要有“改了一个面” | 要有“改了八面骰的一个面”，和 `tools/replay_v117.py` 查的一样 | Q2-5 |
+| PlayMode：`V117D8PicturesPlayModeTests.cs` `PLAY_V117_A2_4_FinishesOfAnEightSidedDie` | 只拍图 | 每行 16 颗都查：种类对、整颗在屏幕里、画在给它的位置上、互不重叠 | Q2-5 |
+| PlayMode：`V117FixesPlayModeTests.cs` `PLAY_V117_S2_F9_ItemCellsAreSharpInSixStyles`；EditMode：`Presentation/V117FixesTests.cs` `S2_F9_ShelfWordsDoNotStartALineWithABracket` | 摘要各多说了半句没有断言的话 | 删掉那半句，断言没有改 | Q2-5 |
+| `tests/test_v117_player_texts.py` | 放过“栏位写错”和“待定稿”（定稿前留的） | 一条问题都不许有，`fill` 不能再改动任何字 | Q2-5 |
+| `tests/test_v117_delivery.py`、`tests/test_v117_delivery_packages.py` | 复核报告是任意一段文字，提交号由模板填 | 报告里要有完整的冻结提交号和两行“通过”；加上旧提交、结论不是“通过”、缺一行的反例 | Q2-3 |
+
+新增：`tests/test_replay_v117.py` 查续跑时核对的脚本清单包含回放和打包用到的全部旧脚本（Q2-6）。

@@ -151,7 +151,8 @@ class Approval117Tests(unittest.TestCase):
     def test_reviewer_must_be_independent_and_pass_both_verdicts_on_the_frozen_commit(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(evidence, "verify_cp1") as cp1:
             root = Path(directory)
-            review = write(root, "review.md", b"Synthetic review")
+            report = "对象 " + "a" * 40 + "\n- **规格符合性：通过。**\n- 制作质量：通过\n"
+            review = write(root, "review.md", report.encode("utf-8"))
             gate = {"sourceCommit": "a" * 40}
             row = {"reviewer": "Reviewer", "implementers": ["Author"], "independent": True, "readOnly": True, "sourceCommit": gate["sourceCommit"],
                    "specification": "passed", "productionQuality": "passed", "report": evidence.ref(root, review)}
@@ -169,6 +170,17 @@ class Approval117Tests(unittest.TestCase):
                     verify({**row, **change})
             with self.assertRaisesRegex(ValueError, "Wrong release version"):
                 verify(row, "p1.1.6")
+            # The row says "passed" each time; the report does not.
+            for text, message in ((report.replace("a" * 40, "b" * 40), "does not name the frozen commit"), (report.replace("a" * 40, "a" * 9), "does not name the frozen commit"),
+                                  (report.replace("符合性：通过", "符合性：有缺陷"), "规格符合性 is 有缺陷"), (report.replace("制作质量：通过", "制作质量良好"), "制作质量 is not stated"),
+                                  (report + "制作质量：未完成\n", "制作质量 is 通过、未完成"), ("", "does not name")):
+                write(root, "review.md", text.encode("utf-8") or b" ")
+                with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                    verify({**row, "report": evidence.ref(root, review)})
+
+    def test_the_report_of_the_first_round_cannot_be_signed_off(self):
+        text = (ROOT / "docs/specs/v117/Q1_REVIEW.md").read_text(encoding="utf-8-sig")
+        self.assertTrue(evidence.review_problems(text, "a" * 40))
 
     def test_the_template_fills_in_references_and_no_verdict(self):
         review = ROOT / "docs/specs/v117/A2_NOTES.md"  # Any tracked file: only its reference is taken.
@@ -176,7 +188,7 @@ class Approval117Tests(unittest.TestCase):
         value = evidence.approvals_template(ROOT, gate, review)
         self.assertEqual(self.cp["decision"], value["cp1"]["decision"])
         self.assertEqual(self.cp["reviewPack"], value["cp1"]["reviewPack"])
-        self.assertEqual("a" * 40, value["independentReview"]["sourceCommit"])
+        self.assertEqual("", value["independentReview"]["sourceCommit"])
         with self.assertRaisesRegex(ValueError, "recorded approval"):
             evidence.verify_cp1(ROOT, value["cp1"])
         with tempfile.TemporaryDirectory() as directory, patch.object(evidence, "verify_cp1"):

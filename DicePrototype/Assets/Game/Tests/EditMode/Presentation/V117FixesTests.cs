@@ -90,8 +90,8 @@ namespace DiceCraft.Tests
         }
 
         // ------------------------------------------------------------------ F9
-        /// <summary>A line that starts with a full-width bracket looks indented: the shelf's own words never break there, and where
-        /// the configured sentence would, the shelf has such words.</summary>
+        /// <summary>A line that starts with a full-width bracket looks indented: the shelf's own words never break
+        /// there.</summary>
         [Test]
         public void S2_F9_ShelfWordsDoNotStartALineWithABracket()
         {

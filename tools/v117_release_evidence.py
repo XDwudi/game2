@@ -104,6 +104,20 @@ def verify_cp1(root, cp):
         raise ValueError("The CP1 row does not carry the user's date and words")
 
 
+# The report itself has to name the commit it is about and to give both verdicts, each on a line of its own:
+# "规格符合性：通过". A report on an earlier commit, or one that found defects, cannot be signed off as this one.
+VERDICTS = ("规格符合性", "制作质量")
+
+
+def review_problems(text, commit):
+    problems = [] if commit in text else ["it does not name the frozen commit " + commit]
+    for name in VERDICTS:
+        found = re.findall(r"^[\s#>*-]*" + name + r"\**\s*[：:]\s*\**\s*(通过|有缺陷|未完成)", text, re.M)
+        if not found or set(found) != {"通过"}:
+            problems.append(name + " is " + ("not stated" if not found else "、".join(found)))
+    return problems
+
+
 def approvals(root, path, gate, review):
     data = load(path)
     cp, final = data["cp1"], data["independentReview"]
@@ -120,17 +134,21 @@ def approvals(root, path, gate, review):
             or final.get("specification") != "passed" or final.get("productionQuality") != "passed"
             or final.get("report") != ref(root, review) or not review.stat().st_size):
         raise ValueError("Independent read-only review must pass both verdicts on the frozen commit")
+    problems = review_problems(review.read_text(encoding="utf-8-sig"), gate["sourceCommit"])
+    if problems:
+        raise ValueError("The review report does not cover this release: " + "; ".join(problems))
     return ref(root, path)
 
 
 def approvals_template(root, gate, review):
-    """What the coordinator completes for approvals.json: the references are filled in, every verdict is left open."""
+    """What the coordinator completes for approvals.json: the references are filled in, every verdict is left open, and so is
+    the commit the reviewer looked at, which is copied from the report."""
     row = cp1_row(root)
     return {"version": VERSION,
             "cp1": {"status": "", "authority": "", "at": "", "quote": "",
                     "decision": {"path": CP1_STATE, "row": row}, "reviewPack": ref(root, root / CP1_PAGE)},
             "independentReview": {"reviewer": "", "implementers": [], "independent": None, "readOnly": None,
-                                  "sourceCommit": gate["sourceCommit"], "specification": "", "productionQuality": "",
+                                  "sourceCommit": "", "specification": "", "productionQuality": "",
                                   "report": ref(root, review)}}
 
 
