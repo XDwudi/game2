@@ -72,7 +72,7 @@ EditMode 和 PlayMode 的数字读自 `evidence/v117/unity/` 里的原始 NUnit 
 | P1-2 | 游戏规则重放：EditMode `V117ReleaseTraceTests` | 每步状态散列都对上，含在下面的 EditMode 全量里 | 同 P1-3 |
 | P1-2 | `record --config artifacts/cache/v117/p1/slots_minus1.json --out artifacts/cache/v117/p1/slots_minus1` | 六套栏位各减 1 的配置也录全，两遍相同 | `artifacts/cache/v117/p1/slots_minus1/` |
 | P1-3 | EditMode 全量，`V072BatchTests.RunEditMode` | 9,776 项，9,774 过，2 败。失败的正是 `PlayerVerificationBindingTests` 两项 | `nunit-20261226-124000.xml` |
-| P1-3 | 三个 .NET 宿主和 Python 全套，`python tools/v117_delivery.py hosts` | 未跑，要在提交后的干净工作区上跑 | — |
+| P1-3 | 三个 .NET 宿主和 Python 全套，`python tools/v117_delivery.py hosts` | 在提交 `72088ff45` 上全过：规则 5,658，会话 892，表现 3,033，Python 999 | `artifacts/cache/v117/p1/hosts-72088ff45/hosts.json` |
 | P1-4 | PlayMode，`-Filter PLAY_V115_,PLAY_V15_SE,PLAY_V26_,PLAY_V117_P1` | 1080p 52/52，720p 52/52，四个指定用例都在里面 | `nunit-20261226-115506.xml`、`nunit-20261226-121117.xml` |
 | P1-4 | PlayMode，截图改了去处的五组 `PLAY_W7A` 到 `PLAY_W7D`、`PLAY_W8A`、`PLAY_W8B`、`PLAY_W9_L7` | 1080p 40/40，720p 40/40 | `nunit-20261226-112835.xml`、`nunit-20261226-113523.xml` |
 | P1-5 | 每次 PlayMode 之后 `git status --short` | 没有已跟踪的图片变动 | — |
@@ -103,7 +103,7 @@ P1-6 的错误输入和拒绝它的测试：
 
 ## 协调者接着做
 
-1. 合并。`codex/v1.1.7` 上比本分支多三个提交（第一轮独立复核的修复）。本分支动过的文件里只有 TEST_CHANGES.md 两边都改了。 合并后重跑 EditMode 和三个宿主。
+1. 合并。`codex/v1.1.7` 上比本分支多三个提交（第一轮独立复核的修复）。`git merge-tree` 试合并只有一处冲突：TEST_CHANGES.md 的结尾，两边各加了一节，都保留即可。 合并后重跑 EditMode 和三个宿主。
 2. 校准结束后按 [DELIVERY.md](DELIVERY.md) 第 0 步改栏位和表里的测试，按第 1 步重新生成。现在入库的九条记录属于现在这份配置，配置一变就要重录。
 3. 读一遍玩家说明和发行说明的正文。第一轮复核的修复要不要写进发行说明，由协调者定。
 4. 在主目录冻结，按 DELIVERY.md 第 2 到第 11 步走。CP1 那一行在 `docs/STATE.md` 里不要改写，门禁按原文找日期和原话。
