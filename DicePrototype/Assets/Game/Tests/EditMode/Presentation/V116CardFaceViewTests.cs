@@ -207,6 +207,10 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(page[1][1], Does.Contain("整手乘法卡").And.Contain("不能重复持有").And.Contain("“钻石升级”"));
             Assert.That(cfg.startingSets, Has.Length.EqualTo(7)); // v1.1.7 (RULES_DELTA v117 4; T-108)
             foreach (var set in cfg.startingSets) Assert.That(page[2][1], Does.Contain(set.displayName + "：" + set.shortText), set.id);
+            // v1.1.7 (review Q1-3): each line goes on with the set's trait and its cost, so no two sets read the same.
+            var lines = page[2][1].Split('\n').Skip(1).ToArray(); Assert.That(lines.Select(l => l.Substring(l.IndexOf('：'))).Distinct().Count(), Is.EqualTo(7));
+            for (int i = 0; i < 7; i++) Assert.That(lines[i], Does.EndWith(NewRunView116.TraitLine(cfg, cfg.startingSets[i].id) + "；" + NewRunView116.CostLine(cfg, cfg.startingSets[i].id) + "。"));
+            Assert.That(page[2][1], Does.Contain("特性整局有效，不占栏位，不能出售。"));
             for (int i = 0; i < EndlessView116.OfferRules.Length; i++) Assert.That(page[3][1], Does.Contain((i + 1) + ". " + EndlessView116.OfferRules[i]));
             Assert.That(page.SelectMany(r => r).Any(t => t.Contains("调试") || t.Contains("周期") || t.Contains("槽")), Is.False, "no developer or retired word");
         }

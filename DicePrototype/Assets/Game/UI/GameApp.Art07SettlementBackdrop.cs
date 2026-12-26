@@ -112,7 +112,7 @@ namespace DiceCraft
             saved.stage.remainingSubmissions=original.lastStageSettlement.remainingSubmissions;
             if(snapshot!=null)
             {
-                saved.controllers=snapshot.equippedControllers.Select(c=>c.Clone()).ToList();
+                saved.controllers=snapshot.equippedControllers.Select(c=>c.Clone()).ToList();saved.trait=snapshot.trait?.Clone(); // v1.1.7: the trait as the hand met it, like the cards (review Q1)
                 saved.stage.capacity=snapshot.capacity;
                 var shown=new HashSet<string>((snapshot.poolDice??Array.Empty<PoolDie>()).Select(d=>d.dieId),StringComparer.Ordinal);
                 // Dice granted at stage end were never on this table. Unrolled surviving dice may be absent from poolDice.

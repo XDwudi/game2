@@ -39,8 +39,9 @@ namespace DiceCraft.Tests
             store.Load();Assert.That(store.LastIncompatibleSave,Is.Null);Assert.That(store.LastDeletedSaveFiles,Is.Empty);
             store.Save(state);store.Save(state);Assert.That(store.Load(),Is.Not.Null);Assert.That(store.LastIncompatibleSave,Is.Null);Assert.That(store.LastLoadNotice,Is.Null);
         }
-        /// <summary>V1.1.7 (S2, F8): only a run that was cut short is worth a word; an ended one is told apart by its phase.</summary>
-        [TestCase("Selecting",false)][TestCase("Shop",false)][TestCase("RunWon",true)][TestCase("RunFailed",true)][TestCase("EndlessEnded",true)]
+        /// <summary>V1.1.7 (S2, F8): only a run that was cut short is worth a word; an ended one is told apart by its phase. A won
+        /// run could still go on into endless mode, so it was cut short too (review Q1-1).</summary>
+        [TestCase("Selecting",false)][TestCase("Shop",false)][TestCase("RunWon",false)][TestCase("RunFailed",true)][TestCase("EndlessEnded",true)]
         public void S2_F8_TheRemovedRunSaysWhetherItHadEnded(string phase,bool over)
         {
             var store=new AtomicSaveStore(path,config);store.Save(state);

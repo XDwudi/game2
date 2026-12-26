@@ -141,13 +141,14 @@ namespace DiceCraft.Presentation
         // ---------------------------------------------------------------- the handbook page "星级与合成"
         /// <summary>
         /// The four sections of the handbook page (title, body): the star and the automatic merge, unique cards, the starting
-        /// sets (each set's configured name and text) and endless mode (the won page's three lines, EndlessView116.OfferRules).
+        /// sets (each set's configured name and text, its trait and its cost as the new-run panel writes them) and endless mode
+        /// (the won page's three lines, EndlessView116.OfferRules).
         /// </summary>
         public static string[][] HandbookPage(GameConfig cfg)
         {
             string copies = Numeral(cfg.diamondRules.mergeCopies), loot = UpgradeLootName(cfg);
             var sets = (cfg.startingSets ?? Array.Empty<StartingSetDefinition>()).Where(s => s != null)
-                .Select(s => s.displayName + "：" + s.shortText);
+                .Select(s => s.displayName + "：" + s.shortText + NewRunView116.TraitLine(cfg, s.id) + "；" + NewRunView116.CostLine(cfg, s.id) + "。");
             return new[]
             {
                 new[] { "星级与自动合成", "卡牌有一星和" + DiamondWord + "两种星级。同名的一星卡（" + UniqueWord + "卡除外）凑满" + copies + "张时立刻自动合成一张" + DiamondWord
@@ -155,7 +156,7 @@ namespace DiceCraft.Presentation
                     + "卡的效果更强，不再合成，也不能再升级。一星卡的悬停说明里有它的" + PreviewTitle + "。" },
                 new[] { UniqueWord + "卡", "整手乘法卡都是" + UniqueWord + "卡，卡面上有“" + UniqueWord + "”标签：不能重复持有，所以不能合成；只能由首领奖励“" + loot
                     + "”升为" + DiamondWord + "。持有时，商店和战利品不再给出同名的卡。" },
-                new[] { "起始骰组", "开局的骰子由骰组决定：\n" + string.Join("\n", sets) },
+                new[] { "起始骰组", "骰组决定开局的骰子、特性和代价。特性整局有效，不占栏位，不能出售。\n" + string.Join("\n", sets) },
                 new[] { "无尽模式", "通关后可以进入无尽模式：\n" + string.Join("\n", EndlessView116.OfferRules.Select((rule, i) => (i + 1).ToString(CultureInfo.InvariantCulture) + ". " + rule)) },
             };
         }

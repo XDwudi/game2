@@ -353,7 +353,8 @@ namespace DiceCraft
             string slots=ViewState.inventory.Count+(ViewState.debugWorkspace&&!CleanCapture11?"":"/"+ViewState.consumableSlots);
             ZoneNote117(panel,"ItemsNote117","用一次就没 · 道具栏 "+slots,titleRight,right);
             if(shown.Length==0){ZoneEmpty117(panel,"ItemsEmpty117","本店暂无道具",body);return;}
-            // Three open positions or fewer: one row of tall cells. More: three by two. Positions not open yet are dashed.
+            // Three open positions or fewer: one row of tall cells. More: three by two. Positions that can still be opened are
+            // dashed; the sixth never can (at most maxConsumableOffers) and stays empty (review Q1-2).
             int open=Math.Max(ZoneOffers117(ItemsZone117).Length,Config.shop.initialConsumableOffers+ViewState.consumableOfferPurchases);
             int cells=open<=3?3:6,rows=cells/3;const float gapX=8;
             float w=Mathf.Floor((body.width-2*gapX)/3),h=Mathf.Floor((body.height-(rows-1)*ShopRowGap14)/rows);
@@ -361,7 +362,7 @@ namespace DiceCraft
             {
                 var r=new Rect(body.x+(i%3)*(w+gapX),body.y+(i/3)*(h+ShopRowGap14),w,h);
                 if(i<shown.Length)ItemCell117(panel,shown[i],r,rows==1);
-                else ClosedSlot117(panel,"ClosedItemSlot117_"+i,r.x,r.y,r.width,r.height);
+                else if(i<Config.shop.maxConsumableOffers)ClosedSlot117(panel,"ClosedItemSlot117_"+i,r.x,r.y,r.width,r.height);
             }
         }
         private void ItemCell117(RectTransform panel,ShopOffer offer,Rect r,bool tall)

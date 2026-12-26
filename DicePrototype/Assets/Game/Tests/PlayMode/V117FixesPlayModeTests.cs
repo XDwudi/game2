@@ -712,6 +712,13 @@ namespace DiceCraft.Tests
             File.Delete(app.SaveLocation);
             foreach (string backup in Directory.GetFiles(Path.GetDirectoryName(app.SaveLocation), Path.GetFileName(app.SaveLocation) + ".*")) File.Delete(backup);
 
+            // A won run could still have gone on into endless mode, so it is mentioned too (review Q1-1).
+            OldVersionSave117("{\"phase\":\"RunWon\"}");
+            yield return LoadBootstrap();
+            Assert.That(app.Session.State, Is.Null);
+            Assert.That(HasActive("VersionNotice117"), Is.True);
+            Click("DismissVersionNotice117");
+
             // A run that had already ended was not cut short.
             OldVersionSave117("{\"phase\":\"RunFailed\"}");
             yield return LoadBootstrap();

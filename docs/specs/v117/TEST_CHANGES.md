@@ -211,3 +211,15 @@
 | 文件 | 旧值 | 新值 | 依据 |
 | --- | --- | --- | --- |
 | EditMode：`Presentation/V116LineBreakTests.cs` `W8A_3_TheNewLexiconWordsStayWhole` 的一条 | “板凳深度”不拆行，用的是人海骰组的说明 | 改查“八面骰”“六面骰”“标准骰”三个词，句子取自本版的骰组说明和精雕 | 人海骰组已经取消，这句话不再出现，词表也删了“开局”“板凳深度”“顺水推舟”三个没有句子用到的词。断行的检查方法没有改 |
+
+### 第一轮复核的修正（协调者，2026-12-26）
+
+依据：[Q1_REVIEW.md](Q1_REVIEW.md)。
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| EditMode：`Persistence/AtomicSaveMetadata07Tests.cs` `S2_F8_TheRemovedRunSaysWhetherItHadEnded` 的 `RunWon` | 算已结束，不提示 | 算没结束，要提示 | Q1-1：旧期望写错了，打赢后还能进无尽 |
+| EditMode：`Presentation/V116CardFaceViewTests.cs` `W7C_5_TheHandbookPageHasItsFourSections` | 每套骰组有“名字：说明” | 原来的断言保留；加查每行接着特性和代价、七行各不相同、开头有特性的总说明 | Q1-3 |
+| PlayMode：`V117FixesPlayModeTests.cs` `PLAY_V117_S2_F8_OldRunIsMentionedOnceOnTheMainMenu` | 查进行中和失败两种旧对局 | 加上打赢未进无尽的一种，要提示 | Q1-1 |
+
+新增 `Tests/PlayMode/V117ReviewPlayModeTests.cs` 两项：`PLAY_V117_Q1_ADashedItemPlaceCanStillBeOpened`（Q1-2）、`PLAY_V117_Q1_ASavedSettlementShowsTheTraitAsTheHandMetIt`（Q1-4）。

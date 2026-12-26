@@ -153,12 +153,13 @@ namespace DiceCraft
         }
         [Serializable] private sealed class RunPhase { public string phase; }
         /// <summary>The version of another version's save and whether its run had ended. Nothing else of it is read, and a payload
-        /// that cannot be read counts as a run that had not ended.</summary>
+        /// that cannot be read counts as a run that had not ended. So does a run that was won and had not gone on into endless
+        /// mode (review Q1-1): "RunWon" is only left by entering endless mode, which the removed run can no longer do.</summary>
         private static IncompatibleSaveInfo DescribeOtherVersion(string path)
         {
             var e = JsonUtility.FromJson<Envelope>(File.ReadAllText(path, Encoding.UTF8));string phase=null;
             try { phase = JsonUtility.FromJson<RunPhase>(e.payload ?? "")?.phase; } catch (Exception) { }
-            return new IncompatibleSaveInfo(e.schema, e.config, false, DiceCraft.Presentation.EndlessView116.IsRunOver(phase));
+            return new IncompatibleSaveInfo(e.schema, e.config, false, phase != "RunWon" && DiceCraft.Presentation.EndlessView116.IsRunOver(phase));
         }
         private static bool TryDelete(string file)
         {
