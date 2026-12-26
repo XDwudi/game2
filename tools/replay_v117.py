@@ -528,12 +528,14 @@ def verified_package(root):
     return proof
 
 
-DRIVERS = ("replay_v116.py", "replay_v117.py", "package_v116.py", "package_v117.py", "v116_delivery.py", "v117_delivery.py",
-           "v116_release_evidence.py", "v117_release_evidence.py")
+# This script and every script of the repository it imports, directly or not; test_replay_v117 compares the list with a real import.
+DRIVERS = ("replay_v116.py", "replay_v117.py", "package_v10.py", "package_v116.py", "package_v117.py", "v116_delivery.py", "v117_delivery.py",
+           "v116_release_evidence.py", "v117_release_evidence.py", "v117_player_texts.py", "v11_build_report.py", "v11_macos_seal.py",
+           "quality_check.py", "macos/v071/package_checks.py")
 
 
 def driver_digests():
-    """This script and those that judge a run for it: a run is resumed only by the same ones."""
+    """A run is resumed only by the scripts that began it."""
     here = Path(__file__).resolve().parent
     return {name: pack.delivery.sha(here / name) for name in DRIVERS}
 

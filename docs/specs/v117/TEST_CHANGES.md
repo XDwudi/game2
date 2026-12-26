@@ -268,6 +268,6 @@
 | PlayMode：`V117D8PicturesPlayModeTests.cs` `PLAY_V117_A2_4_FinishesOfAnEightSidedDie` | 只拍图 | 每行 16 颗都查：种类对、整颗在屏幕里、画在给它的位置上、互不重叠 | Q2-5 |
 | PlayMode：`V117FixesPlayModeTests.cs` `PLAY_V117_S2_F9_ItemCellsAreSharpInSixStyles`；EditMode：`Presentation/V117FixesTests.cs` `S2_F9_ShelfWordsDoNotStartALineWithABracket` | 摘要各多说了半句没有断言的话 | 删掉那半句，断言没有改 | Q2-5 |
 | `tests/test_v117_player_texts.py` | 放过“栏位写错”和“待定稿”（定稿前留的） | 一条问题都不许有，`fill` 不能再改动任何字 | Q2-5 |
-| `tests/test_v117_delivery.py`、`tests/test_v117_delivery_packages.py` | 复核报告是任意一段文字，提交号由模板填 | 报告里要有完整的冻结提交号和两行“通过”；加上旧提交、结论不是“通过”、缺一行的反例 | Q2-3 |
+| `tests/test_v117_delivery.py`、`tests/test_v117_delivery_packages.py` | 复核报告是任意一段文字，提交号由模板填 | 报告里要有单独一行完整的冻结提交号和两行“通过”，全文不能再有别处写着没通过；加上旧提交、结论不是“通过”、缺一行、写在代码块或注释里等反例 | Q2-3 |
 
-新增：`tests/test_replay_v117.py` 查续跑时核对的脚本清单包含回放和打包用到的全部旧脚本（Q2-6）。
+新增：`tests/test_replay_v117.py` 另开一个进程导入回放工具，查续跑时核对的脚本清单正好是它实际导入的仓库脚本，不多不少（Q2-6）。

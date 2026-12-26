@@ -151,7 +151,7 @@ class Approval117Tests(unittest.TestCase):
     def test_reviewer_must_be_independent_and_pass_both_verdicts_on_the_frozen_commit(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(evidence, "verify_cp1") as cp1:
             root = Path(directory)
-            report = "对象 " + "a" * 40 + "\n- **规格符合性：通过。**\n- 制作质量：通过\n"
+            report = "- 冻结提交：`" + "a" * 40 + "`\n- **规格符合性：通过。**\n2. 制作质量：通过\n上一轮看的是 " + "b" * 40 + "\n"
             review = write(root, "review.md", report.encode("utf-8"))
             gate = {"sourceCommit": "a" * 40}
             row = {"reviewer": "Reviewer", "implementers": ["Author"], "independent": True, "readOnly": True, "sourceCommit": gate["sourceCommit"],
@@ -171,9 +171,15 @@ class Approval117Tests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Wrong release version"):
                 verify(row, "p1.1.6")
             # The row says "passed" each time; the report does not.
-            for text, message in ((report.replace("a" * 40, "b" * 40), "does not name the frozen commit"), (report.replace("a" * 40, "a" * 9), "does not name the frozen commit"),
+            commit = "does not name the frozen commit"
+            for text, message in ((report.replace("a" * 40, "b" * 40), commit), (report.replace("a" * 40, "a" * 9), commit),
+                                  (report.replace("冻结提交：", "没有看过 "), commit), (report + "冻结提交：" + "b" * 40 + "\n", commit),
                                   (report.replace("符合性：通过", "符合性：有缺陷"), "规格符合性 is 有缺陷"), (report.replace("制作质量：通过", "制作质量良好"), "制作质量 is not stated"),
-                                  (report + "制作质量：未完成\n", "制作质量 is 通过、未完成"), ("", "does not name")):
+                                  (report.replace("制作质量：通过", "制作质量：通过的前提是先修三处"), "制作质量 is 通过的前提是先修三处"),
+                                  (report + "制作质量：未完成\n", "制作质量 is 通过、未完成"), (report + "3. 规格符合性：未通过\n", "规格符合性 is 通过、未通过"),
+                                  (report + "| 制作质量 | 有缺陷 |\n", "another line says that 制作质量 did not pass"),
+                                  ("```\n" + report + "```\n", commit), ("```\n" + report, commit), ("<!--\n" + report + "-->\n", commit),
+                                  ("> " + report.replace("\n", "\n> "), commit), ("", commit)):
                 write(root, "review.md", text.encode("utf-8") or b" ")
                 with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                     verify({**row, "report": evidence.ref(root, review)})

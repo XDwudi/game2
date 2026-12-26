@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -359,10 +360,16 @@ class PlayerReportTests(Recorded):
 
 class ResumeTests(Recorded):
     def test_every_script_that_judges_a_run_is_part_of_the_input(self):
+        tools = ROOT / "tools"
+        code = ("import sys, pathlib; tools = pathlib.Path(sys.argv[1]); sys.path.insert(0, str(tools)); import replay_v117; "
+                "files = {pathlib.Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, '__file__', None)}; "
+                "print('\\n'.join(f.relative_to(tools.parent).as_posix() for f in files if tools.parent in f.parents))")
+        done = subprocess.run([sys.executable, "-c", code, str(tools)], capture_output=True, text=True, check=True, cwd=tempfile.gettempdir())
+        self.assertEqual({"tools/" + name for name in replay.DRIVERS}, set(done.stdout.split()))
         real, now = replay.pack.delivery.sha, replay.driver_digests()
         self.assertEqual(set(replay.DRIVERS), set(now))
         for name in replay.DRIVERS:
-            with self.subTest(name=name), patch.object(replay.pack.delivery, "sha", side_effect=lambda path: "0" * 64 if path.name == name else real(path)):
+            with self.subTest(name=name), patch.object(replay.pack.delivery, "sha", side_effect=lambda path: "0" * 64 if path == tools / name else real(path)):
                 self.assertNotEqual(now, replay.driver_digests())
 
     def test_the_archive_and_every_extracted_file_are_read_again(self):

@@ -310,7 +310,7 @@ class Publication117Tests(unittest.TestCase):
 
     @staticmethod
     def report(commit, title="Independent review fixture"):
-        return f"{title}\n{commit}\n规格符合性：通过\n制作质量：通过\n".encode("utf-8")
+        return f"{title}\n冻结提交：{commit}\n规格符合性：通过\n制作质量：通过\n".encode("utf-8")
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

@@ -104,17 +104,38 @@ def verify_cp1(root, cp):
         raise ValueError("The CP1 row does not carry the user's date and words")
 
 
-# The report itself has to name the commit it is about and to give both verdicts, each on a line of its own:
-# "规格符合性：通过". A report on an earlier commit, or one that found defects, cannot be signed off as this one.
+# The report itself has to name the commit it is about and to give both verdicts, each on a line of its own and nothing else
+# on that line: "冻结提交：<40 digits>", "规格符合性：通过", "制作质量：通过". List marks, emphasis, back quotes and a full stop
+# are allowed. What stands in a code block, a quotation or a comment is not a statement. A report on an earlier commit, or
+# one that says anywhere that one of the two did not pass, cannot be signed off.
 VERDICTS = ("规格符合性", "制作质量")
+REFUSED = re.compile("有缺陷|未完成|未通过|不通过|没有通过|没通过")
+
+
+def review_lines(text):
+    text = re.sub(r"<!--.*?(?:-->|\Z)", "", text, flags=re.S)
+    text = re.sub(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1[^\n]*$|\Z)", "", text, flags=re.S | re.M)
+    for line in text.splitlines():
+        if not line.lstrip().startswith(">"):
+            yield re.sub(r"[*_`]", "", re.sub(r"^\s*(?:[-*+]\s+|\d+[.)、]\s*)?", "", line)).strip().rstrip("。").strip()
 
 
 def review_problems(text, commit):
-    problems = [] if commit in text else ["it does not name the frozen commit " + commit]
+    lines = list(review_lines(text))
+
+    def stated(name):
+        found = [re.fullmatch(name + r"\s*[：:]\s*(\S.*)", line) for line in lines]
+        return [m[1] for m in found if m]
+
+    problems = []
+    if {c.lower() for c in stated("冻结提交")} != {commit}:
+        problems.append("it does not name the frozen commit " + commit)
     for name in VERDICTS:
-        found = re.findall(r"^[\s#>*-]*" + name + r"\**\s*[：:]\s*\**\s*(通过|有缺陷|未完成)", text, re.M)
-        if not found or set(found) != {"通过"}:
+        found = stated(name)
+        if set(found) != {"通过"}:
             problems.append(name + " is " + ("not stated" if not found else "、".join(found)))
+        elif any(name in line and REFUSED.search(line) for line in lines):
+            problems.append("another line says that " + name + " did not pass")
     return problems
 
 
