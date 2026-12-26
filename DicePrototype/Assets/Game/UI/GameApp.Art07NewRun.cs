@@ -117,8 +117,8 @@ namespace DiceCraft
 
         /// <summary>
         /// v1.1.6 (W7d): every face of every die of the chosen set, under the die in the tray, in two rows: faces 1-3 above and
-        /// 4-6 below (the shop's face tiles: pips in the face colour, a gold rim on gold faces, the texture written under a tile).
-        /// V1.1.7 N1-C: four and four for an eight-sided die.
+        /// 4-6 below. V1.1.7 N1-C: four and four for an eight-sided die. N1C (C1): the small tiles of the shelf (SmallFace117). A
+        /// set's dice have no texture (ConfigValidation), so none is written under a tile.
         /// </summary>
         private void DrawNewRunFaces116(RectTransform dialog,DieInstance[] dice)
         {
@@ -126,18 +126,12 @@ namespace DiceCraft
             const float gap=4;
             for(int i=0;i<dice.Length;i++)
             {
-                int perRow=Mathf.CeilToInt(dice[i].faces.Length/2f);bool cut=Config.KindOf(dice[i].faces).id==GameConfig.EightSidedKindId;
+                int perRow=Mathf.CeilToInt(dice[i].faces.Length/2f);
                 float tile=Mathf.Min(34,Mathf.Floor((pitch-12-(perRow-1)*gap)/perRow)),w=perRow*tile+(perRow-1)*gap,h=2*tile+gap;
                 float cx=tray.x+NewRunRim114+pitch*(i+.5f);
                 var grid=UiKit.Rect(dialog,"NewRunFaces116_"+i,cx-w*.5f,tray.yMax+8+(72-h)*.5f,w,h);
-                // A darker plate under the paper-coloured tiles so each face reads as a square on the paper; a cut face has its own line.
-                if(!cut){var plate=UiKit.Box(grid,"FacePlate116",-3,-3,w+6,h+6,Color.Lerp(UiKit.Paper,UiKit.Ink,.22f));plate.GetComponent<UnityEngine.UI.Image>().raycastTarget=false;}
-                for(int r=0;r<2;r++)
-                {
-                    var half=new DieInstance{dieId=dice[i].dieId,faces=dice[i].faces.Skip(perRow*r).Take(perRow).ToArray()};
-                    var row=UiKit.Rect(grid,"Faces"+r,0,r*(tile+gap),w,tile);
-                    FaceStrip14(row,half,0,0,tile,LabelOn11(dialog.Find("PaperBottom") as RectTransform,PaperMuted071),null,null,"Face116_",gap);
-                }
+                for(int f=0;f<dice[i].faces.Length;f++)
+                    SmallFace117(grid,dice[i].faces[f],"Face116_"+dice[i].faces[f].faceId,(f%perRow)*(tile+gap),(f/perRow)*(tile+gap),tile,UiKit.Ink);
             }
         }
 

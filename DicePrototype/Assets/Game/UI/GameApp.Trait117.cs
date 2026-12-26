@@ -105,9 +105,12 @@ namespace DiceCraft
                 name.characterSpacing = -Mathf.Min(6, (ink.width - inner.width) * 100 / (name.fontSize * (title.Length - 1)));
                 if (GlyphBox11(name, out ink) && ink.width > inner.width) name.characterHorizontalScale = inner.width / ink.width;
             }
-            float bottom = inner.yMax;
-            if (GlyphBox11(name, out ink)) { bottom = inner.yMax - ink.height - 3; CenterLabelInk24(name, inner.yMax - ink.height - 1, inner.yMax - 1); }
-            var tag = TraitTag117(t, true, s => new Vector2(inner.x + 1, inner.y + 1));
+            float bottom = inner.yMax, nameH = GlyphBox11(name, out ink) ? ink.height : 0, over = 0;
+            if (nameH > 0) bottom = inner.yMax - nameH - 3;
+            // N1C: a style with a thick panel frame leaves a low row (comic, deco); in a 720p window the tag then reached into the
+            // name. What is missing comes from the plate's padding: up to 4 units above the tag, then up to 2 under the name.
+            var tag = TraitTag117(t, true, s => { over = Mathf.Max(0, inner.y + 1 + s.y + 1 - (inner.yMax - 1 - nameH)); return new Vector2(inner.x + 1, inner.y + 1 - Mathf.Min(over, 4)); });
+            if (nameH > 0) { float drop = Mathf.Clamp(over - 4, 0, 2); CenterLabelInk24(name, inner.yMax - nameH - 1 + drop, inner.yMax - 1 + drop); }
             float x = tag.xMax + 3, w = inner.xMax - 1 - x, top = inner.y + 1, art = Mathf.Min(w, bottom - top);
             var box = new Rect(x + (w - art) * .5f, top + (bottom - top - art) * .5f, art, art);
             UiKit.Outline(t, "TraitArt117", box.x, box.y, box.width, box.height, TraitEdge117, UiKit.Hairline115);

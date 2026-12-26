@@ -36,7 +36,8 @@ namespace DiceCraft
         /// <summary>
         /// The dice of a set in its cell, one place each, five places to the cell's width: the most telling face, or both values
         /// one above the other for a die that has only two. A closed set's are as strong as an open one's (its
-        /// numerals would not meet 4.5:1 faded); its cell is darker and its words are muted. A darker plate under the paper tiles makes each read as a square, a gold one under gold faces.
+        /// numerals would not meet 4.5:1 faded); its cell is darker and its words are muted. N1C (C1): each face is the small tile
+        /// of the shelf (SmallFace117); only the two of one die keep a darker plate under them, which holds them together.
         /// </summary>
         private void DrawSetFaces117(RectTransform cell, FaceState[][] dice, float x, float y, float width, float height)
         {
@@ -47,8 +48,8 @@ namespace DiceCraft
             {
                 int n = dice[i].Length; float tile = Mathf.Floor(Mathf.Min(pitch - 7, (height - 4 - 2 * (n - 1)) / n)), h = n * tile + 2 * (n - 1);
                 float left = i * pitch + 2, top = Mathf.Floor((height - h) * .5f);
-                if (!EightSidedFace117(dice[i][0])) UiKit.Box(row, "SetFacePlate117_" + i, left - 2, top - 2, tile + 4, h + 4, dice[i][0].isGold ? UiKit.Gold : Color.Lerp(UiKit.Paper, UiKit.Ink, .5f));
-                for (int f = 0; f < n; f++) FaceMarks117(FaceTile117(row, dice[i][f], "SetFace117_" + i + "_" + f, left, top + f * (tile + 2), tile), dice[i][f], tile);
+                if (n > 1 && !EightSidedFace117(dice[i][0])) UiKit.Box(row, "SetFacePlate117_" + i, left - 2, top - 2, tile + 4, h + 4, Color.Lerp(UiKit.Paper, UiKit.Ink, .5f));
+                for (int f = 0; f < n; f++) SmallFace117(row, dice[i][f], "SetFace117_" + i + "_" + f, left, top + f * (tile + 2), tile, UiKit.Ink);
             }
         }
 

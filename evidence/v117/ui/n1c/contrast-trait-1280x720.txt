@@ -1,0 +1,141 @@
+scope	label	text	ink	fill	ratio	worst5%	glyphs
+swiss shop	Name	顺水推舟	#FCF1E0	#220000	17.60	17.37	17.29
+swiss shop	TraitTagLabel116	特 / 性	#000000	#E80D16	4.50	4.50	4.50
+swiss shop	State	+24.5	#EC655D	#00020B	6.50	5.71	6.28
+swiss hover	Name	特性·顺水推舟	#000000	#F9EADB	17.82	17.82	17.82
+swiss hover	TraitRule117	整局有效，不占栏位，不能出售	#000000	#F9EADB	17.82	17.82	3.49
+swiss hover	State	牌型倍率 +24.5	#000000	#EA5F51	6.25	6.15	6.25
+swiss hover	Growth114	已成长 +4.5	#000000	#F9EADB	17.82	17.82	3.53
+swiss hover	Description	有顺子时，牌型倍率+20，每次满足后再+1.5。	#000000	#F9EADB	17.82	17.82	4.14
+swiss hover	Tip114_0	有简单顺子时，较短的顺子也算	#000000	#F9EADB	17.82	17.82	3.39
+swiss hover	Tip114_1	本次按成长前的数值计分	#000000	#F9EADB	17.82	17.82	3.53
+swiss details	DialogTitle	特性·顺水推舟	#F9EADB	#161616	15.36	15.36	14.27
+swiss details	Label	×	#000000	#F9EADB	17.82	17.82	5.49
+swiss details	TraitTagLabel116	特性	#000000	#E80D16	4.50	4.50	4.50
+swiss details	Name	顺水推舟	#FCF1E0	#220000	17.60	17.60	17.60
+swiss details	ShortText11	有顺子； / 每次 +1.5	#FCF1E0	#220000	17.60	17.60	14.84
+swiss details	State	牌型倍率 +24.5	#000000	#EA5F51	6.25	6.25	6.25
+swiss details	DetailIdentity114	整局有效	#FCF1E0	#161616	16.20	16.20	13.63
+swiss details	TraitRule117Title	特性	#6B401A	#F9EADB	7.52	7.52	3.20
+swiss details	TraitRule117Body	整局有效，不占栏位，不能出售	#000000	#F9EADB	17.82	17.82	4.14
+swiss details	SkillTitle	效果	#6B401A	#F9EADB	7.52	7.52	3.36
+swiss details	SkillBody	有顺子时，牌型倍率+20，每次满足后再+1.5。	#000000	#F9EADB	17.82	17.82	4.33
+swiss details	Rules114Title	细则	#6B401A	#F9EADB	7.52	7.52	3.49
+swiss details	Rules114Body	有简单顺子时，较短的顺子也算 / 本次按成长前的数值计分	#000000	#F9EADB	17.82	17.82	4.20
+swiss details	CurrentTitle	当前	#6B401A	#F9EADB	7.52	7.52	3.24
+swiss details	CurrentBody	牌型倍率 +24.5 / 已成长 +4.5	#000000	#F9EADB	17.82	17.82	4.20
+sancai shop	Name	顺水推舟	#F8ECD2	#533516	9.49	9.04	9.49
+sancai shop	TraitTagLabel116	特 / 性	#3A2211	#EBA540	7.05	7.05	7.03
+sancai shop	State	+24.5	#F0847D	#3D230E	5.73	5.41	5.50
+sancai hover	Name	特性·顺水推舟	#3A2211	#F2DCB0	11.04	11.04	11.01
+sancai hover	TraitRule117	整局有效，不占栏位，不能出售	#3A2211	#F2DCB0	11.04	11.04	3.22
+sancai hover	State	牌型倍率 +24.5	#3A2211	#E87661	5.08	5.02	5.06
+sancai hover	Growth114	已成长 +4.5	#3A2211	#F2DCB0	11.04	11.04	3.23
+sancai hover	Description	有顺子时，牌型倍率+20，每次满足后再+1.5。	#3A2211	#F2DCB0	11.04	11.04	3.72
+sancai hover	Tip114_0	有简单顺子时，较短的顺子也算	#3A2211	#F2DCB0	11.04	11.04	3.14
+sancai hover	Tip114_1	本次按成长前的数值计分	#3A2211	#F2DCB0	11.04	11.04	3.23
+sancai details	DialogTitle	特性·顺水推舟	#F2DCB0	#32451C	7.81	7.81	7.81
+sancai details	Label	×	#3A2211	#F2DCB0	11.04	11.04	4.71
+sancai details	TraitTagLabel116	特性	#3A2211	#EBA540	7.05	7.05	7.03
+sancai details	Name	顺水推舟	#F8ECD2	#533516	9.49	9.49	9.49
+sancai details	ShortText11	有顺子； / 每次 +1.5	#F8ECD2	#533516	9.49	9.49	8.10
+sancai details	State	牌型倍率 +24.5	#3A2211	#E87661	5.08	5.08	5.06
+sancai details	DetailIdentity114	整局有效	#F8ECD2	#32451C	8.94	8.94	7.62
+sancai details	TraitRule117Title	特性	#6B401A	#F2DCB0	6.60	6.60	3.03
+sancai details	TraitRule117Body	整局有效，不占栏位，不能出售	#3A2211	#F2DCB0	11.04	11.04	3.72
+sancai details	SkillTitle	效果	#6B401A	#F2DCB0	6.60	6.60	3.24
+sancai details	SkillBody	有顺子时，牌型倍率+20，每次满足后再+1.5。	#3A2211	#F2DCB0	11.04	11.04	3.89
+sancai details	Rules114Title	细则	#6B401A	#F2DCB0	6.60	6.60	3.33
+sancai details	Rules114Body	有简单顺子时，较短的顺子也算 / 本次按成长前的数值计分	#3A2211	#F2DCB0	11.04	11.04	3.78
+sancai details	CurrentTitle	当前	#6B401A	#F2DCB0	6.60	6.60	3.07
+sancai details	CurrentBody	牌型倍率 +24.5 / 已成长 +4.5	#3A2211	#F2DCB0	11.04	11.04	3.78
+comic shop	Name	顺水推舟	#FFF8E4	#2A260D	14.33	8.61	14.33
+comic shop	TraitTagLabel116	特 / 性	#0A080A	#FBDC0D	14.59	14.59	14.20
+comic shop	State	+24.5	#EC655D	#0E1214	5.91	5.37	5.65
+comic hover	Name	特性·顺水推舟	#0A080A	#F9F1D9	17.69	17.69	17.23
+comic hover	TraitRule117	整局有效，不占栏位，不能出售	#0A080A	#F9F1D9	17.69	17.69	3.49
+comic hover	State	牌型倍率 +24.5	#0A080A	#E65F4E	5.81	5.05	5.66
+comic hover	Growth114	已成长 +4.5	#0A080A	#F9F1D9	17.69	17.69	3.54
+comic hover	Description	有顺子时，牌型倍率+20，每次满足后再+1.5。	#0A080A	#F9F1D9	17.69	17.69	4.14
+comic hover	Tip114_0	有简单顺子时，较短的顺子也算	#0A080A	#F9F1D9	17.69	17.69	3.40
+comic hover	Tip114_1	本次按成长前的数值计分	#0A080A	#F9F1D9	17.69	17.69	3.54
+comic details	DialogTitle	特性·顺水推舟	#F9F1D9	#002E7A	11.13	11.13	11.13
+comic details	Label	×	#0A080A	#F9F1D9	17.69	17.69	5.47
+comic details	TraitTagLabel116	特性	#0A080A	#FBDC0D	14.59	14.59	14.20
+comic details	Name	顺水推舟	#FFF8E4	#2A260D	14.33	14.33	14.33
+comic details	ShortText11	有顺子； / 每次 +1.5	#FFF8E4	#2A260D	14.33	14.33	12.17
+comic details	State	牌型倍率 +24.5	#0A080A	#E65F4E	5.81	5.81	5.66
+comic details	DetailIdentity114	整局有效	#FFF8E4	#002E7A	11.84	11.84	10.07
+comic details	TraitRule117Title	特性	#6B401A	#F9F1D9	7.86	7.86	3.25
+comic details	TraitRule117Body	整局有效，不占栏位，不能出售	#0A080A	#F9F1D9	17.69	17.69	4.14
+comic details	SkillTitle	效果	#6B401A	#F9F1D9	7.86	7.86	3.45
+comic details	SkillBody	有顺子时，牌型倍率+20，每次满足后再+1.5。	#0A080A	#F9F1D9	17.69	17.69	4.32
+comic details	Rules114Title	细则	#6B401A	#F9F1D9	7.86	7.86	3.55
+comic details	Rules114Body	有简单顺子时，较短的顺子也算 / 本次按成长前的数值计分	#0A080A	#F9F1D9	17.69	17.69	4.20
+comic details	CurrentTitle	当前	#6B401A	#F9F1D9	7.86	7.86	3.29
+comic details	CurrentBody	牌型倍率 +24.5 / 已成长 +4.5	#0A080A	#F9F1D9	17.69	15.69	4.20
+deco shop	Name	顺水推舟	#F7E9CC	#352A16	11.70	9.40	11.70
+deco shop	TraitTagLabel116	特 / 性	#18130E	#E2B05A	9.30	9.30	9.17
+deco shop	State	+24.5	#ED6D65	#19180F	5.91	5.41	5.72
+deco hover	Name	特性·顺水推舟	#18130E	#F4E3C3	14.60	14.60	14.40
+deco hover	TraitRule117	整局有效，不占栏位，不能出售	#18130E	#F4E3C3	14.60	14.60	3.21
+deco hover	State	牌型倍率 +24.5	#18130E	#E25945	5.05	5.05	4.98
+deco hover	Growth114	已成长 +4.5	#18130E	#F4E3C3	14.60	14.60	3.41
+deco hover	Description	有顺子时，牌型倍率+20，每次满足后再+1.5。	#18130E	#F4E3C3	14.60	14.60	4.00
+deco hover	Tip114_0	有简单顺子时，较短的顺子也算	#18130E	#F4E3C3	14.60	14.60	3.17
+deco hover	Tip114_1	本次按成长前的数值计分	#18130E	#F4E3C3	14.60	14.60	3.36
+deco details	DialogTitle	特性·顺水推舟	#F4E3C3	#322A22	11.16	11.16	11.16
+deco details	Label	×	#18130E	#F4E3C3	14.60	14.60	5.17
+deco details	TraitTagLabel116	特性	#18130E	#E2B05A	9.30	9.30	9.17
+deco details	Name	顺水推舟	#F7E9CC	#352A16	11.70	11.70	11.70
+deco details	ShortText11	有顺子； / 每次 +1.5	#F7E9CC	#352A16	11.70	11.70	9.96
+deco details	State	牌型倍率 +24.5	#18130E	#E25945	5.05	5.05	4.98
+deco details	DetailIdentity114	整局有效	#F7E9CC	#322A22	11.73	11.73	9.99
+deco details	TraitRule117Title	特性	#6B401A	#F4E3C3	7.02	7.02	3.10
+deco details	TraitRule117Body	整局有效，不占栏位，不能出售	#18130E	#F4E3C3	14.60	14.60	3.94
+deco details	SkillTitle	效果	#6B401A	#F4E3C3	7.02	7.02	3.28
+deco details	SkillBody	有顺子时，牌型倍率+20，每次满足后再+1.5。	#18130E	#F4E3C3	14.60	14.60	4.12
+deco details	Rules114Title	细则	#6B401A	#F4E3C3	7.02	7.02	3.40
+deco details	Rules114Body	有简单顺子时，较短的顺子也算 / 本次按成长前的数值计分	#18130E	#F4E3C3	14.60	14.60	4.00
+deco details	CurrentTitle	当前	#6B401A	#F4E3C3	7.02	7.02	3.15
+deco details	CurrentBody	牌型倍率 +24.5 / 已成长 +4.5	#18130E	#F4E3C3	14.60	13.97	4.00
+glass shop	Name	顺水推舟	#F7EFDF	#382E26	11.57	11.57	11.37
+glass shop	TraitTagLabel116	特 / 性	#1B1720	#F0BE53	10.25	10.25	10.27
+glass shop	State	+24.5	#EE746D	#1C182C	6.06	5.69	5.80
+glass hover	Name	特性·顺水推舟	#1B1720	#F1DFC2	13.51	13.51	13.54
+glass hover	TraitRule117	整局有效，不占栏位，不能出售	#1B1720	#F1DFC2	13.51	13.51	3.35
+glass hover	State	牌型倍率 +24.5	#1B1720	#E16551	5.19	5.19	5.21
+glass hover	Growth114	已成长 +4.5	#1B1720	#F1DFC2	13.51	13.51	3.37
+glass hover	Description	有顺子时，牌型倍率+20，每次满足后再+1.5。	#1B1720	#F1DFC2	13.51	13.51	3.90
+glass hover	Tip114_0	有简单顺子时，较短的顺子也算	#1B1720	#F1DFC2	13.51	13.51	3.26
+glass hover	Tip114_1	本次按成长前的数值计分	#1B1720	#F1DFC2	13.51	13.51	3.37
+glass details	DialogTitle	特性·顺水推舟	#F1DFC2	#1C2235	12.09	12.09	12.09
+glass details	Label	×	#1B1720	#F1DFC2	13.51	13.51	5.08
+glass details	TraitTagLabel116	特性	#1B1720	#F0BE53	10.25	10.25	10.27
+glass details	Name	顺水推舟	#F7EFDF	#382E26	11.57	11.57	11.57
+glass details	ShortText11	有顺子； / 每次 +1.5	#F7EFDF	#382E26	11.57	11.57	9.74
+glass details	State	牌型倍率 +24.5	#1B1720	#E16551	5.19	5.19	5.21
+glass details	DetailIdentity114	整局有效	#F7EFDF	#1C2235	13.81	13.81	11.71
+glass details	TraitRule117Title	特性	#6B401A	#F1DFC2	6.79	6.79	3.08
+glass details	TraitRule117Body	整局有效，不占栏位，不能出售	#1B1720	#F1DFC2	13.51	13.51	3.90
+glass details	SkillTitle	效果	#6B401A	#F1DFC2	6.79	6.79	3.24
+glass details	SkillBody	有顺子时，牌型倍率+20，每次满足后再+1.5。	#1B1720	#F1DFC2	13.51	13.51	4.07
+glass details	Rules114Title	细则	#6B401A	#F1DFC2	6.79	6.79	3.37
+glass details	Rules114Body	有简单顺子时，较短的顺子也算 / 本次按成长前的数值计分	#1B1720	#F1DFC2	13.51	13.51	3.95
+glass details	CurrentTitle	当前	#6B401A	#F1DFC2	6.79	6.79	3.12
+glass details	CurrentBody	牌型倍率 +24.5 / 已成长 +4.5	#1B1720	#F1DFC2	13.51	13.51	3.95
+swiss result	Name	顺水推舟	#FCF1E0	#220000	17.60	16.63	17.60
+swiss result	TraitTagLabel116	特 / 性	#000000	#E80D16	4.50	4.50	4.50
+swiss result	State	+20	#EC655D	#000211	6.48	5.71	6.26
+sancai result	Name	顺水推舟	#F8ECD2	#533516	9.49	9.04	9.49
+sancai result	TraitTagLabel116	特 / 性	#3A2211	#EBA540	7.05	7.05	7.03
+sancai result	State	+20	#F0847D	#3C2414	5.70	5.41	5.53
+comic result	Name	顺水推舟	#FFF8E4	#2A260D	14.33	14.17	14.33
+comic result	TraitTagLabel116	特 / 性	#0A080A	#FBDC0D	14.59	14.59	14.20
+comic result	State	+20	#EC655D	#101213	5.89	5.37	5.57
+deco result	Name	顺水推舟	#F7E9CC	#352A16	11.70	10.54	11.70
+deco result	TraitTagLabel116	特 / 性	#18130E	#E2B05A	9.30	9.30	9.17
+deco result	State	+20	#ED6D65	#191810	5.90	5.35	5.60
+glass result	Name	顺水推舟	#F7EFDF	#382E26	11.57	11.57	11.57
+glass result	TraitTagLabel116	特 / 性	#1B1720	#F0BE53	10.25	10.25	10.27
+glass result	State	+20	#EE746D	#1D1A27	6.00	5.70	5.83

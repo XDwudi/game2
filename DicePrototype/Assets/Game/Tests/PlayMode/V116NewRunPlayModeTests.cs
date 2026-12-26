@@ -216,7 +216,18 @@ namespace DiceCraft.Tests
             if (pips.Length != face.permanentPip) errors.Add(what + " " + face.faceId + " shows " + pips.Length + " pips, the face has " + face.permanentPip);
             Color colour = face.baseColor == "red" ? UiKit.Red : UiKit.Blue;
             if (pips.Any(p => p.color != colour)) errors.Add(what + " " + face.faceId + " pips are not " + face.baseColor);
-            if (face.isGold != tile.GetComponentsInChildren<Transform>(false).Any(t => t.name == "GoldRim14")) errors.Add(what + " " + face.faceId + " gold rim " + !face.isGold);
+            // N1C: every pattern of pips lies round the middle of its face, the diamonds of the colour assist too.
+            var middle = pips.Select(p => ScreenRect115(p.rectTransform).center).Aggregate(Vector2.zero, (sum, at) => sum + at) / Mathf.Max(1, pips.Length) - ScreenRect115(tile).center;
+            if (middle.magnitude > .6f) errors.Add(what + " " + face.faceId + " pips stand " + middle + " px off the middle of the face");
+            // N1C (C1): the edge is the tile's own, gold and 3 units wide on a gold face, a thin darker line on another; no drawn ring.
+            var paper = tile.Find("FacePaper117") as RectTransform; var edge = tile.GetComponent<Image>(); float wide = face.isGold ? 3 : UiKit.Hairline115;
+            if (paper == null || !paper.gameObject.activeInHierarchy || edge == null || !edge.isActiveAndEnabled) { errors.Add(what + " " + face.faceId + " has no edge"); return; }
+            if (edge.sprite != null || paper.GetComponent<Image>().sprite != null || paper.GetComponent<Image>().color != UiKit.Paper) errors.Add(what + " " + face.faceId + " is not a plain paper square");
+            var left = paper.anchoredPosition; var right = tile.rect.size - paper.rect.size - new Vector2(left.x, -left.y);
+            if (new[] { left.x, -left.y, right.x, right.y }.Any(d => Mathf.Abs(d - wide) > .01f)) errors.Add(what + " " + face.faceId + " edge is " + left + " " + right + ", not " + wide);
+            if (face.isGold != (((Vector4)(edge.color - UiKit.Gold)).magnitude < .01f)) errors.Add(what + " " + face.faceId + " gold edge " + !face.isGold);
+            if (!face.isGold && (edge.color.a < .5f || GameApp.Luminance11(edge.color) >= GameApp.Luminance11(UiKit.Paper))) errors.Add(what + " " + face.faceId + " edge does not show: " + edge.color);
+            if (tile.GetComponentsInChildren<Transform>(false).Any(t => t.name == "GoldRim14")) errors.Add(what + " " + face.faceId + " has the drawn ring");
         }
         /// <summary>No glyph of one label lies in the glyphs of another among the labels directly under a parent.</summary>
         private void NoInkOverlap117(Transform parent, string scope, List<string> errors)

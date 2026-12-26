@@ -753,7 +753,7 @@ namespace DiceCraft.Tests
         /// <summary>
         /// The goods rows of the shop keep their short text at 1280x720 (W7a's picture showed 遥控骰子 with its name only): in a
         /// shop of six goods (two rows, as a shop usually has), the items on sale - 遥控骰子, the longest short text of the items,
-        /// and 红色浪潮 - print their whole short text, seen. Writes "shop-goods".
+        /// and 红色浪潮 - print their whole short text (since V1.1.7 the shelf's own words), seen. Writes "shop-goods".
         /// </summary>
         [UnityTest, Timeout(300000)] public IEnumerator PLAY_W7B_7_EveryItemRowKeepsItsText()
         {
@@ -775,7 +775,7 @@ namespace DiceCraft.Tests
             {
                 var row = FindActive<RectTransform>("Product_" + offer.offerId);
                 var body = Active116(row, "ShortText11")?.GetComponent<TextMeshProUGUI>();
-                string expected = app.Config.Consumable(offer.contentId).shortText;
+                string expected = GameApp.ShelfWords117[offer.contentId].Replace("\n", ""); // V1.1.7 S1: an item cell says the shelf's own words; the hover keeps the configured sentence
                 string Box(string child) { var t = row.Find(child) as RectTransform; return t == null ? "-" : V06ScreenRect(t) + (t.gameObject.activeSelf ? "" : " (hidden)"); }
                 var any = row.Find("ShortText11")?.GetComponent<TextMeshProUGUI>();
                 string where = offer.contentId + " row " + V06ScreenRect(row) + " name " + Box("Name") + " category " + Box("Category13") + " picture " + Box("RarityFrame13") + " price " + Box("Buy_" + offer.offerId)

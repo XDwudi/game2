@@ -1,0 +1,133 @@
+scope	label	text	ink	fill	ratio	worst5%	glyphs
+default early	HandsNote117	本局永久	#B8C9C5	#325358	4.85	4.85	4.17
+default early	ItemsNote117	用一次就没 · 道具栏 0/2	#F7EED9	#5A5679	5.98	5.98	4.98
+default early	ServicesNote117	买下就生效	#F7EED9	#6E603D	5.34	5.34	4.48
+default early	DiceNote117	我有 5/8 颗	#F7EED9	#406A58	5.32	5.32	4.53
+default early	ShelfCapacity071	在售 4/4	#B8C9C5	#325358	4.85	4.85	4.04
+default early	Name	删除骰子	#F7EED9	#353B32	9.98	9.98	9.98
+default early	ShortText11	删除1颗永久骰	#B8C9C5	#353B32	6.69	6.69	5.57
+default early	ServiceTag117	立即生效	#F3BA58	#353B32	6.57	6.32	5.53
+default early	Name	扩充卡牌栏	#F7EED9	#353B32	9.98	9.98	9.98
+default early	ShortText11	卡牌栏位多 1 个	#B8C9C5	#353B32	6.69	6.69	5.58
+default early	ServiceTag117	本局永久	#F3BA58	#353B32	6.57	6.25	5.65
+swiss early	HandsNote117	本局永久	#C8BEB5	#4D4D4D	4.62	4.62	3.93
+swiss early	ItemsNote117	用一次就没 · 道具栏 0/2	#C8BEB5	#454240	5.45	5.45	4.63
+swiss early	ServicesNote117	买下就生效	#C8BEB5	#5D000D	7.81	7.81	6.24
+swiss early	DiceNote117	我有 5/8 颗	#FCF1E0	#5A5651	6.52	6.52	5.53
+swiss early	ShelfCapacity071	在售 4/4	#C8BEB5	#4D4D4D	4.62	4.62	4.00
+swiss early	Name	删除骰子	#FCF1E0	#220000	17.60	17.60	17.60
+swiss early	ShortText11	删除1颗永久骰	#C8BEB5	#220000	10.76	10.76	8.75
+swiss early	ServiceTag117	立即生效	#FCF1E0	#220000	17.60	15.06	14.42
+swiss early	Name	扩充卡牌栏	#FCF1E0	#220000	17.60	17.60	17.60
+swiss early	ShortText11	卡牌栏位多 1 个	#C8BEB5	#220000	10.76	10.76	8.75
+swiss early	ServiceTag117	本局永久	#FCF1E0	#220000	17.60	14.54	14.66
+sancai early	HandsNote117	本局永久	#F8ECD2	#476524	5.68	5.29	4.83
+sancai early	ItemsNote117	用一次就没 · 道具栏 0/2	#F8ECD2	#6C4D5E	6.26	5.86	5.27
+sancai early	ServicesNote117	买下就生效	#F8ECD2	#7A521F	5.87	5.48	4.83
+sancai early	DiceNote117	我有 5/8 颗	#F8ECD2	#616635	5.18	4.81	4.48
+sancai early	ShelfCapacity071	在售 4/4	#F8ECD2	#476524	5.68	5.29	4.62
+sancai early	Name	删除骰子	#F8ECD2	#533516	9.49	9.49	9.49
+sancai early	ShortText11	删除1颗永久骰	#CDB78F	#533516	5.70	5.70	4.76
+sancai early	ServiceTag117	立即生效	#EBA53F	#533516	5.29	4.40	4.44
+sancai early	Name	扩充卡牌栏	#F8ECD2	#533516	9.49	9.49	9.49
+sancai early	ShortText11	卡牌栏位多 1 个	#CDB78F	#533516	5.70	5.70	4.75
+sancai early	ServiceTag117	本局永久	#EBA53F	#533516	5.29	4.56	4.50
+comic early	HandsNote117	本局永久	#0A080A	#FBDC0D	14.59	14.59	4.25
+comic early	ItemsNote117	用一次就没 · 道具栏 0/2	#A9C6F0	#4B2669	6.75	6.75	5.61
+comic early	ServicesNote117	买下就生效	#FFF8E4	#6A5D0D	6.22	6.22	5.19
+comic early	DiceNote117	我有 5/8 颗	#A9C6F0	#1C5B2E	4.65	4.65	4.02
+comic early	ShelfCapacity071	在售 4/4	#0A080A	#FBDC0D	14.59	14.59	3.79
+comic early	Name	删除骰子	#FFF8E4	#2A260D	14.33	14.33	14.33
+comic early	ShortText11	删除1颗永久骰	#A9C6F0	#2A260D	8.70	8.70	7.16
+comic early	ServiceTag117	立即生效	#FBDC0F	#2A260D	11.11	5.20	9.30
+comic early	Name	扩充卡牌栏	#FFF8E4	#2A260D	14.33	14.33	14.33
+comic early	ShortText11	卡牌栏位多 1 个	#A9C6F0	#2A260D	8.70	8.70	7.32
+comic early	ServiceTag117	本局永久	#FBDC0F	#2A260D	11.11	5.26	9.30
+deco early	HandsNote117	本局永久	#F7E9CC	#8E1C22	7.47	7.47	6.28
+deco early	ItemsNote117	用一次就没 · 道具栏 0/2	#F7E9CC	#584569	7.08	7.08	5.88
+deco early	ServicesNote117	买下就生效	#F7E9CC	#69532A	6.09	6.09	5.13
+deco early	DiceNote117	我有 5/8 颗	#F7E9CC	#3D634F	5.65	5.65	4.88
+deco early	ShelfCapacity071	在售 4/4	#F7E9CC	#8E1C22	7.47	7.47	5.99
+deco early	Name	删除骰子	#F7E9CC	#352A16	11.70	11.70	11.70
+deco early	ShortText11	删除1颗永久骰	#C2AC83	#352A16	6.37	6.37	5.28
+deco early	ServiceTag117	立即生效	#E2B05A	#352A16	7.09	5.40	5.94
+deco early	Name	扩充卡牌栏	#F7E9CC	#352A16	11.70	11.70	11.70
+deco early	ShortText11	卡牌栏位多 1 个	#C2AC83	#352A16	6.37	6.37	5.28
+deco early	ServiceTag117	本局永久	#E2B05A	#352A16	7.09	4.77	6.07
+glass early	HandsNote117	本局永久	#1B1720	#EBD6B0	12.42	12.42	3.90
+glass early	ItemsNote117	用一次就没 · 道具栏 0/2	#F7EFDF	#554072	7.77	7.77	6.48
+glass early	ServicesNote117	买下就生效	#F7EFDF	#705A35	5.73	5.73	4.82
+glass early	DiceNote117	我有 5/8 颗	#F7EFDF	#3B6855	5.57	5.57	4.75
+glass early	ShelfCapacity071	在售 4/4	#1B1720	#EBD6B0	12.42	12.42	3.35
+glass early	Name	删除骰子	#F7EFDF	#382E26	11.57	11.57	11.57
+glass early	ShortText11	删除1颗永久骰	#BEB4A6	#382E26	6.47	6.47	5.33
+glass early	ServiceTag117	立即生效	#F0BE52	#382E26	7.68	7.66	6.43
+glass early	Name	扩充卡牌栏	#F7EFDF	#382E26	11.57	11.57	11.57
+glass early	ShortText11	卡牌栏位多 1 个	#BEB4A6	#382E26	6.47	6.47	5.33
+glass early	ServiceTag117	本局永久	#F0BE52	#382E26	7.68	6.92	6.50
+default full	HandsNote117	本局永久	#B8C9C5	#325358	4.85	4.85	4.17
+default full	ItemsNote117	用一次就没 · 道具栏 5/5	#F7EED9	#5A5679	5.98	5.98	4.98
+default full	ServicesNote117	买下就生效	#F7EED9	#6E603D	5.34	5.34	4.48
+default full	DiceNote117	我有 8/8 颗	#F7EED9	#406A58	5.32	5.32	4.53
+default full	ShelfCapacity071	在售 6/6 · 先卖出一张再买	#B8C9C5	#325358	4.85	4.85	4.17
+default full	Name	删除骰子	#F7EED9	#353B32	9.98	9.98	9.98
+default full	ShortText11	删除1颗永久骰	#B8C9C5	#353B32	6.69	6.69	5.52
+default full	ServiceTag117	立即生效	#F3BA58	#353B32	6.57	6.03	5.67
+default full	Name	扩充卡牌栏	#F7EED9	#353B32	9.98	9.98	9.98
+default full	ShortText11	卡牌栏位多 1 个	#B8C9C5	#353B32	6.69	6.69	5.58
+default full	ServiceTag117	本局永久	#F3BA58	#353B32	6.57	6.32	5.59
+swiss full	HandsNote117	本局永久	#C8BEB5	#4D4D4D	4.62	4.62	3.93
+swiss full	ItemsNote117	用一次就没 · 道具栏 5/5	#C8BEB5	#454240	5.45	5.45	4.62
+swiss full	ServicesNote117	买下就生效	#C8BEB5	#5D000D	7.81	7.81	6.24
+swiss full	DiceNote117	我有 8/8 颗	#FCF1E0	#5A5651	6.52	6.52	5.57
+swiss full	ShelfCapacity071	在售 6/6 · 先卖出一张再买	#C8BEB5	#4D4D4D	4.62	4.62	3.92
+swiss full	Name	删除骰子	#FCF1E0	#220000	17.60	17.60	17.60
+swiss full	ShortText11	删除1颗永久骰	#C8BEB5	#220000	10.76	10.76	8.75
+swiss full	ServiceTag117	立即生效	#FCF1E0	#220000	17.60	15.06	14.42
+swiss full	Name	扩充卡牌栏	#FCF1E0	#220000	17.60	17.60	17.60
+swiss full	ShortText11	卡牌栏位多 1 个	#C8BEB5	#220000	10.76	10.76	8.75
+swiss full	ServiceTag117	本局永久	#FCF1E0	#220000	17.60	14.54	14.66
+sancai full	HandsNote117	本局永久	#F8ECD2	#476524	5.68	5.29	4.83
+sancai full	ItemsNote117	用一次就没 · 道具栏 5/5	#F8ECD2	#6C4D5E	6.26	5.86	5.27
+sancai full	ServicesNote117	买下就生效	#F8ECD2	#7A521F	5.87	5.48	4.83
+sancai full	DiceNote117	我有 8/8 颗	#F8ECD2	#616635	5.18	4.81	4.45
+sancai full	ShelfCapacity071	在售 6/6 · 先卖出一张再买	#F8ECD2	#476524	5.68	5.29	4.71
+sancai full	Name	删除骰子	#F8ECD2	#533516	9.49	9.49	9.49
+sancai full	ShortText11	删除1颗永久骰	#CDB78F	#533516	5.70	5.70	4.76
+sancai full	ServiceTag117	立即生效	#EBA53F	#533516	5.29	4.40	4.44
+sancai full	Name	扩充卡牌栏	#F8ECD2	#533516	9.49	9.49	9.49
+sancai full	ShortText11	卡牌栏位多 1 个	#CDB78F	#533516	5.70	5.70	4.75
+sancai full	ServiceTag117	本局永久	#EBA53F	#533516	5.29	4.56	4.50
+comic full	HandsNote117	本局永久	#0A080A	#FBDC0D	14.59	14.59	4.25
+comic full	ItemsNote117	用一次就没 · 道具栏 5/5	#A9C6F0	#4B2669	6.75	6.75	5.60
+comic full	ServicesNote117	买下就生效	#FFF8E4	#6A5D0D	6.22	6.22	5.19
+comic full	DiceNote117	我有 8/8 颗	#A9C6F0	#1C5B2E	4.65	4.65	4.02
+comic full	ShelfCapacity071	在售 6/6 · 先卖出一张再买	#0A080A	#FBDC0D	14.59	14.59	4.25
+comic full	Name	删除骰子	#FFF8E4	#2A260D	14.33	14.33	14.33
+comic full	ShortText11	删除1颗永久骰	#A9C6F0	#2A260D	8.70	8.70	7.16
+comic full	ServiceTag117	立即生效	#FBDC0F	#2A260D	11.11	5.20	9.30
+comic full	Name	扩充卡牌栏	#FFF8E4	#2A260D	14.33	14.33	14.33
+comic full	ShortText11	卡牌栏位多 1 个	#A9C6F0	#2A260D	8.70	8.70	7.32
+comic full	ServiceTag117	本局永久	#FBDC0F	#2A260D	11.11	5.26	9.30
+deco full	HandsNote117	本局永久	#F7E9CC	#8E1C22	7.47	7.47	6.28
+deco full	ItemsNote117	用一次就没 · 道具栏 5/5	#F7E9CC	#584569	7.08	7.08	5.88
+deco full	ServicesNote117	买下就生效	#F7E9CC	#69532A	6.09	6.09	5.13
+deco full	DiceNote117	我有 8/8 颗	#F7E9CC	#3D634F	5.65	5.65	4.88
+deco full	ShelfCapacity071	在售 6/6 · 先卖出一张再买	#F7E9CC	#8E1C22	7.47	7.47	6.16
+deco full	Name	删除骰子	#F7E9CC	#352A16	11.70	11.70	11.70
+deco full	ShortText11	删除1颗永久骰	#C2AC83	#352A16	6.37	6.37	5.28
+deco full	ServiceTag117	立即生效	#E2B05A	#352A16	7.09	5.40	5.94
+deco full	Name	扩充卡牌栏	#F7E9CC	#352A16	11.70	11.70	11.70
+deco full	ShortText11	卡牌栏位多 1 个	#C2AC83	#352A16	6.37	6.37	5.28
+deco full	ServiceTag117	本局永久	#E2B05A	#352A16	7.09	4.77	6.07
+glass full	HandsNote117	本局永久	#1B1720	#EBD6B0	12.42	12.42	3.90
+glass full	ItemsNote117	用一次就没 · 道具栏 5/5	#F7EFDF	#554072	7.77	7.77	6.46
+glass full	ServicesNote117	买下就生效	#F7EFDF	#705A35	5.73	5.73	4.82
+glass full	DiceNote117	我有 8/8 颗	#F7EFDF	#3B6855	5.57	5.57	4.75
+glass full	ShelfCapacity071	在售 6/6 · 先卖出一张再买	#1B1720	#EBD6B0	12.42	12.42	3.95
+glass full	Name	删除骰子	#F7EFDF	#382E26	11.57	11.57	11.57
+glass full	ShortText11	删除1颗永久骰	#BEB4A6	#382E26	6.47	6.47	5.33
+glass full	ServiceTag117	立即生效	#F0BE52	#382E26	7.68	7.66	6.43
+glass full	Name	扩充卡牌栏	#F7EFDF	#382E26	11.57	11.57	11.57
+glass full	ShortText11	卡牌栏位多 1 个	#BEB4A6	#382E26	6.47	6.47	5.33
+glass full	ServiceTag117	本局永久	#F0BE52	#382E26	7.68	6.92	6.50

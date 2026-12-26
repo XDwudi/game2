@@ -829,7 +829,8 @@ namespace DiceCraft
                 24, 468, 220, 56, UiKit.ReadableSize114(22, 18), LabelOn11(panel, UiKit.Ink), TextAlignmentOptions.Center);
             NoWrap11(identity);
             string scrollName = held ? "ControllerDetail" : "OfferDetail";
-            var list = PaperDetailScroll071(panel, scrollName, 276, 104, 654, 492);
+            // V1.1.7 N1C: a trait has no action under its text, so the paper takes that place too (its last line was cut at the edge).
+            var list = PaperDetailScroll071(panel, scrollName, 276, 104, 654, trait ? 584 : 492);
             float y = 0;
             void Section(string id, string title, string text)
             {
