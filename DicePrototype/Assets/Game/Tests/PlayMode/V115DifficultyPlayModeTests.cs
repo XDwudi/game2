@@ -141,7 +141,8 @@ namespace DiceCraft.Tests
         [UnityTest, Timeout(900000)] public IEnumerator PLAY_V115_D06_AFormalFirstTierWinOpensTheSecondTierAndSaysSo()
         {
             // p1.1.6 (TEST_CHANGES P-01): the same seed-5000 D1 run recorded by the simulator on the p1.1.6 configuration.
-            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "balance", "trace_p116_D1_5000.json"));
+            // p1.1.7 (v117 TEST_CHANGES P1-01): the first-tier release trace of p1.1.7 (tools/v117_record_traces.py), whatever its seed.
+            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v117", "balance", "p117_D1_std_main.json"));
             var trace = JsonUtility.FromJson<Trace115>(File.ReadAllText(path));
             Assert.That((trace.configVersion, trace.difficultyId, trace.terminalPhase), Is.EqualTo((app.Config.configVersion, "D1", "RunWon")));
             WriteDifficultyRecord115(0);

@@ -13,6 +13,14 @@ from tools import publish_v116_release as publish
 from tools import replay_v116 as replay
 from tools import v116_release_evidence as evidence
 
+# V1.1.7 (package P1; docs/specs/v117/TEST_CHANGES.md): the project files carry the identity of p1.1.7 now. What the V1.1.6 tools
+# are compared with is the project they shipped, read from that commit; the assertions are unchanged.
+SHIPPED = "fc8c471b0f37635d8a60faafab8164af33099dbf"  # p1.1.6-rc.1
+
+
+def shipped_text(name):
+    return subprocess.check_output(["git", "show", SHIPPED + ":DicePrototype/" + name], cwd=package.ROOT).decode("utf-8-sig")
+
 
 class Version116DeliveryTests(unittest.TestCase):
     def test_tools_share_one_version_and_immutable_rc_target(self):
@@ -23,7 +31,7 @@ class Version116DeliveryTests(unittest.TestCase):
         self.assertEqual(package.delivery.ART_VERSION, "art1.1.6")
         self.assertEqual(package.delivery.GOLDEN.rsplit("/", 1)[1], "GoldenScoresV116.json")
         self.assertEqual(len(set(package.PLAYER_THEMES)), 6)
-        native = (package.ROOT / "DicePrototype/Assets/Game/Editor/PrototypeBuild.cs").read_text(encoding="utf-8-sig")
+        native = shipped_text("Assets/Game/Editor/PrototypeBuild.cs")
         for required in ('ReleaseVersion="p1.1.6"', "Builds/v116/Windows", "Builds/v116/macOS", "evidence/v116/unity/",
                          "v116-build-gate-1", "v116-player-build-1", "GoldenScoresV116.json", "identity.saveSchemaVersion!=12"):
             self.assertIn(required, native)
@@ -32,11 +40,10 @@ class Version116DeliveryTests(unittest.TestCase):
         self.assertEqual(package.README, "docs/PLAYER_README_V116.txt")
         self.assertEqual(package.V10_SIZE_BASELINE["release"], "p1.0.0-rc.1")
 
-        root = package.ROOT / "DicePrototype"
-        self.assertIn("bundleVersion: 1.1.6", (root / "ProjectSettings/ProjectSettings.asset").read_text("utf-8"))
-        self.assertIn('ArtVersion="art1.1.6"', (root / "Assets/Game/UI/GameApp.Art07.cs").read_text("utf-8"))
+        self.assertIn("bundleVersion: 1.1.6", shipped_text("ProjectSettings/ProjectSettings.asset"))
+        self.assertIn('ArtVersion="art1.1.6"', shipped_text("Assets/Game/UI/GameApp.Art07.cs"))
         for name in ("V072BatchTests.cs", "TestEvidence.cs"):
-            script = (root / "Assets/Game/Editor" / name).read_text("utf-8")
+            script = shipped_text("Assets/Game/Editor/" + name)
             self.assertIn("evidence/v116/unity", script)
             self.assertNotIn("evidence/v115/unity", script)
 

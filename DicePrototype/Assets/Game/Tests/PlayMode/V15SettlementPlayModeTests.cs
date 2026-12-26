@@ -51,7 +51,9 @@ namespace DiceCraft.Tests
             // three stages use only commands this path sends (Buy, ChooseChallenge, the hand commands).
             // p1.1.6 (TEST_CHANGES P-02): the same seed-5000 D1 run recorded on the p1.1.6 configuration; its first three
             // stages send the same kinds of command as the p1.1.5 trace did.
-            var path=Path.Combine(Application.dataPath,"..","..","evidence","v116","balance","trace_p116_D1_5000.json");
+            // p1.1.7 (v117 TEST_CHANGES P1-02): the first-tier release trace of p1.1.7. tools/v117_record_traces.py takes a seed for
+            // it only when the first three stages send nothing else and stages 1 and 3 are ended by the player ("plain-opening").
+            var path=Path.Combine(Application.dataPath,"..","..","evidence","v117","balance","p117_D1_std_main.json");
             var trace=JsonUtility.FromJson<ReceiptTrace15>(File.ReadAllText(path));
             Assert.That(trace.configVersion,Is.EqualTo(app.Config.configVersion));
             Assert.That(trace.steps[0].kind,Is.EqualTo("NewRun"));

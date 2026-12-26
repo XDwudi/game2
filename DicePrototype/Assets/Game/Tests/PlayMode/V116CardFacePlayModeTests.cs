@@ -22,7 +22,7 @@ namespace DiceCraft.Tests
     /// mark is checked for being seen: drawn, inside its card, clear of every printed glyph, value chip, ordinal disc and
     /// rarity gem, badges clear of each other and in the order of Enchantments(); the diamond layer differs from the
     /// one-star frame in measured pixels. Texts are checked against the configuration, the card-copy catalog's diamond
-    /// object and the rules' readings. Screenshots after CP1 go to evidence/v116/postcp1/ui/w7c/.
+    /// object and the rules' readings. Screenshots after CP1 go to evidence/v117/ui/regress/w7c/ (p1.1.7: not tracked).
     /// </summary>
     public sealed partial class GameplayPlayModeTests
     {
@@ -186,7 +186,7 @@ namespace DiceCraft.Tests
             return n == 0 ? 0 : differ / (float)n;
         }
 
-        private string W7cShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "postcp1", "ui", "w7c"));
+        private string W7cShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v117", "ui", "regress", "w7c"));
         /// <summary>A passing notice ("已应用…") fades after about two seconds; review pictures wait for it. A hover is shown
         /// only after this wait (its own pointer check would otherwise close it while the picture waits).</summary>
         private IEnumerator WaitToasts116()

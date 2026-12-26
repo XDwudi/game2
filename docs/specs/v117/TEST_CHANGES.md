@@ -223,3 +223,24 @@
 | PlayMode：`V117FixesPlayModeTests.cs` `PLAY_V117_S2_F8_OldRunIsMentionedOnceOnTheMainMenu` | 查进行中和失败两种旧对局 | 加上打赢未进无尽的一种，要提示 | Q1-1 |
 
 新增 `Tests/PlayMode/V117ReviewPlayModeTests.cs` 两项：`PLAY_V117_Q1_ADashedItemPlaceCanStillBeOpened`（Q1-2）、`PLAY_V117_Q1_ASavedSettlementShowsTheTraitAsTheHandMetIt`（Q1-4）。
+
+## P1 发行工具、版本号、发行记录
+
+依据：[briefs/P1_DELIVERY.md](briefs/P1_DELIVERY.md)（下面写作“P1 §n”）。没有删用例，没有放宽断言。改的是读哪份记录、和哪个版本比、截图写到哪里。
+
+| 编号 | 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- | --- |
+| P1-01 | `Tests/PlayMode/V115DifficultyPlayModeTests.cs` `PLAY_V115_D06_AFormalFirstTierWin…` | 读 `evidence/v116/balance/trace_p116_D1_5000.json` | 读 `evidence/v117/balance/p117_D1_std_main.json`。断言没有改 | P1 §2.3。旧记录是 p1.1.6 的局，在本版配置上重放不出来 |
+| P1-02 | `Tests/PlayMode/V15SettlementPlayModeTests.cs` 的 `PLAY_V15_SE14_NormalMenuContinues…(100)`、`PLAY_V15_SE15_OrdinaryReceiptBlocks…` | 同上 | 同上。断言没有改。录制工具给这条路线选种子时要求前三关没有别的命令、第 1 关和第 3 关由玩家结束（`plain-opening`），所以换种子后这两项仍然适用 | P1 §2.3 |
+| P1-03 | `Tests/PlayMode/V26ReleaseNavigationSmokePlayModeTests.cs` | 九条命令和期望的版本是 `p1.1.6` | `p1.1.7`。九条命令没有改，期望的牌型和分数仍由会话层现算 | P1 §2.1、§2.3 |
+| P1-04 | `Tests/PlayMode/V116EndlessPlayModeTests.cs`、`V116ShopLootPlayModeTests.cs`、`V116CardFacePlayModeTests.cs`、`V116NewRunPlayModeTests.cs`、`V116W8aPlayModeTests.cs` | 截图写到 `evidence/v116/postcp1/ui/` 的 `w7a`、`w7b`、`w7c`、`w7d`、`w8a`，会改写已提交的旧图 | 写到 `evidence/v117/ui/regress/` 的同名目录，不进 Git。断言没有改 | P1 §2.1 |
+| P1-05 | `tests/test_v116_delivery.py` 的两项 | 编辑器源码、`bundleVersion`、美术版本与正在用的工程文件比 | 与 p1.1.6-rc.1 发行提交 `fc8c471b0` 里的同名文件比（用 `git show` 取）。断言没有改 | P1 §2.1。做法照 W9D-01 和 S1.1 的先例。正在用的文件由 `tests/test_v117_delivery.py` 查 |
+
+新增的用例：
+
+| 文件 | 查什么 |
+| --- | --- |
+| `Tests/EditMode/Session/V117ReleaseTraceTests.cs` | 九条新记录属于当前配置，逐步重放的状态散列、开局、标记都相同，回放代码的读取和重放也接受它们。`V116ReleaseTraceTests` 仍旧重放旧记录 |
+| `Tests/PlayMode/V117ReleaseReplaySmokePlayModeTests.cs` | 用打包后回放的同一段代码，在编辑器里走八面骰组到买下第一颗八面骰、赤红骰组到离开第一个商店 |
+| `tests/test_v117_delivery.py`、`tests/test_v117_delivery_packages.py`、`tests/test_replay_v117.py`、`tests/test_v117_player_texts.py` | 身份、门禁、打包、回放、录制、发布计划、玩家文字里的数，都带反例 |
+| `tests/test_v117_delivery_doc.py` | DELIVERY.md 里的每条命令、参数、Unity 入口、路径和链接都存在 |

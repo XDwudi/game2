@@ -45,3 +45,5 @@ DicePrototype/Assets/InitTestScene*.unity.meta
 evidence/environment/editor*.log
 # Derived from the committed source; embedded identically in both platform players.
 DicePrototype/Assets/Resources/BuildIdentity.json
+# Pictures the regression cases of older versions write again on every run; the reviewed ones stay under evidence/v116/.
+evidence/v117/ui/regress/
