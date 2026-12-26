@@ -1,7 +1,7 @@
 {
   "baselineCommit": "fc8c471b0f37635d8a60faafab8164af33099dbf",
   "beforeSha256": "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76",
-  "afterSha256": "a8a2566b326367317704c264866ca214bb64f316972daf37a3691eca3de53491",
+  "afterSha256": "556713e35acf5a871a2a8ab946c8e952d785a5e17ef73e0f166b66236b8d8246",
   "changes": [
     {
       "path": "/bossModifiers/6/details",
@@ -724,12 +724,12 @@
     {
       "path": "/services/7/description",
       "before": "普通卡牌栏位从 5 个起，每次加 1 个，最多 7 个。打折后最低 1 金币。不占栏位的卡另算，卡牌总数最多 10 张。",
-      "after": "卡牌栏位多 1 个（每局最多买 2 次）。开局有几个看骰组，不占栏位的卡另算。所有卡牌合计最多 10 张。道具打折有效，最低 1 金币。"
+      "after": "卡牌栏位多 1 个（上限看骰组）。开局几个、最多几个都看骰组，不占栏位的卡另算。所有卡牌合计最多 10 张。道具打折有效，最低 1 金币。"
     },
     {
       "path": "/services/7/details",
       "before": "开局 5 格，不占栏位的卡另算；所有卡牌合计最多 10 张；道具打折有效，最低 1 金币",
-      "after": "开局有几个看骰组，不占栏位的卡另算；所有卡牌合计最多 10 张；道具打折有效，最低 1 金币"
+      "after": "开局几个、最多几个都看骰组，不占栏位的卡另算；所有卡牌合计最多 10 张；道具打折有效，最低 1 金币"
     },
     {
       "path": "/services/7/displayName",
@@ -737,9 +737,14 @@
       "after": "扩充卡牌栏"
     },
     {
+      "path": "/services/7/priceRule",
+      "before": "8+6×此前购买次数，最多2次",
+      "after": "8+6×此前购买次数，到骰组的上限为止"
+    },
+    {
       "path": "/services/7/shortText",
       "before": "卡牌栏位永久+1（最多7个）。",
-      "after": "卡牌栏位多 1 个（每局最多买 2 次）。"
+      "after": "卡牌栏位多 1 个（上限看骰组）。"
     },
     {
       "path": "/services/10/shortText",
@@ -1954,8 +1959,8 @@
           "startControllerIds": [],
           "colorLevels": {},
           "rollsPerHandDelta": 0,
-          "initialControllerSlots": 4,
-          "maxOrdinaryControllerSlots": 6,
+          "initialControllerSlots": 3,
+          "maxOrdinaryControllerSlots": 5,
           "traitControllerId": "C25",
           "shopD8Percent": 0
         },
@@ -2064,8 +2069,8 @@
           "startControllerIds": [],
           "colorLevels": {},
           "rollsPerHandDelta": 0,
-          "initialControllerSlots": 4,
-          "maxOrdinaryControllerSlots": 6,
+          "initialControllerSlots": 3,
+          "maxOrdinaryControllerSlots": 5,
           "traitControllerId": "C103",
           "shopD8Percent": 0
         },
@@ -2238,8 +2243,8 @@
           "startControllerIds": [],
           "colorLevels": {},
           "rollsPerHandDelta": 0,
-          "initialControllerSlots": 5,
-          "maxOrdinaryControllerSlots": 7,
+          "initialControllerSlots": 4,
+          "maxOrdinaryControllerSlots": 6,
           "traitControllerId": "C83",
           "shopD8Percent": 0
         },
@@ -2412,8 +2417,8 @@
           "startControllerIds": [],
           "colorLevels": {},
           "rollsPerHandDelta": 0,
-          "initialControllerSlots": 5,
-          "maxOrdinaryControllerSlots": 7,
+          "initialControllerSlots": 4,
+          "maxOrdinaryControllerSlots": 6,
           "traitControllerId": "C86",
           "shopD8Percent": 0
         },
@@ -2586,8 +2591,8 @@
           "startControllerIds": [],
           "colorLevels": {},
           "rollsPerHandDelta": 0,
-          "initialControllerSlots": 4,
-          "maxOrdinaryControllerSlots": 6,
+          "initialControllerSlots": 3,
+          "maxOrdinaryControllerSlots": 5,
           "traitControllerId": "C89",
           "shopD8Percent": 0
         },
@@ -2810,8 +2815,8 @@
           "startControllerIds": [],
           "colorLevels": {},
           "rollsPerHandDelta": 0,
-          "initialControllerSlots": 4,
-          "maxOrdinaryControllerSlots": 6,
+          "initialControllerSlots": 3,
+          "maxOrdinaryControllerSlots": 4,
           "traitControllerId": "C81",
           "shopD8Percent": 50
         }

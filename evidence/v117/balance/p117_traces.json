@@ -1,13 +1,13 @@
 {
   "schema": "v117-release-traces-1",
   "configVersion": "p1.1.7",
-  "configSha256": "a8a2566b326367317704c264866ca214bb64f316972daf37a3691eca3de53491",
+  "configSha256": "556713e35acf5a871a2a8ab946c8e952d785a5e17ef73e0f166b66236b8d8246",
   "tool": "tools/v117_record_traces.py",
   "routes": [
     {
       "route": "D1_std_main",
       "file": "p117_D1_std_main.json",
-      "sha256": "0a8e35839fd3e69b34dd2a26f58021f43d730a82cdb1893209f386a5fbb223bd",
+      "sha256": "b2a783dc73ba352b8ce023fa5b7c23946da684e14a375eef6fe42ae00c00885f",
       "seed": 5000,
       "firstSeed": 5000,
       "need": [
@@ -29,7 +29,7 @@
     {
       "route": "D3_std_main",
       "file": "p117_D3_std_main.json",
-      "sha256": "820144b552042d7c557241f4bb653679e6e7947865bd52708928b9ef684bf291",
+      "sha256": "33c752d5e5a6eca426b165c01c18cd9a1406607949eb76d167c1ff8b48bad4af",
       "seed": 5000,
       "firstSeed": 5000,
       "need": [
@@ -50,7 +50,7 @@
     {
       "route": "D1_std_endless",
       "file": "p117_D1_std_endless.json",
-      "sha256": "263a2d397a412e3a2cd1ba81ea6ae66944397bac2c9db7b2e8e2ae28e5cac66b",
+      "sha256": "e708384702e5d3bd3c3ffb9e9979588fb434a208cb801b80dd983f21d076e992",
       "seed": 5347,
       "firstSeed": 5347,
       "need": [
@@ -74,8 +74,8 @@
     {
       "route": "D1_oct_main",
       "file": "p117_D1_oct_main.json",
-      "sha256": "31f67d067f6c9bb379484a99436195d4c94946d12707f1b4431dda8a7d9645bc",
-      "seed": 5000,
+      "sha256": "ee4c220ae344bf79d32c9b9602be7e3f33a12e2999158d42d0464a9a2b289974",
+      "seed": 5005,
       "firstSeed": 5000,
       "need": [
         "won",
@@ -86,28 +86,27 @@
         "d8-scored-7",
         "d8-scored-8"
       ],
-      "steps": 276,
+      "steps": 350,
       "terminalPhase": "RunWon",
       "finalStage": 24,
       "endlessStoppedAt": 0,
       "milestones": [
-        "96:diamond-upgrade",
-        "240:diamond-upgrade"
+        "256:diamond-upgrade"
       ],
       "marks": {
         "d8-bought": 2,
-        "face-upgraded": 2,
-        "d8-face-upgraded": 2,
-        "d8-rolled-7": 11,
-        "d8-rolled-8": 17,
+        "face-upgraded": 9,
+        "d8-face-upgraded": 9,
+        "d8-rolled-7": 31,
+        "d8-rolled-8": 25,
         "d8-scored-7": 4,
-        "d8-scored-8": 4
+        "d8-scored-8": 10
       }
     },
     {
       "route": "D1_red_through-three",
       "file": "p117_D1_red_through-three.json",
-      "sha256": "ed76a746bc2e1f4e2e6c8fb99d755a346532b5aa9504060cb17123f265f08d31",
+      "sha256": "123e2a4bc094aed8ddabee9e5fd8f481c661263d4f9d81df50324ea14c3f88a8",
       "seed": 5000,
       "firstSeed": 5000,
       "need": [],
@@ -123,7 +122,7 @@
     {
       "route": "D1_elite_through-three",
       "file": "p117_D1_elite_through-three.json",
-      "sha256": "287c3635426c54e4922c33d33117337521d9ecc84650f542be4c012482b20efc",
+      "sha256": "7c59b979268203b5d0860d31246bb4e6bd389af91a6fc4ef2f695b74618b564b",
       "seed": 5000,
       "firstSeed": 5000,
       "need": [],
@@ -137,7 +136,7 @@
     {
       "route": "D1_ladder_through-three",
       "file": "p117_D1_ladder_through-three.json",
-      "sha256": "eb48cbcd5808744357773d249ea28f7cc5e8e804e270f4e0b7419886731cec96",
+      "sha256": "3449645f057013a45f3e4094ba88cd9a144ae346d765b0d44815ff6b6233ef60",
       "seed": 5000,
       "firstSeed": 5000,
       "need": [],
@@ -153,7 +152,7 @@
     {
       "route": "D1_pairs_through-three",
       "file": "p117_D1_pairs_through-three.json",
-      "sha256": "8f5f7a5f5fcc1881f95180bd32356227f2215f7e070757d0f5b55c90359f66d7",
+      "sha256": "8c137ceeff5946d137e28a1436c1883bf8ce574882780a6c96f456e9649f0925",
       "seed": 5000,
       "firstSeed": 5000,
       "need": [],
@@ -167,7 +166,7 @@
     {
       "route": "D1_gold_through-three",
       "file": "p117_D1_gold_through-three.json",
-      "sha256": "d7aa33a732c31b0140be5010931c238f1eba0aabfa32c72fd1ad73dec7d769e2",
+      "sha256": "9e790252b5adebc0ff17477a0890909728fdb9c0f22ae8ea2178d1badb39737a",
       "seed": 5000,
       "firstSeed": 5000,
       "need": [],

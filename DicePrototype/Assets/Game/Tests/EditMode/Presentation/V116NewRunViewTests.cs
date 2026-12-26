@@ -132,7 +132,7 @@ namespace DiceCraft.Presentation.Tests
             // v1.1.7 (RULES_DELTA v117 4-d; T-104): no set gives a card or a roll any more; what the panel says of one that does is
             // tried on a set changed here.
             Assert.That(cfg.startingSets.Select(s => NewRunView116.Preview(cfg, s.id).rolls), Is.All.EqualTo(3));
-            Assert.That(NewRunView116.Preview(cfg, "elite").maxSlots, Is.EqualTo(6), "精兵: six slots at most"); Assert.That(NewRunView116.Preview(cfg, "elite").DiceLine, Is.EqualTo("初始 3 颗骰子"));
+            Assert.That(NewRunView116.Preview(cfg, "elite").maxSlots, Is.EqualTo(5), "精兵: five slots at most"); Assert.That(NewRunView116.Preview(cfg, "elite").DiceLine, Is.EqualTo("初始 3 颗骰子"));
             Assert.That(cfg.startingSets.All(s => NewRunView116.Set(cfg, Store(), s.id, "std").startCards == ""), Is.True);
             cfg.StartingSet("pairs").rollsPerHandDelta = 1; cfg.StartingSet("pairs").startControllerIds = new[] { "C83", "C70" };
             Assert.That(NewRunView116.Preview(cfg, "pairs").rolls, Is.EqualTo(4), "one roll more");

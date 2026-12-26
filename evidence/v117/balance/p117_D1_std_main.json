@@ -5817,7 +5817,7 @@
       "stage": 24
     }
   ],
-  "configSha256": "a8a2566b326367317704c264866ca214bb64f316972daf37a3691eca3de53491",
+  "configSha256": "556713e35acf5a871a2a8ab946c8e952d785a5e17ef73e0f166b66236b8d8246",
   "route": "main",
   "endlessStoppedAt": 0,
   "startDiceKinds": [

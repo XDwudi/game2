@@ -20,7 +20,7 @@
       "targetFaceIds": [],
       "difficultyId": "D1",
       "startingSetId": "pairs",
-      "stateHash": "a514761d0caeb15382abfe4f05bc71a3d85bc7283884a22d415533b559038a9b",
+      "stateHash": "a3cb602203f332e59531d9dcb89000e23b84fd1711a2611782689e633737f602",
       "phase": "StagePreview",
       "stage": 1
     },
@@ -37,7 +37,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "c0c8180b154cb729f99151264598985566b6cdb455a4eb4f599469913024c3c4",
+      "stateHash": "6a2e9551d8ed99d16f7e383568c63cf86a790932094795eca7e214713ac80c6e",
       "phase": "HandReady",
       "stage": 1
     },
@@ -54,7 +54,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "27ba19cb9f4477769104c41aec054d9082738c1f91ba7c0909040406932f4f56",
+      "stateHash": "89334091b2285db1b79d4271e46ce471ad37b2e18a502c207822d5996320739e",
       "phase": "Selecting",
       "stage": 1
     },
@@ -77,7 +77,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "249a5212826e508bc3490fbb0859eecb77260a3ae879c265a9004ba46e438eb2",
+      "stateHash": "03d556258ab31f3401bf7c694d789c32146871703378c7b51582333623c78233",
       "phase": "Selecting",
       "stage": 1
     },
@@ -94,7 +94,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "806089afde12efccedb278dca481a9110de6d404a6305bf0b40101ab060cb866",
+      "stateHash": "da26fab5d359d6ca4c6ed42024772825e717c8dd38826a6bfe4dd8da32b957e6",
       "phase": "HandReady",
       "stage": 1
     },
@@ -111,7 +111,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "67011ce7b2976d06cff809d41d876417376afb2a400ffd6901cd226e10d0c73f",
+      "stateHash": "b4b345806cb64c4574fbed582764f2e8c1ba1ef4ddadf387035e40c6d724077e",
       "phase": "StageSettlement",
       "stage": 1
     },
@@ -128,7 +128,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "e458b887ca68f2df8c59380f37062bd07ce652229c00b5c24709994c5bffa61b",
+      "stateHash": "f7c4bd715177721df67f2b0bab341cd60da46e193a83fdf762c041f18d6e50ab",
       "phase": "Shop",
       "stage": 1
     },
@@ -145,7 +145,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "7585baf63acf13b14c398bbca7c3bc1fcfca700b58e1307823cf502861abb17a",
+      "stateHash": "13650226f0b9843111f2eed5d71f876135b677214852e423dfb1e4885e040cdb",
       "phase": "StagePreview",
       "stage": 2
     },
@@ -162,7 +162,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "fdc200d5705926a8c9b22f17bf2f83419a94bea9541b7a5a4f5491c1bd39af31",
+      "stateHash": "e3c1153e11fc14ce381823068f27863f463a2cdb50702c38946e36b1963ddc45",
       "phase": "HandReady",
       "stage": 2
     },
@@ -179,7 +179,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "163c7b5ccc5b97d8fcf3ec64d280292019502743b01b866149a60e46f819e8b6",
+      "stateHash": "584c2f79bd7ba28b8970b31b98eb56c4dc6c6d88a029b3347954955b4514a66d",
       "phase": "Selecting",
       "stage": 2
     },
@@ -198,7 +198,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "3a58eef27bb883846c6f32e25f15436be2d96cb5a1faa20580cfc2b2fef9cef2",
+      "stateHash": "dbf66d4287abc29e34eb93306c12c14f2f3e41f047cffbe0eddf93f074779476",
       "phase": "Selecting",
       "stage": 2
     },
@@ -215,7 +215,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "6e4e8cd8a61590faac40e4509360a8191f92340c4045de58853e02602aff6c52",
+      "stateHash": "7ebc40488300daae03a32fb7556f532e74406f515c833f7669851324a15105b9",
       "phase": "Selecting",
       "stage": 2
     },
@@ -236,7 +236,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "40555d7c3682bfa71fa3fdb5250c3c9537757843f1097a64597f720b52f918aa",
+      "stateHash": "747ea2bd76f8f5e2d917b2244316fbd843698b367e1350c6e03efdbf31e0f8d6",
       "phase": "Selecting",
       "stage": 2
     },
@@ -253,7 +253,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "eb5a18115b42bef0b4e5ede0d8196b86b8a121501f3b1d96eecff4b0da120a43",
+      "stateHash": "4ae0b93ede2411aceaa6fd66c9439f7a80a6f34dc54a6b09e8d7bf0b33c4ffb5",
       "phase": "Selecting",
       "stage": 2
     },
@@ -275,7 +275,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "1d4a2309d7b0458b2a019f7e24be4957042234746715f867cc845c153b19a075",
+      "stateHash": "27329a10de16f3397fb2c9893f2ff992bbf176060ff47c3e53bed4c411743f1a",
       "phase": "Selecting",
       "stage": 2
     },
@@ -292,7 +292,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "1885b0c5c035823df8a325321f53a212b08972aaa05842aee31f03dd77f6217f",
+      "stateHash": "823be13f01288606434e37da2d1f277cd51fbbc37472b9f3222c85bc1a00cf25",
       "phase": "HandReady",
       "stage": 2
     },
@@ -309,7 +309,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "fa5af186894fc5ebdbf9ceed36ca1f2e78576a7e1a4863913c014dd48d69a929",
+      "stateHash": "a9ecf1db647a220b190008ea3434c805c9f753361c1f00fb48c04a0dfaaaad55",
       "phase": "Selecting",
       "stage": 2
     },
@@ -331,7 +331,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "14ec3f05c0ad63d9c78ffeb58dd889871d9cb2f1023445e26cf95c171d58a5f0",
+      "stateHash": "565d3446d0172fa22c4374ce5ab2c5d0de7f041342e2b378ea4fb6ee6a24c10a",
       "phase": "Selecting",
       "stage": 2
     },
@@ -348,7 +348,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "1d6bd33466dc159e3feee47745f4674d75f36d50f07400bdc044eee72fc56b88",
+      "stateHash": "38c0fb5fff117fa4373d21d33ba6429d0cdd43b7d027d2121e82e914e59b87a8",
       "phase": "HandReady",
       "stage": 2
     },
@@ -365,7 +365,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "5e4ca08566763480e67a7774947b7cebf5e70411af5a023ac14540950938bdc7",
+      "stateHash": "482ee40aaa6ca51f9f3ceffed7d55a070d1dfb509c825b78a314561ae7e20d76",
       "phase": "StageSettlement",
       "stage": 2
     },
@@ -382,7 +382,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "0e9b7662c20a3d27286fcf7a77f62c2b4f627c638f54325f8efad49934979a9d",
+      "stateHash": "3ba4f766f4ea94f18cdb36f7d791f8016c4cdece5fd0e529426f65efa62a02bd",
       "phase": "Shop",
       "stage": 2
     },
@@ -399,7 +399,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "dc03c4ff0c060b0383453a32475a725dc1f7f1727dcad4989db88bee7c6af08e",
+      "stateHash": "00cb4b7e461e6c00bec893c9a010f98abb4205683ff02f6b582fb9c915953e11",
       "phase": "Shop",
       "stage": 2
     },
@@ -416,7 +416,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "828147bda9216a5a99ec81ccf644b408ab703d0dd13ad240d8559239fc262aa2",
+      "stateHash": "4d014d058c0cd770570b3b8e8de2df358d9388a40832f557acf7376a54aeedca",
       "phase": "Shop",
       "stage": 2
     },
@@ -433,7 +433,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "3fa413a0d5bc0721befe922f033e963506ed16f09e978c609114da7ea7fdee82",
+      "stateHash": "b74a66adbabfb78a5e9a46047f6a3383c73881f5db43cf1efaa764126c31b0b5",
       "phase": "StagePreview",
       "stage": 3
     },
@@ -450,7 +450,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "d28af4c262e56a35e10f88c9119b4427038b64cff09fd790cde8cf6c0046bde2",
+      "stateHash": "835b84032da19630cff2576e204006d968341551741efbfe7559cd0805327786",
       "phase": "HandReady",
       "stage": 3
     },
@@ -467,7 +467,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "6c99a9c092ff2ba12792eff9614eca1ed7a4f11afbd4eec1eee59c86abad8094",
+      "stateHash": "4c8c2c041fe930311f3ba4beb6e29a77947b4bc221925678b9ed8d9f7771adbc",
       "phase": "Selecting",
       "stage": 3
     },
@@ -489,7 +489,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "937c4d3e13bf6b09d44c1a2fffdbfb6edc5dadc0b6572a36ec9a18eac81ff1a3",
+      "stateHash": "f0020fdf77564a6d84387b25533b81c91b985e2bd2878174f41a88432d14015f",
       "phase": "Selecting",
       "stage": 3
     },
@@ -506,7 +506,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "47f0a4de83039db75471aaef816fd4ff767753424a3d2f5cdfc6385e30bff2d7",
+      "stateHash": "bffc117f2705957d993328e8aa501919567fb23722ea457749bf1381273abf99",
       "phase": "HandReady",
       "stage": 3
     },
@@ -523,7 +523,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "f4fac13f397972f75dff425cd976462969c055c6dba3675bf298246e40e46154",
+      "stateHash": "8b6be727e5954b98bbce321c99df3a5471492daa10832bb152168ba8ae4d1293",
       "phase": "Selecting",
       "stage": 3
     },
@@ -545,7 +545,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "fa545d5fe0eb7a5d9f481d5720cd4c483c4f21d5d81525d2480eea6c869c4e26",
+      "stateHash": "00070fd4fad8fd7143e5198e86a14783eafb03b9c8ae194bd88c8f71d859fb14",
       "phase": "Selecting",
       "stage": 3
     },
@@ -562,7 +562,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "952583cd6b96cfb6e79bb312b65e907831f28a54094484c5c2eb1ab6aa4ca480",
+      "stateHash": "1b13eb01941b5275c6c811f410fb31b865f6a20419a2df68749fed8d2dd284ed",
       "phase": "HandReady",
       "stage": 3
     },
@@ -579,7 +579,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "f3da25eb3297b4c867a9f5b4bae31533c457d2f3fac3ea97d3d4dbd16aa896ca",
+      "stateHash": "615df8add28df831dad7956264922b4453c68e928218e1271ef64fb4e6abe30a",
       "phase": "StageSettlement",
       "stage": 3
     },
@@ -596,7 +596,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "4e90e8e8e24becb2c254c3b9d0b8449a844c1832e2c047b38de627f6359d6ad0",
+      "stateHash": "7d833f665241cb0d7bdb33fb3f683f70d0c5303648be361767b7f24773746a91",
       "phase": "Shop",
       "stage": 3
     },
@@ -613,7 +613,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "d41c77a81f4a672521af6ffd44a19aea8e3aea0910465e0e82ba19e33b1b1b50",
+      "stateHash": "b072fead482c741641cb222a67829488a2a2b0a80136911f5a49fd8bbfdd927e",
       "phase": "Shop",
       "stage": 3
     },
@@ -630,7 +630,7 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "9bbac87bffb22b4769fc56e59ccb71e6fe242e072fc69509da1e448104795e64",
+      "stateHash": "3f3242e3d9eb86a000eba3c959c930f6d86767ed4f1f840527cd4cf600aec199",
       "phase": "Shop",
       "stage": 3
     },
@@ -647,12 +647,12 @@
       "targetPips": [],
       "upgradeId": null,
       "targetFaceIds": [],
-      "stateHash": "95a273f0ee966960c346d1633ed87cde6be2ab3e77a9f9be9838d4b2336b5fa4",
+      "stateHash": "8f28b204ea2304b21015930f2b7bbbdf06ebbae6ce6da6b7dc303275e009b42a",
       "phase": "StagePreview",
       "stage": 4
     }
   ],
-  "configSha256": "a8a2566b326367317704c264866ca214bb64f316972daf37a3691eca3de53491",
+  "configSha256": "556713e35acf5a871a2a8ab946c8e952d785a5e17ef73e0f166b66236b8d8246",
   "route": "through-three",
   "endlessStoppedAt": 0,
   "startDiceKinds": [
@@ -663,7 +663,7 @@
     "d6"
   ],
   "startTraitId": "C86",
-  "startSlots": 5,
+  "startSlots": 4,
   "startSlotsUsed": 0,
   "startCards": 0,
   "terminalPhase": "StagePreview",

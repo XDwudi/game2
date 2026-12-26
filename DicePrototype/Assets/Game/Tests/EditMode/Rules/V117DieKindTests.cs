@@ -155,9 +155,9 @@ namespace DiceCraft.Core.Tests
             const string standard = "1r2b3b4r5b6b";
             Assert.That(cfg.startingSets.Select(text), Is.EqualTo(new[]
             {
-                "std|标准骰组||5-7|0|5|" + standard, "red|赤红骰组|C25|4-6|0|5|1r2r3b4r5b6b", "elite|精兵骰组|C103|4-6|0|3|" + standard,
-                "ladder|阶梯骰组|C83|5-7|0|5|1r1r1r2b2b2b 2b2b2b3b3b3b 3b3b3b4r4r4r 4r4r4r5b5b5b 5b5b5b6b6b6b", "pairs|成双骰组|C86|5-7|0|5|" + standard,
-                "gold|黄金骰组|C89|4-6|0|5|1r2b3b4r5b6b$", "oct|八面骰组|C81|4-6|50|5|1r2b3b4r5b6b7r8b"
+                "std|标准骰组||5-7|0|5|" + standard, "red|赤红骰组|C25|3-5|0|5|1r2r3b4r5b6b", "elite|精兵骰组|C103|3-5|0|3|" + standard,
+                "ladder|阶梯骰组|C83|4-6|0|5|1r1r1r2b2b2b 2b2b2b3b3b3b 3b3b3b4r4r4r 4r4r4r5b5b5b 5b5b5b6b6b6b", "pairs|成双骰组|C86|4-6|0|5|" + standard,
+                "gold|黄金骰组|C89|3-5|0|5|1r2b3b4r5b6b$", "oct|八面骰组|C81|3-4|50|5|1r2b3b4r5b6b7r8b"
             }));
             Assert.That(cfg.startingSets.All(s => s.startControllerIds.Length == 0 && s.rollsPerHandDelta == 0 && s.colorLevels.all_blue == 0 && s.colorLevels.all_red == 0), Is.True, "4-d");
             // 4-b: every side of a ladder die lies opposite the other pip.
@@ -173,7 +173,7 @@ namespace DiceCraft.Core.Tests
             Rejects(c => c.StartingSet("oct").dice[0].faces = c.StartingSet("oct").dice[0].faces.Take(7).ToArray(), "Starting set dice: oct"); Rejects(c => c.StartingSet("oct").dice[0].faces[0].pipValue = 9, "Starting set dice: oct"); Rejects(c => c.StartingSet("red").dice[0].faces[0].pipValue = 7, "Starting set dice: red");
             // 6-d: the other sets' slots only have to lie in range.
             var other = Read(); other.StartingSet("oct").initialControllerSlots = 1; other.StartingSet("oct").maxOrdinaryControllerSlots = 1; Assert.DoesNotThrow(() => other.Validate());
-            Rejects(c => c.StartingSet("oct").initialControllerSlots = 0, "Starting set limits: oct"); Rejects(c => c.StartingSet("oct").maxOrdinaryControllerSlots = 3, "Starting set limits: oct"); Rejects(c => c.StartingSet("oct").maxOrdinaryControllerSlots = 8, "Starting set limits: oct");
+            Rejects(c => c.StartingSet("oct").initialControllerSlots = 0, "Starting set limits: oct"); Rejects(c => c.StartingSet("oct").maxOrdinaryControllerSlots = 2, "Starting set limits: oct"); Rejects(c => c.StartingSet("oct").maxOrdinaryControllerSlots = 8, "Starting set limits: oct");
         }
 
         /// <summary>7-a, 7-c: a trait keeps growth and nothing else, in whole steps of its own scored submissions; cards that need more

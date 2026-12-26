@@ -130,7 +130,8 @@ namespace DiceCraft.Presentation
         /// <summary>
         /// The cost of a set: its card slots where the start or the limit is not the standard set's, then its own cost; "没有代价"
         /// with neither. As many fewer at the start as at the limit is one number, "少 1 个卡牌栏位" (N1B B1); any other
-        /// difference names both. The numbers are the configuration's.
+        /// difference names both, "栏位 3 个，最多 4 个" (short: with "代价" and the semicolon it has one line of a cell at 720p). The
+        /// numbers are the configuration's.
         /// </summary>
         public static string Cost(GameConfig cfg, string setId)
         {
@@ -139,7 +140,7 @@ namespace DiceCraft.Presentation
             int fewer = std.initialControllerSlots - set.initialControllerSlots, limit = std.maxOrdinaryControllerSlots - set.maxOrdinaryControllerSlots;
             if (fewer == 0 && limit == 0) return own.Length == 0 ? NoCost : own;
             if (fewer == limit && fewer > 0) return "少 " + fewer.ToString(CultureInfo.InvariantCulture) + " 个卡牌栏位" + (own.Length == 0 ? "" : "；" + own);
-            string slots = "栏位开局 " + set.initialControllerSlots.ToString(CultureInfo.InvariantCulture) + " 个，最多 " + set.maxOrdinaryControllerSlots.ToString(CultureInfo.InvariantCulture) + " 个";
+            string slots = "栏位 " + set.initialControllerSlots.ToString(CultureInfo.InvariantCulture) + " 个，最多 " + set.maxOrdinaryControllerSlots.ToString(CultureInfo.InvariantCulture) + " 个";
             return own.Length == 0 ? "卡牌" + slots : slots + "；" + own;
         }
         /// <summary>"代价 很难凑同点", or "没有代价".</summary>

@@ -53,10 +53,10 @@ SETS_116 = {
     "ladder": one_set(["1r 1r 2b 2b 3b 3b", "2b 2b 3b 3b 4r 4r", "3b 3b 4r 4r 5b 5b", "4r 4r 5b 5b 6b 6b", PLAIN], cards=["C83"]),
     "elite": one_set([PLAIN] * 4, rolls=1), "crowd": one_set([PLAIN] * 6, cap=6, cards=["C70"])}
 SETS_117 = {  # RULES_DELTA 4
-    "std": one_set([PLAIN] * 5, ""), "red": one_set([RED] * 5, "C25", 4, 6), "elite": one_set([PLAIN] * 3, "C103", 4, 6),
-    "ladder": one_set(["1r 1r 1r 2b 2b 2b", "2b 2b 2b 3b 3b 3b", "3b 3b 3b 4r 4r 4r", "4r 4r 4r 5b 5b 5b", "5b 5b 5b 6b 6b 6b"], "C83"),
-    "pairs": one_set([PLAIN] * 5, "C86"), "gold": one_set(["1r 2b 3b 4r 5b 6bg"] * 5, "C89", 4, 6),
-    "oct": one_set(["1r 2b 3b 4r 5b 6b 7r 8b"] * 5, "C81", 4, 6, 50)}
+    "std": one_set([PLAIN] * 5, ""), "red": one_set([RED] * 5, "C25", 3, 5), "elite": one_set([PLAIN] * 3, "C103", 3, 5),
+    "ladder": one_set(["1r 1r 1r 2b 2b 2b", "2b 2b 2b 3b 3b 3b", "3b 3b 3b 4r 4r 4r", "4r 4r 4r 5b 5b 5b", "5b 5b 5b 6b 6b 6b"], "C83", 4, 6),
+    "pairs": one_set([PLAIN] * 5, "C86", 4, 6), "gold": one_set(["1r 2b 3b 4r 5b 6bg"] * 5, "C89", 3, 5),
+    "oct": one_set(["1r 2b 3b 4r 5b 6b 7r 8b"] * 5, "C81", 3, 4, 50)}
 # S2 (docs/specs/v117/briefs/S2_FIXES.md F2, F4): the entries of the configuration whose text changed, and the cards.
 LATER_START = {"C51", "C54", "C55", "C56", "C57", "C58", "C59", "C60", "C61", "C62", "C100", "C125", "C129", "C132", "C134"}
 START_IN_A_ROW = {"C54", "C100", "C125"}   # the row 得分倍率从 ×… 起 is there already
@@ -112,6 +112,8 @@ class V117ConfigTests(unittest.TestCase):
             # S2 F3: the titles of three and four red fours change places; rule_diff counts a title as data, the factors stay.
             ("redRewards", 3, "title"): ("榜眼", "探花"),
             ("redRewards", 4, "title"): ("探花", "榜眼"),
+            # The words of a price rule count as data too; the price itself stays. The eight-sided set sells one slot (calibration).
+            ("services", "O08", "priceRule"): ("8+6×此前购买次数，最多2次", "8+6×此前购买次数，到骰组的上限为止"),
         }, {path: change for path, change in changes.items() if path[0] != "startingSets"})
         # 4, 6-c: the starting sets, whole and in order, before and after.
         for cfg, expected in ((self.old, SETS_116), (self.cfg, SETS_117)):
@@ -135,7 +137,7 @@ class V117ConfigTests(unittest.TestCase):
         self.assertEqual({"C07", "C12", "C80", "C126", "C127"} | {"C133"} | LATER_START - START_IN_A_ROW, longer)
 
     def test_the_five_new_names_and_nothing_else_changed(self):
-        expected = {"O01": ("扩充道具栏", "道具栏多 1 格（最多 5 格）。"), "O08": ("扩充卡牌栏", "卡牌栏位多 1 个（每局最多买 2 次）。"),
+        expected = {"O01": ("扩充道具栏", "道具栏多 1 格（最多 5 格）。"), "O08": ("扩充卡牌栏", "卡牌栏位多 1 个（上限看骰组）。"),
                     "O06": ("道具多摆一件", "每家店多摆 1 件道具（最多 5 件）。"), "O05": ("卡牌多摆一张", "每家店多摆 1 张卡牌（最多 6 张）。"),
                     "I06": ("加赛一手", "本关多提交 1 次。")}
         entries = lambda cfg: {e["id"]: e for g in ("controllers", "consumables", "services", "diceUpgrades", "lootKinds", "bossModifiers") for e in cfg[g]}
@@ -149,8 +151,10 @@ class V117ConfigTests(unittest.TestCase):
                 self.assertEqual(first + "".join(r + "。" for r in new[cid]["details"].split("；")), new[cid]["description"])
         self.assertEqual("增加提交", new["C21"]["displayName"])
         self.assertEqual({"用加赛一手补次数"}, {new["B27"]["hint"], new["B33"]["hint"]})
-        # O08 names no slot count, because the sets start with and stop at different ones; what it says holds for every set.
-        self.assertEqual({2}, {x["maxOrdinaryControllerSlots"] - x["initialControllerSlots"] for x in self.cfg["startingSets"]})
+        # O08 names no slot count and no number of purchases, because the sets start with and stop at different ones.
+        self.assertEqual({"std": 2, "red": 2, "elite": 2, "ladder": 2, "pairs": 2, "gold": 2, "oct": 1},
+                         {x["id"]: x["maxOrdinaryControllerSlots"] - x["initialControllerSlots"] for x in self.cfg["startingSets"]})
+        self.assertFalse([field for field in ("shortText", "details", "description", "priceRule") if "2 次" in new["O08"][field] or "2次" in new["O08"][field]])
 
     # ---- S2 F2-F4: text that did not match the rules, one wording per card, 张 and 件 ----
 

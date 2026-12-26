@@ -38,28 +38,22 @@ namespace DiceCraft.Tests
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
-        /// <summary>N1B B1: the panel with the card slots the calibration is confirming (briefs/N1B_POLISH.md), put into the
-        /// configuration in memory for this test only: every cost still fits its cell and the left column, for a new player and with
-        /// every set open and cleared (the longest record line).</summary>
-        [UnityTest, Timeout(600000)] public IEnumerator PLAY_V117_N1_TheCostsFitWithTheCandidateSlots()
+        /// <summary>N1B B1: with the calibrated card slots every cost fits its cell and the left column, for a new player and with
+        /// every set open and cleared (the longest record line). The eight-sided set has the longest cost.</summary>
+        [UnityTest, Timeout(600000)] public IEnumerator PLAY_V117_N1_TheCostsFitWithTheCalibratedSlots()
         {
-            AssertWindow116(); var errors = new List<string>(); var before = app.Config.startingSets.Select(s => (set: s, start: s.initialControllerSlots, limit: s.maxOrdinaryControllerSlots)).ToArray();
-            try
+            AssertWindow116(); var errors = new List<string>();
+            yield return OpenNewRun116(); CheckNewRun116("new player", "std", errors); yield return TraitShot117("newrun-cost-locked");
+            WriteRecords116(s => { foreach (var set in app.Config.startingSets) s.NoteRun(Won116(set.id, "D1")); });
+            yield return OpenNewRun116();
+            foreach (var set in app.Config.startingSets)
             {
-                foreach (var (id, start, limit) in new[] { ("std", 5, 7), ("red", 3, 5), ("elite", 3, 5), ("ladder", 4, 6), ("pairs", 4, 6), ("gold", 3, 5), ("oct", 3, 5) })
-                { var set = app.Config.StartingSet(id); set.initialControllerSlots = start; set.maxOrdinaryControllerSlots = limit; }
-                yield return OpenNewRun116(); CheckNewRun116("candidates, new player", "std", errors); yield return TraitShot117("newrun-candidate-locked");
-                WriteRecords116(s => { foreach (var set in app.Config.startingSets) s.NoteRun(Won116(set.id, "D1")); });
-                yield return OpenNewRun116();
-                foreach (var set in app.Config.startingSets)
-                {
-                    if (app.SelectedNewRunSet116 != set.id) { Click("StartingSet_" + set.id); yield return Art073Settle(.4f); }
-                    CheckNewRun116("candidates, " + set.id, set.id, errors); yield return TraitShot117("newrun-candidate-" + set.id);
-                    if (set.id == "elite") Assert.That(FindActive<TextMeshProUGUI>("StartCost117").text, Is.EqualTo("代价 少 2 个卡牌栏位；永久骰越多，倍率越低"));
-                    if (set.id == "elite") Assert.That(FindActive<TextMeshProUGUI>("StartRules").text, Does.EndWith("\n卡牌栏位开局 3 个，最多 5 个"), "the rules line keeps the numbers themselves");
-                }
+                if (app.SelectedNewRunSet116 != set.id) { Click("StartingSet_" + set.id); yield return Art073Settle(.4f); }
+                CheckNewRun116("cleared, " + set.id, set.id, errors); yield return TraitShot117("newrun-cost-" + set.id);
+                if (set.id == "elite") Assert.That(FindActive<TextMeshProUGUI>("StartCost117").text, Is.EqualTo("代价 少 2 个卡牌栏位；永久骰越多，倍率越低"));
+                if (set.id == "elite") Assert.That(FindActive<TextMeshProUGUI>("StartRules").text, Does.EndWith("\n卡牌栏位开局 3 个，最多 5 个"), "the rules line keeps the numbers themselves");
+                if (set.id == "oct") Assert.That(FindActive<TextMeshProUGUI>("StartCost117").text, Is.EqualTo("代价 栏位 3 个，最多 4 个；同点更难凑"));
             }
-            finally { foreach (var (set, start, limit) in before) { set.initialControllerSlots = start; set.maxOrdinaryControllerSlots = limit; } }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 

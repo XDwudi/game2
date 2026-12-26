@@ -292,9 +292,9 @@ namespace DiceCraft.Tests
                 Assert.That(st.colorLevels.Select(l => l.level), Is.EqualTo(cfg.colorDefinitions.Select(c => cfg.StartingColorLevel(set, c.id))), why);
                 Assert.That(s.InitialRolls, Is.EqualTo(3), why); Assert.That(s.InitialRolls, Is.EqualTo(cfg.totalRollsPerHand + set.rollsPerHandDelta), why);
                 Assert.That(s.InitialSubmissions, Is.EqualTo(cfg.submissionsPerStage), why); Assert.That(s.EffectiveCapacity, Is.EqualTo(5), why);
-                bool small = new[] { "red", "elite", "gold", "oct" }.Contains(set.id);
-                Assert.That(st.controllerSlots, Is.EqualTo(small ? 4 : 5), why); Assert.That(st.controllerSlots, Is.EqualTo(set.initialControllerSlots), why); Assert.That(st.controllerSlotPurchases, Is.Zero, why);
-                Assert.That(set.maxOrdinaryControllerSlots, Is.EqualTo(small ? 6 : 7), why);
+                var slots = new Dictionary<string, (int start, int limit)> { ["std"] = (5, 7), ["red"] = (3, 5), ["elite"] = (3, 5), ["ladder"] = (4, 6), ["pairs"] = (4, 6), ["gold"] = (3, 5), ["oct"] = (3, 4) }[set.id];
+                Assert.That(st.controllerSlots, Is.EqualTo(slots.start), why); Assert.That(st.controllerSlots, Is.EqualTo(set.initialControllerSlots), why); Assert.That(st.controllerSlotPurchases, Is.Zero, why);
+                Assert.That(set.maxOrdinaryControllerSlots, Is.EqualTo(slots.limit), why);
                 // The trait (v117 3, 4): the card of the table, no growth, no catch-up; the standard set has none.
                 string trait = new Dictionary<string, string> { ["std"] = null, ["red"] = "C25", ["elite"] = "C103", ["ladder"] = "C83", ["pairs"] = "C86", ["gold"] = "C89", ["oct"] = "C81" }[set.id];
                 Assert.That(st.trait?.definitionId, Is.EqualTo(trait), why); if (trait != null) { Assert.That(st.trait.state.growth, Is.Zero, why); Assert.That(st.trait.state.growthCatchup, Is.Zero, why); }
@@ -434,10 +434,10 @@ namespace DiceCraft.Tests
                     else if (services.Contains("O08")) offeredAtFive++;
                 }
             Assert.That(offeredAtFive, Is.GreaterThan(0), "the slot service does appear while a crowd run can still buy a slot");
-            // T-104 (RULES_DELTA v117 4): a set of the release that starts at 4 buys two slots, up to 6.
+            // T-104 (RULES_DELTA v117 4): a set of the release that starts at 3 buys two slots, up to 5.
             {
-                string offer = null; var s = Normal(ShopOf("elite"), x => offer = PutOffer(x, "service", "O08")); Assert.That(s.State.controllerSlots, Is.EqualTo(4));
-                foreach (int slots in new[] { 5, 6 }) { Do(s, CommandKind.Buy, c => c.offerId = offer); Assert.That(s.State.controllerSlots, Is.EqualTo(slots)); s = Normal(s, x => offer = PutOffer(x, "service", "O08")); }
+                string offer = null; var s = Normal(ShopOf("elite"), x => offer = PutOffer(x, "service", "O08")); Assert.That(s.State.controllerSlots, Is.EqualTo(3));
+                foreach (int slots in new[] { 4, 5 }) { Do(s, CommandKind.Buy, c => c.offerId = offer); Assert.That(s.State.controllerSlots, Is.EqualTo(slots)); s = Normal(s, x => offer = PutOffer(x, "service", "O08")); }
                 Assert.That(s.PurchaseError(offer), Is.EqualTo(GameSession.ServiceUnavailable), "elite at its cap");
             }
         }

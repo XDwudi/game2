@@ -48,15 +48,6 @@ namespace DiceCraft.Tests
             if (app.ThemeId11 != theme) app.ApplyTheme11(theme);
             yield return Art073Settle(.5f); Assert.That(app.ThemeId11, Is.EqualTo(theme));
         }
-        /// <summary>The card slots the calibration is confirming (briefs/N1B_POLISH.md) in the configuration in memory, where the costs
-        /// are at their longest; the returned action puts the configuration's own back.</summary>
-        private Action CandidateSlots117()
-        {
-            var before = app.Config.startingSets.Select(s => (set: s, start: s.initialControllerSlots, limit: s.maxOrdinaryControllerSlots)).ToArray();
-            foreach (var (id, start, limit) in new[] { ("std", 5, 7), ("red", 3, 5), ("elite", 3, 5), ("ladder", 4, 6), ("pairs", 4, 6), ("gold", 3, 5), ("oct", 3, 5) })
-            { var set = app.Config.StartingSet(id); set.initialControllerSlots = start; set.maxOrdinaryControllerSlots = limit; }
-            return () => { foreach (var (set, start, limit) in before) { set.initialControllerSlots = start; set.maxOrdinaryControllerSlots = limit; } };
-        }
         /// <summary>Every text under a panel whole: each glyph drawn, in its box, in its frame, uncovered, and at least 13 px.</summary>
         private void WholeTexts117(Transform root, string scope, List<string> errors)
         {
@@ -104,13 +95,13 @@ namespace DiceCraft.Tests
                 .Concat(rows.Select(r => string.Join("\t", r.scope, r.name, r.text, "#" + ColorUtility.ToHtmlStringRGB(r.ink), "#" + ColorUtility.ToHtmlStringRGB(r.fill), Two117(r.ratio), Two117(r.worst), Two117(r.drawn)))));
 
         // ---------------------------------------------------------------- the new-run panel (C1, C2)
-        /// <summary>N1C-1, N1C-2: the new-run panel in the six styles, with the card slots the calibration is confirming: a new player's
-        /// (six sets closed), and with every set open and cleared the standard, the elite, the ladder and the gold set chosen. All of
+        /// <summary>N1C-1, N1C-2: the new-run panel in the six styles: a new player's (six sets closed), and with every set open and cleared
+        /// the standard, the elite, the ladder, the gold and the eight-sided set (the longest cost) chosen. All of
         /// CheckNewRun116 holds, and the words of the cells read at 4.5:1 whether the set is chosen, open or closed.</summary>
         [UnityTest, Timeout(900000)] public IEnumerator PLAY_V117_N1C_TheNewRunPanelInSixStyles()
         {
-            AssertWindow116(); var errors = new List<string>(); var readings = new List<Reading117>(); var restore = CandidateSlots117();
-            try { yield return WithShopStyles117(Run); } finally { restore(); }
+            AssertWindow116(); var errors = new List<string>(); var readings = new List<Reading117>();
+            yield return WithShopStyles117(Run);
             WriteReadings117("contrast-newrun.txt", readings);
             errors.AddRange(readings.Where(r => r.ratio < GameApp.MinContrast11).Select(r => r.scope + ": " + r.name + " '" + r.text + "' reads at " + Two117(r.ratio)));
             // The line that says how a closed set opens is the smallest of its cell: it is not muted as the rest of the cell is.
@@ -129,7 +120,7 @@ namespace DiceCraft.Tests
                     foreach (string file in new[] { app.FormalRecordLocation111, app.FormalRecordLocation111 + ".backup" }) if (File.Exists(file)) File.Delete(file);
                     WriteRecords116(null); yield return OpenNewRun116(); yield return Page("std", "locked");
                     WriteRecords116(s => { foreach (var set in app.Config.startingSets) s.NoteRun(Won116(set.id, "D1")); }); yield return OpenNewRun116();
-                    foreach (string set in new[] { "std", "elite", "ladder", "gold" }) yield return Page(set, set);
+                    foreach (string set in new[] { "std", "elite", "ladder", "gold", "oct" }) yield return Page(set, set);
                     Click("CloseDialog"); yield return null;
                     IEnumerator Page(string set, string name)
                     {

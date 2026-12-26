@@ -14,16 +14,6 @@ namespace DiceCraft.Presentation.Tests
     /// </summary>
     public sealed class V117TraitViewTests
     {
-        /// <summary>The card slots the calibration of 2026-12-25 is confirming (briefs/N1B_POLISH.md, B1), put into a configuration in
-        /// memory only.</summary>
-        private static class CandidateSlots117
-        {
-            public static void Apply(GameConfig cfg)
-            {
-                foreach (var (id, start, limit) in new[] { ("std", 5, 7), ("red", 3, 5), ("elite", 3, 5), ("ladder", 4, 6), ("pairs", 4, 6), ("gold", 3, 5), ("oct", 3, 5) })
-                { var set = cfg.StartingSet(id); set.initialControllerSlots = start; set.maxOrdinaryControllerSlots = limit; }
-            }
-        }
         private GameConfig cfg;
         private string folder;
         private int commands;
@@ -80,7 +70,7 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(sets.Select(s => s.id), Is.EqualTo(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }));
             Assert.That(sets.Select(s => s.traitId), Is.EqualTo(new[] { "", "C25", "C103", "C83", "C86", "C89", "C81" }));
             Assert.That(sets.Select(s => s.trait), Is.EqualTo(new[] { "", "特性·红运当头", "特性·精兵简政", "特性·顺水推舟", "特性·三三得九", "特性·金玉满堂", "特性·散兵游勇" }));
-            Assert.That(sets.Select(s => s.slots), Is.EqualTo(new[] { "栏位 5，最多 7", "栏位 4，最多 6", "栏位 4，最多 6", "栏位 5，最多 7", "栏位 5，最多 7", "栏位 4，最多 6", "栏位 4，最多 6" }));
+            Assert.That(sets.Select(s => s.slots), Is.EqualTo(new[] { "栏位 5，最多 7", "栏位 3，最多 5", "栏位 3，最多 5", "栏位 4，最多 6", "栏位 4，最多 6", "栏位 3，最多 5", "栏位 3，最多 4" }));
             Assert.That(sets.All(s => s.startCards == ""), Is.True);
             foreach (var set in cfg.startingSets) Assert.That(NewRunView116.Preview(cfg, set.id).trait?.definitionId ?? "", Is.EqualTo(set.traitControllerId), set.id);
         }
@@ -90,7 +80,7 @@ namespace DiceCraft.Presentation.Tests
         /// set's own part follows it.</summary>
         [Test] public void V117_ASetsCostFollowsTheConfiguredSlots()
         {
-            string Slots(string id) { var s = cfg.StartingSet(id); return "栏位开局 " + s.initialControllerSlots + " 个，最多 " + s.maxOrdinaryControllerSlots + " 个"; }
+            string Slots(string id) { var s = cfg.StartingSet(id); return "栏位 " + s.initialControllerSlots + " 个，最多 " + s.maxOrdinaryControllerSlots + " 个"; }
             void Check(string id, string own)
             {
                 StartingSetDefinition set = cfg.StartingSet(id), std = cfg.StartingSet("std"); bool other = set.initialControllerSlots != std.initialControllerSlots || set.maxOrdinaryControllerSlots != std.maxOrdinaryControllerSlots;
@@ -103,11 +93,10 @@ namespace DiceCraft.Presentation.Tests
             {
                 Check("std", ""); Check("red", ""); Check("gold", ""); Check("elite", "永久骰越多，倍率越低"); Check("ladder", "很难凑同点"); Check("pairs", "凑不出两组对子就没有加成"); Check("oct", "同点更难凑");
             }
-            All(); Assert.That(NewRunView116.Cost(cfg, "std"), Is.EqualTo("没有代价"));
-            // The calibration's candidates (N1B B1), in the words a player reads.
-            CandidateSlots117.Apply(cfg); All();
+            All();
+            // The calibrated slots of the release (CALIBRATION.md), in the words a player reads.
             Assert.That(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }.Select(id => NewRunView116.CostLine(cfg, id)), Is.EqualTo(new[] { "没有代价", "代价 少 2 个卡牌栏位", "代价 少 2 个卡牌栏位；永久骰越多，倍率越低",
-                "代价 少 1 个卡牌栏位；很难凑同点", "代价 少 1 个卡牌栏位；凑不出两组对子就没有加成", "代价 少 2 个卡牌栏位", "代价 少 2 个卡牌栏位；同点更难凑" }));
+                "代价 少 1 个卡牌栏位；很难凑同点", "代价 少 1 个卡牌栏位；凑不出两组对子就没有加成", "代价 少 2 个卡牌栏位", "代价 栏位 3 个，最多 4 个；同点更难凑" }));
             // Other numbers: only the start, only the limit, fewer at both but not as many, more than the standard set at both, and none.
             var standard = cfg.StartingSet("std"); void Set(string id, int start, int limit) { var s = cfg.StartingSet(id); s.initialControllerSlots = standard.initialControllerSlots + start; s.maxOrdinaryControllerSlots = standard.maxOrdinaryControllerSlots + limit; }
             Set("ladder", -1, 0); Set("oct", 0, -1); Set("elite", -2, -1); Set("gold", 1, 1); Set("red", 0, 0); All();

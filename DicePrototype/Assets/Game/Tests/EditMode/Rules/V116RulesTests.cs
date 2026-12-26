@@ -59,7 +59,7 @@ namespace DiceCraft.Core.Tests
             Assert.That(cfg.startingSets[3].dice[0].faces.Select(f => f.pipValue), Is.EqualTo(new[] { 1, 1, 1, 2, 2, 2 })); Assert.That(cfg.startingSets.All(s => s.startControllerIds.Length == 0), Is.True);
             Assert.That(cfg.startingSets[1].dice[0].faces.Select(f => f.colorId), Is.EqualTo(new[] { "red", "red", "blue", "red", "blue", "blue" }));
             Assert.That(cfg.startingSets.All(s => s.colorLevels.all_blue == 0 && s.colorLevels.all_red == 0 && s.rollsPerHandDelta == 0), Is.True);
-            Assert.That(cfg.startingSets.Select(s => s.initialControllerSlots + "/" + s.maxOrdinaryControllerSlots), Is.EqualTo(new[] { "5/7", "4/6", "4/6", "5/7", "5/7", "4/6", "4/6" }));
+            Assert.That(cfg.startingSets.Select(s => s.initialControllerSlots + "/" + s.maxOrdinaryControllerSlots), Is.EqualTo(new[] { "5/7", "3/5", "3/5", "4/6", "4/6", "3/5", "3/4" }));
             // g = 4, q = 1: W6 calibration of 2026-12-18 (TEST_CHANGES E-01; the CP0 initial value was 200 / 110).
             Assert.That(cfg.endless.growth100, Is.EqualTo(400)); Assert.That(cfg.endless.growthStep100, Is.EqualTo(100)); Assert.That(cfg.endless.excludedModifierIds, Is.EqualTo(new[] { "B31" }));
         }

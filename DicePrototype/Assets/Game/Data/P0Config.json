@@ -4519,10 +4519,10 @@
       "id": "O08",
       "displayName": "扩充卡牌栏",
       "baseBuyPrice": 8,
-      "priceRule": "8+6×此前购买次数，最多2次",
-      "description": "卡牌栏位多 1 个（每局最多买 2 次）。开局有几个看骰组，不占栏位的卡另算。所有卡牌合计最多 10 张。道具打折有效，最低 1 金币。",
-      "shortText": "卡牌栏位多 1 个（每局最多买 2 次）。",
-      "details": "开局有几个看骰组，不占栏位的卡另算；所有卡牌合计最多 10 张；道具打折有效，最低 1 金币"
+      "priceRule": "8+6×此前购买次数，到骰组的上限为止",
+      "description": "卡牌栏位多 1 个（上限看骰组）。开局几个、最多几个都看骰组，不占栏位的卡另算。所有卡牌合计最多 10 张。道具打折有效，最低 1 金币。",
+      "shortText": "卡牌栏位多 1 个（上限看骰组）。",
+      "details": "开局几个、最多几个都看骰组，不占栏位的卡另算；所有卡牌合计最多 10 张；道具打折有效，最低 1 金币"
     },
     {
       "id": "O09",
@@ -6168,8 +6168,8 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 4,
-      "maxOrdinaryControllerSlots": 6,
+      "initialControllerSlots": 3,
+      "maxOrdinaryControllerSlots": 5,
       "traitControllerId": "C25",
       "shopD8Percent": 0
     },
@@ -6278,8 +6278,8 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 4,
-      "maxOrdinaryControllerSlots": 6,
+      "initialControllerSlots": 3,
+      "maxOrdinaryControllerSlots": 5,
       "traitControllerId": "C103",
       "shopD8Percent": 0
     },
@@ -6452,8 +6452,8 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 5,
-      "maxOrdinaryControllerSlots": 7,
+      "initialControllerSlots": 4,
+      "maxOrdinaryControllerSlots": 6,
       "traitControllerId": "C83",
       "shopD8Percent": 0
     },
@@ -6626,8 +6626,8 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 5,
-      "maxOrdinaryControllerSlots": 7,
+      "initialControllerSlots": 4,
+      "maxOrdinaryControllerSlots": 6,
       "traitControllerId": "C86",
       "shopD8Percent": 0
     },
@@ -6800,8 +6800,8 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 4,
-      "maxOrdinaryControllerSlots": 6,
+      "initialControllerSlots": 3,
+      "maxOrdinaryControllerSlots": 5,
       "traitControllerId": "C89",
       "shopD8Percent": 0
     },
@@ -7024,8 +7024,8 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 4,
-      "maxOrdinaryControllerSlots": 6,
+      "initialControllerSlots": 3,
+      "maxOrdinaryControllerSlots": 4,
       "traitControllerId": "C81",
       "shopD8Percent": 50
     }

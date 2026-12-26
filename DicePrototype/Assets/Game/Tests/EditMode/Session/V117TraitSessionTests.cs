@@ -148,10 +148,12 @@ namespace DiceCraft.Tests
             }
         }
         /// <summary>C112 gives one of the 29 common cards that are not held. None of the released traits is common, so the test
-        /// makes C10 a trait: 28 are left, then one fewer for each card given (three or four: a cultivation card may lie beside the slots).</summary>
+        /// makes C10 a trait: 28 are left, then one fewer for each card given (three or four: a cultivation card may lie beside the slots).
+        /// The oct set gets four slots here, whatever the calibration gives it: with fewer there is no room to see the pool shrink.</summary>
         [Test] public void V117_C112NeverGivesTheTrait()
         {
             Action<string, int> check = (set, first) => { for (uint seed = 1; seed <= 6; seed++) { var s = EditNormal(NewSet(set, seed), x => Hold(x, "C112:2")); Clear(ref s, out var settled); var draws = Draws(settled, "C112Controller"); Assert.That(draws.Length, Is.InRange(3, 4)); Assert.That(draws.Select(d => d.range), Is.EqualTo(Enumerable.Range(0, draws.Length).Select(i => first - i)), set + " seed " + seed); Assert.That(s.State.controllers.Select(c => c.definitionId), Does.Not.Contain(s.State.trait == null ? "" : s.State.trait.definitionId)); } };
+            cfg.StartingSet("oct").initialControllerSlots = 4; cfg.StartingSet("oct").maxOrdinaryControllerSlots = 6; cfg.Validate();
             check("std", 29); check("oct", 29); cfg.StartingSet("oct").traitControllerId = "C10"; cfg.Validate(); check("oct", 28);
         }
 

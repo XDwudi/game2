@@ -244,3 +244,16 @@
 | `Tests/PlayMode/V117ReleaseReplaySmokePlayModeTests.cs` | 用打包后回放的同一段代码，在编辑器里走八面骰组到买下第一颗八面骰、赤红骰组到离开第一个商店 |
 | `tests/test_v117_delivery.py`、`tests/test_v117_delivery_packages.py`、`tests/test_replay_v117.py`、`tests/test_v117_player_texts.py` | 身份、门禁、打包、回放、录制、发布计划、玩家文字里的数，都带反例 |
 | `tests/test_v117_delivery_doc.py` | DELIVERY.md 里的每条命令、参数、Unity 入口、路径和链接都存在 |
+
+### 校准后的栏位（协调者，2026-12-26）
+
+依据：[CALIBRATION.md](CALIBRATION.md)。栏位（起始→上限）：赤红、精兵、黄金 4→6 改 3→5，阶梯、成双 5→7 改 4→6，八面 4→6 改 3→4，标准不变。没有删用例，没有放宽断言。
+
+| 文件 | 旧值 | 新值 |
+| --- | --- | --- |
+| `tests/test_v117_config.py` | 七套骰组的旧栏位；O08“每局最多买 2 次”；七套的上限减起始都是 2 | 新栏位；O08“上限看骰组”；逐套写死能买几次（八面 1 次，其余 2 次），另查 O08 的四段文字里没有“2 次”；O08 的 `priceRule` 登记进与 p1.1.6 的差异清单 |
+| EditMode：`Rules/V116RulesTests.cs`、`Rules/V117DieKindTests.cs`、`Session/V116StartingSetSessionTests.cs`、`Presentation/V116NewRunViewTests.cs`、`Presentation/V117TraitViewTests.cs` | 旧栏位 | 新栏位，仍逐套写死。八面“上限低于起始要拒绝”的一条从 3 改用 2（起始是 3 了）；精兵买两次扩容从 4→6 改为 3→5 |
+| EditMode：`Session/V117TraitSessionTests.cs` `V117_C112NeverGivesTheTrait` | 用八面骰组的正式栏位（4） | 用例里把八面设成 4→6 再查，期望不变。栏位少了以后滥竽充数只能给一两张，看不出候选在减少 |
+| EditMode：`Presentation/V117TraitViewTests.cs` `V117_ASetsCostFollowsTheConfiguredSlots` | 临时套上校准中的候选栏位 | 直接读正式配置。八面的代价是“栏位 3 个，最多 4 个；同点更难凑”。起始和上限减得不一样多时，这句原来写“栏位开局 3 个，最多 4 个”，720p 的格子里一行放不下、断在逗号上，所以缩短 |
+| PlayMode：`V117NewRunPlayModeTests.cs` `PLAY_V117_N1_TheCostsFitWithTheCandidateSlots` | 同上 | 直接读正式配置，改名 `PLAY_V117_N1_TheCostsFitWithTheCalibratedSlots`；加查八面的代价句 |
+| PlayMode：`V117StylesPlayModeTests.cs` `PLAY_V117_N1C_TheNewRunPanelInSixStyles` | 同上；看标准、精兵、阶梯、黄金四套 | 直接读正式配置；加上八面（代价句最长） |

@@ -30,7 +30,7 @@ def die(pips, red, gold=()):
 
 
 def starting_sets():
-    """RULES_DELTA 4 and 5-c. Slot numbers and the shop's d8 share are to be calibrated; the rest is fixed."""
+    """RULES_DELTA 4 and 5-c. The slot numbers are those of the calibration (docs/specs/v117/CALIBRATION.md)."""
     six, eight = range(1, 7), range(1, 9)
 
     def one(sid, name, text, dice, trait, slots, cap, d8=0):
@@ -39,12 +39,12 @@ def starting_sets():
 
     return [
         one("std", "标准骰组", "5颗标准骰。", [die(six, D6["redPips"]) for _ in range(5)], "", 5, 7),
-        one("red", "赤红骰组", "5颗骰子，1、2、4点是红面。", [die(six, (1, 2, 4)) for _ in range(5)], "C25", 4, 6),
-        one("elite", "精兵骰组", "只有3颗标准骰。", [die(six, D6["redPips"]) for _ in range(3)], "C103", 4, 6),
-        one("ladder", "阶梯骰组", "5颗骰子，每颗只有两个相邻点数。", [die([k] * 3 + [k + 1] * 3, D6["redPips"]) for k in range(1, 6)], "C83", 5, 7),
-        one("pairs", "成双骰组", "5颗标准骰。", [die(six, D6["redPips"]) for _ in range(5)], "C86", 5, 7),
-        one("gold", "黄金骰组", "5颗标准骰，6点都是黄金面。", [die(six, D6["redPips"], gold=(6,)) for _ in range(5)], "C89", 4, 6),
-        one("oct", "八面骰组", "5颗八面骰，点数1～8；商店里的新骰子有一半是八面骰。", [die(eight, D8["redPips"]) for _ in range(5)], "C81", 4, 6, 50),
+        one("red", "赤红骰组", "5颗骰子，1、2、4点是红面。", [die(six, (1, 2, 4)) for _ in range(5)], "C25", 3, 5),
+        one("elite", "精兵骰组", "只有3颗标准骰。", [die(six, D6["redPips"]) for _ in range(3)], "C103", 3, 5),
+        one("ladder", "阶梯骰组", "5颗骰子，每颗只有两个相邻点数。", [die([k] * 3 + [k + 1] * 3, D6["redPips"]) for k in range(1, 6)], "C83", 4, 6),
+        one("pairs", "成双骰组", "5颗标准骰。", [die(six, D6["redPips"]) for _ in range(5)], "C86", 4, 6),
+        one("gold", "黄金骰组", "5颗标准骰，6点都是黄金面。", [die(six, D6["redPips"], gold=(6,)) for _ in range(5)], "C89", 3, 5),
+        one("oct", "八面骰组", "5颗八面骰，点数1～8；商店里的新骰子有一半是八面骰。", [die(eight, D8["redPips"]) for _ in range(5)], "C81", 3, 4, 50),
     ]
 
 
