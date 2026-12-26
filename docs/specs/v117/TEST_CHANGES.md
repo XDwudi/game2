@@ -168,9 +168,12 @@
 | --- | --- | --- | --- |
 | PlayMode：`V116NewRunPlayModeTests.cs` `CheckFlatFace117`（新局面板的用例都用到） | 六面骰的金面上有金圈图 `GoldRim14`，普通面上没有 | 六面骰的面有自己的边：金面是 3 个单位的金色，普通面是一条看得见的细边，中间是没有贴图的纸色；任何面上都不许有 `GoldRim14`。加查：点的中心和面的中心相差不超过 0.6 像素。点数、颜色和八面骰的检查没有改 | C1：“金面是 3 单位宽的金边，不再套拉伸的金圈” |
 
+| PlayMode：`V116ShopLootPlayModeTests.cs` `PLAY_W7B_7_EveryItemRowKeepsItsText` | 道具格印的是配置里的短句 | 印的是货架自己的两行短句（`GameApp.ShelfWords117`）。“不缺字、不出格、不压名字和价格”的检查没有改 | S1 的商店分区：道具格只有两短行，整句放在悬停和详情里。这一条当时漏改，合并后的 1080p 全量跑出来（`nunit-20261226-000933.xml`） |
+| PlayMode：`V117TraitPlayModeTests.cs` `PLAY_V117_N1_TheTraitsHoverAndDetailsReadAsItsCardAtOneStar` | 没有查 | 加查：特性详情的正文全部在纸面里，不用滚动 | 复核截图时看到最后一行被切掉一半 |
+
 新增的用例，都在 `V117StylesPlayModeTests.cs`：
 
-- `PLAY_V117_N1C_TheNewRunPanelInSixStyles`
+- `PLAY_V117_N1C_TheNewRunPanelInSixStyles`（复核时加查：未开放骰组“怎么开放”那一行比骰组名字清楚）
 - `PLAY_V117_N1C_ASmallFaceLooksTheSameOnThePanelAndOnTheShelf`
 - `PLAY_V117_N1C_ThePlayPageWithATraitInFiveStyles`
 - `PLAY_V117_N1C_TheShopAndTheResultsWithATraitInFiveStyles`

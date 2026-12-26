@@ -113,6 +113,13 @@ namespace DiceCraft.Tests
             try { yield return WithShopStyles117(Run); } finally { restore(); }
             WriteReadings117("contrast-newrun.txt", readings);
             errors.AddRange(readings.Where(r => r.ratio < GameApp.MinContrast11).Select(r => r.scope + ": " + r.name + " '" + r.text + "' reads at " + Two117(r.ratio)));
+            // The line that says how a closed set opens is the smallest of its cell: it is not muted as the rest of the cell is.
+            foreach (string theme in ScreenThemes24)
+            {
+                var closed = readings.Where(r => r.scope == theme + " locked" && r.name == "SetRecord" && r.text.EndsWith("后开放", StringComparison.Ordinal)).ToArray(); if (closed.Length == 0) errors.Add(theme + ": no closed set was measured");
+                float muted = readings.Where(r => r.scope == theme + " locked" && r.name == "SetName").Select(r => r.ratio).DefaultIfEmpty(0).Min();
+                errors.AddRange(closed.Where(r => r.ratio <= muted).Select(r => r.scope + ": '" + r.text + "' is as muted (" + Two117(r.ratio) + ") as the name of its set"));
+            }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
             IEnumerator Run()
             {

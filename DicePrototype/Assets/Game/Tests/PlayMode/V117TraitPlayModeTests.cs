@@ -303,6 +303,9 @@ namespace DiceCraft.Tests
                     Assert.That(texts, Does.Contain(name), all); Assert.That(texts, Does.Contain(GameApp.TraitRule117), all); Assert.That(texts, Does.Contain(effect), all);
                     if (reading != null) Assert.That(texts.Any(t => t.Contains(reading.Substring(reading.IndexOf('+')))), Is.True, all + " / " + reading);
                     Assert.That(texts.Any(t => t.Contains("钻石") || t.Contains("唯一") || t.Contains("附魔") || t.Contains("售价")), Is.False, all);
+                    // N1C: the whole text stands on the paper, nothing of it cut at the foot.
+                    var paper = FindActive<RectTransform>("ControllerDetail").GetComponent<ScrollRect>(); float past = paper.content.rect.height - paper.viewport.rect.height;
+                    if (past > .5f) errors.Add(scope + ": the details run " + past.ToString("F0") + " units past the paper");
                     yield return TraitShot117("details-" + scope); Click("CloseDialog"); yield return Art073Settle(.2f);
                 }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));

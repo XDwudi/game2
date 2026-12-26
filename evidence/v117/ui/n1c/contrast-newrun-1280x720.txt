@@ -8,32 +8,32 @@ default locked	SetName	赤红骰组	#39403D	#B1AE9A	4.75	4.75	4.77
 default locked	SetState	未开放	#39403D	#B1AE9A	4.75	4.75	2.65
 default locked	SetTrait117	特性 红运当头	#39403D	#B1AE9A	4.75	4.75	4.60
 default locked	SetCost117	代价 少 2 个卡牌栏位	#39403D	#B1AE9A	4.75	4.75	2.53
-default locked	SetRecord	标准骰组通关任一档后开放	#39403D	#B1AE9A	4.75	4.75	2.53
+default locked	SetRecord	标准骰组通关任一档后开放	#162629	#B1AE9A	6.99	6.99	2.86
 default locked	SetName	精兵骰组	#39403D	#B1AE9A	4.75	4.75	4.77
 default locked	SetState	未开放	#39403D	#B1AE9A	4.75	4.75	2.57
 default locked	SetTrait117	特性 精兵简政	#39403D	#B1AE9A	4.75	4.75	4.60
 default locked	SetCost117	代价 少 2 个卡牌栏位； / 永久骰越多，倍率越低	#39403D	#B1AE9A	4.75	4.75	2.53
-default locked	SetRecord	标准骰组通关任一档后开放	#39403D	#B1AE9A	4.75	4.75	2.53
+default locked	SetRecord	标准骰组通关任一档后开放	#162629	#B1AE9A	6.99	6.99	2.91
 default locked	SetName	阶梯骰组	#39403D	#B1AE9A	4.75	4.75	4.77
 default locked	SetState	未开放	#39403D	#B1AE9A	4.75	4.75	2.53
 default locked	SetTrait117	特性 顺水推舟	#39403D	#B1AE9A	4.75	4.75	4.54
 default locked	SetCost117	代价 少 1 个卡牌栏位； / 很难凑同点	#39403D	#B1AE9A	4.75	4.75	2.50
-default locked	SetRecord	标准骰组通关任一档后开放	#39403D	#B1AE9A	4.75	4.75	2.42
+default locked	SetRecord	标准骰组通关任一档后开放	#162629	#B1AE9A	6.99	6.99	2.77
 default locked	SetName	成双骰组	#39403D	#B1AE9A	4.75	4.75	4.77
 default locked	SetState	未开放	#39403D	#B1AE9A	4.75	4.75	2.65
 default locked	SetTrait117	特性 三三得九	#39403D	#B1AE9A	4.75	4.75	4.19
 default locked	SetCost117	代价 少 1 个卡牌栏位； / 凑不出两组对子就没有加成	#39403D	#B1AE9A	4.75	4.75	2.46
-default locked	SetRecord	标准骰组通关任一档后开放	#39403D	#B1AE9A	4.75	4.75	2.45
+default locked	SetRecord	标准骰组通关任一档后开放	#162629	#B1AE9A	6.99	6.99	2.80
 default locked	SetName	黄金骰组	#39403D	#B1AE9A	4.75	4.75	4.77
 default locked	SetState	未开放	#39403D	#B1AE9A	4.75	4.75	2.70
 default locked	SetTrait117	特性 金玉满堂	#39403D	#B1AE9A	4.75	4.75	4.34
 default locked	SetCost117	代价 少 2 个卡牌栏位	#39403D	#B1AE9A	4.75	4.75	2.53
-default locked	SetRecord	标准骰组通关任一档后开放	#39403D	#B1AE9A	4.75	4.75	2.50
+default locked	SetRecord	标准骰组通关任一档后开放	#162629	#B1AE9A	6.99	6.99	2.86
 default locked	SetName	八面骰组	#39403D	#B1AE9A	4.75	4.75	4.77
 default locked	SetState	未开放	#39403D	#B1AE9A	4.75	4.75	2.57
 default locked	SetTrait117	特性 散兵游勇	#39403D	#B1AE9A	4.75	4.75	4.70
 default locked	SetCost117	代价 少 2 个卡牌栏位； / 同点更难凑	#39403D	#B1AE9A	4.75	4.75	2.53
-default locked	SetRecord	标准骰组通关任一档后开放	#39403D	#B1AE9A	4.75	4.75	2.50
+default locked	SetRecord	标准骰组通关任一档后开放	#162629	#B1AE9A	6.99	6.99	2.86
 default ladder	SetName	标准骰组	#162629	#D9D1B8	10.24	10.24	10.23
 default ladder	SetState	可选	#162629	#D9D1B8	10.24	10.24	2.99
 default ladder	SetTrait117	没有特性	#162629	#D9D1B8	10.24	10.24	8.90
@@ -78,32 +78,32 @@ swiss locked	SetName	赤红骰组	#3D3936	#AEA499	4.65	4.65	4.72
 swiss locked	SetState	未开放	#3D3936	#AEA499	4.65	4.65	2.61
 swiss locked	SetTrait117	特性 红运当头	#3D3936	#AEA499	4.65	4.65	4.56
 swiss locked	SetCost117	代价 少 2 个卡牌栏位	#3D3936	#AEA499	4.65	4.65	2.50
-swiss locked	SetRecord	标准骰组通关任一档后开放	#3D3936	#AEA499	4.65	4.65	2.49
+swiss locked	SetRecord	标准骰组通关任一档后开放	#000000	#AEA499	8.57	8.57	3.05
 swiss locked	SetName	精兵骰组	#3D3936	#AEA499	4.65	4.65	4.72
 swiss locked	SetState	未开放	#3D3936	#AEA499	4.65	4.65	2.56
 swiss locked	SetTrait117	特性 精兵简政	#3D3936	#AEA499	4.65	4.65	4.56
 swiss locked	SetCost117	代价 少 2 个卡牌栏位； / 永久骰越多，倍率越低	#3D3936	#AEA499	4.65	4.65	2.52
-swiss locked	SetRecord	标准骰组通关任一档后开放	#3D3936	#AEA499	4.65	4.65	2.52
+swiss locked	SetRecord	标准骰组通关任一档后开放	#000000	#AEA499	8.57	8.57	3.11
 swiss locked	SetName	阶梯骰组	#3D3936	#AEA499	4.65	4.65	4.72
 swiss locked	SetState	未开放	#3D3936	#AEA499	4.65	4.65	2.50
 swiss locked	SetTrait117	特性 顺水推舟	#3D3936	#AEA499	4.65	4.65	4.49
 swiss locked	SetCost117	代价 少 1 个卡牌栏位； / 很难凑同点	#3D3936	#AEA499	4.65	4.65	2.48
-swiss locked	SetRecord	标准骰组通关任一档后开放	#3D3936	#AEA499	4.65	4.65	2.41
+swiss locked	SetRecord	标准骰组通关任一档后开放	#000000	#AEA499	8.57	8.57	2.92
 swiss locked	SetName	成双骰组	#3D3936	#AEA499	4.65	4.65	4.72
 swiss locked	SetState	未开放	#3D3936	#AEA499	4.65	4.65	2.61
 swiss locked	SetTrait117	特性 三三得九	#3D3936	#AEA499	4.65	4.65	4.18
 swiss locked	SetCost117	代价 少 1 个卡牌栏位； / 凑不出两组对子就没有加成	#3D3936	#AEA499	4.65	4.65	2.45
-swiss locked	SetRecord	标准骰组通关任一档后开放	#3D3936	#AEA499	4.65	4.65	2.45
+swiss locked	SetRecord	标准骰组通关任一档后开放	#000000	#AEA499	8.57	8.57	2.95
 swiss locked	SetName	黄金骰组	#3D3936	#AEA499	4.65	4.65	4.72
 swiss locked	SetState	未开放	#3D3936	#AEA499	4.65	4.65	2.69
 swiss locked	SetTrait117	特性 金玉满堂	#3D3936	#AEA499	4.65	4.65	4.30
 swiss locked	SetCost117	代价 少 2 个卡牌栏位	#3D3936	#AEA499	4.65	4.65	2.52
-swiss locked	SetRecord	标准骰组通关任一档后开放	#3D3936	#AEA499	4.65	4.65	2.49
+swiss locked	SetRecord	标准骰组通关任一档后开放	#000000	#AEA499	8.57	8.57	3.05
 swiss locked	SetName	八面骰组	#3D3936	#AEA499	4.65	4.65	4.72
 swiss locked	SetState	未开放	#3D3936	#AEA499	4.65	4.65	2.56
 swiss locked	SetTrait117	特性 散兵游勇	#3D3936	#AEA499	4.65	4.65	4.65
 swiss locked	SetCost117	代价 少 2 个卡牌栏位； / 同点更难凑	#3D3936	#AEA499	4.65	4.65	2.49
-swiss locked	SetRecord	标准骰组通关任一档后开放	#3D3936	#AEA499	4.65	4.65	2.49
+swiss locked	SetRecord	标准骰组通关任一档后开放	#000000	#AEA499	8.57	8.57	3.05
 swiss ladder	SetName	标准骰组	#000000	#DBCEC1	13.61	13.61	13.61
 swiss ladder	SetState	可选	#000000	#DBCEC1	13.61	13.61	3.15
 swiss ladder	SetTrait117	没有特性	#000000	#DBCEC1	13.61	13.61	11.33
@@ -148,32 +148,32 @@ sancai locked	SetName	赤红骰组	#483827	#BBA480	4.68	4.68	4.65
 sancai locked	SetState	未开放	#483827	#BBA480	4.68	4.68	2.60
 sancai locked	SetTrait117	特性 红运当头	#483827	#BBA480	4.68	4.68	4.49
 sancai locked	SetCost117	代价 少 2 个卡牌栏位	#483827	#BBA480	4.68	4.68	2.47
-sancai locked	SetRecord	标准骰组通关任一档后开放	#483827	#BBA480	4.68	4.68	2.47
+sancai locked	SetRecord	标准骰组通关任一档后开放	#3A2211	#BBA480	6.17	6.17	2.77
 sancai locked	SetName	精兵骰组	#483827	#BBA480	4.68	4.68	4.65
 sancai locked	SetState	未开放	#483827	#BBA480	4.68	4.68	2.56
 sancai locked	SetTrait117	特性 精兵简政	#483827	#BBA480	4.68	4.68	4.49
 sancai locked	SetCost117	代价 少 2 个卡牌栏位； / 永久骰越多，倍率越低	#483827	#BBA480	4.68	4.68	2.52
-sancai locked	SetRecord	标准骰组通关任一档后开放	#483827	#BBA480	4.68	4.68	2.52
+sancai locked	SetRecord	标准骰组通关任一档后开放	#3A2211	#BBA480	6.17	6.17	2.82
 sancai locked	SetName	阶梯骰组	#483827	#BBA480	4.68	4.68	4.65
 sancai locked	SetState	未开放	#483827	#BBA480	4.68	4.68	2.47
 sancai locked	SetTrait117	特性 顺水推舟	#483827	#BBA480	4.68	4.68	4.44
 sancai locked	SetCost117	代价 少 1 个卡牌栏位； / 很难凑同点	#483827	#BBA480	4.68	4.68	2.47
-sancai locked	SetRecord	标准骰组通关任一档后开放	#483827	#BBA480	4.68	4.68	2.40
+sancai locked	SetRecord	标准骰组通关任一档后开放	#3A2211	#BBA480	6.17	6.17	2.65
 sancai locked	SetName	成双骰组	#483827	#BBA480	4.68	4.68	4.65
 sancai locked	SetState	未开放	#483827	#BBA480	4.68	4.68	2.60
 sancai locked	SetTrait117	特性 三三得九	#483827	#BBA480	4.68	4.68	4.12
 sancai locked	SetCost117	代价 少 1 个卡牌栏位； / 凑不出两组对子就没有加成	#483827	#BBA480	4.68	4.68	2.44
-sancai locked	SetRecord	标准骰组通关任一档后开放	#483827	#BBA480	4.68	4.68	2.43
+sancai locked	SetRecord	标准骰组通关任一档后开放	#3A2211	#BBA480	6.17	6.17	2.69
 sancai locked	SetName	黄金骰组	#483827	#BBA480	4.68	4.68	4.65
 sancai locked	SetState	未开放	#483827	#BBA480	4.68	4.68	2.67
 sancai locked	SetTrait117	特性 金玉满堂	#483827	#BBA480	4.68	4.68	4.24
 sancai locked	SetCost117	代价 少 2 个卡牌栏位	#483827	#BBA480	4.68	4.68	2.51
-sancai locked	SetRecord	标准骰组通关任一档后开放	#483827	#BBA480	4.68	4.68	2.47
+sancai locked	SetRecord	标准骰组通关任一档后开放	#3A2211	#BBA480	6.17	6.17	2.77
 sancai locked	SetName	八面骰组	#483827	#BBA480	4.68	4.68	4.65
 sancai locked	SetState	未开放	#483827	#BBA480	4.68	4.68	2.56
 sancai locked	SetTrait117	特性 散兵游勇	#483827	#BBA480	4.68	4.68	4.58
 sancai locked	SetCost117	代价 少 2 个卡牌栏位； / 同点更难凑	#483827	#BBA480	4.68	4.68	2.47
-sancai locked	SetRecord	标准骰组通关任一档后开放	#483827	#BBA480	4.68	4.68	2.47
+sancai locked	SetRecord	标准骰组通关任一档后开放	#3A2211	#BBA480	6.17	6.17	2.77
 sancai ladder	SetName	标准骰组	#3A2211	#DCC69D	8.90	8.90	8.87
 sancai ladder	SetState	可选	#3A2211	#DCC69D	8.90	8.90	2.87
 sancai ladder	SetTrait117	没有特性	#3A2211	#DCC69D	8.90	8.90	7.92
@@ -218,32 +218,32 @@ comic locked	SetName	赤红骰组	#413E3A	#B1AB9B	4.65	4.65	4.70
 comic locked	SetState	未开放	#413E3A	#B1AB9B	4.65	4.65	2.61
 comic locked	SetTrait117	特性 红运当头	#413E3A	#B1AB9B	4.65	4.65	4.50
 comic locked	SetCost117	代价 少 2 个卡牌栏位	#413E3A	#B1AB9B	4.65	4.65	2.49
-comic locked	SetRecord	标准骰组通关任一档后开放	#413E3A	#B1AB9B	4.65	4.65	2.49
+comic locked	SetRecord	标准骰组通关任一档后开放	#0A080A	#B1AB9B	8.71	8.71	3.05
 comic locked	SetName	精兵骰组	#413E3A	#B1AB9B	4.65	4.65	4.70
 comic locked	SetState	未开放	#413E3A	#B1AB9B	4.65	4.65	2.57
 comic locked	SetTrait117	特性 精兵简政	#413E3A	#B1AB9B	4.65	4.65	4.50
 comic locked	SetCost117	代价 少 2 个卡牌栏位； / 永久骰越多，倍率越低	#413E3A	#B1AB9B	4.65	4.65	2.51
-comic locked	SetRecord	标准骰组通关任一档后开放	#413E3A	#B1AB9B	4.65	4.65	2.51
+comic locked	SetRecord	标准骰组通关任一档后开放	#0A080A	#B1AB9B	8.71	8.71	3.10
 comic locked	SetName	阶梯骰组	#413E3A	#B1AB9B	4.65	4.65	4.70
 comic locked	SetState	未开放	#413E3A	#B1AB9B	4.65	4.65	2.49
 comic locked	SetTrait117	特性 顺水推舟	#413E3A	#B1AB9B	4.65	4.65	4.44
 comic locked	SetCost117	代价 少 1 个卡牌栏位； / 很难凑同点	#413E3A	#B1AB9B	4.65	4.65	2.47
-comic locked	SetRecord	标准骰组通关任一档后开放	#413E3A	#B1AB9B	4.65	4.65	2.40
+comic locked	SetRecord	标准骰组通关任一档后开放	#0A080A	#B1AB9B	8.71	8.71	2.92
 comic locked	SetName	成双骰组	#413E3A	#B1AB9B	4.65	4.65	4.70
 comic locked	SetState	未开放	#413E3A	#B1AB9B	4.65	4.65	2.61
 comic locked	SetTrait117	特性 三三得九	#413E3A	#B1AB9B	4.65	4.65	4.16
 comic locked	SetCost117	代价 少 1 个卡牌栏位； / 凑不出两组对子就没有加成	#413E3A	#B1AB9B	4.65	4.65	2.46
-comic locked	SetRecord	标准骰组通关任一档后开放	#413E3A	#B1AB9B	4.65	4.65	2.42
+comic locked	SetRecord	标准骰组通关任一档后开放	#0A080A	#B1AB9B	8.71	8.71	2.95
 comic locked	SetName	黄金骰组	#413E3A	#B1AB9B	4.65	4.65	4.70
 comic locked	SetState	未开放	#413E3A	#B1AB9B	4.65	4.65	2.69
 comic locked	SetTrait117	特性 金玉满堂	#413E3A	#B1AB9B	4.65	4.65	4.27
 comic locked	SetCost117	代价 少 2 个卡牌栏位	#413E3A	#B1AB9B	4.65	4.65	2.50
-comic locked	SetRecord	标准骰组通关任一档后开放	#413E3A	#B1AB9B	4.65	4.65	2.49
+comic locked	SetRecord	标准骰组通关任一档后开放	#0A080A	#B1AB9B	8.71	8.71	3.05
 comic locked	SetName	八面骰组	#413E3A	#B1AB9B	4.65	4.65	4.70
 comic locked	SetState	未开放	#413E3A	#B1AB9B	4.65	4.65	2.57
 comic locked	SetTrait117	特性 散兵游勇	#413E3A	#B1AB9B	4.65	4.65	4.63
 comic locked	SetCost117	代价 少 2 个卡牌栏位； / 同点更难凑	#413E3A	#B1AB9B	4.65	4.65	2.49
-comic locked	SetRecord	标准骰组通关任一档后开放	#413E3A	#B1AB9B	4.65	4.65	2.49
+comic locked	SetRecord	标准骰组通关任一档后开放	#0A080A	#B1AB9B	8.71	8.71	3.05
 comic ladder	SetName	标准骰组	#0A080A	#DCD5C0	13.61	13.61	13.26
 comic ladder	SetState	可选	#0A080A	#DCD5C0	13.61	13.61	3.14
 comic ladder	SetTrait117	没有特性	#0A080A	#DCD5C0	13.61	13.61	11.11
@@ -288,32 +288,32 @@ deco locked	SetName	赤红骰组	#423B32	#B2A58D	4.53	4.53	4.55
 deco locked	SetState	未开放	#423B32	#B2A58D	4.53	4.53	2.55
 deco locked	SetTrait117	特性 红运当头	#423B32	#B2A58D	4.53	4.53	4.40
 deco locked	SetCost117	代价 少 2 个卡牌栏位	#423B32	#B2A58D	4.53	4.53	2.47
-deco locked	SetRecord	标准骰组通关任一档后开放	#423B32	#B2A58D	4.53	4.53	2.47
+deco locked	SetRecord	标准骰组通关任一档后开放	#18130E	#B2A58D	7.61	7.61	2.95
 deco locked	SetName	精兵骰组	#423B32	#B2A58D	4.53	4.53	4.55
 deco locked	SetState	未开放	#423B32	#B2A58D	4.53	4.53	2.55
 deco locked	SetTrait117	特性 精兵简政	#423B32	#B2A58D	4.53	4.53	4.40
 deco locked	SetCost117	代价 少 2 个卡牌栏位； / 永久骰越多，倍率越低	#423B32	#B2A58D	4.53	4.53	2.51
-deco locked	SetRecord	标准骰组通关任一档后开放	#423B32	#B2A58D	4.53	4.53	2.51
+deco locked	SetRecord	标准骰组通关任一档后开放	#18130E	#B2A58D	7.61	7.61	3.00
 deco locked	SetName	阶梯骰组	#423B32	#B2A58D	4.53	4.53	4.55
 deco locked	SetState	未开放	#423B32	#B2A58D	4.53	4.53	2.47
 deco locked	SetTrait117	特性 顺水推舟	#423B32	#B2A58D	4.53	4.53	4.33
 deco locked	SetCost117	代价 少 1 个卡牌栏位； / 很难凑同点	#423B32	#B2A58D	4.53	4.53	2.44
-deco locked	SetRecord	标准骰组通关任一档后开放	#423B32	#B2A58D	4.53	4.53	2.39
+deco locked	SetRecord	标准骰组通关任一档后开放	#18130E	#B2A58D	7.61	7.61	2.82
 deco locked	SetName	成双骰组	#423B32	#B2A58D	4.53	4.53	4.55
 deco locked	SetState	未开放	#423B32	#B2A58D	4.53	4.53	2.55
 deco locked	SetTrait117	特性 三三得九	#423B32	#B2A58D	4.53	4.53	4.03
 deco locked	SetCost117	代价 少 1 个卡牌栏位； / 凑不出两组对子就没有加成	#423B32	#B2A58D	4.53	4.53	2.41
-deco locked	SetRecord	标准骰组通关任一档后开放	#423B32	#B2A58D	4.53	4.53	2.40
+deco locked	SetRecord	标准骰组通关任一档后开放	#18130E	#B2A58D	7.61	7.61	2.86
 deco locked	SetName	黄金骰组	#423B32	#B2A58D	4.53	4.53	4.55
 deco locked	SetState	未开放	#423B32	#B2A58D	4.53	4.53	2.63
 deco locked	SetTrait117	特性 金玉满堂	#423B32	#B2A58D	4.53	4.53	4.15
 deco locked	SetCost117	代价 少 2 个卡牌栏位	#423B32	#B2A58D	4.53	4.53	2.48
-deco locked	SetRecord	标准骰组通关任一档后开放	#423B32	#B2A58D	4.53	4.53	2.47
+deco locked	SetRecord	标准骰组通关任一档后开放	#18130E	#B2A58D	7.61	7.61	2.95
 deco locked	SetName	八面骰组	#423B32	#B2A58D	4.53	4.53	4.55
 deco locked	SetState	未开放	#423B32	#B2A58D	4.53	4.53	2.55
 deco locked	SetTrait117	特性 散兵游勇	#423B32	#B2A58D	4.53	4.53	4.48
 deco locked	SetCost117	代价 少 2 个卡牌栏位； / 同点更难凑	#423B32	#B2A58D	4.53	4.53	2.47
-deco locked	SetRecord	标准骰组通关任一档后开放	#423B32	#B2A58D	4.53	4.53	2.47
+deco locked	SetRecord	标准骰组通关任一档后开放	#18130E	#B2A58D	7.61	7.61	2.95
 deco ladder	SetName	标准骰组	#18130E	#DACAAD	11.45	11.45	11.29
 deco ladder	SetState	可选	#18130E	#DACAAD	11.45	11.45	3.04
 deco ladder	SetTrait117	没有特性	#18130E	#DACAAD	11.45	11.45	9.76
@@ -358,32 +358,32 @@ glass locked	SetName	赤红骰组	#403A39	#B1A391	4.55	4.55	4.48
 glass locked	SetState	未开放	#403A39	#B1A391	4.55	4.55	2.54
 glass locked	SetTrait117	特性 红运当头	#403A39	#B1A391	4.55	4.55	4.33
 glass locked	SetCost117	代价 少 2 个卡牌栏位	#403A39	#B1A391	4.55	4.55	2.46
-glass locked	SetRecord	标准骰组通关任一档后开放	#403A39	#B1A391	4.55	4.55	2.46
+glass locked	SetRecord	标准骰组通关任一档后开放	#1B1720	#B1A391	7.16	7.16	2.90
 glass locked	SetName	精兵骰组	#403A39	#B1A391	4.55	4.55	4.48
 glass locked	SetState	未开放	#403A39	#B1A391	4.55	4.55	2.53
 glass locked	SetTrait117	特性 精兵简政	#403A39	#B1A391	4.55	4.55	4.33
 glass locked	SetCost117	代价 少 2 个卡牌栏位； / 永久骰越多，倍率越低	#403A39	#B1A391	4.55	4.55	2.47
-glass locked	SetRecord	标准骰组通关任一档后开放	#403A39	#B1A391	4.55	4.55	2.47
+glass locked	SetRecord	标准骰组通关任一档后开放	#1B1720	#B1A391	7.16	7.16	2.95
 glass locked	SetName	阶梯骰组	#403A39	#B1A391	4.55	4.55	4.48
 glass locked	SetState	未开放	#403A39	#B1A391	4.55	4.55	2.46
 glass locked	SetTrait117	特性 顺水推舟	#403A39	#B1A391	4.55	4.55	4.28
 glass locked	SetCost117	代价 少 1 个卡牌栏位； / 很难凑同点	#403A39	#B1A391	4.55	4.55	2.43
-glass locked	SetRecord	标准骰组通关任一档后开放	#403A39	#B1A391	4.55	4.55	2.39
+glass locked	SetRecord	标准骰组通关任一档后开放	#1B1720	#B1A391	7.16	7.16	2.78
 glass locked	SetName	成双骰组	#403A39	#B1A391	4.55	4.55	4.48
 glass locked	SetState	未开放	#403A39	#B1A391	4.55	4.55	2.54
 glass locked	SetTrait117	特性 三三得九	#403A39	#B1A391	4.55	4.55	3.97
 glass locked	SetCost117	代价 少 1 个卡牌栏位； / 凑不出两组对子就没有加成	#403A39	#B1A391	4.55	4.55	2.40
-glass locked	SetRecord	标准骰组通关任一档后开放	#403A39	#B1A391	4.55	4.55	2.39
+glass locked	SetRecord	标准骰组通关任一档后开放	#1B1720	#B1A391	7.16	7.16	2.82
 glass locked	SetName	黄金骰组	#403A39	#B1A391	4.55	4.55	4.48
 glass locked	SetState	未开放	#403A39	#B1A391	4.55	4.55	2.62
 glass locked	SetTrait117	特性 金玉满堂	#403A39	#B1A391	4.55	4.55	4.07
 glass locked	SetCost117	代价 少 2 个卡牌栏位	#403A39	#B1A391	4.55	4.55	2.46
-glass locked	SetRecord	标准骰组通关任一档后开放	#403A39	#B1A391	4.55	4.55	2.46
+glass locked	SetRecord	标准骰组通关任一档后开放	#1B1720	#B1A391	7.16	7.16	2.90
 glass locked	SetName	八面骰组	#403A39	#B1A391	4.55	4.55	4.48
 glass locked	SetState	未开放	#403A39	#B1A391	4.55	4.55	2.53
 glass locked	SetTrait117	特性 散兵游勇	#403A39	#B1A391	4.55	4.55	4.41
 glass locked	SetCost117	代价 少 2 个卡牌栏位； / 同点更难凑	#403A39	#B1A391	4.55	4.55	2.46
-glass locked	SetRecord	标准骰组通关任一档后开放	#403A39	#B1A391	4.55	4.55	2.46
+glass locked	SetRecord	标准骰组通关任一档后开放	#1B1720	#B1A391	7.16	7.16	2.90
 glass ladder	SetName	标准骰组	#1B1720	#D7C7AF	10.65	10.65	10.68
 glass ladder	SetState	可选	#1B1720	#D7C7AF	10.65	10.65	3.01
 glass ladder	SetTrait117	没有特性	#1B1720	#D7C7AF	10.65	10.65	9.28
