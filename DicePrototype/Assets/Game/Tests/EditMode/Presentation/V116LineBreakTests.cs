@@ -94,7 +94,9 @@ namespace DiceCraft.Presentation.Tests
         [TestCase("目标逐组上涨，打不过就止步，记下打到第几关；这一局已经算通关。", "止步")]
         [TestCase("无尽里一张卡可以带多个不同的附魔。", "无尽")]
         [TestCase("选1张一星卡牌升为钻石卡。唯一卡也可以选。", "钻石")]
-        [TestCase("6颗骰子；卡牌栏位最多6个；开局带板凳深度。", "板凳深度")]
+        [TestCase("5颗八面骰，点数1～8；商店里的新骰子有一半是八面骰。", "八面骰")] // p1.1.7: 板凳深度 left the texts with its set
+        [TestCase("这一面点数+1，六面骰上限6，八面骰上限8。", "六面骰")]
+        [TestCase("5颗标准骰，6点都是黄金面。", "标准骰")]
         public void W8A_3_TheNewLexiconWordsStayWhole(string text, string word)
         {
             Assert.That(words, Does.Contain(word), "the lexicon has " + word);

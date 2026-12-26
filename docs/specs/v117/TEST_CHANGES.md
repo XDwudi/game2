@@ -205,3 +205,9 @@
 | `Tests/PlayMode/V117TraitPlayModeTests.cs` `PLAY_V117_N1_TheResultPagesBuildStartsWithTheTrait` | 标准、阶梯、黄金三套；只查构筑一行 | 加上八面骰组，胜利、失败、无尽止步都查。四套都加查右边的骰子（`CheckResultDice117`）：标题和颗数、种类、朝向玩家的是掷出的那一面、那一面画的点数、互相不重叠；八面骰再查数字是正的、轮廓在自己的格子里 | 协调者合并 N1B 之后的要求 |
 
 新增的用例：`Tests/PlayMode/V117D8PolishPlayModeTests.cs` 四项（`PLAY_V117_A2B_1` 到 `_4`），`Tests/EditMode/Presentation/V117D8GeometryTests.cs` 的 `V117_A2B_TheEdgeOnGlassIsTwiceAsWideAndTheHolesStayOpen`。`V117D8PicturesPlayModeTests.cs` 的走查从默认一套加到六套风格。
+
+### 文字定稿后的字体和断行（协调者，2026-12-26）
+
+| 文件 | 旧值 | 新值 | 依据 |
+| --- | --- | --- | --- |
+| EditMode：`Presentation/V116LineBreakTests.cs` `W8A_3_TheNewLexiconWordsStayWhole` 的一条 | “板凳深度”不拆行，用的是人海骰组的说明 | 改查“八面骰”“六面骰”“标准骰”三个词，句子取自本版的骰组说明和精雕 | 人海骰组已经取消，这句话不再出现，词表也删了“开局”“板凳深度”“顺水推舟”三个没有句子用到的词。断行的检查方法没有改 |
