@@ -27,7 +27,7 @@ namespace DiceCraft.Tests
     /// </summary>
     public sealed partial class GameplayPlayModeTests
     {
-        private string W8aShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "postcp1", "ui", "w8a"));
+        private string W8aShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v117", "ui", "regress", "w8a"));
 
         /// <summary>Waits until no motion plays, then Settle116 (no fading dialog, notice or hover), and asserts both.</summary>
         private IEnumerator SettleW8a116(bool dialog = false)

@@ -22,7 +22,7 @@ namespace DiceCraft.Tests
     /// the state (validated by a new session) and continued from the main menu. Every new mark is checked for being seen
     /// (drawn, inside its card and its rarity frame, clear of every printed glyph and every chip), every word against the
     /// session (DuplicateCardView, PurchaseError, the receipt) and the merge on screen against the merge the session made.
-    /// Review pictures after CP1 go to evidence/v116/postcp1/ui/w7b/; each is taken on a settled screen and the test asserts that.
+    /// Review pictures after CP1 go to evidence/v117/ui/regress/w7b/ (p1.1.7: not tracked); each is taken on a settled screen and the test asserts that.
     /// </summary>
     public sealed partial class GameplayPlayModeTests
     {
@@ -117,7 +117,7 @@ namespace DiceCraft.Tests
             app.ApplyTheme11(GameTheme.DefaultId);
             yield return Art073Settle(.3f);
         }
-        private string W7bShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v116", "postcp1", "ui", "w7b"));
+        private string W7bShots116 => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v117", "ui", "regress", "w7b"));
         private IEnumerator ShotW7b116(string name, bool waitToasts = true, bool dialog = false)
         {
             yield return Settle116(waitToasts, dialog);

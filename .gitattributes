@@ -13,3 +13,7 @@ docs/specs/v116/CP1_INDEX.json -text
 docs/specs/v116/DIAMOND_TEXT.md -text
 docs/PLAYER_README_V116.txt -text
 docs/specs/v116/RELEASE_NOTES.md -text
+docs/PLAYER_README_V117.txt -text
+docs/specs/v117/RELEASE_NOTES.md -text
+evidence/v117/cp1/CP1.html -text
+evidence/v117/balance/** -text
