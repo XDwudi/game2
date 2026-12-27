@@ -160,25 +160,6 @@ namespace DiceCraft
             r.localRotation = Quaternion.Euler(0, 0, 45);
         }
 
-        // ---------------------------------------------------------------- the handbook page "星级与合成"
-        /// <summary>The handbook's fourth page: its four sections (CardFaceView116.HandbookPage) inside the paper's drawn frame,
-        /// laid out as the rules page lays out its rows (DrawHandbookRules09).</summary>
-        private void DrawHandbookStars116(Transform p, RectTransform paper)
-        {
-            var frame = FrameInsets11(paper.GetComponent<Image>());
-            float top = Mathf.Max(144, -paper.anchoredPosition.y + frame.w + 2);
-            float bottom = Mathf.Min(864, -paper.anchoredPosition.y + paper.rect.height - frame.y - 2);
-            var list = UiKit.Scroll(p, "HandbookScroll", 24, top, 1456, bottom - top, 720); float y = 8;
-            var rows = CardFaceView116.HandbookPage(Config);
-            for (int i = 0; i < rows.Length; i++)
-            {
-                var title = UiKit.Text(list, "Stars116Title" + i, rows[i][0], 16, y, 1400, 44, 26, UiKit.Ink); title.fontStyle = FontStyles.Bold; y += FitHeight(title, 44) + 2;
-                var body = UiKit.Text(list, "Stars116Body" + i, rows[i][1], 16, y, 1400, 60, 22, PaperMuted071); y += FitHeight(body, 60) + 10;
-                UiKit.Box(list, "Stars116Divider" + i, 16, y, 1400, UiKit.Hairline115, PaperMuted071); y += 14;
-            }
-            list.sizeDelta = new Vector2(list.sizeDelta.x, Mathf.Max(bottom - top, y + 8));
-        }
-
         // ---------------------------------------------------------------- card tags
         /// <summary>
         /// A two-colour tag measured on its printed glyphs at the 16-pixel floor. The ink chip marks a unique card,

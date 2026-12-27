@@ -39,7 +39,7 @@ namespace DiceCraft
             =>InternalReasons16.Any(prefix=>message.StartsWith(prefix,StringComparison.Ordinal));
 
         private string NoticeContext07()=>string.Join("/",inMenu,modal,debugPanel,IsBusy,Session?.HasPendingSave??false,
-            guideInline07,main!=null&&main.Find("FirstRunGuide") is Transform guide&&guide.gameObject.activeSelf,!string.IsNullOrEmpty(boundaryTip07),draggedDie07!=null,IsControllerDragging,Screen.width,Screen.height,
+            guideShown118,!string.IsNullOrEmpty(boundaryTip07),draggedDie07!=null,IsControllerDragging,Screen.width,Screen.height,
             ViewState?.phase??"menu",ViewState?.actionSequence??0,toastApplicationPaused07);
         private void PauseNotices07(bool paused){toastApplicationPaused07=paused;toastDirty07=true;}
         private void HideNotices07()
@@ -57,8 +57,8 @@ namespace DiceCraft
             bool paused=modal||draggedDie07!=null||IsControllerDragging;
             // V1.1 (W11): the play screen leaves room beside an open guide paper; an ordinary notice still waits until the
             // guidance is closed (guidance first, as when the guide was docked inline).
-            bool guidePaper=main!=null&&main.Find("FirstRunGuide") is Transform guide&&guide.gameObject.activeSelf;
-            var available=toasts07.Where(t=>t.error||!paused&&!IsBusy&&!guideInline07&&!guidePaper&&string.IsNullOrEmpty(boundaryTip07)).OrderByDescending(t=>t.error).ToArray();
+            bool guidePaper=guideShown118; // V1.1.8: the guide's page, or a one-time tip
+            var available=toasts07.Where(t=>t.error||!paused&&!IsBusy&&!guidePaper&&string.IsNullOrEmpty(boundaryTip07)).OrderByDescending(t=>t.error).ToArray();
             if(available.Length==0)return;
             // Existing modal error pages own persistence failures. Ordinary pause/settings
             // suspend an already visible notice; rejected debug actions use their existing status band.
@@ -254,7 +254,8 @@ namespace DiceCraft
             Transform source=modal?overlay:main;var result=new List<Rect>();
             void Add(Rect rect,Transform target){rect=ToastClip07(rect,target);if(rect.width>0&&rect.height>0){result.Add(rect);names?.Add(target.name);}}
             foreach(var selectable in source.GetComponentsInChildren<Selectable>(false))Add(ToastRect07((RectTransform)selectable.transform),selectable.transform);
-            foreach(var pointer in source.GetComponentsInChildren<DiePointer>(false))
+            // V1.1.8 (A9): a good of the shelf can be dragged too; it is a button and keeps the plain gap.
+            foreach(var pointer in source.GetComponentsInChildren<DiePointer>(false).Where(p=>p.GetComponent<Selectable>()==null))
             {var rect=ToastRect07((RectTransform)pointer.transform);rect.xMin-=16;rect.xMax+=16;rect.yMin-=16;rect.yMax+=16;Add(rect,pointer.transform);}
             foreach(var text in source.GetComponentsInChildren<TextMeshProUGUI>(false))
             {

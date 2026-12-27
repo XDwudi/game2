@@ -18,8 +18,8 @@ namespace DiceCraft.Tests
             "UI/GameApp.V10", "UI/GameApp.Screens16", "UI/GameApp.Play11", "UI/GameApp.V05", "Core/Rules/HandbookRules",
             "UI/GameApp.Art07Settings", "UI/GameApp.Theme11", "UI/Theme/GameTheme", "UI/GameApp.Display",
             "Runtime/DisplaySettings", "UI/GameApp.Modals", "UI/GameApp.Art07LegacySave", "Runtime/AtomicSaveStore",
-            "UI/GameApp.Art07StatusDetails", "UI/GameApp.Art07Toasts", "UI/GameApp.Art07Guide", "UI/GameApp.Art07GuideDock",
-            "UI/GameApp.Art073StyleLegend", "UI/GameApp.Art07Effects", "UI/GameApp.Shop", "UI/GameApp.Art07Presentation",
+            "UI/GameApp.Art07StatusDetails", "UI/GameApp.Art07Toasts", "UI/GameApp.Art07Guide", "UI/GameApp.Guide118",
+            "UI/GameApp.Handbook118", "UI/GameApp.Deep118", "UI/GameApp.Art07Effects", "UI/GameApp.Shop", "UI/GameApp.Art07Presentation",
             "UI/GameApp.Art07ScoreDrawer", "UI/GameApp.Controllers", "Runtime/GameApp", "Core/Session/GameSession",
             "Core/Session/GameSession.Submission", "Editor/Art07AssetLibrary"
         };

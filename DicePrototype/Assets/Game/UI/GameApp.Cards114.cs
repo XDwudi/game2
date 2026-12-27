@@ -65,7 +65,7 @@ namespace DiceCraft
             if (card.valueWarning) return card.value;
             // Cultivation's free slot is described in the hover/inspection. Its face prints the mechanic.
             if (card.value == FreeSlotMark111) return null;
-            if (card.value == "明星点数待入关") return null;
+            if (card.value == "进关时抽明星点数") return null;
             return card.value;
         }
 
@@ -75,7 +75,7 @@ namespace DiceCraft
             if (value.StartsWith("→", StringComparison.Ordinal)) return value.Substring(1);
             if (value == "右邻失效") return "失效";
             // v1.1.5: the hand kind ("牌型倍率 +4") and 见好就收 ("每剩1次投掷 +1，另 +0.2") keep only their numbers on a tile too.
-            foreach (var prefix in new[] { "当前 ", "加成 ", "得分 ", "基础分 ", "售价 ", "本关明星点数 ", "牌型倍率 ", "每剩1次投掷 " })
+            foreach (var prefix in new[] { "当前 ", "加成 ", "得分 ", "基础分 ", "卖价 ", "本关明星点数 ", "牌型倍率 ", "每剩1次投掷 " })
                 if (value.StartsWith(prefix, StringComparison.Ordinal)) return value.Substring(prefix.Length);
             return value;
         }
@@ -99,7 +99,7 @@ namespace DiceCraft
             }
             if (text.StartsWith("每颗") || text.StartsWith("基础分") || text.StartsWith("末颗")) return UiKit.Blue;
             if (text.StartsWith("加成") || text.StartsWith("每剩1次投掷")) return UiKit.Violet; // v1.1.5: 见好就收 is an additive card
-            if (text.StartsWith("得分") || text.StartsWith("金币") || text.StartsWith("卖价") || text.StartsWith("售价")) return UiKit.Gold;
+            if (text.StartsWith("得分") || text.StartsWith("金币") || text.StartsWith("卖价")) return UiKit.Gold;
             if (text.StartsWith("再计")) return UiKit.Teal;
             if (text.StartsWith("牌型倍率") || text == "当前 红") return UiKit.Red;
             if (text == "当前 蓝") return UiKit.Blue;
@@ -573,7 +573,11 @@ namespace DiceCraft
             float valueSize = dynamicValue?.StartsWith("→", StringComparison.Ordinal) == true ? UiKit.ReadableSize114(19.5f, 14.5f) : 19.5f;
             bool largerCopy = valueSize > 19.5f;
             float valueWidth = strip ? PreferredWidth11(shortValue, valueSize) : 0;
-            float blockWidth = strip ? Mathf.Min(w, Mathf.Max(block, valueWidth + 4)) : block;
+            // V1.1.8 (E1): a short number stands beside the picture, which then keeps its full height.
+            float beside = strip && !largerCopy && card.ordinal > 0 && OrdinalSize114(card.ordinal, 20) <= 20 && valueWidth + 8 <= w * .56f ? Mathf.Ceil(valueWidth) + 8 : 0;
+            var enchants = FaceEnchantments116(card);
+            // V1.1.8 (E1): the window takes the card's whole width; beside a value strip a column of enchantments keeps its margin.
+            float blockWidth = strip && enchants.Length > 1 ? Mathf.Min(w, Mathf.Max(block, valueWidth + 4)) : w;
             float disc = card.ordinal > 0 ? OrdinalSize114(card.ordinal, 20) : 0;
             float lead = disc > 20 ? disc + 2 : 0;
             float oldWidth = blockWidth;
@@ -617,29 +621,28 @@ namespace DiceCraft
                 float width = Mathf.Min(inner.width, valueWidth + 2);
                 frameArea = new Rect(inner.center.x - width * .5f, frameArea.y, width, frameArea.height);
             }
-            // The ring and the value strip share a single outline. The upper picture
-            // keeps the inset of that nine-slice and its clear space beside the ordinal.
-            var picture = RarityRing13(t, "RarityFrame13", frameArea, tint);
-            picture.position += area.position - frameArea.position;
-            picture.size += area.size - frameArea.size;
-            float art = Mathf.Min(picture.width - 2, picture.height - (strip ? 22 : 2));
-            CardArt13(t, card, picture.center.x - art * .5f, picture.y + 1, art, true);
-            float gemX = frameArea.center.x, enchantY = top;
-            var enchants = FaceEnchantments116(card);
-            if (lead > 0) gemX = Mathf.Max(gemX, x + lead + 7);
-            if (lead > 0 && enchants.Length == 1)
-            {
-                gemX = Mathf.Max(x + lead + 7, Mathf.Min(gemX, x + w - 29));
-                if (gemX + 7 > x + w - 22) enchantY = top + 14;
-            }
-            RarityGem13(t, rarity, tint, gemX, area.y + 5, 14);
+            if (beside > 0) { area = frameArea = new Rect(x, top, w, block); stripY = area.yMax - 24; }
+            if (!strip) frameArea = new Rect(x, top, w, area.height);
+            // V1.1.8 (E1): no ring over the picture. The window is a plate tinted with the rarity, whose colour runs along its
+            // top, and the picture has all of it; the plate and the value strip share one outline.
+            var plate = UiKit.Box(t, "RarityFrame13", frameArea.x, frameArea.y, frameArea.width, frameArea.height, new Color(tint.r, tint.g, tint.b, .22f)).GetComponent<Image>();
+            plate.sprite = null; plate.type = Image.Type.Simple; plate.raycastTarget = false;
+            const float line = 4;
+            UiKit.Box(t, "RarityLine118", frameArea.x, frameArea.y, frameArea.width, line, tint).GetComponent<Image>().raycastTarget = false;
+            float windowFoot = strip && beside == 0 ? stripY : area.yMax, room = area.width - beside;
+            float art = Mathf.Max(1, Mathf.Min(room - 2, windowFoot - area.y - line - 2)), artX = area.x + (room - art) * .5f;
+            CardArt13(t, card, artX, area.y + line + 1, art, true);
+            // The gem stands in the window's lower left corner, right of a number that comes down to it.
+            float gemX = area.x + 8;
+            if (disc > 0 && lead == 0 && windowFoot - 15 < ordinalTop + disc + 1) gemX = x + disc + 8;
+            RarityGem13(t, rarity, tint, gemX, windowFoot - 8, 14);
             if (disc > 0) OrdinalDisc13(t, card.ordinal, x, ordinalTop, disc);
-            if (enchants.Length == 1) CardEnchant13(t, card, x + w - 20, enchantY, 20);
+            if (enchants.Length == 1) CardEnchant13(t, card, x + w - 20, top, 20);
             // v1.1.6 (W7c): two or more enchantments, a column at the right edge. A tile draws no "唯一" tag: at the 16-pixel
             // floor even one character covers the centre of a 720p tile's picture (W7C_NOTES, reading C-02).
             if (enchants.Length > 1) TileEnchants116(t, card, enchants, x, w, top, strip ? stripY : area.yMax, frameArea, name);
             if (!strip) return;
-            float stripX = frameArea.x, stripWidth = frameArea.width;
+            float stripX = beside > 0 ? frameArea.xMax - beside : frameArea.x, stripWidth = beside > 0 ? beside : frameArea.width;
             var numberInk = TileInk114(BadgeTint114(dynamicValue, card.valueWarning), out var bandInk);
             UiKit.Box(t, "TileValue114", stripX, stripY, stripWidth, 22, bandInk);
             var label = NoWrap11(UiKit.Text(t, "State", shortValue, stripX, stripY, stripWidth, 22, valueSize, numberInk, TextAlignmentOptions.Center));
@@ -673,8 +676,8 @@ namespace DiceCraft
             if (!PlayPhase11) return null;
             if (DisabledThisHand112(item.instanceId)) return HandDisabledHover112;
             if (DisabledNow10(item.instanceId)) return "本关失效";
-            var preview = Session.PreviewScoreRange();
-            if (preview == null) return "锁定骰子后显示是否生效";
+            var preview = Session.PreviewSelectionRange();
+            if (preview == null) return "选好骰子后显示是否生效";
             var source = ViewSources.FirstOrDefault(s => s.emitterId == item.instanceId);
             if (source?.abilityId == null) return "不会生效，右边没有可复制的卡";
             if (source.abilityId == "C115") return "本手不计分，关卡结算时改造骰面";
@@ -686,7 +689,7 @@ namespace DiceCraft
                 case "C02": return "不会生效，这次提交里有红骰";
                 case "C29": return "不会生效，选中的骰子没有组成顺子";
                 case "C137": return "不会生效，选中的骰子没有明星点数";
-                default: return "这手还没有满足触发条件";
+                default: return "不会生效，还差条件";
             }
         }
 
@@ -753,7 +756,7 @@ namespace DiceCraft
             for (int i = 0; i < copy.tips.Length; ++i) Row("Tip114_" + i, copy.tips[i]);
             // v1.1.6 (W7c): two held one-star copies, the unique line, a one-star card's diamond preview.
             if (held && !trait) Row("MergeHint116", CardFaceView116.MergeHint(Config, ViewState.controllers, item), 19.5f, true);
-            if (unique) Row("Unique116", CardFaceView116.UniqueNote(Config, star));
+            if (unique) Row("Unique116", CardFaceView116.UniqueWord + "卡：" + CardFaceView116.UniqueNote(Config, star));
             // v1.1.6 (W7b): a card on offer that merges when it is taken previews that merge instead (the session's MergePreview):
             // the diamond's effect, its enchantments, the gold of the repeats, the growth it takes and the cards after it.
             var merge = held ? null : MergeLines116(ViewState.shop?.offers.FirstOrDefault(o => o.offerId == owner));
@@ -832,21 +835,13 @@ namespace DiceCraft
             // V1.1.7 N1C: a trait has no action under its text, so the paper takes that place too (its last line was cut at the edge).
             var list = PaperDetailScroll071(panel, scrollName, 276, 104, 654, trait ? 584 : 492);
             float y = 0;
+            // V1.1.8 (DEEP_PAGES 4): what it does, what it reads now, its rules a row each, then what is on this one card
+            // (enchantments, the diamond it can become) and the price. A part with nothing to say is not there.
             void Section(string id, string title, string text)
             {
-                if (!string.IsNullOrWhiteSpace(text)) Art07DetailSection(list, id, title, text, ref y, 624, true);
+                if (!string.IsNullOrWhiteSpace(text)) DetailRows118(list, id, title, text.Split('\n'), ref y, 624);
             }
-            if (trait) Section("TraitRule117", TraitView117.Word, TraitRule117);
-            Section("Skill", star == 2 ? "效果 · " + CardFaceView116.DiamondWord : "效果", copy.effect);
-            // A17: the extra count belongs to C94's star. Use the signed cross-card note for
-            // both boomerangs while keeping C158's own multiplier and cap examples at its star.
-            var notes = item.definitionId == "C158" ? CardCopy116("C158", 2).more : copy.more;
-            Section("Rules114", "细则", string.Join("\n", copy.tips.Concat(notes)));
-            if (unique) Section("Unique116", CardFaceView116.UniqueWord + "卡", CardFaceView116.UniqueNote(Config, star));
-            // v1.1.6 (W7b): an offer that merges when it is taken shows that merge (the session's MergePreview) in place of the preview.
-            var merge = held ? null : MergeLines116(offer);
-            if (merge != null) Section("MergePreview116", merge.heading, string.Join("\n", merge.All.Skip(1)));
-            else if (star == 1 && !trait) Section("DiamondPreview116", CardFaceView116.PreviewHeading(Config, unique), CardCopy116(item.definitionId, 2).effect);
+            DetailLead118(list, "Skill", star == 2 ? "效果 · " + CardFaceView116.DiamondWord : "效果", copy.effect, ref y, 624);
             string current = held ? ControllerStateLabel(item, true) : Art07OfferState(item, forDetails: true);
             if (held && !trait) current = string.Join("\n", new[] { current, CardFaceView116.MergeHint(Config, ViewState.controllers, item) }.Where(v => !string.IsNullOrWhiteSpace(v)));
             if (held && (item.definitionId == "C41" || item.definitionId == "C53"))
@@ -854,37 +849,50 @@ namespace DiceCraft
             var growth = GrowthNote114(item, held);
             if (growth != null) current = string.IsNullOrWhiteSpace(current) ? growth : current + "\n" + growth;
             if (held && PlayPhase11) current = string.Join("\n", new[] { current, HandNote114(item) }.Where(v => !string.IsNullOrEmpty(v)));
-            Section("Current", "当前", current);
+            // The heading says "now" already.
+            Section("Current", "现在", string.Join("\n", (current ?? "").Split('\n').Select(line => line.StartsWith("当前 ", StringComparison.Ordinal) ? line.Substring(3) : line)));
+            // A17: the extra count belongs to C94's star. Use the signed cross-card note for
+            // both boomerangs while keeping C158's own multiplier and cap examples at its star.
+            var notes = item.definitionId == "C158" ? CardCopy116("C158", 2).more : copy.more;
+            Section("Rules114", "说明", string.Join("\n", copy.tips.Concat(notes)));
+            if (trait) Section("TraitRule117", TraitView117.Word, TraitRule117);
             if (trait) { list.sizeDelta = new Vector2(list.sizeDelta.x, y + 16); return true; }
-            // v1.1.6 (W7c): every enchantment, one line each in the order gained ("无附魔" without any).
+            // v1.1.6 (W7c): every enchantment, one line each in the order gained; no part without any.
             var enchants = CardFaceView116.Enchantments(item);
-            string enchant = enchants.Length == 0 ? EnchantLabel("none") : string.Join("\n", enchants.Select(EnchantLabel));
+            string enchant = string.Join("\n", enchants.Select(EnchantLabel));
             if (held && (item.HasEnchantment(ControllerRules.BaseEnchantmentId) || item.HasEnchantment(ControllerRules.ScoreEnchantmentId)))
             {
                 var source = ViewSources.FirstOrDefault(s => s.emitterId == item.instanceId);
                 if (source?.abilityId == null || !Config.Controller(source.abilityId).scoreEnchantEligible)
-                    enchant += "\n这张卡不参与计分，计分附魔不会触发。";
+                    enchant += "\n这张卡不参与计分，加分的附魔没有效果。";
             }
             Section("Enchantment", "附魔", enchant);
+            if (unique) Section("Unique116", CardFaceView116.UniqueWord + "卡", CardFaceView116.UniqueNote(Config, star));
+            // v1.1.6 (W7b): an offer that merges when it is taken shows that merge (the session's MergePreview) in place of the preview.
+            var merge = held ? null : MergeLines116(offer);
+            if (merge != null) Section("MergePreview116", merge.heading, string.Join("\n", merge.All.Skip(1)));
+            else if (star == 1) Section("DiamondPreview116", CardFaceView116.PreviewHeading(Config, unique), CardCopy116(item.definitionId, 2).effect);
             if (held)
             {
-                Section("Price", "交易", SaleText14(item, forDetails:true));
+                Section("Price", "价格", SaleText14(item, forDetails:true));
                 if (selling)
                 {
-                    UiKit.Button(panel, "SellController", "卖出", 24, 628, 912, 64, () => Art07ConfirmControllerSale(item));
+                    UiKit.Button(panel, "SellController", ShopLootView116.SellButton(Session.GetControllerSalePrice(item.instanceId), Session.GetControllerSaleBonus(item.instanceId)), 24, 628, 912, 64, () => Art07ConfirmControllerSale(item));
                     UiKit.Outline(panel, "SellOutline", 24, 628, 912, 64, UiKit.Red, 2);
                 }
                 else if (!CanReorderControllers)
-                    UiKit.Text(panel, "HeldRule", "卖卡请到商店，调序也可在选关页进行", 24, 628, 912, 64, 24, UiKit.Muted);
+                    UiKit.Text(panel, "HeldRule", "卖卡要到商店；调顺序可以在选关页或商店", 24, 628, 912, 64, 24, UiKit.Muted);
             }
             else
             {
                 string error = PlayerShopReason16(Session.PurchaseError(offer.offerId), offer);
                 bool gift = !string.IsNullOrEmpty(offer.groupId);
                 string purchase = ControllerPurchaseText(offer);
+                // V1.1.8: with the slots full there is no "after": the reason under the price says what to do first.
+                if (error != null && MergeLines116(offer) == null) purchase = string.Join("\n", purchase.Split('\n').Where(line => !line.StartsWith("卡牌栏位 ", StringComparison.Ordinal)));
                 if (gift) purchase = string.Join("\n", purchase.Split('\n').Where(line => !line.StartsWith("价格", StringComparison.Ordinal)));
-                Section("Price", "交易", purchase + (gift ? "\n免费领取" : "（你有 " + PlayerNumberFormat.Gold(ViewState.gold) + " 金币）") + (string.IsNullOrWhiteSpace(error) ? "" : "\n" + error));
-                string word = offer.sold ? gift ? "已领取" : "已购买" : gift ? "领取" : "确认购买";
+                Section("Price", "价格", purchase + (gift ? "\n免费领取" : "（你有 " + PlayerNumberFormat.Gold(ViewState.gold) + " 金币）") + (string.IsNullOrWhiteSpace(error) ? "" : "\n" + error));
+                string word = offer.sold ? gift ? "已领取" : "已购买" : gift ? "领取" : "花 " + Session.GetOfferPrice(offer) + " 金币购买";
                 UiKit.ActionButton(panel, "ConfirmPurchase", word, 24, 628, 912, 64, () => { CloseModal(); Send(new SessionCommand { kind = CommandKind.Buy, offerId = offer.offerId }); }, UiKit.Gold, error == null && !IsBusy);
             }
             list.sizeDelta = new Vector2(list.sizeDelta.x, y + 16);

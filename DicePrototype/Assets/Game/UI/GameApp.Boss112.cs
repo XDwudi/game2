@@ -82,7 +82,7 @@ namespace DiceCraft
             mark.fontStyle=FontStyles.Bold;
             bool shortOfGold=TollShort112(toll);
             Art07AttachTooltip(button,"roll-toll",NameOf(ViewState.stage.modifierId),shortOfGold?TollRefusedText112(toll):"这一次投掷先付 "+toll+" 金币。",TollMark112(toll),null,"");
-            if(shortOfGold)UiKit.Component<DiePointer>(button.gameObject).clicked=e=>{if(!modal&&!IsBusy)Send(new SessionCommand{kind=CommandKind.Roll});};
+            if(shortOfGold)UiKit.Component<DiePointer>(button.gameObject).clicked=e=>{if(!modal&&!IsBusy)PlayAction118(CommandKind.Roll);};
         }
 
         // ---------------------------------------------------------------- U6: only the best hand counts (B34, second version)
@@ -153,7 +153,7 @@ namespace DiceCraft
         private string LevelsNote112(string modifierId,int level)
         {
             int at=ScoringLevel112(modifierId,level);
-            return at==level?null:"本关按 "+at+" 级计算";
+            return at==level?null:"本关按 "+at+" 级算";
         }
         /// <summary>The note of the hand step of a frozen score: the primary hand's level, else the scoring group's.</summary>
         private string HandStepLevelsNote112(SubmissionSnapshot snapshot,ScoreBreakdown b)
@@ -167,23 +167,6 @@ namespace DiceCraft
             }
             return null;
         }
-        /// <summary>
-        /// The note beside a hand row of the handbook, on the row's top line between the name (or the 本手计分 chip) and
-        /// the level, in the 19.5-unit body size; when that space is too narrow it takes the bottom line before 凑得出.
-        /// </summary>
-        private void HandbookLevelsNote112(Transform row,RectTransform paper,string note,string name,string level,string multiplier,string reachable,bool chosen,float bottom)
-        {
-            float size=Body11(13),w=PreferredWidth11(note,size)+2,h=Line11(size);
-            float right=696-PreferredWidth11(level,20)-12,left=Mathf.Max(12+PreferredWidth11(name,24)+12,chosen?390:0);
-            float x=right-w,y=8;
-            if(x<left)
-            {
-                right=696-PreferredWidth11(reachable,19.5f)-12;left=316+PreferredWidth11(multiplier,22)+12;
-                x=Mathf.Max(left,right-w);y=bottom;
-            }
-            NoWrap11(UiKit.Text(row,"LevelsNote112",note,x,y,w,h,size,CueOn11(paper,UiKit.Boss),TextAlignmentOptions.TopLeft));
-        }
-
         // ---------------------------------------------------------------- U8: halved steps of the score breakdown
         public const string HalvedMark112="（减半）";
         /// <summary>A step BaseAddHalf or MultiplierHalf halved: its note is the frozen modifier id (RULES_DELTA 7.3).</summary>
@@ -260,14 +243,6 @@ namespace DiceCraft
         }
         /// <summary>True when DrawUnlockMark111 puts its 可撤回 tag in this die's slot band.</summary>
         private bool UnlockTagShown112(string dieId)=>UnlockPhase111&&!IsBusy&&unlockPick111!=dieId&&unlockArmed111&&UnlockQuote111(dieId).available;
-
-        // ---------------------------------------------------------------- U11: the colour rows of the shop
-        /// <summary>"1 级 · 牌型倍率 +2": the level a colour upgrade buys and its add there (capped at the colour's maximum).</summary>
-        private string ColorUpgradeRow112(string colorId,int level)
-        {
-            int next=Math.Min(Config.Color(colorId).maxLevel,level+1);
-            return next+" 级 · "+ColorBonus111(colorId,next);
-        }
 
         // ---------------------------------------------------------------- U3/U4: one-line summaries of a command
         /// <summary>The toll a roll paid, or the cards a new hand lost, as the action row's line after the command.</summary>

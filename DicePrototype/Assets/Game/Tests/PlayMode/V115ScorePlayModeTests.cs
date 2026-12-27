@@ -26,16 +26,16 @@ namespace DiceCraft.Tests
         {
             StartRun("11509");
             var scatter = app.Config.Hand("scatter");
-            // The hand table: one scatter row, at level 0 of its 12, x1.
+            // The hand table: one scatter row, x1 (V1.1.8: no level is printed until there is one).
             app.ShowHandbook(); yield return null;
             var rows = app.canvas.GetComponentsInChildren<RectTransform>(false).Where(r => r.name == "HandbookRow_scatter").ToArray();
             Assert.That(rows.Length, Is.EqualTo(1), "exactly one scatter row");
-            Assert.That(Label115(rows[0], "Level").text, Is.EqualTo("Lv.0 / " + scatter.maxLevel));
+            Assert.That(rows[0].Find("Level") == null || !rows[0].Find("Level").gameObject.activeSelf, Is.True);
             Assert.That(Label115(rows[0], "Multiplier").text, Is.EqualTo("×1"));
             Click("HandbookRow_scatter"); yield return null;
             var selection = FindActive<TextMeshProUGUI>("HandbookSelection");
-            Assert.That(selection.text, Does.StartWith(scatter.displayName + "：没有凑成任何牌型时"));
-            Assert.That(selection.text, Does.Contain("至少提交 1 颗")); Assert.That(selection.text, Does.Not.Contain("不能升级"));
+            Assert.That(FindActive<TextMeshProUGUI>("HandTitle118").text, Is.EqualTo(scatter.displayName));
+            Assert.That(selection.text.Replace("\n", ""), Does.StartWith("什么牌型都没凑成时，算散点")); Assert.That(selection.text, Does.Not.Contain("不能升级"));
             VisibleText115(selection, "scatter explanation");
             // The colour page: each colour adds to the hand multiplier.
             Click("HandbookColors"); yield return null;
@@ -43,8 +43,11 @@ namespace DiceCraft.Tests
             {
                 var row = FindActive<RectTransform>("HandbookRow_" + id); var c = app.Config.Color(id);
                 var value = Label115(row, "Value");
-                Assert.That(value.text, Is.EqualTo("牌型倍率 +" + PlayerNumberFormat.Ratio(c.baseAdd100, 100) + "（下一级 +" + PlayerNumberFormat.Ratio(c.baseAdd100 + c.addPerLevel100, 100) + "）"), id);
-                Assert.That(Label115(row, "Rule").text, Does.Contain("它加在牌型倍率上"), id);
+                // V1.1.8 (DEEP_PAGES 3.2): the levels are steps; the lit one is the present.
+                Assert.That(value.text, Is.EqualTo("加到牌型倍率上"), id);
+                for (int step = 0; step < 4; step++)
+                    Assert.That(row.Find("LevelStep118_" + step + "/Value").GetComponent<TextMeshProUGUI>().text, Is.EqualTo("+" + PlayerNumberFormat.Ratio(c.baseAdd100 + step * c.addPerLevel100, 100)), id + " " + step);
+                Assert.That(Label115(row, "Rule").text.Replace("\n", ""), Does.Contain("和牌型的倍率加在一起"), id);
                 VisibleText115(value, id + " value");
             }
             Click("CloseDialog"); yield return null;
@@ -58,17 +61,19 @@ namespace DiceCraft.Tests
             Click("Study"); yield return null; Canvas.ForceUpdateCanvases();
             var tiles = app.canvas.GetComponentsInChildren<RectTransform>(false).Where(r => r.name == "StudyBuyscatter").ToArray();
             Assert.That(tiles.Length, Is.EqualTo(1), "exactly one scatter tile");
-            Assert.That(Label115(tiles[0], "StudyLevelscatter").text, Is.EqualTo("Lv.0 → Lv.1"));
+            Assert.That(tiles[0].Find("StudyLevelscatter") == null || !tiles[0].Find("StudyLevelscatter").gameObject.activeSelf, Is.True, "no level is printed until there is one");
             Assert.That(Label115(tiles[0], "StudyChangescatter").text, Does.StartWith("×1 → ×" + PlayerNumberFormat.Ratio(scatter.baseMult100 + scatter.incrementPerLevel100, 100)));
             VisibleText115(Label115(tiles[0], "StudyChangescatter"), "scatter tile");
             foreach (string id in new[] { "all_red", "all_blue" })
             {
                 var change = Label115(FindActive<RectTransform>("StudyBuy" + id), "StudyChange" + id);
-                Assert.That(change.text, Does.StartWith("牌型倍率 +"), id);
+                Assert.That(change.text, Does.Match(@"^\+\S+ → \+\S+$"), id);
                 VisibleText115(change, id + " tile");
             }
             Click("StudyBuyscatter"); yield return null;
-            Assert.That(FindActive<TextMeshProUGUI>("StudyEffect114").text, Does.StartWith("牌型倍率 ×1 → ×"));
+            Assert.That(FindActive<TextMeshProUGUI>("StudyEffect114").text, Is.EqualTo("牌型倍率"));
+            var steps = FindActive<RectTransform>("StudyDetail114"); Assert.That(steps.Find("LevelStep118_0/Value").GetComponent<TextMeshProUGUI>().text, Is.EqualTo("×1"));
+            Assert.That(steps.Find("LevelStep118_1/Value").GetComponent<TextMeshProUGUI>().text, Is.EqualTo("×" + PlayerNumberFormat.Ratio(scatter.baseMult100 + scatter.incrementPerLevel100, 100)));
         }
 
         [UnityTest] public IEnumerator PLAY_V115_U02_TheScoreDetailsPutTheColourInTheHandStepAndListEchoWallAndClimb()

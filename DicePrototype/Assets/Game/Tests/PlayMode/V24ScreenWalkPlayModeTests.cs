@@ -566,14 +566,14 @@ namespace DiceCraft.Tests
             string path=Path.Combine(saveDirectory,"active-run.json");
             new AtomicSaveStore(path,app.Config,SaveSlotPolicy.Normal).Save(fixture);
             yield return LoadBootstrap();Click("ContinueRun");Click("StartStage");
-            for(int i=1;i<=4;i++) // V1.1.7 (S2, F5): four steps
+            for(int i=1;i<=4;i++) // V1.1.8 (C): the target, the pick, the submission and the first card stand for the seven steps
             {
-                yield return new WaitForSecondsRealtime(.25f);
-                Assert.That(InformationText07("GuideTitle"),Does.StartWith(i+" / 4"));
+                yield return new WaitForSecondsRealtime(.45f);
+                Assert.That(app.GuideStep118,Is.EqualTo(new[]{GameApp.GuideTarget118,GameApp.GuidePick118,GameApp.GuideSubmit118,GameApp.GuideBuy118}[i-1]));
                 yield return visit("guide-"+i,FindActive<RectTransform>("FirstRunGuide"));
-                if(i==1){Click("Roll");app.SkipVisual();}
-                if(i==2){foreach(var die in app.Session.State.dice)ClickDie(die.dieId);Click("Confirm");yield return WaitForIdle();}
-                if(i==3){Click("Submit");app.SkipVisual();Assert.That(app.Session.CanEndStage);Click("EndStage");Click("SettlementContinue");}
+                if(i==1){Click("Roll");app.SkipVisual();yield return WaitForIdle();}
+                if(i==2){foreach(var die in app.Session.State.dice)ClickDie(die.dieId);yield return null;}
+                if(i==3){Click("Confirm");yield return WaitForIdle();Click("Submit");app.SkipVisual();Assert.That(app.Session.CanEndStage);Click("EndStage");Click("SettlementContinue");yield return Art073Settle(1.2f);}
             }
             Click("DismissGuide");
             for(int kind=0;kind<3;kind++)

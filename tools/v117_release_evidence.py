@@ -20,7 +20,9 @@ else:
 __all__ = ("HOST_PROJECTS", "check_ref", "clean_head", "digest", "host_count", "indexed_theme_reports", "inside", "load",
            "ref", "run_hosts", "verify_hosts", "verify_matrix", "verify_theme_matrices")
 
-VERSION = "p1.1.7"
+VERSION = "p1.1.7"  # of the rules, the configuration and the golden files
+RELEASE = VERSION    # of the player package; a later release may keep these rules (tools/v118_release_evidence.py)
+LINE = "v117"        # the folder of this release in evidence/, Builds/ and docs/specs/
 SAVE_SCHEMA = 13
 # RULES_DELTA v117 section 4: the sets in the order of the configuration, each with the card of its trait. The card slots are
 # calibrated values and are deliberately not repeated here.
@@ -142,7 +144,7 @@ def review_problems(text, commit):
 def approvals(root, path, gate, review):
     data = load(path)
     cp, final = data["cp1"], data["independentReview"]
-    if data.get("version") != VERSION:
+    if data.get("version") != RELEASE:
         raise ValueError("Wrong release version for approvals")
     verify_cp1(root, cp)
     reviewer = final.get("reviewer")
@@ -165,7 +167,7 @@ def approvals_template(root, gate, review):
     """What the coordinator completes for approvals.json: the references are filled in, every verdict is left open, and so is
     the commit the reviewer looked at, which is copied from the report."""
     row = cp1_row(root)
-    return {"version": VERSION,
+    return {"version": RELEASE,
             "cp1": {"status": "", "authority": "", "at": "", "quote": "",
                     "decision": {"path": CP1_STATE, "row": row}, "reviewPack": ref(root, root / CP1_PAGE)},
             "independentReview": {"reviewer": "", "implementers": [], "independent": None, "readOnly": None,

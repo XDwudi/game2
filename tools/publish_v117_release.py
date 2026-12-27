@@ -27,15 +27,16 @@ else:
     from publish_v116_release import API, GitHub, checked_ref, git, plan_digest, verify_release_sources
 
 ROOT = pack.ROOT
-BRANCH = "codex/v1.1.7"
-TAG = "p1.1.7-rc.1"
-TITLE = f"骰子构筑 v1.1.7 试玩版（{TAG}）"
+LINE = pack.LINE
+BRANCH = "codex/v" + pack.RELEASE[1:]
+TAG = pack.RELEASE + "-rc.1"
+TITLE = f"骰子构筑 v{pack.RELEASE[1:]} 试玩版（{TAG}）"
 NOTES = pack.delivery.texts.NOTES
-REPLAYS = "evidence/v117/replays/final/index.json"
-REVIEW = "evidence/v117/review/final.md"
-APPROVALS = "evidence/v117/review/approvals.json"
-RECEIPT = f"evidence/v117/delivery/github-release-{TAG}.json"
-PLAN_SCHEMA = "v117-release-plan-1"
+REPLAYS = f"evidence/{LINE}/replays/final/index.json"
+REVIEW = f"evidence/{LINE}/review/final.md"
+APPROVALS = f"evidence/{LINE}/review/approvals.json"
+RECEIPT = f"evidence/{LINE}/delivery/github-release-{TAG}.json"
+PLAN_SCHEMA = LINE + "-release-plan-1"
 # What the checks of this release run. The V1.1.6 modules are here because V1.1.7 uses their checks.
 RELEASE_TOOLS = (
     "tools/publish_v117_release.py", "tools/package_v117.py", "tools/replay_v117.py", "tools/v117_delivery.py",
@@ -58,15 +59,15 @@ def tracked_or_bound(root, target, body, path, sha, label):
     """A record is either tracked and unchanged at the release target, or its hash stands in the committed notes."""
     if git(root, "ls-files", "--", path):
         verify_release_sources(root, target, [path])
-    elif f"<!-- V117 {label} SHA-256: {sha} -->" not in body:
-        raise ValueError(f"Bind the local {label} in the committed notes with <!-- V117 {label} SHA-256: <hash> -->")
+    elif f"<!-- {LINE.upper()} {label} SHA-256: {sha} -->" not in body:
+        raise ValueError(f"Bind the local {label} in the committed notes with <!-- {LINE.upper()} {label} SHA-256: <hash> -->")
 
 
 def check_package(root, platform, gate, binary2text):
     """One platform's archive, receipt, build proof and native report belong together and to the gate."""
     spec = pack.TARGET[platform]
     name = f"{pack.TOP}-{spec[-1]}.zip"
-    archive = root / "Releases" / pack.VERSION / name
+    archive = root / "Releases" / pack.RELEASE / name
     receipt = f"{pack.PACKAGES}/{name}.json"
     proof = pack.delivery.read_json(root / receipt)
     if (proof["schema"] != pack.PACKAGE_SCHEMA or proof["package"] != name or proof["platform"] != platform
@@ -132,7 +133,7 @@ def plan_release(root, notes_path=NOTES, replays_path=REPLAYS, review_path=REVIE
         raise ValueError("Local release tag targets a different commit")
     review = pack.contained(root, review_path)
     if not review.read_text(encoding="utf-8-sig").strip():
-        raise ValueError("The V1.1.7 independent review is empty")
+        raise ValueError("The independent review is empty")
     verify_release_sources(root, target, [*frozen_files, pack.README, NOTES, pack.delivery.evidence.CP1_STATE])
     tracked_or_bound(root, target, body, review.relative_to(root).as_posix(), pack.delivery.sha(review), "independent review")
     approvals = pack.delivery.evidence.approvals(root, pack.contained(root, approvals_path), gate, review)
@@ -189,7 +190,7 @@ def execute(root, plan, notes, server):
     for name, asset in expected.items():
         info = existing.get(name)
         if info is None:
-            info = server.upload(release_id, root / "Releases" / pack.VERSION / name, asset["bytes"])
+            info = server.upload(release_id, root / "Releases" / pack.RELEASE / name, asset["bytes"])
         sha = server.check_download(info, asset)
         verified.append({"name": name, "id": info["id"], "bytes": info["size"], "remoteDownloadSha256": sha})
     url = f"{API}/releases/{release_id}"
@@ -212,7 +213,7 @@ def execute(root, plan, notes, server):
     if (final.get("draft") is not False or not same_texts(final) or remote_refs(root, plan) != plan["target"]
             or not same_assets(final)):
         raise ValueError("Published tag, notes or asset set differs from the verified draft")
-    return {"schema": "v117-release-1", "plan": plan, "planSha256": plan_digest(plan), "releaseId": release_id,
+    return {"schema": LINE + "-release-1", "plan": plan, "planSha256": plan_digest(plan), "releaseId": release_id,
             "url": final["html_url"], "tag": TAG, "target": plan["target"], "assets": verified}
 
 

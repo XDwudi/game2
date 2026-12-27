@@ -65,7 +65,7 @@ namespace DiceCraft.Tests
                 double deadline=Time.realtimeSinceStartupAsDouble+2;while(app.SheetTurning073&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
                 Assert.That(app.SheetFacingFace073,Is.EqualTo(face),"face button "+(face+1));
                 Assert.That(app.table.PreviewFacingFace073(),Is.EqualTo(face),"drawn pose "+(face+1));
-                Assert.That(FindActive<TextMeshProUGUI>("FacingFace073").text,Does.Contain("正对你的是第 "+(face+1)+" 面").And.Contain(dice[0].faces[face].permanentPip+" 点"));
+                Assert.That(FindActive<TextMeshProUGUI>("FacingFace073").text,Does.StartWith("第 "+(face+1)+" 面\n").And.Contain(dice[0].faces[face].permanentPip+" 点"));
                 Assert.That(FindActive<Transform>("Face_F0"+(face+1)).Find("Selected14").gameObject.activeSelf,Is.True);
             }
             // Dragging turns it and keeps the pose; a point on the facing face picks that face.
@@ -250,7 +250,8 @@ namespace DiceCraft.Tests
             Assert.That(HasActive("SlotTray073_1"),Is.False,"Only locked slots carry a tray lip.");
             string state=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
             Click("ViewDice");Click("StyleLegend073");yield return Art073Settle(.6f);
-            Assert.That(FindActive<TextMeshProUGUI>("DialogTitle").text,Is.EqualTo("骰子样式"));
+            // V1.1.8 (DEEP_PAGES 3.4): the kinds of dice are a page of the handbook.
+            Assert.That(FindActive<TextMeshProUGUI>("DialogTitle").text,Is.EqualTo("手册"));
             var cells=app.canvas.GetComponentsInChildren<RectTransform>(false).Where(r=>r.name.StartsWith("StyleCell",StringComparison.Ordinal)).ToArray();
             Assert.That(cells.Length,Is.EqualTo(8));
             string[] names=cells.Select(c=>c.Find("NameChip/Name").GetComponent<TextMeshProUGUI>().text).ToArray();

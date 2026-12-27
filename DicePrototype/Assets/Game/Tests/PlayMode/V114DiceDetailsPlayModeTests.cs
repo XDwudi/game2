@@ -102,7 +102,7 @@ namespace DiceCraft.Tests
             app.ShowHandbook();
             Click("HandbookRules09");
             var lines = app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false);
-            Assert.That(lines.Any(t => t.name.StartsWith("Rule09Body") && t.text.Contains(marker)), Is.True);
+            Assert.That(lines.Any(t => t.name.StartsWith("Rule09Body") && t.text.Replace("\n","").Contains(marker.Replace("\n",""))), Is.True);
         }
     }
 }

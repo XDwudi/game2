@@ -80,8 +80,8 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(CardFaceView116.PreviewHeading(cfg, true), Is.EqualTo("钻石效果预览"));
             string loot = cfg.Loot(GameConfig.DiamondLootKindId).displayName;
             Assert.That(loot, Is.EqualTo("钻石升级"));
-            Assert.That(CardFaceView116.UniqueNote(cfg, 1), Is.EqualTo("唯一 · 不能重复持有，不能合成；可由首领奖励“钻石升级”升为钻石"));
-            Assert.That(CardFaceView116.UniqueNote(cfg, 2), Is.EqualTo("唯一 · 不能重复持有"));
+            Assert.That(CardFaceView116.UniqueNote(cfg, 1), Is.EqualTo("只能有一张，所以不能合成；首领战利品“钻石升级”能把它升为钻石"));
+            Assert.That(CardFaceView116.UniqueNote(cfg, 2), Is.EqualTo("只能有一张"));
             Assert.That(CardFaceView116.IsUnique(cfg, "C54") && CardFaceView116.IsUnique(cfg, "C149") && !CardFaceView116.IsUnique(cfg, "C56") && !CardFaceView116.IsUnique(cfg, "C45"), Is.True);
             Assert.That(cfg.shop.uniqueControllerIds.Count(id => CardFaceView116.IsUnique(cfg, id)), Is.EqualTo(29));
 
@@ -202,17 +202,19 @@ namespace DiceCraft.Presentation.Tests
         [Test] public void W7C_5_TheHandbookPageHasItsFourSections()
         {
             var page = CardFaceView116.HandbookPage(cfg);
-            Assert.That(page.Select(r => r[0]), Is.EqualTo(new[] { "星级与自动合成", "唯一卡", "起始骰组", "无尽模式" }));
-            Assert.That(page[0][1], Does.Contain("凑满三张").And.Contain("钻石卡").And.Contain("不再合成"));
-            Assert.That(page[1][1], Does.Contain("整手乘法卡").And.Contain("不能重复持有").And.Contain("“钻石升级”"));
+            Assert.That(page.Select(r => r[0]), Is.EqualTo(new[] { "合成钻石卡", "唯一卡", "起始骰组", "无尽模式" }));
+            Assert.That(page[0][1], Does.Contain("三张同名的一星卡").And.Contain("钻石卡").And.Contain("成长取最高的一份"));
+            Assert.That(page[1][1], Does.Contain("带“唯一”标签").And.Contain("只能有一张").And.Contain("“钻石升级”"));
             Assert.That(cfg.startingSets, Has.Length.EqualTo(7)); // v1.1.7 (RULES_DELTA v117 4; T-108)
-            foreach (var set in cfg.startingSets) Assert.That(page[2][1], Does.Contain(set.displayName + "：" + set.shortText), set.id);
+            // V1.1.8: the sets are their own rows (name, dice, trait and cost), not lines of the section's paragraph.
+            var sets = CardFaceView116.HandbookSets(cfg); Assert.That(sets, Has.Length.EqualTo(7));
+            for (int i = 0; i < 7; i++) Assert.That((sets[i][0], sets[i][1]), Is.EqualTo((cfg.startingSets[i].displayName, cfg.startingSets[i].shortText)), cfg.startingSets[i].id);
             // v1.1.7 (review Q1-3): each line goes on with the set's trait and its cost, so no two sets read the same.
-            var lines = page[2][1].Split('\n').Skip(1).ToArray(); Assert.That(lines.Select(l => l.Substring(l.IndexOf('：'))).Distinct().Count(), Is.EqualTo(7));
-            for (int i = 0; i < 7; i++) Assert.That(lines[i], Does.EndWith(NewRunView116.TraitLine(cfg, cfg.startingSets[i].id) + "；" + NewRunView116.CostLine(cfg, cfg.startingSets[i].id) + "。"));
-            Assert.That(page[2][1], Does.Contain("特性整局有效，不占栏位，不能出售。"));
-            for (int i = 0; i < EndlessView116.OfferRules.Length; i++) Assert.That(page[3][1], Does.Contain((i + 1) + ". " + EndlessView116.OfferRules[i]));
-            Assert.That(page.SelectMany(r => r).Any(t => t.Contains("调试") || t.Contains("周期") || t.Contains("槽")), Is.False, "no developer or retired word");
+            Assert.That(sets.Select(r => r[1] + r[2]).Distinct().Count(), Is.EqualTo(7));
+            for (int i = 0; i < 7; i++) Assert.That(sets[i][2], Is.EqualTo(NewRunView116.TraitLine(cfg, cfg.startingSets[i].id) + " · " + NewRunView116.CostLine(cfg, cfg.startingSets[i].id)));
+            Assert.That(page[2][1], Does.Contain("特性整局有效，不占栏位，也不能卖。"));
+            foreach (string rule in EndlessView116.OfferRules) Assert.That(page[3][1].Split('\n'), Does.Contain(rule));
+            Assert.That(page.Concat(sets).SelectMany(r => r).Any(t => t.Contains("调试") || t.Contains("周期") || t.Contains("槽")), Is.False, "no developer or retired word");
         }
     }
 }

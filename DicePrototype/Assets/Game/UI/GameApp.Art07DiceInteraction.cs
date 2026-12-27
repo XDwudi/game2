@@ -26,9 +26,9 @@ namespace DiceCraft
             if(Session!=null&&Session.HasPendingSave)return;
             DiscardPreparedDiceInteraction07();
             if(command.kind!=CommandKind.ConfirmLocks||IsBusy)return;
-            // Capture before Execute; pending choices are not included in the old preview.
+            // Capture before Execute. V1.1.8: the selected dice already stand in the tray and are part of what is shown.
             // These APIs are pure and C53 remains a deterministic range, never a fresh draw.
-            preparedLockPreview07=Session.PreviewScoreRange();preparedLockSnapshot07=Session.PreviewSnapshot();
+            preparedLockPreview07=Session.PreviewSelectionRange();preparedLockSnapshot07=Session.PreviewSelectionSnapshot();
         }
         private void DiscardPreparedDiceInteraction07()
         {
@@ -50,13 +50,13 @@ namespace DiceCraft
                 return true;
             }
             BeginActionFeedback114("Confirm");
-            lockVisual07=true;lockElapsed07=0;lockSpeed07=fast?2:1;
+            lockVisual07=true;lockElapsed07=0;lockSpeed07=fast||chained118.HasValue?2:1; // V1.1.8: the padlocks before a 重掷 or 提交 click on quickly
             lockDuration07=(DiceTable.LockMoveSeconds07+(ordered.Length-1)*DiceTable.LockStaggerSeconds07)/lockSpeed07;
             lockMarks07.Clear();Session.Busy=true;table.BeginLockLayout07(ordered);
             Refresh();table.TickLockLayout07(0);UpdateLockMarks07();return true;
         }
-        private ScorePreview DisplayScorePreview07()=>lockVisual07?frozenLockPreview07:Session.PreviewScoreRange();
-        private SubmissionSnapshot DisplayScoreSnapshot07()=>lockVisual07?frozenLockSnapshot07:Session.PreviewSnapshot();
+        private ScorePreview DisplayScorePreview07()=>lockVisual07?frozenLockPreview07:Session.PreviewSelectionRange();
+        private SubmissionSnapshot DisplayScoreSnapshot07()=>lockVisual07?frozenLockSnapshot07:Session.PreviewSelectionSnapshot();
         private void BindLockArrival07(RectTransform mark,string id)
         {
             var group=UiKit.Component<CanvasGroup>(mark.gameObject);group.interactable=false;group.blocksRaycasts=false;

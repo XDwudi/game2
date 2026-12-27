@@ -168,44 +168,11 @@ namespace DiceCraft.Tests
         }
 
         // ================================================================== F5: the first-run guide
-        private static readonly string[] GuideTitles117 = { "1 / 4  看目标", "2 / 4  掷骰留骰", "3 / 4  凑牌型提交", "4 / 4  买第一张卡" };
-
-        /// <summary>The open step: its title, at most two lines of text with these words, and the paper and arrow clear of everything.</summary>
-        private void GuideStep117(int step, string target, params string[] says)
+        // V1.1.8 (C): seven steps that are done instead of read; the layout checks are GuideCheckLayout118.
+        private void GuideStep117(int step, string[] targets, params string[] says)
         {
-            Canvas.ForceUpdateCanvases();
-            Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text, Is.EqualTo(GuideTitles117[step]));
-            var body = FindActive<TextMeshProUGUI>("GuideBody");
-            body.ForceMeshUpdate();
-            Assert.That(body.textInfo.lineCount, Is.InRange(1, 2), body.text);
-            foreach (string words in says) Assert.That(body.text.Replace("\n", ""), Does.Contain(words));
-            GuideCheckLayout07(target);
-            // V1.1.7 (N1-E 4): the title keeps off the paper's upper edge, and over two lines the margins above and below are the same.
-            // Inside each style's own frame: the pixels of its paper picture that are rim or shadow, at the top and at the bottom.
-            var paper = FindActive<RectTransform>("FirstRunGuide"); var sheet = V06ScreenRect(paper); float unit = app.canvas.scaleFactor;
-            var picture = paper.GetComponent<UnityEngine.UI.Image>(); float ppu = picture.pixelsPerUnit * picture.pixelsPerUnitMultiplier; int high, low;
-            switch (app.ThemeId11) { case "swiss": high = low = 10; break; case "sancai": high = 19; low = 21; break; case "comic": high = 11; low = 21; break; case "deco": high = low = 21; break; case "glass": high = low = 8; break; default: high = 4; low = 17; break; }
-            float above = (sheet.yMax - W11bGlyphRects(FindActive<TextMeshProUGUI>("GuideTitle")).Max(g => g.yMax)) / unit - high / ppu, below = (W11bGlyphRects(body).Min(g => g.yMin) - sheet.yMin) / unit - low / ppu;
-            Assert.That(above, Is.GreaterThanOrEqualTo(10), "the title is off the paper's edge"); if (body.textInfo.lineCount == 2) Assert.That(above, Is.EqualTo(below).Within(6), "even margins");
-        }
-
-        /// <summary>The card of the shelf the arrow stands on: its tip is over that card's upper edge.</summary>
-        private string GuideCard117()
-        {
-            Vector2 tip = V06ScreenRect(FindActive<RectTransform>("GuideArrowTip")).center;
-            float near = 6 * app.canvas.scaleFactor;
-            var under = app.Session.State.shop.offers.Where(o => o.category == "controller" && string.IsNullOrEmpty(o.groupId)).Select(o => "Offer_" + o.offerId)
-                .Where(name => { var r = V06ScreenRect(FindActive<RectTransform>(name)); return tip.x > r.xMin && tip.x < r.xMax && tip.y >= r.yMax && tip.y - r.yMax <= near; }).ToArray();
-            Assert.That(under.Length, Is.EqualTo(1), "The last step points at one card of the shelf: tip " + tip + ", " + string.Join("; ", app.Session.State.shop.offers.Where(o => o.category == "controller").Select(o => V06ScreenRect(FindActive<RectTransform>("Offer_" + o.offerId)))));
-            return under[0];
-        }
-
-        private void GuidePaperKeepsPlaces117()
-        {
-            var paper = V06ScreenRect(FindActive<RectTransform>("FirstRunGuide"));
-            foreach (var place in app.canvas.GetComponentsInChildren<RectTransform>(false))
-                if (place.gameObject.activeInHierarchy && new[] { "EmptyControllerOffer", "ClosedCardSlot117_", "ClosedItemSlot117_", "OwnedItemEmpty", "OwnedDieCell" }.Any(n => place.name.StartsWith(n, StringComparison.Ordinal)))
-                    Assert.That(paper.Overlaps(V06ScreenRect(place)), Is.False, "The paper " + paper + " covers " + place.name + " " + V06ScreenRect(place));
+            Assert.That(app.GuideStep118, Is.EqualTo(step)); GuideCheckLayout118(targets);
+            foreach (string words in says) Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text, Does.Contain(words));
         }
 
         /// <summary>A formal run on its first stage whose dice all show 6, so one hand clears it.</summary>
@@ -220,100 +187,75 @@ namespace DiceCraft.Tests
             Click("ContinueRun");
         }
 
-        private IEnumerator GuideHand117()
-        {
-            foreach (var die in app.Session.State.dice) ClickDie(die.dieId);
-            Click("Confirm");
-            yield return WaitForIdle();
-        }
-
         [UnityTest, Timeout(600000)]
         public IEnumerator PLAY_V117_S2_F5_FourStepsFollowTheFirstStageAndEndWithTheFirstCard()
         {
             yield return GuideRun117("v117-guide");
-            Assert.That(HasActive("FirstRunGuide"), Is.False, "The stage cards explain themselves.");
+            Assert.That(app.GuideStep118, Is.EqualTo(-1), "The stage cards explain themselves.");
             Click("StartStage");
-            yield return new WaitForSecondsRealtime(.3f);
-            var s = app.Session.State;
-            GuideStep117(0, "StageScoreFrame", " " + s.stage.target + " 分就过关", "还能提交 " + s.stage.remainingSubmissions + " 手", "“掷骰”");
-            // The arrow stands under the target number itself, not under the middle of the frame.
-            var number = HeaderInk117(FindActive<RectTransform>("Target"));
-            Assert.That(V06ScreenRect(FindActive<RectTransform>("GuideArrowTip")).center.x, Is.InRange(number.xMin, number.xMax));
+            yield return new WaitForSecondsRealtime(.45f);
+            GuideStep117(GameApp.GuideTarget118, new[] { "StageScoreFrame" }, "打到 " + app.Session.State.stage.target + " 分", "过关");
             yield return FixShot117("f5-guide-1");
-
-            Click("Roll"); app.SkipVisual();
-            yield return new WaitForSecondsRealtime(.3f);
-            GuideStep117(1, "Die_D001", "“锁定”", "“重掷”", "还能掷 " + app.Session.State.hand.rollsRemaining + " 次");
+            Click("GuideNext118"); yield return new WaitForSecondsRealtime(.45f);
+            GuideStep117(GameApp.GuideRoll118, new[] { "Roll" }, "掷");
+            Click("Roll"); app.SkipVisual(); yield return WaitForIdle();
+            yield return new WaitForSecondsRealtime(.45f);
+            GuideStep117(GameApp.GuidePick118, app.Session.State.dice.Select(d => "Die_" + d.dieId).Concat(new[] { "SubmitRail" }).ToArray(), "点数一样", "拖进提交栏", "点一下也行");
             yield return FixShot117("f5-guide-2");
-            ClickDie("D001");
-            Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text, Is.EqualTo(GuideTitles117[1]), "Choosing a die is not keeping it.");
-            ClickDie("D001");
-
-            yield return GuideHand117();
-            yield return new WaitForSecondsRealtime(.3f);
-            GuideStep117(2, "Submit", "牌型", "倍率更高", "“提交”", "只算锁定的骰子");
+            ClickDie("D001"); yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(app.GuideStep118, Is.EqualTo(GameApp.GuidePick118), "There are more alike.");
+            foreach (var die in app.Session.State.dice.Skip(1)) ClickDie(die.dieId);
+            yield return new WaitForSecondsRealtime(.45f);
+            // All five are alike and in the tray: nothing is left to roll again.
+            GuideStep117(GameApp.GuideSubmit118, new[] { "Submit" }, "提交计分");
             yield return FixShot117("f5-guide-3");
 
-            Click("Submit"); app.SkipVisual();
-            yield return WaitForIdle();
-            Assert.That(HasActive("FirstRunGuide"), Is.False, "The fourth step waits for the shop.");
+            Click("Submit"); yield return new WaitForSecondsRealtime(.2f); app.SkipVisual();
+            yield return WaitForIdle(); app.SkipVisual(); yield return WaitForIdle(); yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(app.GuideStep118, Is.EqualTo(GameApp.GuideScore118).Or.EqualTo(-1), "The last step waits for the shop.");
             Click("EndStage"); Click("SettlementContinue");
             yield return Art073Settle(1.2f); // the cards come in one after another
             Assert.That(app.Session.State.phase, Is.EqualTo("Shop"));
             yield return FixShot117("f5-guide-4");
-            string card = GuideCard117();
-            GuideStep117(3, card, "整局有效", "变强主要靠它", "“购买”");
-            GuidePaperKeepsPlaces117();
-            var offer = app.Session.State.shop.offers.Single(o => "Offer_" + o.offerId == card);
-            Assert.That(app.Session.PurchaseError(offer.offerId), Is.Null, "It points at a card that can be bought now.");
-            var arrow = FindActive<RectTransform>("GuideArrow");
-            Assert.That(arrow.sizeDelta.y, Is.GreaterThanOrEqualTo(40), "The arrow is easy to see on the full page.");
+            string card = GuideCard118();
+            GuideStep117(GameApp.GuideBuy118, new[] { card, "BuildRow" }, "整局有效", "拖进来就买下");
             Assert.That(PlayerPrefs.GetInt("art07.guideSeen"), Is.Zero);
 
             // A card bought ends the guide for good, as closing it does.
-            Click("Buy_" + offer.offerId);
+            Click("Buy_" + card.Substring("Offer_".Length));
             yield return WaitForIdle();
             yield return new WaitForSecondsRealtime(.3f);
             Assert.That(app.Session.State.controllers.Count, Is.EqualTo(1));
-            Assert.That(HasActive("FirstRunGuide") || HasActive("GuideArrow"), Is.False);
+            Assert.That(app.GuideStep118, Is.EqualTo(-1)); Assert.That(HasActive("FirstRunGuide"), Is.False);
             Assert.That(PlayerPrefs.GetInt("art07.guideSeen"), Is.EqualTo(1));
             yield return LoadBootstrap();
             Click("ContinueRun");
             yield return W11Settle();
             Assert.That(app.Session.State.phase, Is.EqualTo("Shop"));
-            Assert.That(HasActive("FirstRunGuide"), Is.False, "Seen once, it does not come back.");
+            Assert.That(app.GuideStep118, Is.EqualTo(-1), "Seen once, it does not come back.");
         }
 
-        /// <summary>The shop is the full page: in each style the paper finds free room and the arrow reads on the header strip.</summary>
+        /// <summary>In each style the bubble finds free room, its words are whole and they read at 4.5:1.</summary>
         [UnityTest, Timeout(600000)]
         public IEnumerator PLAY_V117_S2_F5_GuideStandsClearInSixStyles()
         {
+            var readings = new List<Reading117>();
             yield return GuideRun117("v117-guide-styles");
             Click("StartStage");
-            yield return new WaitForSecondsRealtime(.3f);
-            yield return WithShopStyles117(() => Styles("play", () => GuideStep117(0, "StageScoreFrame")));
-            Click("Roll"); app.SkipVisual();
-            yield return GuideHand117();
-            Click("Submit"); app.SkipVisual();
-            yield return WaitForIdle();
-            Click("EndStage"); Click("SettlementContinue");
-            yield return new WaitForSecondsRealtime(.4f);
-            yield return WithShopStyles117(() => Styles("shop", () =>
-            {
-                GuideStep117(3, GuideCard117());
-                GuidePaperKeepsPlaces117();
-                var strip = W14Main.Find("ControllerShelf/HeaderStrip").GetComponent<UnityEngine.UI.Image>();
-                var ink = FindActive<RectTransform>("GuideArrow").Find("Stem").GetComponent<UnityEngine.UI.Image>().color;
-                Assert.That(GameApp.Contrast11(ink, RenderedFill117(strip)), Is.GreaterThanOrEqualTo(3), "The arrow reads on the strip.");
-            }));
+            yield return new WaitForSecondsRealtime(.45f);
+            yield return WithShopStyles117(() => Styles("play", () => GuideStep117(GameApp.GuideTarget118, new[] { "StageScoreFrame" })));
+            yield return GuideShop118("v118-guide-styles-shop");
+            yield return WithShopStyles117(() => Styles("shop", () => GuideStep117(GameApp.GuideBuy118, new[] { GuideCard118(), "BuildRow" })));
+            Assert.That(readings.Where(r => r.ratio < GameApp.MinContrast11).Select(r => r.scope + ": " + r.name + " " + Two117(r.ratio)), Is.Empty);
             IEnumerator Styles(string place, Action check)
             {
                 foreach (string theme in ScreenThemes24)
                 {
                     app.ApplyTheme11(theme); RefreshLayout11();
-                    yield return Art073Settle(.3f);
+                    yield return Art073Settle(.45f);
                     yield return FixShot117("f5-guide-" + place + "-" + theme);
                     check();
+                    yield return Measure117(theme + " guide " + place, FindActive<RectTransform>("FirstRunGuide").GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrWhiteSpace(t.text)), readings);
                 }
             }
         }
@@ -334,20 +276,20 @@ namespace DiceCraft.Tests
             yield return null;
             Assert.That(app.IsDebugWorkspace, Is.False);
             Assert.That(app.LootPage15, Is.True);
-            Assert.That(HasActive("FirstRunGuide") || HasActive("GuideArrow"), Is.False, "The boss's loot is not a card to buy.");
+            Assert.That(app.GuideStep118, Is.EqualTo(-1), "The boss's loot is not a card to buy.");
             // The same shop without the loot page does show it, so the absence above is the page's.
             Click("LootCashOut15");
             yield return WaitForIdle();
             Click("LootEnterShop15");
             yield return Art073Settle(1.2f);
             Assert.That(app.LootPage15, Is.False);
-            Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text, Is.EqualTo(GuideTitles117[3]));
+            Assert.That(app.GuideStep118, Is.EqualTo(GameApp.GuideBuy118));
             // The debug workspace never shows it.
             typeof(GameApp).GetField("tutorial", hidden).SetValue(app, false);
             app.Refresh();
-            yield return null;
+            yield return new WaitForSecondsRealtime(.3f);
             Assert.That(app.IsDebugWorkspace, Is.True);
-            Assert.That(HasActive("FirstRunGuide") || HasActive("GuideArrow"), Is.False);
+            Assert.That(app.GuideStep118, Is.EqualTo(-1)); Assert.That(HasActive("FirstRunGuide"), Is.False);
         }
         // ================================================================== F6: no debug entrance in a package for players
         [UnityTest, Timeout(300000)]
@@ -410,14 +352,14 @@ namespace DiceCraft.Tests
                 Assert.That(picture.a, Is.EqualTo(1f).Within(.001f), at);
 
                 var hover = cell.GetComponent<Art07HoverTip>(); hover.show();
-                Assert.That(FindActive<RectTransform>("ContentTooltip").Find("State").GetComponent<TextMeshProUGUI>().text, Is.EqualTo(refused ?? "可使用 · 点击查看完整说明"), at + ": the hover");
+                Assert.That(FindActive<RectTransform>("ContentTooltip").Find("State").GetComponent<TextMeshProUGUI>().text.Replace("\n", ""), Is.EqualTo(refused ?? "现在能用"), at + ": the hover");
                 hover.hide();
 
                 Click(name);
                 string state = FindActive<TextMeshProUGUI>("UseStateBody").text;
-                if (refused == null) Assert.That(state, Does.StartWith("现在可以使用"), at + ": the dialog"); else Assert.That(state, Is.EqualTo(refused), at + ": the dialog");
+                if (refused == null) Assert.That(state, Does.StartWith("可以用"), at + ": the dialog"); else Assert.That(state, Is.EqualTo(refused), at + ": the dialog");
                 Assert.That(Button("Use").interactable, Is.EqualTo(refused == null), at + ": the dialog's button");
-                Assert.That(W7bButtonText("Use") == "当前不能使用", Is.EqualTo(refused != null), at);
+                Assert.That(W7bButtonText("Use") == "现在不能用", Is.EqualTo(refused != null), at);
                 Click("CloseDialog");
             }
             return answers;
@@ -697,7 +639,7 @@ namespace DiceCraft.Tests
 
             Click("DismissVersionNotice117");
             Assert.That(HasActive("VersionNotice117"), Is.False);
-            Assert.That(FindActive<TextMeshProUGUI>("SavedSeed").text, Is.EqualTo("暂无存档 · 开始你的第一局"));
+            Assert.That(HasActive("SavedSeed"), Is.False, "V1.1.8 (D5): without a run there is nothing to say about one.");
             yield return LoadBootstrap();
             Assert.That(HasActive("VersionNotice117"), Is.False, "Once only.");
 

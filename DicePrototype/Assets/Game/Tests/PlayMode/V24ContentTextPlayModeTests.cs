@@ -16,17 +16,18 @@ namespace DiceCraft.Tests
     {
         // Fixed expectations come from CONTENT_REWRITES, the W10 wording overrides and P0Config p1.1.0.
         // These tests deliberately do not use the formatter or runtime configuration as the text oracle.
+        // V1.1.8 (TEXT_GUIDE): every sentence below was rewritten and is written out here again.
         // p1.1.1 (W9a): C51 (a bonus card now) and U01 (two faces at one price) carry the p1.1.1 wording of tools/v111_config.py.
-        private const string StaffShort24 = "加成从+1起，每家店首次卖出卡牌后+0.8。";
+        private const string StaffShort24 = "加成 +1；每家店第一次卖出卡牌后再 +0.8。";
         // p1.1.3: the altar no longer destroys cards, so the note stops naming it (TEST_CHANGES T-UI-15).
-        private const string StaffRules24 = "每家店只算第 1 次卖卡；卡牌自毁不算卖出；越靠后的章买到，起步越高；百变模仿与这张卡共用加成"; // V1.1.7 (S2, F2): the growth cards say so
-        private const string BlueShort24 = "提交的骰子里没有红骰时，得分×3。";
-        private const string WaveShort24 = "本手提交时，提交的骰子全部按红色计算。";
-        private const string WaveRules24 = "先锁定骰子再用，之后重掷仍有效；只改本手计分颜色，骰面保留原色；每手限 1 次，红蓝浪潮只能选一种";
-        private const string SlotShort24 = "道具栏多 1 格（最多 5 格）。";
-        private const string SlotRules24 = "开局 2 格；道具打折有效，最低 1 金币";
-        private const string SmoothShort24 = "这一面变光滑：它的对面更难掷出。";
-        private const string SmoothRules24 = "对面的机会 ×0.8，其余各面 ×1.04；标准六面骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价"; // p1.1.7 (RULES_DELTA v117; N1-E 6): a die may have eight faces
+        private const string StaffRules24 = "卡牌自毁不算卖出；越靠后的章买到，起步越高；“百变模仿”与这张卡共用成长"; // V1.1.7 (S2, F2): the growth cards say so
+        private const string BlueShort24 = "提交里没有红骰时，得分 ×3。";
+        private const string WaveShort24 = "本手提交的骰子全部算红色。";
+        private const string WaveRules24 = "锁定骰子后才能用；只影响本手计分，骰面颜色不变；每手只能用一种浪潮";
+        private const string SlotShort24 = "道具栏 +1 格，最多 5 格。";
+        private const string SlotRules24 = "";
+        private const string SmoothShort24 = "这一面变光滑，对面更难掷出。";
+        private const string SmoothRules24 = "标准六面骰的对面从 16.7% 降到 13.3%；对面的概率 ×0.8，其余各面 ×1.04"; // p1.1.7 (RULES_DELTA v117; N1-E 6): a die may have eight faces
 
         [UnityTest] public IEnumerator PLAY_V24_TX06_ShopOffersAndOwnedDetailsDisplayApprovedContent()
         {
@@ -70,9 +71,9 @@ namespace DiceCraft.Tests
                 yield return Art073Settle(.2f);
                 var dialog = FindActive<RectTransform>("Dialog");
                 CheckContent24(dialog, "DialogTitle", sample.name);
-                CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBody", card ? sample.brief : sample.brief + sample.rules);
-                if (card && sample.rules.Length > 0)
-                    CheckContent24(dialog, "OfferDetail/Viewport/Content/Rules114Body", sample.rules.Replace("；",""));
+                CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBody", sample.brief);
+                if (sample.rules.Length > 0)
+                    CheckContent24(dialog, "OfferDetail/Viewport/Content/" + (card ? "Rules114Body" : "Rules118Body"), sample.rules.Replace("；",""));
                 var scroll = dialog.Find("OfferDetail").GetComponent<ScrollRect>();
                 scroll.verticalNormalizedPosition = 0;
                 Canvas.ForceUpdateCanvases();
@@ -82,7 +83,7 @@ namespace DiceCraft.Tests
                     Assert.That(printed, Does.Contain(PrintedContent24("价格 " + sample.price)));
                     Assert.That(printed, Does.Contain(PrintedContent24("你有 200 金币")));
                 }
-                else CheckContent24(dialog, "OfferDetail/Viewport/Content/PriceBody", "价格：" + sample.price + " 金币（你有 200）");
+                else CheckContent24(dialog, "OfferDetail/Viewport/Content/PriceBody", sample.price + " 金币（你有 200）");
                 Click("CloseDialog");
             }
             yield return LegacyVisibleClick07(Button("Controller_" + owned.instanceId));
@@ -92,11 +93,12 @@ namespace DiceCraft.Tests
             CheckContent24(held, "ControllerDetail/Viewport/Content/Rules114Body", StaffRules24.Replace("；",""));
             Click("CloseDialog");
             var inventoryButton = Button("ShopItem_" + wave);
-            yield return CheckOfferTip24(inventoryButton.transform, "红色浪潮", WaveShort24, WaveRules24, existingState: "出售获得 1 金币");
+            yield return CheckOfferTip24(inventoryButton.transform, "红色浪潮", WaveShort24, WaveRules24, existingState: "卖出得 1 金币");
             yield return LegacyVisibleClick07(inventoryButton);
             yield return Art073Settle(.2f);
             var item = FindActive<RectTransform>("Dialog");
-            CheckContent24(item, "ItemDetail/Viewport/Content/SkillBody", WaveShort24 + WaveRules24);
+            CheckContent24(item, "ItemDetail/Viewport/Content/SkillBody", WaveShort24);
+            CheckContent24(item, "ItemDetail/Viewport/Content/Rules118Body", WaveRules24.Replace("；",""));
             Click("CloseDialog");
             Assert.That(StateJson(), Is.EqualTo(state));
             CollectionAssert.AreEqual(save, File.ReadAllBytes(app.SaveLocation));
@@ -112,8 +114,8 @@ namespace DiceCraft.Tests
             fixture.shop.offers.Clear();
             fixture.inventory.Clear();
             var cases = new[] {
-                (id:"I10", name:"蓝色浪潮", rules:WaveRules24, extra:"覆盖首当其冲的改色"),
-                (id:"I13", name:"钥匙串", rules:"撤回保留朝上的面，不消耗投掷次数；还有投掷次数就能重掷；剩余次数可跨手、跨关，用完才腾出道具栏", extra:"优先使用回心转意每手 1 次的免费撤回")
+                (id:"I10", name:"蓝色浪潮", rules:WaveRules24, extra:"“首当其冲”的那颗也算蓝色"),
+                (id:"I13", name:"钥匙串", rules:"朝上的面不变，还能投掷就能重掷；没用完的次数一直留着，用完才空出道具栏；有“回心转意”时，先用它的免费次数", extra:"")
             };
             foreach (var item in cases)
             {
@@ -125,20 +127,24 @@ namespace DiceCraft.Tests
             foreach (var item in cases)
             {
                 var definition = app.Config.Consumable(item.id);
-                string complete = definition.shortText + item.rules + "；" + item.extra;
+                Assert.That(definition.details, Is.EqualTo(item.rules + (item.extra.Length == 0 ? "" : "；" + item.extra)), item.id);
+                string rows = definition.details.Replace("；", "");
                 yield return PageToOffer14(item.id);
                 var row = FindActive<RectTransform>("Product_" + item.id);
                 yield return CheckOfferTip24(row.Find("Inspect"),item.name,definition.shortText,item.rules,retired:item.extra);
                 yield return OpenBoundaryOffer(item.id);
                 yield return Art073Settle(.2f);
-                CheckContent24(FindActive<RectTransform>("Dialog"),"OfferDetail/Viewport/Content/SkillBody",complete);
+                CheckContent24(FindActive<RectTransform>("Dialog"),"OfferDetail/Viewport/Content/SkillBody",definition.shortText);
+                CheckContent24(FindActive<RectTransform>("Dialog"),"OfferDetail/Viewport/Content/Rules118Body",rows);
                 Click("CloseDialog");
                 string instance = fixture.inventory.Single(i => i.contentId == item.id).instanceId;
                 var held = Button("ShopItem_" + instance);
                 yield return CheckOfferTip24(held.transform,item.name,definition.shortText,item.rules,retired:item.extra);
                 yield return LegacyVisibleClick07(held);
                 yield return Art073Settle(.2f);
-                CheckContent24(FindActive<RectTransform>("Dialog"),"ItemDetail/Viewport/Content/SkillBody",complete);
+                CheckContent24(FindActive<RectTransform>("Dialog"),"ItemDetail/Viewport/Content/SkillBody",definition.shortText);
+                var held24=FindActive<ScrollRect>("ItemDetail");held24.verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();
+                CheckContent24(FindActive<RectTransform>("Dialog"),"ItemDetail/Viewport/Content/Rules118Body",rows);
                 Click("CloseDialog");
             }
         }
@@ -156,10 +162,10 @@ namespace DiceCraft.Tests
             // p1.1.5 (RULES_DELTA 2.3; TEST_CHANGES T-040): pair starts at x2.5 and gains x1 per level, so level 2 -> 3 is
             // x4.5 -> x5.5 (p1.1.4: x3.5 -> x4.25, +0.75 per level); the values are read from the configuration.
             var pair = app.Config.Hand("pair");
-            string preview = "Lv.2 → Lv.3 · ×" + PlayerNumberFormat.Ratio(pair.baseMult100 + 2L * pair.incrementPerLevel100, 100)
+            string preview = "升到 3 级 · ×" + PlayerNumberFormat.Ratio(pair.baseMult100 + 2L * pair.incrementPerLevel100, 100)
                 + " → ×" + PlayerNumberFormat.Ratio(pair.baseMult100 + 3L * pair.incrementPerLevel100, 100);
             // p1.1.1 (W7a; RULES_DELTA 3.1): hands go up to level 12 (was 8); the value is read from the configuration.
-            string effect = "本局一直有效。每升 1 级，牌型倍率 +" + PlayerNumberFormat.Ratio(pair.incrementPerLevel100, 100) + "。最高 " + pair.maxLevel + " 级。";
+            string effect = "整局有效。每升 1 级，牌型倍率 +" + PlayerNumberFormat.Ratio(pair.incrementPerLevel100, 100) + "，最高 " + pair.maxLevel + " 级。";
             var row = FindActive<RectTransform>("Product_pair");
             CheckContent24(row, "Buy_pair/Price", price);
             yield return CheckOfferTip24(row.Find("Inspect"), "一对", preview, effect);
@@ -167,11 +173,14 @@ namespace DiceCraft.Tests
             yield return Art073Settle(.2f);
             var dialog = FindActive<RectTransform>("Dialog");
             CheckContent24(dialog, "DialogTitle", "一对");
-            CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBody", effect);
+            // V1.1.8 (DEEP_PAGES 4): the page says the change itself, shows the levels as steps and what the hand is.
+            CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBody", "升到 3 级：牌型倍率 " + preview.Substring(preview.IndexOf('×')) + "。");
+            for (int step = 0; step < 4; step++) CheckContent24(dialog, "OfferDetail/Viewport/Content/LevelStep118_" + step + "/Value", "×" + PlayerNumberFormat.Ratio(pair.baseMult100 + (2L + step) * pair.incrementPerLevel100, 100));
+            Assert.That(dialog.Find("OfferDetail/Viewport/Content/Rules118Body").GetComponent<TextMeshProUGUI>().text, Does.Contain("每升 1 级，牌型倍率 +" + PlayerNumberFormat.Ratio(pair.incrementPerLevel100, 100) + "，最高 " + pair.maxLevel + " 级"));
             var scroll = dialog.Find("OfferDetail").GetComponent<ScrollRect>();
             scroll.verticalNormalizedPosition = 0;
             Canvas.ForceUpdateCanvases();
-            CheckContent24(dialog, "OfferDetail/Viewport/Content/PriceBody", "价格：" + price + " 金币（你有 200）");
+            CheckContent24(dialog, "OfferDetail/Viewport/Content/PriceBody", price + " 金币（你有 200）");
             Assert.That(app.Session.State.handLevels.Single(h => h.handId == "pair").level, Is.EqualTo(2));
         }
 
@@ -187,7 +196,7 @@ namespace DiceCraft.Tests
             CheckContent24(detail, "CandidateNotice", "拖动旋转查看六个面");
             var rules = detail.GetComponentsInChildren<TextMeshProUGUI>().Single(t => t.name == "CandidateRules");
             // p1.1.3 (RULES_DELTA 4): a full set of dice replaces one (TEST_CHANGES T-UI-11).
-            CheckContent24(rules.transform.parent, rules.name, "买下一颗新骰子；永久骰满8颗时换掉一颗。每店有 2 颗可选，提交栏格数照旧；满员时先选要替换的骰子；被换掉的骰子不退钱");
+            CheckContent24(rules.transform.parent, rules.name, "买 1 颗新骰子，永久加入骰池。每店有 2 颗可选满 8 颗时要换掉 1 颗，换掉的不退钱");
             CheckContent24(detail, "ConfirmPurchase/Label", "花 " + candidate.basePrice + " 金币购买");
             Click("CloseDialog");
 
@@ -198,7 +207,8 @@ namespace DiceCraft.Tests
             yield return Art073Settle(.2f);
             detail = FindActive<RectTransform>("Dialog");
             CheckContent24(detail, "DialogTitle", "光滑骰面");
-            CheckContent24(detail, "OfferDetail/Viewport/Content/SkillBody", SmoothShort24 + SmoothRules24);
+            CheckContent24(detail, "OfferDetail/Viewport/Content/SkillBody", SmoothShort24);
+            CheckContent24(detail, "OfferDetail/Viewport/Content/Rules118Body", SmoothRules24.Replace("；",""));
             CheckContent24(detail, "ConfirmPurchase/Label", "免费领取");
             Click("CloseDialog");
 
@@ -297,7 +307,7 @@ namespace DiceCraft.Tests
                 Assert.That(activeLabels.Count(label => label.transform.parent == tip &&
                     label.name.StartsWith("Tip114_", StringComparison.Ordinal)), Is.EqualTo(copy.tips.Length), cardId);
                 for (int i=0;i<copy.tips.Length;i++) CheckContent24(tip,"Tip114_"+i,copy.tips[i]);
-                if (copy.more.Length > 0) CheckContent24(tip,"More","点击看全部");
+                if (copy.more.Length > 0) CheckContent24(tip,"More","点开看详情");
                 else Assert.That(activeLabels.Any(label => label.name == "More"), Is.False, cardId);
                 if (retired != null) Assert.That(string.Join("",activeLabels.Select(x => x.text)), Does.Not.Contain(retired));
                 Assert.That(activeLabels.Any(label => label.name == "Enchantment114"), Is.False,
@@ -310,7 +320,7 @@ namespace DiceCraft.Tests
                 var stateText = tip.Find("State").GetComponent<TextMeshProUGUI>();
                 string state = string.IsNullOrWhiteSpace(stateText.text) ? "" : RenderedContent24(tip, "State");
                 string copy = RenderedContent24(tip, "Description") + state;
-                string required = PrintedContent24(brief + rules);
+                string required = PrintedContent24(brief + rules.Replace("；", "")); // V1.1.8: a rule a line
                 Assert.That(copy, Does.Contain(required), title);
                 Assert.That(copy.IndexOf(PrintedContent24(brief), StringComparison.Ordinal),
                     Is.EqualTo(copy.LastIndexOf(PrintedContent24(brief), StringComparison.Ordinal)), title);

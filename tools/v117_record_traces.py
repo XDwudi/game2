@@ -29,7 +29,8 @@ evidence = replay.evidence
 ROOT = pack.ROOT
 SCHEMA = "v117-release-traces-1"
 PROJECT = "tools/balance_sim/BalanceSim.csproj"
-WORK = "artifacts/cache/v117/traces"
+TOOL = f"tools/{pack.LINE}_record_traces.py"
+WORK = f"artifacts/cache/{pack.LINE}/traces"
 # The first seed looked at. The endless route starts at the seed of p1.1.6: a merge into a full row is rare, and that run has one.
 FIRST_SEED = 5000
 FIRST_SEEDS = {"D1_std_endless": 5347}
@@ -123,7 +124,7 @@ def manifest(paths, traces, config_path, first_seeds):
                      "endlessStoppedAt": trace["endlessStoppedAt"], "milestones": replay.milestones(trace),
                      "marks": {mark: sum(m.endswith(":" + mark) for m in marks) for mark in replay.MARKS if any(m.endswith(":" + mark) for m in marks)}})
     return {"schema": SCHEMA, "configVersion": pack.VERSION, "configSha256": pack.delivery.sha(config_path),
-            "tool": "tools/v117_record_traces.py", "routes": rows}
+            "tool": TOOL, "routes": rows}
 
 
 def text(value):

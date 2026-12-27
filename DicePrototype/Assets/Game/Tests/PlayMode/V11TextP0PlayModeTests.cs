@@ -143,7 +143,7 @@ namespace DiceCraft.Tests
             Assert.That(FindActive<RectTransform>("Stats07").Find("Edition").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("练习模式"));
             Assert.That(HasActive("DebugMark"),Is.False,"No debug marker in practice.");
             Click("StartStage");
-            Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("1 / 4"),"The first-run guide behaves as in an ordinary run.");
+            Assert.That(app.GuideStep118,Is.EqualTo(GameApp.GuideTarget118),"The first-run guide behaves as in an ordinary run.");
             Click("DismissGuide");
             Click("Roll");app.SkipVisual();yield return WaitForIdle();
             foreach(var die in app.Session.State.dice)ClickDie(die.dieId);
@@ -159,15 +159,16 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_V11_TEXT_HandbookScoringOrderIncludesItemAndBossFactors()
         {
             Click("MenuHandbook");Click("HandbookRules09");
-            Assert.That(InformationText07("Rule09Title0"),Is.EqualTo("计分顺序"));
-            string body=InformationText07("Rule09Body0");
-            Assert.That(body,Does.Contain(app.Config.Consumable("I09").displayName).And.Contain("×2").And.Contain("减半").And.Contain("×0.5"));
-            // p1.1.1 (W7a; RULES_DELTA 2): the enchantment is one of the bonuses, so the anchor is the bonus step (was "倍率附魔").
-            int enchant=body.IndexOf("加成（1 ＋ 全部加成之和）",System.StringComparison.Ordinal),item=body.IndexOf(app.Config.Consumable("I09").displayName,System.StringComparison.Ordinal);
-            int boss=body.IndexOf("减半",System.StringComparison.Ordinal),floor=body.IndexOf("向下取整",System.StringComparison.Ordinal);
-            Assert.That(enchant,Is.GreaterThanOrEqualTo(0));
-            Assert.That(enchant<item&&item<boss&&boss<floor,Is.True,"ScoreCalculator applies the item factor, then the boss half, after the enchantments and before the floor.");
-            Assert.That(body,Does.Not.Contain("控制器"),"D2: the cards are called 卡牌.");
+            // V1.1.8 (DEEP_PAGES 3.3): the order is a line of blocks with one hand worked out. An item's ×2 and a boss's half are
+            // written on the item and on the boss; the score details of a hand list them where they are applied.
+            var blocks=Enumerable.Range(0,6).Select(i=>FindActive<RectTransform>("ScoreFactor118_"+i)).ToArray();
+            string Part(int i,string part)=>blocks[i].Find(part).GetComponent<TextMeshProUGUI>().text.Replace("\n","");
+            Assert.That(blocks.Select((b,i)=>Part(i,"Name")),Is.EqualTo(new[]{"基础分","牌型倍率","红组倍率","加成","得分倍率","得分"}));
+            for(int i=1;i<blocks.Length;i++)Assert.That(V06ScreenRect(blocks[i]).xMin,Is.GreaterThan(V06ScreenRect(blocks[i-1]).xMax),"The blocks stand in the order they are multiplied.");
+            decimal product=1;for(int i=0;i<5;i++)product*=decimal.Parse(Part(i,"Value"),System.Globalization.CultureInfo.InvariantCulture);
+            Assert.That(Part(5,"Value"),Is.EqualTo(decimal.Floor(product).ToString(System.Globalization.CultureInfo.InvariantCulture)),"The example is worked out right.");
+            Assert.That(Part(5,"Note"),Does.Contain("去掉小数"));
+            foreach(var label in app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false))Assert.That(label.text,Does.Not.Contain("控制器"),"D2: the cards are called 卡牌.");
             Click("CloseDialog");yield return null;
         }
 
@@ -221,7 +222,7 @@ namespace DiceCraft.Tests
             Click("Controller_"+bought.instanceId);
             Assert.That(HasActive("FundBody"),Is.False,"The temporary cap must not appear as the permanent base price.");
             // V1.1 (W14, SHOP_LAYOUT 8, UI_REWRITES V05.cs:172): the cap is said where the price is (v1.1 W09: "当前卖价 1。").
-            const string consequence="。卖掉后卡和附魔消失。改过的骰面保留。";
+            const string consequence="\n卖掉后，卡和附魔都没了；改过的骰面还在";
             Assert.That(InformationText07("PriceBody"),Is.EqualTo("卖价 1（本店买入，不超过买价 1，离店后恢复）"+consequence));
             Click("CloseDialog");
             Click("LeaveShop");yield return WaitForIdle();

@@ -54,7 +54,7 @@ namespace DiceCraft.Tests
             Directory.CreateDirectory(captureRoot);
             TestContext.WriteLine("Real C21 compact card captures: "+captureRoot);
             string expected=c21.faceText;
-            Assert.That(expected,Is.EqualTo("一直生效"));
+            Assert.That(expected,Is.EqualTo("每手能多交1颗"));
             Assert.That(c21.faceValue,Is.EqualTo("提交栏 +1"));
             try
             {
@@ -222,7 +222,7 @@ namespace DiceCraft.Tests
                                 app.ApplyTheme11(theme);RefreshLayout11();yield return null;Canvas.ForceUpdateCanvases();
                                 string scope=theme+" "+text+"% boss "+modifier+" loot "+(loot==""?"(final)":loot);
                                 var line=FindActive<TextMeshProUGUI>("BossLoot11");var title=FindActive<TextMeshProUGUI>("StageCardTitle11");
-                                string wanted=loot==""?"终局首领 · 通关即胜利":"通关奖励："+app.Config.lootKinds.First(k=>k.id==loot).shortText;
+                                string wanted=loot==""?"终局首领 · 通关即胜利":"战利品："+app.Config.lootKinds.First(k=>k.id==loot).shortText;
                                 if(line.text.Replace("\n","")!=wanted)failures.Add(scope+": the reward line reads '"+line.text.Replace("\n"," / ")+"', not '"+wanted+"'");
                                 // Check the lines at the size and width actually selected by the live HUD.
                                 var wrap=typeof(GameApp).GetMethod("WrapParagraph21",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);

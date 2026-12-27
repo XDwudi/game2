@@ -70,26 +70,26 @@ namespace DiceCraft
         private void DrawMenuRecord111(RectTransform panel,float y)
         {
             var best=FormalRecords111.HistoricalHighestHandScore;
-            string text="历史最高单手 "+(best.IsZero?"暂无记录":CompactScore(best.ToString()));
+            // V1.1.8 (D5): without a record there is no line.
+            string text=best.IsZero?"":"历史最高单手 "+CompactScore(best.ToString());
             // v1.1.5 (UPDATE_PLAN 5.5): the highest cleared difficulty on the same line.
             // v1.1.6 (W7d, M2_NOTES 6): of the saved run's starting set, else of the set the next new run preselects; a set
             // other than the standard one is named (" · 最高通关 一档（赤红骰组）").
             text+=DiceCraft.Presentation.NewRunView116.MenuCleared(Config,FormalRecords111,ViewState?.startingSetId??DefaultNewRunSet116);
+            if(text.StartsWith(" · ",StringComparison.Ordinal))text=text.Substring(3);
+            if(text.Length==0)return;
             var label=FitLine13(panel,"MenuRecord111",text,48,y,520,UiKit.ReadableSize114(22,20),LabelOn11(panel,UiKit.Ink),TextAlignmentOptions.Center,true);
             label.raycastTarget=false;
         }
 
         // ---------------------------------------------------------------- stage settlement
-        /// <summary>Two lines beside 明细 on the settlement sheet: the run's highest hand and highest clear ratio, each
-        /// marked when this stage raised it.</summary>
+        /// <summary>One line beside 明细 on the settlement sheet: the run's highest hand, marked when this stage raised it.</summary>
         private void DrawSettlementRecords111(RectTransform sheet,float leftW,Color ink,Color muted)
         {
             float buttonW=220,x=32+buttonW+24,w=leftW-buttonW-24,size=20,line=Line11(Body11(size));
-            float y=538+(60-2*line)*.5f;
-            bool hand=RunRecords111.HandRecordBroken(ViewState),ratio=RunRecords111.ClearRatioBroken(ViewState);
-            var first=FitLine13(sheet,"SettleRecordHand111","本局最高单手 "+RunHighestHand111+(hand?" · "+RecordMark111:""),x,y,w,size,hand?ink:muted,TextAlignmentOptions.MidlineRight,hand);
-            var second=FitLine13(sheet,"SettleRecordRatio111","最高过关倍数 "+RunClearRatio111+(ratio?" · "+RecordMark111:""),x,y+line,w,size,ratio?ink:muted,TextAlignmentOptions.MidlineRight,ratio);
-            first.raycastTarget=false;second.raycastTarget=false;
+            // V1.1.8 (D3): one record, the highest hand; every hand of the first stage is a new one, so that stage does not say so.
+            bool hand=RunRecords111.HandRecordBroken(ViewState)&&ViewState.stage.stageIndex>0;
+            FitLine13(sheet,"SettleRecordHand111","本局最高单手 "+RunHighestHand111+(hand?" · "+RecordMark111:""),x,538+(60-line)*.5f,w,size,hand?ink:muted,TextAlignmentOptions.MidlineRight,hand).raycastTarget=false;
         }
     }
 }

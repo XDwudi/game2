@@ -252,25 +252,26 @@ namespace DiceCraft.Tests
         // The signed first sentence is deliberately independent of runtime CardText114.
         private static readonly string[][] FourteenApproved114 =
         {
-            new[]{"C05", "再来三次", "投掷次数用完时，若只剩1~2颗没锁定，投掷次数+3。"},
-            new[]{"C07", "骰子复制", "本关首次提交2颗不同点数时，第2颗变成第1颗的复制品。"},
+            new[]{"C05", "再来三次", "投掷用完、只剩 1~2 颗没锁时，投掷次数 +3。"},
+            new[]{"C07", "骰子复制", "本关首次提交 2 颗点数不同时，后一颗变成前一颗。"},
             // p1.1.5 (TEST_CHANGES T-032): C36, C37, C40, C84 and C85 changed their rules (RULES_DELTA 4.1, 4.3, 4.6); their
             // first sentences are the p1.1.5 ones of docs/specs/v115/CARD_TEXT.md (首句, draft until CP1). The other nine are
             // unchanged p1.1.4 sentences.
+            // V1.1.8 (TEXT_GUIDE): all fourteen sentences were rewritten; they are written out here, not read from the configuration.
             // V1.1.7 (S2, F2): those nine now read like the card itself: one card, one first sentence (the shortText of the
             // configuration). Until then the hover worded the same rule in another way (text proposal 2.4 #5).
-            new[]{"C36", "不断成长", "提交至少2颗时，前三颗朝上的面永久+1点。"},
-            new[]{"C37", "缩小射线", "提交至少2颗时，前三颗朝上的面永久−1点。"},
-            new[]{"C40", "不断增加", "前三颗等差递增时，加成+4.5，每次满足后再+0.3。"},
-            new[]{"C73", "场外红人", "提交里有红骰时，留池的红骰也算进最大红组。"},
-            new[]{"C84", "成双成对", "有点数恰好2颗时，牌型倍率+3，每次满足后再+0.5。"},
-            new[]{"C85", "三足鼎立", "有点数恰好3颗时，牌型倍率+4，每次满足后再+0.5。"},
-            new[]{"C97", "以战养战", "一次提交得分达到本关目标一半时，+3金币。"},
-            new[]{"C110", "百宝袋", "每关开始时，道具栏有空位则获得1件随机道具。"},
-            new[]{"C111", "杂货郎", "每家商店附赠一次道具三选一（免费，需要道具栏空位）。"},
-            new[]{"C116", "招兵买马", "每通过一个首领关，若永久骰未满，获得1颗随机新骰。"},
-            new[]{"C138", "一掷千金", "提交时有2金币以上：得分×2.5，之后扣2金币。"},
-            new[]{"C146", "锦上添红", "提交骰里有红组时，红组数量按多1颗计算。"},
+            new[]{"C36", "不断成长", "提交 2 颗以上时，前三颗朝上的面永久 +1 点。"},
+            new[]{"C37", "缩小射线", "提交 2 颗以上时，前三颗朝上的面永久 −1 点。"},
+            new[]{"C40", "不断增加", "前三颗等距递增（如 2-4-6）时，加成 +4.5。"},
+            new[]{"C73", "场外红人", "提交里有红骰时，留池红骰也算进红组。"},
+            new[]{"C84", "成双成对", "恰好 2 颗同点，牌型倍率 +3；每次生效再 +0.5。"},
+            new[]{"C85", "三足鼎立", "恰好 3 颗同点，牌型倍率 +4；每次生效再 +0.5。"},
+            new[]{"C97", "以战养战", "一手得分达到本关目标的一半时，金币 +3。"},
+            new[]{"C110", "百宝袋", "每关开始时，获得 1 件随机道具。"},
+            new[]{"C111", "杂货郎", "每家店送一次道具三选一。"},
+            new[]{"C116", "招兵买马", "每过一个首领关，获得 1 颗随机新骰子。"},
+            new[]{"C138", "一掷千金", "每次提交花 2 金币，得分 ×2.5。"},
+            new[]{"C146", "锦上添红", "有红组时，红组按多 1 颗算。"},
         };
 
         [Serializable] private sealed class FourteenCardImage114
@@ -348,7 +349,7 @@ namespace DiceCraft.Tests
                             .Select(line=>line.Max(g=>g.ink.yMax)-line.Min(g=>g.ink.yMin)).ToArray();
                         if(lineHeights.Length==0 || lineHeights.Any(height=>height<13))
                             failures.Add(id+" physical first-sentence line ink below 13 px: "+string.Join(",",lineHeights));
-                        if(effect.text!=approved || !name.text.StartsWith(title+" · ",StringComparison.Ordinal))
+                        if(effect.text.Replace("\n","")!=approved || !name.text.StartsWith(title+" · ",StringComparison.Ordinal))
                             failures.Add(id+" actual name / first sentence: "+name.text+" / "+effect.text);
                         if(sheet.rect.width!=420 || area.xMin<24*frame.scale-.6f || area.yMin<24*frame.scale-.6f ||
                             area.xMax>Screen.width-24*frame.scale+.6f || area.yMax>Screen.height-24*frame.scale+.6f)

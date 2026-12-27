@@ -88,7 +88,8 @@ namespace DiceCraft
             SyncLootPage15();
             SyncSettlementBackdropView07();
             if (IsControllerDragging) CancelControllerDrag();
-            UiKit.Clear(main); table.Hide(); visibleDice.Clear(); dieCenters.Clear(); controllerRects.Clear();lockedSlotRects07.Clear();
+            EndDieDrag118();
+            UiKit.Clear(main); table.Hide(); visibleDice.Clear(); dieCenters.Clear(); controllerRects.Clear();lockedSlotRects07.Clear();traySlots118.Clear();dieScales118.Clear();
             if(inMenu || ViewState==null) { inMenu=true; HideHighScore073(); ApplyTableMood11(); ClearScore11(); Menu(); if(Session.HasPendingSave)SaveFailure(); return; }
             Header();
             switch(ViewState.phase)
@@ -110,7 +111,7 @@ namespace DiceCraft
             UiKit.Text(main,"Toast",notice,40,1030,1260,34,21,UiKit.Gold);
             if(DebugUnlocked&&IsDebugWorkspace)UiKit.Button(main,"DebugWorkspace","调试面板",36,1020,180,44,ShowDebugPanel);
             UiKit.Button(main,"Pause","设置 / 暂停",1540,1020,160,44,Pause);
-            UiKit.Button(main,"Handbook","牌型手册 [H]",1340,1020,180,44,ShowHandbook,!IsBusy&&!Session.HasPendingSave);
+            UiKit.Button(main,"Handbook","手册 [H]",1340,1020,180,44,ShowHandbook,!IsBusy&&!Session.HasPendingSave);
             */
             if(Session.HasPendingSave) SaveFailure();
         }
@@ -145,7 +146,8 @@ namespace DiceCraft
             if(cmd.kind==CommandKind.ConfirmLocks)cmd.dieIds=Session.PendingIds;
             cmd.commandId=Guid.NewGuid().ToString("N");cmd.expectedActionSequence=Session.ActionSequence;
             if(!IsBusy)presentationBefore07=ViewState??Session.State;
-            PrepareDiceInteraction07(cmd);PrepareTransactionVisual07(cmd);
+            EndStageBanner118();RememberCoins118(cmd);
+            PrepareDiceInteraction07(cmd);PrepareTransactionVisual07(cmd);ReturnDropped118();
             PrepareSettlementBackdrop07(cmd);
             var result=Session.Execute(cmd);
             ResolveSettlementBackdrop07(cmd,result);
@@ -201,15 +203,25 @@ namespace DiceCraft
             TickTerminalCue07();
             TickPresentation07();
             table.Paused=modal;
+            TickIdle118();TickGuide118(Time.unscaledDeltaTime);
             if (IsControllerDragging)
             {
                 bool cancel = Keyboard.current?.escapeKey.wasPressedThisFrame == true || Mouse.current?.rightButton.wasPressedThisFrame == true;
+                if (shelf118 != null) { TickShelfDrag118(Time.unscaledDeltaTime, cancel); return; }
+                SwingController118(Time.unscaledDeltaTime);
                 if (cancel && !landing114) LandController114(-1);
                 TickControllerDrag114();
                 return;
             }
             if(Art07HandleRebinding())return;
-            if(draggedDie07!=null){if(Keyboard.current?.escapeKey.wasPressedThisFrame==true)CancelDieDrag07();return;}
+            TickFlights118(Time.unscaledDeltaTime);
+            if(draggedDie07!=null)
+            {
+                if(Keyboard.current?.escapeKey.wasPressedThisFrame==true||Mouse.current?.rightButton.wasPressedThisFrame==true)CancelDieDrag07();
+                else TickDieDrag118(Time.unscaledDeltaTime);
+                return;
+            }
+            if(RunChained118())return;
             var k=Keyboard.current;if(k==null)return;
             if(DisplayPreferences!=null&&DisplayPreferences.IsPending){if(k.escapeKey.wasPressedThisFrame)DisplayPreferences.Revert();return;}
             // V1.1 W14 (SHOP_LAYOUT 7): Esc leaves the shop's face pick before it opens the pause page.
@@ -234,13 +246,13 @@ namespace DiceCraft
             { if(LootRevealPlaying15) FinishLootReveal15(); else EnterShop15(); return; }
             if(Art07KeyPressed("Handbook")){ShowHandbook();return;}
             if(ViewState.phase!="Selecting"&&ViewState.phase!="HandReady")return;
-            for(int i=0;i<DigitKeys.Length&&i<visibleDice.Count;i++)if(k[DigitKeys[i]].wasPressedThisFrame){Session.TogglePending(visibleDice[i]);Refresh();return;}
+            for(int i=0;i<DigitKeys.Length&&i<visibleDice.Count;i++)if(k[DigitKeys[i]].wasPressedThisFrame){ToggleDie118(visibleDice[i]);return;}
             if(Art07KeyPressed("Lock"))Send(new SessionCommand{kind=CommandKind.ConfirmLocks});
-            else if(Art07KeyPressed("Roll"))Send(new SessionCommand{kind=CommandKind.Roll});
-            else if(Art07KeyPressed("Clear")){if(unlockPick111!=null)CancelUnlockPick111();else {Session.ClearPending();Refresh();}}
-            else if(Art07KeyPressed("Submit"))Send(new SessionCommand{kind=CommandKind.Submit});
+            else if(Art07KeyPressed("Roll"))PlayAction118(CommandKind.Roll);
+            else if(Art07KeyPressed("Clear")){if(unlockPick111!=null)CancelUnlockPick111();else ClearSelection118();}
+            else if(Art07KeyPressed("Submit"))PlayAction118(CommandKind.Submit);
         }
-        private void ReturnMenu(){if(!StartupReady07)return;CompleteSettlementReveal07();if(IsBusy)SkipVisual();if(Session.HasPendingSave){SaveFailure();return;}CloseModal();facePick14=null;inMenu=true; if(tutorial||IsDebugWorkspace){tutorial=false;Session=new GameSession(Config,saves,saves.Load());debugDraft=null;}Refresh();}
+        private void ReturnMenu(){if(!StartupReady07)return;chained118=null;CompleteSettlementReveal07();if(IsBusy)SkipVisual();if(Session.HasPendingSave){SaveFailure();return;}CloseModal();facePick14=null;inMenu=true; if(tutorial||IsDebugWorkspace){tutorial=false;Session=new GameSession(Config,saves,saves.Load());debugDraft=null;}Refresh();}
         private void OnApplicationPause(bool paused){PauseNotices07(paused);if(paused){FinishLootReveal15();CancelControllerDrag();CancelDieDrag07();if(IsBusy)SkipVisual();CancelFacePick14();}}
         private void OnDestroy(){ReleaseUiFontMaterials071();AbandonStartupLoad07();SaveRunClock07();FramePacer.Stop();UiKit.Font=null;}
         private void LogCommand(SessionCommand command,CommandResult result)
@@ -262,6 +274,6 @@ namespace DiceCraft
         // Compact views: up to 15 digits in full, longer as "约 1.23×10^19".
         private static string CompactScore(string value)=>PlayerNumberFormat.Exact(value??"0");
         private string NameOf(string id){if(string.IsNullOrEmpty(id)||id=="none"||id=="scatter")return "散点";if(id=="all_blue"||id=="all_red")return Config.Color(id).displayName;if(id.StartsWith("B"))return Config.Modifier(id).displayName;if(id.StartsWith("L"))return Config.Loot(id).displayName;if(id=="GOLD")return "折现";if(id.StartsWith("C"))return Config.Controller(id).displayName;if(id.StartsWith("I"))return Config.Consumable(id).displayName;if(id.StartsWith("O"))return Config.Service(id).displayName;if(id.StartsWith("U"))return Config.Upgrade(id).displayName;return Config.Hand(id).displayName;}
-        private string Description(string id){if(id=="all_blue"||id=="all_red"){var c=Config.Color(id);return "提交的骰子全是"+(id=="all_red"?"红":"蓝")+"色即成立（1 颗也算）。牌型倍率 +"+Factor(c.baseAdd100)+"，每升 1 级再 +"+Factor(c.addPerLevel100)+"，最高 "+c.maxLevel+" 级。";}if(id.StartsWith("B"))return Config.Modifier(id).description;if(id.StartsWith("L"))return Config.Loot(id).description;if(id=="GOLD")return "放弃这一组战利品，换成 "+Config.lootGoldValue+" 金币。";if(id.StartsWith("C"))return Config.Controller(id).description;if(id.StartsWith("I"))return Config.Consumable(id).description;if(id.StartsWith("O"))return Config.Service(id).description;if(id.StartsWith("U"))return Config.Upgrade(id).description;var h=Config.Hand(id);return "本局一直有效。每升 1 级，牌型倍率 +"+Factor(h.incrementPerLevel100)+"。最高 "+h.maxLevel+" 级。";}
+        private string Description(string id){if(id=="all_blue"||id=="all_red"){var c=Config.Color(id);return "提交的骰子全是"+(id=="all_red"?"红":"蓝")+"色就算，1 颗也行。牌型倍率 +"+Factor(c.baseAdd100)+"，每升 1 级再 +"+Factor(c.addPerLevel100)+"，最高 "+c.maxLevel+" 级。";}if(id.StartsWith("B"))return Config.Modifier(id).description;if(id.StartsWith("L"))return Config.Loot(id).description;if(id=="GOLD")return "放弃这一组战利品，换成 "+Config.lootGoldValue+" 金币。";if(id.StartsWith("C"))return Config.Controller(id).description;if(id.StartsWith("I"))return Config.Consumable(id).description;if(id.StartsWith("O"))return Config.Service(id).description;if(id.StartsWith("U"))return Config.Upgrade(id).description;var h=Config.Hand(id);return "整局有效。每升 1 级，牌型倍率 +"+Factor(h.incrementPerLevel100)+"，最高 "+h.maxLevel+" 级。";}
     }
 }

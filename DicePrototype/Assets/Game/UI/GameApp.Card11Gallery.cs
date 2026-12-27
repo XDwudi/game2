@@ -201,7 +201,7 @@ namespace DiceCraft
                 new CardFace13{contentId=items.First(id=>id!=LongestGood13(items)),category="consumable",price=4,availability="道具栏已满"},
                 new CardFace13{contentId=LongestGood13(services),category="service",price=5,availability="还差 3"},
                 new CardFace13{contentId="O04",category="service",price=1,availability="至少留 1 颗骰子"},
-                new CardFace13{contentId="pair",category="hand_upgrade",price=3,text="Lv."+level+" → Lv."+(level+1)+" · ×"+Factor(pair.baseMult100+pair.incrementPerLevel100*level)+" → ×"+Factor(pair.baseMult100+pair.incrementPerLevel100*(level+1)),picture=(t,r)=>HandPattern14(t,"pair",false,r)},
+                new CardFace13{contentId="pair",category="hand_upgrade",price=3,text="升到 "+(level+1)+" 级 · ×"+Factor(pair.baseMult100+pair.incrementPerLevel100*level)+" → ×"+Factor(pair.baseMult100+pair.incrementPerLevel100*(level+1)),picture=(t,r)=>HandPattern14(t,"pair",false,r)},
                 new CardFace13{contentId=services.First(id=>id!=LongestGood13(services)&&id!="O04"),category="service",price=6,sold=true,disabled=true},
             };
             for(int i=0;i<rows.Count;i++){rows[i].priceWidth=goodsPriceW;DrawCard13(root,"GalleryGoodsRow14_"+i,x0+(i%2)*(colW+24),top+(i/2)*(rowH+8),colW,rowH,rows[i],CardSize13.Compact,null,true);}

@@ -72,7 +72,7 @@ namespace DiceCraft.Presentation.Tests
         {
             var errors = new List<string>();
             var red = cfg.StartingSet("red").shortText;
-            NeverSplit(red, "1、2、4点", errors);
+            NeverSplit(red, "1、2、4 点", errors); // V1.1.8: the texts have a space between words and numbers
             // The W7d screenshot broke after "1、2、": some layout of two lines must exist that keeps the list.
             Assert.That(Layouts(red).Any(l => l.Length == 2), Is.True);
             foreach (var set in cfg.startingSets)
@@ -91,8 +91,9 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(errors.Distinct().Take(20), Is.Empty, string.Join("\n", errors.Distinct().Take(20)));
         }
 
-        [TestCase("目标逐组上涨，打不过就止步，记下打到第几关；这一局已经算通关。", "止步")]
-        [TestCase("无尽里一张卡可以带多个不同的附魔。", "无尽")]
+        // V1.1.8: the endless lines as they read now; 止步 and 无尽 left them, and the lexicon keeps only words of the wrapped texts.
+        [TestCase("目标越来越高，打不过就结束；这一局仍算通关。", "通关")]
+        [TestCase("每 3 关一组，首领的减益轮完一遍才会重复。", "减益")]
         [TestCase("选1张一星卡牌升为钻石卡。唯一卡也可以选。", "钻石")]
         [TestCase("5颗八面骰，点数1～8；商店里的新骰子有一半是八面骰。", "八面骰")] // p1.1.7: 板凳深度 left the texts with its set
         [TestCase("这一面点数+1，六面骰上限6，八面骰上限8。", "六面骰")]

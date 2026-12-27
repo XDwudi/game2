@@ -56,7 +56,7 @@ namespace DiceCraft.Tests
                     // V1.1.7 (S1): in the narrow 牌型升级 zone the name ends left of the paper and stays whole; the line under it is
                     // the one the paper's edge would cut, so that line is the one that must be hidden whole.
                     var detail = shelf.Find("Product_OFFER_00007/ShortText11").GetComponent<TextMeshProUGUI>();
-                    Assert.That(detail.text, Does.StartWith("Lv.").And.Contain(" → ×"));
+                    Assert.That(detail.text, Does.Contain(" → ×"));
                     Assert.That(title.text, Is.EqualTo("三条带一对"));
                     Assert.That(heading.text, Is.EqualTo("牌型升级"));
                     var frame = new ResolutionFrame114 { page=stage, theme=app.ThemeId11, width=Screen.width, height=Screen.height };
@@ -87,8 +87,10 @@ namespace DiceCraft.Tests
                         Assert.That(own.changedWhileRestored, Is.Zero, stage+" "+own.path);
                         Assert.That(own.truncated, Is.False, stage+" "+own.path);
                         Assert.That(own.characters.Count, Is.EqualTo(label.text.Count(c=>!char.IsWhiteSpace(c))));
+                        // V1.1.8: the line is the change alone ("×6 → ×9.5") and may end left of the paper. It is whole then;
+                        // where the paper reaches it, it is hidden whole. Never a cut one.
                         if (label==detail && pickerOpen)
-                            Assert.That(own.characters.All(c=>c.inkPixels==0), Is.True, stage+" has a cut-off background line");
+                            Assert.That(own.characters.All(c=>c.inkPixels==0) || own.characters.All(c=>c.inkPixels>0), Is.True, stage+" has a cut-off background line");
                         else
                         {
                             Assert.That(own.characters.All(c=>c.inkPixels>0), Is.True, stage+" lost "+own.path);
@@ -266,7 +268,7 @@ namespace DiceCraft.Tests
                     UiKit.ReducedMotion = seeded ? (nativeSwissPose ? false : priorMotion) : true;
                     Art07ButtonMotion.IdleSway072 = nativeSwissPose || priorSway;
                     yield return W11Settle();
-                    string word=seeded ? "一直生效" : "2233";
+                    string word=seeded ? "每手能多交1颗" : "2233";
                     string field=seeded ? "ShortText11" : "Name";
                     TextMeshProUGUI[] Labels()
                     {
@@ -274,7 +276,12 @@ namespace DiceCraft.Tests
                         Assert.That(title.text,Is.EqualTo("牌型升级"));
                         var controls=new List<TextMeshProUGUI>{title};
                         foreach(string id in new[]{"ControllerCapacity07", "OwnedControllersTitle", "OwnedItemsTitle"})
-                            controls.Add(W14Main.Find("Build14/"+id).GetComponent<TextMeshProUGUI>());
+                        {
+                            // V1.1.8 (D6): the hint about the order appears with the second card; an empty label prints nothing.
+                            var text=W14Main.Find("Build14/"+id).GetComponent<TextMeshProUGUI>();
+                            if(id=="OwnedControllersTitle"&&string.IsNullOrWhiteSpace(text.text)){Assert.That(app.Session.State.controllers.Count,Is.LessThan(2),id);continue;}
+                            controls.Add(text);
+                        }
                         Assert.That(controls[1].text,Does.Contain("栏位"));
                         if(!seeded) Assert.That(controls[1].text,Does.StartWith("卡牌栏位 "),"ordinary W14 matrix label");
                         var offers=app.Session.State.shop.offers.Where(o=>o.category=="controller").Take(2).ToArray();
@@ -289,7 +296,7 @@ namespace DiceCraft.Tests
                             Assert.That(body.text.Replace("\n","").Replace(" ",""),Is.EqualTo(expected.faceText.Replace(" ","")));
                             controls.Add(name);controls.Add(body);
                         }
-                        Assert.That(controls.Single(t=>t.transform.parent.name=="Offer_OFFER_00001" && t.name==field).text,Is.EqualTo(word));
+                        Assert.That(controls.Single(t=>t.transform.parent.name=="Offer_OFFER_00001" && t.name==field).text.Replace("\n",""),Is.EqualTo(word));
                         return controls.ToArray();
                     }
                     long sequence=app.Session.ActionSequence;
@@ -545,6 +552,30 @@ namespace DiceCraft.Tests
                 Click(cell.name);yield return null;yield return new WaitForEndOfFrame();
                 Assert.That(Button("CustomConfirm114").interactable,Is.EqualTo(option.error==null));
                 Assert.That(option.hasTarget, Is.True, "The standard-die fixture must exercise " + option.upgradeId);
+                if(option.upgradeId=="U01"||option.upgradeId=="U02"||option.upgradeId=="U10")
+                {
+                    // V1.1.8 (DEEP_PAGES 2): these change how likely a face is, which two pictures of the die cannot show: one column a
+                    // face, before and after, drawn in the proportions of what the session commits.
+                    Assert.That(HasActive("Before114")||HasActive("After114"),Is.False,option.upgradeId);
+                    var chances=new GameSession(app.Config,new MemorySaveStore(),app.Session.State);
+                    var own=chances.State.dice.Where(d=>d.lifetime=="permanent").OrderBy(d=>d.createdSerial).First(d=>chances.LegalUpgradeFaces(option.upgradeId,d.dieId).Length>0);
+                    var bought=chances.Execute(new SessionCommand {commandId="preview-check-"+option.upgradeId,expectedActionSequence=chances.ActionSequence,
+                        kind=CommandKind.CustomDieUpgrade,upgradeId=option.upgradeId,targetDieId=own.dieId,targetFaceIds=chances.LegalUpgradeFaces(option.upgradeId,own.dieId).Take(1).ToArray()});
+                    Assert.That(bought.accepted,Is.True,option.upgradeId+" "+bought.error);
+                    var probability=typeof(GameApp).GetMethod("FaceProbability",BindingFlags.Static|BindingFlags.Instance|BindingFlags.NonPublic);
+                    int[] was=(int[])probability.Invoke(app,new object[]{own}),now=(int[])probability.Invoke(app,new object[]{chances.State.dice.Single(d=>d.dieId==own.dieId)});
+                    Assert.That(now,Is.Not.EqualTo(was),option.upgradeId);float unit=0;
+                    for(int i=0;i<own.faces.Length;i++)
+                    {
+                        float low=FindActive<RectTransform>("ChanceBefore118_"+i).rect.height,high=FindActive<RectTransform>("ChanceAfter118_"+i).rect.height;
+                        if(i==0)unit=low/was[0];
+                        Assert.That(low,Is.EqualTo(was[i]*unit).Within(.6f),option.upgradeId+" before, face "+i);Assert.That(high,Is.EqualTo(now[i]*unit).Within(.6f),option.upgradeId+" after, face "+i);
+                        Assert.That(HasActive("ChanceFace118_"+i),Is.True,option.upgradeId+" face "+i);
+                    }
+                    int most=Enumerable.Range(0,was.Length).OrderByDescending(i=>Math.Abs(now[i]-was[i])).ThenBy(i=>i).First();
+                    Assert.That(InformationText07("ChanceChange118"),Is.EqualTo(PlayerNumberFormat.Percent(was[most],10000)+" → "+PlayerNumberFormat.Percent(now[most],10000)),option.upgradeId);
+                    continue;
+                }
                 var before=FindActive<Art073DieView>("Before114");
                 var after=FindActive<Art073DieView>("After114");
                 Assert.That(before.IsShown && after.IsShown,Is.True,option.upgradeId);
@@ -630,6 +661,8 @@ namespace DiceCraft.Tests
                         var seen = new List<Rect>();
                         foreach (string part in new[] { "CustomName", "CustomPrice", "CustomNote", "CustomShort" })
                         {
+                            // V1.1.8 (DEEP_PAGES 2): a reason stands only on an upgrade that cannot be bought.
+                            if (part == "CustomNote" && !HasActive(part + id)) { Assert.That(option.error, Is.Null, id); continue; }
                             var glyphs = W11bGlyphRects(FindActive<TextMeshProUGUI>(part + id));
                             if (glyphs.Any(glyph => seen.Any(prior => prior.Overlaps(glyph))))
                                 failures.Add($"{id}/{part} overlaps text in the same tile");

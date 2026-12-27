@@ -70,7 +70,8 @@ namespace DiceCraft.Tests
             yield return CaptureInteraction114("actions", "03-rolled");
             string id = app.Session.State.dice[0].dieId;
             ClickDie(id);
-            Actions(false, true, false);
+            // V1.1.8 (A4): a selected die stands in the tray, and each of the three actions can follow.
+            Actions(true, true, true);
             var clear = (RectTransform)Button("Clear").transform;
             Assert.That(clear.rect.height * app.canvas.scaleFactor, Is.GreaterThanOrEqualTo(40));
             yield return CaptureInteraction114("actions", "04-pending");
@@ -78,9 +79,15 @@ namespace DiceCraft.Tests
             {
                 long beforeRoll = app.Session.ActionSequence;
                 yield return keyboard.Press(UnityEngine.InputSystem.Key.R);
-                Assert.That(app.Session.ActionSequence, Is.EqualTo(beforeRoll));
-                Assert.That(app.Session.PendingIds, Is.EquivalentTo(new[] { id }));
+                // V1.1.8 (A4): R keeps what is selected and throws the rest: a lock and a roll, in that order.
+                for (float limit = Time.realtimeSinceStartup + 3; app.Session.ActionSequence < beforeRoll + 2 && Time.realtimeSinceStartup < limit;) yield return null;
+                yield return WaitForIdle();
+                Assert.That(app.Session.ActionSequence, Is.EqualTo(beforeRoll + 2));
+                Assert.That(app.Session.State.processedReceipts.TakeLast(2).Select(r => r.command.kind), Is.EqualTo(new[] { CommandKind.ConfirmLocks, CommandKind.Roll }));
+                Assert.That(app.Session.PendingIds, Is.Empty);
+                Assert.That(app.Session.State.hand.orderedLockedIds, Is.EqualTo(new[] { id }));
             }
+            ClickDie(app.Session.State.dice[1].dieId);
             Click("Confirm");
             Assert.That(Button("Confirm").GetComponent<Art07RollButtonDots>().IsShowing, Is.True);
             app.SkipVisual();
@@ -433,11 +440,13 @@ namespace DiceCraft.Tests
                 foreach (var id in ids) ClickDie(id);
                 Click("Confirm");
                 yield return WaitForIdle();
+                // V1.1.8 (A7): one lit button. 重掷 has it while a throw is left, so the throws are used up first.
+                while (app.Session.State.hand.rollsRemaining > 0) { Click("Roll"); yield return WaitForIdle(); }
                 yield return W11Settle();
-                yield return DecoActionGlyph114("Submit", "提交 3 颗 [回车]", '车', "locked", folder, issues);
+                yield return DecoActionGlyph114("Submit", "提交 3 颗", '提', "locked", folder, issues);
                 ClickDie(ids[0]);
                 yield return W11Settle();
-                yield return DecoActionGlyph114("Confirm", "撤回 · 免费", '撤', "unlock", folder, issues);
+                yield return DecoActionGlyph114("Confirm", "免费撤回", '撤', "unlock", folder, issues);
             }
             finally { app.ApplyTheme11(prior); }
             TestContext.Out.WriteLine("U+56DE full-window on/off/restored evidence: "+folder);

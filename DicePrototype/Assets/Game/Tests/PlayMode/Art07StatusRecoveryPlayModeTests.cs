@@ -41,14 +41,15 @@ namespace DiceCraft.Tests
             StartRun("70902");var scene=InformationScene07(Art07FixtureKind.MaximumPool);scene.capacityOverride=2;ApplyInformationScene07(scene);
             yield return CardSetFont07(100);
             var ids=app.Session.State.dice.Take(3).Select(d=>d.dieId).ToArray();string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
-            Assert.That(InformationButton07("Confirm"),Is.EqualTo("锁定 [L]"));
+            // V1.1.8 (D1): the label says only what the button does; how many fit is said by the hint line.
+            Assert.That(InformationButton07("Confirm"),Is.EqualTo("锁定"));
             Assert.That(Button("Confirm").interactable,Is.False);
             ClickDie(ids[0]);ClickDie(ids[1]);
-            Assert.That(InformationButton07("Confirm"),Is.EqualTo("锁定 2 颗 [L]"));
-            Assert.That(Button("Confirm").interactable,Is.True);
+            Assert.That(InformationButton07("Confirm"),Is.EqualTo("锁定"));
+            Assert.That(Button("Confirm").interactable,Is.True);Assert.That(InformationButton07("Submit"),Is.EqualTo("提交 2 颗"));
             ClickDie(ids[2]);
-            // V1.1 (W11, PLAY_LAYOUT 2): "最多锁 N 颗" on the disabled primary button.
-            Assert.That(InformationButton07("Confirm"),Is.EqualTo("最多锁 2 颗"));Assert.That(Button("Confirm").interactable,Is.False);
+            Assert.That(FindActive<TextMeshProUGUI>("ActionReason").text.Replace("\n",""),Is.EqualTo("提交栏只剩 2 格，少选几颗"));
+            foreach(string action in new[]{"Confirm","Roll","Submit"})Assert.That(Button(action).interactable,Is.False,action);
             Assert.That(HasActive("ExcessPending"+ids[0])||HasActive("ExcessPending"+ids[1]),Is.False);Assert.That(HasActive("ExcessPending"+ids[2]),Is.True);
             yield return CaptureEdge07("S05-excess-pending-100");
             var rejected=app.Send(new SessionCommand{kind=CommandKind.ConfirmLocks});Assert.That(rejected.accepted,Is.False);

@@ -210,25 +210,25 @@ namespace DiceCraft
         /// </summary>
         public static readonly IReadOnlyDictionary<string,string> ShelfWords117=new Dictionary<string,string>(StringComparer.Ordinal)
         {
-            {"I01","本手提交的骰子\n全部按红色算"},
+            {"I01","本手提交的骰子\n全部算红色"},
             {"I02","本关多 1 颗\n临时骰子"},
-            {"I03","指定 2 颗骰子\n的点数再掷"},
+            {"I03","给 2 颗骰子\n指定点数再掷"},
             {"I04","本手更容易\n掷出最大点数"},
-            {"I05","本手更容易\n掷出 1 点面"},
-            {"I06","本关多提交 1 次"},
-            {"I07","本关每手投掷\n次数 +1"},
+            {"I05","本手更容易\n掷出 1 点"},
+            {"I06","本关提交\n次数 +1"},
+            {"I07","本关每手\n投掷次数 +1"},
             {"I08","解除本关\n首领的减益"},
             {"I09","本手提交时\n得分 ×2"},
-            {"I10","本手提交的骰子\n全部按蓝色算"},
-            {"I11","第一颗锁定骰的\n朝上面永久镀金"},
-            {"I12","本关提交栏\n多 1 格"},
+            {"I10","本手提交的骰子\n全部算蓝色"},
+            {"I11","第一颗锁定骰\n朝上的面镀金"},
+            {"I12","本关提交栏\n+1 格"},
             {"I13","锁定的骰子放回\n骰池，可用 3 次"},
-            {"O01","道具栏多 1 格"},
+            {"O01","道具栏 +1 格"},
             {"O05","每家店多摆\n1 张卡牌"},
             {"O06","每家店多摆\n1 件道具"},
-            {"O08","卡牌栏位多 1 个"},
-            {"U01","变光滑：它的对面\n更难掷出"},
-            {"U02","变粗糙：它的对面\n更容易掷出"},
+            {"O08","卡牌栏位 +1"},
+            {"U01","这一面变光滑，\n对面更难掷出"},
+            {"U02","这一面变粗糙，\n对面更容易掷出"},
             {"U05","玻璃骰：计分 ×3\n提交后 15% 碎掉"},
             {"U06","这一面镀金：\n提交时加成 +0.5"},
             {"U08","这一面点数 +1\n上限 6，八面骰 8"}, // N1-E 1: the configured sentence is too long for a bar
@@ -276,9 +276,10 @@ namespace DiceCraft
             int basis=color?0:Config.Hand(id).baseMult100,step=color?0:Config.Hand(id).incrementPerLevel100;
             string from="×"+Factor(basis+step*level),to="×"+Factor(basis+step*(level+1));
             var words=new HandOffer117{color=color,notNow=HandNotPlayableText113(id)};
-            words.line=offer.sold?color?"当前 "+level+" 级 · "+ColorBonus111(id,level):"当前 Lv."+level+" · "+from
-                :color?ColorUpgradeRow112(id,level):"Lv."+level+" "+from+" → "+to;
-            string change=offer.sold?words.line:"Lv."+level+" → Lv."+(level+1)+" · "+(color?ColorUpgrade111(id,level):from+" → "+to);
+            // V1.1.8: a level is told once it is more than none.
+            words.line=offer.sold?"已升到 "+level+" 级 · "+(color?ColorBonus111(id,level):from)
+                :color?ColorUpgrade111(id,level):(level>0?level+" 级 ":"")+from+" → "+to;
+            string change=offer.sold?words.line:"升到 "+(level+1)+" 级 · "+(color?ColorUpgrade111(id,level):from+" → "+to);
             words.tip=(words.notNow==null?"":words.notNow+"\n")+change+"\n"+PlayerRules11(id,hover:true);
             return words;
         }
@@ -369,6 +370,7 @@ namespace DiceCraft
         {
             var card=GoodsFace117(offer,"购买");string id=offer.contentId;
             var b=GoodsShell117(panel,offer,r,"ui_card_item",Color.white,out var inner);var t=b.transform;var face=(Image)b.targetGraphic;
+            AttachShelfDrag118(b,offer); // V1.1.8 (A9)
             Color ink=LabelOn11(face,UiKit.Ink),quiet=LabelOn11(face,PaperMuted071);float by=inner.yMax-PriceButtonMin14,top=inner.y+1,foot=by-3;
             if(tall)
             {
@@ -447,7 +449,7 @@ namespace DiceCraft
             ZoneNote117(panel,"DiceNote117","我有 "+owned+(ViewState.debugWorkspace&&!CleanCapture11?"":"/"+Config.maxPermanentDice)+" 颗",titleRight,right);
             if(all.Length==0)
             {
-                ZoneEmpty117(panel,"NoDiceOffers",owned>=Config.maxPermanentDice?"骰子已满 "+Config.maxPermanentDice+" 颗，本店不出售骰子":"本店没有新骰子",body);
+                ZoneEmpty117(panel,"NoDiceOffers",owned>=Config.maxPermanentDice?"骰子已满 "+Config.maxPermanentDice+" 颗，本店不卖骰子":"本店没有新骰子",body);
                 return;
             }
             var titles=DieTitles14(all.Select(o=>o.die).ToArray());
@@ -460,7 +462,7 @@ namespace DiceCraft
             var b=GoodsShell117(panel,offer,r,"ui_card_controller_compact",Color.white,out var inner);var t=b.transform;var face=(Image)b.targetGraphic;
             Color ink=LabelOn11(face,UiKit.Ink);float by=inner.yMax-PriceButtonMin14,x=inner.x+6;
             float tagW=title.same?ShopLabelWidth14("同款",UiKit.ReadableSize114(16))+14:0;
-            var name=FitLine13(t,"Name",title.subtitle,x,0,inner.xMax-4-x-(tagW>0?tagW+6:0),21,ink,TextAlignmentOptions.MidlineLeft,true);
+            var name=FitLine13(t,"Name",title.plain,x,0,inner.xMax-4-x-(tagW>0?tagW+6:0),21,ink,TextAlignmentOptions.MidlineLeft,true);
             float y=InkFrom117(name,inner.y+4);
             if(title.same)
             {

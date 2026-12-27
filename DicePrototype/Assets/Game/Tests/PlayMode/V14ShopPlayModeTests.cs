@@ -404,9 +404,9 @@ namespace DiceCraft.Tests
                             Assert.That(t.fontSize,Is.GreaterThanOrEqualTo(floor-.001f),t.name);
                             labels.Add(t);
                         }
-                        // V1.1.7 (S1): a die card is headed by the pip sum (or the faces of two dice that would read alike);
-                        // the long title is in the hover and the purchase page.
-                        Label("Name",subtitles[i],UiKit.ReadableSize114(19.5f),true);
+                        // V1.1.8 (D4): a die card is headed by its short name; all its faces are printed under it, so no sum and no list
+                        // of the faces. The long title that tells two like dice apart is in the hover and on the purchase page.
+                        Label("Name",names[i].plain,UiKit.ReadableSize114(19.5f),true);
                         Label("Buy_"+o.offerId+"/Price",quote.ToString(CultureInfo.InvariantCulture),UiKit.ReadableSize114(22,19));
                         Label("Buy_"+o.offerId+"/PriceWord13","购买",UiKit.ReadableSize114(19.5f));
                     }
@@ -675,7 +675,7 @@ namespace DiceCraft.Tests
             Assert.That(sale.text,Is.EqualTo("卖价 1（本店买入，不超过买价 1，离店后恢复）"));
             hover.hide();yield return W14Shot("sh10-c98");
             Click("Controller_"+bought.instanceId);
-            Assert.That(FindActive<TextMeshProUGUI>("PriceBody").text,Does.StartWith("卖价 1（本店买入，不超过买价 1，离店后恢复）。"));
+            Assert.That(FindActive<TextMeshProUGUI>("PriceBody").text,Does.StartWith("卖价 1（本店买入，不超过买价 1，离店后恢复）"));
             Assert.That(Button("SellController").GetComponentInChildren<TextMeshProUGUI>().text,Is.EqualTo("卖出"));
             long gold=app.Session.State.gold;Click("SellController");Click("ConfirmSale");yield return WaitForIdle();
             Assert.That(app.Session.State.gold,Is.EqualTo(gold+1));Assert.That(app.Session.State.controllers.Any(c=>c.instanceId==bought.instanceId),Is.False);

@@ -134,15 +134,15 @@ namespace DiceCraft.Tests
             {
                 yield return DiceLabelBegin07(font);DiceLabelApply07(10,true);yield return new WaitForSecondsRealtime(.25f);
                 string[] ids=app.Session.State.dice.Select(d=>d.dieId).ToArray();
-                foreach(string id in ids.Take(8))ClickDie(id);yield return new WaitForSecondsRealtime(.25f);Canvas.ForceUpdateCanvases();
-                // V1.1 (W11, PLAY_LAYOUT 4): a chosen die is marked by a gold contour around it and an "已选 N" tag under it
-                // (the v0.7 hollow check mark beside it is gone). Same intent: contour only, no input, never over a pip.
+                foreach(string id in ids.Take(8))ClickDie(id);yield return WaitInteractionLayout07();Canvas.ForceUpdateCanvases();
+                // V1.1.8 (A2): a chosen die stands in its place of the tray, marked by a gold contour around that place (until p1.1.7:
+                // a contour around the die in the pool and an "已选 N" tag). Same intent: contour only, no input, never over a pip.
                 Assert.That(PendingRings11().Length,Is.EqualTo(8));
                 foreach(var ring in PendingRings11())
                 {
                     Assert.That(ring.raycastTarget,Is.False);Assert.That(ring.canvasRenderer.cull,Is.False);Assert.That(ring.canvasRenderer.GetInheritedAlpha(),Is.GreaterThan(.3f));
                     Assert.That(ring.fillCenter,Is.False,"Only the contour is filled; the inside stays transparent.");
-                    CheckAffordanceAgainstPips07(FindActive<RectTransform>("PendingTag11_"+ring.name.Substring("PendingRing".Length)));
+                    string id=ring.name.Substring("PendingRing".Length);Assert.That(HasActive("PoolGap118_"+id),Is.True,"Its place in the pool stays.");
                 }
                 // The contour's actual pixels (rings drawn vs not drawn) never touch a pip.
                 yield return CheckRingsAgainstPipsGpu11(PendingRings11());
@@ -166,9 +166,9 @@ namespace DiceCraft.Tests
                 }
                 DiceLabelCheck07();yield return CaptureAffordance07("locked-eight-grips-font"+font);
                 Assert.That(StateJson(),Is.EqualTo(state));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
-                // Pending selections forbid moving already locked dice even when capacity is full.
+                // V1.1.8 (A3): a locked die can be moved with others selected too (the selection is taken up again), so its grip stays.
                 ClickDie(ids[8]);app.Refresh();yield return null;Assert.That(app.Session.PendingIds,Does.Contain(ids[8]));
-                Assert.That(AffordanceGrips07(),Is.Empty);Assert.That(PendingRings11().Length,Is.EqualTo(1));
+                Assert.That(AffordanceGrips07().Length,Is.EqualTo(8));Assert.That(PendingRings11().Length,Is.EqualTo(1));
                 Click("Clear");Assert.That(AffordanceGrips07().Length,Is.EqualTo(8));
                 try{app.Session.Busy=true;app.Refresh();Assert.That(AffordanceGrips07(),Is.Empty);}
                 finally{app.Session.Busy=false;app.Refresh();}

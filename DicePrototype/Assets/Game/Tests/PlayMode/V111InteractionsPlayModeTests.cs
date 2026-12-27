@@ -230,7 +230,7 @@ namespace DiceCraft.Tests
             ClickDie(locked[1]);
             Assert.That(app.UnlockPick111,Is.EqualTo(locked[1]));Assert.That(StateJson(),Is.EqualTo(before),"Selecting a locked die sends nothing.");
             Assert.That(HasActive("UnlockPick111_"+locked[1]),Is.True);
-            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 3"));
+            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · 剩 3"));
             Assert.That(Button("Confirm").interactable,Is.True);Assert.That(HasActive("Clear"),Is.True);
             yield return W7bShot("unlock-by-key-ring");
             Click("Clear");Assert.That(app.UnlockPick111,Is.Null);Assert.That(W7bButtonText("Confirm"),Does.Not.StartWith("撤回"));Assert.That(StateJson(),Is.EqualTo(before));
@@ -240,7 +240,7 @@ namespace DiceCraft.Tests
                 // Take back the middle die first, then the first, then the last one.
                 string id=step==0?locked[1]:step==1?locked[0]:locked[2];int usesBefore=3-step;
                 var remaining=app.Session.State.hand.orderedLockedIds.Where(x=>x!=id).ToArray();
-                ClickDie(id);Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 "+usesBefore));
+                ClickDie(id);Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · 剩 "+usesBefore));
                 var quote = app.Session.UnlockQuote(id);
                 Assert.That(quote.keyRingUses, Is.EqualTo(usesBefore));
                 Assert.That(W7bText("ActionReason"), Is.EqualTo("撤回" + GameApp.DieName11(id) + "（" + keyName + " " + usesBefore + "→" + (usesBefore - 1) + "）"));
@@ -289,7 +289,7 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.UnlockQuote(locked[0]).sourceId,Is.EqualTo("C154"));
             Assert.That(CardSays("本手免费撤回可用"),Is.True,"The card shows that this hand's free unlock is still there.");
             ClickDie(locked[0]);
-            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · 免费"),"The rules pick the source; the free unlock comes first.");
+            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("免费撤回"),"The rules pick the source; the free unlock comes first.");
             Assert.That(W7bText("ActionReason"), Is.EqualTo("撤回" + GameApp.DieName11(locked[0]) + "（本手免费）"));
             yield return W7bShot("unlock-by-free-card");
             Click("Confirm");yield return WaitForIdle();yield return W11Settle();
@@ -301,7 +301,7 @@ namespace DiceCraft.Tests
             Assert.That(app.LastTransactionSummary07,Does.Contain(cardName).And.Not.Contain("还剩"));
             // The next unlock of the same hand is the key ring's.
             ClickDie(locked[1]);
-            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · "+keyName+"剩 3"));
+            Assert.That(W7bButtonText("Confirm"),Is.EqualTo("撤回 · 剩 3"));
             Click("Confirm");yield return WaitForIdle();
             Assert.That(W7bLastReceipt.effects.Single(e=>e.kind=="DieUnlocked").sourceId,Is.EqualTo("I13"));Assert.That(W7bKeyRing.usesRemaining,Is.EqualTo(2));
         }
@@ -368,7 +368,8 @@ namespace DiceCraft.Tests
             Assert.That(state.highestHandScore,Is.Not.EqualTo("0"));Assert.That(state.stage.handRecordBroken,Is.True);
             Assert.That(RunRecords111.ClearRatioBroken(state),Is.True,"The first cleared stage sets the clear ratio.");
             Assert.That(W7bText("SettleRecordHand111"),Is.EqualTo("本局最高单手 "+PlayerNumberFormat.Exact(state.highestHandScore)+" · 本关新纪录"));
-            Assert.That(W7bText("SettleRecordRatio111"),Is.EqualTo("最高过关倍数 "+RunRecords111.ClearRatio(state)+" · 本关新纪录"));
+            // V1.1.8 (D5): the clear ratio is still kept in the run, no page prints it.
+            Assert.That(HasActive("SettleRecordRatio111"),Is.False);
             Assert.That(RunRecords111.ClearRatio(state),Does.Match(@"^×[0-9,]+\.[0-9]$"),"One decimal, always written.");
             yield return W7bShot("settlement-records");
             // The records stay beside 明细 when the details are open.
@@ -377,7 +378,8 @@ namespace DiceCraft.Tests
             Assert.That(app.HistoricalHighestHandScore111,Is.EqualTo(formalBefore));Assert.That(File.Exists(app.FormalRecordLocation111),Is.False);
             // The menu shows the formal record: none yet, then the value of the record file.
             W11Invoke("ReturnMenu");yield return null;
-            Assert.That(W7bText("MenuRecord111"),Is.EqualTo("历史最高单手 暂无记录"));
+            // V1.1.8 (D5): without a record there is no line.
+            Assert.That(HasActive("MenuRecord111"),Is.False);
             File.WriteAllText(app.FormalRecordLocation111,"{\"schema\":1,\"historicalHighestHandScore\":\"123456\"}");
             typeof(GameApp).GetField("formalRecords111",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(app,null);
             app.Refresh();yield return null;

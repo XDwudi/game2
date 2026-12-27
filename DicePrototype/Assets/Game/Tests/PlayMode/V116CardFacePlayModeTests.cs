@@ -515,7 +515,7 @@ namespace DiceCraft.Tests
                 for (int i = 0; i < 7; i++)
                 {
                     var slot = FindActive<RectTransform>("ControllerEmpty" + i); boxes.Add(V06ScreenRect(slot));
-                    Assert.That(slot.Find("PlusDisc16/Plus").GetComponent<TextMeshProUGUI>().text, Is.EqualTo("+"));
+                    Assert.That(slot.GetComponentsInChildren<TextMeshProUGUI>(false), Is.Empty, "V1.1.8 (D1): an empty place is a quiet slot, with no plus that invites a click.");
                 }
                 Assert.That(boxes, Has.Count.EqualTo(14));
                 for (int i = 0; i < boxes.Count; i++)
@@ -843,7 +843,7 @@ namespace DiceCraft.Tests
         }
 
         // ---- W7C-5: the handbook page --------------------------------------------------------------------------------
-        /// <summary>W7C-5: the handbook's fourth tab opens the page "星级与合成": its four sections are the words of
+        /// <summary>W7C-5: the handbook's last tab opens the page "卡牌与骰组": its four sections are the words of
         /// CardFaceView116.HandbookPage, every line is seen inside the paper's list (scrolled to it when needed). Writes
         /// "handbook-stars".</summary>
         [UnityTest, Timeout(300000)] public IEnumerator PLAY_W7C_5_TheHandbookHasTheStarsPage()
@@ -852,7 +852,7 @@ namespace DiceCraft.Tests
             StartRun("11615");
             app.ApplyTheme11(GameTheme.DefaultId);
             app.ShowHandbook(); yield return null;
-            var tab = Button("HandbookStars116"); Assert.That(tab.GetComponentInChildren<TextMeshProUGUI>().text, Is.EqualTo("星级与合成"));
+            var tab = Button("HandbookStars116"); Assert.That(tab.GetComponentInChildren<TextMeshProUGUI>().text, Is.EqualTo(CardFaceView116.HandbookTab));
             VisibleText115(tab.GetComponentInChildren<TextMeshProUGUI>(), "tab");
             Click("HandbookStars116"); yield return null; Canvas.ForceUpdateCanvases();
             var page = CardFaceView116.HandbookPage(app.Config);
@@ -861,7 +861,7 @@ namespace DiceCraft.Tests
             for (int i = 0; i < page.Length; i++)
             {
                 var title = FindActive<TextMeshProUGUI>("Stars116Title" + i); var body = FindActive<TextMeshProUGUI>("Stars116Body" + i);
-                Assert.That((title.text, body.text), Is.EqualTo((page[i][0], page[i][1])));
+                Assert.That((title.text, body.text.Replace("\n", "")), Is.EqualTo((page[i][0], page[i][1].Replace("\n", ""))));
                 foreach (var label in new[] { title, body })
                 {
                     if (!Inside115(V06ScreenRect(label.rectTransform), viewport, 2)) { scroll.verticalNormalizedPosition = 0; Canvas.ForceUpdateCanvases(); yield return null; }

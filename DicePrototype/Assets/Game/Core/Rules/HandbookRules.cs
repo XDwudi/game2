@@ -35,7 +35,7 @@ namespace DiceCraft.Core
             foreach (var h in cfg.handDefinitions.OrderBy(h => h.structuralPriority))
             {
                 int level = upgrades.TryGetValue(h.id, out int saved) ? saved : 0, min = MinimumDice(h.id, owned, cfg, bindings, trait), max = debug ? cfg.debug.maxHandLevel : h.maxLevel;
-                bool form = capacity >= min && activeDiceCount >= min; string reason = capacity < min ? "提交栏至少要 " + min + " 格" : activeDiceCount < min ? "至少要有 " + min + " 颗骰子" : "骰子和提交栏都够，能不能凑出看掷骰";
+                bool form = capacity >= min && activeDiceCount >= min; string reason = capacity < min ? "提交栏至少要 " + min + " 格" : activeDiceCount < min ? "至少要有 " + min + " 颗骰子" : "";
                 if (h.id == "straight" && sources.Any(s => s.abilityId == "C12")) { form = false; reason = "有“不要奇数”时只会出现 " + evens + "，凑不成顺子"; }
                 if (h.id == "four_pair" && evenKinds < 4 && sources.Any(s => s.abilityId == "C12")) { form = false; reason = "有“不要奇数”时只会出现 " + evens + "，凑不成四对子"; }
                 bool eligible = level < max && capacity >= min && permanentDiceCount >= h.requirePermanentDice;
@@ -45,13 +45,13 @@ namespace DiceCraft.Core
             {
                 int level = colors.TryGetValue(c.id, out int saved) ? saved : 0, max = debug ? cfg.debug.maxColorLevel : c.maxLevel; bool form = activeDiceCount > 0 && capacity > 0;
                 string reason = capacity < 1 ? "提交栏至少要 1 格" : activeDiceCount < 1 ? "至少要有 1 颗骰子" : ""; if (c.id == "all_blue" && sources.Any(s => s.abilityId == "C03")) { form = false; reason = "有“首当其冲”时第 1 颗总算红色，凑不成全蓝"; }
-                rows.Add(new HandbookRow { handId = c.id, category = "color", displayName = c.displayName, level = level, maxLevel = max, baseAdd100 = c.baseAdd100, addPerLevel100 = c.addPerLevel100, currentAdd100 = HandEvaluator.ColorAdd100(c, level, max), minimumDice = 1, canForm = form, formReason = reason, upgradeEligible = level < max, upgradeReason = level < max ? "可以升级" : "已达最高等级", condition = "非空提交的全部骰子均为有效" + (c.id == "all_blue" ? "蓝色" : "红色"), example = c.id == "all_blue" ? "蓝6" : "红1", stackingRule = "计入牌型倍率，与牌型相加；不算主牌型" });
+                rows.Add(new HandbookRow { handId = c.id, category = "color", displayName = c.displayName, level = level, maxLevel = max, baseAdd100 = c.baseAdd100, addPerLevel100 = c.addPerLevel100, currentAdd100 = HandEvaluator.ColorAdd100(c, level, max), minimumDice = 1, canForm = form, formReason = reason, upgradeEligible = level < max, upgradeReason = level < max ? "可以升级" : "已达最高等级", condition = "这一手全是" + (c.id == "all_blue" ? "蓝骰" : "红骰") + "，1 颗也算", example = c.id == "all_blue" ? "蓝6" : "红1", stackingRule = "计入牌型倍率，与牌型相加；不算主牌型" });
             }
             return rows.ToArray();
         }
         private static string Condition(string id, int minimum)
         {
-            switch (id) { case "scatter": return "没有凑成任何牌型时"; case "two_pair": return "两种点数各 2 颗（4 颗相同不算两对）"; case "three_pair": return "三种点数各 2 颗"; case "four_pair": return "四种点数各 2 颗"; case "two_trips": return "两种点数各 3 颗（6 颗相同不算双三条）"; case "full_house": return "一种点数 3 颗以上，另一种 2 颗以上"; case "straight": return minimum + " 个连续点数（6 和 1 不相连）"; default: return "同一点数至少 " + minimum + " 颗"; }
+            switch (id) { case "scatter": return "什么牌型都没凑成时，算散点"; case "two_pair": return "两种点数各 2 颗；4 颗同点不算两对"; case "three_pair": return "三种点数各 2 颗"; case "four_pair": return "四种点数各 2 颗"; case "two_trips": return "两种点数各 3 颗；6 颗同点不算双三条"; case "full_house": return "一种点数 3 颗以上，另一种 2 颗以上"; case "straight": return minimum + " 颗连续的点数；6 和 1 不相连"; default: return minimum + " 颗骰子点数相同"; }
         }
         private static string Example(string id, int minimum)
         {

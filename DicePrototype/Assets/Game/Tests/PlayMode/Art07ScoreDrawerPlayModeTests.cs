@@ -24,8 +24,8 @@ namespace DiceCraft.Tests
                 foreach(var kind in new[]{Art07FixtureKind.MaximumTable,Art07FixtureKind.Debug32})
                 {
                     var scene=InformationScene07(kind);scene.randomOverrides.Clear();
-                    // A legal pending selection is outside the frozen submission.
-                    // Opening, copying and closing must preserve it as well as S.
+                    // V1.1.8 (A5): a selected die counts in the preview like a locked one, in the breakdown too.
+                    // Opening, copying and closing must preserve the selection as well as S.
                     string pending=null;
                     if(kind==Art07FixtureKind.MaximumTable)
                     {
@@ -34,7 +34,7 @@ namespace DiceCraft.Tests
                     }
                     ApplyInformationScene07(scene);if(pending!=null){app.Session.TogglePending(pending);app.Refresh();}
                     yield return ExtraIdle07();
-                    var snapshot=app.Session.PreviewSnapshot();var score=app.Session.PreviewScoreRange().minimum;
+                    var snapshot=app.Session.PreviewSelectionSnapshot();var score=app.Session.PreviewSelectionRange().minimum;
                     string state=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);var selections=app.Session.PendingIds.ToArray();var locked=app.Session.State.hand.orderedLockedIds.ToArray();
                     // V1.1 (W11, PLAY_LAYOUT 8 row 9): no chip for a x1 factor; the base chip opens the same breakdown.
                     yield return ExtraPress07("Factor0");

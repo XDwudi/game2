@@ -110,9 +110,9 @@ namespace DiceCraft.Tests
                         var chip = c.Find("ValueBadge13") as RectTransform;
                         Assert.That(chip, Is.Not.Null, id);
                         var state = c.Find("State")?.GetComponent<TextMeshProUGUI>();
-                        Assert.That(state?.text, Is.EqualTo(i == 1 ? "基础分 +15" : "规则"));
+                        Assert.That(state?.text, Is.EqualTo(i == 1 ? "基础分 +15" : "顺子 4 连"));
                         var body = c.Find("ShortText11")?.GetComponent<TextMeshProUGUI>();
-                        Assert.That(body?.text.Replace("\n", ""), Is.EqualTo(i == 1 ? "提交栏每空1格" : "顺子只要4连"));
+                        Assert.That(body?.text.Replace("\n", ""), Is.EqualTo(i == 1 ? "提交栏每空1格" : "4个连号就算顺子"));
                         foreach (string label in new[] { "Name", "Icon_" + id, "State", "ShortText11" })
                         {
                             var graphic = c.Find(label).GetComponent<UnityEngine.UI.Graphic>();

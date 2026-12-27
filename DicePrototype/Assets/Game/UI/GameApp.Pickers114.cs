@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using DiceCraft.Core;
 using TMPro;
@@ -28,7 +29,13 @@ namespace DiceCraft
             UiKit.CardSurface(button, true);
             foreach (string part in new[] { "Step", "Lip", "Label" })
                 button.transform.Find(part).gameObject.SetActive(false);
-            if (selected) UiKit.Outline(button.transform, "Selection114", 5, 5, r.width-10, r.height-13, UiKit.Gold, 3);
+            if (selected)
+            {
+                // The frame of some styles is gold already: a wash of the accent tells the chosen cell from the others.
+                var wash=UiKit.Box(button.transform,"SelectionWash118",8,8,r.width-16,r.height-20,new Color(UiKit.Gold.r,UiKit.Gold.g,UiKit.Gold.b,.16f));
+                wash.GetComponent<Image>().raycastTarget=false;
+                UiKit.Outline(button.transform, "Selection114", 5, 5, r.width-10, r.height-13, UiKit.Gold, 3);
+            }
             return (RectTransform)button.transform;
         }
 
@@ -66,6 +73,8 @@ namespace DiceCraft
         }
 
         private int studyPickerRevision114;
+        /// <summary>V1.1.8 (DEEP_PAGES 1): the hands and colours that can be raised, each by its dice and what the next level
+        /// makes of it; the chosen one large at the right with its next levels as steps.</summary>
         private void StudyPicker114(string selected = null)
         {
             int revision = ++studyPickerRevision114;
@@ -75,87 +84,95 @@ namespace DiceCraft
             string[] ids = Session.LegalStudyHands();
             if (ids.Length == 0)
             {
-                PickerText114(paper,"NoLegal","现在没有能升级的牌型（都满级了，或永久骰不够）。",new Rect(40,140,1450,100),28,UiKit.Ink);
+                PickerText114(paper,"NoLegal","没有能升级的牌型：都满级了，或骰子、提交栏不够。",new Rect(40,140,1450,100),28,UiKit.Ink);
                 return;
             }
             selected = selected ?? ids.FirstOrDefault(id => Session.GetStudyPrice(id) <= ViewState.gold) ?? ids[0];
             var rows = HandbookRules.Build(Config, ViewState.handLevels, ViewState.colorLevels, ViewState.controllers,
                 Session.EffectiveCapacity, ViewState.dice.Count(d=>d.lifetime=="permanent"), ViewState.dice.Count, ViewBindings, ViewState.isDebug, ViewState.trait, HighestPip117)
                 .ToDictionary(row => row.handId);
-            int handCount = ids.Count(id => rows[id].category != "color");
-            int handRows = Mathf.CeilToInt(handCount/3f);
-            int gridRows = handRows + Mathf.CeilToInt((ids.Length-handCount)/3f);
-            float height = Mathf.Min(122, Mathf.Floor((642-8*(gridRows-1)-14)/gridRows));
-            var grid = UiKit.Rect(paper,"StudyList",40,100,980,650);
-            if (handCount > 0 && handCount < ids.Length)
-                UiKit.Box(grid,"ColorDivider114",8,handRows*(height+8)+1,950,2,UiKit.Muted);
+            // From the easy hands to the hard ones, as in the handbook; the two colours last.
+            ids = ids.OrderBy(id=>rows[id].category=="color"?1:0).ThenBy(id=>rows[id].category=="color"?0:Config.Hand(id).structuralPriority).ToArray();
+            const int columns=4;const float gap=8;
+            int lines=(ids.Length+columns-1)/columns;
+            float width=(980-(columns-1)*gap)/columns,height=Mathf.Min(176,Mathf.Floor((650-(lines-1)*gap)/lines));
+            var grid=UiKit.Rect(paper,"StudyList",40,100,980,650);
             for (int i=0; i<ids.Length; i++)
             {
-                string id=ids[i];
-                var row=rows[id];
-                bool color=row.category=="color", selectable=Session.GetStudyPrice(id)<=ViewState.gold;
-                int index=color?i-handCount:i;
-                float y=(index/3+(color?handRows:0))*(height+8)+(color?14:0);
-                var tile=PickerCell114(grid,"StudyBuy"+id,new Rect((index%3)*326,y,316,height),selected==id,()=>StudyPicker114(id));
-                HandPattern14(tile,id,color,new Rect(11,18,62,54));
+                string id=ids[i];var row=rows[id];int price=Session.GetStudyPrice(id);bool affordable=price<=ViewState.gold;
+                var tile=PickerCell114(grid,"StudyBuy"+id,new Rect(i%columns*(width+gap),i/columns*(height+gap),width,height),selected==id,()=>StudyPicker114(id));
                 var face=tile.Find("Face").GetComponent<Image>();
                 string notNow=HandNotPlayableText113(id);
                 if (notNow!=null) face.color=Color.Lerp(Color.white,UiKit.Muted,.23f);
                 var ink=LabelOn11(face,UiKit.Ink);
                 var warning=ThemeId11==GameTheme.DefaultId ? UiKit.Danger : LabelOn11(face,UiKit.Danger);
-                PickerText114(tile,"StudyName"+id,NameOf(id),new Rect(83,4,147,36),22,ink,true,true);
-                PickerText114(tile,"StudyLevel"+id,"Lv."+row.level+" → Lv."+(row.level+1),new Rect(82,35,notNow==null?184:116,36),19.5f,ink,singleLine:true);
-                int price=Session.GetStudyPrice(id);
-                string delta=StudyChange114(row)+(selectable?"":" · 还差 "+(price-ViewState.gold));
-                PickerText114(tile,"StudyChange"+id,delta,new Rect(16,height-46,284,35),19.5f,ink,singleLine:true);
-                if(notNow!=null) PickerText114(tile,"StudyBlocked"+id,"现在打不出",new Rect(203,36,104,36),19.5f,warning,singleLine:true);
-                PickerPrice114(tile,"StudyPrice"+id,price,234,6,selectable ? ink : warning,70);
+                PickerText114(tile,"StudyName"+id,row.displayName,new Rect(16,10,width-94,34),22,ink,true,true);
+                PickerPrice114(tile,"StudyPrice"+id,price,width-72,10,affordable?ink:warning,60);
+                Tiles118(tile,"Icon_"+id,ExampleOf118(row),PipOf118(row),new Rect(16,48,width-32,height-100),lines>3?34:40,false,8); // one look of tile on the whole page
+                string mark=notNow!=null?"打不出":row.level>0?row.level+" 级":null;
+                float markW=mark==null?0:PreferredWidth11(mark,UiKit.ReadableSize114(19.5f))+8;
+                PickerText114(tile,"StudyChange"+id,StudyChange114(row),new Rect(16,height-48,width-32-markW,36),22,ink,true,true);
+                if(mark!=null)
+                {
+                    var note=PickerText114(tile,(notNow!=null?"StudyBlocked":"StudyLevel")+id,mark,new Rect(width-16-markW,height-48,markW,36),19.5f,notNow!=null?warning:ink,singleLine:true);
+                    note.alignment=TextAlignmentOptions.MidlineRight;
+                }
             }
             var info=UiKit.PaperFrame(paper,"StudyDetail114",1030,100,524,650,UiKit.Paper);
-            var choice=rows[selected];
-            var textColor=LabelOn11(info,UiKit.Ink);
-            HandPattern14(info,selected,choice.category=="color",new Rect(70,32,384,122));
-            PickerText114(info,"StudyTitle114",choice.displayName,new Rect(38,164,450,55),34,textColor,true);
-            PickerText114(info,"StudyLevel114","Lv."+choice.level+" → Lv."+(choice.level+1),new Rect(38,227,450,40),23,textColor);
-            int firstLevel = Mathf.Clamp(choice.level-7,0,Mathf.Max(0,choice.maxLevel-8));
-            for (int i=0; i<8; i++)
-            {
-                UiKit.Box(info,"Level"+i,38+i*53,276,45,12,firstLevel+i<choice.level?UiKit.Teal:UiKit.Caption(UiKit.Muted));
-                if(firstLevel+i==choice.level) UiKit.Outline(info,"NextLevel114",37+i*53,275,47,14,UiKit.Gold,2);
-            }
-            PickerText114(info,"StudyEffect114",(choice.category=="color"?"":"牌型倍率 ")+StudyChange114(choice),new Rect(38,310,450,47),25,textColor,true);
-            PickerText114(info,"StudyCondition114",choice.condition,new Rect(38,366,450,80),23,textColor);
+            var choice=rows[selected];var textColor=LabelOn11(info,UiKit.Ink);
+            PickerText114(info,"StudyTitle114",choice.displayName,new Rect(38,30,450,50),34,textColor,true,true);
+            Tiles118(info,"StudyDice118",ExampleOf118(choice),PipOf118(choice),new Rect(38,92,448,136),76,true);
+            var condition=PickerText114(info,"StudyCondition114",choice.condition,new Rect(38,240,448,70),23,textColor);
+            condition.text=WrapParagraph21(condition,choice.condition,440);
+            PickerText114(info,"StudyEffect114",choice.category=="color"?"加到牌型倍率上":"牌型倍率",new Rect(38,320,448,34),21,textColor,true);
+            Steps118(info,choice,new Rect(38,360,448,88),true);
+            string blocked=HandNotPlayableText113(selected);
+            var remark=PickerText114(info,"StudyNote118",blocked??HandNote118(choice),new Rect(38,456,448,64),19.5f,blocked==null?textColor:CueOn11(info,UiKit.Danger));
+            remark.text=WrapParagraph21(remark,remark.text,440);
             int quote=Session.GetStudyPrice(selected);
-            PickerText114(info,"StudyQuote114","价格 "+quote+"（含指定加价 "+Config.shop.selfStudyPremium+"）· 你有 "+ViewState.gold,
-                new Rect(38,456,450,55),21,textColor);
             bool canBuy=left>0&&quote<=ViewState.gold&&!Session.HasPendingSave&&!Session.IsLootPending&&!IsBusy;
-            Primary16(info,"StudyConfirm114","升级 · "+quote+" 金币",38,524,448,70,()=>{
+            Primary16(info,"StudyConfirm114","升级 · "+quote+" 金币",38,528,448,70,()=>{
                 if (!modal || modalIdentity07 != "study114" || revision != studyPickerRevision114 ||
                     !canBuy || IsBusy || Session.HasPendingSave || Session.ActionSequence != quotedSequence) return;
                 ++studyPickerRevision114;
                 CloseModal();
                 Send(new SessionCommand { kind=CommandKind.Study, handId=selected });
             },canBuy);
-            PickerText114(info,"StudyRemaining114","本店还剩 "+left+" 次",new Rect(38,601,450,34),19.5f,textColor);
+            PickerText114(info,"StudyQuote114",left==0?"本店指定升级已用完":Purse118(quote),new Rect(38,603,448,34),19.5f,textColor).alignment=TextAlignmentOptions.Center;
         }
+        /// <summary>The line under a buying button: what you have, and what is missing.</summary>
+        private string Purse118(long price)=>"你有 "+PlayerNumberFormat.Gold(ViewState.gold)+" 金币"+(price>ViewState.gold?"，还差 "+PlayerNumberFormat.Gold(price-ViewState.gold):"");
 
-        private string StudyChange114(HandbookRow row)
-        {
-            if(row.category=="color") return ColorUpgrade111(row.handId,row.level);
-            int next=HandEvaluator.Multiplier100(Config.Hand(row.handId),row.level+1,row.maxLevel);
-            return "×"+Factor(row.currentMult100)+" → ×"+Factor(next);
-        }
+        private string StudyChange114(HandbookRow row)=>LevelValue118(row,row.level)+" → "+LevelValue118(row,row.level+1);
 
-        private static float PlaceCustomRow114(TextMeshProUGUI label, float top, float bottom, float writableTop)
+        /// <summary>V1.1.8 (DEEP_PAGES 2): the upgrades by what they are for, a row each.</summary>
+        public static readonly IReadOnlyList<KeyValuePair<string,string[]>> CustomGroups118=new[]
         {
-            CenterLabelInk24(label, top, bottom);
-            if (!GlyphBox11(label, out var ink)) return writableTop;
-            var rect = label.rectTransform;
-            float inkTop = -rect.anchoredPosition.y + ink.yMin;
-            float down = Mathf.Max(0, writableTop - inkTop);
-            rect.anchoredPosition += Vector2.down * down;
-            return inkTop + down + ink.height;
+            new KeyValuePair<string,string[]>("点数",new[]{"U08","U09","U11"}),
+            new KeyValuePair<string,string[]>("颜色",new[]{"U03","U04"}),
+            new KeyValuePair<string,string[]>("概率",new[]{"U01","U02","U10"}),
+            new KeyValuePair<string,string[]>("特殊",new[]{"U06","U05"}),
+        };
+        /// <summary>What an upgrade does, in a few words for its cell; its sentence is in the panel beside it.</summary>
+        private string CustomWord118(string id)
+        {
+            switch(id)
+            {
+                case "U01":return "对面更难掷出";
+                case "U02":return "对面更容易掷出";
+                case "U03":return "变成红面";
+                case "U04":return "变成蓝面";
+                case "U05":return "计分 ×"+Config.glassContributionMultiplier+"，但会碎";
+                case "U06":return "提交时加成 "+Bonus111(Config.goldAdd100);
+                case "U08":return "点数 +1";
+                case "U09":return "点数 −1";
+                case "U10":return "更容易掷出";
+                case "U11":return "复制到对面";
+                default:return ShelfSentence117(id);
+            }
         }
+        /// <summary>Upgrades that change how likely a face is: the panel shows chances, not two dice that look the same.</summary>
+        private static bool ChangesChance118(string id)=>id=="U01"||id=="U02"||id=="U10";
 
         private void CustomPicker114(string selected = null)
         {
@@ -166,52 +183,64 @@ namespace DiceCraft
                 PickerText114(paper,"NoCustom111","现在没有可以自选的改造。",new Rect(40,140,1460,100),28,UiKit.Ink);
                 return;
             }
-            selected=selected??options.FirstOrDefault(o=>o.error==null)?.upgradeId??options[0].upgradeId;
+            var groups=CustomGroups118.Select(g=>(title:g.Key,items:g.Value.Select(id=>options.FirstOrDefault(o=>o.upgradeId==id)).Where(o=>o!=null).ToArray())).Where(g=>g.items.Length>0).ToList();
+            var rest=options.Where(o=>!CustomGroups118.Any(g=>g.Value.Contains(o.upgradeId))).ToArray();
+            if(rest.Length>0)groups.Add(("其他",rest));
+            selected=selected??groups.SelectMany(g=>g.items).FirstOrDefault(o=>o.error==null)?.upgradeId??groups[0].items[0].upgradeId;
+            const float gap=8,head=72;
             var grid=UiKit.Rect(paper,"CustomUpgradeList111",40,100,980,650);
-            // At the smallest GameViews the enlarged two-line body needs more paper below
-            // descenders. The fifth cell still ends at 646, inside the 650-unit grid.
-            float cellHeight=122+Mathf.Clamp(UiKit.ReadableSize114(19.5f)-19.5f,0,4);
-            for(int i=0;i<options.Length;i++)
+            float height=Mathf.Min(176,Mathf.Floor((650-(groups.Count-1)*gap)/groups.Count));
+            for(int line=0;line<groups.Count;line++)
             {
-                var option=options[i];string id=option.upgradeId;
-                var tile=PickerCell114(grid,"CustomBuy"+id,new Rect(i%2*492,i/2*130,480,cellHeight),selected==id,()=>CustomPicker114(id));
-                var art=UiKit.Box(tile,"Icon_"+id,12,12,91,91,Color.white).GetComponent<Image>();
-                art.sprite=CompactIcon13(id);art.preserveAspect=true;
-                var face=tile.Find("Face").GetComponent<Image>();
-                var ink=LabelOn11(face,UiKit.Ink);
-                var warning=ThemeId11==GameTheme.DefaultId ? UiKit.Danger : LabelOn11(face,UiKit.Danger);
-                string reason=CustomUpgradeReason111(option);
-                var name=PickerText114(tile,"CustomName"+id,NameOf(id),new Rect(112,0,278,48),24,ink,true);
-                // Use the actual top of this theme's paper, then keep the subsequent ink bands disjoint.
-                float nameBottom=PlaceCustomRow114(name,8,35,FrameInsets11(face).w+1);
-                PickerPrice114(tile,"CustomPrice"+id,option.price,407,3,ViewState.gold>=option.price ? ink : warning,60);
-                string scope=option.maxSelectableFaces==0?"整颗骰子":option.maxSelectableFaces==1?"改 1 面":"改 1 面，可再加 1 面";
-                var scopeLabel=PickerText114(tile,"CustomNote"+id,reason??scope,new Rect(112,24,356,48),19.5f,reason==null?ink:warning,singleLine:true);
-                float scopeBottom=PlaceCustomRow114(scopeLabel,33,59,nameBottom+1);
-                var wording=PickerText114(tile,"CustomShort"+id,ShortText11(id),new Rect(112,44,356,76),19.5f,ink);
-                wording.alignment=TextAlignmentOptions.TopLeft;
-                wording.lineSpacing=-34;
-                PlaceCustomRow114(wording,60,109,scopeBottom+1);
+                var items=groups[line].items;float y=line*(height+gap),width=(980-head-(items.Length-1)*gap)/items.Length;
+                PickerText114(grid,"CustomGroup118_"+line,groups[line].title,new Rect(4,y,head-8,height),24,UiKit.Ink,true,true);
+                for(int i=0;i<items.Length;i++)
+                {
+                    var option=items[i];string id=option.upgradeId;
+                    var tile=PickerCell114(grid,"CustomBuy"+id,new Rect(head+i*(width+gap),y,width,height),selected==id,()=>CustomPicker114(id));
+                    float icon=Mathf.Min(84,height-40);
+                    var art=UiKit.Box(tile,"Icon_"+id,16,(height-icon)*.5f-2,icon,icon,Color.white).GetComponent<Image>();
+                    art.sprite=CompactIcon13(id);art.preserveAspect=true;
+                    var face=tile.Find("Face").GetComponent<Image>();
+                    var ink=LabelOn11(face,UiKit.Ink);
+                    var warning=ThemeId11==GameTheme.DefaultId ? UiKit.Danger : LabelOn11(face,UiKit.Danger);
+                    string reason=CustomUpgradeReason111(option);
+                    float x=16+icon+12,w=width-x-14,top=(height-(reason==null?70:106))*.5f-3;
+                    PickerText114(tile,"CustomName"+id,NameOf(id),new Rect(x,top,w-66,34),23,ink,true,true);
+                    PickerPrice114(tile,"CustomPrice"+id,option.price,width-74,top,ViewState.gold>=option.price?ink:warning,60);
+                    PickerText114(tile,"CustomShort"+id,CustomWord118(id),new Rect(x,top+36,w,34),20,ink,singleLine:true);
+                    if(reason!=null)PickerText114(tile,"CustomNote"+id,reason,new Rect(x,top+72,w,34),19.5f,warning,singleLine:true);
+                }
             }
             var pick=options.First(o=>o.upgradeId==selected);
             var info=UiKit.PaperFrame(paper,"CustomDetail114",1030,100,524,650,UiKit.Paper);
             var textColor=LabelOn11(info,UiKit.Ink);
-            PickerText114(info,"CustomTitle114",NameOf(selected),new Rect(34,26,456,60),34,textColor,true);
+            PickerText114(info,"CustomTitle114",NameOf(selected),new Rect(38,30,448,50),34,textColor,true,true);
+            var effect=PickerText114(info,"CustomEffect114","",new Rect(38,84,448,68),23,textColor);
+            effect.text=WrapParagraph21(effect,ShortText11(selected),440);
             var die=ViewState.dice.Where(d=>d.lifetime=="permanent").OrderBy(d=>d.createdSerial).FirstOrDefault(d=>
                 pick.maxSelectableFaces==0?Session.IsUpgradeTargetLegal(selected,d.dieId,null):Session.LegalUpgradeFaces(selected,d.dieId).Length>0);
             if(die!=null)
             {
                 string[] faces=pick.maxSelectableFaces==0?Array.Empty<string>():Session.LegalUpgradeFaces(selected,die.dieId).Take(1).ToArray();
                 var offer=new ShopOffer {contentId=selected,category="die_upgrade"};
-                BeforeAfter114(info,offer,die,faces,34,114,456,160,true);
+                if(ChangesChance118(selected)&&faces.Length>0)
+                {
+                    var after=die.Clone();FaceChange14(offer,die,faces[0],out _,out _,after);
+                    ChanceColumns118(info,die,after,new Rect(38,160,448,230),textColor);
+                }
+                else BeforeAfter114(info,offer,die,faces,34,164,456,176,true);
             }
-            else PickerText114(info,"NoTarget114","没有能改造的目标",new Rect(38,135,450,100),24,textColor);
-            PickerText114(info,"CustomEffect114",ShortText11(selected),new Rect(38,334,448,96),24,textColor);
+            else PickerText114(info,"NoTarget114","没有能改造的目标",new Rect(38,200,448,100),24,textColor);
+            var scope=PickerText114(info,"CustomScope118","",new Rect(38,398,448,112),19.5f,textColor);
+            scope.text=WrapParagraph21(scope,CustomScope118(pick.maxSelectableFaces)+"\n"+string.Join("\n",Rows118(Config.Upgrade(selected).details).Where(row=>!ChangesChance118(selected)||!row.Contains("×")&&!row.Contains("%")).Take(2)),440);
             string unavailable=CustomUpgradeReason111(pick);
-            PickerText114(info,"CustomQuote114",unavailable??("价格 "+pick.price+" · 你有 "+ViewState.gold),new Rect(38,454,448,52),22,unavailable==null?textColor:UiKit.Danger);
-            Primary16(info,"CustomConfirm114","选这项 · "+pick.price+" 金币",38,532,448,70,()=>BeginCustomFacePick14(selected),
+            Primary16(info,"CustomConfirm114","去选骰子 · "+pick.price+" 金币",38,528,448,70,()=>BeginCustomFacePick14(selected),
                 unavailable==null&&!IsBusy&&!Session.HasPendingSave);
+            PickerText114(info,"CustomQuote114",unavailable!=null&&pick.price<=ViewState.gold?unavailable:Purse118(pick.price),new Rect(38,603,448,34),19.5f,textColor).alignment=TextAlignmentOptions.Center;
         }
+        /// <summary>How much one upgrade changes: the one place that says two faces cost the same as one.</summary>
+        private static string CustomScope118(int faces)=>faces==0?"改整颗骰子":faces==1?"一次改 1 面":"改 1 面或 2 面，价格一样";
 
         private bool PreviewTargetsLegal114(ShopOffer offer, DieInstance die, string[] faces)
         {

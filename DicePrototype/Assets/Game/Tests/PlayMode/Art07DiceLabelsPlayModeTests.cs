@@ -26,7 +26,7 @@ namespace DiceCraft.Tests
                     DiceLabelCheck07();yield return CaptureEdge07("dice-labels-ten-"+(rolled?"rolled":"unrolled")+"-font"+font);
                     if(!rolled)continue;
                     foreach(var die in app.Session.State.dice.Take(8))ClickDie(die.dieId);
-                    yield return new WaitForSecondsRealtime(.25f);
+                    yield return WaitInteractionLayout07();
                     Assert.That(app.Session.PendingIds.Length,Is.EqualTo(8));DiceLabelCheck07();
                     yield return CaptureEdge07("dice-labels-ten-pending-font"+font);
                 }
@@ -94,26 +94,28 @@ namespace DiceCraft.Tests
             // V1.1 (W11, PLAY_LAYOUT 4 and 8, docs/specs/v11/W11_TEST_CHANGES.md): the pool is one row of up to ten dice that
             // share the tray width, and a die no longer has a text label beside it. Its colour (with colour assist), glass
             // and stage-temporary marks are shape badges at its top-right corner (in the slot's right column once locked);
-            // a chosen die has an "已选 N" tag under it; nothing says "待投掷". The v0.7 intent stays: every die and every
-            // mark is complete, on screen and clear of other dice, slot numbers, lock marks and actions, and a body is never
-            // shrunk to hide a collision.
+            // nothing says "待投掷". The v0.7 intent stays: every die and every mark is complete, on screen and clear of other
+            // dice, slot numbers, lock marks and actions, and a body is never shrunk to hide a collision.
+            // V1.1.8 (A2): a chosen die stands in the tray behind the locked ones, inside a gold contour; its number is the
+            // place's own number, so there is no "已选 N" tag, and a dashed outline keeps its place in the pool.
             Canvas.ForceUpdateCanvases();string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
             var state=app.Session.State;var lockedIds=state.hand.orderedLockedIds;
             var pointers=app.canvas.GetComponentsInChildren<DiePointer>(false).Where(p=>p.name.StartsWith("Die_")).ToArray();
             var bodies=new Dictionary<string,List<Rect>>();
+            var tray=lockedIds.Concat(app.Session.PendingIds.Take(state.stage.capacity-lockedIds.Count)).ToList();
             bool paged=state.dice.Count(d=>!lockedIds.Contains(d.dieId))>10;
-            int shown=pointers.Count(p=>!lockedIds.Contains(p.name.Substring(4)));
+            int shown=pointers.Count(p=>!tray.Contains(p.name.Substring(4)))+app.canvas.GetComponentsInChildren<DiePointer>(false).Count(p=>p.name.StartsWith("PoolGap118_"));
             float cellW=Mathf.Min(272,(1408-(paged?72:0))/(float)Mathf.Max(1,shown)),scale=Mathf.Min(1.75f,(cellW-30)/101f);
             foreach(var pointer in pointers)
             {
                 string id=pointer.name.Substring(4);var orientation=app.table.GetFaceOrientation(id);Assert.That(orientation,Is.Not.Null);
                 bodies[id]=orientation.GetComponentsInChildren<Renderer>(false).Where(r=>r.enabled).Select(DiceLabelRendererRect07).ToList();
                 Assert.That(bodies[id].Count,Is.GreaterThan(0));
-                bool locked=lockedIds.Contains(id);Rect hit=V06ScreenRect((RectTransform)pointer.transform);
+                bool seated=tray.Contains(id);Rect hit=V06ScreenRect((RectTransform)pointer.transform);
                 Assert.That(hit.width,Is.GreaterThanOrEqualTo(39.9f));Assert.That(hit.height,Is.GreaterThanOrEqualTo(39.9f));
-                if(locked)
+                if(seated)
                 {
-                    int slot=lockedIds.IndexOf(id);Rect frame=V06ScreenRect(FindActive<RectTransform>("Slot"+slot));
+                    int slot=tray.IndexOf(id);Rect frame=V06ScreenRect(FindActive<RectTransform>("Slot"+slot));
                     foreach(var body in bodies[id])
                     {
                         Assert.That(body.xMin,Is.GreaterThanOrEqualTo(frame.xMin-.5f));Assert.That(body.xMax,Is.LessThanOrEqualTo(frame.xMax+.5f));
@@ -137,32 +139,26 @@ namespace DiceCraft.Tests
                 CollectionAssert.AreEqual(W11ExpectedBadges(id),W11Badges(id).Select(b=>b.GetComponent<Play11Badge>().Kind).ToArray(),id+": colour, glass and temporary marks as shapes");
                 W11AssertBadgesClear(id,"dice-labels");
                 var marks=W11Badges(id).Select(V06ScreenRect).ToList();
-                if(app.Session.PendingIds.Contains(id))
+                bool pending=app.Session.PendingIds.Contains(id);
+                Assert.That(HasActive("PendingRing"+id),Is.EqualTo(pending),id+": the gold contour of a chosen die");
+                if(pending)
                 {
-                    var label=FindActive<TextMeshProUGUI>("Pending"+id);
-                    Assert.That(label.text,Is.EqualTo("已选 "+(System.Array.IndexOf(app.Session.PendingIds,id)+1)));
-                    Assert.That(label.fontSize,Is.GreaterThanOrEqualTo(19.49f),"AX-03 body size");
-                    var glyphs=DiceLabelVisibleGlyphRects07(label);Assert.That(glyphs.Count,Is.GreaterThan(0),label.name+" must render glyphs, not only own a rect");
-                    Assert.That(label.isTextOverflowing,Is.False,label.name);Assert.That(label.isTextTruncated,Is.False,label.name);
-                    Rect textRect=V06ScreenRect(label.rectTransform);
-                    foreach(var glyph in glyphs)
-                    {
-                        Assert.That(glyph.xMin,Is.GreaterThanOrEqualTo(textRect.xMin-.75f),label.name);Assert.That(glyph.xMax,Is.LessThanOrEqualTo(textRect.xMax+.75f),label.name);
-                        Assert.That(glyph.yMin,Is.GreaterThanOrEqualTo(textRect.yMin-.75f),label.name);Assert.That(glyph.yMax,Is.LessThanOrEqualTo(textRect.yMax+.75f),label.name);
-                    }
-                    foreach(var body in bodies)foreach(var face in body.Value)Assert.That(textRect.Overlaps(face),Is.False,label.name+" covers projected physical face of "+body.Key);
-                    marks.Add(textRect);
+                    int slot=tray.IndexOf(id);Rect ring=V06ScreenRect(FindActive<RectTransform>("PendingRing"+id)),frame=V06ScreenRect(FindActive<RectTransform>("Slot"+slot));
+                    Assert.That((ring.min-frame.min).magnitude+(ring.max-frame.max).magnitude,Is.LessThan(1),id+": the contour goes around its place");
+                    Assert.That(HasActive("PoolGap118_"+id),Is.True,id+": its place in the pool stays");Assert.That(HasActive("LockMark"+slot),Is.False,id+" is not locked yet");
+                    var number=FindActive<TextMeshProUGUI>("SlotIndex"+slot);Assert.That(number.text,Is.EqualTo((slot+1).ToString()));
+                    Assert.That(number.isTextOverflowing||number.isTextTruncated,Is.False,number.name);Assert.That(DiceLabelVisibleGlyphRects07(number).Count,Is.GreaterThan(0),number.name);
                 }
                 foreach(var mark in marks)
                 {
                     foreach(var other in pointers)if(other!=pointer)Assert.That(mark.Overlaps(V06ScreenRect((RectTransform)other.transform)),Is.False,id+" mark covers another die's click target "+other.name);
                     foreach(string action in actions)Assert.That(mark.Overlaps(V06ScreenRect((RectTransform)Button(action).transform)),Is.False,id+" mark covers "+action);
                     Assert.That(ScoreContains07(Screen.safeArea,mark),Is.True,id+" mark leaves the safe area");
-                    if(locked)
+                    if(tray.Contains(id))
                     {
-                        int slot=lockedIds.IndexOf(id);
+                        int slot=tray.IndexOf(id);
                         foreach(var ordinal in DiceLabelVisibleGlyphRects07(FindActive<TextMeshProUGUI>("SlotIndex"+slot)))Assert.That(mark.Overlaps(ordinal),Is.False,id+" mark covers its slot ordinal");
-                        Assert.That(mark.Overlaps(V06ScreenRect(FindActive<RectTransform>("LockMark"+slot))),Is.False,id+" mark covers its lock mark");
+                        if(locked)Assert.That(mark.Overlaps(V06ScreenRect(FindActive<RectTransform>("LockMark"+slot))),Is.False,id+" mark covers its lock mark");
                         Assert.That(ScoreContains07(V06ScreenRect(FindActive<RectTransform>("Slot"+slot)),mark),Is.True,id+" mark leaves its slot");
                     }
                 }
@@ -171,7 +167,7 @@ namespace DiceCraft.Tests
                 foreach(var glyph in DiceLabelVisibleGlyphRects07(title))foreach(var body in bodies)foreach(var face in body.Value)
                     Assert.That(glyph.Overlaps(face),Is.False,title.name+" glyph covers projected physical face of "+body.Key);
             // The v0.7 two-row pool had a gap between its rows; the one-row pool shares a centre line and no two hits overlap.
-            var pool=pointers.Where(p=>!lockedIds.Contains(p.name.Substring(4))).Select(p=>V06ScreenRect((RectTransform)p.transform)).ToArray();
+            var pool=pointers.Where(p=>!tray.Contains(p.name.Substring(4))).Select(p=>V06ScreenRect((RectTransform)p.transform)).ToArray();
             for(int i=0;i<pool.Length;i++)for(int j=i+1;j<pool.Length;j++)
             {
                 Assert.That(pool[i].center.y,Is.EqualTo(pool[j].center.y).Within(.5f),"One row of dice");

@@ -34,9 +34,9 @@ ref = evidence.ref
 THEMES = pack.PLAYER_THEMES
 WINDOWS = pack.TOP + "-win-x64.zip"
 STARTING_SETS = tuple(evidence.SET_TRAITS)
-BALANCE = Path("evidence/v117/balance")
-CACHE = "artifacts/cache/v117/replay"
-INDEX_SCHEMA = "v117-replay-index-1"
+BALANCE = Path(f"evidence/{pack.LINE}/balance")
+CACHE = f"artifacts/cache/{pack.LINE}/replay"
+INDEX_SCHEMA = pack.LINE + "-replay-index-1"
 MARKS = ("d8-bought", "face-upgraded", "d8-face-upgraded", "d8-rolled-7", "d8-rolled-8", "d8-scored-7", "d8-scored-8")
 START_FIELDS = ("startDiceKinds", "startTraitId", "startSlots", "startSlotsUsed", "startCards")
 
@@ -73,11 +73,11 @@ BASE_SHA256 = "c964283a0d4e4fa79f1396bf35549d92f6c3affc796a756d5c2109d2f5971f76"
 
 
 def config_diff(root, config=None):
-    """Every value of the configuration that differs from the shipped p1.1.6, under JSON pointers. A missing key is
+    """Every value of the configuration that differs from the release before (BASE), under JSON pointers. A missing key is
     distinguished from a null."""
     old = subprocess.check_output(["git", "show", BASE + ":" + pack.delivery.CONFIG], cwd=root)
     if hashlib.sha256(old).hexdigest() != BASE_SHA256:
-        raise ValueError("The p1.1.6 baseline differs from its release hash")
+        raise ValueError("The baseline differs from its release hash")
     new = (config or root / pack.delivery.CONFIG).read_bytes()
     rows = []
     absent = object()
@@ -409,7 +409,7 @@ def frozen_inputs(root, commit):
 
 def check_config_diff(root):
     if pack.delivery.read_json(root / DIFF) != config_diff(root):
-        raise ValueError("The list of configuration differences is stale; run tools/v117_record_traces.py")
+        raise ValueError("The list of configuration differences is stale; run the recorder of this release")
 
 
 def verify_index(root, index_path, proof, *, release=False):
@@ -561,7 +561,7 @@ def collect(root, trace_paths, out, timeout, *, release=False, resume=None):
     cache = root / CACHE
     cache.mkdir(parents=True, exist_ok=True)
     out.parent.mkdir(parents=True, exist_ok=True)
-    archive = root / "Releases" / pack.VERSION / WINDOWS
+    archive = root / "Releases" / pack.RELEASE / WINDOWS
     identity = {"windowsPackageSha256": proof["sha256"], "buildGuid": proof["buildGuid"],
                 "sourceCommit": proof["identity"]["sourceCommit"], "traces": trace_refs,
                 "configDiff": ref(root, root / DIFF), "driverSha256": driver_digests()}

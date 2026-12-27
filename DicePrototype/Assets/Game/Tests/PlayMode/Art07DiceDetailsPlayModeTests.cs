@@ -171,7 +171,7 @@ namespace DiceCraft.Tests
             // The real die turns to the chosen face (instantly under reduced motion, otherwise within 0.18 s).
             double turnDeadline=Time.realtimeSinceStartupAsDouble+2;while(app.SheetTurning073&&Time.realtimeSinceStartupAsDouble<turnDeadline)yield return null;
             Assert.That(app.SheetFacingFace073,Is.EqualTo(4),"Face 5 must look at the player after its button is pressed.");
-            Assert.That(FindActive<TextMeshProUGUI>("FacingFace073").text,Does.StartWith("正对你的是第 5 面"));
+            Assert.That(FindActive<TextMeshProUGUI>("FacingFace073").text,Does.StartWith("第 5 面"));
             var rotate=FindActive<DiePointer>("RotatePreview");
             ExecuteEvents.Execute(rotate.gameObject,new PointerEventData(EventSystem.current){delta=new Vector2(80,40)},ExecuteEvents.dragHandler);
             Click("ProbabilityGroups");Click("CloseDialog");

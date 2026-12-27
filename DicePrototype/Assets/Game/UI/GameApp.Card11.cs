@@ -603,11 +603,11 @@ namespace DiceCraft
                 // 150 % text card drawn on this object before (the tall branch above) left its auto-sizing on, so the mini card
                 // measured its short text at the text card's largest size and hid a text that fits at its own fixed size.
                 body.lineSpacing=-16;body.enableAutoSizing=false;
-                // W14 E2: a goods row's text that wraps breaks at its punctuation or a " · " ("Lv.0 → Lv.1 / ×2 → ×2.75")
+                // W14 E2: a goods row's text that wraps breaks at its punctuation or a " · " ("升到 1 级 / ×2 → ×2.75")
                 // when that break still fits the row.
                 if(priced)
                 {
-                    int change=text.StartsWith("Lv.",StringComparison.Ordinal)?text.IndexOf(" · ",StringComparison.Ordinal):-1;
+                    int change=text.StartsWith("升到 ",StringComparison.Ordinal)?text.IndexOf(" · ",StringComparison.Ordinal):-1;
                     body.text=sideCategory&&change>0?text.Substring(0,change)+"\n"+text.Substring(change+3):WrapLines21(body,text,textW,2)??text;
                 }
                 bool fits=body.GetPreferredValues(body.text,textW,0).y<=room+.5f;

@@ -219,14 +219,15 @@ namespace DiceCraft.Tests
                 Assert.That(s.stage.modifierId, Is.EqualTo(s.endlessGroups[slot.endlessGroup - 1].modifierId));
                 Assert.That(FindActive<TextMeshProUGUI>("BossModifierName").text, Is.EqualTo(app.Config.Modifier(s.stage.modifierId).displayName));
                 var loot = FindActive<TextMeshProUGUI>("BossLoot11");
-                Assert.That(Flat116(loot.text), Does.StartWith("通关奖励："), "the group's loot, not \"终局首领\"");
+                Assert.That(Flat116(loot.text), Does.StartWith("战利品："), "the group's loot, not \"终局首领\"");
                 Assert.That(s.endlessGroups[slot.endlessGroup - 1].lootKind, Is.Not.Empty);
                 VisibleText115(loot, "boss loot line");
             }
             else
             {
-                var goal = FindActive<TextMeshProUGUI>("StageGoal11"); Assert.That(goal.text, Is.EqualTo(PlayerNumberFormat.Exact(s.stage.target))); VisibleText115(goal, "stage goal");
-                Assert.That(FindActive<TextMeshProUGUI>("StageReward11").text, Is.EqualTo("过关奖励 +" + slot.normalReward + " 金币"));
+                // V1.1.8 (D1): the target stands in the top bar only, the pay on the card as a coin and its amount.
+                var goal = FindActive<TextMeshProUGUI>("Target"); Assert.That(goal.text, Is.EqualTo("/ " + PlayerNumberFormat.Exact(s.stage.target))); VisibleText115(goal, "stage goal");
+                Assert.That(FindActive<TextMeshProUGUI>("StageReward11").text, Is.EqualTo("+" + slot.normalReward));
             }
         }
         private void AssertSettlement116(int n)

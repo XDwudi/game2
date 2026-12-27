@@ -15,11 +15,13 @@ namespace DiceCraft.Tests
             // v1.1.5: the L5 text is unchanged (TEST_CHANGES T-020). p1.1.6 (v116 TEST_CHANGES P-03): the L5 definition is
             // field for field the p1.1.5 one (checked against ad76e25c7). p1.1.7 (RULES_DELTA v117 2.5-e): one sentence joined it,
             // pinned below. N1-E 5: no version is pinned any more; the states of this test carry the configuration's own.
-            Assert.That(expected, Does.Contain("点数是 7、8 时做成八面骰"));
-            Assert.That(expected, Does.Contain("你永久骰面出现最多、第二多、第三多的点数"));
-            Assert.That(expected, Does.Contain("并列时大点数优先，种类不够就沿用最后一名"));
-            Assert.That(expected, Does.Contain("永久骰已满 8 颗时，领新骰要换掉一颗"));
-            Assert.That(expected, Does.Contain("鎏金六面全金，不占同点骰的名次"));
+            // V1.1.8 (TEXT_GUIDE): the same rules in short rows; ties and the eight-sided dice are seen on the dice offered.
+            Assert.That(expected, Does.Contain("精铸、朱红、琉璃都是整颗同点，点数按你骰面上最多的几种定"));
+            Assert.That(expected, Does.Contain("精铸两面金，朱红全红，琉璃是玻璃骰"));
+            Assert.That(expected, Does.Contain("永久骰满 8 颗时，领 1 颗要换掉 1 颗"));
+            Assert.That(expected, Does.Contain("鎏金六面全金"));
+            // V1.1.8: on the pages each clause has a row of its own; the row break stands for the "；".
+            expected = expected.Replace("；", "");
             var audit = new AppendixRun();
             var stage = NewBoundaryFixture("w114-l5-stage");
             stage.cycles[0].modifierId = "B11";

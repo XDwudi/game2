@@ -83,14 +83,15 @@ namespace DiceCraft
                 preview=DisplayScorePreview07();b=preview?.minimum;
                 if(b!=null){mode=Formula11Mode.Preview;caption=preview.isRandom?"随机结果范围":b.multiplierFactors.Any(f=>f.abilityId=="C53")?"预计 · 调试覆盖":"预计";total=preview.isRandom?CompactScore(b.score)+" — "+CompactScore(preview.maximum.score):CompactScore(b.score);}
                 else if(s.lastSubmission?.snapshot?.stageId==s.stage.stageId&&s.lastSubmission.breakdown!=null){mode=Formula11Mode.LastHand;b=s.lastSubmission.breakdown;caption="上一手";total=CompactScore(b.score);}
-                else{mode=Formula11Mode.Empty;caption=s.stage.score=="0"?"本关还没有得分":(BestHandOnly112?"本关最高一手 ":"本关累计 ")+CompactScore(s.stage.score);}
+                else{mode=Formula11Mode.Empty;caption="";}
             }
+            // V1.1.8 (D1): with no hand to show the row is empty; the stage's score stands in the top bar.
+            if(mode==Formula11Mode.Empty){receiptNumber07=null;DrawHand11(mode,b,preview);return;}
             // Caption chip.
-            float capW=mode==Formula11Mode.Empty?l.chips.width:Mathf.Clamp(PreferredWidth11(caption,Body11(20))+32,96,330);
+            float capW=Mathf.Clamp(PreferredWidth11(caption,Body11(20))+32,96,330);
             var capChip=Surface11(row,"FormulaCaption11",0,0,capW,l.chips.height,"ui_chip_formula",Color.Lerp(UiKit.Background,UiKit.Panel,.5f));
             NoWrap11(UiKit.Text(capChip,"FormulaCaptionText11",caption,10,0,capW-20,l.chips.height,Body11(20),LabelOn11(capChip,mode==Formula11Mode.Presenting?UiKit.Gold:UiKit.Muted),TextAlignmentOptions.Center));
             DrawHand11(mode,b,preview);
-            if(mode==Formula11Mode.Empty){receiptNumber07=null;return;}
             // Right end: the record / random / receipt button; the total follows the last factor.
             string detailName=mode==Formula11Mode.Presenting?"PresentationDetails07":mode==Formula11Mode.Stable?"StablePresentationDetails07":mode==Formula11Mode.Recovered?"RecoveredDetails07":preview!=null&&b.multiplierFactors.Any(f=>f.abilityId=="C53")?"RandomPreview":null;
             float detailW=detailName==null?0:132;
@@ -99,7 +100,10 @@ namespace DiceCraft
             string totalText=mode==Formula11Mode.Presenting?(final?CompactScore(beat07.Phase==PresentationPhase.FinalScore?CountedScore11():receipt07.ScoreDecimal):"?"):total;
             string tier=mode==Formula11Mode.Presenting&&final||mode==Formula11Mode.Stable?TierWord11():"";
             float tierW=tier.Length>0?PreferredWidth11(tier,Body11(19))+12:0;
+            // V1.1.8: the number counts up in place, so the chip has the finished number's width from the start: with the first
+            // counted number's a third digit ran out of the chip.
             float totalTextW=PreferredWidth11(totalText,32)+tierW;
+            if(final&&mode==Formula11Mode.Presenting)totalTextW=Mathf.Max(totalTextW,PreferredWidth11(CompactScore(receipt07.ScoreDecimal),32)+tierW);
             float totalW=Mathf.Clamp(totalTextW+36,130,460);
             // A high combo (ComboTier 3..5) bursts on the total chip at FinalScore (fx_combo_burst with its ring, arcs and
             // stars, Art071ComboEdgeAccents). The chip then widens to the left of its number so those marks have room
@@ -109,7 +113,7 @@ namespace DiceCraft
             float right=l.chips.width-(detailW>0?detailW+8:0);
             string lead="",post=mode==Formula11Mode.Stable?StablePostSummary11(out lead):"";
             // V1.1.1 W9b: the losses lead the summary (PostSummaryParts07), and the room never drops below what shows them
-            // whole ("后置：1 颗玻璃骰碎了（提交栏格数不变）"), even past the usual cap; only the clauses after them may end in
+            // whole ("1 颗玻璃骰碎了（提交栏格数不变）"), even past the usual cap; only the clauses after them may end in
             // the ellipsis.
             // The ellipsis TMP puts after the last whole character needs its own room after the losses.
             float postFont=Body11(18),keep=lead.Length>0?PreferredWidth11(lead+" …",postFont)+12:0;
@@ -139,7 +143,7 @@ namespace DiceCraft
                 for(int i=factors.Count-1;i>=1&&need>Available();i--){if(!named[i])continue;named[i]=false;widths=Widths();need=widths.Sum()+sep*factors.Count;}
             }
             // After the hand (also when its presentation was skipped) the changes made after scoring stay readable beside
-            // the record button: "后置：提交收入 +1 · 永久改点 2 面" (v0.73 kept them in its result rail).
+            // the record button: "提交收入 +1 · 永久改点 2 面" (v0.73 kept them in its result rail).
             if(post.Length>0)
             {
                 right-=postW+8;
@@ -157,7 +161,7 @@ namespace DiceCraft
             if(receiptNumber07!=null){number.rectTransform.pivot=new Vector2(1,.5f);number.rectTransform.anchoredPosition=new Vector2(chipW-14-tierW,-l.chips.height*.5f);receiptNumberOrigin07=number.rectTransform.anchoredPosition;}
             if(detailName!=null)
             {
-                string label=detailName=="RecoveredDetails07"?"得分明细":detailName=="RandomPreview"?(b.multiplierFactors.Where(f=>f.abilityId=="C53").Select(f=>f.stateOwnerId).Distinct().Count()>1?"随机来源":preview.isRandom?"9 种结果":"覆盖来源"):"完整记录";
+                string label=detailName=="RecoveredDetails07"?"明细":detailName=="RandomPreview"?(b.multiplierFactors.Where(f=>f.abilityId=="C53").Select(f=>f.stateOwnerId).Distinct().Count()>1?"随机来源":preview.isRandom?"9 种结果":"覆盖来源"):"明细";
                 Action click=detailName=="RecoveredDetails07"?(Action)(()=>ShowBreakdown(s.lastSubmission.snapshot,s.lastSubmission.breakdown)):detailName=="RandomPreview"?ShowRandomPreview07:ShowCommittedPresentationDetails07;
                 var detail=SolidButton11(row,detailName,label,l.chips.width-detailW,0,detailW,l.chips.height,click,detailName!="RandomPreview"||!LockVisualPlaying07,Body11(18));
                 var t=detail.GetComponentInChildren<TextMeshProUGUI>();t.textWrappingMode=TextWrappingModes.Normal;t.lineSpacing=-12;
@@ -181,15 +185,16 @@ namespace DiceCraft
             litChips11=mode==Formula11Mode.Presenting?litCount:-1;
             if(mode==Formula11Mode.Stable)StableCardBadges11();
         }
-        /// <summary>"后置：…" after a hand, and in <paramref name="lead"/> its start up to the last loss clause ("" without one).</summary>
+        /// <summary>The changes made after scoring, and in <paramref name="lead"/> its start up to the last loss clause ("" without one).</summary>
         private string StablePostSummary11(out string lead)
         {
             lead="";
             var post=receipt07?.Events.Where(e=>e.Phase==PresentationPhase.PostScore).ToArray();
             if(post==null||post.Length==0)return "";
             var parts=PostSummaryParts07(new PresentationBeat(PresentationPhase.PostScore,0,0,null,true,post),out int losses);
-            if(losses>0)lead="后置："+string.Join(" · ",parts.Take(losses));
-            return "后置："+string.Join(" · ",parts);
+            // V1.1.8 (D1): the changes themselves, without the rules' word for them ("后置："); none, no line.
+            if(losses>0)lead=string.Join(" · ",parts.Take(losses));
+            return string.Join(" · ",parts);
         }
         private bool ChipLit11(Formula11Mode mode,int role,ScoreBreakdown b=null)
         {
@@ -249,7 +254,7 @@ namespace DiceCraft
             string text;Color color=UiKit.TextColor;float size=Body11(21);
             if(b==null)
             {
-                text=ViewState.hand.hasRolled?"锁定后显示预计牌型":"";color=UiKit.Muted;size=Body11(18);
+                text="";color=UiKit.Muted;size=Body11(18);
             }
             else
             {
@@ -267,13 +272,16 @@ namespace DiceCraft
                     // p1.1.1 (W7a; RULES_DELTA 7.3): the locked glass dice are the ones this submission will judge
                     // (afterScorePlan.glassRiskDieIds); the expected hand says how many and at what chance.
                     int risk=b.afterScorePlan?.glassRiskDieIds?.Length??0;
-                    text=(preview!=null&&preview.isRandom?"随机结果范围":"预计")+"："+structure+"\n"+colorName+(risk>0?" · 玻璃 "+risk+" 颗，"+GlassRiskText111:"");
+                    // V1.1.8 (A5): the hand's name alone; that it is expected, and the range, the score row beside it says.
+                    text=structure+"\n"+colorName+(risk>0?" · 玻璃 "+risk+" 颗，"+GlassRiskText111:"");size=26;
                 }
                 else text=structure+"\n"+colorName;
             }
             var hand=UiKit.Text(main,"Hand",text,ix,top,iw,h,size,LabelOn11(main.Find("SubmitInfo11") as RectTransform,color),TextAlignmentOptions.TopLeft);
             hand.lineSpacing=-10;hand.enableAutoSizing=true;hand.fontSizeMax=size;hand.fontSizeMin=Body11(14);
             if(mode==Formula11Mode.Presenting&&text.Length>0&&beat07?.Phase==PresentationPhase.BaseAndStructure)UiKit.Component<Play11Pop>(hand.gameObject).Play(0);
+            // V1.1.8 (B2): the name gives a pop when the dice put in or taken out make another hand.
+            if(mode==Formula11Mode.Preview||mode==Formula11Mode.Empty||mode==Formula11Mode.LastHand)UiKit.Component<Art072ValuePop>(hand.gameObject).Configure(ViewState.runId+"|"+ViewState.hand.handId,b==null||mode==Formula11Mode.LastHand?"":b.primaryHandId+"|"+b.chosenGroupId+"|"+b.colorId+"|"+(b.straightMult100>0));
         }
         private string TierWord11()
         {
@@ -368,9 +376,10 @@ namespace DiceCraft
             if(!TryCardBounds07(emitterId,out var bounds))return;
             string text=CardContribution11(emitterId);if(string.IsNullOrEmpty(text))return;
             float w=Mathf.Clamp(PreferredWidth11(text,20)+22,58,Mathf.Max(58,bounds.width-8)),h=32;
-            var badge=Surface11(layer,"CardBadge11_"+emitterId,bounds.xMax-w-4,bounds.yMin+2,w,h,"ui_chip_formula",UiKit.Reward);
+            float top=BadgeTop118(card,bounds,w,h);
+            var badge=Surface11(layer,"CardBadge11_"+emitterId,bounds.xMax-w-4,top,w,h,"ui_chip_formula",UiKit.Reward);
             // Pinned at its top-right corner: the pop grows it into the card, never past the card's edge.
-            badge.pivot=new Vector2(1,1);badge.anchoredPosition=new Vector2(bounds.xMax-4,-(bounds.yMin+2));
+            badge.pivot=new Vector2(1,1);badge.anchoredPosition=new Vector2(bounds.xMax-4,-top);
             var box=ChipText11(badge);
             NoWrap11(UiKit.Text(badge,"Value",text,box.x,box.y,box.width,box.height,20,LabelOn11(badge),TextAlignmentOptions.Center));
             cardBadges11[emitterId]=badge;
@@ -380,6 +389,28 @@ namespace DiceCraft
                 if(!reduced&&presentationPlayer07!=null&&presentationPlayer07.Sequence?.Options.ReducedMotion==false)
                     cardLifts11.Add(new CardLift11{card=card,rest=card.anchoredPosition,startMs=presentationPlayer07.Clock.ElapsedMilliseconds});
             }
+        }
+        /// <summary>V1.1.8 (E6): where a badge at the card's right edge covers the least of what the card says: under the name (over
+        /// the picture's corner), at the top, or at the foot.</summary>
+        private float BadgeTop118(RectTransform card,Rect bounds,float w,float h)
+        {
+            var words=new List<Rect>();float under=bounds.yMin+2;
+            foreach(var label in card.GetComponentsInChildren<TextMeshProUGUI>(false))
+            {
+                if(string.IsNullOrWhiteSpace(label.text)||!GlyphBox11(label,out var ink))continue;
+                var r=label.rectTransform.rect;
+                Vector2 a=main.InverseTransformPoint(label.transform.TransformPoint(new Vector3(r.xMin+ink.xMin,r.yMax-ink.yMin))),b=main.InverseTransformPoint(label.transform.TransformPoint(new Vector3(r.xMin+ink.xMax,r.yMax-ink.yMax)));
+                words.Add(Rect.MinMaxRect(Mathf.Min(a.x,b.x),Mathf.Min(-a.y,-b.y),Mathf.Max(a.x,b.x),Mathf.Max(-a.y,-b.y)));
+                if(label.name=="Name")under=words[words.Count-1].yMax+4;
+            }
+            float best=bounds.yMin+2,least=float.MaxValue;
+            foreach(float y in new[]{under,bounds.yMin+2,bounds.yMax-h-2})
+            {
+                float top=Mathf.Clamp(y,bounds.yMin+2,bounds.yMax-h-2);var badge=new Rect(bounds.xMax-w-4,top,w,h);
+                float covered=words.Sum(r=>Mathf.Max(0,Mathf.Min(r.xMax,badge.xMax)-Mathf.Max(r.xMin,badge.xMin))*Mathf.Max(0,Mathf.Min(r.yMax,badge.yMax)-Mathf.Max(r.yMin,badge.yMin)));
+                if(covered<least-1){least=covered;best=top;}
+            }
+            return best;
         }
         /// <summary>Everything a card did to this score, summed per operation: "+6×4" (four +6), "+20", "×1.3".</summary>
         private string CardContribution11(string emitterId)
@@ -462,7 +493,7 @@ namespace DiceCraft
                             if(g.Sign<=0)DrawSettle11();else if(!BestHandOnlyIn112(ViewState))gapText.GetComponent<TextMeshProUGUI>().text=CompactScore(g.ToString());
                         }
                         var fill=topScoreFrame11?.Find("StageProgress072/Fill");var ease=fill!=null?fill.GetComponent<Art072ProgressEase>():null;
-                        if(ease!=null){BigIntegerRatio11(rolled,ViewState.stage.target,out float ratio);var track=(RectTransform)fill.parent;float width=ratio<=0?0:Mathf.Max(7,track.rect.width*Mathf.Clamp01(ratio));ease.Configure(ViewState.runId+"|"+ViewState.stage.stageId,width,7);}
+                        if(ease!=null){BigIntegerRatio11(rolled,ViewState.stage.target,out float ratio);var track=(RectTransform)fill.parent;float height=track.rect.height,width=ratio<=0?0:Mathf.Max(height,track.rect.width*Mathf.Clamp01(ratio));ease.Configure(ViewState.runId+"|"+ViewState.stage.stageId,width,height);ShineScoreBar118(track,ViewState.runId+"|"+ViewState.stage.stageId,ratio>=1);}
                     }
                 }
             }

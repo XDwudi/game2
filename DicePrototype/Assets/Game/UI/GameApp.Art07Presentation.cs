@@ -324,7 +324,7 @@ namespace DiceCraft
             string text=final&&beat07?.Phase!=PresentationPhase.PostScore?multiplier+chain+(string.IsNullOrEmpty(details)?"":" · "+(beat07?.Phase==PresentationPhase.TargetState?details:"")):details;
             // The shallow panel reserves its whole right column for the animated number.
             var line=UiKit.Text(p,"ReceiptFactors",text,20,thin?58:88,w-(thin?1180:290),thin?40:58,thin?20:23,UiKit.Muted);line.overflowMode=TextOverflowModes.Ellipsis;
-            TrimRailButton072(UiKit.FlatButton(p,"PresentationDetails07","完整记录",w-(thin?910:250),thin?44:88,230,60,ShowCommittedPresentationDetails07),thin);
+            TrimRailButton072(UiKit.FlatButton(p,"PresentationDetails07","明细",w-(thin?910:250),thin?44:88,230,60,ShowCommittedPresentationDetails07),thin);
         }
         private void TickPresentation07()
         {

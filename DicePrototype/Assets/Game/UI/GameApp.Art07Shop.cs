@@ -172,7 +172,7 @@ namespace DiceCraft
         }
         // v1.1 (G3): the replacement dialog (Art07Replacement) was removed with the replacement rule; an owned card's
         // offer opens the ordinary offer details, which say how many copies you will hold.
-        private void Art07AttachTooltip(Component anchor,string owner,string title,string description,string state,Action detail,string more="点击卡片查看完整说明",bool inDialog=false)
+        private void Art07AttachTooltip(Component anchor,string owner,string title,string description,string state,Action detail,string more="点开看详情",bool inDialog=false)
         {
             var hover=UiKit.Component<Art07HoverTip>(anchor.gameObject);
             hover.show=()=>
@@ -186,26 +186,28 @@ namespace DiceCraft
                     ViewState.dice.Count-ViewState.hand.orderedLockedIds.Count<=3;
                 float width=420;
                 art07TooltipOwner=owner;art07Tooltip=UiKit.Frame(overlay,"ContentTooltip",0,0,width,1,UiKit.Paper,UiKit.Ink);
-                var name=UiKit.Text(art07Tooltip,"Name",title,16,0,width-32,52,25,UiKit.Ink);
-                var body=UiKit.Text(art07Tooltip,"Description",description,16,0,width-32,1,20,UiKit.Ink);
-                var status=UiKit.Text(art07Tooltip,"State",state,16,0,width-32,1,19.5f,UiKit.Ink);
-                var hint=string.IsNullOrEmpty(more)?null:UiKit.Text(art07Tooltip,"More",more,16,0,width-32,44,19.5f,UiKit.Ink,TextAlignmentOptions.Center);
+                var name=UiKit.Text(art07Tooltip,"Name",title,16,0,width-32,40,25,UiKit.Ink);name.fontStyle=FontStyles.Bold;
+                var body=UiKit.Text(art07Tooltip,"Description",description,16,0,width-32,1,20,UiKit.Ink);body.paragraphSpacing=14;
+                var status=UiKit.Text(art07Tooltip,"State",state,16,0,width-32,1,19.5f,UiKit.Ink);status.paragraphSpacing=14;
+                var hint=string.IsNullOrEmpty(more)?null:UiKit.Text(art07Tooltip,"More",more,16,0,width-32,34,19.5f,LabelOn11(art07Tooltip,UiKit.Muted),TextAlignmentOptions.MidlineLeft);
                 float Layout()
                 {
                     float top=12;
+                    // V1.1.8: whole words at the line ends, one rule a line.
+                    body.text=WrapParagraph21(body,description,width-34);status.text=WrapParagraph21(status,state,width-34);
                     void Row(TextMeshProUGUI label,float minimum,float gap)
                     {
                         label.rectTransform.anchoredPosition=new Vector2(16,-top);
                         label.rectTransform.sizeDelta=new Vector2(width-32,minimum);
                         top+=FitHeight(label,minimum)+gap;
                     }
-                    Row(name,52,besidePool?0:12);
+                    Row(name,40,besidePool?0:4);
                     if (!string.IsNullOrWhiteSpace(body.text)) Row(body,1,besidePool?6:8);
                     else body.gameObject.SetActive(false);
                     if (!string.IsNullOrWhiteSpace(status.text)) Row(status,1,besidePool?6:12);
                     else status.gameObject.SetActive(false);
-                    if(hint!=null)Row(hint,44,0);
-                    return Mathf.Ceil(top)+(besidePool?4:12);
+                    if(hint!=null)Row(hint,34,0);
+                    return Mathf.Ceil(top)+(besidePool?10:12);
                 }
                 float height=Layout();
                 // Keep the existing narrow paper whenever it fits; only reflow wider for a

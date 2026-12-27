@@ -43,7 +43,7 @@ namespace DiceCraft.Presentation
         public const string DiamondWord = "钻石";
         public const string UniqueWord = "唯一";
         public const string PreviewTitle = "钻石效果预览";
-        public const string HandbookTab = "星级与合成";
+        public const string HandbookTab = "卡牌与骰组";
 
         public static bool IsDiamond(ControllerInstance card) => card != null && card.star == 2;
         public static bool IsUnique(GameConfig cfg, string definitionId)
@@ -77,7 +77,7 @@ namespace DiceCraft.Presentation
             => cfg?.lootKinds?.FirstOrDefault(l => l != null && l.id == GameConfig.DiamondLootKindId)?.displayName ?? "钻石升级";
         /// <summary>The unique line: a one-star card says how it can still become a diamond; a diamond only that it is unique.</summary>
         public static string UniqueNote(GameConfig cfg, int star)
-            => star == 2 ? UniqueWord + " · 不能重复持有" : UniqueWord + " · 不能重复持有，不能合成；可由首领奖励“" + UpgradeLootName(cfg) + "”升为" + DiamondWord;
+            => star == 2 ? "只能有一张" : "只能有一张，所以不能合成；首领战利品“" + UpgradeLootName(cfg) + "”能把它升为" + DiamondWord;
 
         // ---------------------------------------------------------------- readings (the rules' numbers in the card's words)
         /// <summary>
@@ -138,28 +138,28 @@ namespace DiceCraft.Presentation
         /// every other value as PlayerNumberFormat.Ratio writes it. v1.1.6 (W7d): PlayerNumberFormat.Ratio itself.</summary>
         public static string Decimal3(BigInteger numerator, BigInteger denominator) => PlayerNumberFormat.Ratio(numerator, denominator);
 
-        // ---------------------------------------------------------------- the handbook page "星级与合成"
+        // ---------------------------------------------------------------- the handbook page "卡牌与骰组"
+        /// <summary>The section of HandbookPage the starting sets' rows stand under.</summary>
+        public const int HandbookSetsIndex = 2;
         /// <summary>
-        /// The four sections of the handbook page (title, body): the star and the automatic merge, unique cards, the starting
-        /// sets (each set's configured name and text, its trait and its cost as the new-run panel writes them) and endless mode
-        /// (the won page's three lines, EndlessView116.OfferRules).
+        /// The four sections of the handbook page (title, body): merging, unique cards, the starting sets (their rows are
+        /// HandbookSets) and endless mode (the won page's three lines, EndlessView116.OfferRules).
         /// </summary>
         public static string[][] HandbookPage(GameConfig cfg)
         {
             string copies = Numeral(cfg.diamondRules.mergeCopies), loot = UpgradeLootName(cfg);
-            var sets = (cfg.startingSets ?? Array.Empty<StartingSetDefinition>()).Where(s => s != null)
-                .Select(s => s.displayName + "：" + s.shortText + NewRunView116.TraitLine(cfg, s.id) + "；" + NewRunView116.CostLine(cfg, s.id) + "。");
             return new[]
             {
-                new[] { "星级与自动合成", "卡牌有一星和" + DiamondWord + "两种星级。同名的一星卡（" + UniqueWord + "卡除外）凑满" + copies + "张时立刻自动合成一张" + DiamondWord
-                    + "卡，留在最左边那张的位置：三张上不同的附魔都留在" + DiamondWord + "卡上（重复的折成金币），成长值取最高的一份。" + DiamondWord
-                    + "卡的效果更强，不再合成，也不能再升级。一星卡的悬停说明里有它的" + PreviewTitle + "。" },
-                new[] { UniqueWord + "卡", "整手乘法卡都是" + UniqueWord + "卡，卡面上有“" + UniqueWord + "”标签：不能重复持有，所以不能合成；只能由首领奖励“" + loot
-                    + "”升为" + DiamondWord + "。持有时，商店和战利品不再给出同名的卡。" },
-                new[] { "起始骰组", "骰组决定开局的骰子、特性和代价。特性整局有效，不占栏位，不能出售。\n" + string.Join("\n", sets) },
-                new[] { "无尽模式", "通关后可以进入无尽模式：\n" + string.Join("\n", EndlessView116.OfferRules.Select((rule, i) => (i + 1).ToString(CultureInfo.InvariantCulture) + ". " + rule)) },
+                new[] { "合成" + DiamondWord + "卡", copies + "张同名的一星卡，立刻合成一张更强的" + DiamondWord + "卡。附魔都留下，重复的换成金币；成长取最高的一份。" },
+                new[] { UniqueWord + "卡", "带“" + UniqueWord + "”标签的卡只能有一张，所以不能合成。首领战利品“" + loot + "”可以把它升为" + DiamondWord + "。" },
+                new[] { "起始骰组", "骰组决定开局的骰子、特性和代价。特性整局有效，不占栏位，也不能卖。" },
+                new[] { "无尽模式", "通关后可以接着打，会记下打到第几关。\n" + string.Join("\n", EndlessView116.OfferRules) },
             };
         }
+        /// <summary>One row for each starting set: its name, its dice, and its trait and cost as the new-run panel writes them.</summary>
+        public static string[][] HandbookSets(GameConfig cfg)
+            => (cfg.startingSets ?? Array.Empty<StartingSetDefinition>()).Where(s => s != null)
+                .Select(s => new[] { s.displayName, s.shortText, NewRunView116.TraitLine(cfg, s.id) + " · " + NewRunView116.CostLine(cfg, s.id) }).ToArray();
 
         private static string Numeral(int n)
         {

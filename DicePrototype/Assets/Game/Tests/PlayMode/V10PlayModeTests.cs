@@ -246,8 +246,21 @@ namespace DiceCraft.Tests
             if(risk)Click("Risk");
             Click("StartStage");yield return WaitForIdle();
             string normal="过关 +"+(risk?def.riskReward:def.normalReward)+" 金币 · 每剩 1 次提交 +"+app.Config.goldPerUnusedSubmission;
-            Assert.That(Text10("GoalReward11"),Is.EqualTo(normal),context);
-            W11GlyphCheck(FindActive<TextMeshProUGUI>("GoalReward11"),context);
+            // V1.1.8 (D1): the pay is printed once. An ordinary or a pressure stage has it on the stage card, as a coin with its
+            // amount and the line about unused submissions; the card of a boss has no room for it, so it stays beside the gap.
+            void Promise(string at)
+            {
+                if(def.stageKind=="boss")
+                {
+                    Assert.That(Text10("GoalReward11"),Is.EqualTo(normal),at);W11GlyphCheck(FindActive<TextMeshProUGUI>("GoalReward11"),at);
+                    Assert.That(HasActive("StageReward11"),Is.False,at);return;
+                }
+                Assert.That(HasActive("GoalReward11"),Is.False,at);
+                Assert.That(Text10("StageReward11"),Is.EqualTo("+"+(risk?def.riskReward:def.normalReward)),at);
+                Assert.That(Text10("StageNote11"),Is.EqualTo("每剩 1 次提交再 +"+app.Config.goldPerUnusedSubmission),at);
+                foreach(string id in new[]{"StageReward11","StageNote11"})W11GlyphCheck(FindActive<TextMeshProUGUI>(id),at);
+            }
+            Promise(context);
             if(modifier=="B12")
             {
                 // p1.1.2 (RULES_DELTA 4.2): the toll is paid per roll from the second one on; entering takes no gold.
@@ -258,14 +271,14 @@ namespace DiceCraft.Tests
             {
                 Click("Item_"+item);Click("Use");yield return WaitForIdle();
                 Assert.That(app.Session.State.stage.modifierNullified,Is.True,context);
-                Assert.That(Text10("GoalReward11"),Is.EqualTo(normal),context);
+                Promise(context);
             }
             if(cards.Contains("C131"))Assert.That(app.Session.State.stage.modifierNullified,Is.True,context);
 
             Click("Roll");app.SkipVisual();yield return WaitForIdle();
             foreach(var die in app.Session.State.dice)ClickDie(die.dieId);
             Click("Confirm");app.SkipVisual();yield return WaitForIdle();
-            Assert.That(Text10("GoalReward11"),Is.EqualTo(normal),context+" selecting");
+            Promise(context+" selecting");
             Click("Submit");app.SkipVisual();yield return WaitForIdle();
             Assert.That(app.Session.State.stage.qualified,Is.True,context);
             var receipt=app.Session.PreviewStageSettlement();
@@ -336,6 +349,13 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.ShopGroups().Single().closed, Is.True);
         }
 
+        /// <summary>The body of a rule of the handbook's rules page by its title, without the line breaks of its width.</summary>
+        private string HandbookRule118(string title)
+        {
+            var head = app.canvas.GetComponentsInChildren<TMPro.TextMeshProUGUI>(false).Single(t => t.name.StartsWith("Rule09Title", System.StringComparison.Ordinal) && t.text == title);
+            return Text10("Rule09Body" + head.name.Substring("Rule09Title".Length)).Replace("\n", "");
+        }
+
         [UnityTest]
         public IEnumerator PLAY_V10_HandbookListsTheCycleRulesAndTheBossOfThisChapter()
         {
@@ -344,13 +364,11 @@ namespace DiceCraft.Tests
             var session = new GameSession(app.Config, new MemorySaveStore(), fixture); CoreShopStep(session, CommandKind.StartStage);
             yield return LoadBoundaryFixture(session.State); ResumeBoundaryFixture(); yield return WaitForIdle();
             Click("Handbook"); Click("HandbookRules09");
-            Assert.That(Text10("Rule09Title1"), Is.EqualTo("成长值"), "The v0.9 rows stay first.");
-            Assert.That(Text10("Rule09Title8"), Is.EqualTo("每章三关")); Assert.That(Text10("Rule09Body8"), Does.Contain("高压").And.Contain("首领"));
-            Assert.That(Text10("Rule09Title10"), Is.EqualTo("封印"));
-            Assert.That(Text10("Rule09Title11"), Is.EqualTo("失效的卡牌"));
-            Assert.That(Text10("Rule09Body11"), Is.EqualTo("首领减益可以让一张卡牌本手失效：没有技能、附魔不触发，也不能被百变模仿复制；仍然占栏位，仍然计入控制欲和草根逆袭的张数。下一手重新抽。"));
-            Assert.That(Text10("Rule09Title15"), Is.EqualTo("本章首领 · " + app.Config.Modifier("B25").displayName));
-            Assert.That(Text10("Rule09Body15"), Does.Contain(app.Config.Modifier("B25").shortText).And.EndWith("\n应对：" + app.Config.Modifier("B25").hint));
+            // V1.1.8 (DEEP_PAGES 3.3): the boss of this chapter comes first; the rules are found by their titles.
+            Assert.That(Text10("Rule09Title0"), Is.EqualTo("本章首领 · " + app.Config.Modifier("B25").displayName));
+            Assert.That(Text10("Rule09Body0").Replace("\n", ""), Does.Contain(app.Config.Modifier("B25").shortText).And.EndWith("应对：" + app.Config.Modifier("B25").hint));
+            Assert.That(HandbookRule118("每章三关"), Does.Contain("高压").And.Contain("首领")); Assert.That(HandbookRule118("封印"), Is.EqualTo("被封印的骰子不计分，仍算牌型、颜色、红组和位置。"));
+            Assert.That(HandbookRule118("失效的卡牌"), Is.EqualTo("技能、附魔和成长都暂停，也不能被模仿；仍占栏位，仍算一张卡牌。每手重新抽。"));
             Click("CloseDialog");
         }
     }

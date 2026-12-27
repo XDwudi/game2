@@ -151,6 +151,13 @@ namespace DiceCraft.Tests
             }
             var frame=card.Find("RarityFrame13")?.GetComponent<UnityEngine.UI.Image>();
             if(frame==null||!frame.gameObject.activeSelf)row.errors.Add("Missing rarity frame.");
+            else if(gem!=null&&frame.sprite==null)
+            {
+                // V1.1.8 (E1): the window of a small card is a plate tinted with the rarity; its full colour runs along the top.
+                var line=card.Find("RarityLine118")?.GetComponent<UnityEngine.UI.Image>();
+                if(line==null||!line.gameObject.activeSelf||line.color!=gem.color)row.errors.Add("The rarity line and gem differ in colour.");
+                if(frame.color.r!=gem.color.r||frame.color.g!=gem.color.g||frame.color.b!=gem.color.b||Mathf.Abs(frame.color.a-.22f)>.001f)row.errors.Add("The rarity plate is not a tint of the gem.");
+            }
             else if(gem!=null&&frame.color!=gem.color)row.errors.Add("The rarity frame and gem differ in colour.");
             var icon=card.Find("Icon_"+item.definitionId)?.GetComponent<UnityEngine.UI.Image>();
             bool compact=kind=="hud-compact"||kind=="owned-mini";
@@ -175,11 +182,21 @@ namespace DiceCraft.Tests
                 if(label.errors.Count>0)row.errors.AddRange(label.errors.Select(e=>label.name+": "+e));
                 if(badge!=null&&CardOverlap07(label.ink,row.badge))row.errors.Add(label.name+" painted ink overlaps enchantment.");
                 // The current template gives the value a dedicated row clear of the picture.
-                if(CardOverlap07(label.ink,row.icon))row.errors.Add(label.name+" painted ink overlaps illustration.");
+                if(CardOverlap07(label.ink,row.icon)&&!OrdinalOnItsDisc118(card,label.name,icon.transform,label.ink))row.errors.Add(label.name+" painted ink overlaps illustration.");
                 if(label.name!="Ordinal"&&CardOverlap07(label.ink,row.ticks))row.errors.Add(label.name+" painted ink overlaps rarity ticks.");
             }
             for(int a=0;a<row.labels.Count;a++)for(int b=a+1;b<row.labels.Count;b++)if(CardOverlap07(row.labels[a].ink,row.labels[b].ink))row.errors.Add(row.labels[a].name+" painted ink overlaps "+row.labels[b].name);
             return row;
+        }
+        /// <summary>V1.1.8 (E1): the picture of a small card fills its window, so the position number stands over a corner of it, on
+        /// its own opaque disc that is drawn after the picture. A number that leaves its disc still counts as an overlap.</summary>
+        private bool OrdinalOnItsDisc118(RectTransform card,string label,Transform picture,Rect ink)
+        {
+            if(label!="Ordinal")return false;
+            var disc=card.Find("OrdinalDisc11")?.GetComponent<UnityEngine.UI.Image>();
+            if(disc==null||!disc.isActiveAndEnabled||disc.color.a<1||disc.sprite==null||disc.transform.GetSiblingIndex()<picture.GetSiblingIndex())return false;
+            Rect at=CardLocalRect07(card,disc.rectTransform);
+            return ink.xMin>=at.xMin-.25f&&ink.xMax<=at.xMax+.25f&&ink.yMin>=at.yMin-.25f&&ink.yMax<=at.yMax+.25f;
         }
         /// <summary>V1.1 (W11): the state line of a card on the play table. A card with nothing to report ("查看条件") has no
         /// state line there: its short effect text is printed in full instead (checked in CardCheck07).
@@ -221,7 +238,7 @@ namespace DiceCraft.Tests
             if(source?.abilityId=="C45")return source.state.activeColor=="red"?"当前红":"当前蓝";
             if(source?.abilityId=="C51")return "当前 加成 +"+PlayerNumberFormat.Ratio(ControllerRules.GrowthValue(app.Config,"C51",source.state),100);
             if(source?.abilityId=="C53")return "随机倍率";
-            if(item.definitionId=="C52")return "售价 "+ControllerRules.SalePrice(item,app.Config);
+            if(item.definitionId=="C52")return "卖价 "+ControllerRules.SalePrice(item,app.Config);
             if(source?.abilityId=="C05")return app.Session.State.hand.c05UsedEmitterIds.Contains(item.instanceId)?"本手已用":"本手可用";
             return "查看条件";
         }

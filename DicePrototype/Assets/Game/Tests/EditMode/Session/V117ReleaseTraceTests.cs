@@ -11,17 +11,19 @@ namespace DiceCraft.Tests
     /// V1.1.7 P1 (docs/specs/v117/briefs/P1_DELIVERY.md 2.3): the nine command traces the packaged p1.1.7 replays, recorded by
     /// tools/v117_record_traces.py on the released configuration. A change of the configuration makes them stale: the first case
     /// fails then, and the tool records them again. The traces of p1.1.6 stay in <see cref="V116ReleaseTraceTests"/>.
+    /// V1.1.8 keeps the rules and changes the texts: the same nine runs, recorded again by tools/v118_record_traces.py on the
+    /// configuration with the new texts. tests/test_v118_replay.py compares them step by step with those of p1.1.7.
     /// </summary>
     public sealed class V117ReleaseTraceTests : SessionTestSupport
     {
-        private const string Folder = "evidence/v117/balance/";
+        private const string Folder = "evidence/v118/balance/";
         private static readonly string[] Routes = { "D1_std_main", "D3_std_main", "D1_std_endless", "D1_oct_main", "D1_red_through-three", "D1_elite_through-three",
             "D1_ladder_through-three", "D1_pairs_through-three", "D1_gold_through-three" };
 
         [Test] public void TheTracesAreTheOnesOfTheReleasedConfiguration()
         {
             var manifest = Read("p117_traces.json"); string config = Sha(File.ReadAllBytes(Repo("DicePrototype/Assets/Game/Data/P0Config.json")));
-            Assert.That((string)manifest["configSha256"], Is.EqualTo(config), "the configuration changed: run tools/v117_record_traces.py");
+            Assert.That((string)manifest["configSha256"], Is.EqualTo(config), "the configuration changed: run tools/v118_record_traces.py");
             var rows = ((List<object>)manifest["routes"]).Cast<Dictionary<string, object>>().ToArray();
             Assert.That(rows.Select(r => (string)r["route"]), Is.EqualTo(Routes));
             foreach (var row in rows)

@@ -28,7 +28,7 @@ namespace DiceCraft.Tests
                 if(app.Session.State.phase=="StageSettlement")Click("SettlementContinue");
                 Assert.That(app.Session.State.phase,Is.EqualTo("RunWon"));
                 var reveal=FindActive<Art07ScreenReveal>("Screen");reveal.AutomaticTick=false;
-                var names=new[]{"EndTotalScore","EndMaximumScore","EndClearRatio111","EndMaximumMultiplier","EndDuration","EndBuild","EndStats"};
+                var names=new[]{"EndTotalScore","EndMaximumScore","EndMaximumMultiplier","EndDuration","EndBuild","EndStats"};
                 var rows=names.Select(FindActive<RectTransform>).ToArray();int last=rows.Length-1,build=Array.IndexOf(names,"EndBuild");float rowSeconds=(1.2f-.36f)/rows.Length;
                 string state=StateJson();var disk=File.ReadAllBytes(app.SaveLocation);
                 Assert.That(reveal.Elapsed,Is.Zero);Assert.That(reveal.Duration,Is.EqualTo(1.2f).Within(.001f));
@@ -42,10 +42,12 @@ namespace DiceCraft.Tests
                     yield return app.StartCoroutine(CaptureEdge07("S18-row"+i+"-font"+font));
                 }
                 Assert.That(reveal.IsPlaying,Is.False);
-                Assert.That(rows[last].GetComponent<TextMeshProUGUI>().text,Does.Contain("种子").And.Contain("调试对局"));
-                Assert.That(rows[1].Find("Caption").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("本局最高单手"));
+                Assert.That(rows[last].GetComponent<TextMeshProUGUI>().text,Does.StartWith("难度 ").And.Contain("调试对局").And.Not.Contain("种子"));
+                Assert.That(rows[1].Find("Caption").GetComponent<TextMeshProUGUI>().text,Does.StartWith("最强一手 · "));
                 Assert.That(rows[1].Find("Value").GetComponent<TextMeshProUGUI>().text,Is.EqualTo(PlayerNumberFormat.Exact(app.Session.State.highestHandScore)),"The cell shows the run's own record.");
-                Assert.That(rows[2].Find("Value").GetComponent<TextMeshProUGUI>().text,Is.EqualTo(DiceCraft.Presentation.RunRecords111.ClearRatio(app.Session.State)),"The last stage was cleared, so a ratio exists.");
+                // V1.1.8 (D5): 最高过关倍数 left the page; the third cell is the best multiplier.
+                Assert.That(rows[2].Find("Caption").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("最高倍率"));
+                Assert.That(rows[2].Find("Value").GetComponent<TextMeshProUGUI>().text,Does.Match(@"^×[0-9,]+(\.[0-9]+)?$"));
                 var paper=FindActive<RectTransform>("RunResult");
                 foreach(var row in rows)
                 {

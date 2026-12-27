@@ -285,7 +285,7 @@ namespace DiceCraft
                             }
                         }
                         if(e.EffectFamily=="ActiveColorChanged")label.text=(e.BeforeValue==e.AfterValue?"下一手仍是":"下一手：")+ColorText07(e.AfterValue);
-                        else {var owner=lastPresentationAfter07?.controllers.FirstOrDefault(c=>c.instanceId==id);if(owner!=null)label.text="售价 "+OwnedSalePrice10(owner);}
+                        else {var owner=lastPresentationAfter07?.controllers.FirstOrDefault(c=>c.instanceId==id);if(owner!=null)label.text="卖价 "+OwnedSalePrice10(owner);}
                     }
                 }
                 var cash=beat.Events.FirstOrDefault(e=>e.EffectFamily=="SubmissionIncome"||e.EffectFamily=="stage_income");
@@ -296,9 +296,8 @@ namespace DiceCraft
         private string PostSummary07(PresentationBeat beat)=>string.Join(" · ",PostSummaryParts07(beat,out _));
         /// <summary>
         /// The clauses of a post-score summary. Repeated same-family changes are grouped and otherwise keep rule order, with
-        /// two exceptions (V1.1.1 W9b): the losses (cards that destroyed themselves, glass dice that broke) lead, and the
-        /// run record (本局最高单手) closes the line, so a one-line summary that ends in an ellipsis never hides a loss
-        /// behind the record. <paramref name="losses"/> is the number of leading loss clauses.
+        /// two exceptions (V1.1.1 W9b): the losses (cards that destroyed themselves, glass dice that broke) lead, and (V1.1.8,
+        /// D3) the run record (本局最高单手) is left to the full record: early in a run every hand raises it. <paramref name="losses"/> is the number of leading loss clauses.
         /// </summary>
         private List<string> PostSummaryParts07(PresentationBeat beat,out int losses)
         {
@@ -306,7 +305,7 @@ namespace DiceCraft
             var groups=beat.Events.GroupBy(e=>e.EffectFamily).ToList();
             bool Loss(string family)=>family=="ControllerDestroyed"||family=="DieBroken";
             losses=groups.Count(g=>Loss(g.Key));
-            foreach(var group in groups.Where(g=>Loss(g.Key)).Concat(groups.Where(g=>!Loss(g.Key)&&g.Key!="HandRecordBroken")).Concat(groups.Where(g=>g.Key=="HandRecordBroken")))
+            foreach(var group in groups.Where(g=>Loss(g.Key)).Concat(groups.Where(g=>!Loss(g.Key)&&g.Key!="HandRecordBroken")))
             {
                 int count=group.Count();var e=group.First();
                 if(e.EffectFamily=="ControllerDestroyed")parts.Add(count+" 张卡牌自毁");
@@ -338,7 +337,7 @@ namespace DiceCraft
             var p=UiKit.Frame(effectLabels07,"Summary",x,y,w,h,UiKit.Background,UiKit.PanelLight);
             var label=UiKit.Text(p,"Text",text,14,4,w-(multiline?280:28),h-8,21,UiKit.Paper,TextAlignmentOptions.MidlineLeft);
             label.textWrappingMode=TextWrappingModes.Normal;label.overflowMode=TextOverflowModes.Ellipsis;
-            if(multiline)UiKit.Button(p,"AllResults07","完整记录",w-250,0,238,h,details??ShowCommittedPresentationDetails07);
+            if(multiline)UiKit.Button(p,"AllResults07","明细",w-250,0,238,h,details??ShowCommittedPresentationDetails07);
         }
         private Dictionary<string,DiePose07> CaptureBrokenPoses07(CommandReceipt receipt)
         {
@@ -403,6 +402,7 @@ namespace DiceCraft
         {
             if(before==null||after==null||result.duplicate)return;
             PresentStageCardExit07(cmd,result,before,after);
+            PresentCoins118(cmd,before,after);PresentStageBanner118(cmd,after);
             // S09 owns this committed stage cash presentation; avoid a second generic cash ticket.
             if(after.phase=="StageSettlement"&&after.lastStageSettlement?.settlementId!=before.lastStageSettlement?.settlementId)return;
             LastTransactionSummary07="";
@@ -495,7 +495,9 @@ namespace DiceCraft
             else
             {
                 var offer=before.shop.offers.FirstOrDefault(o=>o.offerId==cmd.offerId);
-                if(offer!=null)sources.AddRange(TransactionOfferRoots07(offer));
+                // V1.1.8 (A9): a good dropped into 我的构筑 is still in the player's hand; it is pictured there.
+                if(offer!=null&&dropped118?.offer.offerId==offer.offerId)sources.Add(dropped118.card);
+                else if(offer!=null)sources.AddRange(TransactionOfferRoots07(offer));
             }
             ((RectTransform)transactionMotion07.transform).anchoredPosition=main.anchoredPosition;
             try{transactionMotion07.Prepare(sources);preparedTransactionId07=cmd.commandId;}
@@ -557,9 +559,11 @@ namespace DiceCraft
             {
                 BeginExpansionTransaction07(bought,before,after);return true;
             }
-            bool deliver=claim&&(bought.category=="controller"||bought.category=="consumable");
+            // V1.1.8 (B6): a card or an item bought from the shelf flies into its place, as loot always did.
+            bool deliver=bought.category=="controller"||bought.category=="consumable";
+            float travel=claim?.34f:.22f,arrival=claim?.16f:.12f;
             bool showOwnedDie=claim&&bought.category=="new_die";
-            transactionMotion07.Begin("purchase",deliver||showOwnedDie?.50f:.34f,.16f,true,fast,reduced,CompleteTransactionVisual07,LootReceiptTicks15(bought,after),halfFast:claim);
+            transactionMotion07.Begin("purchase",claim&&(deliver||showOwnedDie)?.50f:.34f,.16f,true,fast,reduced,CompleteTransactionVisual07,LootReceiptTicks15(bought,after),halfFast:claim);
             foreach(var root in TransactionOfferRoots07(after.shop.offers.FirstOrDefault(o=>o.offerId==cmd.offerId)))transactionMotion07.TrackReveal(root,.16f,.001f);
             var controller=after.controllers.FirstOrDefault(c=>!before.controllers.Any(b=>b.instanceId==c.instanceId));
             var item=after.inventory.FirstOrDefault(c=>!before.inventory.Any(b=>b.instanceId==c.instanceId));
@@ -568,7 +572,7 @@ namespace DiceCraft
             {
                 acquiredTransactionInstance07=controller.instanceId;FocusTransactionAcquisition07();
                 var target=FindTransactionRect07("Controller_"+controller.instanceId);
-                if(deliver)transactionMotion07.DeliverTo(target,.34f,.16f);
+                if(deliver)transactionMotion07.DeliverTo(target,travel,arrival);
                 else transactionMotion07.TrackReveal(target,.16f,.18f,false,true);
                 // v1.1 (W09): the summary names the card; its instance id is never shown. The sale price is the capped
                 // one of the committed state (decision D5), not the ordinary price of the offer.
@@ -577,7 +581,7 @@ namespace DiceCraft
             else if(item!=null)
             {
                 acquiredTransactionInstance07=item.instanceId;var target=FindTransactionRect07("ShopItem_"+item.instanceId);
-                if(deliver)transactionMotion07.DeliverTo(target,.34f,.16f);
+                if(deliver&&target!=null)transactionMotion07.DeliverTo(target,travel,arrival);
                 else
                 {
                     if(target==null)target=TransactionAcquisitionCard07(bought,item.instanceId,null);

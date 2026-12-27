@@ -12,10 +12,9 @@ namespace DiceCraft
     // Presentation only. Coordinates refer to the design root shared by UI and DiceTable.
     public sealed partial class GameApp
     {
-        public const string ArtVersion="art1.1.7";
+        public const string ArtVersion="art1.1.8";
         private bool colorAssist07=true, instant07, shake07=true, grain07=true;
         private string draggedDie07;
-        private RectTransform dieInsertion07;
         private readonly System.Collections.Generic.Dictionary<string,Rect> lockedSlotRects07=new System.Collections.Generic.Dictionary<string,Rect>();
         private bool Spacious071 => (ViewState!=null)&&ViewState.controllers.Count<=5&&!ViewSources.Any(s=>s.abilityId=="C53"||s.abilityId=="C49");
         private void InitializeArtPreferences07()
@@ -58,7 +57,7 @@ namespace DiceCraft
             // face-pick veil.
             if(ViewState.phase=="Shop")return;
             UiKit.Button(main,"Pause","设置 / 暂停",x,944,w,60,Pause);
-            UiKit.Button(main,"Handbook","牌型手册 [H]",x,870,w,60,ShowHandbook,!IsBusy&&!Session.HasPendingSave);
+            UiKit.Button(main,"Handbook","手册 [H]",x,870,w,60,ShowHandbook,!IsBusy&&!Session.HasPendingSave);
             if(ViewState.lastSubmission!=null)UiKit.Button(main,"PreviousSubmission","上一手得分明细",x,802,w,60,()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy);
             if(DebugUnlocked&&IsDebugWorkspace)UiKit.Button(main,"DebugWorkspace","组合试验",x,730,w,60,ShowDebugPanel,!IsBusy);
         }
@@ -142,7 +141,7 @@ namespace DiceCraft
             // v1.1.1 (W7a): "当前 加成 +1.5" / "当前 得分 ×1.25" / "当前 基础分 +15" / "本关明星点数 4".
             string growth=CurrentValue111(GrowthText09(source?.abilityId,source?.state,source?.star??1)); // v1.1.6 (W7c): at the source's star
             if(growth!=null)return growth;
-            if(item.definitionId=="C52")return "售价 "+OwnedSalePrice10(item);
+            if(item.definitionId=="C52")return "卖价 "+OwnedSalePrice10(item);
             if(source?.abilityId=="C05")return ViewState.hand?.c05UsedEmitterIds.Contains(item.instanceId)==true?"本手已用":"本手可用";
             // v1.1.1 (W7b, RULES_DELTA 6): the leftmost cultivation card takes no slot; a card with no value of its own
             // says so on its face (the value badge), like the slot count line of the shop.
@@ -152,25 +151,6 @@ namespace DiceCraft
         // V1.1 (W11): the play screen is GameApp.Play11.cs (docs/specs/v11/PLAY_LAYOUT.md). The v0.73 layout below is kept
         // unreferenced for comparison until the new look reaches every screen (W14-W16).
         private void Gameplay()=>Gameplay11();
-        private bool TryDieInsertion07(Vector2 position,out int destination,out Rect edge)
-        {
-            destination=-1;edge=default;if(draggedDie07==null||ViewState.hand==null)return false;
-            foreach(var slot in lockedSlotRects07)
-            {
-                if(!slot.Value.Contains(position))continue;
-                var ids=ViewState.hand.orderedLockedIds;int from=ids.IndexOf(draggedDie07),at=ids.IndexOf(slot.Key);if(from<0||at<0)return false;
-                bool after=position.x>=slot.Value.center.x-.1f;int gap=at+(after?1:0);
-                destination=Mathf.Clamp(gap-(from<gap?1:0),0,ids.Count-1);
-                edge=new Rect(after?slot.Value.xMax+5:slot.Value.xMin-9,slot.Value.yMin,4,slot.Value.height);return true;
-            }
-            return false;
-        }
-        private void CancelDieDrag07(bool redraw=true)
-        {
-            bool active=draggedDie07!=null;draggedDie07=null;if(dieInsertion07!=null)dieInsertion07.gameObject.SetActive(false);
-            var origin=main?.Find("DragDieOrigin07");if(origin!=null)origin.gameObject.SetActive(false);
-            if(active&&redraw){float duration=table.LayoutDuration;table.LayoutDuration=.12f;try{Refresh();}finally{table.LayoutDuration=duration;}}
-        }
         private void DrawLockMark07(float x,float y,int index,string dieId)
         {
             var mark=UiKit.Rect(main,"LockMark"+index,x,y,22,24);
@@ -265,7 +245,7 @@ namespace DiceCraft
 
         private void ShowRandomPreview07()
         {
-            var preview=Session.PreviewScoreRange();var snapshot=Session.PreviewSnapshot();
+            var preview=Session.PreviewSelectionRange();var snapshot=Session.PreviewSelectionSnapshot();
             if(preview==null||snapshot==null)return;
             var sources=ControllerRules.ResolveSources(ControllerRules.Resolve(snapshot), snapshot.mimicBindings, snapshot.disabledControllerIds, snapshot.trait)
                 .Where(s=>s.abilityId=="C53").ToArray();

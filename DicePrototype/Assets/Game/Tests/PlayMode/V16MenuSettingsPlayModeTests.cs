@@ -16,7 +16,7 @@ namespace DiceCraft.Tests
         {
             var paper=FindActive<RectTransform>("MenuWordmark");
             Assert.That(paper.sizeDelta,Is.EqualTo(new Vector2(1000,334)));
-            Assert.That(InformationText07("MenuRules"),Is.EqualTo("掷骰  →  选中  →  锁定  →  提交"));
+            Assert.That(InformationText07("MenuRules"),Is.EqualTo("掷骰  →  选骰  →  提交"));
             Assert.That(HasActive("ContinueRun")||HasActive("LockHint"),Is.False);
             var newRun=Button("NewRun");
             Assert.That(((RectTransform)newRun.transform).anchoredPosition,Is.EqualTo(new Vector2(36,-148)));

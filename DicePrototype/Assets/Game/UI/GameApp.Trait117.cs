@@ -41,7 +41,7 @@ namespace DiceCraft
 
         // ---------------------------------------------------------------- the trait card (N1-B)
         /// <summary>What a trait is, in one line: the first line of its hover and of its details.</summary>
-        public const string TraitRule117 = "整局有效，不占栏位，不能出售";
+        public const string TraitRule117 = "整局有效，不占栏位，不能卖";
         /// <summary>The trait card's object on the play, preview, shop, loot and result pages.</summary>
         public const string TraitCardName117 = "TraitCard117";
         private bool HasTrait117 => ControllerRules.HasTrait(ViewState?.trait);

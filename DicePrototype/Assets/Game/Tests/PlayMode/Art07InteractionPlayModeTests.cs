@@ -120,17 +120,19 @@ namespace DiceCraft.Tests
             StartRun("70803");Art07Fixtures.Apply(app,Art07FixtureKind.GoldenSample);yield return WaitInteractionLayout07();
             var ids=app.Session.State.hand.orderedLockedIds.ToArray();string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);long seq=app.Session.ActionSequence;
             var data=BeginDieInteraction07(ids[0],out var pointer);var target=FindActive<RectTransform>("Die_"+ids[2]);
-            Vector2 outside=InteractionCenter07(target)+new Vector2(0,134*app.canvas.scaleFactor);
-            MoveDieInteraction07(pointer,data,outside);Assert.That(HasActive("DieInsertion"),Is.False);
+            // V1.1.8 (A3): the tray catches a die up to 60 units above it (the old rule measured 134 units from a die). Nearest to
+            // the third place and above that band, a die is not over the tray.
+            Vector2 outside=new Vector2(InteractionCenter07(target).x,V06ScreenRect(FindActive<RectTransform>("Slot2")).yMax+90*app.canvas.scaleFactor);
+            MoveDieInteraction07(pointer,data,outside);Assert.That(HasActive("DropSlot118"),Is.False);
             ExecuteEvents.Execute(pointer.gameObject,data,ExecuteEvents.endDragHandler);yield return WaitInteractionLayout07();
-            AssertInteractionCheckpoint07(before,disk,seq);Assert.That(HasActive("DragDieOrigin07"),Is.False);
+            AssertInteractionCheckpoint07(before,disk,seq);Assert.That(app.DiceFlying118,Is.False);
         }
 
         private IEnumerator WaitInteractionLayout07()
         {
             double deadline=Time.realtimeSinceStartupAsDouble+3;
-            while((app.IsBusy||app.table.IsTransitioning)&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
-            Assert.That(app.IsBusy||app.table.IsTransitioning,Is.False,"Dice layout must reach its stable pose before pointer geometry assertions.");
+            while((app.IsBusy||app.table.IsTransitioning||app.DiceFlying118)&&Time.realtimeSinceStartupAsDouble<deadline)yield return null;
+            Assert.That(app.IsBusy||app.table.IsTransitioning||app.DiceFlying118,Is.False,"Dice layout must reach its stable pose before pointer geometry assertions.");
             Canvas.ForceUpdateCanvases();yield return null;
         }
         private Vector2 InteractionCenter07(RectTransform rect)=>RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));
@@ -147,11 +149,15 @@ namespace DiceCraft.Tests
         {
             data.delta=position-data.position;data.position=position;ExecuteEvents.Execute(pointer.gameObject,data,ExecuteEvents.dragHandler);Canvas.ForceUpdateCanvases();
         }
-        private void AssertDieFollow07(string id,Vector2 position,Vector2 origin)
+        /// <summary>V1.1.8 (A3): the die is held where it was gripped and drawn above the panels by the interface dice; it swings
+        /// after the pointer, so its place is read when it has caught up. The table keeps its resting pose and draws nothing there.</summary>
+        private IEnumerator DieFollows118(string id,Vector2 position,Vector2 pressed)
         {
-            Vector2 projected=app.table.viewCamera.WorldToScreenPoint(InteractionDieRoot07(id).position);
-            Assert.That(Vector2.Distance(projected,position),Is.LessThan(1f),"The real 3D die root must follow the actual pointer coordinates.");
-            var placeholder=FindActive<RectTransform>("DragDieOrigin07");Assert.That(Vector2.Distance(InteractionCenter07(placeholder),origin),Is.LessThan(1f));
+            yield return new WaitForSecondsRealtime(.6f);var layer=app.ScreenDiceLayer114.Dice;
+            Vector2 at=layer.viewCamera.WorldToViewportPoint(layer.GetFaceOrientation(id).parent.parent.position);at.x*=Screen.width;at.y*=Screen.height;
+            Vector2 rest=app.table.viewCamera.WorldToScreenPoint(InteractionDieRoot07(id).position);
+            Assert.That(Vector2.Distance(at,position+(rest-pressed)),Is.LessThan(2f),"The real 3D die must follow the actual pointer coordinates, held where it was gripped.");
+            Assert.That(app.table.GetFaceOrientation(id).gameObject.activeInHierarchy,Is.False,"The die is not drawn twice.");
         }
 
         [UnityTest] public IEnumerator PLAY_ART07_LockedDieDragFollowsPointerAndEscapeOrFocusCallbackRestoresCheckpoint()
@@ -163,8 +169,8 @@ namespace DiceCraft.Tests
                 string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);long seq=app.Session.ActionSequence;
                 Vector3 resting=InteractionDieRoot07(id).position,scale=InteractionDieRoot07(id).localScale;
                 var data=BeginDieInteraction07(id,out var pointer);Vector2 origin=data.position;
-                MoveDieInteraction07(pointer,data,origin+new Vector2(120,160));AssertDieFollow07(id,data.position,origin);Assert.That(HasActive("DieInsertion"),Is.False,"Outside the submission slots there is no legal insertion preview.");AssertInteractionCheckpoint07(before,disk,seq);
-                MoveDieInteraction07(pointer,data,origin+new Vector2(180,200));AssertDieFollow07(id,data.position,origin);Assert.That(HasActive("DieInsertion"),Is.False);AssertInteractionCheckpoint07(before,disk,seq);
+                MoveDieInteraction07(pointer,data,origin+new Vector2(120,240));yield return DieFollows118(id,data.position,origin);Assert.That(HasActive("DropSlot118"),Is.False,"Outside the submission slots there is no legal insertion preview.");AssertInteractionCheckpoint07(before,disk,seq);
+                MoveDieInteraction07(pointer,data,origin+new Vector2(180,280));yield return DieFollows118(id,data.position,origin);Assert.That(HasActive("DropSlot118"),Is.False);AssertInteractionCheckpoint07(before,disk,seq);
                 if(escape){using(var keyboard=new RoutedKeyboard())yield return keyboard.Press(Key.Escape);}
                 else
                 {
@@ -172,8 +178,8 @@ namespace DiceCraft.Tests
                     // integration coverage, not a claim of OS foreground-switch testing.
                     app.gameObject.SendMessage("OnApplicationFocus",false,SendMessageOptions.RequireReceiver);yield return null;
                 }
-                yield return WaitInteractionLayout07();
-                Assert.That(HasActive("DragDieOrigin07")||HasActive("DieInsertion"),Is.False);Assert.That(HasActive("Dialog"),Is.False,"Esc cancels dragging instead of opening Pause.");
+                yield return new WaitForSecondsRealtime(.3f);yield return WaitInteractionLayout07();
+                Assert.That(HasActive("DragShadow118")||HasActive("DropSlot118"),Is.False);Assert.That(HasActive("Dialog"),Is.False,"Esc cancels dragging instead of opening Pause.");
                 Assert.That(Vector3.Distance(InteractionDieRoot07(id).position,resting),Is.LessThan(.001f));
                 Assert.That(Vector3.Distance(InteractionDieRoot07(id).localScale,scale),Is.LessThan(.001f));
                 AssertInteractionCheckpoint07(before,disk,seq);
@@ -190,12 +196,11 @@ namespace DiceCraft.Tests
             long seq=before.actionSequence;string log=Path.Combine(saveDirectory,"debug-actions.jsonl");int logged=InteractionLogLines07(log);
             string json=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
             var data=BeginDieInteraction07(ids[0],out var pointer);Vector2 origin=data.position;
-            // The die occupies the slot's left side after the label reflow. Explicitly
-            // drop in the third slot's right half to request insertion AFTER that slot.
+            // V1.1.8 (A1): the die takes the place it is let go on; the third slot is the third place.
             var targetSlot=FindActive<RectTransform>("Slot2");
-            Vector2 target=RectTransformUtility.WorldToScreenPoint(null,targetSlot.TransformPoint(targetSlot.rect.center+Vector2.right*targetSlot.rect.width*.25f));
-            MoveDieInteraction07(pointer,data,target);AssertDieFollow07(ids[0],target,origin);Assert.That(HasActive("DieInsertion"),Is.True);AssertInteractionCheckpoint07(json,disk,seq);
-            ExecuteEvents.Execute(pointer.gameObject,data,ExecuteEvents.endDragHandler);yield return WaitInteractionLayout07();
+            Vector2 target=RectTransformUtility.WorldToScreenPoint(null,targetSlot.TransformPoint(targetSlot.rect.center));
+            MoveDieInteraction07(pointer,data,target);yield return DieFollows118(ids[0],target,origin);Assert.That(HasActive("DropSlot118"),Is.True);Assert.That(app.DragTarget118,Is.EqualTo(2));AssertInteractionCheckpoint07(json,disk,seq);
+            ExecuteEvents.Execute(pointer.gameObject,data,ExecuteEvents.endDragHandler);yield return new WaitForSecondsRealtime(.3f);yield return WaitInteractionLayout07();
             var after=app.Session.State;string[] expected=ids.Skip(1).Take(2).Concat(new[]{ids[0]}).Concat(ids.Skip(3)).ToArray();
             CollectionAssert.AreEqual(expected,after.hand.orderedLockedIds);CollectionAssert.AreEquivalent(ids,after.hand.orderedLockedIds);
             Assert.That(after.actionSequence,Is.EqualTo(seq+1));var receipts=after.processedReceipts.Where(r=>r.actionSequence>seq).ToArray();Assert.That(receipts.Length,Is.EqualTo(1));
@@ -206,7 +211,7 @@ namespace DiceCraft.Tests
             Assert.That(after.hand.currentResults.Where(r=>ids.Contains(r.dieId)).All(r=>r.isLocked&&r.hasRolled),Is.True);
             Assert.That(after.hand.rollsRemaining,Is.EqualTo(before.hand.rollsRemaining));Assert.That(after.stage.remainingSubmissions,Is.EqualTo(before.stage.remainingSubmissions));
             Assert.That(after.diceRngState,Is.EqualTo(before.diceRngState));Assert.That(after.effectRngState,Is.EqualTo(before.effectRngState));Assert.That(after.shopRngState,Is.EqualTo(before.shopRngState));
-            Assert.That(HasActive("DragDieOrigin07")||HasActive("DieInsertion"),Is.False);
+            Assert.That(HasActive("DragShadow118")||HasActive("DropSlot118"),Is.False);
             string committed=StateJson();byte[] saved=File.ReadAllBytes(app.SaveLocation);
             ExecuteEvents.Execute(pointer.gameObject,data,ExecuteEvents.endDragHandler);AssertInteractionCheckpoint07(committed,saved,seq+1);
             Assert.That(InteractionLogLines07(log),Is.EqualTo(logged+1));

@@ -36,7 +36,7 @@ namespace DiceCraft.Tests
                         RefreshLayout11();
                         string scope = theme + "-" + percent;
                         yield return RolloutShot18(Path.Combine(folder, scope));
-                        AssertPressureHintLines16("进关前选择高压挑战：目标 ×1.5，过关奖励 10 金币（普通 5）。", scope);
+                        AssertPressureChoice118(scope, false);
                     }
                 }
             }
@@ -48,9 +48,26 @@ namespace DiceCraft.Tests
             }
         }
 
-        private void AssertPressureHintLines16(string expected, string scope)
+        /// <summary>V1.1.8 (D2): the two ways of a pressure stage are two rows that say their targets and rewards themselves, so
+        /// the sentence under them is gone. The row in use says so when the choice is open.</summary>
+        private void AssertPressureChoice118(string scope, bool open)
         {
-            var label = FindActive<TextMeshProUGUI>("PressureHint");
+            var card = FindActive<RectTransform>("CycleCard1");
+            Assert.That(card.GetComponentsInChildren<TextMeshProUGUI>(false).Any(t => t.name == "PressureHint"), Is.False, scope);
+            var view = app.Session.CycleView().Single(v => v.stageKind == "pressure");
+            foreach (var (id, title, target, reward) in new[] { ("Normal", "普通挑战", view.normalTarget, view.normalReward), ("Risk", "高压挑战", view.riskTarget, view.riskReward) })
+            {
+                var row = card.Find(open ? id : id + "Row"); Assert.That(row, Is.Not.Null, scope + "/" + id);
+                Assert.That(row.Find("OptionTitle").GetComponent<TextMeshProUGUI>().text, Is.EqualTo(title), scope);
+                var info = row.Find("OptionInfo").GetComponent<TextMeshProUGUI>();
+                Assert.That(info.text.Replace("\n", " · "), Is.EqualTo("目标 " + PlayerNumberFormat.Exact(target) + " · 奖励 " + reward + " 金币"), scope);
+                AssertPressureHintLines16(info, info.text.Replace("\n", ""), scope + "/" + id);
+                if (open) Assert.That(row.Find("Label").GetComponent<TextMeshProUGUI>().text, Is.EqualTo(id == "Normal" ? "✓ 已选择" : "选择挑战"), scope);
+            }
+        }
+
+        private void AssertPressureHintLines16(TextMeshProUGUI label, string expected, string scope)
+        {
             label.ForceMeshUpdate();
             Assert.That(label.GetParsedText().Replace("\n", ""), Is.EqualTo(expected), scope);
             Assert.That(label.isTextTruncated || label.isTextOverflowing, Is.False, scope);
@@ -70,7 +87,7 @@ namespace DiceCraft.Tests
                 Assert.That(ink[ink.Count - 1], Is.Not.EqualTo('（'), scope + "/" + new string(ink.ToArray()));
                 lines.Add(new string(ink.ToArray()));
             }
-            TestContext.WriteLine(scope + " PressureHint: " + string.Join(" / ", lines));
+            TestContext.WriteLine(scope + " pressure choice: " + string.Join(" / ", lines));
         }
 
         [UnityTest]
@@ -103,7 +120,7 @@ namespace DiceCraft.Tests
                         for (int i = 0; i < 3; i++) Rect16(dialog.Find("CycleCard" + i) as RectTransform,
                             86 + 488 * i, 96, 472, percent == 150 ? 592 : 452);
                         Assert.That(HasActive("Risk"), Is.False, "The intelligence dialog is read-only.");
-                        Assert.That(FindActive<TextMeshProUGUI>("CycleHint").text, Is.EqualTo("章初确定首领减益。可提前调构筑，或用破咒符、替罪羊解除"));
+                        Assert.That(FindActive<TextMeshProUGUI>("CycleHint").text, Is.EqualTo("首领的减益在每章开始时就定好。想解除它，用破咒符或替罪羊；想换一个，用贿赂首领。"));
                         yield return StageFrame16(theme + "-" + percent + "-intel", output, report, failures, dialog);
                         Click("CloseCycle");
                     }
@@ -120,17 +137,22 @@ namespace DiceCraft.Tests
                         Rect16(rules, 1496, 96, 392, 244);
                         Rect16(strip, 32, 352, 1448, percent == 150 ? 104 : 84);
                         Rect16(start, 1496, 976, 392, 96);
-                        Assert.That(-entry.anchoredPosition.y + entry.sizeDelta.y, Is.EqualTo(964).Within(.5));
-                        Assert.That(entry.anchoredPosition.y, Is.LessThanOrEqualTo(-340));
+                        // V1.1.8 (D2): the paper for the notes is there when there is a note: with a second card (their order), an altar, a scapegoat.
+                        Assert.That(entry.gameObject.activeSelf, Is.EqualTo(app.Session.State.controllers.Count > 1));
+                        if (entry.gameObject.activeSelf)
+                        {
+                            Assert.That(-entry.anchoredPosition.y + entry.sizeDelta.y, Is.EqualTo(964).Within(.5));
+                            Assert.That(entry.anchoredPosition.y, Is.LessThanOrEqualTo(-340));
+                        }
                         Assert.That(Enumerable.Range(0, 24).All(i => strip.GetComponentsInChildren<TextMeshProUGUI>()
                             .Any(t => t.name == "StageTickLabel" + i)), Is.True);
                         Assert.That(Button("StartStage").transform.Find("Arrow").GetComponent<Image>().sprite.name, Is.EqualTo("ui_icon_arrow"));
                         Assert.That(start.Find("Label").GetComponent<TextMeshProUGUI>().GetParsedText(), Is.EqualTo("开始第 2 关"));
                         for (int i = 0; i < 3; i++) Rect16(main.Find("CycleCard" + i) as RectTransform, 32 + 488 * i,
                             percent == 150 ? 468 : 448, 472, percent == 150 ? 592 : 452);
-                        AssertPressureHintLines16("高压挑战：目标 ×1.5，过关奖励 10 金币（普通 5）。", theme + "-" + percent);
+                        AssertPressureChoice118(theme + "-" + percent, true);
                         Assert.That(CardText10("CycleCard2", "ModifierText"), Is.EqualTo(app.Config.Modifier("B25").shortText));
-                        var sections = new List<Transform> { strip, entry, rules, start };
+                        var sections = new List<Transform> { strip, entry, rules, start }.Where(s => s.gameObject.activeSelf).ToList();
                         sections.AddRange(Enumerable.Range(0, 3).Select(i => main.Find("CycleCard" + i)));
                         var pluses = main.GetComponentsInChildren<TextMeshProUGUI>().Where(t => t.name == "Plus").ToArray();
                         foreach (var plus in pluses)

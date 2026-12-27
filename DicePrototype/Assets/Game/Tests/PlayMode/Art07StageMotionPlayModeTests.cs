@@ -67,7 +67,8 @@ namespace DiceCraft.Tests
                 Assert.That(entranceSamples,Is.Not.Empty);
                 foreach(var sample in entranceSamples)
                     Assert.That(sample.position,Is.EqualTo(settledY-sample.offset).Within(.01),"Rendered position must follow the real entrance offset.");
-                yield return StageMotionPointer07("Normal");Assert.That(motion.EnterSequence,Is.EqualTo(enters));Assert.That(motion.IsPlaying,Is.False);AssertInteractionCheckpoint07(before,disk,seq);
+                // V1.1.8 (D2): an ordinary stage has nothing to choose any more; the redraw a choice makes is asked for directly.
+                app.Refresh();yield return null;Assert.That(motion.EnterSequence,Is.EqualTo(enters));Assert.That(motion.IsPlaying,Is.False);AssertInteractionCheckpoint07(before,disk,seq);
                 yield return StageMotionPng07("stage-"+(reduce?"reduced":"normal")+"-settled");
                 yield return StageMotionPointer07("StartStage");Assert.That(app.Session.State.phase,Is.EqualTo("HandReady"));Assert.That(app.IsBusy,Is.False);
                 Assert.That(app.StageCardExitPlaying07,Is.True);Assert.That(app.StageCardExitDuration07,Is.EqualTo(reduce?.12f:.22f).Within(.0001));Assert.That(app.StageCardExitGraphicCount07,Is.GreaterThan(0));

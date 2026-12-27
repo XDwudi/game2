@@ -128,11 +128,11 @@ namespace DiceCraft.Tests
             Assert.That(File.Exists(file)||File.Exists(file+".backup")||File.Exists(archive),Is.False,"The incompatible active save, its backup and the earlier archive copy are deleted at startup.");
             Assert.That(Directory.GetFiles(saveDirectory,"*.legacy-schema*"),Is.Empty);
             Assert.That(HasActive("ContinueRun"),Is.False);Assert.That(InformationButton07("NewRun"),Is.EqualTo("开始新的一局"));
-            Assert.That(InformationText07("SavedSeed"),Is.EqualTo("暂无存档 · 开始你的第一局"));
+            Assert.That(HasActive("SavedSeed"),Is.False,"V1.1.8 (D5): without a run there is nothing to say about one.");
             foreach(int font in new[]{100})
             {
                 app.Refresh();Canvas.ForceUpdateCanvases();
-                AssertSettlementInk07(FindActive<TextMeshProUGUI>("SavedSeed"),V06ScreenRect(FindActive<RectTransform>("MenuPanel")));
+                AssertSettlementInk07(FindActive<TextMeshProUGUI>("MenuLabel"),V06ScreenRect(FindActive<RectTransform>("MenuPanel")));
                 AssertSettlementInk07(Button("NewRun").GetComponentInChildren<TextMeshProUGUI>(),V06ScreenRect((RectTransform)Button("NewRun").transform));
                 yield return app.StartCoroutine(CaptureEdge07("old-save-removed-menu-font"+font));
             }

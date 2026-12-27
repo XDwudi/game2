@@ -245,7 +245,9 @@ namespace DiceCraft.Tests
         private void AssertMenuForeground17(bool saved, bool hasMeasuredFloor = true)
         {
             Assert.That(HasActive("ContinueRun"), Is.EqualTo(saved));
-            Assert.That(FindActive<TextMeshProUGUI>("SavedSeed").text, Is.EqualTo(saved ? "第 1 关 · 0 金币" : "暂无存档 · 开始你的第一局"));
+            // V1.1.8 (D5): the line about the saved run is there only when there is one.
+            Assert.That(HasActive("SavedSeed"), Is.EqualTo(saved));
+            if (saved) Assert.That(FindActive<TextMeshProUGUI>("SavedSeed").text, Is.EqualTo("第 1 关 · 0 金币"));
             Assert.That(W11PrimaryColoured(Button(saved ? "ContinueRun" : "NewRun").targetGraphic.color));
             var mark = FindActive<RectTransform>("MenuWordmark");
             Assert.That(mark.Find("Title").GetComponent<Image>().sprite.name, Is.EqualTo("ui_wordmark_dicecraft"));

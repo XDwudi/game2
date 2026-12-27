@@ -17,7 +17,9 @@ namespace DiceCraft
         // ================================================================ die names (SHOP_LAYOUT 5.1)
         /// <summary>A die's title ("红面多 · 大点"), its subtitle ("点数和 24") and the 同款 tag of the second of two
         /// identical candidates.</summary>
-        public struct DieName14 { public string title,subtitle; public bool same; }
+        /// <remarks>V1.1.8 (D4): plain is the title without what only tells two candidates apart ("和 21"): the shelf draws all
+        /// the faces beside the name.</remarks>
+        public struct DieName14 { public string title,subtitle,plain; public bool same; }
         private static readonly string[] ColourWords14={"全蓝","蓝五面","蓝面多","红蓝各半","红面多","红五面","全红"};
         private static readonly string[] ColourWords117={"全蓝","蓝七面","蓝面多","蓝面多","红蓝各半","红面多","红面多","红七面","全红"};
         private static readonly string[] CountWords14={"","一","两","三","四","五","六","七","八"};
@@ -67,14 +69,14 @@ namespace DiceCraft
         private static DieName14[] DieTitles14(DieInstance[] dice,Func<DieInstance,GenerationConfig> marks)
         {
             var names=new DieName14[dice.Length];var titles=new List<string>[dice.Length];var extra=new List<string>[dice.Length];
+            string Title(int i)=>string.Join(" · ",titles[i]);
             for(int i=0;i<dice.Length;i++)
             {
                 var words=DieWords14(dice[i],marks(dice[i]),out string repeat);titles[i]=words.Take(2).ToList();
                 int sum=dice[i].faces.Sum(f=>f.permanentPip);
                 extra[i]=new List<string>();if(repeat!=null)extra[i].Add(repeat);extra[i].Add("和 "+sum.ToString(CultureInfo.InvariantCulture));
-                names[i]=new DieName14{subtitle="点数和 "+sum.ToString(CultureInfo.InvariantCulture)};
+                names[i]=new DieName14{subtitle="点数和 "+sum.ToString(CultureInfo.InvariantCulture),plain=Title(i)};
             }
-            string Title(int i)=>string.Join(" · ",titles[i]);
             IEnumerable<int[]> Ties()=>Enumerable.Range(0,dice.Length).GroupBy(Title,StringComparer.Ordinal).Where(x=>x.Count()>1).Select(x=>x.ToArray()).ToArray();
             foreach(var tie in Ties())foreach(int i in tie){string next=extra[i].FirstOrDefault(w=>!titles[i].Contains(w));if(next!=null)titles[i].Add(next);}
             foreach(var tie in Ties())

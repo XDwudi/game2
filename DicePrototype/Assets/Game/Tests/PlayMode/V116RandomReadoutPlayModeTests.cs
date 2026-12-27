@@ -88,9 +88,9 @@ namespace DiceCraft.Tests
                 app.SkipVisual();
                 yield return WaitForIdle();
                 Click("Controller_" + scene.controllers[0].instanceId);
-                string detail = InformationText07("CurrentBody");
+                string detail = InformationText07("CurrentBody").Replace("，\n", "，");
                 Assert.That(detail, Does.Contain("上一手抽到 " + copy + "（"));
-                Assert.That(detail, Does.Contain(mimic == 1 ? "×0.5、×1.5、×4 各 1 份" : "×1 有 3 份"));
+                Assert.That(detail, Does.Contain(mimic == 1 ? "×0.5、×1.5、×4 各约 11%" : "×1 约 33%"));
                 Click("CloseDialog");
                 Click("Controller_" + owner);
                 Assert.That(InformationText07("CurrentBody"), Does.Contain("上一手抽到 ×1（"));

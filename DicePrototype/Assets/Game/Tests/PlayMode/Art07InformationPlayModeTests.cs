@@ -103,7 +103,7 @@ namespace DiceCraft.Tests
             StartRun("70793");var scene=InformationScene07(Art07FixtureKind.SharedHalf);scene.randomOverrides.Clear();ApplyInformationScene07(scene);
             string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);var frozen=app.Session.PreviewSnapshot();
             string owner=app.Session.PreviewScoreRange().randomOwnerIds.Single();
-            Assert.That(InformationText07("Hand"),Does.Contain("随机结果范围"));Click("RandomPreview");
+            Assert.That(InformationText07("FormulaCaptionText11"),Does.Contain("随机结果范围"));Click("RandomPreview");
             Assert.That(InformationText07("RandomOwner"+owner+"Title"),Does.StartWith("错乱乘积（第 "));
             Assert.That(InformationText07("RandomOwner"+owner+"Body"),Is.EqualTo("提交时才抽取倍率，模仿它的卡用同一个结果。"));
             int[] choices=app.Config.Controller("C53").parameters.factorUnits2;

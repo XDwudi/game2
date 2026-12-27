@@ -65,7 +65,7 @@ namespace DiceCraft.Tests
             // V1.1 (W11): the post-score changes stay beside the record button.
             var income=app.Session.State.processedReceipts.Last().effects.Single(e=>e.kind=="SubmissionIncome");
             Assert.That(income.newValue,Is.Positive);
-            Assert.That(VisibleFinalText07("StableResultFactors07").text,Does.Contain("后置").And.Contain("提交得 +"+income.newValue+" 金币"));
+            Assert.That(VisibleFinalText07("StableResultFactors07").text,Does.Contain("提交得 +"+income.newValue+" 金币").And.Not.Contain("后置"));// V1.1.8: the player reads what happened, not our word for its order.
             Assert.That(Button("Factor4").transform.Find("Label").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("×0.5"));
             Click("StablePresentationDetails07");yield return null;Click("CloseDialog");
             Assert.That(app.StablePresentationResultVisible07,Is.True);Assert.That(GameSession.StateHash(app.Session.State),Is.EqualTo(state));CollectionAssert.AreEqual(save,File.ReadAllBytes(app.SaveLocation));

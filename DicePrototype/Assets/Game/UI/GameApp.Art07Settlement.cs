@@ -75,8 +75,7 @@ namespace DiceCraft
             float leftW = 816;
             var scrim = UiKit.Box(main,"SettlementScrim07",0,92,1920,988,new Color(0,0,0,.35f),true);
             SettlementSkipTarget07(scrim);
-            var bounds = boss ? new Rect(288,150,1344,660)
-                              : new Rect(520,176,880,620);
+            var bounds = SettlementSheet118(boss);
             var p = UiKit.PaperFrame(main,"Rewards",bounds.x,bounds.y,bounds.width,bounds.height,UiKit.Paper,UiKit.Ink,true);
             SettlementSkipTarget07(p);
             Color ink = LabelOn11(p,UiKit.Ink), muted = LabelOn11(p,PaperMuted071);
@@ -101,9 +100,9 @@ namespace DiceCraft
             value.rectTransform.anchoredPosition = new Vector2(start,0); value.rectTransform.sizeDelta = new Vector2(numW,totalH);
             UiKit.FitNumberInk21(value);
             unit.rectTransform.anchoredPosition = new Vector2(start+numW+8,0); unit.rectTransform.sizeDelta = new Vector2(unitW,totalH);
-            UiKit.Text(summary,"SettleGold15","金币 "+PlayerNumberFormat.Gold(r.goldBefore)+" → "+PlayerNumberFormat.Gold(r.goldAfter),0,152,leftW,40,24,ink,TextAlignmentOptions.Center);
+            // V1.1.8 (D3): the amount is said once; the wallet of the top bar shows what is held now. What paid nothing is not listed.
             var chips = SettlementRewardTerms15.Chips(r);
-            var chipRoots = DrawRewardChips15(summary,chips,leftW,208);
+            var chipRoots = DrawRewardChips15(summary,chips.Where(c=>c.amount>0||c.id=="SettlementBaseReward").ToList(),leftW,176);
             string note = exhausted ? "本关通过了，但你已经没有骰子，这一局结束。" : r.rewardVoided ? "首领减益：本关不发过关奖励和剩余提交奖励" : null;
             if (note != null) UiKit.Text(summary,"SettleNote15",note,0,332,leftW,40,20,exhausted?ink:CueOn11(p,UiKit.Danger),TextAlignmentOptions.Center);
             var detailButton = SolidButton11(p,"SettlementDetailsToggle15",showSettlementDetails15?"收起明细":"明细",32,538,220,60,

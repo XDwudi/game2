@@ -263,23 +263,12 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>Requirement 11: the shop step of the first-run guide points at one zone only. V1.1.7 S2 (F5): that zone is 卡牌
-        /// now (the first card), no longer 买骰子; the method keeps its name (the walk is PLAY_ART07_GuideLayoutShopPaper…).</summary>
+        /// (the first card), no longer 买骰子; V1.1.8 (C): it opens one card of it and the row the card is carried to. The method keeps its name.</summary>
         [UnityTest] public IEnumerator PLAY_V117_S1_GuidePointsAtTheDiceToBuy()
         {
-            PlayerPrefs.SetInt("art07.guideSeen",0);
-            var fixture=NewBoundaryFixture("v117-guide-shop");fixture.isDebug=false;fixture.debugWorkspace=false;
-            foreach(var die in fixture.dice)foreach(var face in die.faces){face.permanentPip=6;face.baseColor="blue";}
-            new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(fixture);
-            yield return LoadBootstrap();Click("ContinueRun");Click("StartStage");Click("Roll");app.SkipVisual();
-            foreach(var die in app.Session.State.dice)ClickDie(die.dieId);
-            Click("Confirm");yield return WaitForIdle();Click("Submit");app.SkipVisual();Click("EndStage");Click("SettlementContinue");
-            yield return new WaitForSecondsRealtime(.4f);
-            Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));GuideCheckLayout07(GuideCard117());
-            // The tip is what points; the stem may lie over the edge of the zone beside it.
-            Vector2 c=V06ScreenRect(FindActive<RectTransform>("GuideArrowTip")).center;
-            float Away(string zone){var r=V06ScreenRect(FindActive<RectTransform>(zone));return Vector2.Distance(c,new Vector2(Mathf.Clamp(c.x,r.xMin,r.xMax),Mathf.Clamp(c.y,r.yMin,r.yMax)));}
-            yield return ShopShot117("guide-shop");
-            foreach(string zone in AllZones117.Where(z=>z!="ControllerShelf"))Assert.That(Away("ControllerShelf"),Is.LessThan(Away(zone)),"the arrow's tip is nearer to "+zone+" than to 卡牌");
+            yield return GuideShop118("v117-guide-shop");GuideCheckLayout118(GuideCard118(),"BuildRow");yield return ShopShot117("guide-shop");
+            foreach(string zone in AllZones117.Where(z=>z!="ControllerShelf"))
+            {Vector2 at=V06ScreenRect(FindActive<RectTransform>(zone)).center;Assert.That(GuideRings118().Any(r=>r.Contains(at)),Is.False,zone+" stays in the shade");}
         }
 
         /// <summary>Requirement 4: while a face is chosen the veil lies over the zones of the lower left, the panel stands in place

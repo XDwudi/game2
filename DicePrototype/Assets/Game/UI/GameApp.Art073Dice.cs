@@ -48,20 +48,9 @@ namespace DiceCraft
             var view = UiKit.Component<Art073DieView>(rect.gameObject);
             var owner = DiceOwner114(inModal);
             view.Bind(owner, slot, die, size, owner.FaceToCamera073(die, restFace, -27f, 33f),
-                () => inModal ? modal : !inMenu && !CoveredByGuide073(rect), clip, true, spin);
+                () => inModal ? modal : !inMenu, clip, true, spin);
             view.clicked = click; view.faceClicked = faceClick; view.turned = null;
             return view;
-        }
-
-        /// <summary>
-        /// Interface dice are drawn above the whole screen layer. The first-run guide paper lives in that
-        /// layer, so a die it covers must step aside instead of showing through the paper.
-        /// </summary>
-        private bool CoveredByGuide073(RectTransform cell)
-        {
-            if (!guide07 && !guideDockTailHold07) return false;
-            var paper = GuideElement07("FirstRunGuide"); if (paper == null) return false;
-            return GuideBounds07(paper).Overlaps(GuideBounds07(cell));
         }
 
         /// <summary>Soft floor shadow under an interface die (the dice texture itself carries no shadow).</summary>

@@ -18,8 +18,8 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "DicePrototype/Assets/Game/Data/P0Config.json"
-GUIDE = "docs/PLAYER_README_V117.txt"
-NOTES = "docs/specs/v117/RELEASE_NOTES.md"
+GUIDE = f"docs/PLAYER_README_{evidence.LINE.upper()}.txt"
+NOTES = f"docs/specs/{evidence.LINE}/RELEASE_NOTES.md"
 UNSETTLED = "待定稿"  # Marks a number of the player texts that waits for the final configuration.
 SLOTS = rf"(?:{UNSETTLED}| ?\d+ 个起，最多 \d+ 个)"
 
@@ -75,7 +75,7 @@ def check(root):
     config = evidence.load(root / CONFIG)
     found = [f"{path}: expected {p}" for path in (GUIDE, NOTES) for p in problems(path, read(root, path), config)]
     if found:
-        raise ValueError("The player texts differ from the configuration (tools/v117_player_texts.py write):\n" + "\n".join(found))
+        raise ValueError(f"The player texts differ from the configuration (tools/{evidence.LINE}_player_texts.py write):\n" + "\n".join(found))
 
 
 def write(root):

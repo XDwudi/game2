@@ -30,7 +30,8 @@ namespace DiceCraft.Tests
                         app.Refresh();yield return null;
                         var hand=FindActive<TextMeshProUGUI>("Hand");
                         if(kind==Art07FixtureKind.MaximumTable){Assert.That(hand.text,Does.Contain("＋顺子"));Assert.That(hand.text,Does.Contain("混色"));}
-                        if(kind==Art07FixtureKind.SharedHalf)Assert.That(hand.text,Does.Contain("随机结果范围"));
+                        // V1.1.8 (D1): the note about a random result stands over the formula, not behind the hand's name.
+                        if(kind==Art07FixtureKind.SharedHalf)Assert.That(FindActive<TextMeshProUGUI>("FormulaCaptionText11").text,Does.Contain("随机结果范围"));
                         // V1.1 (W11, PLAY_LAYOUT 3 and 8): the expected hand is on the submission tray's info panel, the factors
                         // are chips (name and value) in the formula row, a x1 factor has no chip, and the total closes the row.
                         var final=FindActive<TextMeshProUGUI>("FinalScore");

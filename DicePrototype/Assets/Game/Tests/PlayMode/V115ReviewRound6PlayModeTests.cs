@@ -165,14 +165,12 @@ namespace DiceCraft.Tests
             Click("NewRun"); yield return Art073Settle(.2f);
             HairlinesDrawn115("new-run dialog", failures, "StartRulesRule", "Lip");
             Click("CloseDialog"); yield return Art073Settle(.2f);
-            // Review round 7: the handbook's colour and rules pages, whose dividers had no frozen pixels.
+            // V1.1.8 (DEEP_PAGES 3): the handbook has no dividers any more; the line left is the ground of the red group's columns,
+            // and its small tiles are the examples of the hands.
             Click("MenuHandbook"); yield return Art073Settle(.3f);
+            yield return CheckPipTileEdges115("handbook-hands", failures, FindActive<RectTransform>("HandbookScroll"));
             Click("HandbookColors"); yield return Art073Settle(.3f);
-            HairlinesDrawn115("handbook colours", failures, "Divider");
-            yield return CheckLinePixels115("handbook-colors", failures, "Divider", "HandbookRow_");
-            Click("HandbookRules09"); yield return Art073Settle(.3f);
-            HairlinesDrawn115("handbook rules", failures, "Rule09Divider0");
-            yield return CheckLinePixels115("handbook-rules", failures, "Rule09Divider");
+            yield return CheckLinePixels115("handbook-colors", failures, "RedGround118");
             Click("CloseDialog"); yield return Art073Settle(.2f);
             StartRun("115601");
             // The 牌型精研 loot with scatter, 全蓝 and pair (round 6 saw the scatter and pair edges missing at 720p).

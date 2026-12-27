@@ -109,7 +109,7 @@ namespace DiceCraft.Tests
                 var s = app.Session.State;
                 Number116Seen(Label116("Target"), "/ " + PlayerNumberFormat.Exact(s.stage.target), scope + " top bar target", errors);
                 Number116Seen(Label116("StageScore"), PlayerNumberFormat.Exact(s.stage.score), scope + " top bar score", errors);
-                Number116Seen(Label116("StageGoal11"), PlayerNumberFormat.Exact(s.stage.target), scope + " stage card goal", errors);
+                Number116Seen(Label116("GoalGap11"), PlayerNumberFormat.Exact(s.stage.target), scope + " what is still missing", errors); // V1.1.8 (D1): nothing scored yet, so the whole target
             });
             yield return StopBySubmissions116();
             AssertStopped116(91, 90, RecordLine116(90), false);
@@ -122,7 +122,7 @@ namespace DiceCraft.Tests
                 SeenLabel116(message, scope + " message", errors, false);
                 var best = FindActive<RectTransform>("EndMaximumScore").Find("Value").GetComponent<TextMeshProUGUI>();
                 Number116Seen(best, PlayerNumberFormat.Exact(s.highestHandScore), scope + " highest hand", errors);
-                foreach (string cell in new[] { "EndTotalScore", "EndClearRatio111", "EndMaximumMultiplier" })
+                foreach (string cell in new[] { "EndTotalScore", "EndMaximumMultiplier" })
                     SeenLabel116(FindActive<RectTransform>(cell).Find("Value").GetComponent<TextMeshProUGUI>(), scope + " " + cell, errors, false);
             });
             yield return ShotW7d116("endless-g31-stopped", false);

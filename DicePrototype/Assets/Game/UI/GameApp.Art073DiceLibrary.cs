@@ -62,7 +62,7 @@ namespace DiceCraft
             var face=sheetDie073.faces.First(f=>DiceTable.FaceIndex(f.faceId)==facing);int at=Array.IndexOf(sheetDie073.faces,face);
             // v1.1 (W09, text proposal 3): one decimal, the precision of the probability table.
             string chance=sheetUnits073!=null&&at>=0&&at<sheetUnits073.Length?"\n掷出概率 "+PlayerNumberFormat.Percent(sheetUnits073[at],10000):"";
-            sheetFacing073.text="正对你的是第 "+(facing+1)+" 面\n"+FaceSummary07(face)+(sheetDie073.isGlass?" · 玻璃骰":"")+chance;
+            sheetFacing073.text="第 "+(facing+1)+" 面\n"+FaceSummary07(face)+(sheetDie073.isGlass?" · 玻璃骰":"")+chance;
             if(face.baseWeight>1) sheetFacing073.text+="\n"+WeightMarkHint114;
             var scroll=sheetFacing073.GetComponentInParent<UnityEngine.UI.ScrollRect>();
             float height=FitHeight(sheetFacing073,scroll.viewport.rect.height);
@@ -75,7 +75,7 @@ namespace DiceCraft
         /// </summary>
         private void DrawFaceChips073(Transform parent,DieInstance die,string currentFace,string selectedFace,Action<string> select,bool readOnly)
         {
-            UiKit.Text(parent,"FaceLegend",readOnly?"改造整颗骰子，不用选面":"点骰面旋转查看 · 白点标出本手朝上的面",848,108,600,40,UiKit.ReadableSize114(19.5f),UiKit.Muted);
+            UiKit.Text(parent,"FaceLegend",readOnly?"改造整颗骰子，不用选面":"点一面，骰子就转过去"+(string.IsNullOrEmpty(currentFace)?"":"；白点是这一手朝上的面"),848,108,600,40,UiKit.ReadableSize114(19.5f),UiKit.Muted);
             void FaceClicked(string id)
             {
                 if(select!=null){select(id);return;}
@@ -108,7 +108,7 @@ namespace DiceCraft
             sheetFacingShown073=-2;UpdateSheetFacing073();
             int sides=die.faces.Length;
             UiKit.Text(parent,"FacingHint073",(EightSided117(die)?"八面骰 · ":"")+"相对的面："+string.Join("、",Enumerable.Range(1,sides/2).Select(n=>n+" 和 "+(sides+1-n))),848,386,600,40,UiKit.ReadableSize114(19.5f),UiKit.Muted);
-            var legend=UiKit.FlatButton(parent,"StyleLegend073","骰子样式说明",1248,432,200,60,ShowDiceStyleLegend073,!IsBusy);
+            var legend=UiKit.FlatButton(parent,"StyleLegend073","骰子有哪几种",1248,432,200,60,ShowDiceStyleLegend073,!IsBusy);
             NoWrap11(legend.transform.Find("Label").GetComponent<TextMeshProUGUI>());
         }
         /// <summary>V1.1.7 (A2): whether a die is eight-sided. The rules answer.</summary>
@@ -127,7 +127,7 @@ namespace DiceCraft
             var label=button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
             label.text="查看骰子";label.fontSize=15;label.textWrappingMode=TextWrappingModes.NoWrap;
             label.rectTransform.anchoredPosition=new Vector2(2,-(size-36));label.rectTransform.sizeDelta=new Vector2(size-4,26);
-            Art07AttachTooltip(button,"view-dice","查看骰子","查看你每颗骰子的每一面。","",null);
+            Art07AttachTooltip(button,"view-dice","查看骰子","看每颗骰子的每一面。","",null);
         }
     }
 }

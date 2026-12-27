@@ -37,8 +37,8 @@ namespace DiceCraft
                 // Freeze the current layout, not an in-between pose beside already-final labels.
                 table.FinishLayoutTransitions();
                 AlignSettlementBackdrop07();
-                var roots=FrozeRoots15(main);
-                var dice=ViewState.dice.Select(d=>table.GetFaceOrientation(d.dieId)).Where(t=>t!=null&&t.gameObject.activeInHierarchy);
+                var under=UnderSheet118(ViewState);var roots=FrozeRoots15(main,under);
+                var dice=ViewState.dice.Where(d=>!under.Contains(d.dieId)).Select(d=>table.GetFaceOrientation(d.dieId)).Where(t=>t!=null&&t.gameObject.activeInHierarchy);
                 settlementBackdrop07.Capture(roots,dice,table.transform);
             }
             catch(Exception ex)
@@ -85,12 +85,26 @@ namespace DiceCraft
         private static readonly HashSet<string> BackdropOmissions15=new HashSet<string>(StringComparer.Ordinal)
         {
             "Stats07","ScorePanel","Pause","Handbook","PreviousSubmission","DebugWorkspace","DebugMark",
-            "Roll","Confirm","Clear","Submit","EndStage","Skip","ActionReason","ActionReasonUnderlay",
+            "Roll","Confirm","Clear","Submit","EndStage","Skip","ActionReason","ActionReasonUnderlay","DismissBoundaryHint07",
             "Settle11","Qualified","QualifiedContinueIncome","GoalGap11","GoalGapLabel11","GoalReward11"
         };
-        private static RectTransform[] FrozeRoots15(RectTransform root)
+        /// <summary>The settlement sheet (design units): the boss's receipt is wider.</summary>
+        private static Rect SettlementSheet118(bool boss)=>boss?new Rect(288,150,1344,660):new Rect(520,176,880,620);
+        /// <summary>V1.1.8 (E5): the pool dice the sheet would cut or hide; they and their marks are left out of the frozen table.</summary>
+        private HashSet<string> UnderSheet118(RunState state)
         {
-            return root.Cast<Transform>().OfType<RectTransform>().Where(r=>r.gameObject.activeInHierarchy&&
+            var sheet=SettlementSheet118(Slot116(state.stage.stageIndex)?.IsBoss==true);var under=new HashSet<string>(StringComparer.Ordinal);
+            foreach(var die in dieCenters)
+            {
+                if(lockedSlotRects07.ContainsKey(die.Key))continue;
+                float scale=dieScales118.TryGetValue(die.Key,out var s)?s:1,x=scale*72,y=scale*72;
+                if(new Rect(sheet.x-x,sheet.y-y,sheet.width+2*x,sheet.height+2*y).Contains(die.Value))under.Add(die.Key);
+            }
+            return under;
+        }
+        private static RectTransform[] FrozeRoots15(RectTransform root,HashSet<string> under)
+        {
+            return root.Cast<Transform>().OfType<RectTransform>().Where(r=>r.gameObject.activeInHierarchy&&!under.Any(id=>r.name.EndsWith(id,StringComparison.Ordinal))&&
                 !BackdropOmissions15.Contains(r.name)&&!r.name.StartsWith("QualifiedReward",StringComparison.Ordinal)).ToArray();
         }
 
@@ -150,14 +164,15 @@ namespace DiceCraft
                     number.gameObject.SetActive(false);TabLabel11(chip,"Ordinal",(i+1).ToString(),16,LabelOn11(chip));
                 }
                 table.FinishLayoutTransitions();Canvas.ForceUpdateCanvases();
-                var poses=saved.dice.Select(d=>table.GetFaceOrientation(d.dieId)).Where(p=>p!=null&&p.gameObject.activeInHierarchy);
+                var under=UnderSheet118(saved);
+                var poses=saved.dice.Where(d=>!under.Contains(d.dieId)).Select(d=>table.GetFaceOrientation(d.dieId)).Where(p=>p!=null&&p.gameObject.activeInHierarchy);
                 var aliases=new Dictionary<string,string>(StringComparer.Ordinal);int poolIndex=0;
                 foreach(var die in saved.dice.OrderBy(d=>d.createdSerial))
                 {
                     int slot=hand.orderedLockedIds.IndexOf(die.dieId);
                     aliases[die.dieId]=slot>=0?"$static-preview:settlement-locked-"+slot:"$static-preview:settlement-pool-"+poolIndex++;
                 }
-                settlementBackdrop07.Capture(FrozeRoots15(stage),poses,table.transform,aliases);
+                settlementBackdrop07.Capture(FrozeRoots15(stage,under),poses,table.transform,aliases);
             }
             finally
             {

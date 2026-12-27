@@ -30,7 +30,7 @@ namespace DiceCraft.Presentation
     public static class ShopLootView116
     {
         public const string MergeWordShop = "购买即合成钻石";
-        public const string MergeWordLoot = "选择即合成钻石";
+        public const string MergeWordLoot = "领取即合成钻石";
         public const string DiamondHeldWord = "已有钻石";
 
         // ---------------------------------------------------------------- the reminder (DEV_PLAN 4.5)
@@ -101,11 +101,11 @@ namespace DiceCraft.Presentation
             lines.enchantments = "钻石卡上的附魔：" + (kept.Length == 0 ? "无" : string.Join("、", kept.Select(enchantShort)));
             var cash = p.cashOut ?? Array.Empty<MergeCashOut>();
             if (p.cashOutGold > 0 || cash.Length > 0)
-                lines.cashOut = "重复的附魔折成 " + p.cashOutGold.ToString(CultureInfo.InvariantCulture) + " 金币（" + string.Join("、", cash.Select(c => enchantShort(c.enchantmentId))) + "）";
+                lines.cashOut = "重复的附魔换成 " + p.cashOutGold.ToString(CultureInfo.InvariantCulture) + " 金币（" + string.Join("、", cash.Select(c => enchantShort(c.enchantmentId))) + "）";
             if (p.hasReading)
             {
                 string reading = CardFaceView116.GrowthReading(cfg, view.definitionId, 2, new ControllerDynamicState { growth = p.growth, growthCatchup = p.growthCatchup }, false);
-                if (!string.IsNullOrEmpty(reading)) lines.growth = "成长值取三张中最高的一份，钻石读数 " + reading;
+                if (!string.IsNullOrEmpty(reading)) lines.growth = "成长取三张里最高的一份，合成后是 " + reading;
             }
             lines.cardsBefore = row.Count; lines.cardsAfter = p.controllerCountAfter;
             lines.slotsBefore = ControllerRules.OrdinaryUsed(row, cfg);
@@ -115,7 +115,7 @@ namespace DiceCraft.Presentation
         }
         /// <summary>"买下后：共 6 → 5 张，空出 1 个栏位" (a loot card: "选择后"); "栏位不变" when no ordinary slot is freed.</summary>
         public static string CountLine(bool loot, int before, int after, int freed)
-            => (loot ? "选择后" : "买下后") + "：共 " + before.ToString(CultureInfo.InvariantCulture) + " → " + after.ToString(CultureInfo.InvariantCulture) + " 张，"
+            => (loot ? "领取后" : "买下后") + "：共 " + before.ToString(CultureInfo.InvariantCulture) + " → " + after.ToString(CultureInfo.InvariantCulture) + " 张，"
                + (freed > 0 ? "空出 " + freed.ToString(CultureInfo.InvariantCulture) + " 个栏位" : "栏位不变");
         /// <summary>
         /// The held copies in the purchase text, from the session's view (8-a, 8-b): "已有 1 张同名卡牌；买下后共 2 张，每张各自

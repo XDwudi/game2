@@ -3,9 +3,9 @@
     {
       "rule": "dev-engine-label",
       "file": "DicePrototype/Assets/Game/UI/GameApp.V05.cs",
-      "location": "275:25",
+      "location": "123:25",
       "text": "美术 {…} / 发行 {…}\n玩法 {…} / 存档 schema {…}\nUnity {…} / {…}\n源码 {…}\n配置 SHA-256\n{…}\n黄金样例 SHA-256\n{…}",
-      "reason": "ShowBuildVersion 的“版本与构建”页，DEV_PLAN §6 TX-02 明确允许开发版本信息；只豁免这条完整文字中的 schema 标签。"
+      "reason": "ShowBuildVersion 的“关于”页（V1.1.8 以前叫“版本与构建”），DEV_PLAN §6 TX-02 明确允许开发版本信息；只豁免这条完整文字中的 schema 标签。"
     },
     {
       "rule": "dev-engine-label",
@@ -24,7 +24,7 @@
     {
       "rule": "dev-engine-label",
       "file": "DicePrototype/Assets/Game/UI/GameApp.Art07Settings.cs",
-      "location": "195:45",
+      "location": "199:45",
       "text": "调试口令",
       "reason": "UI_REWRITES §2.13、§2.15。DrawDebugAccess07 仅在 DebugAccessVisible11 为真时绘制，默认设置不显示开发者入口。"
     },
@@ -45,7 +45,7 @@
     {
       "rule": "dev-engine-label",
       "file": "DicePrototype/Assets/Game/UI/GameApp.Play11.cs",
-      "location": "163:85",
+      "location": "167:85",
       "text": "调试对局",
       "reason": "UI_REWRITES §2.15。桌面标识要求真实的独立调试工作区，练习优先显示“练习模式”。"
     },

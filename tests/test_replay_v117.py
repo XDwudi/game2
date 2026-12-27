@@ -24,7 +24,13 @@ from tools import v117_record_traces as recorder
 pack = replay.pack
 evidence = replay.evidence
 ROOT = pack.ROOT
-CONFIG = ROOT / pack.delivery.CONFIG
+# V1.1.8 (docs/specs/v118/TEST_CHANGES.md): the game files moved on to tools/v118_config.py. The recordings and the list of
+# differences of p1.1.7 belong to the configuration that shipped, so they are compared with that commit's file. The recordings
+# of the active configuration are checked by tests/test_v118_replay.py.
+SHIPPED = "5ed382d3ca4c33901af4f5131d199c58a4a31d6c"  # p1.1.7-rc.1
+SHIPPED_FOLDER = tempfile.TemporaryDirectory()
+CONFIG = Path(SHIPPED_FOLDER.name).resolve() / "P0Config.json"
+CONFIG.write_bytes(subprocess.check_output(["git", "show", SHIPPED + ":" + pack.delivery.CONFIG], cwd=ROOT))
 
 
 def git(root, *args):
@@ -53,7 +59,7 @@ class TraceTests(Recorded):
     def test_the_difference_list_rebuilds_the_configuration_from_the_shipped_one(self):
         before = json.loads(subprocess.check_output(["git", "show", replay.BASE + ":" + pack.delivery.CONFIG], cwd=ROOT))
         diff = evidence.load(ROOT / replay.DIFF)
-        self.assertEqual(diff, replay.config_diff(ROOT))
+        self.assertEqual(diff, replay.config_diff(ROOT, CONFIG))
         self.assertEqual(hashlib.sha256(CONFIG.read_bytes()).hexdigest(), diff["afterSha256"])
         paths = [row["path"] for row in diff["changes"]]
         self.assertEqual(len(paths), len(set(paths)))
@@ -88,6 +94,7 @@ class TraceTests(Recorded):
         self.assertEqual([replay.THEMES] + [("default",)] * 8, replay.theme_schedule(self.traces))
 
     def test_release_replays_exactly_the_nine_recordings(self):
+        diff = replay.config_diff
         with patch.object(replay, "collect", return_value={}) as collect, patch("builtins.print"), \
                 patch("sys.argv", ["replay", "--release", "--out", "evidence/v117/replays/unittest"]):
             replay.main()
@@ -95,6 +102,7 @@ class TraceTests(Recorded):
         self.assertIs(True, collect.call_args.kwargs["release"])
         output = io.StringIO()
         with patch("sys.argv", ["replay", "--check-inputs"]), contextlib.redirect_stdout(output), \
+                patch.object(replay, "config_diff", side_effect=lambda root: diff(root, CONFIG)), \
                 patch.object(subprocess, "run", wraps=subprocess.run) as run, patch.object(replay, "collect", side_effect=AssertionError("no replay")):
             replay.main()
         self.assertEqual({"git"}, {call.args[0][0] for call in run.call_args_list}, "only Git is asked for the old configuration")
@@ -239,10 +247,10 @@ class PlayerReportTests(Recorded):
         self.root = Path(temp.name).resolve()
         for name in (pack.delivery.CONFIG, "tools/v11_text/glossary_rules.json"):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
-            (self.root / name).write_bytes((ROOT / name).read_bytes())
+            (self.root / name).write_bytes((CONFIG if name == pack.delivery.CONFIG else ROOT / name).read_bytes())
         self.folder = self.root / "run"
         self.folder.mkdir()
-        identity = {**pack.delivery.build_identity(ROOT, "a" * 40)}
+        identity = {**pack.delivery.build_identity(ROOT, "a" * 40), "contentConfigSha256": pack.delivery.sha(CONFIG)}
         self.proof = {"identity": identity, "buildGuid": "b" * 32}
 
     def report(self, name):

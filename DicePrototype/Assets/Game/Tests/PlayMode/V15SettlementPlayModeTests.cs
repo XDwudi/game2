@@ -53,7 +53,7 @@ namespace DiceCraft.Tests
             // stages send the same kinds of command as the p1.1.5 trace did.
             // p1.1.7 (v117 TEST_CHANGES P1-02): the first-tier release trace of p1.1.7. tools/v117_record_traces.py takes a seed for
             // it only when the first three stages send nothing else and stages 1 and 3 are ended by the player ("plain-opening").
-            var path=Path.Combine(Application.dataPath,"..","..","evidence","v117","balance","p117_D1_std_main.json");
+            var path=Path.Combine(Application.dataPath,"..","..","evidence","v118","balance","p117_D1_std_main.json");
             var trace=JsonUtility.FromJson<ReceiptTrace15>(File.ReadAllText(path));
             Assert.That(trace.configVersion,Is.EqualTo(app.Config.configVersion));
             Assert.That(trace.steps[0].kind,Is.EqualTo("NewRun"));
@@ -192,7 +192,8 @@ namespace DiceCraft.Tests
             Assert.That(app.SettlementBackdropFromHistory07,Is.True);
             Assert.That(board.Find("SubmitBudgetValue").GetComponent<TextMeshProUGUI>().text,Is.EqualTo("0"));
             Assert.That(board.Find("RollBudgetValue").GetComponent<TextMeshProUGUI>().text,Is.EqualTo((afterRoll+1).ToString()));
-            Assert.That(InformationText07("SettlementUnusedReward"),Does.Contain("剩余提交 0 次"));
+            // V1.1.8 (D3): a reward of nothing has no chip. The zero is in the settlement's own receipt (above) and on the board.
+            Assert.That(HasActive("SettlementUnusedReward"),Is.False);Assert.That(settled.lastStageSettlement.unusedSubmissionReward,Is.Zero);
             yield return WriteReceiptShot15("automatic-zero-unused-extra-roll-cold");
         }
 

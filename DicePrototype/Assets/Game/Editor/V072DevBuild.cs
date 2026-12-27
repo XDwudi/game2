@@ -21,7 +21,7 @@ namespace DiceCraft.Editor
 
         // V1.1.7 (S2, F6): the release profiles are no longer Development builds. The fixture tools that need the debug entrance
         // or Unity's development player (PlayerVerification.V06, Art07ScreenRecorder, Art07ResourceDiagnostic) take this one.
-        public static void BuildVerification117() => BuildAt(FreshOutput("v117/verification-build"),BuildOptions.Development);
+        public static void BuildVerification118() => BuildAt(FreshOutput("v118/verification-build"),BuildOptions.Development);
 
         // A disposable Player for checking V1.1.6's new command routes before the release freeze.
         // Never reuse a previous milestone's output or write into Builds/ or Releases/.

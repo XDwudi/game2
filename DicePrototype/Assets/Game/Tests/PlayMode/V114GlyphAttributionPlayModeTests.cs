@@ -304,6 +304,12 @@ namespace DiceCraft.Tests
                 foreach(string role in new[]{"CustomName","CustomPrice","CustomNote","CustomShort"})
                 {
                     string path=ScenePath114(tile)+"/"+role+id;
+                    // V1.1.8 (DEEP_PAGES 2): the note is the reason an upgrade cannot be bought; one that can be bought has none.
+                    if(role=="CustomNote"&&!(tile.Find(role+id) is Transform note&&note.gameObject.activeInHierarchy))
+                    {
+                        if(app.Session.CustomDieUpgradeOptions().Single(o=>o.upgradeId==id).error!=null)frame.issues.Add("RES02 no reason on an upgrade that cannot be bought "+path);
+                        continue;
+                    }
                     var label=frame.textAttribution.SingleOrDefault(t=>t.path==path);
                     if(label==null||label.truncated||label.characters.Count==0||label.characters.Any(c=>c.inkPixels==0))
                     {frame.issues.Add("RES02 incomplete upgrade-grid label "+path);continue;}

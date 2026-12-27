@@ -59,23 +59,22 @@ namespace DiceCraft
         {
             var p=Art07Modal(NameOf(item.contentId),480,180,960,720);Icon(p,item.contentId,24,112,176);
             var list=PaperDetailScroll071(p,"ItemDetail",232,104,704,492);float y=0;
-            Art07DetailSection(list,"Skill","道具效果",PlayerRules11(item.contentId),ref y,672,true);
-            string window=Config.Consumable(item.contentId).window;
-            Art07DetailSection(list,"Window","何时能用",window=="Selecting"?"掷骰后且锁定了至少 1 颗骰子":window=="HandReady"?"本手第一次掷骰前":"本手任何时候",ref y,672,true);
+            DetailLead118(list,"Skill","效果",ShortText11(item.contentId),ref y,672);
             // v1.1.1 (W7b, RULES_DELTA 8): the key ring has no command of its own. Its 使用 asks the player to point at a
             // locked die; the 撤回 button there sends UnlockDie, and the rules pick the source. Whether it can be used
             // now is the session's unlock quote.
             bool keyRing=item.contentId=="I13";
             string reason=selling?null:ItemRefusal117(item);
-            if(keyRing&&!selling)Art07DetailSection(list,"Usage111","用法",KeyRingUsage111(item),ref y,672,true);
-            Art07DetailSection(list,"UseState",selling?"出售结果":"当前状态",selling?"卖出得 1 金币。":reason??(Config.Consumable(item.contentId).initialUses>1?"现在可以使用（还剩 "+item.usesRemaining+" 次，用完才消失）。":"现在可以使用（用后消失）。"),ref y,672,true); // p1.1.1 (W7a): the key ring has several uses
+            if(!selling)DetailRows118(list,"UseState","现在",new[]{reason??(Config.Consumable(item.contentId).initialUses>1?"可以用，还剩 "+item.usesRemaining+" 次":"可以用，用完就消失")},ref y,672); // p1.1.1 (W7a): the key ring has several uses
+            if(keyRing&&!selling)DetailRows118(list,"Usage111","怎么用",KeyRingUsage111(item).Split('\n'),ref y,672);
+            DetailRows118(list,"Rules118","说明",MoreRows118(item.contentId),ref y,672);
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
             if(selling)
             {
                 UiKit.Button(p,"Sell","卖出 +1 金币",24,628,912,64,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Sell,itemInstanceId=item.instanceId});},!IsBusy);
                 UiKit.Outline(p,"SellOutline",24,628,912,64,UiKit.Red,2);
             }
-            else UiKit.ActionButton(p,"Use",reason!=null?"当前不能使用":keyRing?"去选要撤回的骰子":"使用道具",24,628,912,64,()=>
+            else UiKit.ActionButton(p,"Use",reason!=null?"现在不能用":keyRing?"去选要撤回的骰子":"使用",24,628,912,64,()=>
             {
                 if(keyRing)ArmKeyRing111();
                 else if(item.contentId=="I03")RemoteTargets(item);
@@ -167,7 +166,12 @@ namespace DiceCraft
             Icon(p,offer.contentId,24,112,176);
             if(offer.category=="controller")EnchantBadge(p,offer.controller.enchantmentId,160,102,40);
             var list=PaperDetailScroll071(p,"OfferDetail",232,104,704,492);float y=0;
-            Art07DetailSection(list,"Skill","效果",PlayerRules11(offer.contentId),ref y,672,true);
+            if(offer.category=="hand_upgrade")DetailHand118(list,offer,ref y,672);
+            else
+            {
+                DetailLead118(list,"Skill","效果",ShortText11(offer.contentId),ref y,672);
+                DetailRows118(list,"Rules118","说明",MoreRows118(offer.contentId),ref y,672);
+            }
             if(offer.category=="controller")
             {
                 Art07DetailSection(list,"Enchant","附魔",EnchantLabel(offer.controller.enchantmentId),ref y,672,true);
@@ -175,12 +179,12 @@ namespace DiceCraft
                 Art07DetailSection(list,"Capacity","买下后",ControllerPurchaseText(offer)+(offerState.Length==0?"":"\n"+offerState),ref y,672,true);
             }
             // V1.1 W14 (UI_REWRITES Shop.cs:134): what the purchase does, in the player's words.
-            else Art07DetailSection(list,"Category","作用范围",offer.category=="consumable"?$"买下放进道具栏（{ViewState.inventory.Count}/{ViewState.consumableSlots}），用一次就消失。":"买下立即生效，持续到本局结束。",ref y,672,true);
+            else DetailRows118(list,"Category","买下后",new[]{offer.category=="consumable"?$"放进道具栏（现在 {ViewState.inventory.Count}/{ViewState.consumableSlots}）":"马上生效，整局有效"},ref y,672);
             string error=PlayerShopReason16(Session.PurchaseError(offer.offerId),offer);
             // v1.1 (W09): gold with thousands separators, "金币" instead of 余额 (text proposal 2.2); W14: 价格：5 金币（你有 7）.
-            Art07DetailSection(list,"Price","价格",(!string.IsNullOrEmpty(offer.groupId)?"免费领取":"价格："+Session.GetOfferPrice(offer)+" 金币（你有 "+PlayerNumberFormat.Gold(ViewState.gold)+"）")+(error==null?"":"\n"+error),ref y,672,true);
+            DetailRows118(list,"Price","价格",new[]{!string.IsNullOrEmpty(offer.groupId)?"免费":Session.GetOfferPrice(offer)+" 金币（你有 "+PlayerNumberFormat.Gold(ViewState.gold)+"）",error},ref y,672);
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
-            UiKit.ActionButton(p,"ConfirmPurchase",offer.sold?(string.IsNullOrEmpty(offer.groupId)?"已购买":"已领取"):!string.IsNullOrEmpty(offer.groupId)?"免费领取":"支付 "+Session.GetOfferPrice(offer)+" 并购买",24,628,912,64,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Buy,offerId=offer.offerId});},UiKit.Gold,error==null&&!IsBusy);
+            UiKit.ActionButton(p,"ConfirmPurchase",offer.sold?(string.IsNullOrEmpty(offer.groupId)?"已购买":"已领取"):!string.IsNullOrEmpty(offer.groupId)?"免费领取":"花 "+Session.GetOfferPrice(offer)+" 金币购买",24,628,912,64,()=>{CloseModal();Send(new SessionCommand{kind=CommandKind.Buy,offerId=offer.offerId});},UiKit.Gold,error==null&&!IsBusy);
         }
         private void ShowStudy() => StudyPicker114();
         private void TargetDie(ShopOffer offer,string selectedDie,float scrollPosition=1)

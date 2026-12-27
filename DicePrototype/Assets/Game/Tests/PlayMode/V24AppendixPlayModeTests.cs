@@ -153,7 +153,13 @@ namespace DiceCraft.Tests
         }
 
         private static string CombinedAppendix(string shortText, string details)
-            => string.IsNullOrEmpty(details) || details == shortText ? shortText : shortText + "\n" + details;
+            => string.IsNullOrEmpty(details) || details == shortText ? shortText : shortText + "\n" + details.Replace("；", "\n");
+        /// <summary>V1.1.8 (DEEP_PAGES 4): a good's page has its sentence, then its rules a row each.</summary>
+        private static void ReadRulesAppendix(AppendixRun run, string id, Transform dialog, string shortText, string details)
+        {
+            ReadAppendix(run, id, "body", dialog, "SkillBody", shortText);
+            if (!string.IsNullOrEmpty(details) && details != shortText) ReadAppendix(run, id, "rules", dialog, "Rules118Body", details.Replace("；", "\n"));
+        }
 
         [UnityTest, Timeout(600000)]
         public IEnumerator PLAY_V24_TX06_MatrixCardsA() => CardsAppendix(nameof(PLAY_V24_TX06_MatrixCardsA), 0);
@@ -188,14 +194,14 @@ namespace DiceCraft.Tests
                             .cards.Single(c => c.id == def.id);
                         var dialog = FindActive<RectTransform>("Dialog");
                         ReadAppendix(run, def.id, "effect", dialog, "SkillBody", copy.effect);
-                        // A17: the number of extra scores depends on C94, even in a one-star C158 offer.
-                        // Require the original text and the exact signed parenthesis; keep every other line intact.
+                        // A17: the number of extra scores depends on C94, even in a one-star C158 offer: the page prints the note
+                        // that names both. Every other line is the card's own.
                         var more = copy.more;
                         if (def.id == "C158")
                         {
-                            Assert.That(more[0], Is.EqualTo("每张表里如一给每颗提交骰多算 1 次"));
+                            Assert.That(more[0], Is.EqualTo("“表里如一”让每颗骰子多算 1 次"));
                             more = more.ToArray();
-                            more[0] += "（钻石 4 次）";
+                            more[0] += "，钻石 4 次";
                         }
                         ReadAppendix(run, def.id, "details", dialog, "Rules114Body", string.Join("\n", copy.tips.Concat(more)), true);
                         Click("CloseDialog");
@@ -234,7 +240,7 @@ namespace DiceCraft.Tests
                         var hit = NodeAppendix(card, "ModifierDetails16");
                         yield return TipAppendix(hit);
                         ReadAppendix(run, def.id, "details", FindActive<RectTransform>("ContentTooltip"),
-                            "Description", def.details);
+                            "Description", def.details.Replace("；", "\n"));
                         yield return EndTipAppendix(hit);
                     }
                     Click("CloseCycle");
@@ -244,7 +250,7 @@ namespace DiceCraft.Tests
                     yield return LoadAppendix(run, LootShop24(def.id));
                     var info = FindActive<RectTransform>("LootInfo15");
                     ReadAppendix(run, def.id, "short", info, "LootShort15", def.shortText);
-                    ReadAppendix(run, def.id, "details", info, "LootDetails15", def.details, true);
+                    ReadAppendix(run, def.id, "details", info, "LootDetails15", def.details.Replace("；", "\n"), true);
                 }
             }
             finally { SaveAppendix(run); }
@@ -267,16 +273,18 @@ namespace DiceCraft.Tests
                 yield return W11Settle();
                 foreach (var def in app.Config.colorDefinitions)
                 {
-                    int level = app.Session.State.colorLevels.Single(c => c.handId == def.id).level;
                     ReadAppendix(run, def.id, "name", FindActive<RectTransform>("HandbookRow_" + def.id),
-                        "Name", (def.id == "all_red" ? "● " : "◆ ") + def.displayName + "   Lv." + level);
+                        "Name", (def.id == "all_red" ? "● " : "◆ ") + def.displayName);
                 }
-                for (int i = 0; i < app.Config.redRewards.Length; i++)
+                // V1.1.8 (DEEP_PAGES 3.2): the red group as columns; the sizes that multiply by one share the first of them.
+                int plain = app.Config.redRewards.TakeWhile(r => r.factor100 <= 100).Count();
+                Assert.That(plain, Is.Positive);
+                for (int i = plain - 1; i < app.Config.redRewards.Length; i++)
                 {
-                    var red = app.Config.redRewards[i];
+                    var red = app.Config.redRewards[i]; var column = FindActive<RectTransform>("RedReward" + i);
                     string factor = (red.factor100 / 100m).ToString("0.##", CultureInfo.InvariantCulture);
-                    ReadAppendix(run, "R" + red.count, "redValue", FindActive<RectTransform>("RedReward" + i),
-                        "Value", red.count + " 颗  ×" + factor);
+                    ReadAppendix(run, "R" + red.count, "redValue", column, "Value", "×" + factor);
+                    ReadAppendix(run, "R" + red.count, "redCount", column, "Count", (i == plain - 1 && plain > 1 ? "0~" : "") + red.count + " 颗");
                 }
                 // W10 retained six configured names. The purchase UI actually prints an effect sentence.
                 foreach (var enchant in app.Config.enchantments)
@@ -293,12 +301,12 @@ namespace DiceCraft.Tests
                     switch (enchant.id)
                     {
                         case "none": expected = "无附魔"; break;
-                        case "slotless": expected = "不占栏位：不占卡牌栏位（仍算在 " + app.Config.maxControllerInstances + " 张上限里）"; break;
+                        case "slotless": expected = "不占栏位（仍算在 " + app.Config.maxControllerInstances + " 张上限里）"; break;
                         // p1.1.1 (W7a; RULES_DELTA 2 step 7 and 9, 12.3): the base enchantment adds enchantRules.baseAdd (15, was
                         // 10) and the score enchantment adds enchantRules.scoreAdd100 (+1.5) to the bonus line (was "得分 ×2").
-                        case "base10": expected = "基础分 +" + app.Config.enchantRules.baseAdd + "：这张卡生效时基础分 +" + app.Config.enchantRules.baseAdd; break;
-                        case "mult2": expected = "加成 +" + PlayerNumberFormat.Ratio(app.Config.enchantRules.scoreAdd100, 100) + "：这张卡生效时加成 +" + PlayerNumberFormat.Ratio(app.Config.enchantRules.scoreAdd100, 100); break;
-                        case "submit1": expected = "每关提交 +1"; break;
+                        case "base10": expected = "这张卡生效时，基础分 +" + app.Config.enchantRules.baseAdd; break;
+                        case "mult2": expected = "这张卡生效时，加成 +" + PlayerNumberFormat.Ratio(app.Config.enchantRules.scoreAdd100, 100); break;
+                        case "submit1": expected = "每关提交次数 +1"; break;
                         case "roll1": expected = "每手投掷次数 +1"; break;
                         default: throw new ArgumentOutOfRangeException(enchant.id);
                     }
@@ -404,7 +412,7 @@ namespace DiceCraft.Tests
                         {
                             yield return OpenBoundaryOffer(d.id);
                             yield return Art073Settle(.18f);
-                            ReadAppendix(run, d.id, "body", FindActive<RectTransform>("Dialog"), "SkillBody", rules);
+                            ReadRulesAppendix(run, d.id, FindActive<RectTransform>("Dialog"), d.shortText, d.details);
                             Click("CloseDialog");
                         }
                     }
@@ -427,8 +435,7 @@ namespace DiceCraft.Tests
                     yield return LoadAppendix(run, shop);
                     yield return LegacyVisibleClick07(Button("Product_" + quote.offerId));
                     yield return Art073Settle(.18f);
-                    ReadAppendix(run, def.id, "body", FindActive<RectTransform>("Dialog"), "SkillBody",
-                        CombinedAppendix(def.shortText, def.details));
+                    ReadRulesAppendix(run, def.id, FindActive<RectTransform>("Dialog"), def.shortText, def.details);
                     Click("CloseDialog");
                 }
             }

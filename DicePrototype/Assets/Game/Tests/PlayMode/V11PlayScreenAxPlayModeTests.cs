@@ -563,7 +563,7 @@ namespace DiceCraft.Tests
         private void CheckActionSlots114()
         {
             string[] ids = { "Roll", "Confirm", "Submit" };
-            float[] x = { 560, 856, 1152 };
+            float[] x = { 560, 928, 1128 }; // V1.1.8 (A6): 重掷 and 提交 are the wide ones, 锁定 stands between them
             for (int i = 0; i < ids.Length; i++)
             {
                 var rect = (RectTransform)Button(ids[i]).transform;
@@ -608,15 +608,15 @@ namespace DiceCraft.Tests
                 Click("Roll");yield return WaitForIdle();yield return W11Settle();
                 W11AssertOnePrimary("thrown, nothing chosen","Roll");
                 ClickDie(app.Session.State.dice[0].dieId);yield return null;
-                W11AssertOnePrimary("dice chosen","Confirm");Assert.That(Button("Clear").interactable,Is.True);Assert.That(Button("Submit").interactable,Is.False);
+                W11AssertOnePrimary("dice chosen","Roll");Assert.That(Button("Clear").interactable,Is.True);Assert.That(Button("Submit").interactable&&Button("Confirm").interactable,Is.True,"V1.1.8 (A4): each of the three can follow.");
                 Click("Confirm");yield return WaitForIdle();yield return W11Settle();
-                W11AssertOnePrimary("locked, can submit","Submit");Assert.That(Button("Roll").interactable,Is.True,"Re-roll stays as the secondary action.");
-                // Too many chosen for the room left: the primary stays Confirm, disabled, and says how many fit.
+                W11AssertOnePrimary("locked, can roll","Roll");Assert.That(Button("Submit").interactable,Is.True,"V1.1.8 (A7): 提交 is lit when no throw is left or the tray is full.");
+                // Too many chosen for the room left: nothing is lit, and the hint line says how many fit.
                 W11Apply(W11Scene(W11Cards3,new[]{4,4,6,2,4},"bbbrb",3,true,capacity:4));
                 foreach(var die in app.Session.State.dice.Where(d=>!app.Session.State.hand.orderedLockedIds.Contains(d.dieId)))app.Session.TogglePending(die.dieId);
                 app.Refresh();yield return null;
-                W11AssertOnePrimary("too many chosen","Confirm",enabled:false);
-                Assert.That(Button("Confirm").GetComponentInChildren<TextMeshProUGUI>().text,Does.Contain("最多锁 1 颗"));
+                W11AssertOnePrimary("too many chosen",null);
+                Assert.That(FindActive<TextMeshProUGUI>("ActionReason").text.Replace("\n",""),Is.EqualTo("提交栏只剩 1 格，少选几颗"));
                 // Thrown, out of throws, nothing locked: no action to emphasise.
                 var scene=W11Scene(W11Cards3,new[]{4,4,6,2,4},"bbbrb",0,true);scene.rollsRemaining=0;W11Apply(scene);yield return W11Settle();
                 W11AssertOnePrimary("out of throws, nothing locked",null);
@@ -675,9 +675,9 @@ namespace DiceCraft.Tests
         }
 
         // ------------------------------------------------------------------ AX-03 and the new texts: drawn, inside, readable
-        private static readonly string[] W11BodyTexts={"Chapter","MoneyLabel11","StageCardTitle11","BossModifierText","BossLoot11","StageGoalLabel11","StageReward11","StageNote11",
+        private static readonly string[] W11BodyTexts={"Chapter","MoneyLabel11","StageCardTitle11","BossModifierText","BossLoot11","StageRewardLabel11","StageNote11",
             "RollBudgetLabel","SubmitBudgetLabel","ItemsTitle","SlotsTitle","LockRule","Hand","FormulaCaptionText11","ActionReason","GoalGapLabel11","GoalReward11","QualifiedReward0","QualifiedReward1","QualifiedReward2","PoolTitle"};
-        private static readonly string[] W11KeyNumbers={"StageScore","Target","Money","RollBudgetValue","SubmitBudgetValue","FinalScore","StableResultScore07","GoalGap11","StageGoal11","StageLabel11","BossModifierName"};
+        private static readonly string[] W11KeyNumbers={"StageScore","Target","Money","RollBudgetValue","SubmitBudgetValue","FinalScore","StableResultScore07","GoalGap11","StageReward11","StageLabel11","BossModifierName"};
         private List<Rect> W11GlyphCheck(TextMeshProUGUI text,string scope,UnityEngine.UI.Graphic[] order=null,List<string> frameFailures=null)
         {
             text.ForceMeshUpdate();int expected=text.GetParsedText().Count(c=>!char.IsWhiteSpace(c));
@@ -782,9 +782,9 @@ namespace DiceCraft.Tests
                 Assert.That(app.Session.State.stage.qualified,Is.True);Assert.That(HasActive("QualifiedGoldBorder"),Is.True);
                 Assert.That(FindActive<TextMeshProUGUI>("FormulaCaptionText11").text,Does.StartWith("上一手"));
                 yield return W11TextPass(tag+"-qualified");W11AssertHitTargets(tag+"-qualified");
-                // A new stage before any hand is scored says so (PLAY_LAYOUT 5).
+                // A new stage before any hand is scored has an empty formula row (V1.1.8 D1).
                 W11Apply(W11Scene(W11Cards3,new[]{1,2,3,4,5},"bbbbb",0,false,stageIndex:6,target:"6000"));yield return W11Settle();
-                Assert.That(FindActive<TextMeshProUGUI>("FormulaCaptionText11").text,Is.EqualTo("本关还没有得分"));
+                Assert.That(HasActive("FormulaCaptionText11"),Is.False);
                 Assert.That(HasActive("LockRule"),Is.False,"The lock note appears only when something is locked.");
                 Assert.That(FindActive<TextMeshProUGUI>("ActionReason").text,Does.Contain("掷骰"));
             }

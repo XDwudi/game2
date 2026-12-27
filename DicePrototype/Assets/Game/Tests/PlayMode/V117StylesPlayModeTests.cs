@@ -299,7 +299,9 @@ namespace DiceCraft.Tests
                         foreach (var note in slot.GetComponentsInChildren<TextMeshProUGUI>(false)) if (!W11bGlyphRects(note).All(g => Inside115(g, r))) errors.Add(theme + ": " + note.text + " leaves its position");
                     }
                     float Offset(string zone, string title, string note) { var at = W14Main.Find(zone); return (Middle(at.Find(note).GetComponent<TextMeshProUGUI>()) - Middle(at.Find(title).GetComponent<TextMeshProUGUI>())) / unit; }
-                    float mine = Offset("ControllerShelf", "ControllerShelfTitle", "ShelfCapacity071"), other = Offset(GameApp.DiceZone117, "DiceCounterTitle", "DiceNote117");
+                    // V1.1.8 (D4): the count of cards on sale left the shelf; the label is empty on an ordinary shelf.
+                if (string.IsNullOrWhiteSpace(shelf.Find("ShelfCapacity071").GetComponent<TextMeshProUGUI>().text)) continue;
+                float mine = Offset("ControllerShelf", "ControllerShelfTitle", "ShelfCapacity071"), other = Offset(GameApp.DiceZone117, "DiceCounterTitle", "DiceNote117");
                     if (Mathf.Abs(mine - other) > 1.5f) errors.Add(theme + ": the middle of the count is " + mine.ToString("F1") + " units from that of its title, of the note of 买骰子 " + other.ToString("F1"));
                 }
             }

@@ -104,10 +104,10 @@ namespace DiceCraft.Tests
             var expectedBindings=ControllerRules.FreezeBindings(app.Session.State.controllers);
             yield return LegacyClick07("StartStage");string frozen=StateJson();byte[] frozenDisk=File.ReadAllBytes(app.SaveLocation);
             CollectionAssert.AreEqual(expectedBindings.Select(JsonUtility.ToJson),app.Session.State.stage.mimicBindings.Select(JsonUtility.ToJson));
-            from=FindActive<DiePointer>("Controller_"+first);Assert.That(from.dragStart,Is.Null);Assert.That(from.dragged,Is.Null);Assert.That(from.dragEnd,Is.Null);
+            from=FindActive<DiePointer>("Controller_"+first); // V1.1.8 (A9): a drag in a stage is answered with why it does nothing; it still moves nothing
             ExecuteEvents.Execute(from.gameObject,data,ExecuteEvents.beginDragHandler);ExecuteEvents.Execute(from.gameObject,data,ExecuteEvents.dragHandler);ExecuteEvents.Execute(from.gameObject,data,ExecuteEvents.endDragHandler);yield return null;yield return new WaitForSecondsRealtime(.14f);
             Assert.That(app.IsControllerDragging,Is.False);Assert.That(StateJson(),Is.EqualTo(frozen));CollectionAssert.AreEqual(frozenDisk,File.ReadAllBytes(app.SaveLocation));
-            yield return LegacyClick07("Controller_"+first);Assert.That(FindActive<TextMeshProUGUI>("HeldRule").text,Is.EqualTo("卖卡请到商店，调序也可在选关页进行"));
+            yield return LegacyClick07("Controller_"+first);Assert.That(FindActive<TextMeshProUGUI>("HeldRule").text,Is.EqualTo("卖卡要到商店；调顺序可以在选关页或商店"));
             yield return LegacyClick07("CloseDialog");Assert.That(StateJson(),Is.EqualTo(frozen));
         }
 

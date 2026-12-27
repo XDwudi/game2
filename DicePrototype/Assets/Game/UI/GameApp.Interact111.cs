@@ -180,7 +180,7 @@ namespace DiceCraft
         }
         /// <summary>How the key ring is used, for its details (it has no 使用 command of its own).</summary>
         private string KeyRingUsage111(OwnedItem item)
-            =>"点一颗已锁定的骰子，再按“撤回”，它就回到骰池（可以重掷，也可以再锁定）。每次用掉 1 次，还剩 "+item.usesRemaining+" 次，用完才消失。"+DiceCraft.Presentation.ShopLootView116.KeyRingFreeNote(Config,NameOf("C154"),FreeUnlocksPerHand116); // v1.1.6 (W7b): a diamond 回心转意 has 2 a hand
+            =>"点一颗已锁定的骰子，再按“撤回”，它就回到骰池\n"+DiceCraft.Presentation.ShopLootView116.KeyRingFreeNote(Config,NameOf("C154"),FreeUnlocksPerHand116); // v1.1.6 (W7b): a diamond 回心转意 has 2 a hand
         /// <summary>v1.1.6 (W7b, RULES_DELTA 7-d): the free unlocks a hand has with the cards held: the session's quote in a hand,
         /// otherwise the rules' allowance of the current sources (0 without 回心转意).</summary>
         private int FreeUnlocksPerHand116

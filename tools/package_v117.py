@@ -43,14 +43,16 @@ __all__ = ("MANIFEST", "PLAYER_THEMES", "REQUIRED_LICENSES", "THEMES", "V10_SIZE
 
 ROOT = delivery.ROOT
 VERSION = delivery.VERSION
-TOP = "DicePrototype-" + VERSION
+RELEASE = delivery.RELEASE
+TOP = "DicePrototype-" + RELEASE
 GATE = delivery.GATE
 README = delivery.texts.GUIDE
 UNSETTLED = delivery.texts.UNSETTLED
-BUILDS = "Builds/v117"
-PACKAGES = "evidence/v117/packages"
-BUILD_SCHEMA = "v117-player-build-1"
-PACKAGE_SCHEMA = "v117-player-package-1"
+LINE = delivery.evidence.LINE
+BUILDS = f"Builds/{LINE}"
+PACKAGES = f"evidence/{LINE}/packages"
+BUILD_SCHEMA = LINE + "-player-build-1"
+PACKAGE_SCHEMA = LINE + "-player-package-1"
 
 # The eight-sided die (docs/specs/v117/A2_NOTES.md; DieModel117.Eight loads the model by name from Resources). The model names
 # its body and its eight numerals by GUID; they come from these two meshes. There are no numeral pictures: the numerals are
@@ -113,11 +115,11 @@ def player_guide(root):
 def verify_gate(root, gate, report):
     identity = json.loads(report["identity"])
     if gate.get("schema") != delivery.GATE_SCHEMA or identity != gate["identity"]:
-        raise ValueError(f"Build proof does not match the frozen {VERSION} delivery gate")
+        raise ValueError(f"Build proof does not match the frozen {RELEASE} delivery gate")
     delivery.check_identity(identity)
     if (identity["sourceCommit"] != gate["sourceCommit"] or report["unity"] != identity["unityEditorVersion"]
             or report["gateSha256"] != delivery.sha(root / GATE)):
-        raise ValueError(f"Build proof does not match the frozen {VERSION} delivery gate")
+        raise ValueError(f"Build proof does not match the frozen {RELEASE} delivery gate")
     tests = gate["tests"]
     keys = [(t["mode"], t.get("resolution")) for t in tests]
     if len(keys) != 3 or set(keys) != {("EditMode", None), *(("PlayMode", r) for r in delivery.RESOLUTIONS)}:
@@ -287,8 +289,8 @@ def prepare_macos(staging, files, checksums, executables, licenses, binary2text)
     info = (contents / "Info.plist").read_bytes()
     plist = plistlib.loads(info)
     # The version Finder shows is the bundleVersion of ProjectSettings.asset and must be the release version.
-    if plist.get("CFBundleShortVersionString") != VERSION[1:]:
-        raise ValueError("macOS bundle version " + str(plist.get("CFBundleShortVersionString")) + " is not " + VERSION[1:])
+    if plist.get("CFBundleShortVersionString") != RELEASE[1:]:
+        raise ValueError("macOS bundle version " + str(plist.get("CFBundleShortVersionString")) + " is not " + RELEASE[1:])
     main_file = "MacOS/" + plist["CFBundleExecutable"]
     seal_bytes = (contents / mac_seal.SEAL).read_bytes()
     original = plistlib.loads(seal_bytes)
@@ -345,7 +347,7 @@ def package(root, platform, proof_path, binary2text):
     additions = {"开始游玩.txt": player_guide(root)}
     additions.update({"Licenses/" + name: content for name, content in licenses.items()})
     name = f"{TOP}-{TARGET[platform][-1]}.zip"
-    archive = root / "Releases" / VERSION / name
+    archive = root / "Releases" / RELEASE / name
     receipt = root / PACKAGES / (name + ".json")
     archive.parent.mkdir(parents=True, exist_ok=True)
     receipt.parent.mkdir(parents=True, exist_ok=True)

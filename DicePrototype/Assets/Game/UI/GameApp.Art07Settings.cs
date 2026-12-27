@@ -19,7 +19,7 @@ namespace DiceCraft
         private int settingsRenderedTab07=-1;
         private readonly Dictionary<string,Key> bindings07=new Dictionary<string,Key>();
         private static readonly string[] BindingActions07={"Roll","Lock","Submit","Clear","Handbook"};
-        private static readonly string[] BindingNames07={"掷骰","锁定","提交","取消选择","牌型手册"};
+        private static readonly string[] BindingNames07={"掷骰","锁定","提交","取消选择","手册"};
         private static readonly Key[] BindingDefaults07={Key.R,Key.L,Key.Enter,Key.Backspace,Key.H};
 
         private void InitializeSettingsPreferences07()
@@ -29,6 +29,7 @@ namespace DiceCraft
             uiVolume07=Mathf.Clamp01(PlayerPrefs.GetFloat("art07.ui",.5f));
             quality07=Mathf.Clamp(PlayerPrefs.GetInt("art07.quality",1),0,2);
             scanlines07=PlayerPrefs.GetInt("art07.scanlines",0)==1;
+            confirmLocks118=PlayerPrefs.GetInt(ConfirmLocksKey118,0)==1;
             EnsureBindings07();
         }
         private void EnsureBindings07()
@@ -83,12 +84,13 @@ namespace DiceCraft
         private void Pause()
         {
             displayPanel=false;debugPanel=false;controllerOrderPanel=false;rebindingAction07=null;
-            var p=Art07Modal("暂停",640,220,640,640,"pause16");
-            UiKit.Text(p,"Info","进度已保存\n种子 "+ViewState.seed+(RunDifficultyName115(ViewState)==""?"":"\n难度 "+RunDifficultyName115(ViewState)),24,96,592,124,26,LabelOn11(p,UiKit.Muted));
+            bool playing=IsBusy||SettlementRevealPlaying07||LootRevealPlaying15; // V1.1.8 (D5): as tall as its buttons
+            var p=Art07Modal("暂停",640,220,640,playing?640:552,"pause16");
+            UiKit.Text(p,"Info","进度已保存"+(RunDifficultyName115(ViewState)==""?"":"\n难度 "+RunDifficultyName115(ViewState)),24,108,592,100,26,LabelOn11(p,UiKit.Muted));
             Primary16(p,"Resume","返回对局",24,244,592,72,CloseModal);
             UiKit.Button(p,"Settings","设置",24,332,592,72,ShowSettings07);
             UiKit.Button(p,"MainMenu",Session?.HasPendingSave==true?"处理保存问题":"保存并返回主菜单",24,420,592,72,()=>{if(Session?.HasPendingSave==true)SaveFailure();else ReturnMenu();});
-            if(IsBusy||SettlementRevealPlaying07||LootRevealPlaying15)UiKit.Button(p,"Skip","跳过演出",24,508,592,72,()=>{CloseModal();SkipVisual();});
+            if(playing)UiKit.Button(p,"Skip","跳过演出",24,508,592,72,()=>{CloseModal();SkipVisual();});
         }
         private void ShowSettings07()
         {
@@ -114,7 +116,7 @@ namespace DiceCraft
                 label.color=tab==settingsTab07?LabelOn11(button.targetGraphic as UnityEngine.UI.Image,UiKit.Gold):panelText;
                 if(tab==settingsTab07)UiKit.Box(button.transform,"SelectedRule16",40,57,320,3,label.color);
             }
-            float contentHeight=settingsTab07==2?1360:772;
+            float contentHeight=settingsTab07==2?1460:772;
             var list=UiKit.Scroll(p,"SettingsPage"+settingsTab07,24,160,1232,616,contentHeight);
             if(settingsTab07==0)
             {
@@ -148,6 +150,8 @@ namespace DiceCraft
                 SettingsChoice07(list,"Reduced","减少动态",reduced?"开":"关",y,()=>{reduced=!reduced;UiKit.ReducedMotion=reduced;PlayerPrefs.SetInt("reduced",reduced?1:0);ApplyArtPreferences07();ShowSettings07();});y+=stride;
                 SettingsChoice07(list,"ColorAssist","红圆 / 蓝菱辅助",colorAssist07?"开":"关",y,()=>{colorAssist07=!colorAssist07;PlayerPrefs.SetInt("art07.colorAssist",colorAssist07?1:0);ApplyArtPreferences07();Refresh();ShowSettings07();});y+=stride;
                 SettingsChoice07(list,"Shake","桌面震动",shake07?"开":"关",y,()=>{shake07=!shake07;PlayerPrefs.SetInt("art07.shake",shake07?1:0);ApplyArtPreferences07();ShowSettings07();});y+=stride;
+                // V1.1.8 (DEV_PLAN A6): off, 重掷 and 提交 lock the dice of the tray themselves.
+                SettingsChoice07(list,"ConfirmLocks118","单独确认锁定",confirmLocks118?"开":"关",y,()=>{confirmLocks118=!confirmLocks118;PlayerPrefs.SetInt(ConfirmLocksKey118,confirmLocks118?1:0);Refresh();ShowSettings07();});y+=stride;
                 UiKit.Text(list,"KeysTitle","快捷键 · 点击后按一个新按键",12,y,1172,64,28,panelText);y+=76;
                 for(int i=0;i<BindingActions07.Length;i++)
                 {

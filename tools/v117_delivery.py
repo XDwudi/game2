@@ -25,13 +25,14 @@ __all__ = ("ASSEMBLIES", "CONFIG", "HISTORICAL_MINIMUM", "IDENTITY", "RESOLUTION
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = evidence.VERSION
+RELEASE = evidence.RELEASE
 SAVE_SCHEMA = evidence.SAVE_SCHEMA
 ART_VERSION = "art1.1.7"  # Embedded build identity and runtime presentation version must agree at export.
 UNITY = "6000.6.7f1"
 BACKEND = "Mono"
-UNITY_EVIDENCE = "evidence/v117/unity"
+UNITY_EVIDENCE = f"evidence/{evidence.LINE}/unity"
 GATE = UNITY_EVIDENCE + "/build-gate.json"
-GATE_SCHEMA = "v117-build-gate-1"
+GATE_SCHEMA = evidence.LINE + "-build-gate-1"
 DATA = "DicePrototype/Assets/Game/Data"
 GOLDEN = DATA + "/GoldenScoresV117.json"
 GOLDEN_FUNCTIONS = DATA + "/GoldenFunctionsV117.json"
@@ -47,21 +48,21 @@ def discovery(mode):
 def build_identity(root, commit):
     """The identity of a build of this commit with the files that are there now."""
     cfg = read_json(root / CONFIG)
-    return {"releaseVersion": VERSION, "artVersion": ART_VERSION, "sourceCommit": commit,
+    return {"releaseVersion": RELEASE, "artVersion": ART_VERSION, "sourceCommit": commit,
             "contentConfigVersion": cfg["configVersion"], "contentConfigSha256": sha(root / CONFIG),
             "saveSchemaVersion": cfg["saveSchemaVersion"], "goldenCaseSetSha256": sha(root / GOLDEN),
             "goldenFunctionSetSha256": sha(root / GOLDEN_FUNCTIONS), "unityEditorVersion": UNITY, "backend": BACKEND}
 
 
 def check_identity(value):
-    """The part of an identity that every p1.1.7 build shares."""
-    if (value.get("releaseVersion") != VERSION or value.get("contentConfigVersion") != VERSION
+    """The part of an identity that every build of this release shares."""
+    if (value.get("releaseVersion") != RELEASE or value.get("contentConfigVersion") != VERSION
             or value.get("artVersion") != ART_VERSION or value.get("saveSchemaVersion") != SAVE_SCHEMA
             or type(value.get("saveSchemaVersion")) is not int
             or value.get("unityEditorVersion") != UNITY or value.get("backend") != BACKEND
             or any(not isinstance(value.get(key), str) or len(value[key]) != 64
                    for key in ("contentConfigSha256", "goldenCaseSetSha256", "goldenFunctionSetSha256"))):
-        raise ValueError(f"Expected a frozen {VERSION}/{ART_VERSION}/schema {SAVE_SCHEMA}/Unity {UNITY}/{BACKEND} identity with both golden files")
+        raise ValueError(f"Expected a frozen {RELEASE}/{ART_VERSION}/schema {SAVE_SCHEMA}/Unity {UNITY}/{BACKEND} identity with both golden files")
 
 
 def require_clean_sources(root, message):
@@ -206,7 +207,7 @@ def gate(args, root=ROOT):
               "pdbAudit": evidence.ref(root, pdb), "files": [{"path": p, "sha256": h} for p, h in known.items()],
               "hosts": host_refs[0], "matrix": matrix_refs[0],
               "expectedCounts": {"EditMode": args.expect_edit_count, "PlayMode": args.expect_play_count},
-              "countPolicy": "Explicit frozen full-discovery counts; the historical floor is not p1.1.7 acceptance evidence"}
+              "countPolicy": f"Explicit frozen full-discovery counts; the historical floor is not {RELEASE} acceptance evidence"}
     evidence.write_json(root / GATE, result)
     return result
 

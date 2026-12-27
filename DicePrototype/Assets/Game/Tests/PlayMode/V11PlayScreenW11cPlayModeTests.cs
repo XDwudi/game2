@@ -82,7 +82,10 @@ namespace DiceCraft.Tests
                             var color=label.color;color.a=1;float ratio=GameApp.Contrast11(color,fills[label]);
                             report.Add(scope+" "+label.name+" "+W11cHex(color)+" on "+W11cHex(fills[label])+" "+ratio.ToString("0.00",CultureInfo.InvariantCulture)+":1 hue offset "+
                                 W11cHueDistance(color,pressure).ToString("0.0",CultureInfo.InvariantCulture)+" deg, saturation "+W11cSaturation(color).ToString("0.00",CultureInfo.InvariantCulture)+" (pressure "+W11cHex(pressure)+")");
-                            if(theme=="default")
+                            // V1.1.8 (E2): the goal stands on the progress bar next to the score, in the one colour that reads on its track and
+                            // on its fill; the pressure is told by the bar, the gap, the tag and the stage card.
+                            if(label==target)Assert.That(ratio,Is.GreaterThanOrEqualTo(GameApp.MinContrast11),scope+" "+label.name+" "+W11cHex(color)+" on "+W11cHex(fills[label]));
+                            else if(theme=="default")
                                 Assert.That(ColorUtility.ToHtmlStringRGBA(label.color),Is.EqualTo(ColorUtility.ToHtmlStringRGBA(pressure)),scope+": the default theme keeps the pressure colour on "+label.name);
                             else
                             {
@@ -92,16 +95,17 @@ namespace DiceCraft.Tests
                             }
                         }
                         // The other cues: the stage tag and the stage card's header (filled, may be deepened for their labels),
-                        // the stage card's ring, the tray's accent line and the progress bar (exactly the pressure colour).
+                        // the stage card's ring and the tray's accent line (exactly the pressure colour). V1.1.8 (E2): the progress bar
+                    // carries the score and the goal, so its fill may be deepened for them like the tag and the header.
                         var tag=FindActive<Image>("StageTag11");var header=FindActive<Image>("StageCardHeader11");
                         var ring=FindActive<Image>("StageCardEdge11");var accent=FindActive<Image>("TrayAccent11");
                         var bar=FindActive<RectTransform>("StageProgress072").Find("Fill").GetComponent<Image>();
                         var titleColor=title.color;titleColor.a=1;float titleRatio=GameApp.Contrast11(titleColor,fills[title]);
                         report.Add(scope+" StageTag11 "+W11cHex(tag.color)+" StageCardHeader11 "+W11cHex(header.color)+" (title "+W11cHex(titleColor)+" on "+W11cHex(fills[title])+" "+titleRatio.ToString("0.00",CultureInfo.InvariantCulture)+":1)"+
                             " StageCardEdge11 "+W11cHex(ring.color)+" TrayAccent11 "+W11cHex(accent.color)+" progress "+W11cHex(bar.color));
-                        foreach(var exact in new[]{ring,accent,bar})
+                        foreach(var exact in new[]{ring,accent})
                             Assert.That(ColorUtility.ToHtmlStringRGB(exact.color),Is.EqualTo(ColorUtility.ToHtmlStringRGB(pressure)),scope+": "+exact.name+" draws in the pressure colour.");
-                        foreach(var filled in new[]{tag,header})
+                        foreach(var filled in new[]{tag,header,bar})
                         {
                             Assert.That(W11cHueDistance(filled.color,pressure),Is.LessThanOrEqualTo(12f),scope+": "+filled.name+" "+W11cHex(filled.color)+" keeps the pressure hue.");
                             Assert.That(W11cSaturation(filled.color),Is.GreaterThanOrEqualTo(.5f),scope+": "+filled.name+" "+W11cHex(filled.color)+" stays saturated.");

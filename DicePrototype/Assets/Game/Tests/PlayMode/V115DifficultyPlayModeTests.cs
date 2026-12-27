@@ -98,16 +98,19 @@ namespace DiceCraft.Tests
             app.Refresh(); yield return null;
             string first = app.Config.Difficulty("D1").displayName, second = app.Config.Difficulty("D2").displayName;
             var record = FindActive<TextMeshProUGUI>("MenuRecord111");
-            Assert.That(record.text, Does.EndWith(" · 最高通关 " + first)); VisibleText115(record, "menu record");
+            // V1.1.8 (D5): without a best hand the line is the cleared tier alone.
+            Assert.That(record.text, Is.EqualTo("最高通关 " + first)); VisibleText115(record, "menu record");
             Click("NewRun"); yield return null;
             Click("Difficulty_D2"); yield return null;
             SeedField117().text = "11506";
             Click("StartNew"); yield return null; yield return null;
             Assert.That((app.Session.State.difficultyId, app.Session.State.phase), Is.EqualTo(("D2", "StagePreview")));
-            // The preview prints the goal on the stage card and in its paragraph: every copy names the tier.
+            // V1.1.8 (D2): the tier is named once, over the rules of the run; the goals say the goal.
+            var heading = FindActive<TextMeshProUGUI>("RulesHeading114");
+            Assert.That(heading.text, Is.EqualTo("本局规则 · " + second)); VisibleText115(heading, "stage preview rules");
             var goals = app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => t.name == "GoalLabel" && t.isActiveAndEnabled).ToArray();
             Assert.That(goals.Length, Is.Positive);
-            foreach (var goal in goals) { Assert.That(goal.text, Does.StartWith("目标分数 · " + second)); VisibleText115(goal, "stage preview goal"); }
+            foreach (var goal in goals) { Assert.That(goal.text, Does.StartWith("目标分数").And.Not.Contain(second)); VisibleText115(goal, "stage preview goal"); }
             Click("Pause"); yield return null;
             var info = app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false).Single(t => t.name == "Info" && t.text.StartsWith("进度已保存", StringComparison.Ordinal));
             Assert.That(info.text, Does.EndWith("\n难度 " + second)); VisibleText115(info, "pause menu");
@@ -122,7 +125,7 @@ namespace DiceCraft.Tests
             if (HasActive("SkipResultReveal")) Click("SkipResultReveal");
             yield return null;
             var stats = FindActive<TextMeshProUGUI>("EndStats");
-            Assert.That(stats.text, Does.Contain(" · " + second)); Assert.That(stats.text, Does.Not.Contain("已解锁"));
+            Assert.That(stats.text, Does.StartWith("难度 " + second)); Assert.That(stats.text, Does.Not.Contain("已解锁"));
             VisibleText115(stats, "run result");
             Assert.That((app.DifficultyUnlocked115("D2"), app.DifficultyUnlocked115("D3")), Is.EqualTo((true, false)), "a debug win opens nothing");
         }
@@ -142,7 +145,7 @@ namespace DiceCraft.Tests
         {
             // p1.1.6 (TEST_CHANGES P-01): the same seed-5000 D1 run recorded by the simulator on the p1.1.6 configuration.
             // p1.1.7 (v117 TEST_CHANGES P1-01): the first-tier release trace of p1.1.7 (tools/v117_record_traces.py), whatever its seed.
-            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v117", "balance", "p117_D1_std_main.json"));
+            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v118", "balance", "p117_D1_std_main.json"));
             var trace = JsonUtility.FromJson<Trace115>(File.ReadAllText(path));
             Assert.That((trace.configVersion, trace.difficultyId, trace.terminalPhase), Is.EqualTo((app.Config.configVersion, "D1", "RunWon")));
             WriteDifficultyRecord115(0);
@@ -183,7 +186,7 @@ namespace DiceCraft.Tests
             yield return null;
             string first = app.Config.Difficulty("D1").displayName, second = app.Config.Difficulty("D2").displayName;
             var stats = FindActive<TextMeshProUGUI>("EndStats");
-            Assert.That(stats.text, Does.Contain(" · " + first)); Assert.That(stats.text, Does.Contain(" · 已解锁 " + second));
+            Assert.That(stats.text, Does.StartWith("难度 " + first)); Assert.That(stats.text, Does.Contain(" · 已解锁 " + second));
             VisibleText115(stats, "run result");
             Assert.That((app.DifficultyUnlocked115("D2"), app.DifficultyUnlocked115("D3")), Is.EqualTo((true, false)));
             Assert.That(app.HighestDifficultyCleared115, Is.EqualTo(1));

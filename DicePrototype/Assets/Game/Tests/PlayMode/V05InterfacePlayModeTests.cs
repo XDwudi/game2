@@ -27,8 +27,8 @@ namespace DiceCraft.Tests
                 var rows=app.canvas.GetComponentsInChildren<Transform>().Where(t=>t.name.StartsWith("HandbookRow_")).ToArray();
                 Assert.That(rows.Length,Is.EqualTo(14));
                 Assert.That(rows.Any(t=>t.name=="HandbookRow_eight_kind"),Is.True);
-                foreach(var row in rows.Where(r=>r.name!="HandbookRow_scatter"))
-                    Assert.That(row.GetComponentsInChildren<TextMeshProUGUI>().Single(t=>t.name=="Level").text,Is.EqualTo("Lv.0 / "+app.Config.Hand(row.name.Substring("HandbookRow_".Length)).maxLevel));
+                // V1.1.8 (DEEP_PAGES 3.1): a hand that has not been raised says no level.
+                foreach(var row in rows)Assert.That(row.GetComponentsInChildren<TextMeshProUGUI>().Any(t=>t.name=="Level"),Is.False,row.name);
                 Click("CloseDialog");
                 Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(pending,app.Session.PendingIds);
                 CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
@@ -73,15 +73,14 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.EffectiveCapacity,Is.EqualTo(8));
             Click("Handbook");
             var pair=FindActive<Transform>("HandbookRow_pair");
-            Assert.That(pair.GetComponentsInChildren<TextMeshProUGUI>().Single(t=>t.name=="Level").text,Does.Contain("Lv.1 / 100"));
+            Assert.That(pair.GetComponentsInChildren<TextMeshProUGUI>().Single(t=>t.name=="Level").text,Is.EqualTo("1 级"));
             var straight=FindActive<Transform>("HandbookRow_straight");
             Assert.That(straight.Cast<Transform>().Count(t=>t.gameObject.activeSelf&&t.name.StartsWith("Example")),Is.EqualTo(4),"Simplified straight must show four actual dice examples.");
-            var eight=FindActive<Transform>("HandbookRow_eight_kind");
             Click("HandbookRow_eight_kind");
-            Assert.That(FindActive<TextMeshProUGUI>("HandbookSelection").text,Does.Contain("颗永久骰"));
-            Assert.That(eight.GetComponentsInChildren<TextMeshProUGUI>().Single(t=>t.name=="Reachable").text,Is.EqualTo("凑不出"));
+            Assert.That(FindActive<TextMeshProUGUI>("HandbookSelection").text.Replace("\n",""),Does.Contain("颗永久骰"));
+            Assert.That(FindActive<TextMeshProUGUI>("HandReach118").text,Is.Not.Empty,"The panel says why the hand cannot be made now.");
             Click("CloseDialog");string before=StateJson();yield return LoadBootstrap();ResumeBoundaryFixture();Click("Handbook");
-            Assert.That(StateJson(),Is.EqualTo(before));Assert.That(FindActive<Transform>("HandbookRow_pair").GetComponentsInChildren<TextMeshProUGUI>().Single(t=>t.name=="Level").text,Does.Contain("Lv.1 / 100"));
+            Assert.That(StateJson(),Is.EqualTo(before));Assert.That(FindActive<Transform>("HandbookRow_pair").GetComponentsInChildren<TextMeshProUGUI>().Single(t=>t.name=="Level").text,Is.EqualTo("1 级"));
         }
 
         // v1.1 rewrite (G3, RULES_DELTA 1.1 item 5): an enchanted offer of a card you already hold is a second copy, not a

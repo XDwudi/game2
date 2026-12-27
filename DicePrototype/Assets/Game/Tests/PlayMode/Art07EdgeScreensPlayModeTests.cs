@@ -133,9 +133,10 @@ namespace DiceCraft.Tests
             Assert.That(ResultValue15("EndTotalScore"),Is.EqualTo(total.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)));
             Assert.That(ResultValue15("EndMaximumScore"),Is.EqualTo(maximum.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)));
             Assert.That(ResultValue15("EndMaximumMultiplier"),Is.EqualTo(PlayerNumberFormat.Times(multiplier100,100)));
-            // p1.1.5 (UPDATE_PLAN 5.5; TEST_CHANGES T-027): a formal run's result names its difficulty after the seed.
+            // p1.1.5 (UPDATE_PLAN 5.5; TEST_CHANGES T-027): a formal run's result names its difficulty. V1.1.8 (D5): the seed is on the
+            // debug page only.
             Assert.That(app.Session.State.difficultyId,Is.Not.Empty);
-            Assert.That(FindActive<TextMeshProUGUI>("EndStats").text,Is.EqualTo("种子 "+app.Session.State.seed+" · "+app.Config.Difficulty(app.Session.State.difficultyId).displayName));
+            Assert.That(FindActive<TextMeshProUGUI>("EndStats").text,Is.EqualTo("难度 "+app.Config.Difficulty(app.Session.State.difficultyId).displayName));
         }
 
         [UnityTest] public IEnumerator PLAY_ART07_ResultScreensUseRealTerminalCommandsAndPreserveExactReceipts()
@@ -220,26 +221,19 @@ namespace DiceCraft.Tests
 
         [UnityTest] public IEnumerator PLAY_ART07_FirstRunGuideFollowsRealActionsAndShopWithoutMutatingRules()
         {
-            PlayerPrefs.SetInt("art07.guideSeen",0);yield return LoadBootstrap();StartRun("70783");Click("StartStage");
-            Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("1 / 4"));
+            PlayerPrefs.SetInt("art07.guideSeen",0);yield return LoadBootstrap();StartRun("70783");Click("StartStage");yield return Art073Settle(.3f);
+            // V1.1.8 (C): each step goes on when it is done.
+            Assert.That(app.GuideStep118,Is.EqualTo(GameApp.GuideTarget118));Click("GuideNext118");Assert.That(app.GuideStep118,Is.EqualTo(GameApp.GuideRoll118));
             yield return CaptureEdge07("S19-guide-roll");
-            // V1.1.7 (S2, F5): choosing a die belongs to the step of keeping it; the step moves on with the lock.
-            Click("Roll");app.SkipVisual();Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("2 / 4"));
-            ClickDie("D001");Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("2 / 4"));
-            Click("Confirm");yield return WaitForIdle();Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("3 / 4"));
+            Click("Roll");app.SkipVisual();yield return WaitForIdle();yield return Art073Settle(.3f);Assert.That(app.GuideStep118,Is.EqualTo(GameApp.GuidePick118));
+            yield return GuideFollowPick118();Assert.That(app.GuideStep118,Is.EqualTo(GameApp.GuideReroll118));
+            Click("Confirm");yield return WaitForIdle();yield return Art073Settle(.3f);Assert.That(app.GuideStep118,Is.EqualTo(GameApp.GuideReroll118).Or.EqualTo(GameApp.GuideSubmit118));
             yield return CaptureEdge07("S19-guide-submit");
             string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);Click("DismissGuide");
-            Assert.That(HasActive("FirstRunGuide"),Is.False);Assert.That(PlayerPrefs.GetInt("art07.guideSeen"),Is.EqualTo(1));
+            Assert.That(app.GuideStep118,Is.EqualTo(-1));Assert.That(PlayerPrefs.GetInt("art07.guideSeen"),Is.EqualTo(1));
             Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
             // The last step runs on a genuine shop reached from a normal, explicitly marked test fixture.
-            var fixture=NewBoundaryFixture("art07-guide-shop");fixture.isDebug=false;fixture.debugWorkspace=false;
-            // A legal upgraded-dice fixture; retain the real stage target/reward, then earn the score.
-            foreach(var die in fixture.dice)foreach(var face in die.faces){face.permanentPip=6;face.baseColor="blue";}
-            new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(fixture);
-            PlayerPrefs.SetInt("art07.guideSeen",0);yield return LoadBootstrap();Click("ContinueRun");Click("StartStage");Click("Roll");app.SkipVisual();
-            foreach(var die in app.Session.State.dice)ClickDie(die.dieId);Click("Confirm");yield return WaitForIdle();Click("Submit");app.SkipVisual();Assert.That(app.Session.CanEndStage,Is.True);Click("EndStage");Click("SettlementContinue");
-            Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("4 / 4"));
-            yield return CaptureEdge07("S19-guide-shop");
+            yield return GuideShop118("art07-guide-shop");yield return CaptureEdge07("S19-guide-shop");
         }
     }
 }

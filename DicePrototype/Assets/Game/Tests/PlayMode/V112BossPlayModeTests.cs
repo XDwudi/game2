@@ -139,7 +139,7 @@ namespace DiceCraft.Tests
             else
             {
                 var tooltip=FindActive<RectTransform>("ContentTooltip");
-                var text=tooltip.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t=>t.text.Contains(expected));
+                var text=tooltip.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t=>t.text.Replace("\n","").Contains(expected)); // V1.1.8: a tooltip breaks its lines at words
                 if(text==null)failures.Add(at+": the tooltip does not say '"+expected+"'");
                 else V112Visible(text,V112Inside(tooltip),at+" tooltip",failures);
             }
@@ -255,7 +255,7 @@ namespace DiceCraft.Tests
                         else
                         {
                             var body=V112Child(title.transform.parent,"Rule09Body"+title.name.Substring("Rule09Title".Length));
-                            if(body==null||!body.text.EndsWith("\n"+hint,StringComparison.Ordinal))failures.Add(font+" "+id+": the handbook row does not end with its hint: '"+body?.text+"'");
+                            if(body==null||!body.text.Replace("\n","").EndsWith(hint.Replace("\n",""),StringComparison.Ordinal))failures.Add(font+" "+id+": the handbook row does not end with its hint: '"+body?.text+"'");
                             else{V112ScrollTo(body.rectTransform);V112Visible(body,V06ScreenRect(body.rectTransform.parent as RectTransform),font+" "+id+" handbook",failures);}
                         }
                         W11Invoke("CloseModal");yield return null;
@@ -379,7 +379,7 @@ namespace DiceCraft.Tests
                     var poor=V112Scene("B12",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,true);poor.gold=1;W11Apply(poor);yield return W11Settle();
                     Mark(scope+" short",false);
                     var hint=FindActive<TextMeshProUGUI>("ActionReason");
-                    if(hint.text.Replace("\n","")!="重掷要 "+app.Session.NextRollToll+" 金币，选骰子并锁定")failures.Add(scope+": the hint reads '"+hint.text+"'");
+                    if(hint.text.Replace("\n","")!="重掷要 "+app.Session.NextRollToll+" 金币，选骰子提交")failures.Add(scope+": the hint reads '"+hint.text+"'");
                     V112Visible(hint,V112Inside(FindActive<RectTransform>("ActionReasonUnderlay")),scope+" hint",failures);
                 }
                 RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);
@@ -404,8 +404,8 @@ namespace DiceCraft.Tests
         /// <summary>U6 (RULES_DELTA 4.6 and 8, 独木桥 second version): under 独木桥 the top bar's score frame says
         /// "本关只算最高一手" after the target, whole and clear of the score and the target, in every style at both text sizes
         /// (shortened to 只算最高一手 / 最高一手 only where the full note does not fit); its hover gives the modifier's short text;
-        /// the stage panel asks for the target from one hand ("一手要打到" and the target) and the empty formula row reads
-        /// "本关最高一手". A plain boss stage shows none of it.</summary>
+        /// the stage panel asks for the target from one hand ("一手要打到" and the target) and the formula row is empty
+        /// (V1.1.8). A plain boss stage shows none of it.</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_V112_U6_TheBestHandRuleIsNamedWhereTheStageScoreShows()
         {
             var failures=new List<string>();var report=new List<string>();
@@ -446,8 +446,8 @@ namespace DiceCraft.Tests
                     string target=V112Child(frame,"Target").text.Substring(2);
                     if(label==null||label.text!="一手要打到")failures.Add(scope+": the stage panel says '"+label?.text+"'");
                     if(gap==null||gap.text!=target)failures.Add(scope+": the stage panel asks for '"+gap?.text+"', expected the target '"+target+"'");
-                    var caption=FindActive<TextMeshProUGUI>("FormulaCaptionText11");
-                    if(caption==null||!caption.text.StartsWith("本关最高一手 ",StringComparison.Ordinal))failures.Add(scope+": the formula row reads '"+caption?.text+"'");
+                    // V1.1.8 (D1): with no hand to show the formula row is empty; the stage's score stands in the top bar only.
+                    if(HasActive("FormulaCaptionText11"))failures.Add(scope+": the formula row reads '"+FindActive<TextMeshProUGUI>("FormulaCaptionText11").text+"' before any hand");
                     yield return V112Shot("u6-best-hand-"+theme+"-"+font);
                     GameApp.CleanCapture11=clean;
                 }
@@ -473,13 +473,13 @@ namespace DiceCraft.Tests
                 var plain=V112Scene("B12",new[]{"C39"},new[]{4,4,6,2,4},"bbrbb",0,false);plain.score="1200";W11Apply(plain);yield return W11Settle();
                 if(HasActive("BestHandNote112"))failures.Add("a plain boss stage shows the best-hand note");
                 if(FindActive<TextMeshProUGUI>("GoalGapLabel11")?.text!="离目标还差")failures.Add("a plain boss stage's panel says '"+FindActive<TextMeshProUGUI>("GoalGapLabel11")?.text+"'");
-                if(FindActive<TextMeshProUGUI>("FormulaCaptionText11")?.text.StartsWith("本关累计 ",StringComparison.Ordinal)!=true)failures.Add("a plain boss stage's formula row reads '"+FindActive<TextMeshProUGUI>("FormulaCaptionText11")?.text+"'");
+                if(HasActive("FormulaCaptionText11"))failures.Add("a plain boss stage's formula row reads '"+FindActive<TextMeshProUGUI>("FormulaCaptionText11").text+"' before any hand");
             }
         }
         // ================================================================== U7: levels read lower
-        /// <summary>U7: under 削级 the handbook writes "本关按 x 级计算" beside the hand and colour rows that score lower, clear of
+        /// <summary>U7: under 削级 the handbook writes "本关按 x 级算" beside the hand and colour rows that score lower, clear of
         /// the row's other texts, and not beside a row at level 0; the score breakdown's hand step says it once; 打回原形 writes
-        /// "本关按 0 级计算". Every style at both text sizes for the handbook, the default style for the breakdown.</summary>
+        /// "本关按 0 级算". Every style at both text sizes for the handbook, the default style for the breakdown.</summary>
         [UnityTest,Timeout(900000)] public IEnumerator PLAY_V112_U7_LevelsReadLowerAreNamed()
         {
             var failures=new List<string>();var report=new List<string>();
@@ -495,7 +495,7 @@ namespace DiceCraft.Tests
                     scene.handLevels.Single(h=>h.handId=="pair").level=5;scene.handLevels.Single(h=>h.handId=="trips").level=2;
                     scene.colorLevels.Single(h=>h.handId=="all_red").level=4;
                     W11Apply(scene);yield return W11Settle();
-                    string Expected(int level)=>modifier=="B28"?(level>0?"本关按 0 级计算":null):level>3?"本关按 "+(level-3)+" 级计算":level>0?"本关按 0 级计算":null;
+                    string Expected(int level)=>modifier=="B28"?(level>0?"本关按 0 级算":null):level>3?"本关按 "+(level-3)+" 级算":level>0?"本关按 0 级算":null;
                     foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                     {
                         if(modifier=="B28"&&(theme!="default"||font!=100))continue;
@@ -591,7 +591,8 @@ namespace DiceCraft.Tests
                     var s=app.Session.State;var h=s.hand;float unit=V112Unit;
                     foreach(var r in h.currentResults.Where(r=>r.hasRolled))
                     {
-                        string at=scope+" "+r.dieId;bool locked=h.orderedLockedIds.Contains(r.dieId);
+                        // V1.1.8 (A2): a selected die stands in its place of the tray like a locked one, its tag in the band above it.
+                        string at=scope+" "+r.dieId;bool locked=h.orderedLockedIds.Contains(r.dieId)||app.Session.PendingIds.Contains(r.dieId);
                         if(!HasActive("Die_"+r.dieId))continue; // another page of the pool or of the slots
                         var chip=app.canvas.GetComponentsInChildren<RectTransform>(false).FirstOrDefault(t=>t.name=="PipFlipTag112_"+r.dieId&&t.gameObject.activeInHierarchy);
                         if(chip==null){failures.Add(at+": no 按 x 计 tag");continue;}
@@ -605,8 +606,6 @@ namespace DiceCraft.Tests
                             // The body of a pool die ends 63.5 units per unit of scale below its centre; its hit is 136 x scale + 14 tall.
                             float scale=(hit.height/unit-14)/136,bodyBottom=hit.center.y-63.5f*scale*unit;
                             if(tag.yMax>bodyBottom+unit)failures.Add(at+": the pool tag "+tag+" reaches into the die (body ends at "+bodyBottom+")");
-                            var pending=app.canvas.GetComponentsInChildren<RectTransform>(false).FirstOrDefault(t=>t.name=="PendingTag11_"+r.dieId&&t.gameObject.activeInHierarchy);
-                            if(pending!=null&&W13Overlap(tag,V06ScreenRect(pending)))failures.Add(at+": the tag runs onto the selection tag");
                         }
                         report.Add(at+": '"+text.text+"' "+tag);
                     }
@@ -681,8 +680,9 @@ namespace DiceCraft.Tests
                 const string Term="牌型倍率";
                 string Row(string id)
                 {
-                    var c=app.Config.Color(id);int next=Math.Min(c.maxLevel,app.Session.State.colorLevels.Single(l=>l.handId==id).level+1);
-                    return next+" 级 · "+Term+" +"+PlayerNumberFormat.Ratio(c.baseAdd100+(long)next*c.addPerLevel100,100);
+                    // V1.1.8 (DEEP_PAGES 1): the row prints what the level changes, from and to; the level itself is in the hover.
+                    var c=app.Config.Color(id);int level=app.Session.State.colorLevels.Single(l=>l.handId==id).level,next=Math.Min(c.maxLevel,level+1);
+                    return Term+" +"+PlayerNumberFormat.Ratio(c.baseAdd100+(long)level*c.addPerLevel100,100)+" → +"+PlayerNumberFormat.Ratio(c.baseAdd100+(long)next*c.addPerLevel100,100);
                 }
                 foreach(string theme in AllStyles9a)foreach(int font in new[]{100})
                 {
@@ -697,7 +697,7 @@ namespace DiceCraft.Tests
                         if(text==null){failures.Add(at+": the row's text is hidden");continue;}
                         // On one line, or in two at its " · " (W14 E2: a goods row's text breaks there, the separator giving way to
                         // the line break).
-                        if(text.text!=Row(id)&&text.text!=Row(id).Replace(" · ","\n"))failures.Add(at+": the row reads '"+text.text.Replace("\n"," / ")+"', expected '"+Row(id)+"'");
+                        if(text.text!=Row(id))failures.Add(at+": the row reads '"+text.text.Replace("\n"," / ")+"', expected '"+Row(id)+"'");
                         var inside=V112Inside(((UnityEngine.UI.Button)row.GetComponent<UnityEngine.UI.Button>()).targetGraphic.rectTransform);
                         var price=row.Find("Buy_"+offerId) as RectTransform;
                         if(price!=null)inside=Rect.MinMaxRect(inside.xMin,inside.yMin,Mathf.Min(inside.xMax,V06ScreenRect(price).xMin),inside.yMax);
@@ -719,7 +719,7 @@ namespace DiceCraft.Tests
                 var blue=app.canvas.GetComponentsInChildren<RectTransform>(false).First(t=>t.name=="Product_w7-blue").Find("Inspect");
                 // p1.1.5 (T-031): the change at level 0 from the configuration (全蓝 +1 -> +2; p1.1.4 "加成 +0.25 -> +0.75").
                 var blueColour=app.Config.Color("all_blue");
-                yield return V112Hover(blue,"Lv.0 → Lv.1 · "+Term+" +"+PlayerNumberFormat.Ratio(blueColour.baseAdd100,100)+" → +"+PlayerNumberFormat.Ratio(blueColour.baseAdd100+blueColour.addPerLevel100,100),"blue hover",failures);
+                yield return V112Hover(blue,"升到 1 级 · "+Term+" +"+PlayerNumberFormat.Ratio(blueColour.baseAdd100,100)+" → +"+PlayerNumberFormat.Ratio(blueColour.baseAdd100+blueColour.addPerLevel100,100),"blue hover",failures);
             }
         }
     }

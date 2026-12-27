@@ -339,13 +339,16 @@ namespace DiceCraft.Tests
                     var ring = tile.Find("RarityFrame13").GetComponent<Image>();
                     var face = (Image)tile.GetComponent<Button>().targetGraphic;
                     var skin = ThemeRegistry.Find(theme);
-                    var expectedRing = skin.IsDefault ? UiKit.Template("ui_card_frame_rarity") : skin.Template("ui_card_frame_rarity");
+                    // V1.1.8 (E1): a small card has no ring over its picture. The window is a plate tinted with the rarity (22 %), whose
+                    // full colour runs along its top; the gem has the same colour.
+                    var gem = tile.Find("RarityGem13").GetComponent<Image>(); var line = tile.Find("RarityLine118").GetComponent<Image>();
                     var expectedFace = skin.IsDefault ? UiKit.Template("ui_card_controller_compact") : skin.Template("ui_card_controller_compact");
-                    Assert.That(expectedRing, Is.Not.Null, theme);
                     Assert.That(expectedFace, Is.Not.Null, theme);
-                    Assert.That(ring.sprite, Is.SameAs(expectedRing), theme);
+                    Assert.That(ring.sprite, Is.Null, theme);
+                    Assert.That((ring.color.r, ring.color.g, ring.color.b), Is.EqualTo((gem.color.r, gem.color.g, gem.color.b)), theme);
+                    Assert.That(ring.color.a, Is.EqualTo(.22f).Within(.001f), theme); Assert.That(line.color, Is.EqualTo(gem.color), theme);
                     Assert.That(face.sprite, Is.SameAs(expectedFace), theme);
-                    report.WriteLine("ring slice="+ring.sprite.border.ToString("F3")+" ring-local inside="+W11bInnerRect(ring,true,true).ToString("F3")+
+                    report.WriteLine("plate="+ring.rectTransform.rect.ToString("F3")+" rarity line="+line.rectTransform.rect.ToString("F3")+
                         " face slice="+face.sprite.border.ToString("F3")+" face-local paper="+W11bInnerRect(face,false,true).ToString("F3")+
                         " screen tile="+ExtraBounds07(tile).ToString("F3"));
                     CheckPrintedMimicTile114(tile, target, characters, report);

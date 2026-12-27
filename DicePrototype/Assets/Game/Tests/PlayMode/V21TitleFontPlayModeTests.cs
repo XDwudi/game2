@@ -62,7 +62,7 @@ namespace DiceCraft.Tests
                     W11Apply(IdentityWinningHand20X(0));
                     yield return GoldenStyle21(theme, percent);
                     yield return GoldenScreen21("normal-goal", percent, output, report, failures, true,
-                        (Label21("StageGoal11"), TextRole.BigNumber));
+                        (Label21("StageReward11"), TextRole.BigNumber));
 
                     W11Apply(W11Scene(new[]{"C39","C139","C34","C56","C08"},new[]{1,2,3,4,5},"bbrbb",
                         0,false,stageIndex:8,modifier:"B02",target:"13500",score:"0",items:2));
@@ -95,7 +95,7 @@ namespace DiceCraft.Tests
                     Assert.That(total.GetParsedText(), Is.EqualTo("+" + PlayerNumberFormat.Gold(reward.goldAfter-reward.goldBefore)));
                     yield return GoldenScreen21("settlement", percent, output, report, failures, true,
                         (Label21("Cleared"), TextRole.ScreenTitle), (total, TextRole.BigNumber),
-                        (Label21("SettleGold15"), TextRole.None),
+                        (Label21("FinalStageScore"), TextRole.None),
                         (Button("SettlementContinue").GetComponentInChildren<TextMeshProUGUI>(), TextRole.PrimaryButton));
                     byte[] settlementSave = File.ReadAllBytes(app.SaveLocation);
                     Click("SettlementDetailsToggle15");
@@ -176,11 +176,11 @@ namespace DiceCraft.Tests
                 case "Heading" when p == "EndBuild": return TextRole.SectionTitle;
                 case "StageLabel11": return TextRole.StageNumber;
                 case "Title" when p.StartsWith("CycleCard", StringComparison.Ordinal): return TextRole.StageNumber;
-                case "StageGoal11": case "SettlementNetCash": return TextRole.BigNumber;
+                case "StageReward11": case "SettlementNetCash": return TextRole.BigNumber;
                 case "Goal" when p.StartsWith("CycleCard", StringComparison.Ordinal): return TextRole.BigNumber;
-                // v1.1.1 (W7b): the run result has a fifth cell, the highest clear ratio ("×3.2", or a dash before any clear).
+                // V1.1.8 (D5): the highest clear ratio (v1.1.1, W7b) left the page.
                 case "Value" when p == "EndTotalScore" || p == "EndMaximumScore" || p == "EndMaximumMultiplier"
-                    || ((p == "EndDuration" || p == "EndClearRatio111") && label.text.Any(char.IsDigit)): return TextRole.BigNumber;
+                    || ((p == "EndDuration") && label.text.Any(char.IsDigit)): return TextRole.BigNumber;
                 case "BossModifierName" when p == "BossModifier10": return TextRole.BossName;
                 case "ModifierName" when p.StartsWith("CycleCard", StringComparison.Ordinal): return TextRole.BossName;
                 case "BossName15": case "LootName15": return TextRole.BossName;

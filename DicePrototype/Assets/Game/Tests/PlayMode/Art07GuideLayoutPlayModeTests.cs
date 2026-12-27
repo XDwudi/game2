@@ -28,193 +28,155 @@ namespace DiceCraft.Tests
                 errors.Add(sample + " " + label.text.Replace('\n', ' '));
         }
 
-        // Run this same test at actual 1920x1080 and 1280x720 Game View sizes.
-        // All 100%, 125%, and 150% settings are exercised; Screen.safeArea decides the
-        // production compact branch. No fake viewport or rule change is used.
+        // Run these tests at actual 1920x1080 and 1280x720 Game View sizes. V1.1.8 (C): the guide shades the page but for what a
+        // step is about, says one sentence in a bubble, and a hand shows the move (until p1.1.7: a paper with a title and an arrow).
         [UnityTest]
         public IEnumerator PLAY_ART07_GuideLayoutAllFourActionsAvoidActualDiceAndHudAndPointAtLiveTargets()
         {
-            foreach(int font in new[]{100})
+            PlayerPrefs.SetInt("art07.guideSeen",0);
+            yield return LoadBootstrap();StartRun("70783");Click("StartStage");
+            for(int step=GameApp.GuideTarget118;step<=GameApp.GuideReroll118;step++)
             {
-                PlayerPrefs.SetInt("art07.guideSeen",0);
-                yield return LoadBootstrap();StartRun("70783");Click("StartStage");
-                for(int step=0;step<3;step++) // V1.1.7 (S2, F5): three steps on the table, the fourth in the shop
-                {
-                    yield return new WaitForSecondsRealtime(.25f);
-                    Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith((step+1)+" / 4"));
-                    GuideCheckLayout07(step==0?"StageScoreFrame":step==1?"Die_D001":"Submit");
-                    var motion=FindActive<Art07PanelMotion>("FirstRunGuide");
-                    Assert.That(motion.Duration,Is.EqualTo(.12f).Within(.001));Assert.That(motion.ExitDuration,Is.EqualTo(.08f).Within(.001));
-                    int sequence=motion.EnterSequence;string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
-                    app.Refresh();yield return null;
-                    Assert.That(motion.EnterSequence,Is.EqualTo(sequence),"A redraw must not replay the entrance.");
-                    Assert.That(motion.Alpha,Is.EqualTo(1).Within(.001));
-                    Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
-                    yield return CaptureEdge07("S19-guide-repaired-"+(step+1)+"-font"+font);
-                    if(step==0){Click("Roll");app.SkipVisual();}
-                    else if(step==1){ClickDie("D001");Click("Confirm");yield return WaitForIdle();}
-                }
-                string closeState=StateJson();byte[] closeDisk=File.ReadAllBytes(app.SaveLocation);
-                Click("DismissGuide");Assert.That(HasActive("FirstRunGuide"),Is.False);Assert.That(HasActive("GuideArrow"),Is.False);
-                Assert.That(Button("Submit").interactable,Is.True);Assert.That(PlayerPrefs.GetInt("art07.guideSeen"),Is.EqualTo(1));
-                var tail=FindActive<Art07PanelMotion>("GuideFadeTail07");
-                Assert.That(tail.Duration,Is.EqualTo(.08f).Within(.001));Assert.That(tail.IsExitTail,Is.True);
-                Assert.That(tail.GetComponent<CanvasGroup>().blocksRaycasts,Is.False);Assert.That(tail.GetComponentsInChildren<Selectable>(true),Is.Empty);
-                yield return new WaitForSecondsRealtime(.12f);Assert.That(HasActive("GuideFadeTail07"),Is.False);
-                Assert.That(StateJson(),Is.EqualTo(closeState));CollectionAssert.AreEqual(closeDisk,File.ReadAllBytes(app.SaveLocation));
+                yield return new WaitForSecondsRealtime(.45f);
+                Assert.That(app.GuideStep118,Is.EqualTo(step));
+                string[] target=step==GameApp.GuideTarget118?new[]{"StageScoreFrame"}:step==GameApp.GuidePick118?new[]{"SubmitRail"}:new[]{"Roll"};
+                GuideCheckLayout118(target);
+                var bubble=FindActive<RectTransform>("FirstRunGuide");string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
+                app.Refresh();yield return null;
+                Assert.That(FindActive<RectTransform>("FirstRunGuide").localScale,Is.EqualTo(Vector3.one),"A redraw must not replay the entrance.");
+                Assert.That(app.GuideLayer118.GetComponent<CanvasGroup>().alpha,Is.EqualTo(1).Within(.001));
+                Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
+                yield return CaptureEdge07("S19-guide-v118-"+(step+1));
+                if(step==GameApp.GuideTarget118)Click("GuideNext118");
+                else if(step==GameApp.GuideRoll118){Click("Roll");app.SkipVisual();yield return WaitForIdle();}
+                else if(step==GameApp.GuidePick118)yield return GuideFollowPick118();
+            }
+            string closeState=StateJson();byte[] closeDisk=File.ReadAllBytes(app.SaveLocation);
+            Click("DismissGuide");Assert.That(app.GuideStep118,Is.EqualTo(-1));Assert.That(PlayerPrefs.GetInt("art07.guideSeen"),Is.EqualTo(1));
+            var layer=app.GuideLayer118.GetComponent<CanvasGroup>();yield return null;Assert.That(layer.blocksRaycasts,Is.False,"The shade lets go of the page at once.");
+            Assert.That(Button("Submit").interactable,Is.True);
+            yield return new WaitForSecondsRealtime(.3f);Assert.That(HasActive("FirstRunGuide")||HasActive("GuideHand118")||HasActive("Shade118"),Is.False);
+            Assert.That(StateJson(),Is.EqualTo(closeState));CollectionAssert.AreEqual(closeDisk,File.ReadAllBytes(app.SaveLocation));
+        }
+        /// <summary>Does what the third step asks: takes the dice it opens, one after another.</summary>
+        private IEnumerator GuideFollowPick118()
+        {
+            for(int i=0;i<8&&app.GuideStep118==GameApp.GuidePick118;i++)
+            {
+                var free=app.Session.State.hand.currentResults.Where(r=>!app.Session.PendingIds.Contains(r.dieId)).ToArray();var kept=app.Session.State.hand.currentResults.FirstOrDefault(r=>app.Session.PendingIds.Contains(r.dieId));
+                int pip=kept?.currentPip??free.GroupBy(r=>r.currentPip).OrderByDescending(g=>g.Count()).ThenByDescending(g=>g.Key).First().Key;
+                ClickDie(free.First(r=>r.currentPip==pip).dieId);yield return WaitForIdle();yield return new WaitForSecondsRealtime(.35f);
             }
         }
 
         [UnityTest]
         public IEnumerator PLAY_ART07_GuideLayoutShopPaperLeavesPricesAndTabsVisibleAtStandardSize()
         {
-            foreach(int font in new[]{100})
-            {
-                PlayerPrefs.SetInt("art07.guideSeen",0);
-                var fixture=NewBoundaryFixture("art07-guide-layout-shop-"+font);fixture.isDebug=false;fixture.debugWorkspace=false;
-                foreach(var die in fixture.dice)foreach(var face in die.faces){face.permanentPip=6;face.baseColor="blue";}
-                new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(fixture);
-                yield return LoadBootstrap();Click("ContinueRun");Click("StartStage");Click("Roll");app.SkipVisual();
-                foreach(var die in app.Session.State.dice)ClickDie(die.dieId);
-                Click("Confirm");yield return WaitForIdle();Click("Submit");app.SkipVisual();Assert.That(app.Session.CanEndStage,Is.True);
-                Click("EndStage");Click("SettlementContinue");yield return new WaitForSecondsRealtime(.25f);
-                Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));Assert.That(FindActive<TextMeshProUGUI>("GuideTitle").text,Does.StartWith("4 / 4"));
-                string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);// V1.1.7 (S2, F5): the last step points at a card of the shelf (until p1.1.6: the dice counter).
-                GuideCheckLayout07(GuideCard117());
-                yield return CaptureEdge07("S19-guide-repaired-shop-font"+font);
-                Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
-            }
+            yield return GuideShop118("art07-guide-layout-shop");
+            string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
+            GuideCheckLayout118(GuideCard118(),"BuildRow");
+            yield return CaptureEdge07("S19-guide-v118-shop");
+            Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
+        }
+        /// <summary>A formal run of dice that all show 6, played through its first stage with the guide on, on its first shop.</summary>
+        private IEnumerator GuideShop118(string id)
+        {
+            PlayerPrefs.SetInt("art07.guideSeen",0);
+            var fixture=NewBoundaryFixture(id);fixture.isDebug=false;fixture.debugWorkspace=false;
+            foreach(var die in fixture.dice)foreach(var face in die.faces){face.permanentPip=6;face.baseColor="blue";}
+            new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(fixture);
+            yield return LoadBootstrap();Click("ContinueRun");Click("StartStage");Click("Roll");app.SkipVisual();yield return WaitForIdle();
+            foreach(var die in app.Session.State.dice)ClickDie(die.dieId);
+            Click("Confirm");yield return WaitForIdle();Click("Submit");app.SkipVisual();Assert.That(app.Session.CanEndStage,Is.True);
+            Click("EndStage");Click("SettlementContinue");yield return Art073Settle(1.2f);
+            Assert.That(app.Session.State.phase,Is.EqualTo("Shop"));Assert.That(app.GuideStep118,Is.EqualTo(GameApp.GuideBuy118));
+        }
+        /// <summary>The card of the shelf the last step opens; it can be bought.</summary>
+        private string GuideCard118()
+        {
+            var lit=GuideRings118();
+            var cards=app.Session.State.shop.offers.Where(o=>o.category=="controller"&&string.IsNullOrEmpty(o.groupId)&&lit.Any(r=>r.Contains(GuideCheckScreenRect07(FindActive<RectTransform>("Offer_"+o.offerId)).center))).ToArray();
+            Assert.That(cards.Length,Is.EqualTo(1),"The last step opens one card of the shelf.");Assert.That(app.Session.PurchaseError(cards[0].offerId),Is.Null,"It can be bought now.");
+            return "Offer_"+cards[0].offerId;
         }
 
         [UnityTest]
         public IEnumerator PLAY_ART07_GuideLayoutManualReopenAtMaximumCapacityKeepsCompleteInlineHelpAndClose()
         {
-            foreach(int font in new[]{100})
-            {
-                PlayerPrefs.SetInt("art07.guideSeen",1);
-                var fixture=NewBoundaryFixture("art07-guide-max-"+font);fixture.isDebug=false;fixture.debugWorkspace=false;fixture.consumableSlots=5;
-                while(fixture.dice.Count<8)fixture.dice.Add(DiceFactory.CreateStandard(app.Config,fixture.dice.Count+1));
-                fixture.nextDieSerial=9;
-                string[] ids={"C01","C02","C03","C06","C21","C22","C27","C28","C34","C35"};
-                for(int i=0;i<ids.Length;i++)fixture.controllers.Add(BoundaryController(fixture,ids[i],i<4?"none":"slotless"));
-                string first=BoundaryItem(fixture,"I02"),second=BoundaryItem(fixture,"I02");
-                BoundaryItem(fixture,"I01");BoundaryItem(fixture,"I04");BoundaryItem(fixture,"I05");
-                new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(fixture);
-                yield return LoadBootstrap();Click("ContinueRun");Click("StartStage");
-                Assert.That(app.Send(new SessionCommand{kind=CommandKind.UseItem,itemInstanceId=first}).accepted,Is.True);
-                Assert.That(app.Send(new SessionCommand{kind=CommandKind.UseItem,itemInstanceId=second}).accepted,Is.True);
-                Assert.That(app.Session.State.dice.Count,Is.EqualTo(10));Assert.That(app.Session.State.controllers.Count,Is.EqualTo(10));
-                string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
-                var originalPositions=app.canvas.GetComponentsInChildren<RectTransform>(false).Where(r=>r.name.StartsWith("Controller_")||r.name.StartsWith("Item_")||r.name.StartsWith("ItemEmpty")||r.name=="ItemsTitle").ToDictionary(r=>r.name,r=>r.anchoredPosition);
-                Click("Handbook");Click("ReviewGuide");yield return new WaitForSecondsRealtime(.25f);
-                Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text,Does.Contain("还能提交 "+app.Session.State.stage.remainingSubmissions+" 手"));
-                GuideCheckLayout07("StageScoreFrame");
-                var liveCards=app.Session.State.controllers.Select(item=>(RectTransform)Button("Controller_"+item.instanceId).transform).ToArray();
-                for(int i=0;i<liveCards.Length;i++)
-                {
-                    // V1.1 (W11): a table card without a state shows no state line (TableCardFooter11).
-                    var item=app.Session.State.controllers[i];var cardRead=CardCheck07(liveCards[i],item,"hud-compact",TableCardFooter11(item));
-                    Assert.That(cardRead.errors,Is.Empty,"The yielded card keeps all actual glyphs, badges and icon clear: "+item.instanceId+" / "+string.Join("; ",cardRead.errors));
-                    for(int j=i+1;j<liveCards.Length;j++)Assert.That(GuideCheckScreenRect07(liveCards[i]).Overlaps(GuideCheckScreenRect07(liveCards[j])),Is.False,"Yielded card hit areas overlap.");
-                }
-                typeof(GameApp).GetProperty("notice",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(app,"存档已读取");
-                app.Refresh();yield return null;
-                Assert.That(HasActive("Toast"),Is.False,"A later status toast cannot paint over reopened full-paper guidance.");
-                yield return CaptureEdge07("S19-guide-repaired-full-paper-font"+font);
-                Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
-                Click("DismissGuide");Assert.That(HasActive("FirstRunGuide"),Is.False);Assert.That(Button("Roll").interactable,Is.True);
-                yield return new WaitForSecondsRealtime(.14f);
-                foreach(var original in originalPositions)
-                {
-                    var restored=app.canvas.GetComponentsInChildren<RectTransform>(false).Single(r=>r.name==original.Key);
-                    Assert.That(restored.anchoredPosition,Is.EqualTo(original.Value),"Closing restores the original card/item layout: "+original.Key);
-                }
-                // V1.1 (W11): the guide paper docks over the stage card (the v0.7 brand paper of the status column is not on
-                // the play screen any more); closing the guide brings the stage card back.
-                Assert.That(FindActive<RectTransform>("StageCard11").gameObject.activeInHierarchy,Is.True);
-                Assert.That(FindActive<RectTransform>("Stats07").Find("Edition").gameObject.activeSelf,Is.True);
-                Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
-            }
+            PlayerPrefs.SetInt("art07.guideSeen",1);
+            var fixture=NewBoundaryFixture("art07-guide-max");fixture.isDebug=false;fixture.debugWorkspace=false;fixture.consumableSlots=5;
+            while(fixture.dice.Count<8)fixture.dice.Add(DiceFactory.CreateStandard(app.Config,fixture.dice.Count+1));
+            fixture.nextDieSerial=9;
+            string[] ids={"C01","C02","C03","C06","C21","C22","C27","C28","C34","C35"};
+            for(int i=0;i<ids.Length;i++)fixture.controllers.Add(BoundaryController(fixture,ids[i],i<4?"none":"slotless"));
+            string first=BoundaryItem(fixture,"I02"),second=BoundaryItem(fixture,"I02");
+            BoundaryItem(fixture,"I01");BoundaryItem(fixture,"I04");BoundaryItem(fixture,"I05");
+            new AtomicSaveStore(app.SaveLocation,app.Config,SaveSlotPolicy.Normal).Save(fixture);
+            yield return LoadBootstrap();Click("ContinueRun");Click("StartStage");
+            Assert.That(app.Send(new SessionCommand{kind=CommandKind.UseItem,itemInstanceId=first}).accepted,Is.True);
+            Assert.That(app.Send(new SessionCommand{kind=CommandKind.UseItem,itemInstanceId=second}).accepted,Is.True);
+            Assert.That(app.Session.State.dice.Count,Is.EqualTo(10));Assert.That(app.Session.State.controllers.Count,Is.EqualTo(10));yield return Art073Settle(.5f);
+            string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
+            Dictionary<string,Vector2> Places()=>app.canvas.GetComponentsInChildren<RectTransform>(false).Where(r=>r.name.StartsWith("Controller_")||r.name.StartsWith("Item_")||r.name.StartsWith("ItemEmpty")||r.name=="ItemsTitle"||r.name=="StageCard11").ToDictionary(r=>r.name,r=>r.anchoredPosition);
+            var originalPositions=Places();
+            Click("Handbook");Click("ReviewGuide");yield return new WaitForSecondsRealtime(.45f);
+            Assert.That(app.GuideStep118,Is.EqualTo(GameApp.GuideTarget118));Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text,Does.StartWith("打到 "));
+            GuideCheckLayout118("StageScoreFrame");
+            // V1.1.8: the guide lies over the page; the page itself keeps its layout.
+            Assert.That(Places(),Is.EqualTo(originalPositions));
+            typeof(GameApp).GetProperty("notice",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(app,"存档已读取");
+            app.Refresh();yield return null;
+            Assert.That(HasActive("Toast"),Is.False,"A later status toast cannot paint over the guide.");
+            yield return CaptureEdge07("S19-guide-v118-full");
+            Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
+            Click("DismissGuide");Assert.That(app.GuideStep118,Is.EqualTo(-1));Assert.That(Button("Roll").interactable,Is.True);
+            yield return new WaitForSecondsRealtime(.3f);Assert.That(Places(),Is.EqualTo(originalPositions));
+            Assert.That(StateJson(),Is.EqualTo(before));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
         }
 
-        private void GuideCheckLayout07(string targetName)
+        private Rect[] GuideRings118()=>app.GuideLayer118.GetComponentsInChildren<RectTransform>(false).Where(r=>r.name.StartsWith("GuideRing118_",System.StringComparison.Ordinal)).Select(GuideCheckScreenRect07).ToArray();
+        /// <summary>The open step: its bubble is on the screen with whole words and controls of 40 pixels, it covers neither what the step
+        /// opens nor the hand nor a die that is open, every named target is open, and nothing drawn over the page but the controls and
+        /// the shade takes a click.</summary>
+        private void GuideCheckLayout118(params string[] targets)
         {
-            Canvas.ForceUpdateCanvases();var paper=FindActive<RectTransform>("FirstRunGuide");Rect card=GuideCheckScreenRect07(paper);
-            float scale=app.canvas.scaleFactor;
-            Assert.That(card.width,Is.EqualTo(400*scale).Within(1));Assert.That(card.height,Is.EqualTo(144*scale).Within(1));
-            Rect physicalPaper=GuidePhysicalPaperBounds071(paper);
+            Canvas.ForceUpdateCanvases();var paper=FindActive<RectTransform>("FirstRunGuide");Rect card=GuideCheckScreenRect07(paper);float unit=app.canvas.scaleFactor;
             Assert.That(card.xMin,Is.GreaterThanOrEqualTo(Screen.safeArea.xMin));Assert.That(card.xMax,Is.LessThanOrEqualTo(Screen.safeArea.xMax));
             Assert.That(card.yMin,Is.GreaterThanOrEqualTo(Screen.safeArea.yMin));Assert.That(card.yMax,Is.LessThanOrEqualTo(Screen.safeArea.yMax));
-            Rect close=GuideCheckScreenRect07((RectTransform)Button("DismissGuide").transform);
-            Assert.That(close.width,Is.GreaterThanOrEqualTo(39.9f));Assert.That(close.height,Is.GreaterThanOrEqualTo(39.9f));
-            foreach(string name in new[]{"GuideTitle","GuideBody"})
+            var errors=new List<string>();WholeTexts117(paper,"guide",errors);Assert.That(errors,Is.Empty,string.Join("\n",errors));
+            var body=FindActive<TextMeshProUGUI>("GuideBody");Assert.That(body.textInfo.lineCount,Is.InRange(1,2),body.text);
+            foreach(var line in body.text.Split('\n'))Assert.That(line.Length,Is.LessThanOrEqualTo(28),line);
+            foreach(var button in paper.GetComponentsInChildren<Button>(false))
             {
-                var text=FindActive<TextMeshProUGUI>(name);text.ForceMeshUpdate();Rect bounds=GuideCheckScreenRect07(text.rectTransform);
-                Assert.That(bounds.Overlaps(close),Is.False,name+" text rectangle overlaps the close target");
-                Assert.That(text.isTextOverflowing,Is.False,name+" must retain its full copy at the selected font size");
-                Assert.That(text.isTextTruncated,Is.False,name);
-                foreach(var character in text.textInfo.characterInfo.Take(text.textInfo.characterCount))
-                {
-                    if(char.IsWhiteSpace(character.character))continue;
-                    Assert.That(character.isVisible,Is.True,name+" missing glyph "+character.character);
-                    var mesh=text.textInfo.meshInfo[character.materialReferenceIndex];
-                    for(int i=0;i<4;i++)
-                    {
-                        Vector2 point=RectTransformUtility.WorldToScreenPoint(null,text.transform.TransformPoint(mesh.vertices[character.vertexIndex+i]));
-                        Assert.That(point.x,Is.InRange(physicalPaper.xMin-.5f,physicalPaper.xMax+.5f),name+" glyph escapes the actual sliced paper horizontally");
-                        Assert.That(point.y,Is.InRange(physicalPaper.yMin-.5f,physicalPaper.yMax+.5f),name+" glyph escapes the actual sliced paper vertically");
-                    }
-                }
+                Rect hit=GuideCheckScreenRect07((RectTransform)button.transform);
+                Assert.That(hit.width,Is.GreaterThanOrEqualTo(39.9f),button.name);Assert.That(hit.height,Is.GreaterThanOrEqualTo(39.9f),button.name);
+                Assert.That(GuideCheckScreenRect07(body.rectTransform).Overlaps(hit),Is.False,button.name+" lies over the words");
             }
-            var root=paper.parent;
-            foreach(var button in root.GetComponentsInChildren<Button>(false))
-                if(!button.transform.IsChildOf(paper))Assert.That(card.Overlaps(GuideCheckScreenRect07((RectTransform)button.transform)),Is.False,"Paper covers control "+button.name);
-            foreach(var text in root.GetComponentsInChildren<TextMeshProUGUI>(false))
-                if(!text.transform.IsChildOf(paper)&&!string.IsNullOrWhiteSpace(text.text))Assert.That(card.Overlaps(GuideCheckScreenRect07(text.rectTransform)),Is.False,"Paper covers HUD "+text.name);
+            var rings=GuideRings118();Assert.That(rings,Is.Not.Empty);
+            foreach(var ring in rings)Assert.That(card.Overlaps(ring),Is.False,"The bubble covers what the step is about.");
+            foreach(string name in targets)
+            {
+                var rect=name=="BuildRow"?GuideDesign118(1920*.12f,1010):name=="SubmitRail"?GuideCheckScreenRect07(FindActive<RectTransform>("Slot0")).center:GuideCheckScreenRect07(FindActive<RectTransform>(name)).center;
+                Assert.That(rings.Any(r=>r.Contains(rect)),Is.True,name+" is not open");
+            }
             foreach(var die in app.Session.State.dice)
             {
                 var orientation=app.table.GetFaceOrientation(die.dieId);if(orientation==null||!orientation.gameObject.activeInHierarchy)continue;
                 foreach(var renderer in orientation.GetComponentsInChildren<Renderer>(false))
-                    if(renderer.enabled)Assert.That(card.Overlaps(GuideCheckRendererRect07(renderer)),Is.False,"Paper covers projected die "+die.dieId);
+                {
+                    if(!renderer.enabled)continue;var at=GuideCheckRendererRect07(renderer);
+                    if(rings.Any(r=>r.Contains(at.center)))Assert.That(card.Overlaps(at),Is.False,"The bubble covers an open die "+die.dieId);
+                }
             }
-            var arrow=FindActive<RectTransform>("GuideArrow");var marker=FindActive<RectTransform>("GuideArrowTip");
-            Vector2 tip=RectTransformUtility.WorldToScreenPoint(null,marker.position);
-            var target=root.GetComponentsInChildren<RectTransform>(false).Single(t=>t.name==targetName);
-            Rect targetRect=GuideCheckScreenRect07(target);
-            Vector2 nearest=new Vector2(Mathf.Clamp(tip.x,targetRect.xMin,targetRect.xMax),Mathf.Clamp(tip.y,targetRect.yMin,targetRect.yMax));
-            Assert.That(targetRect.Contains(tip),Is.False,"The arrow must stop outside the target/pips.");
-            Assert.That(Vector2.Distance(tip,nearest),Is.EqualTo(4*scale).Within(1.5f),"Arrow must point at the actual live target edge.");
-            Assert.That(arrow.GetComponentsInChildren<Graphic>(false).All(g=>!g.raycastTarget),Is.True);
-            Rect arrowRect=GuideCheckScreenRect07(arrow);
-            foreach(var die in app.Session.State.dice)
+            if(HasActive("GuideHand118"))
             {
-                var orientation=app.table.GetFaceOrientation(die.dieId);if(orientation==null||!orientation.gameObject.activeInHierarchy)continue;
-                foreach(var renderer in orientation.GetComponentsInChildren<Renderer>(false))if(renderer.enabled)
-                    Assert.That(arrowRect.Overlaps(GuideCheckRendererRect07(renderer)),Is.False,"Guide arrow covers projected die "+die.dieId);
+                var hand=FindActive<RectTransform>("GuideHand118");Assert.That(hand.GetComponentsInChildren<Graphic>(false).All(g=>!g.raycastTarget),Is.True,"The hand takes no click.");
+                Assert.That(card.Overlaps(GuideCheckScreenRect07(hand)),Is.False,"The bubble and the hand are apart.");
             }
         }
-        private Rect GuidePhysicalPaperBounds071(RectTransform paper)
+        private Vector2 GuideDesign118(float x,float y)
         {
-            // v0.71 moved the paper from an opaque Fill child onto the root Image.
-            // Its rounded 512px master leaves real transparent/shadow padding:
-            // left 4, bottom 17, right 14, top 4px. Nine-slicing retains these
-            // insets at the Image's rendered PPU; the full 400x144 hit rect is
-            // not available paper for glyphs. Keep all old size/overlap checks.
-            var image=paper.GetComponent<Image>();
-            Assert.That(image,Is.Not.Null,"Guide must expose its actual paper Image.");
-            Assert.That(image.sprite,Is.SameAs(UiKit.Template("ui_paper_panel")));
-            Assert.That(image.sprite,Is.Not.Null);Assert.That(image.type,Is.EqualTo(Image.Type.Sliced));
-            Assert.That(image.fillCenter,Is.True,"The guide must retain its opaque paper center.");
-            Assert.That(image.color,Is.EqualTo(Color.white),"The authored paper texture must not be tinted or made translucent.");
-            float alpha=image.color.a*image.canvasRenderer.GetAlpha();
-            foreach(var group in image.GetComponentsInParent<CanvasGroup>(false))alpha*=group.alpha;
-            Assert.That(alpha,Is.GreaterThan(.99f));Assert.That(image.canvasRenderer.cull,Is.False);
-            float ppu=image.pixelsPerUnit*image.pixelsPerUnitMultiplier;
-            Rect local=image.GetPixelAdjustedRect();
-            local=Rect.MinMaxRect(local.xMin+4/ppu,local.yMin+17/ppu,local.xMax-14/ppu,local.yMax-4/ppu);
-            Vector2 low=RectTransformUtility.WorldToScreenPoint(null,image.rectTransform.TransformPoint(new Vector3(local.xMin,local.yMin,0)));
-            Vector2 high=RectTransformUtility.WorldToScreenPoint(null,image.rectTransform.TransformPoint(new Vector3(local.xMax,local.yMax,0)));
-            return Rect.MinMaxRect(low.x,low.y,high.x,high.y);
+            var r=((RectTransform)app.GuideLayer118).rect;return RectTransformUtility.WorldToScreenPoint(null,app.GuideLayer118.TransformPoint(new Vector3(r.xMin+x,r.yMax-y,0)));
         }
         private static Rect GuideCheckScreenRect07(RectTransform transform)
         {

@@ -210,7 +210,7 @@ namespace DiceCraft
             var name=FitLine13(info,"LootName15",boss?NameOf(group.kind):GroupName15(group),left,y,available,32,LabelOn11(info),
                 TextAlignmentOptions.Center,true,role:TextRole.BossName);
             y+=name.rectTransform.rect.height+8;
-            string shortText=ShortText11(group.kind),details=boss?Config.Loot(group.kind).details:null;
+            string shortText=ShortText11(group.kind),details=boss?Config.Loot(group.kind).details?.Replace("；","\n"):null;
             void Paragraph(string id,string content,float font,Color ink)
             {
                 if(string.IsNullOrWhiteSpace(content))return;
@@ -252,8 +252,8 @@ namespace DiceCraft
                 // v1.1.5 (independent review F06): once claimed, the level has already risen, so the card (and its hover) says
                 // where the hand or colour stands now instead of offering the next levels again from the new one.
                 card.text=o.sold
-                    ?"已升级：当前 Lv."+level+"\n"+(color?ColorBonus111(o.contentId,level):"倍率 ×"+Factor(basis+step*level))
-                    :"直接升级：Lv."+level+" → Lv."+next+"\n"+(color?ColorUpgrade111(o.contentId,level,next-level):"倍率 ×"+Factor(basis+step*level)+" → ×"+Factor(basis+step*next));
+                    ?"已升到 "+level+" 级\n"+(color?ColorBonus111(o.contentId,level):"倍率 ×"+Factor(basis+step*level))
+                    :"升到 "+next+" 级\n"+(color?ColorUpgrade111(o.contentId,level,next-level):"倍率 ×"+Factor(basis+step*level)+" → ×"+Factor(basis+step*next));
                 card.picture=(t,r)=>HandPattern14(t,o.contentId,color,r);
             }
             ReminderFace116(card,o,group.closed); // v1.1.6 (W7b): the duplicate-card reminder ("选择即合成钻石")
@@ -311,9 +311,10 @@ namespace DiceCraft
             var p=Art07Modal(NameOf(o.contentId),480,180,960,720);
             Icon(p,o.contentId,24,112,176);
             var list=PaperDetailScroll071(p,"OfferDetail",232,104,704,492);float y=0;
-            Art07DetailSection(list,"Skill","效果",PlayerRules11(o.contentId),ref y,672,true);
+            DetailLead118(list,"Skill","效果",ShortText11(o.contentId),ref y,672);
+            DetailRows118(list,"Rules118","说明",MoreRows118(o.contentId),ref y,672);
             string reason=ShopAvailability14(o);
-            Art07DetailSection(list,"Price","价格",string.IsNullOrEmpty(reason)?"免费领取":reason,ref y,672,true);
+            DetailRows118(list,"Price","价格",new[]{string.IsNullOrEmpty(reason)?"免费":reason},ref y,672);
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
             ShopButton14(p,"ConfirmPurchase","免费领取",24,628,912,64,()=>BeginFacePick14(o),string.IsNullOrEmpty(reason)&&!IsBusy);
         }

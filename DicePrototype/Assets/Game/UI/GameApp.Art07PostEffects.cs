@@ -232,7 +232,7 @@ namespace DiceCraft
             Vector3 origin=main.InverseTransformPoint(frame.TransformPoint(Vector3.zero));
             var slot=main.Find("Stats07/QualifiedStampSlot07") as RectTransform;
             Vector2 start=slot!=null?(Vector2)main.InverseTransformPoint(slot.TransformPoint(Vector3.zero)):new Vector2(origin.x+12,origin.y+60);
-            qualifiedStamp07.SetPositions(start,new Vector2(origin.x+frame.rect.width-32,origin.y-4));
+            qualifiedStamp07.SetPositions(start,new Vector2(origin.x+frame.rect.width-40,origin.y-16));
         }
         private void TickQualifiedStamp07(float seconds)
         {

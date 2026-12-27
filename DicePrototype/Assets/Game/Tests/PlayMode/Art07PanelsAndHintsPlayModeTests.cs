@@ -122,7 +122,7 @@ namespace DiceCraft.Tests
                 yield return LoadBootstrap();Click("ContinueRun");
                 string before=StateJson();byte[] disk=File.ReadAllBytes(app.SaveLocation);
                 var reason=FindActive<TextMeshProUGUI>("ActionReason");
-                string expectedTip=kind==0?"不能再掷了，还能锁定、排序、提交":kind==1?
+                string expectedTip=kind==0?"不能再掷了，选好骰子就提交":kind==1?
                     "提交时抽取"+app.Config.Controller("C53").displayName+"的得分倍率":"已达标！继续提交，或结束本关领奖励";
                 Assert.That(reason.text.Replace("\n",""),Is.EqualTo("提示："+expectedTip));
                 Assert.That(PlayerPrefs.GetInt(BoundaryHintKeys07[kind],0),Is.Zero,"Read status is persisted only when dismissed.");

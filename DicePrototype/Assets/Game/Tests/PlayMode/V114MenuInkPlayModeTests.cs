@@ -115,7 +115,12 @@ namespace DiceCraft.Tests
                     g.batch=groups.IndexOf(group);group.Add(g);page.glyphs.Add(g);
                 }
             }
-            Assert.That(page.glyphs.Count,Is.GreaterThan(80),"Both physical cards and the actual menu must render");
+            // V1.1.8 (D5): the menu's words were cut (no line about a save or a record that is not there), so the count of glyphs says
+            // less than the parts that must be read: the word mark, the panel's title and buttons, both cards and the version.
+            foreach(string part in new[]{"MenuWordmark/Subtitle","MenuWordmark/MenuRules","MenuPanel/MenuLabel","MenuPanel/NewRun","MenuPanel/MenuHandbook","MenuPanel/MenuSettings","MenuPanel/Quit",
+                "MenuCardBack1/Name","MenuCardBack1/ShortText11","MenuCardBack2/Name","MenuCardBack2/ShortText11","BuildVersion/"}.Concat(saved?new[]{"MenuPanel/ContinueRun","MenuPanel/SavedSeed"}:new string[0]))
+                Assert.That(page.glyphs.Any(g=>(g.path+"/").Contains("/"+part.TrimEnd('/')+"/")),Is.True,page.state+" reads "+part);
+            Assert.That(page.glyphs.Count,Is.GreaterThan(60),"Both physical cards and the actual menu must render");
             Color32[] Capture(string name)
             {
                 string file=Path.Combine(dir,name+".png");

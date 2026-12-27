@@ -46,7 +46,7 @@ namespace DiceCraft.Tests
             // v0.73: the quality preference is isolated like the others. A test that fails after switching to
             // low quality used to leave it behind (an iterator's finally does not run when a nested wait throws),
             // and every later test that assumes the standard default then failed with it.
-            foreach (string key in new[] {"fast", "reduced", "shopTab", "art07.instant", "art07.textScale", "art07.guideSeen", "art07.quality", ThemeRegistry.PreviewKey})
+            foreach (string key in new[] {"fast", "reduced", "shopTab", "art07.instant", "art07.textScale", "art07.guideSeen", "art07.quality", ThemeRegistry.PreviewKey, GameApp.ConfirmLocksKey118, GameApp.TipsKey118})
             {
                 intPreferences[key] = PlayerPrefs.HasKey(key) ? (int?)PlayerPrefs.GetInt(key) : null;
                 PlayerPrefs.SetInt(key, 0);
@@ -67,6 +67,8 @@ namespace DiceCraft.Tests
             PlayerPrefs.DeleteKey(GameApp.StartingSetPref116);
 
             PlayerPrefs.SetInt("art07.guideSeen",1);
+            // V1.1.8: the one-line tips after the guide are away too; the tests of the guide ask for them.
+            PlayerPrefs.SetInt(GameApp.TipsKey118,GameApp.TipsAll118);
             originalVolume = PlayerPrefs.HasKey("volume") ? (float?)PlayerPrefs.GetFloat("volume") : null;
             PlayerPrefs.SetFloat("volume", 0);
             // V1.1 (W20X item 0): the real mouse, pen or touch screen never reaches these tests, wherever the OS cursor rests.
@@ -183,9 +185,9 @@ namespace DiceCraft.Tests
             ClickDie("D002"); ClickDie("D001");
             CollectionAssert.AreEqual(new[] {"D002", "D001"}, app.Session.PendingIds);
             Assert.That(app.Session.State.actionSequence, Is.EqualTo(beforePending));
-            // V1.1 (W11): with dice chosen the row offers Confirm and Clear only; Roll and Submit are not shown.
-            Assert.That(Button("Roll").interactable, Is.False);
-            Assert.That(Button("Submit").interactable, Is.False);
+            // V1.1.8 (A4): with dice chosen each of the three actions can follow; 重掷 and 提交 lock them first.
+            Assert.That(Button("Roll").interactable, Is.True);
+            Assert.That(Button("Submit").interactable, Is.True);
             Click("Clear");
             Assert.That(app.Session.PendingIds, Is.Empty);
             Assert.That(app.Session.State.hand.orderedLockedIds, Is.Empty);
@@ -450,16 +452,15 @@ namespace DiceCraft.Tests
             int targetIndex = app.Session.State.hand.orderedLockedIds.IndexOf(toId);
             Assert.That(targetIndex, Is.GreaterThanOrEqualTo(0));
             var target = FindActive<RectTransform>("Slot" + targetIndex);
-            // S06 inserts before/after a SLOT. The side-labelled die itself lies in
-            // its slot's left half, so its centre no longer means "after this die".
+            // V1.1.8 (A1): the die takes the place it is let go on, and those between move over by one.
             var data = new PointerEventData(EventSystem.current) {
                 position = RectTransformUtility.WorldToScreenPoint(null, source.TransformPoint(source.rect.center)),
                 button = PointerEventData.InputButton.Left, dragging = true};
             ExecuteEvents.Execute(from.gameObject, data, ExecuteEvents.beginDragHandler);
             data.position = RectTransformUtility.WorldToScreenPoint(null,
-                target.TransformPoint(target.rect.center + Vector2.right * target.rect.width * .25f));
+                target.TransformPoint(target.rect.center));
             ExecuteEvents.Execute(from.gameObject, data, ExecuteEvents.dragHandler);
-            Assert.That(HasActive("DieInsertion"), Is.True, "Drop must target the visible legal insertion line.");
+            Assert.That(HasActive("DropSlot118"), Is.True, "Drop must target the lit place."); Assert.That(app.DragTarget118, Is.EqualTo(targetIndex));
             ExecuteEvents.Execute(from.gameObject, data, ExecuteEvents.endDragHandler);
             Canvas.ForceUpdateCanvases();
         }

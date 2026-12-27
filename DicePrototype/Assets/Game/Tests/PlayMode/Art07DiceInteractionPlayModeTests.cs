@@ -30,6 +30,13 @@ namespace DiceCraft.Tests
         }
         private void DiceInteractionBothClocks07(float seconds)
         {app.table.TickLayoutTransitions07(seconds);DiceInteractionTick07(seconds);}
+        // V1.1.8 (B1): the clock of the dice between the pool and the tray, driven by hand like the other two.
+        private void DiceFlightTick118(float seconds)=>typeof(GameApp).GetMethod("TickFlights118",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(app,new object[]{seconds});
+        private Vector2 DiceFlightPoint118(DiceTable at,string id)
+        {
+            Vector2 view=at.viewCamera.WorldToViewportPoint(at.GetFaceOrientation(id).parent.parent.position);
+            return Vector2.Scale(view,new Vector2(Screen.width,Screen.height));
+        }
 
         [UnityTest] public IEnumerator PLAY_ART07_DICEINTERACT_HoverAnd120Up80DownUseActualContourAndSixPixelLift()
         {
@@ -46,16 +53,32 @@ namespace DiceCraft.Tests
                     DiceInteractionColor07(props.GetColor("_BaseColor"),UiKit.Paper,"hover font"+font);
                     yield return CaptureEdge07("dice-interact-hover-font"+font);
                     ExecuteEvents.Execute(pointer.gameObject,data,ExecuteEvents.pointerExitHandler);contour.GetPropertyBlock(props);DiceInteractionColor07(props.GetColor("_BaseColor"),UiKit.Ink,"exit font"+font);
-                    Vector3 before=DiceInteractionPosition07(id);Vector3 beforeScreen=app.table.viewCamera.WorldToScreenPoint(before);
-                    ClickDie(id);Assert.That(app.table.LayoutDurationFor07(id),Is.EqualTo(.12f));Assert.That(DiceInteractionPosition07(id),Is.EqualTo(before));
-                    app.table.TickLayoutTransitions07(.06f);Vector3 middle=DiceInteractionPosition07(id);Assert.That(Vector3.Distance(middle,before),Is.GreaterThan(0));Assert.That(app.table.LayoutPlayingFor07(id),Is.True);
-                    yield return CaptureEdge07("dice-interact-rise60-font"+font);
-                    app.table.TickLayoutTransitions07(.06f);Assert.That(app.table.LayoutPlayingFor07(id),Is.False);
-                    float lift=(app.table.viewCamera.WorldToScreenPoint(DiceInteractionPosition07(id)).y-beforeScreen.y)/app.canvas.scaleFactor;
-                    Assert.That(lift,Is.EqualTo(6).Within(.001f),"Actual world-space root projects to six reference pixels, not a simulated label offset.");
-                    yield return CaptureEdge07("dice-interact-rise120-font"+font);
-                    ClickDie(id);Assert.That(app.table.LayoutDurationFor07(id),Is.EqualTo(.08f));app.table.TickLayoutTransitions07(.04f);Assert.That(app.table.LayoutPlayingFor07(id),Is.True);
-                    app.table.TickLayoutTransitions07(.04f);Assert.That(Vector3.Distance(DiceInteractionPosition07(id),before),Is.LessThan(.00001f));Assert.That(app.table.LayoutPlayingFor07(id),Is.False);
+                    // V1.1.8 (A2, B1): a click no longer lifts the die by six units where it lies; it carries the die to its place in the
+                    // tray in 0.20 s, over an arc of 46 units, and it settles there in 0.12 s. A second click brings it back the same
+                    // way. The intent stays: the movement is of the real die, with fixed times, and ends exactly where it began.
+                    Vector3 before=DiceInteractionPosition07(id);Vector2 from=DiceFlightPoint118(app.table,id);var aloft=app.ScreenDiceLayer114.Dice;
+                    void Flight(Vector2 start,string way)
+                    {
+                        Assert.That(app.DiceFlying118,Is.True,way);Assert.That(app.table.GetFaceOrientation(id).gameObject.activeInHierarchy,Is.False,way+": one die is drawn, not two");
+                        DiceFlightTick118(.10f);Assert.That(app.DiceFlying118,Is.True,way);
+                        Vector2 end=DiceFlightPoint118(app.table,id),middle=DiceFlightPoint118(aloft,id),expected=(start+end)*.5f+new Vector2(0,46*app.canvas.scaleFactor);
+                        Assert.That(Vector2.Distance(start,end),Is.GreaterThan(120*app.canvas.scaleFactor),way+": from the pool to the tray");
+                        Assert.That(Vector2.Distance(middle,expected),Is.LessThan(3*app.canvas.scaleFactor),way+": half way, over the arc: "+middle+" vs "+expected);
+                    }
+                    void Landing(string way)
+                    {
+                        DiceFlightTick118(.1001f);Assert.That(app.DiceFlying118,Is.False,way);Assert.That(app.table.GetFaceOrientation(id).gameObject.activeInHierarchy,Is.True,way);
+                        Assert.That(app.table.LayoutDurationFor07(id),Is.EqualTo(.12f),way);Assert.That(app.table.LayoutPlayingFor07(id),Is.True,way);
+                        app.table.TickLayoutTransitions07(.1201f);Assert.That(app.table.LayoutPlayingFor07(id),Is.False,way);
+                    }
+                    ClickDie(id);CollectionAssert.AreEqual(new[]{id},app.Session.PendingIds);Flight(from,"to the tray");
+                    yield return CaptureEdge07("dice-interact-flight100-font"+font);
+                    Landing("to the tray");Rect place=V06ScreenRect(FindActive<RectTransform>("Slot0"));
+                    foreach(var part in app.table.GetFaceOrientation(id).GetComponentsInChildren<Renderer>(false).Where(r=>r.enabled).Select(DiceLabelRendererRect07))
+                        Assert.That(part.xMin>=place.xMin-.5f&&part.xMax<=place.xMax+.5f&&part.yMin>=place.yMin-.5f&&part.yMax<=place.yMax+.5f,Is.True,"The die stands inside its place of the tray: "+part+" in "+place);
+                    yield return CaptureEdge07("dice-interact-seated-font"+font);
+                    Vector2 seated=DiceFlightPoint118(app.table,id);ClickDie(id);Assert.That(app.Session.PendingIds,Is.Empty);Flight(seated,"back to the pool");Landing("back to the pool");
+                    Assert.That(Vector3.Distance(DiceInteractionPosition07(id),before),Is.LessThan(.00001f));
                     DiceInteractionInvariant07(state,bytes);
                 }
                 finally{app.enabled=true;app.table.enabled=true;}
@@ -77,9 +100,11 @@ namespace DiceCraft.Tests
             app.enabled=false;app.table.enabled=false;
             try
             {
+                string[] ordered={ids[3],ids[1],ids[2]};foreach(string id in ordered)ClickDie(id);DiceFlightTick118(.2001f);app.table.TickLayoutTransitions07(.1201f);
+                // V1.1.8 (A5): what is selected counts in the score at once, so the score before the lock is the one with these dice.
                 string oldScore=FindActive<TextMeshProUGUI>("FinalScore").text;
-                string oldSnapshot=JsonUtility.ToJson(app.Session.PreviewSnapshot());
-                string[] ordered={ids[3],ids[1],ids[2]};foreach(string id in ordered)ClickDie(id);app.table.TickLayoutTransitions07(.12f);
+                string oldSnapshot=JsonUtility.ToJson(app.Session.PreviewSelectionSnapshot());
+                // V1.1.8 (B2): the dice stand in their places already; locking lifts each in turn and sets it down where it was.
                 var positions=ordered.Select(DiceInteractionPosition07).ToArray();var before=app.Session.State;
                 Click("Confirm");var after=app.Session.State;
                 Assert.That(after.actionSequence,Is.EqualTo(before.actionSequence+1));Assert.That(after.processedReceipts.Count,Is.EqualTo(before.processedReceipts.Count+1));
@@ -113,7 +138,9 @@ namespace DiceCraft.Tests
                 AssertPoolMotionLabels07();
                 DiceInteractionBothClocks07(.0011f);Assert.That(app.IsBusy,Is.False);Assert.That(app.LockVisualPlaying07,Is.False);
                 Assert.That(app.table.IsTransitioning,Is.False,"At 230ms all actual locked and unlocked pool geometry must be final.");
-                Assert.That(FindActive<TextMeshProUGUI>("FinalScore").text,Is.Not.EqualTo(oldScore));
+                // V1.1.8 (A5): locking changes no number: the player saw this score when the dice were selected.
+                Assert.That(FindActive<TextMeshProUGUI>("FinalScore").text,Is.EqualTo(oldScore));
+                Assert.That(JsonUtility.ToJson(app.Session.PreviewSnapshot()),Is.EqualTo(oldSnapshot),"What is locked now is what was selected.");
                 Assert.That(app.Session.PreviewScoreRange().isRandom,Is.True,"C53 must remain an unrevealed range during a lock action.");
                 DiceInteractionInvariant07(committed,disk);yield return CaptureEdge07("dice-interact-lock230-preview-updated");AssertPoolMotionLabels07();
             }
@@ -145,10 +172,10 @@ namespace DiceCraft.Tests
             app.enabled=false;
             try
             {
-                // V1.1 (W11, PLAY_LAYOUT 2): the first throw reads "掷骰 [R]"; the real remaining count is the resources panel's
+                // V1.1 (W11, PLAY_LAYOUT 2): the first throw reads "掷骰" (V1.1.8 D1: its key is the small letter in the corner); the real remaining count is the resources panel's
                 // "还能掷" value beside the tray. Both keep every glyph.
                 var ready=Button("Roll").transform.Find("Label").GetComponent<TextMeshProUGUI>();
-                Assert.That(ready.text,Is.EqualTo("掷骰 [R]"));
+                Assert.That(ready.text,Is.EqualTo("掷骰"));
                 var budget=FindActive<TextMeshProUGUI>("RollBudgetValue");Assert.That(budget.text,Is.EqualTo(app.Session.State.hand.rollsRemaining.ToString()));
                 foreach(var label in new[]{ready,budget})
                 {

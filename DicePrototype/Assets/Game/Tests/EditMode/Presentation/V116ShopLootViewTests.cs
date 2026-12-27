@@ -125,7 +125,7 @@ namespace DiceCraft.Presentation.Tests
         /// <summary>
         /// W7B-2: the four cases - no copy, one one-star copy, two (a merge), only a diamond - and a diamond beside one copy, on
         /// the shelf and in the loot: the case, the tag and the four fields come from the session's DuplicateCardView, and the
-        /// tag is the table's (DEV_PLAN 4.5: "已有 1 张", "购买即合成钻石" / "选择即合成钻石", "已有钻石", nothing).
+        /// tag is the table's (DEV_PLAN 4.5: "已有 1 张", "购买即合成钻石" / "领取即合成钻石", "已有钻石", nothing).
         /// </summary>
         [Test] public void W7B_2_TheFourCasesOnTheShelfAndInTheLootAreTheSessionsView()
         {
@@ -145,7 +145,7 @@ namespace DiceCraft.Presentation.Tests
                 (shelf[4], ReminderLevel116.Held, "已有 1 张", 1, true),
                 (loot[0], ReminderLevel116.None, null, 0, false),
                 (loot[1], ReminderLevel116.Held, "已有 1 张", 1, false),
-                (loot[2], ReminderLevel116.Merge, "选择即合成钻石", 2, false),
+                (loot[2], ReminderLevel116.Merge, "领取即合成钻石", 2, false),
                 (loot[3], ReminderLevel116.None, null, 0, false),
             };
             var offers = s.State.shop.offers;
@@ -207,14 +207,14 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(lines.heading, Is.EqualTo("购买即合成钻石")); Assert.That(lines.effect, Is.EqualTo("合成后：" + effect));
             Assert.That(lines.enchantments, Is.EqualTo("钻石卡上的附魔：base10、mult2"));
             long cash = view.mergePreview.cashOutGold; Assert.That(cash, Is.EqualTo(ControllerRules.EnchantPrice("base10", cfg) / cfg.controllerSellDivisor));
-            Assert.That(lines.cashOut, Is.EqualTo("重复的附魔折成 " + cash + " 金币（base10）"));
+            Assert.That(lines.cashOut, Is.EqualTo("重复的附魔换成 " + cash + " 金币（base10）"));
             Assert.That(lines.count, Is.EqualTo("买下后：共 4 → 3 张，空出 1 个栏位"));
-            Assert.That(ShopLootView116.Preview(cfg, before.controllers, view, effect, Plain, true).count, Does.StartWith("选择后："));
+            Assert.That(ShopLootView116.Preview(cfg, before.controllers, view, effect, Plain, true).count, Does.StartWith("领取后："));
             long price = s.GetOfferPrice(before.shop.offers.Single(o => o.offerId == shelf[0]));
             var result = Do(s, CommandKind.Buy, c => c.offerId = shelf[0]); var after = s.State; var diamond = after.controllers.Single(c => c.definitionId == "C56");
             Assert.That(diamond.star, Is.EqualTo(2)); Assert.That(diamond.Enchantments(), Is.EqualTo(view.mergePreview.enchantmentIds));
             Assert.That(after.gold, Is.EqualTo(before.gold - price + cash), "the gold of the repeat");
-            Assert.That(lines.growth, Is.EqualTo("成长值取三张中最高的一份，钻石读数 " + CardFaceView116.GrowthReading(cfg, "C56", 2, diamond.state, false)));
+            Assert.That(lines.growth, Is.EqualTo("成长取三张里最高的一份，合成后是 " + CardFaceView116.GrowthReading(cfg, "C56", 2, diamond.state, false)));
             Assert.That(ControllerRules.TryGrowthReading(cfg, "C56", 2, diamond.state, false, out long reading), Is.True); Assert.That(reading, Is.EqualTo(view.mergePreview.diamondReading));
             Assert.That((lines.cardsAfter, lines.slotsAfter), Is.EqualTo((after.controllers.Count, ControllerRules.OrdinaryUsed(after.controllers, cfg))));
             Assert.That(ShopLootView116.MergeReceipt(cfg, result.receipt.effects, Plain, Plain), Is.EqualTo("三张 C56 合成钻石 C56 · 留下的附魔：base10、mult2 · 折现的附魔：base10（+" + cash + " 金币）"));

@@ -1,0 +1,3847 @@
+{
+  "baselineCommit": "5ed382d3ca4c33901af4f5131d199c58a4a31d6c",
+  "beforeSha256": "1e5a2c9693a3e3bbe3ca81853de1ceca1cde788ac3b5cbbb1c5baea22225b809",
+  "afterSha256": "e1a3abf1933f80aa7b2cd77a26b223b0db4ba92205130f749bb075fcdd69a342",
+  "changes": [
+    {
+      "path": "/bossModifiers/0/description",
+      "before": "本关不能使用道具。",
+      "after": "本关不能用道具。“破咒符”例外，可以用它解除。"
+    },
+    {
+      "path": "/bossModifiers/0/details",
+      "before": "徒手时也能用破咒符",
+      "after": "“破咒符”例外，可以用它解除"
+    },
+    {
+      "path": "/bossModifiers/0/hint",
+      "before": "道具提前用，破咒符可留到首领关",
+      "after": "道具提前用掉，只留“破咒符”"
+    },
+    {
+      "path": "/bossModifiers/0/shortText",
+      "before": "本关不能使用道具。",
+      "after": "本关不能用道具。"
+    },
+    {
+      "path": "/bossModifiers/1/description",
+      "before": "点数最大的一颗提交骰子被封印（不计分，仍算牌型）。",
+      "after": "点数最大的一颗被封印：不计分，仍算牌型。同点只封最左边一颗。"
+    },
+    {
+      "path": "/bossModifiers/1/hint",
+      "before": "多交几颗最大点数，只封最左一颗",
+      "after": "多交几颗同样大的，只会封一颗"
+    },
+    {
+      "path": "/bossModifiers/1/shortText",
+      "before": "点数最大的一颗提交骰子被封印（不计分，仍算牌型）。",
+      "after": "点数最大的一颗被封印：不计分，仍算牌型。"
+    },
+    {
+      "path": "/bossModifiers/2/description",
+      "before": "卡牌的附魔本关失效（不占栏位除外）。",
+      "after": "卡牌的附魔本关失效，不占栏位除外。提交和投掷的附魔也不给次数。"
+    },
+    {
+      "path": "/bossModifiers/2/details",
+      "before": "基础分、加成附魔不触发；提交、投掷附魔都不给次数",
+      "after": "提交和投掷的附魔也不给次数"
+    },
+    {
+      "path": "/bossModifiers/2/hint",
+      "before": "附魔多时，给这关留一张破咒符",
+      "after": "附魔多时，给这关留一件“破咒符”"
+    },
+    {
+      "path": "/bossModifiers/2/shortText",
+      "before": "卡牌的附魔本关失效（不占栏位除外）。",
+      "after": "卡牌的附魔本关失效，不占栏位除外。"
+    },
+    {
+      "path": "/bossModifiers/3/description",
+      "before": "每手投掷次数−1。",
+      "after": "每手投掷次数 −1。每手至少留 1 次。"
+    },
+    {
+      "path": "/bossModifiers/3/details",
+      "before": "每手至少保留 1 次投掷",
+      "after": "每手至少留 1 次"
+    },
+    {
+      "path": "/bossModifiers/3/hint",
+      "before": "用增加投掷或投掷附魔补次数",
+      "after": "用“增加投掷”补回来"
+    },
+    {
+      "path": "/bossModifiers/3/shortText",
+      "before": "每手投掷次数−1。",
+      "after": "每手投掷次数 −1。"
+    },
+    {
+      "path": "/bossModifiers/4/description",
+      "before": "提交栏容量−1。",
+      "after": "提交栏 −1 格。提交栏至少留 1 格。"
+    },
+    {
+      "path": "/bossModifiers/4/details",
+      "before": "提交栏至少保留 1 格",
+      "after": "提交栏至少留 1 格"
+    },
+    {
+      "path": "/bossModifiers/4/hint",
+      "before": "用扩容符补 1 格，或打小牌型",
+      "after": "用“扩容符”补 1 格，或打小牌型"
+    },
+    {
+      "path": "/bossModifiers/4/shortText",
+      "before": "提交栏−1格。",
+      "after": "提交栏 −1 格。"
+    },
+    {
+      "path": "/bossModifiers/5/description",
+      "before": "本关目标×1.6。",
+      "after": "本关目标 ×1.6。"
+    },
+    {
+      "path": "/bossModifiers/5/shortText",
+      "before": "本关目标×1.6。",
+      "after": "本关目标 ×1.6。"
+    },
+    {
+      "path": "/bossModifiers/6/description",
+      "before": "每手第2次起，每次投掷前先付2金币；金币不足2时不能再投。",
+      "after": "从每手第 2 掷起，每掷一次付 2 金币。付不起就不能重掷。额外得到的投掷和“遥控骰子”也要付。"
+    },
+    {
+      "path": "/bossModifiers/6/details",
+      "before": "第 1 掷免费；道具、附魔、再来三次给的额外投掷也要付费；遥控骰子也算一次投掷",
+      "after": "付不起就不能重掷；额外得到的投掷和“遥控骰子”也要付"
+    },
+    {
+      "path": "/bossModifiers/6/hint",
+      "before": "进关前留金币，或少重掷",
+      "after": "进关前留些金币，少重掷"
+    },
+    {
+      "path": "/bossModifiers/6/shortText",
+      "before": "每手第2次掷骰起，每次付2金币，不够就不能重掷。",
+      "after": "从每手第 2 掷起，每掷一次付 2 金币。"
+    },
+    {
+      "path": "/bossModifiers/7/description",
+      "before": "奇数点的提交骰子被封印（不计分，仍算牌型）。",
+      "after": "奇数点的骰子被封印：不计分，仍算牌型。"
+    },
+    {
+      "path": "/bossModifiers/7/hint",
+      "before": "多交偶数，封印骰仍算牌型",
+      "after": "多交偶数点"
+    },
+    {
+      "path": "/bossModifiers/7/shortText",
+      "before": "奇数点的提交骰子被封印（不计分，仍算牌型）。",
+      "after": "奇数点的骰子被封印：不计分，仍算牌型。"
+    },
+    {
+      "path": "/bossModifiers/8/description",
+      "before": "4点以上的提交骰子被封印（不计分，仍算牌型）。",
+      "after": "4 点以上的骰子被封印：不计分，仍算牌型。"
+    },
+    {
+      "path": "/bossModifiers/8/hint",
+      "before": "多交 1～3 点的骰子",
+      "after": "多交 1~3 点"
+    },
+    {
+      "path": "/bossModifiers/8/shortText",
+      "before": "4点以上的提交骰子被封印（不计分，仍算牌型）。",
+      "after": "4 点以上的骰子被封印：不计分，仍算牌型。"
+    },
+    {
+      "path": "/bossModifiers/9/description",
+      "before": "红色的提交骰子被封印（不计分，仍算牌型）。",
+      "after": "红骰被封印：不计分，仍算牌型。"
+    },
+    {
+      "path": "/bossModifiers/9/hint",
+      "before": "红骰仍算红组与牌型",
+      "after": "红骰仍能凑红组和牌型"
+    },
+    {
+      "path": "/bossModifiers/9/shortText",
+      "before": "红色的提交骰子被封印（不计分，仍算牌型）。",
+      "after": "红骰被封印：不计分，仍算牌型。"
+    },
+    {
+      "path": "/bossModifiers/10/description",
+      "before": "牌型倍率减半，最低×1。",
+      "after": "牌型倍率减半，最低 ×1。"
+    },
+    {
+      "path": "/bossModifiers/10/hint",
+      "before": "靠卡牌加成与得分倍率补分",
+      "after": "靠卡牌的加成和得分倍率补分"
+    },
+    {
+      "path": "/bossModifiers/10/shortText",
+      "before": "牌型倍率减半，最低×1。",
+      "after": "牌型倍率减半，最低 ×1。"
+    },
+    {
+      "path": "/bossModifiers/11/description",
+      "before": "同点牌型只认一对、两对、三条。",
+      "after": "同点牌型只认一对、两对和三条。顺子照常，按同点颗数生效的卡牌也照常。"
+    },
+    {
+      "path": "/bossModifiers/11/details",
+      "before": "三条带一对及更大的同点牌型都不算；只看同点颗数的卡仍生效；三条开泰照常给加成",
+      "after": "顺子照常，按同点颗数生效的卡牌也照常"
+    },
+    {
+      "path": "/bossModifiers/11/shortText",
+      "before": "同点牌型只认一对、两对、三条。",
+      "after": "同点牌型只认一对、两对和三条。"
+    },
+    {
+      "path": "/bossModifiers/12/description",
+      "before": "本关已经打过的主牌型，再打时牌型倍率为×1。",
+      "after": "本关打过的牌型再打，牌型倍率按 ×1 算。散点不受影响。"
+    },
+    {
+      "path": "/bossModifiers/12/hint",
+      "before": "换着打主牌型，散点照常",
+      "after": "每手换一种牌型"
+    },
+    {
+      "path": "/bossModifiers/12/shortText",
+      "before": "本关已经打过的主牌型，再打时牌型倍率为×1。",
+      "after": "本关打过的牌型再打，牌型倍率按 ×1 算。"
+    },
+    {
+      "path": "/bossModifiers/13/description",
+      "before": "红组倍率固定×1，全红的牌型倍率清零。",
+      "after": "红组倍率固定 ×1，全红也不加倍率。"
+    },
+    {
+      "path": "/bossModifiers/13/hint",
+      "before": "靠牌型与蓝骰得分",
+      "after": "靠牌型和蓝骰得分"
+    },
+    {
+      "path": "/bossModifiers/13/shortText",
+      "before": "红组倍率固定×1，全红的牌型倍率清零。",
+      "after": "红组倍率固定 ×1，全红也不加倍率。"
+    },
+    {
+      "path": "/bossModifiers/14/description",
+      "before": "本关牌型与颜色都按低3级计算（最低0级）。",
+      "after": "牌型和颜色本关按低 3 级算。过了本关就恢复。"
+    },
+    {
+      "path": "/bossModifiers/14/details",
+      "before": "只改本关计分，离开本关等级恢复",
+      "after": "过了本关就恢复"
+    },
+    {
+      "path": "/bossModifiers/14/hint",
+      "before": "低等级牌型受影响小",
+      "after": "低等级的牌型受影响小"
+    },
+    {
+      "path": "/bossModifiers/14/shortText",
+      "before": "牌型、颜色本关按低3级计算。",
+      "after": "牌型和颜色本关按低 3 级算。"
+    },
+    {
+      "path": "/bossModifiers/15/description",
+      "before": "每一手开始时，随机1张卡牌本手失效。",
+      "after": "每手随机 1 张卡牌失效。技能、附魔和成长都暂停，每手重新抽。加格数的卡失效时，提交栏也会变短。"
+    },
+    {
+      "path": "/bossModifiers/15/details",
+      "before": "失效卡占栏位，技能、附魔、成长都暂停；每手重新抽，要看本手的提交栏格数；本关提交次数照旧",
+      "after": "技能、附魔和成长都暂停，每手重新抽；加格数的卡失效时，提交栏也会变短"
+    },
+    {
+      "path": "/bossModifiers/15/hint",
+      "before": "每手先看失效的是哪张卡",
+      "after": "每手先看失效的是哪一张"
+    },
+    {
+      "path": "/bossModifiers/15/shortText",
+      "before": "每手随机1张卡牌本手失效。",
+      "after": "每手随机 1 张卡牌失效。"
+    },
+    {
+      "path": "/bossModifiers/16/description",
+      "before": "本关第一次提交的得分减半。",
+      "after": "本关第一次提交得分减半。"
+    },
+    {
+      "path": "/bossModifiers/16/hint",
+      "before": "保留高分机会给后面的提交",
+      "after": "第一手别打最强的牌"
+    },
+    {
+      "path": "/bossModifiers/16/shortText",
+      "before": "本关第一次提交的得分减半。",
+      "after": "本关第一次提交得分减半。"
+    },
+    {
+      "path": "/bossModifiers/17/description",
+      "before": "本关提交次数−1。",
+      "after": "本关提交次数 −1。至少留 1 次提交。"
+    },
+    {
+      "path": "/bossModifiers/17/details",
+      "before": "本关至少保留 1 次提交",
+      "after": "至少留 1 次提交"
+    },
+    {
+      "path": "/bossModifiers/17/hint",
+      "before": "用加赛一手补次数",
+      "after": "用“加赛一手”补次数"
+    },
+    {
+      "path": "/bossModifiers/17/shortText",
+      "before": "本关提交次数−1。",
+      "after": "本关提交次数 −1。"
+    },
+    {
+      "path": "/bossModifiers/18/description",
+      "before": "牌型与颜色都按0级计算。",
+      "after": "牌型和颜色都按 0 级算。"
+    },
+    {
+      "path": "/bossModifiers/18/hint",
+      "before": "用卡牌加成与得分倍率补分",
+      "after": "靠卡牌的加成和得分倍率补分"
+    },
+    {
+      "path": "/bossModifiers/18/shortText",
+      "before": "牌型与颜色都按0级计算。",
+      "after": "牌型和颜色都按 0 级算。"
+    },
+    {
+      "path": "/bossModifiers/19/description",
+      "before": "卡牌的整手倍率按一半计算：×n变为×(1+(n−1)÷2)。",
+      "after": "卡牌的得分倍率减半（×3 变成 ×2）。加成、基础分和“灵光一闪”照常。"
+    },
+    {
+      "path": "/bossModifiers/19/details",
+      "before": "只削弱大于 ×1 的卡牌得分倍率；加成、基础分与灵光一闪照常",
+      "after": "加成、基础分和“灵光一闪”照常"
+    },
+    {
+      "path": "/bossModifiers/19/hint",
+      "before": "用加成卡或基础分卡补分",
+      "after": "靠加成卡和基础分卡补分"
+    },
+    {
+      "path": "/bossModifiers/19/shortText",
+      "before": "卡牌的整手倍率按一半计算（×3变×2）。",
+      "after": "卡牌的得分倍率减半（×3 变成 ×2）。"
+    },
+    {
+      "path": "/bossModifiers/20/description",
+      "before": "本关第二次提交起得分减半。",
+      "after": "本关第二次提交起，得分减半。"
+    },
+    {
+      "path": "/bossModifiers/20/hint",
+      "before": "争取首手高分，灵光一闪首手用",
+      "after": "第一手就打最强的牌"
+    },
+    {
+      "path": "/bossModifiers/20/shortText",
+      "before": "本关第二次提交起得分减半。",
+      "after": "本关第二次提交起，得分减半。"
+    },
+    {
+      "path": "/bossModifiers/21/description",
+      "before": "本关目标×2.5。",
+      "after": "本关目标 ×2.5。"
+    },
+    {
+      "path": "/bossModifiers/21/hint",
+      "before": "提前准备能打高分的构筑",
+      "after": "提前攒出能打高分的卡牌"
+    },
+    {
+      "path": "/bossModifiers/21/shortText",
+      "before": "本关目标×2.5。",
+      "after": "本关目标 ×2.5。"
+    },
+    {
+      "path": "/bossModifiers/22/description",
+      "before": "每手只有2次投掷（道具和再来三次仍可增加）。",
+      "after": "每手只能掷 2 次。投掷的附魔没有效果。“增加投掷”和“再来三次”仍能加次数。"
+    },
+    {
+      "path": "/bossModifiers/22/details",
+      "before": "投掷附魔本关不给额外次数；增加投掷道具仍可用",
+      "after": "投掷的附魔没有效果；“增加投掷”和“再来三次”仍能加次数"
+    },
+    {
+      "path": "/bossModifiers/22/hint",
+      "before": "用增加投掷补次数，尽早锁骰",
+      "after": "用“增加投掷”补次数，尽早锁骰"
+    },
+    {
+      "path": "/bossModifiers/22/shortText",
+      "before": "每手投掷次数为2（道具和再来三次仍可增加）。",
+      "after": "每手只能掷 2 次。"
+    },
+    {
+      "path": "/bossModifiers/23/description",
+      "before": "本关提交次数−2，最少1次。",
+      "after": "本关提交次数 −2，最少 1 次。"
+    },
+    {
+      "path": "/bossModifiers/23/hint",
+      "before": "用加赛一手补次数",
+      "after": "用“加赛一手”补次数"
+    },
+    {
+      "path": "/bossModifiers/23/shortText",
+      "before": "本关提交次数−2，最少1次。",
+      "after": "本关提交次数 −2，最少 1 次。"
+    },
+    {
+      "path": "/bossModifiers/24/description",
+      "before": "本关得分只算最高的一手：每次提交不再累加，本关得分取单手最高分。",
+      "after": "本关只算最高的一手，不累加。要有一手打到目标才能过关。“绝地反击”也看最高的一手。"
+    },
+    {
+      "path": "/bossModifiers/24/details",
+      "before": "单手达到目标即可过关；绝地反击看本关目前的单手最高分",
+      "after": "要有一手打到目标才能过关；“绝地反击”也看最高的一手"
+    },
+    {
+      "path": "/bossModifiers/24/hint",
+      "before": "选一手能单独达标的牌型",
+      "after": "攒一手能单独达标的牌"
+    },
+    {
+      "path": "/bossModifiers/24/shortText",
+      "before": "本关只算单手最高分，不累加。",
+      "after": "本关只算最高的一手，不累加。"
+    },
+    {
+      "path": "/bossModifiers/25/description",
+      "before": "成长卡长出的部分按一半计算；牌型与颜色按低3级计算。",
+      "after": "成长卡涨的部分减半，牌型和颜色按低 3 级算。起步的数值不减。过了本关就恢复。"
+    },
+    {
+      "path": "/bossModifiers/25/details",
+      "before": "起步值不减；成长继续积累，实际等级也保留",
+      "after": "起步的数值不减；过了本关就恢复"
+    },
+    {
+      "path": "/bossModifiers/25/hint",
+      "before": "起步值高的成长卡受影响小，低级牌型也是",
+      "after": "起步高的成长卡受影响小"
+    },
+    {
+      "path": "/bossModifiers/25/shortText",
+      "before": "成长卡长出的部分减半，牌型、颜色按低3级计算。",
+      "after": "成长卡涨的部分减半，牌型和颜色按低 3 级算。"
+    },
+    {
+      "path": "/bossModifiers/26/description",
+      "before": "红组倍率固定×1，颜色的牌型倍率清零。",
+      "after": "红组倍率固定 ×1，颜色也不加倍率。"
+    },
+    {
+      "path": "/bossModifiers/26/hint",
+      "before": "靠牌型与卡牌得分",
+      "after": "靠牌型和卡牌得分"
+    },
+    {
+      "path": "/bossModifiers/26/shortText",
+      "before": "红组倍率固定×1，颜色的牌型倍率清零。",
+      "after": "红组倍率固定 ×1，颜色也不加倍率。"
+    },
+    {
+      "path": "/bossModifiers/27/description",
+      "before": "卡牌的附魔本关失效（不占栏位除外），点数最大的一颗提交骰子被封印。",
+      "after": "附魔失效，点数最大的一颗骰子被封印。不占栏位的附魔仍有效。封印的骰子不计分，仍算牌型。同点只封最左边一颗。"
+    },
+    {
+      "path": "/bossModifiers/27/details",
+      "before": "同点只封最左边一颗，被封印仍算牌型",
+      "after": "不占栏位的附魔仍有效；封印的骰子不计分，仍算牌型；同点只封最左边一颗"
+    },
+    {
+      "path": "/bossModifiers/27/hint",
+      "before": "留好破咒符，同点最大只封最左一颗",
+      "after": "留一件“破咒符”，或多交几颗同样大的"
+    },
+    {
+      "path": "/bossModifiers/27/shortText",
+      "before": "卡牌的附魔失效（不占栏位除外），点数最大的提交骰被封印。",
+      "after": "附魔失效，点数最大的一颗骰子被封印。"
+    },
+    {
+      "path": "/bossModifiers/28/description",
+      "before": "提交栏第1、3、5、7格的骰子被封印；牌型倍率减半。",
+      "after": "第 1、3、5、7 格的骰子被封印，牌型倍率减半。封印的骰子不计分，仍算牌型。牌型倍率最低 ×1。"
+    },
+    {
+      "path": "/bossModifiers/28/details",
+      "before": "被封印的骰子仍算牌型，骰子本身不计分；牌型倍率最低 ×1",
+      "after": "封印的骰子不计分，仍算牌型；牌型倍率最低 ×1"
+    },
+    {
+      "path": "/bossModifiers/28/hint",
+      "before": "把小点骰放在奇数格",
+      "after": "把小点数放在单数格"
+    },
+    {
+      "path": "/bossModifiers/28/shortText",
+      "before": "提交栏第1、3、5、7格的骰子被封印；牌型倍率减半。",
+      "after": "第 1、3、5、7 格的骰子被封印，牌型倍率减半。"
+    },
+    {
+      "path": "/bossModifiers/29/description",
+      "before": "卡牌与附魔给的基础分加值减半。",
+      "after": "卡牌和附魔给的基础分减半。卡牌给每颗骰子加的分也减半。骰子点数、每颗的倍率和剩余投掷奖励照常。"
+    },
+    {
+      "path": "/bossModifiers/29/details",
+      "before": "逐骰加分、整手基础分卡和基础分附魔各减半取整；骰子点数、剩余投掷奖励和逐骰倍率照常",
+      "after": "卡牌给每颗骰子加的分也减半；骰子点数、每颗的倍率和剩余投掷奖励照常"
+    },
+    {
+      "path": "/bossModifiers/29/hint",
+      "before": "多交大点数骰子",
+      "after": "多交大点数"
+    },
+    {
+      "path": "/bossModifiers/29/shortText",
+      "before": "卡牌与附魔给的基础分减半。",
+      "after": "卡牌和附魔给的基础分减半。"
+    },
+    {
+      "path": "/bossModifiers/30/description",
+      "before": "本关六面骰的有效点数按7减朝上点数计算（1↔6、2↔5、3↔4），八面骰按9减（1↔8、2↔7、3↔6、4↔5）。",
+      "after": "点数颠倒：1 和 6、2 和 5、3 和 4 互换。八面骰是 1 和 8、2 和 7 互换，依此类推。牌型和卡牌条件都看颠倒后的点数。“表里如一”、“始终如一”看原来的点数。“大数致胜”、“小数出奇”的概率也看原来的点数。"
+    },
+    {
+      "path": "/bossModifiers/30/details",
+      "before": "只在本关计分时把点数颠倒；八面骰 1↔8、2↔7、3↔6、4↔5；牌型、卡牌点数条件也看颠倒后的点数；表里如一、始终如一仍看原点数；大数致胜、小数出奇的掷骰机会看原点数",
+      "after": "八面骰是 1 和 8、2 和 7 互换，依此类推；牌型和卡牌条件都看颠倒后的点数；“表里如一”、“始终如一”看原来的点数；“大数致胜”、“小数出奇”的概率也看原来的点数"
+    },
+    {
+      "path": "/bossModifiers/30/hint",
+      "before": "奇偶、大点小点互换，选骰时倒过来看",
+      "after": "奇偶和大小都反过来选"
+    },
+    {
+      "path": "/bossModifiers/30/shortText",
+      "before": "有效点数颠倒：六面骰 1↔6，八面骰 1↔8，依此类推。",
+      "after": "点数颠倒：1 和 6、2 和 5、3 和 4 互换。"
+    },
+    {
+      "path": "/consumables/0/description",
+      "before": "本手提交时所有骰子都算红色。继续重掷，效果也保留。",
+      "after": "本手提交的骰子全部算红色。锁定骰子后才能用。只影响本手计分，骰面颜色不变。每手只能用一种浪潮。"
+    },
+    {
+      "path": "/consumables/0/details",
+      "before": "先锁定骰子再用，之后重掷仍有效；只改本手计分颜色，骰面保留原色；每手限 1 次，红蓝浪潮只能选一种",
+      "after": "锁定骰子后才能用；只影响本手计分，骰面颜色不变；每手只能用一种浪潮"
+    },
+    {
+      "path": "/consumables/0/shortText",
+      "before": "本手提交时，提交的骰子全部按红色计算。",
+      "after": "本手提交的骰子全部算红色。"
+    },
+    {
+      "path": "/consumables/1/description",
+      "before": "本关增加1颗标准临时骰；不增加提交栏，临时同时最多3、活动总数最多10。",
+      "after": "本关多 1 颗临时骰，本关结束消失。每手第 1 掷之前用。最多 3 颗临时骰，全部骰子最多 10 颗。"
+    },
+    {
+      "path": "/consumables/1/details",
+      "before": "每手第 1 掷前可用；获得标准骰，提交栏格数照旧；最多 3 颗临时骰，所有骰子合计最多 10 颗",
+      "after": "每手第 1 掷之前用；最多 3 颗临时骰，全部骰子最多 10 颗"
+    },
+    {
+      "path": "/consumables/1/shortText",
+      "before": "本关多1颗临时骰（本关结束消失）。",
+      "after": "本关多 1 颗临时骰，本关结束消失。"
+    },
+    {
+      "path": "/consumables/2/description",
+      "before": "恰好2颗不同未锁骰指定任意1至6点（八面骰1至8点）；同时消耗道具和1次普通投掷，全部未锁骰照常掷。",
+      "after": "给 2 颗没锁的骰子指定点数，然后掷一次。用掉 1 次投掷，其余没锁的骰子照常掷。颜色和黄金按掷出的那一面算。"
+    },
+    {
+      "path": "/consumables/2/details",
+      "before": "选 2 颗，各指定 1～6 点（八面骰 1～8 点）；消耗 1 次投掷，所有未锁骰都要掷；颜色等取实际掷出的面",
+      "after": "用掉 1 次投掷，其余没锁的骰子照常掷；颜色和黄金按掷出的那一面算"
+    },
+    {
+      "path": "/consumables/2/shortText",
+      "before": "选2颗没锁定的骰子各指定点数，然后掷一次。",
+      "after": "给 2 颗没锁的骰子指定点数，然后掷一次。"
+    },
+    {
+      "path": "/consumables/3/description",
+      "before": "本手接下来掷骰时，更容易掷出最大点数的面。六面骰看 6 点面，八面骰看 8 点面，机会 ×1.5；须有未锁骰带这样的面，且还可重掷；每手限 1 次，可与小数多来同用；标准六面骰约 23.1%。",
+      "after": "本手更容易掷出最大的点数。六面骰掷出 6 点的概率从 17% 升到 23%。八面骰看 8 点。每手 1 次，可以和“小数多来”一起用。要有没锁的骰子，而且还能掷。"
+    },
+    {
+      "path": "/consumables/3/details",
+      "before": "六面骰看 6 点面，八面骰看 8 点面，机会 ×1.5；须有未锁骰带这样的面，且还可重掷；每手限 1 次，可与小数多来同用；标准六面骰约 23.1%",
+      "after": "六面骰掷出 6 点的概率从 17% 升到 23%；八面骰看 8 点；每手 1 次，可以和“小数多来”一起用；要有没锁的骰子，而且还能掷"
+    },
+    {
+      "path": "/consumables/3/shortText",
+      "before": "本手接下来掷骰时，更容易掷出最大点数的面。",
+      "after": "本手更容易掷出最大的点数。"
+    },
+    {
+      "path": "/consumables/4/description",
+      "before": "本手接下来掷骰时，更容易掷出1点面。须有未锁骰带 1 点面；1 点面的机会 ×1.5，标准六面骰约 23.1%；每手限 1 次，可与大数多来同用。",
+      "after": "本手更容易掷出 1 点。六面骰掷出 1 点的概率从 17% 升到 23%。每手 1 次，可以和“大数多来”一起用。要有没锁的骰子，而且还能掷。"
+    },
+    {
+      "path": "/consumables/4/details",
+      "before": "须有未锁骰带 1 点面；1 点面的机会 ×1.5，标准六面骰约 23.1%；每手限 1 次，可与大数多来同用",
+      "after": "六面骰掷出 1 点的概率从 17% 升到 23%；每手 1 次，可以和“大数多来”一起用；要有没锁的骰子，而且还能掷"
+    },
+    {
+      "path": "/consumables/4/shortText",
+      "before": "本手接下来掷骰时，更容易掷出1点面。",
+      "after": "本手更容易掷出 1 点。"
+    },
+    {
+      "path": "/consumables/5/description",
+      "before": "本关多提交 1 次。结算时，剩余提交次数照常换金币。",
+      "after": "本关提交次数 +1。没用完的提交次数照样换金币。"
+    },
+    {
+      "path": "/consumables/5/details",
+      "before": "结算时，剩余提交次数照常换金币",
+      "after": "没用完的提交次数照样换金币"
+    },
+    {
+      "path": "/consumables/5/shortText",
+      "before": "本关多提交 1 次。",
+      "after": "本关提交次数 +1。"
+    },
+    {
+      "path": "/consumables/6/description",
+      "before": "本关每手投掷次数+1，本手立即生效。可多次使用；再来三次本手若已触发，不会再次触发。",
+      "after": "本关每手投掷次数 +1，本手就有效。可以多次使用。不会让“再来三次”多给一次。"
+    },
+    {
+      "path": "/consumables/6/details",
+      "before": "可多次使用；再来三次本手若已触发，不会再次触发",
+      "after": "可以多次使用；不会让“再来三次”多给一次"
+    },
+    {
+      "path": "/consumables/6/shortText",
+      "before": "本关每手投掷次数+1，本手立即生效。",
+      "after": "本关每手投掷次数 +1，本手就有效。"
+    },
+    {
+      "path": "/consumables/7/description",
+      "before": "解除本关的首领减益。只能在首领关第 1 手、第 1 掷前用；入关扣掉的金币不退；徒手时也能用。",
+      "after": "解除本关的首领减益。只能在首领关第 1 掷之前用。徒手禁用道具时也能用。入关时扣掉的金币不退。"
+    },
+    {
+      "path": "/consumables/7/details",
+      "before": "只能在首领关第 1 手、第 1 掷前用；入关扣掉的金币不退；徒手时也能用",
+      "after": "只能在首领关第 1 掷之前用；徒手禁用道具时也能用；入关时扣掉的金币不退"
+    },
+    {
+      "path": "/consumables/8/description",
+      "before": "本手下一次提交得分 ×2，每手限用一次。",
+      "after": "本手提交时，得分 ×2。每手 1 次。本手没提交就结束本关，效果作废。"
+    },
+    {
+      "path": "/consumables/8/details",
+      "before": "每手限 1 次；直接结束本关就失去这次效果",
+      "after": "每手 1 次；本手没提交就结束本关，效果作废"
+    },
+    {
+      "path": "/consumables/8/shortText",
+      "before": "本手提交时得分×2。",
+      "after": "本手提交时，得分 ×2。"
+    },
+    {
+      "path": "/consumables/9/description",
+      "before": "本手提交时所有骰子都算蓝色，红蓝浪潮每手只能用一种。",
+      "after": "本手提交的骰子全部算蓝色。锁定骰子后才能用。只影响本手计分，骰面颜色不变。每手只能用一种浪潮。“首当其冲”的那颗也算蓝色。"
+    },
+    {
+      "path": "/consumables/9/details",
+      "before": "先锁定骰子再用，之后重掷仍有效；只改本手计分颜色，骰面保留原色；每手限 1 次，红蓝浪潮只能选一种；覆盖首当其冲的改色",
+      "after": "锁定骰子后才能用；只影响本手计分，骰面颜色不变；每手只能用一种浪潮；“首当其冲”的那颗也算蓝色"
+    },
+    {
+      "path": "/consumables/9/shortText",
+      "before": "本手提交时，提交的骰子全部按蓝色计算。",
+      "after": "本手提交的骰子全部算蓝色。"
+    },
+    {
+      "path": "/consumables/10/description",
+      "before": "第一颗已锁定骰子的朝上面永久镀金。",
+      "after": "第一颗已锁定的骰子，朝上的面永久镀金。黄金面：提交时加成 +0.5，更容易掷出。已经是黄金面的不能再用。"
+    },
+    {
+      "path": "/consumables/10/details",
+      "before": "已镀金的面不能再用",
+      "after": "黄金面：提交时加成 +0.5，更容易掷出；已经是黄金面的不能再用"
+    },
+    {
+      "path": "/consumables/10/shortText",
+      "before": "第一颗已锁定骰子的朝上面永久镀金。",
+      "after": "第一颗已锁定的骰子，朝上的面永久镀金。"
+    },
+    {
+      "path": "/consumables/11/description",
+      "before": "本关提交栏容量+1，最多到8。",
+      "after": "本关提交栏 +1 格，最多 8 格。可以多次使用。"
+    },
+    {
+      "path": "/consumables/11/details",
+      "before": "可多次使用",
+      "after": "可以多次使用"
+    },
+    {
+      "path": "/consumables/11/shortText",
+      "before": "本关提交栏+1格（最多8格）。",
+      "after": "本关提交栏 +1 格，最多 8 格。"
+    },
+    {
+      "path": "/consumables/12/description",
+      "before": "选一颗已锁定的骰子放回骰池；共可使用3次。",
+      "after": "把 1 颗已锁定的骰子放回骰池，可用 3 次。朝上的面不变，还能投掷就能重掷。没用完的次数一直留着，用完才空出道具栏。有“回心转意”时，先用它的免费次数。"
+    },
+    {
+      "path": "/consumables/12/details",
+      "before": "撤回保留朝上的面，不消耗投掷次数；还有投掷次数就能重掷；剩余次数可跨手、跨关，用完才腾出道具栏；优先使用回心转意每手 1 次的免费撤回",
+      "after": "朝上的面不变，还能投掷就能重掷；没用完的次数一直留着，用完才空出道具栏；有“回心转意”时，先用它的免费次数"
+    },
+    {
+      "path": "/consumables/12/shortText",
+      "before": "把一颗已锁定的骰子放回骰池，可用3次。",
+      "after": "把 1 颗已锁定的骰子放回骰池，可用 3 次。"
+    },
+    {
+      "path": "/controllers/0/description",
+      "before": "每次提交后获得1金币。",
+      "after": "每次提交后，金币 +1。先算分，再给金币。"
+    },
+    {
+      "path": "/controllers/0/details",
+      "before": "金币在计分后到账，本手得分照旧",
+      "after": "先算分，再给金币"
+    },
+    {
+      "path": "/controllers/0/shortText",
+      "before": "每次提交后获得1金币。",
+      "after": "每次提交后，金币 +1。"
+    },
+    {
+      "path": "/controllers/1/description",
+      "before": "提交的骰子里没有红骰时，得分×3。",
+      "after": "提交里没有红骰时，得分 ×3。"
+    },
+    {
+      "path": "/controllers/1/shortText",
+      "before": "提交的骰子里没有红骰时，得分×3。",
+      "after": "提交里没有红骰时，得分 ×3。"
+    },
+    {
+      "path": "/controllers/2/description",
+      "before": "第一颗提交的骰子按红色计算，并再计1次。只影响本次计分，骰面保留原色。用了蓝色浪潮，本手全算蓝。",
+      "after": "第一颗骰子按红色算，再计 1 次。只影响这次计分，骰面颜色不变。用了“蓝色浪潮”时仍算蓝色。"
+    },
+    {
+      "path": "/controllers/2/details",
+      "before": "只影响本次计分，骰面保留原色；用了蓝色浪潮，本手全算蓝",
+      "after": "只影响这次计分，骰面颜色不变；用了“蓝色浪潮”时仍算蓝色"
+    },
+    {
+      "path": "/controllers/2/faceText",
+      "before": "第一颗按红色算并再计",
+      "after": "第一颗，按红色算"
+    },
+    {
+      "path": "/controllers/2/shortText",
+      "before": "第一颗提交的骰子按红色计算，并再计1次。",
+      "after": "第一颗骰子按红色算，再计 1 次。"
+    },
+    {
+      "path": "/controllers/3/description",
+      "before": "每手1次：投掷次数用完且只剩1～2颗没锁，投掷次数+3。每手最多触发 1 次；每次掷完检查；全锁定时不触发；碎掉的玻璃骰不算；百变模仿复制时，两张卡各给 3 次。",
+      "after": "投掷用完、只剩 1~2 颗没锁时，投掷次数 +3。每手只给一次。碎掉的玻璃骰不算。“百变模仿”复制时，两张卡各给 3 次。"
+    },
+    {
+      "path": "/controllers/3/details",
+      "before": "每手最多触发 1 次；每次掷完检查；全锁定时不触发；碎掉的玻璃骰不算；百变模仿复制时，两张卡各给 3 次",
+      "after": "每手只给一次；碎掉的玻璃骰不算；“百变模仿”复制时，两张卡各给 3 次"
+    },
+    {
+      "path": "/controllers/3/shortText",
+      "before": "投掷次数用完时，若只剩1~2颗没锁定，投掷次数+3。",
+      "after": "投掷用完、只剩 1~2 颗没锁时，投掷次数 +3。"
+    },
+    {
+      "path": "/controllers/4/description",
+      "before": "提交的骰子每有一种不同点数，基础分+12。5 种点数时基础分 +60。",
+      "after": "提交里每有一种点数，基础分 +12。5 种点数就是 +60。"
+    },
+    {
+      "path": "/controllers/4/details",
+      "before": "5 种点数时基础分 +60",
+      "after": "5 种点数就是 +60"
+    },
+    {
+      "path": "/controllers/4/shortText",
+      "before": "提交的骰子每有一种不同点数，基础分+12。",
+      "after": "提交里每有一种点数，基础分 +12。"
+    },
+    {
+      "path": "/controllers/5/description",
+      "before": "本关第 1 次提交正好 2 颗且点数不同，整颗复制给第 2 颗，永久生效。",
+      "after": "本关首次提交 2 颗点数不同时，后一颗变成前一颗。只看本关第 1 次提交。整颗照抄，永久保留。玻璃骰也照抄。后一颗是临时骰，复制后仍是临时骰。六面骰和八面骰之间也能复制。"
+    },
+    {
+      "path": "/controllers/5/details",
+      "before": "只看本关第 1 次提交，须正好 2 颗、点数不同；所有面的点数、颜色、纹理、黄金和权重全部照抄；玻璃也照抄，改造永久保留；第 2 颗原是临时骰，复制后仍是临时骰；六面骰和八面骰之间也能复制",
+      "after": "只看本关第 1 次提交；整颗照抄，永久保留；玻璃骰也照抄；后一颗是临时骰，复制后仍是临时骰；六面骰和八面骰之间也能复制"
+    },
+    {
+      "path": "/controllers/5/faceText",
+      "before": "首次只交2颗：第2颗变第1颗",
+      "after": "首次交2颗：后一颗变前一颗"
+    },
+    {
+      "path": "/controllers/5/faceValue",
+      "before": "改骰",
+      "after": "复制骰子"
+    },
+    {
+      "path": "/controllers/5/shortText",
+      "before": "本关首次提交2颗不同点数时，第2颗变成第1颗的复制品。",
+      "after": "本关首次提交 2 颗点数不同时，后一颗变成前一颗。"
+    },
+    {
+      "path": "/controllers/6/description",
+      "before": "没放满提交栏时，加成+2，每次满足后再+0.3。本次按成长前的数值计分。",
+      "after": "提交栏没放满时，加成 +2；每次生效再 +0.3。"
+    },
+    {
+      "path": "/controllers/6/details",
+      "before": "本次按成长前的数值计分",
+      "after": ""
+    },
+    {
+      "path": "/controllers/6/faceText",
+      "before": "没放满；每次 +0.3",
+      "after": "提交栏没放满；每次 +0.3"
+    },
+    {
+      "path": "/controllers/6/shortText",
+      "before": "没放满提交栏时，加成+2，每次满足后再+0.3。",
+      "after": "提交栏没放满时，加成 +2；每次生效再 +0.3。"
+    },
+    {
+      "path": "/controllers/7/description",
+      "before": "提交栏−1格；得分×2.5。",
+      "after": "得分 ×2.5，提交栏 −1 格。提交栏至少留 1 格。"
+    },
+    {
+      "path": "/controllers/7/details",
+      "before": "提交栏至少保留 1 格",
+      "after": "提交栏至少留 1 格"
+    },
+    {
+      "path": "/controllers/7/shortText",
+      "before": "提交栏−1格；得分×2.5。",
+      "after": "得分 ×2.5，提交栏 −1 格。"
+    },
+    {
+      "path": "/controllers/8/description",
+      "before": "提交的1点骰子，每颗计分+15。",
+      "after": "提交的 1 点骰，每颗计分 +15。"
+    },
+    {
+      "path": "/controllers/8/details",
+      "before": "只加计分，骰子点数和牌型照旧",
+      "after": ""
+    },
+    {
+      "path": "/controllers/8/shortText",
+      "before": "提交的1点骰子，每颗计分+15。",
+      "after": "提交的 1 点骰，每颗计分 +15。"
+    },
+    {
+      "path": "/controllers/9/description",
+      "before": "有两种点数各2颗以上时，牌型倍率+4，每次满足后再+1。两对、三条带一对、三对子都算。本次按成长前的数值计分。",
+      "after": "有两种点数成对时，牌型倍率 +4；每次生效再 +1。三条带一对、三对子也算。"
+    },
+    {
+      "path": "/controllers/9/details",
+      "before": "两对、三条带一对、三对子都算；本次按成长前的数值计分",
+      "after": "三条带一对、三对子也算"
+    },
+    {
+      "path": "/controllers/9/faceText",
+      "before": "两种点数各成对；每次 +1",
+      "after": "两种点数成对；每次 +1"
+    },
+    {
+      "path": "/controllers/9/shortText",
+      "before": "有两种点数各2颗以上时，牌型倍率+4，每次满足后再+1。",
+      "after": "有两种点数成对时，牌型倍率 +4；每次生效再 +1。"
+    },
+    {
+      "path": "/controllers/10/description",
+      "before": "当前奇数+1成为有效偶数；影响牌型和后续数字条件，不永久改面。",
+      "after": "提交的奇数点都按大 1 点算（1→2、3→4、5→6）。牌型和卡牌条件也看改后的点数。骰面不变。八面骰的 7 点按 8 点算。“百变模仿”复制后仍只加 1 点。"
+    },
+    {
+      "path": "/controllers/10/details",
+      "before": "计分、牌型、卡牌条件都看改后的点数；只影响本次提交，骰面和留池骰照旧；八面骰的 7 点按 8 点算；百变模仿复制后仍只加 1 点",
+      "after": "牌型和卡牌条件也看改后的点数；骰面不变；八面骰的 7 点按 8 点算；“百变模仿”复制后仍只加 1 点"
+    },
+    {
+      "path": "/controllers/10/faceText",
+      "before": "奇数点按 +1 算",
+      "after": "奇数点按大1点算"
+    },
+    {
+      "path": "/controllers/10/faceValue",
+      "before": "规则",
+      "after": "奇数 +1"
+    },
+    {
+      "path": "/controllers/10/shortText",
+      "before": "提交的奇数点骰子按+1计算（1→2、3→4、5→6）。",
+      "after": "提交的奇数点都按大 1 点算（1→2、3→4、5→6）。"
+    },
+    {
+      "path": "/controllers/11/description",
+      "before": "提交的奇数点骰子，每颗计分+8。",
+      "after": "提交的奇数点骰，每颗计分 +8。"
+    },
+    {
+      "path": "/controllers/11/details",
+      "before": "只加计分，骰子点数和牌型照旧",
+      "after": ""
+    },
+    {
+      "path": "/controllers/11/shortText",
+      "before": "提交的奇数点骰子，每颗计分+8。",
+      "after": "提交的奇数点骰，每颗计分 +8。"
+    },
+    {
+      "path": "/controllers/12/description",
+      "before": "提交的点数全是奇数时，加成+4，每次满足后再+0.2。本次按成长前的数值计分。",
+      "after": "提交全是奇数点时，加成 +4；每次生效再 +0.2。"
+    },
+    {
+      "path": "/controllers/12/details",
+      "before": "本次按成长前的数值计分",
+      "after": ""
+    },
+    {
+      "path": "/controllers/12/faceText",
+      "before": "点数全是奇数；每次 +0.2",
+      "after": "全是奇数点；每次 +0.2"
+    },
+    {
+      "path": "/controllers/12/shortText",
+      "before": "提交的点数全是奇数时，加成+4，每次满足后再+0.2。",
+      "after": "提交全是奇数点时，加成 +4；每次生效再 +0.2。"
+    },
+    {
+      "path": "/controllers/13/description",
+      "before": "提交后，两颗红骰之间的蓝骰把朝上面永久染红。按提交顺序一次选中全部目标。",
+      "after": "提交后，夹在两颗红骰中间的蓝骰，朝上面永久染红。按提交的顺序看左右两颗。红蓝红蓝红：第 2、4 颗染红。"
+    },
+    {
+      "path": "/controllers/13/details",
+      "before": "按提交顺序看左右两颗，首尾不染；所有夹中的蓝骰一起染红；红蓝红蓝红会染红第 2、4 颗",
+      "after": "按提交的顺序看左右两颗；红蓝红蓝红：第 2、4 颗染红"
+    },
+    {
+      "path": "/controllers/13/faceText",
+      "before": "两红夹一蓝：蓝面染红",
+      "after": "夹在两颗红骰中间的蓝骰"
+    },
+    {
+      "path": "/controllers/13/faceValue",
+      "before": "改骰",
+      "after": "染红"
+    },
+    {
+      "path": "/controllers/13/shortText",
+      "before": "左右两边都是红骰的蓝骰，提交后朝上的面永久染红。",
+      "after": "提交后，夹在两颗红骰中间的蓝骰，朝上面永久染红。"
+    },
+    {
+      "path": "/controllers/14/description",
+      "before": "提交的1~3点骰子，每颗计分+9。",
+      "after": "提交的 1~3 点骰，每颗计分 +9。"
+    },
+    {
+      "path": "/controllers/14/shortText",
+      "before": "提交的1~3点骰子，每颗计分+9。",
+      "after": "提交的 1~3 点骰，每颗计分 +9。"
+    },
+    {
+      "path": "/controllers/15/description",
+      "before": "红蓝骰一样多时，加成+5并算全红和全蓝，每次再+0.5。全红、全蓝两项牌型倍率都加上。本次按成长前的数值计分。",
+      "after": "红蓝骰一样多时，加成 +5，全红和全蓝都算。每次生效后，加成再 +0.5。全红、全蓝的牌型倍率都加上。"
+    },
+    {
+      "path": "/controllers/15/details",
+      "before": "全红、全蓝两项牌型倍率都加上；本次按成长前的数值计分",
+      "after": "每次生效后，加成再 +0.5；全红、全蓝的牌型倍率都加上"
+    },
+    {
+      "path": "/controllers/15/shortText",
+      "before": "红蓝骰一样多时，加成+5并算全红和全蓝，每次再+0.5。",
+      "after": "红蓝骰一样多时，加成 +5，全红和全蓝都算。"
+    },
+    {
+      "path": "/controllers/16/description",
+      "before": "提交的骰子里最小的有效点数是1时，加成+2.5；是2时，加成+1.5。",
+      "after": "最小点数是 1，加成 +2.5；是 2，加成 +1.5。"
+    },
+    {
+      "path": "/controllers/16/details",
+      "before": "只看提交骰中的最小点数；两档只取一档",
+      "after": ""
+    },
+    {
+      "path": "/controllers/16/shortText",
+      "before": "提交里最小的点数是1：加成+2.5；是2：+1.5。",
+      "after": "最小点数是 1，加成 +2.5；是 2，加成 +1.5。"
+    },
+    {
+      "path": "/controllers/17/description",
+      "before": "最后一颗提交骰是6点时，这颗计分+30并再计1次。不用放满提交栏。这颗骰子的计分倍率也会放大这 30 分。",
+      "after": "最后一颗是 6 点时，这颗计分 +30，再计 1 次。不用放满提交栏。这颗骰子的计分倍率也会放大这 30 分。"
+    },
+    {
+      "path": "/controllers/17/shortText",
+      "before": "最后一颗提交骰是6点时，这颗计分+30并再计1次。",
+      "after": "最后一颗是 6 点时，这颗计分 +30，再计 1 次。"
+    },
+    {
+      "path": "/controllers/18/description",
+      "before": "提交栏容量+1；不增加骰子数量或提交次数。",
+      "after": "提交栏 +1 格。提交栏最多 8 格。"
+    },
+    {
+      "path": "/controllers/18/details",
+      "before": "提交栏最多 8 格；骰子颗数、提交次数照旧",
+      "after": "提交栏最多 8 格"
+    },
+    {
+      "path": "/controllers/18/faceText",
+      "before": "一直生效",
+      "after": "每手能多交1颗"
+    },
+    {
+      "path": "/controllers/18/shortText",
+      "before": "提交栏+1格。",
+      "after": "提交栏 +1 格。"
+    },
+    {
+      "path": "/controllers/19/description",
+      "before": "提交栏+2格。提交栏最多 8 格，骰子颗数照旧；可与增加提交叠加。",
+      "after": "提交栏 +2 格。提交栏最多 8 格。可以和“增加提交”一起用。"
+    },
+    {
+      "path": "/controllers/19/details",
+      "before": "提交栏最多 8 格，骰子颗数照旧；可与增加提交叠加",
+      "after": "提交栏最多 8 格；可以和“增加提交”一起用"
+    },
+    {
+      "path": "/controllers/19/faceText",
+      "before": "一直生效",
+      "after": "每手能多交2颗"
+    },
+    {
+      "path": "/controllers/19/shortText",
+      "before": "提交栏+2格。",
+      "after": "提交栏 +2 格。"
+    },
+    {
+      "path": "/controllers/20/description",
+      "before": "算红组时红色1点当红色4点，红色1点每颗计分+10。分红组时红 1 当红 4，牌型仍用原点数。被不要奇数改成 2 点的骰子不算红 1。",
+      "after": "红色 1 点在红组里当 4 点算，每颗计分 +10。牌型仍按 1 点算。被“不要奇数”改成 2 点的不算红 1。"
+    },
+    {
+      "path": "/controllers/20/details",
+      "before": "分红组时红 1 当红 4，牌型仍用原点数；被不要奇数改成 2 点的骰子不算红 1",
+      "after": "牌型仍按 1 点算；被“不要奇数”改成 2 点的不算红 1"
+    },
+    {
+      "path": "/controllers/20/faceText",
+      "before": "红1当红4；红1每颗+10",
+      "after": "红1当红4；红1每颗 +10"
+    },
+    {
+      "path": "/controllers/20/shortText",
+      "before": "算红组时红色1点当红色4点，红色1点每颗计分+10。",
+      "after": "红色 1 点在红组里当 4 点算，每颗计分 +10。"
+    },
+    {
+      "path": "/controllers/21/description",
+      "before": "仅计算红组时，所有有效红骰合成同一组；不把蓝骰转红、不改牌型。",
+      "after": "所有红骰不论点数，合成一个红组。牌型不变。/。"
+    },
+    {
+      "path": "/controllers/21/details",
+      "before": "只把红骰并成一组；蓝骰颜色和牌型照旧",
+      "after": "牌型不变；/"
+    },
+    {
+      "path": "/controllers/21/faceText",
+      "before": "所有红骰合成一个红组",
+      "after": "所有红骰合成一组"
+    },
+    {
+      "path": "/controllers/21/faceValue",
+      "before": "规则",
+      "after": "合成红组"
+    },
+    {
+      "path": "/controllers/21/shortText",
+      "before": "算红组时，所有红骰不论点数合成一组。",
+      "after": "所有红骰不论点数，合成一个红组。"
+    },
+    {
+      "path": "/controllers/22/description",
+      "before": "只提交1颗时，提交后它的所有面永久染红。",
+      "after": "只提交 1 颗时，提交后它的所有面永久染红。"
+    },
+    {
+      "path": "/controllers/22/faceText",
+      "before": "只交1颗：所有面染红",
+      "after": "只交1颗时"
+    },
+    {
+      "path": "/controllers/22/faceValue",
+      "before": "改骰",
+      "after": "整颗染红"
+    },
+    {
+      "path": "/controllers/22/shortText",
+      "before": "只提交1颗时，提交后它的所有面永久染红。",
+      "after": "只提交 1 颗时，提交后它的所有面永久染红。"
+    },
+    {
+      "path": "/controllers/23/description",
+      "before": "每有一种点数出现2颗以上，基础分+20。四条算 1 种，三条带一对、双三条各算 2 种；三对子算 3 种。",
+      "after": "每有一种点数成对，基础分 +20。2 颗以上就算成对，四条只算 1 种。"
+    },
+    {
+      "path": "/controllers/23/details",
+      "before": "四条算 1 种，三条带一对、双三条各算 2 种；三对子算 3 种",
+      "after": "2 颗以上就算成对，四条只算 1 种"
+    },
+    {
+      "path": "/controllers/23/shortText",
+      "before": "每有一种点数出现2颗以上，基础分+20。",
+      "after": "每有一种点数成对，基础分 +20。"
+    },
+    {
+      "path": "/controllers/24/description",
+      "before": "有两种点数各2颗以上时，加成+4，每次满足后再+0.3。4 颗同点只算 1 种。本次按成长前的数值计分。",
+      "after": "有两种点数成对时，加成 +4；每次生效再 +0.3。四条只算 1 种点数。"
+    },
+    {
+      "path": "/controllers/24/details",
+      "before": "4 颗同点只算 1 种；本次按成长前的数值计分",
+      "after": "四条只算 1 种点数"
+    },
+    {
+      "path": "/controllers/24/faceText",
+      "before": "两种点数各成对；每次 +0.3",
+      "after": "两种点数成对；每次 +0.3"
+    },
+    {
+      "path": "/controllers/24/shortText",
+      "before": "有两种点数各2颗以上时，加成+4，每次满足后再+0.3。",
+      "after": "有两种点数成对时，加成 +4；每次生效再 +0.3。"
+    },
+    {
+      "path": "/controllers/25/description",
+      "before": "顺子只需4个连续点数（原来要5个）。顺子的等级和牌型倍率照旧。每多一张再少 1 个，最少 2 个。",
+      "after": "4 个连续点数就算顺子（原来要 5 个）。顺子的等级和牌型倍率不变。每多一张再少 1 个，最少 2 个。"
+    },
+    {
+      "path": "/controllers/25/details",
+      "before": "顺子的等级和牌型倍率照旧；每多一张再少 1 个，最少 2 个",
+      "after": "顺子的等级和牌型倍率不变；每多一张再少 1 个，最少 2 个"
+    },
+    {
+      "path": "/controllers/25/faceText",
+      "before": "顺子只要4连",
+      "after": "4个连号就算顺子"
+    },
+    {
+      "path": "/controllers/25/faceValue",
+      "before": "规则",
+      "after": "顺子 4 连"
+    },
+    {
+      "path": "/controllers/25/shortText",
+      "before": "顺子只需4个连续点数（原来要5个）。",
+      "after": "4 个连续点数就算顺子（原来要 5 个）。"
+    },
+    {
+      "path": "/controllers/26/description",
+      "before": "提交中任一有效点数至少3颗时，加成+2.5。",
+      "after": "有 3 颗以上同点时，加成 +2.5。"
+    },
+    {
+      "path": "/controllers/26/faceText",
+      "before": "有3颗同点",
+      "after": "3颗以上同点"
+    },
+    {
+      "path": "/controllers/26/shortText",
+      "before": "有一种点数至少3颗时，加成+2.5。",
+      "after": "有 3 颗以上同点时，加成 +2.5。"
+    },
+    {
+      "path": "/controllers/27/description",
+      "before": "有一种点数至少4颗时，得分×3。",
+      "after": "有 4 颗以上同点时，得分 ×3。"
+    },
+    {
+      "path": "/controllers/27/faceText",
+      "before": "有4颗同点",
+      "after": "4颗以上同点"
+    },
+    {
+      "path": "/controllers/27/shortText",
+      "before": "有一种点数至少4颗时，得分×3。",
+      "after": "有 4 颗以上同点时，得分 ×3。"
+    },
+    {
+      "path": "/controllers/28/description",
+      "before": "非空提交只有一种有效点数时，加成+3；单骰也满足。",
+      "after": "提交的点数全部相同时，加成 +3。只交 1 颗也算。"
+    },
+    {
+      "path": "/controllers/28/shortText",
+      "before": "提交的点数全部相同时，加成+3。",
+      "after": "提交的点数全部相同时，加成 +3。"
+    },
+    {
+      "path": "/controllers/29/description",
+      "before": "第一颗比第二颗至少大3点时，得分×3。至少交 2 颗，按提交顺序比较。",
+      "after": "第一颗比第二颗大 3 点以上时，得分 ×3。"
+    },
+    {
+      "path": "/controllers/29/details",
+      "before": "至少交 2 颗，按提交顺序比较",
+      "after": ""
+    },
+    {
+      "path": "/controllers/29/shortText",
+      "before": "第一颗比第二颗至少大3点时，得分×3。",
+      "after": "第一颗比第二颗大 3 点以上时，得分 ×3。"
+    },
+    {
+      "path": "/controllers/30/description",
+      "before": "掷出4点以上的总概率+25%，交出的4点以上每颗+5分。按骰面上印的点数算概率。从 1～3 点各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与小数出奇按张数抵消。",
+      "after": "掷出 4 点以上的概率 +25%，每颗计分 +5。计分只加给提交的 4 点以上骰子。概率从 1~3 点的面挪来，不够挪就少加些。概率看骰面上印的点数，计分看本次的点数。与“小数出奇”互相抵消。"
+    },
+    {
+      "path": "/controllers/30/details",
+      "before": "按骰面上印的点数算概率；从 1～3 点各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与小数出奇按张数抵消",
+      "after": "计分只加给提交的 4 点以上骰子；概率从 1~3 点的面挪来，不够挪就少加些；概率看骰面上印的点数，计分看本次的点数；与“小数出奇”互相抵消"
+    },
+    {
+      "path": "/controllers/30/shortText",
+      "before": "掷出4点以上的总概率+25%，交出的4点以上每颗+5分。",
+      "after": "掷出 4 点以上的概率 +25%，每颗计分 +5。"
+    },
+    {
+      "path": "/controllers/31/description",
+      "before": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。按骰面上印的点数算概率。从 4 点以上各面按比例挪出概率。这些面概率不够时，实际增幅低于 25 个百分点。每颗 +5 按本次的点数算。与大数致胜按张数抵消。",
+      "after": "掷出 1~3 点的概率 +25%，每颗计分 +5。计分只加给提交的 1~3 点骰子。概率从 4 点以上的面挪来，不够挪就少加些。概率看骰面上印的点数，计分看本次的点数。与“大数致胜”互相抵消。"
+    },
+    {
+      "path": "/controllers/31/details",
+      "before": "按骰面上印的点数算概率；从 4 点以上各面按比例挪出概率；这些面概率不够时，实际增幅低于 25 个百分点；每颗 +5 按本次的点数算；与大数致胜按张数抵消",
+      "after": "计分只加给提交的 1~3 点骰子；概率从 4 点以上的面挪来，不够挪就少加些；概率看骰面上印的点数，计分看本次的点数；与“大数致胜”互相抵消"
+    },
+    {
+      "path": "/controllers/31/shortText",
+      "before": "掷出1~3点的总概率+25%，交出的1~3点每颗+5分。",
+      "after": "掷出 1~3 点的概率 +25%，每颗计分 +5。"
+    },
+    {
+      "path": "/controllers/32/description",
+      "before": "提交至少2颗时，前三颗朝上的面永久+1点。最高升到 6 点（八面骰 8 点）。",
+      "after": "提交 2 颗以上时，前三颗朝上的面永久 +1 点。最高 6 点，八面骰 8 点。"
+    },
+    {
+      "path": "/controllers/32/details",
+      "before": "最高升到 6 点（八面骰 8 点）",
+      "after": "最高 6 点，八面骰 8 点"
+    },
+    {
+      "path": "/controllers/32/faceText",
+      "before": "交2颗以上：前三面 +1",
+      "after": "交2颗以上：前三颗的朝上面"
+    },
+    {
+      "path": "/controllers/32/faceValue",
+      "before": "改骰",
+      "after": "点数 +1"
+    },
+    {
+      "path": "/controllers/32/shortText",
+      "before": "提交至少2颗时，前三颗朝上的面永久+1点。",
+      "after": "提交 2 颗以上时，前三颗朝上的面永久 +1 点。"
+    },
+    {
+      "path": "/controllers/33/description",
+      "before": "提交至少2颗时，前三颗朝上的面永久−1点。最低降到 1 点。",
+      "after": "提交 2 颗以上时，前三颗朝上的面永久 −1 点。最低 1 点。"
+    },
+    {
+      "path": "/controllers/33/details",
+      "before": "最低降到 1 点",
+      "after": "最低 1 点"
+    },
+    {
+      "path": "/controllers/33/faceText",
+      "before": "交2颗以上：前三面 −1",
+      "after": "交2颗以上：前三颗的朝上面"
+    },
+    {
+      "path": "/controllers/33/faceValue",
+      "before": "改骰",
+      "after": "点数 −1"
+    },
+    {
+      "path": "/controllers/33/shortText",
+      "before": "提交至少2颗时，前三颗朝上的面永久−1点。",
+      "after": "提交 2 颗以上时，前三颗朝上的面永久 −1 点。"
+    },
+    {
+      "path": "/controllers/34/description",
+      "before": "每次提交后，首尾两颗朝上的面永久染蓝。只交 1 颗就只染这颗。",
+      "after": "每次提交后，首尾两颗朝上的面永久染蓝。"
+    },
+    {
+      "path": "/controllers/34/details",
+      "before": "只交 1 颗就只染这颗；其余各面保留原色",
+      "after": ""
+    },
+    {
+      "path": "/controllers/34/faceText",
+      "before": "首尾两颗朝上面染蓝",
+      "after": "首尾两颗的朝上面"
+    },
+    {
+      "path": "/controllers/34/faceValue",
+      "before": "改骰",
+      "after": "染蓝"
+    },
+    {
+      "path": "/controllers/34/shortText",
+      "before": "每次提交后，第一颗和最后一颗朝上的面永久染蓝。",
+      "after": "每次提交后，首尾两颗朝上的面永久染蓝。"
+    },
+    {
+      "path": "/controllers/35/description",
+      "before": "提交的蓝骰，每颗计分+9。",
+      "after": "提交的蓝骰，每颗计分 +9。"
+    },
+    {
+      "path": "/controllers/35/shortText",
+      "before": "提交的蓝骰，每颗计分+9。",
+      "after": "提交的蓝骰，每颗计分 +9。"
+    },
+    {
+      "path": "/controllers/36/description",
+      "before": "前三颗等差递增时，加成+4.5，每次满足后再+0.3。至少交 3 颗，只看前三颗。2-4-6、1-3-5 都算。1-1-1、3-2-1 都不算。本次按成长前的数值计分。",
+      "after": "前三颗等距递增（如 2-4-6）时，加成 +4.5。每次生效后，加成再 +0.3。1-2-3、1-3-5 也算，1-1-1 不算。"
+    },
+    {
+      "path": "/controllers/36/details",
+      "before": "至少交 3 颗，只看前三颗；2-4-6、1-3-5 都算；1-1-1、3-2-1 都不算；本次按成长前的数值计分",
+      "after": "每次生效后，加成再 +0.3；1-2-3、1-3-5 也算，1-1-1 不算"
+    },
+    {
+      "path": "/controllers/36/faceText",
+      "before": "前三颗等差递增；每次 +0.3",
+      "after": "前三颗等距递增；每次 +0.3"
+    },
+    {
+      "path": "/controllers/36/shortText",
+      "before": "前三颗等差递增时，加成+4.5，每次满足后再+0.3。",
+      "after": "前三颗等距递增（如 2-4-6）时，加成 +4.5。"
+    },
+    {
+      "path": "/controllers/37/description",
+      "before": "复制关卡开始时右邻绑定目标的完整基础技能，不复制目标附魔、身份或既有卖价；动态数值共享，模仿自身附魔独立。",
+      "after": "复制右边那张卡牌的技能。每关开始时认定，本关内不变。放在最右边没有效果。两张卡共用成长值。卖价、附魔各算各的。右边是钻石卡时，只复制一星的技能。"
+    },
+    {
+      "path": "/controllers/37/details",
+      "before": "每关开始认定右边那张，本关不换；放最右边没有效果；两张卡共用成长值等当前数值；卖价、附魔各算各的；这张卡仍算百变模仿",
+      "after": "每关开始时认定，本关内不变；放在最右边没有效果；两张卡共用成长值；卖价、附魔各算各的；右边是钻石卡时，只复制一星的技能"
+    },
+    {
+      "path": "/controllers/37/faceText",
+      "before": "复制右边那张卡",
+      "after": "右边那张卡"
+    },
+    {
+      "path": "/controllers/37/faceValue",
+      "before": "规则",
+      "after": "复制技能"
+    },
+    {
+      "path": "/controllers/37/shortText",
+      "before": "复制右边相邻那张卡牌的技能。",
+      "after": "复制右边那张卡牌的技能。"
+    },
+    {
+      "path": "/controllers/38/description",
+      "before": "得分 ×4。每次提交结算后，这张卡有 15% 概率碎掉。百变模仿复制时也独立判断。",
+      "after": "得分 ×4；每次提交后有 15% 的概率碎掉。先算分，再看碎不碎。“百变模仿”复制时，模仿卡也会这样碎掉。"
+    },
+    {
+      "path": "/controllers/38/details",
+      "before": "本次计分和提交后的效果结束才可能碎；百变模仿复制时，模仿卡也有 15% 概率碎掉",
+      "after": "先算分，再看碎不碎；“百变模仿”复制时，模仿卡也会这样碎掉"
+    },
+    {
+      "path": "/controllers/38/shortText",
+      "before": "得分×4；每次提交后有15%概率碎掉消失。",
+      "after": "得分 ×4；每次提交后有 15% 的概率碎掉。"
+    },
+    {
+      "path": "/controllers/39/description",
+      "before": "主牌型与上一次提交相同时，提交后该牌型升1级。散点也算，最高 12 级。本次按升级前计分。可跨关连续，买卡前的上次提交也算。百变模仿复制时各升 1 级。",
+      "after": "牌型和上一手相同时，提交后该牌型升 1 级。散点也算，跨关也算连续。最高 12 级。本次按升级前的等级计分。“百变模仿”复制时各升 1 级。"
+    },
+    {
+      "path": "/controllers/39/details",
+      "before": "散点也算，最高 12 级；本次按升级前计分；可跨关连续，买卡前的上次提交也算；百变模仿复制时各升 1 级",
+      "after": "散点也算，跨关也算连续；最高 12 级；本次按升级前的等级计分；“百变模仿”复制时各升 1 级"
+    },
+    {
+      "path": "/controllers/39/faceText",
+      "before": "连打同牌型：该牌型 +1 级",
+      "after": "和上一手牌型相同"
+    },
+    {
+      "path": "/controllers/39/faceValue",
+      "before": "升级",
+      "after": "牌型 +1 级"
+    },
+    {
+      "path": "/controllers/39/shortText",
+      "before": "主牌型与上一次提交相同时，提交后该牌型升1级。",
+      "after": "牌型和上一手相同时，提交后该牌型升 1 级。"
+    },
+    {
+      "path": "/controllers/40/description",
+      "before": "你每有1金币，基础分+2。只看提交时持有的金币；本次提交的收支从下次起才算。",
+      "after": "每有 1 金币，基础分 +2。按提交前的金币算。"
+    },
+    {
+      "path": "/controllers/40/details",
+      "before": "只看提交时持有的金币；本次提交的收支从下次起才算",
+      "after": "按提交前的金币算"
+    },
+    {
+      "path": "/controllers/40/shortText",
+      "before": "你每有1金币，基础分+2。",
+      "after": "每有 1 金币，基础分 +2。"
+    },
+    {
+      "path": "/controllers/41/description",
+      "before": "当前颜色的提交骰每颗计分 ×3。买入与每次提交后随机红或蓝，各占一半。",
+      "after": "当前颜色的骰子每颗计分 ×3，每次提交后重抽颜色。红蓝各半，可能抽到原来的颜色。“百变模仿”共用颜色，两张一起是 ×9。"
+    },
+    {
+      "path": "/controllers/41/details",
+      "before": "拿到时随机红或蓝；每次提交后重抽，红蓝各半，也可能不变；百变模仿共用颜色，两张一起是每颗计分 ×9",
+      "after": "红蓝各半，可能抽到原来的颜色；“百变模仿”共用颜色，两张一起是 ×9"
+    },
+    {
+      "path": "/controllers/41/faceText",
+      "before": "当前颜色的骰，每次提交重抽",
+      "after": "当前颜色的骰；提交后重抽"
+    },
+    {
+      "path": "/controllers/41/shortText",
+      "before": "当前颜色（红或蓝）的提交骰子，每颗计分×3。",
+      "after": "当前颜色的骰子每颗计分 ×3，每次提交后重抽颜色。"
+    },
+    {
+      "path": "/controllers/42/description",
+      "before": "每次提交加成+2。",
+      "after": "每次提交，加成 +2。"
+    },
+    {
+      "path": "/controllers/42/shortText",
+      "before": "每次提交加成+2。",
+      "after": "每次提交，加成 +2。"
+    },
+    {
+      "path": "/controllers/43/description",
+      "before": "每持有1张卡牌：加成+0.6，得分×1.05。自己、不占栏位的卡、本手失效的卡都算；7 张约 ×1.41，10 张约 ×1.63；百变模仿只算 1 张。",
+      "after": "每持有 1 张卡牌，加成 +0.6，得分 ×1.05。7 张约 ×1.41，10 张约 ×1.63。自己、不占栏位的卡、失效的卡都算。“百变模仿”只算 1 张。"
+    },
+    {
+      "path": "/controllers/43/details",
+      "before": "自己、不占栏位的卡、本手失效的卡都算；7 张约 ×1.41，10 张约 ×1.63；百变模仿只算 1 张",
+      "after": "7 张约 ×1.41，10 张约 ×1.63；自己、不占栏位的卡、失效的卡都算；“百变模仿”只算 1 张"
+    },
+    {
+      "path": "/controllers/43/shortText",
+      "before": "每持有1张卡牌：加成+0.6，得分×1.05。",
+      "after": "每持有 1 张卡牌，加成 +0.6，得分 ×1.05。"
+    },
+    {
+      "path": "/controllers/44/description",
+      "before": "提交栏每空1格，基础分+15。空格数＝提交栏总格数减去本次提交颗数。",
+      "after": "提交栏每空 1 格，基础分 +15。"
+    },
+    {
+      "path": "/controllers/44/details",
+      "before": "空格数＝提交栏总格数减去本次提交颗数",
+      "after": ""
+    },
+    {
+      "path": "/controllers/44/shortText",
+      "before": "提交栏每空1格，基础分+15。",
+      "after": "提交栏每空 1 格，基础分 +15。"
+    },
+    {
+      "path": "/controllers/45/description",
+      "before": "每颗5点提交骰加成+1.5；没有5点时得分×0.5。有 5 点时只拿加成，得分不减半。",
+      "after": "每颗 5 点加成 +1.5，没有 5 点得分 ×0.5。"
+    },
+    {
+      "path": "/controllers/45/details",
+      "before": "有 5 点时只拿加成，得分不减半",
+      "after": ""
+    },
+    {
+      "path": "/controllers/45/shortText",
+      "before": "每颗5点提交骰加成+1.5；没有5点时得分×0.5。",
+      "after": "每颗 5 点加成 +1.5，没有 5 点得分 ×0.5。"
+    },
+    {
+      "path": "/controllers/46/description",
+      "before": "每次提交基础分+30。",
+      "after": "每次提交，基础分 +30。"
+    },
+    {
+      "path": "/controllers/46/shortText",
+      "before": "每次提交基础分+30。",
+      "after": "每次提交，基础分 +30。"
+    },
+    {
+      "path": "/controllers/47/description",
+      "before": "加成从+1起。每家商店第一次真实卖出一张卡牌后，仍持有的真实人员流动各+0.8，同一家商店之后的卖出不再成长；自毁不是卖出。越靠后的章买到，起步越高。",
+      "after": "加成 +1；每家店第一次卖出卡牌后再 +0.8。卡牌自毁不算卖出。越靠后的章买到，起步越高。“百变模仿”与这张卡共用成长。"
+    },
+    {
+      "path": "/controllers/47/details",
+      "before": "每家店只算第 1 次卖卡；卡牌自毁不算卖出；越靠后的章买到，起步越高；百变模仿与这张卡共用加成",
+      "after": "卡牌自毁不算卖出；越靠后的章买到，起步越高；“百变模仿”与这张卡共用成长"
+    },
+    {
+      "path": "/controllers/47/shortText",
+      "before": "加成从+1起，每家店首次卖出卡牌后+0.8。",
+      "after": "加成 +1；每家店第一次卖出卡牌后再 +0.8。"
+    },
+    {
+      "path": "/controllers/48/description",
+      "before": "初始基础买价 4，卖价为买价的一半。每过一关卖价 +3，只加一次。",
+      "after": "每过一关，这张卡的卖价 +3。"
+    },
+    {
+      "path": "/controllers/48/details",
+      "before": "初始卖价是买价的一半；每过一关只涨 1 次",
+      "after": ""
+    },
+    {
+      "path": "/controllers/48/shortText",
+      "before": "每通过一关，这张卡的卖价+3。",
+      "after": "每过一关，这张卡的卖价 +3。"
+    },
+    {
+      "path": "/controllers/49/description",
+      "before": "提交事务中从0.5、1、1、1.5、2、2、3、3、4等概率抽取整手倍率；每个真实错乱乘积抽一次，其模仿者复用同一结果。",
+      "after": "每次提交，得分随机 ×0.5~×4。×1、×2、×3 各约 22%。×0.5、×1.5、×4 各约 11%。“百变模仿”与这张卡共用同一次结果。"
+    },
+    {
+      "path": "/controllers/49/details",
+      "before": "九个等可能的结果；×0.5、×1.5、×4 各 1 份；×1、×2、×3 各 2 份；百变模仿与这张卡共用同一结果",
+      "after": "×1、×2、×3 各约 22%；×0.5、×1.5、×4 各约 11%；“百变模仿”与这张卡共用同一次结果"
+    },
+    {
+      "path": "/controllers/49/shortText",
+      "before": "每次提交得分随机×0.5~×4。",
+      "after": "每次提交，得分随机 ×0.5~×4。"
+    },
+    {
+      "path": "/controllers/50/description",
+      "before": "得分倍率从 ×1.25 起。连续打出相同主牌型，提交后 +0.1。换牌型时长出的部分减半，散点也算。越靠后的章买到，起步越高。",
+      "after": "连打同牌型，得分倍率 +0.1；换牌型，涨的部分减半。散点也算，跨关也算连续。本次按提交前的倍率计分。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/50/details",
+      "before": "得分倍率从 ×1.25 起，越靠后的章买到起步越高；散点也算，可跨关连续；本次按提交前的得分倍率计分",
+      "after": "散点也算，跨关也算连续；本次按提交前的倍率计分；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/50/shortText",
+      "before": "主牌型相同，得分倍率+0.1；换牌型，长出的部分减半。",
+      "after": "连打同牌型，得分倍率 +0.1；换牌型，涨的部分减半。"
+    },
+    {
+      "path": "/controllers/51/description",
+      "before": "基础分从 +12 起。每次提交后再 +3。越靠后的章买到，起步越高。",
+      "after": "基础分 +12；每次提交后再 +3。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/51/shortText",
+      "before": "基础分+12，每次提交后再+3。",
+      "after": "基础分 +12；每次提交后再 +3。"
+    },
+    {
+      "path": "/controllers/52/description",
+      "before": "加成从+1起，每次提交里没有红骰就+0.4。越靠后的章买到，起步越高。",
+      "after": "加成 +1；每次提交没有红骰时再 +0.4。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/52/shortText",
+      "before": "加成从+1起，每次提交里没有红骰就+0.4。",
+      "after": "加成 +1；每次提交没有红骰时再 +0.4。"
+    },
+    {
+      "path": "/controllers/53/description",
+      "before": "加成从+1起，每次提交红组达3颗以上就+0.8。越靠后的章买到，起步越高。",
+      "after": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。“场外红人”、“锦上添红”加的颗数也算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/53/details",
+      "before": "红组颗数包括场外红人、锦上添红增加的颗数；越靠后的章买到，起步越高",
+      "after": "“场外红人”、“锦上添红”加的颗数也算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/53/shortText",
+      "before": "加成从+1起，每次提交红组达3颗以上就+0.8。",
+      "after": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。"
+    },
+    {
+      "path": "/controllers/54/description",
+      "before": "得分倍率从×1.25起，每通过一关+0.15。越靠后的章买到，起步越高。",
+      "after": "得分 ×1.25；每过一关再 +0.15。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/54/shortText",
+      "before": "得分倍率从×1.25起，每通过一关+0.15。",
+      "after": "得分 ×1.25；每过一关再 +0.15。"
+    },
+    {
+      "path": "/controllers/55/description",
+      "before": "整手基础分加上本卡的成长值，从+12起。每关结算时，每剩1次提交机会成长值+3。越靠后的章买到，起步越高。",
+      "after": "基础分 +12；过关时每剩 1 次提交再 +3。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/55/faceText",
+      "before": "结算时每剩1次提交 +3",
+      "after": "过关时每剩1次提交 +3"
+    },
+    {
+      "path": "/controllers/55/shortText",
+      "before": "基础分+12；每关结算时每剩1次提交再+3。",
+      "after": "基础分 +12；过关时每剩 1 次提交再 +3。"
+    },
+    {
+      "path": "/controllers/56/description",
+      "before": "加成从+1起，每做1次骰面改造+0.5。货架、自选、战利品与赠礼改造都算。卡牌改了永久骰的骰面时再 +0.3。一次改两面只算 1 次。卡牌改骰面每次提交或结算最多算 1 次。整颗变玻璃也算。越靠后的章买到，起步越高。",
+      "after": "加成 +1；每改造 1 次骰面再 +0.5。商店和战利品的改造都算，改两面算 1 次。卡牌改了永久骰时，加成 +0.3。卡牌改骰面，每次提交或过关最多算 1 次。整颗变玻璃也算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/56/details",
+      "before": "货架、自选、战利品与赠礼改造都算；卡牌改了永久骰的骰面时再 +0.3；一次改两面只算 1 次；卡牌改骰面每次提交或结算最多算 1 次；整颗变玻璃也算；越靠后的章买到，起步越高",
+      "after": "商店和战利品的改造都算，改两面算 1 次；卡牌改了永久骰时，加成 +0.3；卡牌改骰面，每次提交或过关最多算 1 次；整颗变玻璃也算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/56/faceText",
+      "before": "每做1次骰面改造 +0.5",
+      "after": "每改造1次骰面 +0.5"
+    },
+    {
+      "path": "/controllers/56/shortText",
+      "before": "加成从+1起，每做1次骰面改造+0.5。",
+      "after": "加成 +1；每改造 1 次骰面再 +0.5。"
+    },
+    {
+      "path": "/controllers/57/description",
+      "before": "加成从+1起，牌型或颜色每升1级+0.5。商店购买、指定升级、战利品升级都算；满级后没升就不算；牌型提升带来的升级也算。越靠后的章买到，起步越高。",
+      "after": "加成 +1；牌型或颜色每升 1 级再 +0.5。商店、战利品和“牌型提升”的升级都算。已经满级、没升上去的不算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/57/details",
+      "before": "商店购买、指定升级、战利品升级都算；满级后没升就不算；越靠后的章买到，起步越高；牌型提升带来的升级也算",
+      "after": "商店、战利品和“牌型提升”的升级都算；已经满级、没升上去的不算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/57/shortText",
+      "before": "加成从+1起，牌型或颜色每升1级+0.5。",
+      "after": "加成 +1；牌型或颜色每升 1 级再 +0.5。"
+    },
+    {
+      "path": "/controllers/58/description",
+      "before": "基础分+12，每掷1次再+1。遥控骰子掷的那一次也算。越靠后的章买到，起步越高。",
+      "after": "基础分 +12；每掷 1 次再 +1。“遥控骰子”的那一掷也算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/58/details",
+      "before": "遥控骰子掷的那一次也算；越靠后的章买到，起步越高",
+      "after": "“遥控骰子”的那一掷也算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/58/shortText",
+      "before": "基础分+12，每掷1次再+1。",
+      "after": "基础分 +12；每掷 1 次再 +1。"
+    },
+    {
+      "path": "/controllers/59/description",
+      "before": "每颗永久骰，加成+0.5。",
+      "after": "每有 1 颗永久骰，加成 +0.5。临时骰不算。"
+    },
+    {
+      "path": "/controllers/59/details",
+      "before": "5 颗加成 +2.5，8 颗 +4；只数永久骰",
+      "after": "临时骰不算"
+    },
+    {
+      "path": "/controllers/59/shortText",
+      "before": "每有1颗永久骰，加成+0.5。",
+      "after": "每有 1 颗永久骰，加成 +0.5。"
+    },
+    {
+      "path": "/controllers/60/description",
+      "before": "第一颗提交的骰子再计2次。",
+      "after": "第一颗骰子再计 2 次。"
+    },
+    {
+      "path": "/controllers/60/shortText",
+      "before": "第一颗提交的骰子再计2次。",
+      "after": "第一颗骰子再计 2 次。"
+    },
+    {
+      "path": "/controllers/61/description",
+      "before": "最后一颗提交的骰子再计3次。",
+      "after": "最后一颗骰子再计 3 次。"
+    },
+    {
+      "path": "/controllers/61/shortText",
+      "before": "最后一颗提交的骰子再计3次。",
+      "after": "最后一颗骰子再计 3 次。"
+    },
+    {
+      "path": "/controllers/62/description",
+      "before": "提交的1、2、3点骰子，每颗再计1次。",
+      "after": "提交的 1、2、3 点骰，每颗再计 1 次。"
+    },
+    {
+      "path": "/controllers/62/shortText",
+      "before": "提交的1、2、3点骰子，每颗再计1次。",
+      "after": "提交的 1、2、3 点骰，每颗再计 1 次。"
+    },
+    {
+      "path": "/controllers/63/description",
+      "before": "提交的2、4、6点骰子，每颗再计1次。",
+      "after": "提交的 2、4、6 点骰，每颗再计 1 次。"
+    },
+    {
+      "path": "/controllers/63/shortText",
+      "before": "提交的2、4、6点骰子，每颗再计1次。",
+      "after": "提交的 2、4、6 点骰，每颗再计 1 次。"
+    },
+    {
+      "path": "/controllers/64/description",
+      "before": "本关第一次和最后一次提交时，所有提交的骰子再计1次。只剩 1 次提交机会时算最后一次。既是第一次又是最后一次时只算 1 次。",
+      "after": "本关第一次和最后一次提交时，每颗骰子再计 1 次。只剩 1 次提交机会时算最后一次。既是第一次又是最后一次时只算一遍。"
+    },
+    {
+      "path": "/controllers/64/details",
+      "before": "只剩 1 次提交机会时算最后一次；既是第一次又是最后一次时只算 1 次",
+      "after": "只剩 1 次提交机会时算最后一次；既是第一次又是最后一次时只算一遍"
+    },
+    {
+      "path": "/controllers/64/faceText",
+      "before": "本关首次和末次提交：全部骰子",
+      "after": "本关首次和末次提交"
+    },
+    {
+      "path": "/controllers/64/shortText",
+      "before": "本关第一次和最后一次提交时，所有提交的骰子再计1次。",
+      "after": "本关第一次和最后一次提交时，每颗骰子再计 1 次。"
+    },
+    {
+      "path": "/controllers/65/description",
+      "before": "红组3颗及以上时，最大红组的骰子各再计2次。",
+      "after": "红组有 3 颗以上时，最大红组每颗再计 2 次。“场外红人”、“锦上添红”加的颗数也算。"
+    },
+    {
+      "path": "/controllers/65/details",
+      "before": "红组颗数包括场外红人、锦上添红增加的颗数",
+      "after": "“场外红人”、“锦上添红”加的颗数也算"
+    },
+    {
+      "path": "/controllers/65/faceText",
+      "before": "红组3颗以上：最大红组",
+      "after": "3颗以上的红组"
+    },
+    {
+      "path": "/controllers/65/shortText",
+      "before": "红组3颗及以上时，最大红组的骰子各再计2次。",
+      "after": "红组有 3 颗以上时，最大红组每颗再计 2 次。"
+    },
+    {
+      "path": "/controllers/66/description",
+      "before": "每颗留池骰，基础分+9。留池骰是这手没交、还在骰池里的骰子。",
+      "after": "每颗留池骰，基础分 +9。留池骰：这手没提交的骰子。"
+    },
+    {
+      "path": "/controllers/66/details",
+      "before": "留池骰是这手没交、还在骰池里的骰子",
+      "after": "留池骰：这手没提交的骰子"
+    },
+    {
+      "path": "/controllers/66/shortText",
+      "before": "每颗留池骰，基础分+9。",
+      "after": "每颗留池骰，基础分 +9。"
+    },
+    {
+      "path": "/controllers/67/description",
+      "before": "每颗6点的留池骰，得分×1.5。逐颗相乘，2 颗 6 点留池骰就是 ×2.25。",
+      "after": "每颗 6 点的留池骰，得分 ×1.5。留池骰：这手没提交的骰子。逐颗相乘，2 颗就是 ×2.25。"
+    },
+    {
+      "path": "/controllers/67/details",
+      "before": "逐颗相乘，2 颗 6 点留池骰就是 ×2.25",
+      "after": "留池骰：这手没提交的骰子；逐颗相乘，2 颗就是 ×2.25"
+    },
+    {
+      "path": "/controllers/67/shortText",
+      "before": "每颗6点的留池骰，得分×1.5。",
+      "after": "每颗 6 点的留池骰，得分 ×1.5。"
+    },
+    {
+      "path": "/controllers/68/description",
+      "before": "留在骰池里的骰子点数之和×3，加入整手基础分。",
+      "after": "基础分加上留池骰点数之和的 3 倍。留池骰：这手没提交的骰子。"
+    },
+    {
+      "path": "/controllers/68/details",
+      "before": "",
+      "after": "留池骰：这手没提交的骰子"
+    },
+    {
+      "path": "/controllers/68/shortText",
+      "before": "留池骰点数之和×3，加到基础分。",
+      "after": "基础分加上留池骰点数之和的 3 倍。"
+    },
+    {
+      "path": "/controllers/69/description",
+      "before": "提交骰里有红组时，留在骰池里的红面骰也算进最大的红组。",
+      "after": "提交里有红骰时，留池红骰也算进红组。留池骰：这手没提交的骰子。红组倍率最多按 8 颗算。多张这类卡也只算一遍。"
+    },
+    {
+      "path": "/controllers/69/details",
+      "before": "多张这类卡也只算一遍；红组倍率最多按 8 颗算",
+      "after": "留池骰：这手没提交的骰子；红组倍率最多按 8 颗算；多张这类卡也只算一遍"
+    },
+    {
+      "path": "/controllers/69/faceValue",
+      "before": "规则",
+      "after": "红组变大"
+    },
+    {
+      "path": "/controllers/69/shortText",
+      "before": "提交里有红骰时，留池的红骰也算进最大红组。",
+      "after": "提交里有红骰时，留池红骰也算进红组。"
+    },
+    {
+      "path": "/controllers/70/description",
+      "before": "留池骰不少于提交的骰子时，加成+4，得分×1.5。",
+      "after": "留池骰不比提交的少时，加成 +4，得分 ×1.5。留池骰：这手没提交的骰子。"
+    },
+    {
+      "path": "/controllers/70/details",
+      "before": "",
+      "after": "留池骰：这手没提交的骰子"
+    },
+    {
+      "path": "/controllers/70/shortText",
+      "before": "留池骰不少于提交的骰子时，加成+4，得分×1.5。",
+      "after": "留池骰不比提交的少时，加成 +4，得分 ×1.5。"
+    },
+    {
+      "path": "/controllers/71/description",
+      "before": "本手只掷1次就提交时，加成+7，每次满足后再+0.3。本次按成长前的数值计分。",
+      "after": "只掷一次就提交时，加成 +7；每次生效再 +0.3。"
+    },
+    {
+      "path": "/controllers/71/details",
+      "before": "本次按成长前的数值计分",
+      "after": ""
+    },
+    {
+      "path": "/controllers/71/shortText",
+      "before": "本手只掷1次就提交时，加成+7，每次满足后再+0.3。",
+      "after": "只掷一次就提交时，加成 +7；每次生效再 +0.3。"
+    },
+    {
+      "path": "/controllers/72/description",
+      "before": "本手从第2次掷骰起，每掷1次基础分+15。掷 2 次基础分 +15，掷 3 次 +30；额外掷的次数也算；再来三次、遥控骰子增加的次数也算。",
+      "after": "从本手第 2 掷起，每掷 1 次基础分 +15。掷 3 次就是 +30。额外得到的投掷次数也算。"
+    },
+    {
+      "path": "/controllers/72/details",
+      "before": "掷 2 次基础分 +15，掷 3 次 +30；额外掷的次数也算；再来三次、遥控骰子增加的次数也算",
+      "after": "掷 3 次就是 +30；额外得到的投掷次数也算"
+    },
+    {
+      "path": "/controllers/72/faceText",
+      "before": "第2次起每掷1次",
+      "after": "从第2掷起，每掷1次"
+    },
+    {
+      "path": "/controllers/72/shortText",
+      "before": "本手从第2次掷骰起，每掷1次基础分+15。",
+      "after": "从本手第 2 掷起，每掷 1 次基础分 +15。"
+    },
+    {
+      "path": "/controllers/73/description",
+      "before": "投掷次数用完后提交时，加成+4，每次满足后再+0.2。本次按成长前的数值计分。",
+      "after": "投掷用完才提交时，加成 +4；每次生效再 +0.2。"
+    },
+    {
+      "path": "/controllers/73/details",
+      "before": "本次按成长前的数值计分",
+      "after": ""
+    },
+    {
+      "path": "/controllers/73/faceText",
+      "before": "投掷用完后提交；每次 +0.2",
+      "after": "投掷用完才提交；每次 +0.2"
+    },
+    {
+      "path": "/controllers/73/shortText",
+      "before": "投掷次数用完后提交时，加成+4，每次满足后再+0.2。",
+      "after": "投掷用完才提交时，加成 +4；每次生效再 +0.2。"
+    },
+    {
+      "path": "/controllers/74/description",
+      "before": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。1 配 6、2 配 5、3 配 4。每颗只能配一对。7、8 点没有配对。",
+      "after": "每对相加为 7 的骰：基础分 +30，各再计 1 次。1 配 6、2 配 5、3 配 4。每颗只能配一对。八面骰的 7、8 点没有配对。"
+    },
+    {
+      "path": "/controllers/74/details",
+      "before": "1 配 6、2 配 5、3 配 4；每颗只能配一对；7、8 点没有配对",
+      "after": "1 配 6、2 配 5、3 配 4；每颗只能配一对；八面骰的 7、8 点没有配对"
+    },
+    {
+      "path": "/controllers/74/faceText",
+      "before": "每对相加为7的骰；再计",
+      "after": "每对相加为7的骰；再计1次"
+    },
+    {
+      "path": "/controllers/74/shortText",
+      "before": "每对点数相加为7的提交骰，基础分+30，两颗各再计1次。",
+      "after": "每对相加为 7 的骰：基础分 +30，各再计 1 次。"
+    },
+    {
+      "path": "/controllers/75/description",
+      "before": "提交的点数各不相同时，牌型倍率+5，每次满足后再+1。只交 1 颗、不带对子的顺子也算。本次按成长前的数值计分。",
+      "after": "点数各不相同时，牌型倍率 +5；每次生效再 +1。只交 1 颗也算。不带对子的顺子也算。"
+    },
+    {
+      "path": "/controllers/75/details",
+      "before": "只交 1 颗、不带对子的顺子也算；本次按成长前的数值计分",
+      "after": "只交 1 颗也算；不带对子的顺子也算"
+    },
+    {
+      "path": "/controllers/75/shortText",
+      "before": "提交的点数各不相同时，牌型倍率+5，每次满足后再+1。",
+      "after": "点数各不相同时，牌型倍率 +5；每次生效再 +1。"
+    },
+    {
+      "path": "/controllers/76/description",
+      "before": "提交含三条带一对时，得分×4。一种点数3颗以上、另一种2颗以上。",
+      "after": "提交里有三条带一对时，得分 ×4。一种点数 3 颗以上，另一种 2 颗以上。"
+    },
+    {
+      "path": "/controllers/76/details",
+      "before": "一种点数3颗以上、另一种2颗以上",
+      "after": "一种点数 3 颗以上，另一种 2 颗以上"
+    },
+    {
+      "path": "/controllers/76/shortText",
+      "before": "提交含三条带一对时，得分×4。",
+      "after": "提交里有三条带一对时，得分 ×4。"
+    },
+    {
+      "path": "/controllers/77/description",
+      "before": "有顺子时，牌型倍率+20，每次满足后再+1.5。有简单顺子时，较短的顺子也算。本次按成长前的数值计分。",
+      "after": "有顺子时，牌型倍率 +20；每次生效再 +1.5。有“简单顺子”时，更短的顺子也算。"
+    },
+    {
+      "path": "/controllers/77/details",
+      "before": "有简单顺子时，较短的顺子也算；本次按成长前的数值计分",
+      "after": "有“简单顺子”时，更短的顺子也算"
+    },
+    {
+      "path": "/controllers/77/shortText",
+      "before": "有顺子时，牌型倍率+20，每次满足后再+1.5。",
+      "after": "有顺子时，牌型倍率 +20；每次生效再 +1.5。"
+    },
+    {
+      "path": "/controllers/78/description",
+      "before": "有点数恰好2颗时，牌型倍率+3，每次满足后再+0.5。两对、三条带一对也算；三条、四条不算。本次按成长前的数值计分。",
+      "after": "恰好 2 颗同点，牌型倍率 +3；每次生效再 +0.5。两对、三条带一对也算，三条不算。"
+    },
+    {
+      "path": "/controllers/78/details",
+      "before": "两对、三条带一对也算；三条、四条不算；本次按成长前的数值计分",
+      "after": "两对、三条带一对也算，三条不算"
+    },
+    {
+      "path": "/controllers/78/shortText",
+      "before": "有点数恰好2颗时，牌型倍率+3，每次满足后再+0.5。",
+      "after": "恰好 2 颗同点，牌型倍率 +3；每次生效再 +0.5。"
+    },
+    {
+      "path": "/controllers/79/description",
+      "before": "有点数恰好3颗时，牌型倍率+4，每次满足后再+0.5。三条带一对、双三条也算；四条不算。本次按成长前的数值计分。",
+      "after": "恰好 3 颗同点，牌型倍率 +4；每次生效再 +0.5。三条带一对、双三条也算，四条不算。"
+    },
+    {
+      "path": "/controllers/79/details",
+      "before": "三条带一对、双三条也算；四条不算；本次按成长前的数值计分",
+      "after": "三条带一对、双三条也算，四条不算"
+    },
+    {
+      "path": "/controllers/79/shortText",
+      "before": "有点数恰好3颗时，牌型倍率+4，每次满足后再+0.5。",
+      "after": "恰好 3 颗同点，牌型倍率 +4；每次生效再 +0.5。"
+    },
+    {
+      "path": "/controllers/80/description",
+      "before": "有两种点数各成对时得分×2，三种×4，四种×8。每种点数要 2 颗以上。四条只算一种。",
+      "after": "两种点数成对时得分 ×2，三种 ×4，四种 ×8。四条只算 1 种点数。"
+    },
+    {
+      "path": "/controllers/80/details",
+      "before": "每种点数要 2 颗以上；四条只算一种",
+      "after": "四条只算 1 种点数"
+    },
+    {
+      "path": "/controllers/80/shortText",
+      "before": "有两种点数各成对时得分×2，三种×4，四种×8。",
+      "after": "两种点数成对时得分 ×2，三种 ×4，四种 ×8。"
+    },
+    {
+      "path": "/controllers/81/description",
+      "before": "同一点数超过3颗后，每多1颗得分×1.5。4 颗 ×1.5，5 颗 ×2.25；6 颗约 ×3.38，8 颗约 ×7.59。",
+      "after": "同点超过 3 颗后，每多 1 颗得分 ×1.5。4 颗 ×1.5，5 颗 ×2.25。6 颗约 ×3.38，8 颗约 ×7.59。"
+    },
+    {
+      "path": "/controllers/81/faceText",
+      "before": "同点超过3颗后每多1颗",
+      "after": "3颗同点后，每多1颗"
+    },
+    {
+      "path": "/controllers/81/shortText",
+      "before": "同一点数超过3颗后，每多1颗得分×1.5。",
+      "after": "同点超过 3 颗后，每多 1 颗得分 ×1.5。"
+    },
+    {
+      "path": "/controllers/82/description",
+      "before": "至少提交4颗且有效点数互不相同时，加成+6。",
+      "after": "提交 4 颗以上且点数各不相同时，加成 +6。"
+    },
+    {
+      "path": "/controllers/82/faceText",
+      "before": "4颗以上且点数各不同",
+      "after": "4颗以上，点数各不同"
+    },
+    {
+      "path": "/controllers/82/shortText",
+      "before": "提交4颗以上且点数各不相同时，加成+6。",
+      "after": "提交 4 颗以上且点数各不相同时，加成 +6。"
+    },
+    {
+      "path": "/controllers/83/description",
+      "before": "每颗黄金面朝上的提交骰子，得分×1.3。2 颗黄金面朝上，得分 ×1.69；每个黄金面自带的加成 +0.5 另算。",
+      "after": "每颗黄金面朝上的骰子，得分 ×1.3。逐颗相乘，2 颗就是 ×1.69。黄金面自带的加成 +0.5 另算。"
+    },
+    {
+      "path": "/controllers/83/details",
+      "before": "2 颗黄金面朝上，得分 ×1.69；每个黄金面自带的加成 +0.5 另算",
+      "after": "逐颗相乘，2 颗就是 ×1.69；黄金面自带的加成 +0.5 另算"
+    },
+    {
+      "path": "/controllers/83/shortText",
+      "before": "每颗黄金面朝上的提交骰子，得分×1.3。",
+      "after": "每颗黄金面朝上的骰子，得分 ×1.3。"
+    },
+    {
+      "path": "/controllers/84/description",
+      "before": "至少提交3颗，且相邻有效点数一高一低交替排列时，加成+2.5。",
+      "after": "提交 3 颗以上且一高一低交替时，加成 +2.5。如 2-6-1、6-2-5-1-4。"
+    },
+    {
+      "path": "/controllers/84/details",
+      "before": "6-2-5-1-4、2-6-1 都算；相邻两颗点数要不同；可以从高点或低点开始",
+      "after": "如 2-6-1、6-2-5-1-4"
+    },
+    {
+      "path": "/controllers/84/faceText",
+      "before": "3颗以上且高低交替",
+      "after": "3颗以上，一高一低交替"
+    },
+    {
+      "path": "/controllers/84/shortText",
+      "before": "提交3颗以上且点数一高一低交替时，加成+2.5。",
+      "after": "提交 3 颗以上且一高一低交替时，加成 +2.5。"
+    },
+    {
+      "path": "/controllers/85/description",
+      "before": "所有面同色的提交骰子，每颗计分+15并再计1次。",
+      "after": "所有面同色的骰子，每颗计分 +15，再计 1 次。"
+    },
+    {
+      "path": "/controllers/85/shortText",
+      "before": "所有面同色的提交骰子，每颗计分+15并再计1次。",
+      "after": "所有面同色的骰子，每颗计分 +15，再计 1 次。"
+    },
+    {
+      "path": "/controllers/86/description",
+      "before": "所有面点数相同的提交骰子，每颗计分×3。",
+      "after": "所有面同点的骰子，每颗计分 ×3。"
+    },
+    {
+      "path": "/controllers/86/shortText",
+      "before": "所有面点数相同的提交骰子，每颗计分×3。",
+      "after": "所有面同点的骰子，每颗计分 ×3。"
+    },
+    {
+      "path": "/controllers/87/description",
+      "before": "提交的骰子，每颗计分加上它对面那一面的点数。",
+      "after": "每颗骰子计分时，再加上对面点数。对面看骰面上印的点数。"
+    },
+    {
+      "path": "/controllers/87/details",
+      "before": "对面取骰面上印的点数",
+      "after": "对面看骰面上印的点数"
+    },
+    {
+      "path": "/controllers/87/shortText",
+      "before": "提交的骰子，每颗计分加上它对面那一面的点数。",
+      "after": "每颗骰子计分时，再加上对面点数。"
+    },
+    {
+      "path": "/controllers/88/description",
+      "before": "每关结算额外获得3金币。",
+      "after": "每过一关，金币 +3。"
+    },
+    {
+      "path": "/controllers/88/faceText",
+      "before": "每关结算",
+      "after": "每过一关"
+    },
+    {
+      "path": "/controllers/88/shortText",
+      "before": "每关结算额外获得3金币。",
+      "after": "每过一关，金币 +3。"
+    },
+    {
+      "path": "/controllers/89/description",
+      "before": "每关利息上限+5金币。每有 5 金币，结算收 1 金币利息；可计息的钱增加 25 金币；没买理财顾问时，单关利息上限从 5 升到 10。",
+      "after": "每关利息最多再 +5 金币。每存 5 金币，过关得 1 金币利息。没买“理财顾问”时，上限从 5 变成 10。"
+    },
+    {
+      "path": "/controllers/89/details",
+      "before": "每有 5 金币，结算收 1 金币利息；可计息的钱增加 25 金币；没买理财顾问时，单关利息上限从 5 升到 10",
+      "after": "每存 5 金币，过关得 1 金币利息；没买“理财顾问”时，上限从 5 变成 10"
+    },
+    {
+      "path": "/controllers/89/shortText",
+      "before": "每关利息上限+5金币。",
+      "after": "每关利息最多再 +5 金币。"
+    },
+    {
+      "path": "/controllers/90/description",
+      "before": "单次提交得分达到本关目标的一半时获得3金币，每关最多2次。",
+      "after": "一手得分达到本关目标的一半时，金币 +3。每关最多 2 次。目标按高压、首领调整后的算。"
+    },
+    {
+      "path": "/controllers/90/details",
+      "before": "每关最多 2 次；按高压、首领调整后的目标算；金币在计分后到账",
+      "after": "每关最多 2 次；目标按高压、首领调整后的算"
+    },
+    {
+      "path": "/controllers/90/shortText",
+      "before": "一次提交得分达到本关目标一半时，+3金币。",
+      "after": "一手得分达到本关目标的一半时，金币 +3。"
+    },
+    {
+      "path": "/controllers/91/description",
+      "before": "商店里卡牌与骰面改造的价格−1，最低1。",
+      "after": "卡牌和骰面改造的价格 −1，最低 1 金币。多张可以叠加。本店买的卡，离店前卖价不超过买入价。"
+    },
+    {
+      "path": "/controllers/91/details",
+      "before": "多张可叠加，最低 1 金币；本店买的卡离店前卖价不超过实付价",
+      "after": "多张可以叠加；本店买的卡，离店前卖价不超过买入价"
+    },
+    {
+      "path": "/controllers/91/faceText",
+      "before": "卡牌与骰面改造",
+      "after": "卡牌和骰面改造"
+    },
+    {
+      "path": "/controllers/91/shortText",
+      "before": "商店里卡牌与骰面改造的价格−1，最低1。",
+      "after": "卡牌和骰面改造的价格 −1，最低 1 金币。"
+    },
+    {
+      "path": "/controllers/92/description",
+      "before": "每关结算时，持有的每张卡牌卖价+1。",
+      "after": "每过一关，你的每张卡牌卖价 +1。这张卡自己也算。"
+    },
+    {
+      "path": "/controllers/92/details",
+      "before": "这张卡自己也涨价；卖价加成永久保留",
+      "after": "这张卡自己也算"
+    },
+    {
+      "path": "/controllers/92/faceText",
+      "before": "每关结算：每张卡",
+      "after": "每过一关：每张卡"
+    },
+    {
+      "path": "/controllers/92/shortText",
+      "before": "每关结算时，持有的每张卡牌卖价+1。",
+      "after": "每过一关，你的每张卡牌卖价 +1。"
+    },
+    {
+      "path": "/controllers/93/description",
+      "before": "每家店第一次卖出卡牌，得分倍率+被卖卡基础价×0.04。得分倍率从 ×1.25 起；按卖出卡的基础价算，附魔加价除外；每家店只算第 1 次；自毁、被摧毁、卖祭坛自己都不算。越靠后的章买到，起步越高。",
+      "after": "每家店第一次卖出卡牌，得分倍率 +卡价 ×0.04。例：卖掉原价 5 金币的卡，+0.2。卡价按原价算，不含附魔加价。自毁、被摧毁、卖祭坛自己都不算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/93/details",
+      "before": "得分倍率从 ×1.25 起，越靠后的章买到起步越高；按卖出卡的基础价算，附魔加价除外；每家店只算第 1 次；自毁、被摧毁、卖祭坛自己都不算",
+      "after": "例：卖掉原价 5 金币的卡，+0.2；卡价按原价算，不含附魔加价；自毁、被摧毁、卖祭坛自己都不算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/93/shortText",
+      "before": "每家店第一次卖出卡牌，得分倍率+被卖卡基础价×0.04。",
+      "after": "每家店第一次卖出卡牌，得分倍率 +卡价 ×0.04。"
+    },
+    {
+      "path": "/controllers/94/description",
+      "before": "得分×3；每关提交次数−1（最少1次）。",
+      "after": "得分 ×3，每关提交次数 −1。至少留 1 次提交。"
+    },
+    {
+      "path": "/controllers/94/details",
+      "before": "",
+      "after": "至少留 1 次提交"
+    },
+    {
+      "path": "/controllers/94/shortText",
+      "before": "得分×3；每关提交次数−1（最少1次）。",
+      "after": "得分 ×3，每关提交次数 −1。"
+    },
+    {
+      "path": "/controllers/95/description",
+      "before": "本关最后1次提交时，加成+9，每次满足后再+0.5。提交前要只剩本关最后 1 次机会。本次按成长前的数值计分。",
+      "after": "本关最后一次提交时，加成 +9；每次生效再 +0.5。"
+    },
+    {
+      "path": "/controllers/95/details",
+      "before": "提交前要只剩本关最后 1 次机会；本次按成长前的数值计分",
+      "after": ""
+    },
+    {
+      "path": "/controllers/95/shortText",
+      "before": "本关最后1次提交时，加成+9，每次满足后再+0.5。",
+      "after": "本关最后一次提交时，加成 +9；每次生效再 +0.5。"
+    },
+    {
+      "path": "/controllers/96/description",
+      "before": "永久骰≤5颗时得分×1.5，≤4颗×3，≤3颗×5。只数永久骰，三档只取一档。",
+      "after": "永久骰不超过 5 颗时，得分 ×1.5；越少越高。4 颗 ×3，3 颗或更少 ×5。临时骰不算。"
+    },
+    {
+      "path": "/controllers/96/details",
+      "before": "只数永久骰，三档只取一档",
+      "after": "4 颗 ×3，3 颗或更少 ×5；临时骰不算"
+    },
+    {
+      "path": "/controllers/96/faceText",
+      "before": "永久骰≤5/4/3颗",
+      "after": "永久骰5颗以内，越少越高"
+    },
+    {
+      "path": "/controllers/96/faceValue",
+      "before": "得分 ×1.5～×5",
+      "after": "得分 ×1.5~×5"
+    },
+    {
+      "path": "/controllers/96/shortText",
+      "before": "永久骰≤5颗时得分×1.5，≤4颗×3，≤3颗×5。",
+      "after": "永久骰不超过 5 颗时，得分 ×1.5；越少越高。"
+    },
+    {
+      "path": "/controllers/97/description",
+      "before": "提交3颗以上且红蓝交替排列时，加成+7。相邻两颗颜色都要不同。",
+      "after": "提交 3 颗以上且红蓝交替时，加成 +7。"
+    },
+    {
+      "path": "/controllers/97/details",
+      "before": "相邻两颗颜色都要不同",
+      "after": ""
+    },
+    {
+      "path": "/controllers/97/faceText",
+      "before": "3颗以上且红蓝交替",
+      "after": "3颗以上，红蓝交替"
+    },
+    {
+      "path": "/controllers/97/shortText",
+      "before": "提交3颗以上且红蓝交替排列时，加成+7。",
+      "after": "提交 3 颗以上且红蓝交替时，加成 +7。"
+    },
+    {
+      "path": "/controllers/98/description",
+      "before": "红骰全部排在蓝骰左边时，加成+5。至少各有 1 颗红骰、蓝骰。",
+      "after": "红骰全部排在蓝骰左边时，加成 +5。红骰、蓝骰至少各 1 颗。"
+    },
+    {
+      "path": "/controllers/98/details",
+      "before": "至少各有 1 颗红骰、蓝骰",
+      "after": "红骰、蓝骰至少各 1 颗"
+    },
+    {
+      "path": "/controllers/98/shortText",
+      "before": "红骰全部排在蓝骰左边时，加成+5。",
+      "after": "红骰全部排在蓝骰左边时，加成 +5。"
+    },
+    {
+      "path": "/controllers/99/description",
+      "before": "提交3颗以上且点数左右对称时，加成+4，首尾各再计1次。2-5-2 就算。从两头向中间看，每对点数都相同。",
+      "after": "3 颗以上左右对称时，加成 +4，首尾各再计 1 次。如 2-5-2、1-3-3-1。"
+    },
+    {
+      "path": "/controllers/99/details",
+      "before": "2-5-2 就算；从两头向中间看，每对点数都相同",
+      "after": "如 2-5-2、1-3-3-1"
+    },
+    {
+      "path": "/controllers/99/faceText",
+      "before": "3颗以上点数对称；首尾再计",
+      "after": "3颗以上，左右对称；首尾再计"
+    },
+    {
+      "path": "/controllers/99/shortText",
+      "before": "提交3颗以上且点数左右对称时，加成+4，首尾各再计1次。",
+      "after": "3 颗以上左右对称时，加成 +4，首尾各再计 1 次。"
+    },
+    {
+      "path": "/controllers/100/description",
+      "before": "比左边那颗正好大1点的提交骰子，每颗计分+20。",
+      "after": "比左边那颗正好大 1 点的骰子，每颗计分 +20。"
+    },
+    {
+      "path": "/controllers/100/shortText",
+      "before": "比左边那颗正好大1点的提交骰子，每颗计分+20。",
+      "after": "比左边那颗正好大 1 点的骰子，每颗计分 +20。"
+    },
+    {
+      "path": "/controllers/101/description",
+      "before": "第一颗提交骰的有效点数×6，加入整手基础分。",
+      "after": "基础分加上第一颗骰子点数的 6 倍。第一颗被封印时也照样加。"
+    },
+    {
+      "path": "/controllers/101/details",
+      "before": "第一颗被封印也照加它的点数 ×6",
+      "after": "第一颗被封印时也照样加"
+    },
+    {
+      "path": "/controllers/101/shortText",
+      "before": "第一颗提交的骰子点数×6，加到基础分。",
+      "after": "基础分加上第一颗骰子点数的 6 倍。"
+    },
+    {
+      "path": "/controllers/102/description",
+      "before": "奇数颗时正中间那颗再计2次；偶数颗时中间两颗各再计1次。只交 1 颗时这颗再计 2 次。",
+      "after": "正中间那颗骰子再计 2 次。交偶数颗时，中间两颗各再计 1 次。"
+    },
+    {
+      "path": "/controllers/102/details",
+      "before": "只交 1 颗时这颗再计 2 次",
+      "after": "交偶数颗时，中间两颗各再计 1 次"
+    },
+    {
+      "path": "/controllers/102/faceText",
+      "before": "正中那颗（偶数颗：中间两颗）",
+      "after": "正中间那颗"
+    },
+    {
+      "path": "/controllers/102/shortText",
+      "before": "奇数颗时正中间那颗再计2次；偶数颗时中间两颗各再计1次。",
+      "after": "正中间那颗骰子再计 2 次。"
+    },
+    {
+      "path": "/controllers/103/description",
+      "before": "每关开始时，道具栏有空位则获得1件随机道具。",
+      "after": "每关开始时，获得 1 件随机道具。道具栏满了就不给。"
+    },
+    {
+      "path": "/controllers/103/details",
+      "before": "每种道具机会相同",
+      "after": "道具栏满了就不给"
+    },
+    {
+      "path": "/controllers/103/faceText",
+      "before": "每关开始送1件随机道具",
+      "after": "每关开始时"
+    },
+    {
+      "path": "/controllers/103/faceValue",
+      "before": "道具",
+      "after": "道具 +1"
+    },
+    {
+      "path": "/controllers/103/shortText",
+      "before": "每关开始时，道具栏有空位则获得1件随机道具。",
+      "after": "每关开始时，获得 1 件随机道具。"
+    },
+    {
+      "path": "/controllers/104/description",
+      "before": "每家商店附赠一次道具三选一（免费，需要道具栏空位）。",
+      "after": "每家店送一次道具三选一。道具栏要有空位。"
+    },
+    {
+      "path": "/controllers/104/details",
+      "before": "",
+      "after": "道具栏要有空位"
+    },
+    {
+      "path": "/controllers/104/faceText",
+      "before": "每家店免费道具三选一",
+      "after": "每家店三选一"
+    },
+    {
+      "path": "/controllers/104/faceValue",
+      "before": "道具",
+      "after": "免费道具"
+    },
+    {
+      "path": "/controllers/104/shortText",
+      "before": "每家商店附赠一次道具三选一（免费，需要道具栏空位）。",
+      "after": "每家店送一次道具三选一。"
+    },
+    {
+      "path": "/controllers/105/description",
+      "before": "每关结算时，有空的普通卡牌栏位就获得 1 张还没有的常见卡。",
+      "after": "过关时有空栏位，就送 1 张随机常见卡牌。只送你没有的，不带附魔。卡牌总数最多 10 张。新卡放在最右边。"
+    },
+    {
+      "path": "/controllers/105/details",
+      "before": "只给未持有的常见卡，卡上没有附魔；要有空栏位，且卡牌少于 10 张；新卡放在最右边",
+      "after": "只送你没有的，不带附魔；卡牌总数最多 10 张；新卡放在最右边"
+    },
+    {
+      "path": "/controllers/105/faceText",
+      "before": "结算时有空位：送1张常见卡",
+      "after": "过关时有空栏位"
+    },
+    {
+      "path": "/controllers/105/faceValue",
+      "before": "卡牌",
+      "after": "常见卡 +1"
+    },
+    {
+      "path": "/controllers/105/shortText",
+      "before": "每关结算时，有空栏位就获得1张随机常见卡牌。",
+      "after": "过关时有空栏位，就送 1 张随机常见卡牌。"
+    },
+    {
+      "path": "/controllers/106/description",
+      "before": "每家商店附赠一次骰面改造三选一（免费）。",
+      "after": "每家店送一次骰面改造三选一。"
+    },
+    {
+      "path": "/controllers/106/faceText",
+      "before": "每家店免费改造三选一",
+      "after": "每家店三选一"
+    },
+    {
+      "path": "/controllers/106/faceValue",
+      "before": "改骰",
+      "after": "免费改造"
+    },
+    {
+      "path": "/controllers/106/shortText",
+      "before": "每家商店附赠一次骰面改造三选一（免费）。",
+      "after": "每家店送一次骰面改造三选一。"
+    },
+    {
+      "path": "/controllers/107/description",
+      "before": "过首领关，随机选 1 张其他无附魔卡获得随机附魔。",
+      "after": "每过一个首领关，随机给 1 张没附魔的卡牌附魔。这张卡自己不算。第 24 关是终点，没有这次附魔。"
+    },
+    {
+      "path": "/controllers/107/details",
+      "before": "从其他无附魔的卡里随机选，附魔也随机；解除首领减益照常生效；第 24 关通关直接结束，没有这次附魔",
+      "after": "这张卡自己不算；第 24 关是终点，没有这次附魔"
+    },
+    {
+      "path": "/controllers/107/faceText",
+      "before": "过首领关：随机1张卡获附魔",
+      "after": "每过首领关：没附魔的卡"
+    },
+    {
+      "path": "/controllers/107/faceValue",
+      "before": "附魔",
+      "after": "附魔 +1"
+    },
+    {
+      "path": "/controllers/107/shortText",
+      "before": "每通过一个首领关，随机1张无附魔的卡牌获得附魔。",
+      "after": "每过一个首领关，随机给 1 张没附魔的卡牌附魔。"
+    },
+    {
+      "path": "/controllers/108/description",
+      "before": "每关结算时，随机3个永久骰面各获得一项随机改造（染红、染蓝、黄金、精雕里它还能做的一种）。",
+      "after": "每过一关，随机 3 个骰面各得一项改造。染红、染蓝、镀金或点数 +1。只改永久骰。"
+    },
+    {
+      "path": "/controllers/108/details",
+      "before": "只改永久骰，每面从可用改造里抽；改造为染红、染蓝、黄金、精雕；所有面都改不了才会落空",
+      "after": "染红、染蓝、镀金或点数 +1；只改永久骰"
+    },
+    {
+      "path": "/controllers/108/faceText",
+      "before": "每关结算：随机3面改造",
+      "after": "每过一关"
+    },
+    {
+      "path": "/controllers/108/faceValue",
+      "before": "改骰",
+      "after": "改造 3 面"
+    },
+    {
+      "path": "/controllers/108/shortText",
+      "before": "每关结算时，随机3个骰面各得一项随机改造。",
+      "after": "每过一关，随机 3 个骰面各得一项改造。"
+    },
+    {
+      "path": "/controllers/109/description",
+      "before": "每通过一个首领关，若永久骰未满，获得1颗随机新骰。",
+      "after": "每过一个首领关，获得 1 颗随机新骰子。永久骰最多 8 颗，满了就不给。"
+    },
+    {
+      "path": "/controllers/109/details",
+      "before": "最多持有 8 颗永久骰",
+      "after": "永久骰最多 8 颗，满了就不给"
+    },
+    {
+      "path": "/controllers/109/faceText",
+      "before": "过首领关：送1颗随机骰",
+      "after": "每过首领关"
+    },
+    {
+      "path": "/controllers/109/faceValue",
+      "before": "骰子",
+      "after": "骰子 +1"
+    },
+    {
+      "path": "/controllers/109/shortText",
+      "before": "每通过一个首领关，若永久骰未满，获得1颗随机新骰。",
+      "after": "每过一个首领关，获得 1 颗随机新骰子。"
+    },
+    {
+      "path": "/controllers/110/description",
+      "before": "每次提交后，首尾两颗骰子朝上的面永久镀金。",
+      "after": "每次提交后，首尾两颗朝上的面永久镀金。黄金面：提交时加成 +0.5，更容易掷出。新镀金的面权重 +1。"
+    },
+    {
+      "path": "/controllers/110/details",
+      "before": "只交 1 颗就只镀这颗；新镀金的面权重 +1",
+      "after": "黄金面：提交时加成 +0.5，更容易掷出；新镀金的面权重 +1"
+    },
+    {
+      "path": "/controllers/110/faceText",
+      "before": "首尾两颗朝上面镀金",
+      "after": "首尾两颗的朝上面"
+    },
+    {
+      "path": "/controllers/110/faceValue",
+      "before": "改骰",
+      "after": "镀金"
+    },
+    {
+      "path": "/controllers/110/shortText",
+      "before": "每次提交后，首尾两颗骰子朝上的面永久镀金。",
+      "after": "每次提交后，首尾两颗朝上的面永久镀金。"
+    },
+    {
+      "path": "/controllers/111/description",
+      "before": "每次提交后，提交骰子的对面染成与朝上面同色。",
+      "after": "每次提交后，每颗骰子的对面永久染成朝上面的颜色。看骰面原来的颜色，浪潮不影响。"
+    },
+    {
+      "path": "/controllers/111/details",
+      "before": "对面永久改色，取朝上面的原色；浪潮等临时改色不影响它",
+      "after": "看骰面原来的颜色，浪潮不影响"
+    },
+    {
+      "path": "/controllers/111/faceValue",
+      "before": "改骰",
+      "after": "对面同色"
+    },
+    {
+      "path": "/controllers/111/shortText",
+      "before": "每次提交后，提交骰子的对面染成与朝上面同色。",
+      "after": "每次提交后，每颗骰子的对面永久染成朝上面的颜色。"
+    },
+    {
+      "path": "/controllers/112/description",
+      "before": "每次提交后，首尾两颗各把最多两个不同点数的面永久改为朝上的点数。",
+      "after": "每次提交后，首尾两颗各有两面永久变成朝上的点数。只剩 1 面不同时，就只改 1 面。"
+    },
+    {
+      "path": "/controllers/112/details",
+      "before": "按固定面序，选与朝上印刷点数不同的面；只剩 1 个能改就只改 1 个",
+      "after": "只剩 1 面不同时，就只改 1 面"
+    },
+    {
+      "path": "/controllers/112/faceValue",
+      "before": "改骰",
+      "after": "复制点数"
+    },
+    {
+      "path": "/controllers/112/shortText",
+      "before": "每次提交后，首尾两颗各有两面变成朝上的点数。",
+      "after": "每次提交后，首尾两颗各有两面永久变成朝上的点数。"
+    },
+    {
+      "path": "/controllers/113/description",
+      "before": "每关结算时，每颗永久骰点数最小的三个面各+1，六面骰上限6，八面骰上限8。",
+      "after": "每过一关，每颗永久骰最小的三个面 +1 点。最高 6 点，八面骰 8 点。"
+    },
+    {
+      "path": "/controllers/113/details",
+      "before": "每颗永久骰分别选面，最高 6 点（八面骰 8 点）；同点按固定面序选",
+      "after": "最高 6 点，八面骰 8 点"
+    },
+    {
+      "path": "/controllers/113/faceText",
+      "before": "每关结算：最小三面各 +1",
+      "after": "每过一关：最小的三面"
+    },
+    {
+      "path": "/controllers/113/faceValue",
+      "before": "改骰",
+      "after": "点数 +1"
+    },
+    {
+      "path": "/controllers/113/shortText",
+      "before": "每关结算时，每颗永久骰最小的三个面各+1。",
+      "after": "每过一关，每颗永久骰最小的三个面 +1 点。"
+    },
+    {
+      "path": "/controllers/114/description",
+      "before": "每关结算时，每颗永久骰点数最大的三个面各−1，下限1。",
+      "after": "每过一关，每颗永久骰最大的三个面 −1 点。最低 1 点。"
+    },
+    {
+      "path": "/controllers/114/details",
+      "before": "每颗永久骰分别选面，最低 1 点；同点按固定面序选",
+      "after": "最低 1 点"
+    },
+    {
+      "path": "/controllers/114/faceText",
+      "before": "每关结算：最大三面各 −1",
+      "after": "每过一关：最大的三面"
+    },
+    {
+      "path": "/controllers/114/faceValue",
+      "before": "改骰",
+      "after": "点数 −1"
+    },
+    {
+      "path": "/controllers/114/shortText",
+      "before": "每关结算时，每颗永久骰最大的三个面各−1。",
+      "after": "每过一关，每颗永久骰最大的三个面 −1 点。"
+    },
+    {
+      "path": "/controllers/115/description",
+      "before": "每次提交后，提交骰子朝上的面永久变成5点。",
+      "after": "每次提交后，每颗骰子朝上的面永久变成 5 点。"
+    },
+    {
+      "path": "/controllers/115/faceText",
+      "before": "提交骰朝上面变5点",
+      "after": "每颗的朝上面"
+    },
+    {
+      "path": "/controllers/115/faceValue",
+      "before": "改骰",
+      "after": "变 5 点"
+    },
+    {
+      "path": "/controllers/115/shortText",
+      "before": "每次提交后，提交骰子朝上的面永久变成5点。",
+      "after": "每次提交后，每颗骰子朝上的面永久变成 5 点。"
+    },
+    {
+      "path": "/controllers/116/description",
+      "before": "每次提交后，朝上面永久改点。1→2，4→3，5→3，6→4，八面骰 7→5，8→6，其余不变。",
+      "after": "每次提交后，朝上的面改点：1→2，4、5→3，6→4。永久改变，2、3 点不变。八面骰 7→5、8→6。"
+    },
+    {
+      "path": "/controllers/116/details",
+      "before": "永久改点，2、3 点照旧；4→3、5→3、6→4，八面骰 7→5、8→6",
+      "after": "永久改变，2、3 点不变；八面骰 7→5、8→6"
+    },
+    {
+      "path": "/controllers/116/faceValue",
+      "before": "改骰",
+      "after": "改点数"
+    },
+    {
+      "path": "/controllers/116/shortText",
+      "before": "每次提交后只改朝上面：1→2，4、5→3，6→4",
+      "after": "每次提交后，朝上的面改点：1→2，4、5→3，6→4。"
+    },
+    {
+      "path": "/controllers/117/description",
+      "before": "每次提交后，朝上的面权重 +2，最多 5，以后更容易掷出。",
+      "after": "每次提交后，每颗骰子朝上的面权重 +2。权重越高越容易掷出，最高 5。"
+    },
+    {
+      "path": "/controllers/117/details",
+      "before": "权重最高 5，与配重共用这个上限",
+      "after": "权重越高越容易掷出，最高 5"
+    },
+    {
+      "path": "/controllers/117/faceText",
+      "before": "提交骰朝上面权重 +2",
+      "after": "每颗的朝上面"
+    },
+    {
+      "path": "/controllers/117/faceValue",
+      "before": "改骰",
+      "after": "权重 +2"
+    },
+    {
+      "path": "/controllers/117/shortText",
+      "before": "每次提交后，提交骰子朝上的面权重+2。",
+      "after": "每次提交后，每颗骰子朝上的面权重 +2。"
+    },
+    {
+      "path": "/controllers/118/description",
+      "before": "本关刷新本局最高单手得分，过关时得分倍率+0.2。得分倍率从 ×1.25 起；每关最多涨 1 次；必须超过纪录，打平不算。越靠后的章买到，起步越高。",
+      "after": "得分 ×1.25；本关破单手最高分，过关再 +0.2。和本局之前的最高分比，打平不算。每关最多涨 1 次。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/118/details",
+      "before": "得分倍率从 ×1.25 起，越靠后的章买到起步越高；每关最多涨 1 次；必须超过纪录，打平不算",
+      "after": "和本局之前的最高分比，打平不算；每关最多涨 1 次；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/118/faceText",
+      "before": "本关破单手纪录：过关 +0.2",
+      "after": "本关破单手纪录 +0.2"
+    },
+    {
+      "path": "/controllers/118/shortText",
+      "before": "本关刷新本局最高单手得分，过关时得分倍率+0.2。",
+      "after": "得分 ×1.25；本关破单手最高分，过关再 +0.2。"
+    },
+    {
+      "path": "/controllers/119/description",
+      "before": "每次提交后，留池骰朝上的面永久 +2 点，最高 6 点（八面骰 8 点）。",
+      "after": "每次提交后，每颗留池骰朝上的面永久 +2 点。留池骰：这手没提交的骰子。最高 6 点，八面骰 8 点。"
+    },
+    {
+      "path": "/controllers/119/details",
+      "before": "最高升到 6 点（八面骰 8 点）",
+      "after": "留池骰：这手没提交的骰子；最高 6 点，八面骰 8 点"
+    },
+    {
+      "path": "/controllers/119/faceText",
+      "before": "留池骰朝上面 +2 点",
+      "after": "每颗留池骰的朝上面"
+    },
+    {
+      "path": "/controllers/119/faceValue",
+      "before": "改骰",
+      "after": "点数 +2"
+    },
+    {
+      "path": "/controllers/119/shortText",
+      "before": "每次提交后，每颗留池骰朝上的面永久+2点。",
+      "after": "每次提交后，每颗留池骰朝上的面永久 +2 点。"
+    },
+    {
+      "path": "/controllers/120/description",
+      "before": "至少提交 2 颗，第一颗朝上的面把点数、颜色、纹理、黄金永久复制给最后一颗朝上的面；写到六面骰上最高 6 点。",
+      "after": "每次提交后，第一颗朝上的面复制给最后一颗。点数、颜色、光滑粗糙、黄金都永久照抄。至少要提交 2 颗。复制到六面骰上最高 6 点。"
+    },
+    {
+      "path": "/controllers/120/details",
+      "before": "改的是最后一颗朝上的面；点数、颜色、纹理、黄金都永久照抄；写到六面骰上最高 6 点",
+      "after": "点数、颜色、光滑粗糙、黄金都永久照抄；至少要提交 2 颗；复制到六面骰上最高 6 点"
+    },
+    {
+      "path": "/controllers/120/faceText",
+      "before": "第一颗朝上面复制给最后一颗",
+      "after": "第一颗的朝上面给最后一颗"
+    },
+    {
+      "path": "/controllers/120/faceValue",
+      "before": "改骰",
+      "after": "复制骰面"
+    },
+    {
+      "path": "/controllers/120/shortText",
+      "before": "每次提交2颗以上时，第一颗朝上的面复制给最后一颗。",
+      "after": "每次提交后，第一颗朝上的面复制给最后一颗。"
+    },
+    {
+      "path": "/controllers/121/description",
+      "before": "加成从+1起。每通过一个首领关+2.5。越靠后的章买到，起步越高。",
+      "after": "加成 +1；每过一个首领关再 +2.5。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/121/shortText",
+      "before": "加成从+1起，每通过一个首领关+2.5。",
+      "after": "加成 +1；每过一个首领关再 +2.5。"
+    },
+    {
+      "path": "/controllers/122/description",
+      "before": "首领关里得分×3。解除首领减益后仍然生效。",
+      "after": "首领关里，得分 ×3。首领减益解除后也有效。"
+    },
+    {
+      "path": "/controllers/122/details",
+      "before": "解除首领减益后仍然生效",
+      "after": "首领减益解除后也有效"
+    },
+    {
+      "path": "/controllers/122/shortText",
+      "before": "首领关里得分×3。",
+      "after": "首领关里，得分 ×3。"
+    },
+    {
+      "path": "/controllers/123/description",
+      "before": "首领关开始时自毁，本关的首领减益解除。",
+      "after": "首领关开始时，解除首领减益，然后自毁。有多张时只用最左边一张。/ 自毁不算卖出。"
+    },
+    {
+      "path": "/controllers/123/details",
+      "before": "有多张时只用掉最左边一张；自毁不算卖出",
+      "after": "有多张时只用最左边一张；/ 自毁不算卖出"
+    },
+    {
+      "path": "/controllers/123/faceText",
+      "before": "首领关开始自毁，解除减益",
+      "after": "首领关开始时；用后自毁"
+    },
+    {
+      "path": "/controllers/123/faceValue",
+      "before": "首领",
+      "after": "解除减益"
+    },
+    {
+      "path": "/controllers/123/shortText",
+      "before": "首领关开始时自毁，本关的首领减益解除。",
+      "after": "首领关开始时，解除首领减益，然后自毁。"
+    },
+    {
+      "path": "/controllers/124/description",
+      "before": "加成从+1起。每完成一次高压挑战+2.5。越靠后的章买到，起步越高。",
+      "after": "加成 +1；每过一次高压挑战再 +2.5。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/124/shortText",
+      "before": "加成从+1起，每通过一次高压挑战+2.5。",
+      "after": "加成 +1；每过一次高压挑战再 +2.5。"
+    },
+    {
+      "path": "/controllers/125/description",
+      "before": "通过首领关结算额外+4金币；完成高压挑战结算额外+2金币。",
+      "after": "过首领关，金币 +4；过高压挑战，金币 +2。"
+    },
+    {
+      "path": "/controllers/125/details",
+      "before": "金币在过关结算时到账",
+      "after": ""
+    },
+    {
+      "path": "/controllers/125/shortText",
+      "before": "通过首领关+4金币，通过高压挑战+2金币。",
+      "after": "过首领关，金币 +4；过高压挑战，金币 +2。"
+    },
+    {
+      "path": "/controllers/126/description",
+      "before": "加成从+1起。每使用1次道具+0.4。越靠后的章买到，起步越高。",
+      "after": "加成 +1；每用 1 次道具再 +0.4。“钥匙串”每用 1 次都算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/126/details",
+      "before": "钥匙串每用 1 次都算；越靠后的章买到，起步越高",
+      "after": "“钥匙串”每用 1 次都算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/126/shortText",
+      "before": "加成从+1起，每使用1次道具+0.4。",
+      "after": "加成 +1；每用 1 次道具再 +0.4。"
+    },
+    {
+      "path": "/controllers/127/description",
+      "before": "道具栏每有1件道具，基础分+25；每用1次道具再+5。钥匙串不管剩几次都只算 1 件道具。钥匙串每用 1 次都算。",
+      "after": "每件道具基础分 +25；每用 1 次道具再 +5。“钥匙串”只算 1 件，每用 1 次都算。"
+    },
+    {
+      "path": "/controllers/127/details",
+      "before": "钥匙串不管剩几次都只算 1 件道具；钥匙串每用 1 次都算",
+      "after": "“钥匙串”只算 1 件，每用 1 次都算"
+    },
+    {
+      "path": "/controllers/127/shortText",
+      "before": "道具栏每有1件道具，基础分+25；每用1次道具再+5。",
+      "after": "每件道具基础分 +25；每用 1 次道具再 +5。"
+    },
+    {
+      "path": "/controllers/128/description",
+      "before": "每关开始时获得1颗临时骰（本关结束消失）。标准骰的 1、4 点红，其余蓝；本关最多 3 颗临时骰，所有骰子合计最多 10 颗。",
+      "after": "每关开始时，获得 1 颗临时骰，本关结束消失。最多 3 颗临时骰，全部骰子最多 10 颗。"
+    },
+    {
+      "path": "/controllers/128/details",
+      "before": "标准骰的 1、4 点红，其余蓝；本关最多 3 颗临时骰，所有骰子合计最多 10 颗",
+      "after": "最多 3 颗临时骰，全部骰子最多 10 颗"
+    },
+    {
+      "path": "/controllers/128/faceText",
+      "before": "每关开始送1颗临时骰",
+      "after": "每关开始时"
+    },
+    {
+      "path": "/controllers/128/faceValue",
+      "before": "骰子",
+      "after": "临时骰 +1"
+    },
+    {
+      "path": "/controllers/128/shortText",
+      "before": "每关开始时获得1颗临时骰（本关结束消失）。",
+      "after": "每关开始时，获得 1 颗临时骰，本关结束消失。"
+    },
+    {
+      "path": "/controllers/129/description",
+      "before": "每颗明星点数的提交骰，加成+2并再计1次。每关开始随机抽一个点数（有八面骰时是1～8），印在卡面上。百变模仿与这张卡共用明星点数。",
+      "after": "每颗明星点数的骰子，加成 +2，再计 1 次。明星点数每关随机，印在卡面上。有八面骰时在 1~8 里抽。“百变模仿”与这张卡共用明星点数。"
+    },
+    {
+      "path": "/controllers/129/details",
+      "before": "每关开始随机抽一个点数（有八面骰时是1～8），印在卡面上；百变模仿与这张卡共用明星点数",
+      "after": "明星点数每关随机，印在卡面上；有八面骰时在 1~8 里抽；“百变模仿”与这张卡共用明星点数"
+    },
+    {
+      "path": "/controllers/129/faceText",
+      "before": "每颗明星点数的骰；再计",
+      "after": "每颗明星点数的骰；再计1次"
+    },
+    {
+      "path": "/controllers/129/shortText",
+      "before": "每颗明星点数的提交骰，加成+2并再计1次。",
+      "after": "每颗明星点数的骰子，加成 +2，再计 1 次。"
+    },
+    {
+      "path": "/controllers/130/description",
+      "before": "提交时至少有2金币，才花2金币让得分×2.5。扣钱发生在本次计分后；有钱真好也按扣钱前的金币算。",
+      "after": "每次提交花 2 金币，得分 ×2.5。金币不足 2 时不花，也不生效。先算分，再扣金币。"
+    },
+    {
+      "path": "/controllers/130/details",
+      "before": "扣钱发生在本次计分后；有钱真好也按扣钱前的金币算",
+      "after": "金币不足 2 时不花，也不生效；先算分，再扣金币"
+    },
+    {
+      "path": "/controllers/130/shortText",
+      "before": "提交时有2金币以上：得分×2.5，之后扣2金币。",
+      "after": "每次提交花 2 金币，得分 ×2.5。"
+    },
+    {
+      "path": "/controllers/131/description",
+      "before": "每有10金币，加成+1。按提交时持有的金币算。40 金币时加成 +4。",
+      "after": "每有 10 金币，加成 +1。按提交前的金币算。"
+    },
+    {
+      "path": "/controllers/131/details",
+      "before": "按提交时持有的金币算；40 金币时加成 +4",
+      "after": "按提交前的金币算"
+    },
+    {
+      "path": "/controllers/131/shortText",
+      "before": "每有10金币，加成+1。",
+      "after": "每有 10 金币，加成 +1。"
+    },
+    {
+      "path": "/controllers/132/description",
+      "before": "卡牌按全价回收，含附魔加价。在本店刚拿到的卡离店前仍按半价。",
+      "after": "卖出卡牌时按全价回收，含附魔加价。本店刚拿的卡，离店前仍按半价。/。“成长基金”和“聚宝盆”涨的卖价另算。"
+    },
+    {
+      "path": "/controllers/132/details",
+      "before": "本店买或领的卡离店前仍按半价回收；成长基金和聚宝盆的卖价加成另算",
+      "after": "本店刚拿的卡，离店前仍按半价；/；“成长基金”和“聚宝盆”涨的卖价另算"
+    },
+    {
+      "path": "/controllers/132/faceText",
+      "before": "卖卡按全价回收",
+      "after": "卖卡时"
+    },
+    {
+      "path": "/controllers/132/faceValue",
+      "before": "商店",
+      "after": "全价回收"
+    },
+    {
+      "path": "/controllers/132/shortText",
+      "before": "卖出卡牌时按全价回收（含附魔加价）。",
+      "after": "卖出卡牌时按全价回收，含附魔加价。"
+    },
+    {
+      "path": "/controllers/133/description",
+      "before": "加成+4；每通过一关加成−1；降到0时自毁。",
+      "after": "加成 +4；每过一关 −1，到 0 时这张卡消失。消失不算卖出。"
+    },
+    {
+      "path": "/controllers/133/details",
+      "before": "通过 4 关后消失；自毁不算卖出",
+      "after": "消失不算卖出"
+    },
+    {
+      "path": "/controllers/133/shortText",
+      "before": "加成+4；每通过一关−1，降到0时这张卡消失。",
+      "after": "加成 +4；每过一关 −1，到 0 时这张卡消失。"
+    },
+    {
+      "path": "/controllers/134/description",
+      "before": "顺子成立时得分×2，顺子里的骰子各再计1次。顺子每种点数只选最左一颗。有简单顺子时，较短的顺子也算。",
+      "after": "有顺子时得分 ×2，顺子里的骰子各再计 1 次。同点的只算最左边一颗。有“简单顺子”时，更短的顺子也算。"
+    },
+    {
+      "path": "/controllers/134/details",
+      "before": "顺子每种点数只选最左一颗；有简单顺子时，较短的顺子也算",
+      "after": "同点的只算最左边一颗；有“简单顺子”时，更短的顺子也算"
+    },
+    {
+      "path": "/controllers/134/shortText",
+      "before": "顺子成立时得分×2，顺子里的骰子各再计1次。",
+      "after": "有顺子时得分 ×2，顺子里的骰子各再计 1 次。"
+    },
+    {
+      "path": "/controllers/135/description",
+      "before": "某个点数恰好有2颗时，这2颗各再计2次。",
+      "after": "恰好 2 颗同点时，这两颗各再计 2 次。有几对算几对，三条不算。"
+    },
+    {
+      "path": "/controllers/135/details",
+      "before": "可同时成多组；3 颗或更多同点不算一对",
+      "after": "有几对算几对，三条不算"
+    },
+    {
+      "path": "/controllers/135/faceText",
+      "before": "恰好成对的两颗",
+      "after": "恰好2颗同点的骰"
+    },
+    {
+      "path": "/controllers/135/shortText",
+      "before": "某个点数恰好有2颗时，这2颗各再计2次。",
+      "after": "恰好 2 颗同点时，这两颗各再计 2 次。"
+    },
+    {
+      "path": "/controllers/136/description",
+      "before": "提交的点数全是偶数时，加成+4，每次满足后再+0.2。本次按成长前的数值计分。",
+      "after": "提交全是偶数点时，加成 +4；每次生效再 +0.2。"
+    },
+    {
+      "path": "/controllers/136/details",
+      "before": "本次按成长前的数值计分",
+      "after": ""
+    },
+    {
+      "path": "/controllers/136/faceText",
+      "before": "点数全是偶数；每次 +0.2",
+      "after": "全是偶数点；每次 +0.2"
+    },
+    {
+      "path": "/controllers/136/shortText",
+      "before": "提交的点数全是偶数时，加成+4，每次满足后再+0.2。",
+      "after": "提交全是偶数点时，加成 +4；每次生效再 +0.2。"
+    },
+    {
+      "path": "/controllers/137/description",
+      "before": "提交骰里有红组时，红组数量按多1颗计算。",
+      "after": "有红组时，红组按多 1 颗算。红组倍率最多按 8 颗算。多张也只多算 1 颗。"
+    },
+    {
+      "path": "/controllers/137/details",
+      "before": "多张也只加 1 颗；红组倍率最多按 8 颗算",
+      "after": "红组倍率最多按 8 颗算；多张也只多算 1 颗"
+    },
+    {
+      "path": "/controllers/137/faceText",
+      "before": "红组数量 +1",
+      "after": "有红组时，多算1颗"
+    },
+    {
+      "path": "/controllers/137/faceValue",
+      "before": "规则",
+      "after": "红组 +1"
+    },
+    {
+      "path": "/controllers/137/shortText",
+      "before": "提交骰里有红组时，红组数量按多1颗计算。",
+      "after": "有红组时，红组按多 1 颗算。"
+    },
+    {
+      "path": "/controllers/138/description",
+      "before": "每颗留池骰加成+1.2，并让第一颗提交骰再计1次。每次提交最多再计 3 次。加成仍按全部留池骰算。",
+      "after": "每颗留池骰：加成 +1.2，并让第一颗再计 1 次。留池骰：这手没提交的骰子。第一颗最多再计 3 次。"
+    },
+    {
+      "path": "/controllers/138/details",
+      "before": "每次提交最多再计 3 次；加成仍按全部留池骰算",
+      "after": "留池骰：这手没提交的骰子；第一颗最多再计 3 次"
+    },
+    {
+      "path": "/controllers/138/faceText",
+      "before": "每颗留池骰；首颗再计",
+      "after": "每颗留池骰；第一颗再计"
+    },
+    {
+      "path": "/controllers/138/shortText",
+      "before": "每颗留池骰加成+1.2，并让第一颗提交骰再计1次。",
+      "after": "每颗留池骰：加成 +1.2，并让第一颗再计 1 次。"
+    },
+    {
+      "path": "/controllers/139/description",
+      "before": "提交时每剩1次投掷加成+1；每剩1次再成长+0.1。例：剩 2 次时加成 +2，之后成长 +0.2。投掷用完时不触发。",
+      "after": "提交时每剩 1 次投掷，加成 +1。每剩 1 次，这张卡以后再 +0.1。投掷用完时没有加成。例：剩 2 次时 +2，之后再 +0.2。"
+    },
+    {
+      "path": "/controllers/139/details",
+      "before": "例：剩 2 次时加成 +2，之后成长 +0.2；投掷用完时不触发",
+      "after": "每剩 1 次，这张卡以后再 +0.1；投掷用完时没有加成；例：剩 2 次时 +2，之后再 +0.2"
+    },
+    {
+      "path": "/controllers/139/shortText",
+      "before": "提交时每剩1次投掷加成+1；每剩1次再成长+0.1。",
+      "after": "提交时每剩 1 次投掷，加成 +1。"
+    },
+    {
+      "path": "/controllers/140/description",
+      "before": "只提交1颗时，得分×3。",
+      "after": "只提交 1 颗时，得分 ×3。"
+    },
+    {
+      "path": "/controllers/140/shortText",
+      "before": "只提交1颗时，得分×3。",
+      "after": "只提交 1 颗时，得分 ×3。"
+    },
+    {
+      "path": "/controllers/141/description",
+      "before": "本关第2次提交加成+3，第3次+6，依此类推。本关第 1 次提交没有这项加成。",
+      "after": "本关第 2 次提交加成 +3，以后每次再 +3。"
+    },
+    {
+      "path": "/controllers/141/details",
+      "before": "本关第 1 次提交没有这项加成",
+      "after": ""
+    },
+    {
+      "path": "/controllers/141/shortText",
+      "before": "本关第2次提交加成+3，第3次+6，依此类推。",
+      "after": "本关第 2 次提交加成 +3，以后每次再 +3。"
+    },
+    {
+      "path": "/controllers/142/description",
+      "before": "每个空的卡牌栏位：加成+1.5，得分×1.5。不占栏位的卡不影响空位数。空 2 格得分 ×2.25，空 4 格约 ×5.06。",
+      "after": "每个空的卡牌栏位，加成 +1.5，得分 ×1.5。逐个相乘，空 2 个就是 ×2.25。不占栏位的卡不会填掉空位。"
+    },
+    {
+      "path": "/controllers/142/details",
+      "before": "不占栏位的卡不影响空位数；空 2 格得分 ×2.25，空 4 格约 ×5.06",
+      "after": "逐个相乘，空 2 个就是 ×2.25；不占栏位的卡不会填掉空位"
+    },
+    {
+      "path": "/controllers/142/shortText",
+      "before": "每个空的卡牌栏位：加成+1.5，得分×1.5。",
+      "after": "每个空的卡牌栏位，加成 +1.5，得分 ×1.5。"
+    },
+    {
+      "path": "/controllers/143/description",
+      "before": "每有1张常见卡牌，加成+1.2。本关失效的常见卡也算。",
+      "after": "每有 1 张常见卡牌，加成 +1.2。本关失效的也算。"
+    },
+    {
+      "path": "/controllers/143/details",
+      "before": "本关失效的常见卡也算",
+      "after": "本关失效的也算"
+    },
+    {
+      "path": "/controllers/143/shortText",
+      "before": "每有1张常见卡牌，加成+1.2。",
+      "after": "每有 1 张常见卡牌，加成 +1.2。"
+    },
+    {
+      "path": "/controllers/144/description",
+      "before": "本关第一次提交时，加成+7，每次满足后再+0.5。本次按成长前的数值计分。",
+      "after": "本关第一次提交时，加成 +7；每次生效再 +0.5。"
+    },
+    {
+      "path": "/controllers/144/details",
+      "before": "本次按成长前的数值计分",
+      "after": ""
+    },
+    {
+      "path": "/controllers/144/shortText",
+      "before": "本关第一次提交时，加成+7，每次满足后再+0.5。",
+      "after": "本关第一次提交时，加成 +7；每次生效再 +0.5。"
+    },
+    {
+      "path": "/controllers/145/description",
+      "before": "每手一次，可以把一颗已锁定的骰子放回骰池。",
+      "after": "每手可以把 1 颗已锁定的骰子放回骰池。朝上的面不变，还能投掷就能重掷。多张也是每手共 1 颗。"
+    },
+    {
+      "path": "/controllers/145/details",
+      "before": "放回时朝上的面照旧；还有投掷次数就可重掷；持有多张仍是每手共 1 次",
+      "after": "朝上的面不变，还能投掷就能重掷；多张也是每手共 1 颗"
+    },
+    {
+      "path": "/controllers/145/faceText",
+      "before": "每手可撤回1颗已锁定骰",
+      "after": "每手可把锁定的骰子放回"
+    },
+    {
+      "path": "/controllers/145/faceValue",
+      "before": "规则",
+      "after": "撤回 1 颗"
+    },
+    {
+      "path": "/controllers/145/shortText",
+      "before": "每手一次，可以把一颗已锁定的骰子放回骰池。",
+      "after": "每手可以把 1 颗已锁定的骰子放回骰池。"
+    },
+    {
+      "path": "/controllers/146/description",
+      "before": "含四颗4点得分×2；再含两颗1点改为×4。完整牌型需要 6 格提交栏；任意颜色都算，还能一起交其他骰子。",
+      "after": "四颗 4 点得分 ×2，再加两颗 1 点 ×4。两档只算高的一档。颜色不限，还能一起交别的骰子。拿 ×4 需要 6 格提交栏。"
+    },
+    {
+      "path": "/controllers/146/details",
+      "before": "完整牌型需要 6 格提交栏；任意颜色都算，还能一起交其他骰子",
+      "after": "两档只算高的一档；颜色不限，还能一起交别的骰子；拿 ×4 需要 6 格提交栏"
+    },
+    {
+      "path": "/controllers/146/shortText",
+      "before": "含四颗4点得分×2；再含两颗1点改为×4。",
+      "after": "四颗 4 点得分 ×2，再加两颗 1 点 ×4。"
+    },
+    {
+      "path": "/controllers/147/description",
+      "before": "本关得分不到目标一半时，加成+7，每次满足后再+0.3。只看提交前的本关得分。按高压、首领调整后的目标算。本次按成长前的数值计分。",
+      "after": "没到目标一半时，加成 +7；每次生效再 +0.3。看提交前的本关得分。目标按高压、首领调整后的算。"
+    },
+    {
+      "path": "/controllers/147/details",
+      "before": "只看提交前的本关得分；按高压、首领调整后的目标算；本次按成长前的数值计分",
+      "after": "看提交前的本关得分；目标按高压、首领调整后的算"
+    },
+    {
+      "path": "/controllers/147/shortText",
+      "before": "本关得分不到目标一半时，加成+7，每次满足后再+0.3。",
+      "after": "没到目标一半时，加成 +7；每次生效再 +0.3。"
+    },
+    {
+      "path": "/controllers/148/description",
+      "before": "得分×2；永久骰每比5颗少1颗，再+1倍（最多×5）。只数永久骰；5 颗及以上 ×2，4 颗 ×3；3 颗 ×4，2 颗及以下 ×5。",
+      "after": "得分 ×2；永久骰少于 5 颗时更高，最多 ×5。4 颗 ×3，3 颗 ×4，2 颗或更少 ×5。临时骰不算。"
+    },
+    {
+      "path": "/controllers/148/details",
+      "before": "只数永久骰；5 颗及以上 ×2，4 颗 ×3；3 颗 ×4，2 颗及以下 ×5",
+      "after": "4 颗 ×3，3 颗 ×4，2 颗或更少 ×5；临时骰不算"
+    },
+    {
+      "path": "/controllers/148/faceText",
+      "before": "永久骰每比5颗少1颗 +1 倍",
+      "after": "永久骰少于5颗，越少越高"
+    },
+    {
+      "path": "/controllers/148/shortText",
+      "before": "得分×2；永久骰每比5颗少1颗，再+1倍（最多×5）。",
+      "after": "得分 ×2；永久骰少于 5 颗时更高，最多 ×5。"
+    },
+    {
+      "path": "/controllers/149/description",
+      "before": "每重复计分1次，得分×1.12。同一颗再计 2 次就算 2 次。各次相乘，8 次约 ×2.48。最多按 20 次计，约 ×9.6。每张表里如一给每颗提交骰多算 1 次。封印的骰子不算。",
+      "after": "每有 1 次再计，得分 ×1.12。逐次相乘，8 次约 ×2.48。最多算 20 次，约 ×9.6。“表里如一”让每颗骰子多算 1 次。封印的骰子不算。"
+    },
+    {
+      "path": "/controllers/149/details",
+      "before": "同一颗再计 2 次就算 2 次；各次相乘，8 次约 ×2.48；最多按 20 次计，约 ×9.6；每张表里如一给每颗提交骰多算 1 次；封印的骰子不算",
+      "after": "逐次相乘，8 次约 ×2.48；最多算 20 次，约 ×9.6；“表里如一”让每颗骰子多算 1 次；封印的骰子不算"
+    },
+    {
+      "path": "/controllers/149/faceText",
+      "before": "每重复计分1次",
+      "after": "每次再计"
+    },
+    {
+      "path": "/controllers/149/shortText",
+      "before": "每重复计分1次，得分×1.12。",
+      "after": "每有 1 次再计，得分 ×1.12。"
+    },
+    {
+      "path": "/controllers/150/description",
+      "before": "有顺子时得分×1.5，顺子每多1个连续点数再+2。5 连 ×1.5，6 连 ×3.5。有简单顺子时从更短的顺子算起。同名的这张卡只能持有一张。",
+      "after": "有顺子时得分 ×1.5，每多 1 个连续点数再 +2。5 连 ×1.5，6 连 ×3.5。有“简单顺子”时，从更短的顺子算起。"
+    },
+    {
+      "path": "/controllers/150/details",
+      "before": "5 连 ×1.5，6 连 ×3.5；有简单顺子时从更短的顺子算起；同名的这张卡只能持有一张",
+      "after": "5 连 ×1.5，6 连 ×3.5；有“简单顺子”时，从更短的顺子算起"
+    },
+    {
+      "path": "/controllers/150/shortText",
+      "before": "有顺子时得分×1.5，顺子每多1个连续点数再+2。",
+      "after": "有顺子时得分 ×1.5，每多 1 个连续点数再 +2。"
+    },
+    {
+      "path": "/controllers/151/description",
+      "before": "每有1次再计，本手基础分+25。任何卡牌的再计都算。封印的骰子不算。表里如一加的对面点数不算再计。",
+      "after": "每有 1 次再计，基础分 +25。任何卡牌的再计都算。封印的骰子不算。“表里如一”加的点数不算再计。"
+    },
+    {
+      "path": "/controllers/151/details",
+      "before": "任何卡牌的再计都算；封印的骰子不算；表里如一加的对面点数不算再计",
+      "after": "任何卡牌的再计都算；封印的骰子不算；“表里如一”加的点数不算再计"
+    },
+    {
+      "path": "/controllers/151/shortText",
+      "before": "每有1次再计，本手基础分+25。",
+      "after": "每有 1 次再计，基础分 +25。"
+    },
+    {
+      "path": "/controllers/152/description",
+      "before": "加成从+1起，每次提交里每有1张别的卡成长，+0.25。只数本次提交里成长的卡。另一张水涨船高不算。卖卡、关卡结算、掷骰时的成长不算。",
+      "after": "加成 +1；提交时每有一张别的卡成长，再 +0.25。掷骰、过关和卖卡时的成长不算。另一张“水涨船高”不算。"
+    },
+    {
+      "path": "/controllers/152/details",
+      "before": "只数本次提交里成长的卡；另一张水涨船高不算；卖卡、关卡结算、掷骰时的成长不算",
+      "after": "掷骰、过关和卖卡时的成长不算；另一张“水涨船高”不算"
+    },
+    {
+      "path": "/controllers/152/shortText",
+      "before": "加成从+1起，每次提交里每有1张别的卡成长，+0.25。",
+      "after": "加成 +1；提交时每有一张别的卡成长，再 +0.25。"
+    },
+    {
+      "path": "/diceUpgrades/0/description",
+      "before": "这一面变光滑：它的对面更难掷出。对面的机会 ×0.8，其余各面 ×1.04；标准六面骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价。",
+      "after": "这一面变光滑，对面更难掷出。标准六面骰的对面从 16.7% 降到 13.3%。对面的概率 ×0.8，其余各面 ×1.04。"
+    },
+    {
+      "path": "/diceUpgrades/0/details",
+      "before": "对面的机会 ×0.8，其余各面 ×1.04；标准六面骰对面约 13.3%，其余各约 17.3%；同一颗骰子改 1 面或 2 面同价",
+      "after": "标准六面骰的对面从 16.7% 降到 13.3%；对面的概率 ×0.8，其余各面 ×1.04"
+    },
+    {
+      "path": "/diceUpgrades/0/shortText",
+      "before": "这一面变光滑：它的对面更难掷出。",
+      "after": "这一面变光滑，对面更难掷出。"
+    },
+    {
+      "path": "/diceUpgrades/1/description",
+      "before": "这一面变粗糙：它的对面更容易掷出。对面的机会 ×1.2，其余各面 ×0.96；标准六面骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价。",
+      "after": "这一面变粗糙，对面更容易掷出。标准六面骰的对面从 16.7% 升到 20%。对面的概率 ×1.2，其余各面 ×0.96。"
+    },
+    {
+      "path": "/diceUpgrades/1/details",
+      "before": "对面的机会 ×1.2，其余各面 ×0.96；标准六面骰对面 20%，其余各 16%；同一颗骰子改 1 面或 2 面同价",
+      "after": "标准六面骰的对面从 16.7% 升到 20%；对面的概率 ×1.2，其余各面 ×0.96"
+    },
+    {
+      "path": "/diceUpgrades/1/shortText",
+      "before": "这一面变粗糙：它的对面更容易掷出。",
+      "after": "这一面变粗糙，对面更容易掷出。"
+    },
+    {
+      "path": "/diceUpgrades/2/description",
+      "before": "只把选中的骰面永久染红，其他属性保留。",
+      "after": "这一面永久变成红色。"
+    },
+    {
+      "path": "/diceUpgrades/2/details",
+      "before": "只改颜色，其余属性保留；同一颗骰子改 1 面或 2 面同价",
+      "after": ""
+    },
+    {
+      "path": "/diceUpgrades/3/description",
+      "before": "只把选中的骰面永久染蓝，其他属性保留。",
+      "after": "这一面永久变成蓝色。"
+    },
+    {
+      "path": "/diceUpgrades/3/details",
+      "before": "只改颜色，其余属性保留；同一颗骰子改 1 面或 2 面同价",
+      "after": ""
+    },
+    {
+      "path": "/diceUpgrades/4/description",
+      "before": "整颗变成玻璃骰：计分×3，每次提交后15%概率碎掉。只有提交的玻璃骰可能碎，碎掉就永久消失；留池骰安全。",
+      "after": "整颗变成玻璃骰：计分 ×3，提交后 15% 碎掉。碎掉就永久消失。没提交时不会碎。"
+    },
+    {
+      "path": "/diceUpgrades/4/details",
+      "before": "只有提交的玻璃骰可能碎，碎掉就永久消失；留池骰安全",
+      "after": "碎掉就永久消失；没提交时不会碎"
+    },
+    {
+      "path": "/diceUpgrades/4/shortText",
+      "before": "整颗变成玻璃骰：计分×3，每次提交后15%概率碎掉。",
+      "after": "整颗变成玻璃骰：计分 ×3，提交后 15% 碎掉。"
+    },
+    {
+      "path": "/diceUpgrades/5/description",
+      "before": "这一面镀金：朝上提交时加成+0.5，更容易掷出。镀金保留原色；新镀金的面权重 +1，最高 5；同一颗骰子改 1 面或 2 面同价。",
+      "after": "这一面镀金：提交时加成 +0.5，更容易掷出。颜色不变。新镀金的面权重 +1，最高 5。"
+    },
+    {
+      "path": "/diceUpgrades/5/details",
+      "before": "镀金保留原色；新镀金的面权重 +1，最高 5；同一颗骰子改 1 面或 2 面同价",
+      "after": "颜色不变；新镀金的面权重 +1，最高 5"
+    },
+    {
+      "path": "/diceUpgrades/5/shortText",
+      "before": "这一面镀金：朝上提交时加成+0.5，更容易掷出。",
+      "after": "这一面镀金：提交时加成 +0.5，更容易掷出。"
+    },
+    {
+      "path": "/diceUpgrades/6/description",
+      "before": "这一面点数+1，六面骰上限6，八面骰上限8。同一颗骰子改 1 面或 2 面同价。",
+      "after": "这一面点数 +1。最高 6 点，八面骰 8 点。"
+    },
+    {
+      "path": "/diceUpgrades/6/details",
+      "before": "同一颗骰子改 1 面或 2 面同价",
+      "after": "最高 6 点，八面骰 8 点"
+    },
+    {
+      "path": "/diceUpgrades/6/shortText",
+      "before": "这一面点数+1，六面骰上限6，八面骰上限8。",
+      "after": "这一面点数 +1。"
+    },
+    {
+      "path": "/diceUpgrades/7/description",
+      "before": "这一面点数−1，下限1。同一颗骰子改 1 面或 2 面同价。",
+      "after": "这一面点数 −1。最低 1 点。"
+    },
+    {
+      "path": "/diceUpgrades/7/details",
+      "before": "同一颗骰子改 1 面或 2 面同价",
+      "after": "最低 1 点"
+    },
+    {
+      "path": "/diceUpgrades/7/shortText",
+      "before": "这一面点数−1，下限1。",
+      "after": "这一面点数 −1。"
+    },
+    {
+      "path": "/diceUpgrades/8/description",
+      "before": "这一面权重+1（上限5），更容易掷出这一面。权重最高 5，与灌铅共用上限；同一颗骰子改 1 面或 2 面同价。",
+      "after": "这一面权重 +1，更容易掷出。权重最高 5。"
+    },
+    {
+      "path": "/diceUpgrades/8/details",
+      "before": "权重最高 5，与灌铅共用上限；同一颗骰子改 1 面或 2 面同价",
+      "after": "权重最高 5"
+    },
+    {
+      "path": "/diceUpgrades/8/shortText",
+      "before": "这一面权重+1（上限5），更容易掷出这一面。",
+      "after": "这一面权重 +1，更容易掷出。"
+    },
+    {
+      "path": "/diceUpgrades/9/description",
+      "before": "把这一面的点数与颜色复制到它的对面。对面的纹理、黄金和权重都保留。",
+      "after": "把这一面的点数和颜色复制到对面。对面的光滑、粗糙、黄金和权重不变。"
+    },
+    {
+      "path": "/diceUpgrades/9/details",
+      "before": "对面的纹理、黄金和权重都保留",
+      "after": "对面的光滑、粗糙、黄金和权重不变"
+    },
+    {
+      "path": "/diceUpgrades/9/shortText",
+      "before": "把这一面的点数与颜色复制到它的对面。",
+      "after": "把这一面的点数和颜色复制到对面。"
+    },
+    {
+      "path": "/difficulties/0/shortText",
+      "before": "前期宽松，适合熟悉新卡与牌型。",
+      "after": "目标低，适合认识卡牌和牌型。"
+    },
+    {
+      "path": "/difficulties/1/shortText",
+      "before": "前期稍松，中后期目标更高。",
+      "after": "开头轻松，中后期目标更高。"
+    },
+    {
+      "path": "/difficulties/2/shortText",
+      "before": "标准挑战，需要成型的构筑。",
+      "after": "标准难度，卡牌要能互相配合。"
+    },
+    {
+      "path": "/difficulties/3/shortText",
+      "before": "高压挑战，构筑要尽早成型。",
+      "after": "目标更高，要早点凑出配合。"
+    },
+    {
+      "path": "/difficulties/4/shortText",
+      "before": "极限挑战，从第二关起就不放松。",
+      "after": "最难，从第二关起就不留余地。"
+    },
+    {
+      "path": "/lootKinds/0/description",
+      "before": "3张稀有卡牌，免费选1张。",
+      "after": "3 张稀有卡牌，选 1 张。要有空的卡牌栏位。不带附魔。可能是你已有的卡，不会和货架上的重复。"
+    },
+    {
+      "path": "/lootKinds/0/details",
+      "before": "卡上没有附魔；需要空的卡牌栏位；可能是你已有的卡；不会和货架上的卡同名",
+      "after": "要有空的卡牌栏位；不带附魔；可能是你已有的卡，不会和货架上的重复"
+    },
+    {
+      "path": "/lootKinds/0/shortText",
+      "before": "3张稀有卡牌，免费选1张。",
+      "after": "3 张稀有卡牌，选 1 张。"
+    },
+    {
+      "path": "/lootKinds/1/description",
+      "before": "3张带附魔的卡牌，免费选1张。",
+      "after": "3 张带附魔的卡牌，选 1 张。要有空的卡牌栏位。可能是你已有的卡，不会和货架上的重复。"
+    },
+    {
+      "path": "/lootKinds/1/details",
+      "before": "每张候选卡都有附魔；需要空的卡牌栏位；可能是你已有的卡；不会和货架上的卡同名",
+      "after": "要有空的卡牌栏位；可能是你已有的卡，不会和货架上的重复"
+    },
+    {
+      "path": "/lootKinds/1/shortText",
+      "before": "3张带附魔的卡牌，免费选1张。",
+      "after": "3 张带附魔的卡牌，选 1 张。"
+    },
+    {
+      "path": "/lootKinds/2/description",
+      "before": "3个牌型或颜色，选1个直接+2级。",
+      "after": "3 个牌型或颜色，选 1 个升 2 级。最高 12 级。"
+    },
+    {
+      "path": "/lootKinds/2/details",
+      "before": "最多升到 12 级",
+      "after": "最高 12 级"
+    },
+    {
+      "path": "/lootKinds/2/shortText",
+      "before": "3个牌型或颜色，选1个直接+2级。",
+      "after": "3 个牌型或颜色，选 1 个升 2 级。"
+    },
+    {
+      "path": "/lootKinds/3/description",
+      "before": "3项骰面改造，全部免费。",
+      "after": "3 项骰面改造，全部免费。"
+    },
+    {
+      "path": "/lootKinds/3/shortText",
+      "before": "3项骰面改造，全部免费。",
+      "after": "3 项骰面改造，全部免费。"
+    },
+    {
+      "path": "/lootKinds/4/description",
+      "before": "3颗强力骰子，免费选至多2颗；永久骰满了可以替换。",
+      "after": "3 颗强力骰子，最多选 2 颗。精铸、朱红、琉璃都是整颗同点，点数按你骰面上最多的几种定。精铸两面金，朱红全红，琉璃是玻璃骰。鎏金六面全金。永久骰满 8 颗时，领 1 颗要换掉 1 颗。"
+    },
+    {
+      "path": "/lootKinds/4/details",
+      "before": "同点骰依次取你永久骰面出现最多、第二多、第三多的点数。并列时大点数优先，种类不够就沿用最后一名。点数是 7、8 时做成八面骰。永久骰已满 8 颗时，领新骰要换掉一颗。精铸同点两面金，朱红同点全红，琉璃同点玻璃。鎏金六面全金，不占同点骰的名次。",
+      "after": "精铸、朱红、琉璃都是整颗同点，点数按你骰面上最多的几种定；精铸两面金，朱红全红，琉璃是玻璃骰；鎏金六面全金；永久骰满 8 颗时，领 1 颗要换掉 1 颗"
+    },
+    {
+      "path": "/lootKinds/4/shortText",
+      "before": "3颗强力骰子，免费选至多2颗。",
+      "after": "3 颗强力骰子，最多选 2 颗。"
+    },
+    {
+      "path": "/lootKinds/5/description",
+      "before": "3件道具，全部免费（受道具栏限制）。",
+      "after": "3 件道具，全部免费。道具栏放得下几件拿几件。"
+    },
+    {
+      "path": "/lootKinds/5/details",
+      "before": "3 种不同的道具",
+      "after": "道具栏放得下几件拿几件"
+    },
+    {
+      "path": "/lootKinds/5/shortText",
+      "before": "3件道具，全部免费（受道具栏限制）。",
+      "after": "3 件道具，全部免费。"
+    },
+    {
+      "path": "/lootKinds/6/description",
+      "before": "选1张一星卡牌升为钻石卡。唯一卡也可以选；没有一星卡牌时只能折现。",
+      "after": "选 1 张一星卡牌升为钻石卡。唯一卡也可以选。没有一星卡牌时只能折现。"
+    },
+    {
+      "path": "/lootKinds/6/shortText",
+      "before": "选1张一星卡牌升为钻石卡。",
+      "after": "选 1 张一星卡牌升为钻石卡。"
+    },
+    {
+      "path": "/services/0/description",
+      "before": "道具栏多 1 格（最多 5 格）。开局 2 格。道具打折有效，最低 1 金币。",
+      "after": "道具栏 +1 格，最多 5 格。"
+    },
+    {
+      "path": "/services/0/details",
+      "before": "开局 2 格；道具打折有效，最低 1 金币",
+      "after": ""
+    },
+    {
+      "path": "/services/0/shortText",
+      "before": "道具栏多 1 格（最多 5 格）。",
+      "after": "道具栏 +1 格，最多 5 格。"
+    },
+    {
+      "path": "/services/1/description",
+      "before": "本局道具和商店服务每层降 1 金币，最多 3 层。卡牌及附魔、刷新、骰面改造、牌型升级仍是原价。",
+      "after": "道具和商店服务都便宜 1 金币，整局有效。最多买 3 次，最低 1 金币。“加入骰子”也便宜。卡牌、附魔、改造、牌型升级和刷新不打折。"
+    },
+    {
+      "path": "/services/1/details",
+      "before": "最多叠 3 次，最低 1 金币；加入骰子也打折；卡牌及附魔加价、刷新、改造、牌型升级仍是原价",
+      "after": "最多买 3 次，最低 1 金币；“加入骰子”也便宜；卡牌、附魔、改造、牌型升级和刷新不打折"
+    },
+    {
+      "path": "/services/1/shortText",
+      "before": "本局道具和商店服务的价格−1。",
+      "after": "道具和商店服务都便宜 1 金币，整局有效。"
+    },
+    {
+      "path": "/services/2/description",
+      "before": "买下一颗新骰子；永久骰满8颗时换掉一颗。每店有 2 颗可选，提交栏格数照旧；满员时先选要替换的骰子；被换掉的骰子不退钱。",
+      "after": "买 1 颗新骰子，永久加入骰池。每店有 2 颗可选。满 8 颗时要换掉 1 颗，换掉的不退钱。"
+    },
+    {
+      "path": "/services/2/details",
+      "before": "每店有 2 颗可选，提交栏格数照旧；满员时先选要替换的骰子；被换掉的骰子不退钱",
+      "after": "每店有 2 颗可选；满 8 颗时要换掉 1 颗，换掉的不退钱"
+    },
+    {
+      "path": "/services/2/shortText",
+      "before": "买下一颗新骰子；永久骰满8颗时换掉一颗。",
+      "after": "买 1 颗新骰子，永久加入骰池。"
+    },
+    {
+      "path": "/services/3/description",
+      "before": "删除1颗永久骰。至少保留 1 颗永久骰；提交栏格数照旧。",
+      "after": "永久删掉 1 颗骰子。至少留 1 颗。"
+    },
+    {
+      "path": "/services/3/details",
+      "before": "至少保留 1 颗永久骰；提交栏格数照旧",
+      "after": "至少留 1 颗"
+    },
+    {
+      "path": "/services/3/shortText",
+      "before": "删除1颗永久骰。",
+      "after": "永久删掉 1 颗骰子。"
+    },
+    {
+      "path": "/services/4/description",
+      "before": "每家店多摆 1 张卡牌（最多 6 张）。开局每店 4 张。本店立刻多 1 张，已卖出的位置不补货。",
+      "after": "以后每家店多摆 1 张卡牌，最多 6 张。本店立刻多 1 张，卖掉的位置不补货。"
+    },
+    {
+      "path": "/services/4/details",
+      "before": "开局每店 4 张；本店立刻多 1 张，已卖出的位置不补货",
+      "after": "本店立刻多 1 张，卖掉的位置不补货"
+    },
+    {
+      "path": "/services/4/shortText",
+      "before": "每家店多摆 1 张卡牌（最多 6 张）。",
+      "after": "以后每家店多摆 1 张卡牌，最多 6 张。"
+    },
+    {
+      "path": "/services/5/description",
+      "before": "每家店多摆 1 件道具（最多 5 件）。开局每店 2 件。本店立刻多 1 件。随身道具栏照旧。",
+      "after": "以后每家店多摆 1 件道具，最多 5 件。本店立刻多 1 件。"
+    },
+    {
+      "path": "/services/5/details",
+      "before": "开局每店 2 件；本店立刻多 1 件；随身道具栏照旧",
+      "after": "本店立刻多 1 件"
+    },
+    {
+      "path": "/services/5/shortText",
+      "before": "每家店多摆 1 件道具（最多 5 件）。",
+      "after": "以后每家店多摆 1 件道具，最多 5 件。"
+    },
+    {
+      "path": "/services/6/description",
+      "before": "每家店首次刷新卡牌免费，之后依次为 5、7、9 金币。本店若已刷新过，从下家店生效。",
+      "after": "以后每家店第一次刷新卡牌免费。之后每次依次要 5、7、9 金币。本店已经刷新过的，从下一家店开始。"
+    },
+    {
+      "path": "/services/6/details",
+      "before": "免费刷新算第 1 次，以后依次要 5、7、9 金币；本店已刷新过，就从下家店开始免费",
+      "after": "之后每次依次要 5、7、9 金币；本店已经刷新过的，从下一家店开始"
+    },
+    {
+      "path": "/services/7/description",
+      "before": "卡牌栏位多 1 个（上限看骰组）。开局几个、最多几个都看骰组，不占栏位的卡另算。所有卡牌合计最多 10 张。道具打折有效，最低 1 金币。",
+      "after": "卡牌栏位 +1，上限看骰组。全部卡牌最多 10 张，不占栏位的卡也算在内。"
+    },
+    {
+      "path": "/services/7/details",
+      "before": "开局几个、最多几个都看骰组，不占栏位的卡另算；所有卡牌合计最多 10 张；道具打折有效，最低 1 金币",
+      "after": "全部卡牌最多 10 张，不占栏位的卡也算在内"
+    },
+    {
+      "path": "/services/7/shortText",
+      "before": "卡牌栏位多 1 个（上限看骰组）。",
+      "after": "卡牌栏位 +1，上限看骰组。"
+    },
+    {
+      "path": "/services/8/description",
+      "before": "重新抽取下一个首领（“查看关卡”里显示的那个）的减益；受折扣，最低1。",
+      "after": "重抽下一个首领的减益。在“查看关卡”里能看到是哪一个。不会抽到本局其他关已经定下的减益。"
+    },
+    {
+      "path": "/services/8/details",
+      "before": "重抽查看关卡里显示的下一个首领减益；本局其他关已安排的减益不会抽到；道具打折有效，最低 1 金币",
+      "after": "在“查看关卡”里能看到是哪一个；不会抽到本局其他关已经定下的减益"
+    },
+    {
+      "path": "/services/8/shortText",
+      "before": "重新抽取下一个首领的减益。",
+      "after": "重抽下一个首领的减益。"
+    },
+    {
+      "path": "/services/9/description",
+      "before": "每关利息上限永久+2金币。可计息的钱增加 10 金币；道具打折有效，最低 1 金币。",
+      "after": "每关的利息上限 +2 金币，整局有效。每存 5 金币，过关得 1 金币利息。"
+    },
+    {
+      "path": "/services/9/details",
+      "before": "可计息的钱增加 10 金币；道具打折有效，最低 1 金币",
+      "after": "每存 5 金币，过关得 1 金币利息"
+    },
+    {
+      "path": "/services/9/shortText",
+      "before": "每关利息上限永久+2金币。",
+      "after": "每关的利息上限 +2 金币，整局有效。"
+    },
+    {
+      "path": "/services/10/description",
+      "before": "随机选 1 张无附魔卡获得随机附魔。打折后最低 1 金币。",
+      "after": "随机 1 张没附魔的卡牌得到随机附魔。"
+    },
+    {
+      "path": "/services/10/details",
+      "before": "道具打折有效，最低 1 金币",
+      "after": ""
+    },
+    {
+      "path": "/services/10/shortText",
+      "before": "随机1张无附魔的卡牌获得随机附魔。",
+      "after": "随机 1 张没附魔的卡牌得到随机附魔。"
+    },
+    {
+      "path": "/startingSets/0/shortText",
+      "before": "5颗标准骰。",
+      "after": "5 颗标准骰。"
+    },
+    {
+      "path": "/startingSets/1/shortText",
+      "before": "5颗骰子，1、2、4点是红面。",
+      "after": "5 颗骰子，1、2、4 点是红面。"
+    },
+    {
+      "path": "/startingSets/2/shortText",
+      "before": "只有3颗标准骰。",
+      "after": "只有 3 颗标准骰。"
+    },
+    {
+      "path": "/startingSets/3/shortText",
+      "before": "5颗骰子，每颗只有两个相邻点数。",
+      "after": "5 颗骰子，每颗只有两种相邻的点数。"
+    },
+    {
+      "path": "/startingSets/4/shortText",
+      "before": "5颗标准骰。",
+      "after": "5 颗标准骰。"
+    },
+    {
+      "path": "/startingSets/5/shortText",
+      "before": "5颗标准骰，6点都是黄金面。",
+      "after": "5 颗标准骰，6 点都是黄金面。"
+    },
+    {
+      "path": "/startingSets/6/shortText",
+      "before": "5颗八面骰，点数1～8；商店里的新骰子有一半是八面骰。",
+      "after": "5 颗八面骰，新骰子有一半也是八面骰。"
+    }
+  ]
+}

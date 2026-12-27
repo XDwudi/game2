@@ -323,12 +323,12 @@ namespace DiceCraft.Tests
         private static readonly string[] W11bHints=
         {
             "计分中…","锁定中…","掷骰中…","掷骰开始这一手","没有可掷的骰子了，提交吧","提交栏只剩 1 格，少选几颗",
-            "锁定选中的骰子（再点一次取消）","提交计分","提交计分，或重掷其余的骰子",
+            "按“锁定”留下选中的骰子","提交计分","重掷其余的骰子，或直接提交",
             // p1.1.2 (W7): B01 满员's hint left with it; the toll and a card off for the hand took its place (独木桥's first-version limit was retired on 2026-11-29).
             "首领减益“过路费”：金币不足 2，不能再投。","重掷缺 1 金币，提交计分",
-            "重掷要 2 金币，选骰子并锁定","过路费：−2 金币",
+            "重掷要 2 金币，选骰子提交","过路费：−2 金币",
             "首领减益：稳稳分数 本手失效",
-            "点骰子选中再锁定，或重掷","投掷用完：选骰子并锁定",
+            "点一下或拖动骰子，放进提交栏","不能再掷了，选骰子提交",
             "已达标：掷骰继续，或结束本关","已达标：继续提交，或结束本关",
             "2 颗玻璃骰碎了（提交栏格数不变）","下一次提交全部算红色（骰面不变）","本手更容易掷出最大点数","获得 2 颗临时骰（仅本关）","已按指定点数掷骰",
             "提示：不能再掷了，还能锁定、排序、提交","提示：错乱乘积的倍率在提交时才抽取。","提示：已达标！继续提交，或结束本关领奖励",
@@ -465,7 +465,7 @@ namespace DiceCraft.Tests
                     // The former zero-multiplier scene (p1.1.1: 千年老二 halves the hand, the chip reads "×0.5"; "×0 没有有效 5 点" was the longest value text).
                     W11bApplyFixture(Art07FixtureKind.ZeroMultiplier);yield return W11Settle();
                     W11bAssertChipRow(tag+"-zero-multiplier",report);
-                    // After a hand with post-score changes: the "后置：…" summary takes room at the right end.
+                    // After a hand with post-score changes: the post-score summary takes room at the right end.
                     W11bApplyFixture(Art07FixtureKind.PermanentPost);yield return W11Settle();
                     Art07Fixtures.Submit(app,Art07FixtureKind.PermanentPost);app.SkipVisual();yield return W11Settle();
                     Assert.That(HasActive("StableResultFactors07"),Is.True,tag+": the post-score summary must be in the row.");

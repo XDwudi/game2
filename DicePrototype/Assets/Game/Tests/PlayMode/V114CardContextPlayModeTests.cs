@@ -22,7 +22,8 @@ namespace DiceCraft.Tests
         {
             var catalog=JsonUtility.FromJson<ContextCatalog114>(Resources.Load<TextAsset>("Data/CardText114").text);
             var copy=catalog.cards.Single(c=>c.id=="C47");
-            Assert.That(copy.tips.Length,Is.EqualTo(2));
+            // V1.1.8 (TEXT_GUIDE 3): one line with the two worked examples; how it is counted is in the details.
+            Assert.That(copy.tips.Length,Is.EqualTo(1));
             Assert.That(copy.more.Length,Is.GreaterThan(0));
             return copy;
         }
@@ -121,14 +122,15 @@ namespace DiceCraft.Tests
             Row("Description",copy.effect);
             for(int i=0;i<copy.tips.Length;i++)Row("Tip114_"+i,copy.tips[i]);
             // v1.1.6 (W7c; TEST_CHANGES W7C-02): C47 is a unique one-star card: its unique line and its diamond preview.
-            Row("Unique116","唯一 · 不能重复持有，不能合成；可由首领奖励“钻石升级”升为钻石");
+            Row("Unique116",DiceCraft.Presentation.CardFaceView116.UniqueNote(app.Config, 1));
             Row("DiamondPreviewTitle116","钻石效果预览");
             Row("DiamondPreview116",JsonUtility.FromJson<DiceCraft.Presentation.CardFaceView116.Catalog>(Resources.Load<TextAsset>("Data/CardText114").text).cards.Single(c=>c.id==copy.id).diamond.effect);
             if(hand!=null)Row("ThisHand114",hand);
             if(sale!=null)Row("Sale114",sale);
-            Row("More","点击看全部");
+            Row("More","点开看详情");
             Assert.That(rows.Select(r=>r.name),Is.EqualTo(expected.Select(r=>r.Key)),scope);
-            Assert.That(rows.Select(r=>r.text),Is.EqualTo(expected.Select(r=>r.Value)),scope);
+            // V1.1.8: a paragraph is broken at words; the texts are compared without those breaks.
+            Assert.That(rows.Select(r=>r.text.Replace("\n","")),Is.EqualTo(expected.Select(r=>r.Value.Replace("\n",""))),scope);
             Assert.That(sheet.rect.width, Is.EqualTo(420));
             yield return HoverBadge114(sheet,anchor.transform,"",UiKit.Violet);
             yield return HoverBadge114(sheet,anchor.transform,"1",UiKit.Gold);

@@ -39,7 +39,7 @@ namespace DiceCraft.Tests
                     Assert.That(FindActive<RectTransform>("Product_straight").GetComponentsInChildren<TextMeshProUGUI>().Any(t => t.text.Contains("现在打不出")), Is.True, "The straight row says it cannot be played with a 4-slot bar.");
                     Click("Study");
                     Assert.That(HasActive("StudyBuystraight"), Is.True, "Self-study keeps the straight with the reduced bar.");
-                    Assert.That(FindActive<TextMeshProUGUI>("StudyBlockedstraight").text, Is.EqualTo("现在打不出"));
+                    Assert.That(FindActive<TextMeshProUGUI>("StudyBlockedstraight").text, Is.EqualTo("打不出"));
                     Click("CloseDialog");
                     string instance = app.Session.State.controllers.Single(c => c.contentId == "C09").instanceId;
                     long beforeSell = app.Session.State.gold;
@@ -72,8 +72,8 @@ namespace DiceCraft.Tests
                     long gold = app.Session.State.gold; Click("StudyBuypair"); Click("StudyConfirm114");
                     Assert.That(app.Session.State.gold, Is.EqualTo(gold - basePrice - premium));
                     yield return OpenBoundaryOffer("pair");
-                    // V1.1 (W14, UI_REWRITES Shop.cs:136): 价格：5 金币（你有 7）.
-                    Assert.That(DialogLabel("PriceBody"), Does.StartWith("价格：" + (basePrice + increment) + " 金币"));
+                    // V1.1.8: the heading says 价格; the row is "5 金币（你有 7）".
+                    Assert.That(DialogLabel("PriceBody"), Does.StartWith((basePrice + increment) + " 金币（你有 "));
                     gold = app.Session.State.gold; Click("ConfirmPurchase");
                     Assert.That(app.Session.State.gold, Is.EqualTo(gold - basePrice - increment));
                 }
@@ -81,7 +81,7 @@ namespace DiceCraft.Tests
                 {
                     yield return BuyBoundaryOffer("pair");
                     Click("Study");
-                    Assert.That(FindActive<TextMeshProUGUI>("StudyLevelpair").text, Is.EqualTo("Lv.1 → Lv.2"));
+                    Assert.That(FindActive<TextMeshProUGUI>("StudyLevelpair").text, Is.EqualTo("1 级"));
                     Assert.That(FindActive<TextMeshProUGUI>("StudyPricepair").text, Is.EqualTo((basePrice + increment + premium).ToString()));
                     long gold = app.Session.State.gold; Click("StudyBuypair"); Click("StudyConfirm114");
                     Assert.That(app.Session.State.gold, Is.EqualTo(gold - basePrice - increment - premium));

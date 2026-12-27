@@ -151,7 +151,7 @@ namespace DiceCraft.Tests
 
         private IEnumerator StageContrast18(string scope, List<string> report, List<string> failures)
         {
-            var names = new[]{"StageLabel11","StageCardTitle11","Chapter","Target","StageGoal11","BossModifierName","BossModifierText"};
+            var names = new[]{"StageLabel11","StageCardTitle11","Chapter","Target","StageReward11","BossModifierName","BossModifierText"};
             var labels = W14Main.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => names.Contains(t.name)).ToArray();
             Assert.That(labels.Length, Is.GreaterThanOrEqualTo(5), scope);
             try

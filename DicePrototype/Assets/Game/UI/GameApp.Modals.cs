@@ -156,7 +156,7 @@ namespace DiceCraft
             UiKit.Button(p,"Resume","返回游戏",40,625,720,60,CloseModal,true,true);
             UiKit.Button(p,"MainMenu","保存并返回主菜单",820,625,720,60,ReturnMenu);
             UiKit.Button(p,"DisplaySettings","显示与分辨率",40,380,720,58,ShowDisplaySettings);
-            UiKit.Button(p,"PauseHandbook","牌型与颜色手册 [H]",820,380,720,58,ShowHandbook,ViewState!=null&&!Session.HasPendingSave);
+            UiKit.Button(p,"PauseHandbook","手册 [H]",820,380,720,58,ShowHandbook,ViewState!=null&&!Session.HasPendingSave);
             if(DebugAccess117.Available)DebugAccess(p);
             UiKit.Text(p,"SavePath","存档："+saves.SavePath,40,690,1500,60,18,UiKit.Muted);
         }
@@ -193,7 +193,7 @@ namespace DiceCraft
             var die=candidates.FirstOrDefault(d=>d.dieId==selectedDie);
             bool whole=offer!=null&&(offer.contentId=="U05"||offer.contentId=="O04");
             var p=OpenDiceSheet07(offer==null?"你的骰子":NameOf(offer.contentId)+(whole?" · 选择一颗骰子":" · 选择要改造的面"));detailDieId=selectedDie;
-            UiKit.Text(p,"Source",offer==null?"拖动可以旋转骰子。":(string.IsNullOrEmpty(offer.groupId)?Session.GetOfferPrice(offer)+" 金币":"免费改造")+" · "+(whole?"改造整颗骰子":"只改造选中的这一面"),24,76,1424,34,19.5f,UiKit.Muted);
+            if(offer!=null)UiKit.Text(p,"Source",(string.IsNullOrEmpty(offer.groupId)?Session.GetOfferPrice(offer)+" 金币":"免费改造")+" · "+(whole?"改整颗骰子":"只改选中的这一面"),24,76,1424,34,19.5f,UiKit.Muted);
             var targets=UiKit.Scroll(p,"ShopTargetList",24,120,320,640,Math.Max(640,candidates.Length*104));
             var scroll=targets.GetComponentInParent<UnityEngine.UI.ScrollRect>();
             for(int i=0;i<candidates.Length;i++)
@@ -207,7 +207,7 @@ namespace DiceCraft
             }
             scroll.verticalNormalizedPosition=scrollPosition;
             // v1.1 (W09): no face ids; the opposite faces are already listed under the face buttons.
-            UiKit.Text(p,"DieCount","共 "+ViewState.dice.Count+" 颗（永久 "+ViewState.dice.Count(d=>d.lifetime=="permanent")+" 颗）",24,772,336,96,UiKit.ReadableSize114(18),UiKit.Muted);
+            UiKit.Text(p,"DieCount","共 "+ViewState.dice.Count+" 颗"+(ViewState.dice.All(d=>d.lifetime=="permanent")?"":"，其中临时 "+ViewState.dice.Count(d=>d.lifetime!="permanent")+" 颗"),24,772,336,96,UiKit.ReadableSize114(18),UiKit.Muted);
             if(die==null)
             {
                 UiKit.Text(p,"TargetHelp","先在左边选一颗骰子。\n选择和取消都不花钱。",400,192,400,160,27,UiKit.Paper);
@@ -242,9 +242,9 @@ namespace DiceCraft
             hit.dragStart=null;hit.dragEnd=null;hit.dragged=DragSheetDie073;
             hit.clicked=whole?(Action<UnityEngine.EventSystems.PointerEventData>)null:e=>{if(table.TryPickPreviewFace073(e.position,out int picked))select(die.faces.First(f=>DiceTable.FaceIndex(f.faceId)==picked).faceId);};
             if(whole)UiKit.Outline(p,"WholeDieTarget",370,114,452,396,UiKit.Gold,3);
-            UiKit.Text(p,"PreviewHint",whole?"拖动可以旋转骰子。":"拖动旋转 · 点击骰面选择",368,520,456,40,20,UiKit.Muted,TextAlignmentOptions.Center);
+            UiKit.Text(p,"PreviewHint",whole||offer==null?"拖动可以转骰子":"拖动可以转骰子，点一面选中它",368,520,456,40,20,UiKit.Muted,TextAlignmentOptions.Center);
             var layers=UiKit.Scroll(p,"DieLayers",368,568,456,208,208);float ly=0;
-            var snapshot=Session.PreviewSnapshot();var score=Session.PreviewScoreRange()?.minimum;
+            var snapshot=Session.PreviewSelectionSnapshot();var score=Session.PreviewSelectionRange()?.minimum;
             int at=snapshot==null?-1:Array.FindIndex(snapshot.dice,d=>d.dieId==die.dieId);
             bool scoring=at>=0&&score!=null;
             string layersText=rolled?DiceLayers16(die.faces.First(f=>f.faceId==current.currentFaceId),
@@ -255,15 +255,17 @@ namespace DiceCraft
             {
                 string change=offer.contentId=="U07"&&chosen!=null?"改造后这一面随机变成 "+string.Join("、",Enumerable.Range(Config.minPipValue,highest-Config.minPipValue+1).Where(n=>n!=chosen.permanentPip))+" 之一（颜色、纹理、黄金不变）。":
                     whole?offer.contentId=="O04"?"删除这颗骰子（连同改造），提交栏格数不变。至少要留 1 颗。":"整颗变成玻璃骰（计分 ×"+Config.glassContributionMultiplier+"）。"+GlassRiskText111+"；留在骰池里不会碎。":
-                    afterFace==null?"请在右边选一个面。":offer.contentId=="U11"?"对面（"+FaceName11(Config.Opposite(chosen.faceId))+"）现在："+FaceSummary07(die.faces.First(f=>f.faceId==Config.Opposite(chosen.faceId)))+"\n改造后："+FaceSummary07(afterDie.faces.First(f=>f.faceId==Config.Opposite(chosen.faceId))):"当前："+FaceSummary07(chosen)+"\n改造后："+FaceSummary07(afterFace);
+                    afterFace==null?"请在右边选一个面。":offer.contentId=="U11"?"对面（"+FaceName11(Config.Opposite(chosen.faceId))+"）现在："+FaceSummary07(die.faces.First(f=>f.faceId==Config.Opposite(chosen.faceId)))+"\n改造后："+FaceSummary07(afterDie.faces.First(f=>f.faceId==Config.Opposite(chosen.faceId))):"现在："+FaceSummary07(chosen)+"\n改造后："+FaceSummary07(afterFace);
                 Art07DetailSection(layers,"PurchasePreview","改造预览",change,ref ly,424);
             }
-            Art07DetailSection(layers,"Layers","点数",layersText,ref ly,424);
-            if(chosen!=null)Art07DetailSection(layers,"SelectedFace",FaceName11(chosen.faceId),FaceSummary07(chosen)+(die.isGlass?" · 玻璃":""),ref ly,424);
+            if(offer==null)Art07DetailSection(layers,"Layers","这一手的点数",layersText,ref ly,424);
+            // V1.1.8: on the page of your dice the face turned to is told beside the face buttons already.
+            if(chosen!=null&&offer!=null)Art07DetailSection(layers,"SelectedFace",FaceName11(chosen.faceId),FaceSummary07(chosen)+(die.isGlass?" · 玻璃":""),ref ly,424);
             if(offer==null)
             {
-                var odds=new List<string>{"骰面权重"};
-                if(die.faces.Any(f=>f.texture=="smooth"||f.texture=="rough"))odds.Add("骰面纹理");
+                var odds=new List<string>();
+                if(die.faces.Any(f=>f.baseWeight!=die.faces[0].baseWeight))odds.Add("骰面的权重");
+                if(die.faces.Any(f=>f.texture=="smooth"||f.texture=="rough"))odds.Add("光滑或粗糙的面");
                 if(ViewState.hand?.largeBuff==true&&die.faces.Any(f=>f.permanentPip==highest))odds.Add(NameOf("I04"));
                 if(ViewState.hand?.smallBuff==true&&die.faces.Any(f=>f.permanentPip==Config.minPipValue))odds.Add(NameOf("I05"));
                 int bias=ViewSources.Count(c=>c.abilityId=="C34")-ViewSources.Count(c=>c.abilityId=="C35");
@@ -272,7 +274,8 @@ namespace DiceCraft
                     string source=bias>0?"C34":"C35";var biasedPips=Config.Controller(source).parameters.targetPips;
                     if(die.faces.Any(f=>biasedPips.Contains(f.permanentPip))&&die.faces.Any(f=>!biasedPips.Contains(f.permanentPip)))odds.Add(NameOf(source));
                 }
-                Art07DetailSection(layers,"ProbabilitySources","影响概率",string.Join("、",odds)+"（下表已计入）",ref ly,424);
+                // V1.1.8: named only when something makes the faces unequal.
+                if(odds.Count>0)Art07DetailSection(layers,"ProbabilitySources","影响概率的有",string.Join("、",odds)+"。右边的概率已经算上。",ref ly,424);
                 var valueSources=new List<string>();
                 if(rolled&&current.remoteOverride)valueSources.Add("遥控骰子指定了点数（骰面本身不变）");
                 if(scoring)
@@ -356,8 +359,8 @@ namespace DiceCraft
         }
         // v1.1 (W09): the colour name only; the English initials R/B are gone (colour-assist symbols stay on the dice).
         private static string ColorName07(string color)=>color=="red"?"红":"蓝";
-        private static string FaceSummary07(FaceState f)=>f.permanentPip+" 点 · "+ColorName07(f.baseColor)+" · "+(f.texture=="smooth"?"光滑":f.texture=="rough"?"粗糙":"无纹理")+(f.isGold?" · 黄金面":"")+(f.baseWeight>1?" · 权重 "+f.baseWeight:"")+(f.cultivated?" · 被养成卡改写过":""); // p1.1.1 (RULES_DELTA 6): the faces a cultivation card really rewrote are marked
-        private string ProbabilityGroupLabel117(DieInstance die)=>faceProbabilityExpanded07?"按点数合并显示":"按"+CountWords14[die.faces.Length]+"个面分别显示";
+        private static string FaceSummary07(FaceState f)=>f.permanentPip+" 点 · "+ColorName07(f.baseColor)+(f.texture=="smooth"?" · 光滑":f.texture=="rough"?" · 粗糙":"")+(f.isGold?" · 黄金面":"")+(f.baseWeight>1?" · 权重 "+f.baseWeight:"")+(f.cultivated?" · 被养成卡改写过":""); // p1.1.1 (RULES_DELTA 6): the faces a cultivation card really rewrote are marked
+        private string ProbabilityGroupLabel117(DieInstance die)=>faceProbabilityExpanded07?"把点数相同的面合起来看":"把"+CountWords14[die.faces.Length]+"个面分开看";
         private void DrawProbability07(Transform parent,DieInstance die,DieInstance afterDie,int[] before,int[] after,bool comparison)
         {
             // Six single-line rows stay fully visible at either probability grouping; the eight of an eight-sided die stand in
@@ -641,7 +644,7 @@ namespace DiceCraft
             for(int i=0;i<state.dice.Count;i++)foreach(var face in state.dice[i].faces){face.permanentPip=values[i];face.baseColor=i<2?"red":"blue";}
             Session=new GameSession(practiceConfig,memory,state);tutorial=true;tutorialStep=0;inMenu=false;
             // v1.1 (text proposal 5 #5): practice starts the first-run guide where an ordinary new run starts it.
-            AdvanceGuide07(CommandKind.NewRun);guideIdentity07=null;boundaryTip07=null;
+            AdvanceGuide07(CommandKind.NewRun);boundaryTip07=null;
             notice="练习：目标 50 分，骰子固定为 4红 4红 2蓝 3蓝 6蓝。\n不影响你的正式存档。";
             Refresh();
         }

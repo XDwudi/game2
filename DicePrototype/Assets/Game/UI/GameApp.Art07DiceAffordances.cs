@@ -4,7 +4,7 @@ namespace DiceCraft
 {
     public sealed partial class GameApp
     {
-        private bool CanMoveLockedDice07=>!modal&&!IsBusy&&Session!=null&&!Session.HasPendingSave&&Session.PendingIds.Length==0&&ViewState?.phase=="Selecting";
+        private bool CanMoveLockedDice07=>!modal&&!IsBusy&&Session!=null&&!Session.HasPendingSave&&ViewState?.phase=="Selecting"; // V1.1.8: also with dice selected
         private void DrawLockedGrip07(RectTransform hit,string id)
         {
             if(!CanMoveLockedDice07)return;

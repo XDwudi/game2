@@ -39,10 +39,10 @@ namespace DiceCraft
         {if(!releaseReplay116&&runClockKnown07&&runClockId07!=null){PlayerPrefs.SetFloat("art07.runSeconds."+runClockId07,runSeconds07);PlayerPrefs.Save();}clockSaveElapsed07=0;}
         private string[] ResultStatisticRows07()
         {
-            BigInteger total=0,max=0,multN=0,multD=1;
+            BigInteger total=0,max=0,multN=0,multD=1;string best=null;
             foreach(var record in ViewState.processedReceipts.Where(r=>r.command.kind==CommandKind.Submit))
             {
-                var b=record.submission.breakdown;var score=ExactScoreMath.Parse(b.score);total+=score;if(score>max)max=score;
+                var b=record.submission.breakdown;var score=ExactScoreMath.Parse(b.score);total+=score;if(score>max){max=score;best=NameOf(b.primaryHandId);}
                 // v1.1.1 (W7a): the hand's own multiplier = hand x red group x (1 + bonus) x cards (ScoreFactors111), as before without item and boss.
                 var m=DiceCraft.Presentation.ScoreFactors111.Multiplier(b,false);BigInteger n=m.Numerator,d=m.Denominator;
                 if(n*multD>multN*d){multN=n;multD=d;}
@@ -52,8 +52,8 @@ namespace DiceCraft
             string time=runClockKnown07&&runClockId07==ViewState.runId?TimeSpan.FromSeconds(runSeconds07).ToString(@"hh\:mm\:ss"):IsPracticeRun11?"练习不计时":ViewState.debugWorkspace?"调试时长未记录":"未记录";
             string kind=IsPracticeRun11?" · 练习模式 · 不计成绩":ViewState.isDebug?" · 调试对局 · 不计普通成绩":"";
             // v1.1.5 (UPDATE_PLAN 5.5): the run's difficulty, and the tier this run opened when it was the first clear.
-            if(!IsPracticeRun11&&RunDifficultyName115(ViewState)!="")kind=" · "+RunDifficultyName115(ViewState)+kind+UnlockNotice115(ViewState);
-            return new[]{CompactScore(total.ToString()),RunHighestHand111,PlayerNumberFormat.Times(multN,multD),time,"种子 "+ViewState.seed+kind,RunClearRatio111}; // v1.1.1 (W7b): the run's own records (RunState)
+            if(!IsPracticeRun11&&RunDifficultyName115(ViewState)!="")kind=" · 难度 "+RunDifficultyName115(ViewState)+kind+UnlockNotice115(ViewState);
+            return new[]{CompactScore(total.ToString()),RunHighestHand111,PlayerNumberFormat.Times(multN,multD),time,kind.StartsWith(" · ",StringComparison.Ordinal)?kind.Substring(3):kind,RunClearRatio111,best}; // v1.1.1 (W7b): the run's own records (RunState)
         }
         private void DrawRunResult07()
         {
@@ -81,7 +81,7 @@ namespace DiceCraft
             else
             {
                 bool noDice = ViewState.failureReason == "NoDice", noPermanent = ViewState.failureReason == "NoPermanentDice";
-                string reason = noDice ? "没有骰子可用了。" : noPermanent ? "已过关，永久骰用完了" : "提交次数用完，本关未达标";
+                string reason = noDice ? "没有骰子可用了。" : noPermanent ? "已过关，永久骰用完了" : "提交次数用完了。";
                 string tag = noDice ? "骰子用完" : noPermanent ? "没有骰子" : "未达标";
                 float tagH = 56;
                 var reasonTag = UiKit.Rect(paper, "FailureReasonTag", 40, 136, 220, tagH);
@@ -90,7 +90,7 @@ namespace DiceCraft
                 var delta = BigInteger.Max(0, ExactScoreMath.Parse(ViewState.stage.target) - ExactScoreMath.Parse(ViewState.stage.score));
                 // v1.1.2 (RULES_DELTA 4.6): under 独木桥 the stage score was the best single hand.
                 bool bestHand = !ViewState.stage.modifierNullified && ControllerRules.ModifierHas(Config, ViewState.stage.modifierId, "BestHandOnly");
-                string second = bestHand ? "\n最高的一手离本关目标还差 " + CompactScore(delta.ToString()) + " 分。" : "\n距离本关目标还差 " + CompactScore(delta.ToString()) + " 分。";
+                string second = bestHand ? "\n最高的一手离目标还差 " + CompactScore(delta.ToString()) + " 分。" : "\n离目标还差 " + CompactScore(delta.ToString()) + " 分。";
                 // v1.1.6 (W7a, M3 T-03): stopped after clearing a stage without a permanent die left: the next stage could not start.
                 if (stopped && noPermanent) second = "\n" + StageLabel116(ViewState.stage.stageIndex) + "已通过，没有永久骰开始下一关。";
                 // The stopped page keeps the stamp's corner free (the message ends at 1096).
@@ -107,9 +107,10 @@ namespace DiceCraft
             var values = ResultStatisticRows07();
             // v1.1.1 (W7b, RULES_DELTA 13 row 4): five cells. 本局最高单手 is the run's own record (RunState), and
             // 最高过关倍数 is new; the cells share the row (three and two per row with enlarged text).
-            string[] names = {"EndTotalScore","EndMaximumScore","EndClearRatio111","EndMaximumMultiplier","EndDuration"};
-            string[] labels = {"总得分","本局最高单手","最高过关倍数","最高倍率","用时"};
-            string[] shown = {values[0],values[1],values[5],values[2],values[3]};
+            // V1.1.8 (D5): 最高过关倍数 left the page (no player asked what it was); the best hand says which hand it was.
+            string[] names = {"EndTotalScore","EndMaximumScore","EndMaximumMultiplier","EndDuration"};
+            string[] labels = {"总得分","最强一手"+(values[6]==null?"":" · "+values[6]),"最高倍率","用时"};
+            string[] shown = {values[0],values[1],values[2],values[3]};
             // v1.1.6 (W7a): the stopped page adds the endless stages the run cleared (RunState.EndlessStagesCleared).
             if (stopped)
             {
@@ -129,7 +130,7 @@ namespace DiceCraft
                 var number = NoWrap11(UiKit.Text(cell, "Value", shown[i], 16, 42, w-32, 61, 34, LabelOn11(cell, ink), TextAlignmentOptions.MidlineLeft));
                 number.fontStyle = FontStyles.Bold;
                 // The number face is for numbers: not for 未记录, nor for the dash of a run that cleared no stage.
-                if (names[i] == "EndDuration" ? runClockKnown07 : names[i] != "EndClearRatio111" || shown[i].Any(char.IsDigit)) UiKit.Role(number, TextRole.BigNumber);
+                if (names[i] != "EndDuration" || runClockKnown07) UiKit.Role(number, TextRole.BigNumber);
                 float measured = number.GetPreferredValues(number.text).x;
                 if (measured > w-32) number.fontSize *= (w-32)/measured;
                 UiKit.FitNumberInk21(number);

@@ -99,16 +99,16 @@ namespace DiceCraft
                     text.fontStyle |= FontStyles.Bold;
                 }
             }
-            string saved=hasSave?$"{StageLabel116(ViewState.stage.stageIndex)} · {PlayerNumberFormat.Gold(ViewState.gold)} 金币":"暂无存档 · 开始你的第一局"; // v1.1.6 (W7a): "无尽第 N 关" in endless mode
+            string saved=hasSave?$"{StageLabel116(ViewState.stage.stageIndex)} · {PlayerNumberFormat.Gold(ViewState.gold)} 金币":""; // V1.1.8 (D5): without a save nothing is said about it; v1.1.6 (W7a): "无尽第 N 关" in endless mode
             if(hasSave&&ViewState.debugWorkspace)saved+=(IsPracticeRun11?"\n练习模式 · 种子 ":"\n调试对局 · 种子 ")+ViewState.seed;
             if(versionNotice117&&!hasSave)DrawVersionNotice117(p); // V1.1.7 (S2, F8): in the place of "暂无存档 · 开始你的第一局"
-            else UiKit.Text(p,"SavedSeed",saved,48,236,520,96,UiKit.ReadableSize114(23,20),LabelOn11(p,UiKit.Ink),TextAlignmentOptions.Center).fontStyle=FontStyles.Bold;
-            float first=hasSave?442:342;
-            UiKit.Button(p,"MenuHandbook","牌型手册",36,first,544,80,ShowMenuHandbook07);
+            else if(hasSave)UiKit.Text(p,"SavedSeed",saved,48,236,520,96,UiKit.ReadableSize114(23,20),LabelOn11(p,UiKit.Ink),TextAlignmentOptions.Center).fontStyle=FontStyles.Bold;
+            float first=hasSave?442:versionNotice117?342:256;
+            UiKit.Button(p,"MenuHandbook","手册",36,first,544,80,ShowMenuHandbook07);
             UiKit.Button(p,"MenuSettings","设置",36,first+100,544,80,ShowSettings07);
             UiKit.Button(p,"Quit","退出游戏",36,first+200,544,80,ConfirmQuit07);
             DrawMenuRecord111(p,first+304); // v1.1.1 (W7b): the formal all-time highest hand
-            var version=UiKit.FlatButton(main,"BuildVersion","版本与构建",1264,908,520,64,ShowBuildVersion);
+            var version=UiKit.FlatButton(main,"BuildVersion","关于",1264,908,520,64,ShowBuildVersion);
             version.GetComponentInChildren<TextMeshProUGUI>().color=LabelOn11(p,UiKit.Ink);
             version.targetGraphic.color=PaperMuted071;
             DrawNotice07();

@@ -1,5 +1,14 @@
 # 当前项目状态
 
+## V1.1.8 美术、文案与交互（2026-12-27，开发中）
+
+用户 2026-12-27 提出 V1.1.8，当天又补了一条范围。[反思与方案](specs/v118/DEV_PLAN.md)、[文字规则与逐条对照](specs/v118/TEXT_GUIDE.md)、[深层页面设计](specs/v118/DEEP_PAGES.md)、[改了哪些测试](specs/v118/TEST_CHANGES.md)。分支 `codex/v1.1.8`，从 `4e209ac80` 建立。规则、数值和存档结构不变，V1.1.7 的存档可以接着玩。
+
+| 项 | 记录 |
+| --- | --- |
+| V1.1.8 授权 | 用户 2026-12-27 原话：“进行V1.1.8开发，针对美术和文案的开发，增加动效、首次指导教程、优化美术方案、人机交互的内容，减少文字冗余，优化拖动效果。你先检查反思现有方案的不足，提出优化方案，然后实施。” |
+| V1.1.8 补充范围 | 用户 2026-12-27 原话：“文字在全部审核精修一下，特别是卡牌描述、道具描述等文字描述。深层次的页面，如牌型升级、骰子升级、牌型查看、指南手册等也进行设计和精修。” |
+
 ## V1.1.7 试玩候选版已发布（2026-12-27）
 
 **[GitHub 预发行 p1.1.7-rc.1](https://github.com/XDwudi/game2/releases/tag/p1.1.7-rc.1)** 已上线，标签固定在 `5ed382d3ca4c33901af4f5131d199c58a4a31d6c`，源码冻结在 `1817abd6a51e8a32669335026ed9f06db99d3130`。[Windows x64](https://github.com/XDwudi/game2/releases/download/p1.1.7-rc.1/DicePrototype-p1.1.7-win-x64.zip) 与 [macOS Universal](https://github.com/XDwudi/game2/releases/download/p1.1.7-rc.1/DicePrototype-p1.1.7-macos-universal.zip) 在草稿阶段完整回下载，大小和 SHA-256 与本地一致；公开后不带登录信息又核对了发行说明、GitHub 自己算的 SHA-256 和两个下载链接，没有再完整下载一遍。[发布收据](../evidence/v117/delivery/github-release-p1.1.7-rc.1.json) · [发布后复验](../evidence/v117/delivery/verified-p1.1.7-rc.1.json) · [发行说明](specs/v117/RELEASE_NOTES.md)。只推了版本分支，`main` 没动。工程、资产、发布工具都没有写锁。整版保持 REVIEW，**下一步是用户的 CP2 试玩**。

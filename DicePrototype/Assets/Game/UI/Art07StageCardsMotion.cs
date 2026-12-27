@@ -51,6 +51,13 @@ namespace DiceCraft
             Elapsed=Mathf.Min(Duration,Elapsed+delta);Evaluate();
             if(Elapsed>=Duration)Complete();
         }
+        /// <summary>V1.1.8: from where an element of a card that is still coming in stands to where it will rest.</summary>
+        public Vector2 ToRest118(Transform element)
+        {
+            if(!IsPlaying)return Vector2.zero;
+            foreach(var card in cards)if(card!=null&&element.IsChildOf(card))return Vector2.up*Offset;
+            return Vector2.zero;
+        }
         private void Evaluate()
         {
             float t=Duration<=0?1:Mathf.Clamp01(Elapsed/Duration),ease=1-(1-t)*(1-t);

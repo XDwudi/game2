@@ -1,5 +1,7 @@
-"""Contracts of tools/v117_rules.py: the sentences of the active p1.1.7 files (docs/specs/v117/RULES_DELTA.md 5) and what the
+"""Contracts of tools/v117_rules.py: the sentences of the p1.1.7 files (docs/specs/v117/RULES_DELTA.md 5) and what the
 module refuses. tests/test_v117_config.py binds the files to the generator and lists every rule change (dice kinds, sets).
+Since V1.1.8 (docs/specs/v118/TEST_CHANGES.md) the active files have new sentences; what is read here is the output of the
+p1.1.7 generator, whose bytes tests/test_v117_config.py pins. tests/test_v118_rules.py checks the numbers of the new texts.
 """
 import copy
 import json
@@ -17,7 +19,7 @@ import v117_rules as rules  # noqa: E402
 
 
 def active():
-    return tuple(json.loads(p.read_text(encoding="utf-8")) for p in (v116_config.CONFIG, v116_config.CATALOG))
+    return v117_config.build()
 
 
 class V117RulesTextTests(unittest.TestCase):
@@ -79,7 +81,7 @@ class V117RulesTextTests(unittest.TestCase):
 
 
 class DiamondText117Tests(diamond_text.DiamondTextTests):
-    """Every check of the p1.1.6 diamond text, run on the active p1.1.7 files. What differs is written out here."""
+    """Every check of the p1.1.6 diamond text, run on the p1.1.7 files. What differs is written out here."""
 
     x_expect = {**diamond_text.X_EXPECT,
                 "C118": [("effect", "所有面都染成", "has")],

@@ -30,10 +30,11 @@ namespace DiceCraft.Tests
             int commits=0;Action<CommandReceipt> observer=r=>commits++;app.Session.Committed+=observer;
             try
             {
-                string[] order={ids[3],ids[1],ids[2]};foreach(string id in order)ClickDie(id);app.table.TickLayoutTransitions07(.12f);
+                string[] order={ids[3],ids[1],ids[2]};foreach(string id in order)ClickDie(id);DiceFlightTick118(.2001f);app.table.TickLayoutTransitions07(.1201f);
+                // V1.1.8 (A5): the screen shows the score of what stands in the tray, locked or selected; that is the preview to keep.
                 var rngBefore=app.Session.State;
-                string before=StateJson(),oldSnapshot=JsonUtility.ToJson(app.Session.PreviewSnapshot()),oldRange=JsonUtility.ToJson(app.Session.PreviewScoreRange());
-                Assert.That(app.Session.PreviewScoreRange().isRandom,Is.True,"C53 must be genuinely unrevealed before confirm.");
+                string before=StateJson(),oldSnapshot=JsonUtility.ToJson(app.Session.PreviewSelectionSnapshot()),oldRange=JsonUtility.ToJson(app.Session.PreviewSelectionRange());
+                Assert.That(app.Session.PreviewSelectionRange().isRandom,Is.True,"C53 must be genuinely unrevealed before confirm.");
                 string oldLabel=FindActive<TextMeshProUGUI>("FinalScore").text;byte[] diskBefore=File.ReadAllBytes(app.SaveLocation);long sequence=app.Session.ActionSequence;
                 string log=Path.Combine(saveDirectory,"debug-actions.jsonl");int logCount=File.ReadAllLines(log).Length;RunState candidate;
                 using(var locked=new FileStream(app.SaveLocation,FileMode.Open,FileAccess.Read,FileShare.Read))
@@ -79,8 +80,9 @@ namespace DiceCraft.Tests
                     DiceInteractionInvariant07(committed,saved);CollectionAssert.AreEqual(new[]{last},app.Session.PendingIds,"Abandon preserves the prior UI selection, as Core already specifies.");Assert.That(File.ReadAllLines(log).Length,Is.EqualTo(logCount+1));
                 }
                 Click("Clear");Assert.That(app.Session.PendingIds,Is.Empty);
-                string nextOldRange=JsonUtility.ToJson(app.Session.PreviewScoreRange()),nextOldSnapshot=JsonUtility.ToJson(app.Session.PreviewSnapshot());
-                ClickDie(last);app.table.TickLayoutTransitions07(.12f);Click("Confirm");
+                ClickDie(last);DiceFlightTick118(.2001f);app.table.TickLayoutTransitions07(.1201f);
+                string nextOldRange=JsonUtility.ToJson(app.Session.PreviewSelectionRange()),nextOldSnapshot=JsonUtility.ToJson(app.Session.PreviewSelectionSnapshot());
+                Click("Confirm");
                 Assert.That(commits,Is.EqualTo(2));Assert.That(app.Session.ActionSequence,Is.EqualTo(sequence+2));Assert.That(app.LockVisualPlaying07,Is.True);
                 Assert.That(DiceRetryDisplay07("DisplayScorePreview07"),Is.EqualTo(nextOldRange));Assert.That(DiceRetryDisplay07("DisplayScoreSnapshot07"),Is.EqualTo(nextOldSnapshot));
                 string lastCommitted=StateJson();byte[] lastSaved=File.ReadAllBytes(app.SaveLocation);app.SkipVisual();DiceInteractionInvariant07(lastCommitted,lastSaved);

@@ -139,6 +139,12 @@ namespace DiceCraft.Tests
                 {
                     if(enchantRect.HasValue&&pair.Value.Any(r=>W13Overlap(r,enchantRect.Value)))failures.Add(at+": "+pair.Key.name+" over the enchantment badge");
                     bool onPicture=pair.Key.name=="State"||pair.Key.transform.parent!=card;
+                    // V1.1.8 (E1): on a small card the number stands over the picture's corner, inside its own opaque disc drawn after it.
+                    var disc=pair.Key.name=="Ordinal"?card.Find("OrdinalDisc11")?.GetComponent<Image>():null;
+                    if(disc!=null&&picture!=null&&disc.isActiveAndEnabled&&disc.color.a>=1&&disc.transform.GetSiblingIndex()>picture.GetSiblingIndex())
+                    {
+                        var round=V06ScreenRect(disc.rectTransform);onPicture=pair.Value.All(r=>r.xMin>=round.xMin-.5f&&r.xMax<=round.xMax+.5f&&r.yMin>=round.yMin-.5f&&r.yMax<=round.yMax+.5f);
+                    }
                     if(picture!=null&&!onPicture&&pair.Value.Any(r=>W13Overlap(r,V06ScreenRect(picture))))failures.Add(at+": "+pair.Key.name+" over the picture");
                 }
                 var chip=card.Find("ValueBadge13") as RectTransform;

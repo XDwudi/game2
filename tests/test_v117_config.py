@@ -2,9 +2,10 @@
 the five new names (docs/specs/v117/RULES_DELTA.md 1, 2, 4, 5, 6; docs/specs/v117/DEV_PLAN.md 3;
 docs/specs/v117/briefs/S1_SHOP_LAYOUT.md S1-5, S1-6).
 
-Since V1.1.7 this file binds the active P0Config.json and CardText114.json; tests/test_v116_config.py keeps the p1.1.6
-generator bound to the files that shipped as p1.1.6.
+Since V1.1.8 (docs/specs/v118/TEST_CHANGES.md) tests/test_v118_config.py binds the active P0Config.json and
+CardText114.json; this file keeps the p1.1.7 generator bound to the two files that shipped as p1.1.7.
 """
+import hashlib
 import json
 import re
 import sys
@@ -16,6 +17,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import v113_config
 import v117_config as build
 import v117_text
+import v118_config
 
 ASSETS = ROOT / "DicePrototype/Assets"
 # Records of earlier versions, which keep the names of their time: golden score samples and the v0.5 art production map.
@@ -95,9 +97,13 @@ class V117ConfigTests(unittest.TestCase):
         cls.old, cls.old_catalog = build.baseline()
         cls.cfg, cls.catalog = build.build()
 
-    def test_active_files_are_the_generator_output(self):
-        self.assertEqual(v113_config.render(self.cfg).encode("utf-8"), build.CONFIG.read_bytes())
-        self.assertEqual(v113_config.render(self.catalog).encode("utf-8"), build.CATALOG.read_bytes())
+    def test_generator_still_reproduces_the_shipped_p117_files(self):
+        # Was: test_active_files_are_the_generator_output. V1.1.8 rewrote the texts (tools/v118_config.py), so the p1.1.7
+        # generator is compared with the SHA-256 of the files that shipped, no longer with the active files.
+        sha = lambda data: hashlib.sha256(v113_config.render(data).encode("utf-8")).hexdigest()
+        self.assertEqual("1e5a2c9693a3e3bbe3ca81853de1ceca1cde788ac3b5cbbb1c5baea22225b809", sha(self.cfg))
+        self.assertEqual("3085467b1c0118cd25d606079888e5011f8aee621c88db06755368f8d100b890", sha(self.catalog))
+        self.assertEqual((sha(self.cfg), sha(self.catalog)), (v118_config.BASE_SHA, v118_config.BASE_CATALOG_SHA))
 
     def test_every_difference_from_the_shipped_p116_configuration_that_is_not_text(self):
         # Was: test_only_text_differs_from_the_shipped_p116_configuration (package S1). Package R1 brings the rules of

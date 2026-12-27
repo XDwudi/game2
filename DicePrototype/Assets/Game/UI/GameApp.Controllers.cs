@@ -16,7 +16,7 @@ namespace DiceCraft
         private int controllerInsertion=-1;
         private RectTransform dragGhost, dragBlocker;
         private bool controllerOrderPanel;
-        public bool IsControllerDragging => draggedController!=null;
+        public bool IsControllerDragging => draggedController!=null||shelf118!=null;
         private bool CanReorderControllers => ViewState!=null&&(ViewState.phase=="Shop"||ViewState.phase=="StagePreview")&&!IsBusy&&!Session.HasPendingSave;
         private MimicBinding[] ViewBindings => ViewState.stage.started&&ViewState.phase!="Shop"&&ViewState.phase!="StagePreview"?ViewState.stage.mimicBindings:null;
         private AbilitySource[] controllerSourceCache;
@@ -73,10 +73,10 @@ namespace DiceCraft
             string cultivation=detail?CultivationText111(c):IsCultivation111(c.definitionId)?(ControllerRules.FreeCultivationInstanceId(ViewState.controllers,Config)==c.instanceId?"养成卡 · 不占栏位":"养成卡"):null;
             if(cultivation!=null)text+=(text.Length>0?(detail?"\n":" · "):"")+cultivation;
             bool cultivationPrice=IsCultivation111(c.definitionId)&&(c.state?.cultivationFacesChanged??0)>=Config.cultivationFacesPerSaleBonus;
-            if(c.state!=null&&(c.state.saleBonus>0||cultivationPrice)&&c.definitionId!="C52"&&c.definitionId!="C41")text+=(text.Length>0?" · ":"")+"售价 "+OwnedSalePrice10(c);
+            if(c.state!=null&&(c.state.saleBonus>0||cultivationPrice)&&c.definitionId!="C52"&&c.definitionId!="C41")text+=(text.Length>0?" · ":"")+"卖价 "+OwnedSalePrice10(c);
             if(source?.abilityId=="C05")text+=(text.Length>0?" · ":"")+(ViewState.hand?.c05UsedEmitterIds.Contains(c.instanceId)==true?"本手已用":"本手可用");
             if(source?.abilityId=="C43")text+=(text.Length>0?" · ":"")+"上次 "+NameOf(ViewState.previousPrimaryHandId);
-            if(c.definitionId=="C52"||c.definitionId=="C41")text+=(text.Length>0?" · ":"")+"售价 "+OwnedSalePrice10(c);
+            if(c.definitionId=="C52"||c.definitionId=="C41")text+=(text.Length>0?" · ":"")+"卖价 "+OwnedSalePrice10(c);
             return text;
         }
         private string CompactControllerState(ControllerInstance item)
@@ -94,7 +94,6 @@ namespace DiceCraft
         }
 
         private readonly List<DragSlot114> dragSlots114 = new List<DragSlot114>();
-        private readonly Vector3[] dragCorners114 = new Vector3[4];
         private Vector2 grabbed114, landingFrom114;
         private RectTransform emptySlot114, consequence114;
         private string[] dropOrder114;
@@ -108,7 +107,12 @@ namespace DiceCraft
             controllerRects[item.instanceId] = card;
             var pointer = UiKit.Component<DiePointer>(button.gameObject);
             pointer.clicked = pointer.dragStart = pointer.dragged = pointer.dragEnd = null;
-            if (!CanReorderControllers) return;
+            if (!CanReorderControllers)
+            {
+                // V1.1.8 (A8): in a stage the order is fixed; a drag says so instead of doing nothing.
+                if (PlayPhase11) pointer.dragStart = e => RefuseCardDrag118(card, e);
+                return;
+            }
             void Drag(PointerEventData e)
             {
                 if (e.button != PointerEventData.InputButton.Left || landing114 || !CanReorderControllers) return;
@@ -126,6 +130,13 @@ namespace DiceCraft
                 if (draggedController != item.instanceId || landing114) return;
                 UpdateControllerDrag(e);
                 e.eligibleForClick = false;
+                if (sellHover118)
+                {
+                    // V1.1.8 (A9): the card goes back to its place and the sale asks as it does from the card's page.
+                    CancelControllerDrag();
+                    Art07ConfirmControllerSale(item, true);
+                    return;
+                }
                 LandController114(controllerInsertion);
             };
         }
@@ -170,20 +181,20 @@ namespace DiceCraft
             emptySlot114 = Surface11(source.parent, "DragVacancy114", source.rest.x, -source.rest.y, card.rect.width, card.rect.height, "ui_slot_inventory", UiKit.PanelLight);
             dragBlocker = UiKit.Box(overlay, "DragBlocker", 0, 0, 1920, 1080, Color.clear, true);
             dragGhost = card;
+            ShowSellPlate118(item);
             card.SetParent(overlay, false);
             card.SetAsLastSibling();
-            card.localScale = Vector3.one * (reduced ? 1 : 1.08f);
-            card.localRotation = reduced ? Quaternion.identity : Quaternion.Euler(0, 0, 3);
-            var shade = UiKit.Box(card, "DragShadow114", 4, 6, card.rect.width, card.rect.height, UiKit.Shadow);
-            shade.SetAsFirstSibling();
+            // V1.1.8 (A8): the card grows and swings with its own speed (SwingCard118), not at a fixed angle.
+            HoldCard118(OverlayPointer118(e));
+            CardShadow118(card);
         }
 
         private void UpdateControllerDrag(PointerEventData e)
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, e.position, null, out var mouse);
-            Vector3 offset = dragGhost.localRotation * Vector3.Scale(grabbed114, dragGhost.localScale);
-            dragGhost.anchoredPosition = mouse - (Vector2)offset;
+            heldPointer118 = OverlayPointer118(e);
+            SwingCard118(dragGhost, grabbed114, heldScale118, 0);
             var point = ScreenToDesign(e.position);
+            AimSellPlate118(point);
             int target = -1;
             for (int i = 0; i < dragSlots114.Count; i++)
             {
@@ -209,16 +220,9 @@ namespace DiceCraft
 
         private void PositionDragConsequence114()
         {
-            // The lifted card rotates and scales. The paper remains upright on the safe design surface.
-            dragGhost.GetWorldCorners(dragCorners114);
-            Vector2 low = overlay.InverseTransformPoint(dragCorners114[0]);
-            float top = low.y;
-            for (int i = 1; i < dragCorners114.Length; i++)
-            {
-                Vector2 p = overlay.InverseTransformPoint(dragCorners114[i]);
-                low = Vector2.Min(low, p);
-                top = Mathf.Max(top, p.y);
-            }
+            // The lifted card swings and grows; the paper stands by the card as it hangs at rest, so its words hold still.
+            Vector2 low = heldPointer118 + (dragGhost.rect.min - grabbed114) * HeldSize118;
+            float top = heldPointer118.y + (dragGhost.rect.yMax - grabbed114.y) * HeldSize118;
             const float gap = 5;
             Rect safe = overlay.rect;
             Vector2 size = consequence114.rect.size;
@@ -293,6 +297,7 @@ namespace DiceCraft
             controllerInsertion = target >= 0 ? target : sourceSlot114;
             landingAt114 = Time.unscaledTimeAsDouble;
             landingFrom114 = dragGhost.anchoredPosition;
+            HideSellPlate118();
             if (consequence114 != null) consequence114.gameObject.SetActive(false);
             TickControllerDrag114();
         }
@@ -309,16 +314,26 @@ namespace DiceCraft
             var stationary = (RectTransform)dest.parent;
             Vector2 local = new Vector2(stationary.rect.xMin, stationary.rect.yMax) + dest.rest;
             dragGhost.anchoredPosition = Vector2.Lerp(landingFrom114, OverlayPosition114(stationary.TransformPoint(local)), t);
-            dragGhost.localRotation = Quaternion.Euler(0, 0, reduced ? 0 : 3 * (1 - t));
-            dragGhost.localScale = Vector3.one * (reduced ? 1 : Mathf.Lerp(1.08f, 1, t));
+            dragGhost.localRotation = Quaternion.Euler(0, 0, reduced ? 0 : heldRoll118 * (1 - t));
+            dragGhost.localScale = Vector3.one * (reduced ? 1 : Mathf.Lerp(heldScale118, 1, t));
             if (t < 1) return;
             var result = dropOrder114;
             CancelControllerDrag();
             if (result != null) CommitControllerOrder(result);
         }
 
+        /// <summary>V1.1.8: the swing of the held card, once per frame.</summary>
+        private void SwingController118(float seconds)
+        {
+            if (dragGhost == null || landing114) return;
+            SwingCard118(dragGhost, grabbed114, HeldSize118, seconds);
+            if (consequence114 != null && consequence114.gameObject.activeSelf) PositionDragConsequence114();
+        }
+
         public void CancelControllerDrag()
         {
+            CancelShelfDrag118();
+            HideSellPlate118();
             if (dragGhost != null && dragSlots114.Count > 0)
             {
                 var origin = dragSlots114[sourceSlot114];

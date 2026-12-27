@@ -106,9 +106,9 @@ namespace DiceCraft.Presentation
         /// <summary>The three lines under the block's title (the second names no multiplier: the curve is still being calibrated).</summary>
         public static readonly string[] OfferRules =
         {
-            "每 3 关一组：普通关、高压关、首领关；首领的减益一轮之内不重复。",
-            "目标逐组上涨，打不过就止步，记下打到第几关；这一局已经算通关。",
-            "无尽里一张卡可以带多个不同的附魔。",
+            "每 3 关一组，首领的减益轮完一遍才会重复。",
+            "目标越来越高，打不过就结束；这一局仍算通关。",
+            "一张卡牌可以带多个不同的附魔。",
         };
 
         // ---- the page of a run that stopped in endless mode (EndlessEnded) ----------------------------------------------

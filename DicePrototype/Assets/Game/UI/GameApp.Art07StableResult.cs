@@ -54,10 +54,10 @@ namespace DiceCraft
             // p1.1.1: 千年老二 without a five halves the hand (it no longer zeroes it); the half is named beside the total.
             string zeroReason=receipt07.Events.Any(e=>e.AbilityId=="C49"&&e.IsScoring&&e.EffectFamily=="controller"&&e.Operand=="1/2")?" · 千年老二：没有 5 点，得分减半":"";
             var post=receipt07.Events.Where(e=>e.Phase==PresentationPhase.PostScore).ToArray();
-            string changes=post.Length==0?"":"\n后置："+PostSummary07(new PresentationBeat(PresentationPhase.PostScore,0,0,null,true,post));
+            string changes=post.Length==0?"":PostSummary07(new PresentationBeat(PresentationPhase.PostScore,0,0,null,true,post));if(changes.Length>0)changes="\n"+changes;
             var detail=UiKit.Text(panel,"StableResultFactors07",multiplier+chain+zeroReason+changes,20,thin?58:82,width-(thin?1180:290),thin?40:64,thin?20:21,UiKit.Muted);
             detail.textWrappingMode=TextWrappingModes.Normal;detail.overflowMode=TextOverflowModes.Ellipsis;
-            TrimRailButton072(UiKit.FlatButton(panel,"StablePresentationDetails07","完整记录",width-(thin?910:250),thin?44:84,230,60,ShowCommittedPresentationDetails07),thin);
+            TrimRailButton072(UiKit.FlatButton(panel,"StablePresentationDetails07","明细",width-(thin?910:250),thin?44:84,230,60,ShowCommittedPresentationDetails07),thin);
             // These are persistent read-only markers, separate from the active FX pool.
             var marks=UiKit.Rect(main,"StableResultSourceMarks07",0,0,1920,1080);
             foreach(string id in receipt07.Events.Where(e=>e.IsScoring).SelectMany(e=>e.SourceEmitterIds).Distinct(StringComparer.Ordinal))

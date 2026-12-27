@@ -198,10 +198,11 @@ namespace DiceCraft.Tests
             yield return WaitInteractionLayout07();
             CollectionAssert.AreEqual(new[]{propertyDie},app.Session.PendingIds);
             AssertInteractionCheckpoint07(before,disk,sequence);
-            // V1.1 (W11, B4): glass and stage-temporary are shape badges on the die, and the chosen tag reads "已选 1".
+            // V1.1 (W11, B4): glass and stage-temporary are shape badges on the die. V1.1.8 (A2): chosen, it stands in the next place
+            // of the tray inside a gold contour.
             var propertyMarks=W11Badges(propertyDie).Select(b=>b.GetComponent<Play11Badge>().Kind).ToArray();
             Assert.That(propertyMarks,Has.Member(Play11Badge.Shape.Glass).And.Member(Play11Badge.Shape.Clock));
-            Assert.That(FindActive<TextMeshProUGUI>("Pending"+propertyDie).text,Is.EqualTo("已选 1"));
+            Assert.That(HasActive("PendingRing"+propertyDie),Is.True);
             DiceLabelCheck07();Art071AssertPoolFacesAreHittable();
             yield return CaptureEdge07("v071-three-pool-glass-temporary-pending");
 
@@ -212,7 +213,7 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.ActionSequence,Is.EqualTo(sequence+1));
             Assert.That(app.Session.State.processedReceipts.Last().command.kind,Is.EqualTo(CommandKind.ConfirmLocks));
             Assert.That(app.Session.PendingIds,Is.Empty);
-            Assert.That(HasActive("Pending"+propertyDie),Is.False);
+            Assert.That(HasActive("PendingRing"+propertyDie),Is.False);
             DiceLabelCheck07();Art071AssertPoolFacesAreHittable();
             var lockedResults=locks.ToDictionary(id=>id,id=>JsonUtility.ToJson(app.Session.State.hand.currentResults.Single(r=>r.dieId==id)));
             int rolls=app.Session.State.hand.rollsRemaining;sequence=app.Session.ActionSequence;
@@ -253,7 +254,8 @@ namespace DiceCraft.Tests
         }
         private void Art071AssertPoolFacesAreHittable()
         {
-            var pool=app.Session.State.dice.Where(d=>!app.Session.State.hand.orderedLockedIds.Contains(d.dieId)).ToArray();
+            // V1.1.8 (A2): a chosen die stands in the tray, where the place is its click target; DiceLabelCheck07 has its body inside.
+            var pool=app.Session.State.dice.Where(d=>!app.Session.State.hand.orderedLockedIds.Contains(d.dieId)&&!app.Session.PendingIds.Contains(d.dieId)).ToArray();
             Assert.That(pool,Is.Not.Empty);
             foreach(var die in pool)
             {

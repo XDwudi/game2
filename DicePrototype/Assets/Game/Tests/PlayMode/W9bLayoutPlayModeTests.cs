@@ -157,11 +157,11 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>Q8 ③: after a submission in which a glass die broke, the post-score summary of the formula row starts
-        /// with the break, whole ("后置：1 颗玻璃骰碎了（提交栏格数不变）"), before the run record; at 100 % text.</summary>
+        /// with the break, whole ("1 颗玻璃骰碎了（提交栏格数不变）"), before the run record; at 100 % text.</summary>
         [UnityTest] public IEnumerator PLAY_W9B_BrokenGlassLeadsTheSummaryAndIsNeverCut()
         {
             StartRun("90912");var report=new List<string>();
-            const string lead="后置：1 颗玻璃骰碎了（提交栏格数不变）";
+            const string lead="1 颗玻璃骰碎了（提交栏格数不变）"; // V1.1.8: without the word "后置"
             try
             {
                 foreach(int font in new[]{100})

@@ -41,8 +41,8 @@ namespace DiceCraft
         /// <summary>Which locked dice the boss modifier seals in the hand as it stands (empty without a sealing modifier).</summary>
         private bool[] SealedPreview10()
         {
-            if(!InStageView10||ViewState.phase!="Selecting"||Session.CurrentModifierId==null||ViewState.hand.orderedLockedIds.Count==0)return Array.Empty<bool>();
-            return Session.PreviewScoreRange()?.minimum?.sealedDice??Array.Empty<bool>();
+            if(!InStageView10||ViewState.phase!="Selecting"||Session.CurrentModifierId==null||ViewState.hand.orderedLockedIds.Count+Session.PendingIds.Length==0)return Array.Empty<bool>();
+            return Session.PreviewSelectionRange()?.minimum?.sealedDice??Array.Empty<bool>();
         }
         private void SealedMark10(float x,float y,float w,float h,int index)
         {
@@ -76,7 +76,7 @@ namespace DiceCraft
             DrawCards11();
             var rules = Surface11(main, "PrepRules16", 1496, 96, 392, 244, "ui_stage_card", UiKit.Paper);
             string budgets = $"每手最多掷 {Session.InitialRolls} 次\n每关 {Session.InitialSubmissions} 次提交\n每次最多提交 {Session.EffectiveCapacity} 颗";
-            UiKit.Text(rules, "RulesHeading114", "本局规则", 20, 16, 352, 48, 28, LabelOn11(rules, UiKit.Ink)).fontStyle = FontStyles.Bold;
+            UiKit.Text(rules, "RulesHeading114", "本局规则" + DifficultyTag115, 20, 16, 352, 48, 28, LabelOn11(rules, UiKit.Ink)).fontStyle = FontStyles.Bold;
             UiKit.Text(rules, "PreviewBudgets", budgets, 20, 74, 352, 146, 22, LabelOn11(rules, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
             ChapterStrip16();
             DrawCycleCards10(main, 32, 448, true);
@@ -127,7 +127,9 @@ namespace DiceCraft
         {
             const float width = 352, maxHeight = 612;
             var paper = Surface11(main, "EntryNotes16", 1496, 0, 392, maxHeight, "ui_stage_card", UiKit.Paper);
-            var lines = new List<string> { "要调卡牌顺序，请在进关前完成" };
+            // V1.1.8 (D2): the note on the order is for a row that has an order; without a note there is no paper.
+            var lines = new List<string>();
+            if (ViewState.controllers.Count > 1) lines.Add("要调卡牌顺序，请在进关前完成");
             string Victims(IEnumerable<string> ids) => string.Join("、", ids.Select(id => CardLabel11(id)));
             void Add(string text, Color cue) => lines.Add("<color=" + Hex11(CueOn11(paper, cue)) + ">" + text + "</color>");
             var entry = Session.EntryView();
@@ -136,6 +138,7 @@ namespace DiceCraft
             // v1.1.2 (RULES_DELTA 3.5, 8): no boss modifier disables cards by their place, so the order cannot avoid one and
             // the old "调整顺序也许能避开" line is gone.
             if (entry != null && entry.scapegoat) Add(ShopLootView116.ScapegoatNote(entry.scapegoatUsesLeft, false), UiKit.Teal); // v1.1.6 (W7b): a diamond keeps uses
+            if (lines.Count == 0) { paper.gameObject.SetActive(false); return; }
             var label = UiKit.Text(paper, "ControllerOrderWarning", string.Join("\n", lines), 20, 12, width, maxHeight, UiKit.ReadableSize114(19.5f), LabelOn11(paper, UiKit.Ink));
             float textH = Mathf.Ceil(label.GetPreferredValues(label.text, width, 0).y) + 2;
             float panelH = Mathf.Clamp(textH + 24, 58, maxHeight);
@@ -223,20 +226,14 @@ namespace DiceCraft
 
         private void NormalStage16(RectTransform card, CycleStageView v, bool own)
         {
+            // V1.1.8 (D2): one stage, one way to play it: nothing to choose, so no button that says it is chosen.
             Color ink = LabelOn11(card, UiKit.Ink);
-            UiKit.Text(card, "GoalLabel", "目标分数" + DifficultyTag115, 24, 100, StageContent16, 30, 19.5f, ink);
-            StageTarget16(card, CompactScore(tutorial && own ? "50" : v.normalTarget), 130, 82, 44);
-            UiKit.Text(card, "Reward", $"过关奖励 {v.normalReward} 金币", 24, 216, StageContent16, 40, 23, ink);
-            float y = 268;
-            if (!own)
-            {
-                UiKit.Text(card, "NormalHint", "普通挑战", 24, y, StageContent16, 60, 19.5f, LabelOn11(card, UiKit.Muted));
-                return;
-            }
-            var selected = UiKit.FlatButton(card, "Normal", "✓ 已选择", 24, y, StageContent16, 60, () => ChoosePreview07(false), true, true);
-            var face = (Image)selected.targetGraphic;
-            face.color = Color.Lerp(UiKit.Paper, UiKit.Gold, .45f);
-            selected.transform.Find("Label").GetComponent<TextMeshProUGUI>().color = LabelOn11(face);
+            UiKit.Text(card, "GoalLabel", "目标分数", 24, 112, StageContent16, 30, 19.5f, ink);
+            StageTarget16(card, CompactScore(tutorial && own ? "50" : v.normalTarget), 150, 104, 60);
+            const float coin = 44;
+            var icon = UiKit.Box(card, "RewardCoin118", 24, 284, coin, coin, Color.white).GetComponent<Image>();
+            icon.sprite = UiKit.Template("ui_icon_coin"); icon.preserveAspect = true; icon.raycastTarget = false;
+            UiKit.Text(card, "Reward", $"过关奖励 {v.normalReward} 金币", 24 + coin + 12, 284, StageContent16 - coin - 12, coin, 25, ink, TextAlignmentOptions.MidlineLeft);
         }
 
         private void PressureStage16(RectTransform card, CycleStageView v, bool own)
@@ -245,10 +242,8 @@ namespace DiceCraft
             float y = 100;
             y += PressureOption16(card, "Normal", "普通挑战", v.normalTarget, v.normalReward, y, own, !risky, false) + 8;
             y += PressureOption16(card, "Risk", "高压挑战", v.riskTarget, v.riskReward, y, own, risky, true) + 8;
-            string ratio = PlayerNumberFormat.Ratio(ExactScoreMath.Parse(v.riskTarget), ExactScoreMath.Parse(v.normalTarget));
-            string hint = v.cleared ? v.risk ? "已完成高压挑战。" : "已按普通挑战通过。"
-                : (v.current ? "" : "进关前选择") + $"高压挑战：目标 ×{ratio}，过关奖励 {v.riskReward} 金币（普通 {v.normalReward}）。";
-            StageParagraph16(card, "PressureHint", hint, y, UiKit.ReadableSize114(19.5f), LabelOn11(card, UiKit.Muted));
+            // V1.1.8 (D2): the two rows say the targets and the rewards; only a stage behind the player says how it was passed.
+            if (v.cleared) StageParagraph16(card, "PressureHint", v.risk ? "已完成高压挑战。" : "已按普通挑战通过。", y, UiKit.ReadableSize114(19.5f), LabelOn11(card, UiKit.Muted));
         }
 
         private float PressureOption16(RectTransform card, string id, string title, string target, int reward, float y, bool interactive, bool selected, bool risk)
@@ -301,11 +296,11 @@ namespace DiceCraft
             bool goat = own && entry != null && entry.scapegoat, lifted = v.modifierNullified || goat;
             string target = BossTarget10(v, lifted);
             Color ink = LabelOn11(p, UiKit.Ink), muted = LabelOn11(p, UiKit.Muted);
-            float y = StageParagraph16(p, "GoalLabel", target == v.normalTarget ? "目标分数" + DifficultyTag115 : "目标分数" + DifficultyTag115 + "（已含首领减益）", 100, 19.5f, muted);
+            float y = StageParagraph16(p, "GoalLabel", target == v.normalTarget ? "目标分数" : "目标分数（已含首领减益）", 100, 19.5f, muted);
             float goalH = Line11(36);
             StageTarget16(p, CompactScore(target), y, goalH, 36);
             y += goalH + 2;
-            string prefix = lifted ? "首领减益（已解除）· " : "首领减益 · ";
+            string prefix = lifted ? "减益（已解除）· " : "减益 · ";
             var tag = NoWrap11(UiKit.Text(p, "ModifierLabel", prefix, 24, y, StageContent16, 50, 19.5f, muted, TextAlignmentOptions.MidlineLeft));
             var name = NoWrap11(UiKit.Text(p, "ModifierName", NameOf(v.modifierId), 24, y, StageContent16, 50, 24, lifted ? muted : CueOn11(p, UiKit.Boss), TextAlignmentOptions.MidlineLeft));
             name.fontStyle = FontStyles.Bold;
@@ -327,7 +322,7 @@ namespace DiceCraft
             // apply. The paragraphs keep the 19.5-unit body size; only when they would run past the card's foot (the
             // "✓ 已通过" line when cleared) do they step down together, never below 19.5 units as drawn (AX-03).
             string hint = lifted ? "" : BossHint112(v.modifierId);
-            string loot = string.IsNullOrEmpty(v.lootKind) ? "终局首领 · 通关即胜利" : "战利品 · " + NameOf(v.lootKind) + "：" + ShortText11(v.lootKind);
+            string loot = string.IsNullOrEmpty(v.lootKind) ? "最后一个首领，打过就通关" : "战利品 · " + NameOf(v.lootKind) + "：" + ShortText11(v.lootKind);
             float start = y, foot = StageHeight16 - (v.cleared ? 62 : 24), floor = Body11(13), size = 19.5f;
             for (int step = 0; ; step++)
             {
@@ -351,7 +346,7 @@ namespace DiceCraft
             // Stage details are hover-only. A plain raycast surface keeps the text out of button navigation.
             var hit = UiKit.Box(p, role + "Details16", 24, y, StageContent16, h, Color.clear, true);
             // The loot text includes the current duplicate policy; boss cues keep their existing rule fallback.
-            string extra = role == "Loot" ? Config.Loot(id).details : Details11(id);
+            string extra = role == "Loot" ? Config.Loot(id).details?.Replace("；", "\n") : Details11(id);
             // V1.1.7 (S2, F2): a boss without extra rules has the short sentence as its whole text; it is said once.
             string brief = ShortText11(id);
             Art07AttachTooltip(hit, "stage-" + id, NameOf(id), extra, extra == brief ? "" : brief, null, "", inDialog);
@@ -368,7 +363,7 @@ namespace DiceCraft
             DrawCycleCards10(p, 86, 96, false);
             // v1.1.2 (RULES_DELTA 3.5, 8): no modifier disables cards by their place, so the dialog no longer asks for a new
             // card order; the boss card above says how to prepare ("应对：…").
-            string hint = endless ? "上一组首领关结算时确定本组首领减益。可提前调构筑，或用破咒符、替罪羊解除" : "章初确定首领减益。可提前调构筑，或用破咒符、替罪羊解除";
+            string hint = (endless ? "上一组的首领关打完，就会定下这一组的减益。" : "首领的减益在每章开始时就定好。") + "想解除它，用破咒符或替罪羊；想换一个，用贿赂首领。";
             UiKit.Text(p, "CycleHint", hint, 86, 560, 1448, 64, 20, LabelOn11(p, UiKit.Muted));
             var close = UiKit.ActionButton(p, "CloseCycle", "知道了", 660, 644, 300, 64, CloseModal, UiKit.Paper);
             close.transform.Find("Label").GetComponent<TextMeshProUGUI>().color = LabelOn11((Image)close.targetGraphic);
@@ -381,9 +376,9 @@ namespace DiceCraft
             switch(itemId)
             {
                 case "I08":return "首领减益已解除";
-                case "I09":return "下一次提交得分 ×2";
-                case "I10":return "下一次提交全部算蓝色（骰面不变）";
-                case "I11":return "第 1 颗锁定骰子朝上的面变成黄金面";
+                case "I09":return "本手提交时，得分 ×2";
+                case "I10":return "本手提交的骰子全部算蓝色（骰面不变）";
+                case "I11":return "第一颗锁定的骰子，朝上的面变成了黄金面";
                 case "I12":return "本关提交栏 +"+(after.stage.capacity-before.stage.capacity)+" 格";
                 // p1.1.1 (W7a): the key ring keeps its remaining uses; choosing the die to unlock is W7b's interaction.
                 case "I13":{var left=after.inventory.FirstOrDefault(i=>i.contentId=="I13");return "一颗已锁定的骰子放回了骰池"+(left==null?"（钥匙串已用完）":"（钥匙串还剩 "+left.usesRemaining+" 次）");}
@@ -426,40 +421,11 @@ namespace DiceCraft
                 case "InterestCapRaised":
                     return long.TryParse(e.detail,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out long maximum)
                         ? "理财顾问：利息上限提高到每关 +"+PlayerNumberFormat.Gold(maximum)
-                        : NameOf("O10")+"："+Config.Service("O10").details;
+                        : NameOf("O10")+"："+ShortText11("O10");
                 default:return null;
             }
         }
         // v1.1 (W09): a card that is no longer owned is described, never shown by its instance id.
         private string NameOfInstance10(string instanceId)=>CardLabel11(instanceId);
-        /// <summary>Handbook rows for the p1.0.0 mechanics, shown under the growth page.</summary>
-        private string[][] HandbookRules10()
-        {
-            var rows=new List<string[]>
-            {
-                new[]{"每章三关",$"普通关、高压关、首领关各一。高压关开始前可以选高压挑战：目标 ×1.5，过关奖励 {Config.stages.First(stage=>stage.riskEnabled).riskReward} 金币（普通 {Config.stages.First(stage=>stage.riskEnabled).normalReward}）。首领关带一个减益，通关后先选战利品，再进商店。"},
-                new[]{"首领减益","减益在每章开始时就定好，选关页和商店的“查看本章”都能看到。从本关开始到结算为止生效。替罪羊、破咒符可以解除它，贿赂首领可以重抽。"},
-                new[]{"封印","封印骰计 0 分，仍算牌型、颜色、红组和位置"},
-                new[]{"失效的卡牌","首领减益可以让一张卡牌本手失效：没有技能、附魔不触发，也不能被百变模仿复制；仍然占栏位，仍然计入控制欲和草根逆袭的张数。下一手重新抽。"},
-                new[]{"战利品与赠礼",$"首领关通关后先选战利品：按种类可以拿 1 到 3 件，也可以整组折现 {Config.lootGoldValue} 金币。杂货郎、铁匠铺每家商店各送一次三选一。"},
-                new[]{"骰面权重","权重越高，越容易掷出这一面。灌铅、配重和镀金可提高权重，上限 "+Config.maxFaceWeight+"\n"+WeightMarkHint114},
-                // p1.1.1: 抛光匠 left this group (it grows with the run's best hand now); 无心插柳 rewrites at settlement.
-                new[]{"骰面养成","点金手、表里同色、潜移默化、见五成群、二三其德、灌铅、养精蓄锐、移花接木在提交计分后永久改写骰面；拔苗助长、大事化小、无心插柳在每关结算时改写。"},
-            };
-            // v1.1.6 (W7a): in endless mode the boss of the group of the next stage, as the cycle panel shows it (the session's
-            // CycleView reads the group's plan); the main line keeps its chapter plan below.
-            if(ViewState?.endless==true&&ViewState.stage!=null)
-            {
-                var boss=Session.CycleView().FirstOrDefault(v=>v.stageKind=="boss"&&!string.IsNullOrEmpty(v.modifierId));
-                if(boss!=null)rows.Add(new[]{"本组首领 · "+NameOf(boss.modifierId),WithBossHint112(ShortText11(boss.modifierId)+"　"+(string.IsNullOrEmpty(boss.lootKind)?"终局首领 · 通关即胜利":"战利品："+NameOf(boss.lootKind)+"："+ShortText11(boss.lootKind)),boss.modifierId)});
-            }
-            else if(ViewState?.cycles!=null&&ViewState.stage!=null)
-            {
-                int cycle=Math.Min(ViewState.cycles.Count-1,(ViewState.stage.stageIndex+(ViewState.stage.settled?1:0))/3);
-                // v1.1.2 (W7 U1): the boss of this chapter with its hint on a line of its own.
-                if(cycle>=0){var plan=ViewState.cycles[cycle];rows.Add(new[]{"本章首领 · "+NameOf(plan.modifierId),WithBossHint112(ShortText11(plan.modifierId)+"　"+(string.IsNullOrEmpty(plan.lootKind)?"终局首领 · 通关即胜利":"战利品："+NameOf(plan.lootKind)+"："+ShortText11(plan.lootKind)),plan.modifierId)});}
-            }
-            return rows.ToArray();
-        }
     }
 }

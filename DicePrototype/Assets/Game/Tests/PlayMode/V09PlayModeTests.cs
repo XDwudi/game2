@@ -109,8 +109,8 @@ namespace DiceCraft.Tests
             Assert.That(preview.controllerBaseAdds.Single(a => a.abilityId == "C55").amount, Is.EqualTo(piled.ToString()));
 
             Click("Handbook"); Click("HandbookRules09");
-            Assert.That(FindActive<TextMeshProUGUI>("Rule09Title1").text, Is.EqualTo("成长值"));
-            Assert.That(FindActive<TextMeshProUGUI>("Rule09Title3").text, Is.EqualTo("留池骰")); Assert.That(FindActive<TextMeshProUGUI>("Rule09Body3").text, Does.Contain("不计分").And.Contain("板凳深度"));
+            // V1.1.8 (DEEP_PAGES 3.3): a rule names no single card; the card says it.
+            Assert.That(HandbookRule118("成长"), Does.Contain("下一手")); Assert.That(HandbookRule118("留池骰"), Does.Contain("不计分"));
             Assert.That(Button("HandbookRules09").interactable, Is.True);
             Click("HandbookHands"); Assert.That(HasActive("HandbookRow_pair"), Is.True); Assert.That(HasActive("Rule09Title1"), Is.False);
             Click("CloseDialog");
@@ -147,7 +147,8 @@ namespace DiceCraft.Tests
             Assert.That(FindActive<TextMeshProUGUI>("SettlementControllerIncome").text, Is.EqualTo("铁饭碗 +3"));
             Assert.That(FindActive<TextMeshProUGUI>("SettlementInterest").text, Is.EqualTo("利息 +8"));
             Assert.That(FindActive<TextMeshProUGUI>("SettlementNetCash").text, Is.EqualTo("+18"));
-            Assert.That(FindActive<TextMeshProUGUI>("SettleGold15").text, Is.EqualTo("金币 40 → 58"));
+            // V1.1.8 (D3): the purse is in the top bar only; the sheet no longer repeats it as "金币 40 → 58".
+            Assert.That(HasActive("SettleGold15"), Is.False); Assert.That(app.Session.State.gold, Is.EqualTo(58));
             Click("SettlementDetailsToggle15");
             Assert.That(FindActive<TextMeshProUGUI>("SettlementInterestDetail").text, Does.Contain("每 5 金币 +1").And.Contain("利滚利：最多 +10"));
             Assert.That(FindActive<TextMeshProUGUI>("OtherChange15_0").text,Does.Contain(app.Config.Controller("C58").displayName));

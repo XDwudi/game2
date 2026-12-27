@@ -386,9 +386,9 @@ namespace DiceCraft.Tests
                         if(offer.sold)
                         {
                             int now=(colour?app.Session.State.colorLevels:app.Session.State.handLevels).Single(l=>l.handId==offer.contentId).level;
-                            Assert.That(flat,Does.StartWith("已升级：当前 Lv."+now).And.Contain(colour?"牌型倍率 +":"倍率 ×").And.Not.Contain("→"));
+                            Assert.That(flat,Does.StartWith("已升到 "+now+" 级").And.Contain(colour?"牌型倍率 +":"倍率 ×").And.Not.Contain("→"));
                         }
-                        else Assert.That(flat,Does.Contain("直接升级：Lv.").And.Contain(colour?"牌型倍率 +":"倍率 ×"));
+                        else Assert.That(flat,Does.StartWith("升到").And.Contain(colour?"牌型倍率 +":"倍率 ×"));
                         break;
                     }
                     case "new_die":

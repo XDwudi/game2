@@ -147,7 +147,7 @@ namespace DiceCraft
             var shortText=UiKit.Text(front,"LootShort15",def.shortText,16,262,w-32,62,20,LabelOn11(front,UiKit.Ink),TextAlignmentOptions.Center);
             shortText.text=BalancedLines11(shortText,def.shortText,w-32);
             var hit=HitArea073(plaque,"LootHover15",0,0,w,cardH,CompleteSettlementReveal07);
-            Art07AttachTooltip(hit,"settlement-loot",def.displayName,def.shortText,def.details,null);
+            Art07AttachTooltip(hit,"settlement-loot",def.displayName,def.shortText,def.details?.Replace("；","\n"),null);
         }
     }
 }

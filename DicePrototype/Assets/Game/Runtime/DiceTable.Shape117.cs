@@ -30,6 +30,7 @@ namespace DiceCraft
             visuals.Remove(id);
             v.root.SetActive(false);
             v.hasDisplayed = false; v.rolling = false; v.layoutMoving = false; v.root.name = "PooledDie";
+            if (v.rollPivot != null) v.rollPivot.gameObject.SetActive(true); // V1.1.8: a veiled die never leaves its veil on the next one
             var spares = SparesOf117(v.shape);
             if (spares.Count < 33) spares.Push(v); else Destroy(v.root);
         }

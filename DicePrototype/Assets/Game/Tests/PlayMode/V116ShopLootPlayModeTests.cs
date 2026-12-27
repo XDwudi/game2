@@ -457,7 +457,7 @@ namespace DiceCraft.Tests
                     var tip = Offer116(shelf[0]).GetComponent<Art07HoverTip>(); tip.show(); Canvas.ForceUpdateCanvases();
                     var sheet = FindActive<RectTransform>("ContentTooltip");
                     Assert.That(Row116(sheet, "MergePreviewTitle116"), Is.EqualTo("购买即合成钻石"));
-                    Assert.That(Row116(sheet, "MergeCashOut116"), Does.StartWith("重复的附魔折成"));
+                    Assert.That(Row116(sheet, "MergeCashOut116"), Does.StartWith("重复的附魔换成"));
                     AssertHoverSeen116(sheet, theme + " merge preview");
                     tip.hide(); Canvas.ForceUpdateCanvases();
                 }
@@ -550,9 +550,9 @@ namespace DiceCraft.Tests
                 yield return WaitToasts116();
                 var tip = Offer116(shelf[0]).GetComponent<Art07HoverTip>(); tip.show(); Canvas.ForceUpdateCanvases();
                 var sheet = FindActive<RectTransform>("ContentTooltip");
-                Assert.That(Row116(sheet, "MergeCashOut116"), Does.StartWith("重复的附魔折成"), id);
+                Assert.That(Row116(sheet, "MergeCashOut116"), Does.StartWith("重复的附魔换成"), id);
                 Assert.That(Row116(sheet, "MergeCount116"), Does.StartWith("买下后：共 2 → 1 张"), id);
-                if (ControllerRules.HasGrowth(id)) Assert.That(Row116(sheet, "MergeGrowth116"), Does.StartWith("成长值取三张中最高的一份"), id);
+                if (ControllerRules.HasGrowth(id)) Assert.That(Row116(sheet, "MergeGrowth116"), Does.StartWith("成长取三张里最高的一份"), id);
                 TestContext.WriteLine(id + ": hover " + V06ScreenRect(sheet) + " in a " + Screen.width + "x" + Screen.height + " window");
                 AssertHoverSeen116(sheet, "merge hover " + id);
                 tip.hide(); Canvas.ForceUpdateCanvases();

@@ -1,10 +1,12 @@
-"""Identity, evidence and gate of p1.1.7. Unity reports are synthetic here; the content checks run on the real project files."""
+"""Identity, evidence and gate of p1.1.7. Unity reports are synthetic here; the content checks run on the project files that shipped."""
 import copy
+import io
 import json
 import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -18,6 +20,9 @@ from tools import v117_release_evidence as evidence
 from tools.quality_check import CheckError
 
 ROOT = package.ROOT
+# V1.1.8 (docs/specs/v118/TEST_CHANGES.md): the project files carry the identity and the texts of p1.1.8 now. What the V1.1.7
+# tools are compared with is the project they shipped, read from that commit; the assertions are unchanged.
+SHIPPED = "5ed382d3ca4c33901af4f5131d199c58a4a31d6c"  # p1.1.7-rc.1
 
 
 def write(root, name, data):
@@ -49,19 +54,18 @@ class Version117Tests(unittest.TestCase):
         self.assertEqual("docs/specs/v117/RELEASE_NOTES.md", publish.NOTES)
 
     def test_editor_code_and_project_settings_carry_the_same_identity(self):
-        # What is staged, not the working copy: ProjectSettings.asset is kept with a local product name in some working copies.
-        def staged(name):
-            return subprocess.check_output(["git", "show", ":DicePrototype/" + name], cwd=ROOT).decode("utf-8-sig")
+        def shipped(name):
+            return subprocess.check_output(["git", "show", SHIPPED + ":DicePrototype/" + name], cwd=ROOT).decode("utf-8-sig")
 
-        native = (ROOT / "DicePrototype/Assets/Game/Editor/PrototypeBuild.cs").read_text("utf-8-sig")
+        native = shipped("Assets/Game/Editor/PrototypeBuild.cs")
         for required in ('ReleaseVersion="p1.1.7"', "Builds/v117/Windows", "Builds/v117/macOS", "evidence/v117/unity/", delivery.GATE_SCHEMA,
                          package.BUILD_SCHEMA, "GoldenScoresV117.json", "GoldenFunctionsV117.json", "identity.saveSchemaVersion!=13"):
             self.assertIn(required, native)
         self.assertNotIn("v116", native)
-        self.assertIn("bundleVersion: 1.1.7\n", staged("ProjectSettings/ProjectSettings.asset"))
-        self.assertIn('ArtVersion="art1.1.7"', (ROOT / "DicePrototype/Assets/Game/UI/GameApp.Art07.cs").read_text("utf-8-sig"))
+        self.assertIn("bundleVersion: 1.1.7\n", shipped("ProjectSettings/ProjectSettings.asset"))
+        self.assertIn('ArtVersion="art1.1.7"', shipped("Assets/Game/UI/GameApp.Art07.cs"))
         for name in ("V072BatchTests.cs", "TestEvidence.cs"):
-            script = (ROOT / "DicePrototype/Assets/Game/Editor" / name).read_text("utf-8-sig")
+            script = shipped("Assets/Game/Editor/" + name)
             self.assertIn(delivery.UNITY_EVIDENCE, script)
             self.assertNotIn("evidence/v116/unity", script)
 
@@ -81,7 +85,11 @@ class Content117Tests(unittest.TestCase):
 
     def test_the_project_content_passes_with_all_three_audits(self):
         self.assertEqual([("v117_config.py", "--check"), ("v116_diamond_text.py", "--check"), ("v117_golden.py", "check")], list(evidence.AUDITS))
-        evidence.check_content(ROOT, delivery.CONFIG, delivery.GOLDEN, delivery.GOLDEN_FUNCTIONS)
+        shipped = subprocess.check_output(["git", "archive", "--format=zip", SHIPPED, "tools", "docs/specs", "DicePrototype/Assets/Game/Data",
+                                           "DicePrototype/Assets/Resources/Data", "evidence/v116/rules", delivery.GOLDEN, delivery.GOLDEN_FUNCTIONS], cwd=ROOT)
+        with tempfile.TemporaryDirectory() as directory:
+            zipfile.ZipFile(io.BytesIO(shipped)).extractall(directory)
+            evidence.check_content(Path(directory), delivery.CONFIG, delivery.GOLDEN, delivery.GOLDEN_FUNCTIONS)
 
     def test_a_failed_audit_blocks(self):
         with self.assertRaisesRegex(ValueError, "missing_tool.py audit failed"):

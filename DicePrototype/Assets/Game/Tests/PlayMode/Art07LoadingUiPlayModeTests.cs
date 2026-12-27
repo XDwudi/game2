@@ -127,7 +127,7 @@ namespace DiceCraft.Tests
                 Assert.That(Directory.GetFiles(saveDirectory,"active-run.json*.legacy-schema*"),Is.Empty,"No archived copy is kept.");
                 // V1.1.7 (S2, F8, decision D8): the menu says once that the older version's run was removed; closed, it is the no-save menu.
                 Assert.That(HasActive("VersionNotice117"),Is.True);Click("DismissVersionNotice117");Assert.That(HasActive("VersionNotice117"),Is.False);
-                Assert.That(InformationText07("SavedSeed"),Is.EqualTo("暂无存档 · 开始你的第一局"));
+                Assert.That(HasActive("SavedSeed"),Is.False,"V1.1.8 (D5): without a run there is nothing to say about one.");
                 yield return app.StartCoroutine(LoadingScreen07("legacy-removed-no-save"));
                 // A worker read failure still keeps the storage policy: a current-version save and its backup stay untouched
                 // and the current-version explanation shows the failure (this part is unchanged from v1.0).

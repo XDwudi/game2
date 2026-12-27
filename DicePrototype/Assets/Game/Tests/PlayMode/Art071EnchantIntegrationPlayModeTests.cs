@@ -116,7 +116,11 @@ namespace DiceCraft.Tests
                     Assert.That(Vector2.Distance(target.center,bounds.center),Is.LessThanOrEqualTo(.75f),"Frame detached from the moving card at "+at);
                     Assert.That(Vector2.Distance(target.size,bounds.size),Is.LessThanOrEqualTo(.75f),"Frame extent lost the actual card size.");
                     Assert.That(cue.GetComponent<CanvasGroup>().alpha,Is.GreaterThan(0));
-                    if(at==.08f)first=target.center;last=target.center;
+                    // V1.1.8 (B6): the bought card flies in as a picture and its own tile stands where it will stay, so the movement is
+                // the picture's; it ends on the tile, inside the same frame.
+                var picture=app.canvas.GetComponentsInChildren<RectTransform>(true).Single(r=>r.name=="CommittedOldMeshes"&&r.GetComponentInParent<Art07TransactionMotion>(true).IsPlaying);
+                Vector2 flown=RectTransformUtility.WorldToScreenPoint(null,picture.position);
+                if(at==.08f)first=flown;last=flown;if(at==.28f)Assert.That(Vector2.Distance(flown,target.center),Is.LessThan(1.5f),"The picture ends on the card's own place.");
                     if(at==.20f)
                     {
                         Click("Pause");float stopped=cue.NormalizedTime;EnchantEffectsTick071(.25f);
@@ -125,7 +129,7 @@ namespace DiceCraft.Tests
                     }
                     EnchantCheckpoint071(state,saved,sequence);
                 }
-                Assert.That(Vector2.Distance(first,last),Is.GreaterThan(3),"The real normal purchase rise must actually move; Reduced-only coverage would miss this regression.");
+                Assert.That(Vector2.Distance(first,last),Is.GreaterThan(3),"The real normal purchase must actually move; Reduced-only coverage would miss this regression.");
                 app.SkipVisual();Assert.That(app.ActiveEnchantmentSources071,Is.Empty);
                 Assert.That(app.TransactionVisualPlaying07,Is.False);Assert.That(app.Session.Busy,Is.False);
                 Assert.That(FindActive<RectTransform>("Controller_"+acquired.instanceId).GetComponent<CanvasGroup>().alpha,Is.EqualTo(1));

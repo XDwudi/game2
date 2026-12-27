@@ -255,9 +255,9 @@ namespace DiceCraft.Tests
                         var scene=W11Scene(W11Cards3,Enumerable.Range(0,count).Select(i=>i%6+1).ToArray(),"rb",0,true,items:0);for(int i=0;i<count;i+=2)A2MakeEight(scene,i,i%8+1);
                         scene.inventory.Add(new OwnedItem{instanceId="ITEM_"+(app.Session.State.nextItemSerial+20).ToString("D5"),contentId="I03"});
                         W11Apply(scene);yield return W11Settle();string what=theme+" "+count;
-                        // The frame of a selected die, to compare with.
-                        app.Session.TogglePending(scene.dice[0].dieId);app.Refresh();yield return W11Settle();
-                        var selected=V06ScreenRect(FindActive<RectTransform>("PendingRing"+scene.dice[0].dieId));Click("Clear");yield return W11Settle();
+                        // The place of the first die in the pool, to compare with (V1.1.8 A2: a selected die stands in the tray, so its own
+                        // frame is no longer around the die in the pool).
+                        var place=V06ScreenRect(FindActive<RectTransform>("Die_"+scene.dice[0].dieId));
                         OpenRemoteItem();yield return W11Settle();
                         var frames=new List<Rect>();
                         foreach(var die in scene.dice)
@@ -267,7 +267,8 @@ namespace DiceCraft.Tests
                             var edge=V06ScreenRect((RectTransform)board.Find("TargetEdge"));Assert.That((edge.min-frame.min).magnitude+(edge.max-frame.max).magnitude,Is.LessThan(1),what+": the drawn edge is the frame");
                             if(frames.Any(f=>f.Overlaps(frame)))Assert.Fail(what+": two targets overlap");frames.Add(frame);
                         }
-                        Assert.That((frames[0].min-selected.min).magnitude+(frames[0].max-selected.max).magnitude,Is.LessThan(1),what+": the frame of 已选");
+                        Assert.That((frames[0].center-place.center).magnitude,Is.LessThan(14*app.canvas.scaleFactor),what+": around the die's own place");
+                        Assert.That(frames[0].width<=place.width+24*app.canvas.scaleFactor&&frames[0].height<=place.height+24*app.canvas.scaleFactor,Is.True,what+": no wider than that place");
                         var dialog=FindActive<RectTransform>("Dialog");Assert.That(dialog.anchoredPosition,Is.EqualTo(new Vector2(496,-496)));Assert.That(dialog.sizeDelta,Is.EqualTo(new Vector2(1280,400)));
                         // A click on the frame chooses the die, and the frame keeps its place.
                         Click("RemoteBoard"+scene.dice[0].dieId);yield return null;var again=V06ScreenRect(FindActive<RectTransform>("RemoteBoard"+scene.dice[0].dieId));

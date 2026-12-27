@@ -129,7 +129,8 @@ namespace DiceCraft.Tests
             // "版本与构建" page. The label must not come back; every remaining label keeps the original glyph checks.
             Assert.That(HasActive("Version"), Is.False, "Version and build numbers belong only to the version page.");
             Assert.That(HasActive("LockHint"), Is.False);
-            foreach (string id in new[] { "Subtitle", "MenuRules", "MenuLabel", "SavedSeed" }) labels.Add(FindActive<TextMeshProUGUI>(id));
+            // V1.1.8 (D5): the line about the saved run is there only when there is one.
+            foreach (string id in new[] { "Subtitle", "MenuRules", "MenuLabel", "SavedSeed" }.Where(id => id != "SavedSeed" || app.Session.State != null)) labels.Add(FindActive<TextMeshProUGUI>(id));
             foreach (string id in MenuTableButtons071.Where(id=>id!="ContinueRun"||app.Session.State!=null))
             {
                 var button = Button(id); Rect bounds = ExtraBounds07((RectTransform)button.transform);
