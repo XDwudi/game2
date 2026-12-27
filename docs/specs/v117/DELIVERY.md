@@ -113,7 +113,7 @@ python -m unittest discover -s tests
 python tools/v114_resolution.py run --phase after --theme default --size 1600x900 --size 1366x768 --size 1280x720 --run-id pre-freeze-default
 ```
 
-不是十一档都量时返回码总不是 0，看 `report.json` 的 `findings`，应当是空的。然后按主题提交配置、黄金样例、测试、记录和文档。`git status` 里不能剩下工程、工具、测试的改动。记下这个提交，下文叫冻结提交。
+返回码 0 才算过，这时状态写 INCOMPLETE 是正常的，因为没有量满十一档。不是 0 时，`report.json` 的 `findings`（量出的问题）和 `integrity`（没跑成或证据不全的档）都要看。然后按主题提交配置、黄金样例、测试、记录和文档。`git status` 里不能剩下工程、工具、测试的改动。记下这个提交，下文叫冻结提交。
 
 ## 3. 写构建身份
 
@@ -172,7 +172,7 @@ python tools/v114_resolution.py index-themes $reports --out evidence/v117/review
 - 输出：每套一份 `report.json`，索引 `evidence/v117/review/matrices.json`。共用的驱动沿用 V1.1.4 的目录名和标题。
 - `run` 自己总会返回 1：大窗口里桌面原图不够大，要放大，按 V1.1.4 的规定只登记、不算缺陷。`background_sampling.py` 逐张核对放大的确实是桌面和菜单托盘的原图，`summarize` 再用它的结果重算。以 `summarize` 的返回码为准。
 - 算过：六次 `summarize` 和索引的返回码都是 0。
-- 失败：`REPORT.md` 和 `report.json` 的 `findings` 里剩下的都是真问题，例如 `RES02` 是字的墨迹不到 13 像素。单套可以换一个 `--run-id` 重跑，再重做索引。要改代码就从第 2 步重来。
+- 失败：`report.json` 的 `integrity` 不空，是有的档没跑成或证据不全；`findings` 里剩下的都是真问题，例如 `RES02` 是字的墨迹不到 13 像素。单套可以换一个 `--run-id` 重跑，再重做索引。要改代码就从第 2 步重来。
 
 ## 6. 三个 .NET 宿主、Python 全套、PDB 审计
 

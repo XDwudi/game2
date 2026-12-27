@@ -1,0 +1,35 @@
+{
+  "version": "p1.1.7",
+  "cp1": {
+    "status": "approved",
+    "authority": "user",
+    "at": "2026-12-26",
+    "quote": "都行",
+    "decision": {
+      "path": "docs/STATE.md",
+      "row": "| CP1 | [画面确认页](../evidence/v117/cp1/CP1.html)：商店、新局面板、八面骰的默认风格，4 条要用户定 | **用户 2026-12-26 全部同意**，原话“都行”：商店分区和改名、特性卡与代价文字照现在的样子；八面骰下方那一面倒着的 6 不加下划线；掷地有声不算 8 点，临时骰和鎏金骰仍是六面骰 |"
+    },
+    "reviewPack": {
+      "path": "evidence/v117/cp1/CP1.html",
+      "sha256": "644d272e96d5e262033cc97b9a1e5d7782f5c4b6986aea3893129eb8c232b9e4"
+    }
+  },
+  "independentReview": {
+    "reviewer": "q2_release_review",
+    "implementers": [
+      "Claude (coordination, specification, integration and fixes)",
+      "Opus implementation agents (S1, S2, R1, G1, N1, A2, P1)",
+      "Codex (eight-sided die model)"
+    ],
+    "independent": true,
+    "readOnly": true,
+    "sourceCommit": "1817abd6a51e8a32669335026ed9f06db99d3130",
+    "specification": "passed",
+    "productionQuality": "passed",
+    "report": {
+      "path": "evidence/v117/review/final.md",
+      "sha256": "acfa8426e4184cd10b041186ad1ea13b37481d0e49c1f5f772c68bf54d3c0d25"
+    },
+    "at": "2026-12-27"
+  }
+}

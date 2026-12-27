@@ -60,9 +60,21 @@
 - 在 Mac 上同时开两份游戏时，通关记录可能互相覆盖，已按代码改正，还没有在 Mac 真机上验证。Windows 上只有记录的锁文件异常时才会遇到，也一并改正。
 - 画面右下角不再显示 `Development Build`。
 
+## 已知问题
+
+- 特性卡计分后，右上角的倍率会挡住卡名的一部分，直到下一次掷骰。黄金骰组一手提交 4 个黄金面时最明显，“金玉满堂”后三个字会被挡住上半截。得分没有错。
+- 在商店里打开设置时，被设置窗口边缘切到的文字会暂时不显示，关上设置就恢复。
+
 ## 安装
 
 - Windows x64 请完整解压后运行 `DicePrototype.exe`，保留同目录的游戏数据和 DLL。
 - macOS Universal 请完整解压并保留整个 `DicePrototype.app`。面向 Intel 和 Apple 芯片，由 Windows 交叉构建，使用临时签名，未经 Developer ID 签名或公证。Mac 真机启动和 Metal 画面尚未验证。
 
 试玩反馈请附骰组、难度、关卡、画面风格、分辨率，以及“版本与构建”中的技术信息。特别想知道：换一套骰组以后，你的打法有没有跟着变；在商店里能不能一眼分清道具和服务、买骰子和改骰面。
+
+## 下载校验
+
+| 文件 | 大小 | SHA-256 |
+| --- | ---: | --- |
+| `DicePrototype-p1.1.7-win-x64.zip` | 416.83 MiB | `dffbc6290e9cccece98be5d1b418d278d775485149c0baaabaa4fcc024cd47ea` |
+| `DicePrototype-p1.1.7-macos-universal.zip` | 424.07 MiB | `824589d821ecdecbc9108fb3cd795ca0c0099951c3e02c52f1f177d1c90ca2f1` |
