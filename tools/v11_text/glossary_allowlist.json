@@ -24,7 +24,7 @@
     {
       "rule": "dev-engine-label",
       "file": "DicePrototype/Assets/Game/UI/GameApp.Art07Settings.cs",
-      "location": "191:45",
+      "location": "195:45",
       "text": "调试口令",
       "reason": "UI_REWRITES §2.13、§2.15。DrawDebugAccess07 仅在 DebugAccessVisible11 为真时绘制，默认设置不显示开发者入口。"
     },

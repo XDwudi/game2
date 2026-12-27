@@ -76,7 +76,8 @@ namespace DiceCraft
             var cost = NoWrap11(UiKit.Text(cell, "SetCost117", "", inset, ty, inner, line, small, ink, TextAlignmentOptions.TopLeft)); cost.lineSpacing = -14;
             cost.text = CostLines117(cost, v.costLine, inner); Condense117(cost, inner);
             cost.rectTransform.sizeDelta = new Vector2(inner, Mathf.Ceil(cost.GetPreferredValues(cost.text, inner, Mathf.Infinity).y) + 2);
-            float foot = UiKit.ReadableSize114(16, 13.2f), footLine = Line11(foot);
+            // 17 units as in V1.1.6: at 16 the ink was 12 px in a 1600x900 window, under the 13 px of RES02.
+            float foot = UiKit.ReadableSize114(17, 13.2f), footLine = Line11(foot);
             // V1.1.7 N1C: how a closed set opens is the smallest line of the cell and the one a new player needs: it is not muted.
             var record = NoWrap11(UiKit.Text(cell, "SetRecord", v.record, inset, h - footLine - 5, inner, footLine, foot, LabelOn11(face), TextAlignmentOptions.MidlineLeft)); Condense117(record, inner);
             if (!v.unlocked) foreach (var graphic in cell.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;

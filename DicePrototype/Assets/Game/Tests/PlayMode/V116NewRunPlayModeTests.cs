@@ -145,6 +145,8 @@ namespace DiceCraft.Tests
                 foreach (var label in cell.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrEmpty(t.text) && t.name != "Label" && t.name != "FaceNumeral117"))
                 {
                     SeenLabel116(label, scope + " " + id + "/" + label.name, errors);
+                    // The full runs use 1080p and 720p. A 1600x900 window shows the 1080p sizes at 5/6: 14 px letters need 16.8 units there.
+                    if (app.canvas.scaleFactor > .99f && label.fontSize < 16.8f) errors.Add(scope + " " + id + "/" + label.name + " is " + label.fontSize + " units, under 14 px at 1600x900");
                     if (row != null && W11bGlyphRects(label).Any(g => W13Overlap(g, ScreenRect115(row)))) errors.Add(scope + " " + id + "/" + label.name + " runs into the dice");
                     if (!Inside115(ScreenRect115(label.rectTransform), cellRect)) errors.Add(scope + " " + id + "/" + label.name + " leaves its cell");
                 }

@@ -107,7 +107,13 @@ python tools/replay_v117.py --check-inputs
 python -m unittest discover -s tests
 ```
 
-一项都不许失败。然后按主题提交配置、黄金样例、测试、记录和文档。`git status` 里不能剩下工程、工具、测试的改动。记下这个提交，下文叫冻结提交。
+一项都不许失败，等它跑完再提交。上次冻结之后改过界面的字号或布局，另外先量三档容易出问题的小窗口，六套风格各一次（换掉 `--theme` 和 `--run-id`）：
+
+```powershell
+python tools/v114_resolution.py run --phase after --theme default --size 1600x900 --size 1366x768 --size 1280x720 --run-id pre-freeze-default
+```
+
+不是十一档都量时返回码总不是 0，看 `report.json` 的 `findings`，应当是空的。然后按主题提交配置、黄金样例、测试、记录和文档。`git status` 里不能剩下工程、工具、测试的改动。记下这个提交，下文叫冻结提交。
 
 ## 3. 写构建身份
 
@@ -131,6 +137,8 @@ powershell -File tools/unity_windowed_tests.ps1 -GameView 1920x1080 -Log "$logs\
 powershell -File tools/unity_windowed_tests.ps1 -GameView 1280x720 -Log "$logs\play-720.log"
 ```
 
+先做第 5 步再做这一步更省时间：全量测试只有 1080p 和 720p 两档，别的窗口大小的问题只有第 5 步查得出来，查出来就要从第 2 步重来。两步的证据不分先后，第 6 步的 PDB 审计在两步之后就行。
+
 前两条不要加 `-quit`，它们自己退出。后两条开真实窗口，跑的时候不要动鼠标键盘。四条都不带筛选。
 
 - 输出在 `evidence/v117/unity/`：`discovery-EditMode.json`、`discovery-PlayMode.json`，三份 `nunit-<时间>.xml` 和各自的 `.binding.json`。
@@ -150,17 +158,21 @@ foreach ($mode in "EditMode","PlayMode") { "$mode " + (Get-Content "evidence\v11
 
 ```powershell
 foreach ($t in "default","swiss","sancai","comic","deco","glass") {
+    $d = "artifacts/cache/v114/resolution/after/freeze-$short-v117-$t"
     python tools/v114_resolution.py run --phase after --theme $t --run-id "freeze-$short-v117-$t"
-    if ($LASTEXITCODE) { throw $t }
     git checkout -- DicePrototype/Assets/Game/Fonts/DiceChineseFallback.asset
+    python tools/art_v114/background_sampling.py $d --out "$d/backgrounds.json"
+    python tools/v114_resolution.py summarize $d --decisions "$d/backgrounds.json"
+    if ($LASTEXITCODE) { throw $t }
 }
 $reports = "default","swiss","sancai","comic","deco","glass" | ForEach-Object { "artifacts/cache/v114/resolution/after/freeze-$short-v117-$_/report.json" }
 python tools/v114_resolution.py index-themes $reports --out evidence/v117/review/matrices.json
 ```
 
 - 输出：每套一份 `report.json`，索引 `evidence/v117/review/matrices.json`。共用的驱动沿用 V1.1.4 的目录名和标题。
-- 算过：六次和索引的返回码都是 0。
-- 失败：单套可以换一个 `--run-id` 重跑，再重做索引。要改代码就从第 2 步重来。
+- `run` 自己总会返回 1：大窗口里桌面原图不够大，要放大，按 V1.1.4 的规定只登记、不算缺陷。`background_sampling.py` 逐张核对放大的确实是桌面和菜单托盘的原图，`summarize` 再用它的结果重算。以 `summarize` 的返回码为准。
+- 算过：六次 `summarize` 和索引的返回码都是 0。
+- 失败：`REPORT.md` 和 `report.json` 的 `findings` 里剩下的都是真问题，例如 `RES02` 是字的墨迹不到 13 像素。单套可以换一个 `--run-id` 重跑，再重做索引。要改代码就从第 2 步重来。
 
 ## 6. 三个 .NET 宿主、Python 全套、PDB 审计
 

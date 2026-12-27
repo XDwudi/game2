@@ -97,6 +97,10 @@ namespace DiceCraft
             const float edge=8;
             float x=ClearLeadingGlyphs114(310-edge,96-edge,984+edge)+edge;
             var p=Art07Modal("设置",x,96,1618-x,888,"settings16");
+            // V1.1.7: the shop now has words at both sides of this window. As behind the pickers, a word its edge would cut is
+            // moved clear of it, or left out while the window is open.
+            pickerBackdrop114=!inMenu&&ViewState?.phase=="Shop"?UiKit.Component<PickerBackdrop114>(p.Find("FrameShadow114").gameObject):null;
+            if(pickerBackdrop114!=null)pickerBackdrop114.Fit(main);
             Color panelText=LabelOn11(p,UiKit.TextColor),panelMuted=LabelOn11(p,UiKit.Muted);
             string[] tabs={"声音","画面","操作与辅助"};
             for(int i=0;i<tabs.Length;i++)

@@ -256,7 +256,8 @@ namespace DiceCraft
         }
     }
 
-    // Lives on the pooled picker paper. Deactivating the paper restores its background immediately.
+    // Lives on the pooled picker paper, and since V1.1.7 on the settings window over the shop. Deactivating the paper restores
+    // its background immediately.
     internal sealed class PickerBackdrop114 : MonoBehaviour
     {
         private readonly System.Collections.Generic.List<(CanvasGroup group, float alpha)> suppressed =

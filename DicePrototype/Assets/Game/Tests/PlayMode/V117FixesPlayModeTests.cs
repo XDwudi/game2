@@ -732,6 +732,44 @@ namespace DiceCraft.Tests
             Assert.That(HasActive("VersionNotice117"), Is.False);
         }
 
+        // ================================================================== the settings window over the shop
+        /// <summary>V1.1.7 (freeze): no word that shows beside the settings window over the shop is cut by the window's edge, which
+        /// would leave a strip of a letter or a digit on its own; every word is back when the window closes.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator PLAY_V117_TheSettingsWindowOverTheShopCutsNoWord()
+        {
+            var errors = new List<string>();
+            yield return W14Load(W14ShopFixture(false));
+            foreach (string theme in ScreenThemes24)
+            {
+                app.ApplyTheme11(theme); RefreshLayout11(); yield return Art073Settle(.3f);
+                TextMeshProUGUI[] Words() => W14Main.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => t.isActiveAndEnabled && !t.canvasRenderer.cull && !string.IsNullOrWhiteSpace(t.text)
+                    && (t.GetComponent<CanvasGroup>() == null || t.GetComponent<CanvasGroup>().alpha > .01f)).ToArray();
+                // The box of a letter without the clear rim its quad has for the distance field.
+                Rect Ink(TextMeshProUGUI t, TMP_CharacterInfo c)
+                {
+                    float rim = c.fontAsset.atlasPadding * c.scale; Vector2 a = t.transform.TransformPoint(c.bottomLeft + new Vector3(rim, rim)), b = t.transform.TransformPoint(c.topRight - new Vector3(rim, rim));
+                    return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
+                }
+                string Place(TextMeshProUGUI t) => t.transform.parent.name + "/" + t.name + " " + t.text.Replace("\n", " / ");
+                var before = Words().Select(Place).OrderBy(w => w, StringComparer.Ordinal).ToArray();
+                Click("Pause"); Click("Settings"); yield return W11Settle();
+                var window = ScreenRect115(FindActive<RectTransform>("FrameShadow114")); int beside = 0;
+                foreach (var word in Words())
+                {
+                    var letters = word.textInfo.characterInfo.Take(word.textInfo.characterCount).Where(c => c.isVisible).Select(c => Ink(word, c)).ToArray();
+                    bool under = letters.Any(g => g.Overlaps(window)), outside = letters.Any(g => !Inside115(g, window, 0));
+                    if (under && outside) errors.Add(theme + ": the window cuts " + Place(word));
+                    if (outside && !under && letters.Any(g => g.yMax > window.yMin && g.yMin < window.yMax)) beside++;
+                }
+                if (beside < 8) errors.Add(theme + ": only " + beside + " words are left beside the window");
+                Click("SettingsDone"); if (HasActive("Resume")) Click("Resume"); yield return W11Settle();
+                var after = Words().Select(Place).OrderBy(w => w, StringComparer.Ordinal).ToArray();
+                if (!before.SequenceEqual(after)) errors.Add(theme + ": the shop's words are not back: " + string.Join("; ", before.Except(after).Concat(after.Except(before))));
+            }
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+
         // ================================================================== F9: item cells
         /// <summary>The slices of a small framed cell read the master at one scale (a coarser middle was the blurred cross over
         /// the icon).</summary>
