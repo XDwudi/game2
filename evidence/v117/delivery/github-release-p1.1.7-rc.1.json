@@ -1,0 +1,101 @@
+{
+  "schema": "v117-release-1",
+  "plan": {
+    "schema": "v117-release-plan-1",
+    "tag": "p1.1.7-rc.1",
+    "title": "骰子构筑 v1.1.7 试玩版（p1.1.7-rc.1）",
+    "branch": "codex/v1.1.7",
+    "target": "5ed382d3ca4c33901af4f5131d199c58a4a31d6c",
+    "prerelease": true,
+    "sourceCommit": "1817abd6a51e8a32669335026ed9f06db99d3130",
+    "identity": {
+      "releaseVersion": "p1.1.7",
+      "artVersion": "art1.1.7",
+      "sourceCommit": "1817abd6a51e8a32669335026ed9f06db99d3130",
+      "contentConfigVersion": "p1.1.7",
+      "contentConfigSha256": "1e5a2c9693a3e3bbe3ca81853de1ceca1cde788ac3b5cbbb1c5baea22225b809",
+      "saveSchemaVersion": 13,
+      "goldenCaseSetSha256": "71ea9a3a41c2182a474a48e6efe5e6c223642e6402669da8953ada14da885033",
+      "goldenFunctionSetSha256": "6c58195363889c529da56d8626f47d94203bd40bcf2ca8f48abcd2baab0ad53c",
+      "unityEditorVersion": "6000.6.7f1",
+      "backend": "Mono"
+    },
+    "gateSha256": "9285c5da3769cdc9fe83ce36c271fedf670ee376281288517446a572de38beaf",
+    "notes": {
+      "path": "docs/specs/v117/RELEASE_NOTES.md",
+      "sha256": "467d5bf1e097f95aaaf17a14bf7b182b063b6b7bc38a6f9db53a3b25f1e404b8"
+    },
+    "independentReview": {
+      "path": "evidence/v117/review/final.md",
+      "sha256": "acfa8426e4184cd10b041186ad1ea13b37481d0e49c1f5f772c68bf54d3c0d25"
+    },
+    "approvals": {
+      "path": "evidence/v117/review/approvals.json",
+      "sha256": "b032dc37c3077041fefa1a82def040cf8b3debdd58e50e5f07bcb0dcd151f15b"
+    },
+    "windowsReplays": {
+      "path": "evidence/v117/replays/final/index.json",
+      "sha256": "97d5db12b8fdab9ce7109f7efd0b5c0fdc51a714bb0679df84c662b58a2db278"
+    },
+    "assets": [
+      {
+        "name": "DicePrototype-p1.1.7-win-x64.zip",
+        "bytes": 437074430,
+        "sha256": "dffbc6290e9cccece98be5d1b418d278d775485149c0baaabaa4fcc024cd47ea",
+        "platform": "windows",
+        "buildGuid": "38c6abc46ee246fa9f1b39a93f1168dc",
+        "packageReceipt": {
+          "path": "evidence/v117/packages/DicePrototype-p1.1.7-win-x64.zip.json",
+          "sha256": "dfe05533384d6a04036aaeb773760a6e7e5c434d38f35fa5999b461fbbf95860"
+        },
+        "buildReport": {
+          "path": "evidence/v117/unity/build-windows-38c6abc46ee246fa9f1b39a93f1168dc.json",
+          "sha256": "67156853ffb1b5c72a50ba93e9ae51dba09657cf4e08e0fccfe65ad51f291bb8"
+        },
+        "nativeBuildReport": {
+          "path": "evidence/v117/unity/build-windows-38c6abc46ee246fa9f1b39a93f1168dc.buildreport",
+          "sha256": "d87f34e928d06edf12f77994eaab9a862c9448686fd5725ce007d912c80732a7"
+        }
+      },
+      {
+        "name": "DicePrototype-p1.1.7-macos-universal.zip",
+        "bytes": 444665759,
+        "sha256": "824589d821ecdecbc9108fb3cd795ca0c0099951c3e02c52f1f177d1c90ca2f1",
+        "platform": "macos",
+        "buildGuid": "fce38e52876d4c429f444c676a78d75a",
+        "packageReceipt": {
+          "path": "evidence/v117/packages/DicePrototype-p1.1.7-macos-universal.zip.json",
+          "sha256": "43c41d174c43eddc88b25c7945c42470d7476d8db90bc33f5d47bca3c2e2dd48"
+        },
+        "buildReport": {
+          "path": "evidence/v117/unity/build-macos-fce38e52876d4c429f444c676a78d75a.json",
+          "sha256": "3925b100d0be593a66b88b2d079734f37d2e8e95934572b9269ce45aa718c4bc"
+        },
+        "nativeBuildReport": {
+          "path": "evidence/v117/unity/build-macos-fce38e52876d4c429f444c676a78d75a.buildreport",
+          "sha256": "84aea2fde5c89b24b73f1d4547b3306f2f402878d340d9ee1e70817aca6cf472"
+        }
+      }
+    ]
+  },
+  "planSha256": "de95b4c800110ca17bce92937be95e169ca8ed439a080b1058d5a18ef304f694",
+  "releaseId": 499399453,
+  "url": "https://github.com/XDwudi/game2/releases/tag/p1.1.7-rc.1",
+  "tag": "p1.1.7-rc.1",
+  "target": "5ed382d3ca4c33901af4f5131d199c58a4a31d6c",
+  "assets": [
+    {
+      "name": "DicePrototype-p1.1.7-win-x64.zip",
+      "id": 951491827,
+      "bytes": 437074430,
+      "remoteDownloadSha256": "dffbc6290e9cccece98be5d1b418d278d775485149c0baaabaa4fcc024cd47ea"
+    },
+    {
+      "name": "DicePrototype-p1.1.7-macos-universal.zip",
+      "id": 951665624,
+      "bytes": 444665759,
+      "remoteDownloadSha256": "824589d821ecdecbc9108fb3cd795ca0c0099951c3e02c52f1f177d1c90ca2f1"
+    }
+  ],
+  "utc": "2026-12-27T11:18:15.657399+00:00"
+}

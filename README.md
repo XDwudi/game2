@@ -1,10 +1,10 @@
 # 人工主导的 AI 游戏开发框架
 
-**骰子构筑 V1.1.6 试玩候选版已发布。** 拿到第三张同名一星卡时自动合成钻石卡。标准骰组通关后解锁另外五组，打过第 24 关还可进入无尽模式。**从 V1.1.5 升级需要开新局。** 旧版进行中的对局会清除，请先在旧版打完或备份存档。正式通关记录归入标准骰组。
+**骰子构筑 V1.1.7 试玩候选版已发布。** 起始骰组换了一批：除标准骰组外，每套都有一条整局有效的特性，新增一套八面骰（1～8 点）。商店分成六个区，道具和服务、买骰子和改骰面不再放在一起。**从 V1.1.6 升级需要开新局。** 第一次启动会清除旧版没打完的对局，请先在旧版打完或备份存档。通关记录和无尽记录保留。
 
-[Windows x64 · 446.25 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-win-x64.zip) · [macOS Universal · 484.75 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.6-rc.1/DicePrototype-p1.1.6-macos-universal.zip) · [预发行页](https://github.com/XDwudi/game2/releases/tag/p1.1.6-rc.1) · [安装、存档和校验值](docs/specs/v116/RELEASE_NOTES.md)
+[Windows x64 · 416.83 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.7-rc.1/DicePrototype-p1.1.7-win-x64.zip) · [macOS Universal · 424.07 MiB](https://github.com/XDwudi/game2/releases/download/p1.1.7-rc.1/DicePrototype-p1.1.7-macos-universal.zip) · [预发行页](https://github.com/XDwudi/game2/releases/tag/p1.1.7-rc.1) · [安装、存档和校验值](docs/specs/v117/RELEASE_NOTES.md)
 
-这套框架由人决定游戏创意与体验，AI 在明确的任务、专业工具和验收要求下制作。当前原型使用 Unity 6000.6.7f1，配置版本为 `p1.1.6`，存档结构为 12。玩家可从主菜单或暂停菜单切换六套主题。桌面目标为 Windows x64 和 macOS Universal，移动端待验证。[当前状态](docs/STATE.md) · [版本开发记录](docs/tasks/P0-V116.md)
+这套框架由人决定游戏创意与体验，AI 在明确的任务、专业工具和验收要求下制作。当前原型使用 Unity 6000.6.7f1，配置版本为 `p1.1.7`，存档结构为 13。玩家可从主菜单或暂停菜单切换六套主题。桌面目标为 Windows x64 和 macOS Universal，移动端待验证。[当前状态](docs/STATE.md) · [版本开发方案](docs/specs/v117/DEV_PLAN.md)
 
 核心约定：按阶段验证风险，先做可玩的原型，再做达到目标品质的代表性片段，最后扩大生产。AI 交付必须有可检查的成果与证据；质量不由工作时长、token 数或 agent 数量决定。
 
@@ -12,7 +12,7 @@
 
 ## 当前原型
 
-当前候选标签为 `p1.1.6-rc.1`，源码冻结在 `fb4260def`。自动化测试、六套主题各 11 档窗口、Windows 解压包 13 局回放及独立复核均通过。Mac 包含 Intel 和 Apple 芯片两种架构，使用临时签名，尚未在真机验证启动、Gatekeeper 和 Metal 画面。两包在预发行后已再次完整回下载校验。CP2 等待用户试玩。[下载验证](evidence/v116/delivery/verified-p1.1.6-rc.1.json) · [独立报告](evidence/v116/review/final.md) · [实测与构建](docs/specs/v116/POST_CP1.md) · [V1.1.5](https://github.com/XDwudi/game2/releases/tag/p1.1.5-rc.1) · [V1.1.4](https://github.com/XDwudi/game2/releases/tag/p1.1.4-rc.1)
+当前候选标签为 `p1.1.7-rc.1`，源码冻结在 `1817abd6a`。自动化测试、六套主题各 11 档窗口、Windows 解压包 14 局回放及独立复核均通过。Mac 包含 Intel 和 Apple 芯片两种架构，使用临时签名，尚未在真机验证启动、Gatekeeper 和 Metal 画面。两包在公开前已完整回下载校验。CP2 等待用户试玩。[下载验证](evidence/v117/delivery/verified-p1.1.7-rc.1.json) · [独立报告](evidence/v117/review/final.md) · [冻结、构建与发布步骤](docs/specs/v117/DELIVERY.md) · [V1.1.6](https://github.com/XDwudi/game2/releases/tag/p1.1.6-rc.1) · [V1.1.5](https://github.com/XDwudi/game2/releases/tag/p1.1.5-rc.1) · [V1.1.4](https://github.com/XDwudi/game2/releases/tag/p1.1.4-rc.1)
 
 ### V1.1 历史候选版
 
