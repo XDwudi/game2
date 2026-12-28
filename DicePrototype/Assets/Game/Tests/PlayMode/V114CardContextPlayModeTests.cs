@@ -122,7 +122,7 @@ namespace DiceCraft.Tests
             Row("Description",copy.effect);
             for(int i=0;i<copy.tips.Length;i++)Row("Tip114_"+i,copy.tips[i]);
             // v1.1.6 (W7c; TEST_CHANGES W7C-02): C47 is a unique one-star card: its unique line and its diamond preview.
-            Row("Unique116",DiceCraft.Presentation.CardFaceView116.UniqueNote(app.Config, 1));
+            Row("Unique116",DiceCraft.Presentation.CardFaceView116.UniqueWord+"卡："+DiceCraft.Presentation.CardFaceView116.UniqueNote(app.Config, 1));
             Row("DiamondPreviewTitle116","钻石效果预览");
             Row("DiamondPreview116",JsonUtility.FromJson<DiceCraft.Presentation.CardFaceView116.Catalog>(Resources.Load<TextAsset>("Data/CardText114").text).cards.Single(c=>c.id==copy.id).diamond.effect);
             if(hand!=null)Row("ThisHand114",hand);
@@ -308,7 +308,9 @@ namespace DiceCraft.Tests
             // A '7' in C47's mechanic is unrelated to its seven-gold offer. Look for a quote/price,
             // not a repeated numeral, and include scroll content even before scrolling it into view.
             var literal=new Regex(@"(?:价格|买价|售价|支付)\s*[：:]?\s*\d+|(?<!\d)"+Regex.Escape(quote)+@"\s*金币");
-            var matches=labels.SelectMany(t=>literal.Matches(t.text).Cast<Match>().Select(m=>(label:t,text:m.Value))).ToArray();
+            // V1.1.8 (DEEP_PAGES 4): the buying button says what it takes; beside it the page names the price once.
+            Assert.That(Button("ConfirmPurchase").GetComponentInChildren<TextMeshProUGUI>().text,Is.EqualTo("花 "+quote+" 金币购买"));
+            var matches=labels.Where(t=>t.transform.parent.name!="ConfirmPurchase").SelectMany(t=>literal.Matches(t.text).Cast<Match>().Select(m=>(label:t,text:m.Value))).ToArray();
             Assert.That(matches.Length,Is.EqualTo(1),string.Join(" / ",matches.Select(m=>m.label.name+"="+m.text)));
             var body=matches[0].label;
             Assert.That(body.name,Is.EqualTo("PriceBody"));

@@ -123,7 +123,7 @@ namespace DiceCraft.Tests
             ClickDie("D001");
             var wave=app.Config.Consumable("I10");
             Assert.That(InformationText07("ValueSourcesBody"),Does.Contain(wave.displayName+"："+wave.shortText));
-            Assert.That(InformationText07("ProbabilitySourcesBody"),Is.EqualTo("骰面权重（下表已计入）"));
+            Assert.That(InformationText07("ProbabilitySourcesBody"),Is.EqualTo("骰面的权重。右边的概率已经算上。"));
             Assert.That(InformationText07("LayersBody"),Does.Contain("红色").And.Contain("蓝色"));
             Click("CloseDialog");Assert.That(StateJson(),Is.EqualTo(state));CollectionAssert.AreEqual(disk,File.ReadAllBytes(app.SaveLocation));
         }

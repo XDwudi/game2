@@ -367,9 +367,9 @@ namespace DiceCraft.Tests
             app.Refresh(); yield return null;
             W11Invoke("NoteFormalRecord111", stdWin);
             Assert.That(W11Call<string>("UnlockNotice115", stdWin), Is.EqualTo(" · 已解锁 " + second + " · 其余骰组已开放"));
-            Assert.That(FindActive<TextMeshProUGUI>("MenuRecord111").text, Is.Not.Null);
+            // V1.1.8 (D5): the line says what there is, so before the redraw there is none, and without a highest hand it is the tier alone.
             app.Refresh(); yield return null;
-            Assert.That(FindActive<TextMeshProUGUI>("MenuRecord111").text, Does.EndWith(" · 最高通关 " + first));
+            Assert.That(FindActive<TextMeshProUGUI>("MenuRecord111").text, Does.EndWith("最高通关 " + first));
             // A red first-tier win: compared with red's own record (0), not the standard set's (1).
             var redWin = Won116("red", "D1"); redWin.runId = "w7d-red";
             W11Invoke("NoteFormalRecord111", redWin);
@@ -379,15 +379,15 @@ namespace DiceCraft.Tests
             // The menu reads the remembered set without a saved run.
             PlayerPrefs.SetString(GameApp.StartingSetPref116, "red"); app.Refresh(); yield return null;
             var line = FindActive<TextMeshProUGUI>("MenuRecord111");
-            Assert.That(line.text, Does.EndWith(" · 最高通关 " + first + "（" + red + "）")); VisibleText115(line, "menu record");
+            Assert.That(line.text, Does.EndWith("最高通关 " + first + "（" + red + "）")); VisibleText115(line, "menu record");
             PlayerPrefs.SetString(GameApp.StartingSetPref116, "pairs"); app.Refresh(); yield return null;
-            Assert.That(FindActive<TextMeshProUGUI>("MenuRecord111").text, Does.Not.Contain("最高通关"), "pairs has cleared nothing");
+            Assert.That(HasActive("MenuRecord111") ? FindActive<TextMeshProUGUI>("MenuRecord111").text : "", Does.Not.Contain("最高通关"), "pairs has cleared nothing");
             // A saved red run: the menu reads its set.
             PlayerPrefs.SetString(GameApp.StartingSetPref116, "std");
             yield return OpenNewRun116(); Click("StartingSet_red"); SeedField117().text = "11608"; Click("StartNew"); yield return WaitForIdle();
             Click("Pause"); yield return null; Click("MainMenu"); yield return Art073Settle(.3f);
             Assert.That(app.Session.State.startingSetId, Is.EqualTo("red"));
-            Assert.That(FindActive<TextMeshProUGUI>("MenuRecord111").text, Does.EndWith(" · 最高通关 " + first + "（" + red + "）"));
+            Assert.That(FindActive<TextMeshProUGUI>("MenuRecord111").text, Does.EndWith("最高通关 " + first + "（" + red + "）"));
         }
         private T W11Call<T>(string method, params object[] args)
             => (T)typeof(GameApp).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(app, args);

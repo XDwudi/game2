@@ -189,7 +189,8 @@ namespace DiceCraft.Tests
             // 指定升级 lists every hand with its example.
             yield return W14Load(ShopBoundaryFixture());
             Click("Study"); yield return Art073Settle(.3f);
-            yield return CheckPipTileEdges115("study", failures, FindActive<RectTransform>("StudyList"));
+            // V1.1.8 (DEEP_PAGES 1): the examples of this page are all drawn as shaped dice; a plain tile is checked where there is one.
+            yield return CheckPipTileEdges115("study", failures, FindActive<RectTransform>("StudyList"), required: false);
             HairlinesDrawn115("study", failures, "Lip");
             Click("CloseDialog"); yield return Art073Settle(.2f);
             Assert.That(failures, Is.Empty, string.Join("\n", failures.Take(40)));

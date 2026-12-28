@@ -267,7 +267,7 @@ namespace DiceCraft.Tests
                             var edge=V06ScreenRect((RectTransform)board.Find("TargetEdge"));Assert.That((edge.min-frame.min).magnitude+(edge.max-frame.max).magnitude,Is.LessThan(1),what+": the drawn edge is the frame");
                             if(frames.Any(f=>f.Overlaps(frame)))Assert.Fail(what+": two targets overlap");frames.Add(frame);
                         }
-                        Assert.That((frames[0].center-place.center).magnitude,Is.LessThan(14*app.canvas.scaleFactor),what+": around the die's own place");
+                        Assert.That((frames[0].center-place.center).magnitude,Is.LessThan(5*app.canvas.scaleFactor),what+": around the die's own place");
                         Assert.That(frames[0].width<=place.width+24*app.canvas.scaleFactor&&frames[0].height<=place.height+24*app.canvas.scaleFactor,Is.True,what+": no wider than that place");
                         var dialog=FindActive<RectTransform>("Dialog");Assert.That(dialog.anchoredPosition,Is.EqualTo(new Vector2(496,-496)));Assert.That(dialog.sizeDelta,Is.EqualTo(new Vector2(1280,400)));
                         // A click on the frame chooses the die, and the frame keeps its place.

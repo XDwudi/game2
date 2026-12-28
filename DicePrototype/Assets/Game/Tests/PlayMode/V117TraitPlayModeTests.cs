@@ -291,8 +291,8 @@ namespace DiceCraft.Tests
                     double limit = Time.unscaledTimeAsDouble + 2; while (!HasActive("ContentTooltip") && Time.unscaledTimeAsDouble < limit) yield return null; yield return Art073Settle(.3f);
                     var sheet = FindActive<RectTransform>("ContentTooltip"); var rows = sheet.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrWhiteSpace(t.text)).OrderByDescending(t => V06ScreenRect(t.rectTransform).yMax).ToArray(); string all = scope + ": " + string.Join(" | ", rows.Select(t => t.text));
                     Assert.That(rows[0].text, Is.EqualTo(name), all); Assert.That(rows[1].text, Is.EqualTo(GameApp.TraitRule117), all);
-                    Assert.That(rows.Single(t => t.name == "Description").text, Is.EqualTo(effect), all);
-                    if (reading != null) Assert.That(rows.Any(t => t.text == reading), Is.True, all + " / " + reading);
+                    Assert.That(rows.Single(t => t.name == "Description").text.Replace("\n", ""), Is.EqualTo(effect), all);
+                    if (reading != null) Assert.That(rows.Any(t => t.text.Replace("\n", "") == reading), Is.True, all + " / " + reading);
                     Assert.That(rows.Any(t => t.text.Contains("唯一") || t.text.Contains("钻石") || t.text.Contains("售价") || t.text.Contains("再得") || t.text.Contains("普通")), Is.False, all);
                     var order = app.canvas.GetComponentsInChildren<Graphic>(false); foreach (var row in rows) W13GlyphCheck(row, scope + " hover", order, errors);
                     if (!Inside115(V06ScreenRect(sheet), new Rect(0, 0, Screen.width, Screen.height), 0)) errors.Add(scope + ": the hover leaves the screen");

@@ -19,7 +19,7 @@ namespace DiceCraft.Tests
     ///   W8A-1 the reward "钻石升级" (L7) shows its picture on the boss receipt and on the picker page, and the boss stage card's
     ///         reward row names it (the stage cards draw no reward pictures for any kind);
     ///   W8A-2 the won page's endless block shows the endless-entry picture on its left, its texts to the right, nothing cut;
-    ///   W8A-3 the red set's text on the new-run panel keeps "1、2、4点" on one line.
+    ///   W8A-3 the red set's text on the new-run panel keeps "1、2、4 点" on one line.
     /// Each picture is seen: the right sprite, inside its owner and the window, opaque, and it adds stable pixels to the frame
     /// (captured with it, without it, with it again). Before every screenshot nothing is fading or playing over the screen:
     /// no dialog fading in or out, no notice, no hover, no settlement, loot, transaction, boss or stage-card motion.
@@ -238,14 +238,14 @@ namespace DiceCraft.Tests
             Assert.That(app.SelectedNewRunSet116, Is.EqualTo("red"));
             CheckNewRun116("red", "red", errors);
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
-            // v1.1.7 (N1-C): the text of the chosen set stands beside its name, all of it on one line, "1、2、4点" of the red set too.
+            // v1.1.7 (N1-C): the text of the chosen set stands beside its name, all of it on one line, "1、2、4 点" of the red set too.
             foreach (var set in app.Config.startingSets)
             {
                 Click("StartingSet_" + set.id); yield return Art073Settle(.2f);
                 var text = FindActive<TextMeshProUGUI>("NewRunSetText117");
                 Assert.That(text.text, Is.EqualTo(set.shortText), set.id);
                 text.ForceMeshUpdate(); Assert.That(text.textInfo.lineCount, Is.EqualTo(1), set.id + " on one line: " + text.text);
-                if (set.id == "red") Assert.That(text.text, Does.Contain("1、2、4点"));
+                if (set.id == "red") Assert.That(text.text, Does.Contain("1、2、4 点"));
             }
             Click("StartingSet_red"); yield return Art073Settle(.3f);
             yield return ShotW8a116("newrun-sets", true);

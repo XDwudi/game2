@@ -82,11 +82,17 @@ namespace DiceCraft
                 var r=rows[i];
                 var row=UiKit.FlatButton(list,"HandbookRow_"+r.handId,"",i/lines*(columnW+gap),i%lines*(height+gap),columnW,height,()=>{art07HandSelection=r.handId;ShowHandbook();});
                 var back=(Image)row.targetGraphic;back.sprite=UiKit.Template("ui_frame_block");back.type=back.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
-                back.color=r==selected?UiKit.Gold:Tint118(.07f);
+                back.color=Tint118(.07f);
+                if(r==selected)
+                {
+                    // The chosen row looks like a chosen cell of the upgrade pages; a full gold face would read as the page's main button.
+                    UiKit.Box(row.transform,"SelectionWash118",3,3,columnW-6,height-6,new Color(UiKit.Gold.r,UiKit.Gold.g,UiKit.Gold.b,.16f)).GetComponent<Image>().raycastTarget=false;
+                    UiKit.Outline(row.transform,"Selection118",0,0,columnW,height,UiKit.Gold,3);
+                }
                 bool chosen=preview!=null&&(preview.chosenGroupId==r.handId||r.handId=="straight"&&preview.straightMult100>0);
                 if(Primary(r))UiKit.Box(row.transform,"Structure",4,10,4,height-20,UiKit.Teal);
                 // A hand the dice or the tray cannot make now is printed pale; the panel says why.
-                Color full=r==selected?LabelOn11(back):LabelOn11(back,UiKit.Ink),print=r.canForm||r==selected?full:PaperMuted071;
+                Color full=LabelOn11(back,UiKit.Ink),print=r.canForm||r==selected?full:PaperMuted071;
                 float nameW=PreferredWidth11(r.displayName,24)*1.04f+4,x=16;
                 PickerText114(row.transform,"Name",r.displayName,new Rect(x,6,Mathf.Min(nameW,210),36),24,print,true,true);x+=Mathf.Min(nameW,210)+8;
                 if(r.level>0)
@@ -205,6 +211,7 @@ namespace DiceCraft
         private string[][] HandbookRules118()
         {
             var set=Config.StartingSet(ViewState?.startingSetId);var risk=Config.stages.First(stage=>stage.riskEnabled);
+            string chapter=ViewState?.endless==true?"查看本组":"查看本章",adviser=NameOf("O10");
             var rows=new List<string[]>
             {
                 new[]{"加成","所有“加成 +X”先加在一起，再乘一次：+2、+1.5、+0.5 合计 4，得分就 ×5。写着“得分 ×N”的卡牌，每张各自再乘一次。"},
@@ -213,10 +220,10 @@ namespace DiceCraft
                 new[]{"没用完的投掷","提交时每剩 1 次投掷，基础分 +"+Config.bonusPerUnusedRoll+"。"},
                 new[]{"成长","有些卡牌会越来越强，涨的部分从下一手开始算。卖掉就没了；同名的卡牌各自成长。"},
                 new[]{"每章三关",$"普通关、高压关、首领关各一。高压关可以接受挑战：目标 ×1.5，过关奖励从 {risk.normalReward} 变成 {risk.riskReward} 金币。"},
-                new[]{"首领减益",$"首领关带一个减益，每章开始就定好，在“查看关卡”里能看到。破咒符、替罪羊可以解除，贿赂首领可以重抽。过关后先选战利品，也可以整组换成 {Config.lootGoldValue} 金币。"},
+                new[]{"首领减益",$"首领关带一个减益，每章开始就定好，在商店的“{chapter}”里能看到。破咒符、替罪羊可以解除，贿赂首领可以重抽。过关后先选战利品，也可以整组换成 {Config.lootGoldValue} 金币。"},
                 new[]{"封印","被封印的骰子不计分，仍算牌型、颜色、红组和位置。"},
                 new[]{"失效的卡牌","技能、附魔和成长都暂停，也不能被模仿；仍占栏位，仍算一张卡牌。每手重新抽。"},
-                new[]{"过关的金币",$"过关奖励，加上没用完的提交次数（每次 {Config.goldPerUnusedSubmission} 金币），再加利息：每存 {Config.interestDivisor} 金币得 1 金币，每关最多 {Config.maxInterestPrincipal/Config.interestDivisor} 金币。"},
+                new[]{"过关的金币",$"过关奖励，加上没用完的提交次数（每次 {Config.goldPerUnusedSubmission} 金币），再加利息：每存 {Config.interestDivisor} 金币得 1 金币，每关最多 {Config.maxInterestPrincipal/Config.interestDivisor} 金币，“{adviser}”和一些卡牌能提高。"},
                 new[]{"卡牌栏位",$"开局 {set.initialControllerSlots} 个，最多 {set.maxOrdinaryControllerSlots} 个。带“不占栏位”附魔的卡牌不占，最左边的一张养成卡也不占。所有卡牌加起来最多 {Config.maxControllerInstances} 张。"},
                 new[]{"养成卡","会永久改写骰面的卡牌。每改写 "+Config.cultivationFacesPerSaleBonus+" 个面，卖价 +1，最多 +"+Config.cultivationMaxSaleBonus+"。有这些："+string.Join("、",Config.controllers.Where(c=>c.isCultivation).Select(c=>c.displayName))+"。"},
                 new[]{"权重","权重越高，越容易掷出这一面，最高 "+Config.maxFaceWeight+"。配重、镀金和一些卡牌会提高权重。\n"+WeightMarkHint114},
@@ -308,6 +315,8 @@ namespace DiceCraft
                 {
                     var tray=UiKit.Box(cell,"Tray",(w-266)*.5f,190,266,34,Color.white).GetComponent<Image>();tray.sprite=UiKit.Template("ui_tray_front");tray.type=tray.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
                     UiKit.Text(tray.transform,"Number","1",6,0,36,34,17,LabelOn11(tray,UiKit.Muted),TextAlignmentOptions.Center);
+                    // The bar of this style is as black as the cell behind it: an edge shows where it is.
+                    if(ThemeId11=="swiss")UiKit.Outline(tray.transform,"TrayEdge118",0,0,266,34,UiKit.Muted,2);
                 }
                 DieView073(cell,"StyleDie","style-"+i,die,(w-240)*.5f,14,240,196,1.5f,true,false);
                 if(i==6||i==7)

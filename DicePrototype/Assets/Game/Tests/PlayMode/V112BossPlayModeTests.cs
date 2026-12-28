@@ -592,7 +592,9 @@ namespace DiceCraft.Tests
                     foreach(var r in h.currentResults.Where(r=>r.hasRolled))
                     {
                         // V1.1.8 (A2): a selected die stands in its place of the tray like a locked one, its tag in the band above it.
-                        string at=scope+" "+r.dieId;bool locked=h.orderedLockedIds.Contains(r.dieId)||app.Session.PendingIds.Contains(r.dieId);
+                        // One too many for the tray stays in the pool, with "已选 N" beside its tag.
+                        int chosen=Array.IndexOf(app.Session.PendingIds,r.dieId);bool excess=chosen>=s.stage.capacity-h.orderedLockedIds.Count;
+                        string at=scope+" "+r.dieId;bool locked=h.orderedLockedIds.Contains(r.dieId)||chosen>=0&&!excess;
                         if(!HasActive("Die_"+r.dieId))continue; // another page of the pool or of the slots
                         var chip=app.canvas.GetComponentsInChildren<RectTransform>(false).FirstOrDefault(t=>t.name=="PipFlipTag112_"+r.dieId&&t.gameObject.activeInHierarchy);
                         if(chip==null){failures.Add(at+": no 按 x 计 tag");continue;}
@@ -606,6 +608,9 @@ namespace DiceCraft.Tests
                             // The body of a pool die ends 63.5 units per unit of scale below its centre; its hit is 136 x scale + 14 tall.
                             float scale=(hit.height/unit-14)/136,bodyBottom=hit.center.y-63.5f*scale*unit;
                             if(tag.yMax>bodyBottom+unit)failures.Add(at+": the pool tag "+tag+" reaches into the die (body ends at "+bodyBottom+")");
+                            var pending=app.canvas.GetComponentsInChildren<RectTransform>(false).FirstOrDefault(t=>t.name=="PendingTag11_"+r.dieId&&t.gameObject.activeInHierarchy);
+                            if(excess!=(pending!=null))failures.Add(at+": 已选 "+(pending==null?"missing":"shown"));
+                            if(pending!=null&&W13Overlap(tag,V06ScreenRect(pending)))failures.Add(at+": the tag runs onto the selection tag");
                         }
                         report.Add(at+": '"+text.text+"' "+tag);
                     }
@@ -630,6 +635,12 @@ namespace DiceCraft.Tests
                     app.Refresh();yield return W11Settle();
                     Tags(scope+" ten selected");
                     yield return V112Shot("u9-flip-ten-"+theme+"-"+font);
+                    app.Session.ClearPending();
+                    // Three locked and five places left: the sixth selected die finds none.
+                    foreach(var die in app.Session.State.dice.Where(d=>!app.Session.State.hand.orderedLockedIds.Contains(d.dieId)).Take(6))app.Session.TogglePending(die.dieId);
+                    app.Refresh();yield return W11Settle();
+                    Assert.That(HasActive("PendingTag11_"+app.Session.PendingIds.Last()),Is.True,"the die too many");
+                    Tags(scope+" ten, one too many");
                     app.Session.ClearPending();
                 }
                 RefreshLayout11();app.ApplyTheme11(GameTheme.DefaultId);

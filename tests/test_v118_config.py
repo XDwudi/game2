@@ -168,6 +168,10 @@ class V118ConfigTests(unittest.TestCase):
         for boss in self.cfg["bossModifiers"]:
             if "封印" in boss["shortText"]:
                 self.assertRegex(boss["shortText"] + boss["details"], "不计分，仍算牌型", boss["id"])
+        # What the session asks for before the item can be used (GameSession.Submission, I04 and I05).
+        items = {i["id"]: i for i in self.cfg["consumables"]}
+        self.assertIn("要有没锁的骰子带最大点，而且还能掷", items["I04"]["details"])
+        self.assertIn("要有没锁的骰子带 1 点，而且还能掷", items["I05"]["details"])
         boss = {b["id"]: b for b in self.cfg["bossModifiers"]}
         for bid in ("B06", "B37"):   # an enchantment that frees the slot keeps working
             self.assertRegex(boss[bid]["description"], "不占栏位(除外|的附魔仍有效)", bid)
@@ -175,6 +179,27 @@ class V118ConfigTests(unittest.TestCase):
         self.assertIn("付不起就不能重掷", boss["B12"]["details"])
         self.assertIn("涨的部分减半", boss["B35"]["shortText"])
         self.assertIn("“大数致胜”、“小数出奇”的概率也看原来的点数", boss["B40"]["details"])
+
+    def test_a_button_that_a_text_names_is_there(self):
+        ui = "".join(p.read_text("utf-8-sig") for p in (ROOT / "DicePrototype/Assets/Game/UI").glob("*.cs"))
+        named = set(re.findall("“(查看[^”]+)”", json.dumps([self.cfg, self.catalog], ensure_ascii=False)))
+        self.assertTrue(named)
+        for name in named | {"查看本组"}:
+            self.assertIn(f'"{name}"', ui)
+        self.assertNotIn("查看关卡", "\n".join(line.split("//")[0] for line in ui.splitlines()))
+
+    def test_no_row_separator_is_left_in_a_text(self):
+        for where, row in stars(self.catalog):
+            self.assertNotIn("/", "".join([row["effect"], *row["tips"], *row["more"]]), where)
+            for tag in (row["faceValue"], row["faceText"]):   # two amounts of one tag: "金币 +4 / +2"
+                self.assertNotRegex(tag, r"^\s*/|/\s*$", where)
+        for group in ("controllers", *self.groups, "startingSets", "difficulties"):
+            for e in self.cfg[group]:
+                for field in ("shortText", "details", "description", "hint"):
+                    self.assertNotIn("/", e.get(field) or "", e["id"])
+        self.assertEqual(["后半"], v118_text.rows("/ 后半"))
+        self.assertEqual([], v118_text.rows("/"))
+        self.assertEqual(["一", "二"], v118_text.rows("一 / / 二 /"))
 
     def test_measures_and_hand_names(self):
         whole = json.dumps([self.cfg[g] for g in ("controllers", *self.groups, "startingSets", "difficulties")] + [self.catalog], ensure_ascii=False)
@@ -186,7 +211,7 @@ class V118ConfigTests(unittest.TestCase):
         good = lambda text: v118_text.card_text(next(v118_text.lines(text, 6)), True)
         self.assertEqual("每次提交后，金币 +4。", good(row)["effect"])
         for bad in (row.replace("每次提交后，金币 +{1¦4}。", "每次提交后，金币 +{1¦4}"), row.replace("| 每次提交后 |", "| " + "长" * 17 + " |"),
-                    row.replace("先算分", "长" * 29), row.replace("先算分", "金币 +4"), row.replace("{1¦4} |", "{1¦4 |"), row.replace(" | 先算分", "")):
+                    row.replace("先算分", "长" * 29), row.replace("先算分", "金币 +4"), row.replace("先算分", "先/后"), row.replace("{1¦4} |", "{1¦4 |"), row.replace(" | 先算分", "")):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 good(bad)
 

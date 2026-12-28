@@ -269,7 +269,8 @@ namespace DiceCraft.Tests
                     foreach(string theme in styles)foreach(int text in texts)
                     {
                         app.ApplyTheme11(theme);RefreshLayout11();yield return null;Canvas.ForceUpdateCanvases();
-                        foreach(string label in new[]{"BuildTitle14","ControllerCapacity07","OwnedControllersTitle","OwnedItemsTitle"})
+                        // V1.1.8 (D6): the hint about the order is there from the second card on.
+                        foreach(string label in new[]{"BuildTitle14","ControllerCapacity07","OwnedControllersTitle","OwnedItemsTitle"}.Where(l=>l!="OwnedControllersTitle"||app.Session.State.controllers.Count>1))
                             Inside20Z2(theme+" "+text+"% "+(full?"full":"common")+" shop",FindActive<TextMeshProUGUI>(label),null,Clearance,report,failures);
                     }
                     RefreshLayout11();

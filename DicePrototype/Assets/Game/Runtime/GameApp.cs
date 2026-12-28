@@ -90,7 +90,8 @@ namespace DiceCraft
             if (IsControllerDragging) CancelControllerDrag();
             EndDieDrag118();
             UiKit.Clear(main); table.Hide(); visibleDice.Clear(); dieCenters.Clear(); controllerRects.Clear();lockedSlotRects07.Clear();traySlots118.Clear();dieScales118.Clear();
-            if(inMenu || ViewState==null) { inMenu=true; HideHighScore073(); ApplyTableMood11(); ClearScore11(); Menu(); if(Session.HasPendingSave)SaveFailure(); return; }
+            if(inMenu || ViewState==null) { inMenu=true; TakeUpSelection118(); EndMotion118(); HideHighScore073(); ApplyTableMood11(); ClearScore11(); Menu(); if(Session.HasPendingSave)SaveFailure(); return; }
+            TakeUpSelection118();
             Header();
             switch(ViewState.phase)
             {

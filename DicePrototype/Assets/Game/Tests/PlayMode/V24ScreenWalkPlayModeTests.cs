@@ -245,6 +245,7 @@ namespace DiceCraft.Tests
                 case "save-failure": expected="RetrySave"; break;
                 case "settings-display": expected="ApplyDisplay"; break;
                 case "settings-confirm": expected="ConfirmDisplay"; break;
+                case "guide-1": expected="GuideNext118"; break; // V1.1.8 (C): 继续 is all there is to do; the page under it is veiled
                 case "startup": case "notice-full": expected=""; break;
                 case "select-busy": case "select-save-pending":
                     expected="";break;
@@ -253,7 +254,7 @@ namespace DiceCraft.Tests
                 case "settings-0": case "settings-1": case "settings-2": case "settings-themes":
                 case "handbook-hands": case "handbook-colours": case "handbook-rules": case "shop-handbook":
                 case "chapter-intel": case "dice-styles": case "version": case "quit": case "load-recovery":
-                case "guide-1": case "guide-2": case "guide-3": case "guide-4":
+                case "guide-2": case "guide-3": case "guide-4":
                 case "hint-0": case "hint-1": case "hint-2":
                     expected=""; break;
                 default: return null;

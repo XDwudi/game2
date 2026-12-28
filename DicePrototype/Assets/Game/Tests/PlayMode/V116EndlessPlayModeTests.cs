@@ -260,7 +260,7 @@ namespace DiceCraft.Tests
             Assert.That((s.phase, s.endlessStoppedAt, s.EndlessStagesCleared()), Is.EqualTo((GameSession.EndlessEndedPhase, stoppedAt, cleared)));
             var title = FindActive<TextMeshProUGUI>("EndTitle"); Assert.That(title.text, Is.EqualTo("通关 · 无尽止步第 " + stoppedAt + " 关")); Visible116(title, "stopped title");
             Assert.That(HasActive("FailureReasonTag"), Is.True);
-            var message = FindActive<TextMeshProUGUI>("EndMessage"); Assert.That(message.text, Does.StartWith("提交次数用完，本关未达标\n距离本关目标还差 ")); VisibleText115(message, "reason");
+            var message = FindActive<TextMeshProUGUI>("EndMessage"); Assert.That(message.text, Does.StartWith("提交次数用完了。\n离目标还差").And.EndsWith("分。")); VisibleText115(message, "reason");
             var where = FindActive<TextMeshProUGUI>("EndWhere15"); Assert.That(where.text, Is.EqualTo(EndlessView116.StoppedWhere(app.Config, stoppedAt, s.stage.risk))); Visible116(where, "where it stopped");
             Assert.That(where.text, Does.StartWith("无尽第 " + stoppedAt + " 关 · 第 " + ((stoppedAt - 1) / 3 + 1) + " 组 · "));
             var record = FindActive<TextMeshProUGUI>("EndlessRecord116"); Assert.That(record.text, Is.EqualTo(recordLine)); Visible116(record, "record line");

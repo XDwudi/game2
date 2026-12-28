@@ -81,7 +81,7 @@ namespace DiceCraft
             else
             {
                 bool noDice = ViewState.failureReason == "NoDice", noPermanent = ViewState.failureReason == "NoPermanentDice";
-                string reason = noDice ? "没有骰子可用了。" : noPermanent ? "已过关，永久骰用完了" : "提交次数用完了。";
+                string reason = noDice ? "没有骰子可用了。" : noPermanent ? "永久骰用完了。" : "提交次数用完了。";
                 string tag = noDice ? "骰子用完" : noPermanent ? "没有骰子" : "未达标";
                 float tagH = 56;
                 var reasonTag = UiKit.Rect(paper, "FailureReasonTag", 40, 136, 220, tagH);
@@ -90,9 +90,11 @@ namespace DiceCraft
                 var delta = BigInteger.Max(0, ExactScoreMath.Parse(ViewState.stage.target) - ExactScoreMath.Parse(ViewState.stage.score));
                 // v1.1.2 (RULES_DELTA 4.6): under 独木桥 the stage score was the best single hand.
                 bool bestHand = !ViewState.stage.modifierNullified && ControllerRules.ModifierHas(Config, ViewState.stage.modifierId, "BestHandOnly");
-                string second = bestHand ? "\n最高的一手离目标还差 " + CompactScore(delta.ToString()) + " 分。" : "\n离目标还差 " + CompactScore(delta.ToString()) + " 分。";
+                string gap = CompactScore(delta.ToString());
+                gap = (gap.StartsWith("约", StringComparison.Ordinal) ? "" : " ") + gap + (char.IsDigit(gap[gap.Length - 1]) || gap.EndsWith(">", StringComparison.Ordinal) ? " 分。" : "分。");
+                string second = noPermanent ? "\n这一关过了，但没有永久骰，开不了下一关。" : (bestHand ? "\n最高的一手离目标还差" : "\n离目标还差") + gap;
                 // v1.1.6 (W7a, M3 T-03): stopped after clearing a stage without a permanent die left: the next stage could not start.
-                if (stopped && noPermanent) second = "\n" + StageLabel116(ViewState.stage.stageIndex) + "已通过，没有永久骰开始下一关。";
+                if (stopped && noPermanent) second = "\n" + StageLabel116(ViewState.stage.stageIndex) + "过了，但没有永久骰，开不了下一关。";
                 // The stopped page keeps the stamp's corner free (the message ends at 1096).
                 message = UiKit.Text(paper, "EndMessage", reason + second, 276, 136, stopped ? 820 : 1052, 96, 26, ink);
                 if (stopped) DrawEndlessStopLines116(paper, 236, ink, muted);

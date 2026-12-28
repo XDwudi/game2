@@ -175,7 +175,7 @@ namespace DiceCraft.Tests
         /// held only as a diamond - and 少数派 held as a diamond and once (the one-star count shows). Tags and borders are the
         /// session's case of each card and are seen; the two borders differ in measured pixels; the light runs at every
         /// speed and nothing waits for it; the merge's hover previews the merge. Then the loot of the same shop says
-        /// "选择即合成钻石", a claim turns the shelf's copy into a merge at once, and a sale takes the reminder away.
+        /// "领取即合成钻石", a claim turns the shelf's copy into a merge at once, and a sale takes the reminder away.
         /// Writes "reminders-shelf", "merge-hover" and "reminders-loot".
         /// </summary>
         [UnityTest, Timeout(300000)] public IEnumerator PLAY_W7B_1_TheFourRemindersOnTheShelfAndInTheLoot()
@@ -263,7 +263,7 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>
-        /// W7B-1 in the loot: the loot of a boss shop with a card held twice (选择即合成钻石), once, only as a diamond, and not at all,
+        /// W7B-1 in the loot: the loot of a boss shop with a card held twice (领取即合成钻石), once, only as a diamond, and not at all,
         /// seen; a claim of another card closes the group and every reminder leaves the cards not taken. Writes "reminders-loot".
         /// </summary>
         [UnityTest, Timeout(300000)] public IEnumerator PLAY_W7B_1_TheFourRemindersInTheLoot()
@@ -274,7 +274,7 @@ namespace DiceCraft.Tests
             yield return W7bOpen116(s);
             Assert.That(app.LootPage15, Is.True);
             var errors = new List<string>();
-            var cases = new[] { (loot[0], ReminderLevel116.Merge, "选择即合成钻石"), (loot[1], ReminderLevel116.Held, "已有 1 张"), (loot[2], ReminderLevel116.DiamondOnly, "已有钻石"), (loot[3], ReminderLevel116.None, (string)null) };
+            var cases = new[] { (loot[0], ReminderLevel116.Merge, "领取即合成钻石"), (loot[1], ReminderLevel116.Held, "已有 1 张"), (loot[2], ReminderLevel116.DiamondOnly, "已有钻石"), (loot[3], ReminderLevel116.None, (string)null) };
             string prior = app.ThemeId11;
             try
             {
@@ -695,7 +695,7 @@ namespace DiceCraft.Tests
                 tip.hide();
                 inspect.onClick.Invoke(); yield return null; Canvas.ForceUpdateCanvases();
                 Assert.That(Text10("SkillTitle"), Is.EqualTo(claimed ? "效果 · 钻石" : "效果"));
-                Assert.That(Text10("CurrentBody"), Does.Contain("当前 " + reading));
+                Assert.That(Text10("CurrentBody"), Does.Contain(reading).And.Not.Contain("当前"));
                 W11Invoke("CloseModal"); yield return Settle116(true, false);
             }
 

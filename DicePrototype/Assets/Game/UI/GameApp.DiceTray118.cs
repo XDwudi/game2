@@ -365,7 +365,7 @@ namespace DiceCraft
                 var shadow=UiKit.Box(main,"DragShadow118",drag.at.x-w*.5f+12,drag.at.y+50*drag.scale-w*.25f+20,w,w*.5f,Color.white).GetComponent<Image>();
                 shadow.sprite=shade;shadow.type=Image.Type.Simple;shadow.raycastTarget=false;
             }
-            int k=0;
+            int k=slotPage*8; // the riders are the dice of the page of the tray that is shown (a debug tray has more than one)
             for(int i=0;i<8;i++){var dots=main.Find("EmptySlot"+(slotPage*8+i));if(dots!=null)dots.localScale=Vector3.one;}
             foreach(var rider in drag.riders)
             {
@@ -396,7 +396,8 @@ namespace DiceCraft
                     var chosen=Session.PendingIds;Session.ClearPending();
                     float duration=table.LayoutDuration;table.LayoutDuration=.10f;
                     try{Send(new SessionCommand{kind=CommandKind.Reorder,dieIds=order.ToArray()});}finally{table.LayoutDuration=duration;}
-                    if(chosen.Length>0&&Session.SelectPending(chosen))Refresh();
+                    // A save that failed takes no selection: it waits for the retry or the way back (TakeUpSelection118).
+                    if(chosen.Length>0){if(Session.SelectPending(chosen))Refresh();else heldSelection118=chosen;}
                 }
                 else RedrawAfterDrag118();
             }
@@ -414,6 +415,14 @@ namespace DiceCraft
                 presentationAudio07?.PlayCue("SFX_UI_PRESS");RedrawAfterDrag118();
             }
             Fly118(from,drag.id);
+        }
+        private string[] heldSelection118;
+        /// <summary>The selection put down for a reorder whose save failed, once that save is settled; nothing in the menu.</summary>
+        private void TakeUpSelection118()
+        {
+            if(heldSelection118==null||!inMenu&&Session.HasPendingSave)return;
+            var held=heldSelection118;heldSelection118=null;
+            if(!inMenu)Session.SelectPending(held);
         }
         private void RedrawAfterDrag118(){float duration=table.LayoutDuration;table.LayoutDuration=.10f;try{Refresh();}finally{table.LayoutDuration=duration;}}
         /// <summary>Ends the drag itself: nothing is sent and nothing is redrawn.</summary>

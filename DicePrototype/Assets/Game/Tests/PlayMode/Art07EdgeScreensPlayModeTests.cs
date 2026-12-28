@@ -167,7 +167,7 @@ namespace DiceCraft.Tests
                 Assert.That(FindActive<TextMeshProUGUI>("EndTitle").text,Is.EqualTo(kind=="win"?"24 关全部通过":"这一局结束了"));
                 string message=FindActive<TextMeshProUGUI>("EndMessage").text;
                 if(kind=="submissions")Assert.That(message,Does.Contain("提交次数用完"));
-                if(kind=="temporary")Assert.That(message,Does.StartWith("已过关，永久骰用完了\n"));
+                if(kind=="temporary")Assert.That(message,Is.EqualTo("永久骰用完了。\n这一关过了，但没有永久骰，开不了下一关。"));
                 if(kind=="no-dice")Assert.That(message,Does.Contain("没有骰子可用了"));
                 Assert.That(FindActive<TextMeshProUGUI>("EndStats").text,Does.Contain("调试对局"));
                 Assert.That(ResultValue15("EndDuration"),Does.Not.Contain("未记录").Or.EqualTo("调试时长未记录"));

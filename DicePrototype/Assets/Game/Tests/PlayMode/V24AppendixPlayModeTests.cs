@@ -300,7 +300,8 @@ namespace DiceCraft.Tests
                     string expected;
                     switch (enchant.id)
                     {
-                        case "none": expected = "无附魔"; break;
+                        // V1.1.8 (DEEP_PAGES 4): a card without an enchantment has no part about it.
+                        case "none": expected = null; break;
                         case "slotless": expected = "不占栏位（仍算在 " + app.Config.maxControllerInstances + " 张上限里）"; break;
                         // p1.1.1 (W7a; RULES_DELTA 2 step 7 and 9, 12.3): the base enchantment adds enchantRules.baseAdd (15, was
                         // 10) and the score enchantment adds enchantRules.scoreAdd100 (+1.5) to the bonus line (was "得分 ×2").
@@ -310,7 +311,8 @@ namespace DiceCraft.Tests
                         case "roll1": expected = "每手投掷次数 +1"; break;
                         default: throw new ArgumentOutOfRangeException(enchant.id);
                     }
-                    ReadAppendix(run, enchant.id, "enchantEffect", FindActive<RectTransform>("Dialog"), "EnchantmentBody", expected);
+                    if (expected == null) Assert.That(HasActive("EnchantmentBody") || HasActive("EnchantmentTitle"), Is.False, enchant.id);
+                    else ReadAppendix(run, enchant.id, "enchantEffect", FindActive<RectTransform>("Dialog"), "EnchantmentBody", expected);
                     Click("CloseDialog");
                 }
             }

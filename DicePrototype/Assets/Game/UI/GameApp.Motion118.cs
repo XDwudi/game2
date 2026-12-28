@@ -73,6 +73,9 @@ namespace DiceCraft
         /// <summary>The next command of the player ends the banner at once.</summary>
         private void EndStageBanner118(){if(motionLayer118!=null)motionLayer118.Find("StageBanner118")?.gameObject.SetActive(false);}
 
+        /// <summary>The main menu: no coin and no banner of the run goes on over it.</summary>
+        private void EndMotion118(){if(motionLayer118!=null)foreach(Transform t in motionLayer118)t.gameObject.SetActive(false);}
+
         // ---------------------------------------------------------------- the hint ring of the main button (B8)
         public const float IdleSeconds118=6;
         private float lastInput118;private string mainButton118;

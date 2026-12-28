@@ -178,7 +178,8 @@ namespace DiceCraft.Tests
                     var label=FindActive<TextMeshProUGUI>("StableResultFactors07");label.ForceMeshUpdate();
                     report.Add("font"+font+": '"+label.text+"' in "+label.rectTransform.rect.width.ToString("0",CultureInfo.InvariantCulture)+" units, truncated "+label.isTextTruncated);
                     Assert.That(label.text,Does.StartWith(lead),tag+": the break leads the summary.");
-                    Assert.That(label.text.IndexOf("本局最高单手",StringComparison.Ordinal),Is.GreaterThan(lead.Length),tag+": the run record follows the break.");
+                    // V1.1.8 (D3): early in a run every hand raises the record, so the summary leaves it to the full record.
+                    Assert.That(label.text,Does.Not.Contain("本局最高单手"),tag+": the run record is not in the summary.");
                     var info=label.textInfo;
                     for(int i=0;i<lead.Length;i++)
                     {

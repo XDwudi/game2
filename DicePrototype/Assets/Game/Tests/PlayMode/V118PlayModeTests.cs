@@ -152,6 +152,46 @@ namespace DiceCraft.Tests
             Click("Confirm"); yield return WaitForIdle(); Assert.That((Button("Roll").interactable, Button("Submit").interactable), Is.EqualTo((true, true))); Assert.That(app.Session.State.hand.orderedLockedIds, Is.EqualTo(new[] { id }));
         }
 
+        /// <summary>A2: a reorder of the locked dice puts the selection down for the command. When its save fails the selection comes
+        /// back once the save went through, and also when the step is given up.</summary>
+        [UnityTest, Timeout(120000)] public IEnumerator PLAY_V118_A2_AReorderWhoseSaveFailsKeepsTheSelection()
+        {
+            StartRun("118005"); Click("StartStage"); Click("Roll"); app.SkipVisual(); yield return WaitForIdle(); var pool = PoolDice118();
+            ClickDie(pool[0]); ClickDie(pool[1]); yield return Art073Settle(.5f); Click("Confirm"); app.SkipVisual(); yield return WaitForIdle();
+            ClickDie(pool[2]); yield return Art073Settle(.5f); Assert.That(app.Session.PendingIds, Is.EqualTo(new[] { pool[2] }));
+            string[] order = { pool[0], pool[1] };
+            foreach (string way in new[] { "RetrySave", "AbandonPendingSave" })
+            {
+                using (new FileStream(app.SaveLocation, FileMode.Open, FileAccess.Read, FileShare.Read))
+                {
+                    yield return CarryDie118(order[0], ScreenCentre118("Slot1"), () => Assert.That(app.DragTarget118, Is.EqualTo(1)));
+                    Assert.That(app.Session.HasPendingSave, Is.True, way + ": the save must fail under the held file"); Assert.That(app.Session.State.hand.orderedLockedIds, Is.EqualTo(order), way);
+                }
+                Click(way); app.SkipVisual(); yield return WaitForIdle(); yield return Art073Settle(.5f); Assert.That(app.Session.HasPendingSave, Is.False, way);
+                if (way == "RetrySave") order = new[] { pool[1], pool[0] };
+                Assert.That(app.Session.State.hand.orderedLockedIds, Is.EqualTo(order), way); Assert.That(app.Session.PendingIds, Is.EqualTo(new[] { pool[2] }), way + ": the selection is back");
+            }
+        }
+
+        /// <summary>A2: with a die selected the line over the locked dice and the action row say that the selection goes first.</summary>
+        [UnityTest, Timeout(120000)] public IEnumerator PLAY_V118_A2_TakingADieBackAsksForTheSelectionToGoFirst()
+        {
+            StartRun("118006"); W11Apply(W7bUnlockScene(new[] { "C154" }, 3, true)); yield return W11Settle();
+            string kept = app.Session.State.hand.orderedLockedIds[0], free = app.Session.State.dice.Select(d => d.dieId).First(id => !app.Session.State.hand.orderedLockedIds.Contains(id));
+            Assert.That(W7bText("LockRule"), Is.EqualTo("点一颗已锁定骰子来撤回"));
+            ClickDie(free); yield return Art073Settle(.5f); Assert.That(W7bText("LockRule"), Is.EqualTo("已锁定（取消选择后能撤回）"));
+            ClickDie(kept); yield return Art073Settle(.3f); Assert.That(W7bText("ActionReason"), Is.EqualTo("要撤回" + GameApp.DieName11(kept) + "，先取消选择"));
+            var errors = new List<string>(); foreach (string name in new[] { "LockRule", "ActionReason" }) VisibleText115(FindActive<TextMeshProUGUI>(name), name);
+            Click("Clear"); yield return Art073Settle(.5f); Assert.That(app.UnlockPick111, Is.EqualTo(kept)); Assert.That((W7bButtonText("Confirm"), Button("Confirm").interactable), Is.EqualTo(("免费撤回", true)));
+        }
+
+        /// <summary>B4: back in the menu nothing of the run moves over the page, the banner of a new stage included.</summary>
+        [UnityTest, Timeout(120000)] public IEnumerator PLAY_V118_B4_TheMenuEndsTheBannerOfTheStage()
+        {
+            StartRun("118007"); Click("StartStage"); yield return null; Assert.That(HasActive("StageBanner118"), Is.True, "the banner of the stage");
+            Click("Pause"); Click("MainMenu"); Assert.That(HasActive("StageBanner118"), Is.False); yield return null; Assert.That(HasActive("StageBanner118"), Is.False);
+        }
+
         // ---------------------------------------------------------------- V4: the guide
         private IEnumerator NewPlayer118(string seed)
         {
@@ -192,6 +232,35 @@ namespace DiceCraft.Tests
             yield return Carry118(FindActive<DiePointer>("Offer_" + offer.offerId).gameObject, new Vector2(Screen.width * .2f, Screen.height * .06f)); app.SkipVisual(); yield return WaitForIdle();
             Assert.That(app.Session.State.controllers, Has.Count.EqualTo(1)); yield return Art073Settle(.3f);
             Assert.That(app.GuideStep118, Is.EqualTo(-1)); Assert.That(PlayerPrefs.GetInt("art07.guideSeen"), Is.EqualTo(1)); Assert.That(PlayerPrefs.GetInt(GameApp.TipsKey118), Is.LessThan(GameApp.TipsAll118), "the tips still come, once each");
+        }
+        private IEnumerator PickWhatTheGuideWants118()
+        {
+            var wanted = app.Session.State.hand.currentResults.GroupBy(r => r.currentPip).OrderByDescending(g => g.Count()).ThenByDescending(g => g.Key).First().Select(r => r.dieId).ToArray();
+            foreach (string id in wanted.Length > 1 ? wanted : wanted.Take(1)) { ClickDie(id); yield return Art073Settle(.4f); }
+        }
+        /// <summary>V4: whoever throws again without keeping a die is asked for dice once more, not sent to a button that cannot be pressed.</summary>
+        [UnityTest, Timeout(180000)] public IEnumerator PLAY_V118_V4_TheGuideAsksAgainWhenNoDieWasKept()
+        {
+            yield return NewPlayer118("118012"); yield return GuideAt118(GameApp.GuideTarget118); Click("GuideNext118");
+            yield return GuideAt118(GameApp.GuideRoll118); Click("Roll"); app.SkipVisual(); yield return WaitForIdle(); yield return GuideAt118(GameApp.GuidePick118);
+            while (app.Session.State.hand.rollsRemaining > 0)
+            {
+                Click("Roll"); yield return null; app.SkipVisual(); yield return WaitForIdle();
+                yield return GuideAt118(GameApp.GuidePick118); Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text, Does.Contain("拖进提交栏")); Assert.That(Button("Submit").interactable, Is.False);
+            }
+            yield return PickWhatTheGuideWants118();
+            yield return GuideAt118(GameApp.GuideSubmit118); Assert.That(Button("Submit").interactable, Is.True, "the button the guide points at");
+        }
+        /// <summary>V4 with A6: with 单独确认锁定 on, the guide sends the player to 锁定 before 重掷 and before 提交.</summary>
+        [UnityTest, Timeout(180000)] public IEnumerator PLAY_V118_V4_TheGuideLocksFirstWithTheSetting()
+        {
+            PlayerPrefs.SetInt(GameApp.ConfirmLocksKey118, 1);
+            yield return NewPlayer118("118013"); yield return GuideAt118(GameApp.GuideTarget118); Click("GuideNext118");
+            yield return GuideAt118(GameApp.GuideRoll118); Click("Roll"); app.SkipVisual(); yield return WaitForIdle(); yield return GuideAt118(GameApp.GuidePick118);
+            yield return PickWhatTheGuideWants118();
+            yield return GuideAt118(GameApp.GuideReroll118); Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text, Does.Contain("锁定"));
+            Assert.That((Button("Roll").interactable, Button("Confirm").interactable), Is.EqualTo((false, true))); Click("Confirm"); app.SkipVisual(); yield return WaitForIdle(); yield return Art073Settle(.4f);
+            yield return GuideAt118(GameApp.GuideReroll118); Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text, Does.Contain("再掷一次")); Assert.That(Button("Roll").interactable, Is.True);
         }
         /// <summary>Plain play from a hand to the shop: all dice in, submitted, until the stage is cleared.</summary>
         private IEnumerator PlayToShop118()
@@ -284,6 +353,10 @@ namespace DiceCraft.Tests
                 {
                     W13GlyphCheck(text, scope, order, errors); float px = text.fontSize * text.rectTransform.lossyScale.y;
                     if (px < 13 - .01f) errors.Add(scope + ": " + text.name + " '" + text.text + "' is " + px + " px");
+                    // A title is printed in one font: a character the style's font was not given shows in the plain one beside the others.
+                    if (UiKit.TitleFont == null || text.font != UiKit.TitleFont) continue;
+                    var other = text.textInfo.characterInfo.Take(text.textInfo.characterCount).Where(c => c.isVisible && c.character >= 0x4E00 && c.fontAsset != text.font).Select(c => c.character).ToArray();
+                    if (other.Length > 0) errors.Add(scope + ": " + text.name + " '" + text.text + "' has " + new string(other) + " in another font");
                 }
                 foreach (var button in dialog.GetComponentsInChildren<UnityEngine.UI.Button>(false).Where(Shown))
                 {

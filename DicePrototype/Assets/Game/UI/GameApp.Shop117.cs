@@ -477,7 +477,7 @@ namespace DiceCraft
             PriceButton13(t,card,inner.x,by,inner.width,PriceButtonMin14);
             var dieRect=(RectTransform)view.transform;float left=dieRect.anchoredPosition.x+dieRect.sizeDelta.x+2;
             var inspect=GoodsInspect117(t,offer,new Rect(left,0,r.width-left,by-2),null,null);
-            foreach(var target in new[]{inspect.gameObject,view.gameObject})DieTip14(target,"die-"+offer.offerId,KindWord117(offer.die)+title.title,offer.die,NewDieTipLines14(offer),"点击查看这颗骰子");
+            foreach(var target in new[]{inspect.gameObject,view.gameObject})DieTip14(target,"die-"+offer.offerId,KindWord117(offer.die)+title.title,offer.die,NewDieTipLines14(offer),"点开看详情");
         }
 
         // ---------------------------------------------------------------- 改骰面

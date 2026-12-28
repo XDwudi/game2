@@ -298,10 +298,15 @@ namespace DiceCraft.Tests
                         if (right < 4 - .05f || foot < 4 - .05f) errors.Add(theme + ": " + slot.name + " ends " + right.ToString("F1") + " and " + foot.ToString("F1") + " units inside the outer edge of the 2-unit keyline");
                         foreach (var note in slot.GetComponentsInChildren<TextMeshProUGUI>(false)) if (!W11bGlyphRects(note).All(g => Inside115(g, r))) errors.Add(theme + ": " + note.text + " leaves its position");
                     }
+                }
+                // V1.1.8 (D4): beside "卡牌" stands only what stops a purchase, so it is measured in a shop whose row is full.
+                yield return W14Load(W14ShopFixture(true));
+                foreach (string theme in ScreenThemes24)
+                {
+                    yield return InStyle117(theme); var note118 = W14Main.Find("ControllerShelf/ShelfCapacity071").GetComponent<TextMeshProUGUI>();
+                    if (note118.text != "先卖出一张再买") { errors.Add(theme + ": a full row's shelf says '" + note118.text + "'"); continue; }
                     float Offset(string zone, string title, string note) { var at = W14Main.Find(zone); return (Middle(at.Find(note).GetComponent<TextMeshProUGUI>()) - Middle(at.Find(title).GetComponent<TextMeshProUGUI>())) / unit; }
-                    // V1.1.8 (D4): the count of cards on sale left the shelf; the label is empty on an ordinary shelf.
-                if (string.IsNullOrWhiteSpace(shelf.Find("ShelfCapacity071").GetComponent<TextMeshProUGUI>().text)) continue;
-                float mine = Offset("ControllerShelf", "ControllerShelfTitle", "ShelfCapacity071"), other = Offset(GameApp.DiceZone117, "DiceCounterTitle", "DiceNote117");
+                    float mine = Offset("ControllerShelf", "ControllerShelfTitle", "ShelfCapacity071"), other = Offset(GameApp.DiceZone117, "DiceCounterTitle", "DiceNote117");
                     if (Mathf.Abs(mine - other) > 1.5f) errors.Add(theme + ": the middle of the count is " + mine.ToString("F1") + " units from that of its title, of the note of 买骰子 " + other.ToString("F1"));
                 }
             }

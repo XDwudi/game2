@@ -909,6 +909,8 @@ namespace DiceCraft
                 reason = unlock.available ? "撤回" + DieName11(unlockPick111) + "（" + UnlockCostText111(unlock) + "）" : "不能撤回" + DieName11(unlockPick111) + "：" + UnlockReason111(unlock);
             else if (pending > room)
                 reason = "提交栏只剩 " + room + " 格，少选几颗";
+            else if (pending > 0 && unlockPick111 != null && Session.UnlockQuoteIn(s, unlockPick111).available)
+                reason = "要撤回" + DieName11(unlockPick111) + "，先取消选择";
             else if (pending > 0 && confirmLocks118)
                 reason = "按“锁定”留下选中的骰子";
             else if (s.stage.qualified && s.stage.remainingSubmissions > 0)
@@ -985,8 +987,9 @@ namespace DiceCraft
             text.fontSizeMin = 19.5f;
             text.color = LabelOn11(b.targetGraphic as Image, enabled && primary ? (Color?)null : text.color);
             // V1.1.8 (D1): the key stands small in the corner; the label says only what the button does.
-            float keySize = Body11(15);
-            var key = NoWrap11(UiKit.Text(b.transform, "Key118", Art07BindingLabel(keyAction), slot.width - 92, 5, 78, Line11(keySize), keySize, text.color, TextAlignmentOptions.TopRight));
+            // In brackets: a lone capital is only 10 pixels high in a 720p window, the brackets give the line its 13.
+            float keySize = Mathf.Max(Body11(15), UiKit.ReadableSize114(19.5f, 14.5f));
+            var key = NoWrap11(UiKit.Text(b.transform, "Key118", "[" + Art07BindingLabel(keyAction) + "]", slot.width - 92, 5, 78, Line11(keySize), keySize, text.color, TextAlignmentOptions.TopRight));
             key.raycastTarget = false;
             return b;
         }

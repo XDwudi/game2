@@ -172,8 +172,8 @@ ENTRIES = {
 I01 | 本手提交的骰子全部算红色。 | 锁定骰子后才能用 / 只影响本手计分，骰面颜色不变 / 每手只能用一种浪潮
 I02 | 本关多 1 颗临时骰，本关结束消失。 | 每手第 1 掷之前用 / 最多 3 颗临时骰，全部骰子最多 10 颗
 I03 | 给 2 颗没锁的骰子指定点数，然后掷一次。 | 用掉 1 次投掷，其余没锁的骰子照常掷 / 颜色和黄金按掷出的那一面算
-I04 | 本手更容易掷出最大的点数。 | 六面骰掷出 6 点的概率从 17% 升到 23% / 八面骰看 8 点 / 每手 1 次，可以和“小数多来”一起用 / 要有没锁的骰子，而且还能掷
-I05 | 本手更容易掷出 1 点。 | 六面骰掷出 1 点的概率从 17% 升到 23% / 每手 1 次，可以和“大数多来”一起用 / 要有没锁的骰子，而且还能掷
+I04 | 本手更容易掷出最大的点数。 | 标准六面骰掷出 6 点的概率从 17% 升到 23% / 八面骰看 8 点 / 每手 1 次，可以和“小数多来”一起用 / 要有没锁的骰子带最大点，而且还能掷
+I05 | 本手更容易掷出 1 点。 | 标准六面骰掷出 1 点的概率从 17% 升到 23% / 每手 1 次，可以和“大数多来”一起用 / 要有没锁的骰子带 1 点，而且还能掷
 I06 | 本关提交次数 +1。 | 没用完的提交次数照样换金币
 I07 | 本关每手投掷次数 +1，本手就有效。 | 可以多次使用 / 不会让“再来三次”多给一次
 I08 | 解除本关的首领减益。 | 只能在首领关第 1 掷之前用 / 徒手禁用道具时也能用 / 入关时扣掉的金币不退
@@ -192,7 +192,7 @@ O05 | 以后每家店多摆 1 张卡牌，最多 6 张。 | 本店立刻多 1 �
 O06 | 以后每家店多摆 1 件道具，最多 5 件。 | 本店立刻多 1 件
 O07 | 以后每家店第一次刷新卡牌免费。 | 之后每次依次要 5、7、9 金币 / 本店已经刷新过的，从下一家店开始
 O08 | 卡牌栏位 +1，上限看骰组。 | 全部卡牌最多 10 张，不占栏位的卡也算在内
-O09 | 重抽下一个首领的减益。 | 在“查看关卡”里能看到是哪一个 / 不会抽到本局其他关已经定下的减益
+O09 | 重抽下一个首领的减益。 | 在“查看本章”里能看到是哪一个 / 不会抽到本局其他关已经定下的减益
 O10 | 每关的利息上限 +2 金币，整局有效。 | 每存 5 金币，过关得 1 金币利息
 O11 | 随机 1 张没附魔的卡牌得到随机附魔。 |
 """,
@@ -293,12 +293,15 @@ def pick(text, diamond):
 
 
 def rows(text):
-    return [r.strip() for r in text.split(" / ") if r.strip()]
+    # A slash that stands alone ends a row, also where a star has nothing on one side of it.
+    return [r.strip() for r in re.split(r"(?<!\S)/(?!\S)", text) if r.strip()]
 
 
 def check(owner, text, limit, sentence=False):
     if not 0 < len(text) <= limit:
         raise ValueError(f"{owner}: {len(text)} characters, at most {limit}: {text}")
+    if "/" in text and not owner.endswith((" tag", " face")):  # a tag may name two amounts: "金币 +4 / +2"
+        raise ValueError(f"{owner}: a row separator is left in the text: {text}")
     if sentence != text.endswith("。") or "  " in text or text != text.strip() or not sentence and "；" in text and not owner.endswith("face"):
         raise ValueError(f"{owner}: punctuation or spacing: {text}")
 

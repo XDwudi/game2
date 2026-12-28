@@ -197,7 +197,7 @@ namespace DiceCraft.Tests
                     {
                         case "StartNew": case "ContinueRun": case "StartStage": case "Resume": case "RetrySave":
                         case "ConfirmDisplay": case "ApplyDisplay": case "Again": case "LeaveShop":
-                        case "SettlementContinue": return TextRole.PrimaryButton;
+                        case "SettlementContinue": case "GuideNext118": return TextRole.PrimaryButton;
                         case "LootEnterShop15" when label.text == "进入商店": return TextRole.PrimaryButton;
                         case "NewRun" when app.ViewState == null: return TextRole.PrimaryButton;
                         case "Roll": case "Submit": case "Confirm":

@@ -28,7 +28,7 @@ namespace DiceCraft.Tests
     /// LabelOn11 picks for the drawn pixel: its own colour (text colour, gold for a price, muted when the button is
     /// disabled) where that reaches 4.5:1, else the palette colour (ink, paper, text colour) with the best contrast.
     ///
-    /// Buttons: on the play screen the action row's secondary button (重掷, then 取消选择 with a die chosen), 查看骰子, and
+    /// Buttons: on the play screen the action row's secondary button (提交 while throws are left, then 取消选择 with a die chosen), 查看骰子, and
     /// after a scored hand 上一手明细 and the score row's 完整记录 chip; in the common shop a card's price button, a goods
     /// row's price button and 查看本章; in the full shop a card's price button (卡牌已满 10 张) and an item's (道具栏已满),
     /// both disabled. The shipped styles (default, swiss, sancai, comic) set no buttonSecondary: at the same points their
@@ -162,12 +162,12 @@ namespace DiceCraft.Tests
                     yield return FacePass20Y(screen,Shipped20Y,faces,false,report,failures);
                 }
 
-                // ---- Play: two dice locked, the rest rolled: 提交 and the secondary 重掷; 查看骰子.
+                // ---- Play: two dice locked, the rest rolled and throws left: V1.1.8 (A7) lights 重掷, so 提交 is the secondary one; 查看骰子.
                 StartRun("72020");
                 W11Apply(W11Scene(W11Cards3,new[]{4,4,6,2,4},"bbbrb",2,true));yield return W11Settle();
                 yield return Both("play",new[]
                 {
-                    new Face20Y{name="Roll (secondary 重掷)",button=()=>Button("Roll"),enabled=true,labels=PlainLabel20Y},
+                    new Face20Y{name="Submit (secondary 提交)",button=()=>Button("Submit"),enabled=true,labels=PlainLabel20Y},
                     new Face20Y{name="ViewDice (查看骰子)",button=()=>Button("ViewDice"),enabled=true,labels=PlainLabel20Y},
                 });
                 // A die chosen: the secondary is 取消选择.

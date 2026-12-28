@@ -100,13 +100,14 @@ namespace DiceCraft.Tests
             try
             {
                 yield return TransactionShop07(s=>s.shop.offers.Any(o=>o.category=="controller"&&o.controller.enchantmentId=="slotless"&&!s.controllers.Any(c=>c.definitionId==o.contentId)));
-                FinalOptions07("Normal",false);Canvas.ForceUpdateCanvases();
+                FinalOptions07("Normal",false);yield return Art073Settle(.8f);Canvas.ForceUpdateCanvases(); // the shelf has faded in: what is bought can be seen
                 var before=app.Session.State;var offer=before.shop.offers.First(o=>o.category=="controller"&&o.controller.enchantmentId=="slotless"&&!before.controllers.Any(c=>c.definitionId==o.contentId));
                 app.enabled=false;
                 var result=app.Send(new SessionCommand{kind=CommandKind.Buy,offerId=offer.offerId});Assert.That(result.accepted,Is.True,result.error);
                 var acquired=app.Session.State.controllers.Single(c=>!before.controllers.Any(p=>p.instanceId==c.instanceId));
                 var cue=EnchantLive071("slotless").Single();Assert.That(cue.BoundInstanceId,Is.EqualTo(acquired.instanceId));
                 string state=StateJson();byte[] saved=File.ReadAllBytes(app.SaveLocation);long sequence=app.Session.ActionSequence;
+                Assert.That(app.TransactionSnapshotGraphicCount07,Is.GreaterThan(0),"the picture that flies");
                 Vector2 first=Vector2.zero,last=Vector2.zero;float elapsed=0;
                 foreach(float at in new[]{.08f,.20f,.28f})
                 {
@@ -117,10 +118,11 @@ namespace DiceCraft.Tests
                     Assert.That(Vector2.Distance(target.size,bounds.size),Is.LessThanOrEqualTo(.75f),"Frame extent lost the actual card size.");
                     Assert.That(cue.GetComponent<CanvasGroup>().alpha,Is.GreaterThan(0));
                     // V1.1.8 (B6): the bought card flies in as a picture and its own tile stands where it will stay, so the movement is
-                // the picture's; it ends on the tile, inside the same frame.
-                var picture=app.canvas.GetComponentsInChildren<RectTransform>(true).Single(r=>r.name=="CommittedOldMeshes"&&r.GetComponentInParent<Art07TransactionMotion>(true).IsPlaying);
-                Vector2 flown=RectTransformUtility.WorldToScreenPoint(null,picture.position);
-                if(at==.08f)first=flown;last=flown;if(at==.28f)Assert.That(Vector2.Distance(flown,target.center),Is.LessThan(1.5f),"The picture ends on the card's own place.");
+                    // the picture's; it ends on the tile, inside the same frame.
+                    var picture=app.canvas.GetComponentsInChildren<RectTransform>(true).Single(r=>r.name=="CommittedOldMeshes"&&r.GetComponentInParent<Art07TransactionMotion>(true).IsPlaying);
+                    Vector2 flown=RectTransformUtility.WorldToScreenPoint(null,picture.position);
+                    if(at==.08f)first=flown;last=flown;
+                    if(at==.28f)Assert.That(Vector2.Distance(flown,target.center),Is.LessThan(1.5f),"The picture ends on the card's own place: "+flown+" from "+first+", card "+target+", "+app.TransactionSnapshotGraphicCount07+" graphics, "+app.TransactionVisualElapsed07+" of "+app.TransactionVisualDuration07+" s");
                     if(at==.20f)
                     {
                         Click("Pause");float stopped=cue.NormalizedTime;EnchantEffectsTick071(.25f);

@@ -116,17 +116,24 @@ namespace DiceCraft
             }
             var tray=hand.orderedLockedIds.Concat(Session.PendingIds).ToArray();
             bool first=hand.rollsRemaining>=Session.InitialRolls-1;
-            var want=GuideDice118(tray,first,out bool alike);
+            // With nothing kept yet (the dice thrown again without a choice) the guide asks for dice before it speaks of submitting.
+            bool fresh=first||tray.Length==0;
+            var want=GuideDice118(tray,fresh,out bool alike);
             int free=s.stage.capacity-tray.Length;
             if(want.Length>0&&free>0)
             {
-                guideStep07=first?GuidePick118:GuideSubmit118;
-                scene.text=!first?"又有一样的，也拖进来":alike?"把点数一样的拖进提交栏，点一下也行":"把点数最大的拖进提交栏，点一下也行";
+                guideStep07=fresh?GuidePick118:GuideSubmit118;
+                scene.text=!fresh?"又有一样的，也拖进来":alike?"把点数一样的拖进提交栏，点一下也行":"把点数最大的拖进提交栏，点一下也行";
                 foreach(string id in want)Open118(scene,GuideElement07("Die_"+id));
                 scene.open.Add(L11.rail);
                 scene.hand=dieCenters.TryGetValue(want[0],out var at)?at:(Vector2?)null;
                 if(traySlots118.TryGetValue(tray.Length,out var slot))scene.carryTo=slot.center;
                 return scene;
+            }
+            if(confirmLocks118&&Session.PendingIds.Length>0)
+            {
+                // With 单独确认锁定 on, neither 重掷 nor 提交 takes a selected die: 锁定 is the step to take.
+                guideStep07=first?GuideReroll118:GuideSubmit118;scene.text="按“锁定”，把选中的骰子留下";return Press118(scene,"Confirm");
             }
             if(first&&CanRoll118){guideStep07=GuideReroll118;scene.text="其余的再掷一次，凑更多一样的";return Press118(scene,"Roll");}
             guideStep07=GuideSubmit118;
@@ -171,7 +178,7 @@ namespace DiceCraft
             {
                 if(Due(TipBoss118)&&BossActive11)return Say(TipBoss118,"首领有减益，只在这一关生效",GuideElement07("StageCard11"));
                 if(Due(TipItem118)&&s.inventory.Count>0)
-                    return Say(TipItem118,"道具用一次就没，点一下看用法",main.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.name.StartsWith("Item_",StringComparison.Ordinal)).Select(t=>(RectTransform)t).ToArray());
+                    return Say(TipItem118,"道具用完就没了，点一下看用法",main.Cast<Transform>().Where(t=>t.gameObject.activeSelf&&t.name.StartsWith("Item_",StringComparison.Ordinal)).Select(t=>(RectTransform)t).ToArray());
                 return null;
             }
             if(s.phase!="Shop"||LootPage15||Session.IsLootPending||FacePickActive14)return null;

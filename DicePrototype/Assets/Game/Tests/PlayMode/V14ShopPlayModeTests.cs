@@ -672,11 +672,11 @@ namespace DiceCraft.Tests
             var tile=Button("Controller_"+bought.instanceId);var hover=tile.GetComponent<Art07HoverTip>();Assert.That(hover,Is.Not.Null);
             hover.show();var tip=FindActive<RectTransform>("ContentTooltip");
             var sale=tip.GetComponentsInChildren<TextMeshProUGUI>().Single(label=>label.name=="Sale114");
-            Assert.That(sale.text,Is.EqualTo("卖价 1（本店买入，不超过买价 1，离店后恢复）"));
+            Assert.That(sale.text.Replace("\n",""),Is.EqualTo("卖价 1（本店买入，不超过买价 1，离店后恢复）"));
             hover.hide();yield return W14Shot("sh10-c98");
             Click("Controller_"+bought.instanceId);
             Assert.That(FindActive<TextMeshProUGUI>("PriceBody").text,Does.StartWith("卖价 1（本店买入，不超过买价 1，离店后恢复）"));
-            Assert.That(Button("SellController").GetComponentInChildren<TextMeshProUGUI>().text,Is.EqualTo("卖出"));
+            Assert.That(Button("SellController").GetComponentInChildren<TextMeshProUGUI>().text,Is.EqualTo("卖出 +1 金币"));
             long gold=app.Session.State.gold;Click("SellController");Click("ConfirmSale");yield return WaitForIdle();
             Assert.That(app.Session.State.gold,Is.EqualTo(gold+1));Assert.That(app.Session.State.controllers.Any(c=>c.instanceId==bought.instanceId),Is.False);
         }

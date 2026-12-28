@@ -87,7 +87,9 @@ namespace DiceCraft
         private string LockRuleText111()
         {
             SyncUnlock111();
-            return UnlockPhase111&&UnlockQuote111(null).available?"点一颗已锁定骰子来撤回":"已锁定（本手不能撤回）";
+            if(!UnlockPhase111||!Session.UnlockQuoteIn(ViewState,null).available)return "已锁定（本手不能撤回）";
+            // V1.1.8: locked and selected dice often stand side by side; the selection has to go first.
+            return Session.PendingIds.Length>0?"已锁定（取消选择后能撤回）":"点一颗已锁定骰子来撤回";
         }
         /// <summary>A click on a locked die. With a source in hand it selects the die (again: clears the selection) and
         /// the action row shows 撤回 or the reason; nothing is sent. Without one the click is not handled (the die's

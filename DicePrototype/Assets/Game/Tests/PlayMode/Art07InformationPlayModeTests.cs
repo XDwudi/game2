@@ -32,7 +32,7 @@ namespace DiceCraft.Tests
         private string InformationText07(string id)=>FindActive<TextMeshProUGUI>(id).text;
         private string InformationButton07(string id)=>Button(id).GetComponentInChildren<TextMeshProUGUI>().text;
 
-        [TestCase(null, "理财顾问：可计息的钱增加 10 金币；道具打折有效，最低 1 金币")]
+        [TestCase(null, "理财顾问：每关的利息上限 +2 金币，整局有效。")]
         [TestCase("12", "理财顾问：利息上限提高到每关 +12")]
         public void PLAY_W16B_AdvisorOnlyShowsTheRecordedEffectiveMaximum(string detail,string expected)
         {

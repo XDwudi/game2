@@ -119,7 +119,7 @@ namespace DiceCraft
 
         /// <summary>The target of a boss card as the stage intel shows it: scaled by the modifier unless it was lifted.</summary>
         private static string BossTarget10(CycleStageView view,bool lifted)=>lifted?view.normalTarget:view.bossTarget;
-        /// <summary>v1.1 (text proposal 5 #7): the shop's next-stage target uses the same computation as "查看关卡".</summary>
+        /// <summary>v1.1 (text proposal 5 #7): the shop's next-stage target uses the same computation as "查看本章".</summary>
         private string ShopNextTarget11(int next)
         {
             var view=Session.CycleView().FirstOrDefault(v=>v.stageIndex==next);

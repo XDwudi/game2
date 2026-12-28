@@ -113,6 +113,8 @@ namespace DiceCraft.Tests
             for(int i=index-1;i>=0&&at<0;i--)
             {
                 if(!(order[i] is Image image)||!W11bPaints(image,true))continue;
+                // V1.1.8 (E2): a progress fill only colours a part of its track; the track is the surface the numbers stand on.
+                if(image.GetComponent<Art072ProgressEase>()!=null)continue;
                 var r=V06ScreenRect(image.rectTransform);if(!r.Contains(union.center))continue;
                 float overlap=Mathf.Max(0,Mathf.Min(r.xMax,union.xMax)-Mathf.Max(r.xMin,union.xMin))*Mathf.Max(0,Mathf.Min(r.yMax,union.yMax)-Mathf.Max(r.yMin,union.yMin));
                 if(overlap>=.5f*union.width*union.height)at=i;

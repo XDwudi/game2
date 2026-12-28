@@ -43,6 +43,8 @@ class TitleFontInputsTests(unittest.TestCase):
             self.assertLessEqual(set("".join(texts)), set(self.bold), card["id"])
         self.assertLessEqual(set("撤回 · 免费钥匙串剩0123456789"), set(self.title))
         self.assertLessEqual(set("自选改造 · 本店还剩次"), set(self.title))
+        # V1.1.8: the main buttons that Primary16 draws (去选骰子 was printed with a 去 of another font).
+        self.assertLessEqual(set("去选骰子 · 3 金币升级应用 · 15秒确认"), set(self.title))
 
     def test_sample_only_glyphs_and_future_controller_fields_keep_their_roles(self):
         with tempfile.TemporaryDirectory() as directory:

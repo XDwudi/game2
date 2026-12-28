@@ -448,7 +448,7 @@ namespace DiceCraft
                 var slot=Surface11(panel,"OwnedDieCell"+i,x,y,cell,cell,"ui_slot_inventory",UiKit.PanelLight);
                 var view=DieView073(panel,"OwnedDie_"+id,"owned-"+id,die,x,y,cell,cell,.74f,false,false,()=>{if(!IsBusy&&!modal&&facePick14==null)ShowDie(id);});
                 string label="第 "+position+" 颗 · "+DieTitle117(die).title;
-                DieTip14(view.gameObject,"owned-"+id,label,die,new[]{"点数和 "+die.faces.Sum(f=>f.permanentPip)},picking?"":"点击查看这颗骰子");
+                DieTip14(view.gameObject,"owned-"+id,label,die,new[]{"点数和 "+die.faces.Sum(f=>f.permanentPip)},picking?"":"点开看详情");
                 if(picking)FacePickTarget14(panel,die,x,y,cell);
             }
         }

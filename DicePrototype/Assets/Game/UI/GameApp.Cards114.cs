@@ -718,6 +718,8 @@ namespace DiceCraft
                 if (string.IsNullOrWhiteSpace(text)) return;
                 var label = UiKit.Text(sheet, id, text, pad, y, width - pad - right, 1, font, LabelOn11(sheet, UiKit.Ink));
                 label.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
+                // V1.1.8: broken at words, and no last line of one character ("再多算 1 / 颗。").
+                label.text = WrapParagraph21(label, text, (width - pad - right - 2) / (bold ? 1.04f : 1f));
                 y += FitHeight(label, 1) + 3;
             }
 
@@ -777,7 +779,7 @@ namespace DiceCraft
             if (held) Row("ThisHand114", HandNote114(item));
             for (int i = 0; i < enchants.Length; i++) Row(i == 0 ? "Enchantment114" : "Enchantment114_" + i, EnchantLabel(enchants[i]));
             if (held && !trait && ViewState.phase == "Shop") Row("Sale114", SaleText14(item));
-            if (copy.more.Length > 0) Row("More", "点击看全部");
+            if (copy.more.Length > 0) Row("More", "点开看详情");
             var corners = new Vector3[4];
             ((RectTransform)anchor.transform).GetWorldCorners(corners);
             var rightTop = ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null, corners[2]));

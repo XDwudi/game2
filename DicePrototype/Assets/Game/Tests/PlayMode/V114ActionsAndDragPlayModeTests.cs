@@ -98,7 +98,7 @@ namespace DiceCraft.Tests
             yield return CaptureInteraction114("actions", "05-locked");
             ClickDie(id);
             Actions(true, true, true);
-            Assert.That(Button("Confirm").GetComponentInChildren<TMPro.TextMeshProUGUI>().text, Does.StartWith("撤回"));
+            Assert.That(Button("Confirm").GetComponentInChildren<TMPro.TextMeshProUGUI>().text, Is.EqualTo("免费撤回"));
             yield return CaptureInteraction114("actions", "06-unlock");
             Click("Clear");
             // Arm again and use the configured keyboard route before the pointer guard expires.
@@ -468,6 +468,12 @@ namespace DiceCraft.Tests
             yield return IsolateText114(new[]{label}, app.canvas.transform, frame, folder);
             File.WriteAllText(Path.Combine(folder, state+"-ink.json"), JsonUtility.ToJson(frame,true));
             var evidence = frame.textAttribution.Single();
+            // V1.1.8 (D1): the key left the label for the button's corner, so of the two labels only 撤回 still has the character.
+            if (!text.Contains("回"))
+            {
+                if (evidence.truncated || evidence.changedWhileRestored != 0 || evidence.characters.Any(c => c.inspected.width > 0 && c.inkPixels == 0)) issues.Add(text);
+                issues.AddRange(frame.issues.Select(i=>state+" "+i)); yield break;
+            }
             var hui = evidence.characters.Single(c => c.unicode == '回');
             var chars = label.textInfo.characterInfo.Take(label.textInfo.characterCount).Where(c=>c.isVisible).ToArray();
             var owner = chars.Single(c=>c.character=='回').fontAsset;
