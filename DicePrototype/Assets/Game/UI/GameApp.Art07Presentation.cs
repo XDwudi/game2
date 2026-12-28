@@ -64,7 +64,7 @@ namespace DiceCraft
             if(result.duplicate){Refresh();return;}
             LastTransactionSummary07="";
             AdvanceStablePresentation07(cmd);
-            var after=Session.State;
+            var after=Session.StateView;
             // v1.1.1 (W7b, RULES_DELTA 12.1): a formal run's highest hand feeds the all-time record once it is saved.
             NoteFormalRecord111(after);
             ArmSettlementReveal07(presentationBefore07,after);
@@ -75,7 +75,7 @@ namespace DiceCraft
             if(cmd.kind==CommandKind.Submit)
             {
                 BeginActionFeedback114("Submit");
-                lastPresentationBefore07=presentationBefore07.Clone();lastPresentationAfter07=after.Clone();
+                lastPresentationBefore07=presentationBefore07.CloneSharingHistory();lastPresentationAfter07=after.CloneSharingHistory();
                 CapturePermanentDisplay07(result.receipt,lastPresentationBefore07,lastPresentationAfter07);
                 try{receipt07=PresentationReceiptAdapter.BuildCommitted(result,presentationBefore07,after,Config);}
                 catch(Exception ex){receipt07=PresentationReceiptAdapter.Fallback(result.receipt,presentationBefore07,after,ex.Message);Debug.LogWarning("表现降级为最终结果："+ex.Message);}

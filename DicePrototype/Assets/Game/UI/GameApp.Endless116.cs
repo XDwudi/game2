@@ -104,7 +104,7 @@ namespace DiceCraft
         {
             if(!StartupReady07||IsBusy||Session==null||Session.HasPendingSave||ViewState?.phase!="RunWon")return;
             if(Session.EnterEndlessError()!=null){Refresh();return;}
-            var s=Session.State;
+            var s=Session.StateView;
             int before=FormalRecords111.EndlessStagesCleared(s.startingSetId,s.difficultyId);
             var result=Send(new SessionCommand{kind=CommandKind.EnterEndless});
             if(result.accepted&&!result.duplicate)endlessEntryRecord116[s.runId]=before;

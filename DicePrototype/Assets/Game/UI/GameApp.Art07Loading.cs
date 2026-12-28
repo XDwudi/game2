@@ -57,12 +57,13 @@ namespace DiceCraft
                 try
                 {
                     if(!string.IsNullOrEmpty(loaded.Error))throw new InvalidDataException(loaded.Error);
-                    Session=new GameSession(Config,saves,loaded.State);notice=saves.LastLoadNotice??"";
+                    saves.GoOnWith(Config);
+                    Session=new GameSession(Config,saves,loaded.State);notice=saves.LastLoadNotice??"";saves.Prepare(Session.StateView);
                     if(!string.IsNullOrEmpty(notice)){issue=notice;backup=loaded.State!=null;}
                 }
                 catch(Exception error){Session=new GameSession(Config,saves);notice=error.Message;issue=notice;}
                 // v1.1.1 (W7b, RULES_DELTA 12.1): a restored formal save catches the all-time record up with its own best hand.
-                NoteFormalRecord111(Session.State);
+                NoteFormalRecord111(Session.StateView);
                 RestoreResultView07();ApplyArtPreferences07();InitializeGuide07();
                 // V1.1.7 (S2, F8): the run of another version was removed; the main menu says so once.
                 versionNotice117=issue==null&&saves.LastIncompatibleSave?.RunOver==false;

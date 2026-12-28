@@ -1,8 +1,11 @@
 """The release tools of p1.1.8 are the V1.1.7 ones with the names of this release (docs/specs/v118/DELIVERY.md)."""
+import io
 import json
 import re
+import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from tools import package_v117, publish_v117_release, replay_v117, v117_delivery, v117_release_evidence
@@ -15,6 +18,16 @@ from tools import v118_record_traces as recorder
 from tools import v118_release_evidence as evidence
 
 ROOT = Path(__file__).resolve().parents[1]
+# V1.1.9 (docs/specs/v119/TEST_CHANGES.md): the project files carry the identity of p1.1.9 now. What the V1.1.8 tools are
+# compared with is the project they shipped, read from that commit; the assertions are unchanged.
+SHIPPED = "797f63ffb8f36ef2f2361c91dce2b45190d8846f"  # p1.1.8-rc.1
+
+
+def shipped(*paths):
+    """The text of every C# or settings file of the release under these paths, by its path."""
+    data = subprocess.check_output(["git", "archive", "--format=zip", SHIPPED, *paths], cwd=ROOT)
+    with zipfile.ZipFile(io.BytesIO(data)) as files:
+        return {name: files.read(name).decode("utf-8-sig").replace("\r\n", "\n") for name in files.namelist() if name.endswith((".cs", ".asset"))}
 
 
 class V118NamesTests(unittest.TestCase):
@@ -22,10 +35,11 @@ class V118NamesTests(unittest.TestCase):
         self.assertEqual(("p1.1.8", "p1.1.7", "art1.1.8", 13), (delivery.RELEASE, delivery.VERSION, delivery.ART_VERSION, delivery.SAVE_SCHEMA))
         self.assertEqual(("codex/v1.1.8", "p1.1.8-rc.1", "DicePrototype-p1.1.8"), (publish.BRANCH, publish.TAG, package.TOP))
         self.assertEqual("DicePrototype-p1.1.8-win-x64.zip", replay.WINDOWS)
-        scripts = (ROOT / "DicePrototype/Assets/Game").rglob("*.cs")
-        named = [m[1] for p in scripts if "Tests" not in p.parts for m in re.finditer(r'\bArtVersion\s*=\s*"(art[^"]+)"', p.read_text(encoding="utf-8-sig"))]
+        scripts = shipped("DicePrototype/Assets/Game/UI", "DicePrototype/Assets/Game/Runtime")
+        named = [m[1] for text in scripts.values() for m in re.finditer(r'\bArtVersion\s*=\s*"(art[^"]+)"', text)]
         self.assertEqual({delivery.ART_VERSION}, set(named))
-        settings = (ROOT / "DicePrototype/ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig")
+        name = "DicePrototype/ProjectSettings/ProjectSettings.asset"
+        settings = shipped(name)[name]
         self.assertRegex(settings, r"(?m)^  bundleVersion: 1\.1\.8$")
 
     def test_every_path_is_of_this_release(self):
@@ -58,7 +72,8 @@ class V118NamesTests(unittest.TestCase):
         self.assertEqual(ours, {Path(p).name for p in publish.RELEASE_TOOLS if "v118" in p or "release_again" in p})
 
     def test_the_build_code_writes_and_reads_the_same_names(self):
-        build = (ROOT / "DicePrototype/Assets/Game/Editor/PrototypeBuild.cs").read_text(encoding="utf-8-sig")
+        name = "DicePrototype/Assets/Game/Editor/PrototypeBuild.cs"
+        build = shipped(name)[name]
         for text in (f'ReleaseVersion="{delivery.RELEASE}"', f'ContentVersion="{delivery.VERSION}"', f'"{delivery.UNITY_EVIDENCE}/"',
                      f'{package.BUILDS}/Windows/', f'"{delivery.GATE_SCHEMA}"', f'schema="{package.BUILD_SCHEMA}"'):
             self.assertIn(text, build)

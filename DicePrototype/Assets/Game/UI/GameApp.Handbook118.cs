@@ -19,7 +19,7 @@ namespace DiceCraft
         private static readonly (HandbookPage118 page,string button,string caption)[] HandbookTabs118=
         {
             (HandbookPage118.Hands,"HandbookHands","牌型"),(HandbookPage118.Colors,"HandbookColors","颜色与红组"),
-            (HandbookPage118.Rules,"HandbookRules09","得分与规则"),(HandbookPage118.Dice,"HandbookDice118","骰子"),
+            (HandbookPage118.Rules,"HandbookRules09","规则词条"),(HandbookPage118.Dice,"HandbookDice118","骰子"),
             (HandbookPage118.Cards,"HandbookStars116",CardFaceView116.HandbookTab),
         };
         private void OpenHandbook118(HandbookPage118 page){handbookPage118=page;ShowHandbook();}
@@ -30,7 +30,10 @@ namespace DiceCraft
         {
             if(Config==null||IsBusy||IsControllerDragging||Session?.HasPendingSave==true)return;
             var p=Art07Modal("手册",208,96,1504,888,"handbook16");
-            UiKit.Button(p,"Tutorial","练习模式",688,12,352,60,()=>{CloseModal();BeginTutorial();});
+            // Opened from a rule word: the way back to that page takes the place of the practice.
+            var back=handbookBack119;
+            if(back!=null)UiKit.Button(p,"HandbookBack119","返回上一页",688,12,352,60,()=>{handbookBack119=null;CloseModal();back();});
+            else UiKit.Button(p,"Tutorial","练习模式",688,12,352,60,()=>{CloseModal();BeginTutorial();});
             UiKit.Button(p,"ReviewGuide","重看教程",1056,12,336,60,ShowGuide07);
             const float gap=12;float width=(1456-(HandbookTabs118.Length-1)*gap)/HandbookTabs118.Length;
             for(int i=0;i<HandbookTabs118.Length;i++)
@@ -48,7 +51,7 @@ namespace DiceCraft
             {
                 case HandbookPage118.Hands:DrawHandbookHands118(p,paper,area);break;
                 case HandbookPage118.Colors:DrawHandbookColors118(p,paper,area);break;
-                case HandbookPage118.Rules:DrawHandbookRules118(p,paper,area);break;
+                case HandbookPage118.Rules:DrawHandbookTerms119(p,paper,area);break;
                 case HandbookPage118.Dice:DrawDiceStyles118(p,area);break;
                 default:DrawHandbookCards118(p,area);break;
             }
@@ -106,13 +109,13 @@ namespace DiceCraft
                     var chip=Block118(row.transform,"ScoringHand",x,9,100,32,UiKit.Teal);
                     PickerText114(chip,"Label","本手计分",new Rect(4,0,92,32),19.5f,LabelOn11(chip,UiKit.Paper),singleLine:true).alignment=TextAlignmentOptions.Center;
                 }
-                var numbers=ExampleOf118(r);float tile=Mathf.Min(34,height-54);
-                for(int n=0;n<numbers.Length;n++)Art07PipTile(row.transform,"Example"+n,numbers[n],r.canForm?UiKit.Ink:PaperMuted071,16+n*(tile+3),height-tile-9,tile);
+                var numbers=ExampleOf118(r);float tile=Mathf.Min(44,height-48);
+                for(int n=0;n<numbers.Length;n++)Art07PipTile(row.transform,"Example"+n,numbers[n],UiKit.Ink,15+n*(tile+4),height-tile-7,tile,n,r.canForm?1:.5f);
                 // v1.1.2 (RULES_DELTA 4.3): under LevelsDown / ZeroLevels a hand scores below its real level.
                 string note=LevelsNote112(ViewModifier112,r.level);
                 if(note!=null)
                 {
-                    float left=16+numbers.Length*(tile+3)+6;
+                    float left=15+numbers.Length*(tile+4)+6;
                     PickerText114(row.transform,"LevelsNote112",note,new Rect(left,height-42,columnW-14-left,34),19.5f,CueOn11(back,UiKit.Boss),singleLine:true).alignment=TextAlignmentOptions.MidlineRight;
                 }
             }
@@ -123,7 +126,7 @@ namespace DiceCraft
             var info=UiKit.PaperFrame(p,"HandbookDetail118",r.x,r.y,r.width,r.height,UiKit.Paper);
             var ink=LabelOn11(info,UiKit.Ink);const float pad=34;float w=r.width-2*pad;
             PickerText114(info,"HandTitle118",row.displayName,new Rect(pad,28,w,50),34,ink,true,true);
-            Tiles118(info,"HandDice118",ExampleOf118(row),PipOf118(row),new Rect(pad,94,w,150),78,true);
+            Tiles118(info,"HandDice118",ExampleOf118(row),PipOf118(row),new Rect(pad,88,w,166),82,true);
             PickerText114(info,"HandValueTitle118","牌型倍率",new Rect(pad,262,w,34),21,ink,true);
             Steps118(info,row,new Rect(pad,302,w,88),false);
             string levels=LevelsNote112(ViewModifier112,row.level),reach=row.canForm?null:row.formReason+"。";
@@ -132,12 +135,12 @@ namespace DiceCraft
             if(permanent>0)lines.Add("要有 "+permanent+" 颗永久骰才能升级，临时骰不算。");
             // Under a boss that cuts the levels the lit step is not what this stage pays: say the number it does pay.
             if(levels!=null)lines.Add(levels+"，牌型倍率 "+LevelValue118(row,ScoringLevel112(ViewModifier112,row.level))+"。");
-            var words=UiKit.Text(info,"HandbookSelection","",pad,408,w,40,22,ink);words.paragraphSpacing=14;
-            words.text=string.Join("\n",lines.Select(line=>WrapParagraph21(words,line,w-4)));float y=408+FitHeight(words,40)+6;
+            float y=408+IconLines119(info,"HandbookSelection","Hand",lines.ToArray(),pad,408,w,22,info.GetComponent<Image>(),null,true)+8;
             if(reach!=null)
             {
-                var why=UiKit.Text(info,"HandReach118","",pad,y,w,40,22,CueOn11(info,UiKit.Danger));why.fontStyle=FontStyles.Bold;
-                why.text=WrapParagraph21(why,reach,w-8);FitHeight(why,40);
+                var red=CueOn11(info,UiKit.Danger);Glyph119(info,"HandReachIcon119","ban",pad+2,y+3,28,red);
+                var why=UiKit.Text(info,"HandReach118","",pad+40,y,w-40,34,22,red);why.fontStyle=FontStyles.Bold;
+                why.text=WrapParagraph21(why,reach,w-48);FitHeight(why,34);
             }
         }
 
@@ -200,81 +203,14 @@ namespace DiceCraft
             string Number(double value)=>PlayerNumberFormat.Ratio((long)Math.Round(value*100),100);
             return new[]
             {
-                ("基础分",points.ToString(),"骰子点数相加，再加卡牌给的分"),
-                ("牌型倍率",Number(hand),"三条；全红、全蓝也加在这里"),
+                ("基础分",points.ToString(),"4 + 4 + 4 + 2"),
+                ("牌型倍率",Number(hand),"三个 4 是三条"),
                 ("红组倍率",Number(group),red+" 颗同点的红骰"),
-                ("加成",Number(1+bonus),"1 加上所有“加成 +X”"),
-                ("得分倍率",Number(card),"每张“得分 ×N”各乘一次"),
-                ("得分",Math.Floor(points*hand*group*(1+bonus)*card).ToString("0"),"最后去掉小数"),
+                ("加成",Number(1+bonus),"1 加上所有加成"),
+                ("得分倍率",Number(card),"每张各乘一次"),
+                ("得分",Math.Floor(points*hand*group*(1+bonus)*card).ToString("0"),"去掉小数"),
             };
         }
-        private string[][] HandbookRules118()
-        {
-            var set=Config.StartingSet(ViewState?.startingSetId);var risk=Config.stages.First(stage=>stage.riskEnabled);
-            string chapter=ViewState?.endless==true?"查看本组":"查看本章",adviser=NameOf("O10");
-            var rows=new List<string[]>
-            {
-                new[]{"加成","所有“加成 +X”先加在一起，再乘一次：+2、+1.5、+0.5 合计 4，得分就 ×5。写着“得分 ×N”的卡牌，每张各自再乘一次。"},
-                new[]{"再计","再计 1 次，就是这颗骰子的分再加一遍，玻璃骰的 ×"+Config.glassContributionMultiplier+" 也一起算。可以叠加很多次；牌型、红组和黄金面的加成不变。"},
-                new[]{"留池骰","留在骰池、没有提交的骰子。它们不计分，但有些卡牌会看它们的数量、点数和颜色。"},
-                new[]{"没用完的投掷","提交时每剩 1 次投掷，基础分 +"+Config.bonusPerUnusedRoll+"。"},
-                new[]{"成长","有些卡牌会越来越强。提交时涨的，从下一手开始算；掷骰、用道具时涨的，这一手就算。卖掉就没了；同名的卡牌各自成长。"},
-                new[]{"每章三关",$"普通关、高压关、首领关各一。高压关可以接受挑战：目标 ×1.5，过关奖励从 {risk.normalReward} 变成 {risk.riskReward} 金币。"},
-                new[]{"首领减益",$"首领关带一个减益，每章开始就定好，在商店的“{chapter}”里能看到。破咒符、替罪羊可以解除，贿赂首领可以重抽。过关后先选战利品，也可以整组换成 {Config.lootGoldValue} 金币。"},
-                new[]{"封印","被封印的骰子不计分，仍算牌型、颜色、红组和位置。"},
-                new[]{"失效的卡牌","技能、附魔和成长都暂停，也不能被模仿；仍占栏位，仍算一张卡牌。每手重新抽。"},
-                new[]{"过关的金币",$"过关奖励，加上没用完的提交次数（每次 {Config.goldPerUnusedSubmission} 金币），再加利息：每存 {Config.interestDivisor} 金币得 1 金币，每关最多 {Config.maxInterestPrincipal/Config.interestDivisor} 金币，“{adviser}”和一些卡牌能提高。"},
-                new[]{"卡牌栏位",$"开局 {set.initialControllerSlots} 个，最多 {set.maxOrdinaryControllerSlots} 个。带“不占栏位”附魔的卡牌不占，最左边的一张养成卡也不占。所有卡牌加起来最多 {Config.maxControllerInstances} 张。"},
-                new[]{"养成卡","会永久改写骰面的卡牌。每改写 "+Config.cultivationFacesPerSaleBonus+" 个面，卖价 +1，最多 +"+Config.cultivationMaxSaleBonus+"。有这些："+string.Join("、",Config.controllers.Where(c=>c.isCultivation).Select(c=>c.displayName))+"。"},
-                new[]{"权重","权重越高，越容易掷出这一面，最高 "+Config.maxFaceWeight+"。配重、镀金和一些卡牌会提高权重。\n"+WeightMarkHint114},
-            };
-            // The boss of this chapter (or of this endless group), with what to do about it on a line of its own.
-            string modifier=null,loot=null;bool endless=ViewState?.endless==true;
-            if(endless&&ViewState.stage!=null)
-            {
-                var boss=Session.CycleView().FirstOrDefault(v=>v.stageKind=="boss"&&!string.IsNullOrEmpty(v.modifierId));
-                if(boss!=null){modifier=boss.modifierId;loot=boss.lootKind;}
-            }
-            else if(ViewState?.cycles!=null&&ViewState.stage!=null)
-            {
-                int cycle=Math.Min(ViewState.cycles.Count-1,(ViewState.stage.stageIndex+(ViewState.stage.settled?1:0))/3);
-                if(cycle>=0){modifier=ViewState.cycles[cycle].modifierId;loot=ViewState.cycles[cycle].lootKind;}
-            }
-            if(modifier!=null)
-                rows.Insert(0,new[]{(endless?"本组首领 · ":"本章首领 · ")+NameOf(modifier),
-                    WithBossHint112(ShortText11(modifier)+(string.IsNullOrEmpty(loot)?"这是最后一个首领，打过就通关。":"战利品："+NameOf(loot)+"。"),modifier)});
-            return rows.ToArray();
-        }
-        private void DrawHandbookRules118(Transform p,RectTransform paper,Rect area)
-        {
-            var list=UiKit.Scroll(p,"HandbookScroll",area.x,area.y,area.width,area.height,area.height);
-            // The line of factors.
-            const float sign=34,blockH=170;var factors=ScoreFactors118();float w=(area.width-16-(factors.Length-1)*sign)/factors.Length;
-            for(int i=0;i<factors.Length;i++)
-            {
-                bool result=i==factors.Length-1;float x=i*(w+sign);
-                var block=Block118(list,"ScoreFactor118_"+i,x,0,w,blockH,result?UiKit.Gold:Tint118(.09f));var ink=result?LabelOn11(block):LabelOn11(block,UiKit.Ink);
-                PickerText114(block,"Name",factors[i].name,new Rect(6,10,w-12,34),23,ink,true,true).alignment=TextAlignmentOptions.Center;
-                PickerText114(block,"Value",factors[i].value,new Rect(6,46,w-12,54),38,ink,true,true).alignment=TextAlignmentOptions.Center;
-                var note=UiKit.Text(block,"Note","",10,102,w-20,60,19.5f,ink,TextAlignmentOptions.Top);note.text=WrapParagraph21(note,factors[i].note,w-24);
-                if(i>0)PickerText114(list,"FactorSign118_"+i,result?"=":"×",new Rect(x-sign,56,sign,50),30,UiKit.Ink,true).alignment=TextAlignmentOptions.Center;
-            }
-            var example=PickerText114(list,"ScoreExample118","例：提交红 4、红 4、红 4、蓝 2，有一张“加成 +2”和一张“得分 ×1.5”的卡牌。",new Rect(8,blockH+8,area.width-24,36),20,PaperMuted071,singleLine:true);
-            // The rules in two columns, each at the top of the shorter one.
-            const float gap=16;float columnW=(area.width-16-gap)/2,top=blockH+58;var end=new[]{top,top};var rows=HandbookRules118();
-            for(int i=0;i<rows.Length;i++)
-            {
-                int column=end[0]<=end[1]?0:1;float x=column*(columnW+gap),y=end[column];
-                var card=Block118(list,"Rule09Card"+i,x,y,columnW,100,Tint118(.05f));
-                var title=UiKit.Text(card,"Rule09Title"+i,rows[i][0],20,12,columnW-40,36,24,UiKit.Ink);title.fontStyle=FontStyles.Bold;
-                float inside=12+FitHeight(title,36)+2;
-                var body=UiKit.Text(card,"Rule09Body"+i,"",20,inside,columnW-40,40,21,LabelOn11(card,UiKit.Ink));
-                body.text=WrapParagraph21(body,rows[i][1],columnW-44);inside+=FitHeight(body,40)+12;
-                card.sizeDelta=new Vector2(columnW,inside);end[column]=y+inside+12;
-            }
-            list.sizeDelta=new Vector2(list.sizeDelta.x,Mathf.Max(area.height,Mathf.Max(end[0],end[1])+4));
-        }
-
         // ---------------------------------------------------------------- 骰子
         private static readonly string[] StyleNames073={"普通","光滑","粗糙","黄金","玻璃","多种叠加","临时","锁定"};
         /// <summary>One real die for every finish side by side. The sample dice are throwaway copies; nothing touches a run.</summary>

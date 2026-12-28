@@ -64,7 +64,7 @@ namespace DiceCraft
             var body=UiKit.Text(box,"BossModifierText",Description(id),10,27,width-44,38,14,lifted?UiKit.Muted:UiKit.TextColor);
             body.enableAutoSizing=true;body.fontSizeMin=11;body.fontSizeMax=14;body.overflowMode=TextOverflowModes.Ellipsis;body.lineSpacing=-8;
             var open=HitArea073(box,"BossModifierOpen",0,0,width-24,67,()=>{if(!IsBusy)ShowCycle10();});
-            Art07AttachTooltip(open,"boss-modifier",NameOf(id),WithBossHint112(Description(id),lifted?null:id),lifted?"已解除":"本关生效",()=>{if(!IsBusy)ShowCycle10();});
+            Art07AttachTooltip(open,"boss-modifier",NameOf(id),WithBossHint112(InfoText119(id),lifted?null:id),lifted?"已解除":"本关生效",()=>{if(!IsBusy)ShowCycle10();},content:id);
         }
 
         // The stage selector and the chapter intelligence dialog share the same three cards.
@@ -77,7 +77,13 @@ namespace DiceCraft
             var rules = Surface11(main, "PrepRules16", 1496, 96, 392, 244, "ui_stage_card", UiKit.Paper);
             string budgets = $"每手最多掷 {Session.InitialRolls} 次\n每关 {Session.InitialSubmissions} 次提交\n每次最多提交 {Session.EffectiveCapacity} 颗";
             UiKit.Text(rules, "RulesHeading114", "本局规则" + DifficultyTag115, 20, 16, 352, 48, 28, LabelOn11(rules, UiKit.Ink)).fontStyle = FontStyles.Bold;
-            UiKit.Text(rules, "PreviewBudgets", budgets, 20, 74, 352, 146, 22, LabelOn11(rules, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
+            // V1.1.9 (C): a sign before each line, the signs of the panel at the right of the table.
+            var limits = UiKit.Text(rules, "PreviewBudgets", budgets, 66, 74, 306, 146, 23, LabelOn11(rules, UiKit.Ink), TextAlignmentOptions.MidlineLeft); limits.lineSpacing = 24; limits.ForceMeshUpdate();
+            for (int i = 0; i < limits.textInfo.lineCount && i < 3; i++)
+            {
+                var line = limits.textInfo.lineInfo[i]; float middle = 74 + 146 * .5f - ((line.ascender + line.descender) * .5f - limits.rectTransform.rect.center.y);
+                Glyph119(rules, "BudgetIcon119_" + i, i == 0 ? "roll" : i == 1 ? "submit" : "slot", 22, middle - 16, 32, CueOn11(rules, PaperHeading118));
+            }
             ChapterStrip16();
             DrawCycleCards10(main, 32, 448, true);
             StageEntryNotes16();
@@ -228,7 +234,7 @@ namespace DiceCraft
         {
             // V1.1.8 (D2): one stage, one way to play it: nothing to choose, so no button that says it is chosen.
             Color ink = LabelOn11(card, UiKit.Ink);
-            UiKit.Text(card, "GoalLabel", "目标分数", 24, 112, StageContent16, 30, 19.5f, ink);
+            StageLine119(card, "GoalLabel", "目标分数", "target", 112, 19.5f, ink, ink);
             StageTarget16(card, CompactScore(tutorial && own ? "50" : v.normalTarget), 150, 104, 60);
             const float coin = 44;
             var icon = UiKit.Box(card, "RewardCoin118", 24, 284, coin, coin, Color.white).GetComponent<Image>();
@@ -282,12 +288,12 @@ namespace DiceCraft
             return h;
         }
 
-        private static float StageParagraph16(RectTransform card, string name, string value, float y, float size, Color color)
+        private static float StageParagraph16(RectTransform card, string name, string value, float y, float size, Color color, float x = 24, float width = StageContent16)
         {
-            var text = UiKit.Text(card, name, value, 24, y, StageContent16, 1, size, color);
-            text.text = WrapParagraph21(text,value,StageContent16);
-            float h = Mathf.Ceil(text.GetPreferredValues(text.text, StageContent16, 0).y) + 3;
-            text.rectTransform.sizeDelta = new Vector2(StageContent16, h);
+            var text = UiKit.Text(card, name, value, x, y, width, 1, size, color);
+            text.text = WrapParagraph21(text,value,width);
+            float h = Mathf.Ceil(text.GetPreferredValues(text.text, width, 0).y) + 3;
+            text.rectTransform.sizeDelta = new Vector2(width, h);
             return y + h;
         }
 
@@ -296,60 +302,53 @@ namespace DiceCraft
             bool goat = own && entry != null && entry.scapegoat, lifted = v.modifierNullified || goat;
             string target = BossTarget10(v, lifted);
             Color ink = LabelOn11(p, UiKit.Ink), muted = LabelOn11(p, UiKit.Muted);
-            float y = StageParagraph16(p, "GoalLabel", target == v.normalTarget ? "目标分数" : "目标分数（已含首领减益）", 100, 19.5f, muted);
+            float y = StageLine119(p, "GoalLabel", target == v.normalTarget ? "目标分数" : "目标分数（已含首领减益）", "target", 100, 19.5f, muted, muted);
             float goalH = Line11(36);
             StageTarget16(p, CompactScore(target), y, goalH, 36);
             y += goalH + 2;
-            string prefix = lifted ? "减益（已解除）· " : "减益 · ";
-            var tag = NoWrap11(UiKit.Text(p, "ModifierLabel", prefix, 24, y, StageContent16, 50, 19.5f, muted, TextAlignmentOptions.MidlineLeft));
-            var name = NoWrap11(UiKit.Text(p, "ModifierName", NameOf(v.modifierId), 24, y, StageContent16, 50, 24, lifted ? muted : CueOn11(p, UiKit.Boss), TextAlignmentOptions.MidlineLeft));
-            name.fontStyle = FontStyles.Bold;
-            UiKit.Role(name, TextRole.BossName);
-            float prefixW = Mathf.Ceil(tag.GetPreferredValues(prefix).x), nameW = Mathf.Ceil(name.GetPreferredValues(name.text).x);
-            if (prefixW + nameW > StageContent16)
-            {
-                float factor = StageContent16 / (prefixW + nameW + 2);
-                tag.fontSize *= factor;
-                name.fontSize *= factor;
-                prefixW = Mathf.Ceil(tag.GetPreferredValues(prefix).x);
-            }
-            float lineH = Mathf.Max(tag.GetPreferredValues(prefix).y, name.GetPreferredValues(name.text).y) + 4;
-            tag.rectTransform.sizeDelta = new Vector2(prefixW, lineH);
-            name.rectTransform.anchoredPosition = new Vector2(24 + prefixW, -y);
-            name.rectTransform.sizeDelta = new Vector2(StageContent16 - prefixW, lineH);
-            y += lineH;
-            // v1.1.2 (RULES_DELTA 8, W7 U1): a line "应对：…" (the modifier's hint) follows its effect while the modifier will
-            // apply. The paragraphs keep the 19.5-unit body size; only when they would run past the card's foot (the
-            // "✓ 已通过" line when cleared) do they step down together, never below 19.5 units as drawn (AX-03).
+            // V1.1.9 (C): the boss by its emblem, its rule beside it; what helps against it and what it leaves behind each with its sign.
+            // The paragraphs keep the 19.5-unit body size; only when they would run past the card's foot (the "✓ 已通过" line when
+            // cleared) do they step down together, never below 19.5 units as drawn (AX-03).
+            const float emblem = 100, column = 24 + emblem + 14, columnW = 24 + StageContent16 - column;
             string hint = lifted ? "" : BossHint112(v.modifierId);
             string loot = string.IsNullOrEmpty(v.lootKind) ? "最后一个首领，打过就通关" : "战利品 · " + NameOf(v.lootKind) + "：" + ShortText11(v.lootKind);
-            float start = y, foot = StageHeight16 - (v.cleared ? 62 : 24), floor = Body11(13), size = 19.5f;
+            float start = y + 4, foot = StageHeight16 - (v.cleared ? 62 : 24), floor = Body11(13), size = 19.5f;
+            BossEmblem15(p, "StageEmblem119", v.modifierId, 24, start, emblem, true, lifted);
+            var name = NoWrap11(UiKit.Text(p, "ModifierName", NameOf(v.modifierId), column, start, columnW, 38, 27, lifted ? muted : CueOn11(p, UiKit.Boss), TextAlignmentOptions.MidlineLeft));
+            name.fontStyle = FontStyles.Bold; UiKit.Role(name, TextRole.BossName); float nameW = Mathf.Ceil(name.GetPreferredValues(name.text).x);
+            if (lifted)
+            {
+                string off = "已解除"; float offEm = UiKit.ReadableSize114(19.5f, 16), offW = PreferredWidth11(off, offEm) + 22; if (nameW + offW + 10 > columnW) { name.fontSize *= (columnW - offW - 10) / nameW; nameW = columnW - offW - 10; }
+                var chip = Block118(p, "ModifierLabel", column + nameW + 10, start + 4, offW, 30, UiKit.Teal);
+                NoWrap11(UiKit.Text(chip, "Label", off, 0, 0, offW, 30, offEm, LabelOn11(chip), TextAlignmentOptions.Center));
+            }
+            else if (nameW > columnW) name.fontSize *= columnW / nameW;
             for (int step = 0; ; step++)
             {
-                y = start;
-                float top = y;
-                y = StageParagraph16(p, "ModifierText", ShortText11(v.modifierId), y, size, ink);
-                StageTooltip16(p, "Modifier", v.modifierId, top, y - top, inDialog);
-                if (hint.Length > 0) y = StageParagraph16(p, "ModifierHint", hint, y + 2, size, muted);
-                if (goat) y = StageParagraph16(p, "ModifierLift", ShopLootView116.ScapegoatNote(entry.scapegoatUsesLeft, true), y + 2, size, CueOn11(p, UiKit.Teal)); // v1.1.6 (W7b)
-                UiKit.Box(p, "LootRule", 24, y + 4, StageContent16, UiKit.Hairline115, Color.Lerp(UiKit.Ink, UiKit.Paper, .65f));
-                top = y + 10;
-                y = StageParagraph16(p, "Loot", loot, top, size, ink);
+                y = StageParagraph16(p, "ModifierText", ShortText11(v.modifierId), start + 40, size, ink, column, columnW);
+                y = Mathf.Max(y, start + emblem); StageTooltip16(p, "Modifier", v.modifierId, start, y - start, inDialog); y += 6;
+                if (hint.Length > 0) y = StageLine119(p, "ModifierHint", hint, "shield", y, size, ink, CueOn11(p, UiKit.Teal)) + 4;
+                if (goat) y = StageLine119(p, "ModifierLift", ShopLootView116.ScapegoatNote(entry.scapegoatUsesLeft, true), "undo", y, size, CueOn11(p, UiKit.Teal), CueOn11(p, UiKit.Teal)) + 4; // v1.1.6 (W7b)
+                UiKit.Box(p, "LootRule", 24, y + 2, StageContent16, UiKit.Hairline115, Color.Lerp(UiKit.Ink, UiKit.Paper, .65f));
+                float top = y + 9;
+                y = StageLine119(p, "Loot", loot, string.IsNullOrEmpty(v.lootKind) ? "flag" : "gift", top, size, ink, CueOn11(p, UiKit.Gold));
                 if (!string.IsNullOrEmpty(v.lootKind)) StageTooltip16(p, "Loot", v.lootKind, top, y - top, inDialog);
                 if (y <= foot || size <= floor || step > 12) break;
                 size = Mathf.Max(floor, size - 1);
             }
+        }
+        /// <summary>A sign and its sentence on a stage card; returns the place under them.</summary>
+        private static float StageLine119(RectTransform card, string name, string value, string icon, float y, float size, Color color, Color tint)
+        {
+            const float mark = 28, left = mark + 10; float end = StageParagraph16(card, name, value, y, size, color, 24 + left, StageContent16 - left);
+            Glyph119(card, name + "Icon119", icon, 24, y + (Line11(size) - mark) * .5f, mark, tint); return Mathf.Max(end, y + mark);
         }
 
         private void StageTooltip16(RectTransform p, string role, string id, float y, float h, bool inDialog)
         {
             // Stage details are hover-only. A plain raycast surface keeps the text out of button navigation.
             var hit = UiKit.Box(p, role + "Details16", 24, y, StageContent16, h, Color.clear, true);
-            // The loot text includes the current duplicate policy; boss cues keep their existing rule fallback.
-            string extra = role == "Loot" ? Config.Loot(id).details?.Replace("；", "\n") : Details11(id);
-            // V1.1.7 (S2, F2): a boss without extra rules has the short sentence as its whole text; it is said once.
-            string brief = ShortText11(id);
-            Art07AttachTooltip(hit, "stage-" + id, NameOf(id), extra, extra == brief ? "" : brief, null, "", inDialog);
+            Art07AttachTooltip(hit, "stage-" + id, NameOf(id), InfoText119(id), "", null, "", inDialog, id);
         }
 
         private void ShowCycle10()
@@ -364,7 +363,7 @@ namespace DiceCraft
             // v1.1.2 (RULES_DELTA 3.5, 8): no modifier disables cards by their place, so the dialog no longer asks for a new
             // card order; the boss card above says how to prepare ("应对：…").
             string hint = (endless ? "上一组的首领关打完，就会定下这一组的减益。" : "首领的减益在每章开始时就定好。") + "想解除它，用破咒符或替罪羊；想换一个，用贿赂首领。";
-            UiKit.Text(p, "CycleHint", hint, 86, 560, 1448, 64, 20, LabelOn11(p, UiKit.Muted));
+            Glyph119(p, "CycleHintIcon119", "info", 86, 558, 28, CueOn11(p, UiKit.Gold)); UiKit.Text(p, "CycleHint", hint, 124, 560, 1410, 64, 20, LabelOn11(p, UiKit.Muted));
             var close = UiKit.ActionButton(p, "CloseCycle", "知道了", 660, 644, 300, 64, CloseModal, UiKit.Paper);
             close.transform.Find("Label").GetComponent<TextMeshProUGUI>().color = LabelOn11((Image)close.targetGraphic);
         }

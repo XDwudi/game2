@@ -12,7 +12,7 @@ namespace DiceCraft
     // Presentation only. Coordinates refer to the design root shared by UI and DiceTable.
     public sealed partial class GameApp
     {
-        public const string ArtVersion="art1.1.8";
+        public const string ArtVersion="art1.1.9";
         private bool colorAssist07=true, instant07, shake07=true, grain07=true;
         private string draggedDie07;
         private readonly System.Collections.Generic.Dictionary<string,Rect> lockedSlotRects07=new System.Collections.Generic.Dictionary<string,Rect>();
@@ -121,7 +121,7 @@ namespace DiceCraft
                 state.textWrappingMode=TextWrappingModes.NoWrap;state.overflowMode=TextOverflowModes.Ellipsis;
             }
             AttachControllerDrag(b,item);
-            Art07AttachTooltip(b,item.instanceId,NameOf(item.definitionId),Description(item.definitionId),EnchantShort(item.enchantmentId)+" · "+CardState07(item),()=>ShowController(item,selling));
+            Art07AttachTooltip(b,item.instanceId,NameOf(item.definitionId),Description(item.definitionId),EnchantShort(item.enchantmentId)+" · "+CardState07(item),()=>ShowController(item,selling),content:item.definitionId);
         }
         private string ShortSkill07(string id)
         {

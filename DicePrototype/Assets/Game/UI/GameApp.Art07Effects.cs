@@ -297,7 +297,7 @@ namespace DiceCraft
         /// <summary>
         /// The clauses of a post-score summary. Repeated same-family changes are grouped and otherwise keep rule order, with
         /// two exceptions (V1.1.1 W9b): the losses (cards that destroyed themselves, glass dice that broke) lead, and (V1.1.8,
-        /// D3) the run record (本局最高单手) is left to the full record: early in a run every hand raises it. <paramref name="losses"/> is the number of leading loss clauses.
+        /// D3) the run record (本局最高单手) is left to the full record: early in a run every hand raises it; the record of a clear pushed out what the stage paid (V1.1.9). <paramref name="losses"/> is the number of leading loss clauses.
         /// </summary>
         private List<string> PostSummaryParts07(PresentationBeat beat,out int losses)
         {
@@ -305,7 +305,7 @@ namespace DiceCraft
             var groups=beat.Events.GroupBy(e=>e.EffectFamily).ToList();
             bool Loss(string family)=>family=="ControllerDestroyed"||family=="DieBroken";
             losses=groups.Count(g=>Loss(g.Key));
-            foreach(var group in groups.Where(g=>Loss(g.Key)).Concat(groups.Where(g=>!Loss(g.Key)&&g.Key!="HandRecordBroken")))
+            foreach(var group in groups.Where(g=>Loss(g.Key)).Concat(groups.Where(g=>!Loss(g.Key)&&g.Key!="HandRecordBroken"&&g.Key!="ClearRatioRecord")))
             {
                 int count=group.Count();var e=group.First();
                 if(e.EffectFamily=="ControllerDestroyed")parts.Add(count+" 张卡牌自毁");

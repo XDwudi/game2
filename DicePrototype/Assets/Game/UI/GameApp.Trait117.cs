@@ -63,18 +63,18 @@ namespace DiceCraft
         /// no number and no price, and a dragged card looks only at the places of cards, so none can be put left of it. Its rect is
         /// registered under the source id, so the performance marks and lifts it like a card.
         /// </summary>
-        private Button DrawTraitCard117(Transform parent, float x, float y, float w, float h, CardSize13 size)
+        private Button DrawTraitCard117(Transform parent, float x, float y, float w, float h, CardSize13 size, bool inDialog = false)
         {
             var b = DrawCard13(parent, TraitCardName117, x, y, w, h, TraitFace117(), size, ShowTrait117, !IsBusy);
             controllerRects[ControllerRules.TraitSourceId] = (RectTransform)b.transform;
             string id = ViewState.trait.definitionId;
-            Art07AttachTooltip(b, ControllerRules.TraitSourceId, TraitView117.Name(Config, id), TraitRule117, ShortText11(id), ShowTrait117);
+            Art07AttachTooltip(b, ControllerRules.TraitSourceId, TraitView117.Name(Config, id), TraitRule117, ShortText11(id), ShowTrait117, inDialog: inDialog);
             return b;
         }
         private void ShowTrait117()
         {
             if (IsBusy || !HasTrait117) return;
-            controllerOrderPanel = false; CardDetails114(TraitItem117(), null, false);
+            PageBackFromBuild119(); CardDetails114(TraitItem117(), null, false);
         }
 
         /// <summary>The trait's plate in place of the card paper, as large as the paper that a card of this size shows inside its

@@ -63,9 +63,10 @@ namespace DiceCraft.Tests
 
         private static IEnumerator HoverBadge114(RectTransform sheet, Transform card, string suffix, Color category)
         {
-            var chip = sheet.Find("ValueBadge13"+suffix)?.GetComponent<Image>();
+            // V1.1.9: the value stands on a block of its colour in place of the small badge.
+            var chip = sheet.Find("ValueBlock119"+suffix)?.GetComponent<Image>();
             Assert.That(chip != null && chip.isActiveAndEnabled && !chip.canvasRenderer.cull, Is.True, "Visible tooltip badge "+suffix);
-            Assert.That(chip.sprite, Is.SameAs(UiKit.Template("ui_chip_label")));
+            Assert.That(chip.sprite, Is.SameAs(UiKit.Template("ui_frame_block")));
             var label = sheet.Find("State"+suffix).GetComponent<TextMeshProUGUI>();
             Color.RGBToHSV(category, out float hue, out _, out _);
             Color.RGBToHSV(chip.color, out float actualHue, out float saturation, out _);
@@ -114,28 +115,30 @@ namespace DiceCraft.Tests
                 .OrderBy(t=>t.transform.GetSiblingIndex()).ToArray();
             var expected=new List<KeyValuePair<string,string>>();
             void Row(string id,string text) => expected.Add(new KeyValuePair<string,string>(id,text));
-            Row("Name",app.Config.Controller(copy.id).displayName+" · 稀有");
+            // V1.1.9 (DEV_PLAN C): the head has the name alone, the rarity and "唯一" are tags in it; the condition is a line and each
+            // number a block with its words; what a unique card is stands in the handbook and on the page.
+            Row("Name",app.Config.Controller(copy.id).displayName);
+            Assert.That(Tags119(sheet),Is.EqualTo(new[]{"稀有",DiceCraft.Presentation.CardFaceView116.UniqueWord}),scope);
             var values = copy.faceValue.Split(new[]{" 得分 "}, StringSplitOptions.None);
             Assert.That(values, Has.Length.EqualTo(2));
+            Assert.That(EffectMissing119(sheet,copy.effect,"Description"),Is.Empty,scope);
+            Row("Description",DiceCraft.Presentation.EffectParts119.Of(copy.effect).Single().when);
             Row("State",values[0]);
             Row("State1","得分 "+values[1]);
-            Row("Description",copy.effect);
             for(int i=0;i<copy.tips.Length;i++)Row("Tip114_"+i,copy.tips[i]);
-            // v1.1.6 (W7c; TEST_CHANGES W7C-02): C47 is a unique one-star card: its unique line and its diamond preview.
-            Row("Unique116",DiceCraft.Presentation.CardFaceView116.UniqueWord+"卡："+DiceCraft.Presentation.CardFaceView116.UniqueNote(app.Config, 1));
-            Row("DiamondPreviewTitle116","钻石效果预览");
-            Row("DiamondPreview116",JsonUtility.FromJson<DiceCraft.Presentation.CardFaceView116.Catalog>(Resources.Load<TextAsset>("Data/CardText114").text).cards.Single(c=>c.id==copy.id).diamond.effect);
             if(hand!=null)Row("ThisHand114",hand);
             if(sale!=null)Row("Sale114",sale);
+            // V1.1.9: the diamond in one line, what it changes.
+            Row("DiamondPreview116","钻石："+DiceCraft.Presentation.EffectParts119.Change(copy.effect,Catalog119()[copy.id].diamond.effect));
             Row("More","点开看详情");
             Assert.That(rows.Select(r=>r.name),Is.EqualTo(expected.Select(r=>r.Key)),scope);
             // V1.1.8: a paragraph is broken at words; the texts are compared without those breaks.
             Assert.That(rows.Select(r=>r.text.Replace("\n","")),Is.EqualTo(expected.Select(r=>r.Value.Replace("\n",""))),scope);
-            Assert.That(sheet.rect.width, Is.EqualTo(420));
+            Assert.That(sheet.rect.width, Is.EqualTo(440));
             yield return HoverBadge114(sheet,anchor.transform,"",UiKit.Violet);
             yield return HoverBadge114(sheet,anchor.transform,"1",UiKit.Gold);
-            var firstChip = sheet.Find("ValueBadge13") as RectTransform;
-            var nextChip = sheet.Find("ValueBadge131") as RectTransform;
+            var firstChip = sheet.Find("ValueBlock119") as RectTransform;
+            var nextChip = sheet.Find("ValueBlock1191") as RectTransform;
             Assert.That(nextChip.anchoredPosition.x - firstChip.anchoredPosition.x - firstChip.rect.width, Is.EqualTo(8).Within(.01f),scope);
             Assert.That(rows.Count(r=>r.name.StartsWith("Tip114_")),Is.LessThanOrEqualTo(3),scope);
             Assert.That(rows.Any(r=>copy.more.Contains(r.text)),Is.False,scope+" has no detail-only tip");

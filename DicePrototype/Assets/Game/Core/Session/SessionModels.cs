@@ -241,7 +241,22 @@ namespace DiceCraft.Core
         public StageSettlement settlement;
         public SessionCommand command;
         public List<EffectRecord> effects = new List<EffectRecord>();
-        public CommandReceipt Clone() { var c = (CommandReceipt)MemberwiseClone(); c.command = command == null ? null : command.Clone(); c.effects = effects.Select(x => x.Clone()).ToList(); c.randomResults = randomResults.Select(x => x.Clone()).ToList(); c.submission = submission?.Clone(); c.settlement = settlement?.Clone(); return c; }
+        /// <summary>V1.1.9: the run this receipt was checked in, once a session has committed it. From then on nobody changes
+        /// it, so it is not checked, copied or written out again with every command. It is no data: it is never saved, and a
+        /// copy, which its owner may change, does not have it.</summary>
+        [NonSerialized] internal CheckedHistory checkedIn;
+        /// <summary>V1.1.9: a session's own committed receipt (see <see cref="IHistorySaveStore"/>), not a copy of one.</summary>
+        public bool IsCommitted => checkedIn != null;
+        public CommandReceipt Clone() { var c = (CommandReceipt)MemberwiseClone(); c.checkedIn = null; c.command = command == null ? null : command.Clone(); c.effects = effects.Select(x => x.Clone()).ToList(); c.randomResults = randomResults.Select(x => x.Clone()).ToList(); c.submission = submission?.Clone(); c.settlement = settlement?.Clone(); return c; }
+    }
+
+    /// <summary>V1.1.9: what the check of a receipt depended on besides the receipt itself.</summary>
+    internal sealed class CheckedHistory
+    {
+        private readonly GameConfig config; private readonly string runId, traitId;
+        public CheckedHistory(GameConfig cfg, RunState s) { config = cfg; runId = s.runId; traitId = TraitOf(s); }
+        private static string TraitOf(RunState s) => s.trait?.definitionId ?? "";
+        public bool Covers(GameConfig cfg, RunState s) => ReferenceEquals(config, cfg) && runId == s.runId && traitId == TraitOf(s);
     }
 
     [Serializable]
@@ -300,7 +315,13 @@ namespace DiceCraft.Core
         public SubmissionRecord lastSubmission;
         public StageSettlement lastStageSettlement;
 
-        public RunState Clone()
+        public RunState Clone() => Clone(false);
+        /// <summary>V1.1.9: a detached copy that shares the committed receipts themselves (the list is its own). For the
+        /// session and for readers that change nothing in the history.</summary>
+        public RunState CloneSharingHistory() => Clone(true);
+        /// <summary>V1.1.9: this state without its receipts, sharing everything else; only to be read.</summary>
+        public RunState WithoutHistory() { var c = (RunState)MemberwiseClone(); c.processedReceipts = new List<CommandReceipt>(); return c; }
+        private RunState Clone(bool shareHistory)
         {
             var c = (RunState)MemberwiseClone();
             c.dice = dice.Select(x => x.Clone()).ToList();
@@ -313,7 +334,7 @@ namespace DiceCraft.Core
             c.randomOverrides = randomOverrides.Select(x => x.Clone()).ToList();
             c.lastRandomResults = lastRandomResults.Select(x => x.Clone()).ToList();
             c.consumedItemIds = new List<string>(consumedItemIds);
-            c.processedReceipts = processedReceipts.Select(x => x.Clone()).ToList();
+            c.processedReceipts = processedReceipts.Select(x => shareHistory && x.IsCommitted ? x : x.Clone()).ToList();
             c.lastEffects = lastEffects.Select(x => x.Clone()).ToList();
             c.stage = stage == null ? null : stage.Clone(); c.hand = hand == null ? null : hand.Clone(); c.shop = shop == null ? null : shop.Clone();
             c.lastSubmission = lastSubmission == null ? null : lastSubmission.Clone();
@@ -451,6 +472,10 @@ namespace DiceCraft.Core
 
     /// <summary>The adapter must atomically persist the full snapshot or throw. It must not mutate it.</summary>
     public interface ISaveStore { void Save(RunState snapshot); }
+
+    /// <summary>V1.1.9: a store that is given the session's own committed receipts instead of copies, so that it can tell what
+    /// it has written before. It must not change them. Every other store still gets a complete copy.</summary>
+    public interface IHistorySaveStore : ISaveStore { }
 
     public sealed class MemorySaveStore : ISaveStore
     {

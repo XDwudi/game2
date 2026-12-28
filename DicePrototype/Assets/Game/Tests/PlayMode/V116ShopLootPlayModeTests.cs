@@ -243,7 +243,7 @@ namespace DiceCraft.Tests
             Assert.That(Row116(sheet, "MergeEffect116"), Is.EqualTo(lines.effect));
             Assert.That(Row116(sheet, "MergeEnchantments116"), Is.EqualTo("钻石卡上的附魔：不占栏位"));
             Assert.That(Row116(sheet, "MergeCount116"), Is.EqualTo(lines.count));
-            Assert.That(Row116(sheet, "DiamondPreviewTitle116"), Is.Null, "the merge replaces the plain preview");
+            Assert.That(Row116(sheet, "DiamondPreview116"), Is.Null, "the merge replaces the plain preview");
             AssertHoverSeen116(sheet, "merge hover");
             yield return new WaitForSecondsRealtime(.25f); Assert.That(Active116(sheet, "MergeCount116"), Is.Not.Null, "the hover is still open");
             yield return ShotW7b116("merge-hover", false);
@@ -691,7 +691,7 @@ namespace DiceCraft.Tests
                 tip.show(); Canvas.ForceUpdateCanvases();
                 var hover = FindActive<RectTransform>("ContentTooltip");
                 Assert.That(Row116(hover, "State"), Is.EqualTo(reading));
-                Assert.That(Row116(hover, "Description"), Is.EqualTo(claimed ? copy.diamond.effect : copy.effect));
+                Assert.That(EffectMissing119(hover, claimed ? copy.diamond.effect : copy.effect, "Description", reading), Is.Empty); // V1.1.9: the effect in parts
                 tip.hide();
                 inspect.onClick.Invoke(); yield return null; Canvas.ForceUpdateCanvases();
                 Assert.That(Text10("SkillTitle"), Is.EqualTo(claimed ? "效果 · 钻石" : "效果"));

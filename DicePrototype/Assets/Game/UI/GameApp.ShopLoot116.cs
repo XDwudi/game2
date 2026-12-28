@@ -353,7 +353,7 @@ namespace DiceCraft
             float headSize = DiamondHeadSize116, headH = Line11(headSize);
             var title = FitLine13(row, "Diamond" + id + "Title116", heading, x, 10, width, headSize, muted, TextAlignmentOptions.MidlineLeft, true);
             var body = UiKit.Text(row, "Diamond" + id + "Effect116", effect ?? "", x, 10 + headH + 2, width, Mathf.Max(1, h - headH - 22), DiamondBodySize116, ink, TextAlignmentOptions.TopLeft);
-            body.textWrappingMode = TextWrappingModes.Normal;
+            body.textWrappingMode = TextWrappingModes.Normal; Marks119(body, new NumberMarks119(CueOn11(row, PaperHeading118)));
             body.text = WrapLines21(body, effect ?? "", width, int.MaxValue) ?? effect ?? "";
             body.rectTransform.sizeDelta = new Vector2(width, Mathf.Ceil(body.GetPreferredValues(body.text, width, 0).y) + 2);
             title.rectTransform.sizeDelta = new Vector2(width, headH);

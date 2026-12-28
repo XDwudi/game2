@@ -91,7 +91,7 @@ namespace DiceCraft
                 if(funds.Length>0)Line("FundGrowth",string.Join("\n",funds));
                 int expired=receipt.effects.Count(e=>e.kind=="TemporaryDieExpired");
                 if(expired>0)Line("TemporaryCleanup",expired+" 颗临时骰已离场");
-                var other=receipt.effects.Where(e=>StageEndSources15.Contains(e.sourceId)&&e.kind!="FaceCultivated").ToArray(); // p1.1.1 (W7a): the cultivation counts follow as one line per card
+                var other=receipt.effects.Where(e=>StageEndSources15.Contains(e.sourceId)&&e.kind!="FaceCultivated"&&e.kind!="ClearRatioRecord").ToArray(); // p1.1.1 (W7a): the cultivation counts follow as one line per card
                 if(other.Length>0)
                 {
                     Line("OtherChanges15","结算时的其他变化");
@@ -147,7 +147,7 @@ namespace DiceCraft
             var shortText=UiKit.Text(front,"LootShort15",def.shortText,16,262,w-32,62,20,LabelOn11(front,UiKit.Ink),TextAlignmentOptions.Center);
             shortText.text=BalancedLines11(shortText,def.shortText,w-32);
             var hit=HitArea073(plaque,"LootHover15",0,0,w,cardH,CompleteSettlementReveal07);
-            Art07AttachTooltip(hit,"settlement-loot",def.displayName,def.shortText,def.details?.Replace("；","\n"),null);
+            Art07AttachTooltip(hit,"settlement-loot",def.displayName,InfoText119(r.lootKind),"",null,"",content:r.lootKind);
         }
     }
 }

@@ -391,7 +391,22 @@ namespace DiceCraft
             if(step=="S1")
             {
                 // v1.1.3 (RULES_DELTA 4): a new die names itself; the die chosen below leaves for it.
-                Line("FacePickShort14",newDie?"新骰子："+DieTitle117(offer.die).title:ShortText11(offer.contentId),20,ink,false);
+                // V1.1.9 (C): the good on a sheet of its own, its picture and what it does.
+                var sheet=Block118(panel,"FacePickPaper119",x-6,y,w+12,10,UiKit.Paper);var paper=sheet.GetComponent<Image>();const float art=148;
+                if(newDie)
+                {
+                    DieView073(sheet,"FacePickNew119","facepick-new-"+offer.offerId,offer.die,(w+12-art)*.5f,10,art,art,1.02f);
+                    var s=SheetOn119(sheet,paper,18,art+20,w-24,false);Row119(s,"FacePickShort14","新骰子："+DieTitle117(offer.die).title,"dice",null,true);
+                    const float tile=44;FaceStrip14(sheet,offer.die,18+(w-24-FaceStripWidth117(offer.die,tile,8))*.5f,s.y+2,tile,s.ink);s.y+=FaceStripHeight117(offer.die,tile)+14;sheet.sizeDelta=new Vector2(w+12,s.y);y+=s.y+16;
+                }
+                else
+                {
+                    var plate=Block118(sheet,"FacePickArt119",14,14,w-16,art+16,Color.Lerp(UiKit.Paper,KindTint119(offer.contentId),.2f));KindArt119(plate,new Rect((w-16-art)*.5f,8,art,art),offer.contentId);
+                    var s=SheetOn119(sheet,paper,18,art+44,w-24,false);var rules=PlayerRules11(offer.contentId).Split('\n');
+                    Effect119(s,new CardCopy114{id=offer.contentId,effect=ShortText11(offer.contentId),tips=Array.Empty<string>()},1,null,false,null,"FacePickShort14");
+                    for(int i=1;i<rules.Length&&i<3;i++)Row119(s,"FacePickRule119_"+i,rules[i]);
+                    s.y+=8;sheet.sizeDelta=new Vector2(w+12,s.y);y+=s.y+16;
+                }
                 string prompt=offer.contentId=="U05"?"选一颗骰子，整颗变成玻璃骰":offer.contentId=="O04"?"选一颗要删除的骰子":newDie?"选一颗要被替换的骰子":"在我的骰子里选一颗";
                 Line("FacePickPrompt14",prompt,20,ink,true);
             }

@@ -113,7 +113,7 @@ namespace DiceCraft
             double lastClock=Time.realtimeSinceStartupAsDouble;
             while(stageCardExit07!=null&&stageCardExit07.IsPlaying&&generation==stageCardExitGeneration07)
             {
-                if(inMenu||Session?.State?.runId!=runId||Session.State.stage.stageId!=stageId){stageCardExit07.Finish(false);yield break;}
+                if(inMenu||Session?.StateView?.runId!=runId||Session.StateView.stage.stageId!=stageId){stageCardExit07.Finish(false);yield break;}
                 yield return null;
                 double now=Time.realtimeSinceStartupAsDouble;float delta=(float)Math.Max(0,now-lastClock);lastClock=now;
                 if(generation==stageCardExitGeneration07)stageCardExit07.Tick(delta,modal);

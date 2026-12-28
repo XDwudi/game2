@@ -220,7 +220,9 @@ namespace DiceCraft
                 t.rectTransform.sizeDelta=new Vector2(available,h);y+=h+10;
             }
             Paragraph("LootShort15",shortText,24,LabelOn11(info));
-            Paragraph("LootDetails15",details,19.5f,LabelOn11(info,UiKit.Muted));
+            // V1.1.9 (C): the rules of the group a row each, with its sign.
+            var rules=SheetOn119(info,info.GetComponent<Image>(),left,y+2,available,false);int at=0;
+            foreach(string line in (details??"").Split('\n').Where(q=>!string.IsNullOrWhiteSpace(q)))Row119(rules,"LootDetails15"+(at++==0?"":"_"+(at-1)),line);
         }
 
         private RectTransform DrawLootCard15(RectTransform panel,ShopOffer o,ShopGroup group,DieName14 dieName,float x,float y,float w,float h)
@@ -261,7 +263,7 @@ namespace DiceCraft
                 CardSize13.Shop,()=>{if(!IsBusy)InspectOffer(o);},!IsBusy&&!unselected);
             ReminderBorder116(b.transform,card,w,h);
             if(!unselected)Art07AttachTooltip(b,o.offerId,card.label??NameOf(o.contentId),card.text??PlayerRules11(o.contentId,hover:true),
-                o.sold?"已领取":string.IsNullOrEmpty(card.availability)?"免费":card.availability,()=>InspectOffer(o));
+                o.sold?"已领取":string.IsNullOrEmpty(card.availability)?"免费":card.availability,()=>InspectOffer(o),content:o.contentId);
             var groupAlpha=UiKit.Component<CanvasGroup>(b.gameObject);
             groupAlpha.alpha=unselected?.35f:1f;groupAlpha.interactable=!unselected;groupAlpha.blocksRaycasts=!unselected;
             return (RectTransform)b.transform;
@@ -309,12 +311,13 @@ namespace DiceCraft
         private void InspectLootUpgrade15(ShopOffer o)
         {
             var p=Art07Modal(NameOf(o.contentId),480,180,960,720);
-            Icon(p,o.contentId,24,112,176);
-            var list=PaperDetailScroll071(p,"OfferDetail",232,104,704,492);float y=0;
-            DetailLead118(list,"Skill","效果",ShortText11(o.contentId),ref y,672);
-            DetailRows118(list,"Rules118","说明",MoreRows118(o.contentId),ref y,672);
+            DetailArt119(p,o.contentId,KindWord119(o.contentId)??"改造",24,104,184);
+            TermChips119(p,GoodTerms119(o.contentId),new Rect(24,352,184,252),()=>InspectLootUpgrade15(o));
+            var list=PaperDetailScroll071(p,"OfferDetail",240,104,696,492);float y=0;
+            DetailGood119(list,o.contentId,ref y,664);
+            DetailRows118(list,"Rules118","说明",MoreRows118(o.contentId),ref y,664);
             string reason=ShopAvailability14(o);
-            DetailRows118(list,"Price","价格",new[]{string.IsNullOrEmpty(reason)?"免费":reason},ref y,672);
+            DetailRows118(list,"Price","价格",new[]{string.IsNullOrEmpty(reason)?"免费":reason},ref y,664);
             list.sizeDelta=new Vector2(list.sizeDelta.x,y+16);
             ShopButton14(p,"ConfirmPurchase","免费领取",24,628,912,64,()=>BeginFacePick14(o),string.IsNullOrEmpty(reason)&&!IsBusy);
         }

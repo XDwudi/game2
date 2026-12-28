@@ -159,9 +159,13 @@ namespace DiceCraft.Tests
                 var hit = W14Main.Find("CycleCard2/ModifierDetails16");
                 yield return TipAppendix(hit);
                 var tip = FindActive<RectTransform>("ContentTooltip");
-                string body = tip.Find("Description").GetComponent<TextMeshProUGUI>().text.Replace("\n", ""), state = tip.Find("State").GetComponent<TextMeshProUGUI>().text.Replace("\n", "");
-                if (boss == plain) { Assert.That(body, Is.EqualTo(boss.shortText)); Assert.That(state, Is.Empty, boss.id + " says its one sentence once"); }
-                else { Assert.That(body, Is.EqualTo(boss.details.Replace("\n", ""))); Assert.That(state, Is.EqualTo(boss.shortText)); }
+                // V1.1.9 (DEV_PLAN C): the sentence in parts, then a row a rule; a boss without rules has its sentence and what helps.
+                var parts = EffectLabels119(tip, boss.shortText, "Description", out string missing); Assert.That(missing, Is.Empty, boss.id);
+                var others = tip.GetComponentsInChildren<TextMeshProUGUI>(false).Except(parts).Select(t => PrintedContent24(t.text)).ToArray();
+                Assert.That(others.Any(t => t.Contains(PrintedContent24(boss.shortText)) || parts.Any(p => t.Contains(PrintedContent24(p.text)))), Is.False, boss.id + " says its one sentence once");
+                var rows = Enumerable.Range(0, 20).Select(i => Row116(tip, "Tip114_" + i)).Where(t => t != null).ToArray();
+                if (boss == plain) Assert.That(rows.All(t => t.StartsWith("应对：", StringComparison.Ordinal)), Is.True, string.Join(" | ", rows));
+                else Assert.That(boss.details.Split('；').All(rows.Contains), Is.True, string.Join(" | ", rows));
                 yield return FixShot117("f2-boss-hover-" + boss.id);
                 yield return EndTipAppendix(hit);
             }

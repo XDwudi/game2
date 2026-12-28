@@ -52,17 +52,17 @@ namespace DiceCraft
             if(preparedSettlementBackdropCommand07==command.commandId)
             {
                 preparedSettlementBackdropCommand07=null;
-                if(result.accepted&&!result.noChange&&!result.duplicate&&Session.State?.phase=="StageSettlement")
-                    settlementBackdropIdentity07=SettlementIdentity07(Session.State);
+                if(result.accepted&&!result.noChange&&!result.duplicate&&Session.StateView?.phase=="StageSettlement")
+                    settlementBackdropIdentity07=SettlementIdentity07(Session.StateView);
                 else {settlementBackdrop07?.Clear();settlementBackdropIdentity07=null;}
             }
-            if(Session.State?.phase!="StageSettlement"&&preparedSettlementBackdropCommand07==null)
+            if(Session.StateView?.phase!="StageSettlement"&&preparedSettlementBackdropCommand07==null)
             {settlementBackdrop07?.Clear();settlementBackdropIdentity07=null;}
         }
         private void SyncSettlementBackdropView07()
         {
             if(settlementBackdrop07==null)return;
-            if(inMenu||Session.State?.phase!="StageSettlement")
+            if(inMenu||Session.StateView?.phase!="StageSettlement")
             {settlementBackdrop07.Clear();settlementBackdropIdentity07=null;preparedSettlementBackdropCommand07=null;return;}
             if(ViewState?.phase!="StageSettlement")settlementBackdrop07.Hide();
         }
@@ -117,7 +117,7 @@ namespace DiceCraft
             var group=UiKit.Component<CanvasGroup>(stage.gameObject);group.interactable=false;group.blocksRaycasts=false;
             var snapshot=original.lastSubmission?.snapshot;
             if(snapshot?.stageId!=original.stage.stageId||snapshot?.runId!=original.runId)snapshot=null;
-            var saved=original.Clone();var hand=saved.hand=new HandState();
+            var saved=original.CloneSharingHistory();var hand=saved.hand=new HandState();
             // FinalizeStage clears the hand. The last submission is the saved source of its dice and rolls.
             hand.hasRolled=snapshot!=null;hand.rollsRemaining=snapshot?.rollsRemaining??0;
             hand.handId=snapshot?.handId??"";hand.rollsUsed=snapshot?.rollsUsed??0;

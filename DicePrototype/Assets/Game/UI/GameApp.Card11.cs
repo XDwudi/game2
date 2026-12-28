@@ -60,6 +60,8 @@ namespace DiceCraft
             /// second row; a button one row high never does. 1: the word is never narrowed.</summary>
             public float wordScaleMin=1;
             public Action<Transform,Rect> picture;
+            /// <summary>V1.1.9: the largest picture of a tall card (0: the size's own); the build page has the room for more.</summary>
+            public float artMost;
             // W14 E3: the drawn size of a tile's name when a row of tiles shares one (0: the tile's own fit).
             public float namePx;
             // v1.1.6 (W7b): the duplicate-card reminder of a card on offer (the session's DuplicateCardView): its tag, drawn in

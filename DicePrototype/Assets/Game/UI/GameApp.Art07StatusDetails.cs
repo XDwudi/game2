@@ -16,7 +16,7 @@ namespace DiceCraft
             ViewState.hand!=null&&!ViewState.hand.hasRolled&&ViewState.phase=="HandReady";
         private void RestoreResultView07()
         {
-            var s=Session?.State;
+            var s=Session?.StateView;
             if(s?.phase!="HandReady"||s.hand==null||s.hand.hasRolled||s.lastSubmission?.snapshot?.stageId!=s.stage.stageId)return;
             recoveredResultRun07=s.runId;recoveredResultHand07=s.lastSubmission.snapshot.handId;
         }

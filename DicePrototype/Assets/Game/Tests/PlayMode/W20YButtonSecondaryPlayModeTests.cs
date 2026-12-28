@@ -38,7 +38,7 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         private const string ProbeSecondary20Y="D8B26A";
-        private static readonly string[] Shipped20Y={"default","swiss","sancai","comic"};
+        private static readonly string[] Shipped20Y={"default","swiss","sancai","comic","deco","glass"};
 
         private static string W20YOutput(string name)
         {

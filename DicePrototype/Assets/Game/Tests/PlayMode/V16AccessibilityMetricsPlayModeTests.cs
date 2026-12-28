@@ -51,15 +51,16 @@ namespace DiceCraft.Tests
                         ExecuteEvents.Execute(area.gameObject,pointer,ExecuteEvents.pointerEnterHandler);
                         yield return new WaitForSecondsRealtime(.42f);
                         var tip=FindActive<RectTransform>("ContentTooltip");
-                        // V1.1.7 (S2, F2): a boss without further rules says its sentence once, as the description.
-                        bool once=content.Item1=="ModifierDetails16"&&string.IsNullOrEmpty(app.Config.Modifier(boss.modifierId).details);
-                        var text=tip.Find(once?"Description":"State").GetComponent<TextMeshProUGUI>();
-                        Assert.That(text.text,Is.EqualTo(content.Item2));
-                        text.ForceMeshUpdate();
-                        var printed=text.textInfo.characterInfo.Take(text.textInfo.characterCount).Where(c=>c.isVisible).ToArray();
-                        Assert.That(printed,Is.Not.Empty);
-                        Assert.That(printed.Min(c=>c.pointSize)*text.transform.TransformVector(Vector3.up).magnitude,
-                            Is.GreaterThanOrEqualTo(19.5f*app.canvas.scaleFactor-.01f),area.name);
+                        // V1.1.9 (DEV_PLAN C): the sentence in parts; every one of them, and every rule under it, has the size.
+                        Assert.That(EffectMissing119(tip,content.Item2,"Description"),Is.Empty,area.name);
+                        foreach(var text in tip.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t=>!string.IsNullOrWhiteSpace(t.text)))
+                        {
+                            text.ForceMeshUpdate();
+                            var printed=text.textInfo.characterInfo.Take(text.textInfo.characterCount).Where(c=>c.isVisible).ToArray();
+                            Assert.That(printed,Is.Not.Empty,area.name+" "+text.name);
+                            Assert.That(printed.Min(c=>c.pointSize)*text.transform.TransformVector(Vector3.up).magnitude,
+                                Is.GreaterThanOrEqualTo(19.5f*app.canvas.scaleFactor-.01f),area.name+" "+text.name);
+                        }
                         ExecuteEvents.Execute(area.gameObject,pointer,ExecuteEvents.pointerExitHandler);
                         yield return new WaitForSecondsRealtime(.09f);
                         Assert.That(HasActive("ContentTooltip"),Is.False);

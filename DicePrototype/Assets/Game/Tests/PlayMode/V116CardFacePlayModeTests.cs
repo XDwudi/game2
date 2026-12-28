@@ -537,6 +537,8 @@ namespace DiceCraft.Tests
         }
         /// <summary>The words of a row, without the breaks that V1.1.8 puts between words.</summary>
         private static string Row116(RectTransform sheet, string id) { var t = Active116(sheet, id); return t == null ? null : t.GetComponent<TextMeshProUGUI>().text.Replace("\n", ""); }
+        /// <summary>V1.1.9: the badge of an enchantment stands before its row.</summary>
+        private static string EnchantIcon119(int i) => (i == 0 ? "Enchantment114" : "Enchantment114_" + i) + "Icon119";
         private void HideHover116(string instanceId) { Button("Controller_" + instanceId).GetComponent<Art07HoverTip>().hide(); Canvas.ForceUpdateCanvases(); }
         private void AssertHoverSeen116(RectTransform sheet, string scope)
         {
@@ -544,7 +546,7 @@ namespace DiceCraft.Tests
             Assert.That(Inside115(box, window), Is.True, scope + ": the hover is inside the window " + box);
             var title = Active116(sheet, "Name").GetComponent<TextMeshProUGUI>(); title.ForceMeshUpdate();
             Assert.That(title.textInfo.lineCount, Is.EqualTo(1), scope + ": the title stays on one line (" + title.text + ")");
-            var badges = Enumerable.Range(0, 5).Select(i => Active116(sheet, (i == 0 ? "EnchantFrame" : "EnchantFrame" + i) + "/Badge")).Where(b => b != null).Select(b => V06ScreenRect((RectTransform)b)).ToList();
+            var badges = Enumerable.Range(0, 5).Select(i => Active116(sheet, EnchantIcon119(i))).Where(b => b != null).Select(b => V06ScreenRect((RectTransform)b)).ToList();
             foreach (var label in sheet.GetComponentsInChildren<TextMeshProUGUI>(false))
                 Assert.That(W11bGlyphRects(label).Any(g => badges.Any(r => W13Overlap(g, r))), Is.False, scope + ": a badge covers " + label.name);
             foreach (var label in sheet.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrWhiteSpace(t.text)))
@@ -572,31 +574,29 @@ namespace DiceCraft.Tests
             foreach (int i in new[] { 0, 2 })
             {
                 var sheet = Hover116(cards[i].instanceId);
-                Assert.That(Row116(sheet, "Name"), Is.EqualTo("深蓝 · " + "进阶"));
+                Assert.That(Row116(sheet, "Name"), Is.EqualTo("深蓝")); Assert.That(Tags119(sheet), Is.EqualTo(new[] { "进阶" }));
                 Assert.That(Row116(sheet, "MergeHint116"), Is.EqualTo(merge), "copy " + i);
-                Assert.That(Row116(sheet, "DiamondPreviewTitle116"), Is.EqualTo(preview));
-                Assert.That(Row116(sheet, "DiamondPreview116"), Is.EqualTo(catalog["C56"].diamond.effect));
-                Assert.That(Row116(sheet, "Description"), Is.EqualTo(catalog["C56"].effect));
-                Assert.That(Row116(sheet, "Unique116"), Is.Null);
+                // V1.1.9 (DEV_PLAN C): the hover says in one line what the diamond changes; the whole effect is on the page.
+                Assert.That(Row116(sheet, "DiamondPreview116"), Is.EqualTo("钻石：" + EffectParts119.Change(catalog["C56"].effect, catalog["C56"].diamond.effect)));
+                Assert.That(EffectMissing119(sheet, catalog["C56"].effect, "Description"), Is.Empty);
                 AssertHoverSeen116(sheet, "one-star C56 " + i);
                 if (i == 0) { yield return new WaitForSecondsRealtime(.25f); Assert.That(Active116(sheet, "DiamondPreview116"), Is.Not.Null, "the hover is still open"); yield return ShotW7c116("hover-diamond-preview", false); }
                 HideHover116(cards[i].instanceId);
             }
             {
                 var sheet = Hover116(cards[1].instanceId);
-                Assert.That(Row116(sheet, "Unique116"), Is.EqualTo("唯一卡：只能有一张，所以不能合成；首领战利品“钻石升级”能把它升为钻石"));
-                Assert.That(Row116(sheet, "DiamondPreviewTitle116"), Is.EqualTo("钻石效果预览"));
-                Assert.That(Row116(sheet, "DiamondPreview116"), Is.EqualTo(catalog["C54"].diamond.effect));
+                Assert.That(Tags119(sheet), Is.EqualTo(new[] { "稀有", "唯一" }));
+                Assert.That(Row116(sheet, "DiamondPreview116"), Is.EqualTo("钻石：" + EffectParts119.Change(catalog["C54"].effect, catalog["C54"].diamond.effect)));
                 Assert.That(Row116(sheet, "MergeHint116"), Is.Null);
                 AssertHoverSeen116(sheet, "unique C54");
                 HideHover116(cards[1].instanceId);
             }
             {
                 var d = cards[3]; var sheet = Hover116(d.instanceId);
-                Assert.That(Row116(sheet, "Name"), Does.EndWith(" · 钻石"));
-                Assert.That(Row116(sheet, "Description"), Is.EqualTo(catalog["C08"].diamond.effect));
+                Assert.That(Row116(sheet, "Name"), Is.EqualTo(app.Config.Controller("C08").displayName)); Assert.That(Tags119(sheet), Does.Contain("钻石"));
+                Assert.That(EffectMissing119(sheet, catalog["C08"].diamond.effect, "Description"), Is.Empty);
                 for (int t = 0; t < catalog["C08"].diamond.tips.Length; t++) Assert.That(Row116(sheet, "Tip114_" + t), Is.EqualTo(catalog["C08"].diamond.tips[t]));
-                Assert.That(Row116(sheet, "DiamondPreviewTitle116") ?? Row116(sheet, "MergeHint116") ?? Row116(sheet, "Unique116"), Is.Null);
+                Assert.That(Row116(sheet, "DiamondPreview116") ?? Row116(sheet, "MergeHint116"), Is.Null); Assert.That(Tags119(sheet), Does.Not.Contain("唯一"));
                 var ids = d.Enchantments(); Assert.That(ids, Is.EqualTo(new[] { "roll1", "mult2", "base10" }));
                 Assert.That(Row116(sheet, "Enchantment114"), Does.Contain("投掷"));
                 Assert.That(Row116(sheet, "Enchantment114_1"), Does.StartWith("这张卡生效时，加成 +"));
@@ -604,11 +604,11 @@ namespace DiceCraft.Tests
                 var errors = new List<string>(); var badges = new List<Rect>();
                 for (int b = 0; b < 3; b++)
                 {
-                    var badge = Active116(sheet, (b == 0 ? "EnchantFrame" : "EnchantFrame" + b) + "/Badge"); Assert.That(badge, Is.Not.Null, "hover badge " + b);
+                    var badge = Active116(sheet, EnchantIcon119(b)); Assert.That(badge, Is.Not.Null, "hover badge " + b);
                     Assert.That(badge.GetComponent<Image>().sprite.name, Does.EndWith(ids[b]));
                     badges.Add(V06ScreenRect((RectTransform)badge));
                 }
-                Assert.That(badges[0].xMax <= badges[1].xMin + 1 && badges[1].xMax <= badges[2].xMin + 1, Is.True, "the hover's badges in order, clear of each other");
+                Assert.That(badges[0].yMin >= badges[1].yMax - 1 && badges[1].yMin >= badges[2].yMax - 1, Is.True, "the hover's badges in order, one row under another");
                 var name = Active116(sheet, "Name").GetComponent<TextMeshProUGUI>();
                 Assert.That(W11bGlyphRects(name).Any(g => badges.Any(r => W13Overlap(g, r))), Is.False, "the badges leave the name clear");
                 AssertHoverSeen116(sheet, "diamond C08");
@@ -617,10 +617,10 @@ namespace DiceCraft.Tests
                 // The details of the diamond: diamond effect and rules, no preview, three enchantments in order; the card itself seen.
                 Click("Controller_" + d.instanceId); yield return null; Canvas.ForceUpdateCanvases();
                 Assert.That(FindActive<TextMeshProUGUI>("SkillTitle").text, Is.EqualTo("效果 · 钻石"));
-                Assert.That(FindActive<TextMeshProUGUI>("SkillBody").text, Is.EqualTo(catalog["C08"].diamond.effect));
+                Assert.That(EffectMissing119(PageText119(), catalog["C08"].diamond.effect, "SkillBody"), Is.Empty);
                 var rules = catalog["C08"].diamond.tips.Concat(catalog["C08"].diamond.more).ToArray(); // V1.1.8: none, because its first sentence says it all
                 if (rules.Length == 0) Assert.That(HasActive("Rules114Body"), Is.False); else Assert.That(FindActive<TextMeshProUGUI>("Rules114Body").text, Is.EqualTo(string.Join("\n", rules)));
-                Assert.That(HasActive("DiamondPreview116Body"), Is.False);
+                Assert.That(HasActive("DiamondPreview116Body") || HasActive("DiamondPreview116Title"), Is.False);
                 string enchants = FindActive<TextMeshProUGUI>("EnchantmentBody").text;
                 var lines = enchants.Split('\n'); Assert.That(lines.Length, Is.EqualTo(3), enchants);
                 Assert.That(lines[0].Contains("投掷") && lines[1].StartsWith("这张卡生效时，加成 +", StringComparison.Ordinal) && lines[2].StartsWith("这张卡生效时，基础分 +", StringComparison.Ordinal), Is.True, enchants);
@@ -635,12 +635,12 @@ namespace DiceCraft.Tests
             // The details of a held pair and of the unique one-star card.
             Click("Controller_" + cards[0].instanceId); yield return null;
             Assert.That(FindActive<TextMeshProUGUI>("CurrentBody").text, Does.Contain(merge));
-            Assert.That(FindActive<TextMeshProUGUI>("DiamondPreview116Title").text, Is.EqualTo(preview));
-            Assert.That(FindActive<TextMeshProUGUI>("DiamondPreview116Body").text, Is.EqualTo(catalog["C56"].diamond.effect));
+            Assert.That(FindActive<TextMeshProUGUI>("DiamondPreview116Title").text.Replace("\n", ""), Is.EqualTo(preview));
+            Assert.That(EffectMissing119(PageText119(), catalog["C56"].diamond.effect, "DiamondPreview116Body", null, "Diamond"), Is.Empty);
             W11Invoke("CloseModal"); yield return null;
             Click("Controller_" + cards[1].instanceId); yield return null;
             Assert.That(FindActive<TextMeshProUGUI>("Unique116Body").text.Replace("\n", ""), Is.EqualTo("只能有一张，所以不能合成；首领战利品“钻石升级”能把它升为钻石"));
-            Assert.That(FindActive<TextMeshProUGUI>("DiamondPreview116Title").text, Is.EqualTo("钻石效果预览"));
+            Assert.That(FindActive<TextMeshProUGUI>("DiamondPreview116Title").text.Replace("\n", ""), Is.EqualTo("钻石效果预览"));
             Assert.That(FindActive<TextMeshProUGUI>("CurrentBody").text, Does.Not.Contain(merge));
             W11Invoke("CloseModal"); yield return null;
         }

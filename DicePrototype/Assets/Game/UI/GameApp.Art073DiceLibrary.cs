@@ -127,7 +127,7 @@ namespace DiceCraft
             var label=button.transform.Find("Label").GetComponent<TextMeshProUGUI>();
             label.text="查看骰子";label.fontSize=15;label.textWrappingMode=TextWrappingModes.NoWrap;
             label.rectTransform.anchoredPosition=new Vector2(2,-(size-36));label.rectTransform.sizeDelta=new Vector2(size-4,26);
-            Art07AttachTooltip(button,"view-dice","查看骰子","看每颗骰子的每一面。","",null);
+            Art07AttachTooltip(button,"view-dice","查看骰子","看每颗骰子的每一面。","",null,content:"dice");
         }
     }
 }

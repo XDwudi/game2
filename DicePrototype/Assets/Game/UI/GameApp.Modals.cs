@@ -105,7 +105,7 @@ namespace DiceCraft
                     var motion=panel.GetComponent<Art07PanelMotion>();modalTail07.CaptureExit(panel,motion!=null?motion.ExitDuration:.1f,reduced);break;
                 }
             }
-            bool restoreDice=diceSheet07;diceSheet07=false;CancelControllerDrag();displayPanel=false;debugPanel=false;controllerOrderPanel=false;modal=false;modalIdentity07=null;detailDieId=null;EndSheetDie073();table.HidePreview();main.gameObject.SetActive(true);UiKit.Clear(overlay);if(restoreDice)Refresh();else SyncLockedGripsAfterModal07();
+            bool restoreDice=diceSheet07||controllerOrderPanel||pageBack119!=null;diceSheet07=false;pageBack119=null;CancelControllerDrag();displayPanel=false;debugPanel=false;controllerOrderPanel=false;modal=false;modalIdentity07=null;detailDieId=null;handbookBack119=null;EndSheetDie073();table.HidePreview();main.gameObject.SetActive(true);UiKit.Clear(overlay);if(restoreDice)Refresh();else SyncLockedGripsAfterModal07();
         }
         private void SaveFailure()
         {
@@ -322,7 +322,15 @@ namespace DiceCraft
             int limit=owned>=Config.maxPermanentDice?Config.maxPermanentDice:Config.maxActiveDice;
             UiKit.Text(p,"Source",replaces?"骰子已满 "+limit+" 颗："+(gift?"领取":"买下")+"时选一颗替换，换下的骰子不退金币":(gift?"领取后：":"买下后：")+"骰子 "+owned+" → "+(owned+1)+" 颗（提交栏仍是 "+Session.EffectiveCapacity+" 格）",24,76,1424,34,19.5f,UiKit.Muted);
             var attributes=UiKit.Scroll(p,"CandidateFaces",24,120,320,640,640);float y=0;
-            foreach(var face in die.faces)Art07DetailSection(attributes,face.faceId,FaceName11(face.faceId),FaceSummary07(face),ref y,288);
+            // V1.1.9 (C): a face a row, drawn, with what it is beside it.
+            var sheetGround=p.Find("PanelBottom").GetComponent<UnityEngine.UI.Image>(); // the sheet is built of panels round the preview
+            foreach(var face in die.faces)
+            {
+                const float tile=52;float em=UiKit.ReadableSize114(22,16),small=UiKit.ReadableSize114(19.5f,16),wide=302-tile-18;SmallFace117(attributes,face,"CandidateFace119_"+face.faceId,2,y+2,tile,LabelOn11(sheetGround,UiKit.Ink));
+                var words=UiKit.Text(attributes,face.faceId+"Body",FaceSummary07(face),tile+18,y,wide,1,em,LabelOn11(sheetGround,UiKit.TextColor));float h=FitHeight(words,1);
+                NoWrap11(UiKit.Text(attributes,face.faceId+"Title",FaceName11(face.faceId),tile+18,y+h,wide,Line11(small),small,LabelOn11(sheetGround,UiKit.Muted)));
+                y+=Mathf.Max(tile+4,h+Line11(small))+12;
+            }
             if(offer.priceReasons!=null&&offer.priceReasons.Length>0)Art07DetailSection(attributes,"PriceReasons","价格构成",string.Join(" · ",offer.priceReasons),ref y,288);
             attributes.sizeDelta=new Vector2(attributes.sizeDelta.x,y+16);
             BeginSheetDie073(die,"candidate|"+offer.offerId,new Vector2(804,408),FaceProbability(die));
@@ -339,8 +347,7 @@ namespace DiceCraft
                 float hintHeight=FitHeight(notice,0);
                 float viewHeight=208-hintHeight-8;
                 var content=UiKit.Scroll(p,"CandidateRulesScroll",368,528+hintHeight+8,456,viewHeight,viewHeight);
-                var rules=UiKit.Text(content,"CandidateRules",PlayerRules11("O03"),0,0,428,viewHeight,20,UiKit.Muted);
-                float rulesHeight=FitHeight(rules,0);
+                float rulesHeight=IconLines119(content,"CandidateRules","Rules",PlayerRules11("O03").Split('\n'),0,0,428,20,sheetGround,null,false);
                 content.sizeDelta=new Vector2(content.sizeDelta.x,Mathf.Max(viewHeight,rulesHeight));
             }
             string error=replaces?null:PlayerShopReason16(Session.PurchaseError(offer.offerId),offer);int price=Session.GetOfferPrice(offer);

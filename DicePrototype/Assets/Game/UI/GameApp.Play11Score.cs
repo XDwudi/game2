@@ -261,7 +261,7 @@ namespace DiceCraft
                 string primary=string.IsNullOrEmpty(b.primaryHandId)?"散点":NameOf(b.primaryHandId);
                 string chosen=string.IsNullOrEmpty(b.chosenGroupId)?(b.straightMult100>0?"顺子":"散点"):NameOf(b.chosenGroupId)+(b.straightMult100>0?"＋顺子":"");
                 string colorName=string.IsNullOrEmpty(b.colorId)?"混色":NameOf(b.colorId);
-                string structure=primary==chosen?chosen:primary+"，按"+chosen+"算"; // the cards look at the first, the multiplier is the second's
+                string structure=HandLine119(primary,b.primaryHandId,chosen,b.chosenGroupId);
                 if(mode==Formula11Mode.Presenting)
                 {
                     bool landed=beat07!=null&&beat07.Phase>=PresentationPhase.BaseAndStructure;
@@ -288,6 +288,10 @@ namespace DiceCraft
             // V1.1.8 (B2): the name gives a pop when the dice put in or taken out make another hand.
             if(mode==Formula11Mode.Preview||mode==Formula11Mode.Empty||mode==Formula11Mode.LastHand)UiKit.Component<Art072ValuePop>(hand.gameObject).Configure(ViewState.runId+"|"+ViewState.hand.handId,b==null||mode==Formula11Mode.LastHand?"":b.primaryHandId+"|"+b.chosenGroupId+"|"+b.colorId+"|"+(b.straightMult100>0));
         }
+        /// <summary>The hand as one line: the cards look at the primary hand, the multiplier is the chosen one's. When both are the same
+        /// hand and a straight comes with it, that is no second hand (V1.1.9: "三条带一对＋顺子").</summary>
+        internal static string HandLine119(string primary,string primaryId,string chosen,string chosenId)
+            =>primary==chosen||!string.IsNullOrEmpty(primaryId)&&primaryId==chosenId?chosen:primary+"，按"+chosen+"算";
         private string TierWord11()
         {
             if(receipt07==null)return "";

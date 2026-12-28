@@ -373,27 +373,6 @@ namespace DiceCraft
             if(!CanReorderControllers)return;var ids=ViewState.controllers.Select(c=>c.instanceId).ToList();int index=ids.IndexOf(id),to=index+direction;
             if(index<0||to<0||to>=ids.Count)return;ids.RemoveAt(index);ids.Insert(to,id);CommitControllerOrder(ids.ToArray());
         }
-        public void ShowControllerOrder()
-        {
-            controllerOrderPanel=true;controllerRects.Clear();
-            var p=OpenModal("卡牌顺序");
-            UiKit.Text(p,"OrderHint",CanReorderControllers?"拖到空位放下，Esc 或右键取消；顺序从左到右":"在商店或选关页调整顺序",40,94,1500,70,24,UiKit.Muted);
-            var list=UiKit.Scroll(p,"OrderList",40,180,1500,535,Math.Max(535,((ViewState.controllers.Count+2)/3)*175));
-            for(int i=0;i<ViewState.controllers.Count;i++)
-            {
-                var c=ViewState.controllers[i];float x=(i%3)*490,y=(i/3)*175;
-                var b=UiKit.Button(list,"OrderCard"+c.instanceId,NameOf(c.definitionId)+(c.star==2?" · "+CardFaceView116.DiamondWord:"")+" · "+EnchantsShort116(c)+"\n"+ControllerStateLabel(c),x,y,470,105,()=>ShowController(c,ViewState.phase=="Shop"));
-                var label = b.GetComponentInChildren<TextMeshProUGUI>();
-                label.fontSize = 21;
-                label.rectTransform.offsetMin += new Vector2(54, 0);
-                var ordinal = UiKit.Text(b.transform, "Ordinal", (i + 1).ToString(), 8, 8, 42, 42, 21, LabelOn11(b.targetGraphic as UnityEngine.UI.Image), TextAlignmentOptions.Center);
-                ordinal.raycastTarget = false;
-                AttachControllerDrag(b,c);
-                UiKit.Button(list,"MoveLeft"+c.instanceId,"←",x,y+115,225,60,()=>MoveController(c.instanceId,-1),CanReorderControllers&&i>0);
-                UiKit.Button(list,"MoveRight"+c.instanceId,"→",x+245,y+115,225,60,()=>MoveController(c.instanceId,1),CanReorderControllers&&i<ViewState.controllers.Count-1);
-            }
-            if(ViewState.controllers.Count==0)UiKit.Text(list,"EmptyControllers","当前没有卡牌。",20,20,1400,80,28,UiKit.Muted);
-        }
         private void OnApplicationFocus(bool focused){if(!focused){FinishLootReveal15();CancelControllerDrag();CancelDieDrag07();if(IsBusy)SkipVisual();}}
     }
 }

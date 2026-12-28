@@ -93,6 +93,8 @@ namespace DiceCraft.Verification
                 case "fixture": Art07Fixtures.Apply(app, (Art07FixtureKind)Enum.Parse(typeof(Art07FixtureKind), a[1])); yield return Settle(); break;
                 case "hold": Hold(a[1].Split(','), a.Skip(2).ToArray()); yield return Settle(); break;
                 case "play": yield return PlayUntil(a[1], a.Length > 2 ? int.Parse(a[2]) : 40); break;
+                case "time": yield return TimeActions(a.Length > 1 ? int.Parse(a[1]) : 1); break;
+                case "dice": yield return BakeDice119(a[1], Number(a[2]), Number(a[3])); break;
                 case "names": log.Add("NAMES " + string.Join(" ", FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None).Select(b => b.name + (b.interactable ? "" : "(off)")).OrderBy(n => n, StringComparer.Ordinal))); break;
                 default: throw new ArgumentException("unknown step " + a[0]);
             }
@@ -132,6 +134,38 @@ namespace DiceCraft.Verification
             Say(app.Send(new SessionCommand { kind = CommandKind.ApplyDebugScene, debugScene = scene }), "ApplyDebugScene");
             var close = app.canvas.GetComponentsInChildren<UnityEngine.UI.Button>(true).FirstOrDefault(b => b.gameObject.activeInHierarchy && b.name == "RunDebugScene"); if (close != null) close.onClick.Invoke();
         }
+        /// <summary>V1.1.9: what one action of the loaded run costs, part by part, in milliseconds (the save lies in the tour's
+        /// own folder). Then one real action through the interface, frame by frame.</summary>
+        private IEnumerator TimeActions(int actions)
+        {
+            var clock = new System.Diagnostics.Stopwatch(); var session = app.Session; var state = session.StateView;
+            void Part(string name, Action run, int times = 3)
+            {
+                run(); GC.Collect(); long before = GC.GetTotalMemory(false); clock.Restart(); for (int i = 0; i < times; i++) run(); clock.Stop();
+                log.Add("TIME " + name + " " + (clock.Elapsed.TotalMilliseconds / times).ToString("0.0", CultureInfo.InvariantCulture));
+            }
+            log.Add("TIME receipts " + state.processedReceipts.Count + " phase " + state.phase + " stage " + state.stage.stageIndex);
+            Part("State", () => { var copy = session.State; }); Part("StateView", () => { var copy = session.StateView; });
+            Part("ValidateState", () => session.ValidateState(state));
+            string json = null; Part("ToJson", () => json = JsonUtility.ToJson(state)); log.Add("TIME json-bytes " + json.Length);
+            Part("FromJson", () => JsonUtility.FromJson<RunState>(json));
+            var store = new AtomicSaveStore(Path.Combine(directory, "bench", "run.json"), app.Config); clock.Restart(); store.Save(state); log.Add("TIME first-Save " + clock.Elapsed.TotalMilliseconds.ToString("0.0", CultureInfo.InvariantCulture)); Part("Store.Save", () => store.Save(state));
+            log.Add("TIME file-bytes " + new FileInfo(store.SavePath).Length); clock.Restart(); var loaded = store.Load(); log.Add("TIME Load " + clock.Elapsed.TotalMilliseconds.ToString("0.0", CultureInfo.InvariantCulture) + " same " + (JsonUtility.ToJson(loaded) == json));
+            Part("StateHash", () => GameSession.StateHash(state));
+            Part("Refresh", () => app.Refresh());
+            if (state.phase == "Selecting") Part("PreviewScoreRange", () => session.PreviewScoreRange());
+            for (int action = 0; action < actions; action++)
+            {
+                state = session.StateView; if (state.phase.StartsWith("Run", StringComparison.Ordinal) || state.phase == GameSession.EndlessEndedPhase) yield break;
+                var kind = session.CanEndStage ? CommandKind.EndStage : state.phase == "Selecting" ? (state.hand.orderedLockedIds.Count > 0 || !session.SelectPending(new[] { state.dice[0].dieId }) ? CommandKind.Submit : CommandKind.ConfirmLocks)
+                    : state.phase == "HandReady" ? CommandKind.Roll : state.phase == "Shop" ? CommandKind.LeaveShop : state.phase == "StagePreview" ? CommandKind.StartStage : CommandKind.Continue;
+                clock.Restart(); Say(app.Send(new SessionCommand { kind = kind }), kind.ToString()); clock.Stop();
+                var frames = new List<float>(); float last = Time.realtimeSinceStartup, until = last + 4;
+                while (Time.realtimeSinceStartup < until) { yield return null; float now = Time.realtimeSinceStartup; frames.Add((now - last) * 1000); last = now; }
+                log.Add("TIME Send-" + kind + " " + clock.Elapsed.TotalMilliseconds.ToString("0.0", CultureInfo.InvariantCulture) + " frames " + frames.Count + " worst " + string.Join(" ", frames.OrderByDescending(f => f).Take(6).Select(f => f.ToString("0", CultureInfo.InvariantCulture))));
+                while (app.IsBusy) { app.SkipVisual(); yield return null; }
+            }
+        }
         private void Say(CommandResult result, string what) { if (!result.accepted) log.Add("REJECTED " + what + ": " + result.error); }
         private static float Number(string text) => float.Parse(text, CultureInfo.InvariantCulture);
         private static IEnumerator Wait(float seconds) { yield return new WaitForSecondsRealtime(seconds); }
@@ -145,6 +179,29 @@ namespace DiceCraft.Verification
         {
             yield return new WaitForEndOfFrame(); var shot = ScreenCapture.CaptureScreenshotAsTexture();
             try { File.WriteAllBytes(Path.Combine(directory, (shots++).ToString("00", CultureInfo.InvariantCulture) + "-" + label + ".png"), shot.EncodeToPNG()); } finally { Destroy(shot); }
+        }
+
+        /// <summary>V1.1.9: the example dice of the present style (docs/specs/v119/DEV_PLAN.md, E1), one picture each: a die of one
+        /// colour with this value towards the viewer, drawn by the game's own dice camera. Premultiplied alpha, uncropped;
+        /// tools/v119_dice_sprites.py cuts them.</summary>
+        private IEnumerator BakeDice119(string prefix, float pitch, float yaw)
+        {
+            var layer = app.UiDiceLayer073;
+            foreach (string color in new[] { "red", "blue" })
+                for (int value = 1; value <= 8; value++)
+                {
+                    int[] pips = value > 6 ? new[] { value, 1, 2, 3, 4, 5, 6, 15 - value } : new[] { value, 0, 0, 0, 0, 7 - value };
+                    if (value <= 6) { var rest = Enumerable.Range(1, 6).Where(n => n != value && n != 7 - value).ToArray(); pips[1] = rest[0]; pips[4] = 7 - rest[0]; pips[2] = rest.First(n => n != rest[0] && n != 7 - rest[0]); pips[3] = 7 - pips[2]; }
+                    var die = new DieInstance { dieId = "$bake" + color + value, faces = pips.Select((n, i) => new FaceState { faceId = (value > 6 ? "E0" : "F0") + (i + 1), permanentPip = n, baseColor = color }).ToArray() };
+                    layer.Dice.ShowStaticPreview07("bake", die, new Vector2(960, 540), layer.Dice.FaceToCamera073(die, 0, pitch, yaw), value > 6 ? 2.7f : 3.2f);
+                    // One number a die: at the size of an example the pips of the other sides only confuse.
+                    foreach (var side in layer.Dice.GetFaceOrientation("$static-preview:bake").GetComponentsInChildren<MeshRenderer>(true)) if (side.name.StartsWith("Face_") && !side.name.EndsWith("01")) side.enabled = false;
+                    yield return null; yield return null; yield return new WaitForEndOfFrame();
+                    var from = layer.Texture; var held = RenderTexture.active; RenderTexture.active = from;
+                    var picture = new Texture2D(from.width, from.height, TextureFormat.RGBA32, false); picture.ReadPixels(new Rect(0, 0, from.width, from.height), 0, 0); picture.Apply(); RenderTexture.active = held;
+                    File.WriteAllBytes(Path.Combine(directory, prefix + "-" + color + value + ".png"), picture.EncodeToPNG()); Destroy(picture);
+                }
+            layer.Dice.HideStaticPreview073("bake");
         }
 
         /// <summary>Plays the run on with plain choices until a phase comes: everything rolled is submitted, shops are left.</summary>

@@ -635,7 +635,7 @@ namespace DiceCraft.Core
                 if (state.stage.settled) return state.lastStageSettlement.Clone();
                 // v1.1.2 (ruling A10, review W3 D2): the settlement belongs to no hand; quote it the way FinalizeStage
                 // computes it, with the card disabled for the current hand acting again.
-                var view = state; if (view.hand != null && view.hand.disabledControllerIds.Length > 0) { view = state.Clone(); view.hand.disabledControllerIds = Array.Empty<string>(); }
+                var view = state; if (view.hand != null && view.hand.disabledControllerIds.Length > 0) { view = state.CloneSharingHistory(); view.hand.disabledControllerIds = Array.Empty<string>(); }
                 return CalculateStageSettlement(view);
             }
         }

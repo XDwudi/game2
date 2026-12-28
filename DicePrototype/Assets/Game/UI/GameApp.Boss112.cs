@@ -81,7 +81,7 @@ namespace DiceCraft
             var mark=NoWrap11(UiKit.Text(root,"RollToll112",TollMark112(toll),8,markY,w-16,line,size,label.color,TextAlignmentOptions.Center));
             mark.fontStyle=FontStyles.Bold;
             bool shortOfGold=TollShort112(toll);
-            Art07AttachTooltip(button,"roll-toll",NameOf(ViewState.stage.modifierId),shortOfGold?TollRefusedText112(toll):"这一次投掷先付 "+toll+" 金币。",TollMark112(toll),null,"");
+            Art07AttachTooltip(button,"roll-toll",NameOf(ViewState.stage.modifierId),shortOfGold?TollRefusedText112(toll):"这一次投掷先付 "+toll+" 金币。",TollMark112(toll),null,"",content:"gold");
             if(shortOfGold)UiKit.Component<DiePointer>(button.gameObject).clicked=e=>{if(!modal&&!IsBusy)PlayAction118(CommandKind.Roll);};
         }
 
@@ -113,7 +113,7 @@ namespace DiceCraft
             float tw=PreferredWidth11(text,size)+2,x=right-tw,y=Mathf.Max(0,(48-h)*.5f);
             var note=NoWrap11(UiKit.Text(frame,"BestHandNote112",text,x,y,tw,h,size,CueOn11(frame,UiKit.Boss),TextAlignmentOptions.MidlineRight));
             var hover=UiKit.Box(frame,"BestHandHover112",x,y,tw,h,Color.clear,true);
-            Art07AttachTooltip(hover,"best-hand-only",NameOf(ViewState.stage.modifierId),ShortText11(ViewState.stage.modifierId),BestHandNote112,null,"");
+            Art07AttachTooltip(hover,"best-hand-only",NameOf(ViewState.stage.modifierId),ShortText11(ViewState.stage.modifierId),BestHandNote112,null,"",content:ViewState.stage.modifierId);
         }
         /// <summary>
         /// v1.1.2 (W9, first PlayMode run 2026-11-29): at 150 % text the bold stage score's digits rose about 3 units into the

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading.Tasks;
 using DiceCraft.Core;
 using UnityEngine;
 
@@ -11,7 +12,7 @@ namespace DiceCraft
     public enum SaveSlotPolicy { Any, Normal, Debug }
     /// <summary>Writes and flushes a complete candidate before replacing the active save.
     /// The core owns retry/idempotency; this adapter never recomputes game results.</summary>
-    public sealed class AtomicSaveStore : ISaveStore
+    public sealed class AtomicSaveStore : IHistorySaveStore
     {
         [Serializable] private sealed class Envelope
         {
@@ -41,10 +42,11 @@ namespace DiceCraft
         /// earlier legacy copies). Empty when nothing was deleted. Never shown to the player.
         /// </summary>
         public string[] LastDeletedSaveFiles { get; private set; } = Array.Empty<string>();
-        private readonly GameConfig config;
-        private readonly GameSession validator;
+        private GameConfig config;
+        private GameSession validator;
         private readonly SaveSlotPolicy policy;
-        private byte[] lastValidatedWrite;
+        private readonly SaveHistory history = new SaveHistory();
+        private SaveBytes lastValidatedWrite;
         public AtomicSaveStore(string path, GameConfig cfg, SaveSlotPolicy slotPolicy=SaveSlotPolicy.Any)
         {
             SavePath = path; config = cfg; policy=slotPolicy;
@@ -52,6 +54,22 @@ namespace DiceCraft
             // the exact production validator without cloning all historical receipts
             // merely to decide whether the old active file is a safe backup.
             validator = new GameSession(cfg, new MemorySaveStore());
+        }
+        /// <summary>V1.1.9: the startup reads a save on a worker thread with a copy of the configuration, and the game goes on
+        /// with its own. A receipt the session has checked is known here only under the same configuration object, so the store
+        /// changes to the game's one, which must say the same.</summary>
+        public void GoOnWith(GameConfig live)
+        {
+            if (ReferenceEquals(live, config)) return;
+            if (JsonUtility.ToJson(live) != JsonUtility.ToJson(config)) throw new InvalidOperationException("存档校验用的配置与游戏配置不同。");
+            config = live; validator = new GameSession(live, new MemorySaveStore());
+        }
+        /// <summary>V1.1.9: writes out the text of a loaded run's receipts in the background, which the first save would otherwise
+        /// do. Committed receipts never change; a save that comes meanwhile waits, and one that finds nothing does it itself.</summary>
+        public Task Prepare(RunState view)
+        {
+            if (view == null || view.processedReceipts.Count == 0) return Task.CompletedTask;
+            return Task.Run(() => { try { lock (history) history.Follow(view.processedReceipts); } catch (Exception) { /* The save writes it. */ } });
         }
         public void Save(RunState snapshot)
         {
@@ -61,22 +79,21 @@ namespace DiceCraft
             validator.ValidateState(snapshot);
             ValidateSlot(snapshot);
             Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
-            string payload = JsonUtility.ToJson(snapshot);
-            var envelope = new Envelope { schema = config.saveSchemaVersion, config = config.configVersion,
-                payload = payload, sha256 = Hash(payload) };
-            byte[] data = Encoding.UTF8.GetBytes(JsonUtility.ToJson(envelope));
+            // V1.1.9: the receipts come first in the payload and their text is kept, so a save writes out and hashes only what
+            // is new (SaveHistory). The envelope and what a load reads from it are the same as before.
+            SaveBytes data; lock (history) data = history.Write(snapshot, sha => JsonUtility.ToJson(new Envelope { schema = config.saveSchemaVersion, config = config.configVersion, sha256 = sha, payload = "" }));
             string temp = SavePath + ".tmp";
-            using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
-            { file.Write(data, 0, data.Length); file.Flush(true); }
+            using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
+            { data.WriteTo(file); file.Flush(true); }
             if (File.Exists(SavePath))
             {
                 // Never replace a good backup with a corrupt/incompatible active file.
                 // Validate at write time too: Save is allowed without a preceding Load.
                 // The previous envelope usually is the exact byte array this adapter
-                // validated and committed. Compare all bytes (never just mtime/length)
+                // validated: what it committed or, since V1.1.9, what it loaded. Compare all bytes (never just mtime/length)
                 // to avoid parsing the growing receipt history again on every save.
                 // External changes and a fresh adapter retain the full original check.
-                bool valid = lastValidatedWrite != null && BytesEqual(File.ReadAllBytes(SavePath),lastValidatedWrite);
+                bool valid = lastValidatedWrite != null && lastValidatedWrite.SameAsFile(SavePath);
                 if(!valid)valid=TryRead(SavePath, out _, out _);
                 // A corrupt file of this version is quarantined as before. v1.1: a file written by another version
                 // is simply overwritten; it is neither quarantined nor rotated into the backup.
@@ -90,15 +107,6 @@ namespace DiceCraft
             else File.Move(temp, SavePath);
             // Failed Replace/Move must leave the previous cache intact for exact retry.
             lastValidatedWrite=data;
-        }
-        // Compare every byte while avoiding Mono LINQ enumerator overhead on large saves.
-        // Length or timestamps alone never establish that the active file is still validated.
-        private static bool BytesEqual(byte[] left, byte[] right)
-        {
-            if (ReferenceEquals(left,right)) return true;
-            if (left==null||right==null||left.Length!=right.Length) return false;
-            for (int i=0;i<left.Length;i++) if(left[i]!=right[i]) return false;
-            return true;
         }
         public RunState Load()
         {
@@ -182,7 +190,8 @@ namespace DiceCraft
             state=null;error=null;
             try
             {
-                var e=JsonUtility.FromJson<Envelope>(File.ReadAllText(path,Encoding.UTF8));
+                byte[] raw=File.ReadAllBytes(path);Envelope e;
+                using(var reader=new StreamReader(new MemoryStream(raw),Encoding.UTF8))e=JsonUtility.FromJson<Envelope>(reader.ReadToEnd());
                 // v1.1: another version's file is never read; Load deletes it first and Save overwrites it.
                 if(DeclaresOtherVersion(e))throw new InvalidDataException("存档来自其他版本。");
                 if(e==null||e.schema!=config.saveSchemaVersion||e.config!=config.configVersion)throw new InvalidDataException("存档文件已损坏");
@@ -205,6 +214,7 @@ namespace DiceCraft
                 // Use the production invariants before trusting a file as a valid backup.
                 validator.ValidateState(state);
                 ValidateSlot(state);
+                if(path==SavePath)lastValidatedWrite=new SaveBytes(raw,Array.Empty<byte>(),0,Array.Empty<byte>());
                 return true;
             }
             catch(Exception ex){state=null;error=ex;return false;}

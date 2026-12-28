@@ -20,8 +20,6 @@ namespace DiceCraft.Tests
             Assert.That(expected, Does.Contain("精铸两面金，朱红全红，琉璃是玻璃骰"));
             Assert.That(expected, Does.Contain("永久骰满 8 颗时，领 1 颗要换掉 1 颗"));
             Assert.That(expected, Does.Contain("鎏金六面全金"));
-            // V1.1.8: on the pages each clause has a row of its own; the row break stands for the "；".
-            expected = expected.Replace("；", "");
             var audit = new AppendixRun();
             var stage = NewBoundaryFixture("w114-l5-stage");
             stage.cycles[0].modifierId = "B11";
@@ -33,7 +31,8 @@ namespace DiceCraft.Tests
             var stageHit = W14Main.Find("CycleCard2/LootDetails16");
             Assert.That(stageHit, Is.Not.Null);
             yield return TipAppendix(stageHit);
-            ReadAppendix(audit, "L5", "stage", FindActive<RectTransform>("ContentTooltip"), "Description", expected);
+            // V1.1.9 (DEV_PLAN C): the rules a row each, on the stage card's hover, the receipt's and the loot page.
+            ReadTips119(audit, "L5", "stage", FindActive<RectTransform>("ContentTooltip"), app.Config.Loot("L5").details);
             yield return EndTipAppendix(stageHit);
 
             // This fixture plays three stages via GameSession and contains only permanent fours.
@@ -46,15 +45,15 @@ namespace DiceCraft.Tests
             yield return W11Settle();
             var receiptHit = FindActive<RectTransform>("LootHover15");
             yield return TipAppendix(receiptHit);
-            ReadAppendix(audit, "L5", "receipt", FindActive<RectTransform>("ContentTooltip"), "State", expected);
+            ReadTips119(audit, "L5", "receipt", FindActive<RectTransform>("ContentTooltip"), app.Config.Loot("L5").details);
             yield return EndTipAppendix(receiptHit);
             Click("SettlementContinue");
             yield return WaitForIdle();
             yield return W11Settle();
             Assert.That(app.LootPage15, Is.True);
-            ReadAppendix(audit, "L5", "reward", FindActive<RectTransform>("LootInfo15"), "LootDetails15", expected);
+            ReadTips119(audit, "L5", "reward", FindActive<RectTransform>("LootInfo15"), app.Config.Loot("L5").details, "LootDetails15_", "LootDetails15");
             TestContext.Out.WriteLine(JsonUtility.ToJson(audit, true));
-            Assert.That(audit.fields.Count, Is.EqualTo(3));
+            Assert.That(audit.fields.Count, Is.EqualTo(3 * app.Config.Loot("L5").details.Split('；').Length));
             FinishAppendix(audit);
 
             var dice = app.Session.State.shop.offers.Where(o => o.groupId == "LOOT" && o.category == "new_die")

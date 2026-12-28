@@ -84,7 +84,7 @@ namespace DiceCraft
             // Reuse its detached snapshot until the session or accepted sequence changes.
             if(IsPresenting07 && lastPresentationBefore07!=null) ViewState=lastPresentationBefore07;
             else if(!ReferenceEquals(displayedSession,Session)||ViewState==null||ViewState.actionSequence!=Session.ActionSequence)
-            { ViewState=Session?.State;displayedSession=Session;controllerSourceCache=null; }
+            { ViewState=Session?.StateView;displayedSession=Session;controllerSourceCache=null; }
             SyncLootPage15();
             SyncSettlementBackdropView07();
             if (IsControllerDragging) CancelControllerDrag();
@@ -146,7 +146,7 @@ namespace DiceCraft
             if(IsControllerDragging)return new CommandResult{accepted=false,error="先完成或取消卡牌拖动。"};
             if(cmd.kind==CommandKind.ConfirmLocks)cmd.dieIds=Session.PendingIds;
             cmd.commandId=Guid.NewGuid().ToString("N");cmd.expectedActionSequence=Session.ActionSequence;
-            if(!IsBusy)presentationBefore07=ViewState??Session.State;
+            if(!IsBusy)presentationBefore07=ViewState??Session.StateView;
             EndStageBanner118();RememberCoins118(cmd);
             PrepareDiceInteraction07(cmd);PrepareTransactionVisual07(cmd);ReturnDropped118();
             PrepareSettlementBackdrop07(cmd);
@@ -176,7 +176,7 @@ namespace DiceCraft
             bool submit=cmd.kind==CommandKind.Submit;
             if(submit)
             {
-                var committedScore=Session.State.lastSubmission.breakdown;
+                var committedScore=Session.StateView.lastSubmission.breakdown;
                 if(committedScore.enchantBaseCount>0){notice+=" 附魔触发：基础 +"+committedScore.enchantBaseAdd;PlaySound("enchant_base10");}
                 // p1.1.1: the score enchantment adds enchantRules.scoreAdd100 to the bonus line each time it triggers.
                 if(committedScore.enchantAdditiveCount>0){notice+=" 附魔触发：加成 +"+Factor(Config.enchantRules.scoreAdd100)+" 共 "+committedScore.enchantAdditiveCount+" 次";PlaySound("enchant_mult2");}
@@ -258,7 +258,7 @@ namespace DiceCraft
         private void OnDestroy(){ReleaseUiFontMaterials071();AbandonStartupLoad07();SaveRunClock07();FramePacer.Stop();UiKit.Font=null;}
         private void LogCommand(SessionCommand command,CommandResult result)
         {
-            try {var s=Session.State;string file=Path.Combine(SaveDirectoryOverride??Application.persistentDataPath,(tutorial||s.isDebug||s.debugWorkspace?"debug":"normal")+"-actions.jsonl");
+            try {var s=Session.StateView;string file=Path.Combine(SaveDirectoryOverride??Application.persistentDataPath,(tutorial||s.isDebug||s.debugWorkspace?"debug":"normal")+"-actions.jsonl");
                 File.AppendAllText(file,JsonUtility.ToJson(new ActionLog{seed=s.seed,runId=s.runId,phase=s.phase,action=command,receipt=result.receipt})+"\n",Encoding.UTF8);}
             catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException){Debug.LogWarning("操作日志写入失败（存档已保存）："+ex.Message);}
         }

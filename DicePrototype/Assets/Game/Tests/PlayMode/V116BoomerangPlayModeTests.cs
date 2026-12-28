@@ -51,7 +51,7 @@ namespace DiceCraft.Tests
                 var rules = FindActive<TextMeshProUGUI>("Rules114Body");
                 Assert.That(rules.text.Replace("\n", ""), Does.Contain("“表里如一”让每颗骰子多算 1 次，钻石 4 次"));
                 Assert.That(rules.text.Replace("\n", ""), Does.Contain(star == 1 ? "8 次约 ×2.48" : "8 次约 ×3.06"));
-                Assert.That(FindActive<TextMeshProUGUI>("SkillBody").text, Does.Contain(star == 1 ? "×1.12" : "×1.15"));
+                Assert.That(ShownLabel119(PageText119(), "State", star == 1 ? "得分 ×1.12" : "得分 ×1.15"), Is.Not.Null); // V1.1.9: the number in a block
                 V112ScrollTo(rules.rectTransform); VisibleText115(rules, "C158 and diamond C94");
                 Click("CloseDialog"); yield return null;
             }

@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using DiceCraft.Core;
+using DiceCraft.Presentation;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace DiceCraft.Presentation.Tests
+{
+    /// <summary>
+    /// V1.1.9 (docs/specs/v119/DEV_PLAN.md C, D): the sheets take a printed effect apart into numbers, conditions and rules.
+    /// Nothing of a text may be lost on the way, every picture a sheet asks for must be there, and the terms of the handbook
+    /// say the numbers of the configuration.
+    /// </summary>
+    public sealed class Info119Tests
+    {
+        private GameConfig cfg; private CardFaceView116.Catalog catalog;
+        [SetUp] public void Setup()
+        {
+            cfg = JsonUtility.FromJson<GameConfig>(GameConfig.PrepareJsonForUnity(File.ReadAllText(Path.Combine(Application.dataPath, "Game/Data/P0Config.json")))); cfg.Validate();
+            catalog = JsonUtility.FromJson<CardFaceView116.Catalog>(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Data/CardText114.json")));
+        }
+        private IEnumerable<(string id, int star, string effect, string[] rows)> Effects()
+        {
+            foreach (var card in catalog.cards)
+            {
+                yield return (card.id, 1, card.effect, card.tips.Concat(card.more).ToArray());
+                yield return (card.id, 2, card.diamond.effect, card.diamond.tips.Concat(card.diamond.more).ToArray());
+            }
+        }
+        private Term119[] Terms(string set = null, string cycle = "查看本章") => Terms119.All(cfg, cfg.StartingSet(set), cycle);
+        private static Sprite Picture(string icon) => Resources.Load<Sprite>("Info119/Icons/i_" + icon);
+
+        /// <summary>Every word and number of every card's effect, at both stars, is in the parts in the same order.</summary>
+        [Test] public void V119_C_PartsKeepEveryWordOfEveryEffect()
+        {
+            int seen = 0;
+            foreach (var (id, star, effect, _) in Effects())
+            {
+                var parts = EffectParts119.Of(effect);
+                Assert.That(parts, Is.Not.Empty, id + "#" + star);
+                Assert.That(EffectParts119.Flat(parts), Is.EqualTo(EffectParts119.Flat(effect)), id + "#" + star);
+                foreach (var part in parts) Assert.That(part.when.Length + part.values.Count, Is.GreaterThan(0), id + "#" + star);
+                seen++;
+            }
+            Assert.That(seen, Is.EqualTo(cfg.controllers.Count() * 2));
+        }
+
+        /// <summary>The number of an effect is taken out of its sentence: worked examples of each shape of text.</summary>
+        [Test] public void V119_C_PartsOfEachShape()
+        {
+            var one = EffectParts119.Of("提交里没有红骰时，得分 ×3。").Single();
+            Assert.That((one.when, one.values.Single().Text, one.growth), Is.EqualTo(("提交里没有红骰时", "得分 ×3", false)));
+            var grows = EffectParts119.Of("提交栏没放满时，加成 +2；每次生效再 +0.3。");
+            Assert.That(grows.Select(p => p.growth), Is.EqualTo(new[] { false, true })); Assert.That(grows[1].Line, Is.EqualTo("每次生效再 +0.3"));
+            var note = EffectParts119.Of("本关首次提交 2 颗点数不同时，后一颗变成前一颗。").Single();
+            Assert.That(note.Note, Is.True); Assert.That(note.when, Is.EqualTo("本关首次提交 2 颗点数不同时，后一颗变成前一颗"));
+            Assert.That(EffectParts119.Of("提交的奇数点都按大 1 点算，每颗计分再 +20。").SelectMany(p => p.values).Single().Text, Is.EqualTo("每颗计分再 +20"));
+            var run = EffectParts119.Of("有顺子时得分 ×1.5，每多 1 个连续点数再 +2。");
+            Assert.That(run.Select(p => p.when), Is.EqualTo(new[] { "有顺子时", "每多 1 个连续点数再" })); Assert.That(run[1].values.Single().Text, Is.EqualTo("得分倍率 +2"));
+            Assert.That(EffectParts119.Of(null), Is.Empty); Assert.That(EffectParts119.Of(" "), Is.Empty);
+        }
+
+        /// <summary>The one line about a diamond is either the whole sentence or numbers that stand in it; it is never longer.</summary>
+        [Test] public void V119_C_DiamondChangeSaysOnlyTheDiamondsNumbers()
+        {
+            foreach (var card in catalog.cards)
+            {
+                string change = EffectParts119.Change(card.effect, card.diamond.effect), whole = EffectParts119.Flat(card.diamond.effect);
+                Assert.That(change, Is.Not.Empty, card.id); Assert.That(change.Length, Is.LessThanOrEqualTo(card.diamond.effect.Length), card.id);
+                foreach (Match number in Regex.Matches(change, @"[+−×]\d[\d.]*%?")) Assert.That(whole, Does.Contain(number.Value), card.id + ": " + change);
+                if (card.effect != card.diamond.effect) Assert.That(EffectParts119.Flat(change), Is.Not.EqualTo(EffectParts119.Flat(card.effect)), card.id);
+            }
+        }
+
+        /// <summary>Every picture a sheet can ask for by a text of the game is in the build.</summary>
+        [Test] public void V119_C_EveryIconExists()
+        {
+            var asked = new Dictionary<string, string>(StringComparer.Ordinal);
+            void Ask(string icon, string text) { if (!asked.ContainsKey(icon)) asked[icon] = text; }
+            foreach (var (_, _, effect, rows) in Effects())
+            {
+                foreach (var part in EffectParts119.Of(effect)) { Ask(InfoIcon119.Row(part.Line), part.Line); foreach (var value in part.values) Ask(InfoIcon119.Value(value.Text), value.Text); }
+                foreach (string row in rows) Ask(InfoIcon119.Row(row), row);
+            }
+            foreach (var card in catalog.cards) { Ask(InfoIcon119.Value(card.faceValue), card.faceValue); Ask(InfoIcon119.Value(card.diamond.faceValue), card.diamond.faceValue); }
+            foreach (string text in cfg.bossModifiers.Select(m => m.details).Concat(cfg.bossModifiers.Select(m => m.shortText)).Where(t => !string.IsNullOrEmpty(t))) foreach (string row in text.Split('；')) Ask(InfoIcon119.Row(row), row);
+            foreach (string state in new[] { "预计生效", "选好骰子后显示是否生效", "卖 3 金币", "本关生效", "金币不够", "" }) Ask(InfoIcon119.State(state), state);
+            foreach (var term in Terms()) Ask(term.icon, term.name); foreach (string group in Terms119.Groups) Ask(Terms119.GroupIcon(group), group);
+            foreach (string fixedOne in new[] { "ban", "order", "lock", "gold", "boss", "gift", "coin", "dice", "hand", "bag", "shop", "tool", "info", "up", "grow", "enchant", "merge", "diamond", "slot", "tag", "trait", "shield", "seed", "copy", "undo" }) Ask(fixedOne, "a sheet");
+            foreach (var icon in asked) Assert.That(Picture(icon.Key) != null, Is.True, "Info119/Icons/i_" + icon.Key + " for \"" + icon.Value + "\"");
+            Assert.That(asked.Count, Is.GreaterThan(30));
+        }
+
+        /// <summary>The example dice name content that exists, are written as the reader expects them and are drawn in every style.</summary>
+        [Test] public void V119_D_ExampleDiceAreReadableAndDrawn()
+        {
+            foreach (string id in Examples119.Ids)
+            {
+                string content = id.Split('#')[0]; bool known = content[0] == 'C' ? cfg.controllers.Any(c => c.id == content) : content[0] == 'I' ? cfg.consumables.Any(c => c.id == content) : cfg.bossModifiers.Any(m => m.id == content);
+                Assert.That(known, Is.True, id); var dice = Examples119.Read(Examples119.Of(content, id.EndsWith("#2", StringComparison.Ordinal) ? 2 : 1));
+                Assert.That(dice.Count(d => d.what == 'd'), Is.InRange(1, 8), id);
+            }
+            Assert.That(Examples119.Of("C15", 1), Is.Not.EqualTo(Examples119.Of("C15", 2))); Assert.That(Examples119.Of("C01"), Is.Null); Assert.That(Examples119.Read(null), Is.Empty);
+            Assert.Throws<FormatException>(() => Examples119.Read("x4"));
+            foreach (var theme in ThemeRegistry.All) for (int n = 1; n <= 8; n++) foreach (string colour in new[] { "red", "blue" })
+                Assert.That(Resources.Load<Sprite>("Info119/Dice/" + theme.Id + "/die_" + colour + n) != null, Is.True, theme.Id + " " + colour + n);
+        }
+
+        /// <summary>The terms: each once, in one of the four groups, with a sentence, and with the configuration's numbers.</summary>
+        [Test] public void V119_D_TermsSayTheConfiguredNumbers()
+        {
+            var terms = Terms(); Assert.That(terms.Select(t => t.id).Distinct().Count(), Is.EqualTo(terms.Length)); Assert.That(terms.Select(t => t.name).Distinct().Count(), Is.EqualTo(terms.Length));
+            foreach (var term in terms)
+            {
+                Assert.That(Terms119.Groups, Does.Contain(term.group), term.id); Assert.That(term.lines, Is.Not.Empty, term.id); Assert.That(term.lines.All(l => !string.IsNullOrWhiteSpace(l)), Is.True, term.id);
+                if (term.dice != null) Assert.That(Examples119.Read(term.dice), Is.Not.Empty, term.id);
+            }
+            string Said(string id) => string.Join(" ", terms.Single(t => t.id == id).lines);
+            Assert.That(Said("glass"), Does.Contain("×" + cfg.glassContributionMultiplier).And.Contain(cfg.glassBreakPercent + "%"));
+            Assert.That(Said("rolls"), Does.Contain("+" + cfg.bonusPerUnusedRoll)); Assert.That(Said("weight"), Does.Contain("最高 " + cfg.maxFaceWeight));
+            Assert.That(Said("temp"), Does.Contain(cfg.maxTemporaryDice + " 颗")); Assert.That(Said("straight"), Does.Contain(cfg.minStraightLength + " 颗连续"));
+            Assert.That(Said("interest"), Does.Contain("每存 " + cfg.interestDivisor + " 金币").And.Contain("最多 " + cfg.maxInterestPrincipal / cfg.interestDivisor + " 金币"));
+            var set = cfg.StartingSet(null); Assert.That(Said("slot"), Does.Contain("开局 " + set.initialControllerSlots + " 个").And.Contain("最多 " + cfg.maxControllerInstances + " 张"));
+            var risk = cfg.stages.First(s => s.riskEnabled); Assert.That(Said("stage"), Does.Contain(risk.normalReward + " 变成 " + risk.riskReward));
+            foreach (var card in cfg.controllers.Where(c => c.isCultivation)) Assert.That(Said("cultivation"), Does.Contain(card.displayName));
+            Assert.That(string.Join(" ", Terms(null, "查看本组").Single(t => t.id == "boss").lines), Does.Contain("查看本组"));
+        }
+
+        /// <summary>A card's page offers the terms its text uses, the most telling first, and no more than asked for.</summary>
+        [Test] public void V119_D_TermsOfAText()
+        {
+            var all = Terms();
+            Assert.That(Terms119.Of(all, "每有 1 颗留池骰，加成 +2；再计 1 次", 4).Select(t => t.id), Is.EqualTo(new[] { "again", "pool", "add" }));
+            Assert.That(Terms119.Of(all, "加成 +2，得分 ×3，再计 1 次，红组，顺子", 2).Length, Is.EqualTo(2));
+            Assert.That(Terms119.Of(all, "", 4, "trait").Select(t => t.id), Is.EqualTo(new[] { "trait" })); Assert.That(Terms119.Of(all, null, 4), Is.Empty);
+            int with = Effects().Count(e => Terms119.Of(all, e.effect + " " + string.Join(" ", e.rows), 4).Length > 0);
+            Assert.That(with, Is.GreaterThan(cfg.controllers.Count() * 2 * 4 / 5), "Most cards use a term.");
+        }
+
+        /// <summary>The hand over the score: the hand of the cards and the hand of the multiplier are named apart only when they are
+        /// two hands; a straight that comes with the hand is one line, not a second hand.</summary>
+        [Test] public void V119_A_HandLineNamesASecondHandOnlyWhenThereIsOne()
+        {
+            Assert.That(GameApp.HandLine119("三条", "three_kind", "三条", "three_kind"), Is.EqualTo("三条"));
+            Assert.That(GameApp.HandLine119("三条带一对", "full_house", "三条带一对＋顺子", "full_house"), Is.EqualTo("三条带一对＋顺子"));
+            Assert.That(GameApp.HandLine119("三条带一对", "full_house", "四条", "four_kind"), Is.EqualTo("三条带一对，按四条算"));
+            Assert.That(GameApp.HandLine119("散点", null, "顺子", null), Is.EqualTo("散点，按顺子算"));
+        }
+    }
+}

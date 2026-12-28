@@ -157,7 +157,7 @@ namespace DiceCraft.Tests
         /// <summary>V1.1.8 (DEEP_PAGES 4): a good's page has its sentence, then its rules a row each.</summary>
         private static void ReadRulesAppendix(AppendixRun run, string id, Transform dialog, string shortText, string details)
         {
-            ReadAppendix(run, id, "body", dialog, "SkillBody", shortText);
+            ReadEffect119(run, id, "body", dialog.GetComponentsInChildren<ScrollRect>(false).First().content, "SkillBody", shortText); // V1.1.9: the sentence in parts
             if (!string.IsNullOrEmpty(details) && details != shortText) ReadAppendix(run, id, "rules", dialog, "Rules118Body", details.Replace("；", "\n"));
         }
 
@@ -193,7 +193,7 @@ namespace DiceCraft.Tests
                         var copy = JsonUtility.FromJson<ContextCatalog114>(Resources.Load<TextAsset>("Data/CardText114").text)
                             .cards.Single(c => c.id == def.id);
                         var dialog = FindActive<RectTransform>("Dialog");
-                        ReadAppendix(run, def.id, "effect", dialog, "SkillBody", copy.effect);
+                        ReadEffect119(run, def.id, "effect", PageText119(), "SkillBody", copy.effect); // V1.1.9: its numbers in blocks, its conditions beside them
                         // A17: the number of extra scores depends on C94, even in a one-star C158 offer: the page prints the note
                         // that names both. Every other line is the card's own.
                         var more = copy.more;
@@ -239,8 +239,7 @@ namespace DiceCraft.Tests
                     {
                         var hit = NodeAppendix(card, "ModifierDetails16");
                         yield return TipAppendix(hit);
-                        ReadAppendix(run, def.id, "details", FindActive<RectTransform>("ContentTooltip"),
-                            "Description", def.details.Replace("；", "\n"));
+                        ReadTips119(run, def.id, "details", FindActive<RectTransform>("ContentTooltip"), def.details); // V1.1.9: a row each
                         yield return EndTipAppendix(hit);
                     }
                     Click("CloseCycle");
@@ -250,7 +249,7 @@ namespace DiceCraft.Tests
                     yield return LoadAppendix(run, LootShop24(def.id));
                     var info = FindActive<RectTransform>("LootInfo15");
                     ReadAppendix(run, def.id, "short", info, "LootShort15", def.shortText);
-                    ReadAppendix(run, def.id, "details", info, "LootDetails15", def.details.Replace("；", "\n"), true);
+                    ReadTips119(run, def.id, "details", info, def.details, "LootDetails15_", "LootDetails15"); // V1.1.9: a row each
                 }
             }
             finally { SaveAppendix(run); }
@@ -402,12 +401,12 @@ namespace DiceCraft.Tests
                         var row = FindActive<RectTransform>("Product_" + d.id);
                         if (d.category == "service")
                             ReadAppendix(run, d.id, "price", row, "Price", app.Config.Service(d.id).baseBuyPrice.ToString());
-                        string rules = CombinedAppendix(d.shortText, d.details);
                         if (d.id == "O04")
                         {
                             var hit = NodeAppendix(row, "Inspect");
                             yield return TipAppendix(hit);
-                            ReadAppendix(run, d.id, "body", FindActive<RectTransform>("ContentTooltip"), "Description", rules);
+                            ReadEffect119(run, d.id, "body", FindActive<RectTransform>("ContentTooltip"), "Description", d.shortText); // V1.1.9: the sentence in parts, a row a rule
+                            if (d.details != d.shortText) ReadTips119(run, d.id, "rules", FindActive<RectTransform>("ContentTooltip"), d.details);
                             yield return EndTipAppendix(hit);
                         }
                         else

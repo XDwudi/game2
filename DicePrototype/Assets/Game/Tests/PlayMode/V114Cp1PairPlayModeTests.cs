@@ -334,28 +334,31 @@ namespace DiceCraft.Tests
                         yield return TipAppendix(anchor); // real topmost raycast + pointerEnter + 0.46 seconds
                         var sheet=FindActive<RectTransform>("ContentTooltip");
                         var name=sheet.Find("Name").GetComponent<TMPro.TextMeshProUGUI>();
-                        var effect=sheet.Find("Description").GetComponent<TMPro.TextMeshProUGUI>();
+                        // V1.1.9 (DEV_PLAN C): the first sentence is shown in parts, its numbers in blocks; together they say all of it.
+                        var effect=EffectLabels119(sheet,approved,"Description",out string missing);
+                        if(missing.Length>0)failures.Add(id+" "+missing);
                         Canvas.ForceUpdateCanvases();
                         AssertPlayerFrame114();
                         var area=V06ScreenRect(sheet);
                         var frame=new ResolutionFrame114 {page=id,width=Screen.width,height=Screen.height,
                             scale=app.canvas.scaleFactor,theme=theme,config=app.Config.configVersion,unity=Application.unityVersion};
-                        yield return IsolateText114(new[]{effect},app.canvas.transform,frame,folder);
+                        yield return IsolateText114(effect,app.canvas.transform,frame,folder);
                         string png=id+"-on.png";
                         frame.screenshotSha256=ExtraFileHash07(Path.Combine(folder,png));
-                        var ink=frame.textAttribution.Single(t=>t.path==ScenePath114(effect.transform));
-                        var glyphs=ink.characters.Where(g=>g.inkPixels>0).ToArray();
-                        var lineHeights=glyphs.GroupBy(g=>g.line).OrderBy(g=>g.Key)
-                            .Select(line=>line.Max(g=>g.ink.yMax)-line.Min(g=>g.ink.yMin)).ToArray();
+                        var inks=effect.Select(e=>frame.textAttribution.Single(t=>t.path==ScenePath114(e.transform))).ToArray();
+                        var glyphs=inks.SelectMany(q=>q.characters).Where(g=>g.inkPixels>0).ToArray();
+                        var lineHeights=inks.SelectMany(q=>q.characters.Where(g=>g.inkPixels>0).GroupBy(g=>g.line).OrderBy(g=>g.Key)
+                            .Select(line=>line.Max(g=>g.ink.yMax)-line.Min(g=>g.ink.yMin))).ToArray();
                         if(lineHeights.Length==0 || lineHeights.Any(height=>height<13))
                             failures.Add(id+" physical first-sentence line ink below 13 px: "+string.Join(",",lineHeights));
-                        if(effect.text.Replace("\n","")!=approved || !name.text.StartsWith(title+" · ",StringComparison.Ordinal))
-                            failures.Add(id+" actual name / first sentence: "+name.text+" / "+effect.text);
-                        if(sheet.rect.width!=420 || area.xMin<24*frame.scale-.6f || area.yMin<24*frame.scale-.6f ||
+                        string said=string.Join(" / ",effect.Select(e=>e.text.Replace("\n","")));
+                        if(name.text!=title)
+                            failures.Add(id+" actual name / first sentence: "+name.text+" / "+said);
+                        if(sheet.rect.width!=440 || area.xMin<24*frame.scale-.6f || area.yMin<24*frame.scale-.6f ||
                             area.xMax>Screen.width-24*frame.scale+.6f || area.yMax>Screen.height-24*frame.scale+.6f)
                             failures.Add(id+" tooltip outside the existing shelf safe area: "+area);
-                        var chars=string.Concat(glyphs.OrderBy(g=>g.textIndex).Select(g=>char.ConvertFromUtf32(g.unicode)));
-                        if(ink.truncated || ink.changedWhileRestored!=0 || chars!=PrintedContent24(approved) ||
+                        var chars=string.Join(" / ",inks.Select(q=>string.Concat(q.characters.Where(g=>g.inkPixels>0).OrderBy(g=>g.textIndex).Select(g=>char.ConvertFromUtf32(g.unicode)))));
+                        if(inks.Any(q=>q.truncated || q.changedWhileRestored!=0) || chars!=string.Join(" / ",effect.Select(e=>PrintedContent24(e.text))) ||
                             glyphs.Any(g=>g.ink.xMin<area.xMin || g.ink.xMax>area.xMax ||
                                 g.ink.yMin<area.yMin || g.ink.yMax>area.yMax))
                             failures.Add(id+" actual printed first sentence: "+chars);
@@ -366,7 +369,7 @@ namespace DiceCraft.Tests
                         string sidecar=id+"-ink.json";
                         File.WriteAllText(Path.Combine(folder,sidecar),JsonUtility.ToJson(frame,true));
                         book.cards.Add(new FourteenCardImage114 {id=id,offerId=offer.offerId,instance=offer.controller.instanceId,
-                            anchor=ScenePath114(anchor),name=name.text,approved=approved,printed=effect.text,paper=area,
+                            anchor=ScenePath114(anchor),name=name.text,approved=approved,printed=said,paper=area,
                             designWidth=sheet.rect.width,physicalLineHeights=lineHeights,png=png,sha256=frame.screenshotSha256,
                             ink=sidecar,inkSha256=ExtraFileHash07(Path.Combine(folder,sidecar))});
                         yield return EndTipAppendix(anchor);

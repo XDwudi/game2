@@ -20,6 +20,9 @@ namespace DiceCraft.Core
         public event Action<CommandReceipt> Committed;
         public string LastPresentationError { get; private set; }
         public RunState State { get { lock (gate) return state == null ? null : state.Clone(); } }
+        /// <summary>V1.1.9: the committed state for reading. Detached like <see cref="State"/>, but its receipts are the session's
+        /// own and must not be changed: copying the history of a long endless run took longer than the rest of a command.</summary>
+        public RunState StateView { get { lock (gate) return state == null ? null : state.CloneSharingHistory(); } }
         public long ActionSequence { get { lock (gate) return state == null ? 0 : state.actionSequence; } }
         public string[] PendingIds { get { lock (gate) return pending.ToArray(); } }
         private const string NoRunYet = "请先新建挑战。", LockPendingFirst = "先锁定选中的骰子，或取消选择。", WrongPhase = "当前阶段不能执行此操作。";
@@ -35,7 +38,7 @@ namespace DiceCraft.Core
             cfg = config ?? throw new ArgumentNullException(nameof(config));
             store = saveStore ?? throw new ArgumentNullException(nameof(saveStore));
             if (e07Control) cfg.ValidateE07Control(); else cfg.Validate();
-            if (restored != null) { ValidateState(restored); state = restored.Clone(); }
+            if (restored != null) { ValidateState(restored); state = restored.Clone(); var history = new CheckedHistory(cfg, state); foreach (var receipt in state.processedReceipts) receipt.checkedIn = history; }
         }
 
         public bool TogglePending(string dieId)
@@ -67,7 +70,7 @@ namespace DiceCraft.Core
                 {
                     Check(command.kind == CommandKind.NewRun || state != null, NoRunYet);
                     Check(command.kind == CommandKind.ConfirmLocks || command.kind == CommandKind.ApplyDebugScene || pending.Count == 0, LockPendingFirst);
-                    var candidate = command.kind == CommandKind.NewRun ? CreateRun(command) : state.Clone();
+                    var candidate = command.kind == CommandKind.NewRun ? CreateRun(command) : state.CloneSharingHistory();
                     if (command.kind == CommandKind.NewRun && state != null && state.debugWorkspace)
                     { candidate.debugWorkspace = true; candidate.isDebug = true; candidate.sourceRunId = state.sourceRunId; DropTrait(candidate); } // v1.1.7 (3-g)
                     long goldBefore = state == null || command.kind == CommandKind.NewRun ? candidate.gold : state.gold;
@@ -115,6 +118,7 @@ namespace DiceCraft.Core
                     };
                     candidate.processedReceipts.Add(receipt);
                     ValidateState(candidate);
+                    receipt.checkedIn = new CheckedHistory(cfg, candidate);
                     pendingSaveState = candidate;
                     pendingReceipt = receipt;
                     return SavePending();
@@ -134,7 +138,7 @@ namespace DiceCraft.Core
 
         private CommandResult SavePending()
         {
-            try { store.Save(pendingSaveState.Clone()); }
+            try { store.Save(store is IHistorySaveStore ? pendingSaveState.CloneSharingHistory() : pendingSaveState.Clone()); }
             catch (Exception e) { return new CommandResult { pendingSave = true, error = "存档写入失败：" + e.Message, receipt = pendingReceipt.Clone() }; }
             state = pendingSaveState;
             var receipt = pendingReceipt.Clone();
@@ -171,7 +175,7 @@ namespace DiceCraft.Core
             {
                 var snapshot = PreviewSnapshot();
                 if (snapshot == null) return Array.Empty<EffectRecord>();
-                var candidate = state.Clone(); candidate.lastEffects.Clear();
+                var candidate = state.CloneSharingHistory(); candidate.lastEffects.Clear();
                 var score = ScoreCalculator.Preview(snapshot, cfg).minimum;
                 ApplyPermanentEffects(candidate, snapshot, score.afterScorePlan);
                 return candidate.lastEffects.Select(e => e.Clone()).ToArray();
@@ -272,7 +276,7 @@ namespace DiceCraft.Core
             lock (gate)
             {
                 if (state == null) return cfg.initialSubmitCapacity;
-                var copy = state.Clone(); Check(orderedInstanceIds != null && orderedInstanceIds.Count == copy.controllers.Count && orderedInstanceIds.All(id => copy.controllers.Any(c => c.instanceId == id)), "卡牌顺序无效。");
+                var copy = state.CloneSharingHistory(); Check(orderedInstanceIds != null && orderedInstanceIds.Count == copy.controllers.Count && orderedInstanceIds.All(id => copy.controllers.Any(c => c.instanceId == id)), "卡牌顺序无效。");
                 copy.controllers = orderedInstanceIds.Select(id => copy.controllers.First(c => c.instanceId == id)).ToList();
                 return BeforeStage(copy) ? PreviewCapacity(copy) : InStage(copy) ? copy.stage.capacity : ShopCapacity(copy);
             }

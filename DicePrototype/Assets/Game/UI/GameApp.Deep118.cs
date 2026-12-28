@@ -38,10 +38,10 @@ namespace DiceCraft
             var box=UiKit.Rect(parent,name,r.x,r.y,r.width,r.height);
             if(numbers.Length==0)return Vector2.zero;
             int perRow=numbers.Length>single?(numbers.Length+1)/2:numbers.Length,lines=(numbers.Length+perRow-1)/perRow;
-            float gap=largest>=44?7:3;
+            float gap=largest>=44?7:4;
             float tile=Mathf.Floor(Mathf.Min(largest,Mathf.Min((r.width-(perRow-1)*gap)/perRow,(r.height-(lines-1)*gap)/lines)));
             float w=perRow*tile+(perRow-1)*gap,h=lines*tile+(lines-1)*gap,x0=centre?(r.width-w)*.5f:0,y0=(r.height-h)*.5f;
-            for(int i=0;i<numbers.Length;i++)Art07PipTile(box,"HandTile14_"+i,numbers[i],pip,x0+(i%perRow)*(tile+gap),y0+(i/perRow)*(tile+gap),tile);
+            for(int i=0;i<numbers.Length;i++)Art07PipTile(box,"HandTile14_"+i,numbers[i],pip,x0+(i%perRow)*(tile+gap),y0+(i/perRow)*(tile+gap),tile,i);
             return new Vector2(w,h);
         }
 
@@ -71,8 +71,8 @@ namespace DiceCraft
             // The shop stops at the rules' own cap in every run; a debug run's rows go on to the workspace's 100.
             row.maxLevel=Math.Max(row.level,row.category=="color"?Config.maxColorLevel:Config.Hand(row.handId).maxLevel);
             int gain=Math.Max(1,offer.levels),next=Math.Min(row.maxLevel,row.level+gain);
-            DetailLead118(list,"Skill","效果",offer.sold?"已升到 "+row.level+" 级：牌型倍率 "+LevelValue118(row,row.level)+"。"
-                :"升到 "+next+" 级：牌型倍率 "+LevelValue118(row,row.level)+" → "+LevelValue118(row,next)+"。",ref y,width);
+            DetailHeading118(list,"Skill","效果",ref y,width);var s=SheetOn119((RectTransform)list,PaperOf119(list),0,y,width,true);
+            Change119(s,"SkillBody",offer.sold?"已升到 "+row.level+" 级，牌型倍率 "+LevelValue118(row,row.level):"升到 "+next+" 级，牌型倍率 "+LevelValue118(row,row.level)+" → "+LevelValue118(row,next));y=s.y+4;
             Steps118(list,row,new Rect(0,y,width,88),!offer.sold,gain);y+=88+24;
             string each=row.category=="color"?Bonus111(row.addPerLevel100):"+"+Factor(Config.Hand(row.handId).incrementPerLevel100);
             DetailRows118(list,"Rules118","说明",new[]{offer.sold?null:HandNotPlayableText113(row.handId),row.condition,HandNote118(row).TrimEnd('。'),
@@ -113,41 +113,48 @@ namespace DiceCraft
         /// <summary>The rows of a configured text ("a；b"), one entry each.</summary>
         private static string[] Rows118(string details)
             =>string.IsNullOrWhiteSpace(details)?Array.Empty<string>():details.Split('；').Where(row=>row.Length>0).ToArray();
-        /// <summary>The main sentence of a detail page: large, under its small heading.</summary>
-        private void DetailLead118(Transform list,string id,string heading,string text,ref float y,float width)
-        {
-            if(string.IsNullOrWhiteSpace(text))return;
-            DetailHeading118(list,id,heading,ref y,width);
-            var body=UiKit.Text(list,id+"Body",text,0,y,width,40,28,UiKit.Ink);body.lineSpacing=4;y+=FitHeight(body,40)+22;
-        }
+        /// <summary>The heading of a part: its picture, its word and a rule to the edge of the paper (V1.1.9).</summary>
         private static void DetailHeading118(Transform list,string id,string heading,ref float y,float width)
         {
-            var title=UiKit.Text(list,id+"Title",heading,0,y,width,36,21,PaperHeading118);title.fontStyle=FontStyles.Bold;y+=Mathf.Max(36,FitHeight(title,0))+2;
+            var ground=PaperOf119(list);var tint=CueOn11(ground,PaperHeading118);
+            var title=UiKit.Text(list,id+"Title",heading,36,y,width-36,36,21,tint,TextAlignmentOptions.MidlineLeft);title.fontStyle=FontStyles.Bold;float h=Mathf.Max(36,FitHeight(title,0));
+            Glyph119(list,id+"TitleIcon119",SectionIcon119(id),0,y+(h-28)*.5f,28,tint);
+            float after=36+title.GetPreferredValues(heading).x+14;if(after<width-20)UiKit.Box(list,id+"TitleRule119",after,y+h*.5f,width-after,UiKit.Hairline115,Alpha14(tint,.4f));
+            y+=h+6;
         }
-        /// <summary>Short rows under one heading, each with a dot in front, so that a rule is found without reading the ones
-        /// before it. The rows are one text with a line each.</summary>
+        /// <summary>Short rows under one heading, each behind the picture of what it is about, so that a rule is found without
+        /// reading the ones before it. The rows are one text with a line each.</summary>
         private void DetailRows118(Transform list,string id,string heading,IEnumerable<string> rows,ref float y,float width)
         {
             var lines=(rows??Enumerable.Empty<string>()).Where(row=>!string.IsNullOrWhiteSpace(row)).ToArray();
             if(lines.Length==0)return;
             DetailHeading118(list,id,heading,ref y,width);
-            const float indent=22;
-            var body=UiKit.Text(list,id+"Body",string.Join("\n",lines),indent,y,width-indent,34,22,UiKit.Ink);body.paragraphSpacing=16;
+            y+=IconLines119(list,id+"Body",id,lines,0,y,width,22,PaperOf119(list),null,false)+22;
+        }
+        /// <summary>Lines of text in one label, each behind its picture; returns the height. <paramref name="balance"/> breaks the
+        /// lines at words (the label's text then has the breaks in it).</summary>
+        private float IconLines119(Transform parent,string id,string section,string[] lines,float x,float y,float width,float size,Image ground,Func<int,Color?> tints,bool balance)
+        {
+            const float indent=40,mark=28;var tint=CueOn11(ground,PaperHeading118);
+            var body=UiKit.Text(parent,id,string.Join("\n",lines),x+indent,y,width-indent,34,UiKit.ReadableSize114(size,16),LabelOn11(ground,UiKit.Ink));body.paragraphSpacing=balance?0:34;
+            Marks119(body,new NumberMarks119(tint));int[] starts=null;
+            if(balance)
+            {
+                var broken=lines.Select(line=>WrapParagraph21(body,line,width-indent-4)).ToArray();starts=new int[lines.Length];
+                for(int i=1;i<broken.Length;i++)starts[i]=starts[i-1]+broken[i-1].Count(c=>c=='\n')+1;
+                body.text=string.Join("\n",broken);body.lineSpacing=12;
+            }
             float height=FitHeight(body,34);body.ForceMeshUpdate();
-            var info=body.textInfo;int dot=0;
-            for(int i=0;i<info.lineCount;i++)
+            var info=body.textInfo;int row=0;
+            for(int i=0;i<info.lineCount&&row<lines.Length;i++)
             {
                 int first=info.lineInfo[i].firstCharacterIndex;
-                if(first>0&&info.characterInfo[first-1].character!='\n')continue;
-                float middle=(info.lineInfo[i].ascender+info.lineInfo[i].descender)*.5f;
-                Dot118(list,id+"Dot"+dot++,3,y-middle-4);
+                if(starts!=null?i!=starts[row]:first>0&&info.characterInfo[first-1].character!='\n')continue;
+                float middle=(info.lineInfo[i].ascender+info.lineInfo[i].descender)*.5f;string icon=RowIcon119(section,lines[row]);
+                var colour=tints?.Invoke(row)??(icon=="check"?CueOn11(ground,UiKit.Teal):icon=="ban"&&(section=="UseState"||section=="Current"||section=="Price")?CueOn11(ground,UiKit.Danger):tint);
+                Glyph119(parent,id+"RowIcon119_"+row++,icon,x+2,y-middle-mark*.5f,mark,colour);
             }
-            y+=height+24;
-        }
-        private static void Dot118(Transform parent,string name,float x,float y)
-        {
-            var dot=UiKit.Box(parent,name,x,y,8,8,PaperHeading118).GetComponent<Image>();
-            dot.sprite=UiKit.Template("ui_pip_dot");dot.raycastTarget=false;
+            return height;
         }
     }
 }

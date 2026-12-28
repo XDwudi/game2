@@ -253,6 +253,8 @@ namespace DiceCraft
 
         // ---------------------------------------------------------------- cards (Cards11)
         private enum CardMode11{Full,Text,Mini}
+        /// <summary>V1.1.9 (B1): the width of the trait's column when the cards stand in two rows.</summary>
+        public const float TraitColumn119=156;
         private void DrawCards11()
         {
             // V1.1.7 N1-B: the trait has the first cell of the row; it is no card, so the counts and the slots leave it out.
@@ -267,13 +269,15 @@ namespace DiceCraft
             bool mini=cells>7 || (cells>=6 && cardW<180 && (lead>0 || s.controllers.Any(c=>c.star==2)));
             if(mini)
             {
-                int shown=cells>10?9:cells;float cw=(l.cards.width-4*12)/5,ch=(l.cards.height-10)/2;
-                if(lead>0)DrawTraitCard117(main,l.cards.x,l.cards.y,cw,ch,CardSize13.Compact);
-                for(int i=lead;i<shown;i++)DrawTableCard11(s.controllers[i-lead],l.cards.x+i%5*(cw+12),l.cards.y+i/5*(ch+10),cw,ch,CardMode11.Mini);
-                if(empty>0) DrawEmptySlots116(l.cards.x+(cells-5)*(cw+gap),l.cards.y+ch+10,l.cards.xMax,ch,empty);
-                if(cells>10)
+                // V1.1.9 (B1): the trait stands in a narrow column of its own over both rows, so that the two rows of five are the
+                // cards' alone and all ten are on the table. Only a debug workspace holds more than ten.
+                float left=l.cards.x+(lead>0?TraitColumn119+gap:0),cw=(l.cards.xMax-left-4*gap)/5,ch=(l.cards.height-10)/2;int shown=count>10?9:count;
+                if(lead>0)DrawTraitCard117(main,l.cards.x,l.cards.y,TraitColumn119,l.cards.height,CardSize13.Table);
+                for(int i=0;i<shown;i++)DrawTableCard11(s.controllers[i],left+i%5*(cw+gap),l.cards.y+i/5*(ch+10),cw,ch,CardMode11.Mini);
+                if(empty>0) DrawEmptySlots116(left+Math.Max(0,count-5)*(cw+gap),l.cards.y+ch+10,l.cards.xMax,ch,empty);
+                if(count>10)
                 {
-                    var all=UiKit.Button(main,"AllControllerStates","全部 "+count+" 张卡牌 >",l.cards.x+4*(cw+12),l.cards.y+ch+10,cw,ch,ShowControllerOrder);
+                    var all=UiKit.Button(main,"AllControllerStates","全部 "+count+" 张卡牌 >",left+4*(cw+gap),l.cards.y+ch+10,cw,ch,ShowControllerOrder);
                     var label=all.GetComponentInChildren<TextMeshProUGUI>();label.fontSize=22;label.textWrappingMode=TextWrappingModes.NoWrap;
                 }
                 return;
@@ -402,7 +406,7 @@ namespace DiceCraft
                 }
                 var open=HitArea073(card,"BossModifierOpen",0,0,w-8,h-10,()=>{if(!IsBusy)ShowCycle10();});
                 // v1.1.2 (W7 U1): the card has no room for a fourth paragraph, so its hover carries the hint ("应对：…").
-                Art07AttachTooltip(open,"boss-modifier",NameOf(s.stage.modifierId),WithBossHint112(Details11(s.stage.modifierId),lifted?null:s.stage.modifierId),lifted?"已解除":"本关生效",()=>{if(!IsBusy)ShowCycle10();});
+                Art07AttachTooltip(open,"boss-modifier",NameOf(s.stage.modifierId),WithBossHint112(InfoText119(s.stage.modifierId),lifted?null:s.stage.modifierId),lifted?"已解除":"本关生效",()=>{if(!IsBusy)ShowCycle10();},content:s.stage.modifierId);
                 return;
             }
             // V1.1.8 (D1): the pay of the stage as a coin and its amount; the target has gone to the top bar.
@@ -497,7 +501,11 @@ namespace DiceCraft
             TabLabel11(tab,"PoolTitle","骰池",titleSize,LabelOn11(tab,UiKit.Muted));
             var dice=s.dice.Where(d=>!h.orderedLockedIds.Contains(d.dieId)).OrderBy(d=>d.createdSerial).ToList();poolPage=Math.Min(poolPage,Math.Max(0,(dice.Count-1)/10));
             // Before the first throw of a hand the dice rest unlit (B4): a shade over the tray floor, no words.
-            if(!h.hasRolled&&dice.Count>0){var veil=UiKit.Box(main,"PreRollVeil11",l.dice.x-4,l.dice.y-6,l.dice.width+8,l.dice.height+8,new Color(UiKit.Shadow.r,UiKit.Shadow.g,UiKit.Shadow.b,.32f));{var edge=FrameInsets11(tray.GetComponent<Image>());veil.anchoredPosition=new Vector2(l.tray.x+edge.x,-(l.tray.y+edge.w));veil.sizeDelta=new Vector2(l.tray.width-edge.x-edge.z,l.tray.height-edge.w-edge.y);} // V1.1.8: the whole floor, the score row is empty then
+            if(!h.hasRolled&&dice.Count>0){var veil=UiKit.Box(main,"PreRollVeil11",l.dice.x-4,l.dice.y-6,l.dice.width+8,l.dice.height+8,new Color(UiKit.Shadow.r,UiKit.Shadow.g,UiKit.Shadow.b,.32f));
+            // V1.1.9: the whole floor inside the drawn frame, whose soft inner shadow is floor too; with the last hand's score on
+            // the floor's lower row the veil ends above it.
+            var rim=tray.GetComponent<Image>();var edge=Vector4.Min(FrameInsets11(rim),RingInsets13(rim));bool scored=s.lastSubmission?.breakdown!=null&&s.lastSubmission.snapshot?.stageId==s.stage.stageId;
+            float under=scored?l.chips.y-8:l.tray.yMax-edge.y;veil.anchoredPosition=new Vector2(l.tray.x+edge.x,-(l.tray.y+edge.w));veil.sizeDelta=new Vector2(l.tray.width-edge.x-edge.z,under-l.tray.y-edge.w);
             veil.GetComponent<Image>().raycastTarget=false;}
             if(h.hasRolled&&ViewSources.Any(x=>x.abilityId=="C70"||x.abilityId=="C71"||x.abilityId=="C72"||x.abilityId=="C73"||x.abilityId=="C74"))
             {
@@ -656,7 +664,7 @@ namespace DiceCraft
                 Icon(b.transform,item.contentId,6,5,size-12);
                 if(refused!=null&&refused!=ItemWait117&&!selection)DimItem117(b);
                 ItemUses111(b.transform,item,size,Mathf.Min(10,gap-1),6); // v1.1.1 (W7b): the key ring shows its 1 to 3 uses; W9b: off the icon, over the slot's corner (12 units to 查看骰子)
-                Art07AttachTooltip(b,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),refused??"现在能用",()=>ShowOwned(item,false));
+                Art07AttachTooltip(b,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),refused??"现在能用",()=>ShowOwned(item,false),content:item.contentId);
                 if(refused!=null&&!selection)
                 {
                     var mark=UiKit.Frame(b.transform,"UnavailableLock",size-26,0,26,28,UiKit.Background,UiKit.PanelLight);
@@ -675,7 +683,7 @@ namespace DiceCraft
             var button=SolidButton11(main,"ViewDice","查看骰子",x,y,w,h,()=>{var first=ViewState.dice.OrderBy(d=>d.createdSerial).FirstOrDefault();if(first!=null)ShowDie(first.dieId);},any&&!IsBusy,22);
             var icon=UiKit.Box(button.transform,"ViewDiceIcon",16,(h-40)*.5f,40,40,Color.white).GetComponent<Image>();if(!any||IsBusy){var faded=icon.color;faded.a=.5f;icon.color=faded;}
             icon.sprite=UiKit.Template("ui_icon_dice_view");icon.raycastTarget=false;icon.preserveAspect=true;icon.gameObject.SetActive(icon.sprite!=null);
-            Art07AttachTooltip(button,"view-dice","查看骰子","查看你每颗骰子的每一面。","",null);
+            Art07AttachTooltip(button,"view-dice","查看骰子","查看你每颗骰子的每一面。","",null,content:"dice");
         }
 
         // ---------------------------------------------------------------- submission tray (Submit11)
@@ -969,6 +977,7 @@ namespace DiceCraft
                 label.richText = true;
                 label.fontSize = UiKit.ReadableSize114(24, 19.5f);
                 label.lineSpacing = -12;
+                if (!can) label.rectTransform.anchoredPosition += new Vector2(0, 4); // V1.1.9: the second line stood on the button's lower edge
                 if (can) label.color = LabelOn11(end.targetGraphic as Image, label.color);
                 if (s.stage.qualified) UiKit.Ring(end.transform, "QualifiedGoldBorder", -4, -4, l.end.width + 8, l.end.height + 4, UiKit.Reward);
             }

@@ -3,7 +3,7 @@
 A release that keeps the rules, the save structure and the package layout of the one before needs the same checks with other
 names. `again` executes the source of a tool a second time as a module of its own, so the constants of the new release never
 reach the tool of the old one. tools/v118_*.py, package_v118.py, replay_v118.py and publish_v118_release.py are made this way
-from the V1.1.7 tools and contain only what differs.
+from the V1.1.7 tools, and those of V1.1.9 from the V1.1.8 ones; each contains only what differs.
 """
 import importlib.util
 import sys
@@ -39,7 +39,8 @@ def again(package, source, name, **imports):
                 delattr(parent, key)
             else:
                 setattr(parent, key, value)
-    return module
+    # A tool that was itself made this way has put the module it is in its place (finish).
+    return sys.modules.pop(prefix + name, module)
 
 
 def finish(module, name, doc):

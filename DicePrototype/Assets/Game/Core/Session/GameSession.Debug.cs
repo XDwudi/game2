@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -225,6 +226,8 @@ namespace DiceCraft.Core
                 && d.faces != null && d.faces.Length == 0 && !d.isGlass && d.dataRevision == 0;
         }
 
+        private static readonly ConcurrentDictionary<Type, FieldInfo[]> canonicalFields = new ConcurrentDictionary<Type, FieldInfo[]>();
+        private static FieldInfo[] CanonicalFields(Type type) => canonicalFields.GetOrAdd(type, t => t.GetFields(BindingFlags.Instance | BindingFlags.Public).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray());
         /// <summary>The canonical text of a value (internal: the tests compare it with the recordings of an older version).</summary>
         internal static void AppendCanonical(StringBuilder output, object value)
         {
@@ -234,7 +237,7 @@ namespace DiceCraft.Core
             if (type.IsPrimitive || type.IsEnum || value is decimal) { output.Append(Convert.ToString(value, CultureInfo.InvariantCulture)).Append(';'); return; }
             if (value is IEnumerable) { output.Append('['); foreach (var item in (IEnumerable)value) AppendCanonical(output, item); output.Append(']'); return; }
             output.Append('{');
-            foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.Public).OrderBy(f => f.Name, StringComparer.Ordinal))
+            foreach (var field in CanonicalFields(type))
             {
                 if (type == typeof(RunState) && field.Name == "processedReceipts") continue;
                 // JsonUtility restores optional null strings as empty strings. Their rule meaning is

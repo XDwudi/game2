@@ -158,8 +158,8 @@ namespace DiceCraft.Tests
                     var inspect=good.Find("Inspect").gameObject;var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){position=V06ScreenRect((RectTransform)inspect.transform).center};
                     UnityEngine.EventSystems.ExecuteEvents.Execute(inspect,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerEnterHandler);
                     double limit=Time.unscaledTimeAsDouble+2;while(!HasActive("ContentTooltip")&&Time.unscaledTimeAsDouble<limit)yield return null;yield return null;
-                    string rules=Flat116(string.Join("",Texts117(FindActive<RectTransform>("ContentTooltip")))),full=Flat116(app.Config.Consumable(id).shortText);
-                    if(!rules.Contains(full))failures.Add(scope+": the hover of "+id+" reads "+rules+", without "+full);
+                    string missing=EffectMissing119(FindActive<RectTransform>("ContentTooltip"),app.Config.Consumable(id).shortText,"Description"); // V1.1.9: in parts
+                    if(missing.Length>0)failures.Add(scope+": the hover of "+id+": "+missing);
                     UnityEngine.EventSystems.ExecuteEvents.Execute(inspect,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerExitHandler);
                     limit=Time.unscaledTimeAsDouble+2;while(HasActive("ContentTooltip")&&Time.unscaledTimeAsDouble<limit)yield return null;
                 }

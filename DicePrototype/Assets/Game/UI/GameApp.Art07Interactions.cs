@@ -16,7 +16,7 @@ namespace DiceCraft
         private void TickTerminalCue07()
         {
             if(terminalCuePending07==null||IsBusy)return;
-            terminalCueId07=Session.State.runId+"/end/"+Session.ActionSequence;
+            terminalCueId07=Session.StateView.runId+"/end/"+Session.ActionSequence;
             presentationAudio07?.PlayCue("SFX_RUN_END",receiptId:terminalCueId07,semanticVariant:terminalCuePending07);terminalCuePending07=null;
         }
         private void CompleteRunResult07()
@@ -41,7 +41,7 @@ namespace DiceCraft
         private void ChoosePreview07(bool risk){_ = PreviewRisk07;previewRisk07=risk;Refresh();}
         private void StartPreviewStage07()
         {
-            if(PreviewRisk07!=Session.State.stage.risk)
+            if(PreviewRisk07!=Session.StateView.stage.risk)
             {
                 var chosen=Send(new SessionCommand{kind=CommandKind.ChooseChallenge,risk=PreviewRisk07});
                 if(!chosen.accepted||chosen.pendingSave)return;

@@ -125,15 +125,15 @@ namespace DiceCraft
             r.anchoredPosition = new Vector2(r.anchoredPosition.x, -rowY + (height - rowHeight) * .5f);
         }
 
-        private static float DrawBadge114(Transform parent, string text, Rect area, bool warning, int index, bool alignLeft = false)
+        private static float DrawBadge114(Transform parent, string text, Rect area, bool warning, int index, bool alignLeft = false, string kind = null)
         {
             string suffix = index == 0 ? "" : index.ToString();
-            var tint = BadgeTint114(text, warning);
+            var tint = BadgeTint114(kind ?? text, warning); // kind: the value with the word that says what it is, when the chip leaves it out
             float badgeSize = UiKit.ReadableSize114(19.5f, 18);
             float width = Mathf.Min(area.width, Mathf.Ceil(PreferredWidth11(text, badgeSize)) + 18);
             float x = alignLeft ? area.x : area.center.x - width * .5f;
             var chip = Surface11(parent, "ValueBadge13" + suffix, x, area.y + 2, width, area.height - 4, "ui_chip_label", tint);
-            var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, badgeSize, BadgeInk114(chip.GetComponent<Image>(), text), TextAlignmentOptions.Center));
+            var label = NoWrap11(UiKit.Text(parent, "State" + suffix, text, x + 2, area.y, width - 4, area.height, badgeSize, BadgeInk114(chip.GetComponent<Image>(), kind ?? text), TextAlignmentOptions.Center));
             label.fontStyle = FontStyles.Bold;
             CenterCardLine114(label, area.y, area.height);
             var surface = chip.GetComponent<Image>();
@@ -204,7 +204,9 @@ namespace DiceCraft
             float left = hasOrdinal ? OrdinalSize114(card.ordinal, 24) + 2 : 0, right = !diamond && enchants.Length == 1 ? 32 : 0;
             if (hasOrdinal) OrdinalDisc13(t, card.ordinal, x, y + 1, left - 2);
             // V1.1.7 N1-B: the trait's tag stands where a card of the row has its number.
-            if (card.trait) left = TraitTag117(t, false, s => new Vector2(x, y + (30 - s.y) * .5f)).width + 4;
+            // V1.1.9 (B1): in a narrow column the name has the row to itself and the tag stands beside the picture.
+            bool narrowTrait = card.trait && PreferredWidth11(title, 22) * 1.06f + 56 > w;
+            if (card.trait && !narrowTrait) left = TraitTag117(t, false, s => new Vector2(x, y + (30 - s.y) * .5f)).width + 4;
             if (right > 0) CardEnchant13(t, card, x + w - 30, y + 1, 28);
             var name = FitLine13(t, "Name", title, x + left, y, w - left - right, 22, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.Center, true, role: TextRole.CardName);
             if (hasOrdinal && right > 0)
@@ -269,7 +271,7 @@ namespace DiceCraft
                 float captionRoom = bottom - y - lines.Length * 34 - minimum - 4;
                 textH = FitTableCaptionHeight114(body, textWidth, textH, captionRoom);
             }
-            float art = Mathf.Min(w, shop ? 132 : 92, bottom - y - lines.Length * 34 - textH - 4);
+            float art = Mathf.Min(w, card.artMost > 0 ? card.artMost : shop ? 132 : 92, bottom - y - lines.Length * 34 - textH - 4);
             // Caller sizes include debug and gallery repros. Separate the rows even when an atypical slot is short.
             art = Mathf.Max(1, art);
             float artY = y + Mathf.Max(0, (bottom - y - art - lines.Length * 34 - textH - 4) * .5f);
@@ -289,6 +291,7 @@ namespace DiceCraft
             // A single diamond enchantment sits on the left of the picture, clear of the longer name + tag row,
             // of the ordinal disc above it and of the unique label in the opposite corner.
             if (diamond && enchants.Length == 1) CardEnchant13(t, card, x, Mathf.Max(artY, discBottom + 1), 28);
+            if (narrowTrait) TraitTag117(t, true, s => new Vector2(x, artY));
             // v1.1.6 (W7c): "唯一" at the picture's lower right, against the paper's right edge inside the rarity frame: beside
             // the picture where the paper is wide enough, over its corner otherwise; the value row starts below it.
             if (FaceUnique116(card)) UniqueTag116(t, s => new Vector2(x + w - s.x, Mathf.Max(artY, artY + art - s.y)));
@@ -384,7 +387,10 @@ namespace DiceCraft
             float x = artBox.xMax + 7, w = inner.xMax - x - 3, y = inner.y + 2;
             // v1.1.6 (W7c): two or more enchantments stand in a column at the right edge; the name, values and text end before it.
             var enchants = FaceEnchantments116(card);
-            if (enchants.Length > 1)
+            // V1.1.9 (B1): beside the trait's column a card is narrower. Two or more enchantments then stand in a row under the
+            // value, where a caption would not fit anyway, and the name keeps the whole width.
+            bool enchantRow = enchants.Length > 1 && w < 170;
+            if (enchants.Length > 1 && !enchantRow)
             {
                 float column = Mathf.Min(22, (inner.height - 4 - (enchants.Length - 1) * 2) / enchants.Length);
                 EnchantBadges116(t, card, enchants, x + w - column, inner.y + 2, column, 2, true);
@@ -402,7 +408,9 @@ namespace DiceCraft
             float nameEnd = enlarged && enchant > 0 ? enchantX - 2 : x + w - enchant;
             var name = FitLine13(t, "Name", title, nameX, y, nameEnd - nameX, 20, LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft, true);
             CenterCardLine114(name, y, 30);
-            if (FaceStar116(card) == 2) DiamondTitle116(t, name, y);
+            // V1.1.9 (B1): in a small window a narrow card has no room for the tag beside its name: it keeps the gold frame and the star as its only marks, as a tile does.
+            bool tagged = FaceStar116(card) == 2 && !(enchantRow && enlarged);
+            if (tagged) DiamondTitle116(t, name, y);
             else if (GlyphBox11(name, out var lettering) && (lettering.xMin < 0 || lettering.xMax > nameEnd - nameX))
             {
                 // Use all of the paper between the number and the enchantment. Keep
@@ -410,7 +418,7 @@ namespace DiceCraft
                 name.alignment = TextAlignmentOptions.MidlineGeoAligned;
                 name.characterHorizontalScale = Mathf.Min(1, (nameEnd - nameX - 2) / lettering.width);
             }
-            y += 31;
+            y += enchantRow ? 28 : 31;
             var lines = BadgeLines114(copy, DynamicValue114(card));
             float firstX = x;
             if (enlarged && y < discY + disc + 2)
@@ -418,20 +426,30 @@ namespace DiceCraft
                 // The larger number can protrude into the second row. First use the
                 // free paper beside it; only a value wider than that space needs a lower row.
                 float beside = discX + disc + 2;
-                float valueWidth = PreferredWidth11(lines[0], UiKit.ReadableSize114(19.5f, 18));
+                float valueWidth = PreferredWidth11(enchantRow ? TileValue114(lines[0]) : lines[0], UiKit.ReadableSize114(19.5f, 18));
                 if (x + w - beside >= valueWidth + 4) firstX = beside;
                 else y = discY + disc + 2;
             }
-            float row = Mathf.Min(34, (inner.yMax - y) / lines.Length);
+            float row = Mathf.Min(34, (inner.yMax - y - (enchantRow ? 21 : 0)) / lines.Length);
             for (int i = 0; i < lines.Length; ++i)
             {
                 float left = i == 0 ? firstX : x;
-                DrawBadge114(t, lines[i], new Rect(left, y, x + w - left, row), card.valueWarning, i);
+                // V1.1.9 (B1): a value too long for the row drops the word its colour already says ("加成 +57.775" -> "+57.775"),
+                // before its figures are squeezed.
+                string kind = lines[i];
+                if (PreferredWidth11(kind, UiKit.ReadableSize114(19.5f, 18)) + 14 > x + w - left) lines[i] = TileValue114(kind);
+                DrawBadge114(t, lines[i], new Rect(left, y, x + w - left, row), card.valueWarning, i, kind: kind);
                 y += row;
             }
             var chip=(RectTransform)t.Find(lines.Length==1 ? "ValueBadge13" : "ValueBadge13"+(lines.Length-1));
             y = -chip.anchoredPosition.y + chip.rect.height + 1;
             float h = inner.yMax - y;
+            if (enchantRow)
+            {
+                float size = Mathf.Min(24, h - 3, (w - (enchants.Length - 1) * 4) / enchants.Length);
+                if (size > 0) EnchantBadges116(t, card, enchants, x + (w - enchants.Length * size - (enchants.Length - 1) * 4) * .5f, y + (h - size) * .5f, size, 4, false);
+                return;
+            }
             if (h < 20) return;
             var body = UiKit.Text(t, "ShortText11", copy.faceText, x, y, w, h, UiKit.ReadableSize114(19.5f, 16), LabelOn11(frame, UiKit.Ink), TextAlignmentOptions.MidlineLeft);
             body.enableAutoSizing = false;
@@ -693,109 +711,6 @@ namespace DiceCraft
             }
         }
 
-        private bool ShowCardHover114(Component anchor, string owner)
-        {
-            if (ViewState == null) return false;
-            // V1.1.7 N1-B: the trait reads as its card at one star does, under its own name and first line, without the rows of a
-            // card that can be merged, turned into a diamond or sold.
-            bool trait = TraitView117.IsTrait(owner);
-            var item = trait ? TraitItem117() : ViewState.controllers.FirstOrDefault(c => c.instanceId == owner);
-            bool held = item != null;
-            if (!held) item = ViewState.shop?.offers.FirstOrDefault(o => o.offerId == owner)?.controller;
-            if (item == null) return false;
-            // v1.1.6 (W7c): a diamond's words are the catalog's diamond object; a one-star card previews them.
-            int star = item.star == 2 ? 2 : 1;
-            var copy = CardCopy116(item.definitionId, star);
-            if (copy == null) return false;
-            bool unique = !trait && CardFaceView116.IsUnique(Config, item.definitionId);
-            var face = trait ? TraitFace117() : InstanceFace114(item, held);
-            const float width = 420, pad = 16;
-            art07TooltipOwner = owner;
-            var sheet = art07Tooltip = UiKit.Frame(overlay, "ContentTooltip", 0, 0, width, 1, UiKit.Paper, UiKit.Ink);
-            float y = 12;
-            void Row(string id, string text, float font = 19.5f, bool bold = false, float right = pad)
-            {
-                if (string.IsNullOrWhiteSpace(text)) return;
-                var label = UiKit.Text(sheet, id, text, pad, y, width - pad - right, 1, font, LabelOn11(sheet, UiKit.Ink));
-                label.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
-                // V1.1.8: broken at words, and no last line of one character ("再多算 1 / 颗。").
-                label.text = WrapParagraph21(label, text, (width - pad - right - 2) / (bold ? 1.04f : 1f));
-                y += FitHeight(label, 1) + 3;
-            }
-
-            // Every enchantment in the order gained: one or two beside the title at the top-right corner (the first one
-            // leftmost); three or more in a row of their own under the title, which keeps the whole width.
-            var enchants = CardFaceView116.Enchantments(item);
-            bool badgeRow = enchants.Length > 2;
-            if (!badgeRow) EnchantBadges116(sheet, face, enchants, width - 44 - (enchants.Length - 1) * 30, 13, 26, 4, false);
-            if (trait) { Row("Name", TraitView117.Name(Config, copy.id), 25, true); Row("TraitRule117", TraitRule117); }
-            else Row("Name", NameOf(copy.id) + " · " + Art07Rarity(copy.id) + (star == 2 ? " · " + CardFaceView116.DiamondWord : ""), 25, true, badgeRow ? pad : 50 + Mathf.Max(0, enchants.Length - 1) * 30);
-            if (badgeRow) { EnchantBadges116(sheet, face, enchants, pad, y + 2, 26, 4, false); y += 32; }
-            var badges = BadgeLines114(copy, DynamicValue114(face));
-            float badgeX = pad;
-            // The 18-physical-pixel value font becomes 27 design units at 720p.
-            // Allocate its full line before drawing the following paragraph.
-            float badgeHeight = Mathf.Max(34, Line11(UiKit.ReadableSize114(19.5f, 18)));
-            for (int i = 0; i < badges.Length; i++)
-            {
-                var area = new Rect(badgeX, y, width - pad - badgeX, badgeHeight);
-                badgeX += DrawBadge114(sheet, badges[i], area, face.valueWarning, i, alignLeft: true) + 8;
-                var label = sheet.Find(i == 0 ? "State" : "State" + i).GetComponent<TextMeshProUGUI>();
-                // The shared print renderer centres each string within its skin's painted rim.
-                // Give neighbouring values a common paragraph box while preserving that ink position.
-                var box = label.rectTransform;
-                float topInset = -box.anchoredPosition.y - y;
-                var margin = label.margin;
-                margin.y += topInset;
-                margin.w += badgeHeight - topInset - box.rect.height;
-                box.anchoredPosition = new Vector2(box.anchoredPosition.x, -y);
-                box.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, badgeHeight);
-                label.margin = margin;
-            }
-            y += badgeHeight + 3;
-            Row("Growth114", GrowthNote114(item, held));
-            Row("Description", copy.effect, UiKit.ReadableSize114(20, 16));
-            for (int i = 0; i < copy.tips.Length; ++i) Row("Tip114_" + i, copy.tips[i]);
-            // v1.1.6 (W7c): two held one-star copies, the unique line, a one-star card's diamond preview.
-            if (held && !trait) Row("MergeHint116", CardFaceView116.MergeHint(Config, ViewState.controllers, item), 19.5f, true);
-            if (unique) Row("Unique116", CardFaceView116.UniqueWord + "卡：" + CardFaceView116.UniqueNote(Config, star));
-            // v1.1.6 (W7b): a card on offer that merges when it is taken previews that merge instead (the session's MergePreview):
-            // the diamond's effect, its enchantments, the gold of the repeats, the growth it takes and the cards after it.
-            var merge = held ? null : MergeLines116(ViewState.shop?.offers.FirstOrDefault(o => o.offerId == owner));
-            if (merge != null)
-            {
-                Row("MergePreviewTitle116", merge.heading, 19.5f, true);
-                Row("MergeEffect116", merge.effect);
-                Row("MergeEnchantments116", merge.enchantments);
-                Row("MergeCashOut116", merge.cashOut);
-                Row("MergeGrowth116", merge.growth);
-                Row("MergeCount116", merge.count);
-            }
-            else if (star == 1 && !trait)
-            {
-                Row("DiamondPreviewTitle116", CardFaceView116.PreviewHeading(Config, unique), 19.5f, true);
-                Row("DiamondPreview116", CardCopy116(item.definitionId, 2).effect);
-            }
-            if (held) Row("ThisHand114", HandNote114(item));
-            for (int i = 0; i < enchants.Length; i++) Row(i == 0 ? "Enchantment114" : "Enchantment114_" + i, EnchantLabel(enchants[i]));
-            if (held && !trait && ViewState.phase == "Shop") Row("Sale114", SaleText14(item));
-            if (copy.more.Length > 0) Row("More", "点开看详情");
-            var corners = new Vector3[4];
-            ((RectTransform)anchor.transform).GetWorldCorners(corners);
-            var rightTop = ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null, corners[2]));
-            var leftTop = ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null, corners[1]));
-            float height = Mathf.Ceil(y + 9);
-            float x = rightTop.x + 12;
-            if (x + width > 1896) x = leftTop.x - width - 12;
-            sheet.anchoredPosition = new Vector2(Mathf.Clamp(x, 24, 1896 - width), -Mathf.Clamp(rightTop.y, 24, Mathf.Max(24, 1056 - height)));
-            sheet.sizeDelta = new Vector2(width, height);
-            UiKit.Component<Art07PanelMotion>(sheet.gameObject).Enter(.08f, .06f, true, reduced);
-            var group = sheet.GetComponent<CanvasGroup>();
-            group.blocksRaycasts = false;
-            group.interactable = false;
-            return true;
-        }
-
         private string RandomDetail116(AbilitySource source, string current)
         {
             if (source?.abilityId != "C53") return current;
@@ -826,13 +741,16 @@ namespace DiceCraft
             bool unique = !trait && CardFaceView116.IsUnique(Config, item.definitionId);
             bool held = offer == null;
             var face = trait ? TraitFace117() : InstanceFace114(item, held);
-            var panel = Art07Modal(trait ? TraitView117.Name(Config, copy.id) : NameOf(copy.id), 480, 180, 960, 720);
+            var panel = Art07Modal(trait ? TraitView117.Name(Config, copy.id) : NameOf(copy.id), 480, 180, 960, 720); PageBack119(panel, 960); var home = pageBack119;
             DrawCard13(panel, "DetailCard", 24, 108, 220, 348, face, CardSize13.Shop, null, false);
             string position = held && !trait ? CardPosition11(ViewState.controllers, item.instanceId) : null;
             string rarity = trait ? "整局有效" : Art07Rarity(item.definitionId);
             var identity = UiKit.Text(panel, "DetailIdentity114", position == null ? rarity : position + " · " + rarity,
-                24, 468, 220, 56, UiKit.ReadableSize114(22, 18), LabelOn11(panel, UiKit.Ink), TextAlignmentOptions.Center);
+                24, 460, 220, 40, UiKit.ReadableSize114(22, 18), LabelOn11(panel, UiKit.Ink), TextAlignmentOptions.Center);
             NoWrap11(identity);
+            var terms = Terms119.Of(TermsNow119(), copy.effect + " " + string.Join(" ", copy.tips), 4, new[] { trait ? "trait" : null, unique ? "unique" : null,
+                IsCultivation111(item.definitionId) ? "cultivation" : null, ControllerRules.HasGrowth(item.definitionId) ? "grow" : null }.Where(v => v != null).ToArray());
+            TermChips119(panel, terms, new Rect(24, 500, 220, 124), () => { pageBack119 = home; if (offer != null) InspectOffer(offer); else if (trait) ShowTrait117(); else ShowController(item, selling); }, 2);
             string scrollName = held ? "ControllerDetail" : "OfferDetail";
             // V1.1.7 N1C: a trait has no action under its text, so the paper takes that place too (its last line was cut at the edge).
             var list = PaperDetailScroll071(panel, scrollName, 276, 104, 654, trait ? 584 : 492);
@@ -843,7 +761,7 @@ namespace DiceCraft
             {
                 if (!string.IsNullOrWhiteSpace(text)) DetailRows118(list, id, title, text.Split('\n'), ref y, 624);
             }
-            DetailLead118(list, "Skill", star == 2 ? "效果 · " + CardFaceView116.DiamondWord : "效果", copy.effect, ref y, 624);
+            DetailEffect119(list, star == 2 ? "效果 · " + CardFaceView116.DiamondWord : "效果", copy, star, ref y, 624);
             string current = held ? ControllerStateLabel(item, true) : Art07OfferState(item, forDetails: true);
             if (held && !trait) current = string.Join("\n", new[] { current, CardFaceView116.MergeHint(Config, ViewState.controllers, item) }.Where(v => !string.IsNullOrWhiteSpace(v)));
             if (held && (item.definitionId == "C41" || item.definitionId == "C53"))
@@ -873,7 +791,11 @@ namespace DiceCraft
             // v1.1.6 (W7b): an offer that merges when it is taken shows that merge (the session's MergePreview) in place of the preview.
             var merge = held ? null : MergeLines116(offer);
             if (merge != null) Section("MergePreview116", merge.heading, string.Join("\n", merge.All.Skip(1)));
-            else if (star == 1) Section("DiamondPreview116", CardFaceView116.PreviewHeading(Config, unique), CardCopy116(item.definitionId, 2).effect);
+            else if (star == 1)
+            {
+                // The diamond as the card would read then: its numbers on blocks of their own, on a gold ground.
+                var s = SheetOn119(list, PaperOf119(list), 10, y, 604, true); DiamondBox119(s, copy, CardCopy116(item.definitionId, 2), unique, true); y = s.y + 14;
+            }
             if (held)
             {
                 Section("Price", "价格", SaleText14(item, forDetails:true));
@@ -882,7 +804,7 @@ namespace DiceCraft
                     UiKit.Button(panel, "SellController", ShopLootView116.SellButton(Session.GetControllerSalePrice(item.instanceId), Session.GetControllerSaleBonus(item.instanceId)), 24, 628, 912, 64, () => Art07ConfirmControllerSale(item));
                     UiKit.Outline(panel, "SellOutline", 24, 628, 912, 64, UiKit.Red, 2);
                 }
-                else if (!CanReorderControllers)
+                else if (!CanReorderControllers && !EndlessView116.IsRunOver(ViewState.phase))
                     UiKit.Text(panel, "HeldRule", "卖卡要到商店；调顺序可以在选关页或商店", 24, 628, 912, 64, 24, UiKit.Muted);
             }
             else

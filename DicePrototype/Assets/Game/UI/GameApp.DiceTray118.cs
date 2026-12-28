@@ -118,7 +118,7 @@ namespace DiceCraft
             if(!chained118.HasValue||IsBusy||modal)return false;
             if(inMenu){chained118=null;return false;}
             var kind=chained118.Value;chained118=null;
-            if(Session.HasPendingSave||Session.State?.hand?.handId!=chainedHand118)return false;
+            if(Session.HasPendingSave||Session.StateView?.hand?.handId!=chainedHand118)return false;
             Send(new SessionCommand{kind=kind});
             return true;
         }

@@ -218,7 +218,7 @@ namespace DiceCraft.Tests
                 CheckTraitCard117(scope, errors);
                 var state = app.Session.State; int count = state.controllers.Count, used = ControllerRules.OrdinaryUsed(state.controllers, app.Config), shown = HeldCards117().Length;
                 Assert.That(count, Is.EqualTo(page.cards.Length), scope); Assert.That(state.controllers.Any(c => c.definitionId == state.trait.definitionId), Is.False, scope);
-                if (shown != (count + 1 > 10 ? 8 : count)) errors.Add(scope + ": " + shown + " of " + count + " cards shown");
+                if (shown != count) errors.Add(scope + ": " + shown + " of " + count + " cards shown");
                 foreach (var (card, i) in HeldCards117().Select((c, i) => (c, i)))
                     if (!card.GetComponentsInChildren<TextMeshProUGUI>(false).Any(t => t.name == "Ordinal" && t.text == (i + 1).ToString())) errors.Add(scope + ": card " + (i + 1) + " has not its number");
                 if (page.phase == "Shop")
@@ -290,8 +290,8 @@ namespace DiceCraft.Tests
                     ExecuteEvents.Execute(card.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
                     double limit = Time.unscaledTimeAsDouble + 2; while (!HasActive("ContentTooltip") && Time.unscaledTimeAsDouble < limit) yield return null; yield return Art073Settle(.3f);
                     var sheet = FindActive<RectTransform>("ContentTooltip"); var rows = sheet.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrWhiteSpace(t.text)).OrderByDescending(t => V06ScreenRect(t.rectTransform).yMax).ToArray(); string all = scope + ": " + string.Join(" | ", rows.Select(t => t.text));
-                    Assert.That(rows[0].text, Is.EqualTo(name), all); Assert.That(rows[1].text, Is.EqualTo(GameApp.TraitRule117), all);
-                    Assert.That(rows.Single(t => t.name == "Description").text.Replace("\n", ""), Is.EqualTo(effect), all);
+                    Assert.That(rows[0].text, Is.EqualTo(name), all); Assert.That(rows[1].text.Replace("\n", ""), Is.EqualTo(GameApp.TraitRule117), all);
+                    Assert.That(EffectMissing119(sheet, effect, "Description", reading), Is.Empty, all); // V1.1.9: the effect in parts
                     if (reading != null) Assert.That(rows.Any(t => t.text.Replace("\n", "") == reading), Is.True, all + " / " + reading);
                     Assert.That(rows.Any(t => t.text.Contains("唯一") || t.text.Contains("钻石") || t.text.Contains("售价") || t.text.Contains("再得") || t.text.Contains("普通")), Is.False, all);
                     var order = app.canvas.GetComponentsInChildren<Graphic>(false); foreach (var row in rows) W13GlyphCheck(row, scope + " hover", order, errors);
@@ -300,7 +300,7 @@ namespace DiceCraft.Tests
                     ExecuteEvents.Execute(card.gameObject, pointer, ExecuteEvents.pointerExitHandler); yield return Art073Settle(.3f);
                     Click(GameApp.TraitCardName117); yield return Art073Settle(.4f);
                     var texts = Texts117(FindActive<RectTransform>("Dialog")); all = scope + " details: " + string.Join(" | ", texts);
-                    Assert.That(texts, Does.Contain(name), all); Assert.That(texts, Does.Contain(GameApp.TraitRule117), all); Assert.That(texts, Does.Contain(effect), all);
+                    Assert.That(texts, Does.Contain(name), all); Assert.That(texts, Does.Contain(GameApp.TraitRule117), all); Assert.That(EffectMissing119(PageText119(), effect, "SkillBody"), Is.Empty, all);
                     if (reading != null) Assert.That(texts.Any(t => t.Contains(reading.Substring(reading.IndexOf('+')))), Is.True, all + " / " + reading);
                     Assert.That(texts.Any(t => t.Contains("钻石") || t.Contains("唯一") || t.Contains("附魔") || t.Contains("售价")), Is.False, all);
                     // N1C: the whole text stands on the paper, nothing of it cut at the foot.

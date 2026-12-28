@@ -71,7 +71,7 @@ namespace DiceCraft.Tests
                 yield return Art073Settle(.2f);
                 var dialog = FindActive<RectTransform>("Dialog");
                 CheckContent24(dialog, "DialogTitle", sample.name);
-                CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBody", sample.brief);
+                CheckEffect119(dialog.Find("OfferDetail/Viewport/Content"), "SkillBody", sample.brief, sample.name); // V1.1.9: the sentence in parts
                 if (sample.rules.Length > 0)
                     CheckContent24(dialog, "OfferDetail/Viewport/Content/" + (card ? "Rules114Body" : "Rules118Body"), sample.rules.Replace("；",""));
                 var scroll = dialog.Find("OfferDetail").GetComponent<ScrollRect>();
@@ -89,7 +89,7 @@ namespace DiceCraft.Tests
             yield return LegacyVisibleClick07(Button("Controller_" + owned.instanceId));
             yield return Art073Settle(.2f);
             var held = FindActive<RectTransform>("Dialog");
-            CheckContent24(held, "ControllerDetail/Viewport/Content/SkillBody", StaffShort24);
+            CheckEffect119(held.Find("ControllerDetail/Viewport/Content"), "SkillBody", StaffShort24, "staff");
             CheckContent24(held, "ControllerDetail/Viewport/Content/Rules114Body", StaffRules24.Replace("；",""));
             Click("CloseDialog");
             var inventoryButton = Button("ShopItem_" + wave);
@@ -97,7 +97,7 @@ namespace DiceCraft.Tests
             yield return LegacyVisibleClick07(inventoryButton);
             yield return Art073Settle(.2f);
             var item = FindActive<RectTransform>("Dialog");
-            CheckContent24(item, "ItemDetail/Viewport/Content/SkillBody", WaveShort24);
+            CheckEffect119(item.Find("ItemDetail/Viewport/Content"), "SkillBody", WaveShort24, "wave");
             CheckContent24(item, "ItemDetail/Viewport/Content/Rules118Body", WaveRules24.Replace("；",""));
             Click("CloseDialog");
             Assert.That(StateJson(), Is.EqualTo(state));
@@ -134,7 +134,7 @@ namespace DiceCraft.Tests
                 yield return CheckOfferTip24(row.Find("Inspect"),item.name,definition.shortText,item.rules,retired:item.extra);
                 yield return OpenBoundaryOffer(item.id);
                 yield return Art073Settle(.2f);
-                CheckContent24(FindActive<RectTransform>("Dialog"),"OfferDetail/Viewport/Content/SkillBody",definition.shortText);
+                CheckEffect119(FindActive<RectTransform>("Dialog").Find("OfferDetail/Viewport/Content"),"SkillBody",definition.shortText,item.name);
                 CheckContent24(FindActive<RectTransform>("Dialog"),"OfferDetail/Viewport/Content/Rules118Body",rows);
                 Click("CloseDialog");
                 string instance = fixture.inventory.Single(i => i.contentId == item.id).instanceId;
@@ -142,7 +142,7 @@ namespace DiceCraft.Tests
                 yield return CheckOfferTip24(held.transform,item.name,definition.shortText,item.rules,retired:item.extra);
                 yield return LegacyVisibleClick07(held);
                 yield return Art073Settle(.2f);
-                CheckContent24(FindActive<RectTransform>("Dialog"),"ItemDetail/Viewport/Content/SkillBody",definition.shortText);
+                CheckEffect119(FindActive<RectTransform>("Dialog").Find("ItemDetail/Viewport/Content"),"SkillBody",definition.shortText,item.name);
                 var held24=FindActive<ScrollRect>("ItemDetail");held24.verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();
                 CheckContent24(FindActive<RectTransform>("Dialog"),"ItemDetail/Viewport/Content/Rules118Body",rows);
                 Click("CloseDialog");
@@ -174,7 +174,9 @@ namespace DiceCraft.Tests
             var dialog = FindActive<RectTransform>("Dialog");
             CheckContent24(dialog, "DialogTitle", "一对");
             // V1.1.8 (DEEP_PAGES 4): the page says the change itself, shows the levels as steps and what the hand is.
-            CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBody", "升到 3 级：牌型倍率 " + preview.Substring(preview.IndexOf('×')) + "。");
+            // V1.1.9: the number before and the number after are two blocks.
+            CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBody", "升到 3 级，牌型倍率"); string[] change = preview.Substring(preview.IndexOf('×')).Split(new[] { " → " }, StringSplitOptions.None);
+            CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBodyFrom", change[0]); CheckContent24(dialog, "OfferDetail/Viewport/Content/SkillBodyTo", change[1]);
             for (int step = 0; step < 4; step++) CheckContent24(dialog, "OfferDetail/Viewport/Content/LevelStep118_" + step + "/Value", "×" + PlayerNumberFormat.Ratio(pair.baseMult100 + (2L + step) * pair.incrementPerLevel100, 100));
             Assert.That(dialog.Find("OfferDetail/Viewport/Content/Rules118Body").GetComponent<TextMeshProUGUI>().text, Does.Contain("每升 1 级，牌型倍率 +" + PlayerNumberFormat.Ratio(pair.incrementPerLevel100, 100) + "，最高 " + pair.maxLevel + " 级"));
             var scroll = dialog.Find("OfferDetail").GetComponent<ScrollRect>();
@@ -207,7 +209,7 @@ namespace DiceCraft.Tests
             yield return Art073Settle(.2f);
             detail = FindActive<RectTransform>("Dialog");
             CheckContent24(detail, "DialogTitle", "光滑骰面");
-            CheckContent24(detail, "OfferDetail/Viewport/Content/SkillBody", SmoothShort24);
+            CheckEffect119(detail.Find("OfferDetail/Viewport/Content"), "SkillBody", SmoothShort24, "smooth");
             CheckContent24(detail, "OfferDetail/Viewport/Content/Rules118Body", SmoothRules24.Replace("；",""));
             CheckContent24(detail, "ConfirmPurchase/Label", "免费领取");
             Click("CloseDialog");
@@ -300,8 +302,9 @@ namespace DiceCraft.Tests
             {
                 var copy = JsonUtility.FromJson<ContextCatalog114>(Resources.Load<TextAsset>("Data/CardText114").text)
                     .cards.Single(c => c.id == cardId);
-                Assert.That(RenderedContent24(tip,"Name"), Does.StartWith(PrintedContent24(title + " · ")));
-                CheckContent24(tip,"Description",copy.effect);
+                // V1.1.9: the name alone, its rarity a tag; the effect in parts.
+                CheckContent24(tip,"Name",title); Assert.That(Tags119(tip), Is.Not.Empty, cardId);
+                CheckEffect119(tip,"Description",copy.effect,cardId);
                 // UiKit pools the tooltip and retains inactive rows from the preceding card.
                 var activeLabels = tip.GetComponentsInChildren<TextMeshProUGUI>(false);
                 Assert.That(activeLabels.Count(label => label.transform.parent == tip &&
@@ -316,14 +319,19 @@ namespace DiceCraft.Tests
             else
             {
                 CheckContent24(tip, "Name", title);
-                // The two dedicated tip fields also carry enchantment, sale or availability state.
-                var stateText = tip.Find("State").GetComponent<TextMeshProUGUI>();
-                string state = string.IsNullOrWhiteSpace(stateText.text) ? "" : RenderedContent24(tip, "State");
-                string copy = RenderedContent24(tip, "Description") + state;
-                string required = PrintedContent24(brief + rules.Replace("；", "")); // V1.1.8: a rule a line
-                Assert.That(copy, Does.Contain(required), title);
-                Assert.That(copy.IndexOf(PrintedContent24(brief), StringComparison.Ordinal),
-                    Is.EqualTo(copy.LastIndexOf(PrintedContent24(brief), StringComparison.Ordinal)), title);
+                // V1.1.9 (DEV_PLAN C): the sentence in parts (a change as the number before and the number after), then a row a rule, then
+                // how it stands now: in reach, sold, what it brings.
+                int arrow = brief.IndexOf(" → ", StringComparison.Ordinal);
+                if (arrow < 0) CheckEffect119(tip, "Description", brief, title);
+                else
+                {
+                    int number = brief.LastIndexOf(' ', arrow - 1) + 1;
+                    CheckContent24(tip, "Description", brief.Substring(0, number).TrimEnd(' ', '·')); CheckContent24(tip, "DescriptionFrom", brief.Substring(number, arrow - number)); CheckContent24(tip, "DescriptionTo", brief.Substring(arrow + 3));
+                }
+                string Rows(string start) => string.Concat(tip.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => t.transform.parent == tip && t.name.StartsWith(start, StringComparison.Ordinal)).Select(t => RenderedContent24(tip, t.name)));
+                string state = Rows("Standing119"), copy = Rows("Tip114_") + state;
+                Assert.That(copy, Does.Contain(PrintedContent24(rules.Replace("；", ""))), title);
+                Assert.That(copy, Does.Not.Contain(PrintedContent24(brief)), title + " says its sentence once");
                 if (!string.IsNullOrEmpty(retired)) Assert.That(copy, Does.Not.Contain(PrintedContent24(retired)), title);
                 if (existingState != null) Assert.That(state, Does.Contain(PrintedContent24(existingState)), title);
             }

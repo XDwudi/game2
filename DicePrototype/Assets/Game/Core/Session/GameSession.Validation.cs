@@ -132,6 +132,7 @@ namespace DiceCraft.Core
                 && x.actionSequence > 0 && x.actionSequence <= s.actionSequence && x.beforeSequence == x.actionSequence - 1 && x.effects != null && x.randomResults != null
                 && x.goldBefore >= 0 && x.goldAfter >= 0 && !string.IsNullOrEmpty(x.stateHash)), "命令回执无效。");
             foreach (var r in s.processedReceipts) {
+                if (r.checkedIn != null && r.checkedIn.Covers(cfg, s)) continue; // V1.1.9: committed and unchanged since its own check
                 ExactScoreMath.Parse(r.score); ValidateRandomRecords(r.randomResults);
                 if (r.command.kind == CommandKind.Submit) { Check(r.submission != null && r.submission.snapshot != null && r.submission.breakdown != null
                     && r.score == r.submission.breakdown.score && r.goldBefore == r.submission.snapshot.wallet, "提交回执缺少完整计分计划或冻结钱包不一致。"); ValidateSubmissionHistory(r.submission, s); }

@@ -76,7 +76,7 @@ namespace DiceCraft
             try{created=GameSession.CreateDebugWorkspace(Config,debugSaves,null,setId);}
             catch(Exception e) when(!(e is OutOfMemoryException)){debugMessage=e.Message;ShowDebugPanel();return false;}
             Session=created;debugNewSet116=null;StartRunClock07();tutorial=false;inMenu=false;Refresh();LoadDebugDraft();
-            debugMessage="已用"+Config.StartingSet(Session.State.startingSetId).displayName+"新建空白组合试验。";ShowDebugPanel();return true;
+            debugMessage="已用"+Config.StartingSet(Session.StateView.startingSetId).displayName+"新建空白组合试验。";ShowDebugPanel();return true;
         }
     }
 }

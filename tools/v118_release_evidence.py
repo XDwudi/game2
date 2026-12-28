@@ -14,23 +14,24 @@ base.RELEASE = "p1.1.8"
 base.LINE = "v118"
 base.AUDITS = (("v118_config.py", "--check"), ("v116_diamond_text.py", "--check"), ("v117_golden.py", "check"))
 base.CP1_PAGE = "docs/specs/v118/DEV_PLAN.md"  # what was carried out on that request
-AUTHORIZATION = "V1.1.8 授权"  # the row of docs/STATE.md with the user's words
 
 
 def cp1_row(root):
+    """The row of docs/STATE.md with the user's words: "V1.1.8 授权"."""
+    authorization = "V" + base.RELEASE[1:] + " 授权"
     rows = [line.strip() for line in (root / base.CP1_STATE).read_text(encoding="utf-8-sig").splitlines()
-            if line.startswith("|") and line.strip("| ").startswith(AUTHORIZATION)]
+            if line.startswith("|") and line.strip("| ").startswith(authorization)]
     if len(rows) != 1:
-        raise ValueError(f"Expected one row {AUTHORIZATION} in {base.CP1_STATE}")
+        raise ValueError(f"Expected one row {authorization} in {base.CP1_STATE}")
     return rows[0]
 
 
 def verify_cp1(root, cp):
     """The request that authorised the work, in the user's words and with its date."""
     if cp.get("status") != "requested" or cp.get("authority") != "user":
-        raise ValueError("V1.1.8 needs the user's request on record")
+        raise ValueError("V" + base.RELEASE[1:] + " needs the user's request on record")
     if cp["reviewPack"]["path"] != base.CP1_PAGE or not base.check_ref(root, cp["reviewPack"]).stat().st_size:
-        raise ValueError("Missing the plan of V1.1.8")
+        raise ValueError("Missing the plan of V" + base.RELEASE[1:])
     decision, quote, row = cp["decision"], cp.get("quote"), cp1_row(root)
     if decision.get("path") != base.CP1_STATE or decision.get("row") != row:
         raise ValueError("The recorded request is not the row of " + base.CP1_STATE)

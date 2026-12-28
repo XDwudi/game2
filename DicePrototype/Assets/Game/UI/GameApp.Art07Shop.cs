@@ -159,6 +159,9 @@ namespace DiceCraft
                 if(clear>=glyph.x&&clear<=glyph.y)clear=Mathf.Floor(glyph.x-2);
             return Mathf.Clamp(clear,16,edge);
         }
+        /// <summary>V1.1.9: the title face of the deco style draws "于" and "手" without their hooks ("关于" reads as "关干"): a title with
+        /// one of them keeps the text face.</summary>
+        private bool HooklessTitle119(string title)=>ThemeId11=="deco"&&title!=null&&(title.IndexOf('于')>=0||title.IndexOf('手')>=0);
         private RectTransform Art07Modal(string title,float x,float y,float width,float height,string id=null)
         {
             var p=OpenModal(title,false,id);UiKit.Clear(p);
@@ -166,94 +169,29 @@ namespace DiceCraft
             if (id=="settings16")
                 UiKit.Outline(p,"FrameShadow114",-8,-8,width+16,height+16,UiKit.Ink,8);
             UiKit.Outline(p,"Frame",0,0,width,height,UiKit.Paper,3);
-            UiKit.Role(UiKit.Text(p,"DialogTitle",title,24,8,width-128,80,32,UiKit.Paper),TextRole.ScreenTitle);
+            var heading=UiKit.Text(p,"DialogTitle",title,24,8,width-128,80,32,UiKit.Paper);if(!HooklessTitle119(title))UiKit.Role(heading,TextRole.ScreenTitle);
             UiKit.Button(p,"CloseDialog","×",width-88,12,64,64,CloseModal);
             return p;
         }
         // v1.1 (G3): the replacement dialog (Art07Replacement) was removed with the replacement rule; an owned card's
         // offer opens the ordinary offer details, which say how many copies you will hold.
-        private void Art07AttachTooltip(Component anchor,string owner,string title,string description,string state,Action detail,string more="点开看详情",bool inDialog=false)
+        private void Art07AttachTooltip(Component anchor,string owner,string title,string description,string state,Action detail,string more="点开看详情",bool inDialog=false,string content=null)
         {
             var hover=UiKit.Component<Art07HoverTip>(anchor.gameObject);
             hover.show=()=>
             {
                 if((modal && (!inDialog || !anchor.transform.IsChildOf(overlay))) || IsControllerDragging || IsBusy)return;
-                if (ShowCardHover114(anchor, owner)) return;
-                var corners=new Vector3[4];((RectTransform)anchor.transform).GetWorldCorners(corners);
-                Vector2 right=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
-                Vector2 left=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[1]));
+                if (ShowCardHover119(anchor, owner)) return;
                 bool besidePool=!inDialog&&ViewState.phase=="Selecting"&&ViewState.dice.Count<=5&&
                     ViewState.dice.Count-ViewState.hand.orderedLockedIds.Count<=3;
-                float width=420;
-                art07TooltipOwner=owner;art07Tooltip=UiKit.Frame(overlay,"ContentTooltip",0,0,width,1,UiKit.Paper,UiKit.Ink);
-                var name=UiKit.Text(art07Tooltip,"Name",title,16,0,width-32,40,25,UiKit.Ink);name.fontStyle=FontStyles.Bold;
-                var body=UiKit.Text(art07Tooltip,"Description",description,16,0,width-32,1,20,UiKit.Ink);body.paragraphSpacing=14;
-                var status=UiKit.Text(art07Tooltip,"State",state,16,0,width-32,1,19.5f,UiKit.Ink);status.paragraphSpacing=14;
-                var hint=string.IsNullOrEmpty(more)?null:UiKit.Text(art07Tooltip,"More",more,16,0,width-32,34,19.5f,LabelOn11(art07Tooltip,UiKit.Muted),TextAlignmentOptions.MidlineLeft);
-                float Layout()
-                {
-                    float top=12;
-                    // V1.1.8: whole words at the line ends, one rule a line.
-                    body.text=WrapParagraph21(body,description,width-34);status.text=WrapParagraph21(status,state,width-34);
-                    void Row(TextMeshProUGUI label,float minimum,float gap)
-                    {
-                        label.rectTransform.anchoredPosition=new Vector2(16,-top);
-                        label.rectTransform.sizeDelta=new Vector2(width-32,minimum);
-                        top+=FitHeight(label,minimum)+gap;
-                    }
-                    Row(name,40,besidePool?0:4);
-                    if (!string.IsNullOrWhiteSpace(body.text)) Row(body,1,besidePool?6:8);
-                    else body.gameObject.SetActive(false);
-                    if (!string.IsNullOrWhiteSpace(status.text)) Row(status,1,besidePool?6:12);
-                    else status.gameObject.SetActive(false);
-                    if(hint!=null)Row(hint,34,0);
-                    return Mathf.Ceil(top)+(besidePool?10:12);
-                }
-                float height=Layout();
-                // Keep the existing narrow paper whenever it fits; only reflow wider for a
-                // description and state that together would run past the screen at this scale.
-                while(height>1032 && width<1872){width=Mathf.Min(width*1.5f,1872);height=Layout();}
-                float x=right.x+12;
-                if(x+width>1896)x=left.x-width-12;
-                x=besidePool?1896-width:Mathf.Clamp(x,24,1896-width);
-                float y=Mathf.Clamp(besidePool?456:right.y+10,24,Mathf.Max(24,1056-height));
-                art07Tooltip.anchoredPosition=new Vector2(x,-y);
-                art07Tooltip.sizeDelta=new Vector2(width,height);
-                UiKit.Component<Art07PanelMotion>(art07Tooltip.gameObject).Enter(.08f,.06f,true,reduced);
-                var group=art07Tooltip.GetComponent<CanvasGroup>();
-                group.blocksRaycasts=false;group.interactable=false;
+                ShowContentHover119(anchor,owner,content,title,description,state,more,besidePool);
             };
             hover.hide=()=>{if(art07TooltipOwner==owner&&art07Tooltip!=null){art07Tooltip.gameObject.SetActive(false);art07TooltipOwner=null;}};
         }
-        private RectTransform Art07PipTile(Transform parent,string name,int value,Color color,float x,float y,float size)
-        {
-            // Tiny rules examples need a clean face: a sliced paper-card border
-            // would consume the corner-pip space at handbook's 30px size.
-            // v0.72: tiles with room for it read as small dice (rounded body, round pips);
-            // the handbook's tiny examples keep the plain square face.
-            if(value>Config.maxPipValue)
-            {
-                // N1-D: a pip only an eight-sided die can show is a numeral on that die's cut tile.
-                var cut=UiKit.Rect(parent,name,x,y,size,size);
-                FaceNumeral117(cut,OctagonFace117.Face(cut,UiKit.Paper,UiKit.Ink,UiKit.Hairline115),new FaceState{permanentPip=value,baseColor=color==UiKit.Red?"red":"blue"},size);
-                return cut;
-            }
-            bool shaped=size>=36;var block=shaped?UiKit.Template("ui_frame_block"):null;var round=shaped?UiKit.Template("ui_pip_dot"):null;
-            // v1.1.5 (independent review round 6, F17): a plain tile's edge is one screen pixel at least. One design pixel is
-            // two thirds of a pixel in a 1280x720 window, where the bottom or right edge of a small example often drew nothing.
-            float edge=block!=null?UiKit.EdgeUnit:UiKit.Hairline115;
-            var r=UiKit.Box(parent,name,x,y,size,size,UiKit.Ink);
-            var body=r.GetComponent<UnityEngine.UI.Image>();body.sprite=block;body.type=block!=null?UnityEngine.UI.Image.Type.Sliced:UnityEngine.UI.Image.Type.Simple;
-            var face=UiKit.Box(r,"ExampleFace",edge,edge,size-2*edge,size-2*edge,UiKit.Paper).GetComponent<UnityEngine.UI.Image>();
-            face.sprite=block;face.type=block!=null?UnityEngine.UI.Image.Type.Sliced:UnityEngine.UI.Image.Type.Simple;
-            float dot=Math.Max(4,size*(round!=null?.17f:.095f));
-            Action<float,float> pip=(px,py)=>UiKit.Box(r,"Pip"+px+"_"+py,size*px-dot/2,size*py-dot/2,dot,dot,color).GetComponent<UnityEngine.UI.Image>().sprite=round;
-            if(value%2==1)pip(.5f,.5f);
-            if(value>=2){pip(.28f,.28f);pip(.72f,.72f);}
-            if(value>=4){pip(.28f,.72f);pip(.72f,.28f);}
-            if(value==6){pip(.28f,.5f);pip(.72f,.5f);}
-            return r;
-        }
+        /// <summary>An example die of a hand or a colour (V1.1.9 D: the style's own die instead of a printed square). <paramref
+        /// name="index"/> is its place in the row: a hand whose colour does not matter begins with a red one.</summary>
+        private RectTransform Art07PipTile(Transform parent,string name,int value,Color color,float x,float y,float size,int index=0,float strength=1)
+            =>Die119(parent,name,value,RedAt119(color,index),x,y,size,strength);
     }
     [AddComponentMenu("")]
     public sealed class Art07HoverTip:MonoBehaviour,IPointerEnterHandler,IPointerExitHandler,IPointerDownHandler

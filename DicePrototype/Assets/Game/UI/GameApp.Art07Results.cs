@@ -4,6 +4,7 @@ using System.Numerics;
 using DiceCraft.Core;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace DiceCraft
 {
@@ -17,7 +18,7 @@ namespace DiceCraft
         private void StartRunClock07()
         {
             SaveRunClock07();
-            runClockId07=Session.State.runId;runSeconds07=0;runClockKnown07=true;
+            runClockId07=Session.StateView.runId;runSeconds07=0;runClockKnown07=true;
             if(!releaseReplay116){PlayerPrefs.SetFloat("art07.runSeconds."+runClockId07,0);PlayerPrefs.Save();}
         }
         private void TickRunClock07()
@@ -138,10 +139,13 @@ namespace DiceCraft
                 UiKit.FitNumberInk21(number);
                 groups[i] = cell;
             }
-            float buildY = won ? 372 : 432;
+            float buildY = won ? 372 : 424;
             groups[names.Length] = ResultBuild15(paper, buildY);
-            float seedY = won ? 540 : 600;
-            var seed = UiKit.Text(paper, "EndStats", values[4], 40, seedY, 1288, 40, 22, muted);
+            // V1.1.9 (F): the run's seed at the right end of the line under the build, with a button that copies it: the same seed
+            // and the same choices play the same run again (new run, 种子).
+            float seedY = won ? 552 : 576, seedW = SeedChip119(paper, 1328, seedY, 60);
+            var seed = NoWrap11(UiKit.Text(paper, "EndStats", values[4], 40, seedY, 1288 - seedW - 24, 60, 22, muted, TextAlignmentOptions.MidlineLeft));
+            float statsW = seed.GetPreferredValues(seed.text).x; if (statsW > 1288 - seedW - 24) seed.fontSize = Mathf.Max(19.5f, seed.fontSize * (1288 - seedW - 24) / statsW);
             groups[names.Length+1] = seed.rectTransform;
             float by = 648, bh = 80;
             Primary16(paper, "Again", "再开一局", 40, by, 360, bh, ShowNewRun07);
@@ -167,6 +171,26 @@ namespace DiceCraft
             if (won) DrawEndlessOffer116(); // v1.1.6 (W7a): "进入无尽" under the page (not in practice)
         }
 
+        /// <summary>"种子 1234 · 复制" as one button whose right end is at <paramref name="right"/>; returns its width.</summary>
+        private float SeedChip119(RectTransform paper, float right, float y, float h)
+        {
+            string number = ViewState.seed.ToString(System.Globalization.CultureInfo.InvariantCulture); const string copy = "复制", done = "已复制";
+            float em = UiKit.ReadableSize114(22, 16), word = PreferredWidth11("种子", em), digits = Mathf.Ceil(PreferredWidth11(number, em) * 1.08f), end = PreferredWidth11(done, em), w = 16 + 28 + 8 + word + 12 + digits + 22 + 26 + 8 + end + 16;
+            var b = UiKit.FlatButton(paper, "CopySeed119", "", right - w, y, w, h, () =>
+            {
+                GUIUtility.systemCopyBuffer = number;
+                var chip = paper.Find("CopySeed119"); chip.Find("Copy").GetComponent<TextMeshProUGUI>().text = done; chip.Find("CopyIcon119").GetComponent<Image>().sprite = InfoSprite119("Icons/i_check");
+            });
+            var face = (Image)b.targetGraphic; face.sprite = UiKit.Template("ui_frame_block"); face.type = face.sprite != null ? Image.Type.Sliced : Image.Type.Simple; face.color = Color.Lerp(UiKit.Paper, UiKit.Gold, .34f);
+            var ink = LabelOn11(face, UiKit.Ink); float x = 16;
+            Glyph119(b.transform, "SeedIcon119", "seed", x, (h - 28) * .5f, 28, ink); x += 36;
+            NoWrap11(UiKit.Text(b.transform, "SeedWord", "种子", x, 0, word + 2, h, em, ink, TextAlignmentOptions.MidlineLeft)); x += word + 12;
+            var value = NoWrap11(UiKit.Text(b.transform, "EndSeed119", number, x, 0, digits + 2, h, em, ink, TextAlignmentOptions.MidlineLeft)); value.fontStyle = FontStyles.Bold; x += digits + 10;
+            UiKit.Box(b.transform, "SeedRule", x, 12, 2, h - 24, Alpha14(ink, .35f)); x += 12;
+            Glyph119(b.transform, "CopyIcon119", "copy", x, (h - 26) * .5f, 26, ink); x += 34;
+            NoWrap11(UiKit.Text(b.transform, "Copy", copy, x, 0, end + 2, h, em, ink, TextAlignmentOptions.MidlineLeft));
+            return w;
+        }
         private RectTransform ResultBuild15(RectTransform paper, float y)
         {
             float titleH = 40, tileH = 104;

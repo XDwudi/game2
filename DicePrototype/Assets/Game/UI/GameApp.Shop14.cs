@@ -218,7 +218,7 @@ namespace DiceCraft
         {
             var slots=ShopTopRight14(l);bool free=!IsBusy;
             var hover=HitArea073(main,"MoneyHover14",slots.gold.x,slots.gold.y,slots.gold.width,slots.gold.height,null);
-            Art07AttachTooltip(hover,"shop-gold","金币",ShopInterestText07(),"",null,"");
+            Art07AttachTooltip(hover,"shop-gold","金币",ShopInterestText07(),"",null,"",content:"gold");
             // 查看本章: three dots for the chapter's stages (filled: cleared) lead its label.
             // v1.1.6 (W7a): "查看本组" when the next stage is an endless group's (the dots below count places, so they hold for groups too).
             var cycle=ShopButton14(main,"ViewCycle",ShopCycleLabel116,slots.cycle.x,slots.cycle.y,slots.cycle.width,slots.cycle.height,ShowCycle10,free);
@@ -387,7 +387,7 @@ namespace DiceCraft
             float gap=3,tile=Mathf.Floor(Mathf.Min((r.width-(perRow-1)*gap)/perRow,(r.height-(lines-1)*gap)/lines));
             float x0=(r.width-(perRow*tile+(perRow-1)*gap))*.5f,y0=(r.height-(lines*tile+(lines-1)*gap))*.5f;
             Color pip=HandPip117(id,color);
-            for(int i=0;i<numbers.Length;i++)Art07PipTile(box,"HandTile14_"+i,numbers[i],pip,x0+(i%perRow)*(tile+gap),y0+(i/perRow)*(tile+gap),tile);
+            for(int i=0;i<numbers.Length;i++)Art07PipTile(box,"HandTile14_"+i,numbers[i],pip,x0+(i%perRow)*(tile+gap),y0+(i/perRow)*(tile+gap),tile,i);
         }
 
         // ---------------------------------------------------------------- new dice (SHOP_LAYOUT 5; the cards are in GameApp.Shop117.cs)
@@ -455,6 +455,9 @@ namespace DiceCraft
 
         // ---------------------------------------------------------------- 我的构筑 (SHOP_LAYOUT 8)
         public const float BuildTileWidth14=100,BuildItemSize14=60;
+        /// <summary>V1.1.9 (B2): how wide a tile of the build row is: the usual width, or what lets this many tiles end before the
+        /// items (the trait and ten cards).</summary>
+        private static float BuildTile119(float room,int cells)=>Mathf.Min(BuildTileWidth14,Mathf.Floor((room-(cells-1)*4)/Mathf.Max(1,cells)));
         private void ShopBuild14(ShopLayout14 l)
         {
             controllerRects.Clear();
@@ -482,29 +485,29 @@ namespace DiceCraft
                 if(GlyphBox11(caption,out var ink))
                     tileY=Mathf.Max(tileY,Mathf.Ceil(-caption.rectTransform.anchoredPosition.y+ink.yMax+2));
             // V1.1.7 N1-B: the trait has the first place of the row; the captions count cards only.
-            int lead=HasTrait117?1:0,cells=cards.Count+lead,shown=cells>10?9-lead:cards.Count;
+            int lead=HasTrait117?1:0,cells=cards.Count+lead,shown=cards.Count>10?9:cards.Count;
             // V1.1 (W22i, W20Z2 finding): the row keeps 2 units inside the panel's drawn frame (BuildTileRow14).
-            var row=BuildTileRow14(panel,l.build.height,tileY,l.tileH);float rowX=row.x,tileH=row.y,tileX=rowX+lead*(BuildTileWidth14+4);
-            if(lead>0)DrawTraitCard117(panel,rowX,tileY,BuildTileWidth14,tileH,CardSize13.Tile);
+            var row=BuildTileRow14(panel,l.build.height,tileY,l.tileH);float rowX=row.x,tileH=row.y,tileW=BuildTile119(itemsX-12-rowX,Math.Min(cells,10+lead)),tileX=rowX+lead*(tileW+4);
+            if(lead>0)DrawTraitCard117(panel,rowX,tileY,tileW,tileH,CardSize13.Tile);
             // One name size along the row (E3): the longest name decides.
             var tiles=TileRow13(shown,(i,px)=>
             {
                 var owned=cards[i];
                 var face=new CardFace13{contentId=owned.definitionId,instance=owned,enchantment=owned.enchantmentId,ordinal=i+1,namePx=px};
-                return DrawCard13(panel,"Controller_"+owned.instanceId,tileX+i*(BuildTileWidth14+4),tileY,BuildTileWidth14,tileH,face,CardSize13.Tile,()=>ShowController(owned,true),!IsBusy);
+                return DrawCard13(panel,"Controller_"+owned.instanceId,tileX+i*(tileW+4),tileY,tileW,tileH,face,CardSize13.Tile,()=>ShowController(owned,true),!IsBusy);
             });
             for(int i=0;i<shown;i++)
             {
                 var item=cards[i];bool altar=doomed.Contains(item.instanceId);var tile=tiles[i];
                 if(altar)
                 {
-                    UiKit.Outline(tile.transform,"AltarVictim09",1,1,BuildTileWidth14-2,tileH-2,UiKit.Danger,3);
+                    UiKit.Outline(tile.transform,"AltarVictim09",1,1,tileW-2,tileH-2,UiKit.Danger,3);
                     var name=tile.transform.Find("Name").GetComponent<TextMeshProUGUI>();name.color=CueOn11((Image)tile.targetGraphic,UiKit.Danger);
                 }
                 AttachControllerDrag(tile,item);
                 Art07AttachTooltip(tile,item.instanceId,NameOf(item.definitionId),ShortText11(item.definitionId),BuildTileTip14(item),()=>ShowController(item,true));
             }
-            if(cells>10)ShopButton14(panel,"AllControllers14","全部 "+cards.Count+" 张",rowX+9*(BuildTileWidth14+4),tileY+(tileH-60)*.5f,BuildTileWidth14,60,ShowControllerOrder,!IsBusy,null,18);
+            if(cards.Count>10)ShopButton14(panel,"AllControllers14","全部 "+cards.Count+" 张",tileX+9*(tileW+4),tileY+(tileH-60)*.5f,tileW,60,ShowControllerOrder,!IsBusy,null,18);
             if(cards.Count==0)HugText117(FitLine13(panel,"NoOwned",LootPage15?"领到的卡牌放在这里":"把卡牌拖到这里买下",ShopPad14+8+tileX-rowX,tileY+(l.tileH-Line11(20))*.5f,Mathf.Max(40,itemsX-ShopPad14-24-(tileX-rowX)),20,LabelOn11(panel,UiKit.Muted),TextAlignmentOptions.MidlineLeft,false));
             int itemSlots=Math.Min(5,Math.Max(ViewState.consumableSlots,ViewState.inventory.Count));float itemY=tileY+(tileH-BuildItemSize14)*.5f;
             for(int i=0;i<itemSlots;i++)
@@ -516,7 +519,7 @@ namespace DiceCraft
                 ItemCell117(button);
                 Icon(button.transform,item.contentId,8,6,BuildItemSize14-16);
                 ItemUses111(button.transform,item,BuildItemSize14,5,12); // v1.1.1 (W7b): the key ring's uses left; W9b: over the slot's corner (6 units to the next slot, 22 to the row's foot)
-                Art07AttachTooltip(button,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),"卖出得 1 金币",()=>ShowOwned(item,true));
+                Art07AttachTooltip(button,item.instanceId,NameOf(item.contentId),PlayerRules11(item.contentId,hover:true),"卖出得 1 金币",()=>ShowOwned(item,true),content:item.contentId);
             }
         }
         /// <summary>S2 (F9): the surface of an item in a small cell (60 units here, 64 on the play screen): the item frame at half
@@ -649,30 +652,19 @@ namespace DiceCraft
         // ---------------------------------------------------------------- dice tooltips (SHOP_LAYOUT 5.3)
         /// <summary>A hover over a die: its title, its faces as pip tiles in their colours (gold faces with a gold rim,
         /// no face numbers), and a few lines.</summary>
-        private void DieTip14(GameObject target,string owner,string title,DieInstance die,string[] lines,string more)
+        private void DieTip14(GameObject target,string owner,string title,DieInstance die,string[] lines,string more,Component beside=null)
         {
             var hover=UiKit.Component<Art07HoverTip>(target);
             hover.show=()=>
             {
                 if(modal||IsControllerDragging||IsBusy)return;
-                var rect=(RectTransform)target.transform;var corners=new Vector3[4];rect.GetWorldCorners(corners);
-                Vector2 at=ScreenToDesign(RectTransformUtility.WorldToScreenPoint(null,corners[3]));
-                const float w=420;float tile=48,lineH=Line11(19),faces=FaceStripHeight117(die,tile),ty=16;Color ink=default;
-                // V1.1.7 A2B: a name that does not fit one line at the smallest size takes two (an eight-sided die names its kind).
-                for(int rows=1;rows<=2;rows++)
-                {
-                    float px=rows==1?22:UiKit.ReadableSize114(22,16),titleH=rows*Line11(px),h=16+titleH+8+faces+8+lines.Length*lineH+(string.IsNullOrEmpty(more)?0:lineH)+16;
-                    float x=Mathf.Clamp(at.x+12,24,1920-24-w),y=Mathf.Clamp(at.y+10,24,1080-24-h);
-                    art07TooltipOwner=owner;art07Tooltip=UiKit.Frame(overlay,"ContentTooltip",x,y,w,h,UiKit.Paper,UiKit.Ink);
-                    ink=LabelOn11(art07Tooltip,UiKit.Ink);ty=16+titleH+8;
-                    if(rows==1){if(FitsLine13(FitLine13(art07Tooltip,"Name",title,16,16,w-32,22,ink,TextAlignmentOptions.MidlineLeft,true)))break;continue;}
-                    var name=UiKit.Text(art07Tooltip,"Name",title,16,16,w-32,titleH,px,ink,TextAlignmentOptions.MidlineLeft);
-                    name.fontStyle=FontStyles.Bold;name.text=WrapLines21(name,title,w-36,2)??title;
-                }
-                FaceStrip14(art07Tooltip,die,16,ty,tile,ink);ty+=faces+8;
-                for(int i=0;i<lines.Length;i++){FitLine13(art07Tooltip,"Line"+i,lines[i],16,ty,w-32,19,ink,TextAlignmentOptions.MidlineLeft,false);ty+=lineH;}
-                if(!string.IsNullOrEmpty(more))FitLine13(art07Tooltip,"More",more,16,ty,w-32,18,ink,TextAlignmentOptions.MidlineLeft,false);
-                UiKit.Component<Art07PanelMotion>(art07Tooltip.gameObject).Enter(.08f,.06f,true,reduced);
+                // V1.1.9 (C): the head, all its faces, then a row a fact.
+                float width=Mathf.Clamp(PreferredWidth11(title,UiKit.ReadableSize114(25,18))+104,440,680);var s=OpenSheet119(owner,width,out var frame);
+                Head119(s,title,UiKit.Blue,(band,r)=>KindArt119(band,r,"dice"),40,Array.Empty<(string,Color,Color)>(),frame);
+                const float tile=50;FaceStrip14(s.root,die,s.x+1,s.y,tile,s.ink);s.y+=FaceStripHeight117(die,tile)+(die.faces.Any(f=>f.texture!="none")?6:-8);
+                for(int i=0;i<lines.Length;i++)Row119(s,"Line"+i,lines[i],lines[i].StartsWith("点数和",StringComparison.Ordinal)?"face":lines[i].StartsWith("价格",StringComparison.Ordinal)?"coin":"dice");
+                if(!string.IsNullOrEmpty(more))MoreRow119(s,more);
+                PlaceSheet119(s,frame,beside!=null?beside:target.transform);
             };
             hover.hide=()=>{if(art07TooltipOwner==owner&&art07Tooltip!=null){art07Tooltip.gameObject.SetActive(false);art07TooltipOwner=null;}};
         }

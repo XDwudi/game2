@@ -159,7 +159,7 @@ namespace DiceCraft
         private string ScoreEffects16(SubmissionSnapshot snapshot,bool historical)
         {
             // p1.1.1 (W7a): a cultivation card's count is one line per card, after the lines of the faces it changed.
-            string Lines(IEnumerable<EffectRecord> effects)=>string.Join("\n",effects.Where(e=>e.kind!="FaceCultivated").Select(effect=>EffectText(effect,snapshot)).Concat(CultivationSummary111(effects,snapshot)));
+            string Lines(IEnumerable<EffectRecord> effects)=>string.Join("\n",effects.Where(e=>e.kind!="FaceCultivated"&&e.kind!="ClearRatioRecord").Select(effect=>EffectText(effect,snapshot)).Concat(CultivationSummary111(effects,snapshot)));
             if(!historical)return Lines(Session.PreviewSubmissionEffects());
             var receipt=ViewState.processedReceipts.LastOrDefault(r=>r.command?.kind==CommandKind.Submit && r.submission?.snapshot?.handId==snapshot.handId);
             return receipt?.effects==null?"":Lines(receipt.effects);

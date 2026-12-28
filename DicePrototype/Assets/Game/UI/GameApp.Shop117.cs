@@ -144,7 +144,7 @@ namespace DiceCraft
         private UnityEngine.UI.Button GoodsInspect117(Transform good,ShopOffer offer,Rect area,string tip,string state)
         {
             var inspect=HitArea073(good,"Inspect",area.x,area.y,Mathf.Max(1,area.width),Mathf.Max(1,area.height),()=>{if(!IsBusy)InspectOffer(offer);});
-            if(tip!=null)Art07AttachTooltip(inspect,offer.offerId,NameOf(offer.contentId),tip,state??"",()=>InspectOffer(offer));
+            if(tip!=null)Art07AttachTooltip(inspect,offer.offerId,NameOf(offer.contentId),tip,state??"",()=>InspectOffer(offer),content:offer.contentId);
             return inspect;
         }
         /// <summary>The width a price button needs for one row, its word at the readable size, within the two bounds.</summary>
@@ -295,8 +295,8 @@ namespace DiceCraft
             float x=inner.x+8,w=bx-10-x;
             // The hand as small dice in one row, its name, the change; "现在打不出" stands over the button, or in place of the
             // small dice when a two-row reason leaves no room there.
-            // A colour's example is a single small die: it stands before the name, and the change has two lines' room.
-            float tileY=inner.y+3,tile=HandTiles117(t,offer.contentId,words.color,x,tileY,words.color?32:26,w),bottom=tileY+tile;
+            // A colour's example stands before the name, and the change has two lines' room.
+            float tileY=inner.y+3,tile=HandTiles117(t,offer.contentId,words.color,x,tileY,words.color?34:36,w,out float tilesW),bottom=tileY+tile;
             if(words.notNow!=null)
             {
                 float size=UiKit.ReadableSize114(Body11(15)),line=Mathf.Ceil(size*1.1f);bool over=inner.height-buttonH>=line+3;
@@ -304,7 +304,7 @@ namespace DiceCraft
                 var tag=FitLine13(t,"Category13","现在打不出",over?bx:x,0,over?buttonW:w,15,LabelOn11(face,PaperMuted071),over?TextAlignmentOptions.Center:TextAlignmentOptions.MidlineLeft,false);
                 if(over)CenterLabelInk24(tag,inner.y,by);else CenterLabelInk24(tag,tileY,bottom);
             }
-            float nameX=words.color?x+tile+8:x;
+            float nameX=words.color?x+tilesW+8:x;
             var name=FitLine13(t,"Name",NameOf(offer.contentId),nameX,0,x+w-nameX,21,LabelOn11(face,UiKit.Ink),TextAlignmentOptions.MidlineLeft,true);
             float nameH=GlyphBox11(name,out var nameInk)?nameInk.height:name.rectTransform.rect.height;
             if(words.color)
@@ -347,13 +347,13 @@ namespace DiceCraft
         /// <summary>The pips named in a handbook example, up to the highest a die of any kind can show (N1-D).</summary>
         private int[] ExampleNumbers117(string example)=>(example??"").Where(char.IsDigit).Select(ch=>ch-'0').Where(n=>n>=1&&n<=Config.HighestPip).ToArray();
         private static Color HandPip117(string id,bool color)=>color?id=="all_red"?UiKit.Red:UiKit.Blue:UiKit.Ink;
-        /// <summary>A hand's example in one row of tiles, at most <paramref name="size"/> units each; returns their size.</summary>
-        private float HandTiles117(Transform good,string id,bool color,float x,float y,float size,float width)
+        /// <summary>A hand's example in one row of dice, at most <paramref name="size"/> units each; returns their size.</summary>
+        private float HandTiles117(Transform good,string id,bool color,float x,float y,float size,float width,out float drawn)
         {
-            var numbers=HandNumbers117(id);var box=UiKit.Rect(good,"Icon_"+id,x,y,width,size);if(numbers.Length==0)return size;
-            const float gap=2;float tile=Mathf.Min(size,Mathf.Floor((width-(numbers.Length-1)*gap)/numbers.Length));
-            for(int i=0;i<numbers.Length;i++)Art07PipTile(box,"HandTile14_"+i,numbers[i],HandPip117(id,color),i*(tile+gap),0,tile);
-            return tile;
+            var numbers=color?ColourExample118:HandNumbers117(id);var box=UiKit.Rect(good,"Icon_"+id,x,y,width,size);drawn=0;if(numbers.Length==0)return size;
+            const float gap=3;float tile=Mathf.Min(size,Mathf.Floor((width-(numbers.Length-1)*gap)/numbers.Length));
+            for(int i=0;i<numbers.Length;i++)Art07PipTile(box,"HandTile14_"+i,numbers[i],HandPip117(id,color),i*(tile+gap),0,tile,i);
+            drawn=numbers.Length*(tile+gap)-gap;return tile;
         }
 
         // ---------------------------------------------------------------- 道具
@@ -496,7 +496,7 @@ namespace DiceCraft
             PriceButton13(t,card,inner.x,by,inner.width,PriceButtonMin14);
             var dieRect=(RectTransform)view.transform;float left=dieRect.anchoredPosition.x+dieRect.sizeDelta.x+2;
             var inspect=GoodsInspect117(t,offer,new Rect(left,0,r.width-left,by-2),null,null);
-            foreach(var target in new[]{inspect.gameObject,view.gameObject})DieTip14(target,"die-"+offer.offerId,KindWord117(offer.die)+title.title,offer.die,NewDieTipLines14(offer),"点开看详情");
+            foreach(var target in new[]{inspect.gameObject,view.gameObject})DieTip14(target,"die-"+offer.offerId,KindWord117(offer.die)+title.title,offer.die,NewDieTipLines14(offer),"点开看详情",t);
         }
 
         // ---------------------------------------------------------------- 改骰面
@@ -556,20 +556,25 @@ namespace DiceCraft
         private void SmallFace117(Transform parent,FaceState f,string name,float x,float y,float tile,Color ink)
         {
             if(EightSidedFace117(f)){var cut=UiKit.Rect(parent,name,x,y,tile,tile);FaceNumeral117(cut,OctagonFace117.Face(cut,UiKit.Paper,FaceLine117,UiKit.Hairline115),f,tile);return;}
-            // Too small for the drawn block: a plain square with a hair of ink around it (paper on a paper card has no
-            // edge of its own), as the small rules examples have (Art07PipTile).
-            // The rim of a gold face is its edge (V1.1.7 A2B: around these tiles the drawn ring is all corners and hides the edge).
-            var plain=UiKit.Box(parent,name,x,y,tile,tile,f.isGold?UiKit.Gold:Alpha14(ink,.6f));
-            plain.GetComponent<Image>().sprite=null;float edge=f.isGold?3:UiKit.Hairline115;
-            UiKit.Box(plain,"FacePaper117",edge,edge,tile-2*edge,tile-2*edge,UiKit.Paper).GetComponent<Image>().sprite=null;
+            var plain=UiKit.Rect(parent,name,x,y,tile,tile);FaceBody119(plain,tile,f.isGold,ink);
             FacePips117(plain,f,tile,ring:false);
+        }
+        /// <summary>V1.1.9 (D): the face of a six-sided die drawn flat: lit from the upper left, round corners, a lower lip and a line
+        /// around it; a gold face has a gold rim inside that line.</summary>
+        private static void FaceBody119(RectTransform tile,float size,bool gold,Color ink)
+        {
+            void Layer(string name,string sprite,Color tint)
+            {
+                var image=UiKit.Box(tile,name,0,0,size,size,tint).GetComponent<Image>();image.sprite=InfoSprite119("Faces/"+sprite);image.type=Image.Type.Simple;image.pixelsPerUnitMultiplier=1;image.preserveAspect=false;
+            }
+            Layer("FacePaper117","face_body",Color.Lerp(UiKit.Paper,Color.white,.35f));if(gold)Layer("GoldRim119","face_rim",UiKit.Gold);
+            Layer("FaceLine119","face_edge",gold?Color.Lerp(UiKit.Gold,Color.black,.45f):Alpha14(ink,.72f));
         }
         private RectTransform FaceTile117(Transform parent,FaceState f,string name,float x,float y,float tile)
         {
             if(EightSidedFace117(f)){var cut=UiKit.Rect(parent,name,x,y,tile,tile);OctagonFace117.Face(cut,UiKit.Paper,FaceLine117,UiKit.Hairline115);return cut;}
-            var plain=UiKit.Box(parent,name,x,y,tile,tile,UiKit.Paper);var image=plain.GetComponent<Image>();
-            image.sprite=UiKit.Template("ui_frame_block");image.type=image.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
-            return plain;
+            // V1.1.9 (D): the same drawn face as on the shelf; a paper square was lost on the paper of a hover.
+            var plain=UiKit.Rect(parent,name,x,y,tile,tile);FaceBody119(plain,tile,false,UiKit.Ink);return plain;
         }
         /// <summary>N1-D: whether a face belongs to an eight-sided die. The rules answer by the kind of the face.</summary>
         private bool EightSidedFace117(FaceState f)=>Config.KindOfFace(f.faceId).id==GameConfig.EightSidedKindId;
@@ -617,14 +622,15 @@ namespace DiceCraft
         private void FacePips117(RectTransform t,FaceState f,float tile,bool ring=true)
         {
             Color pip=f.baseColor=="red"?UiKit.Red:UiKit.Blue;bool diamond=colorAssist07&&f.baseColor!="red";
-            float dot=Mathf.Max(5,tile*.17f);
+            float dot=Mathf.Max(5,tile*.21f);
+            for(int i=0;i<8&&Contrast11(pip,UiKit.Paper)<MinContrast11;i++)pip=Color.Lerp(pip,Color.black,.06f); // V1.1.9: larger and as dark as the numerals beside them
             void Pip(float px,float py)
             {
                 var p=UiKit.Box(t,"Pip"+px.ToString("0.00",CultureInfo.InvariantCulture)+"_"+py.ToString("0.00",CultureInfo.InvariantCulture),tile*px-dot*.5f,tile*py-dot*.5f,dot,dot,pip);
                 var image=p.GetComponent<Image>();image.raycastTarget=false;
                 // N1C: a box turns about its top left, so its place is set for the diamond's middle to be the pip's (it stood half a
                 // pip too high beside the round ones).
-                if(diamond){float side=dot*.8f;image.sprite=null;p.localRotation=Quaternion.Euler(0,0,45);p.sizeDelta=new Vector2(side,side);p.anchoredPosition=new Vector2(tile*px-side*.70711f,-tile*py);}
+                if(diamond){float side=dot*.84f;image.sprite=null;p.localRotation=Quaternion.Euler(0,0,45);p.sizeDelta=new Vector2(side,side);p.anchoredPosition=new Vector2(tile*px-side*.70711f,-tile*py);}
                 else image.sprite=UiKit.Template("ui_pip_dot");
             }
             int v=f.permanentPip;

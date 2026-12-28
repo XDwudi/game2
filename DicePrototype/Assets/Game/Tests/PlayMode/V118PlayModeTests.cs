@@ -311,11 +311,12 @@ namespace DiceCraft.Tests
             yield return WithShopStyles117(Run); Assert.That(errors, Is.Empty, string.Join("\n", errors));
             IEnumerator Run()
             {
-                foreach (int glass in new[] { 0, 1, 2 })
+                // V1.1.9 (A): the longest hand too, a full house with a straight in eight dice.
+                foreach (var (glass, longest) in new[] { (0, false), (1, false), (2, false), (0, true), (2, true) })
                 {
-                    var scene = W11Scene(new string[0], new[] { 1, 2, 3, 4, 5, 5 }, "bbbbbr", 6, true, target: "999999", capacity: 6);
+                    var scene = longest ? W11Scene(new string[0], new[] { 1, 2, 3, 4, 5, 5, 5, 1 }, "bbbbbrbb", 8, true, target: "999999", capacity: 8) : W11Scene(new string[0], new[] { 1, 2, 3, 4, 5, 5 }, "bbbbbr", 6, true, target: "999999", capacity: 6);
                     for (int i = 0; i < glass; i++) { scene.dice[i].isGlass = true; scene.randomOverrides.Add(new DebugRandomOverride { kind = "Glass", sourceId = scene.dice[i].dieId, value = "keep" }); }
-                    W11Apply(scene); yield return W11Settle(); Assert.That(FindActive<TextMeshProUGUI>("Hand").text, Does.StartWith("顺子，按一对＋顺子算\n混色")); yield return Look("first hand", glass, false);
+                    W11Apply(scene); yield return W11Settle(); Assert.That(FindActive<TextMeshProUGUI>("Hand").text, longest ? Does.Contain("三条带一对＋顺子") : Does.StartWith("顺子，按一对＋顺子算\n混色")); yield return Look("first hand", glass, false);
                     var submit = app.Send(new SessionCommand { kind = CommandKind.Submit }); Assert.That(submit.accepted, Is.True, submit.error); app.SkipVisual(); yield return W11Settle();
                     Assert.That(app.Session.State.phase, Is.EqualTo("HandReady"));
                     var roll = app.Send(new SessionCommand { kind = CommandKind.Roll }); Assert.That(roll.accepted, Is.True, roll.error); app.SkipVisual(); yield return W11Settle();

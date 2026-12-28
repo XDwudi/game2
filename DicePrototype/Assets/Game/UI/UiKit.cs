@@ -206,6 +206,7 @@ namespace DiceCraft
             var r = Rent(p,name,"Text",x,y,w,h); var t = Component<TextMeshProUGUI>(r.gameObject);
             t.font = Font; t.fontStyle = FontStyles.Normal; t.fontWeight = FontWeight.Regular;
             t.characterHorizontalScale = 1; t.characterSpacing = 0;
+            if (t.textPreprocessor != null) { t.textPreprocessor = null; t.lineSpacing = 0; t.SetAllDirty(); }
             t.text = value; t.fontSize = size; t.color = color ?? TextColor; t.alignment = align;
             t.margin = Vector4.zero;
             t.raycastTarget = false; t.textWrappingMode = TextWrappingModes.Normal; t.overflowMode = TextOverflowModes.Overflow; return t;
