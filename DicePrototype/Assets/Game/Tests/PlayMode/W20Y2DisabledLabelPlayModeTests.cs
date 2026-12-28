@@ -30,7 +30,7 @@ namespace DiceCraft.Tests
     /// PriceWord13 with the same rule.
     ///
     /// Every label must be LabelOn11's pick for the drawn pixel, and every face its tint as before (W20Y2 changes no face).
-    /// A disabled label must reach 4.5:1 on the drawn pixel; in the shipped styles (default, swiss, sancai, comic) it must
+    /// A disabled label must reach 4.5:1 on the drawn pixel; in the six shipped styles it must
     /// be muted; in the probe style muted must be under 4.5:1 on the disabled face, so the probe reaches the fallback.
     /// Report: artifacts/cache/v11/w20y2/&lt;size&gt;/w20y2-01/w20y2-01.txt.
     /// </summary>
@@ -126,7 +126,7 @@ namespace DiceCraft.Tests
                 foreach(string id in Shipped20Y)
                 {
                     var theme=ThemeRegistry.Find(id);Assert.That(theme,Is.Not.Null,id);
-                    Assert.That(theme.Palette.buttonSecondary.a,Is.Zero,id+" sets no buttonSecondary.");
+                    SecondarySet20Y(id,theme);
                 }
                 report.Add("probe "+Probe20Y2+" buttonSecondary #"+ProbeSecondary20Y+"; "+ProbeSet20Y2[1]+" FFFFFF; "+ProbeSet20Y2[2]+" 000000 (panelLight AE9A66, default palette otherwise, default sprites)");
                 IEnumerator Both(string screen,Face20Y[] faces)

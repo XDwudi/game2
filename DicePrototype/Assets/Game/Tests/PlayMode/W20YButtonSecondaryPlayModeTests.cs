@@ -31,7 +31,7 @@ namespace DiceCraft.Tests
     /// Buttons: on the play screen the action row's secondary button (提交 while throws are left, then 取消选择 with a die chosen), 查看骰子, and
     /// after a scored hand 上一手明细 and the score row's 完整记录 chip; in the common shop a card's price button, a goods
     /// row's price button and 查看本章; in the full shop a card's price button (卡牌已满 10 张) and an item's (道具栏已满),
-    /// both disabled. The shipped styles (default, swiss, sancai, comic) set no buttonSecondary: at the same points their
+    /// both disabled. The shipped styles default, swiss, sancai and comic set no buttonSecondary (deco and glass do, V1.1.9): at the same points their
     /// faces are the face drawn before W20Y, lerp(background, panel, .55) (disabled: a further 25 % toward panelLight), and
     /// their labels follow the same rule. Report: artifacts/cache/v11/w20y/&lt;size&gt;/w20y-04/w20y-04.txt.
     /// </summary>
@@ -39,6 +39,10 @@ namespace DiceCraft.Tests
     {
         private const string ProbeSecondary20Y="D8B26A";
         private static readonly string[] Shipped20Y={"default","swiss","sancai","comic","deco","glass"};
+        /// <summary>V1.1.9: deco and glass draw a second-level button in a colour of their own; the other four in the face before W20Y.</summary>
+        private static readonly string[] OwnSecondary20Y={"deco","glass"};
+        private static void SecondarySet20Y(string id,GameTheme theme)
+            =>Assert.That(theme.Palette.buttonSecondary.a,OwnSecondary20Y.Contains(id)?(NUnit.Framework.Constraints.IResolveConstraint)Is.EqualTo(1f):Is.Zero,id+(OwnSecondary20Y.Contains(id)?" sets its buttonSecondary.":" sets no buttonSecondary."));
 
         private static string W20YOutput(string name)
         {
@@ -170,7 +174,7 @@ namespace DiceCraft.Tests
                 foreach(string id in Shipped20Y)
                 {
                     var theme=ThemeRegistry.Find(id);Assert.That(theme,Is.Not.Null,id);
-                    Assert.That(theme.Palette.buttonSecondary.a,Is.Zero,id+" sets no buttonSecondary.");
+                    SecondarySet20Y(id,theme);
                 }
                 report.Add("probe buttonSecondary #"+ProbeSecondary20Y+"; white FFFFFF; black 000000 (default palette otherwise, default sprites)");
                 IEnumerator Both(string screen,Face20Y[] faces)

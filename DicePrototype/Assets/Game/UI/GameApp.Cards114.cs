@@ -389,7 +389,7 @@ namespace DiceCraft
             var enchants = FaceEnchantments116(card);
             // V1.1.9 (B1): beside the trait's column a card is narrower. Two or more enchantments then stand in a row under the
             // value, where a caption would not fit anyway, and the name keeps the whole width.
-            bool enchantRow = enchants.Length > 1 && w < 170;
+            bool narrow = w < 170, enchantRow = enchants.Length > 1 && narrow;
             if (enchants.Length > 1 && !enchantRow)
             {
                 float column = Mathf.Min(22, (inner.height - 4 - (enchants.Length - 1) * 2) / enchants.Length);
@@ -434,10 +434,10 @@ namespace DiceCraft
             for (int i = 0; i < lines.Length; ++i)
             {
                 float left = i == 0 ? firstX : x;
-                // V1.1.9 (B1): a value too long for the row drops the word its colour already says ("加成 +57.775" -> "+57.775"),
-                // before its figures are squeezed.
+                // V1.1.9 (B1): in a narrow card a value too long for the row drops the word its colour already says
+                // ("加成 +57.775" -> "+57.775"), before its figures are squeezed.
                 string kind = lines[i];
-                if (PreferredWidth11(kind, UiKit.ReadableSize114(19.5f, 18)) + 14 > x + w - left) lines[i] = TileValue114(kind);
+                if (narrow && PreferredWidth11(kind, UiKit.ReadableSize114(19.5f, 18)) + 14 > x + w - left) lines[i] = TileValue114(kind);
                 DrawBadge114(t, lines[i], new Rect(left, y, x + w - left, row), card.valueWarning, i, kind: kind);
                 y += row;
             }
