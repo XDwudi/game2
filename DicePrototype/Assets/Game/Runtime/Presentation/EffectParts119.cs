@@ -159,9 +159,14 @@ namespace DiceCraft.Presentation
             if (Has(text, "成长", "涨的", "以后再", "加成再")) return "grow";
             if (Starts(text, "如 ", "例：", "例如") || Has(text, "就是 ×", "约 ×", "就是 +", "各约")) return "info";
             if (text.Length > 0 && text[0] >= '0' && text[0] <= '9' && Has(text, "×", "→")) return "info";
-            if (Has(text, "最高", "最多", "最低", "最少", "至少", "上限", "封顶")) return "cap";
-            if (Has(text, "不变", "照常", "照样", "仍有效", "仍能", "不受", "保留", "留着")) return "shield";
-            if (Has(text, "不算", "不能", "不给", "没有效果", "没有加成", "不计", "不会", "不退", "不带", "不补", "不够", "只看", "只能", "只影响", "只送", "只改", "只给", "只算", "只加", "失效")) return "ban";
+            // What counts too, what does not, how much of it at most, what stays as it is; only a refusal has the sign of a prohibition.
+            bool counts = Has(text, "也算", "都算", "也能", "也有效"), not = Has(text, "不算");
+            if (counts && not) return "info";
+            if (counts && !Has(text, "只算", "只能", "最多")) return "check";
+            if (not) return "ban";
+            if (Has(text, "最高", "最多", "最低", "最少", "至少", "上限", "封顶", "只算", "只能", "只给", "只多")) return "cap";
+            if (Has(text, "不变", "照常", "照样", "仍有效", "仍能", "不受", "保留", "留着", "不会")) return Starts(text, "不会生效") ? "ban" : "shield";
+            if (Has(text, "不能", "不给", "没有效果", "没有加成", "不计", "不退", "不补", "失效")) return "ban";
             if (Has(text, "权重", "概率", "更容易")) return "weight";
             if (Has(text, "免费", "金币", "利息", "便宜", "打折")) return "coin";
             if (Has(text, "卖")) return "tag";

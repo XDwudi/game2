@@ -157,7 +157,7 @@ namespace DiceCraft
             switch (id)
             {
                 case "Skill": return "star"; case "Current": case "UseState": return "check"; case "Usage111": return "info"; case "Enchantment": return "enchant"; case "Unique116": return "unique";
-                case "MergePreview116": return "merge"; case "DiamondPreview116": return "diamond"; case "Price": return "coin"; case "TraitRule117": return "trait"; case "Category": return "bag"; default: return "book";
+                case "MergePreview116": return "merge"; case "DiamondPreview116": return "diamond"; case "Price": return "coin"; case "Category": return "bag"; default: return "book";
             }
         }
         /// <summary>The picture of one row of a section: a state by its answer, a price as money, a rule by what it is about.</summary>
@@ -172,7 +172,7 @@ namespace DiceCraft
                     if (text.StartsWith("不会生效", StringComparison.Ordinal) || text.IndexOf("失效", StringComparison.Ordinal) >= 0) return "ban"; if (text.StartsWith("养成卡", StringComparison.Ordinal)) return "up"; if (text.StartsWith("卖价", StringComparison.Ordinal)) return "tag";
                     return text.IndexOf('+') >= 0 || text.IndexOf('×') >= 0 ? InfoIcon119.Value(text) : InfoIcon119.Row(text);
                 case "Hand": return text.StartsWith("同时凑出", StringComparison.Ordinal) ? "cap" : text.StartsWith("要有", StringComparison.Ordinal) ? "lock" : text.IndexOf("相加", StringComparison.Ordinal) >= 0 || text.IndexOf("加在一起", StringComparison.Ordinal) >= 0 ? "add" : text.IndexOf("照样", StringComparison.Ordinal) >= 0 ? "shield" : text.IndexOf("牌型倍率", StringComparison.Ordinal) >= 0 ? "boss" : "hand";
-                case "Enchantment": return "enchant"; case "Unique116": return "unique"; case "Category": return text.IndexOf("道具栏", StringComparison.Ordinal) >= 0 ? "bag" : "check"; case "TraitRule117": return "trait";
+                case "Enchantment": return "enchant"; case "Unique116": return "unique"; case "Category": return text.IndexOf("道具栏", StringComparison.Ordinal) >= 0 ? "bag" : "check";
                 default: return InfoIcon119.Row(text);
             }
         }

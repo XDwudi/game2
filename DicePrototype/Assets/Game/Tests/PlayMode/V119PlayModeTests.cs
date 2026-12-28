@@ -146,8 +146,8 @@ namespace DiceCraft.Tests
             if (tile.GetComponentsInChildren<Transform>(false).Any(t => t.name == "GoldRim14")) return "has the ring drawn over it";
             return null;
         }
-        /// <summary>The line of such a face as it is in the frame: from each side inwards, on at least 80 % of the middle half, a pixel darker than the
-        /// page and than the face behind it; or the face itself stands out from a dark page. What is wrong, or null.</summary>
+        /// <summary>The line of such a face as it is in the frame: from each side inwards, on at least 80 % of the middle half, the first dark pixel is darker
+        /// than the page and than the face behind it (a pip near the side is darker still); or the face itself stands out from a dark page. What is wrong, or null.</summary>
         private static string FaceEdgeWrong119(Texture2D shot, RectTransform tile, bool gold)
         {
             var box = V06ScreenRect(tile); int x0 = Mathf.RoundToInt(box.xMin), x1 = Mathf.RoundToInt(box.xMax), y0 = Mathf.RoundToInt(box.yMin), y1 = Mathf.RoundToInt(box.yMax), w = x1 - x0, h = y1 - y0;
@@ -158,7 +158,7 @@ namespace DiceCraft.Tests
                 for (int k = length / 4; k < length * 3 / 4; k++)
                 {
                     float Read(int d) => across ? Luma115(shot.GetPixel(forward ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + d : y1 - 1 - d));
-                    float page = Read(-1); int line = Enumerable.Range(0, depth + 1).OrderBy(Read).First(); float body = Enumerable.Range(line + 1, 3).Max(Read); asked++;
+                    float page = Read(-1); int line = Enumerable.Range(0, depth + 1).FirstOrDefault(d => page - Read(d) >= .08f && Read(d + 1) >= Read(d) + .02f); float body = Enumerable.Range(line + 1, 3).Max(Read); asked++;
                     if (page - Read(line) >= .08f && body - Read(line) >= (gold ? .08f : .2f) || Mathf.Abs(body - page) >= .2f) seen++;
                 }
                 if (seen < .8f * asked) return "its " + side + " edge shows on " + seen + " of " + asked + " lines, " + w + "x" + h + " px";
@@ -232,7 +232,11 @@ namespace DiceCraft.Tests
                     state = LootShop24("L3"); var group = GroupOffers24(state);
                     for (int i = 0; i < 3; i++) { group[i].contentId = wanted[i]; group[i].basePrice = app.Config.colorDefinitions.Any(c => c.id == wanted[i]) ? app.Config.Color(wanted[i]).baseUpgradePrice : app.Config.Hand(wanted[i]).baseUpgradePrice; }
                 }
-                else { state = ShopBoundaryFixture(); state.shop.offers.Clear(); foreach (string id in wanted.Take(2)) AddBoundaryOffer(state, id, "hand_upgrade", id); }
+                else
+                {
+                    state = ShopBoundaryFixture(); state.shop.offers.Clear(); foreach (string id in wanted.Take(2)) AddBoundaryOffer(state, id, "hand_upgrade", "pair");
+                    state.shop.offers[1].contentId = wanted[1]; state.shop.offers[1].basePrice = app.Config.Color(wanted[1]).baseUpgradePrice; // a colour is sold as an upgrade of a hand is
+                }
                 yield return W14Load(state); yield return Art073Settle(.3f); int seen = 0;
                 foreach (var offer in app.Session.State.shop.offers.Where(o => o.category == "hand_upgrade" && wanted.Contains(o.contentId)))
                 {
@@ -290,7 +294,7 @@ namespace DiceCraft.Tests
                     {
                         if (!kinds.Add(offer.category)) continue; string scope = theme + " " + offer.category;
                         var good = app.canvas.GetComponentsInChildren<Button>(false).FirstOrDefault(b => b.name == "Offer_" + offer.offerId || b.name == "Product_" + offer.offerId); if (good == null) { errors.Add(scope + ": not on the shelf"); continue; }
-                        yield return Hover(good.gameObject, scope); good.onClick.Invoke(); yield return Settle116(true, true);
+                        yield return Hover(good.gameObject, scope); good.onClick.Invoke(); yield return null; yield return Settle116(true, HasActive("Dialog"));
                         if (HasActive("Dialog")) { yield return DeepPage118(scope + " page", readings, errors); yield return Shot119("good-" + theme + "-" + offer.category); Click("CloseDialog"); yield return Settle116(true, false); }
                         else if (HasActive("CancelFacePick14")) { Click("CancelFacePick14"); yield return Settle116(true, false); }
                         else errors.Add(scope + ": the good opens nothing");

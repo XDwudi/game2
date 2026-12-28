@@ -304,7 +304,7 @@ namespace DiceCraft.Tests
                     yield return TraitShot117("hover-" + scope);
                     ExecuteEvents.Execute(card.gameObject, pointer, ExecuteEvents.pointerExitHandler); yield return Art073Settle(.3f);
                     Click(GameApp.TraitCardName117); yield return Art073Settle(.4f);
-                    var texts = Texts117(FindActive<RectTransform>("Dialog")); all = scope + " details: " + string.Join(" | ", texts);
+                    var texts = Texts117(FindActive<RectTransform>("Dialog")).Select(t => t.Replace("\n", "")).ToArray(); all = scope + " details: " + string.Join(" | ", texts);
                     Assert.That(texts, Does.Contain(name), all); Assert.That(texts, Does.Contain(GameApp.TraitRule117), all); Assert.That(EffectMissing119(PageText119(), effect, "SkillBody"), Is.Empty, all);
                     if (reading != null) Assert.That(texts.Any(t => t.Contains(reading.Substring(reading.IndexOf('+')))), Is.True, all + " / " + reading);
                     Assert.That(texts.Any(t => t.Contains("钻石") || t.Contains("唯一") || t.Contains("附魔") || t.Contains("售价")), Is.False, all);
@@ -388,7 +388,7 @@ namespace DiceCraft.Tests
                         CheckTraitCard117(scope, errors); if (TraitCards117().Length != 1) continue; var card = V06ScreenRect(TraitCards117().Single());
                         if (Mathf.Abs(card.xMin - row.xMin) > 1) errors.Add(scope + ": the trait card is not at the left end"); if (empty != null && W11bGlyphRects(empty).Min(g => g.xMin) < card.xMax + 4 * unit) errors.Add(scope + ": the line does not stand right of the trait card");
                         Click(GameApp.TraitCardName117); yield return Art073Settle(.3f); string definition = app.Session.State.trait.definitionId;
-                        var texts = Texts117(FindActive<RectTransform>("Dialog")); Assert.That(texts, Does.Contain(TraitView117.Name(app.Config, definition)), scope); Assert.That(texts, Does.Contain(GameApp.TraitRule117), scope); Assert.That(EffectMissing119(PageText119(), CardEffect117(definition), "SkillBody"), Is.Empty, scope); // V1.1.9: the effect in parts
+                        var texts = Texts117(FindActive<RectTransform>("Dialog")).Select(t => t.Replace("\n", "")).ToArray(); Assert.That(texts, Does.Contain(TraitView117.Name(app.Config, definition)), scope); Assert.That(texts, Does.Contain(GameApp.TraitRule117), scope); Assert.That(EffectMissing119(PageText119(), CardEffect117(definition), "SkillBody"), Is.Empty, scope); // V1.1.9: the effect in parts
                         Assert.That(HasActive("SellController") || HasActive("HeldRule"), Is.False, scope); Click("CloseDialog"); yield return Art073Settle(.2f);
                     }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));

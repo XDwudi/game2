@@ -389,7 +389,7 @@ namespace DiceCraft
             var enchants = FaceEnchantments116(card);
             // V1.1.9 (B1): beside the trait's column a card is narrower. Two or more enchantments then stand in a row under the
             // value, where a caption would not fit anyway, and the name keeps the whole width.
-            bool narrow = w < 170, enchantRow = enchants.Length > 1 && narrow;
+            bool narrow = ((RectTransform)t).rect.width < 264, enchantRow = enchants.Length > 1 && narrow;
             if (enchants.Length > 1 && !enchantRow)
             {
                 float column = Mathf.Min(22, (inner.height - 4 - (enchants.Length - 1) * 2) / enchants.Length);
@@ -741,19 +741,22 @@ namespace DiceCraft
             bool unique = !trait && CardFaceView116.IsUnique(Config, item.definitionId);
             bool held = offer == null;
             var face = trait ? TraitFace117() : InstanceFace114(item, held);
-            var panel = Art07Modal(trait ? TraitView117.Name(Config, copy.id) : NameOf(copy.id), 480, 180, 960, 720); PageBack119(panel, 960); var home = pageBack119;
+            // V1.1.9: the page of a trait is taller, so that its whole text stands on the paper.
+            var panel = Art07Modal(trait ? TraitView117.Name(Config, copy.id) : NameOf(copy.id), 480, trait ? 150 : 180, 960, trait ? 780 : 720); PageBack119(panel, 960); var home = pageBack119;
             DrawCard13(panel, "DetailCard", 24, 108, 220, 348, face, CardSize13.Shop, null, false);
             string position = held && !trait ? CardPosition11(ViewState.controllers, item.instanceId) : null;
-            string rarity = trait ? "整局有效" : Art07Rarity(item.definitionId);
+            string rarity = trait ? TraitRule117 : Art07Rarity(item.definitionId);
+            float identityH = trait ? 72 : 40;
             var identity = UiKit.Text(panel, "DetailIdentity114", position == null ? rarity : position + " · " + rarity,
-                24, 460, 220, 40, UiKit.ReadableSize114(22, 18), LabelOn11(panel, UiKit.Ink), TextAlignmentOptions.Center);
+                24, 460, 220, identityH, UiKit.ReadableSize114(trait ? 20 : 22, trait ? 16 : 18), LabelOn11(panel, UiKit.Ink), TextAlignmentOptions.Center);
+            if (trait) identity.text = WrapParagraph21(identity, rarity, 216); // what a trait is, in two lines under its card
             NoWrap11(identity);
             var terms = Terms119.Of(TermsNow119(), copy.effect + " " + string.Join(" ", copy.tips), 4, new[] { trait ? "trait" : null, unique ? "unique" : null,
                 IsCultivation111(item.definitionId) ? "cultivation" : null, ControllerRules.HasGrowth(item.definitionId) ? "grow" : null }.Where(v => v != null).ToArray());
-            TermChips119(panel, terms, new Rect(24, 500, 220, 124), () => { pageBack119 = home; if (offer != null) InspectOffer(offer); else if (trait) ShowTrait117(); else ShowController(item, selling); }, 2);
+            TermChips119(panel, terms, new Rect(24, 460 + identityH, 220, 124), () => { pageBack119 = home; if (offer != null) InspectOffer(offer); else if (trait) ShowTrait117(); else ShowController(item, selling); }, 2);
             string scrollName = held ? "ControllerDetail" : "OfferDetail";
             // V1.1.7 N1C: a trait has no action under its text, so the paper takes that place too (its last line was cut at the edge).
-            var list = PaperDetailScroll071(panel, scrollName, 276, 104, 654, trait ? 584 : 492);
+            var list = PaperDetailScroll071(panel, scrollName, 276, 104, 654, trait ? 644 : 492);
             float y = 0;
             // V1.1.8 (DEEP_PAGES 4): what it does, what it reads now, its rules a row each, then what is on this one card
             // (enchantments, the diamond it can become) and the price. A part with nothing to say is not there.
@@ -775,7 +778,6 @@ namespace DiceCraft
             // both boomerangs while keeping C158's own multiplier and cap examples at its star.
             var notes = item.definitionId == "C158" ? CardCopy116("C158", 2).more : copy.more;
             Section("Rules114", "说明", string.Join("\n", copy.tips.Concat(notes)));
-            if (trait) Section("TraitRule117", TraitView117.Word, TraitRule117);
             if (trait) { list.sizeDelta = new Vector2(list.sizeDelta.x, y + 16); return true; }
             // v1.1.6 (W7c): every enchantment, one line each in the order gained; no part without any.
             var enchants = CardFaceView116.Enchantments(item);

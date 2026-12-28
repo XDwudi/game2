@@ -100,6 +100,9 @@ namespace DiceCraft.Presentation.Tests
         {
             foreach (string calm in new[] { "预计生效", "现在能用", "免费", "选好骰子后显示是否生效", "卖 3 金币", "本关生效", "本关只算最高一手", "−2 金", "本手不计分，关卡结算时改造骰面" }) Assert.That(InfoIcon119.State(calm), Is.Not.EqualTo("ban"), calm);
             foreach (string no in new[] { "不会生效，还差条件", "本关失效", "金币不够", "卡牌栏位已满" }) Assert.That(InfoIcon119.State(no), Is.EqualTo("ban"), no);
+            // A rule row: what counts too, a limit and a reassurance are no refusals.
+            foreach (var (text, icon) in new[] { ("不带对子的顺子也算", "check"), ("本关失效的也算", "check"), ("四条只算 1 种点数", "cap"), ("每手只能用一种浪潮", "cap"), ("没提交时不会碎", "shield"), ("三条带一对、双三条也算，四条不算", "info"),
+                ("不够 4 张时，有几张给几张", "info"), ("临时骰不算", "ban"), ("道具栏满了就不给", "ban"), ("放在最右边没有效果", "ban") }) Assert.That(InfoIcon119.Row(text), Is.EqualTo(icon), text);
         }
 
         /// <summary>The example dice name content that exists, are written as the reader expects them and are drawn in every style.</summary>
