@@ -1,0 +1,20 @@
+TIME receipts 1859 phase Selecting stage 73
+TIME State 18.0
+TIME StateView 0.1
+TIME ValidateState 2.2
+TIME ToJson 174.8
+TIME json-bytes 13621412
+TIME FromJson 215.5
+TIME first-Save 295.1
+TIME Store.Save 22.2
+TIME file-bytes 8413669
+TIME Load 636.5 same True
+TIME StateHash 0.5
+TIME Refresh 15.9
+TIME PreviewScoreRange 0.7
+TIME Send-Submit 129.8 frames 238 worst 72 17 17 17 17 17
+TIME Send-Roll 50.9 frames 241 worst 32 18 17 17 17 17
+TIME Send-ConfirmLocks 45.5 frames 241 worst 32 17 17 17 17 17
+TIME Send-Submit 51.9 frames 241 worst 33 21 19 19 18 18
+TIME Send-Roll 45.3 frames 241 worst 31 17 17 17 17 17
+TIME Send-ConfirmLocks 42.5 frames 241 worst 33 17 17 17 17 17

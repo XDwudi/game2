@@ -26,53 +26,37 @@ namespace DiceCraft.Tests
         private static float Luma115(Color c) => .2126f * c.r + .7152f * c.g + .0722f * c.b;
 
         /// <summary>
-        /// Every plain pip tile on screen (a body with no sprite under its "ExampleFace") draws each of its four edges as at least
-        /// one whole row or column of pixels in the edge's colour, read from the frame actually rendered.
+        /// Every example die on screen has its outline on all four sides, read from the frame actually rendered. V1.1.9 (DEV_PLAN E):
+        /// the examples are pictures of dice, no longer plain tiles; from each side inwards, along at least 80 % of the middle half,
+        /// there is a pixel that stands out from the page before the face begins.
         /// </summary>
         private IEnumerator CheckPipTileEdges115(string where, List<string> failures, Transform within = null, bool required = true)
         {
             Canvas.ForceUpdateCanvases();
             yield return new WaitForEndOfFrame();
-            // Within an open dialog only: the page under it is covered.
-            var tiles = (within ?? app.canvas.transform).GetComponentsInChildren<RectTransform>(false)
-                .Where(r => r.gameObject.activeInHierarchy && r.Find("ExampleFace") is RectTransform && r.GetComponent<Image>() != null && r.GetComponent<Image>().sprite == null)
-                .ToArray();
-            if (tiles.Length == 0) { if (required) failures.Add(where + ": no small pip tile is shown"); yield break; }
+            // Within an open dialog only: the page under it is covered. A hand that cannot be formed yet is drawn paler on purpose.
+            var dice = (within ?? app.canvas.transform).GetComponentsInChildren<Image>(false)
+                .Where(i => i.name == "Die119" && i.isActiveAndEnabled && !i.canvasRenderer.cull && i.color.a > .95f && i.canvasRenderer.GetInheritedAlpha() > .95f).ToArray();
+            if (dice.Length == 0) { if (required) failures.Add(where + ": no example die is shown"); yield break; }
             var shot = ScreenCapture.CaptureScreenshotAsTexture();
             try
             {
                 Assert.That((shot.width, shot.height), Is.EqualTo((Screen.width, Screen.height)));
-                foreach (var tile in tiles)
+                foreach (var die in dice)
                 {
-                    var face = (RectTransform)tile.Find("ExampleFace");
-                    Rect outer = V06ScreenRect(tile), inner = V06ScreenRect(face);
-                    if (outer.xMin < 0 || outer.yMin < 0 || outer.xMax > shot.width || outer.yMax > shot.height) continue;
-                    float edgeLuma = Luma115(tile.GetComponent<Image>().color), faceLuma = Luma115(face.GetComponent<Image>().color);
-                    bool Edge(int x, int y)
+                    string at = where + " " + die.transform.parent.name; if (die.sprite == null) { failures.Add(at + ": no picture"); continue; }
+                    Rect box = V06ScreenRect(die.rectTransform);
+                    if (box.xMin < 1 || box.yMin < 1 || box.xMax > shot.width - 1 || box.yMax > shot.height - 1) continue;
+                    int x0 = Mathf.FloorToInt(box.xMin), x1 = Mathf.CeilToInt(box.xMax), y0 = Mathf.FloorToInt(box.yMin), y1 = Mathf.CeilToInt(box.yMax), w = x1 - x0, h = y1 - y0;
+                    foreach (var (side, across, along) in new[]{ ("bottom", false, 1), ("top", false, -1), ("left", true, 1), ("right", true, -1) })
                     {
-                        float l = Luma115(shot.GetPixel(x, y));
-                        return Mathf.Abs(l - edgeLuma) < Mathf.Abs(l - faceLuma);
-                    }
-                    // Pixel rows or columns whose centres fall inside the strip [from, to); a centre exactly on either side (a
-                    // tile placed on a half pixel) goes to whichever side the rasterizer picks, so both are candidates.
-                    int[] Span(float from, float to)
-                    {
-                        var lines = new List<int>();
-                        for (int p = Mathf.CeilToInt(from - .5f - .01f); p + .5f < to + .01f; p++) lines.Add(p);
-                        return lines.ToArray();
-                    }
-                    int[] columns = Span(inner.xMin, inner.xMax), rows = Span(inner.yMin, inner.yMax);
-                    string at = where + " " + tile.name + " " + outer;
-                    foreach (var (side, lines, along, horizontal) in new[]{
-                        ("bottom", Span(outer.yMin, inner.yMin), columns, true), ("top", Span(inner.yMax, outer.yMax), columns, true),
-                        ("left", Span(outer.xMin, inner.xMin), rows, false), ("right", Span(inner.xMax, outer.xMax), rows, false)})
-                    {
-                        if (lines.Length == 0) { failures.Add(at + ": the " + side + " edge covers no pixel"); continue; }
-                        bool drawn = lines.Any(line => along.Count(p => horizontal ? Edge(p, line) : Edge(line, p)) >= .8f * along.Length);
-                        if (!drawn)
-                            failures.Add(at + ": the " + side + " edge is not drawn (edge " + edgeLuma.ToString("F2") + ", face " + faceLuma.ToString("F2") + ", alpha "
-                                + tile.GetComponent<Image>().canvasRenderer.GetInheritedAlpha().ToString("F2") + "; line " + lines[0] + ": "
-                                + string.Join(" ", along.Select(p => Luma115(horizontal ? shot.GetPixel(p, lines[0]) : shot.GetPixel(lines[0], p)).ToString("F2"))) + ")");
+                        int length = across ? h : w, depth = (across ? w : h) * 2 / 5, seen = 0, asked = 0;
+                        for (int k = length / 4; k < length * 3 / 4; k++)
+                        {
+                            float Read(int d) => across ? Luma115(shot.GetPixel(along > 0 ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, along > 0 ? y0 + d : y1 - 1 - d));
+                            asked++; float page = Read(0); if (Enumerable.Range(1, depth).Any(d => Mathf.Abs(Read(d) - page) >= .2f)) seen++;
+                        }
+                        if (seen < .8f * asked) failures.Add(at + " " + box + ": the " + side + " outline shows on " + seen + " of " + asked + " lines");
                     }
                 }
                 System.IO.File.WriteAllBytes(System.IO.Path.Combine(Capture115Folder, "f17-" + where + ".png"), shot.EncodeToPNG());
@@ -183,14 +167,12 @@ namespace DiceCraft.Tests
                 group[i].basePrice = app.Config.colorDefinitions.Any(c => c.id == wanted[i]) ? app.Config.Color(wanted[i]).baseUpgradePrice : app.Config.Hand(wanted[i]).baseUpgradePrice;
             }
             yield return W14Load(loot);
-            // At 1920x1080 the loot's examples are large enough to be shaped dice, so plain tiles may be absent there.
-            yield return CheckPipTileEdges115("loot", failures, required: false);
+            yield return CheckPipTileEdges115("loot", failures);
             HairlinesDrawn115("loot", failures);
             // 指定升级 lists every hand with its example.
             yield return W14Load(ShopBoundaryFixture());
             Click("Study"); yield return Art073Settle(.3f);
-            // V1.1.8 (DEEP_PAGES 1): the examples of this page are all drawn as shaped dice; a plain tile is checked where there is one.
-            yield return CheckPipTileEdges115("study", failures, FindActive<RectTransform>("StudyList"), required: false);
+            yield return CheckPipTileEdges115("study", failures, FindActive<RectTransform>("StudyList"));
             HairlinesDrawn115("study", failures, "Lip");
             Click("CloseDialog"); yield return Art073Settle(.2f);
             Assert.That(failures, Is.Empty, string.Join("\n", failures.Take(40)));

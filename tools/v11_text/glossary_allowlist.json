@@ -17,7 +17,7 @@
     {
       "rule": "dev-engine-label",
       "file": "DicePrototype/Assets/Game/UI/GameApp.Art07Results.cs",
-      "location": "53:76",
+      "location": "54:76",
       "text": " · 调试对局 · 不计普通成绩",
       "reason": "UI_REWRITES §2.15。真实调试成绩携带 isDebug 标志，练习优先命中“练习模式 · 不计成绩”。"
     },

@@ -62,7 +62,9 @@ namespace DiceCraft.Tests
             }
             Assert.That(app.Session.State.phase,Is.EqualTo("RunFailed"));Assert.That(app.Session.State.isDebug,Is.False);
             Assert.That(app.Session.State.processedReceipts.Count(r=>r.command.kind==CommandKind.Submit),Is.EqualTo(3));
-            string ordinaryPath=app.SaveLocation;byte[] ordinary=File.ReadAllBytes(ordinaryPath);
+            // V1.1.9: a save leaves an absent submission out. A save of V1.1.8 spelled it out as an empty object, and such a file
+            // still loads (rules and schema are the same), so the file is written that way here.
+            string ordinaryPath=app.SaveLocation;SpellOutSave119(ordinaryPath);byte[] ordinary=File.ReadAllBytes(ordinaryPath);
             var store=new AtomicSaveStore(ordinaryPath,app.Config,SaveSlotPolicy.Normal);var loaded=store.Load();
             Assert.That(loaded,Is.Not.Null);Assert.That(store.LastLoadNotice,Is.Null);
             // This is the real Unity serialization boundary, not a hand-built null object.

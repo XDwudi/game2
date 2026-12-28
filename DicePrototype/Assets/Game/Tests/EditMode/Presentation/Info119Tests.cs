@@ -88,11 +88,18 @@ namespace DiceCraft.Presentation.Tests
             }
             foreach (var card in catalog.cards) { Ask(InfoIcon119.Value(card.faceValue), card.faceValue); Ask(InfoIcon119.Value(card.diamond.faceValue), card.diamond.faceValue); }
             foreach (string text in cfg.bossModifiers.Select(m => m.details).Concat(cfg.bossModifiers.Select(m => m.shortText)).Where(t => !string.IsNullOrEmpty(t))) foreach (string row in text.Split('；')) Ask(InfoIcon119.Row(row), row);
-            foreach (string state in new[] { "预计生效", "选好骰子后显示是否生效", "卖 3 金币", "本关生效", "金币不够", "" }) Ask(InfoIcon119.State(state), state);
+            foreach (string state in new[] { "预计生效", "选好骰子后显示是否生效", "卖 3 金币", "本关生效", "本关只算最高一手", "−2 金", "本手不计分，关卡结算时改造骰面", "金币不够", "" }) Ask(InfoIcon119.State(state), state);
             foreach (var term in Terms()) Ask(term.icon, term.name); foreach (string group in Terms119.Groups) Ask(Terms119.GroupIcon(group), group);
             foreach (string fixedOne in new[] { "ban", "order", "lock", "gold", "boss", "gift", "coin", "dice", "hand", "bag", "shop", "tool", "info", "up", "grow", "enchant", "merge", "diamond", "slot", "tag", "trait", "shield", "seed", "copy", "undo" }) Ask(fixedOne, "a sheet");
             foreach (var icon in asked) Assert.That(Picture(icon.Key) != null, Is.True, "Info119/Icons/i_" + icon.Key + " for \"" + icon.Value + "\"");
             Assert.That(asked.Count, Is.GreaterThan(30));
+        }
+
+        /// <summary>Only what is refused or does nothing now has the sign of a prohibition.</summary>
+        [Test] public void V119_C_AStateThatForbidsNothingHasNoProhibitionSign()
+        {
+            foreach (string calm in new[] { "预计生效", "现在能用", "免费", "选好骰子后显示是否生效", "卖 3 金币", "本关生效", "本关只算最高一手", "−2 金", "本手不计分，关卡结算时改造骰面" }) Assert.That(InfoIcon119.State(calm), Is.Not.EqualTo("ban"), calm);
+            foreach (string no in new[] { "不会生效，还差条件", "本关失效", "金币不够", "卡牌栏位已满" }) Assert.That(InfoIcon119.State(no), Is.EqualTo("ban"), no);
         }
 
         /// <summary>The example dice name content that exists, are written as the reader expects them and are drawn in every style.</summary>
@@ -106,6 +113,12 @@ namespace DiceCraft.Presentation.Tests
             }
             Assert.That(Examples119.Of("C15", 1), Is.Not.EqualTo(Examples119.Of("C15", 2))); Assert.That(Examples119.Of("C01"), Is.Null); Assert.That(Examples119.Read(null), Is.Empty);
             Assert.Throws<FormatException>(() => Examples119.Read("x4"));
+            // Only a card that speaks of the dice left behind shows dice apart from the submitted ones.
+            foreach (var card in catalog.cards) foreach (int star in new[] { 1, 2 })
+            {
+                string dice = Examples119.Of(card.id, star), said = card.effect + string.Join("", card.tips) + string.Join("", card.more ?? Array.Empty<string>()); if (dice == null || dice.IndexOf('|') < 0) continue;
+                Assert.That(said.Contains("留") || said.Contains("骰池") || said.Contains("没提交") || said.Contains("没有提交"), Is.True, card.id + ": " + said);
+            }
             foreach (var theme in ThemeRegistry.All) for (int n = 1; n <= 8; n++) foreach (string colour in new[] { "red", "blue" })
                 Assert.That(Resources.Load<Sprite>("Info119/Dice/" + theme.Id + "/die_" + colour + n) != null, Is.True, theme.Id + " " + colour + n);
         }
@@ -137,6 +150,10 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(Terms119.Of(all, "每有 1 颗留池骰，加成 +2；再计 1 次", 4).Select(t => t.id), Is.EqualTo(new[] { "again", "pool", "add" }));
             Assert.That(Terms119.Of(all, "加成 +2，得分 ×3，再计 1 次，红组，顺子", 2).Length, Is.EqualTo(2));
             Assert.That(Terms119.Of(all, "", 4, "trait").Select(t => t.id), Is.EqualTo(new[] { "trait" })); Assert.That(Terms119.Of(all, null, 4), Is.Empty);
+            // A word with another meaning brings no term: "合成一个红组" is no diamond, a card that may break has no weight, spare submissions are no spare rolls.
+            string[] Terms119Of(string id) { var e = Effects().First(x => x.id == id); return Terms119.Of(all, e.effect + " " + string.Join(" ", e.rows), 9).Select(t => t.id).ToArray(); }
+            Assert.That(Terms119Of("C25"), Does.Not.Contain("diamond").And.Contain("red")); Assert.That(Terms119Of("C42"), Does.Not.Contain("weight")); Assert.That(Terms119Of("C34"), Does.Contain("weight"));
+            Assert.That(Terms119Of("C59"), Does.Not.Contain("rolls")); Assert.That(Terms119Of("C148"), Does.Contain("rolls"));
             int with = Effects().Count(e => Terms119.Of(all, e.effect + " " + string.Join(" ", e.rows), 4).Length > 0);
             Assert.That(with, Is.GreaterThan(cfg.controllers.Count() * 2 * 4 / 5), "Most cards use a term.");
         }

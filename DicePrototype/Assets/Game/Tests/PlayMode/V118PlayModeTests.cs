@@ -393,17 +393,20 @@ namespace DiceCraft.Tests
                     yield return InStyle117(theme); yield return NoToast117();
                     foreach (string tab in new[] { "HandbookHands", "HandbookColors", "HandbookRules09", "HandbookDice118", "HandbookStars116" })
                     {
-                        if (!HasActive("Dialog")) Click("Handbook"); Click(tab); yield return Page(theme + " " + tab);
+                        if (!HasActive("Dialog")) Click("Handbook"); Click(tab); yield return DeepPage118(theme + " " + tab, readings, errors);
                     }
                     Click("CloseDialog"); yield return null;
                     foreach (string open in new[] { "Study", "CustomUpgrade111", "Controller_" + fixture.controllers.Last().instanceId, "ShopItem_" + fixture.inventory.Last().instanceId, "Offer_" + fixture.shop.offers.First(o => o.category == "controller").offerId })
                     {
-                        Click(open); yield return Page(theme + " " + open.Split('_')[0]); Click("CloseDialog"); yield return null;
+                        Click(open); yield return DeepPage118(theme + " " + open.Split('_')[0], readings, errors); Click("CloseDialog"); yield return null;
                     }
                 }
                 Assert.That(StateJson(), Is.EqualTo(state), "reading changes nothing");
             }
-            IEnumerator Page(string scope)
+        }
+        /// <summary>Everything that is wholly shown of the open page: its words, its controls, its contrast (V1.1.9: used by the pages of the goods too).</summary>
+        private IEnumerator DeepPage118(string scope, List<Reading117> readings, List<string> errors)
+        {
             {
                 yield return Settle116(true, true); yield return Art073Settle(.3f); var dialog = FindActive<RectTransform>("Dialog"); var order = app.canvas.GetComponentsInChildren<Graphic>(false); Canvas.ForceUpdateCanvases();
                 // A list that scrolls shows a part of itself: only what lies wholly in it is looked at.

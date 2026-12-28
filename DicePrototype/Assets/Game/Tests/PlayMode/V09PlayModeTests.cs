@@ -109,10 +109,10 @@ namespace DiceCraft.Tests
             Assert.That(preview.controllerBaseAdds.Single(a => a.abilityId == "C55").amount, Is.EqualTo(piled.ToString()));
 
             Click("Handbook"); Click("HandbookRules09");
-            // V1.1.8 (DEEP_PAGES 3.3): a rule names no single card; the card says it.
-            Assert.That(HandbookRule118("成长"), Does.Contain("下一手")); Assert.That(HandbookRule118("留池骰"), Does.Contain("不计分"));
+            // V1.1.8 (DEEP_PAGES 3.3): a rule names no single card; the card says it. V1.1.9 (D): the rules are words.
+            Assert.That(HandbookTerm119("成长"), Does.Contain("下一手")); Assert.That(HandbookTerm119("留池骰"), Does.Contain("不计分"));
             Assert.That(Button("HandbookRules09").interactable, Is.True);
-            Click("HandbookHands"); Assert.That(HasActive("HandbookRow_pair"), Is.True); Assert.That(HasActive("Rule09Title1"), Is.False);
+            Click("HandbookHands"); Assert.That(HasActive("HandbookRow_pair"), Is.True); Assert.That(HasActive("TermTitle119"), Is.False);
             Click("CloseDialog");
 
             // Submitting grows the real card after the score: C55 was worth 36 in this hand and grows by its event (+3) afterwards.

@@ -356,7 +356,7 @@ namespace DiceCraft.Tests
                 Assert.That(picture.a, Is.EqualTo(1f).Within(.001f), at);
 
                 var hover = cell.GetComponent<Art07HoverTip>(); hover.show();
-                Assert.That(FindActive<RectTransform>("ContentTooltip").Find("State").GetComponent<TextMeshProUGUI>().text.Replace("\n", ""), Is.EqualTo(refused ?? "现在能用"), at + ": the hover");
+                Assert.That(string.Concat(FindActive<RectTransform>("ContentTooltip").GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => t.name.StartsWith("Standing119", StringComparison.Ordinal)).Select(t => t.text)).Replace("\n", ""), Is.EqualTo((refused ?? "现在能用").Replace("\n", "")), at + ": the hover"); // V1.1.9: the state has a row of its own
                 hover.hide();
 
                 Click(name);

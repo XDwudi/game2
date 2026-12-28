@@ -350,12 +350,6 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>The body of a rule of the handbook's rules page by its title, without the line breaks of its width.</summary>
-        private string HandbookRule118(string title)
-        {
-            var head = app.canvas.GetComponentsInChildren<TMPro.TextMeshProUGUI>(false).Single(t => t.name.StartsWith("Rule09Title", System.StringComparison.Ordinal) && t.text == title);
-            return Text10("Rule09Body" + head.name.Substring("Rule09Title".Length)).Replace("\n", "");
-        }
-
         [UnityTest]
         public IEnumerator PLAY_V10_HandbookListsTheCycleRulesAndTheBossOfThisChapter()
         {
@@ -364,11 +358,10 @@ namespace DiceCraft.Tests
             var session = new GameSession(app.Config, new MemorySaveStore(), fixture); CoreShopStep(session, CommandKind.StartStage);
             yield return LoadBoundaryFixture(session.State); ResumeBoundaryFixture(); yield return WaitForIdle();
             Click("Handbook"); Click("HandbookRules09");
-            // V1.1.8 (DEEP_PAGES 3.3): the boss of this chapter comes first; the rules are found by their titles.
-            Assert.That(Text10("Rule09Title0"), Is.EqualTo("本章首领 · " + app.Config.Modifier("B25").displayName));
-            Assert.That(Text10("Rule09Body0").Replace("\n", ""), Does.Contain(app.Config.Modifier("B25").shortText).And.EndWith("应对：" + app.Config.Modifier("B25").hint));
-            Assert.That(HandbookRule118("每章三关"), Does.Contain("高压").And.Contain("首领")); Assert.That(HandbookRule118("封印"), Is.EqualTo("被封印的骰子不计分，仍算牌型、颜色、红组和位置。"));
-            Assert.That(HandbookRule118("失效的卡牌"), Is.EqualTo("技能、附魔和成长都暂停，也不能被模仿；仍占栏位，仍算一张卡牌。每手重新抽。"));
+            // V1.1.9 (D): the rules are words; the boss of this chapter is one of them, and every word is read by its name.
+            Assert.That(HandbookTerm119("本章首领", app.Config.Modifier("B25").displayName), Does.Contain(app.Config.Modifier("B25").shortText).And.Contain("应对：" + app.Config.Modifier("B25").hint));
+            Assert.That(HandbookTerm119("每章三关"), Does.Contain("高压").And.Contain("首领")); Assert.That(HandbookTerm119("封印"), Is.EqualTo("被封印的骰子不计分。仍算牌型、颜色、红组和位置。"));
+            Assert.That(HandbookTerm119("失效"), Is.EqualTo("技能、附魔和成长都暂停，也不能被模仿。仍占栏位，仍算一张卡牌。“" + app.Config.Modifier("B25").displayName + "”每手重新抽一张。"));
             Click("CloseDialog");
         }
     }

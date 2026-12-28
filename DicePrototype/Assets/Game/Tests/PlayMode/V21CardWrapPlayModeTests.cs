@@ -97,7 +97,8 @@ namespace DiceCraft.Tests
                             if(step=="S1")
                             {
                                 string prompt=id=="U05"?"选一颗骰子，整颗变成玻璃骰":id=="O04"?"选一颗要删除的骰子":"在我的骰子里选一颗";
-                                Line("FacePickShort14",id=="O04"?app.Config.Service(id).shortText:app.Config.Upgrade(id).shortText);
+                                // V1.1.9 (C): what the good does stands in parts on a sheet of its own; the glyph check above reads their lines.
+                                string parts=EffectMissing119(panel.Find("FacePickPaper119"),id=="O04"?app.Config.Service(id).shortText:app.Config.Upgrade(id).shortText,"FacePickShort14");if(parts.Length>0)failures.Add(scope+" "+parts);
                                 Line("FacePickPrompt14",prompt);
                             }
                             else

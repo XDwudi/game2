@@ -362,25 +362,24 @@ namespace DiceCraft
                 var s = OpenSheet119(owner, width, out var frame); bool pictured = content != null && content.Length > 1 && char.IsDigit(content[1]) && (ContentSprite071(content) != null || BossContent119(content) || LootContent119(content) && LootPictureSprite15(content) != null);
                 float art = pictured ? besidePool ? 64 : 76 : 40; string word = KindWord119(content);
                 Head119(s, title, KindTint119(content), (band, r) => KindArt119(band, r, content), art, word == null || !pictured ? Array.Empty<(string, Color, Color)>() : new[] { (word, KindTint119(content), UiKit.Paper) }, frame);
-                bool known = pictured || KindWord119(content) != null; int hand = 0;
+                bool known = pictured || KindWord119(content) != null; int said = Math.Min(1, lines.Length);
                 if (known && lines.Length > 0)
                 {
                     // A good says its number as a card does.
                     if (content[0] == 'B') s.tint = UiKit.Boss;
                     Effect119(s, new CardCopy114 { id = content, effect = lines[0], tips = Array.Empty<string>() }, 1, null, false, null);
                 }
-                else if (HandContent119(content)) hand = HandHover119(s, content, lines);
+                else if (HandContent119(content)) said = HandHover119(s, content, lines);
                 else if (lines.Length > 0)
                 {
                     float em = UiKit.ReadableSize114(22, 16); var label = UiKit.Text(s.root, "Description", lines[0], s.x, s.y, s.width, 1, em, s.ink); Marks119(label, new NumberMarks119(s.accent));
                     label.text = WrapParagraph21(label, lines[0], s.width - 3); s.y += FitHeight(label, 1) + 8;
                 }
-                if (hand > 0) lines = lines.Skip(hand - 1).ToArray();
-                bool rules = lines.Length > 1; if (rules) Line119(s, "RulesLine119");
-                for (int i = 1; i < lines.Length; i++)
+                var rules = lines.Skip(said).ToArray(); if (rules.Length > 0) Line119(s, "RulesLine119");
+                for (int i = 0; i < rules.Length; i++)
                 {
-                    bool hint = lines[i].StartsWith(BossHintLead112, StringComparison.Ordinal);
-                    Row119(s, "Tip114_" + (i - 1), lines[i], hint ? "shield" : null, hint ? CueOn11(s.ground, UiKit.Teal) : (Color?)null);
+                    bool hint = rules[i].StartsWith(BossHintLead112, StringComparison.Ordinal);
+                    Row119(s, "Tip114_" + i, rules[i], hint ? "shield" : null, hint ? CueOn11(s.ground, UiKit.Teal) : (Color?)null);
                 }
                 var now = (state ?? "").Split('\n').Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
                 for (int i = 0; i < now.Length; i++) StateRow119(s, i == 0 ? "Standing119" : "Standing119_" + i, now[i]);
@@ -397,14 +396,14 @@ namespace DiceCraft
             return string.IsNullOrWhiteSpace(details) || details == brief ? brief : brief + "\n" + string.Join("\n", details.Split('；').Take(most));
         }
         private bool HandContent119(string id) => id != null && (Config.colorDefinitions.Any(d => d.id == id) || Config.handDefinitions.Any(d => d.id == id));
-        /// <summary>The hover of a hand or colour upgrade: its dice, what it multiplies by now and after, and what the hand is.
-        /// Returns how many lines of the text it has said, one more than none.</summary>
+        /// <summary>The hover of a hand or colour upgrade: its dice, why it cannot be played now (the lines before the one with the
+        /// number), what it multiplies by now and after. Returns how many lines of the text it has said; the others are rules.</summary>
         private int HandHover119(Sheet119 s, string id, string[] lines)
         {
-            var row = HandbookRows118().First(r => r.handId == id); int at = Array.FindIndex(lines, l => l.IndexOf('×') >= 0 || l.IndexOf("牌型倍率", StringComparison.Ordinal) >= 0); if (at < 0) return 1;
+            var row = HandbookRows118().First(r => r.handId == id); int at = Array.FindIndex(lines, l => l.IndexOf('×') >= 0 || l.IndexOf("牌型倍率", StringComparison.Ordinal) >= 0); if (at < 0) return 0;
             var dice = ExampleOf118(row); var drew = Tiles118(s.root, "HandDice119", dice, PipOf118(row), new Rect(s.x, s.y + 2, s.width, dice.Length > 5 ? 115 : 54), 54, false); s.y += drew.y + 14;
             for (int i = 0; i < at; i++) Row119(s, "NotNow119_" + i, lines[i], "ban", CueOn11(s.ground, UiKit.Danger), true, CueOn11(s.ground, UiKit.Danger));
-            Change119(s, "Description", lines[at]); return at + 2;
+            Change119(s, "Description", lines[at]); return at + 1;
         }
         /// <summary>A number before and after an upgrade as two blocks with an arrow between them. The line keeps its text in one
         /// label ("升到 3 级 · ×4 → ×5").</summary>

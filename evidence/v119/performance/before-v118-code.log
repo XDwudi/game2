@@ -1,0 +1,11 @@
+TIME receipts 1859 phase Selecting stage 73
+TIME Session.State 18.6
+TIME ValidateState 307.2
+TIME ToJson 178.2
+TIME json-bytes 13621412
+TIME FromJson 216.5
+TIME Store.Save 766.9
+TIME Refresh 17.7
+TIME PreviewScoreRange 0.8
+TIME Send-Submit 2194.7
+TIME frames 351 worst 179 25 17 17 17 17 17 17 17 17 17 17

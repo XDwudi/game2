@@ -196,7 +196,7 @@ namespace DiceCraft.Tests
                 var pips=swatch.transform.Cast<Transform>().Where(t=>t.gameObject.activeInHierarchy&&t.name.StartsWith("Pip",StringComparison.Ordinal))
                     .Select(t=>t.GetComponent<UnityEngine.UI.Image>()).ToArray();
                 Assert.That(pips.Length,Is.EqualTo(face.permanentPip),face.faceId);
-                Assert.That(pips.All(p=>p!=null&&!p.raycastTarget&&p.color==(face.baseColor=="red"?UiKit.Red:UiKit.Blue)),Is.True,face.faceId);
+                Assert.That(pips.All(p=>p!=null&&!p.raycastTarget&&PipReads119(p.color,face.baseColor)),Is.True,face.faceId); // V1.1.9: as dark as the numerals
             }
             Click("ConfirmPurchase");
             Assert.That(app.Session.State.dice.Count, Is.EqualTo(8));

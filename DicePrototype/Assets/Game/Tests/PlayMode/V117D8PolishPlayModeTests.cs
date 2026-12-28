@@ -207,16 +207,11 @@ namespace DiceCraft.Tests
                         var tiles=offer.die.faces.Select(f=>(RectTransform)block.Find("FaceTile14_"+f.faceId)).ToArray();Assert.That(tiles.All(t=>t!=null),Is.True,what);
                         Assert.That(tiles.Select(t=>Mathf.Round(t.anchoredPosition.y)).Distinct().Count(),Is.EqualTo(2),what+": two rows");
                         sizes.AddRange(tiles.Select(t=>t.sizeDelta));
-                        foreach(var tile in tiles.Where(_=>faces==6))
+                        if(faces==6)
                         {
-                            var paper=(RectTransform)tile.Find("FacePaper117");Assert.That(paper,Is.Not.Null,what);
-                            var outer=V06ScreenRect(tile);var inner=V06ScreenRect(paper);
-                            Assert.That(new[]{inner.xMin-outer.xMin,outer.xMax-inner.xMax,inner.yMin-outer.yMin,outer.yMax-inner.yMax}.Min(),Is.GreaterThan(.95f),what+": an edge of a pixel all around");
-                            Color a=tile.GetComponent<Image>().color,b=paper.GetComponent<Image>().color;Assert.That(a.a,Is.GreaterThan(.5f),what);
-                            // Ink around a plain face; around a gold one the gold rim itself, and no ring over it.
-                            bool gold=offer.die.faces.Single(f=>tile.name=="FaceTile14_"+f.faceId).isGold;
-                            if(gold){golden++;Assert.That(((Vector4)(a-UiKit.Gold)).magnitude,Is.LessThan(.01f),what);Assert.That(tile.Find("GoldRim14"),Is.Null,what);}
-                            else{ringless++;Assert.That(Mathf.Abs(a.r-b.r)+Mathf.Abs(a.g-b.g)+Mathf.Abs(a.b-b.b),Is.GreaterThan(1),what+": darker than the paper");}
+                            // V1.1.9: a line around every face, seen in the frame; a gold rim on a gold face alone, and no ring over it.
+                            var drawn=tiles.Select(tile=>(tile,offer.die.faces.Single(f=>tile.name=="FaceTile14_"+f.faceId).isGold)).ToArray();var wrong=new List<string>();
+                            golden+=drawn.Count(d=>d.isGold);ringless+=drawn.Count(d=>!d.isGold);yield return FacesDrawn119(what,drawn,wrong);Assert.That(wrong,Is.Empty,string.Join("\n",wrong));
                         }
                         // The die is still there, over its faces, with its name and the sum under them.
                         var die=V06ScreenRect((RectTransform)card.GetComponentInChildren<Art073DieView>().transform);var row=V06ScreenRect(block);

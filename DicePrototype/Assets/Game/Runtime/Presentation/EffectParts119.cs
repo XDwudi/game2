@@ -185,7 +185,9 @@ namespace DiceCraft.Presentation
             if (Starts(text, "预计生效", "现在能用", "可以用", "免费", "已领取", "已购买", "已解除")) return "check";
             if (Starts(text, "选好骰子后", "本手会抽取")) return "random";
             if (Starts(text, "卖")) return "tag";
-            if (Starts(text, "本关生效")) return "boss";
+            if (Starts(text, "本关生效", "本关只算最高一手")) return "boss";
+            if (Starts(text, "−")) return "coin"; // a toll, whether it can be paid is in the sentence
+            if (Starts(text, "本手不计分，关卡结算时")) return "clock"; // a card that acts later
             return "ban";
         }
         public static bool Good(string text) => State(text) == "check";
@@ -210,7 +212,7 @@ namespace DiceCraft.Presentation
             ["C39"] = "b2* r4 b6*", ["C40"] = "b2* r4* b6* b1", ["C48"] = "b2 r3 _* _*", ["C49"] = "b5* r5* b2", ["C57"] = "r3* r3* r3* b5",
             ["C64"] = "b4* r2 b5", ["C65"] = "b4 r2 b5*", ["C66"] = "r1* b2* b5", ["C67"] = "b2* r5 b6*", ["C69"] = "r4* r4* r4* b2",
             ["C70"] = "b4 r4 | b2* r5*", ["C71"] = "b4 r4 | b6* r6*", ["C72"] = "b4 r4 | b2* r5*", ["C73"] = "r4* r4* | r4* b2", ["C74"] = "b4 | b2* r5*",
-            ["C80"] = "b1* r6* | b2* r5*", ["C81"] = "b1 r2 b4 b6", ["C82"] = "r4* b4* b4* b2* b2*", ["C83"] = "b1 r2 b3 b4 b5", ["C84"] = "r3* b3* b5",
+            ["C80"] = "b1* r6* b2* r5*", ["C81"] = "b1 r2 b4 b6", ["C82"] = "r4* b4* b4* b2* b2*", ["C83"] = "b1 r2 b3 b4 b5", ["C84"] = "r3* b3* b5",
             ["C85"] = "r3* b3* b3* b5", ["C86"] = "r2* b2* b5* b5*", ["C87"] = "r4 b4 b4 b4* b4*", ["C88"] = "b1 r3 b4 b6", ["C89"] = "b3g* r5 b2g*", ["C91"] = "b2 r6 b1",
             ["C104"] = "r2 b5 r3", ["C105"] = "r2 r5 b3 b4", ["C106"] = "b2* r5 b2*", ["C107"] = "b3 r4* b2", ["C108"] = "b6* r2 b4", ["C109"] = "b2 r5* b3",
             ["C117"] = "b2 r4 b5 > b2g* r4 b5g*", ["C117#2"] = "b2 r4 b5 > b2g* r4g* b5g*", ["C122"] = "b2 r4 > b5* r5*", ["C123"] = "b1 r4 b6 > b2* r3* b4*",

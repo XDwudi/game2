@@ -84,7 +84,7 @@ namespace DiceCraft.Tests
                     foreach (var dot in dots)
                     {
                         var image = dot.GetComponent<Image>();
-                        Assert.That(image.color, Is.EqualTo(face.baseColor=="red" ? UiKit.Red : UiKit.Blue));
+                        Assert.That(PipReads119(image.color, face.baseColor), Is.True, face.faceId+" "+image.color); // V1.1.9: as dark as the numerals
                         bool diamond = assist && face.baseColor=="blue";
                         Assert.That(Mathf.Abs(Mathf.DeltaAngle(dot.eulerAngles.z, diamond ? 45 : 0)), Is.LessThan(.05f));
                         Assert.That(image.sprite, Is.EqualTo(diamond ? null : UiKit.Template("ui_pip_dot")));
@@ -101,8 +101,8 @@ namespace DiceCraft.Tests
             }
             app.ShowHandbook();
             Click("HandbookRules09");
-            var lines = app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false);
-            Assert.That(lines.Any(t => t.name.StartsWith("Rule09Body") && t.text.Replace("\n","").Contains(marker.Replace("\n",""))), Is.True);
+            // V1.1.9 (D): the mark is explained by the rule word of the weight.
+            Assert.That(HandbookTerm119("权重"), Does.Contain("右下角有小三角的面，更容易掷出。"));
         }
     }
 }

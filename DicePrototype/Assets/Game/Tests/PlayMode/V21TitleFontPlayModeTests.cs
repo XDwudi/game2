@@ -167,6 +167,8 @@ namespace DiceCraft.Tests
             string p = parent.name;
             switch (label.name)
             {
+                // V1.1.9 (A2): the title face of the deco style draws "于" and "手" without their hooks; a title with one of them keeps the text face.
+                case "DialogTitle" when app.ThemeId11 == "deco" && label.text.IndexOfAny(new[] { '于', '手' }) >= 0: return TextRole.None;
                 case "DialogTitle": case "ShopTitle": case "EndTitle": return TextRole.ScreenTitle;
                 case "Cleared" when p == "Rewards": return TextRole.ScreenTitle;
                 case "StageCardTitle11": case "ControllerShelfTitle": case "HandsTitle117":
@@ -246,13 +248,15 @@ namespace DiceCraft.Tests
                 return;
             }
             HashSet<TMP_FontAsset> chain = null;
+            // V1.1.9: a label with a preprocessor (the numbers of a rule set apart) lays out the text that one returns; the indices point into it.
+            string source = label.textPreprocessor != null ? label.textPreprocessor.PreprocessText(label.text) : label.text;
             foreach (var c in printed)
             {
                 if (c.elementType == TMP_TextElementType.Sprite)
                 {
                     // TMP maps an explicit <sprite> tag to a sprite character, not to the source '<'.
-                    if (label.richText && c.index >= 0 && c.index + 7 < label.text.Length &&
-                        string.Compare(label.text, c.index, "<sprite", 0, 7, StringComparison.OrdinalIgnoreCase) == 0 &&
+                    if (label.richText && c.index >= 0 && c.index + 7 < source.Length &&
+                        string.Compare(source, c.index, "<sprite", 0, 7, StringComparison.OrdinalIgnoreCase) == 0 &&
                         c.textElement is TMP_SpriteCharacter sprite && sprite.textAsset is TMP_SpriteAsset atlas &&
                         atlas.spriteCharacterTable.Contains(sprite)) continue;
                     failures.Add(path + " FW-03 unexpected sprite at source index " + c.index);
@@ -260,8 +264,8 @@ namespace DiceCraft.Tests
                 }
                 // TMP overwrites c.character with its missing-glyph replacement, but c.index still refers
                 // to the original UTF-16 string, including any <size>, <b> or <mspace> tags before the glyph.
-                if (c.index < 0 || c.index >= label.text.Length) { failures.Add(path + " FW-03 missing source index"); continue; }
-                uint scalar = (uint)char.ConvertToUtf32(label.text, c.index);
+                if (c.index < 0 || c.index >= source.Length) { failures.Add(path + " FW-03 missing source index"); continue; }
+                uint scalar = (uint)char.ConvertToUtf32(source, c.index);
                 // This score-summary role intentionally allows its last rendered glyph to be an ellipsis.
                 if (label.overflowMode == TextOverflowModes.Ellipsis && label.isTextTruncated &&
                     c.index == printed[printed.Count-1].index && c.textElement?.unicode == 0x2026) scalar = 0x2026;

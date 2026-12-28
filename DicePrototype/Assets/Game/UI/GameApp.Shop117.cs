@@ -623,7 +623,7 @@ namespace DiceCraft
         {
             Color pip=f.baseColor=="red"?UiKit.Red:UiKit.Blue;bool diamond=colorAssist07&&f.baseColor!="red";
             float dot=Mathf.Max(5,tile*.21f);
-            for(int i=0;i<8&&Contrast11(pip,UiKit.Paper)<MinContrast11;i++)pip=Color.Lerp(pip,Color.black,.06f); // V1.1.9: larger and as dark as the numerals beside them
+            for(int i=0;i<12&&Contrast11(pip,UiKit.Paper)<MinContrast11;i++)pip=Color.Lerp(pip,Color.black,.06f); // V1.1.9: larger and as dark as the numerals beside them
             void Pip(float px,float py)
             {
                 var p=UiKit.Box(t,"Pip"+px.ToString("0.00",CultureInfo.InvariantCulture)+"_"+py.ToString("0.00",CultureInfo.InvariantCulture),tile*px-dot*.5f,tile*py-dot*.5f,dot,dot,pip);

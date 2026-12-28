@@ -159,14 +159,15 @@ namespace DiceCraft.Tests
         [UnityTest] public IEnumerator PLAY_V11_TEXT_HandbookScoringOrderIncludesItemAndBossFactors()
         {
             Click("MenuHandbook");Click("HandbookRules09");
-            // V1.1.8 (DEEP_PAGES 3.3): the order is a line of blocks with one hand worked out. An item's ×2 and a boss's half are
+            // V1.1.8 (DEEP_PAGES 3.3): the order is a line of blocks with one hand worked out. V1.1.9 (D): from top to bottom, each with its sign. An item's ×2 and a boss's half are
             // written on the item and on the boss; the score details of a hand list them where they are applied.
             var blocks=Enumerable.Range(0,6).Select(i=>FindActive<RectTransform>("ScoreFactor118_"+i)).ToArray();
             string Part(int i,string part)=>blocks[i].Find(part).GetComponent<TextMeshProUGUI>().text.Replace("\n","");
             Assert.That(blocks.Select((b,i)=>Part(i,"Name")),Is.EqualTo(new[]{"基础分","牌型倍率","红组倍率","加成","得分倍率","得分"}));
-            for(int i=1;i<blocks.Length;i++)Assert.That(V06ScreenRect(blocks[i]).xMin,Is.GreaterThan(V06ScreenRect(blocks[i-1]).xMax),"The blocks stand in the order they are multiplied.");
-            decimal product=1;for(int i=0;i<5;i++)product*=decimal.Parse(Part(i,"Value"),System.Globalization.CultureInfo.InvariantCulture);
-            Assert.That(Part(5,"Value"),Is.EqualTo(decimal.Floor(product).ToString(System.Globalization.CultureInfo.InvariantCulture)),"The example is worked out right.");
+            for(int i=1;i<blocks.Length;i++)Assert.That(V06ScreenRect(blocks[i]).yMax,Is.LessThan(V06ScreenRect(blocks[i-1]).yMin),"The blocks stand in the order they are multiplied, from top to bottom.");
+            Assert.That(Enumerable.Range(0,6).Select(i=>Part(i,"Value").Substring(0,2)),Is.EqualTo(new[]{Part(0,"Value").Substring(0,2),"× ","× ","× ","× ","= "}));string Number(int i)=>Part(i,"Value").TrimStart('×','=',' ');
+            decimal product=1;for(int i=0;i<5;i++)product*=decimal.Parse(Number(i),System.Globalization.CultureInfo.InvariantCulture);
+            Assert.That(Number(5),Is.EqualTo(decimal.Floor(product).ToString(System.Globalization.CultureInfo.InvariantCulture)),"The example is worked out right.");
             Assert.That(Part(5,"Note"),Does.Contain("去掉小数"));
             foreach(var label in app.canvas.GetComponentsInChildren<TextMeshProUGUI>(false))Assert.That(label.text,Does.Not.Contain("控制器"),"D2: the cards are called 卡牌.");
             Click("CloseDialog");yield return null;

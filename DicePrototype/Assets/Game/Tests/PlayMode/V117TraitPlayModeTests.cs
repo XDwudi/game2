@@ -166,16 +166,21 @@ namespace DiceCraft.Tests
             .SelectMany(name => app.canvas.GetComponentsInChildren<Button>(false).Where(b => b.name == name)).Select(b => (RectTransform)b.transform).ToArray();
         private RectTransform[] TraitCards117() => app.canvas.GetComponentsInChildren<Button>(false).Where(b => b.name == GameApp.TraitCardName117).Select(b => (RectTransform)b.transform).ToArray();
 
-        /// <summary>The trait card on a page with held cards: one, at the left end of the row, no larger than a card, with its tag
+        /// <summary>The trait card on a page with held cards: one, at the left end of the row, no larger than a card (or, beside two rows of cards, as high as both and narrower than a card), with its tag
         /// and its card's name and words, nothing of a card that is held (number, rarity, "唯一", price), every glyph whole.</summary>
         private void CheckTraitCard117(string scope, List<string> errors)
         {
             Canvas.ForceUpdateCanvases(); var state = app.Session.State; var cards = TraitCards117();
             if (cards.Length != 1) { errors.Add(scope + ": " + cards.Length + " trait cards"); return; }
             var card = cards[0]; var box = V06ScreenRect(card); var held = HeldCards117(); float unit = app.canvas.scaleFactor;
-            foreach (var other in held.Select(V06ScreenRect))
+            // V1.1.9 (B1): cards that would get too narrow beside the trait stand in two rows, so that ten of them fit; the trait card is beside both rows
+            // (the second may hold empty places alone).
+            var boxes = held.Select(V06ScreenRect).ToArray(); var row = boxes.Concat(app.canvas.GetComponentsInChildren<RectTransform>(false).Where(t => held.Length > 0 && t.name.StartsWith("ControllerEmpty", StringComparison.Ordinal)).Select(V06ScreenRect)).ToArray();
+            bool two = row.Length > 0 && row.Max(b => b.yMax) - row.Min(b => b.yMax) > 40 * unit; float rows = two ? 244 * unit : 0;
+            if (two && Mathf.Abs(box.height - rows) > 2) errors.Add(scope + ": the trait card " + box + " is not as high as the two rows, " + rows);
+            foreach (var other in boxes)
             {
-                if (box.width > other.width + 1 || box.height > other.height + 1) errors.Add(scope + ": the trait card " + box + " is larger than a card " + other);
+                if (box.width > other.width + 1 || !two && box.height > other.height + 1) errors.Add(scope + ": the trait card " + box + " is larger than a card " + other);
                 if (W13Overlap(box, other)) errors.Add(scope + ": the trait card " + box + " overlaps a card " + other);
                 if (other.xMin < box.xMin - 1 || Mathf.Abs(other.yMax - box.yMax) < 2 && other.xMin < box.xMax || other.yMax > box.yMax + 1) errors.Add(scope + ": a card " + other + " stands before the trait card " + box);
             }
@@ -383,7 +388,7 @@ namespace DiceCraft.Tests
                         CheckTraitCard117(scope, errors); if (TraitCards117().Length != 1) continue; var card = V06ScreenRect(TraitCards117().Single());
                         if (Mathf.Abs(card.xMin - row.xMin) > 1) errors.Add(scope + ": the trait card is not at the left end"); if (empty != null && W11bGlyphRects(empty).Min(g => g.xMin) < card.xMax + 4 * unit) errors.Add(scope + ": the line does not stand right of the trait card");
                         Click(GameApp.TraitCardName117); yield return Art073Settle(.3f); string definition = app.Session.State.trait.definitionId;
-                        var texts = Texts117(FindActive<RectTransform>("Dialog")); Assert.That(texts, Does.Contain(TraitView117.Name(app.Config, definition)), scope); Assert.That(texts, Does.Contain(GameApp.TraitRule117), scope); Assert.That(texts, Does.Contain(CardEffect117(definition)), scope);
+                        var texts = Texts117(FindActive<RectTransform>("Dialog")); Assert.That(texts, Does.Contain(TraitView117.Name(app.Config, definition)), scope); Assert.That(texts, Does.Contain(GameApp.TraitRule117), scope); Assert.That(EffectMissing119(PageText119(), CardEffect117(definition), "SkillBody"), Is.Empty, scope); // V1.1.9: the effect in parts
                         Assert.That(HasActive("SellController") || HasActive("HeldRule"), Is.False, scope); Click("CloseDialog"); yield return Art073Settle(.2f);
                     }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));

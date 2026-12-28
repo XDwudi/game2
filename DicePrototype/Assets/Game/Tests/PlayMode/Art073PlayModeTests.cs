@@ -56,7 +56,7 @@ namespace DiceCraft.Tests
             Assert.That(app.UiDice073.ActiveVisualCount,Is.EqualTo(dice.Length));
             Assert.That(app.UiDiceLayer073.Image.enabled,Is.True);
             Assert.That(app.UiDiceLayer073.Texture.width,Is.EqualTo(Screen.width));Assert.That(app.UiDiceLayer073.Texture.height,Is.EqualTo(Screen.height));
-            Assert.That(app.canvas.GetComponentsInChildren<RectTransform>(false).Any(r=>r.name=="ExampleFace"),Is.False,"V73-F: no flat face tile in the dice library.");
+            Assert.That(app.canvas.GetComponentsInChildren<RectTransform>(false).Any(r=>r.name=="ExampleFace"||r.name=="Die119"),Is.False,"V73-F: no flat face tile and no example picture in the dice library.");
             Assert.That(app.table.GetFaceOrientation("$die-preview"),Is.Not.Null,"The large die is the real table die.");
             // Each face button turns the real die until that physical face looks at the player.
             for(int face=0;face<6;face++)
@@ -162,7 +162,7 @@ namespace DiceCraft.Tests
             Assert.That(counter.Concat(strip).All(v=>v.IsShown),Is.True);
             Assert.That(app.UiDice073.ActiveVisualCount,Is.EqualTo(forSale+owned));
             foreach(string place in new[]{"DiceCounter","OwnedStrip"})
-                Assert.That(FindActive<RectTransform>(place).GetComponentsInChildren<RectTransform>(false).Any(r=>r.name=="ExampleFace"||r.name.StartsWith("PreviewFace",StringComparison.Ordinal)),Is.False,"V73-F: "+place);
+                Assert.That(FindActive<RectTransform>(place).GetComponentsInChildren<RectTransform>(false).Any(r=>r.name=="ExampleFace"||r.name=="Die119"||r.name.StartsWith("PreviewFace",StringComparison.Ordinal)),Is.False,"V73-F: "+place);
             // A die on the counter turns under a drag and opens its candidate sheet on a click.
             var sale=counter[0];Quaternion pose=sale.Rotation;
             ExecuteEvents.Execute(sale.gameObject,new PointerEventData(EventSystem.current){button=PointerEventData.InputButton.Left},ExecuteEvents.beginDragHandler);

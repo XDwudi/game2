@@ -121,7 +121,7 @@ namespace DiceCraft.Tests
         }
         /// <summary>Hovers <paramref name="anchor"/> through its Art07HoverTip and checks that the tooltip shows a text
         /// containing <paramref name="expected"/>, on screen.</summary>
-        private IEnumerator V112Hover(Component anchor,string expected,string at,List<string> failures)
+        private IEnumerator V112Hover(Component anchor,string expected,string at,List<string> failures,params string[] also)
         {
             var tip=anchor==null?null:anchor.GetComponent<Art07HoverTip>();
             if(tip==null){failures.Add(at+": no hover");yield break;}
@@ -142,6 +142,12 @@ namespace DiceCraft.Tests
                 var text=tooltip.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t=>t.text.Replace("\n","").Contains(expected)); // V1.1.8: a tooltip breaks its lines at words
                 if(text==null)failures.Add(at+": the tooltip does not say '"+expected+"'");
                 else V112Visible(text,V112Inside(tooltip),at+" tooltip",failures);
+                // V1.1.9: the numbers of a change stand in blocks of their own.
+                foreach(string more in also)
+                {
+                    var part=tooltip.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t=>t.text==more);
+                    if(part==null)failures.Add(at+": the tooltip has no block '"+more+"'");else V112Visible(part,V112Inside(tooltip),at+" tooltip "+more,failures);
+                }
             }
             tip.OnPointerExit(pointer);
             deadline=Time.realtimeSinceStartupAsDouble+2;
@@ -250,14 +256,11 @@ namespace DiceCraft.Tests
                     foreach(int font in new[]{100})
                     {
                         RefreshLayout11();Click("Handbook");Click("HandbookRules09");yield return W11Settle();
-                        var title=V112Overlay.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t=>t.name.StartsWith("Rule09Title",StringComparison.Ordinal)&&t.text=="本章首领 · "+def.displayName);
-                        if(title==null)failures.Add(font+" "+id+": the handbook has no row for the chapter's boss");
-                        else
-                        {
-                            var body=V112Child(title.transform.parent,"Rule09Body"+title.name.Substring("Rule09Title".Length));
-                            if(body==null||!body.text.Replace("\n","").EndsWith(hint.Replace("\n",""),StringComparison.Ordinal))failures.Add(font+" "+id+": the handbook row does not end with its hint: '"+body?.text+"'");
-                            else{V112ScrollTo(body.rectTransform);V112Visible(body,V06ScreenRect(body.rectTransform.parent as RectTransform),font+" "+id+" handbook",failures);}
-                        }
+                        // V1.1.9 (D): the boss is one of the rule words; its hint is a sentence of its own.
+                        string said=HandbookTerm119("本章首领",def.displayName);yield return W11Settle();
+                        var body=V112Overlay.GetComponentsInChildren<TextMeshProUGUI>(false).FirstOrDefault(t=>t.name.StartsWith("TermLine119_",StringComparison.Ordinal)&&t.text.Replace("\n","")==hint.Replace("\n",""));
+                        if(body==null)failures.Add(font+" "+id+": the handbook does not give the boss's hint: '"+said+"'");
+                        else V112Visible(body,V06ScreenRect(body.rectTransform.parent as RectTransform),font+" "+id+" handbook",failures);
                         W11Invoke("CloseModal");yield return null;
                     }
                     Click("LeaveShop");yield return WaitForIdle();
@@ -730,7 +733,7 @@ namespace DiceCraft.Tests
                 var blue=app.canvas.GetComponentsInChildren<RectTransform>(false).First(t=>t.name=="Product_w7-blue").Find("Inspect");
                 // p1.1.5 (T-031): the change at level 0 from the configuration (全蓝 +1 -> +2; p1.1.4 "加成 +0.25 -> +0.75").
                 var blueColour=app.Config.Color("all_blue");
-                yield return V112Hover(blue,"升到 1 级 · "+Term+" +"+PlayerNumberFormat.Ratio(blueColour.baseAdd100,100)+" → +"+PlayerNumberFormat.Ratio(blueColour.baseAdd100+blueColour.addPerLevel100,100),"blue hover",failures);
+                yield return V112Hover(blue,"升到 1 级 · "+Term,"blue hover",failures,"+"+PlayerNumberFormat.Ratio(blueColour.baseAdd100,100),"+"+PlayerNumberFormat.Ratio(blueColour.baseAdd100+blueColour.addPerLevel100,100));
             }
         }
     }

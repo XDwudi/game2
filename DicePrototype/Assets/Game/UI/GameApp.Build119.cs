@@ -8,8 +8,8 @@ using UnityEngine.UI;
 
 namespace DiceCraft
 {
-    // V1.1.9 (docs/specs/v119/DEV_PLAN.md B2): everything the run is built from on one page. It is the page behind "全部 N 张" and
-    // the page "查看构筑" at the end of a run: the cards as they look on the table, ten places, at the right the trait, the
+    // V1.1.9 (docs/specs/v119/DEV_PLAN.md B2): everything the run is built from on one page. It is the page behind "我的构筑" on the
+    // table and before a stage, and the page "查看构筑" at the end of a run: the cards as they look on the table, ten places, at the right the trait, the
     // items and the hands that were raised, each by its dice.
     public sealed partial class GameApp
     {
@@ -21,6 +21,26 @@ namespace DiceCraft
         {
             var back = pageBack119; if (back == null) return;
             UiKit.Button(panel, "PageBack119", "返回构筑", width - 88 - 16 - 208, 12, 208, 64, () => { pageBack119 = null; back(); });
+        }
+
+        /// <summary>The button that opens the page: on the table beside 查看骰子, and on the page before a stage.</summary>
+        private void DrawViewBuild119(float x, float y, float w, float h)
+        {
+            var button = SolidButton11(main, "ViewBuild119", "我的构筑", x, y, w, h, () => { if (!modal && !IsBusy) ShowControllerOrder(); }, !IsBusy, 22);
+            const float mark = 34; var label = IconLabel119(button, w); float left = 14;
+            if (w > 240)
+            {
+                // On the wide button the picture stands beside the words, both in the middle.
+                float text = Mathf.Ceil(PreferredWidth11(label.text, label.fontSize)) + 4; left = Mathf.Floor((w - mark - 12 - text) * .5f); label.alignment = TextAlignmentOptions.MidlineLeft;
+                label.rectTransform.anchoredPosition = new Vector2(left + mark + 12, label.rectTransform.anchoredPosition.y); label.rectTransform.sizeDelta = new Vector2(text, label.rectTransform.sizeDelta.y);
+            }
+            Glyph119(button.transform, "Icon119", "card", left, (h - mark) * .5f, mark, label.color);
+        }
+        /// <summary>The label of a half-width button in the middle of what its picture leaves.</summary>
+        private static TextMeshProUGUI IconLabel119(Button button, float w)
+        {
+            var label = NoWrap11(button.transform.Find("Label").GetComponent<TextMeshProUGUI>()); var r = label.rectTransform;
+            r.anchoredPosition = new Vector2(52, r.anchoredPosition.y); r.sizeDelta = new Vector2(w - 60, r.sizeDelta.y); return label;
         }
 
         private const int BuildPlaces119 = 10;

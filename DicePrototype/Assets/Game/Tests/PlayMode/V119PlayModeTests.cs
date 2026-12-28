@@ -95,6 +95,97 @@ namespace DiceCraft.Tests
             finally { UnityEngine.Object.Destroy(texture); }
         }
 
+        // ---------------------------------------------------------------- shared with the older tests
+        /// <summary>What the handbook says of a rule word: its sentences one after another. The page of the rules is open; the word is
+        /// clicked, and the page then explains it (<paramref name="of"/>: the boss's name after "本章首领").</summary>
+        private string HandbookTerm119(string name, string of = null)
+        {
+            var cell = app.canvas.GetComponentsInChildren<Button>(false).Single(b => b.name.StartsWith("Term119_", StringComparison.Ordinal) && b.transform.Find("Name").GetComponent<TextMeshProUGUI>().text == name); Click(cell.name);
+            Assert.That(FindActive<TextMeshProUGUI>("TermTitle119").text, Is.EqualTo(of == null ? name : name + " · " + of));
+            return string.Concat(FindActive<RectTransform>("HandbookDetail118").GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => Regex.IsMatch(t.name, @"^TermLine119_\d+$")).OrderBy(t => int.Parse(t.name.Substring("TermLine119_".Length))).Select(t => t.text.Replace("\n", "")));
+        }
+        /// <summary>Waits until the hover has faded in: a sheet that is still clear is no paper under its words.</summary>
+        private IEnumerator SheetOpen119()
+        {
+            double limit = Time.unscaledTimeAsDouble + 2; while (FindActive<Art07PanelMotion>("ContentTooltip").IsPlaying && Time.unscaledTimeAsDouble < limit) yield return null;
+            Assert.That(FindActive<Art07PanelMotion>("ContentTooltip").Alpha, Is.EqualTo(1f), "the hover is open"); Canvas.ForceUpdateCanvases();
+        }
+        /// <summary>WholeTexts117 for a page with a scrolled paper: what stands beside it at once, what is on it while it is scrolled from top to foot;
+        /// a line that is never seen whole is an error.</summary>
+        private IEnumerator WholePage119(RectTransform page, string scope, List<string> errors)
+        {
+            void Check(IEnumerable<TextMeshProUGUI> labels)
+            {
+                var order = app.canvas.GetComponentsInChildren<Graphic>(false);
+                foreach (var t in labels) { W13GlyphCheck(t, scope, order, errors); if (t.fontSize * t.rectTransform.lossyScale.y < 13 - .01f) errors.Add(scope + ": " + t.name + " '" + t.text + "' is " + t.fontSize * t.rectTransform.lossyScale.y + " px"); }
+            }
+            Canvas.ForceUpdateCanvases(); var all = page.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => t.isActiveAndEnabled && t.color.a > .05f && !string.IsNullOrWhiteSpace(t.text)).ToArray(); Check(all.Where(t => t.GetComponentInParent<ScrollRect>() == null));
+            foreach (var scroll in page.GetComponentsInChildren<ScrollRect>(false))
+            {
+                var left = all.Where(t => t.GetComponentInParent<ScrollRect>() == scroll).ToList(); float room = scroll.viewport.rect.height, past = Mathf.Max(0, scroll.content.rect.height - room); int stops = past < .5f ? 1 : Mathf.CeilToInt(past / (room * .5f)) + 1;
+                for (int i = 0; i < stops && left.Count > 0; i++)
+                {
+                    scroll.verticalNormalizedPosition = stops == 1 ? 1 : 1 - i / (stops - 1f); yield return null; Canvas.ForceUpdateCanvases(); var view = V06ScreenRect(scroll.viewport);
+                    var seen = left.Where(t => W11bGlyphRects(t).All(g => Inside115(g, view, .5f))).ToArray(); Check(seen); left.RemoveAll(t => seen.Contains(t));
+                }
+                errors.AddRange(left.Select(t => scope + ": " + t.name + " '" + t.text + "' is never seen whole on the scrolled paper")); scroll.verticalNormalizedPosition = 1; yield return null;
+            }
+        }
+        private static Image FaceLayer119(RectTransform tile, string name) => tile.Cast<Transform>().Where(t => t.name == name && t.gameObject.activeSelf).Select(t => t.GetComponent<Image>()).FirstOrDefault(i => i != null && i.isActiveAndEnabled);
+        /// <summary>V1.1.9 (D): a six-sided face drawn flat is a picture of its body with a line around it, both as large as the tile, and a gold
+        /// rim when the face is gold, never otherwise. What is wrong, or null.</summary>
+        private static string FaceBodyWrong119(RectTransform tile, bool gold)
+        {
+            foreach (string name in gold ? new[] { "FacePaper117", "GoldRim119", "FaceLine119" } : new[] { "FacePaper117", "FaceLine119" })
+            {
+                var layer = FaceLayer119(tile, name); if (layer == null || layer.sprite == null) return "has no " + name;
+                if ((layer.rectTransform.rect.size - tile.rect.size).magnitude > .01f || layer.rectTransform.anchoredPosition.magnitude > .01f) return name + " does not cover the face";
+            }
+            if (!gold && FaceLayer119(tile, "GoldRim119") != null) return "a plain face has a gold rim";
+            if (gold && ((Vector4)(FaceLayer119(tile, "GoldRim119").color - UiKit.Gold)).magnitude > .01f) return "its rim is not gold";
+            if (tile.GetComponentsInChildren<Transform>(false).Any(t => t.name == "GoldRim14")) return "has the ring drawn over it";
+            return null;
+        }
+        /// <summary>The line of such a face as it is in the frame: from each side inwards, on at least 80 % of the middle half, a pixel darker than the
+        /// page and than the face behind it; or the face itself stands out from a dark page. What is wrong, or null.</summary>
+        private static string FaceEdgeWrong119(Texture2D shot, RectTransform tile, bool gold)
+        {
+            var box = V06ScreenRect(tile); int x0 = Mathf.RoundToInt(box.xMin), x1 = Mathf.RoundToInt(box.xMax), y0 = Mathf.RoundToInt(box.yMin), y1 = Mathf.RoundToInt(box.yMax), w = x1 - x0, h = y1 - y0;
+            if (x0 < 1 || y0 < 1 || x1 > shot.width - 1 || y1 > shot.height - 1) return "leaves the window " + box;
+            foreach (var (side, across, forward) in new[] { ("bottom", false, true), ("top", false, false), ("left", true, true), ("right", true, false) })
+            {
+                int length = across ? h : w, depth = Mathf.Max(2, Mathf.FloorToInt((across ? w : h) * .17f)), seen = 0, asked = 0;
+                for (int k = length / 4; k < length * 3 / 4; k++)
+                {
+                    float Read(int d) => across ? Luma115(shot.GetPixel(forward ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + d : y1 - 1 - d));
+                    float page = Read(-1); int line = Enumerable.Range(0, depth + 1).OrderBy(Read).First(); float body = Enumerable.Range(line + 1, 3).Max(Read); asked++;
+                    if (page - Read(line) >= .08f && body - Read(line) >= (gold ? .08f : .2f) || Mathf.Abs(body - page) >= .2f) seen++;
+                }
+                if (seen < .8f * asked) return "its " + side + " edge shows on " + seen + " of " + asked + " lines, " + w + "x" + h + " px";
+            }
+            return null;
+        }
+        private IEnumerator FacesDrawn119(string where, IEnumerable<(RectTransform tile, bool gold)> faces, List<string> errors)
+        {
+            Canvas.ForceUpdateCanvases(); yield return new WaitForEndOfFrame(); var shot = ScreenCapture.CaptureScreenshotAsTexture();
+            try { foreach (var (tile, gold) in faces) if ((FaceBodyWrong119(tile, gold) ?? FaceEdgeWrong119(shot, tile, gold)) is string wrong) errors.Add(where + " " + tile.name + ": " + wrong); }
+            finally { UnityEngine.Object.Destroy(shot); }
+        }
+        /// <summary>A pip of a drawn face: in the hue of its colour and readable on the paper of the face.</summary>
+        private static bool PipReads119(Color pip, string colour)
+        {
+            Color.RGBToHSV(pip, out float hue, out float strength, out _); Color.RGBToHSV(colour == "red" ? UiKit.Red : UiKit.Blue, out float want, out _, out _);
+            return strength > .25f && Mathf.Abs(Mathf.DeltaAngle(hue * 360, want * 360)) < 2 && GameApp.Contrast11(pip, UiKit.Paper) >= GameApp.MinContrast11;
+        }
+        [Serializable] private sealed class SaveEnvelope119 { public int schema; public string config, sha256, payload; }
+        /// <summary>Writes a save again as V1.1.8 wrote it: every field spelled out, an absent submission as an empty object.</summary>
+        private void SpellOutSave119(string file)
+        {
+            var state = new AtomicSaveStore(file, app.Config, SaveSlotPolicy.Normal).Load(); Assert.That(state, Is.Not.Null); string payload = JsonUtility.ToJson(state), sha;
+            using (var hash = System.Security.Cryptography.SHA256.Create()) sha = BitConverter.ToString(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(payload))).Replace("-", "").ToLowerInvariant();
+            File.WriteAllText(file, JsonUtility.ToJson(new SaveEnvelope119 { schema = app.Config.saveSchemaVersion, config = app.Config.configVersion, sha256 = sha, payload = payload }));
+        }
+
         // ---------------------------------------------------------------- C: hovers and pages
         /// <summary>V3: every card at one star and as a diamond: its hover has the card's name, its rarity, every number and condition of
         /// its effect, its tips a row each; every glyph is drawn, on the paper, inside the window, over nothing.</summary>
@@ -110,7 +201,7 @@ namespace DiceCraft.Tests
                     foreach (var card in app.Session.State.controllers)
                     {
                         string id = card.definitionId, scope = id + "#" + star, effect = star == 2 ? catalog[id].diamond.effect : catalog[id].effect; var tips = star == 2 ? catalog[id].diamond.tips : catalog[id].tips; seen++;
-                        var sheet = Hover116(card.instanceId); var labels = sheet.GetComponentsInChildren<TextMeshProUGUI>(false); var values = labels.Where(t => t.transform.parent == sheet && Regex.IsMatch(t.name, @"^State\d*$")).ToArray();
+                        var sheet = Hover116(card.instanceId); yield return SheetOpen119(); var labels = sheet.GetComponentsInChildren<TextMeshProUGUI>(false); var values = labels.Where(t => t.transform.parent == sheet && Regex.IsMatch(t.name, @"^State\d*$")).ToArray();
                         string first = EffectPlan119(effect, "Description").Where(r => r.lead).Select(r => r.text).FirstOrDefault(), now = values.Length == 0 ? null : values[0].text;
                         string missing = EffectMissing119(sheet, effect, "Description", first != null && now != null && Regex.Match(first, @"^\D*").Value == Regex.Match(now, @"^\D*").Value ? now : null); if (missing.Length > 0) errors.Add(scope + ": " + missing);
                         if (Row116(sheet, "Name") != app.Config.Controller(id).displayName) errors.Add(scope + ": the head reads " + Row116(sheet, "Name"));
@@ -128,6 +219,35 @@ namespace DiceCraft.Tests
             Assert.That(seen, Is.EqualTo(2 * catalog.Count)); Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
+        /// <summary>The hover of a hand or a colour to upgrade, on the shelf and in the boss's loot (review of 34c88b70d, M1 and M2): the level, the
+        /// number before and after in blocks, then the rule; nothing says that it is forbidden.</summary>
+        [UnityTest, Timeout(300000)] public IEnumerator PLAY_V119_C_AnUpgradesHoverSaysTheChangeAndItsRule()
+        {
+            var errors = new List<string>(); string[] wanted = { "pair", "all_blue", "scatter" };
+            foreach (string place in new[] { "loot", "shop" })
+            {
+                RunState state;
+                if (place == "loot")
+                {
+                    state = LootShop24("L3"); var group = GroupOffers24(state);
+                    for (int i = 0; i < 3; i++) { group[i].contentId = wanted[i]; group[i].basePrice = app.Config.colorDefinitions.Any(c => c.id == wanted[i]) ? app.Config.Color(wanted[i]).baseUpgradePrice : app.Config.Hand(wanted[i]).baseUpgradePrice; }
+                }
+                else { state = ShopBoundaryFixture(); state.shop.offers.Clear(); foreach (string id in wanted.Take(2)) AddBoundaryOffer(state, id, "hand_upgrade", id); }
+                yield return W14Load(state); yield return Art073Settle(.3f); int seen = 0;
+                foreach (var offer in app.Session.State.shop.offers.Where(o => o.category == "hand_upgrade" && wanted.Contains(o.contentId)))
+                {
+                    seen++; string scope = place + " " + offer.contentId; var good = app.canvas.GetComponentsInChildren<Button>(false).First(b => b.name == "Product_" + offer.offerId); var tip = good.GetComponent<Art07HoverTip>() ?? good.GetComponentInChildren<Art07HoverTip>(false);
+                    tip.show(); yield return SheetOpen119(); var sheet = FindActive<RectTransform>("ContentTooltip"); var texts = sheet.GetComponentsInChildren<TextMeshProUGUI>(false); string Text(string name) => texts.FirstOrDefault(t => t.name == name)?.text.Replace("\n", "");
+                    if (texts.Any(t => t.name.StartsWith("NotNow119", StringComparison.Ordinal))) errors.Add(scope + ": says it is forbidden: " + Text("NotNow119_0"));
+                    if (Text("Description")?.StartsWith("升到 ", StringComparison.Ordinal) != true || string.IsNullOrEmpty(Text("DescriptionFrom")) || string.IsNullOrEmpty(Text("DescriptionTo")) || Text("DescriptionFrom") == Text("DescriptionTo")) errors.Add(scope + ": the change reads " + Text("Description") + " / " + Text("DescriptionFrom") + " / " + Text("DescriptionTo"));
+                    if (place == "shop" && Text("Tip114_0")?.Contains("最高 " + (app.Config.colorDefinitions.Any(c => c.id == offer.contentId) ? app.Config.maxColorLevel : app.Config.Hand(offer.contentId).maxLevel) + " 级") != true) errors.Add(scope + ": the rule reads " + Text("Tip114_0"));
+                    WholeTexts117(sheet, scope, errors); yield return Shot119("upgrade-" + place + "-" + offer.contentId); tip.hide(); Canvas.ForceUpdateCanvases(); yield return null;
+                }
+                Assert.That(seen, Is.EqualTo(place == "loot" ? 3 : 2), place);
+            }
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+
         /// <summary>V3, V4: the page of a card in the six styles: its effect in parts, every glyph whole; the words of the rules under the card
         /// lead to the handbook and the handbook leads back to the same page.</summary>
         [UnityTest, Timeout(600000)] public IEnumerator PLAY_V119_D_ATermOfACardsPageOpensTheHandbookAndLeadsBack()
@@ -142,7 +262,7 @@ namespace DiceCraft.Tests
                     string title = DialogLabel("DialogTitle"), missing = EffectMissing119(PageText119(), card.star == 2 ? catalog[id].diamond.effect : catalog[id].effect, "SkillBody"); if (missing.Length > 0) errors.Add(scope + ": " + missing);
                     var chips = FindActive<RectTransform>("Dialog").GetComponentsInChildren<Button>(false).Where(b => b.name.StartsWith("TermChip119_", StringComparison.Ordinal)).ToArray(); Assert.That(chips, Is.Not.Empty, scope);
                     foreach (var chip in chips) if (V06ScreenRect((RectTransform)chip.transform).height < 39.5f) errors.Add(scope + ": " + chip.name + " is " + V06ScreenRect((RectTransform)chip.transform).height + " px high");
-                    WholeTexts117(FindActive<RectTransform>("DetailCard").parent, scope, errors); yield return Shot119("page-" + theme + "-" + id);
+                    yield return Shot119("page-" + theme + "-" + id); yield return WholePage119(FindActive<RectTransform>("Dialog"), scope, errors);
                     string word = chips[0].transform.Find("Name").GetComponent<TextMeshProUGUI>().text; chips[0].onClick.Invoke(); yield return Settle116(true, true);
                     Assert.That(FindActive<TextMeshProUGUI>("TermTitle119").text, Is.EqualTo(word), scope); Assert.That(HasActive("DetailCard"), Is.False, scope); WholeTexts117(FindActive<RectTransform>("HandbookDetail118"), scope + " term", errors);
                     Click("HandbookBack119"); yield return Settle116(true, true); Assert.That(DialogLabel("DialogTitle"), Is.EqualTo(title), scope); Assert.That(HasActive("DetailCard"), Is.True, scope);
@@ -150,6 +270,42 @@ namespace DiceCraft.Tests
                 }
             }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+
+        /// <summary>V4: the shop in the six styles: the hover of every kind of good, of a held card, of the trait and of an item, and the page behind each;
+        /// every word whole, over nothing, at 4.5:1. The page of a new die is one of them: its rules once stood dark on dark.</summary>
+        [UnityTest, Timeout(1200000)] public IEnumerator PLAY_V119_V4_EveryGoodsHoverAndPageAreReadableInSixStyles()
+        {
+            PlayerPrefs.SetInt("reduced", 1); var errors = new List<string>(); var readings = new List<Reading117>();
+            yield return WithShopStyles117(Run); WriteReadings117("contrast-v119-sheets.txt", readings);
+            errors.AddRange(readings.Where(r => r.ratio < GameApp.MinContrast11).Select(r => r.scope + ": " + r.name + " '" + r.text + "' reads at " + Two117(r.ratio)));
+            Assert.That(errors, Is.Empty, string.Join("\n", errors));
+            IEnumerator Run()
+            {
+                yield return ContinueFormal116(SetAt117("oct", "Shop", 1, new[] { "C08", "C54" }).State); app.SkipVisual(); yield return Art073Settle(.6f); yield return NoToast117(); string before = StateJson();
+                foreach (string theme in ScreenThemes24)
+                {
+                    yield return InStyle117(theme); yield return NoToast117(); var kinds = new HashSet<string>();
+                    foreach (var offer in app.Session.State.shop.offers.Where(o => !o.sold).ToArray())
+                    {
+                        if (!kinds.Add(offer.category)) continue; string scope = theme + " " + offer.category;
+                        var good = app.canvas.GetComponentsInChildren<Button>(false).FirstOrDefault(b => b.name == "Offer_" + offer.offerId || b.name == "Product_" + offer.offerId); if (good == null) { errors.Add(scope + ": not on the shelf"); continue; }
+                        yield return Hover(good.gameObject, scope); good.onClick.Invoke(); yield return Settle116(true, true);
+                        if (HasActive("Dialog")) { yield return DeepPage118(scope + " page", readings, errors); yield return Shot119("good-" + theme + "-" + offer.category); Click("CloseDialog"); yield return Settle116(true, false); }
+                        else if (HasActive("CancelFacePick14")) { Click("CancelFacePick14"); yield return Settle116(true, false); }
+                        else errors.Add(scope + ": the good opens nothing");
+                    }
+                    Assert.That(kinds.Count, Is.GreaterThanOrEqualTo(5), string.Join(" ", kinds));
+                    foreach (string name in new[] { "Controller_" + app.Session.State.controllers[0].instanceId, "TraitCard117" }) yield return Hover(app.canvas.GetComponentsInChildren<Button>(false).First(b => b.name == name).gameObject, theme + " " + name.Split('_')[0]);
+                }
+                Assert.That(StateJson(), Is.EqualTo(before), "reading changes nothing");
+            }
+            IEnumerator Hover(GameObject over, string scope)
+            {
+                var tip = over.GetComponent<Art07HoverTip>() ?? over.GetComponentInChildren<Art07HoverTip>(false); if (tip == null) { errors.Add(scope + ": no hover"); yield break; }
+                tip.show(); yield return SheetOpen119(); var sheet = FindActive<RectTransform>("ContentTooltip"); var texts = sheet.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrWhiteSpace(t.text)).ToArray();
+                WholeTexts117(sheet, scope + " hover", errors); ClearOfOneAnother119(sheet, scope + " hover", errors); yield return Measure117(scope + " hover", texts, readings); tip.hide(); Canvas.ForceUpdateCanvases(); yield return null;
+            }
         }
 
         // ---------------------------------------------------------------- B: ten cards, the page of the build
@@ -165,7 +321,7 @@ namespace DiceCraft.Tests
                 {
                     yield return InStyle117(theme); yield return NoToast117(); Canvas.ForceUpdateCanvases(); string scope = phase + " " + theme; var held = HeldCards117(); var boxes = held.Select(V06ScreenRect).ToArray();
                     if (held.Length != 10) errors.Add(scope + ": " + held.Length + " cards");
-                    var all = app.canvas.GetComponentsInChildren<Button>(false).FirstOrDefault(b => b.name == "AllControllerStates" || (b.GetComponentInChildren<TextMeshProUGUI>(false)?.text ?? "").StartsWith("全部 10 张", StringComparison.Ordinal)); if (all != null && phase != "Shop") errors.Add(scope + ": there is a button for all cards: " + all.name);
+                    var all = app.canvas.GetComponentsInChildren<Button>(false).FirstOrDefault(b => b.name == "AllControllerStates" || (b.GetComponentInChildren<TextMeshProUGUI>(false)?.text ?? "").StartsWith("全部 10 张", StringComparison.Ordinal)); if (all != null) errors.Add(scope + ": there is a button for all cards: " + all.name);
                     CheckTraitCard117(scope, errors);
                     for (int i = 0; i < boxes.Length; i++)
                     {
@@ -175,6 +331,10 @@ namespace DiceCraft.Tests
                     }
                     var order = app.canvas.GetComponentsInChildren<Graphic>(false); foreach (var card in held) foreach (var label in card.GetComponentsInChildren<TextMeshProUGUI>(false).Where(t => !string.IsNullOrWhiteSpace(t.text))) W13GlyphCheck(label, scope, order, errors);
                     yield return Shot119("ten-" + phase.ToLowerInvariant() + "-" + theme);
+                    // V2: the page of the build has its own button on the table and before a stage; before a stage the order can be changed on it.
+                    if (phase == "Shop") continue; var build = (RectTransform)Button("ViewBuild119").transform; var at = V06ScreenRect(build); if (at.height < 39.5f || at.width < 39.5f) errors.Add(scope + ": the button of the build is " + at.size);
+                    WholeTexts117(build, scope + " ViewBuild119", errors); if (phase == "Play") { WholeTexts117((RectTransform)Button("ViewDice").transform, scope + " ViewDice", errors); if (W13Overlap(at, V06ScreenRect((RectTransform)Button("ViewDice").transform))) errors.Add(scope + ": the two buttons overlap"); }
+                    if (theme != GameTheme.DefaultId) continue; Click("ViewBuild119"); yield return Settle116(true, true); Assert.That(DialogLabel("DialogTitle"), Is.EqualTo("我的构筑"), scope); Assert.That(app.canvas.GetComponentsInChildren<Button>(false).Any(b => b.name.StartsWith("MoveRight", StringComparison.Ordinal)), Is.EqualTo(phase == "Preview"), scope); WholeTexts117(FindActive<RectTransform>("Dialog"), scope + " page", errors); Click("CloseDialog"); yield return Settle116(true, false);
                 }
             }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));

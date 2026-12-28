@@ -133,17 +133,15 @@ namespace DiceCraft.Tests
             }
         }
 
-        /// <summary>How a small flat face of a six-sided die is drawn, whatever its size: the edge and its width, the paper, and what
-        /// else lies on it besides pips.</summary>
+        /// <summary>How a small flat face of a six-sided die is drawn, whatever its size: every layer besides the pips, with its picture, its colour
+        /// and how much of the face it covers.</summary>
         private static string FaceLook117(RectTransform tile)
-        {
-            var paper = (RectTransform)tile.Find("FacePaper117"); var edge = tile.GetComponent<Image>(); if (paper == null || edge == null) return tile.name + " has no edge of its own";
-            var fill = paper.GetComponent<Image>(); var at = paper.anchoredPosition; var rest = tile.rect.size - paper.rect.size - new Vector2(at.x, -at.y);
-            return "edge #" + ColorUtility.ToHtmlStringRGBA(edge.color) + " " + string.Join(" ", new[] { at.x, -at.y, rest.x, rest.y }.Select(Two117)) + ", paper #" + ColorUtility.ToHtmlStringRGBA(fill.color)
-                + (edge.sprite == null && fill.sprite == null ? "" : ", with a picture") + string.Concat(tile.Cast<Transform>().Where(t => t.gameObject.activeSelf && t != paper && !t.name.StartsWith("Pip", StringComparison.Ordinal)).Select(t => ", " + t.name));
-        }
+            => string.Join(", ", tile.Cast<RectTransform>().Where(t => t.gameObject.activeSelf && !t.name.StartsWith("Pip", StringComparison.Ordinal)).Select(t =>
+            {
+                var image = t.GetComponent<Image>(); return t.name + " " + (image == null || image.sprite == null ? "without a picture" : image.sprite.name) + (image == null ? "" : " #" + ColorUtility.ToHtmlStringRGBA(image.color)) + " " + Two117(t.rect.width / tile.rect.width) + "x" + Two117(t.rect.height / tile.rect.height);
+            }));
         /// <summary>N1C-1: in the six styles a face of the new-run panel, in a set's cell and under the dice of the tray, is drawn as the
-        /// shelf draws it: a thin edge, 3 units of gold on a gold face, no stretched ring. Their number and order are the dice's, and
+        /// shelf draws it: a drawn body with a line around it that is seen on every side, a gold rim on a gold face, no stretched ring. Their number and order are the dice's, and
         /// the two values of a ladder die stand one above the other on one plate, which no single face has.</summary>
         [UnityTest, Timeout(900000)] public IEnumerator PLAY_V117_N1C_ASmallFaceLooksTheSameOnThePanelAndOnTheShelf()
         {
@@ -155,10 +153,10 @@ namespace DiceCraft.Tests
                 yield return W14Load(shop);
                 foreach (string theme in ScreenThemes24)
                 {
-                    yield return InStyle117(theme); var tiles = W14Main.GetComponentsInChildren<RectTransform>(false).Where(t => t.name.StartsWith("FaceTile14_", StringComparison.Ordinal) && t.parent.name == "FaceStrip14").ToArray();
+                    yield return InStyle117(theme); var tiles = W14Main.GetComponentsInChildren<RectTransform>(false).Where(t => t.name.StartsWith("FaceTile14_", StringComparison.Ordinal) && t.parent.name == "FaceStrip14" && FaceLayer119(t, "FacePaper117") != null).ToArray();
                     foreach (bool golden in new[] { true, false })
                     {
-                        var looks = tiles.Where(t => t.GetComponent<Image>() != null && ((Vector4)(t.GetComponent<Image>().color - UiKit.Gold)).magnitude < .01f == golden).Select(FaceLook117).Distinct().ToArray();
+                        var looks = tiles.Where(t => FaceLayer119(t, "GoldRim119") != null == golden).Select(FaceLook117).Distinct().ToArray();
                         if (looks.Length != 1) errors.Add(theme + ": the shelf draws a " + (golden ? "gold" : "plain") + " face in " + looks.Length + " ways: " + string.Join(" / ", looks)); else shelf[theme + golden] = looks[0];
                         if (looks.Any(l => l.Contains("GoldRim14"))) errors.Add(theme + ": the shelf has a ring");
                     }
@@ -171,7 +169,7 @@ namespace DiceCraft.Tests
                     foreach (var set in app.Config.startingSets)
                     {
                         if (app.SelectedNewRunSet116 != set.id) Click("StartingSet_" + set.id); yield return Art073Settle(.2f); string scope = theme + " " + set.id; CheckNewRun116(scope, set.id, errors);
-                        var start = NewRunView116.Preview(app.Config, set.id);
+                        var start = NewRunView116.Preview(app.Config, set.id); var drawn = new List<(RectTransform, bool)>();
                         for (int i = 0; i < start.dice.Length; i++)
                         {
                             var block = (RectTransform)NewRunDialog116.Find("NewRunFaces116_" + i); var tiles = block.Cast<RectTransform>().Where(t => t.gameObject.activeSelf).ToArray();
@@ -190,20 +188,19 @@ namespace DiceCraft.Tests
                             if (!shown) continue; pairs++;
                             if (tiles.Any(t => t.GetSiblingIndex() < plate.GetSiblingIndex() || !Inside115(V06ScreenRect(t), V06ScreenRect(plate), 0))) errors.Add(scope + ": the plate of die " + i + " does not hold its faces");
                         }
-                    }
-                    Click("CloseDialog"); yield return null;
-                    void Looks(string what, RectTransform[] tiles, FaceState[] faces)
-                    {
-                        for (int f = 0; f < faces.Length; f++)
+                        yield return FacesDrawn119(scope, drawn, errors);
+                        void Looks(string what, RectTransform[] tiles, FaceState[] faces)
                         {
-                            if (app.Config.KindOfFace(faces[f].faceId).id == GameConfig.EightSidedKindId) { if (tiles[f].GetComponent<OctagonFace117>() == null) errors.Add(what + ": an eight-sided face is not cut"); continue; }
-                            string look = FaceLook117(tiles[f]); if (faces[f].isGold) gold++; else thin++;
-                            if (shelf.TryGetValue(theme + faces[f].isGold, out var same) && look != same) errors.Add(what + " " + faces[f].faceId + " is drawn " + look + ", on the shelf " + same);
-                            var paper = tiles[f].Find("FacePaper117") as RectTransform; if (paper == null) { errors.Add(what + ": " + look); continue; }
-                            var outer = V06ScreenRect(tiles[f]); var inner = V06ScreenRect(paper);
-                            if (new[] { inner.xMin - outer.xMin, outer.xMax - inner.xMax, inner.yMin - outer.yMin, outer.yMax - inner.yMax }.Min() < .95f) errors.Add(what + " " + faces[f].faceId + " has an edge thinner than a pixel");
+                            for (int f = 0; f < faces.Length; f++)
+                            {
+                                if (app.Config.KindOfFace(faces[f].faceId).id == GameConfig.EightSidedKindId) { if (tiles[f].GetComponent<OctagonFace117>() == null) errors.Add(what + ": an eight-sided face is not cut"); continue; }
+                                string look = FaceLook117(tiles[f]); if (faces[f].isGold) gold++; else thin++;
+                                if (shelf.TryGetValue(theme + faces[f].isGold, out var same) && look != same) errors.Add(what + " " + faces[f].faceId + " is drawn " + look + ", on the shelf " + same);
+                                drawn.Add((tiles[f], faces[f].isGold));
+                            }
                         }
                     }
+                    Click("CloseDialog"); yield return null;
                 }
             }
         }

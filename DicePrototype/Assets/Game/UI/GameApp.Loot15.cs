@@ -262,7 +262,7 @@ namespace DiceCraft
             var b=DrawCard13(panel,(o.category=="controller"?"Offer_":"Product_")+o.offerId,x,y,w,h,card,
                 CardSize13.Shop,()=>{if(!IsBusy)InspectOffer(o);},!IsBusy&&!unselected);
             ReminderBorder116(b.transform,card,w,h);
-            if(!unselected)Art07AttachTooltip(b,o.offerId,card.label??NameOf(o.contentId),card.text??PlayerRules11(o.contentId,hover:true),
+            if(!unselected)Art07AttachTooltip(b,o.offerId,card.label??NameOf(o.contentId),(o.category=="hand_upgrade"?card.text.Replace("\n"," · "):card.text)??PlayerRules11(o.contentId,hover:true), // V1.1.9: one line, as on the shelf
                 o.sold?"已领取":string.IsNullOrEmpty(card.availability)?"免费":card.availability,()=>InspectOffer(o),content:o.contentId);
             var groupAlpha=UiKit.Component<CanvasGroup>(b.gameObject);
             groupAlpha.alpha=unselected?.35f:1f;groupAlpha.interactable=!unselected;groupAlpha.blocksRaycasts=!unselected;

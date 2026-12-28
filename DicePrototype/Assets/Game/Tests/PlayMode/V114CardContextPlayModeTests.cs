@@ -73,7 +73,8 @@ namespace DiceCraft.Tests
             Assert.That(saturation, Is.Positive, label.text);
             Assert.That(Mathf.Abs(Mathf.DeltaAngle(hue*360,actualHue*360)), Is.LessThan(.5f), label.text+" category hue");
             var printed = card.Find("ValueBadge13"+suffix)?.GetComponent<Image>();
-            if (printed != null) Assert.That(chip.color, Is.EqualTo(printed.color), "Same paint as the printed badge");
+            // The printed badge is lightened a little for its small text, the block is not: the same hue, not the same paint (V1.1.9).
+            if (printed != null) { Color.RGBToHSV(printed.color, out float printedHue, out _, out _); Assert.That(Mathf.Abs(Mathf.DeltaAngle(printedHue*360,actualHue*360)), Is.LessThan(1f), label.text+" the printed badge's hue"); }
 
             yield return new WaitForEndOfFrame();
             var box = GrowthPixels114(label.rectTransform);

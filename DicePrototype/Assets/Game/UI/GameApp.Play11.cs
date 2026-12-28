@@ -675,13 +675,14 @@ namespace DiceCraft
                     var slash=UiKit.Box(b.transform,"NoItemsSlash11",-4,size*.5f-2,size*1.3f,4,UiKit.Boss);slash.pivot=new Vector2(.5f,.5f);slash.anchoredPosition=new Vector2(size*.5f,-size*.5f);slash.localRotation=Quaternion.Euler(0,0,45);
                 }
             }
-            DrawViewDice11(x,y+34+size+12,w,60);
+            // V1.1.9 (B2): with ten cards beside the trait no cell says "全部 N 张" any more; the page of the whole build has its own button.
+            float half=(w-8)*.5f;DrawViewDice11(x,y+34+size+12,half,60);DrawViewBuild119(x+half+8,y+34+size+12,half,60);
         }
         private void DrawViewDice11(float x,float y,float w,float h)
         {
             bool any=ViewState.dice.Count>0;
             var button=SolidButton11(main,"ViewDice","查看骰子",x,y,w,h,()=>{var first=ViewState.dice.OrderBy(d=>d.createdSerial).FirstOrDefault();if(first!=null)ShowDie(first.dieId);},any&&!IsBusy,22);
-            var icon=UiKit.Box(button.transform,"ViewDiceIcon",16,(h-40)*.5f,40,40,Color.white).GetComponent<Image>();if(!any||IsBusy){var faded=icon.color;faded.a=.5f;icon.color=faded;}
+            IconLabel119(button,w);var icon=UiKit.Box(button.transform,"ViewDiceIcon",12,(h-40)*.5f,40,40,Color.white).GetComponent<Image>();if(!any||IsBusy){var faded=icon.color;faded.a=.5f;icon.color=faded;}
             icon.sprite=UiKit.Template("ui_icon_dice_view");icon.raycastTarget=false;icon.preserveAspect=true;icon.gameObject.SetActive(icon.sprite!=null);
             Art07AttachTooltip(button,"view-dice","查看骰子","查看你每颗骰子的每一面。","",null,content:"dice");
         }

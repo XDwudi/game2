@@ -68,7 +68,7 @@ namespace DiceCraft.Tests
         {
             var store = new AtomicSaveStore(path, config); var session = Played(store, 2); string state = JsonUtility.ToJson(session.State);
             var loaded = new AtomicSaveStore(path, config).Load(); Assert.That(loaded, Is.Not.Null); Assert.That(JsonUtility.ToJson(loaded), Is.EqualTo(state));
-            // JsonUtility gives an absent submission back as an empty object, exactly as it did when the text spelled it out.
+            // JsonUtility writes an absent submission as an empty object, so the state's text is the one of a file that spelled it out.
             var long_ = JsonUtility.FromJson<RunState>(state); Assert.That(JsonUtility.ToJson(long_), Is.EqualTo(state));
             for (int i = 0; i < loaded.processedReceipts.Count; i++) Assert.That(JsonUtility.ToJson(loaded.processedReceipts[i]), Is.EqualTo(JsonUtility.ToJson(long_.processedReceipts[i])), "receipt " + i);
             Assert.That(JsonUtility.FromJson<Envelope>(File.ReadAllText(path)).payload.Length, Is.LessThan(state.Length));

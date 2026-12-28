@@ -85,6 +85,7 @@ namespace DiceCraft
                 Glyph119(rules, "BudgetIcon119_" + i, i == 0 ? "roll" : i == 1 ? "submit" : "slot", 22, middle - 16, 32, CueOn11(rules, PaperHeading118));
             }
             ChapterStrip16();
+            if (HasTrait117 || ViewState.controllers.Count > 0 || ViewState.inventory.Count > 0) DrawViewBuild119(1496, 352, 392, 84); // before the first shop there may be nothing to show
             DrawCycleCards10(main, 32, 448, true);
             StageEntryNotes16();
             StartStageButton16();
@@ -131,7 +132,7 @@ namespace DiceCraft
 
         private void StageEntryNotes16()
         {
-            const float width = 352, maxHeight = 612;
+            const float width = 352, maxHeight = 516; // V1.1.9: below the button of the build
             var paper = Surface11(main, "EntryNotes16", 1496, 0, 392, maxHeight, "ui_stage_card", UiKit.Paper);
             // V1.1.8 (D2): the note on the order is for a row that has an order; without a note there is no paper.
             var lines = new List<string>();

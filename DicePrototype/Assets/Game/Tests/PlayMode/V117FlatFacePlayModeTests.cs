@@ -35,7 +35,7 @@ namespace DiceCraft.Tests
         private DieInstance EightSidedDie117()=>new DieInstance{dieId="D008",createdSerial=8,lifetime="permanent",faces=DiceFactory.StandardFaces(app.Config.DieKind(GameConfig.EightSidedKindId))};
 
         /// <summary>N1-D: a face of an eight-sided die is a square with its corners cut off and a numeral, 1 to 8 alike, in the
-        /// strips (hover, details, face pick), the block of a new die and the small rules examples; a six-sided die keeps its
+        /// strips (hover, details, face pick) and the block of a new die (the rules examples are pictures of dice since V1.1.9); a six-sided die keeps its
         /// pips. The numeral stands in the middle, is at least 13 pixels tall and reads at 4.5:1; gold, dimmed and chosen
         /// faces follow the cut corners; a chosen face can be clicked.</summary>
         [UnityTest] public IEnumerator PLAY_V117_N1_EightSidedFacesAreCutSquaresWithNumerals()
@@ -56,7 +56,7 @@ namespace DiceCraft.Tests
                 var pick=Strip(eight,20,430,id=>picked=id,"E08",new[]{"E01","E02","E08"});
                 var grids=UiKit.Rect(panel,"Grids117",600,20,400,300);block.Invoke(app,new object[]{grids,eight,new Rect(0,0,124,80),UiKit.Ink});var grid=(RectTransform)grids.Find("FaceStrip14");
                 var tiles=UiKit.Rect(panel,"Examples117",600,140,400,60);
-                for(int v=1;v<=8;v++)example.Invoke(app,new object[]{tiles,"Example"+v,v,v%2==0?UiKit.Red:UiKit.Ink,(v-1)*44f,0f,40f});
+                for(int v=1;v<=8;v++)example.Invoke(app,new object[]{tiles,"Example"+v,v,v%2==0?UiKit.Red:UiKit.Ink,(v-1)*44f,0f,40f,v,1f});
                 yield return Art073Settle(.3f);
 
                 Assert.That(plain.GetComponentsInChildren<OctagonFace117>(false),Is.Empty,"a six-sided die keeps its square tiles");
@@ -88,8 +88,12 @@ namespace DiceCraft.Tests
                     }
                 }
                 pick.Find("FaceTile14_E02").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();Assert.That(picked,Is.EqualTo("E02"));picked=null;
-                // The rules examples: pips up to six, then the numeral of the only die that can show it.
-                for(int v=1;v<=8;v++)Assert.That(tiles.Cast<Transform>().Single(t=>t.gameObject.activeSelf&&t.name=="Example"+v).GetComponent<OctagonFace117>()!=null,Is.EqualTo(v>6),"example "+v);
+                // The rules examples: each number has its own picture of a die in its colour (V1.1.9; the picture of 7 and 8 is an eight-sided die).
+                for(int v=1;v<=8;v++)
+                {
+                    var die=tiles.Cast<Transform>().Single(t=>t.gameObject.activeSelf&&t.name=="Example"+v).Find("Die119").GetComponent<Image>();
+                    Assert.That(die.sprite!=null?die.sprite.name:null,Is.EqualTo("die_"+(v%2==0?"red":"blue")+v),"example "+v);
+                }
 
                 yield return new WaitForEndOfFrame();var shot=ScreenCapture.CaptureScreenshotAsTexture();
                 try

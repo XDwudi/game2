@@ -157,7 +157,7 @@ namespace DiceCraft.Tests
                 Assert.That(face.anchoredPosition,Is.EqualTo(new Vector2(i*96,0)),"Face button order: "+ids[i]);
                 Assert.That(face.Cast<Transform>().Count(t=>t.name.StartsWith("Pip")&&t.gameObject.activeSelf),Is.EqualTo(1));
             }
-            Assert.That(app.canvas.GetComponentsInChildren<RectTransform>(false).Any(r=>r.name=="ExampleFace"),Is.False,"The dice sheet must not draw flat face tiles.");
+            Assert.That(app.canvas.GetComponentsInChildren<RectTransform>(false).Any(r=>r.name=="ExampleFace"||r.name=="Die119"),Is.False,"The dice sheet must not draw flat face tiles.");
             string layers=FindActive<TextMeshProUGUI>("LayersBody").text;
             // v1.1 (W09, TX-02): colours without the English initials R/B.
             Assert.That(layers,Is.EqualTo("骰面原本 1 点蓝色 · 这次掷出 3 点蓝色 · 计分按 4 点蓝色"));
