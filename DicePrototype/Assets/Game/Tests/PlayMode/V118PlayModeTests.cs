@@ -303,6 +303,48 @@ namespace DiceCraft.Tests
             finally { GameApp.CleanCapture11 = clean; }
         }
 
+        /// <summary>The tray's words in the six styles: every line whole, the hand's on one line, and from the second hand of a stage on all of
+        /// them clear of 上一手明细, with no glass die, one and two.</summary>
+        [UnityTest, Timeout(600000)] public IEnumerator PLAY_V118_S_TheHandLinesStayWholeAndClearOfTheLastHandButton()
+        {
+            PlayerPrefs.SetInt("reduced", 1); yield return LoadBootstrap(); StartRun("118021"); var errors = new List<string>();
+            yield return WithShopStyles117(Run); Assert.That(errors, Is.Empty, string.Join("\n", errors));
+            IEnumerator Run()
+            {
+                foreach (int glass in new[] { 0, 1, 2 })
+                {
+                    var scene = W11Scene(new string[0], new[] { 1, 2, 3, 4, 5, 5 }, "bbbbbr", 6, true, target: "999999", capacity: 6);
+                    for (int i = 0; i < glass; i++) { scene.dice[i].isGlass = true; scene.randomOverrides.Add(new DebugRandomOverride { kind = "Glass", sourceId = scene.dice[i].dieId, value = "keep" }); }
+                    W11Apply(scene); yield return W11Settle(); Assert.That(FindActive<TextMeshProUGUI>("Hand").text, Does.StartWith("顺子，按一对＋顺子算\n混色")); yield return Look("first hand", glass, false);
+                    var submit = app.Send(new SessionCommand { kind = CommandKind.Submit }); Assert.That(submit.accepted, Is.True, submit.error); app.SkipVisual(); yield return W11Settle();
+                    Assert.That(app.Session.State.phase, Is.EqualTo("HandReady"));
+                    var roll = app.Send(new SessionCommand { kind = CommandKind.Roll }); Assert.That(roll.accepted, Is.True, roll.error); app.SkipVisual(); yield return W11Settle();
+                    Assert.That(app.Session.SelectPending(app.Session.State.dice.Select(d => d.dieId).ToArray()), Is.True);
+                    var locks = app.Send(new SessionCommand { kind = CommandKind.ConfirmLocks }); Assert.That(locks.accepted, Is.True, locks.error); app.SkipVisual(); yield return W11Settle();
+                    yield return Look("second hand", glass, true);
+                }
+            }
+            IEnumerator Look(string when, int glass, bool second)
+            {
+                foreach (string theme in ScreenThemes24)
+                {
+                    yield return InStyle117(theme); yield return NoToast117(); Canvas.ForceUpdateCanvases();
+                    var hand = FindActive<TextMeshProUGUI>("Hand"); hand.ForceMeshUpdate(); string scope = theme + ", " + when + ", " + glass + " glass: '" + hand.text.Replace("\n", " / ") + "'";
+                    Assert.That(HasActive("PreviousSubmission"), Is.EqualTo(second), scope); Assert.That(HasActive("LockRule"), Is.True, scope);
+                    if (hand.text.Contains("会碎") != glass > 0) errors.Add(scope + " tells of the glass wrongly");
+                    if (hand.textInfo.lineCount != hand.text.Split('\n').Length) errors.Add(scope + " breaks a line at " + hand.fontSize);
+                    if (hand.fontSize * hand.rectTransform.lossyScale.y < 13 - .01f) errors.Add(scope + " is too small");
+                    var drawn = hand.textInfo.characterInfo.Take(hand.textInfo.characterCount).Where(c => c.isVisible).ToArray(); var box = new Vector3[4]; hand.rectTransform.GetWorldCorners(box);
+                    float unit = hand.rectTransform.lossyScale.y, foot = drawn.Min(c => hand.transform.TransformPoint(c.bottomLeft).y), head = drawn.Max(c => hand.transform.TransformPoint(c.topLeft).y), right = drawn.Max(c => hand.transform.TransformPoint(c.topRight).x);
+                    if (right > box[2].x + unit) errors.Add(scope + " leaves its box");
+                    var above = new Vector3[4]; FindActive<TextMeshProUGUI>("LockRule").rectTransform.GetWorldCorners(above); if (head > above[0].y + 2 * unit) errors.Add(scope + " touches the lock's rule");
+                    if (!second) continue;
+                    var button = new Vector3[4]; ((RectTransform)Button("PreviousSubmission").transform).GetWorldCorners(button);
+                    if (foot < button[1].y + 3 * unit) errors.Add(scope + " comes within " + (foot - button[1].y) / unit + " units of the button");
+                }
+            }
+        }
+
         /// <summary>V4: 跳过教程 ends the guide on any step, tips included, and it stays away in the next run.</summary>
         [UnityTest, Timeout(300000)] public IEnumerator PLAY_V118_V4_TheGuideIsLeftOnAnyStep()
         {

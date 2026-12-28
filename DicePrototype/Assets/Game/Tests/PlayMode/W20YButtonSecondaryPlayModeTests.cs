@@ -15,7 +15,7 @@ namespace DiceCraft.Tests
 {
     /// <summary>
     /// V1.1 task W20Y item 4 (THEME_SPEC §2 buttonSecondary): the face of every second-level button (GameApp.SolidButton11)
-    /// is the style's buttonSecondary; a disabled one is that colour a further 75 % toward panelLight (V1.1.8; 25 % before); the labels on it
+    /// is the style's buttonSecondary; a disabled one is that colour a further 97 % toward panelLight (V1.1.8; 25 % before); the labels on it
     /// still take their colour from the face as drawn (LabelOn11, W11b).
     ///
     /// Styles are built in memory for the run (ThemeRegistry.RegisterForTests; nothing under Resources): "w20y-probe" is the
@@ -53,13 +53,13 @@ namespace DiceCraft.Tests
         }
         /// <summary>The face a second-level button should have in the active style, from the palette's fields (not through
         /// UiKit.ButtonSecondary): the style's buttonSecondary when it sets one, else the face drawn before W20Y,
-        /// lerp(background, panel, .55); disabled, a further 25 % toward panelLight, 75 % for a style with its own buttonSecondary (V1.1.8), and then deepened
+        /// lerp(background, panel, .55); disabled, a further 25 % toward panelLight, 97 % for a style with its own buttonSecondary (V1.1.8), and then deepened
         /// or lightened as far as its label needs (W11b).</summary>
         private static Color ExpectedFace20Y(bool enabled)
         {
             var p=UiKit.Palette;var c=p.buttonSecondary.a>0?p.buttonSecondary:Color.Lerp(p.background,p.panel,.55f);
             if(enabled)return c;
-            return p.buttonSecondary.a>0?ReadableFace20Y(Color.Lerp(c,p.panelLight,.75f),UiKit.Muted):Color.Lerp(c,p.panelLight,.25f);
+            return p.buttonSecondary.a>0?ReadableFace20Y(Color.Lerp(c,p.panelLight,.97f),UiKit.Muted):Color.Lerp(c,p.panelLight,.25f);
         }
         /// <summary>The rule of W11b for a face on which no label reads (the default sprites are opaque white at their centre, so the
         /// face is drawn as its tint): 5 % steps toward black under the lightest of ink, paper and text colour, or toward white

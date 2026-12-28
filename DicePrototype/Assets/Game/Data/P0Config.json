@@ -3724,7 +3724,7 @@
       "shortText": "每颗明星点数的骰子，加成 +2，再计 1 次。",
       "details": "明星点数每关随机，印在卡面上；有八面骰时在 1~8 里抽；“百变模仿”与这张卡共用明星点数",
       "faceValue": "加成 +2",
-      "faceText": "明星点数的骰；各再计1次",
+      "faceText": "每颗明星骰；再计1次",
       "diamondParameters": {
         "additivePerMatch100": 800,
         "retriggers": 4

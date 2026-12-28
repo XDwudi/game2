@@ -38,7 +38,7 @@ namespace DiceCraft
         /// <summary>V1.1 (W20Y): the face of a second-level button (GameApp.SolidButton11: the action row's secondary action,
         /// 跳过演出, 查看骰子, 上一手明细, the score row's detail chips, the shop's buttons and the price buttons on cards and goods
         /// rows). Unset (alpha 0) by default: the face is lerp(background, panel, .55) as before. A disabled button is the face
-        /// a further 25 % toward panelLight either way, and its labels still take their colour from the face as drawn.</summary>
+        /// a further 25 % toward panelLight, 97 % when this is set (V1.1.8), and its labels still take their colour from the face as drawn.</summary>
         public Color buttonSecondary=new Color(0,0,0,0);
 
         public ThemePalette Clone()=>(ThemePalette)MemberwiseClone();

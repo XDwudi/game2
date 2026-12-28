@@ -1,7 +1,7 @@
 {
   "baselineCommit": "5ed382d3ca4c33901af4f5131d199c58a4a31d6c",
   "beforeSha256": "1e5a2c9693a3e3bbe3ca81853de1ceca1cde788ac3b5cbbb1c5baea22225b809",
-  "afterSha256": "e1fce3349162e5719f9397f3d2a3b6407dbf61c4078a23d3dceb9b3b93c6d177",
+  "afterSha256": "7d70dbe298dc0f074baf272243b5b3cac21b06643cc57420da4a712709b01952",
   "changes": [
     {
       "path": "/bossModifiers/0/description",
@@ -2986,7 +2986,7 @@
     {
       "path": "/controllers/129/faceText",
       "before": "每颗明星点数的骰；再计",
-      "after": "明星点数的骰；各再计1次"
+      "after": "每颗明星骰；再计1次"
     },
     {
       "path": "/controllers/129/shortText",

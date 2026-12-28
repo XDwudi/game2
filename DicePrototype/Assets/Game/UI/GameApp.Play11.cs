@@ -683,18 +683,19 @@ namespace DiceCraft
         {
             var s=ViewState;var h=s.hand;var l=L11;var seated=Seated118();
             var info=Surface11(main,"SubmitInfo11",l.info.x,l.info.y,l.info.width,l.info.height,"ui_panel_hud",Color.white);
-            float ix=l.info.x+16,iw=l.info.width-32,y=l.info.y+10;
+            // V1.1.8: from the second hand on 上一手明细 stands under the words, which then move a little closer: two lines fit between the lock's rule and it.
+            bool last=s.lastSubmission!=null;float ix=l.info.x+16,iw=l.info.width-32,y=l.info.y+(last?7:10);
             var title=NoWrap11(UiKit.Text(main,"SlotsTitle",$"提交栏 {h.orderedLockedIds.Count+seated.Length} / {s.stage.capacity}",ix,y,iw,36,24,LabelOn11(info,UiKit.TextColor),TextAlignmentOptions.MidlineLeft));
-            y+=38;
+            y+=last?35:38;
             if(h.orderedLockedIds.Count>0)
             {
                 // v1.1.1 (W7b, RULES_DELTA 8): with 回心转意 or a key ring a locked die can be taken back.
                 var rule=UiKit.Text(main,"LockRule",LockRuleText111(),ix,y,iw,30,Body11(18),LabelOn11(info,UiKit.Gold));
-                rule.ForceMeshUpdate();float rh=Mathf.Ceil(rule.GetPreferredValues(rule.text,iw,0).y)+2;rule.rectTransform.sizeDelta=new Vector2(iw,rh);y+=rh+4;
+                rule.ForceMeshUpdate();float rh=Mathf.Ceil(rule.GetPreferredValues(rule.text,iw,0).y)+2;rule.rectTransform.sizeDelta=new Vector2(iw,rh);y+=rh+(last?2:4);
             }
             submitHandTop11=y;
             // Expected hand block ("Hand") is drawn with the score row (ScorePanel), it changes with every beat.
-            if(s.lastSubmission!=null)SolidButton11(main,"PreviousSubmission","上一手明细",ix,l.info.yMax-70,iw,60,()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy,21);
+            if(last)SolidButton11(main,"PreviousSubmission","上一手明细",ix,l.info.yMax-68,iw,60,()=>ShowBreakdown(ViewState.lastSubmission.snapshot,ViewState.lastSubmission.breakdown),!IsBusy,21);
             // The rail: an open tray frame; the dice show through its centre.
             var rail=Surface11(main,"LockedTray071",l.rail.x,l.rail.y,l.rail.width,l.rail.height,"ui_dice_tray",Color.Lerp(UiKit.Panel,UiKit.PanelLight,.55f));
             slotPage=Math.Min(slotPage,Math.Max(0,(s.stage.capacity-1)/8));int slots=Math.Min(8,s.stage.capacity-slotPage*8);
@@ -1007,14 +1008,14 @@ namespace DiceCraft
         /// unset, it is lerp(background, panel, .55) as before. V1.1 (W20Y2): a disabled label takes the enabled labels' rule
         /// with muted as its own colour, LabelOn11(face, muted): muted where it reaches 4.5:1 on the face as drawn, else the
         /// readable pick (a light buttonSecondary's disabled face put plain muted at about 1.6:1). V1.1.8: a style with its own
-        /// (light) buttonSecondary goes 75 % toward panelLight when disabled; at 25 % its light label stood out more than the
-        /// dark label of a button that can be pressed.
+        /// (light) buttonSecondary goes 97 % toward panelLight when disabled, where muted reads: at 25 % and at 75 % its label was
+        /// the light pick, brighter than the dark label of a button that can be pressed.
         /// </summary>
         private UnityEngine.UI.Button SolidButton11(Transform parent,string name,string label,float x,float y,float w,float h,Action click,bool enabled,float font)
         {
             var b=UiKit.FlatButton(parent,name,label,x,y,w,h,click,enabled);
             var face=(Image)b.targetGraphic;face.sprite=UiKit.Template("ui_chip_formula");face.type=face.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
-            var tint=UiKit.ButtonSecondary(Color.Lerp(UiKit.Background,UiKit.Panel,.55f));if(!enabled)tint=Color.Lerp(tint,UiKit.PanelLight,UiKit.Palette.buttonSecondary.a>0?.75f:.25f);face.color=tint;
+            var tint=UiKit.ButtonSecondary(Color.Lerp(UiKit.Background,UiKit.Panel,.55f));if(!enabled)tint=Color.Lerp(tint,UiKit.PanelLight,UiKit.Palette.buttonSecondary.a>0?.97f:.25f);face.color=tint;
             var text=b.GetComponentInChildren<TextMeshProUGUI>();text.fontSize=font;text.color=enabled?LabelOn11(face,UiKit.TextColor):LabelOn11(face,UiKit.Muted);
             return b;
         }

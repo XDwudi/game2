@@ -250,7 +250,7 @@ namespace DiceCraft
         private void DrawHand11(Formula11Mode mode,ScoreBreakdown b,ScorePreview preview)
         {
             var l=L11;float ix=l.info.x+16,iw=l.info.width-32,top=submitHandTop11;
-            float bottom=ViewState.lastSubmission!=null?l.info.yMax-76:l.info.yMax-12;float h=Mathf.Max(30,bottom-top);
+            float bottom=ViewState.lastSubmission!=null?l.info.yMax-72:l.info.yMax-12;float h=Mathf.Max(30,bottom-top);
             string text;Color color=UiKit.TextColor;float size=Body11(21);
             if(b==null)
             {
@@ -261,7 +261,7 @@ namespace DiceCraft
                 string primary=string.IsNullOrEmpty(b.primaryHandId)?"散点":NameOf(b.primaryHandId);
                 string chosen=string.IsNullOrEmpty(b.chosenGroupId)?(b.straightMult100>0?"顺子":"散点"):NameOf(b.chosenGroupId)+(b.straightMult100>0?"＋顺子":"");
                 string colorName=string.IsNullOrEmpty(b.colorId)?"混色":NameOf(b.colorId);
-                string structure=primary==chosen?chosen:primary+"，按"+chosen+"计分"; // the cards look at the first, the multiplier is the second's
+                string structure=primary==chosen?chosen:primary+"，按"+chosen+"算"; // the cards look at the first, the multiplier is the second's
                 if(mode==Formula11Mode.Presenting)
                 {
                     bool landed=beat07!=null&&beat07.Phase>=PresentationPhase.BaseAndStructure;
@@ -273,10 +273,15 @@ namespace DiceCraft
                     // (afterScorePlan.glassRiskDieIds); the expected hand says how many and at what chance.
                     int risk=b.afterScorePlan?.glassRiskDieIds?.Length??0;
                     // V1.1.8 (A5): the hand's name alone; that it is expected, and the range, the score row beside it says.
-                    text=structure+"\n"+colorName+(risk>0?"\n"+risk+" 颗玻璃骰，"+(risk>1?"每颗 ":"")+Session.GlassBreakPercentIn(ViewState)+"% 会碎":"");size=26;
+                    // It has a line of its own where three lines fit; above 上一手明细 it shares the colour's.
+                    string chance=Session.GlassBreakPercentIn(ViewState)+"% 会碎";bool three=h>=81;
+                    text=structure+"\n"+colorName+(risk==0?"":three?"\n"+risk+" 颗玻璃骰，"+(risk>1?"每颗 ":"")+chance:risk>1?" · "+risk+" 颗玻璃各 "+chance:" · 玻璃骰 "+chance);size=26;
                 }
                 else text=structure+"\n"+colorName;
             }
+            // A line that is a little too long is set smaller, not broken in the middle of a word.
+            float wide=0;foreach(string line in text.Split('\n'))wide=Mathf.Max(wide,PreferredWidth11(line,size));
+            if(wide>iw)size=Mathf.Max(Body11(14),Mathf.Floor(size*iw/wide*2)*.5f);
             var hand=UiKit.Text(main,"Hand",text,ix,top,iw,h,size,LabelOn11(main.Find("SubmitInfo11") as RectTransform,color),TextAlignmentOptions.TopLeft);
             hand.lineSpacing=-10;hand.enableAutoSizing=true;hand.fontSizeMax=size;hand.fontSizeMin=Body11(14);
             if(mode==Formula11Mode.Presenting&&text.Length>0&&beat07?.Phase==PresentationPhase.BaseAndStructure)UiKit.Component<Play11Pop>(hand.gameObject).Play(0);

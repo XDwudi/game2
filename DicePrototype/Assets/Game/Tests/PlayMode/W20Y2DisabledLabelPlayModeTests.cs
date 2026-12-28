@@ -18,7 +18,7 @@ namespace DiceCraft.Tests
     /// best contrast. Before W20Y2 it was always muted, 1.60:1 on the disabled face of a light buttonSecondary.
     ///
     /// Styles as in PLAY_W20Y_04, built in memory for the run (nothing under Resources): "w20y2-probe" is the default style
-    /// with buttonSecondary D8B26A (disabled face AE9A66), "w20y2-white" and "w20y2-black" the same with FFFFFF and 000000,
+    /// with buttonSecondary D8B26A and panelLight AE9A66 (disabled face AF9B66; V1.1.8: on the default panelLight muted reads), "w20y2-white" and "w20y2-black" the same with FFFFFF and 000000,
     /// which span the sprite x tint line of the W20X-02 check. Each face is read at its centre with what is drawn over it
     /// switched off (the W20Y-04 method).
     ///
@@ -44,6 +44,8 @@ namespace DiceCraft.Tests
             string dir=Path.GetFullPath(Path.Combine(Application.dataPath,"..","..","artifacts","cache","v11","w20y2",Screen.width+"x"+Screen.height,name));
             Directory.CreateDirectory(dir);return dir;
         }
+        /// <summary>A probe style whose disabled face is light, so that muted does not read on it.</summary>
+        private static ThemePalette LightDisabled20Y2(string hex){var p=Secondary20Y(hex);Assert.That(ThemePalette.TryHex("AE9A66",out p.panelLight),Is.True);return p;}
         private static Label20Y[] DisabledPlainLabel20Y2=>new[]{new Label20Y{name="Label",own=Own20Y.Muted}};
 
         /// <summary>
@@ -118,15 +120,15 @@ namespace DiceCraft.Tests
             {
                 PlayerPrefs.SetInt(ThemeRegistry.PreviewKey,1);PlayerPrefs.SetInt("reduced",1);GameApp.CleanCapture11=true;
                 yield return LoadBootstrap();
-                ThemeRegistry.RegisterForTests(GameTheme.CreateForTests(Probe20Y2,Secondary20Y(ProbeSecondary20Y)));
-                ThemeRegistry.RegisterForTests(GameTheme.CreateForTests(ProbeSet20Y2[1],Secondary20Y("FFFFFF")));
-                ThemeRegistry.RegisterForTests(GameTheme.CreateForTests(ProbeSet20Y2[2],Secondary20Y("000000")));
+                ThemeRegistry.RegisterForTests(GameTheme.CreateForTests(Probe20Y2,LightDisabled20Y2(ProbeSecondary20Y)));
+                ThemeRegistry.RegisterForTests(GameTheme.CreateForTests(ProbeSet20Y2[1],LightDisabled20Y2("FFFFFF")));
+                ThemeRegistry.RegisterForTests(GameTheme.CreateForTests(ProbeSet20Y2[2],LightDisabled20Y2("000000")));
                 foreach(string id in Shipped20Y)
                 {
                     var theme=ThemeRegistry.Find(id);Assert.That(theme,Is.Not.Null,id);
                     Assert.That(theme.Palette.buttonSecondary.a,Is.Zero,id+" sets no buttonSecondary.");
                 }
-                report.Add("probe "+Probe20Y2+" buttonSecondary #"+ProbeSecondary20Y+"; "+ProbeSet20Y2[1]+" FFFFFF; "+ProbeSet20Y2[2]+" 000000 (default palette otherwise, default sprites)");
+                report.Add("probe "+Probe20Y2+" buttonSecondary #"+ProbeSecondary20Y+"; "+ProbeSet20Y2[1]+" FFFFFF; "+ProbeSet20Y2[2]+" 000000 (panelLight AE9A66, default palette otherwise, default sprites)");
                 IEnumerator Both(string screen,Face20Y[] faces)
                 {
                     yield return FacePass20Y2(screen,ProbeSet20Y2,faces,true,report,failures);
