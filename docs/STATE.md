@@ -1,6 +1,8 @@
 # 当前项目状态
 
-## V1.1.8 美术、文案与交互（2026-12-28，冻结验证和最后复核已通过）
+## V1.1.8 试玩候选版已发布（2026-12-28）
+
+**[GitHub 预发行 p1.1.8-rc.1](https://github.com/XDwudi/game2/releases/tag/p1.1.8-rc.1)** 已上线，标签固定在 `797f63ffb8f36ef2f2361c91dce2b45190d8846f`，源码冻结在 `48793e10620760c0d34fa284f24ba52b737c8ad1`。[Windows x64](https://github.com/XDwudi/game2/releases/download/p1.1.8-rc.1/DicePrototype-p1.1.8-win-x64.zip) 与 [macOS Universal](https://github.com/XDwudi/game2/releases/download/p1.1.8-rc.1/DicePrototype-p1.1.8-macos-universal.zip) 在草稿阶段完整回下载，大小和 SHA-256 与本地一致；公开后不带登录信息又核对了发行说明、GitHub 自己算的 SHA-256 和两个下载链接，没有再完整下载一遍。[发布收据](../evidence/v118/delivery/github-release-p1.1.8-rc.1.json) · [发布后复验](../evidence/v118/delivery/verified-p1.1.8-rc.1.json) · [发行说明](specs/v118/RELEASE_NOTES.md)。第一次发布在公开前停住：Windows 包回下载的内容对不上。随后查草稿里的包，大小、GitHub 算的散列和重新完整下载的散列都与本地一致，应当是那次下载断了线（字节数没有记录，是推断）；原样重跑后通过。只推了版本分支，`main` 没动。工程、资产、发布工具都没有写锁。整版保持 REVIEW，**下一步是用户试玩**。
 
 用户 2026-12-27 提出 V1.1.8，当天又补了一条范围。[反思与方案](specs/v118/DEV_PLAN.md)、[文字规则与逐条对照](specs/v118/TEXT_GUIDE.md)、[深层页面设计](specs/v118/DEEP_PAGES.md)、[改了哪些测试](specs/v118/TEST_CHANGES.md)。分支 `codex/v1.1.8`，从 `4e209ac80` 建立。规则、数值和存档结构不变，V1.1.7 的存档可以接着玩。
 
