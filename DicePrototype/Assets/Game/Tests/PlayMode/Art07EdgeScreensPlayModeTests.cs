@@ -133,7 +133,7 @@ namespace DiceCraft.Tests
             Assert.That(ResultValue15("EndTotalScore"),Is.EqualTo(total.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)));
             Assert.That(ResultValue15("EndMaximumScore"),Is.EqualTo(maximum.ToString("N0",System.Globalization.CultureInfo.InvariantCulture)));
             Assert.That(ResultValue15("EndMaximumMultiplier"),Is.EqualTo(PlayerNumberFormat.Times(multiplier100,100)));
-            // p1.1.5 (UPDATE_PLAN 5.5; TEST_CHANGES T-027): a formal run's result names its difficulty. V1.1.8 (D5): the seed is on the
+            // p1.1.5 (UPDATE_PLAN 5.5; TEST_CHANGES T-027): a formal run's result names its difficulty. V1.1.8 (D5): the seed is in 关于 and on the
             // debug page only.
             Assert.That(app.Session.State.difficultyId,Is.Not.Empty);
             Assert.That(FindActive<TextMeshProUGUI>("EndStats").text,Is.EqualTo("难度 "+app.Config.Difficulty(app.Session.State.difficultyId).displayName));

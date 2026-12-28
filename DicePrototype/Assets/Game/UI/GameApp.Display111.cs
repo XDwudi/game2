@@ -88,7 +88,7 @@ namespace DiceCraft
         /// <summary>What gilding does to this face's weight: "权重 +1（上限 5）", or that it is at the limit already.</summary>
         private string GildWeightText111(FaceState face)
             =>face!=null&&face.baseWeight>=Config.maxFaceWeight?"权重已到上限 "+Config.maxFaceWeight:"权重 +"+Config.gildedFaceWeightDelta+"（上限 "+Config.maxFaceWeight+"）";
-        private string GlassRiskText111=>"提交后每颗有 "+Session.GlassBreakPercentIn(ViewState)+"% 概率碎裂";
+        private string GlassRiskText111=>"提交后每颗有 "+Session.GlassBreakPercentIn(ViewState)+"% 概率碎掉";
 
         // ---------------------------------------------------------------- the bonus line of a score
         /// <summary>Where one bonus of the additive zone comes from, for the expanded bonus line.</summary>

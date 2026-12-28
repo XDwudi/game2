@@ -63,7 +63,7 @@ namespace DiceCraft.Tests
             ApplyInformationScene07(scene);
             var preview=app.Session.PreviewScoreRange().minimum;
             Assert.That(preview.primaryHandId,Is.EqualTo("trips"));Assert.That(preview.chosenGroupId,Is.EqualTo("pair"));
-            Assert.That(InformationText07("Hand"),Does.Contain("结构 三条／计分 一对"));
+            Assert.That(InformationText07("Hand"),Does.Contain("三条，按一对计分"));
             // p1.1.1 (W7a; RULES_DELTA 4.2 C49): 千年老二 without a five halves the hand instead of zeroing it, so the card chip
             // reads the half and the hand scores (6 + 2 unused rolls x 3) x pair level 8 (x8) x bonus line 1.25 x 1/2 = 60 (was 0).
             // p1.1.5 (RULES_DELTA 2.1-2.3; TEST_CHANGES T-028): pair level 8 is 2.5 + 8 x 1 = x10.5 (still above trips level 0,

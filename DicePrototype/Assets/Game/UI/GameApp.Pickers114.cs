@@ -124,10 +124,10 @@ namespace DiceCraft
             Tiles118(info,"StudyDice118",ExampleOf118(choice),PipOf118(choice),new Rect(38,92,448,136),76,true);
             var condition=PickerText114(info,"StudyCondition114",choice.condition,new Rect(38,240,448,70),23,textColor);
             condition.text=WrapParagraph21(condition,choice.condition,440);
-            PickerText114(info,"StudyEffect114",choice.category=="color"?"加到牌型倍率上":"牌型倍率",new Rect(38,320,448,34),21,textColor,true);
-            Steps118(info,choice,new Rect(38,360,448,88),true);
+            PickerText114(info,"StudyEffect114",choice.category=="color"?"加到牌型倍率上":"牌型倍率",new Rect(38,312,448,34),21,textColor,true);
+            Steps118(info,choice,new Rect(38,350,448,88),true);
             string blocked=HandNotPlayableText113(selected);
-            var remark=PickerText114(info,"StudyNote118",blocked??HandNote118(choice),new Rect(38,456,448,64),19.5f,blocked==null?textColor:CueOn11(info,UiKit.Danger));
+            var remark=PickerText114(info,"StudyNote118",blocked??HandNote118(choice),new Rect(38,446,448,71),19.5f,blocked==null?textColor:CueOn11(info,UiKit.Danger));
             remark.text=WrapParagraph21(remark,remark.text,440);
             int quote=Session.GetStudyPrice(selected);
             bool canBuy=left>0&&quote<=ViewState.gold&&!Session.HasPendingSave&&!Session.IsLootPending&&!IsBusy;

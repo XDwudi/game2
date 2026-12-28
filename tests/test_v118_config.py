@@ -170,8 +170,12 @@ class V118ConfigTests(unittest.TestCase):
                 self.assertRegex(boss["shortText"] + boss["details"], "不计分，仍算牌型", boss["id"])
         # What the session asks for before the item can be used (GameSession.Submission, I04 and I05).
         items = {i["id"]: i for i in self.cfg["consumables"]}
-        self.assertIn("要有没锁的骰子带最大点，而且还能掷", items["I04"]["details"])
-        self.assertIn("要有没锁的骰子带 1 点，而且还能掷", items["I05"]["details"])
+        self.assertIn("不能再掷，或没锁的骰子都没有最大点那一面时，不能用", items["I04"]["details"])
+        self.assertIn("不能再掷，或没锁的骰子都没有 1 点那一面时，不能用", items["I05"]["details"])
+        # More cells of the bar are not more dice, and the bar ends at eight.
+        for cid in ("C21", "C22", "C21◆", "C22◆"):
+            self.assertIn("只加格子，骰子不会变多", rows[cid]["tips"], cid)
+            self.assertNotIn("能多交", rows[cid]["faceText"], cid)
         boss = {b["id"]: b for b in self.cfg["bossModifiers"]}
         for bid in ("B06", "B37"):   # an enchantment that frees the slot keeps working
             self.assertRegex(boss[bid]["description"], "不占栏位(除外|的附魔仍有效)", bid)

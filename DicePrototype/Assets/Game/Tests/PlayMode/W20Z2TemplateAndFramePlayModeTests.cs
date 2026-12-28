@@ -54,7 +54,7 @@ namespace DiceCraft.Tests
             Directory.CreateDirectory(captureRoot);
             TestContext.WriteLine("Real C21 compact card captures: "+captureRoot);
             string expected=c21.faceText;
-            Assert.That(expected,Is.EqualTo("每手能多交1颗"));
+            Assert.That(expected,Is.EqualTo("最多到8格"));
             Assert.That(c21.faceValue,Is.EqualTo("提交栏 +1"));
             try
             {

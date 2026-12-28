@@ -81,7 +81,7 @@ namespace DiceCraft.Tests
             var rects=W11bGlyphRects(text);
             if(rects.Count!=expected)failures.Add(at+": draws "+rects.Count+" of "+expected+" characters");
             var own=V06ScreenRect(text.rectTransform);const float slack=1.5f;
-            if(rects.Any(r=>r.xMin<own.xMin-slack||r.xMax>own.xMax+slack||r.yMin<own.yMin-slack||r.yMax>own.yMax+slack))failures.Add(at+": glyphs outside its own box "+own);
+            if(rects.Any(r=>r.xMin<own.xMin-slack||r.xMax>own.xMax+slack||r.yMin<own.yMin-slack||r.yMax>own.yMax+slack))failures.Add(at+": glyphs outside its own box "+own+": "+rects.First(r=>r.xMin<own.xMin-slack||r.xMax>own.xMax+slack||r.yMin<own.yMin-slack||r.yMax>own.yMax+slack));
             var frame=W11bVisibleFrame(text,rects,order,out string surface);
             if(frame.HasValue)
             {

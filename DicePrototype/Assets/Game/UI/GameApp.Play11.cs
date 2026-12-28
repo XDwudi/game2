@@ -704,12 +704,13 @@ namespace DiceCraft
             float inner=l.rail.width-48-pagerRoom,gap=slots>6?8:12,slotW=Mathf.Min(152,(inner-gap*(slots-1))/Math.Max(1,slots)),slotH=170;
             float sx=l.rail.x+24+pagerRoom+(inner-(slots*slotW+(slots-1)*gap))*.5f,sy=l.rail.y+16;
             var sealed10=SealedPreview10();
+            float indexSize=UiKit.ReadableSize114(16, 19),indexH=Mathf.Max(34,Line11(indexSize)); // the number's box holds its line in a small window too
             for(int j=0;j<slots;j++)
             {
                 int i=j+slotPage*8;float x=sx+j*(slotW+gap);bool locked=i<h.orderedLockedIds.Count;
                 var place=new Rect(x,sy,slotW,slotH);traySlots118[i]=place;
                 UiKit.Ring(main,"Slot"+i,x,sy,slotW,slotH,locked?Color.Lerp(UiKit.Gold,UiKit.Paper,.15f):new Color(UiKit.Ghost.r,UiKit.Ghost.g,UiKit.Ghost.b,.75f));
-                var index=NoWrap11(UiKit.Text(main,"SlotIndex"+i,(i+1).ToString(),x+slotW-34,sy+3,30,34,UiKit.ReadableSize114(16, 19),UiKit.OnFelt(UiKit.Muted),TextAlignmentOptions.Center));
+                var index=NoWrap11(UiKit.Text(main,"SlotIndex"+i,(i+1).ToString(),x+slotW-34,sy+20-indexH*.5f,30,indexH,indexSize,UiKit.OnFelt(UiKit.Muted),TextAlignmentOptions.Center));
                 if(locked)
                 {
                     var id=h.orderedLockedIds[i];var die=s.dice.First(d=>d.dieId==id);var result=h.currentResults.First(r=>r.dieId==id);
@@ -1005,13 +1006,15 @@ namespace DiceCraft
         /// play-screen buttons always carry a face. V1.1 (W20Y): the face is the theme's buttonSecondary, read at draw time;
         /// unset, it is lerp(background, panel, .55) as before. V1.1 (W20Y2): a disabled label takes the enabled labels' rule
         /// with muted as its own colour, LabelOn11(face, muted): muted where it reaches 4.5:1 on the face as drawn, else the
-        /// readable pick (a light buttonSecondary's disabled face put plain muted at about 1.6:1).
+        /// readable pick (a light buttonSecondary's disabled face put plain muted at about 1.6:1). V1.1.8: a style with its own
+        /// (light) buttonSecondary goes 75 % toward panelLight when disabled; at 25 % its light label stood out more than the
+        /// dark label of a button that can be pressed.
         /// </summary>
         private UnityEngine.UI.Button SolidButton11(Transform parent,string name,string label,float x,float y,float w,float h,Action click,bool enabled,float font)
         {
             var b=UiKit.FlatButton(parent,name,label,x,y,w,h,click,enabled);
             var face=(Image)b.targetGraphic;face.sprite=UiKit.Template("ui_chip_formula");face.type=face.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
-            var tint=UiKit.ButtonSecondary(Color.Lerp(UiKit.Background,UiKit.Panel,.55f));if(!enabled)tint=Color.Lerp(tint,UiKit.PanelLight,.25f);face.color=tint;
+            var tint=UiKit.ButtonSecondary(Color.Lerp(UiKit.Background,UiKit.Panel,.55f));if(!enabled)tint=Color.Lerp(tint,UiKit.PanelLight,UiKit.Palette.buttonSecondary.a>0?.75f:.25f);face.color=tint;
             var text=b.GetComponentInChildren<TextMeshProUGUI>();text.fontSize=font;text.color=enabled?LabelOn11(face,UiKit.TextColor):LabelOn11(face,UiKit.Muted);
             return b;
         }

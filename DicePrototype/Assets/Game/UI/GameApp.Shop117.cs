@@ -179,7 +179,8 @@ namespace DiceCraft
                     var area=areas[taken];
                     foreach(string text in said)
                     {
-                        string wrapped=text.IndexOf('\n')<0&&maxLines>1?WrapMeasured21(label,text,area.width,2,size,true)??WrapLines21(label,text,area.width,maxLines):WrapLines21(label,text,area.width,maxLines);
+                        // V1.1.8: a sentence that would have to split a word gives way to the shelf's own words, if there are any.
+                        string wrapped=text.IndexOf('\n')<0&&maxLines>1?WrapMeasured21(label,text,area.width,2,size,true)??(text==said[said.Length-1]?WrapLines21(label,text,area.width,maxLines):null):WrapLines21(label,text,area.width,maxLines);
                         if(wrapped==null)continue;
                         // S2 (F9): a line that starts with a full-width bracket looks indented; words without a bracket go first.
                         if(wrapped.IndexOf("\n（",StringComparison.Ordinal)>=0&&said.Any(words=>words.IndexOf('（')<0))continue;
@@ -224,9 +225,11 @@ namespace DiceCraft
             {"I12","本关提交栏\n+1 格"},
             {"I13","锁定的骰子放回\n骰池，可用 3 次"},
             {"O01","道具栏 +1 格"},
+            {"O02","道具和商店服务\n便宜 1 金币"},
             {"O05","每家店多摆\n1 张卡牌"},
             {"O06","每家店多摆\n1 件道具"},
             {"O08","卡牌栏位 +1"},
+            {"O10","每关利息上限\n+2 金币"},
             {"U01","这一面变光滑，\n对面更难掷出"},
             {"U02","这一面变粗糙，\n对面更容易掷出"},
             {"U05","玻璃骰：计分 ×3\n提交后 15% 碎掉"},
@@ -307,8 +310,17 @@ namespace DiceCraft
             if(words.color)
             {
                 // On one line, or in two at its " · ": "牌型倍率 +2" never splits (U11).
-                CenterLabelInk24(name,tileY,bottom);float room=inner.yMax-2-bottom-4;
-                string line=PreferredWidth11(words.line,UiKit.ReadableSize114(Body11(18)))<=w?words.line:words.line.Replace(" · ","\n");
+                CenterLabelInk24(name,tileY,bottom);float room=inner.yMax-2-bottom-4,size=UiKit.ReadableSize114(Body11(18)),wide=PreferredWidth11(words.line,size)+2;
+                // A change alone ("牌型倍率 +6 → +7.5" at 720p) has no " · " to break at: it is set up to a fifth narrower, as the hands' are.
+                if(wide>w&&w>=wide*.8f&&words.line.IndexOf(" · ",StringComparison.Ordinal)<0)
+                {
+                    var one=NoWrap11(UiKit.Text(t,"ShortText11",words.line,x,0,w,Line11(size),size,LabelOn11(face,PaperMuted071),TextAlignmentOptions.MidlineLeft));
+                    one.characterHorizontalScale=w/wide;
+                    InkFrom117(one,bottom+4+(room-(GlyphBox11(one,out var oneInk)?oneInk.height:0))*.4f);
+                    PriceButton13(t,card,bx,by,buttonW,buttonH);GoodsInspect117(t,offer,new Rect(0,0,bx-4,r.height),words.tip,card.availability);
+                    return;
+                }
+                string line=wide<=w+2?words.line:words.line.Replace(" · ","\n");
                 float h=ShelfText117(t,new[]{line},new Rect(x,bottom+4,w,room),2,LabelOn11(face,PaperMuted071),TextAlignmentOptions.TopLeft);
                 if(h>0)InkFrom117(t.Find("ShortText11").GetComponent<TextMeshProUGUI>(),bottom+4+(room-h)*.4f);
             }
@@ -463,6 +475,13 @@ namespace DiceCraft
             Color ink=LabelOn11(face,UiKit.Ink);float by=inner.yMax-PriceButtonMin14,x=inner.x+6;
             float tagW=title.same?ShopLabelWidth14("同款",UiKit.ReadableSize114(16))+14:0;
             var name=FitLine13(t,"Name",title.plain,x,0,inner.xMax-4-x-(tagW>0?tagW+6:0),21,ink,TextAlignmentOptions.MidlineLeft,true);
+            // Two words beside 同款 are wider than their room at 720p: set closer, then up to a fifth narrower, not under the tag.
+            bool Wide()=>GlyphBox11(name,out var letters)&&letters.xMax>name.rectTransform.sizeDelta.x-1;
+            if(title.same&&Wide())
+            {
+                name.text=title.plain.Replace(" · ","·");
+                for(float scale=.98f;scale>=.8f&&Wide();scale-=.02f)name.characterHorizontalScale=scale;
+            }
             float y=InkFrom117(name,inner.y+4);
             if(title.same)
             {

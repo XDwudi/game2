@@ -178,8 +178,8 @@ namespace DiceCraft
             string chosen=string.IsNullOrEmpty(b.chosenGroupId)?(b.straightMult100>0?"顺子":"散点"):NameOf(b.chosenGroupId)+(b.straightMult100>0?"＋顺子":"");
             string color=string.IsNullOrEmpty(b.colorId)?"混色":NameOf(b.colorId);
             string caption=preview.isRandom?"随机结果范围":randomSource?"预计得分 · 调试覆盖":"预计得分";
-            string structure=primary==chosen?chosen:"结构 "+primary+"／计分 "+chosen;
-            UiKit.Text(p,"Hand",thin?caption+" · "+structure+" · "+color:"结构 "+primary+"／计分 "+chosen+"\n"+caption+" · "+color,20,4,randomSource?530:w-650,thin?44:68,20,UiKit.Paper);
+            string structure=primary==chosen?chosen:primary+"，按"+chosen+"计分";
+            UiKit.Text(p,"Hand",thin?caption+" · "+structure+" · "+color:structure+"\n"+caption+" · "+color,20,4,randomSource?530:w-650,thin?44:68,20,UiKit.Paper);
             var well=ScoreWell072(p);
             var finalScore=UiKit.Text(p,"FinalScore",preview.isRandom?CompactScore(b.score)+" — "+CompactScore(preview.maximum.score):CompactScore(b.score),w-(thin?420:620),thin?-4:0,thin?390:580,thin?100:76,thin?64:40,UiKit.Paper,TextAlignmentOptions.MidlineRight);
             finalScore.textWrappingMode=TextWrappingModes.NoWrap;finalScore.lineSpacing=0;

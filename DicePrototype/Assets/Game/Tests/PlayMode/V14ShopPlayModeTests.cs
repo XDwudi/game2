@@ -564,7 +564,7 @@ namespace DiceCraft.Tests
                     Click("Buy_pick-glass");Click("Target_"+dice[1].dieId);yield return null;
                     Assert.That(app.FacePickStep14,Is.EqualTo("S3"));Assert.That(HasActive("Face_F01"),Is.False,"A whole-die upgrade has no faces to choose.");
                     Assert.That(FindActive<TextMeshProUGUI>("PurchasePreviewBody").text.Replace("\n",""),Does.StartWith("第 2 颗 · ").And.EndWith(" → 玻璃骰"));
-                    Assert.That(FindActive<TextMeshProUGUI>("FacePickNote14").text.Replace("\n",""),Is.EqualTo("计分 ×"+app.Config.glassContributionMultiplier+"；提交后每颗有 "+app.Session.GlassBreakPercentIn(app.Session.State)+"% 概率碎裂，留在骰池里不会碎")); // p1.1.1 (W7a; RULES_DELTA 7.3): judged after a submission, not on a roll
+                    Assert.That(FindActive<TextMeshProUGUI>("FacePickNote14").text.Replace("\n",""),Is.EqualTo("计分 ×"+app.Config.glassContributionMultiplier+"；提交后每颗有 "+app.Session.GlassBreakPercentIn(app.Session.State)+"% 概率碎掉，留在骰池里不会碎")); // p1.1.1 (W7a; RULES_DELTA 7.3): judged after a submission, not on a roll
                     Click("ChangeDie14");yield return null;Assert.That(app.FacePickStep14,Is.EqualTo("S1"));
                     Click("Target_"+dice[1].dieId);Click("ConfirmPurchase");
                     Assert.That(app.Session.ActionSequence,Is.EqualTo(seq+1));Assert.That(app.Session.State.dice.Single(d=>d.dieId==dice[1].dieId).isGlass,Is.True);

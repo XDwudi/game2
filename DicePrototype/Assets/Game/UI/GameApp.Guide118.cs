@@ -171,8 +171,10 @@ namespace DiceCraft
             }
             if(s.phase=="StagePreview")
             {
-                var risk=main.GetComponentsInChildren<Button>(false).FirstOrDefault(b=>b.name=="Risk");
-                return Due(TipPressure118)&&risk!=null&&risk.interactable?Say(TipPressure118,"高压挑战目标更高，给的金币也更多",(RectTransform)risk.transform):null;
+                // Both choices are lit: the tip compares them, so it may cover neither.
+                Button Choice(string name)=>main.GetComponentsInChildren<Button>(false).FirstOrDefault(b=>b.name==name);
+                Button plain=Choice("Normal"),risk=Choice("Risk");
+                return Due(TipPressure118)&&risk!=null&&risk.interactable?Say(TipPressure118,"高压挑战目标更高，给的金币也更多",(RectTransform)risk.transform,(RectTransform)plain?.transform):null;
             }
             if(PlayPhase11)
             {
@@ -183,7 +185,7 @@ namespace DiceCraft
             }
             if(s.phase!="Shop"||LootPage15||Session.IsLootPending||FacePickActive14)return null;
             if(Due(TipOrder118)&&s.controllers.Count>=2)
-                return Say(TipOrder118,"卡牌从左到右依次生效，拖动可以换顺序",s.controllers.Select(c=>FindTransactionRect07("Controller_"+c.instanceId)).ToArray());
+                return Say(TipOrder118,"有些卡牌看左右位置，拖动可以换顺序",s.controllers.Select(c=>FindTransactionRect07("Controller_"+c.instanceId)).ToArray());
             if(Due(TipHands118)&&ZonePageOffers117(HandsZone117).Any(o=>!o.sold))
                 return Say(TipHands118,"牌型升级整局有效，先升常打的牌型",FindTransactionRect07(HandsZone117));
             return null;

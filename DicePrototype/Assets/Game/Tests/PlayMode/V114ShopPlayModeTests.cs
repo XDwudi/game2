@@ -268,7 +268,7 @@ namespace DiceCraft.Tests
                     UiKit.ReducedMotion = seeded ? (nativeSwissPose ? false : priorMotion) : true;
                     Art07ButtonMotion.IdleSway072 = nativeSwissPose || priorSway;
                     yield return W11Settle();
-                    string word=seeded ? "每手能多交1颗" : "2233";
+                    string word=seeded ? "最多到8格" : "2233";
                     string field=seeded ? "ShortText11" : "Name";
                     TextMeshProUGUI[] Labels()
                     {

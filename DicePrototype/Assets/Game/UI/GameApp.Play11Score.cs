@@ -120,7 +120,7 @@ namespace DiceCraft
             float postW=post.Length>0?Mathf.Min(Mathf.Max(360,keep),PreferredWidth11(post,postFont)+12):0,postMin=Mathf.Min(postW,Mathf.Max(160,keep));
             // Factor chips between the caption and the total, separated by "x" and closed by "=", then the total.
             float x0=capW+12;
-            float font=26,sep=UiKit.ReadableSize114(30, 27),pad=30;
+            float font=26,sep=UiKit.ReadableSize114(30, 27),pad=34; // 10 before the name, 12 between, 12 after the value
             // Chip names are body text: the 19.5-unit minimum scaled by the text size, like the other text (W11b). They
             // never shrink. When the row is short of room the values and signs tighten first (values to 75 %), then the
             // post-score summary gives up width down to its minimum (it ends with an ellipsis; the record has it all), then
@@ -172,7 +172,7 @@ namespace DiceCraft
             {
                 var f=factors[i];bool lit=ChipLit11(mode,f.role,b);if(lit)litCount++;
                 bool clickable=mode==Formula11Mode.Preview||mode==Formula11Mode.Stable||mode==Formula11Mode.Recovered||mode==Formula11Mode.LastHand;
-                var bd=b;var chip=FormulaChip11(row,f,x,widths[i],l.chips.height,lit,font,nameFont,named[i],clickable&&!LockVisualPlaying07,()=>ShowBreakdown(snapshot,bd));
+                var bd=b;var chip=FormulaChip11(row,f,x,widths[i],l.chips.height,lit,font,nameFont,named[i],pad<30?8:12,clickable&&!LockVisualPlaying07,()=>ShowBreakdown(snapshot,bd));
                 if(lit&&mode==Formula11Mode.Presenting&&litCount>litChips11&&litChips11>=0)UiKit.Component<Play11Pop>(chip.gameObject).Play((litCount-litChips11-1)*.06f);
                 x+=widths[i];
                 // The signs sit straight on the felt (the tray is an open frame): they take the felt's contrast colour.
@@ -207,7 +207,7 @@ namespace DiceCraft
             if(phase==PresentationPhase.BaseAndStructure)return role<=3||role==5&&!BonusFromCards11(b);
             return false;
         }
-        private RectTransform FormulaChip11(Transform row,Factor11 f,float x,float w,float h,bool lit,float font,float nameFont,bool showName,bool clickable,Action click)
+        private RectTransform FormulaChip11(Transform row,Factor11 f,float x,float w,float h,bool lit,float font,float nameFont,bool showName,float edge,bool clickable,Action click)
         {
             var button=UiKit.Button(row,"Factor"+f.role,f.value,x,0,w,h,click,clickable);
             var root=(RectTransform)button.transform;
@@ -222,8 +222,8 @@ namespace DiceCraft
             name.fontSize=nameFont;name.gameObject.SetActive(showName);
             var label=root.Find("Label").GetComponent<TextMeshProUGUI>();
             label.text=f.value;label.color=ink;label.fontSize=font;label.alignment=TextAlignmentOptions.MidlineRight;label.textWrappingMode=TextWrappingModes.NoWrap;
-            // The value takes everything right of the name up to the chip's inner edge (8 units).
-            label.rectTransform.anchoredPosition=new Vector2(10+nameW+(showName?2:0),0);label.rectTransform.sizeDelta=new Vector2(w-nameW-(showName?20:18),h);
+            // The value takes everything right of the name up to the chip's inner edge (12 units, clear of a thick drawn border; 8 in a full row).
+            label.rectTransform.anchoredPosition=new Vector2(10+nameW+(showName?2:0),0);label.rectTransform.sizeDelta=new Vector2(w-nameW-(showName?12:10)-edge,h);
             return root;
         }
         /// <summary>Width of a one-line text at a design size: the font's own glyph advances (main font, then its fallbacks),
@@ -261,7 +261,7 @@ namespace DiceCraft
                 string primary=string.IsNullOrEmpty(b.primaryHandId)?"散点":NameOf(b.primaryHandId);
                 string chosen=string.IsNullOrEmpty(b.chosenGroupId)?(b.straightMult100>0?"顺子":"散点"):NameOf(b.chosenGroupId)+(b.straightMult100>0?"＋顺子":"");
                 string colorName=string.IsNullOrEmpty(b.colorId)?"混色":NameOf(b.colorId);
-                string structure=primary==chosen?chosen:"结构 "+primary+"／计分 "+chosen;
+                string structure=primary==chosen?chosen:primary+"，按"+chosen+"计分"; // the cards look at the first, the multiplier is the second's
                 if(mode==Formula11Mode.Presenting)
                 {
                     bool landed=beat07!=null&&beat07.Phase>=PresentationPhase.BaseAndStructure;
@@ -273,7 +273,7 @@ namespace DiceCraft
                     // (afterScorePlan.glassRiskDieIds); the expected hand says how many and at what chance.
                     int risk=b.afterScorePlan?.glassRiskDieIds?.Length??0;
                     // V1.1.8 (A5): the hand's name alone; that it is expected, and the range, the score row beside it says.
-                    text=structure+"\n"+colorName+(risk>0?" · 玻璃 "+risk+" 颗，"+GlassRiskText111:"");size=26;
+                    text=structure+"\n"+colorName+(risk>0?"\n"+risk+" 颗玻璃骰，"+(risk>1?"每颗 ":"")+Session.GlassBreakPercentIn(ViewState)+"% 会碎":"");size=26;
                 }
                 else text=structure+"\n"+colorName;
             }

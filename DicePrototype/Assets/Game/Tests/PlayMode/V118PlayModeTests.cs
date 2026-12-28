@@ -282,6 +282,27 @@ namespace DiceCraft.Tests
             Assert.That(app.Session.State.phase, Is.EqualTo("Shop")); yield return Art073Settle(.8f);
         }
 
+        /// <summary>C: the first pressure stage's tip compares two choices: both are lit, and the bubble covers neither.</summary>
+        [UnityTest, Timeout(120000)] public IEnumerator PLAY_V118_C_ThePressureTipCoversNeitherChoice()
+        {
+            bool clean = GameApp.CleanCapture11; GameApp.CleanCapture11 = true; // the guide is quiet in a debug workspace otherwise
+            try
+            {
+                var fixture = ShopAfterStage10(0); yield return LoadBoundaryFixture(fixture); ResumeBoundaryFixture(); yield return WaitForIdle();
+                PlayerPrefs.SetInt(GameApp.TipsKey118, GameApp.TipsAll118 & ~GameApp.TipPressure118);
+                Click("LeaveShop"); yield return WaitForIdle(); yield return Art073Settle(.6f);
+                Assert.That(FindActive<TextMeshProUGUI>("GuideBody").text, Does.Contain("高压挑战"));
+                var bubble = V06ScreenRect(FindActive<RectTransform>("FirstRunGuide")); var rings = app.GuideLayer118.GetComponentsInChildren<RectTransform>(false).Where(r => r.name.StartsWith("GuideRing118_", StringComparison.Ordinal)).Select(V06ScreenRect).ToArray();
+                foreach (string choice in new[] { "Normal", "Risk" })
+                {
+                    var place = V06ScreenRect((RectTransform)Button(choice).transform);
+                    Assert.That(bubble.Overlaps(place), Is.False, "the bubble covers " + choice); Assert.That(rings.Any(ring => Inside115(place, ring)), Is.True, choice + " is lit");
+                }
+                Click("GuideNext118"); yield return Art073Settle(.3f); Assert.That(HasActive("FirstRunGuide"), Is.False); Assert.That(PlayerPrefs.GetInt(GameApp.TipsKey118), Is.EqualTo(GameApp.TipsAll118));
+            }
+            finally { GameApp.CleanCapture11 = clean; }
+        }
+
         /// <summary>V4: 跳过教程 ends the guide on any step, tips included, and it stays away in the next run.</summary>
         [UnityTest, Timeout(300000)] public IEnumerator PLAY_V118_V4_TheGuideIsLeftOnAnyStep()
         {

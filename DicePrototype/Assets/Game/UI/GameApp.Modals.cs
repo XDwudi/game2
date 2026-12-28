@@ -531,7 +531,7 @@ namespace DiceCraft
                 case "FaceDyed":return NameOf(e.sourceId)+"："+DieFaceName11(e.dieId,e.faceId)+(e.sourceId=="C38"?"永久染蓝":"永久染红");
                 case "FaceValueChanged":return "骰面点数："+DieFaceName11(e.dieId,e.faceId)+" "+e.oldValue+" → "+e.newValue;
                 case "DieDyed":return "永久染色："+DieName11(e.dieId)+" "+SidesOf117(e.dieId,snapshot?.dice)+"全部染红";
-                case "DieBroken":return DieName11(e.dieId)+" 是玻璃骰，提交后碎裂，已移出骰组";
+                case "DieBroken":return DieName11(e.dieId)+" 是玻璃骰，提交后碎掉，已移出骰组";
                 case "TemporaryDieExpired":return DieName11(e.dieId)+" 临时骰已在关卡结束时移除";
                 case "ExtraRolls":return NameOf(e.sourceId)+"：增加 "+e.newValue+" 次掷骰";
                 case "SubmissionIncome":return "存钱罐：本次提交收入 +"+e.newValue+" 金币";

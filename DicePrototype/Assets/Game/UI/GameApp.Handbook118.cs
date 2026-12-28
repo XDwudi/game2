@@ -218,7 +218,7 @@ namespace DiceCraft
                 new[]{"再计","再计 1 次，就是这颗骰子的分再加一遍，玻璃骰的 ×"+Config.glassContributionMultiplier+" 也一起算。可以叠加很多次；牌型、红组和黄金面的加成不变。"},
                 new[]{"留池骰","留在骰池、没有提交的骰子。它们不计分，但有些卡牌会看它们的数量、点数和颜色。"},
                 new[]{"没用完的投掷","提交时每剩 1 次投掷，基础分 +"+Config.bonusPerUnusedRoll+"。"},
-                new[]{"成长","有些卡牌会越来越强，涨的部分从下一手开始算。卖掉就没了；同名的卡牌各自成长。"},
+                new[]{"成长","有些卡牌会越来越强。提交时涨的，从下一手开始算；掷骰、用道具时涨的，这一手就算。卖掉就没了；同名的卡牌各自成长。"},
                 new[]{"每章三关",$"普通关、高压关、首领关各一。高压关可以接受挑战：目标 ×1.5，过关奖励从 {risk.normalReward} 变成 {risk.riskReward} 金币。"},
                 new[]{"首领减益",$"首领关带一个减益，每章开始就定好，在商店的“{chapter}”里能看到。破咒符、替罪羊可以解除，贿赂首领可以重抽。过关后先选战利品，也可以整组换成 {Config.lootGoldValue} 金币。"},
                 new[]{"封印","被封印的骰子不计分，仍算牌型、颜色、红组和位置。"},
@@ -314,7 +314,8 @@ namespace DiceCraft
                 if(i==7)
                 {
                     var tray=UiKit.Box(cell,"Tray",(w-266)*.5f,190,266,34,Color.white).GetComponent<Image>();tray.sprite=UiKit.Template("ui_tray_front");tray.type=tray.sprite!=null?Image.Type.Sliced:Image.Type.Simple;
-                    UiKit.Text(tray.transform,"Number","1",6,0,36,34,17,LabelOn11(tray,UiKit.Muted),TextAlignmentOptions.Center);
+                    float numberSize=UiKit.ReadableSize114(17,18),numberH=Mathf.Max(34,Line11(numberSize));
+                    UiKit.Text(tray.transform,"Number","1",6,17-numberH*.5f,36,numberH,numberSize,LabelOn11(tray,UiKit.Muted),TextAlignmentOptions.Center);
                     // The bar of this style is as black as the cell behind it: an edge shows where it is.
                     if(ThemeId11=="swiss")UiKit.Outline(tray.transform,"TrayEdge118",0,0,266,34,UiKit.Muted,2);
                 }
