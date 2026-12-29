@@ -141,6 +141,9 @@ namespace DiceCraft.Tests
                 var layer = FaceLayer119(tile, name); if (layer == null || layer.sprite == null) return "has no " + name;
                 if ((layer.rectTransform.rect.size - tile.rect.size).magnitude > .01f || layer.rectTransform.anchoredPosition.magnitude > .01f) return name + " does not cover the face";
             }
+            // The line is as wide as the window needs: under 28 pixels the wider picture, from there on the usual one; a gold face always the usual one.
+            float px = tile.rect.width * tile.GetComponentInParent<Canvas>().rootCanvas.scaleFactor; string line = FaceLayer119(tile, "FaceLine119").sprite.name, due = !gold && px < 28 ? "face_edge_small" : "face_edge";
+            if (Mathf.Abs(px - 28) > .1f && line != due) return "at " + px + " px has the line " + line + ", not " + due;
             if (!gold && FaceLayer119(tile, "GoldRim119") != null) return "a plain face has a gold rim";
             if (gold && ((Vector4)(FaceLayer119(tile, "GoldRim119").color - UiKit.Gold)).magnitude > .01f) return "its rim is not gold";
             if (tile.GetComponentsInChildren<Transform>(false).Any(t => t.name == "GoldRim14")) return "has the ring drawn over it";
@@ -266,6 +269,7 @@ namespace DiceCraft.Tests
                     foreach (var block in FindActive<RectTransform>("Dialog").GetComponentsInChildren<Image>(false).Where(i => i.name.Contains("ValueBlock119") && !i.canvasRenderer.cull))
                     {
                         var box = V06ScreenRect(block.rectTransform); var mask = block.GetComponentInParent<RectMask2D>(); if (mask != null && !Inside115(box, V06ScreenRect(mask.rectTransform), 0)) continue;
+                        var list = block.GetComponentInParent<ScrollRect>(); if (list != null && !Inside115(box, V06ScreenRect(list.viewport != null ? list.viewport : (RectTransform)list.transform), 0)) continue; // scrolled out of the page
                         Assert.That(block.sprite, Is.SameAs(UiKit.Template("ui_frame_block"))); seen++; int x0 = Mathf.RoundToInt(box.xMin), x1 = Mathf.RoundToInt(box.xMax), y0 = Mathf.RoundToInt(box.yMin), y1 = Mathf.RoundToInt(box.yMax);
                         foreach (var (side, across, forward) in new[] { ("bottom", false, true), ("top", false, false), ("left", true, true), ("right", true, false) })
                         {
@@ -273,7 +277,8 @@ namespace DiceCraft.Tests
                             for (int k = length / 4; k < length * 3 / 4; k++)
                             {
                                 // In a small window the line is 1.3 pixels, shared by two: there it is darker than the block it goes round.
-                                float body = across ? Luma115(shot.GetPixel(forward ? x0 + 8 : x1 - 9, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + 8 : y1 - 9)), limit = app.canvas.scaleFactor > .99f ? .15f : body - .08f;
+                                // The block's own colour is the palest of the pixels behind the line: its words are dark on a pale block.
+                                float body = Enumerable.Range(4, 4).Max(d => across ? Luma115(shot.GetPixel(forward ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + d : y1 - 1 - d))), limit = app.canvas.scaleFactor > .99f ? .15f : body - .08f;
                                 asked++; if (Enumerable.Range(0, 5).Min(d => across ? Luma115(shot.GetPixel(forward ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + d : y1 - 1 - d))) <= limit) dark++;
                             }
                             if (dark < asked) errors.Add(card.definitionId + " " + block.name + " " + box.size + ": the line of the " + side + " is black on " + dark + " of " + asked + " pixels");

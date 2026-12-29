@@ -134,11 +134,11 @@ namespace DiceCraft.Tests
         }
 
         /// <summary>How a small flat face of a six-sided die is drawn, whatever its size: every layer besides the pips, with its picture, its colour
-        /// and how much of the face it covers.</summary>
+        /// and how much of the face it covers. V1.1.9: the wider line of a tiny face is the same line; FaceBodyWrong119 checks which one is due.</summary>
         private static string FaceLook117(RectTransform tile)
             => string.Join(", ", tile.Cast<RectTransform>().Where(t => t.gameObject.activeSelf && !t.name.StartsWith("Pip", StringComparison.Ordinal)).Select(t =>
             {
-                var image = t.GetComponent<Image>(); return t.name + " " + (image == null || image.sprite == null ? "without a picture" : image.sprite.name) + (image == null ? "" : " #" + ColorUtility.ToHtmlStringRGBA(image.color)) + " " + Two117(t.rect.width / tile.rect.width) + "x" + Two117(t.rect.height / tile.rect.height);
+                var image = t.GetComponent<Image>(); return t.name + " " + (image == null || image.sprite == null ? "without a picture" : image.sprite.name.Replace("face_edge_small", "face_edge")) + (image == null ? "" : " #" + ColorUtility.ToHtmlStringRGBA(image.color)) + " " + Two117(t.rect.width / tile.rect.width) + "x" + Two117(t.rect.height / tile.rect.height);
             }));
         /// <summary>N1C-1: in the six styles a face of the new-run panel, in a set's cell and under the dice of the tray, is drawn as the
         /// shelf draws it: a drawn body with a line around it that is seen on every side, a gold rim on a gold face, no stretched ring. Their number and order are the dice's, and

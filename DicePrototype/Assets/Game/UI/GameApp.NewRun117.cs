@@ -48,7 +48,7 @@ namespace DiceCraft
             {
                 int n = dice[i].Length; float tile = Mathf.Floor(Mathf.Min(pitch - 7, (height - 4 - 2 * (n - 1)) / n)), h = n * tile + 2 * (n - 1);
                 float left = i * pitch + 2, top = Mathf.Floor((height - h) * .5f);
-                if (n > 1 && !EightSidedFace117(dice[i][0])) UiKit.Box(row, "SetFacePlate117_" + i, left - 2, top - 2, tile + 4, h + 4, Color.Lerp(UiKit.Paper, UiKit.Ink, .5f));
+                if (n > 1 && !EightSidedFace117(dice[i][0])) UiKit.Box(row, "SetFacePlate117_" + i, left - 2, top - 2, tile + 4, h + 4, Color.Lerp(UiKit.Paper, UiKit.Ink, .62f));
                 for (int f = 0; f < n; f++) SmallFace117(row, dice[i][f], "SetFace117_" + i + "_" + f, left, top + f * (tile + 2), tile, UiKit.Ink);
             }
         }
