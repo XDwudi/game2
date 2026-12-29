@@ -1,6 +1,8 @@
 # 当前项目状态
 
-## V1.1.9 说明页、十张卡、后期速度（2026-12-29，冻结验证和最后复核已通过）
+## V1.1.9 试玩候选版已发布（2026-12-29）
+
+**[GitHub 预发行 p1.1.9-rc.1](https://github.com/XDwudi/game2/releases/tag/p1.1.9-rc.1)** 已上线，标签固定在 `51b4586f2794707cbb14b65c5fe5135a5217d3ee`，源码冻结在 `f186e30a3512e1d186407966fdcb45a432fe3a4f`。[Windows x64](https://github.com/XDwudi/game2/releases/download/p1.1.9-rc.1/DicePrototype-p1.1.9-win-x64.zip) 与 [macOS Universal](https://github.com/XDwudi/game2/releases/download/p1.1.9-rc.1/DicePrototype-p1.1.9-macos-universal.zip) 在草稿阶段完整回下载，大小和 SHA-256 与本地一致；公开后不带登录信息又核对了发行说明、GitHub 自己算的 SHA-256 和两个下载链接，没有再完整下载一遍。[发布收据](../evidence/v119/delivery/github-release-p1.1.9-rc.1.json) · [发布后复验](../evidence/v119/delivery/verified-p1.1.9-rc.1.json) · [发行说明](specs/v119/RELEASE_NOTES.md)。前两次发布都在公开前停住：Windows 包回下载的内容对不上，和 V1.1.8 那次一样。草稿里的包，大小和 GitHub 算的散列一直与本地一致；另外单独完整下载一遍，没有断线，散列也一致（约 200 KiB/s，34 分钟）。所以应当是前两次下载断了线（字节数没有记录，是推断）；第三次用同一条命令接着同一个草稿，通过。只推了版本分支，`main` 没动。工程、资产、发布工具都没有写锁。整版保持 REVIEW，**下一步是用户试玩**。
 
 [改动方案](specs/v119/DEV_PLAN.md) · [改了哪些测试](specs/v119/TEST_CHANGES.md)。分支 `codex/v1.1.9`，从 `0da8f2df8` 建立。规则、配置和存档结构都不变，V1.1.7、V1.1.8 没打完的对局可以接着玩。
 
