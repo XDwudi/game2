@@ -571,7 +571,7 @@ namespace DiceCraft
             // A plain face under 28 pixels (the shelf and the new-run cells in a small window) takes the wider line: the usual one
             // would be half a pixel of grey there.
             bool small=!gold&&size*16f/UiKit.ReadableSize114(0,16)<28;
-            Layer("FaceLine119",small?"face_edge_small":"face_edge",gold?Color.Lerp(UiKit.Gold,Color.black,.45f):Alpha14(ink,.72f));
+            Layer("FaceLine119",small?"face_edge_small":"face_edge",gold?Color.Lerp(UiKit.Gold,Color.black,.55f):Alpha14(ink,.86f));
         }
         private RectTransform FaceTile117(Transform parent,FaceState f,string name,float x,float y,float tile)
         {

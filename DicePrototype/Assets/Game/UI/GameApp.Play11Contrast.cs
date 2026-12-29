@@ -31,7 +31,7 @@ namespace DiceCraft
 
         /// <summary>A sprite's own pixels (sRGB). UI textures are usually not CPU-readable, so they are copied through a
         /// render texture. Null when the sprite cannot be read.</summary>
-        internal static Color32[] SpritePixels11(Sprite sprite,out int width,out int height)
+        private static Color32[] SpritePixels11(Sprite sprite,out int width,out int height)
         {
             width=height=0;if(sprite==null)return null;
             try

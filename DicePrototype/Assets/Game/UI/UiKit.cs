@@ -112,7 +112,9 @@ namespace DiceCraft
         {
             if(name==null)return null;
             var themed=ThemeTemplate?.Invoke(name);
-            if(themed!=null)return name=="ui_frame_block"?CompactSlices119.Of(themed):themed;
+            // V1.1.9: the small blocks take the same picture with a short middle (tools/v119_info_art.py blocks): squeezed onto a chip
+            // 20 units long, the original's long middle is read from a blurred copy and its outline smears.
+            if(themed!=null){var block=name=="ui_frame_block"?GameApp.Block119(ThemeRegistry.Current?.Id):null;return block!=null?block:themed;}
             if(templates==null)return null;
             if(templateIndex==null)
             {

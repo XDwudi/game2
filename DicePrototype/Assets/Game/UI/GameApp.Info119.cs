@@ -23,6 +23,13 @@ namespace DiceCraft
             if (!infoSprites119.TryGetValue(path, out var sprite) || sprite == null) infoSprites119[path] = sprite = Resources.Load<Sprite>("Info119/" + path);
             return sprite;
         }
+        private static string blockTheme119; private static Sprite block119;
+        /// <summary>The block surface of a style with a short middle, or null when it has none (the default style, a style of a test).</summary>
+        internal static Sprite Block119(string theme)
+        {
+            if (theme != blockTheme119 || ReferenceEquals(block119, null) == false && block119 == null) { blockTheme119 = theme; block119 = theme == null ? null : Resources.Load<Sprite>("Info119/Blocks/" + theme + "/ui_frame_block"); }
+            return block119;
+        }
         private static Image Glyph119(Transform parent, string name, string icon, float x, float y, float size, Color tint)
         {
             var image = UiKit.Box(parent, name, x, y, size, size, tint).GetComponent<Image>();

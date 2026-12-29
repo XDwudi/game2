@@ -7,9 +7,12 @@
   dice    the example dice of the hands and the cards, drawn: a large face with large pips, an ink outline and lit sides, in
           the six styles' materials. (The game's own die rendered at this size had small pips and pale edges on paper.)
 
+  blocks  the block surface of the five other styles with a short middle, cut from the style's own ui_frame_block.
+
   python tools/v119_info_art.py icons
   python tools/v119_info_art.py faces
   python tools/v119_info_art.py dice
+  python tools/v119_info_art.py blocks
   python tools/v119_info_art.py check      every file is there, with its .meta, and as this script draws it
 
 Everything goes to DicePrototype/Assets/Resources/Info119. The .meta files are written here: sprites, bilinear with mipmaps."""
@@ -158,7 +161,7 @@ def meta(path: Path, ppu: int = 100, border: int = 0) -> bytes:
 
 def folders() -> dict[Path, bytes]:
     out = {}
-    for name in ("", "Icons", "Faces", "Dice", *("Dice/" + s for s in STYLES)):
+    for name in ("", "Icons", "Faces", "Dice", *("Dice/" + s for s in STYLES), "Blocks", *("Blocks/" + s for s in STYLES[1:])):
         folder = OUT / name if name else OUT
         out[folder.with_name(folder.name + ".meta")] = FOLDER.format(guid=guid(folder)).encode()
     return out
@@ -576,6 +579,29 @@ def dice_files() -> dict[Path, bytes]:
     return out
 
 
+# ------------------------------------------------------------------ the block surfaces
+def block_files() -> dict[Path, bytes]:
+    """The nine-sliced block of a style with a middle of 8 pixels. The original's middle is one colour along 432 pixels; on a chip
+    20 units long it is squeezed twenty times, so the graphics card reads that side from a small, blurred copy of the picture and an
+    outline smears to grey between two crisp corners. A short middle is squeezed no more than the corners."""
+    out, edge, middle = {}, 40, 8
+    for style in STYLES[1:]:
+        source = Image.open(ROOT / f"DicePrototype/Assets/Resources/Themes/{style}/UI/ui_frame_block.png").convert("RGBA")
+        width, height = source.size
+        plain = source.crop((edge, 0, edge + 1, height)).resize((width - 2 * edge, height)), source.crop((0, edge, width, edge + 1)).resize((width, height - 2 * edge))
+        for what, drawn in ((plain[0], source.crop((edge, 0, width - edge, height))), (plain[1], source.crop((0, edge, width, height - edge)))):
+            if max(high for _, high in ImageChops.difference(what, drawn).getextrema()) > 4:
+                raise SystemExit(f"{style}: the middle of ui_frame_block is not one colour along its sides")
+        small = Image.new("RGBA", (2 * edge + middle, 2 * edge + middle))
+        for x, from_x, wide in ((0, 0, edge + middle), (edge + middle, width - edge, edge)):
+            for y, from_y, tall in ((0, 0, edge + middle), (edge + middle, height - edge, edge)):
+                small.paste(source.crop((from_x, from_y, from_x + wide, from_y + tall)), (x, y))
+        path = OUT / "Blocks" / style / "ui_frame_block.png"
+        out[path] = png(small)
+        out[path.with_name(path.name + ".meta")] = meta(path, ppu=200, border=edge)
+    return out
+
+
 def png(picture: Image.Image) -> bytes:
     buffer = io.BytesIO()
     picture.save(buffer, "PNG", optimize=True)
@@ -599,7 +625,7 @@ def same(path: Path, data: bytes) -> bool:
 
 
 def check() -> int:
-    drawn = {**folders(), **icon_files(), **face_files(), **dice_files()}
+    drawn = {**folders(), **icon_files(), **face_files(), **dice_files(), **block_files()}
     wrong = [p for p, data in drawn.items() if not same(p, data)]
     for path in wrong:
         print("differs or missing:", path.relative_to(ROOT).as_posix())
@@ -609,11 +635,11 @@ def check() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("icons", "faces", "dice", "check"))
+    parser.add_argument("what", choices=("icons", "faces", "dice", "blocks", "check"))
     args = parser.parse_args()
     if args.what == "check":
         return check()
-    write({"icons": icon_files, "faces": face_files, "dice": dice_files}[args.what]())
+    write({"icons": icon_files, "faces": face_files, "dice": dice_files, "blocks": block_files}[args.what]())
     return 0
 
 
