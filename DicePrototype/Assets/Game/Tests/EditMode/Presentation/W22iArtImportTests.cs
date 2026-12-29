@@ -147,6 +147,36 @@ namespace DiceCraft.Presentation.Tests
             }
         }
 
+        /// <summary>V1.1.9: a card shows its enchantment only by this badge, 17 to 40 pixels wide. Averaged down to 20 pixels on card paper (as its
+        /// smaller pictures are), the sign in the middle half keeps 3:1 between its darkest and its lightest tenth, in every style.</summary>
+        [Test] public void V119_EnchantmentSignsAreReadableAtTwentyPixels()
+        {
+            const int side=20,edge=side/4;var paper=new Color32(0xF4,0xE8,0xCB,255);int seen=0;
+            foreach(string folder in new[]{"Assets/Art/Art071/Full/Symbols"}.Concat(Styles.Select(style=>"Assets/Resources/Themes/"+style+"/UI")))
+                foreach(string id in new[]{"base10","mult2","roll1","slotless","submit1"})
+                {
+                    string file=folder+"/badge_enchant_"+id+".png";var picture=new Texture2D(2,2,TextureFormat.RGBA32,false);
+                    try
+                    {
+                        Assert.That(picture.LoadImage(File.ReadAllBytes(file)),Is.True,file);
+                        int width=picture.width,height=picture.height;var pixels=picture.GetPixels32();var light=new System.Collections.Generic.List<float>();
+                        for(int row=edge;row<side-edge;row++)for(int column=edge;column<side-edge;column++)
+                        {
+                            float r=0,g=0,b=0;int count=0;
+                            for(int y=row*height/side;y<(row+1)*height/side;y++)for(int x=column*width/side;x<(column+1)*width/side;x++)
+                            {
+                                var p=pixels[y*width+x];float a=p.a/255f;count++;
+                                r+=Mathf.Lerp(paper.r,p.r,a);g+=Mathf.Lerp(paper.g,p.g,a);b+=Mathf.Lerp(paper.b,p.b,a);
+                            }
+                            var c=new Color(r/count/255f,g/count/255f,b/count/255f).linear;light.Add(.2126f*c.r+.7152f*c.g+.0722f*c.b);
+                        }
+                        light.Sort();int tenth=light.Count/10;float dark=light.Take(tenth).Average(),bright=light.Skip(light.Count-tenth).Average();
+                        Assert.That((bright+.05f)/(dark+.05f),Is.GreaterThanOrEqualTo(3f),file+": the sign is lost at "+side+" pixels");seen++;
+                    }
+                    finally{Object.DestroyImmediate(picture);}
+                }
+            Assert.That(seen,Is.EqualTo(30));
+        }
         [Test] public void W22i_EveryStyleHasItsBakedCompactIcons()
         {
             var reference=(TextureImporter)AssetImporter.GetAtPath(Icons+"/default/icon_C01.png");Assert.That(reference,Is.Not.Null);

@@ -329,7 +329,7 @@ namespace DiceCraft
                 y = StageParagraph16(p, "ModifierText", ShortText11(v.modifierId), start + 40, size, ink, column, columnW);
                 y = Mathf.Max(y, start + emblem); StageTooltip16(p, "Modifier", v.modifierId, start, y - start, inDialog); y += 6;
                 if (hint.Length > 0) y = StageLine119(p, "ModifierHint", hint, "shield", y, size, ink, good) + 4;
-                if (goat) y = StageLine119(p, "ModifierLift", ShopLootView116.ScapegoatNote(entry.scapegoatUsesLeft, true), "undo", y, size, good, good) + 4; // v1.1.6 (W7b)
+                if (goat) y = StageLine119(p, "ModifierLift", ShopLootView116.ScapegoatNote(entry.scapegoatUsesLeft, true), "undo", y, size, ink, good) + 4; // v1.1.6 (W7b)
                 UiKit.Box(p, "LootRule", 24, y + 2, StageContent16, UiKit.Hairline115, Color.Lerp(UiKit.Ink, UiKit.Paper, .65f));
                 float top = y + 9;
                 y = StageLine119(p, "Loot", loot, string.IsNullOrEmpty(v.lootKind) ? "flag" : "gift", top, size, ink, CueOn11(p, UiKit.Gold));

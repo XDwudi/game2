@@ -2,7 +2,7 @@
   "schema": "dicecraft-v071-full-ui-1",
   "status": "source_export_review_not_integrated",
   "editable_source": "tools/art_v071/build_full_ui.py",
-  "script_sha256": "24524dfbb7cb5967888b67b2e75f2b48429816c21847bec50247bdb987f8da75",
+  "script_sha256": "33c5cbb665abcb2747d69872707e5f1d60725fcb5dbba80f5d05a64668a83287",
   "tools": {
     "python": "3.11.4",
     "Pillow": "9.4.0",
@@ -205,17 +205,17 @@
       "role": "controller enchantment / slotless",
       "source": "ArtSource/Art071/Full/Symbols/badge_enchant_slotless.svg",
       "export": "ArtSource/Art071/Full/Symbols/badge_enchant_slotless.png",
-      "source_sha256": "2455058bbebe7502eb89809d091246fc3e1c02f202b6fb30db52035eb42e335a",
-      "sha256": "e22321803fa6f51dcb63735fe6d2713f5adb8d15df5c8bc743786d68a6306850",
+      "source_sha256": "e9087395f8b287001cabb1da40430d765c1e5251ac50de8b529e937cd1e56eab",
+      "sha256": "1e047183121a7b9e3d764486067f7dd5f9d2d8f56c867595aa6a28d19713568a",
       "dimensions": [
         256,
         256
       ],
       "alpha_bounds": [
-        27,
-        31,
-        229,
-        225
+        23,
+        23,
+        233,
+        233
       ],
       "edge_alpha_max": 0,
       "alpha_range": [
@@ -247,17 +247,17 @@
       "role": "controller enchantment / submit1",
       "source": "ArtSource/Art071/Full/Symbols/badge_enchant_submit1.svg",
       "export": "ArtSource/Art071/Full/Symbols/badge_enchant_submit1.png",
-      "source_sha256": "bcf7de07f32e3a0e538a22ff326a81489a6eda33b9d428afba3d8286a8431001",
-      "sha256": "63b5df2672b8b22704d8639dbdc99cb9e32dcfb519ed8dd9bb7f30f9343aea70",
+      "source_sha256": "81e15bd3ee80bb824e395594ef4a846f8b37a714225dfa3140c7900b1f2580ef",
+      "sha256": "ab17f852732be6fdb4512ebfd6d6bafff525a45a69f9b094183072353f98a1ff",
       "dimensions": [
         256,
         256
       ],
       "alpha_bounds": [
-        14,
-        24,
-        242,
-        232
+        13,
+        23,
+        243,
+        233
       ],
       "edge_alpha_max": 0,
       "alpha_range": [

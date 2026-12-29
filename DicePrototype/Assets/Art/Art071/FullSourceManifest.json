@@ -534,14 +534,14 @@
       "kind": "public",
       "source": "ArtSource/Art071/Full/Symbols/badge_enchant_slotless.png",
       "runtime": "Assets/Art/Art071/Full/Symbols/badge_enchant_slotless.png",
-      "sha256": "e22321803fa6f51dcb63735fe6d2713f5adb8d15df5c8bc743786d68a6306850"
+      "sha256": "1e047183121a7b9e3d764486067f7dd5f9d2d8f56c867595aa6a28d19713568a"
     },
     {
       "id": "badge_enchant_submit1",
       "kind": "public",
       "source": "ArtSource/Art071/Full/Symbols/badge_enchant_submit1.png",
       "runtime": "Assets/Art/Art071/Full/Symbols/badge_enchant_submit1.png",
-      "sha256": "63b5df2672b8b22704d8639dbdc99cb9e32dcfb519ed8dd9bb7f30f9343aea70"
+      "sha256": "ab17f852732be6fdb4512ebfd6d6bafff525a45a69f9b094183072353f98a1ff"
     },
     {
       "id": "badge_enchant_roll1",

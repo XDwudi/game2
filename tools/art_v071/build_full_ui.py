@@ -159,11 +159,11 @@ def cup(a, color="paper", ink="ink", x=0, y=0, s=1):
 def badge(kind):
     a=Canvas()
     if kind=='slotless':
-        # Open center remains transparent: the shape itself says unoccupied slot.
-        a.rect(15,17,98,94,None,"ink",7,13)
-        a.rect(20,22,88,84,None,"mint",3,9)
-        for x,y,sx,sy in [(27,30,1,1),(101,30,-1,1),(27,98,1,-1),(101,98,-1,-1)]:
-            a.line([(x+sx*19,y),(x,y),(x,y+sy*19)],"paper",5)
+        # V1.1.9: the four corners of an empty place in ink on gold, as in the other styles. They were paper on a clear middle, so
+        # nothing of them showed on a paper card, and the frame alone faded at 20 pixels.
+        a.rect(13,13,102,102,"gold","ink",6,15)
+        for x,y,sx,sy in [(35,35,1,1),(93,35,-1,1),(35,93,1,-1),(93,93,-1,-1)]:
+            a.line([(x+sx*19,y),(x,y),(x,y+sy*19)],"ink",10)
     elif kind=='base10':
         a.poly([(27,10),(101,10),(118,27),(118,101),(101,118),(27,118),(10,101),(10,27)],"mint","ink",5)
         a.rect(19,19,90,90,None,"paper",2,9)
@@ -175,11 +175,10 @@ def badge(kind):
         cross(a,size=24,sw=12,multiply=True)
         a.poly([(94,116),(94,96),(116,96)],"paper","ink",3)
     elif kind=='submit1':
-        a.poly([(21,16),(107,16),(107,40),(117,48),(117,80),(107,88),(107,112),(21,112),(21,88),(11,80),(11,48),(21,40)],"paper","ink",5)
-        a.rect(29,25,70,78,None,"mint",3,4)
-        a.line([(43,47),(86,47)],"ink",5);a.line([(43,62),(74,62)],"ink",5)
-        a.line([(44,82),(51,89),(66,75)],"mint",6)
-        for y in (42,58,74,90):a.ellipse(16,y,3,3,"ink");a.ellipse(109,y,3,3,"ink")
+        a.poly([(21,16),(107,16),(107,40),(117,48),(117,80),(107,88),(107,112),(21,112),(21,88),(11,80),(11,48),(21,40)],"paper","ink",6)
+        # V1.1.9: one bold line and a large tick; the thin rows, the mint frame and the dots were lost at 20 pixels.
+        a.line([(41,37),(87,37)],"ink",9)
+        a.line([(40,72),(57,90),(89,57)],"ink",17);a.line([(40,72),(57,90),(89,57)],"mint",8)
     elif kind=='roll1':
         a.rect(10,10,108,108,"blue","ink",5,18)
         a.rect(18,18,92,92,None,"paper",2,12)

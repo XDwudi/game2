@@ -151,8 +151,9 @@ namespace DiceCraft.Tests
             }
             finally{app.ApplyTheme11(savedTheme);}
             Assert.That(exchanged,Is.GreaterThan(0),"The longest exchange needs two lines.");
-            // At 1280x720 a name is at least 16 pixels (24 units) high, and the longest needs its second line.
-            if(Screen.height==720)Assert.That(wrapped+widened,Is.GreaterThan(0),"The longest names are long enough to need a second line or a wider paper.");
+            // At 1280x720 a name is at least 16 pixels (24 units) high, and the paper of the longest is wider than the usual one.
+            if(Screen.height==720)Assert.That(widened,Is.GreaterThan(0),"The longest names are long enough to need a wider paper.");
+            Assert.That(wrapped,Is.Zero,"A name keeps its one line.");
             Assert.That(failures,Is.Empty,string.Join("\n",failures.Take(20)));
         }
 

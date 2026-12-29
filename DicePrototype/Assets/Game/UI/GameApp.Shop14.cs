@@ -381,7 +381,7 @@ namespace DiceCraft
         private void HandPattern14(Transform card,string id,bool color,Rect r)
         {
             var box=UiKit.Rect(card,"Icon_"+id,r.x,r.y,r.width,r.height);
-            int[] numbers=HandNumbers117(id);
+            int[] numbers=color?ColourExample118:HandNumbers117(id); // V1.1.9: a colour shows the three dice its row on the shelf and its page show
             if(numbers.Length==0)return;
             int perRow=numbers.Length>4?(numbers.Length+1)/2:numbers.Length,lines=(numbers.Length+perRow-1)/perRow;
             // The rectangle is a square for an icon; a row of dice may also take the empty paper left and right of it.
