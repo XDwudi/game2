@@ -384,7 +384,9 @@ namespace DiceCraft
             int[] numbers=HandNumbers117(id);
             if(numbers.Length==0)return;
             int perRow=numbers.Length>4?(numbers.Length+1)/2:numbers.Length,lines=(numbers.Length+perRow-1)/perRow;
-            float gap=3,tile=Mathf.Floor(Mathf.Min((r.width-(perRow-1)*gap)/perRow,(r.height-(lines-1)*gap)/lines));
+            // The rectangle is a square for an icon; a row of dice may also take the empty paper left and right of it.
+            float middle=r.x+r.width*.5f,room=Mathf.Max(r.width,2*Mathf.Min(middle,((RectTransform)card).rect.width-middle)-64);
+            float gap=5,tile=Mathf.Floor(Mathf.Min(Mathf.Min(66,(room-(perRow-1)*gap)/perRow),(r.height-(lines-1)*gap)/lines));
             float x0=(r.width-(perRow*tile+(perRow-1)*gap))*.5f,y0=(r.height-(lines*tile+(lines-1)*gap))*.5f;
             Color pip=HandPip117(id,color);
             for(int i=0;i<numbers.Length;i++)Art07PipTile(box,"HandTile14_"+i,numbers[i],pip,x0+(i%perRow)*(tile+gap),y0+(i/perRow)*(tile+gap),tile,i);

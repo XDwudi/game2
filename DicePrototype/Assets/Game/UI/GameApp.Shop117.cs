@@ -568,8 +568,9 @@ namespace DiceCraft
                 var image=UiKit.Box(tile,name,0,0,size,size,tint).GetComponent<Image>();image.sprite=InfoSprite119("Faces/"+sprite);image.type=Image.Type.Simple;image.pixelsPerUnitMultiplier=1;image.preserveAspect=false;
             }
             Layer("FacePaper117","face_body",Color.Lerp(UiKit.Paper,Color.white,.35f));if(gold)Layer("GoldRim119","face_rim",UiKit.Gold);
-            // A plain face drawn at about 20 pixels (a small window) takes the wider line: the usual one would be half a pixel of grey there.
-            bool small=!gold&&size*16f/UiKit.ReadableSize114(0,16)<26;
+            // A plain face under 28 pixels (the shelf and the new-run cells in a small window) takes the wider line: the usual one
+            // would be half a pixel of grey there.
+            bool small=!gold&&size*16f/UiKit.ReadableSize114(0,16)<28;
             Layer("FaceLine119",small?"face_edge_small":"face_edge",gold?Color.Lerp(UiKit.Gold,Color.black,.45f):Alpha14(ink,.72f));
         }
         private RectTransform FaceTile117(Transform parent,FaceState f,string name,float x,float y,float tile)

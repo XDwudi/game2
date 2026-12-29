@@ -272,7 +272,9 @@ namespace DiceCraft.Tests
                             int length = across ? y1 - y0 : x1 - x0, dark = 0, asked = 0;
                             for (int k = length / 4; k < length * 3 / 4; k++)
                             {
-                                asked++; if (Enumerable.Range(0, 5).Min(d => across ? Luma115(shot.GetPixel(forward ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + d : y1 - 1 - d))) <= .15f) dark++;
+                                // In a small window the line is 1.3 pixels, shared by two: there it is darker than the block it goes round.
+                                float body = across ? Luma115(shot.GetPixel(forward ? x0 + 8 : x1 - 9, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + 8 : y1 - 9)), limit = app.canvas.scaleFactor > .99f ? .15f : body - .08f;
+                                asked++; if (Enumerable.Range(0, 5).Min(d => across ? Luma115(shot.GetPixel(forward ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + d : y1 - 1 - d))) <= limit) dark++;
                             }
                             if (dark < asked) errors.Add(card.definitionId + " " + block.name + " " + box.size + ": the line of the " + side + " is black on " + dark + " of " + asked + " pixels");
                         }
