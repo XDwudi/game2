@@ -56,7 +56,7 @@ namespace DiceCraft.Presentation.Tests
                     var settings = new TextureImporterSettings();
                     importer.ReadTextureSettings(settings);
                     Assert.That(settings.spriteMeshType, Is.EqualTo(SpriteMeshType.FullRect), name);
-                    bool reduced=name=="ui_emblem_tier2"||name.StartsWith("ui_icon_",System.StringComparison.Ordinal);
+                    const bool reduced=true; // V1.1.9: every emblem frame is reduced by more than two to one, as the icons are
                     Assert.That(importer.mipmapEnabled, Is.EqualTo(reduced), name);
                     Assert.That(importer.filterMode, Is.EqualTo(reduced?FilterMode.Trilinear:FilterMode.Bilinear), name);
                     Assert.That(sprite.texture.mipmapCount>1, Is.EqualTo(reduced), name);

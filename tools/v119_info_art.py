@@ -377,7 +377,8 @@ def icon_files() -> dict[Path, bytes]:
 
 # ------------------------------------------------------------------ the flat die face
 def face_files() -> dict[Path, bytes]:
-    """face_body: a lit, round-cornered face with a darker lower lip, tinted by the paper colour. face_edge: its line.
+    """face_body: a lit, round-cornered face with a darker lower lip, tinted by the paper colour. face_edge: its line,
+    face_edge_small: the same line, wider, for a face of about 20 pixels (a line of half a pixel is only a grey haze).
     face_rim: a thick rim for a gold face. All are 128 square."""
     n, k = 128, 8
     big = n * k
@@ -398,9 +399,10 @@ def face_files() -> dict[Path, bytes]:
     lit = body.convert("RGBA")
     lit.putalpha(whole)
     edge = ImageChops.subtract(whole, shape(7.5, 22))
+    small = ImageChops.subtract(shape(2, 27), shape(10.5, 20))
     rim = ImageChops.subtract(shape(7, 23), shape(17, 15))
     out = {}
-    for name, picture in (("face_body", lit), ("face_edge", white(edge)), ("face_rim", white(rim))):
+    for name, picture in (("face_body", lit), ("face_edge", white(edge)), ("face_edge_small", white(small)), ("face_rim", white(rim))):
         path = OUT / "Faces" / f"{name}.png"
         out[path] = png(picture.resize((n, n), Image.LANCZOS))
         out[path.with_name(path.name + ".meta")] = meta(path)

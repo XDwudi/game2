@@ -32,7 +32,7 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(importer.spriteBorder,Is.EqualTo(reference.spriteBorder),asset);
             Assert.That(importer.maxTextureSize,Is.EqualTo(reference.maxTextureSize),asset);
             Assert.That(importer.textureCompression,Is.EqualTo(reference.textureCompression),asset);
-            bool filtered=reference.mipmapEnabled||Path.GetFileName(asset)=="emblem_target.png";
+            bool filtered=reference.mipmapEnabled;
             Assert.That(importer.mipmapEnabled,Is.EqualTo(filtered),asset);
             Assert.That(importer.sRGBTexture,Is.EqualTo(reference.sRGBTexture),asset);
             Assert.That(importer.alphaIsTransparency,Is.EqualTo(reference.alphaIsTransparency),asset);
@@ -73,8 +73,8 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(reference.GetPlatformTextureSettings("Standalone").overridden,Is.False);
             var emblem=(TextureImporter)AssetImporter.GetAtPath(DefaultEmblems+"/emblem_seal.png");
             Assert.That(emblem,Is.Not.Null);
-            Assert.That(emblem.maxTextureSize,Is.EqualTo(1024));Assert.That(emblem.mipmapEnabled,Is.False);
-            Assert.That(emblem.filterMode,Is.EqualTo(FilterMode.Bilinear));
+            Assert.That(emblem.maxTextureSize,Is.EqualTo(512));Assert.That(emblem.mipmapEnabled,Is.True);
+            Assert.That(emblem.filterMode,Is.EqualTo(FilterMode.Trilinear));
             Assert.That(emblem.textureCompression,Is.EqualTo(TextureImporterCompression.CompressedHQ));
             int checkedFiles=0;uncompressed.Clear();
             foreach(string style in Styles)

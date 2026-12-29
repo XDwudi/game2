@@ -39,7 +39,7 @@ namespace DiceCraft.Editor
 
         private static readonly HashSet<string> ReducedSurfaces = new HashSet<string>(StringComparer.Ordinal)
         {
-            "ui_card_frame_rarity","ui_chip_formula","ui_dice_tray","ui_emblem_tier2",
+            "ui_card_frame_rarity","ui_chip_formula","ui_dice_tray","ui_emblem_tier1","ui_emblem_tier2","ui_emblem_tier3","ui_emblem_tier4",
             "ui_gem_advanced","ui_gem_common","ui_gem_rare","ui_icon_interest",
             "ui_icon_stage","ui_icon_submit","ui_stage_card","ui_topbar"
         };

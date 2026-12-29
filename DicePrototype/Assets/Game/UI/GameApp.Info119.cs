@@ -58,7 +58,7 @@ namespace DiceCraft
                 else if (t.what == '|') { UiKit.Box(box, "Apart" + i, x + unit * .5f - 1, y + size * .08f, 2, size * .84f, Alpha14(ink, .4f)); pool = true; }
                 else if (t.what == '_')
                 {
-                    var slot = Block118(box, "Slot" + i, x + size * .04f, y + size * .04f, size * .92f, size * .92f, t.counts ? Color.Lerp(UiKit.Paper, UiKit.Gold, .55f) : Tint118(.14f));
+                    var slot = UiKit.Box(box, "Slot" + i, x + size * .04f, y + size * .04f, size * .92f, size * .92f, t.counts ? Color.Lerp(UiKit.Paper, UiKit.Gold, .55f) : Tint118(.14f));
                     UiKit.Component<DashedFrame117>(UiKit.Rect(slot, "Dash", 0, 0, size * .92f, size * .92f).gameObject).Configure(Alpha14(ink, .55f), 2);
                 }
                 else

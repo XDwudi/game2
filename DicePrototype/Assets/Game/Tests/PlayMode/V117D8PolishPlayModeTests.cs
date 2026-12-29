@@ -55,7 +55,7 @@ namespace DiceCraft.Tests
         /// take two lines, no smaller than 19.5 units, and cover nothing.</summary>
         [UnityTest,Timeout(600000)] public IEnumerator PLAY_V117_A2B_1_ANameByItselfSaysTheKind()
         {
-            var failures=new List<string>();string savedTheme=app.ThemeId11;int wrapped=0,exchanged=0;
+            var failures=new List<string>();string savedTheme=app.ThemeId11;int wrapped=0,widened=0,exchanged=0;
             try
             {
                 foreach(string theme in new[]{GameTheme.DefaultId,"swiss","comic"})
@@ -75,6 +75,8 @@ namespace DiceCraft.Tests
                             var tip=FindActive<RectTransform>("ContentTooltip");var name=tip.Find("Name").GetComponent<TextMeshProUGUI>();name.ForceMeshUpdate();
                             Assert.That(A2Flat(name.text),Is.EqualTo(wanted),what);
                             Assert.That(name.fontSize,Is.GreaterThanOrEqualTo(19.5f),what);Assert.That(name.textInfo.lineCount,Is.LessThanOrEqualTo(2),what);
+                            // V1.1.9: the paper of a hover grows with the name, to 680 units, instead of a second line.
+                            if(tip.rect.width>441)widened++;Assert.That(name.characterHorizontalScale,Is.GreaterThanOrEqualTo(.95f),what+": the name is squeezed");
                             if(name.textInfo.lineCount>1){wrapped++;Assert.That(eight,Is.True,what+": a six-sided name keeps its one line");}
                             var box=V06ScreenRect(tip);var tiles=V06ScreenRect((RectTransform)tip.Find("FaceStrip14"));
                             foreach(var glyph in W11bGlyphRects(name))
@@ -150,7 +152,7 @@ namespace DiceCraft.Tests
             finally{app.ApplyTheme11(savedTheme);}
             Assert.That(exchanged,Is.GreaterThan(0),"The longest exchange needs two lines.");
             // At 1280x720 a name is at least 16 pixels (24 units) high, and the longest needs its second line.
-            if(Screen.height==720)Assert.That(wrapped,Is.GreaterThan(0),"The longest names are long enough to need the second line.");
+            if(Screen.height==720)Assert.That(wrapped+widened,Is.GreaterThan(0),"The longest names are long enough to need a second line or a wider paper.");
             Assert.That(failures,Is.Empty,string.Join("\n",failures.Take(20)));
         }
 

@@ -215,7 +215,7 @@ namespace DiceCraft
                     // Keep all body ink legible. Draw the cleared paper wash behind the labels and the status in the free foot.
                     var veil = UiKit.Box(p, "ClearedVeil", 6, 6, StageWidth16 - 12, StageHeight16 - 12, new Color(UiKit.Paper.r, UiKit.Paper.g, UiKit.Paper.b, .5f));
                     veil.SetAsFirstSibling();
-                    var done = UiKit.Text(p, "Cleared", "✓ 已通过", 24, StageHeight16 - 58, StageContent16, 46, 19.5f, CueOn11(p, UiKit.Teal));
+                    var done = UiKit.Text(p, "Cleared", "✓ 已通过", 24, StageHeight16 - 58, StageContent16, 46, 19.5f, GoodCue119(p.GetComponent<Image>()));
                     done.fontStyle = FontStyles.Bold;
                 }
             }
@@ -302,18 +302,18 @@ namespace DiceCraft
         {
             bool goat = own && entry != null && entry.scapegoat, lifted = v.modifierNullified || goat;
             string target = BossTarget10(v, lifted);
-            Color ink = LabelOn11(p, UiKit.Ink), muted = LabelOn11(p, UiKit.Muted);
+            Color ink = LabelOn11(p, UiKit.Ink), muted = LabelOn11(p, UiKit.Muted), good = GoodCue119(p.GetComponent<Image>());
             float y = StageLine119(p, "GoalLabel", target == v.normalTarget ? "目标分数" : "目标分数（已含首领减益）", "target", 100, 19.5f, muted, muted);
             float goalH = Line11(36);
             StageTarget16(p, CompactScore(target), y, goalH, 36);
             y += goalH + 2;
             // V1.1.9 (C): the boss by its emblem, its rule beside it; what helps against it and what it leaves behind each with its sign.
-            // The paragraphs keep the 19.5-unit body size; only when they would run past the card's foot (the "✓ 已通过" line when
-            // cleared) do they step down together, never below 19.5 units as drawn (AX-03).
+            // The paragraphs are a little larger than the 19.5-unit body size, so that a short line still has 13 px of ink in a small window;
+            // when they would run past the card's foot (the "✓ 已通过" line when cleared) they step down together, never below 19.5 units (AX-03).
             const float emblem = 100, column = 24 + emblem + 14, columnW = 24 + StageContent16 - column;
             string hint = lifted ? "" : BossHint112(v.modifierId);
             string loot = string.IsNullOrEmpty(v.lootKind) ? "最后一个首领，打过就通关" : "战利品 · " + NameOf(v.lootKind) + "：" + ShortText11(v.lootKind);
-            float start = y + 4, foot = StageHeight16 - (v.cleared ? 62 : 24), floor = Body11(13), size = 19.5f;
+            float start = y + 4, foot = StageHeight16 - (v.cleared ? 62 : 24), floor = Body11(13), size = UiKit.ReadableSize114(20.5f, 14.2f);
             BossEmblem15(p, "StageEmblem119", v.modifierId, 24, start, emblem, true, lifted);
             var name = NoWrap11(UiKit.Text(p, "ModifierName", NameOf(v.modifierId), column, start, columnW, 38, 27, lifted ? muted : CueOn11(p, UiKit.Boss), TextAlignmentOptions.MidlineLeft));
             name.fontStyle = FontStyles.Bold; UiKit.Role(name, TextRole.BossName); float nameW = Mathf.Ceil(name.GetPreferredValues(name.text).x);
@@ -328,8 +328,8 @@ namespace DiceCraft
             {
                 y = StageParagraph16(p, "ModifierText", ShortText11(v.modifierId), start + 40, size, ink, column, columnW);
                 y = Mathf.Max(y, start + emblem); StageTooltip16(p, "Modifier", v.modifierId, start, y - start, inDialog); y += 6;
-                if (hint.Length > 0) y = StageLine119(p, "ModifierHint", hint, "shield", y, size, ink, CueOn11(p, UiKit.Teal)) + 4;
-                if (goat) y = StageLine119(p, "ModifierLift", ShopLootView116.ScapegoatNote(entry.scapegoatUsesLeft, true), "undo", y, size, CueOn11(p, UiKit.Teal), CueOn11(p, UiKit.Teal)) + 4; // v1.1.6 (W7b)
+                if (hint.Length > 0) y = StageLine119(p, "ModifierHint", hint, "shield", y, size, ink, good) + 4;
+                if (goat) y = StageLine119(p, "ModifierLift", ShopLootView116.ScapegoatNote(entry.scapegoatUsesLeft, true), "undo", y, size, good, good) + 4; // v1.1.6 (W7b)
                 UiKit.Box(p, "LootRule", 24, y + 2, StageContent16, UiKit.Hairline115, Color.Lerp(UiKit.Ink, UiKit.Paper, .65f));
                 float top = y + 9;
                 y = StageLine119(p, "Loot", loot, string.IsNullOrEmpty(v.lootKind) ? "flag" : "gift", top, size, ink, CueOn11(p, UiKit.Gold));
