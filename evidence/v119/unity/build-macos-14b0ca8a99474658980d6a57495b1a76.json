@@ -1,0 +1,750 @@
+{
+    "schema": "v119-player-build-1",
+    "gateSha256": "b00b03d9b364603f27738aff725140f8e52b84f1bc775fc07dfe5b315f341b7b",
+    "nativeBuildReport": {
+        "path": "evidence/v119/unity/build-macos-14b0ca8a99474658980d6a57495b1a76.buildreport",
+        "sha256": "d6ee311d472645cd7bce9fe89475ec2bd3dbb3582e74a90f8a5b8dd092368053"
+    },
+    "playerFiles": [
+        {
+            "path": "DicePrototype.app/Contents/Frameworks/UnityPlayer.dylib",
+            "sha256": "6e1176740d7ff2bed50b91ccfa0fc686669575d5f46af96d78ed63e6cfbde583"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Frameworks/libMonoPosixHelper.dylib",
+            "sha256": "9cda08e234ac568c888bb331e8d6ea2c7cf3de2cc81e1e63b729aa9b377dad11"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Frameworks/libmono-native.dylib",
+            "sha256": "9d9a565c98f43bb498244535231b64ed5a0ce909b5a2eb40bba3a8ad6c0df6e3"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Frameworks/libmonobdwgc-2.0.dylib",
+            "sha256": "af17e783c8844bd7bbf06716e784e915a9e07d1a7216161a8769a2ae4883fb11"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Info.plist",
+            "sha256": "bebeacdd4a075049c08db013910b88fa12c787d22fcde8587dc766f11fddfaf0"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MacOS/DiceCraft P0",
+            "sha256": "79cb7c00a2b8cec9c4a62e1d5a51b6f0aec735bf45a35070abe9f1c907d560d0"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/2.0/Browsers/Compat.browser",
+            "sha256": "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/2.0/DefaultWsdlHelpGenerator.aspx",
+            "sha256": "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/2.0/machine.config",
+            "sha256": "e91782a27fa39fc6c1d6ee8b08529f5d35052310d0006034b878eb04b8f2af30"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/2.0/settings.map",
+            "sha256": "49c6160f9d54af4270a3b4e997fc4a8301f79b9e2070118fa46ddbcbbc44f9a2"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/2.0/web.config",
+            "sha256": "cf2b54339e069b9e42f7d6795eecbf562c50c1011f4ca8f65f578fe52d97ff92"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.0/Browsers/Compat.browser",
+            "sha256": "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.0/DefaultWsdlHelpGenerator.aspx",
+            "sha256": "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.0/machine.config",
+            "sha256": "e60aec2c5115d65b3acb3c55ea21576dbd770f579166c017125571e46ae560ed"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.0/settings.map",
+            "sha256": "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.0/web.config",
+            "sha256": "e38bb8cc68fe5b4edecdfd288d094b9e8ced7629039b2a347682aba0d8bd7492"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.5/Browsers/Compat.browser",
+            "sha256": "8a1082057ac5681dcd4e9c227ed7fb8eb42ac1618963b5de3b65739dd77e2741"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.5/DefaultWsdlHelpGenerator.aspx",
+            "sha256": "751861040b69ea63a3827507b7c8da9c7f549dc181c1c8af4b7ca78cc97d710a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.5/machine.config",
+            "sha256": "ee950004b576fb28dc85f4b0435ed04bf96612de2e8b53be84d07afe85a0de6c"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.5/settings.map",
+            "sha256": "ce1db1ad8a9512073164e3eccdc193f7eda036e1a9733caec4635de21b2865c8"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/4.5/web.config",
+            "sha256": "c4cbddd4fd9347b58cc5a72b36dc4ba1ad2bb699e65869d05cd3fb9865f0d824"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/browscap.ini",
+            "sha256": "4ddd50f31fb968f30bedefc253a46dc3f2890192d05cdaa9e0a64a056eee807e"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/config",
+            "sha256": "5776169973a26a387b8b3e5c0f2301a7ab9a6dd7c7d3efa22a96abc47fbf8662"
+        },
+        {
+            "path": "DicePrototype.app/Contents/MonoBleedingEdge/etc/mono/mconfig/config.xml",
+            "sha256": "0c56e34c69124510fa8c19e7b4c2ca6c1c4ff460ae19f798dd0ca035809e396d"
+        },
+        {
+            "path": "DicePrototype.app/Contents/PlugIns/lib_burst_generated.bundle",
+            "sha256": "4fd4a76868748fc38bdd6b62c0999545393a15966fa10be9cf79b1edbcb9cb01"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Assembly-CSharp.dll",
+            "sha256": "55bfb9ea4c4d94b13bff7870435ff130b105e59ecd0365932e399e99dc4b616c"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/DiceCraft.Core.dll",
+            "sha256": "56e6702c31ad18f64b5b69c094b87a8fa997cbfce77631bc654dfae726c61fac"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/DiceCraft.Runtime.dll",
+            "sha256": "4525bd28633995a409a0229d00e750d41c1d7b42c656443dc0361714ff6a13e6"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Mono.Security.dll",
+            "sha256": "8d8ee610c00e1bdec8c64efd1f90faa75e2653562b4973526e038e5731b5fe14"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Newtonsoft.Json.dll",
+            "sha256": "a56146202232958f46bd6a28b5a7da166aea123ee0d646735a46e5c341dfbf1f"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Buffers.dll",
+            "sha256": "762f8fdbe975e05b76be5fe996c53ce7c75e4a2830f2f50b02a5948ef6ba0aeb"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Collections.Immutable.dll",
+            "sha256": "5b1b1c83ba3d135c2fdfe425842fbe9c7432878b7e468623acb554c69b4c130f"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.ComponentModel.Composition.dll",
+            "sha256": "407d6a1fc2801c1d83545190ff7030b86dbfabeda2c61f932cf975750fa20591"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Configuration.dll",
+            "sha256": "4313d282e35f736c6be88573fed776c733f452267c76fd944086ffdc5ca20d52"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Core.dll",
+            "sha256": "892e9887207b54d0a0a962411a6a714d63cc8becc21df233e28e3bac617277b6"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Data.DataSetExtensions.dll",
+            "sha256": "22cafd305afc4bae2d06fefc2005da80ae14cac64bdf79bba5a604a24f35f406"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Data.dll",
+            "sha256": "dcaf9ffd0ce2719c43fb5cfe4355dd90579e747c31a910d6ccbd2e1aa3cbc673"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Drawing.dll",
+            "sha256": "992e41d6ab453c241cf90218076750933a7a8fe6da901b61aa13aba6d0efefa2"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.EnterpriseServices.dll",
+            "sha256": "25f56a7a2fcd4bab649a787e89a9689cb18639e4cb0dc345035d449703de1e4c"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.IO.Compression.FileSystem.dll",
+            "sha256": "e0cb1b70e3e3840323cdc9a0f37daa551d45ba76a9bc9ee141a3043ab449ad2d"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.IO.Compression.dll",
+            "sha256": "d328eeb2843dbe8222564c9a309119a929f889c31cfb86d60627bc266e811d0f"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Memory.dll",
+            "sha256": "c4f030a2cba7da7cdcf493257c24560e203d355904aee490d645a935842f834a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Net.Http.dll",
+            "sha256": "489e04862ed223bd8659fb671033b2fd0db5fd429b6c4dcb616d8d497b9ec649"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Numerics.dll",
+            "sha256": "0c9be8d709deccdd0800c9e98f19d00de823e1676608c0311a9e3fd8ffcf874d"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Reflection.Metadata.dll",
+            "sha256": "afcfd6c166fe0d59f45cc6363082806f6a7ea8ceed9dc6c75eec9fd79ccb5717"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Runtime.CompilerServices.Unsafe.dll",
+            "sha256": "fd67abc4c4af10affbcd42fd68a2a7bc361b26714afe6965d4d0d139459d8297"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Runtime.Serialization.dll",
+            "sha256": "2626232cd8b2ebc26732d5955807210b8670f143500f904863e317f65bf2fdb1"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Security.dll",
+            "sha256": "6c331a73e6f5c301b153077629d9f5bbcb91b4c7e3141746bbe613c58604dcb3"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.ServiceModel.Internals.dll",
+            "sha256": "333f50ada23f345e1e9eb81fae83a26949b54c2f6447461eb7a018b96cc43170"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Transactions.dll",
+            "sha256": "468a46e5f3da3670887d7d299b0104a33ec5445ecec4c27ae97dce1bb6ec575e"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Xml.Linq.dll",
+            "sha256": "8c043417e66c8a5c170ca5281698468ba9c27e53d5b033ac5f191863c5048f7a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.Xml.dll",
+            "sha256": "986e983346284f6dd7812425da7247d824449af24f98fa7892102bd00b2de8da"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/System.dll",
+            "sha256": "89d80e63307a71a02737d5a537da4c79b1f8d5454c28113caa8f259918ab733e"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Burst.dll",
+            "sha256": "6010c6525f3c9b5393a59183869d88b38482298e9a9da64e597e1666d2c00693"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Collections.LowLevel.ILSupport.dll",
+            "sha256": "ff50383f807f9692e4913b97e47d86fefcb8faa33d6d48cd3e3fd6fc7ffb448d"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Collections.Tests.CoreCLR.InternalJobNestedPrivate.dll",
+            "sha256": "74d617b2c178347f7f27f5f39c3f1d772a354b11653138f7415b249dbf5173cd"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Collections.Tests.CoreCLR.PrivateJobNested.dll",
+            "sha256": "bb6a0c3596b89bfd4eb48a8a2714566cebddf36286c0eeed00ac64a3428e6a23"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Collections.Tests.CoreCLR.ProtectedJobNested.dll",
+            "sha256": "ba0fa1638e02b50bf7867837e33736d9dd947a034303074a1f65e08a53c40252"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Collections.Tests.CoreCLR.PublicJobPrivateGeneric.dll",
+            "sha256": "79c1e2824efc3d35b01e53a3d62d7ad4f1cf3c0acc01f822db7d9df067f3c704"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Collections.dll",
+            "sha256": "6047548fd2ecb0b88f34b409b5b751da1c27e8778ac397f92565c94a45a8b3af"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.InputSystem.ForUI.dll",
+            "sha256": "4581c7c3d5ee1e58410bf88c36107297acc2f9e97b2c57a4f7fc15d362d880a7"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.InputSystem.dll",
+            "sha256": "71e99b5cd304492ea7372de837d6565b3beef8ab4f3306c09c08ec5c8d231c3e"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.InternalAPIEngineBridge.004.dll",
+            "sha256": "18b50330dd88f4112a9c6148bf0ca57213aca1b4b09723a9e140b2ee2ebeff17"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.InternalAPIEngineBridge.ObjectDispatcher.Runtime.dll",
+            "sha256": "2bbaf5848959622a702be93fdca3701c1de75248c6407470fdaee1e38c491135"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime.Shared.dll",
+            "sha256": "0c530194a1f717fd61d775bfce03296132d140a1148e91dea27c8fb1e62fa165"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.PathTracing.Runtime.dll",
+            "sha256": "bed7550a3ba2171426aa320ec98a3816a4d3c574737b5c624b091968a5f2037c"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Pipeline.Attributes.dll",
+            "sha256": "6abd7143a74e1964810a9d3dd2a74efc21b541598333309df0aba43777c1d8aa"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Profiling.Core.dll",
+            "sha256": "00e2d87785a380bba87ef46fa0e4f14febd20b3bf9220227347c5b7664782213"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipeline.Universal.ShaderLibrary.dll",
+            "sha256": "a993e688c62710e948e3a403439b0bdb1154d104ed45cb172f129179c4c923b4"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipelines.Core.Runtime.Shared.dll",
+            "sha256": "00904c56025ec82bb6e7997a00e8585c8041b136751d947dd8b25805120853f2"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipelines.Core.Runtime.dll",
+            "sha256": "8e063a153677b95996ec8b24bc030d732839943bfbb25a863db554818d5933ae"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipelines.Core.ShaderLibrary.dll",
+            "sha256": "0a5b407bce23ec69250a5e3b97551bbb64d867de40a2ebc9977535cd6e82cefa"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipelines.GPUDriven.Runtime.dll",
+            "sha256": "367bd63c3e9ea1a94f98945b23bd52028abc20ffabac2bcf8e4e851fc9f9fdd5"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll",
+            "sha256": "7b230c81b7081b5bc909cf422da320b26680cd04c167665f96961a178f52353a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipelines.Universal.2D.Runtime.dll",
+            "sha256": "b4822b3184178e8c076ec36586914212e7117bed2fe3b712f3e7f1539827dc17"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipelines.Universal.Config.Runtime.dll",
+            "sha256": "770ecef94e12b43201eb63dde72e49fe090e498a71499250cfc7866db02ddfa7"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipelines.Universal.Runtime.dll",
+            "sha256": "6f58f65e92e7ebb3160cdb2a8dbfd4ad5363722e0ca61c8f22af4104842a9e2a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.RenderPipelines.Universal.Shaders.dll",
+            "sha256": "dbfd88abbbff472b59e1d23021a8a03b4c9d864cc305a05ca11ce18f69a56d24"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.Scripting.dll",
+            "sha256": "99fd4bf3bebf8ad1a50a36fd0aa915fedd7128cfd4170506331107a0fadcffab"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.SurfaceCache.Runtime.dll",
+            "sha256": "2ed03aa556a544c995ca2eb296cfae2e501bdec707d23c8ec2ef1d8883691b83"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.TextMeshPro.dll",
+            "sha256": "4985e6b961e76098cf39645a67546136c5fde9ef7fc119488210a5e2467b60ff"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/Unity.UnifiedRayTracing.Runtime.dll",
+            "sha256": "6b788fd961b735df4f7b0009ec5f97d55c274cfd1f15e096576f496d72383014"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.AIModule.dll",
+            "sha256": "1be61e1d40093480736a5caaf6135b45bd542aee547304a9e54185bb30c64a7f"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ARModule.dll",
+            "sha256": "7d8b0b99fce5debaed03ee37e861c4dd412cce5090085ac3208a7684c93e7f8c"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.AccessibilityModule.dll",
+            "sha256": "91b2f1370096f3924a31f4bdd9c4dd61123e1a58f8587b318eefa68e5d225712"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.AdaptivePerformanceModule.dll",
+            "sha256": "6b95bb8b0c1a700c5cff2fdec5bb83a5cabf9be4f3149309566471cd7ae56b0e"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.AndroidJNIModule.dll",
+            "sha256": "5c9a343ba8923a6ff0f382263aa8e87a284972d10ccd822e5306ac63f8c00306"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.AnimationModule.dll",
+            "sha256": "19507046c8a76c0108628adde5d8321d6fc023c0721a9e4a2628b3c73cfec5fe"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.AssetBundleModule.dll",
+            "sha256": "483061ce4a4243c1f84817067c5b6db7897361763ef2799394c595543a6858e0"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.AudioModule.dll",
+            "sha256": "ac9e1ad67d0da95869d5e596a6ed681af60591b9a0ac4b7302f3a18cec7845ad"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.BurstModule.dll",
+            "sha256": "ddaa1a3106acd2c273d0a46d4ace75a565cd41c10c6f4287fef7444acbb2d71f"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ClothModule.dll",
+            "sha256": "4ac00e113f2b546104ad545812af69e4cac5ddc53d0ab8a0ba5c4f771cd34948"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ClusterInputModule.dll",
+            "sha256": "5d6e14804723e2b6a4073163d6298d80240cc2ac59606b60fc298d745f1557b0"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ClusterRendererModule.dll",
+            "sha256": "c7255f8c24e8388743091aab5b7c5d78509d8322e92845a1e898fed3431b905f"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ContentLoadModule.dll",
+            "sha256": "65e39503a01d085528b03952e50dcf13c0a73d1cb0abb47086add4f801fbd7bc"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.CoreModule.dll",
+            "sha256": "9d30c1dd028dcbf4d24c7b8b6e9f8a48fc36f90c68a99e52ecba38f8e19543a1"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.CrashReportingModule.dll",
+            "sha256": "67534b3fcf520336a3879761b6c2bc53db2bb3a8b680904069de0600deee374a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.DSPGraphModule.dll",
+            "sha256": "7e61f3b0b59484828ce9debda56e04e93da951fd6a9b9ea147055a0294caa132"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.DirectorModule.dll",
+            "sha256": "2482ca645b864630cd7d0f87472b175a03d4806bfe3d4e9070169440b978395f"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.GIModule.dll",
+            "sha256": "e7668be3b56fad7253f3c45360cd47976e392014c7aa62add15c909414012b63"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.GameCenterModule.dll",
+            "sha256": "818794595902c356adf5b7d7b2e4086c1f33744ec986ae96556b671d51a9b58d"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.GraphicsStateCollectionSerializerModule.dll",
+            "sha256": "d6de6f3c9e38a3f5da53ae13d6c35f222847690162776073c77d5cd6586c5c8e"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.GridModule.dll",
+            "sha256": "3671e114830e99201bfe3d2d582ddd04517a813c89c65bbe26764136db6f930b"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.HierarchyCoreModule.dll",
+            "sha256": "a9e9e00ac9dd79d81a41bab2cca7b8263ef2ba3af5573eaf3013c53f9fd9b4d0"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.HierarchyModule.dll",
+            "sha256": "5777d0672af6e2910067a1c8fb797917b475b2cab05b0282db9911ee8573ca2d"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.HotReloadModule.dll",
+            "sha256": "acf62bff9c7de98d2fbc948a8d50388e94a6efca807c68663c226d7caf691a73"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.IMGUIModule.dll",
+            "sha256": "3f1d5472933bed8f3fa5dfff039ed3a11ac3326733160d294a1ed2389117dbb5"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.IdentifiersModule.dll",
+            "sha256": "e3c323d23436a51ef19ce33ef555eb0896e8a0d4979bd87652869e179b0e9c78"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ImageConversionModule.dll",
+            "sha256": "30e6e81cc1c59386c60df6c59596b99f948b174cab41a9e75e4f481076f9e7a3"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.InputForUIModule.dll",
+            "sha256": "d74db46013c27a10f85051c74f7ebf8bbfc9db95614ff07e27a0175e025fdd03"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.InputLegacyModule.dll",
+            "sha256": "d6cae7671a687b3f9078fab48c16a54cc2b6e1a949336642b5391f8f302ffd12"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.InputModule.dll",
+            "sha256": "8d7b0a5988954d060dc862cb7d4b9c8aa10293659fbbd9f3bb7d844260a34665"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.InsightsModule.dll",
+            "sha256": "46f2564239ab3730a1cffde53e979bebab1cdcd6b3d14307bbc8e69bc36f9c1a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.JSONSerializeModule.dll",
+            "sha256": "b24d4d3c1327b0fae004e91d169fafc3fda4452df150e8955088ccb9a7afeb61"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.LocalizationModule.dll",
+            "sha256": "c257f7b814deec72be70d19926801674fd985d8f0d3b65c1b3053986c8b3accb"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ManagedKernelModule.dll",
+            "sha256": "c8e63e658d18de562146205f32e60211037be658209ac82c35e4a3fc7fbcf417"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.MarshallingModule.dll",
+            "sha256": "1d8ffe3d3e455b6f27c8f3bbadedac6c6bbb6b56fab033ed059eb70f638fd742"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.MathematicsModule.dll",
+            "sha256": "87095ef58965d426f6bda2ca6ad5e36ed7fc899fc4327630fb2cd5d0624525c7"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.MultiplayerModule.dll",
+            "sha256": "5c44ecf778dbd5a1745997f233ded75236494cfec0741110813d56c07232528e"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ParticleSystemModule.dll",
+            "sha256": "19dd3765449a856a11b9acb849e0c0ba360dc07585eb574581cce8303d1ef1a8"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.PerformanceReportingModule.dll",
+            "sha256": "1c405cdc7681ff3740f6cb1d35cbfa65c1576f415e2693a4783ad4cd9f9ffdc8"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.Physics2DModule.dll",
+            "sha256": "15f933ebb52f0da6a9a874c601959a2e4a715d7a6e1848f2e93d631c5ab1223b"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.PhysicsBackendPhysXModule.dll",
+            "sha256": "f62e09b4a3875e21fa4df870e8bfd2bca0bf97a31a6ff9bf3adf64b124a3cd8c"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.PhysicsCore2DModule.dll",
+            "sha256": "3043d83a801071384d67293704e41e33a177cf8d076e5833fc31ce849ed4ebbb"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.PhysicsModule.dll",
+            "sha256": "b37d75db11f80617b24437f5ab86b5b3345f6451ceb9b7ab0f2f84794af43e40"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.PropertiesModule.dll",
+            "sha256": "77db0a51d64c2c17672dcfe48b15ec5405916b75a0a192edda0ecab41010b8e9"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.RenderAs2DModule.dll",
+            "sha256": "ddafbabe3459074abb90e66af29349f8c39c59bb6413581a118bb2c427941927"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll",
+            "sha256": "43c2cba61e026e56bef21893c4b509ab3c1b54e88d7b1a73e2549925f0c99fd7"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ScreenCaptureModule.dll",
+            "sha256": "8ac46c8c2c8d231c34262ed1b2d59d6352eda2f2fd60be6d6383642e7ad3617b"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ScriptingModule.dll",
+            "sha256": "c68a2bbc3ae9401415a4537e2fa2943b374479ccf196cb42747dbe49024ef1c1"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.ShaderVariantAnalyticsModule.dll",
+            "sha256": "af98a4d83fafbbab77e065edd12b6f9ed919f2df5f67cdf373371566f9831bd4"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.SpriteMaskModule.dll",
+            "sha256": "ff0b6c8a68301dd6c45e9ac6eb564111763aafa35f12158c7d2614b2661dac9a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.SpriteShapeModule.dll",
+            "sha256": "0e18d178b07c008efd952f0a08074c1d598c805fc4a3a7951b86f8c6b7542a5b"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.StreamingModule.dll",
+            "sha256": "667aee780d1e695690678c248acd4d1b1a4ae2bcf0c26aa8c2112f09597f0466"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.SubstanceModule.dll",
+            "sha256": "b12af01381f0e52b6fea725a23452c0764c2e8b3e181da226c5ceab624750cf7"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.SubsystemsModule.dll",
+            "sha256": "f01da3b76e35287144209f398b3f8036d6e07fbbf253a15173e4a19f9df45212"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.TLSModule.dll",
+            "sha256": "8c837c1e9effdcfa1abc21f79b61bf8bb38b644fa7e7800092b9dc8e6861817b"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.TerrainModule.dll",
+            "sha256": "c1215871065984679da44df38056651457f4f083e9be5220fa760e877fff88d1"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.TerrainPhysicsModule.dll",
+            "sha256": "907c5f08934f1e121aeb3fc708ddf634f37dd422c14c10384f4a5b7b55defb4c"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.TetgenModule.dll",
+            "sha256": "dc711acdaea8aea75e870e95baa830163a31ea711c385551e98942d96674c619"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.TextCoreFontEngineModule.dll",
+            "sha256": "fbfde7f17b588628b38a823c73f813d62e41046ba63fbc2fe7eed961b74867c6"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.TextCoreTextEngineModule.dll",
+            "sha256": "1b212414b3b8e202e28dc5685587eeaa63aaa562152d0e5a006c399bb7c496f4"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.TextRenderingModule.dll",
+            "sha256": "9b99691eb2f998fda0814bd9c59fad2486d8e3cb2b18078de42c1d4acb486398"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.TilemapModule.dll",
+            "sha256": "46a167630bf3993ab3a924bb55aac15e4daab51befb5144d76ad0eb203b0ce43"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.TimelineFoundationModule.dll",
+            "sha256": "860c44c1a44847a0b49efbbccad2f3d09ab67ca9de64505528380366099d319a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.U2DRuntimeModule.dll",
+            "sha256": "23591dd76d64938f52cf00f73dc9a2f127cce9d49fba4d8e19fac08c79ac7df9"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UI.dll",
+            "sha256": "7830f1362847b660df9279724cede8f8970ee4d713a696546b09e14970653539"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UIElementsModule.dll",
+            "sha256": "65e12dd763278ecddca6a919dfa31d9ee0a770454822f2f2829ad280b892d41c"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UIModule.dll",
+            "sha256": "612f504e2a77ad31387cda539a54138cf4de905398cd35fdf9543c8db1162eb1"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UmbraModule.dll",
+            "sha256": "c22ec3df79b43eadc01648b5490dbc153ab4c110608efd6f085466b410c3a039"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityAnalyticsCommonModule.dll",
+            "sha256": "f63e4c886ff22cc6610c19ebacc7226d0a3d068ea63e406d4c3bbdee3e67481f"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityAnalyticsModule.dll",
+            "sha256": "486b2821e1045d76f76fe855e4741d6a1f97c16aa68ae6629e543238427fc9b7"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityConnectModule.dll",
+            "sha256": "9ffb9aabd1942bd9c5ce6884702271e952ea90c5972dcd8bf908148f1e312bc0"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityConsentModule.dll",
+            "sha256": "30ea765b3329d2f498c204a17193786cf2f0216cf2eeb3beecac61a342c6586b"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityCurlModule.dll",
+            "sha256": "67dd76d2f8f9c794284a445d151620ead875331806d1f0ff5a27c99f834acf8e"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestAssetBundleModule.dll",
+            "sha256": "d92adb891642b75935ea669fc0c186b6285b6d45790f0dd9de1474b50479fdca"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestAudioModule.dll",
+            "sha256": "3330152287eb6278c0b24a41f215f4da8a0d220068dc269a5488fcfd48174e79"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestModule.dll",
+            "sha256": "c5a99f440bb3a59d3a4653dfd0475d562e4b3224d0e0f8315c966308d4f59aa4"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestTextureModule.dll",
+            "sha256": "280d8b4ad244005b7bfb844f20435330f002a45c3f3782033d126ce8d6c609de"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.UnityWebRequestWWWModule.dll",
+            "sha256": "4acf72ef9cbc2e25aa731245a256d78ddc55d7db9b0338faf2cce6b29f75a515"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.VFXModule.dll",
+            "sha256": "3a740568a411b312809153a8153b10297ce64c07ccb453018301e7cbb4aa44e4"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.VectorGraphicsModule.dll",
+            "sha256": "6e99bb1250fca99a330aea9c3cb00c69230a5ae1c82fc75462fe75ec91016762"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.VehiclesModule.dll",
+            "sha256": "a52baf13195cd1b079f78193e672c9419b4a648c3af93fcf722876f095cac352"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.VideoModule.dll",
+            "sha256": "2b993209c28e5ef3a25e1058ce5f4047b261b66018393c657f6f7e63f7d8e8f1"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.VirtualTexturingModule.dll",
+            "sha256": "8c01ebc8cffa2aae75f41002b8414b65f5045dd1f34f9c4b9bdc5129917bdeb8"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.WindModule.dll",
+            "sha256": "6ff83fd2098770d7332513b41561d1525544cd4de6e8fe0ce2e37ac53287acf7"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.XRModule.dll",
+            "sha256": "4343968b7f83e565e70fe00c099ff16fcc0c7bad8930bd920876a66a42932161"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/UnityEngine.dll",
+            "sha256": "eee2955eab9161f9ff07181f264a4f10eb17b493d233a18ec8519ccfb67bbbe8"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/mscorlib.dll",
+            "sha256": "5a9f27e5354bca54c985d6efb179d7f6c2caae68e5373713cb6690b37a0d22dc"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Managed/netstandard.dll",
+            "sha256": "bf0b7eac9010b75413e4ec1a07a3453bc6a68eeb8e916fbed7c1f2777841f7c7"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/Resources/unity default resources",
+            "sha256": "015477823d70960576cbd7717f942bc040f4bdb85c903d481cdb6efca0c5c142"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/RuntimeInitializeOnLoads.json",
+            "sha256": "4fa675cfa88bf45603affbdf89f74b18f14fafb569941de6816933af6c5a7911"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/ScriptingAssemblies.json",
+            "sha256": "ed7c1ccd3b25e986b3909149b64ab15162fe0ecbcd07e4057e23322e478469bf"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/app.info",
+            "sha256": "c8f4d1f492e8e609b3ad9ea4439542921153641d84003832363e33b698a12f34"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/boot.config",
+            "sha256": "903ded03b16c07bc3200ca71699040a5d8efac11430c9429214db45faf6cb48a"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/data.unity3d",
+            "sha256": "4a4e19ef51c5e633675c54aae63ee6a8943fad5fa0139f3dfb246bd566bdf982"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/Data/sharedassets0.resource",
+            "sha256": "67c0f0584046b5fb4a596baffc3210acc403afafd1c9a3ee954ce172eaaa1368"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/DefaultPreferences.plist",
+            "sha256": "0b7448a870aa1953c187b388aa8f6db20a2cb6f2f49bbe76e9f5d4854b1b99c8"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/MainMenu.nib/designable.nib",
+            "sha256": "57188221ba9dc889be4c9e03f0c867bce820726491e32a2fa4928681f006f308"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/MainMenu.nib/keyedobjects.nib",
+            "sha256": "1fae5b7c6ee9b17a767b1636867a41b3e44eaf8f654b1c5e2cafa3261463104d"
+        },
+        {
+            "path": "DicePrototype.app/Contents/Resources/PrivacyInfo.xcprivacy",
+            "sha256": "0a513a93916b158eaa3af7311e84eac43604ac52a6530afb33184a77805c0970"
+        },
+        {
+            "path": "DicePrototype.app/Contents/_CodeSignature/CodeResources",
+            "sha256": "b25fa4ecfd1de9e9fb6484e8cc910672bd7263ded3ce9d8ec17b61d7939a35f2"
+        }
+    ],
+    "profile": "Assets/Settings/BuildProfiles/macOS_Universal.asset",
+    "platform": "StandaloneOSX",
+    "unity": "6000.6.7f1",
+    "result": "Succeeded",
+    "buildGuid": "14b0ca8a99474658980d6a57495b1a76",
+    "buildUtc": "2026-12-29T11:24:39.2948276Z",
+    "output": "E:\\agent_workspace\\gpt\\game2\\Builds\\v119\\macOS\\DicePrototype.app",
+    "identity": "{\n  \"releaseVersion\": \"p1.1.9\",\n  \"artVersion\": \"art1.1.9\",\n  \"sourceCommit\": \"f186e30a3512e1d186407966fdcb45a432fe3a4f\",\n  \"contentConfigVersion\": \"p1.1.7\",\n  \"contentConfigSha256\": \"7d70dbe298dc0f074baf272243b5b3cac21b06643cc57420da4a712709b01952\",\n  \"saveSchemaVersion\": 13,\n  \"goldenCaseSetSha256\": \"71ea9a3a41c2182a474a48e6efe5e6c223642e6402669da8953ada14da885033\",\n  \"goldenFunctionSetSha256\": \"6c58195363889c529da56d8626f47d94203bd40bcf2ca8f48abcd2baab0ad53c\",\n  \"unityEditorVersion\": \"6000.6.7f1\",\n  \"backend\": \"Mono\"\n}\n",
+    "errors": 0,
+    "warnings": 15,
+    "bytes": 577105487,
+    "seconds": 38.0997907
+}
