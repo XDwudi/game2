@@ -80,8 +80,11 @@ namespace DiceCraft.Tests
             for (int repeat = 0; repeat < 12; repeat++)
             {
                 yield return Cycle();
-                CollectionAssert.AreEquivalent(warmedNodes, app.canvas.GetComponentsInChildren<Transform>(true),
-                    "Refresh/menu/modal cycle " + repeat + " created, destroyed or retained additional nodes after warm-up.");
+                var nodes = app.canvas.GetComponentsInChildren<Transform>(true);
+                string Named(System.Collections.Generic.IEnumerable<Transform> list) => string.Join(", ", list.Take(12).Select(t => t == null ? "destroyed" : (t.parent != null ? t.parent.name + "/" : "") + t.name));
+                CollectionAssert.AreEquivalent(warmedNodes, nodes,
+                    "Refresh/menu/modal cycle " + repeat + " created, destroyed or retained additional nodes after warm-up. New: " +
+                    Named(nodes.Except(warmedNodes)) + ". Gone: " + Named(warmedNodes.Except(nodes)) + ".");
                 AssertOneInteractiveComponentPerNode();
             }
             Assert.That(staleInputCalls, Is.Zero); Assert.That(staleSliderCalls, Is.Zero);

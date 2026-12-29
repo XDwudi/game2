@@ -194,18 +194,6 @@ namespace DiceCraft
             var info=Surface11(main,"LootInfo15",r.x,r.y,r.width,r.height,"ui_section_panel",UiKit.Section(UiKit.Panel));
             float size=200, y=24, left=24, available=r.width-2*left;
             bool boss=group.groupId=="LOOT";
-            float x=(r.width-size)*.5f;
-            if(boss)DrawLootPicture15(info,group.kind,x,y,size);
-            else if(ContentSprite071(group.kind) is Sprite art)
-            {
-                var image=UiKit.Box(info,"LootPicture15",x,y,size,size,Color.white).GetComponent<Image>();
-                image.sprite=art;image.preserveAspect=true;
-            }
-            else
-            {
-                UiKit.Outline(info,"MissingLoot15",x,y,size,size,UiKit.Muted,2);
-                UiKit.Text(info,"MissingName15",NameOf(group.kind).Substring(0,1),x,y,size,size,30,LabelOn11(info),TextAlignmentOptions.Center);
-            }
             y+=size+16;
             var name=FitLine13(info,"LootName15",boss?NameOf(group.kind):GroupName15(group),left,y,available,32,LabelOn11(info),
                 TextAlignmentOptions.Center,true,role:TextRole.BossName);
@@ -223,6 +211,24 @@ namespace DiceCraft
             // V1.1.9 (C): the rules of the group a row each, with its sign.
             var rules=SheetOn119(info,info.GetComponent<Image>(),left,y+2,available,false);int at=0;
             foreach(string line in (details??"").Split('\n').Where(q=>!string.IsNullOrWhiteSpace(q)))Row119(rules,"LootDetails15"+(at++==0?"":"_"+(at-1)),line);
+            // The picture gives way when the words need its room (small windows, the most rules), so the last line stays on the paper.
+            float over=Mathf.Clamp(rules.y-7+Mathf.Max(16,FrameInsets11(info.GetComponent<Image>()).y+8)-r.height,0,90);
+            if(over>0)
+            {
+                size-=over;foreach(Transform child in info)if(child.gameObject.activeSelf&&child.name.StartsWith("Loot",StringComparison.Ordinal))((RectTransform)child).anchoredPosition+=Vector2.up*over;
+            }
+            float x=(r.width-size)*.5f;const float top=24;
+            if(boss)DrawLootPicture15(info,group.kind,x,top,size);
+            else if(ContentSprite071(group.kind) is Sprite art)
+            {
+                var image=UiKit.Box(info,"LootPicture15",x,top,size,size,Color.white).GetComponent<Image>();
+                image.sprite=art;image.preserveAspect=true;
+            }
+            else
+            {
+                UiKit.Outline(info,"MissingLoot15",x,top,size,size,UiKit.Muted,2);
+                UiKit.Text(info,"MissingName15",NameOf(group.kind).Substring(0,1),x,top,size,size,30,LabelOn11(info),TextAlignmentOptions.Center);
+            }
         }
 
         private RectTransform DrawLootCard15(RectTransform panel,ShopOffer o,ShopGroup group,DieName14 dieName,float x,float y,float w,float h)
