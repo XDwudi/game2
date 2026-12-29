@@ -31,10 +31,21 @@ namespace DiceCraft.Presentation.Tests
                 yield return (card.id, 2, card.diamond.effect, card.diamond.tips.Concat(card.diamond.more).ToArray());
             }
         }
+        /// <summary>The same of everything that is no card: what it does, and its rules one by one as the sheets list them.</summary>
+        private IEnumerable<(string id, string effect, string[] rows)> Others()
+        {
+            string[] Rows(string details) => (details ?? "").Split('；', '\n').Select(t => t.Trim()).Where(t => t.Length > 0).ToArray();
+            foreach (var item in cfg.consumables) yield return (item.id, item.shortText, Rows(item.details));
+            foreach (var service in cfg.services) yield return (service.id, service.shortText, Rows(service.details));
+            foreach (var upgrade in cfg.diceUpgrades) yield return (upgrade.id, upgrade.shortText, Rows(upgrade.details));
+            foreach (var boss in cfg.bossModifiers) yield return (boss.id, boss.shortText, Rows(boss.details));
+            foreach (var loot in cfg.lootKinds) yield return (loot.id, loot.shortText, Rows(loot.details));
+        }
         private Term119[] Terms(string set = null, string cycle = "查看本章") => Terms119.All(cfg, cfg.StartingSet(set), cycle);
         private static Sprite Picture(string icon) => Resources.Load<Sprite>("Info119/Icons/i_" + icon);
 
-        /// <summary>Every word and number of every card's effect, at both stars, is in the parts in the same order.</summary>
+        /// <summary>Every word and number of every card's effect, at both stars, and of every item, service, upgrade, boss and prize is in
+        /// the parts in the same order.</summary>
         [Test] public void V119_C_PartsKeepEveryWordOfEveryEffect()
         {
             int seen = 0;
@@ -46,7 +57,13 @@ namespace DiceCraft.Presentation.Tests
                 foreach (var part in parts) Assert.That(part.when.Length + part.values.Count, Is.GreaterThan(0), id + "#" + star);
                 seen++;
             }
-            Assert.That(seen, Is.EqualTo(cfg.controllers.Count() * 2));
+            Assert.That(seen, Is.EqualTo(cfg.controllers.Count() * 2)); seen = 0;
+            foreach (var (id, effect, _) in Others())
+            {
+                Assert.That(effect, Is.Not.Null.And.Not.Empty, id); var parts = EffectParts119.Of(effect); Assert.That(parts, Is.Not.Empty, id);
+                Assert.That(EffectParts119.Flat(parts), Is.EqualTo(EffectParts119.Flat(effect)), id); seen++;
+            }
+            Assert.That(seen, Is.EqualTo(cfg.consumables.Count() + cfg.services.Count() + cfg.diceUpgrades.Count() + cfg.bossModifiers.Count() + cfg.lootKinds.Count()).And.GreaterThan(60));
         }
 
         /// <summary>The number of an effect is taken out of its sentence: worked examples of each shape of text.</summary>
@@ -86,6 +103,11 @@ namespace DiceCraft.Presentation.Tests
                 foreach (var part in EffectParts119.Of(effect)) { Ask(InfoIcon119.Row(part.Line), part.Line); foreach (var value in part.values) Ask(InfoIcon119.Value(value.Text), value.Text); }
                 foreach (string row in rows) Ask(InfoIcon119.Row(row), row);
             }
+            foreach (var (_, effect, rows) in Others())
+            {
+                foreach (var part in EffectParts119.Of(effect)) { Ask(InfoIcon119.Row(part.Line), part.Line); foreach (var value in part.values) Ask(InfoIcon119.Value(value.Text), value.Text); }
+                foreach (string row in rows) Ask(InfoIcon119.Row(row), row);
+            }
             foreach (var card in catalog.cards) { Ask(InfoIcon119.Value(card.faceValue), card.faceValue); Ask(InfoIcon119.Value(card.diamond.faceValue), card.diamond.faceValue); }
             foreach (string text in cfg.bossModifiers.Select(m => m.details).Concat(cfg.bossModifiers.Select(m => m.shortText)).Where(t => !string.IsNullOrEmpty(t))) foreach (string row in text.Split('；')) Ask(InfoIcon119.Row(row), row);
             foreach (string state in new[] { "预计生效", "选好骰子后显示是否生效", "卖 3 金币", "本关生效", "本关只算最高一手", "−2 金", "本手不计分，关卡结算时改造骰面", "金币不够", "" }) Ask(InfoIcon119.State(state), state);
@@ -102,7 +124,8 @@ namespace DiceCraft.Presentation.Tests
             foreach (string no in new[] { "不会生效，还差条件", "本关失效", "金币不够", "卡牌栏位已满" }) Assert.That(InfoIcon119.State(no), Is.EqualTo("ban"), no);
             // A rule row: what counts too, a limit and a reassurance are no refusals.
             foreach (var (text, icon) in new[] { ("不带对子的顺子也算", "check"), ("本关失效的也算", "check"), ("四条只算 1 种点数", "cap"), ("每手只能用一种浪潮", "cap"), ("没提交时不会碎", "shield"), ("三条带一对、双三条也算，四条不算", "info"),
-                ("不够 4 张时，有几张给几张", "info"), ("临时骰不算", "ban"), ("道具栏满了就不给", "ban"), ("放在最右边没有效果", "ban") }) Assert.That(InfoIcon119.Row(text), Is.EqualTo(icon), text);
+                ("不够 4 张时，有几张给几张", "info"), ("临时骰不算", "ban"), ("道具栏满了就不给", "ban"), ("放在最右边没有效果", "ban"),
+                ("满 8 颗时要换掉 1 颗，换掉的不退钱", "info"), ("本店立刻多 1 张，卖掉的位置不补货", "tag"), ("加格数的卡失效时，提交栏也会变短", "submit") }) Assert.That(InfoIcon119.Row(text), Is.EqualTo(icon), text);
         }
 
         /// <summary>The example dice name content that exists, are written as the reader expects them and are drawn in every style.</summary>

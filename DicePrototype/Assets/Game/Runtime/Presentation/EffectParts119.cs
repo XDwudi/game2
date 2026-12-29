@@ -166,7 +166,7 @@ namespace DiceCraft.Presentation
             if (not) return "ban";
             if (Has(text, "最高", "最多", "最低", "最少", "至少", "上限", "封顶", "只算", "只能", "只给", "只多")) return "cap";
             if (Has(text, "不变", "照常", "照样", "仍有效", "仍能", "不受", "保留", "留着", "不会")) return Starts(text, "不会生效") ? "ban" : "shield";
-            if (Has(text, "不能", "不给", "没有效果", "没有加成", "不计", "不退", "不补", "失效")) return "ban";
+            if (Has(text, "不能", "不给", "没有效果", "没有加成", "不计")) return "ban";
             if (Has(text, "权重", "概率", "更容易")) return "weight";
             if (Has(text, "免费", "金币", "利息", "便宜", "打折")) return "coin";
             if (Has(text, "卖")) return "tag";
@@ -221,7 +221,7 @@ namespace DiceCraft.Presentation
             ["C85"] = "r3* b3* b3* b5", ["C86"] = "r2* b2* b5* b5*", ["C87"] = "r4 b4 b4 b4* b4*", ["C88"] = "b1 r3 b4 b6", ["C89"] = "b3g* r5 b2g*", ["C91"] = "b2 r6 b1",
             ["C104"] = "r2 b5 r3", ["C105"] = "r2 r5 b3 b4", ["C106"] = "b2* r5 b2*", ["C107"] = "b3 r4* b2", ["C108"] = "b6* r2 b4", ["C109"] = "b2 r5* b3",
             ["C117"] = "b2 r4 b5 > b2g* r4 b5g*", ["C117#2"] = "b2 r4 b5 > b2g* r4g* b5g*", ["C122"] = "b2 r4 > b5* r5*", ["C123"] = "b1 r4 b6 > b2* r3* b4*",
-            ["C126"] = "b2 r3 > b4* r5*", ["C126#2"] = "b2 r3 > b6* r6*", ["C127"] = "r6 b2 b3 > r6 b2 r6*", ["C127#2"] = "r6 b2 b3 > r6 r6* r6*",
+            ["C126"] = "b4 | b2 r3 > b4* r5*", ["C126#2"] = "b4 | b2 r3 > b6* r6*", ["C127"] = "r6 b2 b3 > r6 b2 r6*", ["C127#2"] = "r6 b2 b3 > r6 r6* r6*",
             ["C142"] = "b1* r2* b3* b4* b5*", ["C143"] = "r3* b3* b5", ["C144"] = "b2 r4 b6", ["C147"] = "b4* r4 | b2* r5*", ["C149"] = "r6",
             ["C154"] = "b4l > b4*", ["C155"] = "r4* b4* b4* b4* r1 b1", ["C159"] = "b1 r2 b3 b4 b5",
             ["I01"] = "b2 r5 b3 > r2* r5 r3*", ["I10"] = "r2 b5 r3 > b2* b5 b3*", ["I11"] = "b4 > b4g*", ["I13"] = "b4l > b4*",

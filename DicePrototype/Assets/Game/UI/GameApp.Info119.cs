@@ -259,10 +259,10 @@ namespace DiceCraft
             bool said = growth == null;
             foreach (var p in parts.Skip(skip).Where(p => p.growth || p.Note))
             {
-                float top = s.y; var label = Row119(s, id + Suffix(line++), p.Line, p.growth ? "grow" : null, p.growth ? CueOn11(s.ground, UiKit.Teal) : (Color?)null);
+                float top = s.y; var label = Row119(s, id + Suffix(line++), p.Line, p.growth ? "grow" : null, p.growth ? GoodCue119(s.ground) : (Color?)null);
                 if (p.growth && !said) said = Grown119(s, growth, label, top);
             }
-            if (!said) { var tint = CueOn11(s.ground, UiKit.Teal); Row119(s, "Growth114", growth, "grow", tint, true, tint); }
+            if (!said) { var tint = GoodCue119(s.ground); Row119(s, "Growth114", growth, "grow", tint, true, tint); }
         }
         /// <summary>How much it has gained already, at the right end of the row that says how it gains; false when there is no room.</summary>
         private bool Grown119(Sheet119 s, string growth, TextMeshProUGUI row, float top)
@@ -331,7 +331,7 @@ namespace DiceCraft
         {
             if (string.IsNullOrWhiteSpace(text)) return;
             bool good = InfoIcon119.Good(text); string icon = InfoIcon119.State(text);
-            Color? tint = good ? CueOn11(s.ground, UiKit.Teal) : icon == "ban" ? CueOn11(s.ground, UiKit.Danger) : icon == "boss" ? CueOn11(s.ground, UiKit.Boss) : (Color?)null;
+            Color? tint = good ? GoodCue119(s.ground) : icon == "ban" ? CueOn11(s.ground, UiKit.Danger) : icon == "boss" ? CueOn11(s.ground, UiKit.Boss) : (Color?)null;
             Row119(s, id, text, icon, tint, good || icon == "ban", tint);
         }
 
@@ -379,7 +379,7 @@ namespace DiceCraft
                 for (int i = 0; i < rules.Length; i++)
                 {
                     bool hint = rules[i].StartsWith(BossHintLead112, StringComparison.Ordinal);
-                    Row119(s, "Tip114_" + i, rules[i], hint ? "shield" : null, hint ? CueOn11(s.ground, UiKit.Teal) : (Color?)null);
+                    Row119(s, "Tip114_" + i, rules[i], hint ? "shield" : null, hint ? GoodCue119(s.ground) : (Color?)null);
                 }
                 var now = (state ?? "").Split('\n').Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
                 for (int i = 0; i < now.Length; i++) StateRow119(s, i == 0 ? "Standing119" : "Standing119_" + i, now[i]);

@@ -47,7 +47,7 @@ namespace DiceCraft
         public void ShowControllerOrder()
         {
             controllerOrderPanel = true; pageBack119 = null; controllerRects.Clear();
-            const float width = 1660, height = 952, top = 92, foot = 24, side = 448, gap = 12; float areaH = height - top - foot;
+            const float width = 1660, height = 962, top = 92, foot = 24, side = 448, gap = 12; float areaH = height - top - foot;
             var p = Art07Modal("我的构筑", 130, 64, width, height, "build119"); var ground = p.GetComponent<Image>(); var cards = ViewState.controllers; bool move = CanReorderControllers && cards.Count > 1;
             var title = p.Find("DialogTitle").GetComponent<TextMeshProUGUI>(); float x = 24 + Mathf.Ceil(title.GetPreferredValues(title.text).x) + 28;
             string hint = move ? "拖动卡牌调整顺序，从左到右计分" : cards.Count > 0 ? "点卡牌看详情" : "";

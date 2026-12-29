@@ -151,7 +151,7 @@ namespace DiceCraft
                 int first=info.lineInfo[i].firstCharacterIndex;
                 if(starts!=null?i!=starts[row]:first>0&&info.characterInfo[first-1].character!='\n')continue;
                 float middle=(info.lineInfo[i].ascender+info.lineInfo[i].descender)*.5f;string icon=RowIcon119(section,lines[row]);
-                var colour=tints?.Invoke(row)??(icon=="check"?CueOn11(ground,UiKit.Teal):icon=="ban"&&(section=="UseState"||section=="Current"||section=="Price")?CueOn11(ground,UiKit.Danger):tint);
+                var colour=tints?.Invoke(row)??(icon=="check"?GoodCue119(ground):icon=="ban"&&(section=="UseState"||section=="Current"||section=="Price")?CueOn11(ground,UiKit.Danger):tint);
                 Glyph119(parent,id+"RowIcon119_"+row++,icon,x+2,y-middle-mark*.5f,mark,colour);
             }
             return height;

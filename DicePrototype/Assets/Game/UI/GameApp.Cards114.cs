@@ -346,6 +346,20 @@ namespace DiceCraft
             return rowHeight;
         }
 
+        /// <summary>V1.1.9: the condition of a card in a cell too low for two lines: in one line between <paramref name="top"/> and
+        /// <paramref name="bottom"/>, set up to a fifth narrower. False when that is not enough (then the hover says it).</summary>
+        private static bool CaptionInOneLine119(TextMeshProUGUI body, string text, float width, float top, float bottom)
+        {
+            body.textWrappingMode = TextWrappingModes.NoWrap; body.characterHorizontalScale = 1; body.text = text;
+            if (!GlyphBox11(body, out var ink)) return false;
+            if (ink.width > width - 1)
+            {
+                float narrow = (width - 1) / ink.width; if (narrow < .8f) return false;
+                body.characterHorizontalScale = narrow; if (!GlyphBox11(body, out ink)) return false;
+            }
+            if (ink.width > width || ink.height > bottom - top) return false;
+            body.rectTransform.anchoredPosition -= new Vector2(Mathf.Min(0, ink.xMin), 0); CenterLabelInk24(body, top, bottom); return true;
+        }
         private static void FitEnchantedTableTitle114(Transform card, TextMeshProUGUI name, Rect paper, float x, float width)
         {
             var titleBox = name.rectTransform;
@@ -498,7 +512,7 @@ namespace DiceCraft
             if (!hasInk || body.isTextOverflowing || body.isTextTruncated || body.textInfo.lineCount > 2 ||
                 ink.xMin < -.01f || ink.xMax > w + .01f || top + ink.yMin < y - .01f || top + ink.yMax > inner.yMax + .01f)
             {
-                body.gameObject.SetActive(false);
+                if (!CaptionInOneLine119(body, copy.faceText, w, y, inner.yMax)) body.gameObject.SetActive(false);
                 return;
             }
 

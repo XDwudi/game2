@@ -54,7 +54,9 @@ namespace DiceCraft.Tests
                         for (int k = length / 4; k < length * 3 / 4; k++)
                         {
                             float Read(int d) => across ? Luma115(shot.GetPixel(along > 0 ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, along > 0 ? y0 + d : y1 - 1 - d));
-                            asked++; float page = Read(0); if (Enumerable.Range(1, depth).Any(d => Mathf.Abs(Read(d) - page) >= .2f)) seen++;
+                            asked++; float page = Read(0);
+                            // On a light page the dark line itself, with the paler die behind it; on a dark page the pale die.
+                            if (page < .5f ? Enumerable.Range(1, depth).Any(d => Read(d) - page >= .2f) : Enumerable.Range(1, depth).Any(d => page - Read(d) >= .2f && Enumerable.Range(d + 1, depth).Any(e => Read(e) - Read(d) >= .08f))) seen++;
                         }
                         if (seen < .8f * asked) failures.Add(at + " " + box + ": the " + side + " outline shows on " + seen + " of " + asked + " lines");
                     }

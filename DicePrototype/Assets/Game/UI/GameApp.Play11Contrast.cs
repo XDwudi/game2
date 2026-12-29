@@ -31,7 +31,7 @@ namespace DiceCraft
 
         /// <summary>A sprite's own pixels (sRGB). UI textures are usually not CPU-readable, so they are copied through a
         /// render texture. Null when the sprite cannot be read.</summary>
-        private static Color32[] SpritePixels11(Sprite sprite,out int width,out int height)
+        internal static Color32[] SpritePixels11(Sprite sprite,out int width,out int height)
         {
             width=height=0;if(sprite==null)return null;
             try
@@ -214,5 +214,18 @@ namespace DiceCraft
             return LabelOn11(surface);
         }
         private static Color CueOn11(RectTransform surface,Color cue)=>CueOn11(surface!=null?surface.GetComponent<Image>():null,cue);
+        /// <summary>V1.1.9: the colour of "it acts" and "it grows": the style's own green, as deep or as light as its words need on this
+        /// ground. CueOn11 gives up after eight steps, which left the tick in ink on the paper of five styles. A style whose cue has
+        /// no hue (swiss) keeps the ink.</summary>
+        private static Color GoodCue119(Image surface)
+        {
+            var cue=UiKit.Teal;if(surface==null)return cue;
+            Color.RGBToHSV(cue,out _,out float strength,out _);if(strength<.2f)return CueOn11(surface,cue);
+            Color fill=RenderedFill11(surface);if(Contrast11(cue,fill)>=MinContrast11)return cue;
+            Color Step(Color toward,int n){var c=Color.Lerp(cue,toward,.05f*n);c.a=cue.a;return c;}
+            Color away=Contrast11(Step(Color.white,1),fill)>=Contrast11(Step(Color.black,1),fill)?Color.white:Color.black;
+            for(int n=1;n<=14;n++){var c=Step(away,n);if(Contrast11(c,fill)>=MinContrast11)return c;}
+            return LabelOn11(surface);
+        }
     }
 }

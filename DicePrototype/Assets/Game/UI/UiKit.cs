@@ -112,7 +112,7 @@ namespace DiceCraft
         {
             if(name==null)return null;
             var themed=ThemeTemplate?.Invoke(name);
-            if(themed!=null)return themed;
+            if(themed!=null)return name=="ui_frame_block"?CompactSlices119.Of(themed):themed;
             if(templates==null)return null;
             if(templateIndex==null)
             {

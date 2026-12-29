@@ -147,7 +147,8 @@ namespace DiceCraft.Tests
             return null;
         }
         /// <summary>The line of such a face as it is in the frame: from each side inwards, on at least 80 % of the middle half, the first dark pixel is darker
-        /// than the page and than the face behind it (a pip near the side is darker still); or the face itself stands out from a dark page. What is wrong, or null.</summary>
+        /// than the page and than the face behind it (a pip near the side is darker still). On a dark page a dark line cannot be seen: there the pale face itself
+        /// has to stand out. What is wrong, or null.</summary>
         private static string FaceEdgeWrong119(Texture2D shot, RectTransform tile, bool gold)
         {
             var box = V06ScreenRect(tile); int x0 = Mathf.RoundToInt(box.xMin), x1 = Mathf.RoundToInt(box.xMax), y0 = Mathf.RoundToInt(box.yMin), y1 = Mathf.RoundToInt(box.yMax), w = x1 - x0, h = y1 - y0;
@@ -159,7 +160,7 @@ namespace DiceCraft.Tests
                 {
                     float Read(int d) => across ? Luma115(shot.GetPixel(forward ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + d : y1 - 1 - d));
                     float page = Read(-1); int line = Enumerable.Range(0, depth + 1).FirstOrDefault(d => page - Read(d) >= .08f && Read(d + 1) >= Read(d) + .02f); float body = Enumerable.Range(line + 1, 3).Max(Read); asked++;
-                    if (page - Read(line) >= .08f && body - Read(line) >= (gold ? .08f : .2f) || Mathf.Abs(body - page) >= .2f) seen++;
+                    if (page - Read(line) >= .08f && body - Read(line) >= (gold ? .08f : .2f) || page < .5f && body - page >= .2f) seen++;
                 }
                 if (seen < .8f * asked) return "its " + side + " edge shows on " + seen + " of " + asked + " lines, " + w + "x" + h + " px";
             }
@@ -250,6 +251,37 @@ namespace DiceCraft.Tests
                 Assert.That(seen, Is.EqualTo(place == "loot" ? 3 : 2), place);
             }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+
+        /// <summary>The style that draws a line round its blocks (comic): the line runs along the whole of each side of a number's block, not only round
+        /// its corners (second review, M2: a long middle squeezed into a few pixels was read from a blurred copy of the picture).</summary>
+        [UnityTest, Timeout(300000)] public IEnumerator PLAY_V119_C_BlocksKeepTheirOutlineAlongEverySide()
+        {
+            AssertWindow116(); var errors = new List<string>(); int seen = 0; Scene116(Card116("C08", 1, 1), Card116("C54", 2, 2)); yield return W11Settle(); yield return InStyle117("comic");
+            foreach (var card in app.Session.State.controllers.ToArray())
+            {
+                Click("Controller_" + card.instanceId); yield return Settle116(true, true); Canvas.ForceUpdateCanvases(); yield return new WaitForEndOfFrame(); var shot = ScreenCapture.CaptureScreenshotAsTexture();
+                try
+                {
+                    foreach (var block in FindActive<RectTransform>("Dialog").GetComponentsInChildren<Image>(false).Where(i => i.name.Contains("ValueBlock119") && !i.canvasRenderer.cull))
+                    {
+                        var box = V06ScreenRect(block.rectTransform); var mask = block.GetComponentInParent<RectMask2D>(); if (mask != null && !Inside115(box, V06ScreenRect(mask.rectTransform), 0)) continue;
+                        Assert.That(block.sprite, Is.SameAs(UiKit.Template("ui_frame_block"))); seen++; int x0 = Mathf.RoundToInt(box.xMin), x1 = Mathf.RoundToInt(box.xMax), y0 = Mathf.RoundToInt(box.yMin), y1 = Mathf.RoundToInt(box.yMax);
+                        foreach (var (side, across, forward) in new[] { ("bottom", false, true), ("top", false, false), ("left", true, true), ("right", true, false) })
+                        {
+                            int length = across ? y1 - y0 : x1 - x0, dark = 0, asked = 0;
+                            for (int k = length / 4; k < length * 3 / 4; k++)
+                            {
+                                asked++; if (Enumerable.Range(0, 5).Min(d => across ? Luma115(shot.GetPixel(forward ? x0 + d : x1 - 1 - d, y0 + k)) : Luma115(shot.GetPixel(x0 + k, forward ? y0 + d : y1 - 1 - d))) <= .15f) dark++;
+                            }
+                            if (dark < asked) errors.Add(card.definitionId + " " + block.name + " " + box.size + ": the line of the " + side + " is black on " + dark + " of " + asked + " pixels");
+                        }
+                    }
+                }
+                finally { UnityEngine.Object.Destroy(shot); }
+                Click("CloseDialog"); yield return Settle116(true, false);
+            }
+            Assert.That(seen, Is.GreaterThanOrEqualTo(2)); Assert.That(errors, Is.Empty, string.Join("\n", errors));
         }
 
         /// <summary>V3, V4: the page of a card in the six styles: its effect in parts, every glyph whole; the words of the rules under the card
