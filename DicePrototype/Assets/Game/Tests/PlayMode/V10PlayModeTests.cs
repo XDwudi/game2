@@ -171,7 +171,9 @@ namespace DiceCraft.Tests
             // p1.1.5 (RULES_DELTA 2.1, 2.2; TEST_CHANGES T-029): all red level 0 (+1.5) is a term of the hand multiplier,
             // x(12 + 1.5) = x13.5, and the bonus line holds only C46: C13 off (20 + 6 + 30) x 13.5 x 4.5 x 3 = 10206,
             // C50 off 26 x 13.5 x 4.5 x 3 = 4738.5 -> 4738 (rounded down), C46 off 56 x 13.5 x 4.5 x 1 = 3402.
-            string expected = offCard == "C13" ? "10206" : offCard == "C50" ? "4738" : "3402";
+            // p1.2.0 (RULES_DELTA v12 3.1; TEST_CHANGES T-234): C50 adds 10, on the last die: C13 off (20 + 6 + 10) x 13.5 x 4.5 x 3 = 6561,
+            // C50 off as before, C46 off 36 x 13.5 x 4.5 x 1 = 2187.
+            string expected = offCard == "C13" ? "6561" : offCard == "C50" ? "4738" : "2187";
             Assert.That(scored.breakdown.score, Is.EqualTo(expected), offCard + " is off"); Assert.That(app.Session.State.stage.qualified, Is.True);
             var end = app.Send(new SessionCommand { kind = CommandKind.EndStage }); Assert.That(end.accepted, Is.True, end.error); yield return WaitForIdle();
             if (app.SettlementRevealPlaying07) Click("SkipSettlementReveal07");

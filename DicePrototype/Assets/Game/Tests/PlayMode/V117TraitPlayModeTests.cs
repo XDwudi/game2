@@ -20,11 +20,12 @@ namespace DiceCraft.Tests
     public sealed partial class GameplayPlayModeTests
     {
         /// <summary>A hand of every set with a trait that triggers it and one that does not (the face of each die, from 1); the
-        /// elite set's trait counts the permanent dice: its own three trigger it, and with three more bought it does not.</summary>
+        /// elite set's trait counts the permanent dice: its own three trigger it, and with three more bought it does not. The ladder
+        /// dice of v1.2 (1/6, 2/3, 2/3, 4/5, 4/5) show 1 2 3 4 5, then 1 2 3 5 5 (TEST_CHANGES T-232).</summary>
         private static readonly (string set, int[] hit, int[] miss)[] TraitHands117 =
         {
             ("red", new[] { 1, 2, 4, 4, 5 }, new[] { 3, 3, 5, 6, 6 }), ("elite", new[] { 2, 3, 5 }, new[] { 2, 3, 5, 5, 6, 1 }),
-            ("ladder", new[] { 1, 1, 1, 1, 1 }, new[] { 1, 1, 4, 4, 4 }), ("pairs", new[] { 2, 2, 3, 3, 5 }, new[] { 2, 2, 3, 4, 5 }),
+            ("ladder", new[] { 1, 1, 4, 1, 4 }, new[] { 1, 1, 4, 4, 4 }), ("pairs", new[] { 2, 2, 3, 3, 5 }, new[] { 2, 2, 3, 4, 5 }),
             ("gold", new[] { 6, 2, 3, 3, 5 }, new[] { 5, 2, 3, 3, 5 }), ("oct", new[] { 1, 3, 5, 7, 8 }, new[] { 7, 7, 1, 3, 5 }),
         };
 

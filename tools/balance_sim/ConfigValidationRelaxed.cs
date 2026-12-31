@@ -114,11 +114,15 @@ namespace DiceCraft.Core
                 Check(s.rollsPerHandDelta >= 0 && s.initialControllerSlots >= 1 && s.initialControllerSlots <= s.maxOrdinaryControllerSlots && s.maxOrdinaryControllerSlots <= maxOrdinaryControllerSlots && s.startControllerIds.Length <= s.initialControllerSlots, "Starting set limits: " + s.id);
                 Check(s.traitControllerId != null && (s.traitControllerId == "" || (controllers.Any(c => c.id == s.traitControllerId) && ControllerRules.CanBeTrait(this, s.traitControllerId) && !s.startControllerIds.Contains(s.traitControllerId))), "Starting set trait: " + s.id);
                 Check(s.shopD8Percent >= 0 && s.shopD8Percent <= 100, "Starting set d8 share: " + s.id);
+                // p1.2.0 (RULES_DELTA 7-b): the submit cells of the set and the list its shop leans to, as the real file checks them.
+                Check(s.submitCapacityDelta >= 0 && s.submitCapacityDelta <= maxSubmitCapacity - initialSubmitCapacity, "Starting set submit cells: " + s.id);
+                Check(s.shopFocusIds != null && (s.shopFocusIds.Length == 0 || s.shopFocusIds.Length >= 4) && s.shopFocusIds.Distinct(StringComparer.Ordinal).Count() == s.shopFocusIds.Length
+                    && s.shopFocusIds.All(id => id != s.traitControllerId && controllers.Any(c => c.id == id && c.rarity != "common")), "Starting set shop list: " + s.id);
             }
             var std = startingSets[0];
             Check(std.dice.Length == initialDiceCount && std.dice.All(d => d.faces.Select(f => f.pipValue + ":" + f.colorId).SequenceEqual(diceDefinition.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.pipValue + ":" + f.colorId)))
                 && std.startControllerIds.Length == 0 && std.colorLevels.all_blue == 0 && std.colorLevels.all_red == 0 && std.rollsPerHandDelta == 0 && std.initialControllerSlots == initialControllerSlots && std.maxOrdinaryControllerSlots == maxOrdinaryControllerSlots
-                && std.traitControllerId == "" && std.shopD8Percent == 0, "The standard set must equal diceDefinition x initialDiceCount (RULES_DELTA 12-b).");
+                && std.traitControllerId == "" && std.shopD8Percent == 0 && std.submitCapacityDelta == 0 && std.shopFocusIds.Length == 0, "The standard set must equal diceDefinition x initialDiceCount (RULES_DELTA 12-b).");
             // p1.1.6 W5C (RULES_DELTA 10, 12-a): the endless block as the real ValidateEndless checks it (its structure only; the
             // values are free, the endless calibration changes them).
             ValidateEndless();

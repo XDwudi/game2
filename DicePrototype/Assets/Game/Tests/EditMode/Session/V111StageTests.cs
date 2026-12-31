@@ -400,24 +400,24 @@ namespace DiceCraft.Tests
         [Test] public void V111_EveryRealC137DrawsItsOwnStarPipAtStageStartAndAMimicSharesItsTarget()
         {
             // Spec example: tickets 0 and 5 make the stars 1 and 6. Submitting 1, 1, 6 (a pair, mixed colours, base 8).
-            // p1.1.5 (T-010): the first card adds +4 and repeats both 1s, the second +2 and repeats the 6: base 8 + 2 + 6 = 16,
-            // pair 2.5: 16 x 2.5 x (1 + 6) = 280.
+            // p1.1.5 (T-010), v12 3.4 (T-234): the first card adds +2 and repeats both 1s, the second +1 and repeats the 6:
+            // base 8 + 2 + 6 = 16, pair 2.5: 16 x 2.5 x (1 + 3) = 160.
             uint seed = SeedFor(6, 0, 6, 5);
             var plain = Edit(New(), x => { Equip(x, "C137", "C137"); x.effectRngState = seed; });
             var start = Do(plain, CommandKind.StartStage);
             Assert.That(plain.State.controllers.Select(c => c.state.starPip), Is.EqualTo(new[] { 1, 6 }));
             Assert.That(start.receipt.randomResults.Where(r => r.kind == "C137Star").Select(r => r.rawTicket + ":" + r.range + ":" + r.stream), Is.EqualTo(new[] { "0:6:effect", "5:6:effect" }));
             plain = Deal(plain, new[] { 1, 1, 6 }, R("red", "blue", "red")); var b = Submit(plain).receipt.submission.breakdown;
-            Assert.That(b.additiveEntries.Where(e => e.abilityId == "C137").Select(e => e.amount100), Is.EqualTo(new long[] { 400, 200 })); // p1.1.5: +2 per die (T-010)
-            Assert.That(b.score, Is.EqualTo("280"));
-            // A mimic of the first card adds another +4 and repeats both 1s once more, and does not draw: base 18,
-            // 18 x 2.5 x (1 + 10) = 495, still two tickets.
+            Assert.That(b.additiveEntries.Where(e => e.abilityId == "C137").Select(e => e.amount100), Is.EqualTo(new long[] { 200, 100 })); // +1 per die (T-234)
+            Assert.That(b.score, Is.EqualTo("160"));
+            // A mimic of the first card adds another +2 and repeats both 1s once more, and does not draw: base 18,
+            // 18 x 2.5 x (1 + 5) = 270, still two tickets.
             var copied = Edit(New(), x => { Equip(x, "C41", "C137", "C137"); x.effectRngState = seed; });
             start = Do(copied, CommandKind.StartStage);
             Assert.That(start.receipt.randomResults.Count(r => r.kind == "C137Star"), Is.EqualTo(2));
             Assert.That(copied.State.controllers.Select(c => c.state.starPip), Is.EqualTo(new[] { 0, 1, 6 }));
             copied = Deal(copied, new[] { 1, 1, 6 }, R("red", "blue", "red"));
-            Assert.That(Submit(copied).receipt.score, Is.EqualTo("495"));
+            Assert.That(Submit(copied).receipt.score, Is.EqualTo("270"));
         }
 
         [Test] public void V111_ADisabledC137StoresItsStarPipAndTheTalismanNeedsNoDraw()
@@ -443,11 +443,11 @@ namespace DiceCraft.Tests
                 }
                 return Deal(s, new[] { 1, 1, 3 }, R("red", "blue", "red"));
             };
-            // p1.1.5 (RULES_DELTA 4.4; T-010): +2 per star die and each star die counts again. Disabled first card: the star-3
-            // card gives +2 and repeats the 3: base 5 + 3 = 8, pair 2.5: 8 x 2.5 x 3 = 60. Lifted: +4 and two repeated 1s, +2 and
-            // the repeated 3: base 5 + 2 + 3 = 10: 10 x 2.5 x 7 = 175.
-            Assert.That(Submit(enter(false)).receipt.score, Is.EqualTo("60"));
-            Assert.That(Submit(enter(true)).receipt.score, Is.EqualTo("175"));
+            // p1.1.5 (RULES_DELTA 4.4; T-010), v12 3.4 (T-234): +1 per star die and each star die counts again. Disabled first card:
+            // the star-3 card gives +1 and repeats the 3: base 5 + 3 = 8, pair 2.5: 8 x 2.5 x 2 = 40. Lifted: +2 and two repeated 1s,
+            // +1 and the repeated 3: base 5 + 2 + 3 = 10: 10 x 2.5 x 4 = 100.
+            Assert.That(Submit(enter(false)).receipt.score, Is.EqualTo("40"));
+            Assert.That(Submit(enter(true)).receipt.score, Is.EqualTo("100"));
         }
 
         [Test] public void V111_ADebugSceneGivesStarPipsExplicitlyAndACopyOfADisabledC137AddsNothing()
@@ -462,10 +462,10 @@ namespace DiceCraft.Tests
             var applied = Do(s, CommandKind.ApplyDebugScene, c => c.debugScene = scene);
             Assert.That(applied.receipt.randomResults, Is.Empty, "applying a scene never draws a star pip");
             Assert.That(s.State.controllers.Select(c => c.state.starPip), Is.EqualTo(new[] { 1, 0, 6, 0 }));
-            // 1, 1, 6: only the second C137 (star 6) is effective. C13 is disabled too. p1.1.5 (T-010): +2 and the 6 counts again:
-            // base 8 + 6 = 14, pair 2.5: 14 x 2.5 x 3 = 105.
+            // 1, 1, 6: only the second C137 (star 6) is effective. C13 is disabled too. p1.1.5 (T-010), v12 3.4 (T-234): +1 and the 6 counts again:
+            // base 8 + 6 = 14, pair 2.5: 14 x 2.5 x 2 = 70.
             s = Deal(s, new[] { 1, 1, 6 }, R("red", "blue", "red"));
-            Assert.That(Submit(s).receipt.score, Is.EqualTo("105"));
+            Assert.That(Submit(s).receipt.score, Is.EqualTo("70"));
         }
 
         [Test] public void V111_TheStarPipIsClearedAtSettlementAndDrawnAgainInTheNextStage()

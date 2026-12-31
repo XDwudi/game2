@@ -271,7 +271,7 @@ namespace DiceCraft.Tests
             new[]{"C111", "杂货郎", "每家店送一次道具三选一。"},
             new[]{"C116", "招兵买马", "每过一个首领关，获得 1 颗随机新骰子。"},
             new[]{"C138", "一掷千金", "每次提交花 2 金币，得分 ×2.5。"},
-            new[]{"C146", "锦上添红", "有红组时，红组按多 1 颗算。"},
+            new[]{"C146", "锦上添红", "红组按多 1 颗算；有 6 颗以上时，得分 ×1.3。"}, // v1.2 (RULES_DELTA v12 2-d; TEST_CHANGES T-231)
         };
 
         [Serializable] private sealed class FourteenCardImage114

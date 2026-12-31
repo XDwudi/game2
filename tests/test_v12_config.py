@@ -33,10 +33,11 @@ NEW_KEYS = {   # RULES_DELTA 7-c: (one star, diamond), only keys the card did no
     "C49": (ONCE, FOUR), "C91": (ONCE, FOUR), "C105": (ONCE, FOUR), "C148": (ONCE, FOUR), "C153": (ONCE, FOUR), "C19": ({"retriggers": 1, "maxRetriggerDice": 2}, FOUR),
     "C102": ({"alsoFirstSubmission": True}, {}), "C104": ({"alsoEvenColors": True}, {}), "C46": ({"rightGrowthMultiplier": 2}, {})}
 LISTS = {
-    "std": [], "red": ["C69", "C57", "C146", "C73", "C24", "C105", "C15"], "elite": ["C157", "C149", "C81", "C75", "C08", "C74"],
+    "std": [], "red": ["C69", "C57", "C146", "C73", "C24", "C105", "C15"], "elite": ["C81", "C75", "C08", "C74"],
     "ladder": ["C142", "C159", "C29", "C40", "C80", "C88", "C06"], "pairs": ["C82", "C11", "C28", "C143", "C106"],
-    "gold": ["C117", "C124", "C31", "C34", "C127", "C60", "C113"], "oct": ["C88", "C06", "C74", "C147", "C72", "C126", "C149"]}
+    "gold": ["C117", "C124", "C31", "C34", "C127", "C60", "C113"], "oct": ["C88", "C06", "C74", "C149", "C72", "C126"]}
 LADDER = dict(dice=["1r 1r 1r 6b 6b 6b", "2b 2b 2b 3b 3b 3b", "2b 2b 2b 3b 3b 3b", "4r 4r 4r 5b 5b 5b", "4r 4r 4r 5b 5b 5b"], initialControllerSlots=3, maxOrdinaryControllerSlots=5)
+SLOTS = {"elite": (2, 4), "pairs": (3, 5), "gold": (2, 5), "oct": (2, 4)}   # calibrated (CALIBRATION.md); the ladder set's are in LADDER, the others keep theirs
 SHORT = {"ladder": "5 颗骰子，每颗只有两种点数，容易成顺子。"}
 
 
@@ -92,12 +93,13 @@ class V12ConfigTests(v118.V118ConfigTests):
         for old, new in zip(self.old["startingSets"], self.cfg["startingSets"]):
             sid = new["id"]
             with self.subTest(set=sid):
-                expected = {**v117.SETS_117[sid], **(LADDER if sid == "ladder" else {}), "submitCapacityDelta": int(sid == "ladder"), "shopFocusIds": LISTS[sid]}
+                expected = {**v117.SETS_117[sid], **(LADDER if sid == "ladder" else {}), "submitCapacityDelta": int(sid == "ladder"), "shopFocusIds": LISTS[sid],
+                            **(dict(zip(("initialControllerSlots", "maxOrdinaryControllerSlots"), SLOTS[sid])) if sid in SLOTS else {})}
                 self.assertEqual(expected, v117.set_facts(new))
                 self.assertEqual((old["displayName"], SHORT.get(sid, old["shortText"])), (new["displayName"], new["shortText"]))
         cards = {c["id"]: c for c in self.cfg["controllers"]}
         for sid, ids in LISTS.items():
-            self.assertTrue(not ids or 5 <= len(ids) == len(set(ids)), sid)
+            self.assertTrue(not ids or 4 <= len(ids) == len(set(ids)), sid)
             self.assertLessEqual({cards[i]["rarity"] for i in ids}, {"uncommon", "rare"}, sid)
 
     def test_the_generator_refuses_what_the_plan_does_not_have(self):
@@ -195,7 +197,7 @@ class V12NumbersTests(numbers118.V118NumbersTests):
 
     def setUp(self):
         super().setUp()
-        self.enterContext(mock.patch.dict(numbers118.UNSIGNED, {("C57", "tips[0]"): [2]}))   # 每次多涨 0.4
+        self.enterContext(mock.patch.dict(numbers118.UNSIGNED, {("C57", "tips[0]"): [2]}))   # 每次多涨 0.2
 
     def check_source(self):
         built = {r["id"]: r["diamond"] for r in build.build()[1]["cards"]}

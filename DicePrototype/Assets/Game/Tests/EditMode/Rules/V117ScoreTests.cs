@@ -100,8 +100,8 @@ namespace DiceCraft.Core.Tests
             // Cards that read the pip as it is: B05, C108, C72, C33.
             R("B05-8", "E7b E8r", "", "7", "", "B05"),                   // the highest is sealed
             R("B05-two-8", "E8b E7r E8r", "", "37", "", "B05"),          // the left 8 is sealed: 15 x 2.5
-            R("C108-7", "E7b E8r", "C108", "57"),                        // 15 + 7 x 6
-            R("C108-8", "E8b E7r", "C108", "63"),                        // 15 + 8 x 6
+            R("C108-7", "E7b E8r", "C108", "29"),                        // 15 + 7 x 2 (v12 3.1; T-234)
+            R("C108-8", "E8b E7r", "C108", "31"),                        // 15 + 8 x 2
             R("C72-7-and-8", "E1r E2b", "C72", "48", "E7b E8r"),         // 3 + 15 x 3
             R("C72-8", "E1r E2b", "C72", "27", "E8b"),                   // 3 + 8 x 3
             R("C33-7", "E7b E4r", "C33", "33"),                          // 7 - 4 = 3: 11 x 3
@@ -151,7 +151,7 @@ namespace DiceCraft.Core.Tests
             R("C49", "E5r F5b", "C49", "200"),                           // 20 x 2.5 x (1 + 3): both 5s score again (T-212)
             R("C80-across-kinds", "F6r E1b E8b", "C80", "52"),           // 7 x 2 + 8 + 30
             R("C80-two-pairs", "F3r E4b F2b E5b", "C80", "88"),          // 14 x 2 + 60
-            R("C06", "F6r E7b E8b", "C06", "57"),                        // 21 + 3 x 12
+            R("C06", "F6r E7b E8b", "C06", "39"),                        // 21 + 3 x 6
             R("B05", "F6b E8r", "", "6", "", "B05"),
             R("B13", "F5b E7r E8b", "", "8", "", "B13"),
             R("B16", "F3b E4r E8b", "", "3", "", "B16"),
@@ -162,7 +162,7 @@ namespace DiceCraft.Core.Tests
             R("B40-pool", "F1b E2r", "C72", "31", "F6r E8b E5b", "B40"), // 6 + 7 + (1 + 1 + 4) x 3
             R("B40-pool-C71", "F1b E2r", "C71", "29", "F1r E3b E1b", "B40"), // the F1 and the E3 read 6, the E1 reads 8: 13 x 1.5 x 1.5
             R("C33", "E8b F5r", "C33", "39"),
-            R("C108", "E8b F1r", "C108", "57"),                          // 9 + 48
+            R("C108", "E8b F1r", "C108", "25"),                          // 9 + 16
             R("C94", "F3b E8r", "C94", "16"),                            // (3 + 4) + (8 + 1)
             R("C92-one-of-each", "F6r* E7b*", "C92", "86"),              // (6 + 15) x 2 + (7 + 15) x 2
             R("glass-and-gold", "E8b! F6r$", "", "45"),                  // (8 x 3 + 6) x (1 + 0.5)
@@ -230,7 +230,7 @@ namespace DiceCraft.Core.Tests
             T("C81", "pair-of-7", "E7b E7r", "35", false),
             T("C81", "pair-of-8-and-1", "E8b E8r E1b", "42", false),     // 17 x 2.5
             T("C81", "trips", "E3b E3r E3b", "45", false),
-            T("C81", "with-C06", "E7b E8r", "234", true, "C06"),         // (15 + 24) x 6
+            T("C81", "with-C06", "E7b E8r", "162", true, "C06"),         // (15 + 12) x 6
             T("C81", "with-C83", "E4r E5b E6b E7b E8b", "1050", true, "C83"), // 30 x (10 + 5 + 20)
             T("C81", "grown-three-times", "E7b E8r", "135", true, growth: 300), // 15 x (1 + 8)
             T("C81", "growth-halved", "E7b E8r", "112", true, "", "B35", 300),  // 15 x (1 + 6.5) = 112.5
@@ -300,9 +300,9 @@ namespace DiceCraft.Core.Tests
         [Test] public void V117_TheStarPipMayBeSevenOrEight()
         {
             Func<int, string, string> score = (star, dice) => { var snap = V117Hand.Snapshot(cfg, dice, "C137"); snap.equippedControllers[0].state.starPip = star; return ScoreCalculator.Evaluate(snap, cfg).score; };
-            Assert.That(score(7, "E7b E8r"), Is.EqualTo("66")); // (7 x 2 + 8) x (1 + 2)
-            Assert.That(score(8, "E8b E8r"), Is.EqualTo("400")); // 32 x 2.5 x (1 + 4)
-            Assert.That(score(8, "E7b F6r"), Is.EqualTo("13")); Assert.That(score(6, "F6b E6r"), Is.EqualTo("300")); // 24 x 2.5 x 5
+            Assert.That(score(7, "E7b E8r"), Is.EqualTo("44")); // (7 x 2 + 8) x (1 + 1) (v12 3.4; T-234)
+            Assert.That(score(8, "E8b E8r"), Is.EqualTo("240")); // 32 x 2.5 x (1 + 2)
+            Assert.That(score(8, "E7b F6r"), Is.EqualTo("13")); Assert.That(score(6, "F6b E6r"), Is.EqualTo("180")); // 24 x 2.5 x 3
             Assert.Throws<ArgumentException>(() => score(9, "E7b E8r"));
         }
 

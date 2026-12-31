@@ -92,15 +92,27 @@ namespace DiceCraft.Tests
         }
         private GameSession Next(GameSession s, out CommandResult shelf) { shelf = Clear(ref s); return s; }
 
+        /// <summary>5-a: endless mode is no exception. The shop that opens on entering it follows the boss of stage 24, and after that every
+        /// third stage is a boss again.</summary>
+        [Test] public void V12_TheLeanGoesOnInEndlessMode()
+        {
+            foreach (string set in cfg.startingSets.Select(x => x.id))
+            {
+                var s = NewSet(set, 5); for (int i = 0; i < 24; i++) { Clear(ref s); if (s.State.phase == "Shop") Leave(s); } Assert.That(s.State.phase, Is.EqualTo("RunWon"), set);
+                var enter = Do(s, CommandKind.EnterEndless); Assert.That(CheckShelf(s, enter, true, set + " entering"), Is.EqualTo(set != "std"), set); Leave(s);
+                for (int stage = 1; stage <= 6; stage++) { bool boss = stage % 3 == 0; string why = set + " endless " + stage; Assert.That(CheckShelf(s = Next(s, out var shelf), shelf, boss, why), Is.EqualTo(boss && set != "std"), why); Leave(s); }
+            }
+        }
+
         /// <summary>5-b, 5-d: cards that cannot be offered are no candidates, and with no candidate left the last card is an ordinary one.</summary>
         [Test] public void V12_WithoutACandidateTheLastCardIsAnOrdinaryOne()
         {
-            var s = NewSet("elite"); for (int i = 0; i < 2; i++) { Clear(ref s); Leave(s); } var unique = cfg.StartingSet("elite").shopFocusIds.Where(cfg.shop.uniqueControllerIds.Contains).ToArray(); Assert.That(unique, Is.Not.Empty);
+            var s = NewSet("ladder"); for (int i = 0; i < 2; i++) { Clear(ref s); Leave(s); } var unique = cfg.StartingSet("ladder").shopFocusIds.Where(cfg.shop.uniqueControllerIds.Contains).ToArray(); Assert.That(unique, Is.EqualTo(new[] { "C142", "C159" }));
             // The unique cards of the list that are held are not offered again; the others still are.
-            s = EditNormal(s, x => Hold(x, unique.Take(3).ToArray())); var r = Clear(ref s); Assert.That(CheckShelf(s, r, true, "held"), Is.True); Assert.That(unique.Take(3), Does.Not.Contain(Shelf(s).Last().contentId));
-            // Lists the configuration check would refuse (three cards, common ones) are put in just before the shop opens.
-            Func<uint, string[], string[], CommandResult> open = (seed, hold, list) => { s = NewSet("elite", seed); for (int i = 0; i < 2; i++) { Clear(ref s); Leave(s); } s = EditNormal(s, x => Hold(x, hold)); Do(s, CommandKind.StartStage); s = Reached(s); Do(s, CommandKind.EndStage); cfg.StartingSet("elite").shopFocusIds = list; return Do(s, CommandKind.Continue); };
-            var own = cfg.StartingSet("elite").shopFocusIds; r = open(7, unique.Take(3).ToArray(), unique.Take(3).ToArray()); Assert.That(CheckShelf(s, r, true, "all held"), Is.False); cfg.StartingSet("elite").shopFocusIds = own;
+            s = EditNormal(s, x => Hold(x, unique)); var r = Clear(ref s); Assert.That(CheckShelf(s, r, true, "held"), Is.True); Assert.That(unique, Does.Not.Contain(Shelf(s).Last().contentId));
+            // Lists the configuration check would refuse (two cards, common ones) are put in just before the shop opens.
+            Func<uint, string[], string[], CommandResult> open = (seed, hold, list) => { s = NewSet("ladder", seed); for (int i = 0; i < 2; i++) { Clear(ref s); Leave(s); } s = EditNormal(s, x => Hold(x, hold)); Do(s, CommandKind.StartStage); s = Reached(s); Do(s, CommandKind.EndStage); cfg.StartingSet("ladder").shopFocusIds = list; return Do(s, CommandKind.Continue); };
+            var own = cfg.StartingSet("ladder").shopFocusIds; r = open(7, unique, unique); Assert.That(CheckShelf(s, r, true, "all held"), Is.False); cfg.StartingSet("ladder").shopFocusIds = own;
             r = open(8, new string[0], Common.Take(5).ToArray()); Assert.That(CheckShelf(s, r, true, "common"), Is.False, "5-b: a common card on a list is no candidate");
         }
 

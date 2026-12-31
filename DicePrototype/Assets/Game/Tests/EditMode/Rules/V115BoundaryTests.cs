@@ -61,19 +61,19 @@ namespace DiceCraft.Core.Tests
             Assert.That(b.retriggerEntries.Single().abilityId, Is.EqualTo("C03"));
         }
 
-        [TestCase("2B", 12, "14", 200, "28")]
-        [TestCase("1B,2B,3B,4B,5B,6B", 72, "93", 1100, "1023")]
+        [TestCase("2B", 6, "8", 200, "16")]
+        [TestCase("1B,2B,3B,4B,5B,6B", 36, "57", 1100, "627")]
         public void V115_C06_DistinctPipCountAtItsLimits(string dice, int add, string baseTotal, int hand, string score)
         {
-            // §4.4 and signed prose: one distinct pip adds 12, so (2 + 12) × (1 + 1) = 28.
-            // Six distinct pips add 6 × 12 = 72, so (21 + 72) × (10 + 1) = 1023.
+            // v12 3.1 (T-234): one distinct pip adds 6, so (2 + 6) × (1 + 1) = 16.
+            // Six distinct pips add 6 × 6 = 36, so (21 + 36) × (10 + 1) = 627.
             var b = ScoreCalculator.Evaluate(Hand(dice, Card("C06")), cfg);
             Assert.That(b.score, Is.EqualTo(score));
             Assert.That(b.baseTotal, Is.EqualTo(baseTotal));
             Assert.That(b.totalHandMult100, Is.EqualTo(hand));
-            // v1.2 (RULES_DELTA 3.1; T-211): 12 on the leftmost die of each pip, and nothing on the whole hand.
+            // v1.2 (RULES_DELTA 3.1; T-211): 6 on the leftmost die of each pip, and nothing on the whole hand.
             Assert.That(b.controllerBaseAdds, Is.Empty); Assert.That(b.triggeredSourceIds.Length, Is.EqualTo(1));
-            Assert.That(b.pipContributions.Select((c, i) => (int)c - b.effectivePips[i]), Is.All.EqualTo(12)); Assert.That((int)b.pipContributions.Sum() - b.effectivePips.Sum(), Is.EqualTo(add));
+            Assert.That(b.pipContributions.Select((c, i) => (int)c - b.effectivePips[i]), Is.All.EqualTo(6)); Assert.That((int)b.pipContributions.Sum() - b.effectivePips.Sum(), Is.EqualTo(add));
         }
 
         [Test]
@@ -196,15 +196,15 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V115_C137_MimicSharesTheRealCardsStarPip()
         {
-            // §4.4 and signed C137 text: both sources choose only the 4. (4 × 3 + 1) × 1 × (1+2+2) = 65.
+            // §4.4 and signed C137 text: both sources choose only the 4; each adds 1 (v12 3.4; T-234). (4 × 3 + 1) × 1 × (1+1+1) = 39.
             var star = Card("C137", 2);
             star.state.starPip = 4;
             var b = ScoreCalculator.Evaluate(Hand("4B,1R", Card("C41"), star), cfg);
-            Assert.That(b.score, Is.EqualTo("65"));
+            Assert.That(b.score, Is.EqualTo("39"));
             Assert.That(b.pipRetriggers, Is.EqualTo(new[] { 2, 0 }));
             Assert.That(b.additiveEntries.Select(e => e.emitterId), Is.EqualTo(new[] { "c1", "c2" }));
             Assert.That(b.additiveEntries.Select(e => e.stateOwnerId), Is.EqualTo(new[] { "c2", "c2" }));
-            Assert.That(b.additiveEntries.Select(e => e.amount100), Is.EqualTo(new long[] { 200, 200 }));
+            Assert.That(b.additiveEntries.Select(e => e.amount100), Is.EqualTo(new long[] { 100, 100 }));
         }
 
         [Test]

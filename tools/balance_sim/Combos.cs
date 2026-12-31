@@ -528,6 +528,7 @@ public static class Combos
                 // ControllerRules.Capacity with another base: base + the capacity deltas of the held sources, clamped the same way.
                 int cap = capBase;
                 foreach (var s in ControllerRules.ResolveSources(st.controllers.ToArray(), null, null, st.trait)) if (s.abilityId == "C09" || s.abilityId == "C21" || s.abilityId == "C22") cap += cfg.Controller(s.abilityId).parameters.capacityDelta;
+                cap += Build.SetCapacityDelta(cfg, st);   // p1.2.0: the starting set's own slot
                 ctx.capacity = Math.Max(1, Math.Min(cfg.maxSubmitCapacity, cap));
             }
             if (subFinal > 0) ctx.submissions = subFinal;
@@ -543,7 +544,7 @@ public static class Combos
     static Res Simulate(RunState st, StageCtx ctx, int hands, ulong seed)
     {
         var b = Build.From(st, P, false, ctx: ctx);
-        var pl = new Planner(); pl.Set(b); pl.rollRng = new Rng(seed); pl.rng = new Rng(seed ^ 0x77UL);
+        var pl = new Planner(); pl.Set(b); pl.memoOneBuild = true; pl.rollRng = new Rng(seed); pl.rng = new Rng(seed ^ 0x77UL);
         var v = new double[hands]; var r = new Res { prim = new int[Math.Max(16, P.hId.Length + 1)] }; double dice = 0, pool = 0;
         var starRng = new Rng(seed ^ 0x51A7UL); int allDice = (1 << b.dice.Length) - 1;
         for (int h = 0; h < hands; h++)
@@ -553,7 +554,7 @@ public static class Combos
             if (position == 0)
             {
                 b.usedHands = 0; b.stageScore = 0; pl.startAlive = allDice;
-                for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = (byte)(1 + starRng.NextInt(6));
+                for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = b.starPips[starRng.NextInt(b.starPips.Length)];
             }
             v[h] = pl.PlayHand(out int prim, out int nSub);
             if (prim >= 0) { if (prim >= r.prim.Length) Array.Resize(ref r.prim, prim + 1); r.prim[prim]++; b.usedHands |= 1 << prim; } else r.noHand++;

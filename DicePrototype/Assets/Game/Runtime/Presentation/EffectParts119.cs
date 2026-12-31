@@ -35,7 +35,7 @@ namespace DiceCraft.Presentation
     {
         private static readonly string[] Kinds =
         {
-            "牌型倍率", "得分倍率", "得分随机", "得分", "加成", "基础分", "这颗计分", "每颗计分", "每颗再计", "各再计", "再计", "投掷次数", "提交次数",
+            "牌型倍率", "得分倍率", "得分随机", "得分", "加成", "基础分", "这颗计分", "每颗计分", "各计分", "计分", "每颗再计", "各再计", "再计", "投掷次数", "提交次数",
             "提交栏", "利息最多再", "金币", "卖价", "掷出的概率", "价格", "道具栏", "卡牌栏位", "利息上限", "目标", "点数", "权重"
         };
         private static readonly Regex Number = new Regex("^(?<when>.*?)(?<kind>" + string.Join("|", Kinds.OrderByDescending(k => k.Length)).Replace("点数", "(?<!连续)点数") + @")?(?<more>再)?\s?" + // "每多 1 个连续点数再 +2" counts dice
@@ -114,13 +114,16 @@ namespace DiceCraft.Presentation
         private static bool Has(string text, params string[] words) => words.Any(w => text.IndexOf(w, StringComparison.Ordinal) >= 0);
         private static bool Starts(string text, params string[] words) => words.Any(w => text.StartsWith(w, StringComparison.Ordinal));
 
+        /// <summary>A value that lies on certain dice ("每颗 +6", "首颗 +3", "中间 +5", "末颗 +10"): the face of a card says which.</summary>
+        public static bool OnDice(string text) => Starts(text ?? "", "每颗", "首颗", "中间", "末颗");
+
         /// <summary>The picture of a value by the word before its number ("加成 +4", "再计 2 次", "染红").</summary>
         public static string Value(string text)
         {
             if (string.IsNullOrEmpty(text)) return "star";
             if (Has(text, "失效", "摧毁")) return "ban";
             if (Has(text, "再计")) return "again";
-            if (Has(text, "计分") || Starts(text, "每颗", "末颗")) return "face";
+            if (Has(text, "计分") || OnDice(text)) return "face";
             if (Starts(text, "基础分")) return "base";
             if (Starts(text, "加成", "每剩")) return "add";
             if (Starts(text, "得分")) return "star";

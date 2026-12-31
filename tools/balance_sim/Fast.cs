@@ -29,6 +29,11 @@
 // p1.1.7 (docs/specs/v117/RULES_DELTA.md 2, 3): a die has the faces of its kind (six or eight, FDie.pip.Length), so pips run
 // from 1 to 8 (the pip tables were 9 long already) and PipFlip reads 1 + the die's own highest pip - pip. The trait of the
 // run is one more source, before every card (Build.Sources); it is no card, so alive / commons / emptySlots do not see it.
+// p1.2.0 (docs/specs/v12/RULES_DELTA.md 2-4): six whole-hand adds lie on one die now (C108 / C70 the first, C50 the last, C76
+// the middle one, C06 the first die of each pip, C27 the first two of a paired pip), so retriggers and die factors carry
+// them; new retriggers of C49, C91, C105, C148, C153, C19 and C142 per pip beyond the straight; the factors of C69 (red group
+// of 5+) and C146 (6+) once per hand; C102 makes the last submission count as the first one; C104 feeds C18; C63 counts the
+// dice on the table; the starting set may add submit cells; C137 draws among the pips printed most often on the dice held.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -209,6 +214,10 @@ public sealed class Params
     // p1.1.3 (docs/specs/v113/RULES_DELTA.md 6): C142's straight retriggers, C69's red-group gate, C65 without a full bar,
     // the multiplying halves of C47 and C151, C157 and C158.
     public readonly int p142r, p69min, p157base, p157per, p157max, initialDice;
+    // p1.2.0 (RULES_DELTA 2-3): the retriggers of the linked cards, C142 per pip beyond the straight, the group factors of
+    // C69 / C146, C57's larger growth event, C102 as the first submission, C104 feeding C18.
+    public readonly int p49r, p153r, p91r, p19r, p19max, p105r, p148r, p142extra, p69from, p69step, p69cap, p146min, p146mult, p57min, p57extra, p57cap;
+    public readonly bool p102first, p104even;
     public readonly bool p65full;
     public readonly double p47mult, p151mult, p158echo;
     /// <summary>isCommon[a]: controller Ca has the rarity that C152 counts.</summary>
@@ -258,7 +267,7 @@ public sealed class Params
         // branches read them. The cards with their own formula are listed here and handled one by one in Score.
         // p1.1.5: C86 (power of pair kinds) and C159 (straight length) have their own factor; C74, C82, C142, C149 are plain
         // fixed factors (C74 also keeps its fixed bonus).
-        var ownFactor = new HashSet<int> { 47, 49, 53, 71, 86, 87, 89, 103, 151, 155, 157, 158, 159 }; var ownBonus = new HashSet<int> { 19, 47, 49, 63, 73, 137, 139, 141, 147, 148, 150, 151, 152 };
+        var ownFactor = new HashSet<int> { 47, 49, 53, 71, 86, 87, 89, 103, 146, 151, 155, 157, 158, 159 }; var ownBonus = new HashSet<int> { 19, 47, 49, 63, 73, 137, 139, 141, 147, 148, 150, 151, 152 };
         var fm = new List<int>(); var fa = new List<int>();
         foreach (var d in c.controllers)
         {
@@ -334,6 +343,10 @@ public sealed class Params
         p109even = p(109).evenRetriggers; p147rt = p(147).retriggersPerPoolDie; p147max = p(147).maxRetriggers; p137rt = p(137).retriggers; p106rt = p(106).retriggers;
         p20rt = p(20).retriggers; p3rt = p(3).retriggers; p92r = p(92).retriggers; p80r = p(80).retriggers;
         p159base = p(159).baseMultiplier100; p159per = p(159).perExtraPip100; p160add = p(160).baseAddPerRetrigger;
+        // p1.2.0
+        p49r = p(49).retriggers; p153r = p(153).retriggers; p91r = p(91).retriggers; p19r = p(19).retriggers; p19max = p(19).maxRetriggerDice; p105r = p(105).retriggers; p148r = p(148).retriggers;
+        p142extra = p(142).retriggersPerExtraPip; p69from = p(69).groupMultiplierFrom; p69step = p(69).groupMultiplierStep100; p69cap = p(69).groupMultiplierCap; p146min = p(146).minRedGroup; p146mult = p(146).scoreMultiplier100;
+        p57min = p(57).minRedGroup; p57extra = p(57).growthEventPerExtraRed; p57cap = p(57).groupMultiplierCap; p102first = p(102).alsoFirstSubmission; p104even = p(104).alsoEvenColors;
         foreach (var d in c.controllers) isCommon[int.Parse(d.id.Substring(1))] = d.rarity == p(152).rarity;
         foreach (var m in c.bossModifiers) fx[m.id] = ModFx.Of(m);
         D = star == 1 ? new Params(c, 2) : this;
@@ -345,6 +358,7 @@ public sealed class Params
             || D.p75max != p75max || D.p84min != p84min || D.p85min != p85min || D.p88min != p88min || D.p91min != p91min || D.p103looseMax != p103looseMax || D.p104min != p104min || D.p106min != p106min
             || D.p109min != p109min || D.p127min != p127min || D.p82mask != p82mask || D.p20full != p20full || D.p65full != p65full || D.p36empty != p36empty || D.p37empty != p37empty || D.p68first != p68first
             || !D.p17.SequenceEqual(p17) || !D.p66.SequenceEqual(p66) || !D.p67.SequenceEqual(p67) || !D.p34.SequenceEqual(p34) || !D.p35.SequenceEqual(p35) || D.c53units.Length != c53units.Length
+            || D.p19max != p19max || D.p69from != p69from || D.p69step != p69step || D.p69cap != p69cap || D.p146min != p146min || D.p146mult != p146mult || D.p102first != p102first || D.p104even != p104even
             || p12odd != 0 || p21add != 0 || p22add != 0 || p124cap != 0 || p126add != 0 || p73add != 0))
             throw new NotSupportedException("Fast scorer assumes the diamond parameters keep the one-star trigger thresholds.");
     }
@@ -385,8 +399,9 @@ public sealed class Build
     /// <summary>C137 sources whose star pip is not drawn yet because the build is valued outside its stage: the
     /// power estimate draws one per simulated stage (Runner.Power); Score itself reads star137 as it stands.</summary>
     public bool[] starOpen = Array.Empty<bool>();
-    /// <summary>p1.1.7 (RULES_DELTA 2.4, C137): the star pip is drawn from 1 to the highest pip of the kinds of dice held.</summary>
-    public int StarRange => dice.Length == 0 ? P.cfg.maxPipValue : dice.Max(d => d.maxPip);
+    /// <summary>p1.2.0 (RULES_DELTA 3.4, C137): the star pip is one of the pips printed most often on the faces of the dice
+    /// held, ascending (GameSession.MostPrintedPips); one draw per real C137 and stage.</summary>
+    public byte[] starPips = { 1 };
     public int[] present = Array.Empty<int>();
     /// <summary>prev: the previous valid submission's primary hand (C43): a hand index, -1 = scatter, -2 = none yet.</summary>
     public int alive, capacity, ordinal, rollsPerHand, submissions, prev = -2;
@@ -437,6 +452,8 @@ public sealed class Build
 
     /// <summary>p1.1.6 (RULES_DELTA 9.2): the rolls per hand the run's starting set adds (GameSession.SetRollsDelta).</summary>
     public static int SetRollsDelta(GameConfig cfg, RunState s) => cfg.StartingSet(s == null ? null : s.startingSetId).rollsPerHandDelta;
+    /// <summary>p1.2.0 (RULES_DELTA 4): the submit cells the run's starting set adds (GameSession.SetCapacityDelta).</summary>
+    public static int SetCapacityDelta(GameConfig cfg, RunState s) => cfg.StartingSet(s == null ? null : s.startingSetId).submitCapacityDelta;
     /// <summary>p1.1.6 W5C: the place of the stage a state is about (the running or previewed stage, or after its settlement the
     /// next one). On the main line it stops at stage 24 (as before endless mode: a won run looks at its last stage); in endless
     /// mode it is the endless stage itself, at most the last one the rules know (StageTable.MaxEndlessIndex).</summary>
@@ -519,8 +536,8 @@ public sealed class Build
         foreach (var c in all) if (c.alive && P.isCommon[int.Parse(c.definitionId.Substring(1))]) b.commons++;
         b.emptySlots = Math.Max(0, s.controllerSlots - ControllerRules.OrdinaryUsed(all, cfg));
         if (started) { b.stageScore = double.Parse(s.stage.score); b.stageTarget = double.Parse(s.stage.target); }
-        b.inventory = s.inventory.Count;
-        b.capacity = ctx != null && ctx.capacity > 0 ? ctx.capacity : started ? s.stage.capacity : ControllerRules.Capacity(all, cfg, false, bindings, budgetRules, s.trait);
+        b.inventory = s.inventory.Count + (started ? s.stage.itemsUsedUp : 0);   // p1.2.0 (3.5): C135 also counts the items used up this stage
+        b.capacity = ctx != null && ctx.capacity > 0 ? ctx.capacity : started ? s.stage.capacity : ControllerRules.Capacity(all, cfg, false, bindings, budgetRules, s.trait, SetCapacityDelta(cfg, s));
         // p1.1.6 (RULES_DELTA 9.2, M2): the run's starting set joins the roll budget the way the session passes it (elite +1;
         // a boss's fixed rolls still override it, and a lifted modifier gives it back). A state without a set is standard.
         b.rollsPerHand = ctx != null && ctx.rolls > 0 ? ctx.rolls : ControllerRules.RollBudget(all, cfg, started ? s.stage.stageRollBonus : 0, bindings, rules, SetRollsDelta(cfg, s), s.trait);
@@ -549,6 +566,11 @@ public sealed class Build
         int bias34(int a) => (b.cnt[a] - b.cnt2[a]) * cfg.Controller("C" + a).ParametersFor(1).probabilityPointsPerSource + b.cnt2[a] * cfg.Controller("C" + a).ParametersFor(2).probabilityPointsPerSource;
         int netBias = bias34(34) - bias34(35);
         b.dice = s.dice.OrderBy(d => d.createdSerial).Select(d => MakeDie(d, cfg, large, small, netBias)).ToArray();
+        if (b.starOpen.Length > 0 && s.dice.Count > 0)
+        {
+            var printed = s.dice.SelectMany(d => d.faces).GroupBy(f => f.permanentPip).ToArray(); int most = printed.Max(g => g.Count());
+            b.starPips = printed.Where(g => g.Count() == most).Select(g => (byte)g.Key).OrderBy(v => v).ToArray();
+        }
         // p1.1.2 PipFlip (RULES_DELTA 4.8): every face reads 7 - its pip (p1.1.7: 9 - its pip on an eight-sided die), for the
         // submission and the pool alike. The printed facts (opposite pip, face sum, mono-pip, the probability units) stay.
         if (b.fx.pipFlip) foreach (var d in b.dice) for (int k = 0; k < d.pip.Length; k++) d.pip[k] = cfg.minPipValue + d.maxPip - d.pip[k];
@@ -560,13 +582,26 @@ public sealed class Build
     {
         // Pattern cards: first-die colour, last slot, first-minus-second, rising run, alternating colours, reds first,
         // palindrome, +1 neighbours, first pip. Slot cards: retrigger the first / last / middle die, positional seals.
-        int pattern = cnt[3] + cnt[20] + cnt[33] + cnt[40] + cnt[91] + cnt[104] + cnt[105] + cnt[106] + cnt[107] + cnt[108];
+        int pattern = LinkOrder() + cnt[3] + cnt[20] + cnt[33] + cnt[40] + cnt[91] + cnt[104] + cnt[105] + cnt[106] + cnt[107] + cnt[108];
         // p1.1.5: C147 retriggers the first die (a slot effect like C64); C109 now pays on every count. C03, C20 and C106
         // retrigger too but are pattern cards already, so their retriggers are searched with their orders.
         bool slots = cnt[64] + cnt[65] + cnt[109] > 0 || (cnt[147] > 0 && P != null && P.p147rt > 0) || fx.posSeal;
         pos = pattern > 0 || slots; posSimple = pos && pattern == 0;
         growOrder = cnt[117] + cnt[119] + cnt[127] > 0; lowBuild = cnt[10] + cnt[17] + cnt[66] > 0;
     }
+
+    /// <summary>p1.2.0: the cards whose add or retrigger lies on one slot of the submission, so that its order matters.</summary>
+    public int LinkOrder() => cnt[6] + cnt[27] + cnt[50] + cnt[70] + cnt[76] + cnt[153] + cnt[102] + cnt[148];
+    /// <summary>p1.2.0: the retriggers C153 gives the first die and C148 the last one in this submission.</summary>
+    public void LinkSlots(Sub h, out int first, out int last)
+    {
+        first = last = 0;
+        if (cnt[153] > 0 && (ordinal == P.p153ord || AlsoFirst)) first = S(153, P.p153r, P.D.p153r);
+        if (cnt[148] > 0 && h.rolls > 0) last = S(148, P.p148r, P.D.p148r);
+    }
+    /// <summary>p1.2.0 (3.3): with C102 in force the last submission of the stage counts as its first one for the cards.</summary>
+    bool AlsoFirst => P.p102first && cnt[102] > 0 && subsLeft == 1;
+    static bool Alternates(Span<bool> red, int n, int min) { if (n < min) return false; for (int i = 1; i < n; i++) if (red[i] == red[i - 1]) return false; return true; }
 
     public static FDie MakeDie(DieInstance d, GameConfig cfg, bool large, bool small, int netBiasPoints)
     {
@@ -700,6 +735,7 @@ public sealed class Build
         // whose diamond widens the condition (C07, C15, C26) or scores where the one-star card does not (C21, C22).
         var D = P.D;
         var hits = new HitSet(); Span<bool> on = stackalloc bool[Params.N]; on.Clear(); Span<bool> on2 = stackalloc bool[Params.N]; on2.Clear(); int hits138 = 0, hits137 = 0; double add137 = 0;
+        bool alsoFirst = AlsoFirst, even18 = redN == n - redN || (P.p104even && cnt[104] > 0 && Alternates(red, n, P.p104min));   // p1.2.0 (3.3): C102 -> C07 / C153, C104 -> C18
         foreach (int a in present)
         {
             bool hit;
@@ -708,7 +744,7 @@ public sealed class Build
                 case 1: case 3: case 9: case 38: case 42: case 45: case 46: case 47: case 49: case 50: case 51: case 53: hit = true; break;
                 case 2: hit = redN == 0; break;
                 case 6: hit = true; break;   // p1.1.5: base points per different pip, every submission
-                case 7: hit = ordinal == 0 && n == 2 && pip[0] != pip[1]; break;
+                case 7: hit = (ordinal == 0 || alsoFirst) && n == 2 && pip[0] != pip[1]; break;
                 case 8: case 48: hit = n < capacity; break;
                 case 10: hit = c[P.p10pip] > 0; break;
                 case 11: hit = pairKinds >= P.p11pk; break;   // p1.1.5 (RULES_DELTA 4.1)
@@ -717,7 +753,7 @@ public sealed class Build
                 case 14: hit = allOdd; break;
                 case 15: { hit = false; for (int i = 1; i < n - 1; i++) if (!red[i] && red[i - 1] && red[i + 1]) { hit = true; break; } break; }
                 case 17: hit = anyLow; break;
-                case 18: hit = redN == n - redN; break;
+                case 18: hit = even18; break;
                 case 19: hit = minPip == 1 || minPip == 2; break;
                 case 20: hit = (!P.p20full || n == capacity) && pip[n - 1] == P.p20pip; break;   // p1.1.5: any submission
                 case 24: hit = redOne; break;
@@ -795,7 +831,7 @@ public sealed class Build
                 case 150: hit = ordinal >= 1; break;
                 case 151: hit = emptySlots > 0; break;
                 case 152: hit = commons > 0; break;
-                case 153: hit = ordinal == P.p153ord; break;
+                case 153: hit = ordinal == P.p153ord || alsoFirst; break;
                 // p1.1.1
                 case 155: hit = c[4] >= P.p155fours; break;
                 case 156: hit = stageScore * P.p156div < stageTarget; break;
@@ -810,7 +846,7 @@ public sealed class Build
             if (cnt2[a] > 0)
                 switch (a)
                 {
-                    case 7: hit2 = ordinal == 0 && n >= 2 && pip[0] != pip[1]; break;   // a diamond acts on two or more dice
+                    case 7: hit2 = (ordinal == 0 || alsoFirst) && n >= 2 && pip[0] != pip[1]; break;   // a diamond acts on two or more dice
                     // a diamond C15 takes every blue die with a red die on either side, the ends included
                     case 15: { hit2 = false; for (int i = 0; i < n; i++) if (!red[i] && ((i > 0 && red[i - 1]) || (i < n - 1 && red[i + 1]))) { hit2 = true; break; } break; }
                     case 21: hit2 = D.p21add > 0; break;   // per-die add: every submission (the one-star card never triggers)
@@ -863,7 +899,7 @@ public sealed class Build
         if (hits137 != 0) for (int k = 0; k < star137.Length; k++) if ((hits137 >> k & 1) != 0) { int t137 = (two137[k] ? D : P).p137rt; if (t137 > 0) { any137rt = true; rt137[star137[k]] += t137; } }
         // p1.1.3 (RULES_DELTA 6.2): C142 retriggers the leftmost die of each pip of the straight's run (the longest run of
         // at least reqLen distinct pips, the higher one on a tie).
-        int r142 = on[142] ? S(142, P.p142r, D.p142r) : 0, runLo = 0, runHi = -1;
+        int r142 = on[142] ? S(142, P.p142r, D.p142r) + S(142, P.p142extra, D.p142extra) * Math.Max(0, maxRun - reqLen) : 0, runLo = 0, runHi = -1;   // p1.2.0 (2-a): more for a run longer than required
         if (r142 != 0)
         {
             int bestLen = 0, len = 0;
@@ -876,10 +912,19 @@ public sealed class Build
         int repeated = 0, per94 = on[94] ? k94 + k94d * D.p94mult : 0, retrigEvents = 0;
         bool valueSeal = fx.valueSeal; int highest = -1;
         if (fx.sealHighest) { highest = 0; for (int i = 1; i < n; i++) if (pip[i] > pip[highest]) highest = i; }
+        // p1.2.0 (RULES_DELTA 3.2): C19 the leftmost dice of the lowest pip, C49 every 5, C91 the dice above both neighbours,
+        // C105 the last red and the first blue die, C153 the first die, C148 the last one.
+        int q19 = on[19] ? S(19, P.p19r, D.p19r) : 0, q49 = S(49, P.p49r, D.p49r), q91 = on[91] ? S(91, P.p91r, D.p91r) : 0, q105 = on[105] ? S(105, P.p105r, D.p105r) : 0, n19 = 0;
+        LinkSlots(h, out int linkFirst, out int linkLast);
+        // p1.2.0 (RULES_DELTA 3.1): the adds of one slot. contrib / full leave them out, because the order search values a die
+        // wherever it lies; C06 and C27 follow the die's pip and stay in.
+        int aFirst = S(108, pip[0] * P.p108add / hd2, pip[0] * D.p108add / hd2) + S(70, h.poolN * P.p70add / hd2, h.poolN * D.p70add / hd2), aLast = S(50, P.p50add / hd2, D.p50add / hd2);
+        int aMid = h.rollsUsed >= 2 ? S(76, (h.rollsUsed - 1) * P.p76add / hd2, (h.rollsUsed - 1) * D.p76add / hd2) : 0, a06 = S(6, P.p6perPip / hd2, D.p6perPip / hd2), a27 = S(27, P.p27add / 2 / hd2, D.p27add / 2 / hd2);
+        Span<int> rank = stackalloc int[9]; rank.Clear();
         double sum = 0;
         for (int i = 0; i < n; i++)
         {
-            int v = pip[i]; double x;
+            int v = pip[i], nth = rank[v]++; double x, bare = 0;
             bool sealedDie = (valueSeal && ((fx.sealOdd && (v & 1) == 1) || (fx.sealHigh && v >= 4) || (fx.sealRed && red[i]))) || i == highest || (fx.posSeal && fx.sealAlt && (i & 1) == 0);
             if ((valueSeal && ((fx.sealOdd && (v & 1) == 1) || (fx.sealHigh && v >= 4) || (fx.sealRed && red[i]))) || i == highest) x = 0;
             else
@@ -892,9 +937,12 @@ public sealed class Build
                 if (a12 != 0 && (h.pip[i] & 1) == 1) x += a12; x += aAll; if (a124 != 0 && h.capW[i]) x += a124;
                 if (a107 != 0 && i > 0 && v == pip[i - 1] + 1) x += a107;
                 if (P.p34[v]) x += a34; if (P.p35[v]) x += a35; if (a24 != 0 && red[i] && v == P.p24from) x += a24;
-                int k45 = red[i] ? c45Red : c45Blue, k45d = red[i] ? c45Red2 : c45Blue2; for (int k = 0; k < k45; k++) x *= k < k45 - k45d ? P.p45mult : D.p45mult;   // p1.1.6: a diamond by its own factor
-                if (h.monoP[i]) for (int k = 0; k < k93; k++) x *= k < k93 - k93d ? P.p93mult : D.p93mult;
-                if (h.glass[i]) x *= P.glassMult;   // a gold face no longer doubles the die: it adds to the additive zone
+                if (nth == 0) x += a06; if (a27 != 0 && nth < 2 && c[v] >= 2) x += a27;
+                double mul = 1;
+                int k45 = red[i] ? c45Red : c45Blue, k45d = red[i] ? c45Red2 : c45Blue2; for (int k = 0; k < k45; k++) mul *= k < k45 - k45d ? P.p45mult : D.p45mult;   // p1.1.6: a diamond by its own factor
+                if (h.monoP[i]) for (int k = 0; k < k93; k++) mul *= k < k93 - k93d ? P.p93mult : D.p93mult;
+                if (h.glass[i]) mul *= P.glassMult;   // a gold face no longer doubles the die: it adds to the additive zone
+                bare = x * mul; x = (x + (i == 0 ? aFirst : 0) + (i == n - 1 ? aLast : 0) + (i == mid ? aMid : 0)) * mul;
             }
             int rt = r68;
             if (P.p66[v]) rt += r66; if (P.p67[v]) rt += r67;
@@ -904,10 +952,13 @@ public sealed class Build
             if (r92 != 0 && h.monoC[i]) rt += r92;
             if (r80 != 0) { int o = P.p80sum - v, m80 = o == v ? c[v] / 2 * 2 : o >= 1 && o <= 8 ? Math.Min(c[v], c[o]) : 0; if (seen80[v]++ < m80) rt += r80; }
             if (any137rt) rt += rt137[v];
-            contrib[i] = x; full[i] = x * (1 + rt);
+            if (v == 5) rt += q49; if (q19 != 0 && v == minPip && n19 < P.p19max) { n19++; rt += q19; }
+            contrib[i] = bare; full[i] = bare * (1 + rt);
             if (fx.posSeal && fx.sealAlt && (i & 1) == 0) continue;
             if (i == P.p64idx) rt += r64; if (i == n - 1) rt += r65 + r20; if (i == mid || (even109 && i == mid + 1)) rt += r109;
-            if (i == 0) rt += r147 + r3;
+            if (i == 0) rt += r147 + r3 + linkFirst; if (i == n - 1) rt += linkLast;
+            if (q105 != 0 && (i == redN - 1 || i == redN)) rt += q105;
+            if (q91 != 0 && (i == 0 || v > pip[i - 1]) && (i == n - 1 || v > pip[i + 1])) rt += q91;
             if (r106 != 0 && (i == 0 || i == n - 1)) rt += r106;
             if (!sealedDie) { repeated += rt + per94; retrigEvents += rt; }
             sum += x * (1 + rt);
@@ -927,41 +978,30 @@ public sealed class Build
         if (on[160]) { long add160 = (long)retrigEvents * S(160, P.p160add, D.p160add); baseTotal += fx.baseHalf ? add160 / 2 : add160; }
         if (!fx.baseHalf)
         {
-            if (on[6]) baseTotal += distinct * S(6, P.p6perPip, D.p6perPip);   // p1.1.5 (RULES_DELTA 4.4)
+            // p1.2.0 (3.1): C06, C27, C50, C70, C76 and C108 are per-die adds now (above).
             baseTotal += bc * P.enchBase;
-            if (on[27]) baseTotal += pairKinds * S(27, P.p27add, D.p27add);
             if (on[44]) baseTotal += (double)wallet * S(44, P.p44add, D.p44add);
             if (on[48]) baseTotal += (capacity - n) * S(48, P.p48add, D.p48add);
-            if (on[50]) baseTotal += S(50, P.p50add, D.p50add);
             foreach (int a in Params.GrowthBase) if (cnt[a] > 0) baseTotal += growth[a];
-            if (on[70]) baseTotal += h.poolN * S(70, P.p70add, D.p70add);
             if (on[72]) baseTotal += h.poolSum * S(72, P.p72mul, D.p72mul);
-            if (on[76]) baseTotal += (h.rollsUsed - 1) * S(76, P.p76add, D.p76add);
             if (on[80]) baseTotal += sumPairs * S(80, P.p80add, D.p80add);
-            if (on[108]) baseTotal += pip[P.p108idx] * S(108, P.p108add, D.p108add);
             if (on[126]) baseTotal += h.poolN * S(126, P.p126add, D.p126add);   // p1.1.6: a diamond C126 adds per pool die
             // p1.1.5 (RULES_DELTA 4.4, R-13): per source, items x (baseAddPerItem + its growth value) (p1.1.6: both at its star).
             if (on[135]) { var g135 = fx.growthHalf ? g135Half : g135Full; for (int k = 0; k < g135.Length; k++) baseTotal += (double)inventory * g135[k]; }
         }
         else
         {
-            // p1.1.2 BaseAddHalf (RULES_DELTA 4.7): the four counted adds are one line each, halved once; a whole-hand
+            // p1.1.2 BaseAddHalf (RULES_DELTA 4.7): the counted adds (C44, C48) are one line each, halved once; a whole-hand
             // base add is halved per source; every base enchantment gives floor(15 / 2). All rounded down.
             baseTotal += bc * (P.enchBase / 2);
-            if (on[27]) baseTotal += pairKinds * S(27, P.p27add, D.p27add) / 2;
             if (on[44]) baseTotal += Math.Floor((double)wallet * S(44, P.p44add, D.p44add) / 2);
             if (on[48]) baseTotal += (capacity - n) * S(48, P.p48add, D.p48add) / 2;
-            if (on[50]) baseTotal += S(50, P.p50add, D.p50add) / 2;
             var halfBase = fx.growthHalf ? gBaseHalfHalf : gBaseHalfFull;
             foreach (int a in Params.GrowthBase) if (cnt[a] > 0) baseTotal += halfBase[a];
-            if (on[70]) baseTotal += S(70, h.poolN * P.p70add / 2, h.poolN * D.p70add / 2);
             if (on[72]) baseTotal += S(72, h.poolSum * P.p72mul / 2, h.poolSum * D.p72mul / 2);
-            if (on[76]) baseTotal += S(76, (h.rollsUsed - 1) * P.p76add / 2, (h.rollsUsed - 1) * D.p76add / 2);
             if (on[80]) baseTotal += S(80, sumPairs * P.p80add / 2, sumPairs * D.p80add / 2);
-            if (on[108]) baseTotal += S(108, pip[P.p108idx] * P.p108add / 2, pip[P.p108idx] * D.p108add / 2);
             if (on[126]) baseTotal += S(126, h.poolN * P.p126add / 2, h.poolN * D.p126add / 2);
             if (on[135]) { var g135 = fx.growthHalf ? g135Half : g135Full; for (int k = 0; k < g135.Length; k++) baseTotal += (long)inventory * g135[k] / 2; }
-            if (on[6]) baseTotal += S(6, distinct * P.p6perPip / 2, distinct * D.p6perPip / 2);
         }
         int redMult = fx.noRed ? 100 : P.redTable[Math.Min(redCount, P.redCap)];
         // 9a. Additive zone A in hundredths: colour, every submitted gold face (also sealed or under PipsOnly), the
@@ -976,7 +1016,7 @@ public sealed class Build
         if (on[19]) A += minPip == 1 ? S(19, P.p19one, D.p19one) : S(19, P.p19two, D.p19two);
         if (on[47]) A += (double)alive * S(47, P.p47add, D.p47add);
         if (on[49]) A += (double)c[5] * S(49, P.p49add, D.p49add);
-        if (on[63]) A += (double)permDice * S(63, P.p63add, D.p63add);
+        if (on[63]) A += (double)Math.Max(permDice, n + h.poolN) * S(63, P.p63add, D.p63add);   // p1.2.0 (3.3): permanent dice, or the dice on the table when they are more
         if (on[73]) A += (double)redPool * S(73, P.p73add, D.p73add);   // p1.1.6: a diamond C73 adds per pool red die it merged
         if (hits137 != 0) A += add137;
         if (on[139]) A += (double)(wallet / P.p139gold) * S(139, P.p139add, D.p139add);
@@ -991,7 +1031,7 @@ public sealed class Build
         // p1.1.2 MultiplierHalf (RULES_DELTA 4.5): every source's factor above 1 is read as 1 + (f - 1) / 2; a factor
         // that is a power (C71, C87, C89) is halved as a whole. Factors of 1 or less and the item factor stay.
         double X = 1; bool mh2 = fx.multHalf;
-        Func<double, double> hf = f => mh2 ? ModFx.Half(f) : f;
+        double hf(double f) => mh2 ? ModFx.Half(f) : f;   // a local function: a delegate here was one allocation per Score call
         // p1.1.6: every per-source factor is taken once per one-star source from P and once per star-2 source from D;
         // C138's triggered sources are the first hits138 in card order, each with its own factor (m138).
         foreach (int a in P.FixedMul)
@@ -1012,6 +1052,9 @@ public sealed class Build
         // p1.1.5 (RULES_DELTA 4.2, 5): C86 one factor step^(pairKinds - 1); C159 one factor per source on a straight.
         if (on[86]) X = Split(X, hf(PowI(P.p86step, pairKinds - 1)), cnt[86] - cnt2[86], hf(PowI(D.p86step, pairKinds - 1)), cnt2[86]);
         if (on[159]) X = Split(X, hf((P.p159base + P.p159per * (maxRun - reqLen)) / 100.0), cnt[159] - cnt2[159], hf((D.p159base + D.p159per * (maxRun - reqLen)) / 100.0), cnt2[159]);
+        // p1.2.0 (RULES_DELTA 2-b, 2-c, 2-d): the factors of the red group, each once per hand however many sources.
+        if (on[69] && redCount >= P.p69from) X *= hf((100 + P.p69step * (Math.Min(redCount, P.p69cap) - P.p69from + 1)) / 100.0);
+        if (on[146] && redCount >= P.p146min) X *= hf(P.p146mult / 100.0);
         if (on[155]) X = Split(X, hf(c[1] >= P.p155ones ? P.p155strong : P.p155mult), cnt[155] - cnt2[155], hf(c[1] >= D.p155ones ? D.p155strong : D.p155mult), cnt2[155]);
         // p1.1.3 (RULES_DELTA 6.1, 6.2): each power is one factor, halved once under MultiplierHalf.
         if (on[47]) X = Split(X, hf(PowI(P.p47mult, alive)), cnt[47] - cnt2[47], hf(PowI(D.p47mult, alive)), cnt2[47]);
@@ -1029,8 +1072,8 @@ public sealed class Build
             | (exact84 ? 1 << (int)GrowthFlag.C84 : 0) | (exact85 ? 1 << (int)GrowthFlag.C85 : 0) | (n < capacity ? 1 << (int)GrowthFlag.C08 : 0)
             | (allOdd ? 1 << (int)GrowthFlag.C14 : 0) | (!anyOdd ? 1 << (int)GrowthFlag.C144 : 0)
             | (n >= 3 && pip[1] > pip[0] && pip[2] - pip[1] == pip[1] - pip[0] ? 1 << (int)GrowthFlag.C40 : 0) | (pairKinds >= P.p28min ? 1 << (int)GrowthFlag.C28 : 0)
-            | (ordinal == P.p153ord ? 1 << (int)GrowthFlag.C153 : 0) | (subsLeft == 1 ? 1 << (int)GrowthFlag.C102 : 0) | (stageScore * P.p156div < stageTarget ? 1 << (int)GrowthFlag.C156 : 0)
-            | (h.rollsUsed == P.p75max ? 1 << (int)GrowthFlag.C75 : 0) | (h.rolls == 0 ? 1 << (int)GrowthFlag.C77 : 0) | (redN == n - redN ? 1 << (int)GrowthFlag.C18 : 0)
+            | (ordinal == P.p153ord || alsoFirst ? 1 << (int)GrowthFlag.C153 : 0) | (subsLeft == 1 ? 1 << (int)GrowthFlag.C102 : 0) | (stageScore * P.p156div < stageTarget ? 1 << (int)GrowthFlag.C156 : 0)
+            | (h.rollsUsed == P.p75max ? 1 << (int)GrowthFlag.C75 : 0) | (h.rolls == 0 ? 1 << (int)GrowthFlag.C77 : 0) | (even18 ? 1 << (int)GrowthFlag.C18 : 0)
             | (h.rolls > 0 ? 1 << (int)GrowthFlag.C148 : 0);
         return baseTotal * hand * redMult * (100 + A) * X / 1e6;
     }
@@ -1085,10 +1128,77 @@ public sealed class Planner
 
     public void Set(Build build)
     {
-        b = build; P = build.P; dice = build.dice; m = dice.Length; K = build.capacity; startAlive = (1 << m) - 1;
+        b = build; P = build.P; dice = build.dice; m = dice.Length; K = build.capacity; startAlive = (1 << m) - 1; memoReady = false; memoOneBuild = false;
         // C76 pays per extra roll and C77 only with no rolls left, so leftover rolls are worth burning on the pool dice.
         burn = b.cnt[76] + b.cnt[77] > 0;
     }
+    // ---------- memo of submission values (V1.2) ----------
+    // The search asks for the value of the same submission again and again: the same faces come up in other samples and
+    // other hands, and dice that show the same thing are interchangeable. Value() keeps the answers. A key holds the dice in
+    // the order they are searched, as classes of equal faces (only what Score reads for this build), the rolls, what this
+    // build reads of the pool, and the hand's situation (submission number, used hands, star pips) where the build reads it.
+    // Outside Power every decision starts afresh, because the caller may have changed the build.
+    struct Memo { public ulong k1, k2; public double v; }
+    const int MemoBits = 16;
+    Memo[] table; ulong memoGen; bool memoReady, readsPool, readsOrdinal; byte[][] cls; readonly int[] idcls = new int[12];
+    readonly List<ulong> situations = new List<ulong>(); ulong situation;
+    /// <summary>Set by Power: the build stays the same for all hands until the next Set, so the memo is kept between hands.</summary>
+    public bool memoOneBuild;
+    /// <summary>Test switches of `verify` runs: Off = no memo, Exact = the dice keep their index order (the same search as
+    /// without a memo, so results must be identical), Check = every remembered value is computed again and compared.</summary>
+    public static bool MemoOff, MemoExact, MemoCheck;
+
+    void MemoStart()
+    {
+        table ??= new Memo[1 << MemoBits]; memoGen = (memoGen + 1) & 0xFFFFF; if (memoGen == 0) { Array.Clear(table); memoGen = 1; }
+        situations.Clear(); memoReady = true; var cnt = b.cnt;
+        readsPool = cnt[63] + cnt[70] + cnt[71] + cnt[72] + cnt[73] + cnt[74] + cnt[126] + cnt[147] > 0;
+        readsOrdinal = cnt[7] + cnt[68] + cnt[102] + cnt[150] + cnt[153] > 0 || b.fx.firstHalf || b.fx.laterHalf;
+        // Classes in ascending pip order, so the searched order starts as a rising row.
+        var seen = new Dictionary<int, int>(); cls = new byte[m][];
+        int Code(FDie d, int f) => d.pip[f] << 12 | (d.red[f] ? 1 : 0) << 11 | (d.gold[f] ? 1 : 0) << 10 | (d.glass ? 1 : 0) << 9 | (cnt[92] > 0 && d.monoColor ? 1 : 0) << 8 | (cnt[93] > 0 && d.monoPip ? 1 : 0) << 7
+            | (cnt[124] > 0 && d.capW[f] ? 1 : 0) << 6 | (cnt[94] > 0 ? d.opp[f] : 0);
+        foreach (var d in dice) for (int f = 0; f < d.pip.Length; f++) seen[Code(d, f)] = 0;
+        int id = 0; foreach (int code in seen.Keys.OrderBy(c => c).ToArray()) seen[code] = ++id;
+        for (int i = 0; i < m; i++) { var d = dice[i]; cls[i] = new byte[d.pip.Length]; for (int f = 0; f < d.pip.Length; f++) cls[i][f] = (byte)seen[Code(d, f)]; }
+    }
+    void MemoSituation()
+    {
+        if (!memoReady) MemoStart();
+        ulong s = 17; void Mix(int x) { s = (s ^ (uint)x) * 0x9E3779B97F4A7C15UL; s ^= s >> 29; }
+        if (readsOrdinal) { Mix(b.ordinal); Mix(b.subsLeft); }
+        if (b.fx.noRepeat) Mix(b.usedHands);
+        if (b.cnt[156] > 0) Mix(b.stageScore * P.p156div < b.stageTarget ? 1 : 2);
+        foreach (int pip in b.star137) Mix(pip);
+        int at = situations.IndexOf(s); if (at < 0) { at = situations.Count; situations.Add(s); }
+        situation = (ulong)at;
+    }
+
+    /// <summary>EvalMask for the search: only the value, remembered. The submission that is really made goes through EvalMask.</summary>
+    double Value(int mask, int pool, int rolls, int used, int[] face)
+    {
+        int n = Pop(mask);
+        if (MemoOff || !memoReady || n > 8 || rolls > 15 || used > 15) return EvalMask(mask, pool, rolls, used, face);
+        n = 0; ulong k1 = 0;
+        for (int i = 0; i < m; i++)
+        {
+            if ((mask >> i & 1) == 0) continue;
+            int c = cls[i][face[i]], j = n++;
+            if (!MemoExact) while (j > 0 && idcls[j - 1] > c) { idcls[j] = idcls[j - 1]; idx[j] = idx[j - 1]; j--; }
+            idcls[j] = c; idx[j] = i;
+        }
+        for (int k = 0; k < n; k++) k1 = k1 << 8 | (uint)idcls[k];
+        ulong k2 = memoGen << 44 | situation << 29 | (ulong)(uint)rolls << 25 | (ulong)(uint)used << 21 | (light ? 1UL : 0) << 20;
+        if (readsPool) { h.SetPool(dice, face, pool, P.p71pip); k2 |= (ulong)(uint)h.poolN << 15 | (ulong)(uint)h.poolSum << 8 | (ulong)(uint)h.poolRed << 4 | (uint)h.poolHot; }
+        ulong hash = (k1 ^ k2 * 0x9E3779B97F4A7C15UL) * 0xD6E8FEB86659FD93UL; ref Memo e = ref table[(int)(hash >> (64 - MemoBits))];
+        if (e.k1 == k1 && e.k2 == k2)
+        {
+            if (MemoCheck) { double again = EvalOrdered(n, pool, rolls, used, face); if (Math.Abs(again - e.v) > 1e-9 * Math.Max(1, Math.Abs(again))) throw new InvalidOperationException("memo: " + e.v + " remembered, " + again + " computed"); }
+            return e.v;
+        }
+        double v = EvalOrdered(n, pool, rolls, used, face); e.k1 = k1; e.k2 = k2; e.v = v; return v;
+    }
+
     double U(double x) => x <= needed ? x : needed + 0.02 * (x - needed);
     static int Pop(int x) => BitOperations.PopCount((uint)x);
 
@@ -1112,6 +1222,11 @@ public sealed class Planner
     public double EvalMask(int mask, int pool, int rolls, int used, int[] face)
     {
         int n = 0; for (int i = 0; i < m; i++) if ((mask >> i & 1) != 0) idx[n++] = i;
+        return EvalOrdered(n, pool, rolls, used, face);
+    }
+    /// <summary>EvalMask for the first `n` dice of idx, in that order.</summary>
+    double EvalOrdered(int n, int pool, int rolls, int used, int[] face)
+    {
         bestN = n; evals++;
         h.SetPool(dice, face, pool, P.p71pip); h.rolls = rolls; h.rollsUsed = used;
         double best = -1;
@@ -1128,7 +1243,7 @@ public sealed class Planner
         if (SlotOrder(n)) Try(n, face, ref best);
         if (b.posSimple) return best;
         var cnt = b.cnt;
-        if (cnt[3] + cnt[20] + cnt[33] + cnt[40] + cnt[64] + cnt[108] + cnt[147] > 0)
+        if (b.LinkOrder() + cnt[3] + cnt[20] + cnt[33] + cnt[40] + cnt[64] + cnt[108] + cnt[147] > 0)
         {
             // The first die matters for C03 (colour, p1.1.5 also a retrigger), C64 / C147 (retriggers), C108 (its pip), C33
             // (it wants the lowest remaining die second).
@@ -1200,6 +1315,7 @@ public sealed class Planner
         var D = P.D;
         var fx = b.fx; int r64 = b.S(64, P.p64r, D.p64r), r65 = !P.p65full || n == K ? b.S(65, P.p65r, D.p65r) : 0, r109 = b.cnt[109] > 0 && n >= P.p109min && (!even || P.p109even > 0) ? b.S(109, even ? P.p109even : P.p109r, even ? D.p109even : D.p109r) : 0;
         int rFirst = (b.cnt[147] > 0 && h.poolN > 0 ? b.S(147, P.C147Times(h.poolN), D.C147Times(h.poolN)) : 0) + b.S(3, P.p3rt, D.p3rt);
+        b.LinkSlots(h, out int linkFirst, out int linkLast); rFirst += linkFirst; r65 += linkLast;   // p1.2.0: C153 and C148
         if (r64 == 0 && r65 == 0 && r109 == 0 && rFirst == 0 && !fx.posSeal) return false;
         bool seals = fx.posSeal;
         for (int i = 0; i < n; i++)
@@ -1237,6 +1353,9 @@ public sealed class Planner
         {
             // Largest red first (C64), largest blue last (C65).
             int w = 0; for (int i = 0; i < nr; i++) ord[w++] = idx[listA[i]]; for (int i = nb - 1; i >= 0; i--) ord[w++] = idx[listB[i]];
+            Try(n, face, ref best);
+            // p1.2.0: C105 retriggers the two dice at the border, so the largest red and the largest blue meet there.
+            w = 0; for (int i = nr - 1; i >= 0; i--) ord[w++] = idx[listA[i]]; for (int i = 0; i < nb; i++) ord[w++] = idx[listB[i]];
             Try(n, face, ref best);
         }
     }
@@ -1295,7 +1414,7 @@ public sealed class Planner
         for (int i = head + 1; i < n; i++) { int t = ord[i], e = Eff(t, face), j = i - 1; while (j >= head && Eff(ord[j], face) > e) { ord[j + 1] = ord[j]; j--; } ord[j + 1] = t; }
         // Last slot: C20 wants its pip there; C65 retriggers it, so it wants the largest contribution there. p1.1.5: neither
         // needs a full bar any more (both read requireFullCapacity).
-        bool last20 = b.cnt[20] > 0 && (n == K || !P.p20full), last65 = b.cnt[65] > 0 && (n == K || !P.p65full);
+        bool last20 = b.cnt[20] > 0 && (n == K || !P.p20full), last65 = (b.cnt[65] > 0 && (n == K || !P.p65full)) || b.cnt[50] > 0 || (b.cnt[148] > 0 && h.rolls > 0);   // p1.2.0: C50's add and C148's retrigger want a strong last die too
         if (last20 || last65)
         {
             if (last20) for (int t = n - 1; t >= head; t--) if (Eff(ord[t], face) == P.p20pip) { (ord[n - 1], ord[t]) = (ord[t], ord[n - 1]); break; }
@@ -1406,7 +1525,7 @@ public sealed class Planner
         {
             int a = need < 0 ? hcBuf[k] : Fit(hcBuf[k], rolled, need - nl, face);
             int tot = locked | a; if (tot == 0) continue;
-            double v = EvalMask(tot, rolled & ~a, rolls, used, face); if (v > best) { best = v; add = a; }
+            double v = Value(tot, rolled & ~a, rolls, used, face); if (v > best) { best = v; add = a; }
         }
         for (int pass = 0; pass < 6; pass++)
         {
@@ -1416,7 +1535,7 @@ public sealed class Planner
                 {
                     if ((rolled >> i & 1) == 0) continue;
                     int a2 = add ^ (1 << i); if (nl + Pop(a2) > K || (locked | a2) == 0) continue;
-                    double v = EvalMask(locked | a2, rolled & ~a2, rolls, used, face); if (v > best) { best = v; add = a2; improved = true; }
+                    double v = Value(locked | a2, rolled & ~a2, rolls, used, face); if (v > best) { best = v; add = a2; improved = true; }
                 }
             else
                 // The count is fixed, so climb by exchanging one chosen die for one left out.
@@ -1427,7 +1546,7 @@ public sealed class Planner
                     {
                         if ((rolled >> j & 1) == 0 || (add >> j & 1) != 0) continue;
                         int a2 = add & ~(1 << i) | 1 << j;
-                        double v = EvalMask(locked | a2, rolled & ~a2, rolls, used, face); if (v > best) { best = v; add = a2; improved = true; break; }
+                        double v = Value(locked | a2, rolled & ~a2, rolls, used, face); if (v > best) { best = v; add = a2; improved = true; break; }
                     }
                 }
             if (!improved) break;
@@ -1444,7 +1563,7 @@ public sealed class Planner
         for (int a = rolled; ; a = (a - 1) & rolled)
         {
             int tot = locked | a, k = nl + Pop(a);
-            if (tot != 0 && k <= K && (need < 0 || k == need)) { double v = EvalMask(tot, rolled & ~a, rolls, used, face); if (v > best) { best = v; add = a; } }
+            if (tot != 0 && k <= K && (need < 0 || k == need)) { double v = Value(tot, rolled & ~a, rolls, used, face); if (v > best) { best = v; add = a; } }
             if (a == 0) break;
         }
         return best < 0 ? 0 : best;
@@ -1553,7 +1672,7 @@ public sealed class Planner
             {
                 // Look-ahead horizon reached with rolls left: estimate "lock this hand and throw the leftover rolls at
                 // the pool dice" by scoring the same submission with every remaining roll used.
-                double v = U(EvalMask(locked | addS, rolled & ~addS, 0, used2 + r2, f)); if (v > best) best = v;
+                double v = U(Value(locked | addS, rolled & ~addS, 0, used2 + r2, f)); if (v > best) best = v;
             }
             sum += best;
         }
@@ -1563,6 +1682,7 @@ public sealed class Planner
     /// <summary>Returns the dice to lock now; submit=true means lock them and submit. `r` = rolls left, `used` = rolls thrown.</summary>
     public int Decide(int locked, int alive, int rolled, int r, int used, int[] face, bool c05used, out bool submit)
     {
+        if (!memoOneBuild) memoReady = false; MemoSituation();
         int addS = 0; double raw = (locked | rolled) == 0 ? 0 : BestComplete(locked, rolled, r, used, face, out addS);
         submit = true; lastDecideValue = U(raw);
         if (r <= 0 || raw >= needed) return addS;

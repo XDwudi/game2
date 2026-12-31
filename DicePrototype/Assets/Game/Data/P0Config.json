@@ -592,15 +592,15 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "baseAddPerDistinctPip": 12
+        "baseAddPerDistinctPip": 6
       },
-      "description": "每种点数的第一颗骰子，计分 +12。5 种点数一共 +60。",
-      "shortText": "每种点数的第一颗骰子，计分 +12。",
-      "details": "5 种点数一共 +60",
-      "faceValue": "每颗 +12",
+      "description": "每种点数的第一颗骰子，计分 +6。5 种点数一共 +30。",
+      "shortText": "每种点数的第一颗骰子，计分 +6。",
+      "details": "5 种点数一共 +30",
+      "faceValue": "每颗 +6",
       "faceText": "每种点数的第一颗",
       "diamondParameters": {
-        "baseAddPerDistinctPip": 48
+        "baseAddPerDistinctPip": 24
       }
     },
     {
@@ -1063,16 +1063,16 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "baseAddPerDistinctPairedPip": 20,
+        "baseAddPerDistinctPairedPip": 8,
         "minCountPerGroup": 2
       },
-      "description": "每有一种点数成对，其中前两颗各计分 +10。2 颗以上就算成对，四条只算 1 种。",
-      "shortText": "每有一种点数成对，其中前两颗各计分 +10。",
+      "description": "每有一种点数成对，其中前两颗各计分 +4。2 颗以上就算成对，四条只算 1 种。",
+      "shortText": "每有一种点数成对，其中前两颗各计分 +4。",
       "details": "2 颗以上就算成对，四条只算 1 种",
-      "faceValue": "每颗 +10",
+      "faceValue": "每颗 +4",
       "faceText": "每种成对点数的前两颗",
       "diamondParameters": {
-        "baseAddPerDistinctPairedPip": 80
+        "baseAddPerDistinctPairedPip": 32
       }
     },
     {
@@ -1665,15 +1665,15 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "baseAdd": 30
+        "baseAdd": 10
       },
-      "description": "最后一颗骰子计分 +30。",
-      "shortText": "最后一颗骰子计分 +30。",
+      "description": "最后一颗骰子计分 +10。",
+      "shortText": "最后一颗骰子计分 +10。",
       "details": "",
-      "faceValue": "末颗 +30",
+      "faceValue": "末颗 +10",
       "faceText": "最后一颗",
       "diamondParameters": {
-        "baseAdd": 120
+        "baseAdd": 40
       }
     },
     {
@@ -1866,12 +1866,12 @@
         "growthKind": "additive",
         "growthStart": 100,
         "growthEvent": 80,
-        "growthEventPerExtraRed": 40,
+        "growthEventPerExtraRed": 20,
         "groupMultiplierCap": 8
       },
-      "description": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。超过 3 颗后，每多 1 颗，每次多涨 0.4。“场外红人”、“锦上添红”加的颗数也算。最多按 8 颗算。越靠后的章买到，起步越高。",
+      "description": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。超过 3 颗后，每多 1 颗，每次多涨 0.2。“场外红人”、“锦上添红”加的颗数也算。最多按 8 颗算。越靠后的章买到，起步越高。",
       "shortText": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。",
-      "details": "超过 3 颗后，每多 1 颗，每次多涨 0.4；“场外红人”、“锦上添红”加的颗数也算；最多按 8 颗算；越靠后的章买到，起步越高",
+      "details": "超过 3 颗后，每多 1 颗，每次多涨 0.2；“场外红人”、“锦上添红”加的颗数也算；最多按 8 颗算；越靠后的章买到，起步越高",
       "faceValue": "加成 +1 ▲",
       "faceText": "红组3颗以上 +0.8",
       "diamondParameters": {
@@ -2194,15 +2194,15 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "baseAddPerPoolDie": 9
+        "baseAddPerPoolDie": 3
       },
-      "description": "每有 1 颗留池骰，第一颗计分 +9。留池骰：这手没提交的骰子。",
-      "shortText": "每有 1 颗留池骰，第一颗计分 +9。",
+      "description": "每有 1 颗留池骰，第一颗计分 +3。留池骰：这手没提交的骰子。",
+      "shortText": "每有 1 颗留池骰，第一颗计分 +3。",
       "details": "留池骰：这手没提交的骰子",
-      "faceValue": "首颗 +9",
+      "faceValue": "首颗 +3",
       "faceText": "每有1颗留池骰",
       "diamondParameters": {
-        "baseAddPerPoolDie": 36
+        "baseAddPerPoolDie": 12
       }
     },
     {
@@ -2339,15 +2339,15 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "baseAddPerExtraRoll": 15
+        "baseAddPerExtraRoll": 5
       },
-      "description": "本手第 2 掷起，每掷 1 次，正中间那颗计分 +15。掷 3 次就是 +30。交双数颗时，是中间靠左的那颗。额外得到的投掷次数也算。",
-      "shortText": "本手第 2 掷起，每掷 1 次，正中间那颗计分 +15。",
-      "details": "掷 3 次就是 +30；交双数颗时，是中间靠左的那颗；额外得到的投掷次数也算",
-      "faceValue": "中间 +15",
+      "description": "本手第 2 掷起，每掷 1 次，正中间那颗计分 +5。掷 3 次就是 +10。交双数颗时，是中间靠左的那颗。额外得到的投掷次数也算。",
+      "shortText": "本手第 2 掷起，每掷 1 次，正中间那颗计分 +5。",
+      "details": "掷 3 次就是 +10；交双数颗时，是中间靠左的那颗；额外得到的投掷次数也算",
+      "faceValue": "中间 +5",
       "faceText": "从第2掷起，每掷1次",
       "diamondParameters": {
-        "baseAddPerExtraRoll": 60
+        "baseAddPerExtraRoll": 20
       }
     },
     {
@@ -3052,16 +3052,16 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "baseAddPerPip": 6,
+        "baseAddPerPip": 2,
         "index": 0
       },
-      "description": "第一颗骰子计分加上自己点数的 6 倍。",
-      "shortText": "第一颗骰子计分加上自己点数的 6 倍。",
+      "description": "第一颗骰子计分加上自己点数的 2 倍。",
+      "shortText": "第一颗骰子计分加上自己点数的 2 倍。",
       "details": "",
-      "faceValue": "首颗 +点数×6",
+      "faceValue": "首颗 +点数×2",
       "faceText": "第一颗自己的点数",
       "diamondParameters": {
-        "baseAddPerPip": 24
+        "baseAddPerPip": 8
       }
     },
     {
@@ -3734,16 +3734,16 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "additivePerMatch100": 200,
+        "additivePerMatch100": 100,
         "retriggers": 1
       },
-      "description": "每颗明星点数的骰子，加成 +2，再计 1 次。明星点数：你所有骰面上最多的点数。一样多时每关随机抽一个，印在卡面上。“百变模仿”与这张卡共用明星点数。",
-      "shortText": "每颗明星点数的骰子，加成 +2，再计 1 次。",
+      "description": "每颗明星点数的骰子，加成 +1，再计 1 次。明星点数：你所有骰面上最多的点数。一样多时每关随机抽一个，印在卡面上。“百变模仿”与这张卡共用明星点数。",
+      "shortText": "每颗明星点数的骰子，加成 +1，再计 1 次。",
       "details": "明星点数：你所有骰面上最多的点数；一样多时每关随机抽一个，印在卡面上；“百变模仿”与这张卡共用明星点数",
-      "faceValue": "加成 +2",
+      "faceValue": "加成 +1",
       "faceText": "每颗明星骰；再计1次",
       "diamondParameters": {
-        "additivePerMatch100": 800,
+        "additivePerMatch100": 400,
         "retriggers": 4
       }
     },
@@ -3929,13 +3929,13 @@
       "parameters": {
         "idempotent": true,
         "minRedGroup": 6,
-        "scoreMultiplier100": 150
+        "scoreMultiplier100": 130
       },
-      "description": "红组按多 1 颗算；有 6 颗以上时，得分 ×1.5。提交里至少要有 1 颗红骰。红组倍率最多按 8 颗算。多张也只多算 1 颗。有多张时，×1.5 只乘一次。",
-      "shortText": "红组按多 1 颗算；有 6 颗以上时，得分 ×1.5。",
-      "details": "提交里至少要有 1 颗红骰；红组倍率最多按 8 颗算；多张也只多算 1 颗；有多张时，×1.5 只乘一次",
+      "description": "红组按多 1 颗算；有 6 颗以上时，得分 ×1.3。提交里至少要有 1 颗红骰。红组倍率最多按 8 颗算。多张也只多算 1 颗。有多张时，×1.3 只乘一次。",
+      "shortText": "红组按多 1 颗算；有 6 颗以上时，得分 ×1.3。",
+      "details": "提交里至少要有 1 颗红骰；红组倍率最多按 8 颗算；多张也只多算 1 颗；有多张时，×1.3 只乘一次",
       "faceValue": "红组 +1",
-      "faceText": "6颗以上时得分 ×1.5",
+      "faceText": "6颗以上时得分 ×1.3",
       "diamondParameters": {
         "redGroupBonus": 2
       }
@@ -6314,14 +6314,12 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 3,
-      "maxOrdinaryControllerSlots": 5,
+      "initialControllerSlots": 2,
+      "maxOrdinaryControllerSlots": 4,
       "traitControllerId": "C103",
       "shopD8Percent": 0,
       "submitCapacityDelta": 0,
       "shopFocusIds": [
-        "C157",
-        "C149",
         "C81",
         "C75",
         "C08",
@@ -6681,8 +6679,8 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 4,
-      "maxOrdinaryControllerSlots": 6,
+      "initialControllerSlots": 3,
+      "maxOrdinaryControllerSlots": 5,
       "traitControllerId": "C86",
       "shopD8Percent": 0,
       "submitCapacityDelta": 0,
@@ -6863,7 +6861,7 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 3,
+      "initialControllerSlots": 2,
       "maxOrdinaryControllerSlots": 5,
       "traitControllerId": "C89",
       "shopD8Percent": 0,
@@ -7097,7 +7095,7 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 3,
+      "initialControllerSlots": 2,
       "maxOrdinaryControllerSlots": 4,
       "traitControllerId": "C81",
       "shopD8Percent": 50,
@@ -7106,10 +7104,9 @@
         "C88",
         "C06",
         "C74",
-        "C147",
+        "C149",
         "C72",
-        "C126",
-        "C149"
+        "C126"
       ]
     }
   ],

@@ -53,7 +53,8 @@ namespace DiceCraft.Tests
             // stages send the same kinds of command as the p1.1.5 trace did.
             // p1.1.7 (v117 TEST_CHANGES P1-02): the first-tier release trace of p1.1.7. tools/v117_record_traces.py takes a seed for
             // it only when the first three stages send nothing else and stages 1 and 3 are ended by the player ("plain-opening").
-            var path=Path.Combine(Application.dataPath,"..","..","evidence","v119","balance","p117_D1_std_main.json");
+            // p1.2.0 (v12 TEST_CHANGES T-229): the first-tier release trace of p1.2.0, chosen by the same rule.
+            var path=Path.Combine(Application.dataPath,"..","..","evidence","v12","balance","p120_D1_std_main.json");
             var trace=JsonUtility.FromJson<ReceiptTrace15>(File.ReadAllText(path));
             Assert.That(trace.configVersion,Is.EqualTo(app.Config.configVersion));
             Assert.That(trace.steps[0].kind,Is.EqualTo("NewRun"));

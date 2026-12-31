@@ -117,6 +117,19 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(asked.Count, Is.GreaterThan(30));
         }
 
+        /// <summary>v1.2 (RULES_DELTA v12 3.1): the number a card prints for certain dice has the picture of a die face and the colour of
+        /// score points (GameApp.BadgeTint114 asks the same OnDice), wherever on the row the dice are.</summary>
+        [Test] public void V12_ANumberThatLiesOnDiceLooksLikeOne()
+        {
+            foreach (string id in new[] { "C06", "C27", "C50", "C70", "C76", "C108" })
+                foreach (string text in new[] { catalog.cards.Single(c => c.id == id).faceValue, catalog.cards.Single(c => c.id == id).diamond.faceValue })
+                { Assert.That(InfoIcon119.OnDice(text), Is.True, id + ": " + text); Assert.That(InfoIcon119.Value(text), Is.EqualTo("face"), id + ": " + text); }
+            // Every other printed number that names a place on the row is one too.
+            foreach (var card in catalog.cards) foreach (string text in new[] { card.faceValue, card.diamond.faceValue }) if (Regex.IsMatch(text, "^(第.颗|首颗|中间|末颗|每颗) ?[+×]")) Assert.That(InfoIcon119.OnDice(text), Is.True, card.id + ": " + text);
+            // On the sheet the number stands alone and the condition beside it.
+            foreach (string id in new[] { "C06", "C27", "C50", "C70", "C76" }) { var part = EffectParts119.Of(catalog.cards.Single(c => c.id == id).effect).Single(); Assert.That(part.values.Single().kind, Does.EndWith("计分"), id); Assert.That(part.when, Is.Not.Empty.And.Not.Contains("计分"), id); }
+        }
+
         /// <summary>Only what is refused or does nothing now has the sign of a prohibition.</summary>
         [Test] public void V119_C_AStateThatForbidsNothingHasNoProhibitionSign()
         {

@@ -157,7 +157,7 @@ namespace DiceCraft.Tests
             var runs = new[]
             {
                 new { name = "hand", log = RecordedRun(11, 8, HandCards, new[] { "C131" }), digest = "91841f78e1c18aa4cf91e46bc2cd5ee9465cfe8be7d72c8e03c6fae8dc88e789" },
-                new { name = "economy", log = RecordedRun(12, 8, EconomyCards, new[] { "C111", "C113", "C140" }), digest = "00705c8846aa5260acecea9a0067bb2ece10c71e1254b03f89b26deedb463254" },
+                new { name = "economy", log = RecordedRun(12, 8, EconomyCards, new[] { "C111", "C113", "C140" }), digest = "7fe6a02508508f770e3ade179cad9cf62a470bffa95590924f8ff6b0eec3f315" },
                 new { name = "settlement", log = RecordedRun(13, 8, SettlementCards, new[] { "C120", "C121" }), digest = "80b1ac9d1ff13e46cf3044589758b3d58ec13fe04cb6475486048b837c79fd3c" },
             };
             foreach (var run in runs) if (Sha(run.log) != run.digest) File.WriteAllText(Path.Combine(Path.GetTempPath(), "v116-recorded-run-" + run.name + ".txt"), run.log);

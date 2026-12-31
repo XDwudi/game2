@@ -56,7 +56,7 @@ namespace DiceCraft.Core.Tests
             R("C142-twice", Run5, "C142 C142", "1,2,3,4,5", "2,2,2,2,2", "1800"),                        // 15 x 3 x 10 x 2 x 2
             R("C142-copied", Run6, "C41 C142", "1,2,3,4,5,6", "6,6,6,6,6,6", "5880"),                    // 21 x 7 x 10 x 2 x 2
 
-            // ---- R-3: C69, a factor from five red dice on; C146, x1.5 from six on; each once a hand, at the leftmost source ----
+            // ---- R-3: C69, a factor from five red dice on; C146, x1.3 from six on; each once a hand, at the leftmost source ----
             R("C69-two", "F2r F2r F1b", "C69", "2,2,1", "0,0,0", "12", factors: ""),                     // 5 x 2.5
             R("C69-three", "F2r F2r F2r F1b", "C69", "2,2,2,1", "2,2,2,0", "190", factors: ""),          // 19 x 5 x 2
             R("C69-four", "F2r F2r F2r F2r F1b", "C69", "2,2,2,2,1", "2,2,2,2,0", "600", factors: ""),   // 25 x 8 x 3
@@ -73,81 +73,81 @@ namespace DiceCraft.Core.Tests
             R("C69-halved", "F2r F2r F2r F2r F2r F1b", "C69", "2,2,2,2,2,1", "2,2,2,2,2,0", "2511", "", "B29", "c1:C69:3/2"), // x2 becomes x1.5
             R("C146-count-3", "F2r F2r F1b", "C146", "2,2,1", "0,0,0", "25", factors: ""),               // 5 x 2.5 x 2
             R("C146-count-5", "F2r F2r F2r F2r F1b", "C146", "2,2,2,2,1", "0,0,0,0,0", "324", factors: ""), // 9 x 8 x 4.5
-            R("C146-count-6", "F2r F2r F2r F2r F2r F1b", "C146", "2,2,2,2,2,1", "0,0,0,0,0,0", "1188", factors: "c1:C146:3/2"), // 11 x 12 x 6 x 1.5
-            R("C146-count-7", "F2r F2r F2r F2r F2r F2r F1b", "C146", "2,2,2,2,2,2,1", "0,0,0,0,0,0,0", "2808", factors: "c1:C146:3/2"), // 13 x 18 x 8 x 1.5
-            R("C146-count-8", "F2r F2r F2r F2r F2r F2r F2r F1b", "C146", "2,2,2,2,2,2,2,1", "0,0,0,0,0,0,0,0", "6682", factors: "c1:C146:3/2"), // 15 x 27 x 11 x 1.5 = 6682.5
-            R("C146-count-9", "F2r F2r F2r F2r F2r F2r F2r F2r", "C146", "2,2,2,2,2,2,2,2", "0,0,0,0,0,0,0,0", "10956", factors: "c1:C146:3/2"), // 16 x 41.5 x 11 x 1.5
+            R("C146-count-6", "F2r F2r F2r F2r F2r F1b", "C146", "2,2,2,2,2,1", "0,0,0,0,0,0", "1029", factors: "c1:C146:13/10"), // 11 x 12 x 6 x 1.3 = 1029.6
+            R("C146-count-7", "F2r F2r F2r F2r F2r F2r F1b", "C146", "2,2,2,2,2,2,1", "0,0,0,0,0,0,0", "2433", factors: "c1:C146:13/10"), // 13 x 18 x 8 x 1.3 = 2433.6
+            R("C146-count-8", "F2r F2r F2r F2r F2r F2r F2r F1b", "C146", "2,2,2,2,2,2,2,1", "0,0,0,0,0,0,0,0", "5791", factors: "c1:C146:13/10"), // 15 x 27 x 11 x 1.3 = 5791.5
+            R("C146-count-9", "F2r F2r F2r F2r F2r F2r F2r F2r", "C146", "2,2,2,2,2,2,2,2", "0,0,0,0,0,0,0,0", "9495", factors: "c1:C146:13/10"), // 16 x 41.5 x 11 x 1.3 = 9495.2
             R("C146-diamond-count-5", "F2r F2r F2r F1b", "C146:2", "2,2,2,1", "0,0,0,0", "157", factors: ""), // 7 x 5 x 4.5 = 157.5
-            R("C146-diamond-count-6", "F2r F2r F2r F2r F1b", "C146:2", "2,2,2,2,1", "0,0,0,0,0", "648", factors: "c1:C146:3/2"), // 9 x 8 x 6 x 1.5
-            R("C146-twice", "F2r F2r F2r F2r F2r F1b", "C146 C146", "2,2,2,2,2,1", "0,0,0,0,0,0", "1188", factors: "c1:C146:3/2"),
-            R("C146-copied", "F2r F2r F2r F2r F2r F1b", "C41 C146", "2,2,2,2,2,1", "0,0,0,0,0,0", "1188", factors: "c1:C146:3/2"),
-            R("C146-halved", "F2r F2r F2r F2r F2r F1b", "C146", "2,2,2,2,2,1", "0,0,0,0,0,0", "990", "", "B29", "c1:C146:5/4"), // x1.5 becomes x1.25
+            R("C146-diamond-count-6", "F2r F2r F2r F2r F1b", "C146:2", "2,2,2,2,1", "0,0,0,0,0", "561", factors: "c1:C146:13/10"), // 9 x 8 x 6 x 1.3 = 561.6
+            R("C146-twice", "F2r F2r F2r F2r F2r F1b", "C146 C146", "2,2,2,2,2,1", "0,0,0,0,0,0", "1029", factors: "c1:C146:13/10"),
+            R("C146-copied", "F2r F2r F2r F2r F2r F1b", "C41 C146", "2,2,2,2,2,1", "0,0,0,0,0,0", "1029", factors: "c1:C146:13/10"),
+            R("C146-halved", "F2r F2r F2r F2r F2r F1b", "C146", "2,2,2,2,2,1", "0,0,0,0,0,0", "910", "", "B29", "c1:C146:23/20"), // x1.3 becomes x1.15: 792 x 1.15 = 910.8
             R("C146-no-red", "F2b F2b F1b", "C146", "2,2,1", "0,0,0", "17", factors: ""),                // 5 x (2.5 + 1)
             R("C69-and-C146-four", "F2r F2r F2r F2r F1b", "C69 C146", "2,2,2,2,1", "2,2,2,2,0", "1800", factors: "c1:C69:2/1"), // counts 5: 25 x 8 x 4.5 x 2
-            R("C69-and-C146-five", "F2r F2r F2r F2r F2r F1b", "C146 C69", "2,2,2,2,2,1", "2,2,2,2,2,0", "10044", factors: "c1:C146:3/2 c2:C69:3/1"), // counts 6: 31 x 12 x 6 x 3 x 1.5
+            R("C69-and-C146-five", "F2r F2r F2r F2r F2r F1b", "C146 C69", "2,2,2,2,2,1", "2,2,2,2,2,0", "8704", factors: "c1:C146:13/10 c2:C69:3/1"), // counts 6: 31 x 12 x 6 x 3 x 1.3 = 8704.8
 
             // ---- R-5: six adds that lie on one die ----
-            // C108: the first die, its own pip x 6 (x 24).
-            R("C108-one", "F5b", "C108", "35", "0", "70"),                                               // all blue: 35 x 2
-            R("C108-two", "F5b F2r", "C108", "35,2", "0,0", "37"),
+            // C108: the first die, its own pip x 2 (x 8). The numbers of these six are the calibrated ones (CALIBRATION.md; T-234).
+            R("C108-one", "F5b", "C108", "15", "0", "30"),                                                   // all blue: 15 x 2
+            R("C108-two", "F5b F2r", "C108", "15,2", "0,0", "17"),
             R("C108-first-sealed", "F5b F2r", "C108", "0,2", "0,0", "2", "", "B13"),
-            R("C108-last-sealed", "F2r F5b", "C108", "14,0", "0,0", "14", "", "B13"),
-            R("C108-halved", "F5b F2r", "C108", "20,2", "0,0", "22", "", "B39"),                         // 5 + 30 / 2
-            R("C108-scored-again", "F5b F2r", "C108 C64", "35,2", "2,0", "107"),                         // 35 x 3 + 2
-            R("C108-twice", "F5b F2r", "C108 C108", "65,2", "0,0", "67"),
-            R("C108-copied", "F5b F2r", "C41 C108", "65,2", "0,0", "67"),
-            R("C108-diamond", "F5b F2r", "C108:2", "125,2", "0,0", "127"),
-            R("C108-effective-pip", "F5b F2r", "C12 C108", "42,2", "0,0", "44"),                         // the 5 counts as 6
-            R("C108-glass", "F5b! F2r", "C108", "105,2", "0,0", "107"),                                  // (5 + 30) x 3
-            // C70: the first die, 9 (36) for each die left in the pool.
-            R("C70-one", "F5b", "C70", "23", "0", "46", "F1b F1b"),
-            R("C70-two", "F5b F2r", "C70", "23,2", "0,0", "25", "F1b F1b"),
+            R("C108-last-sealed", "F2r F5b", "C108", "6,0", "0,0", "6", "", "B13"),
+            R("C108-halved", "F5b F2r", "C108", "10,2", "0,0", "12", "", "B39"),                             // 5 + 10 / 2
+            R("C108-scored-again", "F5b F2r", "C108 C64", "15,2", "2,0", "47"),                              // 15 x 3 + 2
+            R("C108-twice", "F5b F2r", "C108 C108", "25,2", "0,0", "27"),
+            R("C108-copied", "F5b F2r", "C41 C108", "25,2", "0,0", "27"),
+            R("C108-diamond", "F5b F2r", "C108:2", "45,2", "0,0", "47"),
+            R("C108-effective-pip", "F5b F2r", "C12 C108", "18,2", "0,0", "20"),                             // the 5 counts as 6
+            R("C108-glass", "F5b! F2r", "C108", "45,2", "0,0", "47"),                                        // (5 + 10) x 3
+            // C70: the first die, 3 (12) for each die left in the pool.
+            R("C70-one", "F5b", "C70", "11", "0", "22", "F1b F1b"),
+            R("C70-two", "F5b F2r", "C70", "11,2", "0,0", "13", "F1b F1b"),
             R("C70-empty-pool", "F5b F2r", "C70", "5,2", "0,0", "7"),
             R("C70-first-sealed", "F5b F2r", "C70", "0,2", "0,0", "2", "F1b F1b", "B13"),
-            R("C70-last-sealed", "F2r F5b", "C70", "20,0", "0,0", "20", "F1b F1b", "B13"),
-            R("C70-halved", "F5b F2r", "C70", "14,2", "0,0", "16", "F1b F1b", "B39"),                    // 5 + 18 / 2
-            R("C70-scored-again", "F5b F2r", "C70 C64", "23,2", "2,0", "71", "F1b F1b"),                 // 23 x 3 + 2
-            R("C70-diamond", "F5b F2r", "C70:2", "77,2", "0,0", "79", "F1b F1b"),
-            // C50: the last die, 30 (120).
-            R("C50-one", "F5b", "C50", "35", "0", "70"),
-            R("C50-two", "F5b F2r", "C50", "5,32", "0,0", "37"),
-            R("C50-first-sealed", "F5b F2r", "C50", "0,32", "0,0", "32", "", "B13"),
+            R("C70-last-sealed", "F2r F5b", "C70", "8,0", "0,0", "8", "F1b F1b", "B13"),
+            R("C70-halved", "F5b F2r", "C70", "8,2", "0,0", "10", "F1b F1b", "B39"),                         // 5 + 6 / 2
+            R("C70-scored-again", "F5b F2r", "C70 C64", "11,2", "2,0", "35", "F1b F1b"),                     // 11 x 3 + 2
+            R("C70-diamond", "F5b F2r", "C70:2", "29,2", "0,0", "31", "F1b F1b"),
+            // C50: the last die, 10 (40).
+            R("C50-one", "F5b", "C50", "15", "0", "30"),
+            R("C50-two", "F5b F2r", "C50", "5,12", "0,0", "17"),
+            R("C50-first-sealed", "F5b F2r", "C50", "0,12", "0,0", "12", "", "B13"),
             R("C50-last-sealed", "F2r F5b", "C50", "2,0", "0,0", "2", "", "B13"),
-            R("C50-halved", "F5b F2r", "C50", "5,17", "0,0", "22", "", "B39"),
-            R("C50-scored-again", "F5b F2r", "C50 C65", "5,32", "0,3", "133"),                           // 5 + 32 x 4
-            R("C50-diamond", "F5b F2r", "C50:2", "5,122", "0,0", "127"),
-            // C76: the middle die, 15 (60) for each roll after the first; the left one of the two of an even count.
-            R("C76-one", "F5b", "C76", "35", "0", "70", edit: Used(3)),
-            R("C76-two", "F5b F2r", "C76", "35,2", "0,0", "37", edit: Used(3)),
-            R("C76-three", "F6b F2r F5b", "C76", "6,32,5", "0,0,0", "43", edit: Used(3)),
-            R("C76-four", "F6b F2r F5b F4r", "C76", "6,32,5,4", "0,0,0,0", "47", edit: Used(3)),
-            R("C76-second-roll", "F5b F2r", "C76", "20,2", "0,0", "22", edit: Used(2)),
+            R("C50-halved", "F5b F2r", "C50", "5,7", "0,0", "12", "", "B39"),
+            R("C50-scored-again", "F5b F2r", "C50 C65", "5,12", "0,3", "53"),                                // 5 + 12 x 4
+            R("C50-diamond", "F5b F2r", "C50:2", "5,42", "0,0", "47"),
+            // C76: the middle die, 5 (20) for each roll after the first; the left one of the two of an even count.
+            R("C76-one", "F5b", "C76", "15", "0", "30", edit: Used(3)),
+            R("C76-two", "F5b F2r", "C76", "15,2", "0,0", "17", edit: Used(3)),
+            R("C76-three", "F6b F2r F5b", "C76", "6,12,5", "0,0,0", "23", edit: Used(3)),
+            R("C76-four", "F6b F2r F5b F4r", "C76", "6,12,5,4", "0,0,0,0", "27", edit: Used(3)),
+            R("C76-second-roll", "F5b F2r", "C76", "10,2", "0,0", "12", edit: Used(2)),
             R("C76-first-roll", "F5b F2r", "C76", "5,2", "0,0", "7", edit: Used(1)),
             R("C76-middle-sealed", "F5b F2r", "C76", "0,2", "0,0", "2", "", "B13", edit: Used(3)),
-            R("C76-other-sealed", "F2r F5b", "C76", "32,0", "0,0", "32", "", "B13", edit: Used(3)),
-            R("C76-halved", "F5b F2r", "C76", "20,2", "0,0", "22", "", "B39", edit: Used(3)),            // 5 + 30 / 2
-            R("C76-scored-again", "F5b F2r", "C76 C64", "35,2", "2,0", "107", edit: Used(3)),
-            R("C76-diamond", "F5b F2r", "C76:2", "125,2", "0,0", "127", edit: Used(3)),
-            // C06: the leftmost die of each pip, 12 (48).
-            R("C06-one", "F5b", "C06", "17", "0", "34"),
-            R("C06-two", "F5b F2r", "C06", "17,14", "0,0", "31"),
-            R("C06-a-pair", "F5b F5r F2r", "C06", "17,5,14", "0,0,0", "90"),                             // 36 x 2.5
-            R("C06-pair-sealed", "F5b F5r F2r", "C06", "0,0,14", "0,0,0", "35", "", "B13"),
-            R("C06-the-leftmost-sealed", "F5b F5r F2r", "C06", "0,5,14", "0,0,0", "47", "", "B05"),      // the add of the 5s was on the sealed one: 19 x 2.5
-            R("C06-last-sealed", "F2r F5b", "C06", "14,0", "0,0", "14", "", "B13"),
-            R("C06-halved", "F5b F2r", "C06", "11,8", "0,0", "19", "", "B39"),
-            R("C06-scored-again", "F5b F2r", "C06 C64", "17,14", "2,0", "65"),                           // 17 x 3 + 14
-            R("C06-diamond", "F5b F2r", "C06:2", "53,50", "0,0", "103"),
-            // C27: the two leftmost dice of each pip shown twice or more, 10 (40) each.
+            R("C76-other-sealed", "F2r F5b", "C76", "12,0", "0,0", "12", "", "B13", edit: Used(3)),
+            R("C76-halved", "F5b F2r", "C76", "10,2", "0,0", "12", "", "B39", edit: Used(3)),                // 5 + 10 / 2
+            R("C76-scored-again", "F5b F2r", "C76 C64", "15,2", "2,0", "47", edit: Used(3)),
+            R("C76-diamond", "F5b F2r", "C76:2", "45,2", "0,0", "47", edit: Used(3)),
+            // C06: the leftmost die of each pip, 6 (24).
+            R("C06-one", "F5b", "C06", "11", "0", "22"),
+            R("C06-two", "F5b F2r", "C06", "11,8", "0,0", "19"),
+            R("C06-a-pair", "F5b F5r F2r", "C06", "11,5,8", "0,0,0", "60"),                                  // 24 x 2.5
+            R("C06-pair-sealed", "F5b F5r F2r", "C06", "0,0,8", "0,0,0", "20", "", "B13"),
+            R("C06-the-leftmost-sealed", "F5b F5r F2r", "C06", "0,5,8", "0,0,0", "32", "", "B05"),           // the add of the 5s was on the sealed one: 13 x 2.5
+            R("C06-last-sealed", "F2r F5b", "C06", "8,0", "0,0", "8", "", "B13"),
+            R("C06-halved", "F5b F2r", "C06", "8,5", "0,0", "13", "", "B39"),
+            R("C06-scored-again", "F5b F2r", "C06 C64", "11,8", "2,0", "41"),                                // 11 x 3 + 8
+            R("C06-diamond", "F5b F2r", "C06:2", "29,26", "0,0", "55"),
+            // C27: the two leftmost dice of each pip shown twice or more, 4 (16) each.
             R("C27-one", "F5b", "C27", "5", "0", "10"),
-            R("C27-two", "F5b F5r", "C27", "15,15", "0,0", "75"),                                        // 30 x 2.5
-            R("C27-three", "F5b F5r F5b", "C27", "15,15,5", "0,0,0", "175"),                             // 35 x 5
-            R("C27-two-pairs", "F2b F3r F2r F3b", "C27", "12,13,12,13", "0,0,0,0", "200"),               // 50 x 4
-            R("C27-a-pair-sealed", "F5b F5r F2b F2r", "C27", "0,0,12,12", "0,0,0,0", "96", "", "B13"),   // 24 x 4
-            R("C27-the-first-sealed", "F5b F5r", "C27", "0,15", "0,0", "37", "", "B05"),                 // 15 x 2.5
-            R("C27-halved", "F5b F5r", "C27", "10,10", "0,0", "50", "", "B39"),
-            R("C27-scored-again", "F5b F5r", "C27 C64", "15,15", "2,0", "150"),                          // (45 + 15) x 2.5
-            R("C27-diamond", "F5b F5r", "C27:2", "45,45", "0,0", "225"),
+            R("C27-two", "F5b F5r", "C27", "9,9", "0,0", "45"),                                              // 18 x 2.5
+            R("C27-three", "F5b F5r F5b", "C27", "9,9,5", "0,0,0", "115"),                                   // 23 x 5
+            R("C27-two-pairs", "F2b F3r F2r F3b", "C27", "6,7,6,7", "0,0,0,0", "104"),                       // 26 x 4
+            R("C27-a-pair-sealed", "F5b F5r F2b F2r", "C27", "0,0,6,6", "0,0,0,0", "48", "", "B13"),         // 12 x 4
+            R("C27-the-first-sealed", "F5b F5r", "C27", "0,9", "0,0", "22", "", "B05"),                      // 9 x 2.5
+            R("C27-halved", "F5b F5r", "C27", "7,7", "0,0", "35", "", "B39"),
+            R("C27-scored-again", "F5b F5r", "C27 C64", "9,9", "2,0", "90"),                                 // (27 + 9) x 2.5
+            R("C27-diamond", "F5b F5r", "C27:2", "21,21", "0,0", "105"),
 
             // ---- R-6: six cards that score a die once more (a diamond four times) ----
             // C49: every 5.
@@ -183,7 +183,7 @@ namespace DiceCraft.Core.Tests
             R("C148-two-left", "F4r F5b", "C148", "4,5", "0,1", "60", edit: Left(2)),                    // (14 + 2 x 3) x (1 + 2)
             R("C148-none-left", "F4r F5b", "C148", "4,5", "0,0", "9"),
             R("C148-diamond", "F4r F5b", "C148:2", "4,5", "0,4", "315", edit: Left(2)),                  // (29 + 6) x (1 + 8)
-            R("C148-carries-C50", "F4r F5b", "C148 C50", "4,35", "0,1", "240", edit: Left(2)),           // (4 + 70 + 6) x 3
+            R("C148-carries-C50", "F4r F5b", "C148 C50", "4,15", "0,1", "120", edit: Left(2)),               // (4 + 30 + 6) x 3
 
             // ---- R-7: with C102 the last submission is also the first one, for cards ----
             R("C102-C153-last", "F4b F1r", "C102 C153", "4,1", "1,0", "153", edit: Last),                // 9 x (1 + 9 + 7)
@@ -263,13 +263,13 @@ namespace DiceCraft.Core.Tests
             return string.Join(" ", ScoreCalculator.Evaluate(snap, cfg).afterScorePlan.growthChanges.Select(g => g.ownerInstanceId + ":" + g.abilityId + ":" + (g.halve ? "half" : g.delta.ToString())));
         }
 
-        /// <summary>R-4: 0.8 for a red group of three, 0.4 more for each die beyond, eight counted at most; the count is the one of
+        /// <summary>R-4: 0.8 for a red group of three, 0.2 more for each die beyond, eight counted at most; the count is the one of
         /// the red group factor, with the dice C73 and C146 add; a diamond grows by the same (its reading is x4).</summary>
         [Test] public void V12_C57GrowsWithTheRedGroup()
         {
-            Assert.That(Plan("F2r F2r F1b", "C57"), Is.EqualTo("")); Assert.That(Plan("F2r F2r F2r F1b", "C57"), Is.EqualTo("c1:C57:80")); Assert.That(Plan("F2r F2r F2r F2r F1b", "C57"), Is.EqualTo("c1:C57:120"));
-            Assert.That(Plan("F2r F2r F2r F2r F2r F2r F2r F2r", "C57"), Is.EqualTo("c1:C57:280"), "0.8 + 5 x 0.4"); Assert.That(Plan("F2r F2r F2r F2r F2r F2r F2r F2r", "C57 C146"), Is.EqualTo("c1:C57:280"), "nine count as eight");
-            Assert.That(Plan("F2r F2r F2r F1b", "C57 C146"), Is.EqualTo("c1:C57:120")); Assert.That(Plan("F2r F2r F1b", "C57 C73", "F4r"), Is.EqualTo("c1:C57:80")); Assert.That(Plan("F2r F2r F2r F2r F1b", "C57:2"), Is.EqualTo("c1:C57:120"));
+            Assert.That(Plan("F2r F2r F1b", "C57"), Is.EqualTo("")); Assert.That(Plan("F2r F2r F2r F1b", "C57"), Is.EqualTo("c1:C57:80")); Assert.That(Plan("F2r F2r F2r F2r F1b", "C57"), Is.EqualTo("c1:C57:100"));
+            Assert.That(Plan("F2r F2r F2r F2r F2r F2r F2r F2r", "C57"), Is.EqualTo("c1:C57:180"), "0.8 + 5 x 0.2"); Assert.That(Plan("F2r F2r F2r F2r F2r F2r F2r F2r", "C57 C146"), Is.EqualTo("c1:C57:180"), "nine count as eight");
+            Assert.That(Plan("F2r F2r F2r F1b", "C57 C146"), Is.EqualTo("c1:C57:100")); Assert.That(Plan("F2r F2r F1b", "C57 C73", "F4r"), Is.EqualTo("c1:C57:80")); Assert.That(Plan("F2r F2r F2r F2r F1b", "C57:2"), Is.EqualTo("c1:C57:100"));
             var grown = V117Hand.Snapshot(cfg, "F2r F1b", "C57"); grown.equippedControllers[0].state.growth = 120; Assert.That(ScoreCalculator.Evaluate(grown, cfg).score, Is.EqualTo("9"), "3 x (1 + 1 + 1.2) = 9.6");
         }
 

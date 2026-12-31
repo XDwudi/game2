@@ -106,16 +106,15 @@ namespace DiceCraft.Presentation.Tests
 
         /// <summary>v1.2 (RULES_DELTA v12 3.1; T-221): six adds that used to stand on the whole hand's line lie on dice. The receipt
         /// shows each on its die, from the card or the mimic that gave it, halved one by one by the boss. The hand is 1 1 3 3 with
-        /// two dice left in the pool after three rolls; C70's rate is calibrated, so it is read from the configuration.</summary>
-        [TestCase("C27", 10, 40, new[] { 0, 1, 2, 3 })]
-        [TestCase("C50", 30, 120, new[] { 3 })]
-        [TestCase("C06", 12, 48, new[] { 0, 2 })]
-        [TestCase("C108", 6, 24, new[] { 0 })]
-        [TestCase("C76", 30, 120, new[] { 1 })]
-        [TestCase("C70", -1, -1, new[] { 0 })]
+        /// two dice left in the pool after three rolls. The numbers are the calibrated ones (T-234).</summary>
+        [TestCase("C27", 4, 16, new[] { 0, 1, 2, 3 })]
+        [TestCase("C50", 10, 40, new[] { 3 })]
+        [TestCase("C06", 6, 24, new[] { 0, 2 })]
+        [TestCase("C108", 2, 8, new[] { 0 })]
+        [TestCase("C76", 10, 40, new[] { 1 })]
+        [TestCase("C70", 6, 24, new[] { 0 })]
         public void V12_AnAddThatLiesOnADieIsShownOnThatDie(string ability, int low, int high, int[] dice)
         {
-            if (ability == "C70") { low = 2 * cfg.Controller(ability).parameters.baseAddPerPoolDie; high = 2 * cfg.Controller(ability).diamondParameters.baseAddPerPoolDie; Assert.That(low, Is.GreaterThan(1)); Assert.That(high, Is.GreaterThan(low)); }
             var a = Card(ability, 1); var b = Card(ability, 2, 2); var hand = Hand(new[] { 1, 1, 3, 3 }, a, b);
             hand.rollsUsed = 3; hand.poolDice = new[] { 4, 5 }.Select((p, i) => new PoolDie { dieId = "p" + i, faceId = "F01", currentPip = p, currentColor = "blue" }).ToArray();
             void Check(int first, int second)

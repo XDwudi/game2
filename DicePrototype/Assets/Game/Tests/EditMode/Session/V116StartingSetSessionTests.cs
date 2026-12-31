@@ -205,8 +205,8 @@ namespace DiceCraft.Tests
         {
             var runs = new[]
             {
-                new { name = "d1", log = RecordedRun(31, "D1", 9), digest = "308803721dae657a64d6d091f41c096fd0f775316cfa44aa8b28c723786bc21a" },
-                new { name = "d5", log = From(304, () => RecordedRun(32, "D5", 9)), digest = "5d3f2268e85ef4ad6d0aa1849d422140af53f366381057f221af9c435f6c35fb" },
+                new { name = "d1", log = RecordedRun(31, "D1", 9), digest = "0dcb70d2d67d76ab40d9d0d6bf86a9c7b332a4763f2ec2d825494daf41dabe79" },
+                new { name = "d5", log = From(304, () => RecordedRun(32, "D5", 9)), digest = "011d49b90d88ea0767a45243efa59ae59edb17187fdb32594271cb231a7766fb" },
                 new { name = "practice", log = From(639, () => RecordedPractice()), digest = "ca5cdcf2222615d3ee95ad5ab044c2e7077c09aa2c62650a3c90ed269d146336" },
             };
             foreach (var run in runs) if (Sha(run.log) != run.digest) File.WriteAllText(Path.Combine(Path.GetTempPath(), "v116-m2-recorded-" + run.name + ".txt"), run.log);
@@ -226,8 +226,8 @@ namespace DiceCraft.Tests
         [Test] public void V116_NamingTheStandardSetStartsTheSameRunsAsNamingNone()
         {
             Action<SessionCommand> std = c => c.startingSetId = GameConfig.StandardSetId;
-            Assert.That(Sha(RecordedRun(31, "D1", 9, std)), Is.EqualTo("308803721dae657a64d6d091f41c096fd0f775316cfa44aa8b28c723786bc21a"));   // W6-05, T-203
-            Assert.That(Sha(From(304, () => RecordedRun(32, "D5", 9, std))), Is.EqualTo("5d3f2268e85ef4ad6d0aa1849d422140af53f366381057f221af9c435f6c35fb"));   // W6-05, T-203
+            Assert.That(Sha(RecordedRun(31, "D1", 9, std)), Is.EqualTo("0dcb70d2d67d76ab40d9d0d6bf86a9c7b332a4763f2ec2d825494daf41dabe79"));   // W6-05, T-203
+            Assert.That(Sha(From(304, () => RecordedRun(32, "D5", 9, std))), Is.EqualTo("011d49b90d88ea0767a45243efa59ae59edb17187fdb32594271cb231a7766fb"));   // W6-05, T-203
             Assert.That(Sha(From(639, () => RecordedPractice(std))), Is.EqualTo("ca5cdcf2222615d3ee95ad5ab044c2e7077c09aa2c62650a3c90ed269d146336"));
             Assert.That(New().State.startingSetId, Is.EqualTo("std"), "a NewRun without a set is a standard run");
             Assert.That(NewSet("std").State.startingSetId, Is.EqualTo("std"));
@@ -299,7 +299,7 @@ namespace DiceCraft.Tests
                 Assert.That(st.colorLevels.Select(l => l.level), Is.EqualTo(cfg.colorDefinitions.Select(c => cfg.StartingColorLevel(set, c.id))), why);
                 Assert.That(s.InitialRolls, Is.EqualTo(3), why); Assert.That(s.InitialRolls, Is.EqualTo(cfg.totalRollsPerHand + set.rollsPerHandDelta), why);
                 Assert.That(s.InitialSubmissions, Is.EqualTo(cfg.submissionsPerStage), why); Assert.That(s.EffectiveCapacity, Is.EqualTo(set.id == "ladder" ? 6 : 5), why + ": the ladder set has one submit cell more (v12 4; T-210)"); Assert.That(st.baseSubmitCapacity, Is.EqualTo(5), why);
-                var slots = new Dictionary<string, (int start, int limit)> { ["std"] = (5, 7), ["red"] = (3, 5), ["elite"] = (3, 5), ["ladder"] = (3, 5), ["pairs"] = (4, 6), ["gold"] = (3, 5), ["oct"] = (3, 4) }[set.id];
+                var slots = new Dictionary<string, (int start, int limit)> { ["std"] = (5, 7), ["red"] = (3, 5), ["elite"] = (2, 4), ["ladder"] = (3, 5), ["pairs"] = (3, 5), ["gold"] = (2, 5), ["oct"] = (2, 4) }[set.id]; // T-235
                 Assert.That(st.controllerSlots, Is.EqualTo(slots.start), why); Assert.That(st.controllerSlots, Is.EqualTo(set.initialControllerSlots), why); Assert.That(st.controllerSlotPurchases, Is.Zero, why);
                 Assert.That(set.maxOrdinaryControllerSlots, Is.EqualTo(slots.limit), why);
                 // The trait (v117 3, 4): the card of the table, no growth, no catch-up; the standard set has none.
@@ -441,10 +441,10 @@ namespace DiceCraft.Tests
                     else if (services.Contains("O08")) offeredAtFive++;
                 }
             Assert.That(offeredAtFive, Is.GreaterThan(0), "the slot service does appear while a crowd run can still buy a slot");
-            // T-104 (RULES_DELTA v117 4): a set of the release that starts at 3 buys two slots, up to 5.
+            // T-104 (RULES_DELTA v117 4), T-235 (v12 RULES_DELTA 4): a set of the release that starts at 2 buys two slots, up to 4.
             {
-                string offer = null; var s = Normal(ShopOf("elite"), x => offer = PutOffer(x, "service", "O08")); Assert.That(s.State.controllerSlots, Is.EqualTo(3));
-                foreach (int slots in new[] { 4, 5 }) { Do(s, CommandKind.Buy, c => c.offerId = offer); Assert.That(s.State.controllerSlots, Is.EqualTo(slots)); s = Normal(s, x => offer = PutOffer(x, "service", "O08")); }
+                string offer = null; var s = Normal(ShopOf("elite"), x => offer = PutOffer(x, "service", "O08")); Assert.That(s.State.controllerSlots, Is.EqualTo(2));
+                foreach (int slots in new[] { 3, 4 }) { Do(s, CommandKind.Buy, c => c.offerId = offer); Assert.That(s.State.controllerSlots, Is.EqualTo(slots)); s = Normal(s, x => offer = PutOffer(x, "service", "O08")); }
                 Assert.That(s.PurchaseError(offer), Is.EqualTo(GameSession.ServiceUnavailable), "elite at its cap");
             }
         }

@@ -37,7 +37,7 @@ namespace DiceCraft.Presentation
             {
                 new Term119 { id = "score", group = Score, icon = "star", name = "得分", lines = new[] { "从上往下依次相乘，最后去掉小数。" } },
                 new Term119 { id = "base", group = Score, icon = "base", name = "基础分", dice = "r4* b2* b6*", words = new[] { "基础分", "计分 ×", "计分 +" },
-                    lines = new[] { "提交的骰子，点数加在一起。", "卡牌的“基础分 +X”也加在这里。" } },
+                    lines = new[] { "提交的骰子，点数加在一起。", "卡牌的“基础分 +X”和“计分 +X”也加在这里。" } },
                 new Term119 { id = "hand", group = Score, icon = "hand", name = "牌型倍率", dice = "r4* b4* b4* b2", words = new[] { "牌型倍率" },
                     lines = new[] { "看提交的骰子组成什么牌型。", "全红、全蓝的倍率也加在这里。", "在商店升级牌型，倍率更高。" } },
                 new Term119 { id = "red", group = Score, icon = "drop", name = "红组", dice = "r4* r4* r4* b4", words = new[] { "红组" },
@@ -66,7 +66,7 @@ namespace DiceCraft.Presentation
                 new Term119 { id = "temp", group = Dice, icon = "clock", name = "临时骰", words = new[] { "临时骰" },
                     lines = new[] { "只在本关有，过关就消失。", "不占永久骰的数量，最多 " + cfg.maxTemporaryDice + " 颗；有的卡牌能提高。", "升级大牌型要看永久骰，临时骰不算。" } },
                 new Term119 { id = "tray", group = Dice, icon = "submit", name = "提交栏", words = new[] { "提交栏" },
-                    lines = new[] { "一次能提交几颗骰子，看提交栏有几格。", "开局 " + (cfg.initialSubmitCapacity + set.submitCapacityDelta) + " 格，最多 " + cfg.maxSubmitCapacity + " 格。" }.Concat(TraySets(cfg)).ToArray() },
+                    lines = new[] { "一次能提交几颗骰子，看提交栏有几格。", "开局 " + (cfg.initialSubmitCapacity + set.submitCapacityDelta) + " 格，最多 " + cfg.maxSubmitCapacity + " 格。" }.Concat(TraySets(cfg, set)).ToArray() },
                 new Term119 { id = "set", group = Dice, icon = "dice", name = "起始骰组",
                     lines = new[] { "开局选一套，决定起始的骰子、特性和代价。" }.Concat(focus.Length == 0 ? new string[0] : new[] { focus }).ToArray() },
                 new Term119 { id = "seal", group = Dice, icon = "cross", name = "封印", dice = "b6x r4 b2", words = new[] { "封印" },
@@ -107,9 +107,10 @@ namespace DiceCraft.Presentation
             };
         }
 
-        /// <summary>v1.2: the sets whose submission tray is longer, a sentence each.</summary>
-        private static IEnumerable<string> TraySets(GameConfig cfg)
-            => cfg.startingSets.Where(s => s.submitCapacityDelta > 0).Select(s => s.displayName + "多 " + s.submitCapacityDelta + " 格。");
+        /// <summary>v1.2: the sets whose submission tray is longer, a sentence each. For the set of the run the number above has the
+        /// cells already.</summary>
+        private static IEnumerable<string> TraySets(GameConfig cfg, StartingSetDefinition own)
+            => cfg.startingSets.Where(s => s.submitCapacityDelta > 0).Select(s => s.id == own.id ? "其中 " + s.submitCapacityDelta + " 格是" + s.displayName + "多给的。" : s.displayName + "多 " + s.submitCapacityDelta + " 格。");
 
         // The words that say most about a card first; "加成" and "基础分" are on most cards.
         private static readonly string[] Order =

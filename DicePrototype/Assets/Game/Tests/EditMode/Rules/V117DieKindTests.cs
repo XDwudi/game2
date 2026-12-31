@@ -155,10 +155,10 @@ namespace DiceCraft.Core.Tests
             const string standard = "1r2b3b4r5b6b";
             Assert.That(cfg.startingSets.Select(text), Is.EqualTo(new[]
             {
-                "std|标准骰组||5-7|0|0|5|" + standard, "red|赤红骰组|C25|3-5|0|0|5|1r2r3b4r5b6b", "elite|精兵骰组|C103|3-5|0|0|3|" + standard,
+                "std|标准骰组||5-7|0|0|5|" + standard, "red|赤红骰组|C25|3-5|0|0|5|1r2r3b4r5b6b", "elite|精兵骰组|C103|2-4|0|0|3|" + standard, // T-235
                 // T-210 (RULES_DELTA v12 4): one card slot less, one submit cell more, and dice 1/6, 2/3, 2/3, 4/5, 4/5 (three different ones).
-                "ladder|阶梯骰组|C83|3-5|0|1|5|1r1r1r6b6b6b 2b2b2b3b3b3b 4r4r4r5b5b5b", "pairs|成双骰组|C86|4-6|0|0|5|" + standard,
-                "gold|黄金骰组|C89|3-5|0|0|5|1r2b3b4r5b6b$", "oct|八面骰组|C81|3-4|50|0|5|1r2b3b4r5b6b7r8b"
+                "ladder|阶梯骰组|C83|3-5|0|1|5|1r1r1r6b6b6b 2b2b2b3b3b3b 4r4r4r5b5b5b", "pairs|成双骰组|C86|3-5|0|0|5|" + standard, // T-235
+                "gold|黄金骰组|C89|2-5|0|0|5|1r2b3b4r5b6b$", "oct|八面骰组|C81|2-4|50|0|5|1r2b3b4r5b6b7r8b"
             }));
             Assert.That(cfg.startingSets.All(s => s.startControllerIds.Length == 0 && s.rollsPerHandDelta == 0 && s.colorLevels.all_blue == 0 && s.colorLevels.all_red == 0), Is.True, "4-d");
             Assert.That(string.Join(" ", cfg.StartingSet("ladder").dice.Select(d => d.faces[0].pipValue + "/" + d.faces[5].pipValue)), Is.EqualTo("1/6 2/3 2/3 4/5 4/5"));
@@ -175,7 +175,7 @@ namespace DiceCraft.Core.Tests
             Rejects(c => c.StartingSet("oct").dice[0].faces = c.StartingSet("oct").dice[0].faces.Take(7).ToArray(), "Starting set dice: oct"); Rejects(c => c.StartingSet("oct").dice[0].faces[0].pipValue = 9, "Starting set dice: oct"); Rejects(c => c.StartingSet("red").dice[0].faces[0].pipValue = 7, "Starting set dice: red");
             // 6-d: the other sets' slots only have to lie in range.
             var other = Read(); other.StartingSet("oct").initialControllerSlots = 1; other.StartingSet("oct").maxOrdinaryControllerSlots = 1; Assert.DoesNotThrow(() => other.Validate());
-            Rejects(c => c.StartingSet("oct").initialControllerSlots = 0, "Starting set limits: oct"); Rejects(c => c.StartingSet("oct").maxOrdinaryControllerSlots = 2, "Starting set limits: oct"); Rejects(c => c.StartingSet("oct").maxOrdinaryControllerSlots = 8, "Starting set limits: oct");
+            Rejects(c => c.StartingSet("oct").initialControllerSlots = 0, "Starting set limits: oct"); Rejects(c => c.StartingSet("oct").maxOrdinaryControllerSlots = 1, "Starting set limits: oct"); /* T-235: one below its start */ Rejects(c => c.StartingSet("oct").maxOrdinaryControllerSlots = 8, "Starting set limits: oct");
         }
 
         /// <summary>7-a, 7-c: a trait keeps growth and nothing else, in whole steps of its own scored submissions; cards that need more
@@ -183,7 +183,7 @@ namespace DiceCraft.Core.Tests
         [Test] public void V117_ACardThatNeedsMoreThanGrowthCannotBeATrait()
         {
             foreach (string id in new[] { "C25", "C103", "C83", "C86", "C89", "C81", "C02", "C11", "C14", "C84" }) Assert.That(ControllerRules.CanBeTrait(cfg, id), Is.True, id);
-            foreach (string id in new[] { "C41", "C45", "C53", "C54", "C100", "C131", "C137", "C161", "C36", "C04", "", "C999" }) Assert.That(ControllerRules.CanBeTrait(cfg, id), Is.False, id);
+            foreach (string id in new[] { "C41", "C45", "C53", "C54", "C100", "C131", "C137", "C161", "C57", "C36", "C04", "", "C999" }) Assert.That(ControllerRules.CanBeTrait(cfg, id), Is.False, id);
             Rejects(c => c.StartingSet("red").traitControllerId = "C41", "Starting set trait: red");
         }
 

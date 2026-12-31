@@ -198,7 +198,7 @@ namespace DiceCraft.Tests
             var s = BossDisabling("B25", 0, null, "C50", "C46", "C13");
             Assert.That(s.State.stage.disabledControllerIds, Is.Empty);
             s = Force(s, Fours, "red"); var receipt = Do(s, CommandKind.Submit).receipt;
-            Assert.That(receipt.score, Is.EqualTo("3645"), "C50 (+30 base) is disabled, C46 adds +2: 20 x (12 + 1.5 red) x 4.5 x (1 + 2) (T-004)");
+            Assert.That(receipt.score, Is.EqualTo("3645"), "C50 (+10 base) is disabled, C46 adds +2: 20 x (12 + 1.5 red) x 4.5 x (1 + 2) (T-004)");
             Assert.That(receipt.submission.snapshot.disabledControllerIds, Is.EqualTo(new[] { s.State.controllers[0].instanceId }));
             Assert.That(receipt.submission.breakdown.triggeredSourceIds, Is.EqualTo(new[] { s.State.controllers[1].instanceId }));
             Assert.That(s.State.controllers.Count, Is.EqualTo(3), "a disabled card is not removed");
@@ -211,12 +211,12 @@ namespace DiceCraft.Tests
             // v1.1.3 (RULES_DELTA 2): the submission bar follows the hand too: a disabled C22 gives no extra slots in that hand.
             Assert.That(BossDisabling("B25", 0, null, "C22", "C13").State.stage.capacity, Is.EqualTo(5));
             Assert.That(BossDisabling("B25", 1, null, "C22", "C13").State.stage.capacity, Is.EqualTo(7));
-            // A mimic copying the disabled card gives nothing; the live C13 (+8 per odd die) and C50 still act on fours: (20 + 30) x 12 x 4.5 x 1.5.
+            // A mimic copying the disabled card gives nothing; the live C13 (+8 per odd die) and C50 (+10, v12 3.1; T-234) still act on fours: (20 + 10) x 13.5 x 4.5 = 1822.5.
             var mimic = Force(BossDisabling("B25", 3, null, "C13", "C50", "C41", "C46"), Fours, "red");
-            Assert.That(Submit(mimic), Is.EqualTo("3037"), "C46 disabled, so the mimic of C46 adds nothing either: 50 x 13.5 x 4.5 (T-004)");
-            // A disabled mimic copies nothing; its live target still adds +2: (20 + 30) x 12 x 4.5 x (1 + 0.5 + 2).
+            Assert.That(Submit(mimic), Is.EqualTo("1822"), "C46 disabled, so the mimic of C46 adds nothing either: 30 x 13.5 x 4.5 (T-004)");
+            // A disabled mimic copies nothing; its live target still adds +2: (20 + 10) x 13.5 x 4.5 x (1 + 2) = 5467.5.
             mimic = Force(BossDisabling("B25", 2, null, "C13", "C50", "C41", "C46"), Fours, "red");
-            Assert.That(Submit(mimic), Is.EqualTo("9112"));
+            Assert.That(Submit(mimic), Is.EqualTo("5467"));
         }
 
         [Test] public void V10_EnchantSilenceStopsBudgetEnchantsAndScoreEnchants()
@@ -224,18 +224,18 @@ namespace DiceCraft.Tests
             Action<RunState> enchant = x => { x.controllers[0].enchantmentId = "roll1"; x.controllers[1].enchantmentId = "submit1"; x.controllers[2].enchantmentId = "mult2"; };
             var s = BossPreview("B06", enchant, "C13", "C10", "C50"); Do(s, CommandKind.StartStage);
             Assert.That(s.State.hand.rollsRemaining, Is.EqualTo(3)); Assert.That(s.State.stage.remainingSubmissions, Is.EqualTo(3));
-            s = Force(s, Fours, "red"); Assert.That(Submit(s), Is.EqualTo("3037"), "(20 + 30) x (12 + 1.5) x 4.5; the +1.5 enchant of C50 is silent (T-004)");
+            s = Force(s, Fours, "red"); Assert.That(Submit(s), Is.EqualTo("1822"), "(20 + 10) x (12 + 1.5) x 4.5; the +1.5 enchant of C50 is silent (T-004)");
             var loud = BossPreview("B05", enchant, "C13", "C10", "C50"); Do(loud, CommandKind.StartStage);
             Assert.That(loud.State.hand.rollsRemaining, Is.EqualTo(4)); Assert.That(loud.State.stage.remainingSubmissions, Is.EqualTo(4));
             // p1.1.2 (RULES_DELTA 3.3, 4.1; 万籁俱寂 second version, user 2026-11-29): B37 silences every enchantment and seals
-            // the highest effective pip, the leftmost of the five 4s. No card is disabled. C50 +30 and C46 +2 act, the +1.5
-            // enchantment of C50 does not. p1.1.5 (T-004): (16 + 30) x (12 + 1.5) x 4.5 x (1 + 2) = 8383.5.
+            // the highest effective pip, the leftmost of the five 4s. No card is disabled. C50 +10 and C46 +2 act, the +1.5
+            // enchantment of C50 does not. p1.1.5 (T-004), v12 (T-234): (16 + 10) x (12 + 1.5) x 4.5 x (1 + 2) = 4738.5.
             var final = BossPreview("B37", enchant, "C13", "C10", "C50", "C46"); Do(final, CommandKind.StartStage);
             Assert.That(final.State.stage.disabledControllerIds, Is.Empty); Assert.That(final.State.hand.disabledControllerIds, Is.Empty);
             Assert.That(final.State.hand.rollsRemaining, Is.EqualTo(3), "the roll enchantment of C13 is silent");
             Assert.That(final.State.stage.remainingSubmissions, Is.EqualTo(3), "the submit enchantment of C10 is silent");
             final = Force(final, Fours, "red"); var sealedHand = Do(final, CommandKind.Submit).receipt;
-            Assert.That(sealedHand.score, Is.EqualTo("8383")); Assert.That(sealedHand.submission.breakdown.sealedDice, Is.EqualTo(new[] { true, false, false, false, false }));
+            Assert.That(sealedHand.score, Is.EqualTo("4738")); Assert.That(sealedHand.submission.breakdown.sealedDice, Is.EqualTo(new[] { true, false, false, false, false }));
         }
 
         [Test] public void V10_ScoringModifiersReachTheScoreThroughTheSession()
@@ -283,7 +283,7 @@ namespace DiceCraft.Tests
             // p1.1.2: the talisman clears the card B25 disabled for this hand.
             s = Edit(BossDisabling("B25", 0, null, "C50", "C46"), x => talisman = AddItem(x, "I08")); Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(s.State.stage.disabledControllerIds, Is.Empty); Assert.That(s.State.hand.disabledControllerIds, Is.Empty);
-            Assert.That(Submit(Force(s, Fours, "red")), Is.EqualTo("9112"), "(20 + 30) x 12 x 4.5 x (1 + 0.5 + 2)");
+            Assert.That(Submit(Force(s, Fours, "red")), Is.EqualTo("5467"), "(20 + 10) x 13.5 x 4.5 x (1 + 2)");
             s = Edit(Boss("B10"), x => talisman = AddItem(x, "I08")); Do(s, CommandKind.UseItem, c => c.itemInstanceId = talisman);
             Assert.That(s.State.stage.capacity, Is.EqualTo(5));
         }

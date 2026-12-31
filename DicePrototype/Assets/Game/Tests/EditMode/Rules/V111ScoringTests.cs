@@ -151,15 +151,15 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V111_Enchantments_BaseAdds15AndScoreAdds150UnlessSilenced()
         {
-            // C50 adds 30 to the base: 2 + 3 + 30 = 35; mixed colours. Score enchantment +1.5: 35 x 2.5 = 87.5 -> 87.
+            // C50 adds 10 to the base (v12 3.1; T-234): 2 + 3 + 10 = 15; mixed colours. Score enchantment +1.5: 15 x 2.5 = 37.5 -> 37.
             var scoreEnchant = Score(Snap("2B,3R", "", Card("C50", 1, "mult2")));
-            Assert.That(Entries(scoreEnchant), Is.EqualTo(new[] { "enchantment:mult2:c1:-1:150" })); Assert.That(scoreEnchant.enchantAdditiveCount, Is.EqualTo(1)); Assert.That(scoreEnchant.score, Is.EqualTo("87"));
-            // EnchantSilence (B06): the card still triggers, its enchantment gives nothing: 35.
+            Assert.That(Entries(scoreEnchant), Is.EqualTo(new[] { "enchantment:mult2:c1:-1:150" })); Assert.That(scoreEnchant.enchantAdditiveCount, Is.EqualTo(1)); Assert.That(scoreEnchant.score, Is.EqualTo("37"));
+            // EnchantSilence (B06): the card still triggers, its enchantment gives nothing: 15.
             var silenced = Score(Snap("2B,3R", "boss=B06", Card("C50", 1, "mult2")));
-            Assert.That(silenced.triggeredSourceIds, Is.EqualTo(new[] { "c1" })); Assert.That(silenced.additiveEntries, Is.Empty); Assert.That(silenced.enchantAdditiveCount, Is.Zero); Assert.That(silenced.score, Is.EqualTo("35"));
-            // Base enchantment: 35 + 15 = 50.
+            Assert.That(silenced.triggeredSourceIds, Is.EqualTo(new[] { "c1" })); Assert.That(silenced.additiveEntries, Is.Empty); Assert.That(silenced.enchantAdditiveCount, Is.Zero); Assert.That(silenced.score, Is.EqualTo("15"));
+            // Base enchantment: 15 + 15 = 30.
             var baseEnchant = Score(Snap("2B,3R", "", Card("C50", 1, "base10")));
-            Assert.That(baseEnchant.enchantBaseAdd, Is.EqualTo(15)); Assert.That(baseEnchant.enchantBaseCount, Is.EqualTo(1)); Assert.That(baseEnchant.score, Is.EqualTo("50"));
+            Assert.That(baseEnchant.enchantBaseAdd, Is.EqualTo(15)); Assert.That(baseEnchant.enchantBaseCount, Is.EqualTo(1)); Assert.That(baseEnchant.score, Is.EqualTo("30"));
             // A card that does not trigger does not fire its enchantment: C149 needs exactly one die.
             var idle = Score(Snap("2B,3R", "", Card("C149", 1, "mult2")));
             Assert.That(idle.triggeredSourceIds, Is.Empty); Assert.That(idle.additiveEntries, Is.Empty); Assert.That(idle.score, Is.EqualTo("5"));
@@ -320,9 +320,9 @@ namespace DiceCraft.Core.Tests
             if (id == "C147") Assert.That(b.pipRetriggers, Is.EqualTo(new[] { 3 })); // min(3, three pool dice), first die
         }
 
-        // v1.2 (RULES_DELTA 3.1; T-211): the 12 of each distinct pip lies on the leftmost die of that pip; the sum is the same.
-        [TestCase("1R,2B,3B", "13,14,15", 36)] // RULES_DELTA 4.4: 3 distinct pips x 12
-        [TestCase("1R,1B,2B", "13,1,14", 24)] // 2 distinct pips x 12, still triggers
+        // v1.2 (RULES_DELTA 3.1; T-211, T-234): the 6 of each distinct pip lies on the leftmost die of that pip.
+        [TestCase("1R,2B,3B", "7,8,9", 18)] // 3 distinct pips x 6
+        [TestCase("1R,1B,2B", "7,1,8", 12)] // 2 distinct pips x 6, still triggers
         public void V115_C06_AddsBasePointsPerDistinctPip(string dice, string contributions, int added)
         {
             var b = Score(Snap(dice, "", Card("C06", 1)));
@@ -434,18 +434,18 @@ namespace DiceCraft.Core.Tests
         [TestCase("C13", "1R,2B,3B", "", "22")]            // 1 + 8, 2, 3 + 8
         [TestCase("C17", "3B,4R", "", "16")]               // 3 + 9, 4
         [TestCase("C20", "1R,2B,3B,4R,6B", "", "82")]      // RULES_DELTA 4.5: 1 + 2 + 3 + 4 + (6 + 30) x 2
-        [TestCase("C27", "2B,2B,2B,2B", "", "28")]         // 8 + one paired pip x 20
-        [TestCase("C27", "2B,2B,2B,3R,3R,3R", "", "55")]   // 15 + two paired pips x 20
+        [TestCase("C27", "2B,2B,2B,2B", "", "16")]         // 8 + one paired pip x 2 x 4 (v12 3.1; T-234, all six cards)
+        [TestCase("C27", "2B,2B,2B,3R,3R,3R", "", "31")]   // 15 + two paired pips x 2 x 4
         [TestCase("C39", "2B,3B,4R", "", "27")]            // 2 + 9, 3 + 9, 4
         [TestCase("C44", "2B", "wallet=4", "10")]          // 2 + 4 gold x 2
         [TestCase("C48", "1R,2B,3B", "", "36")]            // 6 + two empty slots x 15
-        [TestCase("C50", "2B", "", "32")]                  // 2 + 30
-        [TestCase("C70", "2B", "pool=1R+2B", "20")]        // 2 + two pool dice x 9
+        [TestCase("C50", "2B", "", "12")]                  // 2 + 10
+        [TestCase("C70", "2B", "pool=1R+2B", "8")]         // 2 + two pool dice x 3
         [TestCase("C72", "2B", "pool=2R+6B", "26")]        // 2 + (2 + 6) x 3
-        [TestCase("C76", "2B", "rollsUsed=3", "32")]       // 2 + two extra rolls x 15
+        [TestCase("C76", "2B", "rollsUsed=3", "12")]       // 2 + two extra rolls x 5
         [TestCase("C80", "1R,1B,6B", "", "45")]            // RULES_DELTA 4.5: 1 x 2 + 1 + 6 x 2 + 30
         [TestCase("C107", "2B,3B,4R", "", "49")]           // 2, 3 + 20, 4 + 20
-        [TestCase("C108", "4R,2B", "", "30")]              // 6 + first die 4 x 6
+        [TestCase("C108", "4R,2B", "", "14")]              // 6 + first die 4 x 2
         [TestCase("C135", "2B", "inv=1", "27")]            // RULES_DELTA 4.4: 2 + one item x 25
         public void V111_BaseCard_AddsItsTableValue(string id, string dice, string extra, string expectedBase)
             => Assert.That(Score(Snap(dice, extra, Card(id, 1))).baseTotal, Is.EqualTo(expectedBase));
@@ -504,19 +504,19 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V111_C137_StarPipPerRealCardSharedByItsMimic()
         {
-            // RULES_DELTA 4.4: star 4 adds 2 per match and repeats each match. floor((4 x 2 + 4 x 2 + 1) x 2.5 x (1 + 4)) = 212.
+            // RULES_DELTA 4.4, v12 3.4 (T-234): star 4 adds 1 per match and repeats each match. floor((4 x 2 + 4 x 2 + 1) x 2.5 x (1 + 2)) = 127.
             var one = Card("C137", 1); one.state.starPip = 4;
-            var b = Score(Snap("4B,4R,1B", "", one)); Assert.That(Entries(b), Is.EqualTo(new[] { "controller:C137:c1:-1:400" })); Assert.That(b.score, Is.EqualTo("212"));
-            // Two stars (1 and 6) add 4 and 2. (1 x 2 + 1 x 2 + 6 x 2) x 2.5 x (1 + 6) = 280.
+            var b = Score(Snap("4B,4R,1B", "", one)); Assert.That(Entries(b), Is.EqualTo(new[] { "controller:C137:c1:-1:200" })); Assert.That(b.score, Is.EqualTo("127"));
+            // Two stars (1 and 6) add 2 and 1. (1 x 2 + 1 x 2 + 6 x 2) x 2.5 x (1 + 3) = 160.
             ControllerInstance a = Card("C137", 2), c = Card("C137", 3); a.state.starPip = 1; c.state.starPip = 6;
-            var two = Score(Snap("1R,1B,6B", "", a, c)); Assert.That(Entries(two), Is.EqualTo(new[] { "controller:C137:c2:-1:400", "controller:C137:c3:-1:200" })); Assert.That(two.score, Is.EqualTo("280"));
-            // The mimic adds 4 and repeats each 1 again: (1 x 3 + 1 x 3 + 6 x 2) x 2.5 x (1 + 10) = 495.
+            var two = Score(Snap("1R,1B,6B", "", a, c)); Assert.That(Entries(two), Is.EqualTo(new[] { "controller:C137:c2:-1:200", "controller:C137:c3:-1:100" })); Assert.That(two.score, Is.EqualTo("160"));
+            // The mimic adds 2 and repeats each 1 again: (1 x 3 + 1 x 3 + 6 x 2) x 2.5 x (1 + 5) = 270.
             var mimic = Snap("1R,1B,6B", "", Card("C41", 1), a, c);
-            var three = Score(mimic); Assert.That(Entries(three), Is.EqualTo(new[] { "controller:C137:c1:-1:400", "controller:C137:c2:-1:400", "controller:C137:c3:-1:200" }));
-            Assert.That(three.additiveEntries[0].stateOwnerId, Is.EqualTo("c2")); Assert.That(three.score, Is.EqualTo("495"));
-            // When the first owner is disabled, only the 6 repeats: (1 + 1 + 6 x 2) x 2.5 x (1 + 2) = 105.
+            var three = Score(mimic); Assert.That(Entries(three), Is.EqualTo(new[] { "controller:C137:c1:-1:200", "controller:C137:c2:-1:200", "controller:C137:c3:-1:100" }));
+            Assert.That(three.additiveEntries[0].stateOwnerId, Is.EqualTo("c2")); Assert.That(three.score, Is.EqualTo("270"));
+            // When the first owner is disabled, only the 6 repeats: (1 + 1 + 6 x 2) x 2.5 x (1 + 1) = 70.
             mimic.modifierId = "B25"; mimic.disabledControllerIds = new[] { "c2" };
-            var disabled = Score(mimic); Assert.That(Entries(disabled), Is.EqualTo(new[] { "controller:C137:c3:-1:200" })); Assert.That(disabled.score, Is.EqualTo("105"));
+            var disabled = Score(mimic); Assert.That(Entries(disabled), Is.EqualTo(new[] { "controller:C137:c3:-1:100" })); Assert.That(disabled.score, Is.EqualTo("70"));
             // No star drawn yet (0): the card does not trigger. A star on any other card is invalid.
             Assert.That(Score(Snap("4B,4R,1B", "", Card("C137", 1))).triggeredSourceIds, Is.Empty);
             var wrong = Card("C46", 1); wrong.state.starPip = 4; Assert.Throws<ArgumentException>(() => ScoreCalculator.Evaluate(Snap("2B", "", wrong), cfg));

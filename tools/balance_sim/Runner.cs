@@ -281,10 +281,12 @@ public sealed class HandStats
     /// <summary>p1.1.5: simulated hands that met the trigger condition of each new growth card (Build.GrowthFlag), held or
     /// not; the rolls left when submitting, summed (C148 grows by them).</summary>
     public int[] flags = new int[(int)Build.GrowthFlag.Count]; public double rollsLeft;
+    /// <summary>p1.2.0: the red group beyond C57's threshold (up to its cap), summed over the simulated hands.</summary>
+    public double extraRed;
     public double Share(Build.GrowthFlag f) => hands == 0 ? 0 : flags[(int)f] / (double)hands;
     public void CopyFrom(HandStats from)
     {
-        hands = from.hands; noRed = from.noRed; red3 = from.red3; half = from.half; dice = from.dice; redDice = from.redDice; pool = from.pool; rolls = from.rolls; additive = from.additive; rollsLeft = from.rollsLeft;
+        hands = from.hands; noRed = from.noRed; red3 = from.red3; half = from.half; dice = from.dice; redDice = from.redDice; pool = from.pool; rolls = from.rolls; additive = from.additive; rollsLeft = from.rollsLeft; extraRed = from.extraRed;
         Array.Copy(from.prim, prim, from.prim.Length); Array.Copy(from.flags, flags, from.flags.Length);
     }
     public double ShareNoRed => hands == 0 ? 0 : noRed / (double)hands;
@@ -445,6 +447,12 @@ public sealed class Runner
     }
 
     public RunLog Play(uint seed) => Guarded(seed, () => PlayRun(seed));
+    /// <summary>p1.2.0: where a run is that has taken this many seconds, else null. Read from another thread, so only a hint.</summary>
+    public string Slow(double seconds)
+    {
+        var t = clock?.Elapsed.TotalSeconds ?? 0; if (t < seconds) return null; var s = session?.State;
+        return t.ToString("F0", CultureInfo.InvariantCulture) + "s" + (s?.stage == null ? "" : " stage " + (s.stage.stageIndex + 1) + " " + s.phase + " action " + session.ActionSequence + " dice " + s.dice.Count + " capacity " + s.stage.capacity + " cards " + string.Join(",", s.controllers.Select(c => c.definitionId))) + " power " + powerTag + " calls " + log?.powerCalls + " gold " + s?.gold;
+    }
     /// <summary>The body of a run with the bookkeeping every run gets: an exception ends the run as "ERROR ..." (p1.1.6 W5C: an
     /// exception in the endless part is the endless part's error, the main line stands as it was at RunWon), and the terminal
     /// state is described in the current record.</summary>
@@ -758,7 +766,7 @@ public sealed class Runner
         var ectx = Effective(st, ctx); var at = AtStageStart(st, ectx);
         var b = Build.From(at, P, false, ctx: ectx);
         var rules = StageRules.For(cfg, null, Array.Empty<string>()); var row = at.controllers.ToArray();
-        int coreSubs = ControllerRules.SubmissionBudget(row, cfg, null, rules, at.trait), coreRolls = ControllerRules.RollBudget(row, cfg, 0, null, rules, Build.SetRollsDelta(cfg, at), at.trait), coreCap = ControllerRules.Capacity(row, cfg, false, null, rules, at.trait);
+        int coreSubs = ControllerRules.SubmissionBudget(row, cfg, null, rules, at.trait), coreRolls = ControllerRules.RollBudget(row, cfg, 0, null, rules, Build.SetRollsDelta(cfg, at), at.trait), coreCap = ControllerRules.Capacity(row, cfg, false, null, rules, at.trait, Build.SetCapacityDelta(cfg, at));
         var dice = at.dice.OrderBy(d => d.createdSerial).ToArray();
         cheap.Set(b); cheap.needed = double.PositiveInfinity; cheap.rollRng = new Rng(seed); cheap.rng = new Rng(seed ^ 0xABCDEFUL);
         int allDice = (1 << b.dice.Length) - 1, n = opt.powerHands, differ = 0; double coreSum = 0, maxRel = 0;
@@ -855,7 +863,7 @@ public sealed class Runner
     public Pw Power(Build b, int hands, ulong seed, HandStats stats = null, double halfScore = 0)
     {
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
-        cheap.Set(b); cheap.needed = double.PositiveInfinity; cheap.rollRng = new Rng(seed); cheap.rng = new Rng(seed ^ 0xABCDEFUL);
+        cheap.Set(b); cheap.memoOneBuild = true; cheap.needed = double.PositiveInfinity; cheap.rollRng = new Rng(seed); cheap.rng = new Rng(seed ^ 0xABCDEFUL);
         double sum = 0; var starRng = new Rng(seed ^ 0x51A7UL); int allDice = (1 << b.dice.Length) - 1;
         // p1.1.2: under TollPerRoll every roll after the first of a hand is paid from the wallet the stage starts with.
         int toll = b.fx.toll; long walletLeft = b.wallet; int keepCap = b.rollCap; bool best = b.fx.bestHandOnly;
@@ -868,7 +876,7 @@ public sealed class Runner
                 // A new simulated stage: no hand used yet, nothing scored (C156), every die back (glass), and a fresh
                 // star pip for every C137 whose pip is not known yet (a card valued outside its stage).
                 b.usedHands = 0; b.stageScore = 0; cheap.startAlive = allDice; walletLeft = b.wallet;
-                for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = (byte)(1 + starRng.NextInt(b.StarRange));
+                for (int k = 0; k < b.star137.Length; k++) if (b.starOpen[k]) b.star137[k] = b.starPips[starRng.NextInt(b.starPips.Length)];
             }
             if (toll > 0) b.rollCap = 1 + (int)Math.Min(64, walletLeft / toll);
             double v = handBuf[h] = cheap.PlayHand(out int prim, out int nSub); sum += v;
@@ -882,7 +890,7 @@ public sealed class Runner
             if (stats != null && nSub > 0)
             {
                 stats.hands++; stats.prim[prim < 0 ? 13 : prim]++; stats.rolls += cheap.lastRollsUsed; stats.dice += nSub; stats.redDice += cheap.lastRedN; stats.pool += cheap.lastPoolN; stats.additive += b.lastAdditive;
-                if (cheap.lastRedN == 0) stats.noRed++; if (cheap.lastRedCount >= 3) stats.red3++; if (halfScore > 0 && v >= halfScore) stats.half++;
+                if (cheap.lastRedN == 0) stats.noRed++; if (cheap.lastRedCount >= 3) stats.red3++; stats.extraRed += Math.Max(0, Math.Min(cheap.lastRedCount, P.p57cap) - P.p57min); if (halfScore > 0 && v >= halfScore) stats.half++;
                 // p1.1.5: what the new growth cards grow on (b.last* describe the submission PlayHand just made).
                 for (int q = 0; q < stats.flags.Length; q++) if ((b.lastFlags >> q & 1) != 0) stats.flags[q]++;
                 stats.rollsLeft += cheap.lastRollsLeft;
@@ -1037,7 +1045,7 @@ public sealed class Runner
     // ---------- stage ----------
     void Preview(RunState s)
     {
-        KeepAltarRight(); if (Prepared) PrepareForBoss();
+        KeepAltarRight(); KeepDoublerLeft(); if (Prepared) PrepareForBoss();
         s = session.State;
         // p1.1.6 W5C: the stage through StageTable (an endless stage reads the main line's last cycle and its group's targets).
         int index = s.stage.stageIndex; var def = StageTable.At(cfg, index); bool boss = def.IsBoss;
@@ -1129,7 +1137,7 @@ public sealed class Runner
         if (entry.scapegoat && entry.scapegoatUsesLeft == 0) entering.Remove(entering.First(c => c.definitionId == "C131"));
         var rules = StageRules.For(cfg, mod, ControllerRules.DisabledBy(entering, cfg, mod));
         // p1.1.6 W5B (RULES_DELTA 9.2): the rolls with the run's starting set, as GameSession.InitialRolls quotes them.
-        int cap = ControllerRules.Capacity(entering, cfg, false, null, rules, s.trait), rolls = ControllerRules.RollBudget(entering, cfg, 0, null, rules, Build.SetRollsDelta(cfg, s), s.trait), subs = ControllerRules.SubmissionBudget(entering, cfg, null, rules, s.trait);
+        int cap = ControllerRules.Capacity(entering, cfg, false, null, rules, s.trait, Build.SetCapacityDelta(cfg, s)), rolls = ControllerRules.RollBudget(entering, cfg, 0, null, rules, Build.SetRollsDelta(cfg, s), s.trait), subs = ControllerRules.SubmissionBudget(entering, cfg, null, rules, s.trait);
         bool sameDisabled = new HashSet<string>(rules.disabledIds).SetEquals(quoted.disabled);
         // p1.1.3: altars no longer change the entering set, so every row is checked.
         if ((cap != quoted.capacity || rolls != quoted.rolls || subs != quoted.submissions || !sameDisabled) && log.quoteMismatch++ == 0)
@@ -1394,13 +1402,15 @@ public sealed class Runner
         /// <summary>p1.1.5, per simulated hand of a build: the share that meets each new growth card's condition
         /// (Build.GrowthFlag) and the mean rolls left when submitting (C148).</summary>
         public double[] cond = new double[(int)Build.GrowthFlag.Count]; public double rollsLeft;
+        /// <summary>p1.2.0: mean red group beyond C57's threshold per simulated hand (its growth event rises with it).</summary>
+        public double extraRed;
         /// <summary>p1.1.5, per stage of the run: the share of cleared stages that used their last submission (C102 pays
         /// on it; the bot stops as soon as a stage is cleared).</summary>
         public double lastSub = 0.3;
         public void Rates(HandStats stats)
         {
             for (int q = 0; q < cond.Length; q++) cond[q] = stats.Share((Build.GrowthFlag)q);
-            rollsLeft = stats.hands == 0 ? 0 : stats.rollsLeft / stats.hands;
+            rollsLeft = stats.hands == 0 ? 0 : stats.rollsLeft / stats.hands; extraRed = stats.hands == 0 ? 0 : stats.extraRed / stats.hands;
         }
     }
     Habits hab = new Habits();
@@ -1464,12 +1474,14 @@ public sealed class Runner
                 own = new Habits(); own.Rates(ownStats);
             }
         }
+        var gains = new List<(ControllerInstance card, double gain)>();   // p1.2.0: what the submissions add to each card
         foreach (var c in st.controllers.ToArray())
         {
-            string id = c.definitionId;
+            string id = c.definitionId; long today = c.state.growth;
             if (own != null && IsPlayGrowth(id) && !held.Contains(c.instanceId))
             {
                 c.state.growth = (long)Math.Round(Math.Max(c.state.growth, PlayGrowth(id, c.state.growth, horizon, own)));
+                gains.Add((c, c.state.growth - today));
                 continue;
             }
             if (id == "C141")
@@ -1486,18 +1498,29 @@ public sealed class Runner
             }
             if (!ControllerRules.HasGrowth(id)) continue;
             c.state.growth = (long)Math.Round(Math.Max(c.state.growth, ProjectedGrowth(id, c.state.growth, nextIndex, horizon)));
+            if (GrowsBySubmission(id)) gains.Add((c, c.state.growth - today));
         }
+        // p1.2.0 (RULES_DELTA 3.6): a real C46 doubles that growth for the card on its right; the bot puts the card that gains
+        // most there before every stage (KeepDoublerLeft), so the projection counts it for that card.
+        int doublers = st.controllers.Count(c => c.alive && c.definitionId == "C46");
+        if (doublers > 0) foreach (var g in gains.Where(g => g.gain > 0).OrderByDescending(g => GrowthWorth(g.card.definitionId, g.gain)).Take(doublers)) g.card.state.growth += (long)Math.Round(g.gain * (cfg.Controller("C46").parameters.rightGrowthMultiplier - 1));
         // p1.1.7 (RULES_DELTA 3-d): a trait that grows (C81, C83) grows like the same card held, at the rate of the current build.
         if (TraitGrows(st)) { var g = st.trait.state; g.growth = (long)Math.Round(Math.Max(g.growth, ProjectedGrowth(st.trait.definitionId, g.growth, nextIndex, horizon))); }
         ProjectFaces(st, horizon);
     }
+    /// <summary>p1.2.0: the cards that grow in the submission's own growth plan (what C46 doubles).</summary>
+    static bool GrowsBySubmission(string id) => id == "C54" || id == "C55" || id == "C56" || id == "C57" || IsPlayGrowth(id);
+    /// <summary>p1.2.0, a stated estimate used only to rank growth cards of different units against each other: 20 base points
+    /// count like +1 of the additive zone, +1 of a growing factor like +8.</summary>
+    static double GrowthWorth(string id, double gain) => ControllerRules.IsGrowthHandAdd(id) || ControllerRules.IsGrowthBase(id) ? gain / 20 : ControllerRules.IsGrowthMultiplier(id) ? gain / 12.5 : gain / 100;
     static bool TraitGrows(RunState st) => ControllerRules.HasTrait(st.trait) && ControllerRules.HasGrowth(st.trait.definitionId);
     /// <summary>Stages a growth card is projected over when the next stage does not look dangerous (p1.1.1: no cap on
     /// the value itself, so the horizon is the only brake).</summary>
     public const double GrowthHorizon = 6;
     /// <summary>p1.1.1 section 5: the grown part (in the unit of the card: hundredths, or points for base cards) a
     /// growth card is expected to hold after `horizon` more stages. No cap. Events per stage come from the habits:
-    ///   C55 S                      C56 S x share(no red)            C57 S x share(red group >= 3)
+    ///   C55 S                      C56 S x share(no red)            C57 S x share(red group >= 3), plus growthEventPerExtraRed
+    ///                                                                  x S x mean red group beyond 3 (p1.2.0)
     ///   C58 1                      C59 unused submissions           C60 die upgrade transactions per shop
     ///   C61 levels gained per shop C62 rolls per hand x S           C51 share of shops with a sale (at most 1)
     ///   C125 share of cleared stages that beat the run's highest hand
@@ -1523,7 +1546,7 @@ public sealed class Runner
             case "C100": rate = step * 4.5 * Math.Min(1, hab.sells); break;
             case "C55": rate = step * hab.subs; break;
             case "C56": rate = step * hab.subs * hab.noRed; break;
-            case "C57": rate = step * hab.subs * hab.red3; break;
+            case "C57": rate = hab.subs * (step * hab.red3 + cfg.Controller("C57").parameters.growthEventPerExtraRed * hab.extraRed); break;   // p1.2.0 (2-e)
             case "C58": rate = step; break;
             case "C59": rate = step * hab.unusedSubs; break;
             // p1.1.5 (RULES_DELTA 6.3): plus cardChangeEvent on every occasion a held card rewrites a face (an estimate).
@@ -1548,20 +1571,21 @@ public sealed class Runner
     /// <summary>p1.1.5 (RULES_DELTA 6.2, 6.5): grown part after `horizon` more stages, rates per stage (S = submissions per
     /// stage of the run, share = share of the simulated hands of `from` that meet the card's condition, Build.GrowthFlag):
     ///   C11 C81 C83 C84 C85 C08 C14 C144 C40 C28 C156 C75 C77 C18   event x S x share
-    ///   C153  event x 1 (the stage's first submission always happens)
+    ///   C153  event x 1 (the stage's first submission always happens), p1.2.0: + the share of last submissions with C102
     ///   C102  event x share of cleared stages that used their last submission (the bot stops once a stage is cleared)
     ///   C148  event x S x mean rolls left per hand (it grows by rolls left x event; a hand with none adds 0)
-    ///   C161  event x S x the other real cards of the build that grow in one submission (GrowersPerSubmission)
+    ///   C161  event x (S x the other real cards of the build that grow in one submission (GrowersPerSubmission)
+    ///         + p1.2.0: their growth at other moments (GrowersOutside))
     /// No cap, like the other growth cards; the horizon is the only brake.</summary>
     double PlayGrowth(string id, double g, double horizon, Habits from)
     {
         double step = cfg.Controller(id).parameters.growthEvent, rate;
         switch (id)
         {
-            case "C153": rate = step; break;
+            case "C153": rate = step * (1 + (projecting != null && projecting.controllers.Any(c => c.alive && c.definitionId == "C102") ? hab.lastSub : 0)); break;
             case "C102": rate = step * hab.lastSub; break;
             case "C148": rate = step * hab.subs * from.rollsLeft; break;
-            case "C161": rate = step * hab.subs * GrowersPerSubmission(projecting, from); break;
+            case "C161": rate = step * (hab.subs * GrowersPerSubmission(projecting, from) + GrowersOutside(projecting)); break;
             default: rate = step * hab.subs * Share(id, from); break;
         }
         return g + rate * horizon;
@@ -1572,7 +1596,7 @@ public sealed class Runner
     /// <summary>p1.1.5 C161 (RULES_DELTA 6.5), an estimate: the other real cards of `st` that grow in one submission = the sum
     /// of their chances per submission: C55 1, C56 the share of hands without a red die, C57 with a red group of 3 or more,
     /// C54 repeating the primary hand, every play-growth card the share of hands that meet its condition (C148: rolls left).
-    /// Mimics never grow; C135, C60, C61, C62 grow outside the submission plan and do not count.</summary>
+    /// Mimics never grow; the cards that grow at other moments are in GrowersOutside, C62 (rolls) counts nowhere.</summary>
     double GrowersPerSubmission(RunState st, Habits from)
     {
         if (st == null) return 0; double sum = 0;
@@ -1582,6 +1606,27 @@ public sealed class Runner
             sum += id == "C55" ? 1 : id == "C56" ? hab.noRed : id == "C57" ? hab.red3 : id == "C54" ? Math.Min(0.95, hab.same)
                 : id == "C153" ? 1 / Math.Max(1, hab.subs) : id == "C102" ? hab.lastSub / Math.Max(1, hab.subs) : IsPlayGrowth(id) ? Share(id, from) : 0;
         }
+        return sum;
+    }
+    /// <summary>p1.2.0 C161 (RULES_DELTA 3.7), an estimate per stage: how often the other real cards of `st` grow outside a
+    /// submission: C58 once, C51 / C100 the shops with a sale, C59 a stage with a submission left, C60 upgrades and rewritten
+    /// faces, C61 levels gained, C125 records, C129 bosses, C132 accepted pressure, C134 / C135 items used.</summary>
+    double GrowersOutside(RunState st)
+    {
+        if (st == null) return 0; double sum = 0;
+        foreach (var c in st.controllers.Where(c => c.alive))
+            switch (c.definitionId)
+            {
+                case "C58": sum += 1; break;
+                case "C51": case "C100": sum += Math.Min(1, hab.sells); break;
+                case "C59": sum += Math.Min(1, hab.unusedSubs); break;
+                case "C60": sum += hab.upgrades + FaceChangeOccasionsPerStage(st); break;
+                case "C61": sum += hab.levels; break;
+                case "C125": sum += hab.record; break;
+                case "C129": sum += 1 / 3.0; break;
+                case "C132": sum += hab.risk / 3.0; break;
+                case "C134": case "C135": sum += hab.items; break;
+            }
         return sum;
     }
     /// <summary>p1.1.5 C60.cardChangeEvent (RULES_DELTA 6.3), a stated estimate: occasions per stage on which a card held in
@@ -1698,7 +1743,7 @@ public sealed class Runner
             case "I07": return 2.5;                                          // one more roll per hand for a stage
             case "I11": return 2.5;                                          // a permanent gold face
             case "I02": return s.dice.Count < cfg.maxActiveDice ? 2 : 0;    // a temporary die
-            case "I12": return s.dice.Count(d => d.lifetime == "permanent") > ControllerRules.Capacity(s.controllers, cfg, trait: s.trait) ? 2 : 0.5;
+            case "I12": return s.dice.Count(d => d.lifetime == "permanent") > ControllerRules.Capacity(s.controllers, cfg, trait: s.trait, setCapacityDelta: Build.SetCapacityDelta(cfg, s)) ? 2 : 0.5;
             case "I08": return bossLoss >= 0.25 ? 4 : 1;                    // lifts the coming boss modifier
             case "I10": case "I01": return 1;                               // waves: used only when they add 25%
             case "I13": return s.inventory.Any(x => x.contentId == "I13") ? 0.5 : 2;   // key ring: three unlocks (see Select)
@@ -1873,6 +1918,27 @@ public sealed class Runner
         if (!order.SequenceEqual(s.controllers.Select(c => c.instanceId))) Act(CommandKind.ReorderControllers, c => c.controllerIds = order);
     }
 
+    /// <summary>p1.2.0 (RULES_DELTA 3.6): puts each real C46 directly left of the card that gains most by submissions
+    /// (GrowthWorth of the projected gain). With a C41 in the row the new order must not cost the build more than 2%.</summary>
+    void KeepDoublerLeft()
+    {
+        var s = session.State; if (s.phase != "Shop" && s.phase != "StagePreview") return;
+        var doublers = s.controllers.Where(c => c.definitionId == "C46").ToArray(); if (doublers.Length == 0) return;
+        int next = s.phase == "Shop" ? s.stage.stageIndex + 1 : s.stage.stageIndex; double horizon = Math.Min(StagesLeft(next), GrowthHorizon); projecting = s;
+        var targets = s.controllers.Where(c => c.alive && GrowsBySubmission(c.definitionId))
+            .Select(c => new { c, worth = GrowthWorth(c.definitionId, ProjectedGrowth(c.definitionId, c.state.growth, next, horizon) - c.state.growth) }).Where(x => x.worth > 0).OrderByDescending(x => x.worth).Take(doublers.Length).ToArray();
+        if (targets.Length == 0) return;
+        var row = s.controllers.Where(c => c.definitionId != "C46").ToList();
+        for (int i = 0; i < doublers.Length; i++) row.Insert(i < targets.Length ? row.IndexOf(targets[i].c) : 0, doublers[i]);
+        var order = row.Select(c => c.instanceId).ToArray(); if (order.SequenceEqual(s.controllers.Select(c => c.instanceId))) return;
+        if (s.controllers.Any(c => c.definitionId == "C41"))
+        {
+            var copy = s.Clone(); copy.controllers = order.Select(id => copy.controllers.First(c => c.instanceId == id)).ToList();
+            if (PowerOfState(copy).V < PowerOfState(s).V * 0.98) return;
+        }
+        Act(CommandKind.ReorderControllers, c => c.controllerIds = order);
+    }
+
     /// <summary>The order that loses least to a DisableLeftmost modifier: the controllers whose single loss costs least go
     /// left (their relative order kept), accepted only if the estimate under the modifier really improves. Null = keep.</summary>
     string[] BestOrderAgainst(RunState s, string modifierId)
@@ -2043,7 +2109,7 @@ public sealed class Runner
                 && now.gold - session.GetOfferPrice(ring) >= InterestCap(now) && session.PurchaseError(ring.offerId) == null)
             { Act(CommandKind.Buy, c => c.offerId = ring.offerId); cur.bought.Add("I13"); }
         }
-        powerTag = "mimic"; OptimizeMimic(); KeepAltarRight(); if (Prepared) PrepareForBoss(); powerTag = "preview";
+        powerTag = "mimic"; OptimizeMimic(); KeepAltarRight(); KeepDoublerLeft(); if (Prepared) PrepareForBoss(); powerTag = "preview";
         var end = session.State; cur.goldAfterShop = end.gold; cur.spent = goldIn - end.gold;
     }
 

@@ -104,12 +104,14 @@ namespace DiceCraft.Tests
             }
             return s.id;
         }
-        /// <summary>v1.2: takes back what p1.2.0 gave the sets (v12 RULES_DELTA 4, 5): the shop lists, and of the ladder its dice and its
-        /// submit cell. The numbers are those of v117 RULES_DELTA 4.</summary>
+        /// <summary>v1.2: takes back what p1.2.0 gave the sets (v12 RULES_DELTA 4, 5): the shop lists, the card slots of four sets, and of
+        /// the ladder its dice and its submit cell. The numbers are those of v117 RULES_DELTA 4.</summary>
         public static void PutSets117(GameConfig cfg)
         {
             foreach (var s in cfg.startingSets) { s.submitCapacityDelta = 0; s.shopFocusIds = Array.Empty<string>(); }
-            var ladder = cfg.StartingSet("ladder"); ladder.initialControllerSlots = 4; ladder.maxOrdinaryControllerSlots = 6;
+            foreach (var old in new[] { new { id = "elite", first = 3, most = 5 }, new { id = "ladder", first = 4, most = 6 }, new { id = "pairs", first = 4, most = 6 }, new { id = "gold", first = 3, most = 5 }, new { id = "oct", first = 3, most = 4 } })
+            { var s = cfg.StartingSet(old.id); s.initialControllerSlots = old.first; s.maxOrdinaryControllerSlots = old.most; }
+            var ladder = cfg.StartingSet("ladder");
             ladder.dice = Enumerable.Range(1, 5).Select(low => Die(new[] { low, low, low, low + 1, low + 1, low + 1 }, 1, 4)).ToArray();
         }
         private static StartingSetDie[] Repeat(StartingSetDie die, int count) => Enumerable.Repeat(die, count).ToArray();

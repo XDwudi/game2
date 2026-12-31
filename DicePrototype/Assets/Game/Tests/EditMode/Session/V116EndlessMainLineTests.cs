@@ -178,9 +178,9 @@ namespace DiceCraft.Tests
         /// 42 at D3 for eleven stages. Pinned digests: recorded on 4f23fdb5a before any rule code of M3 changed.</summary>
         public static readonly (uint seed, string difficulty, int stages, string[] held, string name, string digest)[] Recordings =
         {
-            (41u, "D1", 23, new[] { "C112", "C114", "C116" }, "d1-won", "f68f10636b1fceefe7e2798794677894517d99356093a27ab8945a18ceb426d0"),
-            (42u, "D3", 10, null, "d3-eleven", "3cba8b57603adaf128628fa83831487181d3ccac747d214a9b0a01c1ac6ef879"),
-            (43u, "D5", 23, null, "d5-won", "35e828587f10ea42b821fdc149d002864c6404333b6cc543a3882101cc26f970"),
+            (41u, "D1", 23, new[] { "C112", "C114", "C116" }, "d1-won", "f76d1492d65908a95762207f4f2c2aebf1fffc7bc9e9ff5e6e5db3cb84744323"),
+            (42u, "D3", 10, null, "d3-eleven", "cdaa276a2ba0d2d99301a400379d61db7b07f10ff4920327595baac35a51f1e5"),
+            (43u, "D5", 23, null, "d5-won", "6e0aab76456202bb88746e26c3ff7d49af150f92128cd778a9fba5bcd0a72a64"),
         };
 
         /// <summary>
@@ -199,7 +199,7 @@ namespace DiceCraft.Tests
             foreach (var run in logs) if (Sha(run.log) != run.digest) File.WriteAllText(Path.Combine(Path.GetTempPath(), "v116-m3-recorded-" + run.name + ".txt"), run.log);
             // v1.2 (T-203): the d1 run holds a C137, whose star p1.2.0 draws otherwise (3.4). Up to that draw it is the old run.
             Assert.That(P116Recordings.Before(logs[0].log, 809), Is.EqualTo("9905c0172b2b664cbd8e0cd496d23b73172df3e87fbc00aec3729a217ff1af5f"), "the d1-won run before the first star");
-            // The d3 run holds a C50 that is full in the last hands: +30 on the last die, which scores twice there (3.1). The d5 run holds a C76, which adds to the middle die (3.1).
+            // The d3 run holds a C50 that is full in the last hands: +10 on the last die, which scores twice there (3.1). The d5 run holds a C76, which adds to the middle die (3.1).
             Assert.That(P116Recordings.Before(logs[1].log, 4633), Is.EqualTo("741bc0acb6e4c0373c88fc80ace15a8c889a1660783e8016d559507a36e1256d"), "the d3 run before the first hand with C50");
             Assert.That(P116Recordings.Before(logs[2].log, 422), Is.EqualTo("a62ffc37cb535e5f717548c1e730c8500e89412b39c8d92771af9b75d9e1ab6c"), "the d5 run before the first hand with C76");
             string all = string.Join("\n", logs.Select(r => r.log));

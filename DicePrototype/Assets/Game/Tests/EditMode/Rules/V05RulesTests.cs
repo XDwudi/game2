@@ -100,10 +100,10 @@ namespace DiceCraft.Core.Tests
             var s = Snapshot("1,1,1", "BBB", "C10", "base10"); s.equippedControllers = new[] { Card("C10", "base10"), Card("C27", "base10", 2) };
             foreach (var d in s.dice) d.isGold = true;
             var b = ScoreCalculator.Evaluate(s, cfg);
-            // B = 3 x (1 + 15) + 2 x 10 for C27 on the first two dice (v12 RULES_DELTA 3.1) + 2 x 15 for base enchantments = 98.
-            // RULES_DELTA 2: H = trips 5 + blue 1; A = 3 x 0.5 for gold. 98 x 6 x 2.5 = 1470.
-            Assert.That(b.pipContributions, Is.EqualTo(new long[] { 26, 26, 16 })); Assert.That(b.pipSum, Is.EqualTo("68")); Assert.That(b.enchantBaseAdd, Is.EqualTo(30));
-            Assert.That(b.baseTotal, Is.EqualTo("98")); Assert.That(b.score, Is.EqualTo("1470"));
+            // B = 3 x (1 + 15) + 2 x 4 for C27 on the first two dice (v12 RULES_DELTA 3.1; T-234) + 2 x 15 for base enchantments = 86.
+            // RULES_DELTA 2: H = trips 5 + blue 1; A = 3 x 0.5 for gold. 86 x 6 x 2.5 = 1290.
+            Assert.That(b.pipContributions, Is.EqualTo(new long[] { 20, 20, 16 })); Assert.That(b.pipSum, Is.EqualTo("56")); Assert.That(b.enchantBaseAdd, Is.EqualTo(30));
+            Assert.That(b.baseTotal, Is.EqualTo("86")); Assert.That(b.score, Is.EqualTo("1290"));
         }
         [Test]
         public void MultipleMultiplierEnchantmentsUseOneFinalFloor()

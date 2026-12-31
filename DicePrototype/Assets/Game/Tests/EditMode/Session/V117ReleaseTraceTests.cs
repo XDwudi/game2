@@ -70,7 +70,7 @@ namespace DiceCraft.Tests
             Assert.That(session.ActionSequence, Is.EqualTo(i)); Assert.That(i, Is.EqualTo(compared), "commands compared of " + steps.Length);
         }
 
-        /// <summary>What each route is recorded for (brief 2.3), read from the recording; the state hashes above prove it happened.</summary>
+        /// <summary>What each route is recorded for (brief 2.3), read from the recording. The state hashes above prove it for the commands that are compared; the V1.2 recordings (V12ReleaseTraceTests) are compared to the end.</summary>
         [Test] public void EveryRouteShowsWhatItIsRecordedFor()
         {
             P116Recordings.PutSets117(cfg);
@@ -104,15 +104,7 @@ namespace DiceCraft.Tests
 #endif
         }
 
-#if UNITY_EDITOR
-        /// <summary>The player's own reader, command builder, hash and marks (they only exist in the Unity assemblies). The packaged
-        /// replay runs the same code behind the screen.</summary>
-        [TestCaseSource(nameof(Routes))] public void ThePlayersReplayCodeAcceptsTheTrace(string key)
-        {
-            var trace = Read("p117_" + key + ".json");
-            Assert.That(DiceCraft.Verification.Art073CaptureTour.VerifyCoreTrace117(cfg, File.ReadAllText(Repo(Folder + "p117_" + key + ".json")), (string)trace["terminalPhase"], checked((int)(long)trace["finalStage"])),
-                Is.EqualTo(((List<object>)trace["steps"]).Count));
-        }
-#endif
+        // The player's own replay code only plays recordings of its own rules: ThePlayersReplayCodeAcceptsTheTrace runs on those of
+        // p1.2.0 now, in V12ReleaseTraceTests (v12 TEST_CHANGES T-228).
     }
 }

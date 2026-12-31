@@ -38,9 +38,9 @@ namespace DiceCraft.Tests
             // p1.1.3 (RULES_DELTA 6.3): C64 retriggers the first die twice (was once; TEST_CHANGES).
             Assert.That(live.breakdown.retriggerEntries.Length, Is.EqualTo(1)); Assert.That(live.breakdown.pipRetriggers, Is.EqualTo(new[] { 2, 0 }));
             // p1.1.1 (RULES_DELTA 3, 5): C55 adds 12 plus its growth (6) and grows 3 a submission; C70 adds 9 a pool die (5).
-            // p1.2.0 (docs/specs/v12/RULES_DELTA.md 3.1; T-226): C70 puts its 45 on the first die, no longer on the whole hand.
+            // p1.2.0 (docs/specs/v12/RULES_DELTA.md 3.1; T-226): C70 puts its 15 (3 a pool die; T-234) on the first die, no longer on the whole hand.
             Assert.That(live.breakdown.controllerBaseAdds.Select(a => a.abilityId + ":" + a.amount), Is.EqualTo(new[] { "C55:18" }));
-            Assert.That(live.breakdown.pipContributions.Select((x, i) => x - live.breakdown.effectivePips[i]), Is.EqualTo(new long[] { 45, 0 }));
+            Assert.That(live.breakdown.pipContributions.Select((x, i) => x - live.breakdown.effectivePips[i]), Is.EqualTo(new long[] { 15, 0 }));
             Assert.That(live.breakdown.afterScorePlan.growthChanges.Single().delta, Is.EqualTo(3));
             session = Reopen(session, path);
             var restored = session.State.lastSubmission;

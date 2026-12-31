@@ -191,7 +191,7 @@ namespace DiceCraft.Tests
         [Test] public void V117_ASaveCarriesTheTraitOfItsSetAndNothingElse()
         {
             Assert.That(cfg.saveSchemaVersion, Is.EqualTo(14)); Rejected(NewSet("std"), null, x => x.saveSchemaVersion = 13, "an older structure");
-            Rejected(NewSet("std"), GameSession.TraitRejected, x => x.trait = new TraitState { definitionId = "C25" }, "std with a trait"); Rejected(NewSet("red"), GameSession.TraitRejected, x => x.trait = null, "red without one"); Rejected(NewSet("red"), GameSession.TraitRejected, x => x.trait.definitionId = "C89", "red with another"); Rejected(NewSet("red"), GameSession.TraitRejected, x => x.startingSetId = "gold", "the set changed");
+            Rejected(NewSet("std"), GameSession.TraitRejected, x => x.trait = new TraitState { definitionId = "C25" }, "std with a trait"); Rejected(NewSet("red"), GameSession.TraitRejected, x => x.trait = null, "red without one"); Rejected(NewSet("red"), GameSession.TraitRejected, x => x.trait.definitionId = "C89", "red with another"); Rejected(NewSet("red"), GameSession.TraitRejected, x => x.startingSetId = "pairs", "the set changed");
             // What the engine's reader gives back for a null trait: an object that names no card.
             Assert.That(() => EditNormal(NewSet("std"), x => x.trait = new TraitState()), Throws.Nothing); Rejected(NewSet("std"), GameSession.TraitStateRejected, x => { x.trait = new TraitState(); x.trait.state.growth = 100; }, "growth of nothing");
             var plain = NewSet("std"); Assert.That(GameSession.StateHash(EditNormal(plain, x => x.trait = new TraitState()).State), Is.EqualTo(GameSession.StateHash(plain.State)), "the two read the same");

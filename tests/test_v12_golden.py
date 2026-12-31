@@ -87,7 +87,7 @@ class V12GoldenTests(unittest.TestCase):
     def test_rescored_file_holds_exactly_what_changed(self):
         content = json.loads(self.texts[2])
         listed = {(e["source"], e["id"]): e for e in content["entries"]}
-        self.assertEqual((content["entryCount"], 313), (len(listed), len(listed)))
+        self.assertEqual((content["entryCount"], 343), (len(listed), len(listed)))
         checked = 0
         for name in ("GoldenScoresV116.json", "GoldenScoresV117.json"):
             for case in golden.load(golden.DATA / name)["cases"]:
@@ -100,7 +100,7 @@ class V12GoldenTests(unittest.TestCase):
                 self.assertEqual(case["expected"]["score"], entry["oldScore"])
                 self.assertEqual([k for k in now if now[k] != case["expected"][k]], entry["changedFields"], case["id"])
                 self.assertTrue(entry["changedFields"] or entry["changedRecords"], case["id"])
-        self.assertEqual(313, checked)
+        self.assertEqual(343, checked)
         self.assertGreaterEqual(sum("handScore" in e for e in content["entries"]), 30)
         self.assertEqual(([], []), (content["diamondBelowThree"], content["diamondNotFour"]))
 
@@ -155,24 +155,24 @@ class V12GoldenTests(unittest.TestCase):
         for k, base, h, r, m in ((3, 36, 6.5, 2, 1), (4, 48, 9.5, 3, 1), (5, 60, 13.5, 4.5, 2), (6, 72, 19.5, 6, 3), (7, 84, 28.5, 8, 4), (8, 96, 41.5, 11, 5)):
             self.assert_score(int(base * h * r * m), hand([4] * k, ["C69"]))
             self.assert_score(int(base / 3 * 5 * h * r * m), hand([4] * k, ["C69", "C69"]))   # 2-c: twice the retriggers, one factor
-        self.assert_score(2430, hand([4] * 5, ["C146", "C146"]))                             # 20×13.5×6×1.5
+        self.assert_score(2106, hand([4] * 5, ["C146", "C146"]))                             # 20×13.5×6×1.3
         self.assert_score(684, hand([4] * 4, ["C146"]))                                      # 16×9.5×4.5
-        for k, growth in ((2, None), (3, 80), (4, 120), (8, 280)):
+        for k, growth in ((2, None), (3, 80), (4, 100), (8, 180)):
             changes = self.score(hand([4] * k, ["C57"]))["afterScorePlan"]["growthChanges"]
             self.assertEqual([growth] if growth else [], [g["delta"] for g in changes])
 
     def test_hand_formulas_adds_on_one_die(self):
-        for card, cards, pool, want in (("C108", ["C108"], (), [35, 4, 2]), ("C70", ["C70"], (3, 3), [23, 4, 2]), ("C50", ["C50"], (), [5, 4, 32]),
-                                        ("C76", ["C76"], (), [5, 34, 2]), ("C06", ["C06"], (), [17, 16, 14])):
+        for card, cards, pool, want in (("C108", ["C108"], (), [15, 4, 2]), ("C70", ["C70"], (3, 3), [11, 4, 2]), ("C50", ["C50"], (), [5, 4, 12]),
+                                        ("C76", ["C76"], (), [5, 14, 2]), ("C06", ["C06"], (), [11, 10, 8])):
             out = self.score(hand([5, 4, 2], cards, pool))
             self.assertEqual((want, [], str(sum(want))), (out["pipContributions"], out["controllerBaseAdds"], out["score"]), card)
-        self.assertEqual([15, 15, 5, 4], self.score(hand([5, 5, 5, 4], ["C27"]))["pipContributions"])
+        self.assertEqual([9, 9, 5, 4], self.score(hand([5, 5, 5, 4], ["C27"]))["pipContributions"])
         self.assert_score(6, hand([6, 4, 2], ["C108"], modifier="B05"))                      # the first die is sealed: 4+2
-        self.assert_score(137, hand([5, 4, 2], ["C50", "C65"]))                              # 9+32×4
-        self.assert_score(26, hand([5, 4, 2], ["C50"], modifier="B39"))                      # 9+2+15
+        self.assert_score(57, hand([5, 4, 2], ["C50", "C65"]))                               # 9+12×4
+        self.assert_score(16, hand([5, 4, 2], ["C50"], modifier="B39"))                      # 9+2+5
 
     def test_adds_on_one_die_total_the_old_whole_hand_adds(self):
-        """3.1-a: the numbers did not change. Without seals, retriggers and per-die multipliers the score is the one of p1.1.7."""
+        """3.1-a: with the same numbers, and without seals, retriggers and per-die multipliers, the old rule and the new rule give the same score."""
         for card in ("C108", "C70", "C50", "C76", "C06", "C27"):
             for star in (1, 2):
                 for pips in ([5], [5, 4], [5, 5, 4], [2, 2, 6, 6, 1]):

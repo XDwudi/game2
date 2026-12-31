@@ -137,9 +137,9 @@ namespace DiceCraft.Tests
             var start = s.State.processedReceipts.Last();
             Assert.That(start.randomResults.Where(r => r.kind == "DisableRandom").Select(r => r.stream + ":" + r.range + ":" + r.rawTicket + ":" + r.rawValue), Is.EqualTo(new[] { "effect:3:1:" + ids[1] }));
             Assert.That(start.effects.Count(e => e.kind == "ControllerDisabledForHand" && e.sourceId == "B25" && e.detail == ids[1]), Is.EqualTo(1));
-            // Hand 1: C46 +2 and C50 +30 act. p1.1.5 (T-004): (20 + 30) x (12 + 1.5) x 4.5 x (1 + 2) = 9112.5.
+            // Hand 1: C46 +2 and C50 +10 act. p1.1.5 (T-004), v12 (T-234): (20 + 10) x (12 + 1.5) x 4.5 x (1 + 2) = 5467.5.
             s = Force(s, Fours, "red"); var first = Do(s, CommandKind.Submit).receipt;
-            Assert.That(first.score, Is.EqualTo("9112")); Assert.That(first.submission.snapshot.disabledControllerIds, Is.EqualTo(new[] { ids[1] }));
+            Assert.That(first.score, Is.EqualTo("5467")); Assert.That(first.submission.snapshot.disabledControllerIds, Is.EqualTo(new[] { ids[1] }));
             Assert.That(s.State.hand.disabledControllerIds, Is.EqualTo(new[] { ids[2] }), "the next hand draws again");
             Assert.That(first.effects.Count(e => e.kind == "ControllerDisabledForHand" && e.detail == ids[2]), Is.EqualTo(1));
             // Hand 2 without C50. p1.1.5 (T-004): 20 x 13.5 x 4.5 x 3 = 3645.

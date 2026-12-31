@@ -31,13 +31,13 @@ namespace DiceCraft.Core.Tests
             yield return Case("C03", "hit", "4,4", "BB", 30, expectedColors: "RB");    // (4 x 2 + 4) x 2.5
             yield return Case("C03", "not-equipped", "4,4", "BB", 28, equipped: false, expectedColors: "BB"); // 8 x (2.5 + 1)
             yield return Case("C03", "boundary-single", "2", "B", 10, expectedColors: "R"); // (2 x 2) x (1 + 1.5)
-            // RULES_DELTA 4.4: C06 always adds 12 to B per distinct pip, even with only two kinds.
-            yield return Case("C06", "hit", "1,2,3,4", "RBBR", 58)
-                .SetName("V115_CONTENT-C06-four-distinct");                            // (10 + 4 x 12) x 1
-            yield return Case("C06", "miss-two-distinct", "1,1,2", "RBB", 70)
-                .SetName("V115_CONTENT-C06-two-distinct");                             // (4 + 2 x 12) x 2.5
-            yield return Case("C06", "boundary-duplicate-with-four-distinct", "1,2,3,3,4", "RBBBR", 152)
-                .SetName("V115_CONTENT-C06-duplicate-with-four-distinct");              // floor((13 + 4 x 12) x 2.5)
+            // v12 RULES_DELTA 3.1 (T-234): C06 adds 6 on the first die of each distinct pip, even with only two kinds.
+            yield return Case("C06", "hit", "1,2,3,4", "RBBR", 34)
+                .SetName("V115_CONTENT-C06-four-distinct");                            // (10 + 4 x 6) x 1
+            yield return Case("C06", "miss-two-distinct", "1,1,2", "RBB", 40)
+                .SetName("V115_CONTENT-C06-two-distinct");                             // (4 + 2 x 6) x 2.5
+            yield return Case("C06", "boundary-duplicate-with-four-distinct", "1,2,3,3,4", "RBBBR", 92)
+                .SetName("V115_CONTENT-C06-duplicate-with-four-distinct");              // floor((13 + 4 x 6) x 2.5)
             yield return Case("C08", "hit", "3", "B", 18);                             // 3 x (1 + 1) x (1 + 2)
             yield return Case("C08", "miss-full", "1,2,3,4,6", "RBBRB", 16);
             yield return Case("C08", "boundary-one-empty-slot", "2,2,3,3", "BBBB", 150); // 10 x (4 + 1) x (1 + 2)
@@ -111,8 +111,8 @@ namespace DiceCraft.Core.Tests
             yield return Copies("C02", 2, "multiplier-per-copy", "2,3", "BB", 90);
             // Per-die adds add per copy: floor((1 + 15 + 15) x (1 + 1.5)).
             yield return Copies("C10", 2, "die-add-per-copy", "1", "R", 77);
-            // Whole-hand base adds add per copy: (2 + 2 + 20 + 20) x (2.5 + 1).
-            yield return Copies("C27", 2, "base-add-per-copy", "2,2", "BB", 154);
+            // C27 adds 4 on each die of the pair, per copy (v12 RULES_DELTA 3.1; T-234): (2 + 2 + 8 + 8) x (2.5 + 1).
+            yield return Copies("C27", 2, "base-add-per-copy", "2,2", "BB", 70);
             // C64 retriggers twice per copy: 6 x (1 + 2 + 2) x (1 + 1).
             yield return Copies("C64", 2, "retrigger-per-copy", "6", "B", 60);
             // The middle die counts 1 + 2 + 2 times: (1 + 2 x 5 + 3) x (1 + 1).

@@ -32,8 +32,8 @@ namespace DiceCraft.Tests
 
         private IEnumerator ReplaySmoke117(string set, string mark)
         {
-            string name = "p117_D1_" + set + (set == "oct" ? "_main" : "_through-three") + ".json";
-            string json = File.ReadAllText(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v119", "balance", name))).Replace("\r\n", "\n");
+            string name = "p120_D1_" + set + (set == "oct" ? "_main" : "_through-three") + ".json";
+            string json = File.ReadAllText(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "evidence", "v12", "balance", name))).Replace("\r\n", "\n");
             var trace = JsonUtility.FromJson<SmokeTrace117>(json);
             int last = mark == null ? Array.FindIndex(trace.steps, s => s.kind == "LeaveShop") : Array.FindIndex(trace.steps, s => s.marks != null && s.marks.Contains(mark));
             Assert.That(last, Is.GreaterThan(5), name);

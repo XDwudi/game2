@@ -4,7 +4,7 @@
 
 ## 1 跟着规则改的既有断言（C#）
 
-规则宿主改了 12 个文件，会话宿主改了 19 个文件。
+规则宿主改了 13 个文件，会话宿主改了 19 个文件。
 
 | 编号 | 测试 | 改前 | 改后 | 依据 |
 | --- | --- | --- | --- | --- |
@@ -12,16 +12,19 @@
 | T-202 | `P116Recordings`（重放旧录制的帮手） | 把 p1.1.7 的状态还原成 p1.1.6 再比 | 把 p1.2.0 的状态还原再比：去掉 `itemsUsedUp`，补回两个已删的计分字段（都是 0），`inventoryCount` 减去本关用掉的件数。新增 `StateHash117`、`PutSets117`、`Changed`（23 张）、`HoldsAChangedCard`、`Before`。`SessionTestSupport.commandCounter` 改成子类可见。用到它的四个文件跟着改调用 | 1、7、8 |
 | T-203 | 脚本整局的摘要：`V116DiamondSessionTests`、`V116EndlessMainLineTests`、`V116StartingSetSessionTests` | 整局摘要等于 V1.1.6 的旧值 | 有改动卡牌参与的整局换成新摘要，见 1.1；同时新增一条：这张卡出手之前的部分，仍等于旧值 | 2、3 |
 | T-204 | 旧整局录制：`V116ReleaseTraceTests`、`V117ReleaseTraceTests` | 每一步都和录制相同 | 比到“第一次持有改动卡牌”那条命令为止，见 1.2。`V117ReleaseTraceTests` 在 p1.1.7 的骰组上重放，录制清单的配置摘要改成绑定 V1.1.9 发布时的那一个 | 2、3、4 |
-| T-205 | `V09SessionTests`，红火成长 | 成长 80→160、160→320；得分 10099、1335 | 成长按红组颗数多涨；得分 12225、1799 | 2-e |
-| T-206 | `V09SessionTests`，精雕细琢 | 整手基础分 +30 | 正中间那颗 +30 | 3.1 |
+| T-205 | `V09SessionTests`，红火成长 | 成长 80→160、160→320；得分 10099、1335 | 成长按红组颗数多涨，80→120、160→240；得分 11162、1567 | 2-e |
+| T-206 | `V09SessionTests`，越挫越勇 | 整手基础分 +30 | 正中间那颗 +10 | 3.1 |
 | T-207 | `V10SessionTests`，稳稳乘数在成长卡左边 | 成长 {3, 3} | 成长 {3, 6} | 3.6 |
 | T-208 | `V111StageTests`、`V117DiceSessionTests`，客串明星 | 从各种骰子都有的点数里抽；候选 6、8、8 个 | 从骰面最多的点数里抽；明星 4→3，候选 6、6、8 个 | 3.4 |
 | T-209 | `V115ChainEventSessionTests`，水涨船高 | 买卡、过关等成长不算：0、0、0 | 25、50、50；测试改名 | 3.7 |
 | T-210 | 阶梯骰组：`V116RulesTests`、`V116StartingSetRulesTests`、`V117DieKindTests`、`V116StartingSetSessionTests`、`V117TraitSessionTests` | 相邻两点的五颗骰子；栏位 4，最多 6；提交栏 5 | 1/6、2/3、2/3、4/5、4/5；栏位 3，最多 5；提交栏 6 | 4 |
-| T-211 | 加到一颗骰子上的六张：`V05RulesTests`、`V111ScoringTests`、`V115BoundaryTests`、`V112BossModifierTests`、`V116RulesTests` | 记在整手加分里 | 记在那颗骰子上。例：对穿肠每颗的计分 26、26、16；鹤立鸡群的那颗 124；首领 B39 的样例 36、9、24。那颗骰子没有再计也没有倍数时，整手总分不变 | 3.1 |
+| T-211 | 加到一颗骰子上的六张：`V05RulesTests`、`V111ScoringTests`、`V115BoundaryTests`、`V112BossModifierTests`、`V116RulesTests` | 记在整手加分里 | 记在那颗骰子上。例：对穿肠每颗的计分 20、20、16；首领 B39 的样例 36、6、11。每张卡现在的数字见 T-234 | 3.1 |
 | T-212 | 多一个再计：`ControllerScoreTests`、`ScoreExplanationTests`、`V111ScoringTests`、`V117ScoreTests` | 小头大用 8；792；2000、2800；245；28、62；32、100 | 17；1584（多一行再计）；3200、4000；735；31、87；45、200。一条测试改名 | 3.2 |
 | T-213 | 一条龙的长顺子：`V111ScoringTests`、`V117ScoreTests` | 4620、3780、7700、6160、10800 | 9240、7560、23100、18480、43200 | 2-a |
-| T-214 | 旧黄金样例：`V113GoldenTests`、`V116RulesTests`、`V117GoldenTests`、`V117ReferenceTests`、`V117GoldenFunctionTests` | 旧样例逐例等于旧值 | 用到 23 张卡的 313 例换成重算值（247 例旧库、66 例 V1.1.7），重算值由独立参考给出，放在 `GoldenRescoredV12.json`；其余逐例仍等于旧值。客串明星的 SP-03、SP-04、SP-07 作废，候选变成 6 个 | 2、3；10 的 R-14 |
+| T-214 | 旧黄金样例：`V113GoldenTests`、`V116RulesTests`、`V117GoldenTests`、`V117ReferenceTests`、`V117GoldenFunctionTests` | 旧样例逐例等于旧值 | 用到 23 张卡的 343 例换成重算值（272 例旧库、71 例 V1.1.7），重算值由独立参考给出，放在 `GoldenRescoredV12.json`；其余逐例仍等于旧值。客串明星的 SP-03、SP-04、SP-07 作废，候选变成 6 个 | 2、3；10 的 R-14 |
+| T-234 | 校准后的 9 张卡（C06、C27、C50、C70、C76、C108、C137、C146、C57）：规则、会话、表现层和 PlayMode（`V10PlayModeTests`、`V114Cp1PairPlayModeTests`）里所有用到它们的手算值 | 方案的数字：每颗点数 +12、+10；末颗 +30；首颗点数 ×6、留池 ×9；正中 ×15；客串明星每颗 +2；锦上添红 ×1.5；红火每颗 +0.4 | 校准后的数字：+6、+4；+10；点数 ×2、留池 ×3；×5；+1；×1.3；+0.2。每个值都按规则重新手算，断言的种类和条数不变 | 2、3.1、3.4 的数值表；[CALIBRATION.md](CALIBRATION.md) |
+| T-235 | 校准后的栏位：`V117TraitViewTests`、`V116NewRunViewTests`、`V116RulesTests`、`V117DieKindTests`、`V116StartingSetSessionTests`、`V117TraitSessionTests`、`P116Recordings`、PlayMode `V117NewRunPlayModeTests` | 精兵 3→5、成双 4→6、黄金 3→5、八面 3→4 | 精兵 2→4、成双 3→5、黄金 2→5、八面 2→4。旧录制仍在旧栏位上重放（`PutSets117`）。“换了骰组的存档要被拒”一例改用成双骰组：黄金现在先被栏位检查拒掉，测不到原来那一条。“上限低于开局要被拒”一例用八面骰组，上限从 2 改成 1，因为它的开局变成 2 | 4 的骰组表；[CALIBRATION.md](CALIBRATION.md) |
+| T-236 | 校准后的商店名单：`test_v12_config` 的 `LISTS` 和最短长度，`v12_golden.py` 的骰组表和函数样例 | 精兵 6 张、八面 7 张；名单最少 5 张 | 按 RULES_DELTA 第 4 节的表；名单最少 4 张。**这是唯一一条放宽的断言。**下限 4 张是 7-b 写的，游戏的配置检查也按 4 张 | 4 的骰组表、7-b |
 
 ### 1.1 整局摘要（T-203）
 
@@ -29,12 +32,12 @@
 
 | 整局 | 旧摘要 | 新摘要 | 从哪一行起不同 | 是哪张卡 |
 | --- | --- | --- | --- | --- |
-| economy | `7dc553f2…` | `00705c88…` | 3584 | 客串明星 |
-| d1-won | `c388c12f…` | `f68f1063…` | 809 | 客串明星 |
-| d3-eleven | `8b91ff4d…` | `3cba8b57…` | 4633 | 鹤立鸡群 |
-| d5-won | `b0f79260…` | `35e82858…` | 422 | 精雕细琢 |
-| 骰组测试 d1 | `2436808a…` | `30880372…` | 306 | 对穿肠 |
-| 骰组测试 d5 | `7e09e8ce…` | `5d3f2268…` | 649 | 精雕细琢 |
+| economy | `7dc553f2…` | `7fe6a025…` | 3584 | 客串明星 |
+| d1-won | `c388c12f…` | `f76d1492…` | 809 | 客串明星 |
+| d3-eleven | `8b91ff4d…` | `cdaa276a…` | 4633 | 稳稳分数 |
+| d5-won | `b0f79260…` | `6e0aab76…` | 422 | 越挫越勇 |
+| 骰组测试 d1 | `2436808a…` | `0dcb70d2…` | 306 | 对穿肠 |
+| 骰组测试 d5 | `7e09e8ce…` | `011d49b9…` | 649 | 越挫越勇 |
 | 骰组测试 practice | `ca5cdcf2…` | 不变 | — | — |
 
 完整的 64 位摘要写在测试里。骰组测试的后两局原来接着前一局的命令编号录，现在前一局变长了，所以从录制时的编号起跑（`From(304, …)`、`From(639, …)`）。
@@ -64,8 +67,14 @@
 
 | 编号 | 测试 | 改前 | 改后 | 依据 |
 | --- | --- | --- | --- | --- |
-| T-226 | `V09PersistenceTests.SAVE_V09_GrowthPool…`（只在 Unity 里跑） | 板凳深度的 45 分记在整手加分里 | 记在第一颗骰子上：两颗骰子的加分是 45、0 | 3.1 |
+| T-226 | `V09PersistenceTests.SAVE_V09_GrowthPool…`（只在 Unity 里跑） | 板凳深度的 45 分记在整手加分里 | 记在第一颗骰子上：两颗骰子的加分是 15、0（留池每颗 3 分，见 T-234） | 3.1 |
 | T-227 | `V10PersistenceTests.SAVE_V11_SameNameCopies…`（只在 Unity 里跑） | 两张积少成多各长 3：13、3 | 第二张在稳稳乘数右边，长 6：13、6 | 3.6 |
+| T-228 | `V117ReleaseTraceTests.ThePlayersReplayCodeAcceptsTheTrace`（9 条，只在 Unity 里跑） | 玩家程序里的重放代码接受 V1.1.9 的录制 | 同样的断言移到 `V12ReleaseTraceTests`，用 V1.2 的录制。重放代码只接受自己这一版规则的录制 | 1 |
+| T-229 | PlayMode 三处：`V115DifficultyPlayModeTests`、`V15SettlementPlayModeTests`、`V117ReleaseReplaySmokePlayModeTests` | 打开 V1.1.9 的录制 | 打开 V1.2 的录制，断言不变 | 1 |
+| T-230 | PlayMode `V09PlayModeTests.PLAY_V09_HandScreenShowsGrowth…` | 板凳深度的 45 分记在整手加分里 | 记在第一颗骰子上（5 颗留池骰 × 配置里的每颗分数），整手加分里没有它 | 3.1 |
+| T-231 | PlayMode `V114Cp1PairPlayModeTests`，锦上添红的首句 | 有红组时，红组按多 1 颗算。 | 红组按多 1 颗算；有 6 颗以上时，得分 ×1.3。 | 2-d |
+| T-232 | PlayMode `V117TraitPlayModeTests.TraitHands117`，阶梯骰组触发的一手（三处测试共用） | 骰面 1 1 1 1 1，旧骰子上是 1 2 3 4 5 | 骰面 1 1 4 1 4，新骰子上是 1 2 3 4 5 | 4 |
+| T-233 | `V117DieKindTests`，能不能当骰组特性 | 没有查红火 | 加查一张，不可以：第 4 颗红骰起，它一次长的不是整步，存档检查不接受 | 2-e |
 | T-215 | `test_v118_config`、`test_v118_rules` | 绑定正在用的两份配置 | 绑定 V1.1.9 发布的两份（写死 SHA-256）。同一批检查由新的 `test_v12_config` 在正在用的配置上再跑一遍 | 1 |
 | T-216 | `test_v117_golden` | 参考读正在用的配置 | 读 p1.1.7 最后发布的那份；样例文件仍要求逐字节相同 | 1 |
 | T-223 | `test_v119_delivery` | 和正在用的工程比对版本标识、构建名、玩家说明、配置 | 和 V1.1.9 发布的那个提交比对（`f186e30a`），断言不变。正在用的工程由新的 `test_v12_delivery` 检查 | 1 |
@@ -80,17 +89,21 @@
 | `Rules/V12ScoreTests` | 23 张卡逐条规则，手算值，约 150 行 |
 | `Rules/V12GoldenTests` | 独立参考的 594 例逐例比对；提交栏格数 30 例；重算样例的范围 |
 | `Session/V12LinkSessionTests` | 联动卡在真实对局里：成长、客串明星、用掉的道具、存档 |
-| `Session/V12SetSessionTests` | 六套骰组的商店偏向、阶梯骰组的提交栏 |
+| `Session/V12SetSessionTests` | 六套骰组的商店偏向（主线和无尽）、阶梯骰组的提交栏 |
 | `Session/V12GoldenFunctionTests` | 独立参考的 121 条函数样例。除了商店候选池，都在真实对局里走出来 |
 | `tests/test_v12_config.py` | 正在用的配置等于生成器输出；除 23 张卡、骰组和版本号外没有别的差别；新文字里的数字由参数算出 |
 | `tests/test_v12_golden.py` | 独立参考自己的检查 |
+| `Session/V12ReleaseTraceTests`、`tests/test_v12_replay.py` | V1.2 的九局录制：每一步的状态都能重放，录制绑定正在用的配置 |
+| `Info119Tests.V12_ANumberThatLiesOnDiceLooksLikeOne` | 加在一颗骰子上的数字，图标和颜色跟计分一致 |
+| `tests/test_v12_delivery.py` | V1.2 的版本标识、构建名、玩家说明和发布流程 |
 
-## 4 对拍结果（2026-12-30）
+## 4 对拍结果（2026-12-31，校准后的数值）
 
 - 独立参考只看规则文本写成，没有读游戏代码。
 - 提交到仓库的 594 例：0 差异。
-- 另外随机生成的 36,000 手：0 差异，满足 R-15（至少 30,000 手）。大批量文件不进仓库，SHA-256 是 `c96c8435ac17bbd5529576c7ed0ce209412a8e0d3e97b9b084bbdd60ade496bc`。
-- 规则宿主 5,813/5,813，会话宿主 927/927。
+- 另外随机生成的 36,000 手：0 差异，满足 R-15（至少 30,000 手）。大批量文件不进仓库，SHA-256 是 `5013d894f971bbf07c4181e48b04df4adb4e066c9652fb78aa7acc75841c6945`。
+- 校准前的数值在 2026-12-30 也对过一次，同样是 0 差异。
+- 规则宿主 5,813/5,813，会话宿主 928/930，表现层宿主 3,037/3,037。会话宿主没过的 2 项要读 V1.2 的整局录像，录像在校准定稿后录。
 - 参考留下的 15 条读法全部和实现一致，已写进 RULES_DELTA 第 11 节。
 
-没有跑：表现层测试、Unity 编辑器测试、PlayMode。这些在文字和界面改完以后跑。
+没有跑：PlayMode。冻结前跑。

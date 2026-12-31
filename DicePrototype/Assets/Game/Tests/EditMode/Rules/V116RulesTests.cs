@@ -59,7 +59,7 @@ namespace DiceCraft.Core.Tests
             Assert.That(cfg.startingSets[3].dice[0].faces.Select(f => f.pipValue), Is.EqualTo(new[] { 1, 1, 1, 6, 6, 6 })); Assert.That(cfg.startingSets.All(s => s.startControllerIds.Length == 0), Is.True); // T-210 (RULES_DELTA v12 4)
             Assert.That(cfg.startingSets[1].dice[0].faces.Select(f => f.colorId), Is.EqualTo(new[] { "red", "red", "blue", "red", "blue", "blue" }));
             Assert.That(cfg.startingSets.All(s => s.colorLevels.all_blue == 0 && s.colorLevels.all_red == 0 && s.rollsPerHandDelta == 0), Is.True);
-            Assert.That(cfg.startingSets.Select(s => s.initialControllerSlots + "/" + s.maxOrdinaryControllerSlots), Is.EqualTo(new[] { "5/7", "3/5", "3/5", "3/5", "4/6", "3/5", "3/4" })); // T-210
+            Assert.That(cfg.startingSets.Select(s => s.initialControllerSlots + "/" + s.maxOrdinaryControllerSlots), Is.EqualTo(new[] { "5/7", "3/5", "2/4", "3/5", "3/5", "2/5", "2/4" })); // T-210, T-235
             // g = 4, q = 1: W6 calibration of 2026-12-18 (TEST_CHANGES E-01; the CP0 initial value was 200 / 110).
             Assert.That(cfg.endless.growth100, Is.EqualTo(400)); Assert.That(cfg.endless.growthStep100, Is.EqualTo(100)); Assert.That(cfg.endless.excludedModifierIds, Is.EqualTo(new[] { "B31" }));
         }
@@ -205,19 +205,19 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V116_Scoring_SeveralEnchantmentsOnOneCardEachCountOnceAndSilenceRemovesThem()
         {
-            // 11-b: a diamond C50 (base +120) with base10 (+15) and mult2 (+1.5): one die of 4 pips, scatter x1, all blue x1 -> H = 2.
-            // Base 4 + 120 + 15 = 139; x2 (hand) x (1 + 1.5) = 695.
+            // 11-b: a diamond C50 (base +40; v12 3.1, T-234) with base10 (+15) and mult2 (+1.5): one die of 4 pips, scatter x1, all blue x1 -> H = 2.
+            // Base 4 + 40 + 15 = 59; x2 (hand) x (1 + 1.5) = 295.
             var snapshot = new SubmissionSnapshot
             {
                 capacity = 5, ordinaryControllerSlots = 5, dice = new[] { new SubmissionDie { dieId = "D001", faceId = "F01", currentPip = 4, currentColor = "blue", permanentSixFaceSum = 21 } },
                 equippedControllers = new[] { Card("C50", 1, 2, "slotless", "base10", "mult2", "roll1") }, debug = true
             };
             var score = ScoreCalculator.Evaluate(snapshot, cfg);
-            Assert.That(score.pipContributions, Is.EqualTo(new long[] { 124 })); Assert.That(score.enchantBaseCount, Is.EqualTo(1)); Assert.That(score.enchantBaseAdd, Is.EqualTo(15)); Assert.That(score.enchantAdditiveCount, Is.EqualTo(1));
-            Assert.That(score.additiveTotal100, Is.EqualTo(150)); Assert.That(score.baseTotal, Is.EqualTo("139")); Assert.That(score.score, Is.EqualTo("695"));
+            Assert.That(score.pipContributions, Is.EqualTo(new long[] { 44 })); Assert.That(score.enchantBaseCount, Is.EqualTo(1)); Assert.That(score.enchantBaseAdd, Is.EqualTo(15)); Assert.That(score.enchantAdditiveCount, Is.EqualTo(1));
+            Assert.That(score.additiveTotal100, Is.EqualTo(150)); Assert.That(score.baseTotal, Is.EqualTo("59")); Assert.That(score.score, Is.EqualTo("295"));
             Assert.DoesNotThrow(() => ScoreExplanation.Build(snapshot, score, cfg), "the step-by-step explanation rebuilds the same score");
             snapshot.modifierId = cfg.bossModifiers.First(m => m.effects.Length == 1 && m.effects[0] == "EnchantSilence").id; score = ScoreCalculator.Evaluate(snapshot, cfg);
-            Assert.That(score.enchantBaseCount, Is.Zero); Assert.That(score.enchantAdditiveCount, Is.Zero); Assert.That(score.baseTotal, Is.EqualTo("124")); Assert.That(score.score, Is.EqualTo("248"));
+            Assert.That(score.enchantBaseCount, Is.Zero); Assert.That(score.enchantAdditiveCount, Is.Zero); Assert.That(score.baseTotal, Is.EqualTo("44")); Assert.That(score.score, Is.EqualTo("88"));
         }
 
         // ---- RULES_DELTA 7-d: the red group note of the score explanation (M1B-2) ----

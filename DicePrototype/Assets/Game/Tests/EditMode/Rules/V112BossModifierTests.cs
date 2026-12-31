@@ -149,18 +149,18 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_BaseAddHalf_HalvesEachAddRoundedDownAndKeepsPipsMultipliersAndTheRollBonus()
         {
-            // 1 (glass), 4, 4 all blue: H = pair 2.5 + blue 1. Cards C10 (+15 on a 1), C17 (+9 on 1-3), C27 (+10 on
-            // each of the first two dice of a paired pip), C50 (+30 on the last die) with a base enchantment (+15).
-            // Without the boss: die 1 = (1 + 15 + 9) x 3 = 75; base 75 + 14 + 44 + 15 = 148; 148 x (2.5 + 1) = 518.
-            // With it: die 1 = (1 + 7 + 4) x 3 = 36; base 36 + (4 + 5) + (4 + 5 + 15) + 7 = 76; 76 x (2.5 + 1) = 266.
+            // 1 (glass), 4, 4 all blue: H = pair 2.5 + blue 1. Cards C10 (+15 on a 1), C17 (+9 on 1-3), C27 (+4 on
+            // each of the first two dice of a paired pip), C50 (+10 on the last die) with a base enchantment (+15); v12 3.1, T-234.
+            // Without the boss: die 1 = (1 + 15 + 9) x 3 = 75; base 75 + 8 + 18 + 15 = 116; 116 x (2.5 + 1) = 406.
+            // With it: die 1 = (1 + 7 + 4) x 3 = 36; base 36 + (4 + 2) + (4 + 2 + 5) + 7 = 60; 60 x (2.5 + 1) = 210.
             var cards = new[] { Card("C10", 1), Card("C17", 2), Card("C27", 3), Card("C50", 4, "base10") };
-            Assert.That(Score(Snap("1Bx,4B,4B", "", cards)).score, Is.EqualTo("518"));
+            Assert.That(Score(Snap("1Bx,4B,4B", "", cards)).score, Is.EqualTo("406"));
             var s = Snap("1Bx,4B,4B", "B39", cards); var b = Score(s);
-            Assert.That(b.pipContributions, Is.EqualTo(new long[] { 36, 9, 24 }));
-            Assert.That(b.enchantBaseAdd, Is.EqualTo(7)); Assert.That(b.baseTotal, Is.EqualTo("76")); Assert.That(b.score, Is.EqualTo("266"));
+            Assert.That(b.pipContributions, Is.EqualTo(new long[] { 36, 6, 11 }));
+            Assert.That(b.enchantBaseAdd, Is.EqualTo(7)); Assert.That(b.baseTotal, Is.EqualTo("60")); Assert.That(b.score, Is.EqualTo("210"));
             var trace = ScoreExplanation.Build(s, b, cfg);
             Assert.That(trace.dice[0].steps.Select(x => x.kind + ":" + x.operand + ":" + (x.note ?? "")), Is.EqualTo(new[] { "contribution:7:B39", "contribution:4:B39", "glass:3:" }));
-            Assert.That(trace.dice[2].steps.Select(x => x.sourceId + ":" + x.operand + ":" + (x.note ?? "")), Is.EqualTo(new[] { "C27:5:B39", "C50:15:B39" }));
+            Assert.That(trace.dice[2].steps.Select(x => x.sourceId + ":" + x.operand + ":" + (x.note ?? "")), Is.EqualTo(new[] { "C27:2:B39", "C50:5:B39" }));
             Assert.That(trace.global.Where(x => x.kind == "controller_base" || x.kind == "enchantment_base").Select(x => x.operand + ":" + x.note), Is.EqualTo(new[] { "7:B39" }));
         }
 
@@ -198,10 +198,10 @@ namespace DiceCraft.Core.Tests
             // C94 adds the printed opposite pip of the face that is up. A 1 is up (opposite 6): it reads 6 and adds 6 -> 12.
             var mirror = Score(Snap("1B", "B40", Card("C94", 1)));
             Assert.That(mirror.pipContributions, Is.EqualTo(new long[] { 12 })); Assert.That(Score(Snap("1B", "", Card("C94", 1))).pipContributions, Is.EqualTo(new long[] { 7 }));
-            // C137 sees the flipped 6: one match adds 2 and retriggers once (RULES_DELTA 4.4).
+            // C137 sees the flipped 6: one match adds 1 and retriggers once (RULES_DELTA 4.4, v12 3.4; T-234).
             var star = Card("C137", 1); star.state.starPip = 6;
             var matched = Score(Snap("1B", "B40", star));
-            Assert.That(matched.additiveEntries.Any(e => e.abilityId == "C137" && e.amount100 == 200), Is.True);
+            Assert.That(matched.additiveEntries.Any(e => e.abilityId == "C137" && e.amount100 == 100), Is.True);
             Assert.That(matched.pipRetriggers, Is.EqualTo(new[] { 1 }));
         }
 

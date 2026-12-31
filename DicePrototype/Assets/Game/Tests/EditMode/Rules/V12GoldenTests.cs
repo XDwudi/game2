@@ -53,7 +53,7 @@ namespace DiceCraft.Core.Tests
         /// <summary>The older cases themselves are compared by V113GoldenTests and V117GoldenTests; here only what was put in.</summary>
         [Test] public void V12_TheRescoredCasesAreThoseOfTheChangedCards()
         {
-            Assert.That((string)V12Golden.Rescored["configVersion"], Is.EqualTo(V12Golden.Version)); Assert.That(new[] { "GoldenScoresV116.json", "GoldenScoresV117.json" }.Select(f => V12Golden.Entries(f).Length), Is.EqualTo(new[] { 247, 66 }));
+            Assert.That((string)V12Golden.Rescored["configVersion"], Is.EqualTo(V12Golden.Version)); Assert.That(new[] { "GoldenScoresV116.json", "GoldenScoresV117.json" }.Select(f => V12Golden.Entries(f).Length), Is.EqualTo(new[] { 272, 71 }));
             Assert.That(V12Golden.Entries("GoldenScoresV116.json").Length + V12Golden.Entries("GoldenScoresV117.json").Length, Is.EqualTo(V113Golden.List(V12Golden.Rescored["entries"]).Count)); Assert.That(V113Golden.List(V12Golden.Rescored["superseded"]).Count, Is.EqualTo(3));
             foreach (var e in V12Golden.Entries("GoldenScoresV116.json"))
             {

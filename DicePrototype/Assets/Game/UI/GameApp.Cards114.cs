@@ -97,7 +97,7 @@ namespace DiceCraft
                 for (int i = 0; i < steps; i++) tint = Color.Lerp(tint, Color.black, .05f);
                 return tint;
             }
-            if (text.StartsWith("每颗") || text.StartsWith("基础分") || text.StartsWith("末颗")) return UiKit.Blue;
+            if (InfoIcon119.OnDice(text) || text.StartsWith("基础分")) return UiKit.Blue;
             if (text.StartsWith("加成") || text.StartsWith("每剩1次投掷")) return UiKit.Violet; // v1.1.5: 见好就收 is an additive card
             if (text.StartsWith("得分") || text.StartsWith("金币") || text.StartsWith("卖价")) return UiKit.Gold;
             if (text.StartsWith("再计")) return UiKit.Teal;

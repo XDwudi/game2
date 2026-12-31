@@ -121,15 +121,15 @@ namespace DiceCraft.Tests
 
         [Test] public void V09_PoolCardsScoreFromTheDiceLeftBehind()
         {
-            // p1.1.1: submit 6,6 blue; leave 6,5,1 in the pool. C70: +9 x 3. C72: +(6+5+1) x 3. C71: x1.5 for the one pool six.
+            // p1.1.1: submit 6,6 blue; leave 6,5,1 in the pool. C70: +3 x 3 (v12 3.1; T-234). C72: +(6+5+1) x 3. C71: x1.5 for the one pool six.
             // C74: pool 3 >= 2 submitted, bonus +4 and, since p1.1.5 (RULES_DELTA 4.2; TEST_CHANGES T-006), x1.5.
             var s = Selecting(new[] { 6, 6, 6, 5, 1 }, null, new[] { "C70", "C72", "C71", "C74" }, 2);
             Do(s, CommandKind.Submit);
             var b = s.State.lastSubmission.breakdown;
-            Assert.That(b.baseTotal, Is.EqualTo((12 + 27 + 36).ToString()));
+            Assert.That(b.baseTotal, Is.EqualTo((12 + 9 + 36).ToString()));
             Assert.That(b.controllerMultiplierNumerator, Is.EqualTo("9")); Assert.That(b.controllerMultiplierDenominator, Is.EqualTo("4"));
-            // p1.1.5: 75 x (pair 2.5 + all-blue 1) x (1 + 4) x 3/2 x 3/2 = 2953.125
-            Assert.That(b.score, Is.EqualTo("2953"));
+            // p1.1.5: 57 x (pair 2.5 + all-blue 1) x (1 + 4) x 3/2 x 3/2 = 2244.375
+            Assert.That(b.score, Is.EqualTo("2244"));
         }
 
         [Test] public void V09_SubmitGrowthUsesTheOldValueThenGrowsAndC54HalvesOnADifferentHand()
@@ -141,18 +141,18 @@ namespace DiceCraft.Tests
             // p1.1.5 (T-004): (20 + 12) x (12 + 1.5) x 4.5 x (1 + 1 + 1) x 1.25 = 7290; every growth card still at its start value.
             Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("7290"));
             Assert.That(Growth(s, "C55"), Is.EqualTo(3)); Assert.That(Growth(s, "C54"), Is.Zero, "No previous hand: C54 stays at x1.25.");
-            Assert.That(Growth(s, "C56"), Is.Zero, "Red dice were submitted."); Assert.That(Growth(s, "C57"), Is.EqualTo(160), "v1.2 (2-e; T-205): five red dice, 0.8 + 2 x 0.4");
+            Assert.That(Growth(s, "C56"), Is.Zero, "Red dice were submitted."); Assert.That(Growth(s, "C57"), Is.EqualTo(120), "v1.2 (2-e; T-205, T-234): five red dice, 0.8 + 2 x 0.2");
 
             s = Force(s, Fours, "red"); Do(s, CommandKind.Submit);
-            // v1.2 (T-205): (20 + 15) x 13.5 x 4.5 x (1 + 1 + 2.6) x 1.25 = 12225.9. C54 only grows after this hand.
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("12225"));
-            Assert.That(Growth(s, "C55"), Is.EqualTo(6)); Assert.That(Growth(s, "C54"), Is.EqualTo(10)); Assert.That(Growth(s, "C57"), Is.EqualTo(320));
+            // v1.2 (T-205, T-234): (20 + 15) x 13.5 x 4.5 x (1 + 1 + 2.2) x 1.25 = 11162.8. C54 only grows after this hand.
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("11162"));
+            Assert.That(Growth(s, "C55"), Is.EqualTo(6)); Assert.That(Growth(s, "C54"), Is.EqualTo(10)); Assert.That(Growth(s, "C57"), Is.EqualTo(240));
 
             s = Force(s, new[] { 6, 6, 5, 5, 3 }, "blue"); var result = Do(s, CommandKind.Submit);
-            // v1.2 (T-205): (25 + 18) x (two pair 4 + all-blue 1) x (1 + 1 + 4.2) x 1.35 = 43 x 5 x 6.2 x 1.35 = 1799.55.
-            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("1799"));
+            // v1.2 (T-205): (25 + 18) x (two pair 4 + all-blue 1) x (1 + 1 + 3.4) x 1.35 = 43 x 5 x 5.4 x 1.35 = 1567.35.
+            Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo("1567"));
             Assert.That(Growth(s, "C54"), Is.EqualTo(5), "A different primary hand halves what C54 has grown.");
-            Assert.That(Growth(s, "C55"), Is.EqualTo(9)); Assert.That(Growth(s, "C56"), Is.EqualTo(40)); Assert.That(Growth(s, "C57"), Is.EqualTo(320));
+            Assert.That(Growth(s, "C55"), Is.EqualTo(9)); Assert.That(Growth(s, "C56"), Is.EqualTo(40)); Assert.That(Growth(s, "C57"), Is.EqualTo(240));
             Assert.That(result.receipt.effects.Any(e => e.kind == "ControllerGrowthHalved" && e.sourceId == "C54" && e.oldValue == 10 && e.newValue == 5), Is.True);
         }
 
@@ -328,7 +328,7 @@ namespace DiceCraft.Tests
             var snapshot = thrice.State.lastSubmission.snapshot; var b = thrice.State.lastSubmission.breakdown;
             Assert.That(snapshot.rollsUsed, Is.EqualTo(3)); Assert.That(snapshot.rollsRemaining, Is.Zero); Assert.That(snapshot.poolDice.Length, Is.EqualTo(4));
             Assert.That(Triggered(thrice, "C75"), Is.False, "Three rolls: no +4.5."); Assert.That(Triggered(thrice, "C77"), Is.True, "No rolls left: +2.5.");
-            Assert.That(b.controllerBaseAdds, Is.Empty); Assert.That(b.pipContributions, Is.EqualTo(new long[] { snapshot.dice.Single().currentPip + 30 }), "v1.2 (3.1; T-206): +15 on the middle die for each roll after the first");
+            Assert.That(b.controllerBaseAdds, Is.Empty); Assert.That(b.pipContributions, Is.EqualTo(new long[] { snapshot.dice.Single().currentPip + 10 }), "v1.2 (3.1; T-206, T-234): +5 on the middle die for each roll after the first");
 
             var once = Ready("C75", "C76", "C77");
             Do(once, CommandKind.Roll); Lock(once, "D001"); Do(once, CommandKind.Submit);
