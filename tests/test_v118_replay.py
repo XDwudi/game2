@@ -4,6 +4,8 @@ V1.1.8 changed no rule. The proof is here: played again with the texts of p1.1.8
 step, with the same state after each step.
 """
 import json
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,6 +13,10 @@ from tools import replay_v117, replay_v118 as replay
 from tools import v118_record_traces as recorder
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import v113_config
+import v118_config
+
 CONFIG = ROOT / replay.pack.delivery.CONFIG
 
 
@@ -20,7 +26,10 @@ def load(path):
 
 class V118ReplayTests(unittest.TestCase):
     def test_the_recordings_are_complete_and_belong_to_the_active_configuration(self):
-        listed = recorder.check(ROOT, CONFIG, ROOT / replay.BALANCE)
+        with tempfile.TemporaryDirectory() as directory:   # the configuration that shipped; the active one is p1.2.0 (v12 T-217)
+            config = Path(directory) / CONFIG.name
+            config.write_text(v113_config.render(v118_config.build()[0]), encoding="utf-8", newline="\n")
+            listed = recorder.check(ROOT, config, ROOT / replay.BALANCE)
         self.assertEqual([replay.route_name(*row[:3]) for row in replay.ROUTES], [row["route"] for row in listed["routes"]])
         self.assertEqual("tools/v118_record_traces.py", listed["tool"])
 

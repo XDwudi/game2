@@ -26,8 +26,6 @@ namespace DiceCraft.Core
         }
         /// <summary>3-d: this card is the run's trait, so no shelf, loot or C112 offers it.</summary>
         private static bool IsTrait(RunState s, string definitionId) => ControllerRules.HasTrait(s.trait) && s.trait.definitionId == definitionId;
-        /// <summary>2.4-b: the highest pip among the kinds of the dice held now (6, or 8 with an eight-sided die).</summary>
-        private int HighestPipHeld(RunState s) => s.dice.Count == 0 ? cfg.maxPipValue : s.dice.Max(d => cfg.MaxPip(d));
         /// <summary>7-c: eight-sided dice belong to a run whose set starts with them or sells them.</summary>
         private bool AllowsEightSided(StartingSetDefinition set) => set.shopD8Percent > 0 || set.dice.Any(d => d.faces.Length == cfg.DieKind(GameConfig.EightSidedKindId).faceCount);
         private bool IsEightSided(DieInstance die) => cfg.KindOf(die.faces).id == GameConfig.EightSidedKindId;

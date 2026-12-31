@@ -118,10 +118,12 @@ namespace DiceCraft.Tests
         }
 
         [Test]
-        public void V115_C161_IgnoresGrowthFromRollingSettlingAndSelling()
+        public void V12_C161_GrowsWithACardThatGrowsAtTheSettlementOrTheSaleButNotWithTheRolls()
         {
             // §6.5 and v1.1.1 §5: one roll grows C62 by 1. Two remaining submissions grow C59 by 2 × 3 = 6
             // at settlement. The first sale grows C51 by 0.80. None is part of a submission growth plan.
+            // v1.2 (RULES_DELTA v12 3.7; T-209; was V115_C161_IgnoresGrowthFromRollingSettlingAndSelling): the settlement and the
+            // sale each raise C161 by 0.25; the rolls C62 counts do not.
             using var store = new SaveFixture(cfg);
             var s = Start(store, 4, "C161", "C62", "C59", "C51", "C13");
             RollAndLock(s, "D001", "D002", "D003", "D004", "D005");
@@ -132,13 +134,13 @@ namespace DiceCraft.Tests
             AssertGrowth(s, "C161", 0);
             Do(s, CommandKind.EndStage);
             AssertGrowth(s, "C59", 6);
-            AssertGrowth(s, "C161", 0);
+            AssertGrowth(s, "C161", 25);
             Do(s, CommandKind.Continue);
             string sold = s.State.controllers.Single(c => c.definitionId == "C13").instanceId;
             Do(s, CommandKind.Sell, c => c.itemInstanceId = sold);
             AssertGrowth(s, "C51", 80);
-            AssertGrowth(s, "C161", 0);
-            AssertGrowth(Reopen(s, store), "C161", 0);
+            AssertGrowth(s, "C161", 50);
+            AssertGrowth(Reopen(s, store), "C161", 50);
         }
 
         [Test]

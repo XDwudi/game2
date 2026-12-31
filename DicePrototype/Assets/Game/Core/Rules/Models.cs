@@ -269,7 +269,7 @@ namespace DiceCraft.Core
         public int groupMult100, straightMult100, totalHandMult100;
         public int redValue, redCount, redMult100;
         public string controllerMultiplierNumerator, controllerMultiplierDenominator;
-        public int pairKinds, pairBaseAdd, emptySlotBaseAdd, steadyBaseAdd, enchantBaseAdd, enchantBaseCount;
+        public int pairKinds, emptySlotBaseAdd, enchantBaseAdd, enchantBaseCount;
         public string walletBaseAdd, baseTotal;
         public bool redRewardCapped;
         public string redGroupingMode, scoreNumerator, scoreDenominator;

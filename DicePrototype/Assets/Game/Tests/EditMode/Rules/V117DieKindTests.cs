@@ -151,15 +151,17 @@ namespace DiceCraft.Core.Tests
         [Test] public void V117_TheSevenStartingSets()
         {
             Func<StartingSetDie, string> die = d => string.Concat(d.faces.Select(f => f.pipValue + (f.colorId == "red" ? "r" : "b") + (f.isGold ? "$" : "")));
-            Func<StartingSetDefinition, string> text = s => string.Join("|", s.id, s.displayName, s.traitControllerId, s.initialControllerSlots + "-" + s.maxOrdinaryControllerSlots, s.shopD8Percent, s.dice.Length, string.Join(" ", s.dice.Select(die).Distinct()));
+            Func<StartingSetDefinition, string> text = s => string.Join("|", s.id, s.displayName, s.traitControllerId, s.initialControllerSlots + "-" + s.maxOrdinaryControllerSlots, s.shopD8Percent, s.submitCapacityDelta, s.dice.Length, string.Join(" ", s.dice.Select(die).Distinct()));
             const string standard = "1r2b3b4r5b6b";
             Assert.That(cfg.startingSets.Select(text), Is.EqualTo(new[]
             {
-                "std|标准骰组||5-7|0|5|" + standard, "red|赤红骰组|C25|3-5|0|5|1r2r3b4r5b6b", "elite|精兵骰组|C103|3-5|0|3|" + standard,
-                "ladder|阶梯骰组|C83|4-6|0|5|1r1r1r2b2b2b 2b2b2b3b3b3b 3b3b3b4r4r4r 4r4r4r5b5b5b 5b5b5b6b6b6b", "pairs|成双骰组|C86|4-6|0|5|" + standard,
-                "gold|黄金骰组|C89|3-5|0|5|1r2b3b4r5b6b$", "oct|八面骰组|C81|3-4|50|5|1r2b3b4r5b6b7r8b"
+                "std|标准骰组||5-7|0|0|5|" + standard, "red|赤红骰组|C25|3-5|0|0|5|1r2r3b4r5b6b", "elite|精兵骰组|C103|3-5|0|0|3|" + standard,
+                // T-210 (RULES_DELTA v12 4): one card slot less, one submit cell more, and dice 1/6, 2/3, 2/3, 4/5, 4/5 (three different ones).
+                "ladder|阶梯骰组|C83|3-5|0|1|5|1r1r1r6b6b6b 2b2b2b3b3b3b 4r4r4r5b5b5b", "pairs|成双骰组|C86|4-6|0|0|5|" + standard,
+                "gold|黄金骰组|C89|3-5|0|0|5|1r2b3b4r5b6b$", "oct|八面骰组|C81|3-4|50|0|5|1r2b3b4r5b6b7r8b"
             }));
             Assert.That(cfg.startingSets.All(s => s.startControllerIds.Length == 0 && s.rollsPerHandDelta == 0 && s.colorLevels.all_blue == 0 && s.colorLevels.all_red == 0), Is.True, "4-d");
+            Assert.That(string.Join(" ", cfg.StartingSet("ladder").dice.Select(d => d.faces[0].pipValue + "/" + d.faces[5].pipValue)), Is.EqualTo("1/6 2/3 2/3 4/5 4/5"));
             // 4-b: every side of a ladder die lies opposite the other pip.
             foreach (var d in cfg.StartingSet("ladder").dice.Select((x, i) => DiceFactory.CreateFromSet(cfg, i + 1, x))) foreach (var f in d.faces) Assert.That(d.faces.Single(x => x.faceId == cfg.Opposite(f.faceId)).permanentPip, Is.Not.EqualTo(f.permanentPip));
             // 4-c: the golden 6 has weight 1.

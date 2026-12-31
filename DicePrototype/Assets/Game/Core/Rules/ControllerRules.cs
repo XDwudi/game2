@@ -161,9 +161,9 @@ namespace DiceCraft.Core
         /// <summary>v1.1.3 (RULES_DELTA 2): the submission bar of one hand. <paramref name="beforeItems"/> is
         /// <see cref="Capacity"/> under the modifier in force and every card disabled for the stage or the hand; the stage's
         /// capacity items (扩容符) are added on top and the sum is clamped to the cap of the run (the debug cap in a debug run).</summary>
-        public static int HandCapacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings, string modifierId, IEnumerable<string> disabledIds, int itemCapacityBonus, bool debug, out int beforeItems, TraitState trait = null)
+        public static int HandCapacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, MimicBinding[] bindings, string modifierId, IEnumerable<string> disabledIds, int itemCapacityBonus, bool debug, out int beforeItems, TraitState trait = null, int setCapacityDelta = 0)
         {
-            beforeItems = Capacity(instances, cfg, false, bindings, StageRules.For(cfg, modifierId, disabledIds), trait);
+            beforeItems = Capacity(instances, cfg, false, bindings, StageRules.For(cfg, modifierId, disabledIds), trait, setCapacityDelta);
             return Math.Max(1, Math.Min(debug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, checked(beforeItems + itemCapacityBonus)));
         }
         /// <summary>v1.1.3 (RULES_DELTA 3): whether a hand or colour can be upgraded (shelf, study, loot). The submission bar
@@ -191,9 +191,11 @@ namespace DiceCraft.Core
         }
         /// <param name="trait">v1.1.7 (RULES_DELTA 3-c): the trait of the run counts like a card; here and in the two budgets
         /// below it may be left out by callers that show a row of cards only.</param>
-        public static int Capacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, bool debug = false, MimicBinding[] bindings = null, StageRules rules = null, TraitState trait = null)
+        /// <param name="setCapacityDelta">v1.2 (RULES_DELTA 4-b, 4-c): the cells of the starting set. They belong to the set, so
+        /// a boss that disables the trait does not take them.</param>
+        public static int Capacity(IEnumerable<ControllerInstance> instances, GameConfig cfg, bool debug = false, MimicBinding[] bindings = null, StageRules rules = null, TraitState trait = null, int setCapacityDelta = 0)
         {
-            rules = rules ?? StageRules.None; int n = cfg.initialSubmitCapacity;
+            rules = rules ?? StageRules.None; int n = checked(cfg.initialSubmitCapacity + setCapacityDelta);
             // v1.1.6 (RULES_DELTA 2.2-a, A7): each source adds the capacity delta of the star it reads; the sum is clamped once.
             foreach (var s in ResolveSources(instances.ToArray(), bindings, rules.disabledIds, trait)) if (s.abilityId == "C09" || s.abilityId == "C21" || s.abilityId == "C22") n = checked(n + Parameters(cfg, s).capacityDelta);
             return Math.Max(1, Math.Min(debug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, checked(n + rules.capacityDelta)));

@@ -133,7 +133,7 @@ namespace DiceCraft.Tests
                 Assert.That(s.State.phase, Is.EqualTo("StagePreview"), "stage " + i); s = PlayStage(s, log);
             }
             Assert.That(s.State.isDebug, Is.False); Assert.That(s.State.controllers.All(c => c.star == 1), Is.True, "no diamond in the recorded run");
-            return log.ToString();
+            return P116Recordings.AsBefore(log.ToString()); // v1.2 (T-202)
         }
         private static string Sha(string text) { using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(text))).Replace("-", "").ToLowerInvariant(); }
 
@@ -157,10 +157,12 @@ namespace DiceCraft.Tests
             var runs = new[]
             {
                 new { name = "hand", log = RecordedRun(11, 8, HandCards, new[] { "C131" }), digest = "91841f78e1c18aa4cf91e46bc2cd5ee9465cfe8be7d72c8e03c6fae8dc88e789" },
-                new { name = "economy", log = RecordedRun(12, 8, EconomyCards, new[] { "C111", "C113", "C140" }), digest = "7dc553f2046cba3aa2f1edb0c7931c22ec956a1d49e2148f457eb6a7fc2dcbc0" },
+                new { name = "economy", log = RecordedRun(12, 8, EconomyCards, new[] { "C111", "C113", "C140" }), digest = "00705c8846aa5260acecea9a0067bb2ece10c71e1254b03f89b26deedb463254" },
                 new { name = "settlement", log = RecordedRun(13, 8, SettlementCards, new[] { "C120", "C121" }), digest = "80b1ac9d1ff13e46cf3044589758b3d58ec13fe04cb6475486048b837c79fd3c" },
             };
             foreach (var run in runs) if (Sha(run.log) != run.digest) File.WriteAllText(Path.Combine(Path.GetTempPath(), "v116-recorded-run-" + run.name + ".txt"), run.log);
+            // v1.2 (T-203): the economy run holds a C137, whose star p1.2.0 draws otherwise (3.4). Up to that draw it is the old run.
+            Assert.That(P116Recordings.Before(runs[1].log, 3584), Is.EqualTo("27eb942b400fe81efefc0b925a6d8a2916e8a329b98adadf720453e942a2f74f"), "the economy run before the first star");
             // The script really exercised the cards: each of these lines is in one of the runs.
             string all = string.Join("\n", runs.Select(r => r.log));
             foreach (string needle in new[] { " fx ModifierNullified|C131|", " fx DieAdded|C136|", "|C110Item|", " fx ExtraRolls|C05|", " fx DieUnlocked|C154|", " fx WarIncome|C97|", " fx FundAccrued|C52|",

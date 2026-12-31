@@ -956,7 +956,7 @@ namespace DiceCraft.Tests
             var live = s.State; s = Reload(s); // restoring re-evaluates the frozen submission with both copies of each card
             Assert.That(s.State.lastSubmission.breakdown.score, Is.EqualTo(live.lastSubmission.breakdown.score));
             Assert.That(s.State.lastSubmission.breakdown.additiveEntries.Count(e => e.abilityId == "C46"), Is.EqualTo(2), "p1.1.1: each copy of C46 adds its +2");
-            Assert.That(s.State.controllers.Where(c => c.definitionId == "C55").Select(c => c.state.growth), Is.EqualTo(new long[] { 3, 3 }));
+            Assert.That(s.State.controllers.Where(c => c.definitionId == "C55").Select(c => c.state.growth), Is.EqualTo(new long[] { 3, 6 }), "v1.2 (3.6; T-207): the C46 on its left doubles the second one's growth");
             Assert.That(s.State.controllers.Select(c => c.instanceId).Distinct().Count(), Is.EqualTo(4));
         }
 

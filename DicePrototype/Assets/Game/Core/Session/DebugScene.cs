@@ -56,6 +56,8 @@ namespace DiceCraft.Core
         // cultivation cards and the cultivated mark of a face travel inside `controllers` and `dice`.
         public string highestHandScore = "0", highestClearRatioNumerator = "0", highestClearRatioDenominator = "1";
         public bool handRecordBroken;
+        // v1.2 (RULES_DELTA 3.5): the items already used up in the scene's stage; C135 counts them as held.
+        public int itemsUsedUp;
         // v1.1.1 (W3b-2): the free unlock of the hand (C154) is already used. The uses left on an item travel inside
         // `inventory` (usesRemaining; 0 or less means "as created": 3 for a key ring, 1 otherwise). A scene builds a
         // stage in progress, so it carries no shop: the self-selected allowance and the catch-up on offers come from
@@ -96,7 +98,7 @@ namespace DiceCraft.Core
                 modifierId = s.stage.started && !s.stage.settled && !s.stage.modifierNullified ? s.stage.modifierId ?? "" : "", primaryHandsUsed = new List<string>(s.stage.primaryHandsUsed),
                 blueWave = s.hand != null && s.hand.blueWave, doubleScore = s.hand != null && s.hand.doubleScore, itemCapacityBonus = s.stage.itemCapacityBonus, interestCapPurchases = s.interestCapPurchases,
                 highestHandScore = s.highestHandScore, highestClearRatioNumerator = s.highestClearRatioNumerator, highestClearRatioDenominator = s.highestClearRatioDenominator,
-                handRecordBroken = s.stage.started && !s.stage.settled && s.stage.handRecordBroken,
+                handRecordBroken = s.stage.started && !s.stage.settled && s.stage.handRecordBroken, itemsUsedUp = s.stage.started && !s.stage.settled ? s.stage.itemsUsedUp : 0,
                 unlockCardUsed = s.hand != null && s.hand.unlockCardUsed, unlockCardExtraUses = s.hand == null ? 0 : s.hand.unlockCardExtraUses,
                 handDisabledControllerIds = s.hand == null || !s.stage.started || s.stage.settled ? new List<string>() : new List<string>(s.hand.disabledControllerIds ?? Array.Empty<string>()),
                 redWave = s.hand != null && s.hand.redWave, largeBuff = s.hand != null && s.hand.largeBuff, smallBuff = s.hand != null && s.hand.smallBuff,

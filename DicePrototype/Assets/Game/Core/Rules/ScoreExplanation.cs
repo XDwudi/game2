@@ -58,6 +58,15 @@ namespace DiceCraft.Core
                     case "C92": if (DieFacts.MonoColor(die)) add = p.perDieAdd; break;
                     case "C94": add = checked(DieFacts.OppositePip(die, cfg) * (source.star == 2 ? p.oppositePipMultiplier : 1)); break; // v1.1.6: a diamond adds it four times
                     case "C107": if (index > 0 && pip == pips[index - 1] + 1) add = p.perDieAdd; break;
+                    // v1.2 (RULES_DELTA 3.1): six adds that used to go to the whole hand lie on one die, so retriggers and die
+                    // multipliers carry them and a sealed die loses them. C108, C70 the first die; C50 the last; C76 the middle
+                    // one (left of the centre for an even count); C06 the first die of each pip; C27 the first two of a paired pip.
+                    case "C108": if (index == p.index) add = checked(pip * p.baseAddPerPip); break;
+                    case "C70": if (index == 0) add = checked((snapshot.poolDice?.Length ?? 0) * p.baseAddPerPoolDie); break;
+                    case "C50": if (index == pips.Length - 1) add = p.baseAdd; break;
+                    case "C76": if (index == (pips.Length - 1) / 2 && snapshot.rollsUsed >= 2) add = checked((snapshot.rollsUsed - 1) * p.baseAddPerExtraRoll); break;
+                    case "C06": if (Array.IndexOf(pips, pip) == index) add = p.baseAddPerDistinctPip; break;
+                    case "C27": if (pips.Count(v => v == pip) >= 2 && pips.Take(index).Count(v => v == pip) < 2) add = p.baseAddPerDistinctPairedPip / 2; break;
                 }
                 // v1.1.2 (RULES_DELTA 4.7): BaseAddHalf halves each per-die add on its own, rounded down; a zero add is not listed.
                 if (baseHalf) add /= 2;
@@ -99,7 +108,7 @@ namespace DiceCraft.Core
             // v1.1.2 (RULES_DELTA 4.7, 7.3): under BaseAddHalf every whole-hand add below is already halved in the
             // breakdown; each of its steps carries the modifier id as its note.
             int firstBase = steps.Count;
-            Add(steps, "C27", breakdown.pairBaseAdd, ref value); Add(steps, "C44", ExactScoreMath.Parse(breakdown.walletBaseAdd), ref value); Add(steps, "C48", breakdown.emptySlotBaseAdd, ref value); Add(steps, "C50", breakdown.steadyBaseAdd, ref value);
+            Add(steps, "C44", ExactScoreMath.Parse(breakdown.walletBaseAdd), ref value); Add(steps, "C48", breakdown.emptySlotBaseAdd, ref value);
             foreach (var add in breakdown.controllerBaseAdds ?? Array.Empty<ControllerBaseAdd>()) Step(steps, "controller_base", sources.Single(s => s.emitterId == add.emitterId), "+", ref value, new ExactFraction(ExactScoreMath.Parse(add.amount), 1));
             // v1.1.5 (RULES_DELTA 5, O-06): C160's add is one line for all its sources (retrigger events x 25 x sources).
             Add(steps, "C160", breakdown.retriggerBaseAdd, ref value);

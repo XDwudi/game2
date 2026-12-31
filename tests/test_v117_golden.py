@@ -12,7 +12,10 @@ from pathlib import Path
 from unittest import mock
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from tools import v117_golden as golden
+import v113_config
+import v118_config
 
 RED = {"d6": (1, 4), "d8": (1, 4, 7)}
 PREFIX = {"d6": "F", "d8": "E"}
@@ -46,7 +49,7 @@ def hand(dice, cards=(), trait=None, pool=(), modifier=""):
 class V117GoldenTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.cfg = golden.load_config()
+        cls.cfg = json.loads(v113_config.render(v118_config.build()[0]))   # the p1.1.7 rules as they shipped last (T-216)
         cls.old = golden.old_samples_check(cls.cfg)
         cls.built = golden.build(cls.cfg)
         cls.cases = cls.built["cases"]

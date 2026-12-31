@@ -142,7 +142,7 @@ namespace DiceCraft.Tests
                 n++; var c = P116Recordings.Command(Obj(raw), "e07_" + n, session.State == null ? 0 : session.State.actionSequence);
                 if (c.kind == CommandKind.ConfirmLocks) foreach (var id in c.dieIds) session.TogglePending(id);
                 var r = session.Execute(c); string outcome = r.accepted ? "ok" : "no:" + r.error;
-                string text = n + " " + c.kind + " " + outcome + "\n " + E07ControlReplay.StateText(session.State).Replace("trait=null;", "") + "\n";
+                string text = n + " " + c.kind + " " + outcome + "\n " + P116Recordings.AsBefore(E07ControlReplay.StateText(session.State)).Replace("trait=null;", "") + "\n";
                 steps.Add(new E07ControlReplay.Step { index = n, kind = c.kind.ToString(), outcome = outcome, hash = P116Recordings.Sha256(text) });
                 if (!r.accepted) break;
             }

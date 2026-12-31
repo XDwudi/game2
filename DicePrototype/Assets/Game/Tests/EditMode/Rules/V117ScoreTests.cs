@@ -67,7 +67,7 @@ namespace DiceCraft.Core.Tests
             R("C71-pool-6-and-8", "E1r E2b", "C71", "4", "E6b E8r"),     // 3 x 1.5
             // C49: only 5.
             R("C49-7-and-8", "E7b E8r", "C49", "7"),                     // no 5: 15 x 0.5
-            R("C49-5-and-8", "E5b E8r", "C49", "32"),                    // 13 x (1 + 1.5)
+            R("C49-5-and-8", "E5b E8r", "C49", "45"),                    // (13 + 5) x (1 + 1.5): the 5 scores again (v1.2 3.2; T-212)
             // C155: only 4s and 1s.
             R("C155-three-4-and-8", "E4r E4b E4b E8b", "C155", "100"),   // 20 x 5
             R("C155-four-4-and-7", "E4r E4b E4b E4b E7b", "C155", "368"), // 23 x 8 x 2
@@ -90,12 +90,12 @@ namespace DiceCraft.Core.Tests
             R("run-5-4to8-C159", "E4b E5r E6b E7b E8b", "C159", "450"),  // 30 x 10 x 1.5
             R("run-5-4to8", "E4b E5r E6b E7b E8b", "C142 C159", "1800"), // 60 x 10 x 2 x 1.5
             R("run-5-1to5", "E1r E2b E3b E4b E5b", "C142 C159", "900"),  // 30 x 10 x 3
-            R("run-6-3to8", "E3b E4r E5b E6b E7b E8b", "C142 C159", "4620"),       // 66 x 10 x 2 x 3.5
-            R("run-6-2to7", "E7b E2r E5b E3b E6b E4b", "C142 C159", "3780"),       // 54 x 10 x 2 x 3.5
-            R("run-7-2to8", "E2r E3b E4b E5b E6b E7b E8b", "C142 C159", "7700"),   // 70 x 10 x 2 x 5.5
-            R("run-7-1to7", "E1r E2b E3b E4b E5b E6b E7b", "C142 C159", "6160"),   // 56 x 10 x 2 x 5.5
-            R("run-8", "E1r E2b E3b E4b E5b E6b E7b E8b", "C142 C159", "10800"),   // 72 x 10 x 2 x 7.5
-            R("run-8-mixed-kinds", "E8b F1r E7b F2b F6b F3b F5b F4b", "C142 C159", "10800"),
+            R("run-6-3to8", "E3b E4r E5b E6b E7b E8b", "C142 C159", "9240"),       // 33 x 4 x 10 x 2 x 3.5: C142 scores six in a row three more times (v1.2 2-a; T-213)
+            R("run-6-2to7", "E7b E2r E5b E3b E6b E4b", "C142 C159", "7560"),       // 27 x 4 x 10 x 2 x 3.5
+            R("run-7-2to8", "E2r E3b E4b E5b E6b E7b E8b", "C142 C159", "23100"),  // 35 x 6 x 10 x 2 x 5.5
+            R("run-7-1to7", "E1r E2b E3b E4b E5b E6b E7b", "C142 C159", "18480"),  // 28 x 6 x 10 x 2 x 5.5
+            R("run-8", "E1r E2b E3b E4b E5b E6b E7b E8b", "C142 C159", "43200"),   // 36 x 8 x 10 x 2 x 7.5
+            R("run-8-mixed-kinds", "E8b F1r E7b F2b F6b F3b F5b F4b", "C142 C159", "43200"),
             R("run-4-is-none", "E5b E6r E7b E8b", "C142 C159", "26"),    // four in a row: scatter
             // Cards that read the pip as it is: B05, C108, C72, C33.
             R("B05-8", "E7b E8r", "", "7", "", "B05"),                   // the highest is sealed
@@ -148,7 +148,7 @@ namespace DiceCraft.Core.Tests
             R("C34", "F4r E8b", "C34", "22"),
             R("C67", "F6r E8b E4b", "C67", "28"),                        // 12 + 8 + 8
             R("C20", "E8r F6b", "C20", "80"),
-            R("C49", "E5r F5b", "C49", "100"),                           // 10 x 2.5 x (1 + 3)
+            R("C49", "E5r F5b", "C49", "200"),                           // 20 x 2.5 x (1 + 3): both 5s score again (T-212)
             R("C80-across-kinds", "F6r E1b E8b", "C80", "52"),           // 7 x 2 + 8 + 30
             R("C80-two-pairs", "F3r E4b F2b E5b", "C80", "88"),          // 14 x 2 + 60
             R("C06", "F6r E7b E8b", "C06", "57"),                        // 21 + 3 x 12

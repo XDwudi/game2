@@ -34,9 +34,10 @@ namespace DiceCraft.Core.Tests
                 Assert.That(a.faces.Select(f => f.faceId + ":" + f.permanentPip + ":" + f.baseColor + ":" + f.baseWeight + ":" + f.texture + ":" + f.isGold + ":" + f.cultivated),
                     Is.EqualTo(b.faces.Select(f => f.faceId + ":" + f.permanentPip + ":" + f.baseColor + ":" + f.baseWeight + ":" + f.texture + ":" + f.isGold + ":" + f.cultivated)));
             }
-            var ladder = DiceFactory.CreateFromSet(cfg, 3, cfg.StartingSet("ladder").dice[2]);
-            Assert.That(ladder.dieId, Is.EqualTo("D003")); Assert.That(ladder.faces.Select(f => f.permanentPip), Is.EqualTo(new[] { 3, 3, 3, 4, 4, 4 })); // T-104 (RULES_DELTA v117 4-b)
-            Assert.That(ladder.faces.Select(f => f.baseColor), Is.EqualTo(new[] { "blue", "blue", "blue", "red", "red", "red" }));
+            // T-210 (RULES_DELTA v12 4): the fourth ladder die is the one of 4 and 5, so it still shows both colours.
+            var ladder = DiceFactory.CreateFromSet(cfg, 4, cfg.StartingSet("ladder").dice[3]);
+            Assert.That(ladder.dieId, Is.EqualTo("D004")); Assert.That(ladder.faces.Select(f => f.permanentPip), Is.EqualTo(new[] { 4, 4, 4, 5, 5, 5 })); // T-104
+            Assert.That(ladder.faces.Select(f => f.baseColor), Is.EqualTo(new[] { "red", "red", "red", "blue", "blue", "blue" }));
             Assert.Throws<ArgumentException>(() => DiceFactory.CreateFromSet(cfg, 1, new StartingSetDie { faces = new StartingSetFace[5] }));
             Assert.Throws<ArgumentOutOfRangeException>(() => DiceFactory.CreateFromSet(cfg, 0, std.dice[0]));
         }

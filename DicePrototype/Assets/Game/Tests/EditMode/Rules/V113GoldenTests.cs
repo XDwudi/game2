@@ -128,6 +128,8 @@ namespace DiceCraft.Core.Tests
         public bool IsFromV115 => v115File != null;
         /// <summary>v1.1.6: the r10 block of a "three one-star copies against one diamond" pair (RULES_DELTA 7-e), else null.</summary>
         public Dictionary<string, object> r10;
+        /// <summary>v1.1.6: the score of four one-star copies in the place of the diamond (A1), else null.</summary>
+        public Dictionary<string, object> crossChecks;
         /// <summary>v1.1.5: an input carried from the p1.1.4 file (all 2,311 of them); false for the p1.1.5 new cases.</summary>
         public bool IsFromV114 => v114Source != null;
         public string[] tags = Array.Empty<string>(), notes = Array.Empty<string>(), v112Tags = Array.Empty<string>();
@@ -156,7 +158,7 @@ namespace DiceCraft.Core.Tests
         public const string FileName = "GoldenScoresV116.json", Schema = "v116-golden-1", ConfigVersion = "p1.1.6"; // v1.1.6 W4 (tools/v116_golden.py)
         /// <summary>v1.1.7 (RULES_DELTA 9 R-3; TEST_CHANGES T-102): the p1.1.6 file is not written again: the rules of p1.1.7
         /// give every one of its cases the same numbers. The file keeps its own version; this is the version it is run on.</summary>
-        public const string RulesVersion = "p1.1.7";
+        public const string RulesVersion = "p1.2.0"; // v1.2: the cases a changed card touches are read from GoldenRescoredV12.json (T-214)
         /// <summary>The p1.1.5 golden file whose 2,582 inputs the p1.1.6 file carries (ids unchanged).</summary>
         public const string V115File = "DicePrototype/Assets/Game/Data/GoldenScoresV115.json", V115FileName = "GoldenScoresV115.json";
         /// <summary>The p1.1.2 golden file whose inputs are carried (it stays in the game data, where W4 read it).</summary>
@@ -207,7 +209,7 @@ namespace DiceCraft.Core.Tests
                 var c = Obj(raw); if (c.ContainsKey("derivedFrom")) prior.Add(Str(c, "id"), Obj(c["derivedFrom"]));
             }
             var list = new List<V113GoldenCase>();
-            foreach (var raw in List(root["cases"]))
+            foreach (var raw in V12Golden.Overlay(FileName, List(root["cases"]))) // v1.2 (T-214): the cases of the changed cards with today's numbers
             {
                 var c = Obj(raw);
                 var item = new V113GoldenCase
@@ -216,7 +218,7 @@ namespace DiceCraft.Core.Tests
                     cardId = c.ContainsKey("cardId") ? Str(c, "cardId") : null, family = c.ContainsKey("family") ? Str(c, "family") : null,
                     tags = OptionalStrings(c, "tags"),
                     input = Obj(c["input"]), expected = Obj(c["expected"]), handChecks = c.ContainsKey("handChecks") ? Obj(c["handChecks"]) : null,
-                    r10 = c.ContainsKey("r10") ? Obj(c["r10"]) : null
+                    r10 = c.ContainsKey("r10") ? Obj(c["r10"]) : null, crossChecks = c.ContainsKey("crossChecks") ? Obj(c["crossChecks"]) : null
                 };
                 // v1.1.6: unwrap the p1.1.5 carry; what is left is the case as the p1.1.5 file wrote it (its source label, its
                 // tags and its own derivedFrom), so everything below reads it as the p1.1.5 harness did.

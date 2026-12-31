@@ -26,7 +26,9 @@ namespace DiceCraft.Core.Tests
 
         [Test] public void V117_TheRulesAgreeWithTheReferenceOnEveryCase()
         {
-            var outcome = V117Reference.Run(File.ReadAllText(V113Golden.DataPath(ScoresFile)), cfg);
+            // v1.2 (T-214): the file keeps its version; its 66 cases of the changed cards take their numbers from GoldenRescoredV12.json.
+            var file = V113Golden.Obj(V112Json.Parse(File.ReadAllText(V113Golden.DataPath(ScoresFile)))); Assert.That((string)file["configVersion"], Is.EqualTo("p1.1.7")); file["configVersion"] = cfg.configVersion; file["cases"] = V12Golden.Overlay(ScoresFile, V113Golden.List(file["cases"]));
+            var outcome = V117Reference.Run(file, cfg);
             Assert.That(outcome.differences.Take(20), Is.Empty, outcome.differences.Count + " differences"); Assert.That((outcome.cases, outcome.vectors, outcome.compared), Is.EqualTo((522, 80, 602)));
         }
 

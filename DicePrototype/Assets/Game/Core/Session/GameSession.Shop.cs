@@ -23,7 +23,7 @@ namespace DiceCraft.Core
         /// <summary>Section 9.1: in these first shop cycles the low-price guarantee card carries no enchantment and draws no ticket.</summary>
         private const int GuaranteeWithoutEnchantmentCycles = 2;
 
-        private int ShopCapacity(RunState s) { return s.isDebug && s.debugCapacityOverride > 0 ? s.debugCapacityOverride : ControllerRules.Capacity(s.controllers, cfg, false, ActiveBindings(s), StageBudgetRules(s), s.trait); }
+        private int ShopCapacity(RunState s) { return s.isDebug && s.debugCapacityOverride > 0 ? s.debugCapacityOverride : ControllerRules.Capacity(s.controllers, cfg, false, ActiveBindings(s), StageBudgetRules(s), s.trait, SetCapacityDelta(s)); }
         private int PermanentCount(RunState s) { return s.dice.Count(x => x.lifetime == "permanent"); }
         private int Level(RunState s, string id) { return s.handLevels.Concat(s.colorLevels).First(x => x.handId == id).level; }
         private IEnumerable<string> StudyIds(RunState s) { return cfg.handDefinitions.Select(h => h.id).Concat(cfg.colorDefinitions.Select(h => h.id)).Where(id => IsHandLegal(s, id)); }
@@ -306,6 +306,9 @@ namespace DiceCraft.Core
         /// guaranteed card has no enchantment and draws no enchantment ticket. An empty low-price pool falls back to
         /// every candidate and is then an ordinary draw. A slot added by O05 never reopens the guarantee. Every other
         /// card draws <see cref="DrawShelfEnchantment"/>. A growth card gets the catch-up of the shop cycle.
+        /// v1.2 (RULES_DELTA 5): in the shop after a boss the last card of a whole batch comes from the uncommon and rare
+        /// candidates on the list of the run's starting set, with their own weights and the same single ticket. No such
+        /// candidate, or an empty list: an ordinary draw. The guarantee keeps the first card, so a shelf of one never leans.
         /// </summary>
         private void AppendControllers(RunState s, GameRng rng, int count, bool firstGuarantee)
         {
@@ -315,6 +318,11 @@ namespace DiceCraft.Core
                 var pool = firstGuarantee && i == 0 ? choices.Where(x => x.buyPrice <= cfg.shop.firstControllerGuaranteeMaxBasePrice).ToList() : choices;
                 bool guaranteed = firstGuarantee && i == 0 && pool.Count > 0;
                 if (pool.Count == 0) pool = choices;
+                if (firstGuarantee && i > 0 && i == count - 1 && Slot(s).IsBoss)
+                {
+                    var focus = choices.Where(x => x.rarity != "common" && RunSet(s).shopFocusIds.Contains(x.id)).ToList();
+                    if (focus.Count > 0) pool = focus;
+                }
                 var trace = DrawRaw(s, rng, "shop", "ControllerId", BatchId(s.shop, "controller"), pool.Sum(x => x.offerWeight));
                 int draw = trace.rawTicket; var picked = pool[0];
                 foreach (var option in pool) { draw -= option.offerWeight; if (draw < 0) { picked = option; break; } }
@@ -1056,7 +1064,7 @@ namespace DiceCraft.Core
             // v0.8: at most maxGrowthPerShop growth events per shop, so buying and reselling cheap cards cannot farm it.
             int cap = cfg.Controller("C51").parameters.maxGrowthPerShop;
             if (cap > 0 && s.shop != null && s.shop.turnoverGrowthCount >= cap) return;
-            bool grown = false;
+            int grown = 0;
             foreach (var c in s.controllers.Where(c => c.definitionId == "C51" && beforeIds.Contains(c.instanceId)))
             {
                 // v1.1.1 section 5 (reviewed by W3b-1 against the C51 row): the first card sale of a shop that has a real
@@ -1065,9 +1073,10 @@ namespace DiceCraft.Core
                 // item, a self-destruction or a sale without a receiver does not use up the shop's allowance.
                 long before = c.state.growth; c.state.growth = checked(before + cfg.Controller("C51").parameters.growthEvent);
                 s.lastEffects.Add(new EffectRecord { kind = "TurnoverGrown", sourceId = "C51", detail = c.instanceId, oldValue = before, newValue = c.state.growth });
-                grown = true;
+                grown++;
             }
-            if (grown && s.shop != null) s.shop.turnoverGrowthCount = checked(s.shop.turnoverGrowthCount + 1);
+            if (grown > 0 && s.shop != null) s.shop.turnoverGrowthCount = checked(s.shop.turnoverGrowthCount + 1);
+            RiseWithOthers(s, grown); // v1.2 (RULES_DELTA 3.7-b)
         }
 
         /// <summary>
@@ -1079,15 +1088,16 @@ namespace DiceCraft.Core
         private void GrowAltars(RunState s, string[] beforeIds, string soldDefinitionId, int soldStar)
         {
             if (s.shop == null || s.shop.altarGrowthCount >= 1) return;
-            long step = ControllerRules.AltarGrowthStep(cfg, soldDefinitionId, soldStar); bool grown = false; // v1.1.6 (2.6-b): a sold diamond counts three base prices
+            long step = ControllerRules.AltarGrowthStep(cfg, soldDefinitionId, soldStar); int grown = 0; // v1.1.6 (2.6-b): a sold diamond counts three base prices
             if (step == 0) return; // selling an altar (W4-10) is not a receiving sale and keeps the shop's growth
             foreach (var c in s.controllers.Where(c => c.definitionId == "C100" && beforeIds.Contains(c.instanceId)))
             {
                 long before = c.state.growth; c.state.growth = checked(before + step);
                 s.lastEffects.Add(new EffectRecord { kind = "AltarGrown", sourceId = "C100", detail = c.instanceId + ":" + soldDefinitionId, oldValue = before, newValue = c.state.growth });
-                grown = true;
+                grown++;
             }
-            if (grown) s.shop.altarGrowthCount = 1;
+            if (grown > 0) s.shop.altarGrowthCount = 1;
+            RiseWithOthers(s, grown); // v1.2 (RULES_DELTA 3.7-b)
         }
 
         private void Sell(RunState s, string instanceId)

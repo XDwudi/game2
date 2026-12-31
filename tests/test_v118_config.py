@@ -1,8 +1,9 @@
 """Contracts of tools/v118_config.py: the active game files, and every player text of V1.1.8 against the texts and rules of
 p1.1.7 (docs/specs/v118/TEXT_GUIDE.md).
 
-Since V1.1.8 this file binds the active P0Config.json and CardText114.json; tests/test_v117_config.py keeps the p1.1.7
-generator bound to the files that shipped as p1.1.7.
+Since V1.2 (docs/specs/v12/TEST_CHANGES.md T-215) tests/test_v12_config.py binds the active P0Config.json and
+CardText114.json and runs the same text checks on them; this file keeps the V1.1.8 generator bound to the two files that
+shipped in p1.1.9-rc.1. tests/test_v117_config.py keeps the p1.1.7 generator bound to the files that shipped as p1.1.7.
 """
 import json
 import re
@@ -62,9 +63,9 @@ class V118ConfigTests(unittest.TestCase):
         cls.cfg, cls.catalog = build.build()
         cls.groups = ("consumables", "services", "diceUpgrades", "bossModifiers", "lootKinds")
 
-    def test_active_files_are_the_generator_output(self):
-        self.assertEqual(v113_config.render(self.cfg).encode("utf-8"), build.CONFIG.read_bytes())
-        self.assertEqual(v113_config.render(self.catalog).encode("utf-8"), build.CATALOG.read_bytes())
+    def test_the_generator_output_is_what_shipped(self):
+        self.assertEqual("7d70dbe298dc0f074baf272243b5b3cac21b06643cc57420da4a712709b01952", build.sha(self.cfg))
+        self.assertEqual("76a4b229effb66ebfa47e466301a8c4b9472f206f62cd21a1025accbd0f6af9b", build.sha(self.catalog))
 
     def test_nothing_but_text_differs_from_p117_and_saves_stay_valid(self):
         self.assertEqual(build.without_text(self.old), build.without_text(self.cfg))

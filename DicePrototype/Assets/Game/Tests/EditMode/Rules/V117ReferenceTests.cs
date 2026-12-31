@@ -21,9 +21,11 @@ namespace DiceCraft.Core.Tests
     {
         public sealed class Outcome { public Dictionary<string, object> output; public int cases, compared, vectors; public List<string> differences = new List<string>(); }
 
-        public static Outcome Run(string json, GameConfig cfg)
+        public static Outcome Run(string json, GameConfig cfg) => Run(V113Golden.Obj(V112Json.Parse(json)), cfg);
+        /// <summary>v1.2 (T-214): the same on a file already read, so that older cases can be given today's numbers first.</summary>
+        public static Outcome Run(Dictionary<string, object> root, GameConfig cfg)
         {
-            var root = V113Golden.Obj(V112Json.Parse(json)); var outcome = new Outcome(); var cases = new List<object>(); var probability = new List<object>(); var ids = new HashSet<string>(StringComparer.Ordinal);
+            var outcome = new Outcome(); var cases = new List<object>(); var probability = new List<object>(); var ids = new HashSet<string>(StringComparer.Ordinal);
             if (root.TryGetValue("configVersion", out object version) && (string)version != cfg.configVersion) outcome.differences.Add("configVersion: the file is written for " + version + ", the rules are " + cfg.configVersion);
             foreach (var c in (root.ContainsKey("cases") ? V113Golden.List(root["cases"]) : new List<object>()).Select(V113Golden.Obj))
             {
@@ -156,7 +158,8 @@ namespace DiceCraft.Core.Tests
             => "{\"id\":\"" + id + "\",\"input\":{\"dice\":[" + string.Join(",", sides.Select((s, i) => Die(i + 1, s))) + "],\"pool\":[{\"dieId\":\"P1\",\"faceId\":\"E08\",\"pip\":8,\"color\":\"blue\"}],\"capacity\":5,\"rollsRemaining\":0,\"rollsUsed\":3,\"submissionsRemainingBefore\":2,\"permanentDiceCount\":6,"
              + "\"submissionOrdinal\":1,\"wallet\":0,\"redWave\":false,\"blueWave\":false,\"previousPrimary\":\"\",\"controllers\":[],\"handLevels\":[],\"colorLevels\":[],\"randomChoices\":[],\"stageKind\":\"normal\",\"modifierId\":\"\",\"disabledControllerIds\":[],\"stageHandsUsed\":[],\"inventoryCount\":0,"
              + "\"ordinaryControllerSlots\":5,\"scoreItemMultiplier\":0,\"stageScoreBefore\":\"0\",\"stageTarget\":\"160\",\"bindings\":null,\"debug\":false" + (trait == null ? "" : ",\"trait\":" + trait) + "}" + (expected == null ? "" : ",\"expected\":" + expected) + "}";
-        private static string Sample(params string[] cases) => "{\"schema\":\"v117-golden-1\",\"configVersion\":\"p1.1.7\",\"cases\":[" + string.Join(",", cases) + "],\"functions\":{\"probability\":[{\"id\":\"PV-1\",\"input\":{\"faces\":" + Eight(",\"weight\":1") + ",\"largeBuff\":true,\"smallBuff\":false,\"c34Stars\":[1],\"c35Stars\":[]},"
+        // v1.2 (T-214): a file is written for the rules it is run on, p1.2.0 now.
+        private static string Sample(params string[] cases) => "{\"schema\":\"v117-golden-1\",\"configVersion\":\"p1.2.0\",\"cases\":[" + string.Join(",", cases) + "],\"functions\":{\"probability\":[{\"id\":\"PV-1\",\"input\":{\"faces\":" + Eight(",\"weight\":1") + ",\"largeBuff\":true,\"smallBuff\":false,\"c34Stars\":[1],\"c35Stars\":[]},"
             + "\"expected\":{\"units\":[34314,34314,34314,167647,167647,167647,167647,226470]}}]}}";
 
         /// <summary>A file in the new format: sides E01 to E08, a trait with and without growth, no trait, a probability vector. The
@@ -182,7 +185,7 @@ namespace DiceCraft.Core.Tests
             Assert.That(run(e => { }), Is.Empty); Assert.That(run(e => e["score"] = "91").Single(), Is.EqualTo("A score: expected 91 actual 90")); Assert.That(run(e => e.Remove("redMult100")).Single(), Does.Contain("redMult100")); Assert.That(run(e => e["other"] = 1L).Single(), Does.Contain("other"));
             Assert.That(run(e => e["triggeredSourceIds"] = new List<object>()).Single(), Does.StartWith("A triggeredSourceIds"));
             Assert.That(V117Reference.Run(Sample(Case("A", "{\"definitionId\":\"C999\",\"growth\":0}", null, 7, 8)), cfg).differences.Single(), Does.StartWith("A the game refuses the input"));
-            Assert.That(V117Reference.Run(Sample().Replace("226470", "226471"), cfg).differences.Single(), Does.StartWith("PV-1 units")); Assert.That(V117Reference.Run(Sample().Replace("p1.1.7", "p1.1.6"), cfg).differences.Single(), Does.StartWith("configVersion"));
+            Assert.That(V117Reference.Run(Sample().Replace("226470", "226471"), cfg).differences.Single(), Does.StartWith("PV-1 units")); Assert.That(V117Reference.Run(Sample().Replace("p1.2.0", "p1.1.7"), cfg).differences.Single(), Does.StartWith("configVersion"));
             Assert.Throws<InvalidDataException>(() => V117Reference.Run(Sample(Case("A", null, null, 7), Case("A", null, null, 8)), cfg));
         }
 

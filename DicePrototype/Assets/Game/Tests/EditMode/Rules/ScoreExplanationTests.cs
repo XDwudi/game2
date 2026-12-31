@@ -92,16 +92,17 @@ namespace DiceCraft.Core.Tests
             snapshot.dice[0].isGlass = true; snapshot.dice[0].isGold = true;
             var breakdown = ScoreCalculator.Evaluate(snapshot, config);
             var trace = ScoreExplanation.Build(snapshot, breakdown, config); var die = trace.dice.Single();
-            CollectionAssert.AreEqual(new[] { "C10", "C13", "C17", null }, die.steps.Select(s => s.sourceId));
-            CollectionAssert.AreEqual(new[] { "contribution", "contribution", "contribution", "glass" }, die.steps.Select(s => s.kind));
-            CollectionAssert.AreEqual(new string[] { "1", "16", "24", "33" }, die.steps.Select(s => s.before));
-            CollectionAssert.AreEqual(new string[] { "15", "8", "9", "3" }, die.steps.Select(s => s.operand));
-            CollectionAssert.AreEqual(new string[] { "16", "24", "33", "99" }, die.steps.Select(s => s.after));
+            // v1.2 (RULES_DELTA 3.2; T-212): C19 scores the smallest die once more, after the chain of the die: 99 + 99.
+            CollectionAssert.AreEqual(new[] { "C10", "C13", "C17", null, "C19" }, die.steps.Select(s => s.sourceId));
+            CollectionAssert.AreEqual(new[] { "contribution", "contribution", "contribution", "glass", "retrigger" }, die.steps.Select(s => s.kind));
+            CollectionAssert.AreEqual(new string[] { "1", "16", "24", "33", "99" }, die.steps.Select(s => s.before));
+            CollectionAssert.AreEqual(new string[] { "15", "8", "9", "3", "99" }, die.steps.Select(s => s.operand));
+            CollectionAssert.AreEqual(new string[] { "16", "24", "33", "99", "198" }, die.steps.Select(s => s.after));
             Assert.That(die.contribution, Is.EqualTo(99));
-            // RULES_DELTA 2.1: H = scatter 1 + blue 1; A = gold 0.5 + C19 2.5. 99 x 2 x 4 = 792.
+            // RULES_DELTA 2.1: H = scatter 1 + blue 1; A = gold 0.5 + C19 2.5. 198 x 2 x 4 = 1584.
             Assert.That(trace.global.Single(s => s.kind == "hand").operand, Is.EqualTo("2"));
             CollectionAssert.AreEqual(new[] { "gold:50", "controller:250" }, trace.global.Single(s => s.kind == "additive").entries.Select(e => e.kind + ":" + e.amount100));
-            Assert.That(breakdown.score, Is.EqualTo("792"));
+            Assert.That(breakdown.score, Is.EqualTo("1584"));
         }
 
         [Test]

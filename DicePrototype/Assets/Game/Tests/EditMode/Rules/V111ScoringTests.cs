@@ -90,24 +90,25 @@ namespace DiceCraft.Core.Tests
         // ---- Section 2: the ten steps and the additive zone ----
 
         [Test]
-        public void V115_AdditiveZone_Scores2000AndARetriggerOnlyChangesTheBase()
+        public void V115_AdditiveZone_Scores3200AndARetriggerOnlyChangesTheBase()
         {
             // RULES_DELTA 2 and 4.4: two pair x4; mixed colours; three red dice merged by C25 give x2.
             // A = gold 0.5 + C46 2 + C105 5 + enchantment 1.5 = 9.
-            // C09 x2.5, boss FirstHalf x1/2: 20 x 4 x 2 x 10 x 2.5 x 0.5 = 2000.
+            // v1.2 (RULES_DELTA 3.2; T-212): C105 scores the rightmost red and the leftmost blue die again, B = 20 + 6 + 6 = 32.
+            // C09 x2.5, boss FirstHalf x1/2: 32 x 4 x 2 x 10 x 2.5 x 0.5 = 3200.
             var cards = new[] { Card("C25", 1), Card("C46", 2, "mult2"), Card("C105", 3), Card("C09", 4) };
             var b = Score(Snap("4Rg,4R,6R,6B", "boss=B26", cards));
-            Assert.That(b.baseTotal, Is.EqualTo("20")); Assert.That(b.totalHandMult100, Is.EqualTo(400)); Assert.That(b.redMult100, Is.EqualTo(200));
+            Assert.That(b.baseTotal, Is.EqualTo("32")); Assert.That(b.pipRetriggers, Is.EqualTo(new[] { 0, 0, 1, 1 })); Assert.That(b.totalHandMult100, Is.EqualTo(400)); Assert.That(b.redMult100, Is.EqualTo(200));
             Assert.That(b.colorId, Is.Null); Assert.That(b.colorAdd100, Is.Zero);
             Assert.That(Entries(b), Is.EqualTo(new[] { "gold:U06:-:0:50", "controller:C46:c2:-1:200", "controller:C105:c3:-1:500", "enchantment:mult2:c2:-1:150" }));
             Assert.That(b.additiveTotal100, Is.EqualTo(900)); Assert.That(b.enchantAdditiveCount, Is.EqualTo(1));
             Assert.That(Factors(b), Is.EqualTo(new[] { "C09=5/2" }));
             Assert.That(b.globalFactors.Select(f => f.numerator + "/" + f.denominator), Is.EqualTo(new[] { "1/2" }));
-            Assert.That(b.score, Is.EqualTo("2000"));
-            // C64 counts the first die (contribution 4) twice more: B = 20 + 8, A still 9.
-            // 28 x 4 x 2 x 10 x 2.5 x 0.5 = 2800.
+            Assert.That(b.score, Is.EqualTo("3200"));
+            // C64 counts the first die (contribution 4) twice more: B = 32 + 8, A still 9.
+            // 40 x 4 x 2 x 10 x 2.5 x 0.5 = 4000.
             var again = Score(Snap("4Rg,4R,6R,6B", "boss=B26", cards.Concat(new[] { Card("C64", 5) }).ToArray()));
-            Assert.That(again.baseTotal, Is.EqualTo("28")); Assert.That(again.additiveTotal100, Is.EqualTo(900)); Assert.That(again.score, Is.EqualTo("2800"));
+            Assert.That(again.baseTotal, Is.EqualTo("40")); Assert.That(again.additiveTotal100, Is.EqualTo(900)); Assert.That(again.score, Is.EqualTo("4000"));
         }
 
         [Test]
@@ -167,10 +168,11 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V111_C49_TwoCopiesAddPerFiveOrHalveTwiceWithoutAFive()
         {
-            // Two 5s, two cards: each adds 2 x 1.5 = 3. RULES_DELTA 2: 10 x (2.5 + 1) x (1 + 6) = 245.
+            // Two 5s, two cards: each adds 2 x 1.5 = 3. v1.2 (RULES_DELTA 3.2; T-212): each also scores every 5 once more,
+            // so a 5 counts three times: 30 x (2.5 + 1) x (1 + 6) = 735.
             var fives = Score(Snap("5B,5B", "", Cards("C49", "C49")));
             Assert.That(Entries(fives), Is.EqualTo(new[] { "controller:C49:c1:-1:300", "controller:C49:c2:-1:300" }));
-            Assert.That(fives.multiplierFactors, Is.Empty); Assert.That(fives.score, Is.EqualTo("245"));
+            Assert.That(fives.pipRetriggers, Is.EqualTo(new[] { 2, 2 })); Assert.That(fives.multiplierFactors, Is.Empty); Assert.That(fives.score, Is.EqualTo("735"));
             // No 5: both cards still trigger, each halves. floor(5 x (1 + 1) x 1/4) = 2.
             var none = Score(Snap("2B,3B", "", Cards("C49", "C49")));
             Assert.That(none.triggeredSourceIds, Is.EqualTo(new[] { "c1", "c2" })); Assert.That(Factors(none), Is.EqualTo(new[] { "C49=1/2", "C49=1/2" }));
@@ -318,13 +320,14 @@ namespace DiceCraft.Core.Tests
             if (id == "C147") Assert.That(b.pipRetriggers, Is.EqualTo(new[] { 3 })); // min(3, three pool dice), first die
         }
 
-        [TestCase("1R,2B,3B", "36")] // RULES_DELTA 4.4: 3 distinct pips x 12
-        [TestCase("1R,1B,2B", "24")] // 2 distinct pips x 12, still triggers
-        public void V115_C06_AddsBasePointsPerDistinctPip(string dice, string expectedBaseAdd)
+        // v1.2 (RULES_DELTA 3.1; T-211): the 12 of each distinct pip lies on the leftmost die of that pip; the sum is the same.
+        [TestCase("1R,2B,3B", "13,14,15", 36)] // RULES_DELTA 4.4: 3 distinct pips x 12
+        [TestCase("1R,1B,2B", "13,1,14", 24)] // 2 distinct pips x 12, still triggers
+        public void V115_C06_AddsBasePointsPerDistinctPip(string dice, string contributions, int added)
         {
             var b = Score(Snap(dice, "", Card("C06", 1)));
-            Assert.That(b.controllerBaseAdds.Select(e => e.abilityId + ":" + e.emitterId + ":" + e.stateOwnerId + ":" + e.amount),
-                Is.EqualTo(new[] { "C06:c1:c1:" + expectedBaseAdd }));
+            Assert.That(string.Join(",", b.pipContributions), Is.EqualTo(contributions)); Assert.That(b.controllerBaseAdds, Is.Empty);
+            Assert.That(b.pipContributions.Sum() - b.effectivePips.Sum(), Is.EqualTo(added));
             Assert.That(b.triggeredSourceIds, Is.EqualTo(new[] { "c1" }));
             Assert.That(b.additiveEntries, Is.Empty); Assert.That(b.multiplierFactors, Is.Empty);
         }
@@ -475,11 +478,11 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V111_C19_SmallestPipOneOrTwo()
         {
-            // 1,2,5 mixed: smallest pip 1 gives +2.5: base 8 x 3.5 = 28.
-            var one = Score(Snap("1R,2B,5B", "", Card("C19", 1))); Assert.That(Entries(one), Is.EqualTo(new[] { "controller:C19:c1:-1:250" })); Assert.That(one.score, Is.EqualTo("28"));
-            // With C12 the odd pips rise by 1: 2,2,6. Smallest pip 2 gives +1.5; pair x2.5, base 10: floor(10 x 2.5 x 2.5) = 62 (RULES_DELTA 2.3).
+            // 1,2,5 mixed: smallest pip 1 gives +2.5. v1.2 (RULES_DELTA 3.2; T-212): that die scores again, (8 + 1) x 3.5 = 31.5.
+            var one = Score(Snap("1R,2B,5B", "", Card("C19", 1))); Assert.That(Entries(one), Is.EqualTo(new[] { "controller:C19:c1:-1:250" })); Assert.That(one.pipRetriggers, Is.EqualTo(new[] { 1, 0, 0 })); Assert.That(one.score, Is.EqualTo("31"));
+            // With C12 the odd pips rise by 1: 2,2,6. Smallest pip 2 gives +1.5; both 2s score again: pair x2.5, base 14: floor(14 x 2.5 x 2.5) = 87 (RULES_DELTA 2.3).
             var two = Score(Snap("1R,2B,5B", "", Cards("C12", "C19")));
-            Assert.That(two.effectivePips, Is.EqualTo(new[] { 2, 2, 6 })); Assert.That(Entries(two), Is.EqualTo(new[] { "controller:C19:c2:-1:150" })); Assert.That(two.score, Is.EqualTo("62"));
+            Assert.That(two.effectivePips, Is.EqualTo(new[] { 2, 2, 6 })); Assert.That(Entries(two), Is.EqualTo(new[] { "controller:C19:c2:-1:150" })); Assert.That(two.pipRetriggers, Is.EqualTo(new[] { 1, 1, 0 })); Assert.That(two.score, Is.EqualTo("87"));
             // Smallest pip 3: nothing.
             var none = Score(Snap("3B,4R", "", Card("C19", 1))); Assert.That(none.triggeredSourceIds, Is.Empty); Assert.That(none.score, Is.EqualTo("7"));
         }
@@ -834,7 +837,8 @@ namespace DiceCraft.Core.Tests
             // RULES_DELTA 5 and 9: p1.1.5, schema 11. Three new cards give 150 + 3 controllers and 184 + 3 items.
             // p1.1.6 (RULES_DELTA v116 1): p1.1.6, schema 12; the cards and the content count stay.
             // p1.1.7 (RULES_DELTA v117 1; T-103): p1.1.7, schema 13; the cards and the content count stay.
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.7")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(13));
+            // p1.2.0 (RULES_DELTA v12 1; T-201): p1.2.0, schema 14; the cards and the content count stay.
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.2.0")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(14));
             Assert.That(cfg.controllers.Length, Is.EqualTo(153)); Assert.That(cfg.consumables.Length, Is.EqualTo(13)); Assert.That(cfg.activeContentCount, Is.EqualTo(187));
             Assert.That(cfg.maxHandLevel, Is.EqualTo(12)); Assert.That(cfg.maxColorLevel, Is.EqualTo(12)); Assert.That(cfg.goldAdd100, Is.EqualTo(50));
             // The removed cards are not valid instances; the new ones are.

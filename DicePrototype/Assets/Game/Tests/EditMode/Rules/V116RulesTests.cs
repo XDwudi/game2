@@ -42,7 +42,7 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V116_Config_IsP116WithSevenLootKindsTwentyNineUniqueCardsAndDiamondParametersOnEveryCard()
         {
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.7")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(13)); // T-103
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.2.0")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(14)); // T-103, T-201
             Assert.That(cfg.lootKinds.Select(k => k.id), Is.EqualTo(new[] { "L1", "L2", "L3", "L4", "L5", "L6", "L7" }));
             // 4-a: the six older kinds keep their weights (100 together); the diamond upgrade weighs 15 and takes one pick.
             Assert.That(cfg.lootKinds.Where(k => k.id != "L7").Sum(k => k.weight), Is.EqualTo(100)); Assert.That(cfg.Loot("L7").weight, Is.EqualTo(15)); Assert.That(cfg.Loot("L7").picks, Is.EqualTo(1));
@@ -56,10 +56,10 @@ namespace DiceCraft.Core.Tests
             // T-104 (RULES_DELTA v117 4): seven starting sets; no set gives a card, a colour level or a roll any more.
             Assert.That(cfg.startingSets.Select(s => s.id), Is.EqualTo(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }));
             Assert.That(cfg.startingSets.Select(s => s.dice.Length), Is.EqualTo(new[] { 5, 5, 3, 5, 5, 5, 5 })); Assert.That(cfg.startingSets.All(s => s.dice.All(d => d.faces.Length == (s.id == "oct" ? 8 : 6))), Is.True);
-            Assert.That(cfg.startingSets[3].dice[0].faces.Select(f => f.pipValue), Is.EqualTo(new[] { 1, 1, 1, 2, 2, 2 })); Assert.That(cfg.startingSets.All(s => s.startControllerIds.Length == 0), Is.True);
+            Assert.That(cfg.startingSets[3].dice[0].faces.Select(f => f.pipValue), Is.EqualTo(new[] { 1, 1, 1, 6, 6, 6 })); Assert.That(cfg.startingSets.All(s => s.startControllerIds.Length == 0), Is.True); // T-210 (RULES_DELTA v12 4)
             Assert.That(cfg.startingSets[1].dice[0].faces.Select(f => f.colorId), Is.EqualTo(new[] { "red", "red", "blue", "red", "blue", "blue" }));
             Assert.That(cfg.startingSets.All(s => s.colorLevels.all_blue == 0 && s.colorLevels.all_red == 0 && s.rollsPerHandDelta == 0), Is.True);
-            Assert.That(cfg.startingSets.Select(s => s.initialControllerSlots + "/" + s.maxOrdinaryControllerSlots), Is.EqualTo(new[] { "5/7", "3/5", "3/5", "4/6", "4/6", "3/5", "3/4" }));
+            Assert.That(cfg.startingSets.Select(s => s.initialControllerSlots + "/" + s.maxOrdinaryControllerSlots), Is.EqualTo(new[] { "5/7", "3/5", "3/5", "3/5", "4/6", "3/5", "3/4" })); // T-210
             // g = 4, q = 1: W6 calibration of 2026-12-18 (TEST_CHANGES E-01; the CP0 initial value was 200 / 110).
             Assert.That(cfg.endless.growth100, Is.EqualTo(400)); Assert.That(cfg.endless.growthStep100, Is.EqualTo(100)); Assert.That(cfg.endless.excludedModifierIds, Is.EqualTo(new[] { "B31" }));
         }
@@ -107,6 +107,7 @@ namespace DiceCraft.Core.Tests
         {
             Rejects(c => c.configVersion = "p1.1.5", "Unsupported config/save version."); Rejects(c => c.saveSchemaVersion = 11, "Unsupported config/save version.");
             Rejects(c => c.configVersion = "p1.1.6", "Unsupported config/save version."); Rejects(c => c.saveSchemaVersion = 12, "Unsupported config/save version."); // T-103
+            Rejects(c => c.configVersion = "p1.1.7", "Unsupported config/save version."); Rejects(c => c.saveSchemaVersion = 13, "Unsupported config/save version."); // T-201
             Rejects(c => c.shop.uniqueControllerIds = c.shop.uniqueControllerIds.Take(25).ToArray(), "Unique multiplier cards.");
             Rejects(c => c.lootKinds = c.lootKinds.Take(6).ToArray(), "Missing/wrong entry count.");
             Rejects(c => c.diamondLoot.firstCycle = 2, "Diamond loot schedule."); Rejects(c => c.diamondLoot.maxPerMainRun = 3, "Diamond loot schedule.");
@@ -212,7 +213,7 @@ namespace DiceCraft.Core.Tests
                 equippedControllers = new[] { Card("C50", 1, 2, "slotless", "base10", "mult2", "roll1") }, debug = true
             };
             var score = ScoreCalculator.Evaluate(snapshot, cfg);
-            Assert.That(score.steadyBaseAdd, Is.EqualTo(120)); Assert.That(score.enchantBaseCount, Is.EqualTo(1)); Assert.That(score.enchantBaseAdd, Is.EqualTo(15)); Assert.That(score.enchantAdditiveCount, Is.EqualTo(1));
+            Assert.That(score.pipContributions, Is.EqualTo(new long[] { 124 })); Assert.That(score.enchantBaseCount, Is.EqualTo(1)); Assert.That(score.enchantBaseAdd, Is.EqualTo(15)); Assert.That(score.enchantAdditiveCount, Is.EqualTo(1));
             Assert.That(score.additiveTotal100, Is.EqualTo(150)); Assert.That(score.baseTotal, Is.EqualTo("139")); Assert.That(score.score, Is.EqualTo("695"));
             Assert.DoesNotThrow(() => ScoreExplanation.Build(snapshot, score, cfg), "the step-by-step explanation rebuilds the same score");
             snapshot.modifierId = cfg.bossModifiers.First(m => m.effects.Length == 1 && m.effects[0] == "EnchantSilence").id; score = ScoreCalculator.Evaluate(snapshot, cfg);
@@ -355,9 +356,9 @@ namespace DiceCraft.Core.Tests
         public void V116_A1_ADiamondOfAnAOrBClassCardScoresLikeFourOneStarCopiesInItsPlace()
         {
             int compared = 0;
-            foreach (var raw in V113Golden.List(V113Golden.Obj(V112Json.Parse(File.ReadAllText(DataPath(V113Golden.FileName))))["cases"]).Select(V113Golden.Obj).Where(c => c.ContainsKey("crossChecks")))
+            foreach (var example in V113Golden.AllCases.Where(c => c.crossChecks != null)) // v1.2 (T-214): with the rescored cases put in
             {
-                string id = V113Golden.Str(raw, "id"), four = V113Golden.Str(V113Golden.Obj(raw["crossChecks"]), "fourOneStarCopiesScore");
+                string id = example.id, four = V113Golden.Str(example.crossChecks, "fourOneStarCopiesScore");
                 var snapshot = V113Golden.Snapshot(V113Golden.Case(id), cfg);
                 Assert.That(ScoreCalculator.Evaluate(snapshot, cfg).score, Is.EqualTo(four), id + ": the diamond itself");
                 var diamond = snapshot.equippedControllers.Single(c => c.star == 2);

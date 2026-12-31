@@ -69,7 +69,7 @@ namespace DiceCraft.Core
             Check(input.randomOverrides.All(x => x != null), "调试随机覆盖不完整。");
             Check(string.IsNullOrEmpty(input.modifierId) || cfg.bossModifiers.Any(m => m.id == input.modifierId), "调试场景的首领减益无效。");
             Check(string.IsNullOrEmpty(input.difficultyId) || cfg.difficulties.Any(d => d.id == input.difficultyId), "调试场景的难度无效。");
-            Check(input.itemCapacityBonus >= 0 && input.interestCapPurchases >= 0 && input.interestCapPurchases <= cfg.maxInterestPrincipalPurchases && !(input.redWave && input.blueWave)
+            Check(input.itemCapacityBonus >= 0 && input.itemsUsedUp >= 0 && input.itemsUsedUp <= cfg.debug.maxEditableBudget && input.interestCapPurchases >= 0 && input.interestCapPurchases <= cfg.maxInterestPrincipalPurchases && !(input.redWave && input.blueWave)
                 && (input.primaryHandsUsed == null || input.primaryHandsUsed.All(h => cfg.handDefinitions.Any(d => d.id == h))), "调试场景的首领或道具状态无效。");
             // Only a target already lost in the committed history may remain unresolved.
             var historicalMissing = s.stage == null ? Array.Empty<string>() : s.stage.destroyedControllerIds.ToArray();
@@ -117,7 +117,7 @@ namespace DiceCraft.Core
                 qualified = ExactScoreMath.Compare(draft.score, draft.target) >= 0,
                 // v1.1.1: a scene builds a stage in progress, so it may say that the record was already beaten in it.
                 // Star pips come with the scene's controllers as given (1-8, or 0 = no value); applying a scene never draws.
-                handRecordBroken = draft.handRecordBroken
+                handRecordBroken = draft.handRecordBroken, itemsUsedUp = draft.itemsUsedUp
             };
             ValidateBindings(s);
             foreach (var die in s.dice.Where(d => d.lifetime == "stage_temporary")) die.createdStageId = stage.stageId;

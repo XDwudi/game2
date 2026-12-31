@@ -478,8 +478,9 @@ namespace DiceCraft.Tests
             Do(s, CommandKind.LeaveShop); uint before = s.State.effectRngState;
             Assert.That(Card(s.State, "C137").state.starPip, Is.EqualTo(0));
             var start = Do(s, CommandKind.StartStage);
-            Assert.That(start.receipt.randomResults.Count(r => r.kind == "C137Star"), Is.EqualTo(1));
-            Assert.That(Card(s.State, "C137").state.starPip, Is.EqualTo(4));
+            // v1.2 (3.4; T-208): the hand above made one face a 3, so 3 is the pip printed most often: the one candidate is still drawn.
+            Assert.That(start.receipt.randomResults.Where(r => r.kind == "C137Star").Select(r => r.range + ":" + r.rawTicket + ":" + r.rawValue), Is.EqualTo(new[] { "1:0:3" }));
+            Assert.That(Card(s.State, "C137").state.starPip, Is.EqualTo(3));
             Assert.That(s.State.effectRngState, Is.Not.EqualTo(before));
         }
 

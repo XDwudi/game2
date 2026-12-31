@@ -149,18 +149,19 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_BaseAddHalf_HalvesEachAddRoundedDownAndKeepsPipsMultipliersAndTheRollBonus()
         {
-            // 1 (glass), 4, 4 all blue: H = pair 2.5 + blue 1. Cards C10 (+15 on a 1), C17 (+9 on 1-3), C27 (+20 per
-            // paired pip), C50 (+30) with a base enchantment (+15).
-            // Without the boss: die 1 = (1 + 15 + 9) x 3 = 75; base 75 + 4 + 4 + 20 + 30 + 15 = 148; 148 x (2.5 + 1) = 518.
-            // With it: die 1 = (1 + 7 + 4) x 3 = 36; base 36 + 4 + 4 + 10 + 15 + 7 = 76; 76 x (2.5 + 1) = 266.
+            // 1 (glass), 4, 4 all blue: H = pair 2.5 + blue 1. Cards C10 (+15 on a 1), C17 (+9 on 1-3), C27 (+10 on
+            // each of the first two dice of a paired pip), C50 (+30 on the last die) with a base enchantment (+15).
+            // Without the boss: die 1 = (1 + 15 + 9) x 3 = 75; base 75 + 14 + 44 + 15 = 148; 148 x (2.5 + 1) = 518.
+            // With it: die 1 = (1 + 7 + 4) x 3 = 36; base 36 + (4 + 5) + (4 + 5 + 15) + 7 = 76; 76 x (2.5 + 1) = 266.
             var cards = new[] { Card("C10", 1), Card("C17", 2), Card("C27", 3), Card("C50", 4, "base10") };
             Assert.That(Score(Snap("1Bx,4B,4B", "", cards)).score, Is.EqualTo("518"));
             var s = Snap("1Bx,4B,4B", "B39", cards); var b = Score(s);
-            Assert.That(b.pipContributions, Is.EqualTo(new long[] { 36, 4, 4 })); Assert.That(b.pairBaseAdd, Is.EqualTo(10)); Assert.That(b.steadyBaseAdd, Is.EqualTo(15));
+            Assert.That(b.pipContributions, Is.EqualTo(new long[] { 36, 9, 24 }));
             Assert.That(b.enchantBaseAdd, Is.EqualTo(7)); Assert.That(b.baseTotal, Is.EqualTo("76")); Assert.That(b.score, Is.EqualTo("266"));
             var trace = ScoreExplanation.Build(s, b, cfg);
             Assert.That(trace.dice[0].steps.Select(x => x.kind + ":" + x.operand + ":" + (x.note ?? "")), Is.EqualTo(new[] { "contribution:7:B39", "contribution:4:B39", "glass:3:" }));
-            Assert.That(trace.global.Where(x => x.kind == "controller_base" || x.kind == "enchantment_base").Select(x => x.operand + ":" + x.note), Is.EqualTo(new[] { "10:B39", "15:B39", "7:B39" }));
+            Assert.That(trace.dice[2].steps.Select(x => x.sourceId + ":" + x.operand + ":" + (x.note ?? "")), Is.EqualTo(new[] { "C27:5:B39", "C50:15:B39" }));
+            Assert.That(trace.global.Where(x => x.kind == "controller_base" || x.kind == "enchantment_base").Select(x => x.operand + ":" + x.note), Is.EqualTo(new[] { "7:B39" }));
         }
 
         [Test]
@@ -224,7 +225,7 @@ namespace DiceCraft.Core.Tests
         [Test]
         public void V112_Config_HasThe31ModifiersWithWindowsAndHints()
         {
-            Assert.That(cfg.configVersion, Is.EqualTo("p1.1.7")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(13)); // RULES_DELTA 9; p1.1.7 (RULES_DELTA v117 1; T-103)
+            Assert.That(cfg.configVersion, Is.EqualTo("p1.2.0")); Assert.That(cfg.saveSchemaVersion, Is.EqualTo(14)); // RULES_DELTA 9; p1.2.0 (RULES_DELTA v12 1; T-201)
             Assert.That(cfg.removedBossModifierIds, Is.EqualTo(new[] { "B01", "B03", "B04", "B07", "B08", "B14", "B15", "B18", "B23" }));
             Assert.That(cfg.bossModifiers.Length, Is.EqualTo(31)); Assert.That(cfg.bossModifiers.Count(m => m.IsFinal), Is.EqualTo(9));
             Assert.That(cfg.bossModifiers.All(m => !string.IsNullOrWhiteSpace(m.hint)), Is.True);

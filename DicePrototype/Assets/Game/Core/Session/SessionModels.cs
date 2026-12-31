@@ -112,6 +112,9 @@ namespace DiceCraft.Core
         // v1.1.1 section 5.2: a submission of this stage beat the run's highest single hand. Cleared when a stage is
         // prepared, kept until the next one; a real C125 grows once at a successful settlement while it is set.
         public bool handRecordBroken;
+        // v1.2 (RULES_DELTA 3.5, 8-a): the items used up (gone from the inventory by use, not by sale) in this stage. C135 counts
+        // them as held until the next stage is prepared.
+        public int itemsUsedUp;
         public StageState Clone() { var c = (StageState)MemberwiseClone(); c.controllerOrderSnapshot = (string[])controllerOrderSnapshot.Clone(); c.disabledControllerIds = (string[])disabledControllerIds.Clone(); c.primaryHandsUsed = new List<string>(primaryHandsUsed); c.submissionBonusSourceIds = (string[])submissionBonusSourceIds.Clone(); c.mimicBindings = mimicBindings.Select(x => new MimicBinding { sourceInstanceId = x.sourceInstanceId, targetInstanceId = x.targetInstanceId }).ToArray(); c.destroyedControllerIds = new List<string>(destroyedControllerIds); return c; }
     }
 

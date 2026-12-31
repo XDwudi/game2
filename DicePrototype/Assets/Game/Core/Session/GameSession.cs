@@ -197,7 +197,7 @@ namespace DiceCraft.Core
         public int EffectiveCapacity { get { lock (gate) return state == null ? cfg.initialSubmitCapacity : BeforeStage(state) ? PreviewCapacity(state) : InStage(state) ? state.stage.capacity : ShopCapacity(state); } }
         public int InitialRolls { get { lock (gate) { if (state == null) return cfg.totalRollsPerHand; if (!BeforeStage(state)) return InitialRollBudget(state); var entering = Entering(state, out var rules); return ControllerRules.RollBudget(entering, cfg, 0, null, rules, SetRollsDelta(state), state.trait); } } }
         public int InitialSubmissions { get { lock (gate) { if (state == null) return cfg.submissionsPerStage; if (!BeforeStage(state)) return ControllerRules.SubmissionBudget(state.controllers.ToArray(), cfg, ActiveBindings(state), StageBudgetRules(state), state.trait); var entering = Entering(state, out var rules); return ControllerRules.SubmissionBudget(entering, cfg, null, rules, state.trait); } } }
-        private int PreviewCapacity(RunState s) { if (s.isDebug && s.debugCapacityOverride > 0) return s.debugCapacityOverride; var entering = Entering(s, out var rules); return ControllerRules.Capacity(entering, cfg, false, null, rules, s.trait); }
+        private int PreviewCapacity(RunState s) { if (s.isDebug && s.debugCapacityOverride > 0) return s.debugCapacityOverride; var entering = Entering(s, out var rules); return ControllerRules.Capacity(entering, cfg, false, null, rules, s.trait, SetCapacityDelta(s)); }
 
         // ---- v1.0 stage context ----
         private static bool InStage(RunState s) => s.stage != null && s.stage.started && !s.stage.settled;
@@ -385,6 +385,9 @@ namespace DiceCraft.Core
         private StartingSetDefinition RunSet(RunState s) => cfg.StartingSet(s == null ? null : s.startingSetId);
         /// <summary>v1.1.6 (RULES_DELTA 9.2, elite): the rolls per hand the run's starting set adds to the budget.</summary>
         private int SetRollsDelta(RunState s) => RunSet(s).rollsPerHandDelta;
+        /// <summary>v1.2 (RULES_DELTA 4-b, 4-c): the submit cells the run's starting set adds. They are the set's, not its
+        /// trait's, so a boss that disables the trait leaves them; the save keeps the base capacity of 5 (8-d).</summary>
+        private int SetCapacityDelta(RunState s) => RunSet(s).submitCapacityDelta;
         /// <summary>v1.1.6 (RULES_DELTA 9.2, 9.1-g): the card slots the run starts with and can buy up to.</summary>
         private int SetInitialSlots(RunState s) => RunSet(s).initialControllerSlots;
         private int SetMaxSlots(RunState s) => RunSet(s).maxOrdinaryControllerSlots;
@@ -511,14 +514,21 @@ namespace DiceCraft.Core
         /// (detail = the card, oldValue = its uses so far, newValue = the uses it has left).</summary>
         public const string ScapegoatKeptEffect = "ScapegoatKept";
 
+        /// <summary>v1.2 (RULES_DELTA 3.4-a): the pips printed on the most faces of all dice held now, ascending.</summary>
+        private static int[] MostPrintedPips(RunState s)
+        {
+            var printed = s.dice.SelectMany(d => d.faces).GroupBy(f => f.permanentPip).ToArray(); int most = printed.Max(g => g.Count());
+            return printed.Where(g => g.Count() == most).Select(g => g.Key).OrderBy(v => v).ToArray();
+        }
+
         /// <summary>
         /// Stage-start abilities, left to right: C137 star pip, C136 temporary die, C110 random item.
         /// v1.1.1 section 5.3: every real C137 still in the row draws its own star pip for this stage from the effect
-        /// stream (NextIndex(6) + 1). A C137 disabled for the stage draws and stores it too, so lifting the modifier
+        /// stream. A C137 disabled for the stage draws and stores it too, so lifting the modifier
         /// needs no draw; a mimic never draws and reads the value of the card it copies. Loading, quotes, the interface
         /// and previews never draw. C128 was removed in p1.1.1.
-        /// v1.1.7 (RULES_DELTA 2.4-b): the range goes up to the highest pip among the kinds of the dice held at that moment:
-        /// 1-6 with six-sided dice only, as before, and 1-8 as soon as one eight-sided die is held.
+        /// v1.2 (RULES_DELTA 3.4): the star is one of the pips printed most often on the faces of the dice held at that moment
+        /// (temporary dice included), each with the same chance; one ticket is drawn even when only one pip qualifies.
         /// </summary>
         private void ApplyStageStartControllers(RunState s)
         {
@@ -528,8 +538,8 @@ namespace DiceCraft.Core
                 if (source.emitterDefinitionId == "C137")
                 {
                     var card = s.controllers.First(c => c.instanceId == source.emitterId);
-                    var trace = DrawRaw(s, rng, "effect", "C137Star", card.instanceId, HighestPipHeld(s) - cfg.minPipValue + 1);
-                    card.state.starPip = cfg.minPipValue + trace.rawTicket; trace.rawValue = trace.appliedValue = card.state.starPip.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    int[] stars = MostPrintedPips(s); var trace = DrawRaw(s, rng, "effect", "C137Star", card.instanceId, stars.Length);
+                    card.state.starPip = stars[trace.rawTicket]; trace.rawValue = trace.appliedValue = card.state.starPip.ToString(System.Globalization.CultureInfo.InvariantCulture);
                     s.lastEffects.Add(new EffectRecord { kind = "StarPipDrawn", sourceId = "C137", detail = card.instanceId, newValue = card.state.starPip });
                 }
                 else if (source.abilityId == "C136")
@@ -573,7 +583,7 @@ namespace DiceCraft.Core
         private int HandCapacity(RunState s)
         {
             if (s.isDebug && s.debugCapacityOverride > 0) return s.stage.capacity;
-            return ControllerRules.HandCapacity(s.controllers, cfg, s.stage.mimicBindings, ActiveModifierId(s), ActiveDisabled(s), s.stage.itemCapacityBonus, s.isDebug, out _, s.trait);
+            return ControllerRules.HandCapacity(s.controllers, cfg, s.stage.mimicBindings, ActiveModifierId(s), ActiveDisabled(s), s.stage.itemCapacityBonus, s.isDebug, out _, s.trait, SetCapacityDelta(s));
         }
 
         private int InitialRollBudget(RunState s)
@@ -709,7 +719,7 @@ namespace DiceCraft.Core
         private void SpendItemUse(RunState s, OwnedItem item)
         {
             int before = item.usesRemaining; item.usesRemaining = before - 1;
-            if (item.usesRemaining <= 0) { s.inventory.Remove(item); s.consumedItemIds.Add(item.instanceId); }
+            if (item.usesRemaining <= 0) { s.inventory.Remove(item); s.consumedItemIds.Add(item.instanceId); if (InStage(s)) s.stage.itemsUsedUp = checked(s.stage.itemsUsedUp + 1); } // v1.2 (3.5): C135 still counts it
             s.lastEffects.Add(new EffectRecord { kind = "ItemUsed", sourceId = item.contentId, detail = item.instanceId, oldValue = before, newValue = item.usesRemaining });
             Grow(s, "C134", cfg.Controller("C134").parameters.growthEvent);
             // v1.1.5 (RULES_DELTA 6.4): the same item-use event grows every real, effective C135.
@@ -788,11 +798,26 @@ namespace DiceCraft.Core
         private void Grow(RunState s, string definitionId, long delta)
         {
             if (delta == 0) return;
-            var disabled = ActiveDisabled(s);
+            var disabled = ActiveDisabled(s); int grown = 0;
             foreach (var c in s.controllers.Where(x => x.definitionId == definitionId && !disabled.Contains(x.instanceId)))
             {
+                grown++;
                 long before = c.state.growth; c.state.growth = checked(before + delta);
                 s.lastEffects.Add(new EffectRecord { kind = "ControllerGrown", sourceId = definitionId, detail = c.instanceId, oldValue = before, newValue = c.state.growth });
+            }
+            // v1.2 (RULES_DELTA 3.7-c): growth from a roll and the countdown of C141 lift no C161.
+            if (delta > 0 && definitionId != "C62" && definitionId != "C141") RiseWithOthers(s, grown);
+        }
+        /// <summary>v1.2 (RULES_DELTA 3.7-b, 3.7-d): `grown` other cards have just grown outside a submission's own growth plan, so
+        /// every real, effective C161 grows by its event once for each. Its own growth lifts no other C161.</summary>
+        private void RiseWithOthers(RunState s, int grown)
+        {
+            if (grown <= 0) return;
+            long delta = checked((long)cfg.Controller("C161").parameters.growthEvent * grown); var disabled = ActiveDisabled(s);
+            foreach (var c in s.controllers.Where(x => x.definitionId == "C161" && !disabled.Contains(x.instanceId)))
+            {
+                long before = c.state.growth; c.state.growth = checked(before + delta);
+                s.lastEffects.Add(new EffectRecord { kind = "ControllerGrown", sourceId = "C161", detail = c.instanceId, oldValue = before, newValue = c.state.growth });
             }
         }
         private static MimicBinding[] ActiveBindings(RunState s) { return s.stage != null && s.stage.started && !s.stage.settled ? s.stage.mimicBindings : null; }

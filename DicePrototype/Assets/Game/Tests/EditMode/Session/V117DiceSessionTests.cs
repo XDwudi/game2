@@ -234,10 +234,12 @@ namespace DiceCraft.Tests
 
         // ---- 2.4-b: the star pip of C137 ----
 
+        // v1.2 (RULES_DELTA v12 3.4; T-208): the candidates are the pips printed most often. Two six-sided dice and one eight-sided
+        // one print 1 to 6 three times and 7 and 8 once, so the range is 6; only eight-sided dice alone still reach 8.
         [Test] public void V117_TheStarPipReachesTheHighestPipAmongTheDice()
         {
             Func<string, RandomRecord> star = dice => { var words = Words(dice); var s = Edit(New(), x => { Hold(x, "C137"); x.dice.Clear(); for (int i = 0; i < words.Length; i++) x.dice.Add(Die(words[i][0], i + 1)); x.nextDieSerial = words.Length + 1; }); var trace = Draws(Do(s, CommandKind.StartStage), "C137Star").Single(); Assert.That(s.State.controllers[0].state.starPip, Is.EqualTo(trace.rawTicket + 1)); return trace; };
-            Assert.That((star("F F F").range, star("F E F").range, star("E E").range), Is.EqualTo((6, 8, 8)));
+            Assert.That((star("F F F").range, star("F E F").range, star("E E").range), Is.EqualTo((6, 6, 8)));
             // A star of 7 or 8 outlives the eight-sided die it was drawn for; more than 8 is no pip.
             var stage = Deal("F1 F2", "C137", -1, x => x.controllers[0].state.starPip = 8); Assert.That(stage.State.controllers[0].state.starPip, Is.EqualTo(8)); Assert.That(() => Deal("E1 E2", "C137", -1, x => x.controllers[0].state.starPip = 9), Throws.Exception);
         }

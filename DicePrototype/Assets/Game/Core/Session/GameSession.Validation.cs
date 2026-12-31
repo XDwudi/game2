@@ -224,6 +224,8 @@ namespace DiceCraft.Core
             Check(ratioD > 0 && System.Numerics.BigInteger.GreatestCommonDivisor(ratioN, ratioD) == 1, "最高过关倍数必须是约分后的分数，零为 0/1。");
             // A record flag needs a stage that has started and a record above zero; in a normal run it also needs a submission of this stage.
             Check(!s.stage.handRecordBroken || (s.stage.started && high > 0 && (s.isDebug || s.stage.submissionOrdinal > 0)), "本关刷新纪录的标记无效。");
+            // v1.2 (RULES_DELTA 8-c): used-up items belong to a stage that has started; a normal run remembers each of them.
+            Check(s.stage.itemsUsedUp >= 0 && (s.stage.started || s.stage.itemsUsedUp == 0) && (s.isDebug || s.stage.itemsUsedUp <= s.consumedItemIds.Count), "本关用掉的道具数无效。");
             if (!s.isDebug)
             {
                 // A normal run only ever raises its records: no committed submission is above the highest hand, a run

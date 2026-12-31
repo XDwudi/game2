@@ -9,7 +9,7 @@ namespace DiceCraft.Tests
     public abstract class SessionTestSupport
     {
         protected GameConfig cfg;
-        private int commandCounter;
+        protected int commandCounter;
         [SetUp] public void ReadConfig()
         {
 #if UNITY_5_3_OR_NEWER

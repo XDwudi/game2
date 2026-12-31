@@ -1,7 +1,8 @@
 """The numbers in the card texts of V1.1.8, computed from the rules: one star and diamond (docs/specs/v118/TEXT_GUIDE.md).
 
 tests/test_v116_diamond_text.py recomputes every signed number of the cards of the classes A, B and U from the parameters the
-rules core reads. The same checks run here on the active files; the tables below say where a number of the new sentences has no
+rules core reads. The same checks run here on the files V1.1.8 made (since V1.2, docs/specs/v12/TEST_CHANGES.md T-215, from the
+generator whose bytes tests/test_v118_config.py pins; tests/test_v12_config.py runs them on the active files); the tables below say where a number of the new sentences has no
 sign in front of it. The cards of class X (a wider scope instead of a bigger number) and the lengths are checked in
 tests/test_v118_config.py, against the texts of p1.1.7 that tests/test_v117_rules.py checks against the rules.
 """
@@ -50,7 +51,7 @@ class V118NumbersTests(diamond_text.DiamondTextTests):
 
     @classmethod
     def files(cls):
-        return tuple(json.loads(p.read_text(encoding="utf-8")) for p in (build.CONFIG, build.CATALOG))
+        return tuple(json.loads(build.v113_config.render(data)) for data in build.build())
 
     def setUp(self):
         self.enterContext(patch.object(diamond_text, "UNSIGNED_VALUES", UNSIGNED))

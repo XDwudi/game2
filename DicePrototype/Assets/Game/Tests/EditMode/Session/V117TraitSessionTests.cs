@@ -46,13 +46,14 @@ namespace DiceCraft.Tests
 
         /// <summary>
         /// Every trait scores in the first hand, without a card on the table. red: 1, 2, 4 all red, 7 x (1 + 1.5) x 2 (three reds
-        /// in one group). elite: 2 2, three permanent dice, 4 x 2.5, +1 all blue, x5. ladder: 1 to 5, 15 x (10 + 20). pairs:
+        /// in one group). elite: 2 2, three permanent dice, 4 x 2.5, +1 all blue, x5. ladder: 1 to 5, 15 x (10 + 20)
+        /// (v1.2, T-210: the dice are 1/6, 2/3, 2/3, 4/5, 4/5, so the third and the fifth show their second value). pairs:
         /// 2 2 3 3, 10 x (4 + 1 all blue) x 2. gold: two golden 6s, 12 x (2.5 + 1) x (1 + 0.5 + 0.5) x 1.3 x 1.3 = 141.96. oct:
         /// 1, 7, 8, 16 x (1 + 5).
         /// </summary>
         [Test] public void V117_EveryTraitScoresInTheFirstHand()
         {
-            var rows = new[] { (set: "red", sides: new[] { 1, 2, 4 }, score: "35"), (set: "elite", sides: new[] { 2, 2 }, score: "70"), (set: "ladder", sides: new[] { 1, 1, 1, 1, 1 }, score: "450"), (set: "pairs", sides: new[] { 2, 2, 3, 3 }, score: "100"), (set: "gold", sides: new[] { 6, 6 }, score: "141"), (set: "oct", sides: new[] { 1, 7, 8 }, score: "96") };
+            var rows = new[] { (set: "red", sides: new[] { 1, 2, 4 }, score: "35"), (set: "elite", sides: new[] { 2, 2 }, score: "70"), (set: "ladder", sides: new[] { 1, 1, 4, 1, 4 }, score: "450"), (set: "pairs", sides: new[] { 2, 2, 3, 3 }, score: "100"), (set: "gold", sides: new[] { 6, 6 }, score: "141"), (set: "oct", sides: new[] { 1, 7, 8 }, score: "96") };
             Assert.That(rows.Select(r => r.set), Is.EqualTo(Traits.Keys));
             foreach (var row in rows)
             {
@@ -79,8 +80,8 @@ namespace DiceCraft.Tests
         [Test] public void V117_TheTraitOfTheLadderSetGrows()
         {
             var s = NewSet("ladder"); Do(s, CommandKind.StartStage); var scores = new List<string>();
-            for (int i = 0; i < 2; i++) scores.Add(Play(ref s, 1, 1, 1, 1, 1).receipt.score);
-            s = Reached(s); Do(s, CommandKind.EndStage); Do(s, CommandKind.Continue); Leave(s); Do(s, CommandKind.StartStage); scores.Add(Play(ref s, 1, 1, 1, 1, 1).receipt.score);
+            for (int i = 0; i < 2; i++) scores.Add(Play(ref s, 1, 1, 4, 1, 4).receipt.score);
+            s = Reached(s); Do(s, CommandKind.EndStage); Do(s, CommandKind.Continue); Leave(s); Do(s, CommandKind.StartStage); scores.Add(Play(ref s, 1, 1, 4, 1, 4).receipt.score);
             Assert.That(scores, Is.EqualTo(new[] { "450", "472", "495" })); Assert.That(s.State.trait.state.growth, Is.EqualTo(450)); Assert.That((s.CurrentTrait().hasReading, s.CurrentTrait().reading, s.CurrentTrait().fullReading), Is.EqualTo((true, 2450L, 2450L)));
         }
         /// <summary>3-b: under B35 the growth reads half; the view tells both numbers. +5 +3 = 8 in full, 5 + 1.5 = 6.5 halved.</summary>
@@ -98,7 +99,7 @@ namespace DiceCraft.Tests
         {
             var s = NewSet("ladder", 5); for (int i = 0; i < 24; i++) { Clear(ref s); if (s.State.phase == "Shop") Leave(s); } Assert.That(s.State.phase, Is.EqualTo("RunWon"));
             s = EditNormal(s, x => x.trait.state.growth = 450); Do(s, CommandKind.EnterEndless); Assert.That((s.State.endless, s.State.trait.definitionId, s.State.trait.state.growth), Is.EqualTo((true, "C83", 450L)));
-            Assert.That(CardsOffered(s), Does.Not.Contain("C83")); Leave(s); Do(s, CommandKind.StartStage); Assert.That(Play(ref s, 1, 1, 1, 1, 1).receipt.effects.Single(e => e.kind == "ControllerGrown").newValue, Is.EqualTo(600)); Assert.That(s.State.lastSubmission.breakdown.triggeredSourceIds, Is.EqualTo(new[] { "TRAIT" }));
+            Assert.That(CardsOffered(s), Does.Not.Contain("C83")); Leave(s); Do(s, CommandKind.StartStage); Assert.That(Play(ref s, 1, 1, 4, 1, 4).receipt.effects.Single(e => e.kind == "ControllerGrown").newValue, Is.EqualTo(600)); Assert.That(s.State.lastSubmission.breakdown.triggeredSourceIds, Is.EqualTo(new[] { "TRAIT" }));
             Assert.That(() => new GameSession(cfg, new MemorySaveStore(), s.State), Throws.Nothing);
         }
 
@@ -189,7 +190,7 @@ namespace DiceCraft.Tests
         private void Rejected(GameSession s, string message, Action<RunState> edit, string why) => Assert.That(() => EditNormal(s, edit), message == null ? Throws.Exception : Throws.Exception.With.Message.EqualTo(message), why);
         [Test] public void V117_ASaveCarriesTheTraitOfItsSetAndNothingElse()
         {
-            Assert.That(cfg.saveSchemaVersion, Is.EqualTo(13)); Rejected(NewSet("std"), null, x => x.saveSchemaVersion = 12, "an older structure");
+            Assert.That(cfg.saveSchemaVersion, Is.EqualTo(14)); Rejected(NewSet("std"), null, x => x.saveSchemaVersion = 13, "an older structure");
             Rejected(NewSet("std"), GameSession.TraitRejected, x => x.trait = new TraitState { definitionId = "C25" }, "std with a trait"); Rejected(NewSet("red"), GameSession.TraitRejected, x => x.trait = null, "red without one"); Rejected(NewSet("red"), GameSession.TraitRejected, x => x.trait.definitionId = "C89", "red with another"); Rejected(NewSet("red"), GameSession.TraitRejected, x => x.startingSetId = "gold", "the set changed");
             // What the engine's reader gives back for a null trait: an object that names no card.
             Assert.That(() => EditNormal(NewSet("std"), x => x.trait = new TraitState()), Throws.Nothing); Rejected(NewSet("std"), GameSession.TraitStateRejected, x => { x.trait = new TraitState(); x.trait.state.growth = 100; }, "growth of nothing");

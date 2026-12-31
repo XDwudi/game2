@@ -3,6 +3,7 @@ import copy
 import json
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,13 +11,17 @@ from pathlib import Path
 from tools import v117_player_texts as texts
 
 ROOT = texts.ROOT
+sys.path.insert(0, str(ROOT / "tools"))
+import v113_config
+import v118_config
+
 SHIPPED = "fc8c471b0f37635d8a60faafab8164af33099dbf"  # p1.1.6-rc.1
 
 
 class PlayerTextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.config = texts.evidence.load(ROOT / texts.CONFIG)
+        cls.config = json.loads(v113_config.render(v118_config.build()[0]))   # p1.1.7 as it shipped last (v12 T-217)
         cls.pages = {path: texts.read(ROOT, path) for path in (texts.GUIDE, texts.NOTES)}
 
     def test_both_texts_are_right_and_write_changes_nothing(self):

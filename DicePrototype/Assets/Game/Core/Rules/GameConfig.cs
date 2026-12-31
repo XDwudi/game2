@@ -181,6 +181,10 @@ namespace DiceCraft.Core
         // percentage of d8 among the random new dice of the run (shop and C116; 0 = d6 only, no extra draw).
         public string traitControllerId;
         public int shopD8Percent;
+        // v1.2 (RULES_DELTA 4-a): cells the set adds to the submit bar (of the set, not of its trait), and the cards the last
+        // shelf slot of the shop after a boss is drawn from (empty: that shop draws like any other).
+        public int submitCapacityDelta;
+        public string[] shopFocusIds;
     }
 
     [Serializable]
@@ -539,6 +543,17 @@ namespace DiceCraft.Core
         public int maxRetriggers;
         public bool alsoFirstSubmission;
         public int evenRetriggers;
+        // v1.2 (RULES_DELTA 7-c): C142 extra retriggers per pip beyond the straight's length; C69 the red-group multiplier
+        // (from / step / cap), the cap also for C57 and its growth per extra red die; C19 how many of its lowest dice repeat;
+        // C104 counts as even colours; C46 the growth multiplier of its right-hand neighbour.
+        public int retriggersPerExtraPip;
+        public int groupMultiplierFrom;
+        public int groupMultiplierStep100;
+        public int groupMultiplierCap;
+        public int growthEventPerExtraRed;
+        public int maxRetriggerDice;
+        public bool alsoEvenColors;
+        public int rightGrowthMultiplier;
         public int lengthReductionPerSource;
         public int cardChangeEvent;
         public int baseAddPerDistinctPip;

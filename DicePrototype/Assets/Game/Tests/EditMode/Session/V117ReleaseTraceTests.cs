@@ -13,6 +13,9 @@ namespace DiceCraft.Tests
     /// fails then, and the tool records them again. The traces of p1.1.6 stay in <see cref="V116ReleaseTraceTests"/>.
     /// V1.1.8 keeps the rules and changes the texts: the same nine runs, recorded again by tools/v118_record_traces.py on the
     /// configuration with the new texts. tests/test_v118_replay.py compares them step by step with those of p1.1.7; V1.1.9 replays the same recordings.
+    /// V1.2 (T-204; v12 RULES_DELTA 1-b, 1-c): on the rules of p1.2.0, with the sets as p1.1.7 had them (P116Recordings.PutSets117),
+    /// every run leaves the recorded state after every command up to and including the first one after which one of the 23 changed
+    /// cards is held. The number of commands compared is written in each case. p1.2.0 gets its own traces.
     /// </summary>
     public sealed class V117ReleaseTraceTests : SessionTestSupport
     {
@@ -22,8 +25,8 @@ namespace DiceCraft.Tests
 
         [Test] public void TheTracesAreTheOnesOfTheReleasedConfiguration()
         {
-            var manifest = Read("p117_traces.json"); string config = Sha(File.ReadAllBytes(Repo("DicePrototype/Assets/Game/Data/P0Config.json")));
-            Assert.That((string)manifest["configSha256"], Is.EqualTo(config), "the configuration changed: run tools/v119_record_traces.py");
+            var manifest = Read("p117_traces.json"); const string config = "7d70dbe298dc0f074baf272243b5b3cac21b06643cc57420da4a712709b01952"; // the one V1.1.9 released
+            Assert.That((string)manifest["configSha256"], Is.EqualTo(config));
             var rows = ((List<object>)manifest["routes"]).Cast<Dictionary<string, object>>().ToArray();
             Assert.That(rows.Select(r => (string)r["route"]), Is.EqualTo(Routes));
             foreach (var row in rows)
@@ -35,41 +38,42 @@ namespace DiceCraft.Tests
             }
         }
 
-        [TestCase("D1_std_main", "RunWon")]
-        [TestCase("D3_std_main", "RunWon")]
-        [TestCase("D1_std_endless", "EndlessEnded")]
-        [TestCase("D1_oct_main", "RunWon")]
-        [TestCase("D1_red_through-three", "StagePreview")]
-        [TestCase("D1_elite_through-three", "StagePreview")]
-        [TestCase("D1_ladder_through-three", "StagePreview")]
-        [TestCase("D1_pairs_through-three", "StagePreview")]
-        [TestCase("D1_gold_through-three", "StagePreview")]
-        public void EveryCommandLeavesTheRecordedState(string key, string phase)
+        [TestCase("D1_std_main", "RunWon", 288)]
+        [TestCase("D3_std_main", "RunWon", 278)]
+        [TestCase("D1_std_endless", "EndlessEnded", 519)]
+        [TestCase("D1_oct_main", "RunWon", 36)]
+        [TestCase("D1_red_through-three", "StagePreview", 44)]
+        [TestCase("D1_elite_through-three", "StagePreview", 38)]
+        [TestCase("D1_ladder_through-three", "StagePreview", 47)]
+        [TestCase("D1_pairs_through-three", "StagePreview", 35)]
+        [TestCase("D1_gold_through-three", "StagePreview", 35)]
+        public void EveryCommandLeavesTheRecordedState(string key, string phase, int compared)
         {
             string[] parts = key.Split('_'); var trace = Read("p117_" + key + ".json");
-            Assert.That((string)trace["configVersion"], Is.EqualTo(cfg.configVersion)); Assert.That((string)trace["terminalPhase"], Is.EqualTo(phase));
+            Assert.That((string)trace["configVersion"], Is.EqualTo("p1.1.7")); P116Recordings.PutSets117(cfg); Assert.That((string)trace["terminalPhase"], Is.EqualTo(phase));
             Assert.That(new[] { (string)trace["difficultyId"], (string)trace["startingSetId"], (string)trace["route"] }, Is.EqualTo(parts));
-            var session = new GameSession(cfg, new MemorySaveStore()); int i = 0; var steps = ((List<object>)trace["steps"]).Cast<Dictionary<string, object>>().ToArray();
+            var session = new GameSession(cfg, new MemorySaveStore()); int i = 0, usedUp = 0; var steps = ((List<object>)trace["steps"]).Cast<Dictionary<string, object>>().ToArray();
             foreach (var step in steps)
             {
+                if (P116Recordings.HoldsAChangedCard(session.State)) break;
                 // The recorder's own command ids, so the state (which names the run after the first one) is compared as it is.
                 var c = P116Recordings.Command(step, "trace-" + i, i); string at = key + " step " + i + " " + c.kind;
                 if (c.kind == CommandKind.ConfirmLocks) foreach (string id in c.dieIds) Assert.That(session.TogglePending(id), Is.True, at);
+                if (c.kind == CommandKind.Submit) usedUp = session.State.stage.itemsUsedUp;
                 var r = session.Execute(c); Assert.That(r.accepted && !r.noChange && !r.duplicate && !r.pendingSave, Is.True, at + ": " + r.error);
                 var after = session.State;
                 Assert.That(after.phase + "/" + (after.stage.stageIndex + 1), Is.EqualTo((string)step["phase"] + "/" + step["stage"]), at);
-                Assert.That(GameSession.StateHash(after), Is.EqualTo((string)step["stateHash"]), at);
                 if (i == 0) Assert.That((after.difficultyId, after.startingSetId, after.isDebug), Is.EqualTo((parts[0], parts[1], false)), at);
+                Assert.That(P116Recordings.StateHash117(after, usedUp), Is.EqualTo((string)step["stateHash"]), at);
                 i++;
             }
-            var end = session.State; Assert.That(end.phase, Is.EqualTo(phase)); Assert.That((long)(end.stage.stageIndex + 1), Is.EqualTo((long)trace["finalStage"]));
-            int last = phase == "StagePreview" ? 4 : 24; Assert.That(end.stage.stageIndex + 1, phase == "EndlessEnded" ? (NUnit.Framework.Constraints.IResolveConstraint)Is.GreaterThan(last) : Is.EqualTo(last));
-            Assert.That(i, Is.EqualTo(steps.Length).And.GreaterThan(20));
+            Assert.That(session.ActionSequence, Is.EqualTo(i)); Assert.That(i, Is.EqualTo(compared), "commands compared of " + steps.Length);
         }
 
         /// <summary>What each route is recorded for (brief 2.3), read from the recording; the state hashes above prove it happened.</summary>
         [Test] public void EveryRouteShowsWhatItIsRecordedFor()
         {
+            P116Recordings.PutSets117(cfg);
             foreach (string key in Routes)
             {
                 var trace = Read("p117_" + key + ".json"); var set = cfg.StartingSet((string)trace["startingSetId"]);

@@ -163,7 +163,7 @@ namespace DiceCraft.Tests
             var other = s.State; other.controllers[2].star = 1; Assert.That(GameSession.StateHash(other), Is.Not.EqualTo(GameSession.StateHash(saved)));
             other = s.State; other.controllers[0].extraEnchantmentIds = new[] { "mult2", "base10" }; Assert.That(GameSession.StateHash(other), Is.Not.EqualTo(GameSession.StateHash(saved)), "the order of the list is state");
             // A new run and every card it is given start at one star without a list.
-            var fresh = New().State; Assert.That(fresh.saveSchemaVersion, Is.EqualTo(13)); Assert.That(new ControllerInstance().star, Is.EqualTo(1)); Assert.That(new ControllerInstance().extraEnchantmentIds, Is.Empty);
+            var fresh = New().State; Assert.That(fresh.saveSchemaVersion, Is.EqualTo(14)); Assert.That(new ControllerInstance().star, Is.EqualTo(1)); Assert.That(new ControllerInstance().extraEnchantmentIds, Is.Empty);
             var shop = Shop().State; Assert.That(shop.shop.offers.Where(o => o.category == "controller").All(o => o.controller.star == 1 && o.controller.extraEnchantmentIds.Length == 0), Is.True);
         }
 

@@ -61,9 +61,9 @@ namespace DiceCraft.Core.Tests
             Assert.That(b.retriggerEntries.Single().abilityId, Is.EqualTo("C03"));
         }
 
-        [TestCase("2B", "12", "14", 200, "28")]
-        [TestCase("1B,2B,3B,4B,5B,6B", "72", "93", 1100, "1023")]
-        public void V115_C06_DistinctPipCountAtItsLimits(string dice, string add, string baseTotal, int hand, string score)
+        [TestCase("2B", 12, "14", 200, "28")]
+        [TestCase("1B,2B,3B,4B,5B,6B", 72, "93", 1100, "1023")]
+        public void V115_C06_DistinctPipCountAtItsLimits(string dice, int add, string baseTotal, int hand, string score)
         {
             // §4.4 and signed prose: one distinct pip adds 12, so (2 + 12) × (1 + 1) = 28.
             // Six distinct pips add 6 × 12 = 72, so (21 + 72) × (10 + 1) = 1023.
@@ -71,9 +71,9 @@ namespace DiceCraft.Core.Tests
             Assert.That(b.score, Is.EqualTo(score));
             Assert.That(b.baseTotal, Is.EqualTo(baseTotal));
             Assert.That(b.totalHandMult100, Is.EqualTo(hand));
-            var entry = b.controllerBaseAdds.Single();
-            Assert.That(entry.abilityId, Is.EqualTo("C06"));
-            Assert.That(entry.amount, Is.EqualTo(add));
+            // v1.2 (RULES_DELTA 3.1; T-211): 12 on the leftmost die of each pip, and nothing on the whole hand.
+            Assert.That(b.controllerBaseAdds, Is.Empty); Assert.That(b.triggeredSourceIds.Length, Is.EqualTo(1));
+            Assert.That(b.pipContributions.Select((c, i) => (int)c - b.effectivePips[i]), Is.All.EqualTo(12)); Assert.That((int)b.pipContributions.Sum() - b.effectivePips.Sum(), Is.EqualTo(add));
         }
 
         [Test]

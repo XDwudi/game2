@@ -66,8 +66,8 @@ namespace DiceCraft.Core.Tests
             yield return Case("C18", "miss-unequal", "2,2,2", "RRB", 30);              // 6 x 5, red group of 2 is x1
             yield return Case("C18", "boundary-two-different-pips", "3,6", "RB", 189); // 9 x (1 + 1 + 1.5) x (1 + 5)
             // C19 reads the smallest submitted pip, so the two permanent sums give the same result.
-            yield return Case("C19", "hit-min-one", "1", "R", 8, permanentSum: 13);    // floor(1 x (1 + 1.5) x (1 + 2.5))
-            yield return Case("C19", "permanent-sum-no-longer-matters", "1", "R", 8, permanentSum: 14); // Same 8.75 before flooring
+            yield return Case("C19", "hit-min-one", "1", "R", 17, permanentSum: 13);   // floor(1 x 2 x (1 + 1.5) x (1 + 2.5)): the die scores again (v1.2 3.2; T-212)
+            yield return Case("C19", "permanent-sum-no-longer-matters", "1", "R", 17, permanentSum: 14); // Same 17.5 before flooring
             yield return Case("C19", "miss-min-six", "6", "B", 12, permanentSum: 6);   // 6 x (1 + 1)
             yield return Case("C20", "hit", "1,2,3,4,6", "RBBRB", 82);                 // 1 + 2 + 3 + 4 + (6 + 30) x 2
             yield return Case("C20", "miss-last-five", "1,2,3,4,5", "RBBRB", 150);

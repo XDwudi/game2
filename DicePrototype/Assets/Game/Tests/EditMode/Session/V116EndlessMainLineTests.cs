@@ -171,16 +171,16 @@ namespace DiceCraft.Tests
             if (s.State.phase == "RunWon")
                 foreach (var kind in new[] { CommandKind.StartStage, CommandKind.Continue, CommandKind.LeaveShop, CommandKind.Roll, CommandKind.RefreshControllers })
                     Step(s, log, "Won " + kind, kind);
-            return log.ToString();
+            return P116Recordings.AsBefore(log.ToString()); // v1.2 (T-202)
         }
 
         /// <summary>Seed 41 at D1 and seed 43 at D5 through stage 24 (the first holding C112, C114 and C116 from the start), seed
         /// 42 at D3 for eleven stages. Pinned digests: recorded on 4f23fdb5a before any rule code of M3 changed.</summary>
         public static readonly (uint seed, string difficulty, int stages, string[] held, string name, string digest)[] Recordings =
         {
-            (41u, "D1", 23, new[] { "C112", "C114", "C116" }, "d1-won", "c388c12f2f718324f4f712eae6ea11de2e071bafa06d89599b43cd4bb4d0f383"),
-            (42u, "D3", 10, null, "d3-eleven", "8b91ff4da4a4c387ca7b336f635659bc60eae3c3624050c24601f1c52b260ccb"),
-            (43u, "D5", 23, null, "d5-won", "b0f792600d93c475dacedd75d32b5242ecc156d520bfd124f5ccaee056d53008"),
+            (41u, "D1", 23, new[] { "C112", "C114", "C116" }, "d1-won", "f68f10636b1fceefe7e2798794677894517d99356093a27ab8945a18ceb426d0"),
+            (42u, "D3", 10, null, "d3-eleven", "3cba8b57603adaf128628fa83831487181d3ccac747d214a9b0a01c1ac6ef879"),
+            (43u, "D5", 23, null, "d5-won", "35e828587f10ea42b821fdc149d002864c6404333b6cc543a3882101cc26f970"),
         };
 
         /// <summary>
@@ -192,8 +192,16 @@ namespace DiceCraft.Tests
         /// </summary>
         [Test] public void V116_TheMainLinePlaysAsBeforeEndlessModeUpToTheWonState()
         {
-            var logs = Recordings.Select(r => new { r.name, r.digest, log = RecordedRun(r.seed, r.difficulty, r.stages, r.held) }).ToArray();
+            // v1.2 (T-203): the command ids go on from run to run, and the d1 run has fewer commands now. Each run starts at the
+            // number it had when it was recorded, so the logs differ only where a changed card acts.
+            var first = new Dictionary<string, int> { ["d1-won"] = 1, ["d3-eleven"] = 894, ["d5-won"] = 1266 };
+            var logs = Recordings.Select(r => { commandCounter = first[r.name] - 1; return new { r.name, r.digest, log = RecordedRun(r.seed, r.difficulty, r.stages, r.held) }; }).ToArray();
             foreach (var run in logs) if (Sha(run.log) != run.digest) File.WriteAllText(Path.Combine(Path.GetTempPath(), "v116-m3-recorded-" + run.name + ".txt"), run.log);
+            // v1.2 (T-203): the d1 run holds a C137, whose star p1.2.0 draws otherwise (3.4). Up to that draw it is the old run.
+            Assert.That(P116Recordings.Before(logs[0].log, 809), Is.EqualTo("9905c0172b2b664cbd8e0cd496d23b73172df3e87fbc00aec3729a217ff1af5f"), "the d1-won run before the first star");
+            // The d3 run holds a C50 that is full in the last hands: +30 on the last die, which scores twice there (3.1). The d5 run holds a C76, which adds to the middle die (3.1).
+            Assert.That(P116Recordings.Before(logs[1].log, 4633), Is.EqualTo("741bc0acb6e4c0373c88fc80ace15a8c889a1660783e8016d559507a36e1256d"), "the d3 run before the first hand with C50");
+            Assert.That(P116Recordings.Before(logs[2].log, 422), Is.EqualTo("a62ffc37cb535e5f717548c1e730c8500e89412b39c8d92771af9b75d9e1ab6c"), "the d5 run before the first hand with C76");
             string all = string.Join("\n", logs.Select(r => r.log));
             foreach (string needle in new[] { "Buy ", "Study ", "Sell ", "Refresh|ok", "LeaveShop|ok", "Risk|ok", "Submit|ok", "Continue|ok", "Buy OFFER_", "ControllerGranted", "ControllerEnchanted", "groupId=4:LOOT;" })
                 Assert.That(all.Contains(needle), Is.True, "the recorded runs never show " + needle);

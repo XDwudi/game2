@@ -1,6 +1,6 @@
 {
-  "configVersion": "p1.1.7",
-  "saveSchemaVersion": 13,
+  "configVersion": "p1.2.0",
+  "saveSchemaVersion": 14,
   "unityMajorMinor": "6000.6",
   "blenderMajorMinor": "5.2",
   "removedControllerIds": [
@@ -594,11 +594,11 @@
       "parameters": {
         "baseAddPerDistinctPip": 12
       },
-      "description": "提交里每有一种点数，基础分 +12。5 种点数就是 +60。",
-      "shortText": "提交里每有一种点数，基础分 +12。",
-      "details": "5 种点数就是 +60",
-      "faceValue": "基础分 +12",
-      "faceText": "每种不同点数",
+      "description": "每种点数的第一颗骰子，计分 +12。5 种点数一共 +60。",
+      "shortText": "每种点数的第一颗骰子，计分 +12。",
+      "details": "5 种点数一共 +60",
+      "faceValue": "每颗 +12",
+      "faceText": "每种点数的第一颗",
       "diamondParameters": {
         "baseAddPerDistinctPip": 48
       }
@@ -887,16 +887,19 @@
       "isCultivation": false,
       "parameters": {
         "minOneAdd100": 250,
-        "minTwoAdd100": 150
+        "minTwoAdd100": 150,
+        "retriggers": 1,
+        "maxRetriggerDice": 2
       },
-      "description": "最小点数是 1，加成 +2.5；是 2，加成 +1.5。",
+      "description": "最小点数是 1，加成 +2.5；是 2，加成 +1.5。这时最小的骰子各再计 1 次，从左数最多 2 颗。",
       "shortText": "最小点数是 1，加成 +2.5；是 2，加成 +1.5。",
-      "details": "",
+      "details": "这时最小的骰子各再计 1 次，从左数最多 2 颗",
       "faceValue": "加成 +2.5",
       "faceText": "最小点是1（是2则 +1.5）",
       "diamondParameters": {
         "minOneAdd100": 1000,
-        "minTwoAdd100": 600
+        "minTwoAdd100": 600,
+        "retriggers": 4
       }
     },
     {
@@ -1063,11 +1066,11 @@
         "baseAddPerDistinctPairedPip": 20,
         "minCountPerGroup": 2
       },
-      "description": "每有一种点数成对，基础分 +20。2 颗以上就算成对，四条只算 1 种。",
-      "shortText": "每有一种点数成对，基础分 +20。",
+      "description": "每有一种点数成对，其中前两颗各计分 +10。2 颗以上就算成对，四条只算 1 种。",
+      "shortText": "每有一种点数成对，其中前两颗各计分 +10。",
       "details": "2 颗以上就算成对，四条只算 1 种",
-      "faceValue": "基础分 +20",
-      "faceText": "每种成对的点数",
+      "faceValue": "每颗 +10",
+      "faceText": "每种成对点数的前两颗",
       "diamondParameters": {
         "baseAddPerDistinctPairedPip": 80
       }
@@ -1564,13 +1567,14 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "additiveBonus100": 200
+        "additiveBonus100": 200,
+        "rightGrowthMultiplier": 2
       },
-      "description": "每次提交，加成 +2。",
-      "shortText": "每次提交，加成 +2。",
+      "description": "加成 +2；右边那张卡提交时成长的话，多成长 1 次。",
+      "shortText": "加成 +2；右边那张卡提交时成长的话，多成长 1 次。",
       "details": "",
       "faceValue": "加成 +2",
-      "faceText": "每次提交",
+      "faceText": "每次提交；右边多成长1次",
       "diamondParameters": {
         "additiveBonus100": 800
       }
@@ -1636,15 +1640,17 @@
       "isCultivation": false,
       "parameters": {
         "additivePerFive100": 150,
-        "noFiveMultiplier100": 50
+        "noFiveMultiplier100": 50,
+        "retriggers": 1
       },
-      "description": "每颗 5 点加成 +1.5，没有 5 点得分 ×0.5。",
-      "shortText": "每颗 5 点加成 +1.5，没有 5 点得分 ×0.5。",
-      "details": "",
+      "description": "每颗 5 点加成 +1.5，再计 1 次。提交里没有 5 点时，得分 ×0.5。",
+      "shortText": "每颗 5 点加成 +1.5，再计 1 次。",
+      "details": "提交里没有 5 点时，得分 ×0.5",
       "faceValue": "加成 +1.5",
-      "faceText": "每颗5点；没有5点得分 ×0.5",
+      "faceText": "每颗5点，再计1次",
       "diamondParameters": {
-        "additivePerFive100": 600
+        "additivePerFive100": 600,
+        "retriggers": 4
       }
     },
     {
@@ -1661,11 +1667,11 @@
       "parameters": {
         "baseAdd": 30
       },
-      "description": "每次提交，基础分 +30。",
-      "shortText": "每次提交，基础分 +30。",
+      "description": "最后一颗骰子计分 +30。",
+      "shortText": "最后一颗骰子计分 +30。",
       "details": "",
-      "faceValue": "基础分 +30",
-      "faceText": "每次提交",
+      "faceValue": "末颗 +30",
+      "faceText": "最后一颗",
       "diamondParameters": {
         "baseAdd": 120
       }
@@ -1859,11 +1865,13 @@
         "minRedGroup": 3,
         "growthKind": "additive",
         "growthStart": 100,
-        "growthEvent": 80
+        "growthEvent": 80,
+        "growthEventPerExtraRed": 40,
+        "groupMultiplierCap": 8
       },
-      "description": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。“场外红人”、“锦上添红”加的颗数也算。越靠后的章买到，起步越高。",
+      "description": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。超过 3 颗后，每多 1 颗，每次多涨 0.4。“场外红人”、“锦上添红”加的颗数也算。最多按 8 颗算。越靠后的章买到，起步越高。",
       "shortText": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。",
-      "details": "“场外红人”、“锦上添红”加的颗数也算；越靠后的章买到，起步越高",
+      "details": "超过 3 颗后，每多 1 颗，每次多涨 0.4；“场外红人”、“锦上添红”加的颗数也算；最多按 8 颗算；越靠后的章买到，起步越高",
       "faceValue": "加成 +1 ▲",
       "faceText": "红组3颗以上 +0.8",
       "diamondParameters": {
@@ -2010,11 +2018,11 @@
       "parameters": {
         "additivePerPermanentDie100": 50
       },
-      "description": "每有 1 颗永久骰，加成 +0.5。临时骰不算。",
-      "shortText": "每有 1 颗永久骰，加成 +0.5。",
-      "details": "临时骰不算",
+      "description": "每有 1 颗骰子，加成 +0.5。永久骰和临时骰都算。",
+      "shortText": "每有 1 颗骰子，加成 +0.5。",
+      "details": "永久骰和临时骰都算",
       "faceValue": "加成 +0.5",
-      "faceText": "每颗永久骰",
+      "faceText": "每颗骰子",
       "diamondParameters": {
         "additivePerPermanentDie100": 200
       }
@@ -2160,13 +2168,16 @@
       "isCultivation": false,
       "parameters": {
         "retriggers": 2,
-        "minRedGroup": 3
+        "minRedGroup": 3,
+        "groupMultiplierFrom": 5,
+        "groupMultiplierStep100": 100,
+        "groupMultiplierCap": 8
       },
-      "description": "红组有 3 颗以上时，最大红组每颗再计 2 次。“场外红人”、“锦上添红”加的颗数也算。",
+      "description": "红组有 3 颗以上时，最大红组每颗再计 2 次。红组 5 颗得分 ×2，每多 1 颗再 +1，最多 ×5。“场外红人”、“锦上添红”加的颗数也算。有多张时，得分倍数只乘一次。",
       "shortText": "红组有 3 颗以上时，最大红组每颗再计 2 次。",
-      "details": "“场外红人”、“锦上添红”加的颗数也算",
+      "details": "红组 5 颗得分 ×2，每多 1 颗再 +1，最多 ×5；“场外红人”、“锦上添红”加的颗数也算；有多张时，得分倍数只乘一次",
       "faceValue": "再计 2 次",
-      "faceText": "3颗以上的红组",
+      "faceText": "3颗以上的红组；5颗起翻倍",
       "diamondParameters": {
         "retriggers": 8
       }
@@ -2185,11 +2196,11 @@
       "parameters": {
         "baseAddPerPoolDie": 9
       },
-      "description": "每颗留池骰，基础分 +9。留池骰：这手没提交的骰子。",
-      "shortText": "每颗留池骰，基础分 +9。",
+      "description": "每有 1 颗留池骰，第一颗计分 +9。留池骰：这手没提交的骰子。",
+      "shortText": "每有 1 颗留池骰，第一颗计分 +9。",
       "details": "留池骰：这手没提交的骰子",
-      "faceValue": "基础分 +9",
-      "faceText": "每颗留池骰",
+      "faceValue": "首颗 +9",
+      "faceText": "每有1颗留池骰",
       "diamondParameters": {
         "baseAddPerPoolDie": 36
       }
@@ -2330,10 +2341,10 @@
       "parameters": {
         "baseAddPerExtraRoll": 15
       },
-      "description": "从本手第 2 掷起，每掷 1 次基础分 +15。掷 3 次就是 +30。额外得到的投掷次数也算。",
-      "shortText": "从本手第 2 掷起，每掷 1 次基础分 +15。",
-      "details": "掷 3 次就是 +30；额外得到的投掷次数也算",
-      "faceValue": "基础分 +15",
+      "description": "本手第 2 掷起，每掷 1 次，正中间那颗计分 +15。掷 3 次就是 +30。交双数颗时，是中间靠左的那颗。额外得到的投掷次数也算。",
+      "shortText": "本手第 2 掷起，每掷 1 次，正中间那颗计分 +15。",
+      "details": "掷 3 次就是 +30；交双数颗时，是中间靠左的那颗；额外得到的投掷次数也算",
+      "faceValue": "中间 +15",
       "faceText": "从第2掷起，每掷1次",
       "diamondParameters": {
         "baseAddPerExtraRoll": 60
@@ -2627,15 +2638,17 @@
       "isCultivation": false,
       "parameters": {
         "minDice": 3,
-        "additiveBonus100": 250
+        "additiveBonus100": 250,
+        "retriggers": 1
       },
-      "description": "提交 3 颗以上且一高一低交替时，加成 +2.5。如 2-6-1、6-2-5-1-4。",
+      "description": "提交 3 颗以上且一高一低交替时，加成 +2.5。比左右都高的骰子，各再计 1 次。如 6-2-5-1-4：6、5、4 再计。",
       "shortText": "提交 3 颗以上且一高一低交替时，加成 +2.5。",
-      "details": "如 2-6-1、6-2-5-1-4",
+      "details": "比左右都高的骰子，各再计 1 次；如 6-2-5-1-4：6、5、4 再计",
       "faceValue": "加成 +2.5",
       "faceText": "3颗以上，一高一低交替",
       "diamondParameters": {
-        "additiveBonus100": 1000
+        "additiveBonus100": 1000,
+        "retriggers": 4
       }
     },
     {
@@ -2886,11 +2899,12 @@
       "isCultivation": false,
       "parameters": {
         "growthStart": 900,
-        "growthEvent": 50
+        "growthEvent": 50,
+        "alsoFirstSubmission": true
       },
-      "description": "本关最后一次提交时，加成 +9；每次生效再 +0.5。",
+      "description": "本关最后一次提交时，加成 +9；每次生效再 +0.5。这次提交也算本关第一次提交。能带动“开门红”和“骰子复制”。首领减益里的“第一次提交”不受影响。",
       "shortText": "本关最后一次提交时，加成 +9；每次生效再 +0.5。",
-      "details": "",
+      "details": "这次提交也算本关第一次提交；能带动“开门红”和“骰子复制”；首领减益里的“第一次提交”不受影响",
       "faceValue": "加成 +9 ▲",
       "faceText": "本关最后1次提交；每次 +0.5",
       "diamondParameters": {
@@ -2940,11 +2954,12 @@
       "isCultivation": false,
       "parameters": {
         "minDice": 3,
-        "additiveBonus100": 700
+        "additiveBonus100": 700,
+        "alsoEvenColors": true
       },
-      "description": "提交 3 颗以上且红蓝交替时，加成 +7。",
+      "description": "提交 3 颗以上且红蓝交替时，加成 +7。这时也算红蓝一样多，能带动“红蓝相当”。",
       "shortText": "提交 3 颗以上且红蓝交替时，加成 +7。",
-      "details": "",
+      "details": "这时也算红蓝一样多，能带动“红蓝相当”",
       "faceValue": "加成 +7",
       "faceText": "3颗以上，红蓝交替",
       "diamondParameters": {
@@ -2963,15 +2978,17 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "additiveBonus100": 500
+        "additiveBonus100": 500,
+        "retriggers": 1
       },
-      "description": "红骰全部排在蓝骰左边时，加成 +5。红骰、蓝骰至少各 1 颗。",
+      "description": "红骰全部排在蓝骰左边时，加成 +5。红蓝交界的两颗，各再计 1 次。红骰、蓝骰至少各 1 颗。",
       "shortText": "红骰全部排在蓝骰左边时，加成 +5。",
-      "details": "红骰、蓝骰至少各 1 颗",
+      "details": "红蓝交界的两颗，各再计 1 次；红骰、蓝骰至少各 1 颗",
       "faceValue": "加成 +5",
       "faceText": "红骰全在蓝骰左边",
       "diamondParameters": {
-        "additiveBonus100": 2000
+        "additiveBonus100": 2000,
+        "retriggers": 4
       }
     },
     {
@@ -3038,11 +3055,11 @@
         "baseAddPerPip": 6,
         "index": 0
       },
-      "description": "基础分加上第一颗骰子点数的 6 倍。第一颗被封印时也照样加。",
-      "shortText": "基础分加上第一颗骰子点数的 6 倍。",
-      "details": "第一颗被封印时也照样加",
-      "faceValue": "基础分 +点数×6",
-      "faceText": "第一颗",
+      "description": "第一颗骰子计分加上自己点数的 6 倍。",
+      "shortText": "第一颗骰子计分加上自己点数的 6 倍。",
+      "details": "",
+      "faceValue": "首颗 +点数×6",
+      "faceText": "第一颗自己的点数",
       "diamondParameters": {
         "baseAddPerPip": 24
       }
@@ -3671,9 +3688,9 @@
         "growthStart": 0,
         "growthEvent": 5
       },
-      "description": "每件道具基础分 +25；每用 1 次道具再 +5。“钥匙串”只算 1 件，每用 1 次都算。",
+      "description": "每件道具基础分 +25；每用 1 次道具再 +5。本关用掉的道具，过关前仍算持有。“钥匙串”只算 1 件，每用 1 次都算。",
       "shortText": "每件道具基础分 +25；每用 1 次道具再 +5。",
-      "details": "“钥匙串”只算 1 件，每用 1 次都算",
+      "details": "本关用掉的道具，过关前仍算持有；“钥匙串”只算 1 件，每用 1 次都算",
       "faceValue": "基础分 +25 ▲",
       "faceText": "每有1件道具；用道具 +5",
       "diamondParameters": {
@@ -3720,9 +3737,9 @@
         "additivePerMatch100": 200,
         "retriggers": 1
       },
-      "description": "每颗明星点数的骰子，加成 +2，再计 1 次。明星点数每关随机，印在卡面上。有八面骰时在 1~8 里抽。“百变模仿”与这张卡共用明星点数。",
+      "description": "每颗明星点数的骰子，加成 +2，再计 1 次。明星点数：你所有骰面上最多的点数。一样多时每关随机抽一个，印在卡面上。“百变模仿”与这张卡共用明星点数。",
       "shortText": "每颗明星点数的骰子，加成 +2，再计 1 次。",
-      "details": "明星点数每关随机，印在卡面上；有八面骰时在 1~8 里抽；“百变模仿”与这张卡共用明星点数",
+      "details": "明星点数：你所有骰面上最多的点数；一样多时每关随机抽一个，印在卡面上；“百变模仿”与这张卡共用明星点数",
       "faceValue": "加成 +2",
       "faceText": "每颗明星骰；再计1次",
       "diamondParameters": {
@@ -3838,11 +3855,12 @@
       "isCultivation": false,
       "parameters": {
         "scoreMultiplier100": 200,
-        "retriggers": 1
+        "retriggers": 1,
+        "retriggersPerExtraPip": 2
       },
-      "description": "有顺子时得分 ×2，顺子里的骰子各再计 1 次。同点的只算最左边一颗。有“简单顺子”时，更短的顺子也算。",
+      "description": "有顺子时得分 ×2，顺子里的骰子各再计 1 次。顺子每多 1 个连续点数，再多计 2 次。有“简单顺子”时，从更短的顺子算起。同点的只算最左边一颗。",
       "shortText": "有顺子时得分 ×2，顺子里的骰子各再计 1 次。",
-      "details": "同点的只算最左边一颗；有“简单顺子”时，更短的顺子也算",
+      "details": "顺子每多 1 个连续点数，再多计 2 次；有“简单顺子”时，从更短的顺子算起；同点的只算最左边一颗",
       "faceValue": "得分 ×2",
       "faceText": "有顺子；顺子骰各再计1次",
       "diamondParameters": {
@@ -3909,13 +3927,15 @@
       "scoreEnchantEligible": true,
       "isCultivation": false,
       "parameters": {
-        "idempotent": true
+        "idempotent": true,
+        "minRedGroup": 6,
+        "scoreMultiplier100": 150
       },
-      "description": "有红组时，红组按多 1 颗算。红组倍率最多按 8 颗算。多张也只多算 1 颗。",
-      "shortText": "有红组时，红组按多 1 颗算。",
-      "details": "红组倍率最多按 8 颗算；多张也只多算 1 颗",
+      "description": "红组按多 1 颗算；有 6 颗以上时，得分 ×1.5。提交里至少要有 1 颗红骰。红组倍率最多按 8 颗算。多张也只多算 1 颗。有多张时，×1.5 只乘一次。",
+      "shortText": "红组按多 1 颗算；有 6 颗以上时，得分 ×1.5。",
+      "details": "提交里至少要有 1 颗红骰；红组倍率最多按 8 颗算；多张也只多算 1 颗；有多张时，×1.5 只乘一次",
       "faceValue": "红组 +1",
-      "faceText": "有红组时，多算1颗",
+      "faceText": "6颗以上时得分 ×1.5",
       "diamondParameters": {
         "redGroupBonus": 2
       }
@@ -3961,16 +3981,18 @@
       "parameters": {
         "additivePerUnusedRoll100": 100,
         "growthStart": 0,
-        "growthEvent": 10
+        "growthEvent": 10,
+        "retriggers": 1
       },
-      "description": "提交时每剩 1 次投掷，加成 +1。每剩 1 次，这张卡以后再 +0.1。投掷用完时没有加成。例：剩 2 次时 +2，之后再 +0.2。",
+      "description": "提交时每剩 1 次投掷，加成 +1。投掷没用完时，最后一颗再计 1 次。每剩 1 次，这张卡以后再 +0.1。投掷用完时没有加成。例：剩 2 次时 +2，之后再 +0.2。",
       "shortText": "提交时每剩 1 次投掷，加成 +1。",
-      "details": "每剩 1 次，这张卡以后再 +0.1；投掷用完时没有加成；例：剩 2 次时 +2，之后再 +0.2",
+      "details": "投掷没用完时，最后一颗再计 1 次；每剩 1 次，这张卡以后再 +0.1；投掷用完时没有加成；例：剩 2 次时 +2，之后再 +0.2",
       "faceValue": "加成 +1 ▲",
       "faceText": "提交时每剩1次投掷",
       "diamondParameters": {
         "additivePerUnusedRoll100": 400,
-        "growthReadingMultiplier100": 400
+        "growthReadingMultiplier100": 400,
+        "retriggers": 4
       }
     },
     {
@@ -4083,15 +4105,17 @@
       "parameters": {
         "submissionOrdinal": 0,
         "growthStart": 700,
-        "growthEvent": 50
+        "growthEvent": 50,
+        "retriggers": 1
       },
-      "description": "本关第一次提交时，加成 +7；每次生效再 +0.5。",
-      "shortText": "本关第一次提交时，加成 +7；每次生效再 +0.5。",
-      "details": "",
+      "description": "本关第一次提交时，加成 +7，第一颗再计 1 次。每次生效后，加成再 +0.5。",
+      "shortText": "本关第一次提交时，加成 +7，第一颗再计 1 次。",
+      "details": "每次生效后，加成再 +0.5",
       "faceValue": "加成 +7 ▲",
-      "faceText": "本关第1次提交；每次 +0.5",
+      "faceText": "本关第1次提交；首颗再计",
       "diamondParameters": {
-        "growthReadingMultiplier100": 400
+        "growthReadingMultiplier100": 400,
+        "retriggers": 4
       }
     },
     {
@@ -4283,9 +4307,9 @@
         "growthStart": 100,
         "growthEvent": 25
       },
-      "description": "加成 +1；提交时每有一张别的卡成长，再 +0.25。掷骰、过关和卖卡时的成长不算。另一张“水涨船高”不算。",
-      "shortText": "加成 +1；提交时每有一张别的卡成长，再 +0.25。",
-      "details": "掷骰、过关和卖卡时的成长不算；另一张“水涨船高”不算",
+      "description": "加成 +1；每有一张别的卡成长，再 +0.25。提交、过关、卖卡、用道具时的成长都算。掷骰时的成长不算。另一张“水涨船高”不算。",
+      "shortText": "加成 +1；每有一张别的卡成长，再 +0.25。",
+      "details": "提交、过关、卖卡、用道具时的成长都算；掷骰时的成长不算；另一张“水涨船高”不算",
       "faceValue": "加成 +1 ▲",
       "faceText": "别的卡每成长1次 +0.25",
       "diamondParameters": {
@@ -5997,7 +6021,9 @@
       "initialControllerSlots": 5,
       "maxOrdinaryControllerSlots": 7,
       "traitControllerId": "",
-      "shopD8Percent": 0
+      "shopD8Percent": 0,
+      "submitCapacityDelta": 0,
+      "shopFocusIds": []
     },
     {
       "id": "red",
@@ -6171,7 +6197,17 @@
       "initialControllerSlots": 3,
       "maxOrdinaryControllerSlots": 5,
       "traitControllerId": "C25",
-      "shopD8Percent": 0
+      "shopD8Percent": 0,
+      "submitCapacityDelta": 0,
+      "shopFocusIds": [
+        "C69",
+        "C57",
+        "C146",
+        "C73",
+        "C24",
+        "C105",
+        "C15"
+      ]
     },
     {
       "id": "elite",
@@ -6281,12 +6317,21 @@
       "initialControllerSlots": 3,
       "maxOrdinaryControllerSlots": 5,
       "traitControllerId": "C103",
-      "shopD8Percent": 0
+      "shopD8Percent": 0,
+      "submitCapacityDelta": 0,
+      "shopFocusIds": [
+        "C157",
+        "C149",
+        "C81",
+        "C75",
+        "C08",
+        "C74"
+      ]
     },
     {
       "id": "ladder",
       "displayName": "阶梯骰组",
-      "shortText": "5 颗骰子，每颗只有两种相邻的点数。",
+      "shortText": "5 颗骰子，每颗只有两种点数，容易成顺子。",
       "dice": [
         [
           {
@@ -6305,134 +6350,6 @@
             "isGold": false
           },
           {
-            "pipValue": 2,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue",
-            "isGold": false
-          }
-        ],
-        [
-          {
-            "pipValue": 2,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 2,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue",
-            "isGold": false
-          }
-        ],
-        [
-          {
-            "pipValue": 3,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 3,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red",
-            "isGold": false
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red",
-            "isGold": false
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red",
-            "isGold": false
-          }
-        ],
-        [
-          {
-            "pipValue": 4,
-            "colorId": "red",
-            "isGold": false
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red",
-            "isGold": false
-          },
-          {
-            "pipValue": 4,
-            "colorId": "red",
-            "isGold": false
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue",
-            "isGold": false
-          }
-        ],
-        [
-          {
-            "pipValue": 5,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
-            "pipValue": 5,
-            "colorId": "blue",
-            "isGold": false
-          },
-          {
             "pipValue": 6,
             "colorId": "blue",
             "isGold": false
@@ -6444,6 +6361,134 @@
           },
           {
             "pipValue": 6,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 2,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 3,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          }
+        ],
+        [
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 4,
+            "colorId": "red",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
+            "colorId": "blue",
+            "isGold": false
+          },
+          {
+            "pipValue": 5,
             "colorId": "blue",
             "isGold": false
           }
@@ -6452,10 +6497,20 @@
       "startControllerIds": [],
       "colorLevels": {},
       "rollsPerHandDelta": 0,
-      "initialControllerSlots": 4,
-      "maxOrdinaryControllerSlots": 6,
+      "initialControllerSlots": 3,
+      "maxOrdinaryControllerSlots": 5,
       "traitControllerId": "C83",
-      "shopD8Percent": 0
+      "shopD8Percent": 0,
+      "submitCapacityDelta": 1,
+      "shopFocusIds": [
+        "C142",
+        "C159",
+        "C29",
+        "C40",
+        "C80",
+        "C88",
+        "C06"
+      ]
     },
     {
       "id": "pairs",
@@ -6629,7 +6684,15 @@
       "initialControllerSlots": 4,
       "maxOrdinaryControllerSlots": 6,
       "traitControllerId": "C86",
-      "shopD8Percent": 0
+      "shopD8Percent": 0,
+      "submitCapacityDelta": 0,
+      "shopFocusIds": [
+        "C82",
+        "C11",
+        "C28",
+        "C143",
+        "C106"
+      ]
     },
     {
       "id": "gold",
@@ -6803,7 +6866,17 @@
       "initialControllerSlots": 3,
       "maxOrdinaryControllerSlots": 5,
       "traitControllerId": "C89",
-      "shopD8Percent": 0
+      "shopD8Percent": 0,
+      "submitCapacityDelta": 0,
+      "shopFocusIds": [
+        "C117",
+        "C124",
+        "C31",
+        "C34",
+        "C127",
+        "C60",
+        "C113"
+      ]
     },
     {
       "id": "oct",
@@ -7027,7 +7100,17 @@
       "initialControllerSlots": 3,
       "maxOrdinaryControllerSlots": 4,
       "traitControllerId": "C81",
-      "shopD8Percent": 50
+      "shopD8Percent": 50,
+      "submitCapacityDelta": 0,
+      "shopFocusIds": [
+        "C88",
+        "C06",
+        "C74",
+        "C147",
+        "C72",
+        "C126",
+        "C149"
+      ]
     }
   ],
   "endless": {

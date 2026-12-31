@@ -159,9 +159,12 @@ namespace DiceCraft.Tests
         {
             foreach (var v in Vectors("starPip", 7))
             {
-                int range = Int(v.expected, "candidates"), ticket = Int(v.input, "ticket"); var kinds = Strings(v.input["heldDieKinds"]);
+                // v1.2 (RULES_DELTA 3.4; T-214): with eight-sided and six-sided dice held only 1 to 6 are printed most often, so SP-03,
+                // SP-04 and SP-07 are superseded: six candidates, and the tickets 6 and 7 are no more.
+                bool superseded = v.id == "SP-03" || v.id == "SP-04" || v.id == "SP-07"; int range = superseded ? 6 : Int(v.expected, "candidates"), ticket = Int(v.input, "ticket"), star = superseded ? ticket + 1 : Int(v.expected, "starPip"); var kinds = Strings(v.input["heldDieKinds"]);
+                Assert.That(kinds.Distinct().Count() > 1, Is.EqualTo(superseded), v.id); if (ticket >= range) { star -= 6; ticket -= 6; }
                 var s = Edit(New(), x => { Equip(x, "C137"); x.dice.Clear(); x.dice.AddRange(kinds.Select((k, i) => Kind(k, i + 1))); x.nextDieSerial = kinds.Length + 1; x.effectRngState = SeedFor(range, ticket); });
-                var draw = Draws(Do(s, CommandKind.StartStage), "C137Star").Single(); Assert.That((draw.range, draw.rawTicket, s.State.controllers[0].state.starPip), Is.EqualTo((range, ticket, Int(v.expected, "starPip"))), v.id);
+                var draw = Draws(Do(s, CommandKind.StartStage), "C137Star").Single(); Assert.That((draw.range, draw.rawTicket, s.State.controllers[0].state.starPip), Is.EqualTo((range, ticket, star)), v.id);
             }
         }
 

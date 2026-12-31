@@ -135,6 +135,9 @@ namespace DiceCraft.Tests
         }
         /// <summary>A normal run from NewRun (seed, difficulty and whatever <paramref name="newRun"/> adds to the command):
         /// the first stage, 200 gold given once, then up to `stages` more shops and stages by the two scripts.</summary>
+        /// <summary>v1.2 (T-203): the command ids go on from run to run, and the d1 run has another number of commands now. A run
+        /// that starts at the number it had when it was recorded leaves its old digest.</summary>
+        private string From(int firstCommand, Func<string> run) { commandCounter = firstCommand - 1; return run(); }
         private string RecordedRun(uint seed, string difficulty, int stages, Action<SessionCommand> newRun = null)
         {
             var log = new StringBuilder(); var s = new GameSession(cfg, new MemorySaveStore());
@@ -152,7 +155,7 @@ namespace DiceCraft.Tests
                 s = PlayStage(s, log);
             }
             Assert.That(s.State.isDebug, Is.False);
-            return log.ToString();
+            return P116Recordings.AsBefore(log.ToString()); // v1.2 (T-202)
         }
         /// <summary>The practice run as GameApp.BeginTutorial starts it (its own copy of the configuration with the first three
         /// targets lowered, NewRun "tutorial-new" with seed 41 and no further option, the dice then fixed to 4 4 2 3 6), and its
@@ -169,7 +172,7 @@ namespace DiceCraft.Tests
             var s = new GameSession(practiceConfig, memory, state); Snapshot(log, s);
             var saved = cfg; cfg = practiceConfig;
             try { PlayStage(s, log); } finally { cfg = saved; }
-            return log.ToString();
+            return P116Recordings.AsBefore(log.ToString()); // v1.2 (T-202)
         }
         private static GameConfig FreshConfig()
         {
@@ -202,11 +205,15 @@ namespace DiceCraft.Tests
         {
             var runs = new[]
             {
-                new { name = "d1", log = RecordedRun(31, "D1", 9), digest = "2436808ae718e15bec31eed4cb70cb6420bcf28ef2b8f86e8e39076f7a42e352" },
-                new { name = "d5", log = RecordedRun(32, "D5", 9), digest = "7e09e8cebf520a3fdc0b240fa773ba966be708e90dcb52ec300d3290073f8464" },
-                new { name = "practice", log = RecordedPractice(), digest = "ca5cdcf2222615d3ee95ad5ab044c2e7077c09aa2c62650a3c90ed269d146336" },
+                new { name = "d1", log = RecordedRun(31, "D1", 9), digest = "308803721dae657a64d6d091f41c096fd0f775316cfa44aa8b28c723786bc21a" },
+                new { name = "d5", log = From(304, () => RecordedRun(32, "D5", 9)), digest = "5d3f2268e85ef4ad6d0aa1849d422140af53f366381057f221af9c435f6c35fb" },
+                new { name = "practice", log = From(639, () => RecordedPractice()), digest = "ca5cdcf2222615d3ee95ad5ab044c2e7077c09aa2c62650a3c90ed269d146336" },
             };
             foreach (var run in runs) if (Sha(run.log) != run.digest) File.WriteAllText(Path.Combine(Path.GetTempPath(), "v116-m2-recorded-" + run.name + ".txt"), run.log);
+            // v1.2 (T-203): the d1 run holds a C27, which adds to two dice now (3.1). Up to that hand it is the old run.
+            Assert.That(P116Recordings.Before(runs[0].log, 306), Is.EqualTo("cacebf13b09b3bdeda36a87cf77632a0744c54fb0703edf66a00ce3599eaa3b4"), "the d1 run before the first hand with C27");
+            // The d5 run holds a C76, which adds to the middle die now (3.1).
+            Assert.That(P116Recordings.Before(runs[1].log, 649), Is.EqualTo("85d1486954cf4c7f8e09e59d03f6d0b3cf886130a4073310c73f083748fd533a"), "the d5 run before the first hand with C76");
             string all = string.Join("\n", runs.Select(r => r.log));
             foreach (string needle in new[] { "Buy ", "Study ", "Sell ", "Refresh|ok", "LeaveShop|ok", "Risk|ok", "Submit|ok", "Continue|ok", "service:O08" })
                 Assert.That(all.Contains(needle), Is.True, "the recorded runs never show " + needle);
@@ -219,9 +226,9 @@ namespace DiceCraft.Tests
         [Test] public void V116_NamingTheStandardSetStartsTheSameRunsAsNamingNone()
         {
             Action<SessionCommand> std = c => c.startingSetId = GameConfig.StandardSetId;
-            Assert.That(Sha(RecordedRun(31, "D1", 9, std)), Is.EqualTo("2436808ae718e15bec31eed4cb70cb6420bcf28ef2b8f86e8e39076f7a42e352"));   // W6-05
-            Assert.That(Sha(RecordedRun(32, "D5", 9, std)), Is.EqualTo("7e09e8cebf520a3fdc0b240fa773ba966be708e90dcb52ec300d3290073f8464"));   // W6-05
-            Assert.That(Sha(RecordedPractice(std)), Is.EqualTo("ca5cdcf2222615d3ee95ad5ab044c2e7077c09aa2c62650a3c90ed269d146336"));
+            Assert.That(Sha(RecordedRun(31, "D1", 9, std)), Is.EqualTo("308803721dae657a64d6d091f41c096fd0f775316cfa44aa8b28c723786bc21a"));   // W6-05, T-203
+            Assert.That(Sha(From(304, () => RecordedRun(32, "D5", 9, std))), Is.EqualTo("5d3f2268e85ef4ad6d0aa1849d422140af53f366381057f221af9c435f6c35fb"));   // W6-05, T-203
+            Assert.That(Sha(From(639, () => RecordedPractice(std))), Is.EqualTo("ca5cdcf2222615d3ee95ad5ab044c2e7077c09aa2c62650a3c90ed269d146336"));
             Assert.That(New().State.startingSetId, Is.EqualTo("std"), "a NewRun without a set is a standard run");
             Assert.That(NewSet("std").State.startingSetId, Is.EqualTo("std"));
         }
@@ -247,7 +254,7 @@ namespace DiceCraft.Tests
                 case "std": return Enumerable.Repeat(Die(Std, 1, 4), 5).ToArray();
                 case "red": return Enumerable.Repeat(Die(Std, 1, 2, 4), 5).ToArray();
                 case "elite": return Enumerable.Repeat(Die(Std, 1, 4), 3).ToArray();
-                case "ladder": return new[] { Die(new[] { 1, 1, 1, 2, 2, 2 }, 1, 4), Die(new[] { 2, 2, 2, 3, 3, 3 }, 1, 4), Die(new[] { 3, 3, 3, 4, 4, 4 }, 1, 4), Die(new[] { 4, 4, 4, 5, 5, 5 }, 1, 4), Die(new[] { 5, 5, 5, 6, 6, 6 }, 1, 4) };
+                case "ladder": return new[] { Die(new[] { 1, 1, 1, 6, 6, 6 }, 1, 4), Die(new[] { 2, 2, 2, 3, 3, 3 }, 1, 4), Die(new[] { 2, 2, 2, 3, 3, 3 }, 1, 4), Die(new[] { 4, 4, 4, 5, 5, 5 }, 1, 4), Die(new[] { 4, 4, 4, 5, 5, 5 }, 1, 4) }; // v1.2 (RULES_DELTA v12 4; T-210)
                 case "pairs": case "gold": return Enumerable.Repeat(Die(Std, 1, 4), 5).ToArray();
                 case "oct": return Enumerable.Repeat(Die(new[] { 1, 2, 3, 4, 5, 6, 7, 8 }, 1, 4, 7), 5).ToArray();
                 default: throw new ArgumentException(set);
@@ -291,8 +298,8 @@ namespace DiceCraft.Tests
                 Assert.That(st.colorLevels.All(l => l.level == 0), Is.True, why);
                 Assert.That(st.colorLevels.Select(l => l.level), Is.EqualTo(cfg.colorDefinitions.Select(c => cfg.StartingColorLevel(set, c.id))), why);
                 Assert.That(s.InitialRolls, Is.EqualTo(3), why); Assert.That(s.InitialRolls, Is.EqualTo(cfg.totalRollsPerHand + set.rollsPerHandDelta), why);
-                Assert.That(s.InitialSubmissions, Is.EqualTo(cfg.submissionsPerStage), why); Assert.That(s.EffectiveCapacity, Is.EqualTo(5), why);
-                var slots = new Dictionary<string, (int start, int limit)> { ["std"] = (5, 7), ["red"] = (3, 5), ["elite"] = (3, 5), ["ladder"] = (4, 6), ["pairs"] = (4, 6), ["gold"] = (3, 5), ["oct"] = (3, 4) }[set.id];
+                Assert.That(s.InitialSubmissions, Is.EqualTo(cfg.submissionsPerStage), why); Assert.That(s.EffectiveCapacity, Is.EqualTo(set.id == "ladder" ? 6 : 5), why + ": the ladder set has one submit cell more (v12 4; T-210)"); Assert.That(st.baseSubmitCapacity, Is.EqualTo(5), why);
+                var slots = new Dictionary<string, (int start, int limit)> { ["std"] = (5, 7), ["red"] = (3, 5), ["elite"] = (3, 5), ["ladder"] = (3, 5), ["pairs"] = (4, 6), ["gold"] = (3, 5), ["oct"] = (3, 4) }[set.id];
                 Assert.That(st.controllerSlots, Is.EqualTo(slots.start), why); Assert.That(st.controllerSlots, Is.EqualTo(set.initialControllerSlots), why); Assert.That(st.controllerSlotPurchases, Is.Zero, why);
                 Assert.That(set.maxOrdinaryControllerSlots, Is.EqualTo(slots.limit), why);
                 // The trait (v117 3, 4): the card of the table, no growth, no catch-up; the standard set has none.

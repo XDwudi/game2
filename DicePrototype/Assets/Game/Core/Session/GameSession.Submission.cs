@@ -18,7 +18,7 @@ namespace DiceCraft.Core
                 handLevels = s.handLevels.Select(x => new HandLevel { handId = x.handId, level = x.level }).ToArray(),
                 rollsUsed = s.hand.rollsUsed, submissionsRemainingBefore = s.stage.remainingSubmissions, permanentDiceCount = PermanentCount(s),
                 stageKind = StageKind(s), modifierId = ActiveModifierId(s) ?? "", disabledControllerIds = (string[])ActiveDisabled(s).Clone(),
-                stageHandsUsed = s.stage.primaryHandsUsed.ToArray(), inventoryCount = s.inventory.Count, ordinaryControllerSlots = s.controllerSlots,
+                stageHandsUsed = s.stage.primaryHandsUsed.ToArray(), inventoryCount = checked(s.inventory.Count + s.stage.itemsUsedUp), /* v1.2 (8-b): C135 also counts the items used up in this stage */ ordinaryControllerSlots = s.controllerSlots,
                 blueWave = s.hand.blueWave, scoreItemMultiplier = s.hand.doubleScore ? 2 : 0,
                 // v1.1.1 sections 4.5, 11, 12.1: the stage score before this submission and the target in force right now
                 // (pressure choice and the boss TargetPercent included, the plain target again once the modifier is lifted).
@@ -618,12 +618,13 @@ namespace DiceCraft.Core
             bool changed = cardFaceChanged; cardFaceChanged = false;
             if (!changed) return;
             long delta = cfg.Controller("C60").parameters.cardChangeEvent; if (delta == 0) return;
-            var disabled = ActiveDisabled(s);
+            var disabled = ActiveDisabled(s); int grown = 0;
             foreach (var c in s.controllers.Where(x => x.definitionId == "C60" && !disabled.Contains(x.instanceId) && (heldBefore == null || heldBefore.Contains(x.instanceId))))
             {
-                long before = c.state.growth; c.state.growth = checked(before + delta);
+                long before = c.state.growth; c.state.growth = checked(before + delta); grown++;
                 s.lastEffects.Add(new EffectRecord { kind = "ControllerGrown", sourceId = "C60", detail = c.instanceId, oldValue = before, newValue = c.state.growth });
             }
+            RiseWithOthers(s, grown); // v1.2 (RULES_DELTA 3.7-b)
         }
 
         /// <summary>Detached read-only quote; no action sequence, RNG, score or reward is changed.</summary>
@@ -692,11 +693,11 @@ namespace DiceCraft.Core
             // side uses the stage list only; the rolls of this hand already left the hand's card out. v1.1.3 (RULES_DELTA
             // 2): the submission bar of this hand left the hand's card out too.
             var with = ActiveRules(s); var withStage = StageBudgetRules(s); var bindings = s.stage.mimicBindings; string modifier = s.stage.modifierId;
-            int capacity = ControllerRules.Capacity(s.controllers, cfg, false, bindings, with, s.trait), submissions = ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, withStage, s.trait), rolls = ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, with, SetRollsDelta(s), s.trait);
+            int capacity = ControllerRules.Capacity(s.controllers, cfg, false, bindings, with, s.trait, SetCapacityDelta(s)), submissions = ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, withStage, s.trait), rolls = ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, with, SetRollsDelta(s), s.trait);
             s.stage.modifierNullified = true; s.stage.disabledControllerIds = Array.Empty<string>(); s.hand.disabledControllerIds = Array.Empty<string>();
             var without = ActiveRules(s);
             if (!(s.isDebug && s.debugCapacityOverride > 0))
-                s.stage.capacity = Math.Max(1, Math.Min(s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, s.stage.capacity + ControllerRules.Capacity(s.controllers, cfg, false, bindings, without, s.trait) - capacity));
+                s.stage.capacity = Math.Max(1, Math.Min(s.isDebug ? cfg.debug.maxSubmitCapacity : cfg.maxSubmitCapacity, s.stage.capacity + ControllerRules.Capacity(s.controllers, cfg, false, bindings, without, s.trait, SetCapacityDelta(s)) - capacity));
             s.stage.remainingSubmissions = Math.Max(1, checked(s.stage.remainingSubmissions + ControllerRules.SubmissionBudget(s.controllers, cfg, bindings, without, s.trait) - submissions));
             // v1.1.6 (RULES_DELTA 9.2): the starting set's rolls count on both sides, so lifting RollsFixed gives them back.
             s.hand.rollsRemaining = Math.Max(0, checked(s.hand.rollsRemaining + ControllerRules.RollBudget(s.controllers, cfg, 0, bindings, without, SetRollsDelta(s), s.trait) - rolls));

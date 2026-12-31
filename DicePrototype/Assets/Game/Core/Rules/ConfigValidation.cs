@@ -83,7 +83,7 @@ namespace DiceCraft.Core
         internal void ValidateE07Control() => Validate(true);
         private void Validate(bool e07Control)
         {
-            Check(configVersion == "p1.1.7" && saveSchemaVersion == 13, "Unsupported config/save version."); // v1.1.7 (RULES_DELTA 1-a)
+            Check(configVersion == "p1.2.0" && saveSchemaVersion == 14, "Unsupported config/save version."); // v1.2 (RULES_DELTA 1-a)
             Check(unityMajorMinor == "6000.6" && blenderMajorMinor == "5.2", "Toolchain.");
             Check(initialDiceCount == 5 && initialGold == 0 && maxPermanentDice == 8 && maxTemporaryDice == 3 && maxActiveDice == 10, "Initial/dice limits.");
             Check(initialSubmitCapacity == 5 && maxSubmitCapacity == 8 && !purchasedDiceChangeCapacity, "Independent submit capacity.");
@@ -239,6 +239,13 @@ namespace DiceCraft.Core
             Check(p("C43").scatterCanUpgrade, "C43 levels scatter too (RULES_DELTA 2.4).");
             Check(p("C159").baseMultiplier100 > 100 && p("C159").perExtraPip100 > 0 && Controller("C159").trigger == "ScoreMultiply" && Controller("C159").rarity == "rare", "C159.");
             Check(p("C160").baseAddPerRetrigger > 0 && Controller("C160").trigger == "BaseAdd" && p("C161").growthStart > 0 && Controller("C161").trigger == "GrowthAdditive", "C160, C161.");
+            // v1.2 (RULES_DELTA 2, 3, 7-c): the archetype cards and the links between cards.
+            foreach (string id in new[] { "C19", "C49", "C91", "C105", "C148", "C153" }) Check(p(id).retriggers > 0, id + " retriggers.");
+            Check(p("C142").retriggersPerExtraPip > 0 && p("C19").maxRetriggerDice > 0, "v1.2 retriggers.");
+            Check(p("C69").groupMultiplierFrom > p("C69").minRedGroup && p("C69").groupMultiplierStep100 > 0 && p("C69").groupMultiplierCap >= p("C69").groupMultiplierFrom && p("C69").groupMultiplierCap <= maxSubmitCapacity, "C69 multiplier.");
+            Check(p("C146").minRedGroup > 1 && p("C146").scoreMultiplier100 > 100 && p("C57").growthEventPerExtraRed > 0 && p("C57").groupMultiplierCap > p("C57").minRedGroup && p("C57").groupMultiplierCap <= maxSubmitCapacity, "C146, C57.");
+            Check(p("C102").alsoFirstSubmission && p("C104").alsoEvenColors && p("C46").rightGrowthMultiplier > 1, "v1.2 links.");
+            Check(p("C27").baseAddPerDistinctPairedPip % 2 == 0 && Controller("C27").ParametersFor(2).baseAddPerDistinctPairedPip % 2 == 0, "C27 shares its add between two dice.");
         }
         private void ValidateBosses(bool e07Control)
         {
@@ -369,11 +376,15 @@ namespace DiceCraft.Core
                 // 3-d: a card of the trait's name never enters the run, so a set cannot start with one.
                 Check(s.traitControllerId != null && (s.traitControllerId == "" || (controllers.Any(c => c.id == s.traitControllerId) && ControllerRules.CanBeTrait(this, s.traitControllerId) && !s.startControllerIds.Contains(s.traitControllerId))), "Starting set trait: " + s.id);
                 Check(s.shopD8Percent >= 0 && s.shopD8Percent <= 100, "Starting set d8 share: " + s.id);
+                // v1.2 (RULES_DELTA 7-b): the submit cells of the set and the list its shop leans to.
+                Check(s.submitCapacityDelta >= 0 && s.submitCapacityDelta <= maxSubmitCapacity - initialSubmitCapacity, "Starting set submit cells: " + s.id);
+                Check(s.shopFocusIds != null && (s.shopFocusIds.Length == 0 || s.shopFocusIds.Length >= 4) && s.shopFocusIds.Distinct(StringComparer.Ordinal).Count() == s.shopFocusIds.Length
+                    && s.shopFocusIds.All(id => id != s.traitControllerId && controllers.Any(c => c.id == id && c.rarity != "common")), "Starting set shop list: " + s.id);
             }
             var std = startingSets[0];
             Check(std.dice.Length == initialDiceCount && std.dice.All(d => d.faces.Select(f => f.pipValue + ":" + f.colorId + ":" + f.isGold).SequenceEqual(diceDefinition.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.pipValue + ":" + f.colorId + ":" + f.isGold)))
                 && std.startControllerIds.Length == 0 && std.colorLevels.all_blue == 0 && std.colorLevels.all_red == 0 && std.rollsPerHandDelta == 0 && std.initialControllerSlots == initialControllerSlots && std.maxOrdinaryControllerSlots == maxOrdinaryControllerSlots
-                && std.traitControllerId == "" && std.shopD8Percent == 0, "The standard set must equal diceDefinition x initialDiceCount, without a trait or d8 (RULES_DELTA 6-d).");
+                && std.traitControllerId == "" && std.shopD8Percent == 0 && std.submitCapacityDelta == 0 && std.shopFocusIds.Length == 0, "The standard set must equal diceDefinition x initialDiceCount, without a trait or d8 (RULES_DELTA 6-d).");
         }
         /// <summary>v1.1.6 (RULES_DELTA 10, 12-a): the endless numbers. M1A only parses and validates them.</summary>
         private void ValidateEndless()
