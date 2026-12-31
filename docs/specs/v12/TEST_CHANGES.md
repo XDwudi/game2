@@ -48,12 +48,29 @@
 
 后面的步数没有丢掉检查：同样的卡牌由 V1.2 自己的录制覆盖，校准以后录。录制清单见 `evidence/v12/balance/`。
 
+### 1.3 表现层（界面文字和得分回放）
+
+| 编号 | 测试 | 改前 | 改后 | 依据 |
+| --- | --- | --- | --- | --- |
+| T-218 | `PresentationTests.FX03_ZeroAndFractionAreNonIdentityScoringSources`，千年老二（C49）遇到 5 点 | 25 | 50（这颗 5 点多计一次） | 3.2 |
+| T-219 | `V116NewRunViewTests.W7D_1…`、`V116CardFaceViewTests.W7C_5…` | 开局说明写到卡牌栏位为止；手册骰组行写特性和代价 | 开局说明多一段“提交栏 5 格”，阶梯是“提交栏 6 格，多 1 格”；手册的阶梯骰组行多“提交栏多 1 格”；手册起始骰组一节多商店偏向那一句 | 4、5、6-b |
+| T-220 | `V117TraitViewTests`，阶梯骰组四处 | 栏位 4，最多 6；少 1 个卡牌栏位；骰面 1+2 2+3 3+4 4+5 5+6；触发用 1 2 3 4 5，不触发用 1 2 4 5 6 | 栏位 3，最多 5；少 2 个卡牌栏位；骰面 1+6 2+3 2+3 4+5 4+5；触发仍是 1 2 3 4 5，不触发用 1 2 2 4 5 | 4 |
+| T-221 | `V116RandomReceiptTests.W9_Base_OneStarAndDiamond`，C27 和 C50 两行 | 记在整手加分里 | 移到新测试 `V12_AnAddThatLiesOnADieIsShownOnThatDie`：六张卡的加分逐颗显示，首领减半和复制都查 | 3.1 |
+| T-222 | `V26ReleaseNavigationSmokePlayModeTests`（PlayMode） | 九条命令在 p1.1.7 上重放 | 同样九条命令在 p1.2.0 上重放 | 1 |
+
+表现层宿主的工程多编译三个测试帮手文件（`V12GoldenTests`、`V117Hand`、`V117ReferenceTests`）。
+
 ## 2 跟着规则改的既有断言（Python）
 
 | 编号 | 测试 | 改前 | 改后 | 依据 |
 | --- | --- | --- | --- | --- |
+| T-226 | `V09PersistenceTests.SAVE_V09_GrowthPool…`（只在 Unity 里跑） | 板凳深度的 45 分记在整手加分里 | 记在第一颗骰子上：两颗骰子的加分是 45、0 | 3.1 |
+| T-227 | `V10PersistenceTests.SAVE_V11_SameNameCopies…`（只在 Unity 里跑） | 两张积少成多各长 3：13、3 | 第二张在稳稳乘数右边，长 6：13、6 | 3.6 |
 | T-215 | `test_v118_config`、`test_v118_rules` | 绑定正在用的两份配置 | 绑定 V1.1.9 发布的两份（写死 SHA-256）。同一批检查由新的 `test_v12_config` 在正在用的配置上再跑一遍 | 1 |
 | T-216 | `test_v117_golden` | 参考读正在用的配置 | 读 p1.1.7 最后发布的那份；样例文件仍要求逐字节相同 | 1 |
+| T-223 | `test_v119_delivery` | 和正在用的工程比对版本标识、构建名、玩家说明、配置 | 和 V1.1.9 发布的那个提交比对（`f186e30a`），断言不变。正在用的工程由新的 `test_v12_delivery` 检查 | 1 |
+| T-224 | `test_v117_delivery`、`test_replay_v117`、`test_v118_delivery` | 读正在用的配置 | 读各自发布的那份配置，断言不变 | 1 |
+| T-225 | `test_v116_balance_sim` | 模拟器绑定 p1.1.7 | 绑定 p1.2.0，可接受的来源多一个版本 | 1 |
 | T-217 | `test_v117_player_texts`、`test_v118_replay` | 读正在用的配置 | 读 p1.1.7 最后发布的那份。V1.2 的玩家说明和录制由 V1.2 自己的测试检查 | 1 |
 
 ## 3 新增的测试

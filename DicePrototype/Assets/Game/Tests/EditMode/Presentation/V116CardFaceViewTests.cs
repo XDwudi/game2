@@ -211,7 +211,8 @@ namespace DiceCraft.Presentation.Tests
             for (int i = 0; i < 7; i++) Assert.That((sets[i][0], sets[i][1]), Is.EqualTo((cfg.startingSets[i].displayName, cfg.startingSets[i].shortText)), cfg.startingSets[i].id);
             // v1.1.7 (review Q1-3): each line goes on with the set's trait and its cost, so no two sets read the same.
             Assert.That(sets.Select(r => r[1] + r[2]).Distinct().Count(), Is.EqualTo(7));
-            for (int i = 0; i < 7; i++) Assert.That(sets[i][2], Is.EqualTo(NewRunView116.TraitLine(cfg, cfg.startingSets[i].id) + " · " + NewRunView116.CostLine(cfg, cfg.startingSets[i].id)));
+            for (int i = 0; i < 7; i++) Assert.That(sets[i][2], Is.EqualTo(NewRunView116.TraitLine(cfg, cfg.startingSets[i].id) + " · " + NewRunView116.CostLine(cfg, cfg.startingSets[i].id) + (cfg.startingSets[i].id == "ladder" ? " · 提交栏多 1 格" : ""))); // v1.2 (RULES_DELTA v12 6-b; T-219)
+            Assert.That(page[2][1], Does.Contain("除标准骰组外，打完首领关，商店有 1 格只卖这套骰组用得上的卡。")); // v1.2 (RULES_DELTA v12 5, 6-b)
             Assert.That(page[2][1], Does.Contain("特性整局有效，不占栏位，也不能卖。"));
             foreach (string rule in EndlessView116.OfferRules) Assert.That(page[3][1].Split('\n'), Does.Contain(rule));
             Assert.That(page.Concat(sets).SelectMany(r => r).Any(t => t.Contains("调试") || t.Contains("周期") || t.Contains("槽")), Is.False, "no developer or retired word");

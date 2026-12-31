@@ -45,7 +45,8 @@ namespace DiceCraft.Tests
         // p1.1.6 (v116 TEST_CHANGES P-04): the same nine commands are the first nine of the p1.1.6 seed-5000 D1 trace
         // (evidence/v116/balance/trace_p116_D1_5000.json); the expected hand and score still come from CoreReplay26.
         // p1.1.7 (v117 TEST_CHANGES P1-03): the same nine commands on the p1.1.7 configuration; they do not depend on a trace file.
-        private const string ReleasePrefix26 = @"{""configVersion"":""p1.1.7"",""seed"":5000,""steps"":[
+        // p1.2.0 (v12 TEST_CHANGES T-222): the same nine commands on the p1.2.0 configuration.
+        private const string ReleasePrefix26 = @"{""configVersion"":""p1.2.0"",""seed"":5000,""steps"":[
             {""kind"":""NewRun"",""seed"":5000},{""kind"":""StartStage""},{""kind"":""Roll""},{""kind"":""Roll""},
             {""kind"":""ConfirmLocks"",""dieIds"":[""D002"",""D003"",""D005""]},{""kind"":""Roll""},
             {""kind"":""ConfirmLocks"",""dieIds"":[""D001"",""D004""]},
@@ -75,7 +76,7 @@ namespace DiceCraft.Tests
                 Assert.That(evidence.schema,Is.EqualTo("v11-editor-navigation-smoke-1"));
                 Assert.That(evidence.status,Is.EqualTo("editor-smoke-completed"));
                 Assert.That(evidence.isEditor,Is.True);
-                Assert.That((evidence.theme,evidence.rulesVersion),Is.EqualTo(("default","p1.1.7"))); // p1.1.7 (P1-03)
+                Assert.That((evidence.theme,evidence.rulesVersion),Is.EqualTo(("default","p1.2.0"))); // p1.2.0 (T-222)
                 Assert.That((evidence.stepsSent,evidence.traceSteps),Is.EqualTo((8,8)));
                 Assert.That((evidence.screenWidth,evidence.screenHeight),Is.EqualTo((Screen.width,Screen.height)));
                 Assert.That(firstSkin,Is.Not.SameAs(UiKit.Template("ui_card_controller")));

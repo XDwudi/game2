@@ -81,10 +81,8 @@ namespace DiceCraft.Presentation.Tests
                 Is.EqualTo(new[] { "1/2", "1/2", "1", "5/2" }));
         }
 
-        [TestCase("C27", "40", "160", "20", "80")]
         [TestCase("C44", "14", "56", "7", "28")]
         [TestCase("C48", "15", "60", "7", "30")]
-        [TestCase("C50", "30", "120", "15", "60")]
         [TestCase("C160", "25", "100", "12", "50")]
         public void W9_Base_OneStarAndDiamond(string ability, string low, string high, string halfLow, string halfHigh)
         {
@@ -104,6 +102,33 @@ namespace DiceCraft.Presentation.Tests
             a.definitionId = "C41";
             hand.mimicBindings = ControllerRules.FreezeBindings(hand.equippedControllers);
             Check(halfLow, halfHigh);
+        }
+
+        /// <summary>v1.2 (RULES_DELTA v12 3.1; T-221): six adds that used to stand on the whole hand's line lie on dice. The receipt
+        /// shows each on its die, from the card or the mimic that gave it, halved one by one by the boss. The hand is 1 1 3 3 with
+        /// two dice left in the pool after three rolls; C70's rate is calibrated, so it is read from the configuration.</summary>
+        [TestCase("C27", 10, 40, new[] { 0, 1, 2, 3 })]
+        [TestCase("C50", 30, 120, new[] { 3 })]
+        [TestCase("C06", 12, 48, new[] { 0, 2 })]
+        [TestCase("C108", 6, 24, new[] { 0 })]
+        [TestCase("C76", 30, 120, new[] { 1 })]
+        [TestCase("C70", -1, -1, new[] { 0 })]
+        public void V12_AnAddThatLiesOnADieIsShownOnThatDie(string ability, int low, int high, int[] dice)
+        {
+            if (ability == "C70") { low = 2 * cfg.Controller(ability).parameters.baseAddPerPoolDie; high = 2 * cfg.Controller(ability).diamondParameters.baseAddPerPoolDie; Assert.That(low, Is.GreaterThan(1)); Assert.That(high, Is.GreaterThan(low)); }
+            var a = Card(ability, 1); var b = Card(ability, 2, 2); var hand = Hand(new[] { 1, 1, 3, 3 }, a, b);
+            hand.rollsUsed = 3; hand.poolDice = new[] { 4, 5 }.Select((p, i) => new PoolDie { dieId = "p" + i, faceId = "F01", currentPip = p, currentColor = "blue" }).ToArray();
+            void Check(int first, int second)
+            {
+                var view = Present(hand); Assert.That(view.Events.Any(e => e.EffectFamily == "controller_base"), Is.False, "nothing on the whole hand's line");
+                foreach (var row in new[] { (id: "c1", amount: first), (id: "c2", amount: second) })
+                {
+                    var events = view.Events.Where(e => e.EffectFamily == "contribution" && e.EmitterId == row.id).ToArray();
+                    Assert.That(events.Select(e => e.TargetDieIds.Single()), Is.EqualTo(dice.Select(i => "d" + i)), row.id); Assert.That(events.Select(e => e.Operand), Is.All.EqualTo(row.amount.ToString()), row.id);
+                }
+            }
+            Check(low, high); hand.modifierId = "B39"; Check(low / 2, high / 2);
+            a.definitionId = "C41"; hand.mimicBindings = ControllerRules.FreezeBindings(hand.equippedControllers); Check(low / 2, high / 2);
         }
 
         [Test]

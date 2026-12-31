@@ -31,7 +31,7 @@ namespace DiceCraft.Presentation
         {
             string Name(string id) => id[0] == 'C' ? cfg.Controller(id).displayName : id[0] == 'I' ? cfg.Consumable(id).displayName : cfg.Service(id).displayName;
             string Plus(long hundredths) => CardFaceView116.Bonus(hundredths);
-            var risk = cfg.stages.First(stage => stage.riskEnabled);
+            var risk = cfg.stages.First(stage => stage.riskEnabled); string focus = NewRunView116.ShopFocusText(cfg);
             string cultivation = string.Join("、", cfg.controllers.Where(c => c.isCultivation).Select(c => c.displayName));
             return new[]
             {
@@ -65,6 +65,10 @@ namespace DiceCraft.Presentation
                     lines = new[] { "权重越高，越容易掷出这一面，最高 " + cfg.maxFaceWeight + "。", "配重、镀金和一些卡牌会提高权重。", "右下角有小三角的面，更容易掷出。" } },
                 new Term119 { id = "temp", group = Dice, icon = "clock", name = "临时骰", words = new[] { "临时骰" },
                     lines = new[] { "只在本关有，过关就消失。", "不占永久骰的数量，最多 " + cfg.maxTemporaryDice + " 颗；有的卡牌能提高。", "升级大牌型要看永久骰，临时骰不算。" } },
+                new Term119 { id = "tray", group = Dice, icon = "submit", name = "提交栏", words = new[] { "提交栏" },
+                    lines = new[] { "一次能提交几颗骰子，看提交栏有几格。", "开局 " + (cfg.initialSubmitCapacity + set.submitCapacityDelta) + " 格，最多 " + cfg.maxSubmitCapacity + " 格。" }.Concat(TraySets(cfg)).ToArray() },
+                new Term119 { id = "set", group = Dice, icon = "dice", name = "起始骰组",
+                    lines = new[] { "开局选一套，决定起始的骰子、特性和代价。" }.Concat(focus.Length == 0 ? new string[0] : new[] { focus }).ToArray() },
                 new Term119 { id = "seal", group = Dice, icon = "cross", name = "封印", dice = "b6x r4 b2", words = new[] { "封印" },
                     lines = new[] { "被封印的骰子不计分。", "仍算牌型、颜色、红组和位置。" } },
 
@@ -91,6 +95,9 @@ namespace DiceCraft.Presentation
                     lines = new[] { "首领关带一个减益，每章开始就定好。", "在商店的“" + cycle + "”里能看到。", "“" + Name("I08") + "”和“" + Name("C131") + "”可以解除，“" + Name("O09") + "”可以重抽。" } },
                 new Term119 { id = "loot", group = Stages, icon = "gift", name = "战利品", words = new[] { "战利品" },
                     lines = new[] { "打过首领后，先选战利品，再进商店。", "也可以整组换成 " + cfg.lootGoldValue + " 金币。" } },
+                new Term119 { id = "shop", group = Stages, icon = "shop", name = "商店", words = new[] { "商店", "货架" },
+                    lines = new[] { "每过一关进一次商店，每次的货都不同。", "可以花金币刷新卡牌。" }
+                        .Concat(set.shopFocusIds.Length == 0 ? new string[0] : new[] { "打完首领关，有 1 格只卖这套骰组用得上的卡。" }).ToArray() },
                 new Term119 { id = "reward", group = Stages, icon = "coin", name = "过关金币", words = new[] { "过关奖励", "过关得", "过关时" },
                     lines = new[] { "过关奖励。", "没用完的提交次数，每次 " + cfg.goldPerUnusedSubmission + " 金币。", "再加上利息。" } },
                 new Term119 { id = "interest", group = Stages, icon = "clock", name = "利息", words = new[] { "利息" },
@@ -100,11 +107,15 @@ namespace DiceCraft.Presentation
             };
         }
 
+        /// <summary>v1.2: the sets whose submission tray is longer, a sentence each.</summary>
+        private static IEnumerable<string> TraySets(GameConfig cfg)
+            => cfg.startingSets.Where(s => s.submitCapacityDelta > 0).Select(s => s.displayName + "多 " + s.submitCapacityDelta + " 格。");
+
         // The words that say most about a card first; "加成" and "基础分" are on most cards.
         private static readonly string[] Order =
         {
             "again", "pool", "cultivation", "grow", "red", "gold", "glass", "seal", "temp", "rolls", "straight", "scatter", "weight", "interest", "unique", "trait",
-            "off", "boss", "loot", "reward", "endless", "stage", "slot", "enchant", "diamond", "hand", "mult", "add", "base"
+            "off", "boss", "loot", "reward", "endless", "stage", "tray", "slot", "shop", "enchant", "diamond", "hand", "mult", "add", "base"
         };
         /// <summary>The terms a text uses, the most telling first.</summary>
         public static Term119[] Of(IEnumerable<Term119> all, string text, int most, params string[] also)

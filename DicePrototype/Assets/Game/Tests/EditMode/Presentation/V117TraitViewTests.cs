@@ -70,7 +70,7 @@ namespace DiceCraft.Presentation.Tests
             Assert.That(sets.Select(s => s.id), Is.EqualTo(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }));
             Assert.That(sets.Select(s => s.traitId), Is.EqualTo(new[] { "", "C25", "C103", "C83", "C86", "C89", "C81" }));
             Assert.That(sets.Select(s => s.trait), Is.EqualTo(new[] { "", "特性·红运当头", "特性·精兵简政", "特性·顺水推舟", "特性·三三得九", "特性·金玉满堂", "特性·散兵游勇" }));
-            Assert.That(sets.Select(s => s.slots), Is.EqualTo(new[] { "栏位 5，最多 7", "栏位 3，最多 5", "栏位 3，最多 5", "栏位 4，最多 6", "栏位 4，最多 6", "栏位 3，最多 5", "栏位 3，最多 4" }));
+            Assert.That(sets.Select(s => s.slots), Is.EqualTo(new[] { "栏位 5，最多 7", "栏位 3，最多 5", "栏位 3，最多 5", "栏位 3，最多 5", "栏位 4，最多 6", "栏位 3，最多 5", "栏位 3，最多 4" }));
             Assert.That(sets.All(s => s.startCards == ""), Is.True);
             foreach (var set in cfg.startingSets) Assert.That(NewRunView116.Preview(cfg, set.id).trait?.definitionId ?? "", Is.EqualTo(set.traitControllerId), set.id);
         }
@@ -96,7 +96,7 @@ namespace DiceCraft.Presentation.Tests
             All();
             // The calibrated slots of the release (CALIBRATION.md), in the words a player reads.
             Assert.That(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }.Select(id => NewRunView116.CostLine(cfg, id)), Is.EqualTo(new[] { "没有代价", "代价 少 2 个卡牌栏位", "代价 少 2 个卡牌栏位；永久骰越多，倍率越低",
-                "代价 少 1 个卡牌栏位；很难凑同点", "代价 少 1 个卡牌栏位；凑不出两组对子就没有加成", "代价 少 2 个卡牌栏位", "代价 栏位 3 个，最多 4 个；同点更难凑" }));
+                "代价 少 2 个卡牌栏位；很难凑同点", "代价 少 1 个卡牌栏位；凑不出两组对子就没有加成", "代价 少 2 个卡牌栏位", "代价 栏位 3 个，最多 4 个；同点更难凑" }));
             // Other numbers: only the start, only the limit, fewer at both but not as many, more than the standard set at both, and none.
             var standard = cfg.StartingSet("std"); void Set(string id, int start, int limit) { var s = cfg.StartingSet(id); s.initialControllerSlots = standard.initialControllerSlots + start; s.maxOrdinaryControllerSlots = standard.maxOrdinaryControllerSlots + limit; }
             Set("ladder", -1, 0); Set("oct", 0, -1); Set("elite", -2, -1); Set("gold", 1, 1); Set("red", 0, 0); All();
@@ -110,7 +110,7 @@ namespace DiceCraft.Presentation.Tests
             foreach (var set in cfg.startingSets) Assert.That(NewRunView116.TraitLine(cfg, set.id), Is.EqualTo(set.traitControllerId == "" ? "没有特性" : "特性 " + cfg.Controller(set.traitControllerId).displayName), set.id);
             var sets = NewRunView116.Sets(cfg, Store(), "std").ToDictionary(s => s.id, s => s.faces); string Pips(string id) => string.Join(" ", sets[id].Select(die => string.Join("+", die.Select(f => f.permanentPip))));
             foreach (var set in cfg.startingSets) Assert.That(sets[set.id].Length, Is.EqualTo(set.dice.Length), set.id + ": as many as its dice");
-            Assert.That(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }.Select(Pips), Is.EqualTo(new[] { "1 2 3 4 5", "1 2 3 4 5", "1 2 3", "1+2 2+3 3+4 4+5 5+6", "2 2 5 5 1", "6 6 6 6 6", "1 3 5 7 8" }));
+            Assert.That(new[] { "std", "red", "elite", "ladder", "pairs", "gold", "oct" }.Select(Pips), Is.EqualTo(new[] { "1 2 3 4 5", "1 2 3 4 5", "1 2 3", "1+6 2+3 2+3 4+5 4+5", "2 2 5 5 1", "6 6 6 6 6", "1 3 5 7 8" }));
             Assert.That(sets["red"].Select(d => d[0].baseColor == "red"), Is.EqualTo(new[] { true, true, false, true, false })); Assert.That(sets["std"].Select(d => d[0].baseColor == "red"), Is.EqualTo(new[] { true, false, false, true, false }), "the standard die has a red 1 and a red 4");
             Assert.That(sets.ToDictionary(s => s.Key, s => s.Value.SelectMany(d => d).Any(f => f.isGold)).Where(s => s.Value).Select(s => s.Key), Is.EqualTo(new[] { "gold" })); Assert.That(sets["gold"].All(d => d[0].isGold), Is.True);
             foreach (var set in sets) Assert.That(set.Value.SelectMany(d => d).All(f => cfg.KindOfFace(f.faceId).id == GameConfig.EightSidedKindId), Is.EqualTo(set.Key == "oct"), set.Key);
@@ -139,7 +139,7 @@ namespace DiceCraft.Presentation.Tests
             const string T = ControllerRules.TraitSourceId;
             foreach (var row in new[]
             {
-                (set: "ladder", card: "C83", note: "C83:2000:TRAIT", hit: new[] { 1, 1, 1, 1, 1 }, miss: new[] { 1, 1, 4, 4, 4 }), // 1 2 3 4 5; 1 2 4 5 6
+                (set: "ladder", card: "C83", note: "C83:2000:TRAIT", hit: new[] { 1, 1, 4, 1, 4 }, miss: new[] { 1, 1, 1, 1, 4 }), // 1 2 3 4 5; 1 2 2 4 5 (v1.2: the ladder's dice are 1/6, 2/3, 2/3, 4/5, 4/5; T-220)
                 (set: "oct", card: "C81", note: "C81:500:TRAIT", hit: new[] { 1, 3, 5, 7, 8 }, miss: new[] { 1, 1, 5, 7, 8 }),
                 (set: "pairs", card: "C86", note: null, hit: new[] { 2, 2, 3, 3, 5 }, miss: new[] { 2, 2, 3, 4, 5 }),
                 (set: "gold", card: "C89", note: null, hit: new[] { 6, 2, 3, 3, 5 }, miss: new[] { 5, 2, 3, 3, 5 }),

@@ -73,6 +73,8 @@ namespace DiceCraft.Presentation
             /// <summary>v1.1.7: the trait the run starts with (null: none).</summary>
             public TraitState trait;
             public int rolls, submissions, slots, maxSlots;
+            /// <summary>v1.2 (RULES_DELTA v12 4-b): the cells of the submission tray, and how many of them are the set's own.</summary>
+            public int capacity, extraCapacity;
             public long gold;
             /// <summary>"初始 5 颗骰子".</summary>
             public string DiceLine => "初始 " + dice.Length.ToString(CultureInfo.InvariantCulture) + " 颗骰子";
@@ -205,6 +207,7 @@ namespace DiceCraft.Presentation
                 setId = s.startingSetId, dice = s.dice.Select(d => d.Clone()).ToArray(), startCards = s.controllers.Select(c => c.Clone()).ToArray(), trait = s.trait?.Clone(),
                 rolls = session.InitialRolls, submissions = session.InitialSubmissions, gold = s.gold, slots = s.controllerSlots,
                 maxSlots = cfg.StartingSet(s.startingSetId).maxOrdinaryControllerSlots,
+                capacity = session.EffectiveCapacity, extraCapacity = cfg.StartingSet(s.startingSetId).submitCapacityDelta,
             };
         }
 
@@ -213,7 +216,21 @@ namespace DiceCraft.Presentation
         public static string RulesText(StartView start)
             => "每手最多掷 " + start.rolls.ToString(CultureInfo.InvariantCulture) + " 次 · 每关 " + start.submissions.ToString(CultureInfo.InvariantCulture)
                 + " 次提交 · 起始金币 " + start.gold.ToString(CultureInfo.InvariantCulture) + "\n卡牌栏位开局 " + start.slots.ToString(CultureInfo.InvariantCulture)
-                + " 个，最多 " + start.maxSlots.ToString(CultureInfo.InvariantCulture) + " 个";
+                + " 个，最多 " + start.maxSlots.ToString(CultureInfo.InvariantCulture) + " 个 · 提交栏 " + start.capacity.ToString(CultureInfo.InvariantCulture) + " 格"
+                + (start.extraCapacity > 0 ? "，多 " + start.extraCapacity.ToString(CultureInfo.InvariantCulture) + " 格" : "");
+
+        // ---- v1.2 (RULES_DELTA v12 5, 6-b): what a set adds beside its dice, trait and slots ------------------------------
+        /// <summary>What the shop after a boss does for the sets that have a list; empty while no set has one. Said once for all
+        /// of them, over the cells of the panel and in the handbook: it reads the same for every such set.</summary>
+        public static string ShopFocusText(GameConfig cfg)
+            => cfg.startingSets.Any(s => s != null && s.shopFocusIds != null && s.shopFocusIds.Length > 0)
+                ? "除" + cfg.StartingSet(GameConfig.StandardSetId).displayName + "外，打完首领关，商店有 1 格只卖这套骰组用得上的卡。" : "";
+        /// <summary>"提交栏多 1 格", or empty.</summary>
+        public static string CapacityText(GameConfig cfg, string setId)
+        {
+            int more = cfg.StartingSet(setId).submitCapacityDelta;
+            return more > 0 ? "提交栏多 " + more.ToString(CultureInfo.InvariantCulture) + " 格" : "";
+        }
 
         /// <summary>
         /// The menu's "最高通关" part for a set: " · 最高通关 一档" for the standard set as before, " · 最高通关 一档（赤红骰组）"

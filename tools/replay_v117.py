@@ -60,12 +60,15 @@ def route_name(tier, starting_set, route):
     return f"{tier}_{starting_set}_{route}"
 
 
+PREFIX = "p" + pack.VERSION[1:].replace(".", "")  # p117: the rules the recordings are of
+
+
 def trace_file(name):
-    return f"p117_{name}.json"
+    return f"{PREFIX}_{name}.json"
 
 
-DIFF_NAME = "p117_config_diff.json"
-MANIFEST_NAME = "p117_traces.json"
+DIFF_NAME = PREFIX + "_config_diff.json"
+MANIFEST_NAME = PREFIX + "_traces.json"
 DIFF = BALANCE / DIFF_NAME
 RELEASE_TRACES = tuple(BALANCE / trace_file(route_name(*row[:3])) for row in ROUTES)
 BASE = "fc8c471b0f37635d8a60faafab8164af33099dbf"  # p1.1.6-rc.1 as shipped
@@ -126,7 +129,7 @@ def validated_trace(path, config=None):
             or any(not isinstance(step, dict) for step in steps) or steps[0].get("kind") != "NewRun"
             or type(trace.get("seed")) is not int or not 0 <= trace["seed"] <= 0xffffffff
             or steps[0].get("seed") != trace["seed"] or not re.fullmatch("[a-f0-9]{64}", trace.get("configSha256", ""))):
-        raise ValueError("Expected a validated p1.1.7 trace (BalanceSim trace --w9 --full)")
+        raise ValueError(f"Expected a validated {pack.VERSION} trace (BalanceSim trace --w9 --full)")
     if (trace_difficulty(trace) not in DIFFICULTIES or trace.get("difficultyId") != trace_difficulty(trace)
             or trace.get("startingSetId") not in STARTING_SETS or trace["startingSetId"] != (steps[0].get("startingSetId") or "std")
             or (trace["startingSetId"] != "std" and trace_difficulty(trace) != "D1")):

@@ -1,5 +1,16 @@
 # 当前项目状态
 
+## V1.2 开发中（2026-12-30 起）
+
+[任务契约](specs/v12/DEV_PLAN.md) · [规则变更](specs/v12/RULES_DELTA.md) · [改了哪些测试](specs/v12/TEST_CHANGES.md)。分支 `codex/v1.2`，从 V1.1.9 的 `3b565a737` 建立。规则版本 `p1.2.0`，存档结构 14，旧版本没打完的对局不能接着玩，通关和无尽记录保留。
+
+| 项 | 记录 |
+| --- | --- |
+| V1.2.0 授权 | 用户 2026-12-30 原话：“6组骰组都改动，开始V1.2开发” |
+| V1.2.0 联动卡范围 | 用户 2026-12-30 原话：“15张写，6张中：14和9不写，其他写”，即 19 张联动卡进这一版 |
+| V1.2.0 设计要求 | 用户 2026-12-29 至 12-30 原话：“流派组合应该大于单卡强度”；“有没有机制上的改动，不要纯增加数值，我不希望数值非常膨胀，我们的目标是让卡组更有连携度，卡片之间的协作关联和搭配能产生更好的效果。” |
+| 按方案推荐项执行、用户没有单独表态的 | 阶梯和赤红先放宽通关率（一档 55–75%，三档 40–65%）；阶梯用 1 个卡牌栏位换 1 格提交栏 |
+
 ## V1.1.9 试玩候选版已发布（2026-12-29）
 
 **[GitHub 预发行 p1.1.9-rc.1](https://github.com/XDwudi/game2/releases/tag/p1.1.9-rc.1)** 已上线，标签固定在 `51b4586f2794707cbb14b65c5fe5135a5217d3ee`，源码冻结在 `f186e30a3512e1d186407966fdcb45a432fe3a4f`。[Windows x64](https://github.com/XDwudi/game2/releases/download/p1.1.9-rc.1/DicePrototype-p1.1.9-win-x64.zip) 与 [macOS Universal](https://github.com/XDwudi/game2/releases/download/p1.1.9-rc.1/DicePrototype-p1.1.9-macos-universal.zip) 在草稿阶段完整回下载，大小和 SHA-256 与本地一致；公开后不带登录信息又核对了发行说明、GitHub 自己算的 SHA-256 和两个下载链接，没有再完整下载一遍。[发布收据](../evidence/v119/delivery/github-release-p1.1.9-rc.1.json) · [发布后复验](../evidence/v119/delivery/verified-p1.1.9-rc.1.json) · [发行说明](specs/v119/RELEASE_NOTES.md)。前两次发布都在公开前停住：Windows 包回下载的内容对不上，和 V1.1.8 那次一样。草稿里的包，大小和 GitHub 算的散列一直与本地一致；另外单独完整下载一遍，没有断线，散列也一致（约 200 KiB/s，34 分钟）。所以应当是前两次下载断了线（字节数没有记录，是推断）；第三次用同一条命令接着同一个草稿，通过。只推了版本分支，`main` 没动。工程、资产、发布工具都没有写锁。整版保持 REVIEW，**下一步是用户试玩**。

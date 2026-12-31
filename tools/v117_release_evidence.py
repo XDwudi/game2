@@ -29,6 +29,8 @@ SAVE_SCHEMA = 13
 SET_TRAITS = {"std": "", "red": "C25", "elite": "C103", "ladder": "C83", "pairs": "C86", "gold": "C89", "oct": "C81"}
 DIE_KINDS = {"d6": 6, "d8": 8}
 AUDITS = (("v117_config.py", "--check"), ("v116_diamond_text.py", "--check"), ("v117_golden.py", "check"))
+GOLDEN_SCHEMAS = ("v117-golden-1", "v117-functions-1")
+GOLDEN_MINIMUM = (522, 119)  # cases of the score file and of the function file
 
 
 def die_kind(faces):
@@ -44,7 +46,7 @@ def check_content(root, config_path, golden_path, functions_path):
     if (cfg.get("configVersion") != VERSION or type(cfg.get("saveSchemaVersion")) is not int
             or cfg["saveSchemaVersion"] != SAVE_SCHEMA or len(cfg.get("controllers", [])) != 153
             or any(not all(isinstance(c.get(key), str) for key in ("faceValue", "faceText")) for c in cfg["controllers"])):
-        raise ValueError("V1.1.7 requires all 153 card text records and save schema 13")
+        raise ValueError(f"V{VERSION[1:]} requires all 153 card text records and save schema {SAVE_SCHEMA}")
     if ({s["id"]: s.get("traitControllerId") or "" for s in cfg["startingSets"]} != SET_TRAITS
             or [s["id"] for s in cfg["startingSets"]] != list(SET_TRAITS)
             or {k["id"]: k["faceCount"] for k in cfg["dieKinds"]} != DIE_KINDS
@@ -55,12 +57,12 @@ def check_content(root, config_path, golden_path, functions_path):
     if {die_kind(d) for d in cfg["startingSets"][-1]["dice"]} != {"d8"}:
         raise ValueError("The eight-sided set must start with eight-sided dice")
     golden, functions = load(root / golden_path), load(root / functions_path)
-    if (golden.get("schema") != "v117-golden-1" or golden.get("configVersion") != VERSION
-            or golden.get("caseCount") != len(golden.get("cases", [])) or golden["caseCount"] < 522
-            or functions.get("schema") != "v117-functions-1" or functions.get("configVersion") != VERSION
+    if (golden.get("schema") != GOLDEN_SCHEMAS[0] or golden.get("configVersion") != VERSION
+            or golden.get("caseCount") != len(golden.get("cases", [])) or golden["caseCount"] < GOLDEN_MINIMUM[0]
+            or functions.get("schema") != GOLDEN_SCHEMAS[1] or functions.get("configVersion") != VERSION
             or functions.get("counts") != {k: len(v) for k, v in functions.get("functions", {}).items()}
-            or sum(functions["counts"].values()) < 119):
-        raise ValueError("Expected both V1.1.7 golden files (scores and functions)")
+            or sum(functions["counts"].values()) < GOLDEN_MINIMUM[1]):
+        raise ValueError(f"Expected both V{VERSION[1:]} golden files (scores and functions)")
     # The golden check also computes the 3,175 cases of V1.1.6 again, which stay in use.
     for script, mode in AUDITS:
         result = subprocess.run([sys.executable, str(root / "tools" / script), mode], cwd=root,

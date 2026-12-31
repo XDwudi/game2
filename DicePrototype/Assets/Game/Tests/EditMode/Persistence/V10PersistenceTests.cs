@@ -97,7 +97,7 @@ namespace DiceCraft.Tests
             Assert.That(live.breakdown.controllerBaseAdds.Select(a => a.amount), Is.EqualTo(new[] { "22", "12" }), "the grown copy adds 12 + 10, the new one 12");
             session = Reopen(session, path);
             Assert.That(JsonUtility.ToJson(session.State.lastSubmission), Is.EqualTo(JsonUtility.ToJson(live)), "the recorded submission with both copies is preserved");
-            Assert.That(session.State.controllers.Where(c => c.definitionId == "C55").Select(c => c.state.growth), Is.EqualTo(new long[] { 13, 3 }), "each copy grows on its own (+3 a submission)");
+            Assert.That(session.State.controllers.Where(c => c.definitionId == "C55").Select(c => c.state.growth), Is.EqualTo(new long[] { 13, 6 }), "each copy grows on its own (+3 a submission; +6 right of a C46, v12 RULES_DELTA 3.6, T-227)");
 
             Do(session, CommandKind.EndStage); Do(session, CommandKind.Continue);
             Assert.That(session.IsLootPending, Is.True);

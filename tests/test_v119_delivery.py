@@ -1,10 +1,14 @@
 """The release tools of p1.1.9 are the V1.1.8 ones with the names of this release (docs/specs/v119/DELIVERY.md)."""
 import hashlib
+import io
 import json
 import re
+import subprocess
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
+from unittest import mock
 
 from tools import package_v118, publish_v118_release, replay_v118, v118_delivery, v118_release_evidence
 from tools import package_v119 as package
@@ -16,6 +20,20 @@ from tools import v119_record_traces as recorder
 from tools import v119_release_evidence as evidence
 
 ROOT = Path(__file__).resolve().parents[1]
+# V1.2 (docs/specs/v12/TEST_CHANGES.md T-223): the project carries the identity, the rules and the configuration of p1.2.0 now.
+# What the V1.1.9 tools are compared with is the project they shipped, read from that commit; the assertions are unchanged.
+SHIPPED = "f186e30a3512e1d186407966fdcb45a432fe3a4f"  # p1.1.9-rc.1
+
+
+def shipped(*paths):
+    """The text of every C# or settings file of the release under these paths, by its path."""
+    data = subprocess.check_output(["git", "archive", "--format=zip", SHIPPED, *paths], cwd=ROOT)
+    with zipfile.ZipFile(io.BytesIO(data)) as files:
+        return {name: files.read(name).decode("utf-8-sig").replace("\r\n", "\n") for name in files.namelist() if name.endswith((".cs", ".asset"))}
+
+
+def shipped_bytes(path):
+    return subprocess.check_output(["git", "cat-file", "blob", f"{SHIPPED}:{path}"], cwd=ROOT)
 
 
 class V119NamesTests(unittest.TestCase):
@@ -23,10 +41,11 @@ class V119NamesTests(unittest.TestCase):
         self.assertEqual(("p1.1.9", "p1.1.7", "art1.1.9", 13), (delivery.RELEASE, delivery.VERSION, delivery.ART_VERSION, delivery.SAVE_SCHEMA))
         self.assertEqual(("codex/v1.1.9", "p1.1.9-rc.1", "DicePrototype-p1.1.9"), (publish.BRANCH, publish.TAG, package.TOP))
         self.assertEqual("DicePrototype-p1.1.9-win-x64.zip", replay.WINDOWS)
-        scripts = (ROOT / "DicePrototype/Assets/Game").rglob("*.cs")
-        named = [m[1] for p in scripts if "Tests" not in p.parts for m in re.finditer(r'\bArtVersion\s*=\s*"(art[^"]+)"', p.read_text(encoding="utf-8-sig"))]
+        scripts = shipped("DicePrototype/Assets/Game/UI", "DicePrototype/Assets/Game/Runtime")
+        named = [m[1] for text in scripts.values() for m in re.finditer(r'\bArtVersion\s*=\s*"(art[^"]+)"', text)]
         self.assertEqual({delivery.ART_VERSION}, set(named))
-        settings = (ROOT / "DicePrototype/ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig")
+        name = "DicePrototype/ProjectSettings/ProjectSettings.asset"
+        settings = shipped(name)[name]
         self.assertRegex(settings, r"(?m)^  bundleVersion: 1\.1\.9$")
 
     def test_every_path_is_of_this_release(self):
@@ -59,7 +78,8 @@ class V119NamesTests(unittest.TestCase):
         self.assertEqual(ours, {Path(p).name for p in publish.RELEASE_TOOLS if "v119" in p or "release_again" in p})
 
     def test_the_build_code_writes_and_reads_the_same_names(self):
-        build = (ROOT / "DicePrototype/Assets/Game/Editor/PrototypeBuild.cs").read_text(encoding="utf-8-sig")
+        name = "DicePrototype/Assets/Game/Editor/PrototypeBuild.cs"
+        build = shipped(name)[name]
         for text in (f'ReleaseVersion="{delivery.RELEASE}"', f'ContentVersion="{delivery.VERSION}"', f'"{delivery.UNITY_EVIDENCE}/"',
                      f'{package.BUILDS}/Windows/', f'"{delivery.GATE_SCHEMA}"', f'schema="{package.BUILD_SCHEMA}"'):
             self.assertIn(text, build)
@@ -67,7 +87,13 @@ class V119NamesTests(unittest.TestCase):
 
 class V119IdentityTests(unittest.TestCase):
     def test_the_identity_names_both_versions(self):
-        value = delivery.build_identity(ROOT, "a" * 40)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            for path in (delivery.CONFIG, delivery.GOLDEN, delivery.GOLDEN_FUNCTIONS):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_bytes(shipped_bytes(path))
+            with mock.patch.object(delivery.texts, "check"):
+                value = delivery.build_identity(root, "a" * 40)
         self.assertEqual(("p1.1.9", "p1.1.7", "art1.1.9"), (value["releaseVersion"], value["contentConfigVersion"], value["artVersion"]))
         delivery.check_identity(value)
         for key, wrong in (("releaseVersion", "p1.1.8"), ("contentConfigVersion", "p1.1.9"), ("artVersion", "art1.1.8")):
@@ -75,12 +101,17 @@ class V119IdentityTests(unittest.TestCase):
                 delivery.check_identity({**value, key: wrong})
 
     def test_player_texts_follow_the_configuration(self):
-        texts.check(ROOT)
+        config = json.loads(shipped_bytes(delivery.CONFIG).decode("utf-8-sig"))
+        for path in (texts.GUIDE, texts.NOTES):
+            with self.subTest(path):
+                self.assertEqual([], texts.problems(path, texts.read(ROOT, path), config))
 
     def test_the_configuration_is_the_one_p118_shipped(self):
-        self.assertEqual([], replay.config_diff(ROOT)["changes"])
-        live = hashlib.sha256((ROOT / delivery.CONFIG).read_bytes()).hexdigest()
-        self.assertEqual(replay.BASE_SHA256, live)
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / "config.json"
+            config.write_bytes(shipped_bytes(delivery.CONFIG))
+            self.assertEqual([], replay.config_diff(ROOT, config)["changes"])
+        self.assertEqual(replay.BASE_SHA256, hashlib.sha256(shipped_bytes(delivery.CONFIG)).hexdigest())
 
     def test_the_nine_recordings_are_those_of_p118(self):
         names = sorted(p.name for p in (ROOT / replay_v118.BALANCE).glob("p117_*main.json")) + sorted(p.name for p in (ROOT / replay_v118.BALANCE).glob("p117_*-three.json")) + ["p117_D1_std_endless.json"]

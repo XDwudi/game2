@@ -94,7 +94,8 @@ class TraceTests(Recorded):
         self.assertEqual([replay.THEMES] + [("default",)] * 8, replay.theme_schedule(self.traces))
 
     def test_release_replays_exactly_the_nine_recordings(self):
-        diff = replay.config_diff
+        diff, read = replay.config_diff, pack.delivery.read_json
+        live = pack.ROOT / pack.delivery.CONFIG   # p1.2.0 since V1.2 (T-224): the shipped configuration is read in its place
         with patch.object(replay, "collect", return_value={}) as collect, patch("builtins.print"), \
                 patch("sys.argv", ["replay", "--release", "--out", "evidence/v117/replays/unittest"]):
             replay.main()
@@ -103,6 +104,7 @@ class TraceTests(Recorded):
         output = io.StringIO()
         with patch("sys.argv", ["replay", "--check-inputs"]), contextlib.redirect_stdout(output), \
                 patch.object(replay, "config_diff", side_effect=lambda root: diff(root, CONFIG)), \
+                patch.object(pack.delivery, "read_json", side_effect=lambda path: read(CONFIG if path == live else path)), \
                 patch.object(subprocess, "run", wraps=subprocess.run) as run, patch.object(replay, "collect", side_effect=AssertionError("no replay")):
             replay.main()
         self.assertEqual({"git"}, {call.args[0][0] for call in run.call_args_list}, "only Git is asked for the old configuration")
@@ -245,12 +247,12 @@ class PlayerReportTests(Recorded):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
-        for name in (pack.delivery.CONFIG, "tools/v11_text/glossary_rules.json"):
+        for name in (pack.delivery.CONFIG, pack.delivery.GOLDEN, pack.delivery.GOLDEN_FUNCTIONS, "tools/v11_text/glossary_rules.json"):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_bytes((CONFIG if name == pack.delivery.CONFIG else ROOT / name).read_bytes())
         self.folder = self.root / "run"
         self.folder.mkdir()
-        identity = {**pack.delivery.build_identity(ROOT, "a" * 40), "contentConfigSha256": pack.delivery.sha(CONFIG)}
+        identity = pack.delivery.build_identity(self.root, "a" * 40)   # of the configuration that shipped
         self.proof = {"identity": identity, "buildGuid": "b" * 32}
 
     def report(self, name):

@@ -58,7 +58,7 @@ namespace DiceCraft
             switch(abilityId)
             {
                 case "C141":return "加成 "+Bonus111(Math.Max(0,p.initialAdditive100-state.growth*p.decayPerClear100));
-                case "C63":return held?"加成 "+Bonus111((long)ViewState.dice.Count(d=>d.lifetime=="permanent")*p.additivePerPermanentDie100):null;
+                case "C63":return held?"加成 "+Bonus111((long)ViewState.dice.Count*p.additivePerPermanentDie100):null; // v1.2 (RULES_DELTA v12 3.3-c): temporary dice count
                 case "C137":return state.starPip>0?"本关明星点数 "+state.starPip:"进关时抽明星点数";
                 // v1.1.1 (W7b, RULES_DELTA 8): whether this hand's free unlock is still there (the session's quote).
                 case "C154":

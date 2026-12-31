@@ -39,6 +39,9 @@ namespace DiceCraft
         private void DrawStartingSets116(RectTransform dialog, float x, float y, float width, string selectedSetId)
         {
             var label = UiKit.Text(dialog, "StartingSetLabel116", "骰组 · 先选骰组，再选难度", x, y, width, 34, 20, UiKit.Ink, TextAlignmentOptions.MidlineLeft); label.fontStyle = FontStyles.Bold;
+            // V1.2 (RULES_DELTA v12 6-b): what the shop does for a set, once over all of them, to the right of the label.
+            string shop = NewRunView116.ShopFocusText(Config); float used = GlyphBox11(label, out var labelInk) ? labelInk.xMax + 24 : 320;
+            if (shop.Length > 0) Condense117(NoWrap11(UiKit.Text(dialog, "StartingSetShop12", shop, x + used, y, width - used, 34, UiKit.ReadableSize114(18, LabelEm115), UiKit.Ink, TextAlignmentOptions.MidlineRight)), width - used);
             var sets = NewRunView116.Sets(Config, FormalRecords111, selectedSetId);
             int columns = Mathf.CeilToInt(sets.Length / 2f); float top = y + 36, cellW = (width - (columns - 1) * NewRunSetGap116) / columns, cellH = (648 - top - NewRunSetGap116) * .5f;
             for (int i = 0; i < sets.Length; i++)

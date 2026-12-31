@@ -37,7 +37,7 @@ def known_diamond_keys():
 class DiamondKeyTests(unittest.TestCase):
     def test_every_diamond_key_of_the_configuration_is_known_to_the_fast_scorer(self):
         cfg = config()
-        self.assertEqual(cfg["configVersion"], "p1.1.7")
+        self.assertEqual(cfg["configVersion"], "p1.2.0")  # v12 T-225
         used = {}
         for card in cfg["controllers"]:
             for key in (card.get("diamondParameters") or {}):
@@ -287,7 +287,7 @@ class MakeTargetsTests(unittest.TestCase):
         self.assertTrue(all("diamondParameters" in c for c in out["controllers"]))
 
     def test_an_older_version_than_p115_is_refused(self):
-        self.assertEqual(make_targets.ACCEPTED_VERSIONS, ("p1.1.5", "p1.1.6", "p1.1.7"))
+        self.assertEqual(make_targets.ACCEPTED_VERSIONS, ("p1.1.5", "p1.1.6", "p1.1.7", "p1.2.0"))  # v12 T-225
 
 
 if __name__ == "__main__":

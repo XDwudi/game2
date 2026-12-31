@@ -75,12 +75,17 @@ class Version117Tests(unittest.TestCase):
         self.assertEqual("docs/specs/v116/", v116_release_evidence.CP1_FOLDER)
 
 
+# V1.2 (docs/specs/v12/TEST_CHANGES.md T-224): the live configuration is p1.2.0; these checks start from the one that shipped.
+def shipped_config():
+    return json.loads(subprocess.check_output(["git", "show", f"{SHIPPED}:{delivery.CONFIG}"], cwd=ROOT).decode("utf-8-sig"))
+
+
 class Content117Tests(unittest.TestCase):
     def check(self, config=None, golden=None, functions=None, audits=()):
         with tempfile.TemporaryDirectory() as directory, patch.object(evidence, "AUDITS", audits):
             root = Path(directory)
             for name, value in ((delivery.CONFIG, config), (delivery.GOLDEN, golden), (delivery.GOLDEN_FUNCTIONS, functions)):
-                write(root, name, value or evidence.load(ROOT / name))
+                write(root, name, value or (shipped_config() if name == delivery.CONFIG else evidence.load(ROOT / name)))
             evidence.check_content(root, delivery.CONFIG, delivery.GOLDEN, delivery.GOLDEN_FUNCTIONS)
 
     def test_the_project_content_passes_with_all_three_audits(self):
@@ -96,7 +101,7 @@ class Content117Tests(unittest.TestCase):
             self.check(audits=(("missing_tool.py", "--check"),))
 
     def test_wrong_version_schema_sets_traits_dice_or_samples_are_refused(self):
-        original = evidence.load(ROOT / delivery.CONFIG)
+        original = shipped_config()
 
         def changed(change):
             config = copy.deepcopy(original)

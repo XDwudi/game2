@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 from tools import package_v117, publish_v117_release, replay_v117, v117_delivery, v117_release_evidence
 from tools import package_v118 as package
@@ -28,6 +29,11 @@ def shipped(*paths):
     data = subprocess.check_output(["git", "archive", "--format=zip", SHIPPED, *paths], cwd=ROOT)
     with zipfile.ZipFile(io.BytesIO(data)) as files:
         return {name: files.read(name).decode("utf-8-sig").replace("\r\n", "\n") for name in files.namelist() if name.endswith((".cs", ".asset"))}
+
+
+# V1.2 (docs/specs/v12/TEST_CHANGES.md T-224): the live configuration is p1.2.0 now, so the one that shipped is read as well.
+def shipped_bytes(path):
+    return subprocess.check_output(["git", "cat-file", "blob", f"{SHIPPED}:{path}"], cwd=ROOT)
 
 
 class V118NamesTests(unittest.TestCase):
@@ -81,7 +87,13 @@ class V118NamesTests(unittest.TestCase):
 
 class V118IdentityTests(unittest.TestCase):
     def test_the_identity_names_both_versions(self):
-        value = delivery.build_identity(ROOT, "a" * 40)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            for path in (delivery.CONFIG, delivery.GOLDEN, delivery.GOLDEN_FUNCTIONS):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_bytes(shipped_bytes(path))
+            with mock.patch.object(delivery.texts, "check"):
+                value = delivery.build_identity(root, "a" * 40)
         self.assertEqual(("p1.1.8", "p1.1.7", "art1.1.8"), (value["releaseVersion"], value["contentConfigVersion"], value["artVersion"]))
         delivery.check_identity(value)
         for key, wrong in (("releaseVersion", "p1.1.7"), ("contentConfigVersion", "p1.1.8"), ("artVersion", "art1.1.7")):
@@ -89,10 +101,16 @@ class V118IdentityTests(unittest.TestCase):
                 delivery.check_identity({**value, key: wrong})
 
     def test_player_texts_follow_the_configuration(self):
-        texts.check(ROOT)
+        config = json.loads(shipped_bytes(delivery.CONFIG).decode("utf-8-sig"))
+        for path in (texts.GUIDE, texts.NOTES):
+            with self.subTest(path):
+                self.assertEqual([], texts.problems(path, texts.read(ROOT, path), config))
 
     def test_only_words_of_the_configuration_changed_since_p117(self):
-        changes = replay.config_diff(ROOT)["changes"]
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / "config.json"
+            config.write_bytes(shipped_bytes(delivery.CONFIG))
+            changes = replay.config_diff(ROOT, config)["changes"]
         self.assertTrue(changes)
         for row in changes:
             self.assertIsInstance(row.get("before", ""), str, row["path"])

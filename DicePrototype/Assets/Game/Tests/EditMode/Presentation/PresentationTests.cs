@@ -117,8 +117,9 @@ namespace DiceCraft.Presentation.Tests
             var r = Build(Snap(new[] { 2 }, Card("C49", 1))); Assert.That(r.ChainCount, Is.EqualTo(1)); Assert.That(r.ComboTier, Is.Zero); Assert.That(r.ScoreDecimal, Is.EqualTo("2"));
             Assert.That(r.Events.Single(e => e.EffectFamily == "controller").Operand, Is.EqualTo("1/2")); Assert.That(r.Events.Single(e => e.EffectFamily == "final_score").Detail, Is.Null);
             Assert.That(r.Events.Single(e => e.EffectFamily == "additive").Phase, Is.EqualTo(PresentationPhase.BaseAndStructure), "nothing was added to the bonus line");
-            // With a five it only adds +1.5 to the bonus line: 5 x 2 x (1 + 1.5) = 25, still one card in the chain.
-            var five = Build(Snap(new[] { 5 }, Card("C49", 1))); Assert.That(five.ScoreDecimal, Is.EqualTo("25")); Assert.That(five.ChainCount, Is.EqualTo(1));
+            // With a five it adds +1.5 to the bonus line and, from v1.2 (RULES_DELTA v12 3.2; T-218), counts the five again:
+            // (5 + 5) x 2 x (1 + 1.5) = 50, still one card in the chain.
+            var five = Build(Snap(new[] { 5 }, Card("C49", 1))); Assert.That(five.ScoreDecimal, Is.EqualTo("50")); Assert.That(five.ChainCount, Is.EqualTo(1));
             Assert.That(five.Events.Any(e => e.EffectFamily == "controller"), Is.False); Assert.That(five.Events.Single(e => e.EffectFamily == "controller_additive").Operand, Is.EqualTo("3/2"));
         }
         [Test] public void FX04_SharedHalfRevealOnceBeforeBothFactors()

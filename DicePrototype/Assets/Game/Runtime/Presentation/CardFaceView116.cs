@@ -152,14 +152,15 @@ namespace DiceCraft.Presentation
             {
                 new[] { "合成" + DiamondWord + "卡", copies + "张同名的一星卡，立刻合成一张更强的" + DiamondWord + "卡。附魔都留下，重复的换成金币；成长取最高的一份。" },
                 new[] { UniqueWord + "卡", "带“" + UniqueWord + "”标签的卡只能有一张，所以不能合成。首领战利品“" + loot + "”可以把它升为" + DiamondWord + "。" },
-                new[] { "起始骰组", "骰组决定开局的骰子、特性和代价。特性整局有效，不占栏位，也不能卖。" },
+                new[] { "起始骰组", "骰组决定开局的骰子、特性和代价。特性整局有效，不占栏位，也不能卖。" + NewRunView116.ShopFocusText(cfg) },
                 new[] { "无尽模式", "通关后可以接着打，会记下打到第几关。\n" + string.Join("\n", EndlessView116.OfferRules) },
             };
         }
         /// <summary>One row for each starting set: its name, its dice, and its trait and cost as the new-run panel writes them.</summary>
         public static string[][] HandbookSets(GameConfig cfg)
             => (cfg.startingSets ?? Array.Empty<StartingSetDefinition>()).Where(s => s != null)
-                .Select(s => new[] { s.displayName, s.shortText, NewRunView116.TraitLine(cfg, s.id) + " · " + NewRunView116.CostLine(cfg, s.id) }).ToArray();
+                .Select(s => new[] { s.displayName, s.shortText, NewRunView116.TraitLine(cfg, s.id) + " · " + NewRunView116.CostLine(cfg, s.id)
+                    + (NewRunView116.CapacityText(cfg, s.id).Length == 0 ? "" : " · " + NewRunView116.CapacityText(cfg, s.id)) }).ToArray();
 
         private static string Numeral(int n)
         {

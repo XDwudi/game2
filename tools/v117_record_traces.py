@@ -167,7 +167,7 @@ def check(root, config_path, out, *, again=False, threads=4):
     listed = pack.delivery.read_json(out / replay.MANIFEST_NAME)
     first_seeds = {row["route"]: row["firstSeed"] for row in listed["routes"]}
     paths = {name: out / replay.trace_file(name) for name in ROUTES}
-    unexpected = {p.name for p in out.glob("p117_*.json")} - {p.name for p in paths.values()} - {replay.DIFF_NAME, replay.MANIFEST_NAME}
+    unexpected = {p.name for p in out.glob(replay.PREFIX + "_*.json")} - {p.name for p in paths.values()} - {replay.DIFF_NAME, replay.MANIFEST_NAME}
     if unexpected:
         raise ValueError("Files that belong to no route: " + ", ".join(sorted(unexpected)))
     if listed != manifest(paths, verify_traces(paths, config_path), config_path, first_seeds):

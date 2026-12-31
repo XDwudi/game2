@@ -345,7 +345,7 @@ namespace DiceCraft.Verification
                 }
                 if(seen.Add(phase+"/"+app.ViewState.stage.stageKind))
                     yield return CaptureRelease(app,phase+"-"+app.ViewState.stage.stageKind);
-                if((trace.configVersion=="p1.1.4"||trace.configVersion=="p1.1.5"||trace.configVersion=="p1.1.6"||trace.configVersion=="p1.1.7")&&phase=="Shop"&&app.ViewState.stage.stageKind=="normal"
+                if((trace.configVersion=="p1.1.4"||trace.configVersion=="p1.1.5"||trace.configVersion=="p1.1.6"||trace.configVersion=="p1.1.7"||trace.configVersion=="p1.2.0")&&phase=="Shop"&&app.ViewState.stage.stageKind=="normal"
                     &&!app.Session.IsLootPending&&seen.Add("study114"))
                 {
                     var beforeShop=ReleaseSnapshot(app);

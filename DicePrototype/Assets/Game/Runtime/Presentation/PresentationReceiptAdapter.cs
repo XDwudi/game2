@@ -147,7 +147,7 @@ namespace DiceCraft.Presentation
                         BigInteger remainder = 0;
                         foreach (var source in owners)
                         {
-                            // These five steps are rounded once per ability. Carry an odd half to the next
+                            // These three steps are rounded once per ability. Carry an odd half to the next
                             // source in card order so each prefix agrees with the frozen whole-hand arithmetic.
                             var amount = BaseAmount(source) + remainder;
                             var each = new ExactFraction(BigInteger.DivRem(amount, divisor, out remainder), 1);
@@ -182,10 +182,8 @@ namespace DiceCraft.Presentation
                 var p = ControllerRules.Parameters(cfg, source);
                 switch (source.abilityId)
                 {
-                    case "C27": return (BigInteger)score.pairKinds * p.baseAddPerDistinctPairedPip;
                     case "C44": return (BigInteger)snap.wallet * p.baseAddPerFrozenGold;
                     case "C48": return (BigInteger)(snap.capacity - snap.dice.Length) * p.baseAddPerEmptySubmitSlot;
-                    case "C50": return p.baseAdd;
                     case "C160": return (BigInteger)score.retriggerEvents * p.baseAddPerRetrigger;
                     default: throw new ArgumentException("Unrecognized aggregate base contribution.");
                 }
