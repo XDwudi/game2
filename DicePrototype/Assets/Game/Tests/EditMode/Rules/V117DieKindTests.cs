@@ -157,7 +157,7 @@ namespace DiceCraft.Core.Tests
             {
                 "std|标准骰组||5-7|0|0|5|" + standard, "red|赤红骰组|C25|3-5|0|0|5|1r2r3b4r5b6b", "elite|精兵骰组|C103|2-4|0|0|3|" + standard, // T-235
                 // T-210 (RULES_DELTA v12 4): one card slot less, one submit cell more, and dice 1/6, 2/3, 2/3, 4/5, 4/5 (three different ones).
-                "ladder|阶梯骰组|C83|3-5|0|1|5|1r1r1r6b6b6b 2b2b2b3b3b3b 4r4r4r5b5b5b", "pairs|成双骰组|C86|3-5|0|0|5|" + standard, // T-235
+                "ladder|阶梯骰组|C83|2-5|0|1|5|1r1r1r6b6b6b 2b2b2b3b3b3b 4r4r4r5b5b5b", "pairs|成双骰组|C86|3-5|0|0|5|" + standard, // T-235
                 "gold|黄金骰组|C89|2-5|0|0|5|1r2b3b4r5b6b$", "oct|八面骰组|C81|2-4|50|0|5|1r2b3b4r5b6b7r8b"
             }));
             Assert.That(cfg.startingSets.All(s => s.startControllerIds.Length == 0 && s.rollsPerHandDelta == 0 && s.colorLevels.all_blue == 0 && s.colorLevels.all_red == 0), Is.True, "4-d");

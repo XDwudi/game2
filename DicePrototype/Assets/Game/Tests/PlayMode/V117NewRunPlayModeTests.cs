@@ -51,7 +51,7 @@ namespace DiceCraft.Tests
                 if (app.SelectedNewRunSet116 != set.id) { Click("StartingSet_" + set.id); yield return Art073Settle(.4f); }
                 CheckNewRun116("cleared, " + set.id, set.id, errors); yield return TraitShot117("newrun-cost-" + set.id);
                 if (set.id == "elite") Assert.That(FindActive<TextMeshProUGUI>("StartCost117").text, Is.EqualTo("代价 少 3 个卡牌栏位；永久骰越多，倍率越低")); // T-235
-                if (set.id == "elite") Assert.That(FindActive<TextMeshProUGUI>("StartRules").text, Does.EndWith("\n卡牌栏位开局 2 个，最多 4 个"), "the rules line keeps the numbers themselves"); // T-235
+                if (set.id == "elite") Assert.That(FindActive<TextMeshProUGUI>("StartRules").text, Does.EndWith("\n卡牌栏位开局 2 个，最多 4 个 · 提交栏 5 格"), "the rules line keeps the numbers themselves"); // T-219, T-235
                 if (set.id == "oct") Assert.That(FindActive<TextMeshProUGUI>("StartCost117").text, Is.EqualTo("代价 少 3 个卡牌栏位；同点更难凑")); // T-235
             }
             Assert.That(errors, Is.Empty, string.Join("\n", errors));

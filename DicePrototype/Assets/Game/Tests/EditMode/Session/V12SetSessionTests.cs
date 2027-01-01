@@ -46,7 +46,7 @@ namespace DiceCraft.Tests
         {
             var s = NewSet("ladder").State; var want = new[] { "1r 1r 1r 6b 6b 6b", "2b 2b 2b 3b 3b 3b", "2b 2b 2b 3b 3b 3b", "4r 4r 4r 5b 5b 5b", "4r 4r 4r 5b 5b 5b" };
             Assert.That(s.dice.OrderBy(d => d.createdSerial).Select(d => string.Join(" ", d.faces.OrderBy(f => f.faceId, StringComparer.Ordinal).Select(f => f.permanentPip + (f.baseColor == "red" ? "r" : "b")))), Is.EqualTo(want));
-            Assert.That((s.controllerSlots, s.trait.definitionId), Is.EqualTo((3, "C83"))); Assert.That(cfg.StartingSet("ladder").maxOrdinaryControllerSlots, Is.EqualTo(5));
+            Assert.That((s.controllerSlots, s.trait.definitionId), Is.EqualTo((2, "C83"))); Assert.That(cfg.StartingSet("ladder").maxOrdinaryControllerSlots, Is.EqualTo(5));
         }
 
         /// <summary>4-b: 5 + 1, plus the cells of cards and items, less a boss, 8 at most and saved as before.</summary>

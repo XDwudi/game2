@@ -299,7 +299,7 @@ namespace DiceCraft.Tests
                 Assert.That(st.colorLevels.Select(l => l.level), Is.EqualTo(cfg.colorDefinitions.Select(c => cfg.StartingColorLevel(set, c.id))), why);
                 Assert.That(s.InitialRolls, Is.EqualTo(3), why); Assert.That(s.InitialRolls, Is.EqualTo(cfg.totalRollsPerHand + set.rollsPerHandDelta), why);
                 Assert.That(s.InitialSubmissions, Is.EqualTo(cfg.submissionsPerStage), why); Assert.That(s.EffectiveCapacity, Is.EqualTo(set.id == "ladder" ? 6 : 5), why + ": the ladder set has one submit cell more (v12 4; T-210)"); Assert.That(st.baseSubmitCapacity, Is.EqualTo(5), why);
-                var slots = new Dictionary<string, (int start, int limit)> { ["std"] = (5, 7), ["red"] = (3, 5), ["elite"] = (2, 4), ["ladder"] = (3, 5), ["pairs"] = (3, 5), ["gold"] = (2, 5), ["oct"] = (2, 4) }[set.id]; // T-235
+                var slots = new Dictionary<string, (int start, int limit)> { ["std"] = (5, 7), ["red"] = (3, 5), ["elite"] = (2, 4), ["ladder"] = (2, 5), ["pairs"] = (3, 5), ["gold"] = (2, 5), ["oct"] = (2, 4) }[set.id]; // T-235
                 Assert.That(st.controllerSlots, Is.EqualTo(slots.start), why); Assert.That(st.controllerSlots, Is.EqualTo(set.initialControllerSlots), why); Assert.That(st.controllerSlotPurchases, Is.Zero, why);
                 Assert.That(set.maxOrdinaryControllerSlots, Is.EqualTo(slots.limit), why);
                 // The trait (v117 3, 4): the card of the table, no growth, no catch-up; the standard set has none.

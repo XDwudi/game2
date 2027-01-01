@@ -1,0 +1,796 @@
+{
+  "baselineCommit": "f186e30a3512e1d186407966fdcb45a432fe3a4f",
+  "beforeSha256": "7d70dbe298dc0f074baf272243b5b3cac21b06643cc57420da4a712709b01952",
+  "afterSha256": "f167e643faa59ad835a4a34a1a5ee293f49c725270e99ee2f672b577ceded200",
+  "changes": [
+    {
+      "path": "/configVersion",
+      "before": "p1.1.7",
+      "after": "p1.2.0"
+    },
+    {
+      "path": "/controllers/4/description",
+      "before": "提交里每有一种点数，基础分 +12。5 种点数就是 +60。",
+      "after": "每种点数的第一颗骰子，计分 +6。5 种点数一共 +30。"
+    },
+    {
+      "path": "/controllers/4/details",
+      "before": "5 种点数就是 +60",
+      "after": "5 种点数一共 +30"
+    },
+    {
+      "path": "/controllers/4/diamondParameters/baseAddPerDistinctPip",
+      "before": 48,
+      "after": 24
+    },
+    {
+      "path": "/controllers/4/faceText",
+      "before": "每种不同点数",
+      "after": "每种点数的第一颗"
+    },
+    {
+      "path": "/controllers/4/faceValue",
+      "before": "基础分 +12",
+      "after": "每颗 +6"
+    },
+    {
+      "path": "/controllers/4/parameters/baseAddPerDistinctPip",
+      "before": 12,
+      "after": 6
+    },
+    {
+      "path": "/controllers/4/shortText",
+      "before": "提交里每有一种点数，基础分 +12。",
+      "after": "每种点数的第一颗骰子，计分 +6。"
+    },
+    {
+      "path": "/controllers/16/description",
+      "before": "最小点数是 1，加成 +2.5；是 2，加成 +1.5。",
+      "after": "最小点数是 1，加成 +2.5；是 2，加成 +1.5。这时最小的骰子各再计 1 次，从左数最多 2 颗。"
+    },
+    {
+      "path": "/controllers/16/details",
+      "before": "",
+      "after": "这时最小的骰子各再计 1 次，从左数最多 2 颗"
+    },
+    {
+      "path": "/controllers/16/diamondParameters/retriggers",
+      "after": 4
+    },
+    {
+      "path": "/controllers/16/parameters/maxRetriggerDice",
+      "after": 2
+    },
+    {
+      "path": "/controllers/16/parameters/retriggers",
+      "after": 1
+    },
+    {
+      "path": "/controllers/23/description",
+      "before": "每有一种点数成对，基础分 +20。2 颗以上就算成对，四条只算 1 种。",
+      "after": "每有一种点数成对，其中前两颗各计分 +4。2 颗以上就算成对，四条只算 1 种。"
+    },
+    {
+      "path": "/controllers/23/diamondParameters/baseAddPerDistinctPairedPip",
+      "before": 80,
+      "after": 32
+    },
+    {
+      "path": "/controllers/23/faceText",
+      "before": "每种成对的点数",
+      "after": "每种成对点数的前两颗"
+    },
+    {
+      "path": "/controllers/23/faceValue",
+      "before": "基础分 +20",
+      "after": "每颗 +4"
+    },
+    {
+      "path": "/controllers/23/parameters/baseAddPerDistinctPairedPip",
+      "before": 20,
+      "after": 8
+    },
+    {
+      "path": "/controllers/23/shortText",
+      "before": "每有一种点数成对，基础分 +20。",
+      "after": "每有一种点数成对，其中前两颗各计分 +4。"
+    },
+    {
+      "path": "/controllers/42/description",
+      "before": "每次提交，加成 +2。",
+      "after": "加成 +2；右边那张卡提交时成长的话，多成长 1 次。"
+    },
+    {
+      "path": "/controllers/42/faceText",
+      "before": "每次提交",
+      "after": "每次提交；右边多成长1次"
+    },
+    {
+      "path": "/controllers/42/parameters/rightGrowthMultiplier",
+      "after": 2
+    },
+    {
+      "path": "/controllers/42/shortText",
+      "before": "每次提交，加成 +2。",
+      "after": "加成 +2；右边那张卡提交时成长的话，多成长 1 次。"
+    },
+    {
+      "path": "/controllers/45/description",
+      "before": "每颗 5 点加成 +1.5，没有 5 点得分 ×0.5。",
+      "after": "每颗 5 点加成 +1.5，再计 1 次。提交里没有 5 点时，得分 ×0.5。"
+    },
+    {
+      "path": "/controllers/45/details",
+      "before": "",
+      "after": "提交里没有 5 点时，得分 ×0.5"
+    },
+    {
+      "path": "/controllers/45/diamondParameters/retriggers",
+      "after": 4
+    },
+    {
+      "path": "/controllers/45/faceText",
+      "before": "每颗5点；没有5点得分 ×0.5",
+      "after": "每颗5点，再计1次"
+    },
+    {
+      "path": "/controllers/45/parameters/retriggers",
+      "after": 1
+    },
+    {
+      "path": "/controllers/45/shortText",
+      "before": "每颗 5 点加成 +1.5，没有 5 点得分 ×0.5。",
+      "after": "每颗 5 点加成 +1.5，再计 1 次。"
+    },
+    {
+      "path": "/controllers/46/description",
+      "before": "每次提交，基础分 +30。",
+      "after": "最后一颗骰子计分 +10。"
+    },
+    {
+      "path": "/controllers/46/diamondParameters/baseAdd",
+      "before": 120,
+      "after": 40
+    },
+    {
+      "path": "/controllers/46/faceText",
+      "before": "每次提交",
+      "after": "最后一颗"
+    },
+    {
+      "path": "/controllers/46/faceValue",
+      "before": "基础分 +30",
+      "after": "末颗 +10"
+    },
+    {
+      "path": "/controllers/46/parameters/baseAdd",
+      "before": 30,
+      "after": 10
+    },
+    {
+      "path": "/controllers/46/shortText",
+      "before": "每次提交，基础分 +30。",
+      "after": "最后一颗骰子计分 +10。"
+    },
+    {
+      "path": "/controllers/53/description",
+      "before": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。“场外红人”、“锦上添红”加的颗数也算。越靠后的章买到，起步越高。",
+      "after": "加成 +1；每次提交红组有 3 颗以上时再 +0.8。超过 3 颗后，每多 1 颗，每次多涨 0.2。“场外红人”、“锦上添红”加的颗数也算。最多按 8 颗算。越靠后的章买到，起步越高。"
+    },
+    {
+      "path": "/controllers/53/details",
+      "before": "“场外红人”、“锦上添红”加的颗数也算；越靠后的章买到，起步越高",
+      "after": "超过 3 颗后，每多 1 颗，每次多涨 0.2；“场外红人”、“锦上添红”加的颗数也算；最多按 8 颗算；越靠后的章买到，起步越高"
+    },
+    {
+      "path": "/controllers/53/parameters/groupMultiplierCap",
+      "after": 8
+    },
+    {
+      "path": "/controllers/53/parameters/growthEventPerExtraRed",
+      "after": 20
+    },
+    {
+      "path": "/controllers/59/description",
+      "before": "每有 1 颗永久骰，加成 +0.5。临时骰不算。",
+      "after": "每有 1 颗骰子，加成 +0.5。永久骰和临时骰都算。"
+    },
+    {
+      "path": "/controllers/59/details",
+      "before": "临时骰不算",
+      "after": "永久骰和临时骰都算"
+    },
+    {
+      "path": "/controllers/59/faceText",
+      "before": "每颗永久骰",
+      "after": "每颗骰子"
+    },
+    {
+      "path": "/controllers/59/shortText",
+      "before": "每有 1 颗永久骰，加成 +0.5。",
+      "after": "每有 1 颗骰子，加成 +0.5。"
+    },
+    {
+      "path": "/controllers/65/description",
+      "before": "红组有 3 颗以上时，最大红组每颗再计 2 次。“场外红人”、“锦上添红”加的颗数也算。",
+      "after": "红组有 3 颗以上时，最大红组每颗再计 2 次。红组 5 颗得分 ×2，每多 1 颗再 +1，最多 ×5。“场外红人”、“锦上添红”加的颗数也算。有多张时，得分倍数只乘一次。"
+    },
+    {
+      "path": "/controllers/65/details",
+      "before": "“场外红人”、“锦上添红”加的颗数也算",
+      "after": "红组 5 颗得分 ×2，每多 1 颗再 +1，最多 ×5；“场外红人”、“锦上添红”加的颗数也算；有多张时，得分倍数只乘一次"
+    },
+    {
+      "path": "/controllers/65/faceText",
+      "before": "3颗以上的红组",
+      "after": "3颗以上的红组；5颗起翻倍"
+    },
+    {
+      "path": "/controllers/65/parameters/groupMultiplierCap",
+      "after": 8
+    },
+    {
+      "path": "/controllers/65/parameters/groupMultiplierFrom",
+      "after": 5
+    },
+    {
+      "path": "/controllers/65/parameters/groupMultiplierStep100",
+      "after": 100
+    },
+    {
+      "path": "/controllers/66/description",
+      "before": "每颗留池骰，基础分 +9。留池骰：这手没提交的骰子。",
+      "after": "每有 1 颗留池骰，第一颗计分 +3。留池骰：这手没提交的骰子。"
+    },
+    {
+      "path": "/controllers/66/diamondParameters/baseAddPerPoolDie",
+      "before": 36,
+      "after": 12
+    },
+    {
+      "path": "/controllers/66/faceText",
+      "before": "每颗留池骰",
+      "after": "每有1颗留池骰"
+    },
+    {
+      "path": "/controllers/66/faceValue",
+      "before": "基础分 +9",
+      "after": "首颗 +3"
+    },
+    {
+      "path": "/controllers/66/parameters/baseAddPerPoolDie",
+      "before": 9,
+      "after": 3
+    },
+    {
+      "path": "/controllers/66/shortText",
+      "before": "每颗留池骰，基础分 +9。",
+      "after": "每有 1 颗留池骰，第一颗计分 +3。"
+    },
+    {
+      "path": "/controllers/72/description",
+      "before": "从本手第 2 掷起，每掷 1 次基础分 +15。掷 3 次就是 +30。额外得到的投掷次数也算。",
+      "after": "本手第 2 掷起，每掷 1 次，正中间那颗计分 +5。掷 3 次就是 +10。交双数颗时，是中间靠左的那颗。额外得到的投掷次数也算。"
+    },
+    {
+      "path": "/controllers/72/details",
+      "before": "掷 3 次就是 +30；额外得到的投掷次数也算",
+      "after": "掷 3 次就是 +10；交双数颗时，是中间靠左的那颗；额外得到的投掷次数也算"
+    },
+    {
+      "path": "/controllers/72/diamondParameters/baseAddPerExtraRoll",
+      "before": 60,
+      "after": 20
+    },
+    {
+      "path": "/controllers/72/faceValue",
+      "before": "基础分 +15",
+      "after": "中间 +5"
+    },
+    {
+      "path": "/controllers/72/parameters/baseAddPerExtraRoll",
+      "before": 15,
+      "after": 5
+    },
+    {
+      "path": "/controllers/72/shortText",
+      "before": "从本手第 2 掷起，每掷 1 次基础分 +15。",
+      "after": "本手第 2 掷起，每掷 1 次，正中间那颗计分 +5。"
+    },
+    {
+      "path": "/controllers/84/description",
+      "before": "提交 3 颗以上且一高一低交替时，加成 +2.5。如 2-6-1、6-2-5-1-4。",
+      "after": "提交 3 颗以上且一高一低交替时，加成 +2.5。比左右都高的骰子，各再计 1 次。如 6-2-5-1-4：6、5、4 再计。"
+    },
+    {
+      "path": "/controllers/84/details",
+      "before": "如 2-6-1、6-2-5-1-4",
+      "after": "比左右都高的骰子，各再计 1 次；如 6-2-5-1-4：6、5、4 再计"
+    },
+    {
+      "path": "/controllers/84/diamondParameters/retriggers",
+      "after": 4
+    },
+    {
+      "path": "/controllers/84/parameters/retriggers",
+      "after": 1
+    },
+    {
+      "path": "/controllers/95/description",
+      "before": "本关最后一次提交时，加成 +9；每次生效再 +0.5。",
+      "after": "本关最后一次提交时，加成 +9；每次生效再 +0.5。这次提交也算本关第一次提交。能带动“开门红”和“骰子复制”。首领减益里的“第一次提交”不受影响。"
+    },
+    {
+      "path": "/controllers/95/details",
+      "before": "",
+      "after": "这次提交也算本关第一次提交；能带动“开门红”和“骰子复制”；首领减益里的“第一次提交”不受影响"
+    },
+    {
+      "path": "/controllers/95/parameters/alsoFirstSubmission",
+      "after": true
+    },
+    {
+      "path": "/controllers/97/description",
+      "before": "提交 3 颗以上且红蓝交替时，加成 +7。",
+      "after": "提交 3 颗以上且红蓝交替时，加成 +7。这时也算红蓝一样多，能带动“红蓝相当”。"
+    },
+    {
+      "path": "/controllers/97/details",
+      "before": "",
+      "after": "这时也算红蓝一样多，能带动“红蓝相当”"
+    },
+    {
+      "path": "/controllers/97/parameters/alsoEvenColors",
+      "after": true
+    },
+    {
+      "path": "/controllers/98/description",
+      "before": "红骰全部排在蓝骰左边时，加成 +5。红骰、蓝骰至少各 1 颗。",
+      "after": "红骰全部排在蓝骰左边时，加成 +5。红蓝交界的两颗，各再计 1 次。红骰、蓝骰至少各 1 颗。"
+    },
+    {
+      "path": "/controllers/98/details",
+      "before": "红骰、蓝骰至少各 1 颗",
+      "after": "红蓝交界的两颗，各再计 1 次；红骰、蓝骰至少各 1 颗"
+    },
+    {
+      "path": "/controllers/98/diamondParameters/retriggers",
+      "after": 4
+    },
+    {
+      "path": "/controllers/98/parameters/retriggers",
+      "after": 1
+    },
+    {
+      "path": "/controllers/101/description",
+      "before": "基础分加上第一颗骰子点数的 6 倍。第一颗被封印时也照样加。",
+      "after": "第一颗骰子计分加上自己点数的 2 倍。"
+    },
+    {
+      "path": "/controllers/101/details",
+      "before": "第一颗被封印时也照样加",
+      "after": ""
+    },
+    {
+      "path": "/controllers/101/diamondParameters/baseAddPerPip",
+      "before": 24,
+      "after": 8
+    },
+    {
+      "path": "/controllers/101/faceText",
+      "before": "第一颗",
+      "after": "第一颗自己的点数"
+    },
+    {
+      "path": "/controllers/101/faceValue",
+      "before": "基础分 +点数×6",
+      "after": "首颗 +点数×2"
+    },
+    {
+      "path": "/controllers/101/parameters/baseAddPerPip",
+      "before": 6,
+      "after": 2
+    },
+    {
+      "path": "/controllers/101/shortText",
+      "before": "基础分加上第一颗骰子点数的 6 倍。",
+      "after": "第一颗骰子计分加上自己点数的 2 倍。"
+    },
+    {
+      "path": "/controllers/127/description",
+      "before": "每件道具基础分 +25；每用 1 次道具再 +5。“钥匙串”只算 1 件，每用 1 次都算。",
+      "after": "每件道具基础分 +25；每用 1 次道具再 +5。本关用掉的道具，过关前仍算持有。“钥匙串”只算 1 件，每用 1 次都算。"
+    },
+    {
+      "path": "/controllers/127/details",
+      "before": "“钥匙串”只算 1 件，每用 1 次都算",
+      "after": "本关用掉的道具，过关前仍算持有；“钥匙串”只算 1 件，每用 1 次都算"
+    },
+    {
+      "path": "/controllers/129/description",
+      "before": "每颗明星点数的骰子，加成 +2，再计 1 次。明星点数每关随机，印在卡面上。有八面骰时在 1~8 里抽。“百变模仿”与这张卡共用明星点数。",
+      "after": "每颗明星点数的骰子，加成 +1，再计 1 次。明星点数：你所有骰面上最多的点数。一样多时每关随机抽一个，印在卡面上。“百变模仿”与这张卡共用明星点数。"
+    },
+    {
+      "path": "/controllers/129/details",
+      "before": "明星点数每关随机，印在卡面上；有八面骰时在 1~8 里抽；“百变模仿”与这张卡共用明星点数",
+      "after": "明星点数：你所有骰面上最多的点数；一样多时每关随机抽一个，印在卡面上；“百变模仿”与这张卡共用明星点数"
+    },
+    {
+      "path": "/controllers/129/diamondParameters/additivePerMatch100",
+      "before": 800,
+      "after": 400
+    },
+    {
+      "path": "/controllers/129/faceValue",
+      "before": "加成 +2",
+      "after": "加成 +1"
+    },
+    {
+      "path": "/controllers/129/parameters/additivePerMatch100",
+      "before": 200,
+      "after": 100
+    },
+    {
+      "path": "/controllers/129/shortText",
+      "before": "每颗明星点数的骰子，加成 +2，再计 1 次。",
+      "after": "每颗明星点数的骰子，加成 +1，再计 1 次。"
+    },
+    {
+      "path": "/controllers/134/description",
+      "before": "有顺子时得分 ×2，顺子里的骰子各再计 1 次。同点的只算最左边一颗。有“简单顺子”时，更短的顺子也算。",
+      "after": "有顺子时得分 ×2，顺子里的骰子各再计 1 次。顺子每多 1 个连续点数，再多计 2 次。有“简单顺子”时，从更短的顺子算起。同点的只算最左边一颗。"
+    },
+    {
+      "path": "/controllers/134/details",
+      "before": "同点的只算最左边一颗；有“简单顺子”时，更短的顺子也算",
+      "after": "顺子每多 1 个连续点数，再多计 2 次；有“简单顺子”时，从更短的顺子算起；同点的只算最左边一颗"
+    },
+    {
+      "path": "/controllers/134/parameters/retriggersPerExtraPip",
+      "after": 2
+    },
+    {
+      "path": "/controllers/137/description",
+      "before": "有红组时，红组按多 1 颗算。红组倍率最多按 8 颗算。多张也只多算 1 颗。",
+      "after": "红组按多 1 颗算；有 6 颗以上时，得分 ×1.3。提交里至少要有 1 颗红骰。红组倍率最多按 8 颗算。多张也只多算 1 颗。有多张时，×1.3 只乘一次。"
+    },
+    {
+      "path": "/controllers/137/details",
+      "before": "红组倍率最多按 8 颗算；多张也只多算 1 颗",
+      "after": "提交里至少要有 1 颗红骰；红组倍率最多按 8 颗算；多张也只多算 1 颗；有多张时，×1.3 只乘一次"
+    },
+    {
+      "path": "/controllers/137/faceText",
+      "before": "有红组时，多算1颗",
+      "after": "6颗以上时得分 ×1.3"
+    },
+    {
+      "path": "/controllers/137/parameters/minRedGroup",
+      "after": 6
+    },
+    {
+      "path": "/controllers/137/parameters/scoreMultiplier100",
+      "after": 130
+    },
+    {
+      "path": "/controllers/137/shortText",
+      "before": "有红组时，红组按多 1 颗算。",
+      "after": "红组按多 1 颗算；有 6 颗以上时，得分 ×1.3。"
+    },
+    {
+      "path": "/controllers/139/description",
+      "before": "提交时每剩 1 次投掷，加成 +1。每剩 1 次，这张卡以后再 +0.1。投掷用完时没有加成。例：剩 2 次时 +2，之后再 +0.2。",
+      "after": "提交时每剩 1 次投掷，加成 +1。投掷没用完时，最后一颗再计 1 次。每剩 1 次，这张卡以后再 +0.1。投掷用完时没有加成。例：剩 2 次时 +2，之后再 +0.2。"
+    },
+    {
+      "path": "/controllers/139/details",
+      "before": "每剩 1 次，这张卡以后再 +0.1；投掷用完时没有加成；例：剩 2 次时 +2，之后再 +0.2",
+      "after": "投掷没用完时，最后一颗再计 1 次；每剩 1 次，这张卡以后再 +0.1；投掷用完时没有加成；例：剩 2 次时 +2，之后再 +0.2"
+    },
+    {
+      "path": "/controllers/139/diamondParameters/retriggers",
+      "after": 4
+    },
+    {
+      "path": "/controllers/139/parameters/retriggers",
+      "after": 1
+    },
+    {
+      "path": "/controllers/144/description",
+      "before": "本关第一次提交时，加成 +7；每次生效再 +0.5。",
+      "after": "本关第一次提交时，加成 +7，第一颗再计 1 次。每次生效后，加成再 +0.5。"
+    },
+    {
+      "path": "/controllers/144/details",
+      "before": "",
+      "after": "每次生效后，加成再 +0.5"
+    },
+    {
+      "path": "/controllers/144/diamondParameters/retriggers",
+      "after": 4
+    },
+    {
+      "path": "/controllers/144/faceText",
+      "before": "本关第1次提交；每次 +0.5",
+      "after": "本关第1次提交；首颗再计"
+    },
+    {
+      "path": "/controllers/144/parameters/retriggers",
+      "after": 1
+    },
+    {
+      "path": "/controllers/144/shortText",
+      "before": "本关第一次提交时，加成 +7；每次生效再 +0.5。",
+      "after": "本关第一次提交时，加成 +7，第一颗再计 1 次。"
+    },
+    {
+      "path": "/controllers/152/description",
+      "before": "加成 +1；提交时每有一张别的卡成长，再 +0.25。掷骰、过关和卖卡时的成长不算。另一张“水涨船高”不算。",
+      "after": "加成 +1；每有一张别的卡成长，再 +0.25。提交、过关、卖卡、用道具时的成长都算。掷骰时的成长不算。另一张“水涨船高”不算。"
+    },
+    {
+      "path": "/controllers/152/details",
+      "before": "掷骰、过关和卖卡时的成长不算；另一张“水涨船高”不算",
+      "after": "提交、过关、卖卡、用道具时的成长都算；掷骰时的成长不算；另一张“水涨船高”不算"
+    },
+    {
+      "path": "/controllers/152/shortText",
+      "before": "加成 +1；提交时每有一张别的卡成长，再 +0.25。",
+      "after": "加成 +1；每有一张别的卡成长，再 +0.25。"
+    },
+    {
+      "path": "/saveSchemaVersion",
+      "before": 13,
+      "after": 14
+    },
+    {
+      "path": "/startingSets/0/shopFocusIds",
+      "after": []
+    },
+    {
+      "path": "/startingSets/0/submitCapacityDelta",
+      "after": 0
+    },
+    {
+      "path": "/startingSets/1/shopFocusIds",
+      "after": [
+        "C69",
+        "C57",
+        "C146",
+        "C73",
+        "C24",
+        "C105",
+        "C15"
+      ]
+    },
+    {
+      "path": "/startingSets/1/submitCapacityDelta",
+      "after": 0
+    },
+    {
+      "path": "/startingSets/2/initialControllerSlots",
+      "before": 3,
+      "after": 2
+    },
+    {
+      "path": "/startingSets/2/maxOrdinaryControllerSlots",
+      "before": 5,
+      "after": 4
+    },
+    {
+      "path": "/startingSets/2/shopFocusIds",
+      "after": [
+        "C81",
+        "C75",
+        "C08",
+        "C74"
+      ]
+    },
+    {
+      "path": "/startingSets/2/submitCapacityDelta",
+      "after": 0
+    },
+    {
+      "path": "/startingSets/3/dice/0/3/pipValue",
+      "before": 2,
+      "after": 6
+    },
+    {
+      "path": "/startingSets/3/dice/0/4/pipValue",
+      "before": 2,
+      "after": 6
+    },
+    {
+      "path": "/startingSets/3/dice/0/5/pipValue",
+      "before": 2,
+      "after": 6
+    },
+    {
+      "path": "/startingSets/3/dice/2/0/pipValue",
+      "before": 3,
+      "after": 2
+    },
+    {
+      "path": "/startingSets/3/dice/2/1/pipValue",
+      "before": 3,
+      "after": 2
+    },
+    {
+      "path": "/startingSets/3/dice/2/2/pipValue",
+      "before": 3,
+      "after": 2
+    },
+    {
+      "path": "/startingSets/3/dice/2/3/colorId",
+      "before": "red",
+      "after": "blue"
+    },
+    {
+      "path": "/startingSets/3/dice/2/3/pipValue",
+      "before": 4,
+      "after": 3
+    },
+    {
+      "path": "/startingSets/3/dice/2/4/colorId",
+      "before": "red",
+      "after": "blue"
+    },
+    {
+      "path": "/startingSets/3/dice/2/4/pipValue",
+      "before": 4,
+      "after": 3
+    },
+    {
+      "path": "/startingSets/3/dice/2/5/colorId",
+      "before": "red",
+      "after": "blue"
+    },
+    {
+      "path": "/startingSets/3/dice/2/5/pipValue",
+      "before": 4,
+      "after": 3
+    },
+    {
+      "path": "/startingSets/3/dice/4/0/colorId",
+      "before": "blue",
+      "after": "red"
+    },
+    {
+      "path": "/startingSets/3/dice/4/0/pipValue",
+      "before": 5,
+      "after": 4
+    },
+    {
+      "path": "/startingSets/3/dice/4/1/colorId",
+      "before": "blue",
+      "after": "red"
+    },
+    {
+      "path": "/startingSets/3/dice/4/1/pipValue",
+      "before": 5,
+      "after": 4
+    },
+    {
+      "path": "/startingSets/3/dice/4/2/colorId",
+      "before": "blue",
+      "after": "red"
+    },
+    {
+      "path": "/startingSets/3/dice/4/2/pipValue",
+      "before": 5,
+      "after": 4
+    },
+    {
+      "path": "/startingSets/3/dice/4/3/pipValue",
+      "before": 6,
+      "after": 5
+    },
+    {
+      "path": "/startingSets/3/dice/4/4/pipValue",
+      "before": 6,
+      "after": 5
+    },
+    {
+      "path": "/startingSets/3/dice/4/5/pipValue",
+      "before": 6,
+      "after": 5
+    },
+    {
+      "path": "/startingSets/3/initialControllerSlots",
+      "before": 4,
+      "after": 2
+    },
+    {
+      "path": "/startingSets/3/maxOrdinaryControllerSlots",
+      "before": 6,
+      "after": 5
+    },
+    {
+      "path": "/startingSets/3/shopFocusIds",
+      "after": [
+        "C142",
+        "C159",
+        "C29",
+        "C40",
+        "C80",
+        "C88",
+        "C06"
+      ]
+    },
+    {
+      "path": "/startingSets/3/shortText",
+      "before": "5 颗骰子，每颗只有两种相邻的点数。",
+      "after": "5 颗骰子，每颗只有两种点数，容易成顺子。"
+    },
+    {
+      "path": "/startingSets/3/submitCapacityDelta",
+      "after": 1
+    },
+    {
+      "path": "/startingSets/4/initialControllerSlots",
+      "before": 4,
+      "after": 3
+    },
+    {
+      "path": "/startingSets/4/maxOrdinaryControllerSlots",
+      "before": 6,
+      "after": 5
+    },
+    {
+      "path": "/startingSets/4/shopFocusIds",
+      "after": [
+        "C82",
+        "C11",
+        "C28",
+        "C143",
+        "C106"
+      ]
+    },
+    {
+      "path": "/startingSets/4/submitCapacityDelta",
+      "after": 0
+    },
+    {
+      "path": "/startingSets/5/initialControllerSlots",
+      "before": 3,
+      "after": 2
+    },
+    {
+      "path": "/startingSets/5/shopFocusIds",
+      "after": [
+        "C117",
+        "C124",
+        "C31",
+        "C34",
+        "C127",
+        "C60",
+        "C113"
+      ]
+    },
+    {
+      "path": "/startingSets/5/submitCapacityDelta",
+      "after": 0
+    },
+    {
+      "path": "/startingSets/6/initialControllerSlots",
+      "before": 3,
+      "after": 2
+    },
+    {
+      "path": "/startingSets/6/shopFocusIds",
+      "after": [
+        "C88",
+        "C06",
+        "C74",
+        "C149",
+        "C72",
+        "C126"
+      ]
+    },
+    {
+      "path": "/startingSets/6/submitCapacityDelta",
+      "after": 0
+    }
+  ]
+}

@@ -71,7 +71,7 @@ CHANGED = OrderedDict((
     ("C102", "3.3-a"), ("C104", "3.3-b"), ("C63", "3.3-c"), ("C137", "3.4"), ("C135", "3.5"), ("C46", "3.6"), ("C161", "3.7")))
 
 # Section 4: the starting set of a trait, its slots (start, most) and what the set adds to the submit capacity (4-b, 4-c).
-SET_OF_TRAIT = {None: ("std", 5, 7, 0), "C25": ("red", 3, 5, 0), "C103": ("elite", 2, 4, 0), "C83": ("ladder", 3, 5, 1),
+SET_OF_TRAIT = {None: ("std", 5, 7, 0), "C25": ("red", 3, 5, 0), "C103": ("elite", 2, 4, 0), "C83": ("ladder", 2, 5, 1),
                 "C86": ("pairs", 3, 5, 0), "C89": ("gold", 2, 5, 0), "C81": ("oct", 2, 4, 0)}
 
 
@@ -1180,7 +1180,7 @@ def old_samples(cfg):
 # Section 4's table: slots at the start and at most, submit capacity, the shop list.
 SET_TABLE = OrderedDict((
     ("std", (5, 7, 0, "")), ("red", (3, 5, 0, "C69 C57 C146 C73 C24 C105 C15")), ("elite", (2, 4, 0, "C81 C75 C08 C74")),
-    ("ladder", (3, 5, 1, "C142 C159 C29 C40 C80 C88 C06")), ("pairs", (3, 5, 0, "C82 C11 C28 C143 C106")),
+    ("ladder", (2, 5, 1, "C142 C159 C29 C40 C80 C88 C06")), ("pairs", (3, 5, 0, "C82 C11 C28 C143 C106")),
     ("gold", (2, 5, 0, "C117 C124 C31 C34 C127 C60 C113")), ("oct", (2, 4, 0, "C88 C06 C74 C149 C72 C126"))))
 LADDER_DICE = ((1, 6), (2, 3), (2, 3), (4, 5), (4, 5))                  # 4-d: two pips, three faces each, the smaller first
 LADDER_RED = (1, 4)

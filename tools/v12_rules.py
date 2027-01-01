@@ -37,7 +37,7 @@ FOCUS_NAMES = {
 TUNED_SLOTS = {"elite": ((3, 5), (2, 4)), "pairs": ((4, 6), (3, 5)), "gold": ((3, 5), (2, 5)), "oct": ((3, 4), (2, 4))}
 # 4-d: the ladder set. Pips per die, slots at the start and at most, cells added to the submit bar.
 LADDER_DICE = [(1, 6), (2, 3), (2, 3), (4, 5), (4, 5)]
-LADDER_SLOTS, LADDER_CAPACITY = (3, 5), 1
+LADDER_SLOTS, LADDER_CAPACITY = (2, 5), 1
 
 # 7-c: new keys of the one-star parameters, and of the diamond parameters where the diamond differs.
 ADDED = {

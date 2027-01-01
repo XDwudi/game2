@@ -36,7 +36,7 @@ LISTS = {
     "std": [], "red": ["C69", "C57", "C146", "C73", "C24", "C105", "C15"], "elite": ["C81", "C75", "C08", "C74"],
     "ladder": ["C142", "C159", "C29", "C40", "C80", "C88", "C06"], "pairs": ["C82", "C11", "C28", "C143", "C106"],
     "gold": ["C117", "C124", "C31", "C34", "C127", "C60", "C113"], "oct": ["C88", "C06", "C74", "C149", "C72", "C126"]}
-LADDER = dict(dice=["1r 1r 1r 6b 6b 6b", "2b 2b 2b 3b 3b 3b", "2b 2b 2b 3b 3b 3b", "4r 4r 4r 5b 5b 5b", "4r 4r 4r 5b 5b 5b"], initialControllerSlots=3, maxOrdinaryControllerSlots=5)
+LADDER = dict(dice=["1r 1r 1r 6b 6b 6b", "2b 2b 2b 3b 3b 3b", "2b 2b 2b 3b 3b 3b", "4r 4r 4r 5b 5b 5b", "4r 4r 4r 5b 5b 5b"], initialControllerSlots=2, maxOrdinaryControllerSlots=5)
 SLOTS = {"elite": (2, 4), "pairs": (3, 5), "gold": (2, 5), "oct": (2, 4)}   # calibrated (CALIBRATION.md); the ladder set's are in LADDER, the others keep theirs
 SHORT = {"ladder": "5 颗骰子，每颗只有两种点数，容易成顺子。"}
 

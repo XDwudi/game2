@@ -596,15 +596,15 @@
 
 | 文件 | SHA-256 |
 | --- | --- |
-| `docs/specs/v12/RULES_DELTA.md` | `6a867893e6a503d851b5d78b15efc898c6820c3dbc41c24c1c99b973ea1e1cc0` |
-| `DicePrototype/Assets/Game/Data/P0Config.json` | `3479b923384c4ad860899cdbe8bae1e1b17e3d06f6cb875c6a19aeb6e70fdc1f` |
+| `docs/specs/v12/RULES_DELTA.md` | `6934a54d1aa3f2090f9975938c4485852b442d8a9a1948be94c3b9cd65488c34` |
+| `DicePrototype/Assets/Game/Data/P0Config.json` | `f167e643faa59ad835a4a34a1a5ee293f49c725270e99ee2f672b577ceded200` |
 | `DicePrototype/Assets/Game/Data/GoldenScoresV116.json` | `6c0d6d7749970f4002d813876adc83de604f77e0b84b9ad1fd9e139e6326a559` |
 | `DicePrototype/Assets/Game/Data/GoldenScoresV117.json` | `71ea9a3a41c2182a474a48e6efe5e6c223642e6402669da8953ada14da885033` |
 | `DicePrototype/Assets/Game/Data/GoldenFunctionsV117.json` | `6c58195363889c529da56d8626f47d94203bd40bcf2ca8f48abcd2baab0ad53c` |
-| `DicePrototype/Assets/Game/Data/GoldenScoresV12.json` | `1202d33e777e656b81b11eb7d64776c9d7958037b7547ca3f2c96c022c724ccb` |
+| `DicePrototype/Assets/Game/Data/GoldenScoresV12.json` | `9a90a2b356152c1616869435e99d2020234b4629c7d8ba96d5a2cc96f1853462` |
 | `DicePrototype/Assets/Game/Data/GoldenFunctionsV12.json` | `030637e1659a0988dc87bd9b2fd9d0ea4f72017e0466822f8dc53981051a5e31` |
 | `DicePrototype/Assets/Game/Data/GoldenRescoredV12.json` | `5587f962d1661b9ca8c5cfae5ad9e9284057c6bb434621010d31cc8e5cd682de` |
-| `artifacts/v12/bulk_36000.json` | `5013d894f971bbf07c4181e48b04df4adb4e066c9652fb78aa7acc75841c6945` |
+| `artifacts/v12/bulk_36000.json` | `f135aa5e113286e4683a93665bdc3fc191dceb09cdeb35fa4041df9a80b429cd` |
 
 ## 10 更正：简写骰配养精蓄锐（2026-12-30）
 

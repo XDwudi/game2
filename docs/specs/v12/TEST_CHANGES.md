@@ -17,13 +17,13 @@
 | T-207 | `V10SessionTests`，稳稳乘数在成长卡左边 | 成长 {3, 3} | 成长 {3, 6} | 3.6 |
 | T-208 | `V111StageTests`、`V117DiceSessionTests`，客串明星 | 从各种骰子都有的点数里抽；候选 6、8、8 个 | 从骰面最多的点数里抽；明星 4→3，候选 6、6、8 个 | 3.4 |
 | T-209 | `V115ChainEventSessionTests`，水涨船高 | 买卡、过关等成长不算：0、0、0 | 25、50、50；测试改名 | 3.7 |
-| T-210 | 阶梯骰组：`V116RulesTests`、`V116StartingSetRulesTests`、`V117DieKindTests`、`V116StartingSetSessionTests`、`V117TraitSessionTests` | 相邻两点的五颗骰子；栏位 4，最多 6；提交栏 5 | 1/6、2/3、2/3、4/5、4/5；栏位 3，最多 5；提交栏 6 | 4 |
+| T-210 | 阶梯骰组：`V116RulesTests`、`V116StartingSetRulesTests`、`V117DieKindTests`、`V116StartingSetSessionTests`、`V117TraitSessionTests` | 相邻两点的五颗骰子；栏位 4，最多 6；提交栏 5 | 1/6、2/3、2/3、4/5、4/5；栏位 2，最多 5；提交栏 6 | 4 |
 | T-211 | 加到一颗骰子上的六张：`V05RulesTests`、`V111ScoringTests`、`V115BoundaryTests`、`V112BossModifierTests`、`V116RulesTests` | 记在整手加分里 | 记在那颗骰子上。例：对穿肠每颗的计分 20、20、16；首领 B39 的样例 36、6、11。每张卡现在的数字见 T-234 | 3.1 |
 | T-212 | 多一个再计：`ControllerScoreTests`、`ScoreExplanationTests`、`V111ScoringTests`、`V117ScoreTests` | 小头大用 8；792；2000、2800；245；28、62；32、100 | 17；1584（多一行再计）；3200、4000；735；31、87；45、200。一条测试改名 | 3.2 |
 | T-213 | 一条龙的长顺子：`V111ScoringTests`、`V117ScoreTests` | 4620、3780、7700、6160、10800 | 9240、7560、23100、18480、43200 | 2-a |
 | T-214 | 旧黄金样例：`V113GoldenTests`、`V116RulesTests`、`V117GoldenTests`、`V117ReferenceTests`、`V117GoldenFunctionTests` | 旧样例逐例等于旧值 | 用到 23 张卡的 343 例换成重算值（272 例旧库、71 例 V1.1.7），重算值由独立参考给出，放在 `GoldenRescoredV12.json`；其余逐例仍等于旧值。客串明星的 SP-03、SP-04、SP-07 作废，候选变成 6 个 | 2、3；10 的 R-14 |
 | T-234 | 校准后的 9 张卡（C06、C27、C50、C70、C76、C108、C137、C146、C57）：规则、会话、表现层和 PlayMode（`V10PlayModeTests`、`V114Cp1PairPlayModeTests`）里所有用到它们的手算值 | 方案的数字：每颗点数 +12、+10；末颗 +30；首颗点数 ×6、留池 ×9；正中 ×15；客串明星每颗 +2；锦上添红 ×1.5；红火每颗 +0.4 | 校准后的数字：+6、+4；+10；点数 ×2、留池 ×3；×5；+1；×1.3；+0.2。每个值都按规则重新手算，断言的种类和条数不变 | 2、3.1、3.4 的数值表；[CALIBRATION.md](CALIBRATION.md) |
-| T-235 | 校准后的栏位：`V117TraitViewTests`、`V116NewRunViewTests`、`V116RulesTests`、`V117DieKindTests`、`V116StartingSetSessionTests`、`V117TraitSessionTests`、`P116Recordings`、PlayMode `V117NewRunPlayModeTests` | 精兵 3→5、成双 4→6、黄金 3→5、八面 3→4 | 精兵 2→4、成双 3→5、黄金 2→5、八面 2→4。旧录制仍在旧栏位上重放（`PutSets117`）。“换了骰组的存档要被拒”一例改用成双骰组：黄金现在先被栏位检查拒掉，测不到原来那一条。“上限低于开局要被拒”一例用八面骰组，上限从 2 改成 1，因为它的开局变成 2 | 4 的骰组表；[CALIBRATION.md](CALIBRATION.md) |
+| T-235 | 校准后的栏位：`V117TraitViewTests`、`V116NewRunViewTests`、`V116RulesTests`、`V117DieKindTests`、`V116StartingSetSessionTests`、`V117TraitSessionTests`、`P116Recordings`、PlayMode `V117NewRunPlayModeTests` | 精兵 3→5、阶梯 3→5、成双 4→6、黄金 3→5、八面 3→4 | 精兵 2→4、阶梯 2→5、成双 3→5、黄金 2→5、八面 2→4。旧录制仍在旧栏位上重放（`PutSets117`）。“换了骰组的存档要被拒”一例改用成双骰组：黄金现在先被栏位检查拒掉，测不到原来那一条。“上限低于开局要被拒”一例用八面骰组，上限从 2 改成 1，因为它的开局变成 2 | 4 的骰组表；[CALIBRATION.md](CALIBRATION.md) |
 | T-236 | 校准后的商店名单：`test_v12_config` 的 `LISTS` 和最短长度，`v12_golden.py` 的骰组表和函数样例 | 精兵 6 张、八面 7 张；名单最少 5 张 | 按 RULES_DELTA 第 4 节的表；名单最少 4 张。**这是唯一一条放宽的断言。**下限 4 张是 7-b 写的，游戏的配置检查也按 4 张 | 4 的骰组表、7-b |
 
 ### 1.1 整局摘要（T-203）
@@ -49,15 +49,15 @@
 | V1.1.6 的八局 | 288/322、278/435、519/519、34/34、39/39、31/31、56/56、1/33 |
 | V1.1.7 的九局 | 288、278、519、36、44、38、47、35、35 |
 
-后面的步数没有丢掉检查：同样的卡牌由 V1.2 自己的录制覆盖，校准以后录。录制清单见 `evidence/v12/balance/`。
+后面的步数由两处补上：594 个计分对拍例子覆盖全部 23 张改动卡；V1.2 自己的九局录像里，有 98 次提交时卡牌栏里带着改动卡，涉及 10 张（数字多多、泾渭分明、排头兵、客串明星、对穿肠、稳稳分数、红火、收藏家、红色共鸣、板凳深度），由 `V12ReleaseTraceTests.TheRunsScoreHandsWithTheChangedCards` 逐项核对。另外 13 张没有整局录像，只有对拍例子和单项测试。录像清单见 `evidence/v12/balance/`。
 
 ### 1.3 表现层（界面文字和得分回放）
 
 | 编号 | 测试 | 改前 | 改后 | 依据 |
 | --- | --- | --- | --- | --- |
 | T-218 | `PresentationTests.FX03_ZeroAndFractionAreNonIdentityScoringSources`，千年老二（C49）遇到 5 点 | 25 | 50（这颗 5 点多计一次） | 3.2 |
-| T-219 | `V116NewRunViewTests.W7D_1…`、`V116CardFaceViewTests.W7C_5…` | 开局说明写到卡牌栏位为止；手册骰组行写特性和代价 | 开局说明多一段“提交栏 5 格”，阶梯是“提交栏 6 格，多 1 格”；手册的阶梯骰组行多“提交栏多 1 格”；手册起始骰组一节多商店偏向那一句 | 4、5、6-b |
-| T-220 | `V117TraitViewTests`，阶梯骰组四处 | 栏位 4，最多 6；少 1 个卡牌栏位；骰面 1+2 2+3 3+4 4+5 5+6；触发用 1 2 3 4 5，不触发用 1 2 4 5 6 | 栏位 3，最多 5；少 2 个卡牌栏位；骰面 1+6 2+3 2+3 4+5 4+5；触发仍是 1 2 3 4 5，不触发用 1 2 2 4 5 | 4 |
+| T-219 | `V116NewRunViewTests.W7D_1…`、`V116CardFaceViewTests.W7C_5…`、PlayMode `V117NewRunPlayModeTests.PLAY_V117_N1_TheCostsFit…` | 开局说明写到卡牌栏位为止；手册骰组行写特性和代价 | 开局说明多一段“提交栏 5 格”，阶梯是“提交栏 6 格，多 1 格”；手册的阶梯骰组行多“提交栏多 1 格”；手册起始骰组一节多商店偏向那一句 | 4、5、6-b |
+| T-220 | `V117TraitViewTests`，阶梯骰组四处 | 栏位 4，最多 6；少 1 个卡牌栏位；骰面 1+2 2+3 3+4 4+5 5+6；触发用 1 2 3 4 5，不触发用 1 2 4 5 6 | 栏位 2，最多 5；栏位 2 个，最多 5 个；骰面 1+6 2+3 2+3 4+5 4+5；触发仍是 1 2 3 4 5，不触发用 1 2 2 4 5 | 4 |
 | T-221 | `V116RandomReceiptTests.W9_Base_OneStarAndDiamond`，C27 和 C50 两行 | 记在整手加分里 | 移到新测试 `V12_AnAddThatLiesOnADieIsShownOnThatDie`：六张卡的加分逐颗显示，首领减半和复制都查 | 3.1 |
 | T-222 | `V26ReleaseNavigationSmokePlayModeTests`（PlayMode） | 九条命令在 p1.1.7 上重放 | 同样九条命令在 p1.2.0 上重放 | 1 |
 
@@ -96,14 +96,15 @@
 | `Session/V12ReleaseTraceTests`、`tests/test_v12_replay.py` | V1.2 的九局录制：每一步的状态都能重放，录制绑定正在用的配置 |
 | `Info119Tests.V12_ANumberThatLiesOnDiceLooksLikeOne` | 加在一颗骰子上的数字，图标和颜色跟计分一致 |
 | `tests/test_v12_delivery.py` | V1.2 的版本标识、构建名、玩家说明和发布流程 |
+| PlayMode `V12PlayModeTests` | A10：23 张改动卡的一星和钻石卡面、阶梯骰组的 6 格提交栏，在六套风格里逐张查字是否完整、有没有出界和重叠，并各拍一张图 |
 
 ## 4 对拍结果（2026-12-31，校准后的数值）
 
 - 独立参考只看规则文本写成，没有读游戏代码。
 - 提交到仓库的 594 例：0 差异。
-- 另外随机生成的 36,000 手：0 差异，满足 R-15（至少 30,000 手）。大批量文件不进仓库，SHA-256 是 `5013d894f971bbf07c4181e48b04df4adb4e066c9652fb78aa7acc75841c6945`。
+- 另外随机生成的 36,000 手：0 差异，满足 R-15（至少 30,000 手）。大批量文件不进仓库，SHA-256 是 `f135aa5e113286e4683a93665bdc3fc191dceb09cdeb35fa4041df9a80b429cd`。
 - 校准前的数值在 2026-12-30 也对过一次，同样是 0 差异。
-- 规则宿主 5,813/5,813，会话宿主 928/930，表现层宿主 3,037/3,037。会话宿主没过的 2 项要读 V1.2 的整局录像，录像在校准定稿后录。
+- 规则宿主 5,813/5,813，会话宿主 931/931（含读 V1.2 整局录像的 3 项），表现层宿主 3,037/3,037。
 - 参考留下的 15 条读法全部和实现一致，已写进 RULES_DELTA 第 11 节。
 
-没有跑：PlayMode。冻结前跑。
+PlayMode 的 `V12PlayModeTests` 在 1080p 和 720p 各通过 1/1，截图看过。冻结前在 1080p 跑过一遍全套：700 项过 699。没过的一项是开局说明的旧句子（T-219），改后两种窗口都过。冻结提交上的全套结果见 `evidence/v12/`。
