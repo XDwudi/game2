@@ -12,7 +12,7 @@
 | T-202 | `P116Recordings`（重放旧录制的帮手） | 把 p1.1.7 的状态还原成 p1.1.6 再比 | 把 p1.2.0 的状态还原再比：去掉 `itemsUsedUp`，补回两个已删的计分字段（都是 0），`inventoryCount` 减去本关用掉的件数。新增 `StateHash117`、`PutSets117`、`Changed`（23 张）、`HoldsAChangedCard`、`Before`。`SessionTestSupport.commandCounter` 改成子类可见。用到它的四个文件跟着改调用 | 1、7、8 |
 | T-203 | 脚本整局的摘要：`V116DiamondSessionTests`、`V116EndlessMainLineTests`、`V116StartingSetSessionTests` | 整局摘要等于 V1.1.6 的旧值 | 有改动卡牌参与的整局换成新摘要，见 1.1；同时新增一条：这张卡出手之前的部分，仍等于旧值 | 2、3 |
 | T-204 | 旧整局录制：`V116ReleaseTraceTests`、`V117ReleaseTraceTests` | 每一步都和录制相同 | 比到“第一次持有改动卡牌”那条命令为止，见 1.2。`V117ReleaseTraceTests` 在 p1.1.7 的骰组上重放，录制清单的配置摘要改成绑定 V1.1.9 发布时的那一个 | 2、3、4 |
-| T-205 | `V09SessionTests`，红火成长 | 成长 80→160、160→320；得分 10099、1335 | 成长按红组颗数多涨，80→120、160→240；得分 11162、1567 | 2-e |
+| T-205 | `V09SessionTests`，红火成长 | 三处成长依次是 80、160、160；得分 10099、1335 | 成长按红组颗数多涨，三处依次是 120、240、240；得分 11162、1567 | 2-e |
 | T-206 | `V09SessionTests`，越挫越勇 | 整手基础分 +30 | 正中间那颗 +10 | 3.1 |
 | T-207 | `V10SessionTests`，稳稳乘数在成长卡左边 | 成长 {3, 3} | 成长 {3, 6} | 3.6 |
 | T-208 | `V111StageTests`、`V117DiceSessionTests`，客串明星 | 从各种骰子都有的点数里抽；候选 6、8、8 个 | 从骰面最多的点数里抽；明星 4→3，候选 6、6、8 个 | 3.4 |
@@ -23,7 +23,7 @@
 | T-213 | 一条龙的长顺子：`V111ScoringTests`、`V117ScoreTests` | 4620、3780、7700、6160、10800 | 9240、7560、23100、18480、43200 | 2-a |
 | T-214 | 旧黄金样例：`V113GoldenTests`、`V116RulesTests`、`V117GoldenTests`、`V117ReferenceTests`、`V117GoldenFunctionTests` | 旧样例逐例等于旧值 | 用到 23 张卡的 343 例换成重算值（272 例旧库、71 例 V1.1.7），重算值由独立参考给出，放在 `GoldenRescoredV12.json`；其余逐例仍等于旧值。客串明星的 SP-03、SP-04、SP-07 作废，候选变成 6 个 | 2、3；10 的 R-14 |
 | T-234 | 校准后的 9 张卡（C06、C27、C50、C70、C76、C108、C137、C146、C57）：规则、会话、表现层和 PlayMode（`V10PlayModeTests`、`V114Cp1PairPlayModeTests`）里所有用到它们的手算值 | 方案的数字：每颗点数 +12、+10；末颗 +30；首颗点数 ×6、留池 ×9；正中 ×15；客串明星每颗 +2；锦上添红 ×1.5；红火每颗 +0.4 | 校准后的数字：+6、+4；+10；点数 ×2、留池 ×3；×5；+1；×1.3；+0.2。每个值都按规则重新手算，断言的种类和条数不变 | 2、3.1、3.4 的数值表；[CALIBRATION.md](CALIBRATION.md) |
-| T-235 | 校准后的栏位：`V117TraitViewTests`、`V116NewRunViewTests`、`V116RulesTests`、`V117DieKindTests`、`V116StartingSetSessionTests`、`V117TraitSessionTests`、`P116Recordings`、PlayMode `V117NewRunPlayModeTests` | 精兵 3→5、阶梯 3→5、成双 4→6、黄金 3→5、八面 3→4 | 精兵 2→4、阶梯 2→5、成双 3→5、黄金 2→5、八面 2→4。旧录制仍在旧栏位上重放（`PutSets117`）。“换了骰组的存档要被拒”一例改用成双骰组：黄金现在先被栏位检查拒掉，测不到原来那一条。“上限低于开局要被拒”一例用八面骰组，上限从 2 改成 1，因为它的开局变成 2 | 4 的骰组表；[CALIBRATION.md](CALIBRATION.md) |
+| T-235 | 校准后的栏位：`V117TraitViewTests`、`V116NewRunViewTests`、`V116RulesTests`、`V117DieKindTests`、`V116StartingSetSessionTests`、`V117TraitSessionTests`、`P116Recordings`、PlayMode `V117NewRunPlayModeTests` | V1.1.9 的栏位：精兵 3→5、阶梯 4→6、成双 4→6、黄金 3→5、八面 3→4（阶梯在方案里先改成过 3→5） | 精兵 2→4、阶梯 2→5、成双 3→5、黄金 2→5、八面 2→4。旧录制仍在旧栏位上重放（`PutSets117`）。“换了骰组的存档要被拒”一例改用成双骰组：黄金现在先被栏位检查拒掉，测不到原来那一条。“上限低于开局要被拒”一例用八面骰组，上限从 2 改成 1，因为它的开局变成 2 | 4 的骰组表；[CALIBRATION.md](CALIBRATION.md) |
 | T-236 | 校准后的商店名单：`test_v12_config` 的 `LISTS` 和最短长度，`v12_golden.py` 的骰组表和函数样例 | 精兵 6 张、八面 7 张；名单最少 5 张 | 按 RULES_DELTA 第 4 节的表；名单最少 4 张。**这是唯一一条放宽的断言。**下限 4 张是 7-b 写的，游戏的配置检查也按 4 张 | 4 的骰组表、7-b |
 
 ### 1.1 整局摘要（T-203）
@@ -108,3 +108,15 @@
 - 参考留下的 15 条读法全部和实现一致，已写进 RULES_DELTA 第 11 节。
 
 PlayMode 的 `V12PlayModeTests` 在 1080p 和 720p 各通过 1/1，截图看过。冻结前在 1080p 跑过一遍全套：700 项过 699。没过的一项是开局说明的旧句子（T-219），改后两种窗口都过。冻结提交上的全套结果见 `evidence/v12/`。
+
+## 5 最后复核留下的小事（下一版再改）
+
+都不影响算分和存档，所以没有为它们重新冻结。来源是[最后复核](../../../evidence/v12/review/final.md)第三节。
+
+- 无尽结束页最强一手是“豹子 五个相同”时，标题换行，末字和分数重叠。V1.1.8 起就有。分辨率检查没有拍到这种情况，改的时候要补一条测试。
+- “稳稳乘数”的卡面没写例外；“百变模仿”复制出来的那份也不翻倍，文字里没写。
+- “水涨船高”的卡面没列出改造骰面和升级牌型。
+- “见好就收”“纹理大师”“泾渭分明”“背水一战”的新联动，和“红火”涨得更快的条件，在牌桌小卡面上看不到。
+- “见好就收”的数字条很挤；“开门红”在 1280×720 的默认和三彩风格里断行不好看。
+- 没开放的骰组是灰底灰字，对比偏低。以前就有。
+- `V12GoldenTests`、`V117GoldenTests`、`V12LinkSessionTests` 里有几处注释的条数或说法是旧的。

@@ -1,0 +1,33 @@
+{
+  "version": "p1.2.0",
+  "cp1": {
+    "status": "requested",
+    "authority": "user",
+    "at": "2026-12-30",
+    "quote": "6组骰组都改动，开始V1.2开发",
+    "decision": {
+      "path": "docs/STATE.md",
+      "row": "| V1.2.0 授权 | 用户 2026-12-30 原话：“6组骰组都改动，开始V1.2开发” |"
+    },
+    "reviewPack": {
+      "path": "docs/specs/v12/DEV_PLAN.md",
+      "sha256": "39e4f1856d3eea62012cf5eaec6e7154b7c0a1e0feb66f9e40c4774bb0b60983"
+    }
+  },
+  "independentReview": {
+    "reviewer": "v12_release_review (read-only Claude agent; read the code, data and documents first, then the test reports, builds and packages, then the replays)",
+    "implementers": [
+      "Claude (specification, implementation, texts, tests, calibration, integration and coordination)"
+    ],
+    "independent": true,
+    "readOnly": true,
+    "sourceCommit": "fbf637a0bc619ffca5c0b18a8ce8d1af638fab35",
+    "specification": "passed",
+    "productionQuality": "passed",
+    "report": {
+      "path": "evidence/v12/review/final.md",
+      "sha256": "56163d4a832c4787a16dbd1c1782661192802fb741b7d45ebb2ff5cccea748a9"
+    },
+    "at": "2027-01-01"
+  }
+}

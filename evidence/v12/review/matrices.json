@@ -1,0 +1,29 @@
+{
+  "schema": "v114-theme-matrices-1",
+  "reports": {
+    "default": {
+      "path": "artifacts/cache/v114/resolution/after/freeze-fbf637a0b-v12-default/report.json",
+      "sha256": "811255bd845cf1bf5fb54a5c1463d841a4165dfe989fcf1a85481e3be9e89954"
+    },
+    "swiss": {
+      "path": "artifacts/cache/v114/resolution/after/freeze-fbf637a0b-v12-swiss/report.json",
+      "sha256": "6ad13ce80c5ad15d5530fd88ac3ae23969ce4d9bba36299833cbd72a1f3ee337"
+    },
+    "sancai": {
+      "path": "artifacts/cache/v114/resolution/after/freeze-fbf637a0b-v12-sancai/report.json",
+      "sha256": "6bb0ed3cd03ec3cda9c6581b2e333cda7a18c0374079c70083c8463cee2bdd6c"
+    },
+    "comic": {
+      "path": "artifacts/cache/v114/resolution/after/freeze-fbf637a0b-v12-comic/report.json",
+      "sha256": "2723834dc61e124f4ffdd9a16b23d42e6e870602bf0b09d39afa6f5b1ce4b631"
+    },
+    "deco": {
+      "path": "artifacts/cache/v114/resolution/after/freeze-fbf637a0b-v12-deco/report.json",
+      "sha256": "3074e6bc44493299acbfab8ddf00c8ce9d6349c3b233b3356ca5ab51f306bf9e"
+    },
+    "glass": {
+      "path": "artifacts/cache/v114/resolution/after/freeze-fbf637a0b-v12-glass/report.json",
+      "sha256": "4301b467371bec95d77732bd0c68c1617a5a96c13dbcd04dfa389b85314e98a3"
+    }
+  }
+}
