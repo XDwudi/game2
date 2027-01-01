@@ -1,6 +1,8 @@
 # 当前项目状态
 
-## V1.2 已冻结并打包（2027-01-01）
+## V1.2 试玩候选版已发布（2027-01-01）
+
+**[GitHub 预发行 p1.2.0-rc.1](https://github.com/XDwudi/game2/releases/tag/p1.2.0-rc.1)** 已上线，标签固定在 `15f15ecec3092726fd9f952218cf43e89ce77319`，源码冻结在 `fbf637a0bc619ffca5c0b18a8ce8d1af638fab35`。[Windows x64](https://github.com/XDwudi/game2/releases/download/p1.2.0-rc.1/DicePrototype-p1.2.0-win-x64.zip) 与 [macOS Universal](https://github.com/XDwudi/game2/releases/download/p1.2.0-rc.1/DicePrototype-p1.2.0-macos-universal.zip) 在草稿阶段完整回下载，大小和 SHA-256 与本地一致；公开后不带登录信息又核对了发行说明、GitHub 自己算的 SHA-256 和两个下载链接，没有再完整下载一遍。[发布收据](../evidence/v12/delivery/github-release-p1.2.0-rc.1.json) · [发布后复验](../evidence/v12/delivery/verified-p1.2.0-rc.1.json) · [发行说明](specs/v12/RELEASE_NOTES.md)。只推了版本分支，`main` 没动。工程、资产、发布工具都没有写锁。整版保持 REVIEW，**下一步是用户试玩**。
 
 [任务契约](specs/v12/DEV_PLAN.md) · [规则变更](specs/v12/RULES_DELTA.md) · [改了哪些测试](specs/v12/TEST_CHANGES.md) · [发行说明](specs/v12/RELEASE_NOTES.md)。分支 `codex/v1.2`，从 V1.1.9 的 `3b565a737` 建立。规则版本 `p1.2.0`，存档结构 14，旧版本没打完的对局不能接着玩，通关和无尽记录保留。
 

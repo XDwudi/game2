@@ -1,0 +1,37 @@
+{
+  "tag": "p1.2.0-rc.1",
+  "commit": "15f15ecec3092726fd9f952218cf43e89ce77319",
+  "releaseId": 506223681,
+  "prerelease": true,
+  "draft": false,
+  "publishedAt": "2027-01-01T07:20:17Z",
+  "verifiedAt": "2027-01-01T07:32:38.924610+00:00",
+  "method": "Read without credentials after publication: release state, notes text, asset sizes and GitHub's own SHA-256 digests, plus the first 64 KiB of each public download link. The full download comparison was made once, on the draft, before publication (remoteDownloadSha256 in the release receipt); it was not repeated here.",
+  "notesMatch": true,
+  "assets": [
+    {
+      "name": "DicePrototype-p1.2.0-macos-universal.zip",
+      "id": 982400967,
+      "url": "https://github.com/XDwudi/game2/releases/download/p1.2.0-rc.1/DicePrototype-p1.2.0-macos-universal.zip",
+      "bytes": 434042759,
+      "githubDigest": "sha256:4b3652b3e4abbc2d62670039c752b1ee64a936f104a7da052cb97ece67135972",
+      "publicLink": {
+        "status": 206,
+        "contentRange": "bytes 0-65535/434042759",
+        "first64KiBMatchLocal": true
+      }
+    },
+    {
+      "name": "DicePrototype-p1.2.0-win-x64.zip",
+      "id": 982383963,
+      "url": "https://github.com/XDwudi/game2/releases/download/p1.2.0-rc.1/DicePrototype-p1.2.0-win-x64.zip",
+      "bytes": 426419812,
+      "githubDigest": "sha256:2fdd6c93966a5d43df4af330a1ceb74dd49465e48211aa65a847a2abc2383f38",
+      "publicLink": {
+        "status": 206,
+        "contentRange": "bytes 0-65535/426419812",
+        "first64KiBMatchLocal": true
+      }
+    }
+  ]
+}
